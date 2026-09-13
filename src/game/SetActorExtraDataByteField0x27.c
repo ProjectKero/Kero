@@ -22,7 +22,7 @@ extern void MaybeSpawnMarkerDecalSlot(s32 poolCtx, void *ctx, void *extraData, f
  * Stores a byte into the actor's own extra-data buffer
  * (*(void**)((u8*)actor+0x74)) at +0x27. Confirmed caller is
  * OpForwardTwoValues33 (game/ForwardTwoValues33.c), reached only
- * through g_actorInitValueHandlers.
+ * through g_actorEventOpcodeTable.
  */
 void MaybeSetActorExtraDataByteField0x27(void *actor, s32 value) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);

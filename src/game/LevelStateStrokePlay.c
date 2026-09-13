@@ -22,7 +22,7 @@
 
 extern s32 g_actorManager;
 extern s32 g_frameTimeNeedsReset;
-extern s8 lbl_8029C142; /* StrokePlay's own per-mode state byte, see game/StateByte8029C142Cluster.c's own getter/setter cluster (reached via g_actorInitValueHandlers) */
+extern s8 lbl_8029C142; /* StrokePlay's own per-mode state byte, see game/StateByte8029C142Cluster.c's own getter/setter cluster (reached via g_actorEventOpcodeTable) */
 extern const f32 kStateFieldC150Zero; /* 0.0f, this mode's own zero constant (parallels Attract Mode's kRoundDataField0x3CZero) */
 extern void *g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's own extern comment */
 extern void *lbl_80167778[32]; /* StrokePlay's OWN per-kind entity-template record table (alternating record/data-slot pointer pairs, see game/sweep_data/sweep_data_80167448.c) - a DIFFERENT table than lbl_801677F8 below, confirmed via disasm (this function's entity-spawn loop indexes lbl_80167778, its later per-player costume-claim loop indexes lbl_801677F8 - Attract Mode's own init uses lbl_801677F8 for BOTH) */
@@ -59,7 +59,7 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 
  * `lbl_8029C090` (0 = Champion, 1 = Attract Mode, 2 = Stroke Play) to pick
  * `g_nextGameStateIndex`, and `game/ActorEventHandlerCluster_8002A358.c`'s
  * own `fn_8002A3EC` (a real, already-decompiled entry of the
- * `g_actorInitValueHandlers` 508-entry table) explicitly sets
+ * `g_actorEventOpcodeTable` 508-entry table) explicitly sets
  * `lbl_8029C090 = (lbl_8029C156 != 0) ? 2 : 0` - i.e. some real, scripted
  * in-game trigger (an actor-event record, not yet traced to a specific
  * NPC/menu) deliberately chooses between starting a Champion run or a

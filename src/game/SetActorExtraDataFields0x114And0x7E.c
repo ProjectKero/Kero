@@ -5,7 +5,7 @@
  * @note Size: 0x10
  *
  * True 100%. Takes the actor pointer directly (not an ActorEventRecord/
- * list[-N] indirection like the g_actorInitValueHandlers-batch-mined
+ * list[-N] indirection like the g_actorEventOpcodeTable-batch-mined
  * siblings in this same family - see game/InitActorExtraDataPositionFields.c/
  * game/SetActorExtraDataFloatField0xC.c) and writes 2 fields into its
  * `+0x74` extra-data buffer (the same buffer game/AllocExtraBuffer.c

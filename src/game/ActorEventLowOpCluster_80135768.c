@@ -7,7 +7,7 @@
  * @note Match: 100%
  *
  * A handler of the separate, smaller 56-entry code<0x100 dispatch
- * table at 0x8025EDD8 (NOT g_actorInitValueHandlers - see
+ * table at 0x8025EDD8 (NOT g_actorEventOpcodeTable - see
  * include/game/ActorEventRecord.h's top comment). Binary stack-VM
  * arithmetic opcode: pops the top argSlots value, adds it into the
  * new top in place (`argSlots[idx-1] += argSlots[idx]`), then

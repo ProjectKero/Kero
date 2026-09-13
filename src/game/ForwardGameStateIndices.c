@@ -8,7 +8,7 @@
  * @note Match: 100%
  *
  * Event-forwarder: stores g_prevGameStateIndex into dest->result.
- * Reached only through g_actorInitValueHandlers.
+ * Reached only through g_actorEventOpcodeTable.
  */
 void MaybeForwardPrevGameStateIndex(ActorEventRecord *dest) {
     dest->result = (s32) g_prevGameStateIndex;

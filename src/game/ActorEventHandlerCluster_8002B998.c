@@ -21,7 +21,7 @@
  *
  * Forwards to MaybeDecrementActorCounterByte0x1D_4 (game/ActorCounterByte0x1D_4.c, formerly fn_8004E15C) (same shape as MaybeForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue17(s32 unused, void *ctx) {
     MaybeDecrementActorCounterByte0x1D_4(*(void **) ((u8 *) ctx - 4));
@@ -34,7 +34,7 @@ void MaybeForwardActorInitValue17(s32 unused, void *ctx) {
  *
  * Forwards to MaybeIncrementActorCounterByte0x1D_4 (game/ActorCounterByte0x1D_4.c, formerly fn_8004E170) (same shape as MaybeForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue18(s32 unused, void *ctx) {
     MaybeIncrementActorCounterByte0x1D_4(*(void **) ((u8 *) ctx - 4));
@@ -47,7 +47,7 @@ void MaybeForwardActorInitValue18(s32 unused, void *ctx) {
  *
  * Event-forwarder: forwards 3 argSlots values into fn_8004E184, storing
  * its return in dest->result. Reached only through
- * g_actorInitValueHandlers.
+ * g_actorEventOpcodeTable.
  */
 void MaybeForwardThreeValuesResult1(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_8004E184(list[-3], list[-2], list[-1]);
@@ -62,7 +62,7 @@ void MaybeForwardThreeValuesResult1(ActorEventRecord *dest, s32 *list) {
  * (resolves an argSlot-encoded relative offset against dest->ownerPtr
  * via ResolveRelOffsetEntry, adds 4, forwards it plus 1 more argSlot
  * into a callee), calling fn_80042F1C here (2-arg variant). Reached
- * only through g_actorInitValueHandlers.
+ * only through g_actorEventOpcodeTable.
  */
 void MaybeForwardResolvedOffsetCall5(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_80042F1C(list[-2], ResolveRelOffsetEntry((s32) dest->ownerPtr, list[-1]) + 4);
@@ -77,7 +77,7 @@ void MaybeForwardResolvedOffsetCall5(ActorEventRecord *dest, s32 *list) {
  * (resolves an argSlot-encoded relative offset against dest->ownerPtr
  * via ResolveRelOffsetEntry, adds 4, forwards it plus 2 more argSlots
  * into a callee), calling fn_80043000 here. Reached only through
- * g_actorInitValueHandlers.
+ * g_actorEventOpcodeTable.
  */
 void MaybeForwardResolvedOffsetCall4(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_80043000(list[-3], list[-2], ResolveRelOffsetEntry((s32) dest->ownerPtr, list[-1]) + 4);
@@ -90,7 +90,7 @@ void MaybeForwardResolvedOffsetCall4(ActorEventRecord *dest, s32 *list) {
  *
  * Forwards to MaybeDecrementActorCounterByte0x1E_1 (game/ActorCounterByte0x1E_1.c, formerly fn_80043884) (same shape as MaybeForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue19(s32 unused, void *ctx) {
     MaybeDecrementActorCounterByte0x1E_1(*(void **) ((u8 *) ctx - 4));
@@ -103,7 +103,7 @@ void MaybeForwardActorInitValue19(s32 unused, void *ctx) {
  *
  * Forwards to MaybeIncrementActorCounterByte0x1E_1 (game/ActorCounterByte0x1E_1.c, formerly fn_80043898) (same shape as MaybeForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue20(s32 unused, void *ctx) {
     MaybeIncrementActorCounterByte0x1E_1(*(void **) ((u8 *) ctx - 4));
@@ -117,7 +117,7 @@ void MaybeForwardActorInitValue20(s32 unused, void *ctx) {
  * Event-forwarder: unpacks 3 int argSlots plus, for the remaining 3
  * argSlots (each treated as a pointer), each one's own +0x14 u16
  * field into fn_800438AC, storing its return in dest->result. Reached
- * only through g_actorInitValueHandlers.
+ * only through g_actorEventOpcodeTable.
  */
 void MaybeForwardSpawnParamsWithChannels(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_800438AC(list[-6], list[-5], list[-4],
@@ -158,7 +158,7 @@ void OpForwardIntTwoFloats2(ActorEventRecord *dest, s32 *list) {
  *
  * Event-forwarder: unpacks 1 int argSlot and 1 float argSlot into
  * fn_80041B44, storing its return in dest->result. Reached only through
- * g_actorInitValueHandlers.
+ * g_actorEventOpcodeTable.
  */
 void MaybeForwardSoundParams6(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_80041B44(list[-2], *(f32 *) &list[-1]);
@@ -171,7 +171,7 @@ void MaybeForwardSoundParams6(ActorEventRecord *dest, s32 *list) {
  *
  * Forwards to MaybeDecrementActorCounterByte0x1D_2 (game/ActorCounterByte0x1D_2.c, formerly fn_80042558) (same shape as MaybeForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue21(s32 unused, void *ctx) {
     MaybeDecrementActorCounterByte0x1D_2(*(void **) ((u8 *) ctx - 4));
@@ -184,7 +184,7 @@ void MaybeForwardActorInitValue21(s32 unused, void *ctx) {
  *
  * Forwards to MaybeIncrementActorCounterByte0x1D_2 (game/ActorCounterByte0x1D_2.c, formerly fn_8004256C) (same shape as MaybeForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue22(s32 unused, void *ctx) {
     MaybeIncrementActorCounterByte0x1D_2(*(void **) ((u8 *) ctx - 4));
@@ -199,7 +199,7 @@ void MaybeForwardActorInitValue22(s32 unused, void *ctx) {
  * dest->ownerPtr via ResolveRelOffsetEntry, adds 4, and forwards it
  * plus 2 more argSlots into fn_80042580, storing its return in
  * dest->result - same shape as the MaybeForwardResolvedOffsetCallN
- * family. Reached only through g_actorInitValueHandlers.
+ * family. Reached only through g_actorEventOpcodeTable.
  */
 void MaybeForwardResolvedOffsetCall1(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_80042580(list[-3], ResolveRelOffsetEntry((s32) dest->ownerPtr, list[-2]) + 4, list[-1]);

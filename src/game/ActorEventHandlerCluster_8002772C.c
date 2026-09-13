@@ -17,7 +17,7 @@ extern const f32 kActorEventFloatZero;
 extern f32 lbl_8029BFFC[2];
 
 /* "channels" family shared shape, batch-mined from
- * g_actorInitValueHandlers: `list[-3]`'s own `+0x68`/`+0x6C` fields are
+ * g_actorEventOpcodeTable: `list[-3]`'s own `+0x68`/`+0x6C` fields are
  * a "channel" pointer pair, and its `+8`-byte neighbor holds a second
  * such pair at the same relative offsets (so 4 channel pointers total:
  * `+0x68`, `+0x6C`, `+0x70`, `+0x74`). `list[-2]` selects which channel
@@ -81,7 +81,7 @@ typedef struct {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Reached only through g_actorInitValueHandlers. Reads `list[-1]`'s
+ * Reached only through g_actorEventOpcodeTable. Reads `list[-1]`'s
  * own extra-data buffer (+0x74) and forwards its +0x4 s32 field into
  * dest->result, or 0 if the extra-data pointer is NULL - same
  * NULL-fallback shape as game/GetActorExtraDataField.c, offset +0x4
@@ -102,7 +102,7 @@ void MaybeForwardExtraDataField0x4WithFallback(ActorEventRecord *dest, s32 *list
  * @note Address: 0x80027754
  * @note Size: 0x4C
  *
- * Batch-mined from g_actorInitValueHandlers. `dest` (K&R dead first
+ * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
  * param) is never touched. Adds a stored position (g_levelData's own
  * `+0x2DC/+0x2E0/+0x2E4` floats) to `list[-3..-1]` and stores the sum
  * into `list[-4]`'s own `+0x38/+0x3C/+0x40` fields. No-op if
@@ -141,7 +141,7 @@ void OpAddStatePositionOffsetToTarget(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x38
  * @note Match: 100%
  *
- * Reached only through g_actorInitValueHandlers. Forwards 2 argSlots
+ * Reached only through g_actorEventOpcodeTable. Forwards 2 argSlots
  * values to fn_80006888, storing its return into dest->result.
  */
 void MaybeForwardTwoValuesResult1(ActorEventRecord *dest, s32 *list) {
@@ -153,7 +153,7 @@ void MaybeForwardTwoValuesResult1(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x800277D8
  * @note Size: 0x20
  *
- * Batch-mined from g_actorInitValueHandlers. `dest` (K&R dead first
+ * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
  * param) is never touched. `list[-3]`'s own `+0x68` is treated as the
  * base of a flat pointer array (same "channels" shape as
  * OpSetChannelFloatField0x58/etc. below), indexed by `list[-2]` with no
@@ -195,7 +195,7 @@ void MaybeForwardThreeValues1(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x80027828
  * @note Size: 0x64
  *
- * Entry 86 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 86 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: forwards `list[-4]`/`list[-3]`/`list[-2]`
  * plus ResolveRelOffsetEntry(record->ownerPtr, list[-1]) + 4 to
@@ -640,7 +640,7 @@ void MaybeSetChannelBitField0x18(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x80027DFC
  * @note Size: 0x158
  *
- * Entry 202 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 202 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same AllocTask +
  * template-copy shape as OpAllocTaskAndApplySpawnTemplateInline1 below (AllocTask(list[-3],
  * list[-5]+0x38, NULL, 0, 0x70), stored into list[-5]'s own
@@ -738,7 +738,7 @@ void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(ActorEventRecord *record, 
  * @note Address: 0x80027F54
  * @note Size: 0x100
  *
- * Entry 87 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 87 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: allocates a task via AllocTask(list[-2],
  * list[-4]+0x38, NULL, 0, 0x70) (same fixed stride=0x70 shape

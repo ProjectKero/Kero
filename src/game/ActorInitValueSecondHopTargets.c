@@ -16,7 +16,7 @@ extern void Thunk_800CD5B4(s32 arg0);
  *
  * Graduated out of game/sweep/sweep_800CBD38.c. 2 of these 4 functions have
  * confirmed real callers, already landed elsewhere in the project, that
- * place this whole cluster inside the g_actorInitValueHandlers dispatch
+ * place this whole cluster inside the g_actorEventOpcodeTable dispatch
  * mechanism (see include/game/ActorEventRecord.h) as second-hop targets -
  * i.e. these are what a first-hop table-entry forwarder calls, not
  * necessarily direct table entries themselves:

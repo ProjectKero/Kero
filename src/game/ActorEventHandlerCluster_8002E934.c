@@ -122,7 +122,7 @@ void OpForwardThreeLookupsOneFloatClampNegative1(ActorEventRecord *record, void 
  * @note Size: 0x74
  *
  * Byte-for-byte identical shape to game/ActorEventHandlerCluster_8002E934.c, same target
- * fn_8004F478 - a different g_actorInitValueHandlers slot with the
+ * fn_8004F478 - a different g_actorEventOpcodeTable slot with the
  * exact same handler logic. Same NOT-byte-matched register/branch-
  * scheduling residual as that file.
  */
@@ -139,7 +139,7 @@ void OpForwardThreeLookupsOneFloatClampNegative2(ActorEventRecord *record, void 
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorInitValueHandlers (the 508-entry
+ * target. Reached only through g_actorEventOpcodeTable (the 508-entry
  * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
@@ -153,7 +153,7 @@ void OpForwardTwoValues1(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x8002EAF8
  * @note Size: 0x48
  *
- * Batch-mined from g_actorInitValueHandlers. `dest` (K&R dead first
+ * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
  * param) is never touched. Builds a 3-float array {list[-2], 0.0f,
  * list[-1]} (likely an X/0/Z ground position) and forwards it to
  * MaybeSetSlotVec3Field((void *) list[-4], values, list[-3]) - the previously
@@ -178,7 +178,7 @@ void OpForwardSlotGroundPosition(ActorEventRecord *dest, s32 *list) {
  * cluster sharing one exact shape: call a 1-arg getter with `list[-1]`,
  * store its return value into dest->result - same "dest+0x10"
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
- * only through g_actorInitValueHandlers, no direct bl callers. This
+ * only through g_actorEventOpcodeTable, no direct bl callers. This
  * variant's getter is game/MaybeSpawnLinkedChildActor.c - spawns a type-3
  * child actor linked to list[-1] and stores the new actor pointer as the
  * result. True 100%. Graduated out of the sweep pile.
@@ -193,7 +193,7 @@ void MaybeForwardValueToDestField0x10_3(ActorEventRecord *dest, s32 *list) {
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorInitValueHandlers (the 508-entry
+ * target. Reached only through g_actorEventOpcodeTable (the 508-entry
  * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
@@ -276,7 +276,7 @@ void OpForwardTwoLookupsWithOffsetAndResult1(ActorEventRecord *record, void *lis
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorInitValueHandlers (the 508-entry
+ * target. Reached only through g_actorEventOpcodeTable (the 508-entry
  * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
@@ -293,7 +293,7 @@ void OpForwardTwoValues28(ActorEventRecord *dest, s32 *list) {
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorInitValueHandlers (the 508-entry
+ * target. Reached only through g_actorEventOpcodeTable (the 508-entry
  * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
@@ -556,7 +556,7 @@ void OpForwardRenderSlotMotionFromSlot(ActorEventRecord *dest, s32 *list) {
  * cluster sharing one exact shape: call a 1-arg getter with `list[-1]`,
  * store its return value into dest->result - same "dest+0x10"
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
- * only through g_actorInitValueHandlers, no direct bl callers. This
+ * only through g_actorEventOpcodeTable, no direct bl callers. This
  * variant's getter is now landed as game/GetActorExtraDataShortField0x2E.c's
  * MaybeGetActorExtraDataShortField0x2E. True 100%. Graduated out of
  * the sweep pile.

@@ -9,7 +9,7 @@ extern void *g_currentSaveSlot;
  * @note Address: 0x8002A9B4
  * @note Size: 0x140
  *
- * Entry 351 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 351 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Decompiled via m2c
  * against the retail disasm (no unknown instructions) - real logic now
  * fully confirmed, using the already-established `PlayerRecord` array
@@ -124,7 +124,7 @@ void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *rec
  * @note Address: 0x8002AAF4
  * @note Size: 0x60
  *
- * Entry 334 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 334 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused. If
  * list[-1] is nonzero, calls fn_8006E3DC(g_currentSaveSlot, list[-1]-1)
  * (target not independently landed - signature is a working guess from
@@ -147,7 +147,7 @@ void OpIncrementSoundCategoryCounter(ActorEventRecord *record, void *list) {
  * @note Address: 0x8002AB54
  * @note Size: 0x38
  *
- * Batch-mined from g_actorInitValueHandlers. `dest` (K&R dead first
+ * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
  * param) is never touched. Indexes g_levelData's per-player record
  * array (`list[-1]` selects the player). If that player's own `+0x8B`
  * byte is 0, writes `dest->result = 0`; otherwise adds that same byte

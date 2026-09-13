@@ -28,7 +28,7 @@ extern u16 lbl_80167C78[12];
  * project's established "retail often re-reads a nested pointer field
  * fresh each use" pattern). Writes 3 consecutive f32 fields (+0x38/+0x3C/
  * +0x40, likely a Vec3) from list[-3]/list[-2]/list[-1]. Batch-mined from
- * g_actorInitValueHandlers.
+ * g_actorEventOpcodeTable.
  *
  * The 3 argSlots values are raw IEEE-754 float bit patterns stored in the
  * s32 argSlots array, not integers - retail loads them with a plain `lfs`
@@ -59,7 +59,7 @@ void OpSetVec3FieldViaIndirectPtr0x38(ActorEventRecord *dest, s32 *list) {
  * NULL); clears the bits set in `list[-1]` from that pointer's own +0x10
  * field. Sibling to MaybeSetBitFlagOnIndirectPtr1.c (same shape, `or`
  * instead of `andc`), immediately after this one in the table.
- * Batch-mined from g_actorInitValueHandlers.
+ * Batch-mined from g_actorEventOpcodeTable.
  */
 void MaybeClearBitFlagOnIndirectPtr1(ActorEventRecord *dest, s32 *list) {
     s32 raw = list[-2];
@@ -78,7 +78,7 @@ void MaybeClearBitFlagOnIndirectPtr1(ActorEventRecord *dest, s32 *list) {
  * NULL); sets the bits in `list[-1]` on that pointer's own +0x10 field.
  * Sibling to MaybeClearBitFlagOnIndirectPtr1.c (same shape, `or` instead
  * of `andc`), immediately before this one in the table. Batch-mined
- * from g_actorInitValueHandlers.
+ * from g_actorEventOpcodeTable.
  */
 void MaybeSetBitFlagOnIndirectPtr1(ActorEventRecord *dest, s32 *list) {
     s32 raw = list[-2];
@@ -94,7 +94,7 @@ void MaybeSetBitFlagOnIndirectPtr1(ActorEventRecord *dest, s32 *list) {
  *
  * Real logic confirmed via ground-truth disasm. `list[-1]` is a pointer;
  * if non-NULL, copies that pointer's own +0x10 field into dest->result
- * (+0x10), otherwise writes 0. Batch-mined from g_actorInitValueHandlers.
+ * (+0x10), otherwise writes 0. Batch-mined from g_actorEventOpcodeTable.
  */
 void MaybeCopyIndirectFieldOrZero1(ActorEventRecord *dest, s32 *list) {
     s32 raw = list[-1];
@@ -111,7 +111,7 @@ void MaybeCopyIndirectFieldOrZero1(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Entry 17 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 17 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). The
  * read-counterpart of
  * OpSetActorFieldBitsAndRegisterRenderSlotHandle.c's write:
@@ -133,7 +133,7 @@ void OpGetRenderSlotHandle(ActorEventRecord *record, void *list) {
  * @note Size: 0x54
  * @note Match: 100%
  *
- * Entry 141 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 141 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record->result =
  * ResolveRelOffsetEntry(record->ownerPtr, list[-2])[list[-1] + 1]` -
  * a struct-array-subscript read one slot past the resolved index,
@@ -152,7 +152,7 @@ void OpGetResolvedOffsetArrayElementPlusOne(ActorEventRecord *record, void *list
  * @note Size: 0x4C
  * @note Match: 100%
  *
- * Entry 129 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 129 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record`/`list`
  * beyond `list[-1]` are dead. If `list[-1]` is non-zero, calls
  * `fn_8012ED64(1, 0xF0000F, 0xA, 5)`; otherwise calls
@@ -172,7 +172,7 @@ void OpConfigurePadRepeatOrClear(ActorEventRecord *record, void *list) {
  * @note Address: 0x80029BA0
  * @note Size: 0x1CC
  *
- * Entry 128 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 128 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `n = list[0]` (a count, stored FORWARD of the
  * dispatcher's own `list` pointer - the source pushes its args then a
@@ -225,7 +225,7 @@ void OpCopyArgsAndInvokeHandler(ActorEventRecord *record, void *list) {
  * @note Address: 0x80029D6C
  * @note Size: 0xF0
  *
- * Entry 130 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 130 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. Resolves `res = ResolveRelOffsetEntry(
  * record->ownerPtr, list[-1])`, then `obj = fn_800BC6D0(res)`. `res`'s
@@ -311,7 +311,7 @@ void OpBuildCenteredResolvedArrayDisplayObject(ActorEventRecord *record, void *l
  * and rejected before this fix landed) used a plain array cast rather
  * than a real struct type sized exactly to the stride - the struct
  * padding is what makes MWCC recognize the member access as legitimate
- * and fold the constant. Batch-mined from g_actorInitValueHandlers.
+ * and fold the constant. Batch-mined from g_actorEventOpcodeTable.
  */
 typedef struct {
     u8 pad0[0x104];
@@ -329,7 +329,7 @@ void MaybeCheckOwnerArrayElementFieldZero(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x44
  * @note Match: 100%
  *
- * Reached only through g_actorInitValueHandlers. Forwards
+ * Reached only through g_actorEventOpcodeTable. Forwards
  * dest->ownerPtr plus 3 argSlots values to fn_80134C74, storing its
  * return into dest->result - same "self plus N values" shape as the
  * MaybeForwardPtrThreeFloatsN family, but passing ownerPtr (not a
@@ -345,7 +345,7 @@ void MaybeForwardThreeValuesWithSelf(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x80029EC4
  * @note Size: 0x50
  *
- * Entry 14 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 14 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `list` is unused. Walks the bits of
  * `g_padStatus->held` (up to 12), OR-ing in `lbl_80167C78[i]` for every
@@ -382,7 +382,7 @@ void OpGetMappedHeldButtonValue(ActorEventRecord *record, void *list) {
  * @note Address: 0x80029F14
  * @note Size: 0x50
  *
- * Entry 13 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 13 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. Identical to OpGetMappedHeldButtonValue above
  * (formerly fn_80029EC4) but walks `g_padStatus->trg` (newly-pressed
@@ -414,7 +414,7 @@ void OpGetMappedPressedButtonValue(ActorEventRecord *record, void *list) {
  * @note Address: 0x80029F64
  * @note Size: 0x24
  *
- * True 100%. Reached only through g_actorInitValueHandlers, 0-arg (no
+ * True 100%. Reached only through g_actorEventOpcodeTable, 0-arg (no
  * `list` use). If dest->flags2 (record's own +0x16 field, see
  * game/ActorEventRecord.h) has bit 0xC0 set, clears it and zeroes
  * dest->ownerPtr's own +0x4D4 field. Sibling of

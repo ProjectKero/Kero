@@ -1,15 +1,15 @@
-/* Real definition of g_actorInitValueHandlers[508] - the actor-event
+/* Real definition of g_actorEventOpcodeTable[508] - the actor-event
  * bytecode dispatcher's real 508-entry "code >= 0x100" handler table (see
  * include/game/ActorEventRecord.h for the full dispatcher mechanism this
  * table drives, and game/UpdateActorEventRecords.c for the dispatch call
- * site: g_actorInitValueHandlers[code-0x100](record,
+ * site: g_actorEventOpcodeTable[code-0x100](record,
  * &record->argSlots[argSlotIndex])). Confirmed real address .data:0x80166C58
  * per that header's own disasm writeup. Every one of these 508 entries is a
  * CONFIRMED real R_PPC_ADDR32 relocation, extracted directly from
  * decomp-toolkit's own auto-generated reference object for this span (see
  * tools/elfutil.py's read_relocations()) - nothing here is guessed. Index N
  * (0-based) is real event/opcode value 0x100+N, matching configure.py's own
- * "Entry N of g_actorInitValueHandlers" comments and
+ * "Entry N of g_actorEventOpcodeTable" comments and
  * include/game/ActorEventOpcode.h's ACTOR_OP_* enum for every already-named
  * entry (cross-checked byte-for-byte against 12 already-known indices before
  * writing this file - all matched exactly). Most of the 508 targets are NOT
@@ -540,7 +540,7 @@ extern void Thunk_8002D6E0(ActorEventRecord *record, void *list);
 extern void Thunk_8002D730(ActorEventRecord *record, void *list);
 extern void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *list);
 
-void (*g_actorInitValueHandlers[508])(ActorEventRecord *record, void *list) = {
+void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *list) = {
     MaybeInitOwnerHandleAndForwardResolvedOffset, /* 0 */
     MaybeForwardRandomToDestField0x10, /* 1 */
     OpTestBitFlagInRecordArray1, /* 2 */

@@ -9,7 +9,7 @@
  * Stores a byte into the actor's own extra-data buffer
  * (*(void**)((u8*)actor+0x74)) at +0x25. Confirmed caller is
  * OpForwardTwoValues25 (game/ForwardTwoValues25.c), reached only
- * through g_actorInitValueHandlers.
+ * through g_actorEventOpcodeTable.
  */
 void MaybeSetActorExtraDataByteField0x25(void *actor, s32 value) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);

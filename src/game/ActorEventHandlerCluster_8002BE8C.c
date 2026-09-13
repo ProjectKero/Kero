@@ -18,7 +18,7 @@
  * Calls fn_80035474(list[-1]) and stores the result into dest->result
  * (same "dest+0x10" result-buffer convention as
  * game/GetActorExtraDataField.c). Reached only through
- * g_actorInitValueHandlers.
+ * g_actorEventOpcodeTable.
  */
 void MaybeForwardValueToDestField0x10_13(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_80035474(list[-1]);
@@ -31,7 +31,7 @@ void MaybeForwardValueToDestField0x10_13(ActorEventRecord *dest, s32 *list) {
  *
  * Forwards to fn_80035574 (same shape as MaybeForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue25(s32 unused, void *ctx) {
     fn_80035574(*(s32 *) ((u8 *) ctx - 4));
@@ -44,7 +44,7 @@ void MaybeForwardActorInitValue25(s32 unused, void *ctx) {
  *
  * Forwards to fn_80035498 (same shape as MaybeForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue26(s32 unused, void *ctx) {
     fn_80035498(*(s32 *) ((u8 *) ctx - 4));
@@ -57,7 +57,7 @@ void MaybeForwardActorInitValue26(s32 unused, void *ctx) {
  *
  * Forwards to MaybeDecrementActorCounterByte0x1D_1 (game/ActorCounterByte0x1D_1.c, formerly fn_80036E98) (same shape as MaybeForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue27(s32 unused, void *ctx) {
     MaybeDecrementActorCounterByte0x1D_1(*(void **) ((u8 *) ctx - 4));
@@ -70,7 +70,7 @@ void MaybeForwardActorInitValue27(s32 unused, void *ctx) {
  *
  * Forwards to MaybeIncrementActorCounterByte0x1D_1 (game/ActorCounterByte0x1D_1.c, formerly fn_80036EAC) (same shape as MaybeForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue28(s32 unused, void *ctx) {
     MaybeIncrementActorCounterByte0x1D_1(*(void **) ((u8 *) ctx - 4));
@@ -85,7 +85,7 @@ void MaybeForwardActorInitValue28(s32 unused, void *ctx) {
  * (resolves an argSlot-encoded relative offset against dest->ownerPtr
  * via ResolveRelOffsetEntry, adds 4, forwards it plus 2 more argSlots
  * into a callee), calling fn_80036EC0 here. Reached only through
- * g_actorInitValueHandlers.
+ * g_actorEventOpcodeTable.
  */
 void MaybeForwardResolvedOffsetCall2(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_80036EC0(list[-3], ResolveRelOffsetEntry((s32) dest->ownerPtr, list[-2]) + 4, list[-1]);
@@ -99,7 +99,7 @@ void MaybeForwardResolvedOffsetCall2(ActorEventRecord *dest, s32 *list) {
  * Calls fn_80037138(list[-1]) and stores the result into dest->result
  * (same "dest+0x10" result-buffer convention as
  * game/GetActorExtraDataField.c). Reached only through
- * g_actorInitValueHandlers.
+ * g_actorEventOpcodeTable.
  */
 void MaybeForwardValueToDestField0x10_18(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_80037138(list[-1]);

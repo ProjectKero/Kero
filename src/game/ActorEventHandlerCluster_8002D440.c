@@ -11,7 +11,7 @@
  *
  * Forwards to fn_8008699C (same shape as MaybeForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue31(s32 unused, void *ctx) {
     fn_8008699C(*(s32 *) ((u8 *) ctx - 4));
@@ -24,7 +24,7 @@ void MaybeForwardActorInitValue31(s32 unused, void *ctx) {
  *
  * Event-forwarder: reads g_levelData's own +0xE byte (the current player
  * index) into dest->result. Reached only through
- * g_actorInitValueHandlers.
+ * g_actorEventOpcodeTable.
  */
 void MaybeForwardCurrentPlayerIndex(ActorEventRecord *dest) {
     dest->result = *(u8 *) ((u8 *) g_levelData + 0xE);

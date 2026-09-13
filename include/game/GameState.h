@@ -629,7 +629,7 @@ typedef enum GameStateIndex {
                                        * `switch`es on `lbl_8029C090` (0 = Champion, 1 = Attract Mode, 2 = Stroke
                                        * Play) to pick `g_nextGameStateIndex`, and
                                        * game/ActorEventHandlerCluster_8002A358.c's own already-decompiled
-                                       * `fn_8002A3EC` (a real `g_actorInitValueHandlers` entry, i.e. genuine
+                                       * `fn_8002A3EC` (a real `g_actorEventOpcodeTable` entry, i.e. genuine
                                        * scripted in-game trigger content, not test/debug code) explicitly sets
                                        * `lbl_8029C090 = (lbl_8029C156 != 0) ? 2 : 0` - choosing between starting a
                                        * Champion run or a Stroke Play run via one parameter. This is a single

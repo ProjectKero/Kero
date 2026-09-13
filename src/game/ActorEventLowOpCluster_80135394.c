@@ -8,7 +8,7 @@
  * @note Size: 0x34
  *
  * A handler of the separate, smaller 56-entry code<0x100 dispatch table
- * at 0x8025EDD8 (NOT g_actorInitValueHandlers - see
+ * at 0x8025EDD8 (NOT g_actorEventOpcodeTable - see
  * include/game/ActorEventRecord.h's top comment). This is a real
  * stack-VM binary opcode: pops the top argSlots value as the shift
  * amount (argSlotIndex indexes the current top directly, unlike the

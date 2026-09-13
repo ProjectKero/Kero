@@ -9,7 +9,7 @@
  * @note Size: 0x38
  * @note Match: 100%
  *
- * Entry 345 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 345 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
  * Calls `fn_800767B8(list[-1])` then requests a transition to
  * `GAME_STATE_SCORECARD` (9), same idiom as

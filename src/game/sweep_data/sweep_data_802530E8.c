@@ -8501,7 +8501,7 @@ struct {
    game/ActorEventHandlerCluster_80027300.c's `MaybeForwardActorInitValue3`
    (0x8002731C, `void MaybeForwardActorInitValue3(s32 unused, void *ctx) {
    fn_80043D68(*(s32 *) ((u8 *) ctx - 4)); }`), itself only reachable
-   through the project-wide 508-entry `g_actorInitValueHandlers` dispatch
+   through the project-wide 508-entry `g_actorEventOpcodeTable` dispatch
    table (see kero_update_actor_event_records_dispatcher /
    kero_actor_op_naming_convention memories) - i.e. the index selecting
    which of these 21 banter-set rows plays is a per-ACTOR-INSTANCE init

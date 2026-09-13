@@ -8,7 +8,7 @@
  * @note Address: 0x8002A850
  * @note Size: 0x134
  *
- * Entry 457 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 457 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `record`/`list` are dead. Counts how many of
  * `g_currentSaveSlot`'s `unk6`/`unk7`/`unk8` bytes are non-zero, then

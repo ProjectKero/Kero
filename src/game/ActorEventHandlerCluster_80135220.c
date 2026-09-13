@@ -50,7 +50,7 @@ void OpTestBitFlagInRecordArray1(ActorEventRecord *record, void *list) {
  * Event-forwarder: same "dest+0x10" result-buffer convention as the
  * MaybeForwardValueToDestField0x10_N cluster, storing
  * MTRandomSmall()'s return directly into dest->result. Reached only
- * through g_actorInitValueHandlers.
+ * through g_actorEventOpcodeTable.
  */
 void MaybeForwardRandomToDestField0x10(ActorEventRecord *dest) {
     dest->result = MTRandomSmall();

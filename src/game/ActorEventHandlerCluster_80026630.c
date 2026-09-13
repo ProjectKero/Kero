@@ -12,7 +12,7 @@ extern u8 lbl_8029A810[0x1420];
  * @note Address: 0x80026630
  * @note Size: 0x98
  *
- * Entry 483 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 483 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: dest->result defaults to 0; if
  * g_currentSaveSlot is non-NULL, a 5-way branch chain on `list[-1]`
@@ -71,7 +71,7 @@ void OpGetIndirectU16ArrayField0x46(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x800266F8
  * @note Size: 0x8C
  *
- * Entry 451 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 451 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: walks the linked list at `list[-1]`'s own
  * +0x8 field (each node's own +0x4 is the next pointer), calling
@@ -110,7 +110,7 @@ void OpForwardFlagsToChain(ActorEventRecord *record, void *list) {
  * @note Address: 0x80026784
  * @note Size: 0x74
  *
- * Entry 450 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 450 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: looks up `list[-3]` in an array (bounds-
  * checked against a u16 count) reached via `list[-4]`'s own +0x74/+0xD0
@@ -148,7 +148,7 @@ void OpOrChainElementField(ActorEventRecord *record, void *list) {
  * @note Address: 0x800267F8
  * @note Size: 0x6C
  *
- * Entry 449 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 449 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same walk-and-OR
  * shape as OpOrChainElementField above (no dedicated bounds check here,
  * only "count <= 0 -> return"): looks up `list[-3]`'s own +0x14 u16 in
@@ -180,7 +180,7 @@ void OpOrChainElementFieldAlt(ActorEventRecord *record, void *list) {
  * @note Address: 0x80026864
  * @note Size: 0x1A8
  *
- * Entry 482 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 482 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: resolves a source array via
  * ResolveRelOffsetEntry(record->ownerPtr, list[-1]), copies its own

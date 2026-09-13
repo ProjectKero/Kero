@@ -25,7 +25,7 @@ extern u8 *lbl_8029C0A8;
  * Calls fn_8006FB68(list[-1]) and stores the result into dest->result
  * (same "dest+0x10" result-buffer convention as
  * game/GetActorExtraDataField.c). Reached only through
- * g_actorInitValueHandlers.
+ * g_actorEventOpcodeTable.
  */
 void MaybeForwardValueToDestField0x10_17(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_8006FB68(list[-1]);
@@ -35,7 +35,7 @@ void MaybeForwardValueToDestField0x10_17(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x80026F34
  * @note Size: 0x104
  *
- * Entry 506 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 506 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: caches MaybeGetLanguage()'s result; if
  * `list[-6] > 0`, plays a UI sound. If g_gameStateIndex==GAME_STATE_RESULTS and a fresh
@@ -85,7 +85,7 @@ void OpPlayUISoundAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, v
  * @note Address: 0x80027038
  * @note Size: 0x104
  *
- * Entry 505 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 505 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
  * OpPlayUISoundAndRouteLanguageIndexedSoundSource above, but forwards
  * `list[-6]` to fn_800CC4C8 instead of MaybePlayUISound.
@@ -127,7 +127,7 @@ void OpForwardValueAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, 
  * @note Address: 0x8002713C
  * @note Size: 0xA4
  *
- * Entry 414 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 414 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Simplified sibling of
  * OpPlayUISoundAndRouteLanguageIndexedSoundSource/
  * OpForwardValueAndRouteLanguageIndexedSoundSource above (no
@@ -167,7 +167,7 @@ void OpForwardValueAndRouteResolvedSoundSource(ActorEventRecord *record, void *l
  * @note Address: 0x800271E0
  * @note Size: 0x78
  *
- * Entry 304 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 304 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: dest->result defaults to -1. If `list[-1]` is
  * negative, resets g_levelTransitionParams' own +0xA8..+0xAB bytes to
@@ -229,7 +229,7 @@ void OpRecordLevelTransitionValueSlot(ActorEventRecord *record, void *list) {
  * Calls fn_80070E44(list[-1]) and stores the result into dest->result
  * (same "dest+0x10" result-buffer convention as
  * game/GetActorExtraDataField.c). Reached only through
- * g_actorInitValueHandlers.
+ * g_actorEventOpcodeTable.
  */
 void MaybeForwardValueToDestField0x10_10(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_80070E44(list[-1]);
@@ -241,7 +241,7 @@ void MaybeForwardValueToDestField0x10_10(ActorEventRecord *dest, s32 *list) {
  * @note Match: 100%
  *
  * Reads the message-channel history byte at *lbl_8029C0A8 into
- * dest->result. Reached only through g_actorInitValueHandlers.
+ * dest->result. Reached only through g_actorEventOpcodeTable.
  */
 void MaybeForwardMessageChannelByte(ActorEventRecord *dest) {
     dest->result = *lbl_8029C0A8;
@@ -266,7 +266,7 @@ void MaybeShiftMessageChannelHistory(void) {
  * @note Address: 0x800272C4
  * @note Size: 0x20
  *
- * Entry 477 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 477 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: sets bit 0x4 of g_levelTransitionParams' own
  * +0x96 u16 flags field (same field ForwardLevelTransitionFlagBits.c

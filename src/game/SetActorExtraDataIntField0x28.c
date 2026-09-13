@@ -9,7 +9,7 @@
  * the already-landed getter MaybeGetActorExtraDataIntField0x28
  * (game/GetActorExtraDataIntField0x28.c). Confirmed caller is
  * OpForwardTwoValues26 (game/ForwardTwoValues26.c), reached only
- * through g_actorInitValueHandlers. True 100%. Graduated out of the
+ * through g_actorEventOpcodeTable. True 100%. Graduated out of the
  * sweep pile.
  */
 void MaybeSetActorExtraDataIntField0x28(void *actor, s32 value) {

@@ -21,7 +21,7 @@ extern u8 lbl_8016902C[];
  * state byte at *lbl_8029C0A8 equals 9, matching the same global
  * read/written by game/ActorEventHandlerCluster_80026F00.c's
  * MaybeForwardMessageChannelByte/MaybeShiftMessageChannelHistory
- * siblings. Reached only through g_actorInitValueHandlers.
+ * siblings. Reached only through g_actorEventOpcodeTable.
  */
 void MaybeForwardMessageChannelIsNine(ActorEventRecord *dest) {
     dest->result = (*lbl_8029C0A8 == 9);
@@ -34,7 +34,7 @@ void MaybeForwardMessageChannelIsNine(ActorEventRecord *dest) {
  *
  * Forwards to fn_80043D68 (same shape as MaybeForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue3(s32 unused, void *ctx) {
     fn_80043D68(*(s32 *) ((u8 *) ctx - 4));
@@ -44,7 +44,7 @@ void MaybeForwardActorInitValue3(s32 unused, void *ctx) {
  * @note Address: 0x80027340
  * @note Size: 0x38
  *
- * Entry 136 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 136 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: if `g_stateAssetTable[list[-1]]` is non-NULL,
  * stashes `list[-1]` into lbl_8029C070, sets g_gameStateFlags' pending-
@@ -68,7 +68,7 @@ void OpRequestGameStateTransition(ActorEventRecord *record, void *list) {
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorInitValueHandlers (the 508-entry
+ * target. Reached only through g_actorEventOpcodeTable (the 508-entry
  * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
@@ -82,7 +82,7 @@ void OpForwardTwoValues23(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x800273A0
  * @note Size: 0x44
  *
- * Entry 332 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 332 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: computes a new state (5 if `list[-2]` is
  * non-zero, else 6); if that differs from lbl_8029C0A8's own +0x0 byte,
@@ -107,7 +107,7 @@ void OpAdvanceStateByteAndStorePayload0x150(ActorEventRecord *record, void *list
  * @note Address: 0x800273E4
  * @note Size: 0x48
  *
- * Entry 135 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 135 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same forwarding
  * shape as game/fn_80025D38.c, but the target pointer comes from
  * `lbl_8029C0A8` treated as a pointer array, at index `list[-3] + 7`
@@ -130,7 +130,7 @@ void MaybeForwardTableIndexedPointerAndTwoValues1(ActorEventRecord *record, void
  * @note Size: 0x38
  * @note Match: 100%
  *
- * Reached only through g_actorInitValueHandlers. Writes a
+ * Reached only through g_actorEventOpcodeTable. Writes a
  * ResolveRelOffsetEntry(dest->ownerPtr, list[-1])+4 result directly
  * into g_levelData's own +0x85F8 field - same "resolve then +4" idiom
  * used by the MaybeForwardResolvedOffsetCallN family. `dest`/`list`
@@ -145,7 +145,7 @@ void MaybeSetLevelDataField0x85F8(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x80027464
  * @note Size: 0x16C
  *
- * Entry 270 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 270 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. Indexes into lbl_8016902C (a large raw table,
  * stride 0xE bytes per `list[-2]` entry) at `+list[-1]*2+2` for an s16
@@ -218,7 +218,7 @@ void MaybeUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *list) 
  * @note Address: 0x800275D0
  * @note Size: 0x50
  *
- * Batch-mined from g_actorInitValueHandlers. `dest` (K&R dead first
+ * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
  * param) is never touched. Indexes g_levelData's per-player record
  * array (its own `+0xE` byte selects the player, `+0x14` sub-offset)
  * and stores `list[-1]` into that player's own `+0x70` byte - unless

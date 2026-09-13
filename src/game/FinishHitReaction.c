@@ -46,7 +46,7 @@ void MaybeFinishHitReaction(void *ctx) {
  *
  * Reads a u16 from the actor's own extra-data buffer
  * (*(void**)((u8*)actor+0x74)) at +0x20. Reached only through
- * g_actorInitValueHandlers via game/ActorEventHandlerCluster_8002F1E8.c.
+ * g_actorEventOpcodeTable via game/ActorEventHandlerCluster_8002F1E8.c.
  */
 u16 MaybeGetActorExtraDataShortField0x20(void *actor) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);

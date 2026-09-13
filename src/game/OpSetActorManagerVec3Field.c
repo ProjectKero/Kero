@@ -7,7 +7,7 @@ extern void *g_actorManager;
  * @note Address: 0x80025E44
  * @note Size: 0x2C
  *
- * Entry 485 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 485 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: if g_actorManager's own +0x40 pointer field is
  * non-NULL, writes a Vec3 (`list[-3]`/`list[-2]`/`list[-1]`) into its own

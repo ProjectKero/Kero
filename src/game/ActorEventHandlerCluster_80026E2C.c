@@ -12,7 +12,7 @@ extern void *lbl_8029C0D8;
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Reached only through g_actorInitValueHandlers. Defaults
+ * Reached only through g_actorEventOpcodeTable. Defaults
  * `dest->result` to -1; if `list[-1]`'s own +0x16 field (the same
  * ActorEventRecord-adjacent state field read elsewhere in this
  * cluster) equals 4, instead reads its extra-data buffer's (+0x74)
@@ -32,7 +32,7 @@ void MaybeForwardConditionalExtraDataField0x78(ActorEventRecord *dest, s32 *list
  * @note Address: 0x80026E54
  * @note Size: 0x28
  *
- * Entry 421 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 421 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: 2D-indexes a table at lbl_8029C0D8
  * (`list[-2]*0xC + list[-1]*4`) and copies its own +0x1C field into
@@ -98,7 +98,7 @@ void MaybeSetGlobalStateFlagByte(s32 unused, u8 *end) {
  *
  * Forwards to fn_8006FF98 (same shape as MaybeForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue2(s32 unused, void *ctx) {
     fn_8006FF98(*(s32 *) ((u8 *) ctx - 4));

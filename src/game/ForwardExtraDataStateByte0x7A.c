@@ -6,7 +6,7 @@
  * @note Size: 0x14
  * @note Match: 100%
  *
- * Reached only through g_actorInitValueHandlers - `dest`/`list` are
+ * Reached only through g_actorEventOpcodeTable - `dest`/`list` are
  * the real record/argSlots pair. Reads `list[-1]`'s own extra-data
  * buffer (`+0x74`, same field game/AllocExtraBuffer.c manages) and
  * forwards its `+0x7A` byte (the same offset game/SetTargetIdAndFlag.c

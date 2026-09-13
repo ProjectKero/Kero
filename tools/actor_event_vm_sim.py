@@ -5,7 +5,7 @@ scripted actor-init/event system (see include/game/ActorEventRecord.h for
 the full real mechanism this models).
 
 Built 2026-09-11 while investigating whether the Sound Test debug menu's
-own trigger opcode (543 / 0x21F, g_actorInitValueHandlers[287]) is ever
+own trigger opcode (543 / 0x21F, g_actorEventOpcodeTable[287]) is ever
 actually reached by any real placed actor/trigger in retail game data -
 see memory kero_sound_test_unreachable.md for the conclusion (it is not:
 both raw occurrences of that opcode value in the retail .db files are
@@ -126,7 +126,7 @@ def classify(op):
         return None  # codes are s16; a negative value here is garbage/data, not a real opcode - dead end
     if op < 0x100:
         return LOW_OPS.get(op, UNKNOWN_LOW_DEFAULT)
-    return ('syscall', 0)  # code>=0x100: g_actorInitValueHandlers[code-0x100], always falls through +1
+    return ('syscall', 0)  # code>=0x100: g_actorEventOpcodeTable[code-0x100], always falls through +1
 
 
 def simulate(codes, entry_points, target_pos, max_steps=2_000_000):

@@ -9,7 +9,7 @@
  * write. Confirmed caller is OpForwardPtrThreeFloats1
  * (game/ForwardPtrThreeFloats1.c), which forwards g_actorManager's
  * own +0xC field as the destination pointer, reached only through
- * g_actorInitValueHandlers.
+ * g_actorEventOpcodeTable.
  */
 void fn_8012D274(f32 *arg0, f32 x, f32 y, f32 z) {
     arg0[0] = x;

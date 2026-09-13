@@ -35,7 +35,7 @@ extern void *g_actorManager;
  * @note Size: 0x10
  * @note Match: 100%
  *
- * Reached only through g_actorInitValueHandlers. Forwards `list[-1]`'s
+ * Reached only through g_actorEventOpcodeTable. Forwards `list[-1]`'s
  * own +0x17 byte into dest->result - the same field
  * MaybeForwardSwapActorField0x17 below (0x800296C8) both reads and
  * writes. Sibling of MaybeForwardActorField0x16 below
@@ -67,7 +67,7 @@ void MaybeForwardActorField0x16(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x800295D8
  * @note Size: 0x88
  *
- * Entry 318 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 318 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `record` is dead. `base = list[-3]`. Builds a
  * rotation matrix via AxisAngleToMtx44 from `lbl_80166450[list[-2]]`
@@ -127,7 +127,7 @@ void MaybeForwardConditionalCall2(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Reached only through g_actorInitValueHandlers. If `list[-2]` (an
+ * Reached only through g_actorEventOpcodeTable. If `list[-2]` (an
  * actor pointer) is non-NULL, reads its own +0x17 byte into
  * dest->result (same field game/ForwardActorFields0x16And0x17.c's
  * MaybeForwardActorField0x17 reads) then overwrites it with
@@ -147,7 +147,7 @@ void MaybeForwardSwapActorField0x17(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x54
  * @note Match: 100%
  *
- * Entry 192 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 192 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
  * `base = list[-4]`. Forwards `{list[-3],list[-2],list[-1]}` as a
  * Vec3 to `fn_80141AB8(base+0x44, base+0x38, vec3,
@@ -171,7 +171,7 @@ void MaybeApplyVec3AndFixedAxisToBaseFields1(ActorEventRecord *record, void *lis
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Entry 443 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 443 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
  * `inner = ((void*)list[-2])->unk74`; if non-NULL, clears the bits of
  * `list[-1]` from `inner`'s own first word.
@@ -192,7 +192,7 @@ void OpAndcActorExtraDataFlagBits(ActorEventRecord *record, void *list) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Entry 442 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 442 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
  * `inner = ((void*)list[-2])->unk74`; if non-NULL, ORs the bits of
  * `list[-1]` into `inner`'s own first word - the OR-counterpart of
@@ -219,7 +219,7 @@ void OpOrActorExtraDataFlagBits(ActorEventRecord *record, void *list) {
  * the same 0x800296E8-0x800298B8 function cluster as
  * MaybeForwardActorPoolValue's own dispatch table (see
  * game/ForwardActorPoolValue.c). Reached through
- * g_actorInitValueHandlers (see game/ActorEventRecord.h) - `dest`/`list`
+ * g_actorEventOpcodeTable (see game/ActorEventRecord.h) - `dest`/`list`
  * are the real record/argSlots pair, not independent pointers. TRUE 100%
  * match, confirmed via ground-truth disasm
  * (build/GKREB2/asm/auto_01_800296E8_text.s).
@@ -260,7 +260,7 @@ void MaybeGetActorExtraDataField2(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x800297D4
  * @note Size: 0x44
  *
- * Batch-mined from g_actorInitValueHandlers. `dest` (K&R dead first
+ * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
  * param) is never touched. `list[-2]` is an "actor" pointer; NULL
  * checks its own `+0x74` extra-data pointer (same buffer
  * game/AllocExtraBuffer.c manages, returns immediately if NULL, unlike
@@ -292,7 +292,7 @@ void OpSetActorExtraDataIntFieldWithSignFlag0xC0(ActorEventRecord *dest, s32 *li
  * @note Address: 0x80029818
  * @note Size: 0x50
  *
- * Entry 423 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 423 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `inner = ((void*)list[-2])->unk74`. Calls
  * `fn_8012C2B0(list[-2], list[-1])`, then sets `inner->unkc0` to -1,
@@ -324,7 +324,7 @@ void OpSetActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *list) 
  * @note Address: 0x80029868
  * @note Size: 0x50
  *
- * Entry 188 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 188 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. Identical to OpSetActorExtraDataFlagBit0x40000000.c except the final op
  * clears bit 0x40000000 of `inner->unk0` instead of setting it.
@@ -353,7 +353,7 @@ void OpClearActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *list
  * @note Size: 0x10
  * @note Match: 100%
  *
- * Reached only through g_actorInitValueHandlers. Forwards `list[-1]`'s
+ * Reached only through g_actorEventOpcodeTable. Forwards `list[-1]`'s
  * own +0x8 s32 field directly into dest->result - notably reads the
  * actor pointer itself, NOT its extra-data buffer (+0x74) like most
  * siblings in this cluster (its m2c-guessed name kept the
@@ -371,7 +371,7 @@ void MaybeForwardExtraDataField0x8(ActorEventRecord *dest, s32 *list) {
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorInitValueHandlers (the 508-entry
+ * target. Reached only through g_actorEventOpcodeTable (the 508-entry
  * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
@@ -385,7 +385,7 @@ void OpForwardTwoValues3(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x800298F0
  * @note Size: 0x60
  *
- * Entry 97 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 97 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `dest` is dead. `obj = ((void*)ARG(s32,1))->
  * unk0`. If `obj` is non-NULL and `obj->unk16` (a byte) equals 2:
@@ -434,7 +434,7 @@ void OpSetActorFieldsIfType2(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x14
  * @note Match: 100%
  *
- * Reached only through g_actorInitValueHandlers. Extracts a 10-bit
+ * Reached only through g_actorEventOpcodeTable. Extracts a 10-bit
  * field (bits 6-15) out of `list[-1]`'s own +0x1A u16 field into
  * dest->result.
  */
@@ -447,7 +447,7 @@ void MaybeForwardActorField0x1ABits(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x80029964
  * @note Size: 0x40
  *
- * Entry 27 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 27 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `record` is dead. `base = list[-2]`; if
  * non-NULL, packs `list[-1]` into the top 10 bits of `base->unk1a` (a
@@ -489,7 +489,7 @@ void MaybeForwardPoolFieldToReleaseNode(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x40
  * @note Match: 100%
  *
- * Reached only through g_actorInitValueHandlers. Forwards 3 argSlots
+ * Reached only through g_actorEventOpcodeTable. Forwards 3 argSlots
  * values directly to AllocActor (game/AllocActor.c), storing the new
  * actor pointer into dest->result.
  */

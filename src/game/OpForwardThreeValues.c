@@ -7,7 +7,7 @@
  * @note Address: 0x80025D38
  * @note Size: 0x38
  *
- * Entry 500 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 500 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: if `list[-3]` is non-NULL, forwards it plus
  * `list[-2]`/`list[-1]` to fn_8012C390 (a bounds-checked array-lookup +

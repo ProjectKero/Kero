@@ -16,7 +16,7 @@
  *
  * Stores fn_80094AD0(list[-1])'s return value into dest->result (same
  * "dest+0x10" result-buffer convention as game/GetActorExtraDataField.c).
- * Reached only through g_actorInitValueHandlers.
+ * Reached only through g_actorEventOpcodeTable.
  */
 void MaybeForwardValueToDestField0x10_20(ActorEventRecord *dest, s32 *list) {
 
@@ -51,7 +51,7 @@ void MaybeForwardValueToDestField0x10_21(ActorEventRecord *dest) {
  *
  * Forwards to fn_80094BD8 (same shape as MaybeForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue5(s32 unused, void *ctx) {
     fn_80094BD8(*(s32 *) ((u8 *) ctx - 4));
@@ -62,7 +62,7 @@ void MaybeForwardActorInitValue5(s32 unused, void *ctx) {
  * @note Size: 0xC
  * @note Match: 100%
  *
- * Reached only through g_actorInitValueHandlers, 0-arg (no `list`
+ * Reached only through g_actorEventOpcodeTable, 0-arg (no `list`
  * use). Forwards the global byte lbl_8029C156 into dest->result; it
  * sits address-adjacent to the unlock-flag cluster
  * (game/ApplyUnlockMask.c, game/SetUnlockRecordFlag3.c).
@@ -77,7 +77,7 @@ void MaybeForwardUnlockByte0x156(ActorEventRecord *dest) {
  * @note Address: 0x8002A3EC
  * @note Size: 0x284
  *
- * Entry 459 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 459 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via a raw
  * table-bytes scan of the retail DOL. `record` is dead. Real logic first
  * decompiled this pass (m2c against the ground-truth disasm, then hand-
@@ -344,7 +344,7 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *list) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Reached only through g_actorInitValueHandlers, 0-arg (no `list`
+ * Reached only through g_actorEventOpcodeTable, 0-arg (no `list`
  * use). Forwards StartNewGameSetup's return value into dest->result.
  * Sibling of MaybeForwardStartNewGameSetupWithSeed below
  * (retail-contiguous, immediately following it) - together they look
@@ -376,7 +376,7 @@ void MaybeForwardStartNewGameSetupWithSeed(ActorEventRecord *dest) {
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorInitValueHandlers (the 508-entry
+ * target. Reached only through g_actorEventOpcodeTable (the 508-entry
  * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
@@ -391,7 +391,7 @@ void OpForwardTwoValues34(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x1C
  * @note Match: 100%
  *
- * Reached only through g_actorInitValueHandlers, 0-arg (no `list`
+ * Reached only through g_actorEventOpcodeTable, 0-arg (no `list`
  * use). Forwards a boolean (g_currentSaveSlot's own +0xB6 bgmVolume
  * field, include/game/GameSettings.h/SaveSlotState.h, tested nonzero
  * rather than compared to a specific level) into dest->result -

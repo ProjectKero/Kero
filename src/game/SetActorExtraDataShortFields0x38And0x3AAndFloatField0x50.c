@@ -7,7 +7,7 @@
  *
  * Writes 2 s16 fields (+0x38/+0x3A) and 1 f32 field (+0x50) into the
  * actor's own extra-data buffer (*(void**)((u8*)actor+0x74)). Reached
- * only through g_actorInitValueHandlers via
+ * only through g_actorEventOpcodeTable via
  * game/ActorEventHandlerCluster_8002E2AC.c's merged
  * OpForwardThreeValuesOneFloat1 half, which forwards 3 raw argSlots
  * values plus a trailing float - real field meaning unconfirmed beyond

@@ -33,7 +33,7 @@ extern s32 lbl_80262AD8[];
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorInitValueHandlers (the 508-entry
+ * target. Reached only through g_actorEventOpcodeTable (the 508-entry
  * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
@@ -47,7 +47,7 @@ void OpForwardTwoValues29(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x8002F210
  * @note Size: 0x40
  *
- * Entry 75 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 75 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
  * lbl_80262AD8[list[-3]-1] (a render slot handle, see
  * OpGetRenderSlotHandle in game/ActorEventHandlerCluster_80029A40.c)
@@ -70,7 +70,7 @@ void OpForwardRenderSlotAndTwoFloats1(ActorEventRecord *record, void *list) {
  * cluster sharing one exact shape: call a 1-arg getter with `list[-1]`,
  * store its return value into dest->result - same "dest+0x10"
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
- * only through g_actorInitValueHandlers, no direct bl callers. This
+ * only through g_actorEventOpcodeTable, no direct bl callers. This
  * variant's getter is now landed as
  * game/GetActorExtraDataShortField0x20.c's
  * MaybeGetActorExtraDataShortField0x20 (formerly fn_8004D99C) - kept
@@ -87,7 +87,7 @@ void MaybeForwardValueToDestField0x10_6(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x8002F284
  * @note Size: 0x44
  *
- * Entry 73 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 73 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
  * lbl_80262AD8[list[-3]-1] (a render slot handle, see
  * OpGetRenderSlotHandle in game/ActorEventHandlerCluster_80029A40.c),
@@ -104,7 +104,7 @@ void OpForwardRenderSlotAndTwoValues1(ActorEventRecord *record, void *list) {
  * @note Address: 0x8002F2C8
  * @note Size: 0x28
  *
- * Entry 123 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 123 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards list[-2]
  * and list[-1]-as-float to game/SetActorExtraDataAngle0x14FromDegrees.c's
  * MaybeSetActorExtraDataAngle0x14FromDegrees, now landed. No result

@@ -94,7 +94,7 @@
  * +0x1D..0x22 (confirmed via direct disasm of
  * ActorEventHandlerCluster_8002A9B4.c's OpIncrementSoundCategoryCounter/
  * OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter, entries
- * 334/351 of g_actorInitValueHandlers): a base+1-indexed array of (at
+ * 334/351 of g_actorEventOpcodeTable): a base+1-indexed array of (at
  * least) 5 independent per-category byte counters at +0x1E, +0x1F, +0x20,
  * +0x21, +0x22 (index = one-based `categoryId`, byte = `+0x1D+categoryId`),
  * each incremented by 1 (capped at 99 via `fn_8006E3DC(state,
@@ -140,7 +140,7 @@
  * top comment for the full identity list and cross-referenced gallery-
  * screen/string-table evidence). Bit `id & 7` of byte `(id >> 3) + 0x32`.
  * Tested by game/ActorEventHandlerCluster_80026A30.c's
- * OpTestBottleCapUnlocked (g_actorInitValueHandlers entry 429) and the
+ * OpTestBottleCapUnlocked (g_actorEventOpcodeTable entry 429) and the
  * real Bottle Cap gallery screen itself (game/BottleCapState.c's
  * MaybeInitBottleCapState + game/MaybeDrawBottleCapGalleryPanel.c, landed
  * 2026-09-05 as a NonMatching first-cut); set by that

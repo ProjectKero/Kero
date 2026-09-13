@@ -7,7 +7,7 @@
  * @note Size: 0xA0
  *
  * A handler of the separate, smaller 56-entry code<0x100 dispatch
- * table at 0x8025EDD8 (NOT g_actorInitValueHandlers - see
+ * table at 0x8025EDD8 (NOT g_actorEventOpcodeTable - see
  * include/game/ActorEventRecord.h's top comment). Binary stack-VM
  * opcode: pops the top 2 argSlots values (top = a string-table index,
  * one below = another string-table index), resolves each through

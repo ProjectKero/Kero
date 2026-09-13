@@ -15,7 +15,7 @@
  * retail-contiguous) forwarding argSlots values plus g_levelData into
  * a helper's own request-block-style call: 2-arg variant, forwards
  * g_levelData plus list[-2]/list[-1] to fn_8009888C. Reached only
- * through g_actorInitValueHandlers.
+ * through g_actorEventOpcodeTable.
  */
 void MaybeForwardLevelDataParams3(ActorEventRecord *dest, s32 *list) {
 

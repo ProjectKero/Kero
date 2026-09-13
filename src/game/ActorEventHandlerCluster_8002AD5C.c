@@ -12,7 +12,7 @@
  *
  * Forwards to fn_80066E18 (same shape as MaybeForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue10(s32 unused, void *ctx) {
     fn_80066E18(*(s32 *) ((u8 *) ctx - 4));
@@ -24,7 +24,7 @@ void MaybeForwardActorInitValue10(s32 unused, void *ctx) {
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorInitValueHandlers (the 508-entry
+ * target. Reached only through g_actorEventOpcodeTable (the 508-entry
  * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
@@ -42,7 +42,7 @@ void OpForwardTwoValues20(ActorEventRecord *dest, s32 *list) {
  * cluster sharing one exact shape: call a 1-arg getter with `list[-1]`,
  * store its return value into dest->result - same "dest+0x10"
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
- * only through g_actorInitValueHandlers, no direct bl callers. This
+ * only through g_actorEventOpcodeTable, no direct bl callers. This
  * variant's getter is the already-named MaybeGetConfigStateWord. True
  * 100%. Graduated out of the sweep pile.
  */
@@ -72,7 +72,7 @@ void MaybeForwardActorInitValue11(s32 unused, void *ctx) {
  * Calls MaybeGetConfigStateWord0x4(list[-1]) and stores the result
  * into dest->result (same "dest+0x10" result-buffer convention as
  * game/GetActorExtraDataField.c). Reached only through
- * g_actorInitValueHandlers.
+ * g_actorEventOpcodeTable.
  */
 void MaybeForwardValueToDestField0x10_7(ActorEventRecord *dest, s32 *list) {
     dest->result = MaybeGetConfigStateWord0x4(list[-1]);
@@ -84,7 +84,7 @@ void MaybeForwardValueToDestField0x10_7(ActorEventRecord *dest, s32 *list) {
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorInitValueHandlers (the 508-entry
+ * target. Reached only through g_actorEventOpcodeTable (the 508-entry
  * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an

@@ -7,7 +7,7 @@
  * @note Size: 0x3C
  * @note Match: 100%
  *
- * Reached only through g_actorInitValueHandlers. Forwards
+ * Reached only through g_actorEventOpcodeTable. Forwards
  * g_actorManager's own +0x58 field (a pool/type id) plus `list[-1]`
  * to fn_800A62EC (the same spawn helper used by
  * game/SpawnActorFromList.c), passing g_actorManager itself as the
@@ -32,7 +32,7 @@ void MaybeForwardSpawnActorFromPool(ActorEventRecord *dest, s32 *list) {
  * MaybeSetVec3FieldViaIndirectPtr0x10/0x30/0x38 (same shape, different
  * target offset). Writes 3 consecutive f32 fields (+0x1C/+0x20/+0x24,
  * likely a Vec3) from list[-3]/list[-2]/list[-1]. Batch-mined from
- * g_actorInitValueHandlers.
+ * g_actorEventOpcodeTable.
  */
 void MaybeSetVec3FieldViaIndirectPtr0x1C(ActorEventRecord *dest, s32 *list) {
     u8 *p = (u8 *) list[-4];
@@ -55,7 +55,7 @@ void MaybeSetVec3FieldViaIndirectPtr0x1C(ActorEventRecord *dest, s32 *list) {
  * MaybeSetVec3FieldViaIndirectPtr0x1C/0x30/0x38 (same shape, different
  * target offset). Writes 3 consecutive f32 fields (+0x10/+0x14/+0x18,
  * likely a Vec3) from list[-3]/list[-2]/list[-1]. Batch-mined from
- * g_actorInitValueHandlers.
+ * g_actorEventOpcodeTable.
  */
 void MaybeSetVec3FieldViaIndirectPtr0x10(ActorEventRecord *dest, s32 *list) {
     u8 *p = (u8 *) list[-4];

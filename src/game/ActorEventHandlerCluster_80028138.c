@@ -24,7 +24,7 @@ extern u8 lbl_80166450[];
  * @note Match: 100%
  *
  * A retail-contiguous cluster of 8 two-value arithmetic ops on
- * argSlots, all reached only through g_actorInitValueHandlers: each
+ * argSlots, all reached only through g_actorEventOpcodeTable: each
  * reads `list[-2]`/`list[-1]` (as f32 or s32 depending on the op),
  * combines them, and stores the result into dest->result (float
  * results reinterpreted via `*(f32 *) &dest->result`, matching the
@@ -67,7 +67,7 @@ void MaybeForwardIntAdd(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0xB8
  * @note Match: 100%
  *
- * Entry 441 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 441 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Builds a
  * 3-Euler-angle rotation matrix via fn_801421E8 from
  * `list[-3]`/`list[-2]`/`list[-1]` (each scaled by a shared
@@ -102,7 +102,7 @@ void OpSetActorManagerRotationFromEulerAngles(ActorEventRecord *record, void *li
  * @note Address: 0x80028290
  * @note Size: 0x64
  *
- * Entry 379 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 379 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: builds a 6-float array from `list[-6..-1]`
  * and forwards it plus `list[-7]` and g_actorManager's own +0xC actor
@@ -136,7 +136,7 @@ void OpForwardActorSixFloatArray1(ActorEventRecord *record, void *list) {
  * @note Size: 0x4C
  * @note Match: 100%
  *
- * Entry 187 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 187 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
  * g_actorManager's own +0xC actor pointer, `(list[-3]*c1)/c2`,
  * `(list[-2]*c1)/c2` and `list[-1]` directly (unscaled) to fn_800BD57C
@@ -173,7 +173,7 @@ void OpForwardGlobalTwoValues1(ActorEventRecord *dest, s32 *list) {
  * @note Match: 100%
  *
  * A tiny forwarding wrapper reached only through the
- * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries):
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries):
  * passes the global actor pool (`g_actorManager`) and `*(arg1-4)` (a
  * field just before the incoming pointer) to fn_800ABF8C (not
  * independently landed). The first parameter (`unused`) is genuinely
@@ -187,7 +187,7 @@ void MaybeForwardActorPoolValue(s32 unused, void *arg1) {
  * @note Address: 0x80028398
  * @note Size: 0x48
  *
- * Entry 184 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 184 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: sets g_actorManager's own +0xC actor
  * pointer's own +0x164 field to `(c1 * (actor->0x160 * list[-1])) /
@@ -220,7 +220,7 @@ void OpScaleActorField0x160IntoField0x164(ActorEventRecord *record, void *list) 
  * @note Size: 0x2C
  * @note Match: 100%
  *
- * Reached only through g_actorInitValueHandlers, 0-arg (no `list` use).
+ * Reached only through g_actorEventOpcodeTable, 0-arg (no `list` use).
  * Reads the RenderState pointer off g_actorManager's own +0xC field and
  * computes its projection aspect ratio (+0x164/+0x160, scaled by the
  * shared kPi/lbl_8029CFC0 constants) into dest->result.
@@ -241,7 +241,7 @@ void MaybeForwardAspectRatio(ActorEventRecord *dest) {
  * @note Size: 0x3C
  * @note Match: 100%
  *
- * Entry 182 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 182 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
  * g_actorManager's own +0xC actor pointer, `list[-2]` (as a pointer), a
  * shared float constant, `list[-1]` (as a float), and the same constant
@@ -261,7 +261,7 @@ void OpForwardActorVecAndFloatToField0x300Group(ActorEventRecord *record, void *
  * @note Address: 0x80028448
  * @note Size: 0x3C
  *
- * Entry 181 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 181 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: both `record`/`list` are genuinely unused
  * (classic dead-K&R-argument shape, cf. game/ForwardGlobalTwoValues1.c's
@@ -280,7 +280,7 @@ void OpForwardActorPair(ActorEventRecord *record, void *list) {
  * @note Address: 0x80028484
  * @note Size: 0x54
  *
- * Entry 180 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 180 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. Another g_actorManager->0xC cluster sibling
  * (see game/OpForwardActorTwoScaledFloatsOneFloat1.c/OpScaleActorField0x160IntoField0x164.c). Builds a local Vec3 from

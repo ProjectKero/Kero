@@ -13,7 +13,7 @@
  *
  * Forwards to MaybeDecrementActorCounterByte0x1D_5 (game/ActorCounterByte0x1D_5.c, formerly fn_80059068) (same shape as MaybeForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue23(s32 unused, void *ctx) {
     MaybeDecrementActorCounterByte0x1D_5(*(void **) ((u8 *) ctx - 4));
@@ -26,7 +26,7 @@ void MaybeForwardActorInitValue23(s32 unused, void *ctx) {
  *
  * Forwards to MaybeIncrementActorCounterByte0x1D_5 (game/ActorCounterByte0x1D_5.c, formerly fn_8005907C) (same shape as MaybeForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue24(s32 unused, void *ctx) {
     MaybeIncrementActorCounterByte0x1D_5(*(void **) ((u8 *) ctx - 4));
@@ -41,7 +41,7 @@ void MaybeForwardActorInitValue24(s32 unused, void *ctx) {
  * (resolves an argSlot-encoded relative offset against dest->ownerPtr
  * via ResolveRelOffsetEntry, adds 4, forwards it plus 2 more argSlots
  * into a callee), calling fn_80059090 here. Reached only through
- * g_actorInitValueHandlers.
+ * g_actorEventOpcodeTable.
  */
 void MaybeForwardResolvedOffsetCall3(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_80059090(list[-3], ResolveRelOffsetEntry((s32) dest->ownerPtr, list[-2]) + 4, list[-1]);
@@ -51,7 +51,7 @@ void MaybeForwardResolvedOffsetCall3(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x8002BE24
  * @note Size: 0x28
  *
- * Entry in the g_actorInitValueHandlers dispatch table
+ * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
  * Forwards list[-2] (actor pointer) and list[-1] (float) to
  * MaybeSetActorExtraDataFloatField0x78 (game/SetActorExtraDataFloatField0x78.c) -

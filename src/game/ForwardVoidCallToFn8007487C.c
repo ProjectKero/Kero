@@ -9,7 +9,7 @@
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Entry 324 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 324 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Transparent
  * void(void) forwarder to still-undecompiled fn_8007487C - both
  * dispatcher args are dead.

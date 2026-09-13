@@ -49,7 +49,7 @@ extern f32 kOneThirtieth;
  * @note Address: 0x8002D488
  * @note Size: 0x3C
  *
- * Entry in the g_actorInitValueHandlers dispatch table
+ * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
  * Forwards g_actorManager's own +0xC field, list[-4], and list[-3..-1]
  * (3 floats) to fn_80083E58 (target not independently landed -
@@ -69,7 +69,7 @@ void MaybeForwardActorManagerFieldValueAndVec3_1(ActorEventRecord *record, void 
  *
  * Forwards to fn_8007CABC (same shape as MaybeForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue32(s32 unused, void *ctx) {
     fn_8007CABC(*(s32 *) ((u8 *) ctx - 4));
@@ -82,7 +82,7 @@ void MaybeForwardActorInitValue32(s32 unused, void *ctx) {
  *
  * Forwards to fn_8007CB70 (same shape as MaybeForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue33(s32 unused, void *ctx) {
     fn_8007CB70(*(s32 *) ((u8 *) ctx - 4));
@@ -95,7 +95,7 @@ void MaybeForwardActorInitValue33(s32 unused, void *ctx) {
  *
  * Forwards to fn_8007CBF0 (same shape as MaybeForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue34(s32 unused, void *ctx) {
     fn_8007CBF0(*(s32 *) ((u8 *) ctx - 4));
@@ -109,7 +109,7 @@ void MaybeForwardActorInitValue34(s32 unused, void *ctx) {
  * Event-forwarder: calls MaybeGetActorExtraDataFloatField0x2C
  * (game/GetActorExtraDataFloatField0x2C.c) with a single argSlot,
  * truncating its result to s32 in dest->result. Reached only through
- * g_actorInitValueHandlers.
+ * g_actorEventOpcodeTable.
  */
 void MaybeForwardFloatResult1(ActorEventRecord *dest, s32 *list) {
     dest->result = (s32) MaybeGetActorExtraDataFloatField0x2C((void *) list[-1]);
@@ -133,7 +133,7 @@ void MaybeForwardParams3_4(ActorEventRecord *dest, s32 *list) {
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorInitValueHandlers (the 508-entry
+ * target. Reached only through g_actorEventOpcodeTable (the 508-entry
  * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
@@ -151,7 +151,7 @@ void OpForwardTwoValues30(ActorEventRecord *dest, s32 *list) {
  * Calls MaybeGetActorSubStateFlagByte(list[-1]) and stores the result
  * into dest->result (same "dest+0x10" result-buffer convention as
  * game/GetActorExtraDataField.c). Reached only through
- * g_actorInitValueHandlers.
+ * g_actorEventOpcodeTable.
  */
 void MaybeForwardValueToDestField0x10_14(ActorEventRecord *dest, s32 *list) {
     dest->result = MaybeGetActorSubStateFlagByte((void *) list[-1]);
@@ -163,7 +163,7 @@ void MaybeForwardValueToDestField0x10_14(ActorEventRecord *dest, s32 *list) {
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorInitValueHandlers (the 508-entry
+ * target. Reached only through g_actorEventOpcodeTable (the 508-entry
  * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
@@ -177,7 +177,7 @@ void OpForwardTwoValues24(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x8002D624
  * @note Size: 0x68
  *
- * Entry in the g_actorInitValueHandlers dispatch table
+ * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `dest` unused.
  * Looks up lbl_80262AD8[ARG(s32,2)-1] (a 1-indexed lookup table). If
  * list[0] (not a negative ARG offset - a positive read at the call's
@@ -234,7 +234,7 @@ void Thunk_8002D68C(void) {
  * cluster sharing one exact shape: call a 1-arg getter with `list[-1]`,
  * store its return value into dest->result - same "dest+0x10"
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
- * only through g_actorInitValueHandlers, no direct bl callers. This
+ * only through g_actorEventOpcodeTable, no direct bl callers. This
  * variant's getter (fn_8007D5A8) is still unconfirmed. True 100%.
  * Graduated out of the sweep pile (sandwiched between two Thunk_
  * stubs that were left behind, split into sweep_8002D68C.c and
@@ -286,7 +286,7 @@ void Thunk_8002D730(void) {
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorInitValueHandlers (the 508-entry
+ * target. Reached only through g_actorEventOpcodeTable (the 508-entry
  * actor-init dispatch table) - `list` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
@@ -300,7 +300,7 @@ void OpForwardTwoValues17(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x8002D778
  * @note Size: 0x70
  *
- * Entry in the g_actorInitValueHandlers dispatch table
+ * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Builds a Vec3 from
  * list[-3]/list[-2]/list[-1], resolves a template via
  * ResolveRelOffsetEntry(record->ownerPtr, list[-4]), and forwards
@@ -329,7 +329,7 @@ void MaybeForwardTwoValuesOffsetAndVec3WithResult1(ActorEventRecord *record, voi
  * cluster sharing one exact shape: call a 1-arg getter with `list[-1]`,
  * store its return value into dest->result - same "dest+0x10"
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
- * only through g_actorInitValueHandlers, no direct bl callers. This
+ * only through g_actorEventOpcodeTable, no direct bl callers. This
  * variant's getter is the already-named MaybeClassifySlotHeight. True
  * 100%. Graduated out of the sweep pile.
  */
@@ -345,7 +345,7 @@ void MaybeForwardValueToDestField0x10_5(ActorEventRecord *dest, s32 *list) {
  * cluster sharing one exact shape: call a 1-arg getter with `list[-1]`,
  * store its return value into dest->result - same "dest+0x10"
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
- * only through g_actorInitValueHandlers, no direct bl callers. This
+ * only through g_actorEventOpcodeTable, no direct bl callers. This
  * variant's getter is now landed as game/GetActorExtraDataIntField0x28.c's
  * MaybeGetActorExtraDataIntField0x28. True 100%. Graduated out of the
  * sweep pile.
@@ -370,7 +370,7 @@ void MaybeForwardParams3_5(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x8002D880
  * @note Size: 0x5C
  *
- * Entry 340 of the 508-entry g_actorInitValueHandlers dispatch table.
+ * Entry 340 of the 508-entry g_actorEventOpcodeTable dispatch table.
  * Looks up lbl_80262AD8[list[-2]-1] and lbl_80262AD8[list[-3]-1] (same
  * "-1"-adjusted table indexing as game/ForwardTableLookupScaledFloat1.c)
  * and forwards them plus list[-1] reinterpreted directly as a float

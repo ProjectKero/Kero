@@ -22,7 +22,7 @@ extern void *g_actorManager;
  * MaybeSetVec3FieldViaIndirectPtr0x10/0x1C/0x38 (same shape, different
  * target offset). Writes 3 consecutive f32 fields (+0x30/+0x34/+0x38,
  * likely a Vec3) from list[-3]/list[-2]/list[-1]. Batch-mined from
- * g_actorInitValueHandlers.
+ * g_actorEventOpcodeTable.
  */
 void MaybeSetVec3FieldViaIndirectPtr0x30(ActorEventRecord *dest, s32 *list) {
     u8 *p = (u8 *) list[-4];
@@ -36,7 +36,7 @@ void MaybeSetVec3FieldViaIndirectPtr0x30(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x8002868C
  * @note Size: 0x190
  *
- * Entry 55 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 55 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via a raw
  * table-bytes scan of the retail DOL and ground-truth disasm.
  *
@@ -159,7 +159,7 @@ void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *list) {
  * @note Address: 0x8002881C
  * @note Size: 0x238
  *
- * Entry 54 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 54 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm.
  *
@@ -331,7 +331,7 @@ void OpForwardPtrTwoValues1(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x38
  * @note Match: 100%
  *
- * Entry 399 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 399 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record`
  * (dispatcher's first arg) is dead - the classic K&R shape. Forwards
  * `list[-4]->unk74` (a pointer field one more indirection out),

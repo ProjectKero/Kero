@@ -7,7 +7,7 @@
  * @note Address: 0x8002770C
  * @note Size: 0x20
  *
- * Entry 139 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 139 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Transparent void(void)
  * forwarder to the already-landed MaybeRecordPlayerTurn
  * (game/MaybeRecordPlayerTurn.c) - both dispatcher args are dead. True

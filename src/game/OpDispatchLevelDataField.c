@@ -63,7 +63,7 @@ extern f32 fn_801405CC(f32 x);
  * @note Address: 0x80025F50
  * @note Size: 0x640
  *
- * Entry 472 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 472 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via a raw
  * table-bytes scan of the retail DOL. A 33-case (`ARG(u32,2)` in 0-0x20,
  * jump table at .data:0x80167C90) dispatcher writing various fields of the

@@ -10,7 +10,7 @@
  * A tiny forwarding wrapper: forwards `*(ctx-4)` to fn_8006FC38. The
  * first parameter (`unused`) is genuinely dead - retail never touches
  * r3, only reads r4. Reached only through the per-actor-type
- * function-pointer table at g_actorInitValueHandlers (508 entries).
+ * function-pointer table at g_actorEventOpcodeTable (508 entries).
  */
 void MaybeForwardActorInitValue(s32 unused, void *ctx) {
     fn_8006FC38(*(s32 *) ((u8 *) ctx - 4));

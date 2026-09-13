@@ -35,7 +35,7 @@ s32 MaybeClassifySlotHeight(void *ctx) {
  * (*(void**)((u8*)actor+0x74)) at +0x28. Confirmed caller is
  * MaybeForwardValueToDestField0x10_4
  * (game/ActorEventHandlerCluster_8002D488.c), reached only through
- * g_actorInitValueHandlers.
+ * g_actorEventOpcodeTable.
  */
 s32 MaybeGetActorExtraDataIntField0x28(void *actor) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);

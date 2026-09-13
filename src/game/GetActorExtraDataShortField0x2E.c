@@ -9,7 +9,7 @@
  * (*(void**)((u8*)actor+0x74)) at +0x2E. Confirmed caller is
  * MaybeForwardValueToDestField0x10_15
  * (game/ActorEventHandlerCluster_8002E934.c), reached only through
- * g_actorInitValueHandlers.
+ * g_actorEventOpcodeTable.
  */
 u16 MaybeGetActorExtraDataShortField0x2E(void *actor) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);

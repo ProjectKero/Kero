@@ -6,7 +6,7 @@
  *
  * Decrements the byte counter at actor's own extra-data buffer
  * (*(void**)((u8*)actor+0x74), same buffer game/AllocExtraBuffer.c
- * manages) +0x1D by 1. Reached only through g_actorInitValueHandlers via
+ * manages) +0x1D by 1. Reached only through g_actorEventOpcodeTable via
  * game/ActorEventHandlerCluster_8002BE8C.c (0x80166C58, 508 entries) - that
  * caller's own `s32 value` extern is ABI-equivalent to this function's
  * real `void *actor` parameter (both single-register). Real meaning of
@@ -26,7 +26,7 @@ void MaybeDecrementActorCounterByte0x1D_1(void *actor) {
  * Sibling of MaybeDecrementActorCounterByte0x1D_1 above
  * (retail-contiguous, immediately following it): increments the same
  * actor extra-data +0x1D byte counter by 1 instead. Reached only through
- * g_actorInitValueHandlers via game/ActorEventHandlerCluster_8002BE8C.c. True
+ * g_actorEventOpcodeTable via game/ActorEventHandlerCluster_8002BE8C.c. True
  * 100%.
  */
 void MaybeIncrementActorCounterByte0x1D_1(void *actor) {

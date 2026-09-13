@@ -37,7 +37,7 @@ void MaybeForwardActorInitValue35(s32 unused, void *ctx) {
  *
  * Forwards to MaybeSetActorExtraDataByteFlag0x10 (same shape as
  * MaybeForwardActorInitValue, game/ForwardActorInitValue.c). Reached
- * through the g_actorInitValueHandlers dispatch table (0x80166C58, 508
+ * through the g_actorEventOpcodeTable dispatch table (0x80166C58, 508
  * entries).
  */
 void MaybeForwardActorInitValue6(s32 unused, void *ctx) {
@@ -49,7 +49,7 @@ void MaybeForwardActorInitValue6(s32 unused, void *ctx) {
  * @note Size: 0x40
  * @note Match: 100%
  *
- * Reached only through g_actorInitValueHandlers. Forwards 1 int and 3
+ * Reached only through g_actorEventOpcodeTable. Forwards 1 int and 3
  * float argSlots values to fn_8008787C, storing its return into
  * dest->result - part of the MaybeForwardSoundParamsN family (shared
  * "N ints/floats forwarded to a sound helper" shape).

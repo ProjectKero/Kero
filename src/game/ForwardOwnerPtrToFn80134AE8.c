@@ -9,7 +9,7 @@
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Entry 9 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 9 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
  * record->ownerPtr (+0x28) and a literal 0 to still-undecompiled
  * fn_80134AE8 - `list` is dead.

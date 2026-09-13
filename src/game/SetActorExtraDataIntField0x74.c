@@ -9,7 +9,7 @@
  * (*(void**)((u8*)actor+0x74)) at +0x74 (a field within that buffer,
  * not the buffer pointer itself). Confirmed caller is
  * OpForwardTwoValues14 (game/ActorEventHandlerCluster_8002D9D4.c),
- * reached only through g_actorInitValueHandlers.
+ * reached only through g_actorEventOpcodeTable.
  */
 void MaybeSetActorExtraDataIntField0x74(void *actor, s32 value) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);

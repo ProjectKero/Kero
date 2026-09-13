@@ -26,7 +26,7 @@ extern f32 kDegToRad;
  *
  * Event-forwarder: forwards 2 argSlots values into fn_8005517C, storing
  * its return in dest->result. Reached only through
- * g_actorInitValueHandlers.
+ * g_actorEventOpcodeTable.
  */
 void MaybeForwardTwoValuesResult2(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_8005517C(list[-2], list[-1]);
@@ -88,7 +88,7 @@ void MaybeForwardOneValue2(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x8002B6F4
  * @note Size: 0x28
  *
- * Entry in the g_actorInitValueHandlers dispatch table
+ * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
  * Forwards list[-2] (actor pointer) and list[-1] (float) to
  * MaybeSetActorExtraDataFloatField0x68 (game/SetActorExtraDataFloatField0x68.c) -
@@ -121,7 +121,7 @@ void MaybeForwardIntTwoFloats1(ActorEventRecord *dest, s32 *list) {
  *
  * Forwards to MaybeDecrementActorCounterByte0x1E_2 (game/ActorCounterByte0x1E_2.c, formerly fn_80051DCC) (same shape as MaybeForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue13(s32 unused, void *ctx) {
     MaybeDecrementActorCounterByte0x1E_2(*(void **) ((u8 *) ctx - 4));
@@ -134,7 +134,7 @@ void MaybeForwardActorInitValue13(s32 unused, void *ctx) {
  *
  * Forwards to MaybeIncrementActorCounterByte0x1E_2 (game/ActorCounterByte0x1E_2.c, formerly fn_80051DE0) (same shape as MaybeForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue14(s32 unused, void *ctx) {
     MaybeIncrementActorCounterByte0x1E_2(*(void **) ((u8 *) ctx - 4));
@@ -149,7 +149,7 @@ void MaybeForwardActorInitValue14(s32 unused, void *ctx) {
  * and 2 float argSlots into fn_80051DF4, storing its return in
  * dest->result. Same "spawn"-shaped argument pattern as the other
  * game/ForwardSpawnParamsN.c siblings. Reached only through
- * g_actorInitValueHandlers.
+ * g_actorEventOpcodeTable.
  */
 void MaybeForwardSpawnParams5(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_80051DF4(list[-5], list[-4], list[-3], (void *) list, *(f32 *) &list[-2], *(f32 *) &list[-1]);
@@ -190,7 +190,7 @@ void MaybeForwardSpawnParams6(ActorEventRecord *dest, s32 *list) {
  * and 3 more int argSlots into fn_800529E4, storing its return in
  * dest->result. Same "spawn"-shaped argument pattern as the other
  * game/ForwardSpawnParamsN.c siblings. Reached only through
- * g_actorInitValueHandlers.
+ * g_actorEventOpcodeTable.
  */
 void MaybeForwardSpawnParams3(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_800529E4(list[-5], list[-4], 0, list[-3], list[-2], list[-1]);
@@ -205,7 +205,7 @@ void MaybeForwardSpawnParams3(ActorEventRecord *dest, s32 *list) {
  * itself, and 1 float argSlot into fn_8004A3CC, storing its return in
  * dest->result. Same "spawn"-shaped argument pattern as the other
  * game/ForwardSpawnParamsN.c siblings. Reached only through
- * g_actorInitValueHandlers.
+ * g_actorEventOpcodeTable.
  */
 void MaybeForwardSpawnParams2(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_8004A3CC(list[-4], list[-3], list[-2], (void *) list, *(f32 *) &list[-1]);
@@ -244,7 +244,7 @@ void OpForwardScaledAngleParams1(ActorEventRecord *dest, s32 *list) {
  *
  * Forwards to MaybeDecrementActorCounterByte0x1D_3 (game/ActorCounterByte0x1D_3.c, formerly fn_8004C28C) (same shape as MaybeForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue15(s32 unused, void *ctx) {
     MaybeDecrementActorCounterByte0x1D_3(*(void **) ((u8 *) ctx - 4));
@@ -257,7 +257,7 @@ void MaybeForwardActorInitValue15(s32 unused, void *ctx) {
  *
  * Forwards to MaybeIncrementActorCounterByte0x1D_3 (game/ActorCounterByte0x1D_3.c, formerly fn_8004C2A0) (same shape as MaybeForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue16(s32 unused, void *ctx) {
     MaybeIncrementActorCounterByte0x1D_3(*(void **) ((u8 *) ctx - 4));
@@ -272,7 +272,7 @@ void MaybeForwardActorInitValue16(s32 unused, void *ctx) {
  * itself, and 2 float argSlots into fn_8004C2B4, storing its return
  * in dest->result. Same "spawn"-shaped argument pattern as the other
  * game/ForwardSpawnParamsN.c siblings. Reached only through
- * g_actorInitValueHandlers.
+ * g_actorEventOpcodeTable.
  */
 void MaybeForwardSpawnParams1(ActorEventRecord *dest, s32 *list) {
     dest->result = fn_8004C2B4(list[-5], list[-4], list[-3], (void *) list, *(f32 *) &list[-2], *(f32 *) &list[-1]);

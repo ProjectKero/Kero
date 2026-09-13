@@ -17,7 +17,7 @@ extern u8 lbl_8029A810[0x1420];
  * @note Address: 0x80026A30
  * @note Size: 0x5C
  *
- * Entry 446 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 446 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: if g_currentSaveSlot's own +0x70 field plus
  * lbl_8029C0D8's own +0x13D8 field is less than `list[-1]`, dest->result
@@ -46,7 +46,7 @@ void OpTrySpendClampedCounterField0x13D8(ActorEventRecord *record, void *list) {
  * @note Address: 0x80026A8C
  * @note Size: 0xAC
  *
- * Entry 432 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 432 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same table-lookup +
  * chain-walk shape as game/ActorEventHandlerCluster_80026630.c's
  * OpOrChainElementField: looks up `list[-3]` in an array reached via
@@ -90,7 +90,7 @@ void OpSetMessageTexCacheSlotField0x8(ActorEventRecord *record, void *list) {
  * @note Size: 0x44
  * @note Match: 100%
  *
- * Entry 439 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 439 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (0x80166C58, see include/game/ActorEventRecord.h). Forwards
  * `(list[-3], list[-2], ResolveRelOffsetEntry(dest->ownerPtr, list[-1]))`
  * to fn_8006F550 (still undecompiled).
@@ -104,7 +104,7 @@ void OpForwardActorInitValueWithResolvedOffset(ActorEventRecord *dest, s32 *list
  * @note Size: 0x10
  * @note Match: 100%
  *
- * Entry 438 of the g_actorInitValueHandlers dispatch table - a trivial
+ * Entry 438 of the g_actorEventOpcodeTable dispatch table - a trivial
  * void(void) forwarder to fn_8006F650 (still undecompiled), ignoring
  * both of the dispatcher's own (dest, list) arguments entirely.
  */
@@ -146,7 +146,7 @@ void MaybeGetIndirectU16ArrayField0x94(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x80026C00
  * @note Size: 0x40
  *
- * Entry 430 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 430 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same
  * g_currentSaveSlot-indirect-u16-array shape as
  * MaybeGetIndirectU16ArrayField0x94 above, but OR-in-place: if
@@ -171,7 +171,7 @@ void OpOrSoundEngineField(ActorEventRecord *record, void *list) {
  * @note Address: 0x80026C40
  * @note Size: 0x4C
  *
- * Entry 429 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 429 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h).
  *
  * CONFIRMED (2026-09) to be the real "is Bottle Cap #N unlocked?" test -
@@ -241,7 +241,7 @@ void OpTestBottleCapUnlocked(ActorEventRecord *record, void *list) {
  * @note Address: 0x80026C8C
  * @note Size: 0x34
  *
- * Entry 428 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 428 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Re-locks Bottle Cap
  * `list[-1]` (clears its bit in g_currentSaveSlot's own +0x32 50-bit
  * unlock bitmask) - see OpTestBottleCapUnlocked above for the full
@@ -265,7 +265,7 @@ void OpClearBottleCapUnlocked(ActorEventRecord *record, void *list) {
  * @note Size: 0xBC
  * @note Match: 100%
  *
- * Entry 427 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 427 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). The real, game-wide
  * "unlock Bottle Cap #N" trigger for the collectible "Bottle Cap"
  * encyclopedia system: `ARG(s32,1)` is the 0-based Bottle Cap ID (IDs

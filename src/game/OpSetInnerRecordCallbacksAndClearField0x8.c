@@ -11,7 +11,7 @@ extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluste
  * @note Size: 0x9C
  * @note Match: 100%
  *
- * Entry 30 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 30 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `inner =
  * ((void*)list[-3])->unk74`. Same ResolveRelOffsetEntry-or-NULL
  * forwarding shape as MaybeForwardResolvedOffsetToHelper0x10.c,

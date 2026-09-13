@@ -30,7 +30,7 @@ extern u8 lbl_8029C141;
  * @note Address: 0x80029FFC
  * @note Size: 0x7C
  *
- * Entry 214 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 214 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `list` is unused. Same "GrowState" progress
  * struct shape as GameBoot.c's `MaybeAdvanceGrowState` users
@@ -69,7 +69,7 @@ void MaybeGetGrowStateProgressComplete(ActorEventRecord *record, void *list) {
  * @note Address: 0x8002A078
  * @note Size: 0x98
  *
- * Entry 440 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 440 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `record` is dead. Clears `g_screenFadeOverlay`'s
  * active flag, calls `fn_8013F684(g_fadeState, fn_800B9B10(5))`,
@@ -105,7 +105,7 @@ extern void SetScreenFadeOverlayThresholds(u8 *overlay, s32 mode, void *rect0, v
  * @note Address: 0x8002A110
  * @note Size: 0xB4
  *
- * Entry 8 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 8 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via a raw
  * table-bytes scan of the retail DOL. Unpacks 2 words (`list[-3]`,
  * `list[-2]`), each holding 4 packed BYTES (not 16-bit samples - GQR2 is
@@ -188,7 +188,7 @@ void OpSetScreenFadeOverlayRects(ActorEventRecord *record, s32 *list) {
  *
  * Event-forwarder: ORs the 0x40 bit into dest->flags1 and stores
  * list[-1] into dest->field0x18. Reached only through
- * g_actorInitValueHandlers.
+ * g_actorEventOpcodeTable.
  */
 void OpSetActorFlagsAndField0x18(ActorEventRecord *dest, s32 *list) {
     dest->flags1 |= 0x40;
@@ -201,7 +201,7 @@ void OpSetActorFlagsAndField0x18(ActorEventRecord *dest, s32 *list) {
  * @note Match: 100%
  *
  * Event-forwarder: stores MaybeGetEndingStateByte()'s return value into
- * dest->result. Reached only through g_actorInitValueHandlers.
+ * dest->result. Reached only through g_actorEventOpcodeTable.
  */
 void OpForwardEndingStateByte(ActorEventRecord *dest) {
     dest->result = MaybeGetEndingStateByte();
@@ -211,7 +211,7 @@ void OpForwardEndingStateByte(ActorEventRecord *dest) {
  * @note Address: 0x8002A20C
  * @note Size: 0x20
  *
- * Entry 496 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 496 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `record` is dead. Stores `list[-1]` (truncated
  * to a byte) into `lbl_8029C174`, sets `g_gameStateFlags`'s
@@ -232,7 +232,7 @@ void OpRequestEndingTransition(ActorEventRecord *record, void *list) {
  * @note Address: 0x8002A22C
  * @note Size: 0x64
  *
- * Entry 484 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 484 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `key = ARG(s32,1) + 1`. If `key` matches
  * `g_currentSaveSlot`'s own `unk6`/`unk7`/`unk8` byte (a small 3-slot
@@ -313,7 +313,7 @@ void OpForwardAmbientSoundChannelIfEnabled(void *owner, void *list) {
  *
  * Forwards to fn_80094BF4 (same shape as MaybeForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
- * g_actorInitValueHandlers dispatch table (0x80166C58, 508 entries).
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue4(s32 unused, void *ctx) {
     fn_80094BF4(*(s32 *) ((u8 *) ctx - 4));
@@ -324,7 +324,7 @@ void MaybeForwardActorInitValue4(s32 unused, void *ctx) {
  * @note Size: 0xC
  *
  * A cohesive, retail-contiguous trio operating on the same global byte
- * counter lbl_8029C141, all reached only through g_actorInitValueHandlers
+ * counter lbl_8029C141, all reached only through g_actorEventOpcodeTable
  * and 0-arg (no `list` use): a getter forwarding the counter into
  * dest->result, an incrementer, and a reset-to-0. All 3 confirmed TRUE
  * 100%. Graduated out of the sweep pile as one unit - real meaning of the

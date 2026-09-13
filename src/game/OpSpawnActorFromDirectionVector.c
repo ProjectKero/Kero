@@ -38,7 +38,7 @@ extern u8 lbl_80166450[];
  * @note Address: 0x80025B9C
  * @note Size: 0x19C
  *
- * Entry 501 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 501 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic reversed
  * via ground-truth disasm: `obj1`/`obj2` are list[-2]/list[-1] pointers
  * (likely 2 actor/state structs with float fields at +0x38/+0x3C/+0x40/

@@ -7,7 +7,7 @@
  *
  * Stores two raw floats into the actor's own extra-data buffer
  * (*(void**)((u8*)actor+0x74)) at +0x3C/+0x40. Reached only through
- * g_actorInitValueHandlers via game/ForwardScaledAngleParams1.c,
+ * g_actorEventOpcodeTable via game/ForwardScaledAngleParams1.c,
  * which forwards a raw argSlots value and a degrees-to-radians-
  * converted argSlots float as the 2nd/3rd args.
  */
@@ -25,7 +25,7 @@ void MaybeSetActorExtraDataFloatFields0x3CAnd0x40(void *actor, f32 a, f32 b) {
  * Byte-for-byte identical shape to
  * game/ActorCounterByte0x1D_1.c's MaybeDecrementActorCounterByte0x1D_1
  * at a different address: decrements the actor's own extra-data +0x1D
- * byte counter by 1. Reached only through g_actorInitValueHandlers via
+ * byte counter by 1. Reached only through g_actorEventOpcodeTable via
  * game/ActorEventHandlerCluster_8002B608.c.
  */
 void MaybeDecrementActorCounterByte0x1D_3(void *actor) {
@@ -40,7 +40,7 @@ void MaybeDecrementActorCounterByte0x1D_3(void *actor) {
  *
  * Sibling of MaybeDecrementActorCounterByte0x1D_3 above
  * (retail-contiguous, immediately following it): increments the same
- * byte counter instead. Reached only through g_actorInitValueHandlers
+ * byte counter instead. Reached only through g_actorEventOpcodeTable
  * via game/ActorEventHandlerCluster_8002B608.c.
  */
 void MaybeIncrementActorCounterByte0x1D_3(void *actor) {

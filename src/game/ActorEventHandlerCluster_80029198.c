@@ -44,7 +44,7 @@ void OpSetActorExtraDataVec3Field0x18(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x14
  * @note Match: 100%
  *
- * Reached only through g_actorInitValueHandlers. Reads `list[-1]`'s
+ * Reached only through g_actorEventOpcodeTable. Reads `list[-1]`'s
  * own extra-data buffer (+0x74) and forwards its first word into
  * dest->result, unconditionally (no NULL fallback, unlike the sibling
  * game/GetActorExtraDataField.c which is the same +0x0 read but with
@@ -79,7 +79,7 @@ void OpSetActorExtraDataShortTriple0x10(ActorEventRecord *dest, s32 *list) {
  * @note Address: 0x800291F4
  * @note Size: 0xB4
  *
- * Entry 36 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 36 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `record` is dead. `base = list[-6]`, `hdr =
  * base->unk0`, `inner = base->unk74`. If `hdr` is non-NULL: calls
@@ -129,7 +129,7 @@ void MaybeSetActorExtraDataOrientationVectorFields(ActorEventRecord *record, voi
  * @note Address: 0x800292A8
  * @note Size: 0xE8
  *
- * Entry 35 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 35 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `record` is dead. `base = list[-4]`, `hdr =
  * base->unk0`, `inner = base->unk74`. If `hdr` is non-NULL: calls
@@ -186,7 +186,7 @@ void MaybeRotateAndSetActorExtraDataOrientationFields(ActorEventRecord *record, 
  * @note Address: 0x80029390
  * @note Size: 0x70
  *
- * Batch-mined from g_actorInitValueHandlers. `dest` (K&R dead first
+ * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
  * param) is never touched. `list[-5]`'s own `+0x0` pointer ("source")
  * supplies a position: its own `+0x38/+0x3C/+0x40` fields are copied
  * both raw (as s32) and reinterpreted as floats into `list[-5]`'s own
@@ -246,7 +246,7 @@ void OpRelinkActorPoolNode(void *owner, void *list) {
  * @note Address: 0x80029454
  * @note Size: 0x4C
  *
- * Entry 32 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 32 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `record` is dead. `scale = g_actorManager->
  * unkc->unk160`; `inner = ((void*)list[-5])->unk74`. Stores `list[-4]`

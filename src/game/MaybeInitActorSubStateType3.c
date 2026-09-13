@@ -12,7 +12,7 @@ extern const f32 kSubStateInitZero;
  * see e.g. game/SetActorSubStateWord0x0.c): +0x10 = 3 (a type/state
  * marker byte), +0x14 = 0.0f, +0x18 = value, +0x1C = arg1, +0x20 = arg2.
  * Called from game/ForwardIntFloatWithZeros1.c's
- * OpForwardIntFloatWithZeros1 (part of g_actorInitValueHandlers) as
+ * OpForwardIntFloatWithZeros1 (part of g_actorEventOpcodeTable) as
  * fn_80087844(list[-2], *(f32*)&list[-1], 0, 0) - confirms the (ctx,
  * value, arg1, arg2) parameter order via the EABI's separate GPR/FPR
  * argument counting (list[-2] to ctx/r3, the float to f1, the two

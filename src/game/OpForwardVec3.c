@@ -7,7 +7,7 @@
  * @note Address: 0x800265D8
  * @note Size: 0x3C
  *
- * Entry 471 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 471 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: builds a Vec3 on the stack from
  * `list[-3]`/`list[-2]`/`list[-1]` and forwards it to fn_800065CC (not

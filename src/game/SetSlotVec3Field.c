@@ -56,7 +56,7 @@ void MaybeSetSlotVec3Field(void *ctx, void *values, s32 mode) {
  * and initializes the child sub-struct's +0x4C timer to 0.0f and +0x20
  * state byte to 9. Real struct/field names unconfirmed. Called from
  * game/ActorEventHandlerCluster_8002E934.c (0x8002EB40, part of the
- * g_actorInitValueHandlers dispatch table) as a 1-arg getter whose return
+ * g_actorEventOpcodeTable dispatch table) as a 1-arg getter whose return
  * value becomes dest->result - confirms the 1-arg/1-return-value shape.
  */
 void *MaybeSpawnLinkedChildActor(void *parent) {

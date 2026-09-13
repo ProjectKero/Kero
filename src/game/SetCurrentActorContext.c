@@ -3,7 +3,7 @@
 
 
 /* Both handlers below are called only from fn_8002DB84/OpForwardLookupToSetCurrentActorContext (still
- * undecompiled), themselves confirmed g_actorInitValueHandlers dispatch
+ * undecompiled), themselves confirmed g_actorEventOpcodeTable dispatch
  * table members (table indices 326/325 respectively, found via raw
  * table-bytes scan - see game/ActorEventHandlerCluster_80026A30.c's OpForwardActorInitValueWithResolvedOffset
  * for the same table/technique). lbl_8029C0EC/lbl_8029C0E8 (both

@@ -5,21 +5,21 @@
 #include "game/fn_800BC618.h"
 
 extern void *lbl_8025EDD8[];
-extern void (*g_actorInitValueHandlers[])(ActorEventRecord *record, void *list);
+extern void (*g_actorEventOpcodeTable[])(ActorEventRecord *record, void *list);
 
 
 /**
  * @note Address: 0x80134E70
  * @note Size: 0x204
  *
- * The real dispatcher for both g_actorInitValueHandlers tables (see
+ * The real dispatcher for both g_actorEventOpcodeTable tables (see
  * include/game/ActorEventRecord.h's mechanism writeup - this is the
  * function that writeup was reverse-engineered from). Runs once per call
  * (per-frame) over owner's array of activeCount ActorEventRecords at
  * owner+0x530: for each active record (codes != NULL), services a couple
  * of housekeeping conditions gated by flags1 bits, then drains its
  * opcode stream (dispatching through the small 56-entry table for
- * code<0x100, the real 508-entry g_actorInitValueHandlers table
+ * code<0x100, the real 508-entry g_actorEventOpcodeTable table
  * otherwise) until a handler sets any flags1 bit - a real bytecode-VM
  * run-to-completion-or-yield loop. If a record's stream just finished
  * (flags1 bit 0x80) and flags2 signals an interaction result (bits
@@ -34,7 +34,7 @@ extern void (*g_actorInitValueHandlers[])(ActorEventRecord *record, void *list);
  *
  * NonMatching: raw_bytes_match 9/130 - real logic 100% confirmed correct
  * (verified instruction-by-instruction against ground-truth disasm; this
- * is the actual function the whole g_actorInitValueHandlers mechanism
+ * is the actual function the whole g_actorEventOpcodeTable mechanism
  * writeup in ActorEventRecord.h was reverse-engineered from). Closed
  * from an initial 109/138 raw diffs via 3 real fixes: re-reading
  * owner->recordCount fresh each loop iteration instead of caching it
@@ -99,7 +99,7 @@ s32 UpdateActorEventRecords(void *owner) {
                 void (*handler)(ActorEventRecord *, void *) = (void (*)(ActorEventRecord *, void *)) lbl_8025EDD8[code];
                 handler(record, lbl_8025EDD8);
             } else {
-                g_actorInitValueHandlers[code - 0x100](record, &record->argSlots[record->argSlotIndex]);
+                g_actorEventOpcodeTable[code - 0x100](record, &record->argSlots[record->argSlotIndex]);
             }
             record->codeIndex += 1;
         }

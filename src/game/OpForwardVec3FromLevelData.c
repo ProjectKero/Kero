@@ -9,7 +9,7 @@ extern f32 lbl_8029CFB4;
  * @note Address: 0x80026590
  * @note Size: 0x48
  *
- * Entry 476 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 476 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: `record`/`list` are unused; builds a Vec3
  * from g_levelData's own +0x2DC/+0x2E0/+0x2E4 fields (with +0x2E0

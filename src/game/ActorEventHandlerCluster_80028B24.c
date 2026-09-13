@@ -34,7 +34,7 @@ extern u8 lbl_8029A810[0x1420];
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Entry 381 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 381 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
  * Stores `list[-1]` (an actor pointer) into `g_actorManager`'s own
  * pointer array at `+0x2c`, indexed by `list[-2]`, then masks that
@@ -54,7 +54,7 @@ void OpSetActorManagerSlotAndMaskField0x10(ActorEventRecord *record, void *list)
  * @note Size: 0x88
  * @note Match: 100%
  *
- * Entry 256 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 256 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
  * `actor = list[-2]`; if non-NULL, calls `fn_8003E6B8(actor, 0x1F)`
  * then reads `val = list[-1]`. If `val` has bit 0x8000 set, stores the
@@ -90,7 +90,7 @@ void OpSetActorExtraDataField0x1CPacked(ActorEventRecord *record, void *list) {
  * @note Size: 0x80
  * @note Match: 100%
  *
- * Reached through g_actorInitValueHandlers (see game/ActorEventRecord.h).
+ * Reached through g_actorEventOpcodeTable (see game/ActorEventRecord.h).
  * `list[-2]` is a node pointer, `list[-1]` is a relative offset
  * forwarded to ResolveRelOffsetEntry(dest->ownerPtr, ...). Pushes
  * `list[-2]`'s node onto the front of g_actorManager's own list at
@@ -131,7 +131,7 @@ void MaybeQueueActorSpawnB(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x1C
  *
  * Real logic confirmed via ground-truth disasm. Reached through
- * g_actorInitValueHandlers (see game/ActorEventRecord.h) - `dest` (never
+ * g_actorEventOpcodeTable (see game/ActorEventRecord.h) - `dest` (never
  * read here) and `list` are the real record/argSlots pair, same
  * "actor = list[-1]" convention as game/GetActorExtraDataField.c.
  * Directly installs a new extra-data buffer pointer (`list[-2]`) into
@@ -151,7 +151,7 @@ void MaybeForwardActorExtraDataPtrEvent(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x2C
  * @note Match: 100%
  *
- * Reached through g_actorInitValueHandlers. `dest` (K&R dead first
+ * Reached through g_actorEventOpcodeTable. `dest` (K&R dead first
  * param) is never touched. `list[-4]` is an "actor" pointer; its own
  * `+0x74` extra-data buffer gets `-list[-3]` and `-list[-2]` (negated
  * f32) written to `+0x10`/`+0x14`, then `list[-1]` unmodified (plain
@@ -218,7 +218,7 @@ void OpForwardIntTwoFloats4(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x74
  * @note Match: 100%
  *
- * Entry 206 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 206 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
  * `inner = ((void*)list[-5])->unk74`; forwards
  * `{list[-4],list[-3],list[-2]}` as a Vec3 to
@@ -245,7 +245,7 @@ void OpSetActorExtraDataVec3AndAngleField0x1C(ActorEventRecord *record, void *li
  * @note Size: 0x60
  * @note Match: 100%
  *
- * Entry 52 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 52 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `inner =
  * ((void*)list[-2])->unk74`. If `list[-1] > 0`, resolves
  * `ResolveRelOffsetEntry(record->ownerPtr, list[-1]) + 4` as the
@@ -273,7 +273,7 @@ void MaybeForwardResolvedOffsetToHelper0x10(ActorEventRecord *record, void *list
  * @note Size: 0x18
  * @note Match: 100%
  *
- * Reached only through g_actorInitValueHandlers. Reads `list[-1]`'s
+ * Reached only through g_actorEventOpcodeTable. Reads `list[-1]`'s
  * own extra-data buffer (+0x74) and extracts bit 0xD of its +6 u16
  * flags field into dest->result - the same +6 flags word other
  * confirmed handlers in this cluster clear/set (see
@@ -300,7 +300,7 @@ typedef struct {
  * @note Size: 0x44
  * @note Match: 100%
  *
- * Entry 50 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 50 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
  * `inner = ((void*)list[-3])->unk74`. Looks up `g_actorManager->unk4c`'s
  * table by `list[-2]->unk14` and `list[-1]->unk14` (both u16 indices)
@@ -326,7 +326,7 @@ void OpCopyActorManagerLookupFieldsToExtraData(ActorEventRecord *record, void *l
  * @note Address: 0x80028EE0
  * @note Size: 0xB4
  *
- * Entry 49 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 49 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `record` is dead. `inner = ((void*)list[-3])->
  * unk74`. Builds a rotation matrix via AxisAngleToMtx44 from a fixed
@@ -374,7 +374,7 @@ void OpSetActorExtraDataRotationMatrix3x3Fields(ActorEventRecord *record, void *
  * @note Address: 0x80028F94
  * @note Size: 0x28
  *
- * Batch-mined from g_actorInitValueHandlers. `dest` (K&R dead first
+ * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
  * param) is never touched. Writes `list[-1]` into `list[-2]`'s own
  * `+0x74` extra-data buffer (same buffer game/AllocExtraBuffer.c
  * manages) at `+0xC`, resets its `+8` field to 0.0f, and clears bit
@@ -394,7 +394,7 @@ void OpSetActorExtraDataFloatField0xC(ActorEventRecord *dest, s32 *list) {
  * @note Size: 0x50
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_80028E9C_text.s).
- * Reached through g_actorInitValueHandlers (see game/ActorEventRecord.h),
+ * Reached through g_actorEventOpcodeTable (see game/ActorEventRecord.h),
  * same "list[-2] is a node pointer" convention as MaybeQueueActorSpawnA/B
  * (game/ActorSpawnQueue.c): `node+0x74` is its render-slot/extra-data
  * sub-struct (the SAME ctx+0x74 field AllocExtraBuffer.c manages -
@@ -441,7 +441,7 @@ void OpSetActorMessageTexCacheSlot(void *owner, void *list) {
  * @note Size: 0x84
  * @note Match: 100%
  *
- * Entry 45 of the 508-entry g_actorInitValueHandlers dispatch table
+ * Entry 45 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
  * `inner = ((void*)list[-1])->unk74`. Calls `fn_80141890` twice into
  * a stack Vec3 temp, once with `inner+0x10` and once with
@@ -464,7 +464,7 @@ void OpTransformActorExtraDataVec3Pair(ActorEventRecord *record, void *list) {
     *(f32 *) (inner + 0x28) = vec[2];
 }
 
-/* Both functions below are reached through g_actorInitValueHandlers.
+/* Both functions below are reached through g_actorEventOpcodeTable.
  * `dest` (K&R dead first param) is never touched. Both target
  * `list[-5]`'s own `+0x74` extra-data buffer and write 4 consecutive
  * f32 fields from `list[-4]/list[-3]/list[-2]/list[-1]`; they differ
