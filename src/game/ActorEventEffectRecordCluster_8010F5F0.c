@@ -3,6 +3,7 @@
 #include "game/fn_8011C020.h"
 #include "dsp/fn_8011BCEC.h"
 #include "game/fn_8011D2CC.h"
+#include "game/fn_8011B4AC.h"
 
 /**
  * @file
@@ -67,7 +68,6 @@ extern u8 lbl_8027EAD4[0x484];
 extern u8 lbl_8027E654[0x480];
 
 /* Still unclaimed. */
-extern void fn_8011B4AC(u8 bank, u8 note, s32 result);
 extern void fn_8011B4D0(s32, u8, s32);
 extern void fn_80106C00(void *ctx);
 

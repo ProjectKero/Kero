@@ -1641,6 +1641,7 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/ResetDebugMarkerEventState.c"),  # fn_8011AF9C: real caller traced (fn_8011AFD4, itself calling the landed MaybeStartDebugMarker) - see file's own comment.
+            Object(Matching, "game/fn_8011B4AC.c"),  # fn_8011B4AC (0x8011B4AC, size 0x24): first-time decompile of a previously fully-unclaimed gap. ORs result's bits into the shared lbl_8028E2F0[note*16+bank] table entry - see file's own top comment.
             Object(NonMatching, "game/RemapExtendedCharCode.c"),  # was fn_8011CE30, unclaimed. Real logic 100% confirmed via m2c (a small byte-code remap table). raw_bytes_match 2/28 - honest anonymous-vs-named jump-table gap (MWCC synthesizes its own local table instead of reusing retail's real jumptable_8025C170), same class as game/GameBoot.c - see file's own doc comment.
             Object(Matching, "game/SoundRandom.c"),
             Object(Matching, "game/TableSin.c"),

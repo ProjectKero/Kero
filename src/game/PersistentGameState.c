@@ -71,7 +71,7 @@ u8 lbl_8028D4A0[0x50];
 u8 lbl_8028D4F0[0x400];
 u8 lbl_8028D8F0[0x300];
 u8 lbl_8028DBF0[0x700];
-u8 lbl_8028E2F0[0x200];
+u32 lbl_8028E2F0[0x80];  /* real 2D bitmask table, flat-indexed as [note*16 + bank] (8 notes x 16 banks) - see game/fn_8011B4AC.c's own top comment */
 u8 lbl_8028E4F0[0x4300];
 u8 lbl_802927F0[0x80];
 u8 lbl_80292870[0x2180];
