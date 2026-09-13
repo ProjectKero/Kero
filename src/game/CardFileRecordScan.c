@@ -5,6 +5,7 @@
 #include <dolphin/dvd.h>
 #include <string.h>
 #include "game/CardWorkerState.h"
+#include "game/CardFileRecordScan.h"
 
 /* Real per-CARD-file cache entry g_cardWorkerState.records/recordCount
  * (see include/game/CardWorkerState.h's own top comment) indexes over -

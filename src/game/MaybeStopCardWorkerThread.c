@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include <dolphin/os/OSMutex.h>
 #include "game/CardWorkerState.h"
+#include "game/GetCardXferred.h"
 
-extern u32 MaybeGetCardXferred(s32 channel); /* game/GetCardXferred.c */
 
 /**
  * @note Address: 0x800AE764

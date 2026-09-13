@@ -3,16 +3,15 @@
 #include <dolphin/card.h>
 #include "game/CardWorkerState.h"
 #include "game/CardWorkerJobs.h"
+#include "game/CardFileRecordScan.h"
+#include "game/GetCardXferred.h"
 
-extern u32 MaybeGetCardXferred(s32 channel); /* game/GetCardXferred.c */
 
 /* Real callees (game/CardFileRecordScan.c) that the worker thread's own
  * opcode 4/8 cases (game/CardWorkerThread.c's MaybeCardWorkerThreadMain)
  * delegate to entirely - outside this cluster's own former
  * 0x800AE764-0x800AF1C4 gap, but part of the same card-worker-thread
  * cluster (see include/game/CardWorkerState.h). */
-extern s32 MaybeScanCardFileRecords(s32 channel, void *data);
-extern s32 MaybeWriteCardFileByName(s32 channel, CARDStat *fileStat, void *data);
 
 /**
  * @note Address: 0x800AEC74

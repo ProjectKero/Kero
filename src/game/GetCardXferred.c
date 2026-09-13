@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/card.h>
+#include "game/GetCardXferred.h"
 
 extern CARDControl __CARDBlock[2];
 

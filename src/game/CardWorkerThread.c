@@ -5,14 +5,13 @@
 #include <string.h>
 #include "game/CardWorkerState.h"
 #include "game/CardWorkerThread.h"
+#include "game/CardFileRecordScan.h"
 
 /* Real callees (game/CardFileRecordScan.c) that opcodes 4/8 below
  * delegate to entirely - outside this cluster's own former
  * 0x800AE764-0x800AF1C4 gap, but part of the same cluster (see
  * include/game/CardWorkerState.h). See game/CardWorkerJobs.c's own top
  * comment for their submit-side wrappers. */
-extern s32 MaybeScanCardFileRecords(s32 channel, void *data);
-extern s32 MaybeWriteCardFileByName(s32 channel, CARDStat *fileStat, void *data);
 
 /**
  * @note Address: 0x800AE804

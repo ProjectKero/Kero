@@ -244,7 +244,26 @@ def apply_plan(plan_path, dry_run):
         rel_include = header_include_path(header_path)
         pat = extern_match_re(name)
 
-        if os.path.isfile(header_path):
+        # FIXED 2026-09-13: must check changed_files (this plan run's own
+        # in-progress edits) before falling back to disk - two plan entries
+        # sharing one header_path (a real, common case: a header covering
+        # several sibling functions from the same .c file) used to check
+        # os.path.isfile() only, which is still False for a header this
+        # SAME run just staged in memory but hasn't written yet, so the
+        # 2nd entry silently overwrote the 1st entry's declaration instead
+        # of appending to it - found the hard way (CardFileRecordScan.h
+        # ended up missing MaybeScanCardFileRecords, only keeping
+        # MaybeWriteCardFileByName, the 2nd of 2 plan entries for that path).
+        if header_path in changed_files:
+            htext = changed_files[header_path]
+            if re.search(r'\b' + re.escape(name) + r'\s*\(', htext):
+                pass
+            else:
+                idx = htext.rfind('#endif')
+                if idx == -1:
+                    raise RuntimeError(f'{header_path}: no #endif found')
+                htext = htext[:idx] + f'{signature};\n\n' + htext[idx:]
+        elif os.path.isfile(header_path):
             with open(header_path, encoding='utf-8') as f:
                 htext = f.read()
             if re.search(r'\b' + re.escape(name) + r'\s*\(', htext):

@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/BinarySearch.h"
 
-extern void *BinarySearch(void *key, void *table, s32 count, s32 stride, s32 (*compare)(void *, void *));
 
 extern u8 lbl_8028AE78[0xC]; /* real shape unconfirmed - used here as a scratch BinarySearch key record */
 extern u8 lbl_80281058[0xC00]; /* real shape unconfirmed - BinarySearch table, 0xC-byte stride, matches CompareU16Field4C's own comment */
