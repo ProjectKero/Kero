@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <dolphin/mtx.h>
 #include "game/fn_8001E15C.h"
 #include "game/Vec3NormalizeH.h"
@@ -14,7 +15,6 @@
 #define ASM
 #endif
 
-extern void *g_actorManager;
 extern const f32 kHalf;
 extern u8 lbl_8029BC4C; /* opaque record forwarded to fn_8012B7E4, not independently decoded */
 extern f32 lbl_8029CAE0;
@@ -753,7 +753,7 @@ f32 fn_8001E15C(void *arg0, void *arg1, f32 farg0) {
                     f32 threshold;
                     s32 band;
 
-                    if (fn_800CB8D8(*(void **) ((u8 *) g_actorManager + 0x1C), &sp64, &threshold) == 0) {
+                    if (fn_800CB8D8(g_actorManager->field0x1C, &sp64, &threshold) == 0) {
                         threshold = lbl_8029CAE0;
                     }
                     *(s32 *) (st + 4) = sp64;
@@ -792,7 +792,7 @@ f32 fn_8001E15C(void *arg0, void *arg1, f32 farg0) {
                         }
 
                         if (!(haveBest && best < *(f32 *) (self + 0x3C))) {
-                            void *actorNode = *(void **) ((u8 *) g_actorManager + 0x1C);
+                            void *actorNode = g_actorManager->field0x1C;
                             void *found = NULL;
 
                             if (fn_800CA24C(actorNode, self + 0x38, &sp64) != 0) {

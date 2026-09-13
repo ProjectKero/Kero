@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <dolphin/mtx.h>
 #include "game/fn_8001D348.h"
 #include "game/fn_8012BF64.h"
@@ -18,7 +19,6 @@
 #define ASM
 #endif
 
-extern void *g_actorManager;
 extern void *g_levelData;
 extern const f32 kHalf;
 extern f32 lbl_8029CAD4;
@@ -344,7 +344,7 @@ void fn_8001D348(void *arg0, void *arg1, f32 farg0) {
         if (*(u32 *) (obj + 0xB8) >= 0x443U) {
             void *cached = *(void **) (obj + 8);
             if (cached == NULL) {
-                void *found = fn_800CB860(*(void **) ((u8 *) g_actorManager + 0x1C), self + 0x38);
+                void *found = fn_800CB860(g_actorManager->field0x1C, self + 0x38);
                 if (found != NULL) {
                     register void *pSelf = self + 0x5C;
                     register void *pRow = found;
@@ -413,7 +413,7 @@ void fn_8001D348(void *arg0, void *arg1, f32 farg0) {
         if (fn_80011BA8(arg0, arg1, 0) == 0) {
             u16 sel;
 
-            *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) *(void **) ((u8 *) g_actorManager + 0x1C) + 0x370);
+            *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_actorManager->field0x1C + 0x370);
             sel = *(u16 *) (obj + 0x114) & 0xFF00;
             if (sel == 0x300 || sel == 0x700 || sel == 0x400) {
                 s32 evt;
@@ -477,7 +477,7 @@ void fn_8001D348(void *arg0, void *arg1, f32 farg0) {
         } else {
             void *cached = *(void **) (obj + 8);
             if (cached == NULL) {
-                void *found = fn_800CB860(*(void **) ((u8 *) g_actorManager + 0x1C), self + 0x38);
+                void *found = fn_800CB860(g_actorManager->field0x1C, self + 0x38);
                 if (found != NULL) {
                     register void *pSelf = self + 0x5C;
                     register void *pRow = found;
@@ -600,7 +600,7 @@ void fn_8001D348(void *arg0, void *arg1, f32 farg0) {
 
                 if (sel2 == 0x500) {
                     register void *a = obj + 0xAC;
-                    register void *actorNode = *(void **) ((u8 *) g_actorManager + 0x1C);
+                    register void *actorNode = g_actorManager->field0x1C;
                     ASM {
                         psq_l f2, 0x0(a), 0, 0
                         psq_l f1, 0x8(a), 1, 0
