@@ -5,6 +5,7 @@
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/PSMathAsm.h"
+#include "game/ActorManager.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -12,7 +13,7 @@
 #define ASM
 #endif
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern const f32 kSegmentIntersectEpsilon; /* small positive epsilon, 1e-7f */
 extern const f32 kSegmentIntersectZero; /* 0.0f */
 extern const f32 kSegmentIntersectOne; /* 1.0f - see game/ResolveSweepVsQuadFootprint.c's own
@@ -375,7 +376,7 @@ type3:
         }
 
         if (hit) {
-            void *shapeEntry = (u8 *) (*(u8 **) ((u8 *) g_actorManager + 0x4c)) +
+            void *shapeEntry = (u8 *) ((u8 *) g_actorManager->shapeTable) +
                                 (n->shapeIndex * 8);
             void *shapeData = *(void **) ((u8 *) shapeEntry + 8);
             f32 radius = *(f32 *) ((u8 *) shapeData + 0x1c);
@@ -402,7 +403,7 @@ type2:
         deltaC[1] = worldCenter[1] - probes[0][1];
         deltaC[2] = worldCenter[2] - probes[0][2];
 
-        shapeEntry = (u8 *) (*(u8 **) ((u8 *) g_actorManager + 0x4c)) + (n->shapeIndex * 8);
+        shapeEntry = (u8 *) ((u8 *) g_actorManager->shapeTable) + (n->shapeIndex * 8);
         shapeData = *(void **) ((u8 *) shapeEntry + 8);
         radius = *(f32 *) ((u8 *) shapeData + 0x1c);
 

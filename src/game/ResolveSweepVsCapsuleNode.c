@@ -2,6 +2,7 @@
 #include <math.h>
 #include "game/CollisionNode.h"
 #include "game/ComputeDistanceHelpers.h"
+#include "game/ActorManager.h"
 
 /* fn_80140E6C's real, canonical body (game/Vec3NormalizeH.c) is declared
  * void - it computes a magnitude into f1 without an explicit C `return`,
@@ -12,7 +13,7 @@
  * this call site's own `mag = fn_80140E6C(dir)` genuinely depends on. */
 extern f32 fn_80140E6C(void *dir);
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern const f32 kSegmentIntersectZero; /* 0.0f */
 extern f32 lbl_8029ED70; /* Y-band padding constant, unconfirmed real value */
 extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconfirmed real value */
@@ -129,7 +130,7 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
      * (confirmed via disasm: `lwz r31, 0x8(r4)` happens before `bl
      * ComputeXZDistance`, but `lfs f0, 0x1c(r31)` - the actual radius
      * field read - happens after it). */
-    shapeEntry = (u8 *) (*(u8 **) ((u8 *) g_actorManager + 0x4c)) +
+    shapeEntry = (u8 *) ((u8 *) g_actorManager->shapeTable) +
                  (nodeSelf->shapeIndex * 8);
     shapeData = *(void **) ((u8 *) shapeEntry + 8);
 
