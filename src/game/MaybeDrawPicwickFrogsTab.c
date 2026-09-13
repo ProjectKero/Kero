@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "game/SaveSlotState.h"
 #include "game/DrawQuad.h"
 #include "game/DrawColoredQuadAtCorners.h"
@@ -6,7 +7,7 @@
 #include "game/Message.h"
 #include "game/MaybeDrawPicwickFrogsTab.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 
 /* Real named .sdata2 pooled constants (confirmed via m2c re-decompile
  * against a fresh disasm of this function) - this file previously used
@@ -185,7 +186,7 @@ void MaybeDrawPicwickFrogsTab(void *state) {
     {
         u8 *slot = (u8 *) lbl_80262AD8[5];
         u16 idx = *(u16 *) (slot + 0x14);
-        TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4C);
+        TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
 
         u8 alpha = (u8) (s32) (kFrogGlowAlphaScale255 * *(f32 *) ((u8 *) state + 0x1C));
@@ -202,7 +203,7 @@ void MaybeDrawPicwickFrogsTab(void *state) {
     {
         u8 *slot = (u8 *) lbl_80262AD8[4];
         u16 idx = *(u16 *) (slot + 0x14);
-        TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4C);
+        TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
 
         Thunk_800A52D8();

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "game/DrawQuad.h"
 #include "game/DrawOffsetQuad.h"
 #include "game/DrawQuadAtCorners.h"
@@ -8,7 +9,7 @@
 #include "game/fn_8013F0F0.h"
 #include "game/fn_8007E94C.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 
 /* Real 640-entry render-slot-handle array, see game/LevelStateUpdateAttractMode.c's
  * own comment ("the SAME 640-entry render-slot-handle array Champion's own
@@ -101,7 +102,7 @@ typedef struct {
 static void BindSlotMessageTexture(s32 slotIndex) {
     u8 *slot = (u8 *) lbl_80262AD8[slotIndex];
     u16 idx = *(u16 *) (slot + 0x14);
-    TableEntry8 *table = *(TableEntry8 **) ((u8 *) g_actorManager + 0x4c);
+    TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
     u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
 
     BindTextTexture(*(u16 *) (entry + 0x2e));
