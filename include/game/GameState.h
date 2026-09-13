@@ -1096,7 +1096,15 @@ typedef struct PlayerRecord {
     u8 highlightedThrowSlot; /* +0x90 */
     s8 padSlotIndex;   /* +0x91: this player's own index into g_levelData+0x2BC..0x2C8's live PadSlot* array, -1 = none (see UpdateLevelState) */
     u8 field0x92;
-    u8 pad_0x93[0x94 - 0x92 - 1];
+    /* Read only when `padSlotIndex == -1` (no real controller assigned to
+     * this player, e.g. a CPU/attract-mode player) by game/fn_80066EA8.c:
+     * `(arg1 * field0x93) / 100` (a real magic-multiply /100 division,
+     * confirmed via disasm) is stored as a "threshold" into the shared
+     * lbl_80263D90 config-state blob. Reads as a 0-100-ish percentage
+     * scaling some caller-supplied amount specifically for AI-controlled
+     * players; exact game-facing meaning (e.g. a reaction-time or
+     * accuracy percent) not pinned down beyond this mechanism. */
+    u8 field0x93;
     u8 field0x94;
     u8 pad_0x95[0x98 - 0x95]; /* +0x95..+0x97, no confirmed reader/writer found */
     /* Per-player input-mapping variant, CONFIRMED via 5 independent

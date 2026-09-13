@@ -835,6 +835,7 @@ config.libs = [
             Object(Matching, "game/SetConfigStateWord.c"),
             Object(Matching, "game/CompareConfigStateWords.c"),  # fn_80066E64 (0x80066E64, size 0x34): first-time decompile of a previously fully-unclaimed gap. Real 0-arg signature (m2c and disasm both confirm no incoming register is read) - the old include/game/fn_80066E64.h guessed a bogus (s8 slotIdx) signature, never verified, and its sole caller (game/fn_8004ADBC.c) was passing an unused argument - fixed. Returns 0 if lbl_80263D90's flag is clear, else lbl_80263D90's own +4 s32 field >= its +8 s32 field (plain signed comparison). TRUE 100%.
             Object(Matching, "game/GetConfigStateWord0x4.c"),
+            Object(Matching, "game/fn_80066EA8.c"),  # fn_80066EA8 (0x80066EA8, size 0x68): first-time decompile of a previously fully-unclaimed gap. Resets the shared lbl_80263D90 config-state blob, conditionally computing its threshold field from the active player's own new field0x93. TRUE 100%. See file's own top comment.
             Object(Matching, "game/fn_80066F10.c"),
             Object(Matching, "game/CompareAndTriggerHeight.c"),
             Object(Matching, "game/fn_80068DA4.c"),  # fn_80068DA4 (0x80068DA4, size 0x1C): first-time decompile of a previously fully-unclaimed gap. Stores 5 float args into the real .data global lbl_8016BC20 - see file's own top comment.

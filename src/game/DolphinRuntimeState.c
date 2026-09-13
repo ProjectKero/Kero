@@ -10,6 +10,7 @@
 #include "game/FadeState.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/TimedEventLog3C.h"
+#include "game/ConfigState.h"
 
 /* Real backing storage for a 0x7D20-byte .bss region (0x802624E0-
  * 0x8026A200), previously an unclaimed auto blob despite several of its
@@ -62,7 +63,7 @@ u8 lbl_80263B64[0xD4];
 TimedEventLog3C g_timedEventLog; /* was u8 g_timedEventLog[0x3C] - see include/game/TimedEventLog3C.h */
 u8 lbl_80263C74[0xDC];
 u8 lbl_80263D50[0x40];
-u8 lbl_80263D90[0x18];
+ConfigState lbl_80263D90; /* was u8 lbl_80263D90[0x18] - see include/game/ConfigState.h */
 u8 lbl_80263DA8[0x10];
 f32 lbl_80263DB8[4];  /* real type per symbols.txt's own data:float detection - see game/fn_80074164.c's own top comment */
 u8 lbl_80263DC8[0x24];

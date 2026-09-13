@@ -1058,6 +1058,9 @@ game/CompareConfigStateWords.c:
 game/GetConfigStateWord0x4.c:
 	.text       start:0x80066E98 end:0x80066EA8
 
+game/fn_80066EA8.c:
+	.text       start:0x80066EA8 end:0x80066F10
+
 game/fn_80066F10.c:
 	.text       start:0x80066F10 end:0x80066F40
 
