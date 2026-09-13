@@ -12,11 +12,10 @@
 
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
+#include "game/game.h"
+#include "game/fn_8012D2B4.h"
 extern u8 g_stateAssetTable[0xD0];
-extern void SetDvdReadMode(s32 mode);
-extern void SetSyncDvdRead(void);
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/fn_8009EF48.c's own copy of this same extern */
-extern void fn_8012D2B4(void *ctx); /* still-undecompiled, real role unconfirmed */
 extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant selector flag, feeds MaybeInitEndingState's own g_stateAssetTable index computation */
 
 /**

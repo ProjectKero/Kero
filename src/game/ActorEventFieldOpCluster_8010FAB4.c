@@ -2,6 +2,7 @@
 #include "m2c_macros.h"
 #include "game/fn_8011CEA0.h"
 #include "game/IsSlotRecordLinked.h"
+#include "game/ActorNodeListCluster_80111268.h"
 
 /**
  * @file
@@ -76,8 +77,6 @@ extern void (*lbl_8029C5DC)(s32, s32);
 
 extern void fn_8011CF9C(void *ctx, s32 index, s16 value);
 extern u8 fn_8011219C(s32 index);
-extern void fn_801115B0(void *ctx);
-extern void fn_80111314(void *ctx);
 extern void fn_80112F14(u32 index);
 
 static s32 GetIndexedField(void *ctx, u32 idx, u8 useCallback) {

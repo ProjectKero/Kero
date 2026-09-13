@@ -25,6 +25,7 @@ extern s32 g_frameUpdateSuspended;
 extern void *lbl_8029C168; /* the Movie state's own private blob pointer, see game/MaybeExitSaveScreenState.c's own extern comment */
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
+#include "game/fn_8009DBB0.h"
 extern void *lbl_80169B4C[6]; /* per-language message-pointer-table base array, see game/SaveSlotSelectState.c's own extern comment */
 
 /* 15-entry function-pointer dispatch table indexed by `state->unk0`
@@ -58,7 +59,6 @@ extern s32 MaybeGetLanguage(void);
  * elapsed-frame loop iteration with just `state`, return value unused) -
  * not yet independently landed; size 0x2C4 suggests real per-frame movie
  * UI/text-crawl work, not confirmed further. */
-extern void fn_8009DBB0(void *state);
 
 /**
  * @note Address: 0x8009F32C

@@ -24,6 +24,7 @@ extern s32 lbl_8029BC74; /* .sdata, real 4-byte constant, address-taken and hand
 extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-state blob, see [[kero_message_channel_params]] memory / game/MessageChannelParams.c; own +0x1168 field is a message-texture-cache base, see game/CourseSelectStateInit.c's own extern comment */
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
+#include "game/AmbientSoundChannel.h"
 
 extern f32 lbl_8029E034;
 extern f32 lbl_8029E048;
@@ -43,7 +44,6 @@ extern f32 lbl_8029E0DC;
 
 /* Real 2-arg signature confirmed via game/MaybeExitGashaponState.c's own
  * call site (called with (0, 0)); not yet independently landed. */
-extern void MaybeSetAmbientSoundChannel(s32 a, s32 b);
 
 /**
  * @note Address: 0x80072D7C

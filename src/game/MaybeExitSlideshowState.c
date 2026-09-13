@@ -2,13 +2,15 @@
 #include "game/MaybeExitSlideshowState.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/GameHeap.h"
+#include "game/fn_800BAFC4.h"
+#include "game/fn_800BB260.h"
+#include "game/fn_800BC7EC.h"
 
 extern void *lbl_8029C108; /* the Slideshow state's own private blob pointer, size 0x8 per symbols.txt (sibling of game/MaybeExitGashaponState.c's own lbl_8029C0E0 and game/MaybeExitVsSetupState.c's own lbl_8029C100) */
 extern void *g_actorManager;
 
 /* Real 1-arg signature confirmed via this call site (called with the
  * state's own +0x10 field); not yet independently landed. */
-extern void fn_800BAFC4(void *arg);
 /* Real 0-arg signature CONFIRMED (2026-09-11 correction, superseding
  * this comment's own earlier "1-arg, r3=state" guess): ground-truth
  * disasm shows the branch target for the guarding `if` lands directly
@@ -17,8 +19,6 @@ extern void fn_800BAFC4(void *arg);
  * coincidental r3=state carryover from the preceding `stw`. Matches
  * game/MaybeExitSaveScreenState.c's own already-corrected declaration for
  * the same 2 functions. */
-extern void fn_800BB260(void);
-extern void fn_800BC7EC(void);
 
 /**
  * @note Address: 0x80082CAC

@@ -11,6 +11,8 @@ extern void *lbl_8029C108; /* the Slideshow state's own blob - see game/MaybeExi
 extern PadSlot *g_padStatus;
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
+#include "game/fn_800BB32C.h"
+#include "game/fn_800BC8B8.h"
 extern volatile BOOL g_frameUpdateSuspended;
 extern void fn_8013F0F0(u8 *fadeState); /* g_fadeState's own draw function, DrawScreenFadeOverlay's sibling - still not independently decompiled */
 typedef s32 (*SlideshowSubStateFunc)(void *ctx, PadSlot *pad);
@@ -19,8 +21,6 @@ extern void fn_800BB594(void *arg); /* still-undecompiled */
 extern void fn_800BC998(void *arg); /* still-undecompiled */
 extern void fn_800BEC88(void *ctx); /* still-undecompiled */
 extern void fn_80081D94(void *ctx); /* still-undecompiled */
-extern void fn_800BB32C(void); /* still-undecompiled */
-extern void fn_800BC8B8(void); /* still-undecompiled */
 extern void Thunk_800BEC64(void); /* still-undecompiled */
 
 /**

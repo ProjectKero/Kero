@@ -3,17 +3,19 @@
 #include "game/MaybeConditionalHeapFree.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/GameHeap.h"
+#include "game/FreeRecordHeapBuffers.h"
+#include "game/AmbientSoundChannel.h"
+#include "game/fn_800BB260.h"
+#include "game/fn_800BC7EC.h"
 
 extern void *lbl_8029C168; /* the Movie state's own private blob pointer, size 0x8 per symbols.txt (sibling of game/MaybeExitGashaponState.c's own lbl_8029C0E0 and similar) */
 extern void *g_actorManager;
 
 /* Real 2-arg signature confirmed via this call site (called with (0,
  * 0)); not yet independently landed. */
-extern void MaybeSetAmbientSoundChannel(s32 a, s32 b);
 /* Real 1-arg signature confirmed via this call site (called with the
  * state's own +0x10 field); real name via symbols.txt, not yet
  * independently landed. */
-extern void FreeRecordHeapBuffers(void *arg);
 /* Real 1-arg signature confirmed via this call site (called with the
  * state's own +0x54 field); not yet independently landed. */
 extern void fn_800BEF70(void *arg);
@@ -26,8 +28,6 @@ extern void fn_800BEF70(void *arg);
  * functions game/MaybeExitSlideshowState.c calls, whose own comment
  * previously (wrongly) asserted a confirmed 1-arg `state` signature for
  * the identical reason; that file needs the same correction. */
-extern void fn_800BB260(void);
-extern void fn_800BC7EC(void);
 
 /**
  * @note Address: 0x8009F5CC

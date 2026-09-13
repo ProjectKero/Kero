@@ -37,9 +37,9 @@ extern void *lbl_8016C46C[8]; /* real definition is a struct of 8 void* in
 
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
+#include "game/DrawScreenFadeOverlay.h"
 extern f32 lbl_8029E010;      /* this state's own per-frame delta-time, same role as Champion's lbl_8029C9A0 */
 
-extern void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay);
 
 /**
  * @note Address: 0x800710A4

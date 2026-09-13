@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/IsSlotRecordLinked.h"
+#include "game/ActorNodeListCluster_80111268.h"
 
 /**
  * @file
@@ -34,7 +35,6 @@
  * above.
  */
 
-extern void fn_801115B0(void *ctx);
 extern void fn_801101C0(void *ctx);
 extern s32 lbl_8029C648;
 extern s32 lbl_8029C64C;

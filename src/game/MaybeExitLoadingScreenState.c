@@ -1,11 +1,12 @@
 #include <dolphin/types.h>
 #include "game/MaybeExitLoadingScreenState.h"
 #include "game/GameHeap.h"
+#include "game/AmbientSoundChannel.h"
+#include "game/fn_800BC618.h"
 
 extern void *lbl_8029C098; /* the Loading-screen state's own private blob pointer, size 0x8 per symbols.txt (sibling of game/MaybeExitGashaponState.c's own lbl_8029C0E0 and similar) */
 
 extern void ClearPadSlotFlags(s32 slot);
-extern void MaybeSetAmbientSoundChannel(s32 a, s32 b);
 /* Real 1-arg signature confirmed via this call site (called with the
  * state's own +0xa4 field). Possibly the same function
  * include/game/GameState.h's own HubTransitionUpdate writeup calls
@@ -14,7 +15,6 @@ extern void MaybeSetAmbientSoundChannel(s32 a, s32 b);
  * was made in a different investigation context and not independently
  * re-confirmed here, so kept as fn_800BC618 rather than asserting the
  * name. Not yet independently landed. */
-extern void fn_800BC618(void *arg);
 
 /**
  * @note Address: 0x8002599C

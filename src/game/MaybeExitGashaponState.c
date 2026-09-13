@@ -4,13 +4,13 @@
 #include "game/MaybeReleaseObjectPoolNodes.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/GameHeap.h"
+#include "game/AmbientSoundChannel.h"
 
 extern void *lbl_8029C0E0; /* real Gashapon-state blob pointer, first of the 2 words game/OSInternalStateGap1a.c's own placeholder reservation (u8[0x8]) covers - only this first pointer word is used here */
 extern void *g_actorManager;
 
 /* Real 2-arg signature confirmed via this call site (called with (0, 0));
  * not yet independently landed. */
-extern void MaybeSetAmbientSoundChannel(s32 a, s32 b);
 /* Real 1-arg signature confirmed via this call site (called with a
  * literal slot index of 1); not yet independently landed. */
 extern void ClearPadSlotFlags(s32 slot);

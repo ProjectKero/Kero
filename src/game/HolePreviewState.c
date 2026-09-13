@@ -14,12 +14,11 @@
 
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
+#include "game/game.h"
+#include "game/fn_8012ED64.h"
 extern u8 g_stateAssetTable[0xD0];
-extern void SetDvdReadMode(s32 mode);
-extern void SetSyncDvdRead(void);
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/fn_8009EF48.c's own copy of this same extern */
 extern void Thunk_800CC608(s32 unused); /* real void(void) (game/StereoMonoModeThunk.c) - this call site's own dead-r3 setup reproduced as a 1-arg local extern, same technique game/OptionsMenu.c's own copy of this extern already documents */
-extern void fn_8012ED64(s32 a, s32 b, s32 c, s32 d); /* still-undecompiled, real role unconfirmed */
 
 /**
  * @note Address: 0x800C6708

@@ -11,7 +11,7 @@
 
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
-extern void fn_8012ED64(s32 a, s32 b, s32 c, s32 d); /* still-undecompiled, real role unconfirmed */
+#include "game/fn_8012ED64.h"
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/fn_8009EF48.c's own copy of this same extern */
 
 /* Exit handler for game state 6 (sound test debug menu, confirmed via

@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <TRK_MINNOW_DOLPHIN/trk.h>
 #include <TRK_MINNOW_DOLPHIN/trkenum.h>
+#include "game/MaybeGetTrkDispatchWord.h"
 
 /* Real MSL runtime functions (sibling of MSL/CloseConsole.c's
  * __close_console/MSL/uart_console_io.c's __write_console - see those
@@ -15,7 +16,6 @@
  * game/SetTrkDispatchWord.c already exposes as MaybeGetTrkDispatchWord/
  * MaybeSetTrkDispatchWord (still Maybe-prefixed placeholders, pending a
  * future rename pass). */
-extern s32 MaybeGetTrkDispatchWord(void);
 
 /**
  * @note Address: 0x800F747C

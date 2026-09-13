@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
+#include "game/ActorNodeListCluster_80111268.h"
 
 extern u8 g_debugMarkerEnabled;
 extern void *lbl_8029C5D8; /* real shape unconfirmed - base of a 0x404-byte-stride per-voice record array */
 extern s32 fn_8011219C(void); /* still-undecompiled, see game/MaybeGetValidVoiceIndex.c's own comment */
-extern void fn_80111314(void *record); /* still-undecompiled */
 
 /**
  * @note Address: 0x80109248

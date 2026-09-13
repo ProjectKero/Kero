@@ -44,10 +44,23 @@ def extern_match_re(name):
     """A regex that finds only local extern declarations of exactly `name`
     (top-level or function-local), matching scan_scattered_externs.EXTERN_RE
     but anchored to one specific function name and operating on RAW file
-    text (comments intact) so deletion never touches surrounding comments."""
+    text (comments intact) so deletion never touches surrounding comments.
+
+    Includes a trailing same-line `/* ... */` comment (if any) in the
+    match, so the whole declaration-plus-its-own-comment is removed as one
+    unit. FIXED 2026-09-13: the previous version stopped at the `;` and
+    only consumed trailing whitespace/one newline, so a trailing comment on
+    the SAME line survived deletion and got glued onto whatever text
+    followed (the next surviving line, once its own leading newline was
+    also eaten) - a real, silent text-corruption bug found by inspecting
+    --duplicates output by hand (game/EndingState.c and 3 other files each
+    got a mangled fused comment / a comment spliced into the middle of a
+    following declaration). Comments are single-line here project-wide, so
+    non-DOTALL `.` is intentional - this must never match across a real
+    newline."""
     return re.compile(
         r'[ \t]*extern\s+(?:[^;{}()]+?)\b' + re.escape(name) +
-        r'\s*\([^;{}]*\)\s*;[ \t]*\n?')
+        r'\s*\([^;{}]*\)\s*;[ \t]*(?:/\*.*?\*/[ \t]*)?\n?')
 
 
 def existing_includes(text):

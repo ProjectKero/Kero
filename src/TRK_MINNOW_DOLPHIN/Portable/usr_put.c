@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <TRK_MINNOW_DOLPHIN/trk.h>
+#include "game/MaybeGetTrkDispatchWord.h"
 
 /* OSReport is real SDK <dolphin/os.h>'s own variadic
  * `void OSReport(const char *fmt, ...)`, but this file's own real
@@ -18,7 +19,6 @@ void usr_put_initialize(void) {
  * SetTRKConnected, still Maybe-prefixed placeholders here
  * (game/SetTrkDispatchWord.c) pending a future rename pass. Not exposed
  * via a shared header for the setter, so declared locally. */
-extern s32 MaybeGetTrkDispatchWord(void);
 extern void MaybeSetTrkDispatchWord(s32 value);
 
 /**

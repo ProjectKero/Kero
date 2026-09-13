@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/hw_regs.h>
-
-extern u16 OSGetFontEncode(void); /* see dolphin/os/OSFont.c */
+#include "dolphin/os/OSFont.h"
 
 /* Graduated out of game/sweep_data/sweep_data_80257ED0.c (an "honest
  * mechanical claim" raw-byte sweep) once identified as pikmin2's own

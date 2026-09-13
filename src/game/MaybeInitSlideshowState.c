@@ -13,10 +13,9 @@ extern void *g_actorManager;
 extern u8 g_frameTimeNeedsReset;
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
-extern void fn_800BB260(void); /* real void(void) - see game/MaybeExitSlideshowState.c's own extern comment for the confirmation history */
-extern void fn_800BC7EC(void);
-extern void SetDvdReadMode(s32 mode);
-extern void SetSyncDvdRead(void);
+#include "game/game.h"
+#include "game/fn_800BB260.h"
+#include "game/fn_800BC7EC.h"
 extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags); /* real 4-arg shape - see game/HubTransitionEntry.c's own local extern comment for why this differs from the shared 3-arg header */
 extern void fn_8013FC14(s32 *arg0, s32 arg1); /* game/SetIndirectWord.c */
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/fn_8009EF48.c's own copy of this same extern */
