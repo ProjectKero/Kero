@@ -1,6 +1,11 @@
 #include <dolphin/types.h>
-#include "game/fn_8005A3B0.h"
 #include "game/fn_80069974.h"
+
+/* Real body: game/fn_8005A3B0.c (real signature `s32(s32)`) - this call
+ * site's own `s16(u16)` shape is kept local since it's what matches this
+ * already-100% function's own codegen; see that file's own header
+ * comment for the full explanation. */
+extern s16 fn_8005A3B0(u16 a);
 
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 
