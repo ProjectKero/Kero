@@ -16,7 +16,7 @@
 #include "game/ForwardVoidCallToFn800CDE7C.h"
 #include "game/fn_80005724.h"
 #include "game/SetGameLanguage.h"
-#include "game/fn_80023928.h"
+#include "game/GetLanguage.h"
 #include "game/fn_80024BA0.h"
 #include "game/fn_80024C5C.h"
 #include "game/MaybeStopCardWorkerThread.h"
@@ -320,7 +320,7 @@ void MaybeRunBootSequence(void) {
                         scratch[0] = 0;
                     }
                     if (scratch[3] == 0) {
-                        fn_80023928();
+                        MaybeResetLanguageToDefault();
                     } else {
                         SetGameLanguage(*(u8*) (0x2E31F0 + (u32) scratch));
                     }
