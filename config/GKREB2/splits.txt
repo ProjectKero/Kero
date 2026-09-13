@@ -3522,6 +3522,9 @@ game/RenderPipelineState.c:
 game/RenderEngine.c:
 	.text       start:0x801344C0 end:0x80134AC8
 
+game/fn_80134AC8.c:
+	.text       start:0x80134AC8 end:0x80134AE8
+
 game/UpdateActorEventRecords.c:
 	.text       start:0x80134E70 end:0x80135074
 
