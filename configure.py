@@ -936,9 +936,7 @@ config.libs = [
             Object(Matching, "game/ReturnThirdArg8.c"),
             Object(Matching, "game/ReturnThirdArg9.c"),
             Object(Matching, "game/ReturnThirdArg10.c"),
-            Object(Matching, "game/DrawTripledTriStream.c"),
-            Object(Matching, "game/DrawAlternatingTriStream.c"),
-            Object(Matching, "game/DrawSparseTriStream.c"),
+            Object(Matching, "game/DrawTripledTriStream.c"),  # Fused from the address-contiguous DrawTripledTriStream.c + DrawAlternatingTriStream.c + DrawSparseTriStream.c - the GX_TRIANGLES sibling family of game/DrawTripledQuadStream.c's own GX_QUADS cluster, same packed 6-byte POS/NRM/CLR0/TEX0-TEX4 record shape, each written 3x/alternating-3-2/alternating-3-1 times respectively. All 3 were already TRUE 100% individually - confirmed raw_bytes_match-identical and fuzzy_match_percent-unchanged (100.0 -> 100.0) pre/post merge.
             Object(Matching, "game/ReturnThirdArg11.c"),
             Object(Matching, "game/ReturnThirdArg12.c"),
             Object(Matching, "game/ReturnThirdArg13.c"),
