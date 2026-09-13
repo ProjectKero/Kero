@@ -1619,6 +1619,9 @@ config.libs = [
             Object(Matching, "game/CompareU16Field4B.c"),
             Object(Matching, "game/fn_8010CDAC.c"),  # CompareU16Field4C + CompareU16Field0B fused in, address-contiguous (0x8010CD9C-0x8010CE38) - all TRUE 100%.
             Object(Matching, "game/AdjustClampedFieldFromEvent.c"),
+            Object(NonMatching, "game/PercentEffectHandlerCluster_8010E8BC.c"),  # 13 near-identical event handlers (fn_8010E8BC..fn_8010F4EC), see file's own doc comment for the full structural writeup and the accepted register-tiebreak residual.
+            Object(NonMatching, "game/fn_8010FA4C.c"),  # small lookup helper, see file's own doc comment. Real fn_8011CEA0 call arg count bug fixed vs m2c's raw guess.
+            Object(NonMatching, "game/ActorNodeListCluster_80111268.c"),  # 6 functions, 2 doubly-linked lists (1 LIFO, 1 sorted-insert) - see file's own doc comment, including a real m2c call-argument bug fixed in 3 of the 6.
             Object(Matching, "game/sweep/sweep_80112084.c"),
             Object(NonMatching, "game/ScaleU16ToInt.c"),  # MaybeScaleU16ToInt (was fn_801135E8): 99.67% - the only diff is the int-to-float magic-constant pooling gap, same accepted class as game/FloatSplitUtil.c.
             Object(NonMatching, "game/fn_80113708.c"),  # fn_80113708: same accepted magic-constant-pooling residual class as game/FloatSplitUtil.c/game/ScaleU16ToInt.c (double-to-unsigned bias constant this time). 5/23 words differ, all either that or an entangled 1-instruction-pair scheduling swap. No caller found yet.

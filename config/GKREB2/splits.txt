@@ -3077,6 +3077,15 @@ game/fn_8010CDAC.c:
 game/AdjustClampedFieldFromEvent.c:
 	.text       start:0x8010D658 end:0x8010D730
 
+game/PercentEffectHandlerCluster_8010E8BC.c:
+	.text       start:0x8010E8BC end:0x8010F5F0
+
+game/fn_8010FA4C.c:
+	.text       start:0x8010FA4C end:0x8010FAB4
+
+game/ActorNodeListCluster_80111268.c:
+	.text       start:0x80111268 end:0x801117B4
+
 game/sweep/sweep_80112084.c:
 	.text       start:0x80112084 end:0x80112098
 
