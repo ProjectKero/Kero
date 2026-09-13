@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/RenderPipelineState.h"
@@ -40,7 +41,7 @@
 #include "game/MaybeTickChannelApproachValues.h"
 
 extern PadSlot *g_padStatus;
-extern s32 g_actorManager;
+extern ActorManager *g_actorManager;
 extern u8 lbl_8016E77C[0x28]; /* Attract Mode's own 10-entry per-state dispatch table, see typedef comment below */
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern s32 lbl_8029C068;
@@ -334,7 +335,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
             }
         }
 
-        fn_800AD144(g_actorManager, lbl_8029EA78);
+        fn_800AD144((s32) g_actorManager, lbl_8029EA78);
         MaybeTickChannelApproachValues(ctx + 0x808, lbl_8029EA78);
 
         {
@@ -348,7 +349,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029EA78);
         MaybeAccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), lbl_8029EA78);
-        fn_8008A758(ctx, g_actorManager);
+        fn_8008A758(ctx, (s32) g_actorManager);
         fn_8013F894((void *) lbl_8029C068, lbl_8029EA78);
 
         lbl_8029C158 = lbl_8029C158 + accumStep;
@@ -389,7 +390,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
 
         {
             s32 intPart;
-            f32 shadow = *(f32 *) (u8 *) g_actorManager * *(f32 *) (ctx + 0x2F4);
+            f32 shadow = g_actorManager->field0x00 * *(f32 *) (ctx + 0x2F4);
             *(f32 *) (ctx + 0x860C) = -MaybeSplitFloatToInt(&intPart, shadow);
         }
 
@@ -414,16 +415,16 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
 
     if (ctx[0] >= 1 && ctx[0] < 5) {
         PlayerRecord *player = (PlayerRecord *) (ctx + (s32) ctx[0xE] * 0xA0);
-        *(s32 *) ((u8 *) g_actorManager + 0x28) = (s32) player->field0x24;
+        g_actorManager->field0x28 = (s32) player->field0x24;
     } else {
-        *(s32 *) ((u8 *) g_actorManager + 0x28) = 0;
+        g_actorManager->field0x28 = 0;
     }
 
     fn_80062460();
     MaybeResetTextWindows();
-    fn_800ACD78(g_actorManager);
-    fn_8008A620(ctx, g_actorManager);
-    fn_80007B88(ctx, g_actorManager);
+    fn_800ACD78((s32) g_actorManager);
+    fn_8008A620(ctx, (s32) g_actorManager);
+    fn_80007B88(ctx, (s32) g_actorManager);
 
     if (*(u32 *) (ctx + 4) & 0x40000000) {
         void *trail = *(void **) (ctx + 0x480);
@@ -505,7 +506,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
         fn_8003E8FC(ctx + 0x300, (*(u32 *) (ctx + 4) >> 1) & 1);
     }
 
-    fn_8000759C(ctx, g_actorManager);
+    fn_8000759C(ctx, (s32) g_actorManager);
     MaybeSetTextRenderState();
     fn_8000E3A4(ctx);
     fn_80066AFC();
@@ -519,11 +520,22 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
         /* CONFIRMED (2026-09-10) to be the pulsing "DEMO" watermark - see
          * this function's own top comment for the position/pulse-formula
          * match. `slotRec`'s own real struct isn't confirmed; raw offset
-         * casts flagged honestly rather than guessed field names. */
+         * casts flagged honestly rather than guessed field names.
+         *
+         * NOTE the `entry` computation below takes the ADDRESS of
+         * g_actorManager's own shapeTable FIELD (`&...->shapeTable`, i.e.
+         * g_actorManager+0x4C itself), NOT that field's stored pointer
+         * VALUE - unlike every other g_actorManager->shapeTable consumer
+         * in the codebase (which all dereference it first). Preserved
+         * exactly as originally written (same real address either way
+         * this struct-field conversion produces) rather than "fixed" to
+         * the dereferenced form, since it's unconfirmed whether this is a
+         * genuine retail quirk or a latent pre-existing bug - flagged
+         * honestly for a future pass rather than silently changed. */
         void *slotRec = (void *) lbl_80262AD8[0x958 / 4];
 
         if (slotRec != NULL) {
-            u8 *entry = (u8 *) g_actorManager + 0x4C + (*(s16 *) ((u8 *) slotRec + 0x14) * 8);
+            u8 *entry = (u8 *) &g_actorManager->shapeTable + (*(s16 *) ((u8 *) slotRec + 0x14) * 8);
             u8 *sub = *(u8 **) (entry + 8);
             f32 dx, dy;
 
