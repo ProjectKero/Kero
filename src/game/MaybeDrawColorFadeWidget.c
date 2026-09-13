@@ -24,15 +24,15 @@ extern f32 g_colorQuantizeScale255[2]; /* {255.0f, 255.0f} - same shared global 
  * constants elsewhere in this project.
  * kColorFadeEaseSmoothstepThree/Two feed the real
  * `t*t*(kColorFadeEaseSmoothstepThree - kColorFadeEaseSmoothstepTwo*t)` = `3t^2 - 2t^3` smoothstep curve
- * (case 1); kColorFadeEasePi * kColorFadeEasePhaseHalf = PI/2 feeds the case-2/case-3
+ * (case 1); kColorFadeEasePi * kColorFadeEaseHalfPhase = PI/2 feeds the case-2/case-3
  * helpers' shared phase scale; kColorFadeEaseComplementOne (1.0f) is case 3's own
  * `1.0 - helper(...)` complement. */
 extern f32 kColorFadeEaseSmoothstepThree;
 extern f32 kColorFadeEaseSmoothstepTwo;
 extern f32 kColorFadeEasePi;
-extern f32 kColorFadeEasePhaseHalf;
+extern f32 kColorFadeEaseHalfPhase;
 extern f32 kColorFadeEaseComplementOne;
-extern f32 kColorFadeWidgetMinValue; /* shared with game/MaybeSetColorFadeWidgetThresholds.c; also this function's own vertex 0/3 X/Y origin */
+extern f32 kColorFadeWidgetZero; /* shared with game/MaybeSetColorFadeWidgetThresholds.c; also this function's own vertex 0/3 X/Y origin */
 
 /* Still-unclaimed sibling helpers, real f32(f32) trig-shaped easing curves
  * living directly after SinCosPoly (0x801409B0/0x80140A30) - not
@@ -108,13 +108,13 @@ void MaybeDrawColorFadeWidget(u8 *widget) {
     u8 quantColor[4];
 
     if (easingType == 2) {
-        t = fn_80140A30(t * kColorFadeEasePi * kColorFadeEasePhaseHalf);
+        t = fn_80140A30(t * kColorFadeEasePi * kColorFadeEaseHalfPhase);
     } else if (easingType < 2) {
         if (easingType != 0) {
             t = (kColorFadeEaseSmoothstepThree - kColorFadeEaseSmoothstepTwo * t) * (t * t);
         }
     } else if (easingType < 4) {
-        t = kColorFadeEaseComplementOne - fn_801409B0(t * kColorFadeEasePi * kColorFadeEasePhaseHalf);
+        t = kColorFadeEaseComplementOne - fn_801409B0(t * kColorFadeEasePi * kColorFadeEaseHalfPhase);
     }
 
     MaybeLerpColorFadeWidget(lerpedColor, (f32 *) (widget + 0x10), (f32 *) (widget + 0x20), t);
@@ -171,15 +171,15 @@ void MaybeDrawColorFadeWidget(u8 *widget) {
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
 
-    GXPosition3f32(kColorFadeWidgetMinValue, kColorFadeWidgetMinValue, *(f32 *) (widget + 0x90));
+    GXPosition3f32(kColorFadeWidgetZero, kColorFadeWidgetZero, *(f32 *) (widget + 0x90));
     GXColor4u8(quantColor[0], quantColor[1], quantColor[2], quantColor[3]);
 
-    GXPosition3f32(viewportRect[2], kColorFadeWidgetMinValue, *(f32 *) (widget + 0x90));
+    GXPosition3f32(viewportRect[2], kColorFadeWidgetZero, *(f32 *) (widget + 0x90));
     GXColor4u8(quantColor[0], quantColor[1], quantColor[2], quantColor[3]);
 
     GXPosition3f32(viewportRect[2], viewportRect[3], *(f32 *) (widget + 0x90));
     GXColor4u8(quantColor[0], quantColor[1], quantColor[2], quantColor[3]);
 
-    GXPosition3f32(kColorFadeWidgetMinValue, viewportRect[3], *(f32 *) (widget + 0x90));
+    GXPosition3f32(kColorFadeWidgetZero, viewportRect[3], *(f32 *) (widget + 0x90));
     GXColor4u8(quantColor[0], quantColor[1], quantColor[2], quantColor[3]);
 }

@@ -2,8 +2,8 @@
 #include "m2c_macros.h"
 #include "game/MaybeSetColorFadeWidgetThresholds.h"
 
-extern f32 kColorFadeWidgetMinValue;
-extern f32 kColorFadeWidgetClampEpsilon;
+extern f32 kColorFadeWidgetZero;
+extern f32 kColorFadeWidgetPointZeroZeroOneEpsilon;
 
 typedef struct {
     s32 a, b, c, d;
@@ -21,8 +21,8 @@ typedef struct {
  * into the widget at +0x10../+0x1C and +0x20../+0x2C respectively -
  * matches the s32[4] `rectA`/`rectB` arrays MaybeInitPicwickState builds
  * for its own call, game/PicwickState.c), and `e`/`f` (2 floats: `e`
- * stored as-is at +0x8 alongside the shared constant kColorFadeWidgetMinValue at
- * +0x4, `f` clamped up to kColorFadeWidgetClampEpsilon whenever it's <= kColorFadeWidgetMinValue
+ * stored as-is at +0x8 alongside the shared constant kColorFadeWidgetZero at
+ * +0x4, `f` clamped up to kColorFadeWidgetPointZeroZeroOneEpsilon whenever it's <= kColorFadeWidgetZero
  * before being stored at +0x90). `a`/`b`/`c`/`d` are genuinely unused by
  * this code path, consistent with the header's own note that one real
  * call site (game/LevelStateUpdate.c) never even sets them up.
@@ -31,8 +31,8 @@ typedef struct {
  * (build/GKREB2/asm/auto_01_801400A0_text.s): m2c couldn't translate
  * the real clamp condition's `cror eq, lt, eq` (a combined "less than or
  * equal" flag merge) and mistranslated it as `==`; real condition is
- * `f <= kColorFadeWidgetMinValue`, confirmed by the surrounding `fcmpo`/`bne` pair.
- * Caching the repeated `kColorFadeWidgetMinValue` read into a local (`minVal`) and
+ * `f <= kColorFadeWidgetZero`, confirmed by the surrounding `fcmpo`/`bne` pair.
+ * Caching the repeated `kColorFadeWidgetZero` read into a local (`minVal`) and
  * writing each 4-word threshold block as one real struct assignment
  * (`Quad`, matching this project's established RawButtonPair-style
  * struct-copy trick - see game/GameSystem_2.c's own UpdatePadSlot) took
@@ -58,7 +58,7 @@ void MaybeSetColorFadeWidgetThresholds(void *widget, s32 kind, s32 *thresholdsA,
 
     M2C_FIELD(widget, s8 *, 0) = (s8) kind;
 
-    minVal = kColorFadeWidgetMinValue;
+    minVal = kColorFadeWidgetZero;
     M2C_FIELD(widget, u8 *, 2) = 2;
     clamped = f;
 
@@ -70,7 +70,7 @@ void MaybeSetColorFadeWidgetThresholds(void *widget, s32 kind, s32 *thresholdsA,
     M2C_FIELD(widget, Quad *, 0x20) = *(Quad *) thresholdsB;
 
     if (clamped <= minVal) {
-        clamped = kColorFadeWidgetClampEpsilon;
+        clamped = kColorFadeWidgetPointZeroZeroOneEpsilon;
     }
     M2C_FIELD(widget, f32 *, 0x90) = clamped;
     M2C_FIELD(widget, u8 *, 3) = 0;
