@@ -1880,13 +1880,7 @@ game/ReturnThirdArg15.c:
 	.text       start:0x800B82A0 end:0x800B82A8
 
 game/DrawAscendingQuadStream.c:
-	.text       start:0x800B82A8 end:0x800B83AC
-
-game/DrawDoubledQuadStream.c:
-	.text       start:0x800B83AC end:0x800B8490
-
-game/DrawDescendingQuadStream.c:
-	.text       start:0x800B8490 end:0x800B8554
+	.text       start:0x800B82A8 end:0x800B8554
 
 game/ReturnThirdArg16.c:
 	.text       start:0x800B8554 end:0x800B855C

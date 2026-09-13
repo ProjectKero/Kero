@@ -942,9 +942,7 @@ config.libs = [
             Object(Matching, "game/ReturnThirdArg13.c"),
             Object(Matching, "game/ReturnThirdArg14.c"),
             Object(Matching, "game/ReturnThirdArg15.c"),
-            Object(Matching, "game/DrawAscendingQuadStream.c"),
-            Object(Matching, "game/DrawDoubledQuadStream.c"),
-            Object(Matching, "game/DrawDescendingQuadStream.c"),
+            Object(Matching, "game/DrawAscendingQuadStream.c"),  # Fused from the address-contiguous DrawAscendingQuadStream.c + DrawDoubledQuadStream.c + DrawDescendingQuadStream.c - same game/DrawTripledQuadStream.c GX_QUADS packed-record family, each field written an alternating-2-3/flat-2/alternating-2-1 number of times respectively. All 3 were already TRUE 100% individually - confirmed raw_bytes_match-identical and fuzzy_match_percent-unchanged (100.0 -> 100.0) pre/post merge.
             Object(Matching, "game/ReturnThirdArg16.c"),
             Object(Matching, "game/ReturnThirdArg17.c"),
             Object(Matching, "game/ReturnThirdArg18.c"),
