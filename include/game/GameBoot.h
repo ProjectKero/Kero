@@ -3,12 +3,16 @@
 
 #include <dolphin/types.h>
 #include "game/LanguageMenu.h"
+#include "game/CardFileRecordScan.h"
 
-/* RunBootSequence's own ~0x2E39A0-byte card-init scratch allocation - only
- * the first 0x28 bytes are a real struct; the rest (CardFileRecord[127]
- * array, CARDMemoryCard workArea, worker-thread stack, RibbitKing-save
- * read destination) stays raw offset-documented bytes, owned/typed by
- * game/UpdateCardBootLoad.c/game/CardFileRecordScan.c instead - see
+/* RunBootSequence's own ~0x2E39A0-byte card-init scratch allocation. The
+ * `records` array (game/CardFileRecordScan.c's own CardFileRecord type,
+ * confirmed stride 0x5B40) is a real field here, not a separately-managed
+ * raw offset - game/UpdateCardBootLoad.c's own case-4 record search uses
+ * `cardState->records[i].fileNo`/`.statBytes` directly. Past the array
+ * (CARDMemoryCard workArea, worker-thread stack, RibbitKing-save read
+ * destination) stays raw offset-documented bytes instead, since those
+ * regions are owned/typed by game/UpdateCardBootLoad.c - see
  * game/GameBoot.c's own top comment for the full field-by-field layout. */
 typedef struct BootCardState {
     u8 started;
@@ -19,6 +23,8 @@ typedef struct BootCardState {
     u8 pad5[3];
     s32 recordCount;
     LanguageMenuState languageMenu;
+    u8 pad28[0xC0 - 0x28]; /* unconfirmed - never read/written anywhere in this project */
+    CardFileRecord records[CARD_MAX_FILE];
 } BootCardState;
 
 /* RunBootSequence's own 11-stage boot/loading state machine (its

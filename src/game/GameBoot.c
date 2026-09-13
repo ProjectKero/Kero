@@ -339,6 +339,12 @@ void RunBootSequence(void) {
     FlushTextRingSegment2(&splashTextureCache);
 
     saveBlob = GameHeapAlloc(0x800000);
+    /* 0x2E39A0 is NOT sizeof(BootCardState) - confirmed via a real compile-time
+     * check (sizeof(BootCardState) == 0x2D4580, ending right after `records`).
+     * The extra 0xF420 bytes are the CARDMemoryCard workArea/worker-thread
+     * stack/RibbitKing-save read destination past the array - see
+     * game/UpdateCardBootLoad.c's own top comment for why those stay raw
+     * offset-documented bytes instead of further struct fields. */
     cardState = GameHeapAlloc(0x2E39A0);
     GameHeapFree(saveBlob);
     memset(cardState, 0, 0x2E39A0);
