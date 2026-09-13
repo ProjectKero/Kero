@@ -3029,6 +3029,9 @@ dsp/fn_80104F48.c:
 dsp/fn_80105FEC.c:
 	.text       start:0x80105FEC end:0x801069E0
 
+dsp/fn_80106BCC.c:
+	.text       start:0x80106BCC end:0x80106C00
+
 dsp/fn_80107990.c:
 	.text       start:0x80107990 end:0x801080D4
 

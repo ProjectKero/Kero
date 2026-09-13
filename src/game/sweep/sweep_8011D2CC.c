@@ -5,6 +5,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/fn_8011D2CC.h"
+#include "dsp/fn_80106BCC.h"
 
 /* INVESTIGATED, not graduated (2026-09 sweep-depth pass): these 3
  * functions form a matched pair of fixed-point<->something conversions
@@ -51,7 +52,13 @@
  * the .bss range) - it's zero at load and populated at runtime by some
  * not-yet-found init/load routine, so its real values can't be read
  * directly from the DOL; this is consistent with it being loaded from a
- * streamed sound-bank resource rather than a compiled-in constant. */
+ * streamed sound-bank resource rather than a compiled-in constant.
+ *
+ * GRADUATED 2026-09-13: fn_80106BCC landed as its own real file
+ * (dsp/fn_80106BCC.c), TRUE 100%, confirming the row count too - the
+ * table's real size (0x240 = 9 rows x 0x40 bytes) matches the id-clamp
+ * default of 8 exactly (valid row indices 0-8). fn_8011D2CC/fn_8011D2DC/
+ * fn_8011D324 remain here, not yet independently graduated. */
 void fn_8011D2CC(s32 *arg0) {
 
     *arg0 <<= 8;
@@ -59,8 +66,6 @@ void fn_8011D2CC(s32 *arg0) {
 }
 
 void fn_8011D2DC(u32 *arg0, s32 arg1) {
-    u32 fn_80106BCC(s32);                               /* static */
-
     *arg0 = (u32) (((u32) (*arg0 << 0x10) / fn_80106BCC(arg1)) * 0x3E8) >> 5U;
 
 }
