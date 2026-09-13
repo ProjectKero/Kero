@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <dolphin/mtx.h>
 #include "game/fn_8012BF64.h"
 #include "game/RotatePoint.h"
@@ -66,7 +67,7 @@
 extern const f32 kHalf; /* 0.5f */
 extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant, row[1] (+0xC) used as a fixed cross-product axis - see game/fn_8003E8FC.c's own doc comment */
 extern void *g_levelData;
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern f32 lbl_8029BC4C;
 extern f32 lbl_8029CAC8;
 extern u16 lbl_8029CACC;
@@ -600,7 +601,7 @@ void fn_80013024(void *arg0, void *arg1, f32 farg0) {
                 } else {
                     idx = 1;
                 }
-                fn_80134D70(*(s32 *) ((u8 *) g_actorManager + 0x44), g_resolvedCourseHandle.hazardSoundSlot, (void *) idx, (s32) accum);
+                fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) idx, (s32) accum);
             }
             *(f32 *) (obj + 0x11c) = accum;
         }
@@ -662,7 +663,7 @@ void fn_80013024(void *arg0, void *arg1, f32 farg0) {
                 } else if (diff < 0x14) {
                     /* real disasm: goto's the SAME g_actorManager
                      * threshold check as the diff>=0x1D branch below. */
-                    if (*(f32 *) (self + 0x3c) < *(f32 *) (*(u8 **) ((u8 *) g_actorManager + 0x1c) + 0x24) - lbl_8029CB30) {
+                    if (*(f32 *) (self + 0x3c) < *(f32 *) ((u8 *) g_actorManager->field0x1C + 0x24) - lbl_8029CB30) {
                         nudge = 1;
                     }
                 } else {
@@ -676,13 +677,13 @@ void fn_80013024(void *arg0, void *arg1, f32 farg0) {
                     nudge = 1;
                 }
             } else {
-                if (*(f32 *) (self + 0x3c) < *(f32 *) (*(u8 **) ((u8 *) g_actorManager + 0x1c) + 0x24) - lbl_8029CB30) {
+                if (*(f32 *) (self + 0x3c) < *(f32 *) ((u8 *) g_actorManager->field0x1C + 0x24) - lbl_8029CB30) {
                     nudge = 1;
                 }
             }
 
             if (nudge) {
-                u8 *am = *(u8 **) ((u8 *) g_actorManager + 0xC);
+                u8 *am = (u8 *) g_actorManager->primaryWidget;
                 *(u32 *) ((u8 *) g_levelData + 4) |= 0x420;
                 if (*(u8 *) (am + 0x2F0) != 4) {
                     *(u8 *) (am + 0x2F0) = 4;
