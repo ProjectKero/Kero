@@ -8,7 +8,7 @@
 #include "game/fn_800BDC60.h"
 #include "game/fn_8012CEC0.h"
 #include "game/MTRandom.h"
-#include "game/fn_800ABE58.h"
+#include "game/CopyActorManagerSlotWidget.h"
 #include "game/fn_800ABF8C.h"
 
 #if defined(__MWERKS__)
@@ -94,7 +94,7 @@ void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *stack) {
             register void *pObj1_40 = obj1 + 0x40;
             register void *pDst;
 
-            fn_800ABE58(pool, 2, 0);
+            CopyActorManagerSlotWidget(pool, 2, 0);
             newActor = fn_800ABF8C(pool, 2);
             *(s32 *) ((u8 *) g_levelData + 4) |= 0x400;
 

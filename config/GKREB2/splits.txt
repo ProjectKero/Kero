@@ -1719,6 +1719,9 @@ game/Nop_800AB218.c:
 game/SetActorTexturedBlendState.c:
 	.text       start:0x800ABC10 end:0x800ABDD4
 
+game/CopyActorManagerSlotWidget.c:
+	.text       start:0x800ABE58 end:0x800ABE98
+
 game/fn_800ABFE0.c:
 	.text       start:0x800ABFE0 end:0x800AC024
 

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_800ABE58.h"
+#include "game/CopyActorManagerSlotWidget.h"
 #include "game/fn_800ABF8C.h"
 #include "game/MaybeSetUnlockFlag.h"
 
@@ -56,7 +56,7 @@ s32 fn_80008A8C(void *ctx_, f32 dt) {
     switch (ctx[2]) {
     case 0:
         *(s32 *) (ctx + 4) |= 0x10000000 | 0x800;
-        fn_800ABE58(actorManager, 1, 0);
+        CopyActorManagerSlotWidget(actorManager, 1, 0);
         fn_800ABF8C(actorManager, 1);
 
         if (*(void **) &lbl_80262AD8[6] != NULL) {

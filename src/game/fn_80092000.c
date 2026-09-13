@@ -5,7 +5,7 @@
 #include "game/GameState.h"
 #include "game/PlayUISound.h"
 #include "game/fn_80010C58.h"
-#include "game/fn_800ABE58.h"
+#include "game/CopyActorManagerSlotWidget.h"
 #include "game/fn_800224DC.h"
 #include "game/fn_800BDC60.h"
 #include "game/fn_8012F588.h"
@@ -149,7 +149,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
             fn_800BDC60(aimSlot, M2C_FIELD(rec, void **, 0x10), kStateFieldC150Zero, lbl_8029E8B4, kStateFieldC150Zero);
             fn_800BDAA8(aimSlot, ctx + 0x324, 0);
         }
-        fn_800ABE58(actorManager, 2, 0);
+        CopyActorManagerSlotWidget(actorManager, 2, 0);
 
         if ((u32) M2C_FIELD(ctx, u32 *, 0x378) == 0U) {
             M2C_FIELD(ctx, void **, 0x378) = fn_8012F588(0xC, 0x100, 0x40);
@@ -157,7 +157,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
         if (fn_80040FEC(ctx + 0x300, ctx + 0x354, 1) != 0) {
             fn_8003ED64(ctx + 0x300);
         }
-        fn_800ABE58(actorManager, 1, 0);
+        CopyActorManagerSlotWidget(actorManager, 1, 0);
 
         M2C_FIELD(ctx, f32 *, 0x388) = (f32) kStateFieldC150Zero;
         M2C_FIELD(ctx, f32 *, 0x70C) = (f32) kStateFieldC150Zero;
@@ -188,7 +188,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
         case 3:
             if (actor != (u8 *) actorManager + 0x410) {
                 if (actor == (u8 *) actorManager + 0x70) {
-                    fn_800ABE58(actorManager, 2, 0);
+                    CopyActorManagerSlotWidget(actorManager, 2, 0);
                     fn_800ABF8C(actorManager, 2);
                     fn_800BD73C(ctx + 0x300, 0);
                 }
@@ -414,7 +414,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
             } else if (mask & 0x800) {
                 if (actor != (u8 *) actorManager + 0x410) {
                     if (actor == (u8 *) actorManager + 0x70) {
-                        fn_800ABE58(actorManager, 2, 0);
+                        CopyActorManagerSlotWidget(actorManager, 2, 0);
                         fn_800ABF8C(actorManager, 2);
                         fn_800BD73C(ctx + 0x300, 0);
                     }

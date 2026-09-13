@@ -2,7 +2,7 @@
 #include "m2c_macros.h"
 #include "game/GameSystem.h"
 #include "game/GameState.h"
-#include "game/fn_800ABE58.h"
+#include "game/CopyActorManagerSlotWidget.h"
 #include "game/PlayUISound.h"
 #include "game/fn_800ABF8C.h"
 #include "game/fn_800224DC.h"
@@ -205,7 +205,7 @@ s32 fn_8000AC44(void *ctx_, PadSlot *pad, void *table, f32 dt) {
             fn_800BDC60(aimSlot, fieldPtr, lbl_8029C8D8, lbl_8029C8DC, lbl_8029C8D8);
             fn_800BDAA8(aimSlot, ctx + 0x324, 0);
         }
-        fn_800ABE58(actorManager, 2, 0);
+        CopyActorManagerSlotWidget(actorManager, 2, 0);
 
         if ((u32) M2C_FIELD(ctx, u32 *, 0x378) == 0U) {
             M2C_FIELD(ctx, void **, 0x378) = fn_8012F588(0xC, 0x100, 0x40);
@@ -215,7 +215,7 @@ s32 fn_8000AC44(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         }
 
         fn_80011418(channel, M2C_FIELD(channel, void **, 0x74));
-        fn_800ABE58(actorManager, 1, 0);
+        CopyActorManagerSlotWidget(actorManager, 1, 0);
 
         M2C_FIELD(ctx, f32 *, 0x388) = (f32) lbl_8029C8D8;
         M2C_FIELD(ctx, f32 *, 0x70C) = (f32) lbl_8029C8D8;
@@ -268,7 +268,7 @@ s32 fn_8000AC44(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         if (mask & 0x800) {
             if (marker != (u8 *) actorManager + 0x410) {
                 if (marker == (u8 *) actorManager + 0x70) {
-                    fn_800ABE58(actorManager, 2, 0);
+                    CopyActorManagerSlotWidget(actorManager, 2, 0);
                     fn_800ABF8C(actorManager, 2);
                     fn_800BD73C(ctx + 0x300, 0);
                 }

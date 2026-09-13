@@ -9,7 +9,7 @@
 #include "game/fn_80140DE4.h"
 #include "game/ComputeNormalizedXZDelta.h"
 #include "game/fn_8003ED64.h"
-#include "game/fn_800ABE58.h"
+#include "game/CopyActorManagerSlotWidget.h"
 #include "game/fn_800ABF8C.h"
 #include "game/ResolvedCourseHandle.h"
 
@@ -170,7 +170,7 @@ extern void fn_80018320(void *arg0, void *arg1, f32 farg0); /* sibling in this s
  * On entry, if `obj->0x0` bit 0x800 is set, resets the slide/velocity
  * fields (`obj->0x6C.../0x74`, `obj->0x2C.../0x34`) and, if the level
  * is in course-select mode (`g_levelData->0 == 3`), fires a UI-camera
- * pan effect (fn_800ABE58/fn_800ABF8C/fn_800BDC50/fn_800BDC60/
+ * pan effect (CopyActorManagerSlotWidget/fn_800ABF8C/fn_800BDC50/fn_800BDC60/
  * fn_8012CEC0). If bit 0x80000000 is set (a "final hole" state), adopts
  * the cached or freshly-queried ground node's normal into `arg0->0x50/
  * 0x54/0x58` (via the shared ADOPT_HIT_AXES idiom), dispatches on the
@@ -270,7 +270,7 @@ void fn_80016ADC(void *arg0, void *arg1, f32 farg0) {
             {
                 void *actorManager = g_actorManager;
 
-                fn_800ABE58(actorManager, 2, 0);
+                CopyActorManagerSlotWidget(actorManager, 2, 0);
                 fx = fn_800ABF8C(actorManager, 2);
             }
             /* Real bug fixed via ground-truth disasm at 0x80016c50: retail

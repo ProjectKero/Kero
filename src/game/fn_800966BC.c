@@ -2,7 +2,7 @@
 #include <string.h>
 #include "m2c_macros.h"
 #include "game/fn_80010C58.h"
-#include "game/fn_800ABE58.h"
+#include "game/CopyActorManagerSlotWidget.h"
 #include "game/PlayUISound.h"
 #include "game/fn_800224DC.h"
 #include "game/fn_800BDC60.h"
@@ -109,14 +109,14 @@ s32 fn_800966BC(void *arg0, void *arg1, f32 farg0) {
         dst2 = fn_800ABF8C(actorManager, 0);
         fn_800BDC60(dst2, M2C_FIELD((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0), void **, 0x24), kRoundDataField0x3CZero, lbl_8029E9F4, kRoundDataField0x3CZero);
         fn_800BDAA8(dst2, (u8 *) arg0 + 0x324, 0);
-        fn_800ABE58(actorManager, 2, 0);
+        CopyActorManagerSlotWidget(actorManager, 2, 0);
         if ((u32) M2C_FIELD(arg0, u32 *, 0x378) == 0U) {
             M2C_FIELD(arg0, void **, 0x378) = fn_8012F588(0xC, 0x100, 0x40);
         }
         if (fn_80040FEC((u8 *) arg0 + 0x300, (u8 *) arg0 + 0x354, 1) != 0) {
             fn_8003ED64((u8 *) arg0 + 0x300);
         }
-        fn_800ABE58(actorManager, 1, 0);
+        CopyActorManagerSlotWidget(actorManager, 1, 0);
         M2C_FIELD(arg0, f32 *, 0x388) = (f32) kRoundDataField0x3CZero;
         M2C_FIELD(arg0, f32 *, 0x70C) = (f32) kRoundDataField0x3CZero;
         M2C_FIELD(arg0, u8 *, 2) = (u8) (M2C_FIELD(arg0, u8 *, 2) + 1);
@@ -149,7 +149,7 @@ s32 fn_800966BC(void *arg0, void *arg1, f32 farg0) {
         if (mask & 0x800) {
             if (varR30 != (u8 *) actorManager + 0x410) {
                 if (varR30 == (u8 *) actorManager + 0x70) {
-                    fn_800ABE58(actorManager, 2, 0);
+                    CopyActorManagerSlotWidget(actorManager, 2, 0);
                     fn_800ABF8C(actorManager, 2);
                     fn_800BD73C((u8 *) arg0 + 0x300, 0);
                 }

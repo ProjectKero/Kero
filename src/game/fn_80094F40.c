@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ComputeNormalizedXZDelta.h"
-#include "game/fn_800ABE58.h"
+#include "game/CopyActorManagerSlotWidget.h"
 #include "game/fn_800ABF8C.h"
 #include "game/fn_800BDC60.h"
 #include "game/fn_8012CEC0.h"
@@ -90,7 +90,7 @@ s32 fn_80094F40(void *ctx_, void *pad, f32 dt) {
         void *target;
 
         *(s32 *) (ctx + 4) |= 0x10000000 | 0x800;
-        fn_800ABE58(actorManager, 1, 0);
+        CopyActorManagerSlotWidget(actorManager, 1, 0);
         obj = fn_800ABF8C(actorManager, 1);
         target = (void *) lbl_80262AD8[6];
 

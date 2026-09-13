@@ -9,7 +9,7 @@
 #include "game/fn_8012D2B4.h"
 #include "game/SetVec3Fields.h"
 #include "game/BuildRotationMatrices.h"
-#include "game/fn_800ABE58.h"
+#include "game/CopyActorManagerSlotWidget.h"
 #include "game/fn_800ABF8C.h"
 
 extern void *g_actorManager;
@@ -165,7 +165,7 @@ void OpForwardActorTwoScaledFloatsOneFloat1(ActorEventRecord *record, void *stac
  * landed.
  */
 void OpForwardGlobalTwoValues1(ActorEventRecord *dest, s32 *stack) {
-    fn_800ABE58(g_actorManager, stack[-2], stack[-1]);
+    CopyActorManagerSlotWidget(g_actorManager, stack[-2], stack[-1]);
 }
 
 /**
