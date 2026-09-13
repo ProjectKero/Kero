@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <dolphin/pad.h>
 #include "game/GameState.h"
 #include "game/GameSystem.h"
@@ -50,7 +51,7 @@ extern void MaybeAccumulateOptionalFloat(s32 a, f32 dt);
 
 extern PadSlot *g_padStatus;
 extern BOOL g_resetButtonPressed;
-extern s32 g_actorManager;
+extern ActorManager *g_actorManager;
 
 /* real body has no args (game/ForwardVoidCallToGetSoundModeByte.c) -
  * this call site's own local extern below (with its own comment) declares
@@ -310,13 +311,13 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
                         }
                     }
 
-                    fn_800AD144(g_actorManager, lbl_8029C9A0);
+                    fn_800AD144((s32) g_actorManager, lbl_8029C9A0);
                     MaybeTickChannelApproachValues(ctx + 0x808, lbl_8029C9A0);
-                    fn_8008A758(ctx, g_actorManager);
+                    fn_8008A758(ctx, (s32) g_actorManager);
 
                     {
                         s32 intPart;
-                        f32 shadow = *(f32 *) (u8 *) g_actorManager * *(f32 *) (ctx + 0x2F4);
+                        f32 shadow = g_actorManager->field0x00 * *(f32 *) (ctx + 0x2F4);
                         *(f32 *) (ctx + 0x860C) = -MaybeSplitFloatToInt(&intPart, shadow);
                     }
 
@@ -401,9 +402,9 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
 
     if (ctx[0] >= 1 && ctx[0] < 5) {
         PlayerRecord *player = (PlayerRecord *) (ctx + (s32) ctx[0xE] * 0xA0);
-        *(s32 *) ((u8 *) g_actorManager + 0x28) = (s32) player->field0x24;
+        g_actorManager->field0x28 = (s32) player->field0x24;
     } else {
-        *(s32 *) ((u8 *) g_actorManager + 0x28) = 0;
+        g_actorManager->field0x28 = 0;
     }
 
     fn_80062460();
@@ -421,8 +422,8 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
             PlayerRecord *player;
             s32 j;
 
-            fn_800ACD78(g_actorManager);
-            fn_8008A620(ctx, g_actorManager);
+            fn_800ACD78((s32) g_actorManager);
+            fn_8008A620(ctx, (s32) g_actorManager);
 
             player = (PlayerRecord *) ctx;
             for (j = 0; j < (s32) ctx[0xC]; j++) {
@@ -579,13 +580,13 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
                     billboardViewport[4] = savedViewport[4];
                     billboardViewport[5] = savedViewport[5];
 
-                    actorObj = *(void **) ((u8 *) g_actorManager + 0xC);
+                    actorObj = g_actorManager->primaryWidget;
                     fn_80007774(savedViewport, actorObj, savedViewport[3], savedViewport[2], lbl_8029C8F8, lbl_8029C8D8,
                         lbl_8029C8F8 + lbl_8029C8FC, lbl_8029C8D8 + lbl_8029C8FC,
                         *(f32 *) ((u8 *) actorObj + 0x16C));
                     MaybeSetViewportRect(billboardViewport, 0);
-                    fn_80128568(*(void **) ((u8 *) g_actorManager + 0xC), cameraTarget,
-                        *(s32 *) ((u8 *) g_actorManager + 0x4C), 0);
+                    fn_80128568(g_actorManager->primaryWidget, cameraTarget,
+                        (s32) g_actorManager->shapeTable, 0);
                     MaybeSetViewportRect(savedViewport, 0);
                 }
             }
