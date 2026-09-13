@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <dolphin/mtx.h>
 #include "game/fn_8012BF64.h"
 #include "game/RotatePoint.h"
@@ -21,7 +22,6 @@
 #endif
 
 extern const f32 kHalf; /* 0.5f */
-extern void *g_actorManager;
 extern f32 lbl_8029BC48;
 extern f32 lbl_8029CAD0;
 extern f32 lbl_8029CAD4;
@@ -119,7 +119,7 @@ void fn_80013E44(void *arg0, void *arg1, f32 farg0) {
 
     if (*(u32 *) (obj + 0) & 0x800) {
         *(u32 *) (obj + 0) &= ~0x4810;
-        fn_800BCC38(*(s32 *) ((u8 *) g_actorManager + 0xC), arg0, 0);
+        fn_800BCC38((s32) g_actorManager->primaryWidget, arg0, 0);
     }
 
     fn_8012BF64(arg0, farg0);
@@ -189,7 +189,7 @@ void fn_80013E44(void *arg0, void *arg1, f32 farg0) {
             }
         }
 
-        if (fn_800C7A3C(*(void **) ((u8 *) g_actorManager + 0x1c), posAccum, velAccum, normalOut,
+        if (fn_800C7A3C(g_actorManager->field0x1C, posAccum, velAccum, normalOut,
                          *(f32 *) (obj + 0x108), posAccum[1], posAccum[0]) != 0) {
             velAccum[0] += normalOut[0];
             velAccum[1] += normalOut[1];
@@ -197,7 +197,7 @@ void fn_80013E44(void *arg0, void *arg1, f32 farg0) {
             velAccum[1] -= *(f32 *) (obj + 0x108);
         }
 
-        if (fn_800C7A3C(*(void **) ((u8 *) g_actorManager + 0x1c), posAccum, velAccum, normalOut,
+        if (fn_800C7A3C(g_actorManager->field0x1C, posAccum, velAccum, normalOut,
                          *(f32 *) (obj + 0x80), posAccum[1], posAccum[0]) != 0) {
             velAccum[0] += normalOut[0];
             velAccum[1] += normalOut[1];
@@ -256,7 +256,7 @@ void fn_80013E44(void *arg0, void *arg1, f32 farg0) {
         normalOut[2] = lbl_8029CAD4;
 
         {
-            u8 *pool = *(u8 **) ((u8 *) g_actorManager + 0x2c);
+            u8 *pool = (u8 *) g_actorManager->field0x2C[0];
             u8 *face = NULL;
 
             if (pool != NULL && *(u32 *) (pool + 8) != 0) {
@@ -292,7 +292,7 @@ void fn_80013E44(void *arg0, void *arg1, f32 farg0) {
         }
 
         {
-            u8 *hit = fn_800CB860(*(u32 *) ((u8 *) g_actorManager + 0x1c), posAccum);
+            u8 *hit = fn_800CB860((u32) g_actorManager->field0x1C, posAccum);
 
             *(u32 *) (obj + 0) &= ~0x100;
             *(f32 *) (obj + 0x6c) = lbl_8029CAD4;
@@ -310,7 +310,7 @@ void fn_80013E44(void *arg0, void *arg1, f32 farg0) {
                              (*(f32 *) (hit + 8) * posAccum[2])) / *(f32 *) (hit + 4);
 
                 if (fn_80012E04(arg0, arg1, posAccum, posAccum[0], *(f32 *) (obj + 0x9c), posAccum[0], *(f32 *) (hit + 0), *(f32 *) (hit + 0xC)) == 0x10) {
-                    *(u16 *) (obj + 0x114) = *(u16 *) (*(u8 **) ((u8 *) g_actorManager + 0x1c) + 0x370);
+                    *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_actorManager->field0x1C + 0x370);
                 } else {
                     *(u16 *) (obj + 0x114) = 0;
                 }
