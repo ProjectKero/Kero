@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "m2c_macros.h"
 #include "game/MaybeUpdateBottleCapGallery.h"
 #include "game/RenderPipelineState.h"
@@ -22,7 +23,7 @@
 #define ASM
 #endif
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array */
 
 /* The Bottle Cap gallery screen's own private 0x7C0-byte TexturedRect
@@ -175,15 +176,15 @@ void MaybeUpdateBottleCapGallery(s32 a) {
 
     MaybeRestoreRenderState();
     fn_800ACD78((s32) g_actorManager);
-    SetRenderOption(RENDER_OPTION_0x8B, M2C_FIELD(g_actorManager, u32 *, 0x8));
+    SetRenderOption(RENDER_OPTION_0x8B, g_actorManager->field0x08);
 
     if (M2C_FIELD(ctx, f32 *, 0x38) > lbl_8029E760) {
-        void *focusActor = M2C_FIELD(g_actorManager, void **, 0xC);
+        void *focusActor = g_actorManager->primaryWidget;
         Mtx44 identA; /* built once, never mutated - passed as every fn_80129A10 call's constant 4th arg below */
 
         fn_800BDC50(focusActor, lbl_8029E734, lbl_8029E72C, lbl_8029E764);
         fn_8012D0D8(focusActor);
-        MaybeClearStreamBuffer(M2C_FIELD(g_actorManager, void **, 0x5C));
+        MaybeClearStreamBuffer(g_actorManager->streamBuffer);
         Mtx44Identity(identA);
 
         for (i = 0; i < 0x32; i++) {
@@ -229,7 +230,7 @@ void MaybeUpdateBottleCapGallery(s32 a) {
                     M2C_FIELD(targetActor, f32 *, 0x3C) = M2C_FIELD(ctx, f32 *, 0x38);
                     Mtx44ToMtx33(identB, (u8 *) targetActor + 0x44);
                     fn_80129A10((s32) focusActor, targetActor,
-                                (s32) M2C_FIELD(g_actorManager, s32 *, 0x4C), (s32) identA);
+                                (s32) g_actorManager->shapeTable, (s32) identA);
                 }
 
                 {
@@ -239,13 +240,13 @@ void MaybeUpdateBottleCapGallery(s32 a) {
                     M2C_FIELD(spotlightActor, f32 *, 0x40) = lbl_8029E76C;
                     M2C_FIELD(spotlightActor, f32 *, 0x3C) = M2C_FIELD(ctx, f32 *, 0x38);
                     Mtx44ToMtx33(identB, (u8 *) spotlightActor + 0x44);
-                    fn_80129A10((s32) M2C_FIELD(g_actorManager, s32 *, 0xC), spotlightActor,
-                                (s32) M2C_FIELD(g_actorManager, s32 *, 0x4C), (s32) identA);
+                    fn_80129A10((s32) g_actorManager->primaryWidget, spotlightActor,
+                                (s32) g_actorManager->shapeTable, (s32) identA);
                 }
             }
         }
 
-        fn_8012DD0C(M2C_FIELD(g_actorManager, void **, 0xC), M2C_FIELD(g_actorManager, u32 **, 0x5C));
+        fn_8012DD0C(g_actorManager->primaryWidget, (u32 *) g_actorManager->streamBuffer);
     }
 
     MaybeSetTextRenderState();
@@ -258,7 +259,7 @@ void MaybeUpdateBottleCapGallery(s32 a) {
 
         countHolder = (void *) lbl_80262AD8[5];
         count = M2C_FIELD(countHolder, u16 *, 0x14);
-        item = (u8 *) M2C_FIELD(g_actorManager, u8 **, 0x4C) + count * 8;
+        item = (u8 *) g_actorManager->shapeTable + count * 8;
         Thunk_800A52D8();
         BindTextTexture((s32) M2C_FIELD(M2C_FIELD(item, void **, 8), u16 *, 0x2E));
         MaybeSetTevPresetA(1);
@@ -266,7 +267,7 @@ void MaybeUpdateBottleCapGallery(s32 a) {
 
         countHolder = (void *) lbl_80262AD8[6];
         count = M2C_FIELD(countHolder, u16 *, 0x14);
-        item = (u8 *) M2C_FIELD(g_actorManager, u8 **, 0x4C) + count * 8;
+        item = (u8 *) g_actorManager->shapeTable + count * 8;
         Thunk_800A52D8();
         BindTextTexture((s32) M2C_FIELD(M2C_FIELD(item, void **, 8), u16 *, 0x2E));
         MaybeSetTevPresetA(1);
