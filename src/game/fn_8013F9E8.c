@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/fn_8013F9E8.h"
+#include "game/VibrationWaveformFlags.h"
 
 extern f32 lbl_8029FF28; /* 0.0f */
 
@@ -19,16 +20,22 @@ extern f32 lbl_8029FF28; /* 0.0f */
  * with an explicit zero short-circuit when it's at/below the +0x1C
  * bound.
  *
- * NonMatching, 34 real diffs - the "TRUE 100%" claim here was never
- * actually rawdiff-verified and was false; corrected 2026-09-10, same
- * audit/false-claim class as fn_8013F764.c's own comment. Field offsets
- * and all 4 `cror eq,lt/gt,eq` <=/>= branch conditions still believed
- * correct. Real residual: retail loads `lbl_8029FF28` (0.0f) ONCE at
- * function entry and reuses that same register for both the initial
- * `<= 0` comparison and the later `field0x10 = 0.0f` store; this
- * compile reloads it fresh at each use. Tried hoisting it into a single
- * named `zero` local used at all 3 sites - regressed (34 -> 50 diffs),
- * reverted. Not chased further.
+ * NonMatching, 85.8% fuzzy match (report.json), up from an initial
+ * false "TRUE 100%" claim (never actually rawdiff-verified; corrected
+ * 2026-09-10, same audit class as fn_8013F764.c's own comment) and a
+ * genuine 34-real-diff NonMatching baseline. The `& ~0xFE` bit-clear
+ * rewritten as a real `VibrationWaveformFlags` bitfield write (see
+ * include/game/VibrationWaveformFlags.h - MWCC's bitfield-store codegen
+ * materializes even a literal 0 into a register and inserts via
+ * `rlwimi`, matching retail; a plain mask expression compiles to
+ * `rlwinm`/`clrlwi` instead) closed part of the gap. Field offsets and
+ * all 4 `cror eq,lt/gt,eq` <=/>= branch conditions still believed
+ * correct. Remaining real residual: retail loads `lbl_8029FF28` (0.0f)
+ * ONCE at function entry and reuses that same register for both the
+ * initial `<= 0` comparison and the later `field0x10 = 0.0f` store;
+ * this compile reloads it fresh at each use. Tried hoisting it into a
+ * single named `zero` local used at all 3 sites - regressed, reverted.
+ * Not chased further.
  */
 void fn_8013F9E8(void *arg0, f32 farg0) {
     f32 temp_f0;
@@ -37,7 +44,7 @@ void fn_8013F9E8(void *arg0, f32 farg0) {
     temp_f0 = M2C_FIELD(arg0, f32 *, 4) - farg0;
     M2C_FIELD(arg0, f32 *, 4) = temp_f0;
     if (temp_f0 <= lbl_8029FF28) {
-        M2C_FIELD(arg0, u8 *, 0) = (u8) (M2C_FIELD(arg0, u8 *, 0) & ~0xFE);
+        ((VibrationWaveformFlags *) arg0)->reserved = 0;
         M2C_FIELD(arg0, f32 *, 0x10) = lbl_8029FF28;
     } else if (M2C_FIELD(arg0, u8 *, 2) == 0) {
         M2C_FIELD(arg0, f32 *, 0x10) = M2C_FIELD(arg0, f32 *, 0x14) * farg0 + M2C_FIELD(arg0, f32 *, 0x10);

@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/fn_8013F924.h"
+#include "game/VibrationWaveformFlags.h"
 
 extern f32 lbl_8029FF28; /* 0.0f */
 extern f32 lbl_8029FF2C; /* 0.5f */
@@ -26,17 +27,23 @@ f32 fn_80140A30(f32 a, f32 b);
  * via a fixed 255.0f scale to produce the final quantized output byte
  * (+0x3).
  *
- * NonMatching, 49 real diffs - the "TRUE 100%" claim here was never
- * actually rawdiff-verified and was false; corrected 2026-09-10, same
- * audit/false-claim class as fn_8013F764.c's own comment. Field offsets/
+ * NonMatching, 78.3% fuzzy match (report.json), up from an initial
+ * false "TRUE 100%" claim (never actually rawdiff-verified; corrected
+ * 2026-09-10, same audit class as fn_8013F764.c's own comment) and a
+ * genuine 49-real-diff NonMatching baseline. The `& ~0xFE` bit-clear
+ * rewritten as a real `VibrationWaveformFlags` bitfield write (see
+ * include/game/VibrationWaveformFlags.h - MWCC materializes even a
+ * literal 0 into a register and inserts via `rlwimi` for a real
+ * bitfield store, matching retail; a plain mask expression compiles to
+ * `rlwinm`/`clrlwi` instead) closed part of the gap. Field offsets/
  * arguments (including the fn_80140A30 missing-arg fix) still believed
- * correct. Two stacked real residuals: the same lbl_8029FF28 register-
- * caching class as fn_8013F9E8.c/fn_8013FAC8.c's own comments (tried
- * the same hoisted-local fix here too, zero effect); and a real 16-byte
- * stack-frame gap (retail 0x20, this compile 0x30) from an extra saved
- * f31 + `psq_st` our compile emits that retail doesn't, likely tied to
- * how `lbl_8029FF2C` (0.5f) survives across the `fn_80140A30` call -
- * not yet root-caused. Not chased further.
+ * correct. Two stacked real residuals remain: the same lbl_8029FF28
+ * register-caching class as fn_8013F9E8.c/fn_8013FAC8.c's own comments
+ * (tried the same hoisted-local fix here too, zero effect); and a real
+ * 16-byte stack-frame gap (retail 0x20, this compile 0x30) from an
+ * extra saved f31 + `psq_st` our compile emits that retail doesn't,
+ * likely tied to how `lbl_8029FF2C` (0.5f) survives across the
+ * `fn_80140A30` call - not yet root-caused. Not chased further.
  */
 void fn_8013F924(void *arg0, f32 farg0) {
     f32 level;
@@ -46,7 +53,7 @@ void fn_8013F924(void *arg0, f32 farg0) {
     M2C_FIELD(arg0, f32 *, 4) = level;
     M2C_FIELD(arg0, f32 *, 0x10) = M2C_FIELD(arg0, f32 *, 0x10) - M2C_FIELD(arg0, f32 *, 0x18) * farg0;
     if (M2C_FIELD(arg0, f32 *, 0x10) <= lbl_8029FF28) {
-        M2C_FIELD(arg0, u8 *, 0) = (u8) (M2C_FIELD(arg0, u8 *, 0) & ~0xFE);
+        ((VibrationWaveformFlags *) arg0)->reserved = 0;
     } else {
         result = lbl_8029FF2C * fn_80140A30(level, M2C_FIELD(arg0, f32 *, 0x18)) + lbl_8029FF2C;
         if (result < M2C_FIELD(arg0, f32 *, 0x1C)) {

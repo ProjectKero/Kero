@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/fn_8013FB74.h"
+#include "game/VibrationWaveformFlags.h"
 
 extern f32 lbl_8029FF28; /* 0.0f */
 
@@ -17,15 +18,24 @@ extern f32 lbl_8029FF28; /* 0.0f */
  * "active" bit and pinning +0x10 to zero once reached. Quantizes the
  * final +0x10 value to the output byte (+0x3).
  *
- * NonMatching, 14 real diffs - the "TRUE 100%" claim here was never
- * actually rawdiff-verified and was false; corrected 2026-09-10, same
- * audit/false-claim class as fn_8013F764.c's own comment. Field offsets
- * and both `cror eq,gt/lt,eq` >=/<= branch conditions still believed
- * correct. Real residual: the `& ~0xFE` bit-clear compiles to retail's
- * `li r4,0; rlwimi r0,r4,1,24,30` here but a plain `clrlwi r0,r0,31` in
- * this compile - tried the shifted-literal form (`~(0x7F << 1)`) per
- * this project's usual bit-clear lever, zero effect. Also one small
- * branch-target/length shift upstream of that. Not chased further.
+ * NonMatching, 95.0% fuzzy match (report.json), up from an initial
+ * false "TRUE 100%" claim (never actually rawdiff-verified; corrected
+ * 2026-09-10) and then a genuine partial fix. Field offsets and both
+ * `cror eq,gt/lt,eq` >=/<= branch conditions confirmed correct. The
+ * `& ~0xFE` bit-clear closed most of the original 14-diff gap once
+ * rewritten as a real `VibrationWaveformFlags` bitfield write (see
+ * include/game/VibrationWaveformFlags.h) - MWCC's bitfield-store
+ * codegen materializes the assigned value into a register and inserts
+ * via `rlwimi` even for a literal 0, matching retail exactly; a plain
+ * `&=`/mask expression compiles to `rlwinm`/`clrlwi` instead, which is
+ * what every earlier attempt (including the shifted-literal `~(0x7F <<
+ * 1)` form) produced. Remaining 2-instruction residual: retail loads
+ * `lbl_8029FF28` between computing the new flags value and storing it
+ * (`rlwimi` then `lfs` then `stb`), while this compile's own bitfield
+ * write and the following `lbl_8029FF28` store don't interleave that
+ * way - tried swapping the 2 statements' order outright (regressed to
+ * 85%, reverted), a genuine "compute now, delay the store" scheduling
+ * shape with no C-level lever found yet.
  */
 void fn_8013FB74(void *arg0, f32 farg0) {
     if (M2C_FIELD(arg0, u8 *, 2) == 0) {
@@ -37,7 +47,7 @@ void fn_8013FB74(void *arg0, f32 farg0) {
     } else {
         M2C_FIELD(arg0, f32 *, 0x10) = M2C_FIELD(arg0, f32 *, 0x10) - M2C_FIELD(arg0, f32 *, 0x18) * farg0;
         if (M2C_FIELD(arg0, f32 *, 0x10) <= M2C_FIELD(arg0, f32 *, 0x1C)) {
-            M2C_FIELD(arg0, u8 *, 0) = (u8) (M2C_FIELD(arg0, u8 *, 0) & ~0xFE);
+            ((VibrationWaveformFlags *) arg0)->reserved = 0;
             M2C_FIELD(arg0, f32 *, 0x10) = lbl_8029FF28;
         }
     }
