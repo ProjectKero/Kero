@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <dolphin/mtx.h>
 #include <dolphin/gx/GXEnum.h>
 #include <dolphin/gx/GXGeometry.h>
@@ -15,7 +16,6 @@
 
 extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-state blob, see game/MessageChannelParams.c's own extern comment */
 extern void *g_levelData;
-extern s32 g_actorManager; /* really a pointer, kept s32 per this project's own established convention for this global (see e.g. game/fn_800ACD78.c) */
 extern f32 lbl_8029D5A8; /* 0.5f - real value confirmed via retail .sdata2 bytes, this TU's own literal-pool copy */
 
 /* Not yet decompiled elsewhere (real address 0x800C98C0) - real 4-argument
@@ -239,7 +239,7 @@ void fn_8004E574(void *widget, void *a, void *b, void *c, s32 packed, f32 scale)
         }
     }
 
-    fn_800C98C0(*(s32 *) ((u8 *) g_actorManager + 0x1C), 6, billboard, widget);
+    fn_800C98C0((s32) g_actorManager->field0x1C, 6, billboard, widget);
 
     count = *(s32 *) ((u8 *) widget + 8);
     if (count > 0) {

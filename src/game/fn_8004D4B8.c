@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "game/PoolNodeList.h"
 
-extern void *g_actorManager;
 
 /**
  * @note Address: 0x8004D4B8
@@ -34,7 +34,7 @@ void fn_8004D4B8(void *ctx) {
     void *node = *(void **) ((u8 *) sub + 0x40);
 
     if (node != NULL) {
-        MaybeReleasePoolNode(*(s32 *) ((u8 *) g_actorManager + 0x48), node);
+        MaybeReleasePoolNode((s32) g_actorManager->actorPool, node);
         *(u32 *) ((u8 *) sub + 0x40) = 0;
     }
     *(u32 *) ((u8 *) ctx + 0x38) = *(u32 *) ((u8 *) sub + 0x30);
