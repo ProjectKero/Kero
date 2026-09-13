@@ -27,7 +27,7 @@
 extern Vec lbl_8014C9D0;
 extern Vec lbl_8014C9DC;
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 
 /* Real signatures unconfirmed for most of these - each one's arg count/types
  * are derived directly from this function's own call sites (freshly-loaded

@@ -1,11 +1,12 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include "game/MaybeReleaseObjectPoolNodes.h"
 #include "game/MaybeReleasePoolNodeChain.h"
 #include "game/GameHeap.h"
 #include "game/MaybeInitObjectPoolNodes.h"
 #include "game/fn_8006E440.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 
 /**
  * @note Address: 0x800A145C
@@ -23,7 +24,7 @@ void MaybeReleaseObjectPoolNodes(s32 actorManager, void *node) {
     u8 *n = (u8 *) node;
 
     if (*(void **) (n + 0x3C0) != NULL) {
-        MaybeReleasePoolNodeChain(*(s32 *) ((u8 *) g_actorManager + 0x48), *(void **) (n + 0x3C0));
+        MaybeReleasePoolNodeChain((s32) g_actorManager->actorPool, *(void **) (n + 0x3C0));
         *(void **) (n + 0x3C0) = NULL;
     }
     if (*(void **) (n + 0x3C4) != NULL) {
