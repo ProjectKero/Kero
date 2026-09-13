@@ -1,8 +1,9 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/ActorManager.h"
 #include "game/fn_800ABE0C.h"
 
-extern void *g_actorManager;
+extern ActorManager *g_actorManager;
 extern f32 lbl_8029ECE0; /* initial/floor value for the max computed below - real role unconfirmed */
 
 /**
@@ -10,15 +11,17 @@ extern f32 lbl_8029ECE0; /* initial/floor value for the max computed below - rea
  * @note Size: 0x4C
  *
  * First-time decompile of a previously fully-unclaimed gap. Walks the
- * linked list at `g_actorManager`'s own +0x18 field (each node's own +4
+ * linked list at `g_actorManager->field0x18` (each node's own +4
  * is "next", terminated by NULL), taking the running max of each
  * node's own `+0x3C + +0x24` sum against a starting floor
  * (`lbl_8029ECE0`), then folds in one more sample from
- * `g_actorManager`'s own +0x10 pointer field's own +0x24 (the same
- * "collision tree root" pointer game/AllocRenderSlotFromKey.c/
+ * `g_actorManager->poolNodeListHead`'s own +0x24 field - the root of the
+ * intrusive Actor list (see include/game/PoolNodeList.h and
+ * include/game/ActorManager.h; NOT a separate "collision tree root" as
+ * an earlier pass of this comment assumed - game/AllocRenderSlotFromKey.c/
  * game/FindNearestSteppableNodeY.c/game/InitRenderSlotFromTemplate.c/
- * game/ResolveActorSweepCollision.c already confirm - the tree root
- * evidently exposes the same +0x24 field shape). Real per-field
+ * game/ResolveActorSweepCollision.c merely pass this same Actor-list-root
+ * pointer into a compatible collision-tree-shaped API). Real per-field
  * semantics (a Y-extent/height bound, going by the "sum with a local
  * offset, take the max" shape) not independently confirmed.
  *
@@ -33,7 +36,7 @@ extern f32 lbl_8029ECE0; /* initial/floor value for the max computed below - rea
  * attempts.
  */
 f32 fn_800ABE0C(void) {
-    void *node = M2C_FIELD(g_actorManager, void **, 0x18);
+    void *node = g_actorManager->field0x18;
     f32 maxVal = lbl_8029ECE0;
     void *treeRoot;
 
@@ -46,7 +49,7 @@ f32 fn_800ABE0C(void) {
         node = M2C_FIELD(node, void **, 4);
     }
 
-    treeRoot = M2C_FIELD(g_actorManager, void **, 0x10);
+    treeRoot = g_actorManager->poolNodeListHead;
     {
         f32 v = M2C_FIELD(treeRoot, f32 *, 0x24);
 
