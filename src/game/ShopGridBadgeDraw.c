@@ -6,6 +6,7 @@
 #include "game/DrawOffsetQuad.h"
 #include "game/Message.h"
 #include "game/SaveSlotState.h"
+#include "game/ActorManager.h"
 
 /**
  * @note Address: 0x8006631C
@@ -53,7 +54,7 @@
  * fn_80065680.c's own comment.
  */
 void MaybeDrawShopGridBadges(void *ctx) {
-    extern void *g_actorManager;
+    extern ActorManager *g_actorManager;
     extern s32 lbl_80262AD8[];
     extern TexturedRect lbl_8016B75C[0x35];
     extern f32 lbl_8029DD64, lbl_8029DDB8;
@@ -64,7 +65,7 @@ void MaybeDrawShopGridBadges(void *ctx) {
     {
         void *countHolder = (void *) lbl_80262AD8[4];
         u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
-        void *item = (u8 *) M2C_FIELD(g_actorManager, u8 **, 0x4C) + count * 8;
+        void *item = (u8 *) (u8 *) g_actorManager->shapeTable + count * 8;
         void *itemField8 = M2C_FIELD(item, void **, 8);
         Thunk_800A52D8();
         BindTextTexture((s32) M2C_FIELD(itemField8, u16 *, 0x2E));
