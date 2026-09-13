@@ -5,6 +5,20 @@ description: Use whenever chasing a NonMatching function's register-allocation/i
 
 # decomp-permuter workflow (Kero decomp)
 
+## Before starting: check for spice2x
+
+The user games on this same PC (spice2x, a rhythm-game emulator, is the
+main one) and permuter runs are CPU-heavy (`-j 16-20`, pegs most cores).
+**Before dispatching or resuming ANY permuter job**, check for a running
+`spice2x` process (e.g. `Get-Process spice2x -ErrorAction SilentlyContinue`
+or `Get-CimInstance Win32_Process -Filter "Name LIKE '%spice2x%'"`). If
+found, do NOT start the job - tell the user their PC is in use for gaming
+and ask before proceeding, or hold off entirely. This applies to resuming
+an already-scaffolded job too, not just fresh dispatches. If the user asks
+you to stop a running permuter for gaming, kill it immediately (see
+"Resource and process discipline" below) - don't wait for confirmation to
+stop, only to start.
+
 ## Dispatch
 
 Run every permuter job through a dedicated agent (isolated worktree if it
