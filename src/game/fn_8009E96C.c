@@ -4,7 +4,6 @@
 #include "game/GameSystem.h"
 #include "game/MaybeGetConfigField0x30.h"
 
-extern s32 strcmp(const char *a, const char *b);
 extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - the game's own title, used here as a save-record
                                          * validation magic string (see this file's own top comment). */
 extern u8 g_saveDataBuffer[0x418]; /* see include/game/SaveSlotState.h - this function only touches its

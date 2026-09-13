@@ -10,7 +10,6 @@
 #include "game/CardWorkerJobs.h"
 #include "game/fn_80099F2C.h"
 
-extern s32 strcmp(const char *a, const char *b);
 extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - see game/fn_8009E96C.c's own top comment for the
                                          * full identification of this save-record validation magic string. */
 
