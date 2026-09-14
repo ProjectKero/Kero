@@ -97,7 +97,7 @@ void MaybeExitVsSetupState(void) {
     }
 
     ClearPadSlotFlags(1);
-    MaybeReleaseObjectPoolNodes((s32) g_actorManager, (u8 *) lbl_8029C100 + 0x1ce4);
+    MaybeReleaseObjectPoolNodes(g_actorManager, (u8 *) lbl_8029C100 + 0x1ce4);
     MaybeResetActorManager(g_actorManager);
     GameHeapFree(lbl_8029C100);
     lbl_8029C100 = NULL;

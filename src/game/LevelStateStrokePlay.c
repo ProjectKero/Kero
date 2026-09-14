@@ -256,7 +256,7 @@ void InitLevelStateStrokePlay(void) {
 
     SetDvdReadMode(1);
     fn_800AD458(actorManager, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], 1, (s32) fn_800905C0);
-    MaybeInitObjectPoolNodes((s32) actorManager, ctx + 0x1164, 0);
+    MaybeInitObjectPoolNodes(actorManager, ctx + 0x1164, 0);
 
     {
         /* 2 environment "zone" descriptor copies (3 words each) picked by

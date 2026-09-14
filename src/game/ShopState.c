@@ -204,7 +204,7 @@ void MaybeInitShopState(void) {
     extern f32 lbl_8029DD34, lbl_8029DD40, lbl_8029DD60;
     extern f32 lbl_8029DDBC, lbl_8029DDC0, lbl_8029DDC4, lbl_8029DDC8, lbl_8029DDCC, lbl_8029DDD0;
 
-    void *actorManager = g_actorManager;
+    ActorManager *actorManager = g_actorManager;
     void *saveSlot = g_currentSaveSlot;
     void *ctx;
     void *renderCtx;
@@ -219,7 +219,7 @@ void MaybeInitShopState(void) {
     ResetFontAtlases();
     SetDvdReadMode(1);
     fn_800AD458(actorManager, g_stateAssetTable + 8, 0, 0);
-    MaybeInitObjectPoolNodes((s32) actorManager, (u8 *) ctx + 0x334, 2);
+    MaybeInitObjectPoolNodes(actorManager, (u8 *) ctx + 0x334, 2);
 
     renderCtx = M2C_FIELD(ctx, void **, 0x700);
     {
@@ -435,7 +435,7 @@ void MaybeExitShopState(void) {
 
     MaybeSetAmbientSoundChannel(0, 0);
     ClearPadSlotFlags(1U);
-    MaybeReleaseObjectPoolNodes((s32) g_actorManager, (u8 *) lbl_8029C0D0 + 0x334);
+    MaybeReleaseObjectPoolNodes(g_actorManager, (u8 *) lbl_8029C0D0 + 0x334);
     MaybeResetActorManager(g_actorManager);
     GameHeapFree(lbl_8029C0D0);
     lbl_8029C0D0 = 0;

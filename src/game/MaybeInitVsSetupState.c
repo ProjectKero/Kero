@@ -216,7 +216,7 @@ void MaybeInitVsSetupState(void) {
     SetDvdReadMode(1);
     fn_800AD458(actorManager, g_stateAssetTable + 0x14, 0, 0);
     fn_80142330(unusedMtx, lbl_8029E4C8, lbl_8029E4CC, lbl_8029E4AC);
-    MaybeInitObjectPoolNodes((s32) actorManager, w + 0x1CE4, 4);
+    MaybeInitObjectPoolNodes(actorManager, w + 0x1CE4, 4);
 
     if ((u32) lbl_80262AD8[0] != 0) {
         void *slot = (void *) lbl_80262AD8[0];

@@ -211,7 +211,7 @@ void MaybeInitGashaponState(void) {
         *flagsField |= 0xC0000000;
     }
 
-    MaybeInitObjectPoolNodes((s32) actorManager, state + 0x400, 3);
+    MaybeInitObjectPoolNodes(actorManager, state + 0x400, 3);
     ConfigurePadRepeatState(1, 0xF, 8, 4);
 
     if (lbl_80262AD8[0] != 0) {

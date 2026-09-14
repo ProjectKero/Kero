@@ -19,7 +19,7 @@
  * cleared. `actorManager` is a genuine dead argument - the real chain
  * owner is loaded fresh from the g_actorManager global instead.
  */
-void MaybeReleaseObjectPoolNodes(s32 actorManager, void *node) {
+void MaybeReleaseObjectPoolNodes(ActorManager *actorManager, void *node) {
     u8 *n = (u8 *) node;
 
     if (*(void **) (n + 0x3C0) != NULL) {
@@ -45,7 +45,7 @@ void MaybeReleaseObjectPoolNodes(s32 actorManager, void *node) {
  * fn_8006E440(node, count) and always returns 1. `actorManager` is a
  * genuine dead argument.
  */
-s32 MaybeInitObjectPoolNodes(s32 actorManager, void *node, s32 count) {
+s32 MaybeInitObjectPoolNodes(ActorManager *actorManager, void *node, s32 count) {
 
     *(u32 *) ((u8 *) node + 0x3C4) = 0;
     *(u32 *) ((u8 *) node + 0x3C8) = 0;

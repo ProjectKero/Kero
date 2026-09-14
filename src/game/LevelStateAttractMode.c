@@ -211,7 +211,7 @@ void MaybeInitLevelStateAttractMode(void) {
 
     SetDvdReadMode(1);
     fn_800AD458(actorManager, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], 1, (s32) fn_80095334);
-    MaybeInitObjectPoolNodes((s32) actorManager, ctx + 0x1164, 0);
+    MaybeInitObjectPoolNodes(actorManager, ctx + 0x1164, 0);
 
     {
         /* 2 environment "zone" descriptor copies (3 words each) picked by

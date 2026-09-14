@@ -2,6 +2,7 @@
 #define _GAME_MAYBEINITOBJECTPOOLNODES
 
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 
 /* Real 3-arg signature confirmed via direct disasm (0x800A14D4-0x800A150C).
  * `actorManager` (r3) is a genuine dead first argument - never read, the
@@ -15,6 +16,6 @@
  * MaybeReleaseObjectPoolNodes, e.g. game/ShopState.c's
  * `MaybeInitObjectPoolNodes(g_actorManager, ctx + 0x334, 2)` /
  * `MaybeReleaseObjectPoolNodes(g_actorManager, ctx + 0x334)` pairing. */
-s32 MaybeInitObjectPoolNodes(s32 actorManager, void *node, s32 count);
+s32 MaybeInitObjectPoolNodes(ActorManager *actorManager, void *node, s32 count);
 
 #endif

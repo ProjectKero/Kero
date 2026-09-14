@@ -2,7 +2,8 @@
 #define _GAME_MAYBERELEASEOBJECTPOOLNODES
 
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 
-void MaybeReleaseObjectPoolNodes(s32 actorManager, void *node);
+void MaybeReleaseObjectPoolNodes(ActorManager *actorManager, void *node);
 
 #endif

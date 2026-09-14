@@ -31,7 +31,7 @@ void MaybeExitGashaponState(void) {
     if (child != NULL) {
         MaybeReleasePoolNode((s32) g_actorManager->actorPool, child);
     }
-    MaybeReleaseObjectPoolNodes((s32) g_actorManager, (u8 *) lbl_8029C0E0 + 0x400);
+    MaybeReleaseObjectPoolNodes(g_actorManager, (u8 *) lbl_8029C0E0 + 0x400);
     MaybeResetActorManager(g_actorManager);
     GameHeapFree(lbl_8029C0E0);
     lbl_8029C0E0 = NULL;
