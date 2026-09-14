@@ -55,11 +55,13 @@ typedef struct ActorManager {
     f32 field0x00;
     u8 pad04[4]; /* unconfirmed - no reader/writer found in any of the
                   * 160+ files surveyed for this struct */
-    /* +0x08: confirmed real scalar (u32-width) - single known reader,
-     * game/MaybeUpdateBottleCapGallery.c passes it straight through as
+    /* +0x08: confirmed real scalar (u32-width) - game/fn_800AD458.c (the
+     * per-course/state actor-data loader) sets it from
+     * g_resolvedCourseHandle's own field6C; game/MaybeUpdateBottleCapGallery.c
+     * reads it back, passing it straight through as
      * SetRenderOption(RENDER_OPTION_0x8B, ...)'s value; zeroed by
      * game/MaybeResetActorManager.c's own teardown. Real purpose beyond
-     * that one call site unconfirmed. */
+     * that unconfirmed. */
     u32 field0x08;
     /* +0x0C: pointer to the "currently active" render/UI widget - both
      * InitActorManager and MaybeResetActorManager point this at
@@ -78,11 +80,17 @@ typedef struct ActorManager {
      * poolNodeListHead, actor) call site (e.g.
      * game/AllocRenderSlotFromKey.c). */
     void *poolNodeListHead;
-    u8 pad14[4]; /* unconfirmed - no reader/writer found */
+    /* +0x14: confirmed real s32 scalar - game/fn_800AD458.c (the per-
+     * course/state actor-data loader) zeroes it alongside field0x18/
+     * spawnQueueBHead/spawnQueueAHead at load time. Real purpose beyond
+     * "zeroed at course load" unconfirmed. */
+    s32 field0x14;
     /* +0x18: head of a second, DISTINCT linked list (own node fields:
      * +0x4 next, +0x24/+0x3C both f32) - see game/fn_800ABE0C.c, the only
      * known reader (a running-max "height" scan: `node->0x3C +
-     * node->0x24`). Real node struct/list purpose unconfirmed. */
+     * node->0x24`); zeroed by game/fn_800AD458.c at course load
+     * (alongside field0x14/spawnQueueBHead/spawnQueueAHead). Real node
+     * struct/list purpose unconfirmed. */
     void *field0x18;
     /* +0x1C: pointer to a collision/ground-probe context object, DISTINCT
      * from poolNodeListHead above - passed as the first argument to
@@ -90,7 +98,11 @@ typedef struct ActorManager {
      * (e.g. game/fn_8001C7C8.c, game/fn_8001D348.c, game/fn_800191D4.c,
      * game/fn_80035650.c, game/fn_8004ADBC.c, game/NewGameSetup.c,
      * game/fn_80096EE4.c); also directly dereferences its own +0x370
-     * field in a couple of these. Real struct/name unconfirmed. */
+     * field in a couple of these. Set by game/fn_800AD458.c (the per-
+     * course/state actor-data loader) to a newly-built "owner" node
+     * (fn_800AA7CC()) covering every type-3 pool node from the root Actor
+     * list, or NULL if the course has none / `arg2` was 0 - real
+     * struct/name still unconfirmed beyond that. */
     void *field0x1C;
     /* +0x20: singly-linked spawn-queue list head ("B") - nodes pushed via
      * `node->4 = head; head = node` after MaybeUnlinkPoolNode (see

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorManager.h"
 #include <string.h>
 #include "m2c_macros.h"
 #include "dolphin/gx/GXMisc.h"
@@ -180,7 +181,7 @@ static inline void CopyBlob0x48(void *dst, void *src) {
  * the remaining gap is purely which register MWCC assigns to an
  * otherwise-dead loop-invariant base pointer.
  */
-void fn_800AD458(void *actorManager, void *arg1, s32 arg2, s32 arg3) {
+void fn_800AD458(ActorManager *actorManager, void *arg1, s32 arg2, s32 arg3) {
     extern void fn_8013AFCC(s8 *a, s32 b);
 
     s32 i;
@@ -189,17 +190,17 @@ void fn_800AD458(void *actorManager, void *arg1, s32 arg2, s32 arg3) {
     void *node;
     void *owner;
 
-    M2C_FIELD(actorManager, s32 *, 0x24) = 0;
-    M2C_FIELD(actorManager, s32 *, 0x20) = 0;
-    M2C_FIELD(actorManager, s32 *, 0x18) = 0;
-    M2C_FIELD(actorManager, s32 *, 0x14) = 0;
+    actorManager->spawnQueueAHead = NULL;
+    actorManager->spawnQueueBHead = NULL;
+    actorManager->field0x18 = NULL;
+    actorManager->field0x14 = 0;
     fn_800A150C();
 
     for (i = 0; i < 3; i++) {
         rec = (u8 *) &g_resolvedCourseHandle.themeRecords[i];
 
         if (M2C_FIELD(rec, u32 *, 0) != 0) {
-            void *obj = fn_800A631C(M2C_FIELD(actorManager, s32 *, 0x58));
+            void *obj = fn_800A631C((s32) actorManager->spawnRecordTable);
 
             if (obj != NULL) {
                 CopyBlob0x48(obj, rec);
@@ -207,21 +208,21 @@ void fn_800AD458(void *actorManager, void *arg1, s32 arg2, s32 arg3) {
             }
         }
     }
-    M2C_FIELD(actorManager, s32 *, 8) = g_resolvedCourseHandle.field6C;
+    actorManager->field0x08 = g_resolvedCourseHandle.field6C;
 
-    if (M2C_FIELD(actorManager, void **, 0x40) != NULL) {
-        fn_8013B0A4(M2C_FIELD(actorManager, void **, 0x40), 6, 8, lbl_8029ED04, lbl_8029ED04, lbl_8029ED08,
+    if (actorManager->trackedVec3Obj != NULL) {
+        fn_8013B0A4(actorManager->trackedVec3Obj, 6, 8, lbl_8029ED04, lbl_8029ED04, lbl_8029ED08,
                     lbl_8029ED0C, lbl_8029ED10);
 
         for (i = 0; i < 5 && i < g_resolvedCourseHandle.slotCount; i++) {
-            fn_8013A4D4(M2C_FIELD(actorManager, void **, 0x40), M2C_FIELD(actorManager, s32 *, 0x50), i,
+            fn_8013A4D4(actorManager->trackedVec3Obj, (s32) actorManager->field0x50, i,
                         g_resolvedCourseHandle.slotIds[i]);
         }
-        fn_8013AFCC((s8 *) M2C_FIELD(actorManager, void **, 0x40), g_resolvedCourseHandle.slotCount != 0);
+        fn_8013AFCC((s8 *) actorManager->trackedVec3Obj, g_resolvedCourseHandle.slotCount != 0);
     }
 
     if (g_resolvedCourseHandle.field50 >= 0) {
-        fn_80134D70(M2C_FIELD(actorManager, s32 *, 0x44), g_resolvedCourseHandle.field50, NULL, 0);
+        fn_80134D70((s32) actorManager->eventRecords, g_resolvedCourseHandle.field50, NULL, 0);
     }
 
     if (arg3 != 0) {
@@ -230,7 +231,7 @@ void fn_800AD458(void *actorManager, void *arg1, s32 arg2, s32 arg3) {
 
     if (arg2 != 0) {
         owner = NULL;
-        node = M2C_FIELD(M2C_FIELD(actorManager, void **, 0x10), void **, 8);
+        node = M2C_FIELD(actorManager->poolNodeListHead, void **, 8);
 
         while (node != NULL) {
             nextNode = M2C_FIELD(node, void **, 4);
@@ -239,13 +240,13 @@ void fn_800AD458(void *actorManager, void *arg1, s32 arg2, s32 arg3) {
                 if (owner == NULL) {
                     owner = fn_800AA7CC();
                     M2C_FIELD(node, void **, 0x74) = owner;
-                    M2C_FIELD(owner, s32 *, 0x2D8) = M2C_FIELD(actorManager, s32 *, 0x4C);
+                    M2C_FIELD(owner, s32 *, 0x2D8) = (s32) actorManager->shapeTable;
                     M2C_FIELD(node, u32 *, 0x10) |= 0x80000000;
                     M2C_FIELD(node, u8 *, 0x16) = 7;
                     fn_800A9E1C(owner, node);
                 } else {
                     fn_800A9E1C(owner, node);
-                    MaybeReleasePoolNode(M2C_FIELD(actorManager, s32 *, 0x48), node);
+                    MaybeReleasePoolNode((s32) actorManager->actorPool, node);
                 }
             }
             node = nextNode;
@@ -253,18 +254,18 @@ void fn_800AD458(void *actorManager, void *arg1, s32 arg2, s32 arg3) {
         if (owner != NULL) {
             fn_800A9A04(owner);
         }
-        M2C_FIELD(actorManager, void **, 0x1C) = owner;
+        actorManager->field0x1C = owner;
     } else {
-        M2C_FIELD(actorManager, void **, 0x1C) = NULL;
+        actorManager->field0x1C = NULL;
     }
 
-    if (M2C_FIELD(actorManager, void **, 0x10) != NULL) {
+    if (actorManager->poolNodeListHead != NULL) {
         fn_800AD1C4(actorManager);
     }
-    fn_800B2058(M2C_FIELD(actorManager, void **, 0x48));
-    fn_8012D48C(M2C_FIELD(actorManager, void **, 0xC), 0, 0xFFFFFF, g_resolvedCourseHandle.field148,
+    fn_800B2058(actorManager->actorPool);
+    fn_8012D48C(actorManager->primaryWidget, 0, 0xFFFFFF, g_resolvedCourseHandle.field148,
                 g_resolvedCourseHandle.field14C);
-    fn_8012D2B4(M2C_FIELD(actorManager, void **, 0xC));
+    fn_8012D2B4(actorManager->primaryWidget);
     GXInvalidateVtxCache();
     GXInvalidateTexAll();
 }
