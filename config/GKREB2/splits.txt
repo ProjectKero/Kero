@@ -935,6 +935,9 @@ game/RenderSlotItems.c:
 game/SetActorSubStateAnglesAt0x80.c:
 	.text       start:0x80058300 end:0x80058320
 
+game/fn_80058320.c:
+	.text       start:0x80058320 end:0x800583C0
+
 game/fn_800583C0.c:
 	.text       start:0x800583C0 end:0x800583DC
 
