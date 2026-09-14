@@ -163,14 +163,14 @@
 #include "game/sweep_data/fn_80083794.h"
 #include "game/sweep_data/fn_80083CC0.h"
 #include "game/sweep_data/fn_8008F4C8.h"
-#include "game/sweep_data/fn_800AA430.h"
-#include "game/sweep_data/fn_800AA480.h"
-#include "game/sweep_data/fn_800AA4D4.h"
-#include "game/sweep_data/fn_800AA528.h"
-#include "game/sweep_data/fn_800AA57C.h"
-#include "game/sweep_data/fn_800AA5C4.h"
-#include "game/sweep_data/fn_800AA610.h"
-#include "game/sweep_data/fn_800AA65C.h"
+#include "game/fn_800AA430.h"
+#include "game/fn_800AA480.h"
+#include "game/fn_800AA4D4.h"
+#include "game/fn_800AA528.h"
+#include "game/fn_800AA57C.h"
+#include "game/fn_800AA5C4.h"
+#include "game/fn_800AA610.h"
+#include "game/fn_800AA65C.h"
 #include "game/sweep_data/fn_800AAB1C.h"
 #include "game/sweep_data/fn_800AB21C.h"
 #include "game/sweep_data/fn_800AB738.h"
@@ -2746,10 +2746,14 @@ u8 gap_05_8024F9BC_data[0x4] = {
    `mtctr r12; bctrl` (0x800A9FB4-0x800A9FB8) - a real indirect call, with
    r3/r4 set from live state-machine registers just beforehand. All 8
    targets (fn_800AA430..fn_800AA65C) are real, adjacent, similarly-sized
-   (~0x4C-0x54 byte) functions, not independently decompiled yet, so the
-   exact (args, return) signature isn't nailed down - kept `void*` rather
-   than guessing a function-pointer type, but named to reflect the
-   confirmed callback role. */
+   (~0x4C-0x54 byte) functions - now independently decompiled (see each
+   file's own comment): each is `void *fn(void *dest, void *src)`, copies
+   a fixed prefix of `src` into `dest`, zero-fills `dest`'s own trailing
+   halfword fields, and returns `src` advanced past the bytes it
+   consumed - a per-record-shape deserializer reading a variable-length
+   source stream into one fixed-layout destination record. Kept `void*`
+   in this table rather than the real signature since it's cast through
+   an opaque function-pointer struct here. */
 struct {
     void* handler1;
     void* handler2;

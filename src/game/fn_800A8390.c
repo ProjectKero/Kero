@@ -3,8 +3,8 @@
 #include "game/fn_800A8E64.h"
 #include "game/fn_8012F47C.h"
 
-extern f32 lbl_8029ECB0; /* FLT_MAX - AABB min-init constant */
-extern f32 lbl_8029ECB4; /* -FLT_MAX - AABB max-init constant */
+extern const f32 kFltMax; /* FLT_MAX - AABB min-init constant */
+extern const f32 kNegFltMax; /* -FLT_MAX - AABB max-init constant */
 
 /* Not yet decompiled (real single-arg "allocate one pool element" helper,
  * already-confirmed real 1-arg shape via game/fn_800ACD78.c-class callers
@@ -115,12 +115,12 @@ s32 fn_800A8390(void *arg0, void *arg1, s16 arg2, void *arg3, s16 arg4, void *ar
         return 0;
     }
 
-    *(f32 *) (a1 + 0x20) = lbl_8029ECB0;
-    *(f32 *) (a1 + 0x24) = lbl_8029ECB0;
-    *(f32 *) (a1 + 0x28) = lbl_8029ECB0;
-    *(f32 *) (a1 + 0x2C) = lbl_8029ECB4;
-    *(f32 *) (a1 + 0x30) = lbl_8029ECB4;
-    *(f32 *) (a1 + 0x34) = lbl_8029ECB4;
+    *(f32 *) (a1 + 0x20) = kFltMax;
+    *(f32 *) (a1 + 0x24) = kFltMax;
+    *(f32 *) (a1 + 0x28) = kFltMax;
+    *(f32 *) (a1 + 0x2C) = kNegFltMax;
+    *(f32 *) (a1 + 0x30) = kNegFltMax;
+    *(f32 *) (a1 + 0x34) = kNegFltMax;
     *(s32 *) (a1 + 0x2D4) = *(s32 *) (*(u8 **) (a0 + 0x394) + 8);
 
     vtxBase = *(void **) (*(u8 **) (a0 + 0x380) + 0x14);

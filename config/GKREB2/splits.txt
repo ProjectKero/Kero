@@ -1755,6 +1755,12 @@ game/fn_800A6F08.c:
 game/fn_800A8390.c:
 	.text       start:0x800A8390 end:0x800A8E64
 
+game/fn_800AA430.c:
+	.text       start:0x800AA430 end:0x800AA6A8
+
+game/FreeRenderSlotWeightBlendData.c:
+	.text       start:0x800AA6A8 end:0x800AA7CC
+
 game/fn_800AA7CC.c:
 	.text       start:0x800AA7CC end:0x800AA830
 

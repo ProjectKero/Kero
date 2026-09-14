@@ -2,8 +2,8 @@
 #include <string.h>
 #include "game/GameHeap.h"
 
-extern f32 lbl_8029ECB0;  // FLT_MAX
-extern f32 lbl_8029ECB4;  // -FLT_MAX
+extern const f32 kFltMax;  // FLT_MAX
+extern const f32 kNegFltMax;  // -FLT_MAX
 
 static inline void SetFloatTriplet(u8 *base, f32 value) {
     *(f32 *) (base + 0x0) = value;
@@ -42,8 +42,8 @@ void *fn_800AA7CC(void) {
 
     if (obj != NULL) {
         memset(obj, 0, 0xaa0);
-        SetFloatTriplet(obj + 0x20, lbl_8029ECB0);
-        SetFloatTriplet(obj + 0x2c, lbl_8029ECB4);
+        SetFloatTriplet(obj + 0x20, kFltMax);
+        SetFloatTriplet(obj + 0x2c, kNegFltMax);
     }
     return obj;
 }
