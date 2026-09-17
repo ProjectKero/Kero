@@ -172,6 +172,22 @@ the first 4 as a float) before judging a double-sized hit.
   ordered range-check chain while `if/else if` lowers to sequential
   equality tests. If retail shows `bge`-style range comparisons for what
   looks like a small enum dispatch, write a real `switch`.
+- **A standalone early-return `if` sitting right before a switch, whose
+  condition is actually one of the switch's own dispatch values, should
+  be folded INTO the switch as a real case - not kept as a separate
+  check.** Keeping both produces a genuine duplicate compare (the switch's
+  own compare-chain still tests that value even though the preceding `if`
+  already excluded it) and regresses the match. Once folded in, PUT AN
+  EMPTY-BODY CASE (`break;`/`return;`, no assignment) LAST in the switch,
+  not first or in the middle - MWCC can leave dead trailing code (an extra
+  `blr`/no-op) for an empty case that isn't the final one, since it still
+  allocates real code space for a body block nothing branches into once
+  the earlier compare already short-circuited it. Confirmed on
+  `MaybeAdvanceViewportTextScrollStatus`: kept-separate-if = 13 diffs,
+  folded-in-but-not-last = 5 diffs (one dead `blr`), folded-in-and-last =
+  TRUE 100%. `break` and `return` are interchangeable for that last case
+  when nothing follows the switch either way - prefer `break` as the
+  more idiomatic "do nothing" spelling.
 - **Bit-clear as `&= ~(1<<n)`, not a precomputed literal mask** - letting
   MWCC choose `rlwinm` from the shifted-NOT form matches retail more often.
 - **Struct-by-value passed as one inline expression avoids an extra stack
