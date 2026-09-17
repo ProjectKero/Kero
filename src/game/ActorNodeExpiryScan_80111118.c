@@ -22,9 +22,9 @@
  *    promoting each node's pending handle (ctx+0x54, gated on ctx+0x68,
  *    the ctx+0x118 bit 0x20 latch, and `IsSlotRecordLinked` being false)
  *    exactly like ActorNodeListCluster_80111268.c's own "promote"
- *    handlers, then invoking fn_801101C0(node) (still unclaimed, the
- *    largest remaining function in this gap - see kero_undecompiled_leads)
- *    on every node regardless of whether it was promoted.
+ *    handlers, then invoking fn_801101C0(node) (game/fn_801101C0.c, the
+ *    master per-actor (ctx,event) dispatcher for this whole gap) on
+ *    every node regardless of whether it was promoted.
  * 3. Advances the global 64-bit counter by `arg0` (added to the low
  *    word only, with carry into the high word - `arg0` is NOT sign-
  *    extended into the high word, confirmed via disasm's plain

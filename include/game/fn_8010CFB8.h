@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8010CFB8(void *ctx, u32 *event);
+u32 fn_8010CFB8(void *ctx, u32 *event);
 
 #endif

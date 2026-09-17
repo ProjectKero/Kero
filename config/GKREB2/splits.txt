@@ -3260,6 +3260,10 @@ game/fn_8010FA4C.c:
 game/ActorEventFieldOpCluster_8010FAB4.c:
 	.text       start:0x8010FAB4 end:0x801101C0
 
+game/fn_801101C0.c:
+	.text       start:0x801101C0 end:0x80111118
+	.data       start:0x8025B1C0 end:0x8025B388
+
 game/ActorNodeExpiryScan_80111118.c:
 	.text       start:0x80111118 end:0x80111268
 

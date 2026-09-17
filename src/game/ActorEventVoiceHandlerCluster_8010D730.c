@@ -108,7 +108,7 @@ extern void *fn_8010CCE4(u16 soundId);
 /* Still unclaimed. */
 extern void fn_8011D788(u8, s16 *, s32);
 
-static void fn_8010DAA8(void *arg0);
+void fn_8010DAA8(void *arg0);
 
 void fn_8010D730(void *arg0, void *arg1) {
     u16 code;
@@ -216,8 +216,12 @@ void fn_8010D92C(void *arg0, void *arg1) {
  * into (normalizing the ratio's bit-length into a table row/column pair
  * first), then linearly interpolates within the bracket for a 0-99
  * "percent progress" byte at ctx+0x12E, alongside a coarse "step" value
- * at ctx+0x12C. Only caller is fn_8010D730 above. */
-static void fn_8010DAA8(void *arg0) {
+ * at ctx+0x12C. Not `static` (despite being called only from fn_8010D730
+ * within this file historically) - game/fn_801101C0.c (the master
+ * (ctx,event) dispatcher for this whole gap) also calls this directly
+ * from a different translation unit (case 0x1F), so it needs external
+ * linkage. */
+void fn_8010DAA8(void *arg0) {
     u32 cur = M2C_FIELD(arg0, u32 *, 0x124);
     u32 total = M2C_FIELD(arg0, s32 *, 0x128) & 0xFFFFFF;
     u32 curLo = cur & 0xFFFFFF;

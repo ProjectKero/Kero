@@ -13,13 +13,18 @@ extern f32 lbl_8029FCC8;
  * @note Address: 0x8011E078
  * @note Size: 0x5C
  *
- * First-time decompile of a previously fully-unclaimed gap. No caller
- * found yet; real name/role unconfirmed. Computes `(arg0 * lbl_8029FCC8)
- * / lbl_8027DBB0` as a float ratio, truncated to an unsigned int -
+ * First-time decompile of a previously fully-unclaimed gap. Real
+ * name/role unconfirmed. Computes `(arg0 * lbl_8029FCC8) /
+ * lbl_8027DBB0` as a float ratio, truncated to an unsigned int -
  * `lbl_8027DBB0` here is really PersistentGameState's own leading u32
  * field (that global's own real .bss slot is already claimed as a raw
  * 0x214-byte array; a real struct/field-name split is out of this
  * claim's own scope).
+ *
+ * Confirmed real caller: game/fn_801101C0.c (the master (ctx,event)
+ * dispatcher for this whole gap), 2 call sites (cases 0x1D/0x1E) -
+ * matches this file's own confirmed 1-arg (u32) / u32-return signature
+ * exactly.
  */
 u32 fn_8011E078(u32 arg0) {
     return (u32) ((lbl_8029FCC8 * (f32) arg0) / (f32) *(u32 *) lbl_8027DBB0);

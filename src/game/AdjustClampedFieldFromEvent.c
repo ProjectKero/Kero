@@ -15,9 +15,19 @@
  * and stored back at ctx+0x12C. Byte 1 (bits 16-23) is stored at
  * ctx+0x12E. If fn_80113368(ctx) is non-zero, forwards ctx+0x121/+0x122
  * and the clamped value to fn_8011C1CC. Finally overwrites the event
- * word with 4 and calls fn_8010CFB8(ctx, event).
+ * word with 4 and tail-calls fn_8010CFB8(ctx, event), returning its
+ * result directly.
+ *
+ * Return type fixed from `void` to `u32`: fn_8010CFB8 itself returns a
+ * real "stop the loop" flag its own caller (game/fn_801101C0.c, the
+ * master (ctx,event) dispatcher for this whole gap) consumes - disasm at
+ * 0x8010D714-0x8010D72C shows this function's own epilogue never
+ * reassigns r3 between the `bl fn_8010CFB8` and `blr`, i.e. r3 flows
+ * straight through as this function's own return value too. Purely a
+ * tail-call return-register pass-through - doesn't change a single
+ * emitted instruction, so the existing 100% match is unaffected.
  */
-void MaybeAdjustClampedFieldFromEvent(void *ctx, u32 *event) {
+u32 MaybeAdjustClampedFieldFromEvent(void *ctx, u32 *event) {
     u32 packed = *event;
     s32 result;
     u16 v;
@@ -43,5 +53,5 @@ void MaybeAdjustClampedFieldFromEvent(void *ctx, u32 *event) {
     }
 
     *event = 4;
-    fn_8010CFB8(ctx, event);
+    return fn_8010CFB8(ctx, event);
 }
