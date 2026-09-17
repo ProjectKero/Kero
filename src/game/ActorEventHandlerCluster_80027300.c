@@ -3,7 +3,7 @@
 #include <game/GameState.h>
 #include "game/PlayUISound.h"
 #include "game/fn_80045D9C.h"
-#include "game/fn_8012C390.h"
+#include "game/SetAnimChannelNodeFlag.h"
 #include "game/sweep_80043D68.h"
 #include "game/ResolveRelOffsetEntry.h"
 
@@ -113,7 +113,7 @@ void OpAdvanceStateByteAndStorePayload0x150(ActorEventRecord *record, void *stac
  * `lbl_8029C0A8` treated as a pointer array, at index `stack[-3] + 7`
  * (equivalent to the real disasm's `stack[-3]*4 + 0x1C` byte offset)
  * instead of `stack[-3]` directly: if non-NULL, forwards it plus
- * `stack[-2]`/`stack[-1]` to fn_8012C390.
+ * `stack[-2]`/`stack[-1]` to SetAnimChannelNodeFlag.
  */
 void MaybeForwardTableIndexedPointerAndTwoValues1(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
@@ -121,7 +121,7 @@ void MaybeForwardTableIndexedPointerAndTwoValues1(ActorEventRecord *record, void
     void *a = arr[listI[-3] + 7];
 
     if (a != NULL) {
-        fn_8012C390(a, listI[-2], listI[-1]);
+        SetAnimChannelNodeFlag(a, listI[-2], listI[-1]);
     }
 }
 

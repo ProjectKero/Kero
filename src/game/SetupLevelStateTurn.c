@@ -13,7 +13,7 @@
 #include "game/fn_800ABF8C.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/SwitchAnimChannel.h"
-#include "game/fn_8012C390.h"
+#include "game/SetAnimChannelNodeFlag.h"
 #include "game/fn_8012F588.h"
 #include "game/fn_80134D70.h"
 #include "game/fn_80141044.h"
@@ -91,7 +91,7 @@ extern f32 lbl_8029C99C;
  * pointers, `0x20000040` set on every other slot's own 4 child pointers)
  * and, for the newly active slot, sets up a targeting reticle/marker
  * texture (`fn_8000B680`, `MaybeSetTargetIdAndFlag`, `fn_800224DC`,
- * `fn_8012C390`/`SwitchAnimChannel`) and its own aim-preview trail render state
+ * `SetAnimChannelNodeFlag`/`SwitchAnimChannel`) and its own aim-preview trail render state
  * (`fn_80140E6C`/`fn_800ABF8C`/`fn_800BDA6C`/`SetupVec3AddPairedSingle`/
  * `fn_800BDAA8` - same aim-preview subsystem as game/DrawChampionAimRibbon.c).
  * Finally computes a ballistic "power" value (`arg0->0x300`): base range
@@ -111,7 +111,7 @@ extern f32 lbl_8029C99C;
  * refine). Several already-established headers project-wide had a
  * mismatched arity for this function's own real call sites
  * (`fn_800ABF8C`/`fn_80041A14`/`fn_80134D70`/`fn_800111F4`/
- * `fn_8012C390`) - this file follows the REAL confirmed-shorter/longer
+ * `SetAnimChannelNodeFlag`) - this file follows the REAL confirmed-shorter/longer
  * signature at each of those, not m2c's own per-call-site guess.
  * `fn_8000B680` (the function physically preceding this one in the same
  * dtk auto blob) is a separate, still-undecompiled function - not
@@ -339,8 +339,8 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                     MaybeSetTargetIdAndFlag(childB, 0);
                     fn_800224DC(childA, 1);
                     if ((u8) M2C_FIELD(rec2, u8 *, 3) == 0xA) {
-                        fn_8012C390(M2C_FIELD(rec2, void **, 4), 5, 1);
-                        fn_8012C390(M2C_FIELD(rec2, void **, 8), 5, 0);
+                        SetAnimChannelNodeFlag(M2C_FIELD(rec2, void **, 4), 5, 1);
+                        SetAnimChannelNodeFlag(M2C_FIELD(rec2, void **, 8), 5, 0);
                     }
                 } else {
                     fn_8000B680(rec2, childA, NULL);
@@ -348,8 +348,8 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                     fn_800224DC(childA, 1);
                     SwitchAnimChannel((void *) (s32) childA, 0);
                     if ((u8) M2C_FIELD(rec2, u8 *, 3) == 0xA) {
-                        fn_8012C390(M2C_FIELD(rec2, void **, 4), 5, 0);
-                        fn_8012C390(M2C_FIELD(rec2, void **, 8), 5, 1);
+                        SetAnimChannelNodeFlag(M2C_FIELD(rec2, void **, 4), 5, 0);
+                        SetAnimChannelNodeFlag(M2C_FIELD(rec2, void **, 8), 5, 1);
                     }
                 }
 

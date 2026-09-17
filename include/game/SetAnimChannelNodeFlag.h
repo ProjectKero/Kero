@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void *fn_8012C390(void *a, s32 index, s32 flag);
+void *SetAnimChannelNodeFlag(void *a, s32 index, s32 flag);
 
 #endif

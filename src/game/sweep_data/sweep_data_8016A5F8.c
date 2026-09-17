@@ -1607,7 +1607,7 @@ struct {
 };
 
 /* Accessor search done: real callers found (disasm) - GameHeapAlloc,
- * GameHeapFree, InflateBuffer, fn_800ABFE0, fn_8012C390 - a real
+ * GameHeapFree, InflateBuffer, fn_800ABFE0, SetAnimChannelNodeFlag - a real
  * compressed-resource-load descriptor (InflateBuffer is this project's
  * confirmed real zlib decompressor entry point). Confirmed real fields:
  * u8 at offsets 1/2, a 4-byte pointer/word at offset 16, u8 at offset 23,

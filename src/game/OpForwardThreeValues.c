@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
-#include "game/fn_8012C390.h"
+#include "game/SetAnimChannelNodeFlag.h"
 
 
 /**
@@ -10,7 +10,7 @@
  * Entry 500 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: if `stack[-3]` is non-NULL, forwards it plus
- * `stack[-2]`/`stack[-1]` to fn_8012C390 (a bounds-checked array-lookup +
+ * `stack[-2]`/`stack[-1]` to SetAnimChannelNodeFlag (a bounds-checked array-lookup +
  * flag-bit toggle helper, not independently landed); return value
  * unused.
  */
@@ -18,6 +18,6 @@ void OpForwardThreeValues(ActorEventRecord *record, void *stack) {
     void *a = (void *) ((s32 *) stack)[-3];
 
     if (a != NULL) {
-        fn_8012C390(a, ((s32 *) stack)[-2], ((s32 *) stack)[-1]);
+        SetAnimChannelNodeFlag(a, ((s32 *) stack)[-2], ((s32 *) stack)[-1]);
     }
 }

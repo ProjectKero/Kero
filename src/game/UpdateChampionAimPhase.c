@@ -11,7 +11,7 @@
 #include "game/fn_8003ED64.h"
 #include "game/fn_80011418.h"
 #include "game/SwitchAnimChannel.h"
-#include "game/fn_8012C390.h"
+#include "game/SetAnimChannelNodeFlag.h"
 #include "game/fn_8012F588.h"
 #include "game/fn_80040FEC.h"
 #include "game/ComputeDistanceHelpers.h"
@@ -77,7 +77,7 @@ extern f32 lbl_8029C980;
  * On the first call for this state (`ctx->2 == 0`): same first-frame
  * targeting-reticle/aim-trail setup this whole aim/turn subsystem
  * shares (`fn_8000B680`/`MaybeSetTargetIdAndFlag`/`fn_800224DC`/
- * `fn_8012C390` - matching game/SetupLevelStateTurn.c's own identical claim/
+ * `SetAnimChannelNodeFlag` - matching game/SetupLevelStateTurn.c's own identical claim/
  * dismiss block, including its `rec->3 == 0xA` extra reticle-kind
  * toggle - and `fn_800ABF8C`/`SetupVec3AddPairedSingle`/`fn_800BDAA8` for the aim
  * trail, matching game/SetupAimTurnState.c's own shape), THE REAL "RESET THE
@@ -182,8 +182,8 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
             MaybeSetTargetIdAndFlag(childB, 0);
             fn_800224DC(childA, 1);
             if ((u8) M2C_FIELD(rec2, u8 *, 3) == 0xA) {
-                fn_8012C390(M2C_FIELD(rec2, void **, 4), 5, 1);
-                fn_8012C390(M2C_FIELD(rec2, void **, 8), 5, 0);
+                SetAnimChannelNodeFlag(M2C_FIELD(rec2, void **, 4), 5, 1);
+                SetAnimChannelNodeFlag(M2C_FIELD(rec2, void **, 8), 5, 0);
             }
         } else {
             fn_8000B680(rec2, childA, NULL);
@@ -191,8 +191,8 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
             fn_800224DC(childA, 1);
             SwitchAnimChannel((void *) (s32) childA, 0);
             if ((u8) M2C_FIELD(rec2, u8 *, 3) == 0xA) {
-                fn_8012C390(M2C_FIELD(rec2, void **, 4), 5, 0);
-                fn_8012C390(M2C_FIELD(rec2, void **, 8), 5, 1);
+                SetAnimChannelNodeFlag(M2C_FIELD(rec2, void **, 4), 5, 0);
+                SetAnimChannelNodeFlag(M2C_FIELD(rec2, void **, 8), 5, 1);
             }
         }
 
@@ -520,8 +520,8 @@ tilt_check : {
                     MaybeSetTargetIdAndFlag(childB2, 0);
                     fn_800224DC(childA2, 1);
                     if ((u8) M2C_FIELD(rec3, u8 *, 3) == 0xA) {
-                        fn_8012C390(M2C_FIELD(rec3, void **, 4), 5, 1);
-                        fn_8012C390(M2C_FIELD(rec3, void **, 8), 5, 0);
+                        SetAnimChannelNodeFlag(M2C_FIELD(rec3, void **, 4), 5, 1);
+                        SetAnimChannelNodeFlag(M2C_FIELD(rec3, void **, 8), 5, 0);
                     }
                 } else {
                     fn_8000B680(rec3, childA2, NULL);
@@ -529,8 +529,8 @@ tilt_check : {
                     fn_800224DC(childA2, 1);
                     SwitchAnimChannel((void *) (s32) childA2, 0);
                     if ((u8) M2C_FIELD(rec3, u8 *, 3) == 0xA) {
-                        fn_8012C390(M2C_FIELD(rec3, void **, 4), 5, 0);
-                        fn_8012C390(M2C_FIELD(rec3, void **, 8), 5, 1);
+                        SetAnimChannelNodeFlag(M2C_FIELD(rec3, void **, 4), 5, 0);
+                        SetAnimChannelNodeFlag(M2C_FIELD(rec3, void **, 8), 5, 1);
                     }
                 }
             }
@@ -547,8 +547,8 @@ tilt_check : {
                 MaybeSetTargetIdAndFlag(childB3, 0);
                 fn_800224DC(childA3, 1);
                 if ((u8) M2C_FIELD(rec4, u8 *, 3) == 0xA) {
-                    fn_8012C390(M2C_FIELD(rec4, void **, 4), 5, 1);
-                    fn_8012C390(M2C_FIELD(rec4, void **, 8), 5, 0);
+                    SetAnimChannelNodeFlag(M2C_FIELD(rec4, void **, 4), 5, 1);
+                    SetAnimChannelNodeFlag(M2C_FIELD(rec4, void **, 8), 5, 0);
                 }
             } else {
                 fn_8000B680(rec4, childA3, NULL);
@@ -556,8 +556,8 @@ tilt_check : {
                 fn_800224DC(childA3, 1);
                 SwitchAnimChannel((void *) (s32) childA3, 0);
                 if ((u8) M2C_FIELD(rec4, u8 *, 3) == 0xA) {
-                    fn_8012C390(M2C_FIELD(rec4, void **, 4), 5, 0);
-                    fn_8012C390(M2C_FIELD(rec4, void **, 8), 5, 1);
+                    SetAnimChannelNodeFlag(M2C_FIELD(rec4, void **, 4), 5, 0);
+                    SetAnimChannelNodeFlag(M2C_FIELD(rec4, void **, 8), 5, 1);
                 }
             }
         }

@@ -3594,7 +3594,7 @@ game/SeekAnimChannel.c:
 game/SwitchAnimChannel.c:
 	.text       start:0x8012C2B0 end:0x8012C390
 
-game/fn_8012C390.c:
+game/SetAnimChannelNodeFlag.c:
 	.text       start:0x8012C390 end:0x8012C3E0
 
 game/fn_8012C3E0.c:

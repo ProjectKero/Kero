@@ -19,7 +19,7 @@
  * SwitchAnimChannel.c); real struct/field/function name and the flag's
  * own meaning are unconfirmed.
  */
-void *fn_8012C390(void *arg0, s32 arg1, s32 arg2) {
+void *SetAnimChannelNodeFlag(void *arg0, s32 arg1, s32 arg2) {
     void *channelSet;
     u8 *node;
 

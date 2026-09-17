@@ -12,7 +12,7 @@
 #include "game/GetMessageTexCacheSlot.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/fn_800AD458.h"
-#include "game/fn_8012C390.h"
+#include "game/SetAnimChannelNodeFlag.h"
 #include "game/fn_8013F684.h"
 #include "game/InitSmoothedRumbleValue.h"
 #include "game/AmbientSoundChannel.h"
@@ -174,7 +174,7 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
         *(f32 *) (sub + 0x128) = *(f32 *) (a + 0x30) - *(f32 *) (a + 0x24);
 
         fn_800B1B38(a);
-        fn_8012C390(a, 0, 0);
+        SetAnimChannelNodeFlag(a, 0, 0);
         state->planetActorCount = 1;
     }
 
