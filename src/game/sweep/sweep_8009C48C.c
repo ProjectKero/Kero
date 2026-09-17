@@ -91,7 +91,7 @@
 void MaybePlayUISound(s32 soundId);
 s64 __div2i(s64 a, s64 b);
 extern u8 g_saveDataBuffer[0x418];
-extern void *lbl_8029C03C;
+extern SaveSlotData *lbl_8029C03C;
 
 s32 fn_8009C48C(void *arg0, void *arg1) {
     s32 spC;

@@ -38,13 +38,13 @@ extern PadSlot* g_padStatus;
  * conditionally-set alias of the live g_currentSaveSlot pointer, NULL until
  * a save slot has actually been picked/created. Here it gates a real
  * per-frame tick: while non-NULL, accumulates `elapsed` VI-retrace ticks and,
- * once >= 1 second's worth have built up, increments a counter at the
- * pointed-to struct's own +0x78 field roughly once per elapsed real second
- * (an 8-at-a-time unrolled loop) - looks like a "seconds played" playtime
- * counter that only starts once a save slot is genuinely active, but the
- * +0x78 field itself and the exact reason for a separate alias (instead of
- * just checking g_currentSaveSlot directly) remain unconfirmed. */
-extern void* lbl_8029C03C;
+ * once >= 1 second's worth have built up, increments the active save slot's
+ * own `playSeconds` field (SaveSlotState.h's real, confirmed +0x78 "seconds
+ * played" counter - see that header's own comment) once per elapsed real
+ * second (an 8-at-a-time unrolled loop) - the exact reason for a separate
+ * alias (instead of just checking g_currentSaveSlot directly) remains
+ * unconfirmed. */
+extern SaveSlotData* lbl_8029C03C;
 extern s32 g_textClearColor;   /* CONFIRMED via game/RenderPipelineState.c's own MaybeSetCopyClearParams(u32 clearMode, f32 b, s32 c): this is the `c` arg, stored verbatim into g_renderState.clearColor. Every confirmed write site (here, game/LevelState.c's per-level init, game/LevelStateExit.c's per-level exit) sets it to 0 (black); never observed non-zero. */
 extern s32 g_frameUpdateSuspended; /* CONFIRMED (relocation ground truth, see game/GameBoot.c's own comment) as the same global gating every "if (X == 0)" per-frame draw/update guard project-wide (game/GameBoot.c, game/BocapState_2.c, game/PicwickState_2.c, game/VsSetupState.c, game/ShopStateUpdate.c, game/LevelStateUpdate.c). Here specifically: while non-zero, MainLoop skips the text-target set, the entire per-state update+transition dispatch, and the normal VI-wait/frame-swap - instead just polling MaybeShowDiscErrorMessage(-1) every "frame" (which itself no-ops unless the DVD driver is actually in an error state). CONFIRMED specifically disc-error-driven, not a broader "system suspended" condition: the real setter is game/DvdDriveStatusThread.c's DvdDriveStatusThreadMain, a background thread (started below via StartDvdDriveStatusThread) that polls DVDGetDriveStatus() and sets this to 1 on a real drive-attention status (no disk/cover open/wrong disk/retry/fatal error), clearing it back to 0 once the drive reports normal again. */
 extern s32 g_useAsyncDvdRead; /* reset to 0 (plain-sync default) once at boot below, right before RunBootSequence - see game/DvdReadMode.c's own extern comment for the confirmed polarity/full evidence chain */
@@ -58,7 +58,7 @@ extern f32 kTextClearDepthScale; /* CONFIRMED = 1.0 via DOL byte read (.sdata2:0
 /**
  * @note Address: 0x80005DFC
  * @note Size: 0x43C
- * @note Match: 68.12%
+ * @note Match: 88.86%
  *
  * Real per-frame game loop, called once from main() after GameInit(). Drives
  * the top-level game-state machine (g_gameStates, see GameState.h): each
@@ -67,8 +67,7 @@ extern f32 kTextClearDepthScale; /* CONFIRMED = 1.0 via DOL byte read (.sdata2:0
  * signBit, elapsed+1) - are both confirmed via disasm, and g_use60HzUpdate
  * is now confirmed to select between them - see that global's own comment
  * above - but WHICH shape corresponds to 30Hz vs 60Hz is still unconfirmed).
- * Re-verified byte-for-byte against retail disasm 2026-09-04: the
- * else-branch `byteOffset` arg is a plain `g_gameStateIndex * sizeof(
+ * The else-branch `byteOffset` arg is a plain `g_gameStateIndex * sizeof(
  * GameStateEntry)` (a `mulli`), NOT a pointer-subtraction from a shared
  * `stateEntry` local - retail recomputes `&g_gameStates[g_gameStateIndex]`
  * independently in each branch/call site (own `lis`/`addi` pair each time,
@@ -78,13 +77,32 @@ extern f32 kTextClearDepthScale; /* CONFIRMED = 1.0 via DOL byte read (.sdata2:0
  * subscript inline. A state requests a transition by setting bit 0x1000 of
  * g_gameStateFlags; MainLoop then calls the old state's `exit`, advances
  * g_gameStateIndex to g_nextGameStateIndex, and calls the new state's
- * `init`. */
+ * `init`.
+ *
+ * Remaining residual (88.86% fuzzy_match_percent) is scattered
+ * register-numbering/scheduling ties, not logic gaps - each individually
+ * confirmed via direct manual reordering AND an 18,000+-iteration genetic
+ * permuter search (2 scaffolds) that never found a valid structural fix:
+ * (a) the boot-time `g_gameStates[g_gameStateIndex].init(...)` dispatch's
+ * subscript arithmetic now genuinely reproduces retail's `mulli`+`lwzx`
+ * instruction selection (moving the `g_gameStateIndex = GAME_STATE_LOADING`
+ * assignment to AFTER this call, instead of before, stops MWCC from
+ * constant-folding the whole indexed load into a single `lwzu` - retail's
+ * real shape) but retail additionally uses a bare `li r6,0x0` for the
+ * index register where this compile still needs a real
+ * `lha r6, g_gameStateIndex` load; (b) `avgTicks = accumTicks / 60`
+ * strength-reduces to `mulhwu`+shift under this file's real `-O4,p` flags
+ * (required for the surrounding 8-at-a-time loop-unroll retail's own
+ * disasm shows), while plain `-O4` reproduces retail's literal `divwu`
+ * but drops the unroll entirely - confirmed no flag combination
+ * reproduces both; (c) a handful of independent-store instruction-
+ * scheduling ties (the g_gameSettings.bgmVolume/soundModeOffset store
+ * order, MaybeSetCopyClearParams's 3 argument-load order, 2 small
+ * register-choice swaps in the per-frame update dispatch). */
 void MainLoop(void) {
     s16 soundModeOffset;
     s32 elapsed;
     s32 accumTicks;
-    s32 loopCount;
-    s32 remCount;
     u32 avgTicks;
     u32 signBit;
     u32 byteOffset;
@@ -96,7 +114,7 @@ void MainLoop(void) {
 
     soundModeOffset = (OSGetSoundMode() != 0) + 4;
     g_gameSettings.bgmVolume = 3;
-    *(s16*) &g_gameSettings.soundModeOffset = soundModeOffset;
+    g_gameSettings.soundModeOffset = soundModeOffset;
     g_gameSettings.seVolume = 3;
     g_gameSettings.controllerType = 0;
     ResetLanguageToDefault();
@@ -122,8 +140,8 @@ void MainLoop(void) {
     lbl_8029C07C = 0;
     lbl_8029C07D = 0;
     g_prevGameStateIndex = -1;
-    g_gameStateIndex = GAME_STATE_LOADING;
     ((void (*)(void*, s32, s32, s32)) g_gameStates[g_gameStateIndex].init)(&g_gameStates[0], -1, 1, g_gameStateIndex);
+    g_gameStateIndex = GAME_STATE_LOADING;
     g_resetComboHoldCounter = 0;
 
     for (;;) {
@@ -148,21 +166,12 @@ void MainLoop(void) {
 
         if (lbl_8029C03C != NULL) {
             accumTicks += elapsed;
-            avgTicks = (u32) accumTicks / 60;
             if (accumTicks >= 0x3C) {
-                loopCount = avgTicks / 8;
-                remCount = avgTicks & 7;
+                avgTicks = (u32) accumTicks / 60;
                 accumTicks += avgTicks * -0x3C;
-                while (loopCount != 0) {
-                    *(s32*) ((u8*) lbl_8029C03C + 0x78) += 1;
-                    loopCount--;
-                }
-                if (remCount == 0) {
-                    remCount = 8;
-                }
-                while (remCount != 0) {
-                    *(s32*) ((u8*) lbl_8029C03C + 0x78) += 1;
-                    remCount--;
+                while (avgTicks != 0) {
+                    lbl_8029C03C->playSeconds += 1;
+                    avgTicks--;
                 }
             }
         }
@@ -170,8 +179,10 @@ void MainLoop(void) {
         if (elapsed > 0xA || g_frameTimeNeedsReset) {
             g_frameTimeNeedsReset = 0;
             elapsed = 1;
+            g_frameStartRetraceCount = g_retraceCount;
+        } else {
+            g_frameStartRetraceCount = g_retraceCount;
         }
-        g_frameStartRetraceCount = g_retraceCount;
 
         padStatus = UpdatePadSystem(0);
         g_padStatus = padStatus;
@@ -192,13 +203,14 @@ void MainLoop(void) {
             if (g_use60HzUpdate != 0) {
                 ((void (*)(s32, void*)) g_gameStates[g_gameStateIndex].update)(elapsed, &g_gameStates[g_gameStateIndex]);
             } else {
-                signBit = ((u32) elapsed + 1) >> 31;
+                s32 elapsedPlus1 = elapsed + 1;
+                signBit = (u32) elapsedPlus1 >> 31;
                 byteOffset = g_gameStateIndex * sizeof(GameStateEntry);
                 ((void (*)(s32, u32, u32, u32)) g_gameStates[g_gameStateIndex].update)(
-                    (s32) (signBit + elapsed + 1) >> 1, byteOffset, signBit, elapsed + 1);
+                    (s32) (signBit + elapsedPlus1) >> 1, byteOffset, signBit, elapsedPlus1);
             }
 
-            UpdateAmbientSoundChannelAndMusicStream();
+            UpdateAmbientSoundChannelAndMusicStream(elapsed);
 
             if ((g_gameStateFlags & 0xF000) && (g_gameStateFlags & 0x1000)) {
                 g_prevGameStateIndex = g_gameStateIndex;

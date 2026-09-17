@@ -1,6 +1,8 @@
 #ifndef GAME_UPDATEAMBIENTSOUNDCHANNELANDMUSICSTREAM_H
 #define GAME_UPDATEAMBIENTSOUNDCHANNELANDMUSICSTREAM_H
 
-void UpdateAmbientSoundChannelAndMusicStream(void);
+#include <dolphin/types.h>
+
+void UpdateAmbientSoundChannelAndMusicStream(s32 elapsed);
 
 #endif

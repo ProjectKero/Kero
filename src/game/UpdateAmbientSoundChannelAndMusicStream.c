@@ -22,9 +22,13 @@ extern u8 g_ambientSoundFadeTimer[1];
  * right after. This resolves MaybeUpdateAmbientSoundChannel's own open
  * question ("likely also driven per-frame through a callback table
  * elsewhere, not yet found") - this function is that per-frame driver,
- * just a separate compiled copy, not a call to it.
+ * just a separate compiled copy, not a call to it. `elapsed` (the
+ * frame's VI-retrace tick count) is a genuine dead argument: MainLoop.c's
+ * call site passes it (confirmed via disasm - the caller reloads
+ * `elapsed` into r3 right before the call, on both of its own call
+ * paths), but this function's body never reads it.
  */
-void UpdateAmbientSoundChannelAndMusicStream(void) {
+void UpdateAmbientSoundChannelAndMusicStream(s32 elapsed) {
     AmbientSoundChannelState *state = &g_ambientSoundChannelState[0];
 
     switch (state->phase) {

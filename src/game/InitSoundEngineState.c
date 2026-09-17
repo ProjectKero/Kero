@@ -14,12 +14,13 @@
  * sweep_8009C960.c's Memory Card slot-picker/loader handlers). */
 extern u8 g_saveDataBuffer[0x418];
 
-/* Only ever zeroed here - real role unconfirmed. game/MainLoop.c later
- * treats it as a genuine pointer (`!= NULL` check + `+0x78` dereference),
- * which doesn't fit a "counter" reading - possibly an unrelated pointer
- * this function just happens to also reset to NULL at init, not
- * reconciled. */
-extern s32 lbl_8029C03C;
+/* Zeroed (NULL'd) here at boot; CONFIRMED as a second alias of
+ * g_currentSaveSlot (game/sweep/sweep_8009C48C.c's own fn_8009C48C
+ * publishes it as `lbl_8029C03C = g_currentSaveSlot;` once a save slot is
+ * picked) - see game/MainLoop.c's own extern comment and
+ * include/game/SaveSlotState.h's playSeconds field for the full identity
+ * chain. */
+extern SaveSlotData* lbl_8029C03C;
 
 /* This function's own 4 confirmed sub-struct fields (+0x3E/+0xB6/+0xB7/
  * +0xC8), given real names/types instead of raw offset casts - purely a
