@@ -3279,6 +3279,9 @@ game/SlotRecordFreeListCluster_80111BEC.c:
 game/sweep/sweep_80112084.c:
 	.text       start:0x80112084 end:0x80112098
 
+game/fn_80112098.c:
+	.text       start:0x80112098 end:0x8011219C
+
 game/ScaleU16ToInt.c:
 	.text       start:0x801135E8 end:0x80113624
 
