@@ -16,7 +16,12 @@ extern f32 kDiscErrorTextClearDepthScale; /* CONFIRMED = 1.0 via build/orig_main
 extern u32 g_retraceCount;
 extern u32 g_frameStartRetraceCount;
 
-/* Real logic near-identical to PollForResetOrDiscError's own disc-error-
+/**
+ * @note Address: 0x800AE5B4
+ * @note Size: 0x12C
+ * @note Match: 97.35%
+ *
+ * Real logic near-identical to PollForResetOrDiscError's own disc-error-
  * message drawing block (same -1 sentinel reload, same DVD_STATE_* ->
  * msgType mapping, same 5-line draw loop) but a real standalone function
  * called directly from MainLoop/GameBoot's reset-in-progress path, not via

@@ -40,7 +40,12 @@ extern PadSlot *g_padStatus;
 #include "game/FadeState.h"
 extern f32 lbl_8029EF70; /* 0.033333335, 1/30 - see game/MaybeUpdateHolePreviewLogic.c's own comment */
 
-/* NonMatching, 97.5% -> 98.0% fuzzy (decomp-permuter found the win at
+/**
+ * @note Address: 0x800C5ABC
+ * @note Size: 0x3A0
+ * @note Match: 98.64%
+ *
+ * NonMatching, 97.5% -> 98.0% fuzzy (decomp-permuter found the win at
  * iteration 775: score 1170 -> 775, verified as a real object-code change
  * via a real rebuild + report regen, not the raw score alone). The fix
  * is the ActorManagerPlus4C() indirection above plus reordering the
