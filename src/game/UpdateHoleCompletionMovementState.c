@@ -162,7 +162,7 @@ extern void fn_80018320(void *arg0, void *arg1, f32 farg0); /* sibling in this s
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 66.73%
+ * @note Match: 67.26%
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState/
  * UpdateSwingCorridorMovementState (same actor movement/collision cluster) - shares their
@@ -334,7 +334,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
             *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_actorManager->field0x1C + 0x370);
             if (*(u16 *) (obj + 0x114) == 0x8000) {
                 if (!(*(u32 *) ((u8 *) g_levelData + 4) & 0x20)) {
-                    MaybeInvokeMarkerCallbackB(0x118, self + 0x38);
+                    MaybeInvokeMarkerCallbackB(0x118, self + 0x38, 100.0f);
                     *(u32 *) ((u8 *) g_levelData + 4) |= 0x20;
                 }
                 fn_800224DC((s32) arg0, 6);
@@ -407,7 +407,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
             {
                 s16 markerIdx = lbl_80169554[fn_800063B4()];
                 if (markerIdx >= 0) {
-                    MaybeInvokeMarkerCallbackB((u16) markerIdx, self + 0x38);
+                    MaybeInvokeMarkerCallbackB((u16) markerIdx, self + 0x38, 100.0f);
                 }
             }
 
@@ -527,7 +527,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                     {
                         s16 markerIdx = lbl_80169554[fn_800063B4()];
                         if (markerIdx >= 0) {
-                            MaybeInvokeMarkerCallbackB((u16) markerIdx, self + 0x38);
+                            MaybeInvokeMarkerCallbackB((u16) markerIdx, self + 0x38, 100.0f);
                         }
                     }
 

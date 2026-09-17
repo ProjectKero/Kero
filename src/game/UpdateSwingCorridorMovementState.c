@@ -96,7 +96,7 @@ extern void fn_80018320(void *arg0, void *arg1, f32 farg0); /* sibling in this s
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 54%
+ * @note Match: 53.89%
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState (same
  * actor movement/collision cluster) - shares their exact collision-
@@ -329,7 +329,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                             }
                         }
 
-                        MaybeInvokeMarkerCallbackB(0x14C, self + 0x38);
+                        MaybeInvokeMarkerCallbackB(0x14C, self + 0x38, 100.0f);
                     }
                 } else {
                     SwitchAnimChannel(arg0, 4);

@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-void MaybeInvokeMarkerCallbackA(u16 flags16, void *pos);
-void MaybeInvokeMarkerCallbackB(u16 flags16, void *pos);
+void MaybeInvokeMarkerCallbackA(s32 flags16, void *pos, f32 extraFloat);
+void MaybeInvokeMarkerCallbackB(s32 flags16, void *pos, f32 extraFloat);
 
 #endif

@@ -98,7 +98,7 @@ extern f32 lbl_8029EA6C;
 /**
  * @note Address: 0x80095BFC
  * @note Size: 0x944
- * @note Match: 82.32%
+ * @note Match: 82.6%
  *
  * `lbl_8016E77C[3]` - Attract Mode's own dispatch-table slot 3, called as
  * `(ctx, pad, dt)` like every sibling entry (`pad` unused, matching
@@ -153,11 +153,14 @@ extern f32 lbl_8029EA6C;
  * The 31-way switch on `anim->74->7A` (the target's own animation-
  * controller state byte) then reacts per-state: case 1 arms the spline-
  * cache buffer and plays a near-miss/hit sound depending on `ctx->4`'s
- * own 0x80/0x100 bits (2 real call-argument fixes here: both
- * `MaybeInvokeMarkerCallbackB` calls are the REAL, already-confirmed
- * 2-arg `(u16, void*)` signature, not m2c's spurious 3rd-arg guess; both
- * `InitRumbleChannelPattern` calls pass a literal `9`/`0` for their 3rd/4th args, not
- * m2c's guessed `NULL`/`ctx->0xF`); case 6 (in-flight) blends 2 trail-fade
+ * own 0x80/0x100 bits (both `InitRumbleChannelPattern` calls pass a
+ * literal `9`/`0` for their 3rd/4th args, not m2c's guessed `NULL`/
+ * `ctx->0xF`); all 3 `MaybeInvokeMarkerCallbackB` calls in this function
+ * (this case's 2, plus the earlier kind-dispatch one above) pass a real
+ * 3rd argument (20.0f, confirmed via ground-truth disasm at each call
+ * site) - see game/InvokeMarkerCallbackA.c for why this is a real,
+ * threaded parameter and not dead/garbage despite the callee's own
+ * transparent-forwarding body; case 6 (in-flight) blends 2 trail-fade
  * timers, then - if still below a rotation-worthy angle threshold - takes
  * a real 3D dot product of the target's own normalized XZ delta against a
  * direction vector (`ComputeNormalizedXZDelta`+`fn_80140E6C`, a genuine
@@ -307,7 +310,7 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
             s32 kindOff = kind * 2;
             MaybeSetActorExtraDataFields0x114And0x7E(child1, *(s16 *) (row + kindOff), (s8) * (s16 *) (row + kindOff + 2));
         }
-        MaybeInvokeMarkerCallbackB(soundEvent, (u8 *) child1 + 0x38);
+        MaybeInvokeMarkerCallbackB(soundEvent, (u8 *) child1 + 0x38, 20.0f);
         M2C_FIELD(arg0, s32 *, 4) &= 0xFFFFFFE3;
         M2C_FIELD(arg0, s8 *, 0x779) = 0;
         M2C_FIELD(arg0, u8 *, 2) = (u8) (M2C_FIELD(arg0, u8 *, 2) + 1);
@@ -399,13 +402,13 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
                             MaybeSetTargetIdAndFlag(childB, 1);
                             if (M2C_FIELD(arg0, s32 *, 4) & 1) {
                                 fn_800224DC((s32) anim, 3);
-                                MaybeInvokeMarkerCallbackB(0x144U, (u8 *) childB + 0x38);
+                                MaybeInvokeMarkerCallbackB(0x144U, (u8 *) childB + 0x38, 20.0f);
                                 if ((s8) M2C_FIELD(rec, s8 *, 0x7D) >= 0) {
                                     InitRumbleChannelPattern(lbl_8029C068, (s8) M2C_FIELD(rec, s8 *, 0x7D), lbl_8029EA48, lbl_8029EA4C, lbl_8029EA50, kRoundDataField0x3CZero);
                                 }
                             } else {
                                 fn_800224DC((s32) anim, 2);
-                                MaybeInvokeMarkerCallbackB(lbl_801647A4[M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u16 *, 0x78)], (u8 *) childB + 0x38);
+                                MaybeInvokeMarkerCallbackB(lbl_801647A4[M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u16 *, 0x78)], (u8 *) childB + 0x38, 20.0f);
                                 if ((s8) M2C_FIELD(rec, s8 *, 0x7D) >= 0) {
                                     s32 flags2 = M2C_FIELD(arg0, s32 *, 4);
                                     if (flags2 & 0x80) {

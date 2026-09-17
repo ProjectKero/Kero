@@ -6,16 +6,27 @@
  * @note Size: 0x24
  * @note Match: 100%
  *
- * A transparent forwarding wrapper: both incoming parameters pass
- * straight through untouched, with a fixed flags8 value of 0x7F added
- * as the 3rd argument to MaybeInvokeMarker (game/InvokeMarker.c) - a
+ * A transparent forwarding wrapper: `flags16`/`pos` pass straight
+ * through untouched, with a fixed flags8 value of 0x7F added as the
+ * 3rd argument to MaybeInvokeMarker (game/InvokeMarker.c) - a
  * debug/marker-visualization call gated behind a runtime flag,
  * disabled by default in this shipped build. `flags16` is a plain s32
  * parameter here (not u16) - retail never re-masks it before
  * forwarding to MaybeInvokeMarker's own s32 parameter.
+ *
+ * `extraFloat` is a real, deliberately-loaded argument at every real
+ * `bl` call site to this function (ground-truth disasm: `lfs f1,
+ * <sda2-offset>(r2)` immediately before the `bl`, never garbage) - this
+ * function's own compiled body has zero floating-point instructions
+ * because f1 simply survives untouched across the tail call, not
+ * because the value is discarded. It threads unchanged through
+ * MaybeInvokeMarker/InvokeDebugMarkerWrapper down to fn_80119718's own
+ * first float parameter (confirmed via that function's own prologue:
+ * `fmr f30,f1`, stored to +0x2C of the record it builds). Its exact
+ * semantic purpose is unconfirmed.
  */
-void MaybeInvokeMarkerCallbackA(s32 flags16, void *pos) {
-    MaybeInvokeMarker(flags16, pos, 0x7F);
+void MaybeInvokeMarkerCallbackA(s32 flags16, void *pos, f32 extraFloat) {
+    MaybeInvokeMarker(flags16, pos, 0x7F, extraFloat);
 }
 
 /**
@@ -27,8 +38,10 @@ void MaybeInvokeMarkerCallbackA(s32 flags16, void *pos) {
  * duplicate, not a mistake. Extremely widely used (130+ direct `bl`
  * callers scattered across nearly the entire binary). Forwards to
  * MaybeInvokeMarker, a debug/marker-visualization call gated behind a
- * runtime flag, disabled by default in this shipped build.
+ * runtime flag, disabled by default in this shipped build. See
+ * MaybeInvokeMarkerCallbackA's own doc comment (this file) for why
+ * `extraFloat` is a real, threaded argument rather than dead code.
  */
-void MaybeInvokeMarkerCallbackB(s32 flags16, void *pos) {
-    MaybeInvokeMarker(flags16, pos, 0x7F);
+void MaybeInvokeMarkerCallbackB(s32 flags16, void *pos, f32 extraFloat) {
+    MaybeInvokeMarker(flags16, pos, 0x7F, extraFloat);
 }

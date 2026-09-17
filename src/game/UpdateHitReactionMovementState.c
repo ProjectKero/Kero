@@ -54,7 +54,7 @@ extern f32 fn_801405A4(void); /* see game/UpdateCorridorFallbackSearchMovementSt
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 74.76%
+ * @note Match: 74.05%
  *
  * "Hit reaction" state handler for this cluster - unlike its siblings
  * (game/UpdateGroundLedgeProbeMovementState.c/UpdateCorridorGroundNormalMovementState.c/UpdateCorridorFallbackSearchMovementState.c), this one never
@@ -558,7 +558,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                         if (hitNode != NULL) {
                         finish_hit_reaction:
                             hitNode = *(void **) (obj + 4);
-                            MaybeInvokeMarkerCallbackB(0x159, (u8 *) hitNode + 0x38);
+                            MaybeInvokeMarkerCallbackB(0x159, (u8 *) hitNode + 0x38, 100.0f);
                             MaybeFinishHitReaction(hitNode);
                             {
                                 u16 count4 = *(u16 *) ((u8 *) g_currentSaveSlot + 0x8E);

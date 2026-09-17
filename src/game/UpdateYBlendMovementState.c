@@ -83,7 +83,7 @@ extern void InitRumbleChannelPattern(f32 a, s8 b, f32 c, f32 d, f32 e, f32 f);
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 69.67%
+ * @note Match: 69.66%
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/
@@ -171,7 +171,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
         if (!(*(s32 *) (obj + 0) & 0x10)) {
             *(s32 *) (obj + 0) |= 0x10;
             fn_8004FA08(arg0);
-            MaybeInvokeMarkerCallbackB(0x150, self + 0x38);
+            MaybeInvokeMarkerCallbackB(0x150, self + 0x38, 100.0f);
         }
     }
 
@@ -276,13 +276,13 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                             if (counter > 4U) {
                                 *(s32 *) ((u8 *) g_levelData + 4) &= 0xFBFFFFFF;
                                 *(s32 *) ((u8 *) g_levelData + 4) |= 0x20;
-                                MaybeInvokeMarkerCallbackB(0x118, self + 0x38);
+                                MaybeInvokeMarkerCallbackB(0x118, self + 0x38, 100.0f);
                                 fn_800224DC((s32) arg0, 0xE);
                             } else {
                                 s32 vecOut[3];
 
-                                MaybeInvokeMarkerCallbackB(0x14D, self + 0x38);
-                                MaybeInvokeMarkerCallbackB(0xF4, self + 0x38);
+                                MaybeInvokeMarkerCallbackB(0x14D, self + 0x38, 100.0f);
+                                MaybeInvokeMarkerCallbackB(0xF4, self + 0x38, 100.0f);
                                 *(s32 *) ((u8 *) g_levelData + 4) |= 0x04000000;
                                 fn_8004F6A4(self + 0x38, arg0, g_levelData, lbl_8029CB78);
 

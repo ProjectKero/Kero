@@ -265,11 +265,15 @@ void MaybeForwardSoundParams1(ActorEventRecord *dest, s32 *stack) {
     dest->result = SpawnActorMarker(stack[-3], stack[-2], (void *) stack, *(f32 *) &stack[-1]);
 }
 
-/* Real function only reads its first 2 params (u16 flags16, void *pos)
- * per game/InvokeMarkerCallbackA.c (this exact call site, 0x8002B26C,
- * is listed there among its confirmed callers) - the extra 2 args here
- * match the retail call site's own register setup (r5/f1 genuinely
- * loaded before the `bl`) but are dead at the callee. */
+/* MaybeInvokeMarkerCallbackA's real signature is (s32 flags16, void *pos,
+ * f32 extraFloat) - see game/InvokeMarkerCallbackA.c. `c` (r5) here is a
+ * genuinely dead extra int register: this call site's own real disasm
+ * still loads a real (non-garbage) value into r5 before the `bl` (this
+ * exact call site, 0x8002B26C, is listed among MaybeInvokeMarkerCallbackA's
+ * confirmed callers there), matching retail's own compiled bytes even
+ * though the real callee never reads r5. `d` (f1) is NOT dead - it's the
+ * real `extraFloat` parameter, threaded through to fn_80119718's own
+ * float argument (see game/InvokeMarkerCallbackA.c/game/InvokeMarker.c). */
 extern void MaybeInvokeMarkerCallbackA(s32 a, void *pos, s32 c, f32 d);
 
 /**
@@ -322,16 +326,13 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA1(ActorEventRecord *reco
     MaybeInvokeMarkerCallbackA(argStack[-7], vec, argStack[-1], *(f32 *) &argStack[-2]);
 }
 
-/* Real function only reads its first 2 params (u16 flags16, void *pos)
- * per game/InvokeMarkerCallbackA.c - the extra float arg here matches
- * the retail call site's own register setup (f1 genuinely loaded
- * before the `bl`) but is dead at the callee. */
-/* MaybeInvokeMarkerCallbackB's real body (game/InvokeMarkerCallbackA.c,
- * True 100%) is confirmed 2-arg (s32 flags16, void *pos) - ignores a 3rd
- * argument entirely. This call site's own real disasm still sets up a
- * real (non-zero, non-garbage) f32 3rd argument before the `bl`, so the
- * wider local extern is the correct match here, not the real 2-arg
- * header (include/game/InvokeMarkerCallbackA.h). */
+/* MaybeInvokeMarkerCallbackB's real signature is (s32 flags16, void *pos,
+ * f32 extraFloat) - see game/InvokeMarkerCallbackA.c. This exact 3-param
+ * shape already matches the real shared header
+ * (include/game/InvokeMarkerCallbackA.h); declared locally here rather
+ * than included, matching this file's own established local-extern
+ * style for MaybeInvokeMarkerCallbackA (which genuinely needs a wider,
+ * non-header-matching local shape - see that extern's own comment). */
 extern void MaybeInvokeMarkerCallbackB(s32 a, void *pos, f32 c);
 
 /**
@@ -377,10 +378,13 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1(ActorEventRecord *reco
     MaybeInvokeMarkerCallbackB(argStack[-6], vec, *(f32 *) &argStack[-1]);
 }
 
-/* Real function only reads its first 2 params (u16 flags16, void *pos)
- * per game/InvokeMarkerCallbackA.c - the extra 2 args here match the
- * retail call site's own register setup (r5/f1 genuinely loaded before
- * the `bl`) but are dead at the callee. */
+/* MaybeInvokeMarkerCallbackA's real signature is (s32 flags16, void *pos,
+ * f32 extraFloat) - see game/InvokeMarkerCallbackA.c. `c` (r5) is a
+ * genuinely dead extra int register matching this call site's own real
+ * register setup (retail loads a real, non-garbage r5 value before the
+ * `bl` even though the real callee never reads it). `d` (f1) is NOT
+ * dead - it's the real `extraFloat` parameter, threaded through to
+ * fn_80119718's own float argument. */
 extern void MaybeInvokeMarkerCallbackA(s32 a, void *pos, s32 c, f32 d);
 
 /**
@@ -429,16 +433,8 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA2(ActorEventRecord *reco
     MaybeInvokeMarkerCallbackA(argStack[-4], &vec, argStack[-1], *(f32 *) &argStack[-2]);
 }
 
-/* Real function only reads its first 2 params (u16 flags16, void *pos)
- * per game/InvokeMarkerCallbackA.c - the extra float arg here matches
- * the retail call site's own register setup (f1 genuinely loaded
- * before the `bl`) but is dead at the callee. */
-/* MaybeInvokeMarkerCallbackB's real body (game/InvokeMarkerCallbackA.c,
- * True 100%) is confirmed 2-arg (s32 flags16, void *pos) - ignores a 3rd
- * argument entirely. This call site's own real disasm still sets up a
- * real (non-zero, non-garbage) f32 3rd argument before the `bl`, so the
- * wider local extern is the correct match here, not the real 2-arg
- * header (include/game/InvokeMarkerCallbackA.h). */
+/* See this file's earlier MaybeInvokeMarkerCallbackB extern comment
+ * (game/OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1, above). */
 extern void MaybeInvokeMarkerCallbackB(s32 a, void *pos, f32 c);
 
 /**

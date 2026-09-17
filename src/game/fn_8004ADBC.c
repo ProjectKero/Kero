@@ -56,7 +56,7 @@ extern f32 lbl_8029D4F4;
 /**
  * @note Address: 0x8004ADBC
  * @note Size: 0xADC
- * @note Match: 85.3%
+ * @note Match: 85.44%
  *
  * Real 18-state sub-state dispatcher, driven by `arg1->unk74` (referred
  * to below as `sub`, real struct shape not independently confirmed):
@@ -282,13 +282,14 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
                 M2C_FIELD(actor, f32 *, 0x60) = (f32) lbl_8029D4B4;
                 M2C_FIELD(actor, f32 *, 0x64) = dxN;
                 SwitchAnimChannel(actor, 0x10);
-                /* Retail loads lbl_8029D4F0 into a float register right
-                 * before this call, but MaybeInvokeMarkerCallbackB's own
-                 * confirmed TRUE 100% body (game/InvokeMarkerCallbackA.c)
-                 * takes only 2 args and never touches a float - a
-                 * genuinely dead load in retail's own compiled output,
-                 * not a real 3rd argument. */
-                MaybeInvokeMarkerCallbackB(0x170, (u8 *) rec + 0x38);
+                /* Retail loads lbl_8029D4F0 (20.0f, confirmed via
+                 * ground-truth disasm) into f1 right before this call - a
+                 * real, threaded 3rd argument, not dead: it survives
+                 * untouched through MaybeInvokeMarkerCallbackB/
+                 * MaybeInvokeMarker's own transparent-forwarding bodies
+                 * down to fn_80119718's real float parameter (see
+                 * game/InvokeMarkerCallbackA.c). */
+                MaybeInvokeMarkerCallbackB(0x170, (u8 *) rec + 0x38, 20.0f);
                 M2C_FIELD(st, u32 *, 0xC) = 0U;
                 M2C_FIELD(st, u8 *, 2) = 0U;
                 M2C_FIELD(sub, u8 *, 0x1C) = 5U;

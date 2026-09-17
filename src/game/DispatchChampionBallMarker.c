@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "m2c_macros.h"
+#include "game/InvokeMarkerCallbackA.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/TransformPoint.h"
 #include "game/fn_800224DC.h"
@@ -26,13 +27,6 @@
 #define ASM
 #endif
 
-/* MaybeInvokeMarkerCallbackB's real body (game/InvokeMarkerCallbackA.c,
- * True 100%) is confirmed 2-arg (s32 flags16, void *pos) - ignores a 3rd
- * argument entirely. This call site's own real disasm still sets up a
- * real f32 3rd argument (lbl_8029D514/lbl_8029D528) before the `bl`, so
- * the wider local extern is the correct match here, not the real 2-arg
- * header (include/game/InvokeMarkerCallbackA.h). */
-extern void MaybeInvokeMarkerCallbackB(s32 code, void *pos, f32 arg2);
 /* MaybeSetActorExtraDataShortField0x28's real body (game/
  * SetActorExtraDataShortField0x28.c, True 100%) returns void - it's a
  * pure 2-field store, never sets up a real return value. This still-
@@ -84,7 +78,7 @@ static f32 lbl_80168888[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
- * @note Match: 82%
+ * @note Match: 81.68%
  *
  * Real Champion mode ball/marker sub-state dispatcher (`temp_r30 =
  * arg1->0x74`, dispatching on `temp_r30->0x20`, a 0-8 "phase" byte

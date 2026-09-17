@@ -78,7 +78,7 @@ extern void UpdateCorridorFallbackSearchMovementState(void *actor, void *obj, f3
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 68.34%
+ * @note Match: 69.0%
  *
  * One of a cluster of near-identical per-actor "follow a corridor of
  * waypoint nodes" movement-state handlers occupying this whole
@@ -259,13 +259,13 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
             if (counter > 4U) {
                 *(s32 *) ((u8 *) g_levelData + 4) &= 0xFBFFFFFF;
                 *(s32 *) ((u8 *) g_levelData + 4) |= 0x20;
-                MaybeInvokeMarkerCallbackB(0x118, self + 0x38);
+                MaybeInvokeMarkerCallbackB(0x118, self + 0x38, 100.0f);
                 fn_800224DC((s32) arg0, 0xE);
             } else {
                 s32 vecOut[3];
 
-                MaybeInvokeMarkerCallbackB(0x14D, self + 0x38);
-                MaybeInvokeMarkerCallbackB(0xF4, self + 0x38);
+                MaybeInvokeMarkerCallbackB(0x14D, self + 0x38, 100.0f);
+                MaybeInvokeMarkerCallbackB(0xF4, self + 0x38, 100.0f);
                 *(s32 *) ((u8 *) g_levelData + 4) |= 0x04000000;
                 fn_8004F6A4(self + 0x38, arg0, g_levelData, lbl_8029CB78);
 

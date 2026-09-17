@@ -51,7 +51,7 @@ extern void fn_8004F678(void *levelData);
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 77.87%
+ * @note Match: 78.49%
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as game/UpdateGroundLedgeProbeMovementState.c. Unlike that
@@ -431,7 +431,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                 s32 flags3 = *(s32 *) (obj + 0);
                 if (!(flags3 & 0x10)) {
                     *(s32 *) (obj + 0) = flags3 | 0x10;
-                    MaybeInvokeMarkerCallbackB((*(u16 *) (obj + 0x78) == 7) ? 0x149 : 0x148, self + 0x38);
+                    MaybeInvokeMarkerCallbackB((*(u16 *) (obj + 0x78) == 7) ? 0x149 : 0x148, self + 0x38, 100.0f);
                 }
             }
         }
@@ -566,7 +566,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
             case 0xA00:
             case 0x800:
             case 0x200:
-                MaybeInvokeMarkerCallbackB(0x14E, self + 0x38);
+                MaybeInvokeMarkerCallbackB(0x14E, self + 0x38, 100.0f);
                 code = -1;
                 break;
             case 0x700:
@@ -582,11 +582,11 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
             }
 
             if (code == 0 && *(u8 *) ((u8 *) g_levelData + 0x85F0) == 0x11) {
-                MaybeInvokeMarkerCallbackB(0x102, self + 0x38);
+                MaybeInvokeMarkerCallbackB(0x102, self + 0x38, 100.0f);
             } else if (code >= 0) {
                 s16 table = lbl_80169534[code * 5 + fn_800063B4()];
                 if (table >= 0) {
-                    MaybeInvokeMarkerCallbackB((u16) table, self + 0x38);
+                    MaybeInvokeMarkerCallbackB((u16) table, self + 0x38, 100.0f);
                 }
             }
 

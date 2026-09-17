@@ -7,9 +7,9 @@ extern u8 g_debugMarkerEnabled;
 /* fn_80119718 (0x80119718, size 0x3F8) still full auto-blob passthrough,
  * not independently landed. Genuinely takes 2 float args (confirmed via its
  * own prologue: `fmr f30,f1` / `fmr f29,f2`, stored to +0x2C/+0x38 of the
- * record it builds) - the first (f1/+0x2C) is never given a real value by
- * this call chain's own caller (MaybeInvokeMarker), matching retail exactly
- * (see game/InvokeMarker.c). */
+ * record it builds) - the first (f1/+0x2C) is a real value threaded all
+ * the way from MaybeInvokeMarkerCallbackA/B's own callers (see game/
+ * InvokeMarkerCallbackA.c/game/InvokeMarker.c), not dead/uninitialized. */
 
 /**
  * @note Address: 0x80119B10
@@ -25,9 +25,9 @@ extern u8 g_debugMarkerEnabled;
  * through unchanged. Sole confirmed caller: game/InvokeMarker.c's
  * MaybeInvokeMarker.
  */
-s32 InvokeDebugMarkerWrapper(s32 a, f32 *pos, s32 *copy, s32 b, u16 flags16, u8 flags8, s32 c, s32 d, f32 uninitializedFloat, f32 e) {
+s32 InvokeDebugMarkerWrapper(s32 a, f32 *pos, s32 *copy, s32 b, u16 flags16, u8 flags8, s32 c, s32 d, f32 extraFloat, f32 e) {
     if (!g_debugMarkerEnabled) {
         return -1;
     }
-    return fn_80119718(a, pos, copy, b, flags16, 0x80000000 | flags16, flags8, c, d, 0, 0, uninitializedFloat, e);
+    return fn_80119718(a, pos, copy, b, flags16, 0x80000000 | flags16, flags8, c, d, 0, 0, extraFloat, e);
 }

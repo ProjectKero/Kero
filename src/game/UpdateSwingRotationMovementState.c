@@ -49,7 +49,7 @@ extern s32 fn_8001C3B8(void *actor, void *obj, f32 dt);
 /**
  * @note Address: 0x8001A7B8
  * @note Size: 0x758
- * @note Match: 72.97%
+ * @note Match: 74.02%
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState (same "actor movement/collision"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares their
@@ -95,7 +95,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
             return;
         }
         fn_800224DC((s32) arg0, 0x13);
-        MaybeInvokeMarkerCallbackB((*(u16 *) (obj + 0x78) == 4) + 0x152, self + 0x38);
+        MaybeInvokeMarkerCallbackB((*(u16 *) (obj + 0x78) == 4) + 0x152, self + 0x38, 100.0f);
     }
 
     if (*(s32 *) (obj + 0) & 0x800) {

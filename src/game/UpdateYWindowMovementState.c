@@ -62,7 +62,7 @@ extern void fn_80140DE4(void *heading, void *out);
 /**
  * @note Address: 0x8001AF10
  * @note Size: 0x808
- * @note Match: 68.61%
+ * @note Match: 69.2%
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
@@ -185,13 +185,13 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
             if (counter > 4U) {
                 *(s32 *) ((u8 *) g_levelData + 4) &= 0xFBFFFFFF;
                 *(s32 *) ((u8 *) g_levelData + 4) |= 0x20;
-                MaybeInvokeMarkerCallbackB(0x118, self + 0x38);
+                MaybeInvokeMarkerCallbackB(0x118, self + 0x38, 100.0f);
                 fn_800224DC((s32) arg0, 0xE);
             } else {
                 s32 vecOut[3];
 
-                MaybeInvokeMarkerCallbackB(0x14D, self + 0x38);
-                MaybeInvokeMarkerCallbackB(0xF4, self + 0x38);
+                MaybeInvokeMarkerCallbackB(0x14D, self + 0x38, 100.0f);
+                MaybeInvokeMarkerCallbackB(0xF4, self + 0x38, 100.0f);
                 *(s32 *) ((u8 *) g_levelData + 4) |= 0x04000000;
                 fn_8004F6A4(self + 0x38, arg0, g_levelData, lbl_8029CB78);
 

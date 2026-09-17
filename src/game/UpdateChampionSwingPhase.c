@@ -92,7 +92,7 @@ extern f32 lbl_8029C97C; /* 5.0f */
 /**
  * @note Address: 0x8000A10C
  * @note Size: 0xA00
- * @note Match: 84.63%
+ * @note Match: 85.11%
  *
  * `lbl_80164760+0x14`'s own state 3 - Champion mode's real "SWING" phase,
  * called through the same `LevelSubStateFn` shape as every sibling slot in
@@ -128,11 +128,12 @@ extern f32 lbl_8029C97C; /* 5.0f */
  * per-child "target lock" state (`fn_8002226C`/`fn_80021FE8`/
  * `fn_80022368`), looks up a per-kind sound-event id from the SAME
  * `lbl_801693F4` row table `DispatchAttractModeAimReaction` uses, and calls
- * `MaybeSetActorExtraDataFields0x114And0x7E`/`MaybeInvokeMarkerCallbackB`
- * (real confirmed 2-arg `(u16, void*)` shape - the 3rd-argument float
- * m2c's raw output guesses at this and every other call site in this
- * function is a leftover-register artifact, not a real argument, exactly
- * like game/DispatchAttractModeAimReaction.c's own documented case).
+ * `MaybeSetActorExtraDataFields0x114And0x7E`/`MaybeInvokeMarkerCallbackB`.
+ * Every `MaybeInvokeMarkerCallbackB` call in this function passes a real
+ * 3rd argument (100.0f, confirmed via ground-truth disasm at each call
+ * site) - see game/InvokeMarkerCallbackA.c for why this is a real,
+ * threaded parameter and not dead/garbage despite the callee's own
+ * transparent-forwarding body.
  *
  * Every subsequent frame recomputes the target's own on-screen distance
  * (`ComputeDistance3D` against a hand-transcribed paired-single delta of
@@ -291,7 +292,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
             s32 kindOff = kind * 2;
             MaybeSetActorExtraDataFields0x114And0x7E(child1, *(s16 *) (row + kindOff), (s8) * (s16 *) (row + kindOff + 2));
         }
-        MaybeInvokeMarkerCallbackB(soundEvent, (u8 *) child1 + 0x38);
+        MaybeInvokeMarkerCallbackB(soundEvent, (u8 *) child1 + 0x38, 100.0f);
         M2C_FIELD(ctx, s32 *, 4) &= 0xFFFFFFE3;
         M2C_FIELD(ctx, s8 *, 0x779) = 0;
         M2C_FIELD(ctx, u8 *, 2) = (u8) (M2C_FIELD(ctx, u8 *, 2) + 1);
@@ -381,13 +382,13 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                         MaybeSetTargetIdAndFlag(childB, 1);
                         if (M2C_FIELD(ctx, s32 *, 4) & 1) {
                             fn_800224DC((s32) anim, 3);
-                            MaybeInvokeMarkerCallbackB(0x144U, (u8 *) childB + 0x38);
+                            MaybeInvokeMarkerCallbackB(0x144U, (u8 *) childB + 0x38, 100.0f);
                             if ((s8) M2C_FIELD(rec, s8 *, 0x7D) >= 0) {
                                 InitRumbleChannelPattern(lbl_8029C068, (s8) M2C_FIELD(rec, s8 *, 0x7D), lbl_8029C954, lbl_8029C958, lbl_8029C95C, lbl_8029C8D8);
                             }
                         } else {
                             fn_800224DC((s32) anim, 2);
-                            MaybeInvokeMarkerCallbackB(lbl_801647A4[M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u16 *, 0x78)], (u8 *) childB + 0x38);
+                            MaybeInvokeMarkerCallbackB(lbl_801647A4[M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u16 *, 0x78)], (u8 *) childB + 0x38, 100.0f);
                             if ((s8) M2C_FIELD(rec, s8 *, 0x7D) >= 0) {
                                 s32 flags2 = M2C_FIELD(ctx, s32 *, 4);
                                 if (flags2 & 0x80) {
