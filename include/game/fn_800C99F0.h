@@ -25,7 +25,12 @@ typedef struct GroundProbePlaneRecord {
     /* +0x00 */ u8 vtxIndex[4]; /* [0..2] used by the first array's
                                   * triangle test; all 4 used by the second
                                   * array's quad test */
-    /* +0x04 */ u8 unk04[0xC]; /* unconfirmed */
+    /* +0x04 */ u16 kind; /* real field - confirmed via game/fn_800CB3FC.c's
+                            * own disasm (0x800CB50C/0x800CB6FC): read as a
+                            * plain u16 and copied verbatim into the caller's
+                            * `FoundNodeResult.kind` on a match. Not read by
+                            * fn_800C99F0 itself. */
+    /* +0x06 */ u8 unk06[0xA]; /* unconfirmed */
     /* +0x10 */ Vec normal;
     /* +0x1C */ f32 d;
 } GroundProbePlaneRecord; /* stride 0x20 */

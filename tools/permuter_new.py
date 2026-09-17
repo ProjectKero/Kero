@@ -167,6 +167,24 @@ def _wrap_asm_blocks_in_perm_ignore(base_c_path: str) -> int:
                 depth -= 1
             i += 1
         span = text[m.start():i]
+        # Normalize the leading keyword to a literal lowercase `asm` here,
+        # rather than preserving whatever the source spelled (`asm` or
+        # `ASM`). decomp-permuter's own `preprocess()` (tools/permuter/src/
+        # preprocess.py) runs a real `cpp -DPERMUTER ...` pass BEFORE any
+        # PERM_IGNORE capture happens - it does NOT define __MWERKS__, so
+        # this project's own `#if defined(__MWERKS__) / #define ASM asm /
+        # #else / #define ASM /#endif` guard resolves `ASM` to nothing at
+        # that point, silently deleting the keyword from the text PERM_IGNORE
+        # ends up capturing/base64-encoding (confirmed via a real failing
+        # run on game/fn_800CB3FC.c: the reconstructed candidate showed a
+        # bare `{ psq_l ... }` block with no `asm` at all, a hard "undefined
+        # identifier 'psq_l'" compile error on every single candidate,
+        # including the unmutated base one - not merely the previously-
+        # documented "phantom baseline" degradation). Hardcoding `asm` here
+        # survives regardless of cpp's own macro resolution, since `asm` is
+        # never itself a macro name in this project, and real MWCC always
+        # understands the literal keyword directly on the real compile.
+        span = re.sub(r"^\s*(?:asm|ASM)", "asm", span, count=1)
         text = text[: m.start()] + "PERM_IGNORE(" + span + ")" + text[i:]
 
     if matches:
