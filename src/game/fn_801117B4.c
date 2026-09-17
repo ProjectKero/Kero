@@ -17,7 +17,7 @@
  * @file
  * @note Address: 0x801117B4
  * @note Size: 0x438
- * @note Match: 76%
+ * @note Match: 77.16%
  *
  * "Allocate and initialize a new slot record" - the largest remaining
  * unclaimed function in this whole (ctx,event) actor-event gap after
@@ -186,7 +186,7 @@ s32 fn_801117B4(s16 arg0, u8 arg1, s32 arg2, s16 arg3, u8 arg4, s8 arg5, s8 arg6
     }
 
     idx = MaybeFindOrReclaimSlotRecordSlot(var_r16, arg2, arg3, temp_r30 != 0);
-    if ((u32) (idx + 0x10000) == -1U) {
+    if ((u32) (idx + 0x10000) == 0xFFFF) {
         return -1;
     }
 
@@ -307,7 +307,7 @@ s32 fn_801117B4(s16 arg0, u8 arg1, s32 arg2, s16 arg3, u8 arg4, s8 arg5, s8 arg6
 
     {
         s32 result = fn_80112098(rec, arg12);
-        if ((u32) (result + 0x10000) != -1U) {
+        if ((u32) (result + 0x10000) != 0xFFFF) {
             if ((s32) M2C_FIELD(rec, s32 *, 0x4C) != 0) {
                 s32 temp_r4 = M2C_FIELD(rec, s32 *, 0x98);
                 s32 temp_r5 = M2C_FIELD(rec, s32 *, 0x9C);

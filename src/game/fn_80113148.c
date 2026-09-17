@@ -25,7 +25,7 @@ extern void *lbl_8029C664; /* a sorted-by-+0x8-key singly-linked list of
 /**
  * @note Address: 0x80113148
  * @note Size: 0xC4
- * @note Match: 88.9%
+ * @note Match: 86.94%
  *
  * Debug-only (returns -1 immediately unless g_debugMarkerEnabled is set,
  * same gate as game/DebugMarker.c/game/fn_80109248.c/etc). If `arg0`
@@ -60,6 +60,15 @@ extern void *lbl_8029C664; /* a sorted-by-+0x8-key singly-linked list of
  * inspection of that top candidate showed it had actually broken the
  * `>` magnitude check (a false "improvement" under the text-similarity
  * metric) - not chased further given this.
+ *
+ * 2 separate `(x + 0x10000) == SENTINEL` checks in this function landed
+ * on OPPOSITE correct spellings (`arg0`'s own check needs `-1U`, the
+ * key-chain walk's own needs `0xFFFF`) - confirmed per-site via
+ * tools/tune_sentinel_spelling.py against real raw_bytes_match diff
+ * counts, not assumed. The fuzzy_match_percent above dropped slightly
+ * (88.9% -> 86.94%) despite real raw diffs improving (34 -> 21) - trust
+ * raw_bytes_match over fuzzy_match_percent here, see
+ * kero_sentinel_check_0xffff_vs_neg1 memory.
  */
 s32 fn_80113148(s32 arg0) {
     s32 result = -1;
@@ -70,7 +79,7 @@ s32 fn_80113148(s32 arg0) {
         goto done;
     }
 
-    if ((u32) (arg0 + 0x10000) == 0xFFFF) {
+    if ((u32) (arg0 + 0x10000) == -1U) {
         goto keyIsNegOne;
     }
 

@@ -134,7 +134,7 @@ void fn_80111C54(void) {
     } while (0)
 
 void fn_80111D34(void *arg0) {
-    if ((u32) (M2C_FIELD(arg0, s32 *, 0xF4) + 0x10000) == -1U) {
+    if ((u32) (M2C_FIELD(arg0, s32 *, 0xF4) + 0x10000) == 0xFFFF) {
         return;
     }
 
@@ -142,12 +142,12 @@ void fn_80111D34(void *arg0) {
 
     {
         s32 prevIdx = M2C_FIELD(arg0, s32 *, 0xF0);
-        if ((u32) (prevIdx + 0x10000) != -1U) {
+        if ((u32) (prevIdx + 0x10000) != 0xFFFF) {
             M2C_FIELD((u8 *) lbl_8029C5D8 + ((u8) prevIdx * 0x404), s32 *, 0xEC) = M2C_FIELD(arg0, s32 *, 0xEC);
 
             {
                 s32 nextIdx = M2C_FIELD(arg0, s32 *, 0xEC);
-                if ((u32) (nextIdx + 0x10000) != -1U) {
+                if ((u32) (nextIdx + 0x10000) != 0xFFFF) {
                     M2C_FIELD((u8 *) lbl_8029C5D8 + ((u8) nextIdx * 0x404), s32 *, 0xF0) = M2C_FIELD(arg0, s32 *, 0xF0);
                 }
             }
@@ -160,7 +160,7 @@ void fn_80111D34(void *arg0) {
 
     {
         s32 nextIdx = M2C_FIELD(arg0, s32 *, 0xEC);
-        if ((u32) (nextIdx + 0x10000) != -1U) {
+        if ((u32) (nextIdx + 0x10000) != 0xFFFF) {
             M2C_FIELD(M2C_FIELD(arg0, void **, 0xF8), s32 *, 0xC) = nextIdx;
             M2C_FIELD((u8 *) lbl_8029C5D8 + ((u8) nextIdx * 0x404), s32 *, 0xF0) = -1;
             M2C_FIELD((u8 *) lbl_8029C5D8 + ((u8) nextIdx * 0x404), void **, 0xFC) = M2C_FIELD(arg0, void **, 0xFC);

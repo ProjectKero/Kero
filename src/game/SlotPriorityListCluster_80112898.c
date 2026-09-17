@@ -191,7 +191,7 @@ void MaybeInitSlotPriorityTracking(void) {
 /**
  * @note Address: 0x80112CFC
  * @note Size: 0x218
- * @note Match: 73%
+ * @note Match: 73.81%
  *
  * Forcibly reclaims slot record `index` (a no-op if `index` is the
  * 16-bit -1 sentinel, same convention as fn_80111D34/fn_801117B4):
@@ -211,7 +211,7 @@ void MaybeInitSlotPriorityTracking(void) {
 void MaybeReclaimSlotRecordByIndex(s32 index) {
     void *rec;
 
-    if ((u32) (index + 0x10000) == -1U) {
+    if ((u32) (index + 0x10000) == 0xFFFF) {
         return;
     }
 

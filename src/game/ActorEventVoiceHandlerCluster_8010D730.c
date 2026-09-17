@@ -111,6 +111,11 @@ extern void fn_8011D788(u8, s16 *, s32);
 
 void fn_8010DAA8(void *arg0);
 
+/**
+ * @note Address: 0x8010D730
+ * @note Size: 0x1FC
+ * @note Match: 72.89%
+ */
 void fn_8010D730(void *arg0, void *arg1) {
     u16 code;
     s32 value;
@@ -150,7 +155,7 @@ void fn_8010D730(void *arg0, void *arg1) {
                     ((M2C_FIELD(arg0, s32 *, 0x118) & 0) | (value & 0x800)) == 0,
                     M2C_FIELD(arg0, u8 *, 0x193));
         M2C_FIELD(arg0, s32 *, 0x124) = M2C_FIELD(lbl_8028AE90, s32 *, 0);
-        if ((u32) (M2C_FIELD(arg0, s32 *, 0x128) + 0x10000) != -1U) {
+        if ((u32) (M2C_FIELD(arg0, s32 *, 0x128) + 0x10000) != 0xFFFF) {
             fn_8010DAA8(arg0);
         }
         M2C_FIELD(arg0, s32 *, 0x118) = M2C_FIELD(arg0, s32 *, 0x118) | 0x20;
