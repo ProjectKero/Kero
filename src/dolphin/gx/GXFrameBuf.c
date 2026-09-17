@@ -520,6 +520,7 @@ void GXSetDispCopyGamma(GXGamma gamma) {
 /**
  * @note Address: 0x800ECFFC
  * @note Size: 0x168
+ * @note Match: 99.89%
  *
  * EXCEPT for the `newDest`/`GX_SET_REG(reg, newDest >> 5, 11, 31)` step:
  * pikmin2's source uses the friendly macro form, but retail's actual

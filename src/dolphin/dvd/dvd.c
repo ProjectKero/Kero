@@ -190,6 +190,7 @@ extern BOOL FatalErrorFlag;
 /**
  * @note Address: 0x800D88F8
  * @note Size: 0x94
+ * @note Match: 99.86%
  *
  * First-time decompile of a previously fully-unclaimed gap, already
  * referenced (as `fn_800D88F8`) from this file's own cbForStateCheckID2 -
