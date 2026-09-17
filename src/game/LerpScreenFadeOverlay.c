@@ -4,20 +4,11 @@
 /**
  * @note Address: 0x80140FC4
  * @note Size: 0x30
+ * @note Match: 100%
  *
  * Real paired-single RGBA lerp: `out4 = in4 + (end4 - in4) * t`, computed
  * as 2 lots of `ps_sub`/`ps_madds0` (each paired-single op covers 2
- * floats, 4 floats total). `t` is a genuine 4th argument passed in `f1` -
- * the previously-existing local externs for this function (3 different
- * call sites across game/LevelStateUpdate.c/LevelStateUpdateAttractMode.c/
- * LevelStateUpdateStrokePlay.c, plus this file's own now-superseded header)
- * all dropped it entirely - a real missing-argument bug, found and fixed
- * here and at every one of those call sites (each already has a local `t`
- * in scope with the exact right semantics - elapsed/duration - that was
- * simply never threaded through). See game/DrawScreenFadeOverlay.c for
- * the confirmed real caller/consumer of the lerped color.
- *
- * Matching.
+ * floats, 4 floats total). `t` is a genuine 4th argument passed in `f1`.
  */
 void LerpScreenFadeOverlay(register f32 *out4, register f32 *in4, register f32 *end4, register f32 t) {
     register f32 ps0, ps1, ps2, ps3, ps4;

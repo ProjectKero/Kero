@@ -43,6 +43,7 @@ extern f32 fn_80140A30(f32 x);
 /**
  * @note Address: 0x8013FD1C
  * @note Size: 0x320
+ * @note Match: 86.17%
  *
  * The shared `g_screenFadeOverlay`'s own "flush"/draw - real caller
  * convention (per every already-landed caller's own comment, e.g.
