@@ -37,13 +37,10 @@ extern void Thunk_800CD5B4(s32 arg0);
  * those give back any additional field/name context yet.
  */
 void Thunk_800CBD38(void) {
- /* static */
-
     fn_800CD028();
 }
 
 void fn_800CBD58(void *arg0) {
- /* static */
     s32 temp_r4;
 
     temp_r4 = M2C_FIELD(arg0, s32 *, 0xC);
@@ -51,13 +48,9 @@ void fn_800CBD58(void *arg0) {
 }
 
 void Thunk_800CBD8C(s32 *arg0) {
- /* static */
-
     Thunk_800CD5B4(arg0[29] + 4);
 }
 
 void Thunk_800CBDB4(void) {
- /* static */
-
     Thunk_800CD3A8();
 }

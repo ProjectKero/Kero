@@ -9,6 +9,7 @@
 #include "game/SetScreenFadeOverlayThresholds_6arg.h"
 #include "game/MaybeInitSoundTestState.h"
 #include "game/SetVec3.h"
+#include "game/LevelExitDebugFlagAndSoundThunks.h"
 
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
@@ -22,14 +23,12 @@ extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no
  *
  * Exit handler for game state 6 (sound test debug menu, confirmed via
  * "SFX %3d:%s"/"VOX %3d:%s" sprintf format strings): silences ambient
- * sound channel 0, calls the static Thunk_800CC500, clears pad-slot 1's
- * flags, resets the actor manager, then frees and clears this state's own
- * context (lbl_8029C1A8, allocated by MaybeInitSoundTestState below).
+ * sound channel 0, calls Thunk_800CC500 (already landed, game/
+ * LevelExitDebugFlagAndSoundThunks.c), clears pad-slot 1's flags, resets
+ * the actor manager, then frees and clears this state's own context
+ * (lbl_8029C1A8, allocated by MaybeInitSoundTestState below).
  */
 void MaybeExitSoundTestState(void) {
-    M2C_UNK Thunk_800CC500();                              /* static */
-
-
     extern void *lbl_8029C1A8;
 
     MaybeSetAmbientSoundChannel(0, 0);
