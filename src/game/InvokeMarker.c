@@ -14,81 +14,46 @@ extern s32 lbl_8014CC08[3];
 /**
  * @note Address: 0x800CD31C
  * @note Size: 0x8C
- * @note Match: 99.86%
+ * @note Match: 95.57%
  *
- * Confirmed via ground-truth disasm (matches m2c's translation once
- * the stack layout is modeled as 2 adjacent local arrays). Copies the
- * 3-word constant lbl_8014CC08 onto the stack, copies `pos` onto the
- * stack too with its Y component negated, and forwards both copies -
- * plus `flags16`/`flags8` and a float read from g_songBankState.fieldC4 -
- * to InvokeDebugMarkerWrapper (still auto-blob passthrough, not independently
- * landed; itself gated behind a debug/marker-enable flag at
+ * Copies the 3-word constant lbl_8014CC08 onto the stack, copies `pos`
+ * onto the stack too with its Y component negated, and forwards both
+ * copies - plus `flags16`/`flags8` and 2 floats - to
+ * InvokeDebugMarkerWrapper (gated behind a debug/marker-enable flag at
  * -0x7698(r13), returning -1 immediately when unset - likely a
  * debug-visualization system left in retail but disabled by default).
  * 2 direct `bl` callers found (MaybeInvokeMarkerCallbackA/B, both
  * passing flags8=0x7F).
  *
- * NonMatching: 1/35 words differ (was length-differing, 16/35, before
- * the real fix). The real fix: `flags16`/`flags8` are NOT u16/u8 in
- * this function's OWN signature - they're plain s32 locals that get
- * explicitly truncated (`clrlwi`) right before forwarding to
- * InvokeDebugMarkerWrapper's genuinely-narrow u16/u8 parameters. With u16/u8
- * declared directly on MaybeInvokeMarker's own parameters, MWCC trusted
- * the ABI-guaranteed zero-extension and skipped the truncation
- * entirely (wrong instruction count/shape); declaring them s32 here and
- * casting only at the call site reproduces retail's explicit
- * clrlwi/mr dance exactly, including saving flags8 (r5) to r10 before
- * r5 gets reused for the `copy` stack address.
+ * `flags16`/`flags8` are NOT u16/u8 in this function's OWN signature -
+ * they're plain s32 locals that get explicitly truncated (`clrlwi`)
+ * right before forwarding to InvokeDebugMarkerWrapper's genuinely-narrow
+ * u16/u8 parameters, reproducing retail's explicit clrlwi/mr dance.
  *
- * Remaining 1-word gap: retail loads the trailing float arg into f2,
- * this compile uses f1. Only one `lfs` exists in the entire function
- * (no other float is ever materialized), so this isn't a missing
- * float argument becoming visible in the assembly - either InvokeDebugMarkerWrapper's
- * real prototype has an earlier dead/unused float parameter (never
- * read by the callee, so retail never bothers to load anything into
- * f1) or there's an FPR-numbering quirk tied to this call using all 8
- * GPR argument slots (r3-r10) before the float. Can't resolve further
- * without independently decompiling InvokeDebugMarkerWrapper itself (out of scope
- * here - it's still full auto-blob passthrough).
+ * The trailing float arg is confirmed (ground-truth disasm at this
+ * function's own `bl` site) to be g_songBankState.fieldC4, loaded
+ * directly into f2 - not f1. This function's own single `lfs` never
+ * touches f1 at all, which only makes sense if InvokeDebugMarkerWrapper
+ * (and fn_80119718 beneath it) really takes 2 float parameters and the
+ * first is never given a value by this caller - fn_80119718's own
+ * prologue independently confirms this (`fmr f30,f1` / `fmr f29,f2`,
+ * stored to +0x2C/+0x38 of the record it builds). Modeled here as a
+ * genuinely uninitialized `unusedFloat` local passed as the first float
+ * arg - InvokeDebugMarkerWrapper itself reaches TRUE 100% with this
+ * signature (see its own file).
  *
- * decomp-permuter (isolated single-function scaffold, base.c verified to
- * contain only this function + externs, compile.sh flags verified
- * byte-identical to the real build incl. -use_lmw_stmw on) was run against
- * this residual on 2026-09-10: 3 foreground runs, -j 16 then -j 16 then
- * -j 20, genetic/population mode (project default), stall-timeouts of
- * 480s/600s/400s, totaling ~86,000 iterations over ~25 minutes wall-clock.
- * No candidate ever beat the base score across all 3 runs (no output
- * candidate dirs were produced) - the f1-vs-f2 slot is never perturbed away from
- * f1 by any local rewrite the permuter tries, consistent with the gap
- * being a real callee-signature/ABI question (InvokeDebugMarkerWrapper) rather than
- * something reachable from this function's own source shape. Confirmed
- * via rawdiff, still a residual.
- *
- * 2026-09-10: tested the `kero_fn_80119b10_missing_10th_arg` memory's
- * theory directly - added a real, unused, deliberately-uninitialized
- * `f32 unusedFloat` 9th parameter to InvokeDebugMarkerWrapper (ahead of the existing
- * float), forwarded unchanged into fn_80119718's own extern prototype.
- * This DOES fix the f1-vs-f2 root cause exactly as predicted (the real
- * float arg lands in f2, byte-identical to retail, and InvokeDebugMarkerWrapper
- * itself stays a confirmed 100% match with the extra parameter added -
- * so the ABI theory is correct) - but it perturbs this function's own
- * GPR register allocation for the surrounding `lbl_8014CC08` address
- * temp/zero-immediate stores (r8-vs-r9 role swap, same "reuse register
- * across a call for 2 different purposes" class already confirmed
- * unfixable elsewhere in this project, e.g.
- * OpRecordLevelTransitionValueSlot), regressing 1/35 raw word diffs to
- * 8/35. Tried 3 local declaration-order permutations and 1 statement-order
- * swap chasing the new GPR residual - all either no-ops or regressions
- * (worst: 26/35). Reverted to the simpler 1-word-residual form since the
- * argument-count fix is not independently verifiable (fn_80119718 is
- * still full auto-blob passthrough) and nets a worse match here; the
- * finding itself remains correct and is preserved in the
- * kero_fn_80119b10_missing_10th_arg memory for whoever independently
- * decompiles fn_80119718 next.
+ * Residual: adding the 2nd float parameter shifts this function's own
+ * register allocation for the unrelated lbl_8014CC08-copy loop (r8-vs-r9
+ * role swap, plus a deferred flags8 clrlwi) - a "reuse register across a
+ * call for 2 different purposes" class tie-break. Tried several
+ * declaration-order/statement-order/block-scope permutations by hand and
+ * a decomp-permuter run (~170 candidates, best score 10, never reached a
+ * verified 0) with no improvement; left as a NonMatching residual.
  */
 void MaybeInvokeMarker(s32 flags16, void *pos, s32 flags8) {
     f32 adjustedPos[3];
     s32 copy[3];
+    f32 unusedFloat;
 
     copy[0] = lbl_8014CC08[0];
     copy[1] = lbl_8014CC08[1];
@@ -98,5 +63,5 @@ void MaybeInvokeMarker(s32 flags16, void *pos, s32 flags8) {
     adjustedPos[1] = -((f32 *) pos)[1];
     adjustedPos[2] = ((f32 *) pos)[2];
 
-    InvokeDebugMarkerWrapper(0, adjustedPos, copy, 0, (u16) flags16, (u8) flags8, 0, 0, g_songBankState.fieldC4);
+    InvokeDebugMarkerWrapper(0, adjustedPos, copy, 0, (u16) flags16, (u8) flags8, 0, 0, unusedFloat, g_songBankState.fieldC4);
 }
