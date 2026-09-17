@@ -26,7 +26,7 @@
  *    0x7D00, ...), fn_8010A728, fn_80113EC8 (all 5 still undecompiled),
  *    THEN call this function (fn_8011AF9C), and finally mark a "started"
  *    flag at -0x7698(r13).
- *  - fn_8011AFD4's own sole caller is fn_800CDEB8 (0x800CDEB8), which
+ *  - fn_8011AFD4's own sole caller is InitSoundBankState (0x800CDEB8), which
  *    sits in the sound/music engine region alongside this project's own
  *    landed MaybeAcquireSoundChannel/MaybeUpdateMusicStreamState/
  *    MaybeSetSoundChannelVolume (game/*.c, 0x800CD71C-0x800CDA74).

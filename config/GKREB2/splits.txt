@@ -2404,7 +2404,7 @@ game/StopAmbientTrack.c:
 game/InitMusicStreamStateThunk.c:
 	.text       start:0x800CCF74 end:0x800CCF94
 
-game/fn_800CCF94.c:
+game/InitSoundBankAndAmbientChannels.c:
 	.text       start:0x800CCF94 end:0x800CD004
 
 game/ForwardVoidCallToGetSoundModeByte.c:
@@ -2469,6 +2469,9 @@ game/SoundModeByte.c:
 
 game/InitMusicStreamState.c:
 	.text       start:0x800CDE7C end:0x800CDEB8
+
+game/InitSoundBankState.c:
+	.text       start:0x800CDEB8 end:0x800CE0F0
 
 game/MaybeSetLanguageStringTables.c:
 	.text       start:0x800CE0F0 end:0x800CE25C

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_800CCF94(void);
+void InitSoundBankAndAmbientChannels(void);
 
 #endif

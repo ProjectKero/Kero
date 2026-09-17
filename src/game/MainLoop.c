@@ -17,7 +17,7 @@
 #include "game/InitActorManager.h"
 #include "game/StartDvdDriveStatusThread.h"
 #include "game/UpdateAmbientSoundChannelAndMusicStream.h"
-#include "game/fn_800CCF94.h"
+#include "game/InitSoundBankAndAmbientChannels.h"
 #include "game/MTRandom.h"
 
 extern u32 g_retraceCount;
@@ -101,7 +101,7 @@ void MainLoop(void) {
     g_gameSettings.controllerType = 0;
     ResetLanguageToDefault();
 
-    fn_800CCF94();
+    InitSoundBankAndAmbientChannels();
     g_useAsyncDvdRead = 0;
     g_frameUpdateSuspended = 0;
     g_use60HzUpdate = 0;
