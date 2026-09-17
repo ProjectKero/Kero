@@ -19,6 +19,7 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
 /**
  * @note Address: 0x800B30A0
  * @note Size: 0x230
+ * @note Match: 90.41%
  *
  * Called once per face-record by game/AccumulateSweepAgainstFaceRecordList.c's loop as
  * `TestSweepVsFacePlaneAndPolygon(record, node, arrBase, cur)`. `record` (built by the
