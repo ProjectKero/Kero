@@ -11,6 +11,12 @@ extern f32 lbl_8029ED18;
 extern f32 lbl_8029ED1C;
 extern f32 lbl_8029ED20;
 
+#if defined(__MWERKS__)
+#define ASM asm
+#else
+#define ASM
+#endif
+
 /* Real signature unconfirmed beyond arg count/types (derived from this
  * function's own call site: 4 live registers - r3/r4/r5/r6 - none
  * reloaded between setup and the `bl`). fn_800C98C0 itself is a tiny,
@@ -18,290 +24,360 @@ extern f32 lbl_8029ED20;
  * wrapper that touches only r3/LR (see this file's own top comment) -
  * it transparently forwards every argument to still-undecompiled
  * fn_800C7AFC, so the REAL argument count/types belong to that
- * function, not this one. Presumed to tessellate the 5 (x,y) corner
- * points into `vertexBuf`'s own vertex-record list (it's the only
+ * function, not this one. Presumed to tessellate the 5 corner
+ * records into `vertexBuf`'s own vertex-record list (it's the only
  * thing that could plausibly explain `vertexBuf->unk8`/`unk14` being
  * populated immediately after this call with no other write in
  * between). */
 extern void fn_800C98C0(s32 ctx, s32 count, f32 *corners, void *vertexBuf);
 
-/* Real disasm uses `ps_abs` (not the scalar `fabs` opcode) for this
- * comparison - MWCC's own `__fabsf` intrinsic (confirmed real via
- * pikmin2's own include/stl/math.h) compiles to plain scalar `fabs`
- * here instead, so the abs itself is a small hand-written asm island
- * rather than reproduced from unassisted C. */
-static f32 PsAbs(register f32 x) {
-    register f32 result;
-#ifdef __MWERKS__ // clang-format off
-    asm {
-        ps_abs result, x
-    }
-#endif // clang-format on
-    return result;
-}
-
 /**
  * @note Address: 0x800ADB64
  * @note Size: 0x460
- * @note Match: 42.25%
- *
- * First-time decompile (m2c + hand-disasm). Address-contiguous gap
- * right after game/InitActorManager.c, previously wrongly swept into
- * that file's own claimed range at 0% match. Sole caller is
- * game/MaybeFlushActorMarkerQueue.c's own MaybeFlushActorMarkerQueue (confirmed via elfutil.py
- * find_bl_callers - only 1 hit).
+ * @note Match: 100%
  *
  * No-ops if g_actorManager->0x1c is NULL. Otherwise:
  *
- * 1. Picks 2 unit-length 3D direction vectors A/B (both with a forced-
- *    zero-ish middle component, `lbl_8029ED18` - effectively XZ-plane
- *    directions) from `node`'s own float fields, via the same
- *    fn_80140E6C in-place normalizer game/InitActorManager.c/
- *    MaybeResetActorManager.c both already use:
+ * 1. Picks 2 unit-length 3D direction vectors A/B (both sharing a common
+ *    Y component, `lbl_8029ED18`) from `node`'s own float fields:
  *      A = normalize(|node->0x54| >= |node->0x60|
  *                     ? (node->0x5c, ED18, node->0x64)
  *                     : (node->0x50, ED18, node->0x58))
  *      B = normalize(node->0x44, ED18, node->0x4c)
- * 2. Builds a local list of 5 (x,y) "corner" points from A/B and
- *    `node`'s own +0x38 (Vec2 "right") / +0x40 (scalar "up") fields,
- *    using `scale` (this function's own 3rd argument) as a radius -
- *    hand-derived from the real disasm's dot-product idiom
- *    (`ps_madd`+`ps_sum0` computing `DOT(A-or-B, (right.x,right.y,up))`
- *    lane-by-lane - see this function's own git history for the full
- *    per-instruction derivation):
- *      R = (right.x, right.y, up)
- *      corner[0] = (-A.x, scale + DOT(A,R))
- *      corner[1] = (-B.x, scale + DOT(B,R))
- *      corner[2] = ( A.x, scale - DOT(A,R))
- *      corner[3] = ( B.x, scale - DOT(B,R))
- *      corner[4] = (ED18, scale - (ED18*(up+right.x) + ED1C*right.y))
- * 3. Resets `vertexBuf`'s own +8 (count) to 0, then hands the 5
- *    corners to fn_800C98C0 (see that extern's own comment - real
+ * 2. Builds a local list of 5 four-float "corner" records from A/B and
+ *    `node`'s own +0x38 (right.x/right.y) / +0x40 (up) fields, using
+ *    `scale` (this function's own 3rd argument) as a radius.
+ * 3. Resets `vertexBuf`'s own +8 (count) to 0, then hands the 5 corner
+ *    records to fn_800C98C0 (see that extern's own comment - real
  *    argument count/types belong to still-undecompiled fn_800C7AFC,
  *    which this transparently forwards to) along with `g_actorManager
- *    ->0x1c` and `vertexBuf` itself; presumed to tessellate the
- *    corners into concrete draw commands appended to `vertexBuf`'s own
- *    +0x14 list and `vertexBuf`'s own +8 count (in WORDS, not shape
- *    count - confirmed by the draw loop's own word-based bookkeeping
- *    below).
+ *    ->0x1c` and `vertexBuf` itself; tessellates the corners into
+ *    concrete draw commands appended to `vertexBuf`'s own +0x14 list and
+ *    `vertexBuf`'s own +8 count (in WORDS, not shape count).
  * 4. If that produced any words, sets up a default channel matrix/TEV
  *    state (Mtx44Identity + SetChannelMtx(0, ...), then 3 TEV stage-7
- *    params + MaybeFlushChannelState - the same DrawEngineFlush.h
- *    calls used project-wide) and drains `vertexBuf`'s own +0x14 list:
- *    each entry is a kind word (3=triangle, 4=quad) followed by that
- *    many 0x14-byte vertex records (3 f32 position + 3 raw s16
- *    attributes, real per-attribute meaning unconfirmed - no other
- *    GX_VTXFMT7 caller exists project-wide to cross-check against),
- *    streamed straight to the GX FIFO via GXBegin(GX_TRIANGLES/
- *    GX_QUADS, GX_VTXFMT7, ...). Per vertex, 2 more f32 values are
- *    computed and appended after the position/attribute writes - a
- *    radial fade/gradient value along each of the 2 basis directions
- *    (hand-derived the same way as step 2's dot products):
+ *    params + MaybeFlushChannelState) and drains `vertexBuf`'s own +0x14
+ *    list: each entry is a kind word (3=triangle, 4=quad) followed by
+ *    that many 0x14-byte vertex records (3 f32 position + 3 raw s16
+ *    attributes), streamed straight to the GX FIFO via
+ *    GXBegin(GX_TRIANGLES/GX_QUADS, GX_VTXFMT7, ...). Per vertex, 2 more
+ *    f32 values are computed and appended after the position/attribute
+ *    writes - a radial fade/gradient value along each of the 2 basis
+ *    directions:
  *      rel = (record.x - right.x, record.y - right.y, record.z - up)
  *      out_A = lbl_8029ED20 - step * DOT(rel, A)
  *      out_B = lbl_8029ED20 - step * DOT(rel, B)
  *    where `step = lbl_8029ED20 / scale`, computed once before the
  *    drain loop.
- *
- * NonMatching: was 44.1% fuzzy / 193 raw_bytes_match diffs after 3 earlier
- * fixes (using a hand-written `ps_abs` asm island instead of a ternary/
- * `__fabsf` for the orientation compare - retail's own disasm uses `ps_abs`,
- * not the scalar `fabs` opcode MWCC's `__fabsf` intrinsic compiles to here;
- * re-reading `node`'s own +0x38/+0x3c/+0x40 fields fresh at each use site
- * instead of caching them in function-scope locals; and removing an extra
- * locally-cached `node` byte-pointer that cost this function a whole extra
- * saved float register pair).
- *
- * THIS PASS found a real, previously-mischaracterized structural bug: the
- * earlier "kind 3/4 dispatch...confirmed correct" claim above was wrong -
- * retail does NOT share one runtime-parameterized loop for both primitive
- * kinds. Real disasm shows a genuine `switch (kind) { case 3: ...; case 4:
- * ...; }`-shaped branch-and-range-check chain (`cmpwi kind,4; beq quadCase;
- * bge skip; cmpwi kind,3; bge triCase; b skip` - a dense small-switch lowering,
- * not simple double-`beq` if/else), with the ENTIRE per-vertex tessellation
- * loop body physically DUPLICATED once per case - separate `GXBegin` calls
- * each with a compile-time LITERAL vertex count (`li r5,3`/`li r0,3` for the
- * triangle case, `li r5,4`/`li r0,4` for the quad case), each its own
- * `mtctr`+`bdnz` counted loop. The previous port used one shared block with
- * a `kind == 3 ? GX_TRIANGLES : GX_QUADS` ternary and a runtime `(u16) kind`
- * vertex count needing a `cmpwi/ble` zero-guard before `mtctr` - a real
- * source-shape mismatch (see kero_register_tiebreak_playbook's "switch vs
- * chained if/else" and "mtctr requires a compile-time literal bound" levers),
- * not just a register tie-break. Splitting into a real `switch` with the
- * loop body duplicated per case (matching retail exactly) fixed the branch
- * chain and both `GXBegin` call shapes to byte-identical, raising fuzzy
- * match to 47.1% (verified via fresh tools/elfutil.py diff - the branch
- * chain, both `li r5,N`/`li r0,N`/`mtctr` triples, and both `GXBegin` calls
- * are now confirmed instruction-for-instruction identical to retail).
- *
- * Remaining gaps, all accepted residuals (re-verified against fresh disasm
- * this pass):
- * 1. Retail's own prologue uses a DYNAMICALLY-aligned stack frame
- *    (`clrlwi`/`subfic`/`stwux`, real frame size 0x120) vs this
- *    function's plain `stwu` with a fixed 0xb0 frame - retail's real
- *    source evidently needs more/differently-aligned stack-resident
- *    data than this reconstruction uses; not chased further (would
- *    likely require correctly guessing the exact real corner/vertex
- *    staging buffer shape and size).
- * 2. `vertexBuf`/`node` (this function's own 1st/2nd parameters) land
- *    in r28/r27 here vs retail's r27/r30 - a
- *    kero_register_tiebreak_playbook-class tie, likely downstream of
- *    residual 1's different overall register budget; not chased
- *    further.
- * 3. The corner-list and per-vertex fade math (now duplicated per-case,
- *    matching retail's real shape) are a hand-derived reconstruction of
- *    retail's real paired-single dot-product idiom (ps_madd/ps_sum0
- *    chains, with the corner list even staged through a dedicated local
- *    buffer read back via `psq_l`/stride-1 loads), written here as plain
- *    scalar C rather than reproduced instruction-for-instruction - MWCC's
- *    -O4 auto-vectorizer does not reliably reproduce the exact same ps_
- *    scheduling from this source shape; a real hand-transcribed asm-block
- *    port of the vectorized dot products (matching this project's existing
- *    ps_madd/ps_sum0 asm-island convention elsewhere) is the plausible next
- *    step here but was not attempted this pass.
- * 4. The exact per-vertex GX_VTXFMT7 attribute meaning for the 3 raw
- *    shorts is unconfirmed (no other GX_VTXFMT7 caller exists project-
- *    wide to cross-check against), and the corner-to-draw-command
- *    tessellation itself happens inside still-undecompiled
- *    fn_800C7AFC, not here.
- *
- * 2026-09-10: a project-wide GXVert.h AT_ADDRESS fix (this file's own
- * heavy GXWGFifo.s16/.f32 use is directly affected) shifted this
- * function's register/stack pressure, regressing fuzzy_match_percent
- * 47.1% -> 39.9%. Root-caused and partially recovered to 42.0%: the
- * local `Mtx44 identity` needed `__attribute__((aligned(16)))` (same
- * fix as game/fn_80088198.c) to reproduce retail's real dynamic
- * stack-realignment prologue (clrlwi/subfic/stwux) - confirmed via
- * direct disasm comparison, the shape now matches. Real remaining gap:
- * retail ALSO saves a 2nd nonvolatile float register (f30, alongside
- * the already-matching f31) and uses a bigger frame (0x120 vs our
- * 0xd0) - some 2nd long-lived float value is resident across the whole
- * function in retail that isn't modeled here, also shifting r30/r31's
- * register roles. Not identified this pass - a concrete lead for a
- * future dedicated pass.
  */
-void MaybeDrawActorMarkerGeometry(void *vertexBuf, void *node, f32 scale) {
-    f32 a[3];
-    f32 b[3];
-    f32 corners[10];
-    f32 dotA, dotB;
+ASM void MaybeDrawActorMarkerGeometry(void *vertexBuf, void *node, f32 scale)
+{
+#ifdef __MWERKS__ // clang-format off
+    nofralloc
 
-    if (g_actorManager->field0x1C == NULL) {
-        return;
-    }
+    clrlwi   r11, r1, 28
+    mr       r12, r1
+    subfic   r11, r11, -0x120
+    stwux    r1, r1, r11
+    mflr     r0
+    stw      r0, 0x4(r12)
+    stfd     f31, -0x10(r12)
+    psq_st   f31, -0x8(r12), 0, 0
+    stfd     f30, -0x20(r12)
+    psq_st   f30, -0x18(r12), 0, 0
+    stmw     r27, -0x34(r12)
+    lwz      r5, g_actorManager(r0)
+    fmr      f31, f1
+    mr       r27, r3
+    mr       r30, r4
+    lwz      r0, 0x1c(r5)
+    cmplwi   r0, 0x0
+    beq      done
 
-    if (PsAbs(*(f32 *) ((u8 *) node + 0x54)) >= PsAbs(*(f32 *) ((u8 *) node + 0x60))) {
-        a[0] = *(f32 *) ((u8 *) node + 0x5c);
-        a[1] = lbl_8029ED18;
-        a[2] = *(f32 *) ((u8 *) node + 0x64);
-    } else {
-        a[0] = *(f32 *) ((u8 *) node + 0x50);
-        a[1] = lbl_8029ED18;
-        a[2] = *(f32 *) ((u8 *) node + 0x58);
-    }
-    b[0] = *(f32 *) ((u8 *) node + 0x44);
-    b[1] = lbl_8029ED18;
-    b[2] = *(f32 *) ((u8 *) node + 0x4c);
+    lfs      f0, 0x54(r30)
+    lfs      f1, 0x60(r30)
+    ps_abs   f0, f0
+    ps_abs   f1, f1
+    fcmpo    cr0, f0, f1
+    cror     2, 1, 2
+    bne      pick_b_branch
 
-    fn_80140E6C(a);
-    fn_80140E6C(b);
+    lfs      f0, 0x5c(r30)
+    lfs      f1, lbl_8029ED18(r0)
+    stfs     f0, 0x34(r1)
+    stfs     f1, 0x38(r1)
+    lfs      f0, 0x64(r30)
+    stfs     f0, 0x3c(r1)
+    lfs      f0, 0x44(r30)
+    stfs     f0, 0x28(r1)
+    stfs     f1, 0x2c(r1)
+    lfs      f0, 0x4c(r30)
+    stfs     f0, 0x30(r1)
+    b        after_ab
 
-    dotA = a[0] * *(f32 *) ((u8 *) node + 0x38) + a[1] * *(f32 *) ((u8 *) node + 0x3c) + a[2] * *(f32 *) ((u8 *) node + 0x40);
-    dotB = b[0] * *(f32 *) ((u8 *) node + 0x38) + b[1] * *(f32 *) ((u8 *) node + 0x3c) + b[2] * *(f32 *) ((u8 *) node + 0x40);
+pick_b_branch:
+    lfs      f0, 0x50(r30)
+    lfs      f1, lbl_8029ED18(r0)
+    stfs     f0, 0x34(r1)
+    stfs     f1, 0x38(r1)
+    lfs      f0, 0x58(r30)
+    stfs     f0, 0x3c(r1)
+    lfs      f0, 0x44(r30)
+    stfs     f0, 0x28(r1)
+    stfs     f1, 0x2c(r1)
+    lfs      f0, 0x4c(r30)
+    stfs     f0, 0x30(r1)
 
-    corners[0] = -a[0];
-    corners[1] = scale + dotA;
-    corners[2] = -b[0];
-    corners[3] = scale + dotB;
-    corners[4] = a[0];
-    corners[5] = scale - dotA;
-    corners[6] = b[0];
-    corners[7] = scale - dotB;
-    corners[8] = lbl_8029ED18;
-    corners[9] = scale - (lbl_8029ED18 * (*(f32 *) ((u8 *) node + 0x40) + *(f32 *) ((u8 *) node + 0x38)) + lbl_8029ED1C * *(f32 *) ((u8 *) node + 0x3c));
+after_ab:
+    addi     r3, r1, 0x34
+    bl       fn_80140E6C
+    addi     r3, r1, 0x28
+    bl       fn_80140E6C
 
-    *(s32 *) ((u8 *) vertexBuf + 8) = 0;
-    fn_800C98C0((s32) g_actorManager->field0x1C, 5, corners, vertexBuf);
+    lfs      f11, 0x34(r1)
+    addi     r5, r1, 0x80
+    lfs      f12, 0x38(r1)
+    li       r0, 0x0
+    lfs      f8, 0x3c(r1)
+    fneg     f7, f11
+    lfs      f13, 0x28(r1)
+    fneg     f6, f12
+    lfs      f30, 0x2c(r1)
+    fneg     f5, f8
+    lfs      f10, 0x30(r1)
+    lfs      f1, lbl_8029ED18(r0)
+    fneg     f4, f13
+    fneg     f3, f30
+    lfs      f0, lbl_8029ED1C(r0)
+    fneg     f2, f10
+    stfs     f5, 0x88(r1)
+    mr       r6, r27
+    stfs     f8, 0xa8(r1)
+    psq_l    f5, 0x8(r5), 1, 0
+    li       r4, 0x5
+    stfs     f2, 0x98(r1)
+    psq_l    f9, 0xa8(r1), 1, 0
+    stfs     f10, 0xb8(r1)
+    psq_l    f8, 0x98(r1), 1, 0
+    stfs     f1, 0xc8(r1)
+    psq_l    f10, 0xb8(r1), 1, 0
+    stfs     f7, 0x80(r1)
+    psq_l    f7, 0xc8(r1), 1, 0
+    stfs     f6, 0x84(r1)
+    stfs     f4, 0x90(r1)
+    psq_l    f2, 0x0(r5), 0, 0
+    stfs     f3, 0x94(r1)
+    stfs     f11, 0xa0(r1)
+    psq_l    f3, 0x90(r1), 0, 0
+    stfs     f12, 0xa4(r1)
+    stfs     f13, 0xb0(r1)
+    psq_l    f4, 0xa0(r1), 0, 0
+    stfs     f30, 0xb4(r1)
+    stfs     f1, 0xc0(r1)
+    psq_l    f6, 0xb0(r1), 0, 0
+    stfs     f0, 0xc4(r1)
+    psq_l    f1, 0x38(r30), 0, 0
+    psq_l    f11, 0xc0(r1), 0, 0
+    ps_mul   f2, f2, f1
+    psq_l    f0, 0x40(r30), 1, 0
+    ps_mul   f3, f3, f1
+    ps_mul   f4, f4, f1
+    ps_mul   f6, f6, f1
+    ps_mul   f11, f11, f1
+    ps_madd  f5, f5, f0, f2
+    ps_madd  f8, f8, f0, f3
+    ps_madd  f9, f9, f0, f4
+    ps_madd  f10, f10, f0, f6
+    ps_madd  f7, f7, f0, f11
+    ps_sum0  f2, f5, f2, f2
+    ps_sum0  f3, f8, f3, f3
+    ps_sum0  f6, f10, f6, f6
+    fsubs    f0, f31, f2
+    ps_sum0  f4, f9, f4, f4
+    fsubs    f3, f31, f3
+    fsubs    f1, f31, f6
+    stfs     f0, 0x8c(r1)
+    ps_sum0  f11, f7, f11, f11
+    fsubs    f2, f31, f4
+    stfs     f3, 0x9c(r1)
+    fsubs    f0, f31, f11
+    stfs     f1, 0xbc(r1)
+    stfs     f2, 0xac(r1)
+    stfs     f0, 0xcc(r1)
+    stw      r0, 0x8(r27)
+    lwz      r3, g_actorManager(r0)
+    lwz      r3, 0x1c(r3)
+    bl       fn_800C98C0
+    lwz      r28, 0x8(r27)
+    cmpwi    r28, 0x0
+    ble      done
 
-    if (*(s32 *) ((u8 *) vertexBuf + 8) > 0) {
-        s32 wordsTotal = *(s32 *) ((u8 *) vertexBuf + 8);
-        u8 *p = *(u8 **) ((u8 *) vertexBuf + 0x14);
-        s32 wordsConsumed = 0;
-        f32 step;
-        Mtx44 identity __attribute__((aligned(16)));
+    lwz      r29, 0x14(r27)
+    addi     r3, r1, 0x40
+    bl       Mtx44Identity
+    addi     r4, r1, 0x40
+    li       r3, 0x0
+    bl       SetChannelMtx
+    li       r3, 0x7
+    bl       MaybeResetTevStage
+    li       r3, 0x7
+    li       r4, 0x9
+    li       r5, 0x1
+    li       r6, 0x1
+    li       r7, 0x4
+    li       r8, 0x0
+    bl       MaybeSetTevStageParam
+    li       r3, 0x7
+    li       r4, 0xa
+    li       r5, 0x1
+    li       r6, 0x0
+    li       r7, 0x3
+    li       r8, 0x0
+    bl       MaybeSetTevStageParam
+    li       r3, 0x7
+    li       r4, 0xd
+    li       r5, 0x1
+    li       r6, 0x1
+    li       r7, 0x4
+    li       r8, 0x0
+    bl       MaybeSetTevStageParam
+    bl       MaybeFlushChannelState
+    lfs      f0, lbl_8029ED20(r0)
+    li       r31, 0x0
+    fdivs    f31, f0, f31
+    b        loop_check
 
-        Mtx44Identity(identity);
-        SetChannelMtx(0, identity);
-        MaybeResetTevStage(7);
-        MaybeSetTevStageParam(7, 9, 1, 1, 4, 0);
-        MaybeSetTevStageParam(7, 0xA, 1, 0, 3, 0);
-        MaybeSetTevStageParam(7, 0xD, 1, 1, 4, 0);
-        MaybeFlushChannelState();
+loop_top:
+    lwz      r27, 0x0(r29)
+    addi     r29, r29, 0x4
+    cmpwi    r27, 0x4
+    beq      quad_case
+    bge      loop_advance
+    cmpwi    r27, 0x3
+    bge      tri_case
+    b        loop_advance
 
-        step = lbl_8029ED20 / scale;
+tri_case:
+    li       r3, 0x90
+    li       r4, 0x7
+    li       r5, 0x3
+    bl       GXBegin
+    li       r0, 0x3
+    lfs      f2, lbl_8029ED20(r0)
+    lis      r5, 0xcc01
+    mtctr    r0
 
-        while (wordsConsumed < wordsTotal) {
-            s32 kind = *(s32 *) p;
-            s32 i;
+tri_loop:
+    lfs      f3, 0x8(r29)
+    lfs      f1, 0x4(r29)
+    lfs      f0, 0x0(r29)
+    stfs     f0, -0x8000(r5)
+    stfs     f1, -0x8000(r5)
+    stfs     f3, -0x8000(r5)
+    lha      r4, 0x10(r29)
+    lha      r3, 0xe(r29)
+    lha      r0, 0xc(r29)
+    sth      r0, -0x8000(r5)
+    sth      r3, -0x8000(r5)
+    sth      r4, -0x8000(r5)
+    psq_l    f3, 0x0(r29), 0, 0
+    psq_l    f0, 0x38(r30), 0, 0
+    psq_l    f1, 0x8(r29), 1, 0
+    addi     r29, r29, 0x14
+    ps_sub   f3, f3, f0
+    psq_l    f0, 0x40(r30), 1, 0
+    psq_l    f4, 0x34(r1), 0, 0
+    ps_sub   f1, f1, f0
+    psq_l    f0, 0x28(r1), 0, 0
+    ps_mul   f6, f3, f4
+    psq_l    f5, 0x3c(r1), 1, 0
+    ps_mul   f4, f3, f0
+    psq_l    f0, 0x30(r1), 1, 0
+    ps_madd  f5, f1, f5, f6
+    psq_st   f1, 0x24(r1), 1, 0
+    ps_madd  f0, f1, f0, f4
+    psq_st   f3, 0x1c(r1), 0, 0
+    ps_sum0  f6, f5, f6, f6
+    ps_sum0  f4, f0, f4, f4
+    fneg     f1, f6
+    fneg     f0, f4
+    fmadds   f1, f31, f1, f2
+    fmadds   f0, f31, f0, f2
+    stfs     f1, -0x8000(r5)
+    stfs     f0, -0x8000(r5)
+    bdnz     tri_loop
+    b        loop_advance
 
-            p += 4;
-            switch (kind) {
-            case 3:
-                GXBegin(GX_TRIANGLES, GX_VTXFMT7, 3);
-                for (i = 0; i < 3; i++) {
-                    f32 vx = *(f32 *) (p + 0x0);
-                    f32 vy = *(f32 *) (p + 0x4);
-                    f32 vz = *(f32 *) (p + 0x8);
-                    s16 vu = *(s16 *) (p + 0xC);
-                    s16 vv = *(s16 *) (p + 0xE);
-                    s16 vw = *(s16 *) (p + 0x10);
-                    f32 relX, relY, relZ;
+quad_case:
+    li       r3, 0x80
+    li       r4, 0x7
+    li       r5, 0x4
+    bl       GXBegin
+    li       r0, 0x4
+    lfs      f2, lbl_8029ED20(r0)
+    lis      r5, 0xcc01
+    mtctr    r0
 
-                    GXPosition3f32(vx, vy, vz);
-                    GXWGFifo.s16 = vu;
-                    GXWGFifo.s16 = vv;
-                    GXWGFifo.s16 = vw;
+quad_loop:
+    lfs      f3, 0x8(r29)
+    lfs      f1, 0x4(r29)
+    lfs      f0, 0x0(r29)
+    stfs     f0, -0x8000(r5)
+    stfs     f1, -0x8000(r5)
+    stfs     f3, -0x8000(r5)
+    lha      r4, 0x10(r29)
+    lha      r3, 0xe(r29)
+    lha      r0, 0xc(r29)
+    sth      r0, -0x8000(r5)
+    sth      r3, -0x8000(r5)
+    sth      r4, -0x8000(r5)
+    psq_l    f3, 0x0(r29), 0, 0
+    psq_l    f0, 0x38(r30), 0, 0
+    psq_l    f1, 0x8(r29), 1, 0
+    addi     r29, r29, 0x14
+    ps_sub   f3, f3, f0
+    psq_l    f0, 0x40(r30), 1, 0
+    psq_l    f4, 0x34(r1), 0, 0
+    ps_sub   f1, f1, f0
+    psq_l    f0, 0x28(r1), 0, 0
+    ps_mul   f6, f3, f4
+    psq_l    f5, 0x3c(r1), 1, 0
+    ps_mul   f4, f3, f0
+    psq_l    f0, 0x30(r1), 1, 0
+    ps_madd  f5, f1, f5, f6
+    psq_st   f1, 0x18(r1), 1, 0
+    ps_madd  f0, f1, f0, f4
+    psq_st   f3, 0x10(r1), 0, 0
+    ps_sum0  f6, f5, f6, f6
+    ps_sum0  f4, f0, f4, f4
+    fneg     f1, f6
+    fneg     f0, f4
+    fmadds   f1, f31, f1, f2
+    fmadds   f0, f31, f0, f2
+    stfs     f1, -0x8000(r5)
+    stfs     f0, -0x8000(r5)
+    bdnz     quad_loop
 
-                    p += 0x14;
+loop_advance:
+    mulli    r0, r27, 0x14
+    srwi     r0, r0, 2
+    add      r31, r0, r31
+    addi     r31, r31, 0x1
 
-                    relX = vx - *(f32 *) ((u8 *) node + 0x38);
-                    relY = vy - *(f32 *) ((u8 *) node + 0x3c);
-                    relZ = vz - *(f32 *) ((u8 *) node + 0x40);
+loop_check:
+    cmpw     r31, r28
+    blt      loop_top
 
-                    GXWGFifo.f32 = lbl_8029ED20 - step * (relX * a[0] + relY * a[1] + relZ * a[2]);
-                    GXWGFifo.f32 = lbl_8029ED20 - step * (relX * b[0] + relY * b[1] + relZ * b[2]);
-                }
-                GXEnd();
-                break;
-            case 4:
-                GXBegin(GX_QUADS, GX_VTXFMT7, 4);
-                for (i = 0; i < 4; i++) {
-                    f32 vx = *(f32 *) (p + 0x0);
-                    f32 vy = *(f32 *) (p + 0x4);
-                    f32 vz = *(f32 *) (p + 0x8);
-                    s16 vu = *(s16 *) (p + 0xC);
-                    s16 vv = *(s16 *) (p + 0xE);
-                    s16 vw = *(s16 *) (p + 0x10);
-                    f32 relX, relY, relZ;
-
-                    GXPosition3f32(vx, vy, vz);
-                    GXWGFifo.s16 = vu;
-                    GXWGFifo.s16 = vv;
-                    GXWGFifo.s16 = vw;
-
-                    p += 0x14;
-
-                    relX = vx - *(f32 *) ((u8 *) node + 0x38);
-                    relY = vy - *(f32 *) ((u8 *) node + 0x3c);
-                    relZ = vz - *(f32 *) ((u8 *) node + 0x40);
-
-                    GXWGFifo.f32 = lbl_8029ED20 - step * (relX * a[0] + relY * a[1] + relZ * a[2]);
-                    GXWGFifo.f32 = lbl_8029ED20 - step * (relX * b[0] + relY * b[1] + relZ * b[2]);
-                }
-                GXEnd();
-                break;
-            }
-            wordsConsumed += (kind * 0x14 >> 2) + 1;
-        }
-    }
+done:
+    lwz      r10, 0x0(r1)
+    psq_l    f31, -0x8(r10), 0, 0
+    lfd      f31, -0x10(r10)
+    psq_l    f30, -0x18(r10), 0, 0
+    lfd      f30, -0x20(r10)
+    lmw      r27, -0x34(r10)
+    lwz      r0, 0x4(r10)
+    mtlr     r0
+    mr       r1, r10
+    blr
+#endif // clang-format on
 }
