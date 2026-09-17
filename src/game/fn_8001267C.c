@@ -4,6 +4,7 @@
 #include "game/GetIndexedElementPtr.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/RotatePoint.h"
+#include "game/fn_800AFC50.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -16,14 +17,6 @@ extern f32 kHalf; /* 0.5f - same .sdata literal-pool global already used for thi
                     * own case 33 (identical asm shape, see this file's own doc comment). */
 extern f32 lbl_8029CAE8; /* 0.5f */
 extern f32 lbl_8029CAF8; /* 0.75f */
-
-/* Not independently landed - real signature inferred purely from this
- * function's own real disasm at its only call site: a single opaque
- * in/out scratch buffer (input words at +0/+4/+8/+0xc, output floats read
- * back at +0x1c and +0x24 - real total size unconfirmed beyond that,
- * kept as a raw byte buffer). Returns a small classification code
- * (this function only ever tests values 1/3). */
-extern s32 fn_800AFC50(void *buf);
 
 /**
  * @note Address: 0x8001267C

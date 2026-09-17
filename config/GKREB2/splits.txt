@@ -1882,6 +1882,9 @@ game/CardFileRecordScan.c:
 game/GetConfigFields0x38To0x64.c:
 	.text       start:0x800AFC08 end:0x800AFC50
 
+game/fn_800AFC50.c:
+	.text       start:0x800AFC50 end:0x800AFFB4
+
 game/CheckRenderSlotState.c:
 	.text       start:0x800B09FC end:0x800B0A2C
 
@@ -2356,11 +2359,14 @@ game/fn_800C9F34.c:
 game/CheckAabbOverlap.c:
 	.text       start:0x800CA1DC end:0x800CA310
 
-game/FindNearestOctreeNode.c:
-	.text       start:0x800CAFAC end:0x800CB3F4
+game/fn_800CAEE0.c:
+	.text       start:0x800CAEE0 end:0x800CAFAC
 
 game/fabsf.c:
 	.text       start:0x800CB3F4 end:0x800CB3FC
+
+game/fn_800CB750.c:
+	.text       start:0x800CB750 end:0x800CB860
 
 game/FindNearestNodeAndCacheResult.c:
 	.text       start:0x800CB860 end:0x800CB8D8

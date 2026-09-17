@@ -5,6 +5,8 @@
 #include "game/fn_80011BA8.h"
 #include "game/fn_800CA24C.h"
 #include "game/fn_800C98EC.h"
+#include "game/fn_800CAEE0.h"
+#include "game/fn_800CB750.h"
 
 extern f32 lbl_8029CAD4; /* 0.0f */
 extern f32 lbl_8029CAE0; /* -FLT_MAX, "no candidate yet" sentinel */
@@ -15,12 +17,11 @@ extern f32 lbl_8029CAF0; /* 0.25f */
 
 /* Not independently landed - real signatures inferred purely from THIS
  * function's own real disasm at each call site (ground-truth cross-check,
- * not m2c guesses). All 4 take `g_actorManager->field0x1C` (the "collision/
- * ground-probe context object", see include/game/ActorManager.h's own
- * comment on that field, which already lists this same family of callees) as
- * their first argument. */
-extern s32 fn_800CAEE0(void *ctx, void *candidate, Vec *ptA, Vec *ptB, f32 *outDist);
-extern s32 fn_800CB750(void *ctx, void *candidate, Vec *ptA, f32 *outVal);
+ * not m2c guesses). Both remaining externs below (plus the now-landed
+ * fn_800CAEE0/fn_800CB750 above) take `g_actorManager->field0x1C` (the
+ * "collision/ground-probe context object", see include/game/ActorManager.h's
+ * own comment on that field, which already lists this same family of
+ * callees) as their first argument. */
 /* 3rd arg is a genuine register-resident float (`f1`), loaded from
  * `obj->0x80` at EVERY path leading to this call (both the `fn_800CA24C`-
  * miss bypass and every fall-through of the block above it converge at the
