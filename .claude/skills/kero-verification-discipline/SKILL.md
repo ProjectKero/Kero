@@ -166,6 +166,16 @@ for u in r['units']:
 Join on each unit's `metadata.source_path` field rather than
 hand-reconstructing a `"main/" + path`-style key.
 
+**This query alone has a confirmed blind spot** (`kero_matching_audit_blind_spot`
+memory): once a file is flagged `Object(Matching, ...)`, `matched_functions_percent`
+can read back 100% even when the file's real bytes are NOT byte-exact -
+found via `game/fn_800AA430.c`, Matching-flagged at only 98.7-98.9%
+`fuzzy_match_percent` per function, which the query above did not catch.
+Also periodically scan `Object(Matching, ...)` files directly for any
+function with `fuzzy_match_percent < 100.0` (the same near-100% list
+you'd scan for quick NonMatching wins) - that's what actually caught this
+one.
+
 **Inverse audit (find free wins)**: query units where `metadata.complete`
 is `False` but every function already shows `fuzzy_match_percent == 100.0`
 - independently `rawdiff` each candidate before flipping its status
