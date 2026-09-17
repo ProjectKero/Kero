@@ -18,15 +18,15 @@ extern u8 lbl_8029C730;   /* ring-buffer slot cursor, real backing storage confi
 extern void *lbl_8029C72C; /* ring-buffer base pointer, real backing storage confirmed in fn_8011EF10.c */
 
 extern u32 lbl_8029C71C;  /* last-DMA OSTick, real backing storage confirmed in dsp/GetElapsedTimeUnits.c */
-extern s32 lbl_8029C728;  /* "DSP command acknowledged" flag, real backing storage confirmed in dsp/DspCommand.c (cleared right before each command send) */
-extern s32 lbl_8029C720;  /* real role unconfirmed - reentrancy guard around the callback below */
+extern u32 lbl_8029C728;  /* "DSP command acknowledged" flag, real backing storage confirmed in dsp/DspCommand.c (cleared right before each command send) */
+extern u32 lbl_8029C720;  /* real role unconfirmed - reentrancy guard around the callback below */
 extern s32 lbl_8029C724;  /* real role unconfirmed - set when the callback is skipped because lbl_8029C728 wasn't ready */
 extern void (*lbl_8029C734)(void); /* real role unconfirmed - a no-argument callback invoked with interrupts briefly re-enabled */
 
 /**
  * @note Address: 0x8011ED0C
  * @note Size: 0xA8
- * @note Match: 92.4%
+ * @note Match: 95.24%
  *
  * First-time decompile of a previously fully-unclaimed gap, via m2c +
  * ground-truth disasm cross-check. Advances the shared ring-buffer
@@ -49,12 +49,16 @@ extern void (*lbl_8029C734)(void); /* real role unconfirmed - a no-argument call
  * guard and disabling interrupts again. If the flag *wasn't* set, marks
  * `lbl_8029C724` instead - real consumer of both flags not found yet.
  *
- * Residual (4 instructions): retail stores `lbl_8029C71C = OSGetTick()`
- * before loading `lbl_8029C728` for the `if` check and compares it with
- * `cmplwi`; this compile schedules the `lbl_8029C728` load 1
- * instruction earlier and compares with `cmpwi` instead - a pure
- * MWCC instruction-scheduling choice between 2 back-to-back
- * independent statements, not a logic difference.
+ * Residual (2 instructions): retail stores `lbl_8029C71C = OSGetTick()`
+ * before loading `lbl_8029C728` for the `if` check; this compile
+ * schedules the `lbl_8029C728` load 1 instruction earlier - a pure MWCC
+ * instruction-scheduling choice between 2 back-to-back independent
+ * statements (store to one global, load of another), not a logic
+ * difference. (The signedness half of this residual - `lbl_8029C728`/
+ * `lbl_8029C720` compiling `cmpwi` instead of retail's `cmplwi` - WAS a
+ * real bug: both globals are unsigned flags, declared `s32` here; typing
+ * them `u32` closed 2 of the original 4 real word diffs with zero other
+ * change.)
  */
 void AdvanceAudioRingBufferAndStartDma(void) {
     lbl_8029C730 = (lbl_8029C730 + 1) % 4;

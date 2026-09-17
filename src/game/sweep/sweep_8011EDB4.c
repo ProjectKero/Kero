@@ -23,7 +23,7 @@
 void fn_8011EDB4(void) {
     extern s32 lbl_8029C718;
     
-    extern s32 lbl_8029C728;
+    extern u32 lbl_8029C728;
 
     lbl_8029C728 = 1;
 

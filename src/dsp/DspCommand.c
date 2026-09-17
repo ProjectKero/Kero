@@ -6,7 +6,7 @@
 #include "dsp/DspCommand.h"
 #include "dsp/DspRingBufferState.h"
 
-extern s32 lbl_8029C728;
+extern u32 lbl_8029C728;
 
 /**
  * @note Address: 0x8011EFFC

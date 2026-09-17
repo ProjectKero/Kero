@@ -185,15 +185,28 @@ static BOOL DVDCancelAllAsync(DVDCBCallback callback) {
 /**
  * @note Address: 0x800DAF88
  * @note Size: 0x11C
+ * @note Match: 87.03%
  *
  * Real verbatim port of pikmin2's own __DVDPrepareResetAsync (exact
- * 0x11C-byte size match). Re-examined during this fusion via
- * raw_bytes_match (not just the old "TRUE 100%" claim) - actually
- * NonMatching: diverges from the very first instruction with a real
- * relocation-position swap on `PauseFlag`, same class of pre-existing
- * gap as this file's own DVDCheckDisk above - not introduced or
- * worsened by this fusion (carried over byte-identical). Not chased
- * further this pass.
+ * 0x11C-byte size match). RE-EXAMINED (the file's earlier "just a
+ * PauseFlag relocation swap" framing undersold this - 12 real word
+ * diffs, not 1): (1) prologue order - retail computes `mflr r0` and
+ * spills it to `0x4(r1)` BEFORE `stwu r1,-0x20(r1)` moves the stack;
+ * this compile does the `stwu` first, `mflr`/spill after (mirrored in
+ * the epilogue's restore order too); (2) the inlined
+ * `DVDCancelAllAsync`'s `(*callback)(0, NULL)` indirect call compiles
+ * via `mtlr r12`/`blrl` in retail vs this compile's `mtctr r12`/`bctrl`
+ * - a different indirect-call-instruction selection for the exact same
+ * C-level function-pointer call; (3) the inlined `DVDResumeHelper`
+ * schedules its `PauseFlag = FALSE` store before vs after saving
+ * `OSDisableInterrupts()`'s return value into its saved register. All
+ * 3 are MWCC -O4 scheduling/instruction-selection choices across 2
+ * inlined `static` helpers, not a logic difference (every branch
+ * target and callee already confirmed correct) - not chased further
+ * this pass; the prologue-order and blrl-vs-bctrl differences in
+ * particular look like genuine compiler heuristics tied to this
+ * specific inlining shape, worth a fresh look if this cluster is
+ * revisited.
  */
 void __DVDPrepareResetAsync(DVDCBCallback callback) {
     BOOL enabled;

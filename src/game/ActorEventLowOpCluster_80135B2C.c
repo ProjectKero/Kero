@@ -94,6 +94,7 @@ void OpJumpOrTerminate(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80135C40
  * @note Size: 0x50
+ * @note Match: 100%
  *
  * A real "call" opcode: pushes `codeIndex + 3` (the return address -
  * this opcode's own codeIndex plus its 2 inline operand words plus 1,
@@ -101,10 +102,7 @@ void OpJumpOrTerminate(ActorEventRecord *dest) {
  * reads a 32-bit absolute jump target from those same 2 inline code
  * words and jumps to it (`codeIndex = target - 1`, again cancelling
  * the dispatcher's own trailing increment). Counterpart to
- * OpJumpOrTerminate's "return" above. NonMatching: 7 raw bytes
- * differ, a pure r4/r5 register-tiebreak in the final 32-bit-combine
- * (same class as OpPushImmediateWord above) - real logic 100%
- * confirmed.
+ * OpJumpOrTerminate's "return" above.
  */
 void OpCall(ActorEventRecord *dest) {
     s32 returnAddr;
@@ -117,8 +115,7 @@ void OpCall(ActorEventRecord *dest) {
     dest->argSlots[dest->argSlotIndex] = returnAddr;
     lo = dest->codes[dest->codeIndex + 1];
     hi = dest->codes[dest->codeIndex + 2];
-    target = (u16) lo;
-    target |= hi << 16;
+    target = (u16) lo | (hi << 16);
     dest->codeIndex = target - 1;
 }
 
