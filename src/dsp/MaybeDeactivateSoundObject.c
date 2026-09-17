@@ -2,6 +2,7 @@
 #include "m2c_macros.h"
 #include "game/MaybeDeactivateSoundObject.h"
 #include "game/MaybeReleaseSoundObject.h"
+#include "game/fn_80113148.h"
 
 /* Same sound-object record/list layout as dsp/MaybeAllocateSoundObject.c's
  * own header comment (+0x0/+0x4 active/pending-list next/prev, +0x8 state
@@ -31,8 +32,6 @@ extern void *lbl_8029C5A4;
 extern void *lbl_8029C594;
 extern void *lbl_8029C59C;
 extern u8 lbl_80271530[0x1868 * 16];
-
-extern void fn_80113148(s32 arg0);
 
 /* Splices the node list at `obj`'s own +0xE64/+0xE68/+0xE6C field onto the
  * front of the global lbl_8029C594 freelist, then clears that field. Each

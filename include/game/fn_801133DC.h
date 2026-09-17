@@ -3,9 +3,10 @@
 
 #include <dolphin/types.h>
 
-/* Still unclaimed (no .c definition yet). Confirmed 1-arg (ctx) via game/
- * fn_801101C0.c's own disasm audit (`mr r3,r31` immediately before the
- * `bl`). */
+/* Confirmed 1-arg (ctx) via game/fn_801101C0.c's own disasm audit
+ * (`mr r3,r31` immediately before the `bl`). See game/
+ * SlotResourceClaimCluster_80113368.c's own doc comment for the real
+ * claim-table body. */
 void fn_801133DC(void *ctx);
 
 #endif

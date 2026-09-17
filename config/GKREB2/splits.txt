@@ -3294,6 +3294,18 @@ game/MaybeFindOrReclaimSlotRecordSlot.c:
 game/SlotPriorityListCluster_80112898.c:
 	.text       start:0x80112898 end:0x80113148
 
+game/fn_80113148.c:
+	.text       start:0x80113148 end:0x8011320C
+
+game/fn_8011320C.c:
+	.text       start:0x8011320C end:0x80113368
+
+game/SlotResourceClaimCluster_80113368.c:
+	.text       start:0x80113368 end:0x801134A4
+
+game/fn_801134A4.c:
+	.text       start:0x801134A4 end:0x801135E8
+
 game/ScaleU16ToInt.c:
 	.text       start:0x801135E8 end:0x80113624
 

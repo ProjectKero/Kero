@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/SlotRecordFreeListCluster_80111BEC.h"
+#include "game/fn_80113430.h"
 
 /**
  * @file
@@ -62,8 +63,6 @@ extern u8 lbl_8028AEB0[0xF00];
 extern void *lbl_8029C660;
 extern void *lbl_8029C664;
 extern s32 lbl_8029C668;
-
-extern void fn_80113430(void *ctx, s32 selfIndex);
 
 void fn_80111BEC(void) {
     u8 count = M2C_FIELD(lbl_8027DBB0, u8 *, 0x210);

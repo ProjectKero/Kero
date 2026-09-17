@@ -40,11 +40,16 @@ python tools/elfutil.py rawdiff build/GKREB2/obj/<path>.o build/GKREB2/src/<path
 - [ ] If a function is still named `fn_XXXXXXXX` but its doc comment (or
   the `configure.py` comment you're about to write) confidently describes
   concrete behavior - not hedged with "unclear"/"unconfirmed"/"no caller
-  found yet" - rename it now (`tools/elfutil.py rename`, `Maybe`-prefixed
-  per `maybe_naming_convention`) instead of leaving the placeholder name
-  and parking the explanation in prose. A long confident description
-  attached to an `fn_` name is the signal to rename, not a substitute for
-  it - see `rename_once_confirmed_dont_just_comment` memory.
+  found yet" - rename it now (`tools/elfutil.py rename`) instead of
+  leaving the placeholder name and parking the explanation in prose. A
+  long confident description attached to an `fn_` name is the signal to
+  rename, not a substitute for it - see
+  `rename_once_confirmed_dont_just_comment` memory. **`Maybe`-prefix
+  only at genuine ~50% confidence** (real uncertainty about what the
+  function is FOR, not just "can't prove the original dev's exact name")
+  - at ~85%+ confidence, drop the prefix and use a plain descriptive
+  name. Per `maybe_naming_convention`: don't reach for `Maybe` as a
+  reflexive hedge once you're actually confident.
 - [ ] `configure.py`'s `Object(...)` flag for the file matches what you
   actually verified (`Matching` only once every function in that file is
   a real 100%).
