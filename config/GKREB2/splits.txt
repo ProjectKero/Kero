@@ -3285,6 +3285,15 @@ game/fn_80112098.c:
 game/fn_8011219C.c:
 	.text       start:0x8011219C end:0x801121EC
 
+game/fn_801121EC.c:
+	.text       start:0x801121EC end:0x80112438
+
+game/fn_80112438.c:
+	.text       start:0x80112438 end:0x80112898
+
+game/SlotPriorityListCluster_80112898.c:
+	.text       start:0x80112898 end:0x80113148
+
 game/ScaleU16ToInt.c:
 	.text       start:0x801135E8 end:0x80113624
 

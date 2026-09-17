@@ -16,11 +16,17 @@
  * "current timestamp" 64-bit counter (`lbl_8029C648`/`lbl_8029C64C`).
  *
  * fn_80111C54 builds a singly-linked freelist of fixed-size (0x10-byte)
- * nodes over the whole `lbl_8028AEB0` buffer (0xF00 bytes / 0x10 =
- * 0xF0 = 240 nodes) - `lbl_8029C660` is the freelist head, `lbl_8029C668`/
- * `lbl_8029C664` a count/tail. MWCC unrolled the real source loop 8x;
- * reproduced here as a plain loop (NOT expected to match the unrolled
- * shape byte-for-byte).
+ * nodes over only the FIRST 0x800 bytes of the `lbl_8028AEB0` buffer (128
+ * nodes, NOT sizeof(buffer)/0x10 - the buffer's real total size, 0xF00,
+ * also hosts the unrelated priority-tracking tables game/fn_801121EC.c's
+ * own doc comment documents at [0x800,0xF00); confirmed via this
+ * function's own ground-truth disasm: `mtctr` loads 0x10 (16), the loop
+ * body is unrolled 8x, so 16*8=128 real iterations, not 240 - previously
+ * mis-derived from sizeof(lbl_8028AEB0)/0x10 before that later cluster's
+ * own disasm cross-check exposed the real bound) - `lbl_8029C660` is the
+ * freelist head, `lbl_8029C668`/`lbl_8029C664` a count/tail. MWCC
+ * unrolled the real source loop 8x; reproduced here as a plain loop (NOT
+ * expected to match the unrolled shape byte-for-byte).
  *
  * fn_80111D34 detaches a slot record's linked entries: if its own +0xF4
  * "self index" is valid, forwards (ctx, ctx+0xF4) to fn_80113430 (still
@@ -77,7 +83,9 @@ void fn_80111BEC(void) {
 }
 
 void fn_80111C54(void) {
-    enum { NODE_SIZE = 0x10, NODE_COUNT = sizeof(lbl_8028AEB0) / NODE_SIZE };
+    /* Real bound is 128 (0x800 bytes), NOT sizeof(lbl_8028AEB0)/NODE_SIZE
+     * (240) - see this file's own doc comment. */
+    enum { NODE_SIZE = 0x10, NODE_COUNT = 0x800 / NODE_SIZE };
     void *prev = NULL;
     s32 i;
 

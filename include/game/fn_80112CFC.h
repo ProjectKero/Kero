@@ -1,0 +1,13 @@
+#ifndef GAME_FN_80112CFC
+#define GAME_FN_80112CFC
+
+#include <dolphin/types.h>
+
+/* Real 1-arg signature ground-truth-confirmed via this function's own
+ * sole real caller (0x8010b0d8, in a still-unclaimed gap): `lwz
+ * r3,0x4c(r31); bl fn_80112cfc` - r3 freshly loaded immediately before
+ * the call, no narrowing. Same 16-bit -1 sentinel-skip convention as
+ * fn_80111D34/fn_801117B4 (a no-op when `index` is the sentinel). */
+void fn_80112CFC(s32 index);
+
+#endif
