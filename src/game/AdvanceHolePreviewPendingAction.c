@@ -35,8 +35,12 @@ extern s32 g_gameStateFlags;
  * to file scope so both real callers can share the one true symbol). */
 extern void *lbl_80167B98[32];
 
-/* AdvanceHolePreviewPendingAction (was fn_800C5E5C, real address
- * 0x800C5E5C, size 0x224) - the "not ready yet" one-shot deferred-action
+/**
+ * @note Address: 0x800C5E5C
+ * @note Size: 0x224
+ * @note Match: 98.92%
+ *
+ * AdvanceHolePreviewPendingAction (was fn_800C5E5C) - the "not ready yet" one-shot deferred-action
  * state machine MaybeUpdateHolePreviewState (game/MaybeUpdateHolePreviewState.c)
  * runs once per catch-up tick while state->pendingAction is nonzero,
  * instead of the normal per-frame draw path.

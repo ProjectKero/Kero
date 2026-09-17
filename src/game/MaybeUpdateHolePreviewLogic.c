@@ -27,8 +27,14 @@ extern f32 lbl_8029EF84; /* 10.0 - deterministic re-arm: 10*rnd+15 */
 extern f32 lbl_8029EF88; /* 2.0 */
 extern f32 lbl_8029EF8C; /* 4.0 - random re-arm: 4*rnd+2 */
 
-/* See game/HolePreviewState.h for the full writeup of this function's real
- * mode-dispatch/timer/fade mechanism (was fn_800C6080). */
+/**
+ * @note Address: 0x800C6080
+ * @note Size: 0x438
+ * @note Match: 91.05%
+ *
+ * See game/HolePreviewState.h for the full writeup of this function's real
+ * mode-dispatch/timer/fade mechanism (was fn_800C6080).
+ */
 void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
     s32 tick;
     PadSlot *pad0;
