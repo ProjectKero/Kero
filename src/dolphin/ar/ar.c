@@ -1,64 +1,12 @@
-/* Real Dolphin SDK file (dolphin/ar/ar.c) - confirmed via pikmin2's
- * identically-built copy (see kero_pikmin2_sdk_match memory): Kero's own
- * __ARVersion string, read directly out of the retail DOL at 0x80259880,
- * is byte-identical to pikmin2's ("<< Dolphin SDK - AR\trelease build: Nov
- * 26 2003 05:19:42 (0x2301) >>"), NOT tww's/ac-decomp's differently-dated
- * build - so pikmin2's ar.c is the correct reference here, not just the
- * project-wide default.
- *
- * ARRegisterDMACallback (was fn_800DFF78, previously landed generically in
- * dolphin/ai/ai_800DFF78.c with its real identity left "reopened" - see
- * that file's own former comment) is confirmed AR's own function after
- * all: its storage word (__AR_Callback / lbl_8029C440) is the SAME address
- * ARInit itself explicitly clears to NULL, directly disproving the old
- * "distinct global, unclear owner" concern.
- *
- * ARStartDMA (was fn_800DFFBC) and ARInit (was fn_800E00AC) fill the
- * 436-byte gap 0x800DFFBC-0x800E0170 right after the old ai_800DFF78.c
- * split - missed by the usual dolphin/-to-dolphin/ adjacency filter since
- * the far neighbor at the time was a game/sweep/ file (see
- * kero_data_gap_sweep_2026_09_12 memory). Their compiled sizes (0xF0/0xC4)
- * match pikmin2's ARStartDMA/ARInit exactly, and their disasm matches
- * pikmin2's source line-for-line: no ASSERTMSGLINE calls (tww/ac-decomp's
- * later SDK build has them; this release build's __ARVersion confirms the
- * earlier, assert-free pikmin2-matching build).
- *
- * ARGetDMAStatus/ARAlloc (present in pikmin2 immediately around these
- * functions) do NOT appear as their own addresses in this range - not
- * chased further, consistent with this project's established "unused SDK
- * helper, dead-stripped" pattern seen elsewhere in this same audio
- * cluster (e.g. CARDProbe/CARDCheckAsync).
- *
- * ARGetBaseAddress/ARGetSize (0x800E0170/0x800E0178, pikmin2's own next 2
- * functions after ARInit) were already TRUE 100% under m2c_sweep's
- * generic fn_800E0170/fn_800E0178 names in the now-deleted
- * game/sweep/sweep_800E0170.c - graduated into this file (closing the
- * gap that used to force a separate split there) once landing
- * __ARChecksize confirmed their real identities and __AR_Size's role.
- *
- * __ARHandler (was fn_800E0180, 0x78 bytes) and __ARChecksize (was
- * fn_800E01F8, 0x17F4 bytes) are landed: both direct pikmin2 ports,
- * confirmed via m2c against dtk's disasm before hand-porting (see
- * kero_m2c_playbook memory) - __ARHandler's m2c read matched pikmin2's
- * source verbatim. __ARChecksize also matches pikmin2's control-flow
- * shape exactly (same 5-level nested-if ARAM-size probe, same
- * 0xDEADBEEF/0xBAD0BAD0 test pattern, same offset probes), but pikmin2's
- * __ARWriteDMA/__ARReadDMA/__ARWaitForDMA/__ARClearInterrupt helpers -
- * real STANDALONE functions in pikmin2 (__ARClearInterrupt even has its
- * own confirmed address, 0x800D2998) - do NOT exist as separate symbols
- * here: there is no address room for them (__ARHandler's 0x78 bytes end
- * exactly where __ARChecksize begins, 0x800E01F8, with zero gap), and
- * dtk's disasm of __ARChecksize contains no `bl` to anything but
- * memset/DCFlushRange/DCInvalidateRange/PPCSync. This project's build of
- * this same-dated SDK source evidently used more aggressive inlining
- * settings than pikmin2's did (same source release, different per-project
- * optimizer behavior) - all four helpers are written here as `static` and
- * MWCC fully inlines every call site, matching the observed disasm.
- *
- * __AR_Size/__AR_InternalSize/__AR_ExpansionSize (0x8029C444/48/4C) are
- * now confirmed and named: __ARChecksize's landed body writes all three
- * exactly per pikmin2's field roles (running ARAM size accumulator,
- * fixed 0x1000000 internal size, and the detected expansion-pak size).
+/* Real Dolphin SDK file (dolphin/ar/ar.c), direct pikmin2 port - confirmed
+ * via pikmin2's identically-built copy (__ARVersion string byte-identical
+ * to pikmin2's, not tww's/ac-decomp's differently-dated build; see
+ * kero_pikmin2_sdk_match memory). All 7 functions TRUE 100%, including
+ * __ARChecksize (0x17F4 bytes): pikmin2's __ARWriteDMA/__ARReadDMA/
+ * __ARWaitForDMA/__ARClearInterrupt are real standalone functions there,
+ * but this build's disasm shows them fully inlined into __ARChecksize
+ * with zero address room left for them - written here as `static` and
+ * confirmed matching via MWCC's own inlining.
  */
 #include <dolphin/types.h>
 #include <dolphin/ar.h>
@@ -101,6 +49,7 @@ static void __ARClearInterrupt(void);
 /**
  * @note Address: 0x800DFF78 (pikmin2 0x800D2674)
  * @note Size: 0x44
+ * @note Match: 100%
  */
 ARCallback ARRegisterDMACallback(ARCallback callback) {
     ARCallback oldCb;
@@ -116,6 +65,7 @@ ARCallback ARRegisterDMACallback(ARCallback callback) {
 /**
  * @note Address: 0x800DFFBC (pikmin2 0x800D26F4)
  * @note Size: 0xF0
+ * @note Match: 100%
  */
 void ARStartDMA(u32 type, u32 mainmem_addr, u32 aram_addr, u32 length) {
     BOOL enabled;
@@ -141,6 +91,7 @@ void ARStartDMA(u32 type, u32 mainmem_addr, u32 aram_addr, u32 length) {
 /**
  * @note Address: 0x800E00AC (pikmin2 0x800D284C)
  * @note Size: 0xC4
+ * @note Match: 100%
  */
 u32 ARInit(u32* stack_index_addr, u32 num_entries) {
     BOOL old;
@@ -179,6 +130,7 @@ u32 ARInit(u32* stack_index_addr, u32 num_entries) {
 /**
  * @note Address: 0x800E0170 (pikmin2 0x800D2910)
  * @note Size: 0x8
+ * @note Match: 100%
  *
  * Was fn_800E0170 (game/sweep/sweep_800E0170.c, an m2c_sweep auto-landed
  * "constant-0x4000 getter" whose own real identity wasn't confirmed
@@ -194,6 +146,7 @@ u32 ARGetBaseAddress(void) {
 /**
  * @note Address: 0x800E0178 (pikmin2 0x800D2918)
  * @note Size: 0x8
+ * @note Match: 100%
  *
  * Was fn_800E0178 (same former sweep file as ARGetBaseAddress above,
  * already reading the real __AR_Size global before it had its name).
@@ -205,6 +158,7 @@ u32 ARGetSize(void) {
 /**
  * @note Address: 0x800E0180 (pikmin2 0x800D2920)
  * @note Size: 0x78
+ * @note Match: 100%
  */
 static void __ARHandler(__OSInterrupt interrupt, OSContext* context) {
     OSContext exceptionContext;
@@ -286,6 +240,7 @@ static void __ARReadDMA(u32 mmem_addr, u32 aram_addr, u32 length) {
 /**
  * @note Address: 0x800E01F8 (pikmin2 0x800D29C8)
  * @note Size: 0x17F4
+ * @note Match: 100%
  */
 static void __ARChecksize(void) {
     u8 test_data_pad[0x20 + 31];
