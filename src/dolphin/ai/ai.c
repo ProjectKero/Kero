@@ -346,10 +346,9 @@ void AISetStreamTrigger(u32 trigger) {
 /**
  * @note Address: 0x800DFAA8
  * @note Size: 0x16C
+ * @note Match: 100%
  *
- * Real verbatim port of pikmin2's own AIInit - confirmed via disasm
- * cross-check (exact 0x16C-byte size match, same 5-constant
- * OSNanosecondsToTicks initialization and interrupt-handler wiring).
+ * Real verbatim port of pikmin2's own AIInit.
  */
 void AIInit(u8 *stack) {
     if (__AI_init_flag == TRUE) {
@@ -376,9 +375,9 @@ void AIInit(u8 *stack) {
     __CallbackStack = stack;
 
     __OSSetInterruptHandler(5, __AIDHandler);
-    __OSUnmaskInterrupts(OS_INTERRUPTMASK_DSP_AI);
+    __OSUnmaskInterrupts(0x04000000);
     __OSSetInterruptHandler(8, __AISHandler);
-    __OSUnmaskInterrupts(OS_INTERRUPTMASK_AI);
+    __OSUnmaskInterrupts(0x00800000);
 
     __AI_init_flag = TRUE;
 }
