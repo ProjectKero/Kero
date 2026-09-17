@@ -3517,8 +3517,23 @@ game/ForwardSimpleEvent3.c:
 game/SoundResample.c:
 	.text       start:0x8011FA84 end:0x801202C4
 
+game/fn_801202C4.c:
+	.text       start:0x801202C4 end:0x80120508
+
 dolphin/sweep/sweep_80120508.c:
 	.text       start:0x80120508 end:0x8012054C
+
+game/fn_8012054C.c:
+	.text       start:0x8012054C end:0x801207A4
+
+game/fn_80120B60.c:
+	.text       start:0x80120B60 end:0x80120D40
+
+game/fn_80121054.c:
+	.text       start:0x80121054 end:0x801210A8
+
+game/fn_801212F4.c:
+	.text       start:0x801212F4 end:0x80121400
 
 game/fn_80121400.c:
 	.text       start:0x80121400 end:0x80122E88

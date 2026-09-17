@@ -11,7 +11,7 @@
 #endif
 
 extern u8 lbl_80297460[0x118]; /* real definition: game/PersistentGameState.c; this function also reads past its nominal end, see doc comment below */
-extern void *lbl_8029C850;     /* .sbss:0x8029C850, size 0x4 */
+extern void *g_soundCmdParseState;     /* .sbss:0x8029C850, size 0x4 */
 extern s32 lbl_8029C800;       /* .sbss:0x8029C800, size 0x20 (only word 0 touched here) */
 extern s32 lbl_8029C820;       /* .sbss:0x8029C820, size 0x20 (only word 0 touched here) */
 extern void *lbl_8029C840;     /* .sbss:0x8029C840, size 0x4 */
@@ -28,7 +28,7 @@ extern f32 lbl_8029FD38;       /* .sdata2:0x8029FD38 */
 /* Sibling of game/fn_80121400.c - same per-voice audio/DSP mix-transform
  * step (6-channel quantize + 8-point butterfly transform per voice, then
  * a 3-region LCStoreData DMA to ARAM after the voice loop), operating on
- * the SAME lbl_8029C850/lbl_80297460 state; real mnemonic-sequence
+ * the SAME g_soundCmdParseState/lbl_80297460 state; real mnemonic-sequence
  * comparison against fn_80121400 shows ~99% identity, consistent with
  * either 3 copies of one shared static helper each independently inlined,
  * or genuine per-copy source duplication (both are attested patterns in
@@ -75,27 +75,27 @@ ASM void fn_80122E88(void)
     lfs f31, lbl_8029FD38(r0)
     b L_8012486C
 L_80122EDC:
-    lwz r3, lbl_8029C850(r0)
+    lwz r3, g_soundCmdParseState(r0)
     lwz r4, 0x118(r31)
     bl fn_801263C0
-    lwz r3, lbl_8029C850(r0)
+    lwz r3, g_soundCmdParseState(r0)
     lwz r4, 0x11c(r31)
     bl fn_801263C0
-    lwz r3, lbl_8029C850(r0)
+    lwz r3, g_soundCmdParseState(r0)
     lwz r4, 0x120(r31)
     bl fn_801263C0
-    lwz r3, lbl_8029C850(r0)
+    lwz r3, g_soundCmdParseState(r0)
     lwz r4, 0x124(r31)
     bl fn_801263C0
-    lwz r3, lbl_8029C850(r0)
+    lwz r3, g_soundCmdParseState(r0)
     lwz r4, 0x128(r31)
     bl fn_80126A3C
-    lwz r3, lbl_8029C850(r0)
+    lwz r3, g_soundCmdParseState(r0)
     lwz r4, 0x12c(r31)
     bl fn_801270E4
     lwz r3, 0x10c(r31)
     li r0, 0x280
-    lwz r4, lbl_8029C850(r0)
+    lwz r4, g_soundCmdParseState(r0)
     subi r9, r31, 0x8
     stw r3, lbl_8029C800(r0)
     clrlslwi r3, r30, 24, 4
@@ -1173,7 +1173,7 @@ L_80123E20:
     psq_st f2, 0x8(r4), 0, 6
     lwz r4, 0x110(r31)
     li r0, 0x140
-    lwz r5, lbl_8029C850(r0)
+    lwz r5, g_soundCmdParseState(r0)
     stw r4, lbl_8029C800(r0)
     srwi r3, r3, 1
     subi r9, r31, 0x8
@@ -1448,7 +1448,7 @@ L_80124254:
     psq_st f3, 0x0(r4), 0, 6
     psq_st f2, 0x8(r4), 0, 6
     lwz r0, 0x114(r31)
-    lwz r4, lbl_8029C850(r0)
+    lwz r4, g_soundCmdParseState(r0)
     subi r8, r31, 0x8
     stw r0, lbl_8029C800(r0)
     lbz r0, 0x68c(r4)
@@ -1720,43 +1720,43 @@ L_8012467C:
     ps_sub f2, f13, f10
     psq_st f3, 0x0(r3), 0, 6
     psq_st f2, 0x8(r3), 0, 6
-    lwz r4, lbl_8029C850(r0)
+    lwz r4, g_soundCmdParseState(r0)
     lbz r0, 0x6a9(r4)
     cmplwi r0, 0x0
     beq L_80124868
     lhz r3, 0x6ac(r4)
     subi r0, r3, 0x1
     sth r0, 0x6ac(r4)
-    lwz r3, lbl_8029C850(r0)
+    lwz r3, g_soundCmdParseState(r0)
     lhz r0, 0x6ac(r3)
     cmplwi r0, 0x0
     bne L_80124868
     lhz r0, 0x6aa(r3)
     sth r0, 0x6ac(r3)
-    lwz r4, lbl_8029C850(r0)
+    lwz r4, g_soundCmdParseState(r0)
     lwz r3, 0x6a4(r4)
     addi r0, r3, 0x6
     clrrwi r3, r0, 3
     addi r0, r3, 0x1
     stw r0, 0x6a4(r4)
-    lwz r3, lbl_8029C850(r0)
+    lwz r3, g_soundCmdParseState(r0)
     lwz r0, 0x6a4(r3)
     cmplwi r0, 0x20
     ble L_8012484C
     li r0, 0x21
     stw r0, 0x6a4(r3)
 L_8012484C:
-    lwz r3, lbl_8029C850(r0)
+    lwz r3, g_soundCmdParseState(r0)
     li r0, 0x0
     sth r0, 0x684(r3)
-    lwz r3, lbl_8029C850(r0)
+    lwz r3, g_soundCmdParseState(r0)
     sth r0, 0x68a(r3)
-    lwz r3, lbl_8029C850(r0)
+    lwz r3, g_soundCmdParseState(r0)
     sth r0, 0x690(r3)
 L_80124868:
     addi r30, r30, 0x1
 L_8012486C:
-    lwz r3, lbl_8029C850(r0)
+    lwz r3, g_soundCmdParseState(r0)
     clrlwi r4, r30, 24
     lhz r0, 0x696(r3)
     cmpw r4, r0
@@ -1765,25 +1765,25 @@ L_8012486C:
     li r5, 0x2800
     lwz r4, 0x10c(r31)
     bl LCStoreData
-    lwz r3, lbl_8029C850(r0)
+    lwz r3, g_soundCmdParseState(r0)
     li r5, 0xa00
     lwz r4, 0x110(r31)
     lwz r3, 0x6b4(r3)
     bl LCStoreData
-    lwz r3, lbl_8029C850(r0)
+    lwz r3, g_soundCmdParseState(r0)
     li r5, 0xa00
     lwz r4, 0x114(r31)
     lwz r3, 0x6b8(r3)
     bl LCStoreData
-    lwz r4, lbl_8029C850(r0)
+    lwz r4, g_soundCmdParseState(r0)
     lwz r3, 0x6b0(r4)
     addi r0, r3, 0x2800
     stw r0, 0x6b0(r4)
-    lwz r4, lbl_8029C850(r0)
+    lwz r4, g_soundCmdParseState(r0)
     lwz r3, 0x6b4(r4)
     addi r0, r3, 0xa00
     stw r0, 0x6b4(r4)
-    lwz r4, lbl_8029C850(r0)
+    lwz r4, g_soundCmdParseState(r0)
     lwz r3, 0x6b8(r4)
     addi r0, r3, 0xa00
     stw r0, 0x6b8(r4)
