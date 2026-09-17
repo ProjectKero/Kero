@@ -6,6 +6,7 @@ extern u8 lbl_80263F10[0x238]; /* real 0x38-byte-stride record array, see game/D
 /**
  * @note Address: 0x8007D644
  * @note Size: 0x58
+ * @note Match: 96.14%
  *
  * First-time decompile of a previously fully-unclaimed gap. Real
  * signature confirmed via game/ActorEventHandlerCluster_8002D488.c's

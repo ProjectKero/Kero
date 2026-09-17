@@ -26,6 +26,7 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
 /**
  * @note Address: 0x800B6D94
  * @note Size: 0x24C
+ * @note Match: 82.29%
  *
  * A point-vs-node shape test, same family as game/TestVerticalProbeVsCollisionNode.c/
  * game/ResolveActorSweepCollision.c (`node`'s own flags @0x10, shapeIndex @0x14,

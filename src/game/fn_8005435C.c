@@ -30,6 +30,7 @@ extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-s
 /**
  * @note Address: 0x8005435C
  * @note Size: 0xCB4
+ * @note Match: 91.17%
  *
  * Real slot pointer `slot = *(void **) (ctx + 0x74)` (same ctx+0x74
  * pattern as game/RenderSlotMotion.c/game/RenderSlotFlags.c). Binds a

@@ -16,6 +16,7 @@ extern f32 lbl_8029ED5C;
 /**
  * @note Address: 0x800B7B4C
  * @note Size: 0xC8
+ * @note Match: 91.40%
  *
  * Adjacent to the previously-unclaimed 33-function cluster (just past its
  * originally-scoped end at 0x800B7B3C) - direct dependency of

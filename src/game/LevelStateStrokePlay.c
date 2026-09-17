@@ -41,6 +41,7 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 
 /**
  * @note Address: 0x800945BC
  * @note Size: 0x514
+ * @note Match: 72.45%
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `init` - a near-verbatim
  * sibling of game/LevelStateAttractMode.c's own MaybeInitLevelStateAttractMode

@@ -138,6 +138,7 @@ extern void fn_800224DC(s32 self, s32 index);
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
+ * @note Match: 59.57%
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on

@@ -12,6 +12,7 @@ extern const f32 kDegToRadAngle0x58;
 /**
  * @note Address: 0x80037184
  * @note Size: 0x80
+ * @note Match: 75%
  *
  * First-time decompile of a previously fully-unclaimed gap, address-
  * contiguous with the already-landed game/SetActorSubStateAnglesAt0x58.c

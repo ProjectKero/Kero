@@ -61,6 +61,7 @@ extern s32 MaybeGetLanguage(void);
 /**
  * @note Address: 0x8009F32C
  * @note Size: 0x2A0
+ * @note Match: 91.99%
  *
  * GAME_STATE_SAVE_SCREEN (10)'s real per-frame update handler - see
  * game/GameStates.c's own dispatch table. Real signature is

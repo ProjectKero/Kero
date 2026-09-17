@@ -13,6 +13,7 @@ extern const f32 kSegmentIntersectEpsilon;
 /**
  * @note Address: 0x800B66E0
  * @note Size: 0x32C
+ * @note Match: 43.08%
  *
  * Tests a segment (`record`'s own cached `self`/`other` positions,
  * `posA`/`posB` - see game/ResolveActorSweepCollision.c's own doc

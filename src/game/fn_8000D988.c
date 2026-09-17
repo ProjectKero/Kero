@@ -20,6 +20,7 @@ extern f32 lbl_8029C9F0; /* line-3 y */
 /**
  * @note Address: 0x8000D988
  * @note Size: 0xE4
+ * @note Match: 85.18%
  *
  * Called once per frame from `UpdateLevelState` as `fn_8000D988(ctx[
  * 0x861B], (s8) ctx[0x861A])`. A no-op unless `b >= 0`. Formats a

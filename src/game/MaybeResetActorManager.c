@@ -57,6 +57,7 @@ extern f32 lbl_8029ED00;
 /**
  * @note Address: 0x800AD6DC
  * @note Size: 0x21C
+ * @note Match: 66.49%
  *
  * Called `fn_800AD6DC(g_actorManager)` from every top-level game state's
  * own exit routine (LevelStateExit.c, LevelState.c, PicwickState.c,

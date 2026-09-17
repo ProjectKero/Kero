@@ -19,6 +19,7 @@ extern f32 lbl_8029ED70; /* Y-band padding constant, unconfirmed real value */
 /**
  * @note Address: 0x800B4D38
  * @note Size: 0x314
+ * @note Match: 19.16%
  *
  * Sweep-vs-quad-footprint collision resolve, the 3rd of the shape tests
  * game/ResolveActorSweepCollision.c's driver dispatches into (siblings:

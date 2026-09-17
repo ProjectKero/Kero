@@ -10,6 +10,7 @@ extern u8 lbl_80263D90[0x18]; /* real config-state blob - see game/GetConfigStat
 /**
  * @note Address: 0x80066D40
  * @note Size: 0xD8
+ * @note Match: 89.07%
  *
  * Called once per frame from `UpdateLevelState` as `fn_80066D40(0, 1,
  * g_levelData)` whenever no message is pending. `a` (r3) is dead - real

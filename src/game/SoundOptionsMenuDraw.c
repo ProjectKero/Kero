@@ -98,6 +98,7 @@ extern f32 g_menuCursorScaleMax; /* shared "highlighted" animation target, see g
 /**
  * @note Address: 0x80022DEC
  * @note Size: 0x718
+ * @note Match: 77.24%
  *
  * Real Options-menu DRAW routine, paired with the already-landed input
  * handler MaybeUpdateSoundOptionsMenu (game/OptionsMenu.c - see that

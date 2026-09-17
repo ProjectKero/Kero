@@ -5,6 +5,7 @@ extern f32 lbl_8029E6D8;
 /**
  * @note Address: 0x8008A840
  * @note Size: 0x74
+ * @note Match: 86.21%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly,
  * including the real 2-argument call to fn_80140A30 - f2 is loaded

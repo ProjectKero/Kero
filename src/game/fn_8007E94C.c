@@ -29,6 +29,7 @@ extern f32 lbl_8029E48C;
 /**
  * @note Address: 0x8007E94C
  * @note Size: 0xBF8
+ * @note Match: 80.8%
  *
  * Real sibling of game/MaybeDrawVsSetupWizard.c's own MaybeDrawVsSetupWizard
  * (called there as `fn_8007E94C(a)`, same wizard record `a`/`w` - see that

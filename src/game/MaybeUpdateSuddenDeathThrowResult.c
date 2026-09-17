@@ -20,6 +20,7 @@ extern f32 lbl_8029DEEC, lbl_8029DEF0, lbl_8029DEF4, lbl_8029DEF8, lbl_8029DEFC;
 /**
  * @note Address: 0x80069BE0
  * @note Size: 0x1494
+ * @note Match: 74.23%
  *
  * Attract Mode's slot-7 per-"kind" sub-state handler (see
  * game/sweep_data/sweep_data_8016A5F8.c's own `lbl_8016E77C` table

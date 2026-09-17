@@ -8,6 +8,7 @@ extern s16 lbl_8029C070; /* see game/LogoState.c's own declaration - "pending st
 /**
  * @note Address: 0x80095B94
  * @note Size: 0x68
+ * @note Match: 84.42%
  *
  * `lbl_8016E77C[4]` - Attract Mode's own dispatch-table slot 4, called as
  * `(ctx, pad, dt)` like every sibling entry (see game/LevelStateUpdateAttractMode.c's

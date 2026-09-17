@@ -28,6 +28,7 @@ typedef struct KeyLinkNode {
 /**
  * @note Address: 0x8013B968
  * @note Size: 0x114
+ * @note Match: 77.19%
  *
  * Insert counterpart of game/fn_8013B4D0.c's lookup, into the same
  * mgrSub+8 string-keyed hash table game/fn_8013B860.c's sibling

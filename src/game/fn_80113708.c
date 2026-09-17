@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x80113708
  * @note Size: 0x58
+ * @note Match: 90.64%
  *
  * NonMatching, accepted - same known-limitation class as
  * game/FloatSplitUtil.c's own documented residual (see that file's

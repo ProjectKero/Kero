@@ -34,6 +34,7 @@ extern u8 *lbl_8029C040;   /* "who just leveled up an unlock" descriptor, real s
 /**
  * @note Address: 0x800712F0
  * @note Size: 0x48C
+ * @note Match: 99.88%
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `exit` - real post-round REWARD/
  * UNLOCK bookkeeping (course-completion counters, sound-test/gallery

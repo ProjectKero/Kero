@@ -7,6 +7,7 @@ extern u8 lbl_80263DA8[0x10];
 /**
  * @note Address: 0x8006E1CC
  * @note Size: 0xBC
+ * @note Match: 88.72%
  *
  * Called as `fn_8006E1CC(0, 1, ctx)` right after `fn_80066D40(0, 1, ctx)`
  * from all 3 mode-specific per-frame updates (LevelStateUpdate.c/

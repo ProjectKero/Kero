@@ -13,6 +13,7 @@ extern f32 lbl_8029C8D8; /* confirmed 0.0f constant, .sdata2:0x8029C8D8 - same
 /**
  * @note Address: 0x800085E0
  * @note Size: 0x104
+ * @note Match: 96.62%
  *
  * UPDATED 2026-09-10: the top-of-file "1/260 bytes differ, SDA
  * displacement" claim above was stale/inaccurate - a fresh rawdiff

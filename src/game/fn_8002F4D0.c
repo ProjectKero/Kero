@@ -7,6 +7,7 @@ extern f32 lbl_8029D014;
 /**
  * @note Address: 0x8002F4D0
  * @note Size: 0x68
+ * @note Match: 81.92%
  *
  * First-time decompile of a previously fully-unclaimed gap, same
  * AllocActor(8, initData, -1) shape as the already-landed

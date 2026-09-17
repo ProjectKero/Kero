@@ -8,6 +8,7 @@
 /**
  * @note Address: 0x8012BF64
  * @note Size: 0x21C
+ * @note Match: 61.46%
  *
  * `ctx`'s own +0x74 "anim" substruct fields confirmed this pass (all
  * struct/field names below are this pass's own naming, not retail's):

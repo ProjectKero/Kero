@@ -22,6 +22,7 @@ extern f32 lbl_8029ED20;
 /**
  * @note Address: 0x800ADFC4
  * @note Size: 0x1C0
+ * @note Match: 92.32%
  *
  * First-time decompile (m2c + hand-disasm). Address-contiguous gap
  * right after game/MaybeDrawActorMarkerGeometry.c, previously wrongly swept into

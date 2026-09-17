@@ -11,6 +11,7 @@ extern u8 lbl_8016D8C8[0x18];
 /**
  * @note Address: 0x800830A8
  * @note Size: 0x24
+ * @note Match: 94.78%
  *
  * First-time decompile of a previously fully-unclaimed gap. Copies
  * `a`'s own +0x38/+0x3c/+0x40 fields into the shared lbl_8016D8C8 blob's

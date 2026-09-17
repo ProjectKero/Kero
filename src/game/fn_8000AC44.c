@@ -64,6 +64,7 @@ extern f32 lbl_8029C980;
 /**
  * @note Address: 0x8000AC44
  * @note Size: 0xA34
+ * @note Match: 79.63%
  *
  * `lbl_80164760+0x14`'s own state 1 - Champion mode's real "AIM" phase:
  * the state that resets the throw-power meter and lets the active

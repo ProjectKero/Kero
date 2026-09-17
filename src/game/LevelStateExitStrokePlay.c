@@ -22,6 +22,7 @@ extern s32 lbl_8029C068;
 /**
  * @note Address: 0x800943F0
  * @note Size: 0x1CC
+ * @note Match: 94.42%
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `exit` - confirmed via
  * ground-truth disasm (build/GKREB2/asm/auto_01_800901FC_text.s,

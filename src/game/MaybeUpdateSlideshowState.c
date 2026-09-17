@@ -24,6 +24,7 @@ extern void Thunk_800BEC64(void); /* still-undecompiled */
 /**
  * @note Address: 0x80082AB4
  * @note Size: 0x1F8
+ * @note Match: 83.73%
  *
  * Update handler for game state 12 (slideshow) - real 1-arg signature
  * (s32 elapsedFrames), also used directly as this loop's own trip count

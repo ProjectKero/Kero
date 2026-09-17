@@ -9,6 +9,7 @@ extern void *lbl_8029C190;
 /**
  * @note Address: 0x800BC998
  * @note Size: 0xA0
+ * @note Match: 97.62%
  *
  * Per-frame driver for every currently-active record reachable via the
  * shared manager blob at lbl_8029C190 (see game/fn_800BC168.c's own top

@@ -45,6 +45,7 @@ typedef struct SaveSlotInitFields {
 /**
  * @note Address: 0x8009A9A8
  * @note Size: 0x94
+ * @note Match: 88.92%
  *
  * Confirmed via ground-truth disasm of the retail passthrough object
  * (build/GKREB2/obj/game/InitSoundEngineState.o). Boot-time save-slot

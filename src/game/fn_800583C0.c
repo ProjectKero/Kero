@@ -6,6 +6,7 @@ extern s32 fn_800583DC(void *a, void *b); /* see game/fn_800583DC.c - a position
 /**
  * @note Address: 0x800583C0
  * @note Size: 0x1C
+ * @note Match: 40.71%
  *
  * First-time decompile of a previously fully-unclaimed gap. Looks up an
  * entry in a table at `a[b + 0x1A]` (real table/field shape unconfirmed

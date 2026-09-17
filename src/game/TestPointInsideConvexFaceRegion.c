@@ -15,6 +15,7 @@ typedef struct {
 /**
  * @note Address: 0x800B76C8
  * @note Size: 0x148
+ * @note Match: 70.71%
  *
  * `b`'s own `+0x3c` field must fall strictly below `a->0x30 + a->0x3c`
  * and strictly below `a->0x24 + a->0x3c` (returns 0 immediately if

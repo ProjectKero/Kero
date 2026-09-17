@@ -29,6 +29,7 @@ extern PlanetNameRow lbl_8016977C[6]; /* 6 language rows, see that file's own wr
 /**
  * @note Address: 0x800451D4
  * @note Size: 0x6B8
+ * @note Match: 54.4%
  *
  * GAME_STATE_COURSE_SELECT (3)'s substep-7 handler (lbl_8016850C[3+7], one
  * of the real 10-entry per-frame substep table MaybeUpdateCourseSelectState

@@ -24,6 +24,7 @@ extern s32 lbl_8029C068;
 /**
  * @note Address: 0x8000CDA8
  * @note Size: 0x2A8
+ * @note Match: 91.13%
  *
  * Game state 2 (Champion mode)'s `exit`, called with no live arguments
  * read (matches the sibling `InitLevelState`'s own `void` signature).

@@ -33,6 +33,7 @@ extern const f32 kRsqrtNRCoeffs; /* real {3.0f, 0.5f} pair, see game/Vec3Normali
 /**
  * @note Address: 0x800B3F90
  * @note Size: 0x558
+ * @note Match: 48.19%
  *
  * A 4-way shape test dispatched on `node`'s own low 2 flag bits (`node->
  * 0x10 & 3`). `node` is the same AABB+position record family used

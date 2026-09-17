@@ -42,6 +42,7 @@ typedef struct {
 /**
  * @note Address: 0x8006B074
  * @note Size: 0xBDC
+ * @note Match: 91.54%
  *
  * Attract Mode's own per-frame "throw marker board" draw helper - called
  * from game/LevelStateUpdateAttractMode.c's own MaybeUpdateLevelStateAttractMode

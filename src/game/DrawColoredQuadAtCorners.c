@@ -6,6 +6,7 @@
 /**
  * @note Address: 0x800A4CAC
  * @note Size: 0x130
+ * @note Match: 95.07%
  *
  * Found while chasing game/fn_80065680.c's own undecompiled callees (was a
  * completely unclaimed function inside the same auto blob as game/

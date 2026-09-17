@@ -45,6 +45,7 @@ static inline f32 RsqrtNR3(register f32 x) {
 /**
  * @note Address: 0x800353D8
  * @note Size: 0x9C
+ * @note Match: 92.44%
  *
  * First-time decompile of a previously fully-unclaimed gap. A sibling
  * of the already-landed game/fn_80037184.c: computes a 2D delta

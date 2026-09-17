@@ -12,6 +12,7 @@ typedef struct {
 /**
  * @note Address: 0x801400A0
  * @note Size: 0x80
+ * @note Match: 93.75%
  *
  * Real body behind the overlay setup call documented on this function's
  * own header (game/SetScreenFadeOverlayThresholds.h) - only 6 of its confirmed 10

@@ -73,6 +73,7 @@ extern f32 lbl_8029C99C;
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
+ * @note Match: 74.26%
  *
  * Real level-state-machine helper - only runs its large body while
  * `arg0->2 == 0` (a "state just changed" gate); the trailing check

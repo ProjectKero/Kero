@@ -83,6 +83,7 @@ extern void fn_8013F764(f32 a, s8 b, f32 c, f32 d, f32 e, f32 f);
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
+ * @note Match: 69.67%
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (fn_80020134/fn_80020874/

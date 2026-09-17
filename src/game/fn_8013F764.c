@@ -5,6 +5,7 @@
 /**
  * @note Address: 0x8013F764
  * @note Size: 0x54
+ * @note Match: 76.86%
  *
  * Sibling of game/fn_8013F718.c: initializes channel `b` of the 4-entry
  * `a` array (each entry 0x24 bytes, `a`+b*0x24+4 is the entry's own

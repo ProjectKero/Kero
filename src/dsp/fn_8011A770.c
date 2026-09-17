@@ -39,6 +39,7 @@ extern f32 lbl_8029FC98;
 /**
  * @note Address: 0x8011A770
  * @note Size: 0x82C
+ * @note Match: 54.11%
  *
  * First-time decompile via m2c + ground-truth disasm cross-check.
  * Runs at most once every 4 calls (lbl_8029C6DC is a simple down-counter

@@ -38,6 +38,7 @@ extern f32 fn_801405CC(f32 x);
 /**
  * @note Address: 0x80142A94
  * @note Size: 0x178
+ * @note Match: 88.4%
  *
  * Spherical linear interpolation (SLERP) between two quaternions `fromQuat`
  * and `toQuat` (real 4-component `{x,y,z,w}` layout confirmed both from this

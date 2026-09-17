@@ -11,6 +11,7 @@ extern u8 lbl_802985C0[0x2180];  /* 4 StreamBuffer slots (0x860 each) - see game
 /**
  * @note Address: 0x8012EBD4
  * @note Size: 0xF0
+ * @note Match: 96.37%
  *
  * Opens a DVD audio stream exactly like game/fn_8012E70C.c's own slot-
  * finding/opening half (identical filename-format/free-slot-search/

@@ -30,6 +30,7 @@ extern void fn_80075838(void *ctx, s32 elapsedFrames, u8 *scratch); /* this stat
 /**
  * @note Address: 0x800749B0
  * @note Size: 0x2C8
+ * @note Match: 80.94%
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `update`. `ctx` is the scorecard
  * screen's own context blob (the file-scope `lbl_8029C0F0`, already

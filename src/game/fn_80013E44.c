@@ -59,6 +59,7 @@ extern s32 fn_8003E43C(void *a, void *b);
 /**
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
+ * @note Match: 38.76%
  *
  * Sibling of fn_80020134/fn_80020874/fn_8001A7B8 (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -

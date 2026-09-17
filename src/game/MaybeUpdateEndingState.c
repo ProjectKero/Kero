@@ -20,6 +20,7 @@ extern u8 lbl_80262AD8[]; /* shared render-slot record array (see include/game/C
 /**
  * @note Address: 0x8009F950
  * @note Size: 0x2BC
+ * @note Match: 33.63%
  *
  * Update handler for game state 18 (ending). Real 1-arg signature
  * (s32 elapsedFrames), forwarded straight into fn_8009FC0C(blob,

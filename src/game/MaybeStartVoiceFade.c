@@ -79,6 +79,7 @@ extern u32 lbl_8029C5D0;
 /**
  * @note Address: 0x801092D0
  * @note Size: 0x530
+ * @note Match: 0.89%
  *
  * Starts (or instantly applies) a volume/level fade on one or more voice-
  * fade slots of lbl_8027DDC4. `level` (masked to a byte, real range 0-127

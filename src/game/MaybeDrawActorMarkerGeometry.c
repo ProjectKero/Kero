@@ -43,6 +43,7 @@ static f32 PsAbs(register f32 x) {
 /**
  * @note Address: 0x800ADB64
  * @note Size: 0x460
+ * @note Match: 42.25%
  *
  * First-time decompile (m2c + hand-disasm). Address-contiguous gap
  * right after game/InitActorManager.c, previously wrongly swept into

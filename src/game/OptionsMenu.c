@@ -31,6 +31,7 @@ extern void Thunk_800CC608(s32 unused);
 /**
  * @note Address: 0x80023A8C
  * @note Size: 0x780
+ * @note Match: 72.16%
  *
  * Real Options-menu update handler - see this function's own declaration
  * in game/OptionsMenu.h for the full reachability/identification writeup.

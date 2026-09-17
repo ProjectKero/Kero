@@ -103,6 +103,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
 /**
  * @note Address: 0x8008BA30
  * @note Size: 0x4CC
+ * @note Match: 76.65%
  *
  * The Bottle Cap gallery screen's (game state 15, see game/BottleCapState.c)
  * top-level per-frame update+draw routine - called from

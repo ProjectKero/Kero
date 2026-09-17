@@ -7,6 +7,7 @@ extern u8 lbl_8027E604[0x100];
 /**
  * @note Address: 0x8010A154
  * @note Size: 0x84
+ * @note Match: 98.79%
  *
  * Sound-critical-section-guarded wrapper around fn_80108F34, passing its
  * own 4 arguments straight through plus a 5th byte pulled from the shared

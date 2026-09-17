@@ -5,6 +5,7 @@
 /**
  * @note Address: 0x8009D334
  * @note Size: 0xB0
+ * @note Match: 38.07%
  *
  * First-time decompile of a previously fully-unclaimed gap, already
  * referenced by name from several already-landed callers (this

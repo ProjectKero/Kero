@@ -10,6 +10,7 @@ extern const f32 lbl_8029FDF8;
 /**
  * @note Address: 0x80136270
  * @note Size: 0x198
+ * @note Match: 85.74%
  *
  * The scheduler's generic task allocator+registrar. `lbl_8029C888` is a
  * task-manager global: +0x40 holds the max slot count, and a

@@ -19,6 +19,7 @@ extern f32 lbl_8024FE30[16];
 /**
  * @note Address: 0x800B5674
  * @note Size: 0x420
+ * @note Match: 55.86%
  *
  * Right after game/ResolveActorSweepCollision.c's own driver. Walks a singly-linked list
  * of shape nodes (`arg1`, each via its own `+4` "next" field), and for

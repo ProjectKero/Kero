@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x8012C390
  * @note Size: 0x50
+ * @note Match: 79.5%
  *
  * First-time decompile of a previously fully-unclaimed gap. Address-
  * contiguous sibling of game/fn_8012C2B0.c/game/MaybeGetAnimChannelDuration.c

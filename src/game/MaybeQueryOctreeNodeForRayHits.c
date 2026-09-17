@@ -30,6 +30,7 @@ static s32 QueryOverlapsNode(void *query, OctreeNode *node) {
 /**
  * @note Address: 0x800C711C
  * @note Size: 0x3AC
+ * @note Match: 39.4%
  *
  * Recursive fixed 8-ary octree walk: if `node` itself is a leaf
  * (`isLeaf != 0`), immediately defers to the real per-face ray-vs-mesh

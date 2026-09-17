@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x800F0D50
  * @note Size: 0x1DC
+ * @note Match: 98.99%
  *
  * Landed against ac-decomp's real source (msg.c) - own file, contiguous
  * with nubinit.c's own claim on the left, sandwiched in the not-yet-

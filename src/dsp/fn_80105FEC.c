@@ -39,6 +39,7 @@ extern f64 Thunk_800FE98C(f32 arg0);
 /**
  * @note Address: 0x80105FEC
  * @note Size: 0x9F4
+ * @note Match: 58.74%
  *
  * First-time decompile via m2c + ground-truth disasm cross-check. Real
  * return type is void, not the s32 the pre-existing extern placeholder

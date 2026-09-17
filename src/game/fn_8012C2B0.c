@@ -6,6 +6,7 @@
 /**
  * @note Address: 0x8012C2B0
  * @note Size: 0xE0
+ * @note Match: 95.68%
  *
  * Address-contiguous sibling of game/fn_8012C180.c, sharing its exact
  * "switch the anim substruct onto a new channel and evaluate once at

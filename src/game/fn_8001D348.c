@@ -51,6 +51,7 @@ extern void fn_8004F678(void *levelData);
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
+ * @note Match: 77.87%
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as game/fn_8001C7C8.c. Unlike that

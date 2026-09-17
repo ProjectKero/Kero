@@ -3,6 +3,7 @@
 /**
  * @note Address: 0x800BECD8
  * @note Size: 0x50
+ * @note Match: 60.5%
  *
  * First-time decompile of a previously fully-unclaimed gap. Real callers
  * (game/AdvanceHolePreviewPendingAction.c, game/MaybeUpdateSaveScreenState.c)

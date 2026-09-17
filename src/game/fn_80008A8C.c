@@ -15,6 +15,7 @@ extern f32 lbl_8029C8D8;
 /**
  * @note Address: 0x80008A8C
  * @note Size: 0x1D0
+ * @note Match: 94.82%
  *
  * `lbl_80164760+0x14`'s own state 6 - Champion mode's OWN version of
  * game/fn_80094F40.c's own Attract Mode sibling (same overall shape:

@@ -56,6 +56,7 @@ extern f32 lbl_8029D4F4;
 /**
  * @note Address: 0x8004ADBC
  * @note Size: 0xADC
+ * @note Match: 85.3%
  *
  * Real 18-state sub-state dispatcher, driven by `arg1->unk74` (referred
  * to below as `sub`, real struct shape not independently confirmed):

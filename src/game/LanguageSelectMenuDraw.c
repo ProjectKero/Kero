@@ -79,6 +79,7 @@ extern f32 lbl_8029CBF8;
 /**
  * @note Address: 0x80023504
  * @note Size: 0x2E4
+ * @note Match: 65.68%
  *
  * Real GX draw routine for the boot sequence's 2-way highlight-toggle menu
  * widget (see game/LanguageSelectMenu.c's UpdateLanguageSelectMenu, which

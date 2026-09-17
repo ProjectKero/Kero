@@ -10,6 +10,7 @@ extern u8 g_songBankState[0x480]; /* real backing storage: game/DolphinRuntimeSt
 /**
  * @note Address: 0x800CDA74
  * @note Size: 0x294
+ * @note Match: 88.62%
  *
  * Real per-frame music-stream (background audio) state machine, driven
  * by a real jump table (jumptable_80251110) over `g_musicStreamState`'s own

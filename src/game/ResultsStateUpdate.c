@@ -43,6 +43,7 @@ extern f32 lbl_8029E010;      /* this state's own per-frame delta-time, same rol
 /**
  * @note Address: 0x800710A4
  * @note Size: 0x24C
+ * @note Match: 88.48%
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `update`. `ctx` is the results
  * screen's own GameHeapAlloc'd 0x14D8-byte context blob (see

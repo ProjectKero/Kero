@@ -17,6 +17,7 @@ extern Vec lbl_80268D40[]; /* skinned-vertex scratch output buffer fn_8012B604
 /**
  * @note Address: 0x800B2928
  * @note Size: 0x1C4
+ * @note Match: 78.5%
  *
  * Part of the same previously-unclaimed 33-function cluster (see
  * game/MaybeSegmentIntersect2D.c). Shares `a`'s struct layout and the

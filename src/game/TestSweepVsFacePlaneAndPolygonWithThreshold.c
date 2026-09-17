@@ -24,6 +24,7 @@ extern const f32 kSweepCandidateOffsetScale; /* 1.53f, confirmed via direct DOL 
 /**
  * @note Address: 0x800B4620
  * @note Size: 0x3E4
+ * @note Match: 37.71%
  *
  * Sweep(posA->posB)-vs-face-plane-and-polygon test, same family as
  * game/TestSweepVsFacePlaneAndPolygon.c/game/TestSweepVsFacePlaneAndPolygonAlt.c (record+0xb8/+0xc4 posA/posB,

@@ -49,6 +49,7 @@ extern s32 fn_8001C3B8(void *actor, void *obj, f32 dt);
 /**
  * @note Address: 0x8001A7B8
  * @note Size: 0x758
+ * @note Match: 72.97%
  *
  * Sibling of fn_80020134/fn_80020874 (same "actor movement/collision"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares their

@@ -16,6 +16,7 @@ extern f32 g_menuHighlightScaleSpeed; /* shared highlight-scale animation speed 
 /**
  * @note Address: 0x800245C4
  * @note Size: 0x1C4
+ * @note Match: 95.77%
  *
  * See game/MainMenuState.h's own declaration for the full title-screen/
  * delete-save-reachability investigation writeup.

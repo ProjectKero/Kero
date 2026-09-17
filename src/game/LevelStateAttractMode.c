@@ -44,6 +44,7 @@ extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStat
 /**
  * @note Address: 0x80098018
  * @note Size: 0x5B4
+ * @note Match: 71.89%
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `init` - a real sibling of
  * game/LevelState.c's InitLevelState: allocates and zeroes the SAME

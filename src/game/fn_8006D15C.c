@@ -12,6 +12,7 @@ extern f32 lbl_8029DF5C, lbl_8029DF68, lbl_8029DF6C;
 /**
  * @note Address: 0x8006D15C
  * @note Size: 0x340
+ * @note Match: 78.5%
  *
  * Attract Mode throw-result sub-state 1's own "reset visual layout"
  * helper - the sibling of fn_8006CE34 (sub-state 2's own version, see

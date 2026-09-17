@@ -31,6 +31,7 @@ typedef s64 fn_800A6F08_Result;
 /**
  * @note Address: 0x800A6F08
  * @note Size: 0x7F4
+ * @note Match: 97.28%
  *
  * Real 8-child tree-node walk, manually unrolled 2 full levels deep in
  * retail (recursion only kicks in from the 3rd level onward - a real,

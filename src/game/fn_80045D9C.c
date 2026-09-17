@@ -9,6 +9,7 @@ extern void *lbl_8029C0A8; /* the real CourseSelectState blob pointer, see game/
 /**
  * @note Address: 0x80045D9C
  * @note Size: 0x7C
+ * @note Match: 99.35%
  *
  * First-time decompile of a previously fully-unclaimed gap. This is
  * the real, previously-unidentified external trigger for

@@ -9,6 +9,7 @@
 /**
  * @note Address: 0x80140C38
  * @note Size: 0x7C
+ * @note Match: 97.23%
  *
  * The raw (un-normalized) cross-product core of game/ComputeTriangleNormal.c -
  * same consecutive-edge cross product (`edgeA = p1-p0`, `edgeB = p2-p1`,

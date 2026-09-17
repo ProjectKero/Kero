@@ -62,6 +62,7 @@ static void BindMessageChannelTexture(s32 slotIdx) {
 /**
  * @note Address: 0x8008BEFC
  * @note Size: 0x47C
+ * @note Match: 73.25%
  *
  * The Bottle Cap gallery screen's (game state 15, see game/BottleCapState.c)
  * background/chrome draw pass - called once per frame from MaybeUpdateBottleCapGallery

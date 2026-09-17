@@ -8,6 +8,7 @@ extern f32 lbl_8029FF24; /* 0.001f */
 /**
  * @note Address: 0x8013F718
  * @note Size: 0x4C
+ * @note Match: 21.05%
  *
  * Initializes one "channel" struct: stores the mode/slot byte `b` at
  * +0x0, zeroes +0x1/+0x2, sets +0x8/+0xC/+0x10 from `c`/`e`/`f`, +0x4 to

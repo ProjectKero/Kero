@@ -44,6 +44,7 @@ extern f32 lbl_8029EA40;
 /**
  * @note Address: 0x800966BC
  * @note Size: 0x828
+ * @note Match: 84.85%
  *
  * Real level-state per-turn setup helper for the same "aim/turn"
  * subsystem as game/fn_8000BAFC.c/game/fn_8000AC44.c (sibling

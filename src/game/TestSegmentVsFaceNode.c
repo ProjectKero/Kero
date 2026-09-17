@@ -36,6 +36,7 @@ typedef struct {
 /**
  * @note Address: 0x800B6A0C
  * @note Size: 0x388
+ * @note Match: 51.61%
  *
  * Tests a segment (`record`'s cached `posA`/`posB`, see
  * game/ResolveActorSweepCollision.c's own doc comment for this shared

@@ -12,6 +12,7 @@ extern f32 lbl_8029DF58, lbl_8029DF5C, lbl_8029DF60, lbl_8029DF64, lbl_8029DF68;
 /**
  * @note Address: 0x8006CE34
  * @note Size: 0x328
+ * @note Match: 74.72%
  *
  * Attract Mode throw-result sub-state 2's own "reset visual layout"
  * helper - initializes the caption/board animation-tween fields of the

@@ -8,6 +8,7 @@ extern f32 lbl_8029CAD4;
 /**
  * @note Address: 0x80022460
  * @note Size: 0x7C
+ * @note Match: 87.58%
  *
  * `obj = a->0x74`. Sets obj->0x7A to 7, obj->0xC4 to lbl_8029CAE4, and
  * updates obj's own flags word (obj+0): clears bits 0x60002227, sets

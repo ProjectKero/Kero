@@ -3,6 +3,7 @@
 /**
  * @note Address: 0x8007D300
  * @note Size: 0x24
+ * @note Match: 86.67%
  *
  * First-time decompile of a previously fully-unclaimed gap, sitting
  * between game/GetActorExtraDataFloatField0x2C.c and

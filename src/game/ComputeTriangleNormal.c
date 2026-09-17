@@ -14,6 +14,7 @@ extern const f32 kFloatOne;
 /**
  * @note Address: 0x80140B4C
  * @note Size: 0xEC
+ * @note Match: 99.9%
  *
  * Computes the (unit, when non-degenerate) normal of the triangle
  * `p0,p1,p2`: cross-product of consecutive edges `edgeA = p1-p0` and

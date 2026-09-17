@@ -6,6 +6,7 @@ extern u8 lbl_8029A810[0x1420];
 /**
  * @note Address: 0x8013338C
  * @note Size: 0x80
+ * @note Match: 96.56%
  *
  * Sets `windingFlipped` (`lbl_8029A810+0x1164`, already named/confirmed
  * via game/RenderPipelineState.c's own RenderState comment - gates

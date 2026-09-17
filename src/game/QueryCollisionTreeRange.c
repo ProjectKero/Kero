@@ -12,6 +12,7 @@ extern f32 lbl_8029ED5C;
 /**
  * @note Address: 0x800B7810
  * @note Size: 0x32C
+ * @note Match: 96.73%
  *
  * Adjacent to the previously-unclaimed 33-function cluster (just past its
  * originally-scoped end at 0x800B7B3C). A recursive octree/spatial-tree

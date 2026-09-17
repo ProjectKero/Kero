@@ -13,6 +13,7 @@ extern void *lbl_8029C100; /* the VS-Setup state's own private blob pointer, siz
 /**
  * @note Address: 0x8008150C
  * @note Size: 0xE8
+ * @note Match: 95.69%
  *
  * GAME_STATE_VS_SETUP (13)'s real exit handler - see game/GameStates.c's
  * own dispatch table.

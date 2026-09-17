@@ -54,6 +54,7 @@ extern s32 kFadeColorBlackTransparent[4]; /* real RGBA color, {0,0,0,0} */
 /**
  * @note Address: 0x8000D284
  * @note Size: 0x240
+ * @note Match: 83.2%
  *
  * Game state 2 (Champion mode)'s `init` - confirmed via disasm/m2c: does
  * generic per-level-entry cleanup (`ResetFontAtlases`, 2 still-unnamed

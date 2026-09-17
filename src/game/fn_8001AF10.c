@@ -62,6 +62,7 @@ extern void fn_80140DE4(void *heading, void *out);
 /**
  * @note Address: 0x8001AF10
  * @note Size: 0x808
+ * @note Match: 68.61%
  *
  * Sibling of fn_80020134/fn_80020874/fn_8001A7B8 (same actor movement/
  * collision cluster) - shares fn_8001A7B8's own delta-normalize/dot/

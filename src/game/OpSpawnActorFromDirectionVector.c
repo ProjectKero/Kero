@@ -38,6 +38,7 @@ extern Vec lbl_80166450[3]; /* real identity axis/basis table, see game/ActorEve
 /**
  * @note Address: 0x80025B9C
  * @note Size: 0x19C
+ * @note Match: 71.61%
  *
  * Entry 501 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic reversed

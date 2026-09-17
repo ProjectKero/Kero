@@ -11,6 +11,7 @@ extern void fn_80022718(s32 actorManager);
 /**
  * @note Address: 0x800AD144
  * @note Size: 0x80
+ * @note Match: 99.69%
  *
  * Champion mode's actor-manager per-frame TICK helper (paired with the
  * "draw" sibling fn_800ACD78 - both called back-to-back from

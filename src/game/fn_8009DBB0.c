@@ -31,6 +31,7 @@ extern f32 lbl_8029EB48;
 /**
  * @note Address: 0x8009DBB0
  * @note Size: 0x2C4
+ * @note Match: 89.6%
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own per-frame UI/text-crawl draw helper -
  * called directly (NOT through the `g_saveScreenStateHandlers` dispatch table)

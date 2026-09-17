@@ -22,6 +22,7 @@ typedef struct FaceRecord {
 /**
  * @note Address: 0x800C91EC
  * @note Size: 0x488
+ * @note Match: 66.77%
  *
  * For every triangle face in `node`'s +0x48/+0x4c list, then every quad
  * face in its +0x4a/+0x50 list: reads that face's 3 (or 4) vertex

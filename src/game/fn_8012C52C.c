@@ -5,6 +5,7 @@
 /**
  * @note Address: 0x8012C52C
  * @note Size: 0x98
+ * @note Match: 80%
  *
  * First-time decompile of a previously fully-unclaimed gap. Builds a
  * CollisionNode's own 8 world-space AABB corners via

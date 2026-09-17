@@ -55,6 +55,7 @@ static void MaybeComputeVtxDeltaXZ(register f32 *dst, register void *a, register
 /**
  * @note Address: 0x800B5C60
  * @note Size: 0x390
+ * @note Match: 80.27%
  *
  * Sphere-vs-oriented-bounding-box collision test (query point = the
  * local-space origin after transforming `b`'s 8 corners into `a`'s own

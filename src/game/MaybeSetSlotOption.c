@@ -18,6 +18,7 @@ extern u8 lbl_8029BF98;
 /**
  * @note Address: 0x801328AC
  * @note Size: 0x76C
+ * @note Match: 78.25%
  *
  * A generic "configure one TEV stage's slot option" dispatcher - `code`
  * (0-0x1E, dispatched via a real compiler-emitted jump table, confirmed

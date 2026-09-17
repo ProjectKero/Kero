@@ -7,6 +7,7 @@ void PADControlMotor(s32 chan, u32 command);
 /**
  * @note Address: 0x8013F7B8
  * @note Size: 0xDC
+ * @note Match: 84.73%
  *
  * Per-frame pad-rumble motor driver: for each of the 4 channels in `a`
  * (game/fn_8013F764.c's own array, entry size 0x24), reads the waveform-

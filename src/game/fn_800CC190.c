@@ -20,6 +20,7 @@ extern f32 lbl_8029F140;
 /**
  * @note Address: 0x800CC190
  * @note Size: 0xFC
+ * @note Match: 99.05%
  *
  * Allocates a type-0xD actor and spawns a marker on it. `arg1` is a real
  * parameter at this call's own ABI slot but is never read directly here -

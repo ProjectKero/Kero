@@ -52,6 +52,7 @@ extern const f64 lbl_8029DBB8;
 /**
  * @note Address: 0x8005B898
  * @note Size: 0x249C
+ * @note Match: 73.04%
  *
  * The Picwick screen's (game state 4, see GAME_STATE_PICWICK in
  * include/game/GameState.h - the hub-world companion character

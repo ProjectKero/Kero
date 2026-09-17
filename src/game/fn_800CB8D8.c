@@ -16,6 +16,7 @@ extern f32 lbl_8029F13C; /* in/out search-distance sentinel, see game/fn_800CB86
 /**
  * @note Address: 0x800CB8D8
  * @note Size: 0x98
+ * @note Match: 94.74%
  *
  * First-time decompile of a previously fully-unclaimed gap. A sibling
  * of the already-landed game/fn_800CB860.c: runs fn_800CAFAC's own

@@ -74,6 +74,7 @@ extern f32 lbl_8029E4E0; /* 0.015625 */
 /**
  * @note Address: 0x800815F4
  * @note Size: 0x754
+ * @note Match: 90.12%
  *
  * Real init for GAME_STATE_VS_SETUP (state 13, "VS SETTINGS") - allocates
  * the 0x9170-byte wizard record read/written throughout

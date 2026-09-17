@@ -7,6 +7,7 @@ extern void fn_8002299C(void *actorManager);
 /**
  * @note Address: 0x8008A758
  * @note Size: 0x78
+ * @note Match: 99.67%
  *
  * Called from LevelStateUpdate.c right alongside its own sibling
  * fn_8008A620 (same `g_levelData+0x2A8` 4-slot per-player pointer array

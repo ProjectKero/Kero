@@ -7,6 +7,7 @@
 /**
  * @note Address: 0x800A1044
  * @note Size: 0xE8
+ * @note Match: 95.34%
  *
  * First-time decompile (was a bare `extern` in every caller, no Object()
  * of its own - a real, previously-unexamined gap: the generic "load a DVD

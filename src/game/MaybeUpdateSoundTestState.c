@@ -17,6 +17,7 @@ extern char *lbl_80250F88[]; /* real VOX name table, 4-byte-stride array of stri
 /**
  * @note Address: 0x800C6888
  * @note Size: 0x14C
+ * @note Match: 75.54%
  *
  * Update handler for game state 6 (sound test debug menu). Real 1-arg
  * signature (s32 elapsedFrames) - was void(void), a stale placeholder

@@ -6,6 +6,7 @@
 /**
  * @note Address: 0x800CC804
  * @note Size: 0x4C
+ * @note Match: 85.21%
  *
  * First-time decompile of a previously fully-unclaimed gap (sits inside
  * the still-mostly-unclaimed 0x800CC770-0x800CCF74 run, alongside

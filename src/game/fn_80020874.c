@@ -47,6 +47,7 @@ extern f32 fn_801405A4(f32 x);
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
+ * @note Match: 62.98%
  *
  * Sibling of fn_80020134 (same "follow a corridor of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its

@@ -105,6 +105,7 @@ extern f32 lbl_8029ED14;
 /**
  * @note Address: 0x800AD8F8
  * @note Size: 0x26C
+ * @note Match: 73.19%
  *
  * The actor manager's own constructor - sole caller is game/MainLoop.c
  * (`g_actorManager = fn_800AD8F8()`), and its every step is the exact

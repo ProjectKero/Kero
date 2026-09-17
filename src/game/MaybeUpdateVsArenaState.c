@@ -30,6 +30,7 @@ extern void fn_800C3A08(VsArenaSetupState *state);
 /**
  * @note Address: 0x800C07FC
  * @note Size: 0x1D0
+ * @note Match: 94.44%
  *
  * GAME_STATE_VS_ARENA (20)'s real `update` handler - see game/
  * GameStates.c's own dispatch-table entry. Forwards (state,

@@ -19,6 +19,7 @@ extern void *lbl_8029C05C; /* real meaning unconfirmed - gates the PAD_BUTTON_ST
 /**
  * @note Address: 0x80024858
  * @note Size: 0x348
+ * @note Match: 50.53%
  *
  * GAME_STATE hub-transition phase 0 handler (g_hubTransitionHandlers[0],
  * see game/HubTransitionHandlers.c) - a multi-segment loading-screen

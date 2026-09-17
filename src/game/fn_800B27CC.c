@@ -27,6 +27,7 @@ extern const f32 kSegmentIntersectZero;
 /**
  * @note Address: 0x800B27CC
  * @note Size: 0x158
+ * @note Match: 93.28%
  *
  * `a`'s own AABB (max/min at the same +0x20../+0x34 layout as
  * MaybeTestAabbAgainstFrustum.c/TestPointInsideConvexFaceRegion.c/fn_800B21B4.c) patches lbl_8024FE70's 6

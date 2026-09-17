@@ -78,6 +78,7 @@ extern void fn_8001E15C(void *actor, void *obj, f32 dt);
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
+ * @note Match: 68.34%
  *
  * One of a cluster of near-identical per-actor "follow a corridor of
  * waypoint nodes" movement-state handlers occupying this whole

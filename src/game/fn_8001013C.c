@@ -11,6 +11,7 @@ extern f32 lbl_8029CA7C;
 /**
  * @note Address: 0x8001013C
  * @note Size: 0xA8
+ * @note Match: 84.12%
  *
  * Initializes a struct from a 2-float `src` (width, height): +0x0 =
  * height, +0x4 = width/height (aspect ratio), +0x8 = a shared constant

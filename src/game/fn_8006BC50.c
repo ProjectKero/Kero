@@ -8,6 +8,7 @@ extern f32 lbl_8029DEE8; /* 255.0f - same shared sdata2 constant as game/fn_8006
 /**
  * @note Address: 0x8006BC50
  * @note Size: 0xCC
+ * @note Match: 87.63%
  *
  * If `arg0`'s own +0x93C alpha field (converted to a 0-255 byte via
  * `(u8)(255.0f*alpha)`) is nonzero, sets the TEV preset then draws a

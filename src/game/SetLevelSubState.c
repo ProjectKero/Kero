@@ -6,6 +6,7 @@ extern f32 lbl_8029C8D8; /* confirmed 0.0f constant, .sdata2:0x8029C8D8 */
 /**
  * @note Address: 0x800085AC
  * @note Size: 0x34
+ * @note Match: 69.23%
  *
  * Transitions g_levelData's own leading state byte (+0x0) to `newState`:
  * no-op if `newState` is negative, and no-op if it already equals the

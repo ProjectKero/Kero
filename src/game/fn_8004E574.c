@@ -35,6 +35,7 @@ extern void fn_800C98C0(s32 a, s32 b, f32 *billboard, void *widget);
 /**
  * @note Address: 0x8004E574
  * @note Size: 0x51C
+ * @note Match: 55.09%
  *
  * Champion mode's per-frame "trail marker" decal draw helper - the OTHER
  * paired-single GX callee of game/LevelStateUpdate.c's own UpdateLevelState

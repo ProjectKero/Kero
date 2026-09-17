@@ -111,6 +111,7 @@ extern f32 lbl_8029CA60;
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
+ * @note Match: 49.31%
  *
  * Champion-mode's own HUD/overlay draw pass, called once per frame from
  * `UpdateLevelState`/`UpdateLevelStateStrokePlay`/`MaybeUpdateLevelStateAttractMode`

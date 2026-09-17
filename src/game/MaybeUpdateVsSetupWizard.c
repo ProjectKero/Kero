@@ -63,6 +63,7 @@ extern u8 lbl_8016CF90[0x5C];
 /**
  * @note Address: 0x8007F544
  * @note Size: 0x1BAC
+ * @note Match: 76.1%
  *
  * Real per-frame update for the entire VS-mode setup flow reached from
  * GAME_STATE_VS_SETUP (state 13) - see include/game/MaybeUpdateVsSetupWizard.h

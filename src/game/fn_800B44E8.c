@@ -50,6 +50,7 @@ static void MaybeApplyPushXZ(register void *point, register void *delta, registe
 /**
  * @note Address: 0x800B44E8
  * @note Size: 0x138
+ * @note Match: 98.33%
  *
  * For each of `count` candidates in `array` (skipping NULL entries, `self`,
  * and any candidate whose own `+0x10` flags word HAS bit 0x20000000 set),

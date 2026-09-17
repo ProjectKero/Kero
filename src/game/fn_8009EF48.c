@@ -28,6 +28,7 @@ extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no
 /**
  * @note Address: 0x8009EF48
  * @note Size: 0x1A4
+ * @note Match: 64.06%
  *
  * Movie state (GAME_STATE_SAVE_SCREEN)'s own "wait for playback to finish,
  * then fade to black and transition" sub-state handler - real caller:

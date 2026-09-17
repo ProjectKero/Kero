@@ -54,6 +54,7 @@ extern f32 fn_801405A4(void); /* see game/fn_8001E15C.c's own doc comment for th
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
+ * @note Match: 74.76%
  *
  * "Hit reaction" state handler for this cluster - unlike its siblings
  * (game/fn_8001C7C8.c/fn_8001D348.c/fn_8001E15C.c), this one never

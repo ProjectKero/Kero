@@ -37,6 +37,7 @@ extern void fn_80072974(void *state);
 /**
  * @note Address: 0x80071B94
  * @note Size: 0x304
+ * @note Match: 97.44%
  *
  * GAME_STATE_GASHAPON (8)'s real `update` handler - see game/GameStates.c's
  * own dispatch-table entry. First forwards (state, arg) to the still-

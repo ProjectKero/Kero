@@ -50,6 +50,7 @@ extern f32 g_sinCosPolyTable;
 /**
  * @note Address: 0x801408F4
  * @note Size: 0xBC
+ * @note Match: 91.38%
  *
  * A combined sin+cos computation: range-reduces `angle` into a small
  * interval via a quantized round-to-nearest trick (a paired-single

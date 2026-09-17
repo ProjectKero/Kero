@@ -12,6 +12,7 @@
 /**
  * @note Address: 0x800343F8
  * @note Size: 0xFD4
+ * @note Match: 76.64%
  *
  * Binds a text atlas texture and TEV state from `actor`'s extra-data block,
  * then draws one of two GX_TRIANGLES meshes read out of `widget` (same

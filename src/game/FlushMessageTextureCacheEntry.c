@@ -16,6 +16,7 @@ extern f32 lbl_8029ED98;
 /**
  * @note Address: 0x800B98D8
  * @note Size: 0xEC
+ * @note Match: 86.69%
  *
  * Real behavior partially understood - named/landed via disasm+m2c
  * without full confidence in every field's exact role, hence "Maybe".

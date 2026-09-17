@@ -22,6 +22,7 @@ extern s32 g_textClearColor;
 /**
  * @note Address: 0x80097E0C
  * @note Size: 0x20C
+ * @note Match: 91.28%
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `exit` - a near-verbatim
  * sibling of game/LevelStateExit.c's ExitLevelState, confirmed via

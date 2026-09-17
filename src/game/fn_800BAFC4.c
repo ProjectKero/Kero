@@ -16,6 +16,7 @@ extern void MaybePlayUISound(s32 soundId, f32 volume);
 /**
  * @note Address: 0x800BAFC4
  * @note Size: 0xB0
+ * @note Match: 94.09%
  *
  * Toggles a record's 0x20 flags-bit-0x20 state. If already set: clears a
  * bit in the shared lbl_8029C188 bitfield (index from the record's own

@@ -43,6 +43,7 @@ extern const f32 lbl_8029EF20; /* 10.0 */
 /**
  * @note Address: 0x800C4E48
  * @note Size: 0xBE4
+ * @note Match: 61.06%
  *
  * Real init for GAME_STATE_VS_ARENA (state 20) - allocates the
  * 0xD6C-byte VsArenaSetupState record (GameHeapAlloc(0xD6C), matching

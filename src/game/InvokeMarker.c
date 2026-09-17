@@ -14,6 +14,7 @@ extern u8 g_songBankState[0x480];
 /**
  * @note Address: 0x800CD31C
  * @note Size: 0x8C
+ * @note Match: 99.86%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation once
  * the stack layout is modeled as 2 adjacent local arrays). Copies the

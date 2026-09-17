@@ -76,6 +76,7 @@ static s32 ResolveSoundHandle(s32 handle) {
 /**
  * @note Address: 0x801041D8
  * @note Size: 0xB58
+ * @note Match: 52.13%
  *
  * First-time decompile via m2c + ground-truth disasm cross-check. Central
  * sound-object event queue/dispatch entry point - arg0 is an event

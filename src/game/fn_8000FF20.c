@@ -14,6 +14,7 @@ extern f32 lbl_8029CA70; /* state-3 "pendingId==8" rate scale */
 /**
  * @note Address: 0x8000FF20
  * @note Size: 0x210
+ * @note Match: 86.78%
  *
  * Called once per frame from `UpdateLevelState` as `fn_8000FF20(ctx +
  * 0x460, lbl_8029C9A0)` (a fixed per-frame delta-time constant). Runs a

@@ -6,6 +6,7 @@ extern f32 lbl_8029F120; /* 0.0f, confirmed via direct DOL byte read @ 0x8029F12
 /**
  * @note Address: 0x800C9674
  * @note Size: 0x154
+ * @note Match: 30.2%
  *
  * Sutherland-Hodgman polygon clip against a single plane: walks the
  * `count`-vertex input polygon `in` (wrapping from the last vertex back to

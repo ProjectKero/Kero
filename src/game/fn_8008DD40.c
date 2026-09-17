@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x8008DD40
  * @note Size: 0x20
+ * @note Match: 73.12%
  *
  * First-time decompile of a previously fully-unclaimed gap. Appends `b`
  * to a small array hanging off `a`: reads `a->0x74`'s own object, uses

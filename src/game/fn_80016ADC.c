@@ -162,6 +162,7 @@ extern void fn_80018320(void *arg0, void *arg1, f32 farg0); /* sibling in this s
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
+ * @note Match: 66.73%
  *
  * Sibling of fn_80020134/fn_80020874/fn_8001A7B8/fn_80013E44/
  * fn_800191D4 (same actor movement/collision cluster) - shares their

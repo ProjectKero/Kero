@@ -51,6 +51,7 @@ extern s32 fn_800CB8D8(void *actorNode, s32 *pos, f32 *outDist);
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
+ * @note Match: 76.45%
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the corridor-node walk with game/fn_8001D348.c (same

@@ -104,6 +104,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
 /**
  * @note Address: 0x8000C508
  * @note Size: 0x8A0
+ * @note Match: 76.84%
  *
  * Game state 2 (Champion mode)'s `update`, called once per elapsed frame
  * from MainLoop with (elapsedFrames, stateEntry) - the 2nd argument is
