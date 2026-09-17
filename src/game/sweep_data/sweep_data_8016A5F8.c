@@ -100,7 +100,7 @@
    u8[4][3] row/column matrix family feeding
    game/ResolveRelOffsetEntry.c's real resolver (confirmed via
    fn_8008FE64/fn_80094BFC); lbl_8016E7B0 is a real
-   struct{u8 r,g,b,a;}[8] color palette (confirmed via fn_80096EE4);
+   struct{u8 r,g,b,a;}[8] color palette (confirmed via SetupBallisticPowerTurnState);
    g_stockedItemTableJapanese/g_frogRosterTableJapanese/g_bottleCapTableJapanese were cross-referenced as three of
    MaybeSetLanguageStringTables' four real language-0 default-table
    pointer slots (a data-to-data/control-flow confirmation, not a new
@@ -395,7 +395,7 @@ extern char kTheFrolfCupBcNameJp[];
 extern char kTheFrolfCupBcTaglineJp[];
 extern char kTheFrolfCupBcDescJp[];
 extern void MaybeUpdatePicwickMenuGrid(void);
-extern void fn_8006BC50(void);
+extern void DrawAlphaBlendedOffsetQuad(void);
 extern void fn_80070E3C(void);
 extern void fn_8006FFB4(void);
 extern void fn_8006FB68(void);
@@ -412,12 +412,12 @@ extern void fn_800886B0(void);
 extern void fn_80088B04(void);
 extern void fn_80088680(void);
 extern void fn_80092000(void);
-extern void fn_80096EE4(void);
-extern void fn_800966BC(void);
+extern void SetupBallisticPowerTurnState(void);
+extern void SetupAimTurnState(void);
 extern void fn_80096540(void);
-extern void fn_80095BFC(void);
-extern void fn_80095B94(void);
-extern void fn_80095194(void);
+extern void DispatchAttractModeAimReaction(void);
+extern void UpdateAttractModeRetryPhase(void);
+extern void UpdateAttractModeDialogPhase(void);
 extern void fn_80094F40(void);
 extern void fn_8009D238(void);
 extern void fn_8009CDCC(void);
@@ -604,7 +604,7 @@ u16 lbl_8016A868[0x62] = {
 
 /* CONFIRMED real TexturedRect[102] array (same real type as this file's own
  * lbl_8016B25C, {x0,y0,x1,y1,u0,v0,u1,v1} s16 layout, see include/game/DrawQuad.h):
- * game/MaybeDrawPicwickFrogsTab.c/game/fn_8005DD34.c both index it with a
+ * game/MaybeDrawPicwickFrogsTab.c/game/DrawPicwickScreenFrame.c both index it with a
  * clean 0x10-byte stride via DrawColoredQuadAtCorners/DrawQuadOffsetXY -
  * an earlier pass's "no consistent shape, left opaque" note predates those
  * 2 files being decompiled. */
@@ -714,7 +714,7 @@ TexturedRect lbl_8016A92C[102] = {
 };
 
 /* CONFIRMED real TexturedRect[45] array via 2 already-decompiled real
- * callers (game/MaybeDrawPicwickFrogsTab.c/game/fn_8005DD34.c), all 6
+ * callers (game/MaybeDrawPicwickFrogsTab.c/game/DrawPicwickScreenFrame.c), all 6
  * real access sites a clean 0x10-byte-stride index (`+0x40`/`+0x270`/
  * `+0x290`/`+0xA0`/`+0x2C0`/`+(count+0xA)*0x10`, every one an exact
  * multiple of `sizeof(TexturedRect)`). An earlier investigation pass
@@ -1425,7 +1425,7 @@ struct {
     {0x00,0x00,0x00,0x00},
     (void*)((u8*)fn_8006BD98),
     (void*)((u8*)fn_8006C144),
-    (void*)((u8*)fn_8006BC50),
+    (void*)((u8*)DrawAlphaBlendedOffsetQuad),
     {0x00,0x00,0x00,0x00}
 };
 
@@ -2107,7 +2107,7 @@ struct {
     { 0x0226, 0x00FB },
 };
 
-/* TexturedRect[0x51]: disasm across fn_8007E94C (0x8007E94C-0x8007F544)
+/* TexturedRect[0x51]: disasm across DrawVsSetupWizardItemTrackPanel (0x8007E94C-0x8007F544)
  * confirms a real 0x10-byte-stride table (12 distinct offsets observed:
  * 0x60,0x70,...0xE0, 0x200, 0x260, 0x270), each entry passed directly to
  * DrawQuadAtCorners (fn_800A4FA8/0x800A4FA8) as its `uvRect` arg - the
@@ -3117,12 +3117,12 @@ struct {
     void* p9;
     void* p10;
 } lbl_8016E77C = {
-    (void*)((u8*)fn_80096EE4),
-    (void*)((u8*)fn_800966BC),
+    (void*)((u8*)SetupBallisticPowerTurnState),
+    (void*)((u8*)SetupAimTurnState),
     (void*)((u8*)fn_80096540),
-    (void*)((u8*)fn_80095BFC),
-    (void*)((u8*)fn_80095B94),
-    (void*)((u8*)fn_80095194),
+    (void*)((u8*)DispatchAttractModeAimReaction),
+    (void*)((u8*)UpdateAttractModeRetryPhase),
+    (void*)((u8*)UpdateAttractModeDialogPhase),
     (void*)((u8*)fn_80094F40),
     (void*)((u8*)MaybeUpdateSuddenDeathThrowResult),
     (void*)((u8*)MaybeTryClaimFlaggedSlot2),
@@ -3146,7 +3146,7 @@ u8 lbl_8016E7A4[4][3] = {
 
 /* struct { u8 r, g, b, a; }[8]: RE-DERIVED via a fresh full-.text accessor
  * search (the old "no accessor found" verdict above was wrong - narrower
- * window missed it). fn_80096EE4 (per lbl_8016E77C's own slot-0 entry two
+ * window missed it). SetupBallisticPowerTurnState (per lbl_8016E77C's own slot-0 entry two
  * tables up) materializes this object's address into r22
  * (0x80097290-0x800972a8) as `base + clampedIndex*4` (`slwi r5,r5,2` - real
  * 4-byte row stride, 0x20/4 = 8 rows exactly), then copies bytes 0/1/2 of
@@ -3202,37 +3202,37 @@ struct {
     void* p30;
     void* p31;
 } jumptable_8016E7D0 = {
-    (void*)((u8*)fn_80095BFC + 0x900),
-    (void*)((u8*)fn_80095BFC + 0x4AC),
-    (void*)((u8*)fn_80095BFC + 0x908),
-    (void*)((u8*)fn_80095BFC + 0x908),
-    (void*)((u8*)fn_80095BFC + 0x900),
-    (void*)((u8*)fn_80095BFC + 0x908),
-    (void*)((u8*)fn_80095BFC + 0x5F4),
-    (void*)((u8*)fn_80095BFC + 0x908),
-    (void*)((u8*)fn_80095BFC + 0x7F4),
-    (void*)((u8*)fn_80095BFC + 0x908),
-    (void*)((u8*)fn_80095BFC + 0x7F4),
-    (void*)((u8*)fn_80095BFC + 0x908),
-    (void*)((u8*)fn_80095BFC + 0x908),
-    (void*)((u8*)fn_80095BFC + 0x81C),
-    (void*)((u8*)fn_80095BFC + 0x87C),
-    (void*)((u8*)fn_80095BFC + 0x87C),
-    (void*)((u8*)fn_80095BFC + 0x87C),
-    (void*)((u8*)fn_80095BFC + 0x87C),
-    (void*)((u8*)fn_80095BFC + 0x908),
-    (void*)((u8*)fn_80095BFC + 0x7D8),
-    (void*)((u8*)fn_80095BFC + 0x7F4),
-    (void*)((u8*)fn_80095BFC + 0x7F4),
-    (void*)((u8*)fn_80095BFC + 0x908),
-    (void*)((u8*)fn_80095BFC + 0x908),
-    (void*)((u8*)fn_80095BFC + 0x7D8),
-    (void*)((u8*)fn_80095BFC + 0x7F4),
-    (void*)((u8*)fn_80095BFC + 0x908),
-    (void*)((u8*)fn_80095BFC + 0x908),
-    (void*)((u8*)fn_80095BFC + 0x908),
-    (void*)((u8*)fn_80095BFC + 0x908),
-    (void*)((u8*)fn_80095BFC + 0x8A4)
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x900),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x4AC),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x908),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x908),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x900),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x908),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x5F4),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x908),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x7F4),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x908),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x7F4),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x908),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x908),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x81C),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x87C),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x87C),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x87C),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x87C),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x908),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x7D8),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x7F4),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x7F4),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x908),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x908),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x7D8),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x7F4),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x908),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x908),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x908),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x908),
+    (void*)((u8*)DispatchAttractModeAimReaction + 0x8A4)
 };
 
 u8 gap_05_8016E84C_data[0x4] = {

@@ -6,7 +6,7 @@
 #include "game/Message.h"
 #include "game/fn_800BB260.h"
 #include "game/fn_800BC7EC.h"
-#include "game/fn_8008AEE4.h"
+#include "game/AllocAndInitHeapRecordBlock.h"
 #include "game/fn_800AD458.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/fn_800BB0F4.h"
@@ -39,7 +39,7 @@ extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 si
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet */
 extern s32 kSaveScreenFadeInColorStart[4]; /* {0,0,0,1.0f} - see game/sweep_data/sweep_data_80143640.c's own comment */
 extern s32 kSaveScreenFadeInColorEnd[4]; /* {0,0,0,0} */
-extern f32 lbl_8029EB38; /* SetScreenFadeOverlayThresholds's own trailing e/f args - real role not confirmed, see game/fn_8009EF48.c's own use of the same lbl_8029EB38 */
+extern f32 lbl_8029EB38; /* SetScreenFadeOverlayThresholds's own trailing e/f args - real role not confirmed, see game/WaitAndFadeSaveScreenTransition.c's own use of the same lbl_8029EB38 */
 extern f32 lbl_8029EB60;
 
 extern void fn_800A132C(void *ctx); /* no shared header exists project-wide for this one yet - real role not
@@ -56,14 +56,14 @@ extern u8 lbl_80167B98[0x80]; /* real .data object, size 0x80, real role/layout 
  * game/GameStates.c's own dispatch table. Allocates the state's own
  * 0x2E39E0-byte blob via `GameHeapAlloc`, zeroes its first 0x2DF9E0
  * bytes via `memset` (leaving the trailing ~0x4A00 bytes, including the
- * save-record scratch area `fn_8009E46C.c`/`fn_8009E96C.c` already
+ * save-record scratch area `BuildOrRepairSaveRecord.c`/`ValidateSaveRecordMagicChecksum.c` already
  * established, uninitialized on purpose), and stores it into the
  * shared `lbl_8029C168` pointer. Runs the cluster's shared per-screen
  * setup (`MaybeResetActorManager`/`ResetFontAtlases`/2 confirmed-0-arg
  * calls `fn_800BB260`/`fn_800BC7EC`, also seen in
  * game/MaybeExitSaveScreenState.c), opens a sound-source handle into
- * `state->unk1C` via `fn_8008AEE4(0x100)` (same allocator
- * game/fn_8009EF48.c's cluster siblings use elsewhere), then
+ * `state->unk1C` via `AllocAndInitHeapRecordBlock(0x100)` (same allocator
+ * game/WaitAndFadeSaveScreenTransition.c's cluster siblings use elsewhere), then
  * synchronously streams `savetex.cat` (`g_stateAssetTable[7]`'s own
  * neighboring `.sdata:0x8029BC50`-family texture-catalog slot, NOT
  * `g_stateAssetTable` itself - see kero_save_screen_bathroom_easter_egg
@@ -80,7 +80,7 @@ extern u8 lbl_80167B98[0x80]; /* real .data object, size 0x80, real role/layout 
  * Allocates the shared hint/message widget via `fn_800BB0F4(0x20, 0xE0,
  * 0x14, 8)` into `state->unk10`, and if that succeeds, sets up several
  * of its own fields (a masked `+0x20` flag, `+0x1C`/`+0x1D` bytes,
- * `+0x38` word) via the SAME literal shape `fn_8009DBB0.c`'s own
+ * `+0x38` word) via the SAME literal shape `DrawSaveScreenTextCrawl.c`'s own
  * `state->unk3`-gated quad-scale block references, flushes it via
  * `fn_800BAF34`, bumps its own `+4` halfword by 0xA, and ORs its own
  * `+0x20` bit 0x4 (the SAME "message hidden" flag every sibling
@@ -96,10 +96,10 @@ extern u8 lbl_80167B98[0x80]; /* real .data object, size 0x80, real role/layout 
  * `MaybeMarkSlotType2` (both gated the same way
  * game/MaybeUpdateSaveScreenState.c's own tail already documents for
  * this exact field). Finally clears `actorManager->unk44->unk14` (the
- * actor's own internal 21-way sub-phase index `fn_8009F0EC.c` already
+ * actor's own internal 21-way sub-phase index `UpdateSaveScreenActorState.c` already
  * established) back to 0.
  *
- * Starts the fade-IN (opposite direction of `fn_8009EF48.c`'s own
+ * Starts the fade-IN (opposite direction of `WaitAndFadeSaveScreenTransition.c`'s own
  * fade-OUT): `SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1,
  * kSaveScreenFadeInColorStart{0,0,0,1.0f}, kSaveScreenFadeInColorEnd
  * {0,0,0,0}, ...)`, sets `g_screenFadeOverlay.flags |= 1`, flushes it via
@@ -144,7 +144,7 @@ void MaybeInitSaveScreenState(void) {
         ResetFontAtlases();
         fn_800BB260();
         fn_800BC7EC();
-        *(void **) ((u8 *) state + 0x1C) = fn_8008AEE4(0x100);
+        *(void **) ((u8 *) state + 0x1C) = AllocAndInitHeapRecordBlock(0x100);
 
         SetDvdReadMode(1);
         fn_800AD458(actorManager, &g_stateAssetTable[7], 0, 0);

@@ -6,9 +6,9 @@
 #include "game/StoreDualSlotValue.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/UpdateFadeState.h"
-#include "game/fn_800AD144.h"
+#include "game/TickChampionActorManagerFrame.h"
 #include "game/fn_800BB594.h"
-#include "game/fn_800BC998.h"
+#include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/fn_800BB32C.h"
 #include "game/fn_800BC8B8.h"
 #include "game/fn_8013F0F0.h"
@@ -23,17 +23,17 @@ extern PadSlot *g_padStatus;
 extern s32 g_frameUpdateSuspended;
 extern void *lbl_8029C168; /* the Movie state's own private blob pointer, see game/MaybeExitSaveScreenState.c's own extern comment */
 #include "game/FadeState.h"
-#include "game/fn_8009DBB0.h"
+#include "game/DrawSaveScreenTextCrawl.h"
 extern void *lbl_80169B4C[6]; /* per-language message-pointer-table base array, see game/SaveSlotSelectState.c's own extern comment */
 
 /* 15-entry function-pointer dispatch table indexed by `state->unk0`
- * (14 DISTINCT entries - slots 3/4 both point at fn_8009EF48, a real
+ * (14 DISTINCT entries - slots 3/4 both point at WaitAndFadeSaveScreenTransition, a real
  * shared-handler duplication, not a mistake), shared by
- * fn_8009EF48.c/fn_8009F0EC.c. All 14 distinct entries are now landed:
- * fn_8009F0EC (slot 0), InitConfigDependentState (slot 1), fn_8009ED88
- * (slot 2), fn_8009EF48 (slots 3/4), fn_8009EC90 (slot 5), fn_8009EBB4
- * (slot 6), fn_8009E96C (slot 7), fn_8009E868 (slot 8), fn_8009E0C4
- * (slot 9), fn_8009E2E8 (slot 10), fn_8009E46C (slot 11), fn_8009E03C
+ * WaitAndFadeSaveScreenTransition.c/UpdateSaveScreenActorState.c. All 14 distinct entries are now landed:
+ * UpdateSaveScreenActorState (slot 0), InitConfigDependentState (slot 1), fn_8009ED88
+ * (slot 2), WaitAndFadeSaveScreenTransition (slots 3/4), UpdateSaveCardMountPhase (slot 5), UpdateSaveCardWritePhase
+ * (slot 6), ValidateSaveRecordMagicChecksum (slot 7), fn_8009E868 (slot 8), fn_8009E0C4
+ * (slot 9), fn_8009E2E8 (slot 10), BuildOrRepairSaveRecord (slot 11), fn_8009E03C
  * (slot 12), fn_8009DF78 (slot 13), fn_8009DE74 (slot 14) - see
  * src/game/sweep_data/sweep_data_8016F3C0.c for the raw table
  * definition. */
@@ -89,7 +89,7 @@ extern s32 MaybeGetLanguage(void);
  * through `g_saveScreenStateHandlers[state->unk0](state, g_padStatus, 1/30)`
  * and applies any non-`-1`/non-same-index result as a phase transition
  * (saving the old index to `state->unk1`, resetting `state->unk2`'s
- * own first-tick flag - see fn_8009EF48.c/fn_8009F0EC.c's own use of
+ * own first-tick flag - see WaitAndFadeSaveScreenTransition.c/UpdateSaveScreenActorState.c's own use of
  * both), updates the shared hint/message widget at `state->unk10`
  * whenever `state->unk72` (current message kind) differs from
  * `state->unk6D` (the last-applied one) via fn_800BA768 +
@@ -98,7 +98,7 @@ extern s32 MaybeGetLanguage(void);
  * when messageKind is 0 - runs the sound-source per-frame tick
  * (fn_8008ABF4(state->unk1C, dt)) and, if `state->unk54`
  * (frameCopyPendingPtr) is set, MaybeAdvanceViewportTextScrollStatus(state->unk54); ticks
- * `fn_800AD144(actorManager, dt)`/fn_800BB594/fn_800BC998(g_padStatus->
+ * `TickChampionActorManagerFrame(actorManager, dt)`/fn_800BB594/UpdateActivePadTriggerPopupRecords(g_padStatus->
  * trg, dt) (generic per-tick actor/pad housekeeping, same calls
  * SaveSlotSelectState/CharacterSelectState/CourseSelectState's own
  * update loops make) and advances g_screenFadeOverlay/g_fadeState
@@ -107,7 +107,7 @@ extern s32 MaybeGetLanguage(void);
  * After the loop, if `g_frameUpdateSuspended` is 0: runs the shared
  * text-window/render-state reset (MaybeResetTextWindows/
  * MaybeSetTextRenderState), ticks `state->unk54`'s pending frame-copy
- * via fn_800BEC88 (0-arg, gated), calls fn_8009DBB0(state) (real per-
+ * via fn_800BEC88 (0-arg, gated), calls DrawSaveScreenTextCrawl(state) (real per-
  * frame movie UI work, not independently decompiled), conditionally
  * ticks `fn_8008A920(state->unk1C)` when `state->unk0==0`, then runs the
  * exact same "flush render queue" tail every sibling hub-state update
@@ -131,7 +131,7 @@ extern s32 MaybeGetLanguage(void);
  * chased further given the size of this cluster (7 of
  * g_saveScreenStateHandlers' 14 distinct entries remain unclaimed `fn_`-named
  * functions - see this file's own extern comment above for the full
- * list), same bar as fn_8009EF48.c/fn_8009F0EC.c above and
+ * list), same bar as WaitAndFadeSaveScreenTransition.c/UpdateSaveScreenActorState.c above and
  * MaybeUpdateSaveSlotSelectState's own documented residuals.
  */
 void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
@@ -186,9 +186,9 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
             *(u8 *) ((u8 *) state + 0x6D) = (u8) *(s16 *) ((u8 *) state + 0x72);
         }
 
-        fn_800AD144(actorManager, 1.0f / 30.0f);
+        TickChampionActorManagerFrame(actorManager, 1.0f / 30.0f);
         fn_800BB594((s32) g_padStatus->trg, 1.0f / 30.0f);
-        fn_800BC998((s32) g_padStatus->trg, 1.0f / 30.0f);
+        UpdateActivePadTriggerPopupRecords((s32) g_padStatus->trg, 1.0f / 30.0f);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 1.0f / 30.0f);
@@ -212,7 +212,7 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
             fn_800BEC88();
         }
 
-        fn_8009DBB0(state);
+        DrawSaveScreenTextCrawl(state);
 
         if (*(u8 *) ((u8 *) state + 0) == 0) {
             fn_8008A920(*(s32 *) ((u8 *) state + 0x1C));

@@ -65,12 +65,12 @@
 s32 MaybeGetLanguage(void);
 M2C_UNK MaybeStoreDualSlotValue(void *, s32);
 M2C_UNK fn_800BA768(void *);
-s32 fn_800BC10C(void *, s32 *);
+s32 AccessBitfieldFlagRecord(void *, s32 *);
 M2C_UNK fn_800BC148(void *, s32, s32, s32);
 M2C_UNK fn_800BC158(void *, s32, s32, s32);
 M2C_UNK fn_800BC53C(void *, s32, s32, s32);
 M2C_UNK fn_800BC59C(void *, void *, s32, s32);
-M2C_UNK fn_800BC618(void *);
+M2C_UNK ReleasePadTriggerPopupRecord(void *);
 void *fn_800BC6D0(void *, s32, void *);
 extern u8 g_gameSettings;
 extern void *lbl_80169B4C[6];
@@ -146,7 +146,7 @@ s32 fn_8009BF64(void *arg0) {
     if ((var_r3 != 0) && (M2C_FIELD(arg0, u8 *, 0x68) != var_r3)) {
         var_r31 = 0;
     }
-    if ((var_r31 == -1) && (fn_800BC10C(M2C_FIELD(arg0, void **, 0x14), &sp10) != 0)) {
+    if ((var_r31 == -1) && (AccessBitfieldFlagRecord(M2C_FIELD(arg0, void **, 0x14), &sp10) != 0)) {
         if (sp10 == 0) {
             var_r31 = 2;
         } else {
@@ -156,7 +156,7 @@ s32 fn_8009BF64(void *arg0) {
     if (var_r31 != -1) {
         temp_r3_3 = M2C_FIELD(arg0, void **, 0x10);
         M2C_FIELD(temp_r3_3, u16 *, 0x20) = M2C_FIELD(temp_r3_3, u16 *, 0x20) | 4;
-        fn_800BC618(M2C_FIELD(arg0, void **, 0x14));
+        ReleasePadTriggerPopupRecord(M2C_FIELD(arg0, void **, 0x14));
         M2C_FIELD(arg0, void **, 0x14) = NULL;
     }
     return var_r31;

@@ -4,9 +4,9 @@
 #include <dolphin/mtx.h>
 #include "game/MaybeInitActorVec6AndAngleFields.h"
 #include "game/fn_800BD57C.h"
-#include "game/fn_800BDC60.h"
+#include "game/SetupVec3AddPairedSingle.h"
 #include "game/fn_8012CEC0.h"
-#include "game/fn_8012D2B4.h"
+#include "game/SetupActorFogCurveParams.h"
 #include "game/SetVec3Fields.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/CopyActorManagerSlotWidget.h"
@@ -195,7 +195,7 @@ void MaybeForwardActorPoolValue(s32 unused, void *arg1) {
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: sets g_actorManager's own +0xC actor
  * pointer's own +0x164 field to `(c1 * (actor->0x160 * stack[-1])) /
- * c2`, then calls fn_8012D2B4(actor) (not independently landed).
+ * c2`, then calls SetupActorFogCurveParams(actor) (not independently landed).
  * NonMatching: correct control flow/values, but a residual instruction-
  * scheduling gap remains in the constant/global-load ordering (retail
  * loads `lbl_8029CFC0` before dereferencing `g_actorManager`'s own +0xC
@@ -216,7 +216,7 @@ void OpScaleActorField0x160IntoField0x164(ActorEventRecord *record, void *stack)
     f32 val = c1 * (*(f32 *) ((u8 *) actor + 0x160) * arg);
 
     *(f32 *) ((u8 *) actor + 0x164) = val / c2;
-    fn_8012D2B4(actor);
+    SetupActorFogCurveParams(actor);
 }
 
 /**
@@ -248,12 +248,12 @@ void MaybeForwardAspectRatio(ActorEventRecord *dest) {
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
  * g_actorManager's own +0xC actor pointer, `stack[-2]` (as a pointer), a
  * shared float constant, `stack[-1]` (as a float), and the same constant
- * again to fn_800BDC60 (real 5-arg signature: stores srcVec + 3 floats
+ * again to SetupVec3AddPairedSingle (real 5-arg signature: stores srcVec + 3 floats
  * into the actor's own +0x300/+0x2F4/+0x2F8/+0x2FC fields, then derives
  * +0x304/+0x30C from them; not independently landed).
  */
 void OpForwardActorVecAndFloatToField0x300Group(ActorEventRecord *record, void *stack) {
-    fn_800BDC60(g_actorManager->primaryWidget,
+    SetupVec3AddPairedSingle(g_actorManager->primaryWidget,
                 *(void **) ((u8 *) stack - 8),
                 kActorEventFloatZero,
                 *(f32 *) ((u8 *) stack - 4),

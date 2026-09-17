@@ -13,12 +13,12 @@
 #include "game/fn_8004D254.h"
 #include "game/fn_8004EA90.h"
 #include "game/fn_8004F478.h"
-#include "game/fn_80074144.h"
-#include "game/fn_80074164.h"
+#include "game/AppendS32RingBufferEntry.h"
+#include "game/StoreIndexedRingEntryAndField.h"
 #include "game/fn_80074188.h"
 #include "game/fn_800741E8.h"
 #include "game/fn_80074248.h"
-#include "game/fn_8008DD40.h"
+#include "game/AppendToFieldArray.h"
 #include "game/fn_80140690.h"
 #include "game/MotionTrailBuffer.h"
 
@@ -147,7 +147,7 @@ void OpForwardThreeLookupsOneFloatClampNegative2(ActorEventRecord *record, void 
  * independent pointer. Target function not independently landed/verified.
  */
 void OpForwardTwoValues1(ActorEventRecord *dest, s32 *stack) {
-    fn_8008DD40(stack[-2], stack[-1]);
+    AppendToFieldArray(stack[-2], stack[-1]);
 }
 
 /**
@@ -201,7 +201,7 @@ void MaybeForwardValueToDestField0x10_3(ActorEventRecord *dest, s32 *stack) {
  * independent pointer. Target function not independently landed/verified.
  */
 void OpForwardTwoValues27(ActorEventRecord *dest, s32 *stack) {
-    fn_80074144(stack[-2], stack[-1]);
+    AppendS32RingBufferEntry(stack[-2], stack[-1]);
 }
 
 /**
@@ -214,7 +214,7 @@ void OpForwardTwoValues27(ActorEventRecord *dest, s32 *stack) {
  * no result stored. Target not independently landed.
  */
 void OpForwardIntIntFloatInt1(ActorEventRecord *dest, s32 *stack) {
-    fn_80074164(stack[-4], stack[-3], *(f32 *) &stack[-2], stack[-1]);
+    StoreIndexedRingEntryAndField(stack[-4], stack[-3], *(f32 *) &stack[-2], stack[-1]);
 }
 
 /**

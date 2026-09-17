@@ -4,7 +4,7 @@
 #include "game/IsSlotRecordLinked.h"
 #include "game/ActorNodeListCluster_80111268.h"
 #include "game/ActorEventFieldOpCluster_8010FAB4.h"
-#include "game/fn_8011219C.h"
+#include "game/LookupSlotRecordFreelistNode.h"
 #include "game/MaybeTeardownSlotRecord.h"
 
 /**
@@ -33,12 +33,12 @@
  *   ("reason") is the 0xFFFF sentinel, relays `value` straight to the
  *   global callback `lbl_8029C5DC`; otherwise broadcasts `value` to
  *   every active slot record whose own +0x102 field matches `reason`,
- *   via fn_8011219C's own slot-id conversion + a shared 4-entry
+ *   via LookupSlotRecordFreelistNode's own slot-id conversion + a shared 4-entry
  *   pending-value ring buffer (ctx+0x3EC/0x3EE/0x3F0) also used by
  *   ActorNodeListCluster_80111268.c's promotion path. If event[0]'s
  *   byte2 is nonzero: converts a SECOND, independently-indexed field
  *   (event[1]'s own low 5 bits, unrelated to `value`'s index) via
- *   fn_8011219C and relays `value` to that one slot directly.
+ *   LookupSlotRecordFreelistNode and relays `value` to that one slot directly.
  * - fn_80110064: a plain "set" variant - writes either a shared value
  *   (ctx+0xF8's own +8 field) or ctx+0x108 into the indexed field,
  *   depending on event[1]'s byte1.
@@ -209,7 +209,7 @@ void fn_8010FE20(void *arg0, void *arg1) {
             for (i = 0; i < count; i++) {
                 void *rec = (u8 *) lbl_8029C5D8 + (i * 0x404);
                 if (M2C_FIELD(rec, u32 *, 0x34) != 0 && reason == M2C_FIELD(rec, u16 *, 0x102)) {
-                    u8 slot = fn_8011219C(M2C_FIELD(M2C_FIELD(rec, void **, 0xF8), s32 *, 8));
+                    u8 slot = LookupSlotRecordFreelistNode(M2C_FIELD(M2C_FIELD(rec, void **, 0xF8), s32 *, 8));
                     if (slot != 0xFF) {
                         RelayToSlot(slot, value);
                     }
@@ -221,11 +221,11 @@ void fn_8010FE20(void *arg0, void *arg1) {
     } else {
         /* Single-target path: convert event[1]'s own low 5 bits (a
          * DIFFERENT indexed-field index than idx0 above) via
-         * fn_8011219C into a slot id and relay `value` directly. */
+         * LookupSlotRecordFreelistNode into a slot id and relay `value` directly. */
         u32 idx1 = e1 & 0x1F;
         s32 lookupArg = (idx1 < 0x10) ? M2C_FIELD((u8 *) arg0 + (idx1 << 2), s32 *, 0xAC)
                                        : M2C_FIELD(lbl_8027E614 + (idx1 << 2), s32 *, -0x40);
-        u8 slot = fn_8011219C(lookupArg);
+        u8 slot = LookupSlotRecordFreelistNode(lookupArg);
         if (slot != 0xFF) {
             RelayToSlot(slot, value);
         }

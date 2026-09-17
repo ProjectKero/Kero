@@ -182,18 +182,18 @@ void MaybeSpawnActorWithColor(ActorEventRecord *dest, s32 *stack) {
  * @note Size: 0x54
  * @note Match: 100%
  *
- * Event-forwarder: unpacks 3 argSlots values into fn_800CC190, then
+ * Event-forwarder: unpacks 3 argSlots values into SpawnActorMarker, then
  * forwards a 4th float argSlot into the no-op-bodied Nop_800CBA50,
- * storing fn_800CC190's return in dest->result. Sibling of
+ * storing SpawnActorMarker's return in dest->result. Sibling of
  * game/ForwardSoundParams4.c and game/ForwardSoundParams1.c (same
  * Nop_800CBA50 tail call). Reached only through
  * g_actorEventOpcodeTable.
  */
 void MaybeForwardSoundParams3(ActorEventRecord *dest, s32 *stack) {
-    extern s32 fn_800CC190(s32 a, s32 b, f32 c);
+    extern s32 SpawnActorMarker(s32 a, s32 b, f32 c);
     extern void Nop_800CBA50(f32 a);
 
-    s32 result = fn_800CC190(stack[-4], stack[-3], *(f32 *) &stack[-2]);
+    s32 result = SpawnActorMarker(stack[-4], stack[-3], *(f32 *) &stack[-2]);
     Nop_800CBA50(*(f32 *) &stack[-1]);
     dest->result = result;
 }
@@ -254,15 +254,15 @@ void MaybeSpawnActorWithColor2(ActorEventRecord *record, void *stack) {
  * @note Size: 0x40
  *
  * Event-forwarder: unpacks 2 int argSlots plus the `stack` pointer itself
- * and 1 float argSlot into fn_800CC190 (same callee as
+ * and 1 float argSlot into SpawnActorMarker (same callee as
  * game/ForwardSoundParams3.c, different arg shape), storing its return
  * in dest->result. Reached only through g_actorEventOpcodeTable. True
  * 100%. Graduated out of the sweep pile.
  */
 void MaybeForwardSoundParams1(ActorEventRecord *dest, s32 *stack) {
-    extern s32 fn_800CC190(s32 a, s32 b, void *c, f32 d);
+    extern s32 SpawnActorMarker(s32 a, s32 b, void *c, f32 d);
 
-    dest->result = fn_800CC190(stack[-3], stack[-2], (void *) stack, *(f32 *) &stack[-1]);
+    dest->result = SpawnActorMarker(stack[-3], stack[-2], (void *) stack, *(f32 *) &stack[-1]);
 }
 
 /* Real function only reads its first 2 params (u16 flags16, void *pos)

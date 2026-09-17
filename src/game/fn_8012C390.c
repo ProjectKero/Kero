@@ -7,7 +7,7 @@
  * @note Match: 79.5%
  *
  * First-time decompile of a previously fully-unclaimed gap. Address-
- * contiguous sibling of game/fn_8012C2B0.c/game/MaybeGetAnimChannelDuration.c
+ * contiguous sibling of game/SwitchAnimChannel.c/game/MaybeGetAnimChannelDuration.c
  * (same "anim" struct - `arg0`'s own +0x74 field - and same channelSet
  * layout, whose own +0x2 s16 channel count and +0x10 per-channel
  * descriptor array are already confirmed there). This function instead
@@ -16,7 +16,7 @@
  * against the same +0x2 count, and toggles bit 0x2 of the pointed-to
  * node's own +0xC flags byte: `arg2` nonzero clears the bit, zero sets
  * it. Returns the node pointer, or NULL if `arg1` is out of bounds. No
- * caller found yet (same as fn_8012C2B0.c); real struct/field/function
+ * caller found yet (same as SwitchAnimChannel.c); real struct/field/function
  * name and the flag's own meaning are unconfirmed.
  */
 void *fn_8012C390(void *arg0, s32 arg1, s32 arg2) {

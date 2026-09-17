@@ -194,10 +194,10 @@ void MaybeInitSlotPriorityTracking(void) {
  * @note Match: 73.81%
  *
  * Forcibly reclaims slot record `index` (a no-op if `index` is the
- * 16-bit -1 sentinel, same convention as fn_80111D34/fn_801117B4):
+ * 16-bit -1 sentinel, same convention as fn_80111D34/AllocAndInitSlotRecord):
  * detaches it (via IsSlotRecordLinked + fn_8011D738, if currently linked
  * into the DSP voice-task pool - same cross-subsystem idiom
- * game/fn_801117B4.c's own doc comment already establishes), re-stamps
+ * game/AllocAndInitSlotRecord.c's own doc comment already establishes), re-stamps
  * its own +0xF4 self-index, then runs the exact same detach sequence as
  * MaybeDetachSlotRecord above, and finally clears its own +0x11C byte.
  *
@@ -237,7 +237,7 @@ void MaybeReclaimSlotRecordByIndex(s32 index) {
  *
  * Fully tears down slot record `index`: if it's currently "active"
  * (+0x34 != 0), unlinks it (fn_80111D34), clears its +0x118 bits 0-1 and
- * +0x114 (the same list-state fields game/fn_801117B4.c's own doc
+ * +0x114 (the same list-state fields game/AllocAndInitSlotRecord.c's own doc
  * comment establishes), zeroes +0x110, then runs the exact same detach
  * sequence as MaybeDetachSlotRecord/MaybeReclaimSlotRecordByIndex above. Regardless of the +0x34
  * check, if its own +0x11C byte is set, forwards `index` to the still-

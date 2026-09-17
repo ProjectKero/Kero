@@ -12,7 +12,7 @@
  * tables, same fn_800BC148/158/53C/59C/618 calls); case 1 polls
  * CARDProbeEx (2026-09-10: real name, was fn_800E66A8 - a genuine real
  * SDK call, confirmed via ground-truth disasm, revealing this "widget"
- * is a memory-card status UI element) + fn_800BC10C for the widget's
+ * is a memory-card status UI element) + AccessBitfieldFlagRecord for the widget's
  * completion state (same
  * shape as fn_8009BC80's case 1, including the same "page count" math -
  * `(byteSize+0x1FFF)>>13` pages against a `4 - pages` remaining-budget
@@ -91,12 +91,12 @@ s32 CARDProbeEx(s32 channel, s32 *memSize, s32 *sectorSize);
 s32 MaybeGetLanguage(void);
 M2C_UNK MaybeStoreDualSlotValue(void *, s32);
 M2C_UNK fn_800BA768(void *);
-s32 fn_800BC10C(void *, s32 *);
+s32 AccessBitfieldFlagRecord(void *, s32 *);
 M2C_UNK fn_800BC148(void *, s32, s32, s32);
 M2C_UNK fn_800BC158(void *, s32, s32, s32);
 M2C_UNK fn_800BC53C(void *, s32, s32, s32);
 M2C_UNK fn_800BC59C(void *, void *, s32, s32);
-M2C_UNK fn_800BC618(void *);
+M2C_UNK ReleasePadTriggerPopupRecord(void *);
 void *fn_800BC6D0(void *, s32, void *);
 int strcmp(const char *s1, const char *s2);
 extern u8 g_gameSettings;
@@ -189,7 +189,7 @@ s32 fn_8009B8C4(void *arg0) {
         if ((var_r3 >= 2) || (var_r3 < 0)) {
             var_r31 = 0;
         }
-        if ((var_r31 == -1) && (fn_800BC10C(M2C_FIELD(arg0, void **, 0x14), &sp10) != 0)) {
+        if ((var_r31 == -1) && (AccessBitfieldFlagRecord(M2C_FIELD(arg0, void **, 0x14), &sp10) != 0)) {
             if (sp10 == 0) {
                 M2C_FIELD(arg0, u8 *, 2) = M2C_FIELD(arg0, u8 *, 2) + 1;
             } else {
@@ -213,7 +213,7 @@ s32 fn_8009B8C4(void *arg0) {
         if ((var_r31 != -1) || (M2C_FIELD(arg0, u8 *, 2) != 1)) {
             temp_r3_4 = M2C_FIELD(arg0, void **, 0x10);
             M2C_FIELD(temp_r3_4, u16 *, 0x20) = M2C_FIELD(temp_r3_4, u16 *, 0x20) | 4;
-            fn_800BC618(M2C_FIELD(arg0, void **, 0x14));
+            ReleasePadTriggerPopupRecord(M2C_FIELD(arg0, void **, 0x14));
             M2C_FIELD(arg0, void **, 0x14) = NULL;
         }
         return var_r31;

@@ -6,7 +6,7 @@
 /* Shared, still-undecompiled callees of the viewport-progress-widget setup
  * tail shared by game/InitActorManager.c and game/MaybeResetActorManager.c
  * (both call this same sequence: fn_8012D4A0/fn_8012D48C/fn_8012D284/
- * fn_8012D2B4 (game/fn_8012D2B4.h)/fn_8012D274 (game/SetVec3Fields.h)/
+ * SetupActorFogCurveParams (game/SetupActorFogCurveParams.h)/fn_8012D274 (game/SetVec3Fields.h)/
  * fn_8012CEC0 (game/fn_8012CEC0.h, kept local in both - real per-call-site
  * ABI divergence)/fn_8012D1A0/fn_800BDA6C) - consolidated here instead of
  * each file re-declaring its own copy. */

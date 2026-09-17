@@ -5,7 +5,7 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/fn_8013F684.h"
-#include "game/fn_8013F718.h"
+#include "game/InitSmoothedRumbleValue.h"
 #include "game/sweep_8013F710.h"
 #include "game/StateByte8029C142Cluster.h"
 #include "game/ScreenFadeOverlay.h"
@@ -73,7 +73,7 @@ void MaybeGetGrowStateProgressComplete(ActorEventRecord *record, void *stack) {
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `record` is dead. Clears `g_screenFadeOverlay`'s
  * active flag, calls `fn_8013F684(g_fadeState, fn_800B9B10(5))`,
- * `fn_8013F718(g_fadeState, stack[-1], lbl_8029CFCC, lbl_8029CFD0,
+ * `InitSmoothedRumbleValue(g_fadeState, stack[-1], lbl_8029CFCC, lbl_8029CFD0,
  * kActorEventFloatZero, lbl_8029CFD4)`, then `fn_8013F710(g_fadeState, 1)`.
  * If `g_fadeState`'s active flag came back exactly 1, also sets bit 0
  * of its own `unk3` byte. True 100%.
@@ -83,7 +83,7 @@ void MaybeInitSecondGrowState(ActorEventRecord *record, void *stack) {
 
     g_screenFadeOverlay.kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
     fn_8013F684(&g_fadeState, fn_800B9B10(5));
-    fn_8013F718(&g_fadeState, argStack[-1], lbl_8029CFCC, lbl_8029CFD0, kActorEventFloatZero, lbl_8029CFD4);
+    InitSmoothedRumbleValue(&g_fadeState, argStack[-1], lbl_8029CFCC, lbl_8029CFD0, kActorEventFloatZero, lbl_8029CFD4);
     fn_8013F710((s8 *) &g_fadeState, 1);
 
     if (g_fadeState.phase == 1) {
@@ -110,7 +110,7 @@ extern void SetScreenFadeOverlayThresholds(ScreenFadeOverlay *overlay, s32 mode,
  * table-bytes scan of the retail DOL. Unpacks 2 words (`stack[-3]`,
  * `stack[-2]`), each holding 4 packed BYTES (not 16-bit samples - GQR2 is
  * configured for byte dequantize project-wide, same idiom as
- * game/fn_8003E8FC.c's own g_colorQuantizeScale255 quantize-store, just
+ * game/DrawChampionAimRibbon.c's own g_colorQuantizeScale255 quantize-store, just
  * the load/dequantize direction), into 2 float-pair scratch buffers via
  * real Gekko paired-single `psq_l ..., 0, qr2` dequantize loads scaled
  * by `lbl_8029BFFC`, then calls `SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, stack[-4],

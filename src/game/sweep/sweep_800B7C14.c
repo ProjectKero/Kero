@@ -17,22 +17,22 @@
  * corners; this one derives just ONE (min,max) pair from a
  * center+asymmetric-radii encoding, with farg0 reading as a uniform
  * margin/inflation term). Only 1 real bl caller found (0x800140E0,
- * inside fn_80013E44, a large 0xAE4-byte still-undecompiled function),
+ * inside UpdateGroundProbeMovementState, a large 0xAE4-byte still-undecompiled function),
  * not enough on its own to name the source struct's real fields.
  * Possibly related to sibling fn_800B7B3C (sweep_800B7B3C.c, a bit-29
  * flag test) given the close address proximity (both 0x800B7xxx) and
  * arg0 shape (word-array in both), but their sole callers
- * (fn_80013E44/QueryCollisionTreeRange) are different functions - not confirmed
+ * (UpdateGroundProbeMovementState/QueryCollisionTreeRange) are different functions - not confirmed
  * as the same struct.
  *
  * CONFIRMED 2026-09 (follow-up pass, via disasm of the real call site
- * 0x800140E0 inside fn_80013E44): `farg0` (the "uniform margin" arg) is
+ * 0x800140E0 inside UpdateGroundProbeMovementState): `farg0` (the "uniform margin" arg) is
  * NOT computed per-call - it's loaded straight from a fixed global
  * float constant, lbl_8029CAE4 (`lfs f1, lbl_8029CAE4@sda21(r0)`),
  * itself read from a nested struct 2 pointer-hops off g_actorManager
  * (`g_actorManager->+0x2C->+0x8`, both null-checked before the call).
  * `arg0` = r29 at the call site (some per-actor/collision struct kept
- * live across a large chunk of fn_80013E44, not yet identified), `arg1`
+ * live across a large chunk of UpdateGroundProbeMovementState, not yet identified), `arg1`
  * = a plain stack scratch buffer (`r1+0x78`, 6 floats). Reinforces the
  * "uniform margin/inflation constant" reading over any per-object
  * radius - this really is a fixed-size AABB-inflate operation, not a

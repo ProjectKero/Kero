@@ -28,9 +28,9 @@
 #include "game/fn_800BB260.h"
 #include "game/fn_800BC7EC.h"
 #include "game/fn_800BB32C.h"
-#include "game/fn_800BC618.h"
+#include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/fn_800BC8B8.h"
-#include "game/fn_800BC998.h"
+#include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/fn_800BB594.h"
 #include "game/fn_800BEF70.h"
 #include "game/fn_8013F0F0.h"
@@ -320,7 +320,7 @@ void MaybeInitSaveSlotSelectState(void) {
  * `randTimerB`, each reloading to `180 + MTRandomSmall()%240` and a fresh
  * mod-3/mod-2 phase value on reaching 0), feeds the real pad trigger state
  * into 2 shared per-frame input-forwarding helpers
- * (fn_800BB594/fn_800BC998), and advances the shared grow/fade-state
+ * (fn_800BB594/UpdateActivePadTriggerPopupRecords), and advances the shared grow/fade-state
  * structs (`g_screenFadeOverlay`/`g_fadeState`) when active. After the loop:
  * resets/reconfigures shared text render state, draws the whole screen
  * (`MaybeDrawSaveSlotSelectScreen`, game/SaveSlotSelectDraw.c), flushes their
@@ -436,7 +436,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
                 M2C_FIELD(item, void **, 0x18) = SetupHubTransitionHintWidget(kind, -1, (u32) growAmount);
             }
         } else if (M2C_FIELD(item, void **, 0x18) != NULL) {
-            fn_800BC618(M2C_FIELD(item, void **, 0x18));
+            ReleasePadTriggerPopupRecord(M2C_FIELD(item, void **, 0x18));
             M2C_FIELD(item, void **, 0x18) = NULL;
         }
 
@@ -473,7 +473,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
         }
 
         fn_800BB594(g_padStatus->trg, 1.0f / 30.0f);
-        fn_800BC998((s32) g_padStatus->trg, 1.0f / 30.0f);
+        UpdateActivePadTriggerPopupRecords((s32) g_padStatus->trg, 1.0f / 30.0f);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 1.0f / 30.0f);
@@ -516,8 +516,8 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
  * at the SAME 0x0/0x2/0x3/0x4 offsets GameSettings.h already models - a
  * direct confirmation of that struct's layout from an independent caller).
  * Then unconditionally tears down: `widget` (+0x10, via
- * FreeRecordHeapBuffers - NOT the generic fn_800BAFC4 teardown other
- * widgets use), the help-overlay handle (+0x18, fn_800BC618), the
+ * FreeRecordHeapBuffers - NOT the generic ToggleRecordFlagAndTeardown teardown other
+ * widgets use), the help-overlay handle (+0x18, ReleasePadTriggerPopupRecord), the
  * `frameCopyPendingPtr` resource (+0x54, fn_800BEF70), `dvdAssetList`
  * (+0x50, plain GameHeapFree), the shared grow/fade-state cleanup pair
  * (fn_800BB260/fn_800BC7EC - same pair MaybeInitSaveSlotSelectState opens
@@ -566,7 +566,7 @@ void MaybeExitSaveSlotSelectState(void) {
         FreeRecordHeapBuffers(item->widget);
     }
     if (M2C_FIELD(item, void **, 0x18) != NULL) {
-        fn_800BC618(M2C_FIELD(item, void **, 0x18));
+        ReleasePadTriggerPopupRecord(M2C_FIELD(item, void **, 0x18));
     }
     if (item->frameCopyPendingPtr != NULL) {
         fn_800BEF70(item->frameCopyPendingPtr);

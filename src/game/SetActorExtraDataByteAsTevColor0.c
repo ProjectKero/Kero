@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
 #include "game/game.h"
-#include "game/fn_80022460.h"
+#include "game/SetActorStateAndForward.h"
 #include "game/fn_80134D70.h"
 extern const f32 kHitReactionTimerZero;
 
@@ -34,7 +34,7 @@ s32 MaybeSetActorExtraDataByteAsTevColor0(void *actor) {
  * ones Finish touches (0x26/0x28/0x40), consistent with a constructor
  * initializing state a destructor doesn't need to clear - but this pairing
  * is a plausible hypothesis, not confirmed. Real struct/field names and
- * fn_80022460/fn_80134D70's own semantics are still unconfirmed.
+ * SetActorStateAndForward/fn_80134D70's own semantics are still unconfirmed.
  *
  * Sets sub->0x20 = 1, sub->0x24 = kHitReactionTimerZero (a real 0.0f
  * .sdata2 constant, .data address lbl_8029DB5C - declared as `extern
@@ -44,7 +44,7 @@ s32 MaybeSetActorExtraDataByteAsTevColor0(void *actor) {
  * reschedule the load). If ctx->0x10 bit 0x800000 is set, dispatches via
  * fn_80134D70 and stores its result into
  * sub->0x2C. Always sets sub->0x1C = kind (arg1), calls
- * fn_80022460(kind, -1, 1), then ORs bit 0x1 into sub->0x22.
+ * SetActorStateAndForward(kind, -1, 1), then ORs bit 0x1 into sub->0x22.
  */
 void MaybeStartHitReaction(void *ctx, s32 kind) {
     void *sub = *(void **) ((u8 *) ctx + 0x74);
@@ -58,6 +58,6 @@ void MaybeStartHitReaction(void *ctx, s32 kind) {
             ctx, 1);
     }
     *(s32 *) ((u8 *) sub + 0x1C) = kind;
-    fn_80022460(kind, -1, 1);
+    SetActorStateAndForward(kind, -1, 1);
     *(u16 *) ((u8 *) sub + 0x22) |= 1;
 }

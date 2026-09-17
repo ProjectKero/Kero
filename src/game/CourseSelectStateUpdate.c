@@ -14,17 +14,17 @@
 #include "game/fn_800BB32C.h"
 #include "game/fn_800BC8B8.h"
 #include "game/fn_8013F0F0.h"
-#include "game/fn_8000DA6C.h"
+#include "game/DrawIndexedLevelBox.h"
 #include "game/fn_800ABF8C.h"
-#include "game/fn_800ACD78.h"
+#include "game/DrawChampionActorManagerFrame.h"
 #include "game/fn_800BEC88.h"
 #include "game/MaybeInitTextRenderState.h"
 #include "game/sweep_800BEC50.h"
-#include "game/fn_800BC998.h"
+#include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/SetupHubTransitionHintWidget.h"
-#include "game/fn_800BC618.h"
+#include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/fn_800BB594.h"
-#include "game/fn_800AD144.h"
+#include "game/TickChampionActorManagerFrame.h"
 #include "game/fn_80043A74.h"
 #include "game/fn_8004443C.h"
 #include "game/fn_8004484C.h"
@@ -74,7 +74,7 @@ extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/swe
  *
  * NonMatching: real control flow, every substep-table/global reference,
  * and every phase-branch condition confirmed via full disasm cross-check;
- * a few call sites (fn_8000DA6C's own 3rd argument, MaybeGetLanguage-
+ * a few call sites (DrawIndexedLevelBox's own 3rd argument, MaybeGetLanguage-
  * adjacent leftover-register cases elsewhere in this cluster) leave a
  * coincidentally-live register argument this project's own convention
  * flags rather than guesses (see this file's own inline comments) - not
@@ -180,17 +180,17 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
                     state->helpOverlayHandle = (u32) SetupHubTransitionHintWidget(3, -1, (u32) state->texCacheEntry178);
                 }
             } else if (state->helpOverlayHandle != 0) {
-                fn_800BC618((void *) state->helpOverlayHandle);
+                ReleasePadTriggerPopupRecord((void *) state->helpOverlayHandle);
                 state->helpOverlayHandle = 0;
             }
 
-            fn_800AD144(actorManager, lbl_8029D3F0);
+            TickChampionActorManagerFrame(actorManager, lbl_8029D3F0);
             fn_800BB594((s32) state->pads[0]->trg, lbl_8029D3F0);
         } else {
             fn_80043A74(state, state->pads[0], lbl_8029D3F0);
         }
 
-        fn_800BC998((s32) state->pads[0]->trg, lbl_8029D3F0);
+        UpdateActivePadTriggerPopupRecords((s32) state->pads[0]->trg, lbl_8029D3F0);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029D3F0);
@@ -231,7 +231,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
                 vec4[3] = lbl_8029D390;
                 fn_800ACA70(actorManager, vec4);
             }
-            fn_800ACD78(actorManager);
+            DrawChampionActorManagerFrame(actorManager);
         }
         MaybeSetTextRenderState();
 
@@ -277,10 +277,10 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
 
         if (state->field0x228 != 0) {
             if (state->field0x229 == 0) {
-                fn_8000DA6C(0, -1, 0); /* real 3rd argument is a leftover register at this call site, not independently confirmed */
+                DrawIndexedLevelBox(0, -1, 0); /* real 3rd argument is a leftover register at this call site, not independently confirmed */
             }
             if (state->field0x229 > 2) {
-                fn_8000DA6C(1, -1, 0); /* same leftover-3rd-argument note as above */
+                DrawIndexedLevelBox(1, -1, 0); /* same leftover-3rd-argument note as above */
             }
         }
 

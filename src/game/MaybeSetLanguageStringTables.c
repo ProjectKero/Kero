@@ -6,8 +6,8 @@
  * (already landed data, see below), already extern'd elsewhere in the
  * project as the "currently active language" pointer for that family. */
 extern void *g_activeBottleCapTable; /* Bottle-Cap family, see game/MaybeDrawBottleCapGalleryPanel.c/game/MaybeUpdateBottleCapGallery.c's own extern comments */
-extern void *g_activeStockedItemTable; /* STOCKED-item name+desc family, see game/ShopStateUpdate.c/game/fn_800C3E7C.c's own extern comments */
-extern void *g_activeFrogRosterTable; /* 15-frog name/bio family, see game/MaybeDrawPicwickFrogsTab.c/game/fn_8006B074.c's own extern comments */
+extern void *g_activeStockedItemTable; /* STOCKED-item name+desc family, see game/ShopStateUpdate.c/game/DrawVsArenaItemShop.c's own extern comments */
+extern void *g_activeFrogRosterTable; /* 15-frog name/bio family, see game/MaybeDrawPicwickFrogsTab.c/game/DrawAttractModeThrowMarkerBoard.c's own extern comments */
 extern void *g_activeVsSetupStringTable; /* VS-setup UI string family, see game/DrawHolePreviewModeSelector.c/game/ScorecardStateUpdate.c's own extern comments */
 
 /* The 6 real per-language instances of each family (Japanese, then

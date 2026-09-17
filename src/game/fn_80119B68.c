@@ -7,7 +7,7 @@ extern u8 g_debugMarkerEnabled;
  * disasm has zero float instructions anywhere, so retail genuinely
  * calls fn_80119718 here without ever touching f1/f2. fn_80119718 is
  * itself still an unconfirmed auto-blob passthrough (see
- * game/fn_80119B10.c's own comment and the fn_80119b10_missing_10th_arg
+ * game/InvokeDebugMarkerWrapper.c's own comment and the fn_80119b10_missing_10th_arg
  * memory) - the two call sites disagreeing on argument count is
  * consistent with the real retail source calling it without a fixed
  * prototype (pre-ANSI K&R style), not a bug in either caller. */
@@ -18,7 +18,7 @@ extern s32 fn_80119718(s32 a0, void *a1, void *a2, s32 a3, u16 flags16, u32 tagg
  * @note Size: 0x64
  *
  * First-time decompile of a previously fully-unclaimed gap. Address-
- * contiguous sibling of game/fn_80119B10.c - same g_debugMarkerEnabled
+ * contiguous sibling of game/InvokeDebugMarkerWrapper.c - same g_debugMarkerEnabled
  * gate (returns -1 if clear) and same fn_80119718 forwarding shape
  * (raw flags16 + a 0x80000000-tagged copy, plus a trailing 0 for
  * fn_80119718's own a10), but with a shorter own argument list and no

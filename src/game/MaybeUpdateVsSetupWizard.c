@@ -1176,16 +1176,16 @@ loop_167:
         var_r20 = 0;
         var_r21_3 = w + 0xB24;
         do {
-            fn_800699A8(var_r21_3);
-            fn_800699A8(var_r21_3 + 0x10);
-            fn_800699A8(var_r21_3 + 0x20);
+            TickApproachIntegratorWidget(var_r21_3);
+            TickApproachIntegratorWidget(var_r21_3 + 0x10);
+            TickApproachIntegratorWidget(var_r21_3 + 0x20);
             var_r20 += 1;
             var_r21_3 += 0x30;
         } while (var_r20 < 0x59);
         var_r20_2 = 0;
         var_r21_4 = w + 0x984;
         do {
-            fn_800699A8(var_r21_4);
+            TickApproachIntegratorWidget(var_r21_4);
             var_r20_2 += 1;
             var_r21_4 += 0x10;
         } while (var_r20_2 < 0x19);

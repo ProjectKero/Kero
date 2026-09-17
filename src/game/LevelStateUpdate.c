@@ -16,34 +16,34 @@
  * matched function's generated code. */
 extern void MaybeAccumulateOptionalFloat(s32 a, f32 dt);
 #include "game/SetScreenFadeOverlayEasingType.h"
-#include "game/fn_80007774.h"
-#include "game/fn_8000D988.h"
-#include "game/fn_8000DA6C.h"
+#include "game/DrawDebugHighlightRect.h"
+#include "game/DrawFormattedLevelMessage.h"
+#include "game/DrawIndexedLevelBox.h"
 #include "game/fn_8000E3A4.h"
-#include "game/fn_8000FF20.h"
-#include "game/fn_8003E8FC.h"
-#include "game/fn_8004E574.h"
+#include "game/UpdateSlotModeIntegrator.h"
+#include "game/DrawChampionAimRibbon.h"
+#include "game/DrawChampionTrailMarkerDecal.h"
 #include "game/fn_80062460.h"
-#include "game/fn_80066AFC.h"
+#include "game/DrawLevelTickQuad.h"
 #include "game/MaybeTickChannelApproachValues.h"
-#include "game/fn_80066D40.h"
-#include "game/fn_8006B074.h"
+#include "game/AccumulateLevelTickAndCStickDelta.h"
+#include "game/DrawAttractModeThrowMarkerBoard.h"
 #include "game/fn_8006CB7C.h"
 #include "game/fn_8006DEA4.h"
 #include "game/fn_8006E1CC.h"
 #include "game/fn_80088198.h"
-#include "game/fn_8008A620.h"
-#include "game/fn_8008A758.h"
+#include "game/DispatchPlayerSubObjectsByKind.h"
+#include "game/CallPerEligiblePlayerSlot.h"
 #include "game/MaybeDrawScrollingNameBannerPair.h"
-#include "game/fn_800ACD78.h"
-#include "game/fn_800AD144.h"
+#include "game/DrawChampionActorManagerFrame.h"
+#include "game/TickChampionActorManagerFrame.h"
 #include "game/fn_800BB32C.h"
 #include "game/fn_800BC8B8.h"
-#include "game/fn_800BC998.h"
+#include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/fn_80128568.h"
 #include "game/fn_8012F588.h"
 #include "game/fn_80131F4C.h"
-#include "game/fn_8013F7B8.h"
+#include "game/DriveRumbleMotor.h"
 #include "game/fn_8013F894.h"
 #include "game/LerpScreenFadeOverlay.h"
 #include "game/BuildRotationMatrices.h"
@@ -117,7 +117,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * poll - every subsequent catch-up iteration re-polls via
  * `UpdatePadSystem(0)`); if a "message pending" flag
  * (`g_levelData+0x8618`) is clear, also ticks 2 still-unnamed subsystems
- * (`fn_80066D40`/`fn_8006E1CC`, both called with `(0, 1, g_levelData)`).
+ * (`AccumulateLevelTickAndCStickDelta`/`fn_8006E1CC`, both called with `(0, 1, g_levelData)`).
  *
  * Reads the active player's slot (`g_levelData[g_levelData[0xE]*0xA0+0x91]`,
  * a per-player field not yet added to `PlayerRecord`) and, when no
@@ -133,7 +133,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * (`ctx+0x384`, decremented by `lbl_8029C9A4` with a `>= 0` floor-then-
  * "add back a tick" idiom when a 0x40000000 flag is set), a "state 6"
  * countdown at `ctx+0x778`/`ctx+0x8604` capped by `lbl_8029C90C`,
- * `fn_800AD144`/`MaybeTickChannelApproachValues`/`fn_8008A758` (actor-manager per-frame
+ * `TickChampionActorManagerFrame`/`MaybeTickChannelApproachValues`/`CallPerEligiblePlayerSlot` (actor-manager per-frame
  * ticks), a shadow-length-style computation via
  * `MaybeSplitFloatToInt` (real confirmed 2-arg signature - m2c's guessed
  * 3rd argument was a live-but-unused register from the preceding float
@@ -142,10 +142,10 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * into `ctx+0x860C`, and finally an OR of every active player's pad `trg`
  * bits (falling back to slot 0's own `trg` if every player's slot came up
  * empty) masked down to just bits 8/9 before being passed to the
- * still-unnamed `fn_800BC998(flags, dt)`.
+ * still-unnamed `UpdateActivePadTriggerPopupRecords(flags, dt)`.
  *
  * When a message IS pending (`ctx+0x8618 != 0`), runs a lighter variant
- * of that same flag-OR + `fn_800BC998` call, then calls `MaybeGetLanguage`
+ * of that same flag-OR + `UpdateActivePadTriggerPopupRecords` call, then calls `MaybeGetLanguage`
  * (return value unused - matches the identical "dead return, side effect
  * only" pattern documented on `src/game/DiscErrorMessage.c`) and, if the
  * active player's record has bit 0x1000 set in its own `+8` word and the
@@ -154,7 +154,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * `SetScreenFadeOverlayThresholds`/`SetScreenFadeOverlayEasingType` - the SAME overlay `InitLevelState` sets
  * up and `game/GameBoot.c` also drives.
  *
- * After the elapsed-frame loop: ticks `fn_8013F7B8` with the sound
+ * After the elapsed-frame loop: ticks `DriveRumbleMotor` with the sound
  * engine's own "sfx enabled" bit (`g_currentSaveSlot+0x3E` bit 2), sets
  * the actor manager's `+0x28` field to the active player's own `+0x24`
  * field once the state has advanced past 0 (else 0), and - unless the
@@ -186,10 +186,10 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * quantize-store it (GQR2, confirmed via the raw
  * `qr2` operand - the register's own real contents aren't set anywhere
  * in this function, presumably preconfigured elsewhere) into 4 packed
- * bytes read back as one `s32` and passed to `fn_8004E574` (else -1 is
+ * bytes read back as one `s32` and passed to `DrawChampionTrailMarkerDecal` (else -1 is
  * passed when `ctx+0x450` isn't past 0). The viewport/camera-billboard
  * glue (`MaybeGetViewportRect`/`fn_80131F4C`/`fn_8014257C`/`TransformPoint`/
- * `fn_80007774`/`fn_80128568`/`MaybeSetViewportRect`) is real-call-order
+ * `DrawDebugHighlightRect`/`fn_80128568`/`MaybeSetViewportRect`) is real-call-order
  * confirmed but its exact geometric purpose (a camera-relative UI
  * billboard rect, going by the actor-manager `+0xC`/`+0x4C` fields it
  * reads) is not. Of that group, `fn_8014257C` is now confirmed (via real
@@ -204,7 +204,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  *
  * Finishes by flushing the shared screen-fade overlay if dirty
  * (`DrawScreenFadeOverlay`), and - if a "result pending" flag (`ctx+0x8618`) is
- * set - formatting the pending message via `fn_8000D988`/`fn_8000DA6C`
+ * set - formatting the pending message via `DrawFormattedLevelMessage`/`DrawIndexedLevelBox`
  * (both still-unnamed, real argument shapes confirmed via disasm) before
  * `MaybeRestoreRenderState`/`MaybeFinishFrameCopy` close the frame.
  *
@@ -255,7 +255,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
         *(PadSlot **) (ctx + 0x2C0) = UpdatePadSystem(1);
 
         if (ctx[0x8618] == 0) {
-            fn_80066D40(0, 1, ctx);
+            AccumulateLevelTickAndCStickDelta(0, 1, ctx);
             fn_8006E1CC(0, 1, ctx);
         }
 
@@ -294,7 +294,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
                 if (ctx[0] != 8 && ctx[0] != 9) {
                     s32 j;
 
-                    fn_8000FF20(ctx + 0x460, lbl_8029C9A0);
+                    UpdateSlotModeIntegrator(ctx + 0x460, lbl_8029C9A0);
 
                     if (*(u32 *) (ctx + 4) & 0x40000000) {
                         f32 t = *(f32 *) (ctx + 0x384) - lbl_8029C9A4;
@@ -311,9 +311,9 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
                         }
                     }
 
-                    fn_800AD144((s32) g_actorManager, lbl_8029C9A0);
+                    TickChampionActorManagerFrame((s32) g_actorManager, lbl_8029C9A0);
                     MaybeTickChannelApproachValues(ctx + 0x808, lbl_8029C9A0);
-                    fn_8008A758(ctx, (s32) g_actorManager);
+                    CallPerEligiblePlayerSlot(ctx, (s32) g_actorManager);
 
                     {
                         s32 intPart;
@@ -341,7 +341,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
                         if (flags & 0x200) {
                             masked |= 0x200;
                         }
-                        fn_800BC998(masked, lbl_8029C9A0);
+                        UpdateActivePadTriggerPopupRecords(masked, lbl_8029C9A0);
                     }
                 }
             }
@@ -369,7 +369,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
                 if (flags & 0x200) {
                     masked |= 0x200;
                 }
-                fn_800BC998(masked, lbl_8029C9A0);
+                UpdateActivePadTriggerPopupRecords(masked, lbl_8029C9A0);
             }
 
             activeRecord = *(void **) (ctx + (s32) activeSlot * 4 + 0x2BC);
@@ -398,7 +398,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
         fn_8013F894((void *) lbl_8029C068, lbl_8029C9A0);
     }
 
-    fn_8013F7B8((void *) lbl_8029C068, (((((SaveSlotData *) g_currentSaveSlot)->flags) >> 2) & 1));
+    DriveRumbleMotor((void *) lbl_8029C068, (((((SaveSlotData *) g_currentSaveSlot)->flags) >> 2) & 1));
 
     if (ctx[0] >= 1 && ctx[0] < 5) {
         PlayerRecord *player = (PlayerRecord *) (ctx + (s32) ctx[0xE] * 0xA0);
@@ -422,8 +422,8 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
             PlayerRecord *player;
             s32 j;
 
-            fn_800ACD78((s32) g_actorManager);
-            fn_8008A620(ctx, (s32) g_actorManager);
+            DrawChampionActorManagerFrame((s32) g_actorManager);
+            DispatchPlayerSubObjectsByKind(ctx, (s32) g_actorManager);
 
             player = (PlayerRecord *) ctx;
             for (j = 0; j < (s32) ctx[0xC]; j++) {
@@ -515,9 +515,9 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
                         packed = -1;
                     }
 
-                    fn_8004E574(trail, ctx + 0x318, ctx + 0x354, ctx + 0x360, packed, lbl_8029C8DC);
+                    DrawChampionTrailMarkerDecal(trail, ctx + 0x318, ctx + 0x354, ctx + 0x360, packed, lbl_8029C8DC);
                 }
-                fn_8003E8FC(ctx + 0x300, (*(u32 *) (ctx + 4) >> 1) & 1);
+                DrawChampionAimRibbon(ctx + 0x300, (*(u32 *) (ctx + 4) >> 1) & 1);
             }
 
             {
@@ -581,7 +581,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
                     billboardViewport[5] = savedViewport[5];
 
                     actorObj = g_actorManager->primaryWidget;
-                    fn_80007774(savedViewport, actorObj, savedViewport[3], savedViewport[2], lbl_8029C8F8, lbl_8029C8D8,
+                    DrawDebugHighlightRect(savedViewport, actorObj, savedViewport[3], savedViewport[2], lbl_8029C8F8, lbl_8029C8D8,
                         lbl_8029C8F8 + lbl_8029C8FC, lbl_8029C8D8 + lbl_8029C8FC,
                         *(f32 *) ((u8 *) actorObj + 0x16C));
                     MaybeSetViewportRect(billboardViewport, 0);
@@ -593,11 +593,11 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
 
             MaybeSetTextRenderState();
             fn_8000E3A4(ctx);
-            fn_80066AFC();
+            DrawLevelTickQuad();
             fn_8006DEA4();
 
             if (ctx[0] == 7) {
-                fn_8006B074(ctx + 0x808);
+                DrawAttractModeThrowMarkerBoard(ctx + 0x808);
             }
 
             SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
@@ -613,11 +613,11 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
         }
 
         if (ctx[0x8618] != 0) {
-            fn_8000D988(ctx[0x861B], (s8) ctx[0x861A]);
+            DrawFormattedLevelMessage(ctx[0x861B], (s8) ctx[0x861A]);
 
             {
                 u8 v = ctx[0x8619];
-                fn_8000DA6C((u32) ((v | ~3) - ((u32) (v - 3) >> 1)) >> 31, (s8) ctx[0x861A], v);
+                DrawIndexedLevelBox((u32) ((v | ~3) - ((u32) (v - 3) >> 1)) >> 31, (s8) ctx[0x861A], v);
             }
 
             if (ctx[0] != 9 && ctx[0] != 8) {

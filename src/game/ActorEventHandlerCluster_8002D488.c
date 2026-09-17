@@ -33,7 +33,7 @@ extern s32 MaybeGetActorSubStateFlagByte(void *ctx);
 #include "game/fn_8007CBF0.h"
 #include "game/fn_8007D2A0.h"
 #include "game/fn_8007D300.h"
-#include "game/fn_8007D334.h"
+#include "game/LookupAndStoreFieldPair.h"
 #include "game/fn_8007D358.h"
 #include "game/fn_8007D40C.h"
 #include "game/fn_8007D4F0.h"
@@ -170,7 +170,7 @@ void MaybeForwardValueToDestField0x10_14(ActorEventRecord *dest, s32 *stack) {
  * independent pointer. Target function not independently landed/verified.
  */
 void OpForwardTwoValues24(ActorEventRecord *dest, s32 *stack) {
-    fn_8007D334(stack[-2], stack[-1]);
+    LookupAndStoreFieldPair(stack[-2], stack[-1]);
 }
 
 /**

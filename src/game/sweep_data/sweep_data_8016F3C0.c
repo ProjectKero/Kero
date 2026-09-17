@@ -53,19 +53,19 @@
 #include "game/sweep_data/fn_80007D50.h"
 #include "game/sweep_data/fn_8009DE74.h"
 #include "game/sweep_data/fn_8009E0C4.h"
-#include "game/sweep_data/fn_8009E46C.h"
+#include "game/sweep_data/BuildOrRepairSaveRecord.h"
 #include "game/sweep_data/fn_8009E868.h"
-#include "game/sweep_data/fn_8009E96C.h"
-#include "game/sweep_data/fn_8009EBB4.h"
-#include "game/sweep_data/fn_8009EC90.h"
-#include "game/sweep_data/fn_8009EF48.h"
-#include "game/sweep_data/fn_8009F0EC.h"
+#include "game/sweep_data/ValidateSaveRecordMagicChecksum.h"
+#include "game/sweep_data/UpdateSaveCardWritePhase.h"
+#include "game/sweep_data/UpdateSaveCardMountPhase.h"
+#include "game/sweep_data/WaitAndFadeSaveScreenTransition.h"
+#include "game/sweep_data/UpdateSaveScreenActorState.h"
 
 extern void fn_8009ED88(void);
 extern void fn_8009E2E8(void);
 extern void fn_8009E03C(void);
 extern void fn_8009DF78(void);
-extern void fn_800A0870(void);
+extern void UpdateChampionResultsBannerSequencer(void);
 
 struct {
     u8 b1[6724];
@@ -119,7 +119,7 @@ struct {
 /* Real 15-slot dispatch table (LOW-MEDIUM confidence on the exact shared
    signature): slot 2 (1-based, index 1) is the one independently confirmed
    entry, InitConfigDependentState (s32 (void*)). The other 14 slots are
-   still unresolved fn_ addresses (some duplicated - fn_8009EF48 appears
+   still unresolved fn_ addresses (some duplicated - WaitAndFadeSaveScreenTransition appears
    twice - a real shared-handler pattern, not a mistake), so the table is
    intentionally left `void*`-typed rather than force-declaring a function-
    pointer type for signatures that aren't actually confirmed. */
@@ -140,18 +140,18 @@ struct {
     void* p14;
     void* p15;
 } g_saveScreenStateHandlers = {
-    (void*)((u8*)fn_8009F0EC),
+    (void*)((u8*)UpdateSaveScreenActorState),
     (void*)((u8*)InitConfigDependentState),
     (void*)((u8*)fn_8009ED88),
-    (void*)((u8*)fn_8009EF48),
-    (void*)((u8*)fn_8009EF48),
-    (void*)((u8*)fn_8009EC90),
-    (void*)((u8*)fn_8009EBB4),
-    (void*)((u8*)fn_8009E96C),
+    (void*)((u8*)WaitAndFadeSaveScreenTransition),
+    (void*)((u8*)WaitAndFadeSaveScreenTransition),
+    (void*)((u8*)UpdateSaveCardMountPhase),
+    (void*)((u8*)UpdateSaveCardWritePhase),
+    (void*)((u8*)ValidateSaveRecordMagicChecksum),
     (void*)((u8*)fn_8009E868),
     (void*)((u8*)fn_8009E0C4),
     (void*)((u8*)fn_8009E2E8),
-    (void*)((u8*)fn_8009E46C),
+    (void*)((u8*)BuildOrRepairSaveRecord),
     (void*)((u8*)fn_8009E03C),
     (void*)((u8*)fn_8009DF78),
     (void*)((u8*)fn_8009DE74)
@@ -196,27 +196,27 @@ struct {
     void* p20;
     void* p21;
 } jumptable_80172CCC = {
-    (void*)((u8*)fn_8009F0EC + 0x10C),
-    (void*)((u8*)fn_8009F0EC + 0x118),
-    (void*)((u8*)fn_8009F0EC + 0x1B0),
-    (void*)((u8*)fn_8009F0EC + 0x118),
-    (void*)((u8*)fn_8009F0EC + 0x220),
-    (void*)((u8*)fn_8009F0EC + 0x1BC),
-    (void*)((u8*)fn_8009F0EC + 0x1C4),
-    (void*)((u8*)fn_8009F0EC + 0x220),
-    (void*)((u8*)fn_8009F0EC + 0x220),
-    (void*)((u8*)fn_8009F0EC + 0x220),
-    (void*)((u8*)fn_8009F0EC + 0x1CC),
-    (void*)((u8*)fn_8009F0EC + 0x220),
-    (void*)((u8*)fn_8009F0EC + 0x220),
-    (void*)((u8*)fn_8009F0EC + 0x220),
-    (void*)((u8*)fn_8009F0EC + 0x220),
-    (void*)((u8*)fn_8009F0EC + 0x220),
-    (void*)((u8*)fn_8009F0EC + 0x220),
-    (void*)((u8*)fn_8009F0EC + 0x220),
-    (void*)((u8*)fn_8009F0EC + 0x220),
-    (void*)((u8*)fn_8009F0EC + 0x220),
-    (void*)((u8*)fn_8009F0EC + 0x1E4)
+    (void*)((u8*)UpdateSaveScreenActorState + 0x10C),
+    (void*)((u8*)UpdateSaveScreenActorState + 0x118),
+    (void*)((u8*)UpdateSaveScreenActorState + 0x1B0),
+    (void*)((u8*)UpdateSaveScreenActorState + 0x118),
+    (void*)((u8*)UpdateSaveScreenActorState + 0x220),
+    (void*)((u8*)UpdateSaveScreenActorState + 0x1BC),
+    (void*)((u8*)UpdateSaveScreenActorState + 0x1C4),
+    (void*)((u8*)UpdateSaveScreenActorState + 0x220),
+    (void*)((u8*)UpdateSaveScreenActorState + 0x220),
+    (void*)((u8*)UpdateSaveScreenActorState + 0x220),
+    (void*)((u8*)UpdateSaveScreenActorState + 0x1CC),
+    (void*)((u8*)UpdateSaveScreenActorState + 0x220),
+    (void*)((u8*)UpdateSaveScreenActorState + 0x220),
+    (void*)((u8*)UpdateSaveScreenActorState + 0x220),
+    (void*)((u8*)UpdateSaveScreenActorState + 0x220),
+    (void*)((u8*)UpdateSaveScreenActorState + 0x220),
+    (void*)((u8*)UpdateSaveScreenActorState + 0x220),
+    (void*)((u8*)UpdateSaveScreenActorState + 0x220),
+    (void*)((u8*)UpdateSaveScreenActorState + 0x220),
+    (void*)((u8*)UpdateSaveScreenActorState + 0x220),
+    (void*)((u8*)UpdateSaveScreenActorState + 0x1E4)
 };
 
 u8 lbl_80172D20[0x38] = {
@@ -348,12 +348,12 @@ struct {
     void* p7;
     void* p8;
 } jumptable_80173390 = {
-    (void*)((u8*)fn_800A0870 + 0x44),
-    (void*)((u8*)fn_800A0870 + 0x11C),
-    (void*)((u8*)fn_800A0870 + 0x16C),
-    (void*)((u8*)fn_800A0870 + 0x1A0),
-    (void*)((u8*)fn_800A0870 + 0x1CC),
-    (void*)((u8*)fn_800A0870 + 0x1F0),
-    (void*)((u8*)fn_800A0870 + 0x22C),
-    (void*)((u8*)fn_800A0870 + 0x258)
+    (void*)((u8*)UpdateChampionResultsBannerSequencer + 0x44),
+    (void*)((u8*)UpdateChampionResultsBannerSequencer + 0x11C),
+    (void*)((u8*)UpdateChampionResultsBannerSequencer + 0x16C),
+    (void*)((u8*)UpdateChampionResultsBannerSequencer + 0x1A0),
+    (void*)((u8*)UpdateChampionResultsBannerSequencer + 0x1CC),
+    (void*)((u8*)UpdateChampionResultsBannerSequencer + 0x1F0),
+    (void*)((u8*)UpdateChampionResultsBannerSequencer + 0x22C),
+    (void*)((u8*)UpdateChampionResultsBannerSequencer + 0x258)
 };

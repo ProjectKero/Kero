@@ -5,13 +5,13 @@
 #include "game/GameSystem.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/ShopMenuGrid.h"
-#include "game/fn_800AD144.h"
+#include "game/TickChampionActorManagerFrame.h"
 #include "game/fn_8006E3DC.h"
-#include "game/fn_8012C2B0.h"
+#include "game/SwitchAnimChannel.h"
 #include "game/Mtx44ToMtx33.h"
 #include "game/Mtx33ToMtx44Alt.h"
 #include "game/BuildRotationMatrices.h"
-#include "game/fn_8012BF64.h"
+#include "game/AdvanceAnimTimerAndEvaluate.h"
 #include "game/fn_80026D7C.h"
 #include <dolphin/pad.h>
 #include "game/ScreenFadeOverlay.h"
@@ -28,7 +28,7 @@
  * directly from `MaybeUpdateShopState` (game/ShopStateUpdate.c) as
  * `MaybeUpdateShopMenuGrid(lbl_8029C0D0, arg)`, the exact same
  * "state-block + caller's own arg" convention `UpdatePicwickState`
- * uses to forward to its own real update function (`fn_8005B4A8`) - see
+ * uses to forward to its own real update function (`UpdatePicwickScreenFrame`) - see
  * game/PicwickState_2.c. CONFIRMED (not just guessed) once
  * MaybeUpdateShopState itself was decompiled this pass: its own real
  * disasm does exactly `r3 = r4 = lbl_8029C0D0; r4 = <own incoming arg>;
@@ -81,7 +81,7 @@
  *    convention, see game/HubTransitionUpdate.c's own
  *    ScaleBoxAboutCenterAndDraw / game/DrawText.c's scale-about-pivot
  *    transform) directly from disasm at 0x800655A4-0x800655F0, followed
- *    by a call into `fn_8012BF64` (confirmed via direct disasm to be a
+ *    by a call into `AdvanceAnimTimerAndEvaluate` (confirmed via direct disasm to be a
  *    SEPARATE, genuinely 2-arg call - `ctx`/`lbl_8029DD88` - not part of
  *    the blend itself; see that function's own header for what's
  *    confirmed of its body). CONFIRMED REAL BUG found via this
@@ -103,18 +103,18 @@
  * their real 1st arg, `g_currentSaveSlot`, silently reused from far
  * earlier in the function (same class of bug as
  * game/OptionsLanguageSetting.c's documented ConfigurePadRepeatState case);
- * fn_8012C2B0's call site guessed a bogus 5-arg signature (real signature
+ * SwitchAnimChannel's call site guessed a bogus 5-arg signature (real signature
  * is 2-arg, `(ctx, mode)`, already independently confirmed by 4 other
- * callers project-wide - see include/game/fn_8012C2B0.h); fn_8012BF64's
+ * callers project-wide - see include/game/SwitchAnimChannel.h); AdvanceAnimTimerAndEvaluate's
  * call site guessed 2 more bogus args on top of a wrong 2nd-arg value.
  * `fn_80069B20`/`fn_80069B6C` are now `Mtx44ToMtx33`/`Mtx33ToMtx44Alt`
  * (`Alt` because game/Mtx33ToMtx44.c already owns the plain name for a
  * different real function at a different address - see
  * game/Mtx44Mtx33Convert.c); `fn_80142330` is now decompiled alongside
  * its retail-contiguous twin `fn_801421E8` in game/BuildRotationMatrices.c;
- * `fn_800AD144`/`fn_8006E3DC`/`fn_80026D7C`/`fn_8012C2B0` all have real,
+ * `TickChampionActorManagerFrame`/`fn_8006E3DC`/`fn_80026D7C`/`SwitchAnimChannel` all have real,
  * project-wide-confirmed signatures via their own shared headers.
- * `fn_8012BF64` remains only signature-confirmed (its own body depends on
+ * `AdvanceAnimTimerAndEvaluate` remains only signature-confirmed (its own body depends on
  * 3 more still-unclaimed keyframe-table helpers, fn_8012AD28/fn_8012A8F0/
  * fn_8012AB2C, not chased this pass).
  *
@@ -449,7 +449,7 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
                     M2C_FIELD(arg0, u8 *, 0) = SHOP_GRID_MODE_UNKNOWN_2;
                     M2C_FIELD(arg0, f32 *, 0x30C) = lbl_8029DCE0;
                     M2C_FIELD(arg0, f32 *, 0x310) = lbl_8029DCE4;
-                    fn_8012C2B0(M2C_FIELD(arg0, void **, 0x700), 3);
+                    SwitchAnimChannel(M2C_FIELD(arg0, void **, 0x700), 3);
                 } else {
                     MaybePlayUISound(0x17C);
                 }
@@ -949,7 +949,7 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
 
         /* Real inline paired-single position-blend - CONFIRMED via direct
          * disasm at 0x800655A4-0x800655F0 to be genuinely separate,
-         * inline code in THIS function, not part of fn_8012BF64's own
+         * inline code in THIS function, not part of AdvanceAnimTimerAndEvaluate's own
          * body. Real Gekko paired-single (psq_l/ps_sub/ps_muls0/ps_add) -
          * m2c can't decode ps_* math (kero_ps_math_asm_blocks memory) -
          * hand-transcribed directly from disasm below, established
@@ -1000,9 +1000,9 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
              * the real 2nd argument here is confirmed to be
              * `lbl_8029DD88` itself (the same highlight-quantize scale
              * constant), NOT a delta/timestep value as a prior guess
-             * assumed - see fn_8012BF64's own header for what little of
+             * assumed - see AdvanceAnimTimerAndEvaluate's own header for what little of
              * its body is confirmed. */
-            fn_8012BF64(renderCtx, lbl_8029DD88);
+            AdvanceAnimTimerAndEvaluate(renderCtx, lbl_8029DD88);
         }
 
         M2C_FIELD(arg0, f32 *, 0xB8) = M2C_FIELD(arg0, f32 *, 0xB8) + wrapDelta;
@@ -1010,7 +1010,7 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
             M2C_FIELD(arg0, f32 *, 0xB8) = M2C_FIELD(arg0, f32 *, 0xB8) - one;
         }
 
-        fn_800AD144((s32) g_actorManager, lbl_8029DCE8);
+        TickChampionActorManagerFrame((s32) g_actorManager, lbl_8029DCE8);
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029DCE8);
     }
 }

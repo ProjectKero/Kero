@@ -13,30 +13,30 @@
 #include "game/DrawQuadAtCorners.h"
 #include "game/SetTevPresetA.h"
 #include "game/Message.h"
-#include "game/fn_8000FF20.h"
+#include "game/UpdateSlotModeIntegrator.h"
 #include "game/fn_8000759C.h"
 #include "game/fn_80007B88.h"
 #include "game/fn_8000E3A4.h"
 #include "game/fn_80062460.h"
-#include "game/fn_80066AFC.h"
-#include "game/fn_80066D40.h"
-#include "game/fn_8006B074.h"
+#include "game/DrawLevelTickQuad.h"
+#include "game/AccumulateLevelTickAndCStickDelta.h"
+#include "game/DrawAttractModeThrowMarkerBoard.h"
 #include "game/fn_8006DEA4.h"
 #include "game/fn_8006E1CC.h"
-#include "game/fn_8008A620.h"
-#include "game/fn_8008A758.h"
-#include "game/fn_800ACD78.h"
-#include "game/fn_800AD144.h"
+#include "game/DispatchPlayerSubObjectsByKind.h"
+#include "game/CallPerEligiblePlayerSlot.h"
+#include "game/DrawChampionActorManagerFrame.h"
+#include "game/TickChampionActorManagerFrame.h"
 #include "game/fn_800BB32C.h"
 #include "game/fn_800BB594.h"
 #include "game/fn_800BC8B8.h"
-#include "game/fn_800BC998.h"
-#include "game/fn_8003E8FC.h"
-#include "game/fn_8004E574.h"
+#include "game/UpdateActivePadTriggerPopupRecords.h"
+#include "game/DrawChampionAimRibbon.h"
+#include "game/DrawChampionTrailMarkerDecal.h"
 #include "game/fn_8012F588.h"
 #include "game/fn_80140A30.h"
 #include "game/LerpScreenFadeOverlay.h"
-#include "game/fn_8013F7B8.h"
+#include "game/DriveRumbleMotor.h"
 #include "game/fn_8013F894.h"
 #include "game/MaybeTickChannelApproachValues.h"
 
@@ -85,7 +85,7 @@ extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches Draw
  * NOT champion's 4-arg `(ctx, activePad, table, dt)` shape.
  *
  * RESOLVED 2026-09-05: ground-truth disasm of all 10 real targets
- * (fn_80096EE4/800966BC/80096540/80095BFC/80095B94/80095194/80094F40/
+ * (SetupBallisticPowerTurnState/800966BC/80096540/80095BFC/80095B94/80095194/80094F40/
  * 80069BE0/MaybeTryClaimFlaggedSlot2/80094BFC, defined at .data:0x8016E77C
  * in game/sweep_data/sweep_data_8016A5F8.c - see that file's own comment
  * for the real struct-of-function-pointers initializer) answers the
@@ -118,9 +118,9 @@ extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches Draw
  * include/game/GameState.h's own enum comment rather than undermining it.
  * No per-player win counter, no "first to N" comparison, and no call into
  * the results/scorecard states was found in any of the 10 entries.
- * UPDATED (stale-claim fix): 7 of the other 8 slots (0/fn_80096EE4,
- * 1/fn_800966BC, 2/fn_80096540, 3/fn_80095BFC, 4/fn_80095B94,
- * 5/fn_80095194, 6/fn_80094F40) already have real, independently
+ * UPDATED (stale-claim fix): 7 of the other 8 slots (0/SetupBallisticPowerTurnState,
+ * 1/SetupAimTurnState, 2/fn_80096540, 3/DispatchAttractModeAimReaction, 4/UpdateAttractModeRetryPhase,
+ * 5/UpdateAttractModeDialogPhase, 6/fn_80094F40) already have real, independently
  * decompiled `.c` files with their own detailed per-function writeups
  * (generic per-"kind" aim/throw-setup mechanics, per this table family's
  * shared shape) - only slot 9 (0x80094BFC) is still a genuinely raw,
@@ -143,12 +143,12 @@ extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches Draw
  * storage itself (see include/game/HubTransition.h's own HubPhase
  * precedent for the same convention). */
 typedef enum AttractSubstate {
-    ATTRACT_SUBSTATE_UNKNOWN_0 = 0,      /* fn_80096EE4 - per-turn aim/throw setup, sibling shape to slot 1/StrokePlay's own lbl_8016E4BC[1] (fn_80092000) */
-    ATTRACT_SUBSTATE_UNKNOWN_1 = 1,      /* fn_800966BC - per-turn aim/throw setup, delegates power-charge logic to fn_80095534 */
+    ATTRACT_SUBSTATE_UNKNOWN_0 = 0,      /* SetupBallisticPowerTurnState - per-turn aim/throw setup, sibling shape to slot 1/StrokePlay's own lbl_8016E4BC[1] (fn_80092000) */
+    ATTRACT_SUBSTATE_UNKNOWN_1 = 1,      /* SetupAimTurnState - per-turn aim/throw setup, delegates power-charge logic to fn_80095534 */
     ATTRACT_SUBSTATE_UNKNOWN_2 = 2,      /* fn_80096540 - real purpose not confirmed beyond its own file's writeup */
-    ATTRACT_SUBSTATE_UNKNOWN_3 = 3,      /* fn_80095BFC - real purpose not confirmed beyond its own file's writeup */
-    ATTRACT_SUBSTATE_RETRY_COURSE = 4,   /* fn_80095B94 - CONFIRMED: re-invokes StartNewGameSetup, and on failure sets g_gameStateFlags|=0x1000 / g_nextGameStateIndex=GAME_STATE_LOADING to bail back to the loading screen (the auto-cycle-to-another-course mechanism) */
-    ATTRACT_SUBSTATE_UNKNOWN_5 = 5,      /* fn_80095194 - allocates/positions 2 UI widgets from a per-language table; real role not confirmed */
+    ATTRACT_SUBSTATE_UNKNOWN_3 = 3,      /* DispatchAttractModeAimReaction - real purpose not confirmed beyond its own file's writeup */
+    ATTRACT_SUBSTATE_RETRY_COURSE = 4,   /* UpdateAttractModeRetryPhase - CONFIRMED: re-invokes StartNewGameSetup, and on failure sets g_gameStateFlags|=0x1000 / g_nextGameStateIndex=GAME_STATE_LOADING to bail back to the loading screen (the auto-cycle-to-another-course mechanism) */
+    ATTRACT_SUBSTATE_UNKNOWN_5 = 5,      /* UpdateAttractModeDialogPhase - allocates/positions 2 UI widgets from a per-language table; real role not confirmed */
     ATTRACT_SUBSTATE_UNKNOWN_6 = 6,      /* fn_80094F40 - a render-slot/child-actor sub-state machine; real role not confirmed */
     ATTRACT_SUBSTATE_THROW_RESULT = 7,   /* MaybeUpdateSuddenDeathThrowResult (was fn_80069BE0) - CONFIRMED: computes a per-throw outcome/proximity code and picks a caption/SFX, per this comment above */
     ATTRACT_SUBSTATE_CLAIM = 8,          /* MaybeTryClaimFlaggedSlot2 - CONFIRMED: the generic "claim this target" step shared with the lbl_8016E4BC/lbl_8016C458 table family */
@@ -168,7 +168,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  * confirmed ways:
  *
  * 1) No "message pending" branch at all (no `g_levelData+0x8618` check
- *    anywhere in this function) - `fn_80066D40`/`fn_8006E1CC` run
+ *    anywhere in this function) - `AccumulateLevelTickAndCStickDelta`/`fn_8006E1CC` run
  *    unconditionally every elapsed frame, and the per-state dispatch
  *    always uses the "full" path Champion mode only takes when no
  *    message is pending.
@@ -202,15 +202,15 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  * The live-gameplay tick (actor-manager ticks, per-level timer, "state 6"
  * countdown, shadow-quantization) is otherwise structurally identical to
  * Champion's own (see game/LevelStateUpdate.c's own top comment for the
- * shared mechanics) - `fn_800BB594`/`fn_800BC998` are called with pad
+ * shared mechanics) - `fn_800BB594`/`UpdateActivePadTriggerPopupRecords` are called with pad
  * slot 0's own `trg` directly (confirmed via disasm - NOT an OR across
  * all active players' pads like Champion's own equivalent block).
  *
  * The draw path runs unconditionally every call (no state 8/9 loading/
  * movie sub-dispatch like Champion has): the same trail-quantization
  * block (hand-transcribed `ps_mul` asm island, see
- * kero_ps_math_asm_blocks memory) and the SAME `fn_8004E574`/
- * `fn_8003E8FC` calls, but Champion's entire "draw other players"
+ * kero_ps_math_asm_blocks memory) and the SAME `DrawChampionTrailMarkerDecal`/
+ * `DrawChampionAimRibbon` calls, but Champion's entire "draw other players"
  * visibility loop and billboard-camera-invert-matrix block are both
  * ABSENT here - replaced by 2 different, Attract-Mode-only calls
  * (`fn_8000759C`/`fn_80007B88`, both real confirmed `(ctx, actorManager)`
@@ -298,7 +298,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
             *(PadSlot **) (ctx + 0x2BC) = g_padStatus;
         }
         *(PadSlot **) (ctx + 0x2C0) = UpdatePadSystem(1);
-        fn_80066D40(0, 1, ctx);
+        AccumulateLevelTickAndCStickDelta(0, 1, ctx);
         fn_8006E1CC(0, 1, ctx);
         *(PadSlot **) (ctx + 0x2C4) = UpdatePadSystem(2);
         *(PadSlot **) (ctx + 0x2C8) = UpdatePadSystem(3);
@@ -318,7 +318,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
             }
         }
 
-        fn_8000FF20(ctx + 0x460, lbl_8029EA78);
+        UpdateSlotModeIntegrator(ctx + 0x460, lbl_8029EA78);
 
         if (*(u32 *) (ctx + 4) & 0x40000000) {
             f32 t = *(f32 *) (ctx + 0x384) - lbl_8029EA74;
@@ -335,7 +335,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
             }
         }
 
-        fn_800AD144((s32) g_actorManager, lbl_8029EA78);
+        TickChampionActorManagerFrame((s32) g_actorManager, lbl_8029EA78);
         MaybeTickChannelApproachValues(ctx + 0x808, lbl_8029EA78);
 
         {
@@ -344,12 +344,12 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
              * game/LevelStateUpdate.c's own equivalent block. */
             s32 trg0 = (*(PadSlot **) (ctx + 0x2BC))->trg;
             fn_800BB594(trg0, lbl_8029EA78);
-            fn_800BC998(trg0, lbl_8029EA78);
+            UpdateActivePadTriggerPopupRecords(trg0, lbl_8029EA78);
         }
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029EA78);
         MaybeAccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), lbl_8029EA78);
-        fn_8008A758(ctx, (s32) g_actorManager);
+        CallPerEligiblePlayerSlot(ctx, (s32) g_actorManager);
         fn_8013F894((void *) lbl_8029C068, lbl_8029EA78);
 
         lbl_8029C158 = lbl_8029C158 + accumStep;
@@ -361,7 +361,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
          * function - this call site only computes a fresh value for the
          * 1st argument, leaving whatever value the preceding calls
          * (AdvanceScreenFadeOverlay/MaybeAccumulateOptionalFloat/
-         * fn_8008A758/fn_8013F894) happened to leave in the 2nd float
+         * CallPerEligiblePlayerSlot/fn_8013F894) happened to leave in the 2nd float
          * register - real retail behavior, not a bug introduced here, but
          * the exact intended 2nd value is unconfirmed (kept as `dt`, a
          * plausible incidental survivor). The return value feeds a real
@@ -411,7 +411,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
         }
     }
 
-    fn_8013F7B8((void *) lbl_8029C068, (((((SaveSlotData *) g_currentSaveSlot)->flags) >> 2) & 1));
+    DriveRumbleMotor((void *) lbl_8029C068, (((((SaveSlotData *) g_currentSaveSlot)->flags) >> 2) & 1));
 
     if (ctx[0] >= 1 && ctx[0] < 5) {
         PlayerRecord *player = (PlayerRecord *) (ctx + (s32) ctx[0xE] * 0xA0);
@@ -422,8 +422,8 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
 
     fn_80062460();
     MaybeResetTextWindows();
-    fn_800ACD78((s32) g_actorManager);
-    fn_8008A620(ctx, (s32) g_actorManager);
+    DrawChampionActorManagerFrame((s32) g_actorManager);
+    DispatchPlayerSubObjectsByKind(ctx, (s32) g_actorManager);
     fn_80007B88(ctx, (s32) g_actorManager);
 
     if (*(u32 *) (ctx + 4) & 0x40000000) {
@@ -501,19 +501,19 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
                 packed = -1;
             }
 
-            fn_8004E574(trail, ctx + 0x318, ctx + 0x354, ctx + 0x360, packed, kOne);
+            DrawChampionTrailMarkerDecal(trail, ctx + 0x318, ctx + 0x354, ctx + 0x360, packed, kOne);
         }
-        fn_8003E8FC(ctx + 0x300, (*(u32 *) (ctx + 4) >> 1) & 1);
+        DrawChampionAimRibbon(ctx + 0x300, (*(u32 *) (ctx + 4) >> 1) & 1);
     }
 
     fn_8000759C(ctx, (s32) g_actorManager);
     MaybeSetTextRenderState();
     fn_8000E3A4(ctx);
-    fn_80066AFC();
+    DrawLevelTickQuad();
     fn_8006DEA4();
 
     if (ctx[0] == ATTRACT_SUBSTATE_THROW_RESULT) {
-        fn_8006B074(ctx + 0x808);
+        DrawAttractModeThrowMarkerBoard(ctx + 0x808);
     }
 
     {

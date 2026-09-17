@@ -22,12 +22,12 @@ typedef s32 (*RecordValidateFn)(void *record, s32 op, s32 flags);
  * Per-record update step for the "pad-trigger"/popup-handle record array
  * reachable via the shared manager blob at lbl_8029C190 (see
  * game/OSInternalStateGap1a.c) - called once per active record by
- * game/fn_800BC998.c, and shares `record`'s own offset layout with
- * game/fn_800BC618.c's `handle` parameter (both read/write the exact same
+ * game/UpdateActivePadTriggerPopupRecords.c, and shares `record`'s own offset layout with
+ * game/ReleasePadTriggerPopupRecord.c's `handle` parameter (both read/write the exact same
  * +0x28/+0x2A/+0x30 fields at the same offsets, confirmed via disasm
  * cross-check). Real struct/field count not fully confirmed - left as raw
- * offset casts. Record size is fixed at 0x104 bytes (see fn_800BC618.c's
- * own magic-number divide by that constant, and fn_800BC998.c's own
+ * offset casts. Record size is fixed at 0x104 bytes (see ReleasePadTriggerPopupRecord.c's
+ * own magic-number divide by that constant, and UpdateActivePadTriggerPopupRecords.c's own
  * `+= 0x104` array stride).
  *
  * Drives a growing/shrinking 0..1 "openness" value at +0x20 (rate at
@@ -35,7 +35,7 @@ typedef s32 (*RecordValidateFn)(void *record, s32 op, s32 flags);
  * (grow) or 0x2/0x8 (shrink) in the +0x28 flags word; once fully open
  * (+0x20 clamps to 1.0f) clears the grow bits, and once fully closed
  * (+0x20 clamps to 0.0f) clears the shrink bits and sets flag bit 0x10 -
- * fn_800BC998.c reads that bit right after this call to retire/deactivate
+ * UpdateActivePadTriggerPopupRecords.c reads that bit right after this call to retire/deactivate
  * the record's own slot in the shared active-mask.
  *
  * Runs an optional "is this record still valid" callback at +0x30 (called

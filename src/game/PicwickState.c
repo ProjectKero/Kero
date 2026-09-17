@@ -7,12 +7,12 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/Message.h"
 #include "game/game.h"
-#include "game/fn_8012D2B4.h"
+#include "game/SetupActorFogCurveParams.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/fn_800AD458.h"
-#include "game/fn_800BDC50.h"
-#include "game/fn_800C5A74.h"
+#include "game/SetVec3.h"
+#include "game/FadeUpPicwickOverlay.h"
 #include "game/FadeState.h"
 
 /**
@@ -78,7 +78,7 @@ void MaybeExitPicwickState(void) {
  * Real logic + control flow confirmed via disasm cross-check
  * (build/GKREB2/asm/auto_01_8005F200_text.s) and tools/m2c first-cut; 2
  * real m2c argument-count bugs fixed by hand: memset's dropped
- * destination-pointer argument, and fn_800C5A74's spurious 2nd pointer
+ * destination-pointer argument, and FadeUpPicwickOverlay's spurious 2nd pointer
  * argument (real disasm shows r4 dead - holding an unrelated
  * magic-double conversion constant, not a real argument - at every one of
  * its 3 call sites here; same class of m2c misattribution already
@@ -156,9 +156,9 @@ void MaybeExitPicwickState(void) {
  * loop's own real blocker (already known not to respond to the same
  * lever) was not re-tried. fuzzy_match_percent 63.61% -> 65.86% this
  * pass (388 -> 367 real word diffs) from the redundant-constant fix
- * alone. All function calls (GameHeapAlloc/memset/fn_800C5A74 x3/
+ * alone. All function calls (GameHeapAlloc/memset/FadeUpPicwickOverlay x3/
  * MaybeResetActorManager/ResetFontAtlases/SetDvdReadMode/fn_800AD458/
- * SetSyncDvdRead/fn_800BDC50/fn_8012D2B4/ConfigurePadRepeatState/SetScreenFadeOverlayThresholds/
+ * SetSyncDvdRead/SetVec3/SetupActorFogCurveParams/ConfigurePadRepeatState/SetScreenFadeOverlayThresholds/
  * SetScreenFadeOverlayEasingType/MaybeSetAmbientSoundChannel) cross-checked call-count-exact
  * against retail - no missing/extra/duplicated calls. Same still-unexplained
  * `lbl_8029DBB8`/`lbl_8029DBC0` magic-double-bias-constant naming gap as
@@ -277,8 +277,8 @@ void MaybeInitPicwickState(void) {
     /* Real type disagrees with every other g_screenFadeOverlay consumer in
      * the project - ground-truth disasm here loads the global's own STORED
      * VALUE and passes/reads it as a pointer, rather than taking its
-     * address (see game/SetScreenFadeOverlayEasingType.c, game/fn_8005B4A8.c,
-     * game/fn_8005DD34.c's own comments on this exact mismatch). Kept
+     * address (see game/SetScreenFadeOverlayEasingType.c, game/UpdatePicwickScreenFrame.c,
+     * game/DrawPicwickScreenFrame.c's own comments on this exact mismatch). Kept
      * exactly as ground truth requires - NOT reconciled onto the shared
      * ScreenFadeOverlay struct type (game/ScreenFadeOverlay.h) used
      * everywhere else, and this function's own SetScreenFadeOverlayThresholds/
@@ -526,9 +526,9 @@ void MaybeInitPicwickState(void) {
     M2C_FIELD(state, f32 *, 0x5E0) = (f32) M2C_FIELD(lbl_8016A868, u16 *, 0x72);
     M2C_FIELD(state, f32 *, 0x5DC) = (f32) M2C_FIELD(lbl_8016A868, u16 *, 0x72);
 
-    fn_800C5A74((u8 *) state + 0x24, lbl_8029DBA8);
-    fn_800C5A74((u8 *) state + 0x3C, lbl_8029DBA8);
-    fn_800C5A74((u8 *) state + 0x4C, lbl_8029DBA8);
+    FadeUpPicwickOverlay((u8 *) state + 0x24, lbl_8029DBA8);
+    FadeUpPicwickOverlay((u8 *) state + 0x3C, lbl_8029DBA8);
+    FadeUpPicwickOverlay((u8 *) state + 0x4C, lbl_8029DBA8);
 
     MaybeResetActorManager(actorManager);
     ResetFontAtlases();
@@ -538,9 +538,9 @@ void MaybeInitPicwickState(void) {
 
     player = actorManager->primaryWidget;
     M2C_FIELD(player, s8 *, 0x2F0) = 0;
-    fn_800BDC50(player, lbl_8029DBB0, lbl_8029DBE0, lbl_8029DBE4);
+    SetVec3(player, lbl_8029DBB0, lbl_8029DBE0, lbl_8029DBE4);
     M2C_FIELD(player, f32 *, 0x164) = lbl_8029DBE8;
-    fn_8012D2B4(player);
+    SetupActorFogCurveParams(player);
     {
     f32 origin = lbl_8029DBA8;
     f32 scale = lbl_8029DBB0;

@@ -11,10 +11,10 @@
 #include "game/MaybeResetActorManager.h"
 #include "game/AllocActor.h"
 #include "game/fn_800AD458.h"
-#include "game/fn_800CB8D8.h"
+#include "game/FindNearestNodeAndStoreResult.h"
 #include "game/fn_800BB260.h"
 #include "game/fn_800BC7EC.h"
-#include "game/fn_800BDC60.h"
+#include "game/SetupVec3AddPairedSingle.h"
 #include "game/fn_80134D70.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/SetTaskManagerSlot.h"
@@ -83,7 +83,7 @@ extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStat
  *    player (bounded by `g_levelTransitionParams[2]`, the same "player
  *    count" field Champion's own init copies) and, for each one, looks up
  *    a costume/character index via `lbl_8016E728[g_levelTransitionParams[
- *    finisherIndex+4]]`, then claims it via `fn_800CC770`/`fn_800CCDE4` if
+ *    finisherIndex+4]]`, then claims it via `LoadAndPlayAmbientTrackFromDvd`/`fn_800CCDE4` if
  *    not already claimed - real per-player setup, not present in
  *    Champion's own init at all. CONFIRMED 2026-09-10: in this state's
  *    only real caller chain (`StartNewGameSetup`, see game/NewGameSetup.c's
@@ -144,7 +144,7 @@ extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStat
  *    retail's own r28 caching, confirmed via disasm - reused at
  *    MaybeResetActorManager/fn_800AD458/MaybeInitObjectPoolNodes/
  *    fn_800ABFE0/the 2 `->0xC` field reads; the `->0x44` field read
- *    (fn_80134D70's arg) and the `fn_800CB8D8` call's own 1st arg both
+ *    (fn_80134D70's arg) and the `FindNearestNodeAndStoreResult` call's own 1st arg both
  *    re-read the raw global fresh in retail too, kept as literal
  *    `g_actorManager` reads here).
  *
@@ -176,7 +176,7 @@ void MaybeInitLevelStateAttractMode(void) {
 #include "game/fn_8006E3AC.h"
 #include "game/fn_80095334.h"
 #include "game/fn_800B1B38.h"
-#include "game/fn_800CC770.h"
+#include "game/LoadAndPlayAmbientTrackFromDvd.h"
 /* real signature, game/fn_800ABFE0.c (no shared header) */
 
     u8 *ctx;
@@ -190,7 +190,7 @@ void MaybeInitLevelStateAttractMode(void) {
      * function entry and reused across MaybeResetActorManager/fn_800AD458/
      * MaybeInitObjectPoolNodes/fn_800ABFE0/the 2 ->0xC field reads below,
      * while the 2 ->0x44 field reads (fn_80134D70's arg) and the
-     * fn_800CB8D8 call's own 1st arg re-read the raw global fresh - kept as
+     * FindNearestNodeAndStoreResult call's own 1st arg re-read the raw global fresh - kept as
      * literal g_actorManager reads at those 3 sites, same shape as the
      * confirmed sibling fix in game/LevelStateStrokePlay.c. */
     actorManager = g_actorManager;
@@ -255,7 +255,7 @@ void MaybeInitLevelStateAttractMode(void) {
             *(f32 *) ((u8 *) actorObj + 0x38) = *(f32 *) &entry[4];
             *(f32 *) ((u8 *) actorObj + 0x40) = heightTarget;
             *(f32 *) ((u8 *) actorObj + 0x3C) = kRoundDataField0x3CZero;
-            fn_800CB8D8((s32) g_actorManager->field0x1C, (u8 *) actorObj + 0x38, &adjusted, heightTarget);
+            FindNearestNodeAndStoreResult((s32) g_actorManager->field0x1C, (u8 *) actorObj + 0x38, &adjusted, heightTarget);
             *(f32 *) ((u8 *) actorObj + 0x3C) = adjusted;
         }
     }
@@ -343,7 +343,7 @@ void MaybeInitLevelStateAttractMode(void) {
     for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
         u8 pick = lbl_8016E728[((u8 *) &g_levelTransitionParams)[4 + i]];
         if (fn_800CCDE4(*(s32 *) (lbl_801677F8 + pick * 8)) == -1) {
-            fn_800CC770(i + 4, pick);
+            LoadAndPlayAmbientTrackFromDvd(i + 4, pick);
         }
     }
 
@@ -378,7 +378,7 @@ void MaybeInitLevelStateAttractMode(void) {
     *(s32 *) (ctx + 0x2CC) = 0x5DC;
     fn_8006D57C(ctx + 0x808);
     *(s32 *) ((u8 *) actorManager->primaryWidget + 0x2F0) = 1;
-    fn_800BDC60(actorManager->primaryWidget, ctx + 0x18, kRoundDataField0x3CZero,
+    SetupVec3AddPairedSingle(actorManager->primaryWidget, ctx + 0x18, kRoundDataField0x3CZero,
         lbl_8029E9F4, kRoundDataField0x3CZero);
     *(f32 *) (ctx + 0x8600) = lbl_8029E9E0;
     fn_80066F10(ctx + 0x10000);

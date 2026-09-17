@@ -2,8 +2,8 @@
 
 typedef struct {
     u8 pad[4];
-    s32 duration; /* @0x4 - real meaning inferred, not independently proven: fn_8012BF64
-                   * (game/fn_8012BF64.c) caches this exact value into its own anim
+    s32 duration; /* @0x4 - real meaning inferred, not independently proven: AdvanceAnimTimerAndEvaluate
+                   * (game/AdvanceAnimTimerAndEvaluate.c) caches this exact value into its own anim
                    * state's +0xC8 field and later compares the running +0xB8 timer
                    * against it to decide "reached end of segment" - consistent with
                    * a per-channel keyframe-time duration/end-time, but the descriptor's

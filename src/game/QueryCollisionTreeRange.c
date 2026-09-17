@@ -41,7 +41,7 @@ extern f32 lbl_8029ED5C;
  * shape is confirmed via full instruction cross-check against ground-
  * truth disasm (matches m2c's own raw structural output, not a
  * simplification) - same class of retail hand-unrolling already
- * documented for game/fn_800B21B4.c's recursive AABB-merge walk.
+ * documented for game/MergeAabbTreeRecursive.c's recursive AABB-merge walk.
  *
  * UPDATED 2026-09-10 (now that fn_8012C5C4 is independently TRUE 100%):
  * fixed 2 real bugs found via a fresh diff. (1) Both fn_8012C5C4 calls

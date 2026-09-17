@@ -3,7 +3,7 @@
 #include "game/MaybeExitSlideshowState.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/GameHeap.h"
-#include "game/fn_800BAFC4.h"
+#include "game/ToggleRecordFlagAndTeardown.h"
 #include "game/fn_800BB260.h"
 #include "game/fn_800BC7EC.h"
 
@@ -26,7 +26,7 @@ extern void *lbl_8029C108; /* the Slideshow state's own private blob pointer, si
  * @note Match: 100%
  *
  * GAME_STATE_SLIDESHOW (12)'s real exit handler: if the state's own
- * +0x10 field is non-NULL, releases it via fn_800BAFC4 and clears it;
+ * +0x10 field is non-NULL, releases it via ToggleRecordFlagAndTeardown and clears it;
  * unconditionally calls fn_800BB260()/fn_800BC7EC() (both 0-arg);
  * resets the actor manager; frees the state's own +0x34 field via
  * GameHeapFree if non-NULL (clearing it); frees the whole state blob
@@ -34,7 +34,7 @@ extern void *lbl_8029C108; /* the Slideshow state's own private blob pointer, si
  */
 void MaybeExitSlideshowState(void) {
     if (*(void **) ((u8 *) lbl_8029C108 + 0x10) != NULL) {
-        fn_800BAFC4(*(void **) ((u8 *) lbl_8029C108 + 0x10));
+        ToggleRecordFlagAndTeardown(*(void **) ((u8 *) lbl_8029C108 + 0x10));
         *(void **) ((u8 *) lbl_8029C108 + 0x10) = NULL;
     }
     fn_800BB260();

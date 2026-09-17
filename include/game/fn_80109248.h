@@ -5,7 +5,7 @@
 
 /* Real 1-arg signature, confirmed via this function's own now-landed body
  * (game/fn_80109248.c) forwarding its argument straight into
- * fn_8011219C's own confirmed 1-arg parameter. CORRECTED: an earlier
+ * LookupSlotRecordFreelistNode's own confirmed 1-arg parameter. CORRECTED: an earlier
  * pass of this comment claimed a "confirmed 0-arg... not a
  * register-residency coincidence" signature based on game/
  * UnlinkDebugMarkerEventNode.c's own TRUE 100% call site calling

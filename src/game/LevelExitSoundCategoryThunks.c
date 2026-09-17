@@ -16,7 +16,7 @@
  * Retail-contiguous with game/ForwardVoidCallToFn8010A114.c's
  * Thunk_800CD3A8 (ends exactly where this starts) - same level-exit
  * sound-cleanup thunk cluster. Masks its args and forwards to
- * `fn_8010A154` with a hardcoded 4th argument of 0; fn_8010A154 is not
+ * `InvokeSoundFnWithCriticalSection` with a hardcoded 4th argument of 0; InvokeSoundFnWithCriticalSection is not
  * independently confirmed yet (still a bare `fn_` at 0x8010A154 - own
  * m2c_sweep candidate, currently a NonMatching near-miss), so it's kept
  * as a local extern rather than a real header include, same convention as
@@ -24,8 +24,8 @@
  * confirmed caller: Thunk_800CC540 below. True 100%.
  */
 s32 Thunk_800CD3C8(s32 arg0, s32 arg1, s32 arg2) {
-    s32 fn_8010A154(u16, u8, u8, s32); /* still undecompiled */
-    return fn_8010A154(arg0, arg1, arg2, 0);
+    s32 InvokeSoundFnWithCriticalSection(u16, u8, u8, s32); /* still undecompiled */
+    return InvokeSoundFnWithCriticalSection(arg0, arg1, arg2, 0);
 }
 
 /**

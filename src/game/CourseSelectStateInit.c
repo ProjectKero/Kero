@@ -14,7 +14,7 @@
 #include "game/fn_800AD458.h"
 #include "game/fn_8012C390.h"
 #include "game/fn_8013F684.h"
-#include "game/fn_8013F718.h"
+#include "game/InitSmoothedRumbleValue.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/MaybeSetBgmVolume.h"
 #include "game/MaybeSetSeVolume.h"
@@ -22,8 +22,8 @@
 #include "game/fn_800BB260.h"
 #include "game/fn_800BC7EC.h"
 #include "game/SaveSlotState.h"
-#include "game/fn_800BDC50.h"
-#include "game/fn_800BDC60.h"
+#include "game/SetVec3.h"
+#include "game/SetupVec3AddPairedSingle.h"
 #include "game/game.h"
 #include "game/Message.h"
 #include "game/sweep_8013F710.h"
@@ -55,7 +55,7 @@ extern f32 lbl_8029D3F8; /* 1.2 */
 extern f32 lbl_8029D3FC; /* -4.5 */
 
 /* real 5-arg signature confirmed via game/CharacterSelectState.c's own direct call site */
-/* game/LevelStateStrokePlay.c/game/LevelStateAttractMode.c's own local/* real signature, game/fn_800ABFE0.c (no shared header) - forwards (b,c) to AllocRenderSlotFromKey, finishes via fn_8012C2B0 on success */
+/* game/LevelStateStrokePlay.c/game/LevelStateAttractMode.c's own local/* real signature, game/fn_800ABFE0.c (no shared header) - forwards (b,c) to AllocRenderSlotFromKey, finishes via SwitchAnimChannel on success */
 /* still-unclaimed neighbor, real 2-arg signature confirmed via this file's own 3 call sites */
 /* game/MaybeFlushActorMarkerQueue.c's own/* game/MaybeFlushActorMarkerQueue.c's own/* GetStride0xCArrayElementAddress */
 extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *value, s32 count, s32 flags); /* real per-call-site 4-arg shape used at this function's own 5 call sites, same class as game/CharacterSelectState.c's own local override of the canonical 3-arg include/game/FlushMessageTextureCacheEntry.h declaration - see that file's own comment */
@@ -298,7 +298,7 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
 
     /* actorManager->0xC is the same real player/render sub-object
      * game/fn_800AD458.c's own comment already documents at that offset -
-     * fed here to fn_800BDC50/fn_800BDC60 as an f32* / actor pointer, then
+     * fed here to SetVec3/SetupVec3AddPairedSingle as an f32* / actor pointer, then
      * to fn_80043F9C alongside `state`. fn_80043F9C's real 5-arg signature
      * is already confirmed via game/CharacterSelectState.c's own direct
      * call site (`fn_80043F9C(state, actorManager, slot, a, b)`); this
@@ -309,8 +309,8 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
     {
         u8 *playerObj = (u8 *) actorManager->primaryWidget;
         playerObj[0x2f0] = 5;
-        fn_800BDC50((f32 *) playerObj, lbl_8029D390, lbl_8029D3F8, lbl_8029D3FC);
-        fn_800BDC60(playerObj, state->field0x1C, lbl_8029D390, lbl_8029D384, lbl_8029D390);
+        SetVec3((f32 *) playerObj, lbl_8029D390, lbl_8029D3F8, lbl_8029D3FC);
+        SetupVec3AddPairedSingle(playerObj, state->field0x1C, lbl_8029D390, lbl_8029D384, lbl_8029D390);
         fn_80043F9C(state, actorManager, NULL, lbl_8029D390, lbl_8029D384);
     }
 
@@ -358,7 +358,7 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
     MaybeSetSeVolume(((SaveSlotData *) g_currentSaveSlot)->seVolume);
 
     fn_8013F684(&g_fadeState, fn_800B9B10(5));
-    fn_8013F718(&g_fadeState, 1, lbl_8029D380, lbl_8029D400, lbl_8029D390, lbl_8029D3E0);
+    InitSmoothedRumbleValue(&g_fadeState, 1, lbl_8029D380, lbl_8029D400, lbl_8029D390, lbl_8029D3E0);
     fn_8013F710((s8 *) &g_fadeState, 1);
     g_frameTimeNeedsReset = 1;
     g_fadeState.flags |= 1;

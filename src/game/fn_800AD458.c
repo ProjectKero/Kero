@@ -4,13 +4,13 @@
 #include "m2c_macros.h"
 #include "dolphin/gx/GXMisc.h"
 #include "dolphin/gx/GXTexture.h"
-#include "game/fn_800A631C.h"
+#include "game/AllocNextZeroedTableEntry.h"
 #include "game/fn_80134D70.h"
-#include "game/fn_8012D2B4.h"
+#include "game/SetupActorFogCurveParams.h"
 #include "game/fn_800AD458.h"
 #include "game/ActorManagerViewportWidgetHelpers.h"
 #include "game/PoolNodeList.h"
-#include "game/fn_800AA7CC.h"
+#include "game/AllocAndInitAabbObject.h"
 #include "game/fn_800B2058.h"
 #include "game/fn_800A150C.h"
 #include "game/fn_800A9A04.h"
@@ -57,7 +57,7 @@ static inline void CopyBlob0x48(void *dst, void *src) {
  *    fn_800A150C (still undecompiled).
  * 2) For each of g_resolvedCourseHandle's first 3 `themeRecords` entries
  *    (0x48-byte stride) whose own `active` flag is set: resolves an object
- *    via fn_800A631C(actorManager->0x58), and if found, copies the WHOLE
+ *    via AllocNextZeroedTableEntry(actorManager->0x58), and if found, copies the WHOLE
  *    0x48-byte entry (active flag included) into it and ORs 0x8000 into
  *    the copied object's own +0x44 field.
  * 3) Copies g_resolvedCourseHandle's own `field6C` field into
@@ -83,7 +83,7 @@ static inline void CopyBlob0x48(void *dst, void *src) {
  *    `b` argument IS g_resolvedCourseHandle's own `field50` field, just
  *    never reloaded because it's still live in the right register (the same
  *    "value stays live across the branch, no reload" idiom this
- *    project's own game/fn_800AD144.c doc comment already documents for
+ *    project's own game/TickChampionActorManagerFrame.c doc comment already documents for
  *    its sibling `owner` check).
  * 6) If `arg3` is non-zero, calls it as a bare function pointer.
  * 7) If `arg2` is non-zero: walks a singly-linked node list rooted at
@@ -91,7 +91,7 @@ static inline void CopyBlob0x48(void *dst, void *src) {
  *    own +0x4), and for every node whose own +0x16 state byte == 3 and
  *    whose own +0x10 flags word does NOT have bit 0x20000000 set:
  *    allocates (once per call, lazily) a shared "owner" object via the
- *    already-landed fn_800AA7CC, attaches it to the node's own +0x74
+ *    already-landed AllocAndInitAabbObject, attaches it to the node's own +0x74
  *    field, stamps its own +0x2D8 field with actorManager->0x4C, ORs
  *    0x80000000 into the node's own +0x10 flags and sets its own +0x16
  *    state to 7, then calls fn_800A9E1C(owner, node) - on subsequent
@@ -107,9 +107,9 @@ static inline void CopyBlob0x48(void *dst, void *src) {
  * 9) Calls fn_800B2058(actorManager->0x48), then the already-landed
  *    fn_8012D48C (real 5-arg signature, game/sweep/sweep_8012D48C.c)
  *    with (actorManager->0xC, 0, 0xFFFFFF, g_resolvedCourseHandle's own
- *    `field148`/`field14C` floats), then fn_8012D2B4(actorManager->0xC) (game/
- *    fn_8012D2B4.c) again - the SAME "player" sub-object
- *    MaybeInitPicwickState's own caller re-runs fn_8012D2B4 on right
+ *    `field148`/`field14C` floats), then SetupActorFogCurveParams(actorManager->0xC) (game/
+ *    SetupActorFogCurveParams.c) again - the SAME "player" sub-object
+ *    MaybeInitPicwickState's own caller re-runs SetupActorFogCurveParams on right
  *    after this function returns.
  * 10) Finishes with GXInvalidateVtxCache/GXInvalidateTexAll.
  *
@@ -201,7 +201,7 @@ void fn_800AD458(ActorManager *actorManager, void *arg1, s32 arg2, s32 arg3) {
         rec = (u8 *) &g_resolvedCourseHandle.themeRecords[i];
 
         if (M2C_FIELD(rec, u32 *, 0) != 0) {
-            void *obj = fn_800A631C((s32) actorManager->spawnRecordTable);
+            void *obj = AllocNextZeroedTableEntry((s32) actorManager->spawnRecordTable);
 
             if (obj != NULL) {
                 CopyBlob0x48(obj, rec);
@@ -239,7 +239,7 @@ void fn_800AD458(ActorManager *actorManager, void *arg1, s32 arg2, s32 arg3) {
 
             if (M2C_FIELD(node, u8 *, 0x16) == 3 && !(M2C_FIELD(node, u32 *, 0x10) & 0x20000000)) {
                 if (owner == NULL) {
-                    owner = fn_800AA7CC();
+                    owner = AllocAndInitAabbObject();
                     M2C_FIELD(node, void **, 0x74) = owner;
                     M2C_FIELD(owner, s32 *, 0x2D8) = (s32) actorManager->shapeTable;
                     M2C_FIELD(node, u32 *, 0x10) |= 0x80000000;
@@ -266,7 +266,7 @@ void fn_800AD458(ActorManager *actorManager, void *arg1, s32 arg2, s32 arg3) {
     fn_800B2058(actorManager->actorPool);
     fn_8012D48C(actorManager->primaryWidget, 0, 0xFFFFFF, g_resolvedCourseHandle.field148,
                 g_resolvedCourseHandle.field14C);
-    fn_8012D2B4(actorManager->primaryWidget);
+    SetupActorFogCurveParams(actorManager->primaryWidget);
     GXInvalidateVtxCache();
     GXInvalidateTexAll();
 }

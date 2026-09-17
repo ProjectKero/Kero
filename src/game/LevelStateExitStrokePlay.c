@@ -14,7 +14,7 @@
 #include "game/fn_800BB260.h"
 #include "game/fn_800BC7EC.h"
 #include "game/fn_8013FC1C.h"
-#include "game/fn_800CC804.h"
+#include "game/StopAmbientTrack.h"
 #include "game/ScaleRecord.h"
 
 extern s32 lbl_8029C068;
@@ -173,7 +173,7 @@ void ExitLevelStateStrokePlay(void) {
     MaybeResetActorManager(g_actorManager);
 
     for (j = 7; j >= 4; j--) {
-        fn_800CC804(j);
+        StopAmbientTrack(j);
     }
 
     GameHeapFree(ctx);

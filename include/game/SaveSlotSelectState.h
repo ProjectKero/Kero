@@ -92,12 +92,12 @@ typedef struct SaveSlotSelectState {
                     * fn_800BA768 + MaybeStoreDualSlotValue whenever
                     * `messageKind` changes, and released via
                     * FreeRecordHeapBuffers on exit (NOT the generic
-                    * fn_800BAFC4 teardown CharacterSelectState.widget
+                    * ToggleRecordFlagAndTeardown teardown CharacterSelectState.widget
                     * uses). */
     u8 pad14[0x28 - 0x14];
     /* NOTE: +0x18 is a 2nd real pointer field (the
      * SetupHubTransitionHintWidget-allocated help-overlay handle, closed via
-     * fn_800BC618 - same role as HubItem.helpOverlayHandle) but is folded
+     * ReleasePadTriggerPopupRecord - same role as HubItem.helpOverlayHandle) but is folded
      * into pad14 here rather than double-declared; see game/
      * SaveSlotSelectState.c for the raw-offset access. */
     s32 bgTextureCacheIndex; /* +0x28 - message-texture-cache slot index for
@@ -134,7 +134,7 @@ typedef struct SaveSlotSelectState {
     s8 randPhaseA; /* +0x61 - re-rolled (mod 3) whenever `randTimerA` reloads. */
     s8 randPhaseB; /* +0x62 - re-rolled (mod 2) whenever `randTimerB` reloads. */
     u8 showHelpOverlay; /* +0x63 - CONFIRMED: gates the SetupHubTransitionHintWidget/
-                    * fn_800BC618 open/close pair at +0x18 (see above), reset
+                    * ReleasePadTriggerPopupRecord open/close pair at +0x18 (see above), reset
                     * to 0 whenever `phase` changes (closing any open overlay
                     * on a phase transition). Same functional role as
                     * HubItem.xHeld but NOT the same field/mechanism (no

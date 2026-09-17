@@ -30,7 +30,7 @@ s32 fn_800A1E6C(ScaleRecord *arg0) {
  * READS the contents of records that descriptor family points at
  * (fn_800A2114 itself and MaybeAppendCurveSampleRef only ever collect/
  * store raw pointers, never dereference them - see both functions' own
- * headers). 6 real `bl` callers found project-wide (game/fn_800085E0.c
+ * headers). 6 real `bl` callers found project-wide (game/UpdateChampionCompletionPhase.c
  * among them), all passing the SAME kind of "resolved course handle"
  * pointer fn_800A2114 fills.
  *

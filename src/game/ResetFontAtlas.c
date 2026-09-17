@@ -35,7 +35,7 @@ extern void *fn_8012D560(void *messageTexCacheBase, void *texSetupCtx); /* still
  * fields (and fn_8012DA44/fn_8012D560's own bodies) aren't independently
  * understood beyond their confirmed byte offsets/call shape - not chased
  * further, matching this project's existing precedent for the same
- * texture-cache cluster (see game/fn_8013B5C4.c's own comment on
+ * texture-cache cluster (see game/ParseResourceBlobAndComputeBounds.c's own comment on
  * fn_8012DA44/fn_8012D658 as still-opaque externs).
  */
 BOOL ResetFontAtlas(void *a) {

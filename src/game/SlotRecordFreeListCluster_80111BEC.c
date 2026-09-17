@@ -5,7 +5,7 @@
 
 /**
  * @file
- * 3 more functions (0x80111BEC-0x80112084, excluding fn_801117B4 - see
+ * 3 more functions (0x80111BEC-0x80112084, excluding AllocAndInitSlotRecord - see
  * that address's own still-open lead) in this same actor-event gap:
  * fn_80111BEC/fn_80111C54 are one-time init routines, fn_80111D34 is the
  * "detach a slot record" cleanup they set up for.
@@ -45,7 +45,7 @@
  *
  * NonMatching (no permuter/codegen-tuning pass run on this batch). Logic
  * confirmed correct via direct disasm cross-check of every field/offset/
- * call-argument above. fn_801117B4 (0x438 bytes, the largest remaining
+ * call-argument above. AllocAndInitSlotRecord (0x438 bytes, the largest remaining
  * function in this whole gap after fn_801101C0) is NOT landed here - see
  * kero_undecompiled_leads for its own m2c-derived 17-argument signature,
  * which needs disasm-verified arg types/count before landing (too much

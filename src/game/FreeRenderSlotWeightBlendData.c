@@ -4,8 +4,8 @@
 #include "game/FreeIndexedElementArray.h"
 #include "game/GameHeap.h"
 
-extern const f32 kFltMax; /* FLT_MAX - AABB min-reset constant, see game/fn_800A8390.c's own comment */
-extern const f32 kNegFltMax; /* -FLT_MAX - AABB max-reset constant, see game/fn_800A8390.c's own comment */
+extern const f32 kFltMax; /* FLT_MAX - AABB min-reset constant, see game/PrecomputeWeightBlendSlots.c's own comment */
+extern const f32 kNegFltMax; /* -FLT_MAX - AABB max-reset constant, see game/PrecomputeWeightBlendSlots.c's own comment */
 
 /**
  * @note Address: 0x800AA6A8
@@ -13,7 +13,7 @@ extern const f32 kNegFltMax; /* -FLT_MAX - AABB max-reset constant, see game/fn_
  * @note Match: 100%
  *
  * Real state-teardown/free helper for the SAME render-slot weight-blend
- * struct game/fn_800A8390.c builds and game/fn_800A63DC.c draws from
+ * struct game/PrecomputeWeightBlendSlots.c builds and game/DrawWeightBlendedColorAttributes.c draws from
  * (shared `kFltMax`/`kNegFltMax` AABB-reset constants confirm the link).
  * No-ops on a NULL `actor`. Frees 8 fixed IndexedElementArray fields
  * (+0x374/+0x380/+0x384/+0x388/+0x38c/+0x390/+0x394/+0x398) plus a

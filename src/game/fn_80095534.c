@@ -16,17 +16,17 @@
 #define ASM
 #endif
 
-/* Real 3-arg call shape (ctx, index, arg2) confirmed via game/fn_800966BC.c's
+/* Real 3-arg call shape (ctx, index, arg2) confirmed via game/SetupAimTurnState.c's
  * own 2 call sites - see that file's own extern comment. */
 extern void fn_8000B680(void *ctx, s32 index, void *arg2);
 
 extern void *g_levelData;
-extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant, row[1] (+0xC) - see game/fn_8003E8FC.c's own doc comment and this project's many other established callers of this same object */
+extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant, row[1] (+0xC) - see game/DrawChampionAimRibbon.c's own doc comment and this project's many other established callers of this same object */
 
-extern f32 kRoundDataField0x3CZero; /* 0.0f, see game/fn_800966BC.c's own extern comment */
-extern f32 lbl_8029E9E4;            /* see game/fn_800966BC.c's own extern comment */
-extern f32 lbl_8029E9F4;            /* see game/fn_800966BC.c's own extern comment */
-extern f32 lbl_8029EA0C;            /* see game/fn_800966BC.c's own extern comment - stick-byte normalize divisor */
+extern f32 kRoundDataField0x3CZero; /* 0.0f, see game/SetupAimTurnState.c's own extern comment */
+extern f32 lbl_8029E9E4;            /* see game/SetupAimTurnState.c's own extern comment */
+extern f32 lbl_8029E9F4;            /* see game/SetupAimTurnState.c's own extern comment */
+extern f32 lbl_8029EA0C;            /* see game/SetupAimTurnState.c's own extern comment - stick-byte normalize divisor */
 extern f32 lbl_8029E9F8;
 extern f32 lbl_8029EA04;
 extern f32 lbl_8029EA10;
@@ -45,7 +45,7 @@ extern f32 lbl_8029BFE8; /* real "did this actually change" epsilon, tested via 
  *
  * Real "aim/power refine + throw-direction resolve" delegate for the
  * Attract Mode aim/turn subsystem - called as `(ctx, actor, padEvent, dt)`
- * from `game/fn_800966BC.c`'s own tail (`lbl_8016E77C[1]`'s per-frame
+ * from `game/SetupAimTurnState.c`'s own tail (`lbl_8016E77C[1]`'s per-frame
  * handler), after that caller's own D-pad tilt-blend has already run.
  *
  * First-time decompile via m2c (build/GKREB2/asm/auto_01_80094F40_text.s)
@@ -54,14 +54,14 @@ extern f32 lbl_8029BFE8; /* real "did this actually change" epsilon, tested via 
  * real semantics recovered at each spot. `rec`/`sub`'s own sub-struct
  * shapes are kept as raw offset casts (real field layout not independently
  * confirmed), matching this project's convention for this whole cluster
- * (game/fn_800966BC.c/game/fn_80092000.c's own identical caveat).
+ * (game/SetupAimTurnState.c/game/fn_80092000.c's own identical caveat).
  *
  * Real structure:
  *  1) Computes a magnitude from `padEvent->0xE`/`0xF` (2 signed bytes,
  *     normalized by `lbl_8029EA0C` - the SAME normalize divisor
- *     game/fn_800966BC.c's own D-pad tilt code uses) via
+ *     game/SetupAimTurnState.c's own D-pad tilt code uses) via
  *     `ComputeDistance3D`. If that magnitude is positive, ramps `ctx->388`
- *     (the SAME field game/fn_800966BC.c's own first-frame setup resets to
+ *     (the SAME field game/SetupAimTurnState.c's own first-frame setup resets to
  *     0.0) toward `lbl_8029E9F4`, clamped; then derives a delta from it
  *     against `ctx->300`/`ctx->304` and a 2nd delta (`stickDelta`) from the
  *     same bytes.
@@ -76,10 +76,10 @@ extern f32 lbl_8029BFE8; /* real "did this actually change" epsilon, tested via 
  *     animation) - NOT from holding an analog stick. That auto-moving-bar/
  *     stop-button mechanic is NOT this function - it's been LOCATED
  *     elsewhere (2026-09-10, confirmed via disasm + raw retail DOL byte
- *     reads): Champion mode's own per-turn state 2 (`fn_8000AB0C`) arms a
+ *     reads): Champion mode's own per-turn state 2 (`UpdateChampionPowerPhase`) arms a
  *     real oscillating meter at `g_levelData+0x468`, ping-ponged every
  *     frame between confirmed bounds 0.0/1.0 by the already-landed
- *     `fn_8000FF20`'s own `case 3`, frozen on a button press by the
+ *     `UpdateSlotModeIntegrator`'s own `case 3`, frozen on a button press by the
  *     already-landed `fn_80010130` - see include/game/GameState.h's own
  *     `GAME_STATE_ATTRACT_MODE` enum comment for the full writeup. This
  *     function (`fn_80095534`) is Attract-Mode-specific and genuinely

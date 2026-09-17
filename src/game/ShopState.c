@@ -7,7 +7,7 @@
 #include "game/MaybeReleaseObjectPoolNodes.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/MaybeInitObjectPoolNodes.h"
-#include "game/fn_8012C2B0.h"
+#include "game/SwitchAnimChannel.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/GetMessageTexCacheSlot.h"
@@ -17,10 +17,10 @@
 #include "game/Mtx44ToMtx33.h"
 #include "game/Message.h"
 #include "game/game.h"
-#include "game/fn_8012D2B4.h"
+#include "game/SetupActorFogCurveParams.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/fn_800AD458.h"
-#include "game/fn_800BDC50.h"
+#include "game/SetVec3.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 
@@ -47,8 +47,8 @@
  * paired with `MaybeExitShopState`'s own `MaybeReleaseObjectPoolNodes`
  * call at the SAME `ctx+0x334` offset - see that function's own header),
  * configures the state's own animation-channel substruct
- * (`ctx->0x700->0x74`, via `fn_8012C2B0(renderCtx, 2)` - real 2-arg
- * signature, see game/fn_8012C2B0.h) and a shared 3D-text config
+ * (`ctx->0x700->0x74`, via `SwitchAnimChannel(renderCtx, 2)` - real 2-arg
+ * signature, see game/SwitchAnimChannel.h) and a shared 3D-text config
  * (`ConfigurePadRepeatState(1, 0xF, 8, 4)`), optionally preps a per-item text-cache
  * fade-in entry if `lbl_80262AD8` (see game/ShopMenuGrid.c) is non-NULL,
  * copies a shared font-atlas 3x3-ish matrix block
@@ -69,7 +69,7 @@
  * NonMatching, honest first-cut: control flow/field-offsets/call-args
  * cross-checked against direct disasm
  * (build/GKREB2/asm/auto_01_80066540_text.s); one real m2c misattribution
- * found and fixed by hand - `fn_8012C2B0`'s call site guessed a bogus
+ * found and fixed by hand - `SwitchAnimChannel`'s call site guessed a bogus
  * 5-arg signature (3 unrelated leftover live registers), same class of
  * bug already documented+fixed in game/ShopMenuGrid.c's own call to the
  * same function (real 2-arg signature independently confirmed by 4 other
@@ -235,7 +235,7 @@ void MaybeInitShopState(void) {
     M2C_FIELD(renderCtx, s32 *, 0x10) = M2C_FIELD(renderCtx, s32 *, 0x10) & 0x9FFFFFBF; /* dead - immediately overwritten below, kept for honest byte-for-byte parity with retail */
     M2C_FIELD(renderCtx, s32 *, 0x10) = 0x18000000;
     *M2C_FIELD(renderCtx, s32 **, 0x74) |= 0x40000000;
-    fn_8012C2B0(renderCtx, 2);
+    SwitchAnimChannel(renderCtx, 2);
 
     ConfigurePadRepeatState(1, 0xF, 8, 4);
 
@@ -381,12 +381,12 @@ void MaybeInitShopState(void) {
         void *sub = g_actorManager->primaryWidget;
 
         M2C_FIELD(sub, u8 *, 0x2F0) = 0;
-        fn_800BDC50(sub, lbl_8029DCE4, lbl_8029DD84, lbl_8029DDCC);
+        SetVec3(sub, lbl_8029DCE4, lbl_8029DD84, lbl_8029DDCC);
         M2C_FIELD(sub, f32 *, 0x164) = lbl_8029DDD0;
-        fn_8012D2B4(sub);
+        SetupActorFogCurveParams(sub);
         {
             /* retail reloads lbl_8029DCD4/lbl_8029DCE4 fresh here (the
-             * fn_800BDC50/fn_8012D2B4 calls above clobber volatile FP
+             * SetVec3/SetupActorFogCurveParams calls above clobber volatile FP
              * regs, so the earlier args' registers can't survive across
              * them) but then caches each ONE load and reuses it for all 3
              * (1.0) / 6 (0.0) stores of this identity-matrix-shaped block

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "dsp/fn_80109854.h"
 
-extern u8 g_debugMarkerEnabled; /* real backing storage: game/DebugMarker.c's own `u8 g_debugMarkerEnabled` - same debug-only gate used throughout this cluster (game/fn_80109248.c/game/fn_80119B10.c/etc). */
+extern u8 g_debugMarkerEnabled; /* real backing storage: game/DebugMarker.c's own `u8 g_debugMarkerEnabled` - same debug-only gate used throughout this cluster (game/fn_80109248.c/game/InvokeDebugMarkerWrapper.c/etc). */
 extern u8 lbl_8027DDC4[0x600]; /* real backing storage: game/PersistentGameState.c's own `u8 lbl_8027DDC4[0x600]` - the 0x20-slot, 0x30-byte-stride voice-fade table (see game/MaybeStartVoiceFade.c's own top comment for the confirmed per-slot field map). */
 
 /**

@@ -9,10 +9,10 @@ extern u8 *lbl_8029C188;
  *
  * Releases one record's runtime-owned resources: clears its bit in the
  * shared lbl_8029C188 bitfield (index from the record's own +0x15 byte,
- * same idiom as game/fn_800BAFC4.c's own true-branch) and frees its
+ * same idiom as game/ToggleRecordFlagAndTeardown.c's own true-branch) and frees its
  * +0x24/+0x70 heap buffers if set (the +0x70 buffer only if its own
  * +0x6C flags word has bit 0 set). This is the exact same body as
- * fn_800BAFC4.c's "flags & 0x20" branch, standing alone as its own
+ * ToggleRecordFlagAndTeardown.c's "flags & 0x20" branch, standing alone as its own
  * function here - not a call target of that function (both are real,
  * separately-compiled copies of the same source logic). Real struct/
  * field names unconfirmed. Caller: game/fn_8006F650.c, passing the

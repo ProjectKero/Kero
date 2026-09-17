@@ -10,7 +10,7 @@
 #include "game/fn_8004C2B4.h"
 #include "game/fn_800511C8.h"
 #include "game/fn_8005128C.h"
-#include "game/fn_800512A8.h"
+#include "game/SetLevelSlotStateByteAndFlag.h"
 #include "game/fn_80051DF4.h"
 #include "game/fn_800529E4.h"
 #include "game/fn_80052ED0.h"
@@ -77,11 +77,11 @@ void OpForwardIntThreeFloats1(ActorEventRecord *dest, s32 *stack) {
  * @note Match: 100%
  *
  * Byte-for-byte identical shape to game/ForwardOneValue1.c (including
- * the 2 always-zero unused trailing args), forwarding to fn_800512A8
+ * the 2 always-zero unused trailing args), forwarding to SetLevelSlotStateByteAndFlag
  * instead.
  */
 void MaybeForwardOneValue2(ActorEventRecord *dest, s32 *stack) {
-    fn_800512A8((void *) stack[-1], 0, 0);
+    SetLevelSlotStateByteAndFlag((void *) stack[-1], 0, 0);
 }
 
 /**

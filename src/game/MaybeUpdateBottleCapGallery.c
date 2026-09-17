@@ -8,8 +8,8 @@
 #include "game/Mtx44Identity.h"
 #include "game/Mtx44ToMtx33.h"
 #include "game/MtxRowConcat.h"
-#include "game/fn_800ACD78.h"
-#include "game/fn_800BDC50.h"
+#include "game/DrawChampionActorManagerFrame.h"
+#include "game/SetVec3.h"
 #include "game/fn_80129A10.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/fn_8013F0F0.h"
@@ -39,7 +39,7 @@ extern BottleCapEntry *g_activeBottleCapTable;
 
 /* game/MaybeDrawBottleCapGalleryPanel.c, the gallery's background/chrome draw pass */
 
-M2C_UNK fn_8012D0D8(void *actor); /* still-undecompiled, called once per hovered grid slot right after fn_800BDC50 */
+M2C_UNK fn_8012D0D8(void *actor); /* still-undecompiled, called once per hovered grid slot right after SetVec3 */
 M2C_UNK fn_80140174(void *dstMtx, void *vec); /* still-undecompiled orientation helper, sibling of fn_801402A8 (MtxRowConcat.h) */
 void MaybeClearStreamBuffer(void *buffer); /* game/ClearStreamBuffer.c */
 void fn_8012DD0C(void *arg0, u32 *arg1); /* game/fn_8012DD0C.c */
@@ -50,11 +50,11 @@ extern const f32 kRsqrtNRCoeffs; /* real {3.0f, 0.5f} pair, see game/Vec3Normali
  * file's own landing notes) - left as anonymous pooled constants, same
  * convention as every other undedicated float literal in this project. */
 extern f32 lbl_8029E760; /* -5.0f: ctx->0x38 must exceed this for the hover-rotation loop below to run at all */
-extern f32 lbl_8029E764; /* -1.4f: fn_800BDC50's z arg */
+extern f32 lbl_8029E764; /* -1.4f: SetVec3's z arg */
 extern f32 lbl_8029E768; /* -3.5f: per-slot lower depth gate */
-extern f32 lbl_8029E72C; /*  0.5f: fn_800BDC50's y arg */
+extern f32 lbl_8029E72C; /*  0.5f: SetVec3's y arg */
 extern f32 lbl_8029E730; /*  1.0f */
-extern f32 lbl_8029E734; /*  0.0f: fn_800BDC50's x arg, also the "already at zero distance" rsqrt skip constant */
+extern f32 lbl_8029E734; /*  0.0f: SetVec3's x arg, also the "already at zero distance" rsqrt skip constant */
 extern f32 lbl_8029E73C; /*  3.5f: per-slot upper depth gate */
 extern f32 lbl_8029E76C; /*  2.5f: fixed vertical offset combined with the focus actor's own +0x8 field */
 extern f32 lbl_8029E770; /*  480.0f: ctx->0x3c reveal-progress gate for the sparkle-event loop */
@@ -175,14 +175,14 @@ void MaybeUpdateBottleCapGallery(s32 a) {
     }
 
     MaybeRestoreRenderState();
-    fn_800ACD78((s32) g_actorManager);
+    DrawChampionActorManagerFrame((s32) g_actorManager);
     SetRenderOption(RENDER_OPTION_0x8B, g_actorManager->field0x08);
 
     if (M2C_FIELD(ctx, f32 *, 0x38) > lbl_8029E760) {
         void *focusActor = g_actorManager->primaryWidget;
         Mtx44 identA; /* built once, never mutated - passed as every fn_80129A10 call's constant 4th arg below */
 
-        fn_800BDC50(focusActor, lbl_8029E734, lbl_8029E72C, lbl_8029E764);
+        SetVec3(focusActor, lbl_8029E734, lbl_8029E72C, lbl_8029E764);
         fn_8012D0D8(focusActor);
         MaybeClearStreamBuffer(g_actorManager->streamBuffer);
         Mtx44Identity(identA);

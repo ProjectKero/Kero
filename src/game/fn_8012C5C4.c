@@ -15,7 +15,7 @@
  *
  * Resolves a spatial-tree node's own local-space AABB (`node+0x20/+0x24/
  * +0x28` = max x/y/z, `node+0x2c/+0x30/+0x34` = min x/y/z - same layout
- * game/fn_800B21B4.c's own comment documents) into world space and folds
+ * game/MergeAabbTreeRecursive.c's own comment documents) into world space and folds
  * it into a running min/max accumulator: builds a rotation/transform
  * matrix from `node` via the still-undecompiled BuildNodeLocalToWorldMtx(mtx, node),
  * builds the node AABB's own 8 corners directly into a local scratch
@@ -25,7 +25,7 @@
  * corners in place via game/TransformPoints.c, then reduces all 8
  * transformed corners' min into `*outMin` and max into `*outMax` (each
  * pre-seeded with the caller's own running accumulator, so this can be
- * called repeatedly across a whole node chain - see game/fn_800B21B4.c's
+ * called repeatedly across a whole node chain - see game/MergeAabbTreeRecursive.c's
  * own caller loop) via the standard Gekko paired-single `ps_sub`+`ps_sel`
  * min/max idiom, processing the 24 corner floats as 12 overlapping
  * paired reads (odd 3-float-per-corner stride against a 2-wide SIMD
@@ -38,7 +38,7 @@
  * math via ground-truth disasm cross-check at every nesting level. Not
  * independently called from any already-landed file - its 3 real callers
  * (game/FindNearestSteppableNodeY.c, game/QueryCollisionTreeRange.c, game/TestCollisionNodeAabbOverlap.c) and its
- * own sibling game/fn_800B21B4.c all live in the not-yet-decompiled 3D
+ * own sibling game/MergeAabbTreeRecursive.c all live in the not-yet-decompiled 3D
  * collision/octree cluster (0x800B2928-0x800B7B4C) this pass doesn't
  * touch - kept under its original `fn_` name here specifically so none
  * of those files need editing (they already declare/call it as

@@ -5,8 +5,8 @@
 #include "game/GameSystem.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/SetupHubTransitionHintWidget.h"
-#include "game/fn_800BC10C.h"
-#include "game/fn_800BC618.h"
+#include "game/AccessBitfieldFlagRecord.h"
+#include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/fn_80134D70.h"
 #include "game/ResolvedCourseHandle.h"
@@ -44,7 +44,7 @@ extern void fn_80010F90(void *actor, s32 b, s32 c, s32 d);
  *
  * Every frame, keeps `state->field0x1C`'s actor ticking via `fn_80010F90`
  * (see this file's own extern comment), then polls the popup widget via
- * `fn_800BC10C` for a chosen line index. Once chosen: closes the widget,
+ * `AccessBitfieldFlagRecord` for a chosen line index. Once chosen: closes the widget,
  * clears the pointer, releases the pad lock (`ClearPadSlotFlags(1)`), and
  * dispatches by the chosen line:
  * - line 3 -> substep 2 (game/MaybeUpdateCourseSelectHintSubmenu.c)
@@ -53,7 +53,7 @@ extern void fn_80010F90(void *actor, s32 b, s32 c, s32 d);
  *   notifying `fn_80134D70(g_actorManager->0x44, hazardSoundSlot, NULL, ...)`
  *   IF `g_resolvedCourseHandle`'s own `hazardSoundSlot` field (see
  *   include/game/ResolvedCourseHandle.h - a file-local guess of "hint seen
- *   flag" here was superseded by the richer name game/fn_80013024.c's own
+ *   flag" here was superseded by the richer name game/DispatchActorMovementState.c's own
  *   doc comment independently confirms for this same field) is nonzero
  *   (real 4-arg signature per game/fn_80134D70.h - `a`/`b`/`c` are all
  *   confirmed real values at this call site; `d` is a genuinely
@@ -86,8 +86,8 @@ s32 MaybeUpdateCourseSelectHintMenu(CourseSelectState *state, PadSlot *pad, f32 
 
     fn_80010F90(state->field0x1C, 0, 0, actorFieldC);
 
-    if (fn_800BC10C(state->activePopupWidget, &result) != 0) {
-        fn_800BC618(state->activePopupWidget);
+    if (AccessBitfieldFlagRecord(state->activePopupWidget, &result) != 0) {
+        ReleasePadTriggerPopupRecord(state->activePopupWidget);
         state->activePopupWidget = NULL;
         ClearPadSlotFlags(1);
 

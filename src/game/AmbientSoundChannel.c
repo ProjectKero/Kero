@@ -7,7 +7,7 @@
 
 /* RESOLVED 2026-09-04: g_ambientSoundChannelState is a real 8-entry array
  * (see include/game/AmbientSoundChannelState.h for the full derivation via
- * disasm of MaybePlayAmbientTrack/fn_800CC804's real index math). Every
+ * disasm of MaybePlayAmbientTrack/StopAmbientTrack's real index math). Every
  * function in THIS file only ever touches fixed offsets 0/1/2 of slot [0]
  * (never indexed by a variable) - that's real, confirmed behavior, not an
  * unresolved ambiguity: slot [0]'s `phase`/`activeChannelPlus1`/

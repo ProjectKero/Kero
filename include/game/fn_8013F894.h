@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-/* `a`'s real parameter type is a pointer (game/fn_8013F764.c's own
+/* `a`'s real parameter type is a pointer (game/InitRumbleChannelPattern.c's own
  * 4-entry channel array base) - ground-truth disasm shows both the
  * `!= 0` null check AND the per-channel `+0x4` address computation
  * scheduled differently (matching retail) only once this is a real

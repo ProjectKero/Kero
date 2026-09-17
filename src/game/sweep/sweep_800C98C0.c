@@ -3,7 +3,7 @@
  * as an integer argument to fn_800C7AFC. Real disasm shows no register
  * setup before the `bl fn_800C7AFC` at all - this is the exact same
  * `mtspr GQR6, 0x0E070E07` prologue-setup idiom already hand-transcribed
- * in game/fn_8005731C.c and game/fn_8012B604.c (see their own comments),
+ * in game/BuildAndFlushRenderSlotChildren.c and game/BlendVertexSkinningWeights.c (see their own comments),
  * just as its own tiny standalone wrapper: set GQR6 then tail into
  * fn_800C7AFC (still undecompiled) with no arguments.
  *

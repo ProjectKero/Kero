@@ -5,12 +5,12 @@
 #include "game/GameSystem.h"
 
 /* One entry of the ~197-slot generic animated-value array that starts at
- * VsArenaSetupState+0x11C. This is the SAME struct fn_800699A8 already has
+ * VsArenaSetupState+0x11C. This is the SAME struct TickApproachIntegratorWidget already has
  * a confirmed real signature for (see game/MaybeTickChannelApproachValues.c:
- * `s32 fn_800699A8(f32 *approach)`, a 4-float current/target/rate/threshold
+ * `s32 TickApproachIntegratorWidget(f32 *approach)`, a 4-float current/target/rate/threshold
  * approach-integrator) - independently re-confirmed here via 2 more pieces
  * of evidence: (1) the function's own per-frame "tick everything" loop
- * calls fn_800699A8(&widgets[i]) for i in [0,0xC5) with a flat 0x10 stride;
+ * calls TickApproachIntegratorWidget(&widgets[i]) for i in [0,0xC5) with a flat 0x10 stride;
  * (2) every other widget access in the function (indices state->unk66,
  * state->unk66+4, 13+playerIndex, 17+playerIndex, and the picked-item-icon
  * grid indices 89+playerIndex*5+slot / 177+playerIndex*5+slot, used by the
@@ -24,7 +24,7 @@ typedef struct VsArenaWidget {
     f32 current; /* 0x0 */
     f32 target;  /* 0x4 */
     f32 rate;    /* 0x8 */
-    f32 threshold; /* 0xC - unconfirmed here, see fn_800699A8's own signature */
+    f32 threshold; /* 0xC - unconfirmed here, see TickApproachIntegratorWidget's own signature */
 } VsArenaWidget;
 
 /* Real persistent state for VS Mode's player-setup wizard (GAME_STATE_
@@ -128,13 +128,13 @@ typedef struct VsArenaSetupState {
     s32 availableFrogMask;      /* 0xB8: bitmask over frogCursor-space, same set-means-available
                                   * polarity as availableCharacterMask */
     struct {
-        f32 value;         /* fed to fn_800C5A2C/fn_800C5A74 as the counter itself */
+        f32 value;         /* fed to FadeDownPicwickOverlay/FadeUpPicwickOverlay as the counter itself */
         u8 active;         /* NOT alignment padding - a real per-tab gate byte, confirmed
                              * via game/MaybeUpdateVsArenaState.c: that function reads
                              * tabGlow[0..3].active to conditionally call one of 4 still-
                              * unclaimed per-tab update functions (fn_800C2FC0/fn_800C3314/
                              * fn_800C3668/fn_800C3A08), and tabGlow[4..7].active to
-                             * conditionally call fn_800C3E7C(state, 0..3) - the real
+                             * conditionally call DrawVsArenaItemShop(state, 0..3) - the real
                              * per-player GET READY tab updater (tabs 4-7 == states 6-9,
                              * GET READY for players 0-3, matching this field's own
                              * per-tab state-index comment below). */

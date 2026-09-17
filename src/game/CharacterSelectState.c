@@ -7,15 +7,15 @@
 #include "game/PlayUISound.h"
 #include "game/MTRandom.h"
 #include "game/ScreenFadeOverlay.h"
-#include "game/fn_800AD144.h"
+#include "game/TickChampionActorManagerFrame.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/Message.h"
 #include "game/fn_800BB260.h"
 #include "game/fn_800BC7EC.h"
-#include "game/fn_800BC618.h"
+#include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/SetupHubTransitionHintWidget.h"
 #include "game/fn_800BB594.h"
-#include "game/fn_800BC998.h"
+#include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/fn_800BB32C.h"
 #include "game/fn_800BC8B8.h"
 #include "game/fn_8013F0F0.h"
@@ -32,7 +32,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/GetLanguage.h"
-#include "game/fn_800BAFC4.h"
+#include "game/ToggleRecordFlagAndTeardown.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/SaveSlotState.h"
 #include "m2c_macros.h"
@@ -320,7 +320,7 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
             }
 
             if (state->widget != NULL) {
-                fn_800BAFC4(state->widget);
+                ToggleRecordFlagAndTeardown(state->widget);
                 state->widget = NULL;
             }
 
@@ -567,13 +567,13 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
                 state->helpOverlayHandle = (u32) SetupHubTransitionHintWidget(4, -1, (u32) state->texCacheEntry178);
             }
         } else if (state->helpOverlayHandle != 0) {
-            fn_800BC618((void *) state->helpOverlayHandle);
+            ReleasePadTriggerPopupRecord((void *) state->helpOverlayHandle);
             state->helpOverlayHandle = 0;
         }
 
-        fn_800AD144(actorManager, lbl_8029E564);
+        TickChampionActorManagerFrame(actorManager, lbl_8029E564);
         fn_800BB594(input, lbl_8029E564);
-        fn_800BC998(input, lbl_8029E564);
+        UpdateActivePadTriggerPopupRecords(input, lbl_8029E564);
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029E564);
         }
@@ -640,7 +640,7 @@ void ExitCharacterSelectState(void) {
 
     MaybeSetAmbientSoundChannel(0, 0);
     if (state->helpOverlayHandle != 0) {
-        fn_800BC618((void *) state->helpOverlayHandle);
+        ReleasePadTriggerPopupRecord((void *) state->helpOverlayHandle);
     }
     if (state->dvdAssetEntry != NULL) {
         GameHeapFree(state->dvdAssetEntry);

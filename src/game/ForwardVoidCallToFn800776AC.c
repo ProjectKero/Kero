@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
-#include "game/fn_800776AC.h"
+#include "game/ResetTimedEventLog.h"
 
 /* real body not yet ported */
 
@@ -11,9 +11,9 @@
  *
  * Entry 336 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Transparent
- * void(void) forwarder to still-undecompiled fn_800776AC - both
+ * void(void) forwarder to still-undecompiled ResetTimedEventLog - both
  * dispatcher args are dead.
  */
 void Thunk_8002D9B4(ActorEventRecord *record, void *stack) {
-    fn_800776AC();
+    ResetTimedEventLog();
 }

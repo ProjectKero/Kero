@@ -7,7 +7,7 @@
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Returns bit 16 of ctx+0x10 if g_debugMarkerEnabled is set, else 0 -
- * the same debug/marker-enable flag gating fn_80119B10 (called from
+ * the same debug/marker-enable flag gating InvokeDebugMarkerWrapper (called from
  * MaybeInvokeMarker, game/InvokeMarker.c). Only one direct `bl` caller:
  * 0x800CD538, inside the now-identified Thunk_800CD52C
  * (game/ForwardVoidCallToGetMarkerStateBit.c) - a real historical

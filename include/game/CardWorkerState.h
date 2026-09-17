@@ -31,7 +31,7 @@
  * (game/CardWorkerJobs.c's SubmitCardDeleteJob's worker-side case) to
  * shift the game's own 0x5B40-stride save-record array down over a
  * deleted slot - the same record stride game/fn_8009E0C4.c/
- * game/fn_8009E96C.c's own save-magic-scan loops already established, and
+ * game/ValidateSaveRecordMagicChecksum.c's own save-magic-scan loops already established, and
  * the same stride game/CardFileRecordScan.c's own CardFileRecord struct
  * confirms field-by-field. Both fields are WRITTEN by that file's 2
  * functions (MaybeScanCardFileRecords/MaybeWriteCardFileByName,

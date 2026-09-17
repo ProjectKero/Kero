@@ -19,7 +19,7 @@
  * All 3 functions share the same "resolve ctx to (idx, row, col)" prelude
  * (real ground-truth disasm, all 3 bodies confirmed byte-identical for
  * this shared part): `idx` is the low byte of ctx's own +0xF4 packed
- * field (same field game/fn_801117B4.c's own comment documents as
+ * field (same field game/AllocAndInitSlotRecord.c's own comment documents as
  * `idx | (bank<<8) | (type<<0x10)`); if that whole 32-bit field is the -1
  * sentinel, or ctx's own +0x121 byte ("row") is 0xFF, none of the 3
  * functions do anything further (test returns 0, claim/release are

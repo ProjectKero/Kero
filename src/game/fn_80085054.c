@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <stdlib.h>
 #include "game/GameState.h"
-#include "game/fn_800850D0.h"
+#include "game/CompareLevelTransitionParamRecords.h"
 
 extern void *g_currentSaveSlot;
 extern u8 *lbl_8029C040; /* "who just leveled up an unlock" descriptor, real shape unconfirmed - see game/ResultsStateExit.c's own comment */
@@ -17,7 +17,7 @@ extern u8 lbl_80169560[]; /* 2-byte-stride lookup table, real size/shape unconfi
  * stride 0x24, real element type unconfirmed - matches the same
  * +0x4/0x90-byte region ActorEventHandlerCluster_8002A358.c's own
  * `memset(g_levelTransitionParams + 4, 0, 0x90)` clears) via
- * fn_800850D0. Then looks up a 2-byte {icon?, name?} pair from
+ * CompareLevelTransitionParamRecords. Then looks up a 2-byte {icon?, name?} pair from
  * `lbl_80169560`, indexed by `lbl_8029C040[5 + g_currentSaveSlot's own
  * +0x41 byte * 2] * 2`, and stores it into `g_levelTransitionParams`'s
  * own +0x94/+0x95 bytes (the same result bytes
@@ -41,7 +41,7 @@ void fn_80085054(void) {
     u8 idx;
     u8 *entry;
 
-    qsort(g_levelTransitionParams.players, g_levelTransitionParams.playerCount, 0x24, (_compare_function) fn_800850D0);
+    qsort(g_levelTransitionParams.players, g_levelTransitionParams.playerCount, 0x24, (_compare_function) CompareLevelTransitionParamRecords);
 
     idx = lbl_8029C040[5 + *((u8 *) g_currentSaveSlot + 0x41) * 2];
     entry = &lbl_80169560[idx * 2];

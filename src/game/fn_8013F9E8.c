@@ -22,7 +22,7 @@ extern const f32 lbl_8029FF28; /* 0.0f */
  *
  * NonMatching, 85.8% fuzzy match (report.json), up from an initial
  * false "TRUE 100%" claim (never actually rawdiff-verified; corrected
- * 2026-09-10, same audit class as fn_8013F764.c's own comment) and a
+ * 2026-09-10, same audit class as InitRumbleChannelPattern.c's own comment) and a
  * genuine 34-real-diff NonMatching baseline. The `& ~0xFE` bit-clear
  * rewritten as a real `VibrationWaveformFlags` bitfield write (see
  * include/game/VibrationWaveformFlags.h - MWCC's bitfield-store codegen

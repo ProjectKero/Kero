@@ -31,7 +31,7 @@ typedef struct HolePreviewState {
     u8 pad26[0x28 - 0x26]; /* 0x26-0x27: unconfirmed */
     s32 *frameCopyPendingPtr; /* 0x28: nonzero -> MaybeUpdateHolePreviewState calls fn_800BEC88() then, later, passes this SAME pointer to Thunk_800BEC64 (real `s32*` signature per game/sweep_800BEC50.h, same shape as game/HubTransitionUpdate.c's own `&item->frameCopyPending` caller) */
     u32 needsInitTextRenderState; /* 0x2C: nonzero -> MaybeUpdateHolePreviewState calls MaybeInitTextRenderState(this) this frame (really a TextWindowState*, game/MaybeInitTextRenderState.c, stored generically) */
-    u8 fadeA[8];         /* 0x30: opaque fade-counter blob passed to fn_800C5A74 (increment-and-ceiling-clamp)/fn_800C5A2C (decrement-and-floor-clamp) - real internal shape unconfirmed, size taken from the 0x30/0x38 stride */
+    u8 fadeA[8];         /* 0x30: opaque fade-counter blob passed to FadeUpPicwickOverlay (increment-and-ceiling-clamp)/FadeDownPicwickOverlay (decrement-and-floor-clamp) - real internal shape unconfirmed, size taken from the 0x30/0x38 stride */
     u8 fadeB[8];         /* 0x38: the OTHER of the same pair - whichever of fadeA/fadeB is NOT the current `mode`'s own panel fades in while the other fades out (a crossfade between the 2 mode choices' own UI panels) */
 } HolePreviewState;
 
@@ -81,7 +81,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames);
  * period feeding the SAME AdvanceScreenFadeOverlay "grow state" ticker
  * Champion-mode gameplay uses on `g_screenFadeOverlay`, i.e. this screen keeps
  * background ambient animation running while the player decides), and
- * ticks the actor manager via fn_800AD144. */
+ * ticks the actor manager via TickChampionActorManagerFrame. */
 void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames);
 
 /* Real address 0x800C64B8, size 0x214 - GAME_STATE_HOLE_PREVIEW (19)'s

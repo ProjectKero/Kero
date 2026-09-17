@@ -8,7 +8,7 @@
 #include "game/HermiteBasis.h"
 #include "game/SinCosPoly.h"
 #include "game/fn_800BB0F4.h"
-#include "game/fn_800BAFC4.h"
+#include "game/ToggleRecordFlagAndTeardown.h"
 #include "game/sweep/fn_800BA768.h"
 #include "game/fn_800BAF34.h"
 
@@ -323,7 +323,7 @@ s32 MaybeUpdateCourseSelectSelection(CourseSelectState *state, PadSlot *pad, f32
         if (world[0x10] != 0) {
             if (pad->trg & PAD_BUTTON_A) {
                 if (state->cursorWidget != NULL) {
-                    fn_800BAFC4(state->cursorWidget);
+                    ToggleRecordFlagAndTeardown(state->cursorWidget);
                     state->cursorWidget = NULL;
                 }
                 MaybePlayUISound(0x179);

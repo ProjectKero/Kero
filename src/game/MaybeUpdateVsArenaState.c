@@ -14,7 +14,7 @@ extern VsArenaSetupState *lbl_8029C198; /* see game/MaybeInitVsArenaState.c's ow
 extern s32 g_frameUpdateSuspended; /* real, project-wide "suppress this frame's own draw" gate - see game/MaybeUpdateGashaponState.c's own comment */
 extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment */
 #include "game/FadeState.h"
-#include "game/fn_800C3E7C.h"
+#include "game/DrawVsArenaItemShop.h"
 extern TexturedRect lbl_802509C8[0x3B]; /* real backing storage: game/sweep_data/sweep_data_8024B138.c's own `u8 lbl_802509C8[0x3B0]` (0x3B0/sizeof(TexturedRect)==0x3B) - this function only ever reads index 0, the scrolling background's single source tile (same idiom as game/MaybeUpdateGashaponState.c's own lbl_8016C688[0x12]) */
 
 /* All 4 still-unclaimed - real bodies not independently decompiled yet.
@@ -43,7 +43,7 @@ extern void fn_800C3A08(VsArenaSetupState *state);
  * GAME_STATE_*'s own `update` checks (see game/ShopStateUpdate.c's own
  * comment). Draws a solid fullscreen gradient overlay quad, rebinds the
  * active player's own render-slot portrait texture (lbl_80262AD8[5], the
- * same table[idx+1].a addressing idiom as game/fn_800C3E7C.c's own
+ * same table[idx+1].a addressing idiom as game/DrawVsArenaItemShop.c's own
  * GetRenderSlotIcon/game/MaybeUpdateGashaponState.c - here using slot
  * index 5, not Gashapon's 4), then a 9-row x 6-column scrolling tiled
  * background (54 quads from a single source tile, lbl_802509C8[0],
@@ -57,9 +57,9 @@ extern void fn_800C3A08(VsArenaSetupState *state);
  * and named via THIS function's own disasm), conditionally calls each of
  * the 8 tabs' own per-frame update: tabs 0-3 forward to 4 still-unclaimed
  * 1-arg siblings (fn_800C2FC0/fn_800C3314/fn_800C3668/fn_800C3A08), tabs
- * 4-7 forward to fn_800C3E7C(state, 0..3) - the real per-player GET READY
- * tab updater (fn_800C3E7C's own signature already confirmed via game/
- * fn_800C3E7C.c).
+ * 4-7 forward to DrawVsArenaItemShop(state, 0..3) - the real per-player GET READY
+ * tab updater (DrawVsArenaItemShop's own signature already confirmed via game/
+ * DrawVsArenaItemShop.c).
  *
  * Finishes with the same shared "flush the screen-fade overlay/fade-state
  * struct" tail game/MaybeUpdateGashaponState.c's own tail uses (g_screenFadeOverlay/
@@ -133,16 +133,16 @@ void MaybeUpdateVsArenaState(s32 catchUpFrames) {
             fn_800C3A08(state);
         }
         if (state->tabGlow[4].active != 0) {
-            fn_800C3E7C(state, 0);
+            DrawVsArenaItemShop(state, 0);
         }
         if (state->tabGlow[5].active != 0) {
-            fn_800C3E7C(state, 1);
+            DrawVsArenaItemShop(state, 1);
         }
         if (state->tabGlow[6].active != 0) {
-            fn_800C3E7C(state, 2);
+            DrawVsArenaItemShop(state, 2);
         }
         if (state->tabGlow[7].active != 0) {
-            fn_800C3E7C(state, 3);
+            DrawVsArenaItemShop(state, 3);
         }
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {

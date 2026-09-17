@@ -14,12 +14,12 @@
 #include "game/fn_80060EC8.h"
 #include "game/fn_80067514.h"
 #include "game/fn_800675CC.h"
-#include "game/fn_80068DA4.h"
+#include "game/SetFiveFloatGlobalFields.h"
 #include "game/fn_80068DC0.h"
 #include "game/fn_800748C0.h"
 #include "game/fn_800748F0.h"
 #include "game/fn_80074920.h"
-#include "game/fn_800830A8.h"
+#include "game/SetSharedBlobFieldTriple.h"
 #include "game/fn_800830CC.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
 #include "game/sweep_80060BAC.h"
@@ -92,10 +92,10 @@ void OpForwardActorSoundEventFromSlot(ActorEventRecord *dest, s32 *stack) {
  * @note Match: 100%
  *
  * `dest` is a real argument at the call site but never read here;
- * forwards `stack`'s own field -4 to fn_800830A8.
+ * forwards `stack`'s own field -4 to SetSharedBlobFieldTriple.
  */
 void OpForwardIntEvent1(ActorEventRecord *dest, s32 *stack) {
-    fn_800830A8(stack[-1]);
+    SetSharedBlobFieldTriple(stack[-1]);
 }
 
 /**
@@ -242,7 +242,7 @@ void OpForwardOneLookupWithResult1(ActorEventRecord *record, void *stack) {
  * `record` is unused (dead K&R first param, never referenced). Forwards
  * (lbl_8029CFE8*stack[-5])/lbl_8029CFEC, stack[-4] raw, (lbl_8029CFE8*
  * stack[-3])/lbl_8029CFEC, stack[-2] raw, stack[-1] raw - all 5 argSlots
- * reinterpreted directly as floats - to fn_80068DA4.
+ * reinterpreted directly as floats - to SetFiveFloatGlobalFields.
  *
  * NOT byte-matched (11 words): retail loads both sdata2 constants
  * up-front before either list value; this compile's -O4 scheduler
@@ -253,7 +253,7 @@ void OpForwardOneLookupWithResult1(ActorEventRecord *record, void *stack) {
 void OpForwardFiveFloatsWithScaledPair1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_80068DA4(lbl_8029CFE8 * *(f32 *) &argStack[-5] / lbl_8029CFEC, *(f32 *) &argStack[-4],
+    SetFiveFloatGlobalFields(lbl_8029CFE8 * *(f32 *) &argStack[-5] / lbl_8029CFEC, *(f32 *) &argStack[-4],
                 lbl_8029CFE8 * *(f32 *) &argStack[-3] / lbl_8029CFEC, *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);
 }
 

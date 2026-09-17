@@ -17,9 +17,9 @@
 #include "game/fn_800A5E64.h"
 #include "game/fn_800BB32C.h"
 #include "game/fn_800BB594.h"
-#include "game/fn_800BC618.h"
+#include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/fn_800BC8B8.h"
-#include "game/fn_800BC998.h"
+#include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/fn_800BEC88.h"
 #include "game/SetupHubTransitionHintWidget.h"
 #include "game/fn_8013F0F0.h"
@@ -443,15 +443,15 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  * ever visibly resetting the animation (24*pi is exactly 24 whole periods
  * of `sin(2x)`).
  *
- * The `xHeld`-gated `fn_800B9B10`/`SetupHubTransitionHintWidget`/`fn_800BC618` block (phase
+ * The `xHeld`-gated `fn_800B9B10`/`SetupHubTransitionHintWidget`/`ReleasePadTriggerPopupRecord` block (phase
  * 6 excluded, using `item->helpOverlayHandle`) is the Help message overlay
  * shown while holding X (CONFIRMED by the user directly from in-game
  * screenshots) - allocates it via the shared hint/message-box widget
  * factory `SetupHubTransitionHintWidget` while X is held and none is up yet, releases it via
- * `fn_800BC618` once X is released (independently confirmed real: the
+ * `ReleasePadTriggerPopupRecord` once X is released (independently confirmed real: the
  * hub's own not-yet-ported exit function, .text:0x8002599C, frees the
- * exact same field via the same `fn_800BC618` call on teardown). The
- * separate `fn_800BB594`/`fn_800BC998`/`AdvanceScreenFadeOverlay`/
+ * exact same field via the same `ReleasePadTriggerPopupRecord` call on teardown). The
+ * separate `fn_800BB594`/`UpdateActivePadTriggerPopupRecords`/`AdvanceScreenFadeOverlay`/
  * `MaybeUpdateFadeState` calls right after it are a DIFFERENT,
  * still-unidentified generic growth/fade-widget update - structurally
  * confirmed via disasm but not independently understood beyond that.
@@ -727,13 +727,13 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
                     item->helpOverlayHandle = SetupHubTransitionHintWidget(mask, -1, growAmount);
                 }
             } else if (item->helpOverlayHandle != NULL) {
-                fn_800BC618(item->helpOverlayHandle);
+                ReleasePadTriggerPopupRecord(item->helpOverlayHandle);
                 item->helpOverlayHandle = NULL;
             }
         }
 
         fn_800BB594(((PadSlot *) g_padStatus)->trg, delta);
-        fn_800BC998(((PadSlot *) g_padStatus)->trg, delta);
+        UpdateActivePadTriggerPopupRecords(((PadSlot *) g_padStatus)->trg, delta);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, delta);

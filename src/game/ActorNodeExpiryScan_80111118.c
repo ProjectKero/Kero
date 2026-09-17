@@ -12,7 +12,7 @@
  * Per-frame maintenance pass over both of ActorNodeListCluster_80111268.c's
  * linked lists, plus the shared 64-bit "current time" counter
  * (`lbl_8029C648`/`lbl_8029C64C`, same globals fn_80111BEC resets and
- * fn_801117B4/fn_80111D34 read via ctx+0xA0/0xA4's own snapshot).
+ * AllocAndInitSlotRecord/fn_80111D34 read via ctx+0xA0/0xA4's own snapshot).
  *
  * 1. Walks the sorted list (`lbl_8029C650`, next=+0x44, key=ctx+0x98:0x9C
  *    as a big-endian u64 - see ActorNodeListCluster_80111268.c's own

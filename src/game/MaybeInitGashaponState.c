@@ -11,8 +11,8 @@
 #include "game/MaybeInitObjectPoolNodes.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/GetMessageTexCacheSlot.h"
-#include "game/fn_800BDC50.h"
-#include "game/fn_8012D2B4.h"
+#include "game/SetVec3.h"
+#include "game/SetupActorFogCurveParams.h"
 #include "game/SetScreenFadeOverlayThresholds_6arg.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 
@@ -107,15 +107,15 @@ extern f32 lbl_8029E0DC;
  * (`*(void**)(g_actorManager + 0xC)`, the SAME base game/
  * SetGameContextByte0x2F0.c's own `MaybeSetGameContextByte0x2F0` writes
  * through - confirmed via that file's own extern comment): clears its
- * own +0x2F0 byte, calls the established 4-arg `fn_800BDC50(dst, x, y,
- * z)` (game/fn_800BDC50.h, TRUE 4-arg confirmed via 5+ other real
+ * own +0x2F0 byte, calls the established 4-arg `SetVec3(dst, x, y,
+ * z)` (game/SetVec3.h, TRUE 4-arg confirmed via 5+ other real
  * callers project-wide) with `x` reusing the SAME `lbl_8029E034` value
  * just stored to `state->0x38` (a genuine single-value C-level reuse,
  * not a register-allocation artifact - confirmed via disasm: the value
  * is never reloaded from `lbl_8029E034` between the 2 uses), then writes
  * 9 more float fields (+0xC/+0x10/+0x14/+0x18/+0x1C/+0x20/+0x24/+0x28/
  * +0x2C, alternating between 2 fixed constants) plus a 10th at +0x164
- * and a final `fn_8012D2B4(gameContext)` call.
+ * and a final `SetupActorFogCurveParams(gameContext)` call.
  *
  * Finishes with `SetSyncDvdRead()` (real 0-arg, game/game.h - the
  * trailing float register m2c's own first-pass draft guessed as an
@@ -248,9 +248,9 @@ void MaybeInitGashaponState(void) {
 
     gameContext = actorManager->primaryWidget;
     *(u8 *) ((u8 *) gameContext + 0x2F0) = 0;
-    fn_800BDC50(gameContext, scrollPitch, lbl_8029E078, lbl_8029E0D8);
+    SetVec3(gameContext, scrollPitch, lbl_8029E078, lbl_8029E0D8);
     *(f32 *) ((u8 *) gameContext + 0x164) = lbl_8029E0DC;
-    fn_8012D2B4(gameContext);
+    SetupActorFogCurveParams(gameContext);
     {
         /* Retail caches BOTH of these constants in 1 register each,
          * reused 3x (v088) / 6x (v034) - confirmed via disasm (only 2

@@ -12,7 +12,7 @@ extern void fn_80112F14(u32 index);
 extern void *lbl_8029C5D8;   /* real, established base of the 0x404-byte-
                                * stride slot-record array (game/
                                * ActorEventFieldOpCluster_8010FAB4.c, game/
-                               * fn_801101C0.c, game/fn_801117B4.c, game/
+                               * fn_801101C0.c, game/AllocAndInitSlotRecord.c, game/
                                * SlotRecordFreeListCluster_80111BEC.c) */
 extern u8 lbl_8027DBB0[0x214]; /* +0x210 is the real record count byte,
                                  * same field game/

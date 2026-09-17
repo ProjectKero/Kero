@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
 #include "game/fn_80006414.h"
-#include "game/fn_8012C2B0.h"
+#include "game/SwitchAnimChannel.h"
 
 extern u8 lbl_80168990[0x258]; /* 15-entry, 0x28-byte-stride preset table (per "kind"), see this function's own use below */
 extern f32 lbl_8029C8C8;
@@ -35,7 +35,7 @@ typedef struct { u32 a, b, c; } WordTriple;
  * preset byte (`field0x7B`) instead of resetting it to a fixed `3`.
  * Finally re-targets both actors' own "target" extra-data sub-object
  * (`+0x74`) so the new actor's target inherits the old one's
- * position/flags/scale, and re-parents it via `fn_8012C2B0`.
+ * position/flags/scale, and re-parents it via `SwitchAnimChannel`.
  */
 void *fn_80006414(s32 kind, void *newChannel) {
     /* Retail evaluates this comparison FIRST, before `kind` gets
@@ -107,7 +107,7 @@ void *fn_80006414(s32 kind, void *newChannel) {
         *(u32 *) (newTarget + 0) = *(u32 *) (oldTarget + 0);
         newTarget[0x7A] = oldTarget[0x7A];
         newTarget[0x7B] = oldTarget[0x7B];
-        fn_8012C2B0(newChannel, *(s32 *) (oldTarget + 0xBC));
+        SwitchAnimChannel(newChannel, *(s32 *) (oldTarget + 0xBC));
         *(f32 *) (newTarget + 0xC4) = *(f32 *) (oldTarget + 0xC4);
     }
 

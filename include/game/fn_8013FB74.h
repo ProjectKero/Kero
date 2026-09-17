@@ -6,7 +6,7 @@
 /* Vibration-waveform table entry 0 (of 4) - see game/fn_8013F894.c's
  * own doc comment for the table/indexing scheme. Real 2-arg
  * (channel, dt) shape shared by all 4 table entries. Also
- * game/fn_8013F764.c's own hardcoded default pattern. */
+ * game/InitRumbleChannelPattern.c's own hardcoded default pattern. */
 void fn_8013FB74(void *arg0, f32 farg0);
 
 #endif

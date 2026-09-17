@@ -7,16 +7,16 @@
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/Message.h"
-#include "game/fn_800BDC50.h"
+#include "game/SetVec3.h"
 #include "game/fn_8013F684.h"
-#include "game/fn_8013F718.h"
+#include "game/InitSmoothedRumbleValue.h"
 #include "game/sweep_8013F710.h"
 #include "game/game.h"
 #include "game/fn_800AD458.h"
 #include "game/fn_800BB260.h"
 #include "game/fn_800BC7EC.h"
 #include "game/MaybeResetActorManager.h"
-#include "game/fn_8008AEE4.h"
+#include "game/AllocAndInitHeapRecordBlock.h"
 
 extern s8 g_frameTimeNeedsReset;
 extern void *lbl_8029C0D8; /* results-screen context blob, allocated below */
@@ -31,14 +31,14 @@ extern void *lbl_8029BC64;     /* DVD asset table entry for this state's own mes
 #include "game/FadeState.h"
 extern u16 lbl_8029C070;       /* course/table-index selector, see game/GameBoot.c's own use */
 extern const f32 kFloatZero; /* .sdata2:0x8029DFC8 */
-extern f32 lbl_8029E014, lbl_8029E018; /* 3 position/rotation floats, same shape as PicwickState.c/ShopState.c's own fn_800BDC50 callers */
-extern f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* fn_8013F718's own rect/duration floats */
+extern f32 lbl_8029E014, lbl_8029E018; /* 3 position/rotation floats, same shape as PicwickState.c/ShopState.c's own SetVec3 callers */
+extern f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitSmoothedRumbleValue's own rect/duration floats */
 
 extern void *fn_80070E44(u8 rank); /* one of this state's own not-yet-decompiled callees - allocates/looks up a per-rank UI record, real shape unconfirmed */
 #include "game/fn_800CCDE4.h"
 #include "game/AllocScaleRecord.h"
 #include "game/fn_8006E930.h"
-#include "game/fn_800CC770.h"
+#include "game/LoadAndPlayAmbientTrackFromDvd.h"
 /* real signature unconfirmed */
 /* real signature unconfirmed */
 
@@ -56,7 +56,7 @@ extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 si
  * 0x14D8-byte context blob (`lbl_8029C0D8`, see `game/ResultsStateUpdate.c`/
  * `game/ResultsStateExit.c` for this same global's other confirmed
  * fields), resets the actor manager/font atlases/UI machinery, and opens
- * this state's own sound-source handle (`ctx+0x13CC`, via `fn_8008AEE4`)
+ * this state's own sound-source handle (`ctx+0x13CC`, via `AllocAndInitHeapRecordBlock`)
  * before synchronously streaming the current course's own asset table
  * (`g_stateAssetTable[lbl_8029C070]`, the SAME per-course asset table Champion/
  * Attract Mode/Stroke Play's own `init` functions stream from) via
@@ -92,7 +92,7 @@ extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 si
  * function's own header comment), then for every player, remaps their
  * costume/state byte through `lbl_8016C458`/`lbl_801677F8` (the same
  * remap-table family Attract Mode/Stroke Play use for per-player costume
- * claiming) and calls `fn_800CC770` if the resulting record lookup
+ * claiming) and calls `LoadAndPlayAmbientTrackFromDvd` if the resulting record lookup
  * (`fn_800CCDE4`) fails - a per-player "make sure this costume's assets
  * are resident" check, not a scoring step.
  *
@@ -108,7 +108,7 @@ extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 si
  * `g_levelTransitionParams` before this state was entered.
  *
  * NonMatching, not yet built/diffed against retail. Several call sites
- * (`fn_800BDC50`, `SetDvdReadMode`, `SetSyncDvdRead`, `fn_8013F684`) are
+ * (`SetVec3`, `SetDvdReadMode`, `SetSyncDvdRead`, `fn_8013F684`) are
  * called here with fewer arguments than m2c's raw output suggested - the
  * extra values are leftover live registers from immediately-preceding
  * stores/calls (the SAME "real historical prototype mismatch, callee
@@ -116,7 +116,7 @@ extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 si
  * call sites project-wide, e.g. `game/ForwardActorResultFromGameStateResults.c`),
  * not genuine arguments - each of those callees' OWN confirmed-matching
  * signature (cited via its real header) was used instead. `fn_80070E44`/
- * `fn_800CCDE4`/`fn_800CC770`/`fn_8006E930` are still undecompiled; their
+ * `fn_800CCDE4`/`LoadAndPlayAmbientTrackFromDvd`/`fn_8006E930` are still undecompiled; their
  * signatures above are working guesses from this call site only.
  */
 void MaybeInitResultsState(void) {
@@ -137,7 +137,7 @@ void MaybeInitResultsState(void) {
     fn_800BB260();
     fn_800BC7EC();
 
-    *(void **) (ctx + 0x13CC) = fn_8008AEE4(0x100);
+    *(void **) (ctx + 0x13CC) = AllocAndInitHeapRecordBlock(0x100);
     SetDvdReadMode(1);
     fn_800AD458(actorManager, g_stateAssetTable[lbl_8029C070], 1, 0);
 
@@ -186,7 +186,7 @@ void MaybeInitResultsState(void) {
 
     ctx[3] = g_levelTransitionParams.field3;
     *(s32 *) ((u8 *) viewport + 0x2F0) = 0;
-    fn_800BDC50(viewport, kFloatZero, lbl_8029E014, lbl_8029E018);
+    SetVec3(viewport, kFloatZero, lbl_8029E014, lbl_8029E018);
     fn_8012D284(viewport);
 
     {
@@ -214,7 +214,7 @@ void MaybeInitResultsState(void) {
          * LevelStateAttractMode.c/LevelStateStrokePlay.c's own identical
          * costume-claim loops against this same table. */
         if (fn_800CCDE4(*(s32 *) (lbl_801677F8 + costume * 8)) == -1) {
-            fn_800CC770(i + 4, costume);
+            LoadAndPlayAmbientTrackFromDvd(i + 4, costume);
         }
     }
 
@@ -224,7 +224,7 @@ void MaybeInitResultsState(void) {
     *(ScaleRecord **) (ctx + 0x13C8) = AllocScaleRecord();
 
     fn_8013F684(&g_fadeState, fn_800B9B10(5));
-    fn_8013F718(&g_fadeState, 1, lbl_8029E000, lbl_8029E01C, kFloatZero, lbl_8029E008);
+    InitSmoothedRumbleValue(&g_fadeState, 1, lbl_8029E000, lbl_8029E01C, kFloatZero, lbl_8029E008);
     fn_8013F710((s8 *) &g_fadeState, 1);
     g_screenFadeOverlay.kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
     g_fadeState.flags |= 1;

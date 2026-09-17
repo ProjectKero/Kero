@@ -129,7 +129,7 @@ extern Mtx44 lbl_8025EC40;
  *    caller already packs the float's raw bits into arg1 (confirmed both
  *    by retail's disasm, which does a plain `lfs` load directly from
  *    arg1's stack copy with no conversion instructions at all, AND by
- *    game/fn_8012D2B4.c's own real call sites,
+ *    game/SetupActorFogCurveParams.c's own real call sites,
  *    `SetRenderOption(RENDER_OPTION_FOG_NEAR_Z, M2C_FIELD(actor, u32*,
  *    0x168))` - reading a u32 through a pointer, not converting a float).
  *    `(f32) sp8` (numeric conversion) was wrong; the fix is a bit

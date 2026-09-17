@@ -3,7 +3,7 @@
 #include "game/ResetPadTriggerRecordManager.h"
 #include "game/GameHeap.h"
 
-extern void *lbl_8029C190; /* the shared pad-trigger/popup-handle record manager - see game/OSInternalStateGap1a.c's own comment and game/fn_800BC168.c/fn_800BC618.c/fn_800BC998.c's own shared record-layout writeup. A 4-byte header (active-slot bitmask byte at +1) followed by `count` fixed-stride (0x104-byte) records, each starting at manager+4+i*0x104. */
+extern void *lbl_8029C190; /* the shared pad-trigger/popup-handle record manager - see game/OSInternalStateGap1a.c's own comment and game/fn_800BC168.c/ReleasePadTriggerPopupRecord.c/UpdateActivePadTriggerPopupRecords.c's own shared record-layout writeup. A 4-byte header (active-slot bitmask byte at +1) followed by `count` fixed-stride (0x104-byte) records, each starting at manager+4+i*0x104. */
 
 /**
  * @note Address: 0x800BCA38
@@ -13,12 +13,12 @@ extern void *lbl_8029C190; /* the shared pad-trigger/popup-handle record manager
  * Releases the previous `lbl_8029C190` manager (if any) - for each
  * active record (its own manager active-slot bitmask bit set), clears
  * that bit and runs the exact same per-record release sequence game/
- * fn_800BC618.c's own fn_800BC618 does explicitly (optional "destroy"
+ * ReleasePadTriggerPopupRecord.c's own ReleasePadTriggerPopupRecord does explicitly (optional "destroy"
  * callback from the record's own +0x30 field, called as `(*cb)(record,
  * 1, 0)`, gated on flag bit 0x4 of +0x2A; optional GameHeapFree of the
  * record's own +0x2C child pointer, gated on flag bit 0x1 of +0x2A;
  * always clearing +0x2A/+0x2C afterward) - inlined here rather than
- * calling fn_800BC618 itself, matching retail's own real bytes. Then
+ * calling ReleasePadTriggerPopupRecord itself, matching retail's own real bytes. Then
  * frees the manager itself and allocates a fresh one sized for `count`
  * records (`count*0x104+4` bytes, zeroed), stores `count` at +0 and
  * installs it as the new `lbl_8029C190`. Real callers (game/GameBoot.c,

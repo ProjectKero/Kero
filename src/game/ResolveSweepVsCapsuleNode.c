@@ -32,7 +32,7 @@ extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconf
  * extern here instead of the real `void` signature. */
 
 /* still undecompiled: 3D distance sqrt(x^2+y^2+z^2) via rsqrte+Newton-
- * Raphson refine, then *lenSq to recover sqrt - see game/fn_800B44E8.c. */
+ * Raphson refine, then *lenSq to recover sqrt - see game/ResolveCircleOverlapXZ.c. */
 
 /**
  * @note Address: 0x800B4A04
@@ -53,7 +53,7 @@ extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconf
  *
  * 1. Early-out unless `other`'s current Y overlaps `self`'s
  *    [heightBot, heightTop] band (plus `farg1` padding) - same style of
- *    band test as fn_800B44E8.c's Y check.
+ *    band test as ResolveCircleOverlapXZ.c's Y check.
  * 2. Looks up `self`'s shape entry (`g_actorManager->0x4c[self->
  *    shapeIndex]`, an 8-byte-stride table) and tests the ground-plane
  *    (Y=0) delta from `self` to `other`'s current position against it via

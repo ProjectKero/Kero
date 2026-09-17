@@ -51,10 +51,10 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  * Hand-transcribed directly from ground-truth disasm (tools/elfutil.py
  * disasm_dol against orig/GKREB2/sys/main.dol @ 0x800B30A0) as one
  * continuous asm{} sequence (established convention - see
- * game/fn_800B27CC.c/game/MaybeSegmentIntersect2D.c), since the real
+ * game/ClipSegmentAgainstAabbPlanes.c/game/MaybeSegmentIntersect2D.c), since the real
  * function is Gekko paired-single from top to bottom: both threshold
  * dot-products use the same 3-term ps_mul+ps_madd+ps_sum0 idiom as
- * fn_800B27CC.c's own sibling use of it (each posA/posB delta from vtx0
+ * ClipSegmentAgainstAabbPlanes.c's own sibling use of it (each posA/posB delta from vtx0
  * is spilled to a small dead scratch buffer - `delta` below - right
  * after being computed; never read back, but a real store retail itself
  * emits and this port reproduces byte-for-byte), the axis-drop's own
@@ -81,7 +81,7 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  * instead gives them their own named `register f32 *hit`/
  * `register u8 *pTable` locals (both otherwise-required per the
  * established `register T *` scratch-buffer convention - see
- * fn_800B27CC.c's own "must be a pointer, not a raw array" gotcha).
+ * ClipSegmentAgainstAabbPlanes.c's own "must be a pointer, not a raw array" gotcha).
  * Real, confirmed residual found doing this: a `register T *` that gets
  * used as the GPR base of an INDEXED (X-form, e.g. `lbzx`/`lfsx`) access
  * - unlike one only ever used at a fixed D-form displacement, which
@@ -99,7 +99,7 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  * X-form, so this made things worse (3 spilled registers, not 2) and was
  * reverted. Also real: `result`'s own register doesn't coalesce with
  * `record`'s (r3, needed again for the final store) the way
- * fn_800B27CC.c's identical `mr result, r3` idiom did there - one real
+ * ClipSegmentAgainstAabbPlanes.c's identical `mr result, r3` idiom did there - one real
  * extra `mr r3, r5` survives at the very end.
  *
  * Verified via tools/elfutil.py diff_symbol/raw_bytes_match against the

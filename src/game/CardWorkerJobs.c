@@ -20,7 +20,7 @@
  *
  * Submits opcode 8 to the card worker thread (game/CardWorkerThread.c) -
  * delegates entirely to MaybeWriteCardFileByName(channel,
- * fileStat, data) (game/CardFileRecordScan.c). Real callers (game/fn_8009E46C.c,
+ * fileStat, data) (game/CardFileRecordScan.c). Real callers (game/BuildOrRepairSaveRecord.c,
  * game/sweep/sweep_8009B51C.c) always pass the SAME per-entry filename
  * buffer offset (`state+0x4A0`) that SubmitCardReadByNameJob is
  * called with elsewhere for the matching table entry - the
@@ -245,7 +245,7 @@ s32 SubmitCardUnmountJob(s32 channel) {
  * Submits opcode 1 to the card worker thread: CARDMount(channel,
  * workArea, NULL) followed by CARDGetSectorSize/CARDCheck/CARDFreeBlocks
  * as needed (see game/CardWorkerThread.c's own opcode-1 case). Real
- * callers (game/fn_8009EC90.c, game/sweep/sweep_8009CDCC.c) always call
+ * callers (game/UpdateSaveCardMountPhase.c, game/sweep/sweep_8009CDCC.c) always call
  * `SubmitCardMountJob(0, state+0x2D49E0)` - channel 0, `workArea` a
  * CARD_WORKAREA_SIZE-class buffer embedded in the save-screen state.
  */

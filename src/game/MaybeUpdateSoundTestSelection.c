@@ -4,7 +4,7 @@
 #include "game/GameState.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
-#include "game/fn_800CC770.h"
+#include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/sweep_800CC44C.h"
 
 extern PadSlot *g_padStatus;
@@ -16,7 +16,7 @@ extern u8 lbl_8029BDD8[8]; /* real SFX name-table entry array, 8-byte stride
                             * game/MaybeUpdateSoundTestState.c's own copy of
                             * this same extern (real field0/field1 roles
                             * unconfirmed beyond their use here as
-                            * fn_800CC770/fn_800CC594 arguments). */
+                            * LoadAndPlayAmbientTrackFromDvd/fn_800CC594 arguments). */
 extern f32 lbl_8029F10C; /* per-tick delta fed to AdvanceScreenFadeOverlay, same
                            * role as every other landed *State's own copy of
                            * this constant (game/GameBoot.c etc) - real value
@@ -55,7 +55,7 @@ extern u32 fn_800CC594(u16 a);
  * bits) and the 4 synthesized scroll bits share one combined flag word.
  *
  * Dispatches on the state's own tab byte (+0x18: 0=SFX, 1=VOX):
- *  - SFX tab: `PAD_BUTTON_A` previews the selected SFX (`fn_800CC770`/
+ *  - SFX tab: `PAD_BUTTON_A` previews the selected SFX (`LoadAndPlayAmbientTrackFromDvd`/
  *    `fn_800CC594` using the 2 packed fields at
  *    `lbl_8029BDD8[index]`), `PAD_TRIGGER_R` switches to the VOX tab: any
  *    of the 4 scroll-overflow bits instead just RESETS the SFX index
@@ -194,7 +194,7 @@ void MaybeUpdateSoundTestSelection(void *state, s32 elapsedFrames) {
                     u16 field0 = *(u16 *) (lbl_8029BDD8 + index * 8 + 0);
                     u16 field1 = *(u16 *) (lbl_8029BDD8 + index * 8 + 2);
 
-                    fn_800CC770((s32) (field1 >> 8), (s32) field0);
+                    LoadAndPlayAmbientTrackFromDvd((s32) (field1 >> 8), (s32) field0);
                     index = *(u16 *) ((u8 *) state + 0x1A);
                     field1 = *(u16 *) (lbl_8029BDD8 + index * 8 + 2);
                     *(u32 *) ((u8 *) state + 0x20) = fn_800CC594(field1);

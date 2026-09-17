@@ -10,9 +10,9 @@
  * argument order `(void *actor, a, b, f32 c)` confirmed via m2c/
  * ground-truth disasm - disagreed with BOTH pre-existing guesses at
  * this address (the former include/game/fn_8002F544.h and game/
- * fn_8004C3F4.c's own local extern, which disagreed with each other on
+ * DispatchChampionBallMarker.c's own local extern, which disagreed with each other on
  * the 3rd/4th argument order too). All 4 real call sites (game/
- * fn_8004C3F4.c, game/fn_80035650.c, game/ActorEventHandlerCluster_
+ * DispatchChampionBallMarker.c, game/fn_80035650.c, game/ActorEventHandlerCluster_
  * 8002C040.c, and this file's own header) re-audited against this real
  * order and fixed. Declared with wider caller-side types (`u16 a, s32 b`
  * rather than this function's own narrower `s16`/`s8` storage - see
@@ -31,7 +31,7 @@
  * is byte-identical). Remaining 6/17 real word diffs are the same
  * add-then-displacement-store vs offset-then-indexed-store register/
  * instruction-selection tie this project's own MaybeShowSaveScreenMessage.c/
- * fn_8009E96C.c already document for a table lookup, here on the 2
+ * ValidateSaveRecordMagicChecksum.c already document for a table lookup, here on the 2
  * writes sharing the +0x15 counter (read more than once in the
  * function) - tried a shared pointer local, 3 separately-named pointer
  * locals, and block-scoped index locals; none closed it. Not chased

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_8011ECD4.h"
+#include "game/LookupOptionalOutParamTable.h"
 
 
 /**
@@ -8,7 +8,7 @@
  *
  * Confirmed via ground-truth disasm. A transparent forwarding wrapper:
  * `index` passes straight through untouched (retail never sets up r3
- * itself), calling fn_8011ECD4(index, NULL) - fn_8011ECD4 (still
+ * itself), calling LookupOptionalOutParamTable(index, NULL) - LookupOptionalOutParamTable (still
  * auto-blob passthrough, not independently landed) is a 16-byte-stride
  * table lookup that optionally writes one field through its 2nd
  * (pointer) argument when non-NULL and always returns another field;
@@ -17,5 +17,5 @@
  * identified.
  */
 s32 MaybeGetTableFieldOnly(s32 index) {
-    return fn_8011ECD4(index, NULL);
+    return LookupOptionalOutParamTable(index, NULL);
 }

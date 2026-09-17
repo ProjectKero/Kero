@@ -79,9 +79,9 @@ typedef struct CourseThemeRecord {
  * course's resolved gameplay/scenery/fog parameters - populated by
  * GAME_STATE_COURSE_SELECT's own init (game/CourseSelectStateInit.c) and
  * consumed throughout actual gameplay by every level-state family (Champion
- * Mode's game/fn_800ACD78.c/fn_800AD458.c, Attract Mode, Stroke Play, the
+ * Mode's game/DrawChampionActorManagerFrame.c/fn_800AD458.c, Attract Mode, Stroke Play, the
  * Results podium screen, and a wide swath of the aim/turn dispatch-table
- * cluster (game/fn_8000A10C.c and 10 siblings) that all forward its own
+ * cluster (game/UpdateChampionSwingPhase.c and 10 siblings) that all forward its own
  * `courseEventId` field straight through), not just the course-select
  * carousel screen itself. 18 consuming files total, confirmed via a full
  * project-wide grep-and-inspect audit (2026-09-12).
@@ -105,14 +105,14 @@ typedef struct CourseThemeRecord {
  *    and both course-select hint-menu substeps) - the SAME "event/hit-
  *    reaction id" shape `fn_80134D70` already documents for
  *    game/FinishHitReaction.c/game/ObjectTriggerCheck.c's own `trigger`-id
- *    argument. Named from game/fn_80013024.c's own already-landed doc
+ *    argument. Named from game/DispatchActorMovementState.c's own already-landed doc
  *    comment, which explicitly calls this "the level's hazard sound slot"
  *    (`lbl_80262718.0x6A`) and gates a hazard-collision accumulator on it
  *    being set; ANOTHER consumer's own file-local comment independently
  *    guesses "hint seen flag" for the same field, but the shared shape
  *    reused verbatim by 10 gameplay-unrelated call sites (attract mode,
  *    stroke play, the aim/turn cluster) makes the richer, more specific
- *    "hazard sound slot" name from fn_80013024.c's own analysis the better
+ *    "hazard sound slot" name from DispatchActorMovementState.c's own analysis the better
  *    fit project-wide (per this project's own "use the richest confirmed
  *    usage" naming convention).
  *  - field6C: an `s32`, copied verbatim into `actorManager->0x8` by
@@ -123,7 +123,7 @@ typedef struct CourseThemeRecord {
  *    the already-landed `fn_8012D48C` (game/sweep/sweep_8012D48C.c) by
  *    game/fn_800AD458.c only - real meaning unconfirmed.
  *  - fogStartZ/fogEndZ/fogColor: a global fog-zone descriptor applied once
- *    per Champion-mode draw frame (game/fn_800ACD78.c) via
+ *    per Champion-mode draw frame (game/DrawChampionActorManagerFrame.c) via
  *    SetRenderOption(RENDER_OPTION_FOG_START_Z/FOG_END_Z/FOG_COLOR) -
  *    fogEndZ doubles as the enable gate (fog is only turned on when
  *    `fogEndZ > 0.0f`).

@@ -3,7 +3,7 @@
 #include <dolphin/ai.h>
 #include "game/MaybeUpdateMusicStreamState.h"
 #include "game/MusicStreamState.h"
-#include "game/fn_800CDD08.h"
+#include "game/HandleDvdCancelStreamCallback.h"
 #include "game/fn_800CDD30.h"
 extern u8 g_songBankState[0x480]; /* real backing storage: game/DolphinRuntimeState.c's own `u8 g_songBankState[0x480]` - same convention as game/SongBankTable.c/game/MaybeAcquireSoundChannel.c's own raw offset-cast access (kept u8[] rather than typed, matching project convention for this global). Only offsets +8/+9 read here - 2 alternate per-rate-mode volume-scale byte constants, real full structure unconfirmed beyond that. */
 
@@ -141,7 +141,7 @@ void MaybeUpdateMusicStreamState(void) {
 
     case 5:
         state->phase = 0;
-        if (!DVDCancelStreamAsync(&state->fileInfo.cBlock, fn_800CDD08)) {
+        if (!DVDCancelStreamAsync(&state->fileInfo.cBlock, HandleDvdCancelStreamCallback)) {
             state->phase = 5;
         }
         break;

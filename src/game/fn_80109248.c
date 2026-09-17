@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorNodeListCluster_80111268.h"
-#include "game/fn_8011219C.h"
+#include "game/LookupSlotRecordFreelistNode.h"
 
 extern u8 g_debugMarkerEnabled;
 extern void *lbl_8029C5D8; /* real shape unconfirmed - base of a 0x404-byte-stride per-voice record array */
@@ -13,7 +13,7 @@ extern void *lbl_8029C5D8; /* real shape unconfirmed - base of a 0x404-byte-stri
  * g_debugMarkerEnabled (returns 0 immediately if clear). Walks a
  * chain of per-voice records (lbl_8029C5D8, 0x404-byte stride,
  * indexed by the low byte of a "voice index"-shaped value starting at
- * fn_8011219C's own return, following each record's own +0xEC
+ * LookupSlotRecordFreelistNode's own return, following each record's own +0xEC
  * "next index" field, terminating at -1 via the same
  * `(idx + 0x10000) == 0xFFFF` idiom game/MaybeGetValidVoiceIndex.c's
  * own comment already documents). For each record whose own +0xF4
@@ -23,8 +23,8 @@ extern void *lbl_8029C5D8; /* real shape unconfirmed - base of a 0x404-byte-stri
  *
  * Real 1-arg signature, NOT the 0-arg guess this file's own header
  * previously (wrongly) claimed was independently confirmed: this
- * function's own disasm never sets r3 before calling fn_8011219C
- * (which does take a real 1-arg parameter - see game/fn_8011219C.c),
+ * function's own disasm never sets r3 before calling LookupSlotRecordFreelistNode
+ * (which does take a real 1-arg parameter - see game/LookupSlotRecordFreelistNode.c),
  * but its sole confirmed caller (game/UnlinkDebugMarkerEventNode.c)
  * does NOT call it with genuinely arbitrary/undefined r3 either - its
  * own disasm (0x80119C3C, `lwz r3, 0x3c(r31)`) shows r3 is freshly
@@ -42,7 +42,7 @@ s32 fn_80109248(s32 arg0) {
     s32 idx;
 
     if (g_debugMarkerEnabled) {
-        idx = fn_8011219C(arg0);
+        idx = LookupSlotRecordFreelistNode(arg0);
         while ((u32) (idx + 0x10000) != 0xFFFF) {
             u8 *record = (u8 *) lbl_8029C5D8 + (u8) idx * 0x404;
 

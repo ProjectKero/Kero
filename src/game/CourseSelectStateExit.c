@@ -2,10 +2,10 @@
 #include "game/ActorManager.h"
 #include "game/CourseSelectState.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/fn_800CC804.h"
+#include "game/StopAmbientTrack.h"
 #include "game/fn_800BB260.h"
 #include "game/fn_800BC7EC.h"
-#include "game/fn_800BC618.h"
+#include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/GameHeap.h"
 
@@ -25,8 +25,8 @@ void MaybeExitCourseSelectState(void) {
     CourseSelectState *state = (CourseSelectState *) lbl_8029C0A8;
 
     MaybeSetAmbientSoundChannel(0, 0);
-    fn_800CC804(3);
-    fn_800CC804(2);
+    StopAmbientTrack(3);
+    StopAmbientTrack(2);
 
     for (i = 0; i < 5; i++) {
         if (state->iconSlots[i].handle != NULL) {
@@ -36,7 +36,7 @@ void MaybeExitCourseSelectState(void) {
     }
 
     if (state->helpOverlayHandle != 0) {
-        fn_800BC618((void *) state->helpOverlayHandle);
+        ReleasePadTriggerPopupRecord((void *) state->helpOverlayHandle);
     }
     if (state->dvdAssetEntry != NULL) {
         GameHeapFree(state->dvdAssetEntry);

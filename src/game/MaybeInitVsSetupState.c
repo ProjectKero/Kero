@@ -13,7 +13,7 @@
 #include "game/Message.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/fn_800AD458.h"
-#include "game/fn_800BDC50.h"
+#include "game/SetVec3.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/game.h"
@@ -136,7 +136,7 @@ extern f32 lbl_8029E4E0; /* 0.015625 */
  *    at +0x81/+0x82/+0x83.
  * 8) Resets the actor manager's own viewport (g_actorManager+0xC, same
  *    confirmed field as game/ScorecardStateInit.c's own "viewport"
- *    finding) via fn_800BDC50(viewport, 0.0, 0.5, -1.4) then a 9-float
+ *    finding) via SetVec3(viewport, 0.0, 0.5, -1.4) then a 9-float
  *    identity-shaped basis write (+0xC..+0x2C). Retail preloads all 10
  *    distinct .sdata2 float constants referenced anywhere in the rest
  *    of the function (this identity write, the following +0x984..
@@ -320,7 +320,7 @@ void MaybeInitVsSetupState(void) {
 
         *(u8 *) ((u8 *) viewport + 0x2F0) = 0;
 
-        fn_800BDC50(viewport, lbl_8029E4AC, lbl_8029E4D4, lbl_8029E4D8);
+        SetVec3(viewport, lbl_8029E4AC, lbl_8029E4D4, lbl_8029E4D8);
         /* These 4 constants are ALSO referenced earlier (fn_80142330's
          * angle3 arg, this same call's arg1/arg2, and the message-tex
          * alpha calc above) - a plain re-copy here lets MWCC's CSE

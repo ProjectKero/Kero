@@ -91,7 +91,7 @@ u8 lbl_8029C188[0x8];
  * popup-handle manager blob (a 4-byte header - active-slot bitmask byte at
  * +1 - followed by up to 8 fixed-stride 0x104-byte records) in its first
  * 4 bytes, plus 4 confirmed-untouched trailing bytes - see
- * game/fn_800BC168.c, game/fn_800BC618.c and game/fn_800BC998.c (all 3
+ * game/fn_800BC168.c, game/ReleasePadTriggerPopupRecord.c and game/UpdateActivePadTriggerPopupRecords.c (all 3
  * dereference the first 4 bytes as a single pointer via
  * `lwz rX, -0x7ab0(r13)`). Sole writer is game/
  * ResetPadTriggerRecordManager.c (allocates/frees it) - MaybeInitActorVec6AndAngleFields

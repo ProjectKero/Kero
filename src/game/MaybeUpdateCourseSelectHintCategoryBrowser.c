@@ -5,8 +5,8 @@
 #include "game/GameSystem.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/SetupHubTransitionHintWidget.h"
-#include "game/fn_800BC10C.h"
-#include "game/fn_800BC618.h"
+#include "game/AccessBitfieldFlagRecord.h"
+#include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/fn_80045F50.h"
 
@@ -91,8 +91,8 @@ s32 MaybeUpdateCourseSelectHintCategoryBrowser(CourseSelectState *state, PadSlot
         break;
 
     case 1:
-        if (fn_800BC10C(state->activePopupWidget, &result) != 0) {
-            fn_800BC618(state->activePopupWidget);
+        if (AccessBitfieldFlagRecord(state->activePopupWidget, &result) != 0) {
+            ReleasePadTriggerPopupRecord(state->activePopupWidget);
             if (result < 0) {
                 state->activePopupWidget = NULL;
                 ClearPadSlotFlags(1);
@@ -105,9 +105,9 @@ s32 MaybeUpdateCourseSelectHintCategoryBrowser(CourseSelectState *state, PadSlot
         break;
 
     case 2:
-        if (fn_800BC10C(state->activePopupWidget, &result) != 0) {
+        if (AccessBitfieldFlagRecord(state->activePopupWidget, &result) != 0) {
             if (result == -1) {
-                fn_800BC618(state->activePopupWidget);
+                ReleasePadTriggerPopupRecord(state->activePopupWidget);
                 state->phaseEntered = 0;
             } else {
                 fn_80045F50(state);

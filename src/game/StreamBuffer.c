@@ -7,7 +7,7 @@
 
 /* Selects between ServiceStreamBuffer's sync (DVDReadPrio) and async
  * (DVDReadAsyncPrio) DVD read path: confirmed via direct disasm of all 3
- * real call sites (this file + 2 in game/fn_8012E88C.c) that retail takes
+ * real call sites (this file + 2 in game/ServiceLargeStreamBuffer.c) that retail takes
  * the ASYNC path when this flag is NONZERO and the SYNC path when it's
  * zero - hence the name (was g_useSyncDvdRead, backwards from this
  * confirmed polarity, renamed 2026-09-05). RESOLVED: game/DvdReadMode.c's

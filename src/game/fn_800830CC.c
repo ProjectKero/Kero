@@ -2,7 +2,7 @@
 #include "game/fn_800830CC.h"
 #include "game/MTRandom.h"
 
-extern u8 lbl_8016D8C8[0x18]; /* same shared blob as game/SetSharedFloatField0x8.c/game/fn_800830A8.c's own externs - this function writes its own +0x0 byte */
+extern u8 lbl_8016D8C8[0x18]; /* same shared blob as game/SetSharedFloatField0x8.c/game/SetSharedBlobFieldTriple.c's own externs - this function writes its own +0x0 byte */
 
 /**
  * @note Address: 0x800830CC

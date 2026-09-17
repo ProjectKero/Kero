@@ -9,8 +9,8 @@
  * been DVD-read in, cachedReadPtr/cachedAvail serve already-fetched bytes
  * out to callers), exact original field names unconfirmed. Was redefined
  * identically (with the trailing unk_4C/data[0x800] fields, total size
- * 0x860) as a local typedef in fn_8012E70C.c/fn_8012E88C.c/CloseStreamBufferSlot.c/
- * SeekStreamBufferSlot.c/fn_8012EBD4.c - game/StreamBuffer.c's own copy was a
+ * 0x860) as a local typedef in OpenAndReadDvdAudioStream.c/ServiceLargeStreamBuffer.c/CloseStreamBufferSlot.c/
+ * SeekStreamBufferSlot.c/OpenDvdAudioStream.c - game/StreamBuffer.c's own copy was a
  * shorter, incomplete guess (stopped at `flag`, missing the trailing
  * data buffer) that happened to be harmless there since
  * ServiceStreamBuffer never touches those fields directly - consolidated

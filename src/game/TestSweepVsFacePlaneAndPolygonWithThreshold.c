@@ -95,7 +95,7 @@ extern const f32 kSweepCandidateOffsetScale; /* 1.53f, confirmed via direct DOL 
  *   which writes its output unconditionally. The output vector at
  *   `record->0xa0/0xa4/0xa8` is `normal * (threshold - dotB)` with the Y
  *   component forced to 0.0f (same ground-plane-only convention as
- *   fn_800B44E8.c/MaybeSegmentIntersect2D.c).
+ *   ResolveCircleOverlapXZ.c/MaybeSegmentIntersect2D.c).
  *
  * Real struct/field names beyond the confirmed offsets are unconfirmed.
  *

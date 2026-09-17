@@ -13,7 +13,7 @@
 #include "game/fn_800BB260.h"
 #include "game/fn_800BC7EC.h"
 #include "game/fn_8013FC1C.h"
-#include "game/fn_800CC804.h"
+#include "game/StopAmbientTrack.h"
 #include "game/ScaleRecord.h"
 
 extern s32 lbl_8029C068;
@@ -43,7 +43,7 @@ extern s32 g_textClearColor;
  *    there is nothing to free there.
  *  - The final ambient-sound-channel sweep only resets channels 7 down to
  *    4 (inclusive) - Champion's own equivalent sweep goes all the way
- *    down to channel 2. Confirmed via disasm (`do { fn_800CC804(i); }
+ *    down to channel 2. Confirmed via disasm (`do { StopAmbientTrack(i); }
  *    while (i-- >= 4)` shape, not a loop-bound guess).
  *  - Clears `g_textClearColor` to 0 on the way out (the same global this
  *    state's own init sets from a small fixed palette based on the
@@ -159,7 +159,7 @@ void MaybeExitLevelStateAttractMode(void) {
     MaybeResetActorManager(g_actorManager);
 
     for (j = 7; j >= 4; j--) {
-        fn_800CC804(j);
+        StopAmbientTrack(j);
     }
 
     GameHeapFree(ctx);

@@ -23,7 +23,7 @@ extern f32 kHalf;
  * @note Size: 0x228
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_80057210_text.s).
- * Called from fn_8005731C (an unported ~0xBD4-byte sibling handling the
+ * Called from BuildAndFlushRenderSlotChildren (an unported ~0xBD4-byte sibling handling the
  * SAME "render slot" family as game/RenderSlotLink.c/RenderSlotMotion.c -
  * ctx+0x74 pattern) for one of 3 branches selected there. Sets the slot's
  * position matrix (`SetChannelMtxMirrored(0, ctx+0xD0, mirrored)`, real
@@ -177,7 +177,7 @@ void MaybeFlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, vo
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_80058118_text.s).
  * `MaybeFlushRenderSlotItems`'s near-twin, called from the SAME
- * fn_8005731C dispatcher for its other branch: identical item-array walk,
+ * BuildAndFlushRenderSlotChildren dispatcher for its other branch: identical item-array walk,
  * bounding-box fold, and per-item flag-word draw dispatch, but WITHOUT
  * the `count==1`/`BuildAabbCorners`+`fn_8012C874` reposition step - every item
  * is drawn using its already-current position outright. Confirms

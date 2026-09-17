@@ -212,7 +212,7 @@ typedef enum GameStateIndex {
                                        * but not the actual screen: user-confirmed (from playing the game) this
                                        * is the SAVE GAME screen - looping FMV + Yes/No "save your progress?"
                                        * prompt, then a 2nd Yes/No "quit to title?" prompt. Also confirms a real
-                                       * secret achievement: `fn_8009F0EC` (game/fn_8009F0EC.c, dispatch slot 0)
+                                       * secret achievement: `UpdateSaveScreenActorState` (game/UpdateSaveScreenActorState.c, dispatch slot 0)
                                        * increments a u16 counter at `g_currentSaveSlot+0x84` (currently unnamed,
                                        * inside SaveSlotState.h's pad80 gap) every time the player saves, capped
                                        * at 50, firing a shared "game-progress event" notifier (`fn_80026D7C`)
@@ -307,7 +307,7 @@ typedef enum GameStateIndex {
                                        * (from `g_levelTransitionParams`' own stride-0x24 per-
                                        * player array) into the input the phase table receives,
                                        * lazily allocates/frees a help-overlay handle (SetupHubTransitionHintWidget/
-                                       * fn_800BC618) gated on a `state->unk154` flag the phase
+                                       * ReleasePadTriggerPopupRecord) gated on a `state->unk154` flag the phase
                                        * handlers themselves control, then draws 2 texture-bound
                                        * quad groups (a highlight-glow crossfade pair and a single
                                        * confirm-panel quad) each frame. `exit` tears the blob back
@@ -373,7 +373,7 @@ typedef enum GameStateIndex {
                                        *  - Always Hole 1/Turn 1, never advancing: nothing in this state's own
                                        *    update loop or its 10-entry `lbl_8016E77C` dispatch table (see
                                        *    game/LevelStateUpdateAttractMode.c's own extern comment) increments a
-                                       *    hole/turn counter. The table's own slot 4 (`fn_80095B94`) "advances"
+                                       *    hole/turn counter. The table's own slot 4 (`UpdateAttractModeRetryPhase`) "advances"
                                        *    by calling `StartNewGameSetup` AGAIN and re-entering this whole state
                                        *    from scratch (or bailing to `GAME_STATE_LOADING` on failure) - i.e.
                                        *    the demo loop cycles to a brand-new random preview, it never
@@ -415,20 +415,20 @@ typedef enum GameStateIndex {
                                        *    further this pass.
                                        *  - Quicker shot-to-shot pacing: this state's `update` already runs a
                                        *    structurally simpler per-frame path than Champion's (no "message
-                                       *    pending" gate at all - `fn_80066D40`/`fn_8006E1CC` and the per-state
+                                       *    pending" gate at all - `AccumulateLevelTickAndCStickDelta`/`fn_8006E1CC` and the per-state
                                        *    dispatch always take Champion's "no message pending" fast path, see
                                        *    game/LevelStateUpdateAttractMode.c's own top comment) - a real,
                                        *    already-documented mechanism that plausibly contributes to the
                                        *    quicker pacing the user noticed, though no specific SKIPPED state has
                                        *    been pinned down yet; open lead for a future pass.
                                        *  - Unmotivated, random-looking shots: PARTIALLY CONFIRMED, PARTIALLY
-                                       *    RETRACTED 2026-09-10. Slot 0 of this table (`fn_80096EE4`) computes
+                                       *    RETRACTED 2026-09-10. Slot 0 of this table (`SetupBallisticPowerTurnState`) computes
                                        *    the SAME ballistic "power" value via
                                        *    `CalcProjectileRange`/`ComputeXZDistance`/`SinCosPoly` that Champion
-                                       *    mode's own per-turn setup (`fn_8000BAFC`) uses to aim toward the real
+                                       *    mode's own per-turn setup (`SetupLevelStateTurn`) uses to aim toward the real
                                        *    target distance - this part stands: Attract Mode shares the real
                                        *    smart-targeting math, it doesn't run a randomized one. Slot 1
-                                       *    (`fn_800966BC`) delegates further power/aim logic to `fn_80095534`
+                                       *    (`SetupAimTurnState`) delegates further power/aim logic to `fn_80095534`
                                        *    (now landed, 76.4% fuzzy match, same 1632-byte size as retail) - but
                                        *    an EARLIER PASS of this comment wrongly characterized that function as
                                        *    a "hold the stick to charge power" mechanic and used it to explain the
@@ -447,18 +447,18 @@ typedef enum GameStateIndex {
                                        *    minigame triggers near an elephant - neither obviously connects to
                                        *    this dispatch-table cluster, but worth keeping in mind as OTHER real
                                        *    stick/button-timing mechanics exist in this game, should either
-                                       *    surface while chasing the real power-bar code. `fn_80095B94` (slot 4)
-                                       *    is now landed too (game/fn_80095B94.c, 84.4% fuzzy match) - confirms
+                                       *    surface while chasing the real power-bar code. `UpdateAttractModeRetryPhase` (slot 4)
+                                       *    is now landed too (game/UpdateAttractModeRetryPhase.c, 84.4% fuzzy match) - confirms
                                        *    the "auto-cycle to another random preview" mechanism cited above, no
                                        *    new leads on the power bar. `fn_80096540` (slot 2) is landed too
                                        *    (game/fn_80096540.c, 87.2% fuzzy match) - a generic sub-state advance
-                                       *    gate, also no new power-bar lead. `fn_80095194` (slot 5) is landed too
-                                       *    (game/fn_80095194.c, 94.0% fuzzy match) - a UI dialog setup/poll/
+                                       *    gate, also no new power-bar lead. `UpdateAttractModeDialogPhase` (slot 5) is landed too
+                                       *    (game/UpdateAttractModeDialogPhase.c, 94.0% fuzzy match) - a UI dialog setup/poll/
                                        *    teardown state, no new power-bar lead. `fn_80094F40` (slot 6) is
                                        *    landed too (game/fn_80094F40.c, 74.4% fuzzy match) - a small render/
-                                       *    link-chain sub-state machine, also no new power-bar lead. `fn_80095BFC`
+                                       *    link-chain sub-state machine, also no new power-bar lead. `DispatchAttractModeAimReaction`
                                        *    (slot 3, by far the largest of this table's 10 entries) is landed too
-                                       *    (game/fn_80095BFC.c, 82.2% fuzzy match) - it hosts its OWN internal
+                                       *    (game/DispatchAttractModeAimReaction.c, 82.2% fuzzy match) - it hosts its OWN internal
                                        *    31-entry jump table dispatching on the currently-thrown target's own
                                        *    animation-state byte, i.e. the real per-target-"kind" AIM/FLIGHT-
                                        *    REACTION resolve step (syncing a trailing marker's position/rotation
@@ -476,24 +476,24 @@ typedef enum GameStateIndex {
                                        * DOL byte reads, not a guess): Champion mode's real per-turn dispatch table
                                        * (`lbl_80164760+0x14`, see game/sweep_data/sweep_data_80164714.c) has
                                        * states 1->2->3 implementing exactly the mechanic the user described. State
-                                       * 1 (`fn_8000AC44`, landed 2026-09-10, game/fn_8000AC44.c, 79.6% fuzzy
+                                       * 1 (`UpdateChampionAimPhase`, landed 2026-09-10, game/UpdateChampionAimPhase.c, 79.6% fuzzy
                                        * match) is the AIM phase - confirmed via full ground-truth disasm: resets
                                        * the meter value (`g_levelData+0x468`) to 0.0 and fades the meter widget
                                        * in via the already-landed `MaybeSetSlotModeFlag`, then lets the active
                                        * player steer a real paired-single tilt-blended aim reticle (D-pad/stick
                                        * tilt -> a `ps_madds0` blend toward the marker's own waypoint fields,
                                        * clamped so the new position can't cross a real hole/target reference
-                                       * point via `fn_800ABDD4` + a `ComputeDistance3D` threshold gate) before a
+                                       * point via `GetActorManagerVec3Field` + a `ComputeDistance3D` threshold gate) before a
                                        * confirm press advances to state 2. Also has a "pause requested" early-out
                                        * (any pad's `trg` bit 0x1000 while `g_levelTransitionParams[0] != 7`
                                        * advances to state 5) not present in any sibling state. State 2
-                                       * (`fn_8000AB0C`, landed 2026-09-10, game/fn_8000AB0C.c, 98.4% fuzzy match)
+                                       * (`UpdateChampionPowerPhase`, landed 2026-09-10, game/UpdateChampionPowerPhase.c, 98.4% fuzzy match)
                                        * is the POWER phase - arms the meter's oscillation via the already-landed
-                                       * `fn_8001013C` (game/fn_8001013C.c), then either waits for a real confirm
+                                       * `InitAspectRatioStructAndPlaySound` (game/InitAspectRatioStructAndPlaySound.c), then either waits for a real confirm
                                        * button press or (no active pad - the AI/no-controller path) auto-stops
                                        * once the live meter crosses a per-round threshold (`g_levelData+0x710`).
                                        * The oscillator itself is the already-
-                                       * landed `fn_8000FF20` (game/fn_8000FF20.c), called unconditionally every
+                                       * landed `UpdateSlotModeIntegrator` (game/UpdateSlotModeIntegrator.c), called unconditionally every
                                        * frame from `UpdateLevelState` regardless of per-turn state: its own
                                        * `case 3` genuinely ping-pongs `g_levelData+0x468` between confirmed real
                                        * bounds `lbl_8029CA20` (0.0f) and `lbl_8029C9AC` (1.0f), flipping direction
@@ -507,8 +507,8 @@ typedef enum GameStateIndex {
                                        *
                                        * CONFIRMED 2026-09-10: all 3 turn states (1/AIM, 2/POWER, 3/SWING) are
                                        * now landed as real source, tracing the power-bar mechanic end to end.
-                                       * State 3 (`fn_8000A10C`, 0x8000A10C, 0xA00 bytes, landed as
-                                       * game/fn_8000A10C.c, 84.1% fuzzy match) IS the SWING phase (renamed from
+                                       * State 3 (`UpdateChampionSwingPhase`, 0x8000A10C, 0xA00 bytes, landed as
+                                       * game/UpdateChampionSwingPhase.c, 84.1% fuzzy match) IS the SWING phase (renamed from
                                        * "RESOLVE" per the user's own naming call - this is the actual throw/
                                        * swing action, not just internal outcome bookkeeping) - on its own
                                        * first entry, it resolves the captured `g_levelData+0x468` power value
@@ -527,15 +527,15 @@ typedef enum GameStateIndex {
                                        *   - otherwise (0.25 <= power < threshold): a real "default/mid-power"
                                        *     outcome - kind 2, sound event 0x12E, `fn_80022368`.
                                        * Each kind picks a per-target animation/flag pair from the SAME
-                                       * `lbl_801693F4` row table game/fn_80095BFC.c's own per-target-"kind"
+                                       * `lbl_801693F4` row table game/DispatchAttractModeAimReaction.c's own per-target-"kind"
                                        * dispatch uses. After this first-frame resolve, the rest of the function
                                        * is a per-frame 31-way switch on the target's own animation-controller
                                        * state byte (`jumptable_80164908`) that is a structural TWIN of
-                                       * game/fn_80095BFC.c's own internal 31-entry dispatch (same case
+                                       * game/DispatchAttractModeAimReaction.c's own internal 31-entry dispatch (same case
                                        * groupings, same callees) - the real per-target flight/landing-reaction
                                        * step, confirming this "claim/aim/resolve" shape is shared between
                                        * Champion and Attract Mode, not two separate mechanisms. State 1
-                                       * (`fn_8000AC44`, 0x8000AC44, 0xA34 bytes, landed as game/fn_8000AC44.c,
+                                       * (`UpdateChampionAimPhase`, 0x8000AC44, 0xA34 bytes, landed as game/UpdateChampionAimPhase.c,
                                        * 79.6% fuzzy match) is the AIM phase, described above. The power-bar
                                        * mechanic itself (arm/oscillate/stop/resolve) is now fully traced end to
                                        * end through real landed source - this investigation is CLOSED.
@@ -585,7 +585,7 @@ typedef enum GameStateIndex {
                                        * generic "claim a lily-pad target, aim, resolve the throw's score/combo
                                        * bonus, show a caption+SFX pair, then move on" mechanic every mode shares,
                                        * not something Attract-Mode-specific. Ground-truth disasm of all 10 real
-                                       * targets (fn_80096EE4/800966BC/80096540/80095BFC/80095B94/80095194/
+                                       * targets (SetupBallisticPowerTurnState/800966BC/80096540/80095BFC/80095B94/80095194/
                                        * 80094F40/80069BE0/MaybeTryClaimFlaggedSlot2/80094BFC) found: slot 8
                                        * (already-landed `MaybeTryClaimFlaggedSlot2`) is the generic slot-claim
                                        * primitive; slot 7 (0x80069BE0, the largest at 0x1494 bytes) computes a
@@ -641,7 +641,7 @@ typedef enum GameStateIndex {
                                        *
                                        * Real behavior: `init` (game/LevelStateStrokePlay.c) is a near-verbatim
                                        * sibling of Attract Mode's own init, with 6 confirmed real differences
-                                       * (a UI-rect setup call, `fn_80134AC8`, that is its ONLY call site in the
+                                       * (a UI-rect setup call, `WriteS16RecordFields`, that is its ONLY call site in the
                                        * entire retail binary; an extra ambient-sound-channel 7..4 reset that runs
                                        * at INIT time, not just exit; a `g_currentSaveSlot->0xC8` propagation into
                                        * 2 `g_levelTransitionParams` fields; a SEPARATE per-kind entity-template
@@ -820,8 +820,8 @@ extern s16 g_prevGameStateIndex;
  * also into the "same address every retry" fallback loop, real semantic
  * meaning not independently confirmed); +0x85..+0x89 are the 5-entry
  * `throwOutcomeCode` array also copied out on exit (see that field's own
- * comment below - CONFIRMED 2026-09-10 via game/fn_8006D15C.c/
- * game/fn_8006B074.c/game/MaybeUpdateSuddenDeathThrowResult.c, not just
+ * comment below - CONFIRMED 2026-09-10 via game/ResetThrowResultLayoutPhase1.c/
+ * game/DrawAttractModeThrowMarkerBoard.c/game/MaybeUpdateSuddenDeathThrowResult.c, not just
  * "copied out" - a real per-throw outcome/item code, not appearance
  * indices); +0x91 is
  * the per-player pad-slot index UpdateLevelState uses to look up
@@ -834,7 +834,7 @@ extern s16 g_prevGameStateIndex;
  * object" reading above): it is NOT a conflict, and NOT a union of two
  * real meanings - `field0x24` genuinely is this player's own actor-object
  * pointer, full stop. game/fn_80006414.c/game/fn_80006AA4.c/
- * game/fn_8000AC44.c/game/fn_800966BC.c/game/fn_8000A10C.c all reach the
+ * game/UpdateChampionAimPhase.c/game/SetupAimTurnState.c/game/UpdateChampionSwingPhase.c all reach the
  * SAME address (`g_levelData + activePlayer*0xA0 + 0x14 + 0x10`, i.e.
  * this struct's own `+0x14+0x10 == +0x24`) and use it as a live actor
  * pointer with the exact same "+0x10 is a bitfield word, bit 0x40 is the
@@ -857,19 +857,19 @@ extern s16 g_prevGameStateIndex;
  * nothing audio-related anywhere in that function - it swaps which actor
  * is currently installed as this player's own actor, forwarding some of
  * the old actor's +0x38..+0x64 state and re-parenting the new one via
- * fn_8012C2B0). fn_80006414.c's own comment has been corrected to stop
+ * SwitchAnimChannel). fn_80006414.c's own comment has been corrected to stop
  * calling this a "sound channel".
  *
  * +0x18..+0x23 (3 pointers) and +0x28 (1 more pointer) are 4 MORE actor
  * pointers of this exact same kind, immediately surrounding `field0x24` -
  * confirmed via 3 independently-written (all NonMatching, so treat with
  * matching caution) per-turn-setup functions that all touch the identical
- * 5-pointer group at once: game/fn_8000AC44.c, game/fn_800966BC.c and
- * game/fn_8000A10C.c each compute `rec = player+0x14` then read
+ * 5-pointer group at once: game/UpdateChampionAimPhase.c, game/SetupAimTurnState.c and
+ * game/UpdateChampionSwingPhase.c each compute `rec = player+0x14` then read
  * `rec+0x4/0x8/0xC/0x10/0x14` (== `player+0x18/0x1C/0x20/0x24/0x28`) as 5
  * actor pointers and apply an identical operation across all 5 (forward a
  * render/anim priority via fn_800111F4, or - the loop version in
- * game/fn_80096EE4.c - set/clear the shared +0x10 visibility bitfield);
+ * game/SetupBallisticPowerTurnState.c - set/clear the shared +0x10 visibility bitfield);
  * +0x1C/+0x20 (array indices 1/2) are the only two of the 5 ever
  * NULL-checked before dereferencing, +0x18/+0x24/+0x28 are always
  * dereferenced unconditionally, suggesting the first/4th/5th slots are
@@ -901,13 +901,13 @@ extern s16 g_prevGameStateIndex;
  * documents for `field0x24`/`field0x7B`/etc.):
  *  - `+0x38`: read as `rec+0x24` (5 confirmed call sites, 2 files) -
  *    game/fn_80006AA4.c's case 1/2/3 bodies and its pending-outcome-4/12
- *    restore block, plus game/fn_8000BAFC.c's own newly-active-slot setup
+ *    restore block, plus game/SetupLevelStateTurn.c's own newly-active-slot setup
  *    - all 5 sites compute the IDENTICAL expression
  *    `lbl_8029C8CC * *(f32*)(rec+0x24)` and feed it as the first
  *    (`target`) argument to `fn_80041A14(target, durationA, durationB)`
  *    (not yet decompiled), whose result is then scaled by the
  *    `lbl_8016900C[field0x7B]` fade-table and stored into
- *    `g_levelData+0x300` (fn_8000BAFC's own top comment independently
+ *    `g_levelData+0x300` (SetupLevelStateTurn's own top comment independently
  *    identifies `g_levelData+0x300` as a ballistic "power" value elsewhere
  *    in that same function). Left as a raw offset cast at all 5 call
  *    sites rather than converted to a named-field access: `rec` is the
@@ -933,7 +933,7 @@ extern s16 g_prevGameStateIndex;
  *    introduced.
  *
  * +0x8C..+0x8E (3 bytes) is a second, shorter throw-outcome-style array,
- * confirmed via game/fn_8006B074.c: its case-2 arm reads
+ * confirmed via game/DrawAttractModeThrowMarkerBoard.c: its case-2 arm reads
  * `g_levelData+activePlayer*0xA0+slot+0x8C` (`slot` = the SAME "3-slot
  * cursor" byte the `+0x90` field's own comment below already references)
  * as a 1-based frog ID, looking it up in the language-selected 15-frog
@@ -967,7 +967,7 @@ extern s16 g_prevGameStateIndex;
  * `rec+0x90` (== this struct's own +0xA4/+0xA8, `index` selects which),
  * `AddPlayerSlotCounterDelta` adds one to a 3-element (clamped, no-op past
  * 0xFFFF) s16 array at `rec+0x98` (== +0xAC/+0xAE/+0xB0) - matching
- * game/fn_8000A10C.c's own independently-confirmed "+0xAE hit counter"
+ * game/UpdateChampionSwingPhase.c's own independently-confirmed "+0xAE hit counter"
  * finding (case 6's own `slot+0x9A` where `slot` is that same `rec`). This
  * confirms the 5 values are real, deliberately-indexed per-player arrays
  * (not incidental reads), but still doesn't settle whether they live past
@@ -984,19 +984,19 @@ typedef struct PlayerRecord {
      * index 0 (+0x18) is dereferenced unconditionally everywhere it's
      * read; indices 1/2 (+0x1C/+0x20) are always NULL-checked first,
      * suggesting they're optional/conditionally-spawned sub-actors while
-     * index 0 is always populated. Evidence: game/fn_8000AC44.c,
-     * game/fn_800966BC.c, game/fn_8000A10C.c (all NonMatching). */
+     * index 0 is always populated. Evidence: game/UpdateChampionAimPhase.c,
+     * game/SetupAimTurnState.c, game/UpdateChampionSwingPhase.c (all NonMatching). */
     void *field0x18[3]; /* +0x18..+0x23 */
     void *field0x24; /* this player's actor object; +0x10 on it is a bitflag word (bit 0x40 checked in the visibility loop) - see this struct's own top comment for the full "not a sound channel" writeup */
     /* A 5th actor-object pointer of the same kind, immediately after
      * `field0x24` - the 2 are paired/toggled together (shown vs.
-     * hidden+re-parented) in game/fn_8000AC44.c/game/fn_800966BC.c's own
+     * hidden+re-parented) in game/UpdateChampionAimPhase.c/game/SetupAimTurnState.c's own
      * `ctx+4 & 1` branch, where this pointer is locally called "childB".
      * See this struct's own top comment. */
     void *field0x28; /* +0x28..+0x2B */
     u8 pad_0x2C[0x38 - 0x2C]; /* +0x2C..+0x37, no confirmed reader/writer found */
     /* Read as `rec+0x24` (rec = this struct's base + 0x14) by 5 confirmed
-     * call sites across game/fn_80006AA4.c/game/fn_8000BAFC.c - see this
+     * call sites across game/fn_80006AA4.c/game/SetupLevelStateTurn.c - see this
      * struct's own top comment for the full writeup. Left as a raw offset
      * cast at every call site (not converted to `->field0x38`):
      * game/fn_80006AA4.c is TRUE 100% and all 5 sites go through the
@@ -1030,13 +1030,13 @@ typedef struct PlayerRecord {
     /* Per-throw outcome/item code, one byte per throw this round (index =
      * "slot", 0-4; see below) - values 0 (empty/not thrown yet) or 1-17.
      * CONFIRMED via cross-referencing 4 already-decompiled functions:
-     *  - game/fn_8006D15C.c (fn_8006D15C, own local `recSlot`) reads
+     *  - game/ResetThrowResultLayoutPhase1.c (ResetThrowResultLayoutPhase1, own local `recSlot`) reads
      *    `*(u8*)(playerBase+slot+0x85)` directly (no +0x14 sub-offset) -
      *    the same "kind 0-4" classification game/MaybeUpdateSuddenDeathThrowResult.c's
      *    own PAD_BUTTON_A case independently re-derives via the equivalent
      *    `(rec+slot)[0x85]` expression, confirming both the offset and the
      *    "0 means empty, else code-1 selects something" value convention.
-     *  - game/fn_8006B074.c's case-1 arm reads the SAME bytes as
+     *  - game/DrawAttractModeThrowMarkerBoard.c's case-1 arm reads the SAME bytes as
      *    `p2[slot+0x85]` and uses `code-1` BOTH as a 0-based index into a
      *    14-entry outcome-icon TexturedRect atlas AND (case 1 specifically)
      *    as a 0-based index into the 17-entry "STOCKED item" name/desc
@@ -1057,18 +1057,18 @@ typedef struct PlayerRecord {
     u8 throwOutcomeCode[5]; /* +0x85..+0x89 */
     u8 pad_0x8A[0x8B - 0x8A];
     /* Count of populated entries in `throwOutcomeCode` (0-5) - CONFIRMED
-     * by game/fn_8006D15C.c's own local variable name for this exact
+     * by game/ResetThrowResultLayoutPhase1.c's own local variable name for this exact
      * offset (`u8 thrownCount = *(u8*)(rec+0x8B);`), and independently by
      * game/MaybeUpdateSuddenDeathThrowResult.c's "undo a throw" path
      * (`player[0x77]` = the same offset via the +0x14 sub-base,
      * decremented in lockstep with the `throwOutcomeCode` shift-removal
-     * above) and game/fn_800966BC.c's own `> 5U` bounds check on the same
+     * above) and game/SetupAimTurnState.c's own `> 5U` bounds check on the same
      * offset (array-full guard). */
     u8 thrownCount; /* +0x8B */
     /* Secondary, shorter throw-outcome-style array: stores a 1-based frog
      * ID per "recent throw" slot (parallel to `throwOutcomeCode` above,
      * but frog identity instead of outcome/item code) - CONFIRMED via
-     * game/fn_8006B074.c, 2 independent readers of the identical 3 bytes:
+     * game/DrawAttractModeThrowMarkerBoard.c, 2 independent readers of the identical 3 bytes:
      * its case-2 arm reads `g_levelData+activePlayer*0xA0+slot+0x8C`
      * (`slot` = the same "3-slot cursor" byte `highlightedThrowSlot`'s own
      * comment below references) as `frogId-1`, indexing the
@@ -1084,10 +1084,10 @@ typedef struct PlayerRecord {
      * cursor here) - CONFIRMED via 3 independent already-decompiled call
      * sites all doing the identical `cursor == *(this field)` compare to
      * choose a highlight vs. normal color pair:
-     * game/fn_8006CE34.c (`s[0xD] == ctx[...+0x90]`),
+     * game/ResetThrowResultLayoutPhase2.c (`s[0xD] == ctx[...+0x90]`),
      * game/MaybeUpdateSuddenDeathThrowResult.c (4 separate compares, both
      * the 5-slot cursor `sub[0xC]`/`sub[0xD]` and the 3-slot cursor
-     * against this same byte), and game/fn_8006B074.c's case-2 arm (reads
+     * against this same byte), and game/DrawAttractModeThrowMarkerBoard.c's case-2 arm (reads
      * it as `par1`, derives a left/right "which way to the highlighted
      * slot" arrow direction from `slot - par1`). Real game-facing meaning
      * (e.g. "this round's best throw" vs. "the throw currently being
@@ -1119,10 +1119,10 @@ typedef struct PlayerRecord {
      *    mask bits (0x100/0x200) this whole aim/turn subsystem shares;
      *    separately, `== 1` selects `pad->prevStickX/Y` as the tilt
      *    source instead of the default `pad->prevSubstickX/Y`.
-     *  - game/fn_8000AC44.c's identical trigger-bit remap (`== 2`) and
+     *  - game/UpdateChampionAimPhase.c's identical trigger-bit remap (`== 2`) and
      *    identical tilt-source selection (`== 1`, its own top comment
      *    calls this "control-scheme 1").
-     *  - game/fn_8000AB0C.c's identical trigger-bit remap (`== 2`) gating
+     *  - game/UpdateChampionPowerPhase.c's identical trigger-bit remap (`== 2`) gating
      *    Champion mode's power-meter confirm/cancel read.
      * Real values confirmed: 0 = default (substick tilt, no trigger
      * remap), 1 = main-stick tilt source, 2 = raw-trigger-to-confirm/

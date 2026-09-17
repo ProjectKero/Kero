@@ -8,7 +8,7 @@
 
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
-extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/fn_8009EF48.c's own copy of this same extern */
+extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/WaitAndFadeSaveScreenTransition.c's own copy of this same extern */
 extern s32 kFadeColorOpaqueBlack[4];      /* {0,0,0,1.0f} - real pooled .rodata array, see game/MaybeInitLoadingScreenState.c's own copy */
 extern s32 kFadeColorTransparentBlack[4]; /* {0,0,0,0} */
 extern s32 lbl_801436A0[4]; /* {0,0,0,0} - a SECOND, reversed thresholds pair (start=transparent, end=opaque - a fade TO black between asset segments) */

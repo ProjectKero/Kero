@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/fn_80051F3C.h"
-#include "game/fn_8005731C.h"
+#include "game/BuildAndFlushRenderSlotChildren.h"
 #include "game/fn_80062174.h"
 #include "game/MaybeQueueActorMarkerNode.h"
 #include "game/fn_80128750.h"
@@ -18,7 +18,7 @@
  * 0x40000000 set on its own +0x16 "kind" byte via a real jump table
  * (jumptable_8024FCB8, confirmed via ground-truth disasm - 10 entries
  * for kind 3..12): kind 3 or 12 share one handler that further
- * branches on +0x17/+0x1b sub-fields to call fn_8005731C/fn_80062174,
+ * branches on +0x17/+0x1b sub-fields to call BuildAndFlushRenderSlotChildren/fn_80062174,
  * falling back to fn_80128E40 or fn_80129A10 depending on +0x10 bit
  * 0x04000000 - any of those 3 calls that return >0 while +0x10 bit
  * 0x20000 is set triggers MaybeQueueActorMarkerNode(a->0x64, node). kind 4 calls
@@ -55,7 +55,7 @@ void DispatchNodeListByKind(void *a, void *b) {
                     u8 sub = node[0x17];
 
                     if (sub == 0x1c) {
-                        fn_8005731C(*(s32 *) ((u8 *) a + 0xc), node, *(s32 *) ((u8 *) a + 0x4c), 0);
+                        BuildAndFlushRenderSlotChildren(*(s32 *) ((u8 *) a + 0xc), node, *(s32 *) ((u8 *) a + 0x4c), 0);
                     } else if (sub != 0x1f) {
                         goto block10;
                     } else {

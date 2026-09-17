@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 
 /* g_useAsyncDvdRead (0x8029C054) selects between the DVD read paths
- * ServiceStreamBuffer/fn_8012E88C use (see game/StreamBuffer.c): nonzero
+ * ServiceStreamBuffer/ServiceLargeStreamBuffer use (see game/StreamBuffer.c): nonzero
  * selects DVDReadAsyncPrio plus a status-polling loop, zero selects a
  * plain synchronous DVDReadPrio. Async mode lets the polling loop
  * service g_dvdStreamStatusCallback on every iteration while waiting, so

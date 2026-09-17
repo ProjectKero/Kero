@@ -8,7 +8,7 @@
 #include "game/fn_80010C58.h"
 #include "game/CopyActorManagerSlotWidget.h"
 #include "game/fn_800224DC.h"
-#include "game/fn_800BDC60.h"
+#include "game/SetupVec3AddPairedSingle.h"
 #include "game/fn_8012F588.h"
 #include "game/fn_8003ED64.h"
 #include "game/fn_80040FEC.h"
@@ -17,7 +17,7 @@
 #include "game/MaybeSetSlotModeFlag.h"
 #include "game/fn_8006CCF0.h"
 #include "game/fn_800907C0.h"
-#include "game/fn_800ABDD4.h"
+#include "game/GetActorManagerVec3Field.h"
 #include "game/fn_800BD6A8.h"
 #include "game/fn_800BD73C.h"
 #include "game/fn_800BDAA8.h"
@@ -31,7 +31,7 @@ extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
 extern void fn_8000B680(s32 index, void *actor);
 extern void fn_800111F4(s32 a, s32 b);
 extern void fn_800BD990(void *dst, void *src, f32 a);
-extern void fn_8012C2B0(s32 index, s32 a);
+extern void SwitchAnimChannel(s32 index, s32 a);
 /* Not yet decompiled sibling function living in this same auto blob
  * (0x800907C0, between game/TryClaimFlaggedSlot.c and this file's own
  * address range) - real 4-arg (ctx, actor, buf, dt) call shape confirmed
@@ -50,7 +50,7 @@ extern u8 lbl_8029C155;  /* rotating sub-index (0-3) selecting the case 4/10/11/
 extern f32 lbl_8029E8A4;
 extern f32 lbl_8029E8B0;
 extern f32 lbl_8029E8D0;
-extern f32 lbl_8029E8F0; /* D-pad tilt-blend scale constant, sibling of fn_800966BC's own lbl_8029E9EC */
+extern f32 lbl_8029E8F0; /* D-pad tilt-blend scale constant, sibling of SetupAimTurnState's own lbl_8029E9EC */
 extern f32 lbl_8029E900;
 extern f32 lbl_8029E94C;
 extern f32 lbl_8029E950;
@@ -73,14 +73,14 @@ extern f32 lbl_8029E958;
  * `lbl_8016E4BC` doc comment and game/TryClaimFlaggedSlot.c, `lbl_8016E4BC[8]`,
  * for the sibling table's own writeup), called as `(ctx, activePad, dt)`.
  * Structurally the near-identical sibling of Attract Mode's own
- * `lbl_8016E77C[1]` entry (`fn_800966BC`, game/fn_800966BC.c) - same
+ * `lbl_8016E77C[1]` entry (`SetupAimTurnState`, game/SetupAimTurnState.c) - same
  * first-frame targeting-reticle/aim-trail setup, same tilt-blend paired-
  * single math, same final `ComputeDistance3D`-driven target-lock toggle and
  * `fn_80010C58` spline-cache mirror-copy tail - but StrokePlay's own variant
  * additionally drives its per-throw sub-phase through the shared
  * `lbl_8029C142` global (independent of `ctx[0]`) instead of branching
  * directly on the pad's own `trg` mask: on `ctx[2] == 0` (first call for
- * this state), runs the same reticle/aim-trail setup as `fn_800966BC`, then
+ * this state), runs the same reticle/aim-trail setup as `SetupAimTurnState`, then
  * immediately resets back to idle (`lbl_8029C142 = 0; return -1;`) if the
  * newly-active sub-state is 2 or 9. Otherwise dispatches on `lbl_8029C142`:
  * 0 with a NULL pad just ticks a 0x70C timer against `lbl_8029E900`; 1/6/7/
@@ -104,7 +104,7 @@ extern f32 lbl_8029E958;
  * objects in game/sweep_data/sweep_data_8016A5F8.c - built from those
  * exact, already-verified case-target offsets). NonMatching first pass -
  * `ctx`/`player`/`rec`/the throw-record's own struct shapes kept as raw
- * offset casts like `fn_800966BC`'s own sibling entry, not independently
+ * offset casts like `SetupAimTurnState`'s own sibling entry, not independently
  * confirmed; not chased to byte parity given size.
  */
 s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
@@ -138,7 +138,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
             fn_8000B680(childA, NULL);
             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
             fn_800224DC(childA, 1);
-            fn_8012C2B0(childA, 0);
+            SwitchAnimChannel(childA, 0);
         }
 
         M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) | 0xC0000000);
@@ -147,7 +147,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
 
         {
             void *aimSlot = fn_800ABF8C(actorManager, 0);
-            fn_800BDC60(aimSlot, M2C_FIELD(rec, void **, 0x10), kStateFieldC150Zero, lbl_8029E8B4, kStateFieldC150Zero);
+            SetupVec3AddPairedSingle(aimSlot, M2C_FIELD(rec, void **, 0x10), kStateFieldC150Zero, lbl_8029E8B4, kStateFieldC150Zero);
             fn_800BDAA8(aimSlot, ctx + 0x324, 0);
         }
         CopyActorManagerSlotWidget(actorManager, 2, 0);
@@ -348,7 +348,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                             fn_8000B680(childA, NULL);
                             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
                             fn_800224DC(childA, 1);
-                            fn_8012C2B0(childA, 0);
+                            SwitchAnimChannel(childA, 0);
                         }
                     }
                 } else if (M2C_FIELD(ctx, f32 *, 0x484) < lbl_8029E8A4) {
@@ -366,7 +366,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                         fn_8000B680(childA, NULL);
                         M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
                         fn_800224DC(childA, 1);
-                        fn_8012C2B0(childA, 0);
+                        SwitchAnimChannel(childA, 0);
                     }
                 }
             }
@@ -462,7 +462,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                     fn_800BD6A8(actor, ctx + 0x300);
                 }
             } else {
-                f32 vec[4]; /* {sp38,sp3c},{sp40,sp44} pair-of-pairs, matching fn_800966BC's own varR30 tilt-blend layout */
+                f32 vec[4]; /* {sp38,sp3c},{sp40,sp44} pair-of-pairs, matching SetupAimTurnState's own varR30 tilt-blend layout */
                 BOOL anyTilt = FALSE;
 
                 vec[0] = kStateFieldC150Zero;
@@ -471,7 +471,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
 
                 /* Real Gekko paired-single madds0 tilt-blend, hand-
                  * transcribed from disasm (m2c cannot decode ps_madds0) -
-                 * same shape as fn_800966BC's own equivalent block, blending
+                 * same shape as SetupAimTurnState's own equivalent block, blending
                  * `actor`'s own [0x18,0x20]/[0xC,0x14] float pairs toward
                  * `vec` by a scale factor derived from the signed
                  * stick/substick delta byte, dt, and 3 shared constants. */
@@ -543,7 +543,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                 if (anyTilt) {
                     u8 out2[0xC];
 
-                    if (fn_800ABDD4(out2) != 0) {
+                    if (GetActorManagerVec3Field(out2) != 0) {
                         f32 delta2[4];
                         register f32 ps_a0, ps_a1, ps_b0, ps_b1;
                         register f32 *pA = vec;
@@ -639,7 +639,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                             fn_8000B680(childA, NULL);
                             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
                             fn_800224DC(childA, 1);
-                            fn_8012C2B0(childA, 0);
+                            SwitchAnimChannel(childA, 0);
                         }
                     }
                 } else if (M2C_FIELD(ctx, f32 *, 0x484) < lbl_8029E8A4) {
@@ -657,7 +657,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                         fn_8000B680(childA, NULL);
                         M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
                         fn_800224DC(childA, 1);
-                        fn_8012C2B0(childA, 0);
+                        SwitchAnimChannel(childA, 0);
                     }
                 }
             }

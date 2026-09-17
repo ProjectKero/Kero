@@ -3,7 +3,7 @@
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/fn_80030964.h"
 #include "game/fn_800A62B4.h"
-#include "game/fn_800A631C.h"
+#include "game/AllocNextZeroedTableEntry.h"
 #include "game/ActorManager.h"
 
 extern f32 g_colorQuantizeScale255[2];
@@ -164,7 +164,7 @@ void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *stack) {
  * ground-truth disasm.
  *
  * `res = ResolveRelOffsetEntry(record->ownerPtr, stack[-1])` resolves a
- * source record; `dest = fn_800A631C(g_actorManager->unk58)` allocates
+ * source record; `dest = AllocNextZeroedTableEntry(g_actorManager->unk58)` allocates
  * (or fetches) the destination. If `dest` is non-NULL: copies
  * `res->unk4` (an integer "kind" selector) verbatim to `dest->unk0`,
  * then quantizes 3 separate float triples (`res+0x8`/`res+0x14`/
@@ -191,7 +191,7 @@ void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *stack) {
 void OpBuildQuantizedColorEntry(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     s32 res = ResolveRelOffsetEntry((s32) record->ownerPtr, argStack[-1]);
-    u8 *dest = (u8 *) fn_800A631C((s32) g_actorManager->spawnRecordTable);
+    u8 *dest = (u8 *) AllocNextZeroedTableEntry((s32) g_actorManager->spawnRecordTable);
 
     if (dest != NULL) {
         u8 *r = (u8 *) res;

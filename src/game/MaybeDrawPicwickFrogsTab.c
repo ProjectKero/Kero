@@ -40,7 +40,7 @@ typedef struct {
 extern TexturedRect lbl_8016A92C[102];
 extern TexturedRect lbl_8016AF8C[45];
 
-/* The real 15-frog name/bio table - see game/fn_8006B074.c's own extern
+/* The real 15-frog name/bio table - see game/DrawAttractModeThrowMarkerBoard.c's own extern
  * comment for the full identity writeup (8 bytes/entry: {char *name,
  * char *bio}), and game/sweep_data/sweep_data_8024B138.c's own top
  * comment for the parent table's full identity list. This is the
@@ -48,12 +48,12 @@ extern TexturedRect lbl_8016AF8C[45];
  * name+bio" screen (a real screenshot of Picwick's FROGS tab shows this
  * exact "STOCKED" grid + name/description readout) - the primary
  * consumer this table was always missing until now (the only other
- * confirmed reader, game/fn_8006B074.c's Attract Mode throw-marker
+ * confirmed reader, game/DrawAttractModeThrowMarkerBoard.c's Attract Mode throw-marker
  * overlay, is a minor secondary user of the same data). */
 extern u8 g_activeFrogRosterTable[];
 
 /* Local-only view of g_activeFrogRosterTable's real {name, bio} entry shape (not
- * declared project-wide - fn_8006B074.c's own convention of a raw u8[]
+ * declared project-wide - DrawAttractModeThrowMarkerBoard.c's own convention of a raw u8[]
  * base + explicit byte offsets stays as-is there) used ONLY to reproduce
  * retail's own real indexing shape for the 1-based `frogId` lookup below:
  * ground-truth disasm shows retail computes `table + frogId*8` (NOT
@@ -70,7 +70,7 @@ typedef struct {
 
 #include "game/ForwardSimpleEvent1.h"
 #include "game/fn_800A5F68.h"
-#include "game/fn_801378AC.h"
+#include "game/ComputeTextLineWidth.h"
 
 /* fn_800A5F68 is MaybeForwardSimpleEvent1's own real underlying target,
  * called DIRECTLY at this file's own 2 sites (bypassing the wrapper) with
@@ -100,8 +100,8 @@ typedef struct {
  *
  * Picwick's own FROGS-tab draw half (game state 4's 3-tab FROGS/ITEMS/
  * OPTIONS management screen - see game/PicwickMenuGrid.c's own top
- * comment for the full screen writeup). Called from fn_8005DD34 (game/
- * fn_8005DD34.c, now decompiled - the screen's own top-level draw
+ * comment for the full screen writeup). Called from DrawPicwickScreenFrame (game/
+ * DrawPicwickScreenFrame.c, now decompiled - the screen's own top-level draw
  * dispatcher) only while `state+0x20` (a per-tab crossfade byte, reused
  * below to build this function's own text colors) is nonzero - the same
  * "gate a screen panel behind its own fade byte/timer" idiom documented in
@@ -133,7 +133,7 @@ typedef struct {
  *     that frog's name (`MaybeForwardSimpleEvent1`, `g_activeFrogRosterTable`'s own
  *     field0 at `(id-1)*8`) then its bio (`fn_800A5F68` direct, field1 at
  *     `(id-1)*8+4`, positioned via the name's own measured pixel width -
- *     `fn_801378AC`).
+ *     `ComputeTextLineWidth`).
  *  4. While in mode 5 (`state+0x7DF==5`, that file's own "FROGS: browse
  *     the empty/default list state"): the same name+bio draw, but keyed
  *     directly off the cursor byte at `state+0x7E3` (no anchor
@@ -141,7 +141,7 @@ typedef struct {
  *     cursor+9]` "owned" byte from step 2, not a saved frog id).
  *
  * THE primary "select a frog, see its name+bio" screen this table was
- * always missing a proven direct consumer for (see game/fn_8006B074.c's
+ * always missing a proven direct consumer for (see game/DrawAttractModeThrowMarkerBoard.c's
  * own top comment) - found via `tools/elfutil.py`'s `find_sda_refs`
  * against `g_activeFrogRosterTable`'s own real address, then ground-truth disasm +
  * m2c (build/GKREB2/asm/auto_01_8005DD34_text.s) to confirm the full
@@ -248,7 +248,7 @@ void MaybeDrawPicwickFrogsTab(void *state) {
         MaybeForwardSimpleEvent1(0x41, 0x174, 0x12, 0x17, 0, namePtr, fadeByte | 0xFA420000 | 0x9500);
         {
             FrogEntry *entry2 = (FrogEntry *) g_activeFrogRosterTable + saveSlot[cursor + 6];
-            fn_800A5F68(fn_801378AC(namePtr) + 0x55, 0x174, 0x12, 0x17, 1,
+            fn_800A5F68(ComputeTextLineWidth(namePtr) + 0x55, 0x174, 0x12, 0x17, 1,
                 entry2[-1].bio, fadeByte | 0x7D0000 | 0xFC00, 0x41);
         }
     }
@@ -261,7 +261,7 @@ void MaybeDrawPicwickFrogsTab(void *state) {
             void *namePtr = *(void **) (g_activeFrogRosterTable + idx5 * 8);
 
             MaybeForwardSimpleEvent1(0x41, 0x174, 0x12, 0x15, 0, namePtr, fadeByte | 0xFA420000 | 0x9500);
-            fn_800A5F68(fn_801378AC(namePtr) + 0x55, 0x174, 0x12, 0x17, 1,
+            fn_800A5F68(ComputeTextLineWidth(namePtr) + 0x55, 0x174, 0x12, 0x17, 1,
                 *(void **) (g_activeFrogRosterTable + *((u8 *) state + 0x7E3) * 8 + 4), fadeByte | 0x7D0000 | 0xFC00, 0x41);
         }
     }

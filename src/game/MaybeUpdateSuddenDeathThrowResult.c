@@ -5,8 +5,8 @@
 #include "game/MaybeUpdateSuddenDeathThrowResult.h"
 #include "game/PlayUISound.h"
 #include "game/MTRandom.h"
-#include "game/fn_8006CE34.h"
-#include "game/fn_8006D15C.h"
+#include "game/ResetThrowResultLayoutPhase2.h"
+#include "game/ResetThrowResultLayoutPhase1.h"
 #include "game/fn_80006414.h"
 #include "game/fn_80006AA4.h"
 
@@ -34,8 +34,8 @@ extern f32 lbl_8029DEEC, lbl_8029DEF0, lbl_8029DEF4, lbl_8029DEF8, lbl_8029DEFC;
  * event mask alongside the pad's own real `trg` bits (so a stick flick is
  * treated exactly like a D-pad press) - then dispatches on
  * `sub->unk9` (the "throw-result board" sub-state: 0 = idle/waiting,
- * 1/2 = 2 different board layouts, each installed by fn_8006D15C/
- * fn_8006CE34 respectively, 3 = "board dismissed", default = -1 "no
+ * 1/2 = 2 different board layouts, each installed by ResetThrowResultLayoutPhase1/
+ * ResetThrowResultLayoutPhase2 respectively, 3 = "board dismissed", default = -1 "no
  * change").
  *
  * The core "which sound/caption to show" mechanism: whenever the event
@@ -118,7 +118,7 @@ extern f32 lbl_8029DEEC, lbl_8029DEF0, lbl_8029DEF4, lbl_8029DEF8, lbl_8029DEFC;
  * reuses. Retail instead re-reads `g_levelData` (the real global backing
  * this data, per this file's own top comment) FRESH at each of those
  * sites - the same "don't cache across a scope boundary" default already
- * used elsewhere in this cluster (see fn_8006D15C.c's own top comment,
+ * used elsewhere in this cluster (see ResetThrowResultLayoutPhase1.c's own top comment,
  * point 2). Replacing every `c[...]`/`c + ...` use with a fresh
  * `(u8*)g_levelData + ...` re-read (dropping the `c` local; `ctx` itself
  * is still used once, directly, for `sub = (u8*)ctx + 0x808`) freed 2 GPRs
@@ -233,7 +233,7 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                  * loop's own MTRandom() calls) instead of re-reading
                  * every global fresh at every use, confirmed via
                  * ground-truth disasm - same pattern already fixed on
-                 * the sibling fn_8006D15C.c. */
+                 * the sibling ResetThrowResultLayoutPhase1.c. */
                 f32 kDE90;
                 f32 kDEB0;
                 f32 kDEB4;
@@ -326,9 +326,9 @@ s32 MaybeUpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
         } else if (mask & PAD_BUTTON_A) {
             MaybePlayUISound(0x178);
             if (sub[0xB] != 0) {
-                fn_8006CE34(sub);
+                ResetThrowResultLayoutPhase2(sub);
             } else {
-                fn_8006D15C(sub);
+                ResetThrowResultLayoutPhase1(sub);
             }
         } else {
             if (mask & PAD_BUTTON_UP) {

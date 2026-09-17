@@ -1,12 +1,12 @@
 #include <dolphin/types.h>
 #include "game/MaybeTickChannelApproachValues.h"
-#include "game/fn_800699A8.h"
+#include "game/TickApproachIntegratorWidget.h"
 
 /* Real signature confirmed via disasm: a 4-float "approach" integrator
  * (current@0, target@4, rate@8, threshold@0xC) - if |target-current| is
  * still past the threshold, nudges current toward target by rate and
  * returns TRUE; otherwise snaps current to target and returns FALSE.
- * Independently landed, TRUE 100%, at game/fn_800699A8.c. */
+ * Independently landed, TRUE 100%, at game/TickApproachIntegratorWidget.c. */
 
 extern f32 lbl_8029DEB4; /* 0.0f - the fixed-timestep loop threshold */
 extern f32 lbl_8029DEE8; /* 255.0f - UNORM8 color-channel scale, matches
@@ -21,13 +21,13 @@ extern f32 lbl_8029DF44; /* ~0.033333f (1/30) - the fixed timestep size */
  * Steps 3 independent accumulators forward by `dt` in fixed
  * `lbl_8029DF44` (~1/30s) increments, each running until its own
  * accumulator drops to `lbl_8029DEB4` (0.0f):
- * 1. Every tick, calls `fn_800699A8` on 5 approach-integrators (0x10
+ * 1. Every tick, calls `TickApproachIntegratorWidget` on 5 approach-integrators (0x10
  *    bytes apart) in each of 9 groups (0x50 bytes apart) starting at
  *    `ctx+0x558` - a 9x5 grid of value-approach integrators.
- * 2. Every tick, calls `fn_800699A8` on 2 approach-integrators (0x10
+ * 2. Every tick, calls `TickApproachIntegratorWidget` on 2 approach-integrators (0x10
  *    bytes apart) in each of 8 groups (0x20 bytes apart) starting at
  *    `ctx+0x828`.
- * 3. Every tick, calls `fn_800699A8` on 3 approach-integrators (0x10
+ * 3. Every tick, calls `TickApproachIntegratorWidget` on 3 approach-integrators (0x10
  *    bytes apart) starting at `ctx+0x92C`, and after each call reads
  *    that integrator's own current value back out, scales it by
  *    `lbl_8029DEE8` (255.0f, the UNORM8 color-channel scale), and
@@ -55,11 +55,11 @@ void MaybeTickChannelApproachValues(void *ctx, f32 dt) {
         u8 *group = base + 0x558;
 
         for (; i < 9; i++) {
-            fn_800699A8((f32 *) (group + 0x00));
-            fn_800699A8((f32 *) (group + 0x10));
-            fn_800699A8((f32 *) (group + 0x20));
-            fn_800699A8((f32 *) (group + 0x30));
-            fn_800699A8((f32 *) (group + 0x40));
+            TickApproachIntegratorWidget((f32 *) (group + 0x00));
+            TickApproachIntegratorWidget((f32 *) (group + 0x10));
+            TickApproachIntegratorWidget((f32 *) (group + 0x20));
+            TickApproachIntegratorWidget((f32 *) (group + 0x30));
+            TickApproachIntegratorWidget((f32 *) (group + 0x40));
             group += 0x50;
         }
         acc -= step;
@@ -73,8 +73,8 @@ void MaybeTickChannelApproachValues(void *ctx, f32 dt) {
         u8 *group = base + 0x828;
 
         for (; i < 8; i++) {
-            fn_800699A8((f32 *) (group + 0x00));
-            fn_800699A8((f32 *) (group + 0x10));
+            TickApproachIntegratorWidget((f32 *) (group + 0x00));
+            TickApproachIntegratorWidget((f32 *) (group + 0x10));
             group += 0x20;
         }
         acc -= step;
@@ -89,7 +89,7 @@ void MaybeTickChannelApproachValues(void *ctx, f32 dt) {
             u8 *entry = base + 0x92C;
 
             for (; i < 3; i++) {
-                fn_800699A8((f32 *) entry);
+                TickApproachIntegratorWidget((f32 *) entry);
                 base[0x928 + i] = (s8) (scale * *(f32 *) entry);
                 entry += 0x10;
             }

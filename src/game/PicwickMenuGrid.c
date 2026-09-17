@@ -66,10 +66,10 @@ extern const f64 lbl_8029DBB8;
  *
  * NOT a fresh, unidentified function: game/sweep_data/sweep_data_8016A5F8.c's
  * own `jumptable_8016B37C` comment already named this address ("the same
- * large fn_8005B898/fn_8005DD34-area 'Picwick' state functions") while
+ * large fn_8005B898/DrawPicwickScreenFrame-area 'Picwick' state functions") while
  * documenting a DIFFERENT table, and game/PicwickState_2.c's
  * `UpdatePicwickState` independently confirms the call chain: it
- * forwards to `fn_8005B4A8(lbl_8029C0C0, arg)` (game/fn_8005B4A8.c, now
+ * forwards to `UpdatePicwickScreenFrame(lbl_8029C0C0, arg)` (game/UpdatePicwickScreenFrame.c, now
  * decompiled - the real outer per-catch-up-frame pad-polling loop), which
  * in turn calls `fn_8005B898(ctx, ctx->pad0)` once per frame - this
  * function. `pad` is therefore always player 0's own cached PadSlot

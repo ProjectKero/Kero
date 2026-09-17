@@ -6,14 +6,14 @@
 #include "game/HolePreviewState.h"
 #include "game/PlayUISound.h"
 #include "game/MTRandom.h"
-#include "game/fn_800AD144.h"
+#include "game/TickChampionActorManagerFrame.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/fn_80141044.h"
-#include "game/fn_800C5A74.h"
+#include "game/FadeUpPicwickOverlay.h"
 #include "game/SaveSlotState.h"
 #include "m2c_macros.h"
 
-/* decrement-and-floor-clamp a fade counter, mirrors game/fn_800C5A74.c (its increment-and-ceiling-clamp sibling) - see game/UpdateVsArenaSetupState.c's own comment */
+/* decrement-and-floor-clamp a fade counter, mirrors game/FadeUpPicwickOverlay.c (its increment-and-ceiling-clamp sibling) - see game/UpdateVsArenaSetupState.c's own comment */
 
 extern PadSlot *g_padStatus;
 
@@ -151,11 +151,11 @@ void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
         }
 
         if (state->mode != 0) {
-            fn_800C5A74(state->fadeB, lbl_8029EF74);
-            fn_800C5A2C(state->fadeA, lbl_8029EF78);
+            FadeUpPicwickOverlay(state->fadeB, lbl_8029EF74);
+            FadeDownPicwickOverlay(state->fadeA, lbl_8029EF78);
         } else {
-            fn_800C5A74(state->fadeA, lbl_8029EF74);
-            fn_800C5A2C(state->fadeB, lbl_8029EF78);
+            FadeUpPicwickOverlay(state->fadeA, lbl_8029EF74);
+            FadeDownPicwickOverlay(state->fadeB, lbl_8029EF78);
         }
 
         state->frameCounter += 1;
@@ -170,7 +170,7 @@ void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
             }
         }
 
-        fn_800AD144((s32) g_actorManager, lbl_8029EF70);
+        TickChampionActorManagerFrame((s32) g_actorManager, lbl_8029EF70);
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029EF70);
     }
 }

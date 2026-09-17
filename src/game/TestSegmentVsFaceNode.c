@@ -2,7 +2,7 @@
 #include "game/CollisionNode.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/TransformPoints.h"
-#include "game/fn_800B27CC.h"
+#include "game/ClipSegmentAgainstAabbPlanes.h"
 #include "game/ActorManager.h"
 
 extern u8 lbl_8029BDB8[8]; /* per-dominant-axis "other two axes" index table - see game/TestSweepVsFacePlaneAndPolygon.c's own comment */
@@ -10,7 +10,7 @@ extern const f32 kSegmentIntersectZero;
 extern const f32 kSegmentIntersectEpsilon;
 
 /* Sweep(a-vs-b)-plane clip test against `node`'s own 6-plane AABB, real
- * 3-arg signature (see game/fn_800B27CC.c's own doc comment) - m2c
+ * 3-arg signature (see game/ClipSegmentAgainstAabbPlanes.c's own doc comment) - m2c
  * mis-guesses 6 args at THIS call site since it can't decode the
  * caller's own paired-single delta computation feeding the call. */
 
@@ -52,7 +52,7 @@ typedef struct {
  * their delta at `record+0xa0..0xa8` (the same field
  * game/ResolveActorSweepCollision.c's own doc comment calls `faceDelta`),
  * then runs an early-out plane/AABB clip via the already-landed
- * game/fn_800B27CC.c.
+ * game/ClipSegmentAgainstAabbPlanes.c.
  *
  * Walks every face record in the table entry's variable-length list
  * (same node/entry co-iteration idiom as game/fn_800B3C44.c/
@@ -120,7 +120,7 @@ s32 TestSegmentVsFaceNode(void *record, void *node, void *entry) {
     *(f32 *) (rec + 0xa4) = posB[1] - posA[1];
     *(f32 *) (rec + 0xa8) = posB[2] - posA[2];
 
-    if (!fn_800B27CC(node, posA, posB)) {
+    if (!ClipSegmentAgainstAabbPlanes(node, posA, posB)) {
         return 0;
     }
 

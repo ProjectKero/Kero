@@ -5,18 +5,18 @@
 #include "game/AllocActorSlot.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/fn_8012C428.h"
-#include "game/fn_8013B410.h"
-#include "game/fn_8013B4D0.h"
-#include "game/fn_8013B860.h"
-#include "game/fn_8013B968.h"
-#include "game/fn_8012C2B0.h"
+#include "game/LookupRenderSlotKeyRecordSlow.h"
+#include "game/LookupRenderSlotKeyRecordFast.h"
+#include "game/InsertRenderSlotKeyRecordSlow.h"
+#include "game/InsertRenderSlotKeyRecordFast.h"
+#include "game/SwitchAnimChannel.h"
 #include "game/ActorManager.h"
 
- /* now landed - see game/fn_8013B4D0.c; real 2nd-arg type is `const char *`, kept `s32` here since it's harmless for codegen (register-passed) and this file is already TRUE 100% */
- /* now landed - see game/fn_8013B410.c; same real-type note as fn_8013B4D0 above */
+ /* now landed - see game/LookupRenderSlotKeyRecordFast.c; real 2nd-arg type is `const char *`, kept `s32` here since it's harmless for codegen (register-passed) and this file is already TRUE 100% */
+ /* now landed - see game/LookupRenderSlotKeyRecordSlow.c; same real-type note as LookupRenderSlotKeyRecordFast above */
  /* still undecompiled; real 2-arg signature confirmed in game/LevelState.c/HubTransitionEntry.c */
- /* now landed - see game/fn_8013B968.c; same real-key-type note as fn_8013B4D0 above */
- /* now landed - see game/fn_8013B860.c; same real-key-type note as fn_8013B4D0 above */
+ /* now landed - see game/InsertRenderSlotKeyRecordFast.c; same real-key-type note as LookupRenderSlotKeyRecordFast above */
+ /* now landed - see game/InsertRenderSlotKeyRecordSlow.c; same real-key-type note as LookupRenderSlotKeyRecordFast above */
 extern const f32 kRenderSlotDefaultScale;
 
 /* raw bulk-copy chunks - see MaybeAccumulateRecordOutput/`b`'s own copy
@@ -36,14 +36,14 @@ typedef struct {
  * @note Match: 100%
  *
  * Allocates a render-slot actor identified by `key`. Fast path:
- * fn_8013B4D0(mgr->0x60, key, &vecA, &vecB) looks up a live entry; if
- * found, a second lookup fn_8013B410(mgr->0x60, key, link+0x50)
+ * LookupRenderSlotKeyRecordFast(mgr->0x60, key, &vecA, &vecB) looks up a live entry; if
+ * found, a second lookup LookupRenderSlotKeyRecordSlow(mgr->0x60, key, link+0x50)
  * overwrites `link`'s own +0x10..+0x2c (8 words) from its returned
  * record. Slow path (fast path returned NULL): loads a resource blob
  * via LoadDvdAssetEntry(a, &size), treats it as an offset table
  * (blob+0/+4/+8/+0xc) to carve out 2 sub-ranges, feeding the first to
- * fn_8013B968(mgr->0x60, key, blob+blob[1], blob[2]-blob[1], &vecA,
- * &vecB) for `link` itself and the second to fn_8013B860(mgr->0x60,
+ * InsertRenderSlotKeyRecordFast(mgr->0x60, key, blob+blob[1], blob[2]-blob[1], &vecA,
+ * &vecB) for `link` itself and the second to InsertRenderSlotKeyRecordSlow(mgr->0x60,
  * key, blob+blob[2], blob[3]-blob[2], link+0x50) for the same
  * +0x10..+0x2c overwrite, freeing the blob afterward either way.
  * Allocates the actor via AllocActorSlot(mgr->0x48), fills its own
@@ -54,7 +54,7 @@ typedef struct {
  * sentinel -1 at +0xc0, `link` stored at +0xd0, `link`'s own
  * +0x58/+0x5a copied to +0xe0/+0xe2 (read unconditionally, even when
  * `link` is NULL), fn_8012C428(link) at +0xdc if `link` is non-NULL,
- * finishing with fn_8012C2B0(actor, 0).
+ * finishing with SwitchAnimChannel(actor, 0).
  */
 void *AllocRenderSlotFromKey(void *a, s32 key) {
     ActorManager *mgr = g_actorManager;
@@ -64,9 +64,9 @@ void *AllocRenderSlotFromKey(void *a, s32 key) {
     RawWords3 vecA;
     RawWords3 vecB;
 
-    link = fn_8013B4D0(mgr->renderSlotLookupTable, (const char *) key, &vecA, &vecB);
+    link = LookupRenderSlotKeyRecordFast(mgr->renderSlotLookupTable, (const char *) key, &vecA, &vecB);
     if (link != NULL) {
-        void *rec = fn_8013B410(mgr->renderSlotLookupTable, (const char *) key, (u32 *) ((u8 *) link + 0x50));
+        void *rec = LookupRenderSlotKeyRecordSlow(mgr->renderSlotLookupTable, (const char *) key, (u32 *) ((u8 *) link + 0x50));
         *(RawWords8 *) ((u8 *) link + 0x10) = *(RawWords8 *) rec;
     } else {
         s32 size;
@@ -76,11 +76,11 @@ void *AllocRenderSlotFromKey(void *a, s32 key) {
             s32 off1 = *(s32 *) (blob + 4);
             s32 off2 = *(s32 *) (blob + 8);
 
-            link = fn_8013B968(mgr->renderSlotLookupTable, (const char *) key, blob + off1, off2 - off1, &vecA, &vecB);
+            link = InsertRenderSlotKeyRecordFast(mgr->renderSlotLookupTable, (const char *) key, blob + off1, off2 - off1, &vecA, &vecB);
             if (link != NULL) {
                 s32 off2b = *(s32 *) (blob + 8);
                 s32 off3 = *(s32 *) (blob + 0xc);
-                void *rec = fn_8013B860(mgr->renderSlotLookupTable, (const char *) key, blob + off2b, off3 - off2b, (u32 *) ((u8 *) link + 0x50));
+                void *rec = InsertRenderSlotKeyRecordSlow(mgr->renderSlotLookupTable, (const char *) key, blob + off2b, off3 - off2b, (u32 *) ((u8 *) link + 0x50));
                 *(RawWords8 *) ((u8 *) link + 0x10) = *(RawWords8 *) rec;
             }
 
@@ -109,7 +109,7 @@ void *AllocRenderSlotFromKey(void *a, s32 key) {
     if (link != NULL) {
         *(s32 *) ((u8 *) obj + 0xdc) = fn_8012C428(link);
     }
-    fn_8012C2B0(actor, 0);
+    SwitchAnimChannel(actor, 0);
 
     return actor;
 }

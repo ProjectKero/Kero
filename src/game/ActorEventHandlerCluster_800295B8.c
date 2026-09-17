@@ -10,9 +10,9 @@
 #include "game/fn_800B0D84.h"
 #include "game/fn_80141AB8.h"
 #include "game/RenderSlotFlags.h"
-#include "game/fn_8012C2B0.h"
+#include "game/SwitchAnimChannel.h"
 
-#include "game/fn_800B21B4.h"
+#include "game/MergeAabbTreeRecursive.h"
 #include "game/ActorManager.h"
 
  /* was fn_801403E8, now landed - see game/TransformAndNormalizeVectors.c */
@@ -294,7 +294,7 @@ void OpSetActorExtraDataIntFieldWithSignFlag0xC0(ActorEventRecord *dest, s32 *st
  * Entry 423 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `inner = ((void*)stack[-2])->unk74`. Calls
- * `fn_8012C2B0(stack[-2], stack[-1])`, then sets `inner->unkc0` to -1,
+ * `SwitchAnimChannel(stack[-2], stack[-1])`, then sets `inner->unkc0` to -1,
  * `inner->unkc4` to `lbl_8029CFB4`, and sets bit 0x40000000 of
  * `inner->unk0`.
  *
@@ -307,7 +307,7 @@ void OpSetActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *stack)
     s32 *argStack = (s32 *) stack;
     void *inner = *(void **) ((u8 *) (void *) argStack[-2] + 0x74);
 
-    fn_8012C2B0((void *) argStack[-2], argStack[-1]);
+    SwitchAnimChannel((void *) argStack[-2], argStack[-1]);
 
     {
         s32 negone = -1;
@@ -336,7 +336,7 @@ void OpClearActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *stac
     s32 *argStack = (s32 *) stack;
     void *inner = *(void **) ((u8 *) (void *) argStack[-2] + 0x74);
 
-    fn_8012C2B0((void *) argStack[-2], argStack[-1]);
+    SwitchAnimChannel((void *) argStack[-2], argStack[-1]);
 
     {
         s32 negone = -1;
@@ -390,7 +390,7 @@ void OpForwardTwoValues3(ActorEventRecord *dest, s32 *stack) {
  * ground-truth disasm. `dest` is dead. `obj = ((void*)stack[-1])->
  * unk0`. If `obj` is non-NULL and `obj->unk16` (a byte) equals 2:
  * fills `obj->unk20/24/28` with `lbl_8029CFC4` and `obj->unk2c/30/34`
- * with `lbl_8029CFC8`, then calls `fn_800B21B4(obj, obj->unk8)`.
+ * with `lbl_8029CFC8`, then calls `MergeAabbTreeRecursive(obj, obj->unk8)`.
  *
  * TRUE 100% (raw_bytes_match 24/24), but with an honest caveat: the
  * f0/f1 register tie-break between the 2 constants was NOT resolved
@@ -425,7 +425,7 @@ void OpSetActorFieldsIfType2(ActorEventRecord *dest, s32 *stack) {
         *(f32 *) (obj + 0x2c) = bAlias1;
         *(f32 *) (obj + 0x30) = bAlias2;
         *(f32 *) (obj + 0x34) = b;
-        fn_800B21B4(obj, *(void **) (obj + 0x8));
+        MergeAabbTreeRecursive(obj, *(void **) (obj + 0x8));
     }
 }
 

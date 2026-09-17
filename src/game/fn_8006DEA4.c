@@ -24,8 +24,8 @@ extern TexturedRect lbl_8016C348[3];
  *
  * Called once per frame from LevelStateUpdate.c/LevelStateUpdateStrokePlay.c/
  * LevelStateUpdateAttractMode.c's own shared draw-path tail, right after
- * fn_80066AFC and before the pending-message-formatting block
- * (fn_8000D988/fn_8000DA6C). Entirely gated on `lbl_80263DA8[0]` (reset to 0
+ * DrawLevelTickQuad and before the pending-message-formatting block
+ * (DrawFormattedLevelMessage/DrawIndexedLevelBox). Entirely gated on `lbl_80263DA8[0]` (reset to 0
  * by MaybeResetConfigStateByte2, game/fn_8006E288.c) - draws nothing while
  * that flag is clear.
  *

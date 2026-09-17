@@ -10,8 +10,8 @@
 #include "game/ConfigurePadRepeatState.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/fn_800ABF8C.h"
-#include "game/fn_800BDC50.h"
-#include "game/fn_8012D2B4.h"
+#include "game/SetVec3.h"
+#include "game/SetupActorFogCurveParams.h"
 #include "game/Mtx33ToMtx44Alt.h"
 
 extern void *g_currentSaveSlot;
@@ -35,9 +35,9 @@ extern const f32 kBottleCapEntryScale;     /* 0x8029E738, 1.8f - slot+0x10 */
 extern const f32 kBottleCapStateFieldA;    /* 0x8029E714, -5.1f - state+0x38 */
 extern const f32 kBottleCapStateFieldB;    /* 0x8029E798, 480.1f - state+0x3C */
 extern const f32 kBottleCapActorFieldD;    /* 0x8029E79C, 0.9599311f - actor+0x164 */
-extern const f32 kBottleCapActorZero;      /* 0x8029E734, 0.0f - fn_800BDC50's x arg */
-extern const f32 kBottleCapActorHalf;      /* 0x8029E72C, 0.5f - fn_800BDC50's y arg */
-extern const f32 kBottleCapActorNegZ;      /* 0x8029E764, -1.4f - fn_800BDC50's z arg */
+extern const f32 kBottleCapActorZero;      /* 0x8029E734, 0.0f - SetVec3's x arg */
+extern const f32 kBottleCapActorHalf;      /* 0x8029E72C, 0.5f - SetVec3's y arg */
+extern const f32 kBottleCapActorNegZ;      /* 0x8029E764, -1.4f - SetVec3's z arg */
 extern const f32 kBottleCapActorOne;       /* 0x8029E730, 1.0f - the 3x4 identity-ish matrix's diagonal entries */
 
 /**
@@ -74,8 +74,8 @@ extern const f32 kBottleCapActorOne;       /* 0x8029E730, 1.0f - the 3x4 identit
  * Tail: ConfigurePadRepeatState(1, 0xF, 8, 4) (same shared sound-channel-setup
  * call other MaybeInit*State siblings use, different literal args),
  * fn_800ABF8C(g_actorManager, 0) to get a real actor pointer, several
- * fixed-constant field writes on it (+0x2F0 clear, fn_800BDC50 3-float
- * setup, +0x164, fn_8012D2B4, then a literal 3x4 identity-ish matrix
+ * fixed-constant field writes on it (+0x2F0 clear, SetVec3 3-float
+ * setup, +0x164, SetupActorFogCurveParams, then a literal 3x4 identity-ish matrix
  * written to +0xC..+0x2C), the same real 10-arg SetScreenFadeOverlayThresholds overlay-
  * setup call game/MaybeInitVsArenaState.c's own comment documents
  * (here fed from lbl_8014A9E0/lbl_8014A9F0 instead of that function's
@@ -158,9 +158,9 @@ void MaybeInitBottleCapState(void) {
         void *actor = actorManager->primaryWidget;
 
         *(u8 *) ((u8 *) actor + 0x2F0) = 0;
-        fn_800BDC50(actor, kBottleCapActorZero, kBottleCapActorHalf, kBottleCapActorNegZ);
+        SetVec3(actor, kBottleCapActorZero, kBottleCapActorHalf, kBottleCapActorNegZ);
         *(f32 *) ((u8 *) actor + 0x164) = kBottleCapActorFieldD;
-        fn_8012D2B4(actor);
+        SetupActorFogCurveParams(actor);
         *(f32 *) ((u8 *) actor + 0xC) = kBottleCapActorOne;
         *(f32 *) ((u8 *) actor + 0x10) = kBottleCapActorZero;
         *(f32 *) ((u8 *) actor + 0x14) = kBottleCapActorZero;

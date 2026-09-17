@@ -27,7 +27,7 @@
  * THIS BLOCK IS 0x500 (1280) BYTES - not a guess, a direct disasm read of
  * the actual allocation call. The matching exit function
  * (.text:0x8002599C, not yet ported) frees it in reverse: if `helpOverlayHandle`
- * (+0xA4) is non-NULL, calls `fn_800BC618` on it (the SAME free function
+ * (+0xA4) is non-NULL, calls `ReleasePadTriggerPopupRecord` on it (the SAME free function
  * game/HubTransitionUpdate.c's own dispatcher uses for the identical field);
  * if `titleCatBuffer` (+0x9C) or `unkA0Buffer` (+0xA0) are non-NULL, each is
  * passed to `GameHeapFree` and cleared to NULL; finally the whole block
@@ -195,10 +195,10 @@ typedef struct HubItem {
                             * UI messages project-wide, of which this Help
                             * overlay is just one caller/kind) while xHeld is
                             * held and this is still NULL, released via
-                            * `fn_800BC618` (and reset to NULL) once xHeld
+                            * `ReleasePadTriggerPopupRecord` (and reset to NULL) once xHeld
                             * releases - CONFIRMED to be the exact same field
                             * the hub's own exit function (.text:0x8002599C)
-                            * also frees via fn_800BC618 on a hub teardown
+                            * also frees via ReleasePadTriggerPopupRecord on a hub teardown
                             * mid-hold. */
     u8 pad_a8[0x430];     /* 0xA8-0x4D7 - unclaimed/unconfirmed; large enough
                             * to hold phase 0's own internal load-sequence

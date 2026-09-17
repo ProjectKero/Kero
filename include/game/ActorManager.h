@@ -37,7 +37,7 @@
 typedef struct ActorManagerWidget {
     /* Opaque 0x3A0-byte render/UI viewport widget sub-struct - shared
      * setup sequence in game/ActorManagerViewportWidgetHelpers.h
-     * (fn_8012D4A0/fn_8012D48C/fn_8012D284/fn_8012D274/fn_8012D2B4/
+     * (fn_8012D4A0/fn_8012D48C/fn_8012D284/fn_8012D274/SetupActorFogCurveParams/
      * fn_8012CEC0/fn_8012D1A0/fn_800BDA6C), not independently modeled
      * field-by-field here - out of this struct's own scope. One
      * confirmed sub-field: a single status/flag byte at +0x2F0
@@ -86,7 +86,7 @@ typedef struct ActorManager {
      * "zeroed at course load" unconfirmed. */
     s32 field0x14;
     /* +0x18: head of a second, DISTINCT linked list (own node fields:
-     * +0x4 next, +0x24/+0x3C both f32) - see game/fn_800ABE0C.c, the only
+     * +0x4 next, +0x24/+0x3C both f32) - see game/ScanMaxActorHeight.c, the only
      * known reader (a running-max "height" scan: `node->0x3C +
      * node->0x24`); zeroed by game/fn_800AD458.c at course load
      * (alongside field0x14/spawnQueueBHead/spawnQueueAHead). Real node
@@ -94,13 +94,13 @@ typedef struct ActorManager {
     void *field0x18;
     /* +0x1C: pointer to a collision/ground-probe context object, DISTINCT
      * from poolNodeListHead above - passed as the first argument to
-     * fn_800CB8D8/fn_800C7A3C/fn_800CB860/fn_800C98C0 across ~16 files
-     * (e.g. game/fn_8001C7C8.c, game/fn_8001D348.c, game/fn_800191D4.c,
+     * FindNearestNodeAndStoreResult/fn_800C7A3C/FindNearestNodeAndCacheResult/fn_800C98C0 across ~16 files
+     * (e.g. game/UpdateGroundLedgeProbeMovementState.c, game/UpdateCorridorGroundNormalMovementState.c, game/UpdateSwingCorridorMovementState.c,
      * game/fn_80035650.c, game/fn_8004ADBC.c, game/NewGameSetup.c,
-     * game/fn_80096EE4.c); also directly dereferences its own +0x370
+     * game/SetupBallisticPowerTurnState.c); also directly dereferences its own +0x370
      * field in a couple of these. Set by game/fn_800AD458.c (the per-
      * course/state actor-data loader) to a newly-built "owner" node
-     * (fn_800AA7CC()) covering every type-3 pool node from the root Actor
+     * (AllocAndInitAabbObject()) covering every type-3 pool node from the root Actor
      * list, or NULL if the course has none / `arg2` was 0 - real
      * struct/name still unconfirmed beyond that. */
     void *field0x1C;
@@ -127,7 +127,7 @@ typedef struct ActorManager {
      * itself as `((void**)(g_actorManager+0x2c))[slot] = actor`, storing
      * directly into the struct rather than through a pointed-to array).
      * Only index [0] is independently confirmed read back (as "pool" in
-     * game/fn_80013E44.c, whose own +0x8 field is a real float constant
+     * game/UpdateGroundProbeMovementState.c, whose own +0x8 field is a real float constant
      * per game/sweep/sweep_800B7C14.c's "g_actorManager->+0x2C->+0x8"
      * comment - i.e. 2 pointer-hops: this field's slot [0], then that
      * pointee's own +0x8). Real element count N unconfirmed - modeled
@@ -137,11 +137,11 @@ typedef struct ActorManager {
     u8 pad30[0x10]; /* unconfirmed - covers the rest of field0x2C's real
                       * (unknown) length up to the next confirmed field */
     /* +0x40: pointer to a tracked object exposing its own Vec3 at
-     * +0x78/+0x7C/+0x80 - getter/setter pair game/fn_800ABDD4.c /
+     * +0x78/+0x7C/+0x80 - getter/setter pair game/GetActorManagerVec3Field.c /
      * game/OpSetActorManagerVec3Field.c. game/InitActorManager.c stores
      * this SAME field via an `s32` cast (`fn_8013B24C(...)`'s return) -
      * same "s32 that's really a pointer" legacy convention documented
-     * elsewhere in this project (e.g. game/fn_8004E574.c's own comment),
+     * elsewhere in this project (e.g. game/DrawChampionTrailMarkerDecal.c's own comment),
      * not a real type conflict. */
     void *trackedVec3Obj;
     /* +0x44: the shared, global 4-slot ActorEventRecord pool - "every
@@ -153,7 +153,7 @@ typedef struct ActorManager {
      * game/MaybeResetActorManager.c). Read via
      * `fn_80134D70(g_actorManager->eventRecords, trigger->0x18, ...)` at
      * ~240 combined call sites (e.g. game/FinishHitReaction.c,
-     * game/fn_8004C3F4.c). */
+     * game/DispatchChampionBallMarker.c). */
     ActorEventRecord *eventRecords;
     /* +0x48: the global actor pool array - 0x400 slots, 0x80-byte stride
      * (MaybeAllocCounted128ByteArray(0x400) in game/InitActorManager.c,
@@ -185,10 +185,10 @@ typedef struct ActorManager {
     void *field0x54;
     /* +0x58: the global actor-spawn-record table - header (count at own
      * +4, `ActorSpawnRecord[]` entries starting at own +0xC, confirmed
-     * via game/fn_800A631C.c) allocated via MaybeAllocCountedArray(0x40)
-     * in game/InitActorManager.c, released via fn_800A636C in
+     * via game/AllocNextZeroedTableEntry.c) allocated via MaybeAllocCountedArray(0x40)
+     * in game/InitActorManager.c, released via ZeroSubObjectField4 in
      * game/MaybeResetActorManager.c. Forwarded to the shared spawn helper
-     * fn_800A62EC by game/fn_800A62B4.c and the
+     * GetBoundsCheckedTableEntry by game/fn_800A62B4.c and the
      * MaybeForwardSpawnActorFromPool actor-event opcode handler. */
     void *spawnRecordTable;
     /* +0x5C: the shared stream buffer - MaybeAllocStreamBuffer() in
@@ -199,8 +199,8 @@ typedef struct ActorManager {
     void *streamBuffer;
     /* +0x60: the render-slot-by-key lookup table - MaybeAllocCounted48ByteArray(0x80)
      * in game/InitActorManager.c, released via fn_8013BA7C in
-     * game/MaybeResetActorManager.c. Looked up via fn_8013B4D0/
-     * fn_8013B410/fn_8013B968/fn_8013B860 in game/AllocRenderSlotFromKey.c. */
+     * game/MaybeResetActorManager.c. Looked up via LookupRenderSlotKeyRecordFast/
+     * LookupRenderSlotKeyRecordSlow/InsertRenderSlotKeyRecordFast/InsertRenderSlotKeyRecordSlow in game/AllocRenderSlotFromKey.c. */
     void *renderSlotLookupTable;
     /* +0x64: the per-slot descriptor/config block - fn_800AE208(0x40) in
      * game/InitActorManager.c (a stamped-constants block, see that file's

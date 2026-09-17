@@ -27,7 +27,7 @@ extern u8 lbl_802975A8[0x18];
  * them into the shared global `lbl_802975A8`, and returns a pointer to
  * that cache.
  *
- * Sole confirmed caller is fn_8012BF64 (game/fn_8012BF64.c), on the
+ * Sole confirmed caller is AdvanceAnimTimerAndEvaluate (game/AdvanceAnimTimerAndEvaluate.c), on the
  * "current segment looped/wrapped" path - it copies this function's
  * 3-float result into its own anim state's +0x94/+0x98/+0x9C "last
  * evaluated position" fields, i.e. re-anchoring the per-frame position-

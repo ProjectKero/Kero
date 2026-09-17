@@ -1,11 +1,11 @@
 #include <dolphin/types.h>
-#include "game/fn_80119B10.h"
+#include "game/InvokeDebugMarkerWrapper.h"
 
 /* CONFIRMED via direct DOL byte read (.rodata:0x8014CC08, 3 big-endian
  * words): {0, 0, 0} - all-zero either as s32 or f32 (bit-identical in
  * both interpretations, so this doesn't disambiguate the declared s32
  * type against the alternative f32 reading suggested by `adjustedPos`,
- * the sibling vector passed alongside it to fn_80119B10). Confirms this
+ * the sibling vector passed alongside it to InvokeDebugMarkerWrapper). Confirms this
  * is a zero vector/color (likely a default marker position offset or
  * black default color), not a set of small nonzero flags. */
 extern s32 lbl_8014CC08[3];
@@ -21,7 +21,7 @@ extern u8 g_songBankState[0x480];
  * 3-word constant lbl_8014CC08 onto the stack, copies `pos` onto the
  * stack too with its Y component negated, and forwards both copies -
  * plus `flags16`/`flags8` and a float read from g_songBankState+0xC4 -
- * to fn_80119B10 (still auto-blob passthrough, not independently
+ * to InvokeDebugMarkerWrapper (still auto-blob passthrough, not independently
  * landed; itself gated behind a debug/marker-enable flag at
  * -0x7698(r13), returning -1 immediately when unset - likely a
  * debug-visualization system left in retail but disabled by default).
@@ -32,7 +32,7 @@ extern u8 g_songBankState[0x480];
  * the real fix). The real fix: `flags16`/`flags8` are NOT u16/u8 in
  * this function's OWN signature - they're plain s32 locals that get
  * explicitly truncated (`clrlwi`) right before forwarding to
- * fn_80119B10's genuinely-narrow u16/u8 parameters. With u16/u8
+ * InvokeDebugMarkerWrapper's genuinely-narrow u16/u8 parameters. With u16/u8
  * declared directly on MaybeInvokeMarker's own parameters, MWCC trusted
  * the ABI-guaranteed zero-extension and skipped the truncation
  * entirely (wrong instruction count/shape); declaring them s32 here and
@@ -43,12 +43,12 @@ extern u8 g_songBankState[0x480];
  * Remaining 1-word gap: retail loads the trailing float arg into f2,
  * this compile uses f1. Only one `lfs` exists in the entire function
  * (no other float is ever materialized), so this isn't a missing
- * float argument becoming visible in the assembly - either fn_80119B10's
+ * float argument becoming visible in the assembly - either InvokeDebugMarkerWrapper's
  * real prototype has an earlier dead/unused float parameter (never
  * read by the callee, so retail never bothers to load anything into
  * f1) or there's an FPR-numbering quirk tied to this call using all 8
  * GPR argument slots (r3-r10) before the float. Can't resolve further
- * without independently decompiling fn_80119B10 itself (out of scope
+ * without independently decompiling InvokeDebugMarkerWrapper itself (out of scope
  * here - it's still full auto-blob passthrough).
  *
  * decomp-permuter (isolated single-function scaffold, base.c verified to
@@ -60,16 +60,16 @@ extern u8 g_songBankState[0x480];
  * No candidate ever beat the base score across all 3 runs (no output
  * candidate dirs were produced) - the f1-vs-f2 slot is never perturbed away from
  * f1 by any local rewrite the permuter tries, consistent with the gap
- * being a real callee-signature/ABI question (fn_80119B10) rather than
+ * being a real callee-signature/ABI question (InvokeDebugMarkerWrapper) rather than
  * something reachable from this function's own source shape. Confirmed
  * via rawdiff, still a residual.
  *
  * 2026-09-10: tested the `kero_fn_80119b10_missing_10th_arg` memory's
  * theory directly - added a real, unused, deliberately-uninitialized
- * `f32 unusedFloat` 9th parameter to fn_80119B10 (ahead of the existing
+ * `f32 unusedFloat` 9th parameter to InvokeDebugMarkerWrapper (ahead of the existing
  * float), forwarded unchanged into fn_80119718's own extern prototype.
  * This DOES fix the f1-vs-f2 root cause exactly as predicted (the real
- * float arg lands in f2, byte-identical to retail, and fn_80119B10
+ * float arg lands in f2, byte-identical to retail, and InvokeDebugMarkerWrapper
  * itself stays a confirmed 100% match with the extra parameter added -
  * so the ABI theory is correct) - but it perturbs this function's own
  * GPR register allocation for the surrounding `lbl_8014CC08` address
@@ -98,5 +98,5 @@ void MaybeInvokeMarker(s32 flags16, void *pos, s32 flags8) {
     adjustedPos[1] = -((f32 *) pos)[1];
     adjustedPos[2] = ((f32 *) pos)[2];
 
-    fn_80119B10(0, adjustedPos, copy, 0, (u16) flags16, (u8) flags8, 0, 0, *(f32 *) (g_songBankState + 0xC4));
+    InvokeDebugMarkerWrapper(0, adjustedPos, copy, 0, (u16) flags16, (u8) flags8, 0, 0, *(f32 *) (g_songBankState + 0xC4));
 }

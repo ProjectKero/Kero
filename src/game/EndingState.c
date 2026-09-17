@@ -9,14 +9,14 @@
 #include "game/SetScreenFadeOverlayThresholds_6arg.h"
 #include "game/fn_800AD458.h"
 #include "game/MaybeInitEndingState.h"
-#include "game/fn_800BDC50.h"
+#include "game/SetVec3.h"
 
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/game.h"
-#include "game/fn_8012D2B4.h"
+#include "game/SetupActorFogCurveParams.h"
 extern u8 g_stateAssetTable[0xD0];
-extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/fn_8009EF48.c's own copy of this same extern */
+extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/WaitAndFadeSaveScreenTransition.c's own copy of this same extern */
 extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant selector flag, feeds MaybeInitEndingState's own g_stateAssetTable index computation */
 
 /**
@@ -32,18 +32,18 @@ extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant
  * at offset 0, resets actor manager/font atlases, forces synchronous DVD
  * reads while loading a per-variant g_stateAssetTable entry (index
  * `(blob[0]+0x26)*4`), sets up a g_actorManager+0xc substructure (same
- * hand-inlined fn_800BDC50 (now a real, landed Vec3 setter - see
- * game/fn_800BDC50.c) call and hand-inlined 3x3-identity-matrix
+ * hand-inlined SetVec3 (now a real, landed Vec3 setter - see
+ * game/SetVec3.c) call and hand-inlined 3x3-identity-matrix
  * float fill this project's newly-landed MaybeInitSoundTestState/
  * MaybeInitHolePreviewState already establish, plus one extra field at
- * +0x164 and a call to still-undecompiled fn_8012D2B4), sets up the
+ * +0x164 and a call to still-undecompiled SetupActorFogCurveParams), sets up the
  * shared g_screenFadeOverlay fade-in (same SetScreenFadeOverlayThresholds_6arg
  * kind=1 {0,0,0,1}->{0,0,0,0} pattern, e=1.0/f=0.5), and resets the
  * ambient sound channel (channel 2 if the blob's own variant byte is
  * nonzero, else 0xd).
  *
  * NonMatching: every confirmed-named callee/global matches disasm
- * exactly; fn_8012D2B4's own real role is unconfirmed (kept opaque,
+ * exactly; SetupActorFogCurveParams's own real role is unconfirmed (kept opaque,
  * same class of gap this project already accepts for the sibling
  * Init*State functions) - not chased further.
  */
@@ -94,9 +94,9 @@ void MaybeInitEndingState(void) {
 
     sub = g_actorManager->primaryWidget;
     *(u8 *) ((u8 *) sub + 0x2f0) = 0;
-    fn_800BDC50((f32 *) sub, 0.0f, 0.5f, -1.4f);
+    SetVec3((f32 *) sub, 0.0f, 0.5f, -1.4f);
     *(f32 *) ((u8 *) sub + 0x164) = 0.9599310755729675f;
-    fn_8012D2B4(sub);
+    SetupActorFogCurveParams(sub);
 
     *(f32 *) ((u8 *) sub + 0xc) = 1.0f;
     *(f32 *) ((u8 *) sub + 0x10) = 0.0f;

@@ -9,11 +9,11 @@
 #endif
 
 extern void fn_800C98C0(void *ctx, s32 count, f32 *corners, void *vertexBuf); /* real signature
-    confirmed via game/fn_8004E574.c/game/MaybeDrawActorMarkerGeometry.c's own already-landed calls */
+    confirmed via game/DrawChampionTrailMarkerDecal.c/game/MaybeDrawActorMarkerGeometry.c's own already-landed calls */
 extern void fn_8012F170(s32 flag); /* still undecompiled */
 extern f32 lbl_802510C0[20]; /* 5 corner groups x 4 floats {x,y,z/pad,delta} - shared scratch
                                * "corners" buffer for fn_800C98C0, same convention as the local
-                               * stack arrays MaybeDrawActorMarkerGeometry.c/fn_8004E574.c build */
+                               * stack arrays MaybeDrawActorMarkerGeometry.c/DrawChampionTrailMarkerDecal.c build */
 
 /**
  * @note Address: 0x800C6F68

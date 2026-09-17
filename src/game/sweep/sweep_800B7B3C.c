@@ -11,7 +11,7 @@
  * inside QueryCollisionTreeRange (0x32C bytes, still undecompiled). Possibly
  * related to sibling fn_800B7C14 (sweep_800B7C14.c, a box-corner
  * computation) given the close address proximity, but their sole
- * callers differ (QueryCollisionTreeRange vs fn_80013E44) - not confirmed as the
+ * callers differ (QueryCollisionTreeRange vs UpdateGroundProbeMovementState) - not confirmed as the
  * same struct. */
 BOOL fn_800B7B3C(u32 *arg0) {
     return (((u32) arg0[4] >> 0x1DU) & 1) ^ 1;

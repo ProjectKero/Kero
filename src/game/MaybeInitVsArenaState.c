@@ -11,7 +11,7 @@
 #include "game/ConfigurePadRepeatState.h"
 #include "game/fn_80141044.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
-#include "game/fn_800C5A74.h"
+#include "game/FadeUpPicwickOverlay.h"
 #include "game/game.h"
 
 extern void *g_currentSaveSlot;
@@ -27,7 +27,7 @@ extern s32 kFadeColorBlackTransparentVsArena[4]; /* .rodata fade-threshold color
  * for THIS wizard's own GET READY screen (a separate table from the
  * MaybeUpdateVsSetupWizard cluster's own lbl_8016CFEC/lbl_802502B0+0x50 -
  * confirmed real size 0x58 = 22 {s16 x, y} pairs = 17 STOCKED items +
- * 5 picked-item review slots, matching fn_800C3E7C's own widget-index
+ * 5 picked-item review slots, matching DrawVsArenaItemShop's own widget-index
  * math (+0x15/+0x6D for the 17 stocked slots, +0x59/+0xB1 for the 5
  * picked slots) exactly. */
 extern struct {
@@ -49,7 +49,7 @@ extern const f32 lbl_8029EF20; /* 10.0 */
  * 0xD6C-byte VsArenaSetupState record (GameHeapAlloc(0xD6C), matching
  * that struct's own confirmed size: 0x11C + 0xC5 widgets * 0x10) and
  * stores it into `lbl_8029C198`, the global UpdateVsArenaSetupState/
- * MaybeUpdateVsArenaState/MaybeExitVsArenaState/fn_800C3E7C all
+ * MaybeUpdateVsArenaState/MaybeExitVsArenaState/DrawVsArenaItemShop all
  * operate on (confirmed by this being the only real write site to that
  * global across the whole auto blob).
  *
@@ -74,9 +74,9 @@ extern const f32 lbl_8029EF20; /* 10.0 */
  *    conditions (including 2 more `+0x7C` bit tests than the sibling
  *    wizard's own +0xB20) - matching this struct's own documented "15
  *    real frog list" (memory kero_frog_roster).
- * 4) fn_800C5A74(state+0x104, 1.0f) - a real byte/float pair inside
+ * 4) FadeUpPicwickOverlay(state+0x104, 1.0f) - a real byte/float pair inside
  *    this struct's own +0x100..+0x11C padding range (same still-
- *    unnamed region game/fn_800C3E7C.c's own +0x100 byte read touches;
+ *    unnamed region game/DrawVsArenaItemShop.c's own +0x100 byte read touches;
  *    not promoted to a named field in this pass either).
  * 5) Bulk-initializes all 0xC5 VsArenaWidget entries to the "already
  *    settled" default (current=target=1.0, rate=0.0, threshold=0.00001)
@@ -107,7 +107,7 @@ extern const f32 lbl_8029EF20; /* 10.0 */
  *    item grid widgets (`widgets[player*17+item+0x15]`/`+0x6D`) and 5
  *    picked-item review widgets (`widgets[player*5+slot+0x59]`/`+0xB1`)
  *    from `lbl_80250300`'s own stocked/picked position tables -
- *    confirmed the SAME widget-index formulas game/fn_800C3E7C.c reads
+ *    confirmed the SAME widget-index formulas game/DrawVsArenaItemShop.c reads
  *    at draw time.
  * 9) Common state-transition housekeeping shared with other Init*State
  *    functions (MaybeResetActorManager, ResetFontAtlases,
@@ -260,7 +260,7 @@ void MaybeInitVsArenaState(void) {
         state->availableFrogMask |= 0x2000;
     }
 
-    fn_800C5A74((u8 *) state + 0x104, 1.0f);
+    FadeUpPicwickOverlay((u8 *) state + 0x104, 1.0f);
 
     for (i = 0; i < 0xC5; i++) {
         state->widgets[i].target = 1.0f;

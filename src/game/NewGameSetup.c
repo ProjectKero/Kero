@@ -4,7 +4,7 @@
 #include "m2c_macros.h"
 #include "game/GameState.h"
 #include "game/MTRandom.h"
-#include "game/fn_800CB8D8.h"
+#include "game/FindNearestNodeAndStoreResult.h"
 #include <dolphin/os/OSTime.h>
 
 extern u8 lbl_8029BD80;            /* tick counter for this multi-frame setup, -1 = idle */
@@ -14,7 +14,7 @@ extern u16 lbl_8029C15C[6];        /* 4 of 6 slots used - pre-shuffled course-ta
                                      * 2026-09-10 (was s16): retail's own disasm reads this array via
                                      * plain `lhz` (zero-extend), not `lha`, at both StartNewGameSetup
                                      * call sites - real element type is unsigned. Sibling files
-                                     * (fn_80096540.c/fn_80096EE4.c/LevelStateAttractMode.c) keep their
+                                     * (fn_80096540.c/SetupBallisticPowerTurnState.c/LevelStateAttractMode.c) keep their
                                      * own `s16`/`u8[]` local externs unchanged - values are always
                                      * 0-39 so this doesn't affect their own already-verified behavior,
                                      * only this file's own zero-vs-sign-extend codegen. */
@@ -218,7 +218,7 @@ s32 StartNewGameSetup(void) {
                 M2C_FIELD(roundData, f32 *, 0x3C) = kRoundDataField0x3CZero;
                 {
                     f32 adjusted;
-                    fn_800CB8D8((s32) g_actorManager->field0x1C, (u8 *) roundData + 0x38, &adjusted, heightTarget);
+                    FindNearestNodeAndStoreResult((s32) g_actorManager->field0x1C, (u8 *) roundData + 0x38, &adjusted, heightTarget);
                     M2C_FIELD(roundData, f32 *, 0x3C) = adjusted;
                 }
             }

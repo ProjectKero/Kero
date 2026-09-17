@@ -19,7 +19,7 @@ extern f32 lbl_8029FD50; /* .sdata2 float constant - default/identity fallback v
  * arguments, the function returns immediately without recomputing
  * anything - but neither field is ever WRITTEN anywhere in this
  * function's own body, so that cache is maintained by a caller (see
- * fn_8012BF64, game/fn_8012BF64.c, which resets `channelSet->0x1C` to -1
+ * AdvanceAnimTimerAndEvaluate, game/AdvanceAnimTimerAndEvaluate.c, which resets `channelSet->0x1C` to -1
  * itself right after switching to a new channel).
  *
  * Each channel's keyframe track (`trackData->0x50 + channelIndex*0x50`,
@@ -60,7 +60,7 @@ extern f32 lbl_8029FD50; /* .sdata2 float constant - default/identity fallback v
  * game/QuatToMtx44.c - a real quaternion-to-rotation-matrix conversion,
  * confirmed via direct disasm of its own straight-line formula) is
  * called, and `pos` is stored straight into `trackData`'s own
- * +0x40/+0x44/+0x48 fields - the same 3 fields fn_8012BF64 reads back out
+ * +0x40/+0x44/+0x48 fields - the same 3 fields AdvanceAnimTimerAndEvaluate reads back out
  * as this channel's current blended position.
  */
 void MaybeEvaluateAnimChannel(void *channelSet, s32 channelIndex, u32 time) {

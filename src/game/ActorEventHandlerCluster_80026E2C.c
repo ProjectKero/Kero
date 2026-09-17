@@ -3,7 +3,7 @@
 #include <game/GameState.h>
 #include "game/ForwardActorResultFromGameStateSaveScreen.h"
 #include "game/ForwardActorResultFromGameStateResults.h"
-#include "game/fn_8006FF98.h"
+#include "game/ShiftAndStoreHistoryByte.h"
 
 extern void *lbl_8029C0D8;
 
@@ -96,10 +96,10 @@ void MaybeSetGlobalStateFlagByte(s32 unused, u8 *end) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Forwards to fn_8006FF98 (same shape as MaybeForwardActorInitValue,
+ * Forwards to ShiftAndStoreHistoryByte (same shape as MaybeForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void MaybeForwardActorInitValue2(s32 unused, void *ctx) {
-    fn_8006FF98(*(s32 *) ((u8 *) ctx - 4));
+    ShiftAndStoreHistoryByte(*(s32 *) ((u8 *) ctx - 4));
 }

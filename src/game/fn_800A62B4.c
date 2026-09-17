@@ -13,10 +13,10 @@ typedef struct ActorSpawnRecord {
  * @note Match: 92.57143%
  *
  * Sets or clears bit 0x8000 of entry `b`'s own `flags` word (real local
- * offset +0x44, confirmed via game/fn_800A62EC.c's own bounds-checked
+ * offset +0x44, confirmed via game/GetBoundsCheckedTableEntry.c's own bounds-checked
  * accessor for the same table), based on whether `c` is nonzero. `a` is
  * the table base (header: counter at +4, `ActorSpawnRecord[]` entries
- * starting at +0xC, confirmed via game/fn_800A631C.c) - `g_actorManager+0x58`
+ * starting at +0xC, confirmed via game/AllocNextZeroedTableEntry.c) - `g_actorManager+0x58`
  * at its only known call site.
  *
  * NonMatching (92.57% fuzzy, up from an initial 73.57% raw-offset-cast
@@ -31,7 +31,7 @@ typedef struct ActorSpawnRecord {
  * codegen, no change), and a raw byte-pointer form with a separately
  * hoisted `+0xC` local (regressed to 66%, worse than the raw-cast
  * baseline). Same addressing-mode tie-break class already documented for
- * fn_800583C0/fn_8008DD40.
+ * SetPositionVelocityRotateCallbackField/AppendToFieldArray.
  */
 void fn_800A62B4(s32 a, s32 b, s32 c) {
     ActorSpawnRecord *records = (ActorSpawnRecord *) (a + 0xC);

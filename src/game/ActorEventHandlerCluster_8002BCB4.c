@@ -2,7 +2,7 @@
 #include <game/ActorEventRecord.h>
 #include "game/SetActorSubStateAnglesAt0x80.h"
 #include "game/MaybeSpawnMeshParticleBurstActor.h"
-#include "game/fn_800583C0.h"
+#include "game/SetPositionVelocityRotateCallbackField.h"
 
 
 /**
@@ -33,7 +33,7 @@ void MaybeForwardSpawnParams4(ActorEventRecord *dest, s32 *stack) {
  * independent pointer. Target function not independently landed/verified.
  */
 void OpForwardTwoValues16(ActorEventRecord *dest, s32 *stack) {
-    fn_800583C0(stack[-2], stack[-1]);
+    SetPositionVelocityRotateCallbackField(stack[-2], stack[-1]);
 }
 
 /**

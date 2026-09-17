@@ -14,7 +14,7 @@
 #include "game/fn_800BB260.h"
 #include "game/fn_800BC7EC.h"
 #include "game/fn_8013FC1C.h"
-#include "game/fn_800CC804.h"
+#include "game/StopAmbientTrack.h"
 #include "game/ScaleRecord.h"
 
 
@@ -69,10 +69,10 @@ extern s32 lbl_8029C068;
  * `fn_800BB260`/`fn_800BC7EC` (the same pair `InitLevelState` calls
  * at entry), `MaybeReleaseObjectPoolNodes(g_actorManager,
  * g_levelData+0x1164)`, `MaybeResetActorManager(g_actorManager)` (also mirrors
- * `InitLevelState`), a `fn_800CC804` sweep from channel 7 down to 2
- * (real 1-arg signature confirmed via direct disasm of `fn_800CC804`
+ * `InitLevelState`), a `StopAmbientTrack` sweep from channel 7 down to 2
+ * (real 1-arg signature confirmed via direct disasm of `StopAmbientTrack`
  * itself - it indexes `g_ambientSoundChannelState` by that argument;
- * see game/fn_800CC804.h - game/AmbientSoundChannel_2.c's own verified-
+ * see game/StopAmbientTrack.h - game/AmbientSoundChannel_2.c's own verified-
  * matching 0-arg caller gets the real arg "for free" via register reuse
  * instead), and finally frees `g_levelData` itself and clears
  * `g_levelData`/`g_textClearColor`.
@@ -221,7 +221,7 @@ void ExitLevelState(void) {
     MaybeResetActorManager(g_actorManager);
 
     for (j = 7; j >= 2; j--) {
-        fn_800CC804(j);
+        StopAmbientTrack(j);
     }
 
     GameHeapFree(ctx);

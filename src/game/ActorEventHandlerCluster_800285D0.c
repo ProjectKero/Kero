@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
-#include "game/fn_800A62EC.h"
+#include "game/GetBoundsCheckedTableEntry.h"
 #include "game/ActorManager.h"
 
 /**
@@ -10,13 +10,13 @@
  *
  * Reached only through g_actorEventOpcodeTable. Forwards
  * g_actorManager's own +0x58 field (a pool/type id) plus `stack[-1]`
- * to fn_800A62EC (the same spawn helper used by
+ * to GetBoundsCheckedTableEntry (the same spawn helper used by
  * game/SpawnActorFromList.c), passing g_actorManager itself as the
  * 3rd arg; stores the returned actor pointer into dest->result.
  */
 void MaybeForwardSpawnActorFromPool(ActorEventRecord *dest, s32 *stack) {
 
-    dest->result = fn_800A62EC((s32) g_actorManager->spawnRecordTable, stack[-1], g_actorManager);
+    dest->result = GetBoundsCheckedTableEntry((s32) g_actorManager->spawnRecordTable, stack[-1], g_actorManager);
 }
 
 /**

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_800B21B4.h"
+#include "game/MergeAabbTreeRecursive.h"
 
  /* still undecompiled, biggest function in this cluster (0x618 bytes) */
 extern f32 lbl_8029ED50;
@@ -35,7 +35,7 @@ typedef struct {
  *
  * Second loop: for every record still in state 2 whose `+0` field IS
  * NULL and `+8` field is NOT NULL, calls the still-undecompiled
- * fn_800B21B4(record, record->8).
+ * MergeAabbTreeRecursive(record, record->8).
  *
  * Real struct/field names beyond the confirmed offsets are unconfirmed.
  * NonMatching, 96.39% -> 97.77% fuzzy (2026-09-06, permuter-assisted):
@@ -138,7 +138,7 @@ void fn_800B2058(void *a) {
         if (*(u8 *) (rec + 0x16) == 2 && *(void **) (rec + 0) == NULL &&
             *(void **) (rec + 8) != *(u8 *) (rec + 0x16) * 0) {
             newTarget = *(void **) (rec + 8);
-            fn_800B21B4(rec, newTarget);
+            MergeAabbTreeRecursive(rec, newTarget);
         }
 
         rec += 0x80;

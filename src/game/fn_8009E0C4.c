@@ -4,13 +4,13 @@
 #include "game/GameSystem.h"
 #include "game/MaybeGetConfigField0x30.h"
 #include "game/fn_8009D334.h"
-#include "game/fn_800BC10C.h"
-#include "game/fn_800BC618.h"
+#include "game/AccessBitfieldFlagRecord.h"
+#include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/MaybeShowSaveScreenMessage.h"
 #include "game/CardWorkerJobs.h"
 #include "game/fn_80099F2C.h"
 
-extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - see game/fn_8009E96C.c's own top comment for the
+extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - see game/ValidateSaveRecordMagicChecksum.c's own top comment for the
                                          * full identification of this save-record validation magic string. */
 
 /**
@@ -28,7 +28,7 @@ extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - see game/fn_8009E96C.
  * one-time-init boolean flag:
  *  - phase 0: scans up to `state->unk6B` records (stride 0x5B40) for one
  *    whose own `+0x5F64` string equals `kRibbitKingSaveMagic`
- *    ("RibbitKing\0", see game/fn_8009E96C.c's own top comment) - if none
+ *    ("RibbitKing\0", see game/ValidateSaveRecordMagicChecksum.c's own top comment) - if none
  *    found, returns 1 immediately; on a match, opens/starts something via
  *    `MaybeShowSaveScreenMessage(state, 3)`/`fn_80099F2C(0x1B3, 0x154, 1)` (the SAME
  *    "open" pair game/fn_8009E2E8.c/game/fn_8009E868.c already use, just
@@ -37,11 +37,11 @@ extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - see game/fn_8009E96C.
  *  - phase 1: polls `fn_8009D334(state, 0)` (same family as
  *    game/fn_8009ED88.c/game/fn_8009E03C.c/game/fn_8009E2E8.c/
  *    game/fn_8009E868.c); a result outside `[0,2)` sets the return value to
- *    1. If still unset, also polls `fn_800BC10C(state->unk14, &result)`: a
+ *    1. If still unset, also polls `AccessBitfieldFlagRecord(state->unk14, &result)`: a
  *    nonzero poll result with a zero `result` advances `state->unk2` to the
  *    next phase, a nonzero `result` sets the return value to 0 and clears
  *    `state->unk71`. Closes the handle (same `+0x10/+0x20` bit-set +
- *    `fn_800BC618` + clear `+0x14` sequence as game/fn_8009E868.c) unless
+ *    `ReleasePadTriggerPopupRecord` + clear `+0x14` sequence as game/fn_8009E868.c) unless
  *    the return value is still unset AND the phase just advanced to 1
  *    (i.e. keeps the handle open only while transitioning phase 0->1 with
  *    nothing else to report yet).
@@ -99,7 +99,7 @@ s32 fn_8009E0C4(void *state, PadSlot *pad, f32 dt) {
             result = 1;
         }
 
-        if (result == -1 && fn_800BC10C(*(void **) ((u8 *) state + 0x14), &pollResult2) != 0) {
+        if (result == -1 && AccessBitfieldFlagRecord(*(void **) ((u8 *) state + 0x14), &pollResult2) != 0) {
             if (pollResult2 == 0) {
                 *(u8 *) ((u8 *) state + 2) += 1;
             } else {
@@ -111,7 +111,7 @@ s32 fn_8009E0C4(void *state, PadSlot *pad, f32 dt) {
         if (result != -1 || *(u8 *) ((u8 *) state + 2) != 1) {
             void *rec = *(void **) ((u8 *) state + 0x10);
             *(u16 *) ((u8 *) rec + 0x20) |= 4;
-            fn_800BC618(*(void **) ((u8 *) state + 0x14));
+            ReleasePadTriggerPopupRecord(*(void **) ((u8 *) state + 0x14));
             *(s32 *) ((u8 *) state + 0x14) = 0;
         }
         break;

@@ -2,12 +2,12 @@
 #include <dolphin/vec.h>
 #include "game/TransformPoints.h"
 #include "game/TestSweepVsFaceWithComputedNormal.h"
-#include "game/fn_8012B604.h"
+#include "game/BlendVertexSkinningWeights.h"
 #include "game/fn_8012BDC0.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
 
 extern Vec lbl_80268D40[]; /* see game/TestSweepVsSkinnedMeshEntry.c's own comment - real
- * type confirmed via game/fn_8012B604.c's own decompilation. */
+ * type confirmed via game/BlendVertexSkinningWeights.c's own decompilation. */
 
 /**
  * @note Address: 0x800B2DB8
@@ -16,7 +16,7 @@ extern Vec lbl_80268D40[]; /* see game/TestSweepVsSkinnedMeshEntry.c's own comme
  *
  * Part of the same previously-unclaimed 33-function cluster. Exact
  * structural twin of game/TestSweepVsSkinnedMeshEntry.c - same `a`/`b`/`entry` signature,
- * same entry array-of-record-pointers iteration, same fn_8012B604-or-
+ * same entry array-of-record-pointers iteration, same BlendVertexSkinningWeights-or-
  * direct `arrBase`/bounds resolution - but here the 6-float bounds buffer
  * is used for a plain, clean per-axis AABB overlap test (6 independent
  * reject checks: `x+m < b0`, `x-m > b3`, `y+m < b1`, `y-m > b4`,
@@ -27,7 +27,7 @@ extern Vec lbl_80268D40[]; /* see game/TestSweepVsSkinnedMeshEntry.c's own comme
  *
  * NonMatching (raw_bytes_match: retail 444 bytes vs our 440, 67/118
  * instructions differ): TestSweepVsFaceWithComputedNormal and fn_8012BDC0 are not independently
- * landed, and fn_8012B604 (now landed, see game/fn_8012B604.c) is a
+ * landed, and BlendVertexSkinningWeights (now landed, see game/BlendVertexSkinningWeights.c) is a
  * plain-scalar-C rewrite of dense paired-single SIMD rather than a
  * byte-match, so no byte-match was attempted here either. Real logic and
  * control flow confirmed correct via full instruction cross-check against
@@ -71,7 +71,7 @@ s32 TestSweepVsStaticMeshEntry(void *a, void *b, void *entry) {
 
             if (*(u16 *) (self + 8) != 0) {
                 arrBase = lbl_80268D40;
-                fn_8012B604(self, bounds, lbl_80268D40);
+                BlendVertexSkinningWeights(self, bounds, lbl_80268D40);
                 cur = (u16 *) (self + *(u16 *) self * 0xc + *(u16 *) (self + 8) + 0x10);
             } else {
                 arrBase = self + 0x10;

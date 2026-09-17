@@ -3,7 +3,7 @@
 #include "game/ComputeNormalizedXZDelta.h"
 #include "game/CopyActorManagerSlotWidget.h"
 #include "game/fn_800ABF8C.h"
-#include "game/fn_800BDC60.h"
+#include "game/SetupVec3AddPairedSingle.h"
 #include "game/fn_8012CEC0.h"
 
 #if defined(__MWERKS__)
@@ -15,7 +15,7 @@
 extern void fn_800111F4(s32 a, s32 b);
 
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
-extern u8 lbl_80166450[];  /* shared identity-matrix-shaped constant, row[1] (+0xC) - see game/fn_8003E8FC.c's own doc comment */
+extern u8 lbl_80166450[];  /* shared identity-matrix-shaped constant, row[1] (+0xC) - see game/DrawChampionAimRibbon.c's own doc comment */
 
 extern f32 kRoundDataField0x3CZero; /* 0.0f */
 extern f32 lbl_8029E9F0;
@@ -45,7 +45,7 @@ extern f32 lbl_8029E9F8;
  *    render object's own `+0/+4/+8/+0xC` fields via a real Gekko paired-
  *    single `ps_madds0` block (hand-transcribed from disasm, m2c can't
  *    decode it), bumps that object's own `+4` field by `lbl_8029E9F4`,
- *    positions it via `fn_800BDC60`, sets its `+0x2F0` state byte to 4,
+ *    positions it via `SetupVec3AddPairedSingle`, sets its `+0x2F0` state byte to 4,
  *    and links it via `fn_8012CEC0`. Always advances to state 2
  *    afterward (not state 1 - state 1 is reached some other way, not from
  *    this state-0 block), and seeds `ctx->778`/`ctx->77C` (a hole-count
@@ -74,7 +74,7 @@ extern f32 lbl_8029E9F8;
  * NonMatching, 135 real word diffs (588 bytes vs retail's real 596) -
  * tried un-caching `childC`/`childD` into raw re-dereferences (matching
  * this cluster's own recurring "retail re-reads from memory, don't cache
- * in a local" gotcha, see game/fn_80095194.c's own doc comment) - this
+ * in a local" gotcha, see game/UpdateAttractModeDialogPhase.c's own doc comment) - this
  * broke the function's own `stmw r27` contiguous-register-range prologue
  * shape entirely (4 separate `stw`s instead) and regressed to 612 bytes,
  * reverted. A real, not-fully-chased register-allocation gap on a
@@ -149,7 +149,7 @@ s32 fn_80094F40(void *ctx_, void *pad, f32 dt) {
             }
 
             *(f32 *) ((u8 *) obj + 4) = *(f32 *) ((u8 *) obj + 4) + lbl_8029E9F4;
-            fn_800BDC60(obj, target, kRoundDataField0x3CZero, lbl_8029E9F8, kRoundDataField0x3CZero);
+            SetupVec3AddPairedSingle(obj, target, kRoundDataField0x3CZero, lbl_8029E9F8, kRoundDataField0x3CZero);
             *(u8 *) ((u8 *) obj + 0x2F0) = 4;
             fn_8012CEC0(obj, obj, (u8 *) obj + 0x304, lbl_80166450 + 0xC);
         }

@@ -11,7 +11,7 @@
 #include "game/BuildRotationMatrices.h"
 #include "game/fn_80031980.h"
 #include "game/fn_80032148.h"
-#include "game/fn_800A62EC.h"
+#include "game/GetBoundsCheckedTableEntry.h"
 #include "game/fn_801396C0.h"
 #include "game/fn_80140DE4.h"
 #include "game/fn_80141890.h"
@@ -401,7 +401,7 @@ void OpSetActorExtraDataFloatField0xC(ActorEventRecord *dest, s32 *stack) {
  * sub-struct (the SAME ctx+0x74 field AllocExtraBuffer.c manages -
  * genuinely polymorphic across actor types, not modeled as one shared
  * struct here, see AllocExtraBuffer.c/RenderSlotLink.c's own comments).
- * Spawns via fn_800A62EC(g_actorManager+0x58, stack[-1], node), stores the
+ * Spawns via GetBoundsCheckedTableEntry(g_actorManager+0x58, stack[-1], node), stores the
  * result at slot+0, then sets bit 0x4000 (and clears bit 0x200) on a u16
  * at slot+6. `dest` (r3) is a real argument at the call site but is never
  * read here - confirmed via disasm, `stack` (the useful argument) arrives
@@ -412,7 +412,7 @@ void MaybeSpawnActorFromList(ActorEventRecord *dest, s32 *stack) {
     u8 *node = (u8 *) stack[-2];
     u8 *slot = *(u8 **) (node + 0x74);
 
-    *(s32 *) slot = fn_800A62EC((s32) g_actorManager->spawnRecordTable, stack[-1], node);
+    *(s32 *) slot = GetBoundsCheckedTableEntry((s32) g_actorManager->spawnRecordTable, stack[-1], node);
     *(u16 *) (slot + 6) = (*(u16 *) (slot + 6) & ~0x0200) | 0x4000;
 }
 

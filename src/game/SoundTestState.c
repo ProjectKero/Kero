@@ -8,12 +8,12 @@
 #include "game/Message.h"
 #include "game/SetScreenFadeOverlayThresholds_6arg.h"
 #include "game/MaybeInitSoundTestState.h"
-#include "game/fn_800BDC50.h"
+#include "game/SetVec3.h"
 
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/ConfigurePadRepeatState.h"
-extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/fn_8009EF48.c's own copy of this same extern */
+extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/WaitAndFadeSaveScreenTransition.c's own copy of this same extern */
 
 /* Exit handler for game state 6 (sound test debug menu, confirmed via
  * "SFX %3d:%s"/"VOX %3d:%s" sprintf format strings). Real logic confirmed
@@ -49,8 +49,8 @@ void MaybeExitSoundTestState(void) {
  * landed Init*State function in this project does), then sets up a
  * substructure fetched from `g_actorManager+0xc` (real 0xC-0x2C field
  * layout confirmed via disasm as a hand-inlined 3x3 identity-matrix-shaped
- * float fill, real struct/field names unconfirmed) via fn_800BDC50 (now a
- * real, landed Vec3 setter - see game/fn_800BDC50.c) and
+ * float fill, real struct/field names unconfirmed) via SetVec3 (now a
+ * real, landed Vec3 setter - see game/SetVec3.c) and
  * still-undecompiled ConfigurePadRepeatState, and finally sets up the shared
  * g_screenFadeOverlay fade-in via the newly-landed
  * SetScreenFadeOverlayThresholds_6arg (kind=1, thresholds {0,0,0,1}->
@@ -76,7 +76,7 @@ void MaybeInitSoundTestState(void) {
 
     sub = g_actorManager->primaryWidget;
     *(u8 *) ((u8 *) sub + 0x2f0) = 0;
-    fn_800BDC50((f32 *) sub, 0.0f, -1.4f, 0.5f);
+    SetVec3((f32 *) sub, 0.0f, -1.4f, 0.5f);
 
     *(f32 *) ((u8 *) sub + 0xc) = 1.0f;
     *(f32 *) ((u8 *) sub + 0x10) = 0.0f;

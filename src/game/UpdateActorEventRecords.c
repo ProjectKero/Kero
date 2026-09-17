@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
-#include "game/fn_800BAFC4.h"
-#include "game/fn_800BC10C.h"
-#include "game/fn_800BC618.h"
+#include "game/ToggleRecordFlagAndTeardown.h"
+#include "game/AccessBitfieldFlagRecord.h"
+#include "game/ReleasePadTriggerPopupRecord.h"
 
 extern void *lbl_8025EDD8[];
 extern void (*g_actorEventOpcodeTable[])(ActorEventRecord *record, void *stack);
@@ -40,7 +40,7 @@ extern void (*g_actorEventOpcodeTable[])(ActorEventRecord *record, void *stack);
  * from an initial 109/138 raw diffs via 3 real fixes: re-reading
  * owner->recordCount fresh each loop iteration instead of caching it
  * (matches retail's own real memory-load pattern), a genuine dropped-arg
- * bug in the fn_800BC10C call (retail writes its out-param to a local
+ * bug in the AccessBitfieldFlagRecord call (retail writes its out-param to a local
  * stack temp, not directly into record->result), and an unsigned vs
  * signed compare on the pending-message's +0x30 field - plus a permuter-
  * discovered win (caching `(u8 *) owner` into one local instead of
@@ -81,9 +81,9 @@ s32 UpdateActorEventRecords(void *owner) {
         }
         if (record->flags1 & 0xC) {
             s32 result;
-            if (fn_800BC10C(record->ptr0x24, &result)) {
+            if (AccessBitfieldFlagRecord(record->ptr0x24, &result)) {
                 record->result = result;
-                fn_800BC618(record->ptr0x24);
+                ReleasePadTriggerPopupRecord(record->ptr0x24);
                 record->flags1 &= ~0xC;
             }
         }
@@ -110,7 +110,7 @@ s32 UpdateActorEventRecords(void *owner) {
             if (record->flags2 & 0xC0) {
                 if (*(void **)(ownerBytes + 0x4D8) != NULL) {
                     void **pendingMessage = (void **)(ownerBytes + 0x4D8);
-                    fn_800BAFC4(*pendingMessage);
+                    ToggleRecordFlagAndTeardown(*pendingMessage);
                     *pendingMessage = NULL;
                 }
                 anyFinished = TRUE;

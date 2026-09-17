@@ -10,7 +10,7 @@
  * CONFIRMED via game/MaybeExitVsSetupState.c's own extern comment ("own
  * stride-0x24 per-player array starts at +4") and independently
  * cross-checked via game/fn_80085054.c's qsort call (`qsort(&params[4],
- * params[2], 0x24, fn_800850D0)` with comparator `arg0[3] - arg1[3]`, i.e.
+ * params[2], 0x24, CompareLevelTransitionParamRecords)` with comparator `arg0[3] - arg1[3]`, i.e.
  * comparing the s32 at record-relative +0xC = absolute +0x10 - the exact
  * same absolute address game/ScorecardStateInit.c/game/CharacterSelectState.c
  * independently treat as player 0's own running score/hole-win-count
@@ -55,7 +55,7 @@ typedef struct {
     u8 throwOutcomeCode[5]; /* +0x3..+0x7 - CONFIRMED via game/LevelStateExit.c
                * (copied from the live PlayerRecord's own +0x85..+0x89
                * `throwOutcomeCode` array at level-exit time - see
-               * game/fn_8006D15C.c/game/fn_8006B074.c/
+               * game/ResetThrowResultLayoutPhase1.c/game/DrawAttractModeThrowMarkerBoard.c/
                * game/MaybeUpdateSuddenDeathThrowResult.c for the real
                * per-throw outcome/item code producer). Genuinely reused for
                * an unrelated purpose at OTHER points in the lifecycle: VS

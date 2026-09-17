@@ -2,7 +2,7 @@
 #include "game/MaybeExitLoadingScreenState.h"
 #include "game/GameHeap.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/fn_800BC618.h"
+#include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/game.h"
 
 extern void *lbl_8029C098; /* the Loading-screen state's own private blob pointer, size 0x8 per symbols.txt (sibling of game/MaybeExitGashaponState.c's own lbl_8029C0E0 and similar) */
@@ -13,7 +13,7 @@ extern void *lbl_8029C098; /* the Loading-screen state's own private blob pointe
  * "SetupHubTransitionHintWidget" at this identical address (a lazily-
  * allocated help-overlay handle, gated on a flag) - that identification
  * was made in a different investigation context and not independently
- * re-confirmed here, so kept as fn_800BC618 rather than asserting the
+ * re-confirmed here, so kept as ReleasePadTriggerPopupRecord rather than asserting the
  * name. Not yet independently landed. */
 
 /**
@@ -23,7 +23,7 @@ extern void *lbl_8029C098; /* the Loading-screen state's own private blob pointe
  *
  * GAME_STATE_LOADING (0)'s real exit handler: clears pad slot 1's
  * flags, mutes the ambient sound channel, conditionally releases the
- * state's own +0xa4 field via fn_800BC618, conditionally frees the
+ * state's own +0xa4 field via ReleasePadTriggerPopupRecord, conditionally frees the
  * state's own +0x9c and +0xa0 fields via GameHeapFree (clearing
  * each), then unconditionally frees the whole state blob via
  * GameHeapFree (no null check on `state` itself here, unlike sibling
@@ -33,7 +33,7 @@ void MaybeExitLoadingScreenState(void) {
     ClearPadSlotFlags(1);
     MaybeSetAmbientSoundChannel(0, 0);
     if (*(void **) ((u8 *) lbl_8029C098 + 0xa4) != NULL) {
-        fn_800BC618(*(void **) ((u8 *) lbl_8029C098 + 0xa4));
+        ReleasePadTriggerPopupRecord(*(void **) ((u8 *) lbl_8029C098 + 0xa4));
     }
     if (*(void **) ((u8 *) lbl_8029C098 + 0x9c) != NULL) {
         GameHeapFree(*(void **) ((u8 *) lbl_8029C098 + 0x9c));

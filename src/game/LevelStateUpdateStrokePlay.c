@@ -10,30 +10,30 @@
 #include "game/AccumulateOptionalFloat.h"
 #include "game/FloatSplitUtil.h"
 #include "game/GetLanguage.h"
-#include "game/fn_800AD144.h"
+#include "game/TickChampionActorManagerFrame.h"
 #include "game/MaybeTickChannelApproachValues.h"
 #include "game/fn_800BB594.h"
-#include "game/fn_800BC998.h"
-#include "game/fn_8008A758.h"
+#include "game/UpdateActivePadTriggerPopupRecords.h"
+#include "game/CallPerEligiblePlayerSlot.h"
 #include "game/fn_8013F894.h"
-#include "game/fn_8013F7B8.h"
+#include "game/DriveRumbleMotor.h"
 #include "game/fn_80062460.h"
-#include "game/fn_800ACD78.h"
-#include "game/fn_8008A620.h"
+#include "game/DrawChampionActorManagerFrame.h"
+#include "game/DispatchPlayerSubObjectsByKind.h"
 #include "game/fn_80007B88.h"
 #include "game/fn_8012F588.h"
 #include "game/LerpScreenFadeOverlay.h"
-#include "game/fn_8004E574.h"
-#include "game/fn_8003E8FC.h"
+#include "game/DrawChampionTrailMarkerDecal.h"
+#include "game/DrawChampionAimRibbon.h"
 #include "game/fn_8000759C.h"
 #include "game/fn_8000E3A4.h"
-#include "game/fn_80066AFC.h"
+#include "game/DrawLevelTickQuad.h"
 #include "game/fn_8006DEA4.h"
-#include "game/fn_8006B074.h"
+#include "game/DrawAttractModeThrowMarkerBoard.h"
 #include "game/fn_800BB32C.h"
-#include "game/fn_8000D988.h"
-#include "game/fn_8000DA6C.h"
-#include "game/fn_80066D40.h"
+#include "game/DrawFormattedLevelMessage.h"
+#include "game/DrawIndexedLevelBox.h"
+#include "game/AccumulateLevelTickAndCStickDelta.h"
 #include "game/fn_8006E1CC.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/fn_80098FBC.h"
@@ -43,7 +43,7 @@
 extern PadSlot *g_padStatus;
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array */
 extern s32 lbl_8029C068;
-extern u8 lbl_8029C140; /* "use the shared per-actor-event tick instead of fn_800AD144" gate byte, see this function's own comment */
+extern u8 lbl_8029C140; /* "use the shared per-actor-event tick instead of TickChampionActorManagerFrame" gate byte, see this function's own comment */
 extern u8 lbl_8029C148; /* a 2nd, unrelated gate byte selecting the lbl_8029C144 ramp direction below */
 extern f32 lbl_8029C144; /* a ramp value, incremented toward 1.0 or decremented toward 0.0 depending on lbl_8029C148 */
 extern f32 g_colorQuantizeScale255[2];
@@ -200,10 +200,10 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  * 4) `lbl_8029C140`/`lbl_8029C148`/`lbl_8029C144` are 3 more of this
  *    state's own byte/float globals (parallel to Attract Mode's own
  *    `lbl_8029C158` accumulator): when `lbl_8029C140` is clear,
- *    `fn_800AD144` ticks the actor manager normally; when set, the SAME
+ *    `TickChampionActorManagerFrame` ticks the actor manager normally; when set, the SAME
  *    per-frame tick instead runs through `UpdateActorEventRecords()`
  *    (gated on `g_actorManager->0x44 != 0`, the SAME per-actor-manager
- *    sub-struct `fn_80134D70`/`fn_80134AC8` reference elsewhere in this
+ *    sub-struct `fn_80134D70`/`WriteS16RecordFields` reference elsewhere in this
  *    mode) - a real, confirmed alternate actor-tick path not present in
  *    Attract Mode's or Champion's own update at all. `lbl_8029C148` gates
  *    which direction `lbl_8029C144` ramps (toward `lbl_8029E8B4`=1.0 via
@@ -212,21 +212,21 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  *
  * The live-gameplay tick (per-level timer at `ctx+0x384`, "state 6"
  * countdown at `ctx+0x778`/`ctx+0x8604`, `MaybeTickChannelApproachValues`,
- * `fn_800BB594`/`fn_800BC998` fed pad slot 0's own `trg` directly - NOT an
+ * `fn_800BB594`/`UpdateActivePadTriggerPopupRecords` fed pad slot 0's own `trg` directly - NOT an
  * OR across every active player like Champion's own equivalent block -,
  * and the shadow-quantization `MaybeSplitFloatToInt` call) is otherwise
  * structurally identical to Champion's/Attract Mode's own equivalent block.
  *
  * The draw path is Champion's OWN full draw path, not Attract Mode's
- * reduced one: `fn_800ACD78`/`fn_8008A620`/`fn_80007B88`, the same trail-
+ * reduced one: `DrawChampionActorManagerFrame`/`DispatchPlayerSubObjectsByKind`/`fn_80007B88`, the same trail-
  * quantization block (hand-transcribed `ps_mul` asm island, see
  * `kero_ps_math_asm_blocks` memory), `SetRenderOption`
  * (`Z_COMPARE_ENABLE`/`Z_UPDATE_ENABLE` toggled off then back on around the
  * draw, exactly bracketing `fn_800BB32C`/the `lbl_8029C144`-gated
  * `fn_80098FBC` call - NOT present in Champion's own update at this exact
  * position, a real StrokePlay-specific bracket), `fn_8000759C`,
- * `fn_8000E3A4`, `fn_80066AFC`, `fn_8006DEA4`, and the same
- * `fn_8000D988`/`fn_8000DA6C` pending-message formatting tail gated on
+ * `fn_8000E3A4`, `DrawLevelTickQuad`, `fn_8006DEA4`, and the same
+ * `DrawFormattedLevelMessage`/`DrawIndexedLevelBox` pending-message formatting tail gated on
  * `ctx[0x8618]`.
  *
  * NOT YET raw_bytes_match-verified byte-exact (large function, several
@@ -271,7 +271,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         }
         *(PadSlot **) (ctx + 0x2BC) = g_padStatus;
         *(PadSlot **) (ctx + 0x2C0) = UpdatePadSystem(1);
-        fn_80066D40(0, 1, ctx);
+        AccumulateLevelTickAndCStickDelta(0, 1, ctx);
         fn_8006E1CC(0, 1, ctx);
         Nop_8000B67C(*(PadSlot **) (ctx + 0x2BC));
         Nop_8000B67C(*(PadSlot **) (ctx + 0x2C0));
@@ -315,7 +315,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                     *(f32 *) (ctx + 0x70C) = kStateFieldC150Zero;
                 }
 
-                fn_8000FF20(ctx + 0x460, lbl_8029E9D4);
+                UpdateSlotModeIntegrator(ctx + 0x460, lbl_8029E9D4);
 
                 if (*(u32 *) (ctx + 4) & 0x40000000) {
                     f32 t = *(f32 *) (ctx + 0x384) - lbl_8029E948;
@@ -339,7 +339,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
             Nop_8000B678(*(PadSlot **) (ctx + 0x2C8));
 
             if (lbl_8029C140 == 0) {
-                fn_800AD144((s32) g_actorManager, lbl_8029E9D4);
+                TickChampionActorManagerFrame((s32) g_actorManager, lbl_8029E9D4);
             } else if (g_actorManager->eventRecords != NULL) {
                 UpdateActorEventRecords();
             }
@@ -348,7 +348,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
             {
                 s32 trg0 = (*(PadSlot **) (ctx + 0x2BC))->trg;
                 fn_800BB594(trg0, lbl_8029E9D4);
-                fn_800BC998(trg0, lbl_8029E9D4);
+                UpdateActivePadTriggerPopupRecords(trg0, lbl_8029E9D4);
             }
         } else {
             fn_8000623C(ctx, *(PadSlot **) (ctx + (s32) activeSlot * 4 + 0x2BC));
@@ -356,7 +356,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029E9D4);
         MaybeAccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), lbl_8029E9D4);
-        fn_8008A758(ctx, (s32) g_actorManager);
+        CallPerEligiblePlayerSlot(ctx, (s32) g_actorManager);
         fn_8013F894((void *) lbl_8029C068, lbl_8029E9D4);
 
         if (lbl_8029C148 != 0) {
@@ -380,7 +380,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         }
     }
 
-    fn_8013F7B8((void *) lbl_8029C068, (((((SaveSlotData *) g_currentSaveSlot)->flags) >> 2) & 1));
+    DriveRumbleMotor((void *) lbl_8029C068, (((((SaveSlotData *) g_currentSaveSlot)->flags) >> 2) & 1));
 
     if (ctx[0] >= 1 && ctx[0] < 5) {
         PlayerRecord *player = (PlayerRecord *) (ctx + (s32) ctx[0xE] * 0xA0);
@@ -391,8 +391,8 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
     fn_80062460();
     MaybeResetTextWindows();
-    fn_800ACD78((s32) g_actorManager);
-    fn_8008A620(ctx, (s32) g_actorManager);
+    DrawChampionActorManagerFrame((s32) g_actorManager);
+    DispatchPlayerSubObjectsByKind(ctx, (s32) g_actorManager);
     fn_80007B88(ctx, (s32) g_actorManager);
 
     if (*(u32 *) (ctx + 4) & 0x40000000) {
@@ -470,22 +470,22 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 packed = -1;
             }
 
-            fn_8004E574(trail, ctx + 0x318, ctx + 0x354, ctx + 0x360, packed, lbl_8029E8B4);
+            DrawChampionTrailMarkerDecal(trail, ctx + 0x318, ctx + 0x354, ctx + 0x360, packed, lbl_8029E8B4);
         }
-        fn_8003E8FC(ctx + 0x300, (*(u32 *) (ctx + 4) >> 1) & 1);
+        DrawChampionAimRibbon(ctx + 0x300, (*(u32 *) (ctx + 4) >> 1) & 1);
     }
 
     fn_8000759C(ctx, (s32) g_actorManager);
     MaybeSetTextRenderState();
     fn_8000E3A4(ctx);
-    fn_80066AFC();
+    DrawLevelTickQuad();
     fn_8006DEA4();
 
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, FALSE);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, FALSE);
 
     if (ctx[0] == 7) {
-        fn_8006B074(ctx + 0x808);
+        DrawAttractModeThrowMarkerBoard(ctx + 0x808);
         MaybeSetTextRenderState();
     }
 
@@ -503,10 +503,10 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     }
 
     if (ctx[0x8618] != 0) {
-        fn_8000D988(ctx[0x861B], (s8) ctx[0x861A]);
+        DrawFormattedLevelMessage(ctx[0x861B], (s8) ctx[0x861A]);
         {
             u8 v = ctx[0x8619];
-            fn_8000DA6C((u32) ((v | ~3) - ((u32) (v - 3) >> 1)) >> 31, (s8) ctx[0x861A], v);
+            DrawIndexedLevelBox((u32) ((v | ~3) - ((u32) (v - 3) >> 1)) >> 31, (s8) ctx[0x861A], v);
         }
     }
 

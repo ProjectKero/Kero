@@ -152,7 +152,7 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
     MaybeFlushChannelState();
 
     /* Quantize lerpedColor*{255,255} to bytes via GQR2 - same established
-     * idiom as game/fn_8003E8FC.c/game/ActorEventHandlerCluster_8002866C.c. */
+     * idiom as game/DrawChampionAimRibbon.c/game/ActorEventHandlerCluster_8002866C.c. */
     {
         register f32 ps0, ps1, ps2;
         register f32 *colorp = lerpedColor;

@@ -10,9 +10,9 @@
  * despite living right next to fn_800CD31C (MaybeInvokeMarker's real
  * address), this instead calls Thunk_800CD3C8 (2026-09-10: real name,
  * was fn_800CD3C8 - see game/LevelExitSoundCategoryThunks.h; its own
- * real body forwards to fn_8010A154, still not independently landed), a
+ * real body forwards to InvokeSoundFnWithCriticalSection, still not independently landed), a
  * much simpler function that just masks its 3 arguments to u16/u8/u8
- * and forwards them plus a fixed 0 to fn_8010A154 - no position/float
+ * and forwards them plus a fixed 0 to InvokeSoundFnWithCriticalSection - no position/float
  * handling at all, unlike the MaybeInvokeMarker family. This is
  * genuinely NOT part of that family despite the retail-contiguous
  * address and the old "CallbackC" name it used to carry - it's the same

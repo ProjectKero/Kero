@@ -9,7 +9,7 @@
 #include "game/DrawGradientQuad.h"
 #include "game/ForwardSimpleEvent1.h"
 #include "game/LanguageStringTables.h"
-#include "game/fn_800ACD78.h"
+#include "game/DrawChampionActorManagerFrame.h"
 #include "game/fn_8013F0F0.h"
 #include "game/ScreenFadeOverlay.h"
 
@@ -97,7 +97,7 @@ extern void fn_80072974(void *state);
  * branch-duplication class this project has already confirmed
  * elsewhere (see [[kero_branch_duplication_pattern]] memory). The
  * render-slot lookup itself needed the same real `table[idx+1].a`
- * array-indexed addressing game/fn_800C3E7C.c's own GetRenderSlotIcon
+ * array-indexed addressing game/DrawVsArenaItemShop.c's own GetRenderSlotIcon
  * uses (not raw `entry+8` pointer arithmetic) to fold the constant into
  * the load's own displacement. Remaining 29-instruction gap is a
  * genuine compiler switch-lowering-shape tie-break (retail's compare
@@ -131,7 +131,7 @@ void MaybeUpdateGashaponState(s32 arg) {
 
         {
             /* Real per-render-slot handle lookup - same shape as game/
-             * fn_800C3E7C.c's own GetRenderSlotIcon (`table[slot+1].a`,
+             * DrawVsArenaItemShop.c's own GetRenderSlotIcon (`table[slot+1].a`,
              * NOT raw `entry+8` pointer arithmetic - confirmed via
              * elfutil.py diff --full to fold the constant into the
              * load's own displacement instead of pre-adding it into the
@@ -188,7 +188,7 @@ void MaybeUpdateGashaponState(s32 arg) {
         }
 
         MaybeRestoreRenderState();
-        fn_800ACD78((s32) g_actorManager);
+        DrawChampionActorManagerFrame((s32) g_actorManager);
         MaybeSetTextRenderState();
 
         resultCode = *(u8 *) ((u8 *) state + 0x10);

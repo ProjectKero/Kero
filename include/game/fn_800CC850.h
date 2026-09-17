@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 /* Still raw asm (0x594 bytes) - real 1-arg signature confirmed via direct
- * disasm of its sole caller, fn_800CC804 (game/fn_800CC804.c): r3 at the
+ * disasm of its sole caller, StopAmbientTrack (game/StopAmbientTrack.c): r3 at the
  * call site still holds the just-loaded `chanState->loadedTrackId` value
  * (an `AmbientSoundChannelState` slot's track id), never overwritten
  * between the load and the `bl` - likely stops/tears down playback of

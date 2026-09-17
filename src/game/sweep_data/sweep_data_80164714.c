@@ -48,25 +48,25 @@
 extern void MaybeCheckObjectTrigger(void);
 extern void fn_80006888(void);
 extern void fn_80006AA4(void);
-extern void fn_800085E0(void);
-extern void fn_800086E4(void);
+extern void UpdateChampionCompletionPhase(void);
+extern void UpdateChampionResultsTransitionPhase(void);
 extern void fn_80008A8C(void);
-extern void fn_80008C5C(void);
-extern void fn_80009F24(void);
-extern void fn_8000A10C(void);
-extern void fn_8000AB0C(void);
-extern void fn_8000AC44(void);
-extern void fn_8000BAFC(void);
+extern void UpdateChampionDialogPhase(void);
+extern void AdvanceChampionTurn(void);
+extern void UpdateChampionSwingPhase(void);
+extern void UpdateChampionPowerPhase(void);
+extern void UpdateChampionAimPhase(void);
+extern void SetupLevelStateTurn(void);
 extern void fn_8000E3A4(void);
 extern void fn_800111F4(void);
-extern void fn_80013024(void);
+extern void DispatchActorMovementState(void);
 extern void fn_800224DC(void);
 extern void fn_80022718(void);
 extern void fn_80022848(void);
 extern void fn_80022850(void);
 extern void fn_8002299C(void);
-extern void fn_800A075C(void);
-extern void fn_800A0870(void);
+extern void TeardownChampionMessageTextureCache(void);
+extern void UpdateChampionResultsBannerSequencer(void);
 extern u8 lbl_8029BC40[];
 
 /* Real localized-asset-filename language-suffix table (found via this
@@ -106,18 +106,18 @@ void *lbl_80164760[17] = {
     (void*)0x0e0c0d10,
     (void*)0x1011110f,
     (void*)0x0f121617,
-    (void*)fn_8000BAFC,
-    (void*)fn_8000AC44,
-    (void*)fn_8000AB0C,
-    (void*)fn_8000A10C,
-    (void*)fn_80009F24,
-    (void*)fn_80008C5C,
+    (void*)SetupLevelStateTurn,
+    (void*)UpdateChampionAimPhase,
+    (void*)UpdateChampionPowerPhase,
+    (void*)UpdateChampionSwingPhase,
+    (void*)AdvanceChampionTurn,
+    (void*)UpdateChampionDialogPhase,
     (void*)fn_80008A8C,
     (void*)MaybeUpdateSuddenDeathThrowResult,
-    (void*)fn_800A0870,
-    (void*)fn_800A075C,
-    (void*)fn_800086E4,
-    (void*)fn_800085E0,
+    (void*)UpdateChampionResultsBannerSequencer,
+    (void*)TeardownChampionMessageTextureCache,
+    (void*)UpdateChampionResultsTransitionPhase,
+    (void*)UpdateChampionCompletionPhase,
 };
 
 u32 lbl_801647A4[8] = {
@@ -194,37 +194,37 @@ void *jumptable_801648C0[18] = {
 };
 
 void *jumptable_80164908[31] = {
-    (void*)((u8*)fn_8000A10C + 0x9bc),
-    (void*)((u8*)fn_8000A10C + 0x4b8),
-    (void*)((u8*)fn_8000A10C + 0x9c4),
-    (void*)((u8*)fn_8000A10C + 0x9c4),
-    (void*)((u8*)fn_8000A10C + 0x9bc),
-    (void*)((u8*)fn_8000A10C + 0x9c4),
-    (void*)((u8*)fn_8000A10C + 0x600),
-    (void*)((u8*)fn_8000A10C + 0x9c4),
-    (void*)((u8*)fn_8000A10C + 0x858),
-    (void*)((u8*)fn_8000A10C + 0x9c4),
-    (void*)((u8*)fn_8000A10C + 0x858),
-    (void*)((u8*)fn_8000A10C + 0x9c4),
-    (void*)((u8*)fn_8000A10C + 0x9c4),
-    (void*)((u8*)fn_8000A10C + 0x880),
-    (void*)((u8*)fn_8000A10C + 0x8e0),
-    (void*)((u8*)fn_8000A10C + 0x8e0),
-    (void*)((u8*)fn_8000A10C + 0x8e0),
-    (void*)((u8*)fn_8000A10C + 0x8e0),
-    (void*)((u8*)fn_8000A10C + 0x9c4),
-    (void*)((u8*)fn_8000A10C + 0x83c),
-    (void*)((u8*)fn_8000A10C + 0x858),
-    (void*)((u8*)fn_8000A10C + 0x858),
-    (void*)((u8*)fn_8000A10C + 0x9c4),
-    (void*)((u8*)fn_8000A10C + 0x9c4),
-    (void*)((u8*)fn_8000A10C + 0x83c),
-    (void*)((u8*)fn_8000A10C + 0x858),
-    (void*)((u8*)fn_8000A10C + 0x9c4),
-    (void*)((u8*)fn_8000A10C + 0x9c4),
-    (void*)((u8*)fn_8000A10C + 0x9c4),
-    (void*)((u8*)fn_8000A10C + 0x9c4),
-    (void*)((u8*)fn_8000A10C + 0x960),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x9bc),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x4b8),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x9c4),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x9c4),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x9bc),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x9c4),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x600),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x9c4),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x858),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x9c4),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x858),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x9c4),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x9c4),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x880),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x8e0),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x8e0),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x8e0),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x8e0),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x9c4),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x83c),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x858),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x858),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x9c4),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x9c4),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x83c),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x858),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x9c4),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x9c4),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x9c4),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x9c4),
+    (void*)((u8*)UpdateChampionSwingPhase + 0x960),
 };
 
 u32 gap_05_80164984_data[1] = {
@@ -958,40 +958,40 @@ u32 gap_05_80166494_data[1] = {
 };
 
 void *jumptable_80166498[34] = {
-    (void*)((u8*)fn_80013024 + 0x1e4),
-    (void*)((u8*)fn_80013024 + 0x5b8),
-    (void*)((u8*)fn_80013024 + 0x5d0),
-    (void*)((u8*)fn_80013024 + 0x238),
-    (void*)((u8*)fn_80013024 + 0x1e4),
-    (void*)((u8*)fn_80013024 + 0x5d8),
-    (void*)((u8*)fn_80013024 + 0x268),
-    (void*)((u8*)fn_80013024 + 0x794),
-    (void*)((u8*)fn_80013024 + 0xa84),
-    (void*)((u8*)fn_80013024 + 0x220),
-    (void*)((u8*)fn_80013024 + 0x228),
-    (void*)((u8*)fn_80013024 + 0x230),
-    (void*)((u8*)fn_80013024 + 0x240),
-    (void*)((u8*)fn_80013024 + 0x240),
-    (void*)((u8*)fn_80013024 + 0x254),
-    (void*)((u8*)fn_80013024 + 0x254),
-    (void*)((u8*)fn_80013024 + 0x28c),
-    (void*)((u8*)fn_80013024 + 0x57c),
-    (void*)((u8*)fn_80013024 + 0x584),
-    (void*)((u8*)fn_80013024 + 0x58c),
-    (void*)((u8*)fn_80013024 + 0x594),
-    (void*)((u8*)fn_80013024 + 0x594),
-    (void*)((u8*)fn_80013024 + 0x5a8),
-    (void*)((u8*)fn_80013024 + 0x5b0),
-    (void*)((u8*)fn_80013024 + 0x778),
-    (void*)((u8*)fn_80013024 + 0x284),
-    (void*)((u8*)fn_80013024 + 0x780),
-    (void*)((u8*)fn_80013024 + 0x79c),
-    (void*)((u8*)fn_80013024 + 0x7a4),
-    (void*)((u8*)fn_80013024 + 0x780),
-    (void*)((u8*)fn_80013024 + 0xa84),
-    (void*)((u8*)fn_80013024 + 0x27c),
-    (void*)((u8*)fn_80013024 + 0x268),
-    (void*)((u8*)fn_80013024 + 0x7ac),
+    (void*)((u8*)DispatchActorMovementState + 0x1e4),
+    (void*)((u8*)DispatchActorMovementState + 0x5b8),
+    (void*)((u8*)DispatchActorMovementState + 0x5d0),
+    (void*)((u8*)DispatchActorMovementState + 0x238),
+    (void*)((u8*)DispatchActorMovementState + 0x1e4),
+    (void*)((u8*)DispatchActorMovementState + 0x5d8),
+    (void*)((u8*)DispatchActorMovementState + 0x268),
+    (void*)((u8*)DispatchActorMovementState + 0x794),
+    (void*)((u8*)DispatchActorMovementState + 0xa84),
+    (void*)((u8*)DispatchActorMovementState + 0x220),
+    (void*)((u8*)DispatchActorMovementState + 0x228),
+    (void*)((u8*)DispatchActorMovementState + 0x230),
+    (void*)((u8*)DispatchActorMovementState + 0x240),
+    (void*)((u8*)DispatchActorMovementState + 0x240),
+    (void*)((u8*)DispatchActorMovementState + 0x254),
+    (void*)((u8*)DispatchActorMovementState + 0x254),
+    (void*)((u8*)DispatchActorMovementState + 0x28c),
+    (void*)((u8*)DispatchActorMovementState + 0x57c),
+    (void*)((u8*)DispatchActorMovementState + 0x584),
+    (void*)((u8*)DispatchActorMovementState + 0x58c),
+    (void*)((u8*)DispatchActorMovementState + 0x594),
+    (void*)((u8*)DispatchActorMovementState + 0x594),
+    (void*)((u8*)DispatchActorMovementState + 0x5a8),
+    (void*)((u8*)DispatchActorMovementState + 0x5b0),
+    (void*)((u8*)DispatchActorMovementState + 0x778),
+    (void*)((u8*)DispatchActorMovementState + 0x284),
+    (void*)((u8*)DispatchActorMovementState + 0x780),
+    (void*)((u8*)DispatchActorMovementState + 0x79c),
+    (void*)((u8*)DispatchActorMovementState + 0x7a4),
+    (void*)((u8*)DispatchActorMovementState + 0x780),
+    (void*)((u8*)DispatchActorMovementState + 0xa84),
+    (void*)((u8*)DispatchActorMovementState + 0x27c),
+    (void*)((u8*)DispatchActorMovementState + 0x268),
+    (void*)((u8*)DispatchActorMovementState + 0x7ac),
 };
 
 void *jumptable_80166520[34] = {

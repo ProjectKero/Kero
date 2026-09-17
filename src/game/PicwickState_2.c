@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
-#include "game/fn_8005B4A8.h"
-#include "game/fn_8005DD34.h"
+#include "game/UpdatePicwickScreenFrame.h"
+#include "game/DrawPicwickScreenFrame.h"
 
 
 extern s32 g_frameUpdateSuspended;
@@ -28,8 +28,8 @@ extern s32 lbl_8029C0C0;
 void UpdatePicwickState(s32 arg) {
     s32 stateId = lbl_8029C0C0;
 
-    fn_8005B4A8((void *) lbl_8029C0C0, arg);
+    UpdatePicwickScreenFrame((void *) lbl_8029C0C0, arg);
     if (g_frameUpdateSuspended == 0) {
-        fn_8005DD34((void *) stateId);
+        DrawPicwickScreenFrame((void *) stateId);
     }
 }

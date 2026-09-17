@@ -1,11 +1,11 @@
 #include <dolphin/types.h>
 #include "game/fn_80069974.h"
 
-/* Real body: game/fn_8005A3B0.c (real signature `s32(s32)`) - this call
+/* Real body: game/GetActorManagerTextureId.c (real signature `s32(s32)`) - this call
  * site's own `s16(u16)` shape is kept local since it's what matches this
  * already-100% function's own codegen; see that file's own header
  * comment for the full explanation. */
-extern s16 fn_8005A3B0(u16 a);
+extern s16 GetActorManagerTextureId(u16 a);
 
 extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 
@@ -15,9 +15,9 @@ extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see
  *
  * First-time decompile of a previously fully-unclaimed gap. A 4-target
  * variant of the already-landed game/InitTargetLockState.c's own
- * single-target `fn_8005A3B0(target->0x14)` pattern: for each of 4
+ * single-target `GetActorManagerTextureId(target->0x14)` pattern: for each of 4
  * render-slot indices in `renderSlotIndices[]` (1-based indices into
- * `lbl_80262AD8`), computes `fn_8005A3B0(target->0x14)` and stores the
+ * `lbl_80262AD8`), computes `GetActorManagerTextureId(target->0x14)` and stores the
  * result into `ctx->0x74`'s own +0x2C/+0x2E/+0x30/+0x32 s16 fields.
  * Then sets that same sub-object's own +0x24 field to `arg1` (a real
  * pointer, not a scalar - it's also `fn_80069974`'s own first
@@ -37,7 +37,7 @@ void fn_800511C8(void *ctx, void *arg1, s32 *renderSlotIndices) {
 
     for (; i < 4; i++, idx++) {
         void *target = (void *) lbl_80262AD8[*idx - 1];
-        *(s16 *) (base + 0x10 + i * 2) = fn_8005A3B0(*(u16 *) ((u8 *) target + 0x14));
+        *(s16 *) (base + 0x10 + i * 2) = GetActorManagerTextureId(*(u16 *) ((u8 *) target + 0x14));
     }
 
     *(void **) (base + 8) = arg1;

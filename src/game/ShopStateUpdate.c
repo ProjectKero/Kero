@@ -7,7 +7,7 @@
 #include "game/DrawGradientQuad.h"
 #include "game/DrawQuad.h"
 #include "game/SinCosPoly.h"
-#include "game/fn_800ACD78.h"
+#include "game/DrawChampionActorManagerFrame.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/fn_8013F0F0.h"
 #include "game/fn_80065680.h"
@@ -34,7 +34,7 @@
  * arg)` (game/ShopMenuGrid.c/game/ShopMenuGrid.h) - confirmed via direct
  * disasm (`mr r4, r3` happens before anything else touches r3/r4), the
  * exact "state-block + caller's own arg" forwarding convention
- * UpdatePicwickState already uses for `fn_8005B4A8`.
+ * UpdatePicwickState already uses for `UpdatePicwickScreenFrame`.
  *
  * After the grid update, if `g_frameUpdateSuspended` (a real, project-wide
  * "hide/suppress this frame's own draw" gate - purpose beyond that
@@ -64,7 +64,7 @@
  * bogus args (real signature is 0-arg, TRUE 100% elsewhere - see
  * game/SetTevPresetA.c - the 2 registers m2c grabbed are only used to
  * compute `BindTextTexture`'s own real argument, unrelated to this call).
- * `fn_8012BF64`-class ps_sub/ps_muls0/ps_add paired-single math is NOT
+ * `AdvanceAnimTimerAndEvaluate`-class ps_sub/ps_muls0/ps_add paired-single math is NOT
  * present in this function (SinCosPoly + fctiwz-based float-to-int here
  * decode cleanly via m2c, unlike game/ShopMenuGrid.c's inline blend).
  *
@@ -198,7 +198,7 @@ void MaybeUpdateShopState(s32 arg) {
                                   (void *) g_activeStockedItemTable[itemTabByte].desc,
                                   0x5757FF);
         MaybeRestoreRenderState();
-        fn_800ACD78((s32) g_actorManager);
+        DrawChampionActorManagerFrame((s32) g_actorManager);
         MaybeSetTextRenderState();
 
         /* Real access is a double indirection: lbl_80262AD8[4] (0x10/4 -

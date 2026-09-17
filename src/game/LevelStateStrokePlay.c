@@ -13,14 +13,14 @@
 #include "game/fn_800AD458.h"
 #include "game/fn_800BB260.h"
 #include "game/fn_800BC7EC.h"
-#include "game/fn_800BDC60.h"
+#include "game/SetupVec3AddPairedSingle.h"
 #include "game/fn_80134D70.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/SetTaskManagerSlot.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/WorkerThread.h"
-#include "game/fn_800CC804.h"
+#include "game/StopAmbientTrack.h"
 
 extern s32 g_frameTimeNeedsReset;
 extern s8 lbl_8029C142; /* StrokePlay's own per-mode state byte, see game/StateByte8029C142Cluster.c's own getter/setter cluster (reached via g_actorEventOpcodeTable) */
@@ -74,9 +74,9 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 
  * top comment for the shared baseline):
  *
  * 1) A UI-rect setup call with NO parallel anywhere else in the project:
- *    `fn_80134AC8(g_actorManager->0x44, 0, 0xDD, 0x2B, 0x13, 4)` - this is
- *    `fn_80134AC8`'s ONLY call site in the entire retail binary (confirmed
- *    via a whole-.text `bl fn_80134AC8` search). `fn_80134AC8` itself
+ *    `WriteS16RecordFields(g_actorManager->0x44, 0, 0xDD, 0x2B, 0x13, 4)` - this is
+ *    `WriteS16RecordFields`'s ONLY call site in the entire retail binary (confirmed
+ *    via a whole-.text `bl WriteS16RecordFields` search). `WriteS16RecordFields` itself
  *    (0x80134AC8, size 0x20) writes 4 s16 values into a stride-8 record at
  *    `base + index*8 + 0x4EC` - `g_actorManager->0x44` is the SAME
  *    per-actor-manager sub-struct `fn_80134D70`/`fn_80134C74`'s own dispatch
@@ -91,7 +91,7 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 
  *    dedicated one-shot setup call unique to this state - is real.
  *
  * 2) Resets ambient sound channels 7 down to 4 (inclusive) at INIT time
- *    (`do { fn_800CC804(i); } while (i-- >= 4)`, i starting at 7) -
+ *    (`do { StopAmbientTrack(i); } while (i-- >= 4)`, i starting at 7) -
  *    confirmed via disasm. Attract Mode (and Champion) only run this exact
  *    sweep at EXIT time (see game/LevelStateExitAttractMode.c's own top
  *    comment) - StrokePlay's init runs it a SECOND time, immediately after
@@ -136,7 +136,7 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 
  * SAME known "wrong call argument" class this project has hit before;
  * ground-truth disasm at 0x80094A0C-0x80094A1C confirms all 4 real
  * arguments), the `MaybeResetActorManager`/`AllocActor(3,0,-1)`/
- * `fn_80007C20`/`fn_8006D57C`/`fn_800BDC60`/`AllocScaleRecord`/
+ * `fn_80007C20`/`fn_8006D57C`/`SetupVec3AddPairedSingle`/`AllocScaleRecord`/
  * `SetScreenFadeOverlayThresholds` tail sequence, and the shared screen-fade overlay
  * (`g_screenFadeOverlay`) setup. One real ORDERING difference from Attract Mode:
  * `MaybeResetActorManager(g_actorManager)` runs AFTER the heap alloc/memset/
@@ -160,7 +160,7 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 
  *    copy-pasted from that sibling file) instead of the real
  *    `fn_800905C0` (confirmed via the real relocation at this call site's
  *    own `lis`/`addi` pair).
- * 2) `fn_80134AC8`'s call was missing a genuine (if dead-in-the-callee) 7th
+ * 2) `WriteS16RecordFields`'s call was missing a genuine (if dead-in-the-callee) 7th
  *    argument - ground-truth disasm shows `li r9,0` immediately before the
  *    call even though the 0x20-byte callee body never reads r9; the real
  *    signature takes 7 args.
@@ -189,7 +189,7 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 
  * callee-saved register (r28) for the WHOLE function (reused at
  * MaybeResetActorManager/fn_800AD458/MaybeInitObjectPoolNodes/fn_800ABFE0/
  * the 2 `->0xC` field reads), while re-reading the raw global fresh only at
- * the 2 `->0x44` field reads (fn_80134AC8/fn_80134D70's args) - reproduced
+ * the 2 `->0x44` field reads (WriteS16RecordFields/fn_80134D70's args) - reproduced
  * here via a local `actorManager` variable read at the same early point in
  * the function (before `GameHeapAlloc`), used at the same call sites,
  * leaving the 2 `->0x44` reads as raw `g_actorManager` reads. This closed
@@ -221,8 +221,8 @@ void InitLevelStateStrokePlay(void) {
 #include "game/fn_8006E3AC.h"
 #include "game/fn_800905C0.h"
 #include "game/fn_800B1B38.h"
-#include "game/fn_800CC770.h"
-#include "game/fn_80134AC8.h"
+#include "game/LoadAndPlayAmbientTrackFromDvd.h"
+#include "game/WriteS16RecordFields.h"
 /* real signature, game/fn_800ABFE0.c (no shared header) */
 
     u8 *ctx;
@@ -246,13 +246,13 @@ void InitLevelStateStrokePlay(void) {
     fn_800BB260();
     fn_800BC7EC();
 
-    fn_80134AC8((void *) g_actorManager->eventRecords, 0, 0xDD, 0x2B, 0x13, 4, 0);
+    WriteS16RecordFields((void *) g_actorManager->eventRecords, 0, 0xDD, 0x2B, 0x13, 4, 0);
 
     ctx[0x85F0] = g_levelTransitionParams.courseIndex;
     ctx[0x85F1] = g_levelTransitionParams.exitReason;
 
     for (channel = 7; channel >= 4; channel--) {
-        fn_800CC804(channel);
+        StopAmbientTrack(channel);
     }
 
     SetDvdReadMode(1);
@@ -377,7 +377,7 @@ void InitLevelStateStrokePlay(void) {
     for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
         u8 pick = lbl_8016E4A8[((u8 *) &g_levelTransitionParams)[4 + i]];
         if (fn_800CCDE4(*(s32 *) (lbl_801677F8 + pick * 8)) == -1) {
-            fn_800CC770(i + 4, pick);
+            LoadAndPlayAmbientTrackFromDvd(i + 4, pick);
         }
     }
 
@@ -403,7 +403,7 @@ void InitLevelStateStrokePlay(void) {
     *(s16 *) (ctx + 0x2CC) = 0x5DC;
     fn_8006D57C(ctx + 0x808);
     *(s32 *) ((u8 *) actorManager->primaryWidget + 0x2F0) = 1;
-    fn_800BDC60(actorManager->primaryWidget, ctx + 0x18, kStateFieldC150Zero,
+    SetupVec3AddPairedSingle(actorManager->primaryWidget, ctx + 0x18, kStateFieldC150Zero,
         lbl_8029E8B4, kStateFieldC150Zero);
     *(f32 *) (ctx + 0x8600) = lbl_8029E8A0;
     fn_80066F10(ctx + 0x10000);

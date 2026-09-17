@@ -6,11 +6,11 @@
  * orig/GKREB2's real DOL bytes at 0x80261AE8 (still living in an
  * unclaimed auto .data blob - not independently landed as its own
  * object here, only referenced by address): table[0]=fn_8013FB74,
- * table[1]=fn_8013FAC8, table[2]=fn_8013F9E8, table[3]=fn_8013F924.
+ * table[1]=ComputeVibrationWaveformEntry1, table[2]=fn_8013F9E8, table[3]=ComputeVibrationWaveformEntry3.
  * The waveform-index field (channel +0x4 bits 1-7) is 1-based - index
  * N selects table[N-1] - matching this function's own `idx*4 - 4`
  * byte-offset addressing below (m2c's original guess, later confirmed
- * correct via the DOL read). game/fn_8013F764.c hardcodes index 1
+ * correct via the DOL read). game/InitRumbleChannelPattern.c hardcodes index 1
  * (table[0] = fn_8013FB74) as its one fixed startup pattern. */
 extern void (*lbl_80261AE8[4])(void *, f32);
 
@@ -19,7 +19,7 @@ extern void (*lbl_80261AE8[4])(void *, f32);
  * @note Size: 0x90
  *
  * Per-frame "advance the vibration waveform" driver: for each of the 4
- * channels in `a` (game/fn_8013F764.c's own array), if a waveform is
+ * channels in `a` (game/InitRumbleChannelPattern.c's own array), if a waveform is
  * selected (+0x4 bits 1-7 non-zero), calls the matching table entry
  * with `(channel+4, dt)` - the channel struct's OWN +0x4 origin, one
  * word past the "flags" byte the index itself came from (matches
@@ -31,7 +31,7 @@ extern void (*lbl_80261AE8[4])(void *, f32);
  * TRUE 100%, independently rawdiff-verified 2026-09-10 (the prior "TRUE
  * 100%" claim here was never actually checked and was false - 1 real
  * diff, found via a report.json audit of this whole cluster, see
- * fn_8013F718.c's own comment). Real fix: `idx` needs `u8`, not `u32` -
+ * InitSmoothedRumbleValue.c's own comment). Real fix: `idx` needs `u8`, not `u32` -
  * even though it's already masked to 0-127 via `& 0x7F` so the VALUE is
  * identical either way, MWCC only emits retail's real `clrlslwi`
  * (clear-then-shift) instead of a plain `slwi` when the local is

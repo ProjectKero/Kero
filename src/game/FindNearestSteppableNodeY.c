@@ -34,7 +34,7 @@ static f32 PsAbs(register f32 x) {
  * its own `+0x1C` field) looking for the node whose Y-axis "value"
  * (`node->0x30 + node->0x3c`) is closest to `pos`'s own Y (`arg1[1]`) -
  * same "same-sign: subtract abs, opposite-sign: add abs" idiom already
- * documented in game/fn_800B44E8.c. Only considers nodes with flag bit
+ * documented in game/ResolveCircleOverlapXZ.c. Only considers nodes with flag bit
  * 0x100 set; the 2-bit type field masked from that same flags word
  * (`flags & 3`) is always in [0, 4) by construction, so the `type >= 4`
  * branch retail keeps is dead code (kept here anyway to mirror the real

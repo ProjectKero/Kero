@@ -3,7 +3,7 @@
 #include <game/GameHeap.h>
 #include <string.h>
 #include "game/RenderEngine.h"
-#include "game/fn_8012D2B4.h"
+#include "game/SetupActorFogCurveParams.h"
 #include "game/SetVec3Fields.h"
 #include "game/ActorManager.h"
 #include "game/ActorManagerViewportWidgetHelpers.h"
@@ -11,7 +11,7 @@
 #include "game/fn_800B9B20.h"
 #include "game/fn_8012A53C.h"
 #include "game/fn_8012DC34.h"
-#include "game/fn_800A636C.h"
+#include "game/ZeroSubObjectField4.h"
 #include "game/fn_80135088.h"
 #include "game/fn_80136408.h"
 #include "game/fn_8013AFD4.h"
@@ -73,7 +73,7 @@ extern f32 lbl_8029ED00;
  * 3. Releases a batch of further owned sub-objects by field, each via its
  *    own dedicated releaser: +0x48 (MaybeReleaseAllPoolNodesInArray),
  *    +0x50/+0x4C/+0x54/+0x58/+0x44/+0x60/+0x64 (fn_8012D744/fn_8012A53C/
- *    fn_8012DC34/fn_800A636C/fn_80135088/fn_8013BA7C/
+ *    fn_8012DC34/ZeroSubObjectField4/fn_80135088/fn_8013BA7C/
  *    MaybeResetIndexedArraySlot respectively), then unconditionally
  *    `fn_80136408()`, then +0x40 via `fn_8013AFD4` (only if non-NULL),
  *    then unconditionally `fn_800B9B20()`.
@@ -92,7 +92,7 @@ extern f32 lbl_8029ED00;
  *    `fn_8012D284`, sets another Vec3 field to
  *    `(lbl_8029ECE4, lbl_8029ECE4, lbl_8029ED00)` via `fn_8012D274`
  *    (the same generic Vec3 setter as game/SetVec3Fields.c), resets a
- *    third sub-field via `fn_8012D2B4`, then calls `fn_8012CEC0` with the
+ *    third sub-field via `SetupActorFogCurveParams`, then calls `fn_8012CEC0` with the
  *    real shared global constants `lbl_8014C9D0` ((0,1,0) "up" Vec) and
  *    `lbl_8014C9DC` (zero Vec), passed by value - confirmed via
  *    ground-truth disasm, not locally-constructed literals - then
@@ -131,7 +131,7 @@ void MaybeResetActorManager(void *actorManager) {
         fn_8012D744((s32) base->field0x50);
         fn_8012A53C((s32) base->shapeTable);
         fn_8012DC34((s32) base->field0x54);
-        fn_800A636C((s32) base->spawnRecordTable);
+        ZeroSubObjectField4((s32) base->spawnRecordTable);
         fn_80135088((s32) base->eventRecords);
         fn_8013BA7C((s32) base->renderSlotLookupTable);
         MaybeResetIndexedArraySlot(base->slotDescriptorBlock);
@@ -168,7 +168,7 @@ void MaybeResetActorManager(void *actorManager) {
         fn_8012D48C(sub, 0, 0x00FFFFFF, lbl_8029ECF8, lbl_8029ECFC);
         fn_8012D284(sub);
         fn_8012D274((f32 *) sub, lbl_8029ECE4, lbl_8029ECE4, lbl_8029ED00);
-        fn_8012D2B4(sub);
+        SetupActorFogCurveParams(sub);
         fn_8012CEC0(sub, sub, lbl_8014C9D0, lbl_8014C9DC);
         fn_8012D1A0(sub, (u8 *) sub + 0x90);
         fn_800BDA6C(sub);

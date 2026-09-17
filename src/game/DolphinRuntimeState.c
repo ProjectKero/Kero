@@ -67,7 +67,7 @@ u8 lbl_80263C74[0xDC];
 u8 lbl_80263D50[0x40];
 ConfigState lbl_80263D90; /* was u8 lbl_80263D90[0x18] - see include/game/ConfigState.h */
 u8 lbl_80263DA8[0x10];
-f32 lbl_80263DB8[4];  /* real type per symbols.txt's own data:float detection - see game/fn_80074164.c's own top comment */
+f32 lbl_80263DB8[4];  /* real type per symbols.txt's own data:float detection - see game/StoreIndexedRingEntryAndField.c's own top comment */
 u8 lbl_80263DC8[0x24];
 u8 lbl_80263DEC[0x2C];
 u8 lbl_80263E18[0x88];
@@ -81,7 +81,7 @@ u8 g_saveDataBuffer[0x418];
 u32 g_maybeDvdDriverState[0x10CA];
 CardWorkerState g_cardWorkerState; /* was lbl_802689C0[0x68] - real type include/game/CardWorkerState.h, see game/CardWorkerThread.c's own comment */
 OSThread g_cardWorkerThread; /* was lbl_80268A28[0x318] - real OSThread struct (sizeof matches exactly), the background card-job worker started by MaybeStartCardWorkerThread */
-Vec lbl_80268D40[0x100]; /* real type confirmed via game/fn_8012B604.c - a skinned-vertex scratch output buffer (256 * sizeof(Vec) == 0xC00), not an opaque byte blob or "lookup table" */
+Vec lbl_80268D40[0x100]; /* real type confirmed via game/BlendVertexSkinningWeights.c - a skinned-vertex scratch output buffer (256 * sizeof(Vec) == 0xC00), not an opaque byte blob or "lookup table" */
 u8 lbl_80269940[0x10];
 AmbientSoundChannelState g_ambientSoundChannelState[8];
 MusicStreamState g_musicStreamState; /* was u8 g_musicStreamState[0x70] - see include/game/MusicStreamState.h */

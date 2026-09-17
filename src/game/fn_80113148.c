@@ -14,7 +14,7 @@ extern void fn_80112F14(u32 index);
 extern void *lbl_8029C5D8; /* real, established base of the 0x404-byte-
                              * stride slot-record array (game/
                              * ActorEventFieldOpCluster_8010FAB4.c, game/
-                             * fn_801101C0.c, game/fn_801117B4.c, game/
+                             * fn_801101C0.c, game/AllocAndInitSlotRecord.c, game/
                              * SlotRecordFreeListCluster_80111BEC.c) */
 extern void *lbl_8029C664; /* a sorted-by-+0x8-key singly-linked list of
                              * 0x10-byte nodes (game/

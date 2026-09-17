@@ -7,7 +7,7 @@
 #include "game/Message.h"
 #include "game/game.h"
 #include "game/fn_800AD458.h"
-#include "game/fn_800BDC50.h"
+#include "game/SetVec3.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/AmbientSoundChannel.h"
@@ -108,7 +108,7 @@ extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234,
  * a per-group literal table, then configures 3 identical-shaped 0x90-byte
  * UI panel records (`ctx+0x30`/`+0xC0`/`+0x150`) and a further block of
  * rect/scale floats (`ctx+0xF0..0x1D4`) from shared float constants, resets
- * the viewport (`g_actorManager+0xC`) via `fn_800BDC50`, and configures the
+ * the viewport (`g_actorManager+0xC`) via `SetVec3`, and configures the
  * shared screen-fade overlay (`g_screenFadeOverlay`, via `SetScreenFadeOverlayThresholds`/
  * `SetScreenFadeOverlayEasingType`) plus an ambient sound channel (`MaybeSetAmbientSoundChannel`)
  * for the scorecard's own fade-in.
@@ -395,14 +395,14 @@ void MaybeInitScorecardState(void) {
         void *viewport = ((ActorManager *) actorManager)->primaryWidget;
 
         *(s32 *) ((u8 *) viewport + 0x2F0) = 0;
-        /* fn_800BDC50's real confirmed signature is 4 args (dst,x,y,z) -
-         * see include/game/fn_800BDC50.h. m2c's raw output showed several
+        /* SetVec3's real confirmed signature is 4 args (dst,x,y,z) -
+         * see include/game/SetVec3.h. m2c's raw output showed several
          * extra float values here, but those are leftover live f-regs
          * from the preceding panel-init stfs sequence right above (real
          * disasm confirmed: only r3 is freshly loaded right before this
          * `bl`), not real arguments - same class of artifact documented
          * in game/ResultsState.c's own top comment. */
-        fn_800BDC50(viewport, zeroFloat, lbl_8029E250, lbl_8029E254);
+        SetVec3(viewport, zeroFloat, lbl_8029E250, lbl_8029E254);
         *(f32 *) ((u8 *) viewport + 0xC) = lbl_8029E210;
         *(f32 *) ((u8 *) viewport + 0x10) = zeroFloat;
         *(f32 *) ((u8 *) viewport + 0x14) = zeroFloat;

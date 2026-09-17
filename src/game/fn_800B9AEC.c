@@ -9,7 +9,7 @@ extern u8 *lbl_8029C17C; /* base of the 0xC-byte-stride array, see game/GetIndir
  *
  * First-time decompile of a previously fully-unclaimed gap. The
  * "is loaded" query half of the fn_800B9AEC(slot)/fn_800B9AAC(slot)
- * pair already referenced by game/fn_8000DA6C.c's own comment: returns
+ * pair already referenced by game/DrawIndexedLevelBox.c's own comment: returns
  * whether the `slot`'th array element's own +0x4 field is anything
  * other than the -1 "not yet loaded" sentinel.
  */

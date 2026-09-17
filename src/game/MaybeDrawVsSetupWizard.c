@@ -7,7 +7,7 @@
 #include "game/Message.h"
 #include "game/MaybeDrawVsSetupWizard.h"
 #include "game/fn_8013F0F0.h"
-#include "game/fn_8007E94C.h"
+#include "game/DrawVsSetupWizardItemTrackPanel.h"
 
 
 /* Real 640-entry render-slot-handle array, see game/LevelStateUpdateAttractMode.c's
@@ -130,7 +130,7 @@ static void BindSlotMessageTexture(s32 slotIndex) {
  * shape as game/DrawTiledScrollBackground.c), +0x994 (the "VS SETTINGS"
  * ruleset picker's own 4-way hole-count choice UI, switched on the 2nd
  * counter at +0x34 documented in MaybeUpdateVsSetupWizard.h), +0x9A4
- * (defers entirely to the sibling fn_8007E94C, out of this function's own
+ * (defers entirely to the sibling DrawVsSetupWizardItemTrackPanel, out of this function's own
  * scope), +0x9B4 (the ASSIGN PLAYERS screen's 4 per-player join icons, plus
  * a real-but-observably-dead trailing count loop over +0xB19/+0x34 - kept
  * verbatim from disasm despite having no visible effect), and +0x9C4/
@@ -298,7 +298,7 @@ void MaybeDrawVsSetupWizard(s32 a) {
 
     /* Deferred entirely to the sibling draw function. */
     if (*(f32 *) (w + 0x9a4) < lbl_8029E3C8 && *(f32 *) (w + 0x9a4) > lbl_8029E3CC) {
-        fn_8007E94C(a);
+        DrawVsSetupWizardItemTrackPanel(a);
     }
 
     /* ASSIGN PLAYERS: 4 per-player join icons. */

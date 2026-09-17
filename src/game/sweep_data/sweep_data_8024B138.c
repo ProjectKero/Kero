@@ -1664,14 +1664,14 @@ extern void fn_80033380(void);
 extern void fn_80033378(void);
 extern void fn_800343F8(void);
 extern void fn_800343F0(void);
-extern void fn_8005435C(void);
+extern void DrawWeightBlendedRenderSlot(void);
 extern void fn_800AA834(void);
 extern void Nop_800AA830(void);
 extern void fn_8008C654(void);
 extern void DispatchNodeListByKind(void*, void*);
 extern void fn_800AC740(void);
 extern void fn_800BCF70(void);
-extern void fn_800BF0FC(void);
+extern void DrawScoreboardMessageText(void);
 extern void SetupHubTransitionHintWidget(void);
 extern void UpdateVsArenaSetupState(void);
 
@@ -2873,7 +2873,7 @@ struct {
     (void*)((u8*)fn_800343F0),
     (void*)((u8*)fn_8004D2A0),
     {0x00,0x00,0x00,0x00},
-    (void*)((u8*)fn_8005435C),
+    (void*)((u8*)DrawWeightBlendedRenderSlot),
     {0x00,0x00,0x00,0x00},
     (void*)((u8*)fn_800561B0),
     {0x00,0x00,0x00,0x00},
@@ -2898,7 +2898,7 @@ struct {
 };
 
 /* Real function-pointer dispatch table, confirmed via 4 genuine indirect
-   calls in fn_8008A620 (not yet independently landed/named,
+   calls in DispatchPlayerSubObjectsByKind (not yet independently landed/named,
    0x8008A650-0x8008A6E8-ish): for each of 4 sub-object slots
    (`@+0x68`/`@+0x6C`/likely `@+0x70`/`@+0x74` on a parent object), it reads
    a real `u16 @+0xC` "kind" field from the sub-object, computes
@@ -3396,11 +3396,11 @@ u8 lbl_802500B0[0x10] = {
 };
 
 /* Real function-pointer dispatch table, confirmed via a genuine indirect
-   call in fn_800BDCAC (not yet independently landed/named): a loop
+   call in RunTypeDispatchTableLoop (not yet independently landed/named): a loop
    (0x800BDCE0-0x800BDD04) reads a real `u8 @+0x2F0` "type" byte from an
    object, does `slwi r0,r0,2` (type*4), `lwzx r12, &lbl_802500C0, r0`
    (0x800BDCF0), then `mtctr r12; bctrl` (0x800BDCF4-0x800BDCF8) once per
-   loop iteration. The adjacent fn_800BDD28 (immediately following
+   loop iteration. The adjacent RunPerPlayerTypeDispatchLoop (immediately following
    function, same 0x7C size, also un-landed) references the same table the
    same way. None of the callee functions are independently landed yet, so
    real per-slot names aren't available - kept generic, though the mix of
@@ -3506,18 +3506,18 @@ struct {
     void* p11;
     void* p12;
 } jumptable_80250238 = {
-    (void*)((u8*)fn_800BF0FC + 0x5F0),
-    (void*)((u8*)fn_800BF0FC + 0x5F0),
-    (void*)((u8*)fn_800BF0FC + 0x178),
-    (void*)((u8*)fn_800BF0FC + 0x1BC),
-    (void*)((u8*)fn_800BF0FC + 0x25C),
-    (void*)((u8*)fn_800BF0FC + 0x32C),
-    (void*)((u8*)fn_800BF0FC + 0x3D0),
-    (void*)((u8*)fn_800BF0FC + 0x3D0),
-    (void*)((u8*)fn_800BF0FC + 0x3D0),
-    (void*)((u8*)fn_800BF0FC + 0x474),
-    (void*)((u8*)fn_800BF0FC + 0x50C),
-    (void*)((u8*)fn_800BF0FC + 0x50C)
+    (void*)((u8*)DrawScoreboardMessageText + 0x5F0),
+    (void*)((u8*)DrawScoreboardMessageText + 0x5F0),
+    (void*)((u8*)DrawScoreboardMessageText + 0x178),
+    (void*)((u8*)DrawScoreboardMessageText + 0x1BC),
+    (void*)((u8*)DrawScoreboardMessageText + 0x25C),
+    (void*)((u8*)DrawScoreboardMessageText + 0x32C),
+    (void*)((u8*)DrawScoreboardMessageText + 0x3D0),
+    (void*)((u8*)DrawScoreboardMessageText + 0x3D0),
+    (void*)((u8*)DrawScoreboardMessageText + 0x3D0),
+    (void*)((u8*)DrawScoreboardMessageText + 0x474),
+    (void*)((u8*)DrawScoreboardMessageText + 0x50C),
+    (void*)((u8*)DrawScoreboardMessageText + 0x50C)
 };
 
 struct {
@@ -4096,7 +4096,7 @@ u8 gap_05_8025112C_data[0x4] = {
        file's own confirmed `g_stockedItemTableEnglish` cluster below
        (80251E28/80251EC8/80251F68/80251D88/80251CE8, JP=g_stockedItemTableJapanese)
      - r13-0x7ef0 (g_activeFrogRosterTable) = the 15-frog name/bio table (CONFIRMED
-       2026-09-05 via game/fn_8006B074.c's Attract Mode overlay and
+       2026-09-05 via game/DrawAttractModeThrowMarkerBoard.c's Attract Mode overlay and
        game/MaybeDrawPicwickFrogsTab.c's own FROGS-tab "STOCKED" grid -
        the frog-select roster, user-confirmed against the shipped game)
        (802520F8/80252170/802521E8/80252080/80252008, JP=g_frogRosterTableJapanese)
@@ -4614,7 +4614,7 @@ StockedItemEntry g_stockedItemTableFrench[20] = {
    Arena's per-player frog-select screen - game/UpdateVsArenaSetupState.c's
    own `frogCursor[4]`/`availableFrogMask` fields cycle a per-player frog
    ID with `% 15` arithmetic (that file's own comment), exactly this
-   table's real entry count. Real confirmed accessor: game/fn_8006B074.c's
+   table's real entry count. Real confirmed accessor: game/DrawAttractModeThrowMarkerBoard.c's
    Attract Mode "throw marker board" draw helper reads the
    language-selected copy of this exact table through the .sbss global
    g_activeFrogRosterTable (its `ctx->unkA == 2` case), indexing it `frogId * 8`

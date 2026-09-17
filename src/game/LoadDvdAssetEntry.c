@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/LoadDvdAssetEntry.h"
 #include "game/GameHeap.h"
-#include "game/fn_8012E70C.h"
+#include "game/OpenAndReadDvdAudioStream.h"
 #include "game/InflateBuffer.h"
 
 /**
@@ -15,7 +15,7 @@
  * top-level game-state `init` routines, e.g. game/LevelState.c,
  * game/HubTransitionEntry.c, game/AllocRenderSlotFromKey.c).
  *
- * Loads the raw file via `fn_8012E70C(tableEntry, sizeOut)` (the shared
+ * Loads the raw file via `OpenAndReadDvdAudioStream(tableEntry, sizeOut)` (the shared
  * "open a DVD stream into one of 4 fixed slots and read it entirely into
  * a fresh heap buffer" helper - `tableEntry` is forwarded straight
  * through as its `desc` argument and never itself dereferenced here, a
@@ -54,7 +54,7 @@
  * not chased further.
  */
 void *LoadDvdAssetEntry(void *tableEntry, s32 *sizeOut) {
-    u8 *raw = (u8 *) fn_8012E70C(tableEntry, sizeOut);
+    u8 *raw = (u8 *) OpenAndReadDvdAudioStream(tableEntry, sizeOut);
 
     if (raw != NULL) {
         void *decompressed = NULL;

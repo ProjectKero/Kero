@@ -3,7 +3,7 @@
 #include "game/AmbientSoundChannelState.h"
 #include "game/fn_800A112C.h"
 #include "game/fn_800CD660.h"
-#include "game/fn_8012E70C.h"
+#include "game/OpenAndReadDvdAudioStream.h"
 
 /* RESOLVED 2026-09-04: g_ambientSoundChannelState is a real 8-entry array
  * (see include/game/AmbientSoundChannelState.h for the full derivation).
@@ -20,16 +20,16 @@
  * ID this function reads is unconfirmed. */
 extern u8 lbl_801677F8[0xC0];
 
-/* fn_800CC804's real, confirmed-via-disasm signature is
- * (s32 channelIndex) - see game/fn_800CC804.h (game/LevelStateExit.c has
+/* StopAmbientTrack's real, confirmed-via-disasm signature is
+ * (s32 channelIndex) - see game/StopAmbientTrack.h (game/LevelStateExit.c has
  * the correctly-typed caller). This call site's own `channel` parameter
  * is already sitting in r3, untouched since function entry, at the
  * point of the call - the real arg arrives "for free" via register
  * reuse, verified raw_bytes_match-identical around this call (the
  * function's own remaining diffs are all elsewhere, a lwzu-addressing
  * residual). Real body not yet ported. */
-extern void fn_800CC804(void); /* real body not yet ported */
- /* now landed - see game/fn_8012E70C.c. Confirmed a DVD stream open+full read into a fresh heap buffer; `desc`'s own first field (here `track+1`, i.e. the descriptor's own byte offset 4) is a filename-format-string pointer */
+extern void StopAmbientTrack(void); /* real body not yet ported */
+ /* now landed - see game/OpenAndReadDvdAudioStream.c. Confirmed a DVD stream open+full read into a fresh heap buffer; `desc`'s own first field (here `track+1`, i.e. the descriptor's own byte offset 4) is a filename-format-string pointer */
  /* real body not yet ported - likely registers loaded audio data with the sound engine */
  /* real body not yet ported - likely starts playback */
 
@@ -51,7 +51,7 @@ extern void fn_800CC804(void); /* real body not yet ported */
  * the cache-store, but ground-truth disasm shows retail reads/writes
  * `track[0]` (the same trackId field `fn_800CD660(track[0], ...)` already
  * uses at the end) - `track[1]` (byte offset 4) is a SEPARATE field, the
- * filename-format-string pointer `fn_8012E70C` receives as `track + 1`.
+ * filename-format-string pointer `OpenAndReadDvdAudioStream` receives as `track + 1`.
  * Fixing this closed the field-offset mismatch entirely (every remaining
  * diff is now a plain register-tie-break/relocation-display artifact).
  * Remaining residual: retail folds the cached-trackId read into an
@@ -67,7 +67,7 @@ extern void fn_800CC804(void); /* real body not yet ported */
  * byte-identical output either way; this is a genuinely different
  * addressing-mode class (update-form lwzu selection, not indexed
  * lwzx/stwx), that fix doesn't apply here. Not chased further. Several
- * sub-calls (fn_8012E70C/fn_800A112C/fn_800CD660/fn_800CC804) aren't
+ * sub-calls (OpenAndReadDvdAudioStream/fn_800A112C/fn_800CD660/StopAmbientTrack) aren't
  * landed themselves yet.
  */
 s32 MaybePlayAmbientTrack(s32 channel, s32 trackIndex) {
@@ -81,20 +81,20 @@ s32 MaybePlayAmbientTrack(s32 channel, s32 trackIndex) {
         return -1;
     }
 
-    fn_800CC804();
+    StopAmbientTrack();
     chanState->loadedTrackId = track[0];
 
-    /* scratch is never passed into fn_8012E70C or read again, but the free
+    /* scratch is never passed into OpenAndReadDvdAudioStream or read again, but the free
      * happens AFTER the call, not before it - so this isn't a preflight
      * capacity check (that would free before calling). The 4MB stays
-     * reserved for the whole load, which means fn_8012E70C is consuming
+     * reserved for the whole load, which means OpenAndReadDvdAudioStream is consuming
      * that headroom some other way than through this pointer - most likely
      * it queries the heap's own current free space/high-water mark
      * internally and streams into memory this reservation guarantees is
      * available, rather than receiving an explicit buffer arg. Not
-     * confirmed - fn_8012E70C's body isn't ported yet. */
+     * confirmed - OpenAndReadDvdAudioStream's body isn't ported yet. */
     scratch = GameHeapAlloc(0x400000);
-    handle = (u32) fn_8012E70C(track + 1, &loadedSize);
+    handle = (u32) OpenAndReadDvdAudioStream(track + 1, &loadedSize);
     GameHeapFree(scratch);
 
     if (handle != 0) {

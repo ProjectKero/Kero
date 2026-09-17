@@ -62,7 +62,7 @@ extern void MaybeUpdateCourseSelectHintMenu(void);
 extern void MaybeUpdateCourseSelectIdle(void);
 extern void fn_800478EC(void);
 extern void fn_8004ADBC(void);
-extern void fn_8004C3F4(void);
+extern void DispatchChampionBallMarker(void);
 extern u8 lbl_801436D0[];
 extern u8 lbl_801436DC[];
 extern u8 lbl_801436E8[];
@@ -1686,15 +1686,15 @@ u32 lbl_80168888[7] = {
 };
 
 void *jumptable_801688A4[9] = {
-    (void*)((u8*)fn_8004C3F4 + 0x114),
-    (void*)((u8*)fn_8004C3F4 + 0x3a0),
-    (void*)((u8*)fn_8004C3F4 + 0x3d4),
-    (void*)((u8*)fn_8004C3F4 + 0x45c),
-    (void*)((u8*)fn_8004C3F4 + 0x51c),
-    (void*)((u8*)fn_8004C3F4 + 0x68c),
-    (void*)((u8*)fn_8004C3F4 + 0x6c4),
-    (void*)((u8*)fn_8004C3F4 + 0x5c),
-    (void*)((u8*)fn_8004C3F4 + 0xe4),
+    (void*)((u8*)DispatchChampionBallMarker + 0x114),
+    (void*)((u8*)DispatchChampionBallMarker + 0x3a0),
+    (void*)((u8*)DispatchChampionBallMarker + 0x3d4),
+    (void*)((u8*)DispatchChampionBallMarker + 0x45c),
+    (void*)((u8*)DispatchChampionBallMarker + 0x51c),
+    (void*)((u8*)DispatchChampionBallMarker + 0x68c),
+    (void*)((u8*)DispatchChampionBallMarker + 0x6c4),
+    (void*)((u8*)DispatchChampionBallMarker + 0x5c),
+    (void*)((u8*)DispatchChampionBallMarker + 0xe4),
 };
 
 u32 lbl_801688C8[4] = {

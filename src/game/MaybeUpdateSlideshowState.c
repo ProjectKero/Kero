@@ -16,7 +16,7 @@ extern void fn_8013F0F0(u8 *fadeState); /* g_fadeState's own draw function, Draw
 typedef s32 (*SlideshowSubStateFunc)(void *ctx, PadSlot *pad);
 extern SlideshowSubStateFunc lbl_8016D680[6]; /* real sub-state dispatch table, indexed by the state blob's own +0 byte */
 extern void fn_800BB594(void *arg); /* still-undecompiled */
-extern void fn_800BC998(void *arg); /* still-undecompiled */
+extern void UpdateActivePadTriggerPopupRecords(void *arg); /* still-undecompiled */
 extern void fn_800BEC88(void *ctx); /* still-undecompiled */
 extern void fn_80081D94(void *ctx); /* still-undecompiled */
 extern void Thunk_800BEC64(void); /* still-undecompiled */
@@ -35,7 +35,7 @@ extern void Thunk_800BEC64(void); /* still-undecompiled */
  * iteration only, and dispatches through a real 6-entry function-pointer
  * table (lbl_8016D680, indexed by the blob's own +0 sub-state byte) -
  * on a real state change, updates +0/+1/+2 (new/old state + a reset
- * byte) and calls fn_800BB594/fn_800BC998 with a field forwarded from
+ * byte) and calls fn_800BB594/UpdateActivePadTriggerPopupRecords with a field forwarded from
  * g_padStatus's own struct. Advances the shared g_screenFadeOverlay/
  * g_fadeState fade timers (AdvanceScreenFadeOverlay/
  * MaybeUpdateFadeState, both already-landed) once per iteration.
@@ -51,7 +51,7 @@ extern void Thunk_800BEC64(void); /* still-undecompiled */
  * and conditionally calls Thunk_800BEC64 via the same +0x18 field.
  *
  * NonMatching: every confirmed-named callee/global/branch matches disasm
- * exactly; fn_800BB594/fn_800BC998/fn_800BEC88/fn_80081D94/fn_800BB32C/
+ * exactly; fn_800BB594/UpdateActivePadTriggerPopupRecords/fn_800BEC88/fn_80081D94/fn_800BB32C/
  * fn_800BC8B8/Thunk_800BEC64 and the sub-state table's own callee bodies
  * are still opaque externs (same class of gap this project already
  * accepts for adjacent state-machine clusters) - not chased further.
@@ -83,7 +83,7 @@ void MaybeUpdateSlideshowState(s32 elapsedFrames) {
         }
 
         fn_800BB594((u8 *) g_padStatus + 8);
-        fn_800BC998((u8 *) g_padStatus + 8);
+        UpdateActivePadTriggerPopupRecords((u8 *) g_padStatus + 8);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);

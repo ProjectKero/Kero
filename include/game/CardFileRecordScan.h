@@ -8,7 +8,7 @@
  * indexes over - see game/CardFileRecordScan.c's own top comment for
  * the full field-by-field derivation. Confirmed size 0x5B40 (the same
  * stride game/CardWorkerThread.c's opcode-5 DELETE case, game/
- * fn_8009E0C4.c/game/fn_8009E96C.c's save-magic scans, and game/
+ * fn_8009E0C4.c/game/ValidateSaveRecordMagicChecksum.c's save-magic scans, and game/
  * UpdateCardBootLoad.c's own boot-time RibbitKing-save search all use). */
 typedef struct CardFileRecord {
     u8 iconData[0x5A00];  /* +0x0000: banner+icon raw pixel/palette bytes read directly off the card, from

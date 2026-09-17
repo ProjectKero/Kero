@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_800BAFC4.h"
+#include "game/ToggleRecordFlagAndTeardown.h"
 #include "game/fn_80134AE8.h"
 
 /**
@@ -8,14 +8,14 @@
  * @note Match: 100%
  *
  * If `ownerPtr[flag]`'s own `+0x4D8` pointer field is non-NULL, calls
- * fn_800BAFC4 on it and clears the field.
+ * ToggleRecordFlagAndTeardown on it and clears the field.
  */
 void fn_80134AE8(void *ownerPtr, s32 flag) {
     u8 *entry = (u8 *) ownerPtr + flag * 4;
     void *field = *(void **) (entry + 0x4D8);
 
     if (field != NULL) {
-        fn_800BAFC4(field);
+        ToggleRecordFlagAndTeardown(field);
         *(void **) (entry + 0x4D8) = NULL;
     }
 }

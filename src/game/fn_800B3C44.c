@@ -23,7 +23,7 @@ typedef struct {
 } TableEntry8;
 
 /* delta = a - b (paired-single, x/y then z/pad - same idiom as
- * fn_800B44E8.c's own MaybeComputeDeltaXZ). Register load order matches
+ * ResolveCircleOverlapXZ.c's own MaybeComputeDeltaXZ). Register load order matches
  * retail's own inlined sequence exactly (f3/f1 for the xy pair, f2/f0
  * for the z pair). */
 static void MaybeComputeDelta(register f32 *dst, register void *a, register void *b) {

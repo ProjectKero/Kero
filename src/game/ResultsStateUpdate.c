@@ -5,13 +5,13 @@
 #include "game/AccumulateOptionalFloat.h"
 #include "game/fn_800A1E9C.h"
 #include "game/SetupHubTransitionHintWidget.h"
-#include "game/fn_800BC618.h"
+#include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/fn_800BB594.h"
-#include "game/fn_800BC998.h"
+#include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/UpdateFadeState.h"
 #include "game/RenderPipelineState.h"
-#include "game/fn_800ACD78.h"
+#include "game/DrawChampionActorManagerFrame.h"
 #include "game/fn_800BB32C.h"
 #include "game/fn_800BC8B8.h"
 #include "game/fn_8013F0F0.h"
@@ -64,20 +64,20 @@ extern f32 lbl_8029E010;      /* this state's own per-frame delta-time, same rol
  * `ctx[1]=oldState`/`ctx[0]=newState` and clears `ctx[2]`/`ctx+0x13E4`
  * (an "just changed substate" reset, same shape as every other per-mode
  * dispatch table in this project). Ticks a "focus overlay" widget in/out
- * via `SetupHubTransitionHintWidget`/`fn_800BC618` gated on `ctx+0x13E4`'s own flag byte,
+ * via `SetupHubTransitionHintWidget`/`ReleasePadTriggerPopupRecord` gated on `ctx+0x13E4`'s own flag byte,
  * accumulates elapsed time into each of the (up to 4) per-player
  * `ScaleRecord*` widgets at `ctx+0x13BC..0x13C8` (see
  * `game/ConditionalHeapFree2.c`'s own `AllocScaleRecord`) while
  * `fn_800A1E6C`/`fn_800A1E9C` say that widget is both active and not yet
  * finished, then ticks the results screen's own sound-source handle
  * (`ctx+0x13CC`) and its port-0 "newly pressed" input handlers
- * (`fn_800BB594`/`fn_800BC998`, passed 0 instead of the real `trg` bits
+ * (`fn_800BB594`/`UpdateActivePadTriggerPopupRecords`, passed 0 instead of the real `trg` bits
  * while `ctx+0x13E4` is set - i.e. input is swallowed while the substate
  * transition/overlay flag is active) plus the 2 shared fade structs
  * (`g_screenFadeOverlay`/`g_fadeState`).
  *
  * After the tick loop: resets/re-applies the shared text-window and
- * render-state machinery (`MaybeResetTextWindows`/`fn_800ACD78`/
+ * render-state machinery (`MaybeResetTextWindows`/`DrawChampionActorManagerFrame`/
  * `MaybeSetTextRenderState`), a further pair of per-context/per-sound-
  * source ticks (`fn_8006F0D4`/`fn_8008A920`), 2 more generic UI ticks
  * (`fn_800BB32C`/`fn_800BC8B8`), and one-shot "finished" callbacks for the
@@ -134,7 +134,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
                 *(void **) (ctx + 0x14) = SetupHubTransitionHintWidget(5, -1, *(u32 *) (ctx + 0x8C));
             }
         } else if (*(u32 *) (ctx + 0x14) != 0) {
-            fn_800BC618(*(void **) (ctx + 0x14));
+            ReleasePadTriggerPopupRecord(*(void **) (ctx + 0x14));
             *(void **) (ctx + 0x14) = NULL;
         }
 
@@ -149,7 +149,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
 
         trg = (*(PadSlot **) (ctx + 0x70))->trg;
         fn_800BB594(trg, lbl_8029E010);
-        fn_800BC998(ctx[0x13E4] != 0 ? 0U : trg, lbl_8029E010);
+        UpdateActivePadTriggerPopupRecords(ctx[0x13E4] != 0 ? 0U : trg, lbl_8029E010);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029E010);
@@ -160,7 +160,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
     }
 
     MaybeResetTextWindows();
-    fn_800ACD78((s32) g_actorManager);
+    DrawChampionActorManagerFrame((s32) g_actorManager);
     MaybeSetTextRenderState();
     fn_8006F0D4(ctx);
     fn_8008A920(*(s32 *) (ctx + 0x13CC));

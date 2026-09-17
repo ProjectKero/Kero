@@ -77,7 +77,7 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  * uses for this identical shared record layout, so widened accordingly.
  * The type-2 (sphere) case's squared-distance math is real Gekko paired-
  * single SIMD (`ps_sub`/`ps_mul`/`ps_madd`/`ps_sum0`, same idiom as
- * game/ComputeDistanceHelpers.c/game/fn_800B44E8.c) - m2c can't decode
+ * game/ComputeDistanceHelpers.c/game/ResolveCircleOverlapXZ.c) - m2c can't decode
  * it, hand-transcribed from ground-truth disasm as an inline asm block.
  * Still NonMatching: TestSegmentVsFaceNode is unlanded, so full byte-
  * match isn't attempted; the remaining ~115 real diffs are register/
@@ -191,7 +191,7 @@ s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
         void *shapeData = *(void **) (shapeEntry + 8);
         /* Real Gekko paired-single squared-distance idiom (same ps_sub/
          * ps_mul/ps_madd/ps_sum0 shape as game/ComputeDistanceHelpers.c/
-         * game/fn_800B44E8.c) - `n->pos` vs `record`'s own copy of `pos`
+         * game/ResolveCircleOverlapXZ.c) - `n->pos` vs `record`'s own copy of `pos`
          * at +0x34 (not `pos` directly - matches this cluster's usual
          * "read through the shared record buffer" convention). m2c can't
          * decode paired-single, hand-transcribed from ground-truth disasm. */

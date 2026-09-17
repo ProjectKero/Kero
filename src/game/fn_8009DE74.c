@@ -2,8 +2,8 @@
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/fn_8009D334.h"
-#include "game/fn_800BC10C.h"
-#include "game/fn_800BC618.h"
+#include "game/AccessBitfieldFlagRecord.h"
+#include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/MaybeShowSaveScreenMessage.h"
 #include "game/fn_80099F2C.h"
 
@@ -19,9 +19,9 @@
  * `(state, pad, dt)` - `pad`/`dt` unused here). One-time init calling
  * `MaybeShowSaveScreenMessage(state, 0xF)` / `fn_80099F2C(0x1B3, 0x154, 0)`,
  * then polls `fn_8009D334(state, 0)` (case 3 additionally sets +0x72),
- * then `fn_800BC10C` (translating its poll result to 0xB/0/-1), and on
+ * then `AccessBitfieldFlagRecord` (translating its poll result to 0xB/0/-1), and on
  * completion sets bit 4 of `state->0x10`'s own +0x20 field and closes
- * via `fn_800BC618`.
+ * via `ReleasePadTriggerPopupRecord`.
  */
 s32 fn_8009DE74(void *state, PadSlot *pad, f32 dt) {
     s32 result;
@@ -48,7 +48,7 @@ s32 fn_8009DE74(void *state, PadSlot *pad, f32 dt) {
         break;
     }
 
-    if (result == -1 && fn_800BC10C(*(void **) ((u8 *) state + 0x14), &pollResult) != 0) {
+    if (result == -1 && AccessBitfieldFlagRecord(*(void **) ((u8 *) state + 0x14), &pollResult) != 0) {
         if (pollResult == 0) {
             result = 0xB;
         } else {
@@ -60,7 +60,7 @@ s32 fn_8009DE74(void *state, PadSlot *pad, f32 dt) {
     if (result != -1) {
         void *rec = *(void **) ((u8 *) state + 0x10);
         *(u16 *) ((u8 *) rec + 0x20) |= 4;
-        fn_800BC618(*(void **) ((u8 *) state + 0x14));
+        ReleasePadTriggerPopupRecord(*(void **) ((u8 *) state + 0x14));
         *(s32 *) ((u8 *) state + 0x14) = 0;
     }
 

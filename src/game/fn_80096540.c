@@ -5,10 +5,10 @@
 #include "game/fn_80141044.h"
 #include "game/FreeIndexedElementArray.h"
 #include "game/sweep/fn_80010130.h"
-#include "game/fn_8001013C.h"
+#include "game/InitAspectRatioStructAndPlaySound.h"
 #include "game/fn_800BDAA8.h"
 
-/* Real 2-arg (dst, src) signature confirmed via game/fn_8001013C.c's own
+/* Real 2-arg (dst, src) signature confirmed via game/InitAspectRatioStructAndPlaySound.c's own
  * definition - m2c's own 3-arg guess at this call site wrongly kept a
  * live-but-dead 3rd register (the per-player record pointer, only
  * actually used for the immediately-preceding `->0x58` field read just
@@ -18,7 +18,7 @@ extern u8 lbl_8029BD80;    /* tick counter for NewGameSetup's own multi-tick seq
 extern s16 lbl_8029C15C[6]; /* pre-shuffled course-table index buffer - see game/NewGameSetup.c's own extern comment */
 extern u8 lbl_8016E850[40 * 0x2C]; /* the SAME 40-entry course table game/NewGameSetup.c reads - see that file's own extern comment */
 
-extern f32 lbl_8029E9F4; /* 1.0f, see game/fn_800966BC.c's own extern comment */
+extern f32 lbl_8029E9F4; /* 1.0f, see game/SetupAimTurnState.c's own extern comment */
 extern f32 lbl_8029EA44;
 extern f32 lbl_8029EA70;
 extern f32 lbl_8029EA74;
@@ -30,15 +30,15 @@ extern f32 lbl_8029EA74;
  *
  * `lbl_8016E77C[2]` - Attract Mode's own dispatch-table slot 2, called as
  * `(ctx, pad, dt)` like every sibling entry (`dt` unused here, matching
- * `game/fn_80095B94.c`'s own dead-3rd-arg shape). Real structure:
+ * `game/UpdateAttractModeRetryPhase.c`'s own dead-3rd-arg shape). Real structure:
  *
  * On the first call for this sub-state (`ctx->2 == 0`), sets up the same
- * aim-preview render state as game/fn_800966BC.c's own first-frame block
+ * aim-preview render state as game/SetupAimTurnState.c's own first-frame block
  * (`fn_800ABF8C`/`fn_800BDAA8`), sets a flag bit on `ctx->4`, frees and
  * clears `ctx->378` if allocated (`MaybeFreeIndexedElementArray`), copies
  * the active player's own `+0x58` field into `ctx->470`, forwards
- * `ctx->460`/`ctx->300` to `fn_8001013C` (the already-landed "aspect-ratio
- * struct init + UI sound" helper, game/fn_8001013C.c), and seeds
+ * `ctx->460`/`ctx->300` to `InitAspectRatioStructAndPlaySound` (the already-landed "aspect-ratio
+ * struct init + UI sound" helper, game/InitAspectRatioStructAndPlaySound.c), and seeds
  * `ctx->710` from an oscillator (`fn_80141044`) scaled/offset by
  * `lbl_8029EA44`/`lbl_8029EA70`.
  *
@@ -88,7 +88,7 @@ s32 fn_80096540(void *ctx_, PadSlot *pad, f32 dt) {
             *(f32 *) (ctx + 0x470) = *(f32 *) (player + 0x58);
         }
 
-        fn_8001013C(ctx + 0x460, ctx + 0x300);
+        InitAspectRatioStructAndPlaySound(ctx + 0x460, ctx + 0x300);
         *(f32 *) (ctx + 0x710) = (lbl_8029EA44 * fn_80141044()) + lbl_8029EA70;
         ctx[2] = (u8) (ctx[2] + 1);
     }

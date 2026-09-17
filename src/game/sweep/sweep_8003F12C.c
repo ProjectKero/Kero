@@ -16,7 +16,7 @@
  * see src/MSL/qsort.c - true 100%), confirming this function's exact
  * signature: `s32(*)(s32,s32)` taking two raw element addresses. Same
  * qsort() helper also confirmed called by sibling comparator
- * fn_800850D0 (sweep_800850D0.c). */
+ * CompareLevelTransitionParamRecords (sweep_800850D0.c). */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 

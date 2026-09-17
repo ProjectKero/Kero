@@ -12,7 +12,7 @@
  * fn_800BC6D0 config-build + per-language/per-slot table lookups
  * (same lbl_80169FF8 6x8-byte table as fn_8009BC80/fn_8009B8C4's own
  * case 0), then a CARDProbeEx (2026-09-10: real name, was fn_800E66A8)
- * /fn_800BC10C completion poll identical in
+ * /AccessBitfieldFlagRecord completion poll identical in
  * shape to those same sibling entries' own case 1 - this poll's "confirm
  * erase" branch clears the selected slot's own "KD" magic bit in
  * g_saveDataBuffer (the same 4-slot save-data buffer sweep_8009C960.c/
@@ -94,12 +94,12 @@
 s32 MaybeGetLanguage(void);
 M2C_UNK MaybeStoreDualSlotValue(void *, s32);
 M2C_UNK fn_800BA768(void *);
-s32 fn_800BC10C(void *, s32 *);
+s32 AccessBitfieldFlagRecord(void *, s32 *);
 M2C_UNK fn_800BC148(void *, s32, s32, s32);
 M2C_UNK fn_800BC158(void *, s32, s32, s32);
 M2C_UNK fn_800BC53C(void *, s32, s32, s32);
 M2C_UNK fn_800BC59C(void *, void *, s32, s32);
-M2C_UNK fn_800BC618(void *);
+M2C_UNK ReleasePadTriggerPopupRecord(void *);
 void *fn_800BC6D0(void *, s32, void *);
 extern void *lbl_80169B4C[6];
 extern s32 lbl_80169FF8[12];
@@ -173,7 +173,7 @@ s32 fn_8009B638(void *arg0) {
     if ((var_r3 != 1) && (var_r3 != 0)) {
         var_r29 = 0;
     }
-    if ((var_r29 == -1) && (fn_800BC10C(M2C_FIELD(arg0, void **, 0x14), &sp10) != 0)) {
+    if ((var_r29 == -1) && (AccessBitfieldFlagRecord(M2C_FIELD(arg0, void **, 0x14), &sp10) != 0)) {
         if (sp10 == 0) {
             temp_r4_2 = M2C_FIELD(arg0, u8 *, 3);
             var_r29 = 0xD;
@@ -186,7 +186,7 @@ s32 fn_8009B638(void *arg0) {
     if (var_r29 != -1) {
         temp_r3_3 = M2C_FIELD(arg0, void **, 0x10);
         M2C_FIELD(temp_r3_3, u16 *, 0x20) = M2C_FIELD(temp_r3_3, u16 *, 0x20) | 4;
-        fn_800BC618(M2C_FIELD(arg0, void **, 0x14));
+        ReleasePadTriggerPopupRecord(M2C_FIELD(arg0, void **, 0x14));
         M2C_FIELD(arg0, void **, 0x14) = NULL;
     }
     return var_r29;

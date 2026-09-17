@@ -44,7 +44,7 @@ extern s32 MaybeGetLanguage(void);
  * into the table subscript, not stored in its own `lang` local first -
  * assigning it to a local first produces a logically-identical but
  * byte-different `add+lwz -4` pointer-arithmetic shape instead of retail's
- * `subi+lwzx`, confirmed via decomp-permuter (fn_8009E96C.c/fn_8009E0C4.c
+ * `subi+lwzx`, confirmed via decomp-permuter (ValidateSaveRecordMagicChecksum.c/fn_8009E0C4.c
  * document the same register-tie CLASS for this table but haven't yet had
  * this specific fix re-applied).
  */

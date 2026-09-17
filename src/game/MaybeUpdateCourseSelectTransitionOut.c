@@ -4,14 +4,14 @@
 #include "game/GameSystem.h"
 #include "game/GameState.h"
 #include "game/sweep_8013F710.h"
-#include "game/fn_8013F718.h"
+#include "game/InitSmoothedRumbleValue.h"
 #include "game/FadeState.h"
 
-extern f32 lbl_8029D380; /* fade rate/duration constant, real value TBD - passed to fn_8013F718 */
+extern f32 lbl_8029D380; /* fade rate/duration constant, real value TBD - passed to InitSmoothedRumbleValue */
 extern f32 lbl_8029D390; /* 0.0 */
-extern f32 lbl_8029D3E0; /* fade target constant, real value TBD - passed to fn_8013F718 */
+extern f32 lbl_8029D3E0; /* fade target constant, real value TBD - passed to InitSmoothedRumbleValue */
 
-/* already-headered (game/fn_8013F718.h) but with generic arg names - this call site confirms `ctx=g_fadeState`, `mode=2` (a fade-start variant distinct from game/ActorEventHandlerCluster_80029FFC.c's own `MaybeStartFadeOut`-style single-arg use elsewhere) */
+/* already-headered (game/InitSmoothedRumbleValue.h) but with generic arg names - this call site confirms `ctx=g_fadeState`, `mode=2` (a fade-start variant distinct from game/ActorEventHandlerCluster_80029FFC.c's own `MaybeStartFadeOut`-style single-arg use elsewhere) */
 
 /**
  * @note Address: 0x80045E18
@@ -23,7 +23,7 @@ extern f32 lbl_8029D3E0; /* fade target constant, real value TBD - passed to fn_
  * hint-menu family (game/MaybeUpdateCourseSelectHintMenu.c and its 2
  * siblings): one-time phase-entry setup starts the shared fade-state struct
  * (`g_fadeState`, same global CharacterSelectState/HubTransitionUpdate/etc
- * all share) via `fn_8013F718(g_fadeState, 2, ...)` then
+ * all share) via `InitSmoothedRumbleValue(g_fadeState, 2, ...)` then
  * `fn_8013F710(g_fadeState, 1)`.
  *
  * Every frame, polls the fade-state struct's own progress (`+4 >= +8`, the same
@@ -65,7 +65,7 @@ extern f32 lbl_8029D3E0; /* fade target constant, real value TBD - passed to fn_
  * a separate cast); (3) hoisting the twice-used `lbl_8029D390` argument
  * into an explicit `f32 zero` local declared BEFORE `state->phaseEntered
  * = 1` reproduced retail's real early `lfs` scheduling for it. Sole
- * remaining residual: the fn_8013F718 call's `ctx` pointer
+ * remaining residual: the InitSmoothedRumbleValue call's `ctx` pointer
  * materialization (`addi r3,...@l`) and `mode` (`li r4,2`) load LAST
  * (immediately before the call) in retail, but earlier (interleaved with
  * the `phaseEntered` store) here - tried hoisting all 3 float args to
@@ -76,7 +76,7 @@ s32 MaybeUpdateCourseSelectTransitionOut(CourseSelectState *state, PadSlot *pad,
     if (state->phaseEntered == 0) {
         f32 zero = lbl_8029D390;
         state->phaseEntered = 1;
-        fn_8013F718(&g_fadeState, 2, lbl_8029D380, zero, zero, lbl_8029D3E0);
+        InitSmoothedRumbleValue(&g_fadeState, 2, lbl_8029D380, zero, zero, lbl_8029D3E0);
         fn_8013F710((s8 *) &g_fadeState, 1);
     }
 

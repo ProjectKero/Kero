@@ -5,8 +5,8 @@
 #include "game/GameSystem.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/SetupHubTransitionHintWidget.h"
-#include "game/fn_800BC10C.h"
-#include "game/fn_800BC618.h"
+#include "game/AccessBitfieldFlagRecord.h"
+#include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/fn_80134D70.h"
 #include "game/ResolvedCourseHandle.h"
@@ -60,8 +60,8 @@ s32 MaybeUpdateCourseSelectHintSubmenu(CourseSelectState *state, PadSlot *pad, f
 
     fn_80010F90(state->field0x1C, 0, 0, actorFieldC);
 
-    if (fn_800BC10C(state->activePopupWidget, &result) != 0) {
-        fn_800BC618(state->activePopupWidget);
+    if (AccessBitfieldFlagRecord(state->activePopupWidget, &result) != 0) {
+        ReleasePadTriggerPopupRecord(state->activePopupWidget);
         state->activePopupWidget = NULL;
         ClearPadSlotFlags(1);
 

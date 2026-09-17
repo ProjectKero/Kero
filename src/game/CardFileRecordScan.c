@@ -246,7 +246,7 @@ s32 MaybeWriteCardFileByName(s32 channel, CARDStat *fileStat, void *data) {
  * `channel`, keeping only entries that match the current disc's own
  * DVDGetCurrentDiskID() game/company ID. `data` becomes the new
  * g_cardWorkerState.records backing buffer directly (real callers -
- * game/fn_8009EBB4.c, game/sweep/sweep_8009CCE8.c - pass their own
+ * game/UpdateSaveCardWritePhase.c, game/sweep/sweep_8009CCE8.c - pass their own
  * embedded CARD_MAX_FILE-sized array, `state+0x520`); passing NULL just
  * clears the cache without scanning.
  *

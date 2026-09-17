@@ -37,9 +37,9 @@
  * value table. Real per-entry MEANING (what each pointer's target struct
  * represents) still isn't independently confirmed - LoadDvdAssetEntry
  * (was fn_800A1044) itself never dereferences the pointer it's given
- * directly; it just forwards it unread to fn_8012E70C as that function's
+ * directly; it just forwards it unread to OpenAndReadDvdAudioStream as that function's
  * own `desc` argument (which DOES dereference it, one level down, to
- * build a filename - see game/LoadDvdAssetEntry.c and game/fn_8012E70C.c),
+ * build a filename - see game/LoadDvdAssetEntry.c and game/OpenAndReadDvdAudioStream.c),
  * so this table's own per-entry layout still isn't pinned down by this
  * call alone. */
 extern s32 lbl_80167518[7];

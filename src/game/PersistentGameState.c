@@ -71,7 +71,7 @@ u8 lbl_8028D4A0[0x50];
 u8 lbl_8028D4F0[0x400];
 u8 lbl_8028D8F0[0x300];
 u8 lbl_8028DBF0[0x700];
-u32 lbl_8028E2F0[0x80];  /* real 2D bitmask table, flat-indexed as [note*16 + bank] (8 notes x 16 banks) - see game/fn_8011B4AC.c's own top comment */
+u32 lbl_8028E2F0[0x80];  /* real 2D bitmask table, flat-indexed as [note*16 + bank] (8 notes x 16 banks) - see game/OrBitsIntoNoteBankTable.c's own top comment */
 u8 lbl_8028E4F0[0x4300];
 u8 lbl_802927F0[8][0x10]; /* real 8-channel x 0x10-byte-stride table - see dsp/fn_8011BFE4.c's own top comment */
 u8 lbl_80292870[0x2180];
@@ -80,14 +80,14 @@ u8 lbl_80294A30[8][0x10]; /* real 8-channel x 0x10-byte-stride table, same shape
 u8 lbl_80294AB0[0x40];
 u8 lbl_80294AF0[0x284];
 u8 lbl_80294D74[0x284];
-u8 lbl_80294FF8[0x408]; /* real 0x10-byte-stride table (64 entries = 0x400 of this 0x408 total, trailing 8 bytes unconfirmed) indexed by (u8)index - see game/fn_8011ECD4.c's own top comment */
+u8 lbl_80294FF8[0x408]; /* real 0x10-byte-stride table (64 entries = 0x400 of this 0x408 total, trailing 8 bytes unconfirmed) indexed by (u8)index - see game/LookupOptionalOutParamTable.c's own top comment */
 u8 lbl_80295400[0x60];
 u8 lbl_80295460[0x2000];
 u8 lbl_80297460[0x118];
 u8 lbl_80297578[0x18];
 OSMutex g_gameHeapMutex;
 u8 lbl_802975A8[0x18];
-Mtx44 lbl_802975C0[64]; /* CONFIRMED via game/fn_8012B604.c's own boneIndex*0x40 stride (0x40 = sizeof(Mtx44)) - 64 bone matrices, same TransformPoints-style 8-psq_l/16-float row layout. 0x1000/0x40 = 64 entries exactly. */
+Mtx44 lbl_802975C0[64]; /* CONFIRMED via game/BlendVertexSkinningWeights.c's own boneIndex*0x40 stride (0x40 = sizeof(Mtx44)) - 64 bone matrices, same TransformPoints-style 8-psq_l/16-float row layout. 0x1000/0x40 = 64 entries exactly. */
 u8 lbl_802985C0[0x2180];
 PadSlot PadSlotTable[4];
 u8 lbl_8029A810[0x1420];

@@ -3,7 +3,7 @@
 #include <string.h>
 #include "game/GameHeap.h"
 #include "game/RenderEngine.h"
-#include "game/fn_8012D2B4.h"
+#include "game/SetupActorFogCurveParams.h"
 #include "game/SetVec3Fields.h"
 #include "game/ActorManager.h"
 #include "game/ActorManagerViewportWidgetHelpers.h"
@@ -122,7 +122,7 @@ extern f32 lbl_8029ED14;
  *   +0x4C   MaybeAllocCountedWordArray(0x200)      fn_8012A53C
  *   +0x50   fn_8012D754(0x200)                     fn_8012D744
  *   +0x54   MaybeAllocCounted64ByteArray(0x200)    fn_8012DC34
- *   +0x58   MaybeAllocCountedArray(0x40)           fn_800A636C
+ *   +0x58   MaybeAllocCountedArray(0x40)           ZeroSubObjectField4
  *   +0x5C   MaybeAllocStreamBuffer()                (no release counterpart found)
  *   +0x60   MaybeAllocCounted48ByteArray(0x80)     fn_8013BA7C
  *   +0x64   fn_800AE208(0x40)                      MaybeResetIndexedArraySlot
@@ -240,7 +240,7 @@ ActorManager *InitActorManager(void) {
         fn_8012D48C(sub, 0, 0x00FFFFFF, lbl_8029ECF8, lbl_8029ECFC);
         fn_8012D284(sub);
         fn_8012D274((f32 *) sub, lbl_8029ECE4, lbl_8029ECE4, lbl_8029ED00);
-        fn_8012D2B4(sub);
+        SetupActorFogCurveParams(sub);
         fn_8012CEC0(sub, sub, lbl_8014C9D0, lbl_8014C9DC);
         fn_8012D1A0(sub, (u8 *) sub + 0x90);
         fn_800BDA6C(sub);

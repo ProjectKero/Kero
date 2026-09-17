@@ -70,7 +70,7 @@ extern f32 lbl_8029FD38;       /* .sdata2:0x8029FD38 */
  * M2C_ERROR (unrecognized Gekko paired-single opcodes: ps_add/ps_sub/
  * ps_mul/ps_madd/ps_nmsub/ps_msub/ps_merge00/01/10/11, psq_l/psq_st/
  * psq_stu), the same class of "irreducible to plain C" function as
- * game/fn_8004E574.c/game/fn_8003E8FC.c but far larger (1698 real
+ * game/DrawChampionTrailMarkerDecal.c/game/DrawChampionAimRibbon.c but far larger (1698 real
  * instructions, vs ~330 there) and with paired-single register state
  * (f6/f7 and others) genuinely carried across `bdnz`-looped branches
  * rather than confined to independent per-iteration blocks - ported as

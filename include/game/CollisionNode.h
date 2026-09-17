@@ -12,7 +12,7 @@
  * services two roles this cluster's own functions exercise:
  *
  *  (a) tree-traversal node - walked by the octree range query
- *      (QueryCollisionTreeRange) and the AABB-merge walk (fn_800B21B4, just outside
+ *      (QueryCollisionTreeRange) and the AABB-merge walk (MergeAabbTreeRecursive, just outside
  *      this cluster's own scope) via `next`/`child`/`treeState`.
  *  (b) leaf "shape" descriptor - tested by every point/sweep-vs-node
  *      function in this cluster via `flags`/`shapeIndex`/the AABB
@@ -25,7 +25,7 @@
  * game-specific struct), matching this project's "Maybe"-naming
  * standard for descriptive-but-unproven names.
  *
- * NOTE on a real apparent conflict: fn_800B21B4.c/fn_8012C5C4.c (just
+ * NOTE on a real apparent conflict: MergeAabbTreeRecursive.c/fn_8012C5C4.c (just
  * outside this cluster's own assigned scope) label the extentMin/
  * extentMax pair the OPPOSITE way (calling +0x20 "max" and +0x2c "min")
  * from the convention used below. The convention below (min=+0x20...,
@@ -50,7 +50,7 @@ typedef struct CollisionNode {
                                   * TestVerticalProbeVsCollisionNode/ResolveSweepVsCapsuleNode/TestPointWithinScaledRadiusOfAabb/TestSphereVsOrientedBoxNode/TestPointVsCollisionNode/
                                   * TestPointInsideConvexFaceRegion all confirm this same table/index convention */
     /* +0x16 */ u8 treeState; /* octree/BSP traversal state byte - QueryCollisionTreeRange tests
-                                * `== 2` for "branch" (child list is valid); fn_800B21B4
+                                * `== 2` for "branch" (child list is valid); MergeAabbTreeRecursive
                                 * (out of scope) dispatches the fuller {2,3,8} set */
     /* +0x17 */ u8 unk17; /* unconfirmed pad */
     /* +0x18 */ u8 unk18[4]; /* unconfirmed */

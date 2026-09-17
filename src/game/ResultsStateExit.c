@@ -5,10 +5,10 @@
 #include "game/ConditionalHeapFree2.h"
 #include "game/ScaleRecord.h"
 #include "game/MaybeResetActorManager.h"
-#include "game/fn_800CC804.h"
+#include "game/StopAmbientTrack.h"
 #include "game/fn_800BB260.h"
 #include "game/fn_800BC7EC.h"
-#include "game/fn_800BC618.h"
+#include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/MaybeSetUnlockFlag.h"
 #include "game/fn_80026D7C.h"
 #include "game/MaybeConditionalHeapFree.h"
@@ -96,7 +96,7 @@ extern u8 *lbl_8029C040;   /* "who just leveled up an unlock" descriptor, real s
  * slot rather than getting a dedicated 6th group bit.
  *
  * Then, unconditionally: ticks 4 ambient sound channels down
- * (`fn_800CC804(7)`..`fn_800CC804(4)`), frees the results screen's own 4
+ * (`StopAmbientTrack(7)`..`StopAmbientTrack(4)`), frees the results screen's own 4
  * per-player `ScaleRecord*` widgets (`lbl_8029C0D8+0x13BC..0x13C8`) and its
  * sound-source handle (`+0x13CC`), tears down the focus-overlay widget if
  * still active (`+0x14`), resets the shared UI/text machinery
@@ -310,7 +310,7 @@ void MaybeExitResultsState(void) {
     }
 
     for (j = 0; j < 4; j++) {
-        fn_800CC804(7 - j);
+        StopAmbientTrack(7 - j);
     }
 
     MaybeConditionalHeapFree2(*(ScaleRecord **) (CTX + 0x13BC));
@@ -320,7 +320,7 @@ void MaybeExitResultsState(void) {
     MaybeConditionalHeapFree(*(void **) (CTX + 0x13CC));
 
     if (*(u32 *) (CTX + 0x14)) {
-        fn_800BC618(*(void **) (CTX + 0x14));
+        ReleasePadTriggerPopupRecord(*(void **) (CTX + 0x14));
     }
 
     fn_800BB260();

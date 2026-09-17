@@ -32,7 +32,7 @@ extern void fn_8002F588(void *arg0); /* real 1-arg signature, game/ReleaseActorP
                                          register-resident right before both call sites, same bug class as
                                          this file's own already-fixed fn_80022108/MaybeInvokeMarkerCallbackB
                                          calls. */
-extern s32 fn_800CB8D8(s32 courseId, void *dst, f32 *out, f32 arg4, f32 arg5); /* see game/fn_8004ADBC.c for the arity note */
+extern s32 FindNearestNodeAndStoreResult(s32 courseId, void *dst, f32 *out, f32 arg4, f32 arg5); /* see game/fn_8004ADBC.c for the arity note */
 extern void fn_80134C74(s32 a, s32 b, void *c, s32 d);
 extern void *g_levelData;
 
@@ -90,7 +90,7 @@ static inline f32 RefineSqrt3(f32 xArg) {
  * delegate to sibling not-yet-decompiled handlers (fn_80036A24/
  * fn_800367B4/fn_800363A8) in the same original translation unit.
  *
- * fn_80022108/MaybeAppendActorHistoryEntry/fn_8002F588/fn_800CB8D8/fn_80134C74/
+ * fn_80022108/MaybeAppendActorHistoryEntry/fn_8002F588/FindNearestNodeAndStoreResult/fn_80134C74/
  * MaybeInvokeMarkerCallbackB/MaybeSetActorExtraDataShortField0x28 are
  * likely animation/motion-blend and marker-callback helpers going by
  * their established call shapes elsewhere in the project; fn_80022108's
@@ -98,7 +98,7 @@ static inline f32 RefineSqrt3(f32 xArg) {
  * of its call sites in this function, conflicting with game/
  * fn_8004ADBC.c's own larger guess for the same still-undecompiled
  * callee - left as an unresolved cross-file ambiguity, same class as
- * fn_800CB8D8's already-documented one there. 3 call sites (one each for
+ * FindNearestNodeAndStoreResult's already-documented one there. 3 call sites (one each for
  * fn_80022108 and MaybeInvokeMarkerCallbackB, plus - found 2026-09-10 via
  * tools/scan_scattered_externs.py - all 3 real MTRandom() calls) had
  * extra bogus arguments in m2c's raw output (stale live registers from
@@ -203,7 +203,7 @@ s32 fn_80035650(void *tick, void *actor) {
             M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(tick, f32 *, 4));
             if (M2C_FIELD(temp_r30, f32 *, 0x20) < 0.0f) {
                 M2C_FIELD(temp_r30, f32 *, 0x20) = 1.0f;
-                if (fn_800CB8D8((s32) g_actorManager->field0x1C, temp_r31 + 0x38, &sp14, 0.0f, 0.0f) != 0) {
+                if (FindNearestNodeAndStoreResult((s32) g_actorManager->field0x1C, temp_r31 + 0x38, &sp14, 0.0f, 0.0f) != 0) {
                     M2C_FIELD(temp_r31, f32 *, 0x3C) = sp14;
                 }
                 fn_80022108(temp_r31, 0, 2.0f, -1.0f);
@@ -297,7 +297,7 @@ s32 fn_80035650(void *tick, void *actor) {
             M2C_FIELD(temp_r30, f32 *, 0x44) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x44) + sp10);
             M2C_FIELD(temp_r31_3, f32 *, 0x3C) = (f32) (M2C_FIELD(temp_r31_3, f32 *, 0x3C) - sp10);
             if (var_r0_2 != 0) {
-                if (fn_800CB8D8((s32) g_actorManager->field0x1C, temp_r31_3 + 0x38, &sp10, 0.0f, 0.0f) != 0) {
+                if (FindNearestNodeAndStoreResult((s32) g_actorManager->field0x1C, temp_r31_3 + 0x38, &sp10, 0.0f, 0.0f) != 0) {
                     M2C_FIELD(temp_r31_3, f32 *, 0x3C) = sp10;
                 }
                 fn_80022108(temp_r31_3, 0, M2C_FIELD(temp_r30, f32 *, 0x5C), -1.0f);

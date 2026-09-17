@@ -3,7 +3,7 @@
 #include "game/fn_8011C020.h"
 #include "dsp/fn_8011BCEC.h"
 #include "game/fn_8011D2CC.h"
-#include "game/fn_8011B4AC.h"
+#include "game/OrBitsIntoNoteBankTable.h"
 #include "game/ActorEventEffectRecordCluster_8010F5F0.h"
 
 /**
@@ -31,7 +31,7 @@
  *    [slot][kind] 2D array, unlike the earlier clusters' single
  *    ctx-relative fixed offset.
  * 5. If the table-1 lookup result has its sign bit set, forwards
- *    ctx+0x121/+0x122 and that same result to fn_8011B4AC (still
+ *    ctx+0x121/+0x122 and that same result to OrBitsIntoNoteBankTable (still
  *    unclaimed) and returns early; otherwise ORs the result into
  *    ctx+0x214 (the same "this effect's result is now valid" bitfield
  *    PercentEffectHandlerCluster_8010E8BC.c's own handlers use).
@@ -103,7 +103,7 @@ void fn_8010F5F0(void *arg0, void *arg1) {
                 (u8) (e0 >> 8U), value, flags, (u8) ((u32) e1 >> 8U) != 0);
 
     if (result & 0x80000000) {
-        fn_8011B4AC(M2C_FIELD(arg0, u8 *, 0x121), M2C_FIELD(arg0, u8 *, 0x122), result);
+        OrBitsIntoNoteBankTable(M2C_FIELD(arg0, u8 *, 0x121), M2C_FIELD(arg0, u8 *, 0x122), result);
         return;
     }
     M2C_FIELD(arg0, s32 *, 0x214) = M2C_FIELD(arg0, s32 *, 0x214) | result;
@@ -140,7 +140,7 @@ void fn_8010F76C(void *arg0, void *arg1) {
                 (u8) (e0 >> 8U), value, flags, (u8) ((u32) e1 >> 8U) != 0);
 
     if (result & 0x80000000) {
-        fn_8011B4AC(M2C_FIELD(arg0, u8 *, 0x121), M2C_FIELD(arg0, u8 *, 0x122), result);
+        OrBitsIntoNoteBankTable(M2C_FIELD(arg0, u8 *, 0x121), M2C_FIELD(arg0, u8 *, 0x122), result);
         return;
     }
     M2C_FIELD(arg0, s32 *, 0x214) = M2C_FIELD(arg0, s32 *, 0x214) | result;
