@@ -1,8 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/SongBank.h"
-
-extern u8 g_songBankState[0x480];
+#include "game/SoundBankState.h"
 
 /**
  * @note Address: 0x800CD860
@@ -12,7 +11,7 @@ extern u8 g_songBankState[0x480];
  * the full writeup.
  */
 void MaybeSetSongBankEntry(s32 index, s32 field0, s32 field1, void *data) {
-    SongBankEntry *table = *(SongBankEntry **) (g_songBankState + 0x464);
+    SongBankEntry *table = g_songBankState.songTable;
     SongBankEntry *entry = &table[index];
 
     entry->data = data;
@@ -41,7 +40,7 @@ void MaybeSetSongBankEntry(s32 index, s32 field0, s32 field1, void *data) {
  * structural gaps found and fixed, both by comparing raw instruction
  * addresses against the retail disasm word-for-word:
  * (1) Retail's compiled loop body re-reads `*tablePtr` (the table
- * pointer) fresh from g_songBankState+0x464 before EVERY store, even within
+ * pointer) fresh from g_songBankState.songTable before EVERY store, even within
  * the 8x-unrolled body - it never caches the pointer into a register
  * across the fill loop. The original `table = (SongBankEntry *)
  * *tablePtr;` local (used for both memset and the loop) let MWCC keep it
@@ -75,18 +74,18 @@ void MaybeSetSongBankEntry(s32 index, s32 field0, s32 field1, void *data) {
  * genuine register/scheduling tie-break, not a structural gap.
  */
 void MaybeInitSongBankTable(s32 count) {
-    void **tablePtr = (void **) (g_songBankState + 0x464);
+    SongBankEntry **tablePtr = &g_songBankState.songTable;
     s32 size = count * sizeof(SongBankEntry);
 
     if (*tablePtr == NULL) {
-        void *(*alloc)(s32) = *(void *(**)(s32)) g_songBankState;
+        void *(*alloc)(s32) = (void *(*)(s32)) g_songBankState.allocFn;
         s32 i;
 
         *tablePtr = alloc(size);
         memset(*tablePtr, 0, size);
 
         for (i = 0; i < count; i++) {
-            ((SongBankEntry *) *tablePtr)[i].handle = -1;
+            (*tablePtr)[i].handle = -1;
         }
     }
 }

@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/SoundBankState.h"
 
-extern u8 g_songBankState[0x480]; /* real backing storage: game/DolphinRuntimeState.c's own `u8 g_songBankState[0x480]` - see game/MaybeUpdateMusicStreamState.c's own top comment for the confirmed field map; this function is the confirmed writer of its own `+9` SE-volume byte (sibling game/fn_800CDDE4.c writes `+8`, the BGM-volume byte). */
 extern void MaybeStartDoubleVoiceFadeSafe(s32 arg0, s32 arg1, u8 arg2, u8 arg3);
 
 /**
@@ -13,6 +13,6 @@ extern void MaybeStartDoubleVoiceFadeSafe(s32 arg0, s32 arg1, u8 arg2, u8 arg3);
  * leaving the BGM-side fade (effect 0x15) untouched.
  */
 void fn_800CDDA4(s32 a, s32 b) {
-    g_songBankState[9] = a;
+    g_songBankState.seVolume = a;
     MaybeStartDoubleVoiceFadeSafe((u8) a, (u16) b, 0, 1);
 }

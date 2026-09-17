@@ -10,6 +10,7 @@
 #include "game/FadeState.h"
 #include "game/MotionTrailBuffer.h"
 #include "game/MusicStreamState.h"
+#include "game/SoundBankState.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/TimedEventLog3C.h"
 #include "game/ConfigState.h"
@@ -85,7 +86,7 @@ Vec lbl_80268D40[0x100]; /* real type confirmed via game/BlendVertexSkinningWeig
 u8 lbl_80269940[0x10];
 AmbientSoundChannelState g_ambientSoundChannelState[8];
 MusicStreamState g_musicStreamState; /* was u8 g_musicStreamState[0x70] - see include/game/MusicStreamState.h */
-u8 g_songBankState[0x480];
+SoundBankState g_songBankState; /* was u8 g_songBankState[0x480] - see include/game/SoundBankState.h */
 DVDDriveInfo DriveInfo;
 DVDCommandBlock DriveBlock;
 u8 __OSErrorTable[0x44];

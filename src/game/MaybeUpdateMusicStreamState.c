@@ -5,7 +5,7 @@
 #include "game/MusicStreamState.h"
 #include "game/HandleDvdCancelStreamCallback.h"
 #include "game/fn_800CDD30.h"
-extern u8 g_songBankState[0x480]; /* real backing storage: game/DolphinRuntimeState.c's own `u8 g_songBankState[0x480]` - same convention as game/SongBankTable.c/game/MaybeAcquireSoundChannel.c's own raw offset-cast access (kept u8[] rather than typed, matching project convention for this global). Only offsets +8/+9 read here - 2 alternate per-rate-mode volume-scale byte constants, real full structure unconfirmed beyond that. */
+#include "game/SoundBankState.h"
 
 /**
  * @note Address: 0x800CDA74
@@ -30,7 +30,7 @@ extern u8 g_songBankState[0x480]; /* real backing storage: game/DolphinRuntimeSt
  * calls DVDPrepareStreamAsync (advancing to case 2->2, effectively
  * retrying, only on success) and case 3's real path instead computes a
  * volume from +0xe times a per-rate-mode scale byte (`g_musicStreamState[2]`
- * selects `g_songBankState[8]` vs `[9]`) divided by 32512, applied via
+ * selects `g_songBankState.bgmVolume` vs `.seVolume`) divided by 32512, applied via
  * AISetStreamVolLeft/Right every call (no case advance - stays in case
  * 3, a continuous per-frame volume tick while streaming). Case 4 only
  * proceeds while +0xc's retry counter is nonzero (advancing to case 5
@@ -55,7 +55,7 @@ extern u8 g_songBankState[0x480]; /* real backing storage: game/DolphinRuntimeSt
  * truth advances to case 2 only when the call returns FALSE/0 (an
  * immediate synchronous failure), not on success as first guessed.
  * Remaining gap: case 3/4's `g_musicStreamState[2]` rate-select read and the
- * `g_songBankState[8]`/`[9]` pick still schedule their 2 base-address
+ * `g_songBankState.bgmVolume`/`.seVolume` pick still schedule their 2 base-address
  * `lis` pairs in a different relative order than retail (both of
  * retail's `lis`es appear back-to-back before either `lbz`; multiple
  * reorderings tried, none reproduced it exactly) - a scheduling tie-
@@ -116,7 +116,7 @@ void MaybeUpdateMusicStreamState(void) {
             state->phase = 4;
         } else {
             s32 cur = state->current;
-            u8 rate = (g_musicStreamState.rateSelect != 0) ? g_songBankState[8] : g_songBankState[9];
+            u8 rate = (g_musicStreamState.rateSelect != 0) ? g_songBankState.bgmVolume : g_songBankState.seVolume;
             s32 vol = (cur * rate) / 32512;
             AISetStreamVolLeft(vol);
             AISetStreamVolRight(vol);
@@ -128,7 +128,7 @@ void MaybeUpdateMusicStreamState(void) {
             state->phase = 5;
         } else {
             s32 cur = state->current;
-            u8 rate = (g_musicStreamState.rateSelect != 0) ? g_songBankState[8] : g_songBankState[9];
+            u8 rate = (g_musicStreamState.rateSelect != 0) ? g_songBankState.bgmVolume : g_songBankState.seVolume;
             u16 pending = state->pendingRetry;
             s32 vol;
 
