@@ -1050,6 +1050,8 @@ config.libs = [
             Object(Matching, "game/ClassifyBoxVsPlanes.c"),
             Object(Matching, "game/sweep/sweep_800C98C0.c"),
             Object(Matching, "game/fn_800C98EC.c"),
+            Object(NonMatching, "game/fn_800C99F0.c"),  # per-node plane/triangle distance calc fn_800C98EC's own candidate-list walk calls; previously fully-unclaimed gap (0x800C99F0-0x800C9F34).
+            Object(NonMatching, "game/fn_800C9F34.c"),  # GroundProbeTreeNode 8-ary AABB tree walk feeding fn_800CA24C's own result list; previously fully-unclaimed gap (0x800C9F34-0x800CA1DC).
             Object(Matching, "game/CheckAabbOverlap.c"),  # fn_800CA24C fused in, address-contiguous (0x800CA1DC-0x800CA310) - both TRUE 100%.
             Object(Matching, "game/fabsf.c"),
             Object(NonMatching, "game/FindNearestNodeAndCacheResult.c"),  # fn_800CB860: 93.3% fuzzy - runs still-undecompiled fn_800CAFAC's own node search against a point, pre-loading its out-record's distance field with the lbl_8029F13C sentinel; on success copies the found node's leading 4 floats into the shared lbl_80269940 cache and its kind byte into arg0+0x370. Sole residual is a 1-instruction sda21-load scheduling tie-break (hoisted 3 instructions earlier in retail), not chased further - see file's own comment.

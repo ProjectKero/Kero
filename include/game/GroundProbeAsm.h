@@ -41,4 +41,34 @@
     ps_neg f2, f2 ; \
     psq_st f2, 0x4(dst), 0, 0
 
+/*
+ * Shared "plane-distance = d + dot3(normal, point)" idiom, confirmed via
+ * ground-truth disasm at fn_800C99F0's own 2 real call sites (0x800C9A44,
+ * 0x800C9CB0 - the same instruction shape, only the scratch FPRs differ).
+ * A Gekko paired-single load with W=1 (`psq_l ..., 1, qr0`) loads only
+ * `ps0` from memory and synthesizes `ps1 = 1.0` - MWCC's own
+ * paired-single auto-vectorizer exploits this to fold the 3-term dot
+ * product (`record`'s normal.xyz vs `point`'s x/y/z) into 2 paired
+ * multiplies plus a horizontal sum, at the cost of both operands' "w"
+ * lanes multiplying together as a harmless `1.0*1.0` term that the final
+ * `record->d` scalar re-load (`re`) does NOT need to compensate for -
+ * the `1.0*1.0` lands in `ra`'s otherwise-unused ps1 lane and is dropped
+ * by `ps_sum0` reading only `ra`'s own ps0+ps1 (both real dot terms) into
+ * its result, never `rc`'s ps1 lane where the spurious product actually
+ * ends up... instructions kept in retail's own literal order/register
+ * roles regardless. `ra`-`re` are real per-site scratch FPRs - callers
+ * pass the literal registers matching their own site's disasm, same
+ * convention as GROUND_PROBE_TANGENT_ROTATE and game/PSMathAsm.h above.
+ */
+#define GROUND_PROBE_PLANE_DISTANCE(record, point, result, ra, rb, rc, rd, re) \
+    psq_l ra, 0x10(record), 0, 0 ; \
+    psq_l rb, 0x0(point), 0, 0 ; \
+    psq_l rc, 0x18(record), 1, 0 ; \
+    ps_mul ra, ra, rb ; \
+    psq_l rd, 0x8(point), 1, 0 ; \
+    lfs re, 0x1c(record) ; \
+    ps_madd rc, rc, rd, ra ; \
+    ps_sum0 ra, rc, ra, ra ; \
+    fadds result, re, ra
+
 #endif

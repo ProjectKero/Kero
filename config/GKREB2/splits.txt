@@ -2338,6 +2338,12 @@ game/sweep/sweep_800C98C0.c:
 game/fn_800C98EC.c:
 	.text       start:0x800C98EC end:0x800C99F0
 
+game/fn_800C99F0.c:
+	.text       start:0x800C99F0 end:0x800C9F34
+
+game/fn_800C9F34.c:
+	.text       start:0x800C9F34 end:0x800CA1DC
+
 game/CheckAabbOverlap.c:
 	.text       start:0x800CA1DC end:0x800CA310
 

@@ -22,13 +22,10 @@ s32 CheckAabbOverlap(f32 *box1, f32 *otherMin, f32 *otherMax) {
     return 1;
 }
 
-/* fn_800C9F34: real signature confirmed via disasm - a real but unused
- * leading ABI parameter (forwarded straight through from this function's
- * own `arg0`, same "unused/forwarded" pattern as this function itself),
- * a pointer to a contiguous 6-float {min[3], max[3]} box (this function's
- * own local `box` below, min and max adjacent in memory), and a
- * caller-owned s32 out-flag. Still-undecompiled (0x800C9F34, size 0x2A8) -
- * left as an evidenced extern, outside this pass's own scope. */
+/* fn_800C9F34 is now landed in game/fn_800C9F34.c - see that file's own
+ * doc comment for its real behavior (an 8-ary spatial-tree overlap walk
+ * that pushes matching leaves onto the list this function's own `outFlag`
+ * slot really points at). */
 
 /**
  * @note Address: 0x800CA24C
