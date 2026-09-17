@@ -25,9 +25,10 @@ extern u8 g_ambientSoundFadeTimer[1];
  * @note Size: 0xF0
  * @note Match: 100%
  *
- * One confirmed caller (MaybeInitVsSetupState) calls this directly; likely
- * also driven per-frame through a callback table elsewhere (not yet found -
- * only direct `bl` callers are visible to a static scan). Drives a single
+ * One confirmed caller (MaybeInitVsSetupState) calls this directly.
+ * game/UpdateAmbientSoundChannelAndMusicStream.c (MainLoop's own per-frame
+ * driver) is a separate, textually-duplicated copy of this exact same
+ * logic - not a caller of this function. Drives a single
  * persistent "ambient" sound channel through acquire -> (on a channel
  * change) fade-out -> release -> re-acquire, so switching requested
  * channels crossfades instead of cutting off abruptly.

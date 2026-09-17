@@ -16,7 +16,7 @@
 #include "game/SeedRandomState.h"
 #include "game/InitActorManager.h"
 #include "game/fn_800AE6E0.h"
-#include "game/fn_800CBC44.h"
+#include "game/UpdateAmbientSoundChannelAndMusicStream.h"
 #include "game/fn_800CCF94.h"
 #include "game/MTRandom.h"
 
@@ -198,7 +198,7 @@ void MainLoop(void) {
                     (s32) (signBit + elapsed + 1) >> 1, byteOffset, signBit, elapsed + 1);
             }
 
-            fn_800CBC44();
+            UpdateAmbientSoundChannelAndMusicStream();
 
             if ((g_gameStateFlags & 0xF000) && (g_gameStateFlags & 0x1000)) {
                 g_prevGameStateIndex = g_gameStateIndex;
