@@ -37,6 +37,14 @@ python tools/elfutil.py rawdiff build/GKREB2/obj/<path>.o build/GKREB2/src/<path
   This is a SEPARATE step from adding the `@note Match:` line above - a
   function can get the line added without getting collapsed, and that's
   an incomplete pass.
+- [ ] If a function is still named `fn_XXXXXXXX` but its doc comment (or
+  the `configure.py` comment you're about to write) confidently describes
+  concrete behavior - not hedged with "unclear"/"unconfirmed"/"no caller
+  found yet" - rename it now (`tools/elfutil.py rename`, `Maybe`-prefixed
+  per `maybe_naming_convention`) instead of leaving the placeholder name
+  and parking the explanation in prose. A long confident description
+  attached to an `fn_` name is the signal to rename, not a substitute for
+  it - see `rename_once_confirmed_dont_just_comment` memory.
 - [ ] `configure.py`'s `Object(...)` flag for the file matches what you
   actually verified (`Matching` only once every function in that file is
   a real 100%).
