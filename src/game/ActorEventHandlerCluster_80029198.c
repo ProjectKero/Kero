@@ -126,6 +126,7 @@ void MaybeSetActorExtraDataOrientationVectorFields(ActorEventRecord *record, voi
 /**
  * @note Address: 0x800292A8
  * @note Size: 0xE8
+ * @note Match: 96.38%
  *
  * Entry 35 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -140,8 +141,12 @@ void MaybeSetActorExtraDataOrientationVectorFields(ActorEventRecord *record, voi
  * writes `stack[-3]` into `inner->unkc` and zeroes `inner->unk8`.
  *
  * NonMatching: logic/field layout confirmed correct via disasm (every
- * instruction has a corresponding real-source counterpart - relocation
- * diffs only, no raw opcode divergence at the semantic level). Retail
+ * instruction has a corresponding real-source counterpart). The final
+ * `inner+0xc`/`inner+0x8` store pair is fixed (same technique as the
+ * sibling MaybeSetActorExtraDataOrientationVectorFields: store
+ * `inner+0xc` before `inner+0x8`, with the zero constant inlined
+ * directly at its store rather than routed through a named local) -
+ * dropped from 12 to 10 mismatched instructions. Residual: retail
  * recomputes `hdr+0x44` fresh for each of its 2 uses (2 separate
  * `addi`s, no shared register), while our compile hoists the
  * (textually identical) expression into one cached register across
@@ -172,10 +177,9 @@ void MaybeRotateAndSetActorExtraDataOrientationFields(ActorEventRecord *record, 
 
         {
             f32 v3 = *(f32 *) &argStack[-3];
-            f32 zero = kActorEventFloatZero;
 
-            *(f32 *) (inner + 0x8) = zero;
             *(f32 *) (inner + 0xc) = v3;
+            *(f32 *) (inner + 0x8) = kActorEventFloatZero;
         }
     }
 }
