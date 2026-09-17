@@ -107,7 +107,7 @@ typedef struct HubRect {
  * is left untouched, matching retail's own stack-copy-then-mutate pattern)
  * and submits it as a single quad via fn_800A5E64. Shared by exactly 3 real
  * call sites (phase 2/title-prompt, phase 3/main-menu's one-shot entry
- * pose, phase 5/movie-wait's "came from the title screen" case) - all 3
+ * pose, phase 5/save-slot-select-await's "came from the title screen" case) - all 3
  * are byte-identical in retail's own disasm (down to the stack-slot
  * offsets differing only by frame layout), strongly indicating retail
  * itself had this as one small helper, inlined at each call site under
@@ -200,7 +200,7 @@ static inline void DrawPulsingTitleBox(HubItem *item, void *boxSrc) {
  * bytes further in, +0x80/+0x8c, confirmed via game/SoundOptionsMenuDraw.c's
  * own identical +0x90/+0x98 pattern for the 5th slot) - i.e. THIS is the
  * real title-screen background render, shared by every hub-phase screen
- * that shows it (title prompt, main menu, options, movie-wait), not
+ * that shows it (title prompt, main menu, options, save-slot-select-await), not
  * exclusive to any one of them. */
 static inline void DrawSharedHubBackground(HubItem *item, u8 *base) {
     BindTextTexture(item->entries[2].boundIndex);
@@ -245,8 +245,9 @@ static inline void DrawMenuItemBox(HubItem *item, s32 index, u8 *base) {
 }
 
 /* The interactive 3-item cursor list itself - shared verbatim by phase 3
- * (the main menu) and phase 5 (movie-wait, when it was entered from the
- * main menu rather than the title screen - see DrawMovieWaitBackground). */
+ * (the main menu) and phase 5 (the save-slot-select-await gate, when it was
+ * entered from the main menu rather than the title screen - see
+ * DrawAwaitSaveSlotSelectLoadBackground). */
 static inline void DrawMenuItemList(HubItem *item, u8 *base) {
     DrawQuad((TexturedRect *) (base + 0x48), 0x64);
     DrawMenuItemIcon(item, 0, base);
@@ -357,13 +358,17 @@ static inline void DrawOptionsBackground(HubItem *item, u8 *base) {
 
 /* Phase 5 (MaybeHubTransitionAwaitSaveSlotSelectLoad) draw case - the
  * ScreenFadeOverlay non-visual completion gate's own draw case (see that
- * function's own comment). NOTE: this static helper's own name
- * (`DrawMovieWaitBackground`) reflects an earlier "plays a movie" framing
- * that game/HubTransition.c's own phase-5 identification (RESOLVED
- * 2026-09-05) has since superseded - the real destination is the
- * save-slot-select screen, not a movie; left unrenamed here since a
- * rename is a code change, out of scope for this comment-only pass. The
- * `prevPhase == 0xa` (10) early-out below is
+ * function's own comment). RENAMED 2026-09-17 (was `DrawMovieWaitBackground`,
+ * a stale pre-2026-09-05 "plays a movie" framing): game/HubTransition.c's
+ * own phase-5 identification (RESOLVED 2026-09-05) confirmed the real
+ * destination this gate leads to is the save-slot-select screen, not a
+ * movie - this is the background shown while waiting for the
+ * ScreenFadeOverlay completion timer that gates entry into
+ * GAME_STATE_SAVE_SLOT_SELECT/GAME_STATE_SAVE_SLOT_DELETE (see
+ * game/HubTransition.c's own phase-5 writeup and game/SaveSlotSelectDraw.c
+ * for the real save-slot-select screen's own draw routines, called only
+ * once this gate's timer completes and the state transition actually
+ * happens). The `prevPhase == 0xa` (10) early-out below is
  * CONFIRMED DEAD CODE, not an unidentified byte use: `MainMenuState.prevPhase`
  * has exactly one write site anywhere in the game (this same file's
  * MaybeUpdateLoadingScreenState, `item->prevPhase = (u8) phase` immediately
@@ -395,7 +400,7 @@ static inline void DrawOptionsBackground(HubItem *item, u8 *base) {
  * unreachable given the current known transition graph. Kept as-is
  * (matches retail's own compiled logic, dead branches included) rather
  * than simplified, per this project's decompile-exactly convention. */
-static inline void DrawMovieWaitBackground(HubItem *item, u8 *base) {
+static inline void DrawAwaitSaveSlotSelectLoadBackground(HubItem *item, u8 *base) {
     u8 prevPhase = item->prevPhase;
 
     if (prevPhase == 0xa) {
@@ -480,7 +485,7 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  * heuristic here regardless of the `inline` keyword, unlike every other
  * helper in this file, all of which DO successfully auto-inline at their
  * own call site(s) once marked `static inline` despite several being
- * individually larger, e.g. DrawMovieWaitBackground's 0x300-byte body) was
+ * individually larger, e.g. DrawAwaitSaveSlotSelectLoadBackground's 0x300-byte body) was
  * never actually reachable via a real `bl` in retail - the raw bytes show
  * the switch's own `cmplwi/bgt/jumptable/mtctr/bctr` dispatch sequence
  * sitting directly in THIS function's own instruction stream, immediately
@@ -512,7 +517,7 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  *      to 4 separate `fmadds`, not matching; hand-transcribed as an asm
  *      block (kero_ps_math_asm_blocks convention), fixing all 3 of its
  *      real inlined call sites (title screen, main menu one-shot,
- *      movie-wait) at once.
+ *      save-slot-select-await) at once.
  *   3) `DrawPulsingTitleBox` called `MaybeSin` - a real, confirmed WRONG
  *      FUNCTION bug (this file's own top-of-file comment had already
  *      identified `fn_80140A30` as the real callee via direct disasm of
@@ -598,7 +603,7 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  *      it draws the shared background + the interactive 3-item MENU LIST
  *      instead - phase 4 never shows the pulsing box at all. Fixed the
  *      call and the doc comment.
- *  10) `DrawMovieWaitBackground` (phase 5) compared `prevPhase == 2` to
+ *  10) `DrawAwaitSaveSlotSelectLoadBackground` (phase 5) compared `prevPhase == 2` to
  *      decide between the pulsing box and the menu list - the literal
  *      constant was wrong, confirmed via the exact branch-target address
  *      in retail's disasm (`cmplwi r24,3; beq <menu-list-body>`): it's
@@ -777,7 +782,7 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
         DrawLanguageSelectBackground(item);
         break;
     case HUB_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD:
-        DrawMovieWaitBackground(item, base);
+        DrawAwaitSaveSlotSelectLoadBackground(item, base);
         break;
     default:
         break;
