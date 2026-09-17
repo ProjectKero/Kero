@@ -186,6 +186,7 @@ BOOL __OSReadROM(void *buffer, s32 length, s32 offset) {
 /**
  * @note Address: 0x800D5760
  * @note Size: 0x80
+ * @note Match: 99.84%
  *
  * Confirmed real name/behavior via pikmin2's real OSRtc.c OSGetSoundMode
  * (byte-identical Dolphin SDK build). Like OSRtc_2.c's OSGetGbsMode/
@@ -237,6 +238,7 @@ u32 OSGetSoundMode(void) {
 /**
  * @note Address: 0x800D57E0
  * @note Size: 0xA4
+ * @note Match: 99.83%
  *
  * Confirmed real name/behavior via pikmin2's real OSRtc.c OSSetSoundMode.
  * Same inlined-LockSram(0) shape as OSGetSoundMode above.
@@ -271,6 +273,7 @@ void OSSetSoundMode(u32 mode) {
 /**
  * @note Address: 0x800D5884
  * @note Size: 0x6C
+ * @note Match: 99.81%
  *
  * Confirmed real name/behavior via tww's real OSRtc.c OSGetLanguage
  * (pikmin2's OSRtc.c doesn't have this function; tww's does, and matches
@@ -299,6 +302,7 @@ u8 OSGetLanguage(void) {
 /**
  * @note Address: 0x800D58F0
  * @note Size: 0x84
+ * @note Match: 99.79%
  *
  * Confirmed real name/behavior via pikmin2's real OSRtc.c OSGetWirelessID.
  * Same inlined-LockSram(sizeof(OSSram)) shape as OSRtc_2.c's OSGetGbsMode/
@@ -327,6 +331,7 @@ u16 OSGetWirelessID(s32 channel) {
 /**
  * @note Address: 0x800D5974
  * @note Size: 0xAC
+ * @note Match: 99.79%
  *
  * Confirmed real name/behavior via pikmin2's real OSRtc.c OSSetWirelessID.
  * Same inlined-LockSram(sizeof(OSSram)) shape as OSGetWirelessID above.
