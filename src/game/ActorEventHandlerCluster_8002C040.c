@@ -431,6 +431,7 @@ void OpForwardVec3AndFourFloats1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002C454
  * @note Size: 0x5C
+ * @note Match: 91.30%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Builds a Vec3
@@ -641,6 +642,7 @@ void OpAllocTaskWithRateBlockAndSpawnTemplate(ActorEventRecord *record, void *st
 /**
  * @note Address: 0x8002C76C
  * @note Size: 0xC0
+ * @note Match: 91%
  *
  * Same "channels" family as game/ActorEventHandlerCluster_8002772C.c (see that
  * file's header comment for the shared shape and the documented

@@ -289,6 +289,7 @@ void OpSetActorExtraDataIntFieldWithSignFlag0xC0(ActorEventRecord *dest, s32 *st
 /**
  * @note Address: 0x80029818
  * @note Size: 0x50
+ * @note Match: 90%
  *
  * Entry 423 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -321,6 +322,7 @@ void OpSetActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *stack)
 /**
  * @note Address: 0x80029868
  * @note Size: 0x50
+ * @note Match: 90%
  *
  * Entry 188 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
