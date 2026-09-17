@@ -1,9 +1,21 @@
 ---
 name: kero-verification-discipline
-description: Use before trusting ANY "Matching"/"TRUE 100%"/"byte-identical" claim in the Kero (Ribbit King) decomp project - yours, another agent's, or a doc comment's. Covers the correct rawdiff invocation, valid vs invalid comparison pairs, the periodic false-claim audit queries, and the standard doc-comment format/notation for stating a function's match status.
+description: Use before trusting ANY "Matching"/"TRUE 100%"/"byte-identical" claim in the Kero (Ribbit King) decomp project - yours, another agent's, or a doc comment's. ALSO use before writing a dispatch prompt that tells another agent how to verify/land a function - copy the exact commands from here (never `ninja build/GKREB2/main.dol` as a success gate). Covers the correct rawdiff invocation, valid vs invalid comparison pairs, the periodic false-claim audit queries, and the standard doc-comment format/notation for stating a function's match status.
 ---
 
 # Verification discipline (Kero decomp)
+
+## Dispatching another agent to land/verify a function? Paste these commands verbatim
+
+Never tell a dispatched agent (or yourself) to gate success on
+`ninja build/GKREB2/main.dol` succeeding - see "Why a Matching claim
+matters" below for why that's a no-op check for NonMatching work. Use:
+
+```
+ninja all_source                       # real compile-check gate (or: ninja build/GKREB2/src/<path>.o for one file)
+ninja build/GKREB2/report.json         # regenerate match percentages
+python tools/elfutil.py rawdiff build/GKREB2/obj/<path>.o build/GKREB2/src/<path>.o <symbol>   # obj/ (retail) first, src/ (yours) second
+```
 
 ## Checklist: before every commit that lands or touches a function
 

@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/ActorNodeListCluster_80111268.h"
+#include "game/InvokeListEntryKinds0And1.h"
 
 /**
  * @file
@@ -40,7 +41,8 @@
  * helper: if ctx+0x4C is nonzero, and ctx+0x98/0x9C aren't both 0 (never
  * inserted) or both -1 (a detached sentinel), unlinks ctx from the
  * ctx+0x44/0x48 sorted list, then always (when ctx+0x4C != 0) calls
- * fn_80108984(ctx) (still unclaimed, outside this gap) and resets
+ * InvokeListEntryKinds0And1(ctx) (landed at game/InvokeListEntryKinds0And1.c,
+ * outside this gap) and resets
  * ctx+0x98/0x9C/0xA0/0xA4 plus 2 bits (0x4, 0x40000) in ctx+0x118.
  * Finally, unconditionally pushes ctx onto the FRONT of the 0x3C/0x40
  * list (lbl_8029C654 = ctx) and clears ctx+0x4C back to 0.
@@ -67,7 +69,6 @@
  * redundant-reload style.
  */
 
-extern void fn_80108984(void *ctx);
 extern s32 lbl_8029C648;
 extern s32 lbl_8029C64C;
 extern void *lbl_8029C650;
@@ -204,7 +205,7 @@ void fn_801115B0(void *arg0) {
                     M2C_FIELD(temp_r3_2, void **, 0x48) = (void *) M2C_FIELD(arg0, void **, 0x48);
                 }
             }
-            fn_80108984(arg0);
+            InvokeListEntryKinds0And1(arg0);
             M2C_FIELD(arg0, s32 *, 0x9C) = 0;
             M2C_FIELD(arg0, s32 *, 0x98) = 0;
             {
