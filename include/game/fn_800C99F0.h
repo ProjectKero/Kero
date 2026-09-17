@@ -18,7 +18,12 @@
  */
 typedef struct GroundProbePlaneRecord {
     /* +0x00 */ u8 vtxIndex[3];
-    /* +0x03 */ u8 unk03; /* unconfirmed */
+    /* +0x03 */ u8 unk03; /* unconfirmed - possible vtxIndex[3]: fn_800C99F0.c's
+                            * own doc comment has disasm evidence (not yet a
+                            * written C reproduction) that the SECOND array's
+                            * point-test reads this byte as a 4th vertex index
+                            * and tests 4 edges (quad), vs the first array's
+                            * confirmed 3-edge (triangle) test */
     /* +0x04 */ u8 unk04[0xC]; /* unconfirmed */
     /* +0x10 */ Vec normal;
     /* +0x1C */ f32 d;
