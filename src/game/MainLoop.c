@@ -15,7 +15,7 @@
 #include "game/MaybeInitTextStringData.h"
 #include "game/SeedRandomState.h"
 #include "game/InitActorManager.h"
-#include "game/fn_800AE6E0.h"
+#include "game/StartDvdDriveStatusThread.h"
 #include "game/UpdateAmbientSoundChannelAndMusicStream.h"
 #include "game/fn_800CCF94.h"
 #include "game/MTRandom.h"
@@ -46,7 +46,7 @@ extern PadSlot* g_padStatus;
  * just checking g_currentSaveSlot directly) remain unconfirmed. */
 extern void* lbl_8029C03C;
 extern s32 g_textClearColor;   /* CONFIRMED via game/RenderPipelineState.c's own MaybeSetCopyClearParams(u32 clearMode, f32 b, s32 c): this is the `c` arg, stored verbatim into g_renderState.clearColor. Every confirmed write site (here, game/LevelState.c's per-level init, game/LevelStateExit.c's per-level exit) sets it to 0 (black); never observed non-zero. */
-extern s32 g_frameUpdateSuspended; /* CONFIRMED (relocation ground truth, see game/GameBoot.c's own comment) as the same global gating every "if (X == 0)" per-frame draw/update guard project-wide (game/GameBoot.c, game/BocapState_2.c, game/PicwickState_2.c, game/VsSetupState.c, game/ShopStateUpdate.c, game/LevelStateUpdate.c). Here specifically: while non-zero, MainLoop skips the text-target set, the entire per-state update+transition dispatch, and the normal VI-wait/frame-swap - instead just polling MaybeShowDiscErrorMessage(-1) every "frame" (which itself no-ops unless the DVD driver is actually in an error state). Named for this CONFIRMED common effect (frame update+draw suspended); the exact trigger/setter is not yet found in any decompiled function, so whether it's specifically disc-error-driven or a broader "system suspended" condition remains open - see this file's own investigation. */
+extern s32 g_frameUpdateSuspended; /* CONFIRMED (relocation ground truth, see game/GameBoot.c's own comment) as the same global gating every "if (X == 0)" per-frame draw/update guard project-wide (game/GameBoot.c, game/BocapState_2.c, game/PicwickState_2.c, game/VsSetupState.c, game/ShopStateUpdate.c, game/LevelStateUpdate.c). Here specifically: while non-zero, MainLoop skips the text-target set, the entire per-state update+transition dispatch, and the normal VI-wait/frame-swap - instead just polling MaybeShowDiscErrorMessage(-1) every "frame" (which itself no-ops unless the DVD driver is actually in an error state). CONFIRMED specifically disc-error-driven, not a broader "system suspended" condition: the real setter is game/DvdDriveStatusThread.c's DvdDriveStatusThreadMain, a background thread (started below via StartDvdDriveStatusThread) that polls DVDGetDriveStatus() and sets this to 1 on a real drive-attention status (no disk/cover open/wrong disk/retry/fatal error), clearing it back to 0 once the drive reports normal again. */
 extern s32 g_useAsyncDvdRead; /* reset to 0 (plain-sync default) once at boot below, right before RunBootSequence - see game/DvdReadMode.c's own extern comment for the confirmed polarity/full evidence chain */
 extern s32 g_use60HzUpdate; /* CONFIRMED via game/HubTransitionUpdate.c's own delta-time select (`(g_use60HzUpdate != 0) ? 1/60 : 1/30`): 0 = 30Hz update (also here: waits for the correct VI field via VIWaitForRetrace before swapping), non-zero = 60Hz update (skips that field-wait). Also selects which of the 2 call shapes below g_gameStates[].update is invoked with; which shape corresponds to which rate, and where this flag is ever set non-zero, are still unconfirmed. */
 extern u32 g_resetComboHoldCounter; /* frames the reset pad-combo (held & 0x1600) has been continuously held this run; forces g_resetButtonPressed once it reaches 30. Resets to 0 whenever the combo isn't fully held. */
@@ -110,7 +110,7 @@ void MainLoop(void) {
     memset(&g_levelTransitionParams, 0, 0xAC);
     MaybeSeedRandomState(0x12B9B0A1);
     MaybeInitTextStringData();
-    fn_800AE6E0();
+    StartDvdDriveStatusThread();
     g_actorManager = InitActorManager();
     RunBootSequence();
 

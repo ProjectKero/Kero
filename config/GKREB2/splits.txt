@@ -1828,13 +1828,16 @@ main.c:
 game/OSInternalStateGap1a.c:
 	.sbss       start:0x8029C060 end:0x8029C200
 
+game/DvdDriveStatusThread.c:
+	.text       start:0x800AE4CC end:0x800AE5AC
+
 game/NopCluster_800AE5AC.c:
 	.text       start:0x800AE5AC end:0x800AE5B4
 
 game/DiscErrorMessage.c:
 	.text       start:0x800AE5B4 end:0x800AE6E0
 
-game/fn_800AE6E0.c:
+game/StartDvdDriveStatusThread.c:
 	.text       start:0x800AE6E0 end:0x800AE754
 
 game/GetConfigField0x44.c:
