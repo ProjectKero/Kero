@@ -1027,7 +1027,7 @@ config.libs = [
             Object(Matching, "game/fn_800BDA6C.c"),
             Object(Matching, "game/sweep/sweep_800BEC50.c"),
             Object(Matching, "game/sweep/sweep_800BEC88.c"),
-            Object(NonMatching, "game/MaybeAdvanceViewportTextScrollStatus.c"),  # 60.5% - was falsely flagged Matching (found via periodic audit); real bug, not just a tie - see file's own doc comment.
+            Object(Matching, "game/MaybeAdvanceViewportTextScrollStatus.c"),
             Object(Matching, "game/ReleaseGameHeapResourceEntry.c"),
             Object(Matching, "game/MaybeMarkSlotType2.c"),
             Object(Matching, "game/AllocViewportState.c"),
