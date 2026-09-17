@@ -2,10 +2,9 @@
 #include <dolphin/dvd.h>
 #include <dolphin/ai.h>
 #include "game/MaybeUpdateMusicStreamState.h"
+#include "game/MusicStreamState.h"
 #include "game/fn_800CDD08.h"
 #include "game/fn_800CDD30.h"
-
-extern u8 g_musicStreamState[0x70]; /* real backing storage: game/DolphinRuntimeState.c's own `u8 g_musicStreamState[0x70]` - this music-stream state machine's own persistent state blob. Real per-field layout only partially confirmed: +0 dispatch case (0-6), +2 rate-select flag, +3/+4 request/cancel flags, +8 filename pointer, +0xc pending retry counter, +0xe/+0x10/+0x12 a ramped current/target/step value triplet (same "ramp toward target" idiom game/MaybeUpdateVsArenaState.c's own tab-highlight fields use, ticked once per call before the dispatch below), +0x14 a DVDFileInfo (the DVDOpen/DVDPrepareStreamAsync/DVDCancelStreamAsync/DVDClose calls below all address it there). */
 extern u8 g_songBankState[0x480]; /* real backing storage: game/DolphinRuntimeState.c's own `u8 g_songBankState[0x480]` - same convention as game/SongBankTable.c/game/MaybeAcquireSoundChannel.c's own raw offset-cast access (kept u8[] rather than typed, matching project convention for this global). Only offsets +8/+9 read here - 2 alternate per-rate-mode volume-scale byte constants, real full structure unconfirmed beyond that. */
 
 /**
@@ -62,61 +61,61 @@ extern u8 g_songBankState[0x480]; /* real backing storage: game/DolphinRuntimeSt
  * break, not chased further by hand.
  */
 void MaybeUpdateMusicStreamState(void) {
-    u8 *state = g_musicStreamState;
-    s32 current = *(u16 *) &state[0xE];
-    s32 target = *(u16 *) &state[0x10];
+    MusicStreamState *state = &g_musicStreamState;
+    s32 current = state->current;
+    s32 target = state->target;
 
     if (current < target) {
-        s32 step = *(u16 *) &state[0x12];
+        s32 step = state->step;
         current += step;
         if (current > target) {
             current = target;
         }
-        *(u16 *) &state[0xE] = current;
+        state->current = current;
     } else if (current > target) {
-        s32 step = *(u16 *) &state[0x12];
+        s32 step = state->step;
         current -= step;
         if (current < target) {
             current = target;
         }
-        *(u16 *) &state[0xE] = current;
+        state->current = current;
     }
 
-    switch (state[0]) {
+    switch (state->phase) {
     case 0:
         break;
 
     case 1:
-        if (state[3] == 0) {
+        if (state->requestFlag == 0) {
             break;
         }
-        if (!DVDOpen((char *) *(void **) &state[8], (DVDFileInfo *) &state[0x14])) {
+        if (!DVDOpen((char *) state->filename, &state->fileInfo)) {
             break;
         }
-        state[3] = 0;
-        *(u16 *) &state[0xC] = 0x20;
-        state[0] = 2;
+        state->requestFlag = 0;
+        state->pendingRetry = 0x20;
+        state->phase = 2;
         break;
 
     case 2:
-        if (state[4] != 0 || state[3] != 0) {
-            state[4] = 0;
-            state[0] = 6;
+        if (state->cancelFlag != 0 || state->requestFlag != 0) {
+            state->cancelFlag = 0;
+            state->phase = 6;
         } else {
-            state[0] = 0;
-            if (!DVDPrepareStreamAsync((DVDFileInfo *) &state[0x14], 0, 0, fn_800CDD30)) {
-                state[0] = 2;
+            state->phase = 0;
+            if (!DVDPrepareStreamAsync(&state->fileInfo, 0, 0, fn_800CDD30)) {
+                state->phase = 2;
             }
         }
         break;
 
     case 3:
-        if (state[4] != 0 || state[3] != 0) {
-            state[4] = 0;
-            state[0] = 4;
+        if (state->cancelFlag != 0 || state->requestFlag != 0) {
+            state->cancelFlag = 0;
+            state->phase = 4;
         } else {
-            s32 cur = *(u16 *) &state[0xE];
-            u8 rate = (g_musicStreamState[2] != 0) ? g_songBankState[8] : g_songBankState[9];
+            s32 cur = state->current;
+            u8 rate = (g_musicStreamState.rateSelect != 0) ? g_songBankState[8] : g_songBankState[9];
             s32 vol = (cur * rate) / 32512;
             AISetStreamVolLeft(vol);
             AISetStreamVolRight(vol);
@@ -124,15 +123,15 @@ void MaybeUpdateMusicStreamState(void) {
         break;
 
     case 4:
-        if (*(u16 *) &state[0xC] == 0) {
-            state[0] = 5;
+        if (state->pendingRetry == 0) {
+            state->phase = 5;
         } else {
-            s32 cur = *(u16 *) &state[0xE];
-            u8 rate = (g_musicStreamState[2] != 0) ? g_songBankState[8] : g_songBankState[9];
-            u16 pending = *(u16 *) &state[0xC];
+            s32 cur = state->current;
+            u8 rate = (g_musicStreamState.rateSelect != 0) ? g_songBankState[8] : g_songBankState[9];
+            u16 pending = state->pendingRetry;
             s32 vol;
 
-            *(u16 *) &state[0xC] = pending - 1;
+            state->pendingRetry = pending - 1;
             vol = (pending * (cur * rate)) / 0xFE000;
             AISetStreamVolLeft(vol);
             AISetStreamVolRight(vol);
@@ -140,16 +139,16 @@ void MaybeUpdateMusicStreamState(void) {
         break;
 
     case 5:
-        state[0] = 0;
-        if (!DVDCancelStreamAsync((struct DVDCommandBlock *) &state[0x14], fn_800CDD08)) {
-            state[0] = 5;
+        state->phase = 0;
+        if (!DVDCancelStreamAsync(&state->fileInfo.cBlock, fn_800CDD08)) {
+            state->phase = 5;
         }
         break;
 
     case 6:
         AISetStreamPlayState(0);
-        DVDClose((DVDFileInfo *) &state[0x14]);
-        state[0] = 1;
+        DVDClose(&state->fileInfo);
+        state->phase = 1;
         break;
     }
 }

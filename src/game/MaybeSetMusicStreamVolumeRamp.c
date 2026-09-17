@@ -1,8 +1,5 @@
 #include <dolphin/types.h>
-
-extern u8 g_musicStreamState[0x70]; /* see game/MaybeRequestMusicStreamStart.c's own extern
-                                      * comment for the fullest field-layout writeup: +0xe
-                                      * current/+0x10 target/+0x12 step volume-ramp triplet. */
+#include "game/MusicStreamState.h"
 
 /**
  * @note Address: 0x800CD9C0
@@ -41,18 +38,18 @@ extern u8 g_musicStreamState[0x70]; /* see game/MaybeRequestMusicStreamStart.c's
  * but the register CHOICE itself didn't follow. Not chased further.
  */
 void MaybeSetMusicStreamVolumeRamp(s32 targetVolume, s32 durationMs) {
-    u8 *base = g_musicStreamState;
+    MusicStreamState *base = &g_musicStreamState;
     u32 frames = (u32) (durationMs * 30) / 1000u;
 
     if (frames == 0) {
-        *(u16 *) (base + 0xE) = (u16) (((u8) targetVolume) << 8);
-        *(u16 *) (base + 0x12) = 0;
+        base->current = (u16) (((u8) targetVolume) << 8);
+        base->step = 0;
     } else {
         u32 framesMinus1 = frames - 1;
-        s32 delta = (s32) (((u8) targetVolume) << 8) - (s32) *(u16 *) (base + 0xE);
+        s32 delta = (s32) (((u8) targetVolume) << 8) - (s32) base->current;
         s32 absDelta = (delta < 0) ? -delta : delta;
 
-        *(u16 *) (base + 0x12) = (u16) (((u32) absDelta + framesMinus1) / frames);
+        base->step = (u16) (((u32) absDelta + framesMinus1) / frames);
     }
-    *(u16 *) (base + 0x10) = (u16) (((u8) targetVolume) << 8);
+    base->target = (u16) (((u8) targetVolume) << 8);
 }

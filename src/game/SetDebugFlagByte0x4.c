@@ -1,6 +1,5 @@
 #include <dolphin/types.h>
-
-extern u8 g_musicStreamState[0x70];
+#include "game/MusicStreamState.h"
 
 /**
  * @note Address: 0x800CDA60
@@ -11,5 +10,5 @@ extern u8 g_musicStreamState[0x70];
  * constant 1. Real struct/field names unconfirmed.
  */
 void MaybeSetDebugFlagByte0x4(void) {
-    g_musicStreamState[4] = 1;
+    g_musicStreamState.cancelFlag = 1;
 }

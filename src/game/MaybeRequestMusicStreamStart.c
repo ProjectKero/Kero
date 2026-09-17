@@ -1,12 +1,5 @@
 #include <dolphin/types.h>
-
-extern u8 g_musicStreamState[0x70]; /* real backing storage: game/DolphinRuntimeState.c's own
-                                      * `u8 g_musicStreamState[0x70]` - this music-stream state
-                                      * machine's own persistent state blob (see
-                                      * game/MaybeUpdateMusicStreamState.c's own extern comment
-                                      * for the fullest field-layout writeup: +2 rate-select
-                                      * flag, +3/+4 request/cancel flags, +8 filename pointer,
-                                      * +0xe/+0x10/+0x12 a ramped current/target/step triplet). */
+#include "game/MusicStreamState.h"
 
 /**
  * @note Address: 0x800CDA2C
@@ -20,10 +13,12 @@ extern u8 g_musicStreamState[0x70]; /* real backing storage: game/DolphinRuntime
  * ramp fields to 0x7F00 (full volume, no ramp-in).
  */
 void MaybeRequestMusicStreamStart(void *filename, s32 flags) {
-    *(void **) (g_musicStreamState + 8) = filename;
-    g_musicStreamState[1] = (u8) (flags & 1);
-    g_musicStreamState[2] = (u8) (flags & 2);
-    g_musicStreamState[3] = 1;
-    *(u16 *) (g_musicStreamState + 0x10) = 0x7F00;
-    *(u16 *) (g_musicStreamState + 0xE) = 0x7F00;
+    MusicStreamState *state = &g_musicStreamState;
+
+    state->filename = filename;
+    state->rateFlagLow = (u8) (flags & 1);
+    state->rateSelect = (u8) (flags & 2);
+    state->requestFlag = 1;
+    state->target = 0x7F00;
+    state->current = 0x7F00;
 }

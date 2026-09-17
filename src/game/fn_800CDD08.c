@@ -1,8 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/dvd.h>
 #include "game/fn_800CDD08.h"
-
-extern u8 g_musicStreamState[0x70]; /* real backing storage: game/DolphinRuntimeState.c - see game/MaybeUpdateMusicStreamState.c's own extern comment for the confirmed field map */
+#include "game/MusicStreamState.h"
 
 /**
  * @note Address: 0x800CDD08
@@ -17,11 +16,11 @@ extern u8 g_musicStreamState[0x70]; /* real backing storage: game/DolphinRuntime
  * completes. `block` is unused.
  */
 void fn_800CDD08(s32 result, struct DVDCommandBlock *block) {
-    u8 *state = g_musicStreamState;
+    MusicStreamState *state = &g_musicStreamState;
 
     if (result == 0) {
-        *state = 6;
+        state->phase = 6;
         return;
     }
-    *state = 5;
+    state->phase = 5;
 }

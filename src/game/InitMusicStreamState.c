@@ -1,8 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/InitMusicStreamState.h"
-
-extern u8 g_musicStreamState[0x70]; /* real backing storage: game/DolphinRuntimeState.c - see game/MaybeUpdateMusicStreamState.c's own extern comment for the confirmed field map */
+#include "game/MusicStreamState.h"
 
 /**
  * @note Address: 0x800CDE7C
@@ -17,6 +16,6 @@ extern u8 g_musicStreamState[0x70]; /* real backing storage: game/DolphinRuntime
  * BOOT_STAGE_MUSIC_STREAM_INIT handler.
  */
 void InitMusicStreamState(void) {
-    memset(g_musicStreamState, 0, 0x70);
-    g_musicStreamState[0] = 1;
+    memset(&g_musicStreamState, 0, sizeof(g_musicStreamState));
+    g_musicStreamState.phase = 1;
 }

@@ -9,6 +9,7 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/MotionTrailBuffer.h"
+#include "game/MusicStreamState.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/TimedEventLog3C.h"
 #include "game/ConfigState.h"
@@ -83,7 +84,7 @@ OSThread g_cardWorkerThread; /* was lbl_80268A28[0x318] - real OSThread struct (
 Vec lbl_80268D40[0x100]; /* real type confirmed via game/fn_8012B604.c - a skinned-vertex scratch output buffer (256 * sizeof(Vec) == 0xC00), not an opaque byte blob or "lookup table" */
 u8 lbl_80269940[0x10];
 AmbientSoundChannelState g_ambientSoundChannelState[8];
-u8 g_musicStreamState[0x70];
+MusicStreamState g_musicStreamState; /* was u8 g_musicStreamState[0x70] - see include/game/MusicStreamState.h */
 u8 g_songBankState[0x480];
 DVDDriveInfo DriveInfo;
 DVDCommandBlock DriveBlock;
