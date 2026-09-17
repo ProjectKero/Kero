@@ -84,7 +84,7 @@ void PollForResetOrDiscError(s32 dvdState)
     MaybeSetTextRenderState();
     SetFontAtlas(0);
 
-    row = (char*) g_sysMessageStringTable + msgType * 0x14;
+    row = (char*) &g_sysMessageStringTable + msgType * 0x14;
 
     id = 0xd2;
     counter = 0;

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/Message.h"
 
-char* g_sysMessageStringTable[6][5][5] = {
+MessageStringTable g_sysMessageStringTable = { {
     {
         /* "ディスクカバーが開いています。" */
         /* "ゲームを続ける場合はディスクカバーを閉じてください。" */
@@ -71,6 +71,4 @@ char* g_sysMessageStringTable[6][5][5] = {
         /* "Si è verificato un errore." (è = Latin-1 0xe8) */
         { "Si \xe8"" verificato un errore.", "Spegni (OFF) e controlla il manuale", "d'istruzioni del NINTENDO GAMECUBE", "per ulteriori indicazioni.", NULL },
     },
-};
-
-/* trailing word at table+0x258 (index 150) is 0x00000000 padding, not part of the [6][5][5] shape */
+}, /* pad */ 0 };

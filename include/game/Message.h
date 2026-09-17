@@ -77,8 +77,19 @@ typedef struct RingBuffer {
  * no line at that slot. msgType has a 5th slot (a generic fatal-error
  * message) that PollForResetOrDiscError's switch never reaches. Confirmed
  * via real string contents (Japanese/English/Spanish/French/German/
- * Italian) extracted directly from the retail DOL - see MessageStrings.c. */
-extern char* g_sysMessageStringTable[6][5][5];
+ * Italian) extracted directly from the retail DOL - see MessageStrings.c.
+ * Wrapped in a struct with a trailing pad word: retail's own object is
+ * 0x25C bytes (confirmed via symbols.txt and the immediately-following
+ * lbl_8016A5F8 symbol), 4 bytes more than the bare [6][5][5] pointer array
+ * (0x258) - the extra word is genuinely part of THIS symbol's own span, not
+ * a neighboring object, so it must be represented inside the same C object
+ * rather than left as an unexplained gap. */
+typedef struct MessageStringTable {
+    char* rows[6][5][5];
+    u32 pad;
+} MessageStringTable;
+
+extern MessageStringTable g_sysMessageStringTable;
 
 void* GetFontAtlas(s32 a);
 void* SetFontAtlas(s32 a);
