@@ -263,6 +263,7 @@ void *fn_80142330(Mtx44 dst, f32 angle1, f32 angle2, f32 angle3) {
 /**
  * @note Address: 0x80142474
  * @note Size: 0x108
+ * @note Match: 76.77%
  *
  * Builds a 4x4 pure-rotation matrix from a 3-float axis (`src`, NOT
  * normalized by this function - caller's responsibility) and an
@@ -284,14 +285,31 @@ void *fn_80142330(Mtx44 dst, f32 angle1, f32 angle2, f32 angle3) {
  * real bug was found and fixed there, a missing argument at that call
  * site, plus a 2nd real bug: the caller's own `reflected` output local
  * was sized as `f32[4]` when this function actually writes a full
- * 0x40-byte Mtx44 - a real stack-buffer-overflow, also fixed). First
- * pass: raw_bytes_match 54/76 - the whole formula/field-write shape is
- * confirmed correct, remaining gap is register/stack-slot allocation
- * choices for the 2 SinCosPoly output locals.
+ * 0x40-byte Mtx44 - a real stack-buffer-overflow, also fixed).
+ * 2026-09-17: caching kMtxOne/kMtxZero into locals once (`one`/`zero`)
+ * instead of re-loading `kMtxOne@sda21`/`kMtxZero@sda21` at each of the
+ * 6 row3/col3 field stores, plus reordering the 9-cell fill to match
+ * retail's real value-computation/store sequence (defers the dst[1][1]
+ * diagonal term until after dst[2][1], and re-reads `y`/`z` fresh from
+ * `src[]` right before their diagonal-squared term instead of reusing
+ * a cached value, matching retail's own reload pattern), closed the
+ * 24-byte/6-instruction size gap entirely (target and base are now
+ * both exactly 0x108/72 instructions) and raised the raw-diff count
+ * from 56/76 to 50/72 (69.53% -> 76.77% fuzzy). Remaining gap is a
+ * pure register-allocation/instruction-scheduling tie in the middle of
+ * the fill (same computation, different f-register assignment
+ * throughout) - decomp-permuter dispatched (genetic mode, -j 16,
+ * ~25 min, 227 distinct-score candidates), plateaued at score 955 with
+ * no improvement; best candidate found was a duplicate-statement
+ * artifact (recomputed `oneMinusC_xy` a 2nd time via a dead `new_var`
+ * alias) that scores well under the text-similarity metric without
+ * being a real improvement - not landed. Not chased further this pass.
  */
 void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle) {
     f32 cosA, sinA;
     f32 x, y, z;
+    f32 xx, xy, zx, yz;
+    f32 one, zero;
     f32 oneMinusC;
     f32 zSinA, ySinA, xSinA;
     f32 oneMinusC_xy, oneMinusC_zx, oneMinusC_yz;
@@ -300,31 +318,37 @@ void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle) {
     x = src[0];
     y = src[1];
     z = src[2];
+    xx = x * x;
+    xy = x * y;
+    one = kMtxOne;
+    zx = z * x;
     zSinA = z * sinA;
-    oneMinusC = kMtxOne - cosA;
+    zero = kMtxZero;
+    oneMinusC = one - cosA;
     ySinA = y * sinA;
-    oneMinusC_xy = oneMinusC * (x * y);
-    oneMinusC_zx = oneMinusC * (z * x);
-    dst[0][0] = (oneMinusC * (x * x)) + cosA;
-    oneMinusC_yz = oneMinusC * (y * z);
+    yz = y * z;
+    oneMinusC_xy = oneMinusC * xy;
+    oneMinusC_zx = oneMinusC * zx;
+    dst[0][0] = (oneMinusC * xx) + cosA;
     dst[0][1] = oneMinusC_xy + zSinA;
-    xSinA = x * sinA;
     dst[0][2] = oneMinusC_zx - ySinA;
     dst[1][0] = oneMinusC_xy - zSinA;
+    oneMinusC_yz = oneMinusC * yz;
+    xSinA = x * sinA;
+    dst[2][0] = oneMinusC_zx + ySinA;
+    dst[1][2] = oneMinusC_yz + xSinA;
+    dst[2][1] = oneMinusC_yz - xSinA;
     y = src[1];
     dst[1][1] = (oneMinusC * (y * y)) + cosA;
-    dst[1][2] = oneMinusC_yz + xSinA;
-    dst[2][0] = oneMinusC_zx + ySinA;
-    dst[2][1] = oneMinusC_yz - xSinA;
     z = src[2];
     dst[2][2] = (oneMinusC * (z * z)) + cosA;
-    dst[3][2] = kMtxZero;
-    dst[3][1] = kMtxZero;
-    dst[3][0] = kMtxZero;
-    dst[2][3] = kMtxZero;
-    dst[1][3] = kMtxZero;
-    dst[0][3] = kMtxZero;
-    dst[3][3] = kMtxOne;
+    dst[3][2] = zero;
+    dst[3][1] = zero;
+    dst[3][0] = zero;
+    dst[2][3] = zero;
+    dst[1][3] = zero;
+    dst[0][3] = zero;
+    dst[3][3] = one;
 }
 
 /**
