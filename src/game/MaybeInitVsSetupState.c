@@ -30,7 +30,7 @@ extern u8 g_stateAssetTable[0xD0];  /* .data, see game/PicwickState.c's own exte
  * 0x170 via symbols.txt). Same shared-table convention as the sibling
  * `kFadeColorBlackOpaqueScorecard`/`kFadeColorBlackTransparentScorecard` tables used identically by
  * game/LevelState.c/game/ScorecardStateInit.c's own SetScreenFadeOverlayThresholds callers
- * (a per-state progress-bar rect/threshold quad) - here the rect/
+ * (a per-state ScreenFadeOverlay color/threshold quad) - here the rect/
  * threshold quad lives at +0xC..+0x28 instead of its own top-level
  * symbol, and 3 further +0x2C/+0x9C/+0x10C sub-tables feed the 3
  * fn_80063B10 text-panel calls below. */

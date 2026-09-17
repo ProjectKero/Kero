@@ -121,8 +121,8 @@ extern f32 lbl_8029E0DC;
  * trailing float register m2c's own first-pass draft guessed as an
  * argument here is dead, same misattribution class this project has
  * already fixed elsewhere, e.g. game/ShopStateUpdate.c's own
- * Thunk_800A52D8 fix) and the SAME shared `SetScreenFadeOverlayThresholds` "progress-bar
- * widget" setup game/ShopStateUpdate.c/game/HubTransitionUpdate.c's own
+ * Thunk_800A52D8 fix) and the SAME shared `SetScreenFadeOverlayThresholds`
+ * fade-overlay setup game/ShopStateUpdate.c/game/HubTransitionUpdate.c's own
  * comments document - called here via its own already-established
  * 6-register-only partial-call shape (game/SetScreenFadeOverlayThresholds_6arg.h,
  * confirmed via direct disasm: only r3/r4/r5/r6/f1/f2 are set up before

@@ -355,8 +355,15 @@ static inline void DrawOptionsBackground(HubItem *item, u8 *base) {
     DrawMenuItemList(item, base);
 }
 
-/* Phase 5 (MaybeHubTransitionAwaitSaveSlotSelectLoad) draw case - a loading-bar-
- * then-play-movie gate. The `prevPhase == 0xa` (10) early-out below is
+/* Phase 5 (MaybeHubTransitionAwaitSaveSlotSelectLoad) draw case - the
+ * ScreenFadeOverlay non-visual completion gate's own draw case (see that
+ * function's own comment). NOTE: this static helper's own name
+ * (`DrawMovieWaitBackground`) reflects an earlier "plays a movie" framing
+ * that game/HubTransition.c's own phase-5 identification (RESOLVED
+ * 2026-09-05) has since superseded - the real destination is the
+ * save-slot-select screen, not a movie; left unrenamed here since a
+ * rename is a code change, out of scope for this comment-only pass. The
+ * `prevPhase == 0xa` (10) early-out below is
  * CONFIRMED DEAD CODE, not an unidentified byte use: `MainMenuState.prevPhase`
  * has exactly one write site anywhere in the game (this same file's
  * MaybeUpdateLoadingScreenState, `item->prevPhase = (u8) phase` immediately

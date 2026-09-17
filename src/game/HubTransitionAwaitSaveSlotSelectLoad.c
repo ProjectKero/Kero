@@ -40,11 +40,13 @@ extern f32 lbl_8029CC04;
  * return-value enumeration across all 10 g_hubTransitionHandlers entries
  * found `UpdateMainMenuState`'s own `(cursor < 2) ? 5 : 4` return
  * (game/MainMenuState.c, TRUE 100% match) is the sole real producer of
- * this phase. A loading-bar
- * completion gate: runs the exact same SetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType progress-
- * bar-widget setup call as game/OptionsLanguageSetting.c's own phase 8
- * (identical g_screenFadeOverlay/lbl_801436A0/lbl_801436B0 globals and argument
- * shape), then waits for that bar to fill before queuing a transition to
+ * this phase. A ScreenFadeOverlay non-visual completion gate
+ * (SCREEN_FADE_OVERLAY_KIND_TIMER, kind 2): runs the exact same
+ * SetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType setup call
+ * as game/OptionsLanguageSetting.c's own phase 8 (identical
+ * g_screenFadeOverlay/lbl_801436A0/lbl_801436B0 globals and argument
+ * shape), then waits for that elapsed/duration timer to complete before
+ * queuing a transition to
  * g_gameStates index 11 or 21 depending on the hub item's own byte 3 - both
  * indices hold byte-identical init/update/exit function pointers
  * (MaybeInitSaveSlotSelectState/MaybeUpdateSaveSlotSelectState/MaybeExitSaveSlotSelectState,

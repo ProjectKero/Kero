@@ -154,7 +154,9 @@
  * See game/OptionsMenu.h for the full struct/field writeup.
  *
  * Phase 5 (`MaybeHubTransitionAwaitSaveSlotSelectLoad`,
- * game/HubTransitionAwaitSaveSlotSelectLoad.c) is a loading-bar completion gate - once its bar fills, it queues a transition to
+ * game/HubTransitionAwaitSaveSlotSelectLoad.c) is a ScreenFadeOverlay
+ * non-visual completion gate (SCREEN_FADE_OVERLAY_KIND_TIMER) - once its
+ * elapsed/duration timer completes, it queues a transition to
  * `g_gameStates` index 11 or 21 (`GAME_STATE_SAVE_SLOT_SELECT`/
  * `GAME_STATE_SAVE_SLOT_DELETE`, selected by the hub item's own byte 3;
  * both indices hold byte-identical init/update/exit function pointers -
@@ -166,8 +168,9 @@
  * (MaybeDrawSaveSlotSelectScreen/MaybeDrawSaveSlotBox, the real draw
  * routines this state's own update function calls) and include/game/
  * SaveSlotSelectState.h for the full writeup. Not a title screen either
- * (it's mid-game, gated behind a real asset-streaming progress bar, using
- * the same widget setup call as game/OptionsLanguageSetting.c's phase 8).
+ * (it's mid-game, gated behind the shared ScreenFadeOverlay non-visual
+ * completion timer, using the same setup call as
+ * game/OptionsLanguageSetting.c's phase 8).
  *
  * CORRECTED 2026-09-12 (this paragraph's own "no confirmed entry point"
  * claim, below, was stale): game/HubTransitionUpdate.c's own later,

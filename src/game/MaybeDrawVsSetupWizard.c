@@ -138,7 +138,7 @@ static void BindSlotMessageTexture(s32 slotIndex) {
  * per player slot, each drawing up to 0x11 (17) owned-item icons from a
  * per-slot id array at +0x48 positioned via the shared lbl_8016CFEC grid -
  * 17 matching VsArenaSetupState's own sibling `stockedItemCounts[0x11]`).
- * Ends with the same shared progress-bar/fade "widget" tail idiom already
+ * Ends with the same shared ScreenFadeOverlay setup/draw tail idiom already
  * confirmed in game/ResultsStateUpdate.c and others.
  *
  * NonMatching, 59.3% fuzzy - honest partial landing given this function's
