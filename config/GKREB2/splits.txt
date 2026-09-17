@@ -3270,6 +3270,9 @@ game/ActorNodeExpiryScan_80111118.c:
 game/ActorNodeListCluster_80111268.c:
 	.text       start:0x80111268 end:0x801117B4
 
+game/fn_801117B4.c:
+	.text       start:0x801117B4 end:0x80111BEC
+
 game/SlotRecordFreeListCluster_80111BEC.c:
 	.text       start:0x80111BEC end:0x80112084
 
