@@ -1,9 +1,13 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
+extern const f32 lbl_8029E490;
+extern const f32 lbl_8029E4A0;
+
 /**
  * @note Address: 0x80081414
  * @note Size: 0xF8
+ * @note Match: 60/62 words (96.77%)
  *
  * Refreshes the GET READY screen's current cursor-highlight widget
  * position within a VS setup wizard record (see
@@ -15,17 +19,10 @@
  * real compiler-generated signed-divide-by-5 idiom, not hand-written
  * shift/mask.
  *
- * Instruction-for-instruction identical to retail (62/62, confirmed via
- * rawdiff --full) except 5 relocation targets: this TU's own private
- * float-literal constant pool (0.4f/170.0f/the u8->f32 conversion magic
- * double) gets fresh per-object addresses (@9/@10/@12) pre-link, while
- * retail's extracted-from-DOL object already shows the final
- * whole-binary-deduped addresses (lbl_8029E458/lbl_8029E490/lbl_8029E4A0).
- * Same accepted residual class as game/FloatSplitUtil.c's own comment;
- * that file's writeup also covers why explicitly extern-declaring the
- * retail addresses here regresses the match instead of fixing it (forces
- * conservative reload-per-use instead of retail's real register reuse
- * across the 4 stores in each case).
+ * Instruction-for-instruction identical to retail (62/62). Residual: 2
+ * words referencing the u8->f32 conversion's MWCC-synthesized magic
+ * double (lbl_8029E458) - not expressible as a source-level literal,
+ * same accepted class as game/FloatSplitUtil.c's own comment.
  */
 void UpdateVsWizardCursorWidgetPos(void *wizard) {
     s32 state = M2C_FIELD(wizard, u8 *, 0x38);
@@ -33,15 +30,15 @@ void UpdateVsWizardCursorWidgetPos(void *wizard) {
     switch (state) {
     case 1:
         M2C_FIELD(wizard, f32 *, 0x1BA8) = (f32) (M2C_FIELD(wizard, u8 *, 0x39) * 0x3D + 0x14A);
-        M2C_FIELD(wizard, f32 *, 0x1BAC) = 0.4f;
-        M2C_FIELD(wizard, f32 *, 0x1BB8) = 170.0f;
-        M2C_FIELD(wizard, f32 *, 0x1BBC) = 0.4f;
+        M2C_FIELD(wizard, f32 *, 0x1BAC) = lbl_8029E4A0;
+        M2C_FIELD(wizard, f32 *, 0x1BB8) = lbl_8029E490;
+        M2C_FIELD(wizard, f32 *, 0x1BBC) = lbl_8029E4A0;
         return;
     case 2:
         M2C_FIELD(wizard, f32 *, 0x1BA8) = (f32) ((M2C_FIELD(wizard, u8 *, 0x3A) % 5) * 0x69 + 0x82);
-        M2C_FIELD(wizard, f32 *, 0x1BAC) = 0.4f;
+        M2C_FIELD(wizard, f32 *, 0x1BAC) = lbl_8029E4A0;
         M2C_FIELD(wizard, f32 *, 0x1BB8) = (f32) ((M2C_FIELD(wizard, u8 *, 0x3A) / 5) * 0x28 + 0xFA);
-        M2C_FIELD(wizard, f32 *, 0x1BBC) = 0.4f;
+        M2C_FIELD(wizard, f32 *, 0x1BBC) = lbl_8029E4A0;
         return;
     }
 }
