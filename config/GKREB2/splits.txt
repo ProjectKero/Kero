@@ -2362,6 +2362,9 @@ game/CheckAabbOverlap.c:
 game/fn_800CAEE0.c:
 	.text       start:0x800CAEE0 end:0x800CAFAC
 
+game/FindNearestOctreeNode.c:
+	.text       start:0x800CAFAC end:0x800CB3F4
+
 game/fabsf.c:
 	.text       start:0x800CB3F4 end:0x800CB3FC
 
