@@ -77,7 +77,7 @@ extern void fn_800ABD74(void *state, void *node, void *outMtx);
  * level of indirection here. `BindTextTexture(sub->+0xa4)` follows.
  *
  * Then a standard alpha-blend/no-z-write/alpha-test render-state setup
- * (`MaybeSetChannelParams` x2, `DisableTexCoordGen`, `SetTevOrder`,
+ * (`SetChannelParams` x2, `DisableTexCoordGen`, `SetTevOrder`,
  * `SetTexCoordGenCount(1)`, a run of `SetRenderOption` calls for
  * BLEND_ENABLE/BLEND_SRC_FACTOR/BLEND_DST_FACTOR/Z_UPDATE_ENABLE (always
  * 0 - the source bit this reads out of `state->+0x18` falls entirely in
@@ -186,7 +186,7 @@ after_default_reset:
     li       r7, 0x0
     li       r8, 0x1
     crclr    6
-    bl       MaybeSetChannelParams
+    bl       SetChannelParams
     li       r3, 0x2
     li       r4, 0xf
     li       r5, 0x0
@@ -194,7 +194,7 @@ after_default_reset:
     li       r7, 0x0
     li       r8, 0x1
     crclr    6
-    bl       MaybeSetChannelParams
+    bl       SetChannelParams
     li       r3, 0x0
     li       r4, 0x0
     li       r5, 0x4
