@@ -198,7 +198,7 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
         }
 
         if (*(s32 *) ((u8 *) state + 0x54) != 0) {
-            MaybeAdvanceViewportTextScrollStatus((s32 *) *(void **) ((u8 *) state + 0x54));
+            MaybeAdvanceViewportTextScrollStatus((u32 *) *(void **) ((u8 *) state + 0x54));
         }
 
         fn_8008ABF4(*(s32 *) ((u8 *) state + 0x1C), 1.0f / 30.0f);

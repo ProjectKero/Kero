@@ -143,7 +143,7 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
         state->promptPhase += 1;
         break;
     case 2:
-        MaybeAdvanceViewportTextScrollStatus(state->frameCopyPendingPtr);
+        MaybeAdvanceViewportTextScrollStatus((u32 *) state->frameCopyPendingPtr);
         if ((new_var = state)->needsInitTextRenderState != 0) {
             MaybeUpdateTextScrollTimer((s32 *) state->needsInitTextRenderState, state->frameCopyPendingPtr);
         }

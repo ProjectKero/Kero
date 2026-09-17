@@ -19,6 +19,17 @@
  * holding the pre-reset `loadedTrackId` value at the `fn_800CC850` call
  * site untouched - so its argument is genuinely that value, not the
  * channel index or `chanState` pointer.
+ *
+ * NOT byte-identical (6 real diffs, raw_bytes_match) - configure.py
+ * previously falsely claimed Matching, corrected via the periodic audit.
+ * Retail's real shape uses the `lwzu`/final-`stw`-at-offset-0 idiom (a
+ * single pointer computed once, the update-form load advances it, and
+ * the trailing reset store then uses offset 0 off the ALREADY-ADVANCED
+ * register) - tried the standard "declare one pointer with the offset
+ * folded in" lever (both with and without caching the loaded value in
+ * a separate local) and both regressed further (6 -> 17 diffs, real
+ * length growth) rather than triggering the update form here - not
+ * chased further this pass, a real but unresolved gap.
  */
 void StopAmbientTrack(s32 channelIndex) {
     AmbientSoundChannelState *chanState = &g_ambientSoundChannelState[channelIndex];

@@ -1027,7 +1027,7 @@ config.libs = [
             Object(Matching, "game/fn_800BDA6C.c"),
             Object(Matching, "game/sweep/sweep_800BEC50.c"),
             Object(Matching, "game/sweep/sweep_800BEC88.c"),
-            Object(Matching, "game/MaybeAdvanceViewportTextScrollStatus.c"),
+            Object(NonMatching, "game/MaybeAdvanceViewportTextScrollStatus.c"),  # 60.5% - was falsely flagged Matching (found via periodic audit); real bug, not just a tie - see file's own doc comment.
             Object(Matching, "game/ReleaseGameHeapResourceEntry.c"),
             Object(Matching, "game/MaybeMarkSlotType2.c"),
             Object(Matching, "game/AllocViewportState.c"),
@@ -1058,7 +1058,7 @@ config.libs = [
             Object(Matching, "game/LoadSongBank.c"),
             Object(NonMatching, "game/AmbientSoundChannel_2.c"),  # MaybePlayAmbientTrack (was fn_800CC690): loads and starts an ambient/music track on a given channel slot - found while chasing the language-select screen's sound-effects path (called twice from GameBoot.c right after the language-select confirm). RESOLVED 2026-09-04: g_ambientSoundChannelState is really an 8-entry array (0x40/8), not the single-slot struct this file's own comment used to assume - now reconciled into one shared AmbientSoundChannelState type (include/game/AmbientSoundChannelState.h) used by both this file and game/AmbientSoundChannel.c. 12/57 raw diffs: fixed a real m2c misread (dedup check/cache used track[1] instead of track[0], see the function's own comment) that closed a field-offset mismatch; the remaining gap is a plain lwzu-addressing-mode register tie-break. Several sub-calls not landed themselves.
             Object(NonMatching, "game/LoadAndPlayAmbientTrackFromDvd.c"),  # fn_800CC770 (0x800CC770, size 0x94): first-time decompile of a previously fully-unclaimed gap, address-contiguous sibling of MaybePlayAmbientTrack above. Loads/starts a track via LoadDvdAssetEntry instead of that sibling's own streaming-decode path. See file's own top comment.
-            Object(Matching, "game/StopAmbientTrack.c"),  # fn_800CC804 (0x800CC804, size 0x4C): first-time decompile of a previously fully-unclaimed gap (carved out of the still-mostly-unclaimed 0x800CC770-0x800CCF74 run). Stops an ambient sound channel's currently-loaded track, if any - see file's own top comment. TRUE 100%.
+            Object(NonMatching, "game/StopAmbientTrack.c"),  # 85.21% - was falsely flagged Matching/"TRUE 100%" (found via periodic audit; a prior agent's own re-verification claim was also wrong - see file's own doc comment for the real 6-diff residual).
             Object(Matching, "game/ActorInitValueSecondHopTargets.c"),
             Object(NonMatching, "game/SpawnActorMarker.c"),  # fn_800CC190: 99.0% fuzzy - allocates a type-0xD actor and spawns a marker on it - `arg1` is a real but unused ABI parameter forwarded straight through as AllocActor's own initData argument. Marker position is the actor's own +0x38/+0x3c/+0x40 optionally summed with a linked node's (+0x0) same fields. Sole residual is a whole-function f0-vs-f4 scalar-float register-class tie-break, not chased further - see file's own comment.
             Object(Matching, "game/InvokeMarkerCallbackA.c"),
@@ -1770,7 +1770,7 @@ config.libs = [
             Object(NonMatching, "game/AdvanceAnimTimerAndEvaluate.c"),  # fn_8012BF64 - real body now landed: advances a keyframe-animation "anim" substruct's (ctx+0x74) running timer, handles segment-end (finish/switch/loop), evaluates the active channel via MaybeEvaluateAnimChannel, and writes the resulting frame-to-frame position delta into anim's own +0xA0/+0xA4/+0xA8 (optionally scaled by a per-ctx mirror-flag vector) - a looping, root-motion-style keyframe animation advance. See file's own doc comment for the full field-by-field writeup. Sole confirmed caller is game/ShopMenuGrid.c's MaybeUpdateShopMenuGrid.
             Object(NonMatching, "game/SeekAnimChannel.c"),  # fn_8012C180 (m2c_sweep gap scan): switches the same "anim" substruct (see game/fn_8012BF64.c) onto a new channel index and evaluates it at 2 different times in a row (once at 0, then at the caller's own `timer`) - same channel-switch shape as fn_8012BF64.c's own branch, reused here as a standalone "seek" entry point. Real logic/control-flow/offsets confirmed via disasm; NonMatching residual is a register-tiebreak (MWCC picks r3 for the local `trackData` pointer here vs retail's r4, in both of 2 identical 3-field copy blocks) not resolved by any source-level rephrasing tried - see file's own comment.
             Object(NonMatching, "game/SwitchAnimChannel.c"),  # fn_8012C2B0 (m2c_sweep gap scan, address-contiguous with game/fn_8012C180.c): the same "switch channel + evaluate at time 0" first half of fn_8012C180.c, without that file's own 2nd evaluate-at-caller-time step. Same exact unresolved register-tiebreak residual as that file (r3 vs retail's r4 for the local `trackData` pointer) - see that file's own comment for the full writeup of what was tried.
-            Object(Matching, "game/fn_8012C390.c"),
+            Object(NonMatching, "game/fn_8012C390.c"),  # 79.5% - was falsely flagged Matching (found via periodic audit); see file's own doc comment.
             Object(Matching, "game/fn_8012C3E0.c"),
             Object(Matching, "game/fn_8012C4F0.c"),
         ],

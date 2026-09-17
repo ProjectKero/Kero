@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeAdvanceViewportTextScrollStatus(s32 *arg0);
+void MaybeAdvanceViewportTextScrollStatus(u32 *arg0);
 
 #endif
