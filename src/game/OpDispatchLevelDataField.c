@@ -62,7 +62,7 @@ extern f32 fn_801405CC(f32 x);
 /**
  * @note Address: 0x80025F50
  * @note Size: 0x640
- * @note Match: 71.38%
+ * @note Match: 71.66%
  *
  * Entry 472 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via a raw
@@ -144,7 +144,20 @@ extern f32 fn_801405CC(f32 x);
  * different, y-skipping helper for these 4 sites rather than paying for
  * a real y subtraction it would just discard. The 4 sites feeding
  * ComputeDistance3D (cases 10/13/16/28) keep the original W=0-paired-xy
- * + W=1-single-z shape below (real y needed, real y computed). */
+ * + W=1-single-z shape below (real y needed, real y computed).
+ *
+ * The dispatcher had a duplicate bounds check: a separate `if (code >
+ * 0x20) return;` guard sat right before the switch, but the switch's own
+ * jump-table dispatch (no `default` case, all 33 values 0-0x20 covered)
+ * already emits the identical `cmplwi`/`bgt` bounds check on its own -
+ * confirmed via disasm retail has exactly ONE such branch, this file had
+ * two. Removed the redundant guard (falling off the switch with no match
+ * already returns void, same behavior). Residual past that: a real,
+ * separate size gap (retail 0x640 bytes vs this file's 0x578, and retail
+ * saves a second callee-saved float register f30 this file's compile
+ * never uses) - not a register-tiebreak, likely a real missing/incomplete
+ * piece of logic in one of the float-heavy cases; not chased further this
+ * pass. */
 static void MaybeComputeVec4Delta(register f32 *dst, register void *a, register void *b) {
     ASM {
         psq_l f3, 0(a), 0, 0
@@ -176,10 +189,6 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
     u8 *level = (u8 *) g_levelData;
     u8 *ctx = level + 0x300;
     u8 *slot = level + (*(u8 *) (level + 0xE) * 0xA0 + 0x14);
-
-    if (code > 0x20) {
-        return;
-    }
 
     switch (code) {
     case 4:

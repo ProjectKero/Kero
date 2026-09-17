@@ -28,7 +28,7 @@ extern f32 lbl_8029CC04;
 /**
  * @note Address: 0x8002420C
  * @note Size: 0x1E0
- * @note Match: 85.2%
+ * @note Match: 90.73%
  *
  * Phase 8: the Options-menu-reachable "change language" screen - confirmed
  * via disasm to embed ANOTHER instance of the exact same
@@ -42,13 +42,22 @@ extern f32 lbl_8029CC04;
  * via disasm) - applies it via the already-confirmed
  * MaybeSetLanguageStringTables, starts a brief "applying" screen-fade overlay
  * transition (phase 2), then waits for it to finish before returning to
- * phase 7 (the shared idle/entry phase).
+ * phase 7 (the shared idle/entry phase). The `initialized` field doubles as
+ * the phase-8-local sub-state (0=first entry, 1=selecting, 2=applying);
+ * dispatch on it is a 2-way `if (initialized==1) {...} if (initialized==2)
+ * {...}`, not a `switch` - retail's own compiled form uses a single
+ * `cmplwi`+`bne` to fall through into the hot case-1 body rather than a
+ * 3-way branch chain.
  *
  * Residual: same real fix as
  * game/HubTransitionAwaitSaveSlotSelectLoad.c's identical SetScreenFadeOverlayThresholds call site -
  * retail copies lbl_801436A0/lbl_801436B0's first 4 words each onto its
  * own stack and passes pointers to those local copies as the 3rd/4th
- * args, not the raw globals. Not chased further past this. */
+ * args, not the raw globals. A second, separate residual: the
+ * `mapped == GAME_LANGUAGE_ENGLISH || mapped == GAME_LANGUAGE_SPANISH`
+ * check compiles with signed `cmpwi` in retail vs unsigned `cmplwi` here;
+ * tried `s8 mapped` to force a signed compare, which regressed the diff
+ * count (49->75) - reverted. Neither chased further past this. */
 s32 MaybeUpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSeconds) {
     u16 codes = g_optionsLanguageCodes;
 
@@ -59,8 +68,7 @@ s32 MaybeUpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSec
         ConfigurePadRepeatState(1, 0xF, 0x14, 0xF);
     }
 
-    switch (item->initialized) {
-    case 1:
+    if (item->initialized == 1) {
         if (UpdateLanguageSelectMenu(pad, &item->languageMenu, elapsedSeconds) != 0) {
             u8 mapped = ((u8 *) &codes)[item->languageMenu.cursor];
             if (mapped == GAME_LANGUAGE_ENGLISH || mapped == GAME_LANGUAGE_SPANISH) {
@@ -97,13 +105,13 @@ s32 MaybeUpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSec
             item->initialized += 1;
         }
         return -1;
-    case 2:
+    }
+    if (item->initialized == 2) {
         ConfigurePadRepeatState(1, 0xF, 0xA, 5);
         if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
             return HUB_PHASE_ENTRY;
         }
         return -1;
-    default:
-        return -1;
     }
+    return -1;
 }
