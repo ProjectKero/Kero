@@ -82,7 +82,7 @@ extern f32 lbl_8029CB84;
 extern s32 fn_800AFFB4(void *out, s32 z, s32 x);
 extern f32 fn_801405A4(f32 x);
 extern void fn_8012B7E4(void *actor, s32 kind, f32 *ref, f32 *out, s32 zero, void *arr);
-extern void fn_80140D50(f32 *out, f32 *a, f32 *b);
+extern void ComputeNormalizedDelta(f32 *out, f32 *a, f32 *b);
 extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
 extern s32 fn_80040FEC(void *node, void *arg1, s32 zero, f32 y);
 extern void fn_800224DC(s32 self, s32 index);
@@ -310,7 +310,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                             f32 delta2[3];
 
                             fn_8012B7E4(arg0, 2, &lbl_8029BC4C, vecB, 0, arr);
-                            fn_80140D50(vecA, vecB, delta2);
+                            ComputeNormalizedDelta(vecA, vecB, delta2);
 
                             ASM_SUB3(vecA, delta2, delta2);
                             fn_80140E6C(delta2);
@@ -751,7 +751,7 @@ tail:
             f32 delta2[3];
 
             fn_8012B7E4(arg0, 2, &lbl_8029BC4C, vecB2, 0, NULL);
-            fn_80140D50(vecA, vecB2, delta2);
+            ComputeNormalizedDelta(vecA, vecB2, delta2);
 
             ASM_SUB3(vecA, delta2, delta2);
             fn_80140E6C(delta2);

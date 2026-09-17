@@ -36,12 +36,12 @@ extern f32 lbl_8029CB08;
 extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight, f32 posZ, f32 posX);
 extern s32 fn_8003E43C(void *a, void *b);
 
-/* fn_8012B7E4/fn_80140D50: real output-struct shapes unconfirmed (both
+/* fn_8012B7E4/ComputeNormalizedDelta: real output-struct shapes unconfirmed (both
  * out of this pass's scope) - `vecA`/`vecB` below are opaque 3-float
  * scratch buffers matching the exact stack offsets retail uses, not
  * independently-typed structs. */
 extern void fn_8012B7E4(void *actor, s32 kind, f32 *ref, f32 *out, s32 zero, void *arr);
-extern void fn_80140D50(f32 *out, f32 *a, f32 *b);
+extern void ComputeNormalizedDelta(f32 *out, f32 *a, f32 *b);
 extern f32 fn_801405A4(f32 x);
 
 /**
@@ -67,7 +67,7 @@ extern f32 fn_801405A4(f32 x);
  * new cursor; then does the SAME "advance to the next corridor node,
  * normalize the remaining delta, scale by `lbl_8029CAE4/dt`" step as
  * UpdateCorridorFollowMovementState's own corridor-advance block. Also computes (via
- * fn_8012B7E4/fn_80140D50, both out of this pass's scope) a
+ * fn_8012B7E4/ComputeNormalizedDelta, both out of this pass's scope) a
  * perpendicular-ish vector via a Gekko paired-single cross-product
  * shuffle (`ps_merge10`/`ps_msub`/`ps_merge11`/`ps_merge01`/`ps_neg` -
  * same idiom as game/DrawChampionAimRibbon.c) between 2 opaque outputs, and if
@@ -80,7 +80,7 @@ extern f32 fn_801405A4(f32 x);
  * cross-checked against ground-truth disasm
  * (build/GKREB2/asm/auto_01_80020874_text.s). All Gekko paired-single
  * math hand-transcribed as inline asm (m2c cannot decode ps_* math);
- * the fn_8012B7E4/fn_80140D50 cross-product block is transcribed
+ * the fn_8012B7E4/ComputeNormalizedDelta cross-product block is transcribed
  * register-for-register without an independently-derived higher-level
  * meaning, same class of gap as game/Vec3NormalizeH.c's own asm blocks.
  */
@@ -200,11 +200,11 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
                 u8 *arrBase2 = *(u8 **) (arr2 + 0x14);
                 u16 cursor2 = *(u16 *) (track2 + 0x7e);
                 f32 vecA[3]; /* fn_8012B7E4's own opaque output */
-                f32 vecB[3]; /* fn_80140D50's own opaque output, ALSO reused as the cross-product/axis scratch below */
+                f32 vecB[3]; /* ComputeNormalizedDelta's own opaque output, ALSO reused as the cross-product/axis scratch below */
                 f32 delta2[3];
 
                 fn_8012B7E4(arg0, 2, &lbl_8029BC4C, vecB, 0, arr2);
-                fn_80140D50(vecA, vecB, delta2);
+                ComputeNormalizedDelta(vecA, vecB, delta2);
 
                 if (cursor2 == 0) {
                     register void *a = arrBase2 + 0xC;

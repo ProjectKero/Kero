@@ -33,7 +33,7 @@ extern s32 fn_800CA24C(void *arg0, void *ptA, void *ptB);
 #include "game/fn_80011BA8.h" /* real 3rd arg is void **hitOut (see its own header); this call site always passes literal 0 (NULL), compiles identically to the previous local `s32 zero` typing */
 #include "game/fn_8001267C.h" /* real 5th arg is void **hitOut (see its own header); this file's 3 call sites always pass literal 0 (NULL), compiles identically to the previous local `s32 zero` typing */
 extern void fn_8012B7E4(void *actor, s32 kind, void *record, void *outA, s32 zero);
-extern void fn_80140D50(void *outA, void *outB, void *delta);
+extern void ComputeNormalizedDelta(void *outA, void *outB, void *delta);
 extern f32 fn_801405A4(void); /* real 0-arg landed signature (game/GetReflectionAngle.c) - this call site relies on the preceding dot-product expression leaving its 2 operands register-resident, an implicit-argument convention this port cannot force through portable C */
 /* real 3-arg signature (game/BuildRotationMatrices.c) - this call site was missing its real 3rd argument entirely */
 #include "game/GetIndexedElementPtr.h"
@@ -60,7 +60,7 @@ extern s32 FindNearestNodeAndStoreResult(void *actorNode, s32 *pos, f32 *outDist
  * fields via the shared "rotate a tangent through a basis" idiom
  * (GroundProbeAsm.h) blended against `lbl_80166450`'s own row 1, and
  * returns a state-transition event (0xF). Otherwise ticks a marker
- * record (fn_8012B7E4/fn_80140D50), optionally re-orients the actor via
+ * record (fn_8012B7E4/ComputeNormalizedDelta), optionally re-orients the actor via
  * AxisAngleToMtx44/TransformAndNormalizeVectors when the delta to the
  * marker exceeds a threshold, dispatches on fn_80011BA8's own result,
  * then runs the same BuildNodeLocalToWorldMtx/RotatePoint +
@@ -258,7 +258,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
         f32 mag;
 
         fn_8012B7E4(arg0, 2, &lbl_8029BC4C, sp170, 0);
-        fn_80140D50(basis, sp170, delta);
+        ComputeNormalizedDelta(basis, sp170, delta);
 
         {
             register void *a = self + 0x38;

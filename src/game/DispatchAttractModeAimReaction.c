@@ -60,14 +60,14 @@ extern void fn_8004F678(void);
  * first parameter; not reconciled against either existing declaration,
  * flagged honestly per this cluster's own established convention. */
 extern void InitRumbleChannelPattern(s32 a, s8 b, f32 c, f32 d, f32 e, f32 f);
-/* fn_801405A4 (game/GetReflectionAngle.c) is `kHalfPi - fn_801405CC(x)` -
+/* fn_801405A4 (game/GetReflectionAngle.c) is `kHalfPi - ArcSinPoly(x)` -
  * see game/OpDispatchLevelDataField.c's own established writeup for the
- * exact mechanism and why calling fn_801405CC directly with an explicit
+ * exact mechanism and why calling ArcSinPoly directly with an explicit
  * `dot` argument is preferred over retail's own fragile "hidden f1
  * forward" bare fn_801405A4() idiom (real ground-truth disasm at THIS
  * call site confirms it's the same idiom - `fmr f1, f28` right before the
  * call, no other register carries `dot` across it). */
-extern f32 fn_801405CC(f32 x);
+extern f32 ArcSinPoly(f32 x);
 extern const f32 kHalfPi;
 
 extern f32 kRoundDataField0x3CZero; /* 0.0f, see game/LevelStateStrokePlay.c's own extern comment */
@@ -541,7 +541,7 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
                                         fn_80140E6C(delta);
                                         {
                                             Mtx44 rotMtx;
-                                            AxisAngleToMtx44(rotMtx, delta, (kHalfPi - fn_801405CC(dot)) * lbl_8029EA68);
+                                            AxisAngleToMtx44(rotMtx, delta, (kHalfPi - ArcSinPoly(dot)) * lbl_8029EA68);
 
                                             {
                                                 /* Real Gekko paired-single

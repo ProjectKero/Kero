@@ -102,7 +102,7 @@ extern void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f3
 #include "game/UpdateCorridorGroundNormalMovementState.h"
 
 extern s32 fn_8012B7E4(void *actor, s32 kind, void *ref, f32 *out, s32 zero, void *arr);
-extern void fn_80140D50(f32 *out, f32 *a, f32 *b);
+extern void ComputeNormalizedDelta(f32 *out, f32 *a, f32 *b);
 #include "game/fn_8001267C.h"
 #include "game/AddPlayerSlotFloatDelta.h"
 #include "game/IncrementStickyErrorCounter.h"
@@ -152,7 +152,7 @@ extern void fn_800224DC(s32 self, s32 index);
  * or `g_levelData+0x7C0` as a fallback) and, if the level's own course-
  * state (`g_levelData->0x298`) isn't flagged done (bit 0x20000000),
  * derives a local reference/out pair via fn_8012B7E4(kind=3)/
- * fn_80140D50 and writes 2 chained cross-product axes into that
+ * ComputeNormalizedDelta and writes 2 chained cross-product axes into that
  * course-state's own 0x50/0x54/0x58 and 0x44/0x48 fields, then returns
  * immediately (never reaching the switch below).
  *
@@ -219,7 +219,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
                     *(f32 *) (courseState + 0x38) = out[0];
                     *(f32 *) (courseState + 0x3C) = out[1];
                     *(f32 *) (courseState + 0x40) = out[2];
-                    fn_80140D50((f32 *) (courseState + 0x5c), a, b);
+                    ComputeNormalizedDelta((f32 *) (courseState + 0x5c), a, b);
                     ASM_CROSS(self + 0x44, courseState + 0x5c, courseState + 0x50);
                     ASM_CROSS(courseState + 0x5c, courseState + 0x50, courseState + 0x44);
                 }
@@ -314,7 +314,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
             f32 delta2[3];
 
             fn_8012B7E4(arg0, 2, &lbl_8029BC4C, vecB, 0, arr);
-            fn_80140D50(vecA, vecB, delta2);
+            ComputeNormalizedDelta(vecA, vecB, delta2);
 
             ASM_SUB3(vecA, delta2, delta2);
             fn_80140E6C(delta2);
@@ -433,7 +433,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
             f32 delta2[3];
 
             fn_8012B7E4(arg0, 2, &lbl_8029BC4C, vecB, 0, arr);
-            fn_80140D50(vecA, vecB, delta2);
+            ComputeNormalizedDelta(vecA, vecB, delta2);
 
             ASM_SUB3(vecA, delta2, delta2);
             fn_80140E6C(delta2);
@@ -647,7 +647,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
                     *(f32 *) (courseState + 0x38) = out[0];
                     *(f32 *) (courseState + 0x3C) = out[1];
                     *(f32 *) (courseState + 0x40) = out[2];
-                    fn_80140D50((f32 *) (courseState + 0x5c), a, b);
+                    ComputeNormalizedDelta((f32 *) (courseState + 0x5c), a, b);
                     ASM_CROSS(self + 0x44, courseState + 0x5c, courseState + 0x50);
                     ASM_CROSS(courseState + 0x5c, courseState + 0x50, courseState + 0x44);
                 }

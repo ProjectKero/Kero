@@ -1993,7 +1993,7 @@ s16 lbl_8016CD78[0x80] = {
 };
 
 /* Accessor search done: real callers found (disasm) - fn_8008A7D0,
- * fn_80140D50; a real 4-byte pointer/word field at offset 16 (both read
+ * ComputeNormalizedDelta; a real 4-byte pointer/word field at offset 16 (both read
  * and written) - remaining bytes have no confirmed reader. Left opaque. */
 u8 lbl_8016CE78[0xD8] = {
     0x00,0x00,0x00,0x00,0xBE,0x4C,0xCC,0xCD,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,

@@ -12,12 +12,12 @@ extern f32 lbl_802A0098; /* .sdata2 float constant, real value 0.001 (confirmed 
 extern const f32 kHalfPi; /* .sdata float constant, real value PI/2 - same shared constant
                            * game/GetReflectionAngle.c's own fn_801405A4 uses. */
 
-/* fn_801405CC (see game/GetReflectionAngle.c, whose own fn_801405A4 is
- * `kHalfPi - fn_801405CC()`) is a standalone arcsin-poly approximation -
+/* ArcSinPoly (see game/GetReflectionAngle.c, whose own fn_801405A4 is
+ * `kHalfPi - ArcSinPoly()`) is a standalone arcsin-poly approximation -
  * confirmed via its own real disasm (build/GKREB2/asm/auto_01_801405CC_text.s):
  * `fmr f9, f1` captures a real float argument at entry, clamps near +-1 to
  * +-kHalfPi (+-PI/2), otherwise evaluates a minimax polynomial in that
- * argument. Both game/fn_801405CC.h and game/GetReflectionAngle.h declare
+ * argument. Both game/ArcSinPoly.h and game/GetReflectionAngle.h declare
  * their functions `(void)` - retail's real ABI passes the value through f1
  * with NO corresponding named C parameter (confirmed still live at THIS
  * function's own real call site: `dot` stays in f1 continuously from the
@@ -27,13 +27,13 @@ extern const f32 kHalfPi; /* .sdata float constant, real value PI/2 - same share
  * `fn_801405A4()` call. That idiom is fine for a simple pass-through wrapper,
  * but far too fragile to rely on for a from-scratch NonMatching body like
  * this one (nothing guarantees MWCC keeps `dot` sitting in f1 across the
- * statements below), so this file calls fn_801405CC directly with an
+ * statements below), so this file calls ArcSinPoly directly with an
  * explicit `dot` argument instead - a local extern (rather than
- * game/fn_801405CC.h's own `(void)` one) is used for that reason, per this
+ * game/ArcSinPoly.h's own `(void)` one) is used for that reason, per this
  * project's local-extern exception for a genuinely-disagreeing real ABI.
- * `kHalfPi - fn_801405CC(dot)` is exactly fn_801405A4()'s own real
+ * `kHalfPi - ArcSinPoly(dot)` is exactly fn_801405A4()'s own real
  * formula (PI/2 - arcsin(x) = arccos(x)). */
-extern f32 fn_801405CC(f32 x);
+extern f32 ArcSinPoly(f32 x);
 
 /**
  * @note Address: 0x80142A94
@@ -88,7 +88,7 @@ f32 *QuatSlerp(f32 *outQuat, f32 *fromQuat, f32 *toQuat, f32 ratio) {
     }
 
     if (1.0f - dot > lbl_802A0098) {
-        f32 angle = kHalfPi - fn_801405CC(dot);
+        f32 angle = kHalfPi - ArcSinPoly(dot);
         f32 invSinAngle = 1.0f / fn_80140A30(angle, 0.0f);
 
         coeffFrom = fn_80140A30(angle * coeffFrom, 0.0f) * invSinAngle;

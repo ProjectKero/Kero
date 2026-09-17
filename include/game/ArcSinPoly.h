@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-f32 fn_801405CC(void);
+f32 ArcSinPoly(void);
 
 #endif

@@ -47,7 +47,7 @@ extern s32 TestVerticalProbeVsCollisionNode(void *node, void *self, void *outA, 
  * local rather than including the shared header. */
 extern void *MaybeGetIndexedElementPtr(void *base, s32 index);
 extern void fn_8012B7E4(void *actor, s32 kind, void *record, void *outA, s32 zero); /* real 5-arg call confirmed at both call sites - the extra 2 GPRs m2c saw at one site are leftover node-copy registers, not real args */
-extern void fn_80140D50(void *outA, void *outB, void *delta);
+extern void ComputeNormalizedDelta(void *outA, void *outB, void *delta);
 extern f32 fn_801405A4(void); /* see game/UpdateCorridorFallbackSearchMovementState.c's own doc comment for this implicit-argument gap */
 /* real 3-arg signature (game/BuildRotationMatrices.c) - both call sites below were missing this real 3rd argument entirely */
 
@@ -71,7 +71,7 @@ extern f32 fn_801405A4(void); /* see game/UpdateCorridorFallbackSearchMovementSt
  *   partner (`MaybeGetIndexedElementPtr` + `TestPointVsCollisionNode`/
  *   `TestVerticalProbeVsCollisionNode`, same shape as
  *   game/UpdateCorridorFallbackSearchMovementState.c's own fallback search) or, once no partner is
- *   found, ticks a marker record (fn_8012B7E4/fn_80140D50) and - once
+ *   found, ticks a marker record (fn_8012B7E4/ComputeNormalizedDelta) and - once
  *   `+0x3c` clears `+0xF0` - finishes the hit reaction on the cached
  *   `+4` hit node (MaybeInvokeMarkerCallbackB/MaybeFinishHitReaction),
  *   bumping the current save slot's own hit-reaction counter
@@ -507,7 +507,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                     f32 mag;
 
                     fn_8012B7E4(arg0, 2, &lbl_8029BC4C, sp190, 0);
-                    fn_80140D50(basis, sp190, delta);
+                    ComputeNormalizedDelta(basis, sp190, delta);
 
                     {
                         register void *a = self + 0x38;
@@ -662,7 +662,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                 f32 mag;
 
                 fn_8012B7E4(arg0, 2, &lbl_8029BC4C, sp190b, 0);
-                fn_80140D50(basis, sp190b, delta);
+                ComputeNormalizedDelta(basis, sp190b, delta);
 
                 {
                     register void *a = self + 0x38;

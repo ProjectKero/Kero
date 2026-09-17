@@ -50,10 +50,10 @@ extern void fn_800BCF70(void *actor, void *anim, void *posBuf, s32 rank);
 extern void fn_8004F678(void);
 /* game/DispatchAttractModeAimReaction.c's own already-established local override - avoids
  * the fragile bare "hidden f1 forward" idiom this address's real
- * `f32 fn_801405CC(void);` header relies on (see include/game/
- * fn_801405CC.h / include/game/GetReflectionAngle.c) by giving the
+ * `f32 ArcSinPoly(void);` header relies on (see include/game/
+ * ArcSinPoly.h / include/game/GetReflectionAngle.c) by giving the
  * value an explicit f32 parameter, which the ABI places in f1 anyway. */
-extern f32 fn_801405CC(f32 x);
+extern f32 ArcSinPoly(f32 x);
 extern const f32 kHalfPi;
 /* game/DispatchAttractModeAimReaction.c's own already-established real 6-arg shape for this
  * address (s32 first arg, not the f32-first 6-arg family seen at other
@@ -579,7 +579,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                                         fn_80140E6C(delta);
                                         {
                                             Mtx44 rotMtx;
-                                            AxisAngleToMtx44(rotMtx, delta, (kHalfPi - fn_801405CC(dot)) * lbl_8029C978);
+                                            AxisAngleToMtx44(rotMtx, delta, (kHalfPi - ArcSinPoly(dot)) * lbl_8029C978);
 
                                             {
                                                 /* Real Gekko paired-single
