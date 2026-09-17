@@ -186,7 +186,9 @@ void MaybeExitPicwickState(void) {
  * generated tail at all, since 0x70 is evenly divisible by 16) plus a
  * separate explicit 1-record block with its own fresh `lbl_8029DBB0`/
  * `lbl_8029DBD4` locals - this REGRESSED both metrics (467 mismatches,
- * 1932 bytes) instead of reproducing retail's reload, so reverted.
+ * 1932 bytes) instead of reproducing retail's reload, so reverted. (That
+ * regression was from the explicit main/tail SPLIT, unrelated to
+ * const-qualification - see 2026-09-17 update below.)
  * (2) The 13-slot loop (`for (i=0;i<13;i++)` over `lbl_8016A868+0x74`):
  * retail's real disasm has a `cmpwi r5,0xd`/`bge` guard immediately before
  * the loop's own `mtctr`/body (build/GKREB2/asm/game/PicwickState.s
@@ -266,6 +268,15 @@ void MaybeExitPicwickState(void) {
  * (reverted back to, and kept, this pass) that makes MWCC's own unroller
  * apply factor-6 splitting to it, not a manual pre-split. What that lever
  * is remains unresolved - the concrete next step for a future pass.
+ *
+ * UPDATE 2026-09-17: every pooled `.sdata2` float constant this function
+ * references (`lbl_8029DBA8`/`lbl_8029DBB0`/`lbl_8029DBD4`/`lbl_8029DBD8`/
+ * `lbl_8029DBDC`/`lbl_8029DBE0`/`lbl_8029DBE4`/`lbl_8029DBE8`) was declared
+ * as a bare (non-`const`) `extern`; per kero_register_tiebreak_playbook's
+ * "always fix" rule, re-declared `extern const` - real improvement, 439 ->
+ * 432 raw diffs, no regression on this or the sibling MaybeExitPicwickState
+ * (still IDENTICAL). Residual gap is unrelated to const-qualification -
+ * see the structural loop/tail-reload findings above.
  */
 void MaybeInitPicwickState(void) {
 
@@ -287,14 +298,14 @@ void MaybeInitPicwickState(void) {
     extern void *g_screenFadeOverlay;
     extern void SetScreenFadeOverlayThresholds(void *overlay, s32 kind, s32 *colorStart, s32 *colorEnd, s32 a, s32 b, s32 c, void *d, f32 e, f32 f);
     extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType);
-    extern f32 lbl_8029DBA8;
-    extern f32 lbl_8029DBB0;
-    extern f32 lbl_8029DBD4;
-    extern f32 lbl_8029DBD8;
-    extern f32 lbl_8029DBDC;
-    extern f32 lbl_8029DBE0;
-    extern f32 lbl_8029DBE4;
-    extern f32 lbl_8029DBE8;
+    extern const f32 lbl_8029DBA8;
+    extern const f32 lbl_8029DBB0;
+    extern const f32 lbl_8029DBD4;
+    extern const f32 lbl_8029DBD8;
+    extern const f32 lbl_8029DBDC;
+    extern const f32 lbl_8029DBE0;
+    extern const f32 lbl_8029DBE4;
+    extern const f32 lbl_8029DBE8;
 
     ActorManager *actorManager;
     void *state;

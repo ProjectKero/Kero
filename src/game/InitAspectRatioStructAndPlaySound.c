@@ -1,12 +1,12 @@
 #include <dolphin/types.h>
 #include "game/PlayUISound.h"
 
-extern f32 lbl_8029CA20;
-extern f32 lbl_8029C9AC;
-extern f32 lbl_8029CA78;
-extern f32 lbl_8029CA74;
-extern f32 lbl_8029C9D8;
-extern f32 lbl_8029CA7C;
+extern const f32 lbl_8029CA20;
+extern const f32 lbl_8029C9AC;
+extern const f32 lbl_8029CA78;
+extern const f32 lbl_8029CA74;
+extern const f32 lbl_8029C9D8;
+extern const f32 lbl_8029CA7C;
 
 /**
  * @note Address: 0x8001013C
@@ -33,9 +33,13 @@ extern f32 lbl_8029CA7C;
  * rebuild + report regen, not the permuter's own score) - moving
  * `d[0x1c] = 1` earlier (right after `threshold = lbl_8029C9AC`,
  * instead of after the if/else) plus 3 scratch-variable aliases for
- * the division/if-branch results. Residual gap not fully closed;
- * still the same opening float-register-scheduling class of issue
- * described in earlier sessions' notes.
+ * the division/if-branch results. UPDATE 2026-09-17: all 6 pooled
+ * `.sdata2` float constants were declared as bare (non-`const`) externs;
+ * per kero_register_tiebreak_playbook's "always fix" rule, re-declared
+ * `extern const` - real improvement, 31 -> 29 raw diffs, no regression.
+ * Residual gap not fully closed; still the same opening
+ * float-register-scheduling class of issue described in earlier
+ * sessions' notes.
  */
 void InitAspectRatioStructAndPlaySound(void *dst, void *src) {
     u8 *d = (u8 *) dst;

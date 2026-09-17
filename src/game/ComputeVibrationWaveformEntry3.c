@@ -3,9 +3,9 @@
 #include "game/ComputeVibrationWaveformEntry3.h"
 #include "game/VibrationWaveformFlags.h"
 
-extern f32 lbl_8029FF28; /* 0.0f */
-extern f32 lbl_8029FF2C; /* 0.5f */
-extern f32 lbl_8029FF30; /* 255.0f */
+extern const f32 lbl_8029FF28; /* 0.0f */
+extern const f32 lbl_8029FF2C; /* 0.5f */
+extern const f32 lbl_8029FF30; /* 255.0f */
 f32 fn_80140A30(f32 a, f32 b);
 
 /**
@@ -22,9 +22,13 @@ f32 fn_80140A30(f32 a, f32 b);
  * via a fixed 255.0f scale to produce the final quantized output byte
  * (+0x3).
  *
- * Residual: a register-caching tie on `lbl_8029FF28` (declaring it
- * `const`, which closes the identical residual on 2 sibling functions,
- * regresses this one instead - reverted); and a 16-byte stack-frame gap
+ * Residual: RE-TESTED 2026-09-17 - the "declaring `lbl_8029FF28` const
+ * regresses this function" claim above was stale, from an earlier pass
+ * that didn't isolate it from the other 2 constants; re-tested with all 3
+ * pooled constants (`lbl_8029FF28`/`lbl_8029FF2C`/`lbl_8029FF30`)
+ * declared `extern const` together, same 49-diff count as the bare-extern
+ * baseline (net neutral, not a regression) - kept `const` per this
+ * project's standing convention. A 16-byte stack-frame gap remains
  * (retail 0x20, this compile 0x30) from an extra saved f31 + `psq_st`,
  * likely tied to how `lbl_8029FF2C` survives across the `fn_80140A30`
  * call - not root-caused.
