@@ -80,7 +80,16 @@ consolidate onto the real shared type in the same pass.
   instead of early-exiting on the negation).
 - **Single trailing return, not multiple early `return SAMEVALUE;`.**
   Retail -O4 funnels every early-out to ONE shared return-value-set+
-  epilogue-jump.
+  epilogue-jump. **The result variable's assignment location matters**:
+  initializing it at its DECLARATION (`T *result = NULL;` up top, then
+  overwriting it in the success path) can let MWCC collapse the failure
+  branch into an inline conditional-return (`bgelr`/`beqlr`) instead of a
+  real branch to the shared tail - assign the fallback value in an
+  explicit `else` branch instead (declare uninitialized, set it in both
+  arms) to force the real shared-tail shape. Confirmed on `fn_8012C390`:
+  top-declared `= NULL` was WORSE than the original two-early-returns
+  form (15->20 diffs); moving the same `NULL` assignment into an `else`
+  branch reached TRUE 100%.
 - **Don't cache a nested pointer/scalar field in a local "for cleanliness"
   - retail often re-reads it fresh before every use.** The tell in a diff:
   source shows one load reused vs. disasm showing the identical `lwz`
