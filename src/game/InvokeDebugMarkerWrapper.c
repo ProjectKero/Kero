@@ -25,9 +25,9 @@ extern u8 g_debugMarkerEnabled;
  * through unchanged. Sole confirmed caller: game/InvokeMarker.c's
  * MaybeInvokeMarker.
  */
-s32 InvokeDebugMarkerWrapper(s32 a, f32 *pos, s32 *copy, s32 b, u16 flags16, u8 flags8, s32 c, s32 d, f32 unusedFloat, f32 e) {
+s32 InvokeDebugMarkerWrapper(s32 a, f32 *pos, s32 *copy, s32 b, u16 flags16, u8 flags8, s32 c, s32 d, f32 uninitializedFloat, f32 e) {
     if (!g_debugMarkerEnabled) {
         return -1;
     }
-    return fn_80119718(a, pos, copy, b, flags16, 0x80000000 | flags16, flags8, c, d, 0, 0, unusedFloat, e);
+    return fn_80119718(a, pos, copy, b, flags16, 0x80000000 | flags16, flags8, c, d, 0, 0, uninitializedFloat, e);
 }

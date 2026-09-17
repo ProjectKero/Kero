@@ -33,14 +33,40 @@ extern s32 lbl_8014CC08[3];
  * The trailing float arg is confirmed (ground-truth disasm at this
  * function's own `bl` site) to be g_songBankState.fieldC4, loaded
  * directly into f2 - not f1. This function's own single `lfs` never
- * touches f1 at all, which only makes sense if InvokeDebugMarkerWrapper
- * (and fn_80119718 beneath it) really takes 2 float parameters and the
- * first is never given a value by this caller - fn_80119718's own
- * prologue independently confirms this (`fmr f30,f1` / `fmr f29,f2`,
- * stored to +0x2C/+0x38 of the record it builds). Modeled here as a
- * genuinely uninitialized `unusedFloat` local passed as the first float
- * arg - InvokeDebugMarkerWrapper itself reaches TRUE 100% with this
- * signature (see its own file).
+ * touches f1 at all - InvokeDebugMarkerWrapper (and fn_80119718 beneath
+ * it) really takes 2 float parameters, confirmed via fn_80119718's own
+ * prologue (`fmr f30,f1` / `fmr f29,f2`, stored to +0x2C/+0x38 of the
+ * record it builds).
+ *
+ * IMPORTANT: the first float (f1/+0x2C) is NOT dead/uninitialized -
+ * it's a real, confirmed argument that THIS function's own 2 callers
+ * (MaybeInvokeMarkerCallbackA/B) never explicitly set because neither
+ * touches floating-point at all (confirmed via their own bodies,
+ * 0x800CC28C/0x800CC2B0 - pure integer wrappers, zero FP instructions).
+ * Ground-truth disasm at ~40 of THEIR real callers (game/
+ * UpdateYBlendMovementState.c, UpdateCorridorGroundNormalMovementState.c,
+ * UpdateHoleCompletionMovementState.c, UpdateYWindowMovementState.c,
+ * UpdateCorridorFollowMovementState.c, UpdateSwingCorridorMovementState.c,
+ * UpdateSwingRotationMovementState.c, UpdateHitReactionMovementState.c,
+ * UpdateChampionSwingPhase.c, DispatchChampionBallMarker.c,
+ * DispatchAttractModeAimReaction.c, ActorEventHandlerCluster_8002AE94.c,
+ * fn_80035650.c, fn_8004ADBC.c - 14 files, ~43 real call sites) shows
+ * the overwhelming majority explicitly load f1 with a literal constant
+ * (100.0f at every sampled address) immediately before calling
+ * MaybeInvokeMarkerCallbackA/B - a real hidden argument riding
+ * unclobbered through 3 full call layers, not garbage. At least one of
+ * those callers (UpdateChampionSwingPhase.c) is currently NonMatching
+ * (84.61%) - this is a real, uncredited candidate contributor to that
+ * residual, not yet chased. NOT YET FIXED PROJECT-WIDE: widening
+ * MaybeInvokeMarkerCallbackA/B's shared header
+ * (include/game/InvokeMarkerCallbackA.h) requires updating all 14
+ * dependent caller files in the same change (a real prototype forces
+ * exact arg-count matching) - flagged as a dedicated follow-up, see
+ * [[kero-undecompiled-leads]]. Modeled here for now via a plain local
+ * read at its implicit register-resident value, matching THIS file's
+ * own 2 real callers (which also don't thread it through yet) - not a
+ * claim that the value is meaningless, just that it isn't modeled as an
+ * explicit C parameter at this layer yet.
  *
  * Residual: adding the 2nd float parameter shifts this function's own
  * register allocation for the unrelated lbl_8014CC08-copy loop (r8-vs-r9
@@ -53,7 +79,7 @@ extern s32 lbl_8014CC08[3];
 void MaybeInvokeMarker(s32 flags16, void *pos, s32 flags8) {
     f32 adjustedPos[3];
     s32 copy[3];
-    f32 unusedFloat;
+    f32 uninitializedFloat;
 
     copy[0] = lbl_8014CC08[0];
     copy[1] = lbl_8014CC08[1];
@@ -63,5 +89,5 @@ void MaybeInvokeMarker(s32 flags16, void *pos, s32 flags8) {
     adjustedPos[1] = -((f32 *) pos)[1];
     adjustedPos[2] = ((f32 *) pos)[2];
 
-    InvokeDebugMarkerWrapper(0, adjustedPos, copy, 0, (u16) flags16, (u8) flags8, 0, 0, unusedFloat, g_songBankState.fieldC4);
+    InvokeDebugMarkerWrapper(0, adjustedPos, copy, 0, (u16) flags16, (u8) flags8, 0, 0, uninitializedFloat, g_songBankState.fieldC4);
 }
