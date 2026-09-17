@@ -6,7 +6,12 @@
  * game/Message.c's LayoutText/DrawTextLine use. */
 extern FontAtlasContext *g_activeFontAtlas;
 
-/* Real glyph-layout pass for a plain NUL-terminated string (as opposed to
+/**
+ * @note Address: 0x80137788
+ * @note Size: 0x124
+ * @note Match: 91.22%
+ *
+ * Real glyph-layout pass for a plain NUL-terminated string (as opposed to
  * LayoutText/game/Message.c, which handles a richer message-ID/control-code
  * text source) - confirmed via full disasm. Walks printable ASCII
  * (0x20-0x7E) and an extended range (0xA0-0xFE, covering accented Latin-1
