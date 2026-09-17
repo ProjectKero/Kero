@@ -2,7 +2,7 @@
 #include <dolphin/vec.h>
 #include <game/ActorEventRecord.h>
 #include <dolphin/mtx.h>
-#include "game/fn_800BCB44.h"
+#include "game/MaybeInitActorVec6AndAngleFields.h"
 #include "game/fn_800BD57C.h"
 #include "game/fn_800BDC60.h"
 #include "game/fn_8012CEC0.h"
@@ -107,10 +107,10 @@ void OpSetActorManagerRotationFromEulerAngles(ActorEventRecord *record, void *st
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: builds a 6-float array from `stack[-6..-1]`
  * and forwards it plus `stack[-7]` and `g_actorManager->primaryWidget`
- * to fn_800BCB44 (now independently landed, game/fn_800BCB44.c - the
+ * to MaybeInitActorVec6AndAngleFields (now independently landed, game/MaybeInitActorVec6AndAngleFields.c - the
  * earlier "3-arg signature ... not independently landed" note here was
  * stale/wrong, apparently checked against an unrelated asm dump;
- * fn_800BCB44's real signature has a 4th `f32 *vec3` parameter, and
+ * MaybeInitActorVec6AndAngleFields's real signature has a 4th `f32 *vec3` parameter, and
  * retail's own disasm here confirms it's `&vec[3]` - the array's own
  * back half, not a separate value). NonMatching: correct control
  * flow/values, but a residual register-allocation/scheduling gap
@@ -132,7 +132,7 @@ void OpForwardActorSixFloatArray1(ActorEventRecord *record, void *stack) {
 
     mgr = g_actorManager;
     actor = mgr->primaryWidget;
-    fn_800BCB44(actor, vec, listF[-7], &vec[3]);
+    MaybeInitActorVec6AndAngleFields(actor, vec, listF[-7], &vec[3]);
 }
 
 /**

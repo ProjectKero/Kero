@@ -2206,7 +2206,7 @@ game/fn_800BC998.c:
 game/ResetPadTriggerRecordManager.c:
 	.text       start:0x800BCA38 end:0x800BCB44
 
-game/fn_800BCB44.c:
+game/MaybeInitActorVec6AndAngleFields.c:
 	.text       start:0x800BCB44 end:0x800BCBF8
 
 game/fn_800BCBF8.c:

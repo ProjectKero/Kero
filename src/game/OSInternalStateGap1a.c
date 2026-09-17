@@ -94,7 +94,7 @@ u8 lbl_8029C188[0x8];
  * game/fn_800BC168.c, game/fn_800BC618.c and game/fn_800BC998.c (all 3
  * dereference the first 4 bytes as a single pointer via
  * `lwz rX, -0x7ab0(r13)`). Sole writer is game/
- * ResetPadTriggerRecordManager.c (allocates/frees it) - fn_800BCB44
+ * ResetPadTriggerRecordManager.c (allocates/frees it) - MaybeInitActorVec6AndAngleFields
  * (still unclaimed, address-contiguous right after) was an earlier,
  * incorrect guess at this role. The trailing 4 bytes are confirmed
  * genuinely untouched by ANY code project-wide (elfutil.find_sda_refs
