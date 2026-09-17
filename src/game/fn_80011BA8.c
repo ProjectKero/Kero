@@ -7,6 +7,8 @@
 #include "game/fn_800C98EC.h"
 #include "game/fn_800CAEE0.h"
 #include "game/fn_800CB750.h"
+#include "game/fn_800B6FE0.h"
+#include "game/fn_800B0384.h"
 
 extern f32 lbl_8029CAD4; /* 0.0f */
 extern f32 lbl_8029CAE0; /* -FLT_MAX, "no candidate yet" sentinel */
@@ -15,24 +17,21 @@ extern f32 lbl_8029CAE4; /* 1.0f, TestVerticalProbeVsCollisionNode's own thresho
                            * own real callers (see game/UpdateSwingCorridorMovementState.c) */
 extern f32 lbl_8029CAF0; /* 0.25f */
 
-/* Not independently landed - real signatures inferred purely from THIS
- * function's own real disasm at each call site (ground-truth cross-check,
- * not m2c guesses). Both remaining externs below (plus the now-landed
- * fn_800CAEE0/fn_800CB750 above) take `g_actorManager->field0x1C` (the
- * "collision/ground-probe context object", see include/game/ActorManager.h's
- * own comment on that field, which already lists this same family of
- * callees) as their first argument. */
-/* 3rd arg is a genuine register-resident float (`f1`), loaded from
- * `obj->0x80` at EVERY path leading to this call (both the `fn_800CA24C`-
- * miss bypass and every fall-through of the block above it converge at the
- * same real PC right before this call) - not visible from the 2 GPR args
- * alone. */
-extern CollisionNode *fn_800B6FE0(void *actor, Vec *pos, f32 arg2);
-/* Opaque output struct - only 4 fields at offsets 0x1c/0x24/0x2c/0x30 are
- * ever read by this function; kept as a raw scratch buffer + offset casts
- * (real field layout unconfirmed, callee itself still unclaimed). Return
- * value is a 3-bit result mask (0x1/0x2/0x4). */
-extern s32 fn_800B0384(void *outBuf);
+/* fn_800B6FE0/fn_800B0384 are now landed in game/fn_800B6FE0.c/
+ * game/fn_800B0384.c - see those files' own doc comments for their real
+ * behavior. NOTE: an earlier pass's claim here that both take
+ * `g_actorManager->field0x1C` as their first argument was WRONG -
+ * ground-truth disasm at both functions' own bodies confirms fn_800B6FE0's
+ * first argument really is `actor` (this file's own first parameter, a
+ * real struct sharing CollisionNode's own extentMin@0x20/extentMax@0x2c/
+ * pos@0x38 layout) and fn_800B0384 takes only `outBuf` (it reads
+ * g_actorManager directly itself); neither reads g_actorManager->
+ * field0x1C at all. KNOWN BUG (not fixed here, see fn_800B0384.c's own
+ * doc comment): this file's own `sp24` local passed to fn_800B0384 below
+ * never initializes its `+4..+0x10` field (the query point fn_800B0384
+ * actually reads) - retail's real stack layout places it adjacent to
+ * `localPos` so it picks up a real value there; this port currently
+ * passes uninitialized stack content instead. */
 /* Real landed 5-arg signature (game/TestVerticalProbeVsCollisionNode.c) -
  * NOT the stray 7-arg local extern some other callers in this cluster
  * carry (those extra 2 "z, x" args are a leftover port artifact, dead at

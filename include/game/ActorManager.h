@@ -80,17 +80,23 @@ typedef struct ActorManager {
      * poolNodeListHead, actor) call site (e.g.
      * game/AllocRenderSlotFromKey.c). */
     void *poolNodeListHead;
-    /* +0x14: confirmed real s32 scalar - game/fn_800AD458.c (the per-
-     * course/state actor-data loader) zeroes it alongside field0x18/
-     * spawnQueueBHead/spawnQueueAHead at load time. Real purpose beyond
-     * "zeroed at course load" unconfirmed. */
-    s32 field0x14;
+    /* +0x14: a SECOND CollisionNode list head, DISTINCT from field0x18
+     * below - game/fn_800B0384.c (landed 2026-09-17) walks it exactly like
+     * field0x18 (same `next`@0x4 chain, same CollisionNode-shaped per-node
+     * fields) once field0x18's own list is exhausted. An earlier pass had
+     * mistyped this as a plain `s32 field0x14` (its only other real use,
+     * game/fn_800AD458.c's own per-course/state loader, just zeroes it
+     * alongside field0x18/spawnQueueBHead/spawnQueueAHead at load time, so
+     * the scalar-vs-pointer distinction never showed up there) - retyped
+     * to `void *` now that a real reader confirms it. */
+    void *field0x14;
     /* +0x18: head of a second, DISTINCT linked list (own node fields:
-     * +0x4 next, +0x24/+0x3C both f32) - see game/ScanMaxActorHeight.c, the only
-     * known reader (a running-max "height" scan: `node->0x3C +
-     * node->0x24`); zeroed by game/fn_800AD458.c at course load
-     * (alongside field0x14/spawnQueueBHead/spawnQueueAHead). Real node
-     * struct/list purpose unconfirmed. */
+     * +0x4 next, +0x24/+0x3C both f32) - see game/ScanMaxActorHeight.c/
+     * game/fn_800B0384.c, both real readers (fn_800B0384.c treats it as a
+     * full CollisionNode list, same shape as field0x14 above); zeroed by
+     * game/fn_800AD458.c at course load (alongside field0x14/
+     * spawnQueueBHead/spawnQueueAHead). Real node struct/list purpose
+     * beyond that unconfirmed. */
     void *field0x18;
     /* +0x1C: pointer to a collision/ground-probe context object, DISTINCT
      * from poolNodeListHead above - passed as the first argument to
