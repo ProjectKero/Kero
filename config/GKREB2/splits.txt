@@ -716,6 +716,9 @@ game/fn_80032C58.c:
 game/fn_80032CA0.c:
 	.text       start:0x80032CA0 end:0x80032D40
 
+game/fn_80032D40.c:
+	.text       start:0x80032D40 end:0x80032D94
+
 game/MaybeResetActorSubStateAt0x10.c:
 	.text       start:0x80032D94 end:0x80032DE4
 
