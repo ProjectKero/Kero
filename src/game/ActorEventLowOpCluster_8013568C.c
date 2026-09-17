@@ -5,6 +5,7 @@
 /**
  * @note Address: 0x8013568C
  * @note Size: 0xA0
+ * @note Match: 99.70%
  *
  * A handler of the separate, smaller 56-entry code<0x100 dispatch
  * table at 0x8025EDD8 (NOT g_actorEventOpcodeTable - see
@@ -47,6 +48,7 @@ void OpStringEquals(ActorEventRecord *dest) {
 /**
  * @note Address: 0x8013572C
  * @note Size: 0x24
+ * @note Match: 100%
  *
  * Unary stack-VM opcode: pushes dest->result onto argSlots. No inline
  * operand, no codeIndex advance - a plain "push the shared scratch
