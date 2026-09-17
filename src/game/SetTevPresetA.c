@@ -22,8 +22,8 @@ void MaybeSetTevPresetA(s32 flush) {
     MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
     MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
-    MaybeSetChannelParams(0, 8, 1);
-    MaybeSetChannelParams(2, 8, 1);
+    SetChannelParams(0, 8, 1);
+    SetChannelParams(2, 8, 1);
     if (flush != 0) {
         MaybeFlushChannelState();
     }
@@ -42,8 +42,8 @@ void MaybeSetTevPresetB(s32 flush) {
     MaybeResetTevStage(0);
     MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-    MaybeSetChannelParams(0, 8, 0);
-    MaybeSetChannelParams(2, 8, 0);
+    SetChannelParams(0, 8, 0);
+    SetChannelParams(2, 8, 0);
     if (flush != 0) {
         MaybeFlushChannelState();
     }

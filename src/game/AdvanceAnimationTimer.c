@@ -17,7 +17,7 @@
  * own fractional add never carries the other way); otherwise just adds
  * `delta >> 16` (no +1) since no whole tick elapsed yet.
  */
-void MaybeAdvanceAnimationTimer(void *ctx) {
+void AdvanceAnimationTimer(void *ctx) {
     u32 delta;
     u32 fracBefore;
     s32 whole;

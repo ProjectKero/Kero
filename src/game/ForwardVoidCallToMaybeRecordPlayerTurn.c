@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
-#include "game/MaybeRecordPlayerTurn.h"
+#include "game/RecordPlayerTurn.h"
 
 
 /**
@@ -9,10 +9,10 @@
  *
  * Entry 139 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Transparent void(void)
- * forwarder to the already-landed MaybeRecordPlayerTurn
- * (game/MaybeRecordPlayerTurn.c) - both dispatcher args are dead. True
+ * forwarder to the already-landed RecordPlayerTurn
+ * (game/RecordPlayerTurn.c) - both dispatcher args are dead. True
  * 100% - graduated out of the sweep pile (was game/sweep/sweep_8002770C.c).
  */
 void Thunk_8002770C(ActorEventRecord *record, void *stack) {
-    MaybeRecordPlayerTurn();
+    RecordPlayerTurn();
 }

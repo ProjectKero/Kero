@@ -15,7 +15,7 @@ extern void *lbl_8029C5D8; /* real shape unconfirmed - base of a 0x404-byte-stri
  * indexed by the low byte of a "voice index"-shaped value starting at
  * LookupSlotRecordFreelistNode's own return, following each record's own +0xEC
  * "next index" field, terminating at -1 via the same
- * `(idx + 0x10000) == 0xFFFF` idiom game/MaybeGetValidVoiceIndex.c's
+ * `(idx + 0x10000) == 0xFFFF` idiom game/GetValidVoiceIndex.c's
  * own comment already documents). For each record whose own +0xF4
  * field equals the current (full, unmasked) index value, calls the
  * still-undecompiled fn_80111314(record) and sets the return value to

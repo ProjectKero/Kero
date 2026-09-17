@@ -116,7 +116,7 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
 
     if (g_frameUpdateSuspended == 0) {
         MaybeResetTextWindows();
-        MaybeSetTextRenderState();
+        SetTextRenderState();
         MaybeDrawFullscreenGradientQuad(*(s32 *) (ctx + 0x28), *(s32 *) (ctx + 0x2C));
 
         /* CORRECTED 2026-09-06: ground-truth disasm shows the render-slot
@@ -205,7 +205,7 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
             fn_8013F0F0();
         }
 
-        MaybeRestoreRenderState();
-        MaybeFinishFrameCopy();
+        RestoreRenderState();
+        FinishFrameCopy();
     }
 }

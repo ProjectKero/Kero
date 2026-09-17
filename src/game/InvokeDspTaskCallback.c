@@ -17,6 +17,6 @@ extern u32 lbl_8029C6E4;
  * A 1-line forwarding wrapper: calls the function pointer stored at
  * `lbl_8029C6E4+4`, passing `arg0` straight through unchanged.
  */
-void MaybeInvokeDspTaskCallback(void *arg0) {
+void InvokeDspTaskCallback(void *arg0) {
     (*(DspTaskCallback *) ((u8 *) &lbl_8029C6E4 + 4))(arg0);
 }

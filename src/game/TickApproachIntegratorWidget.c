@@ -10,7 +10,7 @@
  * either direction, nudges current toward target by rate and returns
  * TRUE; otherwise snaps current to target and returns FALSE. This
  * signature was already confirmed and used by
- * game/MaybeTickChannelApproachValues.c; this is the previously-
+ * game/TickChannelApproachValues.c; this is the previously-
  * unclaimed definition itself.
  */
 s32 TickApproachIntegratorWidget(f32 *approach) {

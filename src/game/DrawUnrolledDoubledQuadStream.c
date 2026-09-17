@@ -15,7 +15,7 @@
  * the auto-unroller's chosen factor from 8 to the correct 2 - do not
  * remove it as dead code.
  */
-void *MaybeDrawUnrolledDoubledQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawUnrolledDoubledQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     u8 *tmp;
     s32 i;
 

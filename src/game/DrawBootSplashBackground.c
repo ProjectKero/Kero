@@ -32,8 +32,8 @@ void MaybeDrawBootSplashBackground(MessageTextureCacheEntry *cache) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-    MaybeSetChannelParams(0, 9, 0, 1);
-    MaybeSetChannelParams(2, 9, 0, 1);
+    SetChannelParams(0, 9, 0, 1);
+    SetChannelParams(2, 9, 0, 1);
     MaybeResetTevStage(0);
     MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);

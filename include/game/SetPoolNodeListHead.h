@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeSetPoolNodeListHead(s32 arg0);
+void SetPoolNodeListHead(s32 arg0);
 
 #endif

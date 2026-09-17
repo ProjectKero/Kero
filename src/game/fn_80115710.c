@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/fn_80115710.h"
 
-extern u8 lbl_8028CDC0[0x5E0]; /* 0xBC-stride "channel" record array, shared with dsp/BuildDspCommandBuffer.c/game/UnlinkTaskFromChannelList.c/game/MaybeSetChannelRecordFields.c. */
+extern u8 lbl_8028CDC0[0x5E0]; /* 0xBC-stride "channel" record array, shared with dsp/BuildDspCommandBuffer.c/game/UnlinkTaskFromChannelList.c/game/SetChannelRecordFields.c. */
 
 /**
  * @note Address: 0x80115710

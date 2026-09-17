@@ -25,7 +25,7 @@
  * (English localization: Picwick, whose avatar appears in the screen's
  * own corner), confirmed via a real screenshot of the menu.
  */
-void MaybeExitPicwickState(void) {
+void ExitPicwickState(void) {
     M2C_UNK fn_8013FC14(s32, s32);                      /* extern */
 
     extern s32 lbl_8029C068;
@@ -52,10 +52,10 @@ void MaybeExitPicwickState(void) {
  * @note Size: 0x9EC
  * @note Match: 74.29%
  *
- * Real init handler for game state 4 (see MaybeExitPicwickState above and
+ * Real init handler for game state 4 (see ExitPicwickState above and
  * GAME_STATE_PICWICK in include/game/GameState.h) - allocates and
  * zero-fills a 0x7F4-byte UI/gameplay-parameter block (stashed in
- * lbl_8029C0C0, freed by MaybeExitPicwickState), derives two small
+ * lbl_8029C0C0, freed by ExitPicwickState), derives two small
  * course/save-data-driven selector values from g_currentSaveSlot's own
  * save-data flag bytes (+0x19..+0x1D picks 0-5, +6..+8 picks 0-3 - real
  * meaning of either selector not independently confirmed) and stores them
@@ -159,7 +159,7 @@ void MaybeExitPicwickState(void) {
  * alone. All function calls (GameHeapAlloc/memset/FadeUpPicwickOverlay x3/
  * MaybeResetActorManager/ResetFontAtlases/SetDvdReadMode/fn_800AD458/
  * SetSyncDvdRead/SetVec3/SetupActorFogCurveParams/ConfigurePadRepeatState/SetScreenFadeOverlayThresholds/
- * SetScreenFadeOverlayEasingType/MaybeSetAmbientSoundChannel) cross-checked call-count-exact
+ * SetScreenFadeOverlayEasingType/SetAmbientSoundChannel) cross-checked call-count-exact
  * against retail - no missing/extra/duplicated calls. Same still-unexplained
  * `lbl_8029DBB8`/`lbl_8029DBC0` magic-double-bias-constant naming gap as
  * PicwickMenuGrid.c (retail: 1 and 4 references respectively; this file's
@@ -274,7 +274,7 @@ void MaybeExitPicwickState(void) {
  * `lbl_8029DBDC`/`lbl_8029DBE0`/`lbl_8029DBE4`/`lbl_8029DBE8`) was declared
  * as a bare (non-`const`) `extern`; per kero_register_tiebreak_playbook's
  * "always fix" rule, re-declared `extern const` - real improvement, 439 ->
- * 432 raw diffs, no regression on this or the sibling MaybeExitPicwickState
+ * 432 raw diffs, no regression on this or the sibling ExitPicwickState
  * (still IDENTICAL). Residual gap is unrelated to const-qualification -
  * see the structural loop/tail-reload findings above.
  */
@@ -581,5 +581,5 @@ void MaybeInitPicwickState(void) {
     SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
 
     g_fadeState.phase = 0;
-    MaybeSetAmbientSoundChannel(0, 6);
+    SetAmbientSoundChannel(0, 6);
 }

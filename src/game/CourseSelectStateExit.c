@@ -20,11 +20,11 @@ extern void *lbl_8029C0A8; /* the real CourseSelectState blob pointer - shared s
  * per-planet-icon handles (state->iconSlots, offset 0x1FC), then runs
  * the shared help-overlay/DVD-asset/actor-manager teardown.
  */
-void MaybeExitCourseSelectState(void) {
+void ExitCourseSelectState(void) {
     s32 i;
     CourseSelectState *state = (CourseSelectState *) lbl_8029C0A8;
 
-    MaybeSetAmbientSoundChannel(0, 0);
+    SetAmbientSoundChannel(0, 0);
     StopAmbientTrack(3);
     StopAmbientTrack(2);
 

@@ -5,7 +5,7 @@
 #include "dsp/fn_80105B50.h"
 #include "dsp/fn_80106B88.h"
 #include "dsp/fn_80109800.h"
-#include "game/MaybeGetValidVoiceIndex.h"
+#include "game/GetValidVoiceIndex.h"
 #include "game/fn_80109248.h"
 
 /* Sound-object record fields confirmed by cross-reference against
@@ -75,7 +75,7 @@ extern f64 Thunk_800FE98C(f32 arg0);
  *    (unkC <= a per-index ramp-carry field) back onto the unkE6C pool via
  *    fn_80109248, then (if nothing is still in unkE64/unkE68) drains
  *    unkE6C itself onto the global lbl_8029C594 freelist, gated by
- *    MaybeGetValidVoiceIndex(n->unk8) returning -1 and the node's own
+ *    GetValidVoiceIndex(n->unk8) returning -1 and the node's own
  *    unk8 not being -1 (a real dropped-arg fix - both call sites
  *    genuinely pass n->unk8, still live in r3 at each `bl`, not a
  *    0-arg call as previously guessed).
@@ -194,7 +194,7 @@ void fn_80105FEC(s32 arg0) {
                 void *n = M2C_FIELD(obj, void **, 0xE6C);
                 while (n != NULL) {
                     void *next = M2C_FIELD(n, void **, 0x0);
-                    if ((M2C_FIELD(n, u32 *, 0x8) != (u32) -1) && (MaybeGetValidVoiceIndex(M2C_FIELD(n, s32 *, 0x8)) == -1)) {
+                    if ((M2C_FIELD(n, u32 *, 0x8) != (u32) -1) && (GetValidVoiceIndex(M2C_FIELD(n, s32 *, 0x8)) == -1)) {
                         void *nn = M2C_FIELD(n, void **, 0x0);
                         void *pp = M2C_FIELD(n, void **, 0x4);
                         if (nn != NULL) {
@@ -308,7 +308,7 @@ void fn_80105FEC(s32 arg0) {
                 void *n = M2C_FIELD(obj, void **, 0xE6C);
                 while (n != NULL) {
                     void *next = M2C_FIELD(n, void **, 0x0);
-                    if ((M2C_FIELD(n, u32 *, 0x8) != (u32) -1) && (MaybeGetValidVoiceIndex(M2C_FIELD(n, s32 *, 0x8)) == -1)) {
+                    if ((M2C_FIELD(n, u32 *, 0x8) != (u32) -1) && (GetValidVoiceIndex(M2C_FIELD(n, s32 *, 0x8)) == -1)) {
                         void *nn = M2C_FIELD(n, void **, 0x0);
                         void *pp = M2C_FIELD(n, void **, 0x4);
                         if (nn != NULL) {

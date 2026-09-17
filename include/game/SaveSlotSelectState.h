@@ -160,7 +160,7 @@ typedef struct SaveSlotSelectState {
     u8 pad6E[0x72 - 0x6E];
     s16 messageKind; /* +0x72 - 0 = hide the shared hint/message widget;
                     * N>0 = show localized message N of the per-language
-                    * table at `lbl_80169B4C[MaybeGetLanguage()]` (1-based -
+                    * table at `lbl_80169B4C[GetLanguage()]` (1-based -
                     * the stored text is `((s32 *) lbl_80169B4C[lang])[N-1]`). */
 } SaveSlotSelectState;
 

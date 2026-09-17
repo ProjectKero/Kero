@@ -11,13 +11,13 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 
-/* MaybeGetEndingStateByte's real return type (u8) is a genuine,
+/* GetEndingStateByte's real return type (u8) is a genuine,
  * unfixable dual-prototype mismatch, same class as game/
- * ActorEventHandlerCluster_8002D488.c's MaybeGetActorSubStateFlagByte -
+ * ActorEventHandlerCluster_8002D488.c's GetActorSubStateFlagByte -
  * independently re-verified this pass (switching just the return type
  * to u8 here reproduces the documented 91.25% fuzzy match exactly, a
  * real extra zero-extend this call site's own bytes don't have). */
-extern s32 MaybeGetEndingStateByte(void);
+extern s32 GetEndingStateByte(void);
 
 extern f32 lbl_8029CFCC;
 extern f32 lbl_8029CFD0;
@@ -200,11 +200,11 @@ void OpSetActorFlagsAndField0x18(ActorEventRecord *dest, s32 *stack) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Event-forwarder: stores MaybeGetEndingStateByte()'s return value into
+ * Event-forwarder: stores GetEndingStateByte()'s return value into
  * dest->result. Reached only through g_actorEventOpcodeTable.
  */
 void OpForwardEndingStateByte(ActorEventRecord *dest) {
-    dest->result = MaybeGetEndingStateByte();
+    dest->result = GetEndingStateByte();
 }
 
 /**
@@ -291,7 +291,7 @@ void OpForwardZeroTwoValues1(ActorEventRecord *dest, s32 *stack) {
  * Event-forwarder shape: if g_currentSaveSlot's own +0xB6 bgmVolume field
  * (include/game/GameSettings.h/SaveSlotState.h) has bit 2 set (bgmVolume
  * is a 0-3 slider, so this fires at levels 2/3), forwards `stack[-1]` (the
- * requested channel+1) to MaybeSetAmbientSoundChannel; otherwise forwards
+ * requested channel+1) to SetAmbientSoundChannel; otherwise forwards
  * 0 (stop). TRUE 100% match, confirmed via ground-truth disasm
  * (build/GKREB2/asm/auto_01_8002A2C0_text.s).
  */
@@ -303,7 +303,7 @@ void OpForwardAmbientSoundChannelIfEnabled(void *owner, void *stack) {
     } else {
         channelPlusOne = 0;
     }
-    MaybeSetAmbientSoundChannel(0, channelPlusOne);
+    SetAmbientSoundChannel(0, channelPlusOne);
 }
 
 /**

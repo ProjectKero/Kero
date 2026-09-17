@@ -109,7 +109,7 @@ block_9:
  * (not source-usage order) to match retail's real register assignment
  * for the 3 values that must survive the Z_Realloc/GameHeapAlloc call.
  */
-void *MaybeAppendIndexedElementArray(void *arg0, u32 n) {
+void *AppendIndexedElementArray(void *arg0, u32 n) {
     u32 newCapacity;
     u32 oldCount;
     u32 newCount;

@@ -11,6 +11,6 @@ extern s32 lbl_8029C708;
  * pattern seen elsewhere this session). Shrinks a global counter/
  * watermark by `size` rounded up to a 32-byte boundary.
  */
-void MaybeShrinkCounter0x368(s32 unused, s32 size) {
+void ShrinkCounter0x368(s32 unused, s32 size) {
     lbl_8029C708 -= (size + 0x1F) & ~0x1F;
 }

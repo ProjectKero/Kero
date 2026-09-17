@@ -49,7 +49,7 @@
  *    (game/LanguageSelectMenu.c's cursor seed, game/GameBoot.c's own
  *    boot-time language menu, game/OptionsLanguageSetting.c's setter,
  *    game/HubTransition.c resets it to 1, game/GetLanguage.c's
- *    MaybeGetLanguage is a trivial "return this field" accessor).
+ *    GetLanguage is a trivial "return this field" accessor).
  *  - pad6: still never read or written anywhere in the project. Formerly
  *    hypothesized to hold the Options screen's "Vibration" toggle -
  *    superseded now that game/OptionsMenu.c has shown that toggle is

@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 
 void MaybeDrawBoundTextureQuad(void *ctx);
-u8 MaybeGetEndingStateByte(void);
+u8 GetEndingStateByte(void);
 
 #endif

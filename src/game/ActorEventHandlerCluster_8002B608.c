@@ -91,13 +91,13 @@ void MaybeForwardOneValue2(ActorEventRecord *dest, s32 *stack) {
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
  * Forwards stack[-2] (actor pointer) and stack[-1] (float) to
- * MaybeSetActorExtraDataFloatField0x68 (game/SetActorExtraDataFloatField0x68.c) -
+ * SetActorExtraDataFloatField0x68 (game/SetActorExtraDataFloatField0x68.c) -
  * this is that function's previously-unidentified caller.
  */
 void OpForwardActorExtraDataFloatField0x68(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    MaybeSetActorExtraDataFloatField0x68((void *) argStack[-2], *(f32 *) &argStack[-1]);
+    SetActorExtraDataFloatField0x68((void *) argStack[-2], *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -107,7 +107,7 @@ void OpForwardActorExtraDataFloatField0x68(ActorEventRecord *record, void *stack
  * Real logic confirmed via ground-truth disasm. Forwards 3 argSlots
  * values (1 int/pointer, 2 float) to a 3-arg target, no result stored.
  * Same shape as game/ForwardIntTwoFloats2.c's call to
- * MaybeSetProjectileVelocity - likely a sibling function, target not
+ * SetProjectileVelocity - likely a sibling function, target not
  * independently landed.
  */
 void MaybeForwardIntTwoFloats1(ActorEventRecord *dest, s32 *stack) {

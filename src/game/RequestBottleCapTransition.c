@@ -13,7 +13,7 @@
  * register roles - a recurring tie-break across all 6
  * RequestXxxTransition siblings.
  */
-void MaybeRequestBottleCapTransition(void) {
+void RequestBottleCapTransition(void) {
     g_gameStateFlags |= 0x1000;
     g_nextGameStateIndex = GAME_STATE_BOTTLE_CAP;
 }

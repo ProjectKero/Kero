@@ -7,7 +7,7 @@
  * pointer (that field is a game-wide void* extension point whose real
  * type varies by actor kind - this is only the "render slot" shape used
  * by MaybeLinkRenderSlot/MaybeInitRenderSlotMotion and their siblings
- * (MaybeConfigureRenderSlot, MaybeResetActorSubStateAt0x10, etc.), not a
+ * (MaybeConfigureRenderSlot, ResetActorSubStateAt0x10, etc.), not a
  * universal actor-extraData type). Field layout only confirmed for the
  * offsets these two functions touch; everything else is an unconfirmed
  * gap. `motionSync` is genuinely ONE real f32[9] array used two ways at

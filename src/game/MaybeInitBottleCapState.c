@@ -15,7 +15,7 @@
 #include "game/Mtx33ToMtx44Alt.h"
 
 extern void *g_currentSaveSlot;
-extern void *lbl_8029C138; /* the Bottle Cap gallery state's own private blob pointer, size 0x8 per symbols.txt, see game/MaybeExitBottleCapState.c's own extern comment - this function's only write site */
+extern void *lbl_8029C138; /* the Bottle Cap gallery state's own private blob pointer, size 0x8 per symbols.txt, see game/ExitBottleCapState.c's own extern comment - this function's only write site */
 extern u8 g_stateAssetTable[0xD0]; /* .data, see game/PicwickState.c's own extern comment */
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
@@ -80,7 +80,7 @@ extern const f32 kBottleCapActorOne;       /* 0x8029E730, 1.0f - the 3x4 identit
  * setup call game/MaybeInitVsArenaState.c's own comment documents
  * (here fed from lbl_8014A9E0/lbl_8014A9F0 instead of that function's
  * own kFadeColorBlackOpaqueVsArena/kFadeColorBlackTransparentVsArena), then the shared
- * g_screenFadeOverlay/g_fadeState tail and MaybeSetAmbientSoundChannel(0, 7).
+ * g_screenFadeOverlay/g_fadeState tail and SetAmbientSoundChannel(0, 7).
  *
  * NonMatching, 49/170 real instruction diffs (elfutil.py diff_symbol) -
  * the tail (from the SetScreenFadeOverlayThresholds overlay-setup call through the
@@ -185,5 +185,5 @@ void MaybeInitBottleCapState(void) {
                 lbl_8014A9F0[2], lbl_8014A9F0[1], lbl_8014A9F0[0], lbl_8014A9F0, 1.0f, 0.5f);
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;
-    MaybeSetAmbientSoundChannel(0, 7);
+    SetAmbientSoundChannel(0, 7);
 }

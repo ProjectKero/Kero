@@ -163,8 +163,8 @@ void DrawChampionAimRibbon(void *ctx, s32 flag) {
             MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
             MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 3);
             MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 3);
-            MaybeSetChannelParams(0, 0xF, 0, 0, 0, 1);
-            MaybeSetChannelParams(2, 0xF, 0, 0, 0, 1);
+            SetChannelParams(0, 0xF, 0, 0, 0, 1);
+            SetChannelParams(2, 0xF, 0, 0, 0, 1);
             MaybeResetTevStage(0);
             MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
             MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);

@@ -40,7 +40,7 @@ extern f32 lbl_8029CC04;
  * language byte `g_gameSettings.language` - falling back to 1 if the mapped value
  * isn't 1 or 2 (a real sanity check, not a guess: both branches confirmed
  * via disasm) - applies it via the already-confirmed
- * MaybeSetLanguageStringTables, starts a brief "applying" screen-fade overlay
+ * SetLanguageStringTables, starts a brief "applying" screen-fade overlay
  * transition (phase 2), then waits for it to finish before returning to
  * phase 7 (the shared idle/entry phase). The `initialized` field doubles as
  * the phase-8-local sub-state (0=first entry, 1=selecting, 2=applying);
@@ -76,7 +76,7 @@ s32 MaybeUpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSec
             } else {
                 g_gameSettings.language = GAME_LANGUAGE_ENGLISH;
             }
-            MaybeSetLanguageStringTables(g_gameSettings.language);
+            SetLanguageStringTables(g_gameSettings.language);
             InitResourceSlotTable();
             ResetResourceRecordManager(4);
             ResetPadTriggerRecordManager(8);

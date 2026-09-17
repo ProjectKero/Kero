@@ -23,7 +23,7 @@
  * (build/GKREB2/asm/game/RenderPipelineState.s: SetRenderOption loads its
  * base pointer via `lis r5, lbl_8029A810@ha` / `addi r31, r5,
  * lbl_8029A810@l`), the SAME 0x1420-byte shared render/message-channel
- * state blob that MaybeSetChannelParams (game/MessageChannelParams.c),
+ * state blob that SetChannelParams (game/MessageChannelParams.c),
  * RenderEngine_init (game/RenderEngine.c), and MaybeDrawLanguageSelectMenu
  * (game/LanguageSelectMenuDraw.c) all reach into via raw offsets from their
  * own `extern u8 lbl_8029A810[0x1420]`. This RenderState struct only models
@@ -43,10 +43,10 @@ extern f32 lbl_8029FDF4; /* was wrongly modeled as a private `static` local (sil
  * (lbl_8029FDC0, already used this way by DrawEngineFlush.c/
  * DrawItemListSetup.c/RenderEngine.c) and a lbl_8029FDF0 far-clip
  * constant. Fixing this, combined with `__attribute__((aligned(16)))` on
- * MaybeSetTextRenderState's own `Mtx44 box` local (matches retail's real
+ * SetTextRenderState's own `Mtx44 box` local (matches retail's real
  * dynamic stack-realignment prologue, same fix as fn_8013148C's/
  * OpForwardAxisAngleToActorManagerRotation's `Mtx44`/`color[16]`
- * locals elsewhere in this project), closed MaybeSetTextRenderState from
+ * locals elsewhere in this project), closed SetTextRenderState from
  * 53 raw diffs to TRUE 100%. */
 extern f32 lbl_8029FDC0;
 extern f32 lbl_8029FDF0;
@@ -449,7 +449,7 @@ void MaybeSetCopyClearParams(u32 clearMode, f32 b, s32 c) {
  * list, several raw offset flags) and reapplies a fixed set of default
  * render options (Z compare/update, cull mode, blend/alpha-compare
  * disable) and per-channel params via SetRenderOption/
- * MaybeSetChannelParams. Also zero-fills 16 TEV-stage slots' color/alpha
+ * SetChannelParams. Also zero-fills 16 TEV-stage slots' color/alpha
  * presets and K-color/K-alpha selectors via MaybeSetSlotOption, and
  * resets each slot's own indirect-stage byte pair if set. If the winding
  * was flipped, restores the real cull mode and clears the flip flag.
@@ -488,10 +488,10 @@ void MaybeResetTextWindows(void) {
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP1, 7);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF1, 0);
     SetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
-    MaybeSetChannelParams(0, 0x7F, 0, 0, 0, 0, 0, 0);
-    MaybeSetChannelParams(1, 0x7F, 0, 0, 0, 0, 0, 0);
-    MaybeSetChannelParams(2, 0x7F, 0, 0, 0, 0, 0, 0);
-    MaybeSetChannelParams(3, 0x7F, 0, 0, 0, 0, 0, 0);
+    SetChannelParams(0, 0x7F, 0, 0, 0, 0, 0, 0);
+    SetChannelParams(1, 0x7F, 0, 0, 0, 0, 0, 0);
+    SetChannelParams(2, 0x7F, 0, 0, 0, 0, 0, 0);
+    SetChannelParams(3, 0x7F, 0, 0, 0, 0, 0, 0);
 
     for (i = 0; i < 0x10; i++) {
         u8* slot = base + i * 0x40;
@@ -541,15 +541,15 @@ void MaybeResetTextWindows(void) {
  * main.c - issues zero GX draw calls itself (no GXBegin/End, no vertex
  * writes).
  */
-void MaybeSetTextRenderState(void) {
+void SetTextRenderState(void) {
     Mtx44 box __attribute__((aligned(16)));
 
     SetChannelMtx(0, lbl_8025EC40);
     SetChannelMtx(1, lbl_8025EC40);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
-    MaybeSetChannelParams(0, 0x1F, 0, 0, 0, 0, 0);
-    MaybeSetChannelParams(2, 0x1F, 0, 0, 0, 0, 0);
+    SetChannelParams(0, 0x1F, 0, 0, 0, 0, 0);
+    SetChannelParams(2, 0x1F, 0, 0, 0, 0, 0);
     C_MTXOrtho(box, g_renderState.viewportY, g_renderState.viewportY + g_renderState.viewportHeight,
                g_renderState.viewportX, g_renderState.viewportX + g_renderState.viewportWidth, lbl_8029FDC0, lbl_8029FDF0);
     SetChannelMtx(2, box);
@@ -592,7 +592,7 @@ void SwapFrameBuffer(void) {
  *
  * Re-enables Z compare and lighting via SetRenderOption.
  */
-void MaybeRestoreRenderState(void) {
+void RestoreRenderState(void) {
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
 }
@@ -612,7 +612,7 @@ void MaybeRestoreRenderState(void) {
  * of the framebuffer; otherwise copies to the display framebuffer via
  * GXCopyDisp and calls GXDrawDone.
  */
-void MaybeFinishFrameCopy(void) {
+void FinishFrameCopy(void) {
     BoxDims* box;
 
     if ((s8) lbl_8029C881 != 0) {

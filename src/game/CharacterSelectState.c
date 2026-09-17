@@ -170,7 +170,7 @@ extern s16 lbl_8029C070; /* see game/LogoState.c's own declaration - "pending st
  * into here) it one-time-allocates a UI widget (state->widget,
  * fn_800BB0F4), configures it via the same +0x1C/+0x1D/+0x20/+0x38 fields
  * game/DrawableQuadSetters.c/game/fn_8006F690.c's own identical widgets use,
- * fetches the current language via MaybeGetLanguage and stores index 0's own
+ * fetches the current language via GetLanguage and stores index 0's own
  * per-language value (lbl_8016977C[lang][0]) into it via
  * MaybeStoreDualSlotValue, resets selectedIndex/targetIndex to 0, and seeds
  * slots[0].highlight to 1.0 (the other 4 slots stay 0.0 from the state's own
@@ -251,7 +251,7 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
         }
 
         {
-            s32 lang = MaybeGetLanguage(0);
+            s32 lang = GetLanguage(0);
             MaybeStoreDualSlotValue(state->widget, ((u32 *) lbl_8016977C[lang])[state->selectedIndex]);
         }
 
@@ -279,7 +279,7 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
 
                 if ((*(u16 *) ((u8 *) g_currentSaveSlot + 0x5C) != 0 || state->selectedIndex != 2) &&
                     (*(u16 *) ((u8 *) g_currentSaveSlot + 0x4E) != 0 || state->selectedIndex != 4)) {
-                    s32 lang = MaybeGetLanguage(0);
+                    s32 lang = GetLanguage(0);
                     MaybeStoreDualSlotValue(state->widget, ((u32 *) lbl_8016977C[lang])[state->selectedIndex]);
                 }
             } else {
@@ -297,7 +297,7 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
 
                 if ((*(u16 *) ((u8 *) g_currentSaveSlot + 0x5C) != 0 || state->selectedIndex != 2) &&
                     (*(u16 *) ((u8 *) g_currentSaveSlot + 0x4E) != 0 || state->selectedIndex != 4)) {
-                    s32 lang = MaybeGetLanguage(0);
+                    s32 lang = GetLanguage(0);
                     MaybeStoreDualSlotValue(state->widget, ((u32 *) lbl_8016977C[lang])[state->selectedIndex]);
                 }
             } else {
@@ -584,7 +584,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
 
     MaybeResetTextWindows();
     fn_80083E94(state, actorManager, lbl_8029E564);
-    MaybeSetTextRenderState();
+    SetTextRenderState();
 
     {
         f32 blend = (lbl_8029E540 * fn_80140A30(lbl_8029E544 * state->highlightPulsePhase, lbl_8029E564)) + lbl_8029E540;
@@ -624,8 +624,8 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
     if (g_fadeState.phase != 0) {
         fn_8013F0F0();
     }
-    MaybeRestoreRenderState();
-    MaybeFinishFrameCopy();
+    RestoreRenderState();
+    FinishFrameCopy();
 }
 
 /**
@@ -638,7 +638,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
 void ExitCharacterSelectState(void) {
     CharacterSelectState *state = (CharacterSelectState *) lbl_8029C0A8;
 
-    MaybeSetAmbientSoundChannel(0, 0);
+    SetAmbientSoundChannel(0, 0);
     if (state->helpOverlayHandle != 0) {
         ReleasePadTriggerPopupRecord((void *) state->helpOverlayHandle);
     }

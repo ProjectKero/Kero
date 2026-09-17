@@ -5,7 +5,7 @@
 #include "game/fn_8012F588.h"
 #include "game/DrawEngineFlush.h"
 #include "game/MaybeDrawActorMarkerGeometry.h"
-#include "game/MaybeGetIndirectArrayField0x8.h"
+#include "game/GetIndirectArrayField0x8.h"
 #include "game/fn_800B9AAC.h"
 #include "game/fn_800B9AEC.h"
 #include "game/ActorManager.h"
@@ -47,16 +47,16 @@ extern f32 lbl_8029ED20;
  *    (`fn_800B9AEC(7)`/`fn_800B9AAC(7)` - the same "is loaded / kick
  *    off the load" pair already confirmed for that array's own +4
  *    field via game/GetIndirectArrayField0x8.c's own
- *    MaybeGetIndirectArrayField0x8).
+ *    GetIndirectArrayField0x8).
  * 3. The first time `queue->unk8` (s16) is still negative (the
  *    fn_800AE208-stamped -1 sentinel), resolves and caches a
  *    message-texture-cache slot index into it via
  *    `GetMessageTexCacheSlot(RenderState.messageTexCacheBase,
- *    MaybeGetIndirectArrayField0x8(7))`.
+ *    GetIndirectArrayField0x8(7))`.
  * 4. Resets an embedded render-pipeline sub-struct at +0x28 via
  *    `fn_8013069C`.
  * 5. Walks the up-to-0x40-entry node-pointer queue at +0x58
- *    (populated by game/MaybeQueueActorMarkerNode.c, drained but not
+ *    (populated by game/QueueActorMarkerNode.c, drained but not
  *    shrunk here - `queue->unk50` isn't reset, matching retail
  *    exactly) computing a per-node `scale` float:
  *    - kind==4: `node->unk74->unk80`.
@@ -118,7 +118,7 @@ void MaybeFlushActorMarkerQueue(void *queue) {
 
         if (*(s16 *) (ctx + 8) < 0) {
             void *base = ((RenderState *) lbl_8029A810)->messageTexCacheBase;
-            s32 idx = MaybeGetIndirectArrayField0x8(7);
+            s32 idx = GetIndirectArrayField0x8(7);
             u8 *slot = (u8 *) GetMessageTexCacheSlot(base, idx);
             u8 *sub = *(u8 **) (slot + 0x20);
             *(s16 *) (ctx + 8) = *(s16 *) (sub + 8);

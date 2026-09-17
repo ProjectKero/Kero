@@ -78,7 +78,7 @@ extern f32 lbl_8029E010;      /* this state's own per-frame delta-time, same rol
  *
  * After the tick loop: resets/re-applies the shared text-window and
  * render-state machinery (`MaybeResetTextWindows`/`DrawChampionActorManagerFrame`/
- * `MaybeSetTextRenderState`), a further pair of per-context/per-sound-
+ * `SetTextRenderState`), a further pair of per-context/per-sound-
  * source ticks (`fn_8006F0D4`/`fn_8008A920`), 2 more generic UI ticks
  * (`fn_800BB32C`/`fn_800BC8B8`), and one-shot "finished" callbacks for the
  * 2 shared fade structs (`DrawScreenFadeOverlay`/`fn_8013F0F0`) before restoring render
@@ -141,7 +141,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
         scaleRecords = (ScaleRecord **) (ctx + 0x13BC);
         for (j = 0; j < 4; j++) {
             if (IsScaleRecordActive(scaleRecords[j]) != 0 && IsScaleRecordFinished(scaleRecords[j]) == 0) {
-                MaybeAccumulateOptionalFloat((f32 *) scaleRecords[j], lbl_8029E010);
+                AccumulateOptionalFloat((f32 *) scaleRecords[j], lbl_8029E010);
             }
         }
 
@@ -161,7 +161,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
 
     MaybeResetTextWindows();
     DrawChampionActorManagerFrame((s32) g_actorManager);
-    MaybeSetTextRenderState();
+    SetTextRenderState();
     fn_8006F0D4(ctx);
     fn_8008A920(*(s32 *) (ctx + 0x13CC));
     fn_800BB32C();
@@ -174,6 +174,6 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
         fn_8013F0F0();
     }
 
-    MaybeRestoreRenderState();
-    MaybeFinishFrameCopy();
+    RestoreRenderState();
+    FinishFrameCopy();
 }

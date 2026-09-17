@@ -23,7 +23,7 @@ void **g_poolNodeListHead;
  * `while (cur != NULL && cur->next != node)` condition (not a
  * do-while or goto-based loop) to reproduce retail's real shape.
  */
-void MaybeUnlinkPoolNode(void *node) {
+void UnlinkPoolNode(void *node) {
     u8 *n = (u8 *) node;
     u8 *cur;
     u8 *owner = *(u8 **) n;
@@ -59,7 +59,7 @@ void MaybeUnlinkPoolNode(void *node) {
  * @note Match: 100%
  *
  * Intrusive-linked-list link: the append counterpart to
- * MaybeUnlinkPoolNode above. If `owner` is non-NULL: sets `node`'s own
+ * UnlinkPoolNode above. If `owner` is non-NULL: sets `node`'s own
  * owner field (+0) to `owner` (leaving +4 untouched) and appends
  * `node` to the end of `owner`'s child list (walking +8 as the head,
  * +4 as the "next" link), or claims it as the sole child if the list

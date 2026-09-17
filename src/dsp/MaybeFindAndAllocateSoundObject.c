@@ -20,14 +20,14 @@
  *
  * RESOLVED 2026-09-11: `arg3` is forwarded to MaybeAllocateSoundObject
  * completely unchanged (no offset added) as that function's own already-
- * documented `arg4` parameter - confirming game/MaybeAcquireSoundChannel.c's
+ * documented `arg4` parameter - confirming game/AcquireSoundChannel.c's
  * "allocation request block" (its own entry->pad, i.e. SongBankEntry
  * offsets 0xC/0x1A/0x1C = pad offsets 0x0/0xE/0x10) really is THIS SAME
  * arg4 struct (flags word at +0x0, with per-bit fields at +0x4/+0x8/+0xC/
  * +0xE/+0x10/+0x12/+0x14/+0x18/+0x1C read by MaybeAllocateSoundObject) -
  * NOT the unrelated SoundEventExtraParams struct
  * dsp/MaybeDispatchSoundObjectEvent.c declares for its own, different
- * caller. MaybeAcquireSoundChannel's own writes (flags=4, i.e. bit 0x4 set
+ * caller. AcquireSoundChannel's own writes (flags=4, i.e. bit 0x4 set
  * - enabling MaybeAllocateSoundObject's own `flags & 4` branch - plus 2 of
  * the very offsets that branch reads, +0xE and +0x10) land exactly inside
  * that branch's own field range, confirming the connection structurally;
@@ -45,7 +45,7 @@
  * MWCC to insert a defensive extsh/extsb at the call boundary that
  * retail's own disasm never has - caught the hard way when an earlier
  * `s16 arg0`/`s8 arg4` signature attempt here silently changed
- * game/MaybeAcquireSoundChannel.c's own OUTER caller from raw_bytes_match
+ * game/AcquireSoundChannel.c's own OUTER caller from raw_bytes_match
  * IDENTICAL to a real 10-diff/4-byte-size regression (an extsh appearing
  * at ITS call site) - reverted, re-verified IDENTICAL again after landing
  * on the current u16/u16/s8 combination, which keeps every boundary

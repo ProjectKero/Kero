@@ -76,7 +76,7 @@ typedef struct ActorManager {
      * include/game/PoolNodeList.h (the authoritative source, double
      * indirection via g_poolNodeListHead), game/InitActorManager.c
      * (registers this field's ADDRESS as the pool-node list head via
-     * MaybeSetPoolNodeListHead), and every LinkPoolNode(g_actorManager->
+     * SetPoolNodeListHead), and every LinkPoolNode(g_actorManager->
      * poolNodeListHead, actor) call site (e.g.
      * game/AllocRenderSlotFromKey.c). */
     void *poolNodeListHead;
@@ -105,7 +105,7 @@ typedef struct ActorManager {
      * struct/name still unconfirmed beyond that. */
     void *field0x1C;
     /* +0x20: singly-linked spawn-queue list head ("B") - nodes pushed via
-     * `node->4 = head; head = node` after MaybeUnlinkPoolNode (see
+     * `node->4 = head; head = node` after UnlinkPoolNode (see
      * game/ActorEventHandlerCluster_80028B24.c's MaybeQueueActorSpawnB).
      * DISTINCT from spawnQueueAHead below (same push shape, different
      * offset/queue). Released (fn_800638D4) and zeroed by
@@ -179,7 +179,7 @@ typedef struct ActorManager {
      * fn_8012D744 in game/MaybeResetActorManager.c. Real struct/field
      * names/purpose of the 2 sub-arrays unconfirmed. */
     void *field0x50;
-    /* +0x54: MaybeAllocCounted64ByteArray(0x200) result, released via
+    /* +0x54: AllocCounted64ByteArray(0x200) result, released via
      * fn_8012DC34 in game/MaybeResetActorManager.c. Real purpose
      * unconfirmed - no external (non-Init/Reset) reader found. */
     void *field0x54;
@@ -191,10 +191,10 @@ typedef struct ActorManager {
      * GetBoundsCheckedTableEntry by game/fn_800A62B4.c and the
      * MaybeForwardSpawnActorFromPool actor-event opcode handler. */
     void *spawnRecordTable;
-    /* +0x5C: the shared stream buffer - MaybeAllocStreamBuffer() in
+    /* +0x5C: the shared stream buffer - AllocStreamBuffer() in
      * game/InitActorManager.c (no release counterpart found in
      * MaybeResetActorManager). Read/cleared directly by
-     * game/MaybeUpdateBottleCapGallery.c (MaybeClearStreamBuffer/
+     * game/MaybeUpdateBottleCapGallery.c (ClearStreamBuffer/
      * fn_8012DD0C). */
     void *streamBuffer;
     /* +0x60: the render-slot-by-key lookup table - MaybeAllocCounted48ByteArray(0x80)

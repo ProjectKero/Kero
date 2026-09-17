@@ -10,6 +10,6 @@
  * The first argument (r3) is a real argument at the call site but
  * never read here; forwards the second argument (r4) to fn_8011E530.
  */
-void MaybeForwardSimpleEvent2(void *unused, s32 a) {
+void ForwardSimpleEvent2(void *unused, s32 a) {
     fn_8011E530(a);
 }

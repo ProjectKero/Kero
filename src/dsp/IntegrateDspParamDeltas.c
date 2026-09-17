@@ -43,7 +43,7 @@ static inline void ClampFieldToS24(s32 *field) {
  * point range), gated by bits of a flags field at `note+0xC` for all but
  * the first 2 (always-integrated) accumulators. Exactly mirrors this
  * cluster's `task+4.. task+0x24` 9-entry accumulator array that
- * `fn_80115EC0` later feeds one-by-one to `MaybeQuantizeDspAccumulatorStep`
+ * `fn_80115EC0` later feeds one-by-one to `QuantizeDspAccumulatorStep`
  * (see that file's own comment) - together this looks like "integrate 9
  * per-parameter (pitch/volume/pan/etc-style) modulation deltas for one
  * DSP voice, then quantize each into an integer step for the DSP command

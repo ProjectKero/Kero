@@ -5,7 +5,7 @@
 #include "game/fn_800A5E64.h"
 #include "game/DrawIndexedLevelBox.h"
 #include "game/GetStride0xCArrayElementAddress.h"
-#include "game/MaybeGetIndirectArrayField0x8.h"
+#include "game/GetIndirectArrayField0x8.h"
 #include "game/fn_800B9AEC.h"
 
 /* game/MaybeFlushActorMarkerQueue.c's own/* GetStride0xCArrayElementAddress */
@@ -25,7 +25,7 @@ extern f32 lbl_8029C9AC;
  * up a fixed TEV/texture render state and draws the `a`'th
  * `lbl_801662F8` box (stride `0x18`) via `fn_800A5E64`.
  *
- * `BindTextTexture`'s argument is `MaybeGetIndirectArrayField0x8(8)`'s
+ * `BindTextTexture`'s argument is `GetIndirectArrayField0x8(8)`'s
  * OWN return value (real retail never sets up a fresh `r3` between the
  * 2 calls, letting the first call's return value fall straight through
  * as the second's argument) - not 2 independent calls, confirmed via
@@ -36,7 +36,7 @@ void DrawIndexedLevelBox(u32 a, s8 b, u8 c) {
         fn_8012D7E0((void *) fn_800B9B10(8), 1, 0x430);
     }
 
-    BindTextTexture(MaybeGetIndirectArrayField0x8(8));
+    BindTextTexture(GetIndirectArrayField0x8(8));
     MaybeResetTevStage(0);
     MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);

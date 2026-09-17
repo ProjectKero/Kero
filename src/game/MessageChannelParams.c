@@ -23,7 +23,7 @@ extern u8 lbl_8029A810[0x1420];
  * bit (0x10 << chan). Any channel that actually changed has its dirty bit
  * OR'd into the shared RenderState.pendingRenderFlags word (+0x6B0).
  */
-void MaybeSetChannelParams(s32 chan, u32 fieldMask, ...) {
+void SetChannelParams(s32 chan, u32 fieldMask, ...) {
     u8* record = lbl_8029A810 + 0x4D8 + chan * 0xD;
     u32 changed = 0;
     u32 chanBit = 0x10 << chan;

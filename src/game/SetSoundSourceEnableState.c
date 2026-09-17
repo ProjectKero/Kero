@@ -12,7 +12,7 @@ extern const f32 kSoundSourceTimerZero;
  * argument, not clamped to 0/1), clears +0x2E and +0x2C (s16 counters),
  * resets +0x28 (f32 timer) to 0.0f, and in +0 clears bit 0x2 and sets bit
  * 0x1 (a flags word). Called from both game/ConfigureSoundSource.c's
- * MaybeConfigureSoundSource and
+ * ConfigureSoundSource and
  * game/ForwardActorResultFromGameStateSaveScreen.c's MaybeInitSaveScreenSoundSource,
  * immediately before their own MaybeSetSoundSourceParams call, both of
  * which already name this parameter "enable" - real struct/field names

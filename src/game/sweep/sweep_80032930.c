@@ -19,7 +19,7 @@
  * sub-block) shared with at least 2 OTHER already-identified small
  * helpers (fn_8003254C, a getter/interpolator taking the record and a
  * float; the 3 float globals read here - lbl_8029D070, kZeroDuration
- * (0x8029D074, a shared 0.0f also used by game/MaybeResetActorSubStateAt0x10.c,
+ * (0x8029D074, a shared 0.0f also used by game/ResetActorSubStateAt0x10.c,
  * game/SetRenderSlotFlags2.c and game/sweep/sweep_80032C34.c), and
  * lbl_8029D078 - are very likely that same interpolator's own
  * duration/curve constants).

@@ -3,7 +3,7 @@
 #include "game/MaybeReleaseObjectPoolNodes.h"
 #include "game/MaybeReleasePoolNodeChain.h"
 #include "game/GameHeap.h"
-#include "game/MaybeInitObjectPoolNodes.h"
+#include "game/InitObjectPoolNodes.h"
 #include "game/fn_8006E440.h"
 
 
@@ -45,7 +45,7 @@ void MaybeReleaseObjectPoolNodes(ActorManager *actorManager, void *node) {
  * fn_8006E440(node, count) and always returns 1. `actorManager` is a
  * genuine dead argument.
  */
-s32 MaybeInitObjectPoolNodes(ActorManager *actorManager, void *node, s32 count) {
+s32 InitObjectPoolNodes(ActorManager *actorManager, void *node, s32 count) {
 
     *(u32 *) ((u8 *) node + 0x3C4) = 0;
     *(u32 *) ((u8 *) node + 0x3C8) = 0;

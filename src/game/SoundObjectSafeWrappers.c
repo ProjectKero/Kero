@@ -21,7 +21,7 @@
  * then exits the critical section. All 5 true 100%. Graduated out of the
  * sweep pile as one unit.
  */
-void MaybeReleaseSoundObjectSafe(s32 arg0) {
+void ReleaseSoundObjectSafe(s32 arg0) {
     EnterSoundCriticalSection();
     MaybeReleaseSoundObject(arg0);
     ExitSoundCriticalSection();

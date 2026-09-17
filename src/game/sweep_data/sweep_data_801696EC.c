@@ -730,13 +730,13 @@ void *lbl_8016977C[6] = {
  *   - `fn_80043EB4` (0x80043EB4, substep 12 of MaybeUpdateCourseSelectState's
  *     own per-frame dispatch table `lbl_8016850C` - see
  *     sweep_data_80143640.c's own "COURSE-SELECT" writeup) reads
- *     `lbl_80169974[MaybeGetLanguage()][charIndex]` (confirmed via
+ *     `lbl_80169974[GetLanguage()][charIndex]` (confirmed via
  *     tools/elfutil.py find_address_taken_refs against the whole retail
  *     .text section - real `lis/addi` pair at 0x80044a90/0x80044a98) once
  *     per tournament-bracket entry to fetch that entry's localized name.
  *   - `MaybeDrawScrollingNameBannerPair` (0x800A0318, already extern-declared and dispatched from
  *     game/LevelStateUpdate.c's own state-byte==8 draw case - see that
- *     file's own comment) does the identical MaybeGetLanguage() ->
+ *     file's own comment) does the identical GetLanguage() ->
  *     lbl_80169974[lang][idx] lookup TWICE per call (2 real hit addresses,
  *     0x800a05f4 and 0x800a068c, at 2 different struct-relative indices),
  *     each result fed into a scrolling-text draw call (0x8009a59c) with its
@@ -1564,7 +1564,7 @@ void *lbl_8016A0A0[18] = {
  * globals below (`g_vsSetupStringTableJapanese` JP / `g_vsSetupStringTableEnglish` EN / `g_vsSetupStringTableSpanish`
  * ES / `g_vsSetupStringTableFrench` FR / `g_vsSetupStringTableGerman` DE / `g_vsSetupStringTableItalian` IT), each
  * independently selected by the real per-language switch
- * MaybeSetLanguageStringTables (0x800CE0F0, game/sweep_data/
+ * SetLanguageStringTables (0x800CE0F0, game/sweep_data/
  * sweep_data_8024B138.c's own Bottle-Cap top comment has the full
  * writeup) - confirmed via that function's own real disasm
  * (build/GKREB2/asm/auto_01_800CDE34_text.s, 0x800CE130-0x800CE244):
@@ -1577,7 +1577,7 @@ void *lbl_8016A0A0[18] = {
  * gaps, 0x8016A0E8..0x8016A328) - do NOT collapse them into one flat
  * `[6][24]` 2D array. A first attempt at exactly that merge was tried
  * and reverted this session: it built fine at the C level but FAILED
- * TO LINK, because MaybeSetLanguageStringTables' real compiled code
+ * TO LINK, because SetLanguageStringTables' real compiled code
  * references each of the 6 row addresses by its own separate symbol
  * name (proven above), not via a computed `table[lang]` index -
  * collapsing them removes those 5 non-slot-0 symbols entirely.

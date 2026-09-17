@@ -8,7 +8,7 @@
  * with BOTH pre-existing guesses at this address: game/
  * ActorEventFieldOpCluster_8010FAB4.c's own `u8 LookupSlotRecordFreelistNode(s32 index)`
  * (right arg count, wrong types) and game/fn_80109248.c's/game/
- * MaybeGetValidVoiceIndex.c's own `s32 LookupSlotRecordFreelistNode(void)` (0 args - both
+ * GetValidVoiceIndex.c's own `s32 LookupSlotRecordFreelistNode(void)` (0 args - both
  * of those call sites happen to compile to identical bytes anyway
  * because retail's real source ALSO relies on the argument already
  * sitting untouched in r3 from each caller's own incoming parameter -

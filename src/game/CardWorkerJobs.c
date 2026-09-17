@@ -38,7 +38,7 @@ s32 SubmitCardWriteByNameJob(s32 channel, CARDStat *fileStat, void *data) {
         g_cardWorkerState.arg1 = (s32) fileStat;
         g_cardWorkerState.arg2 = (s32) data;
         g_cardWorkerState.result = -1;
-        g_cardWorkerState.xferred = MaybeGetCardXferred(channel);
+        g_cardWorkerState.xferred = GetCardXferred(channel);
         result = 0;
         OSSignalCond(&g_cardWorkerState.cond);
     }
@@ -67,7 +67,7 @@ s32 SubmitCardReadByNameJob(s32 channel, CARDStat *fileStat, void *buffer) {
         g_cardWorkerState.arg1 = (s32) fileStat;
         g_cardWorkerState.arg2 = (s32) buffer;
         g_cardWorkerState.result = -1;
-        g_cardWorkerState.xferred = MaybeGetCardXferred(channel);
+        g_cardWorkerState.xferred = GetCardXferred(channel);
         result = 0;
         OSSignalCond(&g_cardWorkerState.cond);
     }
@@ -97,7 +97,7 @@ s32 SubmitCardReadByIdJob(s32 channel, s32 fileNo, void *buffer) {
         g_cardWorkerState.arg1 = fileNo;
         g_cardWorkerState.arg2 = (s32) buffer;
         g_cardWorkerState.result = -1;
-        g_cardWorkerState.xferred = MaybeGetCardXferred(channel);
+        g_cardWorkerState.xferred = GetCardXferred(channel);
         result = 0;
         OSSignalCond(&g_cardWorkerState.cond);
     }
@@ -128,7 +128,7 @@ s32 SubmitCardDeleteJob(s32 channel, s32 fileNo) {
         g_cardWorkerState.arg1 = fileNo;
         g_cardWorkerState.arg2 = 0;
         g_cardWorkerState.result = -1;
-        g_cardWorkerState.xferred = MaybeGetCardXferred(channel);
+        g_cardWorkerState.xferred = GetCardXferred(channel);
         result = 0;
         OSSignalCond(&g_cardWorkerState.cond);
     }
@@ -155,7 +155,7 @@ s32 SubmitCardFormatJob(s32 channel) {
         g_cardWorkerState.arg1 = 0;
         g_cardWorkerState.arg2 = 0;
         g_cardWorkerState.result = -1;
-        g_cardWorkerState.xferred = MaybeGetCardXferred(channel);
+        g_cardWorkerState.xferred = GetCardXferred(channel);
         channel = 0;
         OSSignalCond(&g_cardWorkerState.cond);
     }
@@ -176,7 +176,7 @@ s32 SubmitCardFormatJob(s32 channel) {
  * CARD directory into `data` (the caller's own CARD_MAX_FILE-sized
  * record-cache buffer) and rebuilds g_cardWorkerState.records from
  * scratch. Unlike every other wrapper in this file, this one does NOT
- * cache MaybeGetCardXferred() before signaling - consistent with a
+ * cache GetCardXferred() before signaling - consistent with a
  * directory scan having no single in-flight byte-transfer count to
  * snapshot, unlike an actual read/write job.
  *
@@ -184,7 +184,7 @@ s32 SubmitCardFormatJob(s32 channel) {
  * logic gap (152/156 bytes present, 3 words differ). Retail keeps
  * `channel`, `data` and the local "submitted" result in 3
  * separate registers (r29/r30/r31) for the whole function; every other
- * wrapper in this file has a MaybeGetCardXferred() call between storing
+ * wrapper in this file has a GetCardXferred() call between storing
  * its 2nd argument and setting the result to 0, and MWCC coalesces the
  * 2nd argument's now-dead register into the result there - this is the
  * one wrapper with no such call, and no C shape tried (separate
@@ -229,7 +229,7 @@ s32 SubmitCardUnmountJob(s32 channel) {
         g_cardWorkerState.arg1 = 0;
         g_cardWorkerState.arg2 = 0;
         g_cardWorkerState.result = -1;
-        g_cardWorkerState.xferred = MaybeGetCardXferred(channel);
+        g_cardWorkerState.xferred = GetCardXferred(channel);
         channel = 0;
         OSSignalCond(&g_cardWorkerState.cond);
     }
@@ -261,7 +261,7 @@ s32 SubmitCardMountJob(s32 channel, CARDMemoryCard *workArea) {
         g_cardWorkerState.arg1 = 0;
         g_cardWorkerState.arg2 = (s32) workArea;
         g_cardWorkerState.result = -1;
-        g_cardWorkerState.xferred = MaybeGetCardXferred(channel);
+        g_cardWorkerState.xferred = GetCardXferred(channel);
         result = 0;
         OSSignalCond(&g_cardWorkerState.cond);
     }

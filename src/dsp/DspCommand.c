@@ -16,14 +16,14 @@ extern u32 lbl_8029C728;
  * Sends 2 sequential DSP mailbox commands, each followed by a
  * DSPCheckMailToDSP() busy-wait for the DSP to consume it. First
  * builds the command buffer via MaybeBuildDspCommandBuffer(arg0,
- * MaybeGetElapsedTimeUnits()), then clears `lbl_8029C728` and sends
+ * GetElapsedTimeUnits()), then clears `lbl_8029C728` and sends
  * `lbl_8029C69C | 0xBABE0000` as the first mail value, followed by
  * whatever `lbl_8029C6A0` held before the first send.
  */
 void MaybeSendDspCommand(s32 arg0) {
     s32 prevValue;
 
-    MaybeBuildDspCommandBuffer(arg0, MaybeGetElapsedTimeUnits());
+    MaybeBuildDspCommandBuffer(arg0, GetElapsedTimeUnits());
     prevValue = lbl_8029C6A0;
     lbl_8029C728 = 0;
     PPCSync();

@@ -9,7 +9,7 @@
  * MaybeForwardActorInitValue-shaped cluster that always forwards its
  * argSlot regardless of the target) is TRUE 100% with a real r3 argument
  * set up before the `bl` - same "dead-but-real parameter" pattern as
- * MaybeResetConfigStateByte (game/SetConfigStateWord.h) just next door. */
-void MaybeResetConfigStateByte2(s32 value);
+ * ResetConfigStateByte (game/SetConfigStateWord.h) just next door. */
+void ResetConfigStateByte2(s32 value);
 
 #endif

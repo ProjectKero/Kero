@@ -65,7 +65,7 @@ typedef s32 (*SaveSlotSelectPhaseHandler)(void *item, PadSlot *pad, f32 elapsedS
 /* Per-language message-pointer-table base array (6 entries: JP/EN/ES/FR/
  * DE/IT), already declared this exact way by every sibling table-entry
  * handler (game/sweep/sweep_8009B638.c and siblings). Indexed here by
- * `MaybeGetLanguage()`, then by `state->messageKind - 1` (1-based) to reach
+ * `GetLanguage()`, then by `state->messageKind - 1` (1-based) to reach
  * one localized message pointer - see include/game/SaveSlotSelectState.h's
  * own `messageKind` comment. */
 extern void *lbl_80169B4C[6];
@@ -74,14 +74,14 @@ extern void *lbl_80169B4C[6];
  * (include/game/sweep/fn_800BA768.h) - but its real compiled body's LAST
  * store is to `widget+0x2C`, leaving whatever value that store used in r3
  * at return, which THIS caller's very next instruction (a `bl` to
- * MaybeGetLanguage with no intervening r3 load) genuinely relies on being
- * left alone. Rather than fabricate a fake "return value", MaybeGetLanguage
+ * GetLanguage with no intervening r3 load) genuinely relies on being
+ * left alone. Rather than fabricate a fake "return value", GetLanguage
  * is locally re-declared 0-arg here (matching the real
- * `s32 MaybeGetLanguage(s32 unused)` from include/game/GetLanguage.h, with
+ * `s32 GetLanguage(s32 unused)` from include/game/GetLanguage.h, with
  * its own dead `unused` argument dropped) - same technique already used by
- * game/sweep/sweep_8009BF64.c for this exact fn_800BA768-then-MaybeGetLanguage
+ * game/sweep/sweep_8009BF64.c for this exact fn_800BA768-then-GetLanguage
  * call pair. */
-extern s32 MaybeGetLanguage(void);
+extern s32 GetLanguage(void);
 
 /**
  * @note Address: 0x8009DA84
@@ -288,7 +288,7 @@ void MaybeInitSaveSlotSelectState(void) {
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;
-    MaybeSetAmbientSoundChannel(0, 3);
+    SetAmbientSoundChannel(0, 3);
     g_frameTimeNeedsReset = 1;
 }
 
@@ -314,7 +314,7 @@ void MaybeInitSaveSlotSelectState(void) {
  * `handler(item, pad, delta) -> s32` shape/transition-on-changed-return
  * idiom as g_hubTransitionHandlers), refreshes the shared hint/message
  * widget whenever `messageKind` changes (fn_800BA768 + MaybeStoreDualSlotValue,
- * reading `lbl_80169B4C[MaybeGetLanguage()][messageKind-1]` - or hides it
+ * reading `lbl_80169B4C[GetLanguage()][messageKind-1]` - or hides it
  * via a flags-word bit when `messageKind` is 0), opens/closes a
  * SetupHubTransitionHintWidget-allocated help overlay gated on
  * `showHelpOverlay` (kind 1 if `mode==0` else kind 2 - the real evidence
@@ -341,7 +341,7 @@ void MaybeInitSaveSlotSelectState(void) {
  * picked up is really `SetupHubTransitionHintWidget`'s own literal `-1` 2nd
  * arg, loaded into r4 AFTER the fn_800B9B10 call), fn_800BA768's bogus
  * return-value-as-argument shape (real `void` return, include/game/
- * sweep/fn_800BA768.h - see this file's own MaybeGetLanguage extern
+ * sweep/fn_800BA768.h - see this file's own GetLanguage extern
  * comment above for how retail's real "no r3 reload between these 2 calls"
  * shape is reproduced), and MaybeStoreDualSlotValue's bogus 4-arg guess
  * (real 2-arg signature, include/game/StoreDualSlotValue.h - the extra 2
@@ -366,7 +366,7 @@ void MaybeInitSaveSlotSelectState(void) {
  * instruction shape): (1) the `bgScrollPhase` increment-then-wrap sequence
  * reorders one reload relative to its own compare; (2) the language-index
  * computation (`lbl_80169B4C[lang]`) computes `lang*4` at the array-access
- * point instead of immediately after MaybeGetLanguage() returns, an extra
+ * point instead of immediately after GetLanguage() returns, an extra
  * `mr` register copy retail doesn't have; (3) the `kind = mode==0 ? 1 : 2`
  * ternary compiles to a compare+select rather than retail's real
  * cntlzw/extrwi/neg/addi bit-trick, shifting a couple of registers around
@@ -420,7 +420,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
         if (item->messageKind != item->prevMessageKind) {
             fn_800BA768(item->widget);
             if (item->messageKind > 0) {
-                s32 lang = MaybeGetLanguage();
+                s32 lang = GetLanguage();
 
                 MaybeStoreDualSlotValue(item->widget,
                                          ((u32 *) lbl_80169B4C[lang])[item->messageKind - 1]);
@@ -487,7 +487,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
     }
 
     MaybeResetTextWindows();
-    MaybeSetTextRenderState();
+    SetTextRenderState();
     MaybeDrawSaveSlotSelectScreen(item);
     fn_800BB32C();
     fn_800BC8B8();
@@ -497,8 +497,8 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
     if (g_fadeState.phase != 0) {
         fn_8013F0F0();
     }
-    MaybeRestoreRenderState();
-    MaybeFinishFrameCopy();
+    RestoreRenderState();
+    FinishFrameCopy();
     if (item->frameCopyPendingPtr != NULL) {
         Thunk_800BEC64(item->frameCopyPendingPtr);
     }
@@ -549,7 +549,7 @@ void MaybeExitSaveSlotSelectState(void) {
     SaveSlotSelectState *item = lbl_8029C168;
 
     if (g_nextGameStateIndex == 0) {
-        MaybeSetAmbientSoundChannel(0, 0);
+        SetAmbientSoundChannel(0, 0);
     } else if (M2C_FIELD(g_currentSaveSlot, u8 *, 0xB6) != 0) {
         /* Real disasm re-reads every one of these 4 fields fresh a 2nd time
          * below for the g_gameSettings copy, rather than reusing the values
@@ -559,7 +559,7 @@ void MaybeExitSaveSlotSelectState(void) {
         Thunk_800CC608((M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) & 1) ^ 1);
         MaybeSetBgmVolume(M2C_FIELD(g_currentSaveSlot, u8 *, 0xB6));
         MaybeSetSeVolume(M2C_FIELD(g_currentSaveSlot, u8 *, 0xB7));
-        MaybeSetAmbientSoundChannel(0, 3);
+        SetAmbientSoundChannel(0, 3);
         g_gameSettings.soundModeOffset = M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E);
         g_gameSettings.bgmVolume = M2C_FIELD(g_currentSaveSlot, u8 *, 0xB6);
         g_gameSettings.seVolume = M2C_FIELD(g_currentSaveSlot, u8 *, 0xB7);

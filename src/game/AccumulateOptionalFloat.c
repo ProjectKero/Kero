@@ -10,7 +10,7 @@
  * game/LevelStateUpdate.c, which passes a pointer read from
  * `ctx+0x85F4` and the per-frame delta time (lbl_8029C9A0).
  */
-void MaybeAccumulateOptionalFloat(f32 *arg0, f32 farg0) {
+void AccumulateOptionalFloat(f32 *arg0, f32 farg0) {
     if (arg0 != NULL) {
         *arg0 += farg0;
     }

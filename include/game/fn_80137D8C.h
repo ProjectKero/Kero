@@ -6,7 +6,7 @@
 
 /* Not yet landed (real address 0x80137D8C, size 0xA0, sits right after the
  * already-landed fn_80137D7C in game/sweep/sweep_80137D7C.c). Both real
- * call sites are in game/MaybeInitTextStringData.c: fn_80137D8C(atlas,
+ * call sites are in game/InitTextStringData.c: fn_80137D8C(atlas,
  * decompressedGlyphData, glyphDataSize, cellWidth, cellHeight, arg6) -
  * likely builds/binds the atlas's real GX texture object from the raw
  * decompressed glyph pixel data and records the atlas cell size (see

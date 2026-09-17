@@ -5,6 +5,6 @@
 
 void MaybeUpdateAmbientSoundChannel(void);
 s32 MaybeSetAmbientSoundChannelVolume(s32 unused, s32 pan, s32 volume);
-void MaybeSetAmbientSoundChannel(s32 unused, s32 channelPlusOne);
+void SetAmbientSoundChannel(s32 unused, s32 channelPlusOne);
 
 #endif

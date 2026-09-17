@@ -8,11 +8,11 @@
 #include "m2c_macros.h"
 #include "game/HeapFreeThunk.h"
 #include "game/MaybeAllocViewportState.h"
-#include "game/MaybeMarkSlotType2.h"
-#include "game/MaybeSetTextWindowBuffer.h"
+#include "game/MarkSlotType2.h"
+#include "game/SetTextWindowBuffer.h"
 #include "game/ReleaseGameHeapResourceEntry.h"
 #include "game/sweep/fn_800BEC50.h"
-#include "game/MaybeCreateTextWindow.h"
+#include "game/CreateTextWindow.h"
 #include "game/MaybeUpdateTextScrollTimer.h"
 #include "game/MaybeAdvanceViewportTextScrollStatus.h"
 #include "game/fn_800BEDD8.h"
@@ -54,8 +54,8 @@ extern void *lbl_80167B98[32];
  *     lbl_80167B98's own message-set 0 (pendingAction==1, "no course
  *     cleared yet") or message-set 0x12/18 (pendingAction==2, "tutorial
  *     not yet done") via fn_800BEDD8 - on success, marks the viewport
- *     slot type-2 (MaybeMarkSlotType2) and creates the actual text
- *     window (MaybeCreateTextWindow) into state->needsInitTextRenderState,
+ *     slot type-2 (MarkSlotType2) and creates the actual text
+ *     window (CreateTextWindow) into state->needsInitTextRenderState,
  *     wiring its scroll buffer if created. Advances to phase 2
  *     regardless of whether alloc/create succeeded (a real one-shot
  *     retry is NOT attempted here on failure).
@@ -91,13 +91,13 @@ extern void *lbl_80167B98[32];
  * (it only rearranges existing statements, it can't add a missing one).
  *
  * 2026-09-10: 97.75% -> 98.92% fuzzy, a real bug fixed - phase 1's
- * `MaybeCreateTextWindow` block ran unconditionally after
- * `MaybeMarkSlotType2`, but retail's real disasm re-loads and re-checks
+ * `CreateTextWindow` block ran unconditionally after
+ * `MarkSlotType2`, but retail's real disasm re-loads and re-checks
  * `state->frameCopyPendingPtr` for NULL right after that call and skips
  * the whole text-window block if it's now NULL (a real `lwz`+`cmplwi`+
  * `beq` sequence, not a display artifact - confirmed via rawdiff).
  * Added the matching `if (state->frameCopyPendingPtr != NULL)` guard.
- * Sole remaining residual: retail's `MaybeGetLanguage(unused)` call
+ * Sole remaining residual: retail's `GetLanguage(unused)` call
  * doesn't materialize an explicit `0` for its documented-unused
  * argument (reuses whatever's already in r3 from the prior call's
  * return value), while this compile's literal `0` argument forces a
@@ -124,19 +124,19 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
         if (state->frameCopyPendingPtr != NULL) {
             s32 msgSet;
 
-            MaybeSetAmbientSoundChannel(0, 0);
+            SetAmbientSoundChannel(0, 0);
             fn_800BEC50(state->frameCopyPendingPtr, 0, 0, 0x280, 0x1E0);
 
             msgSet = ((state->pendingAction == 1) ? 0 : 0x12) & 0xFFFFFFFFFFFFFFFFu;
             if (fn_800BEDD8(state->frameCopyPendingPtr, &lbl_80167B98[msgSet], 0, 0) != 0) {
-                MaybeMarkSlotType2(state->frameCopyPendingPtr);
+                MarkSlotType2(state->frameCopyPendingPtr);
             }
 
             if (state->frameCopyPendingPtr != NULL) {
-                u32 textWindow = MaybeCreateTextWindow(msgSet, MaybeGetLanguage(0), 0x18B, 0x280, 0x1A4, 0x280);
+                u32 textWindow = CreateTextWindow(msgSet, GetLanguage(0), 0x18B, 0x280, 0x1A4, 0x280);
                 state->needsInitTextRenderState = textWindow;
                 if (textWindow != 0) {
-                    MaybeSetTextWindowBuffer((s32 *) state->needsInitTextRenderState, 1);
+                    SetTextWindowBuffer((s32 *) state->needsInitTextRenderState, 1);
                 }
             }
         }

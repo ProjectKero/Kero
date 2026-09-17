@@ -9,7 +9,7 @@
  * Sets the global g_poolNodeReleaseHook to arg0. Sibling of
  * game/SetPoolNodeListHead.c (same shape, different global).
  */
-void MaybeSetPoolNodeReleaseHook(s32 arg0) {
+void SetPoolNodeReleaseHook(s32 arg0) {
     extern s32 g_poolNodeReleaseHook;
 
     g_poolNodeReleaseHook = arg0;

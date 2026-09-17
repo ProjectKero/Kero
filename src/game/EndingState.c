@@ -118,7 +118,7 @@ void MaybeInitEndingState(void) {
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;
 
-    MaybeSetAmbientSoundChannel(0, *(u8 *) blob != 0 ? 2 : 0xd);
+    SetAmbientSoundChannel(0, *(u8 *) blob != 0 ? 2 : 0xd);
 }
 
 /**
@@ -134,7 +134,7 @@ void MaybeExitEndingState(void) {
 
     extern void *lbl_8029C170;
 
-    MaybeSetAmbientSoundChannel(0, 0);
+    SetAmbientSoundChannel(0, 0);
 
     MaybeResetActorManager(g_actorManager);
 

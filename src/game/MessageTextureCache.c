@@ -5,7 +5,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/DrawItemListSetup.h"
 
-/* Same shared 0x1420-byte blob as MaybeSetChannelParams, see
+/* Same shared 0x1420-byte blob as SetChannelParams, see
  * game/MessageChannelParams.c's own comment. This function's own 2 fields
  * (+0x1CE/+0x1D0) are now modeled as RenderState.cachedTextureId/
  * drawItemList (include/game/RenderPipelineState.h) - CONFIRMED to be that
@@ -22,7 +22,7 @@
  * accessed through a locally cached `u16*` rather than a single
  * expression. Other confirmed-but-still-raw offsets in sibling files, for a
  * future consolidation pass: +0x4D8+chan*0xD (13-byte per-channel record,
- * see MaybeSetChannelParams), +0x6B0 (u32 "changed" flags), +0x1040 (u8
+ * see SetChannelParams), +0x6B0 (u32 "changed" flags), +0x1040 (u8
  * indirect-stage bitmask, also read by DrawEngineFlush.c), +0x116C
  * (RenderState.texCacheBase, a SEPARATE pointer from messageTexCacheBase -
  * see game/SetMessageChannelField0x116C.c), +0x70C/+0x70D (a byte pair

@@ -8,11 +8,11 @@ extern void *lbl_80169B4C[6]; /* per-language message-pointer-table base array, 
  * (include/game/sweep/fn_800BA768.h) - but its real compiled body's LAST
  * store is to `widget+0x2C`, leaving whatever value that store used in
  * r3 at return, which THIS caller's very next instruction (a `bl` to
- * MaybeGetLanguage with no intervening r3 load) genuinely relies on
+ * GetLanguage with no intervening r3 load) genuinely relies on
  * being left alone - same technique already used by
  * game/MaybeUpdateSaveScreenState.c for this exact fn_800BA768-then-
- * MaybeGetLanguage call pair. */
-extern s32 MaybeGetLanguage(void);
+ * GetLanguage call pair. */
+extern s32 GetLanguage(void);
 
 /**
  * @note Address: 0x8009C40C
@@ -25,7 +25,7 @@ extern s32 MaybeGetLanguage(void);
  * one's own `fn_80099F2C` "open" call, with a different constant `code`
  * per site (2/0x11/0xF/3). Real logic: flushes the state's own widget
  * at `+0x10` via `fn_800BA768`, then does the EXACT SAME
- * `MaybeStoreDualSlotValue(widget, lbl_80169B4C[MaybeGetLanguage()]
+ * `MaybeStoreDualSlotValue(widget, lbl_80169B4C[GetLanguage()]
  * [code-1])` 1-based per-language message lookup
  * `MaybeUpdateSaveScreenState`'s own polled `messageKind`-driven path
  * already established (game/MaybeUpdateSaveScreenState.c) - this is
@@ -40,7 +40,7 @@ extern s32 MaybeGetLanguage(void);
  * game/MaybeExitMovieState.c's own comment already documents for this
  * cluster.
  *
- * TRUE 100% match. The `MaybeGetLanguage()` call must be inlined directly
+ * TRUE 100% match. The `GetLanguage()` call must be inlined directly
  * into the table subscript, not stored in its own `lang` local first -
  * assigning it to a local first produces a logically-identical but
  * byte-different `add+lwz -4` pointer-arithmetic shape instead of retail's
@@ -52,7 +52,7 @@ void MaybeShowSaveScreenMessage(void *state, s32 code) {
     u32 *ptr;
 
     fn_800BA768(*(void **) ((u8 *) state + 0x10));
-    ptr = (u32 *) lbl_80169B4C[MaybeGetLanguage()];
+    ptr = (u32 *) lbl_80169B4C[GetLanguage()];
     MaybeStoreDualSlotValue(*(void **) ((u8 *) state + 0x10),
         ptr[code - 1]);
     *(u16 *) (*(u8 **) ((u8 *) state + 0x10) + 0x20) &= ~4;

@@ -38,6 +38,6 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
 /* Applies a language ID (real range/meaning not fully confirmed - values 1
  * and 2 are known-valid from game/OptionsLanguageSetting.c's own sanity
  * check) to the game's active string tables. */
-void MaybeSetLanguageStringTables(s32 language);
+void SetLanguageStringTables(s32 language);
 
 #endif

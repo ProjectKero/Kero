@@ -452,13 +452,13 @@ void MaybeForwardSetActorFlag0x40Field0x16(ActorEventRecord *dest) {
  *
  * Real logic confirmed via ground-truth disasm. Uses `dest` directly
  * (not `stack`): if dest->ownerPtr's own +0x4D8 field is non-NULL,
- * calls the already-named MaybeAdvanceHistoryRing (game/HistoryRingBuffer.c)
+ * calls the already-named AdvanceHistoryRing (game/HistoryRingBuffer.c)
  * with it. Same owner struct as ActorEventRecord.h's documented
  * +0x4D4 field, a different offset on it.
  */
 void OpForwardOwnerFieldConditionalCall1(ActorEventRecord *dest, s32 *stack) {
     void *field = *(void **) ((u8 *) dest->ownerPtr + 0x4D8);
     if (field != NULL) {
-        MaybeAdvanceHistoryRing(field);
+        AdvanceHistoryRing(field);
     }
 }

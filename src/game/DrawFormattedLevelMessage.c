@@ -42,7 +42,7 @@ void DrawFormattedLevelMessage(u8 a, s8 b) {
         return;
     }
 
-    lang = MaybeGetLanguage(a);
+    lang = GetLanguage(a);
     MaybeBindTextRenderState();
 
     sprintf(buf, (char *) lbl_8016A0A0[lang * 3 + 0], lbl_8029BCC0[b]);

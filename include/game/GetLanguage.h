@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-s32 MaybeGetLanguage(s32 unused);
+s32 GetLanguage(s32 unused);
 void ResetLanguageToDefault(void);
 
 #endif

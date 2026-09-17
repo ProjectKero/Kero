@@ -28,7 +28,7 @@
  *    flag at -0x7698(r13).
  *  - fn_8011AFD4's own sole caller is InitSoundBankState (0x800CDEB8), which
  *    sits in the sound/music engine region alongside this project's own
- *    landed MaybeAcquireSoundChannel/MaybeUpdateMusicStreamState/
+ *    landed AcquireSoundChannel/MaybeUpdateMusicStreamState/
  *    MaybeSetSoundChannelVolume (game/*.c, 0x800CD71C-0x800CDA74).
  *
  * Net picture: this is the "reset per-event playback state to defaults"

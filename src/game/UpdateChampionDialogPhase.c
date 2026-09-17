@@ -9,18 +9,18 @@
 #include "game/fn_80008E08.h"
 
 extern void ClearPadSlotFlags(u32 mask);
-/* MaybeGetLanguage's real signature (s32 unused) - game/GetLanguage.h -
+/* GetLanguage's real signature (s32 unused) - game/GetLanguage.h -
  * takes one parameter it's confirmed (True 100%) to ignore entirely,
  * always returning g_gameSettings.language. This call site's own
  * compiled bytes call it with zero C-visible arguments; kept local. */
-extern s32 MaybeGetLanguage(void);
+extern s32 GetLanguage(void);
 extern void *fn_800BC6D0(void);
 extern void fn_800BC59C(void *widget, void (*callback)(void), s32 a, s32 b); /* real 4-arg call shape confirmed via this call site - m2c's own raw output guessed a spurious 5th trailing void* argument from a leftover-live register (r7, reloaded fresh from ctx->708 right before the real call, not actually read by it) */
 /* still-unclaimed callback target, passed by address only */
 
 extern s32 g_gameStateFlags;
 extern s16 g_nextGameStateIndex;
-extern u8 lbl_80169FC8[]; /* real per-language table, 8-byte stride (indexed by MaybeGetLanguage()*8) - same shape as game/UpdateAttractModeDialogPhase.c's own lbl_80169FF8, shape unconfirmed beyond the 2 s32 fields (+0/+4) this function reads */
+extern u8 lbl_80169FC8[]; /* real per-language table, 8-byte stride (indexed by GetLanguage()*8) - same shape as game/UpdateAttractModeDialogPhase.c's own lbl_80169FF8, shape unconfirmed beyond the 2 s32 fields (+0/+4) this function reads */
 
 /**
  * @note Address: 0x80008C5C
@@ -35,7 +35,7 @@ extern u8 lbl_80169FC8[]; /* real per-language table, 8-byte stride (indexed by 
  * On the first call for this state (`ctx->2 == 0`): allocates a widget
  * (`fn_800BC6D0`, stored at `ctx->708`) and, if it succeeded, feeds it 2
  * fields from a per-language table (`lbl_80169FC8`, indexed by
- * `MaybeGetLanguage() * 8`) via 2 `fn_800BC53C` calls (flags `0`/`8` -
+ * `GetLanguage() * 8`) via 2 `fn_800BC53C` calls (flags `0`/`8` -
  * NOTE the opposite flags order from game/UpdateAttractModeDialogPhase.c's own identical-
  * looking pair, confirmed via disasm, not a transcription slip).
  * Positions it via `fn_800BC158`/`fn_800BC148`, clears 2 bits on its own
@@ -79,7 +79,7 @@ s32 UpdateChampionDialogPhase(void *ctx_) {
     u8 *ctx = (u8 *) ctx_;
 
     if (ctx[2] == 0) {
-        s32 language = MaybeGetLanguage();
+        s32 language = GetLanguage();
 
         *(void **) (ctx + 0x708) = fn_800BC6D0();
 

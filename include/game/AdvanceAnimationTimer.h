@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeAdvanceAnimationTimer(void *ctx);
+void AdvanceAnimationTimer(void *ctx);
 
 #endif

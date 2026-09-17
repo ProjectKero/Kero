@@ -35,9 +35,9 @@ extern u32 g_frameStartRetraceCount;
  * absent from this compile entirely); adding it dropped the gap from
  * 119 to 91 raw_bytes_match diffs. The remaining gap is retail never
  * loading a fresh argument into r3 before any of the 5 `bl
- * MaybeGetLanguage` calls in the draw loop (confirmed: r3 holds
+ * GetLanguage` calls in the draw loop (confirmed: r3 holds
  * unrelated leftover data at every one of those call sites in retail,
- * yet the return value is used identically) - MaybeGetLanguage ignores
+ * yet the return value is used identically) - GetLanguage ignores
  * its own parameter (see game/GetLanguage.c), and retail's original
  * single-TU compilation could prove the argument dead and skip
  * materializing it at each call site; this project's one-function-per-
@@ -70,7 +70,7 @@ void MaybeShowDiscErrorMessage(s32 code) {
 
     MaybeSetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, kDiscErrorTextClearDepthScale, 0);
     MaybeResetTextWindows();
-    MaybeSetTextRenderState();
+    SetTextRenderState();
     SetFontAtlas(0);
 
     row = (char*) &g_sysMessageStringTable + msgType * 0x14;
@@ -78,7 +78,7 @@ void MaybeShowDiscErrorMessage(s32 code) {
     id = 0xd2;
     counter = 0;
     for (i = 0; i < 5; i++) {
-        int language = MaybeGetLanguage(counter);
+        int language = GetLanguage(counter);
         char* line = *(char**) (row + language * 0x64 + counter);
         if (line) {
             DrawTextLine(0xb0, id, 0x12, (s8*) line, -1);
@@ -87,7 +87,7 @@ void MaybeShowDiscErrorMessage(s32 code) {
         counter += 4;
     }
 
-    MaybeRestoreRenderState();
-    MaybeFinishFrameCopy();
+    RestoreRenderState();
+    FinishFrameCopy();
     SwapFrameBuffer();
 }

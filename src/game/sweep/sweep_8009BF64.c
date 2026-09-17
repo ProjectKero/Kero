@@ -62,7 +62,7 @@
 #include "m2c_macros.h"
 #include "game/fn_8009A02C.h"
 
-s32 MaybeGetLanguage(void);
+s32 GetLanguage(void);
 M2C_UNK MaybeStoreDualSlotValue(void *, s32);
 M2C_UNK fn_800BA768(void *);
 s32 AccessBitfieldFlagRecord(void *, s32 *);
@@ -100,7 +100,7 @@ s32 fn_8009BF64(void *arg0) {
     if (M2C_FIELD(arg0, u8 *, 2) == 0) {
         fn_800BA768(M2C_FIELD(arg0, void **, 0x10));
         MaybeStoreDualSlotValue(M2C_FIELD(arg0, void **, 0x10),
-                                 M2C_FIELD(lbl_80169B4C[MaybeGetLanguage()], s32 *, 0x20));
+                                 M2C_FIELD(lbl_80169B4C[GetLanguage()], s32 *, 0x20));
         temp_r5 = M2C_FIELD(arg0, void **, 0x10);
         temp_r4 = M2C_FIELD(temp_r5, u16 *, 0x20) & ~4;
         M2C_FIELD(temp_r5, u16 *, 0x20) = (u16) temp_r4;

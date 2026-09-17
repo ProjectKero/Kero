@@ -11,6 +11,6 @@ extern f32 lbl_8029FBD8;
  * diff is the int-to-float magic-constant pooling gap, same accepted
  * class as game/FloatSplitUtil.c.
  */
-s32 MaybeScaleU16ToInt(u16 value) {
+s32 ScaleU16ToInt(u16 value) {
     return (s32) (lbl_8029FBD8 * (f32) value);
 }

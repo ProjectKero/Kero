@@ -48,7 +48,7 @@ extern u8 lbl_80271530[0x1868 * 16];
  * control-flow edge in the search loop matches retail one-for-one except
  * a register-allocation swap (retail keeps the search key in r6/node in
  * r7, this compile swaps them), same class of residual documented on
- * game/MaybeAcquireSoundChannel.c's own MaybeSetSoundChannelVolume.
+ * game/AcquireSoundChannel.c's own MaybeSetSoundChannelVolume.
  */
 void MaybeSetSoundObjectTrackParam(s32 handle, s32 param) {
     void *node = lbl_8029C5A4;
@@ -117,7 +117,7 @@ found:
  * push block additionally has retail pre-computing the record's own +0x4/
  * +0x8 field addresses in a different order/register set than this
  * compile - tried reading every field fresh via M2C_FIELD with no cached
- * pointer locals (matching dsp/MaybeMoveSoundObjectToPendingList.c's own
+ * pointer locals (matching dsp/MoveSoundObjectToPendingList.c's own
  * proven style exactly), no further improvement. Not chased with a
  * permuter given this file's scope.
  */

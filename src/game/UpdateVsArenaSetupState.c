@@ -65,7 +65,7 @@ extern f32 lbl_8029EF04; /* 0.116666675, ~7/60 */
 /* cycles a player's assigned controller/COM port the other way (ASSIGN PLAYERS) */
 /* state's own cached PadSlot for playerIndex (NULL if playerIndex > 3) */
 /* decrement-and-floor-clamp a fade counter, mirrors game/FadeUpPicwickOverlay.c */
-/* confirmed real signature, see game/MaybeTickChannelApproachValues.c: nudges approach[0] toward approach[1] by approach[2] each tick until within approach[3] */
+/* confirmed real signature, see game/TickChannelApproachValues.c: nudges approach[0] toward approach[1] by approach[2] each tick until within approach[3] */
 
 /**
  * @note Address: 0x800C09CC

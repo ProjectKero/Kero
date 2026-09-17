@@ -10,7 +10,7 @@
  * part of the batch-mined MaybeForwardValueToDestField0x10_N cluster that
  * always forwards its argSlot) is TRUE 100% with a real r3 argument set
  * up before the `bl` - same "dead-but-real parameter" pattern as
- * MaybeResetConfigStateByte/MaybeResetConfigStateByte2 in the same file. */
+ * ResetConfigStateByte/ResetConfigStateByte2 in the same file. */
 s32 fn_8006E288(s32 arg);
 
 #endif

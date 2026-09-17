@@ -76,14 +76,14 @@ typedef enum GameStateIndex {
                                        * driving the carousel, not a 2D sprite/color effect.
                                        *
                                        * Also confirmed: the previously-flagged "pick a planet" name
-                                       * lookup chain (MaybeGetLanguage() -> lbl_8016977C[lang][idx] ->
+                                       * lookup chain (GetLanguage() -> lbl_8016977C[lang][idx] ->
                                        * MaybeStoreDualSlotValue, `lbl_8016977C` a real
                                        * `PlanetNameRow[6]` i.e. 6 languages x 5 worlds) lives in
                                        * MaybeUpdateCourseSelectSelection's own one-time phase-entry
                                        * setup, exactly where this session's earlier investigation had
                                        * already traced it (see
                                        * game/sweep_data/sweep_data_80143640.c's own "COURSE-SELECT"
-                                       * writeup). Landed match quality: MaybeExitCourseSelectState TRUE
+                                       * writeup). Landed match quality: ExitCourseSelectState TRUE
                                        * 100%, MaybeInitCourseSelectState 76.8% fuzzy,
                                        * MaybeUpdateCourseSelectSelection 50.5% fuzzy,
                                        * MaybeUpdateCourseSelectState 44.3% fuzzy (all honest

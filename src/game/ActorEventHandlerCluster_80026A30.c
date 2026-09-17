@@ -185,7 +185,7 @@ void OpOrSoundEngineField(ActorEventRecord *record, void *stack) {
  * g_bottleCapTableItalian (Italian)/g_bottleCapTableGerman (German)/g_bottleCapTableSpanish (Spanish)/
  * g_bottleCapTableFrench (French) - see that file's own top comment for the full
  * #1-50 identity list and the language-select mechanism
- * (MaybeSetLanguageStringTables) that picks one of these 5 tables into
+ * (SetLanguageStringTables) that picks one of these 5 tables into
  * g_activeBottleCapTable). This SAME bit array is read directly (inline, not via
  * this Op) by the real gallery screen itself: game/BottleCapState.c's
  * MaybeInitBottleCapState (0x8008C3C0, populates all 50 grid slots' "unlocked"

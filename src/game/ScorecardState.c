@@ -19,7 +19,7 @@ void MaybeExitScorecardState(void) {
 
     extern void *lbl_8029C0F0;
 
-    MaybeSetAmbientSoundChannel(0, 0);
+    SetAmbientSoundChannel(0, 0);
 
     MaybeResetActorManager(g_actorManager);
 

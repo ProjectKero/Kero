@@ -101,7 +101,7 @@ void MaybeQueueActorSpawnA(ActorEventRecord *dest, s32 *stack) {
     u8 *node = (u8 *) stack[-2];
 
     if (node != NULL) {
-        MaybeUnlinkPoolNode(node);
+        UnlinkPoolNode(node);
         *(void **) (node + 4) = g_actorManager->spawnQueueAHead;
         g_actorManager->spawnQueueAHead = node;
         AllocSpawnRangesFromTemplate(node, (void *) (ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]) + 4));
@@ -120,7 +120,7 @@ void MaybeQueueActorSpawnB(ActorEventRecord *dest, s32 *stack) {
     u8 *node = (u8 *) stack[-2];
 
     if (node != NULL) {
-        MaybeUnlinkPoolNode(node);
+        UnlinkPoolNode(node);
         *(void **) (node + 4) = g_actorManager->spawnQueueBHead;
         g_actorManager->spawnQueueBHead = node;
         AllocSpawnRangesFromTemplate(node, (void *) (ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]) + 4));

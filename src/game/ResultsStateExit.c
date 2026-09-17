@@ -11,7 +11,7 @@
 #include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/MaybeSetUnlockFlag.h"
 #include "game/fn_80026D7C.h"
-#include "game/MaybeConditionalHeapFree.h"
+#include "game/ConditionalHeapFree.h"
 #include "game/fn_8006FA00.h"
 
 extern void *g_currentSaveSlot;
@@ -317,7 +317,7 @@ void MaybeExitResultsState(void) {
     MaybeConditionalHeapFree2(*(ScaleRecord **) (CTX + 0x13C0));
     MaybeConditionalHeapFree2(*(ScaleRecord **) (CTX + 0x13C4));
     MaybeConditionalHeapFree2(*(ScaleRecord **) (CTX + 0x13C8));
-    MaybeConditionalHeapFree(*(void **) (CTX + 0x13CC));
+    ConditionalHeapFree(*(void **) (CTX + 0x13CC));
 
     if (*(u32 *) (CTX + 0x14)) {
         ReleasePadTriggerPopupRecord(*(void **) (CTX + 0x14));

@@ -83,7 +83,7 @@ extern f32 lbl_8029DBC8;
  * both now confirmed correct by this function's own real body:
  *
  *  1. Resets the text-window/render state (MaybeResetTextWindows,
- *     MaybeSetTextRenderState) and paints a translucent fullscreen
+ *     SetTextRenderState) and paints a translucent fullscreen
  *     overlay quad (MaybeDrawFullscreenGradientQuad, the SAME color for
  *     both arguments as game/ShopStateUpdate.c's own identical "not
  *     really a gradient" idiom).
@@ -128,12 +128,12 @@ extern f32 lbl_8029DBC8;
  *     first byte gates DrawScreenFadeOverlay(&g_screenFadeOverlay) (still unclaimed);
  *     `g_fadeState` gates fn_8013F0F0() (still unclaimed, no args).
  * 10. Restores render state and finishes the frame copy
- *     (MaybeRestoreRenderState, MaybeFinishFrameCopy).
+ *     (RestoreRenderState, FinishFrameCopy).
  *
  * Found via m2c (build/GKREB2/asm/auto_01_8005DD34_text.s), which
- * recognized MaybeResetTextWindows/MaybeSetTextRenderState/
- * MaybeDrawFullscreenGradientQuad/MaybeRestoreRenderState/
- * MaybeFinishFrameCopy automatically from already-landed sibling headers;
+ * recognized MaybeResetTextWindows/SetTextRenderState/
+ * MaybeDrawFullscreenGradientQuad/RestoreRenderState/
+ * FinishFrameCopy automatically from already-landed sibling headers;
  * every remaining call target/field offset/branch condition
  * cross-checked directly against ground-truth disasm. NonMatching, honest
  * first cut for a function this size - the 4 still-unclaimed sibling draw
@@ -147,7 +147,7 @@ void DrawPicwickScreenFrame(void *state) {
     s32 i;
 
     MaybeResetTextWindows();
-    MaybeSetTextRenderState();
+    SetTextRenderState();
     MaybeDrawFullscreenGradientQuad((s32) 0xE8961DFF, (s32) 0xE8961DFF);
 
     fn_8005E0DC(state);
@@ -255,6 +255,6 @@ void DrawPicwickScreenFrame(void *state) {
         fn_8013F0F0();
     }
 
-    MaybeRestoreRenderState();
-    MaybeFinishFrameCopy();
+    RestoreRenderState();
+    FinishFrameCopy();
 }

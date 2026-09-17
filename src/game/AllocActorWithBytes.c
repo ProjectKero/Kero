@@ -11,7 +11,7 @@
  * then - on success - writes `a`/`b` into its own +0x74 sub-struct's
  * bytes 4/5. Returns the actor pointer.
  */
-u32 MaybeAllocActorWithBytes(s32 initData, s8 a, s8 b) {
+u32 AllocActorWithBytes(s32 initData, s8 a, s8 b) {
     void *actor = AllocActor(8, initData, -1);
 
     if (actor != NULL) {

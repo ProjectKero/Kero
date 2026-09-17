@@ -7,7 +7,7 @@
  *
  * Returns ctx->0x74's own +0x21 byte field, sign-extended.
  */
-s8 MaybeGetActorSubStateFlagByte(void *ctx) {
+s8 GetActorSubStateFlagByte(void *ctx) {
     u8 val = *(u8 *) ((u8 *) *(void **) ((u8 *) ctx + 0x74) + 0x21) & (u64) -1;
     s8 result = (s8) val;
     return result;

@@ -26,7 +26,7 @@ extern const f32 kRenderSlotDefaultScale;
  * is a plain scalar global, a different case (see kero_dont_cache_pointer
  * _fields memory).
  */
-void MaybeInitRenderSlotFromTemplate(void *ctx, void *link) {
+void InitRenderSlotFromTemplate(void *ctx, void *link) {
     void *obj;
     f32 scale;
 

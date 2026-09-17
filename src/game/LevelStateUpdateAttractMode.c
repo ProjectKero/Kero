@@ -38,7 +38,7 @@
 #include "game/LerpScreenFadeOverlay.h"
 #include "game/DriveRumbleMotor.h"
 #include "game/fn_8013F894.h"
-#include "game/MaybeTickChannelApproachValues.h"
+#include "game/TickChannelApproachValues.h"
 
 extern PadSlot *g_padStatus;
 extern u8 lbl_8016E77C[0x28]; /* Attract Mode's own 10-entry per-state dispatch table, see typedef comment below */
@@ -336,7 +336,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
         }
 
         TickChampionActorManagerFrame((s32) g_actorManager, lbl_8029EA78);
-        MaybeTickChannelApproachValues(ctx + 0x808, lbl_8029EA78);
+        TickChannelApproachValues(ctx + 0x808, lbl_8029EA78);
 
         {
             /* Real disasm: BOTH calls read pad slot 0's own `trg` field
@@ -348,7 +348,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
         }
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029EA78);
-        MaybeAccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), lbl_8029EA78);
+        AccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), lbl_8029EA78);
         CallPerEligiblePlayerSlot(ctx, (s32) g_actorManager);
         fn_8013F894((void *) lbl_8029C068, lbl_8029EA78);
 
@@ -360,7 +360,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
          * (game/fn_80140A30.h) is a confirmed 2-arg, f32-returning
          * function - this call site only computes a fresh value for the
          * 1st argument, leaving whatever value the preceding calls
-         * (AdvanceScreenFadeOverlay/MaybeAccumulateOptionalFloat/
+         * (AdvanceScreenFadeOverlay/AccumulateOptionalFloat/
          * CallPerEligiblePlayerSlot/fn_8013F894) happened to leave in the 2nd float
          * register - real retail behavior, not a bug introduced here, but
          * the exact intended 2nd value is unconfirmed (kept as `dt`, a
@@ -507,7 +507,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
     }
 
     fn_8000759C(ctx, (s32) g_actorManager);
-    MaybeSetTextRenderState();
+    SetTextRenderState();
     fn_8000E3A4(ctx);
     DrawLevelTickQuad();
     fn_8006DEA4();
@@ -558,6 +558,6 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
 
-    MaybeRestoreRenderState();
-    MaybeFinishFrameCopy();
+    RestoreRenderState();
+    FinishFrameCopy();
 }

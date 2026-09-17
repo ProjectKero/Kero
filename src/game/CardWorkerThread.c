@@ -63,7 +63,7 @@ s32 MaybeStartCardWorkerThread(u8 *stackBase, u32 stackSize, OSPriority priority
  * write-via-temp-file-then-rename job, respectively (opcode 4's own
  * SubmitCardScanRecordsJob wrapper - was MaybeSubmitCardWriteJob -
  * and SubmitCardWriteByNameJob are the only 2 submit-side wrappers
- * that don't pre-cache MaybeGetCardXferred(), consistent with neither
+ * that don't pre-cache GetCardXferred(), consistent with neither
  * being a simple single-shot CARD read/write). `records`/`recordCount`
  * (the 0x5B40-stride save-record array touched by opcode 5's DELETE
  * case) are written by both of those 2 functions - see

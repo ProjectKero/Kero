@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void *MaybeInitTargetLockState(void *ctx, void *target);
+void *InitTargetLockState(void *ctx, void *target);
 
 #endif

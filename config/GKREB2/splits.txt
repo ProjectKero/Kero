@@ -167,7 +167,7 @@ game/SetCurrentSlotFlag0x92.c:
 game/fn_80006414.c:
 	.text       start:0x80006414 end:0x800065CC
 
-game/MaybeIncrementStickyErrorCounter.c:
+game/IncrementStickyErrorCounter.c:
 	.text       start:0x8000684C end:0x80006888
 
 game/AddPlayerSlotFloatDelta.c:
@@ -179,7 +179,7 @@ game/fn_80006AA4.c:
 game/fn_8000716C.c:
 	.text       start:0x8000716C end:0x800071AC
 
-game/MaybeRecordPlayerTurn.c:
+game/RecordPlayerTurn.c:
 	.text       start:0x80007564 end:0x8000759C
 
 game/fn_80007700.c:
@@ -365,7 +365,7 @@ game/HubTransitionUpdate.c:
 game/HubTransitionEntry.c:
 	.text       start:0x80025874 end:0x8002599C
 
-game/MaybeExitLoadingScreenState.c:
+game/ExitLoadingScreenState.c:
 	.text       start:0x8002599C end:0x80025A30
 
 game/MaybeInitLoadingScreenState.c:
@@ -695,7 +695,7 @@ game/ReleaseActorPoolNode.c:
 game/sweep/sweep_80032930.c:
 	.text       start:0x80032930 end:0x80032A60
 
-game/MaybeConfigureActorSubStateEffect.c:
+game/ConfigureActorSubStateEffect.c:
 	.text       start:0x80032A60 end:0x80032AA4
 
 game/SetActorFlag0x20000000AndClearExtraDataByte0x12.c:
@@ -719,7 +719,7 @@ game/fn_80032CA0.c:
 game/fn_80032D40.c:
 	.text       start:0x80032D40 end:0x80032D94
 
-game/MaybeResetActorSubStateAt0x10.c:
+game/ResetActorSubStateAt0x10.c:
 	.text       start:0x80032D94 end:0x80032DE4
 
 game/fn_80032DE4.c:
@@ -1118,7 +1118,7 @@ game/DrawAttractModeThrowMarkerBoard.c:
 game/DrawAlphaBlendedOffsetQuad.c:
 	.text       start:0x8006BC50 end:0x8006BD1C
 
-game/MaybeTickChannelApproachValues.c:
+game/TickChannelApproachValues.c:
 	.text       start:0x8006CB7C end:0x8006CCF0
 
 game/ResetThrowResultLayoutPhase2.c:
@@ -1127,7 +1127,7 @@ game/ResetThrowResultLayoutPhase2.c:
 game/ResetThrowResultLayoutPhase1.c:
 	.text       start:0x8006D15C end:0x8006D49C
 
-game/MaybeResetActorExtraDataGroup0x38.c:
+game/ResetActorExtraDataGroup0x38.c:
 	.text       start:0x8006DC00 end:0x8006DC78
 
 game/fn_8006DE18.c:
@@ -1824,7 +1824,7 @@ game/MaybeDrawActorMarkerGeometry.c:
 game/MaybeFlushActorMarkerQueue.c:
 	.text       start:0x800ADFC4 end:0x800AE184
 
-game/MaybeQueueActorMarkerNode.c:
+game/QueueActorMarkerNode.c:
 	.text       start:0x800AE184 end:0x800AE1AC
 
 game/ZeroField0x50AndReturn.c:
@@ -1939,7 +1939,7 @@ game/ResolveActorSweepCollision.c:
 game/CollectAabbNodesAlongClippedSegment.c:
 	.text       start:0x800B5674 end:0x800B5A94
 
-game/MaybeSegmentIntersect2D.c:
+game/SegmentIntersect2D.c:
 	.text       start:0x800B5A94 end:0x800B5B54
 
 game/TestPointWithinScaledRadiusOfAabb.c:
@@ -2260,7 +2260,7 @@ game/MaybeAdvanceViewportTextScrollStatus.c:
 game/ReleaseGameHeapResourceEntry.c:
 	.text       start:0x800BED28 end:0x800BED98
 
-game/MaybeMarkSlotType2.c:
+game/MarkSlotType2.c:
 	.text       start:0x800BED98 end:0x800BEDD8
 
 game/AllocViewportState.c:
@@ -2443,7 +2443,7 @@ game/fn_800CD54C.c:
 game/sweep/sweep_800CD5B4.c:
 	.text       start:0x800CD5B4 end:0x800CD5D4
 
-game/MaybeAcquireSoundChannel.c:
+game/AcquireSoundChannel.c:
 	.text       start:0x800CD71C end:0x800CD860
 
 game/SongBankTable.c:
@@ -2455,7 +2455,7 @@ game/MaybeSetMusicStreamVolumeRamp.c:
 game/Nop_800CDA28.c:
 	.text       start:0x800CDA28 end:0x800CDA2C
 
-game/MaybeRequestMusicStreamStart.c:
+game/RequestMusicStreamStart.c:
 	.text       start:0x800CDA2C end:0x800CDA60
 
 game/SetDebugFlagByte0x4.c:
@@ -2485,13 +2485,13 @@ game/InitMusicStreamState.c:
 game/InitSoundBankState.c:
 	.text       start:0x800CDEB8 end:0x800CE0F0
 
-game/MaybeSetLanguageStringTables.c:
+game/SetLanguageStringTables.c:
 	.text       start:0x800CE0F0 end:0x800CE25C
 
 game/Message.c:
 	.text       start:0x800CE25C end:0x800CE7A8
 
-game/MaybeInitTextStringData.c:
+game/InitTextStringData.c:
 	.text       start:0x800CE7A8 end:0x800CE8A0
 
 game/MaybeInitTextRenderState.c:
@@ -2503,7 +2503,7 @@ game/SetTextWindowBuffer.c:
 game/HeapFreeThunk.c:
 	.text       start:0x800CEC28 end:0x800CEC48
 
-game/MaybeCreateTextWindow.c:
+game/CreateTextWindow.c:
 	.text       start:0x800CEC48 end:0x800CECD4
 
 game/MaybeSetUnlockFlag.c:
@@ -3160,7 +3160,7 @@ dsp/MaybeResolveSoundHandle.c:
 dsp/MaybeAllocateSoundObject.c:
 	.text       start:0x80102C80 end:0x80103744
 
-dsp/MaybeMoveSoundObjectToPendingList.c:
+dsp/MoveSoundObjectToPendingList.c:
 	.text       start:0x80103744 end:0x801037A8
 
 dsp/MaybeDeactivateSoundObject.c:
@@ -3224,7 +3224,7 @@ dsp/fn_80109854.c:
 game/SoundObjectSafeWrappers.c:
 	.text       start:0x80109EC0 end:0x8010A038
 
-dsp/MaybeGetSoundChannelSlotStatus.c:
+dsp/GetSoundChannelSlotStatus.c:
 	.text       start:0x8010A038 end:0x8010A054
 
 game/SoundCriticalSectionWrapperTriple.c:
@@ -3233,7 +3233,7 @@ game/SoundCriticalSectionWrapperTriple.c:
 game/InvokeSoundFnWithCriticalSection.c:
 	.text       start:0x8010A154 end:0x8010A1D8
 
-game/MaybeGetValidVoiceIndex.c:
+game/GetValidVoiceIndex.c:
 	.text       start:0x8010A1D8 end:0x8010A218
 
 game/StartVoiceFadeSafe.c:
@@ -3445,7 +3445,7 @@ game/GetSlotRecordField0x9C.c:
 game/UnlinkTaskFromChannelListBySlotIndex.c:
 	.text       start:0x8011DDF4 end:0x8011DE20
 
-game/MaybeSetChannelRecordFields.c:
+game/SetChannelRecordFields.c:
 	.text       start:0x8011DE20 end:0x8011DE48
 
 game/sweep/sweep_8011DE48.c:
@@ -4052,7 +4052,7 @@ game/ComputeXZInverseDistance.c:
 game/ComputeDistanceHelpers.c:
 	.text       start:0x80140F1C end:0x80140FA0
 
-game/MaybeMulVec4InPlace.c:
+game/MulVec4InPlace.c:
 	.text       start:0x80140FA0 end:0x80140FC4
 
 game/LerpScreenFadeOverlay.c:

@@ -36,7 +36,7 @@ typedef struct OptionsMenuState {
     u8 seVolume;       /* 0x27 - GameSettings.seVolume mirror: 0-3 */
     u8 toggle28;       /* 0x28 - GameSettings.soundModeOffset bit 2 mirror: 0/1, purpose unconfirmed (Vibration?) */
     u8 controllerType; /* 0x29 - GameSettings.controllerType mirror: 0-2 */
-    u16 scrollPhase;   /* 0x2A - CONFIRMED via a real byte-level diff pass of game/SoundOptionsMenuDraw.c against retail (a single `lhz`, zero-extending - the prior s16/`lha` claim was wrong, never actually raw_bytes_match-verified): fed straight into MaybeDrawTiledScrollBackground's `span` parameter as this menu's scrolling-background phase - presumably advanced once per frame somewhere not yet independently confirmed. Matches HubItem.scrollPhase's own already-correct u16 typing (same shared field, see this struct's own top comment). */
+    u16 scrollPhase;   /* 0x2A - CONFIRMED via a real byte-level diff pass of game/SoundOptionsMenuDraw.c against retail (a single `lhz`, zero-extending - the prior s16/`lha` claim was wrong, never actually raw_bytes_match-verified): fed straight into DrawTiledScrollBackground's `span` parameter as this menu's scrolling-background phase - presumably advanced once per frame somewhere not yet independently confirmed. Matches HubItem.scrollPhase's own already-correct u16 typing (same shared field, see this struct's own top comment). */
     u8 blinkPhase;     /* 0x2C - 0-2, advances every time blinkTimer wraps */
     u8 blinkTimer;     /* 0x2D - countdown, 0x14 (20) on first arm, 0xF (15) on every wrap after */
     u8 unk2E[2];       /* 0x2E-0x2F - unconfirmed */

@@ -108,7 +108,7 @@ s32 fn_80006AA4(s32 kind) {
              * register (r29 in retail) the entire time instead of
              * needing a second callee-saved register. */
             *(u32 *) ((u8 *) (*(void **) (ctx + 0x298)) + 0x10) |= 0x20000040;
-            MaybeUnlinkPoolNode(*(void **) (ctx + 0x298));
+            UnlinkPoolNode(*(void **) (ctx + 0x298));
             LinkPoolNode(NULL, *(void **) (ctx + 0x298));
         }
     }
@@ -234,7 +234,7 @@ s32 fn_80006AA4(s32 kind) {
              * final block below where one load feeds several
              * immediately-following field stores with nothing else in
              * between. */
-            MaybeUnlinkPoolNode(*(void **) (ctx + 0x298));
+            UnlinkPoolNode(*(void **) (ctx + 0x298));
             LinkPoolNode(*(void **) (rec + 0x10), *(void **) (ctx + 0x298));
             *(s32 *) (ctx + 0x29C) = kind;
             {

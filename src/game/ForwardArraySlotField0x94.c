@@ -7,7 +7,7 @@
  * @note Match: 100%
  *
  * Real struct-array subscript (see game/GameState.h's PlayerRecord).
- * Sibling of MaybeForwardArraySlotField0x9C - same (owner, list)
+ * Sibling of ForwardArraySlotField0x9C - same (owner, list)
  * event-forwarder shape and g_levelData per-player records, but sets
  * that player record's own +0x94 byte field instead.
  */

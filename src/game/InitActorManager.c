@@ -100,7 +100,7 @@ extern f32 lbl_8029ED14;
 
 /* Real signature/purpose unconfirmed - only ever referenced here by its
  * address (never called), to register as a callback via
- * MaybeSetPoolNodeReleaseHook below. */
+ * SetPoolNodeReleaseHook below. */
 
 /**
  * @note Address: 0x800AD8F8
@@ -121,9 +121,9 @@ extern f32 lbl_8029ED14;
  *           extern in game/AllocActor.c)
  *   +0x4C   MaybeAllocCountedWordArray(0x200)      fn_8012A53C
  *   +0x50   fn_8012D754(0x200)                     fn_8012D744
- *   +0x54   MaybeAllocCounted64ByteArray(0x200)    fn_8012DC34
+ *   +0x54   AllocCounted64ByteArray(0x200)    fn_8012DC34
  *   +0x58   MaybeAllocCountedArray(0x40)           ZeroSubObjectField4
- *   +0x5C   MaybeAllocStreamBuffer()                (no release counterpart found)
+ *   +0x5C   AllocStreamBuffer()                (no release counterpart found)
  *   +0x60   MaybeAllocCounted48ByteArray(0x80)     fn_8013BA7C
  *   +0x64   fn_800AE208(0x40)                      MaybeResetIndexedArraySlot
  *
@@ -165,10 +165,10 @@ extern f32 lbl_8029ED14;
  *    lbl_8014C9D0/lbl_8014C9DC's 6 words, stage them at r1+0x8..0x1c) to
  *    run immediately after `sub` is computed (right after `*(am+0xC) =
  *    am+0x70`), BEFORE the `memset(sub, 0, 0x3A0)` and
- *    `MaybeGetViewportRect(rect)` calls that textually precede it in this
+ *    `GetViewportRect(rect)` calls that textually precede it in this
  *    source and in the real fn_8012CEC0 call's own position - a genuine
  *    cross-call global list-scheduling hoist (the staged stack slots don't
- *    alias anything memset/MaybeGetViewportRect touch, so the scheduler is
+ *    alias anything memset/GetViewportRect touch, so the scheduler is
  *    free to move the independent loads/stores earlier, without moving the
  *    actual `bl fn_8012CEC0` call itself). Two classes of attempt, neither
  *    reproduced it:
@@ -213,8 +213,8 @@ ActorManager *InitActorManager(void) {
         am->shapeTable = (void *) MaybeAllocCountedWordArray(0x200);
         am->field0x50 = fn_8012D754(0x200);
         am->spawnRecordTable = MaybeAllocCountedArray(0x40);
-        am->field0x54 = (void *) MaybeAllocCounted64ByteArray(0x200);
-        am->streamBuffer = MaybeAllocStreamBuffer();
+        am->field0x54 = (void *) AllocCounted64ByteArray(0x200);
+        am->streamBuffer = AllocStreamBuffer();
         am->eventRecords = (ActorEventRecord *) MaybeAllocCounted1068ByteArray(4);
         am->renderSlotLookupTable = (void *) MaybeAllocCounted48ByteArray(0x80);
         am->slotDescriptorBlock = fn_800AE208(0x40);
@@ -224,8 +224,8 @@ ActorManager *InitActorManager(void) {
 
         fn_8012C524((s32 *) am->actorPool, (s32) am->shapeTable);
 
-        MaybeSetPoolNodeReleaseHook((s32) fn_800B1C58);
-        MaybeSetPoolNodeListHead((s32) &am->poolNodeListHead);
+        SetPoolNodeReleaseHook((s32) fn_800B1C58);
+        SetPoolNodeListHead((s32) &am->poolNodeListHead);
         MaybeSetMessageChannelField0x1168((s32) am->field0x50);
         MaybeSetMessageChannelField0x116C((s32) am->field0x54);
 
@@ -234,7 +234,7 @@ ActorManager *InitActorManager(void) {
         sub = am->primaryWidget;
         memset(sub, 0, 0x3A0);
 
-        MaybeGetViewportRect(rect);
+        GetViewportRect(rect);
         fn_8012D4A0(sub, (s32) rect[2], (s32) rect[3],
             (s32) (rect[2] * lbl_8029ECF4), (s32) (rect[3] * lbl_8029ECF4), lbl_8029ECF0);
         fn_8012D48C(sub, 0, 0x00FFFFFF, lbl_8029ECF8, lbl_8029ECFC);

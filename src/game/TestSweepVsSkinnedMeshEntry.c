@@ -20,7 +20,7 @@ extern Vec lbl_80268D40[]; /* skinned-vertex scratch output buffer BlendVertexSk
  * @note Match: 78.5%
  *
  * Part of the same previously-unclaimed 33-function cluster (see
- * game/MaybeSegmentIntersect2D.c). Shares `a`'s struct layout and the
+ * game/SegmentIntersect2D.c). Shares `a`'s struct layout and the
  * BuildNodeWorldToLocalMtx/TransformPoints call pair with game/fn_800B3C44.c/TestSweepVsFacePlaneAndPolygonAlt.c
  * (`a->0x4` = a margin/radius float, `a->0x28` = 2 input points transformed
  * by `b`'s orientation into `a->0xb8`/`a->0xc4`), but here `entry` is always

@@ -10,7 +10,7 @@
  * fields per record (POS/NRM/CLR0/TEX0, all GX_INDEX16), each written
  * 4 times.
  */
-void *MaybeDrawQuadrupledQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawQuadrupledQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;
 
     GXBegin(GX_QUADS, vtxfmt, (u16) (count * 4));

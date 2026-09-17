@@ -8,7 +8,7 @@
  *
  * Requests a transition to game state 9 (golf scorecard/round-summary,
  * per [[kero_mainloop_exoskeleton]] memory). Byte-identical shape to
- * MaybeRequestBottleCapTransition (game/RequestBottleCapTransition.c).
+ * RequestBottleCapTransition (game/RequestBottleCapTransition.c).
  */
 void MaybeRequestScorecardTransition(void) {
     g_gameStateFlags |= 0x1000;

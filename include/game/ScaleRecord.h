@@ -44,7 +44,7 @@
  * state (including `elapsed` and `records`) was already there.
  *
  * `elapsed` itself is never written by `fn_800A2114` beyond that shared
- * zero-fill; it's incremented by `MaybeAccumulateOptionalFloat`
+ * zero-fill; it's incremented by `AccumulateOptionalFloat`
  * (game/AccumulateOptionalFloat.c) every frame from each of this record's
  * real per-frame update call sites (game/LevelStateUpdate.c/
  * LevelStateUpdateAttractMode.c/LevelStateUpdateStrokePlay.c/

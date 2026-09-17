@@ -19,7 +19,7 @@ extern s16 GetActorManagerTextureId(u16 a);
  * GetActorManagerTextureId(target->0x14) if a target was given, else to -1.
  * Returns ctx unchanged.
  */
-void *MaybeInitTargetLockState(void *ctx, void *target) {
+void *InitTargetLockState(void *ctx, void *target) {
     void *sub;
     s16 result;
 

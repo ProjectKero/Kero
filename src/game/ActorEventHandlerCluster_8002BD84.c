@@ -54,11 +54,11 @@ void MaybeForwardResolvedOffsetCall3(ActorEventRecord *dest, s32 *stack) {
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
  * Forwards stack[-2] (actor pointer) and stack[-1] (float) to
- * MaybeSetActorExtraDataFloatField0x78 (game/SetActorExtraDataFloatField0x78.c) -
+ * SetActorExtraDataFloatField0x78 (game/SetActorExtraDataFloatField0x78.c) -
  * this is that function's previously-unidentified caller.
  */
 void OpForwardActorExtraDataFloatField0x78(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    MaybeSetActorExtraDataFloatField0x78((void *) argStack[-2], *(f32 *) &argStack[-1]);
+    SetActorExtraDataFloatField0x78((void *) argStack[-2], *(f32 *) &argStack[-1]);
 }

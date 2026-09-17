@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeReleaseSoundObjectSafe(s32 arg0);
+void ReleaseSoundObjectSafe(s32 arg0);
 
 #endif

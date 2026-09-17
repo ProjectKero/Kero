@@ -8,7 +8,7 @@
  *
  * Requests a transition to game state 5 (item Shop, per
  * [[kero_mainloop_exoskeleton]] memory). Byte-identical shape to
- * MaybeRequestBottleCapTransition (game/RequestBottleCapTransition.c).
+ * RequestBottleCapTransition (game/RequestBottleCapTransition.c).
  */
 void MaybeRequestShopTransition(void) {
     g_gameStateFlags |= 0x1000;

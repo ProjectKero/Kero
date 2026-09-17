@@ -28,7 +28,7 @@ s32 StopCardWorkerThread(s32 channel) {
         g_cardWorkerState.arg1 = 0;
         g_cardWorkerState.arg2 = 0;
         g_cardWorkerState.result = -1;
-        g_cardWorkerState.xferred = MaybeGetCardXferred(channel);
+        g_cardWorkerState.xferred = GetCardXferred(channel);
         channel = 0;
         OSSignalCond(&g_cardWorkerState.cond);
     }

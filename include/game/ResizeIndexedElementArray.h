@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void *MaybeAppendIndexedElementArray(void *ctx, u32 n);
+void *AppendIndexedElementArray(void *ctx, u32 n);
 
 #endif

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeSetProjectileVelocity(void *actor, f32 horizontalSpeed, f32 verticalSpeed);
+void SetProjectileVelocity(void *actor, f32 horizontalSpeed, f32 verticalSpeed);
 
 #endif

@@ -140,7 +140,7 @@ s32 MaybeHubTransitionEntry(HubItem *item) {
     } else if (g_prevGameStateIndex == GAME_STATE_HOLE_PREVIEW) {
         return HUB_PHASE_OPTIONS_MENU;
     } else {
-        MaybeSetAmbientSoundChannel(0, 1);
+        SetAmbientSoundChannel(0, 1);
         return HUB_PHASE_MAIN_MENU;
     }
 }

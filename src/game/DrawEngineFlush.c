@@ -260,7 +260,7 @@ u16 fn_80130614(s32 slot, s32 texCacheIndex) {
  * The real "apply every pending GX state change" pass - called right
  * before actual draw calls throughout the message/UI rendering path (see
  * this file's own top comment for callers). Walks every dirty-bit word
- * SetRenderOption/MaybeSetChannelParams/MaybeSetTevStageParam/
+ * SetRenderOption/SetChannelParams/MaybeSetTevStageParam/
  * MaybeResetTevStage queue up and issues the matching real GX call,
  * clearing each dirty bit as it's consumed:
  *

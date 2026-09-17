@@ -8,6 +8,6 @@
  * Writes the f32 at `end`-4 into `*(void**)(end-8)`'s own +0x3c
  * field. The first argument is dead.
  */
-void MaybeSetIndirectFloatField0x3C(s32 unused, u8 *end) {
+void SetIndirectFloatField0x3C(s32 unused, u8 *end) {
     *(f32 *) (*(u8 **) (end - 8) + 0x3c) = *(f32 *) (end - 4);
 }

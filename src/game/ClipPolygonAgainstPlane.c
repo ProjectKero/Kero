@@ -23,7 +23,7 @@ extern f32 lbl_8029F120; /* 0.0f, confirmed via direct DOL byte read @ 0x8029F12
  * against a plane list, ping-ponging 2 scratch `ClipVertex` buffers
  * between successive calls - the classic multi-plane Sutherland-Hodgman
  * clip loop, feeding a decal/marker vertex-record output list via
- * MaybeAppendIndexedElementArray. This whole unclaimed cluster
+ * AppendIndexedElementArray. This whole unclaimed cluster
  * (0x800C6F68-0x800C97C8, right before game/ClassifyBoxVsPlanes.c) is a
  * box/mesh-vs-planes clip+draw subsystem, NOT related to the neighboring
  * sound-test menu cluster it happens to sit next to in address space -

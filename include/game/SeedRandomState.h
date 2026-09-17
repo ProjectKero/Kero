@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeSeedRandomState(u32 seed);
+void SeedRandomState(u32 seed);
 
 #endif

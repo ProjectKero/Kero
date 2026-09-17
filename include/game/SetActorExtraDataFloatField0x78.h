@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeSetActorExtraDataFloatField0x78(void *actor, f32 value);
+void SetActorExtraDataFloatField0x78(void *actor, f32 value);
 
 #endif

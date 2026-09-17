@@ -17,7 +17,7 @@ static inline s32 *AllocFromGameHeap(s32 size) {
  * Allocates a `count*0x40+8`-byte buffer via GameHeapAlloc, zeroes it,
  * and on success stores `count` at offset 0.
  */
-s32 *MaybeAllocCounted64ByteArray(s32 count) {
+s32 *AllocCounted64ByteArray(s32 count) {
     s32 size = (count << 6) + 8;
     s32 *buf = AllocFromGameHeap(size);
 

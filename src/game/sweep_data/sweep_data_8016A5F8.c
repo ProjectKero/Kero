@@ -102,7 +102,7 @@
    fn_8008FE64/fn_80094BFC); lbl_8016E7B0 is a real
    struct{u8 r,g,b,a;}[8] color palette (confirmed via SetupBallisticPowerTurnState);
    g_stockedItemTableJapanese/g_frogRosterTableJapanese/g_bottleCapTableJapanese were cross-referenced as three of
-   MaybeSetLanguageStringTables' four real language-0 default-table
+   SetLanguageStringTables' four real language-0 default-table
    pointer slots (a data-to-data/control-flow confirmation, not a new
    type). See each object's own comment for the exact disasm addresses. */
 
@@ -720,7 +720,7 @@ TexturedRect lbl_8016A92C[102] = {
  * multiple of `sizeof(TexturedRect)`). An earlier investigation pass
  * (predating those 2 files' own decompilation) claimed scattered
  * non-aligned scalar reads at offsets 2/25/30/168/180 via other named
- * callers (BindTextTexture/SetFontAtlas/MaybeRestoreRenderState/
+ * callers (BindTextTexture/SetFontAtlas/RestoreRenderState/
  * MaybeForwardSimpleEvent1/fn_8005EE90/fn_800A4CAC/fn_8013F0F0) - none of
  * those exact offset accesses exist against this symbol in current
  * source (re-checked via grep), so that finding is either stale or was
@@ -826,7 +826,7 @@ struct {
  * exact object as `lbl_8016B398[extraDataByte0x28].unk0` (a real s16 field
  * at offset 0) and forwards that value into
  * MaybeSetActorExtraDataShortField0x1C. The other listed callers
- * (MaybeAllocActorWithBytes, MTRandomSmall, fn_80032A60, etc.) are still
+ * (AllocActorWithBytes, MTRandomSmall, fn_80032A60, etc.) are still
  * real accessors of this same actor-spawn-template region but weren't the
  * source of this field recovery. value[0]=150, value[1]=200 - looks like a
  * pair of alternate spawn-parameter magnitudes selected by a 0/1 flag; the
@@ -941,7 +941,7 @@ struct {
     (void*)((u8*)fn_800628AC + 0x208)
 };
 
-/* Real evidence via direct disasm at MaybeSetLanguageStringTables
+/* Real evidence via direct disasm at SetLanguageStringTables
  * (0x800CE0F0 - a real symbols.txt name already referenced by
  * game/GameBoot.c's own comments, though the function body itself is
  * still asm, not yet decompiled to C) - its `cmpwi r3,0` (language id 0,
@@ -1218,7 +1218,7 @@ u8 lbl_8016BC58[0x220] = {
 };
 
 /* Accessor search done: real callers found (disasm) - DisableTexCoordGen,
- * MaybeSetChannelParams, MaybeSetSlotOption, SetRenderOption, SetTevOrder,
+ * SetChannelParams, MaybeSetSlotOption, SetRenderOption, SetTevOrder,
  * SetTexCoordGenCount - the same render-state/TEV-stage setup cluster as
  * lbl_8016B3E0 above, but no confirmed fixed-offset field pattern recovered.
  * Left opaque. */
@@ -1771,7 +1771,7 @@ struct {
 };
 
 /* Same language-0 default-table cluster as g_stockedItemTableJapanese above (see that
- * table's own comment for the MaybeSetLanguageStringTables citation) - this
+ * table's own comment for the SetLanguageStringTables citation) - this
  * is the slot stored to -0x7ed0(r13) at 0x800ce144. */
 FrogRosterEntry g_frogRosterTableJapanese[15] = {
     { kSkitterFrogNameJp, kSkitterFrogBioJp }, /* Skitter */
@@ -1795,7 +1795,7 @@ FrogRosterEntry g_frogRosterTableJapanese[15] = {
  * at 0x800749B0+) - BindTextTexture, DrawQuadOffsetXY, fn_800A4FA8
  * (DrawQuadAtCorners), fn_800A4CAC (DrawColoredQuadAtCorners),
  * MaybeDrawFullscreenGradientQuad, MaybeResetTextWindows,
- * MaybeSetTextRenderState, SetFontAtlas, MaybeSetTevPresetA/B - this
+ * SetTextRenderState, SetFontAtlas, MaybeSetTevPresetA/B - this
  * object's own address is loaded once into a callee-saved register (r31)
  * and held live across the whole function, the same "persistent module
  * singleton" idiom as a text/window render-state object, but no confirmed
@@ -2052,7 +2052,7 @@ u8 gap_05_8016CF8C_data[0x4] = {
 
 /* Accessor search done: real callers found (disasm) - BindTextTexture,
  * DrawQuadOffsetXY, fn_800A4FA8 (DrawQuadAtCorners), MaybeResetTextWindows,
- * MaybeSetTextRenderState - same text/window render family as this file's
+ * SetTextRenderState - same text/window render family as this file's
  * lbl_8016C9B0 above, but no confirmed fixed-offset field pattern recovered
  * for this specific object. Left opaque. */
 u8 lbl_8016CF90[0x5C] = {
@@ -2249,7 +2249,7 @@ struct {
 
 /* TexturedRect[0xB]: disasm at 0x80081E2C-0x80082034 loads this table with a
  * clean 0x10-byte stride (0,0x10,0x80,0xA0) and passes each entry to
- * DrawQuad / game/DrawTiledScrollBackground.c's MaybeDrawTiledScrollBackground
+ * DrawQuad / game/DrawTiledScrollBackground.c's DrawTiledScrollBackground
  * (both take a TexturedRect* as their first arg).
  */
 TexturedRect lbl_8016D6A4[0xb] = {
@@ -2269,7 +2269,7 @@ TexturedRect lbl_8016D6A4[0xb] = {
 
 /* TexturedRect[0x17] + a trailing 4-byte field: disasm at 0x80082040-
  * 0x8008212C directly confirms entries 0 and 1 (offset 0, 0x10) passed to
- * MaybeDrawTiledScrollBackground/DrawQuad, then a loop starting at entry
+ * DrawTiledScrollBackground/DrawQuad, then a loop starting at entry
  * index+2 (base offset 0x20, stride 0x10) - matching the same TexturedRect
  * convention as this file's many sibling atlas tables. Object size (0x174)
  * is exactly 0x17 TexturedRect entries (0x170 bytes) plus 4 leftover
@@ -2562,7 +2562,7 @@ struct {
 };
 
 /* Same language-0 default-table cluster as g_stockedItemTableJapanese above (see that
- * table's own comment for the MaybeSetLanguageStringTables citation) - this
+ * table's own comment for the SetLanguageStringTables citation) - this
  * is the largest of the four (150 pointers), the slot stored to
  * -0x7e50(r13) at 0x800ce150. */
 BottleCapEntry g_bottleCapTableJapanese[50] = {

@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/DrawQuad.h"
 
-void MaybeDrawTiledScrollBackground(TexturedRect *uv, s16 depth, s32 span, s32 tileW, s32 tileH);
+void DrawTiledScrollBackground(TexturedRect *uv, s16 depth, s32 span, s32 tileW, s32 tileH);
 
 #endif

@@ -121,7 +121,7 @@ typedef struct MainMenuState {
  * .rodata:0x80145B64, indexed as English message 11 of a 4-language x
  * 19-message table at .data:0x801699A4 via a 4-entry per-language
  * base-pointer table at .data:0x80169B4C, selected by the current language
- * returned from MaybeGetLanguage).
+ * returned from GetLanguage).
  *
  * CORRECTION 2026-09-05: an earlier pass of this same investigation
  * mis-identified `.text:0x8009AA44` (the single `bl` target at

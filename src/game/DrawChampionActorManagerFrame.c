@@ -210,7 +210,7 @@ void DrawChampionActorManagerFrame(s32 actorManager) {
 
     fn_800A61D8(*(s32 *) (am + 0x58), widget);
     *(void **) (widget + 0x154) = *(void **) (am + 0x5C);
-    MaybeClearStreamBuffer(*(void **) (am + 0x5C));
+    ClearStreamBuffer(*(void **) (am + 0x5C));
     ZeroField0x50AndReturn(*(s32 *) (am + 0x64));
     *(u32 *) (am + 0x3C) = 0U;
     SetRenderOption(RENDER_OPTION_0x8B, *(u32 *) (am + 8));

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeConfigureSoundSource(u32 enable);
+void ConfigureSoundSource(u32 enable);
 
 #endif

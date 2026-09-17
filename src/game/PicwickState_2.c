@@ -16,7 +16,7 @@ extern s32 lbl_8029C0C0;
  * "Basket-kun" (English localization: Picwick, whose avatar appears in
  * the screen's own corner), confirmed via a real screenshot of the menu.
  * Sibling of
- * MaybeExitPicwickState (game/PicwickState.c), split into this file
+ * ExitPicwickState (game/PicwickState.c), split into this file
  * since the 2 real addresses aren't contiguous. Same shape as
  * UpdateVsSetupState/UpdateBottleCapState: forwards to a real update
  * function with the mode's own state-ID global (lbl_8029C0C0) plus the

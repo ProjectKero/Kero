@@ -34,7 +34,7 @@ void MaybeForwardValueToDestField0x10_20(ActorEventRecord *dest, s32 *stack) {
 void MaybeForwardValueToDestField0x10_21(ActorEventRecord *dest) {
     /* fn_80094BD0's real return type (u8) is a genuine, unfixable
      * dual-prototype mismatch, same class as game/
-     * ActorEventHandlerCluster_8002D488.c's MaybeGetActorSubStateFlagByte
+     * ActorEventHandlerCluster_8002D488.c's GetActorSubStateFlagByte
      * - independently re-verified this pass (switching just the return
      * type to u8 here reproduces the documented 91.25% fuzzy match
      * exactly, a real extra zero-extend this call site's own bytes
@@ -383,7 +383,7 @@ void MaybeForwardStartNewGameSetupWithSeed(ActorEventRecord *dest) {
  * independent pointer. Target function not independently landed/verified.
  */
 void OpForwardTwoValues34(ActorEventRecord *dest, s32 *stack) {
-    MaybeInitTargetLockState((void *) stack[-2], (void *) stack[-1]);
+    InitTargetLockState((void *) stack[-2], (void *) stack[-1]);
 }
 
 /**

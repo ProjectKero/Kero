@@ -8,7 +8,7 @@
  * Appends one keyframe to an actor's keyframe-timer sub-object at
  * arg0's own +0x74 - the same object fn_80032CA0 receives as its own
  * `arg1` and reads via `ctx = arg1+0x10`, and that
- * MaybeResetActorSubStateAt0x10 resets before this function is first
+ * ResetActorSubStateAt0x10 resets before this function is first
  * called for a given actor. Unlike the geographically adjacent
  * fn_80032AC0/fn_80032CA0/fn_80032DE4, this is not itself a case handler
  * of the fn_8002F8D8 opcode dispatcher - its sole caller is a loop in
@@ -19,7 +19,7 @@
  *
  * Stores `arg1` into a per-actor pointer array at +0x34 indexed by a
  * running "entries added so far" counter at +0x51 (reset to 0 by
- * MaybeResetActorSubStateAt0x10, incremented here every call - distinct
+ * ResetActorSubStateAt0x10, incremented here every call - distinct
  * from fn_80032CA0's own `keyCount` at +0x2c). Builds fn_80032CA0's
  * cumulative-duration table one entry at a time: the first call writes
  * `farg0` directly to +0x18 (thresholds[1] - thresholds[0] at +0x14

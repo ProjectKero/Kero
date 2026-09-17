@@ -10,7 +10,7 @@
  * since matching those types is what keeps THEIR OWN already-100%
  * codegen intact (same "declared type affects an unrelated caller's own
  * codegen" class this project documents elsewhere, e.g.
- * game/LevelStateUpdate.c's own MaybeAccumulateOptionalFloat note) - only
+ * game/LevelStateUpdate.c's own AccumulateOptionalFloat note) - only
  * this function's own definition (game/GetActorManagerTextureId.c) uses this header. */
 s32 GetActorManagerTextureId(s32 a);
 

@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include "game/AmbientSoundChannel.h"
 #include "game/AmbientSoundChannelState.h"
-#include "game/MaybeAcquireSoundChannel.h"
-#include "game/MaybeReleaseSoundChannel.h"
+#include "game/AcquireSoundChannel.h"
+#include "game/ReleaseSoundChannel.h"
 #include "game/MaybeSetSoundChannelVolume.h"
 
 /* RESOLVED 2026-09-04: g_ambientSoundChannelState is a real 8-entry array
@@ -17,7 +17,7 @@
  * functions in game/AmbientSoundChannel_2.c use. */
 
 /* Real global (.sbss, 1 byte) - countdown timer (ticks) for the fade-out
- * before MaybeReleaseSoundChannel actually runs. */
+ * before ReleaseSoundChannel actually runs. */
 extern u8 g_ambientSoundFadeTimer[1];
 
 /**
@@ -40,7 +40,7 @@ void MaybeUpdateAmbientSoundChannel(void) {
     case 0:
         if (state->requestedChannelPlus1 != 0) {
             state->activeChannelPlus1 = state->requestedChannelPlus1;
-            MaybeAcquireSoundChannel(state->requestedChannelPlus1 - 1);
+            AcquireSoundChannel(state->requestedChannelPlus1 - 1);
             state->phase = 1;
         }
         break;
@@ -56,7 +56,7 @@ void MaybeUpdateAmbientSoundChannel(void) {
             g_ambientSoundFadeTimer[0] -= 1;
             break;
         }
-        MaybeReleaseSoundChannel(state->activeChannelPlus1 - 1);
+        ReleaseSoundChannel(state->activeChannelPlus1 - 1);
         state->activeChannelPlus1 = 0;
         state->phase = 0;
         break;
@@ -94,6 +94,6 @@ s32 MaybeSetAmbientSoundChannelVolume(s32 unused, s32 pan, s32 volume) {
  * real function (loaded into r3 but never read) - kept only so callers
  * built against the old placeholder signature still link.
  */
-void MaybeSetAmbientSoundChannel(s32 unused, s32 channelPlusOne) {
+void SetAmbientSoundChannel(s32 unused, s32 channelPlusOne) {
     g_ambientSoundChannelState[0].requestedChannelPlus1 = (s8) channelPlusOne;
 }

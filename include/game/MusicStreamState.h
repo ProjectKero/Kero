@@ -17,7 +17,7 @@
  *    own top comment for the full state machine). Reset to 0 by
  *    InitMusicStreamState (TRUE 100%), then immediately kicked to 1.
  *  - rateFlagLow: bit 0 of the `flags` argument to
- *    MaybeRequestMusicStreamStart (TRUE 100%); read back by fn_800CDD30
+ *    RequestMusicStreamStart (TRUE 100%); read back by fn_800CDD30
  *    (the DVDPrepareStreamAsync callback, TRUE 100%) to decide whether to
  *    request an automatic end-of-stream stop.
  *  - rateSelect: bit 1 of that same `flags` argument, stored UNSHIFTED
@@ -25,7 +25,7 @@
  *    `!= 0`, so the unshifted value never mattered. Selects between
  *    `g_songBankState[8]`/`[9]` (2 alternate per-rate-mode volume-scale
  *    constants) in MaybeUpdateMusicStreamState's cases 3/4.
- *  - requestFlag: set to 1 by MaybeRequestMusicStreamStart; cleared once
+ *  - requestFlag: set to 1 by RequestMusicStreamStart; cleared once
  *    the state machine's case 1 successfully calls DVDOpen. Also gates
  *    case 2/3's own "abort" branch (`requestFlag != 0` there means a NEW
  *    request has arrived mid-stream).
@@ -33,7 +33,7 @@
  *    FlagByte0x4`, name unconfirmed - only ever writes this one field);
  *    cleared and consumed by cases 2/3's own abort branch, same as
  *    `requestFlag`.
- *  - filename: raw pointer, set by MaybeRequestMusicStreamStart; passed
+ *  - filename: raw pointer, set by RequestMusicStreamStart; passed
  *    to DVDOpen by case 1.
  *  - pendingRetry: u16 retry/frame counter, set to 0x20 once DVDOpen
  *    succeeds (case 1); decremented every call while case 4 is active
@@ -46,7 +46,7 @@
  *    before the dispatch switch. Q8 fixed-point (0-0x7F00 range seen at
  *    every confirmed writer). `current` also feeds cases 3/4's own
  *    per-frame volume computation directly. Set by
- *    MaybeRequestMusicStreamStart (current=target=0x7F00, full volume,
+ *    RequestMusicStreamStart (current=target=0x7F00, full volume,
  *    no ramp-in) and MaybeSetMusicStreamVolumeRamp (an actor-event-opcode-
  *    driven volume fade, see that file's own doc comment).
  *  - fileInfo: a real `DVDFileInfo` (cBlock/startAddr/length/callback,

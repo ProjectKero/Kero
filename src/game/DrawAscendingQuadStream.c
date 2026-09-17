@@ -10,7 +10,7 @@
  * CLR0/TEX0-TEX4, all GX_INDEX16): each record's 8 u16 fields are
  * emitted an alternating 2/3/2/3/2/3/2/3 number of times.
  */
-void *MaybeDrawAscendingQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawAscendingQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;
 
     GXBegin(GX_QUADS, vtxfmt, (u16) (count * 4));
@@ -51,7 +51,7 @@ void *MaybeDrawAscendingQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
  * (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16) confirmed via that file's
  * vtxfmt trace.
  */
-void *MaybeDrawDoubledQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawDoubledQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;
 
     GXBegin(GX_QUADS, vtxfmt, (u16) (count * 4));
@@ -88,7 +88,7 @@ void *MaybeDrawDoubledQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
  * Field/attribute order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16)
  * confirmed via that file's vtxfmt trace.
  */
-void *MaybeDrawDescendingQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawDescendingQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;
 
     GXBegin(GX_QUADS, vtxfmt, (u16) (count * 4));

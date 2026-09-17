@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-/* The 3 real per-language string-table families MaybeSetLanguageStringTables
+/* The 3 real per-language string-table families SetLanguageStringTables
  * (0x800CE0F0) selects, each declared as a real array of a shared entry
  * struct - confirmed via every real consumer's own fixed-stride indexed
  * access (see each typedef's own comment for the evidence), not assumed. */
@@ -41,7 +41,7 @@ typedef struct {
     const char *desc;
 } BottleCapEntry;
 
-/* The 4th family MaybeSetLanguageStringTables selects, 24 pointers/96
+/* The 4th family SetLanguageStringTables selects, 24 pointers/96
  * bytes per language - UNLIKE the 3 families above, this is NOT a
  * repeating per-entry record: every real consumer's own fixed byte
  * offset (confirmed via game/DrawHolePreviewModeSelector.c,

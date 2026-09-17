@@ -33,7 +33,7 @@ extern f32 lbl_8029EC2C, lbl_8029EC30, lbl_8029EC34, lbl_8029EC38;
  * data-side investigation already recorded in game/sweep_data/
  * sweep_data_80143640.c's own top comment: this draws an animated,
  * per-language SCROLLING NAME BANNER for 2 on-screen entities at once
- * (2 separate `MaybeGetLanguage()` -> `lbl_80169974[lang][idx]` lookups,
+ * (2 separate `GetLanguage()` -> `lbl_80169974[lang][idx]` lookups,
  * each feeding its own `fn_8009A59C` scrolling-text draw call) - consistent
  * with a Champion-mode "vs"/tournament-bracket name display. Kept as
  * `Maybe`-prefixed rather than a bare `fn_` given that existing
@@ -190,7 +190,7 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
          * NOT the `weights` output of fn_801397D0 (a first-cut bug, fixed;
          * `weights[0]` is only read as a plain scalar into arg5 below). The
          * `aHalf` field is deliberately NOT cached across the
-         * MaybeGetLanguage() call - retail re-reads it fresh afterward,
+         * GetLanguage() call - retail re-reads it fresh afterward,
          * same "no caching across a call" convention as elsewhere in this
          * project. */
         f32 weights[2];
@@ -208,7 +208,7 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
         sum = aHalf + bHalf;
         pair[0] = (f32) sum;
         pair[1] = lbl_8029EC2C;
-        lang = MaybeGetLanguage(sum);
+        lang = GetLanguage(sum);
         aHalf = *(s16 *) (lbl_80173040 + 0x2F8 + rank1 * 4);
         fn_8009A59C(pair, *(s32 *) ((u8 *) lbl_80169974[lang] + rank1 * 4), -1, lang,
                     lbl_8029EC30 * weights[0], (f32) aHalf, lbl_8029EC34, lbl_8029EC38);
@@ -218,7 +218,7 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
         sum = aHalf + bHalf;
         pair[0] = (f32) sum;
         pair[1] = lbl_8029EC2C;
-        lang = MaybeGetLanguage(sum);
+        lang = GetLanguage(sum);
         aHalf = *(s16 *) (lbl_80173040 + 0x2F8 + rank2 * 4);
         fn_8009A59C(pair, *(s32 *) ((u8 *) lbl_80169974[lang] + rank2 * 4), -1, lang,
                     lbl_8029EC30 * weights[0], (f32) aHalf, lbl_8029EC34, lbl_8029EC38);
@@ -226,9 +226,9 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
 
     if (IsScaleRecordActive(*(ScaleRecord **) (c + 0x85F4)) != 0) {
         s32 idx = fn_800063B4();
-        s32 lang1 = MaybeGetLanguage(idx);
+        s32 lang1 = GetLanguage(idx);
         u8 byteVal = *((u8 *) &lbl_80166248 + lang1 * 5 + idx);
-        s32 lang2 = MaybeGetLanguage(0); /* real 2nd MaybeGetLanguage() call's arg is a leftover register value - the header confirms its own arg is genuinely unused, so this is semantically equivalent */
+        s32 lang2 = GetLanguage(0); /* real 2nd GetLanguage() call's arg is a leftover register value - the header confirms its own arg is genuinely unused, so this is semantically equivalent */
         fn_800A1BE0(*(ScaleRecord **) (c + 0x85F4), widget + 0x24,
                     (s32) lbl_801661D0[lang2 * 5 + idx], byteVal, lbl_8029EC10);
     }

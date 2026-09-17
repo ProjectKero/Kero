@@ -92,7 +92,7 @@ typedef struct {
  * number of real structural gaps found and fixed here (77.1% -> ~90.1%
  * fuzzy match), the biggest ones:
  *   1) This file never included game/MessageChannelParams.h, so
- *      `MaybeSetChannelParams` (a real varargs function) got an
+ *      `SetChannelParams` (a real varargs function) got an
  *      implicit K&R-style declaration - the compiler never emitted the
  *      `crclr cr1eq` varargs-ABI marker before any of its ~10 call
  *      sites, a real, project-standing "no K&R functions" violation
@@ -164,8 +164,8 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
     MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 0);
     MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
     MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
-    MaybeSetChannelParams(0, 0xF, 0, 0, 0, 1);
-    MaybeSetChannelParams(2, 0xF, 0, 0, 0, 1);
+    SetChannelParams(0, 0xF, 0, 0, 0, 1);
+    SetChannelParams(2, 0xF, 0, 0, 0, 1);
     SetTevOrder(0, 0xFF, 0xFF, 4);
     SetTexCoordGenCount(0);
     DisableTexCoordGen(0, 1, 4, 0x3C);
@@ -204,8 +204,8 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
         Thunk_800A52B0();
         BindTextTexture(*(s32 *) ((u8 *) slot4 + 8));
     }
-    MaybeSetChannelParams(0, 0xF, 0, 0, 0, 1);
-    MaybeSetChannelParams(2, 0xF, 0, 0, 0, 1);
+    SetChannelParams(0, 0xF, 0, 0, 0, 1);
+    SetChannelParams(2, 0xF, 0, 0, 0, 1);
     SetTevOrder(0, 0xFF, 0xFF, 4);
     SetTexCoordGenCount(0);
     DisableTexCoordGen(0, 1, 4, 0x3C);
@@ -236,8 +236,8 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
         Thunk_800A52B0();
         BindTextTexture(*(s32 *) ((u8 *) slot3 + 8));
     }
-    MaybeSetChannelParams(0, 0xF, 0, 0, 0, 1);
-    MaybeSetChannelParams(2, 0xF, 0, 0, 0, 1);
+    SetChannelParams(0, 0xF, 0, 0, 0, 1);
+    SetChannelParams(2, 0xF, 0, 0, 0, 1);
     SetTevOrder(0, 0xFF, 0xFF, 4);
     SetTexCoordGenCount(0);
     DisableTexCoordGen(0, 1, 4, 0x3C);
@@ -292,8 +292,8 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
     {
         u8 *lvl2 = (u8 *) g_levelData;
 
-        MaybeSetChannelParams(0, 0xF, 0, 0, 0, 1);
-        MaybeSetChannelParams(2, 0xF, 0, 0, 0, 1);
+        SetChannelParams(0, 0xF, 0, 0, 0, 1);
+        SetChannelParams(2, 0xF, 0, 0, 0, 1);
         SetTevOrder(0, 0xFF, 0xFF, 4);
         SetTexCoordGenCount(0);
         DisableTexCoordGen(0, 1, 4, 0x3C);
@@ -309,7 +309,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
          * 0x14` FRESH here instead of reusing the `player` local from
          * the first loop above (confirmed via ground-truth disasm: a
          * fresh sequence of lwz/lbz/mulli/add, not a cached register
-         * carried across the intervening MaybeSetChannelParams/
+         * carried across the intervening SetChannelParams/
          * SetTevOrder/etc. calls). */
         {
             u8 *player2 = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0) + 0x14;
@@ -414,8 +414,8 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
     item = (u8 *) fn_800B9B10(3);
     Thunk_800A52B0();
     BindTextTexture(*(s32 *) (item + 8));
-    MaybeSetChannelParams(0, 0xF, 0, 0, 0, 1);
-    MaybeSetChannelParams(2, 0xF, 0, 0, 0, 1);
+    SetChannelParams(0, 0xF, 0, 0, 0, 1);
+    SetChannelParams(2, 0xF, 0, 0, 0, 1);
     SetTevOrder(0, 0xFF, 0xFF, 4);
     SetTexCoordGenCount(0);
     DisableTexCoordGen(0, 1, 4, 0x3C);

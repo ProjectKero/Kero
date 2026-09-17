@@ -13,7 +13,7 @@
  * update tick below has no menu/input-handling logic at all, just a timed
  * auto-transition - this is a logo/splash screen, not a menu.
  */
-void MaybeInitLogoState(void) {
+void InitLogoState(void) {
 }
 
 /**

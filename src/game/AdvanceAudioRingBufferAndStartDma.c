@@ -38,7 +38,7 @@ extern void (*lbl_8029C734)(void); /* real role unconfirmed - a no-argument call
  * 0x280 - reading the just-stored cursor back from the global, not a
  * kept-around local, matches retail's own register choice here) and
  * records the current OSTick into `lbl_8029C71C` (the same "last DMA
- * tick" dsp/GetElapsedTimeUnits.c's own MaybeGetElapsedTimeUnits reads).
+ * tick" dsp/GetElapsedTimeUnits.c's own GetElapsedTimeUnits reads).
  *
  * If `lbl_8029C728` (dsp/DspCommand.c's own "DSP command acknowledged"
  * flag) is set, and a reentrancy guard (`lbl_8029C720`) isn't already

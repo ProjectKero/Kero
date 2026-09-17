@@ -11,7 +11,7 @@
  * (owner/next-sibling/child-head intrusive links: +0 owner, +4 next
  * sibling, +8 first child). While `node` still has a first child (+8
  * non-NULL), recurses into that child first; MaybeReleasePoolNode's
- * own MaybeUnlinkPoolNode call splices each released child out of
+ * own UnlinkPoolNode call splices each released child out of
  * `node`'s own child list as a side effect, so re-reading `node`'s
  * own +8 after each recursive call naturally advances to the next
  * surviving sibling, or NULL once every child has been released -

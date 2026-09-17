@@ -16,7 +16,7 @@
  * buffer advance. Clears flag bit 0x200 on a u16 at +0x20 unconditionally
  * at the end. True 100%.
  */
-void MaybeAdvanceHistoryRing(void *ctx) {
+void AdvanceHistoryRing(void *ctx) {
     u8 *base = (u8 *) ctx;
     u8 itemSize;
     u8 count;

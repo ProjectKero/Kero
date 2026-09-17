@@ -44,14 +44,14 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
  * (include/game/sweep/fn_800BA768.h) - but its real compiled body's LAST
  * store is to `widget+0x2C`, leaving whatever value that store used in
  * r3 at return, which THIS caller's very next instruction (a `bl` to
- * MaybeGetLanguage with no intervening r3 load, confirmed via ground-
+ * GetLanguage with no intervening r3 load, confirmed via ground-
  * truth disasm) genuinely relies on being left alone. Rather than
- * fabricate a fake argument, MaybeGetLanguage is locally re-declared
- * 0-arg here (matching the real `s32 MaybeGetLanguage(s32 unused)` from
+ * fabricate a fake argument, GetLanguage is locally re-declared
+ * 0-arg here (matching the real `s32 GetLanguage(s32 unused)` from
  * include/game/GetLanguage.h, with its own dead `unused` argument
  * dropped) - same technique already used by game/SaveSlotSelectState.c
- * for this exact fn_800BA768-then-MaybeGetLanguage call pair. */
-extern s32 MaybeGetLanguage(void);
+ * for this exact fn_800BA768-then-GetLanguage call pair. */
+extern s32 GetLanguage(void);
 
 /* Real 1-arg signature confirmed via this call site (called once per
  * elapsed-frame loop iteration with just `state`, return value unused) -
@@ -93,7 +93,7 @@ extern s32 MaybeGetLanguage(void);
  * both), updates the shared hint/message widget at `state->unk10`
  * whenever `state->unk72` (current message kind) differs from
  * `state->unk6D` (the last-applied one) via fn_800BA768 +
- * MaybeStoreDualSlotValue(widget, lbl_80169B4C[MaybeGetLanguage()]
+ * MaybeStoreDualSlotValue(widget, lbl_80169B4C[GetLanguage()]
  * [messageKind-1]) - toggling the widget's own `+0x20` bit 2 to hide it
  * when messageKind is 0 - runs the sound-source per-frame tick
  * (fn_8008ABF4(state->unk1C, dt)) and, if `state->unk54`
@@ -106,14 +106,14 @@ extern s32 MaybeGetLanguage(void);
  *
  * After the loop, if `g_frameUpdateSuspended` is 0: runs the shared
  * text-window/render-state reset (MaybeResetTextWindows/
- * MaybeSetTextRenderState), ticks `state->unk54`'s pending frame-copy
+ * SetTextRenderState), ticks `state->unk54`'s pending frame-copy
  * via fn_800BEC88 (0-arg, gated), calls DrawSaveScreenTextCrawl(state) (real per-
  * frame movie UI work, not independently decompiled), conditionally
  * ticks `fn_8008A920(state->unk1C)` when `state->unk0==0`, then runs the
  * exact same "flush render queue" tail every sibling hub-state update
  * shares: fn_800BB32C(); fn_800BC8B8(); draw g_screenFadeOverlay/
  * g_fadeState if active (DrawScreenFadeOverlay/fn_8013F0F0);
- * MaybeRestoreRenderState(); MaybeFinishFrameCopy(); and finally
+ * RestoreRenderState(); FinishFrameCopy(); and finally
  * Thunk_800BEC64(state->unk54) if set.
  *
  * NonMatching: real logic 100% confirmed - every one of the 27 distinct
@@ -175,7 +175,7 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
         if (*(s16 *) ((u8 *) state + 0x72) != *(u8 *) ((u8 *) state + 0x6D)) {
             fn_800BA768(*(void **) ((u8 *) state + 0x10));
             if (*(s16 *) ((u8 *) state + 0x72) > 0) {
-                s32 lang = MaybeGetLanguage();
+                s32 lang = GetLanguage();
 
                 MaybeStoreDualSlotValue(*(void **) ((u8 *) state + 0x10),
                     ((u32 *) lbl_80169B4C[lang])[*(s16 *) ((u8 *) state + 0x72) - 1]);
@@ -206,7 +206,7 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
 
     if (g_frameUpdateSuspended == 0) {
         MaybeResetTextWindows();
-        MaybeSetTextRenderState();
+        SetTextRenderState();
 
         if (*(s32 *) ((u8 *) state + 0x54) != 0) {
             fn_800BEC88();
@@ -226,8 +226,8 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
         if (g_fadeState.phase != 0) {
             fn_8013F0F0();
         }
-        MaybeRestoreRenderState();
-        MaybeFinishFrameCopy();
+        RestoreRenderState();
+        FinishFrameCopy();
         if (*(s32 *) ((u8 *) state + 0x54) != 0) {
             Thunk_800BEC64((s32 *) *(void **) ((u8 *) state + 0x54));
         }

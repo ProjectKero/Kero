@@ -16,7 +16,7 @@ void fn_800CC44C(s32 arg0) {
     
     
     
-    void MaybeRequestMusicStreamStart(void *, s32);                /* extern */
+    void RequestMusicStreamStart(void *, s32);                /* extern */
     
     extern M2C_UNK lbl_80143E50;
     
@@ -332,7 +332,7 @@ void fn_800CC44C(s32 arg0) {
 
     temp_r3 = &lbl_80167938[arg0];
 
-    MaybeRequestMusicStreamStart(temp_r3->unk4, temp_r3->unk0 & 1);
+    RequestMusicStreamStart(temp_r3->unk4, temp_r3->unk0 & 1);
 
 }
 
@@ -347,7 +347,7 @@ void fn_800CC488(s32 arg0) {
     
     
     
-    void MaybeRequestMusicStreamStart(void *, s32);                /* extern */
+    void RequestMusicStreamStart(void *, s32);                /* extern */
     
     extern M2C_UNK lbl_80143E50;
     
@@ -663,7 +663,7 @@ void fn_800CC488(s32 arg0) {
 
     temp_r3 = &lbl_80167938[arg0];
 
-    MaybeRequestMusicStreamStart(temp_r3->unk4, (temp_r3->unk0 & 1) | 2);
+    RequestMusicStreamStart(temp_r3->unk4, (temp_r3->unk0 & 1) | 2);
 
 }
 
@@ -678,7 +678,7 @@ void fn_800CC4C8(s32 arg0) {
     
     
     
-    void MaybeRequestMusicStreamStart(void *, s32);                /* extern */
+    void RequestMusicStreamStart(void *, s32);                /* extern */
     
     extern M2C_UNK lbl_80143E50;
     
@@ -994,7 +994,7 @@ void fn_800CC4C8(s32 arg0) {
 
     temp_r4 = &lbl_80167938[arg0];
 
-    MaybeRequestMusicStreamStart(temp_r4->unk4, temp_r4->unk0);
+    RequestMusicStreamStart(temp_r4->unk4, temp_r4->unk0);
 
 }
 

@@ -38,7 +38,7 @@ extern u8 lbl_80262AD8[]; /* shared render-slot record array (see include/game/C
  * conversion of an animated position. Finally draws the shared
  * g_screenFadeOverlay/g_fadeState fade overlays (same dirty-byte-
  * gated pattern this project's own already-landed DrawScreenFadeOverlay
- * establishes) and calls MaybeRestoreRenderState/MaybeFinishFrameCopy.
+ * establishes) and calls RestoreRenderState/FinishFrameCopy.
  *
  * NonMatching: every confirmed-named callee/global/branch matches disasm;
  * fn_8009FC0C's own body, the exact uvRect/position table record layout,
@@ -55,7 +55,7 @@ void MaybeUpdateEndingState(s32 elapsedFrames) {
 
     if (!g_frameUpdateSuspended) {
         MaybeResetTextWindows();
-        MaybeSetTextRenderState();
+        SetTextRenderState();
 
         if (*(f32 *) ((u8 *) blob + 8) >= 0.0f) {
             u8 *renderSlotBase = (u8 *) lbl_80262AD8 + 0x10;
@@ -107,7 +107,7 @@ void MaybeUpdateEndingState(s32 elapsedFrames) {
             fn_8013F0F0((u8 *) &g_fadeState);
         }
 
-        MaybeRestoreRenderState();
-        MaybeFinishFrameCopy();
+        RestoreRenderState();
+        FinishFrameCopy();
     }
 }

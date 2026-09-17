@@ -6,7 +6,7 @@
  * @note Size: 0xDC
  *
  * Confirmed via ground-truth disasm (matches this translation exactly).
- * GX_TRIANGLES sibling of MaybeDrawAscendingQuadStream
+ * GX_TRIANGLES sibling of DrawAscendingQuadStream
  * (game/DrawAscendingQuadStream.c): writes each of the 6 u16 fields of
  * a 0xC-byte record an alternating 2/3/2/3/2/3 number of times. Real
  * purpose and struct/field names unconfirmed.
@@ -44,7 +44,7 @@ void *MaybeDrawAscendingTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
  * @note Size: 0xC4
  *
  * Confirmed via ground-truth disasm (matches this translation exactly).
- * GX_TRIANGLES sibling of MaybeDrawDoubledQuadStream
+ * GX_TRIANGLES sibling of DrawDoubledQuadStream
  * (game/DrawDoubledQuadStream.c): writes each of the 6 u16 fields of a
  * 0xC-byte record exactly 2 times. Real purpose and struct/field
  * names unconfirmed.
@@ -87,7 +87,7 @@ void *MaybeDrawDoubledTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
  * retail's mtctr/bdnz main+remainder pair; hand-unrolling the C
  * defeats that auto-unroller and must not be reintroduced.
  */
-void *MaybeDrawUnrolledDescendingTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawUnrolledDescendingTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;
 
     GXBegin(GX_TRIANGLES, vtxfmt, (u16) (count * 3));

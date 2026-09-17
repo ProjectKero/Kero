@@ -134,7 +134,7 @@ typedef struct HubItem {
                             * of which phase is active) and wraps it to 0 at
                             * 0x780 - the EXACT SAME offset and wrap-at-0x780
                             * shape as OptionsMenuState.scrollPhase, which
-                            * feeds it into MaybeDrawTiledScrollBackground's
+                            * feeds it into DrawTiledScrollBackground's
                             * `span` parameter. Confirms these are the SAME
                             * field: a shared, dispatcher-driven scroll-phase
                             * counter that any phase's own draw routine may

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-u32 MaybeGetElapsedTimeUnits(void);
+u32 GetElapsedTimeUnits(void);
 
 #endif

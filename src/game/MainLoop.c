@@ -12,7 +12,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/GameSystem.h"
 #include "game/GameBoot.h"
-#include "game/MaybeInitTextStringData.h"
+#include "game/InitTextStringData.h"
 #include "game/SeedRandomState.h"
 #include "game/InitActorManager.h"
 #include "game/StartDvdDriveStatusThread.h"
@@ -126,8 +126,8 @@ void MainLoop(void) {
     lbl_8029C03C = NULL;
     g_currentSaveSlot = 0;
     memset(&g_levelTransitionParams, 0, 0xAC);
-    MaybeSeedRandomState(0x12B9B0A1);
-    MaybeInitTextStringData();
+    SeedRandomState(0x12B9B0A1);
+    InitTextStringData();
     StartDvdDriveStatusThread();
     g_actorManager = InitActorManager();
     RunBootSequence();

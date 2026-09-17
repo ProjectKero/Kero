@@ -7,7 +7,7 @@
 
 
 /* shared message/UI GX-render-state-cache blob - see MessageChannelParams.c
- * (MaybeSetChannelParams) and kero_message_channel_params memory. */
+ * (SetChannelParams) and kero_message_channel_params memory. */
 extern u8 lbl_8029A810[0x1420];
 
 /**

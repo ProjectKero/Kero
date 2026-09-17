@@ -12,7 +12,7 @@ extern const f32 kDegToRadAngle0x6C;
  * shape as the many confirmed game/SetActorExtraData*Field*.c
  * siblings.
  */
-void MaybeSetActorExtraDataFloatField0x68(void *actor, f32 value) {
+void SetActorExtraDataFloatField0x68(void *actor, f32 value) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);
     *(f32 *) ((u8 *) extraData + 0x68) = value;
 }

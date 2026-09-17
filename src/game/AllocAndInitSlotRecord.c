@@ -5,7 +5,7 @@
 #include "dsp/fn_8011BBFC.h"
 #include "dsp/fn_8011BFE4.h"
 #include "game/fn_8010CB10.h"
-#include "dsp/MaybeGetSoundChannelSlotStatus.h"
+#include "dsp/GetSoundChannelSlotStatus.h"
 #include "game/SlotRecordFreeListCluster_80111BEC.h"
 #include "game/MaybeAssignSlotRecordPriorityBucket.h"
 #include "game/fn_8011D738.h"
@@ -44,9 +44,9 @@
  *
  * Shape: if fn_8010CB10(arg0) (an event-stream lookup, real confirmed
  * 1-arg signature per game/fn_8010CB10.c) returns 0, bail out (-1).
- * Otherwise, resolve arg1 through MaybeGetSoundChannelSlotStatus(arg8,
+ * Otherwise, resolve arg1 through GetSoundChannelSlotStatus(arg8,
  * arg7) when arg4's own top bit isn't already set (real confirmed 2-arg
- * signature, dsp/MaybeGetSoundChannelSlotStatus.c - this function becomes
+ * signature, dsp/GetSoundChannelSlotStatus.c - this function becomes
  * its first known real caller). Allocate a new slot-record index via the
  * still-unclaimed MaybeFindOrReclaimSlotRecordSlot (bailing out on its own -1-in-low-16-bits
  * sentinel), detach any stale links via the already-landed fn_80111D34,
@@ -149,10 +149,10 @@ extern s32 lbl_8029C64C;   /* shared "current timestamp" lo word - game/
  *   sound-channel slot" path below; low 7 bits end up in rec+0x12F/0x12C
  *   and packed into rec+0xF4's middle byte.
  * arg5/arg6: stored directly at rec+0x208/rec+0x209.
- * arg7: forwarded to MaybeGetSoundChannelSlotStatus as its own confirmed
+ * arg7: forwarded to GetSoundChannelSlotStatus as its own confirmed
  *   "slot" arg; also the fallback value for rec+0x20A when arg4's top bit
  *   isn't set.
- * arg8: forwarded to MaybeGetSoundChannelSlotStatus as its own confirmed
+ * arg8: forwarded to GetSoundChannelSlotStatus as its own confirmed
  *   "channel" arg; also the fallback value for rec+0x20B.
  * arg9: fallback value for rec+0x20C.
  * arg10: event-stream index, scaled by 8 and added to fn_8010CB10's own
@@ -179,7 +179,7 @@ s32 AllocAndInitSlotRecord(s16 arg0, u8 arg1, s32 arg2, s16 arg3, u8 arg4, s8 ar
 
     temp_r30 = var_r18 & 0x80;
     if (temp_r30 == 0) {
-        u16 status = MaybeGetSoundChannelSlotStatus(arg8, arg7);
+        u16 status = GetSoundChannelSlotStatus(arg8, arg7);
         if (status != 0xFFFFU) {
             var_r16 = (u8) status;
         }

@@ -9,11 +9,11 @@
 #include "game/sweep_800CC44C.h"
 #include "game/ResolveRelOffsetEntry.h"
 
-/* MaybeGetLanguage's real signature (s32 unused) - game/GetLanguage.h -
+/* GetLanguage's real signature (s32 unused) - game/GetLanguage.h -
  * takes one parameter it's confirmed (True 100%) to ignore entirely,
  * always returning g_gameSettings.language. This call site's own
  * compiled bytes call it with zero C-visible arguments; kept local. */
-extern s32 MaybeGetLanguage(void);
+extern s32 GetLanguage(void);
 extern s8 lbl_8029BC80[4];
 extern u8 *lbl_8029C0A8;
 
@@ -37,27 +37,27 @@ void MaybeForwardValueToDestField0x10_17(ActorEventRecord *dest, s32 *stack) {
  *
  * Entry 506 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: caches MaybeGetLanguage()'s result; if
+ * via ground-truth disasm: caches GetLanguage()'s result; if
  * `stack[-6] > 0`, plays a UI sound. If g_gameStateIndex==GAME_STATE_RESULTS and a fresh
- * MaybeGetLanguage() call returns 1 and `stack[-6] != 0`, returns early.
+ * GetLanguage() call returns 1 and `stack[-6] != 0`, returns early.
  * Otherwise, if g_gameStateIndex==GAME_STATE_RESULTS, looks up `list[lbl_8029BC80[lang]
  * - 1]` and forwards it (0 directly, or resolved via
  * ResolveRelOffsetEntry(record->ownerPtr, val) - same helper
  * game/ActorEventHandlerCluster_8002B998.c uses, but without the `+4`) to
- * MaybeConfigureSoundSource. If instead g_gameStateIndex==GAME_STATE_SAVE_SCREEN, same
+ * ConfigureSoundSource. If instead g_gameStateIndex==GAME_STATE_SAVE_SCREEN, same
  * lookup/resolve shape but forwards to MaybeInitSaveScreenSoundSource.
  * g_gameStateIndex is re-read fresh at each check (never cached).
  */
 void OpPlayUISoundAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
-    s32 language = MaybeGetLanguage();
+    s32 language = GetLanguage();
 
     if (listI[-6] > 0) {
         MaybePlayUISound(listI[-6]);
     }
 
     if (g_gameStateIndex == GAME_STATE_RESULTS) {
-        if (MaybeGetLanguage() == 1 && listI[-6] != 0) {
+        if (GetLanguage() == 1 && listI[-6] != 0) {
             return;
         }
     }
@@ -66,9 +66,9 @@ void OpPlayUISoundAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, v
         s32 val = listI[lbl_8029BC80[language] - 1];
 
         if (val == 0) {
-            MaybeConfigureSoundSource(0);
+            ConfigureSoundSource(0);
         } else {
-            MaybeConfigureSoundSource(ResolveRelOffsetEntry((s32) record->ownerPtr, val));
+            ConfigureSoundSource(ResolveRelOffsetEntry((s32) record->ownerPtr, val));
         }
     } else if (g_gameStateIndex == GAME_STATE_SAVE_SCREEN) {
         s32 val = listI[lbl_8029BC80[language] - 1];
@@ -92,14 +92,14 @@ void OpPlayUISoundAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, v
  */
 void OpForwardValueAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
-    s32 language = MaybeGetLanguage();
+    s32 language = GetLanguage();
 
     if (listI[-6] > 0) {
         fn_800CC4C8(listI[-6]);
     }
 
     if (g_gameStateIndex == GAME_STATE_RESULTS) {
-        if (MaybeGetLanguage() == 1 && listI[-6] != 0) {
+        if (GetLanguage() == 1 && listI[-6] != 0) {
             return;
         }
     }
@@ -108,9 +108,9 @@ void OpForwardValueAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, 
         s32 val = listI[lbl_8029BC80[language] - 1];
 
         if (val == 0) {
-            MaybeConfigureSoundSource(0);
+            ConfigureSoundSource(0);
         } else {
-            MaybeConfigureSoundSource(ResolveRelOffsetEntry((s32) record->ownerPtr, val));
+            ConfigureSoundSource(ResolveRelOffsetEntry((s32) record->ownerPtr, val));
         }
     } else if (g_gameStateIndex == GAME_STATE_SAVE_SCREEN) {
         s32 val = listI[lbl_8029BC80[language] - 1];
@@ -135,7 +135,7 @@ void OpForwardValueAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, 
  * Then, if g_gameStateIndex is GAME_STATE_RESULTS or GAME_STATE_SAVE_SCREEN,
  * forwards `stack[-1]` (0 directly, or resolved via
  * ResolveRelOffsetEntry(record->ownerPtr, val)) to
- * MaybeConfigureSoundSource / MaybeInitSaveScreenSoundSource respectively.
+ * ConfigureSoundSource / MaybeInitSaveScreenSoundSource respectively.
  */
 void OpForwardValueAndRouteResolvedSoundSource(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
@@ -148,9 +148,9 @@ void OpForwardValueAndRouteResolvedSoundSource(ActorEventRecord *record, void *s
         s32 val = listI[-1];
 
         if (val == 0) {
-            MaybeConfigureSoundSource(0);
+            ConfigureSoundSource(0);
         } else {
-            MaybeConfigureSoundSource(ResolveRelOffsetEntry((s32) record->ownerPtr, val));
+            ConfigureSoundSource(ResolveRelOffsetEntry((s32) record->ownerPtr, val));
         }
     } else if (g_gameStateIndex == GAME_STATE_SAVE_SCREEN) {
         s32 val = listI[-1];

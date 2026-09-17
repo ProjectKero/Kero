@@ -6,7 +6,7 @@
 #include "dsp/fn_801190AC.h"
 #include "dsp/fn_8011A274.h"
 #include "dsp/fn_8011A3C0.h"
-#include "game/MaybeGetValidVoiceIndex.h"
+#include "game/GetValidVoiceIndex.h"
 #include "game/fn_80109248.h"
 
 /* extern-sweep note: args confirmed real via ground-truth disasm (see
@@ -58,7 +58,7 @@ extern f32 lbl_8029FC98;
  *       point reached) branches into a small state machine handling
  *       loop-restart/stop/crossfade-continue depending on further bits
  *       (1/0x40/0x4/2); otherwise polls the currently-held voice via
- *       MaybeGetValidVoiceIndex and marks it stopped (bit 0x20000 or 0x40000
+ *       GetValidVoiceIndex and marks it stopped (bit 0x20000 or 0x40000
  *       depending on bit 2) if the voice already finished. If still
  *       playing (+0x3C != -1), maintains a small (lbl_8028D4F0, up to
  *       some max count tracked by lbl_8029C6C2) "active sample" summary
@@ -203,7 +203,7 @@ void fn_8011A770(void) {
                         goto block42;
                     }
                 } else {
-                    s32 voice = MaybeGetValidVoiceIndex(M2C_FIELD(node, s32 *, 0x3C));
+                    s32 voice = GetValidVoiceIndex(M2C_FIELD(node, s32 *, 0x3C));
                     M2C_FIELD(node, s32 *, 0x3C) = voice;
                     if (voice == -1) {
                         u32 f2 = M2C_FIELD(node, u32 *, 0x10);

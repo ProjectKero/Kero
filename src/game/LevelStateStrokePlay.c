@@ -7,7 +7,7 @@
 #include "game/GameHeap.h"
 #include "game/SaveSlotState.h"
 #include "game/ConditionalHeapFree2.h"
-#include "game/MaybeInitObjectPoolNodes.h"
+#include "game/InitObjectPoolNodes.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/AllocActor.h"
 #include "game/fn_800AD458.h"
@@ -187,7 +187,7 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 
  * Remaining gap after these 3 fixes is a real, chased-but-unresolved
  * register-allocation tie-break: retail caches `g_actorManager` into ONE
  * callee-saved register (r28) for the WHOLE function (reused at
- * MaybeResetActorManager/fn_800AD458/MaybeInitObjectPoolNodes/fn_800ABFE0/
+ * MaybeResetActorManager/fn_800AD458/InitObjectPoolNodes/fn_800ABFE0/
  * the 2 `->0xC` field reads), while re-reading the raw global fresh only at
  * the 2 `->0x44` field reads (WriteS16RecordFields/fn_80134D70's args) - reproduced
  * here via a local `actorManager` variable read at the same early point in
@@ -257,7 +257,7 @@ void InitLevelStateStrokePlay(void) {
 
     SetDvdReadMode(1);
     fn_800AD458(actorManager, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], 1, (s32) fn_800905C0);
-    MaybeInitObjectPoolNodes(actorManager, ctx + 0x1164, 0);
+    InitObjectPoolNodes(actorManager, ctx + 0x1164, 0);
 
     {
         /* 2 environment "zone" descriptor copies (3 words each) picked by

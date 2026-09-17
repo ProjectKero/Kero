@@ -92,7 +92,7 @@ void MaybeInitSlideshowState(void) {
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;
 
-    MaybeSetAmbientSoundChannel(0, 3);
+    SetAmbientSoundChannel(0, 3);
 
     g_frameTimeNeedsReset = 1;
 }

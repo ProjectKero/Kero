@@ -14,7 +14,7 @@
 #include "game/MaybeAllocViewportState.h"
 #include "game/sweep/fn_800BEC50.h"
 #include "game/fn_800BEDD8.h"
-#include "game/MaybeMarkSlotType2.h"
+#include "game/MarkSlotType2.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/game.h"
@@ -93,7 +93,7 @@ extern u8 lbl_80167B98[0x80]; /* real .data object, size 0x80, real role/layout 
  * `state->unk54` (`frameCopyPendingPtr`) via `MaybeAllocViewportState`.
  * If that succeeds, initializes it via `fn_800BEC50(ptr, 0, 0, 0x280,
  * 0x1E0)` and conditionally marks it via `fn_800BEDD8`/
- * `MaybeMarkSlotType2` (both gated the same way
+ * `MarkSlotType2` (both gated the same way
  * game/MaybeUpdateSaveScreenState.c's own tail already documents for
  * this exact field). Finally clears `actorManager->unk44->unk14` (the
  * actor's own internal 21-way sub-phase index `UpdateSaveScreenActorState.c` already
@@ -104,9 +104,9 @@ extern u8 lbl_80167B98[0x80]; /* real .data object, size 0x80, real role/layout 
  * kSaveScreenFadeInColorStart{0,0,0,1.0f}, kSaveScreenFadeInColorEnd
  * {0,0,0,0}, ...)`, sets `g_screenFadeOverlay.flags |= 1`, flushes it via
  * `SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1)`, clears `g_fadeState[0]`,
- * and calls `MaybeSetAmbientSoundChannel(0, 6)` (the save screen's own
+ * and calls `SetAmbientSoundChannel(0, 6)` (the save screen's own
  * ambient loop channel - same helper game/MaybeExitSaveScreenState.c's
- * own `MaybeSetAmbientSoundChannel(0, 0)` mutes on exit). Sets
+ * own `SetAmbientSoundChannel(0, 0)` mutes on exit). Sets
  * `g_frameTimeNeedsReset` to 1.
  *
  * NonMatching: real logic 100% confirmed - every one of the 19 distinct
@@ -191,7 +191,7 @@ void MaybeInitSaveScreenState(void) {
             SetDvdReadMode(1);
             if (fn_800BEDD8(*(void **) ((u8 *) state + 0x54),
                     (void **) (lbl_80167B98 + 0x58), 1, 1) != 0) {
-                MaybeMarkSlotType2(*(void **) ((u8 *) state + 0x54));
+                MarkSlotType2(*(void **) ((u8 *) state + 0x54));
             }
             SetSyncDvdRead();
         }
@@ -220,6 +220,6 @@ void MaybeInitSaveScreenState(void) {
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;
-    MaybeSetAmbientSoundChannel(0, 6);
+    SetAmbientSoundChannel(0, 6);
     g_frameTimeNeedsReset = 1;
 }

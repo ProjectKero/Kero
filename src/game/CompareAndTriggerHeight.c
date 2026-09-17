@@ -12,7 +12,7 @@
  * never referenced by name, m2c found no explicit call-site setup) and
  * returns TRUE, else returns FALSE. fn_80062350 not yet identified.
  */
-s32 MaybeCompareAndTriggerHeight(void *a, void *b) {
+s32 CompareAndTriggerHeight(void *a, void *b) {
     if (*(f32 *) ((u8 *) a + 0x3C) < *(f32 *) ((u8 *) b + 0x3C)) {
         fn_80062350();
         return 1;

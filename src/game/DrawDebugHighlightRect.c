@@ -31,9 +31,9 @@ extern f32 lbl_8029C904;
  * @note Match: 87.51%
  *
  * Called from `UpdateLevelState`'s draw path as part of the camera-
- * relative UI billboard rect group (`MaybeGetViewportRect`/
+ * relative UI billboard rect group (`GetViewportRect`/
  * `fn_80131F4C`/`fn_8014257C`/`TransformPoint`/`DrawDebugHighlightRect`/
- * `fn_80128568`/`MaybeSetViewportRect`). `actorObj`, `f` and `g` are
+ * `fn_80128568`/`SetViewportRect`). `actorObj`, `f` and `g` are
  * dead - never read in real retail.
  *
  * Builds a camera-relative transform: `fn_80131F4C(2, camMtx)` /
@@ -121,8 +121,8 @@ void DrawDebugHighlightRect(f32 *rect6, void *actorObj, f32 a, f32 b, f32 c, f32
     BindTextTexture(-1);
     MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
     MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 0);
-    MaybeSetChannelParams(0, 8, 1);
-    MaybeSetChannelParams(2, 8, 1);
+    SetChannelParams(0, 8, 1);
+    SetChannelParams(2, 8, 1);
     SetTevOrder(0, 0xFF, 0xFF, 4);
     SetTexCoordGenCount(0);
     MaybeResetTevStage(0);

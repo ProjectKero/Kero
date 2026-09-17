@@ -57,7 +57,7 @@ extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/swe
  * close sibling of game/CharacterSelectState.c's own
  * MaybeUpdateCharacterSelectState: same pulsePhase-wrap-at-12*pi shape,
  * same tick>0-gated pad refresh, same shared g_screenFadeOverlay/g_fadeState
- * grow/fade-state ticks, same MaybeRestoreRenderState/MaybeFinishFrameCopy
+ * grow/fade-state ticks, same RestoreRenderState/FinishFrameCopy
  * tail. Real differences: this screen's own substep table
  * (lbl_8016850C[3..12], 10 entries vs CharacterSelectState's 2) can be
  * bypassed entirely in favor of a separate `fn_80043A74(state, pad, dt)`
@@ -74,7 +74,7 @@ extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/swe
  *
  * NonMatching: real control flow, every substep-table/global reference,
  * and every phase-branch condition confirmed via full disasm cross-check;
- * a few call sites (DrawIndexedLevelBox's own 3rd argument, MaybeGetLanguage-
+ * a few call sites (DrawIndexedLevelBox's own 3rd argument, GetLanguage-
  * adjacent leftover-register cases elsewhere in this cluster) leave a
  * coincidentally-live register argument this project's own convention
  * flags rather than guesses (see this file's own inline comments) - not
@@ -210,7 +210,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
          * than a `switch`, which MWCC lowers to a `(phase-8)<=2`-style
          * range check for contiguous case labels, confirmed NOT to match). */
         if (state->phase == 9 || state->phase == 8 || state->phase == 10) {
-            MaybeSetTextRenderState();
+            SetTextRenderState();
             SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
             if (state->frameCopyPendingPtr != NULL) {
                 fn_800BEC88();
@@ -233,7 +233,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
             }
             DrawChampionActorManagerFrame(actorManager);
         }
-        MaybeSetTextRenderState();
+        SetTextRenderState();
 
     afterDraw:
         if (state->phase == 7) {
@@ -268,7 +268,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
                 MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
                 MaybeSetTevStageParam(0, 0xd, 1, 1, 3, 0xe);
                 MaybeFlushChannelState();
-                MaybeDrawTiledScrollBackground(rect, 1, MTRandomSmall() & 0x7f, 0x80, 0x80);
+                DrawTiledScrollBackground(rect, 1, MTRandomSmall() & 0x7f, 0x80, 0x80);
             }
         }
 
@@ -290,8 +290,8 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
         if (g_fadeState.phase != 0) {
             fn_8013F0F0();
         }
-        MaybeRestoreRenderState();
-        MaybeFinishFrameCopy();
+        RestoreRenderState();
+        FinishFrameCopy();
 
         if (state->phase == 9) {
             Thunk_800BEC64(state->frameCopyPendingPtr);

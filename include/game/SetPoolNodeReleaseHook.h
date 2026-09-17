@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeSetPoolNodeReleaseHook(s32 arg0);
+void SetPoolNodeReleaseHook(s32 arg0);
 
 #endif

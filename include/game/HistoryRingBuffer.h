@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeAdvanceHistoryRing(void *ctx);
+void AdvanceHistoryRing(void *ctx);
 
 #endif

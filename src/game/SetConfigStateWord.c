@@ -46,6 +46,6 @@ s32 MaybeGetConfigStateWord(s32 arg) {
  * lbl_80263D90.active to 0. 2 direct bl callers found, neither yet
  * identified.
  */
-void MaybeResetConfigStateByte(s32 value) {
+void ResetConfigStateByte(s32 value) {
     lbl_80263D90.active = 0;
 }

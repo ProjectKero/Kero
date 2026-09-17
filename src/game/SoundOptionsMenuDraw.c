@@ -253,7 +253,7 @@ void MaybeDrawSoundOptionsMenu(OptionsMenuState *menuState) {
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
     MaybeFlushChannelState();
 
-    MaybeDrawTiledScrollBackground((TexturedRect *) (AtlasBase(hubBase)), 1, menuState->scrollPhase, 0x80, 0x40);
+    DrawTiledScrollBackground((TexturedRect *) (AtlasBase(hubBase)), 1, menuState->scrollPhase, 0x80, 0x40);
     DrawQuad((TexturedRect *) (AtlasBase(hubBase) + 0x10), 1);
 
     offset = 0;

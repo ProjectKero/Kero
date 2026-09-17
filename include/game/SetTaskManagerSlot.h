@@ -5,6 +5,6 @@
 
 void MaybeSetTaskManagerSlot(s32 slot, void *task);
 s32 MaybeGetTaskManagerSlotId(s32 slot);
-BOOL MaybeFreeTaskFromPool(void *task);
+BOOL FreeTaskFromPool(void *task);
 
 #endif

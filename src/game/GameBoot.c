@@ -57,7 +57,7 @@ extern PadSlot* g_padStatus;
  * 0/1 cursor through g_optionsLanguageCodes (a separate 2-byte table from
  * g_languageSelectCodes) into the real active-language byte
  * (g_gameSettings.language, falls back to 1 if the mapped value isn't 1 or 2),
- * applying it via the already-confirmed MaybeSetLanguageStringTables, then
+ * applying it via the already-confirmed SetLanguageStringTables, then
  * showing a brief "applying" transition before returning to phase 7. So
  * the same interactive widget IS genuinely reused somewhere beyond the
  * one-time boot prompt - but NOT confirmed to be the real Options menu:
@@ -464,7 +464,7 @@ void RunBootSequence(void) {
 
         if (g_frameUpdateSuspended == 0) {
             MaybeResetTextWindows();
-            MaybeSetTextRenderState();
+            SetTextRenderState();
             if (tableOffset == BOOT_STAGE_SPLASH) {
                 MaybeDrawBootSplashBackground(&splashTextureCache);
             } else {
@@ -473,8 +473,8 @@ void RunBootSequence(void) {
             if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
                 DrawScreenFadeOverlay(&g_screenFadeOverlay);
             }
-            MaybeRestoreRenderState();
-            MaybeFinishFrameCopy();
+            RestoreRenderState();
+            FinishFrameCopy();
             do {
                 g_retraceCount = VIGetRetraceCount();
             } while (g_retraceCount == g_frameStartRetraceCount);

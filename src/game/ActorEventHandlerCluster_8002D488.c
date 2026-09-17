@@ -6,7 +6,7 @@
 #include "game/Nop_8007D640.h"
 #include "game/GetActorExtraDataFloatField0x2C.h"
 
-/* MaybeGetActorSubStateFlagByte's param type CAN safely be the header's
+/* GetActorSubStateFlagByte's param type CAN safely be the header's
  * real `void *ctx` here (verified: doesn't affect this function's own
  * match - pointer vs s32 is the same 32-bit register value either way).
  * Only the RETURN type is a genuine, unfixable dual-prototype
@@ -20,7 +20,7 @@
  * translation units each need a different return-type belief for this
  * one function - not reconcilable onto a single header without
  * diverging from retail on one side or the other. */
-extern s32 MaybeGetActorSubStateFlagByte(void *ctx);
+extern s32 GetActorSubStateFlagByte(void *ctx);
 
 #include "game/GetActorExtraDataIntField0x28.h"
 #include "game/fn_8007764C.h"
@@ -148,13 +148,13 @@ void OpForwardTwoValues30(ActorEventRecord *dest, s32 *stack) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Calls MaybeGetActorSubStateFlagByte(stack[-1]) and stores the result
+ * Calls GetActorSubStateFlagByte(stack[-1]) and stores the result
  * into dest->result (same "dest+0x10" result-buffer convention as
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
 void MaybeForwardValueToDestField0x10_14(ActorEventRecord *dest, s32 *stack) {
-    dest->result = MaybeGetActorSubStateFlagByte((void *) stack[-1]);
+    dest->result = GetActorSubStateFlagByte((void *) stack[-1]);
 }
 
 /**

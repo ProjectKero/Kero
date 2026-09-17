@@ -23,7 +23,7 @@ extern TexturedRect lbl_8016DA20[0x7C];
 
 /* Pointer to the currently-selected-language Bottle Cap gallery table
  * (one of g_bottleCapTableEnglish/Spanish/French/German/Italian, picked by
- * MaybeSetLanguageStringTables) - see game/sweep_data/sweep_data_8024B138.c's
+ * SetLanguageStringTables) - see game/sweep_data/sweep_data_8024B138.c's
  * own top comment for the full 50-entry identification writeup. Only
  * the first 2 fields (name/tagline) are read here. */
 extern BottleCapEntry *g_activeBottleCapTable;
@@ -76,7 +76,7 @@ static void BindMessageChannelTexture(s32 slotIdx) {
  *     every frame by fn_8008AF9C) via fn_80140A30 - the SAME easing
  *     helper game/InterpolateEasedValue.c already calls. fn_80140A30's
  *     own confirmed signature takes 2 floats, but only f1 is loaded at
- *     this call site (f2 is whatever `MaybeSetTextRenderState` etc. left
+ *     this call site (f2 is whatever `SetTextRenderState` etc. left
  *     behind, a dead/don't-care value - same "spurious extra argument"
  *     class as game/LevelStateUpdateAttractMode.c's own fn_800A4FA8 call).
  *  2. Draws 2 more static message-channel-textured quads

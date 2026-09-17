@@ -31,11 +31,11 @@ void MaybeForwardValueToDestField0x10_9(ActorEventRecord *dest, s32 *stack) {
  *
  * Byte-for-byte identical shape to MaybeForwardActorInitValue
  * (game/ForwardActorInitValue.c), forwarding to
- * MaybeResetConfigStateByte2 instead - which takes no real argument,
+ * ResetConfigStateByte2 instead - which takes no real argument,
  * so this just discards its own forwarded value.
  */
 void MaybeForwardActorInitValue8(s32 unused, void *ctx) {
-    MaybeResetConfigStateByte2(*(s32 *) ((u8 *) ctx - 4));
+    ResetConfigStateByte2(*(s32 *) ((u8 *) ctx - 4));
 }
 
 /**

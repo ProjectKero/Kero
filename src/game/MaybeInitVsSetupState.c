@@ -8,7 +8,7 @@
 #include "game/BuildRotationMatrices.h"
 #include "game/GameHeap.h"
 #include "game/GetMessageTexCacheSlot.h"
-#include "game/MaybeInitObjectPoolNodes.h"
+#include "game/InitObjectPoolNodes.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/Message.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
@@ -107,7 +107,7 @@ extern f32 lbl_8029E4E0; /* 0.015625 */
  *    (`clrlwi`/`subfic`/`stwux`) here, same established convention as
  *    game/LevelState.c's own aligned `colorStart`/`colorEnd` locals (see that
  *    file's own comment for the fuller evidence trail).
- * 3) MaybeInitObjectPoolNodes(g_actorManager, wizard+0x1CE4, 4).
+ * 3) InitObjectPoolNodes(g_actorManager, wizard+0x1CE4, 4).
  * 4) If lbl_80262AD8[0] (a real render-slot handle) is non-NULL, looks
  *    up that slot's own +0x14 icon id against a SEPARATE 8-byte-stride
  *    table reached via g_actorManager's own +0x4C field (structurally
@@ -167,7 +167,7 @@ extern f32 lbl_8029E4E0; /* 0.015625 */
  *     dedicated top-level symbol.
  * 12) Clears g_fadeState's own fade timer, and - only when the
  *     previous game state wasn't 0xC (GAME_STATE_SLIDESHOW) - cycles
- *     the ambient sound channel through MaybeSetAmbientSoundChannel/
+ *     the ambient sound channel through SetAmbientSoundChannel/
  *     MaybeUpdateAmbientSoundChannel, matching the same
  *     "already-confirmed caller" relationship game/
  *     AmbientSoundChannel.c's own top comment documents.
@@ -217,7 +217,7 @@ void MaybeInitVsSetupState(void) {
     SetDvdReadMode(1);
     fn_800AD458(actorManager, g_stateAssetTable + 0x14, 0, 0);
     fn_80142330(unusedMtx, lbl_8029E4C8, lbl_8029E4CC, lbl_8029E4AC);
-    MaybeInitObjectPoolNodes(actorManager, w + 0x1CE4, 4);
+    InitObjectPoolNodes(actorManager, w + 0x1CE4, 4);
 
     if ((u32) lbl_80262AD8[0] != 0) {
         void *slot = (void *) lbl_80262AD8[0];
@@ -501,9 +501,9 @@ void MaybeInitVsSetupState(void) {
     g_fadeState.phase = 0;
 
     if (g_prevGameStateIndex != 0xC) {
-        MaybeSetAmbientSoundChannel(0, 0);
+        SetAmbientSoundChannel(0, 0);
         MaybeUpdateAmbientSoundChannel();
-        MaybeSetAmbientSoundChannel(0, 3);
+        SetAmbientSoundChannel(0, 3);
     }
 
     g_frameTimeNeedsReset = 1;

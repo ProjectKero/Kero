@@ -2,7 +2,7 @@
 #include "game/fn_80051F3C.h"
 #include "game/BuildAndFlushRenderSlotChildren.h"
 #include "game/fn_80062174.h"
-#include "game/MaybeQueueActorMarkerNode.h"
+#include "game/QueueActorMarkerNode.h"
 #include "game/fn_80128750.h"
 #include "game/fn_80128E40.h"
 #include "game/fn_80129364.h"
@@ -21,9 +21,9 @@
  * branches on +0x17/+0x1b sub-fields to call BuildAndFlushRenderSlotChildren/fn_80062174,
  * falling back to fn_80128E40 or fn_80129A10 depending on +0x10 bit
  * 0x04000000 - any of those 3 calls that return >0 while +0x10 bit
- * 0x20000 is set triggers MaybeQueueActorMarkerNode(a->0x64, node). kind 4 calls
+ * 0x20000 is set triggers QueueActorMarkerNode(a->0x64, node). kind 4 calls
  * fn_80129364 (with a bool "is +0x17 == 6" 3rd arg) and applies the
- * same MaybeQueueActorMarkerNode follow-up. kind 5 calls fn_80128750; kind 10 calls
+ * same QueueActorMarkerNode follow-up. kind 5 calls fn_80128750; kind 10 calls
  * fn_80051F3C. kinds 6/7/8/9/11 (and anything outside 3..12) do
  * nothing for that node. `a`'s own +0xc/+0x4c/+0x64 fields are read
  * fresh on every use (not cached), matching every other raw-cast
@@ -76,14 +76,14 @@ block10:
                         result = fn_80129A10(*(s32 *) ((u8 *) a + 0xc), node, *(s32 *) ((u8 *) a + 0x4c), 0);
                     }
                     if (result > 0 && (*(s32 *) (node + 0x10) & 0x20000)) {
-                        MaybeQueueActorMarkerNode(*(s32 *) ((u8 *) a + 0x64), node);
+                        QueueActorMarkerNode(*(s32 *) ((u8 *) a + 0x64), node);
                     }
                 }
                 break;
             case 4:
                 if (fn_80129364(*(s32 *) ((u8 *) a + 0xc), node, node[0x17] == 6) > 0 &&
                     (*(s32 *) (node + 0x10) & 0x20000)) {
-                    MaybeQueueActorMarkerNode(*(s32 *) ((u8 *) a + 0x64), node);
+                    QueueActorMarkerNode(*(s32 *) ((u8 *) a + 0x64), node);
                 }
                 break;
             case 5:

@@ -6,7 +6,7 @@
  * @note Size: 0xE4
  * @note Match: 100%
  *
- * Byte-identical shape to MaybeDrawQuadrupledQuadStream
+ * Byte-identical shape to DrawQuadrupledQuadStream
  * (game/QuadrupledQuadStream.c) at a different address - same
  * 4-field/8-byte record, each field written 4 times. Field/attribute
  * order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16) confirmed via

@@ -9,7 +9,7 @@
  *
  * Sets `g_gameSettings.language` to `language` if it's 1 or 2 (Japanese/
  * English?), else defaults to 1, then applies it via
- * MaybeSetLanguageStringTables.
+ * SetLanguageStringTables.
  */
 void SetGameLanguage(s32 language) {
     if (language == GAME_LANGUAGE_ENGLISH || language == GAME_LANGUAGE_SPANISH) {
@@ -17,5 +17,5 @@ void SetGameLanguage(s32 language) {
     } else {
         g_gameSettings.language = GAME_LANGUAGE_ENGLISH;
     }
-    MaybeSetLanguageStringTables(g_gameSettings.language);
+    SetLanguageStringTables(g_gameSettings.language);
 }

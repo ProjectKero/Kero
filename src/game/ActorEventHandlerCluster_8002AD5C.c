@@ -57,11 +57,11 @@ void MaybeForwardValueToDestField0x10_8(ActorEventRecord *dest, s32 *stack) {
  *
  * Byte-for-byte identical shape to MaybeForwardActorInitValue
  * (game/ForwardActorInitValue.c), forwarding to
- * MaybeResetConfigStateByte instead - which takes no real argument,
+ * ResetConfigStateByte instead - which takes no real argument,
  * so this just discards its own forwarded value.
  */
 void MaybeForwardActorInitValue11(s32 unused, void *ctx) {
-    MaybeResetConfigStateByte(*(s32 *) ((u8 *) ctx - 4));
+    ResetConfigStateByte(*(s32 *) ((u8 *) ctx - 4));
 }
 
 /**
@@ -69,13 +69,13 @@ void MaybeForwardActorInitValue11(s32 unused, void *ctx) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Calls MaybeGetConfigStateWord0x4(stack[-1]) and stores the result
+ * Calls GetConfigStateWord0x4(stack[-1]) and stores the result
  * into dest->result (same "dest+0x10" result-buffer convention as
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
 void MaybeForwardValueToDestField0x10_7(ActorEventRecord *dest, s32 *stack) {
-    dest->result = MaybeGetConfigStateWord0x4(stack[-1]);
+    dest->result = GetConfigStateWord0x4(stack[-1]);
 }
 
 /**

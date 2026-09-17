@@ -11,7 +11,7 @@
  * game/ActorCounterByte0x1E_1.c/_2.c decrement/increment,
  * game/ResetActorCounterByte0x1E_1.c/_2.c reset to 1) is currently 0.
  */
-BOOL MaybeIsActorCounterByte0x1EZero(void *actor) {
+BOOL IsActorCounterByte0x1EZero(void *actor) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);
     return *(u8 *) ((u8 *) extraData + 0x1E) == 0;
 }

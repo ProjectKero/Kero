@@ -10,7 +10,7 @@
  * shape as the many confirmed game/SetActorExtraData*Field*.c
  * siblings.
  */
-void MaybeSetActorExtraDataFloatField0x78(void *actor, f32 value) {
+void SetActorExtraDataFloatField0x78(void *actor, f32 value) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);
     *(f32 *) ((u8 *) extraData + 0x78) = value;
 }

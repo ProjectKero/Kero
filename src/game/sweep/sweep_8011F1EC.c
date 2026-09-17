@@ -6,7 +6,7 @@
 #include "m2c_macros.h"
 
 void fn_8011F1EC(u8 arg0, void *arg1, void *arg2) {
-    M2C_UNK MaybeForwardSimpleEvent3(s32, s32, s32, void *); /* extern */
+    M2C_UNK ForwardSimpleEvent3(s32, s32, s32, void *); /* extern */
 
     switch ((s32) arg0) {                           /* irregular */
 
@@ -14,7 +14,7 @@ void fn_8011F1EC(u8 arg0, void *arg1, void *arg2) {
 
         if ((u8) M2C_FIELD(arg2, u8 *, 0x13C) == 0) {
 
-            MaybeForwardSimpleEvent3(M2C_FIELD(arg1, s32 *, 0), M2C_FIELD(arg1, s32 *, 4), M2C_FIELD(arg1, s32 *, 8), arg2);
+            ForwardSimpleEvent3(M2C_FIELD(arg1, s32 *, 0), M2C_FIELD(arg1, s32 *, 4), M2C_FIELD(arg1, s32 *, 8), arg2);
 
         }
 

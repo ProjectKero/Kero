@@ -28,7 +28,7 @@
  * tail-call return-register pass-through - doesn't change a single
  * emitted instruction, so the existing 100% match is unaffected.
  */
-u32 MaybeAdjustClampedFieldFromEvent(void *ctx, u32 *event) {
+u32 AdjustClampedFieldFromEvent(void *ctx, u32 *event) {
     u32 packed = *event;
     s32 result;
     u16 v;

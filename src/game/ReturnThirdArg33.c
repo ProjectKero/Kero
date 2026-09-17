@@ -10,6 +10,6 @@
  * repeated 5-slot blocks in the 0x800B7C90-0x800B98D8 region, a
  * table-referenced default implementation for one dispatch-table slot.
  */
-void *MaybeReturnThirdArg33(s32 a, s32 b, void *c) {
+void *ReturnThirdArg33(s32 a, s32 b, void *c) {
     return c;
 }

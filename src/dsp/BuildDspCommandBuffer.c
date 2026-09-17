@@ -111,7 +111,7 @@ extern u8 lbl_8029C6EC;    /* number of active lbl_8028CDC0 records */
  * address into the command stream. At the very end of each channel's
  * processing it quantizes the channel's own 9-entry accumulator array
  * (task+4..task+0x24, matching MaybeIntegrateDspParamDeltas's own
- * documented array) via the usual 9x MaybeQuantizeDspAccumulatorStep run
+ * documented array) via the usual 9x QuantizeDspAccumulatorStep run
  * into a {s32,s16}-pair record pointed to by task+0, then DC-flushes it.
  *
  * Every task/channel/note pointer below is left as a raw offset cast
@@ -935,7 +935,7 @@ loop_265:
                         var_r22 += 4;
                         M2C_FIELD(temp_r19_2, u16 *, temp_r4_11) += 1;
                     }
-                    MaybeAdvanceAnimationTimer(temp_r29);
+                    AdvanceAnimationTimer(temp_r29);
                     var_r27_2 = var_r27 + 1;
 
                 loop_190:
@@ -1002,7 +1002,7 @@ loop_265:
                                 M2C_FIELD(temp_r19_2, u16 *, temp_r4_14) += 2;
                                 var_r21 = spC;
                             }
-                            MaybeAdvanceAnimationTimer(temp_r29);
+                            AdvanceAnimationTimer(temp_r29);
                             var_r27_2 += 1;
                             goto loop_190;
                         }
@@ -1247,15 +1247,15 @@ loop_265:
             temp_r14_6v = M2C_FIELD(temp_r16, u32 *, 0);
             lbl_8029C698 += 6;
 
-            MaybeQuantizeDspAccumulatorStep((s32 *) temp_r14_6v, (s16 *) (temp_r14_6v + 4), (s32 *) (temp_r16 + 4));
-            MaybeQuantizeDspAccumulatorStep((s32 *) (temp_r14_6v + 6), (s16 *) (temp_r14_6v + 0xA), (s32 *) (temp_r16 + 8));
-            MaybeQuantizeDspAccumulatorStep((s32 *) (temp_r14_6v + 0xC), (s16 *) (temp_r14_6v + 0x10), (s32 *) (temp_r16 + 0xC));
-            MaybeQuantizeDspAccumulatorStep((s32 *) (temp_r14_6v + 0x12), (s16 *) (temp_r14_6v + 0x16), (s32 *) (temp_r16 + 0x10));
-            MaybeQuantizeDspAccumulatorStep((s32 *) (temp_r14_6v + 0x18), (s16 *) (temp_r14_6v + 0x1C), (s32 *) (temp_r16 + 0x14));
-            MaybeQuantizeDspAccumulatorStep((s32 *) (temp_r14_6v + 0x1E), (s16 *) (temp_r14_6v + 0x22), (s32 *) (temp_r16 + 0x18));
-            MaybeQuantizeDspAccumulatorStep((s32 *) (temp_r14_6v + 0x24), (s16 *) (temp_r14_6v + 0x28), (s32 *) (temp_r16 + 0x1C));
-            MaybeQuantizeDspAccumulatorStep((s32 *) (temp_r14_6v + 0x2A), (s16 *) (temp_r14_6v + 0x2E), (s32 *) (temp_r16 + 0x20));
-            MaybeQuantizeDspAccumulatorStep((s32 *) (temp_r14_6v + 0x30), (s16 *) (temp_r14_6v + 0x34), (s32 *) (temp_r16 + 0x24));
+            QuantizeDspAccumulatorStep((s32 *) temp_r14_6v, (s16 *) (temp_r14_6v + 4), (s32 *) (temp_r16 + 4));
+            QuantizeDspAccumulatorStep((s32 *) (temp_r14_6v + 6), (s16 *) (temp_r14_6v + 0xA), (s32 *) (temp_r16 + 8));
+            QuantizeDspAccumulatorStep((s32 *) (temp_r14_6v + 0xC), (s16 *) (temp_r14_6v + 0x10), (s32 *) (temp_r16 + 0xC));
+            QuantizeDspAccumulatorStep((s32 *) (temp_r14_6v + 0x12), (s16 *) (temp_r14_6v + 0x16), (s32 *) (temp_r16 + 0x10));
+            QuantizeDspAccumulatorStep((s32 *) (temp_r14_6v + 0x18), (s16 *) (temp_r14_6v + 0x1C), (s32 *) (temp_r16 + 0x14));
+            QuantizeDspAccumulatorStep((s32 *) (temp_r14_6v + 0x1E), (s16 *) (temp_r14_6v + 0x22), (s32 *) (temp_r16 + 0x18));
+            QuantizeDspAccumulatorStep((s32 *) (temp_r14_6v + 0x24), (s16 *) (temp_r14_6v + 0x28), (s32 *) (temp_r16 + 0x1C));
+            QuantizeDspAccumulatorStep((s32 *) (temp_r14_6v + 0x2A), (s16 *) (temp_r14_6v + 0x2E), (s32 *) (temp_r16 + 0x20));
+            QuantizeDspAccumulatorStep((s32 *) (temp_r14_6v + 0x30), (s16 *) (temp_r14_6v + 0x34), (s32 *) (temp_r16 + 0x24));
             DCFlushRangeNoSync((void *) temp_r14_6v, 0x36U);
         }
         sp24 += 1;

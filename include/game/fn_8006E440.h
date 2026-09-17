@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 /* Purpose unconfirmed - not independently decompiled, out of scope this
- * pass (see game/MaybeInitObjectPoolNodes.c's own comment). */
+ * pass (see game/InitObjectPoolNodes.c's own comment). */
 void fn_8006E440(void *node, s32 count);
 
 #endif

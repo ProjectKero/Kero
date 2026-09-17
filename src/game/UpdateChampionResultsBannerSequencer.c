@@ -114,7 +114,7 @@ s32 UpdateChampionResultsBannerSequencer(void *ctx_, f32 dt) {
         }
 
         ctx[2] = 1;
-        MaybeSetAmbientSoundChannel(0, 0x10);
+        SetAmbientSoundChannel(0, 0x10);
         break;
     }
 
@@ -169,7 +169,7 @@ s32 UpdateChampionResultsBannerSequencer(void *ctx_, f32 dt) {
 
     case 7:
         if (MaybeIsWorkerThreadRunning((WorkerThreadBlock *) *(s32 *) (ctx + 0x2B8)) == 0) {
-            MaybeDestroyWorkerThread(ctx);
+            DestroyWorkerThread(ctx);
             fn_8000D050(ctx);
             fn_800A2114(*(ScaleRecord **) (ctx + 0x85F4), 0, 0);
             GameHeapFree(*(void **) (ctx + 0x5EC));

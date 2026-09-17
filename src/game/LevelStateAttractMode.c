@@ -7,7 +7,7 @@
 #include "game/GameHeap.h"
 #include "game/SaveSlotState.h"
 #include "game/ConditionalHeapFree2.h"
-#include "game/MaybeInitObjectPoolNodes.h"
+#include "game/InitObjectPoolNodes.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/AllocActor.h"
 #include "game/fn_800AD458.h"
@@ -142,7 +142,7 @@ extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStat
  *    9-field 3x3 submatrix copy into `obj+0x44`).
  * 4) `g_actorManager` is cached into a local at function entry (matching
  *    retail's own r28 caching, confirmed via disasm - reused at
- *    MaybeResetActorManager/fn_800AD458/MaybeInitObjectPoolNodes/
+ *    MaybeResetActorManager/fn_800AD458/InitObjectPoolNodes/
  *    fn_800ABFE0/the 2 `->0xC` field reads; the `->0x44` field read
  *    (fn_80134D70's arg) and the `FindNearestNodeAndStoreResult` call's own 1st arg both
  *    re-read the raw global fresh in retail too, kept as literal
@@ -188,7 +188,7 @@ void MaybeInitLevelStateAttractMode(void) {
     /* Cache g_actorManager into a local, matching retail's own register
      * allocation: ground-truth disasm shows it read ONCE (into r28) right at
      * function entry and reused across MaybeResetActorManager/fn_800AD458/
-     * MaybeInitObjectPoolNodes/fn_800ABFE0/the 2 ->0xC field reads below,
+     * InitObjectPoolNodes/fn_800ABFE0/the 2 ->0xC field reads below,
      * while the 2 ->0x44 field reads (fn_80134D70's arg) and the
      * FindNearestNodeAndStoreResult call's own 1st arg re-read the raw global fresh - kept as
      * literal g_actorManager reads at those 3 sites, same shape as the
@@ -212,7 +212,7 @@ void MaybeInitLevelStateAttractMode(void) {
 
     SetDvdReadMode(1);
     fn_800AD458(actorManager, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], 1, (s32) fn_80095334);
-    MaybeInitObjectPoolNodes(actorManager, ctx + 0x1164, 0);
+    InitObjectPoolNodes(actorManager, ctx + 0x1164, 0);
 
     {
         /* 2 environment "zone" descriptor copies (3 words each) picked by

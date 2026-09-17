@@ -11,7 +11,7 @@
  * has the value, not the variable's address). 2 direct `bl` callers
  * found (0x80071710, 0x8009F634), neither yet identified.
  */
-void MaybeConditionalHeapFree(void *ptr) {
+void ConditionalHeapFree(void *ptr) {
     if (ptr != 0) {
         GameHeapFree(ptr);
     }

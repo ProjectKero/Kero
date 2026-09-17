@@ -86,7 +86,7 @@ extern f32 lbl_8029ED00;
  *    itself (`actorManager+0x70`) as a self-referencing list head, zeroes
  *    +0x8/+0x28, memsets the whole `actorManager+0x70` sub-struct to 0,
  *    then rebuilds it as a default full-viewport render/UI widget: sizes
- *    it from `MaybeGetViewportRect`'s width/height (both raw and scaled
+ *    it from `GetViewportRect`'s width/height (both raw and scaled
  *    by `lbl_8029ECF4`) via `fn_8012D4A0`, sets a default color
  *    (0x00FFFFFF, i.e. opaque white) via `fn_8012D48C`, resets a Vec3 via
  *    `fn_8012D284`, sets another Vec3 field to
@@ -162,7 +162,7 @@ void MaybeResetActorManager(void *actorManager) {
         sub = base->primaryWidget;
         memset(sub, 0, 0x3A0);
 
-        MaybeGetViewportRect(rect);
+        GetViewportRect(rect);
         fn_8012D4A0(sub, (s32) rect[2], (s32) rect[3],
             (s32) (rect[2] * lbl_8029ECF4), (s32) (rect[3] * lbl_8029ECF4), lbl_8029ECF0);
         fn_8012D48C(sub, 0, 0x00FFFFFF, lbl_8029ECF8, lbl_8029ECFC);

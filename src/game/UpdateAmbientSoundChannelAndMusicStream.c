@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/AmbientSoundChannelState.h"
-#include "game/MaybeAcquireSoundChannel.h"
-#include "game/MaybeReleaseSoundChannel.h"
+#include "game/AcquireSoundChannel.h"
+#include "game/ReleaseSoundChannel.h"
 #include "game/MaybeSetSoundChannelVolume.h"
 #include "game/MaybeUpdateMusicStreamState.h"
 
@@ -35,7 +35,7 @@ void UpdateAmbientSoundChannelAndMusicStream(s32 elapsed) {
     case 0:
         if (state->requestedChannelPlus1 != 0) {
             state->activeChannelPlus1 = state->requestedChannelPlus1;
-            MaybeAcquireSoundChannel(state->requestedChannelPlus1 - 1);
+            AcquireSoundChannel(state->requestedChannelPlus1 - 1);
             state->phase = 1;
         }
         break;
@@ -51,7 +51,7 @@ void UpdateAmbientSoundChannelAndMusicStream(s32 elapsed) {
             g_ambientSoundFadeTimer[0] -= 1;
             break;
         }
-        MaybeReleaseSoundChannel(state->activeChannelPlus1 - 1);
+        ReleaseSoundChannel(state->activeChannelPlus1 - 1);
         state->activeChannelPlus1 = 0;
         state->phase = 0;
         break;

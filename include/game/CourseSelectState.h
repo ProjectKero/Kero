@@ -120,7 +120,7 @@ typedef struct CourseSelectState {
         void *handle; /* freed via GameHeapFree if non-NULL, then cleared - Exit's own per-slot teardown loop */
         u32 unk4;     /* companion word, real meaning unconfirmed - never independently read in Init/Update/Exit */
     } iconSlots[5];   /* 0x1FC: 5 heap-allocated per-planet-icon handles (stride 8), all freed by Exit's own loop */
-    s32 field0x224;   /* 0x224: nonzero gates one of Update's draw-phase branches (BindTextTexture/MTRandomSmall/MaybeDrawTiledScrollBackground block) */
+    s32 field0x224;   /* 0x224: nonzero gates one of Update's draw-phase branches (BindTextTexture/MTRandomSmall/DrawTiledScrollBackground block) */
     u8 field0x228;    /* 0x228: also read by Init's own per-savedata-flag scan loop; 0 vs nonzero selects 2 different Update code paths */
     u8 field0x229;    /* 0x229: compared against 0/2 to pick DrawIndexedLevelBox's 2nd argument in Update */
     u8 pad22A[0x230 - 0x22A]; /* 0x22A: unconfirmed */
@@ -133,7 +133,7 @@ typedef struct CourseSelectState {
  * same as that sibling). */
 void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s32 stateIndex);
 void MaybeUpdateCourseSelectState(s32 elapsedFrames);
-void MaybeExitCourseSelectState(void);
+void ExitCourseSelectState(void);
 
 /* Real substep-0 handler (lbl_8016850C[3+0], was fn_800464E8) - the
  * confirmed "idle/browse" phase (see game/MaybeUpdateCourseSelectHintMenu.c's

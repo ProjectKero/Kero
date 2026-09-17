@@ -29,7 +29,7 @@
  * match - pointer vs s32 is the same 32-bit register value either
  * way). Only the RETURN type is a genuine, unfixable dual-prototype
  * mismatch (real return is u16) - same class as game/
- * ActorEventHandlerCluster_8002D488.c's MaybeGetActorSubStateFlagByte;
+ * ActorEventHandlerCluster_8002D488.c's GetActorSubStateFlagByte;
  * switching to u16 here regresses this function from 100% to 91.9%
  * fuzzy match (raw_bytes_match confirmed via report.json diff
  * before/after). */
@@ -282,10 +282,10 @@ void OpForwardTwoLookupsWithOffsetAndResult1(ActorEventRecord *record, void *sta
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target is game/AppendActorExtraDataIntArray0x22C.c's
- * MaybeAppendActorExtraDataIntArray0x22C, now landed true 100%.
+ * AppendActorExtraDataIntArray0x22C, now landed true 100%.
  */
 void OpForwardTwoValues28(ActorEventRecord *dest, s32 *stack) {
-    MaybeAppendActorExtraDataIntArray0x22C((void *) stack[-2], stack[-1]);
+    AppendActorExtraDataIntArray0x22C((void *) stack[-2], stack[-1]);
 }
 
 /**

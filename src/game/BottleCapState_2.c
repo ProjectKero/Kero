@@ -12,7 +12,7 @@ extern s32 lbl_8029C138;
  * @note Match: 100%
  *
  * Per-frame update for game state 15 (bocap) - sibling of
- * MaybeExitBottleCapState (game/BottleCapState.c). Same shape as
+ * ExitBottleCapState (game/BottleCapState.c). Same shape as
  * UpdatePicwickState/UpdateVsSetupState.
  */
 void UpdateBottleCapState(s32 arg) {

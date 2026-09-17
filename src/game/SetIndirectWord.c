@@ -7,7 +7,7 @@
  * @note Match: 100%
  *
  * Stores `arg1` into `*arg0`. Confirmed caller is
- * game/PicwickState.c's MaybeExitPicwickState, which passes
+ * game/PicwickState.c's ExitPicwickState, which passes
  * lbl_8029C068's own value as `arg0` (that global is declared `s32`
  * elsewhere in the project but is evidently used as a pointer-valued
  * handle here) and a 1-bit sound-mode flag as `arg1`.

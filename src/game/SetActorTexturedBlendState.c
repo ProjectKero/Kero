@@ -48,8 +48,8 @@ s32 MaybeSetActorTexturedBlendState(void *ctx) {
 
     BindTextTexture(-1);
     fn_80130614(0, *(s32 *) ((u8 *) ctx + 4));
-    MaybeSetChannelParams(0, 0xF, 0, 0, 0, 1);
-    MaybeSetChannelParams(2, 0xF, 0, 0, 0, 1);
+    SetChannelParams(0, 0xF, 0, 0, 0, 1);
+    SetChannelParams(2, 0xF, 0, 0, 0, 1);
     DisableTexCoordGen(0, 0, 4, 0x3C);
     SetTevOrder(0, 0, 0, 4);
     SetTexCoordGenCount(1);

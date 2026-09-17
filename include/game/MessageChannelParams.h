@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeSetChannelParams(s32 chan, u32 fieldMask, ...);
+void SetChannelParams(s32 chan, u32 fieldMask, ...);
 
 #endif

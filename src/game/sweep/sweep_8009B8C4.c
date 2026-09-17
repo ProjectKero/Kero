@@ -88,7 +88,7 @@ s32 MaybeGetConfigField0x30(void);
 s32 MaybeGetConfigField0x38(void);
 u32 MaybeGetConfigFieldRatio0x34Over0x3C(void);
 s32 CARDProbeEx(s32 channel, s32 *memSize, s32 *sectorSize);
-s32 MaybeGetLanguage(void);
+s32 GetLanguage(void);
 M2C_UNK MaybeStoreDualSlotValue(void *, s32);
 M2C_UNK fn_800BA768(void *);
 s32 AccessBitfieldFlagRecord(void *, s32 *);
@@ -141,7 +141,7 @@ s32 fn_8009B8C4(void *arg0) {
         }
         fn_800BA768(M2C_FIELD(arg0, void **, 0x10));
         MaybeStoreDualSlotValue(M2C_FIELD(arg0, void **, 0x10),
-                                 M2C_FIELD(lbl_80169B4C[MaybeGetLanguage()], s32 *, 8));
+                                 M2C_FIELD(lbl_80169B4C[GetLanguage()], s32 *, 8));
         temp_r5 = M2C_FIELD(arg0, void **, 0x10);
         temp_r4 = M2C_FIELD(temp_r5, u16 *, 0x20) & ~4;
         M2C_FIELD(temp_r5, u16 *, 0x20) = (u16) temp_r4;

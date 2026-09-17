@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeAccumulateOptionalFloat(f32 *arg0, f32 farg0);
+void AccumulateOptionalFloat(f32 *arg0, f32 farg0);
 
 #endif

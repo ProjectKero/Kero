@@ -8,7 +8,7 @@
  * If `*list` is non-NULL and its own state byte (+0x16) is 2 or 9,
  * sets flag bit 0x01000000 on its +0x10 field.
  */
-void MaybeCheckRenderSlotState(void **list) {
+void CheckRenderSlotState(void **list) {
     u8 *node = (u8 *) *list;
 
     if (node != NULL) {

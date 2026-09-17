@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 MaybeGetArrayElementField0xC(u8 *base, s32 index);
+s32 GetArrayElementField0xC(u8 *base, s32 index);
 
 #endif

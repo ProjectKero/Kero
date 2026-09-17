@@ -14,7 +14,7 @@ extern u8 lbl_80263DA8[0x10];
  * 0x7fff if lbl_80263DA8's own +0x2 byte is 0, else the clamped (to
  * +/-0x7fff) absolute difference between lbl_80263DA8's own +0xc and
  * +0x8 s32 fields. Same lbl_80263DA8 global as
- * MaybeResetConfigStateByte2 below. No caller found yet. Real
+ * ResetConfigStateByte2 below. No caller found yet. Real
  * signature has an s32 argument (see game/fn_8006E288.h) even though
  * this body never reads it.
  */
@@ -50,6 +50,6 @@ s32 fn_8006E288(s32 arg) {
  * Clears lbl_80263DA8[0]. Real signature has an s32 argument (see
  * game/ResetConfigStateByte2.h) even though this body never reads it.
  */
-void MaybeResetConfigStateByte2(s32 value) {
+void ResetConfigStateByte2(s32 value) {
     lbl_80263DA8[0] = 0;
 }

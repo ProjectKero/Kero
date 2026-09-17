@@ -31,7 +31,7 @@ extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no
 void MaybeExitSoundTestState(void) {
     extern void *lbl_8029C1A8;
 
-    MaybeSetAmbientSoundChannel(0, 0);
+    SetAmbientSoundChannel(0, 0);
 
     Thunk_800CC500();
 

@@ -12,7 +12,7 @@
  * No decompiled `bl` caller found yet. True 100%. Graduated out of the
  * sweep pile.
  */
-void MaybeSetActorFlag0x20000000AndClearExtraDataByte0x12(void *actor) {
+void SetActorFlag0x20000000AndClearExtraDataByte0x12(void *actor) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);
     *(s8 *) ((u8 *) extraData + 0x12) = 0;
     *(s32 *) ((u8 *) actor + 0x10) |= 0x20000000;

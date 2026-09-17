@@ -23,7 +23,7 @@ extern const f32 kConfigureSoundField18Default;
  * calls (retail does), not cached in a local (same "always re-fetch" tell
  * as game/RenderSlotLink.c, this time on a plain integer field).
  */
-void MaybeConfigureSoundSource(u32 enable) {
+void ConfigureSoundSource(u32 enable) {
     u8 *state = lbl_8029C0D8;
 
     SetSoundSourceEnableState(*(s32 *) (state + 0x13CC), enable);

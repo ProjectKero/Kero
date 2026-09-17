@@ -6,7 +6,7 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/MaybeReleaseObjectPoolNodes.h"
 #include "game/MaybeResetActorManager.h"
-#include "game/MaybeInitObjectPoolNodes.h"
+#include "game/InitObjectPoolNodes.h"
 #include "game/SwitchAnimChannel.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
@@ -43,7 +43,7 @@
  * `SetSyncDvdRead` - see game/DvdReadMode.c's own extern comment for the
  * confirmed polarity: this is NOT "sync mode", the old function names had
  * it backwards),
- * initializes a per-state object-node pool (`MaybeInitObjectPoolNodes`,
+ * initializes a per-state object-node pool (`InitObjectPoolNodes`,
  * paired with `MaybeExitShopState`'s own `MaybeReleaseObjectPoolNodes`
  * call at the SAME `ctx+0x334` offset - see that function's own header),
  * configures the state's own animation-channel substruct
@@ -220,7 +220,7 @@ void MaybeInitShopState(void) {
     ResetFontAtlases();
     SetDvdReadMode(1);
     fn_800AD458(actorManager, g_stateAssetTable + 8, 0, 0);
-    MaybeInitObjectPoolNodes(actorManager, (u8 *) ctx + 0x334, 2);
+    InitObjectPoolNodes(actorManager, (u8 *) ctx + 0x334, 2);
 
     renderCtx = M2C_FIELD(ctx, void **, 0x700);
     {
@@ -424,7 +424,7 @@ void MaybeInitShopState(void) {
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;
-    MaybeSetAmbientSoundChannel(0, 5);
+    SetAmbientSoundChannel(0, 5);
 }
 
 /**
@@ -433,13 +433,13 @@ void MaybeInitShopState(void) {
  * @note Match: 100%
  *
  * Exit handler for game state 5 (shop). Tears down the same pool node
- * (`ctx+0x334`) MaybeInitShopState's own MaybeInitObjectPoolNodes call
+ * (`ctx+0x334`) MaybeInitShopState's own InitObjectPoolNodes call
  * sets up, resets the actor manager, and frees the shared state block.
  */
 void MaybeExitShopState(void) {
     extern void *lbl_8029C0D0;
 
-    MaybeSetAmbientSoundChannel(0, 0);
+    SetAmbientSoundChannel(0, 0);
     ClearPadSlotFlags(1U);
     MaybeReleaseObjectPoolNodes(g_actorManager, (u8 *) lbl_8029C0D0 + 0x334);
     MaybeResetActorManager(g_actorManager);

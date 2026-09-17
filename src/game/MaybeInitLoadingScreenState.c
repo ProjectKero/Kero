@@ -12,7 +12,7 @@
 
 #include "game/LevelTransitionParams.h"
 
-extern void *lbl_8029C098; /* the Loading-screen state's own private blob pointer, size 0x8 per symbols.txt, see game/MaybeExitLoadingScreenState.c's own extern comment - this function's only write site */
+extern void *lbl_8029C098; /* the Loading-screen state's own private blob pointer, size 0x8 per symbols.txt, see game/ExitLoadingScreenState.c's own extern comment - this function's only write site */
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/fn_800BB260.h"
@@ -45,7 +45,7 @@ extern u8 g_frameTimeNeedsReset;
  * - and seeds its own byte 0 (HubItem.phase) to HUB_PHASE_ENTRY, the hub
  * dispatcher's real first phase (see include/game/HubTransition.h), then
  * stores it into lbl_8029C098 (this screen's own private blob pointer,
- * read by game/MaybeExitLoadingScreenState.c but with a completely
+ * read by game/ExitLoadingScreenState.c but with a completely
  * different real struct shape/size accessed there - only a handful of
  * its 0x500 bytes are used by either landed function so far).
  *

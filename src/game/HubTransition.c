@@ -5,7 +5,7 @@
 
 /* `g_hubTransitionHandlers` (.data:0x80166658, a 10-entry function-pointer
  * table found via a raw pointer scan of .data - NOT the language menu
- * despite `MaybeHubTransitionFirstBoot` calling `MaybeSetLanguageStringTables`
+ * despite `MaybeHubTransitionFirstBoot` calling `SetLanguageStringTables`
  * below) is the real per-item "phase" dispatcher for state 0's loading/hub
  * screen (see `MaybeUpdateLoadingScreenState`, .text:0x80024D28, not yet
  * ported to real C): each frame it reads a byte holding the current phase
@@ -205,7 +205,7 @@ s32 MaybeHubTransitionIdle(void) {
 s32 MaybeHubTransitionFirstBoot(void) {
     g_gameSettings.language = GAME_LANGUAGE_ENGLISH;
 
-    MaybeSetLanguageStringTables(GAME_LANGUAGE_ENGLISH);
+    SetLanguageStringTables(GAME_LANGUAGE_ENGLISH);
 
     return HUB_PHASE_ENTRY;
 }

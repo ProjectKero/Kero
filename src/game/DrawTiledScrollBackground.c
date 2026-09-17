@@ -28,7 +28,7 @@
  * are semantically inert but required to reproduce retail's exact
  * register allocation - do not remove them as dead code.
  */
-void MaybeDrawTiledScrollBackground(TexturedRect *uv, s16 depth, s32 span, s32 tileW, s32 tileH) {
+void DrawTiledScrollBackground(TexturedRect *uv, s16 depth, s32 span, s32 tileW, s32 tileH) {
     TexturedRect rect = *uv;
     s32 y0 = -(span % tileH);
     s32 x;
@@ -95,8 +95,8 @@ void MaybeDrawFullscreenGradientQuad(s32 colorTop, s32 colorBottom) {
     MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 1);
     MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
     MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
-    MaybeSetChannelParams(0, 9, 0, 1);
-    MaybeSetChannelParams(2, 9, 0, 1);
+    SetChannelParams(0, 9, 0, 1);
+    SetChannelParams(2, 9, 0, 1);
     SetTexCoordGenCount(0);
     SetTevOrder(0, 0xFF, 0xFF, 4);
     MaybeResetTevStage(0);

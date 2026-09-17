@@ -40,7 +40,7 @@ extern u8 lbl_80250130[];
  * `arg0->0xE` (a "screen kind" selector, 0-11) to pick which per-kind
  * caption text/glyph-position table entry (from `lbl_80250130`'s own
  * data blob) and localized string (`lbl_8016A328`/`lbl_80169E40`/
- * `lbl_8016A384`/`lbl_80169D30`, indexed by `MaybeGetLanguage`) to draw,
+ * `lbl_8016A384`/`lbl_80169D30`, indexed by `GetLanguage`) to draw,
  * then walks `arg0->0xC` player-name entries drawing each one's own
  * glyph text (`DrawTextGlyphs`) and, for kinds 3-9, an extra highlight
  * quad row gated by `g_currentSaveSlot`'s own +0xC0/+0xC4 bitmask
@@ -96,7 +96,7 @@ s32 DrawScoreboardMessageText(void *arg0, s32 arg1) {
         fn_800C06AC(0x7C, 0xB, 0x93, 4, 0x128, 0xB, 0x10B, 4);
         MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
         MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
-        DrawTextGlyphs(0x1E6173FF, (char *) lbl_8016A328[MaybeGetLanguage(0)], lbl_8029EE88, lbl_8029EE8C, lbl_8029EE90);
+        DrawTextGlyphs(0x1E6173FF, (char *) lbl_8016A328[GetLanguage(0)], lbl_8029EE88, lbl_8029EE8C, lbl_8029EE90);
         var_r24_2 = 0x4D;
         var_r25 = 0x38;
         break;
@@ -104,7 +104,7 @@ s32 DrawScoreboardMessageText(void *arg0, s32 arg1) {
         fn_800C06AC(3, 0xB, 0x1A, 4, 0x10D, 0xB, 0xF0, 4);
         MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
         MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
-        DrawTextGlyphs(0x1E6173FF, (char *) M2C_FIELD(lbl_80169E40[MaybeGetLanguage(0)], s32 *, 0xC), 0x12, lbl_8029EE8C, lbl_8029EE90);
+        DrawTextGlyphs(0x1E6173FF, (char *) M2C_FIELD(lbl_80169E40[GetLanguage(0)], s32 *, 0xC), 0x12, lbl_8029EE8C, lbl_8029EE90);
         var_r24_2 = 0x4D;
         var_r25 = 0x38;
         break;
@@ -112,7 +112,7 @@ s32 DrawScoreboardMessageText(void *arg0, s32 arg1) {
         fn_800C06AC(0xF, 0xB, 0x26, 4, 0x120, 0xB, 0x103, 4);
         MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
         MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
-        DrawTextGlyphs(0x1E6173FF, (char *) M2C_FIELD(lbl_80169E40[MaybeGetLanguage(0)], s32 *, 0x10), lbl_8029EE94, lbl_8029EE8C, lbl_8029EE90);
+        DrawTextGlyphs(0x1E6173FF, (char *) M2C_FIELD(lbl_80169E40[GetLanguage(0)], s32 *, 0x10), lbl_8029EE94, lbl_8029EE8C, lbl_8029EE90);
         var_r24_2 = 0x80;
         var_r25 = 0x38;
         break;
@@ -140,7 +140,7 @@ s32 DrawScoreboardMessageText(void *arg0, s32 arg1) {
         DrawQuadOffsetXY((TexturedRect *) (lbl_80250130 + 0x60 + 0x10), 1, 0x116, 0x2E);
         MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
         MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
-        DrawTextGlyphs(0x1E6173FF, (char *) lbl_8016A384[MaybeGetLanguage(0)], (f32) (*(s16 *) (lbl_80250130 + 0xAC + (MaybeGetLanguage(0) * 2)) + 0x80), lbl_8029EE8C, lbl_8029EE90);
+        DrawTextGlyphs(0x1E6173FF, (char *) lbl_8016A384[GetLanguage(0)], (f32) (*(s16 *) (lbl_80250130 + 0xAC + (GetLanguage(0) * 2)) + 0x80), lbl_8029EE8C, lbl_8029EE90);
         var_r24_2 = 0x1F;
         var_r25 = 0x30;
         break;

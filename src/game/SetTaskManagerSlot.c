@@ -9,7 +9,7 @@
  * indexed 0-7, set by MaybeSetTaskManagerSlot and read by
  * MaybeGetTaskManagerSlotId - a completely separate mechanism from the
  * manager's own variable-length pooled task array at +0x40 (count)/
- * +0x44+ (pointers), which MaybeFreeTaskFromPool below searches.
+ * +0x44+ (pointers), which FreeTaskFromPool below searches.
  * Modeled as an `s32[]` (word-indexed) rather than raw byte-offset
  * casts - the exact word indices below (+8, +16, +17) are +0x20/+0x40/
  * +0x44 divided by 4, chosen because it's what let MWCC's -O4 reproduce
@@ -105,7 +105,7 @@ s32 MaybeGetTaskManagerSlotId(s32 slot) {
  * the `if`. Sole `bl` caller found is 0x800B1D28, a still-unclaimed gap
  * right before game/InitRenderSlotFromTemplate.c's own object.
  */
-BOOL MaybeFreeTaskFromPool(void *task) {
+BOOL FreeTaskFromPool(void *task) {
     s32 *manager = (s32 *) lbl_8029C888;
     s32 count;
     s32 i;

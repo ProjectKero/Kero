@@ -4,11 +4,11 @@
 #include "game/sweep_800BC148.h"
 #include "game/fn_800BC53C.h"
 
-/* MaybeGetLanguage's real signature (s32 unused) - game/GetLanguage.h -
+/* GetLanguage's real signature (s32 unused) - game/GetLanguage.h -
  * takes one parameter it's confirmed (True 100%) to ignore entirely,
  * always returning g_gameSettings.language. This call site's own
  * compiled bytes call it with zero C-visible arguments; kept local. */
-extern s32 MaybeGetLanguage(void);
+extern s32 GetLanguage(void);
 #include "game/SaveSlotState.h"
 
 /* Real callees, all shared with the sibling `fn_800BC6D0`-based UI-widget
@@ -134,18 +134,18 @@ void *SetupHubTransitionHintWidget(u32 flags, s32 focusIndex, u32 extra) {
     case 5:
         boxX = 0xCC;
         boxY = 0xB4;
-        table = lbl_80169DC8[MaybeGetLanguage()];
+        table = lbl_80169DC8[GetLanguage()];
         lineCount = 2;
         *(s8 *) ((u8 *) node + 0xE) = 0;
         goto shared_loop;
     case 1:
-        table = lbl_80169DE0[MaybeGetLanguage()];
+        table = lbl_80169DE0[GetLanguage()];
         goto shared_b;
     case 2:
-        table = lbl_80169DF8[MaybeGetLanguage()];
+        table = lbl_80169DF8[GetLanguage()];
         goto shared_b;
     case 3:
-        table = lbl_80169DC8[MaybeGetLanguage()];
+        table = lbl_80169DC8[GetLanguage()];
 shared_b:
         boxX = 0xCC;
         *(s8 *) ((u8 *) node + 0xE) = 1;
@@ -155,17 +155,17 @@ shared_b:
     case 4:
         boxX = 0x98;
         boxY = 0xB4;
-        table = lbl_80169E10[MaybeGetLanguage()];
+        table = lbl_80169E10[GetLanguage()];
         lineCount = 2;
         *(s8 *) ((u8 *) node + 0xE) = 2;
         goto shared_loop;
     case 6:
-        table = lbl_80169E28[MaybeGetLanguage()];
+        table = lbl_80169E28[GetLanguage()];
         goto shared_b;
     case 7:
         boxX = 0x62;
         boxY = 0x7C;
-        table = lbl_80169E40[MaybeGetLanguage()];
+        table = lbl_80169E40[GetLanguage()];
         lineCount = 4;
         *(s8 *) ((u8 *) node + 0xE) = 3;
         recordCursor = 0;
@@ -182,7 +182,7 @@ shared_b:
     case 8:
         boxX = 0xAC;
         boxY = 0xA4;
-        table = lbl_80169E58[MaybeGetLanguage()];
+        table = lbl_80169E58[GetLanguage()];
         lineCount = 3;
         recordCursor = 0;
         *(s8 *) ((u8 *) node + 0xE) = 4;
@@ -296,7 +296,7 @@ shared_b:
         boxY = 0xD0;
         *(s8 *) ((u8 *) node + 0xE) = 0xA;
         lineCount = 1;
-        table = &lbl_80169F98[MaybeGetLanguage()];
+        table = &lbl_80169F98[GetLanguage()];
         recordCursor = 0;
         goto shared_loop;
     case 15:
@@ -312,7 +312,7 @@ shared_b:
         boxY = 0xD0;
         *(s8 *) ((u8 *) node + 0xE) = 0xB;
         lineCount = 1;
-        table = &lbl_80169FB0[MaybeGetLanguage()];
+        table = &lbl_80169FB0[GetLanguage()];
         recordCursor = 0;
         goto shared_loop;
     default:

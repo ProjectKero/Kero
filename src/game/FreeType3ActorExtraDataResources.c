@@ -34,7 +34,7 @@ typedef struct SpawnRanges {
  * extra-data buffer's (+0x74) own +0x34 resource pointer via
  * GameHeapFree if non-NULL, then zeroes it.
  */
-void MaybeFreeType3ActorExtraDataResources(void *actor) {
+void FreeType3ActorExtraDataResources(void *actor) {
     void *node = actor;
 
     do {

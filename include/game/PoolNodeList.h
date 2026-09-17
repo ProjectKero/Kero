@@ -11,7 +11,7 @@
  * SEPARATE `lwz r4, 0x0(r4)`): the global itself holds the ADDRESS of a
  * location whose contents are the real list-head pointer. That location
  * is `g_actorManager+0x10` (see game/InitActorManager.c, which sets it
- * via MaybeSetPoolNodeListHead), making this the head of the intrusive
+ * via SetPoolNodeListHead), making this the head of the intrusive
  * owner/next-sibling/child-head list (own fields at +0/+4/+8) of
  * currently-active, ownerless ("root") Actor objects - the same Actor
  * struct game/AllocActor.c allocates and links via LinkPoolNode below,
@@ -21,7 +21,7 @@
  * actor object itself"). */
 extern void **g_poolNodeListHead;
 
-void MaybeUnlinkPoolNode(void *node);
+void UnlinkPoolNode(void *node);
 void LinkPoolNode(void *owner, void *node);
 void MaybeReleasePoolNode(s32 unused, void *node);
 

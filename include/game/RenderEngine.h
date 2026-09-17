@@ -3,9 +3,9 @@
 
 #include <dolphin/types.h>
 
-void MaybeGetViewportRect(f32 *dst);
+void GetViewportRect(f32 *dst);
 
-void MaybeSetViewportRect(f32 *rect, s32 apply);
+void SetViewportRect(f32 *rect, s32 apply);
 void RenderEngine_init(void);
 
 #endif

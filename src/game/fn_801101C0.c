@@ -174,11 +174,11 @@
  *   (game/AdjustClampedFieldFromEvent.c, game/ActorEventVoiceHandlerCluster_
  *   8010D730.c's fn_8010E720) already call it as a bare expression
  *   statement, so they keep compiling unchanged - EXCEPT
- *   MaybeAdjustClampedFieldFromEvent itself, which retail's own tail
+ *   AdjustClampedFieldFromEvent itself, which retail's own tail
  *   disasm (0x8010D714-0x8010D72C: no `mr r3,...` between the `bl` and
  *   `blr`, r3 flows straight through as the return value) proves also
  *   returns fn_8010CFB8's own result - fixed there too (`u32
- *   MaybeAdjustClampedFieldFromEvent(...)` + `return fn_8010CFB8(ctx,
+ *   AdjustClampedFieldFromEvent(...)` + `return fn_8010CFB8(ctx,
  *   event);`), which this dispatcher's own case 0x18 depends on to
  *   capture `var_r30`. This is a pure tail-call return-register
  *   pass-through, so it doesn't change a single emitted instruction and
@@ -506,7 +506,7 @@ void fn_801101C0(void *ctx) {
             fn_8010E720(ctx, lbl_8029C640);
             break;
         case 0x18:
-            var_r30 = MaybeAdjustClampedFieldFromEvent(ctx, (u32 *) lbl_8029C640);
+            var_r30 = AdjustClampedFieldFromEvent(ctx, (u32 *) lbl_8029C640);
             break;
         case 0x19:
             M2C_FIELD(ctx, u16 *, 0x12C) = (u16) ((e0 >> 8U) & 0x7F);

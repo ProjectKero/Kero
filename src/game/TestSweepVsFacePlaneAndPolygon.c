@@ -51,7 +51,7 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  * Hand-transcribed directly from ground-truth disasm (tools/elfutil.py
  * disasm_dol against orig/GKREB2/sys/main.dol @ 0x800B30A0) as one
  * continuous asm{} sequence (established convention - see
- * game/ClipSegmentAgainstAabbPlanes.c/game/MaybeSegmentIntersect2D.c), since the real
+ * game/ClipSegmentAgainstAabbPlanes.c/game/SegmentIntersect2D.c), since the real
  * function is Gekko paired-single from top to bottom: both threshold
  * dot-products use the same 3-term ps_mul+ps_madd+ps_sum0 idiom as
  * ClipSegmentAgainstAabbPlanes.c's own sibling use of it (each posA/posB delta from vtx0

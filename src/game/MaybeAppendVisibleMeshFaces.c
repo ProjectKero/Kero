@@ -46,7 +46,7 @@ typedef struct FaceRecord {
  *
  * If the face survives (the clipped vertex count is still >= 3 once all
  * `planeCount` planes are applied, or immediately if `planeCount == 0`),
- * appends a NEW record to `outCtx` (via MaybeAppendIndexedElementArray,
+ * appends a NEW record to `outCtx` (via AppendIndexedElementArray,
  * matching the "kind word + that many 0x14-byte vertex records" shape
  * game/MaybeDrawActorMarkerGeometry.c's own doc comment already
  * documents for this same vertex-record-list convention) - but,
@@ -54,7 +54,7 @@ typedef struct FaceRecord {
  * into that record, not the clipped polygon's own vertices - the clip
  * loop is used purely as a boolean "is any part of this face visible"
  * test, discarding its actual clipped geometry. The `0x10`/`0x15`
- * literal element counts passed to MaybeAppendIndexedElementArray are
+ * literal element counts passed to AppendIndexedElementArray are
  * confirmed real immediates from disasm; their exact purpose (a fixed
  * batch-reservation size?) is not otherwise understood.
  *
@@ -129,7 +129,7 @@ void MaybeAppendVisibleMeshFaces(void *node, s32 planeCount, Plane *planes, void
                 }
 
                 if (n >= 3) {
-                    s32 *rec = (s32 *) MaybeAppendIndexedElementArray(outCtx, 0x10);
+                    s32 *rec = (s32 *) AppendIndexedElementArray(outCtx, 0x10);
 
                     if (rec != NULL) {
                         ClipVertex *out = (ClipVertex *) (rec + 1);
@@ -186,7 +186,7 @@ void MaybeAppendVisibleMeshFaces(void *node, s32 planeCount, Plane *planes, void
                 }
 
                 if (n >= 3) {
-                    s32 *rec = (s32 *) MaybeAppendIndexedElementArray(outCtx, 0x15);
+                    s32 *rec = (s32 *) AppendIndexedElementArray(outCtx, 0x15);
 
                     if (rec != NULL) {
                         ClipVertex *out = (ClipVertex *) (rec + 1);

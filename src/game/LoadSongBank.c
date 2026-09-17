@@ -47,7 +47,7 @@ void LoadSongBank(void) {
         u32 *offsets = (u32 *) buf;
 
         for (i = 0; i < 0x10; i++, table++) {
-            MaybeSetSongBankEntry(i, table->w0, table->w1, buf + offsets[i + 1]);
+            SetSongBankEntry(i, table->w0, table->w1, buf + offsets[i + 1]);
         }
     }
 

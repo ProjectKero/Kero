@@ -50,6 +50,6 @@ void MaybeBindTextRenderState(void) {
 
     BindTextTexture((s32) ctx->textureId);
 
-    MaybeSetChannelParams(0, 9, 0, 1);
-    MaybeSetChannelParams(2, 9, 0, 1);
+    SetChannelParams(0, 9, 0, 1);
+    SetChannelParams(2, 9, 0, 1);
 }

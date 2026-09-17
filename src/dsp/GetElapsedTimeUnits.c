@@ -19,6 +19,6 @@ extern u32 lbl_8029C71C;
  * an `f32` return type from a caller's later use; the function itself
  * is pure integer math returning microseconds.
  */
-u32 MaybeGetElapsedTimeUnits(void) {
+u32 GetElapsedTimeUnits(void) {
     return OSTicksToMicroseconds(OSGetTick() - lbl_8029C71C);
 }

@@ -38,7 +38,7 @@ extern PlanetNameRow lbl_8016977C[6]; /* 6 language rows, see that file's own wr
  * 1) ONE-TIME PHASE-ENTRY SETUP (state->phaseEntered == 0): opens a list-
  *    cursor widget (fn_800BB0F4(0x40, 0x140, 0xe, 5)) and looks up +
  *    stores this world's own localized name/description via
- *    MaybeGetLanguage() -> lbl_8016977C[language][currentWorldIndex] ->
+ *    GetLanguage() -> lbl_8016977C[language][currentWorldIndex] ->
  *    MaybeStoreDualSlotValue(cursorWidget, name) - the exact "pick a
  *    planet" name/description lookup this session's earlier investigation
  *    had already traced to this function (see
@@ -154,7 +154,7 @@ s32 MaybeUpdateCourseSelectSelection(CourseSelectState *state, PadSlot *pad, f32
             *(s32 *) ((u8 *) widget + 0x38) = -1;
             fn_800BAF34(widget, 0x12, 0x18);
 
-            lang = MaybeGetLanguage(0);
+            lang = GetLanguage(0);
             world = state->currentWorldIndex;
             MaybeStoreDualSlotValue(widget, (u32) lbl_8016977C[lang][world]);
         }
@@ -249,7 +249,7 @@ s32 MaybeUpdateCourseSelectSelection(CourseSelectState *state, PadSlot *pad, f32
                 state->currentWorldIndex = state->targetWorldIndex;
                 state->worldTransitionBlend = 0.0f;
 
-                lang = MaybeGetLanguage(0);
+                lang = GetLanguage(0);
                 MaybeStoreDualSlotValue(state->cursorWidget,
                     (u32) lbl_8016977C[lang][(u32) state->currentWorldIndex]);
             } else {
@@ -302,7 +302,7 @@ s32 MaybeUpdateCourseSelectSelection(CourseSelectState *state, PadSlot *pad, f32
                 state->currentWorldIndex = state->targetWorldIndex;
                 state->worldTransitionBlend = 0.0f;
 
-                lang = MaybeGetLanguage(0);
+                lang = GetLanguage(0);
                 MaybeStoreDualSlotValue(state->cursorWidget,
                     (u32) lbl_8016977C[lang][(u32) state->currentWorldIndex]);
             } else {

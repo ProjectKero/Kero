@@ -105,7 +105,7 @@ extern s32 fn_8012B7E4(void *actor, s32 kind, void *ref, f32 *out, s32 zero, voi
 extern void fn_80140D50(f32 *out, f32 *a, f32 *b);
 #include "game/fn_8001267C.h"
 #include "game/AddPlayerSlotFloatDelta.h"
-#include "game/MaybeIncrementStickyErrorCounter.h"
+#include "game/IncrementStickyErrorCounter.h"
 #include "game/UpdateGroundProbeMovementState.h"
 #include "game/UpdateHoleCompletionMovementState.h"
 #include "game/UpdateSwingCorridorMovementState.h"
@@ -658,7 +658,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
                 if (diff == 0x14) {
                     u8 state = *(u8 *) (obj + 0x7a);
                     if (state != 8 && state != 7 && *(f32 *) (self + 0x3c) < lbl_8029CB24) {
-                        MaybeIncrementStickyErrorCounter();
+                        IncrementStickyErrorCounter();
                     }
                 } else if (diff < 0x14) {
                     /* real disasm: goto's the SAME g_actorManager
@@ -669,7 +669,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
                 } else {
                     u8 state = *(u8 *) (obj + 0x7a);
                     if (state != 8 && state != 7 && *(f32 *) (self + 0x3c) < lbl_8029CB28) {
-                        MaybeIncrementStickyErrorCounter();
+                        IncrementStickyErrorCounter();
                     }
                 }
             } else if (diff < 0x1D) {

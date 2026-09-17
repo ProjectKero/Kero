@@ -10,7 +10,7 @@
 #include "game/RenderPipelineState.h"
 
 /* real global, size 0x1420 - shared render/message-channel state blob (see
- * kero_message_channel_params memory: also holds MaybeSetChannelParams'
+ * kero_message_channel_params memory: also holds SetChannelParams'
  * per-channel records far past the offsets used here). Layout confirmed by
  * this function's own disasm:
  *   0x140  void*  gpFifoBuffer          (GameHeapAlloc'd, 0x40000 bytes)
@@ -67,7 +67,7 @@ typedef struct ViewportWords {
  * Copies the 6-word viewport rect (viewportX and the 5 fields
  * immediately following it in RenderState) out to `dst`.
  */
-void MaybeGetViewportRect(f32 *dst) {
+void GetViewportRect(f32 *dst) {
     RenderState *rs = (RenderState *) lbl_8029A810;
 
     *(ViewportWords *) dst = *(ViewportWords *) &rs->viewportX;
@@ -82,7 +82,7 @@ void MaybeGetViewportRect(f32 *dst) {
  * `apply` is set, immediately applies it via GXSetViewport; otherwise
  * just marks the render state dirty (bit 0x20) for a later flush.
  */
-void MaybeSetViewportRect(f32 *rect, s32 apply) {
+void SetViewportRect(f32 *rect, s32 apply) {
     RenderState *rs = (RenderState *) lbl_8029A810;
 
     *(ViewportWords *) &rs->viewportX = *(ViewportWords *) rect;
@@ -132,7 +132,7 @@ void MaybeSetViewportRect(f32 *rect, s32 apply) {
  *   - REAL BUG: the clear-state guard compared rs->clearZValue against
  *     0x00FEFFFF but the assignment 3 lines below sets it to 0x00FFFFFF -
  *     the guard's constant was simply wrong; fixed to match.
- *   - Both viewport-rect writes call this file's own MaybeSetViewportRect
+ *   - Both viewport-rect writes call this file's own SetViewportRect
  *     (rather than duplicating its 6 field writes + GXSetViewport call
  *     inline) - matches real disasm exactly for the first occurrence.
  *
@@ -223,11 +223,11 @@ void RenderEngine_init(void) {
     VIConfigure(rm);
 
     /* Both viewport-rect writes below build a real stack rect[6] array and
-     * hand it to this file's own MaybeSetViewportRect (apply=GX_TRUE)
+     * hand it to this file's own SetViewportRect (apply=GX_TRUE)
      * rather than writing straight into RenderState's fields and
      * GXSetViewport's argument registers from freshly-computed values -
      * real disasm stages the 6 floats through stack slots and copies them
-     * into RenderState with plain word copies (see MaybeSetViewportRect's
+     * into RenderState with plain word copies (see SetViewportRect's
      * own comment), exactly like reading back a real rect[] array. */
     rect[0] = lbl_8029FDC0;
     rect[1] = lbl_8029FDC0;
@@ -235,7 +235,7 @@ void RenderEngine_init(void) {
     rect[3] = (f32) rm->xfbHeight;
     rect[4] = lbl_8029FDC0;
     rect[5] = lbl_8029FDC8;
-    MaybeSetViewportRect(rect, GX_TRUE);
+    SetViewportRect(rect, GX_TRUE);
 
     GXSetScissor(0, 0, rm->fbWidth, rm->efbHeight);
     GXGetYScaleFactor(rm->efbHeight, rm->xfbHeight);
@@ -253,7 +253,7 @@ void RenderEngine_init(void) {
         rect[3] = (f32) rm->xfbHeight;
         rect[4] = lbl_8029FDC0;
         rect[5] = lbl_8029FDC8;
-        MaybeSetViewportRect(rect, GX_TRUE);
+        SetViewportRect(rect, GX_TRUE);
         GXSetDispCopyYScale(lbl_8029FDC8);
     }
 
@@ -321,7 +321,7 @@ void RenderEngine_init(void) {
      * to black/far-Z defaults (clearMode=0x83 - bit7 "needs GXSetCopyClear
      * reapply" pending flag set, clearColor=0, clearZValue=0xFFFFFF) if
      * it isn't already at that combination - GXSetCopyClear itself is
-     * issued later by MaybeFinishFrameCopy once the pending flag is
+     * issued later by FinishFrameCopy once the pending flag is
      * seen, not here. */
     if ((rs->clearMode != 3) || (rs->clearColor != 0) ||
         ((s32) rs->clearZValue != 0x00FFFFFF)) {

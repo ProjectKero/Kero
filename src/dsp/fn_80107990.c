@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/fn_801087D0.h"
-#include "game/MaybeScaleU16ToInt.h"
+#include "game/ScaleU16ToInt.h"
 #include "game/TableSin.h"
 #include "dsp/fn_80113624.h"
 #include "dsp/fn_80113E44.h"
@@ -76,7 +76,7 @@ extern s64 lbl_8029C5E8; /* real 64-bit OSTime-shaped "current time" global - dt
  *    (+0x134/+0x138/+0x13C) when the returned key differs from the cached
  *    +0x132.
  *  - folds in fn_80113624's coarse/fine pitch-bend lookup (scaled through
- *    MaybeScaleU16ToInt for its fractional part) and fn_8011C804's final
+ *    ScaleU16ToInt for its fractional part) and fn_8011C804's final
  *    per-voice scale, then writes the resulting 16-bit value to +0x206 and
  *    forwards it to fn_8011DA08(arg0, value) and fn_801087D0(record, 0,
  *    0xF00) (a "commit pitch" notification, real 3-arg signature already
@@ -312,7 +312,7 @@ skipPortamento:
             s32 bend = fn_80113624((u8) (pitchLo >> 0x10), M2C_FIELD(obj, s32 *, 0x124)) << 0x10;
             if ((u16) pitchLo != 0) {
                 s32 bendLo = bend >> 0x10;
-                bend += (u16) pitchLo * (MaybeScaleU16ToInt((u16) bendLo) - bendLo);
+                bend += (u16) pitchLo * (ScaleU16ToInt((u16) bendLo) - bendLo);
             }
             {
                 s32 sum = M2C_FIELD(obj, s32 *, 0x1A4) + (M2C_FIELD(obj, s32 *, 0x1A0) + bend);

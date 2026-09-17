@@ -30,7 +30,7 @@ s32 Thunk_8009DB04(void) {
  * @note Size: 0x84
  *
  * Confirmed via ground-truth disasm - byte-identical shape to
- * game/ConfigureSoundSource.c's MaybeConfigureSoundSource (same 5-call
+ * game/ConfigureSoundSource.c's ConfigureSoundSource (same 5-call
  * SetSoundSourceField.../SetSoundSourceFontAtlasFields/
  * MaybeSetSoundSourceParams/fn_8008AE90 sequence, same call order,
  * different constants: 0xA here vs 0x12 there for
@@ -43,9 +43,9 @@ s32 Thunk_8009DB04(void) {
  * (game/SetActorResultFromGameStateThunk.c) associates with
  * GAME_STATE_SAVE_SCREEN. `base+0x1C` itself is deliberately re-read fresh
  * before each of the 7 calls below (not cached), matching retail and
- * the same "always re-fetch" tell MaybeConfigureSoundSource's own
+ * the same "always re-fetch" tell ConfigureSoundSource's own
  * comment documents for its sibling field. Unlike
- * MaybeConfigureSoundSource, this one does NOT set/clear an enable flag
+ * ConfigureSoundSource, this one does NOT set/clear an enable flag
  * afterward - just runs the one-shot setup. True 100%. Real name
  * unconfirmed beyond "movie state's own sound source init," not
  * independently verified against a screenshot/gameplay moment.

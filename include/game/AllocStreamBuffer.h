@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void *MaybeAllocStreamBuffer(void);
+void *AllocStreamBuffer(void);
 
 #endif

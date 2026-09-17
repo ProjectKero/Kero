@@ -138,11 +138,11 @@
       CONNECTING CODE found (both still undecompiled asm, not yet ported):
       `fn_80043EB4` (0x80043EB4, one of MaybeUpdateCourseSelectState's own
       per-frame substep handlers, `lbl_8016850C[12]` - see this file's own
-      "COURSE-SELECT" writeup below) reads `lbl_80169974[MaybeGetLanguage()]
+      "COURSE-SELECT" writeup below) reads `lbl_80169974[GetLanguage()]
       [charIndex]` per roster row to build on-screen tournament-bracket
       entries; `MaybeDrawScrollingNameBannerPair` (0x800A0318, already extern-declared and called
       from game/LevelStateUpdate.c's state-byte==8 draw case - see that
-      file's own comment) does the identical MaybeGetLanguage() ->
+      file's own comment) does the identical GetLanguage() ->
       lbl_80169974[lang][idx] lookup twice per call (2 different struct
       offsets/scroll-animation instances) and feeds each result into a
       scrolling-text draw call (0x8009a59c) - i.e. this draws an animated,
@@ -231,7 +231,7 @@
        defaultLangSlotPtr[4], each pointing at one of ~90 leaf structs
        (lbl_802530E8..lbl_80257240) holding 1786 char* fields - a
        course-id x language-id indexed NPC/opponent banter table, already
-       confirmed via MaybeCreateTextWindow (0x800CEC48). No raw string bytes
+       confirmed via CreateTextWindow (0x800CEC48). No raw string bytes
        live anywhere else in this 32-file span - every string-shaped
        reference here is an `extern u8 lbl_ADDR[]` pointing back into
        sweep_data_80143640.c, so no further un-flagged tables were found in
@@ -252,11 +252,11 @@
      - MaybeUpdateCourseSelectSelection (0x800451D4, size 0x6B8, one of those 12 substep
        handlers) is the real per-language planet name/description lookup -
        confirmed at 3 identical call sites (.text:0x452a8/0x45458/0x455fc):
-       reads the selected planet index, calls MaybeGetLanguage (0x8002391C),
+       reads the selected planet index, calls GetLanguage (0x8002391C),
        then indexes lbl_8016977C[language][planetIndex] and passes the
        result to MaybeStoreDualSlotValue (0x800BA818).
      - A second caller of the identical
-       MaybeGetLanguage -> lbl_8016977C[lang][idx] -> MaybeStoreDualSlotValue
+       GetLanguage -> lbl_8016977C[lang][idx] -> MaybeStoreDualSlotValue
        pattern exists in MaybeCharacterSelectPickPhase (0x80084370, size 0x620, 3 sites at
        .text:0x84418/0x84558/0x8466c). Its own caller table IS
        lbl_8029BD58 (GAME_STATE_CHARACTER_SELECT's own 2-entry phase-handler
@@ -5075,7 +5075,7 @@ char lbl_8014C990[16] =
     "\000\001\002\004\005\007\010\012\013\014\020\026\027\032\000\000";
 
 /* Real shape confirmed via fn_800A2114 (game/fn_800A2114.c): 6 (x,y) f32
-   pairs indexed by MaybeGetLanguage() (0-5); every pair's two floats are
+   pairs indexed by GetLanguage() (0-5); every pair's two floats are
    always identical (a per-language scalar default, not independently-
    varying data). Retyped from an opaque `char[48]` - every literal below
    round-trips (Python struct.pack) to the exact original big-endian bits. */

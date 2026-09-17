@@ -28,6 +28,6 @@ typedef struct WorkerThreadBlock {
 WorkerThreadBlock *MaybeCreateWorkerThread(s32 arg);
 s32 MaybeResumeWorkerThread(void *ctx);
 BOOL MaybeIsWorkerThreadRunning(WorkerThreadBlock *block);
-void MaybeDestroyWorkerThread(void *ctx);
+void DestroyWorkerThread(void *ctx);
 
 #endif

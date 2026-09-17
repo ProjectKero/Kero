@@ -49,7 +49,7 @@ typedef struct CardWorkerState {
     s32 freeBlockCount;         /* +0x38: transient CARDFreeBlocks() block-count out-param */
     u32 sectorSize;               /* +0x3c: transient CARDGetSectorSize() out-param (MOUNT job only) */
     u32 xferred;                   /* +0x40: cached CARDControl.xferred byte-transfer counter (see
-                                     * game/GetCardXferred.c's MaybeGetCardXferred) for progress UI */
+                                     * game/GetCardXferred.c's GetCardXferred) for progress UI */
     s32 jobSize;                    /* +0x44: written before dispatch - CARD_WORKAREA_SIZE for MOUNT/FORMAT,
                                       * a fixed 0x4000 for DELETE, or the real CARDStat.length/file length for
                                       * a READ job. Exact unifying meaning (a scratch-buffer-size hint vs. a

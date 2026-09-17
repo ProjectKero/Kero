@@ -13,7 +13,7 @@
  * cross-checked/named against every other real consumer: bgmVolume/
  * seVolume (game/fn_800CDDE4.c/fn_800CDDA4.c), soundMode (game/
  * SoundModeByte.c's GetSoundModeByte/SetSoundModeByte), songTable
- * (game/SongBankTable.c/MaybeAcquireSoundChannel.c, see
+ * (game/SongBankTable.c/AcquireSoundChannel.c, see
  * include/game/SongBank.h for the SongBankEntry table itself).
  * Everything else is unconfirmed padding. */
 typedef struct SoundBankState {

@@ -11,7 +11,7 @@
 #include "game/FloatSplitUtil.h"
 #include "game/GetLanguage.h"
 #include "game/TickChampionActorManagerFrame.h"
-#include "game/MaybeTickChannelApproachValues.h"
+#include "game/TickChannelApproachValues.h"
 #include "game/fn_800BB594.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/CallPerEligiblePlayerSlot.h"
@@ -102,7 +102,7 @@ s32 fn_800062DC(void *ctx_, PadSlot *pad, f32 dt) {
 }
 
 /* Real, shared "message pending" tail helper - confirmed via ground-truth
- * disasm (0x8000623C, size 0xA0). Calls `MaybeGetLanguage` (2nd arg dead,
+ * disasm (0x8000623C, size 0xA0). Calls `GetLanguage` (2nd arg dead,
  * matching that function's own already-confirmed "ignores its argument"
  * signature - see game/GetLanguage.c), then - if the "message shown" flag
  * (`ctx[0x8619]`) is clear and the active player's own record has bit
@@ -128,7 +128,7 @@ void fn_8000623C(void *ctx_, PadSlot *activePad) {
 
     u8 *ctx = (u8 *) ctx_;
 
-    MaybeGetLanguage(0);
+    GetLanguage(0);
 
     if (ctx[0x8619] == 0 && (activePad->trg & 0x1000)) {
         ctx[0x8618] = 0;
@@ -211,7 +211,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  *    unconfirmed (kept as a raw ramp, no guessed semantic name).
  *
  * The live-gameplay tick (per-level timer at `ctx+0x384`, "state 6"
- * countdown at `ctx+0x778`/`ctx+0x8604`, `MaybeTickChannelApproachValues`,
+ * countdown at `ctx+0x778`/`ctx+0x8604`, `TickChannelApproachValues`,
  * `fn_800BB594`/`UpdateActivePadTriggerPopupRecords` fed pad slot 0's own `trg` directly - NOT an
  * OR across every active player like Champion's own equivalent block -,
  * and the shadow-quantization `MaybeSplitFloatToInt` call) is otherwise
@@ -344,7 +344,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 UpdateActorEventRecords();
             }
 
-            MaybeTickChannelApproachValues(ctx + 0x808, lbl_8029E9D4);
+            TickChannelApproachValues(ctx + 0x808, lbl_8029E9D4);
             {
                 s32 trg0 = (*(PadSlot **) (ctx + 0x2BC))->trg;
                 fn_800BB594(trg0, lbl_8029E9D4);
@@ -355,7 +355,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         }
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029E9D4);
-        MaybeAccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), lbl_8029E9D4);
+        AccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), lbl_8029E9D4);
         CallPerEligiblePlayerSlot(ctx, (s32) g_actorManager);
         fn_8013F894((void *) lbl_8029C068, lbl_8029E9D4);
 
@@ -476,7 +476,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     }
 
     fn_8000759C(ctx, (s32) g_actorManager);
-    MaybeSetTextRenderState();
+    SetTextRenderState();
     fn_8000E3A4(ctx);
     DrawLevelTickQuad();
     fn_8006DEA4();
@@ -486,7 +486,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
     if (ctx[0] == 7) {
         DrawAttractModeThrowMarkerBoard(ctx + 0x808);
-        MaybeSetTextRenderState();
+        SetTextRenderState();
     }
 
     fn_800BB32C();
@@ -510,6 +510,6 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         }
     }
 
-    MaybeRestoreRenderState();
-    MaybeFinishFrameCopy();
+    RestoreRenderState();
+    FinishFrameCopy();
 }

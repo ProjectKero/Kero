@@ -95,7 +95,7 @@ void MaybeUpdateSlideshowState(s32 elapsedFrames) {
 
     if (!g_frameUpdateSuspended) {
         MaybeResetTextWindows();
-        MaybeSetTextRenderState();
+        SetTextRenderState();
 
         if (*(u8 *) blob == 2 || *(u8 *) blob == 3) {
             if (*(void **) ((u8 *) blob + 0x18) != NULL) {
@@ -115,8 +115,8 @@ void MaybeUpdateSlideshowState(s32 elapsedFrames) {
             fn_8013F0F0((u8 *) &g_fadeState);
         }
 
-        MaybeRestoreRenderState();
-        MaybeFinishFrameCopy();
+        RestoreRenderState();
+        FinishFrameCopy();
 
         if (*(void **) ((u8 *) blob + 0x18) != NULL) {
             Thunk_800BEC64();

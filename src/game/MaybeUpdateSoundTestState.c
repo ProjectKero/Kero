@@ -28,7 +28,7 @@ extern char *lbl_80250F88[]; /* real VOX name table, 4-byte-stride array of stri
  * game/MaybeUpdateSoundTestSelection.c) unconditionally, then - unless
  * frame updates are globally suspended (g_frameUpdateSuspended) - draws
  * the menu chrome
- * (MaybeResetTextWindows/MaybeSetTextRenderState/
+ * (MaybeResetTextWindows/SetTextRenderState/
  * MaybeDrawFullscreenGradientQuad with 2 packed ARGB constants) and, based
  * on soundTestState's own category byte (+0x18: 0=SFX tab, 1=VOX tab),
  * looks up a name string from one of 2 parallel tables (real
@@ -37,7 +37,7 @@ extern char *lbl_80250F88[]; /* real VOX name table, 4-byte-stride array of stri
  * draws the shared g_screenFadeOverlay/g_fadeState fade overlays
  * (same dirty-byte-gated pattern this project's own already-landed
  * DrawScreenFadeOverlay establishes) and calls
- * MaybeRestoreRenderState/MaybeFinishFrameCopy.
+ * RestoreRenderState/FinishFrameCopy.
  *
  * NonMatching: every confirmed-named callee/global/branch matches disasm
  * exactly; the 2 name tables' real full extent/element type aren't
@@ -51,7 +51,7 @@ void MaybeUpdateSoundTestState(s32 elapsedFrames) {
 
     if (!g_frameUpdateSuspended) {
         MaybeResetTextWindows();
-        MaybeSetTextRenderState();
+        SetTextRenderState();
         MaybeDrawFullscreenGradientQuad(0x32645AFF, 0x1E5046FF);
 
         if (*((u8 *) soundTestState + 0x18) == 0) {
@@ -78,6 +78,6 @@ void MaybeUpdateSoundTestState(s32 elapsedFrames) {
         fn_8013F0F0((u8 *) &g_fadeState);
     }
 
-    MaybeRestoreRenderState();
-    MaybeFinishFrameCopy();
+    RestoreRenderState();
+    FinishFrameCopy();
 }

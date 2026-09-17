@@ -27,7 +27,7 @@ void SetActorSubStateAnglesAt0x44(void *ctx, f32 pitchDeg, f32 value, f32 yawDeg
  * Sets actor's extra-data buffer (+0x74)'s own +0x3C field to
  * `horizontalSpeed` and +0x40 to `-verticalSpeed * kDegToRad2`.
  */
-void MaybeSetProjectileVelocity(void *actor, f32 horizontalSpeed, f32 verticalSpeed) {
+void SetProjectileVelocity(void *actor, f32 horizontalSpeed, f32 verticalSpeed) {
     f32 scaledVerticalSpeed = kDegToRad2 * -verticalSpeed;
     void *extraData = *(void **) ((u8 *) actor + 0x74);
 

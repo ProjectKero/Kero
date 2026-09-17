@@ -39,7 +39,7 @@ static inline void *NextElem(void **arr, s32 idx) {
  * unusual, quicksort variant, not an artifact of decompilation.
  *
  * Called 3 times from fn_80115EC0 on the same per-voice/per-task array
- * `MaybeIntegrateDspParamDeltas`/`MaybeQuantizeDspAccumulatorStep` also
+ * `MaybeIntegrateDspParamDeltas`/`QuantizeDspAccumulatorStep` also
  * touch - almost certainly sorting active DSP voices/tasks by some
  * priority/deadline value at +0x1C before building the DSP command
  * buffer. Real struct/field names not confirmed, hence the Maybe prefix

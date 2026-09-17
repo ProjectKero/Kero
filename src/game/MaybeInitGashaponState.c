@@ -8,7 +8,7 @@
 #include "game/game.h"
 #include "game/fn_800AD458.h"
 #include "game/fn_800ABFE0.h"
-#include "game/MaybeInitObjectPoolNodes.h"
+#include "game/InitObjectPoolNodes.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/GetMessageTexCacheSlot.h"
 #include "game/SetVec3.h"
@@ -77,7 +77,7 @@ extern f32 lbl_8029E0DC;
  * documentation, matching this project's established honest-first-cut
  * convention (see e.g. game/ShopState.c's own MaybeInitShopState).
  *
- * `MaybeInitObjectPoolNodes(g_actorManager, state + 0x400, 3)` pairs with
+ * `InitObjectPoolNodes(g_actorManager, state + 0x400, 3)` pairs with
  * MaybeExitGashaponState's own `MaybeReleaseObjectPoolNodes(g_actorManager,
  * state + 0x400)` call - CONFIRMED exact +0x400 offset match, same
  * "Init pairs with Exit" convention game/ShopState.c's own comment
@@ -134,7 +134,7 @@ extern f32 lbl_8029E0DC;
  * project's established `aligned(16)` local-array technique). Sets
  * `g_screenFadeOverlay.flags |= 1` and calls `SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1)`,
  * clears `g_fadeState[0]`, and finally
- * `MaybeSetAmbientSoundChannel(0, 5)` (game/MaybeExitGashaponState.c's
+ * `SetAmbientSoundChannel(0, 5)` (game/MaybeExitGashaponState.c's
  * own already-confirmed 2-arg signature).
  *
  * NonMatching, 68% match (65/202 real instruction mismatches per
@@ -212,7 +212,7 @@ void MaybeInitGashaponState(void) {
         *flagsField |= 0xC0000000;
     }
 
-    MaybeInitObjectPoolNodes(actorManager, state + 0x400, 3);
+    InitObjectPoolNodes(actorManager, state + 0x400, 3);
     ConfigurePadRepeatState(1, 0xF, 8, 4);
 
     if (lbl_80262AD8[0] != 0) {
@@ -285,5 +285,5 @@ void MaybeInitGashaponState(void) {
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;
 
-    MaybeSetAmbientSoundChannel(0, 5);
+    SetAmbientSoundChannel(0, 5);
 }

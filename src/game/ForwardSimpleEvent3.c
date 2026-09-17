@@ -14,6 +14,6 @@
  * (r6, this function's 4th arg) becomes fn_8011F6AC's 2nd arg. Not
  * independently byte-diffed against retail yet.
  */
-void MaybeForwardSimpleEvent3(void *passthrough, void *unused1, void *unused2, s32 a) {
+void ForwardSimpleEvent3(void *passthrough, void *unused1, void *unused2, s32 a) {
     fn_8011F6AC(passthrough, a);
 }

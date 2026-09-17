@@ -8,7 +8,7 @@
  *
  * Requests a transition to game state 8 (Gashapon capsule-toy
  * minigame, per [[kero_mainloop_exoskeleton]] memory). Byte-identical
- * shape to MaybeRequestBottleCapTransition
+ * shape to RequestBottleCapTransition
  * (game/RequestBottleCapTransition.c).
  */
 void MaybeRequestGashaponTransition(void) {

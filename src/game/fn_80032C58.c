@@ -8,7 +8,7 @@ extern const f32 kZeroDuration;
  * @note Size: 0x48
  * @note Match: 82.22%
  *
- * Same `ctx+0x74` pattern as game/MaybeResetActorSubStateAt0x10.c's own
+ * Same `ctx+0x74` pattern as game/ResetActorSubStateAt0x10.c's own
  * sibling MaybeSetRenderSlotFlags2 (called right before this at this
  * function's own sole call site): ORs `a` into a u16 at `sub+0x2E`; if
  * bit 0 of `a` is set, also resets `sub+0x10`'s own record - `+0x0`

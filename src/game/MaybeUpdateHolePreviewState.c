@@ -96,7 +96,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
 
         if (g_frameUpdateSuspended == 0) {
             MaybeResetTextWindows();
-            MaybeSetTextRenderState();
+            SetTextRenderState();
             MaybeDrawFullscreenGradientQuad(0xA1D8E1FF, 0x33A5CBFF);
             DrawHolePreviewModeSelector(state);
 
@@ -147,8 +147,8 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
                 fn_8013F0F0();
             }
 
-            MaybeRestoreRenderState();
-            MaybeFinishFrameCopy();
+            RestoreRenderState();
+            FinishFrameCopy();
         }
     } else {
         for (tick = 0; tick < elapsedFrames; tick++) {
@@ -159,15 +159,15 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
         }
 
         MaybeResetTextWindows();
-        MaybeSetTextRenderState();
+        SetTextRenderState();
         if (state->frameCopyPendingPtr != 0) {
             fn_800BEC88();
         }
         if (state->needsInitTextRenderState != 0) {
             MaybeInitTextRenderState((s32 *) state->needsInitTextRenderState);
         }
-        MaybeRestoreRenderState();
-        MaybeFinishFrameCopy();
+        RestoreRenderState();
+        FinishFrameCopy();
         if (state->frameCopyPendingPtr != 0) {
             Thunk_800BEC64(state->frameCopyPendingPtr);
         }

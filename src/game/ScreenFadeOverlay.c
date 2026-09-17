@@ -63,11 +63,11 @@ extern f32 fn_80140A30(f32 x);
  * Calls the newly-landed LerpScreenFadeOverlay(dst, overlay+0x10,
  * overlay+0x20, t) to get a lerped RGBA color (overlay+0x10/+0x20 are the
  * start/end color endpoints - see SetScreenFadeOverlayThresholds.c),
- * and MaybeGetViewportRect to get the current viewport rect. Sets a fixed
+ * and GetViewportRect to get the current viewport rect. Sets a fixed
  * unlit/no-cull/1-stage-TEV render state (BindTextTexture(-1) to unbind
  * any texture, a stray `fn_80130614(0, -1)` whose u16 result is unused,
  * then a long already-named SetRenderOption/MaybeSetSlotOption/
- * MaybeSetChannelParams/SetTevOrder/SetTexCoordGenCount/
+ * SetChannelParams/SetTevOrder/SetTexCoordGenCount/
  * MaybeResetTevStage/MaybeSetTevStageParam/MaybeFlushChannelState chain -
  * every callee here is already independently named/confirmed). Quantizes
  * the lerped color to bytes via this project's own established GQR2/
@@ -118,7 +118,7 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
     }
 
     LerpScreenFadeOverlay(lerpedColor, (f32 *) &overlay->colorStart, (f32 *) &overlay->colorEnd, t);
-    MaybeGetViewportRect(viewportRect);
+    GetViewportRect(viewportRect);
 
     BindTextTexture(-1);
     (void) fn_80130614(0, -1);
@@ -133,8 +133,8 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
     MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
     MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
 
-    MaybeSetChannelParams(0, 0xf, 0, 0, 0, 1);
-    MaybeSetChannelParams(2, 0xf, 0, 0, 0, 1);
+    SetChannelParams(0, 0xf, 0, 0, 0, 1);
+    SetChannelParams(2, 0xf, 0, 0, 0, 1);
 
     SetTevOrder(0, 0xff, 0xff, 4);
     SetTexCoordGenCount(0);

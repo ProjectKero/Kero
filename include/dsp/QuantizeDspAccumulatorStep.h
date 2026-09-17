@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeQuantizeDspAccumulatorStep(s32 *oldValueOut, s16 *stepOut, s32 *accum);
+void QuantizeDspAccumulatorStep(s32 *oldValueOut, s16 *stepOut, s32 *accum);
 
 #endif

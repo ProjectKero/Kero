@@ -14,7 +14,7 @@
 /* real 1st param is f32* (game/AccumulateOptionalFloat.c) - kept local
  * s32 since matching the real header's type changes this already-
  * matched function's generated code. */
-extern void MaybeAccumulateOptionalFloat(s32 a, f32 dt);
+extern void AccumulateOptionalFloat(s32 a, f32 dt);
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/DrawDebugHighlightRect.h"
 #include "game/DrawFormattedLevelMessage.h"
@@ -25,7 +25,7 @@ extern void MaybeAccumulateOptionalFloat(s32 a, f32 dt);
 #include "game/DrawChampionTrailMarkerDecal.h"
 #include "game/fn_80062460.h"
 #include "game/DrawLevelTickQuad.h"
-#include "game/MaybeTickChannelApproachValues.h"
+#include "game/TickChannelApproachValues.h"
 #include "game/AccumulateLevelTickAndCStickDelta.h"
 #include "game/DrawAttractModeThrowMarkerBoard.h"
 #include "game/fn_8006CB7C.h"
@@ -133,7 +133,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * (`ctx+0x384`, decremented by `lbl_8029C9A4` with a `>= 0` floor-then-
  * "add back a tick" idiom when a 0x40000000 flag is set), a "state 6"
  * countdown at `ctx+0x778`/`ctx+0x8604` capped by `lbl_8029C90C`,
- * `TickChampionActorManagerFrame`/`MaybeTickChannelApproachValues`/`CallPerEligiblePlayerSlot` (actor-manager per-frame
+ * `TickChampionActorManagerFrame`/`TickChannelApproachValues`/`CallPerEligiblePlayerSlot` (actor-manager per-frame
  * ticks), a shadow-length-style computation via
  * `MaybeSplitFloatToInt` (real confirmed 2-arg signature - m2c's guessed
  * 3rd argument was a live-but-unused register from the preceding float
@@ -145,7 +145,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * still-unnamed `UpdateActivePadTriggerPopupRecords(flags, dt)`.
  *
  * When a message IS pending (`ctx+0x8618 != 0`), runs a lighter variant
- * of that same flag-OR + `UpdateActivePadTriggerPopupRecords` call, then calls `MaybeGetLanguage`
+ * of that same flag-OR + `UpdateActivePadTriggerPopupRecords` call, then calls `GetLanguage`
  * (return value unused - matches the identical "dead return, side effect
  * only" pattern documented on `src/game/DiscErrorMessage.c`) and, if the
  * active player's record has bit 0x1000 set in its own `+8` word and the
@@ -165,7 +165,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * per-player draw loop plus an on-screen "trail" quantization block).
  *
  * `MaybeDrawScrollingNameBannerPair` itself (investigated 2026-09-05, still raw asm) is a
- * Champion-mode name-banner drawer: it calls MaybeGetLanguage() and indexes
+ * Champion-mode name-banner drawer: it calls GetLanguage() and indexes
  * the real NPC/rival roster table `lbl_80169974[lang][idx]` (see
  * game/sweep_data/sweep_data_801696EC.c's own comment there for the full
  * roster-content writeup) TWICE per call at 2 different struct-relative
@@ -188,8 +188,8 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * in this function, presumably preconfigured elsewhere) into 4 packed
  * bytes read back as one `s32` and passed to `DrawChampionTrailMarkerDecal` (else -1 is
  * passed when `ctx+0x450` isn't past 0). The viewport/camera-billboard
- * glue (`MaybeGetViewportRect`/`fn_80131F4C`/`fn_8014257C`/`TransformPoint`/
- * `DrawDebugHighlightRect`/`fn_80128568`/`MaybeSetViewportRect`) is real-call-order
+ * glue (`GetViewportRect`/`fn_80131F4C`/`fn_8014257C`/`TransformPoint`/
+ * `DrawDebugHighlightRect`/`fn_80128568`/`SetViewportRect`) is real-call-order
  * confirmed but its exact geometric purpose (a camera-relative UI
  * billboard rect, going by the actor-manager `+0xC`/`+0x4C` fields it
  * reads) is not. Of that group, `fn_8014257C` is now confirmed (via real
@@ -206,7 +206,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * (`DrawScreenFadeOverlay`), and - if a "result pending" flag (`ctx+0x8618`) is
  * set - formatting the pending message via `DrawFormattedLevelMessage`/`DrawIndexedLevelBox`
  * (both still-unnamed, real argument shapes confirmed via disasm) before
- * `MaybeRestoreRenderState`/`MaybeFinishFrameCopy` close the frame.
+ * `RestoreRenderState`/`FinishFrameCopy` close the frame.
  *
  * NonMatching, verified via `tools/elfutil.py rawdiff` (obj/ retail vs
  * src/ ours): 549 real word-level differences (re-measured 2026-09-05 -
@@ -312,7 +312,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
                     }
 
                     TickChampionActorManagerFrame((s32) g_actorManager, lbl_8029C9A0);
-                    MaybeTickChannelApproachValues(ctx + 0x808, lbl_8029C9A0);
+                    TickChannelApproachValues(ctx + 0x808, lbl_8029C9A0);
                     CallPerEligiblePlayerSlot(ctx, (s32) g_actorManager);
 
                     {
@@ -376,9 +376,9 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
             /* Real disasm passes `activeSlot * 4` here, not `activeSlot`
              * itself (the same register holding the +0x2BC byte offset
              * computed just above) - functionally identical either way
-             * since MaybeGetLanguage ignores its argument entirely
+             * since GetLanguage ignores its argument entirely
              * (see game/GetLanguage.c), kept faithful to the raw bytes. */
-            MaybeGetLanguage((s32) activeSlot * 4);
+            GetLanguage((s32) activeSlot * 4);
 
             if (ctx[0x8619] == 0 && (*(s32 *) ((u8 *) activeRecord + 8) & 0x1000)) {
                 extern void Nop_800CD024(s32 a);  /* real body (game/ForwardVoidCallToGetSoundModeByte.c)
@@ -394,7 +394,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
         }
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029C9A0);
-        MaybeAccumulateOptionalFloat(*(s32 *) (ctx + 0x85F4), lbl_8029C9A0);
+        AccumulateOptionalFloat(*(s32 *) (ctx + 0x85F4), lbl_8029C9A0);
         fn_8013F894((void *) lbl_8029C068, lbl_8029C9A0);
     }
 
@@ -413,10 +413,10 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
         MaybeResetTextWindows();
 
         if (ctx[0] == 8) {
-            MaybeSetTextRenderState();
+            SetTextRenderState();
             MaybeDrawScrollingNameBannerPair(ctx);
         } else if (ctx[0] == 9) {
-            MaybeSetTextRenderState();
+            SetTextRenderState();
             MaybeDrawBoundTextureQuad(ctx);
         } else {
             PlayerRecord *player;
@@ -526,7 +526,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
                 if (cameraTarget != NULL && *(f32 *) (ctx + 0x2F4) >= lbl_8029C8C4) {
                     /* savedViewport/billboardViewport are real 6-float rects
                      * {x, y, width, height, nearZ, farZ} - the same field
-                     * order MaybeGetViewportRect/MaybeSetViewportRect
+                     * order GetViewportRect/SetViewportRect
                      * themselves use (confirmed in game/RenderEngine.c: they
                      * mirror a RenderState's own viewportX/Y/Width/Height/
                      * Near/Far fields 1:1 and pass them straight through to
@@ -561,7 +561,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
                     void *actorObj;
 
                     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-                    MaybeGetViewportRect(savedViewport);
+                    GetViewportRect(savedViewport);
                     fn_80131F4C(1, cameraMtx);
                     fn_8014257C(invCameraMtx, cameraMtx);
 
@@ -584,14 +584,14 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
                     DrawDebugHighlightRect(savedViewport, actorObj, savedViewport[3], savedViewport[2], lbl_8029C8F8, lbl_8029C8D8,
                         lbl_8029C8F8 + lbl_8029C8FC, lbl_8029C8D8 + lbl_8029C8FC,
                         *(f32 *) ((u8 *) actorObj + 0x16C));
-                    MaybeSetViewportRect(billboardViewport, 0);
+                    SetViewportRect(billboardViewport, 0);
                     fn_80128568(g_actorManager->primaryWidget, cameraTarget,
                         (s32) g_actorManager->shapeTable, 0);
-                    MaybeSetViewportRect(savedViewport, 0);
+                    SetViewportRect(savedViewport, 0);
                 }
             }
 
-            MaybeSetTextRenderState();
+            SetTextRenderState();
             fn_8000E3A4(ctx);
             DrawLevelTickQuad();
             fn_8006DEA4();
@@ -625,7 +625,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
             }
         }
 
-        MaybeRestoreRenderState();
-        MaybeFinishFrameCopy();
+        RestoreRenderState();
+        FinishFrameCopy();
     }
 }

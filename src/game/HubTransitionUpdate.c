@@ -477,7 +477,7 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  * never actually reachable via a real `bl` in retail - the raw bytes show
  * the switch's own `cmplwi/bgt/jumptable/mtctr/bctr` dispatch sequence
  * sitting directly in THIS function's own instruction stream, immediately
- * after the MaybeSetTextRenderState call below. So the switch is inlined
+ * after the SetTextRenderState call below. So the switch is inlined
  * here by hand instead, matching retail's real shape; phases 1/6/7 (and 9,
  * out of this table's own range) draw nothing - no jumptable entry does
  * anything but fall straight through to the shared tail below.
@@ -744,7 +744,7 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
     }
 
     MaybeResetTextWindows();
-    MaybeSetTextRenderState();
+    SetTextRenderState();
 
     phase = item->phase;
     switch (phase) {
@@ -795,8 +795,8 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
         fn_8013F0F0();
     }
 
-    MaybeRestoreRenderState();
-    MaybeFinishFrameCopy();
+    RestoreRenderState();
+    FinishFrameCopy();
 
     if (item->frameCopyPending != 0) {
         Thunk_800BEC64(&item->frameCopyPending);

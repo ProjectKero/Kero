@@ -182,7 +182,7 @@ void MaybeDrawVsSetupWizard(s32 a) {
     s32 col, row;
 
     MaybeResetTextWindows();
-    MaybeSetTextRenderState();
+    SetTextRenderState();
     BindSlotMessageTexture(4);
 
     /* Repeating 9x6 tiled background grid, phase-scrolled by +0xB18. */
@@ -497,6 +497,6 @@ void MaybeDrawVsSetupWizard(s32 a) {
         fn_8013F0F0();
     }
 
-    MaybeRestoreRenderState();
-    MaybeFinishFrameCopy();
+    RestoreRenderState();
+    FinishFrameCopy();
 }

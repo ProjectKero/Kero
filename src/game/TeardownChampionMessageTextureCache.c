@@ -31,7 +31,7 @@ extern s8 g_frameTimeNeedsReset;
  *
  * State 1: polls `MaybeIsWorkerThreadRunning(ctx->2B8)` - while still
  * running, stays (-1); once it stops, tears the whole thing down
- * (`MaybeDestroyWorkerThread(ctx)`, `fn_8000D050(ctx)`, frees both
+ * (`DestroyWorkerThread(ctx)`, `fn_8000D050(ctx)`, frees both
  * `ctx->5EC` and `ctx->5F0`, clears `ctx->5F0`, sets
  * `g_frameTimeNeedsReset`) and returns 0xA.
  *
@@ -89,7 +89,7 @@ s32 TeardownChampionMessageTextureCache(void *ctx_) {
 
     case 1:
         if (MaybeIsWorkerThreadRunning((WorkerThreadBlock *) *(s32 *) (ctx + 0x2B8)) == 0) {
-            MaybeDestroyWorkerThread(ctx);
+            DestroyWorkerThread(ctx);
             fn_8000D050(ctx);
             GameHeapFree(*(void **) (ctx + 0x5EC));
             GameHeapFree(*(void **) (ctx + 0x5F0));

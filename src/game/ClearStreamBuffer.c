@@ -9,6 +9,6 @@
  *
  * Zeroes a 0x3008-byte buffer.
  */
-void MaybeClearStreamBuffer(void *buffer) {
+void ClearStreamBuffer(void *buffer) {
     memset(buffer, 0, 0x3008);
 }

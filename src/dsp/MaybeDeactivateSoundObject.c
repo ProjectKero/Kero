@@ -61,7 +61,7 @@ extern u8 lbl_80271530[0x1868 * 16];
  *
  * If `handle` resolves to a record currently on the active list (state 1),
  * unlinks it and moves it onto the pending list (state 2) - the reverse
- * direction of dsp/MaybeMoveSoundObjectToPendingList.c's own unlink/push
+ * direction of dsp/MoveSoundObjectToPendingList.c's own unlink/push
  * pair - then runs fn_80113148 over and recycles the record's own
  * +0xE64/+0xE68/+0xE6C node sublists onto the global lbl_8029C594
  * freelist. If `handle` only resolves to a still-allocated (state != 0)

@@ -14,7 +14,7 @@
  * @note Size: 0x20C
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly
- * once given the real MaybeSetChannelParams/MaybeSetSlotOption/
+ * once given the real SetChannelParams/MaybeSetSlotOption/
  * SetRenderOption signatures already confirmed in
  * MaybeSetActorTexturedBlendState, game/SetActorTexturedBlendState.c -
  * this function shares that one's exact opening
@@ -39,7 +39,7 @@ s32 MaybeSetMessageBlendState(void *ctx) {
 
     if (*(u16 *) ((u8 *) ctx + 0xA) == 0) {
         BindTextTexture(*(u16 *) ((u8 *) ctx + 8));
-        MaybeSetChannelParams(2, 0xF, 0, 0, 0, 1);
+        SetChannelParams(2, 0xF, 0, 0, 0, 1);
     } else {
         BindTextTexture(-1);
 
@@ -48,8 +48,8 @@ s32 MaybeSetMessageBlendState(void *ctx) {
         }
 
         fn_80130614(0, *(s32 *) ((u8 *) ctx + 4));
-        MaybeSetChannelParams(0, 0xF, 0, 0, 0, 1);
-        MaybeSetChannelParams(2, 0xF, 0, 0, 0, 1);
+        SetChannelParams(0, 0xF, 0, 0, 0, 1);
+        SetChannelParams(2, 0xF, 0, 0, 0, 1);
         DisableTexCoordGen(0, 0, 4, 0x3C);
         SetTevOrder(0, 0, 0, 4);
         SetTexCoordGenCount(1);

@@ -22,7 +22,7 @@
  *     confirm - so indices 0 and 1 are exercised too. Combined with the
  *     0-7 sweep above, all 8 slots (0x40/8) are genuinely live.
  *   - MaybeUpdateAmbientSoundChannel/MaybeSetAmbientSoundChannelVolume/
- *     MaybeSetAmbientSoundChannel (retail 0x800CBA54/0x800CBB44/
+ *     SetAmbientSoundChannel (retail 0x800CBA54/0x800CBB44/
  *     0x800CBB78, all TRUE 100% via `rawdiff obj vs src`) only ever touch
  *     FIXED offsets 0/1/2 from the global's base address - never indexed
  *     by a variable - which is exactly slot [0]'s own `phase`/
@@ -39,7 +39,7 @@ typedef struct AmbientSoundChannelState {
     s8 phase;                 /* +0x0: 0=idle, 1=channel active, 2=fading out before release
                                 * (only ever touched on slot [0], by game/AmbientSoundChannel.c) */
     s8 activeChannelPlus1;    /* +0x1: 0 = none (slot [0] only, see above) */
-    s8 requestedChannelPlus1; /* +0x2: 0 = "stop", written by MaybeSetAmbientSoundChannel (slot [0] only) */
+    s8 requestedChannelPlus1; /* +0x2: 0 = "stop", written by SetAmbientSoundChannel (slot [0] only) */
     s8 pad0x3;                /* +0x3: unconfirmed, never accessed by any landed code */
     s32 loadedTrackId;        /* +0x4: currently-loaded track ID on this hardware channel, or -1 if
                                 * none - read/written by MaybePlayAmbientTrack and StopAmbientTrack across

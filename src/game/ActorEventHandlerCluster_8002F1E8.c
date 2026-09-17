@@ -19,7 +19,7 @@
  * 100% to 91.9% fuzzy match (raw_bytes_match confirmed via report.json
  * diff before/after), same as this project's other narrow-return
  * cases (see game/ActorEventHandlerCluster_8002D488.c's own comment on
- * MaybeGetActorSubStateFlagByte for the same class, precisely
+ * GetActorSubStateFlagByte for the same class, precisely
  * isolated to return type there too). */
 extern s32 MaybeGetActorExtraDataShortField0x20(void *arg);
 #include "game/fn_8008647C.h"

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeClearStreamBuffer(void *buffer);
+void ClearStreamBuffer(void *buffer);
 
 #endif

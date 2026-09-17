@@ -10,7 +10,7 @@
  * and that widget. case 0 builds the widget's config via
  * fn_800BC6D0(&g_gameSettings, ...), indexes a 6-entry per-language
  * pointer table (lbl_80169B4C, 0x18 bytes = 6 x 4-byte pointers) via
- * MaybeGetLanguage(), and a 6-entry x 8-byte-stride table
+ * GetLanguage(), and a 6-entry x 8-byte-stride table
  * (lbl_80169FF8, 0x30 bytes) via g_gameSettings+5 (a save-slot/mode
  * byte) * 8; case 1 polls CARDProbeEx (2026-09-10: real name, was
  * fn_800E66A8 - a real Dolphin SDK memory-card call, confirmed via
@@ -98,7 +98,7 @@
 #include "game/CardWorkerJobs.h"
 
 s32 MaybeGetConfigField0x30(void);
-s32 MaybeGetLanguage(void);
+s32 GetLanguage(void);
 M2C_UNK MaybeStoreDualSlotValue(void *, s32);
 M2C_UNK fn_800BA768(void *);
 s32 AccessBitfieldFlagRecord(void *, s32 *);
@@ -135,7 +135,7 @@ s32 fn_8009BC80(void *arg0) {
     case 0:
         fn_800BA768(M2C_FIELD(arg0, void **, 0x10));
         MaybeStoreDualSlotValue(M2C_FIELD(arg0, void **, 0x10),
-                                 M2C_FIELD(lbl_80169B4C[MaybeGetLanguage()], s32 *, 4));
+                                 M2C_FIELD(lbl_80169B4C[GetLanguage()], s32 *, 4));
         temp_r5 = M2C_FIELD(arg0, void **, 0x10);
         temp_r4 = M2C_FIELD(temp_r5, u16 *, 0x20) & ~4;
         M2C_FIELD(temp_r5, u16 *, 0x20) = (u16) temp_r4;

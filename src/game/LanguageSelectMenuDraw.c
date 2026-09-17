@@ -19,7 +19,7 @@ extern u8 *g_languagePreviewStrings[5];
 extern f32 g_menuCursorScaleMax;
 
 /* Shared message/UI GX-state blob (.bss/.data:0x8029A810, 0x1420 bytes,
- * already used this way by MaybeSetChannelParams/RenderEngine.c - see
+ * already used this way by SetChannelParams/RenderEngine.c - see
  * those files' own comments). This function reaches into 2 sub-regions
  * whose exact field layout isn't independently confirmed yet: a small
  * struct at +0x1D0 (dereferenced twice more, ending in a single byte
@@ -160,8 +160,8 @@ void MaybeDrawLanguageSelectMenu(MessageTextureCacheEntry *cache, LanguageMenuSt
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-    MaybeSetChannelParams(0, 9, 0, 1);
-    MaybeSetChannelParams(2, 9, 0, 1);
+    SetChannelParams(0, 9, 0, 1);
+    SetChannelParams(2, 9, 0, 1);
     MaybeResetTevStage(0);
     MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);

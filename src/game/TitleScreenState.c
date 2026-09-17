@@ -126,7 +126,7 @@ extern f32 g_titlePromptTimeoutSeconds;
  */
 s32 UpdateTitleScreenState(MainMenuState *item, PadSlot *pad, f32 elapsedSeconds) {
     if (item->initialized == 0) {
-        MaybeSetAmbientSoundChannel(0, 1);
+        SetAmbientSoundChannel(0, 1);
         item->promptScale = g_menuCursorScaleMin;
         item->initialized = 1;
     }

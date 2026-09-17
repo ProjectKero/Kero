@@ -13,7 +13,7 @@
  * sub-160 remainder is left for next call - "extract an integer step
  * from a fractional accumulator, keep the remainder."
  */
-void MaybeQuantizeDspAccumulatorStep(s32 *oldValueOut, s16 *stepOut, s32 *accum) {
+void QuantizeDspAccumulatorStep(s32 *oldValueOut, s16 *stepOut, s32 *accum) {
     s16 negStep;
     s16 posStep;
     s32 value;

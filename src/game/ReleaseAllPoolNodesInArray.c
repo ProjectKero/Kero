@@ -15,7 +15,7 @@ extern void (*g_poolNodeReleaseHook)(void *node);
  * calls the optional g_poolNodeReleaseHook, frees the node's own
  * +0x74 sub-object via GameHeapFree unless the node's +0x10 flags
  * word has its top bit set, clears +0x16, pushes the node onto its
- * own +0xC pool's freelist - but WITHOUT MaybeUnlinkPoolNode's
+ * own +0xC pool's freelist - but WITHOUT UnlinkPoolNode's
  * list-removal step and WITHOUT MaybeReleasePoolNode's "node has
  * children" (+8) skip-check, since this bulk-releases every node in
  * the array unconditionally rather than removing one live node from

@@ -26,7 +26,7 @@ extern TexturedRect lbl_8016C348[3];
  * LevelStateUpdateAttractMode.c's own shared draw-path tail, right after
  * DrawLevelTickQuad and before the pending-message-formatting block
  * (DrawFormattedLevelMessage/DrawIndexedLevelBox). Entirely gated on `lbl_80263DA8[0]` (reset to 0
- * by MaybeResetConfigStateByte2, game/fn_8006E288.c) - draws nothing while
+ * by ResetConfigStateByte2, game/fn_8006E288.c) - draws nothing while
  * that flag is clear.
  *
  * Binds a text-cache texture (via the message-channel-params texCacheBase
@@ -35,7 +35,7 @@ extern TexturedRect lbl_8016C348[3];
  * fn_8013148C read) keyed on `g_levelData + 0x4F4`'s own +0x4 handle,
  * lazily materializing it via fn_8012D7E0 the first time that handle is -1.
  * Sets up a fixed additive-blend/no-depth-test/no-alpha-test TEV state
- * (2 texture channels, `MaybeSetChannelParams` slots 0/2), then draws 1-5
+ * (2 texture channels, `SetChannelParams` slots 0/2), then draws 1-5
  * quads from the 3-entry `lbl_8016C348` TexturedRect table (index 0 always,
  * index 2 repeated up to 3 more times, then index 1 once more) via
  * the still-undecompiled `fn_800A4ED8` - the quad count is
@@ -73,8 +73,8 @@ void fn_8006DEA4(void) {
         MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
         MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
         MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
-        MaybeSetChannelParams(0, 0xF, 0, 0, 0, 1);
-        MaybeSetChannelParams(2, 0xF, 0, 0, 0, 1);
+        SetChannelParams(0, 0xF, 0, 0, 0, 1);
+        SetChannelParams(2, 0xF, 0, 0, 0, 1);
         DisableTexCoordGen(0, 1, 4, 0x3C);
         SetTevOrder(0, 0, 0, 4);
         SetTexCoordGenCount(1);

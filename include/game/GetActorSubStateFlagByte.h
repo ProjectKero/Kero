@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s8 MaybeGetActorSubStateFlagByte(void *ctx);
+s8 GetActorSubStateFlagByte(void *ctx);
 
 #endif

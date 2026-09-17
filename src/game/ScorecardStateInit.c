@@ -110,7 +110,7 @@ extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234,
  * rect/scale floats (`ctx+0xF0..0x1D4`) from shared float constants, resets
  * the viewport (`g_actorManager+0xC`) via `SetVec3`, and configures the
  * shared screen-fade overlay (`g_screenFadeOverlay`, via `SetScreenFadeOverlayThresholds`/
- * `SetScreenFadeOverlayEasingType`) plus an ambient sound channel (`MaybeSetAmbientSoundChannel`)
+ * `SetScreenFadeOverlayEasingType`) plus an ambient sound channel (`SetAmbientSoundChannel`)
  * for the scorecard's own fade-in.
  *
  * NonMatching, 46.8% -> 72.6% fuzzy this pass, driven entirely by real
@@ -441,7 +441,7 @@ void MaybeInitScorecardState(void) {
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;
-    MaybeSetAmbientSoundChannel(0, 0xE);
+    SetAmbientSoundChannel(0, 0xE);
 
     g_frameTimeNeedsReset = 1;
 }

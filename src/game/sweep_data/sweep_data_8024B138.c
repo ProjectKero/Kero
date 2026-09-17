@@ -51,74 +51,74 @@
 #include <dolphin/gx.h>
 #include "game/AllocActor.h"
 #include "game/LanguageStringTables.h"
-#include "game/MaybeDrawAlternatingQuadStream.h"
+#include "game/DrawAlternatingQuadStream.h"
 #include "game/MaybeDrawAlternatingTriStream.h"
-#include "game/MaybeDrawAscendingQuadStream.h"
+#include "game/DrawAscendingQuadStream.h"
 #include "game/MaybeDrawAscendingTriStream.h"
-#include "game/MaybeDrawDescendingQuadStream.h"
-#include "game/MaybeDrawDoubledQuadStream.h"
+#include "game/DrawDescendingQuadStream.h"
+#include "game/DrawDoubledQuadStream.h"
 #include "game/MaybeDrawDoubledTriStream.h"
-#include "game/MaybeDrawQuadrupledQuadStream.h"
+#include "game/DrawQuadrupledQuadStream.h"
 #include "game/MaybeDrawQuadrupledQuadStream2.h"
 #include "game/MaybeDrawQuadrupledTriStream.h"
 #include "game/MaybeDrawQuadrupledTriStream2.h"
-#include "game/MaybeDrawQuintupledQuadStream.h"
+#include "game/DrawQuintupledQuadStream.h"
 #include "game/MaybeDrawQuintupledQuadStream2.h"
 #include "game/MaybeDrawQuintupledTriStream.h"
 #include "game/MaybeDrawQuintupledTriStream2.h"
 #include "game/MaybeDrawSextupledQuadStream.h"
 #include "game/MaybeDrawSextupledTriStream.h"
-#include "game/MaybeDrawSparseQuadStream.h"
+#include "game/DrawSparseQuadStream.h"
 #include "game/MaybeDrawSparseTriStream.h"
-#include "game/MaybeDrawTripledQuadStream.h"
+#include "game/DrawTripledQuadStream.h"
 #include "game/MaybeDrawTripledSmallQuadStream.h"
 #include "game/MaybeDrawTripledSmallQuadStream2.h"
 #include "game/MaybeDrawTripledTriStream.h"
-#include "game/MaybeDrawUnrolledDescendingTriStream.h"
-#include "game/MaybeDrawUnrolledDoubledQuadStream.h"
-#include "game/MaybeDrawUnrolledDoubledTriStream.h"
-#include "game/MaybeDrawUnrolledTripledSmallTriStream.h"
-#include "game/MaybeDrawUnrolledTripledSmallTriStream2.h"
-#include "game/MaybeReturnThirdArg.h"
-#include "game/MaybeReturnThirdArg10.h"
-#include "game/MaybeReturnThirdArg11.h"
-#include "game/MaybeReturnThirdArg12.h"
-#include "game/MaybeReturnThirdArg13.h"
-#include "game/MaybeReturnThirdArg14.h"
-#include "game/MaybeReturnThirdArg15.h"
-#include "game/MaybeReturnThirdArg16.h"
-#include "game/MaybeReturnThirdArg17.h"
-#include "game/MaybeReturnThirdArg18.h"
-#include "game/MaybeReturnThirdArg19.h"
-#include "game/MaybeReturnThirdArg2.h"
-#include "game/MaybeReturnThirdArg20.h"
-#include "game/MaybeReturnThirdArg21.h"
-#include "game/MaybeReturnThirdArg22.h"
-#include "game/MaybeReturnThirdArg23.h"
-#include "game/MaybeReturnThirdArg24.h"
-#include "game/MaybeReturnThirdArg25.h"
-#include "game/MaybeReturnThirdArg26.h"
-#include "game/MaybeReturnThirdArg27.h"
-#include "game/MaybeReturnThirdArg28.h"
-#include "game/MaybeReturnThirdArg29.h"
-#include "game/MaybeReturnThirdArg3.h"
-#include "game/MaybeReturnThirdArg30.h"
-#include "game/MaybeReturnThirdArg31.h"
-#include "game/MaybeReturnThirdArg32.h"
-#include "game/MaybeReturnThirdArg33.h"
-#include "game/MaybeReturnThirdArg34.h"
-#include "game/MaybeReturnThirdArg35.h"
-#include "game/MaybeReturnThirdArg36.h"
-#include "game/MaybeReturnThirdArg37.h"
-#include "game/MaybeReturnThirdArg38.h"
-#include "game/MaybeReturnThirdArg39.h"
-#include "game/MaybeReturnThirdArg4.h"
-#include "game/MaybeReturnThirdArg40.h"
-#include "game/MaybeReturnThirdArg5.h"
-#include "game/MaybeReturnThirdArg6.h"
-#include "game/MaybeReturnThirdArg7.h"
-#include "game/MaybeReturnThirdArg8.h"
-#include "game/MaybeReturnThirdArg9.h"
+#include "game/DrawUnrolledDescendingTriStream.h"
+#include "game/DrawUnrolledDoubledQuadStream.h"
+#include "game/DrawUnrolledDoubledTriStream.h"
+#include "game/DrawUnrolledTripledSmallTriStream.h"
+#include "game/DrawUnrolledTripledSmallTriStream2.h"
+#include "game/ReturnThirdArg.h"
+#include "game/ReturnThirdArg10.h"
+#include "game/ReturnThirdArg11.h"
+#include "game/ReturnThirdArg12.h"
+#include "game/ReturnThirdArg13.h"
+#include "game/ReturnThirdArg14.h"
+#include "game/ReturnThirdArg15.h"
+#include "game/ReturnThirdArg16.h"
+#include "game/ReturnThirdArg17.h"
+#include "game/ReturnThirdArg18.h"
+#include "game/ReturnThirdArg19.h"
+#include "game/ReturnThirdArg2.h"
+#include "game/ReturnThirdArg20.h"
+#include "game/ReturnThirdArg21.h"
+#include "game/ReturnThirdArg22.h"
+#include "game/ReturnThirdArg23.h"
+#include "game/ReturnThirdArg24.h"
+#include "game/ReturnThirdArg25.h"
+#include "game/ReturnThirdArg26.h"
+#include "game/ReturnThirdArg27.h"
+#include "game/ReturnThirdArg28.h"
+#include "game/ReturnThirdArg29.h"
+#include "game/ReturnThirdArg3.h"
+#include "game/ReturnThirdArg30.h"
+#include "game/ReturnThirdArg31.h"
+#include "game/ReturnThirdArg32.h"
+#include "game/ReturnThirdArg33.h"
+#include "game/ReturnThirdArg34.h"
+#include "game/ReturnThirdArg35.h"
+#include "game/ReturnThirdArg36.h"
+#include "game/ReturnThirdArg37.h"
+#include "game/ReturnThirdArg38.h"
+#include "game/ReturnThirdArg39.h"
+#include "game/ReturnThirdArg4.h"
+#include "game/ReturnThirdArg40.h"
+#include "game/ReturnThirdArg5.h"
+#include "game/ReturnThirdArg6.h"
+#include "game/ReturnThirdArg7.h"
+#include "game/ReturnThirdArg8.h"
+#include "game/ReturnThirdArg9.h"
 #include "game/Nop_80059F54.h"
 #include "game/Nop_80083198.h"
 #include "game/Nop_80083CBC.h"
@@ -202,7 +202,7 @@
    This directly CONTRADICTS/CORRECTS a claim in sweep_data_802431C4.c's own
    top comment, which asserted the SweepPairKeyEntry family "stops" at this
    file's boundary (0x8024B138) based only on this file's EXTERN FUNCTION-
-   POINTER declarations (MaybeDrawAlternatingQuadStream et al., used much
+   POINTER declarations (DrawAlternatingQuadStream et al., used much
    further down by this file's dispatch tables) looking like a different
    shape - it never actually re-checked this file's own leaf `u8[]` blob
    BYTES against the record shape. They do match, exactly, starting at this
@@ -2161,7 +2161,7 @@ SweepPairKeyEntry lbl_8024DC5C[4] = {
    run-length of consecutive entries sharing the same groupId, and every
    "groupCount==1" entry has groupId==0 (a real "standalone/ungrouped"
    marker). This is the same 4-consecutive-variant shape that
-   game/GetGlobalStateField.c's MaybeCreateTextWindow (0x800CEC48, confirmed
+   game/GetGlobalStateField.c's CreateTextWindow (0x800CEC48, confirmed
    via find_address_taken_refs against lbl_802572A0 in
    sweep_data_802530E8.c) selects a per-language pointer from via
    `base + entry*20 + language*4` - strong circumstantial evidence
@@ -2574,7 +2574,7 @@ SweepPairKeyEntry lbl_8024F6B4[4] = {
    run-length of consecutive entries sharing the same groupId, and every
    "groupCount==1" entry has groupId==0 (a real "standalone/ungrouped"
    marker). This is the same 4-consecutive-variant shape that
-   game/GetGlobalStateField.c's MaybeCreateTextWindow (0x800CEC48, confirmed
+   game/GetGlobalStateField.c's CreateTextWindow (0x800CEC48, confirmed
    via find_address_taken_refs against lbl_802572A0 in
    sweep_data_802530E8.c) selects a per-language pointer from via
    `base + entry*20 + language*4` - strong circumstantial evidence
@@ -3162,14 +3162,14 @@ u8 lbl_8024FE70[0x60] = {
 
 /* Real dispatch table (all 36 entries point at already-decompiled, real-
    named project functions - not fn_/Nop_ placeholders): the MaybeDraw*Tri-
-   Stream vertex-format family interleaved with the MaybeReturnThirdArg(2-40)
+   Stream vertex-format family interleaved with the ReturnThirdArg(2-40)
    forwarder family, by real switch-case index. Declared confidence: HIGH
    that this is a genuine function-pointer dispatch table (not a jump table
    into one function's internal labels, unlike this file's `jumptable_*`-
    named siblings) - every entry is a distinct whole-function address with
    no `+0x..` offset. The two real declared C signatures among the target
    functions are NOT identical: `MaybeDraw*TriStream(GXVtxFmt, s32, u8*) ->
-   void*` (the vertex-format variants) vs `MaybeReturnThirdArg*(s32, s32,
+   void*` (the vertex-format variants) vs `ReturnThirdArg*(s32, s32,
    void*) -> void*` (the forwarder family) - both are 3 word-sized-argument/
    pointer-returning shapes (GXVtxFmt is an int-sized enum, u8* and void* share
    representation), so they're ABI-compatible for one shared table, but this
@@ -3184,47 +3184,47 @@ u8 lbl_8024FE70[0x60] = {
 typedef void* (*MaybeTriStreamDispatchFn)(s32, s32, void*);
 
 MaybeTriStreamDispatchFn lbl_8024FED0[36] = {
-    (MaybeTriStreamDispatchFn)&MaybeDrawUnrolledDoubledTriStream,
-    (MaybeTriStreamDispatchFn)&MaybeDrawUnrolledTripledSmallTriStream2,
+    (MaybeTriStreamDispatchFn)&DrawUnrolledDoubledTriStream,
+    (MaybeTriStreamDispatchFn)&DrawUnrolledTripledSmallTriStream2,
     (MaybeTriStreamDispatchFn)&MaybeDrawQuadrupledTriStream2,
     (MaybeTriStreamDispatchFn)&MaybeDrawQuintupledTriStream2,
-    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg40,
-    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg39,
-    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg38,
-    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg37,
-    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg36,
-    (MaybeTriStreamDispatchFn)&MaybeDrawUnrolledTripledSmallTriStream,
+    (MaybeTriStreamDispatchFn)&ReturnThirdArg40,
+    (MaybeTriStreamDispatchFn)&ReturnThirdArg39,
+    (MaybeTriStreamDispatchFn)&ReturnThirdArg38,
+    (MaybeTriStreamDispatchFn)&ReturnThirdArg37,
+    (MaybeTriStreamDispatchFn)&ReturnThirdArg36,
+    (MaybeTriStreamDispatchFn)&DrawUnrolledTripledSmallTriStream,
     (MaybeTriStreamDispatchFn)&MaybeDrawQuadrupledTriStream,
     (MaybeTriStreamDispatchFn)&MaybeDrawQuintupledTriStream,
     (MaybeTriStreamDispatchFn)&MaybeDrawSextupledTriStream,
-    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg30,
-    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg29,
-    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg28,
-    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg27,
-    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg26,
-    (MaybeTriStreamDispatchFn)&MaybeDrawUnrolledDoubledTriStream,
-    (MaybeTriStreamDispatchFn)&MaybeDrawUnrolledDescendingTriStream,
+    (MaybeTriStreamDispatchFn)&ReturnThirdArg30,
+    (MaybeTriStreamDispatchFn)&ReturnThirdArg29,
+    (MaybeTriStreamDispatchFn)&ReturnThirdArg28,
+    (MaybeTriStreamDispatchFn)&ReturnThirdArg27,
+    (MaybeTriStreamDispatchFn)&ReturnThirdArg26,
+    (MaybeTriStreamDispatchFn)&DrawUnrolledDoubledTriStream,
+    (MaybeTriStreamDispatchFn)&DrawUnrolledDescendingTriStream,
     (MaybeTriStreamDispatchFn)&MaybeDrawDoubledTriStream,
     (MaybeTriStreamDispatchFn)&MaybeDrawAscendingTriStream,
-    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg20,
-    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg19,
-    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg18,
-    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg17,
-    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg16,
-    (MaybeTriStreamDispatchFn)&MaybeDrawUnrolledTripledSmallTriStream,
+    (MaybeTriStreamDispatchFn)&ReturnThirdArg20,
+    (MaybeTriStreamDispatchFn)&ReturnThirdArg19,
+    (MaybeTriStreamDispatchFn)&ReturnThirdArg18,
+    (MaybeTriStreamDispatchFn)&ReturnThirdArg17,
+    (MaybeTriStreamDispatchFn)&ReturnThirdArg16,
+    (MaybeTriStreamDispatchFn)&DrawUnrolledTripledSmallTriStream,
     (MaybeTriStreamDispatchFn)&MaybeDrawSparseTriStream,
     (MaybeTriStreamDispatchFn)&MaybeDrawAlternatingTriStream,
     (MaybeTriStreamDispatchFn)&MaybeDrawTripledTriStream,
-    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg10,
-    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg9,
-    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg8,
-    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg7,
-    (MaybeTriStreamDispatchFn)&MaybeReturnThirdArg6
+    (MaybeTriStreamDispatchFn)&ReturnThirdArg10,
+    (MaybeTriStreamDispatchFn)&ReturnThirdArg9,
+    (MaybeTriStreamDispatchFn)&ReturnThirdArg8,
+    (MaybeTriStreamDispatchFn)&ReturnThirdArg7,
+    (MaybeTriStreamDispatchFn)&ReturnThirdArg6
 };
 
 /* Real dispatch table (all 36 entries point at already-decompiled, real-
    named project functions - not fn_/Nop_ placeholders): the MaybeDraw*Quad-
-   Stream vertex-format family interleaved with the MaybeReturnThirdArg(2-40)
+   Stream vertex-format family interleaved with the ReturnThirdArg(2-40)
    forwarder family, by real switch-case index. Declared
    confidence: HIGH that this is a genuine function-pointer dispatch table
    (not a jump table into one function's internal labels, unlike this
@@ -3232,7 +3232,7 @@ MaybeTriStreamDispatchFn lbl_8024FED0[36] = {
    function address with no `+0x..` offset. The two real declared C
    signatures among the target functions are NOT identical:
    `MaybeDraw*QuadStream(GXVtxFmt, s32, u8*) -> void*` (the vertex-format
-   variants) vs `MaybeReturnThirdArg*(s32, s32, void*) -> void*` (the
+   variants) vs `ReturnThirdArg*(s32, s32, void*) -> void*` (the
    forwarder family) - both are 3 word-sized-argument/pointer-returning
    shapes (GXVtxFmt is an int-sized enum, u8* and void* share representation),
    so they're ABI-compatible for one shared table, but this is a genuine
@@ -3244,49 +3244,49 @@ MaybeTriStreamDispatchFn lbl_8024FED0[36] = {
    `lwzx r12, r6, r0` with r6 based on this table's address and
    `r0 = (mulli(r31,9) + r30 + 0x12) << 2` - i.e. a real 2D (r31,r30)-keyed
    index into this exact table, confirmed reachable to this table's own
-   MaybeDrawTripledQuadStream slot (offset 0x78 = index 30). Other slots'
+   DrawTripledQuadStream slot (offset 0x78 = index 30). Other slots'
    real index values are not yet independently re-derived; "Maybe" naming on
    the table itself reflects that remaining gap, not doubt that this is a
    genuine dispatch table. */
 typedef void* (*MaybeQuadStreamDispatchFn)(s32, s32, void*);
 
 MaybeQuadStreamDispatchFn lbl_8024FF60[36] = {
-    (MaybeQuadStreamDispatchFn)&MaybeDrawUnrolledDoubledQuadStream,
+    (MaybeQuadStreamDispatchFn)&DrawUnrolledDoubledQuadStream,
     (MaybeQuadStreamDispatchFn)&MaybeDrawTripledSmallQuadStream2,
     (MaybeQuadStreamDispatchFn)&MaybeDrawQuadrupledQuadStream2,
     (MaybeQuadStreamDispatchFn)&MaybeDrawQuintupledQuadStream2,
-    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg35,
-    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg34,
-    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg33,
-    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg32,
-    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg31,
+    (MaybeQuadStreamDispatchFn)&ReturnThirdArg35,
+    (MaybeQuadStreamDispatchFn)&ReturnThirdArg34,
+    (MaybeQuadStreamDispatchFn)&ReturnThirdArg33,
+    (MaybeQuadStreamDispatchFn)&ReturnThirdArg32,
+    (MaybeQuadStreamDispatchFn)&ReturnThirdArg31,
     (MaybeQuadStreamDispatchFn)&MaybeDrawTripledSmallQuadStream,
-    (MaybeQuadStreamDispatchFn)&MaybeDrawQuadrupledQuadStream,
-    (MaybeQuadStreamDispatchFn)&MaybeDrawQuintupledQuadStream,
+    (MaybeQuadStreamDispatchFn)&DrawQuadrupledQuadStream,
+    (MaybeQuadStreamDispatchFn)&DrawQuintupledQuadStream,
     (MaybeQuadStreamDispatchFn)&MaybeDrawSextupledQuadStream,
-    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg25,
-    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg24,
-    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg23,
-    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg22,
-    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg21,
-    (MaybeQuadStreamDispatchFn)&MaybeDrawUnrolledDoubledQuadStream,
-    (MaybeQuadStreamDispatchFn)&MaybeDrawDescendingQuadStream,
-    (MaybeQuadStreamDispatchFn)&MaybeDrawDoubledQuadStream,
-    (MaybeQuadStreamDispatchFn)&MaybeDrawAscendingQuadStream,
-    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg15,
-    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg14,
-    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg13,
-    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg12,
-    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg11,
+    (MaybeQuadStreamDispatchFn)&ReturnThirdArg25,
+    (MaybeQuadStreamDispatchFn)&ReturnThirdArg24,
+    (MaybeQuadStreamDispatchFn)&ReturnThirdArg23,
+    (MaybeQuadStreamDispatchFn)&ReturnThirdArg22,
+    (MaybeQuadStreamDispatchFn)&ReturnThirdArg21,
+    (MaybeQuadStreamDispatchFn)&DrawUnrolledDoubledQuadStream,
+    (MaybeQuadStreamDispatchFn)&DrawDescendingQuadStream,
+    (MaybeQuadStreamDispatchFn)&DrawDoubledQuadStream,
+    (MaybeQuadStreamDispatchFn)&DrawAscendingQuadStream,
+    (MaybeQuadStreamDispatchFn)&ReturnThirdArg15,
+    (MaybeQuadStreamDispatchFn)&ReturnThirdArg14,
+    (MaybeQuadStreamDispatchFn)&ReturnThirdArg13,
+    (MaybeQuadStreamDispatchFn)&ReturnThirdArg12,
+    (MaybeQuadStreamDispatchFn)&ReturnThirdArg11,
     (MaybeQuadStreamDispatchFn)&MaybeDrawTripledSmallQuadStream,
-    (MaybeQuadStreamDispatchFn)&MaybeDrawSparseQuadStream,
-    (MaybeQuadStreamDispatchFn)&MaybeDrawAlternatingQuadStream,
-    (MaybeQuadStreamDispatchFn)&MaybeDrawTripledQuadStream,
-    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg5,
-    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg4,
-    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg3,
-    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg2,
-    (MaybeQuadStreamDispatchFn)&MaybeReturnThirdArg
+    (MaybeQuadStreamDispatchFn)&DrawSparseQuadStream,
+    (MaybeQuadStreamDispatchFn)&DrawAlternatingQuadStream,
+    (MaybeQuadStreamDispatchFn)&DrawTripledQuadStream,
+    (MaybeQuadStreamDispatchFn)&ReturnThirdArg5,
+    (MaybeQuadStreamDispatchFn)&ReturnThirdArg4,
+    (MaybeQuadStreamDispatchFn)&ReturnThirdArg3,
+    (MaybeQuadStreamDispatchFn)&ReturnThirdArg2,
+    (MaybeQuadStreamDispatchFn)&ReturnThirdArg
 };
 
 /* Real function-pointer dispatch table, confirmed via a genuine indirect
@@ -4068,7 +4068,7 @@ u8 gap_05_8025112C_data[0x4] = {
     17 Gumbah-Goo         34 UFO
 
    Real per-language string table, confirmed via a genuine indexed-load
-   switch in MaybeSetLanguageStringTables (0x800CE0F0, size 0x16C, real
+   switch in SetLanguageStringTables (0x800CE0F0, size 0x16C, real
    function - not yet independently landed/renamed away from its own extern
    site but its own address/body is fully disassembled here): given a
    `language` parameter (0=unhandled/other-blob default, 1..5 = the 5 real
@@ -4084,7 +4084,7 @@ u8 gap_05_8025112C_data[0x4] = {
    file (kScooterBcNameJp's own "#1" entry) but is NOT one of this table's 5
    language slots; not yet traced to its own selection mechanism.
 
-   UPDATE (2026-09, full disasm of MaybeSetLanguageStringTables read):
+   UPDATE (2026-09, full disasm of SetLanguageStringTables read):
    the function actually handles a real 6th case too (`language`==0,
    JAPANESE - contra the "0=unhandled/other-blob default" note above),
    and drives FOUR parallel .sbss globals per case, not the 2 previously
@@ -4169,7 +4169,7 @@ BottleCapEntry g_bottleCapTableItalian[50] = {
     { kTheFrolfCupBcNameIt, kTheFrolfCupBcTaglineIt, kTheFrolfCupBcDescIt }, /* #50 The Frolf Cup */
 };
 
-/* One of the 5 language instances selected by MaybeSetLanguageStringTables
+/* One of the 5 language instances selected by SetLanguageStringTables
    (0x800CE0F0) - see g_bottleCapTableItalian's own top comment for the full evidence
    (this is the 4 case, 0x800CE1F4-0x800CE224). Fields retyped const char* using the
    same per-slot dtk data:string check. */
@@ -4226,7 +4226,7 @@ BottleCapEntry g_bottleCapTableGerman[50] = {
     { kTheFrolfCupBcNameDe, kTheFrolfCupBcTaglineDe, kTheFrolfCupBcDescDe }, /* #50 The Frolf Cup */
 };
 
-/* One of the 5 language instances selected by MaybeSetLanguageStringTables
+/* One of the 5 language instances selected by SetLanguageStringTables
    (0x800CE0F0) - see g_bottleCapTableItalian's own top comment for the full evidence
    (this is the 1 case, 0x800CE158-0x800CE188). Fields retyped const char* using the
    same per-slot dtk data:string check. */
@@ -4283,7 +4283,7 @@ BottleCapEntry g_bottleCapTableEnglish[50] = {
     { kTheFrolfCupBcNameEn, kTheFrolfCupBcTaglineEn, kTheFrolfCupBcDescEn }, /* #50 The Frolf Cup */
 };
 
-/* One of the 5 language instances selected by MaybeSetLanguageStringTables
+/* One of the 5 language instances selected by SetLanguageStringTables
    (0x800CE0F0) - see g_bottleCapTableItalian's own top comment for the full evidence
    (this is the 2 case, 0x800CE18C-0x800CE1BC). Fields retyped const char* using the
    same per-slot dtk data:string check. */
@@ -4340,7 +4340,7 @@ BottleCapEntry g_bottleCapTableSpanish[50] = {
     { kTheFrolfCupBcNameEs, kTheFrolfCupBcTaglineEs, kTheFrolfCupBcDescEs }, /* #50 The Frolf Cup */
 };
 
-/* One of the 5 language instances selected by MaybeSetLanguageStringTables
+/* One of the 5 language instances selected by SetLanguageStringTables
    (0x800CE0F0) - see g_bottleCapTableItalian's own top comment for the full evidence
    (this is the 3 case, 0x800CE1C0-0x800CE1F0). Fields retyped const char* using the
    same per-slot dtk data:string check. */
@@ -4398,7 +4398,7 @@ BottleCapEntry g_bottleCapTableFrench[50] = {
 };
 
 /* Real per-language string table, sibling of the g_bottleCapTableItalian family
-   (selected together by the same MaybeSetLanguageStringTables call, into
+   (selected together by the same SetLanguageStringTables call, into
    the r13-0x7f20/g_activeStockedItemTable global) - see g_bottleCapTableItalian's own top comment
    for the full evidence. This is the language-5 case
    (0x800CE228-0x800CE258 sets this exact address). Fields retyped
@@ -4428,7 +4428,7 @@ StockedItemEntry g_stockedItemTableItalian[20] = {
     { kSluggerItemNameIt, kSluggerItemDescIt }, /* Slugger - Sluggy's frog */
 };
 
-/* One of the 5 language instances selected by MaybeSetLanguageStringTables
+/* One of the 5 language instances selected by SetLanguageStringTables
    (0x800CE0F0), sibling of the g_bottleCapTableItalian/g_stockedItemTableItalian families - see
    g_bottleCapTableItalian's own top comment for the full evidence (this is the
    4 case, 0x800CE1F4-0x800CE224). Fields retyped const char* using the same
@@ -4466,7 +4466,7 @@ StockedItemEntry g_stockedItemTableGerman[20] = {
    example seen on-screen: "Heals frogs and makes them fly farther.",
    which is exactly this table's own English item #1 description below).
 
-   One of the 5 language instances selected by MaybeSetLanguageStringTables
+   One of the 5 language instances selected by SetLanguageStringTables
    (0x800CE0F0), sibling of the g_bottleCapTableItalian/g_stockedItemTableItalian families - see
    g_bottleCapTableItalian's own top comment for the full evidence (this is the
    1 case, 0x800CE158-0x800CE188). Fields retyped const char* using the same
@@ -4553,7 +4553,7 @@ StockedItemEntry g_stockedItemTableEnglish[20] = {
     { kSluggerItemNameEn, kSluggerItemDescEn }, /* Slugger - Sluggy's frog */
 };
 
-/* One of the 5 language instances selected by MaybeSetLanguageStringTables
+/* One of the 5 language instances selected by SetLanguageStringTables
    (0x800CE0F0), sibling of the g_bottleCapTableItalian/g_stockedItemTableItalian families - see
    g_bottleCapTableItalian's own top comment for the full evidence (this is the
    2 case, 0x800CE18C-0x800CE1BC). Fields retyped const char* using the same
@@ -4581,7 +4581,7 @@ StockedItemEntry g_stockedItemTableSpanish[20] = {
     { kSluggerItemNameEs, kSluggerItemDescEs }, /* Slugger - Sluggy's frog */
 };
 
-/* One of the 5 language instances selected by MaybeSetLanguageStringTables
+/* One of the 5 language instances selected by SetLanguageStringTables
    (0x800CE0F0), sibling of the g_bottleCapTableItalian/g_stockedItemTableItalian families - see
    g_bottleCapTableItalian's own top comment for the full evidence (this is the
    3 case, 0x800CE1C0-0x800CE1F0). Fields retyped const char* using the same
@@ -4671,7 +4671,7 @@ StockedItemEntry g_stockedItemTableFrench[20] = {
    STOCKED item picker, not this roster's own longer ability-bio text.
 
    Real per-language string table, sibling of the g_bottleCapTableItalian/g_stockedItemTableItalian
-   families (selected together by the same MaybeSetLanguageStringTables
+   families (selected together by the same SetLanguageStringTables
    call, into the r13-0x7ef0/g_activeFrogRosterTable global) - see g_bottleCapTableItalian's own
    top comment for the full mechanism evidence. This is the language-5
    case (0x800CE228-0x800CE258 sets this exact address). Fields retyped
@@ -4696,7 +4696,7 @@ FrogRosterEntry g_frogRosterTableItalian[15] = {
     { kPigStyFrogNameIt, kPigStyFrogBioIt }, /* Pig Sty */
 };
 
-/* One of the 5 language instances selected by MaybeSetLanguageStringTables
+/* One of the 5 language instances selected by SetLanguageStringTables
    (0x800CE0F0) - see g_bottleCapTableItalian's own top comment for the full evidence
    (this is the 4 case, 0x800CE1F4-0x800CE224). Fields retyped const char* using the
    same per-slot dtk data:string check. */
@@ -4718,7 +4718,7 @@ FrogRosterEntry g_frogRosterTableGerman[15] = {
     { kPigStyFrogNameDe, kPigStyFrogBioDe }, /* Pig Sty */
 };
 
-/* One of the 5 language instances selected by MaybeSetLanguageStringTables
+/* One of the 5 language instances selected by SetLanguageStringTables
    (0x800CE0F0) - see g_bottleCapTableItalian's own top comment for the full evidence
    (this is the 1 case, 0x800CE158-0x800CE188). Fields retyped const char* using the
    same per-slot dtk data:string check. */
@@ -4740,7 +4740,7 @@ FrogRosterEntry g_frogRosterTableEnglish[15] = {
     { kPigStyFrogNameEn, kPigStyFrogBioEn }, /* Pig Sty */
 };
 
-/* One of the 5 language instances selected by MaybeSetLanguageStringTables
+/* One of the 5 language instances selected by SetLanguageStringTables
    (0x800CE0F0) - see g_bottleCapTableItalian's own top comment for the full evidence
    (this is the 2 case, 0x800CE18C-0x800CE1BC). Fields retyped const char* using the
    same per-slot dtk data:string check. */
@@ -4762,7 +4762,7 @@ FrogRosterEntry g_frogRosterTableSpanish[15] = {
     { kPigStyFrogNameEs, kPigStyFrogBioEs }, /* Pig Sty */
 };
 
-/* One of the 5 language instances selected by MaybeSetLanguageStringTables
+/* One of the 5 language instances selected by SetLanguageStringTables
    (0x800CE0F0) - see g_bottleCapTableItalian's own top comment for the full evidence
    (this is the 3 case, 0x800CE1C0-0x800CE1F0). Fields retyped const char* using the
    same per-slot dtk data:string check. */
@@ -4892,7 +4892,7 @@ u8 lbl_80252560[0x300] = {
    (sweep_data_802530E8.c, a sibling file - different agent's territory,
    not edited here), whose shape is `{void* ptr0..ptr3; u8 data4[4];}` and
    which IS walked by real code: game/GetGlobalStateField.c's
-   MaybeCreateTextWindow (0x800CEC48) computes
+   CreateTextWindow (0x800CEC48) computes
    `&lbl_802572A0 + entry*20 + language*4` (0x800CE90-0x800CECA8) to fetch
    one of 4 per-language content pointers for a text-window resource,
    confirming the real 20-byte stride and the "4 pointers = 4 language
@@ -4906,7 +4906,7 @@ u8 lbl_80252560[0x300] = {
    .text/.init lis/{addi,ori} pair found no code that takes this specific
    struct's address directly - only the lbl_802572A0 data-reference above.
    No code was found walking INTO its entries[]/data[] sub-fields either
-   (MaybeCreateTextWindow treats the whole resource as an opaque pointer,
+   (CreateTextWindow treats the whole resource as an opaque pointer,
    never dereferencing past it). The individual `ptr0`/`data1[N]`/`pN`/
    `bN` fields below are internally consistent (monotonically increasing
    u16 pairs suggestive of sub-item display-time or script-offset ranges,
@@ -5158,7 +5158,7 @@ struct {
 /* Same "text window content, language 0" role and same exhausted accessor
    search as lbl_80252860's own top comment above - real DATA cross-
    reference confirmed via lbl_802572A0[2].ptr0 in sweep_data_802530E8.c,
-   itself walked by the code-confirmed MaybeCreateTextWindow
+   itself walked by the code-confirmed CreateTextWindow
    (0x800CEC48, game/GetGlobalStateField.c). No code found accessing this
    struct's own fields directly. */
 struct {
@@ -5244,7 +5244,7 @@ struct {
 /* Same "text window content, language 0" role and same exhausted accessor
    search as lbl_80252860's own top comment above - real DATA cross-
    reference confirmed via lbl_802572A0[1].ptr0 in sweep_data_802530E8.c,
-   itself walked by the code-confirmed MaybeCreateTextWindow
+   itself walked by the code-confirmed CreateTextWindow
    (0x800CEC48, game/GetGlobalStateField.c). No code found accessing this
    struct's own fields directly. */
 struct {
@@ -5454,7 +5454,7 @@ struct {
 /* Same "text window content, language 0" role and same exhausted accessor
    search as lbl_80252860's own top comment above - real DATA cross-
    reference confirmed via lbl_802572A0[3].ptr0 in sweep_data_802530E8.c,
-   itself walked by the code-confirmed MaybeCreateTextWindow
+   itself walked by the code-confirmed CreateTextWindow
    (0x800CEC48, game/GetGlobalStateField.c). No code found accessing this
    struct's own fields directly. */
     struct {
@@ -5485,7 +5485,7 @@ struct {
 /* Same "text window content, language 0" role and same exhausted accessor
    search as lbl_80252860's own top comment above - real DATA cross-
    reference confirmed via lbl_802572A0[4].ptr0 in sweep_data_802530E8.c,
-   itself walked by the code-confirmed MaybeCreateTextWindow
+   itself walked by the code-confirmed CreateTextWindow
    (0x800CEC48, game/GetGlobalStateField.c). No code found accessing this
    struct's own fields directly. */
     struct {
@@ -5517,7 +5517,7 @@ struct {
 /* Same "text window content, language 0" role and same exhausted accessor
    search as lbl_80252860's own top comment above - real DATA cross-
    reference confirmed via lbl_802572A0[9].ptr0 in sweep_data_802530E8.c,
-   itself walked by the code-confirmed MaybeCreateTextWindow
+   itself walked by the code-confirmed CreateTextWindow
    (0x800CEC48, game/GetGlobalStateField.c). No code found accessing this
    struct's own fields directly. */
     struct {
@@ -5592,7 +5592,7 @@ struct {
 /* Same "text window content, language 0" role and same exhausted accessor
    search as lbl_80252860's own top comment above - real DATA cross-
    reference confirmed via lbl_802572A0[10].ptr0 in sweep_data_802530E8.c,
-   itself walked by the code-confirmed MaybeCreateTextWindow
+   itself walked by the code-confirmed CreateTextWindow
    (0x800CEC48, game/GetGlobalStateField.c). No code found accessing this
    struct's own fields directly. */
     struct {
@@ -5653,7 +5653,7 @@ struct {
 /* Same "text window content, language 0" role and same exhausted accessor
    search as lbl_80252860's own top comment above - real DATA cross-
    reference confirmed via lbl_802572A0[5].ptr0 in sweep_data_802530E8.c,
-   itself walked by the code-confirmed MaybeCreateTextWindow
+   itself walked by the code-confirmed CreateTextWindow
    (0x800CEC48, game/GetGlobalStateField.c). No code found accessing this
    struct's own fields directly. */
     struct {
@@ -5702,7 +5702,7 @@ struct {
 /* Same "text window content, language 0" role and same exhausted accessor
    search as lbl_80252860's own top comment above - real DATA cross-
    reference confirmed via lbl_802572A0[6].ptr0 in sweep_data_802530E8.c,
-   itself walked by the code-confirmed MaybeCreateTextWindow
+   itself walked by the code-confirmed CreateTextWindow
    (0x800CEC48, game/GetGlobalStateField.c). No code found accessing this
    struct's own fields directly. */
 struct {

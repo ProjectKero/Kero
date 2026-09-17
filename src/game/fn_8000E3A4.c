@@ -1365,31 +1365,31 @@ loop_90:
         if (GetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4)) != 1) {
             fn_800A2114(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), 1, 0);
         }
-        temp_r3_3 = MaybeGetLanguage(0) * 8;
-        fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4D0, *(s32 *) (widgetBase + 0x7C0 + (MaybeGetLanguage(temp_r3_3) * 8)), M2C_FIELD((widgetBase + 0x7C0 + temp_r3_3), s32 *, 4), lbl_8029C9AC);
+        temp_r3_3 = GetLanguage(0) * 8;
+        fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4D0, *(s32 *) (widgetBase + 0x7C0 + (GetLanguage(temp_r3_3) * 8)), M2C_FIELD((widgetBase + 0x7C0 + temp_r3_3), s32 *, 4), lbl_8029C9AC);
         break;
     case 3:
         if (GetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4)) != 3) {
             fn_800A2114(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), 3, 0);
         }
-        temp_r3_4 = MaybeGetLanguage(0) * 8;
-        fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4E8, *(s32 *) (widgetBase + 0x640 + (MaybeGetLanguage(temp_r3_4) * 8)), M2C_FIELD((widgetBase + 0x640 + temp_r3_4), s32 *, 4), lbl_8029C9AC);
+        temp_r3_4 = GetLanguage(0) * 8;
+        fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4E8, *(s32 *) (widgetBase + 0x640 + (GetLanguage(temp_r3_4) * 8)), M2C_FIELD((widgetBase + 0x640 + temp_r3_4), s32 *, 4), lbl_8029C9AC);
         break;
     case 2:
         if (GetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4)) != 2) {
             fn_800A2114(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), 2, 0);
         }
-        temp_r3_5 = MaybeGetLanguage(0) * 8;
-        fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4D0, *(s32 *) (widgetBase + 0xA20 + (MaybeGetLanguage(temp_r3_5) * 8)), M2C_FIELD((widgetBase + 0xA20 + temp_r3_5), s32 *, 4), lbl_8029C9AC);
+        temp_r3_5 = GetLanguage(0) * 8;
+        fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4D0, *(s32 *) (widgetBase + 0xA20 + (GetLanguage(temp_r3_5) * 8)), M2C_FIELD((widgetBase + 0xA20 + temp_r3_5), s32 *, 4), lbl_8029C9AC);
         break;
     case 4:
-        temp_r3_6 = MaybeGetLanguage(0) * 8;
-        fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4DC, *(s32 *) (widgetBase + 0xBB8 + (MaybeGetLanguage(temp_r3_6) * 8)), M2C_FIELD((widgetBase + 0xBB8 + temp_r3_6), s32 *, 4), lbl_8029C9AC);
+        temp_r3_6 = GetLanguage(0) * 8;
+        fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4DC, *(s32 *) (widgetBase + 0xBB8 + (GetLanguage(temp_r3_6) * 8)), M2C_FIELD((widgetBase + 0xBB8 + temp_r3_6), s32 *, 4), lbl_8029C9AC);
         break;
     case 10:
         temp_r27 = M2C_FIELD(ctx, s32 *, 0x5E0);
         temp_r4_25 = M2C_FIELD(ctx, u8 *, 0x85F0);
-        temp_r30_2 = MaybeGetLanguage(0);
+        temp_r30_2 = GetLanguage(0);
         if (temp_r4_25 == 0x1D) {
             var_r0 = 0;
         } else {
@@ -1410,9 +1410,9 @@ loop_90:
              * flag). */
             fn_800A2114(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), sp8 + 0xA, M2C_FIELD(ctx, u8 *, 0x85F1) == 1);
             if ((u8) M2C_FIELD(ctx, u8 *, 0x85F1) == 1) {
-                var_r6 = widgetBase + 0xD28 + (MaybeGetLanguage(0) * 8);
+                var_r6 = widgetBase + 0xD28 + (GetLanguage(0) * 8);
             } else {
-                var_r6 = widgetBase + 0xE40 + (MaybeGetLanguage(0) * 8);
+                var_r6 = widgetBase + 0xE40 + (GetLanguage(0) * 8);
             }
             M2C_FIELD((M2C_FIELD(var_r6, s32 *, 0) + (M2C_FIELD(var_r6, s32 *, 4) * 8)), s16 *, -8) = (s16) ((s32) (M2C_FIELD(g_currentSaveSlot, u8 *, 0x41) * 0xC0000) / 256);
             M2C_FIELD((M2C_FIELD(var_r6, s32 *, 0) + (M2C_FIELD(var_r6, s32 *, 4) * 8)), s16 *, -4) = (s16) ((s32) (((M2C_FIELD(g_currentSaveSlot, u8 *, 0x41) * 0x30) + 0x30) << 0xE) / 256);

@@ -14,7 +14,7 @@
  * (*(void**)(sub+0x74)) +0x32 supplies the texture cache index.
  * Always returns 1.
  */
-s32 MaybeBindTextureFromNestedActorExtraDataField0x32_1(void *actor) {
+s32 BindTextureFromNestedActorExtraDataField0x32_1(void *actor) {
     void *sub = *(void **) ((u8 *) actor + 8);
     void *extraData = *(void **) ((u8 *) sub + 0x74);
     fn_80130614(0, *(s16 *) ((u8 *) extraData + 0x32));
@@ -25,7 +25,7 @@ s32 MaybeBindTextureFromNestedActorExtraDataField0x32_1(void *actor) {
  * @note Address: 0x8004EFE8
  * @note Size: 0x3C
  *
- * Sibling of MaybeBindTextureFromNestedActorExtraDataField0x32_1 above
+ * Sibling of BindTextureFromNestedActorExtraDataField0x32_1 above
  * (retail-contiguous, immediately following it): same
  * bind-slot-0-from-a-nested-extraData-+0x32-field shape, but reaching
  * the nested sub-object through one extra level of indirection -

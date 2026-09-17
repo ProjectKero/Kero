@@ -55,7 +55,7 @@
    section) against every word address in this file's own 0x802530E8-
    0x80257520 span found exactly ONE real accessor anywhere in the
    binary - the master per-course table `lbl_802572A0` at the end of this
-   file, read by the real function MaybeCreateTextWindow (0x800CEC48).
+   file, read by the real function CreateTextWindow (0x800CEC48).
    Its `ptr0..ptr3`/`p107..p110` fields are renamed to
    `langSlotPtr[4]`/`defaultLangSlotPtr[4]` there, with full derivation
    (including why they're a genuine indexed array, not 4 coincidentally
@@ -8463,7 +8463,7 @@ struct {
    word address in this file's range: the ONLY hit is a single
    `lis r4,lbl_802572A0@ha` / `addi r4,r4,lbl_802572A0@l` pair at
    0x800CEC90/0x800CECA0, inside the real, already-named function
-   MaybeCreateTextWindow (0x800CEC48, extern-declared in
+   CreateTextWindow (0x800CEC48, extern-declared in
    game/GetGlobalStateField.c). That function computes
    `entries[arg0].langSlotPtr[arg1-2]` (verified by working the real
    instructions backward: `mulli r3,r25,0x14` is `arg0*sizeof(entries[0])`,
@@ -8472,9 +8472,9 @@ struct {
    land on a `langSlotPtr[k]` word when `arg1 == k+2`) and stores the raw
    pointer, undereferenced, into offset 0x8 of a freshly
    GameHeapAlloc'd 0x334-byte buffer (further consumer not chased - out of
-   scope here). All 3 real call sites of MaybeCreateTextWindow
+   scope here). All 3 real call sites of CreateTextWindow
    (game/GetGlobalStateField.c:219, and two not-yet-decompiled sites at
-   0x80045100 and 0x800C5F58) pass `MaybeGetLanguage()` as that `arg1` -
+   0x80045100 and 0x800C5F58) pass `GetLanguage()` as that `arg1` -
    i.e. `langSlotPtr[k]` is a genuine per-language resource-pointer slot
    table, k = language_id - 2. Since g_gameSettings.language only ever
    takes the values 1 or 2 in retail (game/GetLanguage.c,
@@ -8492,10 +8492,10 @@ struct {
    and the byte layout is already unambiguous either way.
 
    ADDENDUM (2026-09-05, follow-up on the survey pass that flagged this
-   table): traced `MaybeCreateTextWindow`'s `arg0` (the `entries[]` index)
+   table): traced `CreateTextWindow`'s `arg0` (the `entries[]` index)
    back one more hop through its 3rd, previously-uninvestigated real call
    site - game/GetGlobalStateField.c's own `fn_80043D68(arg0)` (called at
-   line 219 as `MaybeCreateTextWindow(arg0, MaybeGetLanguage(), ...)`, so
+   line 219 as `CreateTextWindow(arg0, GetLanguage(), ...)`, so
    `fn_80043D68`'s own parameter IS the entries[] index). `fn_80043D68`
    itself is reached from exactly one place:
    game/ActorEventHandlerCluster_80027300.c's `MaybeForwardActorInitValue3`
@@ -8555,7 +8555,7 @@ struct {
     struct {
         void* langSlotPtr[4];
         u8 data4[4]; /* always 0 in every record; incidentally the value
-                        MaybeCreateTextWindow reads for language id 1 (see
+                        CreateTextWindow reads for language id 1 (see
                         above: k=1-2=-1 wraps into THIS field of the
                         previous entries[] row), which is how language id 1
                         ends up with a null resource pointer - real

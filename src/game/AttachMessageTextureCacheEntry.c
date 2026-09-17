@@ -17,7 +17,7 @@ extern u8 lbl_8029A810[0x1420];
  * sets 4 bytes of the slot's own +0x20 sub-struct (offsets 0/1/4/5) to
  * the state constant 2, and its own +0x1F byte to 0x84.
  */
-void MaybeAttachMessageTextureCacheEntry(void *ctx, void *entry) {
+void AttachMessageTextureCacheEntry(void *ctx, void *entry) {
     RenderState *rs;
     void *slot;
 

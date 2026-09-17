@@ -8,6 +8,6 @@
  *
  * Tiny setter: stores SetFontAtlas(arg1)'s return value into *arg0.
  */
-void MaybeSetTextWindowBuffer(s32 *arg0, s32 arg1) {
+void SetTextWindowBuffer(s32 *arg0, s32 arg1) {
     *arg0 = (s32) SetFontAtlas(arg1);
 }

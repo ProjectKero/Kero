@@ -25,7 +25,7 @@ extern FontAtlasContext *g_activeFontAtlas;
  * explicit `atlas` argument (BindTextTexture(atlas->textureId), matching
  * FontAtlasContext's own confirmed +0x1C field) and sets up a different,
  * simpler GX channel/slot-option state block itself (MaybeSetSlotOption/
- * SetTevOrderChannel/MaybeSetChannelParams) instead of relying on the
+ * SetTevOrderChannel/SetChannelParams) instead of relying on the
  * caller to have done so - unlike MaybeDrawGlyphQuads, whose caller
  * (DrawTextLine) does its own BindTextTexture+TevStageParam setup first.
  * `colorInt`'s 4 packed bytes are extracted the same way as
@@ -57,7 +57,7 @@ void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s3
     BindTextTexture((s32) atlas->textureId);
     MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
     MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
-    MaybeSetChannelParams(0, 8, 1);
+    SetChannelParams(0, 8, 1);
     SetTevOrderChannel(0, 4);
     MaybeFlushChannelState();
 

@@ -63,7 +63,7 @@ static void MaybeApplyPushXZ(register void *point, register void *delta, registe
  * response). Ground-plane only (Y forced to kSegmentIntersectZero/0.0f before the
  * distance call - ComputeDistance3D is a generic 3D-distance helper, every
  * caller in this cluster zeroes Y to get an XZ-only result, matching
- * MaybeSegmentIntersect2D/TestPointWithinScaledRadiusOfAabb/MaybeTestAabbAgainstFrustum's own ground-plane
+ * SegmentIntersect2D/TestPointWithinScaledRadiusOfAabb/MaybeTestAabbAgainstFrustum's own ground-plane
  * convention). `x`/`y` are per-call tuning values (push-radius grow and
  * Y-band grow respectively). Void - no return value in the real disasm.
  * Real struct/field names beyond the confirmed offsets are unconfirmed.
@@ -71,7 +71,7 @@ static void MaybeApplyPushXZ(register void *point, register void *delta, registe
  * (confirmed via full instruction diff, including branch shapes for
  * every comparison) - the sole residual is `x`/`y` landing in f29/f30
  * instead of retail's f30/f31 (a non-volatile FP register-numbering
- * tie-break, same class as MaybeSegmentIntersect2D's/MaybeTestAabbAgainstFrustum's own
+ * tie-break, same class as SegmentIntersect2D's/MaybeTestAabbAgainstFrustum's own
  * documented cases; declaration-order swaps that fixed those didn't move
  * this one). Re-confirmed via a real decomp-permuter run (base score 3155,
  * 10,285 iterations, -j 20, genetic mode - the earlier "tooling snag" no

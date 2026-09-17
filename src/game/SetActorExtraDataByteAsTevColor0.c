@@ -16,7 +16,7 @@ extern const f32 kHitReactionTimerZero;
  * extra-data (*(void**)((u8*)actor+0x74)) +0x21 byte. Always returns
  * 1.
  */
-s32 MaybeSetActorExtraDataByteAsTevColor0(void *actor) {
+s32 SetActorExtraDataByteAsTevColor0(void *actor) {
     void *extraData = *(void **) ((u8 *) actor + 0x74);
     SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, *(u8 *) ((u8 *) extraData + 0x21));
     return 1;

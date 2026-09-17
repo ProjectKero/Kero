@@ -12,7 +12,7 @@
  * A trivial accessor: ignores its own parameter entirely and always
  * returns `g_gameSettings.language`.
  */
-s32 MaybeGetLanguage(s32 unused) {
+s32 GetLanguage(s32 unused) {
     return g_gameSettings.language;
 }
 
@@ -26,5 +26,5 @@ s32 MaybeGetLanguage(s32 unused) {
  */
 void ResetLanguageToDefault(void) {
     g_gameSettings.language = GAME_LANGUAGE_ENGLISH;
-    MaybeSetLanguageStringTables(GAME_LANGUAGE_ENGLISH);
+    SetLanguageStringTables(GAME_LANGUAGE_ENGLISH);
 }

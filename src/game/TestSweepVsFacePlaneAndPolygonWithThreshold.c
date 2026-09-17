@@ -95,7 +95,7 @@ extern const f32 kSweepCandidateOffsetScale; /* 1.53f, confirmed via direct DOL 
  *   which writes its output unconditionally. The output vector at
  *   `record->0xa0/0xa4/0xa8` is `normal * (threshold - dotB)` with the Y
  *   component forced to 0.0f (same ground-plane-only convention as
- *   ResolveCircleOverlapXZ.c/MaybeSegmentIntersect2D.c).
+ *   ResolveCircleOverlapXZ.c/SegmentIntersect2D.c).
  *
  * Real struct/field names beyond the confirmed offsets are unconfirmed.
  *
@@ -108,7 +108,7 @@ extern const f32 kSweepCandidateOffsetScale; /* 1.53f, confirmed via direct DOL 
  * game/TestVerticalProbeVsCollisionNode.c's own confirmed bias terms), the
  * whole {x,y} and {z,1.0} pairs subtracted via 2 `ps_sub`, then dotted
  * with `normal` via `ps_mul`+`ps_madd`+`ps_sum0` (the same fold idiom as
- * game/MaybeSegmentIntersect2D.c/game/TestSphereVsOrientedBoxNode.c's own dot
+ * game/SegmentIntersect2D.c/game/TestSphereVsOrientedBoxNode.c's own dot
  * asm islands) - the 1.0 fillers cancel out in the `ps_sub` step (both
  * operands of each z-subtraction carry the identical filler), so no bias
  * survives into the final dot. The "plain" dotB candidate is identical in

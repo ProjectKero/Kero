@@ -12,6 +12,6 @@
  * head). Sole caller is game/InitActorManager.c, passing
  * `g_actorManager+0x10`.
  */
-void MaybeSetPoolNodeListHead(s32 arg0) {
+void SetPoolNodeListHead(s32 arg0) {
     g_poolNodeListHead = (void **) arg0;
 }

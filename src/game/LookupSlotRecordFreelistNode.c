@@ -23,7 +23,7 @@ extern void *lbl_8029C664; /* sorted list head (by each node's own +0x8 key) - s
  * Confirmed real 1-arg signature via this function's own disasm (reads
  * incoming r3 immediately) - disagreed with BOTH pre-existing guesses at
  * this address (game/ActorEventFieldOpCluster_8010FAB4.c's own `u8(s32)`
- * and game/fn_80109248.c's/game/MaybeGetValidVoiceIndex.c's own `s32(void)`
+ * and game/fn_80109248.c's/game/GetValidVoiceIndex.c's own `s32(void)`
  * - both fixed, see those files' own comments for why their 0-arg calls
  * still happened to compile correctly).
  *

@@ -144,11 +144,11 @@ void MaybeForwardIntThreeFloats2(ActorEventRecord *dest, s32 *stack) {
  *
  * Real logic confirmed via ground-truth disasm. Forwards 3 argSlots
  * values (1 pointer, 2 float) directly to the already-named
- * MaybeSetProjectileVelocity (game/SetProjectileVelocity.c), no result
+ * SetProjectileVelocity (game/SetProjectileVelocity.c), no result
  * stored.
  */
 void OpForwardIntTwoFloats2(ActorEventRecord *dest, s32 *stack) {
-    MaybeSetProjectileVelocity((void *) stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    SetProjectileVelocity((void *) stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

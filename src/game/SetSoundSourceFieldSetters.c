@@ -6,10 +6,10 @@
  * @note Size: 0x8
  *
  * Trivial single-field setter on the same "sound source" handle
- * game/ConfigureSoundSource.c's MaybeConfigureSoundSource and
+ * game/ConfigureSoundSource.c's ConfigureSoundSource and
  * game/SetSoundSourceParams.c's MaybeSetSoundSourceParams operate on
  * (real struct/field name unconfirmed). Confirmed 2nd-to-last call in
- * both MaybeConfigureSoundSource's own 5-call setup sequence and
+ * both ConfigureSoundSource's own 5-call setup sequence and
  * MaybeInitSaveScreenSoundSource's identical-shaped sequence
  * (game/ForwardActorResultFromGameStateSaveScreen.c) - same 5 functions,
  * same call order, different constants at each site.
@@ -33,7 +33,7 @@ void SetSoundSourceField0x14(f32 *handle, f32 value) {
  * @note Size: 0x8
  *
  * Sibling of SetSoundSourceField0x18 above - same handle, offset 0x10.
- * Both known callers (MaybeConfigureSoundSource and
+ * Both known callers (ConfigureSoundSource and
  * MaybeInitSaveScreenSoundSource) always pass the same literal constant,
  * 0xC800 - possibly a fixed max-distance/pitch-base default rather than
  * a real per-call variable.
@@ -48,7 +48,7 @@ void SetSoundSourceField0x10(s32 *handle, s32 value) {
  *
  * Sibling of SetSoundSourceField0x18 above - same handle, offset 0x26
  * (a single byte). Unlike offset 0x10 above, the 2 known callers pass
- * DIFFERENT constants here (0xA vs 0x12 - MaybeConfigureSoundSource vs
+ * DIFFERENT constants here (0xA vs 0x12 - ConfigureSoundSource vs
  * MaybeInitSaveScreenSoundSource respectively), consistent with a real
  * per-preset value (sound bank/priority/type selector?). Called
  * immediately AFTER SetSoundSourceFontAtlasFields below at both known
@@ -70,7 +70,7 @@ void SetSoundSourceField0x26(s8 *handle, s8 value) {
  * "sound source" handle at offsets 0x24/0x25, plus a 3rd copy of the
  * width byte at 0x26 (immediately overwritten by SetSoundSourceField0x26
  * above at both known call sites - see its comment). Both known callers
- * (MaybeConfigureSoundSource, MaybeInitSaveScreenSoundSource) always pass
+ * (ConfigureSoundSource, MaybeInitSaveScreenSoundSource) always pass
  * fontId=0.
  *
  * This is genuinely hard to reconcile with a pure "sound source" struct -

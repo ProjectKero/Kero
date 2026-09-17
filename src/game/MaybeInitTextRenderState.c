@@ -28,7 +28,7 @@ typedef struct TextScrollEntry {
 } TextScrollEntry;
 
 /* Real 0x334-byte text-window state object - the SAME struct
- * game/MaybeCreateTextWindow.c's own (locally-declared, not shared)
+ * game/CreateTextWindow.c's own (locally-declared, not shared)
  * TextWindowState allocates/zeroes and stores its `a`/`b`/`c`/`d` box
  * args and `msgTablePtr` into; this is a fuller field breakdown of that
  * same object, derived from this cluster's own disasm (offsets and total
@@ -43,9 +43,9 @@ typedef struct TextScrollEntry {
  * / 2` computation and this cluster's own MaybeDrawGlyphQuads argument
  * order (fx=centerOffset, fy=a/c). */
 typedef struct TextWindowState {
-    FontAtlasContext *atlas;         /* 0x0: same object MaybeSetTextWindowBuffer's `*arg0 = SetFontAtlas(...)` writes here */
+    FontAtlasContext *atlas;         /* 0x0: same object SetTextWindowBuffer's `*arg0 = SetFontAtlas(...)` writes here */
     s32 elapsedTicks;                /* 0x4: snapshot of frameCopyPendingPtr's own +0x8 tick field, refreshed every MaybeUpdateTextScrollTimer call */
-    TextScrollEntry *msgTablePtr;    /* 0x8: cursor into the active message's TextScrollEntry queue - same field MaybeCreateTextWindow.c's own msgTablePtr initializes from lbl_802572A0 */
+    TextScrollEntry *msgTablePtr;    /* 0x8: cursor into the active message's TextScrollEntry queue - same field CreateTextWindow.c's own msgTablePtr initializes from lbl_802572A0 */
     u16 a;                           /* 0xC: line 1's Y draw position */
     u16 c;                           /* 0xE: line 2's Y draw position */
     u16 b;                           /* 0x10: line 1's box width (centering only) */
@@ -98,8 +98,8 @@ void MaybeInitTextRenderState(s32 *textWindowArg) {
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 8);
 
     MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_CPREV_APREV, 2);
-    MaybeSetChannelParams(0, 8, 1);
-    MaybeSetChannelParams(2, 8, 1);
+    SetChannelParams(0, 8, 1);
+    SetChannelParams(2, 8, 1);
     SetTevOrder(0, 0, 0, 4);
     MaybeResetTevStage(0);
     MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);

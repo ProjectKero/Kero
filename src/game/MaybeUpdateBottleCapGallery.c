@@ -41,7 +41,7 @@ extern BottleCapEntry *g_activeBottleCapTable;
 
 M2C_UNK fn_8012D0D8(void *actor); /* still-undecompiled, called once per hovered grid slot right after SetVec3 */
 M2C_UNK fn_80140174(void *dstMtx, void *vec); /* still-undecompiled orientation helper, sibling of fn_801402A8 (MtxRowConcat.h) */
-void MaybeClearStreamBuffer(void *buffer); /* game/ClearStreamBuffer.c */
+void ClearStreamBuffer(void *buffer); /* game/ClearStreamBuffer.c */
 void fn_8012DD0C(void *arg0, u32 *arg1); /* game/fn_8012DD0C.c */
 
 extern const f32 kRsqrtNRCoeffs; /* real {3.0f, 0.5f} pair, see game/Vec3NormalizeH.c */
@@ -161,7 +161,7 @@ void MaybeUpdateBottleCapGallery(s32 a) {
     s32 i;
 
     MaybeResetTextWindows();
-    MaybeSetTextRenderState();
+    SetTextRenderState();
     MaybeDrawBottleCapGalleryPanel(ctx);
 
     if ((s16) M2C_FIELD(ctx, s16 *, 0x1E) != 0) {
@@ -174,7 +174,7 @@ void MaybeUpdateBottleCapGallery(s32 a) {
         DrawColoredQuad(&base[1], 1, flashColor);
     }
 
-    MaybeRestoreRenderState();
+    RestoreRenderState();
     DrawChampionActorManagerFrame((s32) g_actorManager);
     SetRenderOption(RENDER_OPTION_0x8B, g_actorManager->field0x08);
 
@@ -184,7 +184,7 @@ void MaybeUpdateBottleCapGallery(s32 a) {
 
         SetVec3(focusActor, lbl_8029E734, lbl_8029E72C, lbl_8029E764);
         fn_8012D0D8(focusActor);
-        MaybeClearStreamBuffer(g_actorManager->streamBuffer);
+        ClearStreamBuffer(g_actorManager->streamBuffer);
         Mtx44Identity(identA);
 
         for (i = 0; i < 0x32; i++) {
@@ -249,7 +249,7 @@ void MaybeUpdateBottleCapGallery(s32 a) {
         fn_8012DD0C(g_actorManager->primaryWidget, (u32 *) g_actorManager->streamBuffer);
     }
 
-    MaybeSetTextRenderState();
+    SetTextRenderState();
 
     if ((s16) M2C_FIELD(ctx, s16 *, 0x20) != 0) {
         u32 cursorColor = 0xFFFFFF00U | (u8) M2C_FIELD(ctx, s16 *, 0x20);
@@ -305,6 +305,6 @@ void MaybeUpdateBottleCapGallery(s32 a) {
         fn_8013F0F0();
     }
 
-    MaybeRestoreRenderState();
-    MaybeFinishFrameCopy();
+    RestoreRenderState();
+    FinishFrameCopy();
 }

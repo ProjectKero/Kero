@@ -6,7 +6,7 @@
  * @note Size: 0xF4
  *
  * Confirmed via ground-truth disasm (matches this translation exactly).
- * Same family as MaybeDrawTripledQuadStream (game/DrawTripledQuadStream.c)
+ * Same family as DrawTripledQuadStream (game/DrawTripledQuadStream.c)
  * but draws GX_TRIANGLES over a stream of 0xC-byte records (3 u16
  * fields), vertex count `count * 3`, writing each field 3 times. Real
  * purpose and struct/field names unconfirmed.
@@ -47,7 +47,7 @@ void *MaybeDrawTripledTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
  * @note Size: 0xDC
  *
  * Confirmed via ground-truth disasm (matches this translation exactly).
- * Same family as MaybeDrawTripledQuadStream and siblings
+ * Same family as DrawTripledQuadStream and siblings
  * (game/DrawTripledQuadStream.c), but draws GX_TRIANGLES over a stream
  * of 0xC-byte records (3 u16 fields), vertex count `count * 3`,
  * writing each field an alternating 3/2/3/2/3/2 number of times. Real

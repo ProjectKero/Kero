@@ -105,8 +105,8 @@ void DrawTextLine(s32 x, s32 y, s32 c, s8* line, s32 colorInt) {
     count = LayoutText(line, glyphs, &params);
     if (count > 0) {
         BindTextTexture((s32) g_activeFontAtlas->textureId);
-        MaybeSetChannelParams(0, 8, 1);
-        MaybeSetChannelParams(2, 8, 1);
+        SetChannelParams(0, 8, 1);
+        SetChannelParams(2, 8, 1);
         MaybeResetTevStage(0);
         MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
         MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
@@ -138,8 +138,8 @@ void DrawTextLineById(s32 x, s32 y, void* textId, s32 colorInt) {
     count = LayoutText(textId, glyphs, &params);
     if (count > 0) {
         BindTextTexture((s32) g_activeFontAtlas->textureId);
-        MaybeSetChannelParams(0, 8, 1);
-        MaybeSetChannelParams(2, 8, 1);
+        SetChannelParams(0, 8, 1);
+        SetChannelParams(2, 8, 1);
         MaybeResetTevStage(0);
         MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
         MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);

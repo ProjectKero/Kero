@@ -70,8 +70,8 @@ void DrawLevelTickQuad(void) {
     MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
     MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
     MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
-    MaybeSetChannelParams(0, 0xF, 0, 0, 0, 1);
-    MaybeSetChannelParams(2, 0xF, 0, 0, 0, 1);
+    SetChannelParams(0, 0xF, 0, 0, 0, 1);
+    SetChannelParams(2, 0xF, 0, 0, 0, 1);
     DisableTexCoordGen(0, 1, 4, 0x3C);
     SetTevOrder(0, 0, 0, 4);
     SetTexCoordGenCount(1);

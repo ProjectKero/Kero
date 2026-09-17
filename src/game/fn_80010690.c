@@ -45,7 +45,7 @@ void fn_80010690(void *a, void *b) {
  * m2c misreading the final call's args - r3 is still the original ctx
  * at that point, not the sub-object, so it's really
  * SwitchAnimChannel(ctx, 0), the same call shape as
- * MaybeInitRenderSlotFromTemplate's own final call). Writes `id` into
+ * InitRenderSlotFromTemplate's own final call). Writes `id` into
  * ctx->0x74's +0x7A byte and ORs 0x50000000 into that sub-object's
  * first word, then finishes with SwitchAnimChannel(ctx, 0). Address-
  * contiguous with fn_80010690 above, fused into this file.

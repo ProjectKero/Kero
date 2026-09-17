@@ -16,7 +16,7 @@
  * subsystem init not yet investigated. True 100%. Graduated out of the
  * sweep pile.
  */
-void MaybeSeedRandomState(u32 seed) {
+void SeedRandomState(u32 seed) {
 
     MTSeed(seed);
 

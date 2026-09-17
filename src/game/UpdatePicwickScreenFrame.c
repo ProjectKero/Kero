@@ -12,7 +12,7 @@
 extern PadSlot *g_padStatus;
 
 /* Real 1-arg signature confirmed in game/UpdateVsArenaSetupState.c/
- * game/MaybeTickChannelApproachValues.c: `s32 TickApproachIntegratorWidget(f32 *approach)`
+ * game/TickChannelApproachValues.c: `s32 TickApproachIntegratorWidget(f32 *approach)`
  * nudges approach[0] toward approach[1] by approach[2] each tick until
  * within approach[3] - the SAME {current, target, rate, threshold}
  * 4-float "approach-integrator" widget game/PicwickMenuGrid.c's own top

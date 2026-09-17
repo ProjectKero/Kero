@@ -80,7 +80,7 @@ void MaybeInitHolePreviewState(void) {
     MaybeSetBgmVolume(saveSlot->bgmVolume);
     MaybeSetSeVolume(saveSlot->seVolume);
 
-    MaybeSetAmbientSoundChannel(0, 3);
+    SetAmbientSoundChannel(0, 3);
     ConfigurePadRepeatState(0x1f, 0xf, 8, 4);
 }
 

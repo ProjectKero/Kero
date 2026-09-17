@@ -150,7 +150,7 @@ extern s32 kFadeColorBlackTransparent[4]; /* real RGBA color, {0,0,0,0} */
  * (`fn_800A4AD8`), and `MaybeCreateWorkerThread`/`MaybeResumeWorkerThread`
  * (game/WorkerThread.c) are all real, Matching Object()s; `MaybeSetTaskManagerSlot`
  * (game/SetTaskManagerSlot.c, which also covers its 2 address-contiguous
- * blob-mates `MaybeGetTaskManagerSlotId`/`MaybeFreeTaskFromPool`) covers the
+ * blob-mates `MaybeGetTaskManagerSlotId`/`FreeTaskFromPool`) covers the
  * last one.
  */
 void InitLevelState(void) {

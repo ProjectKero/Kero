@@ -25,7 +25,7 @@ extern void *lbl_8029C0E0; /* real Gashapon-state blob pointer, first of the 2 w
 void MaybeExitGashaponState(void) {
     void *child;
 
-    MaybeSetAmbientSoundChannel(0, 0);
+    SetAmbientSoundChannel(0, 0);
     ClearPadSlotFlags(1);
     child = *(void **) ((u8 *) lbl_8029C0E0 + 0x14);
     if (child != NULL) {

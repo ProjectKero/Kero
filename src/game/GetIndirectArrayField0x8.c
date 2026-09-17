@@ -10,6 +10,6 @@ extern u8 *lbl_8029C17C;
  * Returns `index`'th element (stride 0xC) of the array pointed to by
  * lbl_8029C17C, own +8 s32 field.
  */
-s32 MaybeGetIndirectArrayField0x8(s32 index) {
+s32 GetIndirectArrayField0x8(s32 index) {
     return *(s32 *) (lbl_8029C17C + index * 0xC + 8);
 }

@@ -19,7 +19,7 @@
  * GameHeapFree and clears ctx+0x2B8. Only runs the wait/free at all if
  * ctx+0x2B8 is already non-NULL (a live handle to destroy).
  */
-void MaybeDestroyWorkerThread(void *ctx) {
+void DestroyWorkerThread(void *ctx) {
     BOOL notTerminated;
     WorkerThreadBlock *block;
 

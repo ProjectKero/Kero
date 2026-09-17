@@ -89,7 +89,7 @@ extern void fn_80072974(void *state);
  * elfutil.py diff --full against ground-truth disasm: (1) the render-
  * slot texture lookup and the 4 draw calls preceding it were in the
  * WRONG order in the first hand-written pass (retail issues
- * MaybeResetTextWindows/MaybeSetTextRenderState/
+ * MaybeResetTextWindows/SetTextRenderState/
  * MaybeDrawFullscreenGradientQuad/SetRenderOption BEFORE computing the
  * texture handle, not after); (2) retail duplicates the
  * `fn_80072690(state)` call into 2 SEPARATE case bodies (case 5 AND
@@ -125,7 +125,7 @@ void MaybeUpdateGashaponState(s32 arg) {
         u8 resultCode;
 
         MaybeResetTextWindows();
-        MaybeSetTextRenderState();
+        SetTextRenderState();
         MaybeDrawFullscreenGradientQuad(0x95EA33FF, 0x6BE927FF);
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
 
@@ -187,9 +187,9 @@ void MaybeUpdateGashaponState(s32 arg) {
             break;
         }
 
-        MaybeRestoreRenderState();
+        RestoreRenderState();
         DrawChampionActorManagerFrame((s32) g_actorManager);
-        MaybeSetTextRenderState();
+        SetTextRenderState();
 
         resultCode = *(u8 *) ((u8 *) state + 0x10);
         switch (resultCode) {
@@ -218,14 +218,14 @@ void MaybeUpdateGashaponState(s32 arg) {
         }
 
         SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1U);
-        MaybeSetTextRenderState();
+        SetTextRenderState();
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             DrawScreenFadeOverlay(&g_screenFadeOverlay);
         }
         if (g_fadeState.phase != 0) {
             fn_8013F0F0();
         }
-        MaybeRestoreRenderState();
-        MaybeFinishFrameCopy();
+        RestoreRenderState();
+        FinishFrameCopy();
     }
 }

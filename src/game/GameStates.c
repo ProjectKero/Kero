@@ -33,18 +33,18 @@
 #include "game/ExitLevelStateStrokePlay.h"
 #include "game/InitLevelState.h"
 #include "game/InitLevelStateStrokePlay.h"
-#include "game/MaybeExitBottleCapState.h"
+#include "game/ExitBottleCapState.h"
 #include "game/MaybeExitEndingState.h"
 #include "game/MaybeExitHolePreviewState.h"
 #include "game/MaybeExitLevelStateAttractMode.h"
 #include "game/MaybeExitLogoState.h"
-#include "game/MaybeExitPicwickState.h"
+#include "game/ExitPicwickState.h"
 #include "game/MaybeExitResultsState.h"
 #include "game/MaybeExitScorecardState.h"
 #include "game/MaybeExitShopState.h"
 #include "game/MaybeExitSoundTestState.h"
 #include "game/MaybeInitLevelStateAttractMode.h"
-#include "game/MaybeInitLogoState.h"
+#include "game/InitLogoState.h"
 #include "game/MaybeInitPicwickState.h"
 #include "game/MaybeInitResultsState.h"
 #include "game/MaybeInitScorecardState.h"
@@ -54,7 +54,7 @@
 #include "game/MaybeUpdateLogoState.h"
 #include "game/Nop_80006238.h"
 #include "game/MaybeExitGashaponState.h"
-#include "game/MaybeExitLoadingScreenState.h"
+#include "game/ExitLoadingScreenState.h"
 #include "game/MaybeExitSaveScreenState.h"
 #include "game/MaybeExitSaveSlotSelectState.h"
 #include "game/MaybeExitSlideshowState.h"
@@ -81,7 +81,7 @@ extern void MaybeUpdateLoadingScreenState(void);
 extern void UpdateLevelState(void);
 extern void MaybeInitCourseSelectState(void);
 extern void MaybeUpdateCourseSelectState(void);
-extern void MaybeExitCourseSelectState(void);
+extern void ExitCourseSelectState(void);
 extern void UpdatePicwickState(void);
 extern void MaybeUpdateShopState(void);
 extern void MaybeUpdateResultsState(void);
@@ -103,11 +103,11 @@ extern void UpdateLevelStateStrokePlay(void);
 extern void MaybeUpdateHolePreviewState(void);
 
 GameStateEntry g_gameStates[23] = {
-    {(GameStateFunc) MaybeInitLoadingScreenState, (GameStateFunc) MaybeUpdateLoadingScreenState, (GameStateFunc) MaybeExitLoadingScreenState}, /* 0 GAME_STATE_LOADING */
-    {(GameStateFunc) MaybeInitLogoState, (GameStateFunc) MaybeUpdateLogoState, (GameStateFunc) MaybeExitLogoState}, /* 1 GAME_STATE_LOGO */
+    {(GameStateFunc) MaybeInitLoadingScreenState, (GameStateFunc) MaybeUpdateLoadingScreenState, (GameStateFunc) ExitLoadingScreenState}, /* 0 GAME_STATE_LOADING */
+    {(GameStateFunc) InitLogoState, (GameStateFunc) MaybeUpdateLogoState, (GameStateFunc) MaybeExitLogoState}, /* 1 GAME_STATE_LOGO */
     {(GameStateFunc) InitLevelState, (GameStateFunc) UpdateLevelState, (GameStateFunc) ExitLevelState}, /* 2 GAME_STATE_CHAMPION */
-    {(GameStateFunc) MaybeInitCourseSelectState, (GameStateFunc) MaybeUpdateCourseSelectState, (GameStateFunc) MaybeExitCourseSelectState}, /* 3 GAME_STATE_COURSE_SELECT */
-    {(GameStateFunc) MaybeInitPicwickState, (GameStateFunc) UpdatePicwickState, (GameStateFunc) MaybeExitPicwickState}, /* 4 GAME_STATE_PICWICK */
+    {(GameStateFunc) MaybeInitCourseSelectState, (GameStateFunc) MaybeUpdateCourseSelectState, (GameStateFunc) ExitCourseSelectState}, /* 3 GAME_STATE_COURSE_SELECT */
+    {(GameStateFunc) MaybeInitPicwickState, (GameStateFunc) UpdatePicwickState, (GameStateFunc) ExitPicwickState}, /* 4 GAME_STATE_PICWICK */
     {(GameStateFunc) MaybeInitShopState, (GameStateFunc) MaybeUpdateShopState, (GameStateFunc) MaybeExitShopState}, /* 5 GAME_STATE_SHOP */
     {(GameStateFunc) MaybeInitSoundTestState, (GameStateFunc) MaybeUpdateSoundTestState, (GameStateFunc) MaybeExitSoundTestState}, /* 6 GAME_STATE_SOUND_TEST */
     {(GameStateFunc) MaybeInitResultsState, (GameStateFunc) MaybeUpdateResultsState, (GameStateFunc) MaybeExitResultsState}, /* 7 GAME_STATE_RESULTS */
@@ -118,7 +118,7 @@ GameStateEntry g_gameStates[23] = {
     {(GameStateFunc) MaybeInitSlideshowState, (GameStateFunc) MaybeUpdateSlideshowState, (GameStateFunc) MaybeExitSlideshowState}, /* 12 GAME_STATE_SLIDESHOW */
     {(GameStateFunc) MaybeInitVsSetupState, (GameStateFunc) UpdateVsSetupState, (GameStateFunc) MaybeExitVsSetupState}, /* 13 GAME_STATE_VS_SETUP */
     {(GameStateFunc) InitCharacterSelectState, (GameStateFunc) UpdateCharacterSelectState, (GameStateFunc) ExitCharacterSelectState}, /* 14 GAME_STATE_CHARACTER_SELECT */
-    {(GameStateFunc) MaybeInitBottleCapState, (GameStateFunc) UpdateBottleCapState, (GameStateFunc) MaybeExitBottleCapState}, /* 15 GAME_STATE_BOTTLE_CAP */
+    {(GameStateFunc) MaybeInitBottleCapState, (GameStateFunc) UpdateBottleCapState, (GameStateFunc) ExitBottleCapState}, /* 15 GAME_STATE_BOTTLE_CAP */
     {(GameStateFunc) MaybeInitLevelStateAttractMode, (GameStateFunc) MaybeUpdateLevelStateAttractMode, (GameStateFunc) MaybeExitLevelStateAttractMode}, /* 16 GAME_STATE_ATTRACT_MODE */
     {(GameStateFunc) InitLevelStateStrokePlay, (GameStateFunc) UpdateLevelStateStrokePlay, (GameStateFunc) ExitLevelStateStrokePlay}, /* 17 GAME_STATE_STROKE_PLAY */
     {(GameStateFunc) MaybeInitEndingState, (GameStateFunc) MaybeUpdateEndingState, (GameStateFunc) MaybeExitEndingState}, /* 18 GAME_STATE_ENDING */

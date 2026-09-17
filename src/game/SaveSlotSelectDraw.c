@@ -159,7 +159,7 @@ static void MaybeDrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
  * reproduced inline here rather than called (see the function body's own
  * comment at that point), a scrolling background tile grid (rotate-based scroll offset driven by `state->bgScrollPhase`,
  * matching the general shape - though not the exact math - of
- * MaybeDrawTiledScrollBackground elsewhere in this project), all 4 save
+ * DrawTiledScrollBackground elsewhere in this project), all 4 save
  * slots via MaybeDrawSaveSlotBox, a row of 4 confirm/decoration quad pairs
  * plus 2 more, one of 2 alternate 3-quad icon sets selected by
  * `state->mode`, and finally - only when the CURRENTLY SELECTED slot is
@@ -188,7 +188,7 @@ void MaybeDrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     /* Real ground-truth disasm shows this is NOT a `bl` to the shared
      * game/DrawGradientQuad.c's MaybeDrawFullscreenGradientQuad - every one
      * of its sub-calls (BindTextTexture/SetRenderOption x2/MaybeSetSlotOption
-     * x4/MaybeSetChannelParams x2/SetTexCoordGenCount/SetTevOrder/
+     * x4/SetChannelParams x2/SetTexCoordGenCount/SetTevOrder/
      * MaybeResetTevStage/MaybeSetTevStageParam x2/MaybeFlushChannelState) is
      * its own separate real `bl` here, plus its own raw GX vertex pokes for
      * the quad itself - i.e. retail's real source for this file has its own
@@ -205,8 +205,8 @@ void MaybeDrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 1);
     MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
     MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
-    MaybeSetChannelParams(0, 9, 0, 1);
-    MaybeSetChannelParams(2, 9, 0, 1);
+    SetChannelParams(0, 9, 0, 1);
+    SetChannelParams(2, 9, 0, 1);
     SetTexCoordGenCount(0);
     SetTevOrder(0, 0xFF, 0xFF, 4);
     MaybeResetTevStage(0);
@@ -413,8 +413,8 @@ static void MaybeDrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
     MaybeSetTevStageParam(0, 0xB, 1, 0, 1, 0);
     BindTextTexture((s32) g_activeFontAtlas->textureId);
-    MaybeSetChannelParams(0, 9, 0, 1);
-    MaybeSetChannelParams(2, 9, 0, 1);
+    SetChannelParams(0, 9, 0, 1);
+    SetChannelParams(2, 9, 0, 1);
 
     language = g_gameSettings.language;
     labelY = lbl_8029EB0C + rect1->y0;

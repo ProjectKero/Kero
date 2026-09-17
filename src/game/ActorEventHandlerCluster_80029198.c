@@ -230,7 +230,7 @@ void OpInitActorExtraDataPositionFields(ActorEventRecord *dest, s32 *stack) {
  *
  * Event-forwarder shape: `stack[-2]` is the pool node (actor), `stack[-1]`
  * is the new owner. If the node is already linked (its own first word
- * non-NULL), unlinks it first via MaybeUnlinkPoolNode, then relinks it
+ * non-NULL), unlinks it first via UnlinkPoolNode, then relinks it
  * under the new owner via LinkPoolNode - same two-call pattern as
  * game/AllocActor.c's own re-link path. TRUE 100% match, confirmed via
  * ground-truth disasm (build/GKREB2/asm/auto_01_80029400_text.s).
@@ -239,7 +239,7 @@ void OpRelinkActorPoolNode(void *owner, void *stack) {
     void *node = ((void **) stack)[-2];
 
     if (*(void **) node != NULL) {
-        MaybeUnlinkPoolNode(node);
+        UnlinkPoolNode(node);
     }
     LinkPoolNode(((void **) stack)[-1], node);
 }

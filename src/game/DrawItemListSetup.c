@@ -159,10 +159,10 @@ typedef struct DrawItemRecord {
  * confirmed; offset 4 through 0x18 unconfirmed/unused here. */
 typedef struct DrawItemList {
     /* CONFIRMED via fn_80130930's own real disasm (3 separate real call
-     * sites: 2 MaybeSetChannelParams(..., 0x7F, ...) calls' `lwz r9/r6,
-     * 0(r30)` va_arg reads, and 2 MaybeSetChannelParams(..., 0x18, ...)
+     * sites: 2 SetChannelParams(..., 0x7F, ...) calls' `lwz r9/r6,
+     * 0(r30)` va_arg reads, and 2 SetChannelParams(..., 0x18, ...)
      * calls' own `lwz r6, 0(r30)`) - a packed GXColor default fed to
-     * MaybeSetChannelParams's own matColor-default vararg slot (bit
+     * SetChannelParams's own matColor-default vararg slot (bit
      * 0x10, record+9) whenever a channel gets (re)configured. An
      * earlier draft had wrongly substituted `unk18` (a genuinely
      * DIFFERENT field, see below) at all 4 of these call sites - a real
@@ -372,7 +372,7 @@ s32 fn_8013148C(u8 *base, s32 itemIndex, DrawItemRecord *item, s16 texGenId, Dra
  * channel colors (+0x6EB mask -> SetChannelMtx) with a small
  * default TexCoordGen entry, and applies the list's own blend-factor/
  * flag bits via SetRenderOption(0x13/0x14/0x1B/0xF/0x19/0x18/0x103)
- * + MaybeSetChannelParams.
+ * + SetChannelParams.
  *
  * First attempt: a deliberately literal, variable-for-variable port of
  * the m2c decompile (kept m2c's own var_rXX/temp_rXX naming rather than
@@ -382,17 +382,17 @@ s32 fn_8013148C(u8 *base, s32 itemIndex, DrawItemRecord *item, s16 texGenId, Dra
  * bugs, caught by re-deriving against the raw m2c output; kept literal
  * instead). Many `unkXXX` fields' GX-level meaning isn't independently
  * confirmed beyond "these feed MaybeSetSlotOption/SetRenderOption/
- * MaybeSetChannelParams" - see kero_maybeflushchannelstate memory for
+ * SetChannelParams" - see kero_maybeflushchannelstate memory for
  * the broader picture this function feeds into.
  *
  * REAL BUG found and fixed 2026-09-06 (first real diff against retail -
  * this function had never actually been checked): all 4 of this
- * function's own `MaybeSetChannelParams(..., 0x7F, ...)`/`(..., 0x18,
- * ...)` calls were passing the WRONG varargs. `MaybeSetChannelParams`
+ * function's own `SetChannelParams(..., 0x7F, ...)`/`(..., 0x18,
+ * ...)` calls were passing the WRONG varargs. `SetChannelParams`
  * is a real varargs function (game/MessageChannelParams.c) whose
  * fieldMask selects how many optional u8/u32 arguments follow; with
  * fieldMask 0x7F that's 7 required varargs, but this function's calls
- * only supplied 5-6, silently leaving MaybeSetChannelParams reading
+ * only supplied 5-6, silently leaving SetChannelParams reading
  * uninitialized stack/register garbage for the missing slots (a real,
  * shipped-game-affecting correctness bug, not a decomp-only cosmetic
  * gap). Ground-truth disasm (each call's own `lwz r9/r6, 0(r30)` +
@@ -498,19 +498,19 @@ void fn_80130930(u8 *arg0, DrawItemList *arg1) {
     }
     if (var_r5 != 0) {
         sp8 = var_r8;
-        MaybeSetChannelParams(0, 0x7F, var_r5, 0U, var_r16, temp_r17, arg1->defaultChanColor, 2U, sp8);
+        SetChannelParams(0, 0x7F, var_r5, 0U, var_r16, temp_r17, arg1->defaultChanColor, 2U, sp8);
         if (var_r15 != 0) {
             sp8 = 1;
-            MaybeSetChannelParams(1, 0x7F, var_r15, 0U, var_r16, temp_r17, arg1->defaultChanColor, 1, sp8);
+            SetChannelParams(1, 0x7F, var_r15, 0U, var_r16, temp_r17, arg1->defaultChanColor, 1, sp8);
         }
     } else if (var_r15 != 0) {
         sp8 = 1;
-        MaybeSetChannelParams(0, 0x7F, var_r15, 0U, var_r16, temp_r17, arg1->defaultChanColor, 1, sp8);
+        SetChannelParams(0, 0x7F, var_r15, 0U, var_r16, temp_r17, arg1->defaultChanColor, 1, sp8);
     } else {
-        MaybeSetChannelParams(0, 1, 0);
-        MaybeSetChannelParams(2, 1, 0);
+        SetChannelParams(0, 1, 0);
+        SetChannelParams(2, 1, 0);
         if (temp_r17 == 1) {
-            MaybeSetChannelParams(0, 8, 1);
+            SetChannelParams(0, 8, 1);
         }
     }
 
@@ -797,9 +797,9 @@ handle_item:
         SetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
     }
     if (var_r31 & 1) {
-        MaybeSetChannelParams(0, 0x18, 0, arg1->defaultChanColor);
+        SetChannelParams(0, 0x18, 0, arg1->defaultChanColor);
     }
     if (var_r31 & 2) {
-        MaybeSetChannelParams(2, 0x18, 0, arg1->defaultChanColor);
+        SetChannelParams(2, 0x18, 0, arg1->defaultChanColor);
     }
 }

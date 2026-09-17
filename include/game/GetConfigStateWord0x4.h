@@ -8,8 +8,8 @@
  * the batch-mined MaybeForwardValueToDestField0x10_N cluster's own
  * documented "1-arg getter" shape) are disasm-confirmed to set up a real
  * r3 argument before the `bl` - same "dead-but-real parameter" pattern as
- * MaybeResetConfigStateByte (game/SetConfigStateWord.h) and
+ * ResetConfigStateByte (game/SetConfigStateWord.h) and
  * Nop_80087868 elsewhere in this project. */
-s32 MaybeGetConfigStateWord0x4(s32 arg);
+s32 GetConfigStateWord0x4(s32 arg);
 
 #endif

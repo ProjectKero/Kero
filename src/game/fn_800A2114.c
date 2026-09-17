@@ -10,7 +10,7 @@
  *
  * Builds a small (0x88-byte) output record at *arg0 given a "record type"
  * selector (arg1, 0-25, dispatched via jumptable_8024F954) and a per-language
- * variant (from MaybeGetLanguage()) plus a boolean-ish arg2 used by a few
+ * variant (from GetLanguage()) plus a boolean-ish arg2 used by a few
  * record types to pick between two variant sub-tables. For most types it
  * zero-fills *arg0, seeds unk4/unk8 (both f32) with kScaleOne, then hands a
  * fixed, per-(type,language[,arg2]) list of SweepCurveSample-family array
@@ -40,7 +40,7 @@
  * for "lbl_8017Exxxx" as an argument ever turned it up.
  *
  * lbl_8014C9A0 (declared `f32[12]` in game/sweep_data/sweep_data_80143640.c)
- * is a flat array of 6 (x,y) f32 pairs - one per MaybeGetLanguage() value
+ * is a flat array of 6 (x,y) f32 pairs - one per GetLanguage() value
  * 0-5 - always copied onto the stack unconditionally at the top of this
  * function (matching retail's own 12 individual lwz/stw pairs, not a
  * memcpy), then used as a `local[language*2]`/`local[language*2+1]`
@@ -167,7 +167,7 @@ void fn_800A2114(ScaleRecord *arg0, u16 arg1, s32 arg2) {
     local[11] = lbl_8014C9A0[11];
     row9 = lbl_8017E218 + 0x90000;
     row10 = lbl_8017E218 + 0xA0000;
-    language = MaybeGetLanguage(0);
+    language = GetLanguage(0);
     switch (arg1) {                                 /* switch 1 */
     case 1:                                         /* switch 1 */
         memset(arg0, 0, sizeof(ScaleRecord));

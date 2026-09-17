@@ -132,7 +132,7 @@ s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
         return TestSegmentVsFaceNode(record, node, NULL);
     }
 
-    entry = (void *) (s32) MaybeGetArrayElementField0xC(
+    entry = (void *) (s32) GetArrayElementField0xC(
         g_actorManager->shapeTable, n->shapeIndex);
     if (entry != NULL) {
         for (; entry != NULL; entry = *(void **) ((u8 *) entry + 0x2c)) {

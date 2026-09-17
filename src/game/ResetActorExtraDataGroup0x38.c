@@ -1,0 +1,66 @@
+#include <dolphin/types.h>
+#include "game/SetConfigStateWord.h"
+
+extern const f32 kExtraDataGroupZero;
+
+/**
+ * @note Address: 0x8006DC00
+ * @note Size: 0x34
+ * @note Match: 100%
+ *
+ * Guarded reset: if actor extra-data byte+2 (sign-extended) != -1,
+ * sets byte+1 = -1, float+0x38 = 0.0f, byte+2 = 0, byte+3 = 4.
+ */
+void ResetActorExtraDataGroup0x38(void *ctx) {
+    if ((s8) *((u8 *) ctx + 2) != -1) {
+        *((s8 *) ctx + 1) = -1;
+        *(f32 *) ((u8 *) ctx + 0x38) = kExtraDataGroupZero;
+        *((u8 *) ctx + 2) = 0;
+        *((s8 *) ctx + 3) = 4;
+    }
+}
+
+/**
+ * @note Address: 0x8006DC34
+ * @note Size: 0x28
+ *
+ * TRUE 100% - confirmed via raw_bytes_match against the real object.
+ * Reads a config-state struct's byte field at +0x1 (the same field
+ * fn_8006DC78 treats as a "current tier" index) and forwards it to
+ * ResetConfigStateByte, which (see game/SetConfigStateWord.c)
+ * ignores its argument entirely - so this call is just a plain reset,
+ * with the struct's own tier byte passed along unused. Declaring the
+ * param as s8* (not u8* with an explicit cast) matches retail's
+ * register allocation (a plain lbz+extsb reusing r3), where the u8*
+ * form forced an extra r0 scratch register.
+ */
+void MaybeResetConfigState(s8 *configState) {
+    ResetConfigStateByte(configState[1]);
+}
+
+/**
+ * @note Address: 0x8006DC5C
+ * @note Size: 0x10
+ * @note Match: 100%
+ *
+ * Returns `(base + index * 4)`'s own +0x24 s32 field - an accessor
+ * into an array of 4-byte-stride elements (likely an array of
+ * pointers, given the stride).
+ */
+s32 MaybeGetIndirectArrayField0x24(u8 *base, s32 index) {
+    s32 *elems = (s32 *) base;
+    return elems[index + 9];
+}
+
+/**
+ * @note Address: 0x8006DC6C
+ * @note Size: 0xC
+ * @note Match: 100%
+ *
+ * Returns ctx's own +2 byte field, sign-extended.
+ */
+s8 GetSignedByteField(void *ctx) {
+    u8 val = *(u8 *) ((u8 *) ctx + 2) & (u64) -1;
+    s8 result = (s8) val;
+    return result;
+}

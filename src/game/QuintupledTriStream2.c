@@ -83,7 +83,7 @@ void *MaybeDrawQuadrupledTriStream2(GXVtxFmt vtxfmt, s32 count, u8 *data) {
  * MWCC's own -O4 auto-unroller doubles the body into retail's
  * mtctr/bdnz main+remainder pair.
  */
-void *MaybeDrawUnrolledTripledSmallTriStream2(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawUnrolledTripledSmallTriStream2(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;
 
     GXBegin(GX_TRIANGLES, vtxfmt, (u16) (count * 3));
@@ -117,7 +117,7 @@ void *MaybeDrawUnrolledTripledSmallTriStream2(GXVtxFmt vtxfmt, s32 count, u8 *da
  * semantically inert but required to flip the auto-unroller's chosen
  * factor from 8 to the correct 2 - do not remove them as dead code.
  */
-void *MaybeDrawUnrolledDoubledTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawUnrolledDoubledTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 *ip;
     u16 *tmp;
     s32 i;

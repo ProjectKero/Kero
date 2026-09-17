@@ -16,7 +16,7 @@ typedef struct {
  * game/AllocExtraBuffer.c manages) +0x22C, indexed by the byte
  * counter at +0x26, then increments that counter.
  */
-void MaybeAppendActorExtraDataIntArray0x22C(void *actor, s32 value) {
+void AppendActorExtraDataIntArray0x22C(void *actor, s32 value) {
     u8 *extraData = *(void **) ((u8 *) actor + 0x74);
     IntElem *arr = (IntElem *) (extraData + 0x22C);
 

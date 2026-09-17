@@ -17,7 +17,7 @@ extern CARDControl __CARDBlock[2];
  * into one expression - required to reproduce retail's exact register
  * allocation.
  */
-u32 MaybeGetCardXferred(s32 index) {
+u32 GetCardXferred(s32 index) {
     CARDControl *card = __CARDBlock;
     card = card + index;
     return card->xferred;

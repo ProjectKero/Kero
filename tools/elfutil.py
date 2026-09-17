@@ -1333,6 +1333,18 @@ def rename_symbol(old: str, new: str, roots=("src", "include"),
 
     word_old = _re.compile(r"\b" + _re.escape(old) + r"\b")
     word_new_check = _re.compile(r"\b" + _re.escape(new) + r"\b")
+    # #include "path/Name.h" / <path/Name.h> path text, and doc-comment
+    # cross-reference prose (this project constantly writes things like
+    # "see game/GetElapsedTimeUnits.c's own MaybeGetElapsedTimeUnits" or
+    # "same shape as game/SetPoolNodeReleaseHook.c"), are not C identifier
+    # USES of `new` - they're just text mentioning a file/symbol by name,
+    # often because that Maybe<X>'s own .c/.h file is already pre-named
+    # after the eventual graduated name while the function body inside it
+    # keeps the Maybe prefix. Strip include-directive paths and comments
+    # before the collision scan only; `touched`/old-name counting below
+    # still scans the real, unstripped text so nothing is under-renamed.
+    include_path_re = _re.compile(r'^\s*#\s*include\s*[<"][^>"]*[>"]', _re.MULTILINE)
+    comment_re = _re.compile(r"/\*.*?\*/|//[^\n]*", _re.DOTALL)
 
     touched = {}
     file_to_rename = None  # .c
@@ -1346,7 +1358,8 @@ def rename_symbol(old: str, new: str, roots=("src", "include"),
                     continue
                 path = os.path.join(dirpath, fn)
                 text = open(path, encoding="utf-8").read()
-                if word_new_check.search(text):
+                text_for_collision = comment_re.sub("", include_path_re.sub("", text))
+                if word_new_check.search(text_for_collision):
                     raise ValueError(f"'{new}' already appears in {path} - pick a name with no collision")
                 n = len(word_old.findall(text))
                 if n:

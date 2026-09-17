@@ -153,7 +153,7 @@ void MaybeUpdateShopState(s32 arg) {
     extern void *lbl_8029C0D0; /* shop state block, see game/ShopState.c */
     extern s32 g_frameUpdateSuspended;   /* real, project-wide "suppress this frame's draw" gate - purpose beyond that unconfirmed */
     extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries) - see game/ShopMenuGrid.c's own comment, which re-typed this from a bogus single `void *` */
-    extern StockedItemEntry *g_activeStockedItemTable; /* CONFIRMED (2026-09): the language-selected pointer set by MaybeSetLanguageStringTables (0x800CE0F0) to one of g_stockedItemTableEnglish (English)/g_stockedItemTableSpanish (Spanish)/g_stockedItemTableFrench (French)/g_stockedItemTableGerman (German)/g_stockedItemTableItalian (Italian) in game/sweep_data/sweep_data_8024B138.c - the real "STOCKED" item name+description table for the VS Mode GET READY screen's item-loadout picker (18 real items + 2 frog-character bios; see that table's own top comment for the full identity list). Indexed here by a per-item "tab" byte to draw the currently-highlighted item's name/description on this (Shop) screen - same table, different UI consumer. */
+    extern StockedItemEntry *g_activeStockedItemTable; /* CONFIRMED (2026-09): the language-selected pointer set by SetLanguageStringTables (0x800CE0F0) to one of g_stockedItemTableEnglish (English)/g_stockedItemTableSpanish (Spanish)/g_stockedItemTableFrench (French)/g_stockedItemTableGerman (German)/g_stockedItemTableItalian (Italian) in game/sweep_data/sweep_data_8024B138.c - the real "STOCKED" item name+description table for the VS Mode GET READY screen's item-loadout picker (18 real items + 2 frog-character bios; see that table's own top comment for the full identity list). Indexed here by a per-item "tab" byte to draw the currently-highlighted item's name/description on this (Shop) screen - same table, different UI consumer. */
     extern TexturedRect lbl_8016B75C[0x35]; /* .data, a real 0x35-entry TexturedRect atlas table (0x10-byte stride == sizeof(TexturedRect) exactly) - confirmed while landing game/fn_80065680.c/game/ShopGridBadgeDraw.c, which both index this same table; per-entry real meaning still otherwise unconfirmed */
 
     extern f32 lbl_8029DCD0, lbl_8029DCD4, lbl_8029DCD8, lbl_8029DCDC;
@@ -171,7 +171,7 @@ void MaybeUpdateShopState(s32 arg) {
         void *itemField8;
 
         MaybeResetTextWindows();
-        MaybeSetTextRenderState();
+        SetTextRenderState();
         MaybeDrawFullscreenGradientQuad(0x5DA4FFFF, 0x5DA4FFFF);
         fn_80065680(ctx);
         MaybeDrawShopGridBadges(ctx);
@@ -197,9 +197,9 @@ void MaybeUpdateShopState(s32 arg) {
         MaybeForwardSimpleEvent1(0x36, 0x185, 0x12, 0x15, 1,
                                   (void *) g_activeStockedItemTable[itemTabByte].desc,
                                   0x5757FF);
-        MaybeRestoreRenderState();
+        RestoreRenderState();
         DrawChampionActorManagerFrame((s32) g_actorManager);
-        MaybeSetTextRenderState();
+        SetTextRenderState();
 
         /* Real access is a double indirection: lbl_80262AD8[4] (0x10/4 -
          * a render-slot handle) is itself a pointer, and ITS +0x14 field
@@ -248,7 +248,7 @@ void MaybeUpdateShopState(s32 arg) {
         if (g_fadeState.phase != 0) {
             fn_8013F0F0();
         }
-        MaybeRestoreRenderState();
-        MaybeFinishFrameCopy();
+        RestoreRenderState();
+        FinishFrameCopy();
     }
 }

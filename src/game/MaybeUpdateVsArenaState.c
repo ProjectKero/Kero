@@ -65,7 +65,7 @@ extern void fn_800C3A08(VsArenaSetupState *state);
  * struct" tail game/MaybeUpdateGashaponState.c's own tail uses (g_screenFadeOverlay/
  * g_fadeState's own dirty-byte-gated DrawScreenFadeOverlay/fn_8013F0F0 calls),
  * though notably WITHOUT that function's own leading SetRenderOption(
- * Z_COMPARE_ENABLE)/MaybeSetTextRenderState() pair first - confirmed via
+ * Z_COMPARE_ENABLE)/SetTextRenderState() pair first - confirmed via
  * disasm, not an oversight (this function's own tab-update calls above
  * end directly into the fade checks with no such calls between them).
  *
@@ -93,7 +93,7 @@ void MaybeUpdateVsArenaState(s32 catchUpFrames) {
         s32 dx, dy;
 
         MaybeResetTextWindows();
-        MaybeSetTextRenderState();
+        SetTextRenderState();
         MaybeDrawFullscreenGradientQuad(0xA1D8E1FF, 0x33A5CBFF);
 
         {
@@ -151,7 +151,7 @@ void MaybeUpdateVsArenaState(s32 catchUpFrames) {
         if (g_fadeState.phase != 0) {
             fn_8013F0F0();
         }
-        MaybeRestoreRenderState();
-        MaybeFinishFrameCopy();
+        RestoreRenderState();
+        FinishFrameCopy();
     }
 }

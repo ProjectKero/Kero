@@ -303,11 +303,11 @@ void MaybeForwardValueToDestField0x10_1(ActorEventRecord *dest, s32 *stack) {
  *
  * Event-forwarder: same "dest+0x10" result-buffer convention as the
  * MaybeForwardValueToDestField0x10_N cluster, but calls
- * MaybeGetLanguage(dest) directly instead of going through stack[-1].
+ * GetLanguage(dest) directly instead of going through stack[-1].
  * Reached only through g_actorEventOpcodeTable.
  */
 void MaybeForwardLanguageToDestField0x10(ActorEventRecord *dest) {
-    dest->result = MaybeGetLanguage((s32) dest);
+    dest->result = GetLanguage((s32) dest);
 }
 
 /**

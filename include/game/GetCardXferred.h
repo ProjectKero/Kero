@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-u32 MaybeGetCardXferred(s32 index);
+u32 GetCardXferred(s32 index);
 
 #endif

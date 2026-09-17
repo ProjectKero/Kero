@@ -94,7 +94,7 @@ extern f32 lbl_8029BFE8; /* real "did this actually change" epsilon, tested via 
  *     `lbl_8029EA20`) and `ctx->38C` (a 2nd axis, clamped against a
  *     per-mode cap read from `g_levelData->4`/`g_levelData->29C` - reuses
  *     the SAME "pending level event id" field
- *     `game/AddPlayerSlotFloatDelta.c`'s own `MaybeCancelPendingLevelEventId`
+ *     `game/AddPlayerSlotFloatDelta.c`'s own `CancelPendingLevelEventId`
  *     already documents, with a special-case cap when that id is 5).
  *  3) If ANY of the 3 deltas above exceeded `lbl_8029BFE8` (tested via
  *     `fabsf`), snapshots the WHOLE `ctx+0x300..0x460` region (0x160

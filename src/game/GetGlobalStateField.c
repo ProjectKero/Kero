@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
-#include "game/MaybeCreateTextWindow.h"
+#include "game/CreateTextWindow.h"
 
 extern void *lbl_8029C0A8;
 
@@ -50,13 +50,13 @@ void *MaybeGetGlobalStateField(void) {
 void fn_80043D68(s32 arg0) {
     void *MaybeAllocViewportState();                    /* extern */
 
-    s32 MaybeGetLanguage();                             /* extern */
+    s32 GetLanguage();                             /* extern */
 
-    M2C_UNK MaybeMarkSlotType2(void *);                 /* extern */
+    M2C_UNK MarkSlotType2(void *);                 /* extern */
 
-    M2C_UNK MaybeSetAmbientSoundChannel(M2C_UNK, M2C_UNK); /* extern */
+    M2C_UNK SetAmbientSoundChannel(M2C_UNK, M2C_UNK); /* extern */
 
-    M2C_UNK MaybeSetTextWindowBuffer(u32, M2C_UNK);     /* extern */
+    M2C_UNK SetTextWindowBuffer(u32, M2C_UNK);     /* extern */
 
     M2C_UNK fn_800478EC(s32, M2C_UNK);                  /* extern */
 
@@ -92,7 +92,7 @@ void fn_80043D68(s32 arg0) {
 
     if (((M2C_UNK *) *temp_r30 != NULL) && (temp_r3 = MaybeAllocViewportState(), ((temp_r3 == NULL) == 0))) {
 
-        MaybeSetAmbientSoundChannel(0, 0);
+        SetAmbientSoundChannel(0, 0);
 
         fn_800BEC50(temp_r3, 0, 0, 0x280, 0x1E0);
 
@@ -100,15 +100,15 @@ void fn_80043D68(s32 arg0) {
 
             fn_8007ACD8(M2C_FIELD(temp_r3, s32 *, 0xC), 0x64, 0);
 
-            MaybeMarkSlotType2(temp_r3);
+            MarkSlotType2(temp_r3);
 
-            temp_r3_2 = MaybeCreateTextWindow(arg0, MaybeGetLanguage(), 0x18B, 0x280, 0x1A4, 0x280);
+            temp_r3_2 = CreateTextWindow(arg0, GetLanguage(), 0x18B, 0x280, 0x1A4, 0x280);
 
             M2C_FIELD(temp_r31, u32 *, 0x1B4) = temp_r3_2;
 
             if (temp_r3_2 != 0U) {
 
-                MaybeSetTextWindowBuffer(M2C_FIELD(temp_r31, u32 *, 0x1B4), 1);
+                SetTextWindowBuffer(M2C_FIELD(temp_r31, u32 *, 0x1B4), 1);
 
             }
 

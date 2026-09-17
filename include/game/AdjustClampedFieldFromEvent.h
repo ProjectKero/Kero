@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-u32 MaybeAdjustClampedFieldFromEvent(void *ctx, u32 *event);
+u32 AdjustClampedFieldFromEvent(void *ctx, u32 *event);
 
 #endif

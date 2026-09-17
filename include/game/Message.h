@@ -61,7 +61,7 @@ typedef struct FontAtlasContext {
  * sub-ranges - confirmed by 2 independent real readers of 2 different
  * decompressed buffers: game/Message.c's FlushTextRingSegment1/2 (which
  * read unk4/unk8 and unk8/unkC as a 2-slot ring) and game/
- * MaybeInitTextStringData.c's real initializer (which reads unk4/unk8 and
+ * InitTextStringData.c's real initializer (which reads unk4/unk8 and
  * unk8/unkC to carve the g_fontAtlas0/g_fontAtlas1 glyph pixel data out of
  * the same kind of buffer). Named RingBuffer for the first confirmed use;
  * the underlying format is really just this directory-of-offsets shape,

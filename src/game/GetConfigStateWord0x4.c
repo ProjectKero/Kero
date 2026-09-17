@@ -14,6 +14,6 @@ extern ConfigState lbl_80263D90;
  * never reads it - the real caller sets up a genuine r3 argument before
  * the `bl`. 2 direct bl callers found, neither yet identified.
  */
-s32 MaybeGetConfigStateWord0x4(s32 arg) {
+s32 GetConfigStateWord0x4(s32 arg) {
     return lbl_80263D90.threshold;
 }

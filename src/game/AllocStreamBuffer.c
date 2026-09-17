@@ -11,7 +11,7 @@
  * Allocates and zeroes a 0x3008-byte buffer via GameHeapAlloc+memset,
  * returning NULL on allocation failure without touching memset.
  */
-void *MaybeAllocStreamBuffer(void) {
+void *AllocStreamBuffer(void) {
     void *buffer;
 
     buffer = GameHeapAlloc(0x3008);

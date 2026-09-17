@@ -81,7 +81,7 @@ void PollForResetOrDiscError(s32 dvdState)
 
     MaybeSetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, kDiscErrorTextClearDepthScale, 0);
     MaybeResetTextWindows();
-    MaybeSetTextRenderState();
+    SetTextRenderState();
     SetFontAtlas(0);
 
     row = (char*) &g_sysMessageStringTable + msgType * 0x14;
@@ -89,7 +89,7 @@ void PollForResetOrDiscError(s32 dvdState)
     id = 0xd2;
     counter = 0;
     for (i = 0; i < 5; i++) {
-        int language = MaybeGetLanguage(counter);
+        int language = GetLanguage(counter);
         char* line = *(char**) (row + language * 0x64 + counter);
         if (line) {
             DrawTextLine(0xb0, id, 0x12, (s8*) line, -1);
@@ -98,8 +98,8 @@ void PollForResetOrDiscError(s32 dvdState)
         counter += 4;
     }
 
-    MaybeRestoreRenderState();
-    MaybeFinishFrameCopy();
+    RestoreRenderState();
+    FinishFrameCopy();
     SwapFrameBuffer();
 
 skip_update:
