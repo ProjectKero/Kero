@@ -101,19 +101,56 @@ BOOL InitSoundResampleEngine(SoundResampleEngine *engine) {
  * the coefficient-table index formula, and the carry-triggered
  * advance/shift condition all verified) and cross-checked end-to-end by
  * UpdateSoundResampleEngine reaching a real TRUE 100% against this function's exact
- * calling convention/struct layout - NOT yet byte-exact. Two real gaps
- * remain, neither closed by the usual register-tiebreak levers tried so
- * far (declaration-order swaps, an array-index vs split-mask form of the
- * table-index expression): (1) retail's prologue uses one `stmw r26,
- * 0x28(r1)` covering 6 callee-saved registers (r26-r31); ours only
- * allocates 4, so the sizes don't match even before instruction-level
- * scheduling is considered. (2) retail's "advance" and "no-advance" `if`
- * arms each carry their OWN loop-back branch test (a real `bdnz` in one
- * arm, a separate `bdz`-guarded prefetch-skip in the other) rather than
- * sharing one loop bottom - a branch-duplication shape (see
- * kero_branch_duplication_pattern memory) a single shared `for` loop
- * doesn't reproduce. Needs a decomp-permuter run or a hand-duplicated
- * loop-tail rewrite, not attempted yet.
+ * calling convention/struct layout - NOT yet byte-exact (147/150 instructions
+ * mismatch via `elfutil.py diff --full`, retail=408 bytes vs ours=440).
+ * Three real gaps remain, all still open after this pass:
+ * (1) retail's prologue uses one `stmw r26, 0x28(r1)` covering 6
+ * callee-saved registers (r26-r31); ours only allocates 4 (`stw
+ * r30/r31`), so the frame sizes don't match even before instruction-level
+ * scheduling is considered. Ground-truth disasm shows retail eagerly loads
+ * ALL 8 ResampleChannelState fields up front (matching this function's own
+ * 8 locals 1-for-1, so no missing field) and pre-computes all 4
+ * int->float magic-bias conversions (f1-f4) before the loop, using the
+ * extra registers to hold the 3 raw `hist[]` ints (r27-r29) across that
+ * setup - a real register-pressure difference from front-loading the
+ * conversions, not a scheduling coincidence.
+ * (2) retail's "advance" and "no-advance" `if` arms each carry their OWN
+ * loop-back branch test (a real `bdnz` in one arm, a separate
+ * `bdz`-guarded prefetch-skip in the other) rather than sharing one loop
+ * bottom - a branch-duplication shape (see kero_branch_duplication_pattern
+ * memory) a single shared `for` loop doesn't reproduce.
+ * (3) the int->float magic-bias double constant (0x4330000080000000)
+ * resolves to this TU's own anonymous pooled label (`@29@sda21`) instead
+ * of retail's real named global (`lbl_8029FD18`, .sdata2) - the same class
+ * of gap as game/FloatSplitUtil.c's and game/GameBoot.c's own documented
+ * ones. NOT retried here: both of those files already confirmed that
+ * hand-writing the manual union bit-trick to reference the real symbol
+ * regresses badly (MWCC's fp_contract fusion of the double-subtract into
+ * one `fsubs` is sensitive to source shape and breaks under the manual
+ * form), so this is treated as a known non-fix rather than re-attempted.
+ *
+ * This session tried, in order, and reverted all three (none improved the
+ * 147/150 baseline): (a) reordering the 8 local declarations to match
+ * retail's own field-load order (phase, sampleIndex, phaseStep,
+ * sampleLimit, wrapIndex, srcSamples, outCursor, history) - regressed to
+ * 149/150 mismatches; (b) rewriting the loop as `do { ... if/else, each
+ * arm ending its own count--/while(count!=0) ... }` to force per-arm
+ * tail-duplication (the "write the loop body twice" structural
+ * experiment) - regressed to 152/155 mismatches (grew to 456 bytes, worse
+ * than doing nothing); (c) a genetic-mode decomp-permuter run (`-j 18
+ * --stop-on-zero --stall-timeout 480`, ~8800 saved improving candidates
+ * over ~10 minutes) plateaued at score ~8705 (scorer.py's penalty scale,
+ * still far from 0) and the actual best-scoring candidate's diff was
+ * confirmed semantically broken on inspection (`if (phase < phase)`,
+ * `for (count = 0xA0; 0xA0 != 0; count--)`, a discarded `idx` reload, a
+ * mid-expression store) - not a real correctness-preserving improvement,
+ * so nothing was landed. The residual is a genuine whole-loop
+ * restructuring (duplicate loop bodies with independent branch-back per
+ * arm) that statement-level permutation doesn't seem to reach; a future
+ * pass should try either a much longer/differently-seeded permuter run or
+ * a from-scratch goto-based dual-loop rewrite (two physically separate
+ * loop copies with a jump between them on the branch outcome), not
+ * attempted this session.
  */
 void MaybeResampleChannelSingleAdvance(ResampleChannelState *ch) {
     s32 *src = ch->srcSamples;
@@ -185,9 +222,15 @@ void MaybeResampleChannelSingleAdvance(ResampleChannelState *ch) {
  * step (i.e. up to 2 source samples can be consumed per output sample).
  *
  * Real logic/data-flow confirmed via ground-truth disasm (same basis as
- * MaybeResampleChannelSingleAdvance's own comment above) - NOT yet byte-exact, same 2 open
- * gaps (missing `stmw` register range, un-reproduced branch-duplicated
- * loop-back shape) as that function; see its comment for detail.
+ * MaybeResampleChannelSingleAdvance's own comment above) - NOT yet byte-exact
+ * (154/159 instructions mismatch via `elfutil.py diff --full`, retail=492
+ * bytes vs ours=448), same 3 open gaps (missing `stmw` register range,
+ * un-reproduced branch-duplicated loop-back shape, anonymous-vs-named
+ * magic-bias pool constant) as MaybeResampleChannelSingleAdvance; see its
+ * comment for detail on each, including what was tried and reverted this
+ * session on that sibling function (not independently re-tried here since
+ * the same structural class applies - a future pass should permute this
+ * function too once/if the shared loop-restructuring approach is found).
  */
 void MaybeResampleChannelDoubleAdvance(ResampleChannelState *ch) {
     s32 *src = ch->srcSamples;
