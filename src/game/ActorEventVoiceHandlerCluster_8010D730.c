@@ -9,6 +9,7 @@
 #include "game/InvokeListEntryKind2.h"
 #include "game/SoundRandom.h"
 #include "game/fn_80113708.h"
+#include "game/ActorEventVoiceHandlerCluster_8010D730.h"
 
 /**
  * @file

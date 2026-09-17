@@ -4,6 +4,7 @@
 #include "dsp/fn_8011BCEC.h"
 #include "game/fn_8011D2CC.h"
 #include "game/fn_8011B4AC.h"
+#include "game/ActorEventEffectRecordCluster_8010F5F0.h"
 
 /**
  * @file

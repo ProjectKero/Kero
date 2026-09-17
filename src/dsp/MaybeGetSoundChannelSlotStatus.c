@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "dsp/MaybeGetSoundChannelSlotStatus.h"
 
 extern u8 lbl_8027D870[]; /* shared sound-channel/slot status table, real 0x100-byte size
                             * confirmed at its own definition (game/PersistentGameState.c) -

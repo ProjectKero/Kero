@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/fn_8011C020.h"
+#include "game/PercentEffectHandlerCluster_8010E8BC.h"
 
 /**
  * @file

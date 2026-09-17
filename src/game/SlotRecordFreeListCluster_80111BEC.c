@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/SlotRecordFreeListCluster_80111BEC.h"
 
 /**
  * @file

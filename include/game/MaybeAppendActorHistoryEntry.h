@@ -27,7 +27,10 @@
  * instruction at that call site that retail doesn't have - confirmed on
  * game/ActorEventHandlerCluster_8002C040.c's OpForwardIntShortFieldFloat
  * AndInt1, which regressed from TRUE 100% to 61.6% under the narrower
- * declaration and is back to TRUE 100% now.) See game/
+ * declaration; fixing the type got it to 70% (5 real word diffs, a
+ * genuine remaining register-allocation tie - see that function's own
+ * doc comment, including a real permuter attempt that found nothing
+ * legitimate - not TRUE 100%.) See game/
  * MaybeAppendActorHistoryEntry.c's own top comment for the real function
  * body (a 3-parallel-array circular log append into actor+0x74's own
  * +0x10 sub-block). */

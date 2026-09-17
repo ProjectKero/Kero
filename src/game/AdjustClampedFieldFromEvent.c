@@ -2,6 +2,7 @@
 #include "game/fn_8010CFB8.h"
 #include "game/fn_80113368.h"
 #include "game/fn_8011C1CC.h"
+#include "game/AdjustClampedFieldFromEvent.h"
 
 
 /**

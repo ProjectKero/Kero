@@ -3,6 +3,7 @@
 #include "game/fn_8011CEA0.h"
 #include "game/IsSlotRecordLinked.h"
 #include "game/ActorNodeListCluster_80111268.h"
+#include "game/ActorEventFieldOpCluster_8010FAB4.h"
 
 /**
  * @file
@@ -75,7 +76,6 @@ extern u8 lbl_8027DBB0[0x214];
 extern void *lbl_8029C5D8;
 extern void (*lbl_8029C5DC)(s32, s32);
 
-extern void fn_8011CF9C(void *ctx, s32 index, s16 value);
 extern u8 fn_8011219C(s32 index);
 extern void fn_80112F14(u32 index);
 

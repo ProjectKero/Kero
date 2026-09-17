@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/BinarySearch.h"
 #include "game/CompareU16Field4A.h"
+#include "game/fn_8010CB10.h"
 
 
 typedef struct {
@@ -31,10 +32,12 @@ extern s32 lbl_8029C62C; /* real role unconfirmed - caches the category's own se
  * lbl_8029C628/lbl_8029C62C/lbl_8029C61C. Returns the found entry's own
  * leading s32 field, or 0 if not found (or the category's own count
  * was 0). Real struct/field names and function name unconfirmed.
- * Confirmed real caller: game/fn_801101C0.c (the master (ctx,event)
+ * Confirmed real callers: game/fn_801101C0.c (the master (ctx,event)
  * dispatcher for this whole gap), 6 call sites (cases 0x2/0x3/0x6/0xA/
- * 0x13/0x28) - matches this file's own confirmed 1-arg (u16 key) /
- * s32-return signature exactly.
+ * 0x13/0x28); and game/fn_801117B4.c (1 call site, `arg0` - its own
+ * incoming parameter, passed through untouched since function entry) -
+ * both match this file's own confirmed 1-arg (u16 key) / s32-return
+ * signature exactly.
  *
  * NonMatching: real logic/control-flow/offsets confirmed via disasm
  * cross-check (correct 140-byte length, same branch shape). 17/35 real

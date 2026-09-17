@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <game/SlotRecord.h>
+#include "game/SetSlotRecordField0x1C.h"
 
 /**
  * @note Address: 0x8011D570

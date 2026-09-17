@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/fn_8011E078.h"
 
 /* Declared with its own real 0x214-byte array size (matching
  * game/PersistentGameState.c's own definition) rather than a plain

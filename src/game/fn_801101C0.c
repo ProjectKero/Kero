@@ -9,6 +9,28 @@
 #include "dsp/fn_8011C84C.h"
 #include "game/InvokeListEntryKind2.h"
 #include "game/ResetTimestampsAndInvokeListEntryKinds0And1.h"
+#include "game/ActorNodeListCluster_80111268.h"
+#include "game/SlotRecordFreeListCluster_80111BEC.h"
+#include "game/fn_80112898.h"
+#include "game/fn_8011CBAC.h"
+#include "game/fn_8011C208.h"
+#include "game/fn_801133DC.h"
+#include "game/fn_8011BFB0.h"
+#include "game/fn_8011D738.h"
+#include "game/fn_8010D378.h"
+#include "game/fn_8010D4CC.h"
+#include "game/fn_8010D2A8.h"
+#include "game/ActorEventVoiceHandlerCluster_8010D730.h"
+#include "game/PercentEffectHandlerCluster_8010E8BC.h"
+#include "game/ActorEventEffectRecordCluster_8010F5F0.h"
+#include "game/ActorEventFieldOpCluster_8010FAB4.h"
+#include "game/fn_8010CB10.h"
+#include "game/fn_8011DA80.h"
+#include "game/fn_8011DAAC.h"
+#include "game/fn_801121EC.h"
+#include "game/fn_8011E078.h"
+#include "game/AdjustClampedFieldFromEvent.h"
+#include "game/SetSlotRecordField0x1C.h"
 
 /**
  * @file
@@ -211,107 +233,6 @@ extern void *lbl_8029C5D8;
 extern s32 lbl_8029C648;
 extern s32 lbl_8029C64C;
 extern f32 lbl_8029FBD4;
-
-extern void fn_80111314(void *ctx);
-extern void fn_80111D34(void *ctx);
-
-/* Still unclaimed. Confirmed 1-arg (ctx) via 3 identical call sites
- * (disasm: r3=ctx, never reassigned, immediately before each `bl`). */
-extern void fn_80112898(void *ctx);
-
-/* Still unclaimed. Confirmed 2-arg via disasm (r3=ctx, r4=0, neither
- * touched between function entry and this `bl`). */
-extern void fn_8011CBAC(void *ctx, s32 arg1);
-
-/* Still unclaimed. Confirmed 2-arg (u8 bank, u8 note), returns a u8
- * "slot" id or 0xFF sentinel - disasm shows r3/r4 loaded fresh
- * immediately before the `bl`, and the result is compared to 0xFF. */
-extern u8 fn_8011C208(u8 bank, u8 note);
-
-/* Still unclaimed. Confirmed 1-arg (ctx) via disasm (mr r3,r31
- * immediately before the `bl`). */
-extern void fn_801133DC(void *ctx);
-
-/* Still unclaimed. Confirmed 2-arg (u8 bank, u8 note), returns a pointer
- * to a per-voice table this init block reads its first byte from -
- * disasm shows r3/r4 loaded fresh immediately before the `bl`. */
-extern u8 *fn_8011BFB0(u8 bank, u8 note);
-
-extern void fn_8011D738(u8 slot);
-
-/* Still unclaimed. Real 2-arg (void *ctx, void *event) signature. */
-extern void fn_8010D378(void *ctx, void *event);
-extern void fn_8010D4CC(void *ctx, void *event);
-
-/* Still unclaimed. Confirmed returns a u32 "stop the loop" flag (disasm:
- * `mr r30, r3` immediately after the `bl`, same convention as
- * fn_8010CFB8/MaybeAdjustClampedFieldFromEvent above). */
-extern u32 fn_8010D2A8(void *ctx, void *event);
-
-extern void fn_8010D730(void *ctx, void *event);
-extern void fn_8010D92C(void *ctx, void *event);
-extern void fn_8010DC48(void *ctx, u32 *event);
-extern void fn_8010DEA0(void *ctx, void *event);
-extern void fn_8010DFCC(void *ctx, void *event);
-extern void fn_8010E248(void *ctx, void *event);
-extern void fn_8010E2E4(void *ctx, void *event);
-extern void fn_8010E380(void *ctx, void *event);
-extern void fn_8010E4B4(void *ctx, void *event);
-extern void fn_8010E5E4(void *ctx, void *event);
-extern void fn_8010E720(void *ctx, void *event);
-extern void fn_8010E8BC(void *ctx, void *event);
-extern void fn_8010E9C0(void *ctx, void *event);
-extern void fn_8010EAC4(void *ctx, void *event);
-extern void fn_8010EBC8(void *ctx, void *event);
-extern void fn_8010ECCC(void *ctx, void *event);
-extern void fn_8010EDD0(void *ctx, void *event);
-extern void fn_8010EED4(void *ctx, void *event);
-extern void fn_8010EFD8(void *ctx, void *event);
-extern void fn_8010F0DC(void *ctx, void *event);
-extern void fn_8010F1E0(void *ctx, void *event);
-extern void fn_8010F2E4(void *ctx, void *event);
-extern void fn_8010F3E8(void *ctx, void *event);
-extern void fn_8010F4EC(void *ctx, void *event);
-extern void fn_8010F5F0(void *ctx, void *event);
-extern void fn_8010F76C(void *ctx, void *event);
-extern void fn_8010F8E8(void *ctx, void *event);
-extern void fn_8010FAB4(void *ctx, void *event, u8 op);
-extern void fn_8010FCD4(void *ctx, void *event, u8 op);
-extern void fn_8010FE20(void *ctx, void *event);
-extern void fn_80110064(void *ctx, u32 *event);
-extern void fn_801100E4(void *ctx, u32 *event);
-
-/* game/ActorEventVoiceHandlerCluster_8010D730.c's own internal helper -
- * de-static'd there so this dispatcher (case 0x1F, a different
- * translation unit) can call it directly; see that file's own comment. */
-extern void fn_8010DAA8(void *ctx);
-
-/* game/fn_8010CB10.c - already landed; this dispatcher is its first
- * confirmed caller (several call sites: cases 0x2/0x3/0x6/0xA/0x13/0x25/
- * 0x28). */
-extern s32 fn_8010CB10(u16 key);
-
-/* Still unclaimed. */
-extern void fn_8011DA80(u8 slot, u8 arg1);
-extern void fn_8011DAAC(u8 slot, u8 arg1);
-extern void fn_801121EC(void *ctx, u8 arg1);
-
-/* game/fn_8011E078.c - already landed; this dispatcher is its first
- * confirmed caller (cases 0x1D/0x1E). */
-extern u32 fn_8011E078(u32 arg0);
-
-/* Still unclaimed. Real 3-arg (ctx, index, value) signature already
- * established via game/ActorEventFieldOpCluster_8010FAB4.c's own extern
- * declaration (paired GET/SET with fn_8011CEA0 for the same ctx+0xAC /
- * lbl_8027E614 indexed-field family cases 0x2B/0x65 also touch). */
-extern void fn_8011CF9C(void *ctx, s32 index, s16 value);
-
-/* game/AdjustClampedFieldFromEvent.c - already landed; fixed to return
- * fn_8010CFB8's own return value (see this file's own doc comment). */
-extern u32 MaybeAdjustClampedFieldFromEvent(void *ctx, u32 *event);
-
-/* game/SetSlotRecordField0x1C.c - already landed. */
-extern void MaybeSetSlotRecordField0x1C(s32 index, s32 value);
 
 void fn_801101C0(void *ctx) {
     u32 var_r30;
