@@ -8,6 +8,7 @@
 #include "game/CardWorkerState.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
+#include "game/MotionTrailBuffer.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/TimedEventLog3C.h"
 #include "game/ConfigState.h"
@@ -56,7 +57,7 @@ u8 lbl_80262AD8[0xA00];
 u8 lbl_802634D8[0x28];
 u8 lbl_80263500[0x300];
 u8 lbl_80263800[0x1C0];
-u8 lbl_802639C0[0x130];
+MotionTrailBuffer g_motionTrailBuffer; /* was u8 lbl_802639C0[0x130] - see include/game/MotionTrailBuffer.h */
 u8 lbl_80263AF0[0x38];
 TimedEventLog3C lbl_80263B28; /* was u8 lbl_80263B28[0x3C] - see include/game/TimedEventLog3C.h. Real name/purpose unconfirmed; reset via game/fn_8005ADB8.c, appended to via game/fn_8005ADF4.c (the mirror of g_timedEventLog's own game/fn_80060EC8.c forwarder). */
 u8 lbl_80263B64[0xD4];

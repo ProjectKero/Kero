@@ -1,19 +1,22 @@
 #include <dolphin/types.h>
+#include "game/MaybeAppendActorHistoryEntry.h"
 
 /**
  * @note Address: 0x8002F544
  * @note Size: 0x44
+ * @note Match: 85%
  *
  * First-time decompile of a previously fully-unclaimed gap. Real
- * signature `(void *actor, s16 a, s8 b, f32 c)` confirmed via m2c/
- * ground-truth disasm - disagrees with BOTH pre-existing guesses at
- * this address: the shared include/game/fn_8002F544.h header guessed
- * `(s32, u16, f32, s32)` and game/fn_8004C3F4.c's own local extern
- * guessed `(s32, u16, s32, f32)` (that file's own comment already
- * flagged the two guesses disagreeing on the 3rd/4th argument order -
- * neither matches this confirmed real order). Both headers/callers
- * need re-auditing against this real signature - not done in this
- * pass, flagged here for a follow-up.
+ * argument order `(void *actor, a, b, f32 c)` confirmed via m2c/
+ * ground-truth disasm - disagreed with BOTH pre-existing guesses at
+ * this address (the former include/game/fn_8002F544.h and game/
+ * fn_8004C3F4.c's own local extern, which disagreed with each other on
+ * the 3rd/4th argument order too). All 4 real call sites (game/
+ * fn_8004C3F4.c, game/fn_80035650.c, game/ActorEventHandlerCluster_
+ * 8002C040.c, and this file's own header) re-audited against this real
+ * order and fixed. Declared with wider caller-side types (`u16 a, s32 b`
+ * rather than this function's own narrower `s16`/`s8` storage - see
+ * include/game/MaybeAppendActorHistoryEntry.h's own comment for why).
  *
  * Writes into 3 parallel arrays inside `actor`'s own +0x74 extra-data
  * substruct's own +0x10 sub-block: a s16 array at +0x30 indexed by the
@@ -33,8 +36,15 @@
  * function) - tried a shared pointer local, 3 separately-named pointer
  * locals, and block-scoped index locals; none closed it. Not chased
  * further.
+ *
+ * Declared here with wider `u16`/`s32` parameter types (not the `s16`/
+ * `s8` these values are semantically truncated to) - see include/game/
+ * MaybeAppendActorHistoryEntry.h's own comment for why: every confirmed
+ * caller's real disasm has no sign-extension instruction, and the
+ * `sth`/`stb` stores below truncate regardless of the incoming
+ * register's declared width.
  */
-void MaybeAppendActorHistoryEntry(void *actor, s16 a, s8 b, f32 c) {
+void MaybeAppendActorHistoryEntry(void *actor, u16 a, s32 b, f32 c) {
     u8 *extraData = *(void **) ((u8 *) actor + 0x74);
     u8 *block = extraData + 0x10;
     u8 *p;

@@ -17,11 +17,11 @@
 #include "game/fn_80010C58.h"
 
 #include "game/GetActorExtraDataIntField0x24.h"
+#include "game/MaybeAppendActorHistoryEntry.h"
 #include "game/ReleaseActorPoolNode.h"
 #include "game/SetActorExtraDataIntField0x28.h"
 #include "game/SetActorExtraDataShortField0x28.h"
 #include "game/fn_8002F4D0.h"
-#include "game/fn_8002F544.h"
 #include "game/fn_8002F628.h"
 #include "game/fn_80037AC4.h"
 #include "game/fn_80038044.h"
@@ -241,17 +241,32 @@ void OpForwardTwoValues2(ActorEventRecord *dest, s32 *stack) {
 /**
  * @note Address: 0x8002C218
  * @note Size: 0x38
+ * @note Match: 70%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
- * Forwards stack[-4] raw, stack[-3]'s own +0x14 u16 field, stack[-2]
- * (float), and stack[-1] to fn_8002F544 (target not independently
- * landed - signature a working guess from this call site).
+ * Forwards stack[-4] (actor), stack[-3]'s own +0x14 u16 field, stack[-1],
+ * and stack[-2] (float) to MaybeAppendActorHistoryEntry (game/
+ * MaybeAppendActorHistoryEntry.c, formerly fn_8002F544) - real 4-arg
+ * order confirmed via ground-truth disasm.
+ *
+ * 5 real word diffs (raw_bytes_match) - MaybeAppendActor
+ * HistoryEntry's own shared header needed its real, natural-width
+ * parameter types (`u16`/`s32`, not `s16`/`s8` - a narrower prototype
+ * forces a real, extra sign-extension instruction at this call site
+ * retail doesn't have; fixed, was the bulk of an earlier regression).
+ * Remaining diff is a plain register-allocation tie: retail evaluates
+ * `c` (the float) before the field/`b` reads despite `c` being the LAST
+ * formal parameter. Tried both a named `c`-only local and all 4 args as
+ * separate named locals declared in retail's own exact evaluation order
+ * (actor, c, a, b) - byte-identical output either way, still reordered:
+ * MWCC's -O4 schedules these side-effect-free reads by its own dataflow
+ * heuristic regardless of source statement order. Not chased further.
  */
 void OpForwardIntShortFieldFloatAndInt1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_8002F544(argStack[-4], *(u16 *) ((u8 *) argStack[-3] + 0x14), *(f32 *) &argStack[-2], argStack[-1]);
+    MaybeAppendActorHistoryEntry((void *) argStack[-4], *(u16 *) ((u8 *) argStack[-3] + 0x14), argStack[-1], *(f32 *) &argStack[-2]);
 }
 
 /**

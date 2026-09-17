@@ -17,6 +17,8 @@
 #include "game/fn_8004281C.h"
 #include "game/fn_8004298C.h"
 #include "game/ActorManager.h"
+#include "game/MaybeAppendActorHistoryEntry.h"
+#include "game/MotionTrailBuffer.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -41,13 +43,6 @@ extern void MaybeInvokeMarkerCallbackB(s32 code, void *pos, f32 arg2);
  * would make that line a compile error. Not yet independently
  * reverified against retail bytes for this specific residual. */
 extern void *MaybeSetActorExtraDataShortField0x28(void *ctx, s32 value);
-/* Real 4-arg call shape observed here doesn't match the position of
- * the existing shared header's own float/int slots (game/fn_8002F544.h
- * declares (s32,u16,f32,s32)) - this function's own real disasm always
- * passes an integer literal 0 in the 3rd slot and a float field in the
- * 4th, the reverse. fn_8002F544 is still an undecompiled auto blob
- * itself; not resolved here, kept as a local override. */
-extern void fn_8002F544(s32 a, u16 b, s32 c, f32 d);
 /* fn_8002F588's real body (game/ReleaseActorPoolNode.c, True 100%)
  * returns void - same phantom-return-register class as this file's own
  * MaybeSetActorExtraDataShortField0x28 (see that extern's own comment
@@ -69,7 +64,7 @@ extern void *fn_8002F588(void *ctx);
 extern void fn_80022108(void *ctx, s32 a, f32 b, f32 c);
 
 extern void *g_levelData;
-extern void *lbl_802639C0;
+extern MotionTrailBuffer g_motionTrailBuffer;
 extern f32 lbl_8029D500;
 extern f32 lbl_8029D504; /* 0.0f */
 extern f32 lbl_8029D508;
@@ -89,6 +84,7 @@ static f32 lbl_80168888[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
+ * @note Match: 82%
  *
  * Real Champion mode ball/marker sub-state dispatcher (`temp_r30 =
  * arg1->0x74`, dispatching on `temp_r30->0x20`, a 0-8 "phase" byte
@@ -121,6 +117,27 @@ static f32 lbl_80168888[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066
  * from an unrelated function at some point - real size confirmed 0x888
  * via config/GKREB2/symbols.txt, matching this function's own
  * report.json total_code of 2184 bytes).
+ *
+ * UPDATED 2026-09-16: g_motionTrailBuffer's real struct (include/game/
+ * MotionTrailBuffer.h) is now known - replaced every raw M2C_FIELD
+ * offset cast against it with real field access, and fixed 2 real bugs
+ * this exposed (both confirmed via ground-truth disasm):
+ * - Case 0's `doTransition` block used to walk the `entryTimes`/
+ *   `entryKinds` array pair with 2 raw pointer cursors incrementing by 8
+ *   bytes each iteration; retail increments them by their own natural
+ *   4-byte/2-byte strides (0x8004C624-0x8004C640) - now a single `for`
+ *   loop indexing both arrays by `i`.
+ * - Case 7's loop used to walk `ptrEntries`/`floatEntries` with a cursor
+ *   incrementing by 0x10 bytes per iteration; retail increments by their
+ *   shared 4-byte natural stride (0x8004C47C-0x8004C498) - now a single
+ *   `for` loop indexing both arrays by `i`.
+ * Also renamed every call site's target from the stale placeholder
+ * `fn_8002F544` to the now-decompiled `MaybeAppendActorHistoryEntry`
+ * (game/MaybeAppendActorHistoryEntry.c) - this file's own local extern
+ * already had the real (actor, kind, b, c) argument order, so no
+ * argument reordering was needed here, only the rename (contrast game/
+ * fn_80035650.c and game/ActorEventHandlerCluster_8002C040.c, whose own
+ * call sites DID have arguments 3/4 swapped and needed reordering too).
  */
 f32 *fn_8004C3F4(f32 *arg0, void *arg1) {
     void *temp_r30 = M2C_FIELD(arg1, void **, 0x74);
@@ -131,15 +148,13 @@ f32 *fn_8004C3F4(f32 *arg0, void *arg1) {
 
     switch (phase) {
     case 7: {
-        if ((u16) M2C_FIELD(lbl_802639C0, u16 *, 0xE6) != 0) {
-            void *entry;
+        if (g_motionTrailBuffer.ptrCount != 0) {
             s32 i;
 
             fn_8002F588(M2C_FIELD(temp_r30, void **, 0x38));
-            entry = lbl_802639C0;
-            for (i = 0; i < (s32) M2C_FIELD(lbl_802639C0, u16 *, 0xE6); i++) {
-                fn_8002F544((s32) M2C_FIELD(temp_r30, void **, 0x38), M2C_FIELD(M2C_FIELD(entry, void **, 0xE8), u16 *, 0x14), 0, M2C_FIELD(entry, f32 *, 0x10C));
-                entry = (u8 *) entry + 0x10;
+            for (i = 0; i < (s32) g_motionTrailBuffer.ptrCount; i++) {
+                void *entryPtr = g_motionTrailBuffer.ptrEntries[i];
+                MaybeAppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x38), M2C_FIELD(entryPtr, u16 *, 0x14), 0, g_motionTrailBuffer.floatEntries[i]);
             }
             {
                 void *result = MaybeSetActorExtraDataShortField0x28(M2C_FIELD(temp_r30, void **, 0x38), -1);
@@ -149,7 +164,7 @@ f32 *fn_8004C3F4(f32 *arg0, void *arg1) {
             }
         }
         M2C_FIELD(temp_r30, u16 *, 0x20) = 0U;
-        return (f32 *) lbl_802639C0;
+        return (f32 *) &g_motionTrailBuffer;
     }
     case 8: {
         void *levelData = g_levelData;
@@ -221,18 +236,14 @@ f32 *fn_8004C3F4(f32 *arg0, void *arg1) {
             fn_8002F588(M2C_FIELD(temp_r30, void **, 0x38));
             fn_8002F588(M2C_FIELD(temp_r30, void **, 0x3C));
             {
-                void *e1 = lbl_802639C0;
-                void *e2 = lbl_802639C0;
                 s32 i;
-                for (i = 0; i < (s32) M2C_FIELD(lbl_802639C0, u16 *, 0x70); i++) {
-                    fn_8002F544((s32) M2C_FIELD(temp_r30, void **, 0x38), M2C_FIELD(e1, u16 *, 0x40), 0, *(f32 *) e2);
-                    e1 = (u8 *) e1 + 8;
-                    e2 = (u8 *) e2 + 4;
+                for (i = 0; i < (s32) g_motionTrailBuffer.entryCount; i++) {
+                    MaybeAppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x38), g_motionTrailBuffer.entryKinds[i], 0, g_motionTrailBuffer.entryTimes[i]);
                 }
             }
-            fn_8002F544((s32) M2C_FIELD(temp_r30, void **, 0x3C), M2C_FIELD(lbl_802639C0, u16 *, 0x60), 0, lbl_8029D500);
-            fn_8002F544((s32) M2C_FIELD(temp_r30, void **, 0x3C), M2C_FIELD(lbl_802639C0, u16 *, 0x62), 0, lbl_8029D500);
-            fn_8002F544((s32) M2C_FIELD(temp_r30, void **, 0x3C), M2C_FIELD(lbl_802639C0, u16 *, 0x64), 0, lbl_8029D504);
+            MaybeAppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x3C), g_motionTrailBuffer.pairKindA, 0, lbl_8029D500);
+            MaybeAppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x3C), g_motionTrailBuffer.pairKindB, 0, lbl_8029D500);
+            MaybeAppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x3C), g_motionTrailBuffer.pairKindADup, 0, lbl_8029D504);
             MaybeSetActorExtraDataShortField0x28(M2C_FIELD(temp_r30, void **, 0x38), 1);
             MaybeSetActorExtraDataShortField0x28(M2C_FIELD(temp_r30, void **, 0x3C), 1);
 
@@ -263,7 +274,7 @@ f32 *fn_8004C3F4(f32 *arg0, void *arg1) {
             fn_80042794((u8 *) src2 + 0x44, outMtx);
             slot44 = src2;
             M2C_FIELD(slot44, s32 *, 0x10) = (s32) (M2C_FIELD(slot44, s32 *, 0x10) | 0x08000000);
-            M2C_FIELD(temp_r30, f32 *, 0x34) = (f32) (ComputeDistance3D((f32 *) dst) / M2C_FIELD(lbl_802639C0, f32 *, 0x78));
+            M2C_FIELD(temp_r30, f32 *, 0x34) = (f32) (ComputeDistance3D((f32 *) dst) / g_motionTrailBuffer.distanceScale);
             fn_800224DC((s32) actor, 8);
             actorLink = M2C_FIELD(M2C_FIELD(temp_r30, void **, 0x4C), void **, 0x74);
             M2C_FIELD(actorLink, u16 *, 0x56) = (u16) (M2C_FIELD(actorLink, u16 *, 0x56) & 0xFFFE);

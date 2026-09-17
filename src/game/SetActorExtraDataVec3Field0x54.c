@@ -1,38 +1,31 @@
 #include <dolphin/types.h>
+#include "game/MotionTrailBuffer.h"
 
-extern u8 lbl_802639C0[0x130];
-
-typedef struct {
-    void *ptr;
-} PtrElem;
-
-typedef struct {
-    f32 f;
-} FloatElem;
+extern MotionTrailBuffer g_motionTrailBuffer;
 
 /**
  * @note Address: 0x8004D254
  * @note Size: 0x2C
+ * @note Match: 100%
  *
- * Appends to a global list at `lbl_802639C0`: writes `value` into a
- * u32 array at +0xE8 and `f` into a parallel f32 array at +0x10C, both
- * indexed by the u16 counter at +0xE6, then increments that counter.
- * True 100% - needed both a struct-array-subscript cast (see
- * kero_indexed_load_store_plateau) to fix a register tie-break AND
+ * Appends to g_motionTrailBuffer (see include/game/MotionTrailBuffer.h):
+ * writes `value` into `ptrEntries` and `f` into the parallel
+ * `floatEntries`, both indexed by the `ptrCount` counter, then
+ * increments that counter. Needed both a struct-array-subscript access
+ * (see kero_indexed_load_store_plateau) to fix a register tie-break AND
  * widening the loop-local `count` to `s32` (despite the field itself
  * being u16) to avoid MWCC re-masking the shift-by-2 as an explicit
- * 16-bit-source rlwinm. Real struct/field names and the counter's
- * real meaning unconfirmed. Address-contiguous with
+ * 16-bit-source rlwinm. Address-contiguous with
  * MaybeSetActorExtraDataVec3Field0x54 below, fused into this file.
  */
 void fn_8004D254(void *value, f32 f) {
-    s32 count = *(u16 *) (lbl_802639C0 + 0xE6);
+    s32 count = g_motionTrailBuffer.ptrCount;
 
-    ((PtrElem *) (lbl_802639C0 + 0xE8))[count].ptr = value;
-    ((FloatElem *) (lbl_802639C0 + 0x10C))[count].f = f;
+    g_motionTrailBuffer.ptrEntries[count] = value;
+    g_motionTrailBuffer.floatEntries[count] = f;
 
-    count = *(u16 *) (lbl_802639C0 + 0xE6);
-    *(u16 *) (lbl_802639C0 + 0xE6) = count + 1;
+    count = g_motionTrailBuffer.ptrCount;
+    g_motionTrailBuffer.ptrCount = count + 1;
 }
 
 /**

@@ -20,6 +20,7 @@
 #include "game/fn_80074248.h"
 #include "game/fn_8008DD40.h"
 #include "game/fn_80140690.h"
+#include "game/MotionTrailBuffer.h"
 
 #include "game/SetActorExtraDataVec3Field0x54.h"
 
@@ -36,7 +37,7 @@ extern s32 MaybeGetActorExtraDataShortField0x2E(void *arg);
 
 extern s32 lbl_80262AD8[];
 extern f32 lbl_8029CFE0;
-extern u8 lbl_802639C0[0x130];
+extern MotionTrailBuffer g_motionTrailBuffer;
 extern f32 kOneThirtieth;
 extern f32 lbl_8029D004;
 extern f32 lbl_8029D008;
@@ -359,26 +360,28 @@ void OpForwardTwoLookupsWithResult1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002EDF4
  * @note Size: 0x130
+ * @note Match: 66%
  *
- * Two independent, separately-gated blocks writing into the global
- * particle/history buffer lbl_802639C0 (0x130 bytes, .bss):
+ * Two independent, separately-gated blocks writing into
+ * g_motionTrailBuffer (see include/game/MotionTrailBuffer.h):
  *
- * Block 1 (only if stack[-3] >= 0): reads a u16 "write" counter from
- * +0xC4, indexing 0xC-byte entries. The current entry (at
- * counter*0xC) gets a packed byte-color word (stack[-6],stack[-5],
- * stack[-4], alpha=0xFF) at +0x7C and a scaled time value
- * (kOneThirtieth * (f32) stack[-3]) at +0x80; the PREVIOUS entry
- * (clamp(counter-1, 0)*0xC) gets the raw (pre-increment) counter
- * stored as a u16 at +0x84. The counter at +0xC4 is then incremented.
+ * Block 1 (only if stack[-3] >= 0): appends to the `ring`/`ringCounter`
+ * entry pair. The current entry (at `ringCounter`) gets a packed
+ * byte-color word (stack[-6],stack[-5],stack[-4], alpha=0xFF) in
+ * `color` and a scaled time value (kOneThirtieth * (f32) stack[-3]) in
+ * `time`; the PREVIOUS entry (clamp(ringCounter-1, 0)) gets the raw
+ * (pre-increment) `ringCounter` value stamped into its own
+ * `prevCounter`. `ringCounter` is then incremented - with NO
+ * mask/wraparound (ground-truth-confirmed; see MotionTrailBuffer.h's
+ * own doc comment for why this can outrun the 6-entry `ring`).
  *
- * Block 2 (only if stack[-1] >= 0): reads a second, independent u16
- * counter from +0x74. lbl_80262AD8[stack[-2]-1]'s own +0x14 field (a
- * kind/type id) is written into a u16 array at +0x66 (stride 2,
- * indexed by this counter), and kOneThirtieth * (f32) stack[-1] is
- * written into an f32 array at +0xC8 (stride 4, same index). The
- * counter at +0x74 is then incremented.
+ * Block 2 (only if stack[-1] >= 0): appends to the `entryKinds2`/
+ * `entryTimes2`/`entryCount2` triple. lbl_80262AD8[stack[-2]-1]'s own
+ * +0x14 field (a kind/type id) is written into `entryKinds2` and
+ * kOneThirtieth * (f32) stack[-1] into the parallel `entryTimes2`, both
+ * indexed by `entryCount2`, which is then incremented.
  *
- * NOT byte-matched: the exact clamp(counter-1,0) computation for
+ * NOT byte-matched: the exact clamp(ringCounter-1,0) computation for
  * block 1's "previous entry" pointer uses a specific addc/subfe
  * carry-mask idiom in retail that this plain ternary does not
  * reproduce instruction-for-instruction; logic is believed correct.
@@ -387,26 +390,26 @@ void OpAppendMotionTrailHistoryEntries(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     if (argStack[-3] >= 0) {
-        u16 *counterPtr = (u16 *) (lbl_802639C0 + 0xC4);
+        u16 *counterPtr = &g_motionTrailBuffer.ringCounter;
         u16 counter = *counterPtr;
         s32 prevIdx = (counter == 0) ? 0 : counter - 1;
-        u8 *cur = lbl_802639C0 + counter * 0xC;
-        u8 *prev = lbl_802639C0 + prevIdx * 0xC;
+        MotionTrailBufferEntry *cur = &g_motionTrailBuffer.ring[counter];
+        MotionTrailBufferEntry *prev = &g_motionTrailBuffer.ring[prevIdx];
         u32 color = ((argStack[-6] & 0xFF) << 24) | ((argStack[-5] & 0xFF) << 16) | ((argStack[-4] & 0xFF) << 8) | 0xFF;
 
-        *(u32 *) (cur + 0x7C) = color;
-        *(f32 *) (cur + 0x80) = kOneThirtieth * (f32) argStack[-3];
-        *(u16 *) (prev + 0x84) = counter;
+        cur->color = color;
+        cur->time = kOneThirtieth * (f32) argStack[-3];
+        prev->prevCounter = counter;
         *counterPtr = counter + 1;
     }
 
     if (argStack[-1] >= 0) {
-        u16 *counterPtr = (u16 *) (lbl_802639C0 + 0x74);
+        u16 *counterPtr = &g_motionTrailBuffer.entryCount2;
         u16 counter2 = *counterPtr;
         u8 *ptr = (u8 *) lbl_80262AD8[argStack[-2] - 1];
 
-        *(u16 *) (lbl_802639C0 + 0x66 + counter2 * 2) = *(u16 *) (ptr + 0x14);
-        *(f32 *) (lbl_802639C0 + 0xC8 + counter2 * 4) = kOneThirtieth * (f32) argStack[-1];
+        g_motionTrailBuffer.entryKinds2[counter2] = *(u16 *) (ptr + 0x14);
+        g_motionTrailBuffer.entryTimes2[counter2] = kOneThirtieth * (f32) argStack[-1];
         *counterPtr = counter2 + 1;
     }
 }
@@ -427,40 +430,42 @@ void MaybeForwardTableLookupScaledFloat9(ActorEventRecord *dest, s32 *stack) {
 /**
  * @note Address: 0x8002EF84
  * @note Size: 0x4C
+ * @note Match: 100%
  *
- * Pure side-effecting write into the global lbl_802639C0 buffer: reads
- * lbl_80262AD8[stack[-2]-1]'s own +0x14 field (a kind/type id) and
- * lbl_80262AD8[stack[-1]-1]'s own +0x14 field, stores the first at
- * +0x60 and +0x64, the second at +0x62, and 3 (a mode/state flag) at
- * +0x72. `record` and its own fields are never touched.
+ * Pure side-effecting write into g_motionTrailBuffer (see include/game/
+ * MotionTrailBuffer.h): reads lbl_80262AD8[stack[-2]-1]'s own +0x14
+ * field (a kind/type id) and lbl_80262AD8[stack[-1]-1]'s own +0x14
+ * field, stores the first into both `pairKindA` and `pairKindADup`, the
+ * second into `pairKindB`, and the literal 3 into `mode`. `record` and
+ * its own fields are never touched.
  */
 void OpSetTrailBufferPairKindsAndMode(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     u16 kindA = *(u16 *) ((u8 *) lbl_80262AD8[argStack[-2] - 1] + 0x14);
 
-    *(u16 *) (lbl_802639C0 + 0x60) = kindA;
+    g_motionTrailBuffer.pairKindA = kindA;
 
     {
         u16 kindB = *(u16 *) ((u8 *) lbl_80262AD8[argStack[-1] - 1] + 0x14);
 
-        *(u16 *) (lbl_802639C0 + 0x62) = kindB;
+        g_motionTrailBuffer.pairKindB = kindB;
     }
 
-    *(u16 *) (lbl_802639C0 + 0x64) = kindA;
-    *(u16 *) (lbl_802639C0 + 0x72) = 3;
+    g_motionTrailBuffer.pairKindADup = kindA;
+    g_motionTrailBuffer.mode = 3;
 }
 
 /**
  * @note Address: 0x8002EFD0
  * @note Size: 0x80
  *
- * Writes into the global lbl_802639C0 buffer, indexed by a u16 counter
- * at +0x70: lbl_80262AD8[stack[-2]-1]'s own +0x14 field is written into
- * a u16 array at +0x40 (stride 2), and kOneThirtieth * (f32) stack[-1]
- * is written into an f32 array at +0 (stride 4, plain lbl_802639C0
- * base). Counter at +0x70 is then incremented. Retail re-reads the
- * counter fresh at each use rather than caching its value (matches
- * this file's own structure).
+ * Appends to g_motionTrailBuffer's `entryKinds`/`entryTimes`/
+ * `entryCount` triple (see include/game/MotionTrailBuffer.h):
+ * lbl_80262AD8[stack[-2]-1]'s own +0x14 field is written into
+ * `entryKinds`, and kOneThirtieth * (f32) stack[-1] into the parallel
+ * `entryTimes`, both indexed by `entryCount`, which is then
+ * incremented. Retail re-reads the counter fresh at each use rather
+ * than caching its value (matches this file's own structure).
  *
  * NOT byte-matched (21 words, down from 27 once the counter was
  * re-read instead of cached): remaining diffs are -O4 instruction
@@ -469,11 +474,11 @@ void OpSetTrailBufferPairKindsAndMode(ActorEventRecord *record, void *stack) {
  */
 void OpAppendTrailBufferEntry(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    u16 *counterPtr = (u16 *) (lbl_802639C0 + 0x70);
+    u16 *counterPtr = &g_motionTrailBuffer.entryCount;
     u8 *ptr = (u8 *) lbl_80262AD8[argStack[-2] - 1];
 
-    *(u16 *) (lbl_802639C0 + 0x40 + *counterPtr * 2) = *(u16 *) (ptr + 0x14);
-    *(f32 *) (lbl_802639C0 + *counterPtr * 4) = kOneThirtieth * (f32) argStack[-1];
+    g_motionTrailBuffer.entryKinds[*counterPtr] = *(u16 *) (ptr + 0x14);
+    g_motionTrailBuffer.entryTimes[*counterPtr] = kOneThirtieth * (f32) argStack[-1];
     *counterPtr = *counterPtr + 1;
 }
 
@@ -481,13 +486,15 @@ void OpAppendTrailBufferEntry(ActorEventRecord *record, void *stack) {
  * @note Address: 0x8002F050
  * @note Size: 0x54
  *
- * Neither `record` nor `stack` is read. Zeroes the global lbl_802639C0
- * buffer, calls fn_80140690(lbl_8029D004) then fn_80140A30(lbl_8029D004,
+ * Neither `record` nor `stack` is read. Zeroes the whole
+ * g_motionTrailBuffer (see include/game/MotionTrailBuffer.h - this is
+ * the "start of a new cycle" reset every counter in that struct relies
+ * on), calls fn_80140690(lbl_8029D004) then fn_80140A30(lbl_8029D004,
  * lbl_8029D008) - fn_80140A30's real 2-arg signature was found while
  * reconciling this file's own stale 1-arg/void local extern against
  * game/InterpolateEasedValue.c's disasm-confirmed one (see game/
  * fn_80140A30.h) - then stores lbl_8029D004/lbl_8029D008 into
- * lbl_802639C0's own +0x78 field.
+ * g_motionTrailBuffer's own `distanceScale` field.
  *
  * NOT byte-matched (11 words, 4 bytes shorter here): retail loads BOTH
  * lbl_8029D004 (f1) and lbl_8029D008 (f2) once, up front, before either
@@ -503,10 +510,10 @@ void OpAppendTrailBufferEntry(ActorEventRecord *record, void *stack) {
  * Logic/values believed correct; exact residual not chased further.
  */
 void OpResetTrailBufferAndComputeScale(ActorEventRecord *record, void *stack) {
-    memset(lbl_802639C0, 0, sizeof(lbl_802639C0));
+    memset(&g_motionTrailBuffer, 0, sizeof(g_motionTrailBuffer));
     fn_80140690(lbl_8029D004);
     fn_80140A30(lbl_8029D004, lbl_8029D008);
-    *(f32 *) (lbl_802639C0 + 0x78) = lbl_8029D004 / lbl_8029D008;
+    g_motionTrailBuffer.distanceScale = lbl_8029D004 / lbl_8029D008;
 }
 
 /**

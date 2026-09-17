@@ -2,7 +2,7 @@
 #include "game/ActorManager.h"
 #include "m2c_macros.h"
 #include "game/SetActorExtraDataShortField0x28.h"
-#include "game/fn_8002F544.h"
+#include "game/MaybeAppendActorHistoryEntry.h"
 #include "game/MTRandom.h"
 #include "game/SinCosPoly.h"
 #include "game/fn_800363A8.h"
@@ -89,7 +89,7 @@ static inline f32 RefineSqrt3(f32 xArg) {
  * delegate to sibling not-yet-decompiled handlers (fn_80036A24/
  * fn_800367B4/fn_800363A8) in the same original translation unit.
  *
- * fn_80022108/fn_8002F544/fn_8002F588/fn_800CB8D8/fn_80134C74/
+ * fn_80022108/MaybeAppendActorHistoryEntry/fn_8002F588/fn_800CB8D8/fn_80134C74/
  * MaybeInvokeMarkerCallbackB/MaybeSetActorExtraDataShortField0x28 are
  * likely animation/motion-blend and marker-callback helpers going by
  * their established call shapes elsewhere in the project; fn_80022108's
@@ -212,10 +212,10 @@ s32 fn_80035650(void *tick, void *actor) {
                 M2C_FIELD(temp_r4, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4, s32 *, 0x10) & 0xFFFFFFBF);
                 M2C_FIELD(actor, s32 *, 0x10) = (s32) (M2C_FIELD(actor, s32 *, 0x10) | 0x40);
                 fn_8002F588(temp_r31_2);
-                fn_8002F544((s32) temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x6C), 0.2f, 3);
-                fn_8002F544((s32) temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x74), 0.1f, 3);
-                fn_8002F544((s32) temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x72), 0.2f, 3);
-                fn_8002F544((s32) temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x6C), 0.0f, 3);
+                MaybeAppendActorHistoryEntry(temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x6C), 3, 0.2f);
+                MaybeAppendActorHistoryEntry(temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x74), 3, 0.1f);
+                MaybeAppendActorHistoryEntry(temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x72), 3, 0.2f);
+                MaybeAppendActorHistoryEntry(temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x6C), 3, 0.0f);
                 MaybeSetActorExtraDataShortField0x28(temp_r31_2, 1);
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 2U;
                 M2C_FIELD(temp_r30, u8 *, 2) = 0U;
@@ -349,8 +349,8 @@ s32 fn_80035650(void *tick, void *actor) {
             M2C_FIELD(temp_r4_6, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4_6, s32 *, 0x10) & 0xFFFFFFBF);
             M2C_FIELD(actor, s32 *, 0x10) = (s32) (M2C_FIELD(actor, s32 *, 0x10) | 0x40);
             fn_8002F588(temp_r28);
-            fn_8002F544((s32) temp_r28, M2C_FIELD(temp_r30, u16 *, 0x70), 0.033333335f, 3);
-            fn_8002F544((s32) temp_r28, M2C_FIELD(temp_r30, u16 *, 0x70), 0.0f, 3);
+            MaybeAppendActorHistoryEntry(temp_r28, M2C_FIELD(temp_r30, u16 *, 0x70), 3, 0.033333335f);
+            MaybeAppendActorHistoryEntry(temp_r28, M2C_FIELD(temp_r30, u16 *, 0x70), 3, 0.0f);
             M2C_FIELD(temp_r31_4, void (**)(void *), 0xC8) = fn_80036C98;
             M2C_FIELD(temp_r31_4, void **, 0xCC) = actor;
             MaybeSetActorExtraDataShortField0x28(temp_r28, 1);
