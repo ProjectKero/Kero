@@ -3505,6 +3505,9 @@ game/sweep/sweep_8011F248.c:
 game/ForwardSimpleEvent3.c:
 	.text       start:0x8011FA60 end:0x8011FA84
 
+game/SoundResample.c:
+	.text       start:0x8011FA84 end:0x801202C4
+
 dolphin/sweep/sweep_80120508.c:
 	.text       start:0x80120508 end:0x8012054C
 
