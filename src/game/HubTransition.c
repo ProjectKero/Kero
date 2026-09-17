@@ -178,17 +178,30 @@
  * reachable, unlike phase 1 (see include/game/HubTransition.h's HubPhase
  * enum for the current status of every phase). */
 
-/* Phase 9: an always-idle placeholder ("stay in place", never used as an
- * entry phase by anything found so far). */
+/**
+ * @note Address: 0x80022DB0
+ * @note Size: 0x8
+ * @note Match: 100%
+ *
+ * Phase 9 of g_hubTransitionHandlers: an always-idle placeholder ("stay in
+ * place", never used as an entry phase by anything found so far).
+ */
 s32 MaybeHubTransitionIdle(void) {
     return -1;
 }
 
-/* Phase 6: runs exactly once on a genuine first boot (`g_prevGameStateIndex
- * == -1`, via `MaybeHubTransitionEntry`'s phase-0 path - the chain isn't
- * fully traced from 0 to 6 yet). Sets a byte flag and the default language,
- * then returns to phase 7 (the same "waiting" entry state) - a one-time
- * default-language bootstrap, not a menu selection itself. */
+/**
+ * @note Address: 0x80022DB8
+ * @note Size: 0x34
+ * @note Match: 100%
+ *
+ * Phase 6 of g_hubTransitionHandlers: runs exactly once on a genuine first
+ * boot (`g_prevGameStateIndex == -1`, via `MaybeHubTransitionEntry`'s
+ * phase-0 path - the chain isn't fully traced from 0 to 6 yet). Sets a
+ * byte flag and the default language, then returns to phase 7 (the same
+ * "waiting" entry state) - a one-time default-language bootstrap, not a
+ * menu selection itself.
+ */
 s32 MaybeHubTransitionFirstBoot(void) {
     g_gameSettings.language = GAME_LANGUAGE_ENGLISH;
 

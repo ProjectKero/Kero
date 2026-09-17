@@ -1,6 +1,11 @@
 #include <game/GameHeap.h>
 
-/* real address 0x80128028, size 0x10C, 57.5% fuzzy match. Rounds size up to
+/**
+ * @note Address: 0x80128028
+ * @note Size: 0x10C
+ * @note Match: 57.46%
+ *
+ * Rounds size up to
  * 32 bytes, locks g_gameHeapMutex, first-fit-searches the free-block
  * circular list starting at g_gameHeap->sentinel.next (skipping any block
  * whose flag is nonzero - i.e. already allocated), splits the found block

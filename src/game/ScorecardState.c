@@ -5,13 +5,16 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/MaybeResetActorManager.h"
 
-/* Exit handler for game state 9 (scorecard). Real logic confirmed via
- * disasm. See game/ScorecardStateInit.c (MaybeInitScorecardState) and
+/**
+ * @note Address: 0x80075F70
+ * @note Size: 0x40
+ * @note Match: 100%
+ *
+ * Exit handler for game state 9 (scorecard). See
+ * game/ScorecardStateInit.c (MaybeInitScorecardState) and
  * game/ScorecardStateUpdate.c (MaybeUpdateScorecardState) for this same
- * state's `init`/`update` - `init` in particular is where the real
- * hole-by-hole win-condition logic for both Stroke Play and Match Play
- * was found, see include/game/GameState.h's own GAME_STATE_SCORECARD
- * enum comment. */
+ * state's `init`/`update`.
+ */
 void MaybeExitScorecardState(void) {
 
     extern void *lbl_8029C0F0;

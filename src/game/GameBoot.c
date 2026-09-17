@@ -111,7 +111,12 @@ extern f32 kTextClearDepthScale;              /* CONFIRMED = 1.0 via DOL byte re
 extern f32 kBootSplashHoldSeconds;    /* CONFIRMED = 1.5 via DOL byte read (.sdata2:0x8029C8B0) - stage-0's own completion threshold (elapsedAccum accumulates real elapsedSeconds each frame; stage 0 ends once it exceeds this) */
 extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sdata2:0x8029C8B4) - divides elapsedSeconds before feeding AdvanceScreenFadeOverlay/g_screenFadeOverlay's own elapsed/duration timer in stage 2 - the SAME fade-in overlay StartBootSplashExitFade started in stage 1, so this is that fade's own 3-second duration, not an independent progress bar */
 
-/* Real game boot/loading state machine, called once from MainLoop before its
+/**
+ * @note Address: 0x800059C0
+ * @note Size: 0x43C
+ * @note Match: 98.86%
+ *
+ * Real game boot/loading state machine, called once from MainLoop before its
  * own real per-frame loop starts. Allocates the game heap (8MB) and a second
  * ~3MB cardState blob, then runs an 11-stage switch (0-10) once per real
  * frame, advancing to the next stage only when each stage's own real

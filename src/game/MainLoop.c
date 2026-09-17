@@ -55,7 +55,12 @@ extern s8 lbl_8029C07D; /* purpose unconfirmed - see lbl_8029C07C's own comment;
 extern s8 g_frameTimeNeedsReset; /* "elapsed needs clamping" flag: set to 1 here at boot and by game/LevelState.c's own per-level init (right before the level actually starts running). Whenever set (or `elapsed` exceeds 10 VI ticks, e.g. after a load-time stall), MainLoop clears it and forces that frame's `elapsed` to exactly 1, re-baselining the frame timer after a boot/level-load gap. */
 extern f32 kTextClearDepthScale; /* CONFIRMED = 1.0 via DOL byte read (.sdata2:0x8029C8AC, see game/GameBoot.c's own comment). MaybeSetCopyClearParams's `b` arg: multiplied by lbl_8029FDF4 (an unnamed .sdata2 float, likely the max/far Z value) to produce g_renderState.clearZValue - i.e. a depth-clear scale fraction, always 1.0 (full/far) at every call site in this file and game/GameBoot.c. game/main.c/game/DiscErrorMessage.c use a different constant (kDiscErrorTextClearDepthScale) in this same argument slot for their own reset/disc-error text draws. */
 
-/* Real per-frame game loop, called once from main() after GameInit(). Drives
+/**
+ * @note Address: 0x80005DFC
+ * @note Size: 0x43C
+ * @note Match: 68.12%
+ *
+ * Real per-frame game loop, called once from main() after GameInit(). Drives
  * the top-level game-state machine (g_gameStates, see GameState.h): each
  * state's `update` function pointer is called once per real frame (the
  * two different call shapes below - (elapsed, self) vs (avg, byteOffset,

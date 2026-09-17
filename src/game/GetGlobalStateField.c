@@ -35,12 +35,18 @@ void *MaybeGetGlobalStateField(void) {
     return NULL;
 }
 
-/* Auto-integrated by tools/m2c_sweep.py: byte-exact match confirmed by
+/**
+ * @note Address: 0x80043D68
+ * @note Size: 0x14C
+ * @note Match: 100%
+ *
+ * Auto-integrated by tools/m2c_sweep.py: byte-exact match confirmed by
  * objdiff against the retail DOL, but NOT yet graduated/narrowed - names,
  * types, and locals below are m2c's raw guesses, treat every "fn_"/"lbl_"
  * as an unconfirmed placeholder. Address-contiguous with
  * MaybeGetGlobalStateField above and shares its lbl_8029C0A8 global,
- * moved here from game/sweep/sweep_80043D68.c on that basis. */
+ * moved here from game/sweep/sweep_80043D68.c on that basis.
+ */
 void fn_80043D68(s32 arg0) {
     void *MaybeAllocViewportState();                    /* extern */
 

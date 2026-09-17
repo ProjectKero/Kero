@@ -41,6 +41,21 @@ extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
  * `status < 0 || status >= 0xC` OR needed splitting into 2 separate `if`s
  * to close the final 2-word branch-polarity diff (register-tiebreak
  * playbook's positive-condition-nesting/OR-split lever). */
+/**
+ * @note Address: 0x8012E5A0
+ * @note Size: 0x16C
+ * @note Match: 100%
+ *
+ * Services a read request against a StreamBuffer: first drains any bytes
+ * already cached in the buffer, then, if more are still needed, issues a
+ * DVD read for the remainder (sync via DVDReadPrio, or async via
+ * DVDReadAsyncPrio plus a polling loop on DVDGetCommandBlockStatus,
+ * selected by g_useAsyncDvdRead) up to the buffer's own writePos/limit
+ * window. Returns the raw negative DVD status directly on a read error,
+ * otherwise the total number of bytes copied into dst. The async polling
+ * loop invokes g_dvdStreamStatusCallback once per poll, so a lengthy
+ * loading-screen read can detect a mid-load disc error while it waits.
+ */
 int ServiceStreamBuffer(StreamBuffer* self, void* dst, u32 size)
 {
     int total = 0;

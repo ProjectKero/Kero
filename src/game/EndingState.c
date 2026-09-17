@@ -22,6 +22,7 @@ extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant
 /**
  * @note Address: 0x800A0044
  * @note Size: 0x23C
+ * @note Match: 85.67%
  *
  * Init handler for game state 18 (ending) - allocates+zeroes a 0x70-byte
  * context (GameHeapAlloc, stored to lbl_8029C170, freed by
@@ -120,8 +121,15 @@ void MaybeInitEndingState(void) {
     MaybeSetAmbientSoundChannel(0, *(u8 *) blob != 0 ? 2 : 0xd);
 }
 
-/* Exit handler for game state 18 (ending). Real logic confirmed via disasm;
- * init/update not yet ported to real C. */
+/**
+ * @note Address: 0x800A0004
+ * @note Size: 0x40
+ * @note Match: 100%
+ *
+ * Exit handler for game state 18 (ending): resets the ambient sound
+ * channel and actor manager, then frees and clears the state blob
+ * MaybeInitEndingState above allocated (lbl_8029C170).
+ */
 void MaybeExitEndingState(void) {
 
     extern void *lbl_8029C170;

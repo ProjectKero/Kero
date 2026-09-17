@@ -15,11 +15,16 @@
 #include "game/fn_800C5A74.h"
 #include "game/FadeState.h"
 
-/* Exit handler for game state 4, a 3-tab FROGS/ITEMS/OPTIONS management
+/**
+ * @note Address: 0x8005F1A0
+ * @note Size: 0x60
+ * @note Match: 100%
+ *
+ * Exit handler for game state 4, a 3-tab FROGS/ITEMS/OPTIONS management
  * screen shown by the hub-world companion character "Basket-kun"
  * (English localization: Picwick, whose avatar appears in the screen's
- * own corner), confirmed via a real screenshot of the menu. Real logic
- * confirmed via disasm; init not yet ported to real C. */
+ * own corner), confirmed via a real screenshot of the menu.
+ */
 void MaybeExitPicwickState(void) {
     M2C_UNK fn_8013FC14(s32, s32);                      /* extern */
 
@@ -45,6 +50,7 @@ void MaybeExitPicwickState(void) {
 /**
  * @note Address: 0x8005F200
  * @note Size: 0x9EC
+ * @note Match: 74.29%
  *
  * Real init handler for game state 4 (see MaybeExitPicwickState above and
  * GAME_STATE_PICWICK in include/game/GameState.h) - allocates and

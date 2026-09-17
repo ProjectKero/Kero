@@ -411,8 +411,14 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
     return -1;
 }
 
-/* See game/CharacterSelectState.h for the real Init/Update/Exit writeup
- * and the CharacterSelectState struct's own field-by-field evidence. */
+/**
+ * @note Address: 0x80084E30
+ * @note Size: 0x224
+ * @note Match: 56.93%
+ *
+ * See game/CharacterSelectState.h for the real Init/Update/Exit writeup
+ * and the CharacterSelectState struct's own field-by-field evidence.
+ */
 void InitCharacterSelectState(void *gameStates, s32 prevState, s32 initFlag, s32 stateIndex) {
     ActorManager *actorManager = g_actorManager;
     CharacterSelectState *state;
@@ -489,7 +495,13 @@ void InitCharacterSelectState(void *gameStates, s32 prevState, s32 initFlag, s32
     g_fadeState.phase = 0;
 }
 
-/* See game/CharacterSelectState.h for the full writeup. */
+/**
+ * @note Address: 0x80084990
+ * @note Size: 0x424
+ * @note Match: 62.97%
+ *
+ * See game/CharacterSelectState.h for the full writeup.
+ */
 void UpdateCharacterSelectState(s32 elapsedFrames) {
     CharacterSelectState *state = (CharacterSelectState *) lbl_8029C0A8;
     s32 actorManager = (s32) g_actorManager;
@@ -616,7 +628,13 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
     MaybeFinishFrameCopy();
 }
 
-/* See game/CharacterSelectState.h for the full writeup. */
+/**
+ * @note Address: 0x80084DB4
+ * @note Size: 0x7C
+ * @note Match: 76.39%
+ *
+ * See game/CharacterSelectState.h for the full writeup.
+ */
 void ExitCharacterSelectState(void) {
     CharacterSelectState *state = (CharacterSelectState *) lbl_8029C0A8;
 

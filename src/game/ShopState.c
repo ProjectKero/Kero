@@ -27,6 +27,7 @@
 /**
  * @note Address: 0x80066540
  * @note Size: 0x5BC
+ * @note Match: 57.5%
  *
  * The Shop screen's (game state 5) real `init` entry point -
  * `g_gameStates[GAME_STATE_SHOP].init` (game/GameState.h). Was a
@@ -426,10 +427,15 @@ void MaybeInitShopState(void) {
     MaybeSetAmbientSoundChannel(0, 5);
 }
 
-/* Exit handler for game state 5 (shop). TRUE 100% (independently
- * re-verified via rawdiff obj vs src). Tears down the same pool node
+/**
+ * @note Address: 0x800664E8
+ * @note Size: 0x58
+ * @note Match: 100%
+ *
+ * Exit handler for game state 5 (shop). Tears down the same pool node
  * (`ctx+0x334`) MaybeInitShopState's own MaybeInitObjectPoolNodes call
- * sets up, resets the actor manager, and frees the shared state block. */
+ * sets up, resets the actor manager, and frees the shared state block.
+ */
 void MaybeExitShopState(void) {
     extern void *lbl_8029C0D0;
 

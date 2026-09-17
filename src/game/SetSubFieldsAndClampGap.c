@@ -72,10 +72,16 @@ void MaybeSetVec3State0xCC(f32 x, f32 y, f32 z) {
     *(f32 *) (lbl_80263C74 + 0xD4) = z;
 }
 
-/* Auto-integrated by tools/m2c_sweep.py: byte-exact match confirmed by
+/**
+ * @note Address: 0x80060BAC
+ * @note Size: 0x40
+ * @note Match: 100%
+ *
+ * Auto-integrated by tools/m2c_sweep.py: byte-exact match confirmed by
  * objdiff against the retail DOL. Names/types/locals are m2c's raw
  * guesses, not verified. Address-contiguous with MaybeSetVec3State0xCC
- * above, fused into this file. */
+ * above, fused into this file.
+ */
 void fn_80060BAC(void *arg0, s32 arg1) {
     struct _struct_lbl_8016B398_0x8 {
         /* 0x0 */ s16 unk0;                             /* inferred */

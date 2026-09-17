@@ -5,6 +5,10 @@
 
 /**
  * @file
+ * @note Address: 0x80111118
+ * @note Size: 0x150
+ * @note Match: 66.17%
+ *
  * Per-frame maintenance pass over both of ActorNodeListCluster_80111268.c's
  * linked lists, plus the shared 64-bit "current time" counter
  * (`lbl_8029C648`/`lbl_8029C64C`, same globals fn_80111BEC resets and

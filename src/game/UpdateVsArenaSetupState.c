@@ -67,7 +67,12 @@ extern f32 lbl_8029EF04; /* 0.116666675, ~7/60 */
 /* decrement-and-floor-clamp a fade counter, mirrors game/fn_800C5A74.c */
 /* confirmed real signature, see game/MaybeTickChannelApproachValues.c: nudges approach[0] toward approach[1] by approach[2] each tick until within approach[3] */
 
-/* Real body behind GAME_STATE_VS_ARENA's MaybeUpdateVsArenaState (game/
+/**
+ * @note Address: 0x800C09CC
+ * @note Size: 0x24B4
+ * @note Match: 76.64%
+ *
+ * Real body behind GAME_STATE_VS_ARENA's MaybeUpdateVsArenaState (game/
  * GameStates.c, still undecompiled - presumably just forwards here with a
  * computed catch-up frame count). Runs VS Mode's player-setup wizard:
  * ENTRY -> ASSIGN PLAYERS -> SELECT A CHARACTER AND FROG -> GET READY (per

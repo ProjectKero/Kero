@@ -20,12 +20,18 @@
  * before MaybeReleaseSoundChannel actually runs. */
 extern u8 g_ambientSoundFadeTimer[1];
 
-/* One confirmed caller (MaybeInitVsSetupState) calls this directly; likely
+/**
+ * @note Address: 0x800CBA54
+ * @note Size: 0xF0
+ * @note Match: 100%
+ *
+ * One confirmed caller (MaybeInitVsSetupState) calls this directly; likely
  * also driven per-frame through a callback table elsewhere (not yet found -
  * only direct `bl` callers are visible to a static scan). Drives a single
  * persistent "ambient" sound channel through acquire -> (on a channel
  * change) fade-out -> release -> re-acquire, so switching requested
- * channels crossfades instead of cutting off abruptly. */
+ * channels crossfades instead of cutting off abruptly.
+ */
 void MaybeUpdateAmbientSoundChannel(void) {
     AmbientSoundChannelState *state = &g_ambientSoundChannelState[0];
 
@@ -56,7 +62,12 @@ void MaybeUpdateAmbientSoundChannel(void) {
     }
 }
 
-/* RENAMED 2026-09-10: was MaybeGetAmbientSoundChannel, but this is not a
+/**
+ * @note Address: 0x800CBB44
+ * @note Size: 0x34
+ * @note Match: 100%
+ *
+ * RENAMED 2026-09-10: was MaybeGetAmbientSoundChannel, but this is not a
  * getter at all - it forwards (pan, volume) straight through to
  * MaybeSetSoundChannelVolume for the ambient channel, discarding the
  * setter's return value at its only confirmed caller
@@ -66,15 +77,22 @@ void MaybeUpdateAmbientSoundChannel(void) {
  * than relying on left-over caller-supplied r4/r5 through a narrower
  * declaration (which would be UB and non-portable) - both produce
  * identical PPC bytes for THIS function's own body, so only the
- * explicit-forwarding form is used here. */
+ * explicit-forwarding form is used here.
+ */
 s32 MaybeSetAmbientSoundChannelVolume(s32 unused, s32 pan, s32 volume) {
     return MaybeSetSoundChannelVolume(g_ambientSoundChannelState[0].activeChannelPlus1 - 1, pan, volume);
 }
 
-/* Setter: called with 0 by nearly every game state's exit handler to stop
+/**
+ * @note Address: 0x800CBB78
+ * @note Size: 0x10
+ * @note Match: 100%
+ *
+ * Setter: called with 0 by nearly every game state's exit handler to stop
  * this state's ambient channel request; the first parameter is dead in the
  * real function (loaded into r3 but never read) - kept only so callers
- * built against the old placeholder signature still link. */
+ * built against the old placeholder signature still link.
+ */
 void MaybeSetAmbientSoundChannel(s32 unused, s32 channelPlusOne) {
     g_ambientSoundChannelState[0].requestedChannelPlus1 = (s8) channelPlusOne;
 }

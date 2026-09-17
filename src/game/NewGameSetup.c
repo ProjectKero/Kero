@@ -45,7 +45,12 @@ extern u8 lbl_8016E73C[0x1C];   /* 28-entry byte lookup, indexed by MTRandomSmal
  * represents isn't independently confirmed beyond this shape. */
 extern u8 lbl_8016E758[0x14];   /* 20-entry byte lookup, indexed by lbl_8016E73C's result */
 
-/* Real Mersenne Twister rejection-sample shuffle: seeds `lbl_8029BD80` to
+/**
+ * @note Address: 0x800987B8
+ * @note Size: 0xD4
+ * @note Match: 96.21%
+ *
+ * Real Mersenne Twister rejection-sample shuffle: seeds `lbl_8029BD80` to
  * -1 (idle -> about to run `StartNewGameSetup`'s per-tick sequence)
  * and picks 4 DISTINCT random slots in [0,39] into `lbl_8029C15C`, used one
  * per tick as the random course-table index for `StartNewGameSetup`.
@@ -122,7 +127,12 @@ void SeedNewGameRandomOrder(void) {
     }
 }
 
-/* Real multi-tick "start a new game" setup, ticked once per frame via
+/**
+ * @note Address: 0x800985CC
+ * @note Size: 0x1EC
+ * @note Match: 81.29%
+ *
+ * Real multi-tick "start a new game" setup, ticked once per frame via
  * `lbl_8029BD80` (see game/HubTransition.c's own comment): the FIRST tick
  * (lbl_8029BD80 going from -1 to 0) picks the first pre-shuffled random
  * course-table entry, fills g_levelTransitionParams (player count HARDCODED

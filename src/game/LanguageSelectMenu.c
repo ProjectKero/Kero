@@ -10,7 +10,12 @@ extern f32 g_menuCursorScaleMax;   /* shared "highlighted" animation target, als
 extern f32 g_menuCursorScaleMin;   /* shared "dimmed" animation target */
 extern f32 g_languageMenuAnimSpeed;   /* shared highlight-animation speed */
 
-/* 67.6% - real interactive language-select menu - see this function's own
+/**
+ * @note Address: 0x800243EC
+ * @note Size: 0x1D8
+ * @note Match: 63.67%
+ *
+ * Real interactive language-select menu - see this function's own
  * extern declaration comment in game/GameBoot.c for the full context
  * (found via user recollection of a real menu right after the boot
  * splash). A 2-way D-pad toggle between the 2 packed byte codes in

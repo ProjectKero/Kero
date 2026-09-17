@@ -48,6 +48,23 @@ extern u8 lbl_8029A810[0x1420];
  * happened to be sitting there; reproduced verbatim since that's
  * genuinely what retail passes. */
 
+/**
+ * @note Address: 0x801307D0
+ * @note Size: 0x160
+ * @note Match: 100%
+ *
+ * Text-message texture-ID cache: no-ops if texId already matches the
+ * cached ID (+0x1CE of the shared RenderState blob, lbl_8029A810). A
+ * negative texId unbinds - resets the cached ID/draw-item-list pointer
+ * and 11 slot render options via MaybeSetSlotOption (color/alpha preset,
+ * output-reg reset, tex-coord, and 2 indirect-stage fields), and also
+ * clears the shared indMaskA/indMaskB byte pair (TevStageRecord[0]'s
+ * indirect-mask fields at RenderState+0x6F4+0x18/0x19) and the indirect-
+ * stage bitmask at +0x1040 if it's set. A non-negative texId instead looks
+ * up the slot via GetMessageTexCacheSlot(RenderState.messageTexCacheBase,
+ * texId), caches it, and if found, hands it to fn_80130930 (the real
+ * DrawItemListSetup.c draw-item-list binder) along with the cache blob.
+ */
 void BindTextTexture(s32 texId) {
     u8* blob = lbl_8029A810;
     u16* cachedId = (u16*) (blob + 0x1CE);

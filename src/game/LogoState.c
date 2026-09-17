@@ -2,15 +2,26 @@
 #include <game/GameState.h>
 #include "m2c_macros.h"
 
-/* Real g_gameStates entry 1 trio (init/update/exit) - the state right after
+/**
+ * @note Address: 0x80022DAC
+ * @note Size: 0x4
+ * @note Match: 100%
+ *
+ * Real g_gameStates entry 1 trio (init/update/exit) - the state right after
  * the loading screen. init is a genuine no-op (confirmed via g_gameStates'
  * own table, .data:0x8016460C). Renamed from "LanguageMenuState": the
  * update tick below has no menu/input-handling logic at all, just a timed
- * auto-transition - this is a logo/splash screen, not a menu. */
+ * auto-transition - this is a logo/splash screen, not a menu.
+ */
 void MaybeInitLogoState(void) {
 }
 
-/* Shared "pending transition" globals (g_gameStateFlags/g_nextGameStateIndex
+/**
+ * @note Address: 0x80022CBC
+ * @note Size: 0xE4
+ * @note Match: 76.47%
+ *
+ * Shared "pending transition" globals (g_gameStateFlags/g_nextGameStateIndex
  * bit 0x1000 = "a state change is requested", see game/GameState.h). Real
  * logic confirmed via m2c - a router keyed on lbl_8029C070 (a u16 written
  * from many unrelated places across the game: scorecard, character select,
@@ -22,7 +33,7 @@ void MaybeInitLogoState(void) {
  * consistent with a logo/splash screen shown for some duration and then
  * auto-advancing to whatever the caller queued up, not a real menu.
  *
- * NonMatching (78.02% fuzzy, was 71.61%): retail's real disasm tests
+ * Residual: retail's real disasm tests
  * `== 7` (movie), `== 0`/`< 7` (course select) and `>= 0x20`/`< 0x25`
  * (results) as 3 independent top-level `if`s (a redundant 2nd `>= 7`
  * compare instead of reusing the first cmpwi's condition register), and
@@ -70,6 +81,14 @@ void MaybeUpdateLogoState(void) {
     }
 }
 
+/**
+ * @note Address: 0x80022DA0
+ * @note Size: 0xC
+ * @note Match: 100%
+ *
+ * Resets lbl_8029C090 (the logo-state routing byte MaybeUpdateLogoState
+ * reads, see its own comment above) to 0.
+ */
 void MaybeExitLogoState(void) {
     extern u8 lbl_8029C090;
 

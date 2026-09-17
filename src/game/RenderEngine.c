@@ -59,12 +59,29 @@ typedef struct ViewportWords {
     u32 w[6];
 } ViewportWords;
 
+/**
+ * @note Address: 0x801344C0
+ * @note Size: 0x3C
+ * @note Match: 100%
+ *
+ * Copies the 6-word viewport rect (viewportX and the 5 fields
+ * immediately following it in RenderState) out to `dst`.
+ */
 void MaybeGetViewportRect(f32 *dst) {
     RenderState *rs = (RenderState *) lbl_8029A810;
 
     *(ViewportWords *) dst = *(ViewportWords *) &rs->viewportX;
 }
 
+/**
+ * @note Address: 0x801344FC
+ * @note Size: 0x88
+ * @note Match: 100%
+ *
+ * Copies the 6-word `rect` into RenderState's viewport fields. If
+ * `apply` is set, immediately applies it via GXSetViewport; otherwise
+ * just marks the render state dirty (bit 0x20) for a later flush.
+ */
 void MaybeSetViewportRect(f32 *rect, s32 apply) {
     RenderState *rs = (RenderState *) lbl_8029A810;
 
@@ -77,7 +94,12 @@ void MaybeSetViewportRect(f32 *rect, s32 apply) {
     }
 }
 
-/* Real confirmed name (was the placeholder "InitVideo") - an OSPanic call
+/**
+ * @note Address: 0x80134584
+ * @note Size: 0x544
+ * @note Match: 83.74%
+ *
+ * Real confirmed name (was the placeholder "InitVideo") - an OSPanic call
  * inside embeds its own real file+function name verbatim ("render.c",
  * "RenderEngine_init: invalid TV format\n"). One-shot GX/VI video init:
  * guarded by g_videoInitialized so it only ever runs once, allocates the

@@ -62,7 +62,12 @@ extern Mtx44 lbl_8025EC40;
 /* real body at 0x80132290 - see game/SetChannelMtx.c: `colorPtr` is
  * actually a full Mtx44, not a color. Declared in game/SetChannelMtx.h. */
 
-/* Retail's real source IS a plain `switch (arg0)` over every value in the
+/**
+ * @note Address: 0x8013375C
+ * @note Size: 0x6B8
+ * @note Match: 48.71%
+ *
+ * Retail's real source IS a plain `switch (arg0)` over every value in the
  * RenderOptionCode enum below (found 2026-09-05: the full set of case
  * values this function actually distinguishes is EXACTLY the enum, no
  * more no less) - MWCC -O4 lowers this specific sparse switch to a full
@@ -415,6 +420,16 @@ s32 SetRenderOption(RenderOptionCode arg0, u32 arg1) {
     return 0;
 }
 
+/**
+ * @note Address: 0x8013443C
+ * @note Size: 0x84
+ * @note Match: 69.70%
+ *
+ * Updates g_renderState's clearMode/clearColor/clearZValue fields
+ * (clearMode gets bit 0x80 OR'd in) if any of the 3 computed values
+ * differ from what's already cached - `clearZValue` is `lbl_8029FDF4 * b`
+ * truncated to u32.
+ */
 void MaybeSetCopyClearParams(u32 clearMode, f32 b, s32 c) {
     u32 scaled = (u32) (lbl_8029FDF4 * b);
     if (g_renderState.clearMode != clearMode || g_renderState.clearColor != (u32) c || g_renderState.clearZValue != scaled) {
@@ -424,6 +439,23 @@ void MaybeSetCopyClearParams(u32 clearMode, f32 b, s32 c) {
     }
 }
 
+/**
+ * @note Address: 0x80134124
+ * @note Size: 0x318
+ * @note Match: 90.87%
+ *
+ * Resets the shared render state's text-window-related fields to their
+ * default values (dirty mask, light mask, cached texture ID, draw-item
+ * list, several raw offset flags) and reapplies a fixed set of default
+ * render options (Z compare/update, cull mode, blend/alpha-compare
+ * disable) and per-channel params via SetRenderOption/
+ * MaybeSetChannelParams. Also zero-fills 16 TEV-stage slots' color/alpha
+ * presets and K-color/K-alpha selectors via MaybeSetSlotOption, and
+ * resets each slot's own indirect-stage byte pair if set. If the winding
+ * was flipped, restores the real cull mode and clears the flip flag.
+ * Finally, if any indirect-channel-matrix bits are pending, reapplies
+ * the identity channel matrix to those channels via SetChannelMtx.
+ */
 void MaybeResetTextWindows(void) {
     u8* base = (u8*) &g_renderState;
     s32 i;
@@ -498,11 +530,17 @@ void MaybeResetTextWindows(void) {
     GXSetNumChans(0);
 }
 
-/* Renamed from MaybeDrawMessageBoxBackground - this issues zero GX draw
- * calls (no GXBegin/End, no vertex writes). It's pure render-state setup
- * (lighting channels, blend/Z render options, and the orthographic
- * projection matrix for the message box's viewport) called right before
- * the real per-line drawing (DrawTextLine) in main.c. */
+/**
+ * @note Address: 0x80133EDC
+ * @note Size: 0xE8
+ * @note Match: 100%
+ *
+ * Pure render-state setup (lighting channels, blend/Z render options, and
+ * the orthographic projection matrix for the message box's viewport)
+ * called right before the real per-line drawing (DrawTextLine) in
+ * main.c - issues zero GX draw calls itself (no GXBegin/End, no vertex
+ * writes).
+ */
 void MaybeSetTextRenderState(void) {
     Mtx44 box __attribute__((aligned(16)));
 
@@ -517,16 +555,15 @@ void MaybeSetTextRenderState(void) {
     SetChannelMtx(2, box);
 }
 
-/* real body is a generic frame-buffer swap + vsync wait, not message-box
- * specific at all (renamed from MaybeAdvanceMessageBoxFrame) - confirmed via
- * fn_800DD48C being the real VISetNextFrameBuffer (exact 0x6C-byte size
- * match to pikmin2's own, same SDK build). Called once per real frame from
- * MainLoop/RunBootSequence, cycling xfbList[]/xfbCount/xfbIndex/curXfb
- * (see their own struct comments). TRUE 100% (2026-09-04, permuter-found):
- * the tail's `g_renderState.curXfb = g_renderState.xfbList[next]` needed
- * `xfbList`'s own base pointer materialized into a separate named local
- * BEFORE the store, not folded inline - closes a pure register-number
- * (r4/r5 vs r5/r6) tie-break, raw_bytes_match confirmed identical. */
+/**
+ * @note Address: 0x80133E14
+ * @note Size: 0x94
+ * @note Match: 100%
+ *
+ * A generic frame-buffer swap + vsync wait, not message-box specific.
+ * Called once per real frame from MainLoop/RunBootSequence, cycling
+ * xfbList[]/xfbCount/xfbIndex/curXfb (see their own struct comments).
+ */
 void SwapFrameBuffer(void) {
     VISetNextFrameBuffer((void*) g_renderState.curXfb);
     if ((s8) g_pendingUnblack != 0) {
@@ -548,11 +585,33 @@ void SwapFrameBuffer(void) {
     }
 }
 
+/**
+ * @note Address: 0x80133EA8
+ * @note Size: 0x34
+ * @note Match: 100%
+ *
+ * Re-enables Z compare and lighting via SetRenderOption.
+ */
 void MaybeRestoreRenderState(void) {
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
 }
 
+/**
+ * @note Address: 0x80133FC4
+ * @note Size: 0x160
+ * @note Match: 100%
+ *
+ * Finishes a frame's copy-to-XFB: if the pending "clear" bit is set,
+ * clears it and applies the cached clear color/depth via
+ * GXSetCopyClear. Re-applies Z compare/update render options, and if the
+ * render-flags dirty bit for Z state is set, sets the real GX Z mode
+ * (GXSetZMode) accordingly. Sets the disp-copy Y-scale factor from the
+ * EFB/XFB height ratio. If a texture-copy box (texCopyBox) is set, copies
+ * to that texture via GXSetTexCopySrc/GXSetTexCopyDst/GXCopyTex instead
+ * of the framebuffer; otherwise copies to the display framebuffer via
+ * GXCopyDisp and calls GXDrawDone.
+ */
 void MaybeFinishFrameCopy(void) {
     BoxDims* box;
 

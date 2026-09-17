@@ -87,9 +87,15 @@ typedef struct MTState {
 
 extern MTState g_mtState;
 
-/* Real 32-bit Mersenne Twister output (was fn_80141454, ~97 call sites
- * project-wide). 476/480 bytes real (99.2% size, 65.8% fuzzy) - see the
- * file's top comment for the verified-vs-residual breakdown. */
+/**
+ * @note Address: 0x80141454
+ * @note Size: 0x1E0
+ * @note Match: 65.82%
+ *
+ * Real 32-bit Mersenne Twister output (~97 call sites project-wide).
+ * 476/480 bytes real (99.2% size) - see the file's top comment for the
+ * verified-vs-residual breakdown.
+ */
 u32 MTRandom(void) {
     u32 y;
 
@@ -164,13 +170,18 @@ u32 MTRandom(void) {
     return y;
 }
 
-/* Same generator, output masked to [0, 0x7FFF] - matching the classic
- * RAND_MAX=0x7FFF convention (was fn_8014126C, ~71 call sites
- * project-wide). Shares the exact same state as MTRandom - calling either
- * one advances the same underlying sequence. Genuinely its own full copy
- * of the twist+temper logic in retail (see the file's top comment) - not
- * a call to MTRandom followed by a mask. 480/488 bytes real (98.4% size,
- * 72.4% fuzzy). */
+/**
+ * @note Address: 0x8014126C
+ * @note Size: 0x1E8
+ * @note Match: 72.40%
+ *
+ * Same generator, output masked to [0, 0x7FFF] - matching the classic
+ * RAND_MAX=0x7FFF convention (~71 call sites project-wide). Shares the
+ * exact same state as MTRandom - calling either one advances the same
+ * underlying sequence. Genuinely its own full copy of the twist+temper
+ * logic in retail (see the file's top comment) - not a call to MTRandom
+ * followed by a mask. 480/488 bytes real (98.4% size).
+ */
 u32 MTRandomSmall(void) {
     u32 y;
 
@@ -245,20 +256,23 @@ u32 MTRandomSmall(void) {
     return y & 0x7FFF;
 }
 
-/* Real explicit seed-setter (was fn_80141634) - the actual `srand()`-alike
- * for this generator, using the exact same simple LCG reseed loop
- * MTRandom's own lazy-init fallback does, just with the caller's real
- * seed (OR'd with 1) instead of the hardcoded 0x1105 fallback value.
- * Sets `left = 0` so the very next MTRandom()/MTRandomSmall() call
- * naturally triggers one real twist over the freshly-seeded array (not
- * the hardcoded-reseed path, which only fires when `left < -1`, i.e.
- * genuinely never-seeded state). Called exactly once, from MainLoop.c,
- * with a hardcoded literal seed (0x12B9B0A1) - so this RNG's sequence
- * is fully deterministic from a fresh boot, not time-randomized,
- * unless something else reseeds or spins it forward (see
- * MaybeSeedNewGameRandomOrder, game/NewGameSetup.c).
+/**
+ * @note Address: 0x80141634
+ * @note Size: 0x44
+ * @note Match: 100%
  *
- * Match: 100% (byte-for-byte identical to retail, 68/68 bytes). */
+ * Real explicit seed-setter - the actual `srand()`-alike for this
+ * generator, using the exact same simple LCG reseed loop MTRandom's own
+ * lazy-init fallback does, just with the caller's real seed (OR'd with 1)
+ * instead of the hardcoded 0x1105 fallback value. Sets `left = 0` so the
+ * very next MTRandom()/MTRandomSmall() call naturally triggers one real
+ * twist over the freshly-seeded array (not the hardcoded-reseed path,
+ * which only fires when `left < -1`, i.e. genuinely never-seeded state).
+ * Called exactly once, from MainLoop.c, with a hardcoded literal seed
+ * (0x12B9B0A1) - so this RNG's sequence is fully deterministic from a
+ * fresh boot, not time-randomized, unless something else reseeds or spins
+ * it forward (see SeedNewGameRandomOrder, game/NewGameSetup.c).
+ */
 void MTSeed(u32 seed) {
     u32 value = seed | 1;
     u32 *p = &g_mtState.mt[1];

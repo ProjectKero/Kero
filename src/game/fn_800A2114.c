@@ -1,4 +1,9 @@
-/* fn_800A2114: real accessor/initializer for the game's "44-byte curve/range
+/**
+ * @note Address: 0x800A2114
+ * @note Size: 0x299C
+ * @note Match: 96.67%
+ *
+ * fn_800A2114: real accessor/initializer for the game's "44-byte curve/range
  * record family" (SweepCurveSample, see game/sweep_data/sweep_data_8017BC5C.c)
  * - the first CONFIRMED code consumer of that data found across this whole
  * project's standing cross-file investigation into who reads those records.

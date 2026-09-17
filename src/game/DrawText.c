@@ -8,7 +8,12 @@
 extern f32 lbl_8029EAF0; /* 1.0f - real Z-depth constant for this quad type, AND (same literal, same .sdata2 constant-pool slot) the exact sentinel `scale` is compared against to pick between this function's 2 real vertex-position paths (see below) */
 extern FontAtlasContext *g_activeFontAtlas;
 
-/* Real single-line text renderer, confirmed field-for-field via full disasm
+/**
+ * @note Address: 0x8009A1F4
+ * @note Size: 0x3A8
+ * @note Match: 51.31%
+ *
+ * Real single-line text renderer, confirmed field-for-field via full disasm
  * (build/GKREB2/asm/game/DrawText.s, dumped straight from the retail DOL):
  * measures `text` via LayoutTextLine (game/LayoutTextLine.c), centers it
  * horizontally around `centerX` (matching the same round-toward-zero

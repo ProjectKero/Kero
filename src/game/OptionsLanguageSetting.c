@@ -25,7 +25,12 @@ extern u32 lbl_801436B0[8];
 extern f32 kHalf2;
 extern f32 lbl_8029CC04;
 
-/* Phase 8: the Options-menu-reachable "change language" screen - confirmed
+/**
+ * @note Address: 0x8002420C
+ * @note Size: 0x1E0
+ * @note Match: 85.2%
+ *
+ * Phase 8: the Options-menu-reachable "change language" screen - confirmed
  * via disasm to embed ANOTHER instance of the exact same
  * UpdateLanguageSelectMenu widget the one-time boot prompt uses (see
  * game/LanguageSelectMenu.c), proving that widget is genuinely a shared,
@@ -39,7 +44,7 @@ extern f32 lbl_8029CC04;
  * transition (phase 2), then waits for it to finish before returning to
  * phase 7 (the shared idle/entry phase).
  *
- * NonMatching (84.37% fuzzy, was 72.67%): same real fix as
+ * Residual: same real fix as
  * game/HubTransitionAwaitSaveSlotSelectLoad.c's identical SetScreenFadeOverlayThresholds call site -
  * retail copies lbl_801436A0/lbl_801436B0's first 4 words each onto its
  * own stack and passes pointers to those local copies as the 3rd/4th

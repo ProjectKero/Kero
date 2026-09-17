@@ -286,8 +286,9 @@ void OpBuildCenteredResolvedArrayDisplayObject(ActorEventRecord *record, void *s
 /**
  * @note Address: 0x80029E5C
  * @note Size: 0x24
+ * @note Match: 100%
  *
- * TRUE 100%. base = dest->ownerPtr (+0x28), element = base +
+ * base = dest->ownerPtr (+0x28), element = base +
  * stack[-1]*0x42C (the same 0x42C stride ActorEventRecord/
  * AllocCounted1068ByteArray's elements use elsewhere in this project -
  * real relationship, if any, between this array and either of those NOT

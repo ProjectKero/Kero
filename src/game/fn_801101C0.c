@@ -34,6 +34,10 @@
 
 /**
  * @file
+ * @note Address: 0x801101C0
+ * @note Size: 0xF58
+ * @note Match: 86.33%
+ *
  * The master per-actor `(ctx, event)` dispatcher (0x801101C0-0x80111118,
  * 0xF58 bytes) - the largest previously-unclaimed function in the whole
  * project. Called once per node from game/ActorNodeExpiryScan_80111118.c's
