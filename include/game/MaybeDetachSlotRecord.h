@@ -6,6 +6,6 @@
 /* Still unclaimed (no .c definition yet). Confirmed 1-arg (ctx) via game/
  * fn_801101C0.c's own disasm audit: 3 identical call sites there all show
  * r3=ctx, never reassigned, immediately before each `bl`. */
-void fn_80112898(void *ctx);
+void MaybeDetachSlotRecord(void *ctx);
 
 #endif

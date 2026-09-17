@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
-#include "game/fn_801121EC.h"
+#include "game/MaybeAssignSlotRecordPriorityBucket.h"
 #include "game/SetSlotRecordField0x1C.h"
 
-/* This function (and its siblings fn_80112438/fn_80112898/fn_80112A5C/
- * fn_80112CFC/fn_80112F14 landed alongside it) operate on 5 distinct
+/* This function (and its siblings MaybeFindOrReclaimSlotRecordSlot/MaybeDetachSlotRecord/MaybeInitSlotPriorityTracking/
+ * MaybeReclaimSlotRecordByIndex/MaybeTeardownSlotRecord landed alongside it) operate on 5 distinct
  * sub-regions of the shared `lbl_8028AEB0` scratch buffer, discovered via
  * direct disasm cross-check (the buffer's real total size, 0xF00, is
  * already established in game/SlotRecordFreeListCluster_80111BEC.c):
@@ -62,11 +62,11 @@ extern u16 lbl_8029C66C;
  *
  * NonMatching, first pass - every field offset/table region confirmed via
  * direct disasm cross-check against this exact buffer's other 5 real
- * users (fn_80112438/fn_80112898/fn_80112A5C/fn_80112CFC/fn_80112F14, all
+ * users (MaybeFindOrReclaimSlotRecordSlot/MaybeDetachSlotRecord/MaybeInitSlotPriorityTracking/MaybeReclaimSlotRecordByIndex/MaybeTeardownSlotRecord, all
  * landed in this same pass); no permuter/codegen-tuning pass attempted
  * yet given the function's size.
  */
-void fn_801121EC(void *ctx, u8 arg1) {
+void MaybeAssignSlotRecordPriorityBucket(void *ctx, u8 arg1) {
     u32 selfIdx = M2C_FIELD(ctx, u32 *, 0xF4);
     u8 selfByte = (u8) selfIdx;
     void *entry = &lbl_8028AEB0[0x800 + ((selfIdx * 4) & 0x3FC)];

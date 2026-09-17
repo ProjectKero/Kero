@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
-#include "game/fn_80112438.h"
+#include "game/MaybeFindOrReclaimSlotRecordSlot.h"
 
-/* See game/fn_801121EC.c's own doc comment for the full discovered layout
+/* See game/MaybeAssignSlotRecordPriorityBucket.c's own doc comment for the full discovered layout
  * of the shared `lbl_8028AEB0` buffer's 5 sub-regions (freelist / per-
  * record priority-chain nodes / bucket-head table / priorities-in-use
  * list / active-records list) that this function (and its siblings) walk
@@ -69,7 +69,7 @@ extern u8 lbl_8029C5E0;    /* global "allocation disabled" flag */
  * cross-checked against this exact buffer's other 5 users; no permuter/
  * codegen-tuning pass attempted yet given the function's size.
  */
-s32 fn_80112438(u8 arg0, s32 arg1, s16 arg2, s32 arg3) {
+s32 MaybeFindOrReclaimSlotRecordSlot(u8 arg0, s32 arg1, s16 arg2, s32 arg3) {
     u32 kindLimited;
     s32 matchCount;
     s32 best;

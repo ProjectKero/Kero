@@ -1691,8 +1691,8 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_80112084.c"),
             Object(NonMatching, "game/fn_80112098.c"),  # allocates a lbl_8029C660 freelist node and inserts it into the lbl_8029C664 sorted list (by a generated serial-number key) - see file's own doc comment. Confirmed real caller: game/fn_801117B4.c.
             Object(NonMatching, "game/fn_8011219C.c"),  # looks up a fn_80112098-generated key in the lbl_8029C664 sorted list - see file's own doc comment; fixes a real dropped-argument bug shared by 2 existing callers.
-            Object(NonMatching, "game/fn_801121EC.c"),  # assigns a slot record a new priority bucket in the lbl_8028AEB0 priority-tracking tables - see file's own doc comment for the full discovered buffer layout.
-            Object(NonMatching, "game/fn_80112438.c"),  # finds/reclaims a slot-record index by priority+event-type+kind - see file's own doc comment.
+            Object(NonMatching, "game/MaybeAssignSlotRecordPriorityBucket.c"),  # assigns a slot record a new priority bucket in the lbl_8028AEB0 priority-tracking tables - see file's own doc comment for the full discovered buffer layout.
+            Object(NonMatching, "game/MaybeFindOrReclaimSlotRecordSlot.c"),  # finds/reclaims a slot-record index by priority+event-type+kind - see file's own doc comment.
             Object(NonMatching, "game/SlotPriorityListCluster_80112898.c"),  # 4 functions (fn_80112898/fn_80112A5C/fn_80112CFC/fn_80112F14) - see file's own doc comment, including a real IsSlotRecordLinked call-argument bug fixed.
             Object(NonMatching, "game/ScaleU16ToInt.c"),  # MaybeScaleU16ToInt (was fn_801135E8): 99.67% - the only diff is the int-to-float magic-constant pooling gap, same accepted class as game/FloatSplitUtil.c.
             Object(NonMatching, "game/fn_80113708.c"),  # fn_80113708: same accepted magic-constant-pooling residual class as game/FloatSplitUtil.c/game/ScaleU16ToInt.c (double-to-unsigned bias constant this time). 5/23 words differ, all either that or an entangled 1-instruction-pair scheduling swap. No caller found yet.

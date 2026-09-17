@@ -18,7 +18,7 @@
  * fn_80111C54 builds a singly-linked freelist of fixed-size (0x10-byte)
  * nodes over only the FIRST 0x800 bytes of the `lbl_8028AEB0` buffer (128
  * nodes, NOT sizeof(buffer)/0x10 - the buffer's real total size, 0xF00,
- * also hosts the unrelated priority-tracking tables game/fn_801121EC.c's
+ * also hosts the unrelated priority-tracking tables game/MaybeAssignSlotRecordPriorityBucket.c's
  * own doc comment documents at [0x800,0xF00); confirmed via this
  * function's own ground-truth disasm: `mtctr` loads 0x10 (16), the loop
  * body is unrolled 8x, so 16*8=128 real iterations, not 240 - previously

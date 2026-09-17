@@ -11,7 +11,7 @@
 #include "game/ResetTimestampsAndInvokeListEntryKinds0And1.h"
 #include "game/ActorNodeListCluster_80111268.h"
 #include "game/SlotRecordFreeListCluster_80111BEC.h"
-#include "game/fn_80112898.h"
+#include "game/MaybeDetachSlotRecord.h"
 #include "game/fn_8011CBAC.h"
 #include "game/fn_8011C208.h"
 #include "game/fn_801133DC.h"
@@ -27,7 +27,7 @@
 #include "game/fn_8010CB10.h"
 #include "game/fn_8011DA80.h"
 #include "game/fn_8011DAAC.h"
-#include "game/fn_801121EC.h"
+#include "game/MaybeAssignSlotRecordPriorityBucket.h"
 #include "game/fn_8011E078.h"
 #include "game/AdjustClampedFieldFromEvent.h"
 #include "game/SetSlotRecordField0x1C.h"
@@ -63,7 +63,7 @@
  *    &lbl_8029C640)` to an already-landed sibling handler. The loop
  *    continues (`goto`) unless the case's own result (`var_r30`) is
  *    nonzero - only a handful of cases (0x4, 0x7, 0x18, 0x19, 0x1A, 0x1D,
- *    0x1E, 0x25, and cases 0x0/0x1/0x6 via fn_80112898's own return)
+ *    0x1E, 0x25, and cases 0x0/0x1/0x6 via MaybeDetachSlotRecord's own return)
  *    capture this stop-the-loop flag; the rest implicitly leave it 0 and
  *    keep looping.
  *
@@ -361,7 +361,7 @@ void fn_801101C0(void *ctx) {
         case 0x0:
         case 0x1:
             fn_80111D34(ctx);
-            fn_80112898(ctx);
+            MaybeDetachSlotRecord(ctx);
             var_r30 = 1;
             break;
         case 0x2:
@@ -398,7 +398,7 @@ void fn_801101C0(void *ctx) {
                     (u8 *) result + ((M2C_FIELD(lbl_8029C640, u32 *, 4) * 8) & 0x7FFF8);
             } else {
                 fn_80111D34(ctx);
-                fn_80112898(ctx);
+                MaybeDetachSlotRecord(ctx);
                 var_r30 = 1;
             }
             break;
@@ -728,7 +728,7 @@ void fn_801101C0(void *ctx) {
             M2C_FIELD(ctx, s32 *, 0x118) = M2C_FIELD(ctx, s32 *, 0x118) | 0x10000;
             break;
         case 0x36:
-            fn_801121EC(ctx, (u8) (e0 >> 8U));
+            MaybeAssignSlotRecordPriorityBucket(ctx, (u8) (e0 >> 8U));
             break;
         case 0x37: {
             s16 sum = (s16) (M2C_FIELD(ctx, u8 *, 0x10C) + (s16) (e0 >> 0x10U));
@@ -738,7 +738,7 @@ void fn_801101C0(void *ctx) {
             } else {
                 clamped = (sum <= 0xFF) ? (u8) sum : 0xFF;
             }
-            fn_801121EC(ctx, clamped);
+            MaybeAssignSlotRecordPriorityBucket(ctx, clamped);
             break;
         }
         case 0x38:

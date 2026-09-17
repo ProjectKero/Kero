@@ -7,11 +7,11 @@
 #include "game/fn_8010CB10.h"
 #include "dsp/MaybeGetSoundChannelSlotStatus.h"
 #include "game/SlotRecordFreeListCluster_80111BEC.h"
-#include "game/fn_801121EC.h"
+#include "game/MaybeAssignSlotRecordPriorityBucket.h"
 #include "game/fn_8011D738.h"
-#include "game/fn_80112898.h"
+#include "game/MaybeDetachSlotRecord.h"
 #include "game/fn_80112098.h"
-#include "game/fn_80112438.h"
+#include "game/MaybeFindOrReclaimSlotRecordSlot.h"
 
 /**
  * @file
@@ -48,7 +48,7 @@
  * arg7) when arg4's own top bit isn't already set (real confirmed 2-arg
  * signature, dsp/MaybeGetSoundChannelSlotStatus.c - this function becomes
  * its first known real caller). Allocate a new slot-record index via the
- * still-unclaimed fn_80112438 (bailing out on its own -1-in-low-16-bits
+ * still-unclaimed MaybeFindOrReclaimSlotRecordSlot (bailing out on its own -1-in-low-16-bits
  * sentinel), detach any stale links via the already-landed fn_80111D34,
  * normalize the record's list-state field (same 0x3C/0x40 and 0x44/0x48
  * doubly-linked-list unlink idiom fn_801115B0/fn_801116B8 already
@@ -65,11 +65,11 @@
  * also allocates 2 DSP sound-channel resources via the already-landed
  * fn_8011BBFC/fn_8011BFE4 (confirmed real 3-arg/2-arg signatures,
  * dsp/fn_8011BBFC.c / dsp/fn_8011BFE4.c). Finally forwards the new record
- * to the still-unclaimed fn_801121EC and fn_80112098; on fn_80112098
+ * to the still-unclaimed MaybeAssignSlotRecordPriorityBucket and fn_80112098; on fn_80112098
  * success, links the record onto the front of the `lbl_8029C654` active
  * list (same tail as fn_801115B0) and returns its result; on failure,
  * detaches it again (IsSlotRecordLinked + fn_8011D738) and frees it back
- * via the still-unclaimed fn_80112898, then returns -1.
+ * via the still-unclaimed MaybeDetachSlotRecord, then returns -1.
  *
  * m2c's raw output needed 3 real call-argument-count fixes beyond the
  * arg_sp0 signature bug above, all the same "m2c's per-call-site
@@ -97,14 +97,14 @@
  *   already-landed, already-used-correctly-at-its-OWN-2nd-call-site-in-
  *   this-same-function 1-arg signature (`u32 IsSlotRecordLinked(s32
  *   index)`, game/IsSlotRecordLinked.c).
- * - `fn_801121EC`: m2c guessed 8 arguments
- *   (`fn_801121EC(temp_r28, var_r16, temp_r5_3, temp_r6, -1, 0, var_r18,
+ * - `MaybeAssignSlotRecordPriorityBucket`: m2c guessed 8 arguments
+ *   (`MaybeAssignSlotRecordPriorityBucket(temp_r28, var_r16, temp_r5_3, temp_r6, -1, 0, var_r18,
  *   temp_r10)`), but disasm (0x80111a50-0x80111aa8) shows only r3 (=rec)
  *   and r4 (=var_r16, set at 0x80111a58, right before the call) are
  *   fresh; r5-r10 are simply whatever the preceding ~15-instruction field-
  *   initialization block happened to leave sitting in those registers.
  *   Fixed to the real, already-confirmed 2-arg signature
- *   (`void fn_801121EC(void *ctx, u8 arg1)`, established via 2 real call
+ *   (`void MaybeAssignSlotRecordPriorityBucket(void *ctx, u8 arg1)`, established via 2 real call
  *   sites in the already-landed game/fn_801101C0.c).
  *
  * NonMatching, 76.4% fuzzy match (build/GKREB2/report.json) - our compiled
@@ -141,9 +141,9 @@ extern s32 lbl_8029C64C;   /* shared "current timestamp" lo word - game/
 /**
  * arg0: event "type" field (also packed into rec+0xF4's high 16 bits and
  *   stored directly at rec+0x102).
- * arg1: forwarded (after optional resolution below) to fn_801121EC as its
+ * arg1: forwarded (after optional resolution below) to MaybeAssignSlotRecordPriorityBucket as its
  *   own confirmed u8 arg1.
- * arg2/arg3: forwarded to fn_80112438 (2nd/3rd args); arg3 also stored at
+ * arg2/arg3: forwarded to MaybeFindOrReclaimSlotRecordSlot (2nd/3rd args); arg3 also stored at
  *   rec+0x100.
  * arg4: a bank/note-style byte whose top bit (0x80) selects the "resolve a
  *   sound-channel slot" path below; low 7 bits end up in rec+0x12F/0x12C
@@ -185,7 +185,7 @@ s32 fn_801117B4(s16 arg0, u8 arg1, s32 arg2, s16 arg3, u8 arg4, s8 arg5, s8 arg6
         }
     }
 
-    idx = fn_80112438(var_r16, arg2, arg3, temp_r30 != 0);
+    idx = MaybeFindOrReclaimSlotRecordSlot(var_r16, arg2, arg3, temp_r30 != 0);
     if ((u32) (idx + 0x10000) == -1U) {
         return -1;
     }
@@ -302,7 +302,7 @@ s32 fn_801117B4(s16 arg0, u8 arg1, s32 arg2, s16 arg3, u8 arg4, s8 arg5, s8 arg6
         M2C_FIELD(rec, u8 *, 0x3EC) = 0;
         M2C_FIELD(rec, s32 *, 0xF4) = packed0xF4;
 
-        fn_801121EC(rec, var_r16);
+        MaybeAssignSlotRecordPriorityBucket(rec, var_r16);
     }
 
     {
@@ -351,7 +351,7 @@ s32 fn_801117B4(s16 arg0, u8 arg1, s32 arg2, s16 arg3, u8 arg4, s8 arg5, s8 arg6
         if (IsSlotRecordLinked(idx) != 0U) {
             fn_8011D738((u8) idx);
         }
-        fn_80112898(rec);
+        MaybeDetachSlotRecord(rec);
     }
 
     return -1;

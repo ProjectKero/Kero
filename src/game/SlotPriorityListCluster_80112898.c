@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
-#include "game/fn_80112898.h"
-#include "game/fn_80112A5C.h"
-#include "game/fn_80112CFC.h"
-#include "game/fn_80112F14.h"
+#include "game/MaybeDetachSlotRecord.h"
+#include "game/MaybeInitSlotPriorityTracking.h"
+#include "game/MaybeReclaimSlotRecordByIndex.h"
+#include "game/MaybeTeardownSlotRecord.h"
 #include "game/IsSlotRecordLinked.h"
 #include "game/fn_8011D738.h"
 #include "game/fn_8010B094.h"
@@ -13,11 +13,11 @@
 /**
  * @file
  * 4 more functions in this same shared-`lbl_8028AEB0`-buffer cluster (see
- * game/fn_801121EC.c's own doc comment for the full discovered layout of
- * that buffer's 5 sub-regions): fn_80112A5C is a one-time init routine
+ * game/MaybeAssignSlotRecordPriorityBucket.c's own doc comment for the full discovered layout of
+ * that buffer's 5 sub-regions): MaybeInitSlotPriorityTracking is a one-time init routine
  * (a 3rd sibling of fn_80111BEC/fn_80111C54, called immediately after
- * them at their own real caller 0x80109db8); fn_80112898/fn_80112CFC/
- * fn_80112F14 all detach a slot record from its priority bucket and hand
+ * them at their own real caller 0x80109db8); MaybeDetachSlotRecord/MaybeReclaimSlotRecordByIndex/
+ * MaybeTeardownSlotRecord all detach a slot record from its priority bucket and hand
  * it back to the "active records" list ([0xE00,0xF00)) - the exact same
  * unlink+append sequence appears 3 times here (reached only by `b` never
  * `bl` in retail, confirmed via disasm), the same real branch-duplication
@@ -28,12 +28,12 @@
  * NonMatching (no permuter/codegen-tuning pass run on this batch). Logic
  * confirmed correct via direct disasm cross-check of every field/offset/
  * call-argument above, including 2 real m2c call-argument bugs fixed in
- * fn_80112CFC (IsSlotRecordLinked's own real 1-arg signature - m2c
+ * MaybeReclaimSlotRecordByIndex (IsSlotRecordLinked's own real 1-arg signature - m2c
  * guessed 0 args, the same "m2c dropped a live incoming-parameter
  * register" bug class already documented throughout this gap).
  */
 
-extern u8 lbl_8028AEB0[0xF00]; /* see game/fn_801121EC.c's own doc comment */
+extern u8 lbl_8028AEB0[0xF00]; /* see game/MaybeAssignSlotRecordPriorityBucket.c's own doc comment */
 extern u8 lbl_8027DBB0[0x214]; /* PersistentGameState.c's own real record-count table */
 extern void *lbl_8029C5D8;     /* 0x404-byte-stride slot-record array base */
 extern u16 lbl_8029C66C;       /* priorities-in-use list head (0xFFFF = empty) */
@@ -47,7 +47,7 @@ extern u8 lbl_8029C671;        /* active-records list head self-index */
  * at lbl_8028AEB0+0x800+(selfIdx*4)); if `rec` was the SOLE entry in that
  * bucket, also removes the priority VALUE itself from the ascending
  * "priorities in use" list at lbl_8028AEB0+0xA00 (head tracked by
- * lbl_8029C66C). Same logic as game/fn_801121EC.c's own inline unlink
+ * lbl_8029C66C). Same logic as game/MaybeAssignSlotRecordPriorityBucket.c's own inline unlink
  * block (kept as a macro here since it's used 3 times in this file, vs.
  * that file's single use). */
 #define UNLINK_PRIORITY_BUCKET(rec)                                                                     \
@@ -121,9 +121,9 @@ extern u8 lbl_8029C671;        /* active-records list head self-index */
  * +0x34 "active" flag and +0x10C priority byte, appends it onto the
  * [0xE00,0xF00) active-records list (freeing up its priority-bucket slot
  * for reuse), and finally marks its own self-index (+0xF4) invalid
- * (-1) - the mirror image of game/fn_801121EC.c's own insertion.
+ * (-1) - the mirror image of game/MaybeAssignSlotRecordPriorityBucket.c's own insertion.
  */
-void fn_80112898(void *ctx) {
+void MaybeDetachSlotRecord(void *ctx) {
     fn_801116B8(ctx, 2);
     UNLINK_PRIORITY_BUCKET(ctx);
     M2C_FIELD(ctx, s32 *, 0x34) = 0;
@@ -140,7 +140,7 @@ void fn_80112898(void *ctx) {
  * One-time init for this whole priority-tracking cluster - a 3rd sibling
  * of fn_80111BEC/fn_80111C54 (game/SlotRecordFreeListCluster_80111BEC.c),
  * called immediately after them at their own shared real caller
- * (0x80109db8: `bl fn_80111BEC; bl fn_80111C54; bl fn_80112A5C`, no
+ * (0x80109db8: `bl fn_80111BEC; bl fn_80111C54; bl MaybeInitSlotPriorityTracking`, no
  * register args). Builds the [0xE00,0xF00) active-records list as a
  * single fully-linked chain over every real record (0..count-1, `count`
  * = `lbl_8027DBB0`+0x210), head=0/tail=count-1 (`lbl_8029C671`/
@@ -159,7 +159,7 @@ void fn_80112898(void *ctx) {
  * fn_80111C54's own loop); reproduced here as plain loops, NOT expected
  * to match byte-for-byte.
  */
-void fn_80112A5C(void) {
+void MaybeInitSlotPriorityTracking(void) {
     u8 count = lbl_8027DBB0[0x210];
     s32 i;
 
@@ -199,7 +199,7 @@ void fn_80112A5C(void) {
  * into the DSP voice-task pool - same cross-subsystem idiom
  * game/fn_801117B4.c's own doc comment already establishes), re-stamps
  * its own +0xF4 self-index, then runs the exact same detach sequence as
- * fn_80112898 above, and finally clears its own +0x11C byte.
+ * MaybeDetachSlotRecord above, and finally clears its own +0x11C byte.
  *
  * m2c's raw output rendered the `IsSlotRecordLinked` call with 0
  * arguments; disasm (0x80112d2c) shows the incoming r3 (=`index`) is
@@ -208,7 +208,7 @@ void fn_80112A5C(void) {
  * Fixed to the real, already-landed 1-arg signature
  * (`u32 IsSlotRecordLinked(s32 index)`, game/IsSlotRecordLinked.c).
  */
-void fn_80112CFC(s32 index) {
+void MaybeReclaimSlotRecordByIndex(s32 index) {
     void *rec;
 
     if ((u32) (index + 0x10000) == -1U) {
@@ -239,7 +239,7 @@ void fn_80112CFC(s32 index) {
  * (+0x34 != 0), unlinks it (fn_80111D34), clears its +0x118 bits 0-1 and
  * +0x114 (the same list-state fields game/fn_801117B4.c's own doc
  * comment establishes), zeroes +0x110, then runs the exact same detach
- * sequence as fn_80112898/fn_80112CFC above. Regardless of the +0x34
+ * sequence as MaybeDetachSlotRecord/MaybeReclaimSlotRecordByIndex above. Regardless of the +0x34
  * check, if its own +0x11C byte is set, forwards `index` to the still-
  * unclaimed fn_8010B094; finally always forwards `index` to fn_8011D738.
  *
@@ -247,7 +247,7 @@ void fn_80112CFC(s32 index) {
  * (`index` read directly, no narrowing) and by its confirmed real caller
  * game/ActorEventFieldOpCluster_8010FAB4.c (a loop index `i`).
  */
-void fn_80112F14(u32 index) {
+void MaybeTeardownSlotRecord(u32 index) {
     void *rec = (u8 *) lbl_8029C5D8 + (index * 0x404);
 
     if (M2C_FIELD(rec, u32 *, 0x34) != 0) {

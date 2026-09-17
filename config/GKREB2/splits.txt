@@ -3285,10 +3285,10 @@ game/fn_80112098.c:
 game/fn_8011219C.c:
 	.text       start:0x8011219C end:0x801121EC
 
-game/fn_801121EC.c:
+game/MaybeAssignSlotRecordPriorityBucket.c:
 	.text       start:0x801121EC end:0x80112438
 
-game/fn_80112438.c:
+game/MaybeFindOrReclaimSlotRecordSlot.c:
 	.text       start:0x80112438 end:0x80112898
 
 game/SlotPriorityListCluster_80112898.c:

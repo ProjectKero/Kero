@@ -5,7 +5,7 @@
 #include "game/ActorNodeListCluster_80111268.h"
 #include "game/ActorEventFieldOpCluster_8010FAB4.h"
 #include "game/fn_8011219C.h"
-#include "game/fn_80112F14.h"
+#include "game/MaybeTeardownSlotRecord.h"
 
 /**
  * @file
@@ -45,7 +45,7 @@
  * - fn_801100E4: broadcasts ctx+0x104 (a "topic" byte) to every active,
  *   non-suppressed slot record sharing that same topic, invoking either
  *   fn_80111314 (already landed, game/ActorNodeListCluster_80111268.c)
- *   or fn_80112F14 depending on event[0]'s byte1.
+ *   or MaybeTeardownSlotRecord depending on event[0]'s byte1.
  *
  * Several real m2c call-argument bugs fixed (same class documented
  * throughout this gap):
@@ -266,7 +266,7 @@ void fn_801100E4(void *arg0, u32 *arg1) {
                 if ((u8) (e0 >> 0x10U) == 0) {
                     fn_80111314(rec);
                 } else {
-                    fn_80112F14(i);
+                    MaybeTeardownSlotRecord(i);
                 }
             }
         }
