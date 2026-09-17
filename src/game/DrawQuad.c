@@ -7,6 +7,7 @@
 /**
  * @note Address: 0x800A5300
  * @note Size: 0x150
+ * @note Match: 83%
  *
  * First-time decompile (m2c + hand-disasm, no confirmed real caller found
  * project-wide yet). DrawColoredQuad's own vertex shape (POS3s16 +
@@ -69,6 +70,7 @@ void DrawColoredQuadOffset(TexturedRect *rect, s16 depth, u32 color, s32 dx, s32
 /**
  * @note Address: 0x800A5450
  * @note Size: 0x114
+ * @note Match: 97%
  *
  * First-time decompile (m2c + hand-disasm, no confirmed real caller found
  * project-wide yet). DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16,
@@ -111,6 +113,7 @@ void DrawQuadOffsetXYU(TexturedRect *rect, s16 depth, s32 dx, s32 dy, s32 du) {
 /**
  * @note Address: 0x800A5564
  * @note Size: 0xFC
+ * @note Match: 97%
  *
  * DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16, no color), with
  * the whole rect's position shifted by (dx,dy) - u/v untouched. Real
@@ -149,6 +152,7 @@ void DrawQuadOffsetXY(TexturedRect *rect, s16 depth, s32 dx, s32 dy) {
 /**
  * @note Address: 0x800A5660
  * @note Size: 0xE4
+ * @note Match: 97%
  *
  * DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16, no color), with
  * only the rect's y0/y1 shifted by dy - x/u/v untouched. Real 3-argument
@@ -191,6 +195,7 @@ void DrawQuadOffsetY(TexturedRect *rect, s16 depth, s32 dy) {
 /**
  * @note Address: 0x800A5744
  * @note Size: 0xFC
+ * @note Match: 97%
  *
  * DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16, no color), with
  * x0/x1 shifted by dx AND u0/u1 independently shifted by du - y/v
@@ -229,6 +234,7 @@ void DrawQuadOffsetXU(TexturedRect *rect, s16 depth, s32 dx, s32 du) {
 /**
  * @note Address: 0x800A5840
  * @note Size: 0xE4
+ * @note Match: 97%
  *
  * DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16, no color), with
  * only x0/x1 shifted by dx - y/u/v untouched. Real 3-argument
@@ -290,6 +296,8 @@ void DrawQuadOffsetX(TexturedRect *rect, s16 depth, s32 dx) {
  * fundamental 2D UI-rendering primitives (buttons, backgrounds,
  * highlight boxes, etc). */
 /**
+ * @note Address: 0x800A5924
+ * @note Size: 0x124
  * @note Match: 100%
  *
  * Real signature: the color arrives as a single packed 0xRRGGBBAA u32,
@@ -327,6 +335,8 @@ void DrawColoredQuad(TexturedRect *rect, s16 depth, u32 color) {
 }
 
 /**
+ * @note Address: 0x800A5A48
+ * @note Size: 0xD8
  * @note Match: 100%
  *
  * Same as DrawColoredQuad but with no color output - relies on the

@@ -4,7 +4,7 @@
 #include "game/PlayUISound.h"
 #include "game/ScaleRecord.h"
 #include "game/fn_800A2114.h"
-#include "game/fn_800A1E9C.h"
+#include "game/IsScaleRecordFinished.h"
 
 extern f32 lbl_8029C8C8; /* confirmed 0.5f constant, .sdata2:0x8029C8C8 */
 extern f32 lbl_8029C8D8; /* confirmed 0.0f constant, .sdata2:0x8029C8D8 - same
@@ -78,10 +78,10 @@ extern f32 lbl_8029C8D8; /* confirmed 0.0f constant, .sdata2:0x8029C8D8 - same
  * `fcmpo`+`cror eq,gt,eq` ">=" idiom), then plays UI sound 0x174 and
  * advances the phase again (past 1, so this branch never re-fires).
  *
- * Every frame regardless of phase: calls `fn_800A1E9C` on that SAME
+ * Every frame regardless of phase: calls `IsScaleRecordFinished` on that SAME
  * resolved-course handle - the real confirmed list-walker for the
  * `fn_800A2114`/`MaybeAppendCurveSampleRef` descriptor family (see
- * `fn_800A1E9C`'s own header for the full writeup) - and once it reports
+ * `IsScaleRecordFinished`'s own header for the full writeup) - and once it reports
  * TRUE, OR-s `0x10000000` into `ctx+4` and returns 0; otherwise returns
  * -1. Per `UpdateLevelState`'s own dispatch code, a non-negative,
  * different-from-current return value would drive a sub-state
@@ -104,7 +104,7 @@ extern f32 lbl_8029C8D8; /* confirmed 0.0f constant, .sdata2:0x8029C8D8 - same
  * argument register files.
  *
  * NOT a list-value reader itself - like every other confirmed link in
- * this chain so far, this function only asks fn_800A1E9C a yes/no
+ * this chain so far, this function only asks IsScaleRecordFinished a yes/no
  * question about the descriptor's pointer list; see that function's own
  * header for the real per-record field reads (5 signed 16-bit
  * "milestone" halfwords per referenced record, NOT the 44-byte
@@ -134,7 +134,7 @@ s32 UpdateChampionCompletionPhase(void *arg0, PadSlot *pad, void *table, f32 dt)
         }
     }
 
-    if (fn_800A1E9C(*(ScaleRecord **) (ctx + 0x85F4)) != 0) {
+    if (IsScaleRecordFinished(*(ScaleRecord **) (ctx + 0x85F4)) != 0) {
         *(u32 *) (ctx + 4) |= 0x10000000;
         return 0;
     }

@@ -131,6 +131,7 @@ static void MaybeDrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
 /**
  * @note Address: 0x8009AA44
  * @note Size: 0x5B8
+ * @note Match: 67%
  *
  * The real "PLAY WHICH GAME?" save-slot-select screen's own draw/update
  * routine - CONFIRMED (not just named by convention) via this function's
@@ -171,7 +172,7 @@ static void MaybeDrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
  * confirmed).
  *
  * NonMatching first-cut, same pipeline/process as MaybeDrawSaveSlotBox
- * below. Not yet raw_bytes_match-diffed.
+ * below.
  */
 void MaybeDrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     s32 i;
@@ -312,6 +313,7 @@ void MaybeDrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
 /**
  * @note Address: 0x8009AFFC
  * @note Size: 0x510
+ * @note Match: 71%
  *
  * Draws one save-slot's info box: a shared backdrop rect (lbl_8016F038+0xC0,
  * repositioned to `box1`'s own origin every call), `box1` itself, and
@@ -339,8 +341,7 @@ void MaybeDrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
  * `SCALE_RECT_ABOUT_PIVOT` asm macro above, replaced every raw offset guess
  * with the real named SaveSlotData/RenderState fields, and corrected the
  * "Money"-label second half of each `lbl_8016A058` pair (m2c/an earlier
- * data-recovery pass had it as an unexplained "runtime buffer"). Not yet
- * raw_bytes_match-diffed.
+ * data-recovery pass had it as an unexplained "runtime buffer").
  */
 static void MaybeDrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
                                   s32 unused0, BOOL isSelected, SaveSlotData *slot) {

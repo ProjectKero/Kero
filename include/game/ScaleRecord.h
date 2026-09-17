@@ -49,7 +49,7 @@
  * real per-frame update call sites (game/LevelStateUpdate.c/
  * LevelStateUpdateAttractMode.c/LevelStateUpdateStrokePlay.c/
  * ResultsStateUpdate.c), independent of the curve/descriptor subsystem -
- * see `fn_800A1E9C`'s own doc comment (game/fn_800A1E9C.c) for how it's
+ * see `IsScaleRecordFinished`'s own doc comment (game/IsScaleRecordFinished.c) for how it's
  * later converted to an elapsed FRAME COUNT and used as a per-record
  * "checkpoint" schedule gate.
  *
@@ -57,7 +57,7 @@
  * that reads/writes a `ScaleRecord` byte offset directly (both via the
  * `+0x85F4` single-record field and the `+0x13BC..+0x13C8` 4-entry array):
  *  - elapsed: see the lifecycle note above. Read back (cast to `f32*`) by
- *    `fn_800A1E9C`'s own `M2C_FIELD(arg0, f32*, 0x0)` and
+ *    `IsScaleRecordFinished`'s own `M2C_FIELD(arg0, f32*, 0x0)` and
  *    ResultsStateUpdate.c's `(f32*) scaleRecords[j]`.
  *  - scaleX/scaleY: CONFIRMED "a scale-like x/y pair" (AllocScaleRecord's
  *    own doc comment) - AllocScaleRecord itself always seeds both to
@@ -80,17 +80,17 @@
  *    AllocScaleRecord and every recognized `fn_800A2114` case; read back
  *    by `MaybeAppendCurveSampleRef` as the bound for `count`.
  *  - count: incremented by `MaybeAppendCurveSampleRef` each time it
- *    successfully appends a pointer; read back by `fn_800A1E9C` as the
+ *    successfully appends a pointer; read back by `IsScaleRecordFinished` as the
  *    real bound for its own `records` walk.
  *  - type: written by `fn_800A2114`'s own very last store (its `type`
  *    argument, unconditionally - even for the type-0-and-friends
  *    "no case" fallthrough); read back by `GetScaleRecordType` and by
- *    `fn_800A1E6C` (`!= 0` check).
+ *    `IsScaleRecordActive` (`!= 0` check).
  *  - records: a capped (up to 25) array of raw pointers into the
  *    `SweepCurveSample`-family data (game/sweep_data/sweep_data_8017BC5C.c
  *    and siblings) - NOT a copy of each 44-byte record, just its address
  *    (`MaybeAppendCurveSampleRef` stores `src` itself). Walked by
- *    `fn_800A1E9C`, which dereferences each entry and checks 5 signed
+ *    `IsScaleRecordFinished`, which dereferences each entry and checks 5 signed
  *    16-bit fields per referenced record as a timed-schedule gate - see
  *    that function's own doc comment for the still-open discrepancy
  *    against SweepCurveSample's own currently-declared field layout.

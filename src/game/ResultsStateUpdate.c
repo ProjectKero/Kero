@@ -3,7 +3,7 @@
 #include "game/GameSystem.h"
 #include "game/ScaleRecord.h"
 #include "game/AccumulateOptionalFloat.h"
-#include "game/fn_800A1E9C.h"
+#include "game/IsScaleRecordFinished.h"
 #include "game/SetupHubTransitionHintWidget.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/fn_800BB594.h"
@@ -15,7 +15,7 @@
 #include "game/fn_800BB32C.h"
 #include "game/fn_800BC8B8.h"
 #include "game/fn_8013F0F0.h"
-#include "game/sweep/fn_800A1E6C.h"
+#include "game/sweep/IsScaleRecordActive.h"
 #include "game/fn_8006F0D4.h"
 #include "game/fn_8008A920.h"
 #include "game/fn_8008ABF4.h"
@@ -68,7 +68,7 @@ extern f32 lbl_8029E010;      /* this state's own per-frame delta-time, same rol
  * accumulates elapsed time into each of the (up to 4) per-player
  * `ScaleRecord*` widgets at `ctx+0x13BC..0x13C8` (see
  * `game/ConditionalHeapFree2.c`'s own `AllocScaleRecord`) while
- * `fn_800A1E6C`/`fn_800A1E9C` say that widget is both active and not yet
+ * `IsScaleRecordActive`/`IsScaleRecordFinished` say that widget is both active and not yet
  * finished, then ticks the results screen's own sound-source handle
  * (`ctx+0x13CC`) and its port-0 "newly pressed" input handlers
  * (`fn_800BB594`/`UpdateActivePadTriggerPopupRecords`, passed 0 instead of the real `trg` bits
@@ -140,7 +140,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
 
         scaleRecords = (ScaleRecord **) (ctx + 0x13BC);
         for (j = 0; j < 4; j++) {
-            if (fn_800A1E6C(scaleRecords[j]) != 0 && fn_800A1E9C(scaleRecords[j]) == 0) {
+            if (IsScaleRecordActive(scaleRecords[j]) != 0 && IsScaleRecordFinished(scaleRecords[j]) == 0) {
                 MaybeAccumulateOptionalFloat((f32 *) scaleRecords[j], lbl_8029E010);
             }
         }

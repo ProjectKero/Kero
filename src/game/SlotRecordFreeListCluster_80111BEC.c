@@ -50,6 +50,21 @@
  * kero_undecompiled_leads for its own m2c-derived 17-argument signature,
  * which needs disasm-verified arg types/count before landing (too much
  * risk of a silent miscompile to rush).
+ *
+ * fn_80111BEC's own per-record reset loop (runtime-bounded by `count`,
+ * not compile-time constant) hits the SAME MWCC -O4 auto-unroll-by-8
+ * behavior already documented above for fn_80111C54's freelist-build
+ * loop - retail's own compile of this loop is NOT unrolled (a tight
+ * single-iteration body reached via a test-at-bottom `b`-to-comparison
+ * shape, 0x68 bytes total), but this compile's plain `for` loop gets
+ * unrolled into an 8-wide steady-state block plus remainder handling
+ * (0x170 bytes) despite reproducing the exact same per-record field
+ * writes/global resets - logic 100% confirmed correct via disasm
+ * cross-check, but the resulting object is far too structurally
+ * different from retail's own for objdiff to produce a meaningful fuzzy
+ * percentage (see fn_80111BEC's own tag block below). Not chased further
+ * this pass (same "accept the auto-unroll plateau" class already
+ * accepted for fn_80111C54 in this same file).
  */
 
 extern u8 lbl_8027DBB0[0x214];
@@ -64,6 +79,16 @@ extern void *lbl_8029C660;
 extern void *lbl_8029C664;
 extern s32 lbl_8029C668;
 
+/**
+ * @note Address: 0x80111BEC
+ * @note Size: 0x68
+ * @note Match: N/A (size mismatch, not a meaningful fuzzy percentage)
+ *
+ * Retail compiles to 0x68 bytes, this compile to 0x170 (MWCC -O4
+ * auto-unrolled the reset loop 8x here where retail's own compile did
+ * not) - see this file's own top comment's dedicated paragraph. Logic
+ * confirmed correct via disasm.
+ */
 void fn_80111BEC(void) {
     u8 count = M2C_FIELD(lbl_8027DBB0, u8 *, 0x210);
     u8 i;
@@ -81,6 +106,11 @@ void fn_80111BEC(void) {
     }
 }
 
+/**
+ * @note Address: 0x80111C54
+ * @note Size: 0xE0
+ * @note Match: 20.66%
+ */
 void fn_80111C54(void) {
     /* Real bound is 128 (0x800 bytes), NOT sizeof(lbl_8028AEB0)/NODE_SIZE
      * (240) - see this file's own doc comment. */
@@ -133,6 +163,11 @@ void fn_80111C54(void) {
         lbl_8029C660 = _node;                                               \
     } while (0)
 
+/**
+ * @note Address: 0x80111D34
+ * @note Size: 0x350
+ * @note Match: 76.83%
+ */
 void fn_80111D34(void *arg0) {
     if ((u32) (M2C_FIELD(arg0, s32 *, 0xF4) + 0x10000) == 0xFFFF) {
         return;

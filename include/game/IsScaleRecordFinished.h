@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ScaleRecord.h"
 
-s32 fn_800A1E9C(ScaleRecord *arg0);
+s32 IsScaleRecordFinished(ScaleRecord *arg0);
 
 #endif

@@ -1695,7 +1695,7 @@ game/LoadDvdAssetEntry.c:
 game/MaybeReleaseObjectPoolNodes.c:
 	.text       start:0x800A145C end:0x800A150C
 
-game/fn_800A1E9C.c:
+game/IsScaleRecordFinished.c:
 	.text       start:0x800A1E6C end:0x800A1F4C
 
 game/AccumulateOptionalFloat.c:

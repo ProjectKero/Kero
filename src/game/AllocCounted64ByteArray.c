@@ -5,6 +5,10 @@
 #include "game/AllocCounted64ByteArray.h"
 #include "game/fn_8012DD0C.h"
 
+static inline s32 *AllocFromGameHeap(s32 size) {
+    return GameHeapAlloc(size);
+}
+
 /**
  * @note Address: 0x8012DCA8
  * @note Size: 0x64
@@ -13,10 +17,6 @@
  * Allocates a `count*0x40+8`-byte buffer via GameHeapAlloc, zeroes it,
  * and on success stores `count` at offset 0.
  */
-static inline s32 *AllocFromGameHeap(s32 size) {
-    return GameHeapAlloc(size);
-}
-
 s32 *MaybeAllocCounted64ByteArray(s32 count) {
     s32 size = (count << 6) + 8;
     s32 *buf = AllocFromGameHeap(size);

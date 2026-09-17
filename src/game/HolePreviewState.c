@@ -24,6 +24,7 @@ extern void Thunk_800CC608(s32 unused); /* real void(void) (game/StereoMonoModeT
 /**
  * @note Address: 0x800C6708
  * @note Size: 0x180
+ * @note Match: 83%
  *
  * Init handler for game state 19 (hole preview) - allocates+zeroes this
  * state's own 0x40-byte context (GameHeapAlloc, stored to lbl_8029C1A0,
@@ -83,8 +84,15 @@ void MaybeInitHolePreviewState(void) {
     ConfigurePadRepeatState(0x1f, 0xf, 8, 4);
 }
 
-/* Exit handler for game state 19 (hole preview). Real logic confirmed via
- * disasm; init/update not yet ported to real C. */
+/**
+ * @note Address: 0x800C66CC
+ * @note Size: 0x3C
+ * @note Match: 100%
+ *
+ * Exit handler for game state 19 (hole preview): clears pad-slot 0x1F's
+ * flags, resets the actor manager, then frees and clears this state's own
+ * context (lbl_8029C1A0, allocated by MaybeInitHolePreviewState above).
+ */
 void MaybeExitHolePreviewState(void) {
 
     extern void *lbl_8029C1A0;

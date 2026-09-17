@@ -15,9 +15,17 @@
 #include "game/ConfigurePadRepeatState.h"
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/WaitAndFadeSaveScreenTransition.c's own copy of this same extern */
 
-/* Exit handler for game state 6 (sound test debug menu, confirmed via
- * "SFX %3d:%s"/"VOX %3d:%s" sprintf format strings). Real logic confirmed
- * via disasm; init/update not yet ported to real C. */
+/**
+ * @note Address: 0x800C6DC0
+ * @note Size: 0x4C
+ * @note Match: 100%
+ *
+ * Exit handler for game state 6 (sound test debug menu, confirmed via
+ * "SFX %3d:%s"/"VOX %3d:%s" sprintf format strings): silences ambient
+ * sound channel 0, calls the static Thunk_800CC500, clears pad-slot 1's
+ * flags, resets the actor manager, then frees and clears this state's own
+ * context (lbl_8029C1A8, allocated by MaybeInitSoundTestState below).
+ */
 void MaybeExitSoundTestState(void) {
     M2C_UNK Thunk_800CC500();                              /* static */
 
@@ -41,6 +49,7 @@ void MaybeExitSoundTestState(void) {
 /**
  * @note Address: 0x800C6E0C
  * @note Size: 0x15C
+ * @note Match: 86%
  *
  * Init handler for game state 6 (sound test debug menu) - allocates and
  * zeroes this state's own 0x24-byte context (GameHeapAlloc, stored to

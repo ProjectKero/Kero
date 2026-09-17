@@ -3,7 +3,7 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/GameHeap.h"
 #include "game/ScaleRecord.h"
-#include "game/fn_800A1E9C.h"
+#include "game/IsScaleRecordFinished.h"
 #include "game/fn_800A2114.h"
 #include "game/WorkerThread.h"
 #include "game/fn_800063B4.h"
@@ -54,7 +54,7 @@ extern f32 lbl_8029EC4C;
  *   `fn_800A2114` on the level's own "resolved course handle"
  *   (`ctx->85F4` - same field game/UpdateChampionCompletionPhase.c's own top comment
  *   already documents), advancing to state 4.
- * - State 4: polls `fn_800A1E9C(ctx->85F4)` every call; once it returns
+ * - State 4: polls `IsScaleRecordFinished(ctx->85F4)` every call; once it returns
  *   non-zero, advances to state 5.
  * - State 6: a 3rd, simpler `+0x70C` timer variant - once it crosses
  *   `lbl_8029EC4C`, advances to state 7.
@@ -145,7 +145,7 @@ s32 UpdateChampionResultsBannerSequencer(void *ctx_, f32 dt) {
         break;
 
     case 4:
-        if (fn_800A1E9C(*(ScaleRecord **) (ctx + 0x85F4)) != 0) {
+        if (IsScaleRecordFinished(*(ScaleRecord **) (ctx + 0x85F4)) != 0) {
             ctx[2] = (u8) (ctx[2] + 1);
         }
         break;

@@ -8,6 +8,9 @@
 
 /**
  * @file
+ * @note Address: 0x8010F5F0 (fn_8010F5F0), 0x8010F76C (fn_8010F76C), 0x8010F8E8 (fn_8010F8E8), through 0x8010FA4C
+ * @note Match: 61.83% (fn_8010F5F0, fn_8010F76C), 46.57% (fn_8010F8E8)
+ *
  * 3 more event handlers (0x8010F5F0-0x8010FA4C), between
  * game/PercentEffectHandlerCluster_8010E8BC.c and game/fn_8010FA4C.c.
  *

@@ -9,6 +9,9 @@
 
 /**
  * @file
+ * @note Address: 0x8010FAB4 (fn_8010FAB4), 0x8010FCD4 (fn_8010FCD4), 0x8010FE20 (fn_8010FE20), 0x80110064 (fn_80110064), 0x801100E4 (fn_801100E4)
+ * @note Match: 61.43% (fn_8010FAB4), 69.04% (fn_8010FCD4), 76.98% (fn_8010FE20), 45.63% (fn_80110064), 55.87% (fn_801100E4)
+ *
  * 5 more functions (0x8010FAB4-0x80111118, excluding fn_80111118 itself -
  * see that address's own still-open lead) operating on the SAME
  * "indexed field" access pattern as game/fn_8010FA4C.c: a small (16-slot,

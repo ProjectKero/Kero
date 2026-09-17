@@ -18,6 +18,7 @@ extern void* lbl_8029C1BC;
 /**
  * @note Address: 0x800CE25C
  * @note Size: 0x1C4
+ * @note Match: 58%
  *
  * NOT static despite the local-looking name - CONFIRMED called cross-TU
  * from game/MaybeInitTextRenderState.c's own real disasm (`bl
@@ -71,6 +72,31 @@ void MaybeDrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params
     GXEnd();
 }
 
+/**
+ * @note Address: 0x800CE420
+ * @note Size: 0x134
+ * @note Match: 99%
+ *
+ * Lays out `line` via LayoutText into up to 256 glyphs, then - if any
+ * glyphs resulted - binds the active font atlas's texture, sets up the
+ * shared 2-channel/TEV glyph-rendering state (same setup as
+ * DrawTextLineById below), and emits the glyph quads via
+ * MaybeDrawGlyphQuads at (x,y) with `colorInt`. `c` is converted to
+ * float and forwarded as MaybeDrawGlyphQuads's `fc` argument, which that
+ * function's own body never reads - real purpose (if any) unconfirmed.
+ *
+ * NonMatching by 1 real relocation: the s32->f32 casts on x/y/c all
+ * share MWCC's standard int-to-double bias constant, which retail
+ * references as a named .sdata2 symbol (`lbl_8029F3E8`) but this compile
+ * instead pools as its own local anonymous literal (`@75`) - same bit
+ * pattern, different symbol/address, so the raw bytes at that one `lfd`
+ * differ even though every instruction and every other operand is
+ * identical (76/77). report.json's `fuzzy_match_percent` reads 100% for
+ * this function - a known false positive for this exact SDA-relocation-
+ * placeholder class (see kero_matching_audit_blind_spot memory); do not
+ * trust that field alone for functions with int/float casts like this
+ * one.
+ */
 void DrawTextLine(s32 x, s32 y, s32 c, s8* line, s32 colorInt) {
     GlyphMetric glyphs[256];
     DrawGlyphParams params;
@@ -89,6 +115,21 @@ void DrawTextLine(s32 x, s32 y, s32 c, s8* line, s32 colorInt) {
     }
 }
 
+/**
+ * @note Address: 0x800CE554
+ * @note Size: 0x138
+ * @note Match: 99%
+ *
+ * Same as DrawTextLine above but looks up its text via `textId`
+ * (LayoutText's ID-based overload) instead of a raw string, and forwards
+ * `params.unk0` (LayoutText's own output) as MaybeDrawGlyphQuads's unused
+ * `fc` argument instead of a caller-supplied value.
+ *
+ * NonMatching by the exact same 1-relocation int-to-double-bias-constant
+ * residual as DrawTextLine above (see that function's own comment) -
+ * report.json's `fuzzy_match_percent` also reads a false-positive 100%
+ * here.
+ */
 void DrawTextLineById(s32 x, s32 y, void* textId, s32 colorInt) {
     GlyphMetric glyphs[256];
     DrawGlyphParams params;
@@ -107,6 +148,14 @@ void DrawTextLineById(s32 x, s32 y, void* textId, s32 colorInt) {
     }
 }
 
+/**
+ * @note Address: 0x800CE68C
+ * @note Size: 0x38
+ * @note Match: 100%
+ *
+ * Returns &g_fontAtlas0 for index 0, &g_fontAtlas1 for index 1, NULL
+ * otherwise.
+ */
 void* GetFontAtlas(s32 a) {
     switch (a) {
     case 0:
@@ -118,6 +167,15 @@ void* GetFontAtlas(s32 a) {
     }
 }
 
+/**
+ * @note Address: 0x800CE6C4
+ * @note Size: 0x40
+ * @note Match: 100%
+ *
+ * Sets g_activeFontAtlas to &g_fontAtlas0/&g_fontAtlas1 for index 0/1
+ * respectively (returning that same pointer); leaves g_activeFontAtlas
+ * untouched and returns NULL for any other index.
+ */
 void* SetFontAtlas(s32 a) {
     switch (a) {
     case 0:
@@ -128,25 +186,39 @@ void* SetFontAtlas(s32 a) {
     return 0;
 }
 
+/**
+ * @note Address: 0x800CE704
+ * @note Size: 0x34
+ * @note Match: 100%
+ *
+ * Resets both font atlases (g_fontAtlas0, g_fontAtlas1) via
+ * ResetFontAtlas.
+ */
 void ResetFontAtlases(void) {
     ResetFontAtlas(&g_fontAtlas0);
     ResetFontAtlas(&g_fontAtlas1);
 }
 
-/* Both 96.4%, 6/14 raw words differ - a plain register-number-shift-by-one
+/**
+ * @note Address: 0x800CE738 (FlushTextRingSegment2), 0x800CE770 (FlushTextRingSegment1)
+ * @note Match: 96%
+ *
+ * A near-identical pair: each flushes one half of the text ring buffer
+ * (lbl_8029C1BC) - FlushTextRingSegment2 the [unk8,unkC) range,
+ * FlushTextRingSegment1 the [unk4,unk8) range - via
+ * MaybeFlushMessageTextureCacheEntry.
+ *
+ * Both 96.4%, 6/14 raw words differ - a plain register-number-shift-by-one
  * tie-break (retail keeps buf/start/0-const one register higher than this
  * compile throughout). Tried inlining the `start` local away - zero byte
- * change. UPDATED 2026-09-04: the earlier "permuter unusable, multi-function
- * noise" note was a setup bug, not a real limitation - re-ran properly with
- * a genuine single-function base.c + single-function target.o
- * (tools/permuter_work/FlushTextRingSegment1, base score 50, correctly
- * matching the 6-word gap this time). ~3750 iterations / 3 minutes
- * (`-j 16 --best-only --stop-on-zero`) found only one better-scoring
- * candidate (30 vs 50) and it was invalid - reads the local `start` before
- * ever assigning it, exploiting undefined-behavior byte luck rather than a
- * real fix (same false-positive-candidate class documented in
- * kero_permuter_setup memory). Genuine register-allocator plateau, not
- * chased further. */
+ * change. Ran a dedicated decomp-permuter session
+ * (tools/permuter_work/FlushTextRingSegment1, single-function base.c +
+ * single-function target.o, base score 50, ~3750 iterations/3 minutes,
+ * `-j 16 --best-only --stop-on-zero`) - found only one better-scoring
+ * candidate (30 vs 50) and it was invalid, reading the local `start`
+ * before ever assigning it (undefined-behavior byte luck, not a real
+ * fix). Genuine register-allocator plateau, not chased further.
+ */
 void FlushTextRingSegment2(void *unused) {
     RingBuffer* buf = (RingBuffer*) lbl_8029C1BC;
     s32 start = buf->unk8;

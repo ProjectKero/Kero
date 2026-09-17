@@ -7,10 +7,15 @@ static inline u8 *AllocFromGameHeap(s32 size) {
     return GameHeapAlloc(size);
 }
 
-/* Auto-integrated by tools/m2c_sweep.py: byte-exact match confirmed by
- * objdiff against the retail DOL. Names/types/locals are m2c's raw
- * guesses, not verified. Address-contiguous with fn_8012D754 below,
- * fused into this file. */
+/**
+ * @note Address: 0x8012D744
+ * @note Size: 0x10
+ * @note Match: 100%
+ *
+ * Zeroes a sub-object's own +4/+0xC fields. One of several per-field
+ * releasers MaybeResetActorManager.c calls (`fn_8012D744(base->field0x50)`)
+ * - real sub-object type/field roles unconfirmed.
+ */
 void fn_8012D744(s32 *arg0) {
     arg0[1] = 0;
     arg0[3] = 0;
@@ -19,8 +24,9 @@ void fn_8012D744(s32 *arg0) {
 /**
  * @note Address: 0x8012D754
  * @note Size: 0x7C
+ * @note Match: 100%
  *
- * First-time decompile of a previously fully-unclaimed gap. Allocates
+ * Allocates
  * a `count*0xC4+0x14`-byte buffer via GameHeapAlloc and zeroes it; on
  * success, stores `count` at +0, `count*4` at +8, and a pointer to a
  * secondary, packed `count`-element array at +0x10 - it sits right
@@ -45,11 +51,17 @@ void *fn_8012D754(s32 count) {
     return buf;
 }
 
-/* Auto-integrated by tools/m2c_sweep.py: byte-exact match confirmed by
- * objdiff against the retail DOL. Names/types/locals are m2c's raw
- * guesses, not verified. Address-contiguous with fn_8012D754 above,
- * fused into this file. */
-void fn_8012D7D0(s32 *arg0) {
+/**
+ * @note Address: 0x8012D7D0
+ * @note Size: 0x10
+ * @note Match: 100%
+ *
+ * Resets a lbl_8029C17C-style resource slot's own +4/+8 fields back to
+ * the -1 "not yet loaded" sentinel. Called from fn_800B9B20 (resets every
+ * slot in the lbl_8029C17C table) and ResetResourceRecordManager (resets
+ * a released manager's own cached slot-0 pointer).
+ */
+void ResetResourceSlotToUnloaded(s32 *arg0) {
     arg0[1] = -1;
     arg0[2] = -1;
 }

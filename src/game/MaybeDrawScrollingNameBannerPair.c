@@ -7,7 +7,7 @@
 #include "game/BindTextRenderState.h"
 #include "game/GetLanguage.h"
 #include "game/fn_800063B4.h"
-#include "game/sweep/fn_800A1E6C.h"
+#include "game/sweep/IsScaleRecordActive.h"
 #include "game/fn_8009A59C.h"
 #include "game/fn_800A5C34.h"
 #include "game/fn_801397D0.h"
@@ -58,7 +58,7 @@ extern f32 lbl_8029EC2C, lbl_8029EC30, lbl_8029EC34, lbl_8029EC38;
  * index and converting it with a plain int-to-float cast (retail's own
  * "magic double" bit-trick reproduction of the same conversion, same
  * accepted class of gap as game/ShopMenuGrid.c's own documented one - not
- * hand-transcribed). Finally, if `fn_800A1E6C(*(ScaleRecord**)(ctx+0x85F4))`
+ * hand-transcribed). Finally, if `IsScaleRecordActive(*(ScaleRecord**)(ctx+0x85F4))`
  * (a `ScaleRecord`, see game/ScaleRecord.h and game/ResultsStateUpdate.c's
  * own already-confirmed signature) is active, calls the still-undecompiled
  * `fn_800A1BE0` with a per-language byte/pointer pair from
@@ -224,7 +224,7 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
                     lbl_8029EC30 * weights[0], (f32) aHalf, lbl_8029EC34, lbl_8029EC38);
     }
 
-    if (fn_800A1E6C(*(ScaleRecord **) (c + 0x85F4)) != 0) {
+    if (IsScaleRecordActive(*(ScaleRecord **) (c + 0x85F4)) != 0) {
         s32 idx = fn_800063B4();
         s32 lang1 = MaybeGetLanguage(idx);
         u8 byteVal = *((u8 *) &lbl_80166248 + lang1 * 5 + idx);

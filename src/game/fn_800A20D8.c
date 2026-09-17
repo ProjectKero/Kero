@@ -12,7 +12,7 @@
  * count, and returns TRUE. dest is a bounded reference list (up to 25
  * entries) built one pointer at a time by fn_800A2114 (its only caller,
  * 687 call sites, always discarding the return value since none of its
- * lists reach the cap) and later consumed by game/fn_800A1E9C.c, which
+ * lists reach the cap) and later consumed by game/IsScaleRecordFinished.c, which
  * reads 5 signed 16-bit fields per referenced record as a timed-schedule/
  * milestone gate.
  */

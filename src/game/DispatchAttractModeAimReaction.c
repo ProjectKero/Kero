@@ -15,7 +15,7 @@
 #include "game/fn_800224DC.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/ScaleRecord.h"
-#include "game/fn_800A1E9C.h"
+#include "game/IsScaleRecordFinished.h"
 #include "game/fn_80134D70.h"
 #include "game/fn_800BCBF8.h"
 #include "game/AddPlayerSlotCounterDelta.h"
@@ -142,7 +142,7 @@ extern f32 lbl_8029EA6C;
  *  - bit 0x20 ("trail sound armed"): plays a one-shot UI sound
  *    (`0x13C`) and a hit-reaction cue (`fn_80134D70`) once, then bails
  *    out to case 4 (`return 4`, ending this dispatch slot) once either a
- *    timer or `fn_800A1E9C(ctx->85F4)` reports done.
+ *    timer or `IsScaleRecordFinished(ctx->85F4)` reports done.
  *  - bit 0x200 clears itself once the target's own animation state
  *    leaves a specific range (4-6).
  *  - bit 0x80000000 clears once `anim->47D` is 0.
@@ -350,7 +350,7 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
         }
         if (((u8) M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u8 *, 0x7A) != 6) &&
             (((M2C_FIELD(arg0, f32 *, 0x8608) = (f32) (M2C_FIELD(arg0, f32 *, 0x8608) + dt)), (M2C_FIELD(arg0, f32 *, 0x8608) > lbl_8029EA40)) ||
-             (fn_800A1E9C(M2C_FIELD(arg0, ScaleRecord **, 0x85F4)) != 0))) {
+             (IsScaleRecordFinished(M2C_FIELD(arg0, ScaleRecord **, 0x85F4)) != 0))) {
             fn_8004F678();
             return 4;
         }

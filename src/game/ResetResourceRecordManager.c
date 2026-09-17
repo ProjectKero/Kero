@@ -3,8 +3,8 @@
 #include "game/ResetResourceRecordManager.h"
 #include "game/GameHeap.h"
 
-extern void *lbl_8029C188; /* the shared resource-load-record manager: a `u8 count` header (own +0) followed by `count` 0xD0-byte records, starting at +0x10. +1 is a bitset of which records are currently active/allocated; each record's own +0x25 byte holds its own bit index into that bitset. +4 caches a pointer to lbl_8029C17C slot 0 (fn_800B9B10(0)), reset back to "unloaded" via fn_8012D7D0 whenever this manager is released. */
-extern void fn_8012D7D0(s32 *slot); /* resets a lbl_8029C17C-style resource slot's own +4/+8 fields back to the -1 "not yet loaded" sentinel - see game/fn_8012D754.c */
+extern void *lbl_8029C188; /* the shared resource-load-record manager: a `u8 count` header (own +0) followed by `count` 0xD0-byte records, starting at +0x10. +1 is a bitset of which records are currently active/allocated; each record's own +0x25 byte holds its own bit index into that bitset. +4 caches a pointer to lbl_8029C17C slot 0 (fn_800B9B10(0)), reset back to "unloaded" via ResetResourceSlotToUnloaded whenever this manager is released. */
+extern void ResetResourceSlotToUnloaded(s32 *slot); /* resets a lbl_8029C17C-style resource slot's own +4/+8 fields back to the -1 "not yet loaded" sentinel - see game/fn_8012D754.c */
 extern s32 fn_800B9B10(s32 index);
 
 /**
@@ -15,7 +15,7 @@ extern s32 fn_800B9B10(s32 index);
  * Releases the previous `lbl_8029C188` manager (if any) - walking its
  * own active-record bitset, freeing each active record's own +0x34
  * pointer (if set) and its own +0x80 pointer (if set AND its own +0x7C
- * bit 0 is set), then calling fn_8012D7D0(mgr's own +4 field) and
+ * bit 0 is set), then calling ResetResourceSlotToUnloaded(mgr's own +4 field) and
  * freeing the manager itself - then allocates a fresh manager sized for
  * `count` records (`count*0xD0+0x10` bytes, zeroed), stores `count` at
  * +0, `fn_800B9B10(0)` at +4, and installs it as the new
@@ -68,7 +68,7 @@ void *ResetResourceRecordManager(s32 count) {
             }
         }
 
-        fn_8012D7D0(*(s32 **) ((u8 *) mgr + 4));
+        ResetResourceSlotToUnloaded(*(s32 **) ((u8 *) mgr + 4));
         GameHeapFree(mgr);
         lbl_8029C188 = NULL;
     }

@@ -5,6 +5,9 @@
 
 /**
  * @file
+ * @note Address: 0x80111268 (fn_80111268), 0x80111314 (fn_80111314), 0x80111404 (fn_80111404), 0x8011150C (fn_8011150C), 0x801115B0 (fn_801115B0), 0x801116B8 (fn_801116B8), through 0x801117B4
+ * @note Match: 82.30% (fn_80111268), 72.17% (fn_80111314), 68.61% (fn_80111404), 100% (fn_8011150C), 87.70% (fn_801115B0), 88.22% (fn_801116B8)
+ *
  * 6 functions (0x80111268-0x801117B4), all operating on the same
  * per-actor ctx struct used throughout this gap (0x114/0x118 flag words,
  * matching game/PercentEffectHandlerCluster_8010E8BC.c's own "already
@@ -52,21 +55,20 @@
  * state 2 additionally performs the same 0x44/0x48 unlink + field reset
  * as fn_801115B0's inner block. Finally stores newState to ctx+0x4C.
  *
- * All 6 NonMatching: logic confirmed correct via direct disasm
- * cross-check of every field/offset/global above (including fixing the
- * real fn_801115B0 call-argument bug noted above, which m2c's own raw
- * output got wrong for all 3 "promote" handlers). Residual is the same
- * register-tiebreak/mask-fold plateau documented in
- * PercentEffectHandlerCluster_8010E8BC.c's own comment (the "& 0"/"& -1"
- * xor-or idiom folds to a single rlwinm test under MWCC -O4 instead of
- * retail's un-folded and/xor/or), plus assorted pure register-number
- * swaps. fn_8011150C is TRUE 100% (confirmed via report.json's own
- * matched_functions/matched_code accounting, not just fuzzy_match_percent)
- * once written to re-read ctx+0x98:0x9C fresh on every loop iteration
- * instead of caching it in a local (see kero_dont_cache_pointer_fields
- * memory) and to re-read cur->0x48 a second time for the final store
- * instead of reusing the already-loaded value - both match retail's own
- * redundant-reload style.
+ * 5 of the 6 (all but fn_8011150C) are NonMatching: logic confirmed
+ * correct via direct disasm cross-check of every field/offset/global
+ * above (including fixing the real fn_801115B0 call-argument bug noted
+ * above, which m2c's own raw output got wrong for all 3 "promote"
+ * handlers). Residual is the same register-tiebreak/mask-fold plateau
+ * documented in PercentEffectHandlerCluster_8010E8BC.c's own comment (the
+ * "& 0"/"& -1" xor-or idiom folds to a single rlwinm test under MWCC -O4
+ * instead of retail's un-folded and/xor/or), plus assorted pure
+ * register-number swaps. fn_8011150C is TRUE 100%, once written to
+ * re-read ctx+0x98:0x9C fresh on every loop iteration instead of caching
+ * it in a local (see kero_dont_cache_pointer_fields memory) and to
+ * re-read cur->0x48 a second time for the final store instead of reusing
+ * the already-loaded value - both match retail's own redundant-reload
+ * style.
  */
 
 extern s32 lbl_8029C648;
