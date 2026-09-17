@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_800CAFAC.h"
+#include "game/FindNearestOctreeNode.h"
 
 /* Real signature confirmed via ground-truth disasm - only reads r3/r4/r5
  * (ctx/point/outDist); no float-register reads at all beyond the
@@ -19,7 +19,7 @@ extern f32 lbl_8029F13C; /* in/out search-distance sentinel, see game/FindNeares
  * @note Match: 94.74%
  *
  * First-time decompile of a previously fully-unclaimed gap. A sibling
- * of the already-landed game/FindNearestNodeAndCacheResult.c: runs fn_800CAFAC's own
+ * of the already-landed game/FindNearestNodeAndCacheResult.c: runs FindNearestOctreeNode's own
  * node search against `point`, pre-loading the out-record's distance
  * field with the `lbl_8029F13C` sentinel first. On success, copies the
  * found node's own leading 4 floats into `ctx`'s own +0x360 sub-record
@@ -40,7 +40,7 @@ s32 FindNearestNodeAndStoreResult(void *ctx, void *point, f32 *outDist) {
 
     out.dist = lbl_8029F13C;
 
-    if (fn_800CAFAC(ctx, point, &out) != 0) {
+    if (FindNearestOctreeNode(ctx, point, &out) != 0) {
         u8 *rec = (u8 *) ctx + 0x360;
 
         *outDist = out.dist;

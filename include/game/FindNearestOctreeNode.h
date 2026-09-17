@@ -1,0 +1,18 @@
+#ifndef GAME_FN_800CAFAC
+#define GAME_FN_800CAFAC
+
+#include <dolphin/types.h>
+
+typedef struct FoundNodeResult {
+    void *found;
+    f32 dist;
+    u16 kind;
+} FoundNodeResult;
+
+/* FindNearestOctreeNode: real signature confirmed via disasm (self, a 3-float point
+ * record, and a caller-owned out-record matching the {found, dist, kind}
+ * shape read back below). Recursive octree nearest-node search - see
+ * game/FindNearestOctreeNode.c's own doc comment. */
+s32 FindNearestOctreeNode(void *self, void *point, FoundNodeResult *out);
+
+#endif
