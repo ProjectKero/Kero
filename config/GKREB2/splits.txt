@@ -725,6 +725,9 @@ game/MaybeResetActorSubStateAt0x10.c:
 game/fn_80032DE4.c:
 	.text       start:0x80032DE4 end:0x80032EF8
 
+game/fn_80032EF8.c:
+	.text       start:0x80032EF8 end:0x80033378
+
 game/sweep/sweep_80033378.c:
 	.text       start:0x80033378 end:0x80033380
 
