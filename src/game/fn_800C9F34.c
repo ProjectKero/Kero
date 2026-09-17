@@ -7,10 +7,10 @@
 /**
  * @note Address: 0x800C9F34
  * @note Size: 0x2A8
- * @note Match: 96.44%
+ * @note Match: 96.79%
  *
  * Control flow, field offsets, and every branch condition confirmed
- * byte-identical to retail (688 vs retail's 680 bytes, 118 raw-byte
+ * byte-identical to retail (688 vs retail's 680 bytes, 116 raw-byte
  * diffs, all pure register-number swaps plus 2 real extra `mr`
  * register-shuffle instructions retail doesn't have - no structural/
  * logic gap). Residual: at the level-2->3 and level-3->4 "node passed the
@@ -21,9 +21,28 @@
  * extra `mr` at both of those same 2 transitions instead (the level-1->2
  * transition already matches - both sides copy there). Tried: declaring
  * each level's node pointer function-wide vs. block-scoped inside its own
- * loop body (worse, 122 diffs), and reordering the pointer/index local
- * declarations (worse, 122 diffs). Not chased further with the permuter
- * this pass - a good candidate for `kero-permuter-workflow` next.
+ * loop body (worse, 122 diffs); a raw `((GroundProbeTreeNode **) b)[k]`
+ * cast in place of `b->children[k]` (no effect - MWCC already treats them
+ * identically); and swapping `*listHead` for the equivalent direct
+ * `*((GroundProbeTreeNode **) outFlag)` cast at each push site (no
+ * additional effect once the below is applied). One reordering DID help:
+ * interleaving `k`'s and `j`'s declarations directly next to the pointer
+ * locals they index (`s32 k;` right after `box1`; `s32 j;` right after
+ * `b`), instead of grouping all 4 loop counters together at the end,
+ * closed 2 raw-byte diffs and 10 instruction mismatches (118->116 bytes,
+ * 96.44%->96.79%) - found via a decomp-permuter candidate (its own
+ * genetic-mode score 9590, one of ~4000 tie-or-better candidates it saved
+ * across two runs - true total iterations tried is unknown, the saved
+ * count is a lower bound) and hand-verified against a clean rebuild
+ * before landing; the candidate's own additional mutations (see above)
+ * were tested independently and discarded as inert. The 2 extra `mr`s
+ * themselves are still open: every saved candidate from both runs that
+ * scored better than this either matched this same fix with no further
+ * gain, or reordered a side-effecting AABB-test call (or an
+ * `&node->box` address-of) ahead of that node's own NULL check - a real
+ * correctness hazard on the `arg0[i]`/`a->children[j]` array-end case,
+ * rejected each time. Good candidate for another `kero-permuter-
+ * workflow` pass, seeded fresh from this file's current source.
  *
  * Walks `arg0`'s fixed 8-ary spatial partition tree (see
  * game/GroundProbeTreeNode.h's own doc comment), collecting every LEAF
@@ -61,14 +80,14 @@ static s32 TestBoxOverlap(f32 *box1, f32 *otherMin, f32 *otherMax) {
 
 void fn_800C9F34(GroundProbeTreeNode **arg0, Vec *box, s32 *outFlag) {
     f32 *box1 = (f32 *) box;
+    s32 k;
     GroundProbeTreeNode **listHead = (GroundProbeTreeNode **) outFlag;
     GroundProbeTreeNode *a;
     GroundProbeTreeNode *b;
+    s32 j;
     GroundProbeTreeNode *c;
     GroundProbeTreeNode *d;
     s32 i;
-    s32 j;
-    s32 k;
     s32 m;
 
     for (i = 0; i < 8; i++) {
