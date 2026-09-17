@@ -7,6 +7,7 @@
 #include "dsp/fn_8011A274.h"
 #include "dsp/fn_8011A3C0.h"
 #include "game/MaybeGetValidVoiceIndex.h"
+#include "game/fn_80109248.h"
 
 /* extern-sweep note: args confirmed real via ground-truth disasm (see
  * game/sweep/sweep_8010A6E8.c's own comment on both). Declared f32 return
@@ -19,7 +20,6 @@
 extern f32 Thunk_8010A6E8(u8 arg0, void *arg1);
 extern f32 Thunk_8010A708(u8 arg0, void *arg1, s32 arg2);
 extern s32 fn_80108F34(u16 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4);
-extern void fn_80109248(s32 arg0);
 
 extern u32 lbl_8028D4F0[];
 extern u8 lbl_8028D8F0[];

@@ -3282,6 +3282,9 @@ game/sweep/sweep_80112084.c:
 game/fn_80112098.c:
 	.text       start:0x80112098 end:0x8011219C
 
+game/fn_8011219C.c:
+	.text       start:0x8011219C end:0x801121EC
+
 game/ScaleU16ToInt.c:
 	.text       start:0x801135E8 end:0x80113624
 

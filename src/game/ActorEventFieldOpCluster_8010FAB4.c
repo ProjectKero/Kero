@@ -4,6 +4,7 @@
 #include "game/IsSlotRecordLinked.h"
 #include "game/ActorNodeListCluster_80111268.h"
 #include "game/ActorEventFieldOpCluster_8010FAB4.h"
+#include "game/fn_8011219C.h"
 
 /**
  * @file
@@ -76,7 +77,6 @@ extern u8 lbl_8027DBB0[0x214];
 extern void *lbl_8029C5D8;
 extern void (*lbl_8029C5DC)(s32, s32);
 
-extern u8 fn_8011219C(s32 index);
 extern void fn_80112F14(u32 index);
 
 static s32 GetIndexedField(void *ctx, u32 idx, u8 useCallback) {

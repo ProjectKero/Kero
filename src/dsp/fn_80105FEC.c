@@ -6,6 +6,7 @@
 #include "dsp/fn_80106B88.h"
 #include "dsp/fn_80109800.h"
 #include "game/MaybeGetValidVoiceIndex.h"
+#include "game/fn_80109248.h"
 
 /* Sound-object record fields confirmed by cross-reference against
  * dsp/MaybeAllocateSoundObject.c (same struct, same lbl_8029C59C free-list/
@@ -34,7 +35,6 @@ extern f32 lbl_8029FB40;
 extern f64 lbl_8029FB48;
 
 extern f64 Thunk_800FE98C(f32 arg0);
-extern void fn_80109248(s32 arg0);
 
 /**
  * @note Address: 0x80105FEC
