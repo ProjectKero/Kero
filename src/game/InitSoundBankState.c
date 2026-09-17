@@ -63,80 +63,101 @@ extern void fn_8010A3F8(s32 a, void *fn1, void *ctx1, s32 b, s32 c, void *fn2, v
  * divergence: retail saves only 4 callee-saved registers (r28-r31, 4
  * separate `stw`s) where this compile allocates 6 (r26-r31, one `stmw`),
  * cascading into a different specific register number at nearly every
- * later instruction even though every operation/operand matches. Tried:
- * caching g_songBankState's base into a local before vs. after the
- * memset call (no change either way - MWCC recomputes the address fresh
- * post-call regardless), and not pre-caching the SoundResampleEngine
- * sub-pointer into a named local (regressed, 135->138). Not resolved
- * this pass - needs either a decomp-permuter run or identifying what
- * extra local retail's real source has that pushes it to exactly 4
- * live callee-saved registers instead of 6.
+ * later instruction even though every operation/operand matches.
+ *
+ * Ground-truth disasm shows retail materializes g_songBankState's address
+ * FRESH (a new `lis/addi` pair) at multiple separate points through the
+ * function rather than holding one persistent pointer - e.g. the very
+ * first `lis/addi` (before the `memset` call) sits untouched in r31 for
+ * the entire rest of the function and is reused, unrecomputed, all the way
+ * down to the final +0xCA write, while a second `lis/addi` right after
+ * `memset` materializes the SAME address again into a short-lived scratch
+ * register (r5) for the +0xCA=1/alloc-free-store/ARInit-arg block, and two
+ * more independent materializations (r29, r30) cover the +0x9 and +0xA/
+ * float-block regions. Tried, both zero-effect (byte-identical output):
+ * (1) caching g_songBankState's base into a local before vs. after the
+ * memset call - MWCC recomputes the address fresh post-call regardless;
+ * (2) rewriting the whole function to reference `g_songBankState + N`
+ * directly everywhere with NO persistent `base`/`engine` locals at all
+ * (matching retail's own apparent no-single-local shape) - produced
+ * byte-for-byte identical codegen to the cached-local version, confirming
+ * MWCC's -O4 CSE unifies same-expression pointer arithmetic regardless of
+ * C-level naming; not caching the SoundResampleEngine sub-pointer
+ * separately (regressed, 135->138, in the pre-rewrite base-having
+ * version). Two decomp-permuter sessions (~2300 and ~2200 iterations,
+ * -j18, both genetic/population mode) each stalled without finding a
+ * single strictly-better candidate - only same-score ties (declaration-
+ * order/temp-insertion/statement-reordering mutations that reproduce
+ * identical bytes). This is a genuine whole-function register-allocation
+ * tie-break, not a source-level logic or missing-statement gap; closing it
+ * would need either reproducing retail's exact per-region materialization
+ * boundaries (unclear what real C source shape forces MWCC to split them
+ * the way retail does) or a permuter run several times longer than what's
+ * been tried so far.
  */
 void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *)) {
-    u8 *base;
     SoundResampleEngine *engine;
     u8 soundMode;
 
     memset(g_songBankState, 0, 0x468);
-    base = g_songBankState;
-    base[0xCA] = 1;
+    g_songBankState[0xCA] = 1;
 
-    *(void *(**)(u32)) (base + 0x0) = alloc;
-    *(void (**)(void *)) (base + 0x4) = free;
-    *(void *(**)(u32)) (base + 0xC) = alloc;
-    *(void (**)(void *)) (base + 0x10) = free;
+    *(void *(**)(u32)) (g_songBankState + 0x0) = alloc;
+    *(void (**)(void *)) (g_songBankState + 0x4) = free;
+    *(void *(**)(u32)) (g_songBankState + 0xC) = alloc;
+    *(void (**)(void *)) (g_songBankState + 0x10) = free;
 
-    ARInit((u32 *) (base + 0x404), 8);
+    ARInit((u32 *) (g_songBankState + 0x404), 8);
     MaybeInitAudioDmaQueue();
     AIInit(0);
-    MaybeCacheTwoWordsFromCtx(base + 0xC);
+    MaybeCacheTwoWordsFromCtx(g_songBankState + 0xC);
 
     fn_8011AFD4(0x3C, 0x28, 0x14, 1, 0, 0xC00000);
 
     soundMode = (u8) (OSGetSoundMode() ^ 1);
-    base[0xC9] = soundMode;
-    base[0xC9] = soundMode;
+    g_songBankState[0xC9] = soundMode;
+    g_songBankState[0xC9] = soundMode;
     OSSetSoundMode(soundMode ^ 1);
     fn_8010A30C(!soundMode);
 
-    base[0x8] = 0;
+    g_songBankState[0x8] = 0;
     MaybeStartDoubleVoiceFadeSafe(0, 0, 1, 0);
 
-    base[0x9] = 0;
+    g_songBankState[0x9] = 0;
     MaybeStartDoubleVoiceFadeSafe(0, 0, 0, 1);
 
-    base[0xA] = 0;
-    base[0x290] = 0;
-    *(f32 *) (base + 0x29C) = lbl_8029F154;
-    *(f32 *) (base + 0x2A4) = lbl_8029F158;
-    *(f32 *) (base + 0x2A0) = lbl_8029F15C;
-    *(f32 *) (base + 0x294) = lbl_8029F15C;
-    *(f32 *) (base + 0x298) = lbl_8029F160;
+    g_songBankState[0xA] = 0;
+    g_songBankState[0x290] = 0;
+    *(f32 *) (g_songBankState + 0x29C) = lbl_8029F154;
+    *(f32 *) (g_songBankState + 0x2A4) = lbl_8029F158;
+    *(f32 *) (g_songBankState + 0x2A0) = lbl_8029F15C;
+    *(f32 *) (g_songBankState + 0x294) = lbl_8029F15C;
+    *(f32 *) (g_songBankState + 0x298) = lbl_8029F160;
 
-    engine = (SoundResampleEngine *) (base + 0x2A8);
+    engine = (SoundResampleEngine *) (g_songBankState + 0x2A8);
     engine->unk90 = 15;
     engine->unk94 = 0;
     engine->unk98 = 500;
 
-    *(s32 *) (base + 0xA4) = 0;
-    *(f32 *) (base + 0xB4) = lbl_8029F164;
-    *(f32 *) (base + 0xB8) = lbl_8029F168;
-    *(f32 *) (base + 0xBC) = lbl_8029F154;
-    *(f32 *) (base + 0xC4) = lbl_8029F15C;
+    *(s32 *) (g_songBankState + 0xA4) = 0;
+    *(f32 *) (g_songBankState + 0xB4) = lbl_8029F164;
+    *(f32 *) (g_songBankState + 0xB8) = lbl_8029F168;
+    *(f32 *) (g_songBankState + 0xBC) = lbl_8029F154;
+    *(f32 *) (g_songBankState + 0xC4) = lbl_8029F15C;
 
-    fn_8011F248(base + 0x154);
+    fn_8011F248(g_songBankState + 0x154);
 
     InitSoundResampleEngine(engine);
 
-    fn_8010A3F8(0, (void *) fn_8011F1EC, base + 0x154, 0xFF, 0,
+    fn_8010A3F8(0, (void *) fn_8011F1EC, g_songBankState + 0x154, 0xFF, 0,
                 (void *) UpdateSoundResampleEngine, engine, 0xFF, 0);
 
     MaybeStartVoiceFadeSafe(0x7F, 0x64, 0xFF);
-    base[0x8] = 0x7F;
+    g_songBankState[0x8] = 0x7F;
     MaybeStartDoubleVoiceFadeSafe(0x7F, 0x1F4, 1, 0);
-    base[0x9] = 0x7F;
+    g_songBankState[0x9] = 0x7F;
     MaybeStartDoubleVoiceFadeSafe(0x7F, 0x1F4, 0, 1);
 
-    base[0xA] = 0x7F;
-    base[0xCA] = 0;
+    g_songBankState[0xA] = 0x7F;
+    g_songBankState[0xCA] = 0;
 }
