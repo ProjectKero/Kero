@@ -30,7 +30,22 @@ typedef struct GroundProbePlaneRecord {
                             * plain u16 and copied verbatim into the caller's
                             * `FoundNodeResult.kind` on a match. Not read by
                             * fn_800C99F0 itself. */
-    /* +0x06 */ u8 unk06[0xA]; /* unconfirmed */
+    /* +0x06 */ u16 quadFallbackFlags; /* real field - confirmed via
+                            * game/fn_800CA310.c's own disasm
+                            * (0x800CA8E0): bit 0 gates whether the SECOND
+                            * (quad) array's own search, after its normal
+                            * 4-edge quad test against the record's own
+                            * (averaged, non-planar-safe) `normal` fails,
+                            * retries against 2 ad-hoc sub-triangles
+                            * (v1,v2,v3 then v0,v1,v3 - same diagonal split
+                            * as game/fn_800CB3FC.c's own
+                            * GROUND_PROBE_QUAD_HEIGHT, but tried
+                            * sequentially here rather than chosen by a
+                            * single cross-product sign test). Only ever
+                            * read by the quad array's own search (fn_800CA310,
+                            * not yet independently landed), never by
+                            * fn_800C99F0/fn_800CB3FC. Bits 1-15 unconfirmed. */
+    /* +0x08 */ u8 unk08[8]; /* unconfirmed */
     /* +0x10 */ Vec normal;
     /* +0x1C */ f32 d;
 } GroundProbePlaneRecord; /* stride 0x20 */
