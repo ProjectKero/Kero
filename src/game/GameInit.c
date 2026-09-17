@@ -64,6 +64,15 @@
  * unconfirmed. */
 extern GXColor lbl_8029FDB8;
 
+/**
+ * @note Address: 0x8012F68C
+ * @note Size: 0x84
+ * @note Match: 100%
+ *
+ * Top-level engine bring-up: OS/DVD/VI subsystem init, fast-cast setup,
+ * the 4-controller pad system, the game heap, the render engine, the
+ * memory card subsystem, and the GX copy-clear color.
+ */
 void GameInit(void)
 {
     OSInit();
