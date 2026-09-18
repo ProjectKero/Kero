@@ -35,6 +35,11 @@ struct blah {
     u32 FSTMaxLength;
 };
 
+/**
+ * @note Address: 0x800DB690
+ * @note Size: 0xD8
+ * @note Match: 100%
+ */
 static void cb(s32 type, DVDCommandBlock *cmdBlock) {
     if (type > 0) {
         switch (status) {
@@ -55,6 +60,20 @@ static void cb(s32 type, DVDCommandBlock *cmdBlock) {
     }
 }
 
+/**
+ * @note Address: 0x800DB768
+ * @note Size: 0x168
+ * @note Match: 91.11% (82/90 instructions)
+ *
+ * NonMatching: real logic 100% verbatim, no structural divergence from
+ * pikmin2's literal source. Both remaining diffs are cosmetic
+ * relocation-name-only gaps: the real retail local `block` has a
+ * dtk-assigned `$16` disambiguation suffix (another TU elsewhere also
+ * has a same-named local) that MWCC's C frontend won't accept in an
+ * identifier under this project's flags, and one OSReport format string
+ * lands in a different anonymous string-pool slot (same not-closable-
+ * per-function class as DVDInit's "load fst\n").
+ */
 void __fstLoad(void) {
     int status;
     char *onStr;

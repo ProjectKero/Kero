@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x800EF4C4
  * @note Size: 0x224
- * @note Match: 100.00%
+ * @note Match: 91.97% (126/137 instructions)
  *
  * Direct port of pikmin2's real GXPixel.c GXSetFog. Real logic 100%
  * correct (raw_bytes_match: 0 real byte differences) - the only residual
