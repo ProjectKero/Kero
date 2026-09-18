@@ -404,10 +404,13 @@ void OpSetActorExtraDataFloatField0xC(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80028FBC
  * @note Size: 0x50
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_80028E9C_text.s).
- * Reached through g_actorEventOpcodeTable (see game/ActorEventRecord.h),
- * same "stack[-2] is a node pointer" convention as OpQueueActorSpawnA/B
+ * Reached only through g_actorEventOpcodeTable, entry 47 (see
+ * game/ActorEventRecord.h; no direct `bl` callers found anywhere else
+ * in the project), same "stack[-2] is a node pointer" convention as
+ * OpQueueActorSpawnA/B
  * (game/ActorSpawnQueue.c): `node+0x74` is its render-slot/extra-data
  * sub-struct (the SAME ctx+0x74 field AllocExtraBuffer.c manages -
  * genuinely polymorphic across actor types, not modeled as one shared
@@ -419,7 +422,7 @@ void OpSetActorExtraDataFloatField0xC(ActorEventRecord *dest, void *stackRaw) {
  * in r4, not r3, exactly like OpQueueActorSpawnA/B's own (dest, list)
  * signature.
  */
-void MaybeSpawnActorFromList(ActorEventRecord *dest, void *stackRaw) {
+void OpSpawnActorFromList(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     u8 *node = (u8 *) stack[-2];
     u8 *slot = *(u8 **) (node + 0x74);

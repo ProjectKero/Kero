@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void MaybeUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *stack);
+void OpUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *stack);
 
 #endif

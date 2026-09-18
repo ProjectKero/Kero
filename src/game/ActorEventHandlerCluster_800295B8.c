@@ -492,13 +492,16 @@ void OpSetActorFieldBitsAndRegisterRenderSlotHandle(ActorEventRecord *record, vo
 /**
  * @note Address: 0x800299A4
  * @note Size: 0x2C
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. Reads g_actorManager's
  * own +0x48 field (unused by the callee - see game/ReleasePoolNode.c)
  * and forwards it plus 1 argSlots value to the already-named
- * MaybeReleasePoolNode, no result stored.
+ * MaybeReleasePoolNode, no result stored. Reached only through
+ * g_actorEventOpcodeTable, entry 26 (no direct `bl` callers found
+ * anywhere else in the project).
  */
-void MaybeForwardPoolFieldToReleaseNode(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardPoolFieldToReleaseNode(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     MaybeReleasePoolNode((s32) g_actorManager->actorPool, (void *) stack[-1]);
 }

@@ -19,7 +19,7 @@ extern u8 lbl_80263DEC[0x2C]; /* real backing storage: game/DolphinRuntimeState.
  * 2 parallel float arrays within that record (`+0x4`, `+0x14`, each
  * stride 4) - writes `c` into the first, `d` into the second, then
  * increments the record's own `+0x0` counter. Sole caller game/
- * ActorEventHandlerCluster_8002DC24.c's own MaybeForwardSpawnParams8.
+ * ActorEventHandlerCluster_8002DC24.c's own OpForwardSpawnParams8.
  *
  * NonMatching: logic/offsets fully confirmed (raw_bytes_match shows only
  * register-number substitutions), but retail keeps the record base

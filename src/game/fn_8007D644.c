@@ -10,7 +10,7 @@ extern u8 lbl_80263F10[0x238]; /* real 0x38-byte-stride record array, see game/D
  *
  * First-time decompile of a previously fully-unclaimed gap. Real
  * signature confirmed via game/ActorEventHandlerCluster_8002D488.c's
- * own MaybeForwardThreeValues2 caller
+ * own OpForwardThreeValues2 caller
  * (`fn_8007D644(list[-3], list[-2], list[-1])`). Indexes the
  * 0x38-byte-stride lbl_80263F10 array by `a`; sets bit 0 of the
  * record's own +0x2 u16 flags field, writes `c` into a byte at

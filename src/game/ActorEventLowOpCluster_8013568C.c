@@ -14,7 +14,7 @@
  * one below = another string-table index), resolves each through
  * owner+8's own relative-offset table (`table + *(s32*)(table +
  * idx*4)` - same formula as the already-landed ResolveRelOffsetEntry/
- * MaybeInitOwnerHandleAndForwardResolvedOffset), strcmp()s them, and
+ * OpInitOwnerHandleAndForwardResolvedOffset), strcmp()s them, and
  * pushes 1/0 for equal/not-equal - a real "compare two strings by
  * table index" opcode. Real logic 100% confirmed (control flow -
  * including the real per-branch duplicated decrement+store, not a

@@ -82,14 +82,16 @@ void OpSetActorResultFromGameStateThunk(ActorEventRecord *dest, void *stackRaw) 
 /**
  * @note Address: 0x80026ECC
  * @note Size: 0x10
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Real first arg (r3) is dead - truncates the s32 at `end`-4 (a
  * stack-relative request block field) into lbl_8029C0D8's own +2 byte
- * field. No direct bl callers found - likely function-pointer-table
- * referenced. Real struct/field names unconfirmed.
+ * field. Reached only through g_actorEventOpcodeTable, entry 444 (no
+ * direct `bl` callers found anywhere else in the project). Real
+ * struct/field names unconfirmed.
  */
-void MaybeSetGlobalStateFlagByte(ActorEventRecord *unused, void *endRaw) {
+void OpSetGlobalStateFlagByte(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     *(s8 *) ((u8 *) lbl_8029C0D8 + 2) = (s8) *(s32 *) (end - 4);
 }

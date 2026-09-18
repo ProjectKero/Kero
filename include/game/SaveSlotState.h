@@ -84,7 +84,7 @@
  *   +0x8A (game/ShopMenuGrid.c): u16 counter capped at 0x32 (50),
  *     firing fn_80026D7C(0x2F) on reaching the cap.
  *   +0x94 (game/ActorEventHandlerCluster_80026A30.c's
- *     MaybeGetIndirectU16ArrayField0x94/OpOrSoundEngineField): element of
+ *     OpGetIndirectU16ArrayField0x94/OpOrSoundEngineField): element of
  *     the SAME u16-stride array as +0x46, indexed by `index+74`.
  *   +0xB8/+0xBC (game/SetupHubTransitionHintWidget.c): one 64-bit bitmask (hi word at
  *     +0xB8, lo word at +0xBC) gating which in-game hint/tutorial lines

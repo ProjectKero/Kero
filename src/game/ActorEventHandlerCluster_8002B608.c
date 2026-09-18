@@ -52,12 +52,15 @@ void OpForwardOneValue1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B66C
  * @note Size: 0x2C
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. Forwards 2 argSlots
  * values plus a pointer to a 3rd argSlots slot (not its value) to a
  * 3-arg target, no result stored. Target not independently landed.
+ * Reached only through g_actorEventOpcodeTable, entry 339 (no direct
+ * `bl` callers found anywhere else in the project).
  */
-void MaybeForwardTwoValuesAndArrayPtr(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardTwoValuesAndArrayPtr(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     fn_800511C8(stack[-6], stack[-5], &stack[-4]);
 }
@@ -172,9 +175,11 @@ void OpForwardSpawnParams5(ActorEventRecord *dest, void *stackRaw) {
  *
  * Byte-for-byte identical shape to game/ForwardPoolFieldToReleaseNode.c,
  * forwarding to MaybeReleasePoolNodeChain
- * (game/MaybeReleasePoolNodeChain.c) instead.
+ * (game/MaybeReleasePoolNodeChain.c) instead. Reached only through
+ * g_actorEventOpcodeTable, entry 142 (no direct `bl` callers found
+ * anywhere else in the project).
  */
-void MaybeForwardPoolFieldToReleaseNodeChain(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardPoolFieldToReleaseNodeChain(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     MaybeReleasePoolNodeChain((s32) g_actorManager->actorPool, (void *) stack[-1]);
 }
@@ -182,13 +187,16 @@ void MaybeForwardPoolFieldToReleaseNodeChain(ActorEventRecord *dest, void *stack
 /**
  * @note Address: 0x8002B804
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm; target not
  * independently landed. Forwards 4 argSlots values (2 int, 2 float)
  * to a 4-arg target, no result stored. Part of the same SpawnParams
- * family as game/ForwardSpawnParams1-5.c.
+ * family as game/ForwardSpawnParams1-5.c. Reached only through
+ * g_actorEventOpcodeTable, entry 194 (no direct `bl` callers found
+ * anywhere else in the project).
  */
-void MaybeForwardSpawnParams6(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardSpawnParams6(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     fn_80052ED0(stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }

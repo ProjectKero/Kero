@@ -1816,12 +1816,12 @@ u32 lbl_8016900C[8] = {
 };
 
 /* Real s16[48][7] table, stride 0xE bytes (see
- * game/ActorEventHandlerCluster_80027300.c's MaybeUpdateLevelTallySoundAndCounter: `entry =
+ * game/ActorEventHandlerCluster_80027300.c's OpUpdateLevelTallySoundAndCounter: `entry =
  * lbl_8016902C + listI[-2]*0xE`, then read as `(s16*)entry`). Field 0
  * looks like a packed bit-flag/counter word (values like 0x100/0x300/0x700);
  * fields 1-6 look like a graduated score/bonus scale (negative-to-positive
  * s16 deltas, e.g. -50/-30/-10/5/10/30/50/70/100/150/200) consistent with
- * MaybeUpdateLevelTallySoundAndCounter's own "pick sound + scale result by table value" logic.
+ * OpUpdateLevelTallySoundAndCounter's own "pick sound + scale result by table value" logic.
  * Retyped here from a generic u32[168] once the existing extern/accessor
  * was found. */
 s16 lbl_8016902C[48][7] = {

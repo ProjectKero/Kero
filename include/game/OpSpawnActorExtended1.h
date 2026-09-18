@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void MaybeSpawnActorExtended1(ActorEventRecord *record, void *stack);
+void OpSpawnActorExtended1(ActorEventRecord *record, void *stack);
 
 #endif

@@ -256,9 +256,11 @@ void OpForwardMessageChannelByte(ActorEventRecord *dest, void *stack) {
  *
  * Shifts the message-channel history at lbl_8029C0A8: current byte
  * moves to [1] (the "previous" slot), [0] is reset to 1, and the
- * third byte (a signed flag) is cleared.
+ * third byte (a signed flag) is cleared. Reached only through
+ * g_actorEventOpcodeTable, entry 490 (no direct `bl` callers found
+ * anywhere else in the project).
  */
-void MaybeShiftMessageChannelHistory(ActorEventRecord *record, void *stack) {
+void OpShiftMessageChannelHistory(ActorEventRecord *record, void *stack) {
     lbl_8029C0A8[1] = lbl_8029C0A8[0];
     lbl_8029C0A8[0] = 1;
     *(s8 *) (lbl_8029C0A8 + 2) = 0;

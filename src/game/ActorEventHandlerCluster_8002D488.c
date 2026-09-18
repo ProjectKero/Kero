@@ -271,12 +271,15 @@ void Thunk_8002D6E0(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002D700
  * @note Size: 0x30
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm; target not
  * independently landed. Forwards 3 argSlots values (see
- * game/ActorEventRecord.h) to a 3-arg target.
+ * game/ActorEventRecord.h) to a 3-arg target. Reached only through
+ * g_actorEventOpcodeTable, entry 347 (no direct `bl` callers found
+ * anywhere else in the project).
  */
-void MaybeForwardThreeValues2(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardThreeValues2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     fn_8007D644(stack[-3], stack[-2], stack[-1]);
 }
@@ -313,17 +316,18 @@ void OpForwardTwoValues17(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002D778
  * @note Size: 0x70
+ * @note Match: 100%
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Builds a Vec3 from
- * stack[-3]/stack[-2]/stack[-1], resolves a template via
- * ResolveRelOffsetEntry(record->ownerPtr, stack[-4]), and forwards
- * stack[-6], stack[-5], the resolved template, and the Vec3 to
- * fn_80077F6C (target not independently landed - signature a working
- * guess from this call site), storing the returned value into
- * record->result.
+ * Reached only through g_actorEventOpcodeTable, entry 78 (see
+ * game/ActorEventRecord.h; no direct `bl` callers found anywhere else
+ * in the project). Builds a Vec3 from stack[-3]/stack[-2]/stack[-1],
+ * resolves a template via ResolveRelOffsetEntry(record->ownerPtr,
+ * stack[-4]), and forwards stack[-6], stack[-5], the resolved
+ * template, and the Vec3 to fn_80077F6C (target not independently
+ * landed - signature a working guess from this call site), storing
+ * the returned value into record->result.
  */
-void MaybeForwardTwoValuesOffsetAndVec3WithResult1(ActorEventRecord *record, void *stack) {
+void OpForwardTwoValuesOffsetAndVec3WithResult1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Vec pos;
 

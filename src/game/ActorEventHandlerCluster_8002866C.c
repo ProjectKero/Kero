@@ -12,6 +12,7 @@ extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluste
 /**
  * @note Address: 0x8002866C
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. `dest` (K&R dead first
  * param) is never read; instead uses its own target pointer from
@@ -19,12 +20,13 @@ extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluste
  * OpSetVec3FieldViaIndirectPtr0x38, which re-reads stack[-4] fresh
  * before each store - a real difference between these two "identical-
  * looking" siblings, not a copy-paste oversight). Sibling to
- * MaybeSetVec3FieldViaIndirectPtr0x10/0x1C/0x38 (same shape, different
+ * OpSetVec3FieldViaIndirectPtr0x10/0x1C/0x38 (same shape, different
  * target offset). Writes 3 consecutive f32 fields (+0x30/+0x34/+0x38,
- * likely a Vec3) from stack[-3]/stack[-2]/stack[-1]. Batch-mined from
- * g_actorEventOpcodeTable.
+ * likely a Vec3) from stack[-3]/stack[-2]/stack[-1]. Reached only
+ * through g_actorEventOpcodeTable, entry 56 (no direct `bl` callers
+ * found anywhere else in the project).
  */
-void MaybeSetVec3FieldViaIndirectPtr0x30(ActorEventRecord *dest, void *stackRaw) {
+void OpSetVec3FieldViaIndirectPtr0x30(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     u8 *p = (u8 *) stack[-4];
 

@@ -23,6 +23,7 @@ void OpForwardSpawnActorFromPool(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002860C
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. `dest` (K&R dead first
  * param) is never read; instead uses its own target pointer from
@@ -30,12 +31,13 @@ void OpForwardSpawnActorFromPool(ActorEventRecord *dest, void *stackRaw) {
  * OpSetVec3FieldViaIndirectPtr0x38, which re-reads stack[-4] fresh
  * before each store - a real difference between these two "identical-
  * looking" siblings, not a copy-paste oversight). Sibling to
- * MaybeSetVec3FieldViaIndirectPtr0x10/0x30/0x38 (same shape, different
+ * OpSetVec3FieldViaIndirectPtr0x10/0x30/0x38 (same shape, different
  * target offset). Writes 3 consecutive f32 fields (+0x1C/+0x20/+0x24,
- * likely a Vec3) from stack[-3]/stack[-2]/stack[-1]. Batch-mined from
- * g_actorEventOpcodeTable.
+ * likely a Vec3) from stack[-3]/stack[-2]/stack[-1]. Reached only
+ * through g_actorEventOpcodeTable, entry 60 (no direct `bl` callers
+ * found anywhere else in the project).
  */
-void MaybeSetVec3FieldViaIndirectPtr0x1C(ActorEventRecord *dest, void *stackRaw) {
+void OpSetVec3FieldViaIndirectPtr0x1C(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     u8 *p = (u8 *) stack[-4];
 
@@ -47,6 +49,7 @@ void MaybeSetVec3FieldViaIndirectPtr0x1C(ActorEventRecord *dest, void *stackRaw)
 /**
  * @note Address: 0x8002862C
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. `dest` (K&R dead first
  * param) is never read; instead uses its own target pointer from
@@ -54,12 +57,13 @@ void MaybeSetVec3FieldViaIndirectPtr0x1C(ActorEventRecord *dest, void *stackRaw)
  * OpSetVec3FieldViaIndirectPtr0x38, which re-reads stack[-4] fresh
  * before each store - a real difference between these two "identical-
  * looking" siblings, not a copy-paste oversight). Sibling to
- * MaybeSetVec3FieldViaIndirectPtr0x1C/0x30/0x38 (same shape, different
+ * OpSetVec3FieldViaIndirectPtr0x1C/0x30/0x38 (same shape, different
  * target offset). Writes 3 consecutive f32 fields (+0x10/+0x14/+0x18,
- * likely a Vec3) from stack[-3]/stack[-2]/stack[-1]. Batch-mined from
- * g_actorEventOpcodeTable.
+ * likely a Vec3) from stack[-3]/stack[-2]/stack[-1]. Reached only
+ * through g_actorEventOpcodeTable, entry 59 (no direct `bl` callers
+ * found anywhere else in the project).
  */
-void MaybeSetVec3FieldViaIndirectPtr0x10(ActorEventRecord *dest, void *stackRaw) {
+void OpSetVec3FieldViaIndirectPtr0x10(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     u8 *p = (u8 *) stack[-4];
 

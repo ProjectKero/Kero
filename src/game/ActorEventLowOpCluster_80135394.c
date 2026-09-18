@@ -170,7 +170,7 @@ void OpPushImmediate32(ActorEventRecord *dest, void *stack) {
  * @note Size: 0xF4
  *
  * The low table's own sibling of
- * game/ActorInitValueHandlers.c's MaybeInitOwnerHandleAndForwardResolvedOffset
+ * game/ActorInitValueHandlers.c's OpInitOwnerHandleAndForwardResolvedOffset
  * (identical lazy owner-handle-allocation block: owner+0x4D8 slot,
  * owner+0x52C-indexed owner+0x4EC lookup forwarded to fn_800BB0F4,
  * owner+0x4E8 callback), but sourcing its resolved-offset index from

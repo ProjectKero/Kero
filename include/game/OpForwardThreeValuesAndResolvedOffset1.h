@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void MaybeForwardThreeValuesAndResolvedOffset1(ActorEventRecord *record, void *stack);
+void OpForwardThreeValuesAndResolvedOffset1(ActorEventRecord *record, void *stack);
 
 #endif

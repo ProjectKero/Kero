@@ -7,7 +7,7 @@
  * @note Size: 0x10
  * @note Match: 100%
  *
- * Byte-identical shape to MaybeSetGlobalStateFlagByte
+ * Byte-identical shape to OpSetGlobalStateFlagByte
  * (game/ActorEventHandlerCluster_80026E2C.c), but targets
  * g_levelData's own +2 byte field instead. The first arg (r3) is
  * dead. Reached only through g_actorEventOpcodeTable, entry 213 (no

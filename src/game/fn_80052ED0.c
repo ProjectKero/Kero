@@ -16,7 +16,7 @@ extern const f32 lbl_8029D960; /* CONFIRMED via direct DOL byte read: 0.0f - a p
  * this project use) and sets bit 0x10000000 in ctx's own +0x10 flags
  * word. Part of the SpawnParamsN family (see game/ForwardSpawnParams1-
  * 6.c) - sole caller: game/ActorEventHandlerCluster_8002B608.c's
- * MaybeForwardSpawnParams6. Real field/parameter meaning beyond the
+ * OpForwardSpawnParams6. Real field/parameter meaning beyond the
  * offsets/shape unconfirmed.
  */
 void fn_80052ED0(s32 a, s32 b, f32 c, f32 d) {

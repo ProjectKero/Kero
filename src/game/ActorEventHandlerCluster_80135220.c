@@ -12,8 +12,10 @@
  *
  * Sets bit `stack[-1] & 7` of byte `stack[-1] >> 3` in
  * dest->bitFieldArray, storing the updated byte into dest->result.
+ * Reached only through g_actorEventOpcodeTable, entry 3 (no direct
+ * `bl` callers found anywhere else in the project).
  */
-void MaybeSetBitFlagInRecordArray1(ActorEventRecord *dest, void *stackRaw) {
+void OpSetBitFlagInRecordArray1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     u8 *bits = (u8 *) dest->bitFieldArray;
     s32 idx = stack[-1];
@@ -79,8 +81,10 @@ void SetResultToSmallRandom(ActorEventRecord *dest, void *stack) {
  * calls fn_800BA7E8(*slot, resolved, 0) - `*slot` (the same owner+0x4D8
  * object fn_800BB0F4 registered), NOT the resolved offset pointer, is
  * the real arg0; `resolved` is arg1 (cast u32); arg2 is a literal 0.
+ * Reached only through g_actorEventOpcodeTable, entry 0 (no direct
+ * `bl` callers found anywhere else in the project).
  */
-void MaybeInitOwnerHandleAndForwardResolvedOffset(ActorEventRecord *record, void *stack) {
+void OpInitOwnerHandleAndForwardResolvedOffset(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     u8 *owner = (u8 *) record->ownerPtr;
     u32 *slot = (u32 *) (owner + 0x4D8);

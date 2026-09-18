@@ -1066,13 +1066,16 @@ void OpForwardVec3AndOneValue1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002CCE4
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm; target not
  * independently landed. Forwards 4 argSlots values (2 int, 2 float)
  * to a 4-arg target, no result stored. Part of the same SpawnParams
- * family as game/ForwardSpawnParams1-6.c.
+ * family as game/ForwardSpawnParams1-6.c. Reached only through
+ * g_actorEventOpcodeTable, entry 195 (no direct `bl` callers found
+ * anywhere else in the project).
  */
-void MaybeForwardSpawnParams7(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardSpawnParams7(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     fn_8008F370(stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }

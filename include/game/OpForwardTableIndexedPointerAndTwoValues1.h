@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void MaybeForwardTableIndexedPointerAndTwoValues1(ActorEventRecord *record, void *stack);
+void OpForwardTableIndexedPointerAndTwoValues1(ActorEventRecord *record, void *stack);
 
 #endif

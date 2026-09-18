@@ -133,9 +133,11 @@ void OpForwardFourValues1(ActorEventRecord *dest, void *stackRaw) {
  *
  * Reads g_currentSaveSlot's own u16 array element at index
  * `stack[-1]+74` (byte offset 0x94) into dest->result, or 0 if
- * g_currentSaveSlot is NULL.
+ * g_currentSaveSlot is NULL. Reached only through
+ * g_actorEventOpcodeTable, entry 431 (no direct `bl` callers found
+ * anywhere else in the project).
  */
-void MaybeGetIndirectU16ArrayField0x94(ActorEventRecord *dest, void *stackRaw) {
+void OpGetIndirectU16ArrayField0x94(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     if (g_currentSaveSlot != NULL) {
         u16 *arr = (u16 *) g_currentSaveSlot;
@@ -152,7 +154,7 @@ void MaybeGetIndirectU16ArrayField0x94(ActorEventRecord *dest, void *stackRaw) {
  * Entry 430 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same
  * g_currentSaveSlot-indirect-u16-array shape as
- * MaybeGetIndirectU16ArrayField0x94 above, but OR-in-place: if
+ * OpGetIndirectU16ArrayField0x94 above, but OR-in-place: if
  * g_currentSaveSlot is non-NULL, ORs `stack[-1]` into its own element at
  * `stack[-2]`'s own +0x94 u16 (index `stack[-2]+74`), then writes the
  * combined value to dest->result; otherwise dest->result is 0.

@@ -20,7 +20,7 @@ extern u8 lbl_8016902C[];
  * Event-forwarder into dest->result: true if the message-channel
  * state byte at *lbl_8029C0A8 equals 9, matching the same global
  * read/written by game/ActorEventHandlerCluster_80026F00.c's
- * OpForwardMessageChannelByte/MaybeShiftMessageChannelHistory
+ * OpForwardMessageChannelByte/OpShiftMessageChannelHistory
  * siblings. Reached only through g_actorEventOpcodeTable.
  */
 void OpForwardMessageChannelIsNine(ActorEventRecord *dest, void *stack) {
@@ -107,16 +107,19 @@ void OpAdvanceStateByteAndStorePayload0x150(ActorEventRecord *record, void *stac
 /**
  * @note Address: 0x800273E4
  * @note Size: 0x48
+ * @note Match: 100%
  *
- * Entry 135 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Same forwarding
- * shape as game/fn_80025D38.c, but the target pointer comes from
- * `lbl_8029C0A8` treated as a pointer array, at index `stack[-3] + 7`
- * (equivalent to the real disasm's `stack[-3]*4 + 0x1C` byte offset)
- * instead of `stack[-3]` directly: if non-NULL, forwards it plus
- * `stack[-2]`/`stack[-1]` to SetAnimChannelNodeFlag.
+ * Reached only through g_actorEventOpcodeTable, entry 135 of the
+ * 508-entry dispatch table (.data:0x80166C58, see
+ * game/ActorEventRecord.h) - no direct `bl` callers found anywhere
+ * else in the project. Same forwarding shape as game/fn_80025D38.c,
+ * but the target pointer comes from `lbl_8029C0A8` treated as a
+ * pointer array, at index `stack[-3] + 7` (equivalent to the real
+ * disasm's `stack[-3]*4 + 0x1C` byte offset) instead of `stack[-3]`
+ * directly: if non-NULL, forwards it plus `stack[-2]`/`stack[-1]` to
+ * SetAnimChannelNodeFlag.
  */
-void MaybeForwardTableIndexedPointerAndTwoValues1(ActorEventRecord *record, void *stack) {
+void OpForwardTableIndexedPointerAndTwoValues1(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
     void **arr = (void **) lbl_8029C0A8;
     void *a = arr[listI[-3] + 7];
@@ -146,10 +149,13 @@ void OpSetLevelDataField0x85F8(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80027464
  * @note Size: 0x16C
+ * @note Match: 100%
  *
- * Entry 270 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. Indexes into lbl_8016902C (a large raw table,
+ * Reached only through g_actorEventOpcodeTable, entry 270 of the
+ * 508-entry dispatch table (.data:0x80166C58, see
+ * game/ActorEventRecord.h; no direct `bl` callers found anywhere else
+ * in the project) - confirmed via ground-truth disasm. Indexes into
+ * lbl_8016902C (a large raw table,
  * stride 0xE bytes per `stack[-2]` entry) at `+stack[-1]*2+2` for an s16
  * value. If non-negative, picks a UI sound id from g_levelData's own
  * +0x77B byte counter (0/1/2/other -> 0x133/0x134/0x135/0x136);
@@ -163,7 +169,7 @@ void OpSetLevelDataField0x85F8(ActorEventRecord *dest, void *stackRaw) {
  * +1/+0 bytes: resets g_levelData->0x77B to 0, or increments it
  * (capped at 3).
  */
-void MaybeUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *stack) {
+void OpUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
     u8 *entry = lbl_8016902C + listI[-2] * 0xE;
     s16 *row = (s16 *) entry;

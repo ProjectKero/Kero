@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void MaybeInitOwnerHandleAndForwardResolvedOffset(ActorEventRecord *record, void *stack);
+void OpInitOwnerHandleAndForwardResolvedOffset(ActorEventRecord *record, void *stack);
 
 #endif
