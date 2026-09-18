@@ -12,6 +12,7 @@
 #include "game/fn_8004BEE4.h"
 #include "game/CompareConfigStateWords.h"
 #include "game/SpawnActorMarker.h"
+#include "game/fn_80022108.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -36,11 +37,6 @@
  * FP registers as whatever was already live, not a fresh 0.0f load). */
 extern s32 FindNearestNodeAndStoreResult(s32 courseId, void *dst, f32 *out, f32 arg4, f32 arg5);
 extern void fn_8012B7E4(void *ctx, s32 flag, s16 *idxOut, f32 *posOut, s32 arg4);
-/* Not yet decompiled (still an auto blob) - real 6-arg call shape
- * (4 GPR-class args + 2 float args) confirmed via this function's own
- * case 9 call site: no other project-wide caller exists yet to
- * cross-check the guess. */
-extern void fn_80022108(void *ctx, s32 arg1, void *dst, const f32 *nrCoef, f32 arg4, f32 arg5);
 extern void fn_80134C74(s32 poolBase, s32 idx, void *arg1, s32 code);
 
 extern void *g_currentSaveSlot;
@@ -410,7 +406,7 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
                 M2C_FIELD(dst, f32 *, 0x24) = dxN;
                 M2C_FIELD(dst, f32 *, 0x28) = (f32) lbl_8029D4B4;
                 M2C_FIELD(dst, f32 *, 0x2C) = dzN;
-                fn_80022108(actor, 0, dst, &kRsqrtNRCoeffs, M2C_FIELD(st, f32 *, 0x20), M2C_FIELD(st, f32 *, 0x24));
+                fn_80022108(actor, 0, M2C_FIELD(st, f32 *, 0x20), M2C_FIELD(st, f32 *, 0x24));
                 M2C_FIELD(st, u8 *, 5) = 0U;
                 {
                     u16 count = M2C_FIELD(g_currentSaveSlot, u16 *, 0x90);

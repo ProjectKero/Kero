@@ -20,6 +20,7 @@
 #include "game/ActorManager.h"
 #include "game/MaybeAppendActorHistoryEntry.h"
 #include "game/MotionTrailBuffer.h"
+#include "game/fn_80022108.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -53,9 +54,6 @@ extern void *fn_8002F588(void *ctx);
  * the 3rd argument's register is unconfirmed/possibly dead there,
  * passed as NULL (known non-byte-exact residual). */
 /* real 2-arg signature confirmed via ground-truth disasm at this call site (game/FloatSplitUtil.c) - x is fn_80141044()'s own return value, passed through implicitly (f1 never reloaded between the two `bl`s) */
-/* Not yet decompiled (still an auto blob) - real 4-arg call shape
- * confirmed at this function's own case-6 call site. */
-extern void fn_80022108(void *ctx, s32 a, f32 b, f32 c);
 
 extern void *g_levelData;
 extern MotionTrailBuffer g_motionTrailBuffer;

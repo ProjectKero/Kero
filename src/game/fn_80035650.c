@@ -11,6 +11,7 @@
 #include "game/fn_80036A24.h"
 #include "game/fn_80036C98.h"
 #include "game/fn_801409B0.h"
+#include "game/fn_80022108.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -20,7 +21,6 @@
 
 extern const f32 kRsqrtNRCoeffs; /* real {3.0f, 0.5f} pair, see game/Vec3NormalizeH.c */
 
-extern void fn_80022108(void *ctx, s32 flag, f32 arg2, f32 arg3); /* see game/fn_8004ADBC.c for its own, larger-arity guess of this same not-yet-decompiled function */
 extern void fn_8002F588(void *arg0); /* real 1-arg signature, game/ReleaseActorPoolNode.c (True 100%) - this
                                          file's own m2c guess kept a spurious 2nd arg from a field still
                                          register-resident right before both call sites, same bug class as
@@ -89,10 +89,13 @@ static inline f32 RefineSqrt3(f32 xArg) {
  * likely animation/motion-blend and marker-callback helpers going by
  * their established call shapes elsewhere in the project; fn_80022108's
  * real arity is confirmed here as 4 args (ptr, s32, f32, f32) via all 4
- * of its call sites in this function, conflicting with game/
- * fn_8004ADBC.c's own larger guess for the same still-undecompiled
- * callee - left as an unresolved cross-file ambiguity, same class as
- * FindNearestNodeAndStoreResult's already-documented one there. 3 call sites (one each for
+ * of its call sites in this function - see include/game/fn_80022108.h
+ * (RESOLVED 2026-09-18: game/fn_8004ADBC.c's own case-9 call site had a
+ * genuine m2c bug, not a real per-call-site 6-arg variant - its extra
+ * `dst`/`&kRsqrtNRCoeffs` args were stale live registers from an
+ * unrelated preceding computation, confirmed via disasm at that call
+ * site; fixed and consolidated onto this file's own 4-arg shape via a
+ * shared header). 3 call sites (one each for
  * fn_80022108 and MaybeInvokeMarkerCallbackB, plus - found 2026-09-10 via
  * tools/scan_scattered_externs.py - all 3 real MTRandom() calls) had
  * extra bogus arguments in m2c's raw output (stale live registers from
