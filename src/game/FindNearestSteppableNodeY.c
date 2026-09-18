@@ -55,32 +55,19 @@ static f32 PsAbs(register f32 x) {
  * what an m2c-inferred 4-argument signature would guess - a live instance
  * of the "dead-first-register K&R shape" pattern.
  *
- * NonMatching, but improved 48.2% -> 88.5% fuzzy this session via 3 register-
- * tiebreak fixes on top of the dead-param signature fix above: (1) every
- * abs() is a real `PsAbs` (`ps_abs`) call, not a ternary - MWCC's `__fabsf`
- * intrinsic compiles to scalar `fabs`, not `ps_abs`, same known gap as
- * game/MaybeDrawActorMarkerGeometry.c; (2) each sign test reads the
- * float's raw bit pattern as `s32` (`*(s32 *) &x < 0`) instead of a
- * floating `>= 0.0f` compare - retail uses a plain integer `cmpwi`, not
- * `fcmpo`, to test sign; (3) `qMax`/`qMin` locals declared in that order
- * (not `qMin`/`qMax`) to match retail's real stack layout (qMin at the
- * LOWER address despite `qMax` textually first in the declaration).
- * UPDATED 2026-09-10: fn_8012C5C4 (QueryCollisionTreeRange's own
- * dependency) is now TRUE 100%, so rawdiffed this function for the first
- * time - found and fixed a real bug: the result-list walk used
- * `node->next` (+0x4, the TREE's own sibling link) instead of
- * `node->resultNext` (+0x1c, the distinct result-list splice link
- * QueryCollisionTreeRange.c actually threads - see
- * include/game/CollisionNode.h's own field comments, which already
- * documented this distinction even though the code here didn't use it).
+ * NonMatching, 103 real diffs. Every abs() is a real `PsAbs` (`ps_abs`)
+ * call, not a ternary - MWCC's `__fabsf` intrinsic compiles to scalar
+ * `fabs`, not `ps_abs`. Each sign test reads the float's raw bit
+ * pattern as `s32` (`*(s32 *) &x < 0`) instead of a floating `>= 0.0f`
+ * compare - retail uses a plain integer `cmpwi`, not `fcmpo`. `qMax`/
+ * `qMin` locals are declared in that order (not `qMin`/`qMax`) to
+ * match retail's real stack layout (qMin at the LOWER address despite
+ * `qMax` textually first) - don't reorder them.
+ *
  * QueryCollisionTreeRange itself is still not byte-matched (own
  * register-scheduling residual, see that file's comment), so this
- * function's remaining ~100 real diffs are downstream of that, not
- * independently chased. Real logic and control flow confirmed correct
- * via full instruction cross-check against ground-truth disasm (also
- * cross-checked via m2c against the real target .s), including the exact
- * same-sign/opposite-sign branch structure and the always-true dead
- * branch.
+ * function's remaining diffs are downstream of that, not independently
+ * chased.
  */
 s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outNode, f32 radius) {
     f32 *pos = (f32 *) arg1;
