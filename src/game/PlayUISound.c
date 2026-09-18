@@ -11,7 +11,7 @@
  * its own real name - MaybePlayUISound's 1-arg `s32 soundId` signature
  * is already confirmed project-wide via its many callers
  * (game/MainMenuState.c, game/OptionsMenu.c, game/TitleScreenState.c,
- * game/MaybeForwardActorInitValue12.c, game/ActorEventHandlerCluster_80026F00.c's
+ * game/OpForwardActorInitValue12.c, game/ActorEventHandlerCluster_80026F00.c's
  * OpPlayUISoundAndRouteLanguageIndexedSoundSource). Thunk_800CD3C8's own
  * first parameter is therefore confirmed s32-wide - no clrlwi/extsb
  * truncation happens here at the call site, unlike what a genuine u16

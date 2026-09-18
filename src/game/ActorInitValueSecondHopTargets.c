@@ -27,7 +27,7 @@ extern void Thunk_800CD5B4(s32 arg0);
  *    own comment).
  *  - Thunk_800CBDB4 is called by game/MaybeForwardActorInitValue36.c's
  *    MaybeForwardActorInitValue36, explicitly documented there as
- *    "byte-for-byte identical shape to MaybeForwardActorInitValue... [the]
+ *    "byte-for-byte identical shape to OpForwardActorInitValue... [the]
  *    same per-actor-type dispatch table".
  * The other 2 (fn_800CBD58, Thunk_800CBD8C) have no independently-landed
  * caller yet, but sit contiguously between the 2 confirmed ones in retail's

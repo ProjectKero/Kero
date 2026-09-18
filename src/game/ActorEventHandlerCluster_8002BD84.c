@@ -11,7 +11,7 @@
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Forwards to MaybeDecrementActorCounterByte0x1D_5 (game/ActorCounterByte0x1D_5.c, formerly fn_80059068) (same shape as MaybeForwardActorInitValue,
+ * Forwards to MaybeDecrementActorCounterByte0x1D_5 (game/ActorCounterByte0x1D_5.c, formerly fn_80059068) (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
@@ -24,7 +24,7 @@ void MaybeForwardActorInitValue23(s32 unused, void *ctx) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Forwards to MaybeIncrementActorCounterByte0x1D_5 (game/ActorCounterByte0x1D_5.c, formerly fn_8005907C) (same shape as MaybeForwardActorInitValue,
+ * Forwards to MaybeIncrementActorCounterByte0x1D_5 (game/ActorCounterByte0x1D_5.c, formerly fn_8005907C) (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */

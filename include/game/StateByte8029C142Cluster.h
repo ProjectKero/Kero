@@ -17,7 +17,7 @@ void fn_80094BD8(s32 arg0);
  * global (`lbl_8029C148 = arg0`), which truncates identically via
  * `stb` no matter how wide the incoming parameter is declared - so
  * widening it lets the real caller (game/
- * ActorEventHandlerCluster_80029FFC.c's MaybeForwardActorInitValue4,
+ * ActorEventHandlerCluster_80029FFC.c's OpForwardActorInitValue4,
  * which forwards a raw un-narrowed argSlot word) use this header
  * directly. Verified 100% fuzzy-matched on both this function and its
  * caller after this change. */

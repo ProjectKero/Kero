@@ -10,7 +10,7 @@ extern f32 g_menuCursorScaleMin; /* shared "dimmed" animation target */
 extern f32 g_menuHighlightScaleSpeed; /* shared highlight-scale animation speed multiplier, CONFIRMED = 2.0 via direct DOL byte read (see game/OptionsMenu.c's own identical use) */
 
 /* MaybePlayUISound's real 1-arg signature (a sound-id-keyed UI SFX trigger) is
- * already confirmed elsewhere in the project (game/MaybeForwardActorInitValue12.c,
+ * already confirmed elsewhere in the project (game/OpForwardActorInitValue12.c,
  * also used identically by game/OptionsMenu.c). */
 
 /**

@@ -640,11 +640,11 @@ void OpForwardTwoValues5(ActorEventRecord *dest, s32 *stack) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Forwards to MaybePlayUISound (same shape as MaybeForwardActorInitValue,
+ * Forwards to MaybePlayUISound (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void MaybeForwardActorInitValue12(s32 unused, void *ctx) {
+void OpForwardActorInitValue12(s32 unused, void *ctx) {
     MaybePlayUISound(*(s32 *) ((u8 *) ctx - 4));
 }
 
@@ -653,7 +653,7 @@ void MaybeForwardActorInitValue12(s32 unused, void *ctx) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Forwards to Thunk_800CBDB4 (same shape as MaybeForwardActorInitValue,
+ * Forwards to Thunk_800CBDB4 (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */

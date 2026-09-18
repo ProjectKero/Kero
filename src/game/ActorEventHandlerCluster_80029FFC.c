@@ -311,11 +311,11 @@ void OpForwardAmbientSoundChannelIfEnabled(void *owner, void *stack) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Forwards to fn_80094BF4 (same shape as MaybeForwardActorInitValue,
+ * Forwards to fn_80094BF4 (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void MaybeForwardActorInitValue4(s32 unused, void *ctx) {
+void OpForwardActorInitValue4(s32 unused, void *ctx) {
     fn_80094BF4(*(s32 *) ((u8 *) ctx - 4));
 }
 

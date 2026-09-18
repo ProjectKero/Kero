@@ -32,11 +32,11 @@ void MaybeForwardMessageChannelIsNine(ActorEventRecord *dest) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Forwards to fn_80043D68 (same shape as MaybeForwardActorInitValue,
+ * Forwards to fn_80043D68 (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void MaybeForwardActorInitValue3(s32 unused, void *ctx) {
+void OpForwardActorInitValue3(s32 unused, void *ctx) {
     fn_80043D68(*(s32 *) ((u8 *) ctx - 4));
 }
 

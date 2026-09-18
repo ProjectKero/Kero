@@ -8498,8 +8498,8 @@ struct {
    line 219 as `CreateTextWindow(arg0, GetLanguage(), ...)`, so
    `fn_80043D68`'s own parameter IS the entries[] index). `fn_80043D68`
    itself is reached from exactly one place:
-   game/ActorEventHandlerCluster_80027300.c's `MaybeForwardActorInitValue3`
-   (0x8002731C, `void MaybeForwardActorInitValue3(s32 unused, void *ctx) {
+   game/ActorEventHandlerCluster_80027300.c's `OpForwardActorInitValue3`
+   (0x8002731C, `void OpForwardActorInitValue3(s32 unused, void *ctx) {
    fn_80043D68(*(s32 *) ((u8 *) ctx - 4)); }`), itself only reachable
    through the project-wide 508-entry `g_actorEventOpcodeTable` dispatch
    table (see kero_update_actor_event_records_dispatcher /

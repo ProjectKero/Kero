@@ -104,7 +104,7 @@ extern f32 lbl_8029CFEC;
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Forwards to MaybeDecrementActorCounterByte0x32 (game/ActorCounterByte0x32.c, formerly fn_80037A9C) (same shape as MaybeForwardActorInitValue,
+ * Forwards to MaybeDecrementActorCounterByte0x32 (game/ActorCounterByte0x32.c, formerly fn_80037A9C) (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
@@ -117,7 +117,7 @@ void MaybeForwardActorInitValue29(s32 unused, void *ctx) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Forwards to MaybeIncrementActorCounterByte0x32 (game/ActorCounterByte0x32.c, formerly fn_80037AB0) (same shape as MaybeForwardActorInitValue,
+ * Forwards to MaybeIncrementActorCounterByte0x32 (game/ActorCounterByte0x32.c, formerly fn_80037AB0) (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
@@ -198,7 +198,7 @@ void OpSetChannelShortField0xC(ActorEventRecord *dest, s32 *stack) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Forwards to Thunk_8002F4A4 (same shape as MaybeForwardActorInitValue,
+ * Forwards to Thunk_8002F4A4 (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
@@ -274,7 +274,7 @@ void OpForwardIntShortFieldFloatAndInt1(ActorEventRecord *record, void *stack) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Forwards to MaybeReleaseActorPoolNode (same shape as MaybeForwardActorInitValue,
+ * Forwards to MaybeReleaseActorPoolNode (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */

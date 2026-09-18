@@ -200,18 +200,18 @@ extern void MaybeForwardActorExtraDataPtrEvent(ActorEventRecord *record, void *s
 extern void MaybeForwardActorField0x16(ActorEventRecord *record, void *stack);
 extern void MaybeForwardActorField0x17(ActorEventRecord *record, void *stack);
 extern void MaybeForwardActorField0x1ABits(ActorEventRecord *record, void *stack);
-extern void MaybeForwardActorInitValue(ActorEventRecord *record, void *stack);
-extern void MaybeForwardActorInitValue10(ActorEventRecord *record, void *stack);
-extern void MaybeForwardActorInitValue11(ActorEventRecord *record, void *stack);
-extern void MaybeForwardActorInitValue12(ActorEventRecord *record, void *stack);
-extern void MaybeForwardActorInitValue13(ActorEventRecord *record, void *stack);
-extern void MaybeForwardActorInitValue14(ActorEventRecord *record, void *stack);
-extern void MaybeForwardActorInitValue15(ActorEventRecord *record, void *stack);
-extern void MaybeForwardActorInitValue16(ActorEventRecord *record, void *stack);
-extern void MaybeForwardActorInitValue17(ActorEventRecord *record, void *stack);
-extern void MaybeForwardActorInitValue18(ActorEventRecord *record, void *stack);
-extern void MaybeForwardActorInitValue19(ActorEventRecord *record, void *stack);
-extern void MaybeForwardActorInitValue2(ActorEventRecord *record, void *stack);
+extern void OpForwardActorInitValue(ActorEventRecord *record, void *stack);
+extern void OpForwardActorInitValue10(ActorEventRecord *record, void *stack);
+extern void OpForwardActorInitValue11(ActorEventRecord *record, void *stack);
+extern void OpForwardActorInitValue12(ActorEventRecord *record, void *stack);
+extern void OpForwardActorInitValue13(ActorEventRecord *record, void *stack);
+extern void OpForwardActorInitValue14(ActorEventRecord *record, void *stack);
+extern void OpForwardActorInitValue15(ActorEventRecord *record, void *stack);
+extern void OpForwardActorInitValue16(ActorEventRecord *record, void *stack);
+extern void OpForwardActorInitValue17(ActorEventRecord *record, void *stack);
+extern void OpForwardActorInitValue18(ActorEventRecord *record, void *stack);
+extern void OpForwardActorInitValue19(ActorEventRecord *record, void *stack);
+extern void OpForwardActorInitValue2(ActorEventRecord *record, void *stack);
 extern void MaybeForwardActorInitValue20(ActorEventRecord *record, void *stack);
 extern void MaybeForwardActorInitValue21(ActorEventRecord *record, void *stack);
 extern void MaybeForwardActorInitValue22(ActorEventRecord *record, void *stack);
@@ -222,7 +222,7 @@ extern void MaybeForwardActorInitValue26(ActorEventRecord *record, void *stack);
 extern void MaybeForwardActorInitValue27(ActorEventRecord *record, void *stack);
 extern void MaybeForwardActorInitValue28(ActorEventRecord *record, void *stack);
 extern void MaybeForwardActorInitValue29(ActorEventRecord *record, void *stack);
-extern void MaybeForwardActorInitValue3(ActorEventRecord *record, void *stack);
+extern void OpForwardActorInitValue3(ActorEventRecord *record, void *stack);
 extern void MaybeForwardActorInitValue30(ActorEventRecord *record, void *stack);
 extern void MaybeForwardActorInitValue31(ActorEventRecord *record, void *stack);
 extern void MaybeForwardActorInitValue32(ActorEventRecord *record, void *stack);
@@ -232,12 +232,12 @@ extern void MaybeForwardActorInitValue35(ActorEventRecord *record, void *stack);
 extern void MaybeForwardActorInitValue36(ActorEventRecord *record, void *stack);
 extern void MaybeForwardActorInitValue37(ActorEventRecord *record, void *stack);
 extern void MaybeForwardActorInitValue38(ActorEventRecord *record, void *stack);
-extern void MaybeForwardActorInitValue4(ActorEventRecord *record, void *stack);
-extern void MaybeForwardActorInitValue5(ActorEventRecord *record, void *stack);
-extern void MaybeForwardActorInitValue6(ActorEventRecord *record, void *stack);
-extern void MaybeForwardActorInitValue7(ActorEventRecord *record, void *stack);
-extern void MaybeForwardActorInitValue8(ActorEventRecord *record, void *stack);
-extern void MaybeForwardActorInitValue9(ActorEventRecord *record, void *stack);
+extern void OpForwardActorInitValue4(ActorEventRecord *record, void *stack);
+extern void OpForwardActorInitValue5(ActorEventRecord *record, void *stack);
+extern void OpForwardActorInitValue6(ActorEventRecord *record, void *stack);
+extern void OpForwardActorInitValue7(ActorEventRecord *record, void *stack);
+extern void OpForwardActorInitValue8(ActorEventRecord *record, void *stack);
+extern void OpForwardActorInitValue9(ActorEventRecord *record, void *stack);
 extern void MaybeForwardActorPoolValue(ActorEventRecord *record, void *stack);
 extern void MaybeForwardAllocActor(ActorEventRecord *record, void *stack);
 extern void MaybeForwardArraySlotField0x94(ActorEventRecord *record, void *stack);
@@ -665,10 +665,10 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardTwoValues3, /* 121 */
     MaybeCopyActorSubStateField0x14, /* 122 */
     MaybeForwardActorExtraDataAngle0x14FromDegrees, /* 123 */
-    MaybeForwardActorInitValue18, /* 124 */
-    MaybeForwardActorInitValue17, /* 125 */
-    MaybeForwardActorInitValue16, /* 126 */
-    MaybeForwardActorInitValue15, /* 127 */
+    OpForwardActorInitValue18, /* 124 */
+    OpForwardActorInitValue17, /* 125 */
+    OpForwardActorInitValue16, /* 126 */
+    OpForwardActorInitValue15, /* 127 */
     OpCopyArgsAndInvokeHandler, /* 128 */
     OpConfigurePadRepeatOrClear, /* 129 */
     OpBuildCenteredResolvedArrayDisplayObject, /* 130 */
@@ -679,14 +679,14 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     MaybeForwardTableIndexedPointerAndTwoValues1, /* 135 */
     OpRequestGameStateTransition, /* 136 */
     MaybeForwardActorInitValue20, /* 137 */
-    MaybeForwardActorInitValue19, /* 138 */
+    OpForwardActorInitValue19, /* 138 */
     Thunk_8002770C, /* 139 */
     OpAllocTaskAndApplySpawnTemplate, /* 140 */
     OpGetResolvedOffsetArrayElementPlusOne, /* 141 */
     MaybeForwardPoolFieldToReleaseNodeChain, /* 142 */
     MaybeForwardSpawnParams5, /* 143 */
-    MaybeForwardActorInitValue14, /* 144 */
-    MaybeForwardActorInitValue13, /* 145 */
+    OpForwardActorInitValue14, /* 144 */
+    OpForwardActorInitValue13, /* 145 */
     Thunk_8002B5E8, /* 146 */
     OpForwardIntVec3Float3, /* 147 */
     OpForwardTwoValues4, /* 148 */
@@ -699,7 +699,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardConditionalCall4, /* 155 */
     Nop_8013615C, /* 156 */
     MaybeForwardActorInitValue36, /* 157 */
-    MaybeForwardActorInitValue12, /* 158 */
+    OpForwardActorInitValue12, /* 158 */
     OpForwardTwoValues5, /* 159 */
     OpForwardTwoValues6, /* 160 */
     MaybeForwardSoundParams7, /* 161 */
@@ -825,7 +825,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     MaybeForwardValueToDestField0x10_6, /* 281 */
     OpForwardTwoValues19, /* 282 */
     MaybeForwardValueToDestField0x10_7, /* 283 */
-    MaybeForwardActorInitValue11, /* 284 */
+    OpForwardActorInitValue11, /* 284 */
     MaybeForwardValueToDestField0x10_8, /* 285 */
     OpForwardTwoValues20, /* 286 */
     MaybeRequestSoundTestTransition, /* 287 */
@@ -840,9 +840,9 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardFloatEvent1, /* 296 */
     OpForwardIntEvent2, /* 297 */
     OpForwardIntEvent1, /* 298 */
-    MaybeForwardActorInitValue9, /* 299 */
+    OpForwardActorInitValue9, /* 299 */
     OpForwardTwoValues22, /* 300 */
-    MaybeForwardActorInitValue8, /* 301 */
+    OpForwardActorInitValue8, /* 301 */
     MaybeForwardValueToDestField0x10_9, /* 302 */
     MaybeForwardValueToDestField0x10_10, /* 303 */
     OpRecordLevelTransitionValueSlot, /* 304 */
@@ -906,7 +906,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     Nop_8013615C, /* 362 */
     MaybeForwardActorManagerFieldValueAndVec3_1, /* 363 */
     OpGetActorManagerElementField0x70Component, /* 364 */
-    MaybeForwardActorInitValue3, /* 365 */
+    OpForwardActorInitValue3, /* 365 */
     OpForwardValueFloatAndTwoValues1, /* 366 */
     MaybeForwardParams3_6, /* 367 */
     OpForwardValueAndFloat1, /* 368 */
@@ -933,7 +933,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     MaybeConfigureRenderSlotFromCtx, /* 389 */
     OpForwardActorExtraDataFloatField0x78, /* 390 */
     MaybeForwardSoundParams5, /* 391 */
-    MaybeForwardActorInitValue6, /* 392 */
+    OpForwardActorInitValue6, /* 392 */
     MaybeForwardActorInitValue35, /* 393 */
     OpForwardIntFloatWithZeros1, /* 394 */
     MaybeForwardSoundParams6, /* 395 */
@@ -957,7 +957,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     MaybeForwardValueToDestField0x10_16, /* 413 */
     OpForwardValueAndRouteResolvedSoundSource, /* 414 */
     MaybeForwardValueToDestField0x10_17, /* 415 */
-    MaybeForwardActorInitValue2, /* 416 */
+    OpForwardActorInitValue2, /* 416 */
     MaybeForwardLevelTransitionFlagBits0x96, /* 417 */
     OpSetActorResultFromGameStateThunk, /* 418 */
     MaybeForwardSpawnParams8, /* 419 */
@@ -988,7 +988,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     MaybeSetGlobalStateFlagByte, /* 444 */
     OpForwardConditionalCall3, /* 445 */
     OpTrySpendClampedCounterField0x13D8, /* 446 */
-    MaybeForwardActorInitValue, /* 447 */
+    OpForwardActorInitValue, /* 447 */
     RequestBottleCapTransition, /* 448 */
     OpOrChainElementFieldAlt, /* 449 */
     OpOrChainElementField, /* 450 */
@@ -1003,11 +1003,11 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpStartChampionOrStrokePlayPreset, /* 459 */
     MaybeForwardStartNewGameSetup, /* 460 */
     MaybeForwardUnlockByte0x156, /* 461 */
-    MaybeForwardActorInitValue5, /* 462 */
+    OpForwardActorInitValue5, /* 462 */
     MaybeForwardValueToDestField0x10_21, /* 463 */
     MaybeForwardValueToDestField0x10_20, /* 464 */
     MaybeStoreEventStateByte, /* 465 */
-    MaybeForwardActorInitValue10, /* 466 */
+    OpForwardActorInitValue10, /* 466 */
     OpResetCounterByte0x141, /* 467 */
     OpIncrementCounterByte0x141, /* 468 */
     OpForwardCounterByte0x141, /* 469 */
@@ -1021,7 +1021,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpSetLevelTransitionByte, /* 477 */
     MaybeForwardActorField0x16, /* 478 */
     MaybeForwardActorField0x17, /* 479 */
-    MaybeForwardActorInitValue4, /* 480 */
+    OpForwardActorInitValue4, /* 480 */
     OpForwardAmbientSoundChannelIfEnabled, /* 481 */
     OpSelectLevelTransitionCandidates, /* 482 */
     OpReadSoundEngineField, /* 483 */
@@ -1032,7 +1032,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     MaybeApplyUnlockMask, /* 488 */
     MaybeGetSoundEngineField, /* 489 */
     MaybeShiftMessageChannelHistory, /* 490 */
-    MaybeForwardActorInitValue7, /* 491 */
+    OpForwardActorInitValue7, /* 491 */
     MaybeForwardMessageChannelIsNine, /* 492 */
     MaybeSetLevelDataFloatField0x8600, /* 493 */
     OpForwardTwoValues35, /* 494 */

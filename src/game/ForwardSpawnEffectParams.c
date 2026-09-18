@@ -11,7 +11,7 @@
  * stack-relative request block ending at `end` (r4; an s32 at -0x14,
  * then 4 f32s at -0x10/-0xC/-8/-4) and forwards them to fn_80058320 -
  * same shape as MaybeForwardSpawnParams (game/ForwardSpawnParams.c)
- * and MaybeForwardActorInitValue's cluster. No direct bl callers
+ * and OpForwardActorInitValue's cluster. No direct bl callers
  * found - likely function-pointer-table referenced. fn_80058320 not
  * yet identified.
  */

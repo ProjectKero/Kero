@@ -22,7 +22,7 @@ void OpForwardIntFloatWithZeros1(ActorEventRecord *dest, s32 *stack) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
+ * Byte-for-byte identical shape to OpForwardActorInitValue
  * (game/ForwardActorInitValue.c), forwarding to Nop_80087868 instead
  * (a real forwarded argument, not a signature mismatch).
  */
@@ -36,11 +36,11 @@ void MaybeForwardActorInitValue35(s32 unused, void *ctx) {
  * @note Match: 100%
  *
  * Forwards to MaybeSetActorExtraDataByteFlag0x10 (same shape as
- * MaybeForwardActorInitValue, game/ForwardActorInitValue.c). Reached
+ * OpForwardActorInitValue, game/ForwardActorInitValue.c). Reached
  * through the g_actorEventOpcodeTable dispatch table (0x80166C58, 508
  * entries).
  */
-void MaybeForwardActorInitValue6(s32 unused, void *ctx) {
+void OpForwardActorInitValue6(s32 unused, void *ctx) {
     MaybeSetActorExtraDataByteFlag0x10((void *) *(s32 *) ((u8 *) ctx - 4));
 }
 

@@ -12,6 +12,6 @@
  * r3, only reads r4. Reached only through the per-actor-type
  * function-pointer table at g_actorEventOpcodeTable (508 entries).
  */
-void MaybeForwardActorInitValue(s32 unused, void *ctx) {
+void OpForwardActorInitValue(s32 unused, void *ctx) {
     fn_8006FC38(*(s32 *) ((u8 *) ctx - 4));
 }

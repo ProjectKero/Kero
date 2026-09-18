@@ -96,10 +96,10 @@ void MaybeSetGlobalStateFlagByte(s32 unused, u8 *end) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Forwards to ShiftAndStoreHistoryByte (same shape as MaybeForwardActorInitValue,
+ * Forwards to ShiftAndStoreHistoryByte (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void MaybeForwardActorInitValue2(s32 unused, void *ctx) {
+void OpForwardActorInitValue2(s32 unused, void *ctx) {
     ShiftAndStoreHistoryByte(*(s32 *) ((u8 *) ctx - 4));
 }

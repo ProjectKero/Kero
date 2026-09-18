@@ -9,7 +9,7 @@
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Forwards to fn_8008699C (same shape as MaybeForwardActorInitValue,
+ * Forwards to fn_8008699C (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */

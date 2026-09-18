@@ -58,7 +58,7 @@ void Nop_80087868(s32 arg) {
  * Sets a byte at the actor's own extra-data buffer
  * (*(void**)((u8*)actor+0x74)) +0x10 to 1 - retail-contiguous with
  * Nop_80087868 above but otherwise unrelated to it. Confirmed sole
- * caller is MaybeForwardActorInitValue6
+ * caller is OpForwardActorInitValue6
  * (game/ActorEventHandlerCluster_8002A730.c), one of the
  * per-actor-type dispatch table's forwarding wrappers.
  */

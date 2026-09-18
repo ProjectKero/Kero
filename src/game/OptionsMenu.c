@@ -14,7 +14,7 @@ extern f32 g_menuCursorScaleMin;   /* shared "dimmed" animation target */
 extern f32 g_menuHighlightScaleSpeed; /* shared highlight-scale animation speed multiplier - CONFIRMED = 2.0 via direct DOL byte read at .sdata2:0x8029CC00 (struct.unpack('>f', ...) on build/orig_main.dol), and the 2nd call site (game/MainMenuState.c) uses it identically (step = elapsedSeconds * this)) */
 
 /* MaybePlayUISound's real 1-arg signature (a sound-id-keyed UI SFX trigger) is
- * already confirmed elsewhere in the project (game/MaybeForwardActorInitValue12.c).
+ * already confirmed elsewhere in the project (game/OpForwardActorInitValue12.c).
  * MaybeSetSeVolume/MaybeSetBgmVolume (per-value SE/BGM volume setters, matching this
  * function's own bgmVolume/seVolume row handlers) and Thunk_800CC608 (a
  * stereo/mono mode setter) are not yet independently landed - declared

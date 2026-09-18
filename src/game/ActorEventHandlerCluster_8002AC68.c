@@ -29,12 +29,12 @@ void MaybeForwardValueToDestField0x10_9(ActorEventRecord *dest, s32 *stack) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Byte-for-byte identical shape to MaybeForwardActorInitValue
+ * Byte-for-byte identical shape to OpForwardActorInitValue
  * (game/ForwardActorInitValue.c), forwarding to
  * ResetConfigStateByte2 instead - which takes no real argument,
  * so this just discards its own forwarded value.
  */
-void MaybeForwardActorInitValue8(s32 unused, void *ctx) {
+void OpForwardActorInitValue8(s32 unused, void *ctx) {
     ResetConfigStateByte2(*(s32 *) ((u8 *) ctx - 4));
 }
 
@@ -59,11 +59,11 @@ void OpForwardTwoValues22(ActorEventRecord *dest, s32 *stack) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Forwards to fn_8006E37C (same shape as MaybeForwardActorInitValue,
+ * Forwards to fn_8006E37C (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void MaybeForwardActorInitValue9(s32 unused, void *ctx) {
+void OpForwardActorInitValue9(s32 unused, void *ctx) {
     fn_8006E37C(*(s32 *) ((u8 *) ctx - 4));
 }
 
