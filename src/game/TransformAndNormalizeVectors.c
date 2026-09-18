@@ -34,24 +34,18 @@ extern const f32 kRsqrtNRCoeffs;
  * NonMatching, 3/42 raw diffs: retail reuses `count`'s own GPR (r6, dead
  * after the `mtctr` consumes it) to hold `pNRCoef`'s address, materialized
  * right after `mtctr`; this compile allocates a fresh register (r7)
- * instead, materialized one instruction earlier. Tried reordering the
- * `pNRCoef`/`ps_*` register-variable declarations and folding `count`
- * itself into `pNRCoef` via a same-size cast (both regressed or had no
- * effect) - MWCC's decompiler-permuter can't be used here (its C parser
- * doesn't understand this project's inline-asm `ASM { ... }` block
- * syntax, hard errors on it). RE-TRIED 2026-09-04: moving the address
- * materialization itself into the `ASM` block as an explicit
- * instruction right after `mtctr` (`li pNRCoef, kRsqrtNRCoeffs@sda21` and
- * also `addi pNRCoef, r13, kRsqrtNRCoeffs@sda21`) - both are flatly
- * rejected by MWCC's inline assembler ("illegal object reference in
- * constant expression"); unlike memory-operand positions (`0(pNRCoef)`),
- * an external symbol's `@sda21` relocation is only ever accepted by
- * this compiler as part of ordinary C-level codegen (a `register f32 *`
+ * instead, materialized one instruction earlier. MWCC's decompiler-
+ * permuter can't be used here (its C parser doesn't understand this
+ * project's inline-asm `ASM { ... }` block syntax, hard errors on it).
+ * Materializing the address itself inside the `ASM` block (`li`/`addi
+ * pNRCoef, ..., kRsqrtNRCoeffs@sda21`) is rejected by MWCC's inline
+ * assembler ("illegal object reference in constant expression") - an
+ * external symbol's `@sda21` relocation is only ever accepted by this
+ * compiler as part of ordinary C-level codegen (a `register f32 *`
  * initializer, as used here), never as literal text inside an `ASM{}`
- * block - confirmed no working syntax exists anywhere else in this
- * project either (project-wide grep for `@sda21` inside an asm block
- * found zero examples). Logic/values fully correct otherwise (confirmed
- * via full instruction diff). Not chased further.
+ * block; confirmed no working syntax exists anywhere else in this
+ * project either. Logic/values fully correct otherwise. Not chased
+ * further.
  */
 void TransformAndNormalizeVectors(register void *mtx, register void *dst, register void *src, register s32 count) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9, ps_10, ps_11, ps_12, ps_13, ps_c;

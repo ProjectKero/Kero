@@ -43,15 +43,14 @@
  * `sizeOut != NULL` guard on that final write, kept faithfully rather than
  * simplified away.
  *
- * UPDATED 2026-09-10: 84.59% -> 95.34% fuzzy (45 -> 16/59 instruction
- * mismatches, correct 232-byte size). The `|`-chained byte combine
- * compiled to `rlwimi` bit-merge instructions instead of retail's real
- * `slwi`+`add` sequence - rewriting the same expression with `+` instead
- * of `|` (bitwise-OR and add are equivalent here since the shifted bytes
- * never overlap) reproduced retail's exact instruction shape. Sole
- * remaining residual: `raw`/`sizeOut` land in the opposite pair of
- * callee-saved registers (r30/r31 swapped) - a plain register-role tie,
- * not chased further.
+ * NonMatching, 95.34% fuzzy (16/59 instruction mismatches, correct
+ * 232-byte size). The little-endian byte combine is written with `+`
+ * rather than `|` - bitwise-OR and add are equivalent here since the
+ * shifted bytes never overlap, but `+` reproduces retail's real
+ * `slwi`+`add` sequence where `|` compiles to `rlwimi` bit-merge
+ * instructions instead. Sole remaining residual: `raw`/`sizeOut` land
+ * in the opposite pair of callee-saved registers (r30/r31 swapped) - a
+ * plain register-role tie, not chased further.
  */
 void *LoadDvdAssetEntry(void *tableEntry, s32 *sizeOut) {
     u8 *raw = (u8 *) OpenAndReadDvdAudioStream(tableEntry, sizeOut);
