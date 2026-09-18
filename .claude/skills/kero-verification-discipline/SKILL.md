@@ -103,19 +103,23 @@ forwarding idiom).
   This is a SEPARATE step from adding the `@note Match:` line above - a
   function can get the line added without getting collapsed, and that's
   an incomplete pass.
-- [ ] Don't doc-comment anything that's just redundant with the disasm
-  (or with the C source itself, which should mirror it structurally).
-  If a sentence just restates an assignment/call in English -
-  `"sets +0x17 to 0x13"` next to a line that already reads
-  `*(s8*)(actor+0x17) = 0x13;` - delete the sentence; reading the line
-  tells you that already. A comment earns its place only by stating
-  something NEITHER the C source NOR the disasm can show on their own:
-  real semantic intent/purpose (what this is FOR, not what it does),
-  cross-file/project-wide facts a local read can't produce, or a name
-  for something the code only expresses positionally (an offset, a
-  magic constant). Applies at any match percentage, not just 100% - a
-  NonMatching function's residual explanation should describe the GAP,
-  not re-narrate the parts that already compile fine.
+- [ ] Any function whose comment you read while touching it for ANY
+  reason - not just ones you're writing fresh - gets checked for
+  redundancy with the disasm/C source, same as the collapse-at-100%
+  bullet above: don't add new redundant sentences, AND cut existing
+  ones you notice while you're in there. "I didn't add this cruft" is
+  not compliance if you read past it and left it. If a sentence just
+  restates an assignment/call in English - `"sets +0x17 to 0x13"` next
+  to a line that already reads `*(s8*)(actor+0x17) = 0x13;` - delete
+  the sentence; reading the line tells you that already. A comment
+  earns its place only by stating something NEITHER the C source NOR
+  the disasm can show on their own: real semantic intent/purpose (what
+  this is FOR, not what it does), cross-file/project-wide facts a local
+  read can't produce, or a name for something the code only expresses
+  positionally (an offset, a magic constant). Applies at any match
+  percentage, not just 100% - a NonMatching function's residual
+  explanation should describe the current GAP, not chronicle every past
+  fix that already got the rest of it working.
 - [ ] If a function is still named `fn_XXXXXXXX` but its doc comment (or
   the `configure.py` comment you're about to write) confidently describes
   concrete behavior - not hedged with "unclear"/"unconfirmed"/"no caller
