@@ -11,8 +11,8 @@
  * then returns the new value. No decompiled `bl` caller found yet -
  * real trigger unconfirmed, but the field/shape match is solid.
  */
-u8 MaybeResetActorCounterByte0x1DToOne(void *actor) {
-    u8 *extraData = ((Actor *) actor)->extraData;
+u8 MaybeResetActorCounterByte0x1DToOne(Actor *actor) {
+    u8 *extraData = actor->extraData;
     extraData[0x1D] = 1;
     return extraData[0x1D];
 }

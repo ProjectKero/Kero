@@ -12,8 +12,8 @@
  * the actor's own extra-data +0x1E byte counter to 1, then returns
  * the new value.
  */
-u8 MaybeResetActorCounterByte0x1EToOne_2(void *actor) {
-    u8 *extraData = ((Actor *) actor)->extraData;
+u8 MaybeResetActorCounterByte0x1EToOne_2(Actor *actor) {
+    u8 *extraData = actor->extraData;
     extraData[0x1E] = 1;
     return extraData[0x1E];
 }
