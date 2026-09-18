@@ -12,7 +12,7 @@
 #include "game/PoolNodeList.h"
 #include "game/AllocAndInitAabbObject.h"
 #include "game/fn_800B2058.h"
-#include "game/fn_800A150C.h"
+#include "game/ResolveCourseHandle.h"
 #include "game/fn_800A9A04.h"
 #include "game/fn_800A9E1C.h"
 #include "game/fn_800AD1C4.h"
@@ -48,13 +48,26 @@ static inline void CopyBlob0x48(void *dst, void *src) {
  * Confirmed caller: MaybeInitPicwickState (game/PicwickState.c), passing
  * `(actorManager, g_stateAssetTable + 4, 0, 0)` - so `arg2`/`arg3` are both
  * inert at that call site (the whole `arg2`-gated node-walk block and
- * the `arg3` function-pointer call are skipped there); `arg1` is a
- * genuinely dead parameter never read by this function body at all
- * (confirmed via disasm - r4 is never touched after the prologue).
+ * the `arg3` function-pointer call are skipped there).
+ *
+ * CORRECTED 2026-09-18: a prior pass of this comment claimed `arg1` was
+ * "a genuinely dead parameter never read by this function body at all"
+ * because r4 is never touched by any instruction INSIDE this function's
+ * own body after the prologue - true, but the wrong scope: `arg1` is
+ * still live in r4 at the call to ResolveCourseHandle below, and ground-truth
+ * disasm of THAT function (now landed, see game/ResolveCourseHandle.c) confirms
+ * it takes `arg1` as its own real 2nd parameter (`tableEntry`, forwarded
+ * straight through to LoadDvdAssetEntry) - so `arg1` is genuinely used,
+ * just one call away from where the earlier pass was looking. Every real
+ * caller of THIS function passes `g_stateAssetTable + N` as `arg1`,
+ * confirming it's a DVD asset-table entry pointer, not dead data.
  *
  * Real logic, in order:
  * 1) Zeroes actorManager's own +0x14/+0x18/+0x20/+0x24 fields and calls
- *    fn_800A150C (still undecompiled).
+ *    ResolveCourseHandle(actorManager, arg1) (now landed - see game/ResolveCourseHandle.c;
+ *    the real per-course/state "resolve the raw DVD blob into
+ *    g_resolvedCourseHandle, then build every actorManager-side table
+ *    derived from it" step).
  * 2) For each of g_resolvedCourseHandle's first 3 `themeRecords` entries
  *    (0x48-byte stride) whose own `active` flag is set: resolves an object
  *    via AllocNextZeroedTableEntry(actorManager->0x58), and if found, copies the WHOLE
@@ -195,7 +208,7 @@ void fn_800AD458(ActorManager *actorManager, void *arg1, s32 arg2, s32 arg3) {
     actorManager->spawnQueueBHead = NULL;
     actorManager->field0x18 = NULL;
     actorManager->field0x14 = 0;
-    fn_800A150C();
+    ResolveCourseHandle(actorManager, arg1);
 
     for (i = 0; i < 3; i++) {
         rec = (u8 *) &g_resolvedCourseHandle.themeRecords[i];

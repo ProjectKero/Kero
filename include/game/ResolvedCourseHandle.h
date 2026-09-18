@@ -132,21 +132,85 @@ typedef struct CourseThemeRecord {
  *    richly-documented per-course spawn-template array, bounded by
  *    `courseCount` (though the storage itself holds up to 24 entries).
  *
- * pad0/pad52/pad56/pad64 are genuinely unconfirmed byte ranges - no
+ * pad20/pad38/pad52/pad56/pad64 are genuinely unconfirmed byte ranges - no
  * consuming file anywhere in the project accesses any offset inside them -
  * kept as plain byte padding rather than invented fields/names, per this
  * project's own standing rule (kero_data_structure_not_just_bytes): don't
  * guess a name/type for bytes with no confirmed access site.
+ *
+ * +0x00-0x34 (formerly all of unconfirmed `pad0`): 5 confirmed
+ * count/offset/size triples, found via game/ResolveCourseHandle.c (the real
+ * per-course/state "resolve the raw DVD blob into this struct, then build
+ * derived actorManager-side tables from it" step, invoked by the already-
+ * landed game/fn_800AD458.c). Each triple describes one variable-length
+ * trailing section of the SAME raw blob this struct's own first 0x3C0
+ * bytes are bulk-copied from (self-describing container format, same
+ * general idea as game/ParseResourceBlobAndComputeBounds.c's `blob`
+ * parameter, which shares several of the exact same helper calls -
+ * fn_8012D658/fn_8012DA44 - and per-record stride idioms):
+ *  - poolNodeInitRecord{Count,Offset,Extra}: fed straight into the still-
+ *    undecompiled fn_800A1878 (count/data-pointer/extra, plus a 4th,
+ *    unrelated bias value from actorManager->shapeTable's own +4 field)
+ *    to build actorManager->poolNodeListHead.
+ *  - shapeRecord{Count,Offset,Size}: a `u32 offsetTable[count+1]` (16-
+ *    byte aligned) followed immediately by `count` variable-length shape
+ *    records (per-record real size = offsetTable[i+1]-offsetTable[i]);
+ *    each record is appended into actorManager->shapeTable via the
+ *    already-landed AppendTableEntry8, then either zeroed at its own
+ *    +0x2A/+0x2C or (if a field0x50-derived bias is positive) has that
+ *    bias added into each of its own variable-count +0x20 sub-array
+ *    entries' +0xE u16 field - result cached at actorManager->field0x68.
+ *  - indexFixupRecord{Count,Offset}: `count` raw records, each resolved
+ *    via the still-undecompiled fn_8012D658(actorManager->field0x50,
+ *    record) into a result whose own +0x1E count gates adding a
+ *    generation-like bias (actorManager->field0x54's own +4 field) into
+ *    every one of that many non-negative signed 16-bit slots in the
+ *    result's own +0x20 sub-array (0x28-byte stride, +8 sub-offset) -
+ *    the EXACT same idiom game/ParseResourceBlobAndComputeBounds.c's own
+ *    pass 2 already documents for an near-identical record shape.
+ *  - texCacheRecord{Count,Offset,Size}: `count` variable-size records
+ *    (each one's own +8 field is its real byte size, +0x20-byte header),
+ *    each registered via the still-undecompiled
+ *    fn_8012DA44(actorManager->field0x54, record+0x20, record) - the
+ *    SAME call shape game/ParseResourceBlobAndComputeBounds.c's own pass
+ *    1 uses - result cached at actorManager->field0x6C.
+ *  - eventScriptBlob{Offset,Size}: passed whole (no per-record loop here)
+ *    to the still-undecompiled fn_80134BC4(actorManager->eventRecords,
+ *    blob) - per include/game/ActorEventRecord.h's own doc comment, THIS
+ *    is the real actor-event bytecode container format
+ *    (`u32 entryCount; u32 offsetTable[entryCount]; u32 codeWordCount;
+ *    s16 codes[codeWordCount]; ...`).
+ * ambientTrackSlot2/3 (within the old `pad64` range) are 2 more newly-
+ * confirmed u16 fields, each gated `!= 0xFFFF` and, if so, ALSO forwarded
+ * as `LoadAndPlayAmbientTrackFromDvd`'s own 2nd argument (the same
+ * "value reused as both the gate and the argument" idiom used elsewhere
+ * in this project).
  */
 typedef struct ResolvedCourseHandle {
-    u8 pad0[0x50];                     /* +0x00 - unconfirmed */
+    u32 poolNodeInitRecordCount;       /* +0x00 */
+    u32 poolNodeInitRecordOffset;      /* +0x04 */
+    u32 poolNodeInitRecordExtra;       /* +0x08 */
+    u32 shapeRecordCount;              /* +0x0C */
+    u32 shapeRecordOffset;             /* +0x10 */
+    u32 shapeRecordSize;               /* +0x14 */
+    u32 indexFixupRecordCount;         /* +0x18 */
+    u32 indexFixupRecordOffset;        /* +0x1C */
+    u8 pad20[4];                       /* +0x20 - unconfirmed */
+    u32 texCacheRecordCount;           /* +0x24 */
+    u32 texCacheRecordOffset;          /* +0x28 */
+    u32 texCacheRecordSize;            /* +0x2C */
+    u32 eventScriptBlobOffset;         /* +0x30 */
+    u32 eventScriptBlobSize;           /* +0x34 */
+    u8 pad38[0x18];                    /* +0x38 - unconfirmed */
     s16 field50;                       /* +0x50 */
     u8 pad52[2];                       /* +0x52 - unconfirmed */
     u8 courseCount;                    /* +0x54 */
     u8 slotCount;                      /* +0x55 */
     u8 pad56[4];                       /* +0x56 - unconfirmed */
     u16 slotIds[5];                    /* +0x5A */
-    u8 pad64[6];                       /* +0x64 - unconfirmed */
+    u8 pad64[2];                       /* +0x64 - unconfirmed */
+    u16 ambientTrackSlot2;             /* +0x66 - gated `!= 0xFFFF`, also LoadAndPlayAmbientTrackFromDvd(2, .)'s own 2nd arg */
+    u16 ambientTrackSlot3;             /* +0x68 - gated `!= 0xFFFF`, also LoadAndPlayAmbientTrackFromDvd(3, .)'s own 2nd arg */
     s16 hazardSoundSlot;               /* +0x6A */
     s32 field6C;                       /* +0x6C */
     CourseThemeRecord themeRecords[3]; /* +0x70 */

@@ -1746,6 +1746,9 @@ game/LoadDvdAssetEntry.c:
 game/MaybeReleaseObjectPoolNodes.c:
 	.text       start:0x800A145C end:0x800A150C
 
+game/ResolveCourseHandle.c:
+	.text       start:0x800A150C end:0x800A1878
+
 game/IsScaleRecordFinished.c:
 	.text       start:0x800A1E6C end:0x800A1F4C
 
