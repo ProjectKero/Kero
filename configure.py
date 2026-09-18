@@ -1042,8 +1042,7 @@ config.libs = [
             Object(NonMatching, "game/ResetPadTriggerRecordManager.c"),  # releases/reallocates the lbl_8029C190 pad-trigger/popup-handle record manager, 97.5% fuzzy (pure register-swap residual) - see this file's own top comment
             Object(Matching, "game/MaybeInitActorVec6AndAngleFields.c"),
             Object(Matching, "game/fn_800BCBF8.c"),
-            Object(Matching, "game/SetupAimTrailMarker.c"),
-            Object(Matching, "game/fn_800BDA6C.c"),
+            Object(Matching, "game/AimTrailMarkerSetup.c"),
             Object(Matching, "game/sweep/sweep_800BEC50.c"),
             Object(Matching, "game/sweep/sweep_800BEC88.c"),
             Object(Matching, "game/MaybeAdvanceViewportTextScrollStatus.c"),
