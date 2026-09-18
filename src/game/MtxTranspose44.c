@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x801401E0
  * @note Size: 0x64
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A 4x4-matrix transpose-shaped shuffle: reads 4 paired-single rows from
  * `src` and, via ps_merge00 (take both ps0 halves) / ps_merge11 (take

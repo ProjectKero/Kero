@@ -6,7 +6,7 @@ void fn_800CDDA4(s32 a, s32 b);
 /**
  * @note Address: 0x800CC628
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * See game/MaybeSetBgmVolume.c's own doc comment - same shared
  * indexed-byte source and fixed 2nd argument, targeting the SE-side

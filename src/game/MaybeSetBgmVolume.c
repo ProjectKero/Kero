@@ -6,7 +6,7 @@ void fn_800CDDE4(s32 a, s32 b);
 /**
  * @note Address: 0x800CC658
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of game/MaybeSetSeVolume.c: same shared indexed-byte source
  * (`lbl_8029BDE8`) and fixed 2nd argument (0x14 = 20, a fade-duration

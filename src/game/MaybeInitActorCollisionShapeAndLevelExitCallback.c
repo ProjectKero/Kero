@@ -35,7 +35,7 @@ typedef struct {
 /**
  * @note Address: 0x80086658
  * @note Size: 0x158
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real signature (see
  * include/game/MaybeInitActorCollisionShapeAndLevelExitCallback.h and the

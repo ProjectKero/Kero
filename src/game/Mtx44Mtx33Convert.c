@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x80069B20
  * @note Size: 0x4C
- * @note Match: 66.89%
+ * @note Match: 66.89% (fuzzy)
  *
  * Extracts the rotation-only 3x3 submatrix from a row-major 4x4 matrix:
  * copies each of the first 3 rows' first 3 columns (`src[row][0..2]`),
@@ -57,7 +57,7 @@ extern f32 lbl_8029DE84; /* 1.0f - local copy of the shared 1.0f pooled constant
 /**
  * @note Address: 0x80069B6C
  * @note Size: 0x70
- * @note Match: 70.36%
+ * @note Match: 70.36% (fuzzy)
  *
  * Expands a compact rotation-only Mtx33 back into a full row-major
  * Mtx44 homogeneous transform: copies `src`'s 9 words into `dst`'s

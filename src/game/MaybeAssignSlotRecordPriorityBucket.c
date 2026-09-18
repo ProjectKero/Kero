@@ -41,7 +41,7 @@ extern u16 lbl_8029C66C;
 /**
  * @note Address: 0x801121EC
  * @note Size: 0x24C
- * @note Match: 37%
+ * @note Match: 37% (fuzzy)
  *
  * Assigns `ctx` (a slot record) a new priority bucket, `arg1`. If `ctx`'s
  * own bucket-chain entry (in the `lbl_8028AEB0`+0x800 table, keyed by its

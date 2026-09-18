@@ -19,7 +19,7 @@ extern CullPlane lbl_8024FDA0[6];
 /**
  * @note Address: 0x800B5FF0
  * @note Size: 0xD8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `a`'s own AABB (max at +0x20/+0x24/+0x28, min at +0x2c/+0x30/+0x34 -
  * confirmed by cross-referencing this function's 6 plane-distance patches

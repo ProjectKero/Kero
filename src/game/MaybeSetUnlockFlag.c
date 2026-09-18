@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x800CECD4
  * @note Size: 0x120
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sets bit `a & 7` of the active save slot's "achievement/unlock" flag
  * byte-array at `g_currentSaveSlot + 0xF0 + ((a >> 3) + 1)` (byte

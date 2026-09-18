@@ -14,7 +14,7 @@ extern f32 lbl_8029C898; /* 0.0f */
 /**
  * @note Address: 0x80140570
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Writes a 4x4 identity matrix into `dst`. Not the SDK's own
  * PSMTXIdentity (that one operates on the SDK's 3x4 Mtx and uses a

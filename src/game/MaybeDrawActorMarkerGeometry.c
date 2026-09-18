@@ -34,7 +34,7 @@ extern f32 lbl_8029ED20;
 /**
  * @note Address: 0x800ADB64
  * @note Size: 0x460
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * No-ops if g_actorManager->0x1c is NULL. Otherwise:
  *

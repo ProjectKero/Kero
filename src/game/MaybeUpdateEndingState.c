@@ -20,7 +20,7 @@ extern u8 g_renderSlotHandleTable[]; /* shared render-slot record array (see inc
 /**
  * @note Address: 0x8009F950
  * @note Size: 0x2BC
- * @note Match: 33.63%
+ * @note Match: 33.63% (fuzzy)
  *
  * Update handler for game state 18 (ending). Real 1-arg signature
  * (s32 elapsedFrames), forwarded straight into fn_8009FC0C(blob,

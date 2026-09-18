@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x80022DAC
  * @note Size: 0x4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real g_gameStates entry 1 trio (init/update/exit) - the state right after
  * the loading screen. init is a genuine no-op (confirmed via g_gameStates'
@@ -19,7 +19,7 @@ void InitLogoState(void) {
 /**
  * @note Address: 0x80022CBC
  * @note Size: 0xE4
- * @note Match: 76.47%
+ * @note Match: 76.47% (fuzzy)
  *
  * Shared "pending transition" globals (g_gameStateFlags/g_nextGameStateIndex
  * bit 0x1000 = "a state change is requested", see game/GameState.h). Real
@@ -84,7 +84,7 @@ void MaybeUpdateLogoState(void) {
 /**
  * @note Address: 0x80022DA0
  * @note Size: 0xC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Resets lbl_8029C090 (the logo-state routing byte MaybeUpdateLogoState
  * reads, see its own comment above) to 0.

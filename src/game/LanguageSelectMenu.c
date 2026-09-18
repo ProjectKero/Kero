@@ -13,7 +13,7 @@ extern f32 g_languageMenuAnimSpeed;   /* shared highlight-animation speed */
 /**
  * @note Address: 0x800243EC
  * @note Size: 0x1D8
- * @note Match: 63.67%
+ * @note Match: 63.67% (fuzzy)
  *
  * Real interactive language-select menu - see this function's own
  * extern declaration comment in game/GameBoot.c for the full context

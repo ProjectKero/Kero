@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x801402A8
  * @note Size: 0xE4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A 4x4-matrix "concat"-shaped operation: `heldMtx` (r5, read once as 4
  * paired-single rows) is combined with each row of `rowSrc` (r4, read 4

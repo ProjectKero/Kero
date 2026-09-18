@@ -13,7 +13,7 @@ extern void *lbl_8029C0E0; /* real Gashapon-state blob pointer, first of the 2 w
 /**
  * @note Address: 0x80072D08
  * @note Size: 0x74
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * GAME_STATE_GASHAPON (8)'s real exit handler: mutes the ambient sound
  * channel, clears pad slot 1's own flags, releases the state's own

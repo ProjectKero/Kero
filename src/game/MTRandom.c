@@ -90,7 +90,7 @@ extern MTState g_mtState;
 /**
  * @note Address: 0x80141454
  * @note Size: 0x1E0
- * @note Match: 65.82%
+ * @note Match: 65.82% (fuzzy)
  *
  * Real 32-bit Mersenne Twister output (~97 call sites project-wide).
  * 476/480 bytes real (99.2% size) - see the file's top comment for the
@@ -173,7 +173,7 @@ u32 MTRandom(void) {
 /**
  * @note Address: 0x8014126C
  * @note Size: 0x1E8
- * @note Match: 72.40%
+ * @note Match: 72.40% (fuzzy)
  *
  * Same generator, output masked to [0, 0x7FFF] - matching the classic
  * RAND_MAX=0x7FFF convention (~71 call sites project-wide). Shares the
@@ -259,7 +259,7 @@ u32 MTRandomSmall(void) {
 /**
  * @note Address: 0x80141634
  * @note Size: 0x44
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real explicit seed-setter - the actual `srand()`-alike for this
  * generator, using the exact same simple LCG reseed loop MTRandom's own

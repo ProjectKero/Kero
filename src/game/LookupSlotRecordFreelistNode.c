@@ -9,7 +9,7 @@ extern void *lbl_8029C664; /* sorted list head (by each node's own +0x8 key) - s
 /**
  * @note Address: 0x8011219C
  * @note Size: 0x50
- * @note Match: 59.75%
+ * @note Match: 59.75% (fuzzy)
  *
  * Looks up `arg0` (a serial-number "key", same convention as
  * game/InsertSlotRecordFreelistNode.c's own key generation) in the `lbl_8029C664` sorted

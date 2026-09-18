@@ -26,7 +26,7 @@ extern u8 g_frameTimeNeedsReset;
 /**
  * @note Address: 0x80025A30
  * @note Size: 0x130
- * @note Match: 94.49%
+ * @note Match: 94.49% (fuzzy)
  *
  * GAME_STATE_LOADING (0)'s real init handler - see game/GameStates.c's
  * own dispatch table. Clears g_levelTransitionParams entirely (the

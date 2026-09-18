@@ -10,7 +10,7 @@ extern u8 lbl_801677F8[0xC0]; /* same real ambient-track descriptor table game/A
 /**
  * @note Address: 0x800CC770
  * @note Size: 0x94
- * @note Match: 89.7%
+ * @note Match: 89.7% (fuzzy)
  *
  * Sibling of game/AmbientSoundChannel_2.c's own MaybePlayAmbientTrack -
  * same dedup-check/cleanup shape against the same

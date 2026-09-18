@@ -49,7 +49,7 @@ extern u8 lbl_80167B98[0x80]; /* real .data object, size 0x80, real role/layout 
 /**
  * @note Address: 0x8009F668
  * @note Size: 0x2E8
- * @note Match: 94.81%
+ * @note Match: 94.81% (fuzzy)
  *
  * GAME_STATE_SAVE_SCREEN (10)'s real `init` handler - see
  * game/GameStates.c's own dispatch table. Allocates the state's own

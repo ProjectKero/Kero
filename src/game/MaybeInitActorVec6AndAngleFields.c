@@ -9,7 +9,7 @@ extern u8 lbl_80166450[]; /* real backing storage/size unconfirmed - indexed as 
 /**
  * @note Address: 0x800BCB44
  * @note Size: 0xB0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `vec3` (4th argument) is never read by this function's own body - it's
  * forwarded untouched straight into the fn_80141AB8 call below. Its real

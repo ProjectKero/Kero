@@ -9,7 +9,7 @@ extern FontAtlasContext *g_activeFontAtlas;
 /**
  * @note Address: 0x80137788
  * @note Size: 0x124
- * @note Match: 91.22%
+ * @note Match: 91.22% (fuzzy)
  *
  * Real glyph-layout pass for a plain NUL-terminated string (as opposed to
  * LayoutText/game/Message.c, which handles a richer message-ID/control-code

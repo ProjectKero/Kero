@@ -20,7 +20,7 @@ extern u8 lbl_8029C5E0;    /* global "allocation disabled" flag */
 /**
  * @note Address: 0x80112438
  * @note Size: 0x460
- * @note Match: 65%
+ * @note Match: 65% (fuzzy)
  *
  * Finds (or reclaims) a slot-record index for a new record of event type
  * `arg2`, priority `arg0`, "kind" `arg3` (0 or 1, selects between the

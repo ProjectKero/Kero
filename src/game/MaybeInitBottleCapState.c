@@ -43,7 +43,7 @@ extern const f32 kBottleCapActorOne;       /* 0x8029E730, 1.0f - the 3x4 identit
 /**
  * @note Address: 0x8008C3C0
  * @note Size: 0x294
- * @note Match: 91.48%
+ * @note Match: 91.48% (fuzzy)
  *
  * GAME_STATE_BOCAP (15)'s real init handler - see game/GameStates.c's
  * own dispatch table. Allocates+zeros a 0x1F90-byte state blob into

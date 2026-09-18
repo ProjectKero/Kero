@@ -58,7 +58,7 @@ extern f32 kTextClearDepthScale; /* CONFIRMED = 1.0 via DOL byte read (.sdata2:0
 /**
  * @note Address: 0x80005DFC
  * @note Size: 0x43C
- * @note Match: 88.86%
+ * @note Match: 88.86% (fuzzy)
  *
  * Real per-frame game loop, called once from main() after GameInit(). Drives
  * the top-level game-state machine (g_gameStates, see GameState.h): each

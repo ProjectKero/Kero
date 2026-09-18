@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x800A145C
  * @note Size: 0x78
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * If `node`'s own +0x3C0 field (a pool node chain head) is non-NULL,
  * releases the whole chain via MaybeReleasePoolNodeChain(g_actorManager's
@@ -39,7 +39,7 @@ void MaybeReleaseObjectPoolNodes(ActorManager *actorManager, void *node) {
 /**
  * @note Address: 0x800A14D4
  * @note Size: 0x38
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Zeroes `node`'s own +0x3C4/+0x3C8 fields, then forwards to
  * fn_8006E440(node, count) and always returns 1. `actorManager` is a

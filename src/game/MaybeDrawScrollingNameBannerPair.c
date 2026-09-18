@@ -27,7 +27,7 @@ extern f32 lbl_8029EC2C, lbl_8029EC30, lbl_8029EC34, lbl_8029EC38;
 /**
  * @note Address: 0x800A0318
  * @note Size: 0x444
- * @note Match: 65.35%
+ * @note Match: 65.35% (fuzzy)
  *
  * Called from LevelStateUpdate.c's own `ctx[0] == 8` draw case. Per the
  * data-side investigation already recorded in game/sweep_data/

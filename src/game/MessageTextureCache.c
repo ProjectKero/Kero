@@ -51,7 +51,7 @@ extern u8 lbl_8029A810[0x1420];
 /**
  * @note Address: 0x801307D0
  * @note Size: 0x160
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Text-message texture-ID cache: no-ops if texId already matches the
  * cached ID (+0x1CE of the shared RenderState blob, lbl_8029A810). A

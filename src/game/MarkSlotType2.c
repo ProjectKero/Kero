@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x800BED98
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * If TryEnterState2AndResetFields(ctx's own field +0xC) returns
  * nonzero, sets ctx's own field +0 to 2.
