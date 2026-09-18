@@ -2314,20 +2314,8 @@ game/MaybeInitVsArenaState.c:
 game/FadeUpPicwickOverlay.c:
 	.text       start:0x800C5A2C end:0x800C5ABC
 
-game/MaybeUpdateHolePreviewState.c:
-	.text       start:0x800C5ABC end:0x800C5E5C
-
-game/AdvanceHolePreviewPendingAction.c:
-	.text       start:0x800C5E5C end:0x800C6080
-
-game/MaybeUpdateHolePreviewLogic.c:
-	.text       start:0x800C6080 end:0x800C64B8
-
-game/DrawHolePreviewModeSelector.c:
-	.text       start:0x800C64B8 end:0x800C66CC
-
-game/HolePreviewState.c:
-	.text       start:0x800C66CC end:0x800C6888
+game/HolePreviewStateCluster.c:
+	.text       start:0x800C5ABC end:0x800C6888
 
 game/MaybeUpdateSoundTestState.c:
 	.text       start:0x800C6888 end:0x800C69D4
