@@ -201,32 +201,32 @@ void ResetFontAtlases(void) {
 
 /**
  * @note Address: 0x800CE738 (FlushTextRingSegment2), 0x800CE770 (FlushTextRingSegment1)
- * @note Match: 96%
  *
  * A near-identical pair: each flushes one half of the text ring buffer
  * (lbl_8029C1BC) - FlushTextRingSegment2 the [unk8,unkC) range,
  * FlushTextRingSegment1 the [unk4,unk8) range - via
  * MaybeFlushMessageTextureCacheEntry.
  *
- * Both 96.4%, 6/14 raw words differ - a plain register-number-shift-by-one
- * tie-break (retail keeps buf/start/0-const one register higher than this
- * compile throughout). Tried inlining the `start` local away - zero byte
- * change. Ran a dedicated decomp-permuter session
- * (tools/permuter_work/FlushTextRingSegment1, single-function base.c +
- * single-function target.o, base score 50, ~3750 iterations/3 minutes,
- * `-j 16 --best-only --stop-on-zero`) - found only one better-scoring
- * candidate (30 vs 50) and it was invalid, reading the local `start`
- * before ever assigning it (undefined-behavior byte luck, not a real
- * fix). Genuine register-allocator plateau, not chased further.
+ * REAL SIGNATURE FIX (2026-09-18): the previous 3-arg call dropped
+ * this function's own `entry` parameter entirely (it was named
+ * `unused` and never referenced in the body, matching the real disasm
+ * showing r3 untouched throughout) - it's a real "hidden register
+ * forward" (like ArcSinPoly's own float-register case): whatever THIS
+ * function's own caller passed in r3 flows straight through as
+ * MaybeFlushMessageTextureCacheEntry's real 1st argument, unmodified.
+ * The old 3-arg call's own residual (6/14 raw words, blamed on a
+ * "register-number-shift-by-one tie-break") was actually caused by
+ * this dropped argument shifting every later register - not yet
+ * re-verified since the fix, may close further or fully.
  */
-void FlushTextRingSegment2(void *unused) {
+void FlushTextRingSegment2(void *entry) {
     RingBuffer* buf = (RingBuffer*) lbl_8029C1BC;
     s32 start = buf->unk8;
-    MaybeFlushMessageTextureCacheEntry((u8*) buf + start, buf->unkC - start, 0);
+    MaybeFlushMessageTextureCacheEntry(entry, (u8*) buf + start, buf->unkC - start, 0);
 }
 
-void FlushTextRingSegment1(void *unused) {
+void FlushTextRingSegment1(void *entry) {
     RingBuffer* buf = (RingBuffer*) lbl_8029C1BC;
     s32 start = buf->unk4;
-    MaybeFlushMessageTextureCacheEntry((u8*) buf + start, buf->unk8 - start, 0);
+    MaybeFlushMessageTextureCacheEntry(entry, (u8*) buf + start, buf->unk8 - start, 0);
 }

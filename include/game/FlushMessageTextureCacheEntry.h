@@ -4,13 +4,18 @@
 #include <dolphin/types.h>
 #include "game/MessageTextureCacheEntry.h"
 
-/* NOTE: this function's own real call-site shape is still unresolved -
- * game/HubTransitionEntry.c's 5 real call sites all populate a 4th
- * register (a genuine `srcPtr`/size pair beyond `entry`/`value`/`flags`)
- * and locally shadow this canonical 3-arg declaration instead of including
- * this header - see that file's own top comment. Kept as the 3-arg shape
- * here since this function's OWN disasm (game/FlushMessageTextureCacheEntry.c)
- * only ever reads r3(entry)/r4(value)/r6(flags). */
-void MaybeFlushMessageTextureCacheEntry(void *entry, s32 value, s32 flags);
+/* Real 4-arg ABI signature, confirmed via ground-truth disasm at 11
+ * independent real call sites (game/Message.c's FlushTextRingSegment1/2
+ * plus 9 more in game/CharacterSelectState.c and siblings) - every one
+ * sets up r3(entry)/r4(srcPtr)/r5(size)/r6(flags). `size` (r5) is a
+ * real, always-passed value that this function's OWN body
+ * (game/FlushMessageTextureCacheEntry.c) never reads - a genuine
+ * wider-caller/narrower-callee dead argument, not a nonexistent one
+ * (matches this project's established pattern, see
+ * kero_wider_caller_type_than_callee_storage memory). Previously
+ * declared 3-arg here because earlier investigation, without
+ * cross-referencing all 11 real callers, mistook the dead 4th slot for
+ * a caller-side anomaly. */
+void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags);
 
 #endif

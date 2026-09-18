@@ -81,7 +81,7 @@ extern s32 lbl_8014A9B0[4]; /* real rodata source array for SetScreenFadeOverlay
  * existing header's other call sites don't pass. Declared locally rather
  * than changing the shared header (which would need re-verifying every
  * other already-landed caller). */
-extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *value, s32 count, s32 flags);
+#include "game/FlushMessageTextureCacheEntry.h"
 
 /* Real per-call-site 4-word rodata source pair for
  * MaybeCharacterSelectConfirmPhase's own SetScreenFadeOverlayThresholds setup call - CONFIRMED

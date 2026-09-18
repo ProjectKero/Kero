@@ -45,7 +45,7 @@ extern f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitSmoothedRumbleValue'
 /* Real signature is the 4-register shape (entry/srcPtr/size/flags) - see
  * game/FlushMessageTextureCacheEntry.h's own comment and
  * game/HubTransitionEntry.c's identical local shadow. */
-extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags);
+#include "game/FlushMessageTextureCacheEntry.h"
 
 /**
  * @note Address: 0x8007177C

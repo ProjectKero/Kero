@@ -58,7 +58,7 @@ extern f32 lbl_8029D3FC; /* -4.5 */
 /* game/LevelStateStrokePlay.c/game/LevelStateAttractMode.c's own local/* real signature, game/fn_800ABFE0.c (no shared header) - forwards (b,c) to AllocRenderSlotFromKey, finishes via SwitchAnimChannel on success */
 /* still-unclaimed neighbor, real 2-arg signature confirmed via this file's own 3 call sites */
 /* game/MaybeFlushActorMarkerQueue.c's own/* game/MaybeFlushActorMarkerQueue.c's own/* GetStride0xCArrayElementAddress */
-extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *value, s32 count, s32 flags); /* real per-call-site 4-arg shape used at this function's own 5 call sites, same class as game/CharacterSelectState.c's own local override of the canonical 3-arg include/game/FlushMessageTextureCacheEntry.h declaration - see that file's own comment */
+#include "game/FlushMessageTextureCacheEntry.h"
 extern void *lbl_8029BC60; /* this screen's own DVD asset table entry - see this function's own comment about the shared address with CharacterSelectState.c */
 extern s32 lbl_8029C040; /* cleared to 0 right before the LoadDvdAssetEntry call below - real meaning unconfirmed */
 

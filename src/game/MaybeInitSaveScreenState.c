@@ -33,7 +33,7 @@ extern char *g_saveTexCatPath; /* "savetex.cat" - slot 7 of the 12-slot .sdata:0
 /* Real signature is the 4-register shape (entry/srcPtr/size/flags) - see
  * game/FlushMessageTextureCacheEntry.h's own comment and
  * game/HubTransitionEntry.c's identical local shadow. */
-extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags);
+#include "game/FlushMessageTextureCacheEntry.h"
 
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"

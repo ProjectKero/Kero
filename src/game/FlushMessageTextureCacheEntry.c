@@ -4,7 +4,7 @@
 #include "game/fn_8012D7E0.h"
 
 extern u8 lbl_8029A810[0x1420];
-/* real 3-arg signature confirmed via disasm - r3 (this function's own
+/* real 4-arg signature confirmed via disasm - r3 (this function's own
  * `entry` param) is never overwritten before this call, so it's still
  * live as the real 1st argument; m2c's own guess of a 2-arg
  * fn_8012D7E0(1, flags|0x100) missed it (the classic K&R dead-register
@@ -16,11 +16,10 @@ extern f32 lbl_8029ED98;
 /**
  * @note Address: 0x800B98D8
  * @note Size: 0xEC
- * @note Match: 86.69%
  *
  * Real behavior partially understood - named/landed via disasm+m2c
  * without full confidence in every field's exact role, hence "Maybe".
- * `entry` is treated as a small struct: +0x0 gets `value` stored
+ * `entry` is treated as a small struct: +0x0 gets `srcPtr` stored
  * directly, +0x8 is a texture-cache index passed to GetMessageTexCacheSlot
  * (the same RenderState.messageTexCacheBase, +0x1168 - include/game/
  * RenderPipelineState.h - texture-array lookup used by game/
@@ -43,32 +42,39 @@ extern f32 lbl_8029ED98;
  * local) - matches this project's established "always re-fetch a
  * nested pointer field" tell (see kero_dont_cache_pointer_fields
  * memory). Confirmed via ground-truth disasm
- * (build/GKREB2/asm/auto_01_800B7C90_text.s). Called from
- * game/Message.c's FlushTextRingSegment1/FlushTextRingSegment2 (whose
- * own `size`-shaped 2nd argument name may not reflect this function's
- * real use of the value, which is just stored verbatim, not used as a
- * byte count here). raw_bytes_match 13/61 for this function; both real
- * callers sit at 6/14 - a genuine unresolved oddity, not just a
- * register-choice tie-break: this function's OWN disasm unambiguously
- * reads its args from r3(entry)/r4(value)/r6(flags, via the
- * fn_8012D7E0 call's `ori r5,r6,0x100`), but FlushTextRingSegment1/2's
- * own real call sites compute entry/value into r4/r5 instead and never
- * touch r3 at all - inconsistent with a single shared ABI unless
- * something about this specific call (interprocedural register
- * allocation across a visible-at-compile-time static callee, or a
- * m2c/disasm misreading not yet found) changes the convention. Tried
- * adding a genuine dummy 3rd parameter (matching m2c's own arg0/arg1/
- * arg3 gap, skipping arg2) to shift `flags` into r6 - this REGRESSED
- * the callers (6/14 to 7/15), so reverted; the 3-arg version already
- * here scores better empirically despite the register-mapping puzzle
- * being unresolved. Not chased further - flagging for a future pass
- * rather than guessing further.
+ * (build/GKREB2/asm/auto_01_800B7C90_text.s).
+ *
+ * REAL SIGNATURE IS 4-ARG, not 3 - resolved 2026-09-18 after
+ * cross-referencing all 11 real callers (previously only
+ * game/Message.c's FlushTextRingSegment1/FlushTextRingSegment2 were
+ * checked, both of which never touch r3 at all - their own `entry`
+ * parameter forwards straight through unmodified, exactly the
+ * "hidden register forward" idiom already established for ArcSinPoly's
+ * float case, just via an integer register here). `size` (r5) is a
+ * real value every one of the 11 callers computes and passes, but this
+ * function's own body never reads it - a genuine wider-caller/
+ * narrower-callee dead argument (see kero_wider_caller_type_than_callee_storage
+ * memory), not evidence of a 3-arg ABI. The previously-tried "dummy 3rd
+ * parameter to shift flags into r6" fix was on the right track but
+ * incomplete (didn't also fix FlushTextRingSegment1/2's own dropped
+ * `entry` forward) - see that function's own updated comment. Fixing
+ * this closed FlushTextRingSegment1/2 to TRUE 100% each (the old "6/14,
+ * register-number-shift-by-one tie-break" framing was entirely caused
+ * by the dropped argument, not a real register-allocation plateau).
+ * Also fixed the final 4-store block's own `entry->0x20` field to
+ * re-fetch fresh before each store instead of caching in a local
+ * (matches the SAME re-fetch convention this file's first usage block
+ * already followed) - closed a length mismatch this signature fix
+ * exposed. Real 86.78% residual: 8 words, a load-order swap between
+ * lbl_8029ED94/lbl_8029ED98 in the alpha computation - tried computing
+ * the subtraction into a named temp first (the usual relative-order
+ * lever), no effect; not chased further.
  */
-void MaybeFlushMessageTextureCacheEntry(void *entry, s32 value, s32 flags) {
+void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags) {
     RenderState *rs;
     void *slot;
 
-    *(s32 *) entry = value;
+    *(void **) entry = srcPtr;
     fn_8012D7E0(entry, 1, flags | 0x100);
 
     /* rs is materialized here, AFTER the fn_8012D7E0 call above - matching
@@ -95,10 +101,9 @@ void MaybeFlushMessageTextureCacheEntry(void *entry, s32 value, s32 flags) {
 
     slot = GetMessageTexCacheSlot(rs->messageTexCacheBase, *(s32 *) ((u8 *) entry + 8));
     if (slot != NULL) {
-        u8 *sub = *(u8 **) ((u8 *) slot + 0x20);
-        sub[4] = 2;
-        sub[0] = 2;
-        sub[5] = 2;
-        sub[1] = 2;
+        (*(u8 **) ((u8 *) slot + 0x20))[4] = 2;
+        (*(u8 **) ((u8 *) slot + 0x20))[0] = 2;
+        (*(u8 **) ((u8 *) slot + 0x20))[5] = 2;
+        (*(u8 **) ((u8 *) slot + 0x20))[1] = 2;
     }
 }

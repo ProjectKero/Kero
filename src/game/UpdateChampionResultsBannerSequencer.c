@@ -11,7 +11,7 @@
 #include "game/fn_8000D050.h"
 
 /* real 0-arg, s32-returning signature, game/fn_800063B4.c - return value discarded in case 0's own call, used in case 3's own call */
-extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags); /* real 4-arg call shape - see game/HubTransitionEntry.c's own already-documented header caveat for this exact function */
+#include "game/FlushMessageTextureCacheEntry.h"
 
 extern s8 g_frameTimeNeedsReset;
 

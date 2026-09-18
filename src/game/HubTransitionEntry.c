@@ -13,7 +13,7 @@
  * 2 already documented as an unresolved oddity in that function's own
  * comment (raw_bytes_match 13/61, flagged there for a future pass).
  * Kept local rather than switching to the shared header. */
-extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags);
+#include "game/FlushMessageTextureCacheEntry.h"
 
 /* Real "title%s.cat" DVD-format-string slot (.sdata:0x8029BC58) - the 3rd
  * (index 2) of 12 consecutive 4-byte string-pointer slots at

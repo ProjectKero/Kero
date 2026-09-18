@@ -18,6 +18,7 @@
 #include "game/MTRandom.h"
 #include "game/SetupHubTransitionHintWidget.h"
 #include "game/StoreDualSlotValue.h"
+#include "game/FlushMessageTextureCacheEntry.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/FreeRecordHeapBuffers.h"
 #include "game/MaybeSetBgmVolume.h"
@@ -122,13 +123,6 @@ extern s32 GetLanguage(void);
  */
 #pragma dont_inline on
 static void fn_8009DA84(void *tableEntry, void *ctx) {
-    /* Real per-call-site 4-arg shape (entry, srcPtr, size, flags), same
-     * class of locally-overridden signature as game/CourseSelectStateInit.c's
-     * own extern (see that file's own comment) - the shared 3-arg
-     * include/game/FlushMessageTextureCacheEntry.h declaration doesn't
-     * match this call site. */
-    extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags);
-
     s32 size;
     s32 *list = (s32 *) LoadDvdAssetEntry(tableEntry, &size);
 

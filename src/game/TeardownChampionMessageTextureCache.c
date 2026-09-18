@@ -9,7 +9,7 @@
  * already documents for this exact function (the canonical 3-arg header
  * only reflects the callee's own body, which never reads r5; every real
  * caller still passes it). */
-extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags);
+#include "game/FlushMessageTextureCacheEntry.h"
 /* real 1-arg signature confirmed via this call site - not yet independently decompiled */
 
 extern s8 g_frameTimeNeedsReset;
