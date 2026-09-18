@@ -30,6 +30,7 @@
 #include "game/fn_800BCD38.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/fn_800111F4.h"
+#include "game/fn_800BCF70.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -47,7 +48,6 @@ extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
  * class as game/UpdateAttractModeDialogPhase.c's own documented fn_800BC6D0 case), not
  * reconciled here, flagged honestly rather than guessed. */
 extern void fn_800BCC38(void *actor, void *anim, s32 flag);
-extern void fn_800BCF70(void *actor, void *anim, void *posBuf, s32 rank);
 extern void fn_8004F678(void);
 /* 2 real declared shapes exist elsewhere for this address:
  * game/UpdateHoleCompletionMovementState.c's own `(s32 a, f32 b, f32 c, f32 d, f32 e)` (no s8,
