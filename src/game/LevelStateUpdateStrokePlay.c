@@ -235,23 +235,16 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  * shapes above are all confirmed via ground-truth disasm
  * (build/GKREB2/asm/auto_01_800901FC_text.s), not guessed.
  *
- * UPDATED 2026-09-05: found and fixed a real structural bug via a
- * target/base relocation-SET comparison (every distinct symbol retail's
- * disasm references vs every one this compile's own object references,
- * not a positional diff) - `fn_800062DC`/`fn_8000623C` (both decompiled
- * as real, separate functions earlier in this same file) were being
- * silently auto-inlined into this function by `-inline auto` instead of
- * compiling to real `bl` calls the way retail's own build does, merging
- * their entire bodies (and every global/callee THEY reference) into this
- * function's own code instead of 2 clean call instructions. Fixed with
- * `#pragma dont_inline on`/`reset` bracketing both helper definitions
- * (matching this project's existing convention, e.g.
- * dolphin/os/OSCacheInit.c) - raw diff count 414->408 undersells the real
- * effect: the relocation-set comparison went from 10 target-only +
- * 9 base-only mismatched symbols down to a single base-only tail-end
- * artifact (a 24-byte size difference right at the function's very end,
- * not a missing/wrong call), and `fuzzy_match_percent` jumped
- * 68.6% -> 81.4% in the same rebuild.
+ * NonMatching, 81.34% fuzzy. `fn_800062DC`/`fn_8000623C` (both
+ * decompiled as real, separate functions earlier in this same file)
+ * are bracketed with `#pragma dont_inline on`/`reset` (matching this
+ * project's existing convention, e.g. dolphin/os/OSCacheInit.c) -
+ * without it, `-inline auto` silently auto-inlines both into this
+ * function instead of compiling to real `bl` calls the way retail's
+ * own build does, merging their entire bodies (and every global/callee
+ * THEY reference) into this function's own code instead of 2 clean
+ * call instructions. Remaining residual: a 24-byte size difference
+ * right at the function's very end, not a missing/wrong call.
  */
 void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     extern s32 MaybeGetLevelStateByte(void);
