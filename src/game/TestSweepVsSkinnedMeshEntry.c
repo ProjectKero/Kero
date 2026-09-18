@@ -5,6 +5,7 @@
 #include "game/BlendVertexSkinningWeights.h"
 #include "game/fn_8012BDC0.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
+#include "game/SweepQueryContext.h"
 
 extern Vec lbl_80268D40[]; /* skinned-vertex scratch output buffer BlendVertexSkinningWeights
  * fills, real type confirmed via that function's own decompilation -
@@ -89,7 +90,7 @@ extern Vec lbl_80268D40[]; /* skinned-vertex scratch output buffer BlendVertexSk
  * unfixable given the run length.
  */
 s32 TestSweepVsSkinnedMeshEntry(void *a, void *b, void *entry) {
-    u8 *a1 = (u8 *) a;
+    SweepQueryContext *ctx = (SweepQueryContext *) a;
     u8 *e = (u8 *) entry;
     f32 mtx[16] __attribute__((aligned(16)));
     f32 bounds[6];
@@ -98,7 +99,7 @@ s32 TestSweepVsSkinnedMeshEntry(void *a, void *b, void *entry) {
     s32 i;
 
     BuildNodeWorldToLocalMtx(mtx, b);
-    TransformPoints(mtx, a1 + 0xb8, a1 + 0x28, 2);
+    TransformPoints(mtx, ctx->transformedPoints, ctx->srcPoints, 2);
     fn_8012BDC0(b, 0);
 
     count = *(u16 *) (e + 2);
@@ -123,10 +124,10 @@ s32 TestSweepVsSkinnedMeshEntry(void *a, void *b, void *entry) {
             }
 
             {
-                f32 x = *(f32 *) (a1 + 0xb8);
-                f32 y = *(f32 *) (a1 + 0xbc);
-                f32 z = *(f32 *) (a1 + 0xc0);
-                f32 m = *(f32 *) (a1 + 4);
+                f32 x = ctx->transformedPoints[0].x;
+                f32 y = ctx->transformedPoints[0].y;
+                f32 z = ctx->transformedPoints[0].z;
+                f32 m = ctx->margin;
 
                 if (!((x + m) < bounds[0]) &&
                     (!((x - m) > bounds[3]) || !((y + m) < bounds[1])) &&

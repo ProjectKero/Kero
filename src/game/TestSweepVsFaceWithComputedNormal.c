@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ComputeTriangleNormal.h"
 #include "game/PSMathAsm.h"
+#include "game/SweepQueryContext.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -92,7 +93,7 @@ static f32 PsAbs(register f32 x) {
  * unclaimed cluster.
  */
 s32 TestSweepVsFaceWithComputedNormal(void *a, void *cur, void *arrBase) {
-    u8 *a1 = (u8 *) a;
+    SweepQueryContext *ctx = (SweepQueryContext *) a;
     u8 *arr = (u8 *) arrBase;
     u16 *c = (u16 *) cur;
     u16 count = c[0];
@@ -101,9 +102,9 @@ s32 TestSweepVsFaceWithComputedNormal(void *a, void *cur, void *arrBase) {
     f32 *v1 = (f32 *) (arr + idxArr[1] * 0xc);
     f32 *v2 = (f32 *) (arr + idxArr[2] * 0xc);
     f32 normal[4] __attribute__((aligned(8)));
-    f32 *p1 = (f32 *) (a1 + 0xb8);
-    f32 *p2 = (f32 *) (a1 + 0xc4);
-    f32 margin = *(f32 *) (a1 + 4);
+    f32 *p1 = (f32 *) &ctx->transformedPoints[0];
+    f32 *p2 = (f32 *) &ctx->transformedPoints[1];
+    f32 margin = ctx->margin;
     f32 dot1, dot2;
     f32 hit[4] __attribute__((aligned(8)));
     f32 ax, ay, az;
@@ -227,7 +228,7 @@ s32 TestSweepVsFaceWithComputedNormal(void *a, void *cur, void *arrBase) {
         register f32 ps_0, ps_1;
         register f32 scale = margin - dot2;
         register f32 *pn = normal;
-        register f32 *pa = (f32 *) (a1 + 0xa0);
+        register f32 *pa = (f32 *) &ctx->delta;
 #ifdef __MWERKS__ // clang-format off
         ASM {
             psq_l    ps_0, 0(pn), 0, 0
