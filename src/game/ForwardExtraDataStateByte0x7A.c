@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/OpForwardExtraDataStateByte0x7A.h"
+#include "game/Actor.h"
 
 /**
  * @note Address: 0x80025B60
@@ -15,7 +16,7 @@
  */
 void OpForwardExtraDataStateByte0x7A(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    void *actor = (void *) stack[-1];
-    void *extraData = *(void **) ((u8 *) actor + 0x74);
+    Actor *actor = (Actor *) stack[-1];
+    void *extraData = actor->extraData;
     dest->result = *((u8 *) extraData + 0x7A);
 }

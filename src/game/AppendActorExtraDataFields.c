@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/AppendActorExtraDataFields.h"
+#include "game/Actor.h"
 
 
 typedef struct {
@@ -11,13 +12,12 @@ typedef struct {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Appends `value` to a u32 array at the actor's own extra-data
- * (`*(void**)((u8*)actor+0x74)`, same buffer
- * game/AllocExtraBuffer.c manages) +0x22C, indexed by the byte
- * counter at +0x26, then increments that counter.
+ * Appends `value` to a u32 array at the actor's own extra-data buffer
+ * +0x22C, indexed by the byte counter at +0x26, then increments that
+ * counter.
  */
 void AppendActorExtraDataIntArray0x22C(void *actor, s32 value) {
-    u8 *extraData = *(void **) ((u8 *) actor + 0x74);
+    u8 *extraData = ((Actor *) actor)->extraData;
     IntElem *arr = (IntElem *) (extraData + 0x22C);
 
     arr[extraData[0x26]++].value = value;
@@ -26,14 +26,15 @@ void AppendActorExtraDataIntArray0x22C(void *actor, s32 value) {
 /**
  * @note Address: 0x80049DA0
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Writes `value` to the actor's own extra-data +0x25 byte, then also
  * appends it to a byte array at +0x28, indexed by the byte counter at
- * +0x27 (which is incremented afterward). Real struct/field names
- * unconfirmed.
+ * +0x27 (which is incremented afterward). Real extra-data struct/field
+ * names unconfirmed.
  */
 void MaybeSetAndAppendActorExtraDataByte0x25And0x28(void *actor, s32 value) {
-    u8 *extraData = *(void **) ((u8 *) actor + 0x74);
+    u8 *extraData = ((Actor *) actor)->extraData;
     u8 idx;
 
     extraData[0x25] = (u8) value;
