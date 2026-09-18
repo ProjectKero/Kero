@@ -15,7 +15,7 @@ extern void MaybeReleasePoolNode(s32 allocCtx, s32 node, void *pool);
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Sole caller is MaybeForwardActorInitValue37, one of the per-actor-type
+ * Sole caller is OpForwardActorInitValue37, one of the per-actor-type
  * dispatch table's forwarding wrappers.
  */
 void Thunk_8002F4A4(s32 arg0) {

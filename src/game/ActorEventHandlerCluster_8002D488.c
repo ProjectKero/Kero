@@ -71,7 +71,7 @@ void MaybeForwardActorManagerFieldValueAndVec3_1(ActorEventRecord *record, void 
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void MaybeForwardActorInitValue32(s32 unused, void *ctx) {
+void OpForwardActorInitValue32(s32 unused, void *ctx) {
     fn_8007CABC(*(s32 *) ((u8 *) ctx - 4));
 }
 
@@ -84,7 +84,7 @@ void MaybeForwardActorInitValue32(s32 unused, void *ctx) {
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void MaybeForwardActorInitValue33(s32 unused, void *ctx) {
+void OpForwardActorInitValue33(s32 unused, void *ctx) {
     fn_8007CB70(*(s32 *) ((u8 *) ctx - 4));
 }
 
@@ -97,7 +97,7 @@ void MaybeForwardActorInitValue33(s32 unused, void *ctx) {
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void MaybeForwardActorInitValue34(s32 unused, void *ctx) {
+void OpForwardActorInitValue34(s32 unused, void *ctx) {
     fn_8007CBF0(*(s32 *) ((u8 *) ctx - 4));
 }
 

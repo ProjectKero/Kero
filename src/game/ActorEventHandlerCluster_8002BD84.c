@@ -15,7 +15,7 @@
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void MaybeForwardActorInitValue23(s32 unused, void *ctx) {
+void OpForwardActorInitValue23(s32 unused, void *ctx) {
     MaybeDecrementActorCounterByte0x1D_5(*(void **) ((u8 *) ctx - 4));
 }
 
@@ -28,7 +28,7 @@ void MaybeForwardActorInitValue23(s32 unused, void *ctx) {
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void MaybeForwardActorInitValue24(s32 unused, void *ctx) {
+void OpForwardActorInitValue24(s32 unused, void *ctx) {
     MaybeIncrementActorCounterByte0x1D_5(*(void **) ((u8 *) ctx - 4));
 }
 

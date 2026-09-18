@@ -22,11 +22,11 @@ extern void Thunk_800CD5B4(s32 arg0);
  * i.e. these are what a first-hop table-entry forwarder calls, not
  * necessarily direct table entries themselves:
  *  - Thunk_800CBD38 is called by game/ForwardVoidCallToThunk800CBD38.c's
- *    Thunk_8002B5E8, itself "sandwiched between MaybeForwardActorInitValue36
+ *    Thunk_8002B5E8, itself "sandwiched between OpForwardActorInitValue36
  *    and MaybeForwardTwoValuesResult2 in retail's own layout" (that file's
  *    own comment).
- *  - Thunk_800CBDB4 is called by game/MaybeForwardActorInitValue36.c's
- *    MaybeForwardActorInitValue36, explicitly documented there as
+ *  - Thunk_800CBDB4 is called by game/OpForwardActorInitValue36.c's
+ *    OpForwardActorInitValue36, explicitly documented there as
  *    "byte-for-byte identical shape to OpForwardActorInitValue... [the]
  *    same per-actor-type dispatch table".
  * The other 2 (fn_800CBD58, Thunk_800CBD8C) have no independently-landed

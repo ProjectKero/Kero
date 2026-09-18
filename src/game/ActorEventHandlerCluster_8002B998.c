@@ -105,7 +105,7 @@ void OpForwardActorInitValue19(s32 unused, void *ctx) {
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void MaybeForwardActorInitValue20(s32 unused, void *ctx) {
+void OpForwardActorInitValue20(s32 unused, void *ctx) {
     MaybeIncrementActorCounterByte0x1E_1(*(void **) ((u8 *) ctx - 4));
 }
 
@@ -173,7 +173,7 @@ void MaybeForwardSoundParams6(ActorEventRecord *dest, s32 *stack) {
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void MaybeForwardActorInitValue21(s32 unused, void *ctx) {
+void OpForwardActorInitValue21(s32 unused, void *ctx) {
     MaybeDecrementActorCounterByte0x1D_2(*(void **) ((u8 *) ctx - 4));
 }
 
@@ -186,7 +186,7 @@ void MaybeForwardActorInitValue21(s32 unused, void *ctx) {
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void MaybeForwardActorInitValue22(s32 unused, void *ctx) {
+void OpForwardActorInitValue22(s32 unused, void *ctx) {
     MaybeIncrementActorCounterByte0x1D_2(*(void **) ((u8 *) ctx - 4));
 }
 

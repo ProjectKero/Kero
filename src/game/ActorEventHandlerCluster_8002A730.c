@@ -26,7 +26,7 @@ void OpForwardIntFloatWithZeros1(ActorEventRecord *dest, s32 *stack) {
  * (game/ForwardActorInitValue.c), forwarding to Nop_80087868 instead
  * (a real forwarded argument, not a signature mismatch).
  */
-void MaybeForwardActorInitValue35(s32 unused, void *ctx) {
+void OpForwardActorInitValue35(s32 unused, void *ctx) {
     Nop_80087868(*(s32 *) ((u8 *) ctx - 4));
 }
 
