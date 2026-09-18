@@ -11,7 +11,7 @@ extern const f32 kDegToRadAngle0x6C;
  * game/SetActorSubStateAnglesAt0x44.c's SetProjectileVelocity
  * (verbatim value, then a second value negated and scaled by the
  * deg-to-rad constant) - the caller's own comment
- * (game/ActorEventHandlerCluster_8002B608.c's MaybeForwardIntTwoFloats1)
+ * (game/ActorEventHandlerCluster_8002B608.c's OpForwardIntTwoFloats1)
  * already flagged this as "likely a sibling function" before this file
  * existed. Sets actor's extra-data buffer (+0x74)'s own +0x5C field to
  * `horizontalSpeed` and +0x60 to `-verticalSpeed * kDegToRadAngle0x6C`

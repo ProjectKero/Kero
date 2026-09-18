@@ -54,15 +54,17 @@ void OpSetVec3FieldViaIndirectPtr0x38(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80029A68
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. `dest` (K&R dead first
  * param) is never read. `stack[-2]` is a pointer (NULL-checked, no-op if
  * NULL); clears the bits set in `stack[-1]` from that pointer's own +0x10
- * field. Sibling to MaybeSetBitFlagOnIndirectPtr1.c (same shape, `or`
- * instead of `andc`), immediately after this one in the table.
- * Batch-mined from g_actorEventOpcodeTable.
+ * field. Sibling to OpSetBitFlagOnIndirectPtr1.c (same shape, `or`
+ * instead of `andc`), immediately after this one in the table. Reached
+ * only through g_actorEventOpcodeTable, entry 20 (no direct `bl`
+ * callers found anywhere else in the project).
  */
-void MaybeClearBitFlagOnIndirectPtr1(ActorEventRecord *dest, void *stackRaw) {
+void OpClearBitFlagOnIndirectPtr1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     s32 raw = stack[-2];
 
@@ -74,15 +76,17 @@ void MaybeClearBitFlagOnIndirectPtr1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80029A88
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. `dest` (K&R dead first
  * param) is never read. `stack[-2]` is a pointer (NULL-checked, no-op if
  * NULL); sets the bits in `stack[-1]` on that pointer's own +0x10 field.
- * Sibling to MaybeClearBitFlagOnIndirectPtr1.c (same shape, `or` instead
- * of `andc`), immediately before this one in the table. Batch-mined
- * from g_actorEventOpcodeTable.
+ * Sibling to OpClearBitFlagOnIndirectPtr1.c (same shape, `or` instead
+ * of `andc`), immediately before this one in the table. Reached only
+ * through g_actorEventOpcodeTable, entry 19 (no direct `bl` callers
+ * found anywhere else in the project).
  */
-void MaybeSetBitFlagOnIndirectPtr1(ActorEventRecord *dest, void *stackRaw) {
+void OpSetBitFlagOnIndirectPtr1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     s32 raw = stack[-2];
 
@@ -94,12 +98,15 @@ void MaybeSetBitFlagOnIndirectPtr1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80029AA8
  * @note Size: 0x24
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. `stack[-1]` is a pointer;
  * if non-NULL, copies that pointer's own +0x10 field into dest->result
- * (+0x10), otherwise writes 0. Batch-mined from g_actorEventOpcodeTable.
+ * (+0x10), otherwise writes 0. Reached only through
+ * g_actorEventOpcodeTable, entry 18 (no direct `bl` callers found
+ * anywhere else in the project).
  */
-void MaybeCopyIndirectFieldOrZero1(ActorEventRecord *dest, void *stackRaw) {
+void OpCopyIndirectFieldOrZero1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     s32 raw = stack[-1];
 

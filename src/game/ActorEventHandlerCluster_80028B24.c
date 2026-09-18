@@ -132,17 +132,19 @@ void OpQueueActorSpawnB(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80028CE0
  * @note Size: 0x1C
+ * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Reached through
- * g_actorEventOpcodeTable (see game/ActorEventRecord.h) - `dest` (never
- * read here) and `stack` are the real record/argSlots pair, same
+ * Real logic confirmed via ground-truth disasm. Reached only through
+ * g_actorEventOpcodeTable, entry 224 (see game/ActorEventRecord.h; no
+ * direct `bl` callers found anywhere else in the project) - `dest`
+ * (never read here) and `stack` are the real record/argSlots pair, same
  * "actor = stack[-1]" convention as game/GetActorExtraDataField.c.
  * Directly installs a new extra-data buffer pointer (`stack[-2]`) into
  * actor+0x74 (same field game/AllocExtraBuffer.c manages) and sets
  * actor+0x10's top bit (same 0x80000000 flag AllocExtraBuffer.c
  * documents).
  */
-void MaybeForwardActorExtraDataPtrEvent(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardActorExtraDataPtrEvent(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     void *actor = (void *) stack[-1];
 

@@ -108,14 +108,17 @@ void OpForwardActorExtraDataFloatField0x68(ActorEventRecord *record, void *stack
 /**
  * @note Address: 0x8002B71C
  * @note Size: 0x2C
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. Forwards 3 argSlots
  * values (1 int/pointer, 2 float) to a 3-arg target, no result stored.
  * Same shape as game/ForwardIntTwoFloats2.c's call to
  * SetProjectileVelocity - likely a sibling function, target not
- * independently landed.
+ * independently landed. Reached only through g_actorEventOpcodeTable,
+ * entry 265 (no direct `bl` callers found anywhere else in the
+ * project).
  */
-void MaybeForwardIntTwoFloats1(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardIntTwoFloats1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     fn_8005128C((void *) stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }

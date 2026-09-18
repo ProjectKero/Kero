@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void MaybeForwardActorExtraDataAngle0x14FromDegrees(ActorEventRecord *record, void *stack);
+void OpForwardActorExtraDataAngle0x14FromDegrees(ActorEventRecord *record, void *stack);
 
 #endif

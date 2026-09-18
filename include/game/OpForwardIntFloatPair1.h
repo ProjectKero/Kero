@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void MaybeForwardIntFloatPair1(ActorEventRecord *record, void *stack);
+void OpForwardIntFloatPair1(ActorEventRecord *record, void *stack);
 
 #endif

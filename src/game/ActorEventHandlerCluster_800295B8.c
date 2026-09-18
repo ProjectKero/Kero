@@ -95,13 +95,16 @@ void MaybeRotateAndNormalizeBaseVectorsAndSetFlag1(ActorEventRecord *record, voi
 /**
  * @note Address: 0x80029660
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm; target not
  * independently landed. If stack[-2] is non-zero, calls
  * fn_800B0A70(stack[-2], stack[-1], 0) - a conditional 3-arg call with a
- * hardcoded 0 third argument.
+ * hardcoded 0 third argument. Reached only through
+ * g_actorEventOpcodeTable, entry 208 (no direct `bl` callers found
+ * anywhere else in the project).
  */
-void MaybeForwardConditionalCall1(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardConditionalCall1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     if (stack[-2] != 0) {
         fn_800B0A70(stack[-2], stack[-1], 0);
@@ -111,13 +114,16 @@ void MaybeForwardConditionalCall1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80029694
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm; target not
- * independently landed. Same shape as MaybeForwardConditionalCall1
+ * independently landed. Same shape as OpForwardConditionalCall1
  * (game/ForwardConditionalCall1.c) - if stack[-2] is non-zero, calls
- * fn_800B0D84(stack[-2], stack[-1], 0).
+ * fn_800B0D84(stack[-2], stack[-1], 0). Reached only through
+ * g_actorEventOpcodeTable, entry 207 (no direct `bl` callers found
+ * anywhere else in the project).
  */
-void MaybeForwardConditionalCall2(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardConditionalCall2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     if (stack[-2] != 0) {
         fn_800B0D84(stack[-2], stack[-1], 0);

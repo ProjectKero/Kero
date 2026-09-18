@@ -1126,12 +1126,15 @@ void OpForwardValueAndFloat1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002CDA0
  * @note Size: 0x30
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. Forwards 3 argSlots
  * values (2 int/pointer, 1 float) to a 3-arg target, no result
- * stored. Target not independently landed.
+ * stored. Target not independently landed. Reached only through
+ * g_actorEventOpcodeTable, entry 367 (no direct `bl` callers found
+ * anywhere else in the project).
  */
-void MaybeForwardParams3_6(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardParams3_6(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     fn_8008EA04(stack[-3], stack[-2], *(f32 *) &stack[-1]);
 }

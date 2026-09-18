@@ -8,11 +8,13 @@
 /**
  * @note Address: 0x8002E5E8
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Forwards stack[-2] and stack[-1]-as-float to fn_8005B3BC. No result
- * stored.
+ * stored. Reached only through g_actorEventOpcodeTable, entry 245 (no
+ * direct `bl` callers found anywhere else in the project).
  */
-void MaybeForwardIntFloatPair1(ActorEventRecord *record, void *stack) {
+void OpForwardIntFloatPair1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     fn_8005B3BC(argStack[-2], *(f32 *) &argStack[-1]);
@@ -21,12 +23,15 @@ void MaybeForwardIntFloatPair1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002E610
  * @note Size: 0x30
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. Forwards 3 argSlots
  * values (2 int/pointer, 1 float) to a 3-arg target, no result
  * stored. Target is the already-named real MaybeLinkRenderSlot.
+ * Reached only through g_actorEventOpcodeTable, entry 228 (no direct
+ * `bl` callers found anywhere else in the project).
  */
-void MaybeForwardParams3_1(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardParams3_1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     MaybeLinkRenderSlot((void *) stack[-3], (void *) stack[-2], *(f32 *) &stack[-1]);
 }

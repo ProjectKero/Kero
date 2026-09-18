@@ -105,14 +105,17 @@ void OpForwardRenderSlotAndTwoValues1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002F2C8
  * @note Size: 0x28
+ * @note Match: 100%
  *
- * Entry 123 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards stack[-2]
- * and stack[-1]-as-float to game/SetActorExtraDataAngle0x14FromDegrees.c's
+ * Reached only through g_actorEventOpcodeTable, entry 123 of the
+ * 508-entry dispatch table (.data:0x80166C58, see
+ * game/ActorEventRecord.h) - no direct `bl` callers found anywhere
+ * else in the project. Forwards stack[-2] and stack[-1]-as-float to
+ * game/SetActorExtraDataAngle0x14FromDegrees.c's
  * MaybeSetActorExtraDataAngle0x14FromDegrees, now landed. No result
  * stored.
  */
-void MaybeForwardActorExtraDataAngle0x14FromDegrees(ActorEventRecord *record, void *stack) {
+void OpForwardActorExtraDataAngle0x14FromDegrees(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     MaybeSetActorExtraDataAngle0x14FromDegrees((void *) argStack[-2], *(f32 *) &argStack[-1]);

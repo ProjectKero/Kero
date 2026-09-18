@@ -35,15 +35,18 @@ void OpForwardTwoValues25(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E2D4
  * @note Size: 0x30
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. Forwards 3 argSlots
  * values (2 int/pointer, 1 float) to MaybeSetActorExtraDataIntField0xA4
  * (game/SetActorExtraDataByteField0x25.c, real 2-arg signature
  * (void *actor, s32 value) - this call site's own 3rd, float argument
  * is set up but never read by the callee, a real historical prototype
- * mismatch), no result stored.
+ * mismatch), no result stored. Reached only through
+ * g_actorEventOpcodeTable, entry 253 (no direct `bl` callers found
+ * anywhere else in the project).
  */
-void MaybeForwardParams3_2(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardParams3_2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     extern void MaybeSetActorExtraDataIntField0xA4(s32 a, s32 b, f32 c);
 
@@ -116,11 +119,14 @@ void OpForwardThreeValuesOneFloat1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E400
  * @note Size: 0x48
+ * @note Match: 100%
  *
  * Forwards g_renderSlotHandleTable[stack[-1]-1] to fn_8005AC24, storing its return
- * into record->result.
+ * into record->result. Reached only through g_actorEventOpcodeTable,
+ * entry 249 (no direct `bl` callers found anywhere else in the
+ * project).
  */
-void MaybeForwardTableLookupWithResult1(ActorEventRecord *record, void *stack) {
+void OpForwardTableLookupWithResult1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     record->result = fn_8005AC24(g_renderSlotHandleTable[argStack[-1] - 1]);
