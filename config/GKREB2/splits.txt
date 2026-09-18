@@ -1845,11 +1845,8 @@ game/fn_800ABFE0.c:
 game/DispatchNodeListByKind.c:
 	.text       start:0x800AC024 end:0x800AC1A8
 
-game/DrawChampionActorManagerFrame.c:
-	.text       start:0x800ACD78 end:0x800AD144
-
-game/TickChampionActorManagerFrame.c:
-	.text       start:0x800AD144 end:0x800AD1C4
+game/DrawAndTickChampionActorManagerFrame.c:
+	.text       start:0x800ACD78 end:0x800AD1C4
 
 game/fn_800AD458.c:
 	.text       start:0x800AD458 end:0x800AD6DC
