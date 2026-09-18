@@ -155,7 +155,8 @@ void OpIncrementSoundCategoryCounter(ActorEventRecord *record, void *stack) {
  * behavior - not independently understood why) and writes the
  * resulting sub-record's `+0x84` byte into `dest->result`.
  */
-void OpGetSlotByteField0x84(ActorEventRecord *dest, s32 *stack) {
+void OpGetSlotByteField0x84(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     PlayerRecord *records = (PlayerRecord *) g_levelData;
     u8 *player = (u8 *) &records[stack[-1]];
     u8 flag = *(u8 *) (player + 0x8B);

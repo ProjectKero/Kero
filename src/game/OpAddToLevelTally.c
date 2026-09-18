@@ -23,7 +23,8 @@ static inline u8 *LevelDataPlus(s32 offset) {
     return (u8 *) g_levelData + offset;
 }
 
-void OpAddToLevelTally(ActorEventRecord *dest, s32 *stack) {
+void OpAddToLevelTally(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     s32 val = stack[-1];
 
     if (val < 0) {

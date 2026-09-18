@@ -21,7 +21,8 @@
  * register-conflict extra move), then stores stack[-4] into the
  * task's own first field.
  */
-void OpSpawnTaskWithResolvedOffset(ActorEventRecord *dest, s32 *stack) {
+void OpSpawnTaskWithResolvedOffset(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     u8 *owner = (u8 *) stack[-4];
     s32 idx3 = stack[-3];
     void *task;

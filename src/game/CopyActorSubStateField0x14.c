@@ -11,6 +11,7 @@
  * found - likely function-pointer-table referenced. Real struct/field
  * names unconfirmed.
  */
-void MaybeCopyActorSubStateField0x14(s32 unused, u8 *end) {
+void MaybeCopyActorSubStateField0x14(s32 unused, void *endRaw) {
+    u8 *end = (u8 *) endRaw;
     *(u16 *) (*(u8 **) (end - 8) + 0x14) = *(u16 *) (*(u8 **) (end - 4) + 0x14);
 }

@@ -24,7 +24,8 @@ extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluste
  * likely a Vec3) from stack[-3]/stack[-2]/stack[-1]. Batch-mined from
  * g_actorEventOpcodeTable.
  */
-void MaybeSetVec3FieldViaIndirectPtr0x30(ActorEventRecord *dest, s32 *stack) {
+void MaybeSetVec3FieldViaIndirectPtr0x30(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     u8 *p = (u8 *) stack[-4];
 
     *(f32 *) (p + 0x30) = *(f32 *) &stack[-3];
@@ -322,7 +323,8 @@ void OpBuildQuantizedColorEntry(ActorEventRecord *record, void *stack) {
  * and forwards it plus 2 argSlots values to a 3-arg target, no result
  * stored. Target not independently landed.
  */
-void OpForwardPtrTwoValues1(ActorEventRecord *dest, s32 *stack) {
+void OpForwardPtrTwoValues1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_800A62B4((s32) g_actorManager->spawnRecordTable, stack[-2], stack[-1]);
 }
 

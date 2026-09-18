@@ -8,6 +8,7 @@
  * Writes the f32 at `end`-4 into `*(void**)(end-8)`'s own +0x38
  * field. The first argument is dead.
  */
-void SetIndirectFloatField0x38(s32 unused, u8 *end) {
+void SetIndirectFloatField0x38(s32 unused, void *endRaw) {
+    u8 *end = (u8 *) endRaw;
     *(f32 *) (*(u8 **) (end - 8) + 0x38) = *(f32 *) (end - 4);
 }

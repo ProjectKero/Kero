@@ -30,7 +30,8 @@ void OpForwardActorInitValue10(ActorEventRecord *unused, void *ctx) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues20(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues20(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     MaybeSetConfigStateWord(stack[-2], stack[-1]);
 }
 
@@ -46,7 +47,8 @@ void OpForwardTwoValues20(ActorEventRecord *dest, s32 *stack) {
  * variant's getter is the already-named MaybeGetConfigStateWord. True
  * 100%. Graduated out of the sweep pile.
  */
-void OpForwardValueToDestField0x10_8(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_8(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = MaybeGetConfigStateWord(stack[-1]);
 }
 
@@ -74,7 +76,8 @@ void OpForwardActorInitValue11(ActorEventRecord *unused, void *ctx) {
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardValueToDestField0x10_7(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_7(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = GetConfigStateWord0x4(stack[-1]);
 }
 
@@ -90,6 +93,7 @@ void OpForwardValueToDestField0x10_7(ActorEventRecord *dest, s32 *stack) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues19(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues19(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_80066EA8(stack[-2], stack[-1]);
 }

@@ -26,7 +26,8 @@ void MaybeForwardIntFloatPair1(ActorEventRecord *record, void *stack) {
  * values (2 int/pointer, 1 float) to a 3-arg target, no result
  * stored. Target is the already-named real MaybeLinkRenderSlot.
  */
-void MaybeForwardParams3_1(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardParams3_1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     MaybeLinkRenderSlot((void *) stack[-3], (void *) stack[-2], *(f32 *) &stack[-1]);
 }
 
@@ -42,6 +43,7 @@ void MaybeForwardParams3_1(ActorEventRecord *dest, s32 *stack) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues15(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues15(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_80057210(stack[-2], stack[-1]);
 }

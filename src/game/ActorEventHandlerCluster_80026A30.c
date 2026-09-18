@@ -95,7 +95,8 @@ void OpSetMessageTexCacheSlotField0x8(ActorEventRecord *record, void *stack) {
  * `(stack[-3], stack[-2], ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]))`
  * to fn_8006F550 (still undecompiled).
  */
-void OpForwardActorInitValueWithResolvedOffset(ActorEventRecord *dest, s32 *stack) {
+void OpForwardActorInitValueWithResolvedOffset(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_8006F550(stack[-3], stack[-2], ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]));
 }
 
@@ -120,7 +121,8 @@ void OpForwardActorInitValueWithResolvedOffsetAlt(ActorEventRecord *record, void
  * values (all int/pointer) to a 4-arg target, no result stored. Target
  * not independently landed.
  */
-void OpForwardFourValues1(ActorEventRecord *dest, s32 *stack) {
+void OpForwardFourValues1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_8006F690(stack[-4], stack[-3], stack[-2], stack[-1]);
 }
 
@@ -133,7 +135,8 @@ void OpForwardFourValues1(ActorEventRecord *dest, s32 *stack) {
  * `stack[-1]+74` (byte offset 0x94) into dest->result, or 0 if
  * g_currentSaveSlot is NULL.
  */
-void MaybeGetIndirectU16ArrayField0x94(ActorEventRecord *dest, s32 *stack) {
+void MaybeGetIndirectU16ArrayField0x94(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     if (g_currentSaveSlot != NULL) {
         u16 *arr = (u16 *) g_currentSaveSlot;
         dest->result = arr[stack[-1] + 74];
@@ -277,7 +280,8 @@ void OpClearBottleCapUnlocked(ActorEventRecord *record, void *stack) {
  * g_currentSaveSlot+0xF8 (capped at 30), firing
  * MaybeSetUnlockFlag(1)/(4)/(6) on crossing 10/20/30.
  */
-void OpUnlockBottleCapAndAdvanceMilestone(ActorEventRecord *dest, s32 *stack) {
+void OpUnlockBottleCapAndAdvanceMilestone(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     s32 idx;
     s32 mask;
     u8 *snd = (u8 *) g_currentSaveSlot;

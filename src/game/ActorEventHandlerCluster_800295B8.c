@@ -40,7 +40,8 @@ typedef struct {
  * (retail-contiguous, immediately following it in this file, offset
  * +0x16 instead).
  */
-void MaybeForwardActorField0x17(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardActorField0x17(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     void *actor = (void *) stack[-1];
     dest->result = *((u8 *) actor + 0x17);
 }
@@ -56,7 +57,8 @@ void MaybeForwardActorField0x17(ActorEventRecord *dest, s32 *stack) {
  * game/ActorEventHandlerCluster_80026E2C.c's
  * MaybeForwardConditionalExtraDataField0x78.
  */
-void MaybeForwardActorField0x16(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardActorField0x16(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     void *actor = (void *) stack[-1];
     dest->result = *((u8 *) actor + 0x16);
 }
@@ -99,7 +101,8 @@ void MaybeRotateAndNormalizeBaseVectorsAndSetFlag1(ActorEventRecord *record, voi
  * fn_800B0A70(stack[-2], stack[-1], 0) - a conditional 3-arg call with a
  * hardcoded 0 third argument.
  */
-void MaybeForwardConditionalCall1(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardConditionalCall1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     if (stack[-2] != 0) {
         fn_800B0A70(stack[-2], stack[-1], 0);
     }
@@ -114,7 +117,8 @@ void MaybeForwardConditionalCall1(ActorEventRecord *dest, s32 *stack) {
  * (game/ForwardConditionalCall1.c) - if stack[-2] is non-zero, calls
  * fn_800B0D84(stack[-2], stack[-1], 0).
  */
-void MaybeForwardConditionalCall2(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardConditionalCall2(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     if (stack[-2] != 0) {
         fn_800B0D84(stack[-2], stack[-1], 0);
     }
@@ -131,7 +135,8 @@ void MaybeForwardConditionalCall2(ActorEventRecord *dest, s32 *stack) {
  * MaybeForwardActorField0x17 reads) then overwrites it with
  * `stack[-1]` - a read-then-swap on that byte.
  */
-void MaybeForwardSwapActorField0x17(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardSwapActorField0x17(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     void *actor = (void *) stack[-2];
 
     if (actor != NULL) {
@@ -222,7 +227,8 @@ void OpOrActorExtraDataFlagBits(ActorEventRecord *record, void *stack) {
  * match, confirmed via ground-truth disasm
  * (build/GKREB2/asm/auto_01_800296E8_text.s).
  */
-void MaybeGetActorExtraDataField(ActorEventRecord *dest, s32 *stack) {
+void MaybeGetActorExtraDataField(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     void *actor = (void *) stack[-1];
     void *extraData = *(void **) ((u8 *) actor + 0x74);
 
@@ -243,7 +249,8 @@ void MaybeGetActorExtraDataField(ActorEventRecord *dest, s32 *stack) {
  * extra-data pointer is NULL. TRUE 100% match, confirmed via
  * ground-truth disasm (build/GKREB2/asm/auto_01_800296E8_text.s).
  */
-void MaybeGetActorExtraDataField2(ActorEventRecord *dest, s32 *stack) {
+void MaybeGetActorExtraDataField2(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     void *actor = (void *) stack[-1];
     void *extraData = *(void **) ((u8 *) actor + 0x74);
 
@@ -270,7 +277,8 @@ void MaybeGetActorExtraDataField2(ActorEventRecord *dest, s32 *stack) {
  * MWCC compiles "clear one specific bit"). TRUE 100%, confirmed via
  * raw_bytes_match.
  */
-void OpSetActorExtraDataIntFieldWithSignFlag0xC0(ActorEventRecord *dest, s32 *stack) {
+void OpSetActorExtraDataIntFieldWithSignFlag0xC0(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     void *extraData = *(void **) ((u8 *) stack[-2] + 0x74);
 
     if (extraData == NULL) {
@@ -360,7 +368,8 @@ void OpClearActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *stac
  * "ExtraDataField" label from that family even though this one
  * bypasses the +0x74 indirection).
  */
-void MaybeForwardExtraDataField0x8(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardExtraDataField0x8(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     void *actor = (void *) stack[-1];
     dest->result = *(s32 *) ((u8 *) actor + 8);
 }
@@ -377,7 +386,8 @@ void MaybeForwardExtraDataField0x8(ActorEventRecord *dest, s32 *stack) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues3(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues3(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_8003E6B8((void *) stack[-2], stack[-1]);
 }
 
@@ -410,7 +420,8 @@ void OpForwardTwoValues3(ActorEventRecord *dest, s32 *stack) {
  * whatever the real source structure was (possibly a small unrolled
  * loop or macro expansion) that isn't reconstructed here.
  */
-void OpSetActorFieldsIfType2(ActorEventRecord *dest, s32 *stack) {
+void OpSetActorFieldsIfType2(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     u8 *obj = *(u8 **) ((u8 *) (void *) stack[-1] + 0x0);
 
     if (obj != NULL && obj[0x16] == 2) {
@@ -438,7 +449,8 @@ void OpSetActorFieldsIfType2(ActorEventRecord *dest, s32 *stack) {
  * field (bits 6-15) out of `stack[-1]`'s own +0x1A u16 field into
  * dest->result.
  */
-void MaybeForwardActorField0x1ABits(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardActorField0x1ABits(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     void *actor = (void *) stack[-1];
     dest->result = (*(u16 *) ((u8 *) actor + 0x1A) >> 6) & 0x3FF;
 }
@@ -480,7 +492,8 @@ void OpSetActorFieldBitsAndRegisterRenderSlotHandle(ActorEventRecord *record, vo
  * and forwards it plus 1 argSlots value to the already-named
  * MaybeReleasePoolNode, no result stored.
  */
-void MaybeForwardPoolFieldToReleaseNode(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardPoolFieldToReleaseNode(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     MaybeReleasePoolNode((s32) g_actorManager->actorPool, (void *) stack[-1]);
 }
 
@@ -493,6 +506,7 @@ void MaybeForwardPoolFieldToReleaseNode(ActorEventRecord *dest, s32 *stack) {
  * values directly to AllocActor (game/AllocActor.c), storing the new
  * actor pointer into dest->result.
  */
-void MaybeForwardAllocActor(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardAllocActor(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) AllocActor(stack[-3], stack[-2], stack[-1]);
 }

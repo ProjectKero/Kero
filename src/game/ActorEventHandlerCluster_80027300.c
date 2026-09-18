@@ -74,7 +74,8 @@ void OpRequestGameStateTransition(ActorEventRecord *record, void *stack) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues23(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues23(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_80045D9C(stack[-2], stack[-1]);
 }
 
@@ -136,7 +137,8 @@ void MaybeForwardTableIndexedPointerAndTwoValues1(ActorEventRecord *record, void
  * used by the OpForwardResolvedOffsetCallN family. `dest`/`stack`
  * never read otherwise.
  */
-void MaybeSetLevelDataField0x85F8(ActorEventRecord *dest, s32 *stack) {
+void MaybeSetLevelDataField0x85F8(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
 
     *(s32 *) ((u8 *) g_levelData + 0x85F8) = ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]) + 4;
 }
@@ -227,7 +229,8 @@ void MaybeUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *stack)
  * is already >= stack[-1] (a min-tracking guard specific to that one
  * mode).
  */
-void OpSetSlotByteField0x70(ActorEventRecord *dest, s32 *stack) {
+void OpSetSlotByteField0x70(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     PlayerRecord *records = (PlayerRecord *) g_levelData;
     u8 idx = *(u8 *) ((u8 *) g_levelData + 0xE);
     u32 flags = *(u32 *) ((u8 *) g_levelData + 4);

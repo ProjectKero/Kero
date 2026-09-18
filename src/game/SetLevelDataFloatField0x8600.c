@@ -11,6 +11,7 @@
  * No direct bl callers found - likely function-pointer-table
  * referenced.
  */
-void MaybeSetLevelDataFloatField0x8600(s32 unused, u8 *end) {
+void MaybeSetLevelDataFloatField0x8600(s32 unused, void *endRaw) {
+    u8 *end = (u8 *) endRaw;
     *(f32 *) ((u8 *) g_levelData + 0x8600) = *(f32 *) (end - 4);
 }

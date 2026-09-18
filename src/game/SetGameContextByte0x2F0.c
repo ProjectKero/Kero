@@ -12,6 +12,7 @@
  * as game/FinishHitReaction.c. No direct bl callers found - likely
  * function-pointer-table referenced.
  */
-void MaybeSetGameContextByte0x2F0(s32 unused, u8 *end) {
+void MaybeSetGameContextByte0x2F0(s32 unused, void *endRaw) {
+    u8 *end = (u8 *) endRaw;
     *(u8 *) ((u8 *) g_actorManager->primaryWidget + 0x2F0) = *(s32 *) (end - 4);
 }

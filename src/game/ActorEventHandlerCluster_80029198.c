@@ -29,7 +29,8 @@ extern Vec lbl_80166450[3]; /* identity axis table, see ActorEventHandlerCluster
  * game/AllocExtraBuffer.c manages, no NULL check here) from
  * `stack[-3]/stack[-2]/stack[-1]`.
  */
-void OpSetActorExtraDataVec3Field0x18(ActorEventRecord *dest, s32 *stack) {
+void OpSetActorExtraDataVec3Field0x18(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     void *extraData = *(void **) ((u8 *) stack[-4] + 0x74);
 
     *(f32 *) ((u8 *) extraData + 0x18) = stack[-3];
@@ -48,7 +49,8 @@ void OpSetActorExtraDataVec3Field0x18(ActorEventRecord *dest, s32 *stack) {
  * game/GetActorExtraDataField.c which is the same +0x0 read but with
  * a NULL check).
  */
-void MaybeForwardExtraDataField0x0(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardExtraDataField0x0(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     void *actor = (void *) stack[-1];
     void *extraData = *(void **) ((u8 *) actor + 0x74);
     dest->result = *(s32 *) extraData;
@@ -65,7 +67,8 @@ void MaybeForwardExtraDataField0x0(ActorEventRecord *dest, s32 *stack) {
  * into `stack[-4]`'s own `+0x74` extra-data buffer at
  * `+0x10/+0x12/+0x14`.
  */
-void OpSetActorExtraDataShortTriple0x10(ActorEventRecord *dest, s32 *stack) {
+void OpSetActorExtraDataShortTriple0x10(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     void *extraData = *(void **) ((u8 *) stack[-4] + 0x74);
 
     *(u16 *) ((u8 *) extraData + 0x10) = (u16) stack[-3];
@@ -197,7 +200,8 @@ void MaybeRotateAndSetActorExtraDataOrientationFields(ActorEventRecord *record, 
  * `stack[-4]` to `+0xC`, and `+8` is reset to 0.0f. No-op if `source`
  * is NULL.
  */
-void OpInitActorExtraDataPositionFields(ActorEventRecord *dest, s32 *stack) {
+void OpInitActorExtraDataPositionFields(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     void *actor = (void *) stack[-5];
     void *source = *(void **) actor;
     void *extraData = *(void **) ((u8 *) actor + 0x74);

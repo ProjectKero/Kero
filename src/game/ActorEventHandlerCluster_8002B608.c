@@ -28,7 +28,8 @@ extern f32 kDegToRad;
  * its return in dest->result. Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardTwoValuesResult2(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardTwoValuesResult2(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = fn_8005517C(stack[-2], stack[-1]);
 }
 
@@ -43,7 +44,8 @@ void MaybeForwardTwoValuesResult2(ActorEventRecord *dest, s32 *stack) {
  * has 3 params, not the 1 its own file currently declares (that
  * extern needs updating to match).
  */
-void OpForwardOneValue1(ActorEventRecord *dest, s32 *stack) {
+void OpForwardOneValue1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     MaybeCheckAndMarkSlotFlag((void *) stack[-1], 0, 0);
 }
 
@@ -55,7 +57,8 @@ void OpForwardOneValue1(ActorEventRecord *dest, s32 *stack) {
  * values plus a pointer to a 3rd argSlots slot (not its value) to a
  * 3-arg target, no result stored. Target not independently landed.
  */
-void MaybeForwardTwoValuesAndArrayPtr(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardTwoValuesAndArrayPtr(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_800511C8(stack[-6], stack[-5], &stack[-4]);
 }
 
@@ -67,7 +70,8 @@ void MaybeForwardTwoValuesAndArrayPtr(ActorEventRecord *dest, s32 *stack) {
  * values (1 int/pointer, 3 float) to game/SetActorSubStateAnglesAt0x6C.c,
  * no result stored.
  */
-void OpForwardIntThreeFloats1(ActorEventRecord *dest, s32 *stack) {
+void OpForwardIntThreeFloats1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     SetActorSubStateAnglesAt0x6C((void *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
@@ -80,7 +84,8 @@ void OpForwardIntThreeFloats1(ActorEventRecord *dest, s32 *stack) {
  * the 2 always-zero unused trailing args), forwarding to SetLevelSlotStateByteAndFlag
  * instead.
  */
-void MaybeForwardOneValue2(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardOneValue2(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     SetLevelSlotStateByteAndFlag((void *) stack[-1], 0, 0);
 }
 
@@ -110,7 +115,8 @@ void OpForwardActorExtraDataFloatField0x68(ActorEventRecord *record, void *stack
  * SetProjectileVelocity - likely a sibling function, target not
  * independently landed.
  */
-void MaybeForwardIntTwoFloats1(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardIntTwoFloats1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_8005128C((void *) stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
@@ -151,7 +157,8 @@ void OpForwardActorInitValue14(ActorEventRecord *unused, void *ctx) {
  * game/ForwardSpawnParamsN.c siblings. Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardSpawnParams5(ActorEventRecord *dest, s32 *stack) {
+void OpForwardSpawnParams5(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = fn_80051DF4(stack[-5], stack[-4], stack[-3], (void *) stack, *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
@@ -164,7 +171,8 @@ void OpForwardSpawnParams5(ActorEventRecord *dest, s32 *stack) {
  * forwarding to MaybeReleasePoolNodeChain
  * (game/MaybeReleasePoolNodeChain.c) instead.
  */
-void MaybeForwardPoolFieldToReleaseNodeChain(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardPoolFieldToReleaseNodeChain(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     MaybeReleasePoolNodeChain((s32) g_actorManager->actorPool, (void *) stack[-1]);
 }
 
@@ -177,7 +185,8 @@ void MaybeForwardPoolFieldToReleaseNodeChain(ActorEventRecord *dest, s32 *stack)
  * to a 4-arg target, no result stored. Part of the same SpawnParams
  * family as game/ForwardSpawnParams1-5.c.
  */
-void MaybeForwardSpawnParams6(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardSpawnParams6(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_80052ED0(stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
@@ -192,7 +201,8 @@ void MaybeForwardSpawnParams6(ActorEventRecord *dest, s32 *stack) {
  * game/ForwardSpawnParamsN.c siblings. Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardSpawnParams3(ActorEventRecord *dest, s32 *stack) {
+void OpForwardSpawnParams3(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = fn_800529E4(stack[-5], stack[-4], 0, stack[-3], stack[-2], stack[-1]);
 }
 
@@ -207,7 +217,8 @@ void OpForwardSpawnParams3(ActorEventRecord *dest, s32 *stack) {
  * game/ForwardSpawnParamsN.c siblings. Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardSpawnParams2(ActorEventRecord *dest, s32 *stack) {
+void OpForwardSpawnParams2(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = fn_8004A3CC(stack[-4], stack[-3], stack[-2], (void *) stack, *(f32 *) &stack[-1]);
 }
 
@@ -233,7 +244,8 @@ void OpForwardSpawnParams2(ActorEventRecord *dest, s32 *stack) {
  * in this project. Target now landed as game/ActorCounterByte0x1D_3.c's
  * MaybeSetActorExtraDataFloatFields0x3CAnd0x40 (formerly fn_8004C27C).
  */
-void OpForwardScaledAngleParams1(ActorEventRecord *dest, s32 *stack) {
+void OpForwardScaledAngleParams1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     MaybeSetActorExtraDataFloatFields0x3CAnd0x40((void *) stack[-3], *(f32 *) &stack[-2], kDegToRad * *(f32 *) &stack[-1]);
 }
 
@@ -274,6 +286,7 @@ void OpForwardActorInitValue16(ActorEventRecord *unused, void *ctx) {
  * game/ForwardSpawnParamsN.c siblings. Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardSpawnParams1(ActorEventRecord *dest, s32 *stack) {
+void OpForwardSpawnParams1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = fn_8004C2B4(stack[-5], stack[-4], stack[-3], (void *) stack, *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }

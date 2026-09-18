@@ -15,6 +15,7 @@
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues36(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues36(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_800224DC(stack[-2], stack[-1]);
 }

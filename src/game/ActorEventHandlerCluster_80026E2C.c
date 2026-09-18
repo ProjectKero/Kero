@@ -18,7 +18,8 @@ extern void *lbl_8029C0D8;
  * cluster) equals 4, instead reads its extra-data buffer's (+0x74)
  * own +0x78 u16 field.
  */
-void MaybeForwardConditionalExtraDataField0x78(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardConditionalExtraDataField0x78(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     void *actor = (void *) stack[-1];
 
     dest->result = -1;
@@ -69,7 +70,8 @@ void OpReadTableField(ActorEventRecord *record, void *stack) {
  * this project's kero_never_accept_mismatched_externs standing
  * lesson).
  */
-void OpSetActorResultFromGameStateThunk(ActorEventRecord *dest, s32 *stack) {
+void OpSetActorResultFromGameStateThunk(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     if (g_gameStateIndex == GAME_STATE_RESULTS) {
         dest->result = Thunk_8006F76C();
     } else if (g_gameStateIndex == GAME_STATE_SAVE_SCREEN) {
@@ -87,7 +89,8 @@ void OpSetActorResultFromGameStateThunk(ActorEventRecord *dest, s32 *stack) {
  * field. No direct bl callers found - likely function-pointer-table
  * referenced. Real struct/field names unconfirmed.
  */
-void MaybeSetGlobalStateFlagByte(s32 unused, u8 *end) {
+void MaybeSetGlobalStateFlagByte(s32 unused, void *endRaw) {
+    u8 *end = (u8 *) endRaw;
     *(s8 *) ((u8 *) lbl_8029C0D8 + 2) = (s8) *(s32 *) (end - 4);
 }
 

@@ -16,7 +16,8 @@
  * game/ForwardSpawnParamsN.c siblings. Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardSpawnParams4(ActorEventRecord *dest, s32 *stack) {
+void OpForwardSpawnParams4(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = MaybeSpawnMeshParticleBurstActor(stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
@@ -32,7 +33,8 @@ void OpForwardSpawnParams4(ActorEventRecord *dest, s32 *stack) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues16(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues16(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     SetPositionVelocityRotateCallbackField(stack[-2], stack[-1]);
 }
 
@@ -44,6 +46,7 @@ void OpForwardTwoValues16(ActorEventRecord *dest, s32 *stack) {
  * Forwards to game/SetActorSubStateAnglesAt0x80.c (same shape as
  * game/ForwardIntThreeFloats1.c).
  */
-void MaybeForwardIntThreeFloats3(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardIntThreeFloats3(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     SetActorSubStateAnglesAt0x80((void *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }

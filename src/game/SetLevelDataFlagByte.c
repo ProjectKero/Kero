@@ -11,6 +11,7 @@
  * g_levelData's own +2 byte field instead. The first arg (r3) is
  * dead.
  */
-void MaybeSetLevelDataFlagByte(s32 unused, u8 *end) {
+void MaybeSetLevelDataFlagByte(s32 unused, void *endRaw) {
+    u8 *end = (u8 *) endRaw;
     *(s8 *) ((u8 *) g_levelData + 2) = (s8) *(s32 *) (end - 4);
 }

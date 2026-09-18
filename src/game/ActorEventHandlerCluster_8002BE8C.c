@@ -20,7 +20,8 @@
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardValueToDestField0x10_13(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_13(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = fn_80035474(stack[-1]);
 }
 
@@ -87,7 +88,8 @@ void OpForwardActorInitValue28(ActorEventRecord *unused, void *ctx) {
  * into a callee), calling fn_80036EC0 here. Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardResolvedOffsetCall2(ActorEventRecord *dest, s32 *stack) {
+void OpForwardResolvedOffsetCall2(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = fn_80036EC0(stack[-3], ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-2]) + 4, stack[-1]);
 }
 
@@ -101,7 +103,8 @@ void OpForwardResolvedOffsetCall2(ActorEventRecord *dest, s32 *stack) {
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardValueToDestField0x10_18(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_18(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = fn_80037138(stack[-1]);
 }
 
@@ -113,6 +116,7 @@ void OpForwardValueToDestField0x10_18(ActorEventRecord *dest, s32 *stack) {
  * Forwards to game/SetActorSubStateAnglesAt0x58.c (same shape as
  * game/ForwardIntThreeFloats1.c).
  */
-void MaybeForwardIntThreeFloats4(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardIntThreeFloats4(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     SetActorSubStateAnglesAt0x58((void *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }

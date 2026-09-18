@@ -17,7 +17,8 @@
  * reproduce retail's real branch shape and register allocation - do
  * not simplify them away.
  */
-void OpFindNthActorByTypeField0x16(ActorEventRecord *dest, s32 *stack) {
+void OpFindNthActorByTypeField0x16(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     void *container = (void *) stack[-3];
     s32 count = 0;
     s32 typeValue = stack[-2];

@@ -20,7 +20,8 @@
  * 100%. Graduated out of the sweep pile - target fn_8006E288 not
  * independently landed.
  */
-void OpForwardValueToDestField0x10_9(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_9(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = fn_8006E288(stack[-1]);
 }
 
@@ -50,7 +51,8 @@ void OpForwardActorInitValue8(ActorEventRecord *unused, void *ctx) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues22(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues22(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_8006E2F4(stack[-2], stack[-1]);
 }
 
@@ -81,7 +83,8 @@ void OpForwardActorInitValue9(ActorEventRecord *unused, void *ctx) {
  * call chain was traced) rather than renaming. Graduated out of the
  * sweep pile.
  */
-void Thunk_8002AD0C(ActorEventRecord *dest, s32 *stack) {
+void Thunk_8002AD0C(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
 
     Nop_80069BDC((s32) g_levelData + 0x808, ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]) + 4, (s32) g_levelData);
 }

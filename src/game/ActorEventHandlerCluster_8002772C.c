@@ -87,7 +87,8 @@ typedef struct {
  * NULL-fallback shape as game/GetActorExtraDataField.c, offset +0x4
  * instead of +0x0/+0xBC.
  */
-void MaybeForwardExtraDataField0x4WithFallback(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardExtraDataField0x4WithFallback(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     void *actor = (void *) stack[-1];
     void *extraData = *(void **) ((u8 *) actor + 0x74);
 
@@ -118,7 +119,8 @@ void MaybeForwardExtraDataField0x4WithFallback(ActorEventRecord *dest, s32 *stac
  * still believed correct; the actual codegen gap has not been
  * investigated.
  */
-void OpAddStatePositionOffsetToTarget(ActorEventRecord *dest, s32 *stack) {
+void OpAddStatePositionOffsetToTarget(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     void *target = (void *) stack[-4];
     void *state;
 
@@ -144,7 +146,8 @@ void OpAddStatePositionOffsetToTarget(ActorEventRecord *dest, s32 *stack) {
  * Reached only through g_actorEventOpcodeTable. Forwards 2 argSlots
  * values to fn_80006888, storing its return into dest->result.
  */
-void MaybeForwardTwoValuesResult1(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardTwoValuesResult1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
 
     dest->result = fn_80006888(stack[-2], stack[-1]);
 }
@@ -172,7 +175,8 @@ void MaybeForwardTwoValuesResult1(ActorEventRecord *dest, s32 *stack) {
  * still believed correct; the actual codegen gap has not been
  * investigated.
  */
-void OpSetIndexedChannelFloatField0x4C(ActorEventRecord *dest, s32 *stack) {
+void OpSetIndexedChannelFloatField0x4C(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     void **channels = (void **) ((u8 *) stack[-3] + 0x68);
     void *target = channels[stack[-2]];
 
@@ -187,7 +191,8 @@ void OpSetIndexedChannelFloatField0x4C(ActorEventRecord *dest, s32 *stack) {
  * independently landed. Forwards 3 argSlots values (see
  * game/ActorEventRecord.h) to a 3-arg target.
  */
-void MaybeForwardThreeValues1(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardThreeValues1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_80055B60(stack[-3], stack[-2], stack[-1]);
 }
 
@@ -217,7 +222,8 @@ void MaybeForwardThreeValuesAndResolvedOffset1(ActorEventRecord *record, void *s
  * Writes `stack[-1]` (as f32, loaded once and reused) into each
  * selected channel's own `+0x58` field.
  */
-void OpSetChannelFloatField0x58(ActorEventRecord *dest, s32 *stack) {
+void OpSetChannelFloatField0x58(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     u8 *base = (u8 *) stack[-3];
     s32 index = stack[-2];
     f32 value = *(f32 *) &stack[-1];
@@ -278,7 +284,8 @@ void OpSetChannelFloatField0x58(ActorEventRecord *dest, s32 *stack) {
  * independently re-verified, but don't re-attempt the same 3 rewrites
  * there without a new angle.
  */
-void OpSetChannelFloatField0x40(ActorEventRecord *dest, s32 *stack) {
+void OpSetChannelFloatField0x40(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     u8 *base = (u8 *) stack[-3];
     s32 index = stack[-2];
     f32 value = *(f32 *) &stack[-1];
@@ -320,7 +327,8 @@ void OpSetChannelFloatField0x40(ActorEventRecord *dest, s32 *stack) {
  * Sibling of OpSetChannelFloatField0x58 (same shape): writes
  * `stack[-1]` into each selected channel's `+0x6C` field.
  */
-void OpSetChannelFloatField0x6C(ActorEventRecord *dest, s32 *stack) {
+void OpSetChannelFloatField0x6C(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     u8 *base = (u8 *) stack[-3];
     s32 index = stack[-2];
     f32 value = *(f32 *) &stack[-1];
@@ -366,7 +374,8 @@ void OpSetChannelFloatField0x6C(ActorEventRecord *dest, s32 *stack) {
  * (each loaded once and reused); `stack[-5]` is the channel-select
  * index (-1 = broadcast).
  */
-void OpSetChannelFourFloatField0xF0(ActorEventRecord *dest, s32 *stack) {
+void OpSetChannelFourFloatField0xF0(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     u8 *base = (u8 *) stack[-6];
     s32 index = stack[-5];
     void *target;
@@ -422,7 +431,8 @@ void OpSetChannelFourFloatField0xF0(ActorEventRecord *dest, s32 *stack) {
  * Sibling of OpSetChannelFloatField0x58 (same shape): writes
  * `stack[-1]` into each selected channel's `+0x60` field.
  */
-void OpSetChannelFloatField0x60(ActorEventRecord *dest, s32 *stack) {
+void OpSetChannelFloatField0x60(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     u8 *base = (u8 *) stack[-3];
     s32 index = stack[-2];
     f32 value = *(f32 *) &stack[-1];
@@ -464,7 +474,8 @@ void OpSetChannelFloatField0x60(ActorEventRecord *dest, s32 *stack) {
  * Sibling of OpSetChannelFloatField0x58 (same shape): writes
  * `stack[-1]` into each selected channel's `+0x4C` field.
  */
-void OpSetChannelFloatField0x4C(ActorEventRecord *dest, s32 *stack) {
+void OpSetChannelFloatField0x4C(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     u8 *base = (u8 *) stack[-3];
     s32 index = stack[-2];
     f32 value = *(f32 *) &stack[-1];
@@ -510,7 +521,8 @@ void OpSetChannelFloatField0x4C(ActorEventRecord *dest, s32 *stack) {
  * above (missing the 2nd pair's real runtime `addi r3, r3, 8` - MWCC
  * folds it into flat immediate offsets here too).
  */
-void MaybeClearChannelFlagAndResetFloat0x48(ActorEventRecord *dest, s32 *stack) {
+void MaybeClearChannelFlagAndResetFloat0x48(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     u8 *base = (u8 *) stack[-3];
     s32 index = stack[-2];
     f32 zero = kActorEventFloatZero;
@@ -560,7 +572,8 @@ void MaybeClearChannelFlagAndResetFloat0x48(ActorEventRecord *dest, s32 *stack) 
  * field (clears the bits set in `stack[-1]`). NOT byte-matched, same
  * known gap as the float-field siblings above.
  */
-void MaybeClearChannelBitField0x18(ActorEventRecord *dest, s32 *stack) {
+void MaybeClearChannelBitField0x18(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     u8 *base = (u8 *) stack[-3];
     s32 index = stack[-2];
     void *target;
@@ -602,7 +615,8 @@ void MaybeClearChannelBitField0x18(ActorEventRecord *dest, s32 *stack) {
  * instead of `andc`): ORs `stack[-1]` into each selected channel's
  * `+0x18` u16 field.
  */
-void MaybeSetChannelBitField0x18(ActorEventRecord *dest, s32 *stack) {
+void MaybeSetChannelBitField0x18(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     u8 *base = (u8 *) stack[-3];
     s32 index = stack[-2];
     void *target;

@@ -18,7 +18,8 @@
  * the project's "don't cache pointer fields" precedent). Real
  * struct/field names unconfirmed.
  */
-void MaybeApplyUnlockMask(void *ctx, u8 *end) {
+void MaybeApplyUnlockMask(void *ctx, void *endRaw) {
+    u8 *end = (u8 *) endRaw;
     if (g_currentSaveSlot != NULL) {
         ((SaveSlotData *) g_currentSaveSlot)->unlockMask |= *(s32 *) (end - 4);
         *(s32 *) ((u8 *) ctx + 0x10) = ((SaveSlotData *) g_currentSaveSlot)->unlockMask;

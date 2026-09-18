@@ -29,6 +29,7 @@ void OpForwardActorInitValue7(ActorEventRecord *unused, void *ctx) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues35(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues35(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     Thunk_800CBC24(stack[-2], stack[-1]);
 }

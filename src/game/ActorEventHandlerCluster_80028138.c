@@ -31,35 +31,43 @@ extern Vec lbl_80166450[3]; /* real identity axis/basis table, see game/ActorEve
  * results reinterpreted via `*(f32 *) &dest->result`, matching the
  * shared-scratch-slot convention documented in game/ActorEventRecord.h).
  */
-void MaybeForwardFloatDiv(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardFloatDiv(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     *(f32 *) &dest->result = *(f32 *) &stack[-2] / *(f32 *) &stack[-1];
 }
 
-void MaybeForwardFloatMul(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardFloatMul(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     *(f32 *) &dest->result = *(f32 *) &stack[-2] * *(f32 *) &stack[-1];
 }
 
-void MaybeForwardIntDiv(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardIntDiv(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = stack[-2] / stack[-1];
 }
 
-void MaybeForwardIntMul(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardIntMul(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = stack[-2] * stack[-1];
 }
 
-void MaybeForwardFloatSub(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardFloatSub(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     *(f32 *) &dest->result = *(f32 *) &stack[-2] - *(f32 *) &stack[-1];
 }
 
-void MaybeForwardFloatAdd(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardFloatAdd(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     *(f32 *) &dest->result = *(f32 *) &stack[-2] + *(f32 *) &stack[-1];
 }
 
-void MaybeForwardIntSub(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardIntSub(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = stack[-2] - stack[-1];
 }
 
-void MaybeForwardIntAdd(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardIntAdd(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = stack[-2] + stack[-1];
 }
 
@@ -167,7 +175,8 @@ void OpForwardActorTwoScaledFloatsOneFloat1(ActorEventRecord *record, void *stac
  * values to a 3-arg target, no result stored. Target not independently
  * landed.
  */
-void OpForwardGlobalTwoValues1(ActorEventRecord *dest, s32 *stack) {
+void OpForwardGlobalTwoValues1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     CopyActorManagerSlotWidget(g_actorManager, stack[-2], stack[-1]);
 }
 
@@ -310,7 +319,8 @@ void OpForwardActorPairWithBuiltVec3(ActorEventRecord *record, void *stack) {
  * own +0xC field and forwards it plus 3 argSlots values (all float) to
  * a 4-arg target, no result stored. Target not independently landed.
  */
-void OpForwardPtrThreeFloats1(ActorEventRecord *dest, s32 *stack) {
+void OpForwardPtrThreeFloats1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_8012D274((f32 *) g_actorManager->primaryWidget, *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 

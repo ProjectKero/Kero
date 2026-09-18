@@ -42,7 +42,8 @@ extern u16 lbl_80167C78[12];
  * `f32 *` for the reads (`flist[-N]`), which reads the same 4 bytes as a
  * float directly with no conversion, matching retail's `lfs`.
  */
-void OpSetVec3FieldViaIndirectPtr0x38(ActorEventRecord *dest, s32 *stack) {
+void OpSetVec3FieldViaIndirectPtr0x38(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     f32 *flist = (f32 *) stack;
 
     *(f32 *) ((u8 *) stack[-4] + 0x38) = flist[-3];
@@ -61,7 +62,8 @@ void OpSetVec3FieldViaIndirectPtr0x38(ActorEventRecord *dest, s32 *stack) {
  * instead of `andc`), immediately after this one in the table.
  * Batch-mined from g_actorEventOpcodeTable.
  */
-void MaybeClearBitFlagOnIndirectPtr1(ActorEventRecord *dest, s32 *stack) {
+void MaybeClearBitFlagOnIndirectPtr1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     s32 raw = stack[-2];
 
     if (raw != 0) {
@@ -80,7 +82,8 @@ void MaybeClearBitFlagOnIndirectPtr1(ActorEventRecord *dest, s32 *stack) {
  * of `andc`), immediately before this one in the table. Batch-mined
  * from g_actorEventOpcodeTable.
  */
-void MaybeSetBitFlagOnIndirectPtr1(ActorEventRecord *dest, s32 *stack) {
+void MaybeSetBitFlagOnIndirectPtr1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     s32 raw = stack[-2];
 
     if (raw != 0) {
@@ -96,7 +99,8 @@ void MaybeSetBitFlagOnIndirectPtr1(ActorEventRecord *dest, s32 *stack) {
  * if non-NULL, copies that pointer's own +0x10 field into dest->result
  * (+0x10), otherwise writes 0. Batch-mined from g_actorEventOpcodeTable.
  */
-void MaybeCopyIndirectFieldOrZero1(ActorEventRecord *dest, s32 *stack) {
+void MaybeCopyIndirectFieldOrZero1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     s32 raw = stack[-1];
 
     if (raw != 0) {
@@ -320,7 +324,8 @@ typedef struct {
     u8 pad1[0x42C - 0x104 - 4];
 } OwnerArrayElement;
 
-void MaybeCheckOwnerArrayElementFieldZero(ActorEventRecord *dest, s32 *stack) {
+void MaybeCheckOwnerArrayElementFieldZero(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     OwnerArrayElement *elements = (OwnerArrayElement *) dest->ownerPtr;
     dest->result = (elements[stack[-1] + 1].field0x104 == 0) ? 1 : 0;
 }
@@ -336,7 +341,8 @@ void MaybeCheckOwnerArrayElementFieldZero(ActorEventRecord *dest, s32 *stack) {
  * MaybeForwardPtrThreeFloatsN family, but passing ownerPtr (not a
  * dereferenced global) as the leading arg.
  */
-void MaybeForwardThreeValuesWithSelf(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardThreeValuesWithSelf(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     extern s32 fn_80134C74(s32 a, s32 b, s32 c, s32 d);
 
     dest->result = fn_80134C74((s32) dest->ownerPtr, stack[-3], stack[-2], stack[-1]);
@@ -456,7 +462,8 @@ void MaybeForwardSetActorFlag0x40Field0x16(ActorEventRecord *dest, void *stack) 
  * with it. Same owner struct as ActorEventRecord.h's documented
  * +0x4D4 field, a different offset on it.
  */
-void OpForwardOwnerFieldConditionalCall1(ActorEventRecord *dest, s32 *stack) {
+void OpForwardOwnerFieldConditionalCall1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     void *field = *(void **) ((u8 *) dest->ownerPtr + 0x4D8);
     if (field != NULL) {
         AdvanceHistoryRing(field);

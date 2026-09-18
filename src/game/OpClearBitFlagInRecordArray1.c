@@ -13,7 +13,8 @@
  * combined with any compile-time offset, so this doesn't hit the
  * indexed_load_store_plateau class).
  */
-void OpClearBitFlagInRecordArray1(ActorEventRecord *dest, s32 *stack) {
+void OpClearBitFlagInRecordArray1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     u8 *bits = (u8 *) dest->bitFieldArray;
     s32 idx = stack[-1];
     u8 cleared = bits[idx >> 3] & ~(1 << (idx & 7));

@@ -14,7 +14,8 @@
  * game/SpawnActorFromList.c), passing g_actorManager itself as the
  * 3rd arg; stores the returned actor pointer into dest->result.
  */
-void MaybeForwardSpawnActorFromPool(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardSpawnActorFromPool(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
 
     dest->result = GetBoundsCheckedTableEntry((s32) g_actorManager->spawnRecordTable, stack[-1], g_actorManager);
 }
@@ -34,7 +35,8 @@ void MaybeForwardSpawnActorFromPool(ActorEventRecord *dest, s32 *stack) {
  * likely a Vec3) from stack[-3]/stack[-2]/stack[-1]. Batch-mined from
  * g_actorEventOpcodeTable.
  */
-void MaybeSetVec3FieldViaIndirectPtr0x1C(ActorEventRecord *dest, s32 *stack) {
+void MaybeSetVec3FieldViaIndirectPtr0x1C(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     u8 *p = (u8 *) stack[-4];
 
     *(f32 *) (p + 0x1C) = *(f32 *) &stack[-3];
@@ -57,7 +59,8 @@ void MaybeSetVec3FieldViaIndirectPtr0x1C(ActorEventRecord *dest, s32 *stack) {
  * likely a Vec3) from stack[-3]/stack[-2]/stack[-1]. Batch-mined from
  * g_actorEventOpcodeTable.
  */
-void MaybeSetVec3FieldViaIndirectPtr0x10(ActorEventRecord *dest, s32 *stack) {
+void MaybeSetVec3FieldViaIndirectPtr0x10(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     u8 *p = (u8 *) stack[-4];
 
     *(f32 *) (p + 0x10) = *(f32 *) &stack[-3];

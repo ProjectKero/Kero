@@ -48,7 +48,8 @@ extern f32 kOneThirtieth;
  * to a 4-arg target, no result stored. Part of the same SpawnParams
  * family as game/ForwardSpawnParams1-7.c.
  */
-void MaybeForwardSpawnParams8(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardSpawnParams8(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_800748C0(stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
@@ -82,7 +83,8 @@ void OpForwardTwoValuesSwitch1(ActorEventRecord *record, void *stack) {
  * game/ForwardTableLookupScaledFloat1.c's own comment documents) and
  * forwards it to MaybeNotifyActorSoundEvent.
  */
-void OpForwardActorSoundEventFromSlot(ActorEventRecord *dest, s32 *stack) {
+void OpForwardActorSoundEventFromSlot(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     MaybeNotifyActorSoundEvent((void *) lbl_80262AD8[stack[-1] - 1]);
 }
 
@@ -94,7 +96,8 @@ void OpForwardActorSoundEventFromSlot(ActorEventRecord *dest, s32 *stack) {
  * `dest` is a real argument at the call site but never read here;
  * forwards `stack`'s own field -4 to SetSharedBlobFieldTriple.
  */
-void OpForwardIntEvent1(ActorEventRecord *dest, s32 *stack) {
+void OpForwardIntEvent1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     SetSharedBlobFieldTriple(stack[-1]);
 }
 
@@ -106,7 +109,8 @@ void OpForwardIntEvent1(ActorEventRecord *dest, s32 *stack) {
  * `dest` is a real argument at the call site but never read here;
  * forwards `stack`'s own field -4 to fn_800830CC.
  */
-void OpForwardIntEvent2(ActorEventRecord *dest, s32 *stack) {
+void OpForwardIntEvent2(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_800830CC(stack[-1]);
 }
 
@@ -118,7 +122,8 @@ void OpForwardIntEvent2(ActorEventRecord *dest, s32 *stack) {
  * Same shape as OpForwardIntEvent1 above, but the forwarded field is a
  * float and the target is MaybeSetSharedFloatField0x8.
  */
-void OpForwardFloatEvent1(ActorEventRecord *dest, s32 *stack) {
+void OpForwardFloatEvent1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     MaybeSetSharedFloatField0x8(*(f32 *) &stack[-1]);
 }
 
@@ -130,7 +135,8 @@ void OpForwardFloatEvent1(ActorEventRecord *dest, s32 *stack) {
  * Same shape as OpForwardFloatEvent1 above, forwarding to
  * MaybeSetSharedFloatField0x4.
  */
-void OpForwardFloatEvent2(ActorEventRecord *dest, s32 *stack) {
+void OpForwardFloatEvent2(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     MaybeSetSharedFloatField0x4(*(f32 *) &stack[-1]);
 }
 
@@ -148,7 +154,8 @@ void OpForwardFloatEvent2(ActorEventRecord *dest, s32 *stack) {
  * game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c's
  * MaybeSetActorExtraDataShortField0x1C (formerly fn_800627B0).
  */
-void OpForwardTwoValues31(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues31(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     MaybeSetActorExtraDataShortField0x1C((void *) stack[-2], stack[-1]);
 }
 
@@ -163,7 +170,8 @@ void OpForwardTwoValues31(ActorEventRecord *dest, s32 *stack) {
  * byte's 7-bit `field` sub-field, leaving the top `bit0` bit
  * untouched. No NULL check on the extra-data pointer.
  */
-void OpSetActorExtraDataBitFlag0x1F(ActorEventRecord *dest, s32 *stack) {
+void OpSetActorExtraDataBitFlag0x1F(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     FlagByte *extraData = *(void **) ((u8 *) stack[-1] + 0x74);
 
     extraData[0x1F].field |= 0x10;
@@ -218,7 +226,8 @@ void OpForwardSetExtraDataFlagBits0x1F(ActorEventRecord *owner, void *stack) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues18(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues18(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_80067514(stack[-2], stack[-1]);
 }
 
@@ -288,7 +297,8 @@ void OpForwardSeventeenTableLookups1(ActorEventRecord *record, void *stack) {
  * values (1 float, 2 int/pointer) to a 3-arg target, no result stored.
  * Target not independently landed.
  */
-void OpForwardFloatTwoValues1(ActorEventRecord *dest, s32 *stack) {
+void OpForwardFloatTwoValues1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_80060EC8(*(f32 *) &stack[-3], stack[-2], stack[-1]);
 }
 
@@ -304,7 +314,8 @@ void OpForwardFloatTwoValues1(ActorEventRecord *dest, s32 *stack) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues21(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues21(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_80060BAC((void *) stack[-2], stack[-1]);
 }
 
@@ -341,7 +352,8 @@ void OpForwardThreeValuesTwoFloats1(ActorEventRecord *record, void *stack) {
  * values (all float) directly to the already-named MaybeSetVec3State0xCC
  * (game/SetVec3State0xCC.c), no result stored.
  */
-void OpForwardThreeFloats1(ActorEventRecord *dest, s32 *stack) {
+void OpForwardThreeFloats1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     MaybeSetVec3State0xCC(*(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
@@ -390,7 +402,8 @@ void OpForwardTwoLookupsWithResult2(ActorEventRecord *record, void *stack) {
  * scheduling gap elsewhere in this project. Neither chased further here.
  * Target not independently landed.
  */
-void OpForwardTableLookupScaledFloat1(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTableLookupScaledFloat1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_80060DE8(lbl_80262AD8[stack[-2] - 1], kOneThirtieth * (f32) stack[-1]);
 }
 
@@ -403,7 +416,8 @@ void OpForwardTableLookupScaledFloat1(ActorEventRecord *dest, s32 *stack) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to fn_80060E20 instead.
  */
-void MaybeForwardTableLookupScaledFloat2(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardTableLookupScaledFloat2(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_80060E20(lbl_80262AD8[stack[-2] - 1], kOneThirtieth * (f32) stack[-1]);
 }
 
@@ -416,7 +430,8 @@ void MaybeForwardTableLookupScaledFloat2(ActorEventRecord *dest, s32 *stack) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to fn_80060E58 instead.
  */
-void MaybeForwardTableLookupScaledFloat3(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardTableLookupScaledFloat3(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_80060E58(lbl_80262AD8[stack[-2] - 1], kOneThirtieth * (f32) stack[-1]);
 }
 
@@ -429,6 +444,7 @@ void MaybeForwardTableLookupScaledFloat3(ActorEventRecord *dest, s32 *stack) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to fn_80060E90 instead.
  */
-void MaybeForwardTableLookupScaledFloat4(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardTableLookupScaledFloat4(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_80060E90(lbl_80262AD8[stack[-2] - 1], kOneThirtieth * (f32) stack[-1]);
 }

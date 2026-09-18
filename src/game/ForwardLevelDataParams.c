@@ -17,7 +17,8 @@
  * g_levelData plus stack[-2]/stack[-1] to fn_8009888C. Reached only
  * through g_actorEventOpcodeTable.
  */
-void MaybeForwardLevelDataParams3(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardLevelDataParams3(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
 
     dest->result = fn_8009888C((s32) g_levelData, stack[-2], stack[-1]);
 }
@@ -48,7 +49,8 @@ void MaybeForwardLevelDataParams2(ActorEventRecord *dest, void *stack) {
  * kPi/kHalfCircleDegrees ratio (angle/scale constants used
  * project-wide).
  */
-void MaybeForwardLevelDataParams1(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardLevelDataParams1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     extern const f32 kPi;
     extern const f32 kHalfCircleDegrees;
 

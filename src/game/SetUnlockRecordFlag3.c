@@ -17,7 +17,8 @@ extern u8 *g_currentSaveSlot;
  * No direct bl callers found - likely function-pointer-table
  * referenced. Real struct/field names unconfirmed.
  */
-void MaybeSetUnlockRecordFlag3(s32 unused, u8 *end) {
+void MaybeSetUnlockRecordFlag3(s32 unused, void *endRaw) {
+    u8 *end = (u8 *) endRaw;
     g_currentSaveSlot[*(s32 *) (end - 4) + 9] = 3;
 }
 
@@ -29,6 +30,7 @@ void MaybeSetUnlockRecordFlag3(s32 unused, u8 *end) {
  * Byte-identical shape to MaybeSetUnlockRecordFlag3
  * (game/SetUnlockRecordFlag3.c), writing the constant 1 instead of 3.
  */
-void MaybeSetUnlockRecordFlag1(s32 unused, u8 *end) {
+void MaybeSetUnlockRecordFlag1(s32 unused, void *endRaw) {
+    u8 *end = (u8 *) endRaw;
     g_currentSaveSlot[*(s32 *) (end - 4) + 9] = 1;
 }

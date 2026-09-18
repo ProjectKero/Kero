@@ -58,7 +58,8 @@ void OpReadSoundEngineField(ActorEventRecord *record, void *stack) {
  * technique as game/GetIndirectArrayField0x24.c) - into dest->result;
  * otherwise dest->result is 0. Real struct/field names unconfirmed.
  */
-void OpGetIndirectU16ArrayField0x46(ActorEventRecord *dest, s32 *stack) {
+void OpGetIndirectU16ArrayField0x46(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     if (g_currentSaveSlot != NULL) {
         u16 *arr = (u16 *) g_currentSaveSlot;
         dest->result = arr[stack[-1] + 35];

@@ -49,7 +49,8 @@ void OpForwardActorInitValue18(ActorEventRecord *unused, void *ctx) {
  * its return in dest->result. Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardThreeValuesResult1(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardThreeValuesResult1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = fn_8004E184(stack[-3], stack[-2], stack[-1]);
 }
 
@@ -64,7 +65,8 @@ void MaybeForwardThreeValuesResult1(ActorEventRecord *dest, s32 *stack) {
  * into a callee), calling fn_80042F1C here (2-arg variant). Reached
  * only through g_actorEventOpcodeTable.
  */
-void OpForwardResolvedOffsetCall5(ActorEventRecord *dest, s32 *stack) {
+void OpForwardResolvedOffsetCall5(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = fn_80042F1C(stack[-2], ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]) + 4);
 }
 
@@ -79,7 +81,8 @@ void OpForwardResolvedOffsetCall5(ActorEventRecord *dest, s32 *stack) {
  * into a callee), calling fn_80043000 here. Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardResolvedOffsetCall4(ActorEventRecord *dest, s32 *stack) {
+void OpForwardResolvedOffsetCall4(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = fn_80043000(stack[-3], stack[-2], ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]) + 4);
 }
 
@@ -119,7 +122,8 @@ void OpForwardActorInitValue20(ActorEventRecord *unused, void *ctx) {
  * field into fn_800438AC, storing its return in dest->result. Reached
  * only through g_actorEventOpcodeTable.
  */
-void MaybeForwardSpawnParamsWithChannels(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardSpawnParamsWithChannels(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = fn_800438AC(stack[-6], stack[-5], stack[-4],
         *(u16 *) ((u8 *) (void *) stack[-3] + 0x14),
         *(u16 *) ((u8 *) (void *) stack[-2] + 0x14),
@@ -134,7 +138,8 @@ void MaybeForwardSpawnParamsWithChannels(ActorEventRecord *dest, s32 *stack) {
  * Forwards to game/SetActorSubStateAnglesAt0x44.c (same shape as
  * game/ForwardIntThreeFloats1.c).
  */
-void MaybeForwardIntThreeFloats2(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardIntThreeFloats2(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     SetActorSubStateAnglesAt0x44((void *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
@@ -147,7 +152,8 @@ void MaybeForwardIntThreeFloats2(ActorEventRecord *dest, s32 *stack) {
  * SetProjectileVelocity (game/SetProjectileVelocity.c), no result
  * stored.
  */
-void OpForwardIntTwoFloats2(ActorEventRecord *dest, s32 *stack) {
+void OpForwardIntTwoFloats2(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     SetProjectileVelocity((void *) stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
@@ -160,7 +166,8 @@ void OpForwardIntTwoFloats2(ActorEventRecord *dest, s32 *stack) {
  * fn_80041B44, storing its return in dest->result. Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardSoundParams6(ActorEventRecord *dest, s32 *stack) {
+void OpForwardSoundParams6(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = fn_80041B44(stack[-2], *(f32 *) &stack[-1]);
 }
 
@@ -201,6 +208,7 @@ void OpForwardActorInitValue22(ActorEventRecord *unused, void *ctx) {
  * dest->result - same shape as the OpForwardResolvedOffsetCallN
  * family. Reached only through g_actorEventOpcodeTable.
  */
-void OpForwardResolvedOffsetCall1(ActorEventRecord *dest, s32 *stack) {
+void OpForwardResolvedOffsetCall1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = fn_80042580(stack[-3], ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-2]) + 4, stack[-1]);
 }

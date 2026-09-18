@@ -97,7 +97,8 @@ void OpSetActorExtraDataField0x1CPacked(ActorEventRecord *record, void *stack) {
  * `stack[-2]`'s node onto the front of g_actorManager's own list at
  * +0x24, after first unlinking it from wherever it currently lives.
  */
-void MaybeQueueActorSpawnA(ActorEventRecord *dest, s32 *stack) {
+void MaybeQueueActorSpawnA(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     u8 *node = (u8 *) stack[-2];
 
     if (node != NULL) {
@@ -116,7 +117,8 @@ void MaybeQueueActorSpawnA(ActorEventRecord *dest, s32 *stack) {
  * Identical to MaybeQueueActorSpawnA immediately above but pushes onto
  * g_actorManager's +0x20 list instead of +0x24.
  */
-void MaybeQueueActorSpawnB(ActorEventRecord *dest, s32 *stack) {
+void MaybeQueueActorSpawnB(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     u8 *node = (u8 *) stack[-2];
 
     if (node != NULL) {
@@ -140,7 +142,8 @@ void MaybeQueueActorSpawnB(ActorEventRecord *dest, s32 *stack) {
  * actor+0x10's top bit (same 0x80000000 flag AllocExtraBuffer.c
  * documents).
  */
-void MaybeForwardActorExtraDataPtrEvent(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardActorExtraDataPtrEvent(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     void *actor = (void *) stack[-1];
 
     *(void **) ((u8 *) actor + 0x74) = (void *) stack[-2];
@@ -160,7 +163,8 @@ void MaybeForwardActorExtraDataPtrEvent(ActorEventRecord *dest, s32 *stack) {
  * consecutive fields is a genuine asymmetry in retail's own code, not a
  * transcription choice here.
  */
-void OpSetActorExtraDataNegatedXYAndWord0x10(ActorEventRecord *dest, s32 *stack) {
+void OpSetActorExtraDataNegatedXYAndWord0x10(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     void *extraData = *(void **) ((u8 *) stack[-4] + 0x74);
 
     *(f32 *) ((u8 *) extraData + 0x10) = -(stack[-3]);
@@ -176,7 +180,8 @@ void OpSetActorExtraDataNegatedXYAndWord0x10(ActorEventRecord *dest, s32 *stack)
  * Forwards to fn_80031980 (same shape as
  * game/ActorEventHandlerCluster_8002B608.c/2.c).
  */
-void OpForwardIntTwoFloats3(ActorEventRecord *dest, s32 *stack) {
+void OpForwardIntTwoFloats3(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_80031980(stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
@@ -191,7 +196,8 @@ void OpForwardIntTwoFloats3(ActorEventRecord *dest, s32 *stack) {
  * match retail's exact instruction order). Real struct/field names
  * unconfirmed.
  */
-void OpSetActorSubStateVec2AndClearFlags(ActorEventRecord *dest, s32 *stack) {
+void OpSetActorSubStateVec2AndClearFlags(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     u8 *sub = *(u8 **) ((u8 *) stack[-3] + 0x74);
 
     *(f32 *) (sub + 0x10) = stack[-2];
@@ -210,7 +216,8 @@ void OpSetActorSubStateVec2AndClearFlags(ActorEventRecord *dest, s32 *stack) {
  * Forwards to fn_80032148 (same shape as
  * game/ActorEventHandlerCluster_8002B608.c/2.c/3.c).
  */
-void OpForwardIntTwoFloats4(ActorEventRecord *dest, s32 *stack) {
+void OpForwardIntTwoFloats4(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_80032148(stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
@@ -281,7 +288,8 @@ void MaybeForwardResolvedOffsetToHelper0x10(ActorEventRecord *record, void *stac
  * game/SetActorExtraDataFloatField0xC.c's 0x2000 bit, one bit
  * higher).
  */
-void MaybeForwardExtraDataField0x6Bit(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardExtraDataField0x6Bit(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     void *actor = (void *) stack[-1];
     void *extraData = *(void **) ((u8 *) actor + 0x74);
     dest->result = (*(u16 *) ((u8 *) extraData + 6) >> 0xD) & 1;
@@ -381,7 +389,8 @@ void OpSetActorExtraDataRotationMatrix3x3Fields(ActorEventRecord *record, void *
  * manages) at `+0xC`, resets its `+8` field to 0.0f, and clears bit
  * 0x2000 of its `+6` u16 flags word.
  */
-void OpSetActorExtraDataFloatField0xC(ActorEventRecord *dest, s32 *stack) {
+void OpSetActorExtraDataFloatField0xC(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     f32 value = *(f32 *) &stack[-1];
     void *extraData = *(void **) ((u8 *) stack[-2] + 0x74);
 
@@ -408,7 +417,8 @@ void OpSetActorExtraDataFloatField0xC(ActorEventRecord *dest, s32 *stack) {
  * in r4, not r3, exactly like MaybeQueueActorSpawnA/B's own (dest, list)
  * signature.
  */
-void MaybeSpawnActorFromList(ActorEventRecord *dest, s32 *stack) {
+void MaybeSpawnActorFromList(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     u8 *node = (u8 *) stack[-2];
     u8 *slot = *(u8 **) (node + 0x74);
 
@@ -478,7 +488,8 @@ void OpTransformActorExtraDataVec3Pair(ActorEventRecord *record, void *stack) {
  *
  * Writes to `+0x20/+0x24/+0x28/+0x2C`.
  */
-void OpSetActorExtraDataFourFloatField0x20(ActorEventRecord *dest, s32 *stack) {
+void OpSetActorExtraDataFourFloatField0x20(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     void *extraData = *(void **) ((u8 *) stack[-5] + 0x74);
 
     *(f32 *) ((u8 *) extraData + 0x20) = stack[-4];
@@ -494,7 +505,8 @@ void OpSetActorExtraDataFourFloatField0x20(ActorEventRecord *dest, s32 *stack) {
  *
  * Writes to `+0x10/+0x14/+0x18/+0x1C`.
  */
-void OpSetActorExtraDataFourFloatField0x10(ActorEventRecord *dest, s32 *stack) {
+void OpSetActorExtraDataFourFloatField0x10(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     void *extraData = *(void **) ((u8 *) stack[-5] + 0x74);
 
     *(f32 *) ((u8 *) extraData + 0x10) = stack[-4];

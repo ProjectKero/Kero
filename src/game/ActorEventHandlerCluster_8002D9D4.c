@@ -81,7 +81,8 @@ void OpForwardIndexToHelper(ActorEventRecord *owner, void *stack) {
  * independent pointer. Target is now landed as game/
  * SetActorExtraDataIntField0x74.c's MaybeSetActorExtraDataIntField0x74.
  */
-void OpForwardTwoValues14(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues14(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     MaybeSetActorExtraDataIntField0x74((void *) stack[-2], stack[-1]);
 }
 
@@ -94,7 +95,8 @@ void OpForwardTwoValues14(ActorEventRecord *dest, s32 *stack) {
  * (game/SetActorExtraDataFlag0x2At0x21.c, real 3-arg signature
  * (void *actor, s16 shortValue, f32 floatValue)), no result stored.
  */
-void OpForwardParams3_3(ActorEventRecord *dest, s32 *stack) {
+void OpForwardParams3_3(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     MaybeSetActorExtraDataFields0x22And0x60((void *) stack[-3], stack[-2], *(f32 *) &stack[-1]);
 }
 
@@ -132,7 +134,8 @@ void OpForwardFourLookupsWithResult1(ActorEventRecord *record, void *stack) {
  * independent pointer. Target is now landed as game/
  * SetActorExtraDataByteField0x27.c's MaybeSetActorExtraDataByteField0x27.
  */
-void OpForwardTwoValues33(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues33(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     MaybeSetActorExtraDataByteField0x27((void *) stack[-2], stack[-1]);
 }
 

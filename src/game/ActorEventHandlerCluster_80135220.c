@@ -13,7 +13,8 @@
  * Sets bit `stack[-1] & 7` of byte `stack[-1] >> 3` in
  * dest->bitFieldArray, storing the updated byte into dest->result.
  */
-void MaybeSetBitFlagInRecordArray1(ActorEventRecord *dest, s32 *stack) {
+void MaybeSetBitFlagInRecordArray1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     u8 *bits = (u8 *) dest->bitFieldArray;
     s32 idx = stack[-1];
     u8 old = bits[idx >> 3];
