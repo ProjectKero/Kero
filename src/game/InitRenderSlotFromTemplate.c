@@ -11,7 +11,7 @@ extern const f32 kRenderSlotDefaultScale;
 /**
  * @note Address: 0x800B1D88
  * @note Size: 0xB8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Initializes `ctx`'s own +0x14/+0x16 fields, registers it via
  * LinkPoolNode(g_actorManager->poolNodeListHead, ctx), then allocates a

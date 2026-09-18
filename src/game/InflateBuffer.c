@@ -10,7 +10,7 @@ extern const char lbl_8029FF00[6];
 /**
  * @note Address: 0x8013EF9C
  * @note Size: 0xD0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A single-shot zlib `inflate` wrapper: decompresses one whole buffer
  * in a single `inflate(&strm, Z_FINISH)` call, assuming the caller has

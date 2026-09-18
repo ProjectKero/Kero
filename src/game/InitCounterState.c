@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8012D4F8
  * @note Size: 0x54
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Zeroes a 0x28-byte struct then sets a handful of small flag/counter fields
  * to their initial values.
@@ -23,7 +23,7 @@ void MaybeInitCounterState(void *ctx) {
 /**
  * @note Address: 0x8012D54C
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Tiny slot-pointer helper: returns `base + index*0x24 + 0x14` - same
  * shape as game/GetTexCacheEntryPtr.c's own 0x40-byte-stride/+8-offset

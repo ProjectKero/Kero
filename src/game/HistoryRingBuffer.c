@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800BAE60
  * @note Size: 0xBC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Advances a small ring-buffer-like history log inside `ctx`: copies ctx+0x14
  * into ctx+0x12, recomputes a s16 field (+0x82) as ctx[0x14] * ctx's own s16

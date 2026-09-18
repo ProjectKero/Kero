@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800CC28C
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A transparent forwarding wrapper: `flags16`/`pos` pass straight
  * through untouched, with a fixed flags8 value of 0x7F added as the
@@ -32,7 +32,7 @@ void MaybeInvokeMarkerCallbackA(s32 flags16, void *pos, f32 extraFloat) {
 /**
  * @note Address: 0x800CC2B0
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-for-byte identical to MaybeInvokeMarkerCallbackA - a real
  * duplicate, not a mistake. Extremely widely used (130+ direct `bl`

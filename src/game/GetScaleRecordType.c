@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x800A210C
  * @note Size: 0x8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reads back the `type` tag fn_800A2114 stores after (re)building a
  * ScaleRecord's curve-sample-reference list (see fn_800A2114.c's own header

@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x80086378
  * @note Size: 0xC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reads a u16 from the actor's own extra-data buffer at +0x2E. Confirmed
  * caller is OpForwardValueToDestField0x10_15

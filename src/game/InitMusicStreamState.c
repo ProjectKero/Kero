@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x800CDE7C
  * @note Size: 0x3C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Zeroes `g_musicStreamState` then sets its own +0 dispatch-case byte
  * to 1 - kicks the music-stream state machine (game/

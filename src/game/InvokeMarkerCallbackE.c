@@ -7,7 +7,7 @@ extern void ForwardToInvokeSoundFnWithCriticalSection(u16 a, u8 b, u8 c);
 /**
  * @note Address: 0x800CC594
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Same ForwardToInvokeSoundFnWithCriticalSection(u16, u8, u8) target as
  * ForwardToInvokeSoundFnWithCriticalSectionCategory0x40/fn_800CC56C,

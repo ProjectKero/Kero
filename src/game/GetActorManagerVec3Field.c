@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x800ABDD4
  * @note Size: 0x38
- * @note Match: 97%
+ * @note Match: 97% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. Getter
  * counterpart to game/OpSetActorManagerVec3Field.c's own setter: if

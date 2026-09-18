@@ -12,7 +12,7 @@ extern u32 lbl_8029C6E4;
 /**
  * @note Address: 0x8011F1C0
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A 1-line forwarding wrapper: calls the function pointer stored at
  * `lbl_8029C6E4+4`, passing `arg0` straight through unchanged.

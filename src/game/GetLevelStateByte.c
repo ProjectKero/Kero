@@ -5,7 +5,7 @@ extern void *lbl_8029C188;
 /**
  * @note Address: 0x80098A5C
  * @note Size: 0x1C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Returns lbl_8029C188's own +1 byte field if lbl_8029C188 is non-NULL, else
  * 0. Only one direct `bl` caller found (0x80093E80), not yet identified.

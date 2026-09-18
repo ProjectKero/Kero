@@ -5,7 +5,7 @@ typedef void (*Callback)(void *);
 /**
  * @note Address: 0x8005A32C
  * @note Size: 0x38
- * @note Match: 92.79%
+ * @note Match: 92.79% (fuzzy)
  *
  * Invokes `b+0x10`'s own +0x24 function-pointer field (if set) with
  * `*a` as its sole argument - a generic "call this object's registered

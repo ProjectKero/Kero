@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800AFC08
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Trivial getter for g_cardWorkerState's own `freeBlockCount` field
  * (+0x38) - the transient CARDFreeBlocks() block-count out-param cached
@@ -21,7 +21,7 @@ s32 MaybeGetConfigField0x38(void) {
 /**
  * @note Address: 0x800AFC18
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Retail-contiguous with game/GetConfigField0x38.c above and
  * game/GetConfigField0x64.c below - same g_cardWorkerState struct, same
@@ -43,7 +43,7 @@ u32 MaybeGetConfigFieldRatio0x34Over0x3C(void) {
 /**
  * @note Address: 0x800AFC40
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Trivial getter for g_cardWorkerState's own `recordCount` field (+0x64)
  * - the number of valid entries in the 0x5B40-stride save-record array

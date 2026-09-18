@@ -5,7 +5,7 @@ extern s32 lbl_8029C17C;
 /**
  * @note Address: 0x800B9B10
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Computes the address of a 0xC-byte-stride array element:
  * `lbl_8029C17C + index*0xC` (lbl_8029C17C is presumably the array's

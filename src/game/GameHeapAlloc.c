@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x80128028
  * @note Size: 0x10C
- * @note Match: 57.46%
+ * @note Match: 57.46% (fuzzy)
  *
  * Rounds size up to
  * 32 bytes, locks g_gameHeapMutex, first-fit-searches the free-block

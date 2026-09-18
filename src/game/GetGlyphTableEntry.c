@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x80137734
  * @note Size: 0x54
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real standalone counterpart to the SAME bounds-check-and-index logic
  * game/LayoutTextLine.c's own loop body inlines directly (see that file's

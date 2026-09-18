@@ -5,7 +5,7 @@ GameHeap *g_gameHeap;
 /**
  * @note Address: 0x8012822C
  * @note Size: 0xB8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reserves a chunk of the OS memory arena (from OSGetArenaLo() upward,
  * at most 0x1800000/24MB) for a custom free-list heap, moves the OS's

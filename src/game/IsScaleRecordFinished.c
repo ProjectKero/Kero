@@ -8,7 +8,7 @@ extern f32 lbl_8029EC60; /* confirmed 30.0f constant, .sdata2:0x8029EC60 - reads
 /**
  * @note Address: 0x800A1E6C
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Returns TRUE if `arg0` is a live/in-use ScaleRecord: non-NULL, with a
  * nonzero `type` and a nonzero `count`. Used alongside
@@ -26,7 +26,7 @@ s32 IsScaleRecordActive(ScaleRecord *arg0) {
 /**
  * @note Address: 0x800A1E9C
  * @note Size: 0xB0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Retail never keeps `rec` live across all 5 checkpoint checks below:
  * it re-derives `arg0[i]->+0x20` from scratch for checks 2-5 instead

@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8009EE6C
  * @note Size: 0xDC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * First-time init of a state block (arg0+0x2 guard byte): resets
  * several flag/counter bytes and clears bits 16..19 of arg0+0x4, then

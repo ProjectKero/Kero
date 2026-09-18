@@ -12,7 +12,7 @@ extern const f32 kIntegrateRateZero;
 /**
  * @note Address: 0x80137018
  * @note Size: 0xA0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A generic "integrate then clamp" utility: unless `rate` exactly equals the
  * kIntegrateRateZero sentinel (skip integration entirely), adds `rate *

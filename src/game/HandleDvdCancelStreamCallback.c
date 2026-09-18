@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x800CDD08
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real DVDCBCallback (matches its type exactly) - this project's sole real
  * caller (game/MaybeUpdateMusicStreamState.c) passes it directly to

@@ -7,7 +7,7 @@ extern ConfigState lbl_80263D90;
 /**
  * @note Address: 0x80066E98
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Pure getter for lbl_80263D90.threshold. Real signature has an s32 argument
  * (see game/GetConfigStateWord0x4.h) even though this body never reads it -

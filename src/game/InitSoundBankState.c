@@ -33,7 +33,7 @@ extern void fn_8010A3F8(s32 a, void *fn1, void *ctx1, s32 b, s32 c, void *fn2, v
 /**
  * @note Address: 0x800CDEB8
  * @note Size: 0x238
- * @note Match: 84.9%
+ * @note Match: 84.9% (fuzzy)
  *
  * Real sound-engine init, called once from game/InitSoundBankAndAmbientChannels.c with
  * (GameHeapAlloc, GameHeapFree) - straight-line, no branches. Zeroes

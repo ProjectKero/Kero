@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x800CC688
  * @note Size: 0xC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Always returns the constant 0x84. Confirmed sole caller is
  * game/AllocActor.c, which uses this as actor type 13's extra-data
