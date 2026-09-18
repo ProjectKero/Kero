@@ -209,7 +209,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  * ABSENT here - replaced by 2 different, Attract-Mode-only calls
  * (`fn_8000759C`/`fn_80007B88`, both real confirmed `(ctx, actorManager)`
  * shape) and a conditional quad draw (binds a texture via
- * `Thunk_800A52D8`/`BindTextTexture` off a render-slot handle read from
+ * `MaybeEnableBlendingB`/`BindTextTexture` off a render-slot handle read from
  * `g_renderSlotHandleTable[0x256]` - the SAME 640-entry render-slot-handle array
  * Champion's own code and game/ShopMenuGrid.c already use, just a
  * different fixed index than Champion's own `[7]` "camera target" slot -
@@ -518,7 +518,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
             u8 *sub = *(u8 **) (entry + 8);
             f32 dx, dy;
 
-            Thunk_800A52D8();
+            MaybeEnableBlendingB();
             BindTextTexture(*(u16 *) (sub + 0x2E));
             MaybeSetTevPresetB(1);
 

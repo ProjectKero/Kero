@@ -50,7 +50,7 @@ extern void fn_80072974(void *state);
  * The draw itself: resets/binds text render state, paints a solid
  * fullscreen overlay quad, rebinds the active player's own render-slot
  * portrait texture (g_renderSlotHandleTable[4], the SAME slot/idiom game/
- * DrawHolePreviewModeSelector.c's own `Thunk_800A52D8`/`BindTextTexture`
+ * DrawHolePreviewModeSelector.c's own `MaybeEnableBlendingB`/`BindTextTexture`
  * pair uses) and a 10-row x 6-column scrolling tiled background (60
  * quads from a single source tile, lbl_8016C688[0x12], offset by a
  * running per-tile position derived from `state`'s own +0x38 float
@@ -77,7 +77,7 @@ extern void fn_80072974(void *state);
  * objdiff-cli, raw_bytes_match confirms - build/GKREB2/asm/
  * auto_01_80071B94_text.s). 2 real m2c call-site misattributions found
  * and fixed by hand, both already-documented classes project-wide:
- * `Thunk_800A52D8` guessed a bogus 2-arg call (real signature is 0-arg,
+ * `MaybeEnableBlendingB` guessed a bogus 2-arg call (real signature is 0-arg,
  * TRUE 100% elsewhere - see game/SetTevPresetA.c/game/
  * DrawHolePreviewModeSelector.c's own comment, the 2 registers m2c
  * grabbed only compute BindTextTexture's own real argument);
@@ -85,7 +85,7 @@ extern void fn_80072974(void *state);
  * signature is the established 4-arg (rect, depth, dx, dy) shape, TRUE
  * 100% elsewhere - see game/DrawOffsetQuad.c - f1/f2 at that call site
  * are dead leftover register contents, same class as the
- * Thunk_800A52D8 fix). Also fixed 2 real structural bugs found via
+ * MaybeEnableBlendingB fix). Also fixed 2 real structural bugs found via
  * elfutil.py diff --full against ground-truth disasm: (1) the render-
  * slot texture lookup and the 4 draw calls preceding it were in the
  * WRONG order in the first hand-written pass (retail issues
@@ -143,7 +143,7 @@ void MaybeUpdateGashaponState(s32 arg) {
             sub = (void *) table[idx + 1].a;
         }
 
-        Thunk_800A52D8();
+        MaybeEnableBlendingB();
         BindTextTexture(*(u16 *) ((u8 *) sub + 0x2E));
         MaybeSetTevPresetB(1);
 

@@ -120,7 +120,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
                 u8 *entry = nested + (*(u16 *) (slotRec + 0x14) * 8);
                 u8 *sub = *(u8 **) (entry + 8);
 
-                Thunk_800A52D8();
+                MaybeEnableBlendingB();
                 BindTextTexture(*(u16 *) (sub + 0x2E));
                 MaybeSetTevPresetB(1);
 

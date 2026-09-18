@@ -25,12 +25,12 @@ extern s16 g_nextGameStateIndex;
  * MaybeInitPicwickState's own "table-driven overrides" section. */
 extern u16 lbl_8016A868[0x62];
 
-/* Thunk_800CC608's real signature is void(void) (game/StereoMonoModeThunk.c,
+/* ForwardZeroArgToSetSoundModeByte's real signature is void(void) (game/StereoMonoModeThunk.c,
  * byte-exact) - every real caller's own r3 setup is dead, confirmed at this
  * function's own 2 call sites (li r3,0/1 then bl, matching
  * game/OptionsMenu.c's own identical documented case). Declared locally
  * with the dead 1-arg shape to match retail's real bytes at the call site. */
-extern void Thunk_800CC608(s32 unused);
+extern void ForwardZeroArgToSetSoundModeByte(s32 unused);
 
 /* Widget-highlight animation rate/position constants - same shared-constant
  * idiom as game/PicwickState.c/game/UpdateVsArenaSetupState.c (a small pool
@@ -96,7 +96,7 @@ extern const f64 lbl_8029DBB8;
  * pick/browse sub-modes, and mode 6 is the OPTIONS tab - its own inner
  * switch on a 0-4 row cursor (+0x7E5) is independently confirmed via
  * game/OptionsMenu.c's `MaybeUpdateSoundOptionsMenu`, which edits the SAME
- * fields with the SAME row order (0 = stereo/mono via `Thunk_800CC608`,
+ * fields with the SAME row order (0 = stereo/mono via `ForwardZeroArgToSetSoundModeByte`,
  * toggling `saveSlot+0x3E` bit 0; 1 = BGM volume 0-3 at `saveSlot+0xB6`
  * via MaybeSetBgmVolume; 2 = SE volume 0-3 at `saveSlot+0xB7` via
  * MaybeSetSeVolume; 3 = a 2nd on/off toggle at `saveSlot+0x3E` bit 2,
@@ -142,7 +142,7 @@ extern const f64 lbl_8029DBB8;
  * "argument" m2c printed was a leftover/dead register value from
  * whichever earlier field read happened to still occupy that register,
  * not a real parameter (same dead-argument class as game/OptionsMenu.c's
- * own documented Thunk_800CC608 case). The 2 "reset N widgets to their
+ * own documented ForwardZeroArgToSetSoundModeByte case). The 2 "reset N widgets to their
  * neutral position" blocks (17 slots AND 13 slots, both from `+0x5F0` - a
  * single shared scratch area reused by whichever tab is active, NOT two
  * separate `+0x5F0`/`+0x710` regions as an earlier pass guessed) are
@@ -1248,7 +1248,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                         u16 flags = M2C_FIELD(saveSlot, u16 *, 0x3E);
                         if (!(flags & 1)) {
                             M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (flags | 1);
-                            Thunk_800CC608(0);
+                            ForwardZeroArgToSetSoundModeByte(0);
                             MaybePlayUISound(0x184);
                         } else {
                             MaybePlayUISound(0x17C);
@@ -1258,7 +1258,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                         u16 flags = M2C_FIELD(saveSlot, u16 *, 0x3E);
                         if (flags & 1) {
                             M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (flags & ~1);
-                            Thunk_800CC608(1);
+                            ForwardZeroArgToSetSoundModeByte(1);
                             MaybePlayUISound(0x184);
                             return;
                         }

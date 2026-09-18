@@ -260,7 +260,7 @@ void MaybeUpdateBottleCapGallery(s32 a) {
         countHolder = (void *) g_renderSlotHandleTable[5];
         count = M2C_FIELD(countHolder, u16 *, 0x14);
         item = (u8 *) g_actorManager->shapeTable + count * 8;
-        Thunk_800A52D8();
+        MaybeEnableBlendingB();
         BindTextTexture((s32) M2C_FIELD(M2C_FIELD(item, void **, 8), u16 *, 0x2E));
         MaybeSetTevPresetA(1);
         DrawColoredQuadOffset(&base[0x67], 1, cursorColor, 0x1E0, 0x120);
@@ -268,7 +268,7 @@ void MaybeUpdateBottleCapGallery(s32 a) {
         countHolder = (void *) g_renderSlotHandleTable[6];
         count = M2C_FIELD(countHolder, u16 *, 0x14);
         item = (u8 *) g_actorManager->shapeTable + count * 8;
-        Thunk_800A52D8();
+        MaybeEnableBlendingB();
         BindTextTexture((s32) M2C_FIELD(M2C_FIELD(item, void **, 8), u16 *, 0x2E));
         MaybeSetTevPresetA(1);
         DrawColoredQuadOffset(&base[0x68], 1, cursorColor, 0x20, 0x20);

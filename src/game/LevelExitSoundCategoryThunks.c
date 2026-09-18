@@ -23,7 +23,7 @@
  * s32 signature - switching to the shared header regresses this call
  * site to 7 real diffs (a real `clrlwi`-style narrowing this call site's
  * own register widths don't need), same convention as
- * game/Thunk_800CC5BC.c's own documented reasoning for the sibling
+ * game/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40.c's own documented reasoning for the sibling
  * ForwardToInvokeSoundFnWithCriticalSection call there. Sole confirmed caller: ForwardSwappedToInvokeSoundFnWithCriticalSection
  * below.
  */

@@ -98,7 +98,7 @@ void MaybeSetTexturedBlendState(void) {
  * (`SetRenderOption(0x1B, 1)`) without any of
  * `MaybeSetTexturedBlendState`'s other slot/TEV setup.
  */
-void Thunk_800A52B0(void) {
+void MaybeEnableBlendingA(void) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
 }
 
@@ -107,10 +107,10 @@ void Thunk_800A52B0(void) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Identical body to `Thunk_800A52B0` - a real duplicate (2 distinct
+ * Identical body to `MaybeEnableBlendingA` - a real duplicate (2 distinct
  * call sites presumably wanted their own separate symbol), not a
  * mistake.
  */
-void Thunk_800A52D8(void) {
+void MaybeEnableBlendingB(void) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
 }

@@ -12,10 +12,10 @@
  * it to fn_801181BC (address-contiguous with, and immediately
  * following, the confirmed MaybeUnlinkTaskFromChannelList at
  * 0x8011815C - not yet independently decompiled/named). Same shape
- * as the sibling Thunk_8011DDF4
+ * as the sibling UnlinkTaskFromChannelListBySlotIndex
  * (game/UnlinkTaskFromChannelListBySlotIndex.c) immediately preceding
  * it in retail.
  */
-void Thunk_8011DEF0(s32 slotIndex) {
+void InvokeSlotHandlerBySlotIndex(s32 slotIndex) {
     fn_801181BC(&g_slotRecords[slotIndex]);
 }

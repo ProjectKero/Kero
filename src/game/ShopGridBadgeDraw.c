@@ -67,7 +67,7 @@ void MaybeDrawShopGridBadges(void *ctx) {
         u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
         void *item = (u8 *) (u8 *) g_actorManager->shapeTable + count * 8;
         void *itemField8 = M2C_FIELD(item, void **, 8);
-        Thunk_800A52D8();
+        MaybeEnableBlendingB();
         BindTextTexture((s32) M2C_FIELD(itemField8, u16 *, 0x2E));
     }
     MaybeSetTevPresetB(1);

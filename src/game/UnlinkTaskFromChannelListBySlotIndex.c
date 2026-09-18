@@ -12,6 +12,6 @@
  * it to MaybeUnlinkTaskFromChannelList
  * (game/UnlinkTaskFromChannelList.c).
  */
-void Thunk_8011DDF4(s32 slotIndex) {
+void UnlinkTaskFromChannelListBySlotIndex(s32 slotIndex) {
     MaybeUnlinkTaskFromChannelList(&g_slotRecords[slotIndex]);
 }

@@ -55,7 +55,7 @@ static void BindMessageChannelTexture(s32 slotIdx) {
     void *countHolder = (void *) g_renderSlotHandleTable[slotIdx];
     u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
     void *item = (u8 *) (u8 *) g_actorManager->shapeTable + count * 8;
-    Thunk_800A52D8();
+    MaybeEnableBlendingB();
     BindTextTexture((s32) M2C_FIELD(M2C_FIELD(item, void **, 8), u16 *, 0x2E));
 }
 

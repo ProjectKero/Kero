@@ -35,7 +35,7 @@ typedef struct {
  * game/sweep_data/sweep_data_8016A5F8.c's own top comments (this
  * function is one of the real callers that survey found: BindTextTexture,
  * DrawColoredQuad(Offset)/DrawQuadOffsetXY, MaybeSetTevPresetA,
- * Thunk_800A52D8, fn_800A4CAC = DrawColoredQuadAtCorners). Both are real
+ * MaybeEnableBlendingB, fn_800A4CAC = DrawColoredQuadAtCorners). Both are real
  * TexturedRect arrays - see that file's own current definitions. */
 extern TexturedRect lbl_8016A92C[102];
 extern TexturedRect lbl_8016AF8C[45];
@@ -115,7 +115,7 @@ typedef struct {
  *     game/MaybeDrawVsSetupWizard.c: resolve `g_renderSlotHandleTable[5]`/`[4]`'s own
  *     render-slot handle to a message-texture id via
  *     `g_actorManager->unk4c`'s 8-byte-stride table, then
- *     `Thunk_800A52D8`/`BindTextTexture`/`MaybeSetTevPresetA`.
+ *     `MaybeEnableBlendingB`/`BindTextTexture`/`MaybeSetTevPresetA`.
  *  2. A per-frog "owned" highlight-glow quad for each of the 13 FROGS-tab
  *     list slots whose own `g_currentSaveSlot[i+9]` byte is nonzero (the
  *     SAME per-slot byte range game/PicwickMenuGrid.c's own mode 4/5
@@ -193,7 +193,7 @@ void MaybeDrawPicwickFrogsTab(void *state) {
         backdropColor = alpha | 0xFFFF0000;
         backdropColor |= 0xFF00;
 
-        Thunk_800A52D8();
+        MaybeEnableBlendingB();
         BindTextTexture(*(u16 *) (entry + 0x2E));
         MaybeSetTevPresetA(1);
         DrawColoredQuad(&lbl_8016AF8C[4], 1, backdropColor);
@@ -206,7 +206,7 @@ void MaybeDrawPicwickFrogsTab(void *state) {
         TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
 
-        Thunk_800A52D8();
+        MaybeEnableBlendingB();
         BindTextTexture(*(u16 *) (entry + 0x2E));
         MaybeSetTevPresetA(1);
     }

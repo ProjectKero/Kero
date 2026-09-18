@@ -168,7 +168,7 @@ void DrawPicwickScreenFrame(void *state) {
         TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
 
-        Thunk_800A52D8();
+        MaybeEnableBlendingB();
         BindTextTexture(*(u16 *) (entry + 0x2E));
         MaybeSetTevPresetB(1);
     }
@@ -189,7 +189,7 @@ void DrawPicwickScreenFrame(void *state) {
         TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
 
-        Thunk_800A52D8();
+        MaybeEnableBlendingB();
         BindTextTexture(*(u16 *) (entry + 0x2E));
         MaybeSetTevPresetB(1);
     }
@@ -210,7 +210,7 @@ void DrawPicwickScreenFrame(void *state) {
         TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
 
-        Thunk_800A52D8();
+        MaybeEnableBlendingB();
         BindTextTexture(*(u16 *) (entry + 0x2E));
         MaybeSetTevPresetA(1);
     }
@@ -237,7 +237,7 @@ void DrawPicwickScreenFrame(void *state) {
         TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
 
-        Thunk_800A52D8();
+        MaybeEnableBlendingB();
         BindTextTexture(*(u16 *) (entry + 0x2E));
         MaybeSetTevPresetA(1);
     }

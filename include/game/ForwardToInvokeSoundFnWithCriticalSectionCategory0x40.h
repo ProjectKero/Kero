@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void Thunk_800CC5BC(u16 a, u8 b);
+void ForwardToInvokeSoundFnWithCriticalSectionCategory0x40(u16 a, u8 b);
 
 #endif

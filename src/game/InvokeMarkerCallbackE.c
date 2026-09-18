@@ -11,7 +11,7 @@ extern void ForwardToInvokeSoundFnWithCriticalSection(u16 a, u8 b, u8 c);
  * @note Match: 100%
  *
  * Confirmed via ground-truth disasm. Same ForwardToInvokeSoundFnWithCriticalSection(u16, u8, u8) target
- * as Thunk_800CC5BC/fn_800CC56C, but BOTH the 2nd (0x7F) and
+ * as ForwardToInvokeSoundFnWithCriticalSectionCategory0x40/fn_800CC56C, but BOTH the 2nd (0x7F) and
  * 3rd (0x40) arguments are fixed constants here - only the 1st argument
  * is forwarded from the caller.
  */

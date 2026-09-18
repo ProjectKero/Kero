@@ -73,7 +73,7 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
     s32 row, col;
     s32 dy;
 
-    Thunk_800A52D8();
+    MaybeEnableBlendingB();
     BindTextTexture(*(u16 *) (sub + 0x2E));
     MaybeSetTevPresetB(1);
 

@@ -137,7 +137,7 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
             unsigned int packed = ctx[0x1E];
             s32 row, col;
 
-            Thunk_800A52D8();
+            MaybeEnableBlendingB();
             BindTextTexture((s32) *(u16 *) ((u8 *) itemField8 + 0x2E));
             MaybeSetTevPresetB(1);
 
@@ -182,7 +182,7 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
             u8 packed;
             s32 row, col;
 
-            Thunk_800A52D8();
+            MaybeEnableBlendingB();
             BindTextTexture((s32) *(u16 *) ((u8 *) itemField8 + 0x2E));
             MaybeSetTevPresetB(1);
 

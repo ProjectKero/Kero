@@ -61,7 +61,7 @@ void fn_8006DEA4(void) {
         if (*(s32 *) (ctx + 4) == -1) {
             fn_8012D7E0(ctx, 0, 0);
         }
-        Thunk_800A52D8();
+        MaybeEnableBlendingB();
         BindTextTexture(-1);
         fn_801305D8(0, (u32) GetTexCacheEntryPtr(((RenderState *) lbl_8029A810)->texCacheBase, *(s32 *) (ctx + 4)));
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0U);

@@ -47,7 +47,7 @@ extern s16 g_nextGameStateIndex;
 extern s8 g_frameTimeNeedsReset;
 extern PadSlot *g_padStatus;
 extern SaveSlotSelectState *lbl_8029C168;
-extern void Thunk_800CC608(s32 unused);
+extern void ForwardZeroArgToSetSoundModeByte(s32 unused);
 
 /* .data:0x8016EFF0 - the 18-entry phase-handler dispatch table this file's
  * own MaybeUpdateSaveSlotSelectState indexes by `state->phase` (real 18
@@ -509,7 +509,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
  * ambient sound channel 0; otherwise pushes the active save slot's own
  * sound settings (+0x3E flags word / +0xB6 bgmVolume / +0xB7 seVolume /
  * +0xC8 controllerType - all real GameSettings-shaped fields, see include/
- * game/SaveSlotState.h) live via Thunk_800CC608/MaybeSetBgmVolume/
+ * game/SaveSlotState.h) live via ForwardZeroArgToSetSoundModeByte/MaybeSetBgmVolume/
  * MaybeSetSeVolume and copies them into `g_gameSettings` (the SAME 4 fields
  * at the SAME 0x0/0x2/0x3/0x4 offsets GameSettings.h already models - a
  * direct confirmation of that struct's layout from an independent caller).
@@ -547,10 +547,10 @@ void MaybeExitSaveSlotSelectState(void) {
     } else if (M2C_FIELD(g_currentSaveSlot, u8 *, 0xB6) != 0) {
         /* Real disasm re-reads every one of these 4 fields fresh a 2nd time
          * below for the g_gameSettings copy, rather than reusing the values
-         * already loaded for Thunk_800CC608/MaybeSetBgmVolume/
+         * already loaded for ForwardZeroArgToSetSoundModeByte/MaybeSetBgmVolume/
          * MaybeSetSeVolume - kept as literal re-reads (not cached locals)
          * to match. */
-        Thunk_800CC608((M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) & 1) ^ 1);
+        ForwardZeroArgToSetSoundModeByte((M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) & 1) ^ 1);
         MaybeSetBgmVolume(M2C_FIELD(g_currentSaveSlot, u8 *, 0xB6));
         MaybeSetSeVolume(M2C_FIELD(g_currentSaveSlot, u8 *, 0xB7));
         SetAmbientSoundChannel(0, 3);

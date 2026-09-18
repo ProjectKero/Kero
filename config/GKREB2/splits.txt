@@ -467,7 +467,7 @@ game/EnterLevelSubStateThunks.c:
 game/OpAddToLevelTally.c:
 	.text       start:0x80027694 end:0x8002770C
 
-game/ForwardVoidCallToMaybeRecordPlayerTurn.c:
+game/ForwardVoidCallToRecordPlayerTurn.c:
 	.text       start:0x8002770C end:0x8002772C
 
 game/ActorEventHandlerCluster_8002772C.c:
@@ -2497,7 +2497,7 @@ game/InvokeMarkerCallbackD.c:
 game/InvokeMarkerCallbackE.c:
 	.text       start:0x800CC594 end:0x800CC5BC
 
-game/Thunk_800CC5BC.c:
+game/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40.c:
 	.text       start:0x800CC5BC end:0x800CC5E0
 
 game/PlayUISound.c:

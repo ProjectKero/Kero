@@ -26,13 +26,13 @@
 #include "game/OpForwardTwoValues9.h"
 #include "game/OpSpawnActorWithColor1.h"
 
-/* fn_800CC56C/Thunk_800CC5BC's real signatures (u16,u8) are
+/* fn_800CC56C/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40's real signatures (u16,u8) are
  * narrower than this file's own original (s32,s32) shape - kept local
  * since matching the real headers' narrower types changes these
  * already-matched functions' generated code (register allocation is
  * sensitive to the exact declared types here). */
 extern void fn_800CC56C(s32 a, s32 b);
-extern void Thunk_800CC5BC(s32 a, s32 b);
+extern void ForwardToInvokeSoundFnWithCriticalSectionCategory0x40(s32 a, s32 b);
 
 extern f32 lbl_8029CFD8;
 extern Vec lbl_80144574;
@@ -681,7 +681,7 @@ void OpForwardTwoValues6(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTwoValues5(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    Thunk_800CC5BC(stack[-2], stack[-1]);
+    ForwardToInvokeSoundFnWithCriticalSectionCategory0x40(stack[-2], stack[-1]);
 }
 
 /**

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void Thunk_8002F4A4(s32 arg0);
+void ReleasePoolNodeFromActorManager(s32 arg0);
 
 #endif

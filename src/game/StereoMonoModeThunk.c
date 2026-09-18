@@ -22,6 +22,6 @@ extern void SetSoundModeByte(void);
  * (game/OptionsMenu.c) sets up a dead r3 before calling, matching
  * retail's own bytes.
  */
-void Thunk_800CC608(void) {
+void ForwardZeroArgToSetSoundModeByte(void) {
     SetSoundModeByte();
 }

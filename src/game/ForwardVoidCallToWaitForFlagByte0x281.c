@@ -11,7 +11,7 @@
  * Transparent void(void) forwarder to MaybeWaitForFlagByte0x281
  * (game/WaitForFlagByte0x281.c).
  */
-void Thunk_8011E210(void) {
+void ForwardToMaybeWaitForFlagByte0x281(void) {
     MaybeWaitForFlagByte0x281();
 }
 
@@ -20,7 +20,7 @@ void Thunk_8011E210(void) {
  * @note Size: 0x4
  * @note Match: 100%
  *
- * Retail-contiguous sibling of Thunk_8011E210 above: a real no-op
+ * Retail-contiguous sibling of ForwardToMaybeWaitForFlagByte0x281 above: a real no-op
  * stub.
  */
 void Nop_8011E230(void) {

@@ -231,12 +231,12 @@ void OpSetChannelShortField0xC(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Forwards to Thunk_8002F4A4 (same shape as OpForwardActorInitValue,
+ * Forwards to ReleasePoolNodeFromActorManager (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue37(ActorEventRecord *unused, void *ctx) {
-    Thunk_8002F4A4(*(s32 *) ((u8 *) ctx - 4));
+    ReleasePoolNodeFromActorManager(*(s32 *) ((u8 *) ctx - 4));
 }
 
 /**

@@ -201,7 +201,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
         if (*(s32 *) ((u8 *) slot4 + 4) == -1) {
             fn_8012D7E0((void *) slot4, 1, 0x430);
         }
-        Thunk_800A52B0();
+        MaybeEnableBlendingA();
         BindTextTexture(*(s32 *) ((u8 *) slot4 + 8));
     }
     SetChannelParams(0, 0xF, 0, 0, 0, 1);
@@ -233,7 +233,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
         if (*(s32 *) ((u8 *) slot3 + 4) == -1) {
             fn_8012D7E0((void *) slot3, 1, 0x430);
         }
-        Thunk_800A52B0();
+        MaybeEnableBlendingA();
         BindTextTexture(*(s32 *) ((u8 *) slot3 + 8));
     }
     SetChannelParams(0, 0xF, 0, 0, 0, 1);
@@ -272,7 +272,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
             if (code != 0) {
                 s32 x, y;
 
-                Thunk_800A52B0();
+                MaybeEnableBlendingA();
                 BindTextTexture(*(s32 *) ((u8 *) slot6 + 8));
                 x = (s32) *(f32 *) (c + 0x898) + i * 0x43;
                 y = (s32) *(f32 *) (c + 0x888);
@@ -321,9 +321,9 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
                     s32 x = (s32) *(f32 *) (c + 0x8A8) + dx;
                     s32 y = (s32) *(f32 *) (c + 0x8B8);
 
-                    Thunk_800A52B0();
+                    MaybeEnableBlendingA();
                     BindTextTexture(*(s32 *) (lvl2 + 0x4A8));
-                    Thunk_800A52B0();
+                    MaybeEnableBlendingA();
                     BindTextTexture(*(s32 *) (texSlot + 8));
                     MaybeSetTevPresetB(1);
                     DrawQuadAtCorners((TexturedRect *) (atlas + 0x400), 1, x - 0x31, y + 9, x + 7, y + 0x41);
@@ -412,7 +412,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
     }
 
     item = (u8 *) fn_800B9B10(3);
-    Thunk_800A52B0();
+    MaybeEnableBlendingA();
     BindTextTexture(*(s32 *) (item + 8));
     SetChannelParams(0, 0xF, 0, 0, 0, 1);
     SetChannelParams(2, 0xF, 0, 0, 0, 1);

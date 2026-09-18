@@ -103,7 +103,7 @@ void MaybeUpdateVsArenaState(s32 catchUpFrames) {
             sub = (void *) table[idx + 1].a;
         }
 
-        Thunk_800A52D8();
+        MaybeEnableBlendingB();
         BindTextTexture(*(u16 *) ((u8 *) sub + 0x2E));
         MaybeSetTevPresetB(1);
 

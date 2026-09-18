@@ -122,7 +122,7 @@ void fn_80065680(void *ctx) {
         item = (u8 *) (u8 *) g_actorManager->shapeTable + count * 8;
     }
     itemField8 = M2C_FIELD(item, void **, 8);
-    Thunk_800A52D8();
+    MaybeEnableBlendingB();
     BindTextTexture((s32) M2C_FIELD(itemField8, u16 *, 0x2E));
     MaybeSetTevPresetB(1);
 
@@ -144,7 +144,7 @@ void fn_80065680(void *ctx) {
         item = (u8 *) (u8 *) g_actorManager->shapeTable + count * 8;
     }
     itemField8 = M2C_FIELD(item, void **, 8);
-    Thunk_800A52D8();
+    MaybeEnableBlendingB();
     BindTextTexture((s32) M2C_FIELD(itemField8, u16 *, 0x2E));
     MaybeSetTevPresetB(1);
 
@@ -184,7 +184,7 @@ void fn_80065680(void *ctx) {
         item = (u8 *) (u8 *) g_actorManager->shapeTable + count * 8;
     }
     itemField8 = M2C_FIELD(item, void **, 8);
-    Thunk_800A52D8();
+    MaybeEnableBlendingB();
     BindTextTexture((s32) M2C_FIELD(itemField8, u16 *, 0x2E));
     MaybeSetTevPresetB(1);
 

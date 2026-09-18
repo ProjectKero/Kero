@@ -14,6 +14,6 @@
  * (game/RecordPlayerTurn.c) - both dispatcher args are dead. True
  * 100% - graduated out of the sweep pile (was game/sweep/sweep_8002770C.c).
  */
-void Thunk_8002770C(ActorEventRecord *record, void *stack) {
+void ForwardVoidCallToRecordPlayerTurn(ActorEventRecord *record, void *stack) {
     RecordPlayerTurn();
 }

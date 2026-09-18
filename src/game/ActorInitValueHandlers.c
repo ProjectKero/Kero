@@ -178,7 +178,7 @@
 #include "game/OpTestBottleCapUnlocked.h"
 #include "game/OpTransformActorExtraDataVec3Pair.h"
 #include "game/OpTrySpendClampedCounterField0x13D8.h"
-#include "game/Thunk_8002770C.h"
+#include "game/ForwardVoidCallToRecordPlayerTurn.h"
 #include "game/ForwardOwnerPtrToFn80134AE8.h"
 #include "game/ForwardVoidCallToFn800869F8.h"
 #include "game/ForwardVoidCallToResetTimedEventLog.h"
@@ -680,7 +680,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpRequestGameStateTransition, /* 136 */
     OpForwardActorInitValue20, /* 137 */
     OpForwardActorInitValue19, /* 138 */
-    Thunk_8002770C, /* 139 */
+    ForwardVoidCallToRecordPlayerTurn, /* 139 */
     OpAllocTaskAndApplySpawnTemplate, /* 140 */
     OpGetResolvedOffsetArrayElementPlusOne, /* 141 */
     OpForwardPoolFieldToReleaseNodeChain, /* 142 */

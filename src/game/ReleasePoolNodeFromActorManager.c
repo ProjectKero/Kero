@@ -18,6 +18,6 @@ extern void MaybeReleasePoolNode(s32 allocCtx, s32 node, void *pool);
  * Sole caller is OpForwardActorInitValue37, one of the per-actor-type
  * dispatch table's forwarding wrappers.
  */
-void Thunk_8002F4A4(s32 arg0) {
+void ReleasePoolNodeFromActorManager(s32 arg0) {
     MaybeReleasePoolNode((s32) g_actorManager->actorPool, arg0, g_actorManager);
 }

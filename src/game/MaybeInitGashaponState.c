@@ -87,7 +87,7 @@ extern f32 lbl_8029E0DC;
  * that slot's own texture-cache entry via `GetMessageTexCacheSlot` (base
  * = `lbl_8029A810`'s own +0x1168 field, index = the render-slot's own
  * +0x2E texture-id halfword - the SAME "sub+0x2E" idiom game/
- * DrawHolePreviewModeSelector.c's own `Thunk_800A52D8`/`BindTextTexture`
+ * DrawHolePreviewModeSelector.c's own `MaybeEnableBlendingB`/`BindTextTexture`
  * pair and this cluster's own MaybeUpdateGashaponState use) and writes a
  * computed fade-progress byte (`(s8)(lbl_8029E0C8 * (lbl_8029E088 -
  * cacheSlot->0x14))`, stored to both +3 and +0xF) plus an OR-mask on the
@@ -121,7 +121,7 @@ extern f32 lbl_8029E0DC;
  * trailing float register m2c's own first-pass draft guessed as an
  * argument here is dead, same misattribution class this project has
  * already fixed elsewhere, e.g. game/ShopStateUpdate.c's own
- * Thunk_800A52D8 fix) and the SAME shared `SetScreenFadeOverlayThresholds`
+ * MaybeEnableBlendingB fix) and the SAME shared `SetScreenFadeOverlayThresholds`
  * fade-overlay setup game/ShopStateUpdate.c/game/HubTransitionUpdate.c's own
  * comments document - called here via its own already-established
  * 6-register-only partial-call shape (game/SetScreenFadeOverlayThresholds_6arg.h,

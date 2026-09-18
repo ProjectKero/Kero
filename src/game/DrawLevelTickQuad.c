@@ -58,7 +58,7 @@ void DrawLevelTickQuad(void) {
         fn_8012D7E0(entry, 0, 0);
     }
 
-    Thunk_800A52D8();
+    MaybeEnableBlendingB();
     BindTextTexture(-1);
     fn_801305D8(0, (u32) GetTexCacheEntryPtr(*(void **) (lbl_8029A810 + 0x116C), *(s32 *) (entry + 4)));
 

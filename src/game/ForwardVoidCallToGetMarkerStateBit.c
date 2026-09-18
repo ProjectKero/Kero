@@ -20,6 +20,6 @@ extern s32 MaybeGetMarkerStateBit(void);
  * Transparent void(void) forwarder to MaybeGetMarkerStateBit
  * (game/GetMarkerStateBit.c).
  */
-void Thunk_800CD52C(void) {
+void ForwardToMaybeGetMarkerStateBit(void) {
     MaybeGetMarkerStateBit();
 }

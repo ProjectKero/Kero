@@ -19,7 +19,7 @@
 #include "game/ConfigurePadRepeatState.h"
 extern u8 g_stateAssetTable[0xD0];
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/WaitAndFadeSaveScreenTransition.c's own copy of this same extern */
-extern void Thunk_800CC608(s32 unused); /* real void(void) (game/StereoMonoModeThunk.c) - this call site's own dead-r3 setup reproduced as a 1-arg local extern, same technique game/OptionsMenu.c's own copy of this extern already documents */
+extern void ForwardZeroArgToSetSoundModeByte(s32 unused); /* real void(void) (game/StereoMonoModeThunk.c) - this call site's own dead-r3 setup reproduced as a 1-arg local extern, same technique game/OptionsMenu.c's own copy of this extern already documents */
 
 /**
  * @note Address: 0x800C6708
@@ -38,7 +38,7 @@ extern void Thunk_800CC608(s32 unused); /* real void(void) (game/StereoMonoModeT
  * {0,0,0,1}->{0,0,0,0} pattern as the newly-landed
  * game/SoundTestState.c's own MaybeInitSoundTestState), then re-syncs
  * live audio to the current save slot's own saved settings
- * (Thunk_800CC608/MaybeSetBgmVolume/MaybeSetSeVolume from
+ * (ForwardZeroArgToSetSoundModeByte/MaybeSetBgmVolume/MaybeSetSeVolume from
  * g_currentSaveSlot's real SaveSlotData fields, matching game/
  * OptionsMenu.c's own "back button" resync) and resets the ambient
  * sound channel.
@@ -76,7 +76,7 @@ void MaybeInitHolePreviewState(void) {
     g_fadeState.phase = 0;
 
     saveSlot = (SaveSlotData *) g_currentSaveSlot;
-    Thunk_800CC608(!(saveSlot->flags & 1));
+    ForwardZeroArgToSetSoundModeByte(!(saveSlot->flags & 1));
     MaybeSetBgmVolume(saveSlot->bgmVolume);
     MaybeSetSeVolume(saveSlot->seVolume);
 

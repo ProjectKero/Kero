@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void Thunk_800CC608(void);
+void ForwardZeroArgToSetSoundModeByte(void);
 
 #endif

@@ -49,7 +49,7 @@
  * notification badges) - forwards 2 UI text/icon events
  * (`MaybeForwardSimpleEvent1`, now a real plain-C 7-arg function - see
  * game/ForwardSimpleEvent1.c's own top comment), rebinds a texture via
- * `Thunk_800A52D8`/
+ * `MaybeEnableBlendingB`/
  * `BindTextTexture`, and finally spawns a rotating background quad via
  * the still-unclaimed `fn_800A4DDC` (real 10-arg signature - entry pointer
  * + 8 SinCosPoly-rotated corner coordinates + 1 scale float - see that
@@ -60,7 +60,7 @@
  * call-site misattributions found and fixed by hand in the honest-first-cut
  * pass: `SetFontAtlas` guessed a bogus 2nd arg (real signature is 1-arg,
  * `game/Message.h` - the 2nd register m2c grabbed is just a leftover live
- * value, never read by the real function); `Thunk_800A52D8` guessed 2
+ * value, never read by the real function); `MaybeEnableBlendingB` guessed 2
  * bogus args (real signature is 0-arg, TRUE 100% elsewhere - see
  * game/SetTevPresetA.c - the 2 registers m2c grabbed are only used to
  * compute `BindTextTexture`'s own real argument, unrelated to this call).
@@ -115,7 +115,7 @@
  * Register-tiebreak playbook) - none are logic/structure bugs:
  * (a) TWO remaining call sites (the `tab`/`itemTabByte` byte lookup near the
  * top, and the `itemField8`/`BindTextTexture` double-indirection near
- * `Thunk_800A52D8`) still derive a pointer as `base + scaledIndex` and then
+ * `MaybeEnableBlendingB`) still derive a pointer as `base + scaledIndex` and then
  * dereference it at a small nonzero constant offset. Retail materializes a
  * real intermediate pointer (`add rX,base,idx`) and does a plain
  * immediate-offset load (`lwz`/`lbz`); this compile's -O4 instead folds
@@ -203,7 +203,7 @@ void MaybeUpdateShopState(s32 arg) {
             item = (u8 *) g_actorManager->shapeTable + count * 8;
         }
         itemField8 = M2C_FIELD(item, void **, 8);
-        Thunk_800A52D8();
+        MaybeEnableBlendingB();
         BindTextTexture((s32) M2C_FIELD(itemField8, u16 *, 0x2E));
 
         SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);

@@ -31,7 +31,7 @@ extern u8 lbl_802502B0[0x50];
 /* still-unclaimed sibling in the same auto blob, real confirmed 4-arg call site only, out of this function's own scope */
 
 /* Real per-render-slot texture-cache icon lookup (10 call sites in this
- * function, each preceding a Thunk_800A52D8/BindTextTexture/
+ * function, each preceding a MaybeEnableBlendingB/BindTextTexture/
  * MaybeSetTevPresetA sequence). Written with real array-indexed access
  * (not raw byte-pointer arithmetic) so MWCC folds `slot+1`'s constant
  * `+1` into the load's own displacement instead of pre-adding it into
@@ -106,7 +106,7 @@ static void *GetRenderSlotIcon(void *renderSlot) {
  *    fn_800C4910 (still-unclaimed sibling, real 4-arg call site only).
  *
  * NonMatching, 458/766 instruction mismatches. The repeated "icon
- * lookup" (10 call sites, one per Thunk_800A52D8/BindTextTexture/
+ * lookup" (10 call sites, one per MaybeEnableBlendingB/BindTextTexture/
  * MaybeSetTevPresetA sequence) is extracted into a `static` helper
  * (`GetRenderSlotIcon`, array-indexed as `((struct{s32 a,b;}*)table)
  * [slot+1].a` instead of raw byte-pointer arithmetic) that MWCC inlines
@@ -149,14 +149,14 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
 
     renderSlot = (void *) g_renderSlotHandleTable[4];
     icon = GetRenderSlotIcon(renderSlot);
-    Thunk_800A52D8();
+    MaybeEnableBlendingB();
     BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
     MaybeSetTevPresetA(1);
     DrawColoredQuadOffset((TexturedRect *) (lbl_802502B0 + 0x438 + (playerIndex + 0x1D) * 0x10), 1, panelColor, 0x9D, 0x21);
 
     renderSlot = (void *) g_renderSlotHandleTable[5];
     icon = GetRenderSlotIcon(renderSlot);
-    Thunk_800A52D8();
+    MaybeEnableBlendingB();
     BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
     MaybeSetTevPresetA(1);
     DrawColoredQuadOffset((TexturedRect *) (lbl_802502B0 + 0x718 + 0x10), 1, panelColor, 0x207, 0x26);
@@ -178,14 +178,14 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
 
         renderSlot = (void *) g_renderSlotHandleTable[6];
         icon = GetRenderSlotIcon(renderSlot);
-        Thunk_800A52D8();
+        MaybeEnableBlendingB();
         BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
         MaybeSetTevPresetA(1);
         DrawColoredQuadOffset((TexturedRect *) (lbl_802502B0 + 0x968), 1, leftColor, 0x1D, 0xAD);
 
         renderSlot = (void *) g_renderSlotHandleTable[5];
         icon = GetRenderSlotIcon(renderSlot);
-        Thunk_800A52D8();
+        MaybeEnableBlendingB();
         BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
         MaybeSetTevPresetA(1);
 
@@ -201,7 +201,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
 
         renderSlot = (void *) g_renderSlotHandleTable[7];
         icon = GetRenderSlotIcon(renderSlot);
-        Thunk_800A52D8();
+        MaybeEnableBlendingB();
         BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
         MaybeSetTevPresetA(1);
 
@@ -232,7 +232,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
 
         renderSlot = (void *) g_renderSlotHandleTable[5];
         icon = GetRenderSlotIcon(renderSlot);
-        Thunk_800A52D8();
+        MaybeEnableBlendingB();
         BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
         MaybeSetTevPresetA(1);
 
@@ -259,7 +259,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
 
     renderSlot = (void *) g_renderSlotHandleTable[7];
     icon = GetRenderSlotIcon(renderSlot);
-    Thunk_800A52D8();
+    MaybeEnableBlendingB();
     BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
     MaybeSetTevPresetA(1);
 
@@ -272,7 +272,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
 
     renderSlot = (void *) g_renderSlotHandleTable[5];
     icon = GetRenderSlotIcon(renderSlot);
-    Thunk_800A52D8();
+    MaybeEnableBlendingB();
     BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
     MaybeSetTevPresetA(1);
     DrawColoredQuadOffset((TexturedRect *) (lbl_802502B0 + 0x718 + 0x160), 1, panelColor,
@@ -283,7 +283,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
 
         renderSlot = charSlot;
         icon = GetRenderSlotIcon(renderSlot);
-        Thunk_800A52D8();
+        MaybeEnableBlendingB();
         BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
         MaybeSetTevPresetA(1);
         DrawColoredQuadAtCorners((TexturedRect *) (lbl_802502B0 + 0x1C8 + state->characterCursor[playerIndex] * 0x10), 1, panelColor, 0x23, 0x13, 0x93, 0x83);
@@ -291,7 +291,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
 
     renderSlot = (void *) g_renderSlotHandleTable[0xB];
     icon = GetRenderSlotIcon(renderSlot);
-    Thunk_800A52D8();
+    MaybeEnableBlendingB();
     BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
     MaybeSetTevPresetA(1);
     DrawColoredQuadAtCorners((TexturedRect *) (lbl_802502B0 + 0x308 + state->frogCursor[playerIndex] * 0x10), 1, panelColor, 0x8A, 0x57, 0xB6, 0x83);

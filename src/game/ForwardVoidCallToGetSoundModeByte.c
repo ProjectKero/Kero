@@ -15,7 +15,7 @@
  * just hasn't been decompiled yet. True 100%. Graduated out of the
  * sweep pile.
  */
-u8 Thunk_800CD004(void) {
+u8 ForwardToGetSoundModeByte(void) {
     return GetSoundModeByte();
 }
 
@@ -24,7 +24,7 @@ u8 Thunk_800CD004(void) {
  * @note Size: 0x4
  * @note Match: 100%
  *
- * Retail-contiguous sibling of Thunk_800CD004 above: a real no-op
+ * Retail-contiguous sibling of ForwardToGetSoundModeByte above: a real no-op
  * stub (a bare `blr`). Its own body can't prove whether it takes an
  * argument - a function that ignores its argument compiles identically
  * either way - but its confirmed caller (game/LevelStateUpdate.c)

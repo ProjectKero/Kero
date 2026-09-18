@@ -9,10 +9,11 @@
  * forwarding wrapper, same shape as MaybeInvokeMarkerCallbackA/B (both
  * parameters pass straight through untouched) but NOT the same target -
  * despite living right next to fn_800CD31C (MaybeInvokeMarker's real
- * address), this instead calls ForwardToInvokeSoundFnWithCriticalSection (2026-09-10: real name,
- * was fn_800CD3C8 - see game/LevelExitSoundCategoryThunks.h; its own
- * real body forwards to InvokeSoundFnWithCriticalSection, still not independently landed), a
- * much simpler function that just masks its 3 arguments to u16/u8/u8
+ * address), this instead calls ForwardToInvokeSoundFnWithCriticalSection
+ * (game/LevelExitSoundCategoryThunks.h; its own real body forwards to
+ * the now-landed InvokeSoundFnWithCriticalSection, game/
+ * InvokeSoundFnWithCriticalSection.c), a much simpler function that
+ * just masks its 3 arguments to u16/u8/u8
  * and forwards them plus a fixed 0 to InvokeSoundFnWithCriticalSection - no position/float
  * handling at all, unlike the MaybeInvokeMarker family. This is
  * genuinely NOT part of that family despite the retail-contiguous
@@ -35,6 +36,6 @@
  */
 extern void ForwardToInvokeSoundFnWithCriticalSection(u16 a, u8 b, u8 c);
 
-void Thunk_800CC5BC(u16 a, u8 b) {
+void ForwardToInvokeSoundFnWithCriticalSectionCategory0x40(u16 a, u8 b) {
     ForwardToInvokeSoundFnWithCriticalSection(a, b, 0x40);
 }
