@@ -5,6 +5,7 @@
 #include "game/BuildRotationMatrices.h"
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/fn_801397D0.h"
+#include "game/fn_800BD990.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -12,9 +13,8 @@
 #define ASM
 #endif
 
-extern void fn_800BD990(void *dst, void *src, f32 a);
-/* Real 4-arg call shape confirmed via this function's own single call
- * site below (kind literal 6 matches game/MaybeDrawScrollingNameBannerPair.c's
+/* fn_801397D0's real 4-arg call shape confirmed via this function's own
+ * single call site below (kind literal 6 matches game/MaybeDrawScrollingNameBannerPair.c's
  * own established 4-arg fn_801397D0(table, kind, out2, param) call, same
  * literal `6` "kind"). */
 
@@ -31,7 +31,7 @@ extern f32 lbl_8029C91C;
 /**
  * @note Address: 0x800086E4
  * @note Size: 0x3A8
- * @note Match: 82.67%
+ * @note Match: 83.10%
  *
  * `lbl_80164760+0x14`'s own state 10 - Champion mode's real "round/course
  * results transition" state: a themed background-color fade-in followed
@@ -65,17 +65,20 @@ extern f32 lbl_8029C91C;
  *    the same per-TU-duplicate class as this cluster's other siblings).
  *    Clears the active actor's own `+0x2F0` flag (the SAME field
  *    game/SetupLevelStateTurn.c sets to 1 when it spawns a fresh aim-preview
- *    actor - cleared here to hide/deactivate it), computes a genuinely
- *    dead paired-single position-delta vector (hand-transcribed from
- *    disasm, m2c can't decode `ps_sub`/`psq_l` - confirmed dead: never
- *    read after being stored, a real compiler-retained side effect of
- *    `fn_800BD990`'s call-site setup, not logic this function depends
- *    on), then calls the ALREADY-ESTABLISHED `fn_800BD990(dst, src, f32)`
- *    (game/fn_80092000.c/game/SetupAimTurnState.c's own confirmed 3-arg shape)
- *    - the dead vector's own stack address happens to still be live in
- *    the 3rd GPR at the call site but is not read by the callee, the
- *    SAME "leftover register, not a real argument" pattern this
- *    cluster's own `fn_800BC59C`/`fn_80134C74` sites already document.
+ *    actor - cleared here to hide/deactivate it), computes a paired-
+ *    single position-delta vector into a stack Vec3 (hand-transcribed
+ *    from disasm, m2c can't decode `ps_sub`/`psq_l`), then calls
+ *    `fn_800BD990(marker, refPos, dirVec, height)` (game/fn_800BD990.c's
+ *    own real 4-argument signature, confirmed via that function's own
+ *    ground-truth disasm), passing the active actor as `marker`,
+ *    `ctx+0x2D0` as `refPos`, the just-computed stack delta as `dirVec`,
+ *    and `lbl_8029C918` as `height`. UPDATE: this stack delta vector is
+ *    NOT dead - a prior pass here mischaracterized it as a "leftover
+ *    register, not a real argument" (this cluster's own
+ *    `fn_800BC59C`/`fn_80134C74` pattern) before `fn_800BD990` itself
+ *    had been decompiled; its real body forwards this exact vector into
+ *    `fn_80140DE4` as a genuine normalize input, producing a live result
+ *    written into the actor's own struct.
  *    Sets `ctx->778 = 0xA` (a "phase" byte shared with SetupLevelStateTurn/
  *    fn_80008A8C's own use of the same field) and advances to state 1.
  *  - 1: accumulates `ctx->70C` by `dt`; once it exceeds `lbl_8029C900`,
@@ -224,9 +227,17 @@ s32 UpdateChampionResultsTransitionPhase(void *ctx_, f32 dt) {
 
         *(u8 *) ((u8 *) actor + 0x2F0) = 0;
 
-        /* Genuinely dead paired-single position-delta vector - see this
-         * file's own top comment. Hand-transcribed from disasm, m2c
-         * can't decode ps_sub/psq_l. */
+        /* Real 4th argument to fn_800BD990 below (its own `dirVec`
+         * param, r5) - NOT dead: fn_800BD990 forwards this exact stack
+         * vector whole into fn_80140DE4 as a real normalize input,
+         * writing a live result into `actor+0x18` that later feeds its
+         * own perpendicular-vector computation at `actor+0xc` - see
+         * game/fn_800BD990.c's own top comment for the full ground-truth
+         * disasm writeup. (This file's own top comment previously
+         * mischaracterized this as a dead "leftover register" value -
+         * corrected here once fn_800BD990 itself was decompiled and its
+         * real body confirmed the 3rd GPR argument IS read.) Hand-
+         * transcribed from disasm, m2c can't decode ps_sub/psq_l. */
         {
             f32 sp10[3];
             register f32 ps_a, ps_b;
@@ -247,7 +258,7 @@ s32 UpdateChampionResultsTransitionPhase(void *ctx_, f32 dt) {
                 psq_st   ps_a, 8(pOut), 1, 0
             }
 #endif // clang-format on
-            fn_800BD990(actor, ctx + 0x2D0, lbl_8029C918);
+            fn_800BD990(actor, ctx + 0x2D0, sp10, lbl_8029C918);
         }
 
         ctx[0x778] = 0xA;

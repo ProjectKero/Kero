@@ -21,6 +21,7 @@
 #include "game/fn_800111F4.h"
 #include "game/fn_8000B680.h"
 #include "game/MaybeSetTargetIdAndFlag.h"
+#include "game/fn_800BD990.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -28,7 +29,6 @@
 #define ASM
 #endif
 
-extern void fn_800BD990(void *dst, void *src, f32 a);
 extern void SwitchAnimChannel(void *ctx, s32 a);
 extern f32 kRoundDataField0x3CZero; /* 0.0f */
 extern f32 lbl_8029E9E4;
@@ -41,7 +41,7 @@ extern f32 lbl_8029EA40;
 /**
  * @note Address: 0x800966BC
  * @note Size: 0x828
- * @note Match: 84.85%
+ * @note Match: 84.87%
  *
  * Real level-state per-turn setup helper for the same "aim/turn"
  * subsystem as game/SetupLevelStateTurn.c/game/UpdateChampionAimPhase.c (sibling
@@ -152,7 +152,7 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
                     fn_800BD73C((u8 *) arg0 + 0x300, 0);
                 }
                 varR30 = fn_800ABF8C(actorManager, 1);
-                fn_800BD990((u8 *) arg0 + 0x354, (u8 *) arg0 + 0x324, M2C_FIELD(arg0, f32 *, 0x8600));
+                fn_800BD990(varR30, (u8 *) arg0 + 0x354, (u8 *) arg0 + 0x324, M2C_FIELD(arg0, f32 *, 0x8600));
                 M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) & 0x7FFFFFFF);
             } else {
                 varR30 = fn_800ABF8C(actorManager, 2);

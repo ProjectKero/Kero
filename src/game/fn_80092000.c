@@ -25,13 +25,8 @@
 #include "game/fn_800111F4.h"
 #include "game/fn_8000B680.h"
 #include "game/MaybeSetTargetIdAndFlag.h"
+#include "game/fn_800BD990.h"
 
-/* Real 1-arg call shape confirmed via ground-truth disasm of the callee
- * itself (build/GKREB2/asm/auto_01_800ABDD4_text.s): reads
- * `g_actorManager->0x40`, and - if non-NULL - copies 3 words from its own
- * +0x78/+0x7C/+0x80 into `out[0]/out[4]/out[8]` and returns TRUE, else
- * returns FALSE. Does not read/use any float argument register. */
-extern void fn_800BD990(void *dst, void *src, f32 a);
 /* Not yet decompiled sibling function living in this same auto blob
  * (0x800907C0, between game/TryClaimFlaggedSlot.c and this file's own
  * address range) - real 4-arg (ctx, actor, buf, dt) call shape confirmed
@@ -66,7 +61,7 @@ extern f32 lbl_8029E958;
 /**
  * @note Address: 0x80092000
  * @note Size: 0xEF0
- * @note Match: 74.61%
+ * @note Match: 74.63%
  *
  * `lbl_8016E4BC[1]` - one of StrokePlay's 10 per-"kind" claim/aim/resolve
  * dispatch entries (see game/LevelStateUpdateStrokePlay.c's own
@@ -206,7 +201,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                     fn_800BD73C(ctx + 0x300, 0);
                 }
                 actor = fn_800ABF8C(actorManager, 1);
-                fn_800BD990(ctx + 0x354, ctx + 0x324, M2C_FIELD(ctx, f32 *, 0x8600));
+                fn_800BD990(actor, ctx + 0x354, ctx + 0x324, M2C_FIELD(ctx, f32 *, 0x8600));
                 M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) & 0x7FFFFFFF);
             }
             lbl_8029C142 = 0;
@@ -432,7 +427,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                         fn_800BD73C(ctx + 0x300, 0);
                     }
                     actor = fn_800ABF8C(actorManager, 1);
-                    fn_800BD990(ctx + 0x354, ctx + 0x324, M2C_FIELD(ctx, f32 *, 0x8600));
+                    fn_800BD990(actor, ctx + 0x354, ctx + 0x324, M2C_FIELD(ctx, f32 *, 0x8600));
                     MaybePlayUISound(0x185);
                     M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) & 0x7FFFFFFF);
                 } else {

@@ -21,6 +21,7 @@
 #include "game/GetActorManagerVec3Field.h"
 #include "game/fn_800BD6A8.h"
 #include "game/fn_800BD73C.h"
+#include "game/fn_800BD990.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -28,20 +29,16 @@
 #define ASM
 #endif
 
-/* Real 1-arg (out-buffer) call shape confirmed via game/fn_80092000.c's
- * own extern comment (ground-truth disasm of the callee itself): reads
- * `g_actorManager->0x40`, and - if non-NULL - copies 3 words from its
- * own +0x78/+0x7C/+0x80 into `out[0]/out[4]/out[8]` and returns TRUE,
- * else returns FALSE. */
-/* Real 4-arg call shape - ground-truth disasm at THIS call site shows a
- * live r3 (the marker actor just returned by `fn_800ABF8C(actorManager,
- * 1)` immediately above) as a genuine leading argument, distinct from
- * the 3-arg (dst, src, angle) shape game/SetupAimTurnState.c's own still-
- * unconfirmed call site guesses (that file is itself an uncorrected
- * "NonMatching first pass", not a confirmed-correct cross-check) - kept
- * as this call site's own real, independently re-derived shape rather
- * than copying the sibling's possibly-wrong one. */
-extern void fn_800BD990(void *marker, void *dst, void *src, f32 angle);
+/* fn_800BD990's real 4-arg (marker, refPos, dirVec, height) shape was
+ * first independently re-derived at THIS call site (ground-truth disasm
+ * showed a live r3 - the marker actor just returned by
+ * `fn_800ABF8C(actorManager, 1)` immediately above - as a genuine
+ * leading argument), later fully confirmed once fn_800BD990 itself was
+ * decompiled (game/fn_800BD990.c) - that file's own top comment has the
+ * complete register-role writeup. game/SetupAimTurnState.c's own sibling
+ * call site was missing this same leading argument (an uncorrected
+ * first-pass transcription, not a genuine shape difference) and has
+ * since been fixed to match. */
 
 #include "game/LevelTransitionParams.h"
 #include "game/fn_800111F4.h"
