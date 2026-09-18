@@ -6,6 +6,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/game.h"
 #include "game/DrawWidgetGlyphGrid.h"
+#include "game/DrawWidgetGlyphQuad.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -27,16 +28,16 @@ extern f32 g_colorQuantizeScale255[2]; /* {255, 255} - the SAME shared GQR2 byte
 extern void MulVec4InPlace(f32 *dst, const f32 *other);
 
 /* Real per-glyph single-quad GX emission callee (immediately-following
- * fn_800B9FA8, 0x800B9FA8-0x800BA164 - its own genuinely unclaimed gap,
- * out of scope here). Real 4-arg signature confirmed via its own
- * ground-truth disasm prologue (exactly 4 GPR args saved, r3/r4/r5/r6):
- * `fontAtlas` (this function's own `atlas` argument, forwarded whole),
- * `pos` (this function's own 3-float {x,y,z} stack array, passed BY
- * REFERENCE - confirmed via `addi r4,r1,0x20` at both call sites here,
- * not by value in f1/f2 as an earlier m2c-only read of this function
- * mis-inferred), and the glyph's own scaled `u`/`v` atlas-cell coordinates
- * (s16, computed below). */
-extern void fn_800B9FA8(void *fontAtlas, f32 *pos, s16 u, s16 v);
+ * DrawWidgetGlyphQuad, 0x800B9FA8-0x800BA164 - now landed, see
+ * game/DrawWidgetGlyphQuad.c/include/game/DrawWidgetGlyphQuad.h). Real
+ * 4-arg signature confirmed via its own ground-truth disasm prologue
+ * (exactly 4 GPR args saved, r3/r4/r5/r6): `atlas` (this function's own
+ * `atlas` argument, forwarded whole), `cursor` (a pointer into THIS
+ * function's own stack frame - `local[5]` immediately followed by
+ * `color`, together read as one real GlyphQuadCursor - passed BY
+ * REFERENCE, confirmed via `addi r4,r1,0x20` at both call sites here),
+ * and the glyph's own scaled `u`/`v` atlas-cell coordinates (s16,
+ * computed below). */
 
 /**
  * @note Address: 0x800B9C2C
@@ -105,7 +106,7 @@ extern void fn_800B9FA8(void *fontAtlas, f32 *pos, s16 u, s16 v);
  * pixel advance width, bits 8-19 = a 12-bit atlas V-cell index (scaled by
  * `atlas->atlasCellHeight`), bits 20-31 = a 12-bit atlas U-cell index
  * (scaled by `atlas->atlasCellWidth`) - then calls
- * `fn_800B9FA8(atlas, pos, u, v)` to emit that one glyph's quad at the
+ * `DrawWidgetGlyphQuad(atlas, cursor, u, v)` to emit that one glyph's quad at the
  * current cursor position. If self's own +0x20 flags word has bit 0x1 set,
  * draws that SAME glyph TWICE per cell: once at `(x+1, y+1)` first, then
  * again at the normal `(x, y)` - a real, disasm-confirmed 1-pixel diagonal
@@ -125,7 +126,7 @@ extern void fn_800B9FA8(void *fontAtlas, f32 *pos, s16 u, s16 v);
  * precedent). Real control flow, every callee/argument, the packed-color
  * blend, the packed-glyph-entry bitfield layout, and the shadow double-draw
  * are all confirmed via ground-truth disasm cross-check (not m2c-only
- * guesses - m2c's own cold read mis-inferred fn_800B9FA8's own position
+ * guesses - m2c's own cold read mis-inferred DrawWidgetGlyphQuad's own position
  * argument as 2 float register args rather than a by-reference pointer,
  * corrected above). objdiff-cli's own side-by-side diff confirms every
  * instruction from the first real call (BindTextTexture) onward is the
@@ -237,11 +238,11 @@ void DrawWidgetGlyphGrid(void *self, void *fontAtlasArg, void *table) {
                 if (*(u16 *) (rec + 0x20) & 1) {
                     local[0] += 1.0f;
                     local[1] += 1.0f;
-                    fn_800B9FA8(atlas, local, u, v);
+                    DrawWidgetGlyphQuad(atlas, (GlyphQuadCursor *) local, u, v);
                     local[0] -= 1.0f;
                     local[1] -= 1.0f;
                 }
-                fn_800B9FA8(atlas, local, u, v);
+                DrawWidgetGlyphQuad(atlas, (GlyphQuadCursor *) local, u, v);
             }
 
             local[0] += local[3];
