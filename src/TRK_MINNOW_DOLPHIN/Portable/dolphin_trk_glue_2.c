@@ -64,7 +64,7 @@ typedef struct TRKUartRxState {
 /**
  * @note Address: 0x800F700C
  * @note Size: 0xF0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real TRKReadUARTPoll, ported from ac-decomp's dolphin_trk_glue.c.
  * Refills the UART read buffer via gDBCommTable.poll_func()/read_func()
@@ -101,7 +101,7 @@ UARTError TRKReadUARTPoll(u8 *arg0) {
 /**
  * @note Address: 0x800F70FC
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Writes one byte into the UART TX buffer (gWriteBuf) at the current
  * write position and advances it; always returns 0.
@@ -115,7 +115,7 @@ UARTError WriteUART1(u8 data) {
 /**
  * @note Address: 0x800F7124
  * @note Size: 0xE0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real inlined TRKWriteUARTN (retail has no standalone symbol for it,
  * matching TRKReadUARTPoll's own inlined TRKPollUART/TRKReadUARTN).

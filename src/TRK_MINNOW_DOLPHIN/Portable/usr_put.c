@@ -18,7 +18,7 @@ void usr_put_initialize(void) {
 /**
  * @note Address: 0x800F1D28
  * @note Size: 0x88
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Landed against ac-decomp's real source (usr_put.c) - appended, exactly
  * contiguous with usr_put_initialize above and with dispatch.c below.

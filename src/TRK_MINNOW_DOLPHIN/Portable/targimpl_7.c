@@ -80,7 +80,7 @@ static BOOL TRKTargetCheckStep(void) {
 /**
  * @note Address: 0x800BE814 (pikmin2)
  * @note Size: 0x190 (pikmin2) / 0x15C (real Kero)
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 DSError TRKTargetInterrupt(TRKEvent *event) {
     DSError error = DS_NoError;
@@ -120,7 +120,7 @@ static DSError TRKTargetReadInstruction(void *data, u32 start) {
 /**
  * @note Address: 0x800BE9A4 (pikmin2)
  * @note Size: 0xC0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void TRKPostInterruptEvent(void) {
     s8 eventType;

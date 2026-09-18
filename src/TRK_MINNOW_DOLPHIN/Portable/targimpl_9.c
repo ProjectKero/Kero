@@ -69,7 +69,7 @@ static DSError TRKTargetDoStep(void) {
 /**
  * @note Address: 0x800F599C
  * @note Size: 0x7C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Landed against ac-decomp's real source (targimpl.c) - prepended, exactly
  * contiguous with TRKTargetSingleStep below (own file, not contiguous with
@@ -94,7 +94,7 @@ DSError TRKTargetStepOutOfRange(u32 rangeStart, u32 rangeEnd, BOOL isOver) {
 /**
  * @note Address: 0x800F5A18
  * @note Size: 0x6C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Landed against ac-decomp's real source (targimpl.c) - appended, exactly
  * contiguous with TRKTargetStepOutOfRange above and with
@@ -122,7 +122,7 @@ DSError TRKTargetSingleStep(u32 count, BOOL isOver) {
 /**
  * @note Address: 0x800F5A84
  * @note Size: 0xAC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Appends the current exception PC (gTRKExceptionStatus+0), the
  * instruction at that PC, and gTRKExceptionStatus's own +8 halfword
@@ -161,7 +161,7 @@ extern u8 gTRKCPUState[0x430];
 /**
  * @note Address: 0x800F5B30
  * @note Size: 0x124
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Landed 2026-09-04 against ac-decomp's real source (targimpl.c) - true
  * 100% (raw_bytes_match confirmed). Appended (exactly contiguous with

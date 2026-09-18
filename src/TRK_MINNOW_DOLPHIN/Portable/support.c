@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x800F46AC
  * @note Size: 0x190
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Builds a DSMSG_PositionFile (0xD4) request from `replyErr`/`*param_2`/
  * `param_3`, sends it via TRKRequestSend, and reads back the io result
@@ -57,7 +57,7 @@ DSError HandlePositionFileSupportRequest(u32 replyErr, u32 *param_2, u8 param_3,
 /**
  * @note Address: 0x800F483C
  * @note Size: 0x120
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Builds a DSMSG_CloseFile (0xD3) request from `replyError`, sends it
  * via TRKRequestSend, and reads back the io result into `*ioResult`.
@@ -95,7 +95,7 @@ DSError HandleCloseFileSupportRequest(int replyError, u8 *ioResult) {
 /**
  * @note Address: 0x800F495C
  * @note Size: 0x1A8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Builds a DSMSG_OpenFile (0xD2) request from `path`/`replyError`, sends
  * it via TRKRequestSend, and reads back the io result and file handle
@@ -144,7 +144,7 @@ DSError HandleOpenFileSupportRequest(const char *path, u8 replyError, u32 *param
 /**
  * @note Address: 0x800F4B04
  * @note Size: 0x1A4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sends `msgBuf` (retrying up to `p2 + 1` times), waiting for a valid
  * reply packet via TRKTestForPacket - busy-polling with a timeout if

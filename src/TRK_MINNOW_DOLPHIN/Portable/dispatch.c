@@ -75,7 +75,7 @@ DSError TRKInitializeDispatcher(void) {
 /**
  * @note Address: 0x800F1DB0
  * @note Size: 0x84
- * @note Match: 96.82%
+ * @note Match: 96.82% (fuzzy)
  *
  * Real logic 100%. CLOSED 2026-09-05: the small-vs-far MaybeDispatchTableSize
  * addressing gap (previously accepted as an unfixable whole-link .sbss-

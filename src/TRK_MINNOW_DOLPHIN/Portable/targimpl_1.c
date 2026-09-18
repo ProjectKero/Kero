@@ -79,7 +79,7 @@ static DSError TRKPPCAccessSPR(void *value, u32 sprRegisterNum, BOOL read) {
 /**
  * @note Address: 0x800F54F4
  * @note Size: 0x21C
- * @note Match: 100.00%
+ * @note Match: 100.00% (fuzzy)
  *
  * Real Dolphin SDK function (ac-decomp's own TRK_MINNOW_DOLPHIN/targimpl.c
  * TRKPPCAccessFPRegister), ported verbatim - was fn_800F54F4 (own extern
