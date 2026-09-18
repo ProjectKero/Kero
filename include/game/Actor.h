@@ -36,6 +36,10 @@
  * reproduced retail's exact register assignment - TRUE 100%, no revert
  * needed. When a struct-typed local vs. a struct-typed PARAMETER
  * produces different codegen, prefer retyping the parameter directly.
+ * When retyping a function to take `Actor *` directly, update every
+ * call site to cast its argument to `(Actor *)` explicitly - never rely
+ * on an implicit `void *` -> `Actor *` conversion (whether via a bare
+ * `(void *)` cast or no cast at all).
  */
 typedef struct Actor {
     void *next;         /* 0x00 - singly-linked actor-list next pointer (a different list than the pool free-list at +0xC) */
