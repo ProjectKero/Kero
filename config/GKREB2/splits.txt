@@ -218,14 +218,8 @@ game/UpdateChampionAimPhase.c:
 game/NopCluster_8000B678.c:
 	.text       start:0x8000B678 end:0x8000B680
 
-game/SetupLevelStateTurn.c:
-	.text       start:0x8000BAFC end:0x8000C508
-
-game/LevelStateUpdate.c:
-	.text       start:0x8000C508 end:0x8000CDA8
-
-game/LevelStateExit.c:
-	.text       start:0x8000CDA8 end:0x8000D050
+game/ChampionLevelState.c:
+	.text       start:0x8000BAFC end:0x8000D050
 
 game/LevelState.c:
 	.text       start:0x8000D284 end:0x8000D4C4
@@ -287,35 +281,14 @@ game/UpdateHoleCompletionMovementState.c:
 game/fn_80018320.c:
 	.text       start:0x80018320 end:0x8001884C
 
-game/UpdateSwingCorridorMovementState.c:
-	.text       start:0x800191D4 end:0x8001A7B8
+game/SwingAndYAxisMovementStates.c:
+	.text       start:0x800191D4 end:0x8001C3B8
 
-game/UpdateSwingRotationMovementState.c:
-	.text       start:0x8001A7B8 end:0x8001AF10
+game/GroundProbeAndHitReactionMovementStates.c:
+	.text       start:0x8001C7C8 end:0x8001FA6C
 
-game/UpdateYWindowMovementState.c:
-	.text       start:0x8001AF10 end:0x8001B718
-
-game/UpdateYBlendMovementState.c:
-	.text       start:0x8001B718 end:0x8001C3B8
-
-game/UpdateGroundLedgeProbeMovementState.c:
-	.text       start:0x8001C7C8 end:0x8001D348
-
-game/UpdateCorridorGroundNormalMovementState.c:
-	.text       start:0x8001D348 end:0x8001E15C
-
-game/UpdateCorridorFallbackSearchMovementState.c:
-	.text       start:0x8001E15C end:0x8001EF20
-
-game/UpdateHitReactionMovementState.c:
-	.text       start:0x8001EF20 end:0x8001FA6C
-
-game/UpdateCorridorFollowMovementState.c:
-	.text       start:0x80020134 end:0x80020874
-
-game/UpdateCorridorFollowVariantMovementState.c:
-	.text       start:0x80020874 end:0x80020F78
+game/UpdateCorridorFollowMovementStates.c:
+	.text       start:0x80020134 end:0x80020F78
 
 game/fn_80021620.c:
 	.text       start:0x80021620 end:0x80021A18
@@ -1151,11 +1124,8 @@ game/DrawAlphaBlendedOffsetQuad.c:
 game/TickChannelApproachValues.c:
 	.text       start:0x8006CB7C end:0x8006CCF0
 
-game/ResetThrowResultLayoutPhase2.c:
-	.text       start:0x8006CE34 end:0x8006D15C
-
-game/ResetThrowResultLayoutPhase1.c:
-	.text       start:0x8006D15C end:0x8006D49C
+game/ResetThrowResultLayoutPhases.c:
+	.text       start:0x8006CE34 end:0x8006D49C
 
 game/ResetActorExtraDataGroup0x38.c:
 	.text       start:0x8006DC00 end:0x8006DC78
@@ -1214,14 +1184,8 @@ game/sweep/sweep_80070E3C.c:
 game/SpawnResultsPodiumActor.c:
 	.text       start:0x80070E44 end:0x80071020
 
-game/ResultsStateUpdate.c:
-	.text       start:0x800710A4 end:0x800712F0
-
-game/ResultsStateExit.c:
-	.text       start:0x800712F0 end:0x8007177C
-
-game/ResultsState.c:
-	.text       start:0x8007177C end:0x80071B94
+game/ResultsStateCluster.c:
+	.text       start:0x800710A4 end:0x80071B94
 
 game/MaybeUpdateGashaponState.c:
 	.text       start:0x80071B94 end:0x80071E98
@@ -1355,14 +1319,8 @@ game/DrawVsSetupWizardItemTrackPanel.c:
 game/MaybeUpdateVsSetupWizard.c:
 	.text       start:0x8007F544 end:0x800810F0
 
-game/UpdateVsWizardCursorWidgetPos.c:
-	.text       start:0x80081414 end:0x8008150C
-
-game/MaybeExitVsSetupState.c:
-	.text       start:0x8008150C end:0x800815F4
-
-game/MaybeInitVsSetupState.c:
-	.text       start:0x800815F4 end:0x80081D48
+game/VsSetupStateCluster.c:
+	.text       start:0x80081414 end:0x80081D48
 
 game/MaybeUpdateSlideshowState.c:
 	.text       start:0x80082AB4 end:0x80082CAC
@@ -1527,14 +1485,8 @@ game/TryClaimFlaggedSlot.c:
 game/fn_80092000.c:
 	.text       start:0x80092000 end:0x80092EF0
 
-game/LevelStateUpdateStrokePlay.c:
-	.text       start:0x80093D60 end:0x800943F0
-
-game/LevelStateExitStrokePlay.c:
-	.text       start:0x800943F0 end:0x800945BC
-
-game/LevelStateStrokePlay.c:
-	.text       start:0x800945BC end:0x80094AD0
+game/StrokePlayLevelState.c:
+	.text       start:0x80093D60 end:0x80094AD0
 
 game/StateByte8029C142Cluster.c:
 	.text       start:0x80094BD0 end:0x80094BFC
@@ -1845,11 +1797,8 @@ game/fn_800ABFE0.c:
 game/DispatchNodeListByKind.c:
 	.text       start:0x800AC024 end:0x800AC1A8
 
-game/DrawChampionActorManagerFrame.c:
-	.text       start:0x800ACD78 end:0x800AD144
-
-game/TickChampionActorManagerFrame.c:
-	.text       start:0x800AD144 end:0x800AD1C4
+game/DrawAndTickChampionActorManagerFrame.c:
+	.text       start:0x800ACD78 end:0x800AD1C4
 
 game/fn_800AD458.c:
 	.text       start:0x800AD458 end:0x800AD6DC
@@ -2008,17 +1957,8 @@ game/TestSphereVsOrientedBoxNode.c:
 game/MaybeTestAabbAgainstFrustum.c:
 	.text       start:0x800B5FF0 end:0x800B60C8
 
-game/TestSegmentVsCapsuleNode.c:
-	.text       start:0x800B66E0 end:0x800B6A0C
-
-game/TestSegmentVsFaceNode.c:
-	.text       start:0x800B6A0C end:0x800B6D94
-
-game/TestPointVsCollisionNode.c:
-	.text       start:0x800B6D94 end:0x800B6FE0
-
-game/fn_800B6FE0.c:
-	.text       start:0x800B6FE0 end:0x800B7328
+game/TestNodeCollisionCluster.c:
+	.text       start:0x800B66E0 end:0x800B7328
 
 game/TestPointInsideConvexFaceRegion.c:
 	.text       start:0x800B76C8 end:0x800B7810

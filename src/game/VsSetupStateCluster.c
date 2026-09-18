@@ -1,15 +1,18 @@
 #include <dolphin/types.h>
+#include "m2c_macros.h"
 #include "game/ActorManager.h"
+#include "game/MaybeExitVsSetupState.h"
+#include "game/MaybeReleaseObjectPoolNodes.h"
+#include "game/MaybeResetActorManager.h"
+#include "game/GameHeap.h"
 #include <dolphin/mtx.h>
 #include <string.h>
 #include "game/GameState.h"
 #include "game/SaveSlotState.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/BuildRotationMatrices.h"
-#include "game/GameHeap.h"
 #include "game/GetMessageTexCacheSlot.h"
 #include "game/InitObjectPoolNodes.h"
-#include "game/MaybeResetActorManager.h"
 #include "game/Message.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/fn_800AD458.h"
@@ -17,14 +20,29 @@
 #include "game/ConfigurePadRepeatState.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/game.h"
-#include "m2c_macros.h"
 #include "game/fn_80063B10.h"
 
+
+extern const f32 lbl_8029E490;
+extern const f32 lbl_8029E4A0;
+extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
+#include "game/LevelTransitionParams.h"
 extern s8 g_frameTimeNeedsReset;
-extern s32 lbl_8029C100; /* the wizard record global, see game/VsSetupState.c's own extern comment */
+/* lbl_8029C100 is a real 8-byte blob (u8[0x8], see
+ * game/OSInternalStateGap1a.c's own definition) with a real cross-TU type
+ * mismatch from separate compilation: MaybeInitVsSetupState (this file's
+ * own sole real write site) and game/VsSetupState.c both view it as the
+ * s32 "wizard record global" (see that file's own extern comment), while
+ * MaybeExitVsSetupState views it as its own "VS-Setup state's own private
+ * blob pointer" (only the pointer word confirmed used there). MWCC
+ * refuses a block-scope extern that redeclares a visible file-scope one
+ * with a different type (a hard error, not a warning), so this fusion
+ * keeps NEITHER declaration at file scope here - each function declares
+ * its own function-local extern with its own real type (same fix class
+ * as this project's DebugMarkerEventUtils.c fusion). */
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
-extern u8 g_stateAssetTable[0xD0];  /* .data, see game/PicwickState.c's own extern comment */
+extern u8 g_stateAssetTable[0xD0]; /* .data, see game/PicwickState.c's own extern comment */
 
 /* Real per-VS-setup-wizard UI resource table (.rodata, confirmed size
  * 0x170 via symbols.txt). Same shared-table convention as the sibling
@@ -63,6 +81,144 @@ extern f32 lbl_8029E4D4; /* 0.5 */
 extern f32 lbl_8029E4D8; /* -1.4 */
 extern f32 lbl_8029E4DC; /* 0.00078125 */
 extern f32 lbl_8029E4E0; /* 0.015625 */
+
+/**
+ * @note Address: 0x80081414
+ * @note Size: 0xF8
+ * @note Match: 60/62 words (96.77%)
+ *
+ * Refreshes the GET READY screen's current cursor-highlight widget
+ * position within a VS setup wizard record (see
+ * game/MaybeUpdateVsSetupWizard.c's own struct-layout notes - `wizard`
+ * is the same shared per-wizard record, field +0x38 the sub-state byte).
+ * Only sub-states 1 and 2 (the 2 GET READY list layouts) compute a new
+ * highlight rect at +0x1BA8/+0x1BAC/+0x1BB8/+0x1BBC (x/w/y/h); any other
+ * state value is a no-op. State 2's row/column split (`% 5`, `/ 5`) is a
+ * real compiler-generated signed-divide-by-5 idiom, not hand-written
+ * shift/mask.
+ *
+ * Instruction-for-instruction identical to retail (62/62). Residual: 2
+ * words referencing the u8->f32 conversion's MWCC-synthesized magic
+ * double (lbl_8029E458) - not expressible as a source-level literal,
+ * same accepted class as game/FloatSplitUtil.c's own comment.
+ */
+void UpdateVsWizardCursorWidgetPos(void *wizard) {
+    s32 state = M2C_FIELD(wizard, u8 *, 0x38);
+
+    switch (state) {
+    case 1:
+        M2C_FIELD(wizard, f32 *, 0x1BA8) = (f32) (M2C_FIELD(wizard, u8 *, 0x39) * 0x3D + 0x14A);
+        M2C_FIELD(wizard, f32 *, 0x1BAC) = lbl_8029E4A0;
+        M2C_FIELD(wizard, f32 *, 0x1BB8) = lbl_8029E490;
+        M2C_FIELD(wizard, f32 *, 0x1BBC) = lbl_8029E4A0;
+        return;
+    case 2:
+        M2C_FIELD(wizard, f32 *, 0x1BA8) = (f32) ((M2C_FIELD(wizard, u8 *, 0x3A) % 5) * 0x69 + 0x82);
+        M2C_FIELD(wizard, f32 *, 0x1BAC) = lbl_8029E4A0;
+        M2C_FIELD(wizard, f32 *, 0x1BB8) = (f32) ((M2C_FIELD(wizard, u8 *, 0x3A) / 5) * 0x28 + 0xFA);
+        M2C_FIELD(wizard, f32 *, 0x1BBC) = lbl_8029E4A0;
+        return;
+    }
+}
+
+/**
+ * @note Address: 0x8008150C
+ * @note Size: 0xE8
+ * @note Match: 95.69%
+ *
+ * GAME_STATE_VS_SETUP (13)'s real exit handler - see game/GameStates.c's
+ * own dispatch table.
+ *
+ * For each of g_levelTransitionParams' own 4 stride-0x24 per-player
+ * records (real absolute offsets 6/0x2a/0x4e/0x72, i.e. base+6+i*0x24),
+ * unconditionally copies that player's own +1..+5 sub-fields into
+ * g_currentSaveSlot's own real "recently used key cache" (+6/+7/+8, see
+ * include/game/SaveSlotState.h) and the first 5 bytes of its real
+ * "per-category Shop item-collection counters" (+0x19..+0x1d of the
+ * +0x19..+0x22 block) - since these destination fields are never
+ * re-based per iteration, only the LAST (4th) player's copy actually
+ * survives in the save slot; real intent (why iterate all 4 just to
+ * keep the last) not independently confirmed from this function alone.
+ *
+ * NonMatching, 12/59 real word diffs remaining (down from an original
+ * 60/88 - see git history for the full investigation). An earlier pass's
+ * doc comment here had the primary residual completely backwards: retail
+ * does NOT fully unroll this function - ground-truth disasm shows a real
+ * `li r0,0x2; mtctr r0; ...; bdnz` 2-iteration counted loop, with each
+ * iteration body covering 2 of the 4 player copies (a `player` pointer
+ * that starts at `g_levelTransitionParams+4` and advances by 0x48 =
+ * 2*0x24 per iteration). Rewriting the source as a genuine `for (i=0;
+ * i<2; i++)` loop with 2 unrolled per-iteration copies (matching that
+ * exact shape) closed the loop-vs-unroll structural mismatch outright
+ * (61/88 -> 12/59) - this project's usual "MWCC auto-unrolls a real
+ * source loop" class, not the opposite direction as previously claimed.
+ *
+ * The remaining 12/59 gap is a genuine register-tiebreak, permuter-
+ * confirmed: retail keeps the per-iteration "+1" field value in r4 and
+ * the hoisted `zero` constant in r3, this compile has them swapped
+ * (r3/r4 reversed) despite identical instruction order/count/values,
+ * plus a 1-instruction `mtctr` scheduling-position difference. Tried by
+ * hand: declaration-order permutations of `player`/`slot`/`zero`/`i`
+ * (one ordering closed a separate `g_currentSaveSlot`-load-position gap,
+ * 14->12 diffs; found via permuter, re-verified TRUE against the real
+ * project build - see git history), a named `zero` local (no effect
+ * either way vs the bare literal), and a named temp for the "+1" value
+ * (no effect). Then ran decomp-permuter for real: ~77,000 iterations
+ * total across 2 rounds (43,116 from the original 61/88 base, reseeded
+ * from the 12/59 improvement it found, then 33,686 more) with
+ * `-j 18 --best-only --stop-on-zero` - plateaued firmly at the same
+ * score with zero further improvement in the 2nd round. Genuinely
+ * appears unreachable from this exact C shape without a more invasive
+ * structural lever (e.g. the shared-pointer-helper-function trick that
+ * has closed wholesale register swaps elsewhere in this project).
+ *
+ * Then: ClearPadSlotFlags(1), MaybeReleaseObjectPoolNodes(g_actorManager,
+ * state+0x1ce4), MaybeResetActorManager(g_actorManager), GameHeapFree(state),
+ * state = NULL - the identical teardown sequence game/MaybeExitGashaponState.c
+ * already established (this state's own object-pool-chain offset is
+ * +0x1ce4 here vs Gashapon's +0x400 - a real, much larger state blob).
+ */
+void MaybeExitVsSetupState(void) {
+    /* Real cross-TU type mismatch (see this file's own top comment on
+     * lbl_8029C100): this function's own retail TU views the global as
+     * a pointer, not the s32 the rest of this cluster uses - kept
+     * function-local rather than mismatching the file-scope type. */
+    extern void *lbl_8029C100; /* the VS-Setup state's own private blob pointer, size 0x8 per symbols.txt (only the pointer word confirmed used here) - sibling of game/MaybeExitGashaponState.c's own lbl_8029C0E0 */
+    u8 *slot;
+    u8 *player = (u8 *) &g_levelTransitionParams + 4;
+    u8 zero;
+    s32 i;
+
+    zero = 0;
+    for (i = 0; i < 2; i++) {
+        slot = (u8 *) g_currentSaveSlot;
+        slot[0x19] = player[0x3];
+        slot[0x1a] = player[0x4];
+        slot[0x1b] = player[0x5];
+        slot[0x1c] = player[0x6];
+        slot[0x1d] = player[0x7];
+        slot[6] = player[0x2] + 1;
+        slot[7] = zero;
+        slot[8] = zero;
+
+        slot[0x19] = player[0x27];
+        slot[0x1a] = player[0x28];
+        slot[0x1b] = player[0x29];
+        slot[0x1c] = player[0x2a];
+        slot[0x1d] = player[0x2b];
+        slot[6] = player[0x26] + 1;
+        slot[7] = zero;
+        slot[8] = zero;
+
+        player += 0x48;
+    }
+
+    ClearPadSlotFlags(1);
+    MaybeReleaseObjectPoolNodes(g_actorManager, (u8 *) lbl_8029C100 + 0x1ce4);
+    MaybeResetActorManager(g_actorManager);
+    GameHeapFree(lbl_8029C100);
+    lbl_8029C100 = NULL;
+}
 
 /* Still-unclaimed sibling function living in the same auto blob as this
  * one - real confirmed 5-arg signature and 3 real call sites (each
@@ -193,6 +349,12 @@ extern f32 lbl_8029E4E0; /* 0.015625 */
  * together, or a permuter run scoped to just this block.
  */
 void MaybeInitVsSetupState(void) {
+    /* Real cross-TU type mismatch (see this file's own top comment on
+     * lbl_8029C100): this function's own retail TU views the global as
+     * s32, the same "wizard record global" game/VsSetupState.c uses -
+     * kept function-local rather than mismatching MaybeExitVsSetupState's
+     * own void * view in the same fused file. */
+    extern s32 lbl_8029C100; /* the wizard record global, see game/VsSetupState.c's own extern comment */
     u8 *table = lbl_8014A740;
     void *saveSlot = g_currentSaveSlot;
     ActorManager *actorManager = g_actorManager;
