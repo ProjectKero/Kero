@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
+#include "game/Actor.h"
 
 extern const f32 lbl_8029D010;
 extern const f32 lbl_8029D014;
@@ -33,7 +34,7 @@ extern void MaybeReleasePoolNode(s32 allocCtx, void **nodeRef, void *pool);
  */
 void fn_8002F588(void *arg0) {
     f32 value2;
-    void *record = *(void **)((u8 *)arg0 + 0x74);
+    void *record = ((Actor *) arg0)->extraData;
     f32 value = lbl_8029D010;
 
     *((s8 *)record + 5) = 0;
@@ -62,13 +63,13 @@ void fn_8002F588(void *arg0) {
  * own pool, passing its `+0x48` allocator context.
  */
 void MaybeReleaseActorPoolNode(void **nodeRef) {
-    void *actor = *nodeRef;
+    Actor *actor = *(Actor **) nodeRef;
 
-    if (*(s8 *) ((u8 *) actor + 0x16) == 0xC) {
-        *(u32 *) ((u8 *) actor + 0x10) &= 0xFBFFFFFF;
+    if ((s8) actor->type == 0xC) {
+        actor->flags &= 0xFBFFFFFF;
     } else {
-        *(s32 *) ((u8 *) actor + 0x74) = 0;
-        *(u32 *) ((u8 *) actor + 0x10) &= 0x7BFFFFFF;
+        actor->extraData = NULL;
+        actor->flags &= 0x7BFFFFFF;
     }
 
     MaybeReleasePoolNode((s32) g_actorManager->actorPool, nodeRef, g_actorManager);
