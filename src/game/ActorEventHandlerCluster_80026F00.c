@@ -245,7 +245,7 @@ void OpForwardValueToDestField0x10_10(ActorEventRecord *dest, void *stackRaw) {
  * Reads the message-channel history byte at *lbl_8029C0A8 into
  * dest->result. Reached only through g_actorEventOpcodeTable.
  */
-void MaybeForwardMessageChannelByte(ActorEventRecord *dest, void *stack) {
+void OpForwardMessageChannelByte(ActorEventRecord *dest, void *stack) {
     dest->result = *lbl_8029C0A8;
 }
 

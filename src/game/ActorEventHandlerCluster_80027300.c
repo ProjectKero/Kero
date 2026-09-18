@@ -20,7 +20,7 @@ extern u8 lbl_8016902C[];
  * Event-forwarder into dest->result: true if the message-channel
  * state byte at *lbl_8029C0A8 equals 9, matching the same global
  * read/written by game/ActorEventHandlerCluster_80026F00.c's
- * MaybeForwardMessageChannelByte/MaybeShiftMessageChannelHistory
+ * OpForwardMessageChannelByte/MaybeShiftMessageChannelHistory
  * siblings. Reached only through g_actorEventOpcodeTable.
  */
 void OpForwardMessageChannelIsNine(ActorEventRecord *dest, void *stack) {

@@ -78,7 +78,7 @@ void MaybeGetGrowStateProgressComplete(ActorEventRecord *record, void *stack) {
  * If `g_fadeState`'s active flag came back exactly 1, also sets bit 0
  * of its own `unk3` byte. True 100%.
  */
-void MaybeInitSecondGrowState(ActorEventRecord *record, void *stack) {
+void OpInitSecondGrowState(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     g_screenFadeOverlay.kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;

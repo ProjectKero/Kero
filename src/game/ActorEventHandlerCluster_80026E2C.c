@@ -18,7 +18,7 @@ extern void *lbl_8029C0D8;
  * cluster) equals 4, instead reads its extra-data buffer's (+0x74)
  * own +0x78 u16 field.
  */
-void MaybeForwardConditionalExtraDataField0x78(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardConditionalExtraDataField0x78(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     void *actor = (void *) stack[-1];
 

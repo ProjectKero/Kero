@@ -55,7 +55,7 @@ void OpForwardActorField0x17(ActorEventRecord *dest, void *stackRaw) {
  * immediately following it): byte-identical shape, offset +0x16
  * instead of +0x17 - the same actor-adjacent state byte tested by
  * game/ActorEventHandlerCluster_80026E2C.c's
- * MaybeForwardConditionalExtraDataField0x78.
+ * OpForwardConditionalExtraDataField0x78.
  */
 void MaybeForwardActorField0x16(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;

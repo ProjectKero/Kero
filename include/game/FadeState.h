@@ -70,7 +70,7 @@
  *  - unk1: zeroed by InitSmoothedRumbleValue as part of its generic front-field
  *    reset; separately overwritten to a literal 1 by fn_8013F710 right
  *    after, at both of fn_8013F710's confirmed call sites
- *    (game/ActorEventHandlerCluster_80029FFC.c's MaybeInitSecondGrowState,
+ *    (game/ActorEventHandlerCluster_80029FFC.c's OpInitSecondGrowState,
  *    game/MaybeUpdateCourseSelectTransitionOut.c). No confirmed READ site
  *    anywhere - real purpose (beyond "gets set to 1 sometimes") unconfirmed.
  *    Deliberately NOT named `easingType` - ScreenFadeOverlay's own

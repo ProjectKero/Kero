@@ -41,7 +41,7 @@
 #include "game/MaybeDispatchOneArgByFlag1.h"
 #include "game/MaybeForwardActorExtraDataAngle0x14FromDegrees.h"
 #include "game/MaybeForwardActorManagerFieldValueAndVec3_1.h"
-#include "game/MaybeForwardIndirectFieldTwoValuesAndFloat1.h"
+#include "game/OpForwardIndirectFieldTwoValuesAndFloat1.h"
 #include "game/MaybeForwardIntFloatPair1.h"
 #include "game/OpForwardResolvedOffsetToHelper0x10.h"
 #include "game/MaybeForwardTableIndexedPointerAndTwoValues1.h"
@@ -50,7 +50,7 @@
 #include "game/MaybeForwardTwoValuesOffsetAndVec3WithResult1.h"
 #include "game/MaybeGetGrowStateProgressComplete.h"
 #include "game/MaybeInitOwnerHandleAndForwardResolvedOffset.h"
-#include "game/MaybeInitSecondGrowState.h"
+#include "game/OpInitSecondGrowState.h"
 #include "game/MaybeRotateAndNormalizeBaseVectorsAndSetFlag1.h"
 #include "game/MaybeRotateAndSetActorExtraDataOrientationFields.h"
 #include "game/OpSetActorExtraDataOrientationVectorFields.h"
@@ -246,7 +246,7 @@ extern void OpForwardAspectRatio(ActorEventRecord *record, void *stack);
 extern void OpForwardClearActorFlag0xC0Field0x16(ActorEventRecord *record, void *stack);
 extern void MaybeForwardConditionalCall1(ActorEventRecord *record, void *stack);
 extern void MaybeForwardConditionalCall2(ActorEventRecord *record, void *stack);
-extern void MaybeForwardConditionalExtraDataField0x78(ActorEventRecord *record, void *stack);
+extern void OpForwardConditionalExtraDataField0x78(ActorEventRecord *record, void *stack);
 extern void OpForwardConfigureRenderSlot(ActorEventRecord *record, void *stack);
 extern void OpForwardCounterByte0x141(ActorEventRecord *record, void *stack);
 extern void MaybeForwardCurrentPlayerIndex(ActorEventRecord *record, void *stack);
@@ -283,7 +283,7 @@ extern void MaybeForwardLevelDataParams2(ActorEventRecord *record, void *stack);
 extern void OpForwardLevelDataParams3(ActorEventRecord *record, void *stack);
 extern void MaybeForwardLevelTransitionFields0x94(ActorEventRecord *record, void *stack);
 extern void MaybeForwardLevelTransitionFlagBits0x96(ActorEventRecord *record, void *stack);
-extern void MaybeForwardMessageChannelByte(ActorEventRecord *record, void *stack);
+extern void OpForwardMessageChannelByte(ActorEventRecord *record, void *stack);
 extern void OpForwardMessageChannelIsNine(ActorEventRecord *record, void *stack);
 extern void MaybeForwardOneValue2(ActorEventRecord *record, void *stack);
 extern void MaybeForwardParams3_1(ActorEventRecord *record, void *stack);
@@ -940,7 +940,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardTwoValues31, /* 396 */
     OpForwardFourValues3, /* 397 */
     OpForwardTwoValues32, /* 398 */
-    MaybeForwardIndirectFieldTwoValuesAndFloat1, /* 399 */
+    OpForwardIndirectFieldTwoValuesAndFloat1, /* 399 */
     OpSetTaskAngleField0x78AndCallbackField0x14, /* 400 */
     OpApplyAxisAngleRotationToTaskSlots, /* 401 */
     OpForwardPtrFloat1, /* 402 */
@@ -963,7 +963,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     MaybeForwardSpawnParams8, /* 419 */
     OpForwardValueToDestField0x10_18, /* 420 */
     OpReadTableField, /* 421 */
-    MaybeForwardConditionalExtraDataField0x78, /* 422 */
+    OpForwardConditionalExtraDataField0x78, /* 422 */
     OpSetActorExtraDataFlagBit0x40000000, /* 423 */
     MaybeForwardGlobalThreeValues2, /* 424 */
     OpForwardGlobalThreeValues1, /* 425 */
@@ -981,7 +981,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardFourValues1, /* 437 */
     OpForwardActorInitValueWithResolvedOffsetAlt, /* 438 */
     OpForwardActorInitValueWithResolvedOffset, /* 439 */
-    MaybeInitSecondGrowState, /* 440 */
+    OpInitSecondGrowState, /* 440 */
     OpSetActorManagerRotationFromEulerAngles, /* 441 */
     OpOrActorExtraDataFlagBits, /* 442 */
     OpAndcActorExtraDataFlagBits, /* 443 */
@@ -1036,7 +1036,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardMessageChannelIsNine, /* 492 */
     MaybeSetLevelDataFloatField0x8600, /* 493 */
     OpForwardTwoValues35, /* 494 */
-    MaybeForwardMessageChannelByte, /* 495 */
+    OpForwardMessageChannelByte, /* 495 */
     OpRequestEndingTransition, /* 496 */
     SetResultToGameStateIndex, /* 497 */
     OpForwardEndingStateByte, /* 498 */

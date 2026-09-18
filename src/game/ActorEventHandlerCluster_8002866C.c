@@ -340,7 +340,7 @@ void OpForwardPtrTwoValues1(ActorEventRecord *dest, void *stackRaw) {
  * `stack[-3]`, `stack[-2]` and `stack[-1]` (as a float) straight through
  * to fn_80030964.
  */
-void MaybeForwardIndirectFieldTwoValuesAndFloat1(ActorEventRecord *record, void *stack) {
+void OpForwardIndirectFieldTwoValuesAndFloat1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     void *base = (void *) argStack[-4];
 
