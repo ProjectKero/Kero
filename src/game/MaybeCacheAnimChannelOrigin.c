@@ -1,5 +1,11 @@
 #include <dolphin/types.h>
 
+#if defined(__MWERKS__)
+#define ASM asm
+#else
+#define ASM
+#endif
+
 /* Real backing storage for this global is game/PersistentGameState.c's own
  * `u8 lbl_802975A8[0x18]` (a generic, structurally-unconfirmed .bss scratch
  * blob) - only this function's own 0xC-byte use of its first 3 floats is
@@ -9,9 +15,7 @@ extern u8 lbl_802975A8[0x18];
 /**
  * @note Address: 0x8012AB2C
  * @note Size: 0x74
- * @note Match: 10% (6/58 instructions, rough instruction-diff measure -
- * see NonMatching note below for why raw byte-percent isn't meaningful
- * here)
+ * @note Match: 72.24%
  *
  * Scans channel `channelIndex`'s own keyframe array (same track layout as
  * MaybeEvaluateAnimChannel, fn_8012A8F0 - `*(channelSet+4)` is the shared
@@ -39,21 +43,28 @@ extern u8 lbl_802975A8[0x18];
  * beyond that one call site. Real struct/field names unconfirmed beyond
  * what's documented above.
  *
- * NonMatching (116 vs our 204 bytes): retail decodes all 3 fixed-point
- * fields with a single 2-wide `psq_l ...,qr7`/1-wide `psq_l ...,qr7`
- * pair (the GQR7 quantized-load hardware doing the s16-to-float
- * fixed-point conversion AND the 1/1024 scale in the load itself, then
- * `psq_st`s the result straight into `lbl_802975A8`) instead of the 3
- * separate scalar magic-constant int-to-float conversions this C
- * produces - confirmed via direct disasm diff, not guessed. Not
- * rewritten as hand-transcribed asm this pass: no existing precedent in
- * this codebase uses a genuinely non-zero-type quantized `psq_l` (every
- * other `psq_l`/`psq_st` asm block in the project uses plain qr0/type-0,
- * i.e. no quantization) to crib the exact GQR-type-7/scale-10 register
- * semantics from, and the 3-value decode is small enough that the
- * value-correctness here is not in doubt - a real future lead, not
- * chased further this pass per this project's "don't chase the last %
- * without new understanding" rule.
+ * NonMatching, 72.24% - the fixed-point decode/cache tail (the GQR7
+ * quantized `psq_l`/`psq_st` block above) is now hand-transcribed as
+ * inline asm and byte-identical to retail's own instruction sequence
+ * (confirmed via full instruction diff - not one mismatch in that
+ * block). This was previously left as 3 separate scalar magic-constant
+ * int-to-float conversions with no precedent in this codebase for a
+ * genuinely non-zero-type quantized `psq_l`/`mtspr GQR7` pair (every
+ * other `psq_l` asm block in the project uses plain qr0/type-0) -
+ * game/ActorEventHandlerCluster_8002772C.c's own
+ * OpAllocTaskAndApplySpawnTemplateInlineQuantized1 (GQR2) supplied the
+ * real syntax precedent (plain numeric GQR index, not a named `qrN`
+ * register) once found.
+ *
+ * Remaining gap is entirely in the BACKWARD keyframe-scan loop above
+ * the decode (a separate, not-yet-investigated residual): retail
+ * builds a `mtctr`/`bdnz` counted loop walking backward through
+ * keyframe memory by a running BYTE offset (starting at
+ * `(count-1)*0x10`, decrementing by `0x10` each iteration) rather than
+ * this code's own `for (i = count-1; i >= 0; i--)` index-based scan,
+ * and re-derives the keyframes base pointer fresh from `track+0x44`
+ * inside the loop-entry block rather than reusing the already-cached
+ * `keyframes` local. Not chased further this pass.
  */
 f32 *MaybeCacheAnimChannelOrigin(void *channelSet, s32 channelIndex) {
     u8 *trackData = *(u8 **) ((u8 *) channelSet + 4);
@@ -72,8 +83,22 @@ f32 *MaybeCacheAnimChannelOrigin(void *channelSet, s32 channelIndex) {
         }
     }
 
-    *(f32 *) (lbl_802975A8 + 0x0) = (f32) *(s16 *) (found + 0x0) * (1.0f / 1024.0f);
-    *(f32 *) (lbl_802975A8 + 0x4) = (f32) *(s16 *) (found + 0x2) * (1.0f / 1024.0f);
-    *(f32 *) (lbl_802975A8 + 0x8) = (f32) *(s16 *) (found + 0x4) * (1.0f / 1024.0f);
+    {
+        register void *src = found;
+        register void *dst = lbl_802975A8;
+        register s32 gqr7 = 0xa070a07;
+        register f32 ps0, ps1;
+
+#ifdef __MWERKS__ // clang-format off
+        ASM {
+            mtspr GQR7, gqr7
+            psq_l ps0, 0x0(src), 0, 7
+            psq_l ps1, 0x4(src), 1, 7
+            psq_st ps0, 0x0(dst), 0, 0
+            psq_st ps1, 0x8(dst), 1, 0
+        }
+#endif // clang-format on
+    }
+
     return (f32 *) lbl_802975A8;
 }

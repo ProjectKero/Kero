@@ -169,6 +169,26 @@ the first 4 as a float) before judging a double-sized hit.
 
 ## Structural levers
 
+- **A quantized (non-zero GQR type) `psq_l`/`psq_st` pair for an s16
+  fixed-point decode is hand-transcribable, same as any other `ps_*`
+  asm block - don't assume "no precedent" means "not worth trying."**
+  Every early example in this project used a plain `qr0` (type 0, no
+  quantization/scale) load/store, which can make a genuinely
+  quantized one (e.g. GQR7 configured for signed-16-bit, scale 10 -
+  the hardware doing an integer fixed-point decode AND the 2^-N scale
+  in the load itself) look unprecedented. It isn't: the syntax is
+  identical, just with a real non-zero GQR index as the last operand
+  (`psq_l fD, offset(rA), WD, 7` - a plain numeric literal, NOT a named
+  `qr7` register, confirmed via `game/ActorEventHandlerCluster_8002772C.c`'s
+  own landed GQR2 example, `OpAllocTaskAndApplySpawnTemplateInlineQuantized1`).
+  Set the real GQR value via `mtspr GQRn, <register holding the exact
+  retail immediate>` first (register-local pattern: `register s32 gqrN =
+  0x0A070A07;` matching the exact value from disasm). Confirmed via
+  `game/MaybeCacheAnimChannelOrigin.c` (GQR7/type-7/scale-10, previously
+  3 separate scalar magic-constant int-to-float conversions replaced
+  with the real 2-wide+1-wide `psq_l`/`psq_st` pair) - closed that
+  specific tail block to byte-for-byte identical with zero remaining
+  diffs in it.
 - **Before reaching for `offsetof` at all: check whether the gap is
   actually a MISSED NESTED TYPE, not a codegen tie-break.** If closing
   a residual would require `offsetof(TypeA, fieldB) - fixedConst`
