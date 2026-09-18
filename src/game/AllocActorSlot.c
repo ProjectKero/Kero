@@ -49,7 +49,7 @@ extern f32 kZero;
  * best score never left the base; reconfirms this is a genuine
  * plateau.
  */
-void *AllocActorSlot(void *pool) {
+Actor *AllocActorSlot(void *pool) {
     u8 *p = (u8 *) pool;
     Actor *slot = NULL;
     Actor *freed = *(Actor **) (p + 0xC);

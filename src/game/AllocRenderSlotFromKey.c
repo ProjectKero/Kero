@@ -91,7 +91,7 @@ void *AllocRenderSlotFromKey(void *a, s32 key) {
         }
     }
 
-    actor = (Actor *) AllocActorSlot(mgr->actorPool);
+    actor = AllocActorSlot(mgr->actorPool);
     *(RawWords3 *) &actor->vecAX = vecA;
     *(RawWords3 *) &actor->vecBX = vecB;
     actor->param2 = 0;

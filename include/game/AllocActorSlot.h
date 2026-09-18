@@ -2,7 +2,8 @@
 #define _GAME_ALLOCACTORSLOT
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void *AllocActorSlot(void *pool);
+Actor *AllocActorSlot(void *pool);
 
 #endif

@@ -73,7 +73,7 @@ Actor *AllocActor(s32 type, s32 initData, s32 param2) {
         break;
     }
 
-    actor = (Actor *) AllocActorSlot(g_actorManager->actorPool);
+    actor = AllocActorSlot(g_actorManager->actorPool);
     if (actor == NULL) {
         return NULL;
     }
