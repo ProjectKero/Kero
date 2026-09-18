@@ -74,16 +74,13 @@ void DrawColoredQuadOffset(TexturedRect *rect, s16 depth, u32 color, s32 dx, s32
  *
  * First-time decompile (m2c + hand-disasm, no confirmed real caller found
  * project-wide yet). DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16,
- * no color) but with the position shifted by (dx,dy) AND the u texture
- * coordinate independently shifted by du - v is left untouched. Confirmed
- * via direct disasm: only u0/u1 (not v0/v1) get the 3rd offset added. Same
- * stack-copy-then-mutate idiom as this file's siblings.
+ * no color) with the position shifted by (dx,dy) and u independently
+ * shifted by du - v left untouched. Same stack-copy-then-mutate idiom as
+ * this file's siblings.
  *
- * NonMatching, 29 raw byte diffs (raw_bytes_match, fuzzy 96.7%) - real
- * logic/field-offsets/call-order 100% confirmed, entirely in the FIFO-
- * write vertex-emission tail. Same register-numbering tie-break as
- * DrawQuadOffsetX (see that function's own comment for the full writeup);
- * not chased further.
+ * NonMatching, 27 raw byte diffs (fuzzy 97.2%) - same FIFO-write
+ * register-numbering tie-break as DrawQuadOffsetX (see that function's
+ * own comment for the full writeup); not chased further.
  */
 void DrawQuadOffsetXYU(TexturedRect *rect, s16 depth, s32 dx, s32 dy, s32 du) {
     TexturedRect r = *rect;
@@ -117,14 +114,14 @@ void DrawQuadOffsetXYU(TexturedRect *rect, s16 depth, s32 dx, s32 dy, s32 du) {
  *
  * DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16, no color), with
  * the whole rect's position shifted by (dx,dy) - u/v untouched. Real
- * 4-argument (rect, depth, dx, dy) shape confirmed both via direct disasm
- * and its one real call site (game/SoundOptionsMenuDraw.c's controller-
- * type icon-decoration loop, passing a real per-icon (x,y) position
- * table). Same stack-copy-then-mutate idiom as this file's siblings.
+ * 4-argument shape confirmed via its one real call site
+ * (game/SoundOptionsMenuDraw.c's controller-type icon-decoration loop,
+ * passing a real per-icon (x,y) position table). Same stack-copy-then-
+ * mutate idiom as this file's siblings.
  *
- * NonMatching, 29 raw byte diffs (raw_bytes_match, fuzzy 96.4%) - same
- * FIFO-write register-numbering tie-break as DrawQuadOffsetX (see that
- * function's own comment); not chased further.
+ * NonMatching, 27 raw byte diffs (fuzzy 96.9%) - same FIFO-write
+ * register-numbering tie-break as DrawQuadOffsetX (see that function's
+ * own comment); not chased further.
  */
 void DrawQuadOffsetXY(TexturedRect *rect, s16 depth, s32 dx, s32 dy) {
     TexturedRect r = *rect;
@@ -155,21 +152,15 @@ void DrawQuadOffsetXY(TexturedRect *rect, s16 depth, s32 dx, s32 dy) {
  * @note Match: 97%
  *
  * DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16, no color), with
- * only the rect's y0/y1 shifted by dy - x/u/v untouched. Real 3-argument
- * (rect, depth, dy) shape confirmed via direct disasm AND both of its
- * real callers (game/HubTransitionUpdate.c's main-menu icon row picker,
- * which was previously mis-declared as a 3rd "texOffsetY" argument - it's
- * really a Y POSITION offset, confirmed by disasm showing it added onto
- * y0/y1 alongside the position writes, nowhere near the u/v writes;
- * game/SoundOptionsMenuDraw.c's row-highlight-box loop, which was
- * previously mis-declared with a bogus, unused 4th "selectMask" argument -
- * the real function only ever reads 3 registers, confirmed by direct
- * disasm showing no 4th-argument register read anywhere in its body).
- * Same stack-copy-then-mutate idiom as this file's siblings.
+ * only the rect's y0/y1 shifted by dy (a Y POSITION offset) - x/u/v
+ * untouched. Real 3-argument shape confirmed via both real callers
+ * (game/HubTransitionUpdate.c's main-menu icon row picker;
+ * game/SoundOptionsMenuDraw.c's row-highlight-box loop). Same
+ * stack-copy-then-mutate idiom as this file's siblings.
  *
- * NonMatching, 29 raw byte diffs (raw_bytes_match, fuzzy 96.1%) - same
- * FIFO-write register-numbering tie-break as DrawQuadOffsetX (see that
- * function's own comment); not chased further.
+ * NonMatching, 27 raw byte diffs (fuzzy 96.6%) - same FIFO-write
+ * register-numbering tie-break as DrawQuadOffsetX (see that function's
+ * own comment); not chased further.
  */
 void DrawQuadOffsetY(TexturedRect *rect, s16 depth, s32 dy) {
     TexturedRect r = *rect;
@@ -199,14 +190,12 @@ void DrawQuadOffsetY(TexturedRect *rect, s16 depth, s32 dy) {
  *
  * DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16, no color), with
  * x0/x1 shifted by dx AND u0/u1 independently shifted by du - y/v
- * untouched. Confirmed via direct disasm (mirrors DrawQuadOffsetXYU's
- * u-only-not-v pattern, but on the x/u axis instead of x,y/u). No
- * confirmed real caller found project-wide yet. Same stack-copy-then-
- * mutate idiom as this file's siblings.
+ * untouched. No confirmed real caller found project-wide yet. Same
+ * stack-copy-then-mutate idiom as this file's siblings.
  *
- * NonMatching, 29 raw byte diffs (raw_bytes_match, fuzzy 96.4%) - same
- * FIFO-write register-numbering tie-break as DrawQuadOffsetX (see that
- * function's own comment); not chased further.
+ * NonMatching, 27 raw byte diffs (fuzzy 96.9%) - same FIFO-write
+ * register-numbering tie-break as DrawQuadOffsetX (see that function's
+ * own comment); not chased further.
  */
 void DrawQuadOffsetXU(TexturedRect *rect, s16 depth, s32 dx, s32 du) {
     TexturedRect r = *rect;
@@ -237,35 +226,20 @@ void DrawQuadOffsetXU(TexturedRect *rect, s16 depth, s32 dx, s32 du) {
  * @note Match: 97%
  *
  * DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16, no color), with
- * only x0/x1 shifted by dx - y/u/v untouched. Real 3-argument
- * (rect, depth, dx) shape confirmed via direct disasm AND its 11 real call
- * sites project-wide (game/SoundOptionsMenuDraw.c), all of which were
- * previously declared with a bogus, unused 4th "selectMask" argument -
- * same dead-register class as DrawQuadOffsetY's own SoundOptionsMenuDraw.c
- * callers, confirmed by direct disasm showing no 4th-argument register
- * read anywhere in this function's body. Same stack-copy-then-mutate
- * idiom as this file's siblings.
+ * only x0/x1 shifted by dx - y/u/v untouched. Same stack-copy-then-mutate
+ * idiom as this file's siblings; same dead-register class as
+ * DrawQuadOffsetY's own SoundOptionsMenuDraw.c callers.
  *
- * NonMatching, 29 raw byte diffs (raw_bytes_match, fuzzy 96.1%) - real
- * logic/field-offsets/call-order 100% confirmed, entirely in the FIFO-
- * write vertex-emission tail: retail and our compile pre-fetch the same 8
- * halfwords (x0',y0',x1',y1',u0,v0,u1,v1) into temp registers in the same
- * order before writing them out, but MWCC's -O4 allocator assigns them
- * different specific register numbers each time (values/order/instruction
- * count identical, only WHICH register holds each value differs) - a pure
- * register-numbering tie-break, the same class documented extensively
- * elsewhere in this project (see kero_state_transition_register_swap and
- * kero_gxbegin_and_indexed_load_permuter_wins memory). Tried swapping the
- * x1/x0 increment order (made it worse, 33 diffs). UPDATED 2026-09-04: ran
- * a dedicated decomp-permuter session (tools/permuter_work/DrawQuadOffsetX,
- * single-function base.c + single-function target.o, `-j 16 --best-only
- * --stop-on-zero`, ~5200 iterations/5 minutes) - best score only reached
- * 195/225 (13% improvement), and the winning candidate was pure
- * noise-branch perturbation (2 unused temp vars + a `do{}while(0)` wrapper
- * around 3 of the 4 vertices, no genuine structural insight) - same
- * "artificial perturbation" class this project's own honesty policy
- * rejects porting back. Genuine register-allocator plateau, not chased
- * further.
+ * NonMatching, 27 raw byte diffs (fuzzy 96.6%) - logic/field-offsets/
+ * call-order fully confirmed correct, entirely in the FIFO-write
+ * vertex-emission tail: retail and our compile pre-fetch the same 8
+ * halfwords into temp registers in the same order, but MWCC's -O4
+ * allocator assigns different specific register numbers each time - a
+ * pure register-numbering tie-break (see kero_state_transition_register_swap
+ * and kero_gxbegin_and_indexed_load_permuter_wins memory). Tried
+ * swapping the x1/x0 increment order (worse, 33 diffs); a decomp-permuter
+ * run found nothing genuine, only noise-branch perturbations. Genuine
+ * register-allocator plateau, not chased further.
  */
 void DrawQuadOffsetX(TexturedRect *rect, s16 depth, s32 dx) {
     TexturedRect r = *rect;
