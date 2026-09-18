@@ -17,23 +17,22 @@
  * lbl_8027E614 is a real 0x40-byte .bss array (16 s32 entries), not a
  * scalar, so it needs far (`lis`/`addi`) addressing, not small-data.
  *
- * UPDATED 2026-09-17: `idx` was widened to `u8` (previously `s32`) -
- * retail's own `clrlslwi rD, rS, 24, 2` (clear-top-24-then-shift-left-2,
- * i.e. re-mask to a byte THEN shift) only emerges when the shifted value
- * is actually byte-typed in C; an `s32 idx` lets MWCC's CSE recognize the
- * shift's `& 0x1F` mask is already redundant with `idx`'s own definition
- * and drop it to a plain `slwi`, which is what this file previously
- * emitted. Also switched from a separate `s8 *p = ctx + shift;
- * M2C_FIELD(p, ..., 0xAC)` two-step to one combined-offset
- * `M2C_FIELD(ctx, ..., 0xAC + (idx << 2))` call, matching retail's real
- * `add r3,r3,shift` + immediate-0xAC `lwz` fold instead of a separate
- * `addi`+`lwzx` indexed load. Closed 2 of 6 real word diffs this way
- * (6->4). Remaining 4 are a commutative `add` operand-order tie-break on
- * the ctx branch (`add r3,r3,r0` vs `add r3,r0,r3` - MWCC canonicalizes
- * regardless of source order, confirmed not fixable by reordering the C
- * expression) plus the same `lbl_8027E614`-branch shape already used
- * identically in game/ActorEventFieldOpCluster_8010FAB4.c (far/SDA-base
- * addressing case, not reachable via the same ctx-branch fix).
+ * `idx` is declared `u8`, not `s32` - retail's own `clrlslwi rD, rS,
+ * 24, 2` (clear-top-24-then-shift-left-2) only emerges when the
+ * shifted value is actually byte-typed in C; an `s32 idx` lets MWCC's
+ * CSE recognize the shift's `& 0x1F` mask is already redundant with
+ * idx's own definition and drop it to a plain `slwi` instead. The
+ * combined-offset `M2C_FIELD(ctx, ..., 0xAC + (idx << 2))` form matches
+ * retail's real `add r3,r3,shift` + immediate-0xAC `lwz` fold, not a
+ * separate `addi`+`lwzx` indexed load.
+ *
+ * NonMatching, 4 real diffs: a commutative `add` operand-order
+ * tie-break on the ctx branch (`add r3,r3,r0` vs `add r3,r0,r3` - MWCC
+ * canonicalizes regardless of source order, confirmed not fixable by
+ * reordering the C expression) plus the same `lbl_8027E614`-branch
+ * shape already used identically in
+ * game/ActorEventFieldOpCluster_8010FAB4.c (far/SDA-base addressing
+ * case, not reachable via the same ctx-branch fix).
  */
 s16 fn_8010FA4C(void *ctx, u32 useCallback, s32 index) {
     u8 idx;
