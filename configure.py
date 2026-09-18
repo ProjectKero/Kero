@@ -566,10 +566,7 @@ config.libs = [
             Object(Matching, "game/LanguagePreviewStrings.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_8016A354.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/MtxTranspose44.c"),
-            Object(Matching, "game/Vec3NormalizeH.c"),
-            Object(Matching, "game/ComputeXZInverseDistance.c"),
-            Object(Matching, "game/ComputeDistanceHelpers.c"),
-            Object(Matching, "game/MulVec4InPlace.c"),
+            Object(Matching, "game/Vec3MathUtils.c"),
             Object(Matching, "game/fn_80140244.c"),
             Object(Matching, "game/MtxRowConcat.c"),
             Object(Matching, "game/TransformPoints.c"),
@@ -1900,7 +1897,6 @@ config.libs = [
             Object(NonMatching, "game/SetScreenFadeOverlayThresholds.c"),  # fn_801400A0: first-time decompile - real overlay-setup body behind the header's own confirmed 10-arg signature (only 6 params actually read here). Fixed an m2c mistranslation of a real `cror eq,lt,eq` combined "<=" comparison as "==". IMPROVED 2026-09-10: reordering local statements to match retail's real store order closed 4->2 real word diffs; remaining gap is a genuine 2-instruction scheduling tie (lfs/li ordering), not a logic gap - see file's own comment.
             Object(Matching, "game/GetReflectionAngle.c"),
             Object(Matching, "game/ArcSinPoly.c"),
-            Object(Matching, "game/LerpScreenFadeOverlay.c"),
             Object(NonMatching, "game/FloatSplitUtil.c"),  # MaybeSplitFloatToInt/MaybeSplitFloatToFloat/MaybeFmodf (were fn_80141678/fn_801416B4/fn_80141700): ~99.7% each - a contiguous trio of float utility helpers (split into int+frac, split into float+frac, and floating-point modulo). Only diff is an accepted constant-pooling gap, see MaybeSplitFloatToInt's own comment.
             Object(NonMatching, "game/MTRandom.c"),    # MTRandomSmall/MTRandom/MTSeed (were fn_8014126C/fn_80141454/fn_80141634) - standard MT19937 (verified exact match on N/M/matrix constant/all 4 tempering shifts), bundled directly into the game's own code rather than using MSL's actual rand()/srand() (pikmin2's real MSL_C rand.c is a different trivial LCG). ~97/~71 call sites for the 2 output functions project-wide. Real regen+temper logic is genuinely duplicated inline in both output functions in retail (no shared helper, confirmed via disasm - no `bl` anywhere), each twist loop uses retail's real `for(count=N;--count;)` idiom (needed to stop MWCC's `-O4,p` auto-unroller from 8x-unrolling+reassociating the LCG/twist loops - a real compiler-quirk bug, not just a style choice), and a real UPPER_MASK/LOWER_MASK operand-swap bug in the twist `hi` computation is fixed (previous version had them backwards relative to both retail's disasm and the standard MT19937 reference algorithm). MTSeed: TRUE 100%. MTRandomSmall (72.4% fuzzy) and MTRandom (65.8% fuzzy) are correct in structure/algorithm and very close in size but still NonMatching - a residual instruction-scheduling/register-allocation gap in the twist-loop bodies (same ops/dependencies, different order) survived several hand-tried statement-reorderings; a decomp-permuter run is the next real attempt.
         ],
