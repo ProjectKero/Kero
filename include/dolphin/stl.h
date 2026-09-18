@@ -65,7 +65,7 @@ typedef __builtin_va_list va_list;
 
 int printf(const char*, ...);
 int vprintf(const char*, va_list);
-int sprintf(char*, char*, ...);
+int sprintf(char*, const char*, ...);
 int snprintf(char*, size_t, const char*, ...);
 int vsnprintf(char*, size_t, const char*, va_list);
 int vsprintf(char* s, const char* format, va_list arg);

@@ -1283,7 +1283,7 @@ static const char* parse_format(const char* format_string, va_list* arg, print_f
  * @note Size: 0xE0
  * @note Match: 100%
  */
-int sprintf(const char* s, const char* format, ...)
+int sprintf(char* s, const char* format, ...)
 {
     int end;
     va_list args;
@@ -1292,15 +1292,14 @@ int sprintf(const char* s, const char* format, ...)
 
     va_start(args, format);
 
-    osc.CharStr = (char*) s;
+    osc.CharStr = s;
     osc.MaxCharCount = n;
     osc.CharsWritten = 0;
 
     end = __pformatter(&__StringWrite, &osc, format, args);
 
     if (s) {
-        char* p = (char*) s;
-        p[(end < n) ? end : n - 1] = 0;
+        s[(end < n) ? end : n - 1] = 0;
     }
 
     return end;
