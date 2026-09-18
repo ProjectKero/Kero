@@ -47,6 +47,7 @@
 #include "game/fn_80022718.h"
 #include "game/fn_8002299C.h"
 #include "game/fn_800111F4.h"
+#include "game/UpdateChampionResultsBannerSequencer.h"
 
 extern void MaybeCheckObjectTrigger(void);
 extern void fn_80006888(void);
@@ -66,7 +67,6 @@ extern void fn_800224DC(void);
 extern void fn_80022848(void);
 extern void fn_80022850(void);
 extern void TeardownChampionMessageTextureCache(void);
-extern void UpdateChampionResultsBannerSequencer(void);
 extern u8 lbl_8029BC40[];
 
 /* Real localized-asset-filename language-suffix table (found via this

@@ -60,12 +60,12 @@
 #include "game/sweep_data/UpdateSaveCardMountPhase.h"
 #include "game/sweep_data/WaitAndFadeSaveScreenTransition.h"
 #include "game/sweep_data/UpdateSaveScreenActorState.h"
+#include "game/UpdateChampionResultsBannerSequencer.h"
 
 extern void fn_8009ED88(void);
 extern void fn_8009E2E8(void);
 extern void fn_8009E03C(void);
 extern void fn_8009DF78(void);
-extern void UpdateChampionResultsBannerSequencer(void);
 
 struct {
     u8 b1[6724];

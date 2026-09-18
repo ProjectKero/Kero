@@ -3,6 +3,7 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/GameHeap.h"
 #include "game/ScaleRecord.h"
+#include "game/UpdateChampionResultsBannerSequencer.h"
 #include "game/IsScaleRecordFinished.h"
 #include "game/fn_800A2114.h"
 #include "game/WorkerThread.h"
