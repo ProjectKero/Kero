@@ -10,7 +10,7 @@
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * If g_currentSaveSlot is non-NULL, ORs a mask (the s32 at `end`-4, a
- * stack-relative request block field like MaybeForwardSpawnEffectParams'
+ * stack-relative request block field like OpForwardSpawnEffectParams'
  * own trailing-field pattern) into its +0x7C field and copies the
  * result into ctx->0x10, then calls MaybeSetUnlockFlag(8)/(7) for mask
  * bits 0x10/0x20 respectively. If g_currentSaveSlot is NULL, just zeroes

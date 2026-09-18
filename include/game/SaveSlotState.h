@@ -46,7 +46,7 @@
  *     OpAdvanceSoundEngineByteCountersAndNotify /
  *     OpCheckSoundEngineKeyCache): a 3-slot "recently used key" cache.
  *   +0x9..+0x17 (15 bytes, same file, plus game/SetUnlockRecordFlag3.c's
- *     MaybeSetUnlockRecordFlag3/MaybeSetUnlockRecordFlag1): a per-key
+ *     OpSetUnlockRecordFlag3/OpSetUnlockRecordFlag1): a per-key
  *     byte table, dynamically indexed - likely bumped 1->2->3 as some
  *     per-key state advances (OpAdvanceSoundEngineByteCountersAndNotify
  *     counts how many of these exceed 2 and fires fn_80026D7C(0x2D) at

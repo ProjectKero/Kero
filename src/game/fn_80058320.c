@@ -15,7 +15,7 @@ extern const f32 kDegToRadAngle0x80;
  * @note Match: 69.7%
  *
  * First-time decompile of a previously fully-unclaimed gap, called by
- * game/ForwardSpawnEffectParams.c's own MaybeForwardSpawnEffectParams.
+ * game/ForwardSpawnEffectParams.c's own OpForwardSpawnEffectParams.
  * Computes a normalized 2D direction from `a`'s own position
  * (+0x38/+0x40) toward (b, c) via a real 3-iteration Newton-Raphson-
  * refined inverse-sqrt (same `kRsqrtNRCoeffs` {3.0f, 0.5f} pair as

@@ -8,10 +8,12 @@
  * @note Size: 0x14
  * @note Match: 100%
  *
- * Byte-identical shape to MaybeSetGameContextByte0x2F0
- * (game/SetGameContextByte0x2F0.c), offset +0x38D instead.
+ * Byte-identical shape to OpSetGameContextByte0x2F0
+ * (game/SetGameContextByte0x2F0.c), offset +0x38D instead. Reached
+ * only through g_actorEventOpcodeTable, entry 274 (no direct `bl`
+ * callers found anywhere else in the project).
  */
-void MaybeSetGameContextByte0x38D(ActorEventRecord *unused, void *endRaw) {
+void OpSetGameContextByte0x38D(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     *(u8 *) ((u8 *) g_actorManager->primaryWidget + 0x38D) = *(s32 *) (end - 4);
 }

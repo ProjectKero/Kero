@@ -10,9 +10,11 @@
  * @note Match: 100%
  *
  * `owner` is a real argument at the call site but never read here;
- * forwards `stack`'s own field -4 to fn_80086384.
+ * forwards `stack`'s own field -4 to fn_80086384. Reached only through
+ * g_actorEventOpcodeTable, entry 384 (no direct `bl` callers found
+ * anywhere else in the project).
  */
-void MaybeForwardIntEvent5(ActorEventRecord *owner, void *stack) {
+void OpForwardIntEvent5(ActorEventRecord *owner, void *stack) {
     fn_80086384(*(s32 *) ((u8 *) stack - 4));
 }
 
@@ -22,8 +24,10 @@ void MaybeForwardIntEvent5(ActorEventRecord *owner, void *stack) {
  * @note Match: 100%
  *
  * `owner` is a real argument at the call site but never read here;
- * forwards `stack`'s own field -4 to fn_8008645C.
+ * forwards `stack`'s own field -4 to fn_8008645C. Reached only through
+ * g_actorEventOpcodeTable, entry 383 (no direct `bl` callers found
+ * anywhere else in the project).
  */
-void MaybeForwardIntEvent6(ActorEventRecord *owner, void *stack) {
+void OpForwardIntEvent6(ActorEventRecord *owner, void *stack) {
     fn_8008645C(*(s32 *) ((u8 *) stack - 4));
 }
