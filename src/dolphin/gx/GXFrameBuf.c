@@ -53,7 +53,7 @@ GXRenderModeObjKero GXEurgb60Hz480IntDf = {
 /**
  * @note Address: 0x800EC648
  * @note Size: 0x144
- * @note Match: 94.01%
+ * @note Match: 94.01% (fuzzy)
  *
  * Was `fn_800EC648`, an unclaimed gap in splits.txt between GXGeometry.c's
  * end (__GXSetGenMode) and this file's GXSetDispCopySrc. Identified as
@@ -117,7 +117,7 @@ void GXAdjustForOverscan(GXRenderModeObjKero *rIn, GXRenderModeObjKero *rOut, u1
 /**
  * @note Address: 0x800EC78C
  * @note Size: 0x7C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void GXSetDispCopySrc(u16 left, u16 top, u16 width, u16 height) {
     __GXData->cpDispSrc = 0;
@@ -134,7 +134,7 @@ void GXSetDispCopySrc(u16 left, u16 top, u16 width, u16 height) {
 /**
  * @note Address: 0x800EC808
  * @note Size: 0x7C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void GXSetTexCopySrc(u16 left, u16 top, u16 width, u16 height) {
     __GXData->cpTexSrc = 0;
@@ -151,7 +151,7 @@ void GXSetTexCopySrc(u16 left, u16 top, u16 width, u16 height) {
 /**
  * @note Address: 0x800EC884
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void GXSetDispCopyDst(u16 width, u16 height) {
     u16 stride = width * 2;
@@ -163,7 +163,7 @@ void GXSetDispCopyDst(u16 width, u16 height) {
 /**
  * @note Address: 0x800EC8B8
  * @note Size: 0x130
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void GXSetTexCopyDst(u16 width, u16 height, GXTexFmt format, GXBool useMIPmap) {
     u32 widthTileCount, heightTileCount, tileMultiplier;
@@ -211,7 +211,7 @@ void GXSetTexCopyDst(u16 width, u16 height, GXTexFmt format, GXBool useMIPmap) {
 /**
  * @note Address: 0x800EC9E8
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void GXSetDispCopyFrame2Field(GXCopyMode mode) {
     GX_SET_REG(__GXData->cpDisp, mode, 18, 19);
@@ -221,7 +221,7 @@ void GXSetDispCopyFrame2Field(GXCopyMode mode) {
 /**
  * @note Address: 0x800ECA0C
  * @note Size: 0x58
- * @note Match: 82.27%
+ * @note Match: 82.27% (fuzzy)
  *
  * Real logic 100% correct; NOT byte-exact - retail's real equality check
  * compiles to a `cntlzw`-based idiom where this compile uses a `subfic`-
@@ -278,7 +278,7 @@ static u32 __GXGetNumXfbLines(u32 height, u32 scale) {
 /**
  * @note Address: 0x800ECA64
  * @note Size: 0x238
- * @note Match: 97.46%
+ * @note Match: 97.46% (fuzzy)
  *
  * Uses the real named `lbl_8029F7D0` (256.0f) .sdata2 constant already
  * established by GXSetDispCopyYScale below rather than pikmin2's raw
@@ -340,7 +340,7 @@ f32 GXGetYScaleFactor(u16 efbHeight, u16 xfbHeight) {
 /**
  * @note Address: 0x800ECC9C
  * @note Size: 0xCC
- * @note Match: 95.69%
+ * @note Match: 95.69% (fuzzy)
  *
  * __GXGetNumXfbLines (pikmin2 Address: N/A, always inlined) written
  * inline matching that convention. Real logic 100% correct; NOT
@@ -397,7 +397,7 @@ u32 GXSetDispCopyYScale(f32 vertScale) {
 /**
  * @note Address: 0x800ECD68
  * @note Size: 0x78
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real logic 100% correct; NOT byte-exact (47/52 instructions, 1 instruction over
  * retail's 120 bytes) - same class of -O4 scheduling gap as
@@ -430,7 +430,7 @@ void GXSetCopyClear(GXColor color, u32 clearZ) {
 /**
  * @note Address: 0x800ECDE0
  * @note Size: 0x208
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void GXSetCopyFilter(u8 useAA, u8 samplePattern[12][2], u8 doVertFilt, u8 vFilt[7]) {
     u32 vals[4];
@@ -517,7 +517,7 @@ void GXSetCopyFilter(u8 useAA, u8 samplePattern[12][2], u8 doVertFilt, u8 vFilt[
 /**
  * @note Address: 0x800ECFE8
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void GXSetDispCopyGamma(GXGamma gamma) {
     GX_SET_REG(__GXData->cpDisp, gamma, 23, 24);
@@ -526,7 +526,7 @@ void GXSetDispCopyGamma(GXGamma gamma) {
 /**
  * @note Address: 0x800ECFFC
  * @note Size: 0x168
- * @note Match: 99.89%
+ * @note Match: 99.89% (fuzzy)
  *
  * EXCEPT for the `newDest`/`GX_SET_REG(reg, newDest >> 5, 11, 31)` step:
  * pikmin2's source uses the friendly macro form, but retail's actual
@@ -607,7 +607,7 @@ void GXCopyDisp(void *dest, GXBool doClear) {
 /**
  * @note Address: 0x800ED164
  * @note Size: 0x18C
- * @note Match: 95.10%
+ * @note Match: 95.10% (fuzzy)
  *
  * Same `__rlwimi` hand-fold fix as GXCopyDisp above (see its comment) for the
  * `newDest >> 5` bitfield-pack step. fuzzy_match 91.1%; remaining 16 diffs
@@ -675,7 +675,7 @@ void GXCopyTex(void *dest, GXBool doClear) {
 /**
  * @note Address: 0x800ED2F0
  * @note Size: 0x38
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real logic 100% - direct port of pikmin2's real GXFrameBuf.c
  * GXClearBoundingBox. NOT byte-matched: the __GXData-load-scheduling gap

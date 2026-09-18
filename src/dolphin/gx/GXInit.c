@@ -127,7 +127,7 @@ static void DisableWriteGatherPipe(void) {
 /**
  * @note Address: 0x800E92D8
  * @note Size: 0xFC
- * @note Match: 86.27%
+ * @note Match: 86.27% (fuzzy)
  *
  * Direct port of pikmin2's real GXInit.c __GXDefaultTexRegionCallback.
  * Prepended here since contiguous with __GXDefaultTlutRegionCallback below
@@ -164,7 +164,7 @@ GXTexRegion* __GXDefaultTexRegionCallback(const GXTexObj* obj, GXTexMapID id) {
 /**
  * @note Address: 0x800E93D4
  * @note Size: 0x24
- * @note Match: 93.33%
+ * @note Match: 93.33% (fuzzy)
  *
  * Direct port of pikmin2's real GXInit.c __GXDefaultTlutRegionCallback.
  * Contiguous with __GXDefaultTexRegionCallback above.
@@ -180,7 +180,7 @@ GXTlutRegion* __GXDefaultTlutRegionCallback(u32 tlut) {
 /**
  * @note Address: 0x800E93F8
  * @note Size: 0x190
- * @note Match: 83.13%
+ * @note Match: 83.13% (fuzzy)
  *
  * Direct port of pikmin2's real GXInit.c __GXShutdown. Contiguous with
  * __GXDefaultTlutRegionCallback above; also referenced by GXResetFuncInfo
@@ -262,7 +262,7 @@ BOOL __GXShutdown(BOOL final) {
 /**
  * @note Address: 0x800E9588
  * @note Size: 0x798
- * @note Match: 86.91%
+ * @note Match: 86.91% (fuzzy)
  *
  * Confirmed real logic via direct disasm cross-check against pikmin2's
  * byte-identical-SDK GXInit.c (every literal value/offset in this body was
@@ -472,7 +472,7 @@ GXFifoObj* GXInit(void* base, u32 size) {
 /**
  * @note Address: 0x800E9D20
  * @note Size: 0x938
- * @note Match: 93.79%
+ * @note Match: 93.79% (fuzzy)
  *
  * Confirmed real logic via m2c + direct disasm cross-check against
  * pikmin2's byte-identical-SDK __GXInitGX: the whole call sequence and

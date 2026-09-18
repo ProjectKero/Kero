@@ -114,7 +114,7 @@ void __OSEnableBarnacle(s32 chan, u32 dev) {
 /**
  * @note Address: 0x80101194
  * @note Size: 0x70
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 s32 InitializeUART(void) {
     if ((u32) (BarnacleEnabled + 0x5A010000) == 0x5AU) {
@@ -167,7 +167,7 @@ static int QueueLength(void) {
 /**
  * @note Address: 0x80101204
  * @note Size: 0x21C
- * @note Match: 95.99%
+ * @note Match: 95.99% (fuzzy)
  *
  * Real body confirmed against ac-decomp's own src/static/dolphin/exi/
  * EXIUart.c WriteUARTN - writes `len` bytes from `buf` to the UART/

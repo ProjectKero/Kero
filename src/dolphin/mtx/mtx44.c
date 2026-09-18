@@ -8,7 +8,7 @@ extern const f32 lbl_8029FD84; /* 2.0f */
 /**
  * @note Address: 0x8012CD60
  * @note Size: 0x10C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * NOT pikmin2-verbatim (pikmin2's own C_MTXOrtho is a different, much
  * smaller 0x98-byte SDK revision - see

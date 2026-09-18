@@ -55,7 +55,7 @@ static BOOL issueCommand(s32 prio, DVDCommandBlock *block) {
 /**
  * @note Address: 0x800DA414
  * @note Size: 0xDC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap
  * (0x800DA414-0x800DA4F0), byte-contiguous immediately before this
@@ -84,7 +84,7 @@ BOOL DVDReadAbsAsyncPrio(DVDCommandBlock *block, void *addr, s32 length, s32 off
  * @note Address: 0x800DA4F0 (fn_800DA4F0 - bonus find, renamed via exact
  * size match against pikmin2's DVDReadAbsAsyncForBS)
  * @note Size: 0xD0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 BOOL DVDReadAbsAsyncForBS(DVDCommandBlock *block, void *addr, s32 length, s32 offset, DVDCBCallback callback) {
     BOOL idle;
@@ -103,7 +103,7 @@ BOOL DVDReadAbsAsyncForBS(DVDCommandBlock *block, void *addr, s32 length, s32 of
 /**
  * @note Address: 0x800DA5C0
  * @note Size: 0xD4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 BOOL DVDReadDiskID(DVDCommandBlock *block, DVDDiskID *diskID, DVDCBCallback callback) {
     BOOL idle;
@@ -122,7 +122,7 @@ BOOL DVDReadDiskID(DVDCommandBlock *block, DVDDiskID *diskID, DVDCBCallback call
 /**
  * @note Address: 0x800DA694
  * @note Size: 0xC4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real names/bodies confirmed via exact-size match against ac-decomp/
  * tww's real dvd.c (DVDPrepareStreamAbsAsync 0xC4, DVDCancelStreamAsync
@@ -146,7 +146,7 @@ BOOL DVDPrepareStreamAbsAsync(DVDCommandBlock *block, u32 length, u32 offset, DV
 /**
  * @note Address: 0x800DA758
  * @note Size: 0xBC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 BOOL DVDCancelStreamAsync(DVDCommandBlock *block, DVDCBCallback callback) {
     BOOL idle;
@@ -161,7 +161,7 @@ BOOL DVDCancelStreamAsync(DVDCommandBlock *block, DVDCBCallback callback) {
 /**
  * @note Address: 0x800DA814
  * @note Size: 0xBC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * DVDStopStreamAtEndAsync is NOT static (unlike pikmin2's own copy) -
  * confirmed by the linker itself: a real caller (game/fn_800CDD30.c)
@@ -255,7 +255,7 @@ s32 DVDSetAutoInvalidation(s32 newValue) {
 /**
  * @note Address: 0x800DAAEC
  * @note Size: 0x50
- * @note Match: 87.00%
+ * @note Match: 87.00% (fuzzy)
  *
  * Confirmed real name/behavior via m2c against pikmin2's real dvd.c
  * DVDResume (exact 0x50-byte size match) - already flagged by real name in
@@ -286,7 +286,7 @@ extern OSThreadQueue __DVDThreadQueue;
 /**
  * @note Address: 0x800DAB3C
  * @note Size: 0x27C
- * @note Match: 100.00%
+ * @note Match: 100.00% (fuzzy)
  *
  * Real names/bodies confirmed via exact-size match against pikmin2/
  * ac-decomp/tww's real dvd.c (DVDCancelAsync 0x27C - was already
@@ -410,7 +410,7 @@ static void cbForCancelSync(s32 result, DVDCommandBlock *block);
 /**
  * @note Address: 0x800DADB8
  * @note Size: 0xAC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 s32 DVDCancel(DVDCommandBlock *block) {
     BOOL result;
@@ -450,7 +450,7 @@ s32 DVDCancel(DVDCommandBlock *block) {
 /**
  * @note Address: 0x800DAE64
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 static void cbForCancelSync(s32 result, DVDCommandBlock *block) {
     OSWakeupThread(&__DVDThreadQueue);

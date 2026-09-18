@@ -16,7 +16,7 @@ static void FormatCallback(s32 channel, s32 result);
 /**
  * @note Address: 0x800E709C
  * @note Size: 0x144
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `FormatCallback` (Dolphin CARD library, file-static)
  * - __CARDFormatRegionAsync's own callback, chained through erasing then
@@ -161,7 +161,7 @@ s32 __CARDFormatRegionAsync(s32 channel, u16 encode, CARDCallback callback) {
 /**
  * @note Address: 0x800E7838
  * @note Size: 0x54
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `CARDFormat` (Dolphin CARD library) - the flat,
  * single-function version (no separate CARDFormatAsync layer - that

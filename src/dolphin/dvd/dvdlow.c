@@ -64,7 +64,7 @@ void __DVDInitWA(void) {
 /**
  * @note Address: 0x800D7068
  * @note Size: 0x2E0
- * @note Match: 95.52%
+ * @note Match: 95.52% (fuzzy)
  *
  * Real Dolphin SDK DI interrupt handler - verbatim structural match to
  * projectPiki/pikmin2 src/Dolphin/dvd/dvdlow.c __DVDInterruptHandler
@@ -209,7 +209,7 @@ void __DVDInterruptHandler(__OSInterrupt interrupt, OSContext* context)
 /**
  * @note Address: 0x800D7348
  * @note Size: 0x84
- * @note Match: 87.88%
+ * @note Match: 87.88% (fuzzy)
  *
  * Real Dolphin SDK function `ProcessNextCommand` (dolphin/dvd/dvdlow.c).
  * Ported directly from pikmin2's identically-built src/Dolphin/dvd/dvdlow.c
@@ -267,7 +267,7 @@ void AlarmHandlerForTimeout(OSAlarm *alarm, OSContext *context) {
 /**
  * @note Address: 0x800D743C
  * @note Size: 0x110
- * @note Match: 61.74%
+ * @note Match: 61.74% (fuzzy)
  *
  * Real verbatim port of pikmin2's own static Read - confirmed via disasm
  * cross-check (exact 0x110-byte size match). Inlines pikmin2's own static
@@ -299,7 +299,7 @@ void IssueRead(void *addr, u32 length, u32 offset, DVDLowCallback callback) {
 /**
  * @note Address: 0x800D754C
  * @note Size: 0x80
- * @note Match: 85.31%
+ * @note Match: 85.31% (fuzzy)
  *
  * Real verbatim port of pikmin2's own static SeekTwiceBeforeRead -
  * confirmed via disasm cross-check (exact 0x80-byte size match).
@@ -378,7 +378,7 @@ static BOOL HitCache(DVDBuffer *cur, DVDBuffer *prev) {
 /**
  * @note Address: 0x800D75CC
  * @note Size: 0x298
- * @note Match: 85.23%
+ * @note Match: 85.23% (fuzzy)
  *
  * Real verbatim port of pikmin2's own DVDLowRead - confirmed via disasm
  * cross-check (exact 0x298-byte size match, same WorkAroundType dispatch
@@ -434,7 +434,7 @@ static void SetTimeoutAlarm(OSTime timeout) {
 /**
  * @note Address: 0x800D7864
  * @note Size: 0x94
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real verbatim port of pikmin2's own dvdlow.c DVDLowSeek (same address-
  * contiguous placement, right before DVDLowWaitCoverClose below, and same
@@ -454,7 +454,7 @@ BOOL DVDLowSeek(u32 offset, DVDLowCallback callback) {
 /**
  * @note Address: 0x800D78F8
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real logic 100% (4 assignments + return, ported verbatim). Retail
  * computes the WaitingCoverClose=TRUE and StopAtNextInt=FALSE constants
@@ -589,7 +589,7 @@ vu32 ResetOccurred;
 /**
  * @note Address: 0x800D7D3C
  * @note Size: 0xBC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real logic verbatim matches pikmin2 (including the compile-time-
  * folded OSMicrosecondsToTicks(12) constant and the 64-bit OSTime
@@ -622,7 +622,7 @@ BOOL DVDLowBreak(void) {
 /**
  * @note Address: 0x800D7E0C
  * @note Size: 0x1C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Confirmed real name/behavior via m2c against pikmin2's real dvdlow.c
  * DVDLowClearCallback (WEAKFUNC there, exact 0x1C-byte size match): clears
@@ -651,7 +651,7 @@ void __DVDLowSetWAType(u32 type, u32 location) {
 /**
  * @note Address: 0x800D7E6C
  * @note Size: 0x38
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real verbatim port of pikmin2's own dvdlow.c __DVDLowTestAlarm (same
  * exact 0x38 size, same AlarmForBreak/AlarmForTimeout identity checks).

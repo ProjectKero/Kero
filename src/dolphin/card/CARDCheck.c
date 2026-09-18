@@ -15,7 +15,7 @@ static s32 VerifyFAT(CARDControl *card, int *outCurrent);
 /**
  * @note Address: 0x800E5674
  * @note Size: 0x1B0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `__CARDCheckSum` (Dolphin CARD library). Real address
  * independently confirmed by 2 already-landed siblings' own relocations
@@ -114,7 +114,7 @@ static s32 VerifyID(CARDControl *card) {
 /**
  * @note Address: 0x800E5AA8
  * @note Size: 0x240
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `VerifyDir` (Dolphin CARD library, file-static).
  */
@@ -162,7 +162,7 @@ static s32 VerifyDir(CARDControl *card, int *outCurrent) {
 /**
  * @note Address: 0x800E5CE8
  * @note Size: 0x284
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `VerifyFAT` (Dolphin CARD library, file-static).
  */
@@ -225,7 +225,7 @@ static s32 VerifyFAT(CARDControl *card, int *outCurrent) {
 /**
  * @note Address: 0x800E5F6C
  * @note Size: 0x8C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `__CARDVerify` (Dolphin CARD library).
  */
@@ -253,7 +253,7 @@ s32 __CARDVerify(CARDControl *card) {
 /**
  * @note Address: 0x800E5FF8
  * @note Size: 0x590
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `CARDCheckExAsync` (Dolphin CARD library).
  */
@@ -389,7 +389,7 @@ s32 CARDCheckExAsync(s32 channel, s32 *xferBytes, CARDCallback callback) {
 /**
  * @note Address: 0x800E6588
  * @note Size: 0x54
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `CARDCheck` (Dolphin CARD library) - the flat,
  * single-function version (no separate CARDCheckAsync/CARDCheckEx

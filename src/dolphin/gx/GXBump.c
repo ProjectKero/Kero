@@ -79,7 +79,7 @@ extern const f32 lbl_8029F860; /* 1024.0f */
 /**
  * @note Address: 0x800EE888
  * @note Size: 0x6C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void GXSetTevIndirect(GXTevStageID tevStage, GXIndTexStageID texStage, GXIndTexFormat texFmt, GXIndTexBiasSel biasSel, GXIndTexMtxID mtxId, GXIndTexWrap wrapS, GXIndTexWrap wrapT, GXBool addPrev,
                        GXBool utcLod, GXIndTexAlphaSel alphaSel) {
@@ -104,7 +104,7 @@ void GXSetTevIndirect(GXTevStageID tevStage, GXIndTexStageID texStage, GXIndTexF
 /**
  * @note Address: 0x800EE8F4
  * @note Size: 0x178
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Needs pikmin2's own real unused `f32 mtx2[6];` dead-code local to
  * reproduce retail's exact stack layout.
@@ -166,7 +166,7 @@ void GXSetIndTexMtx(GXIndTexMtxID id, const Mtx23 mtx, s8 scaleExp) {
 /**
  * @note Address: 0x800EEA6C
  * @note Size: 0x144
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void GXSetIndTexCoordScale(GXIndTexStageID stage, GXIndTexScale scaleS, GXIndTexScale scaleT) {
     switch (stage) {
@@ -209,7 +209,7 @@ void GXSetIndTexCoordScale(GXIndTexStageID stage, GXIndTexScale scaleS, GXIndTex
 /**
  * @note Address: 0x800EEBB0
  * @note Size: 0xEC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void GXSetIndTexOrder(GXIndTexStageID stage, GXTexCoordID coord, GXTexMapID map) {
     if (map == GX_TEXMAP_NULL) {
@@ -248,7 +248,7 @@ void GXSetIndTexOrder(GXIndTexStageID stage, GXTexCoordID coord, GXTexMapID map)
 /**
  * @note Address: 0x800EEC9C
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void GXSetNumIndStages(u8 num) {
     GX_SET_REG(__GXData->genMode, num, 13, 15);
@@ -258,7 +258,7 @@ void GXSetNumIndStages(u8 num) {
 /**
  * @note Address: 0x800EECC0
  * @note Size: 0x48
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A thin wrapper forwarding to GXSetTevIndirect with the fixed "no
  * indirect texturing" argument set (GX_IND_TEX_STAGE_0/GX_ITF_8/
@@ -271,7 +271,7 @@ void GXSetTevDirect(GXTevStageID stage) {
 /**
  * @note Address: 0x800EED08
  * @note Size: 0x4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real Dolphin SDK function, verbatim (pikmin2's real GXBump.c) - a
  * genuine no-op in this retail build too (pikmin2's own body is also
@@ -287,7 +287,7 @@ void __GXUpdateBPMask(void) {
 /**
  * @note Address: 0x800EED0C
  * @note Size: 0x18
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void __GXSetIndirectMask(u32 mask) {
     GXData *p = __GXData;
@@ -338,7 +338,7 @@ static u32 TEVAOpTableST1[] = {
 /**
  * @note Address: 0x800EED60
  * @note Size: 0x8C
- * @note Match: 100.00%
+ * @note Match: 100.00% (fuzzy)
  *
  * Real logic 100% - direct port of pikmin2's real GXTev.c GXSetTevOp, with
  * its 4 static TEV op tables claimed at their real .data address

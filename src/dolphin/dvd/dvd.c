@@ -71,7 +71,7 @@ extern OSThreadQueue __DVDThreadQueue;
 /**
  * @note Address: 0x800D882C
  * @note Size: 0xCC
- * @note Match: 100.00%
+ * @note Match: 100.00% (fuzzy)
  *
  * 202/204 bytes true match (raw_bytes_match). bootInfo->boot_code is this
  * project's already-established name for pikmin2's `magic` field (same
@@ -191,7 +191,7 @@ extern BOOL FatalErrorFlag;
 /**
  * @note Address: 0x800D88F8
  * @note Size: 0x94
- * @note Match: 99.86%
+ * @note Match: 99.86% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap, already
  * referenced (as `fn_800D88F8`) from this file's own cbForStateCheckID2 -
@@ -222,7 +222,7 @@ void stateReadingFST(DVDCommandBlock *cmdBlock) {
 /**
  * @note Address: 0x800D898C
  * @note Size: 0x8C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Direct port of pikmin2's real static cbForStateReadingFST - confirmed
  * via disasm cross-check against pikmin2's own source (exact 0x8C-byte
@@ -287,7 +287,7 @@ void stateTimeout(void) {
 /**
  * @note Address: 0x800D8AF8
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Confirmed real name/behavior via m2c against pikmin2's real dvd.c
  * stateGettingError (address N/A there, but exact 0x28-byte size match).
@@ -450,7 +450,7 @@ extern u32 ResetRequired;
 /**
  * @note Address: 0x800D8E68
  * @note Size: 0x68
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Confirmed real name/behavior via fresh disasm, cross-checked against
  * dvd_6.c's cbForStateGettingError's own identical 3-way fatal/retry/
@@ -474,7 +474,7 @@ void cbForUnrecoveredError(u32 intType) {
 /**
  * @note Address: 0x800D8ED0
  * @note Size: 0x98
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * DVDLowRequestError's 2nd-stage callback (chained from
  * cbForUnrecoveredError above). Same fatal-reset path for intType==0x10;
@@ -501,7 +501,7 @@ void cbForUnrecoveredErrorRetry(u32 intType) {
 /**
  * @note Address: 0x800D8F68
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Trivial one-line state entry, same shape as dvd_8.c's stateCoverClosed_CMD:
  * just stops the motor and chains to cbForStateGoToRetry as its callback.
@@ -513,7 +513,7 @@ void stateGoToRetry(void) {
 /**
  * @note Address: 0x800D8F90
  * @note Size: 0x158
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * DVDLowStopMotor's callback for the retry-succeeded path. Same fatal/
  * bit-1-error preamble as cbForUnrecoveredErrorRetry above, then: resets
@@ -596,7 +596,7 @@ void stateCheckID(void) {
 /**
  * @note Address: 0x800D91C8
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Confirmed real name/behavior via fresh disasm. Rest of the stateCheckID
  * retry-chain cluster dvd_7.c's own stateCheckID flagged as "identified,
@@ -616,7 +616,7 @@ void stateCheckID3(DVDCommandBlock *cmdBlock) {
 /**
  * @note Address: 0x800D91FC
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Same shape as stateCheckID3 above (including the same genuinely-dead
  * `cmdBlock` parameter), chaining to cbForStateCheckID2a instead.
@@ -628,7 +628,7 @@ void stateCheckID2a(DVDCommandBlock *cmdBlock) {
 /**
  * @note Address: 0x800D9230
  * @note Size: 0x74
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * DVDLowAudioBufferConfig's callback for the stateCheckID2a path. Same
  * fatal(0x10)/bit0-retry/else-re-request 3-way shape as dvd_10.c's
@@ -653,7 +653,7 @@ void cbForStateCheckID2a(u32 intType) {
 /**
  * @note Address: 0x800D92A4
  * @note Size: 0x38
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reads 0x20 bytes from disc offset 0x420 into BB2 (a small header/
  * metadata block right after the disk ID region, matching pikmin2's own
@@ -668,7 +668,7 @@ void stateCheckID2(DVDCommandBlock *cmdBlock) {
 /**
  * @note Address: 0x800D92DC
  * @note Size: 0x114
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * DVDLowRead's callback for the stateCheckID2 read above. Same fatal
  * (0x10)/bit1-error(fixed code 0x1234567, DVDLowStopMotor(cbForStateError))
@@ -708,7 +708,7 @@ extern OSBootInfo *bootInfo;
 /**
  * @note Address: 0x800D93F0
  * @note Size: 0xE4
- * @note Match: 59.84%
+ * @note Match: 59.84% (fuzzy)
  *
  * Real context confirmed via its own embedded OSPanic string, read
  * directly from the retail DOL: "dvd.c" / "DVDChangeDisk(): FST in the
@@ -745,7 +745,7 @@ void cbForStateCheckID2(u32 intType) {
 /**
  * @note Address: 0x800D94D4
  * @note Size: 0xFC
- * @note Match: 87.14%
+ * @note Match: 87.14% (fuzzy)
  *
  * DVDLowRead's callback for the stateCheckID2 cluster's
  * final disc-verification read. Same fatal(0x10)/bit0-retry/else-
@@ -790,7 +790,7 @@ typedef void (*DVDStateFunc)(DVDCommandBlock* block);
 /**
  * @note Address: 0x800D95D0
  * @note Size: 0x44
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real body diverges from pikmin2's literal AlarmHandler (which calls
  * stateCoverClosed_CMD directly): Kero's build stores the state-function
@@ -901,7 +901,7 @@ void cbForStateCoverClosed(u32 intType) {
 /**
  * @note Address: 0x800D9780
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Confirmed real name/behavior via m2c against pikmin2's real dvd.c
  * stateMotorStopped (address N/A there, exact 0x28-byte size match).
@@ -987,7 +987,7 @@ static void InlinedStateCoverClosed(DVDBB2* bb2)
 /**
  * @note Address: 0x800D97A8
  * @note Size: 0xE4
- * @note Match: 98.14%
+ * @note Match: 98.14% (fuzzy)
  *
  * 98.14% fuzzy (was 90.95%, 18/60 mismatched instructions, before
  * InlinedStateCoverClosed was parameterized to take `bb2` - see that
@@ -1014,7 +1014,7 @@ void cbForStateMotorStopped(u32 p1)
 /**
  * @note Address: 0x800D988C
  * @note Size: 0x230
- * @note Match: 99.24%
+ * @note Match: 99.24% (fuzzy)
  *
  * 99.24% fuzzy (was 97.81%, 39/145 mismatched instructions, before
  * InlinedStateCoverClosed was parameterized to take `bb2` - see that
@@ -1102,7 +1102,7 @@ void stateReady(void)
 /**
  * @note Address: 0x800D9ABC
  * @note Size: 0x320
- * @note Match: 100.00%
+ * @note Match: 100.00% (fuzzy)
  *
  * 58% instruction match (89/210 mismatched). Logic/field-offsets/branch
  * targets/callees confirmed 100% against pikmin2's stateBusy via m2c (every
@@ -1255,7 +1255,7 @@ extern s32 ImmCommand[3];
 /**
  * @note Address: 0x800D9DDC
  * @note Size: 0x638
- * @note Match: 82.29%
+ * @note Match: 82.29% (fuzzy)
  *
  * The DVDLow* completion callback every stateBusy case above registers
  * (see that function's own comment on the register-allocation gap this

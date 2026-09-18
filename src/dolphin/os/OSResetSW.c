@@ -39,7 +39,7 @@ void __OSResetSWInterruptHandler(__OSInterrupt interrupt, OSContext *context) {
 /**
  * @note Address: 0x800D4CA4
  * @note Size: 0x298
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * The reset-combo mask is `GameChoice & 0x1F` (pikmin2's real
  * constant), not tww/ac-decomp's newer `& 0x3F`.
