@@ -15,6 +15,7 @@ static void DeleteCallback(s32 chan, s32 result);
 /**
  * @note Address: 0x800E89B4
  * @note Size: 0xA4
+ * @note Match: 100%
  *
  * Real SDK function `DeleteCallback` (Dolphin CARD library, file-static)
  * - CARDFastDeleteAsync's own callback below, freeing the deleted file's
@@ -51,6 +52,7 @@ error:
 /**
  * @note Address: 0x800E8A58
  * @note Size: 0x12C
+ * @note Match: 100%
  *
  * Real SDK function `CARDFastDeleteAsync` (Dolphin CARD library). Ported
  * directly from ac-decomp's src/static/dolphin/card/CARDDelete.c.
@@ -92,6 +94,7 @@ s32 CARDFastDeleteAsync(s32 chan, s32 fileNo, CARDCallback callback) {
 /**
  * @note Address: 0x800E8B84
  * @note Size: 0x48
+ * @note Match: 100%
  *
  * Real SDK function `CARDFastDelete` (Dolphin CARD library). Ported
  * directly from ac-decomp's src/static/dolphin/card/CARDDelete.c.

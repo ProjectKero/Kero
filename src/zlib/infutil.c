@@ -23,6 +23,7 @@ struct inflate_codes_state {int dummy;}; /* for buggy compilers */
 /**
  * @note Address: 0x80261A80 (.data)
  * @note Size: 0x44
+ * @note Match: 100%
  *
  * Real zlib 1.1.3 inflate_mask - confirmed via direct DOL byte extraction
  * (matches this exact 17-entry table) and already renamed from its prior
@@ -50,6 +51,7 @@ uInt inflate_mask[17] = {
 /**
  * @note Address: 0x8013EC98
  * @note Size: 0x180
+ * @note Match: 100%
  *
  * NEWLY LANDED - real zlib 1.1.3 inflate_flush, copies as much as
  * possible from the sliding window to the caller's output buffer. Real

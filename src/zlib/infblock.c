@@ -153,6 +153,7 @@ z_streamp z;
 /**
  * @note Address: 0x8013DC7C
  * @note Size: 0xDB4
+ * @note Match: 100.00%
  *
  * Real zlib 1.1.3 inflate_blocks - the main per-block decompression state
  * machine. Every callee (inflate_codes_new/inflate_codes/

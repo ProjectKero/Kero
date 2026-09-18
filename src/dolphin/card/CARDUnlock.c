@@ -190,6 +190,7 @@ static inline u32 GetInitVal(void) {
 /**
  * @note Address: 0x800E3DC4
  * @note Size: 0xC4
+ * @note Match: 100.00%
  *
  * Real SDK function `DummyLen` (Dolphin CARD library) - previously landed
  * generically as this file's own fn_800E3DC4 (a size-only match against
@@ -245,6 +246,7 @@ s32 DummyLen(void) {
 /**
  * @note Address: 0x800E3E88
  * @note Size: 0xB58
+ * @note Match: 100.00%
  *
  * Real SDK function `__CARDUnlock` (Dolphin CARD library) - confirmed via
  * an exact-size match on 3 sibling functions in this same
@@ -408,6 +410,7 @@ s32 __CARDUnlock(s32 channel, u8 flashID[12]) {
 /**
  * @note Address: 0x800E49E0
  * @note Size: 0x70
+ * @note Match: 100%
  *
  * Real SDK function `InitCallback` (Dolphin CARD library, file-static in
  * the real source) - DSPTaskInfo::init_cb for the DSP task __CARDUnlock
@@ -439,6 +442,7 @@ static void InitCallback(void *dspTask) {
 /**
  * @note Address: 0x800E4A50
  * @note Size: 0x324
+ * @note Match: 100%
  *
  * Real SDK function `DoneCallback` (Dolphin CARD library, file-static in
  * the real source) - DSPTaskInfo::done_cb for the DSP task __CARDUnlock

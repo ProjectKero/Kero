@@ -13,6 +13,7 @@ extern CARDControl __CARDBlock[2];
 /**
  * @note Address: 0x800E9094
  * @note Size: 0x1FC
+ * @note Match: 100%
  *
  * Real SDK function `CARDRenameAsync` (Dolphin CARD library). pikmin2
  * doesn't have this file at all - ported directly from ac-decomp's
@@ -89,6 +90,7 @@ s32 CARDRenameAsync(s32 chan, const char *old, const char *new, CARDCallback cal
 /**
  * @note Address: 0x800E9290
  * @note Size: 0x48
+ * @note Match: 100%
  *
  * Real SDK function `CARDRename` (Dolphin CARD library). Ported directly
  * from ac-decomp's src/static/dolphin/card/CARDRename.c.

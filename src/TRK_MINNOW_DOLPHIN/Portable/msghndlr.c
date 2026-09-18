@@ -76,6 +76,7 @@ DSError TRKStandardACK(MessageBuffer *msg, MessageCommandID commandID, DSReplyEr
 /**
  * @note Address: 0x800F1E4C
  * @note Size: 0x1A4
+ * @note Match: 100%
  *
  * TRKDoSetOption (command 0x17/DSMSG_SetOption, matches ac-decomp's real
  * TRKDoSetOption exactly, same size). Real logic: reads 3 raw bytes
@@ -117,6 +118,7 @@ DSError TRKDoSetOption(MessageBuffer *msg) {
 /**
  * @note Address: 0x800F1FF0
  * @note Size: 0x100
+ * @note Match: 100%
  *
  * TRKDoStop (command 0x1A/DSMSG_Stop, matches ac-decomp's real TRKDoStop
  * exactly, same size). Maps TRKTargetStop()'s DSError result to a
@@ -149,6 +151,7 @@ DSError TRKDoStop(MessageBuffer *msg) {
 /**
  * @note Address: 0x800F20F0
  * @note Size: 0x530
+ * @note Match: 100%
  *
  * TRKDoStep (command 0x19/DSMSG_Step, matches ac-decomp's real TRKDoStep
  * exactly, same size). Real logic: PacketSizeError if length<3; reads
@@ -231,6 +234,7 @@ DSError TRKDoStep(MessageBuffer *msg) {
 /**
  * @note Address: 0x800F2620
  * @note Size: 0x154
+ * @note Match: 100%
  *
  * TRKDoContinue (command 0x18/DSMSG_Continue, matches ac-decomp's real
  * TRKDoContinue exactly, same size). NotStopped ACK if the target isn't
@@ -255,6 +259,7 @@ DSError TRKDoContinue(MessageBuffer *msg) {
 /**
  * @note Address: 0x800F2774
  * @note Size: 0x2F8
+ * @note Match: 100%
  *
  * TRKDoFlushCache (real command 0x16 in this build's own dispatch table -
  * NOT in the standard DSMSG_ enum in either reference decomp, both of
@@ -317,6 +322,7 @@ DSError TRKDoFlushCache(MessageBuffer *msg) {
 /**
  * @note Address: 0x800F2A6C
  * @note Size: 0x3C8
+ * @note Match: 100%
  *
  * TRKDoWriteRegisters (command 0x13/DSMSG_WriteRegisters, matches
  * ac-decomp's real TRKDoWriteRegisters exactly, same size).
@@ -412,6 +418,7 @@ DSError TRKDoWriteRegisters(MessageBuffer *msg) {
 /**
  * @note Address: 0x800F2E34
  * @note Size: 0x3CC
+ * @note Match: 100%
  *
  * TRKDoReadRegisters (command 0x12/DSMSG_ReadRegisters, matches
  * ac-decomp's real TRKDoReadRegisters exactly, same size).
@@ -506,6 +513,7 @@ DSError TRKDoReadRegisters(MessageBuffer *msg) {
 /**
  * @note Address: 0x800F3200
  * @note Size: 0x420
+ * @note Match: 100.00%
  *
  * TRKDoWriteMemory (command 0x11/DSMSG_WriteMemory, matches ac-decomp's
  * real TRKDoWriteMemory exactly, same size). PacketSizeError if
@@ -595,6 +603,7 @@ DSError TRKDoWriteMemory(MessageBuffer *msg) {
 /**
  * @note Address: 0x800F3620
  * @note Size: 0x410
+ * @note Match: 100.00%
  *
  * TRKDoReadMemory (command 0x10/DSMSG_ReadMemory, matches ac-decomp's
  * real TRKDoReadMemory exactly, same size). PacketSizeError if length!=8;
@@ -682,6 +691,7 @@ DSError TRKDoReadMemory(MessageBuffer *msg) {
 /**
  * @note Address: 0x800F3A30
  * @note Size: 0x398
+ * @note Match: 100%
  *
  * TRKDoCPUType (real command 6 in this build's own dispatch table - NOT
  * in the standard DSMSG_ enum in either reference decomp, both of which
@@ -734,6 +744,7 @@ DSError TRKDoCPUType(MessageBuffer *msg) {
 /**
  * @note Address: 0x800F3DC8
  * @note Size: 0x230
+ * @note Match: 100%
  *
  * TRKDoSupportMask (command 5/DSMSG_SupportMask, matches ac-decomp's real
  * TRKDoSupportMask exactly, same size). PacketSizeError if length!=1;
@@ -768,6 +779,7 @@ DSError TRKDoSupportMask(MessageBuffer *msg) {
 /**
  * @note Address: 0x800F3FF8
  * @note Size: 0x2D8
+ * @note Match: 100%
  *
  * TRKDoVersions (command 4/DSMSG_Versions, matches ac-decomp's real
  * TRKDoVersions exactly, same size). PacketSizeError if length!=1;
@@ -815,6 +827,7 @@ DSError TRKDoVersions(MessageBuffer *msg) {
 /**
  * @note Address: 0x800F42D0
  * @note Size: 0xB8
+ * @note Match: 100%
  *
  * TRKDoReset (command 3/DSMSG_Reset). Sends a standard NoError ACK then
  * calls the real reset handler (fn_800053E0, see above) - matches
@@ -830,6 +843,7 @@ DSError TRKDoReset(MessageBuffer *msg) {
 /**
  * @note Address: 0x800F4388
  * @note Size: 0xE4
+ * @note Match: 100%
  *
  * TRKDoDisconnect (command 2/DSMSG_Disconnect). Writes
  * MaybeIsTRKConnected=FALSE directly (inline, not via a wrapper call),
@@ -857,6 +871,7 @@ DSError TRKDoDisconnect(MessageBuffer *msg) {
 /**
  * @note Address: 0x800F446C
  * @note Size: 0xBC
+ * @note Match: 100%
  *
  * TRKDoConnect (command 1/DSMSG_Connect). Writes MaybeIsTRKConnected=TRUE
  * directly (inline, not via a wrapper call), then sends a standard
@@ -870,6 +885,7 @@ DSError TRKDoConnect(MessageBuffer *msg) {
 /**
  * @note Address: 0x800F4528
  * @note Size: 0xB0
+ * @note Match: 100%
  *
  * TRKDoUnsupported (command 0/default fallback - every unassigned
  * dispatch-table slot, see dispatch.c's own lbl_8025A448). Sends a

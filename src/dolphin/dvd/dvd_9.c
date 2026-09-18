@@ -34,6 +34,7 @@ DVDDiskID* DVDGetCurrentDiskID(void) {
 /**
  * @note Address: 0x800DAE90
  * @note Size: 0xF8
+ * @note Match: 85.35%
  *
  * Real verbatim port of pikmin2's own DVDCheckDisk (exact 0xF8-byte
  * size match, same jump-table dispatch on state+1 and the same
@@ -231,6 +232,7 @@ void __DVDPrepareResetAsync(DVDCBCallback callback) {
 /**
  * @note Address: 0x800DB0A4
  * @note Size: 0x38
+ * @note Match: 71.29%
  *
  * Real verbatim port of pikmin2's own dvd.c __DVDTestAlarm (same exact
  * 0x38 size).

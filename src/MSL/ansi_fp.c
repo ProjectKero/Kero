@@ -194,6 +194,7 @@ static inline void __rounddec(decimal* d, int digits)
 /**
  * @note Address: 0x800F8F60
  * @note Size: 0x110
+ * @note Match: 100%
  */
 void __ull2dec(decimal* result, unsigned long long val)
 {
@@ -229,6 +230,7 @@ void __ull2dec(decimal* result, unsigned long long val)
 /**
  * @note Address: 0x800F8CD4
  * @note Size: 0x28C
+ * @note Match: 100%
  */
 void __timesdec(decimal* result, const decimal* x, const decimal* y)
 {
@@ -299,6 +301,7 @@ void __timesdec(decimal* result, const decimal* x, const decimal* y)
 /**
  * @note Address: 0x800F8BE8
  * @note Size: 0xEC
+ * @note Match: 100%
  */
 void __str2dec(decimal* d, const char* s, short exp)
 {
@@ -346,6 +349,7 @@ void __str2dec(decimal* d, const char* s, short exp)
 /**
  * @note Address: 0x800F88A8
  * @note Size: 0x340
+ * @note Match: 100.00%
  */
 void __two_exp(decimal* result, short exp)
 {
@@ -466,6 +470,7 @@ void dummy(decimal* result, short exp)
 /**
  * @note Address: 0x800F866C
  * @note Size: 0x23C
+ * @note Match: 100.00%
  */
 void __num2dec_internal(decimal* d, double x)
 {
@@ -512,6 +517,7 @@ void __num2dec_internal(decimal* d, double x)
 /**
  * @note Address: 0x800F84C8
  * @note Size: 0x1A4
+ * @note Match: 100%
  */
 void __num2dec(const decform* form, double x, decimal* d)
 {

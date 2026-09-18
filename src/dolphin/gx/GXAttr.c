@@ -123,6 +123,7 @@
 /**
  * @note Address: 0x800EAD90
  * @note Size: 0x26C
+ * @note Match: 100.00%
  *
  * Direct port of pikmin2's real GXAttr.c GXSetVtxDesc. Prepended here since
  * contiguous with __GXXfVtxSpecs below.
@@ -299,6 +300,7 @@ void __GXCalculateVLim(void) {
 /**
  * @note Address: 0x800EB1DC
  * @note Size: 0x38
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real GXAttr.c GXClearVtxDesc. Appended here
  * since contiguous with __GXCalculateVLim above.
@@ -384,6 +386,7 @@ static inline void SETVAT(u32 *vatA, u32 *vatB, u32 *vatC, s32 attr, s32 compCnt
 /**
  * @note Address: 0x800EB214
  * @note Size: 0x25C
+ * @note Match: 100.00%
  *
  * Direct port of pikmin2's real GXAttr.c GXSetVtxAttrFmt. Appended here
  * since contiguous with GXClearVtxDesc above.
@@ -402,6 +405,7 @@ void GXSetVtxAttrFmt(GXVtxFmt format, GXAttr attr, GXCompCnt count, GXCompType t
 /**
  * @note Address: 0x800EB470
  * @note Size: 0x280
+ * @note Match: 97.65%
  *
  * Direct port of pikmin2's real GXAttr.c GXSetVtxAttrFmtv. Appended here
  * since contiguous with GXSetVtxAttrFmt above (was real-named-but-unclaimed,

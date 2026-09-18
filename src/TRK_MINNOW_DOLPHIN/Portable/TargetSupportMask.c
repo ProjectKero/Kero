@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x800F5ED0
  * @note Size: 0xA4
+ * @note Match: 100%
  *
  * RENAMED 2026-09-04 from the misleading guess "MaybeInitDefaultSaveRecord":
  * this is the real TRKTargetSupportMask - the sole `bl` caller is

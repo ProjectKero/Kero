@@ -116,6 +116,7 @@ extern u8 gTRKRestoreFlags[9];
 /**
  * @note Address: 0x800F5F98
  * @note Size: 0x438
+ * @note Match: 96.16%
  *
  * Real Dolphin SDK function (ac-decomp's own TRK_MINNOW_DOLPHIN/targimpl.c
  * TRKTargetAccessExtended2), ported verbatim - reads/writes the 0x20 real

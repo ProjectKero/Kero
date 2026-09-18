@@ -35,6 +35,7 @@ static DSError TRKDoNotifyStopped_Inline(MessageBuffer *msg, MessageCommandID cm
 /**
  * @note Address: 0x800F4F84
  * @note Size: 0xD8
+ * @note Match: 100%
  */
 DSError TRKDoNotifyStopped(MessageCommandID cmd) {
     DSError err;
