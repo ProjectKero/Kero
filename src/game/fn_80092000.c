@@ -21,6 +21,7 @@
 #include "game/fn_800BD6A8.h"
 #include "game/fn_800BD73C.h"
 #include "game/fn_800BDAA8.h"
+#include "game/SwitchAnimChannel.h"
 
 /* Real 1-arg call shape confirmed via ground-truth disasm of the callee
  * itself (build/GKREB2/asm/auto_01_800ABDD4_text.s): reads
@@ -31,7 +32,6 @@ extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
 extern void fn_8000B680(s32 index, void *actor);
 extern void fn_800111F4(s32 a, s32 b);
 extern void fn_800BD990(void *dst, void *src, f32 a);
-extern void SwitchAnimChannel(s32 index, s32 a);
 /* Not yet decompiled sibling function living in this same auto blob
  * (0x800907C0, between game/TryClaimFlaggedSlot.c and this file's own
  * address range) - real 4-arg (ctx, actor, buf, dt) call shape confirmed
@@ -138,7 +138,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
             fn_8000B680(childA, NULL);
             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
             fn_800224DC(childA, 1);
-            SwitchAnimChannel(childA, 0);
+            SwitchAnimChannel((void *) childA, 0);
         }
 
         M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) | 0xC0000000);
@@ -348,7 +348,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                             fn_8000B680(childA, NULL);
                             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
                             fn_800224DC(childA, 1);
-                            SwitchAnimChannel(childA, 0);
+                            SwitchAnimChannel((void *) childA, 0);
                         }
                     }
                 } else if (M2C_FIELD(ctx, f32 *, 0x484) < lbl_8029E8A4) {
@@ -366,7 +366,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                         fn_8000B680(childA, NULL);
                         M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
                         fn_800224DC(childA, 1);
-                        SwitchAnimChannel(childA, 0);
+                        SwitchAnimChannel((void *) childA, 0);
                     }
                 }
             }
@@ -639,7 +639,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                             fn_8000B680(childA, NULL);
                             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
                             fn_800224DC(childA, 1);
-                            SwitchAnimChannel(childA, 0);
+                            SwitchAnimChannel((void *) childA, 0);
                         }
                     }
                 } else if (M2C_FIELD(ctx, f32 *, 0x484) < lbl_8029E8A4) {
@@ -657,7 +657,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                         fn_8000B680(childA, NULL);
                         M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
                         fn_800224DC(childA, 1);
-                        SwitchAnimChannel(childA, 0);
+                        SwitchAnimChannel((void *) childA, 0);
                     }
                 }
             }
