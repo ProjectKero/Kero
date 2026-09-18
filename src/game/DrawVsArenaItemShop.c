@@ -57,7 +57,7 @@ static void *GetRenderSlotIcon(void *renderSlot) {
  * include/game/UpdateVsArenaSetupState.h, `playerIndex` selects which of
  * the 4 joined players' turn this is. Every per-player field access
  * below (readySubState/stockedCursor/pickedCursor/characterCursor/
- * frogCursor/unk74/pickedCount/pickedItems/tabGlow[4+playerIndex]) is a
+ * frogCursor/doneMenuCursor/pickedCount/pickedItems/tabGlow[4+playerIndex]) is a
  * real confirmed VsArenaSetupState field indexed by playerIndex,
  * matching ground-truth disasm's own `state + playerIndex` pointer-shift
  * addressing (a shift-then-fixed-displacement idiom that lands on the
@@ -102,7 +102,7 @@ static void *GetRenderSlotIcon(void *renderSlot) {
  *    OTHER active player's own `pickedItems[..][pickedCursor[
  *    playerIndex]]` - exact cross-player indexing not fully resolved
  *    here) looked up in the shared `g_activeStockedItemTable` name/desc table.
- * 7) If `state->unk56` (menu-input-locked flag) is set, forwards to
+ * 7) If `state->menuInputLocked` (menu-input-locked flag) is set, forwards to
  *    fn_800C4910 (still-unclaimed sibling, real 4-arg call site only).
  *
  * NonMatching, 458/766 instruction mismatches. The repeated "icon
@@ -320,7 +320,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
         }
     }
 
-    if (state->unk56 != 0) {
+    if (state->menuInputLocked != 0) {
         s32 sp8 = (s32) panelColor;
 
         fn_800C4910(state, 1, &sp8, *(u8 *) ((u8 *) &state->tabGlow[4 + playerIndex] + 4));

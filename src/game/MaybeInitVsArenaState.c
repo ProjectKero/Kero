@@ -90,14 +90,14 @@ extern const f32 lbl_8029EF20; /* 10.0 */
  *    then `current` (not declaration order) - retail's disasm stores
  *    the higher-offset field first at every site in this file that
  *    touches a VsArenaWidget pair.
- * 6) Sets 2 fixed highlight widgets (`widgets[unk66]`/`widgets[unk66+
- *    4]`, where unk66 is this struct's own confirmed "number of joined
+ * 6) Sets 2 fixed highlight widgets (`widgets[joinedPlayerCount]`/`widgets[joinedPlayerCount+
+ *    4]`, where joinedPlayerCount is this struct's own confirmed "number of joined
  *    players" field) to 1.2 - the ASSIGN PLAYERS cursor-highlight scale
  *    for whichever row is currently selected. CORRECTED: the 2nd
- *    widget's index is `unk66+4`, not `unk66+68` - confirmed via raw
+ *    widget's index is `joinedPlayerCount+4`, not `joinedPlayerCount+68` - confirmed via raw
  *    retail disasm address arithmetic (the literal store displacement
- *    off the `state+unk66*0x10` base is 0x160/0x15c, i.e. widget slot 4
- *    relative to `unk66`, not slot 68). The old `+68` index pointed at
+ *    off the `state+joinedPlayerCount*0x10` base is 0x160/0x15c, i.e. widget slot 4
+ *    relative to `joinedPlayerCount`, not slot 68). The old `+68` index pointed at
  *    a real, unrelated widget inside the per-player STOCKED-item grid
  *    range (item 8 below) - a genuine logic bug, not a cosmetic offset.
  * 7) Seeds the 4 ENTRY-row controller-slot highlight widgets (indices
@@ -134,8 +134,8 @@ extern const f32 lbl_8029EF20; /* 10.0 */
  * `target` written before `current` (not source declaration order) to
  * match retail's real store order - fixed throughout (the bulk
  * 197-entry loop, the 2 highlight widgets, the 4 ENTRY-row widgets);
- * (3) the 2nd highlight widget's real index is `unk66+4`, not
- * `unk66+68` (a genuine logic bug - `+68` pointed at an unrelated
+ * (3) the 2nd highlight widget's real index is `joinedPlayerCount+4`, not
+ * `joinedPlayerCount+68` (a genuine logic bug - `+68` pointed at an unrelated
  * widget inside the per-player STOCKED-item grid range), confirmed via
  * raw address arithmetic against retail's disasm. The bulk widget-init
  * loop's "16-wide unrolled mtctr/bdnz + 5-entry remainder tail" shape
@@ -265,10 +265,10 @@ void MaybeInitVsArenaState(void) {
         state->widgets[i].threshold = 0.00001f;
     }
 
-    state->widgets[state->unk66].target = 1.2f;
-    state->widgets[state->unk66].current = 1.2f;
-    state->widgets[state->unk66 + 4].target = 1.2f;
-    state->widgets[state->unk66 + 4].current = 1.2f;
+    state->widgets[state->joinedPlayerCount].target = 1.2f;
+    state->widgets[state->joinedPlayerCount].current = 1.2f;
+    state->widgets[state->joinedPlayerCount + 4].target = 1.2f;
+    state->widgets[state->joinedPlayerCount + 4].current = 1.2f;
 
     for (i = 0; i < 4; i++) {
         f32 x = (f32) (lbl_80250300[0].x + 0x1A);

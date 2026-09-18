@@ -66,7 +66,9 @@ typedef struct VsArenaSetupState {
                                   * assumed it was shared/cross-player - the code shows otherwise).
                                   * Decremented as the current player picks an item (state 6-9, sub-
                                   * state 0), incremented back if they un-pick it (sub-state 1). */
-    u8 unk54;             /* 0x54: incremented once per catch-up-frame iteration */
+    u8 bgScrollCounter;   /* 0x54: incremented once per catch-up-frame iteration; drives the
+                            * scrolling-tile background offset in game/MaybeUpdateVsArenaState.c's
+                            * own draw pass (confirmed there via disasm) */
     u8 unk55;             /* 0x55: main screen state - see UpdateVsArenaSetupState's switch:
                             * 0/1 = ENTRY (controller-vs-COM assignment), 2 = ASSIGN PLAYERS
                             * (controller-port cycling), 3 = SELECT A CHARACTER AND FROG's
@@ -97,7 +99,7 @@ typedef struct VsArenaSetupState {
                             * this pass (unlike the literal-19/20 scans already documented in
                             * include/game/MaybeUpdateVsSetupWizard.h), so this may not be the only
                             * other real entry point into state 14. */
-    u8 unk56;             /* 0x56: "menu input locked" flag, recomputed from the held-bits each state */
+    u8 menuInputLocked;   /* 0x56: "menu input locked" flag, recomputed from the held-bits each state */
     u8 charPickTurn;      /* 0x57: which joined-player slot (index into playerPadSlot[]) is
                             * currently picking a character (states 3/4) */
     u8 frogPickTurn;      /* 0x58: which joined-player slot is currently picking a frog
@@ -116,18 +118,23 @@ typedef struct VsArenaSetupState {
                             * map to anything seen in the real screenshots (all 4 ENTRY rows are
                             * always shown, not gated behind a toggle) - left as an honest unknown
                             * rather than guessing, see memory kero_vs_mode_screenshot_walkthrough */
-    u8 unk66;             /* 0x66: number of joined players (also a widget index, see VsArenaWidget) */
+    u8 joinedPlayerCount; /* 0x66: number of joined players (also a widget index, see VsArenaWidget) */
     u8 playerPadSlot[4];  /* 0x67: real controller/pad-slot index assigned to each player
                             * (0-4 = a real controller port, 5 = none/COM), set during ENTRY/
                             * ASSIGN PLAYERS and re-validated every frame in state 2 */
-    u8 unk6B;             /* 0x6B: current player cursor (states 2) */
+    u8 activePlayerCursor; /* 0x6B: current player cursor - used both as the ENTRY/ASSIGN
+                             * PLAYERS join-order cursor (state 2) and to index the per-player
+                             * GET READY tail (states 5's own advance-to-next-player logic) */
     u8 characterCursor[4]; /* 0x6C: per-player CHARACTER selection cursor (0-19), see
                              * SELECT A CHARACTER AND FROG's character pick (state 3);
                              * mutual exclusion via availableCharacterMask */
     u8 frogCursor[4];      /* 0x70: per-player FROG selection cursor (0-14), see SELECT A
                              * CHARACTER AND FROG's frog pick (state 4); mutual exclusion via
                              * availableFrogMask */
-    u8 unk74[4];          /* 0x74: per-player page cursor (0-2) */
+    u8 doneMenuCursor[4]; /* 0x74: per-player cursor (0-2) within the GET READY "Done" prompt's
+                            * own 3-option sub-menu (readySubState == 3, reached from
+                            * readySubState 2's "Done" prompt via curInput 0x100) - confirmed via
+                            * its own 3-way modulo tab-glow cycling at the case-3 tail */
     u8 pickedCount[4];    /* 0x78: per-player count of items picked so far during GET
                             * READY (0-5) */
     u8 pickedItems[4][5]; /* 0x7C: per-player picked-item-id list, i.e. the GET READY
@@ -138,7 +145,17 @@ typedef struct VsArenaSetupState {
      * so are addressed as such (not modeled here) rather than duplicated. */
     u8 unk90;             /* 0x90 */
     u8 unk91;             /* 0x91 */
-    u8 unk92[4];          /* 0x92: per-player "seated" flag (mirrors the playerPadSlot[4] pattern) */
+    u8 unk92[4];          /* 0x92: per-player ENTRY-row animation-phase byte, paired with
+                            * unkA0's own per-slot idle timer. CORRECTED 2026-09-18 (was
+                            * wrongly described as a boolean "seated" flag - real usage in
+                            * UpdateVsArenaSetupState.c's own ENTRY tail contradicts that: values
+                            * seen are 0 (idle default, randomly rolls to 1 or 2 on timeout), 1/2
+                            * (2 idle-blink variants, decay back to 0 via the switch's `default`
+                            * case), 3 (cursor is on this slot - the ONLY value that pauses the
+                            * idle timer, see the `!= 3` decay guard), 4 (just cycled this
+                            * slot's controller/COM assignment - a brief flash that decays back
+                            * to 3). A real small per-slot animation state machine, not a
+                            * boolean. */
     u8 pad96[0x98 - 0x96];
     f32 unk98;            /* 0x98: idle-animation timer */
     f32 unk9C;            /* 0x9C: idle-animation timer */

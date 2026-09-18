@@ -48,7 +48,7 @@ extern void fn_800C3A08(VsArenaSetupState *state);
  * index 5, not Gashapon's 4), then a 9-row x 6-column scrolling tiled
  * background (54 quads from a single source tile, lbl_802509C8[0],
  * offset by a running per-tile position derived from `state`'s own
- * unk54 byte - real semantics confirmed via include/game/
+ * bgScrollCounter byte - real semantics confirmed via include/game/
  * UpdateVsArenaSetupState.h: "incremented once per catch-up-frame
  * iteration").
  *
@@ -111,7 +111,7 @@ void MaybeUpdateVsArenaState(s32 catchUpFrames) {
         do {
             col = 0;
             do {
-                b = state->unk54;
+                b = state->bgScrollCounter;
                 dx = (b & 0x7F) + (col - 1) * 128;
                 dy = row * 0x40 - (b & 0x3F);
                 DrawQuadOffsetXY(&lbl_802509C8[0], 1, dx, dy);
