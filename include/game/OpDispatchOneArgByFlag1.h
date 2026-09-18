@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void MaybeDispatchOneArgByFlag1(ActorEventRecord *record, void *stack);
+void OpDispatchOneArgByFlag1(ActorEventRecord *record, void *stack);
 
 #endif

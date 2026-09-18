@@ -12,7 +12,7 @@
  * forwards its `+0x7A` byte (the same offset game/SetTargetIdAndFlag.c
  * writes) into `dest->result`.
  */
-void MaybeForwardExtraDataStateByte0x7A(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardExtraDataStateByte0x7A(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     void *actor = (void *) stack[-1];
     void *extraData = *(void **) ((u8 *) actor + 0x74);

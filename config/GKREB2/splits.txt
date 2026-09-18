@@ -578,7 +578,7 @@ game/ActorEventHandlerCluster_8002ABA8.c:
 game/ForwardVoidCallToThunk800CC500.c:
 	.text       start:0x8002ABF4 end:0x8002AC14
 
-game/MaybeDispatchOneArgByFlag1.c:
+game/OpDispatchOneArgByFlag1.c:
 	.text       start:0x8002AC14 end:0x8002AC50
 
 game/RequestGashaponTransition.c:

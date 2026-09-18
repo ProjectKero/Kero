@@ -38,7 +38,7 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 #include "game/OpApplyVec3AndFixedAxisToBaseFields1.h"
-#include "game/MaybeDispatchOneArgByFlag1.h"
+#include "game/OpDispatchOneArgByFlag1.h"
 #include "game/MaybeForwardActorExtraDataAngle0x14FromDegrees.h"
 #include "game/MaybeForwardActorManagerFieldValueAndVec3_1.h"
 #include "game/OpForwardIndirectFieldTwoValuesAndFloat1.h"
@@ -258,13 +258,13 @@ extern void OpForwardExtraDataField0x6Bit(ActorEventRecord *record, void *stack)
 extern void OpForwardExtraDataField0x8(ActorEventRecord *record, void *stack);
 extern void OpForwardExtraDataFloatField0x2C(ActorEventRecord *record, void *stack);
 extern void MaybeForwardExtraDataSetFlags0x6(ActorEventRecord *record, void *stack);
-extern void MaybeForwardExtraDataStateByte0x7A(ActorEventRecord *record, void *stack);
+extern void OpForwardExtraDataStateByte0x7A(ActorEventRecord *record, void *stack);
 extern void OpForwardFloatAdd(ActorEventRecord *record, void *stack);
 extern void OpForwardFloatDiv(ActorEventRecord *record, void *stack);
 extern void OpForwardFloatMul(ActorEventRecord *record, void *stack);
 extern void OpForwardFloatResult1(ActorEventRecord *record, void *stack);
 extern void OpForwardFloatSub(ActorEventRecord *record, void *stack);
-extern void MaybeForwardFloatToIntCast(ActorEventRecord *record, void *stack);
+extern void OpForwardFloatToIntCast(ActorEventRecord *record, void *stack);
 extern void SetResultToGameStateIndex(ActorEventRecord *record, void *stack);
 extern void MaybeForwardGlobalThreeValues2(ActorEventRecord *record, void *stack);
 extern void OpForwardIntAdd(ActorEventRecord *record, void *stack);
@@ -612,7 +612,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardFloatMul, /* 68 */
     OpForwardFloatDiv, /* 69 */
     MaybeSetSlotScaleFromIndex, /* 70 */
-    MaybeForwardFloatToIntCast, /* 71 */
+    OpForwardFloatToIntCast, /* 71 */
     MaybeAllocRenderSlotEntry, /* 72 */
     OpForwardRenderSlotAndTwoValues1, /* 73 */
     OpForwardTwoValues1, /* 74 */
@@ -870,7 +870,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpDispatchActorExtraDataField0x1C, /* 326 */
     OpForwardSlotGroundPosition, /* 327 */
     Nop_8013615C, /* 328 */
-    MaybeDispatchOneArgByFlag1, /* 329 */
+    OpDispatchOneArgByFlag1, /* 329 */
     Thunk_8002ABF4, /* 330 */
     OpForwardFourLookupsWithResult1, /* 331 */
     OpAdvanceStateByteAndStorePayload0x150, /* 332 */
@@ -1044,7 +1044,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardThreeValues, /* 500 */
     OpSpawnActorFromDirectionVector, /* 501 */
     OpForwardTwoValues36, /* 502 */
-    MaybeForwardExtraDataStateByte0x7A, /* 503 */
+    OpForwardExtraDataStateByte0x7A, /* 503 */
     OpForwardTwoValues37, /* 504 */
     OpForwardValueAndRouteLanguageIndexedSoundSource, /* 505 */
     OpPlayUISoundAndRouteLanguageIndexedSoundSource, /* 506 */

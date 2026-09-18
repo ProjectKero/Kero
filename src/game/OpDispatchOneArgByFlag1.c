@@ -13,7 +13,7 @@
  * If stack[-1] is nonzero, calls fn_800CC488(stack[-2]); otherwise
  * calls fn_800CC44C(stack[-2]).
  */
-void MaybeDispatchOneArgByFlag1(ActorEventRecord *record, void *stack) {
+void OpDispatchOneArgByFlag1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     if (argStack[-1] != 0) {
