@@ -24,10 +24,22 @@ itself).
   will show a real regression and that entry needs to be reverted/handled
   by hand instead (this script does not attempt a body-level fix for
   that class).
+- SECOND_PARAM_TYPED (exactly 2 params, 2nd is some OTHER real pointer
+  type the body dereferences directly, e.g. `s32 *stack`): THIS bucket
+  DOES touch the body, mechanically - renames the 2nd parameter to
+  `<origName>Raw` typed `void *`, and inserts one new local declaration
+  as the very first line of the function body: `TYPE name = (TYPE)
+  nameRaw;` (using the parameter's exact original type/name). Every
+  existing body reference to the original name is left untouched - it's
+  now a local instead of a parameter, C89-legal since the insert is the
+  first statement in the block. This is a real behavior-preserving
+  rewrite, not just a declaration edit, so verify each one individually
+  even more carefully than the other two buckets.
 
 Usage:
     python tools/fix_dispatch_table_signatures.py --category NEEDS_ADDED_PARAMS --apply
     python tools/fix_dispatch_table_signatures.py --category RETYPE_ONLY --apply
+    python tools/fix_dispatch_table_signatures.py --category SECOND_PARAM_TYPED --apply
     (omit --apply for a dry run that just prints the diffs)
 """
 import argparse
@@ -87,6 +99,49 @@ def ensure_actor_event_record_include(text):
     return text[:idx] + '#include "game/ActorEventRecord.h"\n' + text[idx:], True
 
 
+def build_second_param_typed_rename(p1):
+    """('rawName', 'origType', 'origName') from the real 2nd param, e.g.
+    's32 *stack' -> ('stackRaw', 's32 *', 'stack') - `origType` always
+    ends with a single space before where the star(s)+name would go, and
+    already has its star(s) attached to the base type (`'s32 *'`, not
+    `'s32 * '`), so `f'{origType}{origName}'` renders as `s32 *stack`."""
+    m = re.match(r'^(.*?)([A-Za-z_]\w*)$', p1)
+    if not m or not m.group(1).strip():
+        raise ValueError(f'cannot split param into type/name: {p1!r}')
+    orig_type = m.group(1).strip()
+    if not orig_type.endswith('*'):
+        orig_type += ' '
+    orig_name = m.group(2)
+    return f'{orig_name}Raw', orig_type, orig_name
+
+
+def apply_second_param_typed_fix(path, name, params):
+    p0, p1 = params
+    raw_name, orig_type, orig_name = build_second_param_typed_rename(p1)
+    new_params = f'{p0}, void *{raw_name}'
+
+    with open(path, encoding='utf-8') as f:
+        text = f.read()
+
+    pat = re.compile(
+        r'^(?P<pre>[A-Za-z_][\w \*]*?\s+' + re.escape(name) + r'\s*\()'
+        r'(?P<params>[^;{]*?)'
+        r'(?P<post>\)\s*(?P<brace>\{))',
+        re.MULTILINE)
+    matches = list(pat.finditer(text))
+    if len(matches) != 1:
+        return False, f'expected exactly 1 definition match, found {len(matches)}'
+    m = matches[0]
+    insert_pos = m.end('brace')
+    local_decl = f'\n    {orig_type}{orig_name} = ({orig_type.strip()}) {raw_name};'
+    new_text = (text[:m.start('params')] + new_params
+                + text[m.end('params'):insert_pos] + local_decl
+                + text[insert_pos:])
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(new_text)
+    return True, None
+
+
 def apply_fix(path, name, ret, old_params_str, new_params_str):
     with open(path, encoding='utf-8') as f:
         text = f.read()
@@ -115,13 +170,16 @@ def apply_fix(path, name, ret, old_params_str, new_params_str):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--category', required=True,
-                     choices=['NEEDS_ADDED_PARAMS', 'RETYPE_ONLY'])
+                     choices=['NEEDS_ADDED_PARAMS', 'RETYPE_ONLY', 'SECOND_PARAM_TYPED'])
     ap.add_argument('--apply', action='store_true')
     ap.add_argument('--limit', type=int, default=None)
+    ap.add_argument('--only-files', help='comma-separated list of file paths to '
+                     'restrict to (for scoping around another in-flight agent)')
     args = ap.parse_args()
 
     entries = extract_table_entries()
     defs = scan_all_definitions()
+    only_files = set(args.only_files.split(',')) if args.only_files else None
 
     todo = []
     for idx, name in entries:
@@ -129,6 +187,8 @@ def main():
         if cat != args.category:
             continue
         path, ret, params = detail
+        if only_files is not None and path not in only_files:
+            continue
         todo.append((idx, name, path, ret, list(params)))
 
     if args.limit:
@@ -137,6 +197,25 @@ def main():
     print(f'{len(todo)} entries in category {args.category}')
     ok, fail = 0, 0
     for idx, name, path, ret, params in todo:
+        if args.category == 'SECOND_PARAM_TYPED':
+            try:
+                raw_name, orig_type, orig_name = build_second_param_typed_rename(params[1])
+            except Exception as e:
+                print(f'[{idx}] {name}: SKIP ({e})')
+                fail += 1
+                continue
+            print(f'[{idx}] {name} ({path}): ({", ".join(params)}) -> '
+                  f'({params[0]}, void *{raw_name}) + local `{orig_type}{orig_name} = '
+                  f'({orig_type.strip()}) {raw_name};`')
+            if args.apply:
+                success, err = apply_second_param_typed_fix(path, name, params)
+                if not success:
+                    print(f'    FAILED: {err}')
+                    fail += 1
+                    continue
+            ok += 1
+            continue
+
         try:
             new_params, changed = build_new_params(args.category, params)
         except Exception as e:
