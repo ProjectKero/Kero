@@ -127,7 +127,7 @@ s32 TestSweepVsSkinnedMeshEntry(void *a, void *b, void *entry) {
                 f32 x = ctx->transformedPoints[0].x;
                 f32 y = ctx->transformedPoints[0].y;
                 f32 z = ctx->transformedPoints[0].z;
-                f32 m = ctx->margin;
+                f32 m = ctx->threshold;
 
                 if (!((x + m) < bounds[0]) &&
                     (!((x - m) > bounds[3]) || !((y + m) < bounds[1])) &&

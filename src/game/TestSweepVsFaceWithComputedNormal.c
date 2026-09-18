@@ -104,7 +104,7 @@ s32 TestSweepVsFaceWithComputedNormal(void *a, void *cur, void *arrBase) {
     f32 normal[4] __attribute__((aligned(8)));
     f32 *p1 = (f32 *) &ctx->transformedPoints[0];
     f32 *p2 = (f32 *) &ctx->transformedPoints[1];
-    f32 margin = ctx->margin;
+    f32 margin = ctx->threshold;
     f32 dot1, dot2;
     f32 hit[4] __attribute__((aligned(8)));
     f32 ax, ay, az;
