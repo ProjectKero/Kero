@@ -25,7 +25,7 @@
 #include "game/fn_800111F4.h"
 #include "game/fn_8000B680.h"
 #include "game/MaybeSetTargetIdAndFlag.h"
-#include "game/fn_800BD990.h"
+#include "game/SetupAimTrailMarker.h"
 
 /* Not yet decompiled sibling function living in this same auto blob
  * (0x800907C0, between game/TryClaimFlaggedSlot.c and this file's own
@@ -201,7 +201,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                     fn_800BD73C(ctx + 0x300, 0);
                 }
                 actor = fn_800ABF8C(actorManager, 1);
-                fn_800BD990(actor, ctx + 0x354, ctx + 0x324, M2C_FIELD(ctx, f32 *, 0x8600));
+                SetupAimTrailMarker(actor, ctx + 0x354, ctx + 0x324, M2C_FIELD(ctx, f32 *, 0x8600));
                 M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) & 0x7FFFFFFF);
             }
             lbl_8029C142 = 0;
@@ -427,7 +427,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                         fn_800BD73C(ctx + 0x300, 0);
                     }
                     actor = fn_800ABF8C(actorManager, 1);
-                    fn_800BD990(actor, ctx + 0x354, ctx + 0x324, M2C_FIELD(ctx, f32 *, 0x8600));
+                    SetupAimTrailMarker(actor, ctx + 0x354, ctx + 0x324, M2C_FIELD(ctx, f32 *, 0x8600));
                     MaybePlayUISound(0x185);
                     M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) & 0x7FFFFFFF);
                 } else {

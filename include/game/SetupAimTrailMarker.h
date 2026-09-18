@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_800BD990(void *marker, void *refPos, void *dirVec, f32 height);
+void SetupAimTrailMarker(void *marker, void *refPos, void *dirVec, f32 height);
 
 #endif

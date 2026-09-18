@@ -16,7 +16,7 @@ extern const f32 kZeroPointFiveInitDefault; /* 0.5f */
  * @note Address: 0x800BD990
  * @note Size: 0xDC
  * @note Match: TRUE 100% (verified via elfutil.py rawdiff against
- * build/GKREB2/obj/game/fn_800BD990.o - IDENTICAL)
+ * build/GKREB2/obj/game/SetupAimTrailMarker.o - IDENTICAL)
  *
  * Real 4-argument signature, confirmed via ground-truth disasm of both
  * this callee's own body AND every one of its 7 real call sites
@@ -70,7 +70,7 @@ extern const f32 kZeroPointFiveInitDefault; /* 0.5f */
  * placeholder register bits, a real byte-level (not just relocation-type)
  * mismatch against retail.
  */
-void fn_800BD990(void *marker, void *refPos, void *dirVec, f32 height) {
+void SetupAimTrailMarker(void *marker, void *refPos, void *dirVec, f32 height) {
     register void *base = marker;
     register void *ref = refPos;
 

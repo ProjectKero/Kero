@@ -21,7 +21,7 @@
 #include "game/fn_800111F4.h"
 #include "game/fn_8000B680.h"
 #include "game/MaybeSetTargetIdAndFlag.h"
-#include "game/fn_800BD990.h"
+#include "game/SetupAimTrailMarker.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -52,7 +52,7 @@ extern f32 lbl_8029EA40;
  * ensures a spline-cache buffer exists (`fn_8012F588`), and evaluates
  * one spline step (`fn_80040FEC`/`fn_8003ED64`). Then handles the
  * current pad-input event mask (`arg1->8`), an aim-camera state
- * transition (`fn_800ABF8C`/`fn_800BD73C`/`fn_800BD6A8`/`fn_800BD990`),
+ * transition (`fn_800ABF8C`/`fn_800BD73C`/`fn_800BD6A8`/`SetupAimTrailMarker`),
  * and (when the active camera isn't in "action replay" mode) applies a
  * D-pad-shaped power-tilt adjustment to `var_r30`'s own 4-float array
  * fields (0x0/0x8, tilted toward 0x18/0x20 or 0xC/0x14 by
@@ -152,7 +152,7 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
                     fn_800BD73C((u8 *) arg0 + 0x300, 0);
                 }
                 varR30 = fn_800ABF8C(actorManager, 1);
-                fn_800BD990(varR30, (u8 *) arg0 + 0x354, (u8 *) arg0 + 0x324, M2C_FIELD(arg0, f32 *, 0x8600));
+                SetupAimTrailMarker(varR30, (u8 *) arg0 + 0x354, (u8 *) arg0 + 0x324, M2C_FIELD(arg0, f32 *, 0x8600));
                 M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) & 0x7FFFFFFF);
             } else {
                 varR30 = fn_800ABF8C(actorManager, 2);

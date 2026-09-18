@@ -21,7 +21,7 @@
 #include "game/GetActorManagerVec3Field.h"
 #include "game/fn_800BD6A8.h"
 #include "game/fn_800BD73C.h"
-#include "game/fn_800BD990.h"
+#include "game/SetupAimTrailMarker.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -29,12 +29,12 @@
 #define ASM
 #endif
 
-/* fn_800BD990's real 4-arg (marker, refPos, dirVec, height) shape was
+/* SetupAimTrailMarker's real 4-arg (marker, refPos, dirVec, height) shape was
  * first independently re-derived at THIS call site (ground-truth disasm
  * showed a live r3 - the marker actor just returned by
  * `fn_800ABF8C(actorManager, 1)` immediately above - as a genuine
- * leading argument), later fully confirmed once fn_800BD990 itself was
- * decompiled (game/fn_800BD990.c) - that file's own top comment has the
+ * leading argument), later fully confirmed once SetupAimTrailMarker itself was
+ * decompiled (game/SetupAimTrailMarker.c) - that file's own top comment has the
  * complete register-role writeup. game/SetupAimTurnState.c's own sibling
  * call site was missing this same leading argument (an uncorrected
  * first-pass transcription, not a genuine shape difference) and has
@@ -90,7 +90,7 @@ extern f32 lbl_8029C980;
  * reticle back to the "hover" marker (`ctx+0x460` fade-out) and returns
  * to state 0, or (if already hovering) falls into the same "release"
  * block 0x100 uses; 0x800 shifts the aim marker forward one waypoint
- * (`fn_800BD990`, UI sound 0x185); 0x100 either releases the reticle
+ * (`SetupAimTrailMarker`, UI sound 0x185); 0x100 either releases the reticle
  * back to hover (same block as above) or, if already hovering, THE
  * REAL "CONFIRM AIM" PRESS - advances to state 2; 0x400 is the
  * "message pending" check this cluster's siblings all share
@@ -130,7 +130,7 @@ extern f32 lbl_8029C980;
  * m2c's own raw output dropped or undercounted (`fn_800111F4`'s real
  * first `s32` argument at all 3 call sites, `SetupVec3AddPairedSingle`'s real
  * leading actor-pointer argument, `fn_80011418`'s real 2nd argument,
- * and `fn_800BD990`'s real leading marker-pointer argument - the last
+ * and `SetupAimTrailMarker`'s real leading marker-pointer argument - the last
  * cross-checked directly against this call site's own register
  * liveness, not copied from a sibling file's own possibly-incomplete
  * guess), and hand-transcribed all 4 real paired-single blocks
@@ -266,7 +266,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                     fn_800BD73C(ctx + 0x300, 0);
                 }
                 marker = fn_800ABF8C(actorManager, 1);
-                fn_800BD990(marker, ctx + 0x354, ctx + 0x324, M2C_FIELD(ctx, f32 *, 0x8600));
+                SetupAimTrailMarker(marker, ctx + 0x354, ctx + 0x324, M2C_FIELD(ctx, f32 *, 0x8600));
                 MaybePlayUISound(0x185);
                 M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) & 0x7FFFFFFF);
             } else {

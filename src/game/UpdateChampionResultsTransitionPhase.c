@@ -5,7 +5,7 @@
 #include "game/BuildRotationMatrices.h"
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/fn_801397D0.h"
-#include "game/fn_800BD990.h"
+#include "game/SetupAimTrailMarker.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -68,14 +68,14 @@ extern f32 lbl_8029C91C;
  *    actor - cleared here to hide/deactivate it), computes a paired-
  *    single position-delta vector into a stack Vec3 (hand-transcribed
  *    from disasm, m2c can't decode `ps_sub`/`psq_l`), then calls
- *    `fn_800BD990(marker, refPos, dirVec, height)` (game/fn_800BD990.c's
+ *    `SetupAimTrailMarker(marker, refPos, dirVec, height)` (game/SetupAimTrailMarker.c's
  *    own real 4-argument signature, confirmed via that function's own
  *    ground-truth disasm), passing the active actor as `marker`,
  *    `ctx+0x2D0` as `refPos`, the just-computed stack delta as `dirVec`,
  *    and `lbl_8029C918` as `height`. UPDATE: this stack delta vector is
  *    NOT dead - a prior pass here mischaracterized it as a "leftover
  *    register, not a real argument" (this cluster's own
- *    `fn_800BC59C`/`fn_80134C74` pattern) before `fn_800BD990` itself
+ *    `fn_800BC59C`/`fn_80134C74` pattern) before `SetupAimTrailMarker` itself
  *    had been decompiled; its real body forwards this exact vector into
  *    `fn_80140DE4` as a genuine normalize input, producing a live result
  *    written into the actor's own struct.
@@ -115,12 +115,14 @@ extern f32 lbl_8029C91C;
  *
  * Confirmed via m2c + full ground-truth disasm cross-check: fixed the 1
  * `cror`-combined float comparison (state 3's `>=`), hand-transcribed
- * the 1 dead paired-single delta-vector island m2c couldn't decode, and
- * corrected 2 call-argument shapes against this project's own already-
- * established real headers for `fn_800BD990`/`fn_801397D0` (m2c's own
- * raw output guessed several extra spurious trailing arguments from
- * leftover live registers at both call sites, per this cluster's own
- * recurring gotcha).
+ * the 1 paired-single delta-vector island m2c couldn't decode (a real,
+ * live `SetupAimTrailMarker` argument, not dead - see this file's own
+ * state-0 writeup above), and corrected 2 call-argument shapes against
+ * this project's own already-established real headers for
+ * `SetupAimTrailMarker`/`fn_801397D0` (m2c's own raw output guessed
+ * several extra spurious trailing arguments from leftover live
+ * registers at both call sites, per this cluster's own recurring
+ * gotcha).
  *
  * UPDATED 2026-09-10: found+fixed 4 real bugs via a full elfutil.py rawdiff
  * audit (raw_bytes_match word-diffs 222 -> 167; fuzzy_match_percent
@@ -227,15 +229,15 @@ s32 UpdateChampionResultsTransitionPhase(void *ctx_, f32 dt) {
 
         *(u8 *) ((u8 *) actor + 0x2F0) = 0;
 
-        /* Real 4th argument to fn_800BD990 below (its own `dirVec`
-         * param, r5) - NOT dead: fn_800BD990 forwards this exact stack
+        /* Real 4th argument to SetupAimTrailMarker below (its own `dirVec`
+         * param, r5) - NOT dead: SetupAimTrailMarker forwards this exact stack
          * vector whole into fn_80140DE4 as a real normalize input,
          * writing a live result into `actor+0x18` that later feeds its
          * own perpendicular-vector computation at `actor+0xc` - see
-         * game/fn_800BD990.c's own top comment for the full ground-truth
+         * game/SetupAimTrailMarker.c's own top comment for the full ground-truth
          * disasm writeup. (This file's own top comment previously
          * mischaracterized this as a dead "leftover register" value -
-         * corrected here once fn_800BD990 itself was decompiled and its
+         * corrected here once SetupAimTrailMarker itself was decompiled and its
          * real body confirmed the 3rd GPR argument IS read.) Hand-
          * transcribed from disasm, m2c can't decode ps_sub/psq_l. */
         {
@@ -258,7 +260,7 @@ s32 UpdateChampionResultsTransitionPhase(void *ctx_, f32 dt) {
                 psq_st   ps_a, 8(pOut), 1, 0
             }
 #endif // clang-format on
-            fn_800BD990(actor, ctx + 0x2D0, sp10, lbl_8029C918);
+            SetupAimTrailMarker(actor, ctx + 0x2D0, sp10, lbl_8029C918);
         }
 
         ctx[0x778] = 0xA;
