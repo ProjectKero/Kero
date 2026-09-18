@@ -9,6 +9,9 @@ extern u8 lbl_802975A8[0x18];
 /**
  * @note Address: 0x8012AB2C
  * @note Size: 0x74
+ * @note Match: 10% (6/58 instructions, rough instruction-diff measure -
+ * see NonMatching note below for why raw byte-percent isn't meaningful
+ * here)
  *
  * Scans channel `channelIndex`'s own keyframe array (same track layout as
  * MaybeEvaluateAnimChannel, fn_8012A8F0 - `*(channelSet+4)` is the shared
@@ -35,6 +38,22 @@ extern u8 lbl_802975A8[0x18];
  * root-motion-style looping animation, but not independently proven
  * beyond that one call site. Real struct/field names unconfirmed beyond
  * what's documented above.
+ *
+ * NonMatching (116 vs our 204 bytes): retail decodes all 3 fixed-point
+ * fields with a single 2-wide `psq_l ...,qr7`/1-wide `psq_l ...,qr7`
+ * pair (the GQR7 quantized-load hardware doing the s16-to-float
+ * fixed-point conversion AND the 1/1024 scale in the load itself, then
+ * `psq_st`s the result straight into `lbl_802975A8`) instead of the 3
+ * separate scalar magic-constant int-to-float conversions this C
+ * produces - confirmed via direct disasm diff, not guessed. Not
+ * rewritten as hand-transcribed asm this pass: no existing precedent in
+ * this codebase uses a genuinely non-zero-type quantized `psq_l` (every
+ * other `psq_l`/`psq_st` asm block in the project uses plain qr0/type-0,
+ * i.e. no quantization) to crib the exact GQR-type-7/scale-10 register
+ * semantics from, and the 3-value decode is small enough that the
+ * value-correctness here is not in doubt - a real future lead, not
+ * chased further this pass per this project's "don't chase the last %
+ * without new understanding" rule.
  */
 f32 *MaybeCacheAnimChannelOrigin(void *channelSet, s32 channelIndex) {
     u8 *trackData = *(u8 **) ((u8 *) channelSet + 4);

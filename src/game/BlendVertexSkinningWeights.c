@@ -21,6 +21,10 @@ extern Mtx44 lbl_802975C0[64];
 /**
  * @note Address: 0x8012B604
  * @note Size: 0x1E0
+ * @note Match: 1% (2/195 instructions, rough instruction-diff measure -
+ * see the NonMatching paragraph below: a deliberate scalar-C-for-
+ * paired-single-SIMD rewrite, same accepted tradeoff as game/
+ * TestSweepVsFaceWithComputedNormal.c's own documented precedent)
  *
  * `self` layout (fields confirmed via this function's own disasm; the u16
  * count @0 and Vec array @0x10 are the SAME fields game/TestSweepVsSkinnedMeshEntry.c/

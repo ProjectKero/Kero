@@ -215,8 +215,8 @@ void OpSetActorSubStateVec2AndClearFlags(ActorEventRecord *dest, void *stackRaw)
     s32 *stack = (s32 *) stackRaw;
     u8 *sub = *(u8 **) ((u8 *) stack[-3] + 0x74);
 
-    *(f32 *) (sub + 0x10) = stack[-2];
-    *(f32 *) (sub + 0x14) = stack[-1];
+    *(f32 *) (sub + 0x10) = *(f32 *) &stack[-2];
+    *(f32 *) (sub + 0x14) = *(f32 *) &stack[-1];
     *(u16 *) (sub + 0x1C) = 0;
     *(u16 *) (sub + 0x1E) = 0;
     *(u16 *) (sub + 0x18) = 0;

@@ -90,11 +90,10 @@ void OpForwardExtraDataField0x4WithFallback(ActorEventRecord *dest, void *stackR
  * @note Size: 0x4C
  * @note Match: 100%
  *
- * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
- * param) is never touched. Adds a stored position (g_levelData's own
- * `+0x2DC/+0x2E0/+0x2E4` floats) to `stack[-3..-1]` and stores the sum
- * into `stack[-4]`'s own `+0x38/+0x3C/+0x40` fields. No-op if
- * `stack[-4]` or g_levelData is NULL.
+ * Adds a stored position (g_levelData's own `+0x2DC/+0x2E0/+0x2E4`
+ * floats) to `stack[-3..-1]` and stores the sum into `stack[-4]`'s own
+ * `+0x38/+0x3C/+0x40` fields. No-op if `stack[-4]` or g_levelData is
+ * NULL. `dest` is never read.
  */
 void OpAddStatePositionOffsetToTarget(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -134,14 +133,13 @@ void OpForwardTwoValuesResult1(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
- * param) is never touched. `stack[-3]`'s own `+0x68` is treated as the
- * base of a flat pointer array (same "channels" shape as
- * OpSetChannelFloatField0x58/etc. below), indexed by `stack[-2]` with no
- * NULL check on the selected channel before writing `stack[-1]` (as f32)
- * into its `+0x4C` field - retail trusts the caller to pass a valid
- * index/non-NULL channel here (unlike the checked siblings, which
- * also support a `-1` broadcast-to-all-4 mode this one lacks).
+ * `stack[-3]`'s own `+0x68` is treated as the base of a flat pointer
+ * array (same "channels" shape as OpSetChannelFloatField0x58/etc.
+ * below), indexed by `stack[-2]` with no NULL check on the selected
+ * channel before writing `stack[-1]` (as f32) into its `+0x4C` field -
+ * retail trusts the caller to pass a valid index/non-NULL channel here
+ * (unlike the checked siblings, which also support a `-1`
+ * broadcast-to-all-4 mode this one lacks). `dest` is never read.
  */
 void OpSetIndexedChannelFloatField0x4C(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;

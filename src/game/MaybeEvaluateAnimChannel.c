@@ -8,6 +8,11 @@ extern f32 lbl_8029FD50; /* .sdata2 float constant - default/identity fallback v
 /**
  * @note Address: 0x8012A8F0
  * @note Size: 0x23C
+ * @note Match: 2% (7/325 instructions, rough instruction-diff measure -
+ * see the "not proven byte-identical" paragraph below for why: a
+ * deliberate scalar-C-for-paired-single-SIMD rewrite, same accepted
+ * tradeoff as game/ShopMenuGrid.c's own inline blend and game/
+ * BlendVertexSkinningWeights.c's own sibling situation)
  *
  * Evaluates channel `channelIndex` of `channelSet` (the same object
  * MaybeGetAnimChannelDuration/MaybeCacheAnimChannelOrigin index into) at

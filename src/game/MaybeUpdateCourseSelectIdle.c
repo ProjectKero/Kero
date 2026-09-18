@@ -195,6 +195,11 @@ static void UpdateCourseSelectPickerHighlight(CourseSelectState *state, void *lo
 
 /**
  * @note Address: 0x800466E8 (inside MaybeUpdateCourseSelectIdle, see below)
+ * @note Match: N/A - retail inlined this logic directly into
+ * MaybeUpdateCourseSelectIdle with no separate symbol of its own, so
+ * there is no independent retail byte range to diff this `static`
+ * helper against; see MaybeUpdateCourseSelectIdle's own @note Match
+ * line for the real, only-meaningful match status covering this code.
  *
  * Real Gekko paired-single hit test extracted from the middle of
  * MaybeUpdateCourseSelectIdle's own planet-picking loop below: builds a
