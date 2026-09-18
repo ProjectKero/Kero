@@ -4011,6 +4011,9 @@ game/sweep/sweep_8013AFCC.c:
 game/fn_8013AFD4.c:
 	.text       start:0x8013AFD4 end:0x8013B0A4
 
+game/fn_8013B24C.c:
+	.text       start:0x8013B24C end:0x8013B410
+
 game/LookupRenderSlotKeyRecordSlow.c:
 	.text       start:0x8013B410 end:0x8013B4D0
 

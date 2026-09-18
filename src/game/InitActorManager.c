@@ -91,8 +91,11 @@ extern f32 lbl_8029ECF8;
 extern f32 lbl_8029ECFC;
 extern f32 lbl_8029ED00;
 /* 4 more real f32 globals, only referenced by this function's own
- * fn_8013B24C call - values not independently read from the DOL this
- * pass, just declared with the correct type/register-load shape. */
+ * fn_8013B24C call - now confirmed via game/fn_8013B24C.c's own body
+ * as that function's real c/d/e/f/g default params (TrackedObj's own
+ * paramC/D/E/F/G fields, game/TrackedObj.h) - individual values not
+ * independently read from the DOL this pass, just declared with the
+ * correct type/register-load shape. */
 extern f32 lbl_8029ED04;
 extern f32 lbl_8029ED0C;
 extern f32 lbl_8029ED10;
@@ -220,7 +223,7 @@ ActorManager *InitActorManager(void) {
         am->slotDescriptorBlock = fn_800AE208(0x40);
         MaybeAllocTaskManager(0x50);
 
-        am->trackedObj = (void *) fn_8013B24C(6, 8, lbl_8029ED04, lbl_8029ED04, lbl_8029ED14, lbl_8029ED0C, lbl_8029ED10);
+        am->trackedObj = fn_8013B24C(6, 8, lbl_8029ED04, lbl_8029ED04, lbl_8029ED14, lbl_8029ED0C, lbl_8029ED10);
 
         fn_8012C524((s32 *) am->actorPool, (s32) am->shapeTable);
 
