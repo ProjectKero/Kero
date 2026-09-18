@@ -178,26 +178,13 @@ extern f32 lbl_8029EA6C;
  * table (see include/game/GameState.h's own GAME_STATE_ATTRACT_MODE enum
  * comment).
  *
- * Confirmed via m2c (build/GKREB2/asm/auto_01_80095BFC_text.s, run
- * together with the jump table's own object,
- * build/GKREB2/asm/game/sweep_data/sweep_data_8016A5F8.s, to resolve the
- * `bctr` jump-table cross-object reference) plus full ground-truth disasm
- * cross-check of every M2C_ERROR spot (the cror combine, 1 fabsf gate, 2
- * paired-single delta/ComputeDistance3D islands, the dot-product fold,
- * and the cross-product axis block) and every callee whose real arg
- * count/type disagreed with m2c's own guess (11 real call-argument fixes
- * total, cross-checked against this project's own already-confirmed
- * headers where one existed). `ctx`/`rec`/`anim`/`actor`'s own real
- * struct shapes kept as raw M2C_FIELD offset casts, not independently
- * confirmed - matching this cluster's own established convention.
- * NonMatching first pass - not chased to byte parity given the size of
- * this function, per this project's own established convention for this
- * dispatch-table cluster (see e.g. game/SetupAimTurnState.c/game/SetupBallisticPowerTurnState.c/
- * game/fn_80092000.c's own top comments). UPDATED 2026-09-10: fixed a
- * real `lbl_80262718` extern-type bug (stray `void *` instead of the real
- * `u8[0x3C0]` array), same bug found and fixed across 5 files this pass -
- * see game/MaybeUpdateCourseSelectHintSubmenu.c for the full writeup.
- * 82.24% -> 82.29% fuzzy; not chased further.
+ * `ctx`/`rec`/`anim`/`actor`'s own real struct shapes kept as raw
+ * M2C_FIELD offset casts, not independently confirmed - matching this
+ * cluster's own established convention. NonMatching first pass - not
+ * chased to byte parity given the size of this function, per this
+ * project's own established convention for this dispatch-table cluster
+ * (see e.g. game/SetupAimTurnState.c/game/SetupBallisticPowerTurnState.c/
+ * game/fn_80092000.c's own top comments).
  */
 s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
     void *actorManager = g_actorManager;
