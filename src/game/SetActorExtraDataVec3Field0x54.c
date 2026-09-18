@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/MotionTrailBuffer.h"
+#include "game/Actor.h"
 
 extern MotionTrailBuffer g_motionTrailBuffer;
 
@@ -31,17 +32,17 @@ void fn_8004D254(void *value, f32 f) {
 /**
  * @note Address: 0x8004D280
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Writes 3 consecutive f32 fields (+0x54/+0x58/+0x5C, likely a Vec3)
- * into the actor's own extra-data buffer
- * (*(void**)((u8*)actor+0x74)) from a caller-supplied 3-float array -
- * same "Vec3 into extraData" shape as game/SetActorExtraDataVec3Field0x18.c,
- * but taking a pointer argument instead of 3 separate argSlots values.
- * No decompiled `bl` caller found yet. True 100%. Graduated out of the
- * sweep pile.
+ * into the actor's own extra-data buffer from a caller-supplied 3-float
+ * array - same "Vec3 into extraData" shape as
+ * game/SetActorExtraDataVec3Field0x18.c, but taking a pointer argument
+ * instead of 3 separate argSlots values. No decompiled `bl` caller
+ * found yet.
  */
 void MaybeSetActorExtraDataVec3Field0x54(void *actor, f32 *vec) {
-    void *extraData = *(void **) ((u8 *) actor + 0x74);
+    void *extraData = ((Actor *) actor)->extraData;
     *(f32 *) ((u8 *) extraData + 0x54) = vec[0];
     *(f32 *) ((u8 *) extraData + 0x58) = vec[1];
     *(f32 *) ((u8 *) extraData + 0x5C) = vec[2];
