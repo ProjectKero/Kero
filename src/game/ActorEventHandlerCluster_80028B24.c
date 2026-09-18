@@ -511,10 +511,10 @@ void OpSetActorExtraDataFourFloatField0x20(ActorEventRecord *dest, void *stackRa
     s32 *stack = (s32 *) stackRaw;
     void *extraData = *(void **) ((u8 *) stack[-5] + 0x74);
 
-    *(f32 *) ((u8 *) extraData + 0x20) = stack[-4];
-    *(f32 *) ((u8 *) extraData + 0x24) = stack[-3];
-    *(f32 *) ((u8 *) extraData + 0x28) = stack[-2];
-    *(f32 *) ((u8 *) extraData + 0x2C) = stack[-1];
+    *(f32 *) ((u8 *) extraData + 0x20) = *(f32 *) &stack[-4];
+    *(f32 *) ((u8 *) extraData + 0x24) = *(f32 *) &stack[-3];
+    *(f32 *) ((u8 *) extraData + 0x28) = *(f32 *) &stack[-2];
+    *(f32 *) ((u8 *) extraData + 0x2C) = *(f32 *) &stack[-1];
 }
 
 /**
@@ -528,8 +528,8 @@ void OpSetActorExtraDataFourFloatField0x10(ActorEventRecord *dest, void *stackRa
     s32 *stack = (s32 *) stackRaw;
     void *extraData = *(void **) ((u8 *) stack[-5] + 0x74);
 
-    *(f32 *) ((u8 *) extraData + 0x10) = stack[-4];
-    *(f32 *) ((u8 *) extraData + 0x14) = stack[-3];
-    *(f32 *) ((u8 *) extraData + 0x18) = stack[-2];
-    *(f32 *) ((u8 *) extraData + 0x1C) = stack[-1];
+    *(f32 *) ((u8 *) extraData + 0x10) = *(f32 *) &stack[-4];
+    *(f32 *) ((u8 *) extraData + 0x14) = *(f32 *) &stack[-3];
+    *(f32 *) ((u8 *) extraData + 0x18) = *(f32 *) &stack[-2];
+    *(f32 *) ((u8 *) extraData + 0x1C) = *(f32 *) &stack[-1];
 }
