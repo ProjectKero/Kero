@@ -26,6 +26,7 @@ extern s32 FindNearestNodeAndStoreResult(void *tree, void *pos, f32 *out);
 /**
  * @note Address: 0x80012E04
  * @note Size: 0x220
+ * @note Match: 57.52%
  *
  * Ground-probe "adopt/refine the actor's real Y position at `pos`"
  * helper shared by this whole ground/ledge-probe + swing-corridor
