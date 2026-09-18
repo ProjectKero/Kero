@@ -124,7 +124,7 @@ extern f32 lbl_8029ED14;
  *   +0x54   AllocCounted64ByteArray(0x200)    fn_8012DC34
  *   +0x58   MaybeAllocCountedArray(0x40)           ZeroSubObjectField4
  *   +0x5C   AllocStreamBuffer()                (no release counterpart found)
- *   +0x60   MaybeAllocCounted48ByteArray(0x80)     fn_8013BA7C
+ *   +0x60   MaybeAllocCounted48ByteArray(0x80)     ResetRenderSlotLookupTable
  *   +0x64   fn_800AE208(0x40)                      MaybeResetIndexedArraySlot
  *
  * Also calls MaybeAllocTaskManager(0x50) (result not stored in

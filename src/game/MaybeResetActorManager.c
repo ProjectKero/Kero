@@ -15,7 +15,7 @@
 #include "game/fn_80135088.h"
 #include "game/fn_80136408.h"
 #include "game/fn_8013AFD4.h"
-#include "game/fn_8013BA7C.h"
+#include "game/ResetRenderSlotLookupTable.h"
 #include "game/ReleaseAllPoolNodesInArray.h"
 #include "game/ResetIndexedArraySlot.h"
 
@@ -73,7 +73,7 @@ extern f32 lbl_8029ED00;
  * 3. Releases a batch of further owned sub-objects by field, each via its
  *    own dedicated releaser: +0x48 (MaybeReleaseAllPoolNodesInArray),
  *    +0x50/+0x4C/+0x54/+0x58/+0x44/+0x60/+0x64 (fn_8012D744/fn_8012A53C/
- *    fn_8012DC34/ZeroSubObjectField4/fn_80135088/fn_8013BA7C/
+ *    fn_8012DC34/ZeroSubObjectField4/fn_80135088/ResetRenderSlotLookupTable/
  *    MaybeResetIndexedArraySlot respectively), then unconditionally
  *    `fn_80136408()`, then +0x40 via `fn_8013AFD4` (only if non-NULL),
  *    then unconditionally `fn_800B9B20()`.
@@ -133,7 +133,7 @@ void MaybeResetActorManager(void *actorManager) {
         fn_8012DC34((s32) base->field0x54);
         ZeroSubObjectField4((s32) base->spawnRecordTable);
         fn_80135088((s32) base->eventRecords);
-        fn_8013BA7C((s32) base->renderSlotLookupTable);
+        ResetRenderSlotLookupTable(base->renderSlotLookupTable);
         MaybeResetIndexedArraySlot(base->slotDescriptorBlock);
         fn_80136408();
 

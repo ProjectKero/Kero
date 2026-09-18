@@ -209,7 +209,7 @@ typedef struct ActorManager {
      * fn_8012DD0C). */
     void *streamBuffer;
     /* +0x60: the render-slot-by-key lookup table - MaybeAllocCounted48ByteArray(0x80)
-     * in game/InitActorManager.c, released via fn_8013BA7C in
+     * in game/InitActorManager.c, released via ResetRenderSlotLookupTable in
      * game/MaybeResetActorManager.c. Looked up via LookupRenderSlotKeyRecordFast/
      * LookupRenderSlotKeyRecordSlow/InsertRenderSlotKeyRecordFast/InsertRenderSlotKeyRecordSlow in game/AllocRenderSlotFromKey.c. */
     void *renderSlotLookupTable;

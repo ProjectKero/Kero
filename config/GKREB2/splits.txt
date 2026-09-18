@@ -4018,6 +4018,9 @@ game/InsertRenderSlotKeyRecordSlow.c:
 game/InsertRenderSlotKeyRecordFast.c:
 	.text       start:0x8013B968 end:0x8013BA7C
 
+game/ResetRenderSlotLookupTable.c:
+	.text       start:0x8013BA7C end:0x8013BB58
+
 game/AllocCounted48ByteArray.c:
 	.text       start:0x8013BB58 end:0x8013BBBC
 

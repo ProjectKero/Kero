@@ -18,7 +18,9 @@
  *
  * Confirmed callers: game/PoolNodeReleaseHook.c's type-4 pool-node
  * teardown case (`ResetVariableArrayAndSecondaryBuffer(sub + 0x30)`), and
- * a second call site at 0x8013bae4 inside still-unclaimed fn_8013BA7C.
+ * a second call site at 0x8013bae4 inside game/ResetRenderSlotLookupTable.c
+ * (`ResetVariableArrayAndSecondaryBuffer(node + 0x10)` per "slow" bucket
+ * node, see that file's own doc comment).
  */
 static inline u8 *GetVariableArrayEntry(u8 *base, s32 index) {
     return base + index * 0x60;
