@@ -34,7 +34,7 @@ extern const f32 kFloatZero; /* .sdata2:0x8029DFC8 */
 extern f32 lbl_8029E014, lbl_8029E018; /* 3 position/rotation floats, same shape as PicwickState.c/ShopState.c's own SetVec3 callers */
 extern f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitSmoothedRumbleValue's own rect/duration floats */
 
-extern void *fn_80070E44(u8 rank); /* one of this state's own not-yet-decompiled callees - allocates/looks up a per-rank UI record, real shape unconfirmed */
+#include "game/SpawnResultsPodiumActor.h"
 #include "game/fn_800CCDE4.h"
 #include "game/AllocScaleRecord.h"
 #include "game/fn_8006E930.h"
@@ -65,8 +65,9 @@ extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 si
  * Then, for each of the course's own scenery/entity templates at
  * `g_resolvedCourseHandle.templates` (bounded by its own `courseCount` field - the SAME
  * template array Attract Mode's/Stroke Play's own `init` spawn entities
- * from), looks up a per-rank UI record via `fn_80070E44` and, if found,
- * copies that template's own position (`+0x8/+0xC/+0x10`) and a kind byte
+ * from), spawns that template's own costume/trophy actor group via
+ * `SpawnResultsPodiumActor` and, if the primary part was created, copies that
+ * template's own position (`+0x8/+0xC/+0x10`) and a kind byte
  * (`+0x14`, fed through `fn_801420F8`) into the record's own transform
  * fields - i.e. this builds the results screen's own 3D podium/trophy
  * scene from the course's own scenery data, not a gameplay computation.
@@ -75,8 +76,8 @@ extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 si
  * (`g_levelTransitionParams[2]`: 1 player -> 9, 2 -> 0, 3 -> 2, 4 -> 5)
  * into the 10-entry `lbl_8016C3C0` position table, then for each player
  * (bounded by that same count): if their ALREADY-COMPUTED rank byte
- * (`g_levelTransitionParams[0xA8+i]`) is non-negative, looks up that
- * rank's own UI record (`fn_80070E44`) and positions it via the podium
+ * (`g_levelTransitionParams[0xA8+i]`) is non-negative, spawns that
+ * rank's own costume/trophy actor group (`SpawnResultsPodiumActor`) and positions it via the podium
  * table - this state only ever READS the rank byte here, it never
  * computes it (see `game/LevelStateExit.c`'s own `field0x17` comment for
  * where that byte is copied FROM - its own original write site is still
@@ -115,9 +116,10 @@ extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 si
  * ignores the extra register" class already documented at several other
  * call sites project-wide, e.g. `game/ForwardActorResultFromGameStateResults.c`),
  * not genuine arguments - each of those callees' OWN confirmed-matching
- * signature (cited via its real header) was used instead. `fn_80070E44`/
- * `fn_800CCDE4`/`LoadAndPlayAmbientTrackFromDvd`/`fn_8006E930` are still undecompiled; their
- * signatures above are working guesses from this call site only.
+ * signature (cited via its real header) was used instead. `SpawnResultsPodiumActor`
+ * is now decompiled (see its own file); `fn_800CCDE4`/
+ * `LoadAndPlayAmbientTrackFromDvd`/`fn_8006E930` are still undecompiled -
+ * their signatures above are working guesses from this call site only.
  */
 void MaybeInitResultsState(void) {
     u8 *ctx;
@@ -143,7 +145,7 @@ void MaybeInitResultsState(void) {
 
     for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++) {
         u8 *tmpl = (u8 *) &g_resolvedCourseHandle.templates[i];
-        void *rec = fn_80070E44(tmpl[0]);
+        void *rec = SpawnResultsPodiumActor(tmpl[0]);
 
         if (rec != NULL) {
             *(f32 *) ((u8 *) rec + 0x44) = *(f32 *) (tmpl + 0x14);
@@ -165,7 +167,7 @@ void MaybeInitResultsState(void) {
         s8 rank = (s8) g_levelTransitionParams.rank[i];
 
         if (rank >= 0) {
-            void *rec = fn_80070E44((u8) rank);
+            void *rec = SpawnResultsPodiumActor((u8) rank);
 
             if (rec != NULL) {
                 *(f32 *) ((u8 *) rec + 0x38) = lbl_8016C3C0[podiumBase + i].a;

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_80070E44(s32 arg);
+void *SpawnResultsPodiumActor(s32 rank);
 
 #endif
