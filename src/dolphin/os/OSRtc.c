@@ -148,6 +148,7 @@ BOOL __OSSyncSram(void) {
 /**
  * @note Address: 0x800D563C
  * @note Size: 0x124
+ * @note Match: 100%
  *
  * Confirmed real name/behavior via m2c against pikmin2's real OSRtc.c
  * __OSReadROM (exact 0x124-byte size match). Same EXILock/EXISelect/

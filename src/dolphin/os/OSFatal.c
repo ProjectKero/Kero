@@ -24,6 +24,7 @@ void *EXISetExiCallback(s32 chan, void *callback);
 /**
  * @note Address: 0x800D1C08
  * @note Size: 0x3DC
+ * @note Match: 100%
  *
  * Real SDK name unconfirmed (dolsdk2004 calls its own counterpart
  * `ScreenReport`, a `static` function with no independent SDK-canonical
@@ -119,6 +120,7 @@ loop:
 /**
  * @note Address: 0x800D1FE4
  * @note Size: 0xFC
+ * @note Match: 100%
  *
  * Real SDK name/body, verbatim (dolsdk2004's src/os/OSFatal.c
  * ConfigureVideo - not in pikmin2, which never links OSFatal.c at all;
@@ -172,6 +174,7 @@ void ConfigureVideo(u16 xfbW, u16 xfbH) {
 /**
  * @note Address: 0x800D20E0
  * @note Size: 0x154
+ * @note Match: 100%
  *
  * Real SDK name/body - matches dolsdk2004's src/os/OSFatal.c OSFatal in
  * overall shape (disable interrupts/scheduler, clear+set a fatal-only
@@ -304,6 +307,7 @@ static void ScreenClear(void *xfb, u16 xfbW, u16 xfbH, GXColor yuv) {
 /**
  * @note Address: 0x800D2234
  * @note Size: 0x684
+ * @note Match: 75.73%
  *
  * Real SDK name unconfirmed (dolsdk2004 calls its own counterpart
  * `Halt`, a `static` function with no independent SDK-canonical name) -

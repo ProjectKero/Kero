@@ -23,6 +23,7 @@ u16 g_fontEncode = 0xFFFF;
 /**
  * @note Address: 0x800D2BC8
  * @note Size: 0x58
+ * @note Match: 100%
  *
  * Real verbatim port of pikmin2's own dolphin/os/OSFont.c
  * OSGetFontEncode (same exact size). Caches the result in a real
@@ -59,6 +60,7 @@ u16 OSGetFontEncode(void) {
 /**
  * @note Address: 0x800D2C20
  * @note Size: 0x8C
+ * @note Match: 100%
  *
  * Real verbatim port of pikmin2's own dolphin/os/OSFont.c ReadROM
  * (same exact size) - reads `len` bytes from the font ROM at `offset`
@@ -140,6 +142,7 @@ static u32 ReadFont(void *img, u16 encode, void *fontInfo) {
 /**
  * @note Address: 0x800D2CAC
  * @note Size: 0x334
+ * @note Match: 100.00%
  *
  * Real verbatim port of pikmin2's own dolphin/os/OSFont.c OSLoadFont
  * (same exact size). Reads the SJIS font ROM image into `temp` (via
@@ -222,6 +225,7 @@ static BOOL IsSjisLeadByte(u8 letter) {
 /**
  * @note Address: 0x800D2FE0
  * @note Size: 0x304
+ * @note Match: 74.75%
  *
  * Not from pikmin2 - this game's own routine, built out of the same
  * real pieces pikmin2's OSGetFontTexture/ExpandFontSheet use (lead-byte
