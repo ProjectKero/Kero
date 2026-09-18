@@ -2,6 +2,8 @@
 #include "game/ActorEventRecord.h"
 #include "game/AllocActor.h"
 #include "game/OpAllocRenderSlotEntry.h"
+#include "game/Actor.h"
+#include "game/ActorType8ExtraData.h"
 
 /**
  * @note Address: 0x80029550
@@ -20,11 +22,11 @@
  * anywhere else in the project).
  */
 void OpAllocRenderSlotEntry(ActorEventRecord *ctx, void *src) {
-    void *slot = AllocActor(8, *(s32 *) ((u8 *) src - 0xC), -1);
+    Actor *slot = (Actor *) AllocActor(8, *(s32 *) ((u8 *) src - 0xC), -1);
 
     if (slot != NULL) {
-        (*(u8 **) ((u8 *) slot + 0x74))[4] = *(s32 *) ((u8 *) src - 8);
-        (*(u8 **) ((u8 *) slot + 0x74))[5] = *(s32 *) ((u8 *) src - 4);
+        ((ActorType8ExtraData *) slot->extraData)->kind = *(s32 *) ((u8 *) src - 8);
+        ((ActorType8ExtraData *) slot->extraData)->unk5 = *(s32 *) ((u8 *) src - 4);
     }
-    *(void **) ((u8 *) ctx + 0x10) = slot;
+    ctx->result = (s32) slot;
 }
