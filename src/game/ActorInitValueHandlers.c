@@ -187,7 +187,7 @@
 #include "game/Thunk_8002E5C8.h"
 #include "game/OpSetScreenFadeOverlayRects.h"
 
-extern void MaybeAllocRenderSlotEntry(ActorEventRecord *record, void *stack);
+extern void OpAllocRenderSlotEntry(ActorEventRecord *record, void *stack);
 extern void OpApplyUnlockMask(ActorEventRecord *record, void *stack);
 extern void OpCheckOwnerArrayElementFieldZero(ActorEventRecord *record, void *stack);
 extern void OpClearBitFlagOnIndirectPtr1(ActorEventRecord *record, void *stack);
@@ -613,7 +613,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardFloatDiv, /* 69 */
     MaybeSetSlotScaleFromIndex, /* 70 */
     OpForwardFloatToIntCast, /* 71 */
-    MaybeAllocRenderSlotEntry, /* 72 */
+    OpAllocRenderSlotEntry, /* 72 */
     OpForwardRenderSlotAndTwoValues1, /* 73 */
     OpForwardTwoValues1, /* 74 */
     OpForwardRenderSlotAndTwoFloats1, /* 75 */
