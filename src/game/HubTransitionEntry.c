@@ -47,6 +47,7 @@ extern char *g_titleCatPath;
 /**
  * @note Address: 0x80025874
  * @note Size: 0x128
+ * @note Match: 100%
  *
  * Phase 7 of g_hubTransitionHandlers (game/HubTransition.c) - the hub's
  * real "entry" phase, seeded as the very first phase by

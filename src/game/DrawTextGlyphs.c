@@ -14,6 +14,7 @@ extern FontAtlasContext *g_activeFontAtlas;
 /**
  * @note Address: 0x800BBF04
  * @note Size: 0x208
+ * @note Match: 64.36%
  *
  * A real, explicit-atlas sibling of game/Message.c's own
  * MaybeDrawGlyphQuads (not static - also called cross-TU from game/

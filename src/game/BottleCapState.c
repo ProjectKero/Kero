@@ -11,6 +11,7 @@ extern void *lbl_8029C138; /* the Bottle Cap gallery state's own private blob po
 /**
  * @note Address: 0x8008C378
  * @note Size: 0x48
+ * @note Match: 100%
  *
  * GAME_STATE_BOCAP (15)'s real exit handler - see game/GameStates.c's
  * own dispatch table. Mutes the ambient sound channel, clears pad

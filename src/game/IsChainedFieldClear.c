@@ -3,6 +3,7 @@
 /**
  * @note Address: 0x80051084
  * @note Size: 0x38
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly:
  * `return field(ctx->8->0x68, +0x38) == 0;`, via a cntlzw/srwi bool-from-
@@ -32,6 +33,7 @@ BOOL MaybeIsChainedFieldClear(void *ctx) {
 /**
  * @note Address: 0x800510BC
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Part of a small contiguous getter/setter cluster (see
@@ -60,6 +62,7 @@ s32 MaybeSetChainedFieldFlag(void *ctx) {
 /**
  * @note Address: 0x800510F0
  * @note Size: 0x38
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly:
  * `return field(ctx->8->0x68, +0x38) == 0;`, via a cntlzw/srwi bool-from-
@@ -89,6 +92,7 @@ BOOL MaybeIsChainedFieldClear2(void *ctx) {
 /**
  * @note Address: 0x80051128
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Part of a small contiguous getter/setter cluster (see
@@ -117,6 +121,7 @@ s32 MaybeSetChainedFieldFlag2(void *ctx) {
 /**
  * @note Address: 0x8005115C
  * @note Size: 0x38
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly:
  * `return field(ctx->8->0x68, +0x38) == 0;`, via a cntlzw/srwi bool-from-
@@ -146,6 +151,7 @@ BOOL MaybeIsChainedFieldClear3(void *ctx) {
 /**
  * @note Address: 0x80051194
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Part of a small contiguous getter/setter cluster (see

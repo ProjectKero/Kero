@@ -6,6 +6,7 @@ extern u32 lbl_80263EC8[0x12]; /* real .bss object, size 0x48 - real per-element
 /**
  * @note Address: 0x8007D334
  * @note Size: 0x24
+ * @note Match: 100%
  *
  * First-time decompile of a previously fully-unclaimed gap. Looks up
  * the shared lbl_80263EC8 table at index `b-1` and stores it into

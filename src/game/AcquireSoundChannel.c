@@ -82,6 +82,7 @@ void ReleaseSoundChannel(s32 channel) {
 /**
  * @note Address: 0x800CD7EC
  * @note Size: 0x74
+ * @note Match: 80.17%
  *
  * Sets SongBankEntry[channel]'s sound object volume/pan if currently
  * allocated. Real return type confirmed s32 by this file's own

@@ -25,6 +25,7 @@ extern FontAtlasContext *g_activeFontAtlas;
 /**
  * @note Address: 0x8009A8D8
  * @note Size: 0xD0
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_8009A59C_text.s).
  * The text-specific render-state prep called right before DrawText in

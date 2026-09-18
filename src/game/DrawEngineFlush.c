@@ -114,6 +114,7 @@ typedef struct TevSwapModeRecord {
 /**
  * @note Address: 0x8012F710
  * @note Size: 0x24
+ * @note Match: 73.33%
  *
  * Copies 3 s32 fields from arg0 into lbl_8029A810+0x1410/0x1414/0x1418 -
  * real purpose/caller unconfirmed (not yet called from any landed file).
@@ -256,6 +257,7 @@ u16 fn_80130614(s32 slot, s32 texCacheIndex) {
 /**
  * @note Address: 0x8012F734
  * @note Size: 0xD58 (real ~975-instruction function)
+ * @note Match: 87.25%
  *
  * The real "apply every pending GX state change" pass - called right
  * before actual draw calls throughout the message/UI rendering path (see

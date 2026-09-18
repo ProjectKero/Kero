@@ -16,6 +16,7 @@ extern f32 lbl_8029C9AC;
 /**
  * @note Address: 0x8000DA6C
  * @note Size: 0xB4
+ * @note Match: 100%
  *
  * Called once per frame from `UpdateLevelState` (with the message
  * pending-flag byte and value from `ctx[0x861A]`, plus a computed 3rd

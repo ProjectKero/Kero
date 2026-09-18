@@ -15,6 +15,7 @@ extern TexturedRect lbl_80166828;
 /**
  * @note Address: 0x800237E8
  * @note Size: 0xE4
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_800237E8_text.s).
  * Boot-splash-screen counterpart of MaybeDrawLanguageSelectMenu (game/

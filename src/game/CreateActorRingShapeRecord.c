@@ -124,6 +124,7 @@ typedef struct {
 /**
  * @note Address: 0x800854B0
  * @note Size: 0x4D0
+ * @note Match: 79.54%
  *
  * First-time decompile of a previously fully-unclaimed gap. Real
  * signature confirmed via both real argument registers (r3=texId, f1=

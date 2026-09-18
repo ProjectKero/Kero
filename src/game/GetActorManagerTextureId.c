@@ -18,6 +18,7 @@ typedef struct {
 /**
  * @note Address: 0x8005A3B0
  * @note Size: 0x1C
+ * @note Match: 100%
  *
  * First-time decompile of a previously fully-unclaimed gap. Looks up
  * table entry `a+1`'s own texture id (see this file's own top comment

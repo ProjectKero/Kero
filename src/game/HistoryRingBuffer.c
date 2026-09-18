@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x800BAE60
  * @note Size: 0xBC
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_800BA818_text.s).
  * Advances a small ring-buffer-like history log inside `ctx`: copies

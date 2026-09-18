@@ -30,6 +30,7 @@ s32 fn_80022848(void) {
 /**
  * @note Address: 0x80022850
  * @note Size: 0x8
+ * @note Match: 100%
  */
 s32 fn_80022850(void) {
     return 0;
@@ -38,6 +39,7 @@ s32 fn_80022850(void) {
 /**
  * @note Address: 0x80022858
  * @note Size: 0xDC
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_80022858_text.s).
  * Checks whether `trigger` (arg1, a s16 id field at +0x18 must be >= 0 to

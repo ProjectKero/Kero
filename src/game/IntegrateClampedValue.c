@@ -12,6 +12,7 @@ extern const f32 kIntegrateRateZero;
 /**
  * @note Address: 0x80137018
  * @note Size: 0xA0
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly,
  * including the real `fmadds` combined multiply-add and the ordered

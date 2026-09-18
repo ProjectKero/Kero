@@ -53,6 +53,7 @@ void DrawTiledScrollBackground(TexturedRect *uv, s16 depth, s32 span, s32 tileW,
 /**
  * @note Address: 0x80099D54
  * @note Size: 0x1D8
+ * @note Match: 97.71%
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_80099C50_text.s).
  * A general render-state-reset-and-draw primitive, not language-select

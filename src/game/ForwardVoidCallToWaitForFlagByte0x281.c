@@ -29,6 +29,7 @@ void Nop_8011E230(void) {
 /**
  * @note Address: 0x8011E234
  * @note Size: 0x14
+ * @note Match: 100%
  *
  * true 100% - the inert `(a && a) && a` check (always true, dead `if`
  * body) was a red herring perturbation, found via decomp-permuter, that

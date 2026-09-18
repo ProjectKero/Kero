@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x8012DA30
  * @note Size: 0x14
+ * @note Match: 100%
  *
  * Tiny slot-pointer helper: returns `base + index*0x40 + 8` - the same
  * shape as GetMessageTexCacheSlot's own 0x24-byte-stride/+0x14-offset helper (see

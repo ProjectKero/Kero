@@ -17,6 +17,7 @@ extern s32 GetLanguage(void);
 /**
  * @note Address: 0x8009C40C
  * @note Size: 0x80
+ * @note Match: 100%
  *
  * Shared "immediately show a localized save-screen message" helper -
  * called from several `g_saveScreenStateHandlers` entries

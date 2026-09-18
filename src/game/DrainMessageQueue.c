@@ -6,6 +6,7 @@ void MaybeSendQueueMessage2(u8 *ctx);
 /**
  * @note Address: 0x8007B478
  * @note Size: 0x64
+ * @note Match: 100%
  *
  * Drains `arg0`'s own message queue (at `arg0 + 0x6E0`): while a
  * message is waiting, forwards `arg0` itself to MaybeSendQueueMessage2

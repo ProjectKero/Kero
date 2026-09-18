@@ -3,6 +3,7 @@
 /**
  * @note Address: 0x8010CB9C
  * @note Size: 0x10
+ * @note Match: 100%
  *
  * A `BinarySearch` (game/BinarySearch.c) comparator callback: compares
  * the u16 field at offset +0x0 of both elements. Confirmed real caller:

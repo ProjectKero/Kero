@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x800C97C8
  * @note Size: 0xF8
+ * @note Match: 100%
  *
  * Classifies an axis-aligned box against `planeCount` clip planes by
  * building its 8 corners (from the two opposite-corner points at

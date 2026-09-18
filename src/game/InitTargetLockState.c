@@ -11,6 +11,7 @@ extern s16 GetActorManagerTextureId(u16 a);
 /**
  * @note Address: 0x8008FDF4
  * @note Size: 0x70
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation, modulo
  * ordering - fn_8003E6B8(ctx, 0x3C) is called before ctx->0x74 is even

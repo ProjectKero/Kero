@@ -16,6 +16,7 @@ extern void Thunk_800CD3C8(u16 a, u8 b, u8 c);
 /**
  * @note Address: 0x800CC56C
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm. Sibling of Thunk_800CC5BC
  * (game/Thunk_800CC5BC.c): same Thunk_800CD3C8(u16, u8, u8) target,

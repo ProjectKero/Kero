@@ -24,6 +24,7 @@ u8 GetEndingStateByte(void) {
 /**
  * @note Address: 0x800A029C
  * @note Size: 0x7C
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Binds the texture ID stored 8 bytes into a nested struct at ctx+0x5EC,

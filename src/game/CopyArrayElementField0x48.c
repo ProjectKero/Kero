@@ -3,6 +3,7 @@
 /**
  * @note Address: 0x800A60A8
  * @note Size: 0x18
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm; struct/field names
  * unconfirmed. Element stride 0x60, base offset 0xC. Copies an

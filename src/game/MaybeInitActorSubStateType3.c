@@ -5,6 +5,7 @@ extern const f32 kSubStateInitZero;
 /**
  * @note Address: 0x80087844
  * @note Size: 0x24
+ * @note Match: 100%
  *
  * TRUE 100% - named the pooled float constant (kSubStateInitZero) instead
  * of a bare 0.0f literal, closing the old anonymous-vs-named relocation
@@ -31,6 +32,7 @@ void MaybeInitActorSubStateType3(void *ctx, f32 value, s32 arg1, s32 arg2) {
 /**
  * @note Address: 0x80087868
  * @note Size: 0x4
+ * @note Match: 100%
  *
  * Real no-op stub - but NOT confirmed void(void). An empty function body
  * compiles to identical bytes regardless of declared parameter count

@@ -126,6 +126,7 @@ void *fn_80142170(Mtx44 dst, f32 farg0) {
 /**
  * @note Address: 0x801421E8
  * @note Size: 0x148
+ * @note Match: 90.72%
  *
  * A full 3-angle combined-rotation matrix builder: computes sin/cos of
  * all 3 angles via SinCosPoly, then fills all 9 cells of the rotation
@@ -202,6 +203,7 @@ void *fn_801421E8(Mtx44 dst, f32 angle1, f32 angle2, f32 angle3) {
 /**
  * @note Address: 0x80142330
  * @note Size: 0x144
+ * @note Match: 93.01%
  *
  * Sibling of fn_801421E8 above (retail-contiguous, immediately
  * following it): the same 3-angle combined-rotation matrix shape, but

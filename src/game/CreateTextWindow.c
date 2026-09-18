@@ -43,6 +43,7 @@ typedef struct TextWindowState {
 /**
  * @note Address: 0x800CEC48
  * @note Size: 0x8C
+ * @note Match: 100%
  *
  * Allocates and zero-initializes a 0x334-byte text-window state object.
  * On successful allocation, stores the 4 caller-supplied box parameters

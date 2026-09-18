@@ -13,6 +13,7 @@ extern const f32 kConfigureSoundField18Default;
 /**
  * @note Address: 0x8006FEE4
  * @note Size: 0xB4
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_8006F794_text.s).
  * Configures a sound source handle (lbl_8029C0D8+0x13CC) with a cluster of

@@ -3,6 +3,7 @@
 /**
  * @note Address: 0x800850D0
  * @note Size: 0x10
+ * @note Match: 100%
  *
  * First-time decompile of a previously fully-unclaimed gap (was
  * game/sweep/sweep_800850D0.c). qsort comparator (see the sole real

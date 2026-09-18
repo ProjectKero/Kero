@@ -7,6 +7,7 @@ extern ConfigState lbl_80263D90;
 /**
  * @note Address: 0x80066E98
  * @note Size: 0x10
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Pure getter for lbl_80263D90.threshold. Real signature has an s32

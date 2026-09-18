@@ -56,6 +56,7 @@ extern f32 fn_80140E6C(void *dir);
 /**
  * @note Address: 0x800467F4
  * @note Size: 0x298
+ * @note Match: 80.52%
  *
  * Static helper for MaybeUpdateCourseSelectIdle below - was fn_800467F4,
  * called once per frame on `state`'s own pickerPhase/pickerTimer/
@@ -264,6 +265,7 @@ static s32 TestPlanetPickerHit(register void *candidate, register void *center) 
 /**
  * @note Address: 0x800464E8
  * @note Size: 0x30C
+ * @note Match: 82.01%
  *
  * GAME_STATE_COURSE_SELECT (3)'s substep-0 handler (lbl_8016850C[3]) - was
  * fn_800464E8. Confirmed real "idle/browse" phase (see game/

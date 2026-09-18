@@ -5,6 +5,7 @@
 /**
  * @note Address: 0x8011E050
  * @note Size: 0x24
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm. A transparent forwarding wrapper:
  * `index` passes straight through untouched (retail never sets up r3

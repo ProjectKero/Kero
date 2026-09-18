@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x800CD004
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Real u8 passthrough forwarder to the confirmed GetSoundModeByte
  * (game/SoundModeByte.c) - this function's own disasm can't distinguish
@@ -21,6 +22,7 @@ u8 Thunk_800CD004(void) {
 /**
  * @note Address: 0x800CD024
  * @note Size: 0x4
+ * @note Match: 100%
  *
  * Retail-contiguous sibling of Thunk_800CD004 above: a real no-op
  * stub (a bare `blr`). Its own body can't prove whether it takes an

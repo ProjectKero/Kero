@@ -20,6 +20,7 @@ extern M2C_UNK *lbl_80167B98[32];
 /**
  * @note Address: 0x80043D4C
  * @note Size: 0x1C
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Returns lbl_8029C0A8's own +0x1C field if lbl_8029C0A8 is non-NULL,

@@ -5,6 +5,7 @@
 /**
  * @note Address: 0x8012D4F8
  * @note Size: 0x54
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation, modulo
  * m2c losing memset's first arg since r3 is left unchanged from entry
@@ -25,6 +26,7 @@ void MaybeInitCounterState(void *ctx) {
 /**
  * @note Address: 0x8012D54C
  * @note Size: 0x14
+ * @note Match: 100%
  *
  * Tiny slot-pointer helper: returns `base + index*0x24 + 0x14` - same
  * shape as game/GetTexCacheEntryPtr.c's own 0x40-byte-stride/+8-offset

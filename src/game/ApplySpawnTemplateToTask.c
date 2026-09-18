@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x80028054
  * @note Size: 0x94
+ * @note Match: 100%
  *
  * Populates a freshly-allocated spawn task's fields from a resolved
  * spawn-template resource entry. Confirmed via full ground-truth disasm

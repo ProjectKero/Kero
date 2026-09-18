@@ -5,6 +5,7 @@
 /**
  * @note Address: 0x801351E8
  * @note Size: 0x30
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. Clears bit `stack[-1] &
  * 7` of byte `stack[-1] >> 3` in dest->bitFieldArray (a real, newly

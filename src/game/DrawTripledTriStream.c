@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x800B7FEC
  * @note Size: 0xF4
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches this translation exactly).
  * Same family as DrawTripledQuadStream (game/DrawTripledQuadStream.c)
@@ -45,6 +46,7 @@ void *MaybeDrawTripledTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
 /**
  * @note Address: 0x800B80E0
  * @note Size: 0xDC
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches this translation exactly).
  * Same family as DrawTripledQuadStream and siblings
@@ -84,6 +86,7 @@ void *MaybeDrawAlternatingTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
 /**
  * @note Address: 0x800B81BC
  * @note Size: 0xC4
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches this translation exactly).
  * Same shape as MaybeDrawTripledTriStream/MaybeDrawAlternatingTriStream

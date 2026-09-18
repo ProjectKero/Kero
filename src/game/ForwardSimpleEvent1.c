@@ -6,6 +6,7 @@
 /**
  * @note Address: 0x800A5F44
  * @note Size: 0x24
+ * @note Match: 100%
  *
  * Forwards to fn_800A5F68, True 100% as real plain C.
  *

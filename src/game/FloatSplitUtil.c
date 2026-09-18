@@ -3,6 +3,7 @@
 /**
  * @note Address: 0x80141678
  * @note Size: 0x3C
+ * @note Match: 100.00%
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_80141678_text.s).
  * Splits `x` into its truncated-toward-zero integer part (stored through
@@ -45,6 +46,7 @@ f32 MaybeSplitFloatToInt(s32 *intPart, f32 x) {
 /**
  * @note Address: 0x801416B4
  * @note Size: 0x4C
+ * @note Match: 100.00%
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_80141678_text.s).
  * Same as MaybeSplitFloatToInt but stores the truncated integer part back
@@ -60,6 +62,7 @@ f32 MaybeSplitFloatToFloat(f32 *intPart, f32 x) {
 /**
  * @note Address: 0x80141700
  * @note Size: 0x40
+ * @note Match: 100.00%
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_80141678_text.s).
  * This is fmodf: `q - trunc(q)` is frac(x/y), so `y * (q - trunc(q))` is

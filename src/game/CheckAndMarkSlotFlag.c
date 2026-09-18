@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x8004AD78
  * @note Size: 0x44
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Returns 0 if g_levelData's own +0x294 sub-struct pointer is NULL, or

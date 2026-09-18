@@ -3,6 +3,7 @@
 /**
  * @note Address: 0x80069BDC
  * @note Size: 0x4
+ * @note Match: 100%
  *
  * Real no-op stub (a bare `blr`). Confirmed caller is game/
  * ActorEventHandlerCluster_8002AC68.c's Thunk_8002AD0C, which computes

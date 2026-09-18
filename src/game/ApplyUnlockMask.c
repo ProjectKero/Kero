@@ -8,6 +8,7 @@
 /**
  * @note Address: 0x80025DC0
  * @note Size: 0x84
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * If g_currentSaveSlot is non-NULL, ORs a mask (the s32 at `end`-4, a

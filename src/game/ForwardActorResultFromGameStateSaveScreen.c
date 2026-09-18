@@ -28,6 +28,7 @@ s32 Thunk_8009DB04(void) {
 /**
  * @note Address: 0x8009DB2C
  * @note Size: 0x84
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm - byte-identical shape to
  * game/ConfigureSoundSource.c's ConfigureSoundSource (same 5-call

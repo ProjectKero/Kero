@@ -7,6 +7,7 @@ extern u16 g_soundCriticalSectionRefCount;
 /**
  * @note Address: 0x8011F0BC
  * @note Size: 0x30
+ * @note Match: 100%
  *
  * Disables interrupts (saving the prior state into
  * g_soundCriticalSectionSavedInterrupts) and sets

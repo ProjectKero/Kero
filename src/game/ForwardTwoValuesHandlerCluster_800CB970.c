@@ -106,6 +106,7 @@ void Thunk_800CBA30(void) {
 /**
  * @note Address: 0x800CBA50
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Real no-op stub - immediately follows the 7 ignore-args-tail-call
  * thunks above (retail-contiguous), no independent callers found here.

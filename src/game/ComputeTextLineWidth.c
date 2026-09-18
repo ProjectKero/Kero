@@ -7,6 +7,7 @@ extern FontAtlasContext *g_activeFontAtlas;
 /**
  * @note Address: 0x801378AC
  * @note Size: 0x8C
+ * @note Match: 100%
  *
  * First-time decompile of a previously fully-unclaimed gap. A
  * width-only sibling of game/LayoutTextLine.c: walks a NUL-terminated

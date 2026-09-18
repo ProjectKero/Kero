@@ -5,6 +5,7 @@
 /**
  * @note Address: 0x80135750
  * @note Size: 0x18
+ * @note Match: 100%
  *
  * Struct/field names unconfirmed. Reads an index from self+8, uses it
  * as a raw 4-byte offset from self (not self+8), and copies that

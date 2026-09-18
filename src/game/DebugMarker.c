@@ -57,6 +57,7 @@ extern s32 lbl_8029C6B8; /* zeroed by MaybeStartDebugMarker alongside g_debugMar
 /**
  * @note Address: 0x8011D32C
  * @note Size: 0x154
+ * @note Match: 99.29%
  *
  * NonMatching - real control flow/logic confirmed via m2c + disasm
  * (build/GKREB2/asm/auto_01_8011D32C_text.s). Runs entirely under
@@ -168,6 +169,7 @@ void MaybeRunDebugMarkerCallback(void) {
 /**
  * @note Address: 0x8011D480
  * @note Size: 0xB8
+ * @note Match: 100%
  *
  * NonMatching - real control flow/logic confirmed via m2c + disasm
  * (same auto_01_8011D32C_text.s extraction). Resets the debug-marker

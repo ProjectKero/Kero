@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x800B8D8C
  * @note Size: 0xDC
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches this translation exactly).
  * GX_TRIANGLES sibling of the block E small-record family

@@ -13,6 +13,7 @@ extern f32 lbl_8029C898; /* a real .sbss global, always 0.0f at runtime - see ga
 /**
  * @note Address: 0x80140F1C
  * @note Size: 0x40
+ * @note Match: 100%
  *
  * `sqrt(delta[0]^2 + delta[2]^2)` - a horizontal/XZ-plane distance
  * (`delta[1]`/y is never read). Computed via the same
@@ -75,6 +76,7 @@ f32 ComputeXZDistance(register f32 *delta) {
 /**
  * @note Address: 0x80140F5C
  * @note Size: 0x44
+ * @note Match: 100%
  *
  * Sibling of ComputeXZDistance above: `sqrt(delta[0]^2 + delta[1]^2 +
  * delta[2]^2)`, a real full 3D Euclidean distance (all 3 components

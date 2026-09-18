@@ -5,6 +5,7 @@
 /**
  * @note Address: 0x800A210C
  * @note Size: 0x8
+ * @note Match: 100%
  *
  * First-time decompile of a previously fully-unclaimed gap (was
  * game/sweep/sweep_800A210C.c). Reads back the `type` tag fn_800A2114

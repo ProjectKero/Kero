@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x8008EBAC
  * @note Size: 0x44
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Reaches into a nested struct at ctx+0x74 and binds one of 2 texture

@@ -5,6 +5,7 @@
 /**
  * @note Address: 0x8006766C
  * @note Size: 0x3C
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Compares both args' +0x3C float fields; if a's is less than b's,

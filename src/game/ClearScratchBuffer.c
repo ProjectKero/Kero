@@ -5,6 +5,7 @@
 /**
  * @note Address: 0x80115588
  * @note Size: 0x38
+ * @note Match: 100%
  *
  * MaybeClearScratchBuffer: real name/subsystem unconfirmed - zeroes a
  * 0x100-byte buffer through a pointer global (MaybeScratchBufferPtr) and

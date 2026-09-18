@@ -30,6 +30,7 @@ extern u32 g_connectedPadCount;
 /**
  * @note Address: 0x8012EF54
  * @note Size: 0x21C
+ * @note Match: 100%
  *
  * 99.3% (3 raw diffs, down from 7) - combines one frame's raw PADStatus
  * into the richer PadSlot state: synthesizes 8 extra "stick tilted past

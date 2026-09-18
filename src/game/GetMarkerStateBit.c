@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x801196F8
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Returns bit 16 of ctx+0x10 if g_debugMarkerEnabled is set, else 0 -

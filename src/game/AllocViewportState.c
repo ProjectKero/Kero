@@ -7,6 +7,7 @@
 /**
  * @note Address: 0x800BF040
  * @note Size: 0x68
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation once
  * the real memset(ptr, 0, size) argument order is fixed). Allocates a

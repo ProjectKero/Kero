@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x800B857C
  * @note Size: 0xDC
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches this translation exactly).
  * GX_TRIANGLES sibling of DrawAscendingQuadStream
@@ -42,6 +43,7 @@ void *MaybeDrawAscendingTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
 /**
  * @note Address: 0x800B8658
  * @note Size: 0xC4
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches this translation exactly).
  * GX_TRIANGLES sibling of DrawDoubledQuadStream

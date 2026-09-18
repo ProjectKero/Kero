@@ -12,6 +12,7 @@ extern void *lbl_8029C888;
 /**
  * @note Address: 0x801364B8
  * @note Size: 0x8C
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation once the
  * real memset(ptr, 0, size) argument order is fixed - m2c mis-inferred

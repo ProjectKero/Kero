@@ -5,6 +5,7 @@ extern void *lbl_8029C188;
 /**
  * @note Address: 0x80098A5C
  * @note Size: 0x1C
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Returns lbl_8029C188's own +1 byte field if lbl_8029C188 is

@@ -5,6 +5,7 @@
 /**
  * @note Address: 0x8011FA60
  * @note Size: 0x24
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm: this function's own first arg (r3)
  * is never read directly here, but IS forwarded through unchanged as

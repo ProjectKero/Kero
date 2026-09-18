@@ -12,6 +12,7 @@
 /**
  * @note Address: 0x800CD3C8
  * @note Size: 0x30
+ * @note Match: 100%
  *
  * Retail-contiguous with game/ForwardVoidCallToFn8010A114.c's
  * Thunk_800CD3A8 (ends exactly where this starts) - same level-exit

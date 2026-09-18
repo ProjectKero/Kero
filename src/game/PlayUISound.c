@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x800CC5E0
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm. Same Thunk_800CD3C8 target
  * (2026-09-10: real name, was fn_800CD3C8) and same fixed (0x7F, 0x40)

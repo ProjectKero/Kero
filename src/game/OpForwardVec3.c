@@ -6,6 +6,7 @@
 /**
  * @note Address: 0x800265D8
  * @note Size: 0x3C
+ * @note Match: 100%
  *
  * Entry 471 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
