@@ -2005,55 +2005,10 @@ config.libs = [
             Object(Matching, "MSL/mem_funcs.c"),
             Object(Matching, "MSL/misc_io.c"),
             Object(Matching, "MSL/modf.c"),
-            Object(Matching, "MSL/parse_format.c"),
             Object(Matching, "MSL/qsort.c"),
             Object(Matching, "MSL/string.c"),
-            Object(NonMatching, "MSL/printf.c"),  # vprintf/printf/__StringWrite/__FileWrite/__pformatter: all true 100% (raw_bytes_match confirmed). sprintf has a real, pre-existing register-allocation/scheduling gap (unrelated to everything below, not yet investigated). float2str/round_decimal/double2hex (formerly their own file, MSL/float2str.c - now deleted) were RECOMBINED into this TU and it fixed both of their previously-documented 4-byte gaps: double2hex is now byte-identical (raw_bytes_match IDENTICAL); float2str is byte-identical except one pooled-0.0-double-constant relocation-name diff (see its own doc comment above `float2str`'s definition below) - the same accepted, not-further-closable class already documented for MSL/ansi_fp.c/frexp.c/ldexp.c. round_decimal is byte-identical.
-            #
-            # HOW THIS WAS FIXED (a prior session tried recombining these into
-            # this same TU once already and reverted it - see git blame/memory
-            # kero_float2str_pool_merge if present - it broke __pformatter's
-            # own previously-true-100% match without fixing float2str/
-            # double2hex). This attempt succeeded by being careful about two
-            # things the prior attempt evidently wasn't:
-            #  1. Function ORDER inside the merged file matters for MWCC's
-            #     string-literal pooling. Authored in TRUE retail source
-            #     order confirmed from pikmin2's own printf.c (double2hex,
-            #     round_decimal, float2str, __pformatter, __FileWrite,
-            #     __StringWrite, printf, vprintf, sprintf - pikmin2 lines
-            #     508/641/699/925/1197/1206/1222/1240/1308), not the reversed
-            #     "linked address order" this project's files are normally
-            #     *written* in (see the old float2str.c's LAYOUT QUIRK
-            #     comment) - this project's linker reverses a file's
-            #     function-definition order into link order, so writing in
-            #     true source order here reproduces retail's actual linked
-            #     layout too. Re-derived and confirmed via elfutil.py diff
-            #     against real retail disassembly (not just trusted from the
-            #     old comment) that the missing `addi r4,r4,0x1` was exactly
-            #     a 1-byte shift of the ENTIRE @stringBase0 pool used by
-            #     float2str/double2hex's inf/nan strings, consistent with one
-            #     extra leading byte contributed by __pformatter's own
-            #     `buff_ptr = "";` (and `wcs_ptr = L"";`) literal(s) - sharing
-            #     that TU with the pooling functions in the right order closed
-            #     it for both functions.
-            #  2. double2hex had a SEPARATE, unrelated 11-word gap after the
-            #     pool fix: a pure register-rotation in its hex-digit-
-            #     extraction loop (retail used r8/r6/r7 for hex_precision/q/
-            #     working_byte where our compile used r6/r7/r8 - same 3
-            #     registers, different assignment, no logic difference).
-            #     Closed by reordering that loop's local variable
-            #     declarations (`char *p, *q; char working_byte; int
-            #     hex_precision;` instead of declaring hex_precision first) -
-            #     a classic MWCC -O4 register-allocator declaration-order
-            #     sensitivity, same general class noted elsewhere in this
-            #     project (see kero_mwcc_typedef_register_alloc memory).
-            # Full regression check after landing: every function in this
-            # file, MSL/printf_2.c, and MSL/parse_format.c re-verified via
-            # raw_bytes_match/rawdiff - only the pre-existing accepted gaps
-            # remain (sprintf's own gap, printf_2.c/parse_format.c's jump-
-            # table @N-counter-name gaps) - nothing regressed, in particular
-            # __pformatter is still confirmed IDENTICAL.
-            Object(NonMatching, "MSL/printf_2.c"),    # longlong2str/long2str: real logic 100% correct on both - the 2 real remaining diffs per function are each half of one lis/addi pair loading that function compiler-emitted switch jump table (already real, confirmed, correctly-addressed symbols in symbols.txt), but MWCC always names a switch jump table with its own compiler-internal anonymous counter with no source-level control - an accepted, not-further-closable gap, same class as the anonymous-string-pool-numbering gaps found elsewhere. Own file since real Kero link order puts them contiguous with parse_format.c, not with __pformatter in printf.c. Needed scope:global in symbols.txt (were scope:local, matching pikmin2 static) for the cross-file call from __pformatter, same as float2str/double2hex and the anonymous string-pool labels __pformatter references.
+            Object(NonMatching, "MSL/sprintf.c"),  # split out of MSL/printf.c 2026-09-18 so the rest of that file (11 other functions, all independently verified) can ship as real Matching src/ instead of retail obj/ passthrough - real address 0x800F9F90, the very FIRST function in this whole printf/parse_format range's link order. Real, pre-existing register-allocation tie-break (one extra callee-saved register vs retail, r25-r31 vs r26-r31) - logic confirmed correct via disasm, not yet closed; see the file's own doc comment for what's been tried.
+            Object(Matching, "MSL/printf.c"),
             Object(Matching, "MSL/uart_console_io.c"),
             Object(Matching, "MSL/wchar_io.c"),
         ],
