@@ -75,11 +75,10 @@ extern f32 lbl_8029EA08;
  * ground-truth disasm of the 3 paired-single blocks m2c can't decode.
  * NonMatching first pass - real struct shapes for `arg0`/the per-slot
  * player record/`var_r24`'s own config record kept as raw M2C_FIELD
- * offset casts, not independently confirmed. UPDATED 2026-09-10: fixed a
- * real `lbl_80262718` extern-type bug (stray `void *` instead of the real
- * `u8[0x3C0]` array), same bug found and fixed across 5 files this pass -
- * see game/MaybeUpdateCourseSelectHintSubmenu.c for the full writeup.
- * 69.63% -> 70.41% fuzzy; not chased further.
+ * offset casts, not independently confirmed. See
+ * game/MaybeUpdateCourseSelectHintSubmenu.c for the `lbl_80262718`
+ * extern-type bug this file shares with several siblings. Not chased
+ * further.
  */
 s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
     void *actorManager = g_actorManager;
