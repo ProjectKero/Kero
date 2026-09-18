@@ -5,6 +5,7 @@ extern void *g_levelData;
 /**
  * @note Address: 0x8004F678
  * @note Size: 0x2C
+ * @note Match: 100%
  *
  * If `g_levelData->0x2A0` (a "maybe absent" pointer, same idiom as
  * game/fn_8004F884.c) is non-NULL, sets bit 0x4 of that pointer's own

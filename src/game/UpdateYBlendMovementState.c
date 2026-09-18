@@ -67,11 +67,21 @@ extern f32 lbl_8029CB80;
  * site, not chased transitively. */
 extern void fn_8004F678(void *levelData);
 /* fn_8001C3B8's real arity is genuinely ambiguous across this cluster's
- * own call sites (UpdateSwingRotationMovementState calls it with just 3 args; here a 4th
- * float - the pre-update Y position, resident in f2 at the real `bl` -
- * is also live) - kept as the richest confirmed shape for THIS file's
- * own call, not reconciled against UpdateSwingRotationMovementState.c's simpler one. */
-extern s32 fn_8001C3B8(void *actor, void *obj, f32 dt, f32 oldY);
+ * own call sites (UpdateSwingRotationMovementState calls it with just 3
+ * args; here a 4th word is also live at the real `bl`) - kept as the
+ * richest confirmed shape for THIS file's own call, not reconciled
+ * against UpdateSwingRotationMovementState.c's simpler one. A prior
+ * version of this comment claimed that 4th value was "the pre-update Y
+ * position, resident in f2" - re-verified against real disasm and both
+ * halves were wrong: by the actual `bl`, the live register is r5 (a
+ * GPR, not f2/any FPR), and its value is the raw bits of the
+ * already-updated (post `posY += obj->0x9c`) NEW posY - the exact same
+ * word `self->0x3c` gets set to immediately before this call, reloaded
+ * from the same stack slot (`lwz r5, ...` right after `stfs f0, ...`),
+ * not a fresh subtraction back to the pre-blend value. Declared s32 (a
+ * raw-bits GPR forward, not a real float register argument), matching
+ * this cluster's established fn_800AFFB4 idiom below. */
+extern s32 fn_8001C3B8(void *actor, void *obj, f32 dt, s32 newPosYBits);
 /* fn_800AFFB4's own `out` argument is a pointer into the MIDDLE of a
  * caller-owned scratch record (see game/UpdateCorridorFollowMovementState.c's own doc
  * comment for the full writeup of this cluster-wide idiom). Some call
@@ -86,7 +96,7 @@ extern s32 fn_800AFFB4(void *out, s32 y);
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 69.66%
+ * @note Match: 70.05%
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/
@@ -368,7 +378,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
             *(s32 *) (self + 0x40) = posZ;
 
             {
-                s32 noRotate = fn_8001C3B8(arg0, arg1, farg0, posY - *(f32 *) (obj + 0x9c)) == 0;
+                s32 noRotate = fn_8001C3B8(arg0, arg1, farg0, *(s32 *) &posY) == 0;
                 f32 delta[3];
                 f32 magSq;
 
