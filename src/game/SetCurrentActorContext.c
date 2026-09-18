@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
+#include "game/Actor.h"
 
 
 /* Both handlers below are called only from fn_8002DB84/OpForwardLookupToSetCurrentActorContext (still
@@ -30,10 +31,11 @@
 void MaybeSetCurrentActorContext(void *actor) {
     extern s32 lbl_8029C0E8;
     extern void *lbl_8029C0EC;
+    Actor *a = (Actor *) actor;
 
     lbl_8029C0EC = actor;
-    lbl_8029C0E8 = *(s32 *) ((u8 *) actor + 0x74);
-    *(s32 *) ((u8 *) actor + 0x10) = (s32) (*(s32 *) ((u8 *) actor + 0x10) | 0x40);
+    lbl_8029C0E8 = (s32) a->extraData;
+    a->flags |= 0x40;
 }
 
 /**
@@ -53,10 +55,11 @@ void MaybeSetCurrentActorExtraDataShortField0x1C(s32 value) {
 /**
  * @note Address: 0x800747FC
  * @note Size: 0x3C
+ * @note Match: 100%
  *
  * Sibling of MaybeSetCurrentActorExtraDataShortField0x1C above: same
  * forward to MaybeSetActorExtraDataShortField0x1C for the current actor
- * context, but ALSO ORs bit 2 into `dest->0x74`'s own +0x26 byte -
+ * context, but ALSO ORs bit 2 into `dest->extraData`'s own +0x26 byte -
  * `dest` here is this function's OWN dispatcher-provided argument (the
  * ActorEventRecord being processed), not necessarily the SAME object as
  * lbl_8029C0EC, though in practice the dispatch table almost certainly
@@ -69,13 +72,12 @@ void MaybeSetCurrentActorExtraDataShortField0x1C(s32 value) {
  * MaybeSetCurrentActorExtraDataShortField0x1C's own call, the same
  * "transparent register forwarding" pattern as this project's other
  * historical-mismatch cases (see
- * game/ForwardActorResultFromGameStateResults.c's own comment). True
- * 100%.
+ * game/ForwardActorResultFromGameStateResults.c's own comment).
  */
 void MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26(void *dest, s32 value) {
     extern void *lbl_8029C0EC;
 
-    void *extraData = *(void **) ((u8 *) dest + 0x74);
+    void *extraData = ((Actor *) dest)->extraData;
 
     MaybeSetActorExtraDataShortField0x1C(lbl_8029C0EC, value);
     *(u8 *) ((u8 *) extraData + 0x26) = (u8) (*(u8 *) ((u8 *) extraData + 0x26) | 2);
