@@ -1879,9 +1879,9 @@ config.libs = [
             Object(NonMatching, "game/fn_8013A4D4.c"),  # TrackedObj setup function (game/fn_800AD458.c's own fn_8013A4D4(actorManager->trackedObj, ...) loop) - first-time decompile of a previously fully-unclaimed gap. See file's own top comment.
             Object(NonMatching, "dsp/GenerateDomeConeMesh.c"),  # fn_8013A8BC (0x8013A8BC-0x8013AFCC, size 0x710): first-time decompile, 57.8% fuzzy match - a procedural dome/cone mesh generator. See file's own top comment.
             Object(Matching, "game/sweep/sweep_8013AFCC.c"),
-            Object(NonMatching, "game/fn_8013AFD4.c"),  # trackedObj destructor (game/MaybeResetActorManager.c's fn_8013AFD4(base->trackedObj) call site) - first-time decompile of a previously fully-unclaimed gap. See file's own top comment.
-            Object(NonMatching, "game/fn_8013B0A4.c"),  # 2nd TrackedObj setup function (game/fn_800AD458.c's own fn_8013B0A4(actorManager->trackedObj, 6, 8, ...) call site) - first-time decompile of a previously fully-unclaimed gap, confirmed via m2c. See file's own top comment.
-            Object(NonMatching, "game/fn_8013B24C.c"),  # trackedObj constructor (game/InitActorManager.c's am->trackedObj = fn_8013B24C(...) call site) - first-time decompile of a previously fully-unclaimed gap. See file's own top comment.
+            Object(Matching, "game/fn_8013AFD4.c"),
+            Object(Matching, "game/fn_8013B0A4.c"),
+            Object(Matching, "game/fn_8013B24C.c"),
             Object(Matching, "game/AllocCounted48ByteArray.c"),
             Object(Matching, "game/InflateBuffer.c", extra_cflags=["-sdata2 8"]),
             Object(Matching, "zlib/zcfree.c", extra_cflags=["-DSTDC=1", "-DNO_ERRNO_H=1"]),

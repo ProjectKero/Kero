@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <stddef.h>
 #include <string.h>
 #include "game/fn_8013B0A4.h"
 #include "game/GameHeap.h"
@@ -13,7 +14,7 @@ extern const f32 lbl_8029FEEC;
 /**
  * @note Address: 0x8013B0A4
  * @note Size: 0x1A8
- * @note Match: 97%
+ * @note Match: 100%
  *
  * First-time decompile of a previously fully-unclaimed gap - the 2nd
  * `TrackedObj` setup function (game/TrackedObj.h; see
@@ -29,15 +30,19 @@ extern const f32 lbl_8029FEEC;
  * `bl` between them either direction), reproduced faithfully rather
  * than refactored into a shared call.
  *
- * NonMatching, 8 real word diffs - the exact same "array offset folds
- * at struct-access pointer init instead of deferring to each load"
- * residual as game/fn_8013AFD4.c's/game/fn_8013B24C.c's own scan
- * loops (see fn_8013AFD4.c's doc comment for the full analysis).
+ * Same as game/fn_8013AFD4.c's own destructor: the scan loop's own
+ * walking pointer starts at `a` itself and applies `texCacheSlots`'s
+ * own offset at each load via `offsetof` (include/stddef.h) rather
+ * than via `a->texCacheSlots` field syntax - matches retail's real
+ * compiled shape while still naming the real field/type. Needed
+ * declaring `i` before `base`/`p` (matching game/fn_8013AFD4.c's own
+ * declaration order) to close a real register tie-break beyond the
+ * offset-fold issue itself.
  */
 void fn_8013B0A4(TrackedObj *a, s32 b, s32 c, f32 d, f32 e, f32 f, f32 g, f32 h) {
-    void *base;
-    s32 *p;
     s32 i;
+    void *base;
+    u8 *p;
 
     if (a->buffer0 != NULL) {
         GameHeapFree(a->buffer0);
@@ -69,9 +74,9 @@ void fn_8013B0A4(TrackedObj *a, s32 b, s32 c, f32 d, f32 e, f32 f, f32 g, f32 h)
     a->texCacheSlots[4] = -1;
 
     base = ((RenderState *) lbl_8029A810)->messageTexCacheBase;
-    p = a->texCacheSlots;
-    for (i = 0; i < 5; i++, p++) {
-        s32 slot = *p;
+    p = (u8 *) a;
+    for (i = 0; i < 5; i++, p += 4) {
+        s32 slot = *(s32 *) (p + offsetof(TrackedObj, texCacheSlots));
         if (slot >= 0) {
             s32 *entry = (s32 *) GetMessageTexCacheSlot(base, slot);
             *entry = -1;

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <stddef.h>
 #include "game/fn_8013AFD4.h"
 #include "game/GameHeap.h"
 #include "game/GetMessageTexCacheSlot.h"
@@ -11,7 +12,7 @@ extern const f32 lbl_8029FED4;
 /**
  * @note Address: 0x8013AFD4
  * @note Size: 0xD0
- * @note Match: 95%
+ * @note Match: 100%
  *
  * First-time decompile of a previously fully-unclaimed gap - the
  * `TrackedObj` destructor (game/TrackedObj.h; see
@@ -28,29 +29,18 @@ extern const f32 lbl_8029FED4;
  * resetting the Vec3 (posX/Y/Z) to 0, unk68 to -1, unk50 to 0, and
  * unk27 to 0.
  *
- * NonMatching, 2 real word diffs: retail's loop pointer starts at `a`
- * itself (offset applied at each LOAD inside the loop: `lwz r4,
- * 0x54(r28)`), while `p = a->texCacheSlots` (real struct-field array
- * access) computes the address ONCE at initialization instead (`addi
- * r28, r27, 0x54` then `lwz r4, 0x0(r28)`) - genuinely not
- * reproducible via any legal C struct-member-access expression (tried
- * both a pointer-walk over the array field and direct `a->texCacheSlots[i]`
- * indexing, worse at 8 diffs). Kept as real struct-field access anyway
- * per this project's standing priority (real struct shape over exact
- * byte match) - a raw `(u8*)a`-cast pointer-walk DOES reach TRUE 100%
- * here but throws away the struct field identity for this one loop.
- * CONFIRMED genuine plateau via decomp-permuter (2026-09-18, ~7000+
- * candidates across a genetic-mode run): best score never approached
- * byte-exact, and the single best-scoring candidate found was
- * semantically invalid (moved `p = a->texCacheSlots;` to AFTER the
- * loop that dereferences `p`, an uninitialized-pointer bug that merely
- * scored well under the text-similarity metric) - not a missed
- * permutation, a real dead end for this specific struct-field form.
+ * The scan loop's own walking pointer starts at `a` itself and applies
+ * `texCacheSlots`'s own offset at each load via `offsetof`
+ * (include/stddef.h - the real MSL header, freshly ported this
+ * session) rather than via `a->texCacheSlots`-style field syntax -
+ * matches retail's real compiled shape (offset applied per-load, not
+ * folded into the loop pointer's own init) while still naming the
+ * real field/type, not a bare magic-number cast.
  */
 void fn_8013AFD4(TrackedObj *a) {
     s32 i;
     void *base;
-    s32 *p;
+    u8 *p;
 
     if (a->buffer0 != NULL) {
         GameHeapFree(a->buffer0);
@@ -68,9 +58,9 @@ void fn_8013AFD4(TrackedObj *a) {
     a->texCacheSlots[4] = -1;
 
     base = ((RenderState *) lbl_8029A810)->messageTexCacheBase;
-    p = a->texCacheSlots;
-    for (i = 0; i < 5; i++, p++) {
-        s32 slot = *p;
+    p = (u8 *) a;
+    for (i = 0; i < 5; i++, p += 4) {
+        s32 slot = *(s32 *) (p + offsetof(TrackedObj, texCacheSlots));
         if (slot >= 0) {
             s32 *entry = (s32 *) GetMessageTexCacheSlot(base, slot);
             *entry = -1;

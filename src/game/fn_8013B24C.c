@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <stddef.h>
 #include <string.h>
 #include "game/fn_8013B24C.h"
 #include "game/GameHeap.h"
@@ -13,7 +14,7 @@ extern const f32 lbl_8029FEEC;
 /**
  * @note Address: 0x8013B24C
  * @note Size: 0x1C4
- * @note Match: 98%
+ * @note Match: 100%
  *
  * First-time decompile of a previously fully-unclaimed gap - the
  * `TrackedObj` constructor (game/TrackedObj.h), stored into
@@ -30,19 +31,16 @@ extern const f32 lbl_8029FEEC;
  * c/d/e/f/g source order) and the 2 real s32 params truncated to u16.
  * Returns NULL if the allocation itself failed, the object otherwise.
  *
- * NonMatching, 2 real word diffs, SAME residual class as
- * game/fn_8013AFD4.c's own destructor: the scan loop's `p =
- * obj->texCacheSlots` computes the +0x54 array offset once at pointer
- * initialization, while retail's own compiled shape defers that
- * offset to each load inside the loop - not reproducible via any
- * legal C struct-member-access expression (see fn_8013AFD4.c's own
- * doc comment for the full analysis). Kept as real struct-field access
- * per this project's standing priority.
+ * Same as game/fn_8013AFD4.c's own destructor: the scan loop's own
+ * walking pointer starts at `obj` itself and applies `texCacheSlots`'s
+ * own offset at each load via `offsetof` (include/stddef.h) rather
+ * than via `obj->texCacheSlots` field syntax - matches retail's real
+ * compiled shape while still naming the real field/type.
  */
 TrackedObj *fn_8013B24C(s32 a, s32 b, f32 c, f32 d, f32 e, f32 f, f32 g) {
     s32 i;
     void *base;
-    s32 *p;
+    u8 *p;
     TrackedObj *obj = (TrackedObj *) GameHeapAlloc(0xC0);
 
     if (obj != NULL) {
@@ -78,9 +76,9 @@ TrackedObj *fn_8013B24C(s32 a, s32 b, f32 c, f32 d, f32 e, f32 f, f32 g) {
         obj->texCacheSlots[4] = -1;
 
         base = ((RenderState *) lbl_8029A810)->messageTexCacheBase;
-        p = obj->texCacheSlots;
-        for (i = 0; i < 5; i++, p++) {
-            s32 slot = *p;
+        p = (u8 *) obj;
+        for (i = 0; i < 5; i++, p += 4) {
+            s32 slot = *(s32 *) (p + offsetof(TrackedObj, texCacheSlots));
             if (slot >= 0) {
                 s32 *entry = (s32 *) GetMessageTexCacheSlot(base, slot);
                 *entry = -1;
