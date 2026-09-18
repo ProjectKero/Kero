@@ -7,17 +7,14 @@
  * AllocActor(8, ...) -> AllocExtraBuffer(actor, 0x120, 0). This is a
  * genuinely POLYMORPHIC sub-shape keyed by `kind` (+0x4) - confirmed
  * kind values so far: 0x11 (game/fn_8004F478.c's marker-actor caller,
- * no extra fields beyond kind/unk5), 0x12 (game/fn_8002F4D0.c/game/
- * AllocChildActorWithShapeRecordBuffer.c - a much bigger field set,
- * NOT yet added here: the 2 files' own field offsets past +0x20
- * disagree with each other in a way not yet reconciled, needs more
- * investigation before adding), 0x1D (game/fn_8008787C.c, a positioned
- * sound-emitter actor - see ActorType8Kind1DData below), and 0x12/0x13
- * seen generically in game/PoolNodeReleaseHook.c's teardown (frees
- * subBuffer for either). Only fields confirmed common/safe across
- * kinds (or specific to a single cleanly-understood kind) are given
- * real names below - the rest of the 0x120 bytes are unconfirmed and
- * kept as explicit pad, not guessed at. */
+ * no extra fields beyond kind/unk5), 0x12 (see ActorType8Kind12Data
+ * below), 0x1D (game/fn_8008787C.c, a positioned sound-emitter actor -
+ * see ActorType8Kind1DData below), and 0x12/0x13 seen generically in
+ * game/PoolNodeReleaseHook.c's teardown (frees subBuffer for either).
+ * Only fields confirmed common/safe across kinds (or specific to a
+ * single cleanly-understood kind) are given real names below - the
+ * rest of the 0x120 bytes are unconfirmed and kept as explicit pad,
+ * not guessed at. */
 typedef struct ActorType8ExtraData {
     u8 pad00[0x4];
     u8 kind;      /* 0x4: game/AllocActorWithBytes.c writes this as s8, but every confirmed read (game/PoolNodeReleaseHook.c) compares unsigned with no extsb/clrlwi - declared u8 here to match the real read-side codegen shape */
@@ -39,5 +36,40 @@ typedef struct ActorType8Kind1DData {
     f32 posY; /* 0x1C */
     f32 posZ; /* 0x20 */
 } ActorType8Kind1DData; /* size 0x24 */
+
+/* kind==0x12's own real data - a full alternative to ActorType8ExtraData
+ * (not nested inside it; same kind/unk5 prefix at +4/+5, real fields
+ * replace the padding from +0x6 onward). Confirmed by CROSS-CHECKING 2
+ * independent callers (game/fn_8002F4D0.c, game/
+ * AllocChildActorWithShapeRecordBuffer.c) against fresh ground-truth
+ * disasm - each writes a different, mostly non-overlapping subset of
+ * these fields; the one apparent overlap (+0x28) is the exact same 2
+ * bytes zeroed via one `u16` store in one function and 2 separate byte
+ * stores in the other, not a real conflict. Fields only one of the 2
+ * callers touches are noted below; nothing here was guessed. */
+typedef struct ActorType8Kind12Data {
+    u8 pad00[0x4];
+    u8 kind;    /* 0x4: always 0x12 */
+    u8 unk5;    /* 0x5: always 0 */
+    u16 unk6;   /* 0x6: always 0x2000 */
+    f32 unk8;   /* 0x8: a caller-supplied float param in fn_8002F4D0.c; same value as unkC4 in AllocChildActorWithShapeRecordBuffer.c */
+    f32 unkC;   /* 0xC: a caller-supplied float param in fn_8002F4D0.c */
+    u16 unk10;  /* 0x10: an index, AllocChildActorWithShapeRecordBuffer.c only */
+    u16 unk12;  /* 0x12: same index repeated, AllocChildActorWithShapeRecordBuffer.c only */
+    f32 unk14;  /* 0x14: AllocChildActorWithShapeRecordBuffer.c only */
+    u8 pad18[0x4];
+    s32 unk1C;  /* 0x1C: always 0, AllocChildActorWithShapeRecordBuffer.c only */
+    s32 unk20;  /* 0x20: always 0, AllocChildActorWithShapeRecordBuffer.c only */
+    u8 unk24;   /* 0x24: always 0, AllocChildActorWithShapeRecordBuffer.c only */
+    u8 unk25;   /* 0x25: always 0, AllocChildActorWithShapeRecordBuffer.c only */
+    u8 pad26[0x2];
+    u16 unk28;  /* 0x28: always 0, confirmed by both callers */
+    u16 unk2A;  /* 0x2A: always 0, fn_8002F4D0.c only */
+    u8 pad2C[0x98];
+    f32 unkC4;  /* 0xC4: same value as unk8, AllocChildActorWithShapeRecordBuffer.c only */
+    s32 unkC8;  /* 0xC8: always 0, AllocChildActorWithShapeRecordBuffer.c only */
+    s32 unkCC;  /* 0xCC: always 0, AllocChildActorWithShapeRecordBuffer.c only */
+    u8 pad_end[0x50];
+} ActorType8Kind12Data; /* size 0x120 */
 
 #endif

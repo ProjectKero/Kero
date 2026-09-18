@@ -8,6 +8,7 @@
 /**
  * @note Address: 0x8008787C
  * @note Size: 0x94
+ * @note Match: 100%
  *
  * First-time decompile of a previously fully-unclaimed gap. Allocates
  * a type-8 actor (`AllocActor(8, a, -1)`), sets its extraData's own
@@ -22,7 +23,7 @@
  * spawning a positioned sound-emitter actor). Real function name
  * unconfirmed.
  */
-s32 fn_8008787C(s32 a, f32 x, f32 y, f32 z) {
+Actor *fn_8008787C(s32 a, f32 x, f32 y, f32 z) {
     Actor *obj = (Actor *) AllocActor(8, a, -1);
     ActorType8ExtraData *sub = (ActorType8ExtraData *) obj->extraData;
     ActorType8Kind1DData *extra = (ActorType8Kind1DData *) ((u8 *) sub + 0x10);
@@ -33,5 +34,5 @@ s32 fn_8008787C(s32 a, f32 x, f32 y, f32 z) {
     extra->posY = y;
     extra->posZ = z;
 
-    return (s32) obj;
+    return obj;
 }
