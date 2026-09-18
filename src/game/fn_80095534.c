@@ -9,6 +9,7 @@
 #include "game/fn_8003ED64.h"
 #include "game/fn_80040FEC.h"
 #include "game/ComputeDistanceHelpers.h"
+#include "game/fn_8000B680.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -16,9 +17,6 @@
 #define ASM
 #endif
 
-/* Real 3-arg call shape (ctx, index, arg2) confirmed via game/SetupAimTurnState.c's
- * own 2 call sites - see that file's own extern comment. */
-extern void fn_8000B680(void *ctx, s32 index, void *arg2);
 
 extern void *g_levelData;
 extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant, row[1] (+0xC) - see game/DrawChampionAimRibbon.c's own doc comment and this project's many other established callers of this same object */

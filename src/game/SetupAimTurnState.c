@@ -19,6 +19,7 @@
 #include "game/fn_800BD73C.h"
 #include "game/fn_800BDAA8.h"
 #include "game/fn_800111F4.h"
+#include "game/fn_8000B680.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -27,10 +28,6 @@
 #endif
 
 extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
-/* Real 3-arg call shape (ctx, index, arg2) confirmed via this
- * function's own 2 call sites - see game/fn_8004ADBC.c/game/SetupLevelStateTurn.c
- * for the same still-undecompiled callee's other confirmed call sites. */
-extern void fn_8000B680(void *ctx, s32 index, void *arg2);
 extern void fn_800BD990(void *dst, void *src, f32 a);
 extern void SwitchAnimChannel(void *ctx, s32 a);
 extern f32 kRoundDataField0x3CZero; /* 0.0f */

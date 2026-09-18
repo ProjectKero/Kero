@@ -27,6 +27,7 @@
 #include "game/RunTypeDispatchTableLoop.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/fn_800111F4.h"
+#include "game/fn_8000B680.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -39,9 +40,6 @@ extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
 /* Real 2-arg call shape confirmed via all 3 of this function's own call
  * sites (a field value + a constant 1 flag) - no other project-wide
  * caller exists yet to cross-check. */
-/* Not yet decompiled (still an auto blob) - real 3-arg call shape
- * (ctx, index, arg2) confirmed via this function's own 4 call sites. */
-extern void fn_8000B680(void *ctx, s32 index, void *arg2);
 /* Real 4th-GPR-arg call shape - the 2nd arg register genuinely holds a
  * dead/reused value at this call site (g_resolvedCourseHandle's own
  * hazardSoundSlot field, left over from the preceding `fn_80134D70` block
