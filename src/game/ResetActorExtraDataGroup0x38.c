@@ -6,7 +6,7 @@ extern const f32 kExtraDataGroupZero;
 /**
  * @note Address: 0x8006DC00
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Guarded reset: if actor extra-data byte+2 (sign-extended) != -1,
  * sets byte+1 = -1, float+0x38 = 0.0f, byte+2 = 0, byte+3 = 4.
@@ -23,7 +23,7 @@ void ResetActorExtraDataGroup0x38(void *ctx) {
 /**
  * @note Address: 0x8006DC34
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Confirmed against the real object. Reads a config-state struct's byte field
  * at +0x1 (the same field fn_8006DC78 treats as a "current tier" index) and
@@ -41,7 +41,7 @@ void MaybeResetConfigState(s8 *configState) {
 /**
  * @note Address: 0x8006DC5C
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Returns `(base + index * 4)`'s own +0x24 s32 field - an accessor
  * into an array of 4-byte-stride elements (likely an array of
@@ -55,7 +55,7 @@ s32 MaybeGetIndirectArrayField0x24(u8 *base, s32 index) {
 /**
  * @note Address: 0x8006DC6C
  * @note Size: 0xC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Returns ctx's own +2 byte field, sign-extended.
  */

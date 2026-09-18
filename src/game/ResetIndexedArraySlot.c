@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x800AE1B8
  * @note Size: 0x50
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Frees and clears the indexed-array pointer at ctx+0x4C (if non-NULL, via
  * MaybeFreeIndexedElementArray), then resets ctx's own +8 (s16) to -1 and

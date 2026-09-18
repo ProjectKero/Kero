@@ -7,7 +7,7 @@ extern u8 lbl_80263E18[0x88]; /* real backing storage - see game/AppendPairedTim
 /**
  * @note Address: 0x800776AC
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Resets this cluster's own paired-value timed-event log (zeroes the
  * first 0x84 of lbl_80263E18's 0x88 real bytes, leaving the last 4

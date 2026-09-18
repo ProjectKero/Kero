@@ -62,7 +62,7 @@ typedef struct ViewportWords {
 /**
  * @note Address: 0x801344C0
  * @note Size: 0x3C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Copies the 6-word viewport rect (viewportX and the 5 fields
  * immediately following it in RenderState) out to `dst`.
@@ -76,7 +76,7 @@ void GetViewportRect(f32 *dst) {
 /**
  * @note Address: 0x801344FC
  * @note Size: 0x88
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Copies the 6-word `rect` into RenderState's viewport fields. If
  * `apply` is set, immediately applies it via GXSetViewport; otherwise
@@ -97,7 +97,7 @@ void SetViewportRect(f32 *rect, s32 apply) {
 /**
  * @note Address: 0x80134584
  * @note Size: 0x544
- * @note Match: 83.74%
+ * @note Match: 83.74% (fuzzy)
  *
  * Real confirmed name (was the placeholder "InitVideo") - an OSPanic call
  * inside embeds its own real file+function name verbatim ("render.c",

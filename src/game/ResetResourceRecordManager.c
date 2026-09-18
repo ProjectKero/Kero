@@ -10,7 +10,7 @@ extern void *lbl_8029C188; /* the shared resource-load-record manager: a `u8 cou
 /**
  * @note Address: 0x800BB788
  * @note Size: 0x12C
- * @note Match: 85.39%
+ * @note Match: 85.39% (fuzzy)
  *
  * Releases the previous `lbl_8029C188` manager (if any) - walking its
  * own active-record bitset, freeing each active record's own +0x34

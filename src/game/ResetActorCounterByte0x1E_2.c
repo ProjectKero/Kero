@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x80058440
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-for-byte identical shape to
  * game/ResetLevelExitGlobalsGroupB.c's

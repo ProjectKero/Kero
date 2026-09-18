@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8002A7E8
  * @note Size: 0x18
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Requests a transition to game state 13 (VS mode setup, per
  * [[kero_mainloop_exoskeleton]] memory). Byte-identical shape to

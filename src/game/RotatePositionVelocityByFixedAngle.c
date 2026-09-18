@@ -8,7 +8,7 @@ extern f32 lbl_8029DA80; /* sin of the same angle */
 /**
  * @note Address: 0x800583DC
  * @note Size: 0x64
- * @note Match: 94.1%
+ * @note Match: 94.1% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. Registered
  * as a callback-pointer via game/SetPositionVelocityRotateCallbackField.c (that file's own +0x14

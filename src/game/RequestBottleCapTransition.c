@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8002A718
  * @note Size: 0x18
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Requests a transition to game state 15 ("bocap" feature) by setting
  * g_nextGameStateIndex and MainLoop's own pending-transition bit

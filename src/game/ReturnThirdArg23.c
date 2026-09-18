@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x800B8888
  * @note Size: 0x8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Trivial pass-through callback returning its 3rd argument unchanged
  * (`mr r3, r5; blr`) - one of 40 byte-identical instances across 8

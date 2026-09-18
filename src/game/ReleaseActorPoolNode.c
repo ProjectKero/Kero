@@ -22,7 +22,7 @@ extern void MaybeReleasePoolNode(s32 allocCtx, void **nodeRef, void *pool);
 /**
  * @note Address: 0x8002F588
  * @note Size: 0x38
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Initializes a record pointed to by arg0's own +0x74 field: clears
  * its +5 byte, sets +8/+0xC f32 fields from 2 shared constants (and
@@ -51,7 +51,7 @@ void fn_8002F588(void *arg0) {
 /**
  * @note Address: 0x8002F5C0
  * @note Size: 0x68
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Per-actor pool-node teardown: `*nodeRef` is the actor object itself
  * (`+0x74` is the extra-data buffer pointer, `+0x10`'s bit

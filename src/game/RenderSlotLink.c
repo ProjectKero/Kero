@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x80057150
  * @note Size: 0xC0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Same ctx+0x74 render-slot pattern as
  * MaybeConfigureRenderSlot/MaybeInitRenderSlotMotion (see

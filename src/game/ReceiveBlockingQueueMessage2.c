@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x8007A4C4
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-for-byte identical shape to MaybeReceiveBlockingQueueMessage
  * (game/ReceiveBlockingQueueMessage.c) but for the queue at ctx+0x1A50

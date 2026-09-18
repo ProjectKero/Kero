@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x80007564
  * @note Size: 0x38
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Records the current player index (g_levelData+0xE) into a byte log
  * at g_levelData+0x10, indexed by a running counter at g_levelData+0xD

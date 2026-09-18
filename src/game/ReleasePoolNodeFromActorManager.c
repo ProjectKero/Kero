@@ -13,7 +13,7 @@ extern void MaybeReleasePoolNode(s32 allocCtx, s32 node, void *pool);
 /**
  * @note Address: 0x8002F4A4
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sole caller is OpForwardActorInitValue37, one of the per-actor-type
  * dispatch table's forwarding wrappers.

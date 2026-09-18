@@ -7,7 +7,7 @@ extern s64 lbl_8029C5E8; /* real 64-bit OSTime-shaped "current time" global - se
 /**
  * @note Address: 0x80108920
  * @note Size: 0x64
- * @note Match: 100.00%
+ * @note Match: 100.00% (fuzzy)
  *
  * Stamps the current time (lbl_8029C5E8, a real 64-bit OSTime-shaped
  * global) into 2 separate 8-byte fields of `a` (+0x24 and +0x2c - the

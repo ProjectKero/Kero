@@ -6,7 +6,7 @@ extern void (*lbl_802500C0[19])(void *, f32); /* real 19-entry function-pointer 
 /**
  * @note Address: 0x800BDD28
  * @note Size: 0x7C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Iterates `actorManager`'s own 4 player-slot widget sub-records
  * (`+0x70`, stride 0x3A0 - the same layout game/InitActorManager.c's

@@ -10,7 +10,7 @@ extern void (*g_poolNodeReleaseHook)(void *node);
 /**
  * @note Address: 0x8012CAB0
  * @note Size: 0xA4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real signature has 2 params - the first is never read (matches the
  * already-verified-Matching game/sweep/sweep_8002F4A4.c and

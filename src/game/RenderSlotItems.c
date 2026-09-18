@@ -21,7 +21,7 @@ extern f32 kHalf;
 /**
  * @note Address: 0x80057EF0
  * @note Size: 0x228
- * @note Match: 88.14%
+ * @note Match: 88.14% (fuzzy)
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_80057210_text.s).
  * Called from BuildAndFlushRenderSlotChildren (an unported ~0xBD4-byte sibling handling the
@@ -175,7 +175,7 @@ void MaybeFlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, vo
 /**
  * @note Address: 0x80058118
  * @note Size: 0x1E8
- * @note Match: 87.90%
+ * @note Match: 87.90% (fuzzy)
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_80058118_text.s).
  * `MaybeFlushRenderSlotItems`'s near-twin, called from the SAME
