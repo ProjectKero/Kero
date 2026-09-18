@@ -61,6 +61,7 @@ typedef s32 (*SaveSlotSelectPhaseHandler)(void *item, PadSlot *pad, f32 elapsedS
 
 #include "game/FadeState.h"
 #include "game/SaveSlotSelectDraw.h"
+#include "game/fn_800A132C.h"
 
 /* Per-language message-pointer-table base array (6 entries: JP/EN/ES/FR/
  * DE/IT), already declared this exact way by every sibling table-entry
@@ -216,7 +217,6 @@ static void fn_8009DA84(void *tableEntry, void *ctx) {
  * independently confirmed.
  */
 void MaybeInitSaveSlotSelectState(void) {
-    extern void *fn_800A132C(void *arg0);
     extern s32 lbl_8014C840[4];
     extern s32 lbl_8014C850[4];
     extern u32 lbl_8029BC68;

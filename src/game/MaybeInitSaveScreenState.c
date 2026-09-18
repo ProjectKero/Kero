@@ -19,6 +19,7 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/game.h"
 #include "game/CardWorkerThread.h"
+#include "game/fn_800A132C.h"
 
 extern void *lbl_8029C168; /* the Save-screen state's own private blob pointer, see game/MaybeExitSaveScreenState.c's own extern comment */
 extern s32 g_frameTimeNeedsReset;
@@ -42,8 +43,6 @@ extern s32 kSaveScreenFadeInColorEnd[4]; /* {0,0,0,0} */
 extern f32 lbl_8029EB38; /* SetScreenFadeOverlayThresholds's own trailing e/f args - real role not confirmed, see game/WaitAndFadeSaveScreenTransition.c's own use of the same lbl_8029EB38 */
 extern f32 lbl_8029EB60;
 
-extern void fn_800A132C(void *ctx); /* no shared header exists project-wide for this one yet - real role not
-                                      * confirmed, called with state+0x8C. */
 extern u8 lbl_80167B98[0x80]; /* real .data object, size 0x80, real role/layout not confirmed - +0x58 is
                                 * passed as fn_800BEDD8's own void** 2nd arg below. */
 
