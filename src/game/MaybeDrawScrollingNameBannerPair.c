@@ -83,18 +83,17 @@ extern f32 lbl_8029EC2C, lbl_8029EC30, lbl_8029EC34, lbl_8029EC38;
  * match because of an unreproduced fp_contract fusion sensitivity - not
  * re-attempted here for the same reason).
  *
- * UPDATED 2026-09-10: found+fixed 1 more real bug via elfutil.py rawdiff -
- * `rank2 = g_levelTransitionParams[0x28]` was read at function entry
- * (before the `widget == NULL` early-out); retail's disasm reads it later,
- * right after the 2 initial texture-bind/quad blocks (`lbz r25, 0x28(r31)`
- * only appears there, kept live in a callee-saved register from that point
- * on, not at entry). fuzzy_match_percent 63.9% -> 65.3% (small - the bulk
- * of the remaining gap is a genuinely bigger structural difference: retail's
- * real stack frame is 0xB0 bytes vs this compile's 0x80, and retail keeps
- * 7 registers live across the switch (r25-r31) vs this compile's 5 -
- * un-diagnosed additional locals/caching retail does that this source
- * doesn't yet reproduce; not chased further this session given the
- * function's size, a genuine candidate for a dedicated future pass).
+ * `rank2 = g_levelTransitionParams[0x28]` is read right after the 2
+ * initial texture-bind/quad blocks, not at function entry before the
+ * `widget == NULL` early-out - matches retail's own disasm (`lbz r25,
+ * 0x28(r31)` only appears there, kept live in a callee-saved register
+ * from that point on). The bulk of the remaining gap is a bigger
+ * structural difference: retail's real stack frame is 0xB0 bytes vs
+ * this compile's 0x80, and retail keeps 7 registers live across the
+ * switch (r25-r31) vs this compile's 5 - un-diagnosed additional
+ * locals/caching retail does that this source doesn't yet reproduce; a
+ * genuine candidate for a dedicated future pass, not chased further
+ * here given the function's size.
  */
 void MaybeDrawScrollingNameBannerPair(void *ctx) {
     u8 *c = (u8 *) ctx;
