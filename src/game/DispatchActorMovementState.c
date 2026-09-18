@@ -101,7 +101,7 @@ extern void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f3
 #include "game/UpdateGroundLedgeProbeMovementState.h" /* same note as UpdateHitReactionMovementState */
 #include "game/UpdateCorridorGroundNormalMovementState.h"
 
-extern s32 fn_8012B7E4(void *actor, s32 kind, void *ref, f32 *out, s32 zero, void *arr);
+#include "game/fn_8012B7E4.h"
 #include "game/fn_8001267C.h"
 #include "game/AddPlayerSlotFloatDelta.h"
 #include "game/IncrementStickyErrorCounter.h"
@@ -150,7 +150,7 @@ extern f32 fn_801405A4(f32 x);
  * (either with `fn_8000716C()`'s own non-null return as the first arg,
  * or `g_levelData+0x7C0` as a fallback) and, if the level's own course-
  * state (`g_levelData->0x298`) isn't flagged done (bit 0x20000000),
- * derives a local reference/out pair via fn_8012B7E4(kind=3)/
+ * derives a local reference/out pair via fn_8012B7E4(count=3)/
  * ComputeNormalizedDelta and writes 2 chained cross-product axes into that
  * course-state's own 0x50/0x54/0x58 and 0x44/0x48 fields, then returns
  * immediately (never reaching the switch below).
@@ -211,7 +211,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
                 ref.val = lbl_8029CAC8;
                 ref.idx = lbl_8029CACC;
 
-                if (fn_8012B7E4(arg0, 3, &ref, out, 0, NULL) != 0) {
+                if (fn_8012B7E4(arg0, 3, &ref, out, 0) != 0) {
                     f32 a[3];
                     f32 b[3];
 
@@ -312,7 +312,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
             f32 vecB[3];
             f32 delta2[3];
 
-            fn_8012B7E4(arg0, 2, &lbl_8029BC4C, vecB, 0, arr);
+            fn_8012B7E4(arg0, 2, &lbl_8029BC4C, vecB, 0);
             ComputeNormalizedDelta(vecA, vecB, delta2);
 
             ASM_SUB3(vecA, delta2, delta2);
@@ -431,7 +431,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
             f32 vecB[3];
             f32 delta2[3];
 
-            fn_8012B7E4(arg0, 2, &lbl_8029BC4C, vecB, 0, arr);
+            fn_8012B7E4(arg0, 2, &lbl_8029BC4C, vecB, 0);
             ComputeNormalizedDelta(vecA, vecB, delta2);
 
             ASM_SUB3(vecA, delta2, delta2);
@@ -639,7 +639,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
                 ref.val = lbl_8029CAC8;
                 ref.idx = lbl_8029CACC;
 
-                if (fn_8012B7E4(arg0, 3, &ref, out, 0, NULL) != 0) {
+                if (fn_8012B7E4(arg0, 3, &ref, out, 0) != 0) {
                     f32 a[3];
                     f32 b[3];
 

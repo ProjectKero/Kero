@@ -40,7 +40,7 @@ extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight, f32 posZ,
 /* fn_8012B7E4: real output-struct shape unconfirmed (out of this pass's
  * scope) - `vecA`/`vecB` below are opaque 3-float scratch buffers matching
  * the exact stack offsets retail uses, not independently-typed structs. */
-extern void fn_8012B7E4(void *actor, s32 kind, f32 *ref, f32 *out, s32 zero, void *arr);
+#include "game/fn_8012B7E4.h"
 extern f32 fn_801405A4(f32 x);
 
 /**
@@ -202,7 +202,7 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
                 f32 vecB[3]; /* ComputeNormalizedDelta's own opaque output, ALSO reused as the cross-product/axis scratch below */
                 f32 delta2[3];
 
-                fn_8012B7E4(arg0, 2, &lbl_8029BC4C, vecB, 0, arr2);
+                fn_8012B7E4(arg0, 2, &lbl_8029BC4C, vecB, 0);
                 ComputeNormalizedDelta(vecA, vecB, delta2);
 
                 if (cursor2 == 0) {

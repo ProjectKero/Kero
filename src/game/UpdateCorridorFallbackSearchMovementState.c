@@ -32,7 +32,7 @@ extern s32 fn_800CA24C(void *arg0, void *ptA, void *ptB);
  * inferred from THIS function's own real disasm at each call site. */
 #include "game/fn_80011BA8.h" /* real 3rd arg is void **hitOut (see its own header); this call site always passes literal 0 (NULL), compiles identically to the previous local `s32 zero` typing */
 #include "game/fn_8001267C.h" /* real 5th arg is void **hitOut (see its own header); this file's 3 call sites always pass literal 0 (NULL), compiles identically to the previous local `s32 zero` typing */
-extern void fn_8012B7E4(void *actor, s32 kind, void *record, void *outA, s32 zero);
+#include "game/fn_8012B7E4.h"
 extern f32 fn_801405A4(void); /* real 0-arg landed signature (game/GetReflectionAngle.c) - this call site relies on the preceding dot-product expression leaving its 2 operands register-resident, an implicit-argument convention this port cannot force through portable C */
 /* real 3-arg signature (game/BuildRotationMatrices.c) - this call site was missing its real 3rd argument entirely */
 #include "game/GetIndexedElementPtr.h"

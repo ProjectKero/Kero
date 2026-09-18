@@ -47,7 +47,7 @@ extern s32 TestPointVsCollisionNode(void *self, void *node, void *outPos, f32 th
  * call site only ever passing a non-negative s32 loop index; kept
  * local rather than including the shared header. */
 extern void *MaybeGetIndexedElementPtr(void *base, s32 index);
-extern void fn_8012B7E4(void *actor, s32 kind, void *record, void *outA, s32 zero); /* real 5-arg call confirmed at both call sites - the extra 2 GPRs m2c saw at one site are leftover node-copy registers, not real args */
+#include "game/fn_8012B7E4.h" /* real 5-arg call confirmed at both call sites - the extra 2 GPRs m2c saw at one site are leftover node-copy registers, not real args */
 extern f32 fn_801405A4(void); /* see game/UpdateCorridorFallbackSearchMovementState.c's own doc comment for this implicit-argument gap */
 /* real 3-arg signature (game/BuildRotationMatrices.c) - both call sites below were missing this real 3rd argument entirely */
 

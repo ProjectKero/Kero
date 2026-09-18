@@ -13,6 +13,7 @@
 #include "game/CompareConfigStateWords.h"
 #include "game/SpawnActorMarker.h"
 #include "game/fn_80022108.h"
+#include "game/fn_8012B7E4.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -36,7 +37,6 @@
  * unused tail, a known non-byte-exact residual (retail leaves those 2
  * FP registers as whatever was already live, not a fresh 0.0f load). */
 extern s32 FindNearestNodeAndStoreResult(s32 courseId, void *dst, f32 *out, f32 arg4, f32 arg5);
-extern void fn_8012B7E4(void *ctx, s32 flag, s16 *idxOut, f32 *posOut, s32 arg4);
 extern void fn_80134C74(s32 poolBase, s32 idx, void *arg1, s32 code);
 
 extern void *g_currentSaveSlot;
