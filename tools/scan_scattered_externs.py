@@ -137,6 +137,54 @@ def type_sig(norm_signature):
     return f'{ret}({", ".join(params)})'
 
 
+def _split_type_sig(sig):
+    """('ret', [param, ...]) from a type_sig() string."""
+    m = re.match(r'^(.*?)\(([^)]*)\)$', sig)
+    if not m:
+        return sig, []
+    ret, args = m.group(1).strip(), m.group(2).strip()
+    params = [] if args in ('', 'void') else [p.strip() for p in args.split(', ')]
+    return ret, params
+
+
+def _param_class(t):
+    return 'ptr' if '*' in t else t
+
+
+def is_safe_trailing_widening(extern_tsig, def_tsig):
+    """True when `def_tsig` is a real function whose body simply never reads
+    one or more of `extern_tsig`'s TRAILING parameters - a pattern used
+    deliberately by dispatch-table caller files (e.g. g_actorEventOpcodeTable's
+    own ActorInitValueHandlers.c - see that file's own top comment).
+
+    NOT actually safe/portable C: calling a function through a pointer
+    whose type isn't compatible with the function's own defined type is
+    undefined behavior per ISO C (C11 6.3.2.3p8), full stop - this is only
+    ever "safe" as an empirical, ABI-specific fact about this project's
+    real target (PowerPC EABI via this exact MWCC build), where an unread
+    trailing register/stack argument costs zero instructions and has never
+    been observed to break. It is NOT something to rely on if this project
+    is ever retargeted to a different compiler/architecture. This function
+    exists only to stop the scanner re-flagging an already-known, already-
+    load-bearing (byte-match-verified) instance of that non-portable
+    pattern as if it were a fresh bug to fix - it is a NOISE FILTER for
+    triage, not an endorsement. Returns True iff def has <= extern's
+    param count AND every shared leading parameter is class-compatible
+    (both pointers, or the exact same scalar type) AND the return type
+    agrees or extern's is void (a dispatch slot's return value is never
+    read)."""
+    ext_ret, ext_params = _split_type_sig(extern_tsig)
+    def_ret, def_params = _split_type_sig(def_tsig)
+    if len(def_params) > len(ext_params):
+        return False
+    for ep, dp in zip(ext_params, def_params):
+        if _param_class(ep) != _param_class(dp):
+            return False
+    if ext_ret != 'void' and ext_ret != def_ret:
+        return False
+    return True
+
+
 def find_includes(text):
     return set(re.findall(r'#include\s*"([^"]+)"', text))
 
@@ -230,10 +278,18 @@ def classify(externs, headers, defs):
             category = 'MULTI_CALLER_NO_HEADER'
         else:
             category = 'SINGLE_CALLER_NO_HEADER'
+        safe_widened = False
         if def_hits:
             dsig = type_sig(def_hits[0][1])
             if dsig not in type_sigs:
                 disagreement = True
+                # A real disagreement can still be the documented "wider
+                # dispatch-table placeholder, real callee ignores trailing
+                # args" pattern rather than a genuine bug - only ever
+                # suppress it when EVERY extern occurrence agrees on that
+                # (a real cross-file signature conflict must still surface).
+                safe_widened = len(type_sigs) == 1 and is_safe_trailing_widening(
+                    type_sigs[0], dsig)
         results.append({
             'name': name,
             'category': category,
@@ -243,6 +299,7 @@ def classify(externs, headers, defs):
             'header': header_hits,
             'definition': def_hits,
             'disagreement': disagreement,
+            'safe_widened': safe_widened,
         })
     return results
 
@@ -253,6 +310,15 @@ def main():
     ap.add_argument('--category')
     ap.add_argument('--json')
     ap.add_argument('--disagreements-only', action='store_true')
+    ap.add_argument('--include-safe-widened', action='store_true',
+                     help='also show disagreements that are just the '
+                          'documented dispatch-table "wider placeholder, '
+                          'callee ignores trailing args" pattern - hidden '
+                          'by default as triage noise, NOT because the '
+                          'pattern is portable/standard-conforming C (it '
+                          "is real UB per C11 6.3.2.3p8, just empirically "
+                          'harmless on this project\'s actual PowerPC/MWCC '
+                          'target - see is_safe_trailing_widening)')
     args = ap.parse_args()
 
     headers = scan_headers()
@@ -266,6 +332,8 @@ def main():
         results = [r for r in results if r['category'] == args.category]
     if args.disagreements_only:
         results = [r for r in results if r['disagreement']]
+    if not args.include_safe_widened:
+        results = [r for r in results if not r['safe_widened']]
 
     if args.json:
         with open(args.json, 'w', encoding='utf-8') as f:
@@ -283,6 +351,12 @@ def main():
         print(f'  {cat}: {len(by_cat.get(cat, []))}')
     n_dis = sum(1 for r in results if r['disagreement'])
     print(f'signature disagreements (extern vs header/definition/sibling): {n_dis}')
+    if not args.include_safe_widened:
+        n_suppressed = sum(1 for r in classify(externs, headers, defs)
+                            if r['safe_widened'])
+        print(f'  ({n_suppressed} more hidden as the known non-portable-but-'
+              f'ABI-harmless trailing-arg-widening pattern - pass '
+              f'--include-safe-widened to see them)')
     print()
 
     for r in results:
