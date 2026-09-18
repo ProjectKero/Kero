@@ -3,13 +3,13 @@
 /**
  * @note Address: 0x80141678
  * @note Size: 0x3C
- * @note Match: 100.00%
+ * @note Match: 99.67%
  *
  * Splits `x` into its truncated-toward-zero integer part (stored through
  * `intPart`) and returns the signed fractional remainder - modf's split, not
  * GLSL-style fract() (which uses floor and only returns a non-negative
  * fraction, with no integer-part output at all); the 2 differ for negative
- * `x`. Not independently byte-diffed against retail yet.
+ * `x`.
  */
 f32 MaybeSplitFloatToInt(s32 *intPart, f32 x) {
     s32 whole = (s32) x;
@@ -45,11 +45,11 @@ f32 MaybeSplitFloatToInt(s32 *intPart, f32 x) {
 /**
  * @note Address: 0x801416B4
  * @note Size: 0x4C
- * @note Match: 100.00%
+ * @note Match: 99.67%
  *
  * Same as MaybeSplitFloatToInt but stores the truncated integer part back as
- * a float (through `intPart`) rather than an int. Not independently
- * byte-diffed against retail yet.
+ * a float (through `intPart`) rather than an int. Same shared pooled-constant
+ * residual as MaybeSplitFloatToInt above - see that function's own comment.
  */
 f32 MaybeSplitFloatToFloat(f32 *intPart, f32 x) {
     s32 whole = (s32) x;
@@ -60,12 +60,13 @@ f32 MaybeSplitFloatToFloat(f32 *intPart, f32 x) {
 /**
  * @note Address: 0x80141700
  * @note Size: 0x40
- * @note Match: 100.00%
+ * @note Match: 99.67%
  *
  * This is fmodf: `q - trunc(q)` is frac(x/y), so `y * (q - trunc(q))` is
  * exactly `x - y*trunc(x/y)`, the standard fmod identity - not a guess, the
  * algebra pins the behavior down exactly regardless of retail's own symbol
- * name for it. Not independently byte-diffed against retail yet.
+ * name for it. Same shared pooled-constant residual as MaybeSplitFloatToInt
+ * above - see that function's own comment.
  */
 f32 Fmodf(f32 x, f32 y) {
     f32 q = x / y;
