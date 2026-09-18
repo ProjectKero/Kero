@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <string.h>
+#include "game/Actor.h"
 
 extern f32 kOne;
 extern f32 kZero;
@@ -11,20 +12,19 @@ extern f32 kZero;
  *
  * The fixed-size actor pool's own raw slot allocator - what
  * game/AllocActor.c's `AllocActor` calls (via g_actorManager+0x48) to get
- * a fresh, zeroed 0x80-byte actor slot. `pool` layout: +0x4 = capacity,
- * +0x8 = high-water mark (slots ever bump-allocated), +0xC = free-list
- * head (freed slots relink themselves via their own +0x1C field), slots
- * start at `pool+0x10` with stride 0x80. Tries the free list first;
- * only bump-allocates a brand-new slot (advancing the high-water mark)
- * once the free list is empty, and only up to `capacity`. On success,
- * zeroes the whole slot then sets: a 0xFF sentinel byte at +0x17 (the
- * same byte `AllocActor` later clears to 0 for types 5/6/8 - types that
- * DON'T reach that code leave this raw 0xFF sentinel in place), a
- * default IDENTITY 3x3 matrix at +0x44..+0x64 (diagonal = kOne,
- * off-diagonal = kZero), a default (1,1,1) scale vector at
- * +0x68/+0x6C/+0x70, and +0xC = `pool` itself (a back-link to the
- * owning pool, distinct from the free-list use of the same offset on a
- * FREED slot - the two uses don't overlap in time). Confirmed via
+ * a fresh, zeroed `Actor` (game/Actor.h, 0x80 bytes) slot. `pool` layout:
+ * +0x4 = capacity, +0x8 = high-water mark (slots ever bump-allocated),
+ * +0xC = free-list head (freed slots relink via their OWN
+ * `Actor.freeListNext` at +0x1C, a different field from
+ * `Actor.poolBackLink` at +0xC below), slots start at `pool+0x10` with
+ * stride 0x80. Tries the free list first; only bump-allocates a
+ * brand-new slot (advancing the high-water mark) once the free list is
+ * empty, and only up to `capacity`. On success, zeroes the whole slot
+ * then sets: `subtype` to a 0xFF sentinel (the same byte `AllocActor`
+ * later clears to 0 for types 5/6/8 - types that DON'T reach that code
+ * leave this raw 0xFF sentinel in place), a default IDENTITY 3x3 `rot`
+ * matrix (diagonal = kOne, off-diagonal = kZero), a default (1,1,1)
+ * `scaleX/Y/Z`, and `poolBackLink` = `pool` itself. Confirmed via
  * ground-truth disasm (build/GKREB2/asm/auto_01_8012CB5C_text.s).
  *
  * 2/54 words differ (was 21/55): fixed the bump-allocate path's
@@ -51,41 +51,40 @@ extern f32 kZero;
  */
 void *AllocActorSlot(void *pool) {
     u8 *p = (u8 *) pool;
-    void *slot = NULL;
-    void *freed = *(void **) (p + 0xC);
+    Actor *slot = NULL;
+    Actor *freed = *(Actor **) (p + 0xC);
 
     if (freed != NULL) {
         slot = freed;
-        *(void **) (p + 0xC) = *(void **) ((u8 *) freed + 0x1C);
+        *(void **) (p + 0xC) = freed->freeListNext;
     } else {
         s32 highWater = *(s32 *) (p + 8);
         if (highWater < *(s32 *) (p + 4)) {
-            slot = p + (highWater << 7) + 0x10;
+            slot = (Actor *) (p + (highWater << 7) + 0x10);
             *(s32 *) (p + 8) = highWater + 1;
         }
     }
 
     if (slot != NULL) {
-        u8 *s = (u8 *) slot;
         f32 zero, one;
 
-        memset(s, 0, 0x80);
+        memset(slot, 0, 0x80);
         one = kOne;
-        s[0x17] = 0xFF;
+        slot->subtype = 0xFF;
         zero = kZero;
-        *(f32 *) (s + 0x68) = one;
-        *(f32 *) (s + 0x6C) = one;
-        *(f32 *) (s + 0x70) = one;
-        *(f32 *) (s + 0x44) = one;
-        *(f32 *) (s + 0x48) = zero;
-        *(f32 *) (s + 0x4C) = zero;
-        *(f32 *) (s + 0x50) = zero;
-        *(f32 *) (s + 0x54) = one;
-        *(f32 *) (s + 0x58) = zero;
-        *(f32 *) (s + 0x5C) = zero;
-        *(f32 *) (s + 0x60) = zero;
-        *(f32 *) (s + 0x64) = one;
-        *(void **) (s + 0xC) = pool;
+        slot->scaleX = one;
+        slot->scaleY = one;
+        slot->scaleZ = one;
+        slot->rot[0][0] = one;
+        slot->rot[0][1] = zero;
+        slot->rot[0][2] = zero;
+        slot->rot[1][0] = zero;
+        slot->rot[1][1] = one;
+        slot->rot[1][2] = zero;
+        slot->rot[2][0] = zero;
+        slot->rot[2][1] = zero;
+        slot->rot[2][2] = one;
+        slot->poolBackLink = pool;
     }
 
     return slot;

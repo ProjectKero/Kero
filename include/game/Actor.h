@@ -1,0 +1,52 @@
+#ifndef _GAME_ACTOR
+#define _GAME_ACTOR
+
+#include <dolphin/types.h>
+
+/**
+ * Real fixed-size actor slot (0x80 bytes, confirmed ground truth via
+ * game/AllocActorSlot.c's own `memset(s, 0, 0x80)` and its `<<7`
+ * pool-stride bump-allocation math). Every actor comes from one shared
+ * fixed-size pool (`g_actorManager->actorPool`) - this struct is the
+ * common part every actor type shares; per-type polymorphic data lives
+ * behind the `extraData` pointer instead (see game/AllocActor.c's own
+ * per-type `extraSize` dispatch - 0 for most types, a fixed 0x120 for
+ * type 8, a dynamic 0x84 for type 13 via GetActorType13ExtraDataSize.c -
+ * confirming extraData is a genuinely per-type-sized, not fixed-layout,
+ * allocation, not a struct field this header can enumerate). Several
+ * offsets below (unk08/unk18/unk24/unk2c/unk30) are real - repeatedly
+ * read/written the same way across independent files - but their
+ * semantic meaning isn't independently confirmed yet; the `pad`
+ * ranges have no confirmed accessor found yet at all. `poolBackLink`
+ * (+0x0C) and `freeListNext` (+0x1C) are two DIFFERENT fields, not one
+ * dual-purpose one - AllocActorSlot.c reads/writes them at disjoint
+ * offsets, so a freed slot's list linkage never overlaps the allocated
+ * back-link.
+ */
+typedef struct Actor {
+    void *next;         /* 0x00 - singly-linked actor-list next pointer (a different list than the pool free-list at +0xC) */
+    u8 pad04[4];         /* 0x04 */
+    s32 unk08;             /* 0x08 - real scalar, forwarded to an ActorEventRecord's own `result` at one call site */
+    void *poolBackLink;      /* 0x0C - owning pool back-link, set to `pool` on alloc (AllocActorSlot.c) - NOT the free-list link, see freeListNext at +0x1C */
+    u32 flags;                /* 0x10 - flags word, OR/AND-masked project-wide */
+    u16 param2;                /* 0x14 - AllocActor's own `param2` argument, stored verbatim */
+    u8 type;                    /* 0x16 - actor type (3-13), set by AllocActor */
+    u8 subtype;                  /* 0x17 - 0xFF sentinel default (AllocActorSlot), cleared/overwritten per-type by AllocActor/CourseSelectStateInit */
+    s16 unk18;                    /* 0x18 - template-derived signed value; >=0 sets flag bit 0x00800000 */
+    u16 renderSlotBits;             /* 0x1A - bits 6-13 pack a render-slot index (`& ~0x3fc0` / `(slot<<6) & 0x3fc0`) */
+    void *freeListNext;              /* 0x1C - while freed, links to the next free slot (pool's own +0xC head walks this chain); meaning while allocated unconfirmed */
+    u8 pad20[4];                      /* 0x20 */
+    f32 unk24;                        /* 0x24 - real f32, used with unk30 (`unk30 - unk24`) to feed a per-type extraData field; meaning unconfirmed */
+    u8 pad28[4];                       /* 0x28 */
+    f32 unk2c;                          /* 0x2C - real f32; meaning unconfirmed */
+    f32 unk30;                           /* 0x30 - real f32, see unk24 */
+    u8 pad34[4];                          /* 0x34 */
+    f32 posX, posY, posZ;                  /* 0x38/0x3C/0x40 - world-space position Vec3 */
+    f32 rot[3][3];                           /* 0x44..0x64 - 3x3 rotation matrix, row-major; AllocActorSlot defaults it to identity */
+    f32 scaleX, scaleY, scaleZ;                /* 0x68/0x6C/0x70 - scale Vec3, AllocActorSlot defaults to (1,1,1), AllocActor overrides for types 5/6 */
+    void *extraData;                             /* 0x74 - per-type-sized polymorphic sub-object, see the struct-level comment above */
+    void *callback;                                /* 0x78 - per-actor callback function pointer */
+    u8 pad7c[4];                                    /* 0x7C - real total size is 0x80, no confirmed accessor for this tail yet */
+} Actor;
+
+#endif
