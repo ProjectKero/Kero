@@ -2,7 +2,8 @@
 #define _GAME_ALLOCCHILDACTORWITHSHAPERECORDBUFFER
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-s32 AllocChildActorWithShapeRecordBuffer(s32 arg);
+Actor *AllocChildActorWithShapeRecordBuffer(s32 arg);
 
 #endif

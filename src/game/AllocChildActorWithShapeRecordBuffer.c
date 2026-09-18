@@ -2,6 +2,7 @@
 #include "game/AllocActor.h"
 #include "game/ActorManager.h"
 #include "game/GameHeap.h"
+#include "game/Actor.h"
 
 extern f32 lbl_8029D010;
 extern f32 lbl_8029D014;
@@ -82,7 +83,7 @@ typedef struct {
  * 0x80077788/0x80077794 - every single one of the 17 total real `bl`
  * sites in the retail DOL sets up only r3).
  */
-s32 AllocChildActorWithShapeRecordBuffer(s32 arg) {
+Actor *AllocChildActorWithShapeRecordBuffer(s32 arg) {
     void *actor = AllocActor(8, arg, -1);
     u8 kind = *(u8 *) ((u8 *) arg + 0x16);
     u8 *newExtra = *(void **) ((u8 *) actor + 0x74);
@@ -166,5 +167,5 @@ s32 AllocChildActorWithShapeRecordBuffer(s32 arg) {
         }
     }
 
-    return (s32) actor;
+    return (Actor *) actor;
 }

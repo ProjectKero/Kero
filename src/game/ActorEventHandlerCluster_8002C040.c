@@ -327,7 +327,7 @@ void OpForwardActorInitValue38(ActorEventRecord *unused, void *ctx) {
  */
 void OpForwardValueToDestField0x10_1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = AllocChildActorWithShapeRecordBuffer(stack[-1]);
+    dest->result = (s32) AllocChildActorWithShapeRecordBuffer(stack[-1]);
 }
 
 /**

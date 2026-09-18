@@ -50,7 +50,7 @@ void *MaybeInitActorExtraDataDefaults(void *ctx) {
 
     fn_8003E6B8(ctx, 0x1E);
     extraData = *(void **) ((u8 *) ctx + 0x74);
-    *(s32 *) ((u8 *) extraData + 0x34) = AllocChildActorWithShapeRecordBuffer((s32) ctx);
+    *(s32 *) ((u8 *) extraData + 0x34) = (s32) AllocChildActorWithShapeRecordBuffer((s32) ctx);
     *(void **) ((u8 *) extraData + 0x30) = ctx;
     {
         void *parent = *(void **) ((u8 *) extraData + 0x30);
