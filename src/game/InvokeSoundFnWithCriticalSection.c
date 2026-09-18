@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SoundCriticalSection.h"
+#include "game/InvokeSoundFnWithCriticalSection.h"
 
 extern s32 fn_80108F34(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 extern u8 lbl_8027E604[0x100];

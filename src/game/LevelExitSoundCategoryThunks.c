@@ -17,15 +17,18 @@
  * Retail-contiguous with game/ForwardVoidCallToFn8010A114.c's
  * Thunk_800CD3A8 (ends exactly where this starts) - same level-exit
  * sound-cleanup thunk cluster. Masks its args and forwards to
- * `InvokeSoundFnWithCriticalSection` with a hardcoded 4th argument of 0; InvokeSoundFnWithCriticalSection is not
- * independently confirmed yet (still a bare `fn_` at 0x8010A154 - own
- * m2c_sweep candidate, currently a NonMatching near-miss), so it's kept
- * as a local extern rather than a real header include, same convention as
- * MaybeSafeCallFn80108FFC's own still-undecompiled `fn_80108FFC`. Sole
- * confirmed caller: Thunk_800CC540 below. True 100%.
+ * `InvokeSoundFnWithCriticalSection` (game/InvokeSoundFnWithCriticalSection.c,
+ * now landed) with a hardcoded 4th argument of 0. Kept on a local
+ * narrower (u16, u8, u8, s32) extern rather than the real header's plain
+ * s32 signature - switching to the shared header regresses this call
+ * site to 7 real diffs (a real `clrlwi`-style narrowing this call site's
+ * own register widths don't need), same convention as
+ * game/Thunk_800CC5BC.c's own documented reasoning for the sibling
+ * Thunk_800CD3C8 call there. Sole confirmed caller: Thunk_800CC540
+ * below.
  */
 s32 Thunk_800CD3C8(s32 arg0, s32 arg1, s32 arg2) {
-    s32 InvokeSoundFnWithCriticalSection(u16, u8, u8, s32); /* still undecompiled */
+    s32 InvokeSoundFnWithCriticalSection(u16, u8, u8, s32);
     return InvokeSoundFnWithCriticalSection(arg0, arg1, arg2, 0);
 }
 
