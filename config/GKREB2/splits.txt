@@ -3698,11 +3698,8 @@ game/AppendTableEntry8.c:
 game/AllocCountedWordArray.c:
 	.text       start:0x8012A5C4 end:0x8012A628
 
-game/MaybeEvaluateAnimChannel.c:
-	.text       start:0x8012A8F0 end:0x8012AB2C
-
-game/MaybeCacheAnimChannelOrigin.c:
-	.text       start:0x8012AB2C end:0x8012ABA0
+game/AnimChannelEvaluate.c:
+	.text       start:0x8012A8F0 end:0x8012ABA0
 
 game/ResetVariableArrayAndSecondaryBuffer.c:
 	.text       start:0x8012AC68 end:0x8012AD28
