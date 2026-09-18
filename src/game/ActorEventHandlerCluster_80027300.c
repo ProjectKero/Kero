@@ -23,7 +23,7 @@ extern u8 lbl_8016902C[];
  * MaybeForwardMessageChannelByte/MaybeShiftMessageChannelHistory
  * siblings. Reached only through g_actorEventOpcodeTable.
  */
-void MaybeForwardMessageChannelIsNine(ActorEventRecord *dest, void *stack) {
+void OpForwardMessageChannelIsNine(ActorEventRecord *dest, void *stack) {
     dest->result = (*lbl_8029C0A8 == 9);
 }
 
@@ -137,7 +137,7 @@ void MaybeForwardTableIndexedPointerAndTwoValues1(ActorEventRecord *record, void
  * used by the OpForwardResolvedOffsetCallN family. `dest`/`stack`
  * never read otherwise.
  */
-void MaybeSetLevelDataField0x85F8(ActorEventRecord *dest, void *stackRaw) {
+void OpSetLevelDataField0x85F8(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
     *(s32 *) ((u8 *) g_levelData + 0x85F8) = ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]) + 4;
