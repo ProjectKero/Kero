@@ -18,6 +18,7 @@
 #include "game/fn_8003E3D4.h"
 #include "game/fn_800B7328.h"
 #include "game/ComputeNormalizedDelta.h"
+#include "game/TestVerticalProbeVsCollisionNode.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -40,7 +41,6 @@ extern s32 fn_8003E43C(void *a, void *b);
 /* Still-undecompiled callees outside this pass's own scope - signatures
  * inferred from THIS function's own real disasm at each call site. */
 extern s32 TestPointVsCollisionNode(void *self, void *node, void *outPos, f32 threshold);
-extern s32 TestVerticalProbeVsCollisionNode(void *node, void *self, void *outA, void *outB, f32 threshold, f32 z, f32 x);
 /* game/GetIndexedElementPtr.h's real u32 index param regresses this
  * file's own codegen elsewhere (a register-allocation ripple, not a
  * logic difference - 74.76% -> 74.46% fuzzy when tried) despite this
@@ -101,6 +101,13 @@ extern f32 fn_801405A4(void); /* see game/UpdateCorridorFallbackSearchMovementSt
  * `AxisAngleToMtx44` call sites - each was missing its real 3rd argument
  * (`angle`), silently relying on register-liveness for it; fixed to
  * capture `fn_801405A4()`'s own return value and forward it explicitly.
+ *
+ * 2026-09-18: fixed the same dropped-args bug as
+ * game/UpdateCorridorFallbackSearchMovementState.c's own 2026-09-18 fix
+ * (see its comment for the full ground-truth-disasm account): this
+ * file's own `TestVerticalProbeVsCollisionNode(...)` call carried 2 dead
+ * extra trailing float args the real 5-arg function never reads. Dropped
+ * them.
  */
 void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
@@ -451,7 +458,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                                     psq_st f2, 0x8(dst), 1, 0
                                 }
                             }
-                            probeResult = TestVerticalProbeVsCollisionNode(hitNode, arg0, sp24Vec, sp18Vec, lbl_8029CAE4, sp24Vec[2], sp24Vec[0]);
+                            probeResult = TestVerticalProbeVsCollisionNode(hitNode, arg0, sp24Vec, sp18Vec, lbl_8029CAE4);
                         }
 
                         if (probeResult != 0) {

@@ -1,15 +1,11 @@
 #include <dolphin/types.h>
 #include "game/fn_80012E04.h"
+#include "game/TestVerticalProbeVsCollisionNode.h"
 
 extern f32 lbl_8029CAE0;
 extern f32 lbl_8029CAE4;
 extern f32 lbl_8029CAE8;
 extern void *g_actorManager;
-
-/* Real 5-arg signature confirmed by src/game/TestVerticalProbeVsCollisionNode.c's
- * own definition - matches game/UpdateSwingCorridorMovementState.c's own extern,
- * NOT the stale 7-arg guess in game/UpdateCorridorFallbackSearchMovementState.c/game/UpdateHitReactionMovementState.c. */
-extern s32 TestVerticalProbeVsCollisionNode(void *node, void *self, f32 *pos, f32 *out, f32 threshold);
 
 /* Real 3-arg s32-return signature confirmed by src/game/FindNearestNodeAndStoreResult.c's
  * own definition - matches game/UpdateSwingCorridorMovementState.c's own extern, NOT

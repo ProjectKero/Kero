@@ -43,8 +43,8 @@ extern f32 fn_801405A4(void); /* real 0-arg landed signature (game/GetReflection
 #include "game/fn_8003E3D4.h"
 #include "game/fn_800B32D0.h"
 #include "game/fn_800B7328.h"
+#include "game/TestVerticalProbeVsCollisionNode.h"
 extern s32 TestPointVsCollisionNode(void *self, void *node, void *outPos, f32 threshold);
-extern s32 TestVerticalProbeVsCollisionNode(void *node, void *self, void *outA, void *outB, f32 threshold, f32 z, f32 x);
 extern s32 fn_800AFFB4(void *out, s32 y, s32 x); /* real 3-arg call confirmed at this file's own call site - UpdateCorridorFollowMovementState.c/UpdateYWindowMovementState.c's own sibling calls pass only (out, x), so this one genuinely differs */
 extern s32 FindNearestNodeAndStoreResult(void *actorNode, s32 *pos, f32 *outDist);
 
@@ -100,6 +100,17 @@ extern s32 FindNearestNodeAndStoreResult(void *actorNode, s32 *pos, f32 *outDist
  * function, not a logic difference; game/UpdateHitReactionMovementState.c's own sibling
  * call site regressed slightly when tried the same way, so it was kept
  * on its own local extern instead - see that file's own comment).
+ *
+ * 2026-09-18: fixed a real dropped-args bug found via
+ * tools/scan_scattered_externs.py's sibling-disagreement report: this
+ * file's own `TestVerticalProbeVsCollisionNode(...)` call carried 2 extra
+ * trailing float args (`sp1CVec[2], sp1CVec[0]`) that the real 5-arg
+ * function (game/TestVerticalProbeVsCollisionNode.c) never reads -
+ * confirmed dead-weight by ground-truth disasm at this exact call site
+ * (retail only ever sets up r3-r6/f1 before the `bl`, never f2/f3) and by
+ * game/fn_80011BA8.c's own already-correct 5-arg call/comment. Dropped
+ * the 2 extra args, removing 2 real extra instructions (lfs f3/f2) this
+ * port was generating that retail never had.
  */
 f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
@@ -657,7 +668,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                                 psq_st f2, 0x8(dst), 1, 0
                             }
                         }
-                        probeResult = TestVerticalProbeVsCollisionNode(hitNode, arg0, sp1CVec, sp10Vec, lbl_8029CAE4, sp1CVec[2], sp1CVec[0]);
+                        probeResult = TestVerticalProbeVsCollisionNode(hitNode, arg0, sp1CVec, sp10Vec, lbl_8029CAE4);
                     }
 
                     if (probeResult != 0) {

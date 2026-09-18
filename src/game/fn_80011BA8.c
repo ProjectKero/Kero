@@ -9,6 +9,7 @@
 #include "game/fn_800CB750.h"
 #include "game/fn_800B6FE0.h"
 #include "game/fn_800B0384.h"
+#include "game/TestVerticalProbeVsCollisionNode.h"
 
 extern f32 lbl_8029CAD4; /* 0.0f */
 extern f32 lbl_8029CAE0; /* -FLT_MAX, "no candidate yet" sentinel */
@@ -32,13 +33,6 @@ extern f32 lbl_8029CAF0; /* 0.25f */
  * actually reads) - retail's real stack layout places it adjacent to
  * `localPos` so it picks up a real value there; this port currently
  * passes uninitialized stack content instead. */
-/* Real landed 5-arg signature (game/TestVerticalProbeVsCollisionNode.c) -
- * NOT the stray 7-arg local extern some other callers in this cluster
- * carry (those extra 2 "z, x" args are a leftover port artifact, dead at
- * their own call sites; this file's own call site never materializes
- * them at all, confirming the real signature is 5 args). */
-extern s32 TestVerticalProbeVsCollisionNode(void *node, void *self, f32 *pos, f32 *out, f32 threshold);
-
 /**
  * @note Address: 0x80011BA8
  * @note Size: 0x228
