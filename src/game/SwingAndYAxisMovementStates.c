@@ -87,7 +87,15 @@ extern f32 lbl_8029CB84;
 
 
 
-extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
+#include "game/fn_80012E04.h" /* real confirmed 4-arg signature (see that header's own doc comment) - was a stale local void-return/void*-param extern here, harmless since this call site's own result was always discarded, but now uses the real header instead */
+/* FindNearestNodeAndStoreResult: real header (game/FindNearestNodeAndStoreResult.h)
+ * declares a totally different-shaped `void FindNearestNodeAndStoreResult(s32 courseId,
+ * void *dst, f32 *out, f32 baseValue)` that matches NEITHER this file's own
+ * 3-arg call sites below NOR game/GroundProbeAndHitReactionMovementStates.c's
+ * own (also 3-arg, s32-returning) call site - a pre-existing header/call-site
+ * disagreement, not something this fusion pass introduced or resolved; kept
+ * as the pre-existing local declaration rather than guessing which side is
+ * right (flagged for a future real-disasm pass, out of scope here). */
 extern s32 FindNearestNodeAndStoreResult(void *tree, void *pos, f32 *out);
 extern f32 lbl_8029CADC;
 extern f32 lbl_8029CB18;
@@ -246,6 +254,14 @@ extern void fn_8004F678(void *levelData);
  * sites project-wide. 53.89% -> 54.29% fuzzy.
  */
 void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
+    /* FLAGGED, NOT RESOLVED: fn_800AFFB4's own real canonical definition
+     * (game/fn_800AFFB4.c, no header) is a 2-arg `s32 fn_800AFFB4(void
+     * *out, s32 x)` - this call site (and UpdateSwingRotationMovementState's
+     * own below) genuinely passes 3 arguments, and
+     * game/GroundProbeAndHitReactionMovementStates.c's own
+     * UpdateCorridorFallbackSearchMovementState call site has the same
+     * disagreement. Not resolved here - kept function-local pending a real
+     * ground-truth disasm pass at each of these specific call sites. */
     extern s32 fn_800AFFB4(void *out, s32 z, s32 x);
     u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;

@@ -108,13 +108,7 @@ extern u8 lbl_80166450[0x28]; /* shared row-table blob, see game/UpdateYWindowMo
  * game/UpdateCorridorFollowMovementState.c's own sibling movement-state handler where the same
  * callees are shared. */
 
-/* fn_80012E04(actor, obj, pos, threshold): confirmed 4-arg via disasm at
- * both real call sites below (r3/r4/r5 GPRs plus a single f1 float
- * immediately before each `bl`, no other float ever set) - still
- * undecompiled, outside this pass's scope. */
-extern s32 fn_80012E04(void *actor, void *obj, f32 *pos, f32 threshold);
-
-
+#include "game/fn_80012E04.h" /* real confirmed 4-arg signature (see that header's own doc comment) - matches both real call sites below exactly */
 extern void *g_levelData;
 
 
@@ -173,7 +167,14 @@ extern f32 lbl_8029CB74;
 extern s32 TestPointVsCollisionNode(void *self, void *node, void *outPos, f32 threshold);
 
 
-extern s32 fn_800AFFB4(void *out, s32 y, s32 x); /* real 3-arg call confirmed at this file's own call site - UpdateCorridorFollowMovementState.c/UpdateYWindowMovementState.c's own sibling calls pass only (out, x), so this one genuinely differs */
+/* FindNearestNodeAndStoreResult: real header (game/FindNearestNodeAndStoreResult.h)
+ * declares a totally different-shaped `void FindNearestNodeAndStoreResult(s32 courseId,
+ * void *dst, f32 *out, f32 baseValue)` that matches neither this file's own
+ * 3-arg call site below nor game/SwingAndYAxisMovementStates.c's own (also
+ * 3-arg, s32-returning) call sites - a pre-existing header/call-site
+ * disagreement, not something this fusion pass introduced or resolved; kept
+ * as the pre-existing local declaration rather than guessing which side is
+ * right (flagged for a future real-disasm pass, out of scope here). */
 extern s32 FindNearestNodeAndStoreResult(void *actorNode, s32 *pos, f32 *outDist);
 
 
@@ -2140,6 +2141,17 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
 
                 if (r >= 1 && r < 4) {
                     u8 st[0x30]; /* fn_800AFFB4's own caller-owned out-record - see game/UpdateCorridorFollowMovementState.c's own doc comment for this aliasing convention */
+                    /* FLAGGED, NOT RESOLVED: fn_800AFFB4's own real
+                     * canonical definition (game/fn_800AFFB4.c, no header)
+                     * is a 2-arg `s32 fn_800AFFB4(void *out, s32 x)` -
+                     * this call site genuinely passes 3 arguments, the
+                     * same pre-existing disagreement already documented on
+                     * game/SwingAndYAxisMovementStates.c's own
+                     * UpdateSwingCorridorMovementState/UpdateSwingRotationMovementState
+                     * call sites. Not resolved here either - kept
+                     * function-local pending a real ground-truth disasm
+                     * pass at this specific call site. */
+                    extern s32 fn_800AFFB4(void *out, s32 y, s32 x);
                     f32 threshold;
                     s32 band;
 
