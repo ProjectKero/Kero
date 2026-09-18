@@ -473,7 +473,7 @@ void OpForwardVec3AndOneFloat1(ActorEventRecord *record, void *stack) {
  * dest->result. Reached only through g_actorEventOpcodeTable. True
  * 100%. Graduated out of the sweep pile.
  */
-void MaybeForwardConfigureRenderSlot(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardConfigureRenderSlot(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) MaybeConfigureRenderSlot((void *) stack[-2], stack[-1]);
 }
@@ -1263,7 +1263,7 @@ void OpForwardTwoVec3sAndTwoValues1(ActorEventRecord *record, void *stack) {
  * is the actor pointer) into dest->result, truncated to s32. Reached
  * only through g_actorEventOpcodeTable.
  */
-void MaybeForwardExtraDataFloatField0x2C(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardExtraDataFloatField0x2C(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     void *actor = (void *) stack[-1];
     dest->result = (s32) *(f32 *) ((u8 *) actor + 0x2C);

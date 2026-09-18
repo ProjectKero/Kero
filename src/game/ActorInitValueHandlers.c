@@ -247,7 +247,7 @@ extern void OpForwardClearActorFlag0xC0Field0x16(ActorEventRecord *record, void 
 extern void MaybeForwardConditionalCall1(ActorEventRecord *record, void *stack);
 extern void MaybeForwardConditionalCall2(ActorEventRecord *record, void *stack);
 extern void MaybeForwardConditionalExtraDataField0x78(ActorEventRecord *record, void *stack);
-extern void MaybeForwardConfigureRenderSlot(ActorEventRecord *record, void *stack);
+extern void OpForwardConfigureRenderSlot(ActorEventRecord *record, void *stack);
 extern void OpForwardCounterByte0x141(ActorEventRecord *record, void *stack);
 extern void MaybeForwardCurrentPlayerIndex(ActorEventRecord *record, void *stack);
 extern void OpForwardEndingStateByte(ActorEventRecord *record, void *stack);
@@ -256,7 +256,7 @@ extern void MaybeForwardExtraDataField0x0(ActorEventRecord *record, void *stack)
 extern void OpForwardExtraDataField0x4WithFallback(ActorEventRecord *record, void *stack);
 extern void OpForwardExtraDataField0x6Bit(ActorEventRecord *record, void *stack);
 extern void OpForwardExtraDataField0x8(ActorEventRecord *record, void *stack);
-extern void MaybeForwardExtraDataFloatField0x2C(ActorEventRecord *record, void *stack);
+extern void OpForwardExtraDataFloatField0x2C(ActorEventRecord *record, void *stack);
 extern void MaybeForwardExtraDataSetFlags0x6(ActorEventRecord *record, void *stack);
 extern void MaybeForwardExtraDataStateByte0x7A(ActorEventRecord *record, void *stack);
 extern void OpForwardFloatAdd(ActorEventRecord *record, void *stack);
@@ -913,7 +913,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     RequestVsSetupTransition, /* 369 */
     MaybeForwardCurrentPlayerIndex, /* 370 */
     OpForwardFloatResult1, /* 371 */
-    MaybeForwardConfigureRenderSlot, /* 372 */
+    OpForwardConfigureRenderSlot, /* 372 */
     OpForwardVec3AndOneFloat1, /* 373 */
     OpForwardVec3AndFourFloats1, /* 374 */
     OpForwardTwoValues26, /* 375 */
@@ -952,7 +952,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardTwoValues33, /* 408 */
     OpForwardTwoValuesAndThreeFloats1, /* 409 */
     OpForwardTwoValuesFiveFloatsAndValue1, /* 410 */
-    MaybeForwardExtraDataFloatField0x2C, /* 411 */
+    OpForwardExtraDataFloatField0x2C, /* 411 */
     OpForwardTwoVec3sAndTwoValues1, /* 412 */
     OpForwardValueToDestField0x10_16, /* 413 */
     OpForwardValueAndRouteResolvedSoundSource, /* 414 */
