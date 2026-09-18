@@ -867,6 +867,7 @@ config.libs = [
             Object(NonMatching, "game/SendQueueMessage2.c"),  # MaybeSendQueueMessage2 (was fn_80079E50): identical shape to MaybeSendQueueMessage at a different queue offset (ctx+0x41A4), same accepted instruction-scheduling gap. 2 bl callers found, neither yet identified.
             Object(NonMatching, "game/SendBlockingQueueMessage.c"),  # MaybeSendBlockingQueueMessage (was fn_8007A444): same shape/gap as MaybeSendQueueMessage but flags=OS_MESSAGE_BLOCK, queue at ctx+0x1A70. 1 bl caller found, not yet identified.
             Object(Matching, "game/ResetLevelExitGlobalsGroupA.c"),
+            Object(Matching, "game/MaybeInitActorCollisionShapeAndLevelExitCallback.c"),  # first-time decompile of a previously fully-unclaimed gap, TRUE 100%; see file's own top comment for the arity-discrepancy resolution and full field-by-field writeup.
             Object(Matching, "game/fn_800869F8.c"),
             Object(Matching, "game/fn_80088680.c"),
             Object(Matching, "game/fn_80088B04.c"),

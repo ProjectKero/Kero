@@ -23,7 +23,7 @@
  * isolated to return type there too). */
 extern s32 MaybeGetActorExtraDataShortField0x20(void *arg);
 #include "game/fn_8008647C.h"
-#include "game/fn_80086658.h"
+#include "game/MaybeInitActorCollisionShapeAndLevelExitCallback.h"
 
 extern s32 g_renderSlotHandleTable[];
 
@@ -52,7 +52,7 @@ void OpForwardTwoValues29(ActorEventRecord *dest, void *stackRaw) {
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
  * g_renderSlotHandleTable[stack[-3]-1] (a render slot handle, see
  * OpGetRenderSlotHandle in game/ActorEventHandlerCluster_80029A40.c)
- * and stack[-2]/stack[-1] (as floats) to fn_80086658 - whose real
+ * and stack[-2]/stack[-1] (as floats) to MaybeInitActorCollisionShapeAndLevelExitCallback - whose real
  * (actor, f32, f32) signature is independently confirmed via
  * game/SetActorField0x17AndExtraDataShortField0x56.c's own disasm. No
  * result stored.
@@ -60,7 +60,7 @@ void OpForwardTwoValues29(ActorEventRecord *dest, void *stackRaw) {
 void OpForwardRenderSlotAndTwoFloats1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_80086658((void *) g_renderSlotHandleTable[argStack[-3] - 1], *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);
+    MaybeInitActorCollisionShapeAndLevelExitCallback((void *) g_renderSlotHandleTable[argStack[-3] - 1], *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);
 }
 
 /**
