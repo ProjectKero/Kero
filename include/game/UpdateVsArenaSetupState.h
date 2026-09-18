@@ -72,7 +72,31 @@ typedef struct VsArenaSetupState {
                             * (controller-port cycling), 3 = SELECT A CHARACTER AND FROG's
                             * character pick, 4 = its frog pick, 5 = brief transition, 6-9 =
                             * GET READY for players 0-3 respectively (one player's turn per
-                            * state value), 10 = all done, transition to gameplay */
+                            * state value), 10 = all done.
+                            *
+                            * CORRECTED 2026-09-18 (was "transition to gameplay"): case 10's own
+                            * real body (game/UpdateVsArenaSetupState.c) stores
+                            * `g_nextGameStateIndex = GAME_STATE_CHARACTER_SELECT` (14), NOT a
+                            * direct-to-gameplay transition and NOT GAME_STATE_HOLE_PREVIEW (19,
+                            * this state's own documented "cancel" target from case 0). This is a
+                            * genuinely new, unresolved wrinkle: GameState.h's own
+                            * GAME_STATE_CHARACTER_SELECT (14) entry describes that screen as
+                            * Champion mode's own single-player character picker, and its own
+                            * decompiled source (game/CharacterSelectState.c) has no read of any
+                            * VS/mode flag gating a skip of its own pick UI - yet here is a
+                            * confirmed real call site storing literal 14 from state 20
+                            * (VS_ARENA)'s own "GET READY all done" case, alongside
+                            * MaybeUpdateVsSetupWizard.c's own 2 stores of the same literal 14
+                            * (its state 5's "someone still unassigned" bail, a different trigger).
+                            * Whether the player actually sees Champion's character-select screen
+                            * again after finishing a VS Mode per-hole re-setup, whether case 10 is
+                            * rare/unreachable in normal play, or whether CharacterSelectState has
+                            * an un-modeled early-out this project hasn't decompiled yet, is NOT
+                            * resolved - flagged as an open lead, not guessed at. No exhaustive
+                            * project-wide scan for every other literal-14 store site was performed
+                            * this pass (unlike the literal-19/20 scans already documented in
+                            * include/game/MaybeUpdateVsSetupWizard.h), so this may not be the only
+                            * other real entry point into state 14. */
     u8 unk56;             /* 0x56: "menu input locked" flag, recomputed from the held-bits each state */
     u8 charPickTurn;      /* 0x57: which joined-player slot (index into playerPadSlot[]) is
                             * currently picking a character (states 3/4) */

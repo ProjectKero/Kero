@@ -318,7 +318,21 @@ typedef enum GameStateIndex {
                                        * MaybeUpdateVsSetupWizard.h for the full 13->14->19->20
                                        * chain evidence this confirms from the OTHER direction (VS
                                        * Setup's own wizard hands off to this state on completion,
-                                       * per that header's own real-relocation scan). */
+                                       * per that header's own real-relocation scan).
+                                       *
+                                       * OPEN WRINKLE FOUND 2026-09-18: UpdateVsArenaSetupState's OWN
+                                       * case 10 ("GET READY all done", GAME_STATE_VS_ARENA's per-hole
+                                       * re-setup, see include/game/UpdateVsArenaSetupState.h's unk55
+                                       * field comment) ALSO stores this same literal 14 into
+                                       * g_nextGameStateIndex - a 3rd confirmed real call site beyond
+                                       * the wizard's 2 (state 5's "someone still unassigned" bail).
+                                       * CharacterSelectState.c's own decompiled source has no
+                                       * VS-mode-aware branch that would skip its own Champion-style
+                                       * pick UI when arriving this way, so it's unresolved whether the
+                                       * player genuinely sees that screen again after a VS Mode
+                                       * per-hole re-setup completes, whether this case is rare/
+                                       * unreachable in normal play, or whether there's an un-modeled
+                                       * early-out - flagged as an open lead, not guessed at. */
     GAME_STATE_BOTTLE_CAP = 15,        /* RESOLVED 2026-09-05: the real Bottle Cap collectible gallery (internal DVD asset/state name "bocap", loads bocap%s.db) - user identified the in-game name from a screenshot session; confirmed in code via g_currentSaveSlot+0x32's 50-bit unlock bitmask and the real OpUnlockBottleCapAndAdvanceMilestone/OpTestBottleCapUnlocked/OpClearBottleCapUnlocked trigger functions (game/ActorEventHandlerCluster_80026A30.c), plus the full #1-50 name/description string table (game/sweep_data/sweep_data_8024B138.c). See game/BottleCapState.c/BottleCapState_2.c for the state's init/exit/per-frame-dispatch shell, and game/MaybeUpdateBottleCapGallery.c (was fn_8008BA30, NonMatching first-cut - hover-rotation/flash/cursor-pulse/reveal-sparkle orchestrator) + game/MaybeDrawBottleCapGalleryPanel.c (was fn_8008BEFC, NonMatching first-cut - background chrome/highlight/name-or-tagline-label/detail-panel draw pass) for the gallery screen's own real draw/logic, confirming the unlocked-name-vs-locked-tagline display mechanism exactly. */
     GAME_STATE_ATTRACT_MODE = 16,     /* RENAMED 2026-09-10 from GAME_STATE_SUDDEN_DEATH: CONFIRMED by the user
                                        * (own memory of playing retail Ribbit King, 2026-09-10) that what this

@@ -74,6 +74,22 @@ extern u8 lbl_8016CF90[0x5C];
  * player slots) fixed 1/60s catch-up ticks per call, same structure as the
  * sibling UpdateVsArenaSetupState's own per-hole re-setup.
  *
+ * RELATIONSHIP TO UpdateVsArenaSetupState.c (GAME_STATE_VS_ARENA, 0x800C09CC)
+ * RESOLVED 2026-09-05 - NOT duplicate/dead code, they are SEQUENTIAL STAGES
+ * of one VS Mode session: this function is the ONE-TIME initial ruleset+
+ * setup run reached from the main menu's SELECT MODE screen (state 13),
+ * while UpdateVsArenaSetupState is the RECURRING PER-HOLE re-setup reached
+ * only via GAME_STATE_HOLE_PREVIEW's own dispatch (state 20). See
+ * include/game/MaybeUpdateVsSetupWizard.h's own top comment for the full
+ * evidence chain (a project-wide scan of every real store to
+ * g_nextGameStateIndex, cross-checked with find_bl_callers): this function's
+ * own compiled body never stores 19 or 20 into g_nextGameStateIndex (only
+ * 14, GAME_STATE_CHARACTER_SELECT), so every real exit from state 13 goes
+ * through 14 first; the ONLY store of literal 20 anywhere in the retail
+ * binary lives in MaybeUpdateHolePreviewLogic (game/
+ * MaybeUpdateHolePreviewLogic.c), confirming the real forward trigger into
+ * GAME_STATE_VS_ARENA is GAME_STATE_HOLE_PREVIEW, not this function.
+ *
  * NonMatching, ~76.1% fuzzy - honest partial landing given this function's
  * size (0x1BAC bytes, ~1770 instructions) and the amount of still-unnamed
  * wizard-record state it touches (the true struct type is deliberately not
