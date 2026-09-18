@@ -1,13 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/fn_8011320C.h"
-
-/* fn_80112F14 is still unclaimed (another agent's own address range, out
- * of scope here) - declared as a plain extern matching the identical,
- * already-established precedent in game/ActorEventFieldOpCluster_
- * 8010FAB4.c's own `extern void fn_80112F14(u32 index);` for this same
- * function. */
-extern void fn_80112F14(u32 index);
+#include "game/MaybeTeardownSlotRecord.h"
 
 extern void *lbl_8029C5D8;   /* real, established base of the 0x404-byte-
                                * stride slot-record array (game/
@@ -31,7 +25,7 @@ extern u8 lbl_8027DBB0[0x214]; /* +0x210 is the real record count byte,
  *
  * First pass: for every slot record (0..count-1), if the record is
  * inactive (+0x34 == 0) AND its own +0x11C byte is clear, runs
- * fn_80112F14 on it - an "opportunistic sweep" of already-inactive
+ * MaybeTeardownSlotRecord on it - an "opportunistic sweep" of already-inactive
  * records with a pending +0x11C condition.
  *
  * Second pass: walks `arg0` as a cursor over a packed, 0xFFFF-terminated
@@ -40,9 +34,9 @@ extern u8 lbl_8027DBB0[0x214]; /* +0x210 is the real record count byte,
  *    NEXT u16 in the stream is the last type (inclusive) - for every
  *    type value in that inclusive range, scans every ACTIVE record
  *    (+0x34 != 0) whose own +0x102 type field matches and runs
- *    fn_80112F14 on it. Cursor advances by 4 bytes (2 u16s).
+ *    MaybeTeardownSlotRecord on it. Cursor advances by 4 bytes (2 u16s).
  *  - a single value (top bit clear): scans every active record whose own
- *    +0x102 matches that raw entry value and runs fn_80112F14 on it.
+ *    +0x102 matches that raw entry value and runs MaybeTeardownSlotRecord on it.
  *    Cursor advances by 2 bytes (1 u16).
  *
  * "Cancel every active slot record currently using one of these event
@@ -54,7 +48,7 @@ extern u8 lbl_8027DBB0[0x214]; /* +0x210 is the real record count byte,
  * ground-truth disasm - after removing every cached local in favor of a
  * fresh M2C_FIELD reload each use (retail never caches the record count,
  * the range's end value, or the cursor's own dereferenced entry across a
- * `bl fn_80112F14` call) and using `arg0` itself as the walking cursor
+ * `bl MaybeTeardownSlotRecord` call) and using `arg0` itself as the walking cursor
  * (instead of a separate local, which cost a redundant register/copy),
  * every instruction matches retail except the prologue/epilogue's choice
  * of register-save mechanism: retail calls the shared `_savegpr_26`/
@@ -72,7 +66,7 @@ void fn_8011320C(void *arg0) {
     for (i = 0; i < M2C_FIELD(lbl_8027DBB0, u8 *, 0x210); i++) {
         void *rec = (u8 *) lbl_8029C5D8 + (i * 0x404);
         if (M2C_FIELD(rec, u32 *, 0x34) == 0 && M2C_FIELD(rec, u8 *, 0x11C) == 0) {
-            fn_80112F14(i);
+            MaybeTeardownSlotRecord(i);
         }
     }
 
@@ -85,7 +79,7 @@ void fn_8011320C(void *arg0) {
                 for (i = 0; i < M2C_FIELD(lbl_8027DBB0, u8 *, 0x210); i++) {
                     void *rec = (u8 *) lbl_8029C5D8 + (i * 0x404);
                     if (M2C_FIELD(rec, u32 *, 0x34) != 0 && (u16) type == M2C_FIELD(rec, u16 *, 0x102)) {
-                        fn_80112F14(i);
+                        MaybeTeardownSlotRecord(i);
                     }
                 }
                 type++;
@@ -96,7 +90,7 @@ void fn_8011320C(void *arg0) {
                 void *rec = (u8 *) lbl_8029C5D8 + (i * 0x404);
                 if (M2C_FIELD(rec, u32 *, 0x34) != 0 &&
                     M2C_FIELD(arg0, u16 *, 0x0) == M2C_FIELD(rec, u16 *, 0x102)) {
-                    fn_80112F14(i);
+                    MaybeTeardownSlotRecord(i);
                 }
             }
             arg0 = (u8 *) arg0 + 2;

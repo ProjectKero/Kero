@@ -2,14 +2,7 @@
 #include "m2c_macros.h"
 #include "game/DebugMarkerState.h"
 #include "game/fn_80113148.h"
-
-/* fn_80112F14 is still unclaimed (another agent's own address range, out
- * of scope here) - declared as a plain extern matching the identical,
- * already-established precedent in game/ActorEventFieldOpCluster_
- * 8010FAB4.c's own `extern void fn_80112F14(u32 index);` for this same
- * function, rather than inventing a header for a function this file
- * doesn't own. */
-extern void fn_80112F14(u32 index);
+#include "game/MaybeTeardownSlotRecord.h"
 
 extern void *lbl_8029C5D8; /* real, established base of the 0x404-byte-
                              * stride slot-record array (game/
@@ -40,8 +33,8 @@ extern void *lbl_8029C664; /* a sorted-by-+0x8-key singly-linked list of
  * `lbl_8029C5D8`; if that record's own +0xF4 field still equals the
  * chain's current key (a staleness check - the record may have been
  * reused for something else since this key chain was built), runs
- * fn_80112F14(index) on it. The chain's next link is the record's own
- * +0xEC field. Returns 0 if fn_80112F14 ran at least once, else -1 - the
+ * MaybeTeardownSlotRecord(index) on it. The chain's next link is the record's own
+ * +0xEC field. Returns 0 if MaybeTeardownSlotRecord ran at least once, else -1 - the
  * result is currently discarded by every known caller (dsp/
  * MaybeDeactivateSoundObject.c), but the value is genuinely computed and
  * returned (confirmed via this function's own epilogue: a real `mr r3,
@@ -109,7 +102,7 @@ haveKey:
         s32 next = M2C_FIELD(rec, s32 *, 0xEC);
 
         if ((u32) M2C_FIELD(rec, s32 *, 0xF4) == (u32) key) {
-            fn_80112F14(idx);
+            MaybeTeardownSlotRecord(idx);
             result = 0;
         }
         key = next;
