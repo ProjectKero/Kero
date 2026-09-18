@@ -13,6 +13,7 @@
 #include "game/fn_8004D254.h"
 #include "game/fn_8004EA90.h"
 #include "game/fn_8004F478.h"
+#include "game/SetActorField0x17AndExtraDataShortField0x56.h"
 #include "game/AppendS32RingBufferEntry.h"
 #include "game/StoreIndexedRingEntryAndField.h"
 #include "game/fn_80074188.h"
@@ -62,19 +63,17 @@ extern f32 lbl_8029CFEC;
  * @note Address: 0x8002E934
  * @note Size: 0x40
  *
- * Forwards g_renderSlotHandleTable[stack[-3]-1] and stack[-2],stack[-1] (as floats)
- * to MaybeSetActorField0x17AndExtraDataShortField0x56 (game/
- * SetActorField0x17AndExtraDataShortField0x56.c) - its real 1-arg
- * signature never reads the 2 float args this call site sets up, a
- * historical prototype mismatch of the same kind already documented
- * on several sibling files in this project. No result stored. True
- * 100%.
+ * Forwards g_renderSlotHandleTable[stack[-3]-1] and stack[-2],stack[-1] (as
+ * floats) to MaybeSetActorField0x17AndExtraDataShortField0x56 (game/
+ * SetActorField0x17AndExtraDataShortField0x56.c) - all 3 args are real
+ * and genuinely consumed (the 2 floats thread all the way through to
+ * MaybeInitActorCollisionShapeAndLevelExitCallback's own collision-scale/
+ * polynomial logic, not dead). No result stored. True 100%.
  */
 void OpForwardActorField0x17AndExtraDataShortField0x56(ActorEventRecord *record, void *stack) {
-    extern void MaybeSetActorField0x17AndExtraDataShortField0x56(s32 a, f32 b, f32 c);
     s32 *argStack = (s32 *) stack;
 
-    MaybeSetActorField0x17AndExtraDataShortField0x56(g_renderSlotHandleTable[argStack[-3] - 1], *(f32 *) &argStack[-2],
+    MaybeSetActorField0x17AndExtraDataShortField0x56((void *) g_renderSlotHandleTable[argStack[-3] - 1], *(f32 *) &argStack[-2],
                                                       *(f32 *) &argStack[-1]);
 }
 

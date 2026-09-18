@@ -4,17 +4,23 @@
 
 extern void fn_80012E04(void *a, void *b, void *c, f32 d); /* still undecompiled */
 /* AdvanceAnimTimerAndEvaluate's real, decompiled signature
- * (game/AdvanceAnimTimerAndEvaluate.c) is f32(void *ctx, f32 delta).
- * Confirmed via ground-truth disasm (build/GKREB2/asm/game/fn_80010690.s):
- * this call site's `bl` has NO argument setup at all - r3 still holds
- * this function's own `a` unchanged since entry, and `delta` (f1) is
- * whatever value the CALLER of fn_80010690 itself left there. This is
- * the same "hidden f1 forward" idiom already established project-wide
- * for ArcSinPoly/GetReflectionAngle (see game/QuatSlerp.c's own comment) - `b`,
- * this function's OTHER parameter, is genuinely never read here at all
- * (dead, not passed to the callee in any register). Declared locally
- * with only the real `ctx` parameter, omitting `delta` to reproduce
- * retail's implicit forward rather than a fabricated 2nd argument. */
+ * (game/AdvanceAnimTimerAndEvaluate.c) is f32(void *ctx, f32 delta), and
+ * `delta` is genuinely consumed there (a real per-frame timer-advance
+ * computation, not dead - see that file's own doc comment). Confirmed
+ * via ground-truth disasm (build/GKREB2/asm/game/fn_80010690.s): this
+ * call site's `bl` has NO argument setup at all - r3 still holds this
+ * function's own `a` unchanged since entry, and `delta` (f1) is
+ * whatever value the CALLER of fn_80010690 itself left there.
+ * UNRESOLVED: fn_80010690 itself has no known real caller anywhere in
+ * the project yet (grepped project-wide, zero hits), so where the real
+ * `delta` value ultimately originates - and whether fn_80010690's own
+ * declared signature is silently missing an f32 parameter of its own,
+ * the same class of multi-level threading bug found and fixed on
+ * game/SetActorField0x17AndExtraDataShortField0x56.c - genuinely can't
+ * be confirmed yet. Not the same as a settled "hidden forward idiom";
+ * revisit once a real caller of fn_80010690 is found. `b`, this
+ * function's OTHER parameter, is genuinely never read here at all
+ * (dead, not passed to the callee in any register). */
 extern f32 AdvanceAnimTimerAndEvaluate(void *ctx);
 
 /**
