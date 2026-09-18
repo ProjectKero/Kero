@@ -157,26 +157,21 @@ void OpForwardSoundParams4(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B028
  * @note Size: 0x5C
+ * @note Match: 100%
  *
- * Reached through g_actorEventOpcodeTable (see game/ActorEventRecord.h) -
  * `dest`/`stack` are the real record/argSlots pair, not independent
- * pointers, same convention as OpQueueActorSpawnA/B
- * (game/ActorSpawnQueue.c). `dest` IS used here - the spawn result is
- * stored into its own `result` field (+0x10), confirming `owner`/`dest`
- * really is the dispatching ActorEventRecord itself. Spawns via
- * fn_800CBF34 using 5 of `stack`'s own argSlots (stack[-6]/[-5]/[-3]/[-2]/
- * a float at [-4]), then calls the confirmed no-op Nop_800CBA50 with
- * another float slot ([-1]). 91.3% - the only diff is a pure
- * argument-load scheduling reorder (retail evaluates the float arg before
- * the last 2 int args; reordering the equivalent local-variable
- * computations here had no effect on the generated order) - not resolved.
+ * pointers. Spawns via fn_800CBF34 (2 int, 1 float, 2 int args; target
+ * not independently landed - signature shared with the confirmed call
+ * shape in game/OpSpawnActorWithColor2.c), then calls the confirmed
+ * no-op Nop_800CBA50 with another float argSlot. Stores the spawn
+ * result into dest->result.
  */
-void MaybeSpawnActorWithColor(ActorEventRecord *dest, void *stackRaw) {
+void OpSpawnActorWithColor1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    extern s32 fn_800CBF34(s32 a, s32 b, s32 c, s32 d, f32 e);
+    extern s32 fn_800CBF34(s32 a, s32 b, f32 c, s32 d, s32 e);
     extern void Nop_800CBA50(f32 a);
 
-    s32 result = fn_800CBF34(stack[-6], stack[-5], stack[-3], stack[-2], *(f32 *) &stack[-4]);
+    s32 result = fn_800CBF34(stack[-6], stack[-5], *(f32 *) &stack[-4], stack[-3], stack[-2]);
 
     Nop_800CBA50(*(f32 *) &stack[-1]);
     dest->result = result;

@@ -88,7 +88,7 @@
  *    by value to the still-undecompiled fn_8006E930 (game/ResultsState.c).
  *  - elapsed/duration: feed `elapsed >= duration` completion checks
  *    project-wide (e.g. game/ActorEventHandlerCluster_80029FFC.c's
- *    MaybeGetGrowStateProgressComplete, game/MaybeUpdateCourseSelectTransitionOut.c)
+ *    OpGetGrowStateProgressComplete, game/MaybeUpdateCourseSelectTransitionOut.c)
  *    and are the exact fields MaybeUpdateFadeState grows/clamps every
  *    frame while phase is 1 or 2. elapsed is reset to 0.0f and duration
  *    set from the caller-supplied `duration` parameter by InitSmoothedRumbleValue.

@@ -29,37 +29,31 @@ extern u8 lbl_8029C141;
 /**
  * @note Address: 0x80029FFC
  * @note Size: 0x7C
+ * @note Match: 100%
  *
- * Entry 214 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `stack` is unused. Same "GrowState" progress
- * struct shape as GameBoot.c's `AdvanceScreenFadeOverlay` users
- * (`unk0` = active flag, `unk4`/`unk8` = progress/target floats):
- * if `g_screenFadeOverlay` is active, `record->result = (g_screenFadeOverlay+4 >=
- * g_screenFadeOverlay+8)`; else if `g_fadeState` is active, same compare on
- * it; else `record->result = 1`.
- *
- * NonMatching (24/0x7C bytes): logic/values confirmed correct, but
- * retail's true/false-branch merge point for each `>=` compare
- * generates a `b`-then-fallthrough shape our compile doesn't reproduce
- * (tried both a direct boolean assignment and explicit if/else-with-
- * return); not chased further.
+ * `stack` is unused. If `g_screenFadeOverlay` is active, `record->result =
+ * (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration)`; else if
+ * `g_fadeState` is active, same compare on it; else `record->result = 1`.
  */
-void MaybeGetGrowStateProgressComplete(ActorEventRecord *record, void *stack) {
+void OpGetGrowStateProgressComplete(ActorEventRecord *record, void *stack) {
+    s32 result;
+
     if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
         if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
-            record->result = 1;
+            result = 1;
         } else {
-            record->result = 0;
+            result = 0;
         }
+        record->result = result;
         return;
     }
     if (g_fadeState.phase != 0) {
         if (g_fadeState.elapsed >= g_fadeState.duration) {
-            record->result = 1;
+            result = 1;
         } else {
-            record->result = 0;
+            result = 0;
         }
+        record->result = result;
         return;
     }
     record->result = 1;

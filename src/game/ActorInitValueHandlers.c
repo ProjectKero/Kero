@@ -48,7 +48,7 @@
 #include "game/OpForwardTableLookupWithResult1.h"
 #include "game/OpForwardThreeValuesAndResolvedOffset1.h"
 #include "game/OpForwardTwoValuesOffsetAndVec3WithResult1.h"
-#include "game/MaybeGetGrowStateProgressComplete.h"
+#include "game/OpGetGrowStateProgressComplete.h"
 #include "game/OpInitOwnerHandleAndForwardResolvedOffset.h"
 #include "game/OpInitSecondGrowState.h"
 #include "game/MaybeRotateAndNormalizeBaseVectorsAndSetFlag1.h"
@@ -406,7 +406,7 @@ extern void OpSetVec3FieldViaIndirectPtr0x1C(ActorEventRecord *record, void *sta
 extern void OpSetVec3FieldViaIndirectPtr0x30(ActorEventRecord *record, void *stack);
 extern void OpShiftMessageChannelHistory(ActorEventRecord *record, void *stack);
 extern void OpSpawnActorFromList(ActorEventRecord *record, void *stack);
-extern void MaybeSpawnActorWithColor(ActorEventRecord *record, void *stack);
+extern void OpSpawnActorWithColor1(ActorEventRecord *record, void *stack);
 extern void OpStoreEventStateByte(ActorEventRecord *record, void *stack);
 extern void Nop_8002B98C(ActorEventRecord *record, void *stack);
 extern void Nop_8002B990(ActorEventRecord *record, void *stack);
@@ -755,7 +755,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardPtrIntFloat1, /* 211 */
     OpForwardValueToDestField0x10_4, /* 212 */
     OpSetLevelDataFlagByte, /* 213 */
-    MaybeGetGrowStateProgressComplete, /* 214 */
+    OpGetGrowStateProgressComplete, /* 214 */
     Nop_8002E668, /* 215 */
     OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2, /* 216 */
     OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA2, /* 217 */
@@ -856,7 +856,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardSoundParams2, /* 312 */
     OpSpawnActorExtended2, /* 313 */
     OpForwardSoundParams3, /* 314 */
-    MaybeSpawnActorWithColor, /* 315 */
+    OpSpawnActorWithColor1, /* 315 */
     OpForwardSoundParams4, /* 316 */
     OpSpawnActorExtended1, /* 317 */
     MaybeRotateAndNormalizeBaseVectorsAndSetFlag1, /* 318 */
