@@ -5,6 +5,7 @@
 #include "game/AllocActorSlot.h"
 #include "game/GetActorType13ExtraDataSize.h"
 #include "game/ActorManager.h"
+#include "game/Actor.h"
 
 extern f32 lbl_8029ED48;
 
@@ -38,23 +39,17 @@ extern f32 lbl_8029ED48;
  * game/AllocRenderSlotEntry.c (type 8), and game/sweep/sweep_800299D0.c
  * (type from caller).
  *
- * NonMatching (80.16% fuzzy, 52 real diffs, 324 vs retail's 316 bytes):
- * this DOES compile to a real jumptable_8024FD40-dispatching `switch`
- * (the previous doc comment's claim of a "linear cmpwi/branch chain"
- * was stale/wrong - verified false via a fresh diff). Merging the
- * `default:` label into the same case-block as types 7/9/11/12 (all
- * "return NULL") and pre-initializing `extraSize = 0` at declaration
- * (instead of assigning it in the 3/4/5/6/10 case body) closed most of
- * the gap: 71 diffs/348 bytes -> 52 diffs/324 bytes, and got retail's
- * real "hoist extraSize's 0 value before the bounds check" shape to
- * reproduce. Remaining gap is retail keeping `extraSize` in r30/`actor`
- * in r31 where this compile picks the other way around (r31/r30), plus
- * the case-7/9/11/12/default "return NULL" block not tail-merging with
- * the out-of-range bgt fallback the way retail's does - a register-
- * numbering/block-merging tie-break, not chased further.
+ * NonMatching (80.16% fuzzy, 34 real diffs, 324 vs retail's 316 bytes):
+ * compiles to a real jumptable_8024FD40-dispatching `switch`, with
+ * retail's real "hoist extraSize's 0 value before the bounds check"
+ * shape reproduced. Remaining gap is retail keeping `extraSize` in
+ * r30/`actor` in r31 where this compile picks the other way around
+ * (r31/r30), plus the case-7/9/11/12/default "return NULL" block not
+ * tail-merging with the out-of-range bgt fallback the way retail's does
+ * - a register-numbering/block-merging tie-break, not chased further.
  */
 void *AllocActor(s32 type, s32 initData, s32 param2) {
-    void *actor;
+    Actor *actor;
     s32 extraSize = 0;
 
     switch (type) {
@@ -78,13 +73,13 @@ void *AllocActor(s32 type, s32 initData, s32 param2) {
         break;
     }
 
-    actor = AllocActorSlot(g_actorManager->actorPool);
+    actor = (Actor *) AllocActorSlot(g_actorManager->actorPool);
     if (actor == NULL) {
         return NULL;
     }
 
-    *((u8 *) actor + 0x16) = (u8) type;
-    *(u16 *) ((u8 *) actor + 0x14) = (u16) param2;
+    actor->type = (u8) type;
+    actor->param2 = (u16) param2;
 
     if (extraSize != 0) {
         void *extra = AllocExtraBuffer(actor, extraSize, 0);
@@ -93,7 +88,7 @@ void *AllocActor(s32 type, s32 initData, s32 param2) {
         }
     }
 
-    *(u32 *) ((u8 *) actor + 0x10) |= 0x40;
+    actor->flags |= 0x40;
 
     if (initData == -1 || initData == 0) {
         LinkPoolNode(NULL, actor);
@@ -102,13 +97,13 @@ void *AllocActor(s32 type, s32 initData, s32 param2) {
     }
 
     if (type == 8) {
-        *((u8 *) actor + 0x17) = 0;
+        actor->subtype = 0;
     } else if (type == 5 || type == 6) {
-        *(f32 *) ((u8 *) actor + 0x68) = lbl_8029ED48;
-        *(f32 *) ((u8 *) actor + 0x6C) = lbl_8029ED48;
-        *(f32 *) ((u8 *) actor + 0x70) = lbl_8029ED48;
-        *(u32 *) ((u8 *) actor + 0x10) |= 0x8000;
-        *((u8 *) actor + 0x17) = 0;
+        actor->scaleX = lbl_8029ED48;
+        actor->scaleY = lbl_8029ED48;
+        actor->scaleZ = lbl_8029ED48;
+        actor->flags |= 0x8000;
+        actor->subtype = 0;
     }
 
     return actor;
