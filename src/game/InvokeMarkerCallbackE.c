@@ -10,10 +10,9 @@ extern void Thunk_800CD3C8(u16 a, u8 b, u8 c);
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm. Same Thunk_800CD3C8(u16, u8, u8) target
- * as Thunk_800CC5BC/fn_800CC56C, but BOTH the 2nd (0x7F) and
- * 3rd (0x40) arguments are fixed constants here - only the 1st argument
- * is forwarded from the caller.
+ * Same Thunk_800CD3C8(u16, u8, u8) target as Thunk_800CC5BC/fn_800CC56C, but
+ * BOTH the 2nd (0x7F) and 3rd (0x40) arguments are fixed constants here -
+ * only the 1st argument is forwarded from the caller.
  */
 void fn_800CC594(u16 a) {
     Thunk_800CD3C8(a, 0x7f, 0x40);

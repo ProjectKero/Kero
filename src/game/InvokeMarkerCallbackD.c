@@ -18,12 +18,12 @@ extern void Thunk_800CD3C8(u16 a, u8 b, u8 c);
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm. Sibling of Thunk_800CC5BC
- * (game/Thunk_800CC5BC.c): same Thunk_800CD3C8(u16, u8, u8) target,
- * but with the fixed/forwarded argument roles swapped - here the middle
- * argument is the fixed 0x7F flags value (matching MaybeInvokeMarkerCallbackA/B's
- * flags8) and the caller's own 2nd argument is forwarded straight through
- * as the 3rd slot instead of being replaced by a constant.
+ * Sibling of Thunk_800CC5BC (game/Thunk_800CC5BC.c): same Thunk_800CD3C8(u16,
+ * u8, u8) target, but with the fixed/forwarded argument roles swapped - here
+ * the middle argument is the fixed 0x7F flags value (matching
+ * MaybeInvokeMarkerCallbackA/B's flags8) and the caller's own 2nd argument is
+ * forwarded straight through as the 3rd slot instead of being replaced by a
+ * constant.
  */
 void fn_800CC56C(u16 a, u8 c) {
     Thunk_800CD3C8(a, 0x7f, c);
