@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x800A5300
  * @note Size: 0x150
- * @note Match: 83%
+ * @note Match: 82.9%
  *
  * First-time decompile (m2c + hand-disasm, no confirmed real caller found
  * project-wide yet). DrawColoredQuad's own vertex shape (POS3s16 +
@@ -24,8 +24,7 @@
  * emitting vertices from the copy - same idiom as this file's siblings and
  * game/HubTransitionUpdate.c's own ScaleBoxAboutCenterAndDraw.
  *
- * NonMatching, 83 raw byte diffs (raw_bytes_match, fuzzy 82.5%) - real
- * logic/field-offsets/call-order 100% confirmed. Remaining gap is 2
+ * NonMatching, 83 raw byte diffs. Remaining gap is 2
  * things: (1) retail extracts the 4 color bytes via 4 plain `lbz` reads of
  * its own stack-spilled copy of `color` where our compile extracts them
  * via shift+mask (tried a `u8 *rgba = (u8 *)&color; rgba[N]` rewrite to
@@ -70,7 +69,7 @@ void DrawColoredQuadOffset(TexturedRect *rect, s16 depth, u32 color, s32 dx, s32
 /**
  * @note Address: 0x800A5450
  * @note Size: 0x114
- * @note Match: 97%
+ * @note Match: 97.2%
  *
  * First-time decompile (m2c + hand-disasm, no confirmed real caller found
  * project-wide yet). DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16,
@@ -78,7 +77,7 @@ void DrawColoredQuadOffset(TexturedRect *rect, s16 depth, u32 color, s32 dx, s32
  * shifted by du - v left untouched. Same stack-copy-then-mutate idiom as
  * this file's siblings.
  *
- * NonMatching, 27 raw byte diffs (fuzzy 97.2%) - same FIFO-write
+ * NonMatching, 27 raw byte diffs - same FIFO-write
  * register-numbering tie-break as DrawQuadOffsetX (see that function's
  * own comment for the full writeup); not chased further.
  */
@@ -110,7 +109,7 @@ void DrawQuadOffsetXYU(TexturedRect *rect, s16 depth, s32 dx, s32 dy, s32 du) {
 /**
  * @note Address: 0x800A5564
  * @note Size: 0xFC
- * @note Match: 97%
+ * @note Match: 96.9%
  *
  * DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16, no color), with
  * the whole rect's position shifted by (dx,dy) - u/v untouched. Real
@@ -119,7 +118,7 @@ void DrawQuadOffsetXYU(TexturedRect *rect, s16 depth, s32 dx, s32 dy, s32 du) {
  * passing a real per-icon (x,y) position table). Same stack-copy-then-
  * mutate idiom as this file's siblings.
  *
- * NonMatching, 27 raw byte diffs (fuzzy 96.9%) - same FIFO-write
+ * NonMatching, 27 raw byte diffs - same FIFO-write
  * register-numbering tie-break as DrawQuadOffsetX (see that function's
  * own comment); not chased further.
  */
@@ -149,7 +148,7 @@ void DrawQuadOffsetXY(TexturedRect *rect, s16 depth, s32 dx, s32 dy) {
 /**
  * @note Address: 0x800A5660
  * @note Size: 0xE4
- * @note Match: 97%
+ * @note Match: 96.6%
  *
  * DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16, no color), with
  * only the rect's y0/y1 shifted by dy (a Y POSITION offset) - x/u/v
@@ -158,7 +157,7 @@ void DrawQuadOffsetXY(TexturedRect *rect, s16 depth, s32 dx, s32 dy) {
  * game/SoundOptionsMenuDraw.c's row-highlight-box loop). Same
  * stack-copy-then-mutate idiom as this file's siblings.
  *
- * NonMatching, 27 raw byte diffs (fuzzy 96.6%) - same FIFO-write
+ * NonMatching, 27 raw byte diffs - same FIFO-write
  * register-numbering tie-break as DrawQuadOffsetX (see that function's
  * own comment); not chased further.
  */
@@ -186,14 +185,14 @@ void DrawQuadOffsetY(TexturedRect *rect, s16 depth, s32 dy) {
 /**
  * @note Address: 0x800A5744
  * @note Size: 0xFC
- * @note Match: 97%
+ * @note Match: 96.9%
  *
  * DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16, no color), with
  * x0/x1 shifted by dx AND u0/u1 independently shifted by du - y/v
  * untouched. No confirmed real caller found project-wide yet. Same
  * stack-copy-then-mutate idiom as this file's siblings.
  *
- * NonMatching, 27 raw byte diffs (fuzzy 96.9%) - same FIFO-write
+ * NonMatching, 27 raw byte diffs - same FIFO-write
  * register-numbering tie-break as DrawQuadOffsetX (see that function's
  * own comment); not chased further.
  */
@@ -223,14 +222,14 @@ void DrawQuadOffsetXU(TexturedRect *rect, s16 depth, s32 dx, s32 du) {
 /**
  * @note Address: 0x800A5840
  * @note Size: 0xE4
- * @note Match: 97%
+ * @note Match: 96.6%
  *
  * DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16, no color), with
  * only x0/x1 shifted by dx - y/u/v untouched. Same stack-copy-then-mutate
  * idiom as this file's siblings; same dead-register class as
  * DrawQuadOffsetY's own SoundOptionsMenuDraw.c callers.
  *
- * NonMatching, 27 raw byte diffs (fuzzy 96.6%) - logic/field-offsets/
+ * NonMatching, 27 raw byte diffs - logic/field-offsets/
  * call-order fully confirmed correct, entirely in the FIFO-write
  * vertex-emission tail: retail and our compile pre-fetch the same 8
  * halfwords into temp registers in the same order, but MWCC's -O4
