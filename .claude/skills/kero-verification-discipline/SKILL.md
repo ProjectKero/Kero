@@ -163,6 +163,24 @@ it against every bullet here, not just the one you came in for.
   strip any `N% fuzzy`/`N% match`/`NN/MM mismatches`-style figure on
   sight, whether it's stale or was just freshly re-verified - re-verifying
   a number is not a reason to write it down twice.
+- [ ] **If every `return` statement in a function needs an explicit cast
+  to match its own declared return type, that's a signal the FUNCTION's
+  return type needs re-evaluation, not that the casts are fine as-is**
+  (user directive, 2026-09-18: "if every return needs a cast, your
+  return type needs reevaluation"). Concrete tell: `return (s32) obj;`
+  where `obj` is already declared as a real pointer type (`Actor *obj =
+  ...;`) inside a function still declared to return `s32` - the cast is
+  doing real work (discarding the known-real type), not just silencing
+  a warning. Retype the function's own signature to the real type
+  directly, update its header, and fix every real call site to cast
+  explicitly at the point it narrows the result back down (e.g. into a
+  generic `s32 result` scratch field) - don't leave the narrowing cast
+  sitting inside the function pretending the return type is honest.
+  Confirmed twice in one pass (`fn_8008787C`,
+  `AllocChildActorWithShapeRecordBuffer`, Kero project) - both were
+  return-type-only fixes, safe to apply even to a function whose
+  internals are still being chased for a real NonMatching residual,
+  since retyping a signature never changes codegen on its own.
 
 ## Why a Matching claim matters
 

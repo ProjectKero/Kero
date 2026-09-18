@@ -169,26 +169,47 @@ the first 4 as a float) before judging a double-sized hit.
 
 ## Structural levers
 
-- **Last resort for a loop scanning consecutive same-typed struct fields
-  via a walking pointer, ONLY after plain `p = base->field` (and the
-  usual declaration-order/statement-order levers on top of it) have
-  genuinely been tried and still diverge**: `p = (u8*)base; ...;
-  *(T*)(p + offsetof(Type, field))`. Real struct-member access
-  (`base->field`) computes the field's offset ONCE at the pointer's own
-  initialization; retail can instead defer that offset to EVERY load
-  inside the loop (`p = base` with no offset added, then `lwz reg,
-  OFFSET(p)` each iteration) - a real, occasional -O4 codegen-shape
-  choice, not something to reach for by default. Plain field access is
-  still the normal case and closes most loops like this outright - only
-  fall back to `offsetof` when it demonstrably doesn't. When you do fall
-  back, use `offsetof` (real MSL header, `include/stddef.h` if not
-  already present) rather than a bare magic-number cast - it still names
-  the real type/field. Don't conclude a gap like this is "impossible via
-  legal C" just because 1-2 struct-access forms failed - retail's own
-  binary is direct proof some real, plain C source produced the shape;
-  the burden is to find the right expression, not to declare defeat.
-  Confirmed on 3 sibling functions in one pass (`fn_8013AFD4`/
-  `fn_8013B24C`/`fn_8013B0A4`, Kero project) - one of the three also
+- **Before reaching for `offsetof` at all: check whether the gap is
+  actually a MISSED NESTED TYPE, not a codegen tie-break.** If closing
+  a residual would require `offsetof(TypeA, fieldB) - fixedConst`
+  (subtracting/reconciling 2 different reference points within one
+  struct) to make a raw sub-pointer line up, that composition is itself
+  the tell: the sub-region at `fixedConst` is almost certainly its OWN
+  real, separate struct type embedded in `TypeA`, not raw arithmetic on
+  `TypeA` directly. Model it as that real nested type instead (a plain
+  `TypeB *sub = (TypeB *)((u8*)base + fixedConst);` then ordinary
+  `sub->fieldB` access) - this is usually BOTH more idiomatic AND
+  byte-exact, no offsetof needed at all. Confirmed case: `fn_8008787C.c`
+  (Kero project) - first attempt used exactly this offsetof-minus-const
+  composition; the real fix was recognizing `extraData+0x10` as its own
+  separate `ActorType8Kind1DData` type, not an offset into the outer
+  struct. **Only once that's genuinely ruled out** (the walking pointer
+  provably starts at the SAME struct's own base with no dereference in
+  between - confirm directly from disasm, don't assume) does a real
+  `offsetof` use become appropriate, and even then only as a last
+  resort for a loop scanning consecutive same-typed fields, after plain
+  `p = base->field` (and the usual declaration/statement-order levers)
+  have genuinely been tried and still diverge: `p = (u8*)base; ...;
+  *(T*)(p + offsetof(Type, field))` - naming ONE real field's offset
+  directly, never composed/subtracted. Real struct-member access
+  (`base->field`) computes the offset ONCE at the pointer's own
+  initialization; retail can instead defer it to EVERY load inside the
+  loop (`p = base` with no offset added, then `lwz reg, OFFSET(p)` each
+  iteration) - a real, occasional -O4 choice, not something to reach
+  for by default. Use the real MSL header (`include/stddef.h` if not
+  already present) rather than a bare magic-number cast. Don't conclude
+  a gap like this is "impossible via legal C" just because 1-2 forms
+  failed - retail's own binary is direct proof some real, plain C
+  source produced the shape; the burden is to find the right
+  expression, not to declare defeat - but also don't assume the
+  compiler "helpfully" rerolled unrolled code into the loop you see:
+  tested that theory once (rewrote a confirmed loop as 5 unrolled
+  `if`s) and it failed decisively (312 bytes vs retail's real 208) -
+  MWCC does not appear to synthesize loops from repeated code, so a
+  loop-shaped retail disasm means loop-shaped retail source, full stop.
+  Confirmed offsetof use on 3 sibling functions in one pass
+  (`fn_8013AFD4`/`fn_8013B24C`/`fn_8013B0A4`, Kero project, walking
+  pointer confirmed at the object's own base) - one of the three also
   needed a declaration-order fix on top (`i` before the pointer locals)
   for a second, independent register tie-break stacked on the same loop.
 - **Factor a repeated `(T*)base + offset` cast into a `static inline`
