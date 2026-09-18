@@ -22,9 +22,6 @@
 extern u8 lbl_801677F8[0xC0];
 
 /* StopAmbientTrack's real body is not yet ported. */
- /* now landed - see game/OpenAndReadDvdAudioStream.c. Confirmed a DVD stream open+full read into a fresh heap buffer; `desc`'s own first field (here `track+1`, i.e. the descriptor's own byte offset 4) is a filename-format-string pointer */
- /* real body not yet ported - likely registers loaded audio data with the sound engine */
- /* real body not yet ported - likely starts playback */
 
 /**
  * @note Address: 0x800CC690

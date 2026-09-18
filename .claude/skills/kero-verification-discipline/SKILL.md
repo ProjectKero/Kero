@@ -17,6 +17,59 @@ ninja build/GKREB2/report.json         # regenerate match percentages
 python tools/elfutil.py rawdiff build/GKREB2/obj/<path>.o build/GKREB2/src/<path>.o <symbol>   # obj/ (retail) first, src/ (yours) second
 ```
 
+## Read disasm before doc comments, not after
+
+When investigating an existing claim - "Match: 100%", "confirmed via
+disasm", "dead argument, leftover register" - the comment is not the
+starting evidence, it's a claim to check. Go to `rawdiff`/raw disasm
+yourself first; only then read the comment to see if it agrees. A
+comment already written in the correct collapsed format (see below) is
+not the same as its content being correct - it can be stale, or based
+on an investigation that stopped one step short. Confirmed repeatedly
+in this project: a confident, detailed, correctly-formatted comment is
+*more* likely to get accepted without a fresh check than a short
+uncertain one, precisely because it reads as already-settled - that
+bias runs backwards from actual reliability. If you catch yourself
+treating "the comment already explains this" as a reason to skip
+`rawdiff`, stop and run it anyway.
+
+## A byte-identical narrower call site does not prove the missing argument is dead
+
+A local extern/call site declared with fewer arguments than the real
+callee, confirmed `IDENTICAL` via `rawdiff`, only proves THAT call
+site's bytes match - it does not prove the omitted argument is
+semantically dead. A genuinely real value can survive silently through
+TWO OR MORE call levels with zero codegen trace at any of them (no
+`mr`/`fmr` anywhere, since an untouched register costs nothing to
+"forward"). Concrete case: `MaybeSetActorField0x17AndExtraDataShortField0x56`
+was declared 1-arg because its own call into
+`MaybeInitActorCollisionShapeAndLevelExitCallback()` set up zero
+explicit args and the bytes matched - but that callee's `b`/`c` params
+were genuinely consumed (real collision-scale/polynomial logic), and
+this function's own real caller had been passing 3 explicit arguments
+in `ActorEventHandlerCluster_8002E934.c` the whole time. Fixing the
+signature didn't change a single compiled byte (as expected - the
+value was always in the right register); it made the source honest
+about the real data flow instead of implying two unrelated
+dead-argument cases.
+
+Before accepting a narrower-than-real-callee call site as a genuine
+dead argument, check both:
+1. **Does the callee's own body actually read the carried-through
+   value?** If yes, it's real, not dead - trace where it should really
+   come from.
+2. **Does the CURRENT function's own real callers pass an explicit
+   value for it?** Grep project-wide, not just the first caller found -
+   if any do, the current function's declared signature is hiding a
+   real parameter it should forward explicitly.
+
+Only treat it as genuinely dead when the callee's body provably never
+reads it (see `kero_wider_caller_type_than_callee_storage` memory's
+"wider caller / narrower callee" case) or the function has zero known
+callers project-wide (in which case say so honestly - "unresolved,
+revisit once a caller is found" - rather than declaring it a settled
+forwarding idiom).
+
 ## Checklist: before every commit that lands or touches a function
 
 - [ ] Every function you wrote or edited this pass has an `@note Match: N%`

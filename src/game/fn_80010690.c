@@ -3,24 +3,14 @@
 #include "game/MaybeSetTargetIdAndFlag.h"
 
 extern void fn_80012E04(void *a, void *b, void *c, f32 d); /* still undecompiled */
-/* AdvanceAnimTimerAndEvaluate's real, decompiled signature
- * (game/AdvanceAnimTimerAndEvaluate.c) is f32(void *ctx, f32 delta), and
- * `delta` is genuinely consumed there (a real per-frame timer-advance
- * computation, not dead - see that file's own doc comment). Confirmed
- * via ground-truth disasm (build/GKREB2/asm/game/fn_80010690.s): this
- * call site's `bl` has NO argument setup at all - r3 still holds this
- * function's own `a` unchanged since entry, and `delta` (f1) is
- * whatever value the CALLER of fn_80010690 itself left there.
- * UNRESOLVED: fn_80010690 itself has no known real caller anywhere in
- * the project yet (grepped project-wide, zero hits), so where the real
- * `delta` value ultimately originates - and whether fn_80010690's own
- * declared signature is silently missing an f32 parameter of its own,
- * the same class of multi-level threading bug found and fixed on
- * game/SetActorField0x17AndExtraDataShortField0x56.c - genuinely can't
- * be confirmed yet. Not the same as a settled "hidden forward idiom";
- * revisit once a real caller of fn_80010690 is found. `b`, this
- * function's OTHER parameter, is genuinely never read here at all
- * (dead, not passed to the callee in any register). */
+/* AdvanceAnimTimerAndEvaluate's real signature is f32(void *ctx, f32 delta);
+ * delta is genuinely consumed there, not dead. This call site sets up
+ * no argument register at all - delta (f1) is whatever fn_80010690's
+ * OWN caller left there, and fn_80010690 has no known caller anywhere
+ * in the project yet, so where that value really comes from - and
+ * whether fn_80010690 itself is silently missing an f32 parameter - is
+ * unresolved, not a settled forwarding idiom; revisit once a real
+ * caller turns up. `b` is genuinely unread here. */
 extern f32 AdvanceAnimTimerAndEvaluate(void *ctx);
 
 /**
@@ -52,15 +42,11 @@ void fn_80010690(void *a, void *b) {
 /**
  * @note Address: 0x800106E4
  * @note Size: 0x38
+ * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches m2c's translation, modulo
- * m2c misreading the final call's args - r3 is still the original ctx
- * at that point, not the sub-object, so it's really
- * SwitchAnimChannel(ctx, 0), the same call shape as
- * InitRenderSlotFromTemplate's own final call). Writes `id` into
- * ctx->0x74's +0x7A byte and ORs 0x50000000 into that sub-object's
- * first word, then finishes with SwitchAnimChannel(ctx, 0). Address-
- * contiguous with fn_80010690 above, fused into this file.
+ * Writes `id` into ctx->0x74's +0x7A byte and ORs 0x50000000 into that
+ * sub-object's first word, then finishes with SwitchAnimChannel(ctx, 0)
+ * (the ctx pointer, not the sub-object).
  */
 void MaybeSetTargetIdAndFlag(void *ctx, s8 id) {
     void *sub = *(void **) ((u8 *) ctx + 0x74);
