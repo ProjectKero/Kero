@@ -8,16 +8,34 @@ extern const f32 lbl_8029D864;
 extern const f32 lbl_8029D88C;
 extern const f32 lbl_8029D894;
 
+static inline s32 ReadS32At(void *base, s32 offset) {
+    return *(s32 *) ((u8 *) base + offset);
+}
+
 /**
  * @note Address: 0x8004F8B4
  * @note Size: 0x9C
- * @note Match: 95.59% (fuzzy); NonMatching - every field offset/global/
- *   branch confirmed correct against build/GKREB2/asm/game/fn_8004F8B4.s;
- *   the remaining 25-word raw diff is the same class of register/
- *   scheduling tie as game/fn_8004F7E4.c (the +0x70 sub-object pointer
- *   and the 2 copied position words land in different GPRs, and the
- *   null-actor branch's 2 pooled-float loads land in swapped FPRs) - not
- *   closed by declaration-order tries; not yet run through decomp-permuter.
+ * @note Match: 98.92% (fuzzy); NonMatching, 9/39 instructions differing.
+ *   Improved from 95.59% (25/39 differing) by applying the same 2 levers
+ *   that closed game/fn_8004F7E4.c's analogous residual: wrapping the
+ *   first 2 of the 3 `pos` word reads in the same shared `static inline
+ *   ReadS32At` helper (leaving the 3rd raw, matching fn_8004F7E4's own
+ *   pattern - wrapping all 3 was also tried and made no further
+ *   difference) and declaring the 3 leading float locals in REVERSE order
+ *   (`f32 c, b, a;` instead of `a, b, c;`) - this alone got `inner` onto
+ *   retail's real r6 (previously wrongly reusing `outer`'s r5) and closed
+ *   16/25 raw-word diffs. What remains is 2 swapped-register-pair ties,
+ *   the same class of residual fn_8004F7E4 already has a confirmed
+ *   permuter plateau on: (1) `w0`/`w1` (the 2 leading `pos` words) land
+ *   in r5/r0 with the offsets swapped relative to retail (retail: r5=
+ *   pos+0x0, r0=pos+0x4; ours: r5=pos+0x4, r0=pos+0x0) despite matching
+ *   source statement/declaration order - tried swapping both; (2) the
+ *   null-actor branch's `e`/`f` pooled-float loads land in swapped FPRs
+ *   (f0/f1) despite already matching retail's real e-then-f load order.
+ *   Ran decomp-permuter (genetic, `-j 18`, ~20 min / plateaued at score
+ *   20 within the first minute and never improved across 29 explored
+ *   candidates) - consistent with fn_8004F7E4's own confirmed-plateau
+ *   story on the identical residual shape; not chased further.
  *
  * Same `g_levelData->0x2A0` "maybe absent" pointer idiom and same +0x70
  * sub-object as game/fn_8004F7E4.c. If present, copies `pos`'s own 3
@@ -39,13 +57,13 @@ s32 fn_8004F8B4(void *pos, void *actor, f32 farg0) {
     void *inner;
     u16 flags;
     s32 w0, w1, w2;
-    f32 a, b, c;
+    f32 c, b, a;
 
     if (outer != NULL) {
         inner = *(void **) ((u8 *) outer + 0x70);
 
-        w0 = *(s32 *) ((u8 *) pos + 0x0);
-        w1 = *(s32 *) ((u8 *) pos + 0x4);
+        w0 = ReadS32At(pos, 0x0);
+        w1 = ReadS32At(pos, 0x4);
         a = lbl_8029D858;
         *(s32 *) ((u8 *) inner + 0x88) = w0;
         b = lbl_8029D860;
@@ -69,8 +87,8 @@ s32 fn_8004F8B4(void *pos, void *actor, f32 farg0) {
             *(f32 *) ((u8 *) inner + 0x50) = d;
             *(void **) ((u8 *) inner + 0xA0) = actor;
         } else {
-            f32 f = lbl_8029D864;
             f32 e = lbl_8029D894;
+            f32 f = lbl_8029D864;
             *(f32 *) ((u8 *) inner + 0x50) = e;
             *(f32 *) ((u8 *) inner + 0xA0) = a;
             *(f32 *) ((u8 *) inner + 0x8C) = *(f32 *) ((u8 *) inner + 0x8C) - f;
