@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x8011CE30
  * @note Size: 0x70
- * @note Match: 100.00%
+ * @note Match: 92.86% (26/28 instructions)
  *
  * Remaps a small range of byte codes (0x80-0x88) to specific target byte
  * values, passing anything outside that range through unchanged. Real

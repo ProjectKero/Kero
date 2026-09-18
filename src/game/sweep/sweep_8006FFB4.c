@@ -1,4 +1,9 @@
-/* m2c_sweep candidate, hand-fixed: m2c emitted an M2C_ERROR for an
+/**
+ * @note Address: 0x8006FFB4
+ * @note Size: 0xB4
+ * @note Match: 95.56% (43/45 instructions)
+ *
+ * m2c_sweep candidate, hand-fixed: m2c emitted an M2C_ERROR for an
  * unhandled "cror eq, gt, eq" instruction, from the real
  * `fcmpo cr0,f2,f0; cror eq,gt,eq; bne` sequence - that's the standard PPC
  * idiom for `>=` (OR the fcmpo "gt" and "eq" bits together, so the branch
