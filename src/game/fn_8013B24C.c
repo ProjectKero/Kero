@@ -16,26 +16,24 @@ extern const f32 lbl_8029FEEC;
  * @note Size: 0x1C4
  * @note Match: 100%
  *
- * First-time decompile of a previously fully-unclaimed gap - the
- * `TrackedObj` constructor (game/TrackedObj.h), stored into
- * `ActorManager.trackedObj` by game/InitActorManager.c
- * (`fn_8013B24C(6, 8, ...)`). Allocates+zeroes a 0xC0-byte object,
- * frees its own 2 heap buffers if set (dead on a freshly-zeroed
- * object - always NULL - but real retail bytes have it, reproduced
- * exactly), zeroes it AGAIN, sets 2 default floats (0.1f/0.25f), frees
- * the 2 buffers again (also dead), resets texCacheSlots[0..4] to -1
- * then scans them (dead loop, same as game/fn_8013AFD4.c's own
- * destructor - the slots were just reset immediately above), resets
- * the Vec3/unk68/unk50/unk27 fields, then finally stores the 5 real
- * f32 constructor params (note: `g` is stored right after `c`, NOT in
- * c/d/e/f/g source order) and the 2 real s32 params truncated to u16.
- * Returns NULL if the allocation itself failed, the object otherwise.
+ * The `TrackedObj` constructor (game/TrackedObj.h), stored into
+ * `ActorManager.trackedObj` by game/InitActorManager.c (`fn_8013B24C(6,
+ * 8...)`). Allocates+zeroes a 0xC0-byte object, frees its own 2 heap buffers
+ * if set (dead on a freshly-zeroed object - always NULL - but real retail
+ * bytes have it, reproduced exactly), zeroes it AGAIN, sets 2 default floats
+ * (0.1f/0.25f), frees the 2 buffers again (also dead), resets
+ * texCacheSlots[0..4] to -1 then scans them (dead loop, same as
+ * game/fn_8013AFD4.c's own destructor - the slots were just reset immediately
+ * above), resets the Vec3/unk68/unk50/unk27 fields, then finally stores the 5
+ * real f32 constructor params (note: `g` is stored right after `c`, NOT in
+ * c/d/e/f/g source order) and the 2 real s32 params truncated to u16. Returns
+ * NULL if the allocation itself failed, the object otherwise.
  *
- * Same as game/fn_8013AFD4.c's own destructor: the scan loop's own
- * walking pointer starts at `obj` itself and applies `texCacheSlots`'s
- * own offset at each load via `offsetof` (include/stddef.h) rather
- * than via `obj->texCacheSlots` field syntax - matches retail's real
- * compiled shape while still naming the real field/type.
+ * Same as game/fn_8013AFD4.c's own destructor: the scan loop's own walking
+ * pointer starts at `obj` itself and applies `texCacheSlots`'s own offset at
+ * each load via `offsetof` (include/stddef.h) rather than via
+ * `obj->texCacheSlots` field syntax - matches retail's real compiled shape
+ * while still naming the real field/type.
  */
 TrackedObj *fn_8013B24C(s32 a, s32 b, f32 c, f32 d, f32 e, f32 f, f32 g) {
     s32 i;

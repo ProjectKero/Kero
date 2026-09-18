@@ -18,13 +18,11 @@ extern s32 fn_80119718(s32 a0, void *a1, void *a2, s32 a3, u16 flags16, u32 tagg
  * @note Size: 0x64
  * @note Match: 100%
  *
- * First-time decompile of a previously fully-unclaimed gap. Address-
- * contiguous sibling of game/InvokeDebugMarkerWrapper.c - same g_debugMarkerEnabled
- * gate (returns -1 if clear) and same fn_80119718 forwarding shape
- * (raw flags16 + a 0x80000000-tagged copy, plus a trailing 0 for
- * fn_80119718's own a10), but with a shorter own argument list and no
- * float argument at all. Real struct/field/function names unconfirmed;
- * no caller found yet.
+ * Address-contiguous sibling of game/InvokeDebugMarkerWrapper.c - same
+ * g_debugMarkerEnabled gate (returns -1 if clear) and same fn_80119718
+ * forwarding shape (raw flags16 + a 0x80000000-tagged copy, plus a trailing 0
+ * for fn_80119718's own a10), but with a shorter own argument list and no
+ * float argument at all. Real struct/field/function names unconfirmed.
  */
 s32 fn_80119B68(s32 a0, void *a1, void *a2, s32 a3, u16 flags16, u8 flags8, s32 a7, s32 a8, s32 a9) {
     if (!g_debugMarkerEnabled) {

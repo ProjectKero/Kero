@@ -6,10 +6,9 @@
  * @note Size: 0x38
  * @note Match: 100%
  *
- * Guard chain: arg0+0x8 and (that)+0x68 are both treated as "maybe
- * absent" pointers (returns 1 if either is NULL), otherwise returns
- * whether (that)+0x38 is zero. Real struct/field names unconfirmed -
- * no caller found yet.
+ * Guard chain: arg0+0x8 and (that)+0x68 are both treated as "maybe absent"
+ * pointers (returns 1 if either is NULL), otherwise returns whether
+ * (that)+0x38 is zero. Real struct/field names unconfirmed.
  */
 s32 fn_8008F994(void *arg0) {
     void *temp_r3;

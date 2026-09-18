@@ -12,14 +12,10 @@ extern const f32 kNegativeTenDegreesInRadians;
  *
  * Init-style setter, same family as fn_800BCBF8 (game/fn_800BCBF8.c):
  * +0x300=0 (s32), +0x340/+0x344/+0x33c=kThreePointEight (shared register
- * across all 3 stores), +0x334/+0x338=kNegativeTenDegreesInRadians
- * (shared register), +0x348=kTwoPointFive (shared with fn_800BCBF8),
- * +0x34c=kZeroPointFiveInitDefault (shared with fn_800BCBF8), +0x2f1=0
- * (s8). Real struct/field names unconfirmed; no caller found yet.
- *
- * TRUE 100% - found via m2c_sweep automated scan; the only fix needed
- * was referencing the real named float constants instead of m2c's bare
- * literals.
+ * across all 3 stores), +0x334/+0x338=kNegativeTenDegreesInRadians (shared
+ * register), +0x348=kTwoPointFive (shared with fn_800BCBF8),
+ * +0x34c=kZeroPointFiveInitDefault (shared with fn_800BCBF8), +0x2f1=0 (s8).
+ * Real struct/field names unconfirmed.
  */
 void fn_800BDA6C(void *arg0) {
     u8 *base = (u8 *) arg0;

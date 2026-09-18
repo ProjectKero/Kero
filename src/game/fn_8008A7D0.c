@@ -9,12 +9,11 @@
  * @note Size: 0x70
  * @note Match: 100%
  *
- * A lazy get-or-create accessor: if `g_levelData->0x2A8`'s `idx`'th
- * slot is NULL, allocates a new actor slot from `g_actorManager->0x48`'s
- * pool, stores it into that slot, sets the new actor's own +0x16 kind
- * byte to 5, and zeroes its own +0x68/+0x6C/+0x70/+0x74 fields. Either
- * way, returns the (now valid) slot value. No caller found yet; real
- * struct/field/function names unconfirmed.
+ * A lazy get-or-create accessor: if `g_levelData->0x2A8`'s `idx`'th slot is
+ * NULL, allocates a new actor slot from `g_actorManager->0x48`'s pool, stores
+ * it into that slot, sets the new actor's own +0x16 kind byte to 5, and
+ * zeroes its own +0x68/+0x6C/+0x70/+0x74 fields. Either way, returns the (now
+ * valid) slot value.
  */
 
 /* Permuter-found register-allocation perturbation, needed to keep the

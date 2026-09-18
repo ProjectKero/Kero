@@ -8,17 +8,15 @@ extern const f32 lbl_8029D960; /* CONFIRMED via direct DOL byte read: 0.0f - a p
  * @note Size: 0x44
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm (found via a cold m2c
- * sweep). Writes actor's extra-data buffer (ctx->0x74)'s own +0x0/+0x2/
- * +0x4/+0x8 fields (mode byte, a zeroed byte, and 2 verbatim floats).
- * When mode == 1, additionally resets ctx's own +0x68/+0x6C/+0x70 and
- * the extra-data buffer's own +0xC field to 0.0f (a pooled zero
- * constant, same .sdata2 address other confirmed zero-reset sites in
- * this project use) and sets bit 0x10000000 in ctx's own +0x10 flags
- * word. Part of the SpawnParamsN family (see game/ForwardSpawnParams1-
- * 6.c) - sole caller: game/ActorEventHandlerCluster_8002B608.c's
- * OpForwardSpawnParams6. Real field/parameter meaning beyond the
- * offsets/shape unconfirmed.
+ * Writes actor's extra-data buffer (ctx->0x74)'s own +0x0/+0x2/+0x4/+0x8
+ * fields (mode byte, a zeroed byte, and 2 verbatim floats). When mode == 1,
+ * additionally resets ctx's own +0x68/+0x6C/+0x70 and the extra-data buffer's
+ * own +0xC field to 0.0f (a pooled zero constant, same .sdata2 address other
+ * confirmed zero-reset sites in this project use) and sets bit 0x10000000 in
+ * ctx's own +0x10 flags word. Part of the SpawnParamsN family (see
+ * game/ForwardSpawnParams1-6.c) - sole caller:
+ * game/ActorEventHandlerCluster_8002B608.c's OpForwardSpawnParams6. Real
+ * field/parameter meaning beyond the offsets/shape unconfirmed.
  */
 void fn_80052ED0(s32 a, s32 b, f32 c, f32 d) {
     void *ctx = (void *) a;

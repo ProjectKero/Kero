@@ -11,16 +11,15 @@ extern const f32 kMtxHomogeneousOne; /* 1.0f */
  * @note Size: 0xB4
  * @note Match: 100%
  *
- * A 3rd sibling of game/BuildNodeWorldToLocalMtx.c/
- * game/BuildNodeLocalToWorldMtx.c, sitting address-contiguous between
- * them - builds a `CollisionNode`'s own local-to-world Mtx44 the same
- * way game/BuildNodeLocalToWorldMtx.c does (orientation basis rows
- * copied straight across, translation row is `pos` directly, same
- * `fn_80140120(outMtx, &node->scale)` tail-call when
- * COLLISION_NODE_FLAG_SCALED is set), except `basisRow0` is negated
- * before being copied into row 0 - a mirrored/reflected variant of the
- * forward transform. No caller found yet; real function name
- * unconfirmed.
+ * A 3rd sibling of
+ * game/BuildNodeWorldToLocalMtx.c/game/BuildNodeLocalToWorldMtx.c, sitting
+ * address-contiguous between them - builds a `CollisionNode`'s own
+ * local-to-world Mtx44 the same way game/BuildNodeLocalToWorldMtx.c does
+ * (orientation basis rows copied straight across, translation row is `pos`
+ * directly, same `fn_80140120(outMtx, &node->scale)` tail-call when
+ * COLLISION_NODE_FLAG_SCALED is set), except `basisRow0` is negated before
+ * being copied into row 0 - a mirrored/reflected variant of the forward
+ * transform. Real function name unconfirmed.
  */
 void fn_8012A190(register void *outMtx, register void *node) {
     CollisionNode *n = (CollisionNode *) node;

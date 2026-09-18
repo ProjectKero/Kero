@@ -38,9 +38,9 @@ s32 fn_80041C40(void *arg0) {
  * @note Size: 0x4C
  * @note Match: 100%
  *
- * Reads arg0+0x8's own 2 sibling fields (+0x68 and +0x6C) and sets bit
- * 0x4 of each one's own +0x18 u16 field when non-NULL. Real
- * struct/field names unconfirmed, no caller found yet.
+ * Reads arg0+0x8's own 2 sibling fields (+0x68 and +0x6C) and sets bit 0x4 of
+ * each one's own +0x18 u16 field when non-NULL. Real struct/field names
+ * unconfirmed.
  */
 s32 fn_80041C88(void *arg0) {
     void *temp_r3;

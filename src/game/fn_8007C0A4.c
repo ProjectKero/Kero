@@ -6,10 +6,10 @@
  * @note Size: 0x50
  * @note Match: 100%
  *
- * If arg0+0x68 is non-zero AND arg0+0x6C (a flag byte) is 0, clears
- * arg0+0x68 and calls CloseStreamBufferSlot(arg0+0) (still
- * undecompiled), returning 1; otherwise returns 0 without side
- * effects. Real struct/field names unconfirmed, no caller found yet.
+ * If arg0+0x68 is non-zero AND arg0+0x6C (a flag byte) is 0, clears arg0+0x68
+ * and calls CloseStreamBufferSlot(arg0+0) (still undecompiled), returning 1;
+ * otherwise returns 0 without side effects. Real struct/field names
+ * unconfirmed.
  */
 M2C_UNK CloseStreamBufferSlot(s32);                           /* extern */
 

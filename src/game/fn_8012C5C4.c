@@ -14,48 +14,34 @@
  * @note Size: 0x1BC
  * @note Match: 100%
  *
- * Resolves a spatial-tree node's own local-space AABB (`node+0x20/+0x24/
- * +0x28` = max x/y/z, `node+0x2c/+0x30/+0x34` = min x/y/z - same layout
- * game/MergeAabbTreeRecursive.c's own comment documents) into world space and folds
- * it into a running min/max accumulator: builds a rotation/transform
- * matrix from `node` via the still-undecompiled BuildNodeLocalToWorldMtx(mtx, node),
- * builds the node AABB's own 8 corners directly into a local scratch
- * buffer (same combinatoric shape as game/BuildAabbCorners.c, but written
- * inline here rather than calling it - confirmed instruction-for-
- * instruction against the real disasm, not a guess), transforms all 8
- * corners in place via game/TransformPoints.c, then reduces all 8
- * transformed corners' min into `*outMin` and max into `*outMax` (each
- * pre-seeded with the caller's own running accumulator, so this can be
- * called repeatedly across a whole node chain - see game/MergeAabbTreeRecursive.c's
+ * Resolves a spatial-tree node's own local-space AABB
+ * (`node+0x20/+0x24/+0x28` = max x/y/z, `node+0x2c/+0x30/+0x34` = min x/y/z -
+ * same layout game/MergeAabbTreeRecursive.c's own comment documents) into
+ * world space and folds it into a running min/max accumulator: builds a
+ * rotation/transform matrix from `node` via the still-undecompiled
+ * BuildNodeLocalToWorldMtx(mtx, node), builds the node AABB's own 8 corners
+ * directly into a local scratch buffer (same combinatoric shape as
+ * game/BuildAabbCorners.c, but written inline here rather than calling it),
+ * transforms all 8 corners in place via game/TransformPoints.c, then reduces
+ * all 8 transformed corners' min into `*outMin` and max into `*outMax` (each
+ * pre-seeded with the caller's own running accumulator, so this can be called
+ * repeatedly across a whole node chain - see game/MergeAabbTreeRecursive.c's
  * own caller loop) via the standard Gekko paired-single `ps_sub`+`ps_sel`
- * min/max idiom, processing the 24 corner floats as 12 overlapping
- * paired reads (odd 3-float-per-corner stride against a 2-wide SIMD
- * width - harmless since min/max reduction is idempotent on a value
- * visited twice). Real Gekko paired-single SIMD (m2c can't decode any of
- * it), hand-transcribed directly from disasm matching this project's
- * existing asm-block idiom.
+ * min/max idiom, processing the 24 corner floats as 12 overlapping paired
+ * reads (odd 3-float-per-corner stride against a 2-wide SIMD width - harmless
+ * since min/max reduction is idempotent on a value visited twice). Real Gekko
+ * paired-single SIMD, hand-transcribed directly from disasm matching this
+ * project's existing asm-block idiom.
  *
- * Confirmed 3-arg (node, outMin, outMax) signature and real per-corner
- * math via ground-truth disasm cross-check at every nesting level. Not
- * independently called from any already-landed file - its 3 real callers
- * (game/FindNearestSteppableNodeY.c, game/QueryCollisionTreeRange.c, game/TestCollisionNodeAabbOverlap.c) and its
- * own sibling game/MergeAabbTreeRecursive.c all live in the not-yet-decompiled 3D
- * collision/octree cluster (0x800B2928-0x800B7B4C) this pass doesn't
- * touch - kept under its original `fn_` name here specifically so none
- * of those files need editing (they already declare/call it as
+ * 3-arg (node, outMin, outMax) signature. Not independently called from any
+ * already-landed file - its 3 real callers (game/FindNearestSteppableNodeY.c,
+ * game/QueryCollisionTreeRange.c, game/TestCollisionNodeAabbOverlap.c) and
+ * its own sibling game/MergeAabbTreeRecursive.c all live in the
+ * not-yet-decompiled 3D collision/octree cluster (0x800B2928-0x800B7B4C) this
+ * pass doesn't touch - kept under its original `fn_` name here specifically
+ * so none of those files need editing (they already declare/call it as
  * `fn_8012C5C4`). Real name/field names beyond the confirmed offsets are
  * unconfirmed.
- *
- * TRUE 100% (2026-09-10, rawdiff-confirmed IDENTICAL): `pCorners`/
- * `loopCount` were register locals initialized at function top, forcing
- * MWCC to keep them live (and callee-saved) across both the
- * BuildNodeLocalToWorldMtx and TransformPoints calls - 5 saved registers
- * (stmw/lmw) instead of retail's 3 (r29/r30/r31, individual stw/lwz).
- * Assigning them at their real first-use point, immediately before the
- * ASM block, matches retail's own lazy `li r0,0x2`/`addi r3,r1,0x50`
- * right before `mtctr` and lets MWCC allocate them as transient
- * registers instead. 45/114 -> 0/111 instruction mismatches, 456 -> 444
- * bytes.
  */
 void fn_8012C5C4(void *node, void *outMin, void *outMax) {
 

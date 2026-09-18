@@ -27,18 +27,16 @@ s32 CompareU16Field4C(u16 *a, u16 *b) {
  * @note Size: 0x7C
  * @note Match: 100%
  *
- * First-time decompile of a previously fully-unclaimed gap. Confirmed
- * real caller of game/CompareU16Field4C.c's own comparator (that
+ * Confirmed real caller of game/CompareU16Field4C.c's own comparator (that
  * file's own comment already flags this exact address as its confirmed
- * caller). Sets the scratch key record's own +0x4 u16 field to `key`,
- * runs BinarySearch against lbl_80281058 (lbl_8029C634 elements,
- * stride 0xC), caches the result into lbl_8029C5F8, and - if found -
- * writes the found entry's own +0x6 u16 field into `*outField` and
- * returns the found entry's own +0x0 field re-read as a pointer (via
- * the freshly-updated lbl_8029C5F8 cache, not the already-live local -
- * the same "don't cache, re-read fresh" idiom this project has
- * confirmed elsewhere). Returns NULL if not found. Real struct/field
- * names and function name unconfirmed; no caller found yet.
+ * caller). Sets the scratch key record's own +0x4 u16 field to `key`, runs
+ * BinarySearch against lbl_80281058 (lbl_8029C634 elements, stride 0xC),
+ * caches the result into lbl_8029C5F8, and - if found - writes the found
+ * entry's own +0x6 u16 field into `*outField` and returns the found entry's
+ * own +0x0 field re-read as a pointer (via the freshly-updated lbl_8029C5F8
+ * cache, not the already-live local - the same "don't cache, re-read fresh"
+ * idiom this project has confirmed elsewhere). Returns NULL if not found.
+ * Real struct/field names and function name unconfirmed.
  */
 void *fn_8010CDAC(s16 key, u16 *outField) {
     void *result;
