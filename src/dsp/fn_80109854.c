@@ -7,7 +7,7 @@ extern u8 lbl_8027DDC4[0x600]; /* real backing storage: game/PersistentGameState
 /**
  * @note Address: 0x80109854
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Debug-only: does nothing unless g_debugMarkerEnabled is set. Writes
  * `value` into voice-fade slot `index`'s own `+0x2D` "type" byte (see

@@ -60,7 +60,7 @@ extern u32 MaybeAllocateSoundObject(void *arg0, void *arg1, void *arg2, void *ar
 /**
  * @note Address: 0x801150B8
  * @note Size: 0x11C
- * @note Match: 75%
+ * @note Match: 75% (fuzzy)
  *
  * Searches lbl_8028C7C0 for the registered sound-bank descriptor whose own
  * name id (+0x4) matches `arg0`, then searches that bank's own note-records

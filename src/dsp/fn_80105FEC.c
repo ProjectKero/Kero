@@ -39,7 +39,7 @@ extern f64 ForwardToFn800FC4AC(f32 arg0);
 /**
  * @note Address: 0x80105FEC
  * @note Size: 0x9F4
- * @note Match: 58.74%
+ * @note Match: 58.74% (fuzzy)
  *
  * First-time decompile via m2c + ground-truth disasm cross-check. Real
  * return type is void, not the s32 the pre-existing extern placeholder

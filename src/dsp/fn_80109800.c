@@ -8,7 +8,7 @@ extern u32 lbl_8029C5D0; /* bitfield: bit N set means slot N of lbl_8027DDC4 has
 /**
  * @note Address: 0x80109800
  * @note Size: 0x54
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Returns 1 only if ALL of: the slot's own `type` byte (+0x2D) isn't 4
  * (an "unallocated slot" sentinel), `lbl_8029C5D0`'s own bit `arg0` is

@@ -17,7 +17,7 @@ static inline void *NextElem(void **arr, s32 idx) {
 /**
  * @note Address: 0x80115C68
  * @note Size: 0x258
- * @note Match: 99.23%
+ * @note Match: 99.23% (fuzzy)
  *
  * Confirmed via ground-truth disasm (m2c's own reconstruction lost track
  * of a register across the recursive calls and invented a bogus 4th

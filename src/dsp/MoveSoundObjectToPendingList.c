@@ -16,7 +16,7 @@ extern void *lbl_8029C5A4;
 /**
  * @note Address: 0x80103744
  * @note Size: 0x64
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Unlinks `rec` from the active sound-object list (lbl_8029C5A4),
  * updating the active-list head if `rec` was itself the head, then

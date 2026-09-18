@@ -32,7 +32,7 @@ static inline void ClampFieldToS24(s32 *field) {
 /**
  * @note Address: 0x8011598C
  * @note Size: 0x2DC
- * @note Match: 89.18%
+ * @note Match: 89.18% (fuzzy)
  *
  * Confirmed via ground-truth disasm (matches m2c's translation, modulo
  * cosmetic naming/casts). Resets a "done"/flags byte at `voice+0xED` and

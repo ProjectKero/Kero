@@ -9,7 +9,7 @@ extern void *lbl_8029C5A0;
 /**
  * @note Address: 0x80103CD4
  * @note Size: 0x90
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. Walks the
  * active list (lbl_8029C5A4), then the pending list (lbl_8029C5A0),

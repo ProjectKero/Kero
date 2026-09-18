@@ -8,7 +8,7 @@ extern u32 lbl_8029C71C;
 /**
  * @note Address: 0x8011F070
  * @note Size: 0x4C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Confirmed via ground-truth disasm - real disasm's `(__OSBusClock>>2)/
  * 500000` divisor and `*8` numerator are exactly the real Dolphin SDK

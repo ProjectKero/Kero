@@ -10,7 +10,7 @@ extern f32 lbl_8029FE60;
 /**
  * @note Address: 0x80138024
  * @note Size: 0xB0C
- * @note Match: 70.8%
+ * @note Match: 70.8% (fuzzy)
  *
  * First-time decompile via m2c + ground-truth disasm cross-check. A
  * struct-repacking allocator: given a source array `arg2` of `arg0`

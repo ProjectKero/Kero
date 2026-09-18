@@ -10,7 +10,7 @@ extern u8 lbl_8027D870[]; /* shared sound-channel/slot status table, real 0x100-
 /**
  * @note Address: 0x8010A038
  * @note Size: 0x1C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reads `lbl_8027D870`'s per-channel/per-slot u16 status entry at
  * `channel*0x20 + slot*2`. Low 8 bits of each argument select the

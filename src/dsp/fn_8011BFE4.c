@@ -7,7 +7,7 @@ extern u8 lbl_802949F0[0x40]; /* real backing storage: game/PersistentGameState.
 /**
  * @note Address: 0x8011BFE4
  * @note Size: 0x3C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * If `channel == 0xFF` (no specific channel), sets
  * `lbl_802949F0[index]` to 2; otherwise sets

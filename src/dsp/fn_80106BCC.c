@@ -6,7 +6,7 @@ extern u8 lbl_8027D970[0x240]; /* real backing storage: game/PersistentGameState
 /**
  * @note Address: 0x80106BCC
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Looks up a u32 rate/frequency value from lbl_8027D970's own 2D table:
  * row = `ctx`'s own `+0x122` byte (clamped to a default of 8 if it

@@ -58,7 +58,7 @@ extern u8 lbl_80271530[0x1868 * 16];
 /**
  * @note Address: 0x801037A8
  * @note Size: 0x27C
- * @note Match: 92.91%
+ * @note Match: 92.91% (fuzzy)
  *
  * If `handle` resolves to a record currently on the active list (state 1),
  * unlinks it and moves it onto the pending list (state 2) - the reverse
@@ -172,7 +172,7 @@ found:
 /**
  * @note Address: 0x80103A24
  * @note Size: 0x2B0
- * @note Match: 93.66%
+ * @note Match: 93.66% (fuzzy)
  *
  * If `handle` resolves to a record currently on the active OR pending
  * list, unlinks it from whichever list it's in - active (state 1) also
