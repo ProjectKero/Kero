@@ -2,6 +2,8 @@
 #include "game/AllocActor.h"
 #include "game/SpawnActorMarker.h"
 #include "game/fn_800CD290.h"
+#include "game/Actor.h"
+#include "game/ActorType13ExtraData.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -26,12 +28,12 @@ extern f32 lbl_8029F140;
  * parameter at this call's own ABI slot but is never read directly here -
  * it is only ever forwarded straight through as `AllocActor`'s own
  * `initData` argument. Stores `lbl_8029F140 * farg0` (truncated to s32)
- * into the new actor's `+0x74` marker record. If the actor has a "linked"
- * node (`+0x0`), the marker's position is that node's own `+0x38/+0x3c/
- * +0x40` position ADDED to the actor's own; otherwise it's just the
- * actor's own `+0x38/+0x3c/+0x40` position directly. Finally marks the
- * marker record's own `+0x60` priority byte and forwards it (plus the
- * computed position and `farg0`, itself unused by fn_800CD290) to
+ * into the new actor's `extraData` (`ActorType13ExtraData::unk0`). If the
+ * actor has a "linked" node (`actor->next`), the marker's position is
+ * that node's own `posX/posY/posZ` position ADDED to the actor's own;
+ * otherwise it's just the actor's own position directly. Finally marks
+ * the marker record's own `priority` byte (0x7F) and forwards it (plus
+ * the computed position and `farg0`, itself unused by fn_800CD290) to
  * fn_800CD290.
  *
  * NonMatching, 10 real byte diffs (5 instructions): retail keeps every
@@ -63,10 +65,10 @@ extern f32 lbl_8029F140;
  * already confirmed elsewhere doesn't reproduce retail's output either.
  */
 void *SpawnActorMarker(s32 arg0, void *arg1, f32 farg0) {
-    u8 *temp = (u8 *) AllocActor(0xD, (s32) arg1, -1);
-    u8 *actor;
-    u8 *node;
-    u8 *marker;
+    Actor *temp = (Actor *) AllocActor(0xD, (s32) arg1, -1);
+    Actor *actor;
+    Actor *node;
+    ActorType13ExtraData *marker;
     f32 vec[3];
 
     if (temp != NULL) {
@@ -78,9 +80,9 @@ void *SpawnActorMarker(s32 arg0, void *arg1, f32 farg0) {
         return NULL;
     }
 
-    node = *(u8 **) actor;
-    marker = *(u8 **) (actor + 0x74);
-    *(s32 *) marker = (s32) (lbl_8029F140 * farg0);
+    node = (Actor *) actor->next;
+    marker = (ActorType13ExtraData *) actor->extraData;
+    marker->unk0 = (s32) (lbl_8029F140 * farg0);
 
     if (node != NULL) {
         register void *a = actor;
@@ -97,13 +99,13 @@ void *SpawnActorMarker(s32 arg0, void *arg1, f32 farg0) {
             psq_st f2, 0x8(dst), 1, 0
         }
     } else {
-        vec[0] = *(f32 *) (actor + 0x38);
-        vec[1] = *(f32 *) (actor + 0x3C);
-        vec[2] = *(f32 *) (actor + 0x40);
+        vec[0] = actor->posX;
+        vec[1] = actor->posY;
+        vec[2] = actor->posZ;
     }
 
-    *(u8 *) (marker + 0x60) = 0x7F;
-    fn_800CD290(arg0, marker + 4, vec, 0x7F, farg0);
+    marker->priority = 0x7F;
+    fn_800CD290(arg0, (u8 *) marker + 4, vec, 0x7F, farg0);
 
     return actor;
 }
