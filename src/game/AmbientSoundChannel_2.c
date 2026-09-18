@@ -4,6 +4,7 @@
 #include "game/fn_800A112C.h"
 #include "game/fn_800CD660.h"
 #include "game/OpenAndReadDvdAudioStream.h"
+#include "game/StopAmbientTrack.h"
 
 /* RESOLVED 2026-09-04: g_ambientSoundChannelState is a real 8-entry array
  * (see include/game/AmbientSoundChannelState.h for the full derivation).
@@ -20,15 +21,7 @@
  * ID this function reads is unconfirmed. */
 extern u8 lbl_801677F8[0xC0];
 
-/* StopAmbientTrack's real, confirmed-via-disasm signature is
- * (s32 channelIndex) - see game/StopAmbientTrack.h (game/LevelStateExit.c has
- * the correctly-typed caller). This call site's own `channel` parameter
- * is already sitting in r3, untouched since function entry, at the
- * point of the call - the real arg arrives "for free" via register
- * reuse, verified raw_bytes_match-identical around this call (the
- * function's own remaining diffs are all elsewhere, a lwzu-addressing
- * residual). Real body not yet ported. */
-extern void StopAmbientTrack(void); /* real body not yet ported */
+/* StopAmbientTrack's real body is not yet ported. */
  /* now landed - see game/OpenAndReadDvdAudioStream.c. Confirmed a DVD stream open+full read into a fresh heap buffer; `desc`'s own first field (here `track+1`, i.e. the descriptor's own byte offset 4) is a filename-format-string pointer */
  /* real body not yet ported - likely registers loaded audio data with the sound engine */
  /* real body not yet ported - likely starts playback */
@@ -45,8 +38,11 @@ extern void StopAmbientTrack(void); /* real body not yet ported */
  * 0) - the boot splash's silence transitioning into the real title-screen
  * ambience.
  *
- * NonMatching, 12/57 raw diffs (down from an m2c-derived, never-verified
- * 13/57 - the dedup-check field was a real bug, not a tie-break: m2c had
+ * NonMatching, 11/57 raw diffs (down from 12 after explicitly forwarding
+ * `channel` to StopAmbientTrack instead of relying on an implicit 0-arg
+ * call - closed one relocation-display artifact; down from an
+ * m2c-derived, never-verified 13/57 before that - the dedup-check field
+ * was a real bug, not a tie-break: m2c had
  * read `track[1]` for both the "already playing this track" compare and
  * the cache-store, but ground-truth disasm shows retail reads/writes
  * `track[0]` (the same trackId field `fn_800CD660(track[0], ...)` already
@@ -81,7 +77,7 @@ s32 MaybePlayAmbientTrack(s32 channel, s32 trackIndex) {
         return -1;
     }
 
-    StopAmbientTrack();
+    StopAmbientTrack(channel);
     chanState->loadedTrackId = track[0];
 
     /* scratch is never passed into OpenAndReadDvdAudioStream or read again, but the free
