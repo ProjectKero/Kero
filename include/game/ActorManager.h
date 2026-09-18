@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 #include "game/CollisionNode.h"
+#include "game/TrackedObj.h"
 
 /* The global actor-manager singleton (`g_actorManager`, allocated once by
  * game/InitActorManager.c and torn down/reset by
@@ -147,21 +148,19 @@ typedef struct ActorManager {
     void *field0x2C[1];
     u8 pad30[0x10]; /* unconfirmed - covers the rest of field0x2C's real
                       * (unknown) length up to the next confirmed field */
-    /* +0x40: pointer to a tracked object - more than just a Vec3 holder
-     * (renamed from trackedVec3Obj, which overclaimed its whole
-     * identity): a Vec3 at +0x78/+0x7C/+0x80 (getter/setter pair
-     * game/GetActorManagerVec3Field.c/game/OpSetActorManagerVec3Field.c)
-     * and an s8 flag byte at +0x24 (game/fn_8013AFCC.c) are both
-     * independently confirmed real fields on it; its still-undecompiled
-     * lifecycle (game/fn_8013B24C.c constructor, game/fn_8013AFD4.c
-     * destructor, game/fn_8013B0A4.c/game/fn_8013A4D4.c setup) hasn't
-     * been decoded enough yet to say what it fundamentally IS.
-     * game/InitActorManager.c stores this SAME field via an `s32` cast
-     * (`fn_8013B24C(...)`'s return) - same "s32 that's really a
-     * pointer" legacy convention documented elsewhere in this project
-     * (e.g. game/DrawChampionTrailMarkerDecal.c's own comment), not a
-     * real type conflict. */
-    void *trackedObj;
+    /* +0x40: pointer to a separate 0xC0-byte heap object (see
+     * game/TrackedObj.h - real name still unconfirmed, working name
+     * only) - more than just a Vec3 holder (renamed from
+     * trackedVec3Obj, which overclaimed its whole identity). Its
+     * destructor (game/fn_8013AFD4.c) is now decoded; the constructor
+     * (game/fn_8013B24C.c) and 2 setup functions (game/fn_8013B0A4.c/
+     * game/fn_8013A4D4.c) are not yet, so the struct's own unconfirmed
+     * fields may still be incomplete. game/InitActorManager.c stores
+     * this SAME field via an `s32` cast (`fn_8013B24C(...)`'s return) -
+     * same "s32 that's really a pointer" legacy convention documented
+     * elsewhere in this project (e.g. game/DrawChampionTrailMarkerDecal.c's
+     * own comment), not a real type conflict. */
+    TrackedObj *trackedObj;
     /* +0x44: the shared, global 4-slot ActorEventRecord pool - "every
      * actor/trigger in the game shares this SAME 4-slot record pool" per
      * include/game/ActorEventRecord.h's own top comment. Confirmed exact

@@ -4008,6 +4008,9 @@ dsp/GenerateDomeConeMesh.c:
 game/sweep/sweep_8013AFCC.c:
 	.text       start:0x8013AFCC end:0x8013AFD4
 
+game/fn_8013AFD4.c:
+	.text       start:0x8013AFD4 end:0x8013B0A4
+
 game/LookupRenderSlotKeyRecordSlow.c:
 	.text       start:0x8013B410 end:0x8013B4D0
 
