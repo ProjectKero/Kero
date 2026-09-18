@@ -17,7 +17,7 @@
  * g_levelData plus stack[-2]/stack[-1] to fn_8009888C. Reached only
  * through g_actorEventOpcodeTable.
  */
-void MaybeForwardLevelDataParams3(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardLevelDataParams3(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
     dest->result = fn_8009888C((s32) g_levelData, stack[-2], stack[-1]);
@@ -28,7 +28,7 @@ void MaybeForwardLevelDataParams3(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Sibling of MaybeForwardLevelDataParams3 above (retail-contiguous,
+ * Sibling of OpForwardLevelDataParams3 above (retail-contiguous,
  * immediately following it): 0-arg variant, forwards only g_levelData
  * to fn_800988C4.
  */
@@ -42,7 +42,7 @@ void MaybeForwardLevelDataParams2(ActorEventRecord *dest, void *stack) {
  * @note Size: 0x6C
  * @note Match: 100%
  *
- * Sibling of MaybeForwardLevelDataParams3/2 above (retail-contiguous,
+ * Sibling of OpForwardLevelDataParams3/2 above (retail-contiguous,
  * last of the trio): forwards argSlots values plus g_levelData into
  * fn_800988F8. `stack[-4]` is resolved through ResolveRelOffsetEntry
  * against dest->ownerPtr; `stack[-2]`'s float gets scaled by a

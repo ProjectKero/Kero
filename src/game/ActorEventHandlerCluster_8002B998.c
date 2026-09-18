@@ -49,7 +49,7 @@ void OpForwardActorInitValue18(ActorEventRecord *unused, void *ctx) {
  * its return in dest->result. Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardThreeValuesResult1(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardThreeValuesResult1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = fn_8004E184(stack[-3], stack[-2], stack[-1]);
 }
@@ -122,7 +122,7 @@ void OpForwardActorInitValue20(ActorEventRecord *unused, void *ctx) {
  * field into fn_800438AC, storing its return in dest->result. Reached
  * only through g_actorEventOpcodeTable.
  */
-void MaybeForwardSpawnParamsWithChannels(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardSpawnParamsWithChannels(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = fn_800438AC(stack[-6], stack[-5], stack[-4],
         *(u16 *) ((u8 *) (void *) stack[-3] + 0x14),

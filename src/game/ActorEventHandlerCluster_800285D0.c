@@ -14,7 +14,7 @@
  * game/SpawnActorFromList.c), passing g_actorManager itself as the
  * 3rd arg; stores the returned actor pointer into dest->result.
  */
-void MaybeForwardSpawnActorFromPool(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardSpawnActorFromPool(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
     dest->result = GetBoundsCheckedTableEntry((s32) g_actorManager->spawnRecordTable, stack[-1], g_actorManager);

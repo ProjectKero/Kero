@@ -200,7 +200,7 @@ typedef struct ActorManager {
      * in game/InitActorManager.c, released via ZeroSubObjectField4 in
      * game/MaybeResetActorManager.c. Forwarded to the shared spawn helper
      * GetBoundsCheckedTableEntry by game/fn_800A62B4.c and the
-     * MaybeForwardSpawnActorFromPool actor-event opcode handler. */
+     * OpForwardSpawnActorFromPool actor-event opcode handler. */
     void *spawnRecordTable;
     /* +0x5C: the shared stream buffer - AllocStreamBuffer() in
      * game/InitActorManager.c (no release counterpart found in

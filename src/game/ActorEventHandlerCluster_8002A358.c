@@ -68,7 +68,7 @@ void OpForwardActorInitValue5(ActorEventRecord *unused, void *ctx) {
  * sits address-adjacent to the unlock-flag cluster
  * (game/ApplyUnlockMask.c, game/SetUnlockRecordFlag3.c).
  */
-void MaybeForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
+void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
     extern u8 lbl_8029C156;
 
     dest->result = lbl_8029C156;
@@ -351,7 +351,7 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *stack) {
  * (retail-contiguous, immediately following it) - together they look
  * like plain vs. seeded-order variants of starting a new game.
  */
-void MaybeForwardStartNewGameSetup(ActorEventRecord *dest, void *stack) {
+void OpForwardStartNewGameSetup(ActorEventRecord *dest, void *stack) {
 
     dest->result = StartNewGameSetup();
 }
@@ -361,7 +361,7 @@ void MaybeForwardStartNewGameSetup(ActorEventRecord *dest, void *stack) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Sibling of MaybeForwardStartNewGameSetup above (retail-contiguous,
+ * Sibling of OpForwardStartNewGameSetup above (retail-contiguous,
  * immediately preceding it): calls SeedNewGameRandomOrder first, then
  * StartNewGameSetup, storing its return value into dest->result.
  */
