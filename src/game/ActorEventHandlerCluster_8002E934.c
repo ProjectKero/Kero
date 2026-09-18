@@ -162,7 +162,7 @@ void OpForwardTwoValues1(ActorEventRecord *dest, void *stackRaw) {
  * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
  * param) is never touched. Builds a 3-float array {stack[-2],
  * lbl_8029CFE0 (0.0f), stack[-1]} (likely an X/0/Z ground position) and
- * forwards it to MaybeSetSlotVec3Field((void *) stack[-4], values,
+ * forwards it to MaybeSetSlotVec3Field((Actor *) stack[-4], values,
  * stack[-3]).
  */
 void OpForwardSlotGroundPosition(ActorEventRecord *dest, void *stackRaw) {
@@ -173,7 +173,7 @@ void OpForwardSlotGroundPosition(ActorEventRecord *dest, void *stackRaw) {
     values[1] = lbl_8029CFE0;
     values[2] = *(f32 *) &stack[-1];
 
-    MaybeSetSlotVec3Field((void *) stack[-4], values, stack[-3]);
+    MaybeSetSlotVec3Field((Actor *) stack[-4], values, stack[-3]);
 }
 
 /**

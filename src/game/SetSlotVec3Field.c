@@ -8,6 +8,7 @@ extern const f32 kSpawnChildTimerZero;
 /**
  * @note Address: 0x8008DD60
  * @note Size: 0x54
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm. `ctx` is a real `Actor *` (game/
  * Actor.h) - reaches into its own extra-data buffer and copies 3 floats
@@ -24,8 +25,8 @@ extern const f32 kSpawnChildTimerZero;
  * Real extra-data field names and which slot means "position" vs
  * "scale"/"rotation" unconfirmed.
  */
-void MaybeSetSlotVec3Field(void *ctx, void *values, s32 mode) {
-    u8 *dst = ((Actor *) ctx)->extraData;
+void MaybeSetSlotVec3Field(Actor *ctx, void *values, s32 mode) {
+    u8 *dst = ctx->extraData;
     f32 *src = (f32 *) values;
 
     switch (mode) {
