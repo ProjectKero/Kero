@@ -1509,14 +1509,8 @@ game/TryClaimFlaggedSlot.c:
 game/fn_80092000.c:
 	.text       start:0x80092000 end:0x80092EF0
 
-game/LevelStateUpdateStrokePlay.c:
-	.text       start:0x80093D60 end:0x800943F0
-
-game/LevelStateExitStrokePlay.c:
-	.text       start:0x800943F0 end:0x800945BC
-
-game/LevelStateStrokePlay.c:
-	.text       start:0x800945BC end:0x80094AD0
+game/StrokePlayLevelState.c:
+	.text       start:0x80093D60 end:0x80094AD0
 
 game/StateByte8029C142Cluster.c:
 	.text       start:0x80094BD0 end:0x80094BFC
