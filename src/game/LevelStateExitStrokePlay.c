@@ -65,27 +65,20 @@ extern s32 lbl_8029C068;
  * init never setting a course-based background color either, see
  * game/LevelStateStrokePlay.c's own top comment).
  *
- * UPDATED 2026-09-10: first raw_bytes_match diff run (this file was never
- * checked before). Fixed 2 real structural gaps: (1) the fallback rank/
- * time loop's inner search used a manual `for(;;){ if(match) break;
- * remaining--; if(remaining==0) break; }` double-break shape instead of a
- * plain `for (remaining = ctx[0xC]; remaining > 0; remaining--)` - the
- * plain form is what MWCC's -O4 recognizes as a fixed-trip-count loop and
- * compiles to `mtctr`/`bdnz` (matching retail) instead of a manual
- * decrement-and-compare; (2) `rankOut`/`timeOut` were computed fresh from
- * the global `g_levelTransitionParams` after the position-copy loop
- * already finished, causing a redundant 2nd `lis`/`addi` address
- * materialization - introduced a shared `base` local (assigned once,
- * reused by both `dst` for the position loop and `rankOut`/`timeOut` for
- * the fallback loop) so MWCC keeps one register live across both loops,
- * matching retail's real register reuse. raw_bytes_match: went from
- * undiffed to 90 real diffs, 32 -> 29 disasm-line mismatches (123 -> 119
- * instructions - retail is 123). NonMatching, residual is register-number
- * swaps throughout (which of r3/r4/r5/r6 holds `count`/`rankOut`/
- * `timeOut`) plus one redundant GPR shadow-copy of `remaining` that
- * MWCC's mtctr conversion doesn't fully eliminate even though the
- * variable is otherwise dead after the loop - not chased further this
- * pass (tried alternate loop/pointer shapes, none closed it further).
+ * NonMatching, 94.42% fuzzy (29/119 instruction mismatches, retail is
+ * 123 instructions). The fallback rank/time loop's inner search uses a
+ * plain `for (remaining = ctx[0xC]; remaining > 0; remaining--)` -
+ * what MWCC's -O4 recognizes as a fixed-trip-count loop and compiles to
+ * `mtctr`/`bdnz` (matching retail) instead of a manual decrement-and-
+ * compare. A shared `base` local (assigned once, reused by both `dst`
+ * for the position loop and `rankOut`/`timeOut` for the fallback loop)
+ * keeps one register live across both loops, matching retail's real
+ * register reuse instead of a redundant 2nd address materialization.
+ * Residual is register-number swaps throughout (which of r3/r4/r5/r6
+ * holds `count`/`rankOut`/`timeOut`) plus one redundant GPR shadow-copy
+ * of `remaining` that MWCC's mtctr conversion doesn't fully eliminate
+ * even though the variable is otherwise dead after the loop - tried
+ * alternate loop/pointer shapes, none closed it further.
  */
 void ExitLevelStateStrokePlay(void) {
     u8 *ctx = (u8 *) g_levelData;
