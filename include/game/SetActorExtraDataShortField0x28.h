@@ -2,6 +2,7 @@
 #define _GAME_SETACTOREXTRADATASHORTFIELD0X28
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
 /* value is s32-wide here, not s16: the real body (game/
  * SetActorExtraDataShortField0x28.c) only ever STORES this into a
@@ -12,6 +13,6 @@
  * forwards a raw un-narrowed argSlot word) use this header directly.
  * Verified 100% fuzzy-matched on both this function and its caller
  * after this change. */
-void MaybeSetActorExtraDataShortField0x28(void *actor, s32 value);
+void MaybeSetActorExtraDataShortField0x28(Actor *actor, s32 value);
 
 #endif

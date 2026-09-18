@@ -87,7 +87,7 @@ void OpForwardIndexToHelper(ActorEventRecord *owner, void *stack) {
  */
 void OpForwardTwoValues14(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MaybeSetActorExtraDataIntField0x74((void *) stack[-2], stack[-1]);
+    MaybeSetActorExtraDataIntField0x74((Actor *) stack[-2], stack[-1]);
 }
 
 /**

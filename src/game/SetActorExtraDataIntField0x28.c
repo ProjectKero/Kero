@@ -12,7 +12,7 @@
  * Confirmed caller is OpForwardTwoValues26 (game/ForwardTwoValues26.c),
  * reached only through g_actorEventOpcodeTable.
  */
-void MaybeSetActorExtraDataIntField0x28(void *actor, s32 value) {
-    void *extraData = ((Actor *) actor)->extraData;
+void MaybeSetActorExtraDataIntField0x28(Actor *actor, s32 value) {
+    void *extraData = actor->extraData;
     *(s32 *) ((u8 *) extraData + 0x28) = value;
 }

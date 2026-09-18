@@ -268,7 +268,7 @@ void OpForwardValueToDestField0x10_2(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTwoValues2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MaybeSetActorExtraDataShortField0x28((void *) stack[-2], stack[-1]);
+    MaybeSetActorExtraDataShortField0x28((Actor *) stack[-2], stack[-1]);
 }
 
 /**
@@ -430,7 +430,7 @@ void OpApplyActorFlagAndSetExtraDataShortField0x1C(ActorEventRecord *record, voi
  */
 void OpForwardTwoValues26(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MaybeSetActorExtraDataIntField0x28((void *) stack[-2], stack[-1]);
+    MaybeSetActorExtraDataIntField0x28((Actor *) stack[-2], stack[-1]);
 }
 
 /**

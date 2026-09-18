@@ -214,7 +214,7 @@ s32 fn_80035650(void *tick, void *actor) {
                 MaybeAppendActorHistoryEntry(temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x74), 3, 0.1f);
                 MaybeAppendActorHistoryEntry(temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x72), 3, 0.2f);
                 MaybeAppendActorHistoryEntry(temp_r31_2, M2C_FIELD(temp_r30, u16 *, 0x6C), 3, 0.0f);
-                MaybeSetActorExtraDataShortField0x28(temp_r31_2, 1);
+                MaybeSetActorExtraDataShortField0x28((Actor *) temp_r31_2, 1);
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 2U;
                 M2C_FIELD(temp_r30, u8 *, 2) = 0U;
                 fn_80134C74((s32) g_actorManager->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, 2);
@@ -351,7 +351,7 @@ s32 fn_80035650(void *tick, void *actor) {
             MaybeAppendActorHistoryEntry(temp_r28, M2C_FIELD(temp_r30, u16 *, 0x70), 3, 0.0f);
             M2C_FIELD(temp_r31_4, void (**)(void *), 0xC8) = fn_80036C98;
             M2C_FIELD(temp_r31_4, void **, 0xCC) = actor;
-            MaybeSetActorExtraDataShortField0x28(temp_r28, 1);
+            MaybeSetActorExtraDataShortField0x28((Actor *) temp_r28, 1);
             break;
         case 13:
             temp_r31_5 = M2C_FIELD(g_levelData, void **, 0x294);
