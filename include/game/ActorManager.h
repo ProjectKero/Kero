@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
+#include "game/CollisionNode.h"
 
 /* The global actor-manager singleton (`g_actorManager`, allocated once by
  * game/InitActorManager.c and torn down/reset by
@@ -80,16 +81,20 @@ typedef struct ActorManager {
      * poolNodeListHead, actor) call site (e.g.
      * game/AllocRenderSlotFromKey.c). */
     void *poolNodeListHead;
-    /* +0x14: a SECOND CollisionNode list head, DISTINCT from field0x18
-     * below - game/fn_800B0384.c (landed 2026-09-17) walks it exactly like
-     * field0x18 (same `next`@0x4 chain, same CollisionNode-shaped per-node
-     * fields) once field0x18's own list is exhausted. An earlier pass had
-     * mistyped this as a plain `s32 field0x14` (its only other real use,
+    /* +0x14: head of a THIRD, DISTINCT `CollisionNode *` linked list (own
+     * `next`/`flags`/`shapeIndex`/`extentMin`/`extentMax`/`pos` fields all
+     * confirmed via full instruction cross-check), separate from field0x18
+     * below - walked by both game/fn_800B0384.c (landed 2026-09-17, once
+     * field0x18's own list is exhausted) and game/fn_800AFFB4.c (a
+     * point-vs-footprint/height-band classifier). An earlier pass had
+     * mistyped this as a plain `s32 field0x14`; its only other real use,
      * game/fn_800AD458.c's own per-course/state loader, just zeroes it
-     * alongside field0x18/spawnQueueBHead/spawnQueueAHead at load time, so
-     * the scalar-vs-pointer distinction never showed up there) - retyped
-     * to `void *` now that a real reader confirms it. */
-    void *field0x14;
+     * alongside field0x18/spawnQueueBHead/spawnQueueAHead at load time
+     * (harmless for a null pointer either way), so the scalar-vs-pointer
+     * distinction never showed up there. Real purpose of the node LIST
+     * itself (who links onto it) still unconfirmed - only the shape of
+     * its own nodes is. */
+    CollisionNode *field0x14;
     /* +0x18: head of a second, DISTINCT linked list (own node fields:
      * +0x4 next, +0x24/+0x3C both f32) - see game/ScanMaxActorHeight.c/
      * game/fn_800B0384.c, both real readers (fn_800B0384.c treats it as a

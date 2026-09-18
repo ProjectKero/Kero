@@ -1894,6 +1894,9 @@ game/GetConfigFields0x38To0x64.c:
 game/fn_800AFC50.c:
 	.text       start:0x800AFC50 end:0x800AFFB4
 
+game/fn_800AFFB4.c:
+	.text       start:0x800AFFB4 end:0x800B0384
+
 game/fn_800B0384.c:
 	.text       start:0x800B0384 end:0x800B0888
 
