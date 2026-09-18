@@ -124,10 +124,8 @@ extern f32 lbl_8029C91C;
  * registers at both call sites, per this cluster's own recurring
  * gotcha).
  *
- * UPDATED 2026-09-10: found+fixed 4 real bugs via a full elfutil.py rawdiff
- * audit (raw_bytes_match word-diffs 222 -> 167; fuzzy_match_percent
- * 67.3% -> 82.7%; compiled size 936 (byte-exact but wrong content) -> 924,
- * 12 bytes short of retail's real 936):
+ * NonMatching, 83.10% fuzzy. 4 real bugs found via a full elfutil.py
+ * rawdiff audit:
  * 1) The pad-mask accumulation loop OR'd `->trg` (offset 0x8) - retail's
  *    disasm reads offset 0x4 (`->held`) instead. Unlike the structurally
  *    identical loop in game/AdvanceChampionTurn.c (confirmed via THAT file's own
