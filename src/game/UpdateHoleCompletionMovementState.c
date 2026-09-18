@@ -159,8 +159,8 @@ extern void fn_8012CEC0(void *a, void *b, void *pos, u8 *row);
  * fn_80134D70 call sites above. Fixed. */
 #include "game/InitRumbleChannelPattern.h"
 extern s32 fn_8003E43C(void *a, void *b);
-extern void fn_80018320(void *arg0, void *arg1, f32 farg0); /* sibling in this same 0x80014928-0x80019 span, not among this pass's 4 assigned targets */
 #include "game/fn_80011BA8.h"
+#include "game/fn_80018320.h"
 #include "game/AddPlayerSlotCounterDelta.h"
 #include "game/fn_800063B4.h"
 #include "game/fn_8003E3D4.h"

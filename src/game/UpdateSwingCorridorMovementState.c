@@ -21,6 +21,7 @@
 #include "game/ComputeNormalizedDelta.h"
 #include "game/FindNearestNodeAndCacheResult.h"
 #include "game/TestVerticalProbeVsCollisionNode.h"
+#include "game/fn_80018320.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -91,7 +92,6 @@ extern s32 fn_80040FEC(void *node, void *arg1, s32 zero, f32 y);
 extern s32 FindNearestNodeAndStoreResult(void *tree, void *pos, f32 *out);
 extern s32 fn_8003E43C(void *a, void *b);
 extern void fn_800128F8(void *arg0, void *arg1);
-extern void fn_80018320(void *arg0, void *arg1, f32 farg0); /* sibling in this same 0x80014928-0x80019 span, not among this pass's 4 assigned targets */
 
 /**
  * @note Address: 0x800191D4

@@ -16,6 +16,7 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/InitRumbleChannelPattern.h"
 #include "game/UpdateSwingRotationMovementState.h"
+#include "game/fn_80018320.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
