@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
 /**
  * @note Address: 0x8007D300
@@ -28,7 +29,7 @@
  * already-tried conclusion).
  */
 void SetActorExtraDataByteField0x23AndMaybeSubState(void *actor, s32 value) {
-    void *extraData = *(void **) ((u8 *) actor + 0x74);
+    void *extraData = ((Actor *) actor)->extraData;
 
     *(u8 *) ((u8 *) extraData + 0x23) = (u8) value;
     if (value != 1) {

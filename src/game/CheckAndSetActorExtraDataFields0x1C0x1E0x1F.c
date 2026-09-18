@@ -1,18 +1,18 @@
 #include <dolphin/types.h>
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
+#include "game/Actor.h"
 
 /**
  * @note Address: 0x8006279C
  * @note Size: 0x14
  * @note Match: 100%
  *
- * Returns whether the actor's own extra-data buffer
- * (*(void**)((u8*)actor+0x74)) +0x1E byte counter (the same field
- * game/ActorCounterByte0x1E_1.c/_2.c decrement/increment,
+ * Returns whether the actor's own extra-data buffer +0x1E byte counter
+ * (the same field game/ActorCounterByte0x1E_1.c/_2.c decrement/increment,
  * game/ResetActorCounterByte0x1E_1.c/_2.c reset to 1) is currently 0.
  */
 BOOL IsActorCounterByte0x1EZero(void *actor) {
-    void *extraData = *(void **) ((u8 *) actor + 0x74);
+    void *extraData = ((Actor *) actor)->extraData;
     return *(u8 *) ((u8 *) extraData + 0x1E) == 0;
 }
 
@@ -26,13 +26,14 @@ BOOL IsActorCounterByte0x1EZero(void *actor) {
  * game/ActorEventHandlerCluster_8002DC24.c's OpForwardTwoValues31.
  */
 void MaybeSetActorExtraDataShortField0x1C(void *actor, s32 value) {
-    void *extraData = *(void **) ((u8 *) actor + 0x74);
+    void *extraData = ((Actor *) actor)->extraData;
     *(s16 *) ((u8 *) extraData + 0x1C) = value;
 }
 
 /**
  * @note Address: 0x800627BC
  * @note Size: 0x48
+ * @note Match: 100%
  *
  * Reached through game/ActorEventHandlerCluster_8002DC24.c's OpForwardIntEvent3. If a
  * 2-bit sub-field of the actor's own extra-data +0x1F byte (the same
@@ -41,18 +42,19 @@ void MaybeSetActorExtraDataShortField0x1C(void *actor, s32 value) {
  * bits inside that 7-bit `field`) is not already fully set (!= 0x30):
  * resets the extra-data +0x1E byte counter to 0, sets its own +0x2C
  * float to a shared default constant, and updates the actor's own
- * +0x10 flags word with the exact same clear-mask
- * (0xDFFFFFBF, clearing bits 0x20000000/0x40) game/CreateFadeTask.c is
- * confirmed to use, then sets bit 4. True 100%.
+ * flags word with the exact same clear-mask (0xDFFFFFBF, clearing bits
+ * 0x20000000/0x40) game/CreateFadeTask.c is confirmed to use, then sets
+ * bit 4.
  */
 void MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(void *actor) {
     extern const f32 kExtraDataField0x2CZero;
-    void *extraData = *(void **) ((u8 *) actor + 0x74);
+    Actor *a = (Actor *) actor;
+    void *extraData = a->extraData;
 
     if (((*(u8 *) ((u8 *) extraData + 0x1F) >> 1) & 0x30) != 0x30) {
         *(s8 *) ((u8 *) extraData + 0x1E) = 0;
         *(f32 *) ((u8 *) extraData + 0x2C) = kExtraDataField0x2CZero;
-        *(s32 *) ((u8 *) actor + 0x10) &= 0xDFFFFFBF;
-        *(s32 *) ((u8 *) actor + 0x10) |= 4;
+        a->flags &= 0xDFFFFFBF;
+        a->flags |= 4;
     }
 }
