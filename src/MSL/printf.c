@@ -11,44 +11,12 @@
 #define _var_arg_typeof(e) 0
 #endif
 
-// float2str/round_decimal/double2hex (formerly their own file, MSL/
-// float2str.c - deleted), long2str/longlong2str (formerly MSL/printf_2.c),
-// and parse_format (formerly MSL/parse_format.c) all live in this ONE TU
-// now, matching the real single-TU structure confirmed against 3
-// independent reference decomps (pikmin2, tww, smstrikers-decomp) - every
-// one of them keeps this whole function family `static` in one printf.c
-// with a single copy of print_format, and NONE of them share it via a
-// header. Kero's own real link order differs from every reference
-// project (0x800FA070-0x800FB540 double2hex..vprintf, 0x800FB540-
-// 0x800FBA3C longlong2str/long2str, 0x800FBA3C-0x800FBF40 parse_format -
-// all address-contiguous, confirmed via config/GKREB2/splits.txt), which
-// is why this project had these 3 pieces artificially split into
-// separate Kero-side files for a while, each needing its own duplicate
-// local copy of print_format just to compile independently. Function
-// order below matches that real link order (which also matches TRUE
-// retail source order for the printf.c-native functions - confirmed
-// against pikmin2's own printf.c line order 508/641/699/925/1197/1206/
-// 1222/1240 for double2hex/round_decimal/float2str/__pformatter/
-// __FileWrite/__StringWrite/printf/vprintf - though pikmin2's own SOURCE
-// order for long2str/longlong2str/parse_format differs from Kero's real
-// LINKED order, this file follows Kero's own confirmed link order for
-// those three since that's ground truth for this specific binary).
-// `sprintf` (real address 0x800F9F90, the actual FIRST function in this
-// whole range) was split back out into its own MSL/sprintf.c - it still
-// carries a real unclosed register-allocation residual (see that file's
-// own comment), and keeping it isolated lets every OTHER function here
-// ship its own independently-verified src/ bytes as Matching instead of
-// falling back to retail obj/ passthrough for the whole TU.
-
 typedef struct {
     char* CharStr;
     unsigned long MaxCharCount;
     unsigned long CharsWritten;
 } __OutStrCtrl;
 
-/* real SDK types, verbatim (cross-checked against pikmin2/tww/
- * smstrikers-decomp's own identical layout) - now a single shared copy
- * for this whole TU, matching every reference decomp. */
 enum justification_options { left_justification, right_justification, zero_fill };
 enum sign_options { only_minus, sign_always, space_holder };
 enum argument_options {
@@ -78,8 +46,8 @@ static char* longlong2str(s64 num, char* pBuf, print_format fmt);
 /* real declaration: <stdlib.h> (size_t return, not int - see that header's
  * own comment on wcstombs) */
 
-#include "MSL/pformatter.h"
-
+int __pformatter(void* (*WriteProc)(void*, const char*, size_t), void* WriteProcArg, const char* format_str, va_list arg);
+void* __StringWrite(void* pCtrl, const char* pBuffer, size_t char_num);
 void* __FileWrite(void* pFile, const char* pBuffer, size_t char_num);
 
 /**
@@ -1282,4 +1250,32 @@ static const char* parse_format(const char* format_string, va_list* arg, print_f
 
     *format = f;
     return ((const char*) s + 1);
+}
+
+/**
+ * @note Address: 0x800F9F90
+ * @note Size: 0xE0
+ * @note Match: 100%
+ */
+int sprintf(const char* s, const char* format, ...)
+{
+    int end;
+    va_list args;
+    __OutStrCtrl osc;
+    unsigned long n = -1;
+
+    va_start(args, format);
+
+    osc.CharStr = (char*) s;
+    osc.MaxCharCount = n;
+    osc.CharsWritten = 0;
+
+    end = __pformatter(&__StringWrite, &osc, format, args);
+
+    if (s) {
+        char* p = (char*) s;
+        p[(end < n) ? end : n - 1] = 0;
+    }
+
+    return end;
 }

@@ -3156,11 +3156,8 @@ MSL/mem_funcs.c:
 MSL/misc_io.c:
 	.text       start:0x800F9F80 end:0x800F9F90
 
-MSL/sprintf.c:
-	.text       start:0x800F9F90 end:0x800FA070
-
 MSL/printf.c:
-	.text       start:0x800FA070 end:0x800FBF40
+	.text       start:0x800F9F90 end:0x800FBF40
 	.data       start:0x8025AA00 end:0x8025AC2C
 
 MSL/qsort.c:

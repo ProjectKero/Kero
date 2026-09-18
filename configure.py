@@ -2007,7 +2007,6 @@ config.libs = [
             Object(Matching, "MSL/modf.c"),
             Object(Matching, "MSL/qsort.c"),
             Object(Matching, "MSL/string.c"),
-            Object(NonMatching, "MSL/sprintf.c"),  # split out of MSL/printf.c 2026-09-18 so the rest of that file (11 other functions, all independently verified) can ship as real Matching src/ instead of retail obj/ passthrough - real address 0x800F9F90, the very FIRST function in this whole printf/parse_format range's link order. Real, pre-existing register-allocation tie-break (one extra callee-saved register vs retail, r25-r31 vs r26-r31) - logic confirmed correct via disasm, not yet closed; see the file's own doc comment for what's been tried.
             Object(Matching, "MSL/printf.c"),
             Object(Matching, "MSL/uart_console_io.c"),
             Object(Matching, "MSL/wchar_io.c"),
