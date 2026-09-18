@@ -59,7 +59,7 @@ typedef struct {
  * unconditionally, even when `link` is NULL), fn_8012C428(link) if
  * `link` is non-NULL, finishing with SwitchAnimChannel(actor, 0).
  */
-void *AllocRenderSlotFromKey(void *a, s32 key) {
+Actor *AllocRenderSlotFromKey(void *a, s32 key) {
     ActorManager *mgr = g_actorManager;
     void *link;
     Actor *actor;

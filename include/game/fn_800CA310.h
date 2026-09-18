@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "dolphin/vec.h"
+#include "game/fn_800C99F0.h"
 
 /*
  * Real signature confirmed via full ground-truth disasm (0x800CA310-
@@ -19,6 +20,6 @@
  * fn_800C99F0.h), or NULL if no candidate's ray/segment intersects its
  * plane within range and inside its shape.
  */
-void *fn_800CA310(void *node, Vec *ptA, Vec *delta, Vec *outHit);
+GroundProbePlaneRecord *fn_800CA310(void *node, Vec *ptA, Vec *delta, Vec *outHit);
 
 #endif

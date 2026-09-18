@@ -70,7 +70,7 @@ void MaybeSetSlotVec3Field(Actor *ctx, void *values, s32 mode) {
  * g_actorEventOpcodeTable dispatch table) as a 1-arg getter whose return
  * value becomes dest->result.
  */
-void *MaybeSpawnLinkedChildActor(Actor *parent) {
+Actor *MaybeSpawnLinkedChildActor(Actor *parent) {
     Actor *child;
     void *sub;
     void *parentSub;

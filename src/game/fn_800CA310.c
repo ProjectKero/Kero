@@ -136,7 +136,7 @@ static f32 *GetVertexPos(u8 *vertexTable, u8 idx) {
  * struct/algorithm/control-flow shape right first, per this project's
  * own standing rule.
  */
-void *fn_800CA310(void *node, Vec *ptA, Vec *delta, Vec *outHit) {
+GroundProbePlaneRecord *fn_800CA310(void *node, Vec *ptA, Vec *delta, Vec *outHit) {
     u8 *self = (u8 *) node;
     u8 *vertexTable = *(u8 **) (self + 0x2d4);
     u8 *recA;

@@ -64,7 +64,7 @@ extern f32 lbl_8029F140;
  * without moving the PS-add off asm entirely, which this project has
  * already confirmed elsewhere doesn't reproduce retail's output either.
  */
-void *SpawnActorMarker(s32 arg0, void *arg1, f32 farg0) {
+Actor *SpawnActorMarker(s32 arg0, void *arg1, f32 farg0) {
     Actor *temp = AllocActor(0xD, (s32) arg1, -1);
     Actor *actor;
     Actor *node;

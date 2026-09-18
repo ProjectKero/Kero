@@ -53,7 +53,7 @@ extern u8 lbl_802985C0[0x2180];  /* 4 StreamBuffer slots (0x860 each) - see game
  * 0x110) described above, none touching the DVDOpen call site.
  * Real logic 100% confirmed correct, not chased further.
  */
-void *OpenDvdAudioStream(void *desc) {
+StreamBuffer *OpenDvdAudioStream(void *desc) {
 
     char filename[0x100];
     StreamBuffer *slot;

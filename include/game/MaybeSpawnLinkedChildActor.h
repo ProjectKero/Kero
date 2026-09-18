@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void *MaybeSpawnLinkedChildActor(Actor *parent);
+Actor *MaybeSpawnLinkedChildActor(Actor *parent);
 
 #endif
