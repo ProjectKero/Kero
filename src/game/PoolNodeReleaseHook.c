@@ -8,6 +8,7 @@
 #include "game/ResetVariableArrayAndSecondaryBuffer.h"
 #include "game/Actor.h"
 #include "game/RenderSlotExtraData.h"
+#include "game/ActorType8ExtraData.h"
 
 /**
  * @note Address: 0x800B1C58
@@ -126,11 +127,12 @@ void PoolNodeReleaseHook(u8 *node) {
         break;
     }
     case 8: {
-        u8 *sub = (u8 *) actor->extraData;
+        ActorType8ExtraData *sub = (ActorType8ExtraData *) actor->extraData;
+        u32 kind = sub->kind;
 
-        if (*(u8 *) (sub + 4) == 0x12 || *(u8 *) (sub + 4) == 0x13) {
-            if (*(void **) (sub + 0x1C) != NULL) {
-                GameHeapFree(*(void **) (sub + 0x1C));
+        if (kind == 0x12 || kind == 0x13) {
+            if (sub->subBuffer != NULL) {
+                GameHeapFree(sub->subBuffer);
             }
         }
         break;
