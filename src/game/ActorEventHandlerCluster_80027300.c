@@ -235,8 +235,7 @@ void OpUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *stack) {
  * @note Size: 0x50
  * @note Match: 100%
  *
- * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
- * param) is never touched. Indexes g_levelData's per-player record
+ * Indexes g_levelData's per-player record
  * array (its own `+0xE` byte selects the player, `+0x14` sub-offset)
  * and stores `stack[-1]` into that player's own `+0x70` byte - unless
  * g_levelData's "mode" (its own `+0x29C` field, or -1 if bit

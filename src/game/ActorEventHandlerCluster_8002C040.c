@@ -372,8 +372,7 @@ void OpForwardConditionalCall4(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
- * param) is never touched. Sets or clears bit 0x400 of g_levelData's
+ * Sets or clears bit 0x400 of g_levelData's
  * own `+4` flags word, based on whether `stack[-1]` is non-zero.
  */
 void OpToggleGameSystemFlag0x400(ActorEventRecord *dest, void *stackRaw) {
@@ -1508,8 +1507,7 @@ void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack) 
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
- * param) is never touched. `stack[-2]`'s own `+0x68` is a flat pointer
+ * `stack[-2]`'s own `+0x68` is a flat pointer
  * array (same "channels" shape as game/ActorEventHandlerCluster_8002772C.c, though
  * this handler never broadcasts - only ever installs into a single
  * indexed slot); `stack[-1]` selects which entry. Installs

@@ -289,8 +289,7 @@ void OpGetActorExtraDataField2(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x44
  * @note Match: 100%
  *
- * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
- * param) is never touched. `stack[-2]` is an "actor" pointer; NULL
+ * `stack[-2]` is an "actor" pointer; NULL
  * checks its own `+0x74` extra-data pointer (same buffer
  * game/AllocExtraBuffer.c manages, returns immediately if NULL, unlike
  * the unchecked setters in the other SetActorExtraData*.c files),

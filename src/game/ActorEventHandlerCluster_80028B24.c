@@ -400,8 +400,7 @@ void OpSetActorExtraDataRotationMatrix3x3Fields(ActorEventRecord *record, void *
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
- * param) is never touched. Writes `stack[-1]` into `stack[-2]`'s own
+ * Writes `stack[-1]` into `stack[-2]`'s own
  * `+0x74` extra-data buffer (same buffer game/AllocExtraBuffer.c
  * manages) at `+0xC`, resets its `+8` field to 0.0f, and clears bit
  * 0x2000 of its `+6` u16 flags word.

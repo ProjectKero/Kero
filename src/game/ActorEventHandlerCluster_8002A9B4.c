@@ -151,8 +151,7 @@ void OpIncrementSoundCategoryCounter(ActorEventRecord *record, void *stack) {
  * @note Size: 0x38
  * @note Match: 100%
  *
- * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
- * param) is never touched. Indexes g_levelData's per-player record
+ * Indexes g_levelData's per-player record
  * array (`stack[-1]` selects the player). If that player's own `+0x8B`
  * byte is 0, writes `dest->result = 0`; otherwise adds that same byte
  * as a raw pointer offset from the player record (real retail

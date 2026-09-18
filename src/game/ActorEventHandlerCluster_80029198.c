@@ -187,8 +187,7 @@ void OpRotateAndSetActorExtraDataOrientationFields(ActorEventRecord *record, voi
  * @note Match: 87.5% (25/0x70 bytes, register-allocation tie-break;
  * logic/size confirmed correct)
  *
- * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
- * param) is never touched. `stack[-5]`'s own `+0x0` pointer ("source")
+ * `dest` is never read. `stack[-5]`'s own `+0x0` pointer ("source")
  * supplies a position: its own `+0x38/+0x3C/+0x40` fields are copied
  * both raw (as s32) and reinterpreted as floats into `stack[-5]`'s own
  * `+0x74` extra-data buffer (same buffer game/AllocExtraBuffer.c
