@@ -28,7 +28,7 @@
  * pointer-arithmetic forms tried, all either reproduced this exact
  * tie or diverged further) - not chased further.
  */
-void OpStringEquals(ActorEventRecord *dest) {
+void OpStringEquals(ActorEventRecord *dest, void *stack) {
     u8 *owner = (u8 *) dest->ownerPtr;
     u8 *table = *(u8 **) (owner + 8);
     s32 idxTop = dest->argSlots[dest->argSlotIndex];
@@ -55,7 +55,7 @@ void OpStringEquals(ActorEventRecord *dest) {
  * result" opcode, likely used right after a preceding opcode (from
  * either table) wrote a value into `result`.
  */
-void OpPushResult(ActorEventRecord *dest) {
+void OpPushResult(ActorEventRecord *dest, void *stack) {
     dest->argSlotIndex += 1;
     dest->argSlots[dest->argSlotIndex] = dest->result;
 }

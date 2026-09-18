@@ -14,6 +14,6 @@
  * game/ForwardSetActorFlagsAndField0x18.c's flags1 OR. True 100%.
  * Graduated out of the sweep pile.
  */
-void OpSetActorEventFlag0x80(ActorEventRecord *dest) {
+void OpSetActorEventFlag0x80(ActorEventRecord *dest, void *stack) {
     dest->flags1 |= 0x80;
 }

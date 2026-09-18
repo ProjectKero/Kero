@@ -14,6 +14,6 @@
  * Real purpose of a handler backing up its own dispatcher cursor is
  * unconfirmed. True 100%. Graduated out of the sweep pile.
  */
-void OpDecrementActorEventArgSlotIndex(ActorEventRecord *dest) {
+void OpDecrementActorEventArgSlotIndex(ActorEventRecord *dest, void *stack) {
     dest->argSlotIndex -= 1;
 }

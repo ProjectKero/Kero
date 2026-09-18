@@ -26,7 +26,7 @@
  * shorter) shared-base-register form - a genuine MWCC scheduling
  * tie-break, not a missing-logic gap.
  */
-void OpShiftRightArithmetic(ActorEventRecord *dest) {
+void OpShiftRightArithmetic(ActorEventRecord *dest, void *stack) {
     s32 rhs = dest->argSlots[dest->argSlotIndex];
 
     dest->argSlotIndex -= 1;
@@ -41,7 +41,7 @@ void OpShiftRightArithmetic(ActorEventRecord *dest) {
  * `slw` (logical shift left) instead of `sraw`. Same NonMatching
  * class/residual as that sibling - see its own comment.
  */
-void OpShiftLeft(ActorEventRecord *dest) {
+void OpShiftLeft(ActorEventRecord *dest, void *stack) {
     s32 rhs = dest->argSlots[dest->argSlotIndex];
 
     dest->argSlotIndex -= 1;
@@ -58,7 +58,7 @@ void OpShiftLeft(ActorEventRecord *dest) {
  * unchanged, confirming argSlots[argSlotIndex] (not argSlotIndex-1) is
  * this table's own "current top" slot.
  */
-void OpBitwiseNot(ActorEventRecord *dest) {
+void OpBitwiseNot(ActorEventRecord *dest, void *stack) {
     dest->argSlots[dest->argSlotIndex] = ~dest->argSlots[dest->argSlotIndex];
 }
 
@@ -80,7 +80,7 @@ void OpBitwiseNot(ActorEventRecord *dest) {
  * `field0x1C[value - 0x1000]` to fold the constant into the load's own
  * immediate field instead of a separate runtime subtract+lwzx.
  */
-void OpPushIndirect(ActorEventRecord *dest) {
+void OpPushIndirect(ActorEventRecord *dest, void *stack) {
     s32 operand = dest->codes[dest->codeIndex + 1];
     s32 value = dest->argSlots[dest->field0xC + operand];
     s32 result;
@@ -106,7 +106,7 @@ void OpPushIndirect(ActorEventRecord *dest) {
  * statically-known-local sibling of OpPushIndirect's runtime-resolved
  * fetch).
  */
-void OpPushLocal(ActorEventRecord *dest) {
+void OpPushLocal(ActorEventRecord *dest, void *stack) {
     s32 operand;
 
     dest->argSlotIndex += 1;
@@ -127,7 +127,7 @@ void OpPushLocal(ActorEventRecord *dest) {
  * 100% - same shifted-base-pointer addressing technique as
  * OpPushIndirect's own global branch.
  */
-void OpPushGlobal(ActorEventRecord *dest) {
+void OpPushGlobal(ActorEventRecord *dest, void *stack) {
     s32 operand;
 
     dest->argSlotIndex += 1;
@@ -153,7 +153,7 @@ void OpPushGlobal(ActorEventRecord *dest) {
  * different 76-byte form); several other operand/statement orderings
  * tried, none broke the remaining r5/r6 tie.
  */
-void OpPushImmediate32(ActorEventRecord *dest) {
+void OpPushImmediate32(ActorEventRecord *dest, void *stack) {
     s32 lo = dest->codes[dest->codeIndex + 1];
     s32 hi = dest->codes[dest->codeIndex + 2];
     s32 combined;
@@ -179,7 +179,7 @@ void OpPushImmediate32(ActorEventRecord *dest) {
  * +0x20 0x8000 bit (`clrlwi`) instead of setting it - the inverse
  * polarity of the high-table sibling. True 100%.
  */
-void OpInitOwnerHandleClearFlagAndForwardResolvedOffset(ActorEventRecord *dest) {
+void OpInitOwnerHandleClearFlagAndForwardResolvedOffset(ActorEventRecord *dest, void *stack) {
     u8 *owner = (u8 *) dest->ownerPtr;
     u32 *slot = (u32 *) (owner + 0x4D8);
 

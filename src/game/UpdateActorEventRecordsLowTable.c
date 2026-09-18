@@ -59,13 +59,14 @@
  * compatible), unlike the calling-convention-only mismatch the rest of
  * this project's dispatch tables rely on (see
  * kero_dispatch_table_ub_portability memory). game/UpdateActorEventRecords.c's
- * own dispatch call site already casts through an explicit local
+ * own dispatch call site keeps its explicit local
  * `void (*handler)(ActorEventRecord *, void *)` variable as a CONFIRMED,
  * deliberate codegen fix (closes an r3-vs-lwzx scheduling issue - see
  * that function's own doc comment, landed at 98.1%/raw_bytes_match 9/130,
- * real logic 100% confirmed) - that cast is still present and now simply
- * a same-type no-op, left untouched since it's load-bearing for that
- * file's own match. */
+ * real logic 100% confirmed) - the local variable itself is load-bearing,
+ * but the explicit cast on its initializer, now that this table is a real
+ * function-pointer array, is a genuine same-type no-op (empirically
+ * confirmed byte-identical with or without it) and was dropped. */
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
@@ -181,5 +182,5 @@ void (*g_actorEventLowOpcodeTable[56])(ActorEventRecord *record, void *stack) = 
     OpBitwiseNot,                                     /* 52 */
     OpShiftLeft,                                      /* 53 */
     OpShiftRightArithmetic,                           /* 54 */
-    0x00000000,                                       /* 55 */
+    NULL,                                              /* 55 */
 };
