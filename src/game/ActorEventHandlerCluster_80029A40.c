@@ -324,7 +324,7 @@ typedef struct {
     u8 pad1[0x42C - 0x104 - 4];
 } OwnerArrayElement;
 
-void MaybeCheckOwnerArrayElementFieldZero(ActorEventRecord *dest, void *stackRaw) {
+void OpCheckOwnerArrayElementFieldZero(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     OwnerArrayElement *elements = (OwnerArrayElement *) dest->ownerPtr;
     dest->result = (elements[stack[-1] + 1].field0x104 == 0) ? 1 : 0;
@@ -341,7 +341,7 @@ void MaybeCheckOwnerArrayElementFieldZero(ActorEventRecord *dest, void *stackRaw
  * MaybeForwardPtrThreeFloatsN family, but passing ownerPtr (not a
  * dereferenced global) as the leading arg.
  */
-void MaybeForwardThreeValuesWithSelf(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardThreeValuesWithSelf(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     extern s32 fn_80134C74(s32 a, s32 b, s32 c, s32 d);
 
@@ -430,7 +430,7 @@ void OpGetMappedPressedButtonValue(ActorEventRecord *record, void *stack) {
  * set/clear toggle on the same owner +0x4D4 state. Graduated out of the
  * sweep pile as one unit.
  */
-void MaybeForwardClearActorFlag0xC0Field0x16(ActorEventRecord *dest, void *stack) {
+void OpForwardClearActorFlag0xC0Field0x16(ActorEventRecord *dest, void *stack) {
     if (dest->flags2 & 0xC0) {
         dest->flags2 &= ~0xC0;
         *(s32 *) ((u8 *) dest->ownerPtr + 0x4D4) = 0;
@@ -442,7 +442,7 @@ void MaybeForwardClearActorFlag0xC0Field0x16(ActorEventRecord *dest, void *stack
  * @note Size: 0x1C
  * @note Match: 100%
  *
- * Sibling of MaybeForwardClearActorFlag0xC0Field0x16 above
+ * Sibling of OpForwardClearActorFlag0xC0Field0x16 above
  * (retail-contiguous, immediately preceding it): unconditionally sets
  * bit 0x40 of dest->flags2 and stores 1 into dest->ownerPtr's own
  * +0x4D4 field - the same field the sibling clears/zeroes.

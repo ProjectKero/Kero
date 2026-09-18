@@ -189,7 +189,7 @@
 
 extern void MaybeAllocRenderSlotEntry(ActorEventRecord *record, void *stack);
 extern void MaybeApplyUnlockMask(ActorEventRecord *record, void *stack);
-extern void MaybeCheckOwnerArrayElementFieldZero(ActorEventRecord *record, void *stack);
+extern void OpCheckOwnerArrayElementFieldZero(ActorEventRecord *record, void *stack);
 extern void MaybeClearBitFlagOnIndirectPtr1(ActorEventRecord *record, void *stack);
 extern void MaybeClearChannelBitField0x18(ActorEventRecord *record, void *stack);
 extern void MaybeClearChannelFlagAndResetFloat0x48(ActorEventRecord *record, void *stack);
@@ -243,7 +243,7 @@ extern void OpForwardAllocActor(ActorEventRecord *record, void *stack);
 extern void MaybeForwardArraySlotField0x94(ActorEventRecord *record, void *stack);
 extern void ForwardArraySlotField0x9C(ActorEventRecord *record, void *stack);
 extern void OpForwardAspectRatio(ActorEventRecord *record, void *stack);
-extern void MaybeForwardClearActorFlag0xC0Field0x16(ActorEventRecord *record, void *stack);
+extern void OpForwardClearActorFlag0xC0Field0x16(ActorEventRecord *record, void *stack);
 extern void MaybeForwardConditionalCall1(ActorEventRecord *record, void *stack);
 extern void MaybeForwardConditionalCall2(ActorEventRecord *record, void *stack);
 extern void MaybeForwardConditionalExtraDataField0x78(ActorEventRecord *record, void *stack);
@@ -336,7 +336,7 @@ extern void MaybeForwardTableLookupScaledFloat9(ActorEventRecord *record, void *
 extern void MaybeForwardThreeValues1(ActorEventRecord *record, void *stack);
 extern void MaybeForwardThreeValues2(ActorEventRecord *record, void *stack);
 extern void MaybeForwardThreeValuesResult1(ActorEventRecord *record, void *stack);
-extern void MaybeForwardThreeValuesWithSelf(ActorEventRecord *record, void *stack);
+extern void OpForwardThreeValuesWithSelf(ActorEventRecord *record, void *stack);
 extern void MaybeForwardTwoValuesAndArrayPtr(ActorEventRecord *record, void *stack);
 extern void MaybeForwardTwoValuesResult1(ActorEventRecord *record, void *stack);
 extern void MaybeForwardTwoValuesResult2(ActorEventRecord *record, void *stack);
@@ -553,11 +553,11 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     Thunk_80029FD4, /* 9 */
     OpForwardOwnerFieldConditionalCall1, /* 10 */
     MaybeForwardSetActorFlag0x40Field0x16, /* 11 */
-    MaybeForwardClearActorFlag0xC0Field0x16, /* 12 */
+    OpForwardClearActorFlag0xC0Field0x16, /* 12 */
     OpGetMappedPressedButtonValue, /* 13 */
     OpGetMappedHeldButtonValue, /* 14 */
-    MaybeForwardThreeValuesWithSelf, /* 15 */
-    MaybeCheckOwnerArrayElementFieldZero, /* 16 */
+    OpForwardThreeValuesWithSelf, /* 15 */
+    OpCheckOwnerArrayElementFieldZero, /* 16 */
     OpGetRenderSlotHandle, /* 17 */
     MaybeCopyIndirectFieldOrZero1, /* 18 */
     MaybeSetBitFlagOnIndirectPtr1, /* 19 */
