@@ -183,9 +183,12 @@ DSError TRKTargetAccessExtended2(u32 firstRegister, u32 lastRegister, MessageBuf
 /* Real SDK function (ac-decomp's own targimpl.c) - landed as
  * dolphin/TRK_MINNOW_DOLPHIN/Portable/targimpl_1.c (address-contiguous,
  * fills the whole former unclaimed gap between targimpl_2.c and this
- * file's own start), was fn_800F54F4. */
-
-extern u32 __TRK_set_MSR(u32 v);
+ * file's own start), was fn_800F54F4. Real definition
+ * (src/TRK_MINNOW_DOLPHIN/Portable/targimpl_2.c) is `void(register u32)`
+ * - an ASM-bodied `mtmsr v; blr` with no return value. The local extern
+ * here previously claimed a bogus `u32` return (unused at this call
+ * site, so it never affected codegen, but it disagreed with the real
+ * header/definition); now declared via the shared trk.h prototype. */
 
 /**
  * @note Address: 0x800F667C

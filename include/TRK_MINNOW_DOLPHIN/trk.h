@@ -241,6 +241,7 @@ DSError TRKStandardACK(MessageBuffer *msg, MessageCommandID commandID, DSReplyEr
  * own separate extern for each. */
 void TRKSaveExtended1Block(void);
 u32 __TRK_get_MSR(void);
+void __TRK_set_MSR(register u32 v);
 void TRKPostInterruptEvent(void);
 void TRKRestoreExtended1Block(void);
 void TRKUARTInterruptHandler(void);

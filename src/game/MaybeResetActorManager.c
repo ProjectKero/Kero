@@ -38,7 +38,6 @@ extern void Thunk_800CBD38(void *a); /* see game/ActorInitValueSecondHopTargets.
                                          void(void) - documented dead-but-real
                                          parameter case, this file's own comment
                                          above. */
-extern void fn_8012D744(s32 a);
 /* fn_8012CEC0's 3rd/4th args are genuinely passed BY VALUE at this call
  * site - see the file comment above (lbl_8014C9D0/lbl_8014C9DC copied
  * onto the call's own stack argument area, confirmed via disasm) - a
@@ -128,7 +127,7 @@ void MaybeResetActorManager(void *actorManager) {
         base->spawnQueueAHead = NULL;
 
         MaybeReleaseAllPoolNodesInArray(base->actorPool);
-        fn_8012D744((s32) base->field0x50);
+        fn_8012D744((s32 *) base->field0x50);
         fn_8012A53C((s32) base->shapeTable);
         fn_8012DC34((s32) base->field0x54);
         ZeroSubObjectField4((s32) base->spawnRecordTable);
