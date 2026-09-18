@@ -50,7 +50,7 @@
  *    NOT clear) +0x74's own +0x1C sub-buffer.
  *  - type 9/10/11: no-op (a real jump-table entry pointing at the plain
  *    epilogue, not merged into the out-of-range default path).
- *  - type 0xD: forwards to Thunk_800CBD8C(node) (already-landed;
+ *  - type 0xD: forwards to ForwardOffsetToThunk800CD5B4(node) (already-landed;
  *    forwards again to the still-undecompiled Thunk_800CD5B4).
  *  - anything else (a bounds check on `(type - 3) > 10` unsigned, before
  *    the jump table is even indexed): no-op.
@@ -112,7 +112,7 @@ void PoolNodeReleaseHook(u8 *node) {
         actor->extraData = NULL;
         break;
     case 0xD:
-        Thunk_800CBD8C((s32 *) node);
+        ForwardOffsetToThunk800CD5B4((s32 *) node);
         break;
     case 5:
     case 6: {

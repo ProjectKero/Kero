@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void Thunk_8011EEF0(void);
+void ForwardToAIStartDMA(void);
 
 #endif

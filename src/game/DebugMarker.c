@@ -22,7 +22,7 @@
  * by g_debugMarkerEnabled. MaybeStartDebugMarker (fn_8011D480) registers
  * MaybeRunDebugMarkerCallback (fn_8011D32C) as a periodic callback via
  * fn_8011EE28, then kicks off an AI (Audio Interface) DMA via
- * Thunk_8011EEF0/AIStartDMA. Neither function's own subsystem (the
+ * ForwardToAIStartDMA/AIStartDMA. Neither function's own subsystem (the
  * fn_8011EE28/fn_801151D4/fn_8011EF40 callback-registration/critical-
  * section trio, or the fn_80105FEC/fn_801089F0/fn_8011A770/fn_8010A7E4/
  * fn_8011446C per-slot debug-draw helpers) is independently landed -
@@ -68,7 +68,7 @@ extern s32 lbl_8029C6B8; /* zeroed by MaybeStartDebugMarker alongside g_debugMar
  * first g_debugMarkerSlotResetCount slot records, then for each of 5 slot indices calls
  * SetDebugMarkerActiveSlotIndex(index)/fn_80105FEC(0x100)/fn_801089F0(0x100), and finally
  * runs one more SetDebugMarkerActiveSlotIndex(0)/fn_8011A770()/fn_8010A7E4()/fn_8011446C()
- * pass. Every stage is bracketed by Thunk_8011F158/Thunk_8011F178
+ * pass. Every stage is bracketed by ForwardToOSDisableInterrupts/ForwardToOSEnableInterrupts
  * (OSDisableInterrupts/OSEnableInterrupts). fn_8011EF10's return value
  * is passed straight through as MaybeSendDspCommand's arg0 (no visible
  * register setup between the two calls in the real disasm - the only
@@ -119,15 +119,15 @@ void MaybeRunDebugMarkerCallback(void) {
     if (g_debugMarkerEnabled != 0) {
         u8 i;
         Nop_8010B090();
-        Thunk_8011F158();
+        ForwardToOSDisableInterrupts();
         MaybeSendDspCommand(fn_8011EF10());
-        Thunk_8011F178();
+        ForwardToOSEnableInterrupts();
 
-        Thunk_8011F158();
+        ForwardToOSDisableInterrupts();
         fn_801183B0();
-        Thunk_8011F178();
+        ForwardToOSEnableInterrupts();
 
-        Thunk_8011F158();
+        ForwardToOSDisableInterrupts();
         g_debugMarkerToggle ^= 1;
         g_debugMarkerPhase = (g_debugMarkerPhase + 1) % 3;
         for (i = 0; i < g_debugMarkerSlotResetCount; i++) {
@@ -139,30 +139,30 @@ void MaybeRunDebugMarkerCallback(void) {
             *(u32 *)((u8 *)g_slotRecords + recordOffset + 0xC) = 0;
             *(u32 *)((u8 *)g_slotRecords + recordOffset + 0x10) = 0;
         }
-        Thunk_8011F178();
+        ForwardToOSEnableInterrupts();
 
         slotIndex = 0;
         while (slotIndex < 5) {
-            Thunk_8011F158();
+            ForwardToOSDisableInterrupts();
             SetDebugMarkerActiveSlotIndex(slotIndex);
             fn_80105FEC(0x100);
             fn_801089F0(0x100);
-            Thunk_8011F178();
+            ForwardToOSEnableInterrupts();
             slotIndex++;
         }
 
-        Thunk_8011F158();
+        ForwardToOSDisableInterrupts();
         SetDebugMarkerActiveSlotIndex(0);
         fn_8011A770();
-        Thunk_8011F178();
+        ForwardToOSEnableInterrupts();
 
-        Thunk_8011F158();
+        ForwardToOSDisableInterrupts();
         fn_8010A7E4();
-        Thunk_8011F178();
+        ForwardToOSEnableInterrupts();
 
-        Thunk_8011F158();
+        ForwardToOSDisableInterrupts();
         fn_8011446C();
-        Thunk_8011F178();
+        ForwardToOSEnableInterrupts();
     }
 }
 
@@ -178,7 +178,7 @@ void MaybeRunDebugMarkerCallback(void) {
  * (passed arg3 and arg0), then on success chains through
  * fn_801151D4(arg1, arg2, arg3 & 1) and fn_8011EF40(arg3) - if every
  * stage succeeds it exits the sound critical section and starts an AI
- * DMA (Thunk_8011EEF0 = AIStartDMA), returning 0; any failed stage
+ * DMA (ForwardToAIStartDMA = AIStartDMA), returning 0; any failed stage
  * returns -1 without starting the DMA. This is the real "start a debug
  * marker" entry point - MaybeRunDebugMarkerCallback only runs the actual
  * debug dump once THIS function has both registered it and armed
@@ -195,7 +195,7 @@ s32 MaybeStartDebugMarker(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         fn_801151D4(arg1, arg2, (u8) (arg3 & 1)) &&
         fn_8011EF40(arg3)) {
         ExitSoundCriticalSection();
-        Thunk_8011EEF0();
+        ForwardToAIStartDMA();
         return 0;
     }
 

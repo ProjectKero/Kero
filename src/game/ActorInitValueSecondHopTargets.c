@@ -21,15 +21,15 @@ extern void Thunk_800CD5B4(s32 arg0);
  * mechanism (see include/game/ActorEventRecord.h) as second-hop targets -
  * i.e. these are what a first-hop table-entry forwarder calls, not
  * necessarily direct table entries themselves:
- *  - Thunk_800CBD38 is called by game/ForwardVoidCallToThunk800CBD38.c's
- *    Thunk_8002B5E8, itself "sandwiched between OpForwardActorInitValue36
+ *  - ForwardToFn800CD028 is called by game/ForwardVoidCallToThunk800CBD38.c's
+ *    ForwardVoidCallToFn800CD028, itself "sandwiched between OpForwardActorInitValue36
  *    and OpForwardTwoValuesResult2 in retail's own layout" (that file's
  *    own comment).
- *  - Thunk_800CBDB4 is called by game/OpForwardActorInitValue36.c's
+ *  - ForwardToThunk800CD3A8 is called by game/OpForwardActorInitValue36.c's
  *    OpForwardActorInitValue36, explicitly documented there as
  *    "byte-for-byte identical shape to OpForwardActorInitValue... [the]
  *    same per-actor-type dispatch table".
- *  - Thunk_800CBD8C is called by game/PoolNodeReleaseHook.c's own type-0xD case
+ *  - ForwardOffsetToThunk800CD5B4 is called by game/PoolNodeReleaseHook.c's own type-0xD case
  *    (the shared pool-node release hook's per-actor-type dispatch).
  * fn_800CBD58 has no independently-landed caller yet, but sits
  * contiguously between the confirmed ones in retail's own address layout
@@ -38,7 +38,7 @@ extern void Thunk_800CD5B4(s32 arg0);
  * (fn_800CD028, fn_800CD068, Thunk_800CD5B4, Thunk_800CD3A8) - none of
  * those give back any additional field/name context yet.
  */
-void Thunk_800CBD38(void) {
+void ForwardToFn800CD028(void) {
     fn_800CD028();
 }
 
@@ -49,10 +49,10 @@ void fn_800CBD58(void *arg0) {
     fn_800CD068(temp_r4, temp_r4, temp_r4 + 0x24, temp_r4 + 0x18, M2C_FIELD(arg0, f32 *, 4));
 }
 
-void Thunk_800CBD8C(s32 *arg0) {
+void ForwardOffsetToThunk800CD5B4(s32 *arg0) {
     Thunk_800CD5B4(arg0[29] + 4);
 }
 
-void Thunk_800CBDB4(void) {
+void ForwardToThunk800CD3A8(void) {
     Thunk_800CD3A8();
 }

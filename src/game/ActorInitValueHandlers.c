@@ -534,7 +534,7 @@
 #include "game/SetResultToUnlockMask.h"
 #include "game/Thunk_8002ABF4.h"
 #include "game/Thunk_8002AD0C.h"
-#include "game/Thunk_8002B5E8.h"
+#include "game/ForwardVoidCallToFn800CD028.h"
 #include "game/Thunk_8002D68C.h"
 #include "game/Thunk_8002D6E0.h"
 #include "game/Thunk_8002D730.h"
@@ -687,7 +687,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardSpawnParams5, /* 143 */
     OpForwardActorInitValue14, /* 144 */
     OpForwardActorInitValue13, /* 145 */
-    Thunk_8002B5E8, /* 146 */
+    ForwardVoidCallToFn800CD028, /* 146 */
     OpForwardIntVec3Float3, /* 147 */
     OpForwardTwoValues4, /* 148 */
     OpForwardPoolFieldValueAndThreeFloats1, /* 149 */

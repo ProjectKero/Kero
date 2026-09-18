@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 #include "game/ActorInitValueSecondHopTargets.h"
-#include "game/Thunk_8002B5E8.h"
+#include "game/ForwardVoidCallToFn800CD028.h"
 
 
 /**
@@ -9,9 +9,9 @@
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Transparent void(void) forwarder to Thunk_800CBD38
+ * Transparent void(void) forwarder to ForwardToFn800CD028
  * (game/ActorInitValueSecondHopTargets.c).
  */
-void Thunk_8002B5E8(ActorEventRecord *record, void *stack) {
-    Thunk_800CBD38();
+void ForwardVoidCallToFn800CD028(ActorEventRecord *record, void *stack) {
+    ForwardToFn800CD028();
 }

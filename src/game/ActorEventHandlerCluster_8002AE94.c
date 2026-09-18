@@ -44,7 +44,7 @@ extern Vec lbl_80144568;
  * argSlot values in r3/r4 per retail's disasm (a generic 2-arg ABI shared
  * with every other handler in this cluster), so the local 2-arg extern
  * here is the correct match for THIS call site, not the real 0-arg
- * header - matching Thunk_800CBDB4's already-commented case below. */
+ * header - matching ForwardToThunk800CD3A8's already-commented case below. */
 extern void Thunk_800CB970(s32 a, s32 b);
 extern void Thunk_800CB990(s32 a, s32 b);
 extern void Thunk_800CB9B0(s32 a, s32 b);
@@ -52,7 +52,7 @@ extern void Thunk_800CB9D0(s32 a, s32 b);
 extern void Thunk_800CB9F0(s32 a, s32 b);
 extern void Thunk_800CBA10(s32 a, s32 b);
 extern void Thunk_800CBA30(s32 a, s32 b);
-extern void Thunk_800CBDB4(s32 arg);  /* real body (game/sweep/sweep_800CBD38.c) takes
+extern void ForwardToThunk800CD3A8(s32 arg);  /* real body (game/sweep/sweep_800CBD38.c) takes
                            no args - this generic wrapper still forwards a value
                            the same way as its unnamed-target siblings */
 
@@ -702,10 +702,10 @@ void OpForwardActorInitValue12(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Forwards to Thunk_800CBDB4 (same shape as OpForwardActorInitValue,
+ * Forwards to ForwardToThunk800CD3A8 (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue36(ActorEventRecord *unused, void *ctx) {
-    Thunk_800CBDB4(*(s32 *) ((u8 *) ctx - 4));
+    ForwardToThunk800CD3A8(*(s32 *) ((u8 *) ctx - 4));
 }

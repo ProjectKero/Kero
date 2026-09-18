@@ -602,7 +602,7 @@ game/RequestPicwickTransition.c:
 game/ActorEventHandlerCluster_8002AE94.c:
 	.text       start:0x8002AE94 end:0x8002B5E8
 
-game/ForwardVoidCallToThunk800CBD38.c:
+game/ForwardVoidCallToFn800CD028.c:
 	.text       start:0x8002B5E8 end:0x8002B608
 
 game/ActorEventHandlerCluster_8002B608.c:

@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 
-void Thunk_800CBD38(void);
-void Thunk_800CBD8C(s32 *arg0);
-void Thunk_800CBDB4(void);
+void ForwardToFn800CD028(void);
+void ForwardOffsetToThunk800CD5B4(s32 *arg0);
+void ForwardToThunk800CD3A8(void);
 
 #endif

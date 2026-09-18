@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void *Thunk_8011F198(s32 size);
+void *InvokeAllocatorCallback(s32 size);
 
 #endif

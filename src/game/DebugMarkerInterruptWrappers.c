@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
-#include "game/Thunk_8011F198.h"
+#include "game/InvokeAllocatorCallback.h"
 
 /**
  * @note Address: 0x8011F158
@@ -11,7 +11,7 @@
  * own return value discarded) throughout MaybeRunDebugMarkerCallback
  * (game/DebugMarker.c) to bracket each stage.
  */
-void Thunk_8011F158(void) {
+void ForwardToOSDisableInterrupts(void) {
     OSDisableInterrupts();
 }
 
@@ -20,12 +20,12 @@ void Thunk_8011F158(void) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Sibling of Thunk_8011F158 above (retail-contiguous, immediately
+ * Sibling of ForwardToOSDisableInterrupts above (retail-contiguous, immediately
  * following it): transparent OSEnableInterrupts() wrapper, used to
  * close each bracketed stage in MaybeRunDebugMarkerCallback
  * (game/DebugMarker.c).
  */
-void Thunk_8011F178(void) {
+void ForwardToOSEnableInterrupts(void) {
     OSEnableInterrupts();
 }
 
@@ -34,12 +34,12 @@ void Thunk_8011F178(void) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Sibling of Thunk_8011F178 above (retail-contiguous, immediately
+ * Sibling of ForwardToOSEnableInterrupts above (retail-contiguous, immediately
  * following it): a transparent forwarding wrapper for the function
  * pointer stored at lbl_8029C6E4 - never sets/reads r3 itself, so its
  * argument and return value both pass straight through to whatever
  * lbl_8029C6E4 currently points at. CONFIRMED via game/SoundResample.c's
- * InitSoundResampleEngine, which calls `Thunk_8011F198(0x1680)` and uses the result
+ * InitSoundResampleEngine, which calls `InvokeAllocatorCallback(0x1680)` and uses the result
  * as an allocated buffer's base pointer - lbl_8029C6E4 is therefore a
  * memory allocator (real signature `void *(*)(s32 size)`), not the plain
  * `void(void)` this file previously guessed. Possibly related to
@@ -49,7 +49,7 @@ void Thunk_8011F178(void) {
  * rather than directly callable) - exact relationship between the two
  * still unconfirmed.
  */
-void *Thunk_8011F198(s32 size) {
+void *InvokeAllocatorCallback(s32 size) {
     extern void *(*lbl_8029C6E4)(s32);
     return lbl_8029C6E4(size);
 }

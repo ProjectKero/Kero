@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-void Thunk_8011F158(void);
-void Thunk_8011F178(void);
+void ForwardToOSDisableInterrupts(void);
+void ForwardToOSEnableInterrupts(void);
 
 #endif

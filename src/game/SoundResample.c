@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/SoundResampleEngine.h"
 #include "game/InitSoundResampleEngine.h"
-#include "game/Thunk_8011F198.h"
+#include "game/InvokeAllocatorCallback.h"
 
 
 /**
@@ -9,7 +9,7 @@
  * @note Size: 0x200
  * @note Match: 100%
  *
- * Allocates (via `Thunk_8011F198`, a real allocator forwarding wrapper)
+ * Allocates (via `InvokeAllocatorCallback`, a real allocator forwarding wrapper)
  * one 0x1680-byte block and slices it into the 3 channels' 0x780-byte
  * circular sample buffers (`chanBuf[n][0]`), each further sliced into 3
  * 0x280-byte rotating segments (`chanBuf[n][1]`/`chanBuf[n][2]` at
@@ -24,7 +24,7 @@ BOOL InitSoundResampleEngine(SoundResampleEngine *engine) {
     void *base;
     s32 n;
 
-    engine->chanBuf[0][0] = Thunk_8011F198(0x1680);
+    engine->chanBuf[0][0] = InvokeAllocatorCallback(0x1680);
     base = engine->chanBuf[0][0];
 
     if (base != NULL) {

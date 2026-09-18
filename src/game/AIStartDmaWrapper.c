@@ -10,6 +10,6 @@
  * MaybeStartDebugMarker (game/DebugMarker.c), called on success as the
  * final step after arming the debug-marker callback.
  */
-void Thunk_8011EEF0(void) {
+void ForwardToAIStartDMA(void) {
     AIStartDMA();
 }

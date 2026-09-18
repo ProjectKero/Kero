@@ -33,7 +33,7 @@ extern Vec lbl_8014C9DC;
  * registers right before each `bl`, not leftover values from a prior call's
  * return), same convention as every other first-time-decompile file in this
  * project. */
-extern void Thunk_800CBD38(void *a); /* see game/ActorInitValueSecondHopTargets.h
+extern void ForwardToFn800CD028(void *a); /* see game/ActorInitValueSecondHopTargets.h
                                          for why this isn't the shared header's
                                          void(void) - documented dead-but-real
                                          parameter case, this file's own comment
@@ -66,7 +66,7 @@ extern f32 lbl_8029ED00;
  * name (real retail name unconfirmed).
  *
  * No-ops if `actorManager` is NULL. Otherwise:
- * 1. Calls `Thunk_800CBD38(actorManager)`.
+ * 1. Calls `ForwardToFn800CD028(actorManager)`.
  * 2. Releases `actorManager`'s own +0x24 and +0x20 sub-objects via
  *    `fn_800638D4` (each only if non-NULL), then zeroes both fields.
  * 3. Releases a batch of further owned sub-objects by field, each via its
@@ -115,7 +115,7 @@ void MaybeResetActorManager(void *actorManager) {
         void *sub;
         f32 rect[6];
 
-        Thunk_800CBD38(actorManager);
+        ForwardToFn800CD028(actorManager);
 
         if (base->spawnQueueAHead != NULL) {
             fn_800638D4(base->spawnQueueAHead);
