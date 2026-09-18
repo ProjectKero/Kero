@@ -1,11 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/DrawScoreboardMessageText.h"
 
-/* Real signature confirmed by DrawScoreboardMessageText's own already-landed
- * definition (game/DrawScoreboardMessageText.c). fn_800BF94C is still unclaimed;
- * this call site's own register shape (arg0 left untouched in r3,
- * arg2 moved into r4) confirms the same 2-arg shape. */
-extern s32 DrawScoreboardMessageText(void *arg0, s32 arg1);
 extern s32 fn_800BF94C(void *arg0, s32 arg1);
 
 /**

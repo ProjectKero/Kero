@@ -11,6 +11,7 @@
 #include "game/fn_8012D7E0.h"
 #include "game/fn_800C0294.h"
 #include "game/fn_800C06AC.h"
+#include "game/DrawScoreboardMessageText.h"
 
 extern u64 __shl2i(s32 hi, s32 lo, u16 shift);
 

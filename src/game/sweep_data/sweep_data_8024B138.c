@@ -188,6 +188,7 @@
 #include "game/sweep_data/fn_800BE478.h"
 #include "game/sweep_data/fn_800BE6BC.h"
 #include "game/DispatchNodeListByKind.h"
+#include "game/DrawScoreboardMessageText.h"
 
 /* PASS (record-shape promotion, this file): every one of this file's 114
    standalone opaque `u8[]` blobs (91 of 0xB0=176 bytes = 4 records, 23 of
@@ -1671,7 +1672,6 @@ extern void Nop_800AA830(void);
 extern void fn_8008C654(void);
 extern void fn_800AC740(void);
 extern void fn_800BCF70(void);
-extern void DrawScoreboardMessageText(void);
 extern void SetupHubTransitionHintWidget(void);
 extern void UpdateVsArenaSetupState(void);
 
