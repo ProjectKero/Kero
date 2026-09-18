@@ -12,10 +12,11 @@ extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle
 extern f32 lbl_8029C8C8;
 extern f32 lbl_8029C8D8;
 
+
 /**
  * @note Address: 0x80008A8C
  * @note Size: 0x1D0
- * @note Match: 94.82%
+ * @note Match: 100%
  *
  * `lbl_80164760+0x14`'s own state 6 - Champion mode's OWN version of
  * game/fn_80094F40.c's own Attract Mode sibling (same overall shape:
@@ -30,29 +31,24 @@ extern f32 lbl_8029C8D8;
  * matches, bumps a per-save-slot counter (`g_currentSaveSlot->0xF6`,
  * capped at 10) and, once it reaches 10, fires a real unlock
  * (`MaybeSetUnlockFlag(3)`) - a genuine "do this N times" achievement
- * gate, real flag/threshold values confirmed via disasm.
+ * gate.
  *
- * Confirmed via m2c (clean output, no M2C_ERROR spots) + full ground-
- * truth disasm cross-check - fixed the same switch-default logic bug
- * already documented in game/fn_80094F40.c's own top comment (m2c's raw
- * `default:` would wrongly apply the states-2/3 time-accumulation to
- * state 4+ too); `rec`'s own sub-struct shape kept as raw offset casts
- * (real field layout not independently confirmed), matching this
- * cluster's convention.
+ * `rec`'s own sub-struct shape (case 0) and `player`'s own sub-struct
+ * shape (case 1) are kept as raw offset casts - real field layout not
+ * independently confirmed, matching this cluster's convention.
  *
- * NonMatching, 94.8% fuzzy match (our compile 460 bytes vs retail's real
- * 464) after fixing a real signed/unsigned compare (the `g_renderSlotHandleTable[6]`
- * non-NULL check needs a pointer/unsigned comparison, not `s32`'s own
- * default signed one) and un-caching `childC`/`childD` to match this
- * cluster's own recurring "retail re-reads from memory" gotcha (see
- * game/fn_80094F40.c's own doc comment for the same pattern). Remaining
- * gap is a pure `g_currentSaveSlot` register-role swap (r3 vs r4)
- * throughout the unlock-counter block - a register-allocation tie-break,
- * not chased further.
+ * The `playerBase = ctx; playerBase = playerBase + (...)` split (instead
+ * of a single-statement `u8 *player = ctx + (...)`) is an artificial
+ * register-allocator perturbation with no confirmed basis in retail's
+ * real source - found via decomp-permuter, it forces MWCC to materialize
+ * the pointer with a real `add` instead of folding the `+0x24` field
+ * offset into an indexed `lwzx` load, matching retail's instruction
+ * shape exactly.
  */
 s32 fn_80008A8C(void *ctx_, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     void *actorManager = g_actorManager;
+    u8 *playerBase;
 
     switch (ctx[2]) {
     case 0:
@@ -82,9 +78,10 @@ s32 fn_80008A8C(void *ctx_, f32 dt) {
             ctx[0x778] = 2;
 
             if (g_levelTransitionParams.exitReason == 1) {
-                if (*(u16 *) ((u8 *) g_currentSaveSlot + 0xF6) < 0xA) {
-                    *(u16 *) ((u8 *) g_currentSaveSlot + 0xF6) =
-                        (u16) (*(u16 *) ((u8 *) g_currentSaveSlot + 0xF6) + 1);
+                void *save = g_currentSaveSlot;
+                if (*(u16 *) ((u8 *) save + 0xF6) < 0xA) {
+                    *(u16 *) ((u8 *) save + 0xF6) =
+                        (u16) (*(u16 *) ((u8 *) save + 0xF6) + 1);
                     if (*(u16 *) ((u8 *) g_currentSaveSlot + 0xF6) >= 0xA) {
                         MaybeSetUnlockFlag(3);
                     }
@@ -94,22 +91,30 @@ s32 fn_80008A8C(void *ctx_, f32 dt) {
         *(f32 *) (ctx + 0x77C) = lbl_8029C8C8;
         break;
 
-    case 1: {
-        u8 *player = ctx + (ctx[0xE] * 0xA0);
-        void *sub = *(void **) (player + 0x24);
-        void *sub2 = *(void **) ((u8 *) sub + 0x74);
+    case 1:
+        playerBase = ctx;
+        playerBase = playerBase + (ctx[0xE] * 0xA0);
+        {
+            u8 *player = playerBase;
+            void *sub = *(void **) (player + 0x24);
+            void *sub2 = *(void **) ((u8 *) sub + 0x74);
 
-        if (*(u8 *) ((u8 *) sub2 + 0x7A) == 8) {
-            ctx[2] = (u8) (ctx[2] + 1);
-            ctx[0x778] = 1;
-            *(f32 *) (ctx + 0x77C) = lbl_8029C8D8;
+            if (*(u8 *) ((u8 *) sub2 + 0x7A) == 8) {
+                f32 tmp;
+                ctx[2] = (u8) (ctx[2] + 1);
+                tmp = lbl_8029C8D8;
+                ctx[0x778] = 1;
+                *(f32 *) (ctx + 0x77C) = tmp;
+            }
         }
         break;
-    }
 
     case 2:
     case 3:
         *(f32 *) (ctx + 0x77C) = *(f32 *) (ctx + 0x77C) + dt;
+        break;
+
+    case 4:
         break;
     }
 
