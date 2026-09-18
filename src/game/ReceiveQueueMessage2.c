@@ -10,11 +10,11 @@
  * (game/ReceiveQueueMessage.c), just a different queue offset
  * (ctx+0x41C4).
  */
-s32 MaybeReceiveQueueMessage2(u8 *ctx, s32 flags) {
+OSMessage MaybeReceiveQueueMessage2(u8 *ctx, s32 flags) {
     OSMessage msg;
 
     if (OSReceiveMessage((OSMessageQueue *) (ctx + 0x41C4), &msg, flags) == 1) {
-        return (s32) msg;
+        return msg;
     }
     return 0;
 }

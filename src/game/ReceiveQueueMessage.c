@@ -13,11 +13,11 @@
  * a different queue offset). 2 direct `bl` callers found (0x8007AE70,
  * 0x8007B0F0), neither yet identified.
  */
-s32 MaybeReceiveQueueMessage(u8 *ctx, s32 flags) {
+OSMessage MaybeReceiveQueueMessage(u8 *ctx, s32 flags) {
     OSMessage msg;
 
     if (OSReceiveMessage((OSMessageQueue *) (ctx + 0x2E4C), &msg, flags) == 1) {
-        return (s32) msg;
+        return msg;
     }
     return 0;
 }
