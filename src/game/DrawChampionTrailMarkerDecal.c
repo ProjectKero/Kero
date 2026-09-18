@@ -13,6 +13,7 @@
 #include "game/DrawEngineFlush.h"
 #include "game/RenderPipelineState.h"
 #include "game/Vec3NormalizeH.h"
+#include "game/fn_800C98C0.h"
 
 extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-state blob, see game/MessageChannelParams.c's own extern comment */
 extern void *g_levelData;
@@ -30,7 +31,6 @@ extern f32 lbl_8029D5A8; /* 0.5f - real value confirmed via retail .sdata2 bytes
  * `scale - dot(axis, referencePoint)` scalar) - looks like an oriented-
  * bounding-volume or frustum-plane setup, not confirmed further since it's
  * out of this function's own scope. */
-extern void fn_800C98C0(s32 a, s32 b, f32 *billboard, void *widget);
 
 /**
  * @note Address: 0x8004E574

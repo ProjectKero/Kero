@@ -6,6 +6,7 @@
 #include "game/SetChannelMtx.h"
 #include "game/Mtx44Identity.h"
 #include "game/DrawEngineFlush.h"
+#include "game/fn_800C98C0.h"
 
 extern f32 lbl_8029ED18;
 extern f32 lbl_8029ED1C;
@@ -29,7 +30,6 @@ extern f32 lbl_8029ED20;
  * thing that could plausibly explain `vertexBuf->unk8`/`unk14` being
  * populated immediately after this call with no other write in
  * between). */
-extern void fn_800C98C0(s32 ctx, s32 count, f32 *corners, void *vertexBuf);
 
 /**
  * @note Address: 0x800ADB64

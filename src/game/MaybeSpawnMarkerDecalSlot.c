@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/fn_8012F588.h"
 #include "game/FreeIndexedElementArray.h"
+#include "game/fn_800C98C0.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -8,8 +9,6 @@
 #define ASM
 #endif
 
-extern void fn_800C98C0(void *ctx, s32 count, f32 *corners, void *vertexBuf); /* real signature
-    confirmed via game/DrawChampionTrailMarkerDecal.c/game/MaybeDrawActorMarkerGeometry.c's own already-landed calls */
 extern void fn_8012F170(s32 flag); /* still undecompiled */
 extern f32 lbl_802510C0[20]; /* 5 corner groups x 4 floats {x,y,z/pad,delta} - shared scratch
                                * "corners" buffer for fn_800C98C0, same convention as the local
@@ -141,7 +140,7 @@ s32 MaybeSpawnMarkerDecalSlot(void *arg0, void *arg1, f32 farg0) {
             lbl_802510C0[15] = farg0 - dot3;
             lbl_802510C0[19] = farg0 - dot4;
 
-            fn_800C98C0(arg0, 5, lbl_802510C0, list);
+            fn_800C98C0((s32) arg0, 5, lbl_802510C0, list);
 
             if (*(s32 *) ((u8 *) list + 8) > 0) {
                 fn_8012F170(1);
