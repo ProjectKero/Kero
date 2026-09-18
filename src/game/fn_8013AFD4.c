@@ -39,6 +39,13 @@ extern const f32 lbl_8029FED4;
  * per this project's standing priority (real struct shape over exact
  * byte match) - a raw `(u8*)a`-cast pointer-walk DOES reach TRUE 100%
  * here but throws away the struct field identity for this one loop.
+ * CONFIRMED genuine plateau via decomp-permuter (2026-09-18, ~7000+
+ * candidates across a genetic-mode run): best score never approached
+ * byte-exact, and the single best-scoring candidate found was
+ * semantically invalid (moved `p = a->texCacheSlots;` to AFTER the
+ * loop that dereferences `p`, an uninitialized-pointer bug that merely
+ * scored well under the text-similarity metric) - not a missed
+ * permutation, a real dead end for this specific struct-field form.
  */
 void fn_8013AFD4(TrackedObj *a) {
     s32 i;
