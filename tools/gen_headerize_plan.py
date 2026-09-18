@@ -94,8 +94,8 @@ def main():
 
     headers = scan_headers()
     defs = scan_definitions()
-    externs = scan_externs()
-    results = classify(externs, headers, defs)
+    externs, file_texts = scan_externs()
+    results = classify(externs, headers, defs, file_texts)
 
     plan = []
     skipped_no_def = 0

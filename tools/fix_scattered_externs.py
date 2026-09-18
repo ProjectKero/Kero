@@ -149,8 +149,8 @@ def insert_include(text, include_rel_path, angle=False):
 def fix_duplicates(dry_run):
     headers = scan_headers()
     defs = scan_definitions()
-    externs = scan_externs()
-    results = classify(externs, headers, defs)
+    externs, file_texts = scan_externs()
+    results = classify(externs, headers, defs, file_texts)
 
     # {header_path: {name: type_sig}} - every name that header declares,
     # not just the one currently being considered. Needed for the

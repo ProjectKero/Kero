@@ -185,6 +185,27 @@ def is_safe_trailing_widening(extern_tsig, def_tsig):
     return True
 
 
+def is_address_taken_only(name, text):
+    """True when `name` never appears as a direct call (`name(...)`)
+    anywhere in `text` outside of its own `extern` declaration(s) - i.e.
+    every reference to it is address-taken (typically immediately cast to
+    a dispatch table's real element function-pointer type, e.g.
+    `(GameStateFunc) MaybeUpdateResultsState` or
+    `(void (*)(void *))((u8*) fn_80088680)`).
+
+    When true, the extern's own declared signature (often a placeholder
+    `void(void)` far narrower than the real definition) is never actually
+    exercised as a real call in this file - the real arguments are
+    supplied by whatever invokes the table slot later, using the table's
+    own (correctly wide) element type, not this extern's. This is a
+    different safe pattern than `is_safe_trailing_widening` (which
+    handles a real direct call through a WIDER extern than the callee
+    needs) - here the extern is NARROWER than the definition, which would
+    be a real bug if it were ever actually called through, but isn't."""
+    text_no_externs = EXTERN_RE.sub(' ', text)
+    return re.search(r'\b' + re.escape(name) + r'\s*\(', text_no_externs) is None
+
+
 def find_includes(text):
     return set(re.findall(r'#include\s*"([^"]+)"', text))
 
@@ -236,8 +257,12 @@ def scan_definitions():
 
 
 def scan_externs():
-    """Return {func_name: [(c_path, norm_signature, raw_ret), ...]}."""
+    """Return ({func_name: [(c_path, norm_signature, raw_ret), ...]},
+    {c_path: decommented_text}) - the second dict lets classify() check
+    how each caller actually USES a name (direct call vs. address-taken-
+    only) without re-reading every file."""
     externs = {}
+    file_texts = {}
     for cpath in glob.glob('src/**/*.c', recursive=True):
         if not os.path.isfile(cpath):
             continue
@@ -246,6 +271,7 @@ def scan_externs():
             text = f.read()
         text_nc = re.sub(r'/\*.*?\*/', ' ', text, flags=re.DOTALL)
         text_nc = re.sub(r'//[^\n]*', '', text_nc)
+        file_texts[cpath_norm] = text_nc
         for m in EXTERN_RE.finditer(text_nc):
             ret, name, args = m.group(1), m.group(2), m.group(3)
             if name in ('if', 'for', 'while', 'switch', 'sizeof', 'C'):
@@ -257,10 +283,11 @@ def scan_externs():
                 continue
             externs.setdefault(name, []).append(
                 (cpath_norm, norm_sig(ret, args)))
-    return externs
+    return externs, file_texts
 
 
-def classify(externs, headers, defs):
+def classify(externs, headers, defs, file_texts=None):
+    file_texts = file_texts or {}
     results = []
     for name, occurrences in sorted(externs.items()):
         caller_files = sorted(set(c for c, _ in occurrences))
@@ -279,17 +306,26 @@ def classify(externs, headers, defs):
         else:
             category = 'SINGLE_CALLER_NO_HEADER'
         safe_widened = False
+        dispatch_table_only = False
         if def_hits:
             dsig = type_sig(def_hits[0][1])
             if dsig not in type_sigs:
                 disagreement = True
-                # A real disagreement can still be the documented "wider
-                # dispatch-table placeholder, real callee ignores trailing
-                # args" pattern rather than a genuine bug - only ever
-                # suppress it when EVERY extern occurrence agrees on that
-                # (a real cross-file signature conflict must still surface).
+                # A real disagreement can still be one of two documented
+                # safe patterns rather than a genuine bug - only ever
+                # suppress it when EVERY extern occurrence agrees (a real
+                # cross-file signature conflict must still surface).
                 safe_widened = len(type_sigs) == 1 and is_safe_trailing_widening(
                     type_sigs[0], dsig)
+                # The opposite shape: extern is NARROWER than the real
+                # definition (often a bare `void(void)` placeholder), but
+                # every caller only takes its ADDRESS (immediately cast to
+                # a dispatch table's real element type) and never actually
+                # calls it directly through that narrow extern - see
+                # is_address_taken_only's docstring.
+                dispatch_table_only = (not safe_widened and file_texts and
+                    all(is_address_taken_only(name, file_texts.get(c, ''))
+                        for c in caller_files))
         results.append({
             'name': name,
             'category': category,
@@ -300,6 +336,7 @@ def classify(externs, headers, defs):
             'definition': def_hits,
             'disagreement': disagreement,
             'safe_widened': safe_widened,
+            'dispatch_table_only': dispatch_table_only,
         })
     return results
 
@@ -311,20 +348,24 @@ def main():
     ap.add_argument('--json')
     ap.add_argument('--disagreements-only', action='store_true')
     ap.add_argument('--include-safe-widened', action='store_true',
-                     help='also show disagreements that are just the '
-                          'documented dispatch-table "wider placeholder, '
-                          'callee ignores trailing args" pattern - hidden '
-                          'by default as triage noise, NOT because the '
-                          'pattern is portable/standard-conforming C (it '
-                          "is real UB per C11 6.3.2.3p8, just empirically "
-                          'harmless on this project\'s actual PowerPC/MWCC '
-                          'target - see is_safe_trailing_widening)')
+                     help='also show disagreements that are one of two '
+                          'documented safe dispatch-table patterns - '
+                          'hidden by default as triage noise: (1) extern '
+                          'WIDER than a real direct-call definition that '
+                          'just never reads its trailing args (see '
+                          'is_safe_trailing_widening - real UB per C11 '
+                          '6.3.2.3p8, empirically harmless on this '
+                          "project's PowerPC/MWCC target); (2) extern "
+                          'NARROWER than the definition but never actually '
+                          'called through it - only address-taken and '
+                          'cast to the real element type at a dispatch '
+                          'table entry (see is_address_taken_only)')
     args = ap.parse_args()
 
     headers = scan_headers()
     defs = scan_definitions()
-    externs = scan_externs()
-    results = classify(externs, headers, defs)
+    externs, file_texts = scan_externs()
+    results = classify(externs, headers, defs, file_texts)
 
     if args.name:
         results = [r for r in results if r['name'] == args.name]
@@ -333,7 +374,8 @@ def main():
     if args.disagreements_only:
         results = [r for r in results if r['disagreement']]
     if not args.include_safe_widened:
-        results = [r for r in results if not r['safe_widened']]
+        results = [r for r in results
+                    if not r['safe_widened'] and not r['dispatch_table_only']]
 
     if args.json:
         with open(args.json, 'w', encoding='utf-8') as f:
@@ -352,11 +394,12 @@ def main():
     n_dis = sum(1 for r in results if r['disagreement'])
     print(f'signature disagreements (extern vs header/definition/sibling): {n_dis}')
     if not args.include_safe_widened:
-        n_suppressed = sum(1 for r in classify(externs, headers, defs)
-                            if r['safe_widened'])
-        print(f'  ({n_suppressed} more hidden as the known non-portable-but-'
-              f'ABI-harmless trailing-arg-widening pattern - pass '
-              f'--include-safe-widened to see them)')
+        all_results = classify(externs, headers, defs, file_texts)
+        n_suppressed = sum(1 for r in all_results
+                            if r['safe_widened'] or r['dispatch_table_only'])
+        print(f'  ({n_suppressed} more hidden as one of the 2 known safe '
+              f'dispatch-table patterns - pass --include-safe-widened to '
+              f'see them)')
     print()
 
     for r in results:
