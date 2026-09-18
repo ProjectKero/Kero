@@ -75,6 +75,7 @@ void OpForwardIndexToHelper(ActorEventRecord *owner, void *stack) {
 /**
  * @note Address: 0x8002DA94
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -93,11 +94,12 @@ void OpForwardTwoValues14(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002DABC
  * @note Size: 0x30
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. Forwards 3 argSlots
  * values (2 int/pointer, 1 float) to MaybeSetActorExtraDataFields0x22And0x60
  * (game/SetActorExtraDataFlag0x2At0x21.c, real 3-arg signature
- * (void *actor, s16 shortValue, f32 floatValue)), no result stored.
+ * (Actor *actor, s32 shortValue, f32 floatValue)), no result stored.
  */
 void OpForwardParams3_3(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -128,6 +130,7 @@ void OpForwardFourLookupsWithResult1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002DB5C
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -146,6 +149,7 @@ void OpForwardTwoValues33(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002DB84
  * @note Size: 0x48
+ * @note Match: 100%
  *
  * Tests `list[0]` itself (the forward argSlot right after this call's
  * base, not a `stack[-N]` backward index) - 1 forwards stack[-1] to the
@@ -156,7 +160,7 @@ void OpForwardTwoValues33(ActorEventRecord *dest, void *stackRaw) {
  * (game/SetCurrentActorContext.c); any other value is a no-op. No
  * result stored. Written as if/else-if (not switch) to match retail's
  * real compare order (tests ==1 before ==2 - a `switch` here compiles
- * the opposite order). True 100%.
+ * the opposite order).
  */
 void OpDispatchActorExtraDataField0x1C(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
