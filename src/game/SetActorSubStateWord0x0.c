@@ -6,7 +6,7 @@
  * @note Size: 0x14
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
- * Same +0x74 indirection as MaybeSetActorSubStateByte0x5/0x4
+ * Same +0x74 indirection as OpSetActorSubStateByte0x5/0x4
  * (including the dead first arg), but writes the full s32 (not
  * truncated) into offset 0 instead of a byte field.
  */

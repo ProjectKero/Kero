@@ -17,9 +17,11 @@
  * ctx->0x10. Retail re-reads `end`-4 fresh for each of its 3 uses
  * rather than caching it in a local - reproduced here to match (see
  * the project's "don't cache pointer fields" precedent). Real
- * struct/field names unconfirmed.
+ * struct/field names unconfirmed. Reached only through
+ * g_actorEventOpcodeTable, entry 488 (no direct `bl` callers found
+ * anywhere else in the project).
  */
-void MaybeApplyUnlockMask(ActorEventRecord *ctx, void *endRaw) {
+void OpApplyUnlockMask(ActorEventRecord *ctx, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     if (g_currentSaveSlot != NULL) {
         ((SaveSlotData *) g_currentSaveSlot)->unlockMask |= *(s32 *) (end - 4);

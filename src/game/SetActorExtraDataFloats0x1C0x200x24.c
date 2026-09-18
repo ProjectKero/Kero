@@ -6,7 +6,7 @@
  *
  * Stores 3 floats into the actor's own extra-data buffer
  * (*(void**)((u8*)actor+0x74)) at +0x1C/+0x20/+0x24 (a position-like
- * triple). Confirmed caller is MaybeConfigureRenderSlotFromCtx
+ * triple). Confirmed caller is OpConfigureRenderSlotFromCtx
  * (game/ConfigureRenderSlotFromCtx.c), forwarding 3 floats read from
  * immediately before its own `ctx` argument. Real field meaning
  * unconfirmed beyond the offsets/widths. True 100%. Graduated out of

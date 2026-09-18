@@ -188,13 +188,13 @@
 #include "game/OpSetScreenFadeOverlayRects.h"
 
 extern void MaybeAllocRenderSlotEntry(ActorEventRecord *record, void *stack);
-extern void MaybeApplyUnlockMask(ActorEventRecord *record, void *stack);
+extern void OpApplyUnlockMask(ActorEventRecord *record, void *stack);
 extern void OpCheckOwnerArrayElementFieldZero(ActorEventRecord *record, void *stack);
 extern void MaybeClearBitFlagOnIndirectPtr1(ActorEventRecord *record, void *stack);
 extern void MaybeClearChannelBitField0x18(ActorEventRecord *record, void *stack);
 extern void MaybeClearChannelFlagAndResetFloat0x48(ActorEventRecord *record, void *stack);
-extern void MaybeConfigureRenderSlotFromCtx(ActorEventRecord *record, void *stack);
-extern void MaybeCopyActorSubStateField0x14(ActorEventRecord *record, void *stack);
+extern void OpConfigureRenderSlotFromCtx(ActorEventRecord *record, void *stack);
+extern void OpCopyActorSubStateField0x14(ActorEventRecord *record, void *stack);
 extern void MaybeCopyIndirectFieldOrZero1(ActorEventRecord *record, void *stack);
 extern void MaybeForwardActorExtraDataPtrEvent(ActorEventRecord *record, void *stack);
 extern void OpForwardActorField0x16(ActorEventRecord *record, void *stack);
@@ -240,7 +240,7 @@ extern void OpForwardActorInitValue8(ActorEventRecord *record, void *stack);
 extern void OpForwardActorInitValue9(ActorEventRecord *record, void *stack);
 extern void OpForwardActorPoolValue(ActorEventRecord *record, void *stack);
 extern void OpForwardAllocActor(ActorEventRecord *record, void *stack);
-extern void MaybeForwardArraySlotField0x94(ActorEventRecord *record, void *stack);
+extern void OpForwardArraySlotField0x94(ActorEventRecord *record, void *stack);
 extern void ForwardArraySlotField0x9C(ActorEventRecord *record, void *stack);
 extern void OpForwardAspectRatio(ActorEventRecord *record, void *stack);
 extern void OpForwardClearActorFlag0xC0Field0x16(ActorEventRecord *record, void *stack);
@@ -251,13 +251,13 @@ extern void OpForwardConfigureRenderSlot(ActorEventRecord *record, void *stack);
 extern void OpForwardCounterByte0x141(ActorEventRecord *record, void *stack);
 extern void OpForwardCurrentPlayerIndex(ActorEventRecord *record, void *stack);
 extern void OpForwardEndingStateByte(ActorEventRecord *record, void *stack);
-extern void MaybeForwardExtraDataClearFlags0x6(ActorEventRecord *record, void *stack);
+extern void OpForwardExtraDataClearFlags0x6(ActorEventRecord *record, void *stack);
 extern void OpForwardExtraDataField0x0(ActorEventRecord *record, void *stack);
 extern void OpForwardExtraDataField0x4WithFallback(ActorEventRecord *record, void *stack);
 extern void OpForwardExtraDataField0x6Bit(ActorEventRecord *record, void *stack);
 extern void OpForwardExtraDataField0x8(ActorEventRecord *record, void *stack);
 extern void OpForwardExtraDataFloatField0x2C(ActorEventRecord *record, void *stack);
-extern void MaybeForwardExtraDataSetFlags0x6(ActorEventRecord *record, void *stack);
+extern void OpForwardExtraDataSetFlags0x6(ActorEventRecord *record, void *stack);
 extern void OpForwardExtraDataStateByte0x7A(ActorEventRecord *record, void *stack);
 extern void OpForwardFloatAdd(ActorEventRecord *record, void *stack);
 extern void OpForwardFloatDiv(ActorEventRecord *record, void *stack);
@@ -378,8 +378,8 @@ extern void RequestShopTransition(ActorEventRecord *record, void *stack);
 extern void RequestSoundTestTransition(ActorEventRecord *record, void *stack);
 extern void RequestVsSetupTransition(ActorEventRecord *record, void *stack);
 extern void OpResetCounterByte0x141(ActorEventRecord *record, void *stack);
-extern void MaybeSetActorSubStateByte0x4(ActorEventRecord *record, void *stack);
-extern void MaybeSetActorSubStateByte0x5(ActorEventRecord *record, void *stack);
+extern void OpSetActorSubStateByte0x4(ActorEventRecord *record, void *stack);
+extern void OpSetActorSubStateByte0x5(ActorEventRecord *record, void *stack);
 extern void MaybeSetActorSubStateWord0x0(ActorEventRecord *record, void *stack);
 extern void MaybeSetBitFlagInRecordArray1(ActorEventRecord *record, void *stack);
 extern void MaybeSetBitFlagOnIndirectPtr1(ActorEventRecord *record, void *stack);
@@ -570,7 +570,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     MaybeForwardPoolFieldToReleaseNode, /* 26 */
     OpSetActorFieldBitsAndRegisterRenderSlotHandle, /* 27 */
     OpForwardActorField0x1ABits, /* 28 */
-    MaybeSetActorSubStateByte0x4, /* 29 */
+    OpSetActorSubStateByte0x4, /* 29 */
     OpSetInnerRecordCallbacksAndClearField0x8, /* 30 */
     MaybeSetActorSubStateWord0x0, /* 31 */
     MaybeSetActorExtraDataScaledPositionFields0x10, /* 32 */
@@ -581,9 +581,9 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpSetActorExtraDataShortTriple0x10, /* 37 */
     OpForwardExtraDataField0x0, /* 38 */
     OpSetActorExtraDataVec3Field0x18, /* 39 */
-    MaybeSetActorSubStateByte0x5, /* 40 */
-    MaybeForwardExtraDataSetFlags0x6, /* 41 */
-    MaybeForwardExtraDataClearFlags0x6, /* 42 */
+    OpSetActorSubStateByte0x5, /* 40 */
+    OpForwardExtraDataSetFlags0x6, /* 41 */
+    OpForwardExtraDataClearFlags0x6, /* 42 */
     OpSetActorExtraDataFourFloatField0x10, /* 43 */
     OpSetActorExtraDataFourFloatField0x20, /* 44 */
     OpTransformActorExtraDataVec3Pair, /* 45 */
@@ -663,7 +663,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardSpawnParams3, /* 119 */
     OpForwardSpawnParams4, /* 120 */
     OpForwardTwoValues3, /* 121 */
-    MaybeCopyActorSubStateField0x14, /* 122 */
+    OpCopyActorSubStateField0x14, /* 122 */
     MaybeForwardActorExtraDataAngle0x14FromDegrees, /* 123 */
     OpForwardActorInitValue18, /* 124 */
     OpForwardActorInitValue17, /* 125 */
@@ -874,7 +874,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     Thunk_8002ABF4, /* 330 */
     OpForwardFourLookupsWithResult1, /* 331 */
     OpAdvanceStateByteAndStorePayload0x150, /* 332 */
-    MaybeForwardArraySlotField0x94, /* 333 */
+    OpForwardArraySlotField0x94, /* 333 */
     OpIncrementSoundCategoryCounter, /* 334 */
     OpForwardSixLookups1, /* 335 */
     Thunk_8002D9B4, /* 336 */
@@ -930,7 +930,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpGetSlotByteField0x84, /* 386 */
     OpForwardTwoValues30, /* 387 */
     OpForwardActorInitValue31, /* 388 */
-    MaybeConfigureRenderSlotFromCtx, /* 389 */
+    OpConfigureRenderSlotFromCtx, /* 389 */
     OpForwardActorExtraDataFloatField0x78, /* 390 */
     OpForwardSoundParams5, /* 391 */
     OpForwardActorInitValue6, /* 392 */
@@ -1029,7 +1029,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpSetActorManagerVec3Field, /* 485 */
     OpForwardIntThreeFloats3, /* 486 */
     OpForwardZeroTwoValues1, /* 487 */
-    MaybeApplyUnlockMask, /* 488 */
+    OpApplyUnlockMask, /* 488 */
     SetResultToUnlockMask, /* 489 */
     MaybeShiftMessageChannelHistory, /* 490 */
     OpForwardActorInitValue7, /* 491 */

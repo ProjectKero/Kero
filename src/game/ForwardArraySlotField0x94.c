@@ -10,9 +10,11 @@
  * Real struct-array subscript (see game/GameState.h's PlayerRecord).
  * Sibling of ForwardArraySlotField0x9C - same (owner, list)
  * event-forwarder shape and g_levelData per-player records, but sets
- * that player record's own +0x94 byte field instead.
+ * that player record's own +0x94 byte field instead. Reached only
+ * through g_actorEventOpcodeTable, entry 333 (no direct `bl` callers
+ * found anywhere else in the project).
  */
-void MaybeForwardArraySlotField0x94(ActorEventRecord *owner, void *stack) {
+void OpForwardArraySlotField0x94(ActorEventRecord *owner, void *stack) {
     PlayerRecord *records = (PlayerRecord *) g_levelData;
     s32 index = *(s32 *) ((u8 *) stack - 8);
     s32 value = *(s32 *) ((u8 *) stack - 4);

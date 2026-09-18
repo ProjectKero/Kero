@@ -4,15 +4,17 @@
 /**
  * @note Address: 0x80029138
  * @note Size: 0x1C
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm; field name unconfirmed.
  * Event-forwarder shape, but with owner/list roles swapped versus the
  * usual convention - list-8 is the actor, list-4 is the mask. Clears
  * `mask` bits out of actor's extra-data buffer (+0x74)'s own +6 u16
- * field. Sibling of MaybeForwardExtraDataSetFlags0x6 (sets instead of
- * clears).
+ * field. Sibling of OpForwardExtraDataSetFlags0x6 (sets instead of
+ * clears). Reached only through g_actorEventOpcodeTable, entry 42 (no
+ * direct `bl` callers found anywhere else in the project).
  */
-void MaybeForwardExtraDataClearFlags0x6(ActorEventRecord *owner, void *stack) {
+void OpForwardExtraDataClearFlags0x6(ActorEventRecord *owner, void *stack) {
     void *actor = *(void **) ((u8 *) stack - 8);
     s32 mask = *(s32 *) ((u8 *) stack - 4);
     u16 *extraData = *(void **) ((u8 *) actor + 0x74);
@@ -23,14 +25,16 @@ void MaybeForwardExtraDataClearFlags0x6(ActorEventRecord *owner, void *stack) {
 /**
  * @note Address: 0x80029154
  * @note Size: 0x1C
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm; field name unconfirmed.
- * Sibling of MaybeForwardExtraDataClearFlags0x6 immediately above it in
+ * Sibling of OpForwardExtraDataClearFlags0x6 immediately above it in
  * retail - same shape (list-8 actor, list-4 mask), but ORs the mask
  * into actor's extra-data buffer (+0x74)'s own +6 u16 field instead of
- * clearing.
+ * clearing. Reached only through g_actorEventOpcodeTable, entry 41 (no
+ * direct `bl` callers found anywhere else in the project).
  */
-void MaybeForwardExtraDataSetFlags0x6(ActorEventRecord *owner, void *stack) {
+void OpForwardExtraDataSetFlags0x6(ActorEventRecord *owner, void *stack) {
     void *actor = *(void **) ((u8 *) stack - 8);
     s32 mask = *(s32 *) ((u8 *) stack - 4);
     u16 *extraData = *(void **) ((u8 *) actor + 0x74);
@@ -41,14 +45,16 @@ void MaybeForwardExtraDataSetFlags0x6(ActorEventRecord *owner, void *stack) {
 /**
  * @note Address: 0x80029170
  * @note Size: 0x14
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Real first arg (r3) is dead. Writes the s32 at `end`-4, truncated to
  * a byte, into `*(void**)(end-8)`'s own +0x74 field's own +5 byte.
- * Same +0x74 indirection as game/GetActorSubStateFlagByte.c. No
- * direct bl callers found - likely function-pointer-table referenced.
+ * Same +0x74 indirection as game/GetActorSubStateFlagByte.c. Reached
+ * only through g_actorEventOpcodeTable, entry 40 (no direct `bl`
+ * callers found anywhere else in the project).
  */
-void MaybeSetActorSubStateByte0x5(ActorEventRecord *unused, void *endRaw) {
+void OpSetActorSubStateByte0x5(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     *(u8 *) (*(u8 **) (*(u8 **) (end - 8) + 0x74) + 5) = *(s32 *) (end - 4);
 }
@@ -58,11 +64,12 @@ void MaybeSetActorSubStateByte0x5(ActorEventRecord *unused, void *endRaw) {
  * @note Size: 0x14
  * @note Match: 100%
  *
- * Byte-identical shape to MaybeSetActorSubStateByte0x5
+ * Byte-identical shape to OpSetActorSubStateByte0x5
  * (game/SetActorSubStateByte0x5.c), offset +4 instead (also a dead
- * first arg).
+ * first arg). Reached only through g_actorEventOpcodeTable, entry 29
+ * (no direct `bl` callers found anywhere else in the project).
  */
-void MaybeSetActorSubStateByte0x4(ActorEventRecord *unused, void *endRaw) {
+void OpSetActorSubStateByte0x4(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     *(u8 *) (*(u8 **) (*(u8 **) (end - 8) + 0x74) + 4) = *(s32 *) (end - 4);
 }
