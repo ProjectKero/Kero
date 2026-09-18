@@ -101,16 +101,22 @@
  *    ground-truth disasm, TRUE 100% - see game/UpdateFadeState.c's own
  *    doc comment, which already names these "a position accumulator" and
  *    "rate"). Note InitSmoothedRumbleValue does NOT write `rate` - no confirmed
- *    writer exists in currently-decompiled source; the still-unclaimed
- *    fn_8013F684(void *ctx, s32 value), called immediately before
- *    InitSmoothedRumbleValue at all 3 of its own confirmed call sites, is the only
- *    plausible candidate (by elimination and call order) but this is
- *    NOT independently confirmed via disasm - don't treat as settled.
- *  - pad1C: genuinely unconfirmed byte range (+0x1C-+0x3B) - no
- *    consuming file anywhere in the project accesses any offset inside
- *    it - kept as plain byte padding per this project's own standing
- *    rule (kero_data_structure_not_just_bytes): don't guess a name/type
- *    for bytes with no confirmed access site.
+ *    writer exists in currently-decompiled source. (The generic-pointer
+ *    helper called immediately before InitSmoothedRumbleValue at all 3 of
+ *    its own confirmed call sites is now identified as
+ *    AttachMessageTextureCacheEntry (game/AttachMessageTextureCacheEntry.c,
+ *    real address 0x8013F684, TRUE 100%, confirmed via ground-truth disasm
+ *    of all 3 real bl callers project-wide) - it writes `ctx`'s own +0x34
+ *    field, i.e. inside `pad1C` below, NOT `rate` at +0x18. The earlier
+ *    "plausible candidate for rate" hypothesis is superseded - ruled out.)
+ *  - pad1C: genuinely unconfirmed byte range (+0x1C-+0x3B) EXCEPT +0x34,
+ *    which AttachMessageTextureCacheEntry writes a generic `entry`
+ *    pointer into at all 3 of its own g_fadeState call sites (see above) -
+ *    no consuming file anywhere in the project reads it back, so the
+ *    field's real purpose/name stays unconfirmed and it's kept as plain
+ *    byte padding per this project's own standing rule
+ *    (kero_data_structure_not_just_bytes): don't guess a name/type for
+ *    bytes with no confirmed READ site.
  *  - level: written by InitSmoothedRumbleValue from its own `duration`-shaped `d`
  *    parameter UNLESS `d <= 0.0f`, in which case a fallback 0.001f
  *    literal is stored instead (InitSmoothedRumbleValue's own local variable name,

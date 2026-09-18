@@ -8,7 +8,7 @@
 #include "game/LoadDvdAssetEntry.h"
 #include "game/Message.h"
 #include "game/SetVec3.h"
-#include "game/fn_8013F684.h"
+#include "game/AttachMessageTextureCacheEntry.h"
 #include "game/InitSmoothedRumbleValue.h"
 #include "game/sweep_8013F710.h"
 #include "game/game.h"
@@ -109,9 +109,10 @@ extern void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 si
  * `g_levelTransitionParams` before this state was entered.
  *
  * NonMatching, not yet built/diffed against retail. Several call sites
- * (`SetVec3`, `SetDvdReadMode`, `SetSyncDvdRead`, `fn_8013F684`) are
- * called here with fewer arguments than m2c's raw output suggested - the
- * extra values are leftover live registers from immediately-preceding
+ * (`SetVec3`, `SetDvdReadMode`, `SetSyncDvdRead`,
+ * `AttachMessageTextureCacheEntry`) are called here with fewer arguments
+ * than m2c's raw output suggested - the extra values are leftover live
+ * registers from immediately-preceding
  * stores/calls (the SAME "real historical prototype mismatch, callee
  * ignores the extra register" class already documented at several other
  * call sites project-wide, e.g. `game/ForwardActorResultFromGameStateResults.c`),
@@ -225,7 +226,7 @@ void MaybeInitResultsState(void) {
     *(ScaleRecord **) (ctx + 0x13C4) = AllocScaleRecord();
     *(ScaleRecord **) (ctx + 0x13C8) = AllocScaleRecord();
 
-    fn_8013F684(&g_fadeState, fn_800B9B10(5));
+    AttachMessageTextureCacheEntry(&g_fadeState, (void *) fn_800B9B10(5));
     InitSmoothedRumbleValue(&g_fadeState, 1, lbl_8029E000, lbl_8029E01C, kFloatZero, lbl_8029E008);
     fn_8013F710((s8 *) &g_fadeState, 1);
     g_screenFadeOverlay.kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;

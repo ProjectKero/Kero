@@ -13,7 +13,7 @@
 #include "game/BuildRotationMatrices.h"
 #include "game/fn_800AD458.h"
 #include "game/SetAnimChannelNodeFlag.h"
-#include "game/fn_8013F684.h"
+#include "game/AttachMessageTextureCacheEntry.h"
 #include "game/InitSmoothedRumbleValue.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/MaybeSetBgmVolume.h"
@@ -357,7 +357,7 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
     MaybeSetBgmVolume(((SaveSlotData *) g_currentSaveSlot)->bgmVolume);
     MaybeSetSeVolume(((SaveSlotData *) g_currentSaveSlot)->seVolume);
 
-    fn_8013F684(&g_fadeState, fn_800B9B10(5));
+    AttachMessageTextureCacheEntry(&g_fadeState, (void *) fn_800B9B10(5));
     InitSmoothedRumbleValue(&g_fadeState, 1, lbl_8029D380, lbl_8029D400, lbl_8029D390, lbl_8029D3E0);
     fn_8013F710((s8 *) &g_fadeState, 1);
     g_frameTimeNeedsReset = 1;
