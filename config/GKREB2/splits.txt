@@ -1208,14 +1208,8 @@ game/sweep/sweep_80070E3C.c:
 game/SpawnResultsPodiumActor.c:
 	.text       start:0x80070E44 end:0x80071020
 
-game/ResultsStateUpdate.c:
-	.text       start:0x800710A4 end:0x800712F0
-
-game/ResultsStateExit.c:
-	.text       start:0x800712F0 end:0x8007177C
-
-game/ResultsState.c:
-	.text       start:0x8007177C end:0x80071B94
+game/ResultsStateCluster.c:
+	.text       start:0x800710A4 end:0x80071B94
 
 game/MaybeUpdateGashaponState.c:
 	.text       start:0x80071B94 end:0x80071E98
