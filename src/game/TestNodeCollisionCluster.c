@@ -593,15 +593,13 @@ s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
 /**
  * @note Address: 0x800B6FE0
  * @note Size: 0x348
- * @note Match: 15.36% (43/280 instructions)
- *
- * NonMatching: prologue shape itself differs (retail uses a plain fixed
- * `stwu` frame, this compile uses a dynamic stack-realignment prologue -
- * `clrlwi`/`subfic`/`stwux`), cascading through the whole function. Was
- * 23.86% before this file's own fusion (game/fn_800B6FE0.c ->
- * TestNodeCollisionCluster.c) - a real register-pressure/prologue shift
- * from sharing a TU with 3 siblings, not chased further given the
- * pre-fusion match was already far from close.
+ * @note Match: 23.86% fuzzy (report.json fuzzy_match_percent, unchanged
+ * by this file's own fusion); strict positional instruction comparison
+ * is much lower (43/280, 15.36%). NonMatching: prologue shape itself
+ * differs (retail uses a plain fixed `stwu` frame, this compile uses a
+ * dynamic stack-realignment prologue - `clrlwi`/`subfic`/`stwux`),
+ * cascading through the whole function - already far from a close match
+ * either way, not chased further.
  *
  * Collects every `CollisionNode` within `threshold` of the segment from
  * `actor`'s own cached position (`actor+0x38`, the same AABB-shaped
