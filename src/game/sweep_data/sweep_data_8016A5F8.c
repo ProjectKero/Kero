@@ -170,6 +170,7 @@
 #include "game/sweep_data/fn_80094BFC.h"
 #include "game/sweep_data/fn_8009CEDC.h"
 #include "game/sweep_data/fn_8009D064.h"
+#include "game/fn_80075838.h"
 
 extern char kFrogFuelItemNameJp[];
 extern char kFrogFuelItemDescJp[];
@@ -399,7 +400,6 @@ extern void DrawAlphaBlendedOffsetQuad(void);
 extern void fn_80070E3C(void);
 extern void fn_8006FFB4(void);
 extern void fn_8006FB68(void);
-extern void fn_80075838(void);
 extern void MaybeUpdateVsSetupWizard(void);
 extern void fn_8008A4CC(void);
 extern void fn_8008A130(void);

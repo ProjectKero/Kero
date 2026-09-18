@@ -13,6 +13,7 @@
 #include "game/fn_80074C78.h"
 #include "game/fn_80075208.h"
 #include "game/LanguageStringTables.h"
+#include "game/fn_80075838.h"
 
 extern s32 g_frameUpdateSuspended;
 extern s32 g_renderSlotHandleTable[640]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
@@ -25,7 +26,6 @@ extern void *lbl_8029C0F0;     /* scorecard-screen context blob, see game/Scorec
 /* game/SetTevPresetA.c, no header export yet */
 /* one of this state's own not-yet-decompiled per-tab draw helpers */
 /* one of this state's own not-yet-decompiled per-tab draw helpers */
-extern void fn_80075838(void *ctx, s32 elapsedFrames, u8 *scratch); /* this state's own not-yet-decompiled per-frame tick/populate step - fills in the ctx->0x18/0x1E/0x1F fields this function reads */
 
 /**
  * @note Address: 0x800749B0
