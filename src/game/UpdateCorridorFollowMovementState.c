@@ -27,7 +27,11 @@
 
 extern void *g_levelData;
 extern const f32 kHalf; /* 0.5f */
-extern f32 lbl_8029C068;
+/* Real type is a pointer (see game/InitRumbleChannelPattern.h's own doc
+ * comment: a plain `!= 0` check on it compiles to a signed `cmpwi`,
+ * matching a pointer, not a scalar) - was wrongly `extern f32` here,
+ * which would pass it through a float register instead of r3; fixed. */
+extern void *lbl_8029C068;
 extern f32 lbl_8029CAD0;
 extern f32 lbl_8029CAD4;
 extern f32 lbl_8029CAE4;
@@ -69,7 +73,7 @@ extern s32 fn_800AFFB4(void *out, s32 x);
  * fn_800B7328 call) ahead of `self`. */
 
 extern s32 fn_8003E43C(void *a, void *b);
-extern void InitRumbleChannelPattern(f32 a, s8 b, f32 c, f32 d, f32 e, f32 f);
+#include "game/InitRumbleChannelPattern.h"
 
 /* UpdateCorridorFallbackSearchMovementState sits inside this pass's own address range but is not one
  * of its 11 assigned targets - left as an extern, not decompiled here. */

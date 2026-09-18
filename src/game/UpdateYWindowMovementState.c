@@ -31,7 +31,10 @@
 extern void *g_levelData;
 extern const f32 kHalf; /* 0.5f */
 extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant, row[1] (+0xC/+0x14) - see game/DrawChampionAimRibbon.c's own doc comment */
-extern f32 lbl_8029C068;
+/* Real type is a pointer (see game/InitRumbleChannelPattern.h's own doc
+ * comment) - was wrongly `extern f32` here, which would pass it through
+ * a float register instead of r3; fixed. */
+extern void *lbl_8029C068;
 extern f32 lbl_8029CAD0;
 extern f32 lbl_8029CAD4;
 extern f32 lbl_8029CAE8;
@@ -51,7 +54,7 @@ extern f32 lbl_8029CB80;
  * site, not chased transitively. */
 extern s32 fn_800AFFB4(void *out, s32 x);
 extern s32 fn_8003E43C(void *a, void *b);
-extern void InitRumbleChannelPattern(f32 a, s8 b, f32 c, f32 d, f32 e, f32 f);
+#include "game/InitRumbleChannelPattern.h"
 /* fn_80140DE4's shared header (game/fn_80140DE4.h) types its 2nd param
  * f32* - this call site passes a u8*-typed pointer expression
  * (`obj + 0xf8`), which MWCC refuses to implicitly convert to f32*

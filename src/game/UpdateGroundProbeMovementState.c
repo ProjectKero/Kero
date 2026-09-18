@@ -14,6 +14,8 @@
 #include "game/fn_800B32D0.h"
 #include "game/fn_800B7328.h"
 #include "game/fn_800C7A3C.h"
+#include "game/fn_800224DC.h"
+#include "game/FindNearestNodeAndCacheResult.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -48,12 +50,10 @@ extern f32 fn_800B7C14(void *actor, f32 *out, f32 dist);
  * MaybeAccumulateRecordOutput (raw asm byte offsets, works identically
  * either way). Kept the narrower, more accurate local type. */
 extern s32 AccumulateSweepAgainstFaceRecordList(void *node, void *actor, f32 *pos, f32 *hitPosOut, f32 threshold);
-extern void *FindNearestNodeAndCacheResult(u32 treeHandle, f32 *pos);
 extern s32 fn_80012E04(void *actor, void *obj, f32 *pos, f32 y, f32 dt, f32 posY, f32 normalY, f32 normalD);
 extern void fn_801420F8(Mtx44 mtx, f32 angle, f32 pivot);
 extern s32 fn_80040FEC(void *node, void *arg1, s32 zero, f32 y);
 extern void fn_800128F8(void *arg0, void *arg1);
-extern void fn_800224DC(s32 self, s32 index);
 extern s32 fn_8003E43C(void *a, void *b);
 
 /**
@@ -293,7 +293,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
         }
 
         {
-            u8 *hit = FindNearestNodeAndCacheResult((u32) g_actorManager->field0x1C, posAccum);
+            u8 *hit = FindNearestNodeAndCacheResult(g_actorManager->field0x1C, posAccum);
 
             *(u32 *) (obj + 0) &= ~0x100;
             *(f32 *) (obj + 0x6c) = lbl_8029CAD4;

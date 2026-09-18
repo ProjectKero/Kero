@@ -7,9 +7,8 @@
  * real Dolphin SDK function, not a mystery constant getter). Not
  * graduated since this thunk's own real caller is still unconfirmed. */
 #include <dolphin/types.h>
+#include <dolphin/ar.h>
 #include "m2c_macros.h"
-
-extern u32 ARGetBaseAddress(void);
 
 void Thunk_8011E81C(void) {
     ARGetBaseAddress();

@@ -11,6 +11,7 @@
 #include "game/fn_8003E3D4.h"
 #include "game/fn_800B32D0.h"
 #include "game/fn_800B7328.h"
+#include "game/ComputeNormalizedDelta.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -36,12 +37,10 @@ extern f32 lbl_8029CB08;
 extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight, f32 posZ, f32 posX);
 extern s32 fn_8003E43C(void *a, void *b);
 
-/* fn_8012B7E4/ComputeNormalizedDelta: real output-struct shapes unconfirmed (both
- * out of this pass's scope) - `vecA`/`vecB` below are opaque 3-float
- * scratch buffers matching the exact stack offsets retail uses, not
- * independently-typed structs. */
+/* fn_8012B7E4: real output-struct shape unconfirmed (out of this pass's
+ * scope) - `vecA`/`vecB` below are opaque 3-float scratch buffers matching
+ * the exact stack offsets retail uses, not independently-typed structs. */
 extern void fn_8012B7E4(void *actor, s32 kind, f32 *ref, f32 *out, s32 zero, void *arr);
-extern void ComputeNormalizedDelta(f32 *out, f32 *a, f32 *b);
 extern f32 fn_801405A4(f32 x);
 
 /**

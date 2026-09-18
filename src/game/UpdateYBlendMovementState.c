@@ -43,7 +43,10 @@ extern void *g_levelData;
 extern const f32 kHalf; /* 0.5f */
 extern u8 lbl_80166450[];
 extern u8 lbl_80168EE0[];
-extern f32 lbl_8029C068;
+/* Real type is a pointer (see game/InitRumbleChannelPattern.h's own doc
+ * comment) - was wrongly `extern f32` here, which would pass it through
+ * a float register instead of r3; fixed. */
+extern void *lbl_8029C068;
 extern f32 lbl_8029CAD0;
 extern f32 lbl_8029CAD4;
 extern f32 lbl_8029CAE8;
@@ -78,7 +81,7 @@ extern s32 fn_8003E43C(void *a, void *b);
  * (same unresolved ambiguity noted in game/UpdateCorridorFollowMovementState.c), so kept at
  * this cluster's already-established 2-arg shape for consistency. */
 extern s32 fn_800AFFB4(void *out, s32 y);
-extern void InitRumbleChannelPattern(f32 a, s8 b, f32 c, f32 d, f32 e, f32 f);
+#include "game/InitRumbleChannelPattern.h"
 
 /**
  * @note Address: 0x8001B718

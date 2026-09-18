@@ -13,6 +13,8 @@
 #include "game/CopyActorManagerSlotWidget.h"
 #include "game/fn_800ABF8C.h"
 #include "game/ResolvedCourseHandle.h"
+#include "game/fn_800224DC.h"
+#include "game/FindNearestNodeAndCacheResult.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -100,7 +102,7 @@ extern const f32 kHalf; /* 0.5f */
 extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant, row[1] (+0xC) used as a fixed cross-product axis - see game/DrawChampionAimRibbon.c's own doc comment */
 extern s16 lbl_80169554[]; /* per-hazard marker-callback-index table, indexed by fn_800063B4()'s own return - real element count/shape unconfirmed */
 extern void *g_levelData;
-extern s32 lbl_8029C068;
+extern void *lbl_8029C068; /* real type is a pointer, see game/InitRumbleChannelPattern.h's own doc comment */
 extern f32 lbl_8029CAD0;
 extern f32 lbl_8029CAD4;
 extern f32 lbl_8029CAD8;
@@ -137,7 +139,6 @@ extern void fn_8004F678(void *levelData);
  * platform (raw register copy either way) but fixed for correctness). */
 #include "game/fn_800C98EC.h"
 #include "game/fn_800CA24C.h"
-extern void *FindNearestNodeAndCacheResult(void *tree, void *pos);
 extern void fn_8012CEC0(void *a, void *b, void *pos, u8 *row);
 /* fn_80134D70.h - real header (confirmed via other real callers
  * FinishHitReaction.c/ObjectTriggerCheck.c). Ground-truth disasm at both
@@ -148,8 +149,15 @@ extern void fn_8012CEC0(void *a, void *b, void *pos, u8 *row);
  * missing that 2nd argument entirely (dropping the gate value on the
  * floor instead of forwarding it), a real bug now fixed. */
 #include "game/fn_80134D70.h"
-extern void InitRumbleChannelPattern(s32 a, f32 b, f32 c, f32 d, f32 e);
-extern void fn_800224DC(s32 self, s32 index);
+/* Real 6-arg signature (game/InitRumbleChannelPattern.h) - this file's own
+ * local extern/call sites were missing the real 2nd argument (the channel
+ * index, `(s8) *(slot+0x91)` - already being read for the surrounding
+ * `>= 0` gate but dropped on the floor instead of forwarded), confirmed
+ * via ground-truth disasm at both of this file's own call sites
+ * (0x800171e0/0x8001766c: r4 stays live from the `lbz`/`extsb.` gate
+ * check straight through to the `bl`), same class of bug as the
+ * fn_80134D70 call sites above. Fixed. */
+#include "game/InitRumbleChannelPattern.h"
 extern s32 fn_8003E43C(void *a, void *b);
 extern void fn_80018320(void *arg0, void *arg1, f32 farg0); /* sibling in this same 0x80014928-0x80019 span, not among this pass's 4 assigned targets */
 #include "game/fn_80011BA8.h"
@@ -413,8 +421,9 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
 
             {
                 u8 *slot = (u8 *) g_levelData + *(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0;
-                if ((s8) *(u8 *) (slot + 0x91) >= 0) {
-                    InitRumbleChannelPattern(lbl_8029C068, lbl_8029CB64, lbl_8029CB68, lbl_8029CB6C, lbl_8029CAD4);
+                s8 idx = (s8) *(u8 *) (slot + 0x91);
+                if (idx >= 0) {
+                    InitRumbleChannelPattern(lbl_8029C068, idx, lbl_8029CB64, lbl_8029CB68, lbl_8029CB6C, lbl_8029CAD4);
                 }
             }
 
@@ -575,8 +584,9 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
 
                     {
                         u8 *slot = (u8 *) g_levelData + *(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0;
-                        if ((s8) *(u8 *) (slot + 0x91) >= 0) {
-                            InitRumbleChannelPattern(lbl_8029C068, lbl_8029CB64, lbl_8029CB68, lbl_8029CB6C, lbl_8029CAD4);
+                        s8 idx = (s8) *(u8 *) (slot + 0x91);
+                        if (idx >= 0) {
+                            InitRumbleChannelPattern(lbl_8029C068, idx, lbl_8029CB64, lbl_8029CB68, lbl_8029CB6C, lbl_8029CAD4);
                         }
                     }
                     *(u32 *) ((u8 *) g_levelData + 4) &= ~0x4000000;

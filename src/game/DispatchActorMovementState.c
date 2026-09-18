@@ -102,7 +102,6 @@ extern void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f3
 #include "game/UpdateCorridorGroundNormalMovementState.h"
 
 extern s32 fn_8012B7E4(void *actor, s32 kind, void *ref, f32 *out, s32 zero, void *arr);
-extern void ComputeNormalizedDelta(f32 *out, f32 *a, f32 *b);
 #include "game/fn_8001267C.h"
 #include "game/AddPlayerSlotFloatDelta.h"
 #include "game/IncrementStickyErrorCounter.h"
@@ -129,11 +128,12 @@ extern void ComputeNormalizedDelta(f32 *out, f32 *a, f32 *b);
 #include "game/fn_80050470.h"
 #include "game/fn_800B32D0.h"
 #include "game/fn_800B7328.h"
+#include "game/fn_800224DC.h"
+#include "game/ComputeNormalizedDelta.h"
 extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
 extern f32 fn_800AFFB4(void *out, s32 y, s32 x);
 extern f32 fn_801405A4(f32 x);
 extern s32 fn_8003E43C(void *a, void *b);
-extern void fn_800224DC(s32 self, s32 index);
 
 /**
  * @note Address: 0x80013024
