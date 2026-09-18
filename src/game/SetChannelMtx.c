@@ -25,20 +25,15 @@ extern u8 lbl_8029A810[0x1420];
  * offsets 100% confirmed; the gap is the same register-scheduling
  * plateau as SetChannelMtx just above (see that function's own comment
  * and kero_setchannelmtx memory), not independently chased further here.
- * UPDATED 2026-09-06 (decomp-permuter): same `wordSrc[8]`-caching
- * register-allocation nudge as SetChannelMtx's own win, transplanted
- * separately since the identical fix at a higher score (14840, and its
- * neighbors up to 15325) did NOT reproduce here - those all landed a
- * genuine REGRESSION (73.85% -> as low as 61.35%) once translated into
- * this file's real RenderState-struct-cast style, despite scoring
- * better in the permuter's raw-offset-cast scaffold; 14840 itself was
- * separately rejected outright as a logic bug regardless (it moved the
- * `unk1C4 + depthBiasRaw -> unkE8` store to fire unconditionally before
- * `return 0`, which target.o's real disasm confirms retail never does -
- * that store only exists inside the `chan==2 && depthBiasRaw != 0`
- * block before `return 1`). Only the smaller, verified-safe 15490
- * candidate (a single cached word, no branch restructuring) actually
- * transferred: fuzzy_match 73.85% -> 75.41%.
+ * Same `wordSrc[N]`-caching register-allocation nudge as SetChannelMtx's
+ * own fix (below), but SetChannelMtx's exact candidate regressed here
+ * once translated into this file's real RenderState-struct-cast style -
+ * a separate, smaller single-word-cache candidate (no branch
+ * restructuring) is what's landed. A similarly-scoring candidate that
+ * moved the `unk1C4 + depthBiasRaw -> unkE8` store to fire
+ * unconditionally before `return 0` was rejected as a real logic bug -
+ * retail only stores it inside the `chan==2 && depthBiasRaw != 0` block
+ * before `return 1`.
  */
 s32 SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored) {
     u32 word8;
