@@ -12,8 +12,8 @@
  * NOT yet added here: the 2 files' own field offsets past +0x20
  * disagree with each other in a way not yet reconciled, needs more
  * investigation before adding), 0x1D (game/fn_8008787C.c, a positioned
- * sound-emitter actor - its own posX/Y/Z below), and 0x12/0x13 seen
- * generically in game/PoolNodeReleaseHook.c's teardown (frees
+ * sound-emitter actor - see ActorType8Kind1DData below), and 0x12/0x13
+ * seen generically in game/PoolNodeReleaseHook.c's teardown (frees
  * subBuffer for either). Only fields confirmed common/safe across
  * kinds (or specific to a single cleanly-understood kind) are given
  * real names below - the rest of the 0x120 bytes are unconfirmed and
@@ -24,11 +24,20 @@ typedef struct ActorType8ExtraData {
     s8 unk5;      /* 0x5: real storage per game/AllocActorWithBytes.c */
     u8 pad06[0x16];
     void *subBuffer; /* 0x1C: freed (not cleared) when kind == 0x12 or 0x13 */
-    u8 pad20[0x8];
-    f32 posX;     /* 0x28: kind==0x1D only (game/fn_8008787C.c) - a positioned sound-emitter's Vec3 */
-    f32 posY;     /* 0x2C */
-    f32 posZ;     /* 0x30 */
-    u8 pad34[0xEC];
+    u8 pad20[0x100];
 } ActorType8ExtraData;
+
+/* kind==0x1D's own real data, embedded at ActorType8ExtraData+0x10
+ * (game/fn_8008787C.c - a positioned sound-emitter actor). A real
+ * nested type, not a raw offset into the outer struct: the outer
+ * struct's own +0x10 region is genuinely polymorphic by kind (like the
+ * rest of the struct past +0x1C), so this is its own separate type
+ * rather than named fields on ActorType8ExtraData itself. */
+typedef struct ActorType8Kind1DData {
+    u8 pad00[0x18];
+    f32 posX; /* 0x18 */
+    f32 posY; /* 0x1C */
+    f32 posZ; /* 0x20 */
+} ActorType8Kind1DData; /* size 0x24 */
 
 #endif
