@@ -48,29 +48,24 @@ extern f32 lbl_8029D3E0; /* fade target constant, real value TBD - passed to Ini
  * mechanism MainLoop itself consumes, same as every other GAME_STATE_*'s
  * own exit path.
  *
- * UPDATED 2026-09-10: 83.26% -> 94.87% fuzzy (4/80 instruction
- * mismatches, correct 312-byte size). 3 real bugs found via rawdiff:
- * (1) the `g_nextGameStateIndex = X; g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;`
- * statement order was backwards in every case - retail reads
- * g_gameStateFlags (for the OR) BEFORE writing g_nextGameStateIndex, so
- * the real source order is flags-then-index, not index-then-flags;
- * (2) `state->pendingTransitionKind` value 4 is NOT a generic `default:`
- * catch-all - it's its own explicit `case 4:` (confirmed: values >5 fall
- * out of the switch doing nothing, matching retail's real `bge <exit>`
- * after the `case 5` test, which a true C `default:` label could never
- * produce); folding the outer `!= 3` guard into the switch itself as an
- * empty `case 3: break;` reproduces retail's exact balanced binary
- * comparison-tree shape (this also fixed a `cmpwi`-vs-`cmplwi` signed/
- * unsigned mismatch on the value-3 test, a side effect of the merge, not
- * a separate cast); (3) hoisting the twice-used `lbl_8029D390` argument
- * into an explicit `f32 zero` local declared BEFORE `state->phaseEntered
- * = 1` reproduced retail's real early `lfs` scheduling for it. Sole
- * remaining residual: the InitSmoothedRumbleValue call's `ctx` pointer
- * materialization (`addi r3,...@l`) and `mode` (`li r4,2`) load LAST
- * (immediately before the call) in retail, but earlier (interleaved with
- * the `phaseEntered` store) here - tried hoisting all 3 float args to
- * named locals together, made it worse (6 -> 8 diffs), reverted; pure
- * call-argument scheduling, not chased further.
+ * NonMatching, 94.87% fuzzy (4/80 instruction mismatches, correct
+ * 312-byte size). `g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;`
+ * is read/written BEFORE `g_nextGameStateIndex = X;` in every case -
+ * retail's real source order is flags-then-index, not index-then-flags.
+ * `state->pendingTransitionKind` value 4 is its own explicit `case 4:`,
+ * not a `default:` catch-all (values >5 fall out of the switch doing
+ * nothing, matching retail's real `bge <exit>` after the `case 5` test,
+ * which a true `default:` label could never produce); the outer `!= 3`
+ * guard is folded into the switch itself as an empty `case 3: break;`
+ * to reproduce retail's exact balanced binary comparison-tree shape.
+ * The twice-used `lbl_8029D390` argument is hoisted into an explicit
+ * `f32 zero` local declared BEFORE `state->phaseEntered = 1` to
+ * reproduce retail's real early `lfs` scheduling for it. Sole remaining
+ * residual: the InitSmoothedRumbleValue call's `ctx` pointer
+ * materialization and `mode` load happen LAST (immediately before the
+ * call) in retail, but earlier here (interleaved with the
+ * `phaseEntered` store) - a pure call-argument scheduling tie, not
+ * chased further.
  */
 s32 MaybeUpdateCourseSelectTransitionOut(CourseSelectState *state, PadSlot *pad, f32 dt) {
     if (state->phaseEntered == 0) {
