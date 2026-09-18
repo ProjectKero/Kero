@@ -11,10 +11,8 @@
 #include "game/RenderEngine.h"
 #include "game/FloatSplitUtil.h"
 
-/* real 1st param is f32* (game/AccumulateOptionalFloat.c) - kept local
- * s32 since matching the real header's type changes this already-
- * matched function's generated code. */
-extern void AccumulateOptionalFloat(s32 a, f32 dt);
+#include "game/AccumulateOptionalFloat.h"
+#include "game/ScaleRecord.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/DrawDebugHighlightRect.h"
 #include "game/DrawFormattedLevelMessage.h"
@@ -64,7 +62,6 @@ extern BOOL g_resetButtonPressed;
  * value. Real historical prototype mismatch from separate compilation,
  * not a bug - kept local. */
 extern void SetScreenFadeOverlayThresholds(ScreenFadeOverlay *overlay, s32 mode, void *rect0, void *rect1, f32 w, f32 h);
- /* game/AccumulateOptionalFloat.c (real 1st param is f32*) */
 
 extern u8 lbl_80164760[0x44]; /* real per-champion-state dispatch sub-table lives at +0x14, see below */
 extern s32 g_renderSlotHandleTable[]; /* .bss render-slot-handle array (640 s32 entries, 0xA00 bytes), the SAME array ActorEventHandlerCluster_*.c/game/ShopMenuGrid.c already established. RECONCILED 2026-09-04: direct disasm at this function's own real call site (0x8000cba4: `lis r3,g_renderSlotHandleTable@ha; addi r3,r3,g_renderSlotHandleTable@l; lwz r25,0x1c(r3)`) confirms it's a plain word load at a fixed +0x1C byte offset from the array base, no different from ShopMenuGrid.c's own `g_renderSlotHandleTable[itemId+10]` pattern - since 0x1C/4 = 7, this is just `g_renderSlotHandleTable[7]`'s bit pattern read back as a cached pointer. Not a separate struct/global; the "2 usages not reconciled" flag is resolved in favor of the single array type (still an open question for the superficially-similar g_ambientSoundChannelState in game/AmbientSoundChannel_2.c, not checked here). */
@@ -394,7 +391,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
         }
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029C9A0);
-        AccumulateOptionalFloat(*(s32 *) (ctx + 0x85F4), lbl_8029C9A0);
+        AccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), lbl_8029C9A0);
         fn_8013F894((void *) lbl_8029C068, lbl_8029C9A0);
     }
 

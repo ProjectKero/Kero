@@ -3,15 +3,8 @@
 #include "game/GameHeap.h"
 #include "dsp/fn_80138B30.h"
 #include "dsp/fn_80142C0C.h"
-/* fn_80140DE4/fn_80143340's shared headers type their 2nd param f32* -
- * this file's own call sites pass a u8*-typed pointer expression
- * (`dst + 0x10` etc), which MWCC refuses to implicitly convert to f32*
- * (verified: "illegal implicit conversion from 'unsigned char *' to
- * 'float *'" - void* would convert implicitly but u8* does not). Kept
- * local with the wider void* param instead of switching to the real
- * headers. */
-extern void fn_80140DE4(void *arg0, void *arg1);
-extern void fn_80143340(void *arg0, void *arg1);
+#include "game/fn_80140DE4.h"
+#include "game/fn_80143340.h"
 extern f32 lbl_8029FE60;
 
 /**
@@ -334,7 +327,7 @@ void *fn_80138024(s32 count, s32 kind, void *src) {
                     M2C_FIELD(dst, f32 *, 0x14) = -M2C_FIELD(dst, f32 *, 0x14);
                     M2C_FIELD(dst, f32 *, 0x18) = -M2C_FIELD(dst, f32 *, 0x18);
                 }
-                fn_80140DE4(quat, dst + 0x10);
+                fn_80140DE4(quat, (f32 *)(dst + 0x10));
                 quat[3] = M2C_FIELD(dst, f32 *, 0x1C);
                 fn_80143340(dst + 0x20, quat);
 
@@ -350,7 +343,7 @@ void *fn_80138024(s32 count, s32 kind, void *src) {
                         M2C_FIELD(cur, f32 *, 0x14) = -M2C_FIELD(cur, f32 *, 0x14);
                         M2C_FIELD(cur, f32 *, 0x18) = -M2C_FIELD(cur, f32 *, 0x18);
                     }
-                    fn_80140DE4(quat2, cur + 0x10);
+                    fn_80140DE4(quat2, (f32 *)(cur + 0x10));
                     quat2[3] = M2C_FIELD(cur, f32 *, 0x1C);
                     fn_80143340(cur + 0x20, quat2);
                     if (prev != NULL) {

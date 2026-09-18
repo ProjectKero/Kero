@@ -3,14 +3,19 @@
 #include "game/MaybeSetTargetIdAndFlag.h"
 
 extern void fn_80012E04(void *a, void *b, void *c, f32 d); /* still undecompiled */
-/* AdvanceAnimTimerAndEvaluate's real, decompiled signature (game/AdvanceAnimTimerAndEvaluate.c) is
- * f32(void *ctx, f32 delta) - this call site's own confirmed True 100%
- * bytes genuinely pass `b1` (a raw pointer, not a float) as arg1 and
- * discard the return value; a real historical prototype mismatch from
- * separate compilation, not a bug - kept local rather than switching to
- * the shared header (which would force an invalid pointer-to-float
- * conversion here anyway). */
-extern void AdvanceAnimTimerAndEvaluate(void *a, void *b);
+/* AdvanceAnimTimerAndEvaluate's real, decompiled signature
+ * (game/AdvanceAnimTimerAndEvaluate.c) is f32(void *ctx, f32 delta).
+ * Confirmed via ground-truth disasm (build/GKREB2/asm/game/fn_80010690.s):
+ * this call site's `bl` has NO argument setup at all - r3 still holds
+ * this function's own `a` unchanged since entry, and `delta` (f1) is
+ * whatever value the CALLER of fn_80010690 itself left there. This is
+ * the same "hidden f1 forward" idiom already established project-wide
+ * for ArcSinPoly/fn_801405A4 (see game/QuatSlerp.c's own comment) - `b`,
+ * this function's OTHER parameter, is genuinely never read here at all
+ * (dead, not passed to the callee in any register). Declared locally
+ * with only the real `ctx` parameter, omitting `delta` to reproduce
+ * retail's implicit forward rather than a fabricated 2nd argument. */
+extern f32 AdvanceAnimTimerAndEvaluate(void *ctx);
 
 /**
  * @note Address: 0x80010690
@@ -19,9 +24,9 @@ extern void AdvanceAnimTimerAndEvaluate(void *a, void *b);
  *
  * Dispatches on `b`'s own `+0x7A` state byte: state 0 clears
  * `b->0xB8` to 0 then calls the still-undecompiled
- * fn_80012E04(a, b, a+0x38, b->0x9C); state 1 forwards straight to
- * the still-undecompiled AdvanceAnimTimerAndEvaluate(a, b); any other state does
- * nothing.
+ * fn_80012E04(a, b, a+0x38, b->0x9C); state 1 forwards to
+ * AdvanceAnimTimerAndEvaluate(a, <implicit delta forward>); any other
+ * state does nothing.
  */
 void fn_80010690(void *a, void *b) {
     u8 *a1 = (u8 *) a;
@@ -33,7 +38,7 @@ void fn_80010690(void *a, void *b) {
         fn_80012E04(a1, b1, a1 + 0x38, *(f32 *) (b1 + 0x9C));
         break;
     case 1:
-        AdvanceAnimTimerAndEvaluate(a1, b1);
+        AdvanceAnimTimerAndEvaluate(a1);
         break;
     }
 }
