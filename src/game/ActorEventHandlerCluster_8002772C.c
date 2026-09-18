@@ -54,9 +54,11 @@ extern f32 lbl_8029BFFC[2];
  * residuals are confined to the 3rd/4th sub-block (after `pair = pair +
  * 8`), a register-allocation tie-break (see MaybeSetChannelBitField0x18's
  * own comment for the exact gap and what's been tried against it).
- * OpSetChannelFourFloatField0xF0's much larger 256-vs-700-byte gap is a
- * separate, still-uninvestigated structural issue. The indexed `else`
- * branch matches retail exactly on every variant.
+ * OpSetChannelFourFloatField0xF0 (2026-09-18: was a much larger ~700-byte
+ * gap - fixed a real int-to-float conversion bug, now 97.94%, same 3rd/
+ * 4th sub-block tie-break as the rest of this family) - see that
+ * function's own comment. The indexed `else` branch matches retail
+ * exactly on every variant.
  */
 typedef struct {
     void *primary;
@@ -86,22 +88,13 @@ void OpForwardExtraDataField0x4WithFallback(ActorEventRecord *dest, void *stackR
 /**
  * @note Address: 0x80027754
  * @note Size: 0x4C
+ * @note Match: 100%
  *
  * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
  * param) is never touched. Adds a stored position (g_levelData's own
  * `+0x2DC/+0x2E0/+0x2E4` floats) to `stack[-3..-1]` and stores the sum
  * into `stack[-4]`'s own `+0x38/+0x3C/+0x40` fields. No-op if
  * `stack[-4]` or g_levelData is NULL.
- *
- * CORRECTION (file fusion pass, 2026-09): the pre-merge configure.py
- * Object() comment claimed "TRUE 100%, confirmed via raw_bytes_match"
- * for this function - re-verified false via raw_bytes_match against
- * the leftover pre-merge .o (retail=76 bytes, ours=152 bytes, 20 real
- * diffs) both before and after this merge (byte-identical diff in
- * both cases, so the merge itself changed nothing - this was already
- * a stale/incorrect Matching claim). Real logic above is unchanged and
- * still believed correct; the actual codegen gap has not been
- * investigated.
  */
 void OpAddStatePositionOffsetToTarget(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -117,9 +110,9 @@ void OpAddStatePositionOffsetToTarget(ActorEventRecord *dest, void *stackRaw) {
         return;
     }
 
-    *(f32 *) ((u8 *) target + 0x38) = *(f32 *) ((u8 *) state + 0x2DC) + stack[-3];
-    *(f32 *) ((u8 *) target + 0x3C) = *(f32 *) ((u8 *) state + 0x2E0) + stack[-2];
-    *(f32 *) ((u8 *) target + 0x40) = *(f32 *) ((u8 *) state + 0x2E4) + stack[-1];
+    *(f32 *) ((u8 *) target + 0x38) = *(f32 *) ((u8 *) state + 0x2DC) + *(f32 *) &stack[-3];
+    *(f32 *) ((u8 *) target + 0x3C) = *(f32 *) ((u8 *) state + 0x2E0) + *(f32 *) &stack[-2];
+    *(f32 *) ((u8 *) target + 0x40) = *(f32 *) ((u8 *) state + 0x2E4) + *(f32 *) &stack[-1];
 }
 
 /**
@@ -139,6 +132,7 @@ void OpForwardTwoValuesResult1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x800277D8
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
  * param) is never touched. `stack[-3]`'s own `+0x68` is treated as the
@@ -148,23 +142,13 @@ void OpForwardTwoValuesResult1(ActorEventRecord *dest, void *stackRaw) {
  * into its `+0x4C` field - retail trusts the caller to pass a valid
  * index/non-NULL channel here (unlike the checked siblings, which
  * also support a `-1` broadcast-to-all-4 mode this one lacks).
- *
- * CORRECTION (file fusion pass, 2026-09): the pre-merge configure.py
- * Object() comment claimed "TRUE 100%, confirmed via raw_bytes_match"
- * for this function - re-verified false via raw_bytes_match against
- * the leftover pre-merge .o (retail=32 bytes, ours=68 bytes, 9 real
- * diffs) both before and after this merge (byte-identical diff in
- * both cases, so the merge itself changed nothing - this was already
- * a stale/incorrect Matching claim). Real logic above is unchanged and
- * still believed correct; the actual codegen gap has not been
- * investigated.
  */
 void OpSetIndexedChannelFloatField0x4C(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     void **channels = (void **) ((u8 *) stack[-3] + 0x68);
     void *target = channels[stack[-2]];
 
-    *(f32 *) ((u8 *) target + 0x4C) = stack[-1];
+    *(f32 *) ((u8 *) target + 0x4C) = *(f32 *) &stack[-1];
 }
 
 /**
@@ -359,13 +343,31 @@ void OpSetChannelFloatField0x6C(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x800279F4
  * @note Size: 0x100
+ * @note Match: 97.94%
  *
  * Same family, but the channel-array base is `stack[-6]` (one more
  * argSlot back than the single-float siblings) and it writes 4
  * consecutive f32 fields (`+0xF0/+0xF4/+0xF8/+0xFC`, likely a Vec4 or
- * RGBA-shaped field) from `stack[-4]/stack[-3]/stack[-2]/stack[-1]`
- * (each loaded once and reused); `stack[-5]` is the channel-select
- * index (-1 = broadcast).
+ * RGBA-shaped field) from `stack[-4]/stack[-3]/stack[-2]/stack[-1]`;
+ * `stack[-5]` is the channel-select index (-1 = broadcast).
+ *
+ * NonMatching, 97.94% fuzzy (39/64 real word diffs, size now matches
+ * retail's real 256 bytes - was ~700 bytes / unmeasurable before this
+ * pass): the values were being implicitly int-to-float CONVERTED
+ * instead of reinterpreted as already-float argSlot bits (same class
+ * of bug documented at OpSetActorExtraDataVec3Field0x18/
+ * OpInitActorExtraDataPositionFields) - fixed via `*(f32*)&stack[-N]`,
+ * closing the ~500-byte magic-constant-conversion gap. Retail also
+ * reloads each value fresh (`lfs f0, ...`) immediately before every
+ * store rather than caching into named locals - matching that shape
+ * closed the remaining gap down to just the channel-array's own 2nd
+ * "pair" pointer computation, which retail derives via `addi r3,r3,0x8`
+ * reuse of the same base register/immediate offsets rather than a
+ * separately materialized pointer - this is the exact same documented
+ * tie-break already accepted on sibling OpSetChannelFloatField0x40
+ * (tried the same "base2 = base+8" rewrite here too; regressed 39->52,
+ * reverted) - not chased further, same class of MWCC register/
+ * addressing-mode tie-break as the sibling functions.
  */
 void OpSetChannelFourFloatField0xF0(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -379,40 +381,40 @@ void OpSetChannelFourFloatField0xF0(ActorEventRecord *dest, void *stackRaw) {
 
         target = pair0->primary;
         if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0xF0) = stack[-4];
-            *(f32 *) ((u8 *) target + 0xF4) = stack[-3];
-            *(f32 *) ((u8 *) target + 0xF8) = stack[-2];
-            *(f32 *) ((u8 *) target + 0xFC) = stack[-1];
+            *(f32 *) ((u8 *) target + 0xF0) = *(f32 *) &stack[-4];
+            *(f32 *) ((u8 *) target + 0xF4) = *(f32 *) &stack[-3];
+            *(f32 *) ((u8 *) target + 0xF8) = *(f32 *) &stack[-2];
+            *(f32 *) ((u8 *) target + 0xFC) = *(f32 *) &stack[-1];
         }
         target = pair0->secondary;
         if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0xF0) = stack[-4];
-            *(f32 *) ((u8 *) target + 0xF4) = stack[-3];
-            *(f32 *) ((u8 *) target + 0xF8) = stack[-2];
-            *(f32 *) ((u8 *) target + 0xFC) = stack[-1];
+            *(f32 *) ((u8 *) target + 0xF0) = *(f32 *) &stack[-4];
+            *(f32 *) ((u8 *) target + 0xF4) = *(f32 *) &stack[-3];
+            *(f32 *) ((u8 *) target + 0xF8) = *(f32 *) &stack[-2];
+            *(f32 *) ((u8 *) target + 0xFC) = *(f32 *) &stack[-1];
         }
         target = pair1->primary;
         if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0xF0) = stack[-4];
-            *(f32 *) ((u8 *) target + 0xF4) = stack[-3];
-            *(f32 *) ((u8 *) target + 0xF8) = stack[-2];
-            *(f32 *) ((u8 *) target + 0xFC) = stack[-1];
+            *(f32 *) ((u8 *) target + 0xF0) = *(f32 *) &stack[-4];
+            *(f32 *) ((u8 *) target + 0xF4) = *(f32 *) &stack[-3];
+            *(f32 *) ((u8 *) target + 0xF8) = *(f32 *) &stack[-2];
+            *(f32 *) ((u8 *) target + 0xFC) = *(f32 *) &stack[-1];
         }
         target = pair1->secondary;
         if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0xF0) = stack[-4];
-            *(f32 *) ((u8 *) target + 0xF4) = stack[-3];
-            *(f32 *) ((u8 *) target + 0xF8) = stack[-2];
-            *(f32 *) ((u8 *) target + 0xFC) = stack[-1];
+            *(f32 *) ((u8 *) target + 0xF0) = *(f32 *) &stack[-4];
+            *(f32 *) ((u8 *) target + 0xF4) = *(f32 *) &stack[-3];
+            *(f32 *) ((u8 *) target + 0xF8) = *(f32 *) &stack[-2];
+            *(f32 *) ((u8 *) target + 0xFC) = *(f32 *) &stack[-1];
         }
     } else {
         void **channels = (void **) (base + 0x68);
         target = channels[index];
         if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0xF0) = stack[-4];
-            *(f32 *) ((u8 *) target + 0xF4) = stack[-3];
-            *(f32 *) ((u8 *) target + 0xF8) = stack[-2];
-            *(f32 *) ((u8 *) target + 0xFC) = stack[-1];
+            *(f32 *) ((u8 *) target + 0xF0) = *(f32 *) &stack[-4];
+            *(f32 *) ((u8 *) target + 0xF4) = *(f32 *) &stack[-3];
+            *(f32 *) ((u8 *) target + 0xF8) = *(f32 *) &stack[-2];
+            *(f32 *) ((u8 *) target + 0xFC) = *(f32 *) &stack[-1];
         }
     }
 }
