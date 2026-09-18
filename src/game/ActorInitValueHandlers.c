@@ -295,11 +295,11 @@ extern void MaybeForwardPoolFieldToReleaseNode(ActorEventRecord *record, void *s
 extern void MaybeForwardPoolFieldToReleaseNodeChain(ActorEventRecord *record, void *stack);
 extern void MaybeForwardPrevGameStateIndex(ActorEventRecord *record, void *stack);
 extern void MaybeForwardRandomToDestField0x10(ActorEventRecord *record, void *stack);
-extern void MaybeForwardResolvedOffsetCall1(ActorEventRecord *record, void *stack);
-extern void MaybeForwardResolvedOffsetCall2(ActorEventRecord *record, void *stack);
-extern void MaybeForwardResolvedOffsetCall3(ActorEventRecord *record, void *stack);
-extern void MaybeForwardResolvedOffsetCall4(ActorEventRecord *record, void *stack);
-extern void MaybeForwardResolvedOffsetCall5(ActorEventRecord *record, void *stack);
+extern void OpForwardResolvedOffsetCall1(ActorEventRecord *record, void *stack);
+extern void OpForwardResolvedOffsetCall2(ActorEventRecord *record, void *stack);
+extern void OpForwardResolvedOffsetCall3(ActorEventRecord *record, void *stack);
+extern void OpForwardResolvedOffsetCall4(ActorEventRecord *record, void *stack);
+extern void OpForwardResolvedOffsetCall5(ActorEventRecord *record, void *stack);
 extern void MaybeForwardSetActorFlag0x40Field0x16(ActorEventRecord *record, void *stack);
 extern void OpSetActorFlagsAndField0x18(ActorEventRecord *record, void *stack);
 extern void OpForwardSoundParams1(ActorEventRecord *record, void *stack);
@@ -647,8 +647,8 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardActorInitValue37, /* 103 */
     OpSetChannelShortField0xC, /* 104 */
     OpForwardFourIntsAndSevenShortFields1, /* 105 */
-    MaybeForwardResolvedOffsetCall1, /* 106 */
-    MaybeForwardResolvedOffsetCall2, /* 107 */
+    OpForwardResolvedOffsetCall1, /* 106 */
+    OpForwardResolvedOffsetCall2, /* 107 */
     MaybeForwardSpawnParamsWithChannels, /* 108 */
     OpForwardActorInitValue26, /* 109 */
     OpForwardActorInitValue25, /* 110 */
@@ -774,11 +774,11 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardActorInitValue27, /* 230 */
     OpForwardActorInitValue22, /* 231 */
     OpForwardActorInitValue21, /* 232 */
-    MaybeForwardResolvedOffsetCall3, /* 233 */
+    OpForwardResolvedOffsetCall3, /* 233 */
     OpForwardActorInitValue24, /* 234 */
     OpForwardActorInitValue23, /* 235 */
-    MaybeForwardResolvedOffsetCall4, /* 236 */
-    MaybeForwardResolvedOffsetCall5, /* 237 */
+    OpForwardResolvedOffsetCall4, /* 236 */
+    OpForwardResolvedOffsetCall5, /* 237 */
     OpApplyActorFlagAndSetExtraDataShortField0x1C, /* 238 */
     OpForwardIndexToHelper, /* 239 */
     OpToggleGameSystemFlag0x400, /* 240 */

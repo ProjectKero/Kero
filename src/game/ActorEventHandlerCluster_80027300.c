@@ -133,7 +133,7 @@ void MaybeForwardTableIndexedPointerAndTwoValues1(ActorEventRecord *record, void
  * Reached only through g_actorEventOpcodeTable. Writes a
  * ResolveRelOffsetEntry(dest->ownerPtr, stack[-1])+4 result directly
  * into g_levelData's own +0x85F8 field - same "resolve then +4" idiom
- * used by the MaybeForwardResolvedOffsetCallN family. `dest`/`stack`
+ * used by the OpForwardResolvedOffsetCallN family. `dest`/`stack`
  * never read otherwise.
  */
 void MaybeSetLevelDataField0x85F8(ActorEventRecord *dest, s32 *stack) {

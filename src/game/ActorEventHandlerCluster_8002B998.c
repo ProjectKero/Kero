@@ -64,7 +64,7 @@ void MaybeForwardThreeValuesResult1(ActorEventRecord *dest, s32 *stack) {
  * into a callee), calling fn_80042F1C here (2-arg variant). Reached
  * only through g_actorEventOpcodeTable.
  */
-void MaybeForwardResolvedOffsetCall5(ActorEventRecord *dest, s32 *stack) {
+void OpForwardResolvedOffsetCall5(ActorEventRecord *dest, s32 *stack) {
     dest->result = fn_80042F1C(stack[-2], ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]) + 4);
 }
 
@@ -79,7 +79,7 @@ void MaybeForwardResolvedOffsetCall5(ActorEventRecord *dest, s32 *stack) {
  * into a callee), calling fn_80043000 here. Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardResolvedOffsetCall4(ActorEventRecord *dest, s32 *stack) {
+void OpForwardResolvedOffsetCall4(ActorEventRecord *dest, s32 *stack) {
     dest->result = fn_80043000(stack[-3], stack[-2], ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]) + 4);
 }
 
@@ -198,9 +198,9 @@ void OpForwardActorInitValue22(s32 unused, void *ctx) {
  * Event-forwarder: resolves an argSlot-encoded relative offset against
  * dest->ownerPtr via ResolveRelOffsetEntry, adds 4, and forwards it
  * plus 2 more argSlots into fn_80042580, storing its return in
- * dest->result - same shape as the MaybeForwardResolvedOffsetCallN
+ * dest->result - same shape as the OpForwardResolvedOffsetCallN
  * family. Reached only through g_actorEventOpcodeTable.
  */
-void MaybeForwardResolvedOffsetCall1(ActorEventRecord *dest, s32 *stack) {
+void OpForwardResolvedOffsetCall1(ActorEventRecord *dest, s32 *stack) {
     dest->result = fn_80042580(stack[-3], ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-2]) + 4, stack[-1]);
 }

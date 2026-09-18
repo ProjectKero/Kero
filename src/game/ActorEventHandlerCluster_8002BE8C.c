@@ -87,7 +87,7 @@ void OpForwardActorInitValue28(s32 unused, void *ctx) {
  * into a callee), calling fn_80036EC0 here. Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardResolvedOffsetCall2(ActorEventRecord *dest, s32 *stack) {
+void OpForwardResolvedOffsetCall2(ActorEventRecord *dest, s32 *stack) {
     dest->result = fn_80036EC0(stack[-3], ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-2]) + 4, stack[-1]);
 }
 
