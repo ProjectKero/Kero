@@ -14,6 +14,20 @@
 
 #include "game/MergeAabbTreeRecursive.h"
 #include "game/ActorManager.h"
+#include "game/OpForwardActorField0x16.h"
+#include "game/OpForwardActorField0x17.h"
+#include "game/OpForwardActorField0x1ABits.h"
+#include "game/OpForwardAllocActor.h"
+#include "game/OpForwardConditionalCall1.h"
+#include "game/OpForwardConditionalCall2.h"
+#include "game/OpForwardExtraDataField0x8.h"
+#include "game/OpForwardPoolFieldToReleaseNode.h"
+#include "game/OpForwardTwoValues3.h"
+#include "game/OpGetActorExtraDataField.h"
+#include "game/OpGetActorExtraDataField2.h"
+#include "game/OpSetActorExtraDataIntFieldWithSignFlag0xC0.h"
+#include "game/OpSetActorFieldsIfType2.h"
+#include "game/OpSwapActorField0x17.h"
 
  /* was fn_801403E8, now landed - see game/TransformAndNormalizeVectors.c */
 extern const f32 kPi; /* angle/scale ratio constant, see ForwardLevelDataParams.c */

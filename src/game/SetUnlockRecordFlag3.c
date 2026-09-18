@@ -1,5 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
+#include "game/OpSetUnlockRecordFlag1.h"
+#include "game/OpSetUnlockRecordFlag3.h"
 
 extern u8 *g_currentSaveSlot;
 

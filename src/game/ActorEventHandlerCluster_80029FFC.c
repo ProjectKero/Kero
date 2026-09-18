@@ -10,6 +10,15 @@
 #include "game/StateByte8029C142Cluster.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
+#include "game/OpCheckSoundEngineKeyCache.h"
+#include "game/OpForwardActorInitValue4.h"
+#include "game/OpForwardAmbientSoundChannelIfEnabled.h"
+#include "game/OpForwardCounterByte0x141.h"
+#include "game/OpForwardEndingStateByte.h"
+#include "game/OpForwardZeroTwoValues1.h"
+#include "game/OpIncrementCounterByte0x141.h"
+#include "game/OpResetCounterByte0x141.h"
+#include "game/OpSetActorFlagsAndField0x18.h"
 
 /* GetEndingStateByte's real return type (u8) is a genuine,
  * unfixable dual-prototype mismatch, same class as game/

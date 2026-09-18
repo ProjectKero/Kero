@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/OpClearBitFlagInRecordArray1.h"
 
 /**
  * @note Address: 0x801351E8

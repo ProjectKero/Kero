@@ -5,6 +5,7 @@
 #include "game/fn_8002E708.h"
 #include "game/fn_80039784.h"
 #include "game/fn_80039BAC.h"
+#include "game/OpSpawnTaskWithResolvedOffset.h"
 
 
 /**

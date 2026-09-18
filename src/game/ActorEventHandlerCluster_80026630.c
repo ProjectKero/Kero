@@ -4,6 +4,7 @@
 #include "game/MaybeLinkPoolNodeToChain.h"
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/ActorManager.h"
+#include "game/OpGetIndirectU16ArrayField0x46.h"
 
 extern void *g_currentSaveSlot;
 extern u8 lbl_8029A810[0x1420];

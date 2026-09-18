@@ -5,6 +5,8 @@
 #include "game/fn_800A62B4.h"
 #include "game/AllocNextZeroedTableEntry.h"
 #include "game/ActorManager.h"
+#include "game/OpForwardPtrTwoValues1.h"
+#include "game/OpSetVec3FieldViaIndirectPtr0x30.h"
 
 extern f32 g_colorQuantizeScale255[2];
 extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */

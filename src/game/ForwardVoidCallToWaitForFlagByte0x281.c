@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/WaitForFlagByte0x281.h"
+#include "game/MaybeCacheTwoWordsFromCtx.h"
 
 
 /**

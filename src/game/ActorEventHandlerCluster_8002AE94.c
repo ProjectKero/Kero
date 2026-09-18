@@ -8,6 +8,23 @@
 #include "game/fn_800CC540.h"
 #include "game/ActorManager.h"
 #include "game/SpawnActorMarker.h"
+#include "game/OpForwardActorInitValue12.h"
+#include "game/OpForwardActorInitValue36.h"
+#include "game/OpForwardSoundParams1.h"
+#include "game/OpForwardSoundParams2.h"
+#include "game/OpForwardSoundParams3.h"
+#include "game/OpForwardSoundParams4.h"
+#include "game/OpForwardSoundParams7.h"
+#include "game/OpForwardTwoValues10.h"
+#include "game/OpForwardTwoValues11.h"
+#include "game/OpForwardTwoValues12.h"
+#include "game/OpForwardTwoValues13.h"
+#include "game/OpForwardTwoValues5.h"
+#include "game/OpForwardTwoValues6.h"
+#include "game/OpForwardTwoValues7.h"
+#include "game/OpForwardTwoValues8.h"
+#include "game/OpForwardTwoValues9.h"
+#include "game/OpSpawnActorWithColor1.h"
 
 /* fn_800CC56C/Thunk_800CC5BC's real signatures (u16,u8) are
  * narrower than this file's own original (s32,s32) shape - kept local

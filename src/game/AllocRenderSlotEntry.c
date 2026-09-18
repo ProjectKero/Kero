@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 #include "game/AllocActor.h"
+#include "game/OpAllocRenderSlotEntry.h"
 
 /**
  * @note Address: 0x80029550

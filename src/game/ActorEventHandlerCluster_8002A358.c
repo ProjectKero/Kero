@@ -8,6 +8,14 @@
 #include "game/StateByte8029C142Cluster.h"
 #include "game/InitTargetLockState.h"
 #include "game/OpStartChampionOrStrokePlayPreset.h"
+#include "game/OpCheckMusicEnabled.h"
+#include "game/OpForwardActorInitValue5.h"
+#include "game/OpForwardStartNewGameSetup.h"
+#include "game/OpForwardStartNewGameSetupWithSeed.h"
+#include "game/OpForwardTwoValues34.h"
+#include "game/OpForwardUnlockByte0x156.h"
+#include "game/OpForwardValueToDestField0x10_20.h"
+#include "game/OpForwardValueToDestField0x10_21.h"
 
 
 /**

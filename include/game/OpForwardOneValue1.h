@@ -1,0 +1,9 @@
+#ifndef GAME_OPFORWARDONEVALUE1
+#define GAME_OPFORWARDONEVALUE1
+
+#include <dolphin/types.h>
+#include "game/ActorEventRecord.h"
+
+void OpForwardOneValue1(ActorEventRecord *dest, void *stackRaw);
+
+#endif

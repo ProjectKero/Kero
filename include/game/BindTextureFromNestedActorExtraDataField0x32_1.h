@@ -1,0 +1,8 @@
+#ifndef GAME_BINDTEXTUREFROMNESTEDACTOREXTRADATAFIELD0X32_1
+#define GAME_BINDTEXTUREFROMNESTEDACTOREXTRADATAFIELD0X32_1
+
+#include <dolphin/types.h>
+
+s32 BindTextureFromNestedActorExtraDataField0x32_1(void *actor);
+
+#endif

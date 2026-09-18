@@ -8,6 +8,14 @@
 #include "game/fn_80036EC0.h"
 #include "game/fn_80037138.h"
 #include "game/ResolveRelOffsetEntry.h"
+#include "game/OpForwardActorInitValue25.h"
+#include "game/OpForwardActorInitValue26.h"
+#include "game/OpForwardActorInitValue27.h"
+#include "game/OpForwardActorInitValue28.h"
+#include "game/OpForwardIntThreeFloats4.h"
+#include "game/OpForwardResolvedOffsetCall2.h"
+#include "game/OpForwardValueToDestField0x10_13.h"
+#include "game/OpForwardValueToDestField0x10_18.h"
 
 
 /**

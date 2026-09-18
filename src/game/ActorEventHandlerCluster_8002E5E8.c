@@ -3,6 +3,8 @@
 #include "game/RenderSlotLink.h"
 #include "game/fn_80057210.h"
 #include "game/fn_8005B3BC.h"
+#include "game/OpForwardParams3_1.h"
+#include "game/OpForwardTwoValues15.h"
 
 
 /**

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/CheckRenderSlotState.h"
 
 /**
  * @note Address: 0x800B09FC

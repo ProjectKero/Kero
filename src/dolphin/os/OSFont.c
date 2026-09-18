@@ -3,6 +3,7 @@
 #include <dolphin/os/OSRtc.h>
 #include <dolphin/hw_regs.h>
 #include <dolphin/vi.h>
+#include "dolphin/os/MaybeBlitErrorScreenGlyph.h"
 
 extern u32 __OSTVMode AT_ADDRESS(0x800000CC); /* real fixed-address Dolphin SDK global (TV encoding: 0=NTSC, per VI_NTSC etc) */
 

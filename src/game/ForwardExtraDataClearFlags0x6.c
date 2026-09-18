@@ -1,5 +1,9 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
+#include "game/OpForwardExtraDataClearFlags0x6.h"
+#include "game/OpForwardExtraDataSetFlags0x6.h"
+#include "game/OpSetActorSubStateByte0x4.h"
+#include "game/OpSetActorSubStateByte0x5.h"
 
 /**
  * @note Address: 0x80029138

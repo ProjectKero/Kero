@@ -119,7 +119,6 @@ extern f32 lbl_8029CB74;
 /* Still-undecompiled callees OUTSIDE this pass's own scope - signatures
  * inferred strictly from THIS function's own real disasm at each call
  * site, not independently confirmed against their own bodies. */
-extern void fn_800128F8(void *arg0, void *arg1);
 extern s32 fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
 extern s32 fn_80040FEC(void *node, void *arg1, s32 flag, s32 y);
 extern void fn_8004F678(void *levelData);
@@ -166,6 +165,7 @@ extern void fn_8012CEC0(void *a, void *b, void *pos, u8 *row);
 #include "game/fn_800B32D0.h"
 #include "game/fn_800B7328.h"
 #include "game/fn_8003E43C.h"
+#include "game/fn_800128F8.h"
 
 /**
  * @note Address: 0x80016ADC

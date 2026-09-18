@@ -1,5 +1,32 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/OpAddAlt.h"
+#include "game/OpBitwiseAnd.h"
+#include "game/OpBitwiseOr.h"
+#include "game/OpCall.h"
+#include "game/OpCompareWiden1.h"
+#include "game/OpCompareWiden2.h"
+#include "game/OpDivide.h"
+#include "game/OpEqual.h"
+#include "game/OpGreaterThan.h"
+#include "game/OpJumpOrTerminate.h"
+#include "game/OpJumpRelative.h"
+#include "game/OpJumpRelative2.h"
+#include "game/OpJumpRelativeIfNonZero.h"
+#include "game/OpJumpRelativeIfZero.h"
+#include "game/OpLessThan.h"
+#include "game/OpLogicalAnd.h"
+#include "game/OpLogicalNot.h"
+#include "game/OpLogicalOr.h"
+#include "game/OpModulo.h"
+#include "game/OpMultiply.h"
+#include "game/OpNotEqual.h"
+#include "game/OpPushImmediate16.h"
+#include "game/OpPushImmediateWord.h"
+#include "game/OpPushLocalRef.h"
+#include "game/OpSetHighBit.h"
+#include "game/OpSubtract.h"
+#include "game/OpXor.h"
 
 /**
  * @note Address: 0x80135B2C

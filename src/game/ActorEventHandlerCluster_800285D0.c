@@ -2,6 +2,9 @@
 #include <game/ActorEventRecord.h>
 #include "game/GetBoundsCheckedTableEntry.h"
 #include "game/ActorManager.h"
+#include "game/OpForwardSpawnActorFromPool.h"
+#include "game/OpSetVec3FieldViaIndirectPtr0x10.h"
+#include "game/OpSetVec3FieldViaIndirectPtr0x1C.h"
 
 /**
  * @note Address: 0x800285D0

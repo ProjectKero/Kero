@@ -12,6 +12,19 @@
 #include "game/CopyActorManagerSlotWidget.h"
 #include "game/fn_800ABF8C.h"
 #include "game/ActorManager.h"
+#include "game/OpForwardActorPoolValue.h"
+#include "game/OpForwardAspectRatio.h"
+#include "game/OpForwardAxisAngleToActorManagerRotation.h"
+#include "game/OpForwardFloatAdd.h"
+#include "game/OpForwardFloatDiv.h"
+#include "game/OpForwardFloatMul.h"
+#include "game/OpForwardFloatSub.h"
+#include "game/OpForwardGlobalTwoValues1.h"
+#include "game/OpForwardIntAdd.h"
+#include "game/OpForwardIntDiv.h"
+#include "game/OpForwardIntMul.h"
+#include "game/OpForwardIntSub.h"
+#include "game/OpForwardPtrThreeFloats1.h"
 
 extern const f32 kPi;
 extern const f32 kHalfCircleDegrees;

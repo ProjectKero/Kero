@@ -3,10 +3,10 @@
 #include "game/ActorManager.h"
 #include "game/CollisionNode.h"
 #include "game/RenderSlotFlags.h"
+#include "game/CheckRenderSlotState.h"
+#include "game/CreateActorRingShapeRecord.h"
+#include "game/fn_80086648.h"
 
-extern void CheckRenderSlotState(void **list);
-extern s32 fn_80086648(void);
-extern s32 CreateActorRingShapeRecord(s32 texId, f32 scale);
 extern s32 lbl_8029BD60;
 extern s32 lbl_8029BD64;
 

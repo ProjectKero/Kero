@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 #include "game/fn_800353D8.h"
+#include "game/OpForwardSpawnParams.h"
 
 
 /**

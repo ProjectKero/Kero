@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 #include "game/SaveSlotState.h"
+#include "game/SetResultToUnlockMask.h"
 
 /**
  * @note Address: 0x80025D9C

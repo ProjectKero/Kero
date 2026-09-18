@@ -7,6 +7,10 @@
 #include "game/SetActorExtraDataFlag0x2At0x21.h"
 #include "game/SetActorExtraDataByteField0x27.h"
 #include "game/SetCurrentActorContext.h"
+#include "game/OpForwardIndexToHelper.h"
+#include "game/OpForwardParams3_3.h"
+#include "game/OpForwardTwoValues14.h"
+#include "game/OpForwardTwoValues33.h"
 
 /* MaybeSetActorExtraDataFields0x22And0x60/MaybeSetActorExtraDataByteField0x27
  * used to be declared with narrower s16/s8 2nd params here (matching an

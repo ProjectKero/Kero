@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
+#include "game/OpStoreEventStateByte.h"
 
 extern s8 lbl_8029C140;
 

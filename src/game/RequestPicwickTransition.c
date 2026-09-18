@@ -2,6 +2,7 @@
 #include "game/ActorEventRecord.h"
 #include <game/GameState.h>
 #include "m2c_macros.h"
+#include "game/RequestPicwickTransition.h"
 
 /**
  * @note Address: 0x8002AE74

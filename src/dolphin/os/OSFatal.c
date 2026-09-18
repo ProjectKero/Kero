@@ -7,6 +7,8 @@
 #include <dolphin/hw_regs.h>
 #include <string.h>
 #include "dolphin/os/OSFatal.h"
+#include "dolphin/os/MaybeBlitErrorScreenGlyph.h"
+#include "dolphin/os/MaybeRenderErrorScreen.h"
 
 /* Only the EXI prototypes actually needed here - dolphin/exi/EXIBios.h's
  * own __EXIRegs redeclaration conflicts with hw_regs.h's (both already
@@ -18,7 +20,6 @@ BOOL EXILock(s32 chan, u32 dev, void *unlockedCallback);
 BOOL EXIUnlock(s32 chan);
 void *EXISetExiCallback(s32 chan, void *callback);
 
-extern const char *MaybeBlitErrorScreenGlyph(const char *string, u8 *dest, s32 x, s32 destWidth, s32 *width); /* dolphin/os/OSFont.c */
 
 /**
  * @note Address: 0x800D1C08
@@ -167,7 +168,6 @@ void ConfigureVideo(u16 xfbW, u16 xfbH) {
     VIConfigurePan(0, 0, 640, 480);
 }
 
-extern void MaybeRenderErrorScreen(void); /* 0x800D2234, still unclaimed */
 
 /**
  * @note Address: 0x800D20E0

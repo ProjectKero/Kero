@@ -7,6 +7,11 @@
 #include "game/ResetConfigStateByte2.h"
 #include "game/fn_8006E288.h"
 #include "game/Nop_80069BDC.h"
+#include "game/OpForwardActorInitValue8.h"
+#include "game/OpForwardActorInitValue9.h"
+#include "game/OpForwardTwoValues22.h"
+#include "game/OpForwardValueToDestField0x10_9.h"
+#include "game/Thunk_8002AD0C.h"
 
 /**
  * @note Address: 0x8002AC68

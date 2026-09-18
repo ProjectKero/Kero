@@ -4,6 +4,7 @@
 #include "game/IsSlotRecordLinked.h"
 #include "dsp/fn_8011C84C.h"
 #include "game/SetSlotRecordField0x1C.h"
+#include "game/GetDebugMarkerActiveSlotIndex.h"
 
 /* Same 0x404-byte-stride per-voice sound-object record as dsp/fn_80107990.c
  * (base `lbl_8029C5D8`, indexed `arg0 * 0x404`) - this function shares
@@ -19,7 +20,6 @@ extern s64 lbl_8029C5E8; /* same real 64-bit OSTime global documented in dsp/fn_
 /* Not-yet-decompiled sibling callees in this same audio-engine subsystem -
  * signatures confirmed via ground-truth disasm of each call site (argument
  * registers/return-value truncation width), not just m2c's own guesses. */
-extern u8 GetDebugMarkerActiveSlotIndex(void);
 extern u16 fn_8011C6E4(void *obj);
 extern u16 fn_8011C72C(void *obj, s32 mask, s32 flags);
 extern s32 fn_8011C774(void *obj);

@@ -3,6 +3,7 @@
 #include "game/RenderSlotFlags.h"
 #include "game/SetActorExtraDataFloats0x1C0x200x24.h"
 #include "game/fn_800874A8.h"
+#include "game/OpConfigureRenderSlotFromCtx.h"
 
 
 /**

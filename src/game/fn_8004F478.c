@@ -3,11 +3,11 @@
 #include "game/fn_80032B50.h"
 #include "game/fn_80032C58.h"
 #include "game/fn_8004F478.h"
+#include "game/AllocActorWithBytes.h"
+#include "game/BindTextureFromNestedActorExtraDataField0x32_1.h"
+#include "game/MaybeBindTextureFromNestedActorExtraDataField0x32_2.h"
+#include "game/sweep/fn_80032C34.h"
 
-extern void fn_80032C34(void *arg0);
-extern u32 AllocActorWithBytes(s32 initData, s8 a, s8 b);
-extern s32 BindTextureFromNestedActorExtraDataField0x32_1(void *actor);
-extern s32 MaybeBindTextureFromNestedActorExtraDataField0x32_2(void *actor);
 
 extern u8 lbl_80263AF0[0x38];
 extern f32 lbl_8029D5E4;

@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
+#include "game/SetIndirectFloatField0x38.h"
 
 /**
  * @note Address: 0x80029A30

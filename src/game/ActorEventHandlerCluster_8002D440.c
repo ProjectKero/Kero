@@ -2,6 +2,8 @@
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
 #include "game/fn_8008699C.h"
+#include "game/OpForwardActorInitValue31.h"
+#include "game/OpForwardCurrentPlayerIndex.h"
 
 
 /**

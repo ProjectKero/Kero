@@ -1,5 +1,7 @@
 #include <dolphin/types.h>
 #include "game/DrawEngineFlush.h"
+#include "game/BindTextureFromNestedActorExtraDataField0x32_1.h"
+#include "game/MaybeBindTextureFromNestedActorExtraDataField0x32_2.h"
 
 
 /**

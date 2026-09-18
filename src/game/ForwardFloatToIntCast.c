@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/OpForwardFloatToIntCast.h"
 
 /**
  * @note Address: 0x800280E8

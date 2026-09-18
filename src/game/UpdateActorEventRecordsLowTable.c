@@ -71,60 +71,60 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 #include "game/Nop_8013615C.h"
+#include "game/MaybeCopyIndexedField0x2C.h"
+#include "game/OpAdd.h"
+#include "game/OpAddAlt.h"
+#include "game/OpAddAssignIndirect.h"
+#include "game/OpAndAssignIndirect.h"
+#include "game/OpBitwiseAnd.h"
+#include "game/OpBitwiseNot.h"
+#include "game/OpBitwiseOr.h"
+#include "game/OpCall.h"
+#include "game/OpCompareWiden1.h"
+#include "game/OpCompareWiden2.h"
+#include "game/OpDeallocateArgSlots.h"
+#include "game/OpDecrementActorEventArgSlotIndex.h"
+#include "game/OpDereferenceTop.h"
+#include "game/OpDivide.h"
+#include "game/OpEnterFrame.h"
+#include "game/OpEqual.h"
+#include "game/OpGreaterThan.h"
+#include "game/OpInitOwnerHandleClearFlagAndForwardResolvedOffset.h"
+#include "game/OpJumpOrTerminate.h"
+#include "game/OpJumpRelative.h"
+#include "game/OpJumpRelative2.h"
+#include "game/OpJumpRelativeIfNonZero.h"
+#include "game/OpJumpRelativeIfZero.h"
+#include "game/OpLessThan.h"
+#include "game/OpLogicalAnd.h"
+#include "game/OpLogicalNot.h"
+#include "game/OpLogicalOr.h"
+#include "game/OpModulo.h"
+#include "game/OpMultiply.h"
+#include "game/OpNotEqual.h"
+#include "game/OpOrAssignIndirect.h"
+#include "game/OpPushGlobal.h"
+#include "game/OpPushImmediate16.h"
+#include "game/OpPushImmediate32.h"
+#include "game/OpPushImmediateWord.h"
+#include "game/OpPushIndirect.h"
+#include "game/OpPushLocal.h"
+#include "game/OpPushLocalRef.h"
+#include "game/OpPushResult.h"
+#include "game/OpRestoreFrame.h"
+#include "game/OpSetActorEventFlag0x80.h"
+#include "game/OpSetHighBit.h"
+#include "game/OpShiftLeft.h"
+#include "game/OpShiftRightArithmetic.h"
+#include "game/OpStoreBelowToIndirect.h"
+#include "game/OpStoreTopToIndirect.h"
+#include "game/OpStringEquals.h"
+#include "game/OpSubAssignIndirect.h"
+#include "game/OpSubtract.h"
+#include "game/OpSwapTop2.h"
+#include "game/OpXor.h"
+#include "game/OpXorAssignIndirect.h"
 
-extern void MaybeCopyIndexedField0x2C(ActorEventRecord *record, void *stack);
-extern void OpAdd(ActorEventRecord *record, void *stack);
-extern void OpAddAlt(ActorEventRecord *record, void *stack);
-extern void OpAddAssignIndirect(ActorEventRecord *record, void *stack);
-extern void OpAndAssignIndirect(ActorEventRecord *record, void *stack);
-extern void OpBitwiseAnd(ActorEventRecord *record, void *stack);
-extern void OpBitwiseNot(ActorEventRecord *record, void *stack);
-extern void OpBitwiseOr(ActorEventRecord *record, void *stack);
-extern void OpCall(ActorEventRecord *record, void *stack);
-extern void OpCompareWiden1(ActorEventRecord *record, void *stack);
-extern void OpCompareWiden2(ActorEventRecord *record, void *stack);
-extern void OpDeallocateArgSlots(ActorEventRecord *record, void *stack);
-extern void OpDecrementActorEventArgSlotIndex(ActorEventRecord *record, void *stack);
-extern void OpDereferenceTop(ActorEventRecord *record, void *stack);
-extern void OpDivide(ActorEventRecord *record, void *stack);
-extern void OpEnterFrame(ActorEventRecord *record, void *stack);
-extern void OpEqual(ActorEventRecord *record, void *stack);
-extern void OpGreaterThan(ActorEventRecord *record, void *stack);
-extern void OpInitOwnerHandleClearFlagAndForwardResolvedOffset(ActorEventRecord *record, void *stack);
-extern void OpJumpOrTerminate(ActorEventRecord *record, void *stack);
-extern void OpJumpRelative(ActorEventRecord *record, void *stack);
-extern void OpJumpRelative2(ActorEventRecord *record, void *stack);
-extern void OpJumpRelativeIfNonZero(ActorEventRecord *record, void *stack);
-extern void OpJumpRelativeIfZero(ActorEventRecord *record, void *stack);
-extern void OpLessThan(ActorEventRecord *record, void *stack);
-extern void OpLogicalAnd(ActorEventRecord *record, void *stack);
-extern void OpLogicalNot(ActorEventRecord *record, void *stack);
-extern void OpLogicalOr(ActorEventRecord *record, void *stack);
-extern void OpModulo(ActorEventRecord *record, void *stack);
-extern void OpMultiply(ActorEventRecord *record, void *stack);
-extern void OpNotEqual(ActorEventRecord *record, void *stack);
-extern void OpOrAssignIndirect(ActorEventRecord *record, void *stack);
-extern void OpPushGlobal(ActorEventRecord *record, void *stack);
-extern void OpPushImmediate16(ActorEventRecord *record, void *stack);
-extern void OpPushImmediate32(ActorEventRecord *record, void *stack);
-extern void OpPushImmediateWord(ActorEventRecord *record, void *stack);
-extern void OpPushIndirect(ActorEventRecord *record, void *stack);
-extern void OpPushLocal(ActorEventRecord *record, void *stack);
-extern void OpPushLocalRef(ActorEventRecord *record, void *stack);
-extern void OpPushResult(ActorEventRecord *record, void *stack);
-extern void OpRestoreFrame(ActorEventRecord *record, void *stack);
-extern void OpSetActorEventFlag0x80(ActorEventRecord *record, void *stack);
-extern void OpSetHighBit(ActorEventRecord *record, void *stack);
-extern void OpShiftLeft(ActorEventRecord *record, void *stack);
-extern void OpShiftRightArithmetic(ActorEventRecord *record, void *stack);
-extern void OpStoreBelowToIndirect(ActorEventRecord *record, void *stack);
-extern void OpStoreTopToIndirect(ActorEventRecord *record, void *stack);
-extern void OpStringEquals(ActorEventRecord *record, void *stack);
-extern void OpSubAssignIndirect(ActorEventRecord *record, void *stack);
-extern void OpSubtract(ActorEventRecord *record, void *stack);
-extern void OpSwapTop2(ActorEventRecord *record, void *stack);
-extern void OpXor(ActorEventRecord *record, void *stack);
-extern void OpXorAssignIndirect(ActorEventRecord *record, void *stack);
 
 void (*g_actorEventLowOpcodeTable[56])(ActorEventRecord *record, void *stack) = {
     Nop_8013615C,                                     /* 0 */

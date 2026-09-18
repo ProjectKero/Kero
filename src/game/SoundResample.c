@@ -1,7 +1,8 @@
 #include <dolphin/types.h>
 #include "game/SoundResampleEngine.h"
+#include "game/InitSoundResampleEngine.h"
+#include "game/Thunk_8011F198.h"
 
-extern void *Thunk_8011F198(s32 size); /* game/DebugMarkerInterruptWrappers.c */
 
 /**
  * @note Address: 0x801200C4

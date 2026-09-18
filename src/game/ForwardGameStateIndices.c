@@ -1,6 +1,8 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
+#include "game/SetResultToGameStateIndex.h"
+#include "game/SetResultToPrevGameStateIndex.h"
 
 /**
  * @note Address: 0x80025D70

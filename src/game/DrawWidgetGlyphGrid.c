@@ -7,6 +7,7 @@
 #include "game/game.h"
 #include "game/DrawWidgetGlyphGrid.h"
 #include "game/DrawWidgetGlyphQuad.h"
+#include "game/MulVec4InPlace.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -25,7 +26,6 @@ extern f32 g_colorQuantizeScale255[2]; /* {255, 255} - the SAME shared GQR2 byte
 
 /* Real Gekko paired-single component-wise `dst[0..3] *= other[0..3]`,
  * already landed (game/MulVec4InPlace.c). */
-extern void MulVec4InPlace(f32 *dst, const f32 *other);
 
 /* Real per-glyph single-quad GX emission callee (immediately-following
  * DrawWidgetGlyphQuad, 0x800B9FA8-0x800BA164 - now landed, see

@@ -5,6 +5,7 @@
 #include "game/PlayUISound.h"
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/ActorManager.h"
+#include "game/GetGlyphTableEntry.h"
 
 /* Pooled sprintf format-string cluster - real bytes confirmed via direct
  * retail DOL read at .sdata2:0x8029EDCC/D0/D4/D8 ("%d\0\0" / "%u\0\0" /
@@ -16,7 +17,6 @@ extern const char lbl_8029EDD8[5]; /* "%.3f" */
 
 /* game/GetGlyphTableEntry.c - no dedicated header yet, only local extern
  * declarations exist at each of its (still few) call sites. */
-extern u8 *GetGlyphTableEntry(FontAtlasContext *atlas, s32 charCode);
 
 /**
  * @note Address: 0x800BA844

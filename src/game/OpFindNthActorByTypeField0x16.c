@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/OpFindNthActorByTypeField0x16.h"
 
 /**
  * @note Address: 0x8002E8B0

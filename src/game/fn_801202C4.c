@@ -2,8 +2,8 @@
 #include <dolphin/base/PPCArch.h>
 #include <dolphin/os/OSCache.h>
 #include "game/SoundCmdInterp.h"
+#include "dolphin/sweep/fn_80120508.h"
 
-extern void fn_80120508(void);
 extern s32 fn_801207A4(void); /* not yet decompiled, size 0x3BC */
 
 /* First-time decompile of the previously fully-unclaimed

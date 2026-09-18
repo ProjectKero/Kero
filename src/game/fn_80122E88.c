@@ -3,6 +3,7 @@
 #include "game/fn_801263C0.h"
 #include "game/fn_80126A3C.h"
 #include "game/fn_801270E4.h"
+#include "game/fn_80122E88.h"
 
 #if defined(__MWERKS__)
 #define ASM asm

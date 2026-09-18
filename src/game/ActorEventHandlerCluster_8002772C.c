@@ -6,6 +6,20 @@
 #include "game/fn_8003B620.h"
 #include "game/fn_80055B60.h"
 #include "game/ResolveRelOffsetEntry.h"
+#include "game/MaybeClearChannelBitField0x18.h"
+#include "game/MaybeClearChannelFlagAndResetFloat0x48.h"
+#include "game/MaybeSetChannelBitField0x18.h"
+#include "game/OpAddStatePositionOffsetToTarget.h"
+#include "game/OpForwardExtraDataField0x4WithFallback.h"
+#include "game/OpForwardThreeValues1.h"
+#include "game/OpForwardTwoValuesResult1.h"
+#include "game/OpSetChannelFloatField0x40.h"
+#include "game/OpSetChannelFloatField0x4C.h"
+#include "game/OpSetChannelFloatField0x58.h"
+#include "game/OpSetChannelFloatField0x60.h"
+#include "game/OpSetChannelFloatField0x6C.h"
+#include "game/OpSetChannelFourFloatField0xF0.h"
+#include "game/OpSetIndexedChannelFloatField0x4C.h"
 
 #if defined(__MWERKS__)
 #define ASM asm

@@ -18,6 +18,7 @@
 #include "game/fn_800B32D0.h"
 #include "game/fn_800B7328.h"
 #include "game/fn_8003E43C.h"
+#include "game/GetReflectionAngle.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -39,7 +40,6 @@ extern f32 lbl_8029CB18;
 extern void *g_levelData;
 
 extern s32 fn_800AFFB4(void *out, s32 z, s32 x); /* raw GPR word args (lwz/stw at this call site, not lfs) - confirmed NOT real float params despite the source values being f32 bit patterns */
-extern f32 GetReflectionAngle(f32 x);
 
 /* fn_80011DD0/fn_8001211C/fn_8001C3B8/UpdateSwingCorridorMovementState sit inside this pass's
  * own 0x80011000-0x80021000 span but are not among its 11 assigned

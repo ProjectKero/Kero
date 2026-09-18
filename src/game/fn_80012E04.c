@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/fn_80012E04.h"
 #include "game/TestVerticalProbeVsCollisionNode.h"
+#include "game/fn_800B0384.h"
 
 extern f32 lbl_8029CAE0;
 extern f32 lbl_8029CAE4;
@@ -21,7 +22,6 @@ extern s32 FindNearestNodeAndStoreResult(void *tree, void *pos, f32 *out);
  * those in) - kept as an opaque raw-offset scratch buffer, same
  * approach as game/UpdateCorridorFollowVariantMovementState.c's own documented
  * fn_8012B7E4 out-struct. */
-extern s32 fn_800B0384(void *dst);
 
 /**
  * @note Address: 0x80012E04

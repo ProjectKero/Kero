@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
+#include "game/MaybeSetSlotScaleFromIndex.h"
 
 /**
  * @note Address: 0x80028108

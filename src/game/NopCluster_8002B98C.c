@@ -1,5 +1,8 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
+#include "game/Nop_8002B98C.h"
+#include "game/Nop_8002B990.h"
+#include "game/Nop_8002B994.h"
 
 /**
  * @note Address: 0x8002B98C

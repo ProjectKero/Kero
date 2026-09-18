@@ -2,6 +2,7 @@
 #include "game/fn_800BB594.h"
 #include "game/GameHeap.h"
 #include "game/GameState.h"
+#include "game/AdvanceMessageTypewriter.h"
 
 /* The shared resource-load-record manager blob - see
  * game/ResetResourceRecordManager.c's own extern comment for the
@@ -24,7 +25,6 @@ extern const f32 lbl_8029EDC8; /* 2.0f - real value confirmed via direct DOL flo
  * sub-struct - see game/AdvanceMessageTypewriter.c's own doc comment for
  * the full writeup (a message/text-box "reveal one more character"
  * typewriter step). */
-extern void AdvanceMessageTypewriter(void *arg0, s32 flags, f32 dt);
 
 /**
  * @note Address: 0x800BB594

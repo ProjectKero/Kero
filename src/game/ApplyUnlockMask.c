@@ -3,6 +3,7 @@
 #include "game/MaybeSetUnlockFlag.h"
 
 #include "game/SaveSlotState.h"
+#include "game/OpApplyUnlockMask.h"
 
 /**
  * @note Address: 0x80025DC0

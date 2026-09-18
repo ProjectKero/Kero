@@ -86,12 +86,12 @@ extern f32 lbl_8029CB38;
 extern f32 lbl_8029CB84;
 
 extern s32 fn_800AFFB4(void *out, s32 z, s32 x);
-extern f32 GetReflectionAngle(f32 x);
 #include "game/fn_8012B7E4.h"
+#include "game/GetReflectionAngle.h"
+#include "game/fn_800128F8.h"
 extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
 extern s32 fn_80040FEC(void *node, void *arg1, s32 zero, f32 y);
 extern s32 FindNearestNodeAndStoreResult(void *tree, void *pos, f32 *out);
-extern void fn_800128F8(void *arg0, void *arg1);
 
 /**
  * @note Address: 0x800191D4

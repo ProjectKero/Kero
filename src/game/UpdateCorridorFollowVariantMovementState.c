@@ -41,7 +41,7 @@ extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight, f32 posZ,
  * scope) - `vecA`/`vecB` below are opaque 3-float scratch buffers matching
  * the exact stack offsets retail uses, not independently-typed structs. */
 #include "game/fn_8012B7E4.h"
-extern f32 GetReflectionAngle(f32 x);
+#include "game/GetReflectionAngle.h"
 
 /**
  * @note Address: 0x80020874

@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/AllocActor.h"
 #include "game/MTRandom.h"
+#include "game/AllocActorWithBytes.h"
 
 /**
  * @note Address: 0x80042A88

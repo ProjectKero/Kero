@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/SoundCriticalSection.h"
 #include "game/MaybeStartVoiceFade.h"
+#include "game/MaybeStartVoiceFadeSafe.h"
 
 
 /**

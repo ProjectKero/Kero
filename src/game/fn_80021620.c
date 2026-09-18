@@ -5,6 +5,7 @@
 #include "game/ComputeDistanceHelpers.h"
 #include "game/fn_80040FEC.h"
 #include "game/fn_8003ED64.h"
+#include "game/InvokeMarkerCallbackA.h"
 
 extern void *g_levelData;
 extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-state blob */
@@ -20,7 +21,6 @@ extern f32 lbl_8029CB1C; /* 0.9f */
 /* Real 3-arg signature (project-wide, see kero_ai_callback_misidentification /
  * this file's own commit history) - a genuine hidden 3rd float argument
  * some earlier callers still miss. */
-extern void MaybeInvokeMarkerCallbackB(s32 code, void *pos, f32 arg2);
 
 /**
  * @note Address: 0x80021620

@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 #include "game/GameState.h"
+#include "game/OpSetLevelDataFloatField0x8600.h"
 
 /**
  * @note Address: 0x80025D88

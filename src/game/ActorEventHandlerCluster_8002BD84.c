@@ -4,6 +4,9 @@
 #include "game/SetActorExtraDataFloatField0x78.h"
 #include "game/fn_80059090.h"
 #include "game/ResolveRelOffsetEntry.h"
+#include "game/OpForwardActorInitValue23.h"
+#include "game/OpForwardActorInitValue24.h"
+#include "game/OpForwardResolvedOffsetCall3.h"
 
 
 /**

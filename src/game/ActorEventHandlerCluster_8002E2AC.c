@@ -10,6 +10,15 @@
 #include "game/fn_8006312C.h"
 #include "game/SetActorExtraDataByteField0x25.h"
 #include "game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.h"
+#include "game/MaybeForwardTableLookupScaledFloat5.h"
+#include "game/MaybeForwardTableLookupScaledFloat6.h"
+#include "game/MaybeForwardTableLookupScaledFloat7.h"
+#include "game/MaybeForwardTableLookupScaledFloat8.h"
+#include "game/OpForwardFloatTwoValues2.h"
+#include "game/OpForwardParams3_2.h"
+#include "game/OpForwardTableLookupThreeVectors.h"
+#include "game/OpForwardThreeValuesOneFloat1.h"
+#include "game/OpForwardTwoValues25.h"
 
 extern s32 g_renderSlotHandleTable[];
 extern f32 kOneThirtieth;

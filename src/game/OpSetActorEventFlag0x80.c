@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/OpSetActorEventFlag0x80.h"
 
 /**
  * @note Address: 0x8013567C

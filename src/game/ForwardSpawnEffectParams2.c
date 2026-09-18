@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 #include "game/SetActorSubStateDirAndAngleAt0x48.h"
+#include "game/OpForwardSpawnEffectParams2.h"
 
 
 /**

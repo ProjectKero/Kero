@@ -16,6 +16,23 @@
 #include "game/fn_80052ED0.h"
 #include "game/fn_8005517C.h"
 #include "game/ActorManager.h"
+#include "game/OpForwardActorInitValue13.h"
+#include "game/OpForwardActorInitValue14.h"
+#include "game/OpForwardActorInitValue15.h"
+#include "game/OpForwardActorInitValue16.h"
+#include "game/OpForwardIntThreeFloats1.h"
+#include "game/OpForwardIntTwoFloats1.h"
+#include "game/OpForwardOneValue1.h"
+#include "game/OpForwardOneValue2.h"
+#include "game/OpForwardPoolFieldToReleaseNodeChain.h"
+#include "game/OpForwardScaledAngleParams1.h"
+#include "game/OpForwardSpawnParams1.h"
+#include "game/OpForwardSpawnParams2.h"
+#include "game/OpForwardSpawnParams3.h"
+#include "game/OpForwardSpawnParams5.h"
+#include "game/OpForwardSpawnParams6.h"
+#include "game/OpForwardTwoValuesAndArrayPtr.h"
+#include "game/OpForwardTwoValuesResult2.h"
 
 extern f32 kDegToRad;
 

@@ -22,6 +22,7 @@
 #include <dolphin/os.h>
 #include "game/Nop_800E1AEC.h"
 #include "dolphin/ai/fn_800E19EC.h"
+#include "dolphin/ai/MaybeInitAudioDmaQueue.h"
 
 /* Queue "1" (head/tail): lbl_8029C460/lbl_8029C464. */
 extern void *lbl_8029C460;

@@ -42,6 +42,16 @@ extern f32 kOneThirtieth;
 extern f32 lbl_8029D004;
 extern f32 lbl_8029D008;
 #include "game/fn_80140A30.h"
+#include "game/MaybeForwardTableLookupScaledFloat9.h"
+#include "game/OpForwardIntIntFloatInt1.h"
+#include "game/OpForwardRenderSlotMotionFromSlot.h"
+#include "game/OpForwardSlotGroundPosition.h"
+#include "game/OpForwardTwoValues1.h"
+#include "game/OpForwardTwoValues27.h"
+#include "game/OpForwardTwoValues28.h"
+#include "game/OpForwardTwoValues4.h"
+#include "game/OpForwardValueToDestField0x10_15.h"
+#include "game/OpForwardValueToDestField0x10_3.h"
 /* Unconfirmed scale-factor pair (.sdata2, likely a unit-conversion ratio
  * applied to one of the forwarded motion floats) - not independently
  * identified yet. */

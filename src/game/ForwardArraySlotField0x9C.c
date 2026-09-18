@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 #include <game/GameState.h>
+#include "game/ForwardArraySlotField0x9C.h"
 
 /**
  * @note Address: 0x80026614

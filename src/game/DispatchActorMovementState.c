@@ -131,8 +131,8 @@ extern void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f3
 #include "game/fn_800224DC.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/fn_8003E43C.h"
+#include "game/GetReflectionAngle.h"
 extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
-extern f32 GetReflectionAngle(f32 x);
 
 /**
  * @note Address: 0x80013024

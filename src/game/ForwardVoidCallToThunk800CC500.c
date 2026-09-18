@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
+#include "game/Thunk_8002ABF4.h"
 
 
 /**

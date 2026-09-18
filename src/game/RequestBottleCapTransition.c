@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 #include <game/GameState.h>
+#include "game/RequestBottleCapTransition.h"
 
 /**
  * @note Address: 0x8002A718

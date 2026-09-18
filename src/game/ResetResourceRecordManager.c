@@ -3,9 +3,9 @@
 #include "game/ResetResourceRecordManager.h"
 #include "game/GameHeap.h"
 #include "game/ResetResourceSlotToUnloaded.h"
+#include "game/GetStride0xCArrayElementAddress.h"
 
 extern void *lbl_8029C188; /* the shared resource-load-record manager: a `u8 count` header (own +0) followed by `count` 0xD0-byte records, nominally starting at +0x10 for a FRESH allocation (see this function's own allocation phase below). +1 is a bitset of which records are currently active/allocated; each record's own +0x25 byte holds its own bit index into that bitset. +4 caches a pointer to lbl_8029C17C slot 0 (fn_800B9B10(0)), reset back to "unloaded" via ResetResourceSlotToUnloaded whenever this manager is released. NOTE: this function's own RELEASE loop below walks records starting at `mgr` itself (0-based, not +0x10) - confirmed via ground-truth disasm cross-check against game/fn_800BB594.c and game/FreeAllWidgetRecords.c, which use the exact same 0-based framing for the exact same manager/field offsets (+0x25/+0x34/+0x7C/+0x80). */
-extern s32 fn_800B9B10(s32 index);
 
 /**
  * @note Address: 0x800BB788

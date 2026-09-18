@@ -2,6 +2,8 @@
 #include "game/ActorEventRecord.h"
 #include "game/fn_80086384.h"
 #include "game/fn_8008645C.h"
+#include "game/OpForwardIntEvent5.h"
+#include "game/OpForwardIntEvent6.h"
 
 
 /**

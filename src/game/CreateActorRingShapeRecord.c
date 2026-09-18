@@ -6,6 +6,7 @@
 #include "game/SinCosPoly.h"
 #include "game/AppendTableEntry8.h"
 #include <dolphin/os/OSCache.h>
+#include "game/CreateActorRingShapeRecord.h"
 
 #if defined(__MWERKS__)
 #define ASM asm

@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/OpDecrementActorEventArgSlotIndex.h"
 
 /**
  * @note Address: 0x80135B1C

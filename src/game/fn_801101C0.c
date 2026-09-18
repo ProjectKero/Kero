@@ -31,6 +31,7 @@
 #include "game/fn_8011E078.h"
 #include "game/AdjustClampedFieldFromEvent.h"
 #include "game/SetSlotRecordField0x1C.h"
+#include "game/fn_801101C0.h"
 
 /**
  * @file

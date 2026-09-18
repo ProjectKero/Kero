@@ -1,5 +1,18 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/OpAdd.h"
+#include "game/OpAddAssignIndirect.h"
+#include "game/OpAndAssignIndirect.h"
+#include "game/OpDeallocateArgSlots.h"
+#include "game/OpDereferenceTop.h"
+#include "game/OpEnterFrame.h"
+#include "game/OpOrAssignIndirect.h"
+#include "game/OpRestoreFrame.h"
+#include "game/OpStoreBelowToIndirect.h"
+#include "game/OpStoreTopToIndirect.h"
+#include "game/OpSubAssignIndirect.h"
+#include "game/OpSwapTop2.h"
+#include "game/OpXorAssignIndirect.h"
 
 /**
  * @note Address: 0x80135768

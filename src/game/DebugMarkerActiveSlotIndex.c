@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/GetDebugMarkerActiveSlotIndex.h"
 
 extern s8 lbl_8029C6E0;
 

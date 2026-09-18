@@ -1,6 +1,8 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include <game/ActorEventRecord.h>
+#include "game/OpPushResult.h"
+#include "game/OpStringEquals.h"
 
 /**
  * @note Address: 0x8013568C

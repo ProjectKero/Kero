@@ -1,6 +1,8 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 #include "game/SetLevelSubState.h"
+#include "game/OpSetLevelSubState4.h"
+#include "game/OpSetLevelSubState6.h"
 
 
 /**

@@ -8,6 +8,10 @@
 #include "game/SpawnResultsPodiumActor.h"
 #include "game/sweep_800CC44C.h"
 #include "game/ResolveRelOffsetEntry.h"
+#include "game/OpForwardMessageChannelByte.h"
+#include "game/OpForwardValueToDestField0x10_10.h"
+#include "game/OpForwardValueToDestField0x10_17.h"
+#include "game/OpShiftMessageChannelHistory.h"
 
 /* GetLanguage's real signature (s32 unused) - game/GetLanguage.h -
  * takes one parameter it's confirmed (True 100%) to ignore entirely,

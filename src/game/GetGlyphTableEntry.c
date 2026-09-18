@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/Message.h"
+#include "game/GetGlyphTableEntry.h"
 
 /**
  * @note Address: 0x80137734

@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 #include <game/GameState.h>
+#include "game/OpForwardLevelTransitionFields0x94.h"
 
 /**
  * @note Address: 0x80027620

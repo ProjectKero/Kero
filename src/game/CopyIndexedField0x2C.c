@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
+#include "game/MaybeCopyIndexedField0x2C.h"
 
 /**
  * @note Address: 0x80135750

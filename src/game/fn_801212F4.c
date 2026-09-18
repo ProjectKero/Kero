@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
 #include "game/SoundCmdInterp.h"
+#include "game/fn_80121400.h"
+#include "game/fn_80122E88.h"
+#include "game/fn_80124914.h"
 
 extern void fn_801210A8(void);  /* not yet decompiled, size 0x24C */
-extern void fn_80121400(void);  /* game/fn_80121400.c - TRUE 100% */
-extern void fn_80122E88(void);  /* game/fn_80122E88.c - TRUE 100% */
-extern void fn_80124914(void);  /* game/fn_80124914.c - TRUE 100% */
 
 extern s32 g_savedGqr5; /* lbl_8029C844 */
 extern s32 g_savedGqr6; /* lbl_8029C848 */

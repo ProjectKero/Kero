@@ -2,6 +2,8 @@
 #include <game/ActorEventRecord.h>
 #include "game/fn_800CC418.h"
 #include "game/ForwardTwoValues35Target.h"
+#include "game/OpForwardActorInitValue7.h"
+#include "game/OpForwardTwoValues35.h"
 
 
 /**

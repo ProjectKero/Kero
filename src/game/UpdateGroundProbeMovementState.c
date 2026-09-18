@@ -18,6 +18,7 @@
 #include "game/FindNearestNodeAndCacheResult.h"
 #include "game/fn_800BCC38.h"
 #include "game/fn_8003E43C.h"
+#include "game/fn_800128F8.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -54,7 +55,6 @@ extern s32 AccumulateSweepAgainstFaceRecordList(void *node, void *actor, f32 *po
 extern s32 fn_80012E04(void *actor, void *obj, f32 *pos, f32 y, f32 dt, f32 posY, f32 normalY, f32 normalD);
 extern void fn_801420F8(Mtx44 mtx, f32 angle, f32 pivot);
 extern s32 fn_80040FEC(void *node, void *arg1, s32 zero, f32 y);
-extern void fn_800128F8(void *arg0, void *arg1);
 
 /**
  * @note Address: 0x80013E44

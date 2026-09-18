@@ -8,6 +8,7 @@
 #include "game/DrawEngineFlush.h"
 #include "game/fn_8013340C.h"
 #include "game/fn_8013689C.h"
+#include "game/fn_800ABD74.h"
 
 
 /**

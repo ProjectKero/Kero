@@ -6,6 +6,11 @@
 #include "game/SetAnimChannelNodeFlag.h"
 #include "game/sweep_80043D68.h"
 #include "game/ResolveRelOffsetEntry.h"
+#include "game/OpForwardActorInitValue3.h"
+#include "game/OpForwardMessageChannelIsNine.h"
+#include "game/OpForwardTwoValues23.h"
+#include "game/OpSetLevelDataField0x85F8.h"
+#include "game/OpSetSlotByteField0x70.h"
 
 extern u8 *lbl_8029C0A8;
 extern void *g_stateAssetTable[];

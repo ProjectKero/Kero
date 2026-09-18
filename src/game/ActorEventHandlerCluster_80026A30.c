@@ -8,6 +8,11 @@
 #include "game/GetMessageTexCacheSlot.h"
 
 #include "game/SaveSlotState.h"
+#include "game/OpForwardActorInitValueWithResolvedOffset.h"
+#include "game/OpForwardActorInitValueWithResolvedOffsetAlt.h"
+#include "game/OpForwardFourValues1.h"
+#include "game/OpGetIndirectU16ArrayField0x94.h"
+#include "game/OpUnlockBottleCapAndAdvanceMilestone.h"
 extern u8 *lbl_8029C0D8;
 extern u8 lbl_8029A810[0x1420];
  /* still undecompiled */

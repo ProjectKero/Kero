@@ -3,6 +3,8 @@
 #include "game/MTRandom.h"
 #include "game/AllocWidgetRecord.h"
 #include "game/sweep_800BA7E8.h"
+#include "game/OpSetBitFlagInRecordArray1.h"
+#include "game/SetResultToSmallRandom.h"
 
 
 /**

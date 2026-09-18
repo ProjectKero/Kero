@@ -10,6 +10,15 @@
 #include "game/sweep_800BA7E8.h"
 #include "game/sweep_800BC148.h"
 #include "game/fn_800BC53C.h"
+#include "game/OpCheckOwnerArrayElementFieldZero.h"
+#include "game/OpClearBitFlagOnIndirectPtr1.h"
+#include "game/OpCopyIndirectFieldOrZero1.h"
+#include "game/OpForwardClearActorFlag0xC0Field0x16.h"
+#include "game/OpForwardOwnerFieldConditionalCall1.h"
+#include "game/OpForwardSetActorFlag0x40Field0x16.h"
+#include "game/OpForwardThreeValuesWithSelf.h"
+#include "game/OpSetBitFlagOnIndirectPtr1.h"
+#include "game/OpSetVec3FieldViaIndirectPtr0x38.h"
 
 extern s32 g_renderSlotHandleTable[];
 extern s32 lbl_80262678[];

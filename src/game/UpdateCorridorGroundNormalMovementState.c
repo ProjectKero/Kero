@@ -44,7 +44,7 @@ extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA 
 #include "game/fn_8004F8B4.h"
 #include "game/fn_800B7328.h"
 #include "game/fn_8003E43C.h"
-extern void fn_800128F8(void *actor, void *obj);
+#include "game/fn_800128F8.h"
 /* real out-param shape confirmed at 3 call sites (a 3-word position plus a trailing s32) */
 extern void fn_8004F678(void *levelData);
 

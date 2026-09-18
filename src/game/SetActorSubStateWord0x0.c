@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
+#include "game/OpSetActorSubStateWord0x0.h"
 
 /**
  * @note Address: 0x800294A0

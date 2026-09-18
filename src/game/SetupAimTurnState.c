@@ -22,6 +22,7 @@
 #include "game/fn_8000B680.h"
 #include "game/MaybeSetTargetIdAndFlag.h"
 #include "game/SetupAimTrailMarker.h"
+#include "game/SwitchAnimChannel.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -29,7 +30,6 @@
 #define ASM
 #endif
 
-extern void SwitchAnimChannel(void *ctx, s32 a);
 extern f32 kRoundDataField0x3CZero; /* 0.0f */
 extern f32 lbl_8029E9E4;
 extern f32 lbl_8029E9EC;

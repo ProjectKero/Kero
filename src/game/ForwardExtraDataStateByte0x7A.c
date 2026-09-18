@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/OpForwardExtraDataStateByte0x7A.h"
 
 /**
  * @note Address: 0x80025B60

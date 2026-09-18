@@ -3,6 +3,10 @@
 #include "game/MaybeInitActorSubStateType3.h"
 #include "game/NopActorInitTargetCluster_80087868.h"
 #include "game/fn_8008787C.h"
+#include "game/OpForwardActorInitValue35.h"
+#include "game/OpForwardActorInitValue6.h"
+#include "game/OpForwardIntFloatWithZeros1.h"
+#include "game/OpForwardSoundParams5.h"
 
 /**
  * @note Address: 0x8002A730

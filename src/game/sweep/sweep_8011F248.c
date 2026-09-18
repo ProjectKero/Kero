@@ -4,6 +4,7 @@
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/sweep/fn_8011F248.h"
 
 void fn_8011F248(void *arg0) {
     M2C_UNK fn_8011F284(f32, f32, f32, f32, f32);       /* static */

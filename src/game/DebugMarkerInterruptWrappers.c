@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
+#include "game/Thunk_8011F198.h"
 
 /**
  * @note Address: 0x8011F158

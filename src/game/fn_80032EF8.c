@@ -10,6 +10,7 @@
 #include "game/TransformPoint.h"
 #include "game/TransformPoints.h"
 #include "game/fn_8013340C.h"
+#include "game/fn_800ABD74.h"
 
 extern f32 g_colorQuantizeScale255[2]; /* {255.0f, 255.0f} - see game/ActorEventHandlerCluster_8002866C.c's own copy of this same shared global */
 
@@ -27,7 +28,6 @@ extern f32 lbl_8029D08C; /* 1.0f */
  * (unmodified apart from its own translation row) as the base transform for
  * `TransformPoints` - looks like a "get this node/state's world matrix"
  * accessor. */
-extern void fn_800ABD74(void *state, void *node, void *outMtx);
 
 #if defined(__MWERKS__)
 #define ASM asm

@@ -1,0 +1,8 @@
+#ifndef GAME_MAYBEBINDTEXTUREFROMNESTEDACTOREXTRADATAFIELD0X32_2
+#define GAME_MAYBEBINDTEXTUREFROMNESTEDACTOREXTRADATAFIELD0X32_2
+
+#include <dolphin/types.h>
+
+s32 MaybeBindTextureFromNestedActorExtraDataField0x32_2(void *actor);
+
+#endif

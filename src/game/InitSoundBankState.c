@@ -7,6 +7,11 @@
 #include "game/SoundBankState.h"
 #include "game/fn_8010A30C.h"
 #include "game/MaybeStartDoubleVoiceFadeSafe.h"
+#include "game/InitSoundResampleEngine.h"
+#include "game/MaybeCacheTwoWordsFromCtx.h"
+#include "dolphin/ai/MaybeInitAudioDmaQueue.h"
+#include "game/MaybeStartVoiceFadeSafe.h"
+#include "game/sweep/fn_8011F248.h"
 
 extern const f32 lbl_8029F154;
 extern const f32 lbl_8029F158;
@@ -15,18 +20,13 @@ extern const f32 lbl_8029F160;
 extern const f32 lbl_8029F164;
 extern const f32 lbl_8029F168;
 
-extern BOOL InitSoundResampleEngine(SoundResampleEngine *engine);
 extern void UpdateSoundResampleEngine(u8 op, void *chunks, SoundResampleEngine *engine);
 
-extern void MaybeInitAudioDmaQueue(void);
-extern void MaybeCacheTwoWordsFromCtx(void *ctx);
-extern void MaybeStartVoiceFadeSafe(s32 arg0, s32 arg1, s32 arg2);
 
 /* fn_8011AFD4/fn_8011F248/fn_8010A3F8/fn_8011F1EC are still fully
  * unclaimed - real signatures inferred from this call site's own
  * register setup only. */
 extern void fn_8011AFD4(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
-extern void fn_8011F248(void *ctx);
 extern void fn_8011F1EC(void);
 extern void fn_8010A3F8(s32 a, void *fn1, void *ctx1, s32 b, s32 c, void *fn2, void *ctx2, s32 d, s32 e);
 

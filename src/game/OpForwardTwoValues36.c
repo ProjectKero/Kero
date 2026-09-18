@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/fn_800224DC.h"
+#include "game/OpForwardTwoValues36.h"
 
 
 /**

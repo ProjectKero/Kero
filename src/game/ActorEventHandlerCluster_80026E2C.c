@@ -4,6 +4,10 @@
 #include "game/ForwardActorResultFromGameStateSaveScreen.h"
 #include "game/ForwardActorResultFromGameStateResults.h"
 #include "game/ShiftAndStoreHistoryByte.h"
+#include "game/OpForwardActorInitValue2.h"
+#include "game/OpForwardConditionalExtraDataField0x78.h"
+#include "game/OpSetActorResultFromGameStateThunk.h"
+#include "game/OpSetGlobalStateFlagByte.h"
 
 extern void *lbl_8029C0D8;
 

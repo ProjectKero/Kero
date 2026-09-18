@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 #include "game/ActorManager.h"
+#include "game/OpSetGameContextByte0x38D.h"
 
 
 /**

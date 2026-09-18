@@ -2,6 +2,14 @@
 #include <game/ActorEventRecord.h>
 #include "game/AllocWidgetRecord.h"
 #include "game/sweep_800BA7E8.h"
+#include "game/OpBitwiseNot.h"
+#include "game/OpInitOwnerHandleClearFlagAndForwardResolvedOffset.h"
+#include "game/OpPushGlobal.h"
+#include "game/OpPushImmediate32.h"
+#include "game/OpPushIndirect.h"
+#include "game/OpPushLocal.h"
+#include "game/OpShiftLeft.h"
+#include "game/OpShiftRightArithmetic.h"
 
 /**
  * @note Address: 0x80135394

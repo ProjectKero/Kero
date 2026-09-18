@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/SetPositionVelocityRotateCallbackField.h"
+#include "game/RotatePositionVelocityByFixedAngle.h"
 
-extern s32 RotatePositionVelocityByFixedAngle(void *a, void *b); /* see game/RotatePositionVelocityByFixedAngle.c - a position/velocity rotation callback, address-taken only here */
 
 /**
  * @note Address: 0x800583C0

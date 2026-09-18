@@ -5,6 +5,9 @@
 #include "game/fn_800988C4.h"
 #include "game/fn_800988F8.h"
 #include "game/ResolveRelOffsetEntry.h"
+#include "game/OpForwardLevelDataParams1.h"
+#include "game/OpForwardLevelDataParams2.h"
+#include "game/OpForwardLevelDataParams3.h"
 
 /**
  * @note Address: 0x80025E70

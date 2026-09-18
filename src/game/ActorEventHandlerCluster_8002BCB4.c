@@ -3,6 +3,9 @@
 #include "game/SetActorSubStateAnglesAt0x80.h"
 #include "game/MaybeSpawnMeshParticleBurstActor.h"
 #include "game/SetPositionVelocityRotateCallbackField.h"
+#include "game/OpForwardIntThreeFloats3.h"
+#include "game/OpForwardSpawnParams4.h"
+#include "game/OpForwardTwoValues16.h"
 
 
 /**

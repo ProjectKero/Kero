@@ -24,6 +24,8 @@
 extern s32 MaybeGetActorExtraDataShortField0x20(void *arg);
 #include "game/fn_8008647C.h"
 #include "game/MaybeInitActorCollisionShapeAndLevelExitCallback.h"
+#include "game/OpForwardTwoValues29.h"
+#include "game/OpForwardValueToDestField0x10_6.h"
 
 extern s32 g_renderSlotHandleTable[];
 

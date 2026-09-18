@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
+#include "game/Nop_8002E668.h"
 
 /**
  * @note Address: 0x8002E668

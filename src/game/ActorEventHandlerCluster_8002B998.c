@@ -12,6 +12,20 @@
 #include "game/fn_800438AC.h"
 #include "game/fn_8004E184.h"
 #include "game/ResolveRelOffsetEntry.h"
+#include "game/OpForwardActorInitValue17.h"
+#include "game/OpForwardActorInitValue18.h"
+#include "game/OpForwardActorInitValue19.h"
+#include "game/OpForwardActorInitValue20.h"
+#include "game/OpForwardActorInitValue21.h"
+#include "game/OpForwardActorInitValue22.h"
+#include "game/OpForwardIntThreeFloats2.h"
+#include "game/OpForwardIntTwoFloats2.h"
+#include "game/OpForwardResolvedOffsetCall1.h"
+#include "game/OpForwardResolvedOffsetCall4.h"
+#include "game/OpForwardResolvedOffsetCall5.h"
+#include "game/OpForwardSoundParams6.h"
+#include "game/OpForwardSpawnParamsWithChannels.h"
+#include "game/OpForwardThreeValuesResult1.h"
 
 
 /**

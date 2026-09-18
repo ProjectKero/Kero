@@ -16,6 +16,19 @@
 #include "game/fn_80140DE4.h"
 #include "game/fn_80141890.h"
 #include "game/ActorManager.h"
+#include "game/OpForwardActorExtraDataPtrEvent.h"
+#include "game/OpForwardExtraDataField0x6Bit.h"
+#include "game/OpForwardIntTwoFloats3.h"
+#include "game/OpForwardIntTwoFloats4.h"
+#include "game/OpQueueActorSpawnA.h"
+#include "game/OpQueueActorSpawnB.h"
+#include "game/OpSetActorExtraDataFloatField0xC.h"
+#include "game/OpSetActorExtraDataFourFloatField0x10.h"
+#include "game/OpSetActorExtraDataFourFloatField0x20.h"
+#include "game/OpSetActorExtraDataNegatedXYAndWord0x10.h"
+#include "game/OpSetActorMessageTexCacheSlot.h"
+#include "game/OpSetActorSubStateVec2AndClearFlags.h"
+#include "game/OpSpawnActorFromList.h"
 
 typedef struct BitFlagByte0x1F {
     u8 rest : 7;

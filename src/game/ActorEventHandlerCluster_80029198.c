@@ -8,6 +8,11 @@
 #include "game/fn_80142CB4.h"
 #include "game/fn_80143340.h"
 #include "game/ActorManager.h"
+#include "game/OpForwardExtraDataField0x0.h"
+#include "game/OpInitActorExtraDataPositionFields.h"
+#include "game/OpRelinkActorPoolNode.h"
+#include "game/OpSetActorExtraDataShortTriple0x10.h"
+#include "game/OpSetActorExtraDataVec3Field0x18.h"
 
 extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
 typedef struct {

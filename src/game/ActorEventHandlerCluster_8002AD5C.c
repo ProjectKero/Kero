@@ -4,6 +4,12 @@
 #include "game/fn_80066EA8.h"
 #include "game/SetConfigStateWord.h"
 #include "game/GetConfigStateWord0x4.h"
+#include "game/OpForwardActorInitValue10.h"
+#include "game/OpForwardActorInitValue11.h"
+#include "game/OpForwardTwoValues19.h"
+#include "game/OpForwardTwoValues20.h"
+#include "game/OpForwardValueToDestField0x10_7.h"
+#include "game/OpForwardValueToDestField0x10_8.h"
 
 /**
  * @note Address: 0x8002AD5C

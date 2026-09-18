@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 #include "game/ActorInitValueSecondHopTargets.h"
+#include "game/Thunk_8002B5E8.h"
 
 
 /**

@@ -189,356 +189,356 @@
 #include "game/Nop_8013615C.h"
 #include "game/OpDispatchLevelDataField.h"
 #include "game/OpStartChampionOrStrokePlayPreset.h"
+#include "game/ForwardArraySlotField0x9C.h"
+#include "game/MaybeClearChannelBitField0x18.h"
+#include "game/MaybeClearChannelFlagAndResetFloat0x48.h"
+#include "game/MaybeForwardTableLookupScaledFloat2.h"
+#include "game/MaybeForwardTableLookupScaledFloat3.h"
+#include "game/MaybeForwardTableLookupScaledFloat4.h"
+#include "game/MaybeForwardTableLookupScaledFloat5.h"
+#include "game/MaybeForwardTableLookupScaledFloat6.h"
+#include "game/MaybeForwardTableLookupScaledFloat7.h"
+#include "game/MaybeForwardTableLookupScaledFloat8.h"
+#include "game/MaybeForwardTableLookupScaledFloat9.h"
+#include "game/MaybeSetChannelBitField0x18.h"
+#include "game/MaybeSetSlotScaleFromIndex.h"
+#include "game/Nop_8002B98C.h"
+#include "game/Nop_8002B990.h"
+#include "game/Nop_8002B994.h"
+#include "game/Nop_8002E668.h"
+#include "game/Nop_80135218.h"
+#include "game/Nop_8013521C.h"
+#include "game/OpAddStatePositionOffsetToTarget.h"
+#include "game/OpAddToLevelTally.h"
+#include "game/OpAllocRenderSlotEntry.h"
+#include "game/OpApplyUnlockMask.h"
+#include "game/OpCheckMusicEnabled.h"
+#include "game/OpCheckOwnerArrayElementFieldZero.h"
+#include "game/OpCheckSoundEngineKeyCache.h"
+#include "game/OpClearBitFlagInRecordArray1.h"
+#include "game/OpClearBitFlagOnIndirectPtr1.h"
+#include "game/OpConfigureRenderSlotFromCtx.h"
+#include "game/OpCopyActorSubStateField0x14.h"
+#include "game/OpCopyIndirectFieldOrZero1.h"
+#include "game/OpFindNthActorByTypeField0x16.h"
+#include "game/OpForwardActorExtraDataPtrEvent.h"
+#include "game/OpForwardActorField0x16.h"
+#include "game/OpForwardActorField0x17.h"
+#include "game/OpForwardActorField0x1ABits.h"
+#include "game/OpForwardActorInitValue.h"
+#include "game/OpForwardActorInitValue10.h"
+#include "game/OpForwardActorInitValue11.h"
+#include "game/OpForwardActorInitValue12.h"
+#include "game/OpForwardActorInitValue13.h"
+#include "game/OpForwardActorInitValue14.h"
+#include "game/OpForwardActorInitValue15.h"
+#include "game/OpForwardActorInitValue16.h"
+#include "game/OpForwardActorInitValue17.h"
+#include "game/OpForwardActorInitValue18.h"
+#include "game/OpForwardActorInitValue19.h"
+#include "game/OpForwardActorInitValue2.h"
+#include "game/OpForwardActorInitValue20.h"
+#include "game/OpForwardActorInitValue21.h"
+#include "game/OpForwardActorInitValue22.h"
+#include "game/OpForwardActorInitValue23.h"
+#include "game/OpForwardActorInitValue24.h"
+#include "game/OpForwardActorInitValue25.h"
+#include "game/OpForwardActorInitValue26.h"
+#include "game/OpForwardActorInitValue27.h"
+#include "game/OpForwardActorInitValue28.h"
+#include "game/OpForwardActorInitValue29.h"
+#include "game/OpForwardActorInitValue3.h"
+#include "game/OpForwardActorInitValue30.h"
+#include "game/OpForwardActorInitValue31.h"
+#include "game/OpForwardActorInitValue32.h"
+#include "game/OpForwardActorInitValue33.h"
+#include "game/OpForwardActorInitValue34.h"
+#include "game/OpForwardActorInitValue35.h"
+#include "game/OpForwardActorInitValue36.h"
+#include "game/OpForwardActorInitValue37.h"
+#include "game/OpForwardActorInitValue38.h"
+#include "game/OpForwardActorInitValue4.h"
+#include "game/OpForwardActorInitValue5.h"
+#include "game/OpForwardActorInitValue6.h"
+#include "game/OpForwardActorInitValue7.h"
+#include "game/OpForwardActorInitValue8.h"
+#include "game/OpForwardActorInitValue9.h"
+#include "game/OpForwardActorInitValueWithResolvedOffset.h"
+#include "game/OpForwardActorInitValueWithResolvedOffsetAlt.h"
+#include "game/OpForwardActorPoolValue.h"
+#include "game/OpForwardActorSoundEventFromSlot.h"
+#include "game/OpForwardAllocActor.h"
+#include "game/OpForwardAmbientSoundChannelIfEnabled.h"
+#include "game/OpForwardArraySlotField0x94.h"
+#include "game/OpForwardAspectRatio.h"
+#include "game/OpForwardAxisAngleToActorManagerRotation.h"
+#include "game/OpForwardClearActorFlag0xC0Field0x16.h"
+#include "game/OpForwardConditionalCall1.h"
+#include "game/OpForwardConditionalCall2.h"
+#include "game/OpForwardConditionalCall3.h"
+#include "game/OpForwardConditionalCall4.h"
+#include "game/OpForwardConditionalExtraDataField0x78.h"
+#include "game/OpForwardConfigureRenderSlot.h"
+#include "game/OpForwardCounterByte0x141.h"
+#include "game/OpForwardCurrentPlayerIndex.h"
+#include "game/OpForwardEndingStateByte.h"
+#include "game/OpForwardExtraDataClearFlags0x6.h"
+#include "game/OpForwardExtraDataField0x0.h"
+#include "game/OpForwardExtraDataField0x4WithFallback.h"
+#include "game/OpForwardExtraDataField0x6Bit.h"
+#include "game/OpForwardExtraDataField0x8.h"
+#include "game/OpForwardExtraDataFloatField0x2C.h"
+#include "game/OpForwardExtraDataSetFlags0x6.h"
+#include "game/OpForwardExtraDataStateByte0x7A.h"
+#include "game/OpForwardFloatAdd.h"
+#include "game/OpForwardFloatDiv.h"
+#include "game/OpForwardFloatEvent1.h"
+#include "game/OpForwardFloatEvent2.h"
+#include "game/OpForwardFloatMul.h"
+#include "game/OpForwardFloatResult1.h"
+#include "game/OpForwardFloatSub.h"
+#include "game/OpForwardFloatToIntCast.h"
+#include "game/OpForwardFloatTwoValues1.h"
+#include "game/OpForwardFloatTwoValues2.h"
+#include "game/OpForwardFourValues1.h"
+#include "game/OpForwardFourValues2.h"
+#include "game/OpForwardGlobalThreeValues1.h"
+#include "game/OpForwardGlobalThreeValues2.h"
+#include "game/OpForwardGlobalTwoValues1.h"
+#include "game/OpForwardIndexToHelper.h"
+#include "game/OpForwardIntAdd.h"
+#include "game/OpForwardIntDiv.h"
+#include "game/OpForwardIntEvent1.h"
+#include "game/OpForwardIntEvent2.h"
+#include "game/OpForwardIntEvent3.h"
+#include "game/OpForwardIntEvent4.h"
+#include "game/OpForwardIntEvent5.h"
+#include "game/OpForwardIntEvent6.h"
+#include "game/OpForwardIntFloatWithZeros1.h"
+#include "game/OpForwardIntIntFloatInt1.h"
+#include "game/OpForwardIntMul.h"
+#include "game/OpForwardIntSub.h"
+#include "game/OpForwardIntThreeFloats1.h"
+#include "game/OpForwardIntThreeFloats2.h"
+#include "game/OpForwardIntThreeFloats3.h"
+#include "game/OpForwardIntThreeFloats4.h"
+#include "game/OpForwardIntTwoFloats1.h"
+#include "game/OpForwardIntTwoFloats2.h"
+#include "game/OpForwardIntTwoFloats3.h"
+#include "game/OpForwardIntTwoFloats4.h"
+#include "game/OpForwardLevelDataParams1.h"
+#include "game/OpForwardLevelDataParams2.h"
+#include "game/OpForwardLevelDataParams3.h"
+#include "game/OpForwardLevelTransitionFields0x94.h"
+#include "game/OpForwardLevelTransitionFlagBits0x96.h"
+#include "game/OpForwardMessageChannelByte.h"
+#include "game/OpForwardMessageChannelIsNine.h"
+#include "game/OpForwardOneValue1.h"
+#include "game/OpForwardOneValue2.h"
+#include "game/OpForwardOwnerFieldConditionalCall1.h"
+#include "game/OpForwardParams3_1.h"
+#include "game/OpForwardParams3_2.h"
+#include "game/OpForwardParams3_3.h"
+#include "game/OpForwardParams3_4.h"
+#include "game/OpForwardParams3_5.h"
+#include "game/OpForwardParams3_6.h"
+#include "game/OpForwardPoolFieldToArrayCopy.h"
+#include "game/OpForwardPoolFieldToReleaseNode.h"
+#include "game/OpForwardPoolFieldToReleaseNodeChain.h"
+#include "game/OpForwardPtrIntFloat1.h"
+#include "game/OpForwardPtrThreeFloats1.h"
+#include "game/OpForwardPtrTwoValues1.h"
+#include "game/OpForwardRenderSlotMotionFromSlot.h"
+#include "game/OpForwardResolvedOffsetCall1.h"
+#include "game/OpForwardResolvedOffsetCall2.h"
+#include "game/OpForwardResolvedOffsetCall3.h"
+#include "game/OpForwardResolvedOffsetCall4.h"
+#include "game/OpForwardResolvedOffsetCall5.h"
+#include "game/OpForwardScaledAngleParams1.h"
+#include "game/OpForwardSetActorFlag0x40Field0x16.h"
+#include "game/OpForwardSetExtraDataFlagBits0x1F.h"
+#include "game/OpForwardSlotGroundPosition.h"
+#include "game/OpForwardSoundParams1.h"
+#include "game/OpForwardSoundParams2.h"
+#include "game/OpForwardSoundParams3.h"
+#include "game/OpForwardSoundParams4.h"
+#include "game/OpForwardSoundParams5.h"
+#include "game/OpForwardSoundParams6.h"
+#include "game/OpForwardSoundParams7.h"
+#include "game/OpForwardSpawnActorFromPool.h"
+#include "game/OpForwardSpawnEffectParams.h"
+#include "game/OpForwardSpawnEffectParams2.h"
+#include "game/OpForwardSpawnParams.h"
+#include "game/OpForwardSpawnParams1.h"
+#include "game/OpForwardSpawnParams2.h"
+#include "game/OpForwardSpawnParams3.h"
+#include "game/OpForwardSpawnParams4.h"
+#include "game/OpForwardSpawnParams5.h"
+#include "game/OpForwardSpawnParams6.h"
+#include "game/OpForwardSpawnParams7.h"
+#include "game/OpForwardSpawnParams8.h"
+#include "game/OpForwardSpawnParamsWithChannels.h"
+#include "game/OpForwardStartNewGameSetup.h"
+#include "game/OpForwardStartNewGameSetupWithSeed.h"
+#include "game/OpForwardTableLookupByCode.h"
+#include "game/OpForwardTableLookupScaledFloat1.h"
+#include "game/OpForwardTableLookupThreeVectors.h"
+#include "game/OpForwardThreeFloats1.h"
+#include "game/OpForwardThreeValues1.h"
+#include "game/OpForwardThreeValues2.h"
+#include "game/OpForwardThreeValuesOneFloat1.h"
+#include "game/OpForwardThreeValuesResult1.h"
+#include "game/OpForwardThreeValuesWithSelf.h"
+#include "game/OpForwardTwoValues1.h"
+#include "game/OpForwardTwoValues10.h"
+#include "game/OpForwardTwoValues11.h"
+#include "game/OpForwardTwoValues12.h"
+#include "game/OpForwardTwoValues13.h"
+#include "game/OpForwardTwoValues14.h"
+#include "game/OpForwardTwoValues15.h"
+#include "game/OpForwardTwoValues16.h"
+#include "game/OpForwardTwoValues17.h"
+#include "game/OpForwardTwoValues18.h"
+#include "game/OpForwardTwoValues19.h"
+#include "game/OpForwardTwoValues2.h"
+#include "game/OpForwardTwoValues20.h"
+#include "game/OpForwardTwoValues21.h"
+#include "game/OpForwardTwoValues22.h"
+#include "game/OpForwardTwoValues23.h"
+#include "game/OpForwardTwoValues24.h"
+#include "game/OpForwardTwoValues25.h"
+#include "game/OpForwardTwoValues26.h"
+#include "game/OpForwardTwoValues27.h"
+#include "game/OpForwardTwoValues28.h"
+#include "game/OpForwardTwoValues29.h"
+#include "game/OpForwardTwoValues3.h"
+#include "game/OpForwardTwoValues30.h"
+#include "game/OpForwardTwoValues31.h"
+#include "game/OpForwardTwoValues32.h"
+#include "game/OpForwardTwoValues33.h"
+#include "game/OpForwardTwoValues34.h"
+#include "game/OpForwardTwoValues35.h"
+#include "game/OpForwardTwoValues36.h"
+#include "game/OpForwardTwoValues37.h"
+#include "game/OpForwardTwoValues4.h"
+#include "game/OpForwardTwoValues5.h"
+#include "game/OpForwardTwoValues6.h"
+#include "game/OpForwardTwoValues7.h"
+#include "game/OpForwardTwoValues8.h"
+#include "game/OpForwardTwoValues9.h"
+#include "game/OpForwardTwoValuesAndArrayPtr.h"
+#include "game/OpForwardTwoValuesResult1.h"
+#include "game/OpForwardTwoValuesResult2.h"
+#include "game/OpForwardUnlockByte0x156.h"
+#include "game/OpForwardValueToDestField0x10_1.h"
+#include "game/OpForwardValueToDestField0x10_10.h"
+#include "game/OpForwardValueToDestField0x10_11.h"
+#include "game/OpForwardValueToDestField0x10_12.h"
+#include "game/OpForwardValueToDestField0x10_13.h"
+#include "game/OpForwardValueToDestField0x10_14.h"
+#include "game/OpForwardValueToDestField0x10_15.h"
+#include "game/OpForwardValueToDestField0x10_16.h"
+#include "game/OpForwardValueToDestField0x10_17.h"
+#include "game/OpForwardValueToDestField0x10_18.h"
+#include "game/OpForwardValueToDestField0x10_19.h"
+#include "game/OpForwardValueToDestField0x10_2.h"
+#include "game/OpForwardValueToDestField0x10_20.h"
+#include "game/OpForwardValueToDestField0x10_21.h"
+#include "game/OpForwardValueToDestField0x10_3.h"
+#include "game/OpForwardValueToDestField0x10_4.h"
+#include "game/OpForwardValueToDestField0x10_5.h"
+#include "game/OpForwardValueToDestField0x10_6.h"
+#include "game/OpForwardValueToDestField0x10_7.h"
+#include "game/OpForwardValueToDestField0x10_8.h"
+#include "game/OpForwardValueToDestField0x10_9.h"
+#include "game/OpForwardZeroTwoValues1.h"
+#include "game/OpGetActorExtraDataField.h"
+#include "game/OpGetActorExtraDataField2.h"
+#include "game/OpGetIndirectU16ArrayField0x46.h"
+#include "game/OpGetIndirectU16ArrayField0x94.h"
+#include "game/OpGetSlotByteField0x84.h"
+#include "game/OpIncrementCounterByte0x141.h"
+#include "game/OpInitActorExtraDataPositionFields.h"
+#include "game/OpInstallEasedValueInterpolator.h"
+#include "game/OpQueueActorSpawnA.h"
+#include "game/OpQueueActorSpawnB.h"
+#include "game/OpRelinkActorPoolNode.h"
+#include "game/OpResetCounterByte0x141.h"
+#include "game/OpSetActorExtraDataBitFlag0x1F.h"
+#include "game/OpSetActorExtraDataFloatField0xC.h"
+#include "game/OpSetActorExtraDataFourFloatField0x10.h"
+#include "game/OpSetActorExtraDataFourFloatField0x20.h"
+#include "game/OpSetActorExtraDataIntFieldWithSignFlag0xC0.h"
+#include "game/OpSetActorExtraDataNegatedXYAndWord0x10.h"
+#include "game/OpSetActorExtraDataShortTriple0x10.h"
+#include "game/OpSetActorExtraDataVec3Field0x18.h"
+#include "game/OpSetActorFieldsIfType2.h"
+#include "game/OpSetActorFlagsAndField0x18.h"
+#include "game/OpSetActorMessageTexCacheSlot.h"
+#include "game/OpSetActorResultFromGameStateThunk.h"
+#include "game/OpSetActorSubStateByte0x4.h"
+#include "game/OpSetActorSubStateByte0x5.h"
+#include "game/OpSetActorSubStateVec2AndClearFlags.h"
+#include "game/OpSetActorSubStateWord0x0.h"
+#include "game/OpSetBitFlagInRecordArray1.h"
+#include "game/OpSetBitFlagOnIndirectPtr1.h"
+#include "game/OpSetChannelBitField0x102.h"
+#include "game/OpSetChannelFloatField0x40.h"
+#include "game/OpSetChannelFloatField0x4C.h"
+#include "game/OpSetChannelFloatField0x50Conditional.h"
+#include "game/OpSetChannelFloatField0x58.h"
+#include "game/OpSetChannelFloatField0x60.h"
+#include "game/OpSetChannelFloatField0x6C.h"
+#include "game/OpSetChannelFourFloatField0xF0.h"
+#include "game/OpSetChannelShortField0xC.h"
+#include "game/OpSetGameContextByte0x2F0.h"
+#include "game/OpSetGameContextByte0x38D.h"
+#include "game/OpSetGlobalStateFlagByte.h"
+#include "game/OpSetIndexedChannelFloatField0x4C.h"
+#include "game/OpSetLevelDataField0x85F8.h"
+#include "game/OpSetLevelDataFlagByte.h"
+#include "game/OpSetLevelDataFloatField0x8600.h"
+#include "game/OpSetLevelSubState4.h"
+#include "game/OpSetLevelSubState6.h"
+#include "game/OpSetSlotByteField0x70.h"
+#include "game/OpSetUnlockRecordFlag1.h"
+#include "game/OpSetUnlockRecordFlag3.h"
+#include "game/OpSetVec3FieldViaIndirectPtr0x10.h"
+#include "game/OpSetVec3FieldViaIndirectPtr0x1C.h"
+#include "game/OpSetVec3FieldViaIndirectPtr0x30.h"
+#include "game/OpSetVec3FieldViaIndirectPtr0x38.h"
+#include "game/OpShiftMessageChannelHistory.h"
+#include "game/OpSpawnActorFromList.h"
+#include "game/OpSpawnActorWithColor1.h"
+#include "game/OpSpawnTaskWithResolvedOffset.h"
+#include "game/OpStoreEventStateByte.h"
+#include "game/OpSwapActorField0x17.h"
+#include "game/OpToggleGameSystemFlag0x400.h"
+#include "game/OpUnlockBottleCapAndAdvanceMilestone.h"
+#include "game/RequestBottleCapTransition.h"
+#include "game/RequestGashaponTransition.h"
+#include "game/RequestPicwickTransition.h"
+#include "game/RequestScorecardTransition.h"
+#include "game/RequestShopTransition.h"
+#include "game/RequestSoundTestTransition.h"
+#include "game/RequestVsSetupTransition.h"
+#include "game/SetIndirectFloatField0x28.h"
+#include "game/SetIndirectFloatField0x2C.h"
+#include "game/SetIndirectFloatField0x38.h"
+#include "game/SetIndirectFloatField0x3C.h"
+#include "game/SetIndirectFloatField0x40.h"
+#include "game/SetResultToCurrentLanguage.h"
+#include "game/SetResultToGameStateIndex.h"
+#include "game/SetResultToPrevGameStateIndex.h"
+#include "game/SetResultToSmallRandom.h"
+#include "game/SetResultToUnlockMask.h"
+#include "game/Thunk_8002ABF4.h"
+#include "game/Thunk_8002AD0C.h"
+#include "game/Thunk_8002B5E8.h"
+#include "game/Thunk_8002D68C.h"
+#include "game/Thunk_8002D6E0.h"
+#include "game/Thunk_8002D730.h"
 
-extern void OpAllocRenderSlotEntry(ActorEventRecord *record, void *stack);
-extern void OpApplyUnlockMask(ActorEventRecord *record, void *stack);
-extern void OpCheckOwnerArrayElementFieldZero(ActorEventRecord *record, void *stack);
-extern void OpClearBitFlagOnIndirectPtr1(ActorEventRecord *record, void *stack);
-extern void MaybeClearChannelBitField0x18(ActorEventRecord *record, void *stack);
-extern void MaybeClearChannelFlagAndResetFloat0x48(ActorEventRecord *record, void *stack);
-extern void OpConfigureRenderSlotFromCtx(ActorEventRecord *record, void *stack);
-extern void OpCopyActorSubStateField0x14(ActorEventRecord *record, void *stack);
-extern void OpCopyIndirectFieldOrZero1(ActorEventRecord *record, void *stack);
-extern void OpForwardActorExtraDataPtrEvent(ActorEventRecord *record, void *stack);
-extern void OpForwardActorField0x16(ActorEventRecord *record, void *stack);
-extern void OpForwardActorField0x17(ActorEventRecord *record, void *stack);
-extern void OpForwardActorField0x1ABits(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue10(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue11(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue12(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue13(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue14(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue15(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue16(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue17(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue18(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue19(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue2(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue20(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue21(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue22(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue23(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue24(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue25(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue26(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue27(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue28(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue29(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue3(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue30(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue31(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue32(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue33(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue34(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue35(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue36(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue37(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue38(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue4(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue5(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue6(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue7(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue8(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValue9(ActorEventRecord *record, void *stack);
-extern void OpForwardActorPoolValue(ActorEventRecord *record, void *stack);
-extern void OpForwardAllocActor(ActorEventRecord *record, void *stack);
-extern void OpForwardArraySlotField0x94(ActorEventRecord *record, void *stack);
-extern void ForwardArraySlotField0x9C(ActorEventRecord *record, void *stack);
-extern void OpForwardAspectRatio(ActorEventRecord *record, void *stack);
-extern void OpForwardClearActorFlag0xC0Field0x16(ActorEventRecord *record, void *stack);
-extern void OpForwardConditionalCall1(ActorEventRecord *record, void *stack);
-extern void OpForwardConditionalCall2(ActorEventRecord *record, void *stack);
-extern void OpForwardConditionalExtraDataField0x78(ActorEventRecord *record, void *stack);
-extern void OpForwardConfigureRenderSlot(ActorEventRecord *record, void *stack);
-extern void OpForwardCounterByte0x141(ActorEventRecord *record, void *stack);
-extern void OpForwardCurrentPlayerIndex(ActorEventRecord *record, void *stack);
-extern void OpForwardEndingStateByte(ActorEventRecord *record, void *stack);
-extern void OpForwardExtraDataClearFlags0x6(ActorEventRecord *record, void *stack);
-extern void OpForwardExtraDataField0x0(ActorEventRecord *record, void *stack);
-extern void OpForwardExtraDataField0x4WithFallback(ActorEventRecord *record, void *stack);
-extern void OpForwardExtraDataField0x6Bit(ActorEventRecord *record, void *stack);
-extern void OpForwardExtraDataField0x8(ActorEventRecord *record, void *stack);
-extern void OpForwardExtraDataFloatField0x2C(ActorEventRecord *record, void *stack);
-extern void OpForwardExtraDataSetFlags0x6(ActorEventRecord *record, void *stack);
-extern void OpForwardExtraDataStateByte0x7A(ActorEventRecord *record, void *stack);
-extern void OpForwardFloatAdd(ActorEventRecord *record, void *stack);
-extern void OpForwardFloatDiv(ActorEventRecord *record, void *stack);
-extern void OpForwardFloatMul(ActorEventRecord *record, void *stack);
-extern void OpForwardFloatResult1(ActorEventRecord *record, void *stack);
-extern void OpForwardFloatSub(ActorEventRecord *record, void *stack);
-extern void OpForwardFloatToIntCast(ActorEventRecord *record, void *stack);
-extern void SetResultToGameStateIndex(ActorEventRecord *record, void *stack);
-extern void OpForwardGlobalThreeValues2(ActorEventRecord *record, void *stack);
-extern void OpForwardIntAdd(ActorEventRecord *record, void *stack);
-extern void OpForwardIntDiv(ActorEventRecord *record, void *stack);
-extern void OpForwardIntEvent5(ActorEventRecord *record, void *stack);
-extern void OpForwardIntEvent6(ActorEventRecord *record, void *stack);
-extern void OpForwardIntMul(ActorEventRecord *record, void *stack);
-extern void OpForwardIntSub(ActorEventRecord *record, void *stack);
-extern void OpForwardIntThreeFloats2(ActorEventRecord *record, void *stack);
-extern void OpForwardIntThreeFloats3(ActorEventRecord *record, void *stack);
-extern void OpForwardIntThreeFloats4(ActorEventRecord *record, void *stack);
-extern void OpForwardIntTwoFloats1(ActorEventRecord *record, void *stack);
-extern void SetResultToCurrentLanguage(ActorEventRecord *record, void *stack);
-extern void OpForwardLevelDataParams1(ActorEventRecord *record, void *stack);
-extern void OpForwardLevelDataParams2(ActorEventRecord *record, void *stack);
-extern void OpForwardLevelDataParams3(ActorEventRecord *record, void *stack);
-extern void OpForwardLevelTransitionFields0x94(ActorEventRecord *record, void *stack);
-extern void OpForwardLevelTransitionFlagBits0x96(ActorEventRecord *record, void *stack);
-extern void OpForwardMessageChannelByte(ActorEventRecord *record, void *stack);
-extern void OpForwardMessageChannelIsNine(ActorEventRecord *record, void *stack);
-extern void OpForwardOneValue2(ActorEventRecord *record, void *stack);
-extern void OpForwardParams3_1(ActorEventRecord *record, void *stack);
-extern void OpForwardParams3_2(ActorEventRecord *record, void *stack);
-extern void OpForwardParams3_4(ActorEventRecord *record, void *stack);
-extern void OpForwardParams3_5(ActorEventRecord *record, void *stack);
-extern void OpForwardParams3_6(ActorEventRecord *record, void *stack);
-extern void OpForwardPoolFieldToReleaseNode(ActorEventRecord *record, void *stack);
-extern void OpForwardPoolFieldToReleaseNodeChain(ActorEventRecord *record, void *stack);
-extern void SetResultToPrevGameStateIndex(ActorEventRecord *record, void *stack);
-extern void SetResultToSmallRandom(ActorEventRecord *record, void *stack);
-extern void OpForwardResolvedOffsetCall1(ActorEventRecord *record, void *stack);
-extern void OpForwardResolvedOffsetCall2(ActorEventRecord *record, void *stack);
-extern void OpForwardResolvedOffsetCall3(ActorEventRecord *record, void *stack);
-extern void OpForwardResolvedOffsetCall4(ActorEventRecord *record, void *stack);
-extern void OpForwardResolvedOffsetCall5(ActorEventRecord *record, void *stack);
-extern void OpForwardSetActorFlag0x40Field0x16(ActorEventRecord *record, void *stack);
-extern void OpSetActorFlagsAndField0x18(ActorEventRecord *record, void *stack);
-extern void OpForwardSoundParams1(ActorEventRecord *record, void *stack);
-extern void OpForwardSoundParams2(ActorEventRecord *record, void *stack);
-extern void OpForwardSoundParams3(ActorEventRecord *record, void *stack);
-extern void OpForwardSoundParams4(ActorEventRecord *record, void *stack);
-extern void OpForwardSoundParams5(ActorEventRecord *record, void *stack);
-extern void OpForwardSoundParams6(ActorEventRecord *record, void *stack);
-extern void OpForwardSoundParams7(ActorEventRecord *record, void *stack);
-extern void OpForwardSpawnActorFromPool(ActorEventRecord *record, void *stack);
-extern void OpForwardSpawnEffectParams(ActorEventRecord *record, void *stack);
-extern void OpForwardSpawnEffectParams2(ActorEventRecord *record, void *stack);
-extern void OpForwardSpawnParams(ActorEventRecord *record, void *stack);
-extern void OpForwardSpawnParams1(ActorEventRecord *record, void *stack);
-extern void OpForwardSpawnParams2(ActorEventRecord *record, void *stack);
-extern void OpForwardSpawnParams3(ActorEventRecord *record, void *stack);
-extern void OpForwardSpawnParams4(ActorEventRecord *record, void *stack);
-extern void OpForwardSpawnParams5(ActorEventRecord *record, void *stack);
-extern void OpForwardSpawnParams6(ActorEventRecord *record, void *stack);
-extern void OpForwardSpawnParams7(ActorEventRecord *record, void *stack);
-extern void OpForwardSpawnParams8(ActorEventRecord *record, void *stack);
-extern void OpForwardSpawnParamsWithChannels(ActorEventRecord *record, void *stack);
-extern void OpForwardStartNewGameSetup(ActorEventRecord *record, void *stack);
-extern void OpForwardStartNewGameSetupWithSeed(ActorEventRecord *record, void *stack);
-extern void OpSwapActorField0x17(ActorEventRecord *record, void *stack);
-extern void MaybeForwardTableLookupScaledFloat2(ActorEventRecord *record, void *stack);
-extern void MaybeForwardTableLookupScaledFloat3(ActorEventRecord *record, void *stack);
-extern void MaybeForwardTableLookupScaledFloat4(ActorEventRecord *record, void *stack);
-extern void MaybeForwardTableLookupScaledFloat5(ActorEventRecord *record, void *stack);
-extern void MaybeForwardTableLookupScaledFloat6(ActorEventRecord *record, void *stack);
-extern void MaybeForwardTableLookupScaledFloat7(ActorEventRecord *record, void *stack);
-extern void MaybeForwardTableLookupScaledFloat8(ActorEventRecord *record, void *stack);
-extern void MaybeForwardTableLookupScaledFloat9(ActorEventRecord *record, void *stack);
-extern void OpForwardThreeValues1(ActorEventRecord *record, void *stack);
-extern void OpForwardThreeValues2(ActorEventRecord *record, void *stack);
-extern void OpForwardThreeValuesResult1(ActorEventRecord *record, void *stack);
-extern void OpForwardThreeValuesWithSelf(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValuesAndArrayPtr(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValuesResult1(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValuesResult2(ActorEventRecord *record, void *stack);
-extern void OpForwardUnlockByte0x156(ActorEventRecord *record, void *stack);
-extern void OpCheckMusicEnabled(ActorEventRecord *record, void *stack);
-extern void OpForwardValueToDestField0x10_1(ActorEventRecord *record, void *stack);
-extern void OpForwardValueToDestField0x10_10(ActorEventRecord *record, void *stack);
-extern void OpForwardValueToDestField0x10_11(ActorEventRecord *record, void *stack);
-extern void OpForwardValueToDestField0x10_12(ActorEventRecord *record, void *stack);
-extern void OpForwardValueToDestField0x10_13(ActorEventRecord *record, void *stack);
-extern void OpForwardValueToDestField0x10_14(ActorEventRecord *record, void *stack);
-extern void OpForwardValueToDestField0x10_15(ActorEventRecord *record, void *stack);
-extern void OpForwardValueToDestField0x10_16(ActorEventRecord *record, void *stack);
-extern void OpForwardValueToDestField0x10_17(ActorEventRecord *record, void *stack);
-extern void OpForwardValueToDestField0x10_18(ActorEventRecord *record, void *stack);
-extern void OpForwardValueToDestField0x10_19(ActorEventRecord *record, void *stack);
-extern void OpForwardValueToDestField0x10_2(ActorEventRecord *record, void *stack);
-extern void OpForwardValueToDestField0x10_20(ActorEventRecord *record, void *stack);
-extern void OpForwardValueToDestField0x10_21(ActorEventRecord *record, void *stack);
-extern void OpForwardValueToDestField0x10_3(ActorEventRecord *record, void *stack);
-extern void OpForwardValueToDestField0x10_4(ActorEventRecord *record, void *stack);
-extern void OpForwardValueToDestField0x10_5(ActorEventRecord *record, void *stack);
-extern void OpForwardValueToDestField0x10_6(ActorEventRecord *record, void *stack);
-extern void OpForwardValueToDestField0x10_7(ActorEventRecord *record, void *stack);
-extern void OpForwardValueToDestField0x10_8(ActorEventRecord *record, void *stack);
-extern void OpForwardValueToDestField0x10_9(ActorEventRecord *record, void *stack);
-extern void OpGetActorExtraDataField(ActorEventRecord *record, void *stack);
-extern void OpGetActorExtraDataField2(ActorEventRecord *record, void *stack);
-extern void OpGetIndirectU16ArrayField0x94(ActorEventRecord *record, void *stack);
-extern void SetResultToUnlockMask(ActorEventRecord *record, void *stack);
-extern void OpIncrementCounterByte0x141(ActorEventRecord *record, void *stack);
-extern void OpQueueActorSpawnA(ActorEventRecord *record, void *stack);
-extern void OpQueueActorSpawnB(ActorEventRecord *record, void *stack);
-extern void RequestBottleCapTransition(ActorEventRecord *record, void *stack);
-extern void RequestGashaponTransition(ActorEventRecord *record, void *stack);
-extern void RequestPicwickTransition(ActorEventRecord *record, void *stack);
-extern void RequestScorecardTransition(ActorEventRecord *record, void *stack);
-extern void RequestShopTransition(ActorEventRecord *record, void *stack);
-extern void RequestSoundTestTransition(ActorEventRecord *record, void *stack);
-extern void RequestVsSetupTransition(ActorEventRecord *record, void *stack);
-extern void OpResetCounterByte0x141(ActorEventRecord *record, void *stack);
-extern void OpSetActorSubStateByte0x4(ActorEventRecord *record, void *stack);
-extern void OpSetActorSubStateByte0x5(ActorEventRecord *record, void *stack);
-extern void OpSetActorSubStateWord0x0(ActorEventRecord *record, void *stack);
-extern void OpSetBitFlagInRecordArray1(ActorEventRecord *record, void *stack);
-extern void OpSetBitFlagOnIndirectPtr1(ActorEventRecord *record, void *stack);
-extern void MaybeSetChannelBitField0x18(ActorEventRecord *record, void *stack);
-extern void OpSetGameContextByte0x2F0(ActorEventRecord *record, void *stack);
-extern void OpSetGameContextByte0x38D(ActorEventRecord *record, void *stack);
-extern void OpSetGlobalStateFlagByte(ActorEventRecord *record, void *stack);
-extern void SetIndirectFloatField0x28(ActorEventRecord *record, void *stack);
-extern void SetIndirectFloatField0x2C(ActorEventRecord *record, void *stack);
-extern void SetIndirectFloatField0x38(ActorEventRecord *record, void *stack);
-extern void SetIndirectFloatField0x3C(ActorEventRecord *record, void *stack);
-extern void SetIndirectFloatField0x40(ActorEventRecord *record, void *stack);
-extern void OpSetLevelDataField0x85F8(ActorEventRecord *record, void *stack);
-extern void OpSetLevelDataFlagByte(ActorEventRecord *record, void *stack);
-extern void OpSetLevelDataFloatField0x8600(ActorEventRecord *record, void *stack);
-extern void MaybeSetSlotScaleFromIndex(ActorEventRecord *record, void *stack);
-extern void OpSetUnlockRecordFlag1(ActorEventRecord *record, void *stack);
-extern void OpSetUnlockRecordFlag3(ActorEventRecord *record, void *stack);
-extern void OpSetVec3FieldViaIndirectPtr0x10(ActorEventRecord *record, void *stack);
-extern void OpSetVec3FieldViaIndirectPtr0x1C(ActorEventRecord *record, void *stack);
-extern void OpSetVec3FieldViaIndirectPtr0x30(ActorEventRecord *record, void *stack);
-extern void OpShiftMessageChannelHistory(ActorEventRecord *record, void *stack);
-extern void OpSpawnActorFromList(ActorEventRecord *record, void *stack);
-extern void OpSpawnActorWithColor1(ActorEventRecord *record, void *stack);
-extern void OpStoreEventStateByte(ActorEventRecord *record, void *stack);
-extern void Nop_8002B98C(ActorEventRecord *record, void *stack);
-extern void Nop_8002B990(ActorEventRecord *record, void *stack);
-extern void Nop_8002B994(ActorEventRecord *record, void *stack);
-extern void Nop_8002E668(ActorEventRecord *record, void *stack);
-extern void Nop_80135218(ActorEventRecord *record, void *stack);
-extern void Nop_8013521C(ActorEventRecord *record, void *stack);
-extern void OpAddStatePositionOffsetToTarget(ActorEventRecord *record, void *stack);
-extern void OpAddToLevelTally(ActorEventRecord *record, void *stack);
-extern void OpCheckSoundEngineKeyCache(ActorEventRecord *record, void *stack);
-extern void OpClearBitFlagInRecordArray1(ActorEventRecord *record, void *stack);
-extern void OpFindNthActorByTypeField0x16(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValueWithResolvedOffset(ActorEventRecord *record, void *stack);
-extern void OpForwardActorInitValueWithResolvedOffsetAlt(ActorEventRecord *record, void *stack);
-extern void OpForwardActorSoundEventFromSlot(ActorEventRecord *record, void *stack);
-extern void OpForwardAmbientSoundChannelIfEnabled(ActorEventRecord *record, void *stack);
-extern void OpForwardAxisAngleToActorManagerRotation(ActorEventRecord *record, void *stack);
-extern void OpForwardConditionalCall3(ActorEventRecord *record, void *stack);
-extern void OpForwardConditionalCall4(ActorEventRecord *record, void *stack);
-extern void OpForwardFloatEvent1(ActorEventRecord *record, void *stack);
-extern void OpForwardFloatEvent2(ActorEventRecord *record, void *stack);
-extern void OpForwardFloatTwoValues1(ActorEventRecord *record, void *stack);
-extern void OpForwardFloatTwoValues2(ActorEventRecord *record, void *stack);
-extern void OpForwardFourValues1(ActorEventRecord *record, void *stack);
-extern void OpForwardFourValues2(ActorEventRecord *record, void *stack);
-extern void OpForwardGlobalThreeValues1(ActorEventRecord *record, void *stack);
-extern void OpForwardGlobalTwoValues1(ActorEventRecord *record, void *stack);
-extern void OpForwardIndexToHelper(ActorEventRecord *record, void *stack);
-extern void OpForwardIntEvent1(ActorEventRecord *record, void *stack);
-extern void OpForwardIntEvent2(ActorEventRecord *record, void *stack);
-extern void OpForwardIntEvent3(ActorEventRecord *record, void *stack);
-extern void OpForwardIntEvent4(ActorEventRecord *record, void *stack);
-extern void OpForwardIntFloatWithZeros1(ActorEventRecord *record, void *stack);
-extern void OpForwardIntIntFloatInt1(ActorEventRecord *record, void *stack);
-extern void OpForwardIntThreeFloats1(ActorEventRecord *record, void *stack);
-extern void OpForwardIntTwoFloats2(ActorEventRecord *record, void *stack);
-extern void OpForwardIntTwoFloats3(ActorEventRecord *record, void *stack);
-extern void OpForwardIntTwoFloats4(ActorEventRecord *record, void *stack);
-extern void OpForwardOneValue1(ActorEventRecord *record, void *stack);
-extern void OpForwardOwnerFieldConditionalCall1(ActorEventRecord *record, void *stack);
-extern void OpForwardParams3_3(ActorEventRecord *record, void *stack);
-extern void OpForwardPoolFieldToArrayCopy(ActorEventRecord *record, void *stack);
-extern void OpForwardPtrIntFloat1(ActorEventRecord *record, void *stack);
-extern void OpForwardPtrThreeFloats1(ActorEventRecord *record, void *stack);
-extern void OpForwardPtrTwoValues1(ActorEventRecord *record, void *stack);
-extern void OpForwardRenderSlotMotionFromSlot(ActorEventRecord *record, void *stack);
-extern void OpForwardScaledAngleParams1(ActorEventRecord *record, void *stack);
-extern void OpForwardSetExtraDataFlagBits0x1F(ActorEventRecord *record, void *stack);
-extern void OpForwardSlotGroundPosition(ActorEventRecord *record, void *stack);
-extern void OpForwardTableLookupByCode(ActorEventRecord *record, void *stack);
-extern void OpForwardTableLookupScaledFloat1(ActorEventRecord *record, void *stack);
-extern void OpForwardTableLookupThreeVectors(ActorEventRecord *record, void *stack);
-extern void OpForwardThreeFloats1(ActorEventRecord *record, void *stack);
-extern void OpForwardThreeValuesOneFloat1(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues1(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues10(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues11(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues12(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues13(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues14(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues15(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues16(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues17(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues18(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues19(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues2(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues20(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues21(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues22(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues23(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues24(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues25(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues26(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues27(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues28(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues29(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues3(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues30(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues31(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues32(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues33(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues34(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues35(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues36(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues37(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues4(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues5(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues6(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues7(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues8(ActorEventRecord *record, void *stack);
-extern void OpForwardTwoValues9(ActorEventRecord *record, void *stack);
-extern void OpForwardZeroTwoValues1(ActorEventRecord *record, void *stack);
-extern void OpGetIndirectU16ArrayField0x46(ActorEventRecord *record, void *stack);
-extern void OpGetSlotByteField0x84(ActorEventRecord *record, void *stack);
-extern void OpInitActorExtraDataPositionFields(ActorEventRecord *record, void *stack);
-extern void OpInstallEasedValueInterpolator(ActorEventRecord *record, void *stack);
-extern void OpUnlockBottleCapAndAdvanceMilestone(ActorEventRecord *record, void *stack);
-extern void OpRelinkActorPoolNode(ActorEventRecord *record, void *stack);
-extern void OpSetActorExtraDataBitFlag0x1F(ActorEventRecord *record, void *stack);
-extern void OpSetActorExtraDataFloatField0xC(ActorEventRecord *record, void *stack);
-extern void OpSetActorExtraDataFourFloatField0x10(ActorEventRecord *record, void *stack);
-extern void OpSetActorExtraDataFourFloatField0x20(ActorEventRecord *record, void *stack);
-extern void OpSetActorExtraDataIntFieldWithSignFlag0xC0(ActorEventRecord *record, void *stack);
-extern void OpSetActorExtraDataNegatedXYAndWord0x10(ActorEventRecord *record, void *stack);
-extern void OpSetActorExtraDataShortTriple0x10(ActorEventRecord *record, void *stack);
-extern void OpSetActorExtraDataVec3Field0x18(ActorEventRecord *record, void *stack);
-extern void OpSetActorFieldsIfType2(ActorEventRecord *record, void *stack);
-extern void OpSetActorMessageTexCacheSlot(ActorEventRecord *record, void *stack);
-extern void OpSetActorResultFromGameStateThunk(ActorEventRecord *record, void *stack);
-extern void OpSetActorSubStateVec2AndClearFlags(ActorEventRecord *record, void *stack);
-extern void OpSetChannelBitField0x102(ActorEventRecord *record, void *stack);
-extern void OpSetChannelFloatField0x40(ActorEventRecord *record, void *stack);
-extern void OpSetChannelFloatField0x4C(ActorEventRecord *record, void *stack);
-extern void OpSetChannelFloatField0x50Conditional(ActorEventRecord *record, void *stack);
-extern void OpSetChannelFloatField0x58(ActorEventRecord *record, void *stack);
-extern void OpSetChannelFloatField0x60(ActorEventRecord *record, void *stack);
-extern void OpSetChannelFloatField0x6C(ActorEventRecord *record, void *stack);
-extern void OpSetChannelFourFloatField0xF0(ActorEventRecord *record, void *stack);
-extern void OpSetChannelShortField0xC(ActorEventRecord *record, void *stack);
-extern void OpSetIndexedChannelFloatField0x4C(ActorEventRecord *record, void *stack);
-extern void OpSetSlotByteField0x70(ActorEventRecord *record, void *stack);
-extern void OpSetVec3FieldViaIndirectPtr0x38(ActorEventRecord *record, void *stack);
-extern void OpSpawnTaskWithResolvedOffset(ActorEventRecord *record, void *stack);
-extern void OpToggleGameSystemFlag0x400(ActorEventRecord *record, void *stack);
-extern void OpSetLevelSubState4(ActorEventRecord *record, void *stack);
-extern void OpSetLevelSubState6(ActorEventRecord *record, void *stack);
-extern void Thunk_8002ABF4(ActorEventRecord *record, void *stack);
-extern void Thunk_8002AD0C(ActorEventRecord *record, void *stack);
-extern void Thunk_8002B5E8(ActorEventRecord *record, void *stack);
-extern void Thunk_8002D68C(ActorEventRecord *record, void *stack);
-extern void Thunk_8002D6E0(ActorEventRecord *record, void *stack);
-extern void Thunk_8002D730(ActorEventRecord *record, void *stack);
 
 void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpInitOwnerHandleAndForwardResolvedOffset, /* 0 */
