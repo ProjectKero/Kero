@@ -52,15 +52,20 @@
  * regardless of which of these mutually-incompatible local prototypes
  * called it.
  *
- * The table itself is kept as a `void *` array (matching the pre-rename
- * `lbl_8025EDD8` extern's own type), NOT retyped to a real function-pointer
- * array like g_actorEventOpcodeTable, because game/UpdateActorEventRecords.c's
- * own dispatch call site casts through an explicit local
+ * The table is a real `void (*)(ActorEventRecord *, void *)` function-
+ * pointer array, matching g_actorEventOpcodeTable's own type - storing a
+ * function address as a bare `void *` (object pointer) is not guaranteed
+ * representable by ISO C (function and object pointers aren't guaranteed
+ * compatible), unlike the calling-convention-only mismatch the rest of
+ * this project's dispatch tables rely on (see
+ * kero_dispatch_table_ub_portability memory). game/UpdateActorEventRecords.c's
+ * own dispatch call site already casts through an explicit local
  * `void (*handler)(ActorEventRecord *, void *)` variable as a CONFIRMED,
  * deliberate codegen fix (closes an r3-vs-lwzx scheduling issue - see
  * that function's own doc comment, landed at 98.1%/raw_bytes_match 9/130,
- * real logic 100% confirmed). Retyping this table would require touching
- * that already-verified call site; left alone here on purpose. */
+ * real logic 100% confirmed) - that cast is still present and now simply
+ * a same-type no-op, left untouched since it's load-bearing for that
+ * file's own match. */
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
@@ -120,61 +125,61 @@ extern void OpSwapTop2(ActorEventRecord *record, void *stack);
 extern void OpXor(ActorEventRecord *record, void *stack);
 extern void OpXorAssignIndirect(ActorEventRecord *record, void *stack);
 
-void *g_actorEventLowOpcodeTable[56] = {
-    (void *) Nop_8013615C,                                     /* 0 */
-    (void *) OpAddAlt,                                         /* 1 */
-    (void *) OpMultiply,                                       /* 2 */
-    (void *) OpSubtract,                                       /* 3 */
-    (void *) OpDivide,                                         /* 4 */
-    (void *) OpModulo,                                         /* 5 */
-    (void *) OpBitwiseOr,                                      /* 6 */
-    (void *) OpBitwiseAnd,                                     /* 7 */
-    (void *) OpLogicalNot,                                     /* 8 */
-    (void *) OpSetHighBit,                                     /* 9 */
-    (void *) OpLogicalOr,                                      /* 10 */
-    (void *) OpLogicalAnd,                                     /* 11 */
-    (void *) OpXor,                                            /* 12 */
-    (void *) OpGreaterThan,                                    /* 13 */
-    (void *) OpCompareWiden2,                                  /* 14 */
-    (void *) OpLessThan,                                       /* 15 */
-    (void *) OpCompareWiden1,                                  /* 16 */
-    (void *) OpEqual,                                          /* 17 */
-    (void *) OpNotEqual,                                       /* 18 */
-    (void *) OpJumpRelative2,                                  /* 19 */
-    (void *) OpJumpRelativeIfZero,                             /* 20 */
-    (void *) OpJumpRelativeIfNonZero,                          /* 21 */
-    (void *) OpJumpRelative,                                   /* 22 */
-    (void *) OpCall,                                           /* 23 */
-    (void *) OpJumpOrTerminate,                                /* 24 */
-    (void *) OpPushImmediate16,                                /* 25 */
-    (void *) OpPushImmediateWord,                               /* 26 */
-    (void *) OpPushLocalRef,                                   /* 27 */
-    (void *) OpDecrementActorEventArgSlotIndex,                /* 28 */
-    (void *) OpDeallocateArgSlots,                              /* 29 */
-    (void *) OpSwapTop2,                                       /* 30 */
-    (void *) OpEnterFrame,                                     /* 31 */
-    (void *) OpRestoreFrame,                                   /* 32 */
-    (void *) OpStoreBelowToIndirect,                           /* 33 */
-    (void *) OpDereferenceTop,                                 /* 34 */
-    (void *) OpStoreTopToIndirect,                             /* 35 */
-    (void *) OpAddAssignIndirect,                              /* 36 */
-    (void *) OpSubAssignIndirect,                              /* 37 */
-    (void *) OpAndAssignIndirect,                              /* 38 */
-    (void *) OpOrAssignIndirect,                               /* 39 */
-    (void *) OpXorAssignIndirect,                              /* 40 */
-    (void *) OpAdd,                                            /* 41 */
-    (void *) Nop_8013615C,                                     /* 42 */
-    (void *) MaybeCopyIndexedField0x2C,                        /* 43 */
-    (void *) OpPushResult,                                     /* 44 */
-    (void *) OpStringEquals,                                   /* 45 */
-    (void *) OpSetActorEventFlag0x80,                          /* 46 */
-    (void *) OpInitOwnerHandleClearFlagAndForwardResolvedOffset, /* 47 */
-    (void *) OpPushImmediate32,                                /* 48 */
-    (void *) OpPushGlobal,                                     /* 49 */
-    (void *) OpPushLocal,                                      /* 50 */
-    (void *) OpPushIndirect,                                   /* 51 */
-    (void *) OpBitwiseNot,                                     /* 52 */
-    (void *) OpShiftLeft,                                      /* 53 */
-    (void *) OpShiftRightArithmetic,                           /* 54 */
-    (void *) 0x00000000,                                       /* 55 */
+void (*g_actorEventLowOpcodeTable[56])(ActorEventRecord *record, void *stack) = {
+    Nop_8013615C,                                     /* 0 */
+    OpAddAlt,                                         /* 1 */
+    OpMultiply,                                       /* 2 */
+    OpSubtract,                                       /* 3 */
+    OpDivide,                                         /* 4 */
+    OpModulo,                                         /* 5 */
+    OpBitwiseOr,                                      /* 6 */
+    OpBitwiseAnd,                                     /* 7 */
+    OpLogicalNot,                                     /* 8 */
+    OpSetHighBit,                                     /* 9 */
+    OpLogicalOr,                                      /* 10 */
+    OpLogicalAnd,                                     /* 11 */
+    OpXor,                                            /* 12 */
+    OpGreaterThan,                                    /* 13 */
+    OpCompareWiden2,                                  /* 14 */
+    OpLessThan,                                       /* 15 */
+    OpCompareWiden1,                                  /* 16 */
+    OpEqual,                                          /* 17 */
+    OpNotEqual,                                       /* 18 */
+    OpJumpRelative2,                                  /* 19 */
+    OpJumpRelativeIfZero,                             /* 20 */
+    OpJumpRelativeIfNonZero,                          /* 21 */
+    OpJumpRelative,                                   /* 22 */
+    OpCall,                                           /* 23 */
+    OpJumpOrTerminate,                                /* 24 */
+    OpPushImmediate16,                                /* 25 */
+    OpPushImmediateWord,                               /* 26 */
+    OpPushLocalRef,                                   /* 27 */
+    OpDecrementActorEventArgSlotIndex,                /* 28 */
+    OpDeallocateArgSlots,                              /* 29 */
+    OpSwapTop2,                                       /* 30 */
+    OpEnterFrame,                                     /* 31 */
+    OpRestoreFrame,                                   /* 32 */
+    OpStoreBelowToIndirect,                           /* 33 */
+    OpDereferenceTop,                                 /* 34 */
+    OpStoreTopToIndirect,                             /* 35 */
+    OpAddAssignIndirect,                              /* 36 */
+    OpSubAssignIndirect,                              /* 37 */
+    OpAndAssignIndirect,                              /* 38 */
+    OpOrAssignIndirect,                               /* 39 */
+    OpXorAssignIndirect,                              /* 40 */
+    OpAdd,                                            /* 41 */
+    Nop_8013615C,                                     /* 42 */
+    MaybeCopyIndexedField0x2C,                        /* 43 */
+    OpPushResult,                                     /* 44 */
+    OpStringEquals,                                   /* 45 */
+    OpSetActorEventFlag0x80,                          /* 46 */
+    OpInitOwnerHandleClearFlagAndForwardResolvedOffset, /* 47 */
+    OpPushImmediate32,                                /* 48 */
+    OpPushGlobal,                                     /* 49 */
+    OpPushLocal,                                      /* 50 */
+    OpPushIndirect,                                   /* 51 */
+    OpBitwiseNot,                                     /* 52 */
+    OpShiftLeft,                                      /* 53 */
+    OpShiftRightArithmetic,                           /* 54 */
+    0x00000000,                                       /* 55 */
 };

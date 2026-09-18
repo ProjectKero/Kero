@@ -4,7 +4,7 @@
 #include "game/AccessBitfieldFlagRecord.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
 
-extern void *g_actorEventLowOpcodeTable[];
+extern void (*g_actorEventLowOpcodeTable[])(ActorEventRecord *record, void *stack);
 extern void (*g_actorEventOpcodeTable[])(ActorEventRecord *record, void *stack);
 
 
