@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorEventRecord.h"
 #include <game/GameState.h>
 
 /**
@@ -11,7 +12,7 @@
  * shape to RequestBottleCapTransition
  * (game/RequestBottleCapTransition.c).
  */
-void MaybeRequestGashaponTransition(void) {
+void MaybeRequestGashaponTransition(ActorEventRecord *record, void *stack) {
     g_gameStateFlags |= 0x1000;
     g_nextGameStateIndex = GAME_STATE_GASHAPON;
 }

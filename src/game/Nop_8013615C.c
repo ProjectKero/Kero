@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorEventRecord.h"
 
 /**
  * @note Address: 0x8013615C
@@ -7,5 +8,5 @@
  *
  * Real no-op stub, not an unclaimed function.
  */
-void Nop_8013615C(void) {
+void Nop_8013615C(ActorEventRecord *record, void *stack) {
 }

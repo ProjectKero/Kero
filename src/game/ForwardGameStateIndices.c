@@ -10,7 +10,7 @@
  * Event-forwarder: stores g_prevGameStateIndex into dest->result.
  * Reached only through g_actorEventOpcodeTable.
  */
-void MaybeForwardPrevGameStateIndex(ActorEventRecord *dest) {
+void MaybeForwardPrevGameStateIndex(ActorEventRecord *dest, void *stack) {
     dest->result = (s32) g_prevGameStateIndex;
 }
 
@@ -22,6 +22,6 @@ void MaybeForwardPrevGameStateIndex(ActorEventRecord *dest) {
  * Sibling of MaybeForwardPrevGameStateIndex above (retail-contiguous,
  * byte-identical shape): stores g_gameStateIndex instead.
  */
-void MaybeForwardGameStateIndex(ActorEventRecord *dest) {
+void MaybeForwardGameStateIndex(ActorEventRecord *dest, void *stack) {
     dest->result = (s32) g_gameStateIndex;
 }

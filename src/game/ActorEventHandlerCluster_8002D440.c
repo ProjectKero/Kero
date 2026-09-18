@@ -26,6 +26,6 @@ void OpForwardActorInitValue31(s32 unused, void *ctx) {
  * index) into dest->result. Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardCurrentPlayerIndex(ActorEventRecord *dest) {
+void MaybeForwardCurrentPlayerIndex(ActorEventRecord *dest, void *stack) {
     dest->result = *(u8 *) ((u8 *) g_levelData + 0xE);
 }

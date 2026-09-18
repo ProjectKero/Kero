@@ -31,7 +31,7 @@ void MaybeForwardLevelDataParams3(ActorEventRecord *dest, s32 *stack) {
  * immediately following it): 0-arg variant, forwards only g_levelData
  * to fn_800988C4.
  */
-void MaybeForwardLevelDataParams2(ActorEventRecord *dest) {
+void MaybeForwardLevelDataParams2(ActorEventRecord *dest, void *stack) {
 
     dest->result = fn_800988C4((s32) g_levelData);
 }

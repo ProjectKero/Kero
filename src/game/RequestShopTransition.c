@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorEventRecord.h"
 #include <game/GameState.h>
 
 /**
@@ -10,7 +11,7 @@
  * [[kero_mainloop_exoskeleton]] memory). Byte-identical shape to
  * RequestBottleCapTransition (game/RequestBottleCapTransition.c).
  */
-void MaybeRequestShopTransition(void) {
+void MaybeRequestShopTransition(ActorEventRecord *record, void *stack) {
     g_gameStateFlags |= 0x1000;
     g_nextGameStateIndex = GAME_STATE_SHOP;
 }

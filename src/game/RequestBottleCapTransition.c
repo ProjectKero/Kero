@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorEventRecord.h"
 #include <game/GameState.h>
 
 /**
@@ -13,7 +14,7 @@
  * register roles - a recurring tie-break across all 6
  * RequestXxxTransition siblings.
  */
-void RequestBottleCapTransition(void) {
+void RequestBottleCapTransition(ActorEventRecord *record, void *stack) {
     g_gameStateFlags |= 0x1000;
     g_nextGameStateIndex = GAME_STATE_BOTTLE_CAP;
 }

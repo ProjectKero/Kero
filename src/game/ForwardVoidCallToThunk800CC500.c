@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorEventRecord.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 
 
@@ -27,6 +28,6 @@
  * it lives in this data region. Graduated on the strength of the
  * confirmed forwarding target alone.
  */
-void Thunk_8002ABF4(void) {
+void Thunk_8002ABF4(ActorEventRecord *record, void *stack) {
     Thunk_800CC500();
 }

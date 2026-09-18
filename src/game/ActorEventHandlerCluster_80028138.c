@@ -229,7 +229,7 @@ void OpScaleActorField0x160IntoField0x164(ActorEventRecord *record, void *stack)
  * computes its projection aspect ratio (+0x164/+0x160, scaled by the
  * shared kPi/lbl_8029CFC0 constants) into dest->result.
  */
-void MaybeForwardAspectRatio(ActorEventRecord *dest) {
+void MaybeForwardAspectRatio(ActorEventRecord *dest, void *stack) {
     extern const f32 kPi;
     extern f32 lbl_8029CFC0;
 

@@ -424,7 +424,7 @@ void OpGetMappedPressedButtonValue(ActorEventRecord *record, void *stack) {
  * set/clear toggle on the same owner +0x4D4 state. Graduated out of the
  * sweep pile as one unit.
  */
-void MaybeForwardClearActorFlag0xC0Field0x16(ActorEventRecord *dest) {
+void MaybeForwardClearActorFlag0xC0Field0x16(ActorEventRecord *dest, void *stack) {
     if (dest->flags2 & 0xC0) {
         dest->flags2 &= ~0xC0;
         *(s32 *) ((u8 *) dest->ownerPtr + 0x4D4) = 0;
@@ -441,7 +441,7 @@ void MaybeForwardClearActorFlag0xC0Field0x16(ActorEventRecord *dest) {
  * bit 0x40 of dest->flags2 and stores 1 into dest->ownerPtr's own
  * +0x4D4 field - the same field the sibling clears/zeroes.
  */
-void MaybeForwardSetActorFlag0x40Field0x16(ActorEventRecord *dest) {
+void MaybeForwardSetActorFlag0x40Field0x16(ActorEventRecord *dest, void *stack) {
     dest->flags2 |= 0x40;
     *(s32 *) ((u8 *) dest->ownerPtr + 0x4D4) = 1;
 }

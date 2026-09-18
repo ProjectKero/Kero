@@ -23,7 +23,7 @@ extern u8 lbl_8016902C[];
  * MaybeForwardMessageChannelByte/MaybeShiftMessageChannelHistory
  * siblings. Reached only through g_actorEventOpcodeTable.
  */
-void MaybeForwardMessageChannelIsNine(ActorEventRecord *dest) {
+void MaybeForwardMessageChannelIsNine(ActorEventRecord *dest, void *stack) {
     dest->result = (*lbl_8029C0A8 == 9);
 }
 

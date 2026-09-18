@@ -222,7 +222,7 @@ void OpForwardTableLookupByCode(ActorEventRecord *dest, s32 *stack) {
  * Transparent void(void) forwarder to fn_8007D358 (not independently
  * decompiled).
  */
-void Thunk_8002D68C(void) {
+void Thunk_8002D68C(ActorEventRecord *record, void *stack) {
     fn_8007D358();
 }
 
@@ -252,7 +252,7 @@ void OpForwardValueToDestField0x10_12(ActorEventRecord *dest, s32 *stack) {
  * Transparent void(void) forwarder to the no-op Nop_8007D640
  * (game/Nop_8007D640.c).
  */
-void Thunk_8002D6E0(void) {
+void Thunk_8002D6E0(ActorEventRecord *record, void *stack) {
     Nop_8007D640();
 }
 
@@ -276,7 +276,7 @@ void MaybeForwardThreeValues2(ActorEventRecord *dest, s32 *stack) {
  * Transparent void(void) forwarder to fn_8007D69C (not independently
  * decompiled).
  */
-void Thunk_8002D730(void) {
+void Thunk_8002D730(ActorEventRecord *record, void *stack) {
     fn_8007D69C();
 }
 

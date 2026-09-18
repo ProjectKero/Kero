@@ -108,7 +108,7 @@ void OpForwardActorInitValueWithResolvedOffset(ActorEventRecord *dest, s32 *stac
  * void(void) forwarder to fn_8006F650 (still undecompiled), ignoring
  * both of the dispatcher's own (dest, list) arguments entirely.
  */
-void OpForwardActorInitValueWithResolvedOffsetAlt(void) {
+void OpForwardActorInitValueWithResolvedOffsetAlt(ActorEventRecord *record, void *stack) {
     fn_8006F650();
 }
 

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorEventRecord.h"
 #include "game/SaveSlotState.h"
 
 /**
@@ -11,7 +12,7 @@
  * `bl` callers found - likely referenced only through a function-
  * pointer table. Real struct/field names unconfirmed.
  */
-void MaybeGetSoundEngineField(void *ctx) {
+void MaybeGetSoundEngineField(ActorEventRecord *ctx, void *stack) {
     if (g_currentSaveSlot != NULL) {
         *(s32 *) ((u8 *) ctx + 0x10) = ((SaveSlotData *) g_currentSaveSlot)->unlockMask;
     } else {

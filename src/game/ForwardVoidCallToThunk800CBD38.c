@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorEventRecord.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 
 
@@ -10,6 +11,6 @@
  * Transparent void(void) forwarder to Thunk_800CBD38
  * (game/ActorInitValueSecondHopTargets.c).
  */
-void Thunk_8002B5E8(void) {
+void Thunk_8002B5E8(ActorEventRecord *record, void *stack) {
     Thunk_800CBD38();
 }

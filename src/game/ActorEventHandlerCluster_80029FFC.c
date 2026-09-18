@@ -203,7 +203,7 @@ void OpSetActorFlagsAndField0x18(ActorEventRecord *dest, s32 *stack) {
  * Event-forwarder: stores GetEndingStateByte()'s return value into
  * dest->result. Reached only through g_actorEventOpcodeTable.
  */
-void OpForwardEndingStateByte(ActorEventRecord *dest) {
+void OpForwardEndingStateByte(ActorEventRecord *dest, void *stack) {
     dest->result = GetEndingStateByte();
 }
 
@@ -330,7 +330,7 @@ void OpForwardActorInitValue4(s32 unused, void *ctx) {
  * 100%. Graduated out of the sweep pile as one unit - real meaning of the
  * counter unconfirmed.
  */
-void OpForwardCounterByte0x141(ActorEventRecord *dest) {
+void OpForwardCounterByte0x141(ActorEventRecord *dest, void *stack) {
     dest->result = lbl_8029C141;
 }
 
@@ -341,7 +341,7 @@ void OpForwardCounterByte0x141(ActorEventRecord *dest) {
  *
  * Increments lbl_8029C141 by 1.
  */
-void OpIncrementCounterByte0x141(void) {
+void OpIncrementCounterByte0x141(ActorEventRecord *record, void *stack) {
     lbl_8029C141 += 1;
 }
 
@@ -352,6 +352,6 @@ void OpIncrementCounterByte0x141(void) {
  *
  * Resets lbl_8029C141 to 0.
  */
-void OpResetCounterByte0x141(void) {
+void OpResetCounterByte0x141(ActorEventRecord *record, void *stack) {
     lbl_8029C141 = 0;
 }

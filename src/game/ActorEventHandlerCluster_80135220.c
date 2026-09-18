@@ -52,7 +52,7 @@ void OpTestBitFlagInRecordArray1(ActorEventRecord *record, void *stack) {
  * MTRandomSmall()'s return directly into dest->result. Reached only
  * through g_actorEventOpcodeTable.
  */
-void MaybeForwardRandomToDestField0x10(ActorEventRecord *dest) {
+void MaybeForwardRandomToDestField0x10(ActorEventRecord *dest, void *stack) {
     dest->result = MTRandomSmall();
 }
 

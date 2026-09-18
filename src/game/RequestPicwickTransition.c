@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorEventRecord.h"
 #include <game/GameState.h>
 #include "m2c_macros.h"
 
@@ -25,7 +26,7 @@
  * "MaybeRequestXxxTransition" wrapper may simply be an alternate/unused
  * entry point (its Shop sibling shows the same zero-caller pattern).
  */
-void MaybeRequestPicwickTransition(void) {
+void MaybeRequestPicwickTransition(ActorEventRecord *record, void *stack) {
     extern s8 lbl_8029C0C4;
 
     lbl_8029C0C4 = 0;

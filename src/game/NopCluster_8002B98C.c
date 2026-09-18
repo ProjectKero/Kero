@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorEventRecord.h"
 
 /**
  * @note Address: 0x8002B98C
@@ -7,7 +8,7 @@
  *
  * Real no-op stub, not an unclaimed function.
  */
-void Nop_8002B98C(void) {
+void Nop_8002B98C(ActorEventRecord *record, void *stack) {
 }
 
 /**
@@ -18,7 +19,7 @@ void Nop_8002B98C(void) {
  * Sibling of Nop_8002B98C above (retail-contiguous, immediately
  * following it): another real no-op stub.
  */
-void Nop_8002B990(void) {
+void Nop_8002B990(ActorEventRecord *record, void *stack) {
 }
 
 /**
@@ -29,5 +30,5 @@ void Nop_8002B990(void) {
  * Sibling of Nop_8002B990 above (retail-contiguous, immediately
  * following it): another real no-op stub.
  */
-void Nop_8002B994(void) {
+void Nop_8002B994(ActorEventRecord *record, void *stack) {
 }

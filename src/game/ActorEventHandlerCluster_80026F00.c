@@ -243,7 +243,7 @@ void OpForwardValueToDestField0x10_10(ActorEventRecord *dest, s32 *stack) {
  * Reads the message-channel history byte at *lbl_8029C0A8 into
  * dest->result. Reached only through g_actorEventOpcodeTable.
  */
-void MaybeForwardMessageChannelByte(ActorEventRecord *dest) {
+void MaybeForwardMessageChannelByte(ActorEventRecord *dest, void *stack) {
     dest->result = *lbl_8029C0A8;
 }
 
@@ -256,7 +256,7 @@ void MaybeForwardMessageChannelByte(ActorEventRecord *dest) {
  * moves to [1] (the "previous" slot), [0] is reset to 1, and the
  * third byte (a signed flag) is cleared.
  */
-void MaybeShiftMessageChannelHistory(void) {
+void MaybeShiftMessageChannelHistory(ActorEventRecord *record, void *stack) {
     lbl_8029C0A8[1] = lbl_8029C0A8[0];
     lbl_8029C0A8[0] = 1;
     *(s8 *) (lbl_8029C0A8 + 2) = 0;

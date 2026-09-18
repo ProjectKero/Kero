@@ -31,7 +31,7 @@ void OpForwardValueToDestField0x10_20(ActorEventRecord *dest, s32 *stack) {
  * Stores fn_80094BD0()'s return value into dest->result (0-arg variant
  * of OpForwardValueToDestField0x10_20).
  */
-void OpForwardValueToDestField0x10_21(ActorEventRecord *dest) {
+void OpForwardValueToDestField0x10_21(ActorEventRecord *dest, void *stack) {
     /* fn_80094BD0's real return type (u8) is a genuine, unfixable
      * dual-prototype mismatch, same class as game/
      * ActorEventHandlerCluster_8002D488.c's GetActorSubStateFlagByte
@@ -67,7 +67,7 @@ void OpForwardActorInitValue5(s32 unused, void *ctx) {
  * sits address-adjacent to the unlock-flag cluster
  * (game/ApplyUnlockMask.c, game/SetUnlockRecordFlag3.c).
  */
-void MaybeForwardUnlockByte0x156(ActorEventRecord *dest) {
+void MaybeForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
     extern u8 lbl_8029C156;
 
     dest->result = lbl_8029C156;
@@ -350,7 +350,7 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *stack) {
  * (retail-contiguous, immediately following it) - together they look
  * like plain vs. seeded-order variants of starting a new game.
  */
-void MaybeForwardStartNewGameSetup(ActorEventRecord *dest) {
+void MaybeForwardStartNewGameSetup(ActorEventRecord *dest, void *stack) {
 
     dest->result = StartNewGameSetup();
 }
@@ -364,7 +364,7 @@ void MaybeForwardStartNewGameSetup(ActorEventRecord *dest) {
  * immediately preceding it): calls SeedNewGameRandomOrder first, then
  * StartNewGameSetup, storing its return value into dest->result.
  */
-void MaybeForwardStartNewGameSetupWithSeed(ActorEventRecord *dest) {
+void MaybeForwardStartNewGameSetupWithSeed(ActorEventRecord *dest, void *stack) {
 
     SeedNewGameRandomOrder();
     dest->result = StartNewGameSetup();
@@ -399,6 +399,6 @@ void OpForwardTwoValues34(ActorEventRecord *dest, s32 *stack) {
  * game/GetSoundEngineField.c/game/ApplyUnlockMask.c operate on (a
  * different field, +0xB6 vs +0x7C).
  */
-void MaybeForwardUnlockRecordFlagCheck(ActorEventRecord *dest) {
+void MaybeForwardUnlockRecordFlagCheck(ActorEventRecord *dest, void *stack) {
     dest->result = (((SaveSlotData *) g_currentSaveSlot)->bgmVolume != 0);
 }
