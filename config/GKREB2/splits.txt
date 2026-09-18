@@ -290,17 +290,8 @@ game/fn_80018320.c:
 game/SwingAndYAxisMovementStates.c:
 	.text       start:0x800191D4 end:0x8001C3B8
 
-game/UpdateGroundLedgeProbeMovementState.c:
-	.text       start:0x8001C7C8 end:0x8001D348
-
-game/UpdateCorridorGroundNormalMovementState.c:
-	.text       start:0x8001D348 end:0x8001E15C
-
-game/UpdateCorridorFallbackSearchMovementState.c:
-	.text       start:0x8001E15C end:0x8001EF20
-
-game/UpdateHitReactionMovementState.c:
-	.text       start:0x8001EF20 end:0x8001FA6C
+game/GroundProbeAndHitReactionMovementStates.c:
+	.text       start:0x8001C7C8 end:0x8001FA6C
 
 game/UpdateCorridorFollowMovementStates.c:
 	.text       start:0x80020134 end:0x80020F78
