@@ -31,6 +31,21 @@ consolidate onto the real shared type in the same pass.
 
 ## Declaration-order and scope levers
 
+- **Retyping a pointer to a real struct type via an added internal
+  local (`RealType *x = (RealType *) arg;`) can regress register
+  allocation even when a plain rename/no-op cast wouldn't.** If a
+  parameter arrives as `void *` (or another loosely-typed pointer) and
+  you want its real struct type for field access, first try declaring
+  the PARAMETER ITSELF with the real type (`void
+  Fn(RealType *arg)`/updating the `.h` prototype to match) instead of
+  keeping the parameter's original type and adding an internal
+  cast-local. An added local gives MWCC's allocator one more distinct
+  value to place, which can flip which callee-saved register two
+  competing locals (e.g. this pointer vs. another one derived from a
+  call return) land in relative to retail - confirmed on a real 2-local
+  function where retail keeps arg1 in r30/arg2 in r31, and an added
+  cast-local swapped them (one extra `mr`), while retyping the
+  parameter directly reproduced retail's exact assignment.
 - **Local declaration order controls stack-slot/register assignment,
   independent of statement/fill order.** For 2+ struct/Vec locals passed
   by-pointer to the same call, MWCC assigns each a stack slot by
