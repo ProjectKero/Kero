@@ -92,6 +92,7 @@ z_streamp z;
 /**
  * @note Address: 0x8013D1CC
  * @note Size: 0x934
+ * @note Match: 100.00%
  *
  * NEWLY LANDED 2026-09-04 (was fn_8013D1CC, never previously decompiled).
  * Real zlib 1.1.3 inflate_codes - the literal/length/distance Huffman
