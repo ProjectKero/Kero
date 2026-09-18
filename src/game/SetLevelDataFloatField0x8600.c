@@ -8,11 +8,8 @@
  * @note Size: 0x14
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches m2c's translation exactly).
- * Real first arg (r3) is dead - writes the f32 at `end`-4 (a stack-
- * relative request block field) into g_levelData's own +0x8600 field.
- * Reached only through g_actorEventOpcodeTable, entry 493 (no direct
- * `bl` callers found anywhere else in the project).
+ * Real first arg (r3) is dead - writes the f32 at `end`-4 (a stack- relative
+ * request block field) into g_levelData's own +0x8600 field.
  */
 void OpSetLevelDataFloatField0x8600(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;

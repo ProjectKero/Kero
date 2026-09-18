@@ -28,23 +28,21 @@ extern u8 g_vsSetupStringTableJapanese[], g_vsSetupStringTableEnglish[], g_vsSet
  * @note Size: 0x16C
  * @note Match: 100%
  *
- * Points all 4 per-language table-family selector globals (g_activeBottleCapTable/
- * g_activeStockedItemTable/g_activeFrogRosterTable/g_activeVsSetupStringTable) at the `language`-th real
- * instance of each family. `language` values: 0=Japanese, 1=English,
- * 2=Spanish, 3=French, 4=German, 5=Italian (confirmed via direct
- * string-content reads at each target address); any other value is a
- * no-op (leaves all 4 selectors unchanged). Leaf function, no callees.
+ * Points all 4 per-language table-family selector globals
+ * (g_activeBottleCapTable/g_activeStockedItemTable/g_activeFrogRosterTable/g_activeVsSetupStringTable)
+ * at the `language`-th real instance of each family. `language` values:
+ * 0=Japanese, 1=English, 2=Spanish, 3=French, 4=German, 5=Italian (confirmed
+ * via direct string-content reads at each target address); any other value is
+ * a no-op (leaves all 4 selectors unchanged). Leaf function, no callees.
  *
  * Real callers pass either `g_gameSettings.language` (game/SetGameLanguage.c,
  * game/OptionsLanguageSetting.c) or the literal `1` (English) as a hard
- * fallback (game/GetLanguage.c, game/HubTransition.c) - see those files'
- * own comments.
+ * fallback (game/GetLanguage.c, game/HubTransition.c) - see those files' own
+ * comments.
  *
- * TRUE 100% (raw_bytes_match-confirmed IDENTICAL, 0/91 instructions
- * differ) - a plain `switch` reproduces retail's real compare-cascade
- * dispatch exactly, including its case-block layout order (0, 1, 2, 3, 4,
- * 5) and the specific forward/fallthrough branch shape for cases 3 and
- * 5 vs the rest; no rewrite needed.
+ * A plain `switch` reproduces retail's real compare-cascade dispatch,
+ * including its case-block layout order (0, 1, 2, 3, 4, 5) and the specific
+ * forward/fallthrough branch shape for cases 3 and 5 vs the rest.
  */
 void SetLanguageStringTables(s32 language) {
     switch (language) {

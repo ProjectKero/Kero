@@ -14,15 +14,11 @@ extern const f32 kIntegrateRateZero;
  * @note Size: 0xA0
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches m2c's translation exactly,
- * including the real `fmadds` combined multiply-add and the ordered
- * `fcmpo` clamp comparisons). A generic "integrate then clamp" utility:
- * unless `rate` exactly equals the kIntegrateRateZero sentinel (skip
- * integration entirely), adds `rate * fn_80141044()` (an unlanded,
- * no-argument f32 function - likely a delta-time/time-scale getter) to
- * `value`, then clamps the result to [min, max]. Extremely widely used
- * - 52 direct `bl` callers found, scattered across a huge address
- * range - a shared, subsystem-agnostic utility.
+ * A generic "integrate then clamp" utility: unless `rate` exactly equals the
+ * kIntegrateRateZero sentinel (skip integration entirely), adds `rate *
+ * fn_80141044` (an unlanded, no-argument f32 function - likely a
+ * delta-time/time-scale getter) to `value`, then clamps the result to [min,
+ * max]. Extremely widely used -
  */
 f32 MaybeIntegrateClampedValue(f32 value, f32 rate, f32 min, f32 max) {
     f32 result = value;

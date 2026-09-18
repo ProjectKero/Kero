@@ -19,9 +19,8 @@
  * @note Size: 0x10
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches m2c's translation exactly).
- * Pure getter (no argument used). Sole bl caller at 0x800CD010 (itself
- * a trivial no-arg thunk), not yet identified.
+ * Pure getter (no argument used). Sole bl caller at 0x800CD010 (itself a
+ * trivial no-arg thunk), not yet identified.
  */
 u8 GetSoundModeByte(void) {
     return g_songBankState.soundMode;

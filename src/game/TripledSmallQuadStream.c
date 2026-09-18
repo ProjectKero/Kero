@@ -6,14 +6,12 @@
  * @note Size: 0xC4
  * @note Match: 100%
  *
- * true 100% - see game/DrawTripledQuadStream.c for why the redundant
- * `& 0xFFFC` mask on `count * 4` had to be dropped. New record shape
- * for the per-type callback table: only 4
- * u16 fields per 8-byte record (vs the 8-field/0x10-byte records seen
- * elsewhere), each written 3 times. Real purpose and struct/field
- * names unconfirmed.
- * Field/attribute order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16)
- * confirmed via game/DrawTripledQuadStream.c's vtxfmt trace.
+ * See game/DrawTripledQuadStream.c for why the redundant `& 0xFFFC` mask on
+ * `count * 4` had to be dropped. New record shape for the per-type callback
+ * table: only 4 u16 fields per 8-byte record (vs the 8-field/0x10-byte
+ * records seen elsewhere), each written 3 times. Real purpose and
+ * Field/attribute order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16) confirmed
+ * via game/DrawTripledQuadStream.c's vtxfmt trace.
  */
 void *MaybeDrawTripledSmallQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;

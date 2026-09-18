@@ -6,13 +6,11 @@
  * @note Size: 0xF4
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches this translation exactly).
- * Same family as DrawTripledQuadStream (game/DrawTripledQuadStream.c)
- * but draws GX_TRIANGLES over a stream of 0xC-byte records (3 u16
- * fields), vertex count `count * 3`, writing each field 3 times. Real
- * purpose and struct/field names unconfirmed.
- * Field/attribute order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16)
- * confirmed via game/DrawTripledQuadStream.c's vtxfmt trace.
+ * Same family as DrawTripledQuadStream (game/DrawTripledQuadStream.c) but
+ * draws GX_TRIANGLES over a stream of 0xC-byte records (3 u16 fields), vertex
+ * count `count * 3`, writing each field 3 times. Real purpose and
+ * Field/attribute order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16) confirmed
+ * via game/DrawTripledQuadStream.c's vtxfmt trace.
  */
 void *MaybeDrawTripledTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;
@@ -48,14 +46,12 @@ void *MaybeDrawTripledTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
  * @note Size: 0xDC
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches this translation exactly).
  * Same family as DrawTripledQuadStream and siblings
- * (game/DrawTripledQuadStream.c), but draws GX_TRIANGLES over a stream
- * of 0xC-byte records (3 u16 fields), vertex count `count * 3`,
- * writing each field an alternating 3/2/3/2/3/2 number of times. Real
- * purpose and struct/field names unconfirmed.
- * Field/attribute order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16)
- * confirmed via game/DrawTripledQuadStream.c's vtxfmt trace.
+ * (game/DrawTripledQuadStream.c), but draws GX_TRIANGLES over a stream of
+ * 0xC-byte records (3 u16 fields), vertex count `count * 3`, writing each
+ * field an alternating 3/2/3/2/3/2 number of times. Real purpose and
+ * Field/attribute order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16) confirmed
+ * via game/DrawTripledQuadStream.c's vtxfmt trace.
  */
 void *MaybeDrawAlternatingTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;
@@ -88,12 +84,10 @@ void *MaybeDrawAlternatingTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
  * @note Size: 0xC4
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches this translation exactly).
  * Same shape as MaybeDrawTripledTriStream/MaybeDrawAlternatingTriStream
- * (game/DrawTripledTriStream.c/DrawAlternatingTriStream.c), but writes
- * each of the 6 u16 fields an alternating 3/1/3/1/3/1 number of times.
- * Real purpose and struct/field names unconfirmed.
- * Field/attribute order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16)
+ * (game/DrawTripledTriStream.c/DrawAlternatingTriStream.c), but writes each
+ * of the 6 u16 fields an alternating 3/1/3/1/3/1 number of times. Real
+ * purpose and Field/attribute order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16)
  * confirmed via game/DrawTripledQuadStream.c's vtxfmt trace.
  */
 void *MaybeDrawSparseTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {

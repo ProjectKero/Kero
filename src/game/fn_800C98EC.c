@@ -32,24 +32,23 @@ static f32 PsAbs(register f32 x) {
  * @note Size: 0x104
  * @note Match: 100%
  *
- * Ground/ledge-probe search: walks the singly-linked list of candidate
- * nodes starting at `arg1` (next pointer @0x40), calling fn_800C99F0 on
- * each to get a per-node signed distance value into a local scratch float.
- * Whichever candidate has the SMALLEST absolute distance wins (`ps_abs`
- * compare, not a plain `<`) - the running best is tracked as a signed
- * value in `best`, initialized to the sentinel `lbl_8029F12C`. Each time a
- * new best is found, that node's own fields @0x10/0x14/0x18/0x1c (a
- * position or plane record) and @0x4 (a u16 kind/type tag) are copied into
- * `arg0`'s own cached "selected ground node" sub-record at @0x360-@0x370.
+ * Ground/ledge-probe search: walks the singly-linked list of candidate nodes
+ * starting at `arg1` (next pointer @0x40), calling fn_800C99F0 on each to get
+ * a per-node signed distance value into a local scratch float. Whichever
+ * candidate has the SMALLEST absolute distance wins (`ps_abs` compare, not a
+ * plain `<`) - the running best is tracked as a signed value in `best`,
+ * initialized to the sentinel `lbl_8029F12C`. Each time a new best is found,
+ * that node's own fields @0x10/0x14/0x18/0x1c (a position or plane record)
+ * and @0x4 (a u16 kind/type tag) are copied into `arg0`'s own cached
+ * "selected ground node" sub-record at @0x360-@0x370.
  *
- * After the walk, returns a pointer to that cached sub-record (and
- * optionally writes the winning distance to `*outDist`) only if a real
- * candidate was found (`best` ends up less than the sentinel); otherwise
- * returns NULL and leaves `arg0`'s cached record untouched.
+ * After the walk, returns a pointer to that cached sub-record (and optionally
+ * writes the winning distance to `*outDist`) only if a real candidate was
+ * found (`best` ends up less than the sentinel); otherwise returns NULL and
+ * leaves `arg0`'s cached record untouched.
  *
- * TRUE 100% match (confirmed via direct instruction-byte comparison, not
- * just fuzzy %) - `PsAbs`'s in-place `ps_abs x, x` register reuse (see its
- * own comment above) closed the last register-scheduling gap.
+ * `PsAbs`'s in-place `ps_abs x, x` register reuse (see its own comment above)
+ * closes the last register-scheduling gap.
  */
 void *fn_800C98EC(void *arg0, void *arg1, void *arg2, f32 *outDist) {
     u8 *self = (u8 *) arg0;

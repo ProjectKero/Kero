@@ -22,22 +22,23 @@ extern CullPlane lbl_8024FDA0[6];
  * @note Match: 100%
  *
  * `a`'s own AABB (max at +0x20/+0x24/+0x28, min at +0x2c/+0x30/+0x34 -
- * confirmed by cross-referencing this function's 6 plane-distance
- * patches against lbl_8024FDA0's real fixed normal directions) defines 6
- * half-space culling planes. Builds a matrix from `a` via BuildNodeWorldToLocalMtx,
+ * confirmed by cross-referencing this function's 6 plane-distance patches
+ * against lbl_8024FDA0's real fixed normal directions) defines 6 half-space
+ * culling planes. Builds a matrix from `a` via BuildNodeWorldToLocalMtx,
  * transforms 8 points read from `b` through it via TransformPoints, then
- * tests each transformed point against all 6 planes (ComputePointPlaneOutcode) and
- * AND-reduces the per-point "outside" bitmasks together - the classic
- * "AABB entirely outside a single plane" frustum-cull test. Returns 1
- * (potentially visible) if no single plane rejected every point, 0
- * (culled) otherwise. Sibling of BuildAabbCorners/TestSphereVsOrientedBoxNode in the
- * same previously-unclaimed 33-function cluster - `b` is presumably an
+ * tests each transformed point against all 6 planes
+ * (ComputePointPlaneOutcode) and AND-reduces the per-point "outside" bitmasks
+ * together - the classic "AABB entirely outside a single plane" frustum-cull
+ * test. Returns 1 (potentially visible) if no single plane rejected every
+ * point, 0 (culled) otherwise. Sibling of
+ * BuildAabbCorners/TestSphereVsOrientedBoxNode in the same
+ * previously-unclaimed 33-function cluster - `b` is presumably an
  * already-built 8-corner point array (0x60 bytes) like BuildAabbCorners
- * produces. True 100%. Needed `mtx` 16-byte aligned (matching the
- * project's existing `Mtx44 __attribute__((aligned(16)))` convention,
- * e.g. game/MaybeRotateAndNormalizeBaseVectorsAndSetFlag1.c) to get retail's dynamic stack-realignment
- * prologue - without it MWCC uses a plain static frame and the whole
- * function diffs.
+ * produces. Needed `mtx` 16-byte aligned (matching the project's existing
+ * `Mtx44 __attribute__((aligned(16)))` convention, e.g.
+ * game/MaybeRotateAndNormalizeBaseVectorsAndSetFlag1.c) to get retail's
+ * dynamic stack-realignment prologue - without it MWCC uses a plain static
+ * frame and the whole function diffs.
  */
 s32 MaybeTestAabbAgainstFrustum(u8 *a, void *b) {
     f32 mtx[16] __attribute__((aligned(16)));

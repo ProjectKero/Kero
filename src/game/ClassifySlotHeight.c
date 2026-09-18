@@ -10,18 +10,16 @@ extern const f32 kSlotHeightThreshold;
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches m2c's translation exactly,
- * including the real `fcmpo`+`cror` unordered-safe `<=` comparison).
- * `ctx` is a real `Actor *`, not an unconfirmed "slot" pointer as an
- * earlier pass here guessed: its sole caller (game/
+ * `ctx` is a real `Actor *`, not an unconfirmed "slot" pointer as an earlier
+ * pass here guessed: its sole caller (game/
  * ActorEventHandlerCluster_8002D488.c's `OpForwardValueToDestField0x10_5`,
  * 0x8002D7E8) passes the exact same VM-stack `stack[-1]` value its
- * immediately-adjacent sibling `OpForwardValueToDestField0x10_4`
- * (identical shape) passes to `MaybeGetActorExtraDataIntField0x28`
- * below - an independently-confirmed `Actor *` consumer. Reaches into
- * the actor's own extra-data buffer and returns 1 if its float field at
- * +0x2C is <= 9.0f, else 2. Real extraData field meaning and the 9.0f
- * threshold's significance are unconfirmed.
+ * immediately-adjacent sibling `OpForwardValueToDestField0x10_4` (identical
+ * shape) passes to `MaybeGetActorExtraDataIntField0x28` below - an
+ * independently-confirmed `Actor *` consumer. Reaches into the actor's own
+ * extra-data buffer and returns 1 if its float field at +0x2C is <= 9.0f,
+ * else 2. Real extraData field meaning and the 9.0f threshold's significance
+ * are unconfirmed.
  */
 s32 MaybeClassifySlotHeight(Actor *ctx) {
     void *extraData = ctx->extraData;

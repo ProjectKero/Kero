@@ -147,15 +147,11 @@ void OpQueueActorSpawnB(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x1C
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Reached only through
- * g_actorEventOpcodeTable, entry 224 (see game/ActorEventRecord.h; no
- * direct `bl` callers found anywhere else in the project) - `dest`
- * (never read here) and `stack` are the real record/argSlots pair, same
- * "actor = stack[-1]" convention as game/GetActorExtraDataField.c.
+ * `dest` (never read here) and `stack` are the real record/argSlots pair,
+ * same "actor = stack[-1]" convention as game/GetActorExtraDataField.c.
  * Directly installs a new extra-data buffer pointer (`stack[-2]`) into
  * actor+0x74 (same field game/AllocExtraBuffer.c manages) and sets
- * actor+0x10's top bit (same 0x80000000 flag AllocExtraBuffer.c
- * documents).
+ * actor+0x10's top bit (same 0x80000000 flag AllocExtraBuffer.c documents).
  */
 void OpForwardActorExtraDataPtrEvent(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -420,21 +416,16 @@ void OpSetActorExtraDataFloatField0xC(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x50
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_80028E9C_text.s).
- * Reached only through g_actorEventOpcodeTable, entry 47 (see
- * game/ActorEventRecord.h; no direct `bl` callers found anywhere else
- * in the project), same "stack[-2] is a node pointer" convention as
- * OpQueueActorSpawnA/B
+ * Same "stack[-2] is a node pointer" convention as OpQueueActorSpawnA/B
  * (game/ActorSpawnQueue.c): `node+0x74` is its render-slot/extra-data
- * sub-struct (the SAME ctx+0x74 field AllocExtraBuffer.c manages -
- * genuinely polymorphic across actor types, not modeled as one shared
- * struct here, see AllocExtraBuffer.c/RenderSlotLink.c's own comments).
- * Spawns via GetBoundsCheckedTableEntry(g_actorManager+0x58, stack[-1], node), stores the
- * result at slot+0, then sets bit 0x4000 (and clears bit 0x200) on a u16
+ * sub-struct (the SAME ctx+0x74 field AllocExtraBuffer.c manages - genuinely
+ * polymorphic across actor types, not modeled as one shared struct here, see
+ * AllocExtraBuffer.c/RenderSlotLink.c's own comments). Spawns via
+ * GetBoundsCheckedTableEntry(g_actorManager+0x58, stack[-1], node), stores
+ * the result at slot+0, then sets bit 0x4000 (and clears bit 0x200) on a u16
  * at slot+6. `dest` (r3) is a real argument at the call site but is never
- * read here - confirmed via disasm, `stack` (the useful argument) arrives
- * in r4, not r3, exactly like OpQueueActorSpawnA/B's own (dest, list)
- * signature.
+ * read here - `stack` (the useful argument) arrives in r4, not r3, exactly
+ * like OpQueueActorSpawnA/B's own (dest, list) signature.
  */
 void OpSpawnActorFromList(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;

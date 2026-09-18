@@ -112,13 +112,9 @@ void OpForwardRenderSlotAndTwoValues1(ActorEventRecord *record, void *stack) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Reached only through g_actorEventOpcodeTable, entry 123 of the
- * 508-entry dispatch table (.data:0x80166C58, see
- * game/ActorEventRecord.h) - no direct `bl` callers found anywhere
- * else in the project. Forwards stack[-2] and stack[-1]-as-float to
+ * Forwards stack[-2] and stack[-1]-as-float to
  * game/SetActorExtraDataAngle0x14FromDegrees.c's
- * MaybeSetActorExtraDataAngle0x14FromDegrees, now landed. No result
- * stored.
+ * MaybeSetActorExtraDataAngle0x14FromDegrees, now landed. No result stored.
  */
 void OpForwardActorExtraDataAngle0x14FromDegrees(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;

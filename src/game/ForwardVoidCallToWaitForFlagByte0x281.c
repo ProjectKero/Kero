@@ -31,14 +31,13 @@ void Nop_8011E230(void) {
  * @note Size: 0x14
  * @note Match: 100%
  *
- * true 100% - the inert `(a && a) && a` check (always true, dead `if`
- * body) was a red herring perturbation, found via decomp-permuter, that
- * gets MWCC's register allocator to load both fields into separate
- * registers before storing either, matching retail's shape. Copies
- * ctx's own +0/+4 s32 fields into lbl_8029C6E4/lbl_8029C6E8
- * respectively. Sole bl caller at 0x800CDF34, not yet identified. Real
- * struct/field names unconfirmed. Address-contiguous with
- * Nop_8011E230 above, fused into this file.
+ * The inert `(a && a) && a` check (always true, dead `if` body) was a red
+ * herring perturbation, found, that gets MWCC's register allocator to load
+ * both fields into separate registers before storing either, matching
+ * retail's shape. Copies ctx's own +0/+4 s32 fields into
+ * lbl_8029C6E4/lbl_8029C6E8 respectively. Sole bl caller at 0x800CDF34, not
+ * yet identified. Address-contiguous with Nop_8011E230 above, fused into this
+ * file.
  */
 void MaybeCacheTwoWordsFromCtx(void *ctx) {
     extern s32 lbl_8029C6E4;

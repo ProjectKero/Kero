@@ -7,10 +7,8 @@ extern void *lbl_8029C188;
  * @note Size: 0x1C
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches m2c's translation exactly).
- * Returns lbl_8029C188's own +1 byte field if lbl_8029C188 is
- * non-NULL, else 0. Only one direct `bl` caller found (0x80093E80),
- * not yet identified. Real struct/field names unconfirmed.
+ * Returns lbl_8029C188's own +1 byte field if lbl_8029C188 is non-NULL, else
+ * 0. Only one direct `bl` caller found (0x80093E80), not yet identified.
  */
 u8 MaybeGetLevelStateByte(void) {
     if (lbl_8029C188 != NULL) {

@@ -30,26 +30,26 @@ s32 ForwardToMaybeTestFlagBit1ForGameStateSaveScreen(void) {
  * @note Size: 0x84
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm - byte-identical shape to
- * game/ConfigureSoundSource.c's ConfigureSoundSource (same 5-call
- * SetSoundSourceField.../SetSoundSourceFontAtlasFields/
- * MaybeSetSoundSourceParams/fn_8008AE90 sequence, same call order,
- * different constants: 0xA here vs 0x12 there for
- * SetSoundSourceField0x26, and this one reads its float params from
- * kSaveScreenSoundField8Default..kSaveScreenSoundField18Default instead of kConfigureSoundField8Default..kConfigureSoundField18Default).
+ * Byte-identical shape to game/ConfigureSoundSource.c's
+ * ConfigureSoundSource (same 5-call SetSoundSourceField.../
+ * SetSoundSourceFontAtlasFields/MaybeSetSoundSourceParams/fn_8008AE90
+ * sequence, same call order, different constants: 0xA here vs 0x12
+ * there for SetSoundSourceField0x26, and this one reads its float
+ * params from kSaveScreenSoundField8Default..kSaveScreenSoundField18Default
+ * instead of kConfigureSoundField8Default..kConfigureSoundField18Default).
  * The handle here is `base+0x1C` where `base` (= lbl_8029C168, cached
- * once into a local, matching retail) is the SAME global ForwardToMaybeTestFlagBit1ForGameStateSaveScreen
- * above reads (also at +0x1C) to test a flag bit, and the same global
+ * once into a local, matching retail) is the SAME global
+ * ForwardToMaybeTestFlagBit1ForGameStateSaveScreen above reads (also at
+ * +0x1C) to test a flag bit, and the same global
  * OpSetActorResultFromGameStateThunk
  * (game/SetActorResultFromGameStateThunk.c) associates with
  * GAME_STATE_SAVE_SCREEN. `base+0x1C` itself is deliberately re-read fresh
- * before each of the 7 calls below (not cached), matching retail and
- * the same "always re-fetch" tell ConfigureSoundSource's own
- * comment documents for its sibling field. Unlike
- * ConfigureSoundSource, this one does NOT set/clear an enable flag
- * afterward - just runs the one-shot setup. True 100%. Real name
- * unconfirmed beyond "movie state's own sound source init," not
- * independently verified against a screenshot/gameplay moment.
+ * before each of the 7 calls below (not cached), matching retail and the same
+ * "always re-fetch" tell ConfigureSoundSource's own comment documents for its
+ * sibling field. Unlike ConfigureSoundSource, this one does NOT set/clear an
+ * enable flag afterward - just runs the one-shot setup. Real name unconfirmed
+ * beyond "movie state's own sound source init," not independently verified
+ * against a screenshot/gameplay moment.
  */
 void MaybeInitSaveScreenSoundSource(s32 enable) {
     extern void *lbl_8029C168;

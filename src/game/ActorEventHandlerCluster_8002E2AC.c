@@ -47,14 +47,11 @@ void OpForwardTwoValues25(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Forwards 3 argSlots
- * values (2 int/pointer, 1 float) to MaybeSetActorExtraDataIntField0xA4
- * (game/SetActorExtraDataByteField0x25.c, real 2-arg signature
- * (void *actor, s32 value) - this call site's own 3rd, float argument
- * is set up but never read by the callee, a real historical prototype
- * mismatch), no result stored. Reached only through
- * g_actorEventOpcodeTable, entry 253 (no direct `bl` callers found
- * anywhere else in the project).
+ * Forwards 3 argSlots values (2 int/pointer, 1 float) to
+ * MaybeSetActorExtraDataIntField0xA4 (game/SetActorExtraDataByteField0x25.c,
+ * real 2-arg signature (void *actor, s32 value) - this call site's own 3rd,
+ * float argument is set up but never read by the callee, a real historical
+ * prototype mismatch), no result stored.
  */
 void OpForwardParams3_2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -68,17 +65,16 @@ void OpForwardParams3_2(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x9C
  * @note Match: 100%
  *
- * Forwards g_renderSlotHandleTable[stack[-10]-1] plus 3 Vec3 groups built from
- * stack[-9..-7], stack[-6..-4], stack[-3..-1] to fn_8006312C, storing
+ * Forwards g_renderSlotHandleTable[stack[-10]-1] plus 3 Vec3 groups built
+ * from stack[-9..-7], stack[-6..-4], stack[-3..-1] to fn_8006312C, storing
  * its return into dest->result.
  *
- * TRUE 100% (raw_bytes_match 39/39). The 8-word residual this function
- * used to sit at was a Vec-local stack-slot mismatch, not a fill-order
- * one: v1's slot already matched retail, but v2 and v3 were swapped.
- * Fixed by declaring the locals in the order retail's frame layout
- * actually uses (v1, v3, v2) AND filling v3's fields before v2's -
- * matching both the declaration order AND the real fill order was
- * required; either alone left a residual.
+ * The 8-word residual this function used to sit at was a Vec-local stack-slot
+ * mismatch, not a fill-order one: v1's slot already matched retail, but v2
+ * and v3 were swapped. Fixed by declaring the locals in the order retail's
+ * frame layout actually uses (v1, v3, v2) AND filling v3's fields before v2's
+ * - matching both the declaration order AND the real fill order was required;
+ * either alone left a residual.
  */
 void OpForwardTableLookupThreeVectors(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -116,12 +112,11 @@ void OpForwardFloatTwoValues2(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Forwards 4 argSlots
- * values (3 int/pointer, 1 trailing float) to a 4-arg target, no
- * result stored. Target now landed as
+ * Forwards 4 argSlots values (3 int/pointer, 1 trailing float) to a 4-arg
+ * target, no result stored. Target now landed as
  * game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.c's
- * MaybeSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50
- * (formerly fn_8005AC10).
+ * MaybeSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50 (formerly
+ * fn_8005AC10).
  */
 void OpForwardThreeValuesOneFloat1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -133,10 +128,8 @@ void OpForwardThreeValuesOneFloat1(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x48
  * @note Match: 100%
  *
- * Forwards g_renderSlotHandleTable[stack[-1]-1] to fn_8005AC24, storing its return
- * into record->result. Reached only through g_actorEventOpcodeTable,
- * entry 249 (no direct `bl` callers found anywhere else in the
- * project).
+ * Forwards g_renderSlotHandleTable[stack[-1]-1] to fn_8005AC24, storing its
+ * return into record->result.
  */
 void OpForwardTableLookupWithResult1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;

@@ -27,13 +27,13 @@ extern const f32 lbl_8029EDC8; /* 2.0f - real value confirmed via direct DOL flo
  * @note Match: 100%
  *
  * Allocates and initializes one "widget"/"record" from the shared
- * resource-load-record manager `lbl_8029C188` - the real callee behind
- * every "AllocWidgetRecord-allocated UI widget" reference already documented
+ * resource-load-record manager `lbl_8029C188` - the real callee behind every
+ * "AllocWidgetRecord-allocated UI widget" reference already documented
  * project-wide (game/CharacterSelectState.c, game/SaveSlotSelectState.c,
  * game/MaybeInitSaveScreenState.c, game/MaybeUpdateCourseSelectSelection.c,
  * game/UpdateAttractModeDialogPhase.c, game/fn_8006F690.c, and the 2
- * table-driven actor-event callers game/ActorEventHandlerCluster_80135220.c
- * / game/ActorEventLowOpCluster_80135394.c).
+ * table-driven actor-event callers game/ActorEventHandlerCluster_80135220.c /
+ * game/ActorEventLowOpCluster_80135394.c).
  *
  * Scans the manager's own `count` (+0) capacity against its own
  * active-record bitset (+1) for the first unset bit; if every slot is
@@ -78,16 +78,15 @@ extern const f32 lbl_8029EDC8; /* 2.0f - real value confirmed via direct DOL flo
  *     through fn_800BB594.c's own 0x10-lower 0-based record framing)
  *   - +0x1e: 2
  *
- * Returns the new record pointer, or NULL if the manager has no free
- * slot. Real struct/field names beyond what's cross-confirmed above are
- * still unconfirmed - kept as raw offset casts, matching every other
- * file in this same record cluster (game/FreeRecordHeapBuffers.c,
+ * Returns the new record pointer, or NULL if the manager has no free slot.
+ * Real struct/field names beyond what's cross-confirmed above are still
+ * unconfirmed - kept as raw offset casts, matching every other file in this
+ * same record cluster (game/FreeRecordHeapBuffers.c,
  * game/ToggleRecordFlagAndTeardown.c, game/fn_800BB594.c).
  *
- * TRUE 100%. The `if (!maskedCols && !maskedCols) {}` below is a
- * confirmed-necessary but semantically-empty register-allocation
- * perturbation (decomp-permuter-found) - removing it regresses the
- * match; no real basis for it in retail's own source is claimed.
+ * The `if (!maskedCols && !maskedCols) {}` below is a confirmed-necessary but
+ * semantically-empty register-allocation perturbation - removing it regresses
+ * the match; no real basis for it in retail's own source is claimed.
  */
 void *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
     u8 *mgr = lbl_8029C188;

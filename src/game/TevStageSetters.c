@@ -9,14 +9,13 @@ extern u8 lbl_8029A810[0x1420];
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Sets the active TexCoordGen count (`lbl_8029A810+0x6E7`, the same
- * field game/DrawEngineFlush.c's own MaybeFlushChannelState comment
- * already documents as feeding `GXSetNumTexGens`), dirtying
- * pendingRenderFlags bit 0x100000 (the GXSetTexCoordGen2 loop +
- * GXSetNumTexGens flush trigger) only when the value actually
- * changes. TRUE 100%, confirmed via raw_bytes_match. Called from
- * game/DrawGradientQuad.c, game/TevSlotPresets.c, and
- * game/SetTexturedBlendState.c (all callers confirmed unregressed).
+ * Sets the active TexCoordGen count (`lbl_8029A810+0x6E7`, the same field
+ * game/DrawEngineFlush.c's own MaybeFlushChannelState comment already
+ * documents as feeding `GXSetNumTexGens`), dirtying pendingRenderFlags bit
+ * 0x100000 (the GXSetTexCoordGen2 loop + GXSetNumTexGens flush trigger) only
+ * when the value actually changes. Called from game/DrawGradientQuad.c,
+ * game/TevSlotPresets.c, and game/SetTexturedBlendState.c (all callers
+ * confirmed unregressed).
  */
 void SetTexCoordGenCount(s32 count) {
     if (*(u8 *) (lbl_8029A810 + 0x6E7) != count) {
@@ -96,13 +95,11 @@ void SetTevSwapMode(s32 stage, s32 rasSwap, s32 texSwap) {
  * @note Size: 0x48
  * @note Match: 100%
  *
- * Sets one TevStageRecord's `channel` field only (+0x17 - the same
- * field SetTevOrder's 4th argument writes), dirtying `unk6E4`
- * bit `1<<stage` plus the record's own `dirty` bit 0x10 (same dirty
- * bit as SetTevOrder) only when the value actually changes. A
- * single-field fast path, always called immediately before
- * MaybeFlushChannelState in its 3 real call sites. TRUE 100%,
- * confirmed via raw_bytes_match.
+ * Sets one TevStageRecord's `channel` field only (+0x17 - the same field
+ * SetTevOrder's 4th argument writes), dirtying `unk6E4` bit `1<<stage` plus
+ * the record's own `dirty` bit 0x10 (same dirty bit as SetTevOrder) only when
+ * the value actually changes. A single-field fast path, always called
+ * immediately before MaybeFlushChannelState in its 3 real call sites.
  */
 void SetTevOrderChannel(s32 stage, s32 channel) {
     u8 *base = lbl_8029A810;
@@ -122,13 +119,12 @@ void SetTevOrderChannel(s32 stage, s32 channel) {
  *
  * Sets one TevStageRecord's `texCoord`/`texMap`/`channel` fields
  * (+0x15/+0x16/+0x17 - matches the real GXSetTevOrder(stage, texCoord,
- * texMap, channel) API shape exactly; `0xFF` for texMap is the SDK's
- * real GX_TEXMAP_NULL sentinel, confirming the match), dirtying
- * `unk6E4` bit `1<<stage` plus the record's own `dirty` bit 0x10 only
- * when a field actually changes. TRUE 100%, confirmed via
- * raw_bytes_match. Called from game/DrawGradientQuad.c,
- * game/TevSlotPresets.c (4x), and game/SetTexturedBlendState.c (all
- * confirmed unregressed).
+ * texMap, channel) API shape exactly; `0xFF` for texMap is the SDK's real
+ * GX_TEXMAP_NULL sentinel, confirming the match), dirtying `unk6E4` bit
+ * `1<<stage` plus the record's own `dirty` bit 0x10 only when a field
+ * actually changes. Called from game/DrawGradientQuad.c,
+ * game/TevSlotPresets.c (4x), and game/SetTexturedBlendState.c (all confirmed
+ * unregressed).
  */
 void SetTevOrder(s32 stage, s32 texCoord, s32 texMap, s32 channel) {
     u8 *base = lbl_8029A810;
@@ -174,13 +170,12 @@ void SetTevAlphaIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
  *
  * Sets one TevStageRecord's `alphaOp/alphaBias/alphaScale/
  * alphaClamp/alphaOutReg` fields (+0xB-0xF - matches the real
- * GXSetTevAlphaOp(stage, op, bias, scale, clamp, outReg) API shape
- * exactly), always forcing +0xA to 0 as part of the write (the
- * struct's `pad0A` field is NOT pure padding after all - it's read
- * as a real "needs init" check here and explicitly cleared, a
- * correction to game/DrawEngineFlush.c's own TevStageRecord comment).
- * Dirties `unk6E4` bit `1<<stage` plus the record's own `dirty` bit 4.
- * TRUE 100%, confirmed via raw_bytes_match.
+ * GXSetTevAlphaOp(stage, op, bias, scale, clamp, outReg) API shape exactly),
+ * always forcing +0xA to 0 as part of the write (the struct's `pad0A` field
+ * is NOT pure padding after all - it's read as a real "needs init" check here
+ * and explicitly cleared, a correction to game/DrawEngineFlush.c's own
+ * TevStageRecord comment). Dirties `unk6E4` bit `1<<stage` plus the record's
+ * own `dirty` bit 4.
  */
 void SetTevAlphaOp(s32 stage, s32 op, s32 bias, s32 scale, s32 clamp, s32 outReg) {
     u8 *base = lbl_8029A810;
@@ -229,12 +224,10 @@ void SetTevColorIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
  *
  * Sets one TevStageRecord's `colorOp/colorBias/colorScale/
  * colorClamp/colorOutReg` fields (+0x1-0x5 - matches the real
- * GXSetTevColorOp(stage, op, bias, scale, clamp, outReg) API shape
- * exactly), always forcing +0x0 (`terminator`) to 0 as part of the
- * write - i.e. this call is what marks a TEV stage "active" in the
- * flush loop's own terminator scan. Dirties `unk6E4` bit `1<<stage`
- * plus the record's own `dirty` bit 1. TRUE 100%, confirmed via
- * raw_bytes_match.
+ * GXSetTevColorOp(stage, op, bias, scale, clamp, outReg) API shape exactly),
+ * always forcing +0x0 (`terminator`) to 0 as part of the write - i.e. this
+ * call is what marks a TEV stage "active" in the flush loop's own terminator
+ * scan. Dirties `unk6E4` bit `1<<stage` plus the record's own `dirty` bit 1.
  */
 void SetTevColorOp(s32 stage, s32 op, s32 bias, s32 scale, s32 clamp, s32 outReg) {
     u8 *base = lbl_8029A810;

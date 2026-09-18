@@ -10,19 +10,24 @@
  * Same critical-section-guarded forwarding-wrapper shape as
  * game/SoundObjectSafeWrappers.c's own 5-function cluster (enter the
  * sound critical section, forward all arguments unchanged to an inner
- * function, exit the critical section) - true 100%. Unlike that
- * cluster's inner functions, `fn_80108FFC` here is NOT independently
- * named/confirmed (still a bare `fn_` at 0x80108FFC, no landed peer
- * gives it a real name yet), so this wrapper keeps the inner function's
- * raw address in its own name rather than guessing a domain-specific
- * "...Safe" name - same convention game/ForwardToMaybeSafeCallFn80109248.c
- * already uses for its own address-named target below. Confirmed callers
- * (all true 100%): game/LevelExitSoundCategoryThunks.c's ForwardToMaybeSafeCallFn80108FFCCategory0x5D,
- * ForwardToMaybeSafeCallFn80108FFCCategory0x5B, ForwardToMaybeSafeCallFn80108FFCCategory0x83, ForwardToMaybeSafeCallFn80108FFCCategory0xA, and ForwardToMaybeSafeCallFn80108FFCCategory0x7 -
- * each forwards a different hardcoded category id (0x5D/0x5B/0x83/0xA/0x7)
- * as arg1, itself right next to the already-landed
- * game/ForwardToMaybeSafeCallFn80109248.c's ForwardToMaybeSafeCallFn80109248 - i.e. part of the
- * SAME level-exit sound-cleanup thunk cluster documented in
+ * function, exit the critical section). Unlike that cluster's inner
+ * functions, `fn_80108FFC` here is NOT independently named/confirmed
+ * (still a bare `fn_` at 0x80108FFC, no landed peer gives it a real
+ * name yet), so this wrapper keeps the inner function's raw address in
+ * its own name rather than guessing a domain-specific "...Safe" name -
+ * same convention game/ForwardToMaybeSafeCallFn80109248.c already uses
+ * for its own address-named target below. Callers:
+ * game/LevelExitSoundCategoryThunks.c's
+ * ForwardToMaybeSafeCallFn80108FFCCategory0x5D,
+ * ForwardToMaybeSafeCallFn80108FFCCategory0x5B,
+ * ForwardToMaybeSafeCallFn80108FFCCategory0x83,
+ * ForwardToMaybeSafeCallFn80108FFCCategory0xA, and
+ * ForwardToMaybeSafeCallFn80108FFCCategory0x7 - each forwards a
+ * different hardcoded category id (0x5D/0x5B/0x83/0xA/0x7) as arg1,
+ * itself right next to the already-landed
+ * game/ForwardToMaybeSafeCallFn80109248.c's
+ * ForwardToMaybeSafeCallFn80109248 - i.e. part of the SAME level-exit
+ * sound-cleanup thunk cluster documented in
  * game/LevelExitDebugFlagAndSoundThunks.c.
  */
 s32 MaybeSafeCallFn80108FFC(s32 arg0, s32 arg1, s32 arg2) {

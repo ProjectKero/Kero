@@ -154,11 +154,8 @@ void OpSetIndexedChannelFloatField0x4C(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm; target not
- * independently landed. Forwards 3 argSlots values (see
- * game/ActorEventRecord.h) to a 3-arg target. Reached only through
- * g_actorEventOpcodeTable, entry 204 (no direct `bl` callers found
- * anywhere else in the project).
+ * Target not independently landed. Forwards 3 argSlots values (see
+ * game/ActorEventRecord.h) to a 3-arg target.
  */
 void OpForwardThreeValues1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -170,13 +167,9 @@ void OpForwardThreeValues1(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x64
  * @note Match: 100%
  *
- * Reached only through g_actorEventOpcodeTable, entry 86 of the
- * 508-entry dispatch table (.data:0x80166C58, see
- * game/ActorEventRecord.h; no direct `bl` callers found anywhere else
- * in the project). Real logic confirmed via ground-truth disasm:
- * forwards `stack[-4]`/`stack[-3]`/`stack[-2]` plus
- * ResolveRelOffsetEntry(record->ownerPtr, stack[-1]) + 4 to fn_8003B620
- * (not independently landed).
+ * Real logic: forwards `stack[-4]`/`stack[-3]`/`stack[-2]` plus
+ * ResolveRelOffsetEntry(record->ownerPtr, stack[-1]) + 4 to fn_8003B620 (not
+ * independently landed).
  */
 void OpForwardThreeValuesAndResolvedOffset1(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;

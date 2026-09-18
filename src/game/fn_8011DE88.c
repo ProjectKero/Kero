@@ -14,12 +14,11 @@ extern s32 fn_80118284(void *record, void *param);
  * @note Size: 0x34
  * @note Match: 100%
  *
- * First-time decompile of a previously fully-unclaimed gap. A thin
- * wrapper forwarding to fn_80118284, resolving `channelIdx` into its
- * own record address in the shared 0xBC-stride lbl_8028CDC0 "channel"
- * array first. Real args/callers already confirmed via
- * game/sweep/sweep_8010A6E8.c's own Thunk_8010A6E8 (a transparent
- * forward to this function) and dsp/fn_8011A770.c's own call sites.
+ * A thin wrapper forwarding to fn_80118284, resolving `channelIdx` into its
+ * own record address in the shared 0xBC-stride lbl_8028CDC0 "channel" array
+ * first. Real args/callers already confirmed via
+ * game/sweep/sweep_8010A6E8.c's own Thunk_8010A6E8 (a transparent forward to
+ * this function) and dsp/fn_8011A770.c's own call sites.
  */
 void fn_8011DE88(u8 channelIdx, void *param) {
     fn_80118284(lbl_8028CDC0 + channelIdx * 0xBC, param);

@@ -13,16 +13,15 @@ extern const f32 kRenderSlotDefaultScale;
  * @note Size: 0xB8
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_800AE6E0_text.s).
  * Initializes `ctx`'s own +0x14/+0x16 fields, registers it via
  * LinkPoolNode(g_actorManager->poolNodeListHead, ctx), then allocates a
- * RenderSlotExtraData (game/RenderSlotExtraData.h) via
- * AllocExtraBuffer(ctx, 0x180, 0) and fills in its 5 confirmed fields:
- * a default scale (kRenderSlotDefaultScale, cached in a local so
- * retail's single load is reused for both scale/scaleMirror), a
- * sentinel (-1), the `link` argument, 2 fields copied from `link`'s
- * own +0x58/+0x5A, and (only if `link` is non-NULL) a computed value
- * from fn_8012C428(link). Finishes with SwitchAnimChannel(ctx, 0).
+ * RenderSlotExtraData (game/RenderSlotExtraData.h) via AllocExtraBuffer(ctx,
+ * 0x180, 0) and fills in its 5 confirmed fields: a default scale
+ * (kRenderSlotDefaultScale, cached in a local so retail's single load is
+ * reused for both scale/scaleMirror), a sentinel (-1), the `link` argument, 2
+ * fields copied from `link`'s own +0x58/+0x5A, and (only if `link` is
+ * non-NULL) a computed value from fn_8012C428(link). Finishes with
+ * SwitchAnimChannel(ctx, 0).
  */
 void InitRenderSlotFromTemplate(void *ctx, void *link) {
     RenderSlotExtraData *extraData;

@@ -40,8 +40,7 @@ s32 InvokeDebugMarkerWrapper(s32 a, f32 *pos, s32 *copy, s32 b, u16 flags16, u8 
  * @note Size: 0x64
  * @note Match: 100%
  *
- * First-time decompile of a previously fully-unclaimed gap. Address-
- * contiguous sibling of InvokeDebugMarkerWrapper above - same
+ * Address-contiguous sibling of InvokeDebugMarkerWrapper above - same
  * g_debugMarkerEnabled gate (returns -1 if clear) and same fn_80119718
  * forwarding shape (raw flags16 + a 0x80000000-tagged copy, plus a
  * trailing 0 for fn_80119718's own a10), but with a shorter own
@@ -55,7 +54,7 @@ s32 InvokeDebugMarkerWrapper(s32 a, f32 *pos, s32 *copy, s32 b, u16 flags16, u8 
  * game/fn_80119718.h include (used by InvokeDebugMarkerWrapper above)
  * since a file-scope redeclaration with a different signature is a
  * real MWCC error once both call sites share one TU. Real struct/
- * field/function names unconfirmed; no caller found yet.
+ * field/function names unconfirmed.
  */
 s32 fn_80119B68(s32 a0, void *a1, void *a2, s32 a3, u16 flags16, u8 flags8, s32 a7, s32 a8, s32 a9) {
     extern s32 fn_80119718(s32 a0, void *a1, void *a2, s32 a3, u16 flags16, u32 taggedFlags16, u8 flags8, s32 a7, s32 a8, s32 a9, s32 a10);
@@ -83,12 +82,11 @@ s32 fn_80119B68(s32 a0, void *a1, void *a2, s32 a3, u16 flags16, u8 flags8, s32 
  * returning. Returns 1 if g_debugMarkerEnabled was set, 0 otherwise.
  * Part of the same debug-marker event-list system as game/DebugMarker.c/
  * GetMarkerStateBit.c. Real struct/field names beyond that are
- * unconfirmed; no caller found yet. TRUE 100% via raw_bytes_match - the
- * +0x3c check needed an unsigned 0xffffffff compare (not a signed
- * `!= -1`) to reproduce retail's addis+cmplwi "compare to -1" idiom
- * (cmplwi's immediate can't encode -1 directly, so MWCC adds 0x10000
- * first and compares the low 16 bits to 0xffff instead - only true when
- * the original value was exactly -1/0xffffffff).
+ * unconfirmed. The +0x3c check uses an unsigned 0xffffffff compare (not
+ * a signed `!= -1`), matching retail's addis+cmplwi "compare to -1"
+ * idiom (cmplwi's immediate can't encode -1 directly, so MWCC adds
+ * 0x10000 first and compares the low 16 bits to 0xffff instead - only
+ * true when the original value was exactly -1/0xffffffff).
  */
 s32 UnlinkDebugMarkerEventNode(void *node) {
     u8 *n = (u8 *) node;

@@ -6,12 +6,10 @@
  * @note Size: 0xDC
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches this translation exactly).
  * GX_TRIANGLES sibling of DrawAscendingQuadStream
- * (game/DrawAscendingQuadStream.c): writes each of the 6 u16 fields of
- * a 0xC-byte record an alternating 2/3/2/3/2/3 number of times. Real
- * purpose and struct/field names unconfirmed.
- * Field/attribute order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16)
+ * (game/DrawAscendingQuadStream.c): writes each of the 6 u16 fields of a
+ * 0xC-byte record an alternating 2/3/2/3/2/3 number of times. Real purpose
+ * and Field/attribute order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16)
  * confirmed via game/DrawTripledQuadStream.c's vtxfmt trace.
  */
 void *MaybeDrawAscendingTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
@@ -45,13 +43,11 @@ void *MaybeDrawAscendingTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
  * @note Size: 0xC4
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches this translation exactly).
  * GX_TRIANGLES sibling of DrawDoubledQuadStream
  * (game/DrawDoubledQuadStream.c): writes each of the 6 u16 fields of a
- * 0xC-byte record exactly 2 times. Real purpose and struct/field
- * names unconfirmed.
- * Field/attribute order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16)
- * confirmed via game/DrawTripledQuadStream.c's vtxfmt trace.
+ * 0xC-byte record exactly 2 times. Real purpose and Field/attribute order
+ * (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16) confirmed via
+ * game/DrawTripledQuadStream.c's vtxfmt trace.
  */
 void *MaybeDrawDoubledTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;

@@ -98,10 +98,10 @@ void OpForwardTwoValues14(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Forwards 3 argSlots
- * values (2 int/pointer, 1 float) to MaybeSetActorExtraDataFields0x22And0x60
- * (game/SetActorExtraDataFlag0x2At0x21.c, real 3-arg signature
- * (Actor *actor, s32 shortValue, f32 floatValue)), no result stored.
+ * Forwards 3 argSlots values (2 int/pointer, 1 float) to
+ * MaybeSetActorExtraDataFields0x22And0x60
+ * (game/SetActorExtraDataFlag0x2At0x21.c, real 3-arg signature (Actor *actor,
+ * s32 shortValue, f32 floatValue)), no result stored.
  */
 void OpForwardParams3_3(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;

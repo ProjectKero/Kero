@@ -49,65 +49,58 @@ extern char *g_titleCatPath;
  * @note Size: 0x128
  * @note Match: 100%
  *
- * Phase 7 of g_hubTransitionHandlers (game/HubTransition.c) - the hub's
- * real "entry" phase, seeded as the very first phase by
- * MaybeInitLoadingScreenState. Confirmed via ground-truth disasm.
+ * Phase 7 of g_hubTransitionHandlers (game/HubTransition.c) - the hub's real
+ * "entry" phase, seeded as the very first phase by
+ * MaybeInitLoadingScreenState.
  *
- * THIS IS THE MISSING TITLE-SCREEN ASSET LOADER (see the long-open
- * "where's the title screen" investigation in kero_mainloop_exoskeleton
- * memory). It loads `title%s.cat` (via the same generic
+ * It loads `title%s.cat` (via the same generic
  * SetDvdReadMode/LoadDvdAssetEntry/SetSyncDvdRead LZ-asset-load sequence used
- * throughout this project) and, if the load succeeds, splits the
- * decompressed archive into 5 sub-images by reading 6 consecutive u32
- * offsets packed at the start of the buffer (buf[1..6], i.e. a tiny
- * embedded "sub-resource directory" - each image is
- * `buf + offset[i]` .. `buf + offset[i+1]`) and registers each one into
- * the shared message-texture-cache system via 5 calls to
- * `MaybeFlushMessageTextureCacheEntry` (game/FlushMessageTextureCacheEntry.c),
- * targeting `item->entries[0..4]` (item+0x60/0x6c/0x78/0x84/0x90 - see
- * game/HubItem.h for the full confirmed struct, including this array's own
- * real 0xC-byte stride and its individual consumers: entries[0]/[1] feed
- * game/HubTransitionUpdate.c's own loading-screen crossfade,
- * entries[2]/[3] feed the shared title/menu/options background pair, and
- * entries[4] IS OptionsMenuState.bgTextureCacheIndex). The raw
- * decompressed buffer pointer is stashed at `item->titleCatBuffer` either
- * way (even on a failed load, where it's just NULL) - not read back by any
- * currently-decompiled code, but confirmed (via the hub's own not-yet-
- * ported exit function) to be GameHeapFree'd on teardown.
+ * throughout this project) and, if the load succeeds, splits the decompressed
+ * archive into 5 sub-images by reading 6 consecutive u32 offsets packed at
+ * the start of the buffer (buf[1..6], i.e. a tiny embedded "sub-resource
+ * directory" - each image is `buf + offset[i]`..`buf + offset[i+1]`) and
+ * registers each one into the shared message-texture-cache system via 5 calls
+ * to `MaybeFlushMessageTextureCacheEntry`
+ * (game/FlushMessageTextureCacheEntry.c), targeting `item->entries[0..4]`
+ * (item+0x60/0x6c/0x78/0x84/0x90 - see game/HubItem.h for the full confirmed
+ * struct, including this array's own real 0xC-byte stride and its individual
+ * consumers: entries[0]/[1] feed game/HubTransitionUpdate.c's own
+ * loading-screen crossfade, entries[2]/[3] feed the shared title/menu/options
+ * background pair, and entries[4] IS OptionsMenuState.bgTextureCacheIndex).
+ * The raw decompressed buffer pointer is stashed at `item->titleCatBuffer`
+ * either way (even on a failed load, where it's just NULL) - not read back by
+ * any currently-decompiled code, but confirmed (via the hub's own
+ * not-yet-ported exit function) to be GameHeapFree'd on teardown.
  *
- * This resolves (with real evidence, not just a renewed guess) the
- * standing ambiguity in game/HubTransition.c's own TITLE SCREEN note:
- * there is no separate g_gameStates entry or hub-transition phase that
- * itself IS a "title screen" - instead, this one-time entry phase
- * preloads a shared decoration/background texture set from title%s.cat
- * (confirmed for real: retail's DVD image ships title_en.cat/
- * title_sp.cat, 362KB/368KB) into the SAME shared hub `item` every later
- * phase reuses. UPDATE: game/SoundOptionsMenuDraw.c (phase 4's own draw
- * routine, landed separately) reads item+0x90's own +8 sub-field
- * (item+0x98) as a plain texture-cache index fed into BindTextTexture for
- * its OWN background - i.e. at least one of these 5 cached title%s.cat
- * images is reused by the Options menu too, not exclusive to a single
- * "title screen". This tempers the title-screen theory: these 5 slots
- * are better understood as a shared decoration/background texture set
- * used across MULTIPLE hub-phase screens (loading, main menu, Options,
- * ...), loaded once here rather than per-phase - which still explains why
- * no separate title-screen state/phase was ever found (its background is
- * just one particular use of this shared, already-loaded pool), but does
- * NOT independently confirm a still-unfound MainMenuState.c draw routine
- * uses these SPECIFIC slots for a "PRESS START"/Help-overlay graphic -
- * that remains unconfirmed. The real title-screen DRAW routine (whatever
- * shows the background the user remembers, live behind UpdateMainMenuState's
- * cursor) is still not independently found.
+ * There is no separate g_gameStates entry or hub-transition phase that itself
+ * IS a "title screen" - instead, this one-time entry phase preloads a shared
+ * decoration/background texture set from title%s.cat (retail's DVD image
+ * ships title_en.cat/title_sp.cat, 362KB/368KB) into the SAME shared hub
+ * `item` every later phase reuses. game/SoundOptionsMenuDraw.c (phase 4's own
+ * draw routine, landed separately) reads item+0x90's own +8 sub-field
+ * (item+0x98) as a plain texture-cache index fed into BindTextTexture for its
+ * OWN background - i.e. at least one of these 5 cached title%s.cat images is
+ * reused by the Options menu too, not exclusive to a single "title screen".
+ * These 5 slots are better understood as a shared decoration/background
+ * texture set used across MULTIPLE hub-phase screens (loading, main menu,
+ * Options...), loaded once here rather than per-phase - which still explains
+ * why no separate title-screen state/phase was ever found (its background is
+ * just one particular use of this shared, already-loaded pool), but does NOT
+ * independently confirm a still-unfound MainMenuState.c draw routine uses
+ * these SPECIFIC slots for a "PRESS START"/Help-overlay graphic - that
+ * remains unconfirmed. The real title-screen DRAW routine (whatever shows the
+ * background the user remembers, live behind UpdateMainMenuState's cursor) is
+ * still not independently found.
  *
- * After the load, picks the next phase by `g_prevGameStateIndex`: -1
- * (first boot) -> phase 0 (the loading sequence), 0x10 (Attract Mode) ->
- * phase 2 (skip straight to the post-confirm delay, i.e. resume in
- * progress), 0x13 (Hole Preview) -> phase 4 (Options, matching
- * game/OptionsMenu.c's own cross-confirmed reachability note), anything
- * else -> starts ambient channel 0 and enters phase 3 (the main menu).
+ * After the load, picks the next phase by `g_prevGameStateIndex`: -1 (first
+ * boot) -> phase 0 (the loading sequence), 0x10 (Attract Mode) -> phase 2
+ * (skip straight to the post-confirm delay, i.e. resume in progress), 0x13
+ * (Hole Preview) -> phase 4 (Options, matching game/OptionsMenu.c's own
+ * cross-confirmed reachability note), anything else -> starts ambient channel
+ * 0 and enters phase 3 (the main menu).
  *
- * NonMatching, real logic/call-order/globals 100% confirmed via direct
- * disasm (not yet raw_bytes_match-diffed against retail bytes).
+ * NonMatching: logic/call-order/globals confirmed via direct disasm, but not
+ * yet independently raw_bytes_match-diffed against retail bytes.
  */
 s32 MaybeHubTransitionEntry(HubItem *item) {
     s32 size;

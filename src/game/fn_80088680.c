@@ -10,12 +10,11 @@ extern const f32 kPresetField48Value128;
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Preset-init: sets +0xa=0, +0xc=0x11 (both u16), +0x34=0 (s32),
- * +0x3c/+0x40 to shared constants kPresetField3COne/kPresetField40Zero,
- * and +0x48 to kPresetField48Value32. Real struct/field names
- * unconfirmed; no caller found yet. The 3 float temps `t2, t1, t0`
- * must stay declared in that reverse order to reproduce retail's real
- * f2/f1/f0 register assignment - do not reorder them.
+ * Preset-init: sets +0xa=0, +0xc=0x11 (both u16), +0x34=0 (s32), +0x3c/+0x40
+ * to shared constants kPresetField3COne/kPresetField40Zero, and +0x48 to
+ * kPresetField48Value32. Real struct/field names unconfirmed. The 3 float
+ * temps `t2, t1, t0` must stay declared in that reverse order to reproduce
+ * retail's real f2/f1/f0 register assignment - do not reorder them.
  */
 void fn_80088680(void *a) {
     u8 *base = (u8 *) a;

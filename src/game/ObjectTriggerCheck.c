@@ -41,18 +41,17 @@ s32 fn_80022850(void) {
  * @note Size: 0xDC
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_80022858_text.s).
  * Checks whether `trigger` (arg1, a s16 id field at +0x18 must be >= 0 to
  * even run) overlaps a target object - the current level's boss/actor at
  * g_levelData+0x294, or a special one from MaybeGetGlobalStateField when
  * g_gameStateIndex is GAME_STATE_COURSE_SELECT (3) - via
- * TestPointInsideConvexFaceRegion(trigger, target). If it
- * overlaps, and either flag bit 0x2000 (of trigger+0x10) is clear or the
- * target's own nested state (target+0x74, byte +0x7A) equals 6, dispatches
- * via fn_80134D70(owner+0x44, trigger's id, trigger, 0) once (guarded by
- * flag bit 0x4000, set right after dispatching so it only fires once per
- * trigger) - otherwise clears flag bit 0x4000 so it can fire again once
- * the object stops overlapping and re-enters. True 100%.
+ * TestPointInsideConvexFaceRegion(trigger, target). If it overlaps, and
+ * either flag bit 0x2000 (of trigger+0x10) is clear or the target's own
+ * nested state (target+0x74, byte +0x7A) equals 6, dispatches via
+ * fn_80134D70(owner+0x44, trigger's id, trigger, 0) once (guarded by flag bit
+ * 0x4000, set right after dispatching so it only fires once per trigger) -
+ * otherwise clears flag bit 0x4000 so it can fire again once the object stops
+ * overlapping and re-enters.
  */
 s32 MaybeCheckObjectTrigger(void *owner, void *trigger) {
     void *target;

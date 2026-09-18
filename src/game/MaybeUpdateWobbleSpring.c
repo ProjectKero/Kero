@@ -17,42 +17,40 @@ extern const f32 kWobbleAngleScale;
  *
  * Named all 4 pooled float constants (kWobblePhaseRateA=11.0f,
  * kWobblePhaseRateB=15.5f, kWobbleResetZero=0.0f, kWobbleAngleScale=14.0f)
- * instead of bare literals, closing all 4 anonymous-vs-named relocation
- * gaps. The 4th (kWobbleAngleScale) needed a 2nd fix stacked on top of
- * naming it: naming alone flipped a commutative fmuls's operand order
- * (retail: `fmuls f1, f1, f31`; naming-only: `fmuls f1, f31, f1`) -
- * computing `angleScale = kWobbleAngleScale * arg2->0xB0` as its own
- * named local BEFORE the final multiply (rather than inlining the whole
- * product expression) fixed the operand order too, TRUE 100%. Needed a
- * wobbleA/wobbleB variable-name swap around the SinCosPoly call to fix a
- * register-allocation tie-break (m2c's own naming didn't match which
- * physical register MWCC picked for which loaded value - swapping the
- * two local variables' names, with no change in program meaning, fixed
- * it byte-for-byte). Kept the M2C_FIELD-style raw offset math (rather
+ * instead of bare literals, closing all 4 anonymous-vs-named relocation gaps.
+ * The 4th (kWobbleAngleScale) needed a 2nd fix stacked on top of naming it:
+ * naming alone flipped a commutative fmuls's operand order (retail: `fmuls
+ * f1, f1, f31`; naming-only: `fmuls f1, f31, f1`) - computing `angleScale =
+ * kWobbleAngleScale * arg2->0xB0` as its own named local BEFORE the final
+ * multiply (rather than inlining the whole product expression) fixed the
+ * operand order too, Needed a wobbleA/wobbleB variable-name swap around the
+ * SinCosPoly call to fix a register-allocation tie-break (m2c's own naming
+ * didn't match which physical register MWCC picked for which loaded value -
+ * swapping the two local variables' names, with no change in program meaning,
+ * fixed it byte-for-byte). Kept the M2C_FIELD-style raw offset math (rather
  * than named-field struct access) - an equivalent-looking hand-written
- * rewrite using local temporaries changed MWCC's register scheduling
- * enough to regress the match.
+ * rewrite using local temporaries changed MWCC's register scheduling enough
+ * to regress the match.
  *
- * Advances a decaying spring/wobble oscillator: arg2->0xBC/0xC0 are a
- * pair of linearly-growing phase accumulators (+11*speed and +15.5*speed
- * per call, where speed = arg0->4), arg2->0xAC is a countdown that's
- * decremented by speed*old-0xBC each call. While the countdown is still
- * positive, rotates the (0xA4,0xA8) wobble-offset vector by
- * SinCosPoly(speed * speed*old-0xC0) and adds the rotated, countdown-
- * scaled result onto arg1's own +0x38/+0x3C/+0x40 (a position/transform,
- * likely the disc's visual offset) via a level-global sub-struct
- * (g_levelData->0x294) - +0x3C additionally involves an arg2->0xB0/0xB4
- * coefficient pair. Once the countdown expires, resets the wobble state
- * (0xB8/0xAC/0xC8 to 0, mode bytes 0/3 to 2, 3 u16 counters to 0,
- * re-seeds 0xA4/0xA8 from 0x54/0x58) and dispatches
+ * Advances a decaying spring/wobble oscillator: arg2->0xBC/0xC0 are a pair of
+ * linearly-growing phase accumulators (+11*speed and +15.5*speed per call,
+ * where speed = arg0->4), arg2->0xAC is a countdown that's decremented by
+ * speed*old-0xBC each call. While the countdown is still positive, rotates
+ * the (0xA4,0xA8) wobble-offset vector by SinCosPoly(speed * speed*old-0xC0)
+ * and adds the rotated, countdown- scaled result onto arg1's own
+ * +0x38/+0x3C/+0x40 (a position/transform, likely the disc's visual offset)
+ * via a level-global sub-struct (g_levelData->0x294) - +0x3C additionally
+ * involves an arg2->0xB0/0xB4 coefficient pair. Once the countdown expires,
+ * resets the wobble state (0xB8/0xAC/0xC8 to 0, mode bytes 0/3 to 2, 3 u16
+ * counters to 0, re-seeds 0xA4/0xA8 from 0x54/0x58) and dispatches
  * fn_80134C74(g_actorManager->0x44, arg2->0xF8, arg1, 2) - the same
- * g_actorManager->0x44 first-argument shape as fn_80134D70's dispatch
- * calls (see game/MaybeStartHitReaction.c), and exactly adjacent to it
- * in .text (0x80134C74..0x80134D70), suggesting a sibling dispatch
- * function - not independently identified. Real struct/field names and
- * arg0/arg1/arg2's true roles unconfirmed; game context (a disc-flinging
- * game) makes a disc "wobble" effect plausible but unverified. 1 caller
- * found (0x800584DC), still unclaimed.
+ * g_actorManager->0x44 first-argument shape as fn_80134D70's dispatch calls
+ * (see game/MaybeStartHitReaction.c), and exactly adjacent to it in.text
+ * (0x80134C74..0x80134D70), suggesting a sibling dispatch function - not
+ * independently identified. Real struct/field names and arg0/arg1/arg2's true
+ * roles unconfirmed; game context (a disc-flinging game) makes a disc
+ * "wobble" effect plausible but unverified. 1 caller found (0x800584DC),
+ * still unclaimed.
  */
 void MaybeUpdateWobbleSpring(void *arg0, void *arg1, void *arg2) {
     f32 spC;

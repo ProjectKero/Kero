@@ -11,14 +11,12 @@ extern s32 fn_801195C8(void *arg0, f32 *vecA, f32 *vecB, u8 arg3, s32 arg4);
  * @note Size: 0x68
  * @note Match: 100%
  *
- * First-time decompile of a previously fully-unclaimed gap. Copies 2
- * Vec3s into local stack buffers with their own Y component negated,
- * then forwards `arg0` unchanged (never touched anywhere in this
- * function's own body - a live-through passthrough) plus those 2
- * locals, `arg3` masked to a byte, and a literal 0 into the still-
- * unclaimed fn_801195C8. No caller found yet; real struct/field/
- * function names and the Y-negation's real meaning (a coordinate-
- * system flip of some kind) are unconfirmed.
+ * Copies 2 Vec3s into local stack buffers with their own Y component negated,
+ * then forwards `arg0` unchanged (never touched anywhere in this function's
+ * own body - a live-through passthrough) plus those 2 locals, `arg3` masked
+ * to a byte, and a literal 0 into the still-unclaimed fn_801195C8. Real
+ * struct/field/function names and the Y-negation's real meaning (a
+ * coordinate-system flip of some kind) are unconfirmed.
  */
 void fn_800CD54C(void *arg0, f32 *vecA, f32 *vecB, u32 arg3) {
     f32 localA[3];

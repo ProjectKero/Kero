@@ -16,17 +16,14 @@ extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluste
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. `dest` (K&R dead first
- * param) is never read; instead uses its own target pointer from
- * `stack[-4]`, cached in one local (unlike sibling
- * OpSetVec3FieldViaIndirectPtr0x38, which re-reads stack[-4] fresh
- * before each store - a real difference between these two "identical-
- * looking" siblings, not a copy-paste oversight). Sibling to
- * OpSetVec3FieldViaIndirectPtr0x10/0x1C/0x38 (same shape, different
- * target offset). Writes 3 consecutive f32 fields (+0x30/+0x34/+0x38,
- * likely a Vec3) from stack[-3]/stack[-2]/stack[-1]. Reached only
- * through g_actorEventOpcodeTable, entry 56 (no direct `bl` callers
- * found anywhere else in the project).
+ * `dest` (K&R dead first param) is never read; instead uses its own target
+ * pointer from `stack[-4]`, cached in one local (unlike sibling
+ * OpSetVec3FieldViaIndirectPtr0x38, which re-reads stack[-4] fresh before
+ * each store - a real difference between these two "identical- looking"
+ * siblings, not a copy-paste oversight). Sibling to
+ * OpSetVec3FieldViaIndirectPtr0x10/0x1C/0x38 (same shape, different target
+ * offset). Writes 3 consecutive f32 fields (+0x30/+0x34/+0x38, likely a Vec3)
+ * from stack[-3]/stack[-2]/stack[-1].
  */
 void OpSetVec3FieldViaIndirectPtr0x30(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -42,28 +39,23 @@ void OpSetVec3FieldViaIndirectPtr0x30(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x190
  * @note Match: 100%
  *
- * Entry 55 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via a raw
- * table-bytes scan of the retail DOL and ground-truth disasm.
- *
- * `record` (the dispatcher's first arg) is dead here; the real
- * destination is `dst = stack[-5]`, a pointer stashed 5 slots back in
- * argSlots. `stack[-4]` is a 3-bit flags word, re-read FRESH from
- * memory for each of the 3 independent bit tests below (not cached -
- * matches this cluster's other "re-read rather than cache" siblings).
- * The same 3 floats (stack[-3]/stack[-2]/stack[-1], presumably an RGB
- * triple) are quantized to bytes (multiplied by g_colorQuantizeScale255
- * = {255,255}, alpha slot padded with the shared 0.0f constant, then
- * packed via GQR2 - real Gekko paired-single math m2c cannot decode,
- * hand-transcribed as an asm island per the kero_ps_math_asm_blocks
- * pattern already used in LevelStateUpdate.c) and conditionally stored
- * to one of 3 dst fields (+0xc/+0x4/+0x8) selected by which flag bit is
- * set; each store also updates bit 0/1/2 of dst->unk44 based on whether
- * the packed word came out zero (compared unsigned - real `cmplwi`).
- * True 100%. Needed `__attribute__((aligned(16)))` on each `in4` local
- * to reproduce retail's dynamic 8-byte stack-realignment prologue
- * (`clrlwi`/`subfic`/`stwux`) - without it MWCC emits a plain `stwu`
- * and the whole function's stack layout shifts.
+ * `record` (the dispatcher's first arg) is dead here; the real destination is
+ * `dst = stack[-5]`, a pointer stashed 5 slots back in argSlots. `stack[-4]`
+ * is a 3-bit flags word, re-read FRESH from memory for each of the 3
+ * independent bit tests below (not cached - matches this cluster's other
+ * "re-read rather than cache" siblings). The same 3 floats
+ * (stack[-3]/stack[-2]/stack[-1], presumably an RGB triple) are quantized to
+ * bytes (multiplied by g_colorQuantizeScale255 = {255,255}, alpha slot padded
+ * with the shared 0.0f constant, then packed via GQR2 - real Gekko
+ * paired-single math, hand-transcribed as an asm island per the
+ * kero_ps_math_asm_blocks pattern already used in LevelStateUpdate.c) and
+ * conditionally stored to one of 3 dst fields (+0xc/+0x4/+0x8) selected by
+ * which flag bit is set; each store also updates bit 0/1/2 of dst->unk44
+ * based on whether the packed word came out zero (compared unsigned - real
+ * `cmplwi`). `__attribute__((aligned(16)))` on each `in4` local reproduces
+ * retail's dynamic 8-byte stack-realignment prologue
+ * (`clrlwi`/`subfic`/`stwux`) - without it MWCC emits a plain `stwu` and the
+ * whole function's stack layout shifts.
  */
 void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -325,9 +317,9 @@ void OpBuildQuantizedColorEntry(ActorEventRecord *record, void *stack) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Reads g_actorManager's
- * own +0x58 field (same field as game/ForwardPoolFieldToArrayCopy.c)
- * and forwards it plus 2 argSlots values to SetActorSpawnRecordFlagBit0x8000
+ * Reads g_actorManager's own +0x58 field (same field as
+ * game/ForwardPoolFieldToArrayCopy.c) and forwards it plus 2 argSlots values
+ * to SetActorSpawnRecordFlagBit0x8000
  * (game/SetActorSpawnRecordFlagBit0x8000.c), no result stored.
  */
 void OpForwardPtrTwoValues1(ActorEventRecord *dest, void *stackRaw) {

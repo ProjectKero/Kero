@@ -29,25 +29,23 @@ s32 SetActorExtraDataByteAsTevColor0(void *actor) {
  *
  * `ctx` is a real `Actor *` (game/Actor.h). Plausible counterpart to
  * MaybeFinishHitReaction (game/FinishHitReaction.c): same extra-data
- * sub-struct, same g_actorManager->{0x44,0x48} access shape,
- * and the same fn_80134D70(g_actorManager->0x44, ctx->unk18, ctx, N)
- * dispatch (N=1 here vs Finish's N=2), suggesting a Start/Finish event
- * pair. Field offsets touched here (0x1C/0x20/0x22/0x24/0x2C) do not
- * overlap with the ones Finish touches (0x26/0x28/0x40), consistent
- * with a constructor initializing state a destructor doesn't need to
- * clear - but this pairing is a plausible hypothesis, not confirmed.
- * Real extra-data struct/field names and SetActorStateAndForward/
- * fn_80134D70's own semantics are still unconfirmed.
+ * sub-struct, same g_actorManager->{0x44,0x48} access shape, and the same
+ * fn_80134D70(g_actorManager->0x44, ctx->unk18, ctx, N) dispatch (N=1 here vs
+ * Finish's N=2), suggesting a Start/Finish event pair. Field offsets touched
+ * here (0x1C/0x20/0x22/0x24/0x2C) do not overlap with the ones Finish touches
+ * (0x26/0x28/0x40), consistent with a constructor initializing state a
+ * destructor doesn't need to clear - but this pairing is a plausible
+ * hypothesis, not confirmed. Real extra-data struct/field names and
+ * SetActorStateAndForward/fn_80134D70's own semantics are still unconfirmed.
  *
- * Sets sub->0x20 = 1, sub->0x24 = kHitReactionTimerZero (a real 0.0f
- * .sdata2 constant, .data address lbl_8029DB5C - declared as `extern
- * const f32` with a descriptive name rather than a bare non-const
- * `extern f32 lbl_8029DB5C`, which is what gives zero load-scheduling
- * change and TRUE 100%; the missing `const` is what causes MWCC to
- * reschedule the load). If `ctx->flags` bit 0x800000 is set, dispatches
- * via fn_80134D70 and stores its result into
- * sub->0x2C. Always sets sub->0x1C = kind (arg1), calls
- * SetActorStateAndForward(kind, -1, 1), then ORs bit 0x1 into sub->0x22.
+ * Sets sub->0x20 = 1, sub->0x24 = kHitReactionTimerZero (a real 0.0f .sdata2
+ * constant address lbl_8029DB5C - declared as `extern const f32` with a
+ * descriptive name rather than a bare non-const `extern f32 lbl_8029DB5C`,
+ * which avoids a load-scheduling change; the missing `const` is what causes
+ * MWCC to reschedule the load). If `ctx->flags` bit 0x800000 is set,
+ * dispatches via fn_80134D70 and stores its result into sub->0x2C. Always
+ * sets sub->0x1C = kind (arg1), calls SetActorStateAndForward(kind, -1, 1),
+ * then ORs bit 0x1 into sub->0x22.
  */
 void MaybeStartHitReaction(Actor *ctx, s32 kind) {
     void *sub = ctx->extraData;

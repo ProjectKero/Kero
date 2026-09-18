@@ -73,14 +73,12 @@ s32 MaybeSetActorTexturedBlendState(void *ctx) {
  *
  * Resets a channel matrix (arg2) to identity, clears channel slot 0 via
  * SetChannelMtx, calls fn_80131F4C(1, arg2), then sets 3 consecutive f32
- * fields (+0x30/+0x34/+0x38) to the same constant (kChannelMtxFieldZero,
- * real value 0.0f) before calling fn_80140244(arg2). Retail loads
- * kChannelMtxFieldZero into a register only ONCE, positioned right after
- * the 3 calls - a single local `val` assigned in that exact position
- * (after the calls, before the first store) reproduces retail's real
- * codegen exactly, where 3 separate M2C_FIELD-assignment reloads would
- * not. Real struct/field names and arg0/arg1 (both unused - only arg2 is
- * ever physically read, in r5) unconfirmed; no caller found yet.
+ * fields (+0x30/+0x34/+0x38) to the same constant (kChannelMtxFieldZero, real
+ * value 0.0f) before calling fn_80140244(arg2). A single local `val`,
+ * assigned once right after the 3 calls and reused for all 3 stores, matches
+ * retail's real codegen - 3 separate per-field reloads would not. Real
+ * struct/field names and arg0/arg1 (both unused - only arg2 is ever
+ * physically read, in r5) unconfirmed.
  */
 M2C_UNK Mtx44Identity(void *);                      /* extern */
 M2C_UNK SetChannelMtx(M2C_UNK, void *);             /* extern */

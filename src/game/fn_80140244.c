@@ -12,10 +12,10 @@
  * @note Size: 0x64
  * @note Match: 100%
  *
- * In-place sibling of game/MtxTranspose44.c (fn_801401E0) - the exact
- * same paired-single 4x4 transpose shuffle, just with a single `mtx`
- * argument used as both the read source and write destination instead
- * of separate `dst`/`src`. No caller found yet; real name unconfirmed.
+ * In-place sibling of game/MtxTranspose44.c (fn_801401E0) - the exact same
+ * paired-single 4x4 transpose shuffle, just with a single `mtx` argument used
+ * as both the read source and write destination instead of separate
+ * `dst`/`src`. Real name unconfirmed.
  */
 void fn_80140244(register Mtx44 mtx) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9;

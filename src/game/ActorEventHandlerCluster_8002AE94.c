@@ -131,14 +131,11 @@ void OpSetActorManagerPositionFromRotatedOffset(ActorEventRecord *record, void *
  * @note Size: 0x68
  * @note Match: 100%
  *
- * Reached only through g_actorEventOpcodeTable, entry 317 (see
- * game/ActorEventRecord.h; no direct `bl` callers found anywhere else
- * in the project). Forwards 8 argSlots values (2 int, 4 float, 2 int,
- * in that order) to fn_800CBDD4 (target not independently landed -
- * signature a working guess from this call site), then calls
- * Nop_800CBA50 (an empty stub per symbols.txt) with the returned
- * pointer and stack[-1]. Stores the returned pointer into
- * record->result.
+ * Forwards 8 argSlots values (2 int, 4 float, 2 int, in that order) to
+ * fn_800CBDD4 (target not independently landed - signature a working guess
+ * from this call site), then calls Nop_800CBA50 (an empty stub per
+ * symbols.txt) with the returned pointer and stack[-1]. Stores the returned
+ * pointer into record->result.
  */
 void OpSpawnActorExtended1(ActorEventRecord *record, void *stack) {
     extern void Nop_800CBA50(void *a, f32 b);
@@ -221,12 +218,9 @@ void OpForwardSoundParams3(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x54
  * @note Match: 100%
  *
- * Reached only through g_actorEventOpcodeTable, entry 313 (see
- * game/ActorEventRecord.h; no direct `bl` callers found anywhere else
- * in the project). Forwards 8 argSlots values (2 int, 4 float, 2 int,
- * in that order) to fn_800CBDD4 (see game/OpSpawnActorExtended1.c
- * for the same target) and stores the returned pointer into
- * record->result.
+ * Forwards 8 argSlots values (2 int, 4 float, 2 int, in that order) to
+ * fn_800CBDD4 (see game/OpSpawnActorExtended1.c for the same target) and
+ * stores the returned pointer into record->result.
  */
 void OpSpawnActorExtended2(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -258,12 +252,9 @@ void OpForwardSoundParams2(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x48
  * @note Match: 100%
  *
- * Reached only through g_actorEventOpcodeTable, entry 219 (see
- * game/ActorEventRecord.h; no direct `bl` callers found anywhere else
- * in the project). Forwards 5 argSlots values (2 int, 1 float, 2 int,
- * in that order) to fn_800CBF34 (target not independently landed - a
- * working guess from this call site) and stores the returned pointer
- * into record->result.
+ * Forwards 5 argSlots values (2 int, 1 float, 2 int, in that order) to
+ * fn_800CBF34 (target not independently landed - a working guess from this
+ * call site) and stores the returned pointer into record->result.
  */
 void OpSpawnActorWithColor2(ActorEventRecord *record, void *stack) {
     extern void *fn_800CBF34(s32 a, s32 b, f32 c, s32 d, s32 e);
@@ -635,13 +626,10 @@ void OpForwardTwoValues7(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm; target's real purpose
- * unconfirmed. Forwards 3 argSlots values (see game/ActorEventRecord.h)
- * to fn_800CC540 - same 0x800CCxxx address region as the earlier-landed
- * sound-param forwarders (game/ForwardSoundParams1-6), likely a
- * sibling of the same subsystem. Reached only through
- * g_actorEventOpcodeTable, entry 161 (no direct `bl` callers found
- * anywhere else in the project).
+ * Target's real purpose unconfirmed. Forwards 3 argSlots values (see
+ * game/ActorEventRecord.h) to fn_800CC540 - same 0x800CCxxx address region as
+ * the earlier-landed sound-param forwarders (game/ForwardSoundParams1-6),
+ * likely a sibling of the same subsystem.
  */
 void OpForwardSoundParams7(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;

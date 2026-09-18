@@ -141,11 +141,8 @@ void OpForwardFloatResult1(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Forwards 3 argSlots
- * values (2 int/pointer, 1 float) to a 3-arg target, no result
- * stored. Target not independently landed. Reached only through
- * g_actorEventOpcodeTable, entry 356 (no direct `bl` callers found
- * anywhere else in the project).
+ * Forwards 3 argSlots values (2 int/pointer, 1 float) to a 3-arg target, no
+ * result stored. Target not independently landed.
  */
 void OpForwardParams3_4(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -208,26 +205,20 @@ void OpForwardTwoValues24(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x68
  * @note Match: 100%
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). `dest` unused.
- * Looks up g_renderSlotHandleTable[stack[-2]-1] (a 1-indexed lookup table). If
- * list[0] (not a negative ARG offset - a positive read at the call's
- * own base slot) equals 2, forwards the looked-up value to
- * fn_8007D4F0. Else if list[0] equals 3, looks up a second table entry
- * at g_renderSlotHandleTable[stack[-3]-1] and forwards both values (second,
- * first) to fn_8007D40C. Either target not independently landed -
- * signatures are working guesses from this call site (the trailing
- * float param on both is a genuinely-dead extra argument - retail
- * loads *(f32 *) &stack[-1] unconditionally but its value is never otherwise
- * used).
+ * `dest` unused. Looks up g_renderSlotHandleTable[stack[-2]-1] (a 1-indexed
+ * lookup table). If list[0] (not a negative ARG offset - a positive read at
+ * the call's own base slot) equals 2, forwards the looked-up value to
+ * fn_8007D4F0. Else if list[0] equals 3, looks up a second table entry at
+ * g_renderSlotHandleTable[stack[-3]-1] and forwards both values (second,
+ * first) to fn_8007D40C. Either target not independently landed - signatures
+ * are working guesses from this call site (the trailing float param on both
+ * is a genuinely-dead extra argument - retail loads *(f32 *) &stack[-1]
+ * unconditionally but its value is never otherwise used).
  *
- * TRUE 100% (raw_bytes_match 26/26). The old register-allocation
- * tie-break (retail keeps the table-minus-4 base pointer in r6 and
- * `code` in r5, this compile picked the opposite) was fixed by NOT
- * caching `list[0]` into a named `code` local at all - reading it
- * inline at both comparisons instead. Permuter-found: the winning
- * variant simply deleted the `code` variable entirely, keeping
- * `args[0]` used directly.
+ * `list[0]` is read inline at both comparisons rather than cached into a
+ * named `code` local - caching it flips a register-allocation tie-break
+ * (retail keeps the table-minus-4 base pointer in r6 and `code` in r5;
+ * caching it here picks the opposite).
  */
 void OpForwardTableLookupByCode(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -263,15 +254,11 @@ void ForwardToFn8007D358(ActorEventRecord *record, void *stack) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
- * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
- * store its return value into dest->result - same "dest+0x10"
- * result-buffer convention as game/GetActorExtraDataField.c. Reached
- * only through g_actorEventOpcodeTable, no direct bl callers. This
- * variant's getter (fn_8007D5A8) is still unconfirmed. True 100%.
- * Graduated out of the sweep pile (sandwiched between two Thunk_
- * stubs that were left behind, split into sweep_8002D68C.c and
- * sweep_8002D6E0.c).
+ * Part of the large MaybeForwardValueToDestField0x10_N cluster sharing one
+ * exact shape: call a 1-arg getter with `stack[-1]`, store its return value
+ * into dest->result - same "dest+0x10" result-buffer convention as
+ * game/GetActorExtraDataField.c. This variant's getter (fn_8007D5A8) is still
+ * unconfirmed.
  */
 void OpForwardValueToDestField0x10_12(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -295,11 +282,8 @@ void ForwardToNop8007D640(ActorEventRecord *record, void *stack) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm; target not
- * independently landed. Forwards 3 argSlots values (see
- * game/ActorEventRecord.h) to a 3-arg target. Reached only through
- * g_actorEventOpcodeTable, entry 347 (no direct `bl` callers found
- * anywhere else in the project).
+ * Target not independently landed. Forwards 3 argSlots values (see
+ * game/ActorEventRecord.h) to a 3-arg target.
  */
 void OpForwardThreeValues2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -342,14 +326,11 @@ void OpForwardTwoValues17(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x70
  * @note Match: 100%
  *
- * Reached only through g_actorEventOpcodeTable, entry 78 (see
- * game/ActorEventRecord.h; no direct `bl` callers found anywhere else
- * in the project). Builds a Vec3 from stack[-3]/stack[-2]/stack[-1],
- * resolves a template via ResolveRelOffsetEntry(record->ownerPtr,
- * stack[-4]), and forwards stack[-6], stack[-5], the resolved
- * template, and the Vec3 to fn_80077F6C (target not independently
- * landed - signature a working guess from this call site), storing
- * the returned value into record->result.
+ * Builds a Vec3 from stack[-3]/stack[-2]/stack[-1], resolves a template via
+ * ResolveRelOffsetEntry(record->ownerPtr, stack[-4]), and forwards stack[-6],
+ * stack[-5], the resolved template, and the Vec3 to fn_80077F6C (target not
+ * independently landed - signature a working guess from this call site),
+ * storing the returned value into record->result.
  */
 void OpForwardTwoValuesOffsetAndVec3WithResult1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -403,11 +384,9 @@ void OpForwardValueToDestField0x10_4(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Forwards 3 argSlots
- * values (2 int/pointer, 1 float) to MaybeSetActorExtraDataFields0x34And0x38
- * (game/ClassifySlotHeight.c), no result stored. Reached only through
- * g_actorEventOpcodeTable, entry 361 (no direct `bl` callers found
- * anywhere else in the project).
+ * Forwards 3 argSlots values (2 int/pointer, 1 float) to
+ * MaybeSetActorExtraDataFields0x34And0x38 (game/ClassifySlotHeight.c), no
+ * result stored.
  */
 void OpForwardParams3_5(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;

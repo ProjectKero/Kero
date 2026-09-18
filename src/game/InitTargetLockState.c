@@ -13,10 +13,8 @@ extern s16 GetActorManagerTextureId(u16 a);
  * @note Size: 0x70
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches m2c's translation, modulo
- * ordering - fn_8003E6B8(ctx, 0x3C) is called before ctx->0x74 is even
- * fetched, matching the real disasm's instruction order). Clears
- * ctx->0x74's +0x1E byte, then sets its +0x1C s16 field from
+ * `fn_8003E6B8(ctx, 0x3C)` is called before `ctx->0x74` is even fetched.
+ * Clears ctx->0x74's +0x1E byte, then sets its +0x1C s16 field from
  * GetActorManagerTextureId(target->0x14) if a target was given, else to -1.
  * Returns ctx unchanged.
  */

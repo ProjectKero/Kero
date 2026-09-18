@@ -10,14 +10,8 @@ extern const f32 kScaleOne;
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm - byte-for-byte identical shape to
- * ConditionalHeapFree (game/ConditionalHeapFree.c), just at a
- * different address. 7 direct `bl` callers found (0x8000CF84,
- * 0x800716E0, 0x800716EC, 0x800716F8, 0x80071704, 0x80094514,
- * 0x80097F6C), 4 of which are consecutive calls in one not-yet-landed
- * cleanup routine alongside ConditionalHeapFree's own caller at
- * 0x80071710 - likely the same function freeing several different
- * pointers in a row.
+ * Byte-for-byte identical shape to ConditionalHeapFree
+ * (game/ConditionalHeapFree.c), just at a different address.
  */
 void MaybeConditionalHeapFree2(void *ptr) {
     if (ptr != 0) {
@@ -32,11 +26,10 @@ void MaybeConditionalHeapFree2(void *ptr) {
  *
  * Allocates and zero-initializes a real `ScaleRecord` (0x88 bytes, see
  * game/ScaleRecord.h for the full confirmed field layout and lifecycle
- * writeup), then sets its `capacity` to 0x19 (25) and its `scaleX`/
- * `scaleY` to 1.0f each. Real logic confirmed via ground-truth disasm.
- * 3 unclaimed callers found (auto_01_80070E44_text.s,
- * auto_01_800901FC_text.s, auto_01_80094F40_text.s) in addition to the
- * many already-landed `ScaleRecord *ctx->...` allocation sites project-wide
+ * writeup), then sets its `capacity` to 0x19 (25) and its `scaleX`/ `scaleY`
+ * to 1.0f each. Real logic:s, auto_01_800901FC_text.s,
+ * auto_01_80094F40_text.s) in addition to the many already-landed
+ * `ScaleRecord *ctx->...` allocation sites project-wide
  * (game/LevelStateAttractMode.c/LevelStateStrokePlay.c/ResultsState.c).
  */
 ScaleRecord *AllocScaleRecord(void) {

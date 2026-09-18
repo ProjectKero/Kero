@@ -9,15 +9,14 @@
  * @note Match: 100%
  *
  * One-time-init's `arg0`'s +0x68/+0x69/+0x6b bytes to 0 and marks +0x2
- * initialized (guarded by +0x2 itself). If `arg1`'s own +0x8 flags word
- * has bit 0x200 set, plays UI sound 0x17B, clears `arg0`'s +0x71 byte,
- * and returns 0 early. Otherwise calls fn_8009D334(arg0, 0); if the
- * result differs from `arg0`'s cached +0x68 byte, updates that byte and
- * (for result 1/2/3 only) sets `arg0`'s +0x72 s16 field to 0/5/1
- * respectively, returning 5 only for the result==1 case (else -1).
- * Real struct/field names unconfirmed; no caller found yet. `result`
- * must stay declared/initialized before `a`/`b` to match retail's
- * r30/r31 register assignment.
+ * initialized (guarded by +0x2 itself). If `arg1`'s own +0x8 flags word has
+ * bit 0x200 set, plays UI sound 0x17B, clears `arg0`'s +0x71 byte, and
+ * returns 0 early. Otherwise calls fn_8009D334(arg0, 0); if the result
+ * differs from `arg0`'s cached +0x68 byte, updates that byte and (for result
+ * 1/2/3 only) sets `arg0`'s +0x72 s16 field to 0/5/1 respectively, returning
+ * 5 only for the result==1 case (else -1). Real struct/field names
+ * unconfirmed. `result` must stay declared/initialized before `a`/`b` to
+ * match retail's r30/r31 register assignment.
  */
 s32 fn_8009ED88(void *arg0, void *arg1) {
     s32 result = -1;

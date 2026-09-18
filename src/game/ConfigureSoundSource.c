@@ -15,13 +15,12 @@ extern const f32 kConfigureSoundField18Default;
  * @note Size: 0xB4
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_8006F794_text.s).
  * Configures a sound source handle (lbl_8029C0D8+0x13CC) with a cluster of
  * still-unported setters (loop mode? pan/volume/pitch defaults from
- * kConfigureSoundField8Default..kConfigureSoundField18Default), then sets or clears flag bit 4 on
- * lbl_8029C0D8+4 depending on whether `enable` is nonzero. True 100% -
- * the +0x13CC handle field must be re-read fresh before each of the 7
- * calls (retail does), not cached in a local (same "always re-fetch" tell
+ * kConfigureSoundField8Default..kConfigureSoundField18Default), then sets or
+ * clears flag bit 4 on lbl_8029C0D8+4 depending on whether `enable` is
+ * nonzero. The +0x13CC handle field must be re-read fresh before each of the
+ * 7 calls (retail does), not cached in a local (same "always re-fetch" tell
  * as game/RenderSlotLink.c, this time on a plain integer field).
  */
 void ConfigureSoundSource(u32 enable) {

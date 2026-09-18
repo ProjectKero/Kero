@@ -17,15 +17,14 @@ extern TexturedRect lbl_80166828;
  * @note Size: 0xE4
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_800237E8_text.s).
- * Boot-splash-screen counterpart of MaybeDrawLanguageSelectMenu (game/
- * LanguageSelectMenuDraw.c) - called from game/GameBoot.c's own stage-0
+ * Boot-splash-screen counterpart of MaybeDrawLanguageSelectMenu
+ * (game/LanguageSelectMenuDraw.c) - called from game/GameBoot.c's own stage-0
  * draw branch with the same renderCtx-shaped scratch buffer (texture ID at
  * +8, confirmed identical convention). Same render-state reset sequence
  * (gradient quad, texture bind, render options, channel params, Tev setup,
  * flush) but draws exactly one quad (from lbl_80166828) instead of the
- * language-menu's animated set - the static boot-splash background image.
- * Not independently byte-diffed against retail yet.
+ * language-menu's animated set - the static boot-splash background image. Not
+ * independently byte-diffed against retail yet.
  */
 void MaybeDrawBootSplashBackground(MessageTextureCacheEntry *cache) {
     MaybeDrawFullscreenGradientQuad(0xFF, 0xFF);

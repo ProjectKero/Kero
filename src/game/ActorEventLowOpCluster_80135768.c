@@ -40,16 +40,13 @@ void OpAdd(ActorEventRecord *dest, void *stack) {
  * @note Size: 0x60
  * @note Match: 100%
  *
- * A "compound-assign through reference" stack-VM opcode: pops 2
- * argSlots values - `target` (one below top) and `rhs` (top). `target`
- * is itself a reference (same local-vs-global split as OpPushIndirect
- * in game/ActorEventLowOpCluster_80135394.c: < 0x1000 selects a local
- * argSlots index, >= 0x1000 selects an index into owner-relative
- * `field0x1C`), and this opcode XORs `rhs` INTO whatever `target`
- * refers to, in place - no result is pushed, argSlotIndex drops by 2
- * (both operands consumed). True 100% - needed each branch to
- * independently re-read `argSlots[argSlotIndex]` (not a shared cached
- * local) to match retail's own per-branch reload.
+ * A "compound-assign through reference" stack-VM opcode: pops 2 argSlots
+ * values - `target` (one below top) and `rhs` (top). `target` is itself a
+ * reference (same local-vs-global split as OpPushIndirect in
+ * game/ActorEventLowOpCluster_80135394.c: < 0x1000 selects a local argSlots
+ * index, >= 0x1000 selects an index into owner-relative `field0x1C`), and
+ * this opcode XORs `rhs` INTO whatever `target` refers to, in place - no
+ * result is pushed, argSlotIndex drops by 2 (both operands consumed).
  */
 void OpXorAssignIndirect(ActorEventRecord *dest, void *stack) {
     s32 target = dest->argSlots[dest->argSlotIndex - 1];

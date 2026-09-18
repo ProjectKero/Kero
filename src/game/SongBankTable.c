@@ -8,8 +8,7 @@
  * @note Size: 0x24
  * @note Match: 100%
  *
- * First-time decompile (cross-checked via m2c). See game/SongBank.h for
- * the full writeup.
+ * The music/song-bank table. See game/SongBank.h for the full writeup.
  */
 void SetSongBankEntry(s32 index, s32 field0, s32 field1, void *data) {
     SongBankEntry *table = g_songBankState.songTable;

@@ -6,9 +6,8 @@
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches m2c's translation exactly).
- * Returns bit 16 of ctx+0x10 if g_debugMarkerEnabled is set, else 0 -
- * the same debug/marker-enable flag gating InvokeDebugMarkerWrapper (called from
+ * Returns bit 16 of ctx+0x10 if g_debugMarkerEnabled is set, else 0 - the
+ * same debug/marker-enable flag gating InvokeDebugMarkerWrapper (called from
  * MaybeInvokeMarker, game/InvokeMarker.c). Only one direct `bl` caller:
  * 0x800CD538, inside the now-identified ForwardToMaybeGetMarkerStateBit
  * (game/ForwardVoidCallToGetMarkerStateBit.c) - a real historical

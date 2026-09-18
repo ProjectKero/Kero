@@ -7,12 +7,11 @@
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Clears bit `stack[-1] &
- * 7` of byte `stack[-1] >> 3` in dest->bitFieldArray (a real, newly
- * confirmed ActorEventRecord field - see include/game/ActorEventRecord.h),
- * then stores the resulting byte value into dest->result. Uses
- * indexed lbzx/stbx naturally (a plain runtime array index, not
- * combined with any compile-time offset, so this doesn't hit the
+ * Clears bit `stack[-1] & 7` of byte `stack[-1] >> 3` in dest->bitFieldArray
+ * (a real, newly confirmed ActorEventRecord field - see
+ * include/game/ActorEventRecord.h), then stores the resulting byte value into
+ * dest->result. Uses indexed lbzx/stbx naturally (a plain runtime array
+ * index, not combined with any compile-time offset, so this doesn't hit the
  * indexed_load_store_plateau class).
  */
 void OpClearBitFlagInRecordArray1(ActorEventRecord *dest, void *stackRaw) {

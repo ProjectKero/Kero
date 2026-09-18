@@ -30,10 +30,9 @@ extern void *lbl_8029C1B4;
  * @note Size: 0x9C
  * @note Match: 100%
  *
- * First-time decompile (cross-checked via m2c) - the real, previously
- * unidentified music/song-bank loader. See game/SongBank.h for the full
- * writeup. Sole known caller: game/GameBoot.c's boot-sequence switch,
- * case 6 (run once at boot).
+ * The music/song-bank loader. See game/SongBank.h for the full writeup. Sole
+ * known caller: game/GameBoot.c's boot-sequence switch, case 6 (run once at
+ * boot).
  */
 void LoadSongBank(void) {
     s32 size;

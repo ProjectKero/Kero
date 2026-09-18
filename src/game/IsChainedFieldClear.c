@@ -5,15 +5,12 @@
  * @note Size: 0x38
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches m2c's translation exactly:
- * `return field(ctx->8->0x68, +0x38) == 0;`, via a cntlzw/srwi bool-from-
- * zero idiom). Part of a small contiguous getter/setter cluster (see
- * game/IsChainedFieldClear.c's siblings 2/3 and the paired
+ * Implements `return field(ctx->8->0x68, +0x38) == 0;` (compiled via a
+ * cntlzw/srwi bool-from-zero idiom). Part of a small contiguous getter/setter
+ * cluster (see game/IsChainedFieldClear.c's siblings 2/3 and the paired
  * MaybeSetChainedFieldFlag/2/3); walks ctx+8 then that+0x68 to reach a
- * sub-object, returning TRUE (and TRUE if either pointer is NULL) when
- * its +0x38 flag word is all-clear. No direct bl callers found -
- * likely function-pointer-table referenced. Real struct/field names
- * unconfirmed.
+ * sub-object, returning TRUE (and TRUE if either pointer is NULL) when its
+ * +0x38 flag word is all-clear.
  */
 BOOL MaybeIsChainedFieldClear(void *ctx) {
     void *owner;
@@ -35,14 +32,12 @@ BOOL MaybeIsChainedFieldClear(void *ctx) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Part of a small contiguous getter/setter cluster (see
  * game/SetChainedFieldFlag.c's siblings 2/3 and the paired
  * MaybeIsChainedFieldClear/2/3); walks ctx+8 then that+0x68 to reach a
  * sub-object and, if found, ORs bit 0x4 into its +0x18 u16 flags field.
  * Always returns 0. No direct bl callers found - likely
- * function-pointer-table referenced. Real struct/field names
- * unconfirmed.
+ * function-pointer-table referenced.
  */
 s32 MaybeSetChainedFieldFlag(void *ctx) {
     void *owner;
@@ -64,15 +59,12 @@ s32 MaybeSetChainedFieldFlag(void *ctx) {
  * @note Size: 0x38
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches m2c's translation exactly:
- * `return field(ctx->8->0x68, +0x38) == 0;`, via a cntlzw/srwi bool-from-
- * zero idiom). Part of a small contiguous getter/setter cluster (see
- * game/IsChainedFieldClear.c's siblings 2/3 and the paired
+ * Implements `return field(ctx->8->0x68, +0x38) == 0;` (compiled via a
+ * cntlzw/srwi bool-from-zero idiom). Part of a small contiguous getter/setter
+ * cluster (see game/IsChainedFieldClear.c's siblings 2/3 and the paired
  * MaybeSetChainedFieldFlag/2/3); walks ctx+8 then that+0x68 to reach a
- * sub-object, returning TRUE (and TRUE if either pointer is NULL) when
- * its +0x38 flag word is all-clear. No direct bl callers found -
- * likely function-pointer-table referenced. Real struct/field names
- * unconfirmed.
+ * sub-object, returning TRUE (and TRUE if either pointer is NULL) when its
+ * +0x38 flag word is all-clear.
  */
 BOOL MaybeIsChainedFieldClear2(void *ctx) {
     void *owner;
@@ -94,14 +86,12 @@ BOOL MaybeIsChainedFieldClear2(void *ctx) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Part of a small contiguous getter/setter cluster (see
  * game/SetChainedFieldFlag.c's siblings 2/3 and the paired
  * MaybeIsChainedFieldClear/2/3); walks ctx+8 then that+0x68 to reach a
  * sub-object and, if found, ORs bit 0x4 into its +0x18 u16 flags field.
  * Always returns 0. No direct bl callers found - likely
- * function-pointer-table referenced. Real struct/field names
- * unconfirmed.
+ * function-pointer-table referenced.
  */
 s32 MaybeSetChainedFieldFlag2(void *ctx) {
     void *owner;
@@ -123,15 +113,12 @@ s32 MaybeSetChainedFieldFlag2(void *ctx) {
  * @note Size: 0x38
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches m2c's translation exactly:
- * `return field(ctx->8->0x68, +0x38) == 0;`, via a cntlzw/srwi bool-from-
- * zero idiom). Part of a small contiguous getter/setter cluster (see
- * game/IsChainedFieldClear.c's siblings 2/3 and the paired
+ * Implements `return field(ctx->8->0x68, +0x38) == 0;` (compiled via a
+ * cntlzw/srwi bool-from-zero idiom). Part of a small contiguous getter/setter
+ * cluster (see game/IsChainedFieldClear.c's siblings 2/3 and the paired
  * MaybeSetChainedFieldFlag/2/3); walks ctx+8 then that+0x68 to reach a
- * sub-object, returning TRUE (and TRUE if either pointer is NULL) when
- * its +0x38 flag word is all-clear. No direct bl callers found -
- * likely function-pointer-table referenced. Real struct/field names
- * unconfirmed.
+ * sub-object, returning TRUE (and TRUE if either pointer is NULL) when its
+ * +0x38 flag word is all-clear.
  */
 BOOL MaybeIsChainedFieldClear3(void *ctx) {
     void *owner;
@@ -153,14 +140,12 @@ BOOL MaybeIsChainedFieldClear3(void *ctx) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Part of a small contiguous getter/setter cluster (see
  * game/SetChainedFieldFlag.c's siblings 2/3 and the paired
  * MaybeIsChainedFieldClear/2/3); walks ctx+8 then that+0x68 to reach a
  * sub-object and, if found, ORs bit 0x4 into its +0x18 u16 flags field.
  * Always returns 0. No direct bl callers found - likely
- * function-pointer-table referenced. Real struct/field names
- * unconfirmed.
+ * function-pointer-table referenced.
  */
 s32 MaybeSetChainedFieldFlag3(void *ctx) {
     void *owner;

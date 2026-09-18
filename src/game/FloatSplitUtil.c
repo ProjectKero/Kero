@@ -5,10 +5,9 @@
  * @note Size: 0x3C
  * @note Match: 100.00%
  *
- * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_80141678_text.s).
  * Splits `x` into its truncated-toward-zero integer part (stored through
- * `intPart`) and returns the signed fractional remainder - modf's split,
- * not GLSL-style fract() (which uses floor and only returns a non-negative
+ * `intPart`) and returns the signed fractional remainder - modf's split, not
+ * GLSL-style fract() (which uses floor and only returns a non-negative
  * fraction, with no integer-part output at all); the 2 differ for negative
  * `x`. Not independently byte-diffed against retail yet.
  */
@@ -48,9 +47,8 @@ f32 MaybeSplitFloatToInt(s32 *intPart, f32 x) {
  * @note Size: 0x4C
  * @note Match: 100.00%
  *
- * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_80141678_text.s).
- * Same as MaybeSplitFloatToInt but stores the truncated integer part back
- * as a float (through `intPart`) rather than an int. Not independently
+ * Same as MaybeSplitFloatToInt but stores the truncated integer part back as
+ * a float (through `intPart`) rather than an int. Not independently
  * byte-diffed against retail yet.
  */
 f32 MaybeSplitFloatToFloat(f32 *intPart, f32 x) {
@@ -64,11 +62,10 @@ f32 MaybeSplitFloatToFloat(f32 *intPart, f32 x) {
  * @note Size: 0x40
  * @note Match: 100.00%
  *
- * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_80141678_text.s).
  * This is fmodf: `q - trunc(q)` is frac(x/y), so `y * (q - trunc(q))` is
- * exactly `x - y*trunc(x/y)`, the standard fmod identity - not a guess,
- * the algebra pins the behavior down exactly regardless of retail's own
- * symbol name for it. Not independently byte-diffed against retail yet.
+ * exactly `x - y*trunc(x/y)`, the standard fmod identity - not a guess, the
+ * algebra pins the behavior down exactly regardless of retail's own symbol
+ * name for it. Not independently byte-diffed against retail yet.
  */
 f32 Fmodf(f32 x, f32 y) {
     f32 q = x / y;
