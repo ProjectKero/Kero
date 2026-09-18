@@ -26,16 +26,14 @@ u8 GetEndingStateByte(void) {
  * @note Size: 0x7C
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches m2c's translation exactly).
- * Binds the texture ID stored 8 bytes into a nested struct at ctx+0x5EC,
- * sets up 2 Tev stages (attrs 9 and 0xD, both comp-type 3), flushes the
- * channel state, and draws a fixed quad (lbl_80173380) at depth 1. Only
- * one direct `bl` caller found (0x8000C9C0), reached from a per-substate
- * dispatch (a byte at ctx+0 compared against 8/9/... selecting between
- * several draw paths) inside an unidentified larger function - `ctx`'s
- * real type is unconfirmed, but MaybeInitEndingState (0x800A0044) sits
- * immediately before this in the binary, suggesting an ending-screen
- * context. Real struct/field names unconfirmed.
+ * Binds the texture ID stored 8 bytes into a nested struct at ctx+0x5EC, sets
+ * up 2 Tev stages (attrs 9 and 0xD, both comp-type 3), flushes the channel
+ * state, and draws a fixed quad (lbl_80173380) at depth 1. Only one direct
+ * `bl` caller found (0x8000C9C0), reached from a per-substate dispatch (a
+ * byte at ctx+0 compared against 8/9/... selecting between several draw
+ * paths) inside an unidentified larger function - `ctx`'s real type is
+ * unconfirmed, but MaybeInitEndingState (0x800A0044) sits immediately before
+ * this in the binary, suggesting an ending-screen context.
  */
 void MaybeDrawBoundTextureQuad(void *ctx) {
     void *sub = *(void **) ((u8 *) ctx + 0x5EC);

@@ -31,11 +31,9 @@ void *MaybeGetIndexedElementPtr(void *ctx, u32 index) {
  * @note Size: 0x40
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm. Destructor counterpart to
- * MaybeGetIndexedElementPtr (game/GetIndexedElementPtr.c, same struct
- * family): frees the base pointer at +0x14 if non-NULL, then frees the
- * struct itself. 26 direct `bl` callers found, scattered across many
- * unrelated address ranges - the same widely shared utility.
+ * Destructor counterpart to MaybeGetIndexedElementPtr
+ * (game/GetIndexedElementPtr.c, same struct family): frees the base pointer
+ * at +0x14 if non-NULL, then frees the struct itself.
  */
 void MaybeFreeIndexedElementArray(void *ctx) {
     void *base = *(void **) ((u8 *) ctx + 0x14);

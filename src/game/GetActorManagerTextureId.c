@@ -20,9 +20,8 @@ typedef struct {
  * @note Size: 0x1C
  * @note Match: 100%
  *
- * First-time decompile of a previously fully-unclaimed gap. Looks up
- * table entry `a+1`'s own texture id (see this file's own top comment
- * for the shared table/field identification, already established by
+ * Looks up table entry `a+1`'s own texture id (see this file's own top
+ * comment for the shared table/field identification, already established by
  * several other landed consumers of the exact same table).
  */
 s32 GetActorManagerTextureId(s32 a) {

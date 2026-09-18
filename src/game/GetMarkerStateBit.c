@@ -6,14 +6,12 @@
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches m2c's translation exactly).
- * Returns bit 16 of ctx+0x10 if g_debugMarkerEnabled is set, else 0 -
- * the same debug/marker-enable flag gating InvokeDebugMarkerWrapper (called from
+ * Returns bit 16 of ctx+0x10 if g_debugMarkerEnabled is set, else 0 - the
+ * same debug/marker-enable flag gating InvokeDebugMarkerWrapper (called from
  * MaybeInvokeMarker, game/InvokeMarker.c). Only one direct `bl` caller:
  * 0x800CD538, inside the now-identified Thunk_800CD52C
- * (game/ForwardVoidCallToGetMarkerStateBit.c) - a real historical
- * arg-count mismatch (that thunk passes zero args; see its own comment).
- * Real struct/field names unconfirmed.
+ * (game/ForwardVoidCallToGetMarkerStateBit.c) - a real historical arg-count
+ * mismatch (that thunk passes zero args; see its own comment).
  */
 s32 MaybeGetMarkerStateBit(void *ctx) {
     if (g_debugMarkerEnabled != 0) {
