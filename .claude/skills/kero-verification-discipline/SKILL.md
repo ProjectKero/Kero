@@ -146,16 +146,23 @@ it against every bullet here, not just the one you came in for.
   actually verified (`Matching` only once every function in that file is
   a real 100%).
 - [ ] Once a file's `Object(...)` line flips to `Matching`, its trailing
-  `#`-comment needs basically NOTHING - drop it entirely, or leave at
-  most a bare name if the filename doesn't already say it. Everything a
-  `Matching` line's comment might say (real name, real behavior, that
-  it's byte-exact) is trivially cross-referenceable from the `.c` file
-  itself, which already carries the real doc comment - a comment
-  restating any of that in `configure.py` is pure duplication, not new
-  information. Same for that function's `splits.txt` entry. A
-  NonMatching file's own comment is different: keep its real residual
-  explanation there, since `configure.py` may be the only place that
-  residual is recorded.
+  `#`-comment must be REMOVED ENTIRELY - no bare name either, nothing
+  (user directive, 2026-09-18). Everything a `Matching` line's comment
+  might say (real name, real behavior, that it's byte-exact) is trivially
+  cross-referenceable from the `.c` file itself, which already carries
+  the real doc comment - any trailing comment at all on a `Matching`
+  entry is pure duplication, not new information. Same for that
+  function's `splits.txt` entry.
+- [ ] **A match percentage NEVER appears in a `configure.py` comment,
+  Matching or NonMatching - that number belongs in the `.c` file's own
+  `@note Match: N%` line, nowhere else** (user directive, 2026-09-18,
+  overriding this skill's own earlier "NonMatching keeps its residual
+  explanation in configure.py" guidance - the residual EXPLANATION can
+  still live in configure.py if genuinely useful there, but never the
+  percentage itself). When writing or syncing a `configure.py` comment,
+  strip any `N% fuzzy`/`N% match`/`NN/MM mismatches`-style figure on
+  sight, whether it's stale or was just freshly re-verified - re-verifying
+  a number is not a reason to write it down twice.
 
 ## Why a Matching claim matters
 
