@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x80027694
  * @note Size: 0x78
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 174 of the 508-entry g_actorEventOpcodeTable dispatch table.
  * `delta` (`stack[-1]`) is normally added to a per-level-index tally

@@ -28,7 +28,7 @@ extern f32 lbl_8029CC04;
 /**
  * @note Address: 0x8002420C
  * @note Size: 0x1E0
- * @note Match: 90.73%
+ * @note Match: 90.73% (fuzzy)
  *
  * Phase 8: the Options-menu-reachable "change language" screen - confirmed
  * via disasm to embed ANOTHER instance of the exact same

@@ -59,7 +59,7 @@ extern f32 lbl_8029CFB4;
 /**
  * @note Address: 0x80025F50
  * @note Size: 0x640
- * @note Match: 71.66%
+ * @note Match: 71.66% (fuzzy)
  *
  * Entry 472 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via a raw

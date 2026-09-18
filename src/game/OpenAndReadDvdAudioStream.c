@@ -13,7 +13,7 @@ extern u8 lbl_802985C0[0x2180];  /* 4 StreamBuffer slots (0x860 each) - see game
 /**
  * @note Address: 0x8012E70C
  * @note Size: 0x180
- * @note Match: 95.68%
+ * @note Match: 95.68% (fuzzy)
  *
  * Opens a new DVD audio stream and reads its entire contents up front
  * into a freshly heap-allocated buffer, using one of 4 fixed

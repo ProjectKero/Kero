@@ -11,7 +11,7 @@
 /**
  * @note Address: 0x8002E66C
  * @note Size: 0x9C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Allocates a task via AllocTask(count=stack[-2], initVec=stack[-4]
  * +0x38, tick=fn_80039784, userData=(s32)fn_80039BAC, stride=0x70),

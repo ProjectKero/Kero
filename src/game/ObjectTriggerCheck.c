@@ -30,7 +30,7 @@ s32 fn_80022848(void) {
 /**
  * @note Address: 0x80022850
  * @note Size: 0x8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 s32 fn_80022850(void) {
     return 0;
@@ -39,7 +39,7 @@ s32 fn_80022850(void) {
 /**
  * @note Address: 0x80022858
  * @note Size: 0xDC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Checks whether `trigger` (arg1, a s16 id field at +0x18 must be >= 0 to
  * even run) overlaps a target object - the current level's boss/actor at

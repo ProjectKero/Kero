@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800B94C8
  * @note Size: 0xDC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-identical shape to MaybeDrawQuintupledTriStream
  * (game/QuintupledTriStream.c) at a different address - same
@@ -41,7 +41,7 @@ void *MaybeDrawQuintupledTriStream2(GXVtxFmt vtxfmt, s32 count, u8 *data) {
 /**
  * @note Address: 0x800B95A4
  * @note Size: 0xC4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-identical shape to MaybeDrawQuadrupledTriStream
  * (game/QuadrupledTriStream.c) at a different address - same
@@ -75,7 +75,7 @@ void *MaybeDrawQuadrupledTriStream2(GXVtxFmt vtxfmt, s32 count, u8 *data) {
 /**
  * @note Address: 0x800B9668
  * @note Size: 0x15C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Draws a GX_TRIANGLES stream from packed 6-byte records (POS/NRM/
  * CLR0, all GX_INDEX16), each field written 3 times per record.
@@ -106,7 +106,7 @@ void *DrawUnrolledTripledSmallTriStream2(GXVtxFmt vtxfmt, s32 count, u8 *data) {
 /**
  * @note Address: 0x800B97C4
  * @note Size: 0x114
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Draws a GX_TRIANGLES stream from packed 6-byte records (POS/NRM/
  * CLR0, all GX_INDEX16), each field written twice per record. Despite

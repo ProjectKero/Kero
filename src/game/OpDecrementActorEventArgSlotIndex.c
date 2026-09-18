@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x80135B1C
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Decrements dest->argSlotIndex by 1. Confirmed via the separate, smaller
  * 56-entry code<0x100 dispatch table at 0x8025EDD8 (index 28, NOT

@@ -18,7 +18,7 @@ extern const f32 kNegFltMax; /* -FLT_MAX - AABB max-init constant */
 /**
  * @note Address: 0x800A8390
  * @note Size: 0xAD4
- * @note Match: 47.33%
+ * @note Match: 47.33% (fuzzy)
  *
  * Real setup/precompute pass for the render-slot weight-blend struct
  * (`arg1`) game/DrawWeightBlendedColorAttributes.c later draws from - shares that function's

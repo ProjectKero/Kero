@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8013567C
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * ORs the 0x80 bit into dest->flags1. Confirmed via the separate, smaller
  * 56-entry code<0x100 dispatch table at 0x8025EDD8 (index 46, NOT

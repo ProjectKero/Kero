@@ -28,7 +28,7 @@ extern const f32 kHalfPi; /* .sdata float constant, real value PI/2 - same share
 /**
  * @note Address: 0x80142A94
  * @note Size: 0x178
- * @note Match: 88.4%
+ * @note Match: 88.4% (fuzzy)
  *
  * Spherical linear interpolation (SLERP) between two quaternions `fromQuat`
  * and `toQuat` (real 4-component `{x,y,z,w}` layout confirmed both from this

@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8002E8B0
  * @note Size: 0x4C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Walks a singly-linked list starting at `stack[-3]`'s own `+8` field
  * (next-pointer at each node's own `+4`), looking for the

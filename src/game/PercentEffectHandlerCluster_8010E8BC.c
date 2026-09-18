@@ -6,7 +6,7 @@
 /**
  * @file
  * @note Address: 0x8010E8BC (13 functions, each 0x104 bytes, through 0x8010F5F0)
- * @note Match: 79.97%
+ * @note Match: 79.97% (fuzzy)
  *
  * 13 near-identical event handlers (0x8010E8BC-0x8010F5F0, each exactly
  * 0x104 bytes), immediately following game/AdjustClampedFieldFromEvent.c

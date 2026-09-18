@@ -13,7 +13,7 @@
 /**
  * @note Address: 0x800B1C58
  * @note Size: 0x130
- * @note Match: 96.05%
+ * @note Match: 96.05% (fuzzy)
  *
  * The shared pool-node release hook: registered via
  * game/InitActorManager.c's `SetPoolNodeReleaseHook((s32) PoolNodeReleaseHook)`,

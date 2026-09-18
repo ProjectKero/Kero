@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800B90B0
  * @note Size: 0x104
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-identical shape to DrawQuintupledQuadStream
  * (game/QuintupledQuadStream.c) at a different address - same

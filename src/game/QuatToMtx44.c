@@ -10,7 +10,7 @@ extern f32 lbl_8029C898; /* .sbss float, always runtime-zero - the matrix's own
 /**
  * @note Address: 0x8014323C
  * @note Size: 0x104
- * @note Match: 65.06%
+ * @note Match: 65.06% (fuzzy)
  *
  * Converts a unit quaternion `quat` (`{x,y,z,w}`, same layout QuatSlerp
  * reads/writes) into a 4x4 pure-rotation matrix `dst`, using the standard

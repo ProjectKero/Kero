@@ -16,7 +16,7 @@ extern void *lbl_8029C190;
 /**
  * @note Address: 0x800BC59C
  * @note Size: 0x7C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Installs the `+0x2A`/`+0x2C`/`+0x30` fields of a pad-trigger/popup
  * record (see ReleasePadTriggerPopupRecord below for the teardown
@@ -48,7 +48,7 @@ void InitPadTriggerPopupRecord(void *node, void *callback, s32 a, s32 b) {
 /**
  * @note Address: 0x800BC618
  * @note Size: 0xB8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Releases a pad-trigger/popup-handle record (see game/fn_800BC168.c's own
  * top comment for the shared record layout) - real signature/purpose

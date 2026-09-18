@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800B8E68
  * @note Size: 0xC4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * GX_TRIANGLES sibling of the block E small-record family
  * (game/SextupledQuadStream.c and friends): only 3 u16 fields per 6-byte
