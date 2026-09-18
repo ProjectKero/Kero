@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
-#include "game/fn_800BB0F4.h"
+#include "game/AllocWidgetRecord.h"
 #include "game/sweep_800BA7E8.h"
 
 /**
@@ -172,7 +172,7 @@ void OpPushImmediate32(ActorEventRecord *dest, void *stack) {
  * The low table's own sibling of
  * game/ActorInitValueHandlers.c's OpInitOwnerHandleAndForwardResolvedOffset
  * (identical lazy owner-handle-allocation block: owner+0x4D8 slot,
- * owner+0x52C-indexed owner+0x4EC lookup forwarded to fn_800BB0F4,
+ * owner+0x52C-indexed owner+0x4EC lookup forwarded to AllocWidgetRecord,
  * owner+0x4E8 callback), but sourcing its resolved-offset index from
  * this record's OWN stack top (argSlots[argSlotIndex], popped at the
  * end) instead of an external `list[-1]`, and CLEARING slotObj's own
@@ -186,7 +186,7 @@ void OpInitOwnerHandleClearFlagAndForwardResolvedOffset(ActorEventRecord *dest, 
     if (*slot == 0) {
         u16 idx = *(u16 *) (owner + 0x52C);
         u16 *entry = (u16 *) (owner + 0x4EC + idx * 8);
-        u32 result = (u32) fn_800BB0F4(entry[0], entry[1], entry[2], entry[3]);
+        u32 result = (u32) AllocWidgetRecord(entry[0], entry[1], entry[2], entry[3]);
 
         *slot = result;
         if (result != 0) {

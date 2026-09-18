@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/FreeRecordHeapBuffers.h"
+#include "game/AllocWidgetRecord.h"
 
 /**
  * @note Address: 0x8006F690
@@ -42,7 +43,6 @@
  */
 M2C_UNK fn_800BAF1C(void *, f32, f32);              /* extern */
 M2C_UNK fn_800BAF78(void *, M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-void *fn_800BB0F4(s32, s32, s32, s32);              /* extern */
 s32 fn_8006F5A4(void *, s32);                       /* extern */
 extern void *lbl_8029C0D8;
 extern const f32 kFloatHalf;
@@ -57,7 +57,7 @@ void fn_8006F690(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         FreeRecordHeapBuffers(M2C_FIELD(temp_r31, void **, 0xC));
         M2C_FIELD(temp_r31, void **, 0xC) = NULL;
     }
-    M2C_FIELD(temp_r31, void **, 0xC) = fn_800BB0F4(arg0, arg1, arg2, arg3);
+    M2C_FIELD(temp_r31, void **, 0xC) = AllocWidgetRecord(arg0, arg1, arg2, arg3);
     f1 = kFloatHalf;
     f2 = f1;
     M2C_FIELD(M2C_FIELD(temp_r31, void **, 0xC), u16 *, 0x20) =

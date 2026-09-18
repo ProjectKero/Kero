@@ -9,7 +9,7 @@
 #include "game/AllocAndInitHeapRecordBlock.h"
 #include "game/fn_800AD458.h"
 #include "game/LoadDvdAssetEntry.h"
-#include "game/fn_800BB0F4.h"
+#include "game/AllocWidgetRecord.h"
 #include "game/fn_800BAF34.h"
 #include "game/MaybeAllocViewportState.h"
 #include "game/sweep/fn_800BEC50.h"
@@ -77,7 +77,7 @@ extern u8 lbl_80167B98[0x80]; /* real .data object, size 0x80, real role/layout 
  * stashing the raw loaded buffer into `state->unk50`
  * (`dvdAssetList`, same role as SaveSlotSelectState.dvdAssetList).
  *
- * Allocates the shared hint/message widget via `fn_800BB0F4(0x20, 0xE0,
+ * Allocates the shared hint/message widget via `AllocWidgetRecord(0x20, 0xE0,
  * 0x14, 8)` into `state->unk10`, and if that succeeds, sets up several
  * of its own fields (a masked `+0x20` flag, `+0x1C`/`+0x1D` bytes,
  * `+0x38` word) via the SAME literal shape `DrawSaveScreenTextCrawl.c`'s own
@@ -168,7 +168,7 @@ void MaybeInitSaveScreenState(void) {
         *(void **) ((u8 *) state + 0x50) = buffer;
         SetSyncDvdRead();
 
-        *(void **) ((u8 *) state + 0x10) = (void *) fn_800BB0F4(0x20, 0xE0, 0x14, 8);
+        *(void **) ((u8 *) state + 0x10) = (void *) AllocWidgetRecord(0x20, 0xE0, 0x14, 8);
         if (*(void **) ((u8 *) state + 0x10) != NULL) {
             *(u16 *) (*(u8 **) ((u8 *) state + 0x10) + 0x20) &= ~0x2000;
             *(u16 *) (*(u8 **) ((u8 *) state + 0x10) + 0x20) |= 0x8400;

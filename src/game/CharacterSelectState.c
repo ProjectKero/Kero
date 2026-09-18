@@ -28,6 +28,7 @@
 #include "game/game.h"
 #include "game/MaybeSetSlotOption.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
+#include "game/AllocWidgetRecord.h"
 #include "game/GameHeap.h"
 #include "game/RenderPipelineState.h"
 #include "game/AmbientSoundChannel.h"
@@ -145,7 +146,6 @@ s32 MaybeCharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32
     return -1;
 }
 
-extern void *fn_800BB0F4(s32 a, s32 b, s32 c, s32 d); /* real return type - see game/fn_8006F690.c's own identical local extern; include/game/fn_800BB0F4.h's shared header instead types it s32, a separate-compilation historical mismatch this project already tolerates rather than reconciling */
 /* see game/DrawableQuadSetters.c's own real definition */
 /* see game/sweep/sweep_800BA768.c - return type unconfirmed (M2C_UNK there), used here as void */
 /* real 3-arg signature confirmed via this call site only - no other known caller yet */
@@ -169,7 +169,7 @@ extern s16 lbl_8029C070; /* see game/LogoState.c's own declaration - "pending st
  *
  * On phase 0's own first tick (state->unk2==0, reset by any phase change
  * into here) it one-time-allocates a UI widget (state->widget,
- * fn_800BB0F4), configures it via the same +0x1C/+0x1D/+0x20/+0x38 fields
+ * AllocWidgetRecord), configures it via the same +0x1C/+0x1D/+0x20/+0x38 fields
  * game/DrawableQuadSetters.c/game/fn_8006F690.c's own identical widgets use,
  * fetches the current language via GetLanguage and stores index 0's own
  * per-language value (lbl_8016977C[lang][0]) into it via
@@ -241,7 +241,7 @@ extern s16 lbl_8029C070; /* see game/LogoState.c's own declaration - "pending st
  */
 s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt) {
     if (state->unk2 == 0) {
-        state->widget = fn_800BB0F4(0x4A, 0x13C, 0xE, 5);
+        state->widget = AllocWidgetRecord(0x4A, 0x13C, 0xE, 5);
         if (state->widget != NULL) {
             *(u16 *) ((u8 *) state->widget + 0x20) &= ~0x2000;
             *(u16 *) ((u8 *) state->widget + 0x20) |= 0x8C20;

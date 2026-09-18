@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/MTRandom.h"
-#include "game/fn_800BB0F4.h"
+#include "game/AllocWidgetRecord.h"
 #include "game/sweep_800BA7E8.h"
 
 
@@ -67,7 +67,7 @@ void SetResultToSmallRandom(ActorEventRecord *dest, void *stack) {
  * Lazily allocates/registers something on record->ownerPtr (owner):
  * if owner's own +0x4D8 field is 0, looks up a 4x-u16 entry at
  * owner+0x4EC+owner's own u16 +0x52C * 8, forwards its 4 fields to
- * fn_800BB0F4, and stores the result at owner+0x4D8; if that result is
+ * AllocWidgetRecord, and stores the result at owner+0x4D8; if that result is
  * non-zero and owner's own function pointer at +0x4E8 is non-NULL,
  * calls it with the new value. Owner's own +0x4D4 is then always set
  * to 1. Finally, if owner+0x4D8 is non-zero: sets record->flags1's
@@ -79,7 +79,7 @@ void SetResultToSmallRandom(ActorEventRecord *dest, void *stack) {
  * same translation unit and hence get to skip the +4 that every
  * cross-TU caller of ResolveRelOffsetEntry itself applies), and
  * calls fn_800BA7E8(*slot, resolved, 0) - `*slot` (the same owner+0x4D8
- * object fn_800BB0F4 registered), NOT the resolved offset pointer, is
+ * object AllocWidgetRecord registered), NOT the resolved offset pointer, is
  * the real arg0; `resolved` is arg1 (cast u32); arg2 is a literal 0.
  * Reached only through g_actorEventOpcodeTable, entry 0 (no direct
  * `bl` callers found anywhere else in the project).
@@ -92,7 +92,7 @@ void OpInitOwnerHandleAndForwardResolvedOffset(ActorEventRecord *record, void *s
     if (*slot == 0) {
         u16 idx = *(u16 *) (owner + 0x52C);
         u16 *entry = (u16 *) (owner + 0x4EC + idx * 8);
-        u32 result = (u32) fn_800BB0F4(entry[0], entry[1], entry[2], entry[3]);
+        u32 result = (u32) AllocWidgetRecord(entry[0], entry[1], entry[2], entry[3]);
 
         *slot = result;
         if (result != 0) {

@@ -7,7 +7,7 @@
 #include "game/PlayUISound.h"
 #include "game/HermiteBasis.h"
 #include "game/SinCosPoly.h"
-#include "game/fn_800BB0F4.h"
+#include "game/AllocWidgetRecord.h"
 #include "game/ToggleRecordFlagAndTeardown.h"
 #include "game/sweep/fn_800BA768.h"
 #include "game/fn_800BAF34.h"
@@ -36,7 +36,7 @@ extern PlanetNameRow lbl_8016977C[6]; /* 6 language rows, see that file's own wr
  * dispatches through) - was fn_800451D4. Confirmed real 2 jobs:
  *
  * 1) ONE-TIME PHASE-ENTRY SETUP (state->phaseEntered == 0): opens a list-
- *    cursor widget (fn_800BB0F4(0x40, 0x140, 0xe, 5)) and looks up +
+ *    cursor widget (AllocWidgetRecord(0x40, 0x140, 0xe, 5)) and looks up +
  *    stores this world's own localized name/description via
  *    GetLanguage() -> lbl_8016977C[language][currentWorldIndex] ->
  *    MaybeStoreDualSlotValue(cursorWidget, name) - the exact "pick a
@@ -139,7 +139,7 @@ extern PlanetNameRow lbl_8016977C[6]; /* 6 language rows, see that file's own wr
  */
 s32 MaybeUpdateCourseSelectSelection(CourseSelectState *state, PadSlot *pad, f32 dt) {
     if (state->phaseEntered == 0) {
-        void *widget = (void *) fn_800BB0F4(0x40, 0x140, 0xe, 5);
+        void *widget = (void *) AllocWidgetRecord(0x40, 0x140, 0xe, 5);
         state->cursorWidget = widget;
 
         if (widget != NULL) {

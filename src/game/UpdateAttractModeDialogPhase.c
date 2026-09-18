@@ -10,13 +10,13 @@
 #include "game/sweep_800BC148.h"
 #include "game/fn_800BAF1C.h"
 #include "game/fn_800BAF28.h"
+#include "game/AllocWidgetRecord.h"
 
 /* GetLanguage's real signature (s32 unused) - game/GetLanguage.h -
  * takes one parameter it's confirmed (True 100%) to ignore entirely,
  * always returning g_gameSettings.language. This call site's own
  * compiled bytes call it with zero C-visible arguments; kept local. */
 extern s32 GetLanguage(void);
-extern void *fn_800BB0F4(s32 a, s32 b, s32 c, s32 d); /* real return type - see game/CharacterSelectState.c's own identical local extern; include/game/fn_800BB0F4.h's shared header instead types it s32, a separate-compilation historical mismatch this project already tolerates rather than reconciling */
 /* real signature confirmed via game/DrawableQuadSetters.c's own definition */
 /* real signature confirmed via game/DrawableQuadSetters.c's own definition */
 /* Real ground-truth disasm at this file's own call site shows NO explicit
@@ -45,7 +45,7 @@ extern f32 lbl_8029E9FC;
  * matching game/UpdateAttractModeRetryPhase.c's own dead-2nd/3rd-arg shape).
  *
  * On the first call for this sub-state (`ctx->2 == 0`): allocates a UI
- * widget via `fn_800BB0F4(0, 0, 0x1E, 4)` (stored at `ctx->704`),
+ * widget via `AllocWidgetRecord(0, 0, 0x1E, 4)` (stored at `ctx->704`),
  * positions/sizes it (`fn_800BAF1C`/`fn_800BAF28`), registers it via
  * `MaybeStoreDualSlotValue` (passed `&lbl_8014C830` reinterpreted as the
  * raw `u32` "value" argument, not dereferenced - a real pointer-as-value
@@ -104,7 +104,7 @@ s32 UpdateAttractModeDialogPhase(void *ctx_, PadSlot *pad, f32 dt) {
     s32 language = GetLanguage();
 
     if (ctx[2] == 0) {
-        *(void **) (ctx + 0x704) = fn_800BB0F4(0, 0, 0x1E, 4);
+        *(void **) (ctx + 0x704) = AllocWidgetRecord(0, 0, 0x1E, 4);
         fn_800BAF1C(*(f32 **) (ctx + 0x704), lbl_8029E9F8, lbl_8029E9FC);
         fn_800BAF28(*(s16 **) (ctx + 0x704), 0x140, 0x140);
         MaybeStoreDualSlotValue(*(void **) (ctx + 0x704), (u32) lbl_8014C830);

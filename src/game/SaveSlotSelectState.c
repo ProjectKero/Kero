@@ -22,7 +22,7 @@
 #include "game/FreeRecordHeapBuffers.h"
 #include "game/MaybeSetBgmVolume.h"
 #include "game/MaybeSetSeVolume.h"
-#include "game/fn_800BB0F4.h"
+#include "game/AllocWidgetRecord.h"
 #include "game/fn_800BAF34.h"
 #include "game/CardWorkerThread.h"
 #include "game/fn_800BB260.h"
@@ -168,7 +168,7 @@ static void fn_8009DA84(void *tableEntry, void *ctx) {
  * almost certainly the trailing per-sub-asset MessageTextureCacheEntry[]
  * run fn_8009DA84 populates plus further decoded-texture scratch space not
  * named this pass), resets the actor manager and font atlases, opens a
- * fn_800BB0F4-allocated UI widget/"record" (real 4-arg `(6, 0xE0, 0x14, 8)`
+ * AllocWidgetRecord-allocated UI widget/"record" (real 4-arg `(6, 0xE0, 0x14, 8)`
  * shape, same allocator CharacterSelectState.widget uses) and configures it
  * via fn_800BAF34 (real 3-arg `(widget, 0xA, 0x16)` shape - m2c badly
  * over-guessed a 6-arg call here, picking up 3 unrelated leftover live
@@ -240,7 +240,7 @@ void MaybeInitSaveSlotSelectState(void) {
         fn_8009DA84(&lbl_8029BC68, ctx);
         SetSyncDvdRead();
 
-        ctx->widget = (void *) fn_800BB0F4(6, 0xE0, 0x14, 8);
+        ctx->widget = (void *) AllocWidgetRecord(6, 0xE0, 0x14, 8);
         if (ctx->widget != NULL) {
             /* Real disasm re-reads `ctx->widget` (+0x10) fresh from memory
              * before EACH of these field writes/the fn_800BAF34 call,

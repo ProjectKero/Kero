@@ -86,7 +86,7 @@ typedef struct SaveSlotSelectState {
                     * (wraps at 0x780, same wrap value as HubItem.scrollPhase);
                     * drives the scrolling background tile grid below via a
                     * rotate-based offset, not a plain modulo. */
-    void *widget; /* +0x10 - an fn_800BB0F4-allocated UI widget/"record"
+    void *widget; /* +0x10 - an AllocWidgetRecord-allocated UI widget/"record"
                     * handle (same allocator/class as CharacterSelectState.
                     * widget), used for the shared hint/message-box text via
                     * fn_800BA768 + MaybeStoreDualSlotValue whenever
