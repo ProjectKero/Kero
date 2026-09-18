@@ -73,17 +73,34 @@ extern f32 lbl_8029BFFC[2];
  * length now) and meaningfully shrinking MaybeClearChannelFlagAndReset-
  * Float0x48 (29->26) and MaybeClearChannelBitField0x18/
  * MaybeSetChannelBitField0x18 (27->16 each, length gap 4 bytes closed).
- * Remaining diffs on all of these are a register-allocation tie-break
+ * Remaining diffs on all of these were a register-allocation tie-break
  * (which physical register holds `base` vs the reused
  * load/compare/store scratch value) - the real `addi` now appears, just
  * on a different register/immediate pairing than retail (`addi r3,r5,
  * 0x70` here vs retail's `addi r3,r3,0x8`); tried a decomp-permuter run
  * (~3000 iterations, real GC/2.7 flags) from this improved base without
- * finding anything below the new score - not chased further this pass.
- * OpSetChannelFourFloatField0xF0's much larger 256-vs-700-byte gap is a
- * separate, still-uninvestigated structural issue, not the same class
- * as the 4-byte gap above; the indexed `else` branch (not affected by
- * any of this) still matches retail exactly on every variant.
+ * finding anything below the new score at the time.
+ *
+ * FURTHER IMPROVED (2026-09, fresh pass): re-reading the FIRST pair
+ * pointer directly from `stack[-3]+0x68` (instead of through the
+ * function-top `base` local) and, on the bitfield pair siblings, indexing
+ * the reassigned `pair` pointer directly (`pair[0]`/`pair[1]`) rather
+ * than routing each through a named `target` scratch, reproduces
+ * retail's register roles for the FIRST TWO "channels" sub-blocks
+ * exactly: MaybeClearChannelBitField0x18/MaybeSetChannelBitField0x18
+ * 16->9 each; MaybeClearChannelFlagAndResetFloat0x48 separately improved
+ * 26->19 via a different lever (see its own comment - the
+ * `kActorEventFloatZero` constant needed to be block-scoped per branch,
+ * not hoisted to function-top). All 3 now have a real, MUCH smaller
+ * residual confined to the 3rd/4th sub-block only (after the
+ * `pair = pair + 8` increment) - see MaybeSetChannelBitField0x18's own
+ * comment for the exact remaining register-allocation gap, every manual
+ * lever tried against it this pass, and a fresh ~40min genetic-permuter
+ * run's plateau. OpSetChannelFourFloatField0xF0's much larger
+ * 256-vs-700-byte gap is a separate, still-uninvestigated structural
+ * issue, not the same class as the 4-byte gap above; the indexed `else`
+ * branch (not affected by any of this) still matches retail exactly on
+ * every variant.
  */
 typedef struct {
     void *primary;
@@ -533,23 +550,34 @@ void OpSetChannelFloatField0x4C(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80027BE4
  * @note Size: 0xB8
+ * @note Match: 97.65% (IMPROVED 2026-09, 26->19 real diffs: `kActorEventFloatZero`
+ * was hoisted into one function-top local, forcing MWCC to load it
+ * unconditionally before the branch; retail loads it lazily, once per
+ * branch, right before first use. Declaring a separate `zero` local
+ * block-scoped to each branch - and in the `else` arm, scoped inside the
+ * `if (target != NULL)` body rather than before it - reproduces both the
+ * placement and the load-per-branch count exactly)
  *
  * Same "channels" family (see this file's top comment). Sibling of
  * MaybeClearChannelBitField0x18 below, but the mask is a fixed 0x4 (not
  * stack[-1]) and it also resets the target's own `+0x48` float to 0.0f.
- * NOT byte-matched, same known gap as OpSetChannelFloatField0x58/etc.
- * above (missing the 2nd pair's real runtime `addi r3, r3, 8` - MWCC
- * folds it into flat immediate offsets here too).
+ * Length now matches exactly; remaining residual is the same
+ * register-allocation tie-break documented on MaybeClearChannelBitField0x18/
+ * MaybeSetChannelBitField0x18 below (which physical register holds the
+ * `pair+8`-incremented pointer vs. the reused target-scratch value in the
+ * 3rd/4th sub-block) - tried the same direct-`stack[-3]`/direct-pair[N]-
+ * indexing fix that closed 7 more bytes on the sibling bitfield functions
+ * here too; it regressed this function (26->29) instead, so not applied.
  */
 void MaybeClearChannelFlagAndResetFloat0x48(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     u8 *base = (u8 *) stack[-3];
     s32 index = stack[-2];
-    f32 zero = kActorEventFloatZero;
     void *target;
 
     if (index == -1) {
         void **pair = (void **) (base + 0x68);
+        f32 zero = kActorEventFloatZero;
 
         target = pair[0];
         if (target != NULL) {
@@ -574,8 +602,11 @@ void MaybeClearChannelFlagAndResetFloat0x48(ActorEventRecord *dest, void *stackR
         }
     } else {
         void **channels = (void **) (base + 0x68);
+
         target = channels[index];
         if (target != NULL) {
+            f32 zero = kActorEventFloatZero;
+
             *(u16 *) ((u8 *) target + 0x18) &= ~4;
             *(f32 *) ((u8 *) target + 0x48) = zero;
         }
@@ -585,12 +616,37 @@ void MaybeClearChannelFlagAndResetFloat0x48(ActorEventRecord *dest, void *stackR
 /**
  * @note Address: 0x80027C9C
  * @note Size: 0xB0
+ * @note Match: 98.80% (IMPROVED 2026-09, 16->9 real diffs: computing the
+ * first pair pointer directly from `stack[-3]` instead of through the
+ * cached `base` local, and indexing the reassigned `pair` pointer
+ * directly (`pair[0]`/`pair[1]`) instead of routing each through a named
+ * `target` scratch variable, reproduces retail's register roles for the
+ * first two "channels" sub-blocks exactly)
  *
  * Same "channels" family (see this file's top comment). Bit-mask
  * variant targeting the `+0x18` u16 field instead of a plain float
  * store: ANDs `~stack[-1]` into each selected channel's `+0x18` u16
- * field (clears the bits set in `stack[-1]`). NOT byte-matched, same
- * known gap as the float-field siblings above.
+ * field (clears the bits set in `stack[-1]`). Remaining residual (9
+ * diffs) is confined to the 3rd/4th sub-block (after `pair = pair + 8`):
+ * retail reuses ONE register for the incremented pointer across both
+ * remaining loads (`addi r3,r3,0x8` then `lwz r4,0x68(r3)`/
+ * `lwz r4,0x6c(r3)`), while MWCC here always materializes the
+ * incremented pointer into a fresh register AND separately re-derives
+ * the first load's address from the pre-increment base (`addi r6,r5,0x70`
+ * / `lwz r5,0x70(r5)`) - a real register-allocation tie-break, not a
+ * missing/wrong statement. Tried (2026-09, this pass): a 2-iteration
+ * `for` loop over the pair pairs (wrong shape - MWCC emitted a real
+ * `mtctr`/`bdnz` loop, 36 diffs); a `static inline` OR-helper called at
+ * all 5 sites (5-call-site inlining diverged further, 36 diffs); mutating
+ * `base` itself in place instead of a separate `pair` local (lost the
+ * `addi` again via constant-folding on the 3rd/4th block, 36 diffs);
+ * re-deriving the 2nd pair from `stack[-3]+0x70` directly instead of
+ * `pair+8` (10 diffs, worse than the 9 landed here); a `ChannelPair`
+ * struct-typed pointer instead of `void**` (27 diffs, much worse). See
+ * MaybeSetChannelBitField0x18 below (identical shape/residual) for a
+ * ~40min genetic decomp-permuter pass run against this same class of
+ * gap - plateaued at score 65 with no further real improvement, not
+ * independently re-run here.
  */
 void MaybeClearChannelBitField0x18(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -599,7 +655,7 @@ void MaybeClearChannelBitField0x18(ActorEventRecord *dest, void *stackRaw) {
     void *target;
 
     if (index == -1) {
-        void **pair = (void **) (base + 0x68);
+        void **pair = (void **) ((u8 *) stack[-3] + 0x68);
 
         target = pair[0];
         if (target != NULL) {
@@ -610,13 +666,11 @@ void MaybeClearChannelBitField0x18(ActorEventRecord *dest, void *stackRaw) {
             *(u16 *) ((u8 *) target + 0x18) &= ~stack[-1];
         }
         pair = (void **) ((u8 *) pair + 8);
-        target = pair[0];
-        if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x18) &= ~stack[-1];
+        if (pair[0] != NULL) {
+            *(u16 *) ((u8 *) pair[0] + 0x18) &= ~stack[-1];
         }
-        target = pair[1];
-        if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x18) &= ~stack[-1];
+        if (pair[1] != NULL) {
+            *(u16 *) ((u8 *) pair[1] + 0x18) &= ~stack[-1];
         }
     } else {
         void **channels = (void **) (base + 0x68);
@@ -630,6 +684,20 @@ void MaybeClearChannelBitField0x18(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80027D4C
  * @note Size: 0xB0
+ * @note Match: 98.80% (IMPROVED 2026-09, 16->9 real diffs - see
+ * MaybeClearChannelBitField0x18 above for the fix and full residual
+ * writeup, identical shape/gap on this `or`-instead-of-`andc` sibling).
+ * Also ran a bounded genetic decomp-permuter pass from the
+ * pre-improvement (16-diff) baseline (`-j 18 --stall-timeout 460`, ~40
+ * real wall-clock minutes, several thousand iterations across many
+ * generations): plateaued at score 65 (its own instruction-similarity
+ * metric, not a byte count) and never found anything better; its best
+ * candidates were semantically-empty perturbations (`pair + 8` computed
+ * via `void**` element arithmetic - which would actually be WRONG,
+ * `+8*sizeof(void*)` instead of `+8` bytes - and a no-op `index += 0;`),
+ * confirming this specific register-allocation tie-break is not
+ * reachable by statement-reordering/perturbation alone from this
+ * baseline.
  *
  * Bit-set variant (sibling of MaybeClearChannelBitField0x18, `or`
  * instead of `andc`): ORs `stack[-1]` into each selected channel's
@@ -642,7 +710,7 @@ void MaybeSetChannelBitField0x18(ActorEventRecord *dest, void *stackRaw) {
     void *target;
 
     if (index == -1) {
-        void **pair = (void **) (base + 0x68);
+        void **pair = (void **) ((u8 *) stack[-3] + 0x68);
 
         target = pair[0];
         if (target != NULL) {
@@ -653,13 +721,11 @@ void MaybeSetChannelBitField0x18(ActorEventRecord *dest, void *stackRaw) {
             *(u16 *) ((u8 *) target + 0x18) |= stack[-1];
         }
         pair = (void **) ((u8 *) pair + 8);
-        target = pair[0];
-        if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x18) |= stack[-1];
+        if (pair[0] != NULL) {
+            *(u16 *) ((u8 *) pair[0] + 0x18) |= stack[-1];
         }
-        target = pair[1];
-        if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x18) |= stack[-1];
+        if (pair[1] != NULL) {
+            *(u16 *) ((u8 *) pair[1] + 0x18) |= stack[-1];
         }
     } else {
         void **channels = (void **) (base + 0x68);
