@@ -31,42 +31,42 @@ extern Vec lbl_80166450[3]; /* real identity axis/basis table, see game/ActorEve
  * results reinterpreted via `*(f32 *) &dest->result`, matching the
  * shared-scratch-slot convention documented in game/ActorEventRecord.h).
  */
-void MaybeForwardFloatDiv(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardFloatDiv(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     *(f32 *) &dest->result = *(f32 *) &stack[-2] / *(f32 *) &stack[-1];
 }
 
-void MaybeForwardFloatMul(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardFloatMul(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     *(f32 *) &dest->result = *(f32 *) &stack[-2] * *(f32 *) &stack[-1];
 }
 
-void MaybeForwardIntDiv(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardIntDiv(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = stack[-2] / stack[-1];
 }
 
-void MaybeForwardIntMul(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardIntMul(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = stack[-2] * stack[-1];
 }
 
-void MaybeForwardFloatSub(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardFloatSub(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     *(f32 *) &dest->result = *(f32 *) &stack[-2] - *(f32 *) &stack[-1];
 }
 
-void MaybeForwardFloatAdd(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardFloatAdd(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     *(f32 *) &dest->result = *(f32 *) &stack[-2] + *(f32 *) &stack[-1];
 }
 
-void MaybeForwardIntSub(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardIntSub(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = stack[-2] - stack[-1];
 }
 
-void MaybeForwardIntAdd(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardIntAdd(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = stack[-2] + stack[-1];
 }
@@ -192,7 +192,7 @@ void OpForwardGlobalTwoValues1(ActorEventRecord *dest, void *stackRaw) {
  * independently landed). The first parameter (`unused`) is genuinely
  * dead - retail never touches r3, only reads r4 directly.
  */
-void MaybeForwardActorPoolValue(ActorEventRecord *unused, void *arg1) {
+void OpForwardActorPoolValue(ActorEventRecord *unused, void *arg1) {
     fn_800ABF8C(g_actorManager, *(s32 *) ((u8 *) arg1 - 4));
 }
 
@@ -238,7 +238,7 @@ void OpScaleActorField0x160IntoField0x164(ActorEventRecord *record, void *stack)
  * computes its projection aspect ratio (+0x164/+0x160, scaled by the
  * shared kPi/lbl_8029CFC0 constants) into dest->result.
  */
-void MaybeForwardAspectRatio(ActorEventRecord *dest, void *stack) {
+void OpForwardAspectRatio(ActorEventRecord *dest, void *stack) {
     extern const f32 kPi;
     extern f32 lbl_8029CFC0;
 
@@ -277,7 +277,7 @@ void OpForwardActorVecAndFloatToField0x300Group(ActorEventRecord *record, void *
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: both `record`/`stack` are genuinely unused
  * (classic dead-K&R-argument shape, cf. game/ForwardGlobalTwoValues1.c's
- * MaybeForwardActorPoolValue). Forwards g_actorManager's own +0xC actor
+ * OpForwardActorPoolValue). Forwards g_actorManager's own +0xC actor
  * pointer (twice) plus that actor+0x304 and a fixed table entry
  * (lbl_80166450+0xC) to fn_8012CEC0 - same 4-arg call shape used in
  * game/OpSpawnActorFromDirectionVector.c's alloc path.

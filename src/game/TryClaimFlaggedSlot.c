@@ -10,7 +10,7 @@
  * 0xA (claimed); otherwise returns -1 (already claimed). No direct `bl`
  * callers found anywhere in the binary - likely referenced only through
  * a function-pointer table, same pattern seen elsewhere in this project
- * (e.g. MaybeForwardActorPoolValue). Real struct/caller context
+ * (e.g. OpForwardActorPoolValue). Real struct/caller context
  * unconfirmed.
  */
 s32 MaybeTryClaimFlaggedSlot(void *ctx) {

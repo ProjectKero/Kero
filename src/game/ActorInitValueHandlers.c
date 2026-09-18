@@ -238,11 +238,11 @@ extern void OpForwardActorInitValue6(ActorEventRecord *record, void *stack);
 extern void OpForwardActorInitValue7(ActorEventRecord *record, void *stack);
 extern void OpForwardActorInitValue8(ActorEventRecord *record, void *stack);
 extern void OpForwardActorInitValue9(ActorEventRecord *record, void *stack);
-extern void MaybeForwardActorPoolValue(ActorEventRecord *record, void *stack);
+extern void OpForwardActorPoolValue(ActorEventRecord *record, void *stack);
 extern void OpForwardAllocActor(ActorEventRecord *record, void *stack);
 extern void MaybeForwardArraySlotField0x94(ActorEventRecord *record, void *stack);
 extern void ForwardArraySlotField0x9C(ActorEventRecord *record, void *stack);
-extern void MaybeForwardAspectRatio(ActorEventRecord *record, void *stack);
+extern void OpForwardAspectRatio(ActorEventRecord *record, void *stack);
 extern void MaybeForwardClearActorFlag0xC0Field0x16(ActorEventRecord *record, void *stack);
 extern void MaybeForwardConditionalCall1(ActorEventRecord *record, void *stack);
 extern void MaybeForwardConditionalCall2(ActorEventRecord *record, void *stack);
@@ -259,20 +259,20 @@ extern void OpForwardExtraDataField0x8(ActorEventRecord *record, void *stack);
 extern void MaybeForwardExtraDataFloatField0x2C(ActorEventRecord *record, void *stack);
 extern void MaybeForwardExtraDataSetFlags0x6(ActorEventRecord *record, void *stack);
 extern void MaybeForwardExtraDataStateByte0x7A(ActorEventRecord *record, void *stack);
-extern void MaybeForwardFloatAdd(ActorEventRecord *record, void *stack);
-extern void MaybeForwardFloatDiv(ActorEventRecord *record, void *stack);
-extern void MaybeForwardFloatMul(ActorEventRecord *record, void *stack);
+extern void OpForwardFloatAdd(ActorEventRecord *record, void *stack);
+extern void OpForwardFloatDiv(ActorEventRecord *record, void *stack);
+extern void OpForwardFloatMul(ActorEventRecord *record, void *stack);
 extern void MaybeForwardFloatResult1(ActorEventRecord *record, void *stack);
-extern void MaybeForwardFloatSub(ActorEventRecord *record, void *stack);
+extern void OpForwardFloatSub(ActorEventRecord *record, void *stack);
 extern void MaybeForwardFloatToIntCast(ActorEventRecord *record, void *stack);
 extern void SetResultToGameStateIndex(ActorEventRecord *record, void *stack);
 extern void MaybeForwardGlobalThreeValues2(ActorEventRecord *record, void *stack);
-extern void MaybeForwardIntAdd(ActorEventRecord *record, void *stack);
-extern void MaybeForwardIntDiv(ActorEventRecord *record, void *stack);
+extern void OpForwardIntAdd(ActorEventRecord *record, void *stack);
+extern void OpForwardIntDiv(ActorEventRecord *record, void *stack);
 extern void MaybeForwardIntEvent5(ActorEventRecord *record, void *stack);
 extern void MaybeForwardIntEvent6(ActorEventRecord *record, void *stack);
-extern void MaybeForwardIntMul(ActorEventRecord *record, void *stack);
-extern void MaybeForwardIntSub(ActorEventRecord *record, void *stack);
+extern void OpForwardIntMul(ActorEventRecord *record, void *stack);
+extern void OpForwardIntSub(ActorEventRecord *record, void *stack);
 extern void MaybeForwardIntThreeFloats2(ActorEventRecord *record, void *stack);
 extern void MaybeForwardIntThreeFloats3(ActorEventRecord *record, void *stack);
 extern void MaybeForwardIntThreeFloats4(ActorEventRecord *record, void *stack);
@@ -603,14 +603,14 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     MaybeSetVec3FieldViaIndirectPtr0x10, /* 59 */
     MaybeSetVec3FieldViaIndirectPtr0x1C, /* 60 */
     MaybeForwardSpawnActorFromPool, /* 61 */
-    MaybeForwardIntAdd, /* 62 */
-    MaybeForwardIntSub, /* 63 */
-    MaybeForwardFloatAdd, /* 64 */
-    MaybeForwardFloatSub, /* 65 */
-    MaybeForwardIntMul, /* 66 */
-    MaybeForwardIntDiv, /* 67 */
-    MaybeForwardFloatMul, /* 68 */
-    MaybeForwardFloatDiv, /* 69 */
+    OpForwardIntAdd, /* 62 */
+    OpForwardIntSub, /* 63 */
+    OpForwardFloatAdd, /* 64 */
+    OpForwardFloatSub, /* 65 */
+    OpForwardIntMul, /* 66 */
+    OpForwardIntDiv, /* 67 */
+    OpForwardFloatMul, /* 68 */
+    OpForwardFloatDiv, /* 69 */
     MaybeSetSlotScaleFromIndex, /* 70 */
     MaybeForwardFloatToIntCast, /* 71 */
     MaybeAllocRenderSlotEntry, /* 72 */
@@ -724,9 +724,9 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardActorPairWithBuiltVec3, /* 180 */
     OpForwardActorPair, /* 181 */
     OpForwardActorVecAndFloatToField0x300Group, /* 182 */
-    MaybeForwardAspectRatio, /* 183 */
+    OpForwardAspectRatio, /* 183 */
     OpScaleActorField0x160IntoField0x164, /* 184 */
-    MaybeForwardActorPoolValue, /* 185 */
+    OpForwardActorPoolValue, /* 185 */
     OpForwardGlobalTwoValues1, /* 186 */
     OpForwardActorTwoScaledFloatsOneFloat1, /* 187 */
     OpClearActorExtraDataFlagBit0x40000000, /* 188 */

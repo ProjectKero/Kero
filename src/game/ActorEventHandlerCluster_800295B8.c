@@ -220,7 +220,7 @@ void OpOrActorExtraDataFlagBits(ActorEventRecord *record, void *stack) {
  * field game/AllocExtraBuffer.c manages) and writes its first word
  * into `dest->result`, or 0 if the extra-data pointer is NULL. Part of
  * the same 0x800296E8-0x800298B8 function cluster as
- * MaybeForwardActorPoolValue's own dispatch table (see
+ * OpForwardActorPoolValue's own dispatch table (see
  * game/ForwardActorPoolValue.c). Reached through
  * g_actorEventOpcodeTable (see game/ActorEventRecord.h) - `dest`/`stack`
  * are the real record/argSlots pair, not independent pointers. TRUE 100%
