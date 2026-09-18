@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x80029138
  * @note Size: 0x1C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Field name unconfirmed. Event-forwarder shape, but with owner/list roles
  * swapped versus the usual convention - list-8 is the actor, list-4 is the
@@ -28,7 +28,7 @@ void OpForwardExtraDataClearFlags0x6(ActorEventRecord *owner, void *stack) {
 /**
  * @note Address: 0x80029154
  * @note Size: 0x1C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Field name unconfirmed. Sibling of OpForwardExtraDataClearFlags0x6
  * immediately above it in retail - same shape (list-8 actor, list-4 mask),
@@ -46,7 +46,7 @@ void OpForwardExtraDataSetFlags0x6(ActorEventRecord *owner, void *stack) {
 /**
  * @note Address: 0x80029170
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real first arg (r3) is dead. Writes the s32 at `end`-4, truncated to a
  * byte, into `*(void**)(end-8)`'s own +0x74 field's own +5 byte. Same +0x74
@@ -61,7 +61,7 @@ void OpSetActorSubStateByte0x5(ActorEventRecord *unused, void *endRaw) {
 /**
  * @note Address: 0x80029184
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-identical shape to OpSetActorSubStateByte0x5
  * (game/SetActorSubStateByte0x5.c), offset +4 instead (also a dead first

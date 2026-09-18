@@ -6,7 +6,7 @@ extern const f32 lbl_8029FD90;
 /**
  * @note Address: 0x8012D284
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Resets a 3x3 float block at +0xC..+0x2C to identity (1.0 on the diagonal at
  * +0xC/+0x1C/+0x2C, 0.0 elsewhere) - likely an orientation or basis-matrix

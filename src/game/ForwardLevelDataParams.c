@@ -12,7 +12,7 @@
 /**
  * @note Address: 0x80025E70
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * First of a cohesive trio (see OpForwardLevelDataParams2/1 below,
  * retail-contiguous) forwarding argSlots values plus g_levelData into
@@ -29,7 +29,7 @@ void OpForwardLevelDataParams3(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80025EB0
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of OpForwardLevelDataParams3 above (retail-contiguous,
  * immediately following it): 0-arg variant, forwards only g_levelData
@@ -43,7 +43,7 @@ void OpForwardLevelDataParams2(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80025EE4
  * @note Size: 0x6C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of OpForwardLevelDataParams3/2 above (retail-contiguous,
  * last of the trio): forwards argSlots values plus g_levelData into

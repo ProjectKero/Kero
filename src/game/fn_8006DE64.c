@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8006DE64
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Zeroes the first 4 bytes of arg0, then sets its +0x1 and +0x2 bytes
  * to -1 (0xFF).

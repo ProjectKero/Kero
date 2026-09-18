@@ -8,7 +8,7 @@ extern void *lbl_8029C5D8; /* real shape unconfirmed - base of a 0x404-byte-stri
 /**
  * @note Address: 0x80109248
  * @note Size: 0x88
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Gated by g_debugMarkerEnabled (returns 0 immediately if clear). Walks a
  * chain of per-voice records (lbl_8029C5D8, 0x404-byte stride, indexed by the

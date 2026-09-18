@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8009ED88
  * @note Size: 0xE4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * One-time-init's `arg0`'s +0x68/+0x69/+0x6b bytes to 0 and marks +0x2
  * initialized (guarded by +0x2 itself). If `arg1`'s own +0x8 flags word has

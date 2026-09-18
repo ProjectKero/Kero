@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x8006DE18
  * @note Size: 0x4C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Appends one entry to the timed-event log at `ctx` (see
  * game/TimedEventLog3C.h): `ctx->counter` indexes 3 parallel arrays

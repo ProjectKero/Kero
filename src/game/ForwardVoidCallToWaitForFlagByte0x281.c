@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8011E210
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Transparent void(void) forwarder to MaybeWaitForFlagByte0x281
  * (game/WaitForFlagByte0x281.c).
@@ -18,7 +18,7 @@ void ForwardToMaybeWaitForFlagByte0x281(void) {
 /**
  * @note Address: 0x8011E230
  * @note Size: 0x4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Retail-contiguous sibling of ForwardToMaybeWaitForFlagByte0x281 above: a real no-op
  * stub.
@@ -29,7 +29,7 @@ void Nop_8011E230(void) {
 /**
  * @note Address: 0x8011E234
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * The inert `(a && a) && a` check (always true, dead `if` body) was a red
  * herring perturbation, found, that gets MWCC's register allocator to load
@@ -58,7 +58,7 @@ void MaybeCacheTwoWordsFromCtx(void *ctx) {
 /**
  * @note Address: 0x8011E248
  * @note Size: 0x8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Clears lbl_8029C6A4, the DSP command-stream "extra-offset-mode"
  * flag documented in dsp/BuildDspCommandBuffer.c (which reads that

@@ -9,7 +9,7 @@ extern f32 lbl_8029EF68;
 /**
  * @note Address: 0x800C5A2C
  * @note Size: 0x48
- * @note Match: 91.39%
+ * @note Match: 91.39% (fuzzy)
  *
  * The "fade DOWN" mirror of FadeUpPicwickOverlay below (found while ground-truth-
  * disassembling that function's own callers, e.g. game/UpdatePicwickScreenFrame.c's
@@ -44,7 +44,7 @@ void FadeDownPicwickOverlay(void *dst, f32 value) {
 /**
  * @note Address: 0x800C5A74
  * @note Size: 0x48
- * @note Match: 91.39%
+ * @note Match: 91.39% (fuzzy)
  *
  * Advances a float accumulator at `dst+0x0` by `value` (clamped to a max
  * of lbl_8029EF68), then re-derives a scaled byte at `dst+0x4` from the

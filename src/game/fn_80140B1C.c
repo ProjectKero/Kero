@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x80140B1C
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Paired-single (Gekko SIMD) lerp: `dest[i] = a[i] + t * (b[i] - a[i])`
  * for i=0..2 (a real Vec3, not 4 floats - the `+0x8` loads/stores use

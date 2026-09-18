@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x80037138
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Walks a linked list starting at `actor->0x74`, whose "next" pointer for
  * each node lives at `node->0x74`, terminated by a NULL at `node->0x1C`, and

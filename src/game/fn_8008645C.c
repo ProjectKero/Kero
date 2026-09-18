@@ -8,7 +8,7 @@ extern s32 lbl_8029C120;       /* running count of entries pushed into lbl_80264
 /**
  * @note Address: 0x8008645C
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Pushes arg0 onto the end of lbl_80264148's pool and bumps its count
  * (lbl_8029C120). Retail-contiguous with fn_80086384 above and

@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8011E0D4
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * The first argument (r3) is a real argument at the call site but
  * never read here; forwards the second argument (r4) to fn_8011E530.

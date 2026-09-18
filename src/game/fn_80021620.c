@@ -25,7 +25,7 @@ extern f32 lbl_8029CB1C; /* 0.9f */
 /**
  * @note Address: 0x80021620
  * @note Size: 0x3F8
- * @note Match: 66.37%
+ * @note Match: 66.37% (fuzzy)
  *
  * Called from game/UpdateCorridorGroundNormalMovementState.c as
  * `fn_80021620(arg0, arg1, *(u16 *) (obj + 0x114))`. `obj->0x110` owns the

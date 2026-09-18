@@ -44,7 +44,7 @@ static inline void CopyBlob0x48(void *dst, void *src) {
 /**
  * @note Address: 0x800AD458
  * @note Size: 0x284
- * @note Match: 95.77%
+ * @note Match: 95.77% (fuzzy)
  *
  * Confirmed caller: MaybeInitPicwickState (game/PicwickState.c), passing
  * `(actorManager, g_stateAssetTable + 4, 0, 0)` - so `arg2`/`arg3` are both

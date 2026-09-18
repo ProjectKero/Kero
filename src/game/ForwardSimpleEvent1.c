@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x800A5F44
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to fn_800A5F68 (real 8-arg signature - see game/fn_800A5F68.h),
  * passing `eventId` twice: once in its normal position and again as the 8th

@@ -25,7 +25,7 @@ extern f32 lbl_8029ED40; /* -FLT_MAX - "no floor found yet" sentinel */
 /**
  * @note Address: 0x800AFFB4
  * @note Size: 0x3D0
- * @note Match: 66.75%
+ * @note Match: 66.75% (fuzzy)
  *
  * Real confirmed signature: only `out` is read - the incoming `x` (r4) is
  * overwritten with `g_actorManager` before ever being read, confirmed via

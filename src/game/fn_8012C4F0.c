@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x8012C4F0
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Unconditionally adds `context` into each of `record`'s own
  * variable-size sub-entries' `+0xE` u16 field (a texture-page/glyph-

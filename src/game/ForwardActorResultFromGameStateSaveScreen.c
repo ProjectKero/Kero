@@ -12,7 +12,7 @@ extern s32 MaybeTestFlagBit1(u32 value);
 /**
  * @note Address: 0x8009DB04
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Confirmed caller is OpSetActorResultFromGameStateThunk
  * (game/SetActorResultFromGameStateThunk.c), invoked for
@@ -28,7 +28,7 @@ s32 ForwardToMaybeTestFlagBit1ForGameStateSaveScreen(void) {
 /**
  * @note Address: 0x8009DB2C
  * @note Size: 0x84
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-identical shape to game/ConfigureSoundSource.c's
  * ConfigureSoundSource (same 5-call SetSoundSourceField.../

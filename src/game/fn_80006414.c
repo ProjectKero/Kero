@@ -15,7 +15,7 @@ typedef struct { u32 a, b, c; } WordTriple;
 /**
  * @note Address: 0x80006414
  * @note Size: 0x1B8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Swaps in a new actor object (`newChannel`) for the active player's own
  * actor object (`PlayerRecord.field0x24` - see that field's own comment

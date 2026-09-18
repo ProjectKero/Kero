@@ -6,7 +6,7 @@ extern u8 lbl_8028CDC0[0x5E0]; /* 0xBC-stride "channel" record array, shared wit
 /**
  * @note Address: 0x80115710
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Clears `lbl_8028CDC0[(u8)channelIdx]`'s own `+0x50` byte to 0 -
  * dsp/BuildDspCommandBuffer.c reads that same field with `== 1` checks

@@ -30,7 +30,7 @@ extern u8 lbl_8029C5A9; /* real role unconfirmed - added into `c>>8` to compute 
 /**
  * @note Address: 0x801087D0
  * @note Size: 0x150
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Links/relinks `a`'s own embedded ListNode `kind` (0, 1, or 2) into
  * the bucket-32 head-set indexed by `((c>>8) + lbl_8029C5A9) & 0x1F`.

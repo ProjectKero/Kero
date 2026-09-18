@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x800CBC24
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Target of game/ForwardTwoValues35.c's OpForwardTwoValues35 -
  * forwards both incoming argSlot values unchanged into

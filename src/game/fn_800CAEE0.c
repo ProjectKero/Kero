@@ -12,7 +12,7 @@
 /**
  * @note Address: 0x800CAEE0
  * @note Size: 0xCC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Ground/ledge-probe search helper, same family as game/fn_800C98EC.c.
  * Computes `delta = *ptB - *ptA` once, then walks `candidate`'s own

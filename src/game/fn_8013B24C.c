@@ -14,7 +14,7 @@ extern const f32 lbl_8029FEEC;
 /**
  * @note Address: 0x8013B24C
  * @note Size: 0x1C4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * The `TrackedObj` constructor (game/TrackedObj.h), stored into
  * `ActorManager.trackedObj` by game/InitActorManager.c (`fn_8013B24C(6,

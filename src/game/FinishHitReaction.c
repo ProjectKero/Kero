@@ -8,7 +8,7 @@ extern const f32 kHitReactionField0x28Zero;
 /**
  * @note Address: 0x8004D908
  * @note Size: 0x94
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `ctx` is a real `Actor *` (game/Actor.h) - confirmed by its own
  * caller (game/UpdateHitReactionMovementState.c) independently reading
@@ -47,7 +47,7 @@ void MaybeFinishHitReaction(Actor *ctx) {
 /**
  * @note Address: 0x8004D99C
  * @note Size: 0xC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reads a u16 from the actor's own extra-data buffer at +0x20. Reached
  * only through g_actorEventOpcodeTable via

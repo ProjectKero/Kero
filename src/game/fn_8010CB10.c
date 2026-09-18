@@ -19,7 +19,7 @@ extern s32 lbl_8029C62C; /* real role unconfirmed - caches the category's own se
 /**
  * @note Address: 0x8010CB10
  * @note Size: 0x8C
- * @note Match: 69.14%
+ * @note Match: 69.14% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. Confirmed
  * real caller of game/CompareU16Field4A.c's own comparator (that

@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x80108F00
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Returns fn_8010CE38's +0x4 byte field if the call returns non-NULL, else 0.
  * This file sits in the "dolphin/si_samplingrate" lib block (GC/1.2.5n) for

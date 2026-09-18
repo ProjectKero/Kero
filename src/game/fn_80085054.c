@@ -10,7 +10,7 @@ extern u8 lbl_80169560[]; /* 2-byte-stride lookup table, real size/shape unconfi
 /**
  * @note Address: 0x80085054
  * @note Size: 0x7C
- * @note Match: 76%
+ * @note Match: 76% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. Sorts
  * `g_levelTransitionParams`'s own +0x4 array (element count at +0x2,

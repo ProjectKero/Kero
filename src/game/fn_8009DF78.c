@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x8009DF78
  * @note Size: 0xC4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * First-time-init of arg0's own +0x2 guard byte (calls
  * SubmitCardUnmountJob(0) if +0x6C is set), then a config-driven +0x6C flag

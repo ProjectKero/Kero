@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x800272E4
  * @note Size: 0x1C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Field name unconfirmed (bit meanings not known). Event-forwarder shape
  * (owner, list) - ORs the low 16 bits of the event value into

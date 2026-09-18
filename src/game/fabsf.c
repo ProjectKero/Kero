@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x800CB3F4
  * @note Size: 0x8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Standalone (non-inlined) `fabsf`. Called from a box/point distance-check
  * routine (game/FindNearestOctreeNode.c, a recursive octree nearest-node search)

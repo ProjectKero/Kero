@@ -5,7 +5,7 @@ extern u8 lbl_802641C0[0x18];
 /**
  * @note Address: 0x800869F8
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Resets lbl_802641C0's own bytes: +0x1 first, then the 5 contiguous s32
  * words spanning +0x4..+0x18 (the rest of the struct), then +0x0 last -

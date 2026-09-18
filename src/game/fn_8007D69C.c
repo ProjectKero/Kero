@@ -7,7 +7,7 @@ extern u8 lbl_80263F10[0x238]; /* real 0x38-byte-stride record array, see game/D
 /**
  * @note Address: 0x8007D69C
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Clears the first 0x232 bytes of the shared lbl_80263F10 record array. Real
  * signature already confirmed via game/ActorEventHandlerCluster_8002D488.c's

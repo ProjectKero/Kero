@@ -15,7 +15,7 @@ typedef struct Word2Pair {
 /**
  * @note Address: 0x800AA430
  * @note Size: 0x50
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * One of 8 real per-record-shape deserializer handlers reachable only
  * through game/sweep_data/sweep_data_8024B138.c's own `lbl_8024F9C0`
@@ -41,7 +41,7 @@ void *fn_800AA430(void *dest, void *src) {
 /**
  * @note Address: 0x800AA480
  * @note Size: 0x54
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of fn_800AA430 (see that function's own comment for the shared
  * dispatch-table context). Copies
@@ -68,7 +68,7 @@ void *fn_800AA480(void *dest, void *src) {
 /**
  * @note Address: 0x800AA4D4
  * @note Size: 0x54
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of fn_800AA430 (see that function's own comment for the shared
  * dispatch-table context). Copies
@@ -96,7 +96,7 @@ void *fn_800AA4D4(void *dest, void *src) {
 /**
  * @note Address: 0x800AA528
  * @note Size: 0x54
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of fn_800AA430 (see that function's own comment for the shared
  * dispatch-table context). Copies
@@ -125,7 +125,7 @@ void *fn_800AA528(void *dest, void *src) {
 /**
  * @note Address: 0x800AA57C
  * @note Size: 0x48
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of fn_800AA430 (see that function's own comment for the shared
  * dispatch-table context). Copies
@@ -152,7 +152,7 @@ void *fn_800AA57C(void *dest, void *src) {
 /**
  * @note Address: 0x800AA5C4
  * @note Size: 0x4C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of fn_800AA430 (see that function's own comment for the shared
  * dispatch-table context). Copies
@@ -181,7 +181,7 @@ void *fn_800AA5C4(void *dest, void *src) {
 /**
  * @note Address: 0x800AA610
  * @note Size: 0x4C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of fn_800AA430 (see that function's own comment for the shared
  * dispatch-table context). Copies
@@ -211,7 +211,7 @@ void *fn_800AA610(void *dest, void *src) {
 /**
  * @note Address: 0x800AA65C
  * @note Size: 0x4C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of fn_800AA430 (see that function's own comment for the shared
  * dispatch-table context). Copies

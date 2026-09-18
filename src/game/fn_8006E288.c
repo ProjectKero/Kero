@@ -8,7 +8,7 @@ extern u8 lbl_80263DA8[0x10];
 /**
  * @note Address: 0x8006E288
  * @note Size: 0x5C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Returns 0 while g_gameStateIndex == GAME_STATE_ATTRACT_MODE, else 0x7fff if
  * lbl_80263DA8's own +0x2 byte is 0, else the clamped (to +/-0x7fff) absolute
@@ -43,7 +43,7 @@ s32 fn_8006E288(s32 arg) {
 /**
  * @note Address: 0x8006E2E4
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Clears lbl_80263DA8[0]. Real signature has an s32 argument (see
  * game/ResetConfigStateByte2.h) even though this body never reads it.

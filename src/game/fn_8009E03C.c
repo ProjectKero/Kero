@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8009E03C
  * @note Size: 0x88
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * If `arg1`'s own +0x8 flags word has either of bits 0x200/0x100 set,
  * clears `arg0`'s +0x72 s16 field, sets its +0x71 byte to 2, and

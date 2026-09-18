@@ -17,7 +17,7 @@ typedef s32 (*RecordValidateFn)(void *record, s32 op, s32 flags);
 /**
  * @note Address: 0x800BC168
  * @note Size: 0x2E8
- * @note Match: 91.18%
+ * @note Match: 91.18% (fuzzy)
  *
  * Per-record update step for the "pad-trigger"/popup-handle record array
  * reachable via the shared manager blob at lbl_8029C190 (see

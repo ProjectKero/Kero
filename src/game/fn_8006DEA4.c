@@ -20,7 +20,7 @@ extern TexturedRect lbl_8016C348[3];
 /**
  * @note Address: 0x8006DEA4
  * @note Size: 0x328
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Called once per frame from LevelStateUpdate.c/LevelStateUpdateStrokePlay.c/
  * LevelStateUpdateAttractMode.c's own shared draw-path tail, right after

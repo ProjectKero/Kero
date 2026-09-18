@@ -16,7 +16,7 @@ extern u8 lbl_8027DBB0[0x214]; /* +0x210 is the real record count byte,
 /**
  * @note Address: 0x8011320C
  * @note Size: 0x15C
- * @note Match: 89.3%
+ * @note Match: 89.3% (fuzzy)
  *
  * No caller found project-wide (its own known call site, 0x80114ca8, is
  * itself inside a still-unclaimed function) - signature and behavior

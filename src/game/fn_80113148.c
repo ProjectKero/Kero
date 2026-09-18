@@ -18,7 +18,7 @@ extern void *lbl_8029C664; /* a sorted-by-+0x8-key singly-linked list of
 /**
  * @note Address: 0x80113148
  * @note Size: 0xC4
- * @note Match: 86.94%
+ * @note Match: 86.94% (fuzzy)
  *
  * Debug-only (returns -1 immediately unless g_debugMarkerEnabled is set,
  * same gate as game/DebugMarker.c/game/fn_80109248.c/etc). If `arg0`

@@ -19,7 +19,7 @@ extern f32 lbl_8029ED40; /* running-tracker init sentinel (f28/f30 roles) */
 /**
  * @note Address: 0x800B0384
  * @note Size: 0x504
- * @note Match: 55.86%
+ * @note Match: 55.86% (fuzzy)
  *
  * Ground/ceiling classification search - part of the same cluster as
  * game/fn_800B6FE0.c/game/TestVerticalProbeVsCollisionNode.c. Walks BOTH

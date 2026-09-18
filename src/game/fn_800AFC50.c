@@ -20,7 +20,7 @@ extern f32 lbl_8029ED3C; /* 8400.0f - per-edge outside tolerance for the point-i
 /**
  * @note Address: 0x800AFC50
  * @note Size: 0x364
- * @note Match: 34% (NonMatching first pass - see include/game/fn_800AFC50.h's
+ * @note Match: 34% (fuzzy) (NonMatching first pass - see include/game/fn_800AFC50.h's
  * own comment for the real signature/output-field derivation)
  *
  * A single-node "is this world point over one of `node`'s own mesh faces,

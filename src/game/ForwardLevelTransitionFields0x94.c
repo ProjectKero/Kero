@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x80027620
  * @note Size: 0x1C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Field names unconfirmed (same offsets NewGameSetup.c writes directly:
  * entry[1] into +0x95, entry[2] into +0x94). Event-forwarder shape (owner,

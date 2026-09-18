@@ -16,7 +16,7 @@ extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - see game/ValidateSave
 /**
  * @note Address: 0x8009E0C4
  * @note Size: 0x224
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler - real caller:
  * MaybeUpdateSaveScreenState (game/MaybeUpdateSaveScreenState.c), entry 9 of its own

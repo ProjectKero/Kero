@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x800101E4
  * @note Size: 0x54
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Frees `obj`'s own `+0x5E4` and `+0x5E8` pointer fields (each only if
  * non-NULL) via GameHeapFree, then clears both to NULL.

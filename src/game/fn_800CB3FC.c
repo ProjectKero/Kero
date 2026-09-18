@@ -125,7 +125,7 @@ static f32 *GetVertexPos(u8 *vertexTable, u8 idx) {
 /**
  * @note Address: 0x800CB3FC
  * @note Size: 0x354
- * @note Match: 80.29%
+ * @note Match: 80.29% (fuzzy)
  *
  * Real leaf point-vs-node test that game/FindNearestOctreeNode.c tail-
  * defers to whenever its own octree walk reaches a leaf `OctreeNode`

@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x80041C40
  * @note Size: 0x48
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reads arg0+0x8's own 2 sibling fields (+0x68/+0x6C), summing each
  * one's own +0x38 s32 field. Returns 1 if arg0+0x8 is NULL or the
@@ -36,7 +36,7 @@ s32 fn_80041C40(void *arg0) {
 /**
  * @note Address: 0x80041C88
  * @note Size: 0x4C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reads arg0+0x8's own 2 sibling fields (+0x68 and +0x6C) and sets bit 0x4 of
  * each one's own +0x18 u16 field when non-NULL. Real struct/field names

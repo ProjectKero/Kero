@@ -12,7 +12,7 @@ extern const f32 kDegToRadAngle0x80;
 /**
  * @note Address: 0x80058320
  * @note Size: 0xA0
- * @note Match: 69.7%
+ * @note Match: 69.7% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap, called by
  * game/ForwardSpawnEffectParams.c's own OpForwardSpawnEffectParams.

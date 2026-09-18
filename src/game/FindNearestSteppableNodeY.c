@@ -23,7 +23,7 @@ static f32 PsAbs(register f32 x) {
 /**
  * @note Address: 0x800B504C
  * @note Size: 0x21C
- * @note Match: 88.5%
+ * @note Match: 88.5% (fuzzy)
  *
  * Adjacent to the previously-unclaimed 33-function cluster. Queries
  * game/QueryCollisionTreeRange.c's octree AABB range search around `pos` (a `radius`-

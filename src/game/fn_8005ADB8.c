@@ -10,7 +10,7 @@ extern TimedEventLog3C lbl_80263B28; /* real backing storage: game/DolphinRuntim
 /**
  * @note Address: 0x8005ADB8
  * @note Size: 0x3C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Resets this cluster's own timed-event log (zeroes all 0xD4 real bytes
  * of lbl_80263B64), then calls fn_8006DE64(&lbl_80263B28).

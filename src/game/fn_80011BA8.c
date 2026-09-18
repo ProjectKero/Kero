@@ -37,7 +37,7 @@ extern f32 lbl_8029CAF0; /* 0.25f */
 /**
  * @note Address: 0x80011BA8
  * @note Size: 0x228
- * @note Match: 85.12%
+ * @note Match: 85.12% (fuzzy)
  *
  * Real signature derived from its own richest caller
  * (game/UpdateHoleCompletionMovementState.c) - see include/game/fn_80011BA8.h's own comment.

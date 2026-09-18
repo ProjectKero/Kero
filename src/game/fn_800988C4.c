@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800988C4
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A one-shot FIFO queue in `a`'s own `+0x8622` (u16 limit)/`+0x8626`
  * (u16 cursor)/`+0x8628` (inline u16 table) fields, densely packed

@@ -54,7 +54,7 @@ extern s32 fn_801207A4(void); /* not yet decompiled, size 0x3BC */
  *
  * @note Address: 0x801202C4
  * @note Size: 0x244
- * @note Match: 40%
+ * @note Match: 40% (fuzzy)
  */
 s32 MaybeParseSoundCommandStream(u8 *cmdStream, u32 outArg0, u32 outArg1,
                                   u32 outArg2, u32 arenaBase) {

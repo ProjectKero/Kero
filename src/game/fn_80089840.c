@@ -7,7 +7,7 @@ extern const f32 kPresetField48Value512;
 /**
  * @note Address: 0x80089840
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Preset-init, same shape as game/fn_80088680.c: id=0xd (+0xc),
  * +0x48=kPresetField48Value512. The 3 float temps `t2, t1, t0` must

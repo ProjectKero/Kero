@@ -11,7 +11,7 @@ static inline u8 *AllocFromGameHeap(s32 size) {
 /**
  * @note Address: 0x8012D744
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Zeroes a sub-object's own +4/+0xC fields. One of several per-field
  * releasers MaybeResetActorManager.c calls (`fn_8012D744(base->field0x50)`)
@@ -25,7 +25,7 @@ void fn_8012D744(s32 *arg0) {
 /**
  * @note Address: 0x8012D754
  * @note Size: 0x7C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Allocates
  * a `count*0xC4+0x14`-byte buffer via GameHeapAlloc and zeroes it; on
@@ -55,7 +55,7 @@ void *fn_8012D754(s32 count) {
 /**
  * @note Address: 0x8012D7D0
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Resets a lbl_8029C17C-style resource slot's own +4/+8 fields back to
  * the -1 "not yet loaded" sentinel. Called from fn_800B9B20 (resets every

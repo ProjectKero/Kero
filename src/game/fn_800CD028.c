@@ -7,7 +7,7 @@ void fn_8011A1A4(void *a);
 /**
  * @note Address: 0x800CD028
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * If `g_songBankState.fieldA4` is set, clears it and calls
  * `fn_8011A1A4(&g_songBankState.pad014)`. Real struct/field meaning not

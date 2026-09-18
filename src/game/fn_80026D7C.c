@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x80026D7C
  * @note Size: 0xB0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sets bit `a & 7` of byte `g_currentSaveSlot[(a>>3)+0x32]` (a Bottle
  * Cap unlock bitmask), no-op if already set. On a newly-unlocked cap,

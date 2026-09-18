@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x800ABFE0
  * @note Size: 0x44
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards its own 2nd/3rd arguments (`b`, `c`) to AllocRenderSlotFromKey(b,
  * c) (game/AllocRenderSlotFromKey.c, part of the separate

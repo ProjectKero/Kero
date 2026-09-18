@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x8007C0A4
  * @note Size: 0x50
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * If arg0+0x68 is non-zero AND arg0+0x6C (a flag byte) is 0, clears arg0+0x68
  * and calls CloseStreamBufferSlot(arg0+0) (still undecompiled), returning 1;

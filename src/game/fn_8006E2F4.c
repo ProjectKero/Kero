@@ -7,7 +7,7 @@ extern u8 lbl_80263DA8[0x10]; /* same shared blob as game/fn_8006DEA4.c/fn_8006E
 /**
  * @note Address: 0x8006E2F4
  * @note Size: 0x88
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * First arg (`a`) is dead. Stores `b` into `lbl_80263DA8`'s own +0x1
  * byte (a "state" value); if `b` is 0, also copies the +0x4 accumulator

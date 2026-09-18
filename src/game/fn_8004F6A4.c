@@ -5,7 +5,7 @@ extern void *g_levelData;
 /**
  * @note Address: 0x8004F678
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * If `g_levelData->0x2A0` (a "maybe absent" pointer, same idiom as
  * game/fn_8004F884.c) is non-NULL, sets bit 0x4 of that pointer's own
@@ -29,7 +29,7 @@ void fn_8004F678(void) {
 /**
  * @note Address: 0x8004F6A4
  * @note Size: 0x60
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Address-contiguous with the already-landed fn_8004F678.c/
  * fn_8004F858.c/fn_8004F884.c cluster (same `g_levelData->0x2A0`
@@ -97,7 +97,7 @@ s32 fn_8004F6A4(void *arg0, s32 arg1, f32 farg0) {
 /**
  * @note Address: 0x8004F704
  * @note Size: 0x38
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * If `field0 >= kPointEight * field4`, recomputes `field_0x4c`
  * as `(field4 - field0) / (kPointTwo * field4)`. Always

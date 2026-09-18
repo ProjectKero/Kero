@@ -21,7 +21,7 @@ extern f32 lbl_8029E628;
 /**
  * @note Address: 0x80088198
  * @note Size: 0x168
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Called from LevelStateUpdate.c's own per-other-player visibility loop
  * as `fn_80088198(ctx, player->field0x24, j)` - once per OTHER

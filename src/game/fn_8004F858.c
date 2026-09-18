@@ -6,7 +6,7 @@ extern void *g_levelData;
 /**
  * @note Address: 0x8004F858
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Same shape as game/fn_8004F678.c but reads the sub-pointer from
  * +0x70 instead of +0x74 (same +0x70 field game/fn_8004F884.c checks):
@@ -30,7 +30,7 @@ void fn_8004F858(void) {
 /**
  * @note Address: 0x8004F884
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * g_levelData+0x2A0 is treated as a "maybe absent" pointer: if
  * non-NULL and bit 0x4 of its own +0x70's +0x18 field is clear,

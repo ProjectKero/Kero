@@ -43,7 +43,7 @@ static f32 PsAbs(register f32 x) {
 /**
  * @note Address: 0x800CB750
  * @note Size: 0x110
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Ground/ledge-probe search helper, same family as game/fn_800C98EC.c/
  * game/fn_800CAEE0.c. Walks `candidate`'s own singly-linked list (next

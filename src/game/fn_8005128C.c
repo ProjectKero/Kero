@@ -6,7 +6,7 @@ extern const f32 kDegToRadAngle0x6C;
 /**
  * @note Address: 0x8005128C
  * @note Size: 0x1C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Same 2-field shape as game/SetActorSubStateAnglesAt0x44.c's
  * SetProjectileVelocity (verbatim value, then a second value negated and

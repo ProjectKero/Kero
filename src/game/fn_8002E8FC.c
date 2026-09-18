@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x8002E8FC
  * @note Size: 0x38
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of game/FindNthActorByTypeField.c's
  * MaybeFindNthActorByTypeField0x16 (immediately follows it in retail, same

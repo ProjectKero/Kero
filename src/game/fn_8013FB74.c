@@ -8,7 +8,7 @@ extern const f32 lbl_8029FF28; /* 0.0f */
 /**
  * @note Address: 0x8013FB74
  * @note Size: 0xA0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Vibration-waveform table entry 0 of 4 (lbl_80261AE8[0]). Ramps +0x10
  * toward a bound: if the "direction" flag (+0x2) is clear, ramps up by
