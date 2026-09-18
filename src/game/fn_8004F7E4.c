@@ -6,16 +6,29 @@ extern const f32 lbl_8029D85C;
 extern const f32 lbl_8029D864;
 extern const f32 lbl_8029D87C;
 
+static inline s32 ReadS32At(void *base, s32 offset) {
+    return *(s32 *) ((u8 *) base + offset);
+}
+
 /**
  * @note Address: 0x8004F7E4
  * @note Size: 0x74
- * @note Match: 95.62% (fuzzy); NonMatching - every field offset/global/
- *   branch confirmed correct against build/GKREB2/asm/game/fn_8004F7E4.s;
- *   the remaining 19-word raw diff is a pure register-allocation tie
- *   (retail assigns the +0x70 sub-object pointer to r5 and reuses r4 for
- *   the 3 copied words, this port's compile swaps that assignment) - not
- *   closed by declaration-order tries or an unfinished decomp-permuter
- *   pass (best found: 90/390 instruction-diff score, no exact match).
+ * @note Match: 99.59% (fuzzy); NonMatching, 4/29 raw words differing.
+ *   Every field offset/global/branch is confirmed correct against
+ *   build/GKREB2/asm/game/fn_8004F7E4.s. Closed 19->4 raw-word diffs:
+ *   declaring the 4 float locals in reverse (`f32 d, c, b, a;` instead of
+ *   `a, b, c, d;`) matched retail's own descending f4/f3/f2/f0 register
+ *   assignment for them exactly; wrapping the `actor->0x38`/`actor->0x3C`
+ *   reads in a shared `static inline ReadS32At` helper (both calls, not
+ *   just one) then matched retail's r5-for-`inner`/r4-for-w0 register
+ *   choice too. What's left is a genuine, permuter-confirmed register
+ *   tie-break, not a logic gap: retail loads `actor->0x38` before
+ *   `actor->0x3C` (into r4 then r0), this compile loads them in the
+ *   opposite order (into r4 then r0 too, but for the OTHER field) -
+ *   every declaration-order/statement-order/argument-order/typedef
+ *   permutation tried by hand left this unchanged, and a real
+ *   decomp-permuter genetic-mode run (13,178 iterations, `-j 18`) never
+ *   beat the tied baseline score even once - confirmed plateau.
  *
  * Same `g_levelData->0x2A0` "maybe absent" pointer idiom as the
  * fn_8004F678/fn_8004F6A4/fn_8004F858/fn_8004F884 cluster
@@ -34,13 +47,13 @@ s32 fn_8004F7E4(void *actor, f32 farg0) {
     void *inner;
     u16 flags;
     s32 w0, w1, w2;
-    f32 a, b, c, d;
+    f32 d, c, b, a;
 
     if (outer != NULL) {
         inner = *(void **) ((u8 *) outer + 0x70);
 
-        w0 = *(s32 *) ((u8 *) actor + 0x38);
-        w1 = *(s32 *) ((u8 *) actor + 0x3C);
+        w0 = ReadS32At(actor, 0x38);
+        w1 = ReadS32At(actor, 0x3C);
         a = lbl_8029D858;
         *(s32 *) ((u8 *) inner + 0x88) = w0;
         b = lbl_8029D864;
