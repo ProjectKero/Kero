@@ -27,11 +27,11 @@ REMINDER = (
     "delaySeconds clamped to {cap}s (requested {requested}s). Before "
     "relying on this wakeup to continue work: run ListAgents now - if "
     "nothing is actually running, don't just wait, do real work "
-    "directly this turn instead of sleeping. Also check for known "
-    "backlog (e.g. `grep -rl \"IMPROVED (2026\\|FURTHER IMPROVED\\|"
-    "RE-TRIED\\|UPDATED 2026-09\" src/` for the redundant-comment sweep, "
-    "or the project's own standing TODO/backlog notes) before assuming "
-    "there's nothing to do."
+    "directly this turn instead of sleeping. The real standing backlog "
+    "is the kero_undecompiled_leads memory (single hub for every open "
+    "decompilation lead, 24KB+) - load/check it before assuming "
+    "there's nothing to do, not just whatever narrower sweep prompted "
+    "the last few commits."
 )
 
 
