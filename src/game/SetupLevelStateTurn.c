@@ -118,14 +118,9 @@ extern f32 lbl_8029C99C;
  * return path; real struct shapes for `arg0`/the per-slot player record
  * kept as raw M2C_FIELD offset casts, not independently confirmed.
  * NonMatching first pass - not chased to byte parity given this
- * function's size. UPDATED 2026-09-10: fixed a real `lbl_80262718`
- * extern-type bug (stray `void *` instead of the real `u8[0x3C0]` array -
- * see game/CourseSelectStateInit.c's own extern comment; verified via
- * rawdiff the `&lbl_80262718`/`lbl_80262718` access site now emits
- * retail's real `lis`/`addi` full-address pair instead of `sda21`
- * addressing) - same bug found and fixed across 5 files this pass, see
- * game/MaybeUpdateCourseSelectHintSubmenu.c for the full writeup. 73.97%
- * -> 74.22% fuzzy; not chased further.
+ * function's size. See game/MaybeUpdateCourseSelectHintSubmenu.c for
+ * the `lbl_80262718` extern-type bug this file shares with several
+ * siblings (a stray `void *` instead of the real `u8[0x3C0]` array).
  */
 s32 SetupLevelStateTurn(void *arg0, void *arg1) {
     u16 sp1C;
