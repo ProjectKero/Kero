@@ -29,6 +29,7 @@ void TRKTargetSetStopped(u32 stopped) {
 /**
  * @note Address: 0x800F5748
  * @note Size: 0x3C
+ * @note Match: 100%
  *
  * Landed against ac-decomp's real source (targimpl.c) - appended, exactly
  * contiguous with TRKTargetSetStopped above. `options` is real but unused
