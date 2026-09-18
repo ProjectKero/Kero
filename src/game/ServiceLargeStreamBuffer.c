@@ -16,48 +16,36 @@ extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
  * @note Size: 0x24C
  * @note Match: 100%
  *
- * TRUE 100% (raw_bytes_match: IDENTICAL).
+ * A bigger-transfer sibling of game/StreamBuffer.c's own ServiceStreamBuffer,
+ * over the same kind of stream-buffer struct (extended here with its own real
+ * +0x60 backing data buffer - see this file's own struct comment). Serves
+ * `count*elemSize` bytes into `dst`: first from whatever's already cached
+ * (`stream->cachedReadPtr`/`cachedAvail`, identical shape to
+ * ServiceStreamBuffer), then - if that wasn't enough - reads any whole
+ * 0x800-byte blocks needed DIRECTLY into `dst` (skipping the cache buffer
+ * entirely, since a whole aligned block doesn't need to be staged), then
+ * finally, for the sub-block remainder, does one more DVD read into the
+ * stream's own internal buffer and memcpy's the needed tail out of it
+ * (exactly ServiceStreamBuffer's own single-block behavior) so the leftover
+ * stays cached for the next call. On a negative DVD status, returns the raw
+ * status code directly rather than `total` (same real bug/behavior as
+ * ServiceStreamBuffer).
  *
- * A bigger-transfer sibling of game/StreamBuffer.c's own
- * ServiceStreamBuffer, over the same kind of stream-buffer struct
- * (extended here with its own real +0x60 backing data buffer - see this
- * file's own struct comment). Serves `count*elemSize` bytes into `dst`:
- * first from whatever's already cached (`stream->cachedReadPtr`/
- * `cachedAvail`, identical shape to ServiceStreamBuffer), then - if that
- * wasn't enough - reads any whole 0x800-byte blocks needed DIRECTLY into
- * `dst` (skipping the cache buffer entirely, since a whole aligned block
- * doesn't need to be staged), then finally, for the sub-block remainder,
- * does one more DVD read into the stream's own internal buffer and
- * memcpy's the needed tail out of it (exactly ServiceStreamBuffer's own
- * single-block behavior) so the leftover stays cached for the next call.
- * On a negative DVD status, returns the raw status code directly rather
- * than `total` (same real bug/behavior as ServiceStreamBuffer).
- *
- * Landed via the same fix family as ServiceStreamBuffer applied at both
- * read call sites (single-trailing-return restructure, the negative-
- * status-returns-raw-status fix, the `!g_useAsyncDvdRead` sync/async branch
- * selection, the DVD_STATE_END if/else shape + OR-split for the polling
- * loop, and a
- * `u32 offset = stream->writePos;` local reused for both branches' offset
- * arg), plus 2 fixes specific to this file:
- * - `numBlocks` is `(transferSize - total) / 0x800` (real division, not
- *   `>> 11`) - retail's `srawi`+`addze.` is the signed-division-by-
- *   power-of-2 rounding correction a plain shift never emits. The
- *   resulting `numBlocks << 11` byte count is passed inline as the sync
- *   call's length argument (no named local - that branch never needs the
- *   value again), while the async branch DOES need a named `chunkSize`
- *   local, since the polling loop's DVD_STATE_END case reuses it
- *   (`status = chunkSize`) after the value must survive past the call.
- * - The tail block's finalChunk/cachedAvail computation genuinely
- *   round-trips the DVD status through `stream->flag` (retail `sth`-
- *   stores `status` there, then re-`lhz`-loads it 3 separate times)
- *   rather than through a local variable - confirmed via direct disasm,
- *   not a stylistic choice. `stream->flag`'s real purpose here is
- *   evidently a transient last-read-size scratch field, distinct from the
- *   boolean-looking `self->flag = 0` role it plays in ServiceStreamBuffer;
- *   not renamed here since StreamBuffer.h's `flag` name is otherwise
- *   5-copy-consistent across every StreamBuffer-shaped file and a rename
- *   would need cross-checking all of them first.
+ * `numBlocks` is `(transferSize - total) / 0x800` (real division, not `>>
+ * 11`) - retail's `srawi`+`addze.` is the signed-division-by-power-of-2
+ * rounding correction a plain shift never emits. The resulting `numBlocks <<
+ * 11` byte count is passed inline as the sync call's length argument (no
+ * named local), while the async branch uses a named `chunkSize` local, since
+ * the polling loop's DVD_STATE_END case reuses it (`status = chunkSize`)
+ * after the value must survive past the call. The tail block's
+ * finalChunk/cachedAvail computation round-trips the DVD status through
+ * `stream->flag` (retail stores `status` there via `sth`, then re-loads it 3
+ * separate times via `lhz`) rather than through a local variable.
+ * `stream->flag`'s real purpose here is evidently a transient last-read-size
+ * scratch field, distinct from the boolean-looking `self->flag = 0` role it
+ * plays in ServiceStreamBuffer; not renamed here since StreamBuffer.h's
+ * `flag` name is otherwise 5-copy-consistent across every StreamBuffer-shaped
+ * file and a rename would need cross-checking all of them first.
  */
 s32 ServiceLargeStreamBuffer(void *dst, u32 elemSize, u32 count, StreamBuffer *stream) {
     s32 transferSize = elemSize * count;

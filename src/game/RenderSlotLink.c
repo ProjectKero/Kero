@@ -7,20 +7,18 @@
  * @note Size: 0xC0
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_8005435C_text.s).
- * Same ctx+0x74 render-slot pattern as MaybeConfigureRenderSlot/
- * MaybeInitRenderSlotMotion (see include/game/RenderSlot.h). Links the
- * slot to `link` (arg1, may be NULL): stores it at +0x1C, clears 2 flag
- * bits (0x20000040) on a sub-object at +0x20, sets the slot's own scale
- * (motionSync[0], +0x48) and a "linked" byte (+0x2E). If `link` is
- * non-NULL, copies 3 floats (its own +0x38/+0x3C/+0x40) into BOTH of 2
- * sibling sub-objects (+0x20 and +0x24). Separately, if the current level
- * has a target object (g_levelData+0x294), copies that object's own
- * +0x38/+0x3C/+0x40 into the slot's motionSync[1..3] (+0x4C/+0x50/+0x54).
- * True 100% - every pointer field is re-read fresh before each individual
- * use rather than cached in a local (confirmed necessary: caching into
- * named locals regressed the match to 74.7%, retail really does reload
- * +0x20/+0x24/g_levelData/+0x294 before every single store).
+ * Same ctx+0x74 render-slot pattern as
+ * MaybeConfigureRenderSlot/MaybeInitRenderSlotMotion (see
+ * include/game/RenderSlot.h). Links the slot to `link` (arg1, may be NULL):
+ * stores it at +0x1C, clears 2 flag bits (0x20000040) on a sub-object at
+ * +0x20, sets the slot's own scale (motionSync[0], +0x48) and a "linked" byte
+ * (+0x2E). If `link` is non-NULL, copies 3 floats (its own +0x38/+0x3C/+0x40)
+ * into BOTH of 2 sibling sub-objects (+0x20 and +0x24). Separately, if the
+ * current level has a target object (g_levelData+0x294), copies that object's
+ * own +0x38/+0x3C/+0x40 into the slot's motionSync[1..3] (+0x4C/+0x50/+0x54).
+ * Every pointer field here is re-read fresh before each individual use rather
+ * than cached in a local - retail really does reload
+ * +0x20/+0x24/g_levelData/+0x294 before every single store.
  */
 void MaybeLinkRenderSlot(void *ctx, void *link, f32 scale) {
     RenderSlot *slot = *(RenderSlot **) ((u8 *) ctx + 0x74);
