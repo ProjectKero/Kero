@@ -360,14 +360,14 @@ void OpForwardTwoValuesOffsetAndVec3WithResult1(ActorEventRecord *record, void *
 /**
  * @note Address: 0x8002D7E8
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
  * store its return value into dest->result - same "dest+0x10"
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
  * only through g_actorEventOpcodeTable, no direct bl callers. This
- * variant's getter is the already-named MaybeClassifySlotHeight. True
- * 100%. Graduated out of the sweep pile.
+ * variant's getter is the already-named MaybeClassifySlotHeight.
  */
 void OpForwardValueToDestField0x10_5(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -377,6 +377,7 @@ void OpForwardValueToDestField0x10_5(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002D81C
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
@@ -384,8 +385,7 @@ void OpForwardValueToDestField0x10_5(ActorEventRecord *dest, void *stackRaw) {
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
  * only through g_actorEventOpcodeTable, no direct bl callers. This
  * variant's getter is now landed as game/GetActorExtraDataIntField0x28.c's
- * MaybeGetActorExtraDataIntField0x28. True 100%. Graduated out of the
- * sweep pile.
+ * MaybeGetActorExtraDataIntField0x28.
  */
 void OpForwardValueToDestField0x10_4(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;

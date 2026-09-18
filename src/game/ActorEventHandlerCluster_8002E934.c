@@ -267,6 +267,7 @@ void OpForwardIntVec3Float2(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002EC60
  * @note Size: 0x5C
+ * @note Match: 69%
  *
  * Forwards g_renderSlotHandleTable[stack[-2]-1] and g_renderSlotHandleTable[stack[-1]-1]+0x38
  * to fn_80074248, storing its return into record->result.
@@ -283,6 +284,7 @@ void OpForwardTwoLookupsWithOffsetAndResult1(ActorEventRecord *record, void *sta
 /**
  * @note Address: 0x8002ECBC
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -291,7 +293,7 @@ void OpForwardTwoLookupsWithOffsetAndResult1(ActorEventRecord *record, void *sta
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target is game/AppendActorExtraDataIntArray0x22C.c's
- * AppendActorExtraDataIntArray0x22C, now landed true 100%.
+ * AppendActorExtraDataIntArray0x22C.
  */
 void OpForwardTwoValues28(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
