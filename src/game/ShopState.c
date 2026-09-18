@@ -75,116 +75,65 @@
  * same function (real 2-arg signature independently confirmed by 4 other
  * project-wide callers).
  *
- * UPDATED 2026-09-05: applied the 2 techniques that just closed
- * game/LevelState.c's own equivalent gaps (see that file's own comment/git
- * history for the general writeup). (1) Retail's dynamic-stack-alignment
- * prologue (`clrlwi`/`subfic`/`stwux`, vs this compile's plain `stwu`) is
- * now reproduced exactly: `colorStart`/`colorEnd` below (the 2 rects
- * passed to the tail `SetScreenFadeOverlayThresholds` call) are declared as real 16-byte-
- * aligned stack locals (`__attribute__((aligned(16)))`, this project's
- * established convention - see game/DrawItemListSetup.c) instead of plain
- * `s32[4]`s, which forces MWCC to emit retail's real dynamic realignment.
- * (2) The `memcpy()`-shaped 20-byte `saveSlot`-to-`ctx` copy (real
- * retail size was 132 bytes SHORTER than this file's compiled size before
- * this pass, `bl memcpy` being the wrong shape entirely) is now a real
- * `for` loop over 2 local `u8 *` pointers, which MWCC fully unrolls to 20
- * inline `lbz`/`stb` pairs - closer in raw bytes than the `memcpy` call,
- * though NOT retail's own exact shape (see below).
+ * Retail's dynamic-stack-alignment prologue (`clrlwi`/`subfic`/`stwux`,
+ * vs a plain `stwu`) is reproduced by declaring `colorStart`/`colorEnd`
+ * below (the 2 rects passed to the tail `SetScreenFadeOverlayThresholds`
+ * call) as real 16-byte-aligned stack locals
+ * (`__attribute__((aligned(16)))`, this project's established
+ * convention - see game/DrawItemListSetup.c) instead of plain `s32[4]`s.
+ * The `saveSlot`-to-`ctx` 20-byte copy is a real `for` loop over 2 local
+ * `u8 *` pointers (MWCC fully unrolls it to 20 inline `lbz`/`stb`
+ * pairs) rather than a `memcpy()` call - `bl memcpy` is the wrong shape
+ * entirely.
  *
- * raw_bytes_match improved from 331 to 308 real word-diffs (independently
- * re-verified via raw_bytes_match, not just fuzzy_match_percent - see
- * below for why fuzzy_match_percent alone would be misleading here); this
- * compile's own size closed from 132 bytes SHORT of retail's real 1468
- * bytes to only 24 bytes LONG (1492).
+ * IMPORTANT: this memcpy->loop rewrite is a real `raw_bytes_match`
+ * improvement that REGRESSES `fuzzy_match_percent` (confirmed by
+ * isolating each fix independently - the alignment fix alone improves
+ * both metrics). This is the objdiff-cli branch/instruction-alignment
+ * display artifact documented in `tools/elfutil.py`'s own
+ * `raw_bytes_match()` docstring: unrolling the loop shifts every later
+ * relative branch offset, which the FUZZY diff mode (unlike
+ * `raw_bytes_match`) doesn't correct for. Per this project's stated
+ * verification policy (`raw_bytes_match` is ground truth,
+ * `fuzzy_match_percent` is not), do NOT revert this pair back to
+ * `memcpy()` just because the tracked percentage looks worse.
  *
- * fuzzy_match_percent regressed (63.1% -> 53.0%) despite this real
- * raw_bytes_match improvement - re-verified this is the SAME objdiff-cli
- * branch/instruction-alignment display artifact already documented in
- * tools/elfutil.py's own raw_bytes_match() docstring (intra-function
- * branch targets can show as "different" between two unlinked .o's even
- * when the underlying bytes are identical): unrolling the memcpy loop
- * shifts many relative branch offsets throughout the rest of the
- * function, which the FUZZY diff mode (unlike raw_bytes_match) doesn't
- * correct for. Confirmed by isolating each fix independently: the
- * alignment fix ALONE improves both metrics (331->327 raw diffs, 63.1%->
- * 64.2% fuzzy); it's specifically the memcpy->loop rewrite that trades a
- * fuzzy-percent regression for a real raw_bytes_match improvement. Kept
- * per this project's own stated verification policy (raw_bytes_match is
- * ground truth, fuzzy_match_percent is not) - a future session should NOT
- * revert this pair back to `memcpy()` just because the tracked percentage
- * looks worse.
+ * Also fixed: (1) `ctx->0x2F8` (part of the tab-camera viewport-rect
+ * block) was sourced from the wrong pooled constant (`lbl_8029DCE4`,
+ * 0.0f) - retail's real relocation there is `lbl_8029DD40` (0.2f), a
+ * completely different value, confirmed by reading the raw .sdata2
+ * float bytes directly from `orig/GKREB2/sys/main.dol` at both
+ * addresses. (2) 3 separate blocks each repeated the same `extern f32`
+ * constant across several stores, compiling to an independent `lfs`
+ * reload every time; retail loads each constant into a register once
+ * per live range (bounded by the nearest `bl`, which clobbers volatile
+ * FP regs) and reuses it - fixed by caching each into a local `f32`
+ * once per range. (3) The font-atlas 8-word double-destination copy is
+ * 2 independent per-destination loops, not one shared loop - retail's
+ * own shape really does reload `fontGlobal` a 2nd, independent time for
+ * the 2nd destination (this only became a net improvement once the
+ * redundant-reload fixes above stopped masking its true effect).
  *
- * UPDATED 2026-09-06 (session 2): found and fixed 1 real wrong-constant
- * bug plus 4 real redundant-reload bugs (not register/codegen tie-breaks):
- * (1) `ctx->0x2F8` (part of the tab-camera viewport-rect block seeded
- * alongside 320.0/160.0/1.0 at 0x2F0/0x2F4/0x2FC) was sourced from
- * `lbl_8029DCE4` (0.0f), but ground-truth disasm shows retail's real
- * relocation there is `lbl_8029DD40` (0.2f) - a completely different
- * value, confirmed by reading the raw .sdata2 float bytes directly from
- * `orig/GKREB2/sys/main.dol` at both addresses. Fixed by
- * declaring/using the real `lbl_8029DD40` constant - the relocation at
- * that word is now the correct real symbol.
- * (2)-(4) 3 separate blocks each repeat the SAME `extern f32` constant
- * across several stores (`lbl_8029DDBC` x3 at ctx->0x700's +0x68/+0x6C/
- * +0x70; `lbl_8029DD34` x3 at ctx->0xAC/0xA0/0x9C; `lbl_8029DCD4`/
- * `lbl_8029DCE4` x9 total across the `sub`-block identity-matrix write) -
- * a plain repeated `M2C_FIELD(...) = lbl_XXX;` per field compiles as one
- * independent `lfs` reload EVERY store, but ground-truth disasm shows
- * retail loads each constant into a register exactly ONCE per live-range
- * (bounded by the nearest `bl`, which clobbers volatile FP regs) and
- * reuses it for every store in that range. Fixed by caching each into a
- * local `f32` once per range and storing from the local - directly
- * disasm-confirmed to now match retail's exact load count at all 3 sites
- * (only a register-NUMBER tie-break remains at 2 of the 3, not a load-
- * count difference).
- * (5) re-tried the font-atlas 8-word double-destination copy as 2
- * independent per-destination loops (previously tried+reverted in
- * session 1, when it regressed under the OLD baseline that still had
- * bugs (1)-(4) unfixed) - this time it's a real net improvement, since
- * fixes (2)-(4) removed the redundant reloads that were previously
- * masking this fix's own true effect. Retail's own shape really does
- * reload `fontGlobal` a 2nd, independent time for the 2nd destination.
- *
- * Combined effect of all 5 fixes: raw_bytes_match 308->321 real
- * word-diffs (see note below on why this number alone is misleading
- * here), this compile's own object size closed from 1492 bytes (24 bytes
- * LONG) through several intermediate over/undershoots to 1444 bytes (24
- * bytes SHORT of retail's real 1468) - every individually-touched block
- * (verified via direct disasm, not just size arithmetic) now matches
- * retail's real instruction sequence exactly modulo register-NUMBER
- * tie-breaks, never a load-count or value difference. The raw_bytes_match
- * word-diff COUNT going up (308->321) despite these being real, disasm-
- * verified fixes is a known artifact of that tool's non-alignment-aware
- * byte-offset comparison (see its own docstring) - once a function's
- * total size changes, every instruction after the changed point shows as
- * "different" purely from the position shift, independent of whether the
- * underlying instructions actually converged. fuzzy_match_percent (which
- * IS alignment-aware) moved the correct direction: 55.6% -> 59.1%.
  * This class of bug (silently swapped-in wrong pooled constant, or a
  * redundant per-store reload retail doesn't have) is worth specifically
  * re-checking anywhere else this file uses an `lbl_8029DCxx`/
  * `lbl_8029DDxx`-style anonymous float constant.
  *
- * 1 remaining structural gap, real attempts made, not improved on the
- * above (kept as documented, not further chased) - the font-atlas
- * 2-independent-loops fix from session 2 (see above) resolves the OTHER
- * gap this section used to document:
- * (a) retail's 20-byte copy is NOT this file's plain unrolled loop -
- * it's a real `mtctr`/`bdnz`-counted loop (outer trip count 2) with a
- * 10x-unrolled body using register-indexed `lbzx`/`stbx` off a
- * loop-carried base register (`r9`), i.e. retail's own compile chose
- * partial unrolling with runtime index arithmetic where this compile's
- * chooses full static unrolling with immediate offsets for the exact same
- * 20-iteration `for` loop shape. Tried: (i) an explicit outer-2/inner-10
- * nested loop hand-modeling retail's own partial-unroll shape - both
- * loops fully unrolled anyway, worse (337 raw diffs); (ii) a `while
- * (count-- > 0) *dst++ = *src++;` pointer-decrement form hoping to hit
- * MWCC's recognized-memcpy-loop codegen path - also fully unrolled, worse
- * (348 raw diffs). This looks like the same class of not-fixable-by-
+ * Remaining structural gap: retail's 20-byte copy above is NOT this
+ * file's plain unrolled loop - it's a real `mtctr`/`bdnz`-counted loop
+ * (outer trip count 2) with a 10x-unrolled body using register-indexed
+ * `lbzx`/`stbx` off a loop-carried base register, i.e. retail's own
+ * compile chose partial unrolling with runtime index arithmetic where
+ * this compile chooses full static unrolling with immediate offsets for
+ * the exact same 20-iteration `for` loop. Tried an explicit outer-2/
+ * inner-10 nested loop hand-modeling retail's own partial-unroll shape,
+ * and a `while (count-- > 0) *dst++ = *src++;` pointer-decrement form
+ * hoping to hit MWCC's recognized-memcpy-loop codegen path - both fully
+ * unroll anyway and regress further. Same class of not-fixable-by-
  * source-restructuring compiler-idiom plateau as
- * game/SetCurrentSlotFlag0x92.c's own documented indexed-store residual -
- * a permuter run scoped to just this loop's shape is the next reasonable
- * step, not further hand permutation.
+ * game/SetCurrentSlotFlag0x92.c's own documented indexed-store
+ * residual - a permuter run scoped to just this loop's shape is the
+ * next reasonable step, not further hand permutation.
  */
 void MaybeInitShopState(void) {
     extern void *g_currentSaveSlot;
