@@ -34,6 +34,7 @@ extern u8 lbl_80271530[0x1868 * 16];
 /**
  * @note Address: 0x80103D64
  * @note Size: 0xE4
+ * @note Match: 98.33%
  *
  * Sets SoundObject `handle`'s per-note-slot track param (all 16 slots'
  * own +0x16 field) to `param` if live, else stages it into +0xED8 (with
@@ -102,6 +103,7 @@ found:
 /**
  * @note Address: 0x80103E48
  * @note Size: 0x108
+ * @note Match: 93.80%
  *
  * If SoundObject `handle` resolves to a record currently on the pending
  * list (state 2), unlinks it and moves it onto the active list (state 1)
@@ -174,6 +176,7 @@ found:
 /**
  * @note Address: 0x80103F50
  * @note Size: 0xBC
+ * @note Match: 97.87%
  *
  * Sets SoundObject `handle`'s position (+0x11C/+0x120, x/y) if live, else
  * stages it into +0xED0/+0xED4 (with +0xEDA bit 0x10 marking the stage as
@@ -226,6 +229,7 @@ found:
 /**
  * @note Address: 0x8010400C
  * @note Size: 0x1CC
+ * @note Match: 68.77%
  *
  * If SoundObject `handle` is live, forwards straight through to
  * MaybeStartVoiceFade(level, rate, obj->unkEB0, mode, handle) and then

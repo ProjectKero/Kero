@@ -16,6 +16,7 @@ vu16 __DSPRegs[32] AT_ADDRESS(0xCC005000);
 /**
  * @note Address: 0x800DACB0 (pikmin2)
  * @note Size: 0x10
+ * @note Match: 100%
  */
 u32 DSPCheckMailToDSP(void) {
     return __DSPRegs[DSP_MAILBOX_IN_HI] >> 0xF & 1;
@@ -24,6 +25,7 @@ u32 DSPCheckMailToDSP(void) {
 /**
  * @note Address: 0x800DACC0 (pikmin2)
  * @note Size: 0x10
+ * @note Match: 100%
  */
 u32 DSPCheckMailFromDSP(void) {
     return __DSPRegs[DSP_MAILBOX_OUT_HI] >> 0xF & 1;
@@ -31,6 +33,7 @@ u32 DSPCheckMailFromDSP(void) {
 
 /**
  * @note Address: 0x800DACD0 (pikmin2), Kero real address 0x800E1DA8, size 0x18
+ * @note Match: 100%
  */
 u32 DSPReadMailFromDSP(void) {
     return (__DSPRegs[DSP_MAILBOX_OUT_HI] << 0x10) | __DSPRegs[DSP_MAILBOX_OUT_LO];
@@ -38,6 +41,7 @@ u32 DSPReadMailFromDSP(void) {
 
 /**
  * @note Address: 0x800DACE8 (pikmin2), Kero real address 0x800E1DC0, size 0x14
+ * @note Match: 100%
  */
 void DSPSendMailToDSP(u32 mail) {
     __DSPRegs[DSP_MAILBOX_IN_HI] = mail >> 0x10;
@@ -81,6 +85,7 @@ extern BOOL lbl_8029C488;
 
 /**
  * @note Address: 0x800DAD3C (pikmin2), Kero real address 0x800E1DD4, size 0xC4
+ * @note Match: 100%
  *
  * TRUE 100% match. Direct pikmin2 port - confirmed via the exact byte
  * content of its own debug-printf format string and both %s args

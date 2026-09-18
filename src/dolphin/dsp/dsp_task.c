@@ -66,6 +66,7 @@ void __DSP_debug_printf(const char *fmt, ...) {
 /**
  * @note Address: 0x800DB17C (pikmin2)
  * @note Size: 0xA0
+ * @note Match: 100%
  *
  * Direct pikmin2/tww port (both identical here). Confirmed via exact
  * DSPTaskInfo field offsets (dolphin/dsp.h) and __DSP_remove_task's own
@@ -109,6 +110,7 @@ void __DSP_insert_task(DSPTaskInfo *task) {
 /**
  * @note Address: 0x800DB21C (pikmin2)
  * @note Size: 0x94
+ * @note Match: 100%
  *
  * Formerly landed as game/UnlinkActiveNode.c's MaybeUnlinkActiveNode with
  * all struct/field names unconfirmed - now confirmed a direct pikmin2/tww
@@ -180,6 +182,7 @@ DSPTaskInfo *DSPAddTask(DSPTaskInfo *task) {
 /**
  * @note Address: 0x800DAE50 (pikmin2/tww)
  * @note Size: 0x1A0
+ * @note Match: 100%
  *
  * Direct pikmin2/tww port (both identical here, modulo tww's own
  * ASSERTMSGLINE which compiles out under this project's NDEBUG build).
@@ -249,6 +252,7 @@ void __DSP_exec_task(DSPTaskInfo *curr, DSPTaskInfo *next) {
 /**
  * @note Address: 0x800DAFF0 (pikmin2/tww)
  * @note Size: 0x18C
+ * @note Match: 100%
  *
  * Direct pikmin2/tww port. `mail` is genuinely unused after the assignment
  * once ASSERTMSGLINEV compiles out under NDEBUG - kept `vu32` (matching
