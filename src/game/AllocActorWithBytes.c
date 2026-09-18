@@ -2,6 +2,7 @@
 #include "game/AllocActor.h"
 #include "game/MTRandom.h"
 #include "game/AllocActorWithBytes.h"
+#include "game/Actor.h"
 
 /**
  * @note Address: 0x80042A88
@@ -13,11 +14,11 @@
  * bytes 4/5. Returns the actor pointer.
  */
 u32 AllocActorWithBytes(s32 initData, s8 a, s8 b) {
-    void *actor = AllocActor(8, initData, -1);
+    Actor *actor = (Actor *) AllocActor(8, initData, -1);
 
     if (actor != NULL) {
-        *(s8 *) ((u8 *) *(void **) ((u8 *) actor + 0x74) + 4) = a;
-        *(s8 *) ((u8 *) *(void **) ((u8 *) actor + 0x74) + 5) = b;
+        ((s8 *) actor->extraData)[4] = a;
+        ((s8 *) actor->extraData)[5] = b;
     }
 
     return (u32) actor;
