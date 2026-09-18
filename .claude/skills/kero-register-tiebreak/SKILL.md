@@ -169,26 +169,28 @@ the first 4 as a float) before judging a double-sized hit.
 
 ## Structural levers
 
-- **A loop scanning consecutive same-typed struct fields via a walking
-  pointer: prefer `p = (u8*)base; ...; *(T*)(p + offsetof(Type, field))`
-  over `p = base->field; ...; *p` when the two forms diverge.** Real
-  struct-member access (`base->field`) computes the field's offset ONCE
-  at the pointer's own initialization; retail can instead defer that
-  offset to EVERY load inside the loop (`p = base` with no offset
-  added, then `lwz reg, OFFSET(p)` each iteration) - a genuine, common
-  -O4 codegen-shape choice, not a byte-match compromise. `offsetof`
-  (real MSL header, `include/stddef.h` if not already present) gives
-  this shape while still naming the real type/field - never fall back
-  to a bare magic-number cast to reach it; that throws away exactly the
-  type safety the whole exercise is trying to keep. Don't conclude a
-  gap like this is "impossible via legal C" just because 1-2 struct-
-  access forms failed - retail's own binary is direct proof some real,
-  plain C source produced the shape; the burden is to find the right
-  expression, not to declare defeat. Confirmed on 3 sibling functions
-  in one pass (`fn_8013AFD4`/`fn_8013B24C`/`fn_8013B0A4`, Kero project) -
-  one of the three also needed a declaration-order fix on top (`i`
-  before the pointer locals) for a second, independent register
-  tie-break stacked on the same loop.
+- **Last resort for a loop scanning consecutive same-typed struct fields
+  via a walking pointer, ONLY after plain `p = base->field` (and the
+  usual declaration-order/statement-order levers on top of it) have
+  genuinely been tried and still diverge**: `p = (u8*)base; ...;
+  *(T*)(p + offsetof(Type, field))`. Real struct-member access
+  (`base->field`) computes the field's offset ONCE at the pointer's own
+  initialization; retail can instead defer that offset to EVERY load
+  inside the loop (`p = base` with no offset added, then `lwz reg,
+  OFFSET(p)` each iteration) - a real, occasional -O4 codegen-shape
+  choice, not something to reach for by default. Plain field access is
+  still the normal case and closes most loops like this outright - only
+  fall back to `offsetof` when it demonstrably doesn't. When you do fall
+  back, use `offsetof` (real MSL header, `include/stddef.h` if not
+  already present) rather than a bare magic-number cast - it still names
+  the real type/field. Don't conclude a gap like this is "impossible via
+  legal C" just because 1-2 struct-access forms failed - retail's own
+  binary is direct proof some real, plain C source produced the shape;
+  the burden is to find the right expression, not to declare defeat.
+  Confirmed on 3 sibling functions in one pass (`fn_8013AFD4`/
+  `fn_8013B24C`/`fn_8013B0A4`, Kero project) - one of the three also
+  needed a declaration-order fix on top (`i` before the pointer locals)
+  for a second, independent register tie-break stacked on the same loop.
 - **Factor a repeated `(T*)base + offset` cast into a `static inline`
   helper when a wholesale register swap between 2+ locals resists every
   ordering fix.** Even with `-inline auto`, MWCC's front-end treats a real
