@@ -11,7 +11,7 @@
 extern void *lbl_8029C108; /* the Slideshow state's own blob - see game/MaybeExitSlideshowState.c's own extern comment */
 extern PadSlot *g_padStatus;
 #include "game/FadeState.h"
-#include "game/fn_800BB32C.h"
+#include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BC8B8.h"
 extern volatile BOOL g_frameUpdateSuspended;
 extern void fn_8013F0F0(u8 *fadeState); /* g_fadeState's own draw function, DrawScreenFadeOverlay's sibling - still not independently decompiled */
@@ -52,14 +52,14 @@ extern const f32 lbl_8029E500; /* 37.699112f - real named pooled constant for th
  * (g_frameUpdateSuspended): resets text windows/render state, dispatches
  * on the blob's own current state byte (2 or 3: conditionally call
  * fn_800BEC88 via the blob's own +0x18 field; default: fn_80081D94),
- * unconditionally calls fn_800BB32C/fn_800BC8B8, draws the shared
+ * unconditionally calls DrawActiveWidgetRecords/fn_800BC8B8, draws the shared
  * g_screenFadeOverlay/g_fadeState overlays (same dirty-byte-gated
  * DrawScreenFadeOverlay pattern this project's own already-landed
  * functions establish), restores render state/finishes the frame copy,
  * and conditionally calls Thunk_800BEC64 via the same +0x18 field.
  *
  * NonMatching: every confirmed-named callee/global/branch matches disasm
- * exactly; fn_800BEC88/fn_80081D94/fn_800BB32C/fn_800BC8B8/Thunk_800BEC64
+ * exactly; fn_800BEC88/fn_80081D94/DrawActiveWidgetRecords/fn_800BC8B8/Thunk_800BEC64
  * and the sub-state table's own callee bodies are still opaque externs
  * (same class of gap this project already accepts for adjacent
  * state-machine clusters) - not chased further.
@@ -113,7 +113,7 @@ void MaybeUpdateSlideshowState(s32 elapsedFrames) {
             fn_80081D94(blob);
         }
 
-        fn_800BB32C();
+        DrawActiveWidgetRecords();
         fn_800BC8B8();
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {

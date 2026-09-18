@@ -12,7 +12,7 @@
 #include "game/UpdateFadeState.h"
 #include "game/RenderPipelineState.h"
 #include "game/DrawChampionActorManagerFrame.h"
-#include "game/fn_800BB32C.h"
+#include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BC8B8.h"
 #include "game/fn_8013F0F0.h"
 #include "game/sweep/IsScaleRecordActive.h"
@@ -80,7 +80,7 @@ extern f32 lbl_8029E010;      /* this state's own per-frame delta-time, same rol
  * render-state machinery (`MaybeResetTextWindows`/`DrawChampionActorManagerFrame`/
  * `SetTextRenderState`), a further pair of per-context/per-sound-
  * source ticks (`fn_8006F0D4`/`fn_8008A920`), 2 more generic UI ticks
- * (`fn_800BB32C`/`fn_800BC8B8`), and one-shot "finished" callbacks for the
+ * (`DrawActiveWidgetRecords`/`fn_800BC8B8`), and one-shot "finished" callbacks for the
  * 2 shared fade structs (`DrawScreenFadeOverlay`/`fn_8013F0F0`) before restoring render
  * state and finishing the frame copy - the SAME closing sequence shape
  * every other top-level state's own `update` uses.
@@ -164,7 +164,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
     SetTextRenderState();
     fn_8006F0D4(ctx);
     fn_8008A920(*(s32 *) (ctx + 0x13CC));
-    fn_800BB32C();
+    DrawActiveWidgetRecords();
     fn_800BC8B8();
 
     if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {

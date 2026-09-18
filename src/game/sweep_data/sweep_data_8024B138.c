@@ -3290,11 +3290,14 @@ MaybeQuadStreamDispatchFn lbl_8024FF60[36] = {
 };
 
 /* Real function-pointer dispatch table, confirmed via a genuine indirect
-   call in fn_800BB32C (not yet independently landed/named): at
-   0x800BB528-0x800BB53C it reads a `u16 @+0x30` flags field, extracts bits
-   1-2 via `rlwinm r0,r0,0x1f,0x1c,0x1d` (the standard MWCC idiom for
-   `((flags>>1)&3)*4`, i.e. a real 2-bit mode selecting one of these 4
-   slots), does `lwzx r12, &lbl_8024FFF0, index` (0x800BB540), then
+   call in game/DrawActiveWidgetRecords.c (landed): at 0x800BB528-0x800BB53C
+   it reads a `u16 @+0x30` flags field, extracts bits 3-4 via
+   `rlwinm r0,r0,0x1f,0x1c,0x1d` (SH=31, a rotate-RIGHT-by-1 - resolves to
+   `(flags>>3)&3` scaled by 4 for the table lookup, NOT bits 1-2/`(flags>>1)&3`
+   as an earlier draft of this comment claimed - ground-truth
+   disasm/rawdiff at that call site confirms `(flags>>3)&3`), a real 2-bit
+   mode selecting one of these 4 slots, does `lwzx r12, &lbl_8024FFF0, index`
+   (0x800BB540), then
    `mtctr r12; bctrl` (0x800BB544-0x800BB548). Only slot 0 (fn_800B9C2C) is
    a real, non-trivial function - the other 3 modes are genuine confirmed
    no-ops (Nop_800B9C28/24/20, already following this project's Nop_

@@ -2245,6 +2245,9 @@ game/AllocWidgetRecord.c:
 game/FreeAllWidgetRecords.c:
 	.text       start:0x800BB260 end:0x800BB32C
 
+game/DrawActiveWidgetRecords.c:
+	.text       start:0x800BB32C end:0x800BB594
+
 game/fn_800BB594.c:
 	.text       start:0x800BB594 end:0x800BB788
 

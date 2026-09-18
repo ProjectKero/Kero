@@ -16,7 +16,7 @@
 #include "game/SetupHubTransitionHintWidget.h"
 #include "game/fn_800BB594.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
-#include "game/fn_800BB32C.h"
+#include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BC8B8.h"
 #include "game/fn_8013F0F0.h"
 #include "game/fn_80140A30.h"
@@ -617,7 +617,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
     MaybeFlushChannelState();
     DrawQuad(&lbl_8016D920, 1);
 
-    fn_800BB32C();
+    DrawActiveWidgetRecords();
     fn_800BC8B8();
     if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);

@@ -11,7 +11,7 @@
 #include "game/DrawQuad.h"
 #include "game/DrawOffsetQuad.h"
 #include "game/MTRandom.h"
-#include "game/fn_800BB32C.h"
+#include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BC8B8.h"
 #include "game/fn_8013F0F0.h"
 #include "game/DrawIndexedLevelBox.h"
@@ -272,7 +272,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
             }
         }
 
-        fn_800BB32C();
+        DrawActiveWidgetRecords();
         fn_800BC8B8();
 
         if (state->field0x228 != 0) {

@@ -30,7 +30,7 @@
 #include "game/DrawLevelTickQuad.h"
 #include "game/fn_8006DEA4.h"
 #include "game/DrawAttractModeThrowMarkerBoard.h"
-#include "game/fn_800BB32C.h"
+#include "game/DrawActiveWidgetRecords.h"
 #include "game/DrawFormattedLevelMessage.h"
 #include "game/DrawIndexedLevelBox.h"
 #include "game/AccumulateLevelTickAndCStickDelta.h"
@@ -222,7 +222,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  * quantization block (hand-transcribed `ps_mul` asm island, see
  * `kero_ps_math_asm_blocks` memory), `SetRenderOption`
  * (`Z_COMPARE_ENABLE`/`Z_UPDATE_ENABLE` toggled off then back on around the
- * draw, exactly bracketing `fn_800BB32C`/the `lbl_8029C144`-gated
+ * draw, exactly bracketing `DrawActiveWidgetRecords`/the `lbl_8029C144`-gated
  * `fn_80098FBC` call - NOT present in Champion's own update at this exact
  * position, a real StrokePlay-specific bracket), `fn_8000759C`,
  * `fn_8000E3A4`, `DrawLevelTickQuad`, `fn_8006DEA4`, and the same
@@ -489,7 +489,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         SetTextRenderState();
     }
 
-    fn_800BB32C();
+    DrawActiveWidgetRecords();
     fn_80099064();
     if (lbl_8029C144 > kStateFieldC150Zero) {
         fn_80098FBC();

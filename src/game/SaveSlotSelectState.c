@@ -27,7 +27,7 @@
 #include "game/CardWorkerThread.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/fn_800BC7EC.h"
-#include "game/fn_800BB32C.h"
+#include "game/DrawActiveWidgetRecords.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/fn_800BC8B8.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
@@ -489,7 +489,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
     MaybeResetTextWindows();
     SetTextRenderState();
     MaybeDrawSaveSlotSelectScreen(item);
-    fn_800BB32C();
+    DrawActiveWidgetRecords();
     fn_800BC8B8();
     if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);

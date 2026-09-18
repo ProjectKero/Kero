@@ -37,7 +37,7 @@ extern void AccumulateOptionalFloat(s32 a, f32 dt);
 #include "game/MaybeDrawScrollingNameBannerPair.h"
 #include "game/DrawChampionActorManagerFrame.h"
 #include "game/TickChampionActorManagerFrame.h"
-#include "game/fn_800BB32C.h"
+#include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BC8B8.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/fn_80128568.h"
@@ -601,7 +601,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
             }
 
             SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
-            fn_800BB32C();
+            DrawActiveWidgetRecords();
 
             if (ctx[0] == 5) {
                 fn_800BC8B8();

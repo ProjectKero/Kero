@@ -27,7 +27,7 @@
 #include "game/CallPerEligiblePlayerSlot.h"
 #include "game/DrawChampionActorManagerFrame.h"
 #include "game/TickChampionActorManagerFrame.h"
-#include "game/fn_800BB32C.h"
+#include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BB594.h"
 #include "game/fn_800BC8B8.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
@@ -551,7 +551,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
         }
     }
 
-    fn_800BB32C();
+    DrawActiveWidgetRecords();
     fn_800BC8B8();
 
     if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {

@@ -15,7 +15,7 @@
 #include "game/fn_80140A30.h"
 #include "game/UpdateFadeState.h"
 #include "game/fn_800A5E64.h"
-#include "game/fn_800BB32C.h"
+#include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BB594.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/MaybeUpdateLoadingScreenState.h"
@@ -789,7 +789,7 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
         break;
     }
 
-    fn_800BB32C();
+    DrawActiveWidgetRecords();
     fn_800BC8B8();
 
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
