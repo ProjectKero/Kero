@@ -176,7 +176,7 @@
 #include "game/sweep_data/fn_800AB738.h"
 #include "game/CardWorkerThread.h"
 #include "game/fn_800B1C58.h"
-#include "game/sweep_data/fn_800B9C2C.h"
+#include "game/DrawWidgetGlyphGrid.h"
 #include "game/AdvanceMessageTypewriter.h"
 #include "game/sweep_data/fn_800BDDA4.h"
 #include "game/sweep_data/fn_800BDE9C.h"
@@ -3298,17 +3298,18 @@ MaybeQuadStreamDispatchFn lbl_8024FF60[36] = {
    disasm/rawdiff at that call site confirms `(flags>>3)&3`), a real 2-bit
    mode selecting one of these 4 slots, does `lwzx r12, &lbl_8024FFF0, index`
    (0x800BB540), then
-   `mtctr r12; bctrl` (0x800BB544-0x800BB548). Only slot 0 (fn_800B9C2C) is
-   a real, non-trivial function - the other 3 modes are genuine confirmed
-   no-ops (Nop_800B9C28/24/20, already following this project's Nop_
-   naming convention), not placeholders. */
+   `mtctr r12; bctrl` (0x800BB544-0x800BB548). Only slot 0
+   (DrawWidgetGlyphGrid, landed - the real per-cell glyph-quad draw step)
+   is a real, non-trivial function - the other 3 modes are genuine
+   confirmed no-ops (Nop_800B9C28/24/20, already following this project's
+   Nop_ naming convention), not placeholders. */
 struct {
     void* p1;
     void* p2;
     void* p3;
     void* p4;
 } lbl_8024FFF0 = {
-    (void*)((u8*)fn_800B9C2C),
+    (void*)((u8*)DrawWidgetGlyphGrid),
     (void*)((u8*)Nop_800B9C28),
     (void*)((u8*)Nop_800B9C24),
     (void*)((u8*)Nop_800B9C20)

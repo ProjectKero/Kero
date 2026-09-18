@@ -2221,6 +2221,9 @@ game/InitResourceSlotTable.c:
 game/NopCluster_800B9C20.c:
 	.text       start:0x800B9C20 end:0x800B9C2C
 
+game/DrawWidgetGlyphGrid.c:
+	.text       start:0x800B9C2C end:0x800B9FA8
+
 game/DrawWidgetBoxMesh.c:
 	.text       start:0x800BA164 end:0x800BA768
 

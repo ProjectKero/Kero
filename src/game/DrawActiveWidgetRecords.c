@@ -37,8 +37,10 @@ extern void fn_80098A78(void);
  * bits 1-2) doesn't hold up against ground-truth disasm/rawdiff at THIS
  * call site: `rlwinm r0,r0,0x1f,0x1c,0x1d` (SH=31, a rotate-RIGHT-by-1, not
  * left) resolves to `(flags >> 3) & 3` - flag bits 3-4, one position
- * higher. Only slot 0 (fn_800B9C2C) is a real, non-trivial function - the
- * other 3 are genuine confirmed no-ops (Nop_800B9C28/24/20). Declared
+ * higher. Only slot 0 (DrawWidgetGlyphGrid, landed - see its own top
+ * comment for the real per-cell glyph-quad draw algorithm) is a real,
+ * non-trivial function - the other 3 are genuine confirmed no-ops
+ * (Nop_800B9C28/24/20). Declared
  * locally as a typed array (rather than reusing that file's own untyped
  * 4-void*-member struct definition) to match this call site's own real
  * (self, fontAtlas, table) argument shape. */
