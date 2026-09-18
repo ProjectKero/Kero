@@ -3,6 +3,7 @@
 #include "game/ActorManager.h"
 #include "game/GameHeap.h"
 #include "game/Actor.h"
+#include "game/ActorType8ExtraData.h"
 
 extern f32 lbl_8029D010;
 extern f32 lbl_8029D014;
@@ -61,10 +62,13 @@ typedef struct {
  * the element size at +0x10 if the allocation succeeded. Returns the
  * newly allocated actor pointer.
  *
- * Real struct/field names and the meaning of ctx's own "type 0xC" byte
- * are unconfirmed - kept as raw offset casts, matching every sibling
- * file in this immediate address range (game/fn_8002F4D0.c,
- * game/InitActorExtraDataDefaults.c).
+ * The new actor's own kind-0x12 extra-data sub-struct is now real
+ * `ActorType8Kind12Data` field access (`include/game/ActorType8ExtraData.h`,
+ * cross-referenced against sibling consumer game/fn_8002F4D0.c). `ctx`'s
+ * own extra-data (`ctxExtra`/`dstExtra` in the body below) and the
+ * meaning of ctx's own "type 0xC" byte remain unconfirmed - ctx's actual
+ * actor type isn't known here, so its own extra-data struct can't be
+ * named yet; kept as raw offset casts.
  *
  * Confirmed real single-argument signature via ground-truth disasm of
  * the function's own body: the incoming r4 (a second argument some
@@ -86,7 +90,7 @@ typedef struct {
 Actor *AllocChildActorWithShapeRecordBuffer(s32 arg) {
     void *actor = AllocActor(8, arg, -1);
     u8 kind = *(u8 *) ((u8 *) arg + 0x16);
-    u8 *newExtra = *(void **) ((u8 *) actor + 0x74);
+    ActorType8Kind12Data *newExtra = (ActorType8Kind12Data *) *(void **) ((u8 *) actor + 0x74);
     TableEntry8 *table;
     u8 *entry;
     u8 *node;
@@ -105,15 +109,15 @@ Actor *AllocChildActorWithShapeRecordBuffer(s32 arg) {
         *(s32 *) (ctxExtra + 0x10) = 0;
         *(u32 *) ((u8 *) arg + 0x10) |= 0x04000000;
     } else {
-        *(void **) ((u8 *) arg + 0x74) = newExtra + 0x10;
+        *(void **) ((u8 *) arg + 0x74) = (u8 *) newExtra + 0x10;
         *(u32 *) ((u8 *) arg + 0x10) |= 0x84000000;
     }
 
     sum = 0;
     orMask = 0;
-    newExtra[4] = 0x12;
-    *(s32 *) (newExtra + 0xc8) = 0;
-    *(s32 *) (newExtra + 0xcc) = 0;
+    newExtra->kind = 0x12;
+    newExtra->unkC8 = 0;
+    newExtra->unkCC = 0;
     {
         /* Loaded once here and reused for every later same-value store in
          * this straight-line common section (matches retail's own f1
@@ -123,23 +127,23 @@ Actor *AllocChildActorWithShapeRecordBuffer(s32 arg) {
         f32 constA = lbl_8029D010;
         u16 idx2;
 
-        *(f32 *) (newExtra + 0xc4) = constA;
+        newExtra->unkC4 = constA;
         idx2 = *(u16 *) ((u8 *) arg + 0x14);
-        *(u16 *) (newExtra + 0x12) = idx2;
-        *(u16 *) (newExtra + 0x10) = idx2;
-        *(s32 *) (newExtra + 0x1c) = 0;
-        *(s32 *) (newExtra + 0x20) = 0;
+        newExtra->unk12 = idx2;
+        newExtra->unk10 = idx2;
+        newExtra->unk1C = 0;
+        newExtra->unk20 = 0;
 
         {
-            u8 *newExtra2 = *(void **) ((u8 *) actor + 0x74);
-            newExtra2[5] = 0;
-            *(f32 *) (newExtra2 + 8) = constA;
-            *(f32 *) (newExtra2 + 0xc) = lbl_8029D014;
-            *(u16 *) (newExtra2 + 6) = 0x2000;
-            *(u16 *) (newExtra2 + 0x28) = 0;
-            newExtra2[0x25] = 0;
-            newExtra2[0x24] = 0;
-            *(f32 *) (newExtra2 + 0x14) = constA;
+            ActorType8Kind12Data *newExtra2 = (ActorType8Kind12Data *) *(void **) ((u8 *) actor + 0x74);
+            newExtra2->unk5 = 0;
+            newExtra2->unk8 = constA;
+            newExtra2->unkC = lbl_8029D014;
+            newExtra2->unk6 = 0x2000;
+            newExtra2->unk28 = 0;
+            newExtra2->unk25 = 0;
+            newExtra2->unk24 = 0;
+            newExtra2->unk14 = constA;
         }
     }
 
