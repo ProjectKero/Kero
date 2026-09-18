@@ -311,11 +311,8 @@ game/UpdateCorridorFallbackSearchMovementState.c:
 game/UpdateHitReactionMovementState.c:
 	.text       start:0x8001EF20 end:0x8001FA6C
 
-game/UpdateCorridorFollowMovementState.c:
-	.text       start:0x80020134 end:0x80020874
-
-game/UpdateCorridorFollowVariantMovementState.c:
-	.text       start:0x80020874 end:0x80020F78
+game/UpdateCorridorFollowMovementStates.c:
+	.text       start:0x80020134 end:0x80020F78
 
 game/fn_80021620.c:
 	.text       start:0x80021620 end:0x80021A18
