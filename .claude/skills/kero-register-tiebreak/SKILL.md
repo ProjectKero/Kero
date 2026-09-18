@@ -77,11 +77,19 @@ consolidate onto the real shared type in the same pass.
 
 ## Statement-order and computation-order levers
 
-- **A commutative AND/OR operand-order tie-break is NOT fixed by swapping
-  the C-level expression's left/right operand order** - MWCC canonicalizes
-  commutative bitwise-op operand order by its own rule. What works:
-  changing the RELATIVE COMPUTATION order - read one operand into its own
-  named temp BEFORE the other is computed (direction matters, try both).
+- **A commutative AND/OR/multiply (`fmuls`) operand-order tie-break is
+  NOT fixed by swapping the C-level expression's left/right operand
+  order** - MWCC canonicalizes commutative op operand order by its own
+  rule, regardless of source order (confirmed for both bitwise ops and
+  float multiply). What works: changing the RELATIVE COMPUTATION order -
+  compute one operand as its OWN named local, declared/assigned as a
+  separate statement BEFORE the full expression that uses it, instead of
+  inlining that operand's whole sub-expression directly into the larger
+  one (direction matters, try both operands). Real case: `a * b * c`
+  where `b` was a pooled float constant - inlining `(constB * fieldB) *
+  c` kept the wrong operand order even after naming the constant, but
+  `f32 tmp = constB * fieldB; ... tmp * c` (computed 1-2 statements
+  earlier, not inline) reproduced retail's order.
 - **A named temp for a call's return value can force an extra `mr`
   register round-trip at the very next call site.** `s32 x = Fn(...);
   Fn2(a, x);` can compile with an extra shuffle retail doesn't have;
