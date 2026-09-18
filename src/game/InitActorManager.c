@@ -21,7 +21,7 @@
 #include "game/SetPoolNodeReleaseHook.h"
 #include "game/fn_8012C524.h"
 #include "game/fn_800AE208.h"
-#include "game/fn_800B1C58.h"
+#include "game/PoolNodeReleaseHook.h"
 #include "game/fn_8012D754.h"
 #include "game/fn_8013B24C.h"
 
@@ -131,7 +131,7 @@ extern f32 lbl_8029ED14;
  * g_actorManager - it owns its own global state), links the pool array
  * to its companion word array via fn_8012C524(pool, words) (see that
  * extern's own comment - previously-undocumented role of the pool's own
- * +0 field), registers fn_800B1C58 as the shared pool-node release hook
+ * +0 field), registers PoolNodeReleaseHook as the shared pool-node release hook
  * and `g_actorManager+0x10` as the shared pool-node list head (the same
  * 2 globals game/PoolNodeList.c/ReleasePoolNode.c read), and forwards
  * the +0x50/+0x54 array pointers into the message-channel globals via
@@ -224,7 +224,7 @@ ActorManager *InitActorManager(void) {
 
         fn_8012C524((s32 *) am->actorPool, (s32) am->shapeTable);
 
-        SetPoolNodeReleaseHook((s32) fn_800B1C58);
+        SetPoolNodeReleaseHook((s32) PoolNodeReleaseHook);
         SetPoolNodeListHead((s32) &am->poolNodeListHead);
         MaybeSetMessageChannelField0x1168((s32) am->field0x50);
         MaybeSetMessageChannelField0x116C((s32) am->field0x54);

@@ -175,7 +175,7 @@
 #include "game/sweep_data/fn_800AB21C.h"
 #include "game/sweep_data/fn_800AB738.h"
 #include "game/CardWorkerThread.h"
-#include "game/fn_800B1C58.h"
+#include "game/PoolNodeReleaseHook.h"
 #include "game/DrawWidgetGlyphGrid.h"
 #include "game/AdvanceMessageTypewriter.h"
 #include "game/sweep_data/fn_800BDDA4.h"
@@ -3108,17 +3108,17 @@ struct {
     void* p10;
     void* p11;
 } jumptable_8024FD6C = {
-    (void*)((u8*)fn_800B1C58 + 0x44),
-    (void*)((u8*)fn_800B1C58 + 0x74),
-    (void*)((u8*)fn_800B1C58 + 0xBC),
-    (void*)((u8*)fn_800B1C58 + 0xBC),
-    (void*)((u8*)fn_800B1C58 + 0xA0),
-    (void*)((u8*)fn_800B1C58 + 0xEC),
-    (void*)((u8*)fn_800B1C58 + 0x114),
-    (void*)((u8*)fn_800B1C58 + 0x114),
-    (void*)((u8*)fn_800B1C58 + 0x114),
-    (void*)((u8*)fn_800B1C58 + 0x44),
-    (void*)((u8*)fn_800B1C58 + 0xB4)
+    (void*)((u8*)PoolNodeReleaseHook + 0x44),
+    (void*)((u8*)PoolNodeReleaseHook + 0x74),
+    (void*)((u8*)PoolNodeReleaseHook + 0xBC),
+    (void*)((u8*)PoolNodeReleaseHook + 0xBC),
+    (void*)((u8*)PoolNodeReleaseHook + 0xA0),
+    (void*)((u8*)PoolNodeReleaseHook + 0xEC),
+    (void*)((u8*)PoolNodeReleaseHook + 0x114),
+    (void*)((u8*)PoolNodeReleaseHook + 0x114),
+    (void*)((u8*)PoolNodeReleaseHook + 0x114),
+    (void*)((u8*)PoolNodeReleaseHook + 0x44),
+    (void*)((u8*)PoolNodeReleaseHook + 0xB4)
 };
 
 u8 gap_05_8024FD98_data[0x8] = {

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_800B1C58(void);
+void PoolNodeReleaseHook(u8 *node);
 
 #endif

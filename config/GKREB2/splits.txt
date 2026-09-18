@@ -1924,6 +1924,9 @@ game/AllocActor.c:
 game/SnapActorToGroundHeight.c:
 	.text       start:0x800B1B38 end:0x800B1C58
 
+game/PoolNodeReleaseHook.c:
+	.text       start:0x800B1C58 end:0x800B1D88
+
 game/InitRenderSlotFromTemplate.c:
 	.text       start:0x800B1D88 end:0x800B1E40
 
