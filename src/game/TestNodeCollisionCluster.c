@@ -593,13 +593,13 @@ s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
 /**
  * @note Address: 0x800B6FE0
  * @note Size: 0x348
- * @note Match: 23.86% fuzzy (report.json fuzzy_match_percent, unchanged
- * by this file's own fusion); strict positional instruction comparison
- * is much lower (43/280, 15.36%). NonMatching: prologue shape itself
- * differs (retail uses a plain fixed `stwu` frame, this compile uses a
- * dynamic stack-realignment prologue - `clrlwi`/`subfic`/`stwux`),
- * cascading through the whole function - already far from a close match
- * either way, not chased further.
+ * @note Match: 23.86%
+ *
+ * NonMatching (unchanged by this file's own fusion): prologue shape
+ * itself differs (retail uses a plain fixed `stwu` frame, this compile
+ * uses a dynamic stack-realignment prologue - `clrlwi`/`subfic`/`stwux`),
+ * cascading through the whole function - already far from a close match,
+ * not chased further.
  *
  * Collects every `CollisionNode` within `threshold` of the segment from
  * `actor`'s own cached position (`actor+0x38`, the same AABB-shaped

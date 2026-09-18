@@ -293,37 +293,12 @@ function with `fuzzy_match_percent < 100.0` (the same near-100% list
 you'd scan for quick NonMatching wins) - that's what actually caught this
 one.
 
-**`fuzzy_match_percent` isn't simply "less trustworthy" than a strict
-instruction-position count - the two measure genuinely different things,
-and neither is unconditionally the "honest" one.** `fuzzy_match_percent`
-is a sequence-alignment score: it correctly recognizes that a block of
-instructions appearing in a DIFFERENT ORDER (e.g. retail batches several
-`.sdata2` float loads together near a function's top, this compile
-interleaves the same loads with their stores instead - same values,
-same logic, genuinely reordered) is still highly SIMILAR code, and
-scores it accordingly high. A strict positional instruction-count
-("N mismatches of M instructions", from `elfutil.py diff`) penalizes
-every instruction after the reorder point as "different" even though
-the logic is identical - producing a much lower, more pessimistic
-number for exactly this shape. **Before overriding a file's own
-`fuzzy_match_percent`-sourced `@note Match` line with a "more honest"
-positional-count number, check WHY they disagree**: if `raw_bytes_match`
-shows a 1-2 word pure relocation-naming diff (the well-known SDA/
-anonymous-pool-constant false-positive class), the low positional count
-is spurious and the honest fix is a small instruction-derived percentage
-close to the fuzzy one. But if the diff shows dozens of genuinely
-reordered instructions (not just relocation names), the fuzzy score is
-likely the MORE representative one, and a harshly low positional count
-is not actually "more honest" - it's measuring something else. Confirmed
-by a real incident: `ResetThrowResultLayoutPhase1/2.c`/`fn_800B6FE0`
-were first mis-diagnosed as "regressed by their own file fusion" purely
-because their positional instruction-count crashed far below their
-long-standing `fuzzy_match_percent` value; rebuilding each function as a
-TRULY STANDALONE isolated compile (outside the fused TU, exact
-pre-fusion source) reproduced the identical positional mismatch count,
-proving the gap predated the fusion entirely and was a reordered-load
-shape, not a regression - the fusion was innocent, and the original
-fuzzy-sourced percentage had been right all along.
+**`fuzzy_match_percent` vs. a strict instruction-position count**: see
+"Writing the match-status doc comment" below for the canonical rule
+(fuzzy by default, positional-count substitution only for the narrow
+pure-relocation-naming case) and the `ResetThrowResultLayoutPhase1/2.c`/
+`fn_800B6FE0` incident that motivated it - don't re-derive or restate the
+rule here, that section is the one source of truth for it.
 
 **Inverse audit (find free wins)**: query units where `metadata.complete`
 is `False` but every function already shows `fuzzy_match_percent == 100.0`
@@ -360,12 +335,52 @@ Every landed function's doc comment carries a greppable
 `@note Match: N%` line, in the same block as the existing `@note Address:`/
 `@note Size:` lines - not free-text phrasing ("TRUE 100%", "byte-identical",
 "raw_bytes_match IDENTICAL" are all the same fact spelled 4 different,
-non-greppable ways). `N` is the real byte-match percentage: `100` for a
-confirmed TRUE 100% function, or whatever percentage the verification
-already produced otherwise (report.json's `fuzzy_match_percent`, or an
-instruction-diff-derived number like "70/93 instructions match" -> `75`).
-Never fabricate a percentage - omit the line if it's genuinely never been
-diffed.
+non-greppable ways). Never fabricate a percentage - omit the line if it's
+genuinely never been diffed.
+
+**`@note Match: N%` is always exactly ONE number, never two side-by-side
+"competing" percentages.** `N` is `report.json`'s own `fuzzy_match_percent`
+by default - full stop, that is the project's one standard, universally-
+comparable metric, and 100 for a confirmed TRUE 100% function is a special
+case of this same rule (fuzzy_match_percent is 100.0 there too).
+
+**The ONE narrow exception**: substitute an instruction-diff-derived
+percentage (from `elfutil.py diff`'s "N mismatches of M instructions",
+computed as `(M-N)/M`) INSTEAD of `fuzzy_match_percent` only when you've
+confirmed `fuzzy_match_percent` is flat wrong for this specific function -
+i.e. `raw_bytes_match`/`rawdiff` shows real diffs that are PURELY
+anonymous-vs-named relocation naming (SDA float/double pool constants,
+jump tables, string-pool slots - see "A 'relocation differs' hit isn't
+always real" above) with no other divergence, cascading branch-target
+shifts caused only by an earlier such naming difference's size delta
+don't count as "other divergence". This is a REPLACEMENT for the broken
+number, not a second metric living alongside it - never write both
+percentages into the same `@note Match:` line.
+
+**Do NOT apply that substitution when the underlying diff shows genuine
+multi-instruction REORDERING** (retail batches several loads together
+that this compile interleaves with stores instead, or a different
+statement/scheduling order generally) rather than pure naming - in that
+case `fuzzy_match_percent`'s sequence-alignment scoring is legitimately
+MORE representative of true code similarity than a strict instruction-
+position count, and overriding it with the harsher positional number is
+itself a mistake, not a fix. A real incident: `ResetThrowResultLayoutPhase1/2.c`/
+`fn_800B6FE0` (`TestNodeCollisionCluster.c`) looked "regressed" purely
+from this confusion; a truly standalone isolated recompile proved
+`fuzzy_match_percent`'s original number (74.72%/78.5%/23.86%) was right
+all along and the positional count was just measuring reordering, not a
+real regression or a wrong claim. When you genuinely need to describe
+BOTH facts (the real fuzzy score AND that a strict count reads much
+lower due to reordering), put the fuzzy percentage on the `@note Match:`
+line and explain the reordering in the prose below it - never as a
+second number on the `@note Match:` line itself.
+
+**When in doubt which case applies**: read the actual `elfutil.py diff`
+output. Every line reading "relocation differs" with otherwise-identical
+operands (same mnemonic, same registers, only the symbol name/`@N` differs)
+is the naming class. Any line showing genuinely different instructions,
+different registers on non-naming grounds, or a different operation order
+is the reordering class - trust `fuzzy_match_percent` there.
 
 Once a function reaches 100%, its ENTIRE comment collapses to just
 Address/Size/Match plus a plain factual description of what the code

@@ -15,17 +15,15 @@ extern f32 lbl_8029DEF0, lbl_8029DF6C;
 /**
  * @note Address: 0x8006CE34
  * @note Size: 0x328
- * @note Match: 74.72% fuzzy (report.json fuzzy_match_percent); strict
- * positional instruction comparison is much lower (89/225, 39.56%) -
- * independently confirmed via a truly standalone isolated compile
- * (outside this fused TU entirely) that this gap predates the fusion
- * and isn't a TU-sharing/register-pressure side effect. Retail batches
- * several `.sdata2` float loads together near the top of the function;
- * this compile interleaves the same loads with their stores instead -
- * same values/logic, genuinely reordered, which is why the fuzzy
- * (sequence-alignment) score reads much higher than a strict
- * instruction-position count. NonMatching either way, not chased
- * further given the scale of the reorder.
+ * @note Match: 74.72%
+ *
+ * NonMatching: retail batches several `.sdata2` float loads together
+ * near the top of the function; this compile interleaves the same loads
+ * with their stores instead - same values/logic, genuinely reordered
+ * (confirmed via a truly standalone isolated compile, outside this
+ * file's own fusion entirely, reproducing the identical instruction
+ * shape - this predates the fusion and isn't a TU-sharing side effect).
+ * Not chased further given the scale of the reorder.
  *
  * Attract Mode throw-result sub-state 2's own "reset visual layout"
  * helper - initializes the caption/board animation-tween fields of the
@@ -170,12 +168,12 @@ void ResetThrowResultLayoutPhase2(void *sub) {
 /**
  * @note Address: 0x8006D15C
  * @note Size: 0x340
- * @note Match: 78.5% fuzzy (report.json fuzzy_match_percent); strict
- * positional instruction comparison is much lower (99/226, 43.81%) -
- * independently confirmed via a truly standalone isolated compile that
- * this gap predates the file's own fusion and isn't a TU-sharing side
- * effect. Same reordered-loads-vs-stores shape as the sibling
- * ResetThrowResultLayoutPhase2 above - not chased further.
+ * @note Match: 78.5%
+ *
+ * NonMatching: same reordered-loads-vs-stores shape as the sibling
+ * ResetThrowResultLayoutPhase2 above (confirmed via a truly standalone
+ * isolated compile that this predates the file's own fusion) - not
+ * chased further.
  *
  * Attract Mode throw-result sub-state 1's own "reset visual layout"
  * helper - the sibling of ResetThrowResultLayoutPhase2 (sub-state 2's own version, see
