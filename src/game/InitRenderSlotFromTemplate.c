@@ -25,23 +25,23 @@ extern const f32 kRenderSlotDefaultScale;
  * from fn_8012C428(link). Finishes with SwitchAnimChannel(ctx, 0).
  */
 void InitRenderSlotFromTemplate(void *ctx, void *link) {
-    RenderSlotExtraData *obj;
+    RenderSlotExtraData *extraData;
     f32 scale;
 
     *(s16 *) ((u8 *) ctx + 0x14) = 0;
     *(s8 *) ((u8 *) ctx + 0x16) = 4;
     LinkPoolNode(g_actorManager->poolNodeListHead, ctx);
 
-    obj = (RenderSlotExtraData *) AllocExtraBuffer(ctx, 0x180, 0);
+    extraData = (RenderSlotExtraData *) AllocExtraBuffer(ctx, 0x180, 0);
     scale = kRenderSlotDefaultScale;
-    obj->scale = scale;
-    obj->sentinel = -1;
-    obj->scaleMirror = scale;
-    obj->link = link;
-    obj->unkE0 = *(u16 *) ((u8 *) link + 0x58);
-    obj->unkE2 = *(u16 *) ((u8 *) link + 0x5A);
+    extraData->scale = scale;
+    extraData->sentinel = -1;
+    extraData->scaleMirror = scale;
+    extraData->link = link;
+    extraData->unkE0 = *(u16 *) ((u8 *) link + 0x58);
+    extraData->unkE2 = *(u16 *) ((u8 *) link + 0x5A);
     if (link != NULL) {
-        obj->unkDC = fn_8012C428(link);
+        extraData->unkDC = fn_8012C428(link);
     }
     SwitchAnimChannel(ctx, 0);
 }

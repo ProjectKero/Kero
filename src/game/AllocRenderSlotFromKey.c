@@ -11,6 +11,7 @@
 #include "game/InsertRenderSlotKeyRecordFast.h"
 #include "game/SwitchAnimChannel.h"
 #include "game/ActorManager.h"
+#include "game/RenderSlotExtraData.h"
 
  /* now landed - see game/LookupRenderSlotKeyRecordFast.c; real 2nd-arg type is `const char *`, kept `s32` here since it's harmless for codegen (register-passed) and this file is already TRUE 100% */
  /* now landed - see game/LookupRenderSlotKeyRecordSlow.c; same real-type note as LookupRenderSlotKeyRecordFast above */
@@ -60,7 +61,7 @@ void *AllocRenderSlotFromKey(void *a, s32 key) {
     ActorManager *mgr = g_actorManager;
     void *link;
     void *actor;
-    void *obj;
+    RenderSlotExtraData *extraData;
     RawWords3 vecA;
     RawWords3 vecB;
 
@@ -96,18 +97,18 @@ void *AllocRenderSlotFromKey(void *a, s32 key) {
 
     LinkPoolNode(g_actorManager->poolNodeListHead, actor);
 
-    obj = AllocExtraBuffer(actor, 0x180, 0);
+    extraData = (RenderSlotExtraData *) AllocExtraBuffer(actor, 0x180, 0);
     {
         f32 scale = kRenderSlotDefaultScale;
-        *(f32 *) ((u8 *) obj + 0x18) = scale;
-        *(s32 *) ((u8 *) obj + 0xc0) = -1;
-        *(f32 *) ((u8 *) obj + 0xc4) = scale;
+        extraData->scale = scale;
+        extraData->sentinel = -1;
+        extraData->scaleMirror = scale;
     }
-    *(void **) ((u8 *) obj + 0xd0) = link;
-    *(u16 *) ((u8 *) obj + 0xe0) = *(u16 *) ((u8 *) link + 0x58);
-    *(u16 *) ((u8 *) obj + 0xe2) = *(u16 *) ((u8 *) link + 0x5a);
+    extraData->link = link;
+    extraData->unkE0 = *(u16 *) ((u8 *) link + 0x58);
+    extraData->unkE2 = *(u16 *) ((u8 *) link + 0x5a);
     if (link != NULL) {
-        *(s32 *) ((u8 *) obj + 0xdc) = fn_8012C428(link);
+        extraData->unkDC = fn_8012C428(link);
     }
     SwitchAnimChannel(actor, 0);
 
