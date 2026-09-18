@@ -19,19 +19,6 @@ extern const f32 lbl_8029FF28; /* 0.0f */
  * toward zero (clearing the flag once reached). Quantizes the final +0x10
  * value to the output byte (+0x3), with an explicit zero short-circuit when
  * it's at/below the +0x1C bound.
- *
- * NonMatching, 85.8% fuzzy match (report.json). The `& ~0xFE` bit-clear
- * rewritten as a real `VibrationWaveformFlags` bitfield write (see
- * include/game/VibrationWaveformFlags.h - MWCC's bitfield-store codegen
- * materializes even a literal 0 into a register and inserts via `rlwimi`,
- * matching retail; a plain mask expression compiles to `rlwinm`/`clrlwi`
- * instead) closed part of the gap. Field offsets and all 4 `cror eq,lt/gt,eq`
- * <=/>= branch conditions still believed correct. Remaining real residual:
- * retail loads `lbl_8029FF28` (0.0f) ONCE at function entry and reuses that
- * same register for both the initial `<= 0` comparison and the later
- * `field0x10 = 0.0f` store; this compile reloads it fresh at each use. Tried
- * hoisting it into a single named `zero` local used at all 3 sites -
- * regressed, reverted. Not chased further.
  */
 void fn_8013F9E8(void *arg0, f32 farg0) {
     f32 temp_f0;

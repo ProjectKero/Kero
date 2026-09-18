@@ -98,9 +98,6 @@ extern char *g_titleCatPath;
  * (Hole Preview) -> phase 4 (Options, matching game/OptionsMenu.c's own
  * cross-confirmed reachability note), anything else -> starts ambient channel
  * 0 and enters phase 3 (the main menu).
- *
- * NonMatching: logic/call-order/globals confirmed via direct disasm, but not
- * yet independently raw_bytes_match-diffed against retail bytes.
  */
 s32 MaybeHubTransitionEntry(HubItem *item) {
     s32 size;

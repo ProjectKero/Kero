@@ -36,8 +36,7 @@ extern FontAtlasContext *g_activeFontAtlas;
  * MaybeDrawLanguageSelectMenu's own inline Tev setup (for its background
  * quads) legitimately differs, since it's a separate draw pass, not the same
  * setup with a bug (see that file's own comment on
- * MaybeDrawFullscreenGradientQuad/this function). Not independently
- * byte-diffed against retail yet.
+ * MaybeDrawFullscreenGradientQuad/this function).
  */
 void MaybeBindTextRenderState(void) {
     FontAtlasContext *ctx = g_activeFontAtlas;

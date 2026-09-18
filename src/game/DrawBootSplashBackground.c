@@ -23,8 +23,7 @@ extern TexturedRect lbl_80166828;
  * +8, confirmed identical convention). Same render-state reset sequence
  * (gradient quad, texture bind, render options, channel params, Tev setup,
  * flush) but draws exactly one quad (from lbl_80166828) instead of the
- * language-menu's animated set - the static boot-splash background image. Not
- * independently byte-diffed against retail yet.
+ * language-menu's animated set - the static boot-splash background image.
  */
 void MaybeDrawBootSplashBackground(MessageTextureCacheEntry *cache) {
     MaybeDrawFullscreenGradientQuad(0xFF, 0xFF);

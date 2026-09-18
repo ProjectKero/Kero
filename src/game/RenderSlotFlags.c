@@ -12,8 +12,7 @@
  * struct at ctx+0x74 and writes `value` to its offset 0x21 and the constant 4
  * to its offset 0x20. Returns `ctx` unchanged (real disasm sets r3=ctx right
  * before the final 2 stores, with no other use of the original ctx after
- * fn_8003E6B8 - the standard "returns its own first arg" pattern). Not
- * independently byte-diffed against retail yet.
+ * fn_8003E6B8 - the standard "returns its own first arg" pattern).
  */
 void *MaybeConfigureRenderSlot(void *ctx, s32 value) {
     u8 *slot;
