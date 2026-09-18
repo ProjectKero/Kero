@@ -30,7 +30,7 @@ static const double twon24 = 5.96046447753906250000e-08;
 /**
  * @note Address: 0x800FD508
  * @note Size: 0xE54
- * @note Match: 97.06% (890/917 instructions)
+ * @note Match: 97.06% (instrs, 890/917)
  *
  * NonMatching: honest anonymous-vs-named pooled-constant gap, same
  * accepted class as game/FloatSplitUtil.c - not source-fixable.

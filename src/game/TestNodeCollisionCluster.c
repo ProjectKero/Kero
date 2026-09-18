@@ -593,7 +593,7 @@ s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
 /**
  * @note Address: 0x800B6FE0
  * @note Size: 0x348
- * @note Match: 23.86%
+ * @note Match: 23.86% (fuzzy)
  *
  * NonMatching (unchanged by this file's own fusion): prologue shape
  * itself differs (retail uses a plain fixed `stwu` frame, this compile

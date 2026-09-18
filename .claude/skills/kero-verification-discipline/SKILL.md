@@ -338,24 +338,30 @@ Every landed function's doc comment carries a greppable
 non-greppable ways). Never fabricate a percentage - omit the line if it's
 genuinely never been diffed.
 
-**`@note Match: N%` is always exactly ONE number, never two side-by-side
-"competing" percentages.** `N` is `report.json`'s own `fuzzy_match_percent`
-by default - full stop, that is the project's one standard, universally-
-comparable metric, and 100 for a confirmed TRUE 100% function is a special
-case of this same rule (fuzzy_match_percent is 100.0 there too).
+**`@note Match: N%` always states exactly ONE number, and the line ALWAYS
+names which metric produced it - never leave the metric implicit, even
+for the common case.** Two metrics exist project-wide and they are NOT
+interchangeable, so the tag is mandatory every single time, with no
+"default that doesn't need saying":
 
-**The ONE narrow exception**: substitute an instruction-diff-derived
-percentage (from `elfutil.py diff`'s "N mismatches of M instructions",
-computed as `(M-N)/M`) INSTEAD of `fuzzy_match_percent` only when you've
-confirmed `fuzzy_match_percent` is flat wrong for this specific function -
-i.e. `raw_bytes_match`/`rawdiff` shows real diffs that are PURELY
-anonymous-vs-named relocation naming (SDA float/double pool constants,
-jump tables, string-pool slots - see "A 'relocation differs' hit isn't
-always real" above) with no other divergence, cascading branch-target
-shifts caused only by an earlier such naming difference's size delta
-don't count as "other divergence". This is a REPLACEMENT for the broken
-number, not a second metric living alongside it - never write both
-percentages into the same `@note Match:` line.
+- `@note Match: N% (fuzzy)` - `N` is `report.json`'s own
+  `fuzzy_match_percent`. This is the normal case for almost every
+  function, including a confirmed TRUE 100% (fuzzy_match_percent is
+  100.0 there too) - still write `(fuzzy)`, don't drop the tag just
+  because it's the common case.
+- `@note Match: N% (instrs)` - `N` is an instruction-diff-derived
+  percentage from `elfutil.py diff`'s "N mismatches of M instructions"
+  output, computed as `(M-N)/M`. Use this tag ONLY when you've confirmed
+  `fuzzy_match_percent` is flat wrong for this specific function - i.e.
+  `raw_bytes_match`/`rawdiff` shows real diffs that are PURELY
+  anonymous-vs-named relocation naming (SDA float/double pool constants,
+  jump tables, string-pool slots - see "A 'relocation differs' hit isn't
+  always real" above) with no other divergence; cascading branch-target
+  shifts caused only by an earlier such naming difference's size delta
+  don't count as "other divergence". This REPLACES the `(fuzzy)` value
+  for that function - never write both a `(fuzzy)` and an `(instrs)`
+  percentage on the same `@note Match:` line, and never invent a third
+  tag or leave a number untagged.
 
 **Do NOT apply that substitution when the underlying diff shows genuine
 multi-instruction REORDERING** (retail batches several loads together
@@ -381,6 +387,18 @@ operands (same mnemonic, same registers, only the symbol name/`@N` differs)
 is the naming class. Any line showing genuinely different instructions,
 different registers on non-naming grounds, or a different operation order
 is the reordering class - trust `fuzzy_match_percent` there.
+
+**The `(fuzzy)`/`(instrs)` tag is a NEW convention (introduced 2026-09-18)
+- the vast majority of already-existing `@note Match: N%` lines project-
+wide predate it and are untagged.** An untagged existing line was always
+implicitly fuzzy-sourced (that was the only metric ever used before this
+convention existed), so don't treat an untagged line you encounter as
+wrong or in need of an urgent fix on its own - retrofitting the whole
+project's existing lines is a separate, large, not-yet-started future
+backlog item. What this convention requires is: any `@note Match` line
+you ADD or EDIT from now on gets the explicit tag, full stop - new/edited
+lines and old untouched ones are allowed to look different until that
+future retrofit happens.
 
 Once a function reaches 100%, its ENTIRE comment collapses to just
 Address/Size/Match plus a plain factual description of what the code
@@ -418,7 +436,7 @@ the verification process. Cut, once 100% is confirmed:
 /**
  * @note Address: 0x800CA1DC
  * @note Size: 0x70
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Classic AABB-vs-AABB overlap test: box1 is 6 contiguous floats
  * (min.x/y/z then max.x/y/z); otherMin/otherMax are the other

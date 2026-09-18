@@ -38,7 +38,7 @@ struct blah {
 /**
  * @note Address: 0x800DB690
  * @note Size: 0xD8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 static void cb(s32 type, DVDCommandBlock *cmdBlock) {
     if (type > 0) {
@@ -63,7 +63,7 @@ static void cb(s32 type, DVDCommandBlock *cmdBlock) {
 /**
  * @note Address: 0x800DB768
  * @note Size: 0x168
- * @note Match: 91.11% (82/90 instructions)
+ * @note Match: 91.11% (instrs, 82/90)
  *
  * NonMatching: real logic 100% verbatim, no structural divergence from
  * pikmin2's literal source. Both remaining diffs are cosmetic

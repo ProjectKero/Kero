@@ -15,7 +15,7 @@ extern f32 lbl_8029DEF0, lbl_8029DF6C;
 /**
  * @note Address: 0x8006CE34
  * @note Size: 0x328
- * @note Match: 74.72%
+ * @note Match: 74.72% (fuzzy)
  *
  * NonMatching: retail batches several `.sdata2` float loads together
  * near the top of the function; this compile interleaves the same loads
@@ -168,7 +168,7 @@ void ResetThrowResultLayoutPhase2(void *sub) {
 /**
  * @note Address: 0x8006D15C
  * @note Size: 0x340
- * @note Match: 78.5%
+ * @note Match: 78.5% (fuzzy)
  *
  * NonMatching: same reordered-loads-vs-stores shape as the sibling
  * ResetThrowResultLayoutPhase2 above (confirmed via a truly standalone

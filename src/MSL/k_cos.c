@@ -14,7 +14,7 @@ static const double C6 = -1.13596475577881948265e-11;
 /**
  * @note Address: 0x800FD414
  * @note Size: 0xF4
- * @note Match: 80.33% (49/61 instructions)
+ * @note Match: 80.33% (instrs, 49/61)
  *
  * NonMatching: honest anonymous-vs-named pooled-constant gap, same
  * accepted class as game/FloatSplitUtil.c - not source-fixable.

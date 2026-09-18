@@ -1,7 +1,7 @@
 /**
  * @note Address: 0x8006FFB4
  * @note Size: 0xB4
- * @note Match: 95.56% (43/45 instructions)
+ * @note Match: 95.56% (instrs, 43/45)
  *
  * m2c_sweep candidate, hand-fixed: m2c emitted an M2C_ERROR for an
  * unhandled "cror eq, gt, eq" instruction, from the real

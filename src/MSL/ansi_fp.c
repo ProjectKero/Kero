@@ -194,7 +194,7 @@ static inline void __rounddec(decimal* d, int digits)
 /**
  * @note Address: 0x800F8F60
  * @note Size: 0x110
- * @note Match: 91.18% (62/68 instructions)
+ * @note Match: 91.18% (instrs, 62/68)
  *
  * NonMatching: honest anonymous-vs-named pooled-constant/string gap,
  * same accepted class as game/FloatSplitUtil.c - not source-fixable.
@@ -233,7 +233,7 @@ void __ull2dec(decimal* result, unsigned long long val)
 /**
  * @note Address: 0x800F8CD4
  * @note Size: 0x28C
- * @note Match: 84.66% (138/163 instructions)
+ * @note Match: 84.66% (instrs, 138/163)
  *
  * NonMatching: honest anonymous-vs-named pooled-constant/string gap,
  * same accepted class as game/FloatSplitUtil.c - not source-fixable.
@@ -307,7 +307,7 @@ void __timesdec(decimal* result, const decimal* x, const decimal* y)
 /**
  * @note Address: 0x800F8BE8
  * @note Size: 0xEC
- * @note Match: 84.75% (50/59 instructions)
+ * @note Match: 84.75% (instrs, 50/59)
  *
  * NonMatching: honest anonymous-vs-named pooled-constant/string gap,
  * same accepted class as game/FloatSplitUtil.c - not source-fixable.
@@ -358,7 +358,7 @@ void __str2dec(decimal* d, const char* s, short exp)
 /**
  * @note Address: 0x800F88A8
  * @note Size: 0x340
- * @note Match: 64.90% (135/208 instructions)
+ * @note Match: 64.90% (instrs, 135/208)
  *
  * NonMatching: honest anonymous-vs-named pooled-constant/string/jump-
  * table gap, same accepted class as game/FloatSplitUtil.c - cascades
@@ -485,7 +485,7 @@ void dummy(decimal* result, short exp)
 /**
  * @note Address: 0x800F866C
  * @note Size: 0x23C
- * @note Match: 99.30% (142/143 instructions)
+ * @note Match: 99.30% (instrs, 142/143)
  *
  * NonMatching: honest anonymous-vs-named pooled-constant gap, same
  * accepted class as game/FloatSplitUtil.c - not source-fixable.

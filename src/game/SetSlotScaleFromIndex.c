@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x80028108
  * @note Size: 0x30
- * @note Match: 91.67% (11/12 instructions)
+ * @note Match: 91.67% (instrs, 11/12)
  *
  * Same list-node-back-link convention as OpQueueActorSpawnA/B: writes
  * `stack`'s own field -4 (an int index), converted to float, into `ctx`'s own
