@@ -51,11 +51,14 @@ void MaybeSetSlotVec3Field(void *ctx, void *values, s32 mode) {
  * function's own field reads, which land exactly on Actor's already-
  * independently-confirmed fields: `+0x38/0x3C/0x40` (posX/Y/Z),
  * `+0x5C/0x60/0x64` (the rotation matrix's own 3rd row), `+0x74`
- * (extraData), `+0x10` (flags). Kept as raw offset casts anyway -
- * switching to real Actor.h field access here regresses this
- * previously-TRUE-100%-confirmed function (47 real diffs), a genuine
- * codegen-shape tie-break, not just a naming choice; only
- * MaybeSetSlotVec3Field above was actually converted. Sets bits
+ * (extraData), `+0x10` (flags). Declared directly as the PARAMETER's own
+ * type (not an internal `Actor *parent = (Actor *) parentArg;` local) -
+ * that distinction matters: introducing an extra local regressed this
+ * previously-TRUE-100%-confirmed function to 47 real diffs by forcing
+ * an extra register shuffle (retail keeps `parent` in r30/`child` in
+ * r31; the extra-local version swapped them). Retyping the parameter
+ * itself instead reproduces retail's exact r30/r31 assignment - TRUE
+ * 100% confirmed. Sets bits
  * 0x08000000/0x104 in parent's own flags, allocates a type-3 actor,
  * dispatches fn_8003E6B8(child, 0x39), then copies parent's position and
  * rotation 3rd row into the child's own extra-data sub-struct at
@@ -69,26 +72,26 @@ void MaybeSetSlotVec3Field(void *ctx, void *values, s32 mode) {
  * g_actorEventOpcodeTable dispatch table) as a 1-arg getter whose return
  * value becomes dest->result.
  */
-void *MaybeSpawnLinkedChildActor(void *parent) {
-    void *child;
+void *MaybeSpawnLinkedChildActor(Actor *parent) {
+    Actor *child;
     void *sub;
     void *parentSub;
 
-    *(s32 *) ((u8 *) parent + 0x10) |= 0x08000000 | 0x104;
-    child = AllocActor(3, (s32) parent, -1);
+    parent->flags |= 0x08000000 | 0x104;
+    child = (Actor *) AllocActor(3, (s32) parent, -1);
     fn_8003E6B8(child, 0x39);
-    sub = *(void **) ((u8 *) child + 0x74);
+    sub = child->extraData;
     *(void **) ((u8 *) sub + 0x58) = parent;
-    *(f32 *) ((u8 *) sub + 0x5C) = *(f32 *) ((u8 *) parent + 0x38);
-    *(f32 *) ((u8 *) sub + 0x60) = *(f32 *) ((u8 *) parent + 0x3C);
-    *(f32 *) ((u8 *) sub + 0x64) = *(f32 *) ((u8 *) parent + 0x40);
-    *(f32 *) ((u8 *) sub + 0x68) = *(f32 *) ((u8 *) parent + 0x5C);
-    *(f32 *) ((u8 *) sub + 0x6C) = *(f32 *) ((u8 *) parent + 0x60);
-    *(f32 *) ((u8 *) sub + 0x70) = *(f32 *) ((u8 *) parent + 0x64);
-    parentSub = *(void **) ((u8 *) parent + 0x74);
+    *(f32 *) ((u8 *) sub + 0x5C) = parent->posX;
+    *(f32 *) ((u8 *) sub + 0x60) = parent->posY;
+    *(f32 *) ((u8 *) sub + 0x64) = parent->posZ;
+    *(f32 *) ((u8 *) sub + 0x68) = parent->rot[2][0];
+    *(f32 *) ((u8 *) sub + 0x6C) = parent->rot[2][1];
+    *(f32 *) ((u8 *) sub + 0x70) = parent->rot[2][2];
+    parentSub = parent->extraData;
     *(void **) ((u8 *) parentSub + 4) = child;
     *(s32 *) ((u8 *) parentSub + 0) |= 0x04000000;
-    *(s32 *) ((u8 *) parent + 0x10) &= 0xFFFFFFFB;
+    parent->flags &= 0xFFFFFFFB;
     *(f32 *) ((u8 *) sub + 0x4C) = kSpawnChildTimerZero;
     *(s8 *) ((u8 *) sub + 0x20) = 9;
     return child;

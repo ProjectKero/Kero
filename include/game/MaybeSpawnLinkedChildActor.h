@@ -2,7 +2,8 @@
 #define _GAME_MAYBESPAWNLINKEDCHILDACTOR
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void *MaybeSpawnLinkedChildActor(void *parent);
+void *MaybeSpawnLinkedChildActor(Actor *parent);
 
 #endif

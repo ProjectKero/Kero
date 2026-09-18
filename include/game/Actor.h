@@ -24,11 +24,18 @@
  * back-link. IMPORTANT: converting a raw offset-cast call site to real
  * struct-field access is not always codegen-neutral even when the
  * field identity is 100% correct - always verify each conversion with
- * a fresh rawdiff, and revert to raw casts (keeping the confirmed
- * identity documented in prose) if it regresses a previously-matching
- * function. Confirmed real case: game/SetSlotVec3Field.c's
+ * a fresh rawdiff. If it regresses, don't just give up and revert to
+ * raw casts - dig into the actual instruction diff first
+ * (`elfutil.py diff ... --full`) to find the real cause; it is
+ * sometimes fixable. Confirmed real case: game/SetSlotVec3Field.c's
  * MaybeSpawnLinkedChildActor regressed from TRUE 100% to 47 real diffs
- * when converted; kept as raw casts there.
+ * when first converted via an added `Actor *parent = (Actor *) arg;`
+ * local - the instruction diff showed retail keeping `parent` in r30/
+ * `child` in r31 while the extra-local version swapped them. Declaring
+ * the PARAMETER ITSELF as `Actor *` (not an internal cast-local)
+ * reproduced retail's exact register assignment - TRUE 100%, no revert
+ * needed. When a struct-typed local vs. a struct-typed PARAMETER
+ * produces different codegen, prefer retyping the parameter directly.
  */
 typedef struct Actor {
     void *next;         /* 0x00 - singly-linked actor-list next pointer (a different list than the pool free-list at +0xC) */

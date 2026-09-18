@@ -37,7 +37,7 @@
 extern s32 MaybeGetActorExtraDataShortField0x2E(void *arg);
 
 extern s32 g_renderSlotHandleTable[];
-extern f32 lbl_8029CFE0;
+extern const f32 lbl_8029CFE0;
 extern MotionTrailBuffer g_motionTrailBuffer;
 extern f32 kOneThirtieth;
 extern f32 lbl_8029D004;
@@ -157,13 +157,13 @@ void OpForwardTwoValues1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002EAF8
  * @note Size: 0x48
+ * @note Match: 100%
  *
  * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
- * param) is never touched. Builds a 3-float array {stack[-2], 0.0f,
- * stack[-1]} (likely an X/0/Z ground position) and forwards it to
- * MaybeSetSlotVec3Field((void *) stack[-4], values, stack[-3]) - the previously
- * unidentified only direct `bl` caller noted in that file's own
- * comment.
+ * param) is never touched. Builds a 3-float array {stack[-2],
+ * lbl_8029CFE0 (0.0f), stack[-1]} (likely an X/0/Z ground position) and
+ * forwards it to MaybeSetSlotVec3Field((void *) stack[-4], values,
+ * stack[-3]).
  */
 void OpForwardSlotGroundPosition(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
