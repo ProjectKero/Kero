@@ -38,7 +38,7 @@ extern f32 kOneThirtieth;
  */
 void OpForwardTwoValues25(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MaybeSetActorExtraDataByteField0x25((void *) stack[-2], stack[-1]);
+    MaybeSetActorExtraDataByteField0x25((Actor *) stack[-2], stack[-1]);
 }
 
 /**

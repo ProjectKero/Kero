@@ -11,8 +11,8 @@
  * Confirmed caller is OpForwardTwoValues25 (game/ForwardTwoValues25.c),
  * reached only through g_actorEventOpcodeTable.
  */
-void MaybeSetActorExtraDataByteField0x25(void *actor, s32 value) {
-    void *extraData = ((Actor *) actor)->extraData;
+void MaybeSetActorExtraDataByteField0x25(Actor *actor, s32 value) {
+    void *extraData = actor->extraData;
     *(s8 *) ((u8 *) extraData + 0x25) = value;
 }
 
@@ -25,7 +25,7 @@ void MaybeSetActorExtraDataByteField0x25(void *actor, s32 value) {
  * (retail-contiguous, immediately following it): same
  * actor-extra-data-setter shape, storing a s32 at +0xA4 instead.
  */
-void MaybeSetActorExtraDataIntField0xA4(void *actor, s32 value) {
-    void *extraData = ((Actor *) actor)->extraData;
+void MaybeSetActorExtraDataIntField0xA4(Actor *actor, s32 value) {
+    void *extraData = actor->extraData;
     *(s32 *) ((u8 *) extraData + 0xA4) = value;
 }

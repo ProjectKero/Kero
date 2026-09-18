@@ -24,8 +24,8 @@ extern void MaybeSpawnMarkerDecalSlot(s32 poolCtx, void *ctx, void *extraData, f
  * Confirmed caller is OpForwardTwoValues33 (game/ForwardTwoValues33.c),
  * reached only through g_actorEventOpcodeTable.
  */
-void MaybeSetActorExtraDataByteField0x27(void *actor, s32 value) {
-    void *extraData = ((Actor *) actor)->extraData;
+void MaybeSetActorExtraDataByteField0x27(Actor *actor, s32 value) {
+    void *extraData = actor->extraData;
     *(s8 *) ((u8 *) extraData + 0x27) = value;
 }
 
@@ -43,8 +43,7 @@ void MaybeSetActorExtraDataByteField0x27(void *actor, s32 value) {
  * X field. Sole caller (fn_8002DCD0, itself unnamed) not investigated -
  * real purpose/event meaning not confirmed, hence the Maybe prefix.
  */
-void MaybeNotifyActorSoundEvent(void *ctxArg) {
-    Actor *ctx = (Actor *) ctxArg;
+void MaybeNotifyActorSoundEvent(Actor *ctx) {
     void *extraData;
 
     fn_8003E6B8(ctx, 0x2A);

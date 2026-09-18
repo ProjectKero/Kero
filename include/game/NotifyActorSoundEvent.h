@@ -2,7 +2,8 @@
 #define _GAME_NOTIFYACTORSOUNDEVENT
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void MaybeNotifyActorSoundEvent(void *ctx);
+void MaybeNotifyActorSoundEvent(Actor *ctx);
 
 #endif

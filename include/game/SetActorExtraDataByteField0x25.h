@@ -2,6 +2,7 @@
 #define _GAME_SETACTOREXTRADATABYTEFIELD0X25
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
 /* value is s32-wide here, not s8: the real body (game/
  * SetActorExtraDataByteField0x25.c) only ever STORES this into an
@@ -12,7 +13,7 @@
  * forwards a raw un-narrowed argSlot word) use this header directly.
  * Verified 100% fuzzy-matched on both this function and its caller
  * after this change. */
-void MaybeSetActorExtraDataByteField0x25(void *actor, s32 value);
+void MaybeSetActorExtraDataByteField0x25(Actor *actor, s32 value);
 
 /* MaybeSetActorExtraDataIntField0xA4's real signature is (void *actor,
  * s32 value) - deliberately NOT declared here. Its sole caller (game/

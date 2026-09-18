@@ -107,7 +107,7 @@ void OpForwardTwoValuesSwitch1(ActorEventRecord *record, void *stack) {
  */
 void OpForwardActorSoundEventFromSlot(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MaybeNotifyActorSoundEvent((void *) g_renderSlotHandleTable[stack[-1] - 1]);
+    MaybeNotifyActorSoundEvent((Actor *) g_renderSlotHandleTable[stack[-1] - 1]);
 }
 
 /**

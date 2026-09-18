@@ -140,7 +140,7 @@ void OpForwardFourLookupsWithResult1(ActorEventRecord *record, void *stack) {
  */
 void OpForwardTwoValues33(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MaybeSetActorExtraDataByteField0x27((void *) stack[-2], stack[-1]);
+    MaybeSetActorExtraDataByteField0x27((Actor *) stack[-2], stack[-1]);
 }
 
 /**
