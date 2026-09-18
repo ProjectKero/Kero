@@ -2,7 +2,7 @@
 #include "game/ActorManager.h"
 #include "game/fn_800ABFE0.h"
 #include "game/SetAnimChannelNodeFlag.h"
-#include "game/fn_800B1B38.h"
+#include "game/SnapActorToGroundHeight.h"
 #include "game/PoolNodeList.h"
 
 extern void *lbl_8029C0D8; /* results-screen context blob, see game/ResultsState.c's own comment */
@@ -50,7 +50,7 @@ extern const f32 lbl_8029E00C; /* .sdata2:0x8029E00C, real meaning unconfirmed *
  * `game/CourseSelectStateInit.c`'s own sibling spawn call (`+0x10`/`+0x18`
  * flags reset, `+0x74`-sub-record `+0x18`/`+0x80`/`+0x128` init, `+0x38`/
  * `+0x3c`/`+0x40` position zeroed, `+0x44..0x64` scale-diagonal floats,
- * `fn_800B1B38` finalize) plus a `+0x17` byte (1 for the first/primary
+ * `SnapActorToGroundHeight` finalize) plus a `+0x17` byte (1 for the first/primary
  * part, 0xf for any secondary part) and an anim-channel flag via
  * `SetAnimChannelNodeFlag` (looked up per part id through
  * `lbl_8016998C`, skipped when that byte is 0xFF; ranks 9/10 additionally
@@ -150,7 +150,7 @@ void *SpawnResultsPodiumActor(s32 rank) {
                 *(f32 *) (a + 0x3c) = kFloatZero;
                 *(f32 *) (a + 0x40) = kFloatZero;
 
-                fn_800B1B38(rec);
+                SnapActorToGroundHeight(rec);
 
                 if (j > 0) {
                     UnlinkPoolNode(rec);

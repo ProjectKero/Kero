@@ -30,7 +30,7 @@
 #include "game/fn_800ABFE0.h"
 #include "game/fn_80043F9C.h"
 #include "game/fn_800B0888.h"
-#include "game/fn_800B1B38.h"
+#include "game/SnapActorToGroundHeight.h"
 #include "game/fn_800B9AAC.h"
 #include "game/fn_800B9AEC.h"
 #include "game/ResolvedCourseHandle.h"
@@ -173,7 +173,7 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
         *(f32 *) (sub + 0x80) = *(f32 *) (lbl_80167548 + 8);
         *(f32 *) (sub + 0x128) = *(f32 *) (a + 0x30) - *(f32 *) (a + 0x24);
 
-        fn_800B1B38(a);
+        SnapActorToGroundHeight(a);
         SetAnimChannelNodeFlag(a, 0, 0);
         state->planetActorCount = 1;
     }
@@ -230,7 +230,7 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
             *(f32 *) (a + 0x3c) = *(f32 *) (tmpl + 0xc);
             *(f32 *) (a + 0x40) = *(f32 *) (tmpl + 0x10);
 
-            fn_800B1B38(a);
+            SnapActorToGroundHeight(a);
             state->planetActorCount += 1;
         }
     }

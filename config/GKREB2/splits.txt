@@ -1921,6 +1921,9 @@ game/CheckRenderSlotState.c:
 game/AllocActor.c:
 	.text       start:0x800B19FC end:0x800B1B38
 
+game/SnapActorToGroundHeight.c:
+	.text       start:0x800B1B38 end:0x800B1C58
+
 game/InitRenderSlotFromTemplate.c:
 	.text       start:0x800B1D88 end:0x800B1E40
 

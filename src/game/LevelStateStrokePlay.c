@@ -220,7 +220,7 @@ void InitLevelStateStrokePlay(void) {
 #include "game/fn_8006D57C.h"
 #include "game/fn_8006E3AC.h"
 #include "game/fn_800905C0.h"
-#include "game/fn_800B1B38.h"
+#include "game/SnapActorToGroundHeight.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/WriteS16RecordFields.h"
 /* real signature, game/fn_800ABFE0.c (no shared header) */
@@ -358,7 +358,7 @@ void InitLevelStateStrokePlay(void) {
             *(f32 *) ((u8 *) obj + 0x3C) = *(f32 *) (tmpl + 0xC);
             *(f32 *) ((u8 *) obj + 0x40) = *(f32 *) (tmpl + 0x10);
 
-            fn_800B1B38(obj);
+            SnapActorToGroundHeight(obj);
 
             {
                 s32 slotIndex = *(s32 *) (ctx + 0x714);
