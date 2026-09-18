@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
 extern s32 lbl_8029C0B0;
 extern s32 lbl_8029C0B4;
@@ -34,7 +35,7 @@ void fn_8004DB48(void) {
  * 1, then returns the new value.
  */
 u8 MaybeResetActorCounterByte0x1EToOne_1(void *actor) {
-    u8 *extraData = *(void **) ((u8 *) actor + 0x74);
+    u8 *extraData = ((Actor *) actor)->extraData;
     extraData[0x1E] = 1;
     return extraData[0x1E];
 }
