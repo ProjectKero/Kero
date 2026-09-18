@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/Message.h"
+#include "game/WidgetRecord.h"
 
 /* Local extern rather than game/GameHeap.h's own `u32`(=`unsigned long`)-
  * typed prototype - real disasm cross-check (decomp-permuter search)
@@ -88,7 +89,7 @@ extern const f32 lbl_8029EDC8; /* 2.0f - real value confirmed via direct DOL flo
  * semantically-empty register-allocation perturbation - removing it regresses
  * the match; no real basis for it in retail's own source is claimed.
  */
-void *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
+WidgetRecord *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
     u8 *mgr = lbl_8029C188;
     s32 count = mgr[0];
     s32 i;
@@ -148,7 +149,7 @@ void *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
             *(f32 *) (record + 0x64) = lbl_8029EDC8;
             record[0x1e] = 2;
 
-            return record;
+            return (WidgetRecord *) record;
         }
     }
 

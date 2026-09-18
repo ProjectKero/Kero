@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <game/GameHeap.h>
+#include "game/WidgetRecord.h"
 
 extern u8 *lbl_8029C188;
 extern f32 lbl_8029EDBC;
@@ -35,7 +36,7 @@ extern void MaybePlayUISound(s32 soundId, f32 volume);
  * 3 other diffs the same way) with no further effect - a pure MWCC
  * instruction-scheduling tie-break between independent GPR/FPU ops.
  */
-void ToggleRecordFlagAndTeardown(void *arg0) {
+void ToggleRecordFlagAndTeardown(WidgetRecord *arg0) {
     u16 flags = *(u16 *)((u8 *)arg0 + 0x20);
 
     if (flags & 0x20) {
