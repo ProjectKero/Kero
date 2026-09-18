@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x8008EBAC
  * @note Size: 0x44
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reaches into a nested struct at ctx+0x74 and binds one of 2 texture IDs
  * (s16 fields at +0xA8/+0xAA) depending on a flag byte at +0x28, via

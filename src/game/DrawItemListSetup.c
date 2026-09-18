@@ -344,7 +344,7 @@ s32 fn_8013148C(u8 *base, s32 itemIndex, DrawItemRecord *item, s16 texGenId, Dra
 /**
  * @note Address: 0x80130930
  * @note Size: 0xB5C
- * @note Match: 80.37%
+ * @note Match: 80.37% (fuzzy)
  *
  * A per-frame "configure the draw-item list's render/channel/slot state"
  * pass - called from game/DrawEngineFlush.c's fn_8013069C whenever the

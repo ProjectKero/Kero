@@ -20,7 +20,7 @@ extern f32 kMtxZero;
 /**
  * @note Address: 0x80141FA0
  * @note Size: 0xE0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Builds a combined 2-angle rotation matrix: starts from
  * Mtx44Identity, computes sin/cos of both `farg0` and `farg1` via
@@ -52,7 +52,7 @@ void *fn_80141FA0(Mtx44 dst, f32 farg0, f32 farg1) {
 /**
  * @note Address: 0x80142080
  * @note Size: 0x78
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Single-axis rotation matrix builder: fills the standard Z-axis
  * (XY-plane) rotation submatrix (`dst[0][0]=cos, dst[0][1]=sin,
@@ -76,7 +76,7 @@ void *fn_80142080(Mtx44 dst, f32 farg0) {
 /**
  * @note Address: 0x801420F8
  * @note Size: 0x78
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of fn_80142080 above (retail-contiguous, immediately
  * following it): single-axis rotation matrix builder for the standard
@@ -101,7 +101,7 @@ void *fn_801420F8(Mtx44 dst, f32 farg0) {
 /**
  * @note Address: 0x80142170
  * @note Size: 0x78
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of fn_801420F8 above (retail-contiguous, immediately
  * following it): single-axis rotation matrix builder for the standard
@@ -126,7 +126,7 @@ void *fn_80142170(Mtx44 dst, f32 farg0) {
 /**
  * @note Address: 0x801421E8
  * @note Size: 0x148
- * @note Match: 90.72%
+ * @note Match: 90.72% (fuzzy)
  *
  * A full 3-angle combined-rotation matrix builder: computes sin/cos of
  * all 3 angles via SinCosPoly, then fills all 9 cells of the rotation
@@ -203,7 +203,7 @@ void *fn_801421E8(Mtx44 dst, f32 angle1, f32 angle2, f32 angle3) {
 /**
  * @note Address: 0x80142330
  * @note Size: 0x144
- * @note Match: 93.01%
+ * @note Match: 93.01% (fuzzy)
  *
  * Sibling of fn_801421E8 above (retail-contiguous, immediately
  * following it): the same 3-angle combined-rotation matrix shape, but
@@ -265,7 +265,7 @@ void *fn_80142330(Mtx44 dst, f32 angle1, f32 angle2, f32 angle3) {
 /**
  * @note Address: 0x80142474
  * @note Size: 0x108
- * @note Match: 76.77%
+ * @note Match: 76.77% (fuzzy)
  *
  * Builds a 4x4 pure-rotation matrix from a 3-float axis (`src`, NOT
  * normalized by this function - caller's responsibility) and an
@@ -356,7 +356,7 @@ void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle) {
 /**
  * @note Address: 0x8014257C
  * @note Size: 0x1EC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Inverts an affine row-vector transform matrix (rotation/scale in rows
  * 0-2, translation in row 3, implicit column 3 = (0,0,0,1)): computes

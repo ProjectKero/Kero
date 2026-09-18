@@ -22,7 +22,7 @@ extern TexturedRect lbl_8016BBF0[3]; /* see game/sweep_data/sweep_data_8016A5F8.
 /**
  * @note Address: 0x80066AFC
  * @note Size: 0x244
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Called once per frame from `UpdateLevelState` with no arguments. A
  * no-op unless `g_levelData` is set and `lbl_80263D90.active` is

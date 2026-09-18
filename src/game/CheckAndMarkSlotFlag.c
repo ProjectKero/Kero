@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x8004AD78
  * @note Size: 0x44
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Returns 0 if g_levelData's own +0x294 sub-struct pointer is NULL, or if
  * that sub-struct's own +0x74 sub-struct has a state byte (+0x7A) other than

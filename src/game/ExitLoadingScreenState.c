@@ -19,7 +19,7 @@ extern void *lbl_8029C098; /* the Loading-screen state's own private blob pointe
 /**
  * @note Address: 0x8002599C
  * @note Size: 0x94
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * GAME_STATE_LOADING (0)'s real exit handler: clears pad slot 1's
  * flags, mutes the ambient sound channel, conditionally releases the

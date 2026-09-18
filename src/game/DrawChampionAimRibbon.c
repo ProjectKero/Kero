@@ -47,7 +47,7 @@ extern Vec lbl_80166450[3];
 /**
  * @note Address: 0x8003E8FC
  * @note Size: 0x468
- * @note Match: 87.72%
+ * @note Match: 87.72% (fuzzy)
  *
  * User-confirmed real visual identity (2026-09-06): this draws the rainbow
  * shot-AIMING preview ribbon - visible only while actively aiming a shot,

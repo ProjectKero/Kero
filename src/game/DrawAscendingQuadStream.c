@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800B82A8
  * @note Size: 0x104
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Draws a GX_QUADS stream from packed 0x10-byte records (POS/NRM/
  * CLR0/TEX0-TEX4, all GX_INDEX16): each record's 8 u16 fields are
@@ -44,7 +44,7 @@ void *DrawAscendingQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
 /**
  * @note Address: 0x800B83AC
  * @note Size: 0xE4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Same family as game/DrawTripledQuadStream.c, but writes each of
  * the 8 u16 fields exactly 2 times. Field/attribute order
@@ -81,7 +81,7 @@ void *DrawDoubledQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
 /**
  * @note Address: 0x800B8490
  * @note Size: 0xC4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Same family as game/DrawTripledQuadStream.c, but writes each of
  * the 8 u16 fields an alternating 2/1/2/1/2/1/2/1 number of times.

@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x800CA1DC
  * @note Size: 0x70
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Classic AABB-vs-AABB overlap test: `box1` is 6 contiguous floats
  * (min.x/y/z then max.x/y/z); `otherMin`/`otherMax` are the other
@@ -30,7 +30,7 @@ s32 CheckAabbOverlap(f32 *box1, f32 *otherMin, f32 *otherMax) {
 /**
  * @note Address: 0x800CA24C
  * @note Size: 0xC4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Builds an axis-aligned min/max box from 2 arbitrary points `ptA`/
  * `ptB`, then sorts each axis independently before forwarding the box

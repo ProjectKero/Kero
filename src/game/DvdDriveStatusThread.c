@@ -8,7 +8,7 @@ extern s32 g_frameUpdateSuspended;
 /**
  * @note Address: 0x800AE4CC
  * @note Size: 0xE0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Background thread entry point started by StartDvdDriveStatusThread. Loops forever
  * on its own `command` field: 0 suspends itself (via OSSuspendThread -

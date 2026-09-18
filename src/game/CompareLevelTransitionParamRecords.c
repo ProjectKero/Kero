@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x800850D0
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Qsort comparator (see the sole real caller, game/fn_80085054.c:
  * `qsort(g_levelTransitionParams + 4, g_levelTransitionParams[2], 0x24,

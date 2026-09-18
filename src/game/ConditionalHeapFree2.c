@@ -8,7 +8,7 @@ extern const f32 kScaleOne;
 /**
  * @note Address: 0x800A4AB0
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-for-byte identical shape to ConditionalHeapFree
  * (game/ConditionalHeapFree.c), just at a different address.
@@ -22,7 +22,7 @@ void MaybeConditionalHeapFree2(void *ptr) {
 /**
  * @note Address: 0x800A4AD8
  * @note Size: 0x58
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Allocates and zero-initializes a real `ScaleRecord` (0x88 bytes, see
  * game/ScaleRecord.h for the full confirmed field layout and lifecycle

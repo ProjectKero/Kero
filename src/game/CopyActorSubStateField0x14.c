@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8002BCA0
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real first arg (r3) is dead. Copies `end`-4's own +0x14 u16 field into
  * `end`-8's own +0x14 u16 field (both `end`-4/-8 are direct pointers here,

@@ -42,7 +42,7 @@ extern f32 g_colorQuantizeScale255[2]; /* {255, 255} - the SAME shared GQR2 byte
 /**
  * @note Address: 0x800B9C2C
  * @note Size: 0x37C
- * @note Match: 86.68% fuzzy (real compiled size 868 vs retail's 892 bytes;
+ * @note Match: 86.68% (fuzzy) fuzzy (real compiled size 868 vs retail's 892 bytes;
  *       201/223 raw words differ - see residual note below)
  *
  * Entry 0 of the real 4-entry `lbl_8024FFF0` glyph-draw dispatch table

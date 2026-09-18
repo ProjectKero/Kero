@@ -9,7 +9,7 @@ extern u8 lbl_802985C0[0x2180];  /* 4 StreamBuffer slots (0x860 each) - see game
 /**
  * @note Address: 0x8012EAE0
  * @note Size: 0x64
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Closes a DVD audio stream slot: calls the real SDK
  * `DVDClose((DVDFileInfo *)slot)`, then clears the slot's own busy bit

@@ -17,7 +17,7 @@ extern u8 g_debugMarkerEnabled;
 /**
  * @note Address: 0x80119B10
  * @note Size: 0x58
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Thin gate + argument-repacking wrapper: returns -1 immediately unless
  * g_debugMarkerEnabled is set (same flag gating game/DebugMarker.c/
@@ -38,7 +38,7 @@ s32 InvokeDebugMarkerWrapper(s32 a, f32 *pos, s32 *copy, s32 b, u16 flags16, u8 
 /**
  * @note Address: 0x80119B68
  * @note Size: 0x64
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Address-contiguous sibling of InvokeDebugMarkerWrapper above - same
  * g_debugMarkerEnabled gate (returns -1 if clear) and same fn_80119718
@@ -68,7 +68,7 @@ s32 fn_80119B68(s32 a0, void *a1, void *a2, s32 a3, u16 flags16, u8 flags8, s32 
 /**
  * @note Address: 0x80119BCC
  * @note Size: 0xA8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * If g_debugMarkerEnabled is set: enters the sound critical section,
  * and if `node`'s own +0x10 flags word has bit 0x10000 set, unlinks

@@ -25,7 +25,7 @@ extern FontAtlasContext *g_activeFontAtlas;
 /**
  * @note Address: 0x8009A8D8
  * @note Size: 0xD0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * The text-specific render-state prep called right before DrawText in
  * MaybeDrawLanguageSelectMenu: looks up a cache slot via

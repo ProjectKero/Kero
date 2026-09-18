@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800B8F2C
  * @note Size: 0x15C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Draws a GX_TRIANGLES stream from packed 6-byte records (POS/NRM/
  * CLR0, all GX_INDEX16), each field written 3 times per record.

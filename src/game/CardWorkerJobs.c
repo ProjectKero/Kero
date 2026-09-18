@@ -16,7 +16,7 @@
 /**
  * @note Address: 0x800AEC74
  * @note Size: 0xB4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Submits opcode 8 to the card worker thread (game/CardWorkerThread.c) -
  * delegates entirely to MaybeWriteCardFileByName(channel,
@@ -49,7 +49,7 @@ s32 SubmitCardWriteByNameJob(s32 channel, CARDStat *fileStat, void *data) {
 /**
  * @note Address: 0x800AED28
  * @note Size: 0xB4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Submits opcode 7 to the card worker thread: CARDOpen(channel,
  * fileStat->fileName, ...) followed by a full CARDRead into `buffer`
@@ -78,7 +78,7 @@ s32 SubmitCardReadByNameJob(s32 channel, CARDStat *fileStat, void *buffer) {
 /**
  * @note Address: 0x800AEDDC
  * @note Size: 0xB4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Submits opcode 6 to the card worker thread: CARDGetStatus+CARDFastOpen
  * by `fileNo` followed by a full CARDRead into `buffer` (see
@@ -108,7 +108,7 @@ s32 SubmitCardReadByIdJob(s32 channel, s32 fileNo, void *buffer) {
 /**
  * @note Address: 0x800AEE90
  * @note Size: 0xAC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Submits opcode 5 to the card worker thread: CARDFastDelete(channel,
  * fileNo), then (on success) shifts the game's own 0x5B40-stride
@@ -139,7 +139,7 @@ s32 SubmitCardDeleteJob(s32 channel, s32 fileNo) {
 /**
  * @note Address: 0x800AEF3C
  * @note Size: 0xA0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Submits opcode 3 to the card worker thread: CARDFormat(channel), then
  * (on success) refreshes the cached free-space fields via CARDFreeBlocks
@@ -166,7 +166,7 @@ s32 SubmitCardFormatJob(s32 channel) {
 /**
  * @note Address: 0x800AEFDC
  * @note Size: 0x9C
- * @note Match: 84%
+ * @note Match: 84% (fuzzy)
  *
  * Submits opcode 4 to the card worker thread - delegates entirely to
  * MaybeScanCardFileRecords(channel, data) (game/CardFileRecordScan.c).
@@ -214,7 +214,7 @@ s32 SubmitCardScanRecordsJob(s32 channel, void *data) {
 /**
  * @note Address: 0x800AF078
  * @note Size: 0xA0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Submits opcode 2 to the card worker thread: CARDUnmount(channel) (see
  * game/CardWorkerThread.c's own opcode-2 case).
@@ -240,7 +240,7 @@ s32 SubmitCardUnmountJob(s32 channel) {
 /**
  * @note Address: 0x800AF118
  * @note Size: 0xAC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Submits opcode 1 to the card worker thread: CARDMount(channel,
  * workArea, NULL) followed by CARDGetSectorSize/CARDCheck/CARDFreeBlocks

@@ -20,7 +20,7 @@ extern f32 lbl_8029DA74;
 /**
  * @note Address: 0x8005731C
  * @note Size: 0xBD4
- * @note Match: 48.23%
+ * @note Match: 48.23% (fuzzy)
  *
  * Real caller of game/RenderSlotItems.c's MaybeFlushRenderSlotItems/
  * MaybeFlushRenderSlotItemsStatic (see that file's own header comment).

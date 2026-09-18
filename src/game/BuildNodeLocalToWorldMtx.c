@@ -21,7 +21,7 @@ extern const f32 kMtxHomogeneousOne; /* 1.0f */
 /**
  * @note Address: 0x8012A244
  * @note Size: 0xA8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of game/BuildNodeWorldToLocalMtx.c: builds the FORWARD
  * (local-to-world, non-inverted) Mtx44 from the same `CollisionNode` -

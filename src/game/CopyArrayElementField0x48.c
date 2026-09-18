@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x800A60A8
  * @note Size: 0x18
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Element stride 0x60, base offset 0xC. Copies an element's field at +0x48
  * into its own field at +0x4.

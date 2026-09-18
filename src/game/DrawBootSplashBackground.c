@@ -15,7 +15,7 @@ extern TexturedRect lbl_80166828;
 /**
  * @note Address: 0x800237E8
  * @note Size: 0xE4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Boot-splash-screen counterpart of MaybeDrawLanguageSelectMenu
  * (game/LanguageSelectMenuDraw.c) - called from game/GameBoot.c's own stage-0

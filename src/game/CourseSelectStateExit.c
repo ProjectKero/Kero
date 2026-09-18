@@ -14,7 +14,7 @@ extern void *lbl_8029C0A8; /* the real CourseSelectState blob pointer - shared s
 /**
  * @note Address: 0x80046F3C
  * @note Size: 0xD4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * GAME_STATE_COURSE_SELECT (3)'s real teardown: frees 5 heap-allocated
  * per-planet-icon handles (state->iconSlots, offset 0x1FC), then runs

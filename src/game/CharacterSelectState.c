@@ -96,7 +96,7 @@ extern s32 lbl_8014A9D0[4];
 /**
  * @note Address: 0x80084260
  * @note Size: 0x110
- * @note Match: 77.31%
+ * @note Match: 77.31% (fuzzy)
  *
  * lbl_8029BD58 phase-handler table entry 1 - runs once
  * MaybeCharacterSelectPickPhase (entry 0, below) confirms a pick and returns
@@ -160,7 +160,7 @@ extern s16 lbl_8029C070; /* see game/LogoState.c's own declaration - "pending st
 /**
  * @note Address: 0x80084370
  * @note Size: 0x620
- * @note Match: 79.87%
+ * @note Match: 79.87% (fuzzy)
  *
  * lbl_8029BD58 phase-handler table entry 0 - the real main character-select
  * screen: a flat 5-entry (0-4, wraps both directions) selection cursor, NOT
@@ -417,7 +417,7 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
 /**
  * @note Address: 0x80084E30
  * @note Size: 0x224
- * @note Match: 56.93%
+ * @note Match: 56.93% (fuzzy)
  *
  * See game/CharacterSelectState.h for the real Init/Update/Exit writeup
  * and the CharacterSelectState struct's own field-by-field evidence.
@@ -634,7 +634,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
 /**
  * @note Address: 0x80084DB4
  * @note Size: 0x7C
- * @note Match: 76.39%
+ * @note Match: 76.39% (fuzzy)
  *
  * See game/CharacterSelectState.h for the full writeup.
  */

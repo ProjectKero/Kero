@@ -13,7 +13,7 @@ extern f32 lbl_8029FD90; /* 0.0f, confirmed via direct DOL byte read @ 0x8029FD9
 /**
  * @note Address: 0x8012CE6C
  * @note Size: 0x54
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Computes a point-vs-N-planes "outcode" bitmask: bit `i` (1<<i) is
  * set when `point` is on the reject side (`dot < 0.0f`) of `planes[i]`

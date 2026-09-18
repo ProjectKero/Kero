@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x8004EFB0
  * @note Size: 0x38
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Binds texture cache slot 0 (via fn_80130614, the same texture-cache
  * bind helper game/SetActorTexturedBlendState.c calls on its own
@@ -32,7 +32,7 @@ s32 BindTextureFromNestedActorExtraDataField0x32_1(void *actor) {
 /**
  * @note Address: 0x8004EFE8
  * @note Size: 0x3C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of BindTextureFromNestedActorExtraDataField0x32_1 above
  * (retail-contiguous, immediately following it): same

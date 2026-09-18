@@ -65,7 +65,7 @@ extern s32 lbl_8029C040; /* cleared to 0 right before the LoadDvdAssetEntry call
 /**
  * @note Address: 0x80047010
  * @note Size: 0x688
- * @note Match: 76.82%
+ * @note Match: 76.82% (fuzzy)
  *
  * GAME_STATE_COURSE_SELECT (3)'s real init. Allocates+zeroes the 0x230-byte
  * CourseSelectState blob, resets the actor manager/font atlases (same

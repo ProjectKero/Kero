@@ -64,7 +64,7 @@
 /**
  * @note Address: 0x800AF1D4
  * @note Size: 0x518
- * @note Match: 53.96%
+ * @note Match: 53.96% (fuzzy)
  *
  * Worker-thread callee for job opcode 8 (game/CardWorkerThread.c's own
  * MaybeCardWorkerThreadMain, submitted by
@@ -238,7 +238,7 @@ s32 MaybeWriteCardFileByName(s32 channel, CARDStat *fileStat, void *data) {
 /**
  * @note Address: 0x800AF6EC
  * @note Size: 0x51C
- * @note Match: 37.12%
+ * @note Match: 37.12% (fuzzy)
  *
  * Worker-thread callee for job opcode 4 - despite its submit-side
  * wrapper's former name (MaybeSubmitCardWriteJob, see

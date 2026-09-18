@@ -239,7 +239,7 @@ extern s32 g_textClearColor;
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 74.26%
+ * @note Match: 74.26% (fuzzy)
  *
  * Real level-state-machine helper - only runs its large body while
  * `arg0->2 == 0` (a "state just changed" gate); the trailing check
@@ -700,7 +700,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
 /**
  * @note Address: 0x8000C508
  * @note Size: 0x8A0
- * @note Match: 76.84%
+ * @note Match: 76.84% (fuzzy)
  *
  * Game state 2 (Champion mode)'s `update`, called once per elapsed frame
  * from MainLoop with (elapsedFrames, stateEntry) - the 2nd argument is
@@ -1235,7 +1235,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
 /**
  * @note Address: 0x8000CDA8
  * @note Size: 0x2A8
- * @note Match: 91.13%
+ * @note Match: 91.13% (fuzzy)
  *
  * Game state 2 (Champion mode)'s `exit`, called with no live arguments
  * read (matches the sibling `InitLevelState`'s own `void` signature).
