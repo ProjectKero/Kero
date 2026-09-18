@@ -32,6 +32,7 @@
 #include "game/fn_800111F4.h"
 #include "game/fn_800BCF70.h"
 #include "game/fn_800BCC38.h"
+#include "game/MaybeSetTargetIdAndFlag.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -39,7 +40,6 @@
 #define ASM
 #endif
 
-extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
 extern void fn_8004F678(void);
 /* 2 real declared shapes exist elsewhere for this address:
  * game/UpdateHoleCompletionMovementState.c's own `(s32 a, f32 b, f32 c, f32 d, f32 e)` (no s8,

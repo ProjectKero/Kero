@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SwitchAnimChannel.h"
+#include "game/MaybeSetTargetIdAndFlag.h"
 
 extern void fn_80012E04(void *a, void *b, void *c, f32 d); /* still undecompiled */
 /* AdvanceAnimTimerAndEvaluate's real, decompiled signature (game/AdvanceAnimTimerAndEvaluate.c) is

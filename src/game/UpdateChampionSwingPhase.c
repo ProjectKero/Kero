@@ -30,6 +30,7 @@
 #include "game/fn_800111F4.h"
 #include "game/fn_800BCF70.h"
 #include "game/fn_800BCC38.h"
+#include "game/MaybeSetTargetIdAndFlag.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -37,7 +38,6 @@
 #define ASM
 #endif
 
-extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
 
 /* This cluster's own already-established 0-arg shape (game/DispatchAttractModeAimReaction.c) -
  * a DIFFERENT, 1-arg shape (`fn_8004F678(void *levelData)`) exists at

@@ -20,6 +20,7 @@
 #include "game/fn_800BDAA8.h"
 #include "game/fn_800111F4.h"
 #include "game/fn_8000B680.h"
+#include "game/MaybeSetTargetIdAndFlag.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -27,7 +28,6 @@
 #define ASM
 #endif
 
-extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
 extern void fn_800BD990(void *dst, void *src, f32 a);
 extern void SwitchAnimChannel(void *ctx, s32 a);
 extern f32 kRoundDataField0x3CZero; /* 0.0f */

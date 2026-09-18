@@ -28,6 +28,7 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/fn_800111F4.h"
 #include "game/fn_8000B680.h"
+#include "game/MaybeSetTargetIdAndFlag.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -36,7 +37,6 @@
 #endif
 
 /* Real symbol found via ComputeDistanceHelpers.c/Vec3NormalizeH.c. */
-extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
 /* Real 2-arg call shape confirmed via all 3 of this function's own call
  * sites (a field value + a constant 1 flag) - no other project-wide
  * caller exists yet to cross-check. */

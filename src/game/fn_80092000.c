@@ -24,13 +24,13 @@
 #include "game/SwitchAnimChannel.h"
 #include "game/fn_800111F4.h"
 #include "game/fn_8000B680.h"
+#include "game/MaybeSetTargetIdAndFlag.h"
 
 /* Real 1-arg call shape confirmed via ground-truth disasm of the callee
  * itself (build/GKREB2/asm/auto_01_800ABDD4_text.s): reads
  * `g_actorManager->0x40`, and - if non-NULL - copies 3 words from its own
  * +0x78/+0x7C/+0x80 into `out[0]/out[4]/out[8]` and returns TRUE, else
  * returns FALSE. Does not read/use any float argument register. */
-extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
 extern void fn_800BD990(void *dst, void *src, f32 a);
 /* Not yet decompiled sibling function living in this same auto blob
  * (0x800907C0, between game/TryClaimFlaggedSlot.c and this file's own
