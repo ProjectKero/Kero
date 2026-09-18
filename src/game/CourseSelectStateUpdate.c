@@ -297,7 +297,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
             DrawScreenFadeOverlay(&g_screenFadeOverlay);
         }
         if (g_fadeState.phase != 0) {
-            fn_8013F0F0();
+            fn_8013F0F0(&g_fadeState);
         }
         RestoreRenderState();
         FinishFrameCopy();

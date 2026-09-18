@@ -126,7 +126,7 @@ extern f32 lbl_8029DBC8;
  *     extra overlay via the still-unclaimed fn_8005EE90.
  *  9. 2 independent, unrelated flag-gated calls: `g_screenFadeOverlay`'s own
  *     first byte gates DrawScreenFadeOverlay(&g_screenFadeOverlay) (still unclaimed);
- *     `g_fadeState` gates fn_8013F0F0() (still unclaimed, no args).
+ *     `g_fadeState` gates fn_8013F0F0(&g_fadeState) (still unclaimed).
  * 10. Restores render state and finishes the frame copy
  *     (RestoreRenderState, FinishFrameCopy).
  *
@@ -252,7 +252,7 @@ void DrawPicwickScreenFrame(void *state) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
     if (g_fadeState.phase != 0) {
-        fn_8013F0F0();
+        fn_8013F0F0(&g_fadeState);
     }
 
     RestoreRenderState();
