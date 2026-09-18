@@ -102,6 +102,7 @@ static void PADDisable(s32 chan) {
 /**
  * @note Address: 0x800DDC7C
  * @note Size: 0x1A4
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real Dolphin/pad/Pad.c UpdateOrigin -
  * confirmed via disasm cross-check against pikmin2's own source (exact
@@ -155,6 +156,7 @@ static void UpdateOrigin(s32 chan) {
 /**
  * @note Address: 0x800DDEE4
  * @note Size: 0xCC
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real Dolphin/pad/Pad.c PADOriginUpdateCallback -
  * confirmed via disasm cross-check against pikmin2's own source (exact
@@ -212,6 +214,7 @@ static void DoReset(void) {
 /**
  * @note Address: 0x800DDFB0
  * @note Size: 0xD8
+ * @note Match: 100%
  *
  * Real Dolphin SDK function (pikmin2's own static PADProbeCallback,
  * 0x800F3874).
@@ -227,6 +230,7 @@ void PADProbeCallback(s32 chan, u32 error, OSContext *context) {
 /**
  * @note Address: 0x800DDE20
  * @note Size: 0xC4
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real Dolphin/pad/Pad.c PADOriginCallback -
  * confirmed via disasm cross-check against pikmin2's own source (exact
@@ -270,6 +274,7 @@ static void DoResetTypeBase(u32 *typeBase) {
 /**
  * @note Address: 0x800DE088
  * @note Size: 0x32C
+ * @note Match: 80.07%
  *
  * Direct port of pikmin2's real Dolphin/pad/Pad.c PADTypeAndStatusCallback -
  * confirmed via disasm cross-check against pikmin2's own source before
@@ -379,6 +384,7 @@ void PADTypeAndStatusCallback(s32 chan, u32 type) {
 /**
  * @note Address: 0x800DE3B4
  * @note Size: 0x140
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real Dolphin/pad/Pad.c PADReceiveCheckCallback -
  * confirmed via disasm cross-check against pikmin2's own source (exact
@@ -411,6 +417,7 @@ void PADReceiveCheckCallback(s32 chan, u32 type) {
 /**
  * @note Address: 0x800DE4F4
  * @note Size: 0x110
+ * @note Match: 100%
  */
 BOOL PADReset(u32 mask) {
     BOOL enabled;
@@ -442,6 +449,7 @@ BOOL PADReset(u32 mask) {
 /**
  * @note Address: 0x800DE604
  * @note Size: 0x114
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real Dolphin/pad/Pad.c PADRecalibrate -
  * confirmed via disasm cross-check against pikmin2's own source before
@@ -497,6 +505,7 @@ BOOL PADRecalibrate(u32 mask) {
 /**
  * @note Address: 0x800DE718
  * @note Size: 0x150
+ * @note Match: 96.43%
  *
  * True 100% except for a 3-instruction/12-byte relocation-only residual
  * (raw_bytes_match): the wireless-fix-mode time computation's three 64-bit
@@ -709,6 +718,7 @@ u32 PADRead(PADStatus *status) {
 /**
  * @note Address: 0x800DEB68
  * @note Size: 0xCC
+ * @note Match: 100%
  *
  * Real Dolphin SDK function (dolphin/pad/Pad.c), confirmed against
  * pikmin2's own PADControlAllMotors (same SDK build). Kero-specific: adds
@@ -749,6 +759,7 @@ void PADControlAllMotors(u32 *commandArray) {
 /**
  * @note Address: 0x800DEC34
  * @note Size: 0xB8
+ * @note Match: 100%
  *
  * Real Dolphin SDK function (dolphin/pad/Pad.c), verbatim port confirmed
  * against pikmin2's own PADControlMotor (same SDK build). Kero-specific:
@@ -785,6 +796,7 @@ void PADControlMotor(s32 chan, u32 command) {
 /**
  * @note Address: 0x800DECEC
  * @note Size: 0x60
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real Dolphin/pad/Pad.c PADSetSpec.
  */
@@ -1012,6 +1024,7 @@ static void SamplingHandler(__OSInterrupt interrupt, OSContext *context);
 /**
  * @note Address: 0x800DF4A4
  * @note Size: 0xBC
+ * @note Match: 100.00%
  *
  * Direct port of pikmin2's real static `OnReset` (renamed `PADOnReset`
  * here - `OnReset` collides with a real, unrelated OSAlarm.c function of
@@ -1080,6 +1093,7 @@ BOOL PADOnReset(BOOL f) {
 /**
  * @note Address: 0x800DF560
  * @note Size: 0x60
+ * @note Match: 100.00%
  *
  * Direct port of pikmin2's real static SamplingHandler - confirmed via
  * disasm cross-check against pikmin2's own source (exact 0x60-byte
@@ -1100,6 +1114,7 @@ static void SamplingHandler(__OSInterrupt interrupt, OSContext *context) {
 /**
  * @note Address: 0x800DF5C0
  * @note Size: 0x54
+ * @note Match: 100.00%
  *
  * Direct port of pikmin2's real PADSetSamplingCallback - confirmed via
  * disasm cross-check against pikmin2's own source (exact 0x54-byte
