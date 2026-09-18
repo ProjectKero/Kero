@@ -61,14 +61,11 @@
  * NonMatching, 3 real word diffs remaining (byte-exact size, 312 bytes) -
  * retail computes the active player's own `+0x58` field address via a
  * plain constant-offset `lfs f0, 0x58(r5)`, our compile via an indexed
- * `lfsx` off a separately-computed `+0x58` pointer; tried inlining the
- * pointer arithmetic and a local-variable split, neither changed the
- * codegen. 2026-09-10 RE-TRIED: an explicit `u8 *player = ctx +
- * ctx[0xE]*0xA0;` pointer local (the technique that fixed similar gaps
- * elsewhere this session) and an array-subscript form
- * (`&ctx[ctx[0xE]*0xA0]`) both compiled byte-identical to the current
- * form - confirmed via rawdiff, not assumed. A pure instruction-
- * selection tie-break, not chased further.
+ * `lfsx` off a separately-computed `+0x58` pointer. Tried inlining the
+ * pointer arithmetic, a local-variable split, an explicit `u8 *player =
+ * ctx + ctx[0xE]*0xA0;` pointer local, and an array-subscript form
+ * (`&ctx[ctx[0xE]*0xA0]`) - all compile byte-identical to the current
+ * form. A pure instruction-selection tie-break, not chased further.
  */
 s32 UpdateChampionPowerPhase(void *ctx_, PadSlot *pad) {
     u8 *ctx = (u8 *) ctx_;
