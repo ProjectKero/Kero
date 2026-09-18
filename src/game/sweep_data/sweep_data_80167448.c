@@ -46,9 +46,9 @@
 #include "game/sweep_data/fn_80047750.h"
 #include "game/sweep_data/fn_8004869C.h"
 #include "game/sweep_data/fn_8004DB6C.h"
+#include "game/OpDispatchLevelDataField.h"
+#include "game/OpStartChampionOrStrokePlayPreset.h"
 
-extern void OpDispatchLevelDataField(void);
-extern void OpStartChampionOrStrokePlayPreset(void);
 extern void fn_80035650(void);
 extern void fn_8003E43C(void);
 extern void fn_8003E6B8(void);

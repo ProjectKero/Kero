@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
+#include "game/OpDispatchLevelDataField.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/CalcProjectileRange.h"
 #include "game/ComputeDistanceHelpers.h"

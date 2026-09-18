@@ -187,6 +187,8 @@
 #include "game/Thunk_8002E5C8.h"
 #include "game/OpSetScreenFadeOverlayRects.h"
 #include "game/Nop_8013615C.h"
+#include "game/OpDispatchLevelDataField.h"
+#include "game/OpStartChampionOrStrokePlayPreset.h"
 
 extern void OpAllocRenderSlotEntry(ActorEventRecord *record, void *stack);
 extern void OpApplyUnlockMask(ActorEventRecord *record, void *stack);
@@ -416,7 +418,6 @@ extern void OpAddStatePositionOffsetToTarget(ActorEventRecord *record, void *sta
 extern void OpAddToLevelTally(ActorEventRecord *record, void *stack);
 extern void OpCheckSoundEngineKeyCache(ActorEventRecord *record, void *stack);
 extern void OpClearBitFlagInRecordArray1(ActorEventRecord *record, void *stack);
-extern void OpDispatchLevelDataField(ActorEventRecord *record, void *stack);
 extern void OpFindNthActorByTypeField0x16(ActorEventRecord *record, void *stack);
 extern void OpForwardActorInitValueWithResolvedOffset(ActorEventRecord *record, void *stack);
 extern void OpForwardActorInitValueWithResolvedOffsetAlt(ActorEventRecord *record, void *stack);
@@ -538,7 +539,6 @@ extern void Thunk_8002B5E8(ActorEventRecord *record, void *stack);
 extern void Thunk_8002D68C(ActorEventRecord *record, void *stack);
 extern void Thunk_8002D6E0(ActorEventRecord *record, void *stack);
 extern void Thunk_8002D730(ActorEventRecord *record, void *stack);
-extern void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *stack);
 
 void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpInitOwnerHandleAndForwardResolvedOffset, /* 0 */

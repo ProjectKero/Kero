@@ -7,6 +7,7 @@
 #include "game/fn_80094AD0.h"
 #include "game/StateByte8029C142Cluster.h"
 #include "game/InitTargetLockState.h"
+#include "game/OpStartChampionOrStrokePlayPreset.h"
 
 
 /**

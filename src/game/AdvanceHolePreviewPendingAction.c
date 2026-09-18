@@ -18,8 +18,7 @@
 #include "game/MaybeAdvanceViewportTextScrollStatus.h"
 #include "game/fn_800BEDD8.h"
 #include "game/fn_800BEF70.h"
-
-extern void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *stack);
+#include "game/OpStartChampionOrStrokePlayPreset.h"
 
 extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
 #include "game/LevelTransitionParams.h"
