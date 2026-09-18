@@ -38,6 +38,18 @@ split` can overwrite mid-build, producing `undefined: 'fn_XXXXXXXX'` link
 failures that look like a missing-symbol code bug. Let each worktree run
 its own independent `python configure.py && ninja build/GKREB2/main.dol`.
 
+**A fresh worktree has no `.ninja_log`, so `configure.py`'s plain
+`ninja` invocation has no history telling it the junctioned
+`build/binutils`/`build/compilers` are already up to date - `ninja`'s own
+`download_tool` rule then tries to re-extract into those ACL-protected
+shared dirs and fails with `PermissionError`.** Fix: pass the junctioned
+paths explicitly so `configure.py` treats them as already-provided rather
+than something to fetch: `python configure.py --binutils build/binutils
+--compilers build/compilers`. Confirmed recurring across many worktree
+dispatches this session - always pass these two flags on the FIRST
+`configure.py` run in any freshly-junctioned worktree, don't wait to hit
+the error first.
+
 To temporarily lift the deny-delete ACL on one of the 5 protected shared
 dirs (`orig`, `tools/m2c`, `tools/permuter`, `build/binutils`,
 `build/compilers`) for a deliberate repair, use
