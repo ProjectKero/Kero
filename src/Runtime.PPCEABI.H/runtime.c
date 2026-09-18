@@ -317,7 +317,7 @@ lab1:
 /**
  * @note Address: 0x800F7C08
  * @note Size: 0xCC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real verbatim MSL/Dolphin SDK runtime helper, ported directly from
  * pikmin2's src/Dolphin/Runtime/runtime.c.

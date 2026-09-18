@@ -130,7 +130,7 @@ local const uInt border[] = { /* Order of the bit length code lengths */
 /**
  * @note Address: 0x8013DB84
  * @note Size: 0xF8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real zlib 1.1.3 inflate_blocks_free (its `inflate_blocks_reset(s, z,
  * Z_NULL)` call is fully inlined - see this file's own top comment).
@@ -153,7 +153,7 @@ z_streamp z;
 /**
  * @note Address: 0x8013DC7C
  * @note Size: 0xDB4
- * @note Match: 100.00%
+ * @note Match: 100.00% (fuzzy)
  *
  * Real zlib 1.1.3 inflate_blocks - the main per-block decompression state
  * machine. Every callee (inflate_codes_new/inflate_codes/
@@ -433,7 +433,7 @@ int r;
 /**
  * @note Address: 0x8013EA30
  * @note Size: 0x1A0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real zlib 1.1.3 inflate_blocks_new (its `inflate_blocks_reset(s, z,
  * Z_NULL)` tail call is fully inlined - see this file's own top
@@ -475,7 +475,7 @@ uInt w;
 /**
  * @note Address: 0x8013EBD0
  * @note Size: 0xC8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real zlib 1.1.3 inflate_blocks_reset. Reports the running check value
  * via `*c` if non-NULL, frees any pending BTREE/DTREE/CODES sub-state,

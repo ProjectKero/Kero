@@ -8,7 +8,7 @@
  *
  * @note Address: 0x8013F06C
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Retail's real disasm-observed shape (keeps `opaque` alive across the
  * `GameHeapFree` call, saved to r31 beforehand, then compares it against
