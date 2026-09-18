@@ -28,18 +28,14 @@ extern const f32 kHalfCircleDegrees;
 extern const f32 kHalfPi;
 extern f32 lbl_8029CFB4;
 
+#include "game/ArcSinPoly.h"
 /* fn_801405A4 (game/GetReflectionAngle.c) is `kHalfPi - ArcSinPoly(x)`, i.e.
  * a real arccos(x) - see game/QuatSlerp.c's own confirmed writeup. Ground
  * truth disasm at THIS file's own 2 angle-from-dot call sites (cases 0 and
  * 23) confirmed retail calls fn_801405A4/ArcSinPoly here too (an earlier
  * pass's m2c-guessed `fn_801406e8` was simply the wrong callee - a real
- * bug, not a tie-break). Calling the exposed ArcSinPoly directly with an
- * explicit `dot` argument (rather than relying on retail's own fragile
- * "hidden f1 forward" bare fn_801405A4() idiom - fine for retail's own
- * compile, but not guaranteed to keep `dot` sitting in f1 across this
- * dispatcher's many other cases) - same local-extern convention
- * game/QuatSlerp.c already established for this exact ABI mismatch. */
-extern f32 ArcSinPoly(f32 x);
+ * bug, not a tie-break). Calls ArcSinPoly directly with an explicit `dot`
+ * argument, matching its own real full signature. */
 
 /* ComputeXZDistance/ComputeDistance3D (game/ComputeDistanceHelpers.c,
  * 0x80140F1C/0x80140F5C, 0x40/0x44 bytes) are a real sibling pair of small

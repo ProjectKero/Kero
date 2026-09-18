@@ -12,28 +12,18 @@ extern f32 lbl_802A0098; /* .sdata2 float constant, real value 0.001 (confirmed 
 extern const f32 kHalfPi; /* .sdata float constant, real value PI/2 - same shared constant
                            * game/GetReflectionAngle.c's own fn_801405A4 uses. */
 
+#include "game/ArcSinPoly.h"
 /* ArcSinPoly (see game/GetReflectionAngle.c, whose own fn_801405A4 is
  * `kHalfPi - ArcSinPoly()`) is a standalone arcsin-poly approximation -
  * confirmed via its own real disasm (build/GKREB2/asm/auto_01_801405CC_text.s):
  * `fmr f9, f1` captures a real float argument at entry, clamps near +-1 to
  * +-kHalfPi (+-PI/2), otherwise evaluates a minimax polynomial in that
- * argument. Both game/ArcSinPoly.h and game/GetReflectionAngle.h declare
- * their functions `(void)` - retail's real ABI passes the value through f1
- * with NO corresponding named C parameter (confirmed still live at THIS
- * function's own real call site: `dot` stays in f1 continuously from the
- * dot-product computation through `bl fn_801405A4`, see
- * build/GKREB2/asm/auto_01_80142768_text.s @ 0x80142B40) - the same "hidden
- * f1 forward" idiom already used at game/DrawItemListSetup.c's own bare
- * `fn_801405A4()` call. That idiom is fine for a simple pass-through wrapper,
- * but far too fragile to rely on for a from-scratch NonMatching body like
- * this one (nothing guarantees MWCC keeps `dot` sitting in f1 across the
- * statements below), so this file calls ArcSinPoly directly with an
- * explicit `dot` argument instead - a local extern (rather than
- * game/ArcSinPoly.h's own `(void)` one) is used for that reason, per this
- * project's local-extern exception for a genuinely-disagreeing real ABI.
+ * argument. This file calls it with an explicit `dot` argument, matching
+ * ArcSinPoly's own real full signature (game/ArcSinPoly.h) directly -
  * `kHalfPi - ArcSinPoly(dot)` is exactly fn_801405A4()'s own real
- * formula (PI/2 - arcsin(x) = arccos(x)). */
-extern f32 ArcSinPoly(f32 x);
+ * formula (PI/2 - arcsin(x) = arccos(x)); fn_801405A4 itself is the one
+ * real exception that forwards f1 implicitly instead (see its own doc
+ * comment for why). */
 
 /**
  * @note Address: 0x80142A94

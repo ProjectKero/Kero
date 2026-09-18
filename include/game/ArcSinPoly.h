@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-f32 ArcSinPoly(void);
+f32 ArcSinPoly(f32 x);
 
 #endif

@@ -45,12 +45,7 @@
  * matching this cluster's own established convention of flagging rather
  * than guessing. */
 extern void fn_8004F678(void);
-/* game/DispatchAttractModeAimReaction.c's own already-established local override - avoids
- * the fragile bare "hidden f1 forward" idiom this address's real
- * `f32 ArcSinPoly(void);` header relies on (see include/game/
- * ArcSinPoly.h / include/game/GetReflectionAngle.c) by giving the
- * value an explicit f32 parameter, which the ABI places in f1 anyway. */
-extern f32 ArcSinPoly(f32 x);
+#include "game/ArcSinPoly.h"
 extern const f32 kHalfPi;
 /* game/DispatchAttractModeAimReaction.c's own already-established real 6-arg shape for this
  * address (s32 first arg, not the f32-first 6-arg family seen at other
