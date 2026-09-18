@@ -176,11 +176,7 @@ extern f32 lbl_8029C97C; /* 5.0f */
  * matching this cluster's own established convention. NonMatching first
  * pass - not chased to byte parity given the size of this function, per
  * this project's own established convention for this dispatch-table
- * cluster. UPDATED 2026-09-10: fixed a real `lbl_80262718` extern-type
- * bug (stray `void *` instead of the real `u8[0x3C0]` array), same bug
- * found and fixed across 5 files this pass - see
- * game/MaybeUpdateCourseSelectHintSubmenu.c for the full writeup. 84.13%
- * -> 84.61% fuzzy; not chased further.
+ * cluster.
  */
 s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
