@@ -2,7 +2,8 @@
 #define GAME_MAYBEFINISHHITREACTION
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void MaybeFinishHitReaction(void *hitNode);
+void MaybeFinishHitReaction(Actor *hitNode);
 
 #endif

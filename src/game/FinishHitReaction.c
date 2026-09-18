@@ -2,38 +2,43 @@
 #include "game/PoolNodeList.h"
 #include "game/fn_80134D70.h"
 #include "game/ActorManager.h"
+#include "game/Actor.h"
 extern const f32 kHitReactionField0x28Zero;
 
 /**
  * @note Address: 0x8004D908
  * @note Size: 0x94
+ * @note Match: 100%
  *
- * Real logic 100% correct, confirmed via ground-truth disasm. The
- * previous version of this file called MaybeReleasePoolNode with only
- * 1 argument - a real bug, not a stylistic choice: retail's actual r4
- * at that `bl` still holds `sub->0x40` from the earlier load used for
- * the `!= 0` check (nothing overwrites r4 in between), i.e. that field
- * value itself IS the real 2nd argument (`node`), confirmed via
+ * `ctx` is a real `Actor *` (game/Actor.h) - confirmed by its own
+ * caller (game/UpdateHitReactionMovementState.c) independently reading
+ * the same pointer's +0x16/+0x17 type/subtype bytes. The previous
+ * version of this file called MaybeReleasePoolNode with only 1 argument
+ * - a real bug, not a stylistic choice: retail's actual r4 at that `bl`
+ * still holds `sub->0x40` from the earlier load used for the `!= 0`
+ * check (nothing overwrites r4 in between), i.e. that field value
+ * itself IS the real 2nd argument (`node`), confirmed via
  * MaybeReleasePoolNode's own real 2-param signature (game/ReleasePoolNode.c).
- * If ctx->0x74's +0x40 pool-node handle is set, releases it via
+ * If ctx's own extra-data +0x40 pool-node handle is set, releases it via
  * MaybeReleasePoolNode(g_actorManager->0x48, node) and clears it. Always
- * ORs bit 0x40 into ctx->0x10, and if bit 0x800000 is also set,
- * dispatches via fn_80134D70(g_actorManager->0x44, ctx->0x18, ctx, 2)
+ * ORs bit 0x40 into ctx's own flags, and if bit 0x800000 is also set,
+ * dispatches via fn_80134D70(g_actorManager->0x44, ctx->unk18, ctx, 2)
  * (same call shape as MaybeCheckObjectTrigger's own dispatch).
- * Finishes by resetting ctx->0x74's +0x28 float to kHitReactionField0x28Zero and
- * +0x26 byte to 2. Real struct/field names unconfirmed.
+ * Finishes by resetting the extra-data +0x28 float to
+ * kHitReactionField0x28Zero and +0x26 byte to 2. Real extra-data
+ * struct/field names unconfirmed.
  */
-void MaybeFinishHitReaction(void *ctx) {
-    void *sub = *(void **) ((u8 *) ctx + 0x74);
+void MaybeFinishHitReaction(Actor *ctx) {
+    void *sub = ctx->extraData;
     void *node = *(void **) ((u8 *) sub + 0x40);
 
     if (node != NULL) {
         MaybeReleasePoolNode((s32) g_actorManager->actorPool, node);
         *(u32 *) ((u8 *) sub + 0x40) = 0;
     }
-    *(s32 *) ((u8 *) ctx + 0x10) |= 0x40;
-    if (*(s32 *) ((u8 *) ctx + 0x10) & 0x800000) {
-        fn_80134D70((s32) g_actorManager->eventRecords, *(s16 *) ((u8 *) ctx + 0x18), ctx, 2);
+    ctx->flags |= 0x40;
+    if (ctx->flags & 0x800000) {
+        fn_80134D70((s32) g_actorManager->eventRecords, ctx->unk18, ctx, 2);
     }
     *(f32 *) ((u8 *) sub + 0x28) = kHitReactionField0x28Zero;
     *(s8 *) ((u8 *) sub + 0x26) = 2;
@@ -44,11 +49,11 @@ void MaybeFinishHitReaction(void *ctx) {
  * @note Size: 0xC
  * @note Match: 100%
  *
- * Reads a u16 from the actor's own extra-data buffer
- * (*(void**)((u8*)actor+0x74)) at +0x20. Reached only through
- * g_actorEventOpcodeTable via game/ActorEventHandlerCluster_8002F1E8.c.
+ * Reads a u16 from the actor's own extra-data buffer at +0x20. Reached
+ * only through g_actorEventOpcodeTable via
+ * game/ActorEventHandlerCluster_8002F1E8.c.
  */
 u16 MaybeGetActorExtraDataShortField0x20(void *actor) {
-    void *extraData = *(void **) ((u8 *) actor + 0x74);
+    void *extraData = ((Actor *) actor)->extraData;
     return *(u16 *) ((u8 *) extraData + 0x20);
 }
