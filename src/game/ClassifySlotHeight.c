@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/GetActorExtraDataIntField0x28.h"
+#include "game/Actor.h"
 
 /* Real .sdata2 float constant, value 9.0f - threshold unconfirmed. */
 extern const f32 kSlotHeightThreshold;
@@ -38,7 +39,7 @@ s32 MaybeClassifySlotHeight(void *ctx) {
  * g_actorEventOpcodeTable.
  */
 s32 MaybeGetActorExtraDataIntField0x28(void *actor) {
-    void *extraData = *(void **) ((u8 *) actor + 0x74);
+    void *extraData = ((Actor *) actor)->extraData;
     return *(s32 *) ((u8 *) extraData + 0x28);
 }
 
@@ -53,7 +54,7 @@ s32 MaybeGetActorExtraDataIntField0x28(void *actor) {
  * at +0x38.
  */
 void MaybeSetActorExtraDataFields0x34And0x38(void *actor, s32 shortValue, f32 floatValue) {
-    void *extraData = *(void **) ((u8 *) actor + 0x74);
+    void *extraData = ((Actor *) actor)->extraData;
     *(s16 *) ((u8 *) extraData + 0x34) = shortValue;
     *(f32 *) ((u8 *) extraData + 0x38) = floatValue;
 }
