@@ -28,7 +28,7 @@ extern f32 kDegToRad;
  * its return in dest->result. Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardTwoValuesResult2(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardTwoValuesResult2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = fn_8005517C(stack[-2], stack[-1]);
 }

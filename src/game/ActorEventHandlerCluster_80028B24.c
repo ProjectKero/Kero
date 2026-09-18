@@ -97,7 +97,7 @@ void OpSetActorExtraDataField0x1CPacked(ActorEventRecord *record, void *stack) {
  * `stack[-2]`'s node onto the front of g_actorManager's own list at
  * +0x24, after first unlinking it from wherever it currently lives.
  */
-void MaybeQueueActorSpawnA(ActorEventRecord *dest, void *stackRaw) {
+void OpQueueActorSpawnA(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     u8 *node = (u8 *) stack[-2];
 
@@ -114,7 +114,7 @@ void MaybeQueueActorSpawnA(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x80
  * @note Match: 100%
  *
- * Identical to MaybeQueueActorSpawnA immediately above but pushes onto
+ * Identical to OpQueueActorSpawnA immediately above but pushes onto
  * g_actorManager's +0x20 list instead of +0x24.
  */
 void MaybeQueueActorSpawnB(ActorEventRecord *dest, void *stackRaw) {
@@ -260,7 +260,7 @@ void OpSetActorExtraDataVec3AndAngleField0x1C(ActorEventRecord *record, void *st
  * second argument to `fn_801396C0(inner+0x10, arg2)`, else passes
  * NULL. Finally zeroes `inner->unk8`.
  */
-void MaybeForwardResolvedOffsetToHelper0x10(ActorEventRecord *record, void *stack) {
+void OpForwardResolvedOffsetToHelper0x10(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     u8 *inner = (u8 *) *(void **) ((u8 *) (void *) argStack[-2] + 0x74);
     void *arg2;
@@ -288,7 +288,7 @@ void MaybeForwardResolvedOffsetToHelper0x10(ActorEventRecord *record, void *stac
  * game/SetActorExtraDataFloatField0xC.c's 0x2000 bit, one bit
  * higher).
  */
-void MaybeForwardExtraDataField0x6Bit(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardExtraDataField0x6Bit(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     void *actor = (void *) stack[-1];
     void *extraData = *(void **) ((u8 *) actor + 0x74);
@@ -405,7 +405,7 @@ void OpSetActorExtraDataFloatField0xC(ActorEventRecord *dest, void *stackRaw) {
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_80028E9C_text.s).
  * Reached through g_actorEventOpcodeTable (see game/ActorEventRecord.h),
- * same "stack[-2] is a node pointer" convention as MaybeQueueActorSpawnA/B
+ * same "stack[-2] is a node pointer" convention as OpQueueActorSpawnA/B
  * (game/ActorSpawnQueue.c): `node+0x74` is its render-slot/extra-data
  * sub-struct (the SAME ctx+0x74 field AllocExtraBuffer.c manages -
  * genuinely polymorphic across actor types, not modeled as one shared
@@ -414,7 +414,7 @@ void OpSetActorExtraDataFloatField0xC(ActorEventRecord *dest, void *stackRaw) {
  * result at slot+0, then sets bit 0x4000 (and clears bit 0x200) on a u16
  * at slot+6. `dest` (r3) is a real argument at the call site but is never
  * read here - confirmed via disasm, `stack` (the useful argument) arrives
- * in r4, not r3, exactly like MaybeQueueActorSpawnA/B's own (dest, list)
+ * in r4, not r3, exactly like OpQueueActorSpawnA/B's own (dest, list)
  * signature.
  */
 void MaybeSpawnActorFromList(ActorEventRecord *dest, void *stackRaw) {

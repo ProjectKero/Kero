@@ -123,7 +123,7 @@ typedef struct ActorManager {
      * game/MaybeResetActorManager.c. */
     void *spawnQueueBHead;
     /* +0x24: singly-linked spawn-queue list head ("A") - see
-     * MaybeQueueActorSpawnA in the same file as spawnQueueBHead above.
+     * OpQueueActorSpawnA in the same file as spawnQueueBHead above.
      * Released (fn_800638D4) and zeroed by game/MaybeResetActorManager.c. */
     void *spawnQueueAHead;
     /* +0x28: confirmed real s32 scalar - game/LevelStateUpdate.c (and its

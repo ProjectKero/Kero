@@ -111,7 +111,7 @@ void OpForwardActorInitValue34(ActorEventRecord *unused, void *ctx) {
  * truncating its result to s32 in dest->result. Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardFloatResult1(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardFloatResult1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) MaybeGetActorExtraDataFloatField0x2C((void *) stack[-1]);
 }

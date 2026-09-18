@@ -14,7 +14,7 @@ extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluste
  * Entry 30 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `inner =
  * ((void*)stack[-3])->unk74`. Same ResolveRelOffsetEntry-or-NULL
- * forwarding shape as MaybeForwardResolvedOffsetToHelper0x10.c,
+ * forwarding shape as OpForwardResolvedOffsetToHelper0x10.c,
  * applied twice: `stack[-2]` gates the arg to `fn_80137F1C(inner+0x10,
  * arg)`, `stack[-1]` gates the arg to `fn_80137FA0(inner+0x10, arg2)`.
  * Finally zeroes `inner->unk8`.

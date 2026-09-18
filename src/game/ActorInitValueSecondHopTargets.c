@@ -23,7 +23,7 @@ extern void Thunk_800CD5B4(s32 arg0);
  * necessarily direct table entries themselves:
  *  - Thunk_800CBD38 is called by game/ForwardVoidCallToThunk800CBD38.c's
  *    Thunk_8002B5E8, itself "sandwiched between OpForwardActorInitValue36
- *    and MaybeForwardTwoValuesResult2 in retail's own layout" (that file's
+ *    and OpForwardTwoValuesResult2 in retail's own layout" (that file's
  *    own comment).
  *  - Thunk_800CBDB4 is called by game/OpForwardActorInitValue36.c's
  *    OpForwardActorInitValue36, explicitly documented there as
