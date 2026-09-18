@@ -28,7 +28,7 @@ void MaybeSetConfigStateWord(s32 unused, s32 value) {
  * MaybeSetConfigStateWord (game/SetConfigStateWord.c). Real signature has
  * an s32 argument (see game/SetConfigStateWord.h) even though this body
  * never reads it. Sole bl caller at 0x8002ADC0
- * (MaybeForwardValueToDestField0x10_8, game/
+ * (OpForwardValueToDestField0x10_8, game/
  * ActorEventHandlerCluster_8002AD5C.c).
  */
 s32 MaybeGetConfigStateWord(s32 arg) {

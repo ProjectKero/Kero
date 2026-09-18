@@ -5,7 +5,7 @@
 
 /* MaybeGetActorExtraDataShortField0x20's real signature (void *actor) is
  * narrower than this file's own original (s32 arg) shape - kept local
- * since verified: switching MaybeForwardValueToDestField0x10_6's call
+ * since verified: switching OpForwardValueToDestField0x10_6's call
  * site to the real header type regresses it from 100% to 91.9% fuzzy
  * match (raw_bytes_match confirmed via report.json diff before/after). */
 /* MaybeGetActorExtraDataShortField0x20's param CAN safely be the real
@@ -79,7 +79,7 @@ void OpForwardRenderSlotAndTwoFloats1(ActorEventRecord *record, void *stack) {
  * caller's own codegen with an extra zero-extend. True 100%. Graduated
  * out of the sweep pile.
  */
-void MaybeForwardValueToDestField0x10_6(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_6(ActorEventRecord *dest, s32 *stack) {
     dest->result = MaybeGetActorExtraDataShortField0x20((void *) stack[-1]);
 }
 

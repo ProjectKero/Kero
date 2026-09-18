@@ -20,7 +20,7 @@
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardValueToDestField0x10_13(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_13(ActorEventRecord *dest, s32 *stack) {
     dest->result = fn_80035474(stack[-1]);
 }
 
@@ -101,7 +101,7 @@ void MaybeForwardResolvedOffsetCall2(ActorEventRecord *dest, s32 *stack) {
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardValueToDestField0x10_18(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_18(ActorEventRecord *dest, s32 *stack) {
     dest->result = fn_80037138(stack[-1]);
 }
 

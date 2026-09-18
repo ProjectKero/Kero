@@ -20,7 +20,7 @@
  * 100%. Graduated out of the sweep pile - target fn_8006E288 not
  * independently landed.
  */
-void MaybeForwardValueToDestField0x10_9(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_9(ActorEventRecord *dest, s32 *stack) {
     dest->result = fn_8006E288(stack[-1]);
 }
 

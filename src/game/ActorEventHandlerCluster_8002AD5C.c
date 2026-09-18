@@ -46,7 +46,7 @@ void OpForwardTwoValues20(ActorEventRecord *dest, s32 *stack) {
  * variant's getter is the already-named MaybeGetConfigStateWord. True
  * 100%. Graduated out of the sweep pile.
  */
-void MaybeForwardValueToDestField0x10_8(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_8(ActorEventRecord *dest, s32 *stack) {
     dest->result = MaybeGetConfigStateWord(stack[-1]);
 }
 
@@ -74,7 +74,7 @@ void OpForwardActorInitValue11(s32 unused, void *ctx) {
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardValueToDestField0x10_7(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_7(ActorEventRecord *dest, s32 *stack) {
     dest->result = GetConfigStateWord0x4(stack[-1]);
 }
 

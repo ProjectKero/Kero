@@ -18,7 +18,7 @@
  * "dest+0x10" result-buffer convention as game/GetActorExtraDataField.c).
  * Reached only through g_actorEventOpcodeTable.
  */
-void MaybeForwardValueToDestField0x10_20(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_20(ActorEventRecord *dest, s32 *stack) {
 
     dest->result = fn_80094AD0(stack[-1]);
 }
@@ -29,9 +29,9 @@ void MaybeForwardValueToDestField0x10_20(ActorEventRecord *dest, s32 *stack) {
  * @note Match: 100%
  *
  * Stores fn_80094BD0()'s return value into dest->result (0-arg variant
- * of MaybeForwardValueToDestField0x10_20).
+ * of OpForwardValueToDestField0x10_20).
  */
-void MaybeForwardValueToDestField0x10_21(ActorEventRecord *dest) {
+void OpForwardValueToDestField0x10_21(ActorEventRecord *dest) {
     /* fn_80094BD0's real return type (u8) is a genuine, unfixable
      * dual-prototype mismatch, same class as game/
      * ActorEventHandlerCluster_8002D488.c's GetActorSubStateFlagByte

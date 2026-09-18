@@ -153,7 +153,7 @@ void OpForwardTwoValues30(ActorEventRecord *dest, s32 *stack) {
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardValueToDestField0x10_14(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_14(ActorEventRecord *dest, s32 *stack) {
     dest->result = GetActorSubStateFlagByte((void *) stack[-1]);
 }
 
@@ -240,7 +240,7 @@ void Thunk_8002D68C(void) {
  * stubs that were left behind, split into sweep_8002D68C.c and
  * sweep_8002D6E0.c).
  */
-void MaybeForwardValueToDestField0x10_12(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_12(ActorEventRecord *dest, s32 *stack) {
     dest->result = fn_8007D5A8(stack[-1]);
 }
 
@@ -333,7 +333,7 @@ void MaybeForwardTwoValuesOffsetAndVec3WithResult1(ActorEventRecord *record, voi
  * variant's getter is the already-named MaybeClassifySlotHeight. True
  * 100%. Graduated out of the sweep pile.
  */
-void MaybeForwardValueToDestField0x10_5(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_5(ActorEventRecord *dest, s32 *stack) {
     dest->result = MaybeClassifySlotHeight((void *) stack[-1]);
 }
 
@@ -350,7 +350,7 @@ void MaybeForwardValueToDestField0x10_5(ActorEventRecord *dest, s32 *stack) {
  * MaybeGetActorExtraDataIntField0x28. True 100%. Graduated out of the
  * sweep pile.
  */
-void MaybeForwardValueToDestField0x10_4(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_4(ActorEventRecord *dest, s32 *stack) {
     dest->result = MaybeGetActorExtraDataIntField0x28((void *) stack[-1]);
 }
 

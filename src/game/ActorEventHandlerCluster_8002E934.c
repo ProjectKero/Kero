@@ -184,7 +184,7 @@ void OpForwardSlotGroundPosition(ActorEventRecord *dest, s32 *stack) {
  * child actor linked to stack[-1] and stores the new actor pointer as the
  * result. True 100%. Graduated out of the sweep pile.
  */
-void MaybeForwardValueToDestField0x10_3(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_3(ActorEventRecord *dest, s32 *stack) {
     dest->result = (s32) MaybeSpawnLinkedChildActor((void *) stack[-1]);
 }
 
@@ -568,6 +568,6 @@ void OpForwardRenderSlotMotionFromSlot(ActorEventRecord *dest, s32 *stack) {
  * MaybeGetActorExtraDataShortField0x2E. True 100%. Graduated out of
  * the sweep pile.
  */
-void MaybeForwardValueToDestField0x10_15(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_15(ActorEventRecord *dest, s32 *stack) {
     dest->result = MaybeGetActorExtraDataShortField0x2E((void *) stack[-1]);
 }

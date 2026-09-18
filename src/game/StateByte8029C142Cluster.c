@@ -8,7 +8,7 @@ extern s8 lbl_8029C142;
  * @note Size: 0xC
  *
  * Getter for lbl_8029C142. Confirmed caller is
- * MaybeForwardValueToDestField0x10_21
+ * OpForwardValueToDestField0x10_21
  * (game/ForwardValueToDestField0x10_21.c), reached only through
  * g_actorEventOpcodeTable. Real global meaning unconfirmed. True
  * 100%. Graduated out of the sweep pile.

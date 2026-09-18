@@ -216,7 +216,7 @@ void OpForwardActorInitValue37(s32 unused, void *ctx) {
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardValueToDestField0x10_2(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_2(ActorEventRecord *dest, s32 *stack) {
     dest->result = fn_8002F4D0(stack[-1]);
 }
 
@@ -292,7 +292,7 @@ void OpForwardActorInitValue38(s32 unused, void *ctx) {
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardValueToDestField0x10_1(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_1(ActorEventRecord *dest, s32 *stack) {
     dest->result = fn_8002F628(stack[-1]);
 }
 
@@ -512,7 +512,7 @@ void OpForwardFourValues2(ActorEventRecord *dest, s32 *stack) {
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardValueToDestField0x10_11(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_11(ActorEventRecord *dest, s32 *stack) {
     dest->result = fn_8008CAB0(stack[-1]);
 }
 
@@ -1161,7 +1161,7 @@ void OpForwardConditionalCall3(ActorEventRecord *dest, s32 *stack) {
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardValueToDestField0x10_19(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_19(ActorEventRecord *dest, s32 *stack) {
     dest->result = fn_8008A7D0(stack[-1]);
 }
 
@@ -1204,7 +1204,7 @@ void MaybeForwardGlobalThreeValues2(ActorEventRecord *dest, s32 *stack) {
  * MaybeGetActorExtraDataIntField0x24 (formerly fn_8004A698). True 100%.
  * Graduated out of the sweep pile.
  */
-void MaybeForwardValueToDestField0x10_16(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_16(ActorEventRecord *dest, s32 *stack) {
     dest->result = MaybeGetActorExtraDataIntField0x24((void *) stack[-1]);
 }
 
