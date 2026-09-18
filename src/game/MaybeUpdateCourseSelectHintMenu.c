@@ -10,6 +10,7 @@
 #include "game/ConfigurePadRepeatState.h"
 #include "game/fn_80134D70.h"
 #include "game/ResolvedCourseHandle.h"
+#include "game/fn_80010F90.h"
 
 
 /* Still-unclaimed neighbor - real 4-arg call shape confirmed here AND in
@@ -22,7 +23,6 @@
  * open, not just CourseSelectStateInit's own one-time spawn-loop scratch
  * value (see that field's own header comment). Real callee body not
  * decompiled yet. */
-extern void fn_80010F90(void *actor, s32 b, s32 c, s32 d);
 
 /**
  * @note Address: 0x800463D4

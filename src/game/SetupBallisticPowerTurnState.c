@@ -26,6 +26,7 @@
 #include "game/RunTypeDispatchTableLoop.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/fn_800111F4.h"
+#include "game/fn_80010F90.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -34,9 +35,6 @@
 #endif
 
 extern const f32 kRsqrtNRCoeffs;
-/* Not yet decompiled (still an auto blob) - real 4-arg call shape
- * confirmed via this function's own tail call. */
-extern void fn_80010F90(s32 a, s32 b, s32 c, s32 d);
 
 extern f32 kRoundDataField0x3CZero; /* 0.0f */
 extern u8 lbl_8016E7B0[]; /* real array shape unconfirmed */
@@ -438,7 +436,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
                 magY = -magY;
             }
         }
-        fn_80010F90(M2C_FIELD((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0), s32 *, 0x18), magX, magY, (s32) g_actorManager->primaryWidget);
+        fn_80010F90(M2C_FIELD((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0), void **, 0x18), magX, magY, (s32) g_actorManager->primaryWidget);
     }
     return -1;
 }

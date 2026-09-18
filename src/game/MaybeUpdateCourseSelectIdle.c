@@ -9,6 +9,7 @@
 #include "game/fn_80141044.h"
 #include "game/fn_800482D4.h"
 #include "game/fn_800478EC.h"
+#include "game/fn_80010F90.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -43,7 +44,6 @@ extern f32 lbl_8029D3EC; /* 7.5 */
  * pre-decompile assumption that doesn't quite hold for substep 0's real
  * body; not corrected there to avoid re-touching that already-landed
  * file's own verified text over a comment-only nit. */
-extern void fn_80010F90(void *actor, s32 b, s32 c, s32 d);
 
 
 /* fn_80140E6C's real, canonical body (game/Vec3NormalizeH.c) is declared
