@@ -36,71 +36,27 @@ extern f32 lbl_8029BFFC[2];
  * such pair at the same relative offsets (so 4 channel pointers total:
  * `+0x68`, `+0x6C`, `+0x70`, `+0x74`). `stack[-2]` selects which channel
  * to touch: `-1` broadcasts the write to all 4 (each individually
- * NULL-checked, unrolled rather than looped in retail - the indexed
- * `else` branch matches retail exactly, confirmed via raw_bytes_match),
- * any other value indexes a single channel via `base[index*4 + 0x68]`
- * (also NULL-checked). Real struct/field names unconfirmed - "channel"
- * is a working label, not a confirmed concept. Shared by
+ * NULL-checked, unrolled rather than looped in retail), any other value
+ * indexes a single channel via `base[index*4 + 0x68]` (also
+ * NULL-checked). Real struct/field names unconfirmed - "channel" is a
+ * working label, not a confirmed concept. Shared by
  * OpSetChannelFloatField0x58/0x40/0x6C/0x60/0x4C,
  * OpSetChannelFourFloatField0xF0, MaybeClearChannelFlagAndResetFloat0x48,
- * and MaybeClearChannelBitField0x18/MaybeSetChannelBitField0x18 below
- * (previously 3 separate files each with their own identical copy of
- * this typedef - consolidated to one definition now that they're in one
- * TU). More siblings of this family live in
- * game/SetChannelShortField0xC.c, game/SetChannelFloatField0x50Conditional.c,
- * and game/SetChannelBitField0x102.c (non-contiguous, so kept as
- * separate files/Objects). One further sibling at 0x80027BE4-adjacent
- * (see MaybeClearChannelFlagAndResetFloat0x48's own comment) additionally
- * writes a hardcoded float constant.
+ * and MaybeClearChannelBitField0x18/MaybeSetChannelBitField0x18 below.
+ * More siblings live in game/SetChannelShortField0xC.c,
+ * game/SetChannelFloatField0x50Conditional.c, and
+ * game/SetChannelBitField0x102.c (non-contiguous, kept as separate
+ * files/Objects).
  *
- * NOT byte-matched on the `-1` broadcast path. The inherited comment
- * here previously claimed every variant was "short by exactly one
- * instruction" (retail computes the 2nd pair's base via a real runtime
- * `addi r3, r3, 8` off the 1st pair's own base register, reusing that
- * incremented register for both of the 2nd pair's field loads) - a
- * `ChannelPair *pair1 = (ChannelPair *)(base + 8 + 0x68)` phrasing (a
- * SEPARATE pointer independently derived from the original base) always
- * got constant-folded by MWCC into 4 flat immediate offsets instead,
- * losing the real `addi`. IMPROVED (2026-09, near-100% hunt pass):
- * declaring the pair as `void **pair = (void**)(base+0x68);`, using it
- * for the 1st pair's 2 fields, THEN REASSIGNING THE SAME VARIABLE
- * (`pair = (void**)((u8*)pair + 8);`) before the 2nd pair's 2 fields -
- * i.e. a flat `void**` pointer that is genuinely MUTATED in place,
- * not a second independently-computed `ChannelPair*` - gets MWCC to
- * finally emit a real `addi` instead of folding, closing the 4-byte
- * length gap entirely on OpSetChannelFloatField0x58/0x40/0x6C/0x60/0x4C
- * (confirmed via raw_bytes_match: 18->13 real diffs each, correct
- * length now) and meaningfully shrinking MaybeClearChannelFlagAndReset-
- * Float0x48 (29->26) and MaybeClearChannelBitField0x18/
- * MaybeSetChannelBitField0x18 (27->16 each, length gap 4 bytes closed).
- * Remaining diffs on all of these were a register-allocation tie-break
- * (which physical register holds `base` vs the reused
- * load/compare/store scratch value) - the real `addi` now appears, just
- * on a different register/immediate pairing than retail (`addi r3,r5,
- * 0x70` here vs retail's `addi r3,r3,0x8`); tried a decomp-permuter run
- * (~3000 iterations, real GC/2.7 flags) from this improved base without
- * finding anything below the new score at the time.
- *
- * FURTHER IMPROVED (2026-09, fresh pass): re-reading the FIRST pair
- * pointer directly from `stack[-3]+0x68` (instead of through the
- * function-top `base` local) and, on the bitfield pair siblings, indexing
- * the reassigned `pair` pointer directly (`pair[0]`/`pair[1]`) rather
- * than routing each through a named `target` scratch, reproduces
- * retail's register roles for the FIRST TWO "channels" sub-blocks
- * exactly: MaybeClearChannelBitField0x18/MaybeSetChannelBitField0x18
- * 16->9 each; MaybeClearChannelFlagAndResetFloat0x48 separately improved
- * 26->19 via a different lever (see its own comment - the
- * `kActorEventFloatZero` constant needed to be block-scoped per branch,
- * not hoisted to function-top). All 3 now have a real, MUCH smaller
- * residual confined to the 3rd/4th sub-block only (after the
- * `pair = pair + 8` increment) - see MaybeSetChannelBitField0x18's own
- * comment for the exact remaining register-allocation gap, every manual
- * lever tried against it this pass, and a fresh ~40min genetic-permuter
- * run's plateau. OpSetChannelFourFloatField0xF0's much larger
- * 256-vs-700-byte gap is a separate, still-uninvestigated structural
- * issue, not the same class as the 4-byte gap above; the indexed `else`
- * branch (not affected by any of this) still matches retail exactly on
- * every variant.
+ * The `-1` broadcast path is NOT byte-matched on
+ * MaybeClearChannelBitField0x18/MaybeSetChannelBitField0x18 (9 real
+ * diffs each) or MaybeClearChannelFlagAndResetFloat0x48 (19) - all 3
+ * residuals are confined to the 3rd/4th sub-block (after `pair = pair +
+ * 8`), a register-allocation tie-break (see MaybeSetChannelBitField0x18's
+ * own comment for the exact gap and what's been tried against it).
+ * OpSetChannelFourFloatField0xF0's much larger 256-vs-700-byte gap is a
+ * separate, still-uninvestigated structural issue. The indexed `else`
+ * branch matches retail exactly on every variant.
  */
 typedef struct {
     void *primary;
@@ -112,11 +68,8 @@ typedef struct {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Reached only through g_actorEventOpcodeTable. Reads `stack[-1]`'s
- * own extra-data buffer (+0x74) and forwards its +0x4 s32 field into
- * dest->result, or 0 if the extra-data pointer is NULL - same
- * NULL-fallback shape as game/GetActorExtraDataField.c, offset +0x4
- * instead of +0x0/+0xBC.
+ * Same NULL-fallback shape as game/GetActorExtraDataField.c, offset
+ * +0x4 instead of +0x0/+0xBC.
  */
 void OpForwardExtraDataField0x4WithFallback(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -550,24 +503,16 @@ void OpSetChannelFloatField0x4C(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80027BE4
  * @note Size: 0xB8
- * @note Match: 97.65% (IMPROVED 2026-09, 26->19 real diffs: `kActorEventFloatZero`
- * was hoisted into one function-top local, forcing MWCC to load it
- * unconditionally before the branch; retail loads it lazily, once per
- * branch, right before first use. Declaring a separate `zero` local
- * block-scoped to each branch - and in the `else` arm, scoped inside the
- * `if (target != NULL)` body rather than before it - reproduces both the
- * placement and the load-per-branch count exactly)
+ * @note Match: 97.65%
  *
  * Same "channels" family (see this file's top comment). Sibling of
  * MaybeClearChannelBitField0x18 below, but the mask is a fixed 0x4 (not
  * stack[-1]) and it also resets the target's own `+0x48` float to 0.0f.
- * Length now matches exactly; remaining residual is the same
- * register-allocation tie-break documented on MaybeClearChannelBitField0x18/
- * MaybeSetChannelBitField0x18 below (which physical register holds the
- * `pair+8`-incremented pointer vs. the reused target-scratch value in the
- * 3rd/4th sub-block) - tried the same direct-`stack[-3]`/direct-pair[N]-
- * indexing fix that closed 7 more bytes on the sibling bitfield functions
- * here too; it regressed this function (26->29) instead, so not applied.
+ * Remaining residual is the same register-allocation tie-break
+ * documented on MaybeClearChannelBitField0x18/MaybeSetChannelBitField0x18
+ * below - the same direct-`stack[-3]`/direct-pair[N]-indexing fix that
+ * closed the sibling bitfield functions' gap regresses this function
+ * (26->29) instead, so not applied here.
  */
 void MaybeClearChannelFlagAndResetFloat0x48(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -616,37 +561,29 @@ void MaybeClearChannelFlagAndResetFloat0x48(ActorEventRecord *dest, void *stackR
 /**
  * @note Address: 0x80027C9C
  * @note Size: 0xB0
- * @note Match: 98.80% (IMPROVED 2026-09, 16->9 real diffs: computing the
- * first pair pointer directly from `stack[-3]` instead of through the
- * cached `base` local, and indexing the reassigned `pair` pointer
- * directly (`pair[0]`/`pair[1]`) instead of routing each through a named
- * `target` scratch variable, reproduces retail's register roles for the
- * first two "channels" sub-blocks exactly)
+ * @note Match: 98.80%
  *
  * Same "channels" family (see this file's top comment). Bit-mask
- * variant targeting the `+0x18` u16 field instead of a plain float
- * store: ANDs `~stack[-1]` into each selected channel's `+0x18` u16
- * field (clears the bits set in `stack[-1]`). Remaining residual (9
- * diffs) is confined to the 3rd/4th sub-block (after `pair = pair + 8`):
- * retail reuses ONE register for the incremented pointer across both
- * remaining loads (`addi r3,r3,0x8` then `lwz r4,0x68(r3)`/
- * `lwz r4,0x6c(r3)`), while MWCC here always materializes the
- * incremented pointer into a fresh register AND separately re-derives
- * the first load's address from the pre-increment base (`addi r6,r5,0x70`
- * / `lwz r5,0x70(r5)`) - a real register-allocation tie-break, not a
- * missing/wrong statement. Tried (2026-09, this pass): a 2-iteration
- * `for` loop over the pair pairs (wrong shape - MWCC emitted a real
- * `mtctr`/`bdnz` loop, 36 diffs); a `static inline` OR-helper called at
- * all 5 sites (5-call-site inlining diverged further, 36 diffs); mutating
- * `base` itself in place instead of a separate `pair` local (lost the
- * `addi` again via constant-folding on the 3rd/4th block, 36 diffs);
- * re-deriving the 2nd pair from `stack[-3]+0x70` directly instead of
- * `pair+8` (10 diffs, worse than the 9 landed here); a `ChannelPair`
- * struct-typed pointer instead of `void**` (27 diffs, much worse). See
- * MaybeSetChannelBitField0x18 below (identical shape/residual) for a
- * ~40min genetic decomp-permuter pass run against this same class of
- * gap - plateaued at score 65 with no further real improvement, not
- * independently re-run here.
+ * variant targeting the `+0x18` u16 field.
+ *
+ * Remaining residual (9 diffs) is confined to the 3rd/4th sub-block
+ * (after `pair = pair + 8`): retail reuses ONE register for the
+ * incremented pointer across both remaining loads (`addi r3,r3,0x8`
+ * then `lwz r4,0x68(r3)`/`lwz r4,0x6c(r3)`), while MWCC here always
+ * materializes the incremented pointer into a fresh register AND
+ * separately re-derives the first load's address from the
+ * pre-increment base (`addi r6,r5,0x70`/`lwz r5,0x70(r5)`) - a real
+ * register-allocation tie-break, not a missing/wrong statement. Tried:
+ * a 2-iteration `for` loop over the pair pairs (wrong shape - MWCC
+ * emitted a real `mtctr`/`bdnz` loop, 36 diffs); a `static inline`
+ * OR-helper called at all 5 sites (diverged further, 36 diffs);
+ * mutating `base` itself in place instead of a separate `pair` local
+ * (lost the `addi` again via constant-folding, 36 diffs); re-deriving
+ * the 2nd pair from `stack[-3]+0x70` directly instead of `pair+8` (10
+ * diffs, worse); a `ChannelPair` struct-typed pointer instead of
+ * `void**` (27 diffs, much worse). A decomp-permuter run against this
+ * gap also plateaued with no improvement - see
+ * MaybeSetChannelBitField0x18's own comment.
  */
 void MaybeClearChannelBitField0x18(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -684,24 +621,15 @@ void MaybeClearChannelBitField0x18(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80027D4C
  * @note Size: 0xB0
- * @note Match: 98.80% (IMPROVED 2026-09, 16->9 real diffs - see
- * MaybeClearChannelBitField0x18 above for the fix and full residual
- * writeup, identical shape/gap on this `or`-instead-of-`andc` sibling).
- * Also ran a bounded genetic decomp-permuter pass from the
- * pre-improvement (16-diff) baseline (`-j 18 --stall-timeout 460`, ~40
- * real wall-clock minutes, several thousand iterations across many
- * generations): plateaued at score 65 (its own instruction-similarity
- * metric, not a byte count) and never found anything better; its best
- * candidates were semantically-empty perturbations (`pair + 8` computed
- * via `void**` element arithmetic - which would actually be WRONG,
- * `+8*sizeof(void*)` instead of `+8` bytes - and a no-op `index += 0;`),
- * confirming this specific register-allocation tie-break is not
- * reachable by statement-reordering/perturbation alone from this
- * baseline.
+ * @note Match: 98.80%
  *
  * Bit-set variant (sibling of MaybeClearChannelBitField0x18, `or`
- * instead of `andc`): ORs `stack[-1]` into each selected channel's
- * `+0x18` u16 field.
+ * instead of `andc`) - same gap, see that function's own comment for
+ * the full residual writeup. A genetic decomp-permuter search from
+ * this baseline found nothing better; its best candidates were
+ * semantically-empty perturbations, including one that would actually
+ * be WRONG (`pair + 8` computed via `void**` element arithmetic -
+ * `+8*sizeof(void*)` instead of the real `+8` bytes).
  */
 void MaybeSetChannelBitField0x18(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
