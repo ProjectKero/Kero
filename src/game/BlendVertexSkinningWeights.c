@@ -2,6 +2,7 @@
 #include <dolphin/vec.h>
 #include <dolphin/mtx.h>
 #include "game/BlendVertexSkinningWeights.h"
+#include "game/SkinnedMeshEntry.h"
 
 /* .sdata f32[4]: raw bytes confirmed via orig/GKREB2/sys/main.dol
  * (ff7fffff ff7fffff 7f7fffff 7f7fffff) = {-FLT_MAX,-FLT_MAX,+FLT_MAX,
@@ -26,23 +27,18 @@ extern Mtx44 lbl_802975C0[64];
  * paired-single-SIMD rewrite, same accepted tradeoff as game/
  * TestSweepVsFaceWithComputedNormal.c's own documented precedent)
  *
- * `self` layout (fields confirmed via this function's own disasm; the u16
- * count @0 and Vec array @0x10 are the SAME fields game/TestSweepVsSkinnedMeshEntry.c/
- * game/TestSweepVsStaticMeshEntry.c already documented on their shared `self` struct,
- * just not previously understood beyond raw offsets):
- *   +0x00 u16      - point count N
- *   +0x10 Vec[N]   - rest-pose local vertex positions
- *   +0x10+N*0xc    - variable-length blend-weight stream: per point (in
- *                    order), a u16 influence count followed by that many
- *                    {u16 boneIndex; s16 weightFixed} 4-byte pairs.
- *                    weightFixed is a GQR6-quantized signed fixed-point
- *                    value (scale 14, i.e. real = raw/16384.0f) -
- *                    confirmed via the real `psq_l ...,1,qr6` load and
- *                    `mtspr GQR6,0x0E070E07` setup (same constant game/
- *                    RenderSlotItems.c's own comment already documents).
- *                    This stream's total byte length is game/
- *                    TestSweepVsSkinnedMeshEntry.c's own `self->8` field, letting that
- *                    caller skip past it without re-parsing it itself.
+ * `self` is the shared `SkinnedMeshEntry` record (game/SkinnedMeshEntry.h,
+ * cross-confirmed against game/TestSweepVsSkinnedMeshEntry.c/
+ * game/TestSweepVsStaticMeshEntry.c). Past the fixed header, `self`'s own
+ * `vertexCount`-length `Vec` array is immediately followed by a variable-
+ * length blend-weight stream (its own byte length is `self->blendStreamByteLen`,
+ * letting both callers skip past it without re-parsing it themselves):
+ * per point (in order), a u16 influence count followed by that many
+ * {u16 boneIndex; s16 weightFixed} 4-byte pairs. weightFixed is a
+ * GQR6-quantized signed fixed-point value (scale 14, i.e. real =
+ * raw/16384.0f) - confirmed via the real `psq_l ...,1,qr6` load and
+ * `mtspr GQR6,0x0E070E07` setup (same constant game/RenderSlotItems.c's
+ * own comment already documents).
  *
  * For each of the N points: sums `weight * (boneMtx * localPos)` over all
  * of that point's influences (boneMtx = `lbl_802975C0[boneIndex]`, applied
@@ -72,11 +68,10 @@ extern Mtx44 lbl_802975C0[64];
  * instruction cross-check against ground-truth disasm
  * (build/GKREB2/asm/auto_01_8012B5C0_text.s).
  */
-void BlendVertexSkinningWeights(void *self, f32 *outBounds, Vec *positions) {
-    u8 *s = (u8 *) self;
-    u16 count = *(u16 *) s;
-    Vec *localPos = (Vec *) (s + 0x10);
-    u8 *blend = s + 0x10 + count * 0xc;
+void BlendVertexSkinningWeights(SkinnedMeshEntry *self, f32 *outBounds, Vec *positions) {
+    u16 count = self->vertexCount;
+    Vec *localPos = self->positions;
+    u8 *blend = (u8 *) (self->positions + count);
     f32 minX = lbl_8029C004[2], minY = lbl_8029C004[3], minZ = lbl_8029C004[2];
     f32 maxX = lbl_8029C004[0], maxY = lbl_8029C004[1], maxZ = lbl_8029C004[0];
     s32 i;

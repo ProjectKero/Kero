@@ -115,7 +115,7 @@ s32 TestSweepVsSkinnedMeshEntry(void *a, void *b, void *entry) {
 
             if (*(u16 *) (self + 8) != 0) {
                 arrBase = lbl_80268D40;
-                BlendVertexSkinningWeights(self, bounds, lbl_80268D40);
+                BlendVertexSkinningWeights((SkinnedMeshEntry *) self, bounds, lbl_80268D40);
                 cur = (u16 *) (self + *(u16 *) self * 0xc + *(u16 *) (self + 8) + 0x10);
             } else {
                 arrBase = self + 0x10;
