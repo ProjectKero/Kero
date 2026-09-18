@@ -4,7 +4,7 @@
 #include "game/AccessBitfieldFlagRecord.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
 
-extern void *lbl_8025EDD8[];
+extern void *g_actorEventLowOpcodeTable[];
 extern void (*g_actorEventOpcodeTable[])(ActorEventRecord *record, void *stack);
 
 
@@ -97,8 +97,8 @@ s32 UpdateActorEventRecords(void *owner) {
             s16 code = record->codes[record->codeIndex];
 
             if (code < 0x100) {
-                void (*handler)(ActorEventRecord *, void *) = (void (*)(ActorEventRecord *, void *)) lbl_8025EDD8[code];
-                handler(record, lbl_8025EDD8);
+                void (*handler)(ActorEventRecord *, void *) = (void (*)(ActorEventRecord *, void *)) g_actorEventLowOpcodeTable[code];
+                handler(record, g_actorEventLowOpcodeTable);
             } else {
                 g_actorEventOpcodeTable[code - 0x100](record, &record->argSlots[record->argSlotIndex]);
             }

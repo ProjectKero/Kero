@@ -3847,6 +3847,9 @@ game/MaybeSetSlotOption.c:
 	.text       start:0x801328AC end:0x80133018
 	.data       start:0x8025ED58 end:0x8025EDD8
 
+game/UpdateActorEventRecordsLowTable.c:
+	.data       start:0x8025EDD8 end:0x8025EEB8
+
 game/TevStagePresets.c:
 	.text       start:0x80133018 end:0x8013331C
 
