@@ -44,28 +44,20 @@
  * Every frame (regardless of sub-state), keeps `state->field0x1C`'s actor
  * ticking via `fn_80010F90`, same as this cluster's 2 sibling substeps.
  *
- * NonMatching, 95.3% -> 97.6% fuzzy (2026-09-06, permuter-assisted):
- * every field offset, widget kind, sub-state value, and flag bit
- * confirmed via full ground-truth disasm cross-check. The permuter
- * found retail's real switch control-flow shape - case 1's body ends
- * with 2 real `return -1;` statements back to back (the 2nd otherwise
- * unreachable dead code), while case 2's body has NO explicit trailing
- * return at all, instead falling through into `default`'s own
- * `return -1;` - both cases return -1 either way, so this is a pure
- * control-flow-shape match, not a logic change. Verified via a real
- * rebuild + report regen, not the permuter's own score alone.
- *
- * UPDATED 2026-09-10: 97.6% -> ~99.8% fuzzy. Found the real remaining
- * bug via rawdiff - every `return -1;` immediately following a
- * `state->phaseEntered = N;` store was compiling its own local `li
- * r3,-1` instead of falling through to the switch's single shared exit
- * (retail sets r3=-1 exactly once, at the function's real tail).
- * Restructuring every case to `break;` and moving the `return -1;` to
- * after the switch closed 61 of 63 raw byte diffs (63 -> 2). Sole
+ * NonMatching, 99.89% fuzzy (2 raw byte diffs). Every field offset,
+ * widget kind, sub-state value, and flag bit confirmed via full
+ * ground-truth disasm cross-check. Retail's real switch control-flow
+ * shape: case 1's body ends with 2 real `return -1;` statements back to
+ * back (the 2nd otherwise unreachable dead code), while case 2's body
+ * has no explicit trailing return at all, falling through into
+ * `default`'s own `return -1;` - both cases return -1 either way, a
+ * pure control-flow-shape match, not a logic change. Every case
+ * `break;`s and the `return -1;` sits once, after the switch, matching
+ * retail's single shared exit (`r3=-1` set exactly once at the
+ * function's real tail) rather than a per-case local `li r3,-1`. Sole
  * remaining residual: a 2-word register tie-break (r4 vs r0) holding
  * the detail-widget's poll result across its `== -1` test in case 2 -
- * tried scoping it to a fresh local, made things worse (2 -> 5 diffs),
- * reverted; not chased further.
+ * not chased further.
  *
  * RE-CHECKED 2026-09-10: retried the residual with 3 more angles (block-
  * scoping BOTH case 1's and case 2's `result` into their own case-local
