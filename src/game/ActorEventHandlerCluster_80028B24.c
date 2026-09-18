@@ -349,6 +349,7 @@ void OpCopyActorManagerLookupFieldsToExtraData(ActorEventRecord *record, void *s
 /**
  * @note Address: 0x80028EE0
  * @note Size: 0xB4
+ * @note Match: 100%
  *
  * Entry 49 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -397,6 +398,7 @@ void OpSetActorExtraDataRotationMatrix3x3Fields(ActorEventRecord *record, void *
 /**
  * @note Address: 0x80028F94
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
  * param) is never touched. Writes `stack[-1]` into `stack[-2]`'s own

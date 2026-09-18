@@ -41,6 +41,7 @@ void OpForwardParams3_1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E640
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg

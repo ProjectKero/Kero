@@ -26,6 +26,7 @@ extern f32 kOneThirtieth;
 /**
  * @note Address: 0x8002E2AC
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -65,6 +66,7 @@ void OpForwardParams3_2(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E304
  * @note Size: 0x9C
+ * @note Match: 100%
  *
  * Forwards g_renderSlotHandleTable[stack[-10]-1] plus 3 Vec3 groups built from
  * stack[-9..-7], stack[-6..-4], stack[-3..-1] to fn_8006312C, storing
@@ -112,6 +114,7 @@ void OpForwardFloatTwoValues2(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E3CC
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. Forwards 4 argSlots
  * values (3 int/pointer, 1 trailing float) to a 4-arg target, no
@@ -144,6 +147,7 @@ void OpForwardTableLookupWithResult1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002E448
  * @note Size: 0x60
+ * @note Match: 91.67%
  *
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c
@@ -158,6 +162,7 @@ void MaybeForwardTableLookupScaledFloat5(ActorEventRecord *dest, void *stackRaw)
 /**
  * @note Address: 0x8002E4A8
  * @note Size: 0x60
+ * @note Match: 91.67%
  *
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c
@@ -172,6 +177,7 @@ void MaybeForwardTableLookupScaledFloat6(ActorEventRecord *dest, void *stackRaw)
 /**
  * @note Address: 0x8002E508
  * @note Size: 0x60
+ * @note Match: 91.67%
  *
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c
@@ -186,6 +192,7 @@ void MaybeForwardTableLookupScaledFloat7(ActorEventRecord *dest, void *stackRaw)
 /**
  * @note Address: 0x8002E568
  * @note Size: 0x60
+ * @note Match: 91.67%
  *
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c

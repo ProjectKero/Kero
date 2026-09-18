@@ -12,6 +12,7 @@ extern u8 lbl_8029A810[0x1420];
 /**
  * @note Address: 0x80026630
  * @note Size: 0x98
+ * @note Match: 100%
  *
  * Entry 483 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
@@ -51,6 +52,7 @@ void OpReadSoundEngineField(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x800266C8
  * @note Size: 0x30
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. If the global table
  * g_currentSaveSlot is non-NULL, reads its own element at `stack[-1]` (a
@@ -72,6 +74,7 @@ void OpGetIndirectU16ArrayField0x46(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x800266F8
  * @note Size: 0x8C
+ * @note Match: 100%
  *
  * Entry 451 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
@@ -111,6 +114,7 @@ void OpForwardFlagsToChain(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80026784
  * @note Size: 0x74
+ * @note Match: 100%
  *
  * Entry 450 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
@@ -149,6 +153,7 @@ void OpOrChainElementField(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x800267F8
  * @note Size: 0x6C
+ * @note Match: 100%
  *
  * Entry 449 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same walk-and-OR
@@ -181,6 +186,7 @@ void OpOrChainElementFieldAlt(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80026864
  * @note Size: 0x1A8
+ * @note Match: 80.51%
  *
  * Entry 482 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed

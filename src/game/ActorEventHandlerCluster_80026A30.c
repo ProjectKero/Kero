@@ -21,6 +21,7 @@ extern u8 lbl_8029A810[0x1420];
 /**
  * @note Address: 0x80026A30
  * @note Size: 0x5C
+ * @note Match: 100%
  *
  * Entry 446 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
@@ -50,6 +51,7 @@ void OpTrySpendClampedCounterField0x13D8(ActorEventRecord *record, void *stack) 
 /**
  * @note Address: 0x80026A8C
  * @note Size: 0xAC
+ * @note Match: 100%
  *
  * Entry 432 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same table-lookup +
@@ -121,6 +123,7 @@ void OpForwardActorInitValueWithResolvedOffsetAlt(ActorEventRecord *record, void
 /**
  * @note Address: 0x80026B9C
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. Forwards 4 argSlots
  * values (all int/pointer) to a 4-arg target, no result stored. Target
@@ -155,6 +158,7 @@ void OpGetIndirectU16ArrayField0x94(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80026C00
  * @note Size: 0x40
+ * @note Match: 100%
  *
  * Entry 430 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same
@@ -180,6 +184,7 @@ void OpOrSoundEngineField(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80026C40
  * @note Size: 0x4C
+ * @note Match: 86.32%
  *
  * Entry 429 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h).
@@ -250,6 +255,7 @@ void OpTestBottleCapUnlocked(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80026C8C
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Entry 428 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Re-locks Bottle Cap

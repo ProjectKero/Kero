@@ -11,6 +11,7 @@
 /**
  * @note Address: 0x8002A730
  * @note Size: 0x30
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. Forwards 1 int and 1
  * float argSlots value (float in 2nd position) to

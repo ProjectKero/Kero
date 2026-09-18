@@ -86,6 +86,7 @@ void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x8002A3EC
  * @note Size: 0x284
+ * @note Match: 96.66%
  *
  * Entry 459 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via a raw
@@ -383,6 +384,7 @@ void OpForwardStartNewGameSetupWithSeed(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x8002A6D4
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg

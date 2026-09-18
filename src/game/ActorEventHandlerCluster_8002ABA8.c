@@ -22,6 +22,7 @@ void OpForwardActorInitValue7(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002ABCC
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg

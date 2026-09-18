@@ -29,6 +29,7 @@ extern u16 lbl_80167C78[12];
 /**
  * @note Address: 0x80029A40
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * True 100%. `dest` (K&R dead first param) is never read; instead
  * re-derives its own target pointer from `stack[-4]` (an argSlots-array
@@ -191,6 +192,7 @@ void OpConfigurePadRepeatOrClear(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80029BA0
  * @note Size: 0x1CC
+ * @note Match: 97.51%
  *
  * Entry 128 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -244,6 +246,7 @@ void OpCopyArgsAndInvokeHandler(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80029D6C
  * @note Size: 0xF0
+ * @note Match: 91.75%
  *
  * Entry 130 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -367,6 +370,7 @@ void OpForwardThreeValuesWithSelf(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80029EC4
  * @note Size: 0x50
+ * @note Match: 93.75%
  *
  * Entry 14 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -404,6 +408,7 @@ void OpGetMappedHeldButtonValue(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80029F14
  * @note Size: 0x50
+ * @note Match: 93.75%
  *
  * Entry 13 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -436,6 +441,7 @@ void OpGetMappedPressedButtonValue(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80029F64
  * @note Size: 0x24
+ * @note Match: 100%
  *
  * True 100%. Reached only through g_actorEventOpcodeTable, 0-arg (no
  * `stack` use). If dest->flags2 (record's own +0x16 field, see
@@ -471,6 +477,7 @@ void OpForwardSetActorFlag0x40Field0x16(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80029FA4
  * @note Size: 0x30
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. Uses `dest` directly
  * (not `stack`): if dest->ownerPtr's own +0x4D8 field is non-NULL,

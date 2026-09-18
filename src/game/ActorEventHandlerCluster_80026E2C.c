@@ -36,6 +36,7 @@ void OpForwardConditionalExtraDataField0x78(ActorEventRecord *dest, void *stackR
 /**
  * @note Address: 0x80026E54
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Entry 421 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
@@ -58,6 +59,7 @@ void OpReadTableField(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80026E7C
  * @note Size: 0x50
+ * @note Match: 100%
  *
  * Real logic 100% confirmed via ground-truth disasm. Only uses `dest`
  * (writes its own `result` field), never touches `stack`. Dispatches on

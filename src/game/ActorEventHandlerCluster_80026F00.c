@@ -39,6 +39,7 @@ void OpForwardValueToDestField0x10_17(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80026F34
  * @note Size: 0x104
+ * @note Match: 100%
  *
  * Entry 506 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
@@ -89,6 +90,7 @@ void OpPlayUISoundAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, v
 /**
  * @note Address: 0x80027038
  * @note Size: 0x104
+ * @note Match: 100%
  *
  * Entry 505 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
@@ -131,6 +133,7 @@ void OpForwardValueAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, 
 /**
  * @note Address: 0x8002713C
  * @note Size: 0xA4
+ * @note Match: 100%
  *
  * Entry 414 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Simplified sibling of
@@ -171,6 +174,7 @@ void OpForwardValueAndRouteResolvedSoundSource(ActorEventRecord *record, void *s
 /**
  * @note Address: 0x800271E0
  * @note Size: 0x78
+ * @note Match: 95.47%
  *
  * Entry 304 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
@@ -275,6 +279,7 @@ void OpShiftMessageChannelHistory(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x800272C4
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Entry 477 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed

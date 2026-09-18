@@ -80,6 +80,7 @@ void OpForwardActorField0x16(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x800295D8
  * @note Size: 0x88
+ * @note Match: 100%
  *
  * Entry 318 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -235,6 +236,7 @@ void OpOrActorExtraDataFlagBits(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80029784
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * A getter: reads `stack[-1]`'s own extra-data buffer (`+0x74`, same
  * field game/AllocExtraBuffer.c manages) and writes its first word
@@ -262,6 +264,7 @@ void OpGetActorExtraDataField(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x800297AC
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Sibling of OpGetActorExtraDataField immediately above it in
  * retail: same shape, but reads the extra-data buffer's `+0xBC` field
@@ -284,6 +287,7 @@ void OpGetActorExtraDataField2(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x800297D4
  * @note Size: 0x44
+ * @note Match: 100%
  *
  * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
  * param) is never touched. `stack[-2]` is an "actor" pointer; NULL
@@ -397,6 +401,7 @@ void OpForwardExtraDataField0x8(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x800298C8
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -414,6 +419,7 @@ void OpForwardTwoValues3(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x800298F0
  * @note Size: 0x60
+ * @note Match: 100%
  *
  * Entry 97 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -478,6 +484,7 @@ void OpForwardActorField0x1ABits(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80029964
  * @note Size: 0x40
+ * @note Match: 100%
  *
  * Entry 27 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via

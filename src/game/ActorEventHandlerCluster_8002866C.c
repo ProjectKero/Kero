@@ -40,6 +40,7 @@ void OpSetVec3FieldViaIndirectPtr0x30(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002868C
  * @note Size: 0x190
+ * @note Match: 100%
  *
  * Entry 55 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via a raw
@@ -163,6 +164,7 @@ void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002881C
  * @note Size: 0x238
+ * @note Match: 88.15%
  *
  * Entry 54 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -321,6 +323,7 @@ void OpBuildQuantizedColorEntry(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80028A54
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. Reads g_actorManager's
  * own +0x58 field (same field as game/ForwardPoolFieldToArrayCopy.c)

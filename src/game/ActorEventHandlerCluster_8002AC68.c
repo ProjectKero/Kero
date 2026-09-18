@@ -16,6 +16,7 @@
 /**
  * @note Address: 0x8002AC68
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
@@ -47,6 +48,7 @@ void OpForwardActorInitValue8(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002ACC0
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -77,6 +79,7 @@ void OpForwardActorInitValue9(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002AD0C
  * @note Size: 0x38
+ * @note Match: 100%
  *
  * True 100%. Reached only through g_actorEventOpcodeTable. Computes
  * ResolveRelOffsetEntry(dest->ownerPtr, stack[-1])+4 (the same "resolve

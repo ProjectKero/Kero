@@ -59,6 +59,7 @@ extern void Thunk_800CBDB4(s32 arg);  /* real body (game/sweep/sweep_800CBD38.c)
 /**
  * @note Address: 0x8002AE94
  * @note Size: 0xCC
+ * @note Match: 99.41%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
@@ -237,6 +238,7 @@ void OpSpawnActorExtended2(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002B12C
  * @note Size: 0x4C
+ * @note Match: 100%
  *
  * Event-forwarder: unpacks 2 int argSlots plus the `stack` pointer itself
  * and 4 float argSlots into fn_800CC04C (same callee as
@@ -300,6 +302,7 @@ extern void MaybeInvokeMarkerCallbackA(s32 a, void *pos, s32 c, f32 d);
 /**
  * @note Address: 0x8002B200
  * @note Size: 0x80
+ * @note Match: 93.28%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Builds a Vec3 from
@@ -359,6 +362,7 @@ extern void MaybeInvokeMarkerCallbackB(s32 a, void *pos, f32 c);
 /**
  * @note Address: 0x8002B280
  * @note Size: 0x7C
+ * @note Match: 100%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
@@ -411,6 +415,7 @@ extern void MaybeInvokeMarkerCallbackA(s32 a, void *pos, s32 c, f32 d);
 /**
  * @note Address: 0x8002B2FC
  * @note Size: 0x88
+ * @note Match: 94.12%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
@@ -461,6 +466,7 @@ extern void MaybeInvokeMarkerCallbackB(s32 a, void *pos, f32 c);
 /**
  * @note Address: 0x8002B384
  * @note Size: 0x84
+ * @note Match: 100%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
@@ -501,6 +507,7 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2(ActorEventRecord *reco
 /**
  * @note Address: 0x8002B408
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -518,6 +525,7 @@ void OpForwardTwoValues13(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B430
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -535,6 +543,7 @@ void OpForwardTwoValues12(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B458
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -552,6 +561,7 @@ void OpForwardTwoValues11(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B480
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -569,6 +579,7 @@ void OpForwardTwoValues10(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B4A8
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -586,6 +597,7 @@ void OpForwardTwoValues9(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B4D0
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -603,6 +615,7 @@ void OpForwardTwoValues8(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B4F8
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -638,6 +651,7 @@ void OpForwardSoundParams7(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B550
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -655,6 +669,7 @@ void OpForwardTwoValues6(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B578
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg

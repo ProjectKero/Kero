@@ -51,6 +51,7 @@ void OpPushLocalRef(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135B74
  * @note Size: 0x50
+ * @note Match: 98.00%
  *
  * Byte-for-byte identical shape to OpPushImmediate32 in
  * game/ActorEventLowOpCluster_80135394.c: reads 2 inline 16-bit code
@@ -213,6 +214,7 @@ void OpJumpRelativeIfZero(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135D50
  * @note Size: 0x24
+ * @note Match: 77.22%
  *
  * Another unconditional relative jump, structurally close to
  * OpJumpRelative above but computing `codeIndex = codeIndex + offset
@@ -236,6 +238,7 @@ void OpJumpRelative2(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135D74
  * @note Size: 0x38
+ * @note Match: 96.43%
  *
  * Binary "not-equal" comparison: pops 2 argSlots values (`a` = one
  * below top, `b` = top), computes `a != b` via the branchless
@@ -280,6 +283,7 @@ void OpEqual(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135DE0
  * @note Size: 0x38
+ * @note Match: 79.64%
  *
  * Pops 2 argSlots values (`a` = one below top, `b` = top) and stores
  * the HIGH 32 bits of a 64-bit `(s64)b - (u32)a` in place of the new
@@ -304,6 +308,7 @@ void OpCompareWiden1(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135E18
  * @note Size: 0x3C
+ * @note Match: 82.87%
  *
  * Binary signed "less-than" comparison: pops 2 argSlots values (`a` =
  * one below top, `b` = top), computes `a < b` via the classic
@@ -328,6 +333,7 @@ void OpLessThan(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135E54
  * @note Size: 0x38
+ * @note Match: 81.43%
  *
  * Same 64-bit-widened-subtract shape as OpCompareWiden1 above, but
  * with `a`/`b`'s roles in which operand gets the full sign-extend
@@ -349,6 +355,7 @@ void OpCompareWiden2(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135E8C
  * @note Size: 0x3C
+ * @note Match: 83.67%
  *
  * Byte-for-byte identical trick to OpLessThan above but with `a`/`b`'s
  * roles in the `&` step swapped (`(a^b)&a` instead of `(a^b)&b`),
@@ -405,6 +412,7 @@ void OpLogicalAnd(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135F34
  * @note Size: 0x40
+ * @note Match: 97.81%
  *
  * Logical OR (short-circuit-shaped, not bitwise): pops 2 argSlots
  * values, pushes 1 if EITHER is nonzero, else 0. NonMatching: 6 raw
@@ -486,6 +494,7 @@ void OpBitwiseOr(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80136008
  * @note Size: 0x60
+ * @note Match: 97.71%
  *
  * Binary modulo: pops the divisor (top) then reads the dividend
  * (new top); if the divisor is 0, pushes INT_MAX (0x7FFFFFFF) as a
@@ -559,6 +568,7 @@ void OpSubtract(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x801360F4
  * @note Size: 0x34
+ * @note Match: 95.77%
  *
  * Binary multiply, same reload-based instruction shape as OpSubtract
  * above. NonMatching: 7 raw bytes differ - despite identical C shape
@@ -579,6 +589,7 @@ void OpMultiply(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80136128
  * @note Size: 0x34
+ * @note Match: 95.77%
  *
  * A second, differently-scheduled real ADD implementation (compare
  * OpAdd in game/ActorEventLowOpCluster_80135768.c): same reload-based

@@ -160,6 +160,7 @@ void OpForwardIntThreeFloats2(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002BB9C
  * @note Size: 0x2C
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. Forwards 3 argSlots
  * values (1 pointer, 2 float) directly to the already-named

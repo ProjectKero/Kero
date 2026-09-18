@@ -48,6 +48,7 @@ void OpForwardActorInitValue3(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x80027340
  * @note Size: 0x38
+ * @note Match: 100%
  *
  * Entry 136 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
@@ -70,6 +71,7 @@ void OpRequestGameStateTransition(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80027378
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -87,6 +89,7 @@ void OpForwardTwoValues23(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x800273A0
  * @note Size: 0x44
+ * @note Match: 100%
  *
  * Entry 332 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
@@ -230,6 +233,7 @@ void OpUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x800275D0
  * @note Size: 0x50
+ * @note Match: 100%
  *
  * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
  * param) is never touched. Indexes g_levelData's per-player record

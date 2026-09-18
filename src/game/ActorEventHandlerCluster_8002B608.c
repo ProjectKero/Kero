@@ -85,6 +85,7 @@ void OpForwardTwoValuesAndArrayPtr(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B698
  * @note Size: 0x30
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. Forwards 4 argSlots
  * values (1 int/pointer, 3 float) to game/SetActorSubStateAnglesAt0x6C.c,
@@ -112,6 +113,7 @@ void OpForwardOneValue2(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B6F4
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
@@ -253,6 +255,7 @@ void OpForwardSpawnParams2(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B8C8
  * @note Size: 0x34
+ * @note Match: 80.00%
  *
  * Real logic 100% correct (confirmed via ground-truth disasm). Forwards
  * 1 argSlots value plus 2 float argSlots values to a 3-arg target - the

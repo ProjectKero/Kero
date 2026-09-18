@@ -54,6 +54,7 @@ void OpForwardResolvedOffsetCall3(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002BE24
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.

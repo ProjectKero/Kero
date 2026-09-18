@@ -34,6 +34,7 @@ extern s32 g_renderSlotHandleTable[];
 /**
  * @note Address: 0x8002D9D4
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Forwards stack[-2] and stack[-1] reinterpreted directly as a float (no
  * conversion, same idiom as game/ActorEventHandlerCluster_8002DC24.c) to
@@ -48,6 +49,7 @@ void OpForwardPtrFloat1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002D9FC
  * @note Size: 0x74
+ * @note Match: 100%
  *
  * Looks up 6 consecutive table entries g_renderSlotHandleTable[stack[-N]-1] for
  * N=6..1 and forwards all 6 to fn_800776E8. No result stored.
@@ -109,6 +111,7 @@ void OpForwardParams3_3(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002DAEC
  * @note Size: 0x70
+ * @note Match: 79.71%
  *
  * Looks up 4 consecutive table entries g_renderSlotHandleTable[stack[-N]-1] for
  * N=4..1 and forwards all 4 to fn_800798E0, storing its return into

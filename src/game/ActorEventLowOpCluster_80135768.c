@@ -38,6 +38,7 @@ void OpAdd(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135794
  * @note Size: 0x60
+ * @note Match: 100%
  *
  * A "compound-assign through reference" stack-VM opcode: pops 2
  * argSlots values - `target` (one below top) and `rhs` (top). `target`
@@ -234,6 +235,7 @@ void OpRestoreFrame(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135A7C
  * @note Size: 0x4C
+ * @note Match: 98.95%
  *
  * "Enter frame" stack-VM opcode, the counterpart to OpRestoreFrame
  * above: pushes the CURRENT field0xC (the caller's frame base) onto

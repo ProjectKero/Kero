@@ -155,6 +155,7 @@ void OpForwardParams3_4(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002D5A0
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -187,6 +188,7 @@ void OpForwardValueToDestField0x10_14(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002D5FC
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -204,6 +206,7 @@ void OpForwardTwoValues24(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002D624
  * @note Size: 0x68
+ * @note Match: 100%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `dest` unused.
@@ -258,6 +261,7 @@ void Thunk_8002D68C(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002D6AC
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
@@ -317,6 +321,7 @@ void Thunk_8002D730(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002D750
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -411,6 +416,7 @@ void OpForwardParams3_5(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002D880
  * @note Size: 0x5C
+ * @note Match: 87.96%
  *
  * Entry 340 of the 508-entry g_actorEventOpcodeTable dispatch table.
  * Looks up g_renderSlotHandleTable[stack[-2]-1] and g_renderSlotHandleTable[stack[-3]-1] (same
@@ -440,6 +446,7 @@ void OpForwardTwoLookupsScaledFloatWithResult1(ActorEventRecord *record, void *s
 /**
  * @note Address: 0x8002D8DC
  * @note Size: 0x6C
+ * @note Match: 38.30%
  *
  * Looks up g_renderSlotHandleTable[stack[-3]-1] and g_renderSlotHandleTable[stack[-2]-1] and
  * forwards them plus kOneThirtieth * (f32) stack[-1] (same frames-to-
@@ -464,6 +471,7 @@ void OpForwardTwoLookupsScaledFloat2(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002D948
  * @note Size: 0x6C
+ * @note Match: 38.30%
  *
  * Byte-for-byte identical shape to game/ActorEventHandlerCluster_8002D488.c, forwarding to
  * fn_8007767C instead. Same NOT-byte-matched scheduling residual as

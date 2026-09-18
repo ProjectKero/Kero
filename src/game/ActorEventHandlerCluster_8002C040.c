@@ -158,6 +158,7 @@ void OpForwardActorInitValue30(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002C088
  * @note Size: 0x88
+ * @note Match: 100%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
@@ -181,6 +182,7 @@ void OpForwardFourIntsAndSevenShortFields1(ActorEventRecord *record, void *stack
 /**
  * @note Address: 0x8002C110
  * @note Size: 0x88
+ * @note Match: 96.56%
  *
  * Same "channels" family as game/ActorEventHandlerCluster_8002772C.c (see that
  * file's header comment for the shared shape and the documented
@@ -255,6 +257,7 @@ void OpForwardValueToDestField0x10_2(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C1F0
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -347,6 +350,7 @@ void SetResultToCurrentLanguage(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x8002C2D8
  * @note Size: 0x30
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm; target not
  * independently landed. If stack[-1] is non-zero (an unsigned compare
@@ -366,6 +370,7 @@ void OpForwardConditionalCall4(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C308
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
  * param) is never touched. Sets or clears bit 0x400 of g_levelData's
@@ -419,6 +424,7 @@ void OpApplyActorFlagAndSetExtraDataShortField0x1C(ActorEventRecord *record, voi
 /**
  * @note Address: 0x8002C3C4
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -437,6 +443,7 @@ void OpForwardTwoValues26(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C3EC
  * @note Size: 0x68
+ * @note Match: 89.77%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Builds a Vec3
@@ -498,6 +505,7 @@ void OpForwardVec3AndOneFloat1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002C4B0
  * @note Size: 0x38
+ * @note Match: 100%
  *
  * Event-forwarder: forwards 2 argSlots (a pointer and a value) into the
  * already-named MaybeConfigureRenderSlot, storing its return in
@@ -512,6 +520,7 @@ void OpForwardConfigureRenderSlot(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C4E8
  * @note Size: 0x44
+ * @note Match: 100%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
@@ -560,6 +569,7 @@ void OpForwardValueToDestField0x10_11(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C594
  * @note Size: 0x2C
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. Reads g_actorManager's
  * own +0x58 field (a different field than the +0x48/+0x74 ones read by
@@ -576,6 +586,7 @@ void OpForwardPoolFieldToArrayCopy(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C5C0
  * @note Size: 0x3C
+ * @note Match: 100%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
@@ -593,6 +604,7 @@ void OpForwardPoolFieldValueAndThreeFloats1(ActorEventRecord *record, void *stac
 /**
  * @note Address: 0x8002C5FC
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. Reads g_actorManager's
  * own +0x1C field and forwards it plus 2 argSlots values (1 int, 1
@@ -607,6 +619,7 @@ void OpForwardPtrIntFloat1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C630
  * @note Size: 0x13C
+ * @note Match: 83.15%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Confirmed as one of
@@ -746,6 +759,7 @@ void OpSetChannelFloatField0x50Conditional(ActorEventRecord *dest, void *stackRa
 /**
  * @note Address: 0x8002C82C
  * @note Size: 0x164
+ * @note Match: 97.75%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same overall family
@@ -834,6 +848,7 @@ void OpAllocTaskAndApplyExtendedSpawnFields1(ActorEventRecord *record, void *sta
 /**
  * @note Address: 0x8002C990
  * @note Size: 0xB8
+ * @note Match: 97.87%
  *
  * Same "channels" family as game/ActorEventHandlerCluster_8002772C.c (see that
  * file's header comment for the shared shape) and sibling of
@@ -911,6 +926,7 @@ void OpSetChannelBitField0x102(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002CA48
  * @note Size: 0x154
+ * @note Match: 97.65%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
@@ -1004,6 +1020,7 @@ void OpAllocTaskAndApplyExtendedSpawnFields2(ActorEventRecord *record, void *sta
 /**
  * @note Address: 0x8002CB9C
  * @note Size: 0xBC
+ * @note Match: 100%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Confirmed as the
@@ -1049,6 +1066,7 @@ void OpAllocTaskAndApplySpawnTemplate(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002CC58
  * @note Size: 0x4C
+ * @note Match: 100%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
@@ -1076,6 +1094,7 @@ void OpAccumulateVec3Field0x38(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002CCA4
  * @note Size: 0x40
+ * @note Match: 100%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
@@ -1114,6 +1133,7 @@ void OpForwardSpawnParams7(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002CD18
  * @note Size: 0x60
+ * @note Match: 100%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Indexes into
@@ -1144,6 +1164,7 @@ void OpGetActorManagerElementField0x70Component(ActorEventRecord *record, void *
 /**
  * @note Address: 0x8002CD78
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
@@ -1176,6 +1197,7 @@ void OpForwardParams3_6(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002CDD0
  * @note Size: 0x44
+ * @note Match: 100%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
@@ -1193,6 +1215,7 @@ void OpForwardValueFloatAndTwoValues1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002CE14
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm; target not
  * independently landed. If stack[-1] is non-zero, calls
@@ -1223,6 +1246,7 @@ void OpForwardValueToDestField0x10_19(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002CE7C
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. Forwards g_actorManager
  * itself (the raw pointer, not a dereferenced field) plus 3 argSlots
@@ -1269,6 +1293,7 @@ void OpForwardValueToDestField0x10_16(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002CF18
  * @note Size: 0x6C
+ * @note Match: 100%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
@@ -1309,6 +1334,7 @@ void OpForwardExtraDataFloatField0x2C(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002CFA8
  * @note Size: 0x4C
+ * @note Match: 100%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
@@ -1327,6 +1353,7 @@ void OpForwardTwoValuesFiveFloatsAndValue1(ActorEventRecord *record, void *stack
 /**
  * @note Address: 0x8002CFF4
  * @note Size: 0x40
+ * @note Match: 100%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
@@ -1344,6 +1371,7 @@ void OpForwardTwoValuesAndThreeFloats1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002D034
  * @note Size: 0x2F8
+ * @note Match: 97.55%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `iterBase` =
@@ -1478,6 +1506,7 @@ void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack) 
 /**
  * @note Address: 0x8002D32C
  * @note Size: 0x24
+ * @note Match: 100%
  *
  * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
  * param) is never touched. `stack[-2]`'s own `+0x68` is a flat pointer
@@ -1502,6 +1531,7 @@ void OpInstallEasedValueInterpolator(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002D350
  * @note Size: 0x4C
+ * @note Match: 100%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
@@ -1534,6 +1564,7 @@ void OpSetTaskAngleField0x78AndCallbackField0x14(ActorEventRecord *record, void 
 /**
  * @note Address: 0x8002D39C
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -1551,6 +1582,7 @@ void OpForwardTwoValues37(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002D3C4
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -1568,6 +1600,7 @@ void OpForwardTwoValues32(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002D3EC
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.

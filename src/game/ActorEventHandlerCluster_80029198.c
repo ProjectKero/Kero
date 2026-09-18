@@ -85,6 +85,7 @@ void OpSetActorExtraDataShortTriple0x10(ActorEventRecord *dest, void *stackRaw) 
 /**
  * @note Address: 0x800291F4
  * @note Size: 0xB4
+ * @note Match: 100%
  *
  * Entry 36 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -239,6 +240,7 @@ void OpInitActorExtraDataPositionFields(ActorEventRecord *dest, void *stackRaw) 
 /**
  * @note Address: 0x80029400
  * @note Size: 0x54
+ * @note Match: 100%
  *
  * Event-forwarder shape: `stack[-2]` is the pool node (actor), `stack[-1]`
  * is the new owner. If the node is already linked (its own first word

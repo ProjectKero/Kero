@@ -78,6 +78,7 @@ void OpForwardSpawnParams8(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002DC58
  * @note Size: 0x54
+ * @note Match: 100%
  *
  * Switches on stack[-3]: case 0 forwards stack[-2] and stack[-1]-as-float
  * to fn_80074920; case 1 forwards the same pair to fn_800748F0; any
@@ -99,6 +100,7 @@ void OpForwardTwoValuesSwitch1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002DCAC
  * @note Size: 0x38
+ * @note Match: 100%
  *
  * Real logic 100% confirmed via ground-truth disasm. Looks up
  * g_renderSlotHandleTable[stack[-1] - 1] (same render-slot-handle array
@@ -165,6 +167,7 @@ void OpForwardFloatEvent2(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002DD74
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -216,6 +219,7 @@ void OpForwardIntEvent3(ActorEventRecord *owner, void *stack) {
 /**
  * @note Address: 0x8002DDE0
  * @note Size: 0x1C
+ * @note Match: 100%
  *
  * true 100% - byte-exact match required reproducing retail's own real
  * bitfield struct layout (a 7-bit `field` followed by a 1-bit
@@ -239,6 +243,7 @@ void OpForwardSetExtraDataFlagBits0x1F(ActorEventRecord *owner, void *stack) {
 /**
  * @note Address: 0x8002DDFC
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -256,6 +261,7 @@ void OpForwardTwoValues18(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002DE24
  * @note Size: 0x48
+ * @note Match: 100%
  *
  * Forwards g_renderSlotHandleTable[stack[-1]-1] to fn_800675CC, storing its return
  * into record->result.
@@ -269,6 +275,7 @@ void OpForwardOneLookupWithResult1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002DE6C
  * @note Size: 0x4C
+ * @note Match: 85.74%
  *
  * `record` is unused (dead K&R first param, never referenced). Forwards
  * (lbl_8029CFE8*stack[-5])/lbl_8029CFEC, stack[-4] raw, (lbl_8029CFE8*
@@ -291,6 +298,7 @@ void OpForwardFiveFloatsWithScaledPair1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002DEB8
  * @note Size: 0x124
+ * @note Match: 89.90%
  *
  * Looks up 17 consecutive table entries g_renderSlotHandleTable[stack[-N]-1] and
  * forwards all of them to fn_80068DC0. Note the real argument order is
@@ -314,6 +322,7 @@ void OpForwardSeventeenTableLookups1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002DFDC
  * @note Size: 0x2C
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. Forwards 3 argSlots
  * values (1 float, 2 int/pointer) to a 3-arg target, no result stored.
@@ -327,6 +336,7 @@ void OpForwardFloatTwoValues1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E008
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -356,6 +366,7 @@ void OpForwardIntEvent4(ActorEventRecord *owner, void *stack) {
 /**
  * @note Address: 0x8002E054
  * @note Size: 0x38
+ * @note Match: 100%
  *
  * Forwards stack[-5], stack[-4], stack[-3] (raw) and stack[-2], stack[-1]
  * (reinterpreted as floats) to fn_80060B64. No result stored.
@@ -369,6 +380,7 @@ void OpForwardThreeValuesTwoFloats1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002E08C
  * @note Size: 0x2C
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. Forwards 3 argSlots
  * values (all float) directly to the already-named MaybeSetVec3State0xCC
@@ -382,6 +394,7 @@ void OpForwardThreeFloats1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E0B8
  * @note Size: 0x54
+ * @note Match: 100%
  *
  * Forwards g_renderSlotHandleTable[stack[-2]-1] and g_renderSlotHandleTable[stack[-1]-1] to
  * fn_80060BEC, storing its return into record->result.
@@ -395,6 +408,7 @@ void OpForwardTwoLookupsWithResult2(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002E10C
  * @note Size: 0x60
+ * @note Match: 91.67%
  *
  * Real logic 100% correct, confirmed via ground-truth disasm. Looks up
  * g_renderSlotHandleTable[stack[-2] - 1] (a real .bss array, 0xA00 bytes = 640
@@ -432,6 +446,7 @@ void OpForwardTableLookupScaledFloat1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E16C
  * @note Size: 0x60
+ * @note Match: 91.67%
  *
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c
@@ -446,6 +461,7 @@ void MaybeForwardTableLookupScaledFloat2(ActorEventRecord *dest, void *stackRaw)
 /**
  * @note Address: 0x8002E1CC
  * @note Size: 0x60
+ * @note Match: 91.67%
  *
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c
@@ -460,6 +476,7 @@ void MaybeForwardTableLookupScaledFloat3(ActorEventRecord *dest, void *stackRaw)
 /**
  * @note Address: 0x8002E22C
  * @note Size: 0x60
+ * @note Match: 91.67%
  *
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c

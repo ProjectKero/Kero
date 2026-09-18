@@ -71,6 +71,7 @@ void OpGetGrowStateProgressComplete(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002A078
  * @note Size: 0x98
+ * @note Match: 100%
  *
  * Entry 440 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -107,6 +108,7 @@ extern void SetScreenFadeOverlayThresholds(ScreenFadeOverlay *overlay, s32 mode,
 /**
  * @note Address: 0x8002A110
  * @note Size: 0xB4
+ * @note Match: 100%
  *
  * Entry 8 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via a raw
@@ -215,6 +217,7 @@ void OpForwardEndingStateByte(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x8002A20C
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Entry 496 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -236,6 +239,7 @@ void OpRequestEndingTransition(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002A22C
  * @note Size: 0x64
+ * @note Match: 100%
  *
  * Entry 484 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -279,6 +283,7 @@ void OpCheckSoundEngineKeyCache(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002A290
  * @note Size: 0x30
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. Forwards a hardcoded 0
  * plus 2 argSlots values (real pan/volume inputs, forwarded 2 calls
@@ -294,6 +299,7 @@ void OpForwardZeroTwoValues1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002A2C0
  * @note Size: 0x40
+ * @note Match: 100%
  *
  * Event-forwarder shape: if g_currentSaveSlot's own +0xB6 bgmVolume field
  * (include/game/GameSettings.h/SaveSlotState.h) has bit 2 set (bgmVolume
@@ -329,6 +335,7 @@ void OpForwardActorInitValue4(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002A324
  * @note Size: 0xC
+ * @note Match: 100%
  *
  * A cohesive, retail-contiguous trio operating on the same global byte
  * counter lbl_8029C141, all reached only through g_actorEventOpcodeTable

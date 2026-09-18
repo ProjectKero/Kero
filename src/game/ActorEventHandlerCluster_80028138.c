@@ -123,6 +123,7 @@ void OpSetActorManagerRotationFromEulerAngles(ActorEventRecord *record, void *st
 /**
  * @note Address: 0x80028290
  * @note Size: 0x64
+ * @note Match: 78.80%
  *
  * Entry 379 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
@@ -182,6 +183,7 @@ void OpForwardActorTwoScaledFloatsOneFloat1(ActorEventRecord *record, void *stac
 /**
  * @note Address: 0x80028340
  * @note Size: 0x30
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. Forwards g_actorManager
  * itself (the raw pointer, not a dereferenced field) plus 2 argSlots
@@ -212,6 +214,7 @@ void OpForwardActorPoolValue(ActorEventRecord *unused, void *arg1) {
 /**
  * @note Address: 0x80028398
  * @note Size: 0x48
+ * @note Match: 78.89%
  *
  * Entry 184 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
@@ -285,6 +288,7 @@ void OpForwardActorVecAndFloatToField0x300Group(ActorEventRecord *record, void *
 /**
  * @note Address: 0x80028448
  * @note Size: 0x3C
+ * @note Match: 100%
  *
  * Entry 181 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
@@ -304,6 +308,7 @@ void OpForwardActorPair(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80028484
  * @note Size: 0x54
+ * @note Match: 100%
  *
  * Entry 180 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -327,6 +332,7 @@ void OpForwardActorPairWithBuiltVec3(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x800284D8
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. Reads g_actorManager's
  * own +0xC field and forwards it plus 3 argSlots values (all float) to
@@ -340,6 +346,7 @@ void OpForwardPtrThreeFloats1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002850C
  * @note Size: 0xB0
+ * @note Match: 100%
  *
  * Real logic 100% confirmed via ground-truth disasm. Builds a rotation
  * matrix via AxisAngleToMtx44 from an axis (stack[-4..-2], a Vec3) and

@@ -14,6 +14,7 @@
 /**
  * @note Address: 0x80135394
  * @note Size: 0x34
+ * @note Match: 66.77%
  *
  * A handler of the separate, smaller 56-entry code<0x100 dispatch table
  * at 0x8025EDD8 (NOT g_actorEventOpcodeTable - see
@@ -44,6 +45,7 @@ void OpShiftRightArithmetic(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x801353C8
  * @note Size: 0x34
+ * @note Match: 66.77%
  *
  * Byte-for-byte identical shape to OpShiftRightArithmetic above, but
  * `slw` (logical shift left) instead of `sraw`. Same NonMatching
@@ -73,6 +75,7 @@ void OpBitwiseNot(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135418
  * @note Size: 0x7C
+ * @note Match: 100%
  *
  * Reads one inline 16-bit operand from the code stream
  * (codes[codeIndex+1]) and uses it as `field0xC + operand` to fetch a
@@ -126,6 +129,7 @@ void OpPushLocal(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x801354E8
  * @note Size: 0x50
+ * @note Match: 100%
  *
  * Reads one inline 16-bit operand and pushes
  * `((s32*)field0x1C)[operand - 0x1000]` directly (a "load global/
@@ -147,6 +151,7 @@ void OpPushGlobal(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135538
  * @note Size: 0x50
+ * @note Match: 98.00%
  *
  * Reads two inline 16-bit code words (codes[codeIndex+1]/[+2]) and
  * combines them into one 32-bit value (`hi << 16 | (lo & 0xffff)`),
@@ -176,6 +181,7 @@ void OpPushImmediate32(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135588
  * @note Size: 0xF4
+ * @note Match: 100%
  *
  * The low table's own sibling of
  * game/ActorInitValueHandlers.c's OpInitOwnerHandleAndForwardResolvedOffset

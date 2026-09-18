@@ -208,6 +208,7 @@ void OpForwardThreeValuesAndResolvedOffset1(ActorEventRecord *record, void *stac
 /**
  * @note Address: 0x8002788C
  * @note Size: 0x78
+ * @note Match: 97.40%
  *
  * Writes `stack[-1]` (as f32, loaded once and reused) into each
  * selected channel's own `+0x58` field.
@@ -251,6 +252,7 @@ void OpSetChannelFloatField0x58(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80027904
  * @note Size: 0x78
+ * @note Match: 97.40%
  *
  * Sibling of OpSetChannelFloatField0x58 (same shape): writes
  * `stack[-1]` into each selected channel's `+0x40` field.
@@ -313,6 +315,7 @@ void OpSetChannelFloatField0x40(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002797C
  * @note Size: 0x78
+ * @note Match: 97.40%
  *
  * Sibling of OpSetChannelFloatField0x58 (same shape): writes
  * `stack[-1]` into each selected channel's `+0x6C` field.
@@ -417,6 +420,7 @@ void OpSetChannelFourFloatField0xF0(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80027AF4
  * @note Size: 0x78
+ * @note Match: 97.40%
  *
  * Sibling of OpSetChannelFloatField0x58 (same shape): writes
  * `stack[-1]` into each selected channel's `+0x60` field.
@@ -460,6 +464,7 @@ void OpSetChannelFloatField0x60(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80027B6C
  * @note Size: 0x78
+ * @note Match: 97.40%
  *
  * Sibling of OpSetChannelFloatField0x58 (same shape): writes
  * `stack[-1]` into each selected channel's `+0x4C` field.
@@ -667,6 +672,7 @@ void MaybeSetChannelBitField0x18(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80027DFC
  * @note Size: 0x158
+ * @note Match: 95.57%
  *
  * Entry 202 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same AllocTask +
@@ -765,6 +771,7 @@ void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(ActorEventRecord *record, 
 /**
  * @note Address: 0x80027F54
  * @note Size: 0x100
+ * @note Match: 100%
  *
  * Entry 87 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
