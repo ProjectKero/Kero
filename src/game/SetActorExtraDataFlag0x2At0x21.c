@@ -1,17 +1,18 @@
 #include <dolphin/types.h>
 #include "game/SetActorExtraDataFlag0x2At0x21.h"
+#include "game/Actor.h"
 
 /**
  * @note Address: 0x800798BC
  * @note Size: 0x14
  * @note Match: 100%
  *
- * Sets bit 0x2 of a u8 field at the actor's own extra-data buffer
- * (*(void**)((u8*)actor+0x74)) +0x21. Confirmed caller is
- * OpForwardIndexToHelper (game/ActorEventHandlerCluster_8002D9D4.c).
+ * Sets bit 0x2 of a u8 field at the actor's own extra-data buffer +0x21.
+ * Confirmed caller is OpForwardIndexToHelper
+ * (game/ActorEventHandlerCluster_8002D9D4.c).
  */
 void MaybeSetActorExtraDataFlag0x2At0x21(void *actor) {
-    u8 *extraData = *(void **) ((u8 *) actor + 0x74);
+    u8 *extraData = ((Actor *) actor)->extraData;
     extraData[0x21] |= 2;
 }
 
@@ -27,7 +28,7 @@ void MaybeSetActorExtraDataFlag0x2At0x21(void *actor) {
  * (game/ActorEventHandlerCluster_8002D9D4.c).
  */
 void MaybeSetActorExtraDataFields0x22And0x60(void *actor, s32 shortValue, f32 floatValue) {
-    void *extraData = *(void **) ((u8 *) actor + 0x74);
+    void *extraData = ((Actor *) actor)->extraData;
     *(s16 *) ((u8 *) extraData + 0x22) = shortValue;
     *(f32 *) ((u8 *) extraData + 0x60) = floatValue;
 }
