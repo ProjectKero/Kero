@@ -4,6 +4,7 @@
 #include "game/OpForwardExtraDataSetFlags0x6.h"
 #include "game/OpSetActorSubStateByte0x4.h"
 #include "game/OpSetActorSubStateByte0x5.h"
+#include "game/Actor.h"
 
 /**
  * @note Address: 0x80029138
@@ -19,9 +20,9 @@
  * direct `bl` callers found anywhere else in the project).
  */
 void OpForwardExtraDataClearFlags0x6(ActorEventRecord *owner, void *stack) {
-    void *actor = *(void **) ((u8 *) stack - 8);
+    Actor *actor = *(Actor **) ((u8 *) stack - 8);
     s32 mask = *(s32 *) ((u8 *) stack - 4);
-    u16 *extraData = *(void **) ((u8 *) actor + 0x74);
+    u16 *extraData = actor->extraData;
 
     *(u16 *) ((u8 *) extraData + 6) &= ~mask;
 }
@@ -39,9 +40,9 @@ void OpForwardExtraDataClearFlags0x6(ActorEventRecord *owner, void *stack) {
  * direct `bl` callers found anywhere else in the project).
  */
 void OpForwardExtraDataSetFlags0x6(ActorEventRecord *owner, void *stack) {
-    void *actor = *(void **) ((u8 *) stack - 8);
+    Actor *actor = *(Actor **) ((u8 *) stack - 8);
     s32 mask = *(s32 *) ((u8 *) stack - 4);
-    u16 *extraData = *(void **) ((u8 *) actor + 0x74);
+    u16 *extraData = actor->extraData;
 
     *(u16 *) ((u8 *) extraData + 6) |= mask;
 }
@@ -60,7 +61,8 @@ void OpForwardExtraDataSetFlags0x6(ActorEventRecord *owner, void *stack) {
  */
 void OpSetActorSubStateByte0x5(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
-    *(u8 *) (*(u8 **) (*(u8 **) (end - 8) + 0x74) + 5) = *(s32 *) (end - 4);
+    Actor *actor = *(Actor **) (end - 8);
+    *(u8 *) ((u8 *) actor->extraData + 5) = *(s32 *) (end - 4);
 }
 
 /**
@@ -75,5 +77,6 @@ void OpSetActorSubStateByte0x5(ActorEventRecord *unused, void *endRaw) {
  */
 void OpSetActorSubStateByte0x4(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
-    *(u8 *) (*(u8 **) (*(u8 **) (end - 8) + 0x74) + 4) = *(s32 *) (end - 4);
+    Actor *actor = *(Actor **) (end - 8);
+    *(u8 *) ((u8 *) actor->extraData + 4) = *(s32 *) (end - 4);
 }
