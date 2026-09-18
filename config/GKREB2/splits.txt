@@ -3705,6 +3705,9 @@ game/MaybeLinkPoolNodeToChain.c:
 game/GetArrayElementField0xC.c:
 	.text       start:0x8012A4F8 end:0x8012A508
 
+game/AppendTableEntry8.c:
+	.text       start:0x8012A508 end:0x8012A53C
+
 game/AllocCountedWordArray.c:
 	.text       start:0x8012A5C4 end:0x8012A628
 

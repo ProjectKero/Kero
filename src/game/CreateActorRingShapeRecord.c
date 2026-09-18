@@ -4,6 +4,7 @@
 #include "game/ActorManager.h"
 #include "game/GameHeap.h"
 #include "game/SinCosPoly.h"
+#include "game/AppendTableEntry8.h"
 #include <dolphin/os/OSCache.h>
 
 #if defined(__MWERKS__)
@@ -79,15 +80,6 @@ static f32 ComputeBoxDiag(void) {
 #endif // clang-format on
     return diag;
 }
-
-/* fn_8012A508 (0x8012A508, size 0x34): still an unclaimed gap - out of
- * this function's own scope. Confirmed via disasm to append `entry` to
- * `list`'s own 8-byte-stride array (header: {s32 field0; s32 count;},
- * entries starting right after at list+8 - same TableEntry8 convention
- * as game/GetActorManagerTextureId.c), returning the entry's own new
- * index (pre-increment count). Also clears bit 0x80 of `entry`'s own
- * byte at +0xc. */
-extern s32 fn_8012A508(void *list, void *entry);
 
 /* One vertex of the 4-ring/8-point-per-ring "target" fan built below -
  * position in the actor's local XZ plane (y always 0), a fixed
@@ -167,8 +159,8 @@ typedef struct {
  *    semantic role (display-list connectivity for the ring fan, almost
  *    certainly) is not independently confirmed,
  *  - flushes the whole record from cache (DCFlushRange) and appends it
- *    to `g_actorManager->shapeTable` via the still-unclaimed
- *    fn_8012A508, returning ITS return value (the new shape's own index)
+ *    to `g_actorManager->shapeTable` via game/AppendTableEntry8.c,
+ *    returning ITS return value (the new shape's own index)
  *    as this function's own result - this is the value
  *    game/MaybeInitActorCollisionShapeAndLevelExitCallback.c caches into
  *    lbl_8029BD60/lbl_8029BD64 and writes back into `actor->shapeIndex`.
@@ -337,5 +329,5 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
     }
 
     DCFlushRange(raw, 0x45C);
-    return fn_8012A508(g_actorManager->shapeTable, raw);
+    return AppendTableEntry8(g_actorManager->shapeTable, raw);
 }
