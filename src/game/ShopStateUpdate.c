@@ -68,57 +68,49 @@
  * present in this function (SinCosPoly + fctiwz-based float-to-int here
  * decode cleanly via m2c, unlike game/ShopMenuGrid.c's inline blend).
  *
- * UPDATED 2026-09-05, pushed toward byte-exactness (raw_bytes_match went
- * from 127 to 26 real word-diffs; object size now matches retail exactly,
- * 632 bytes both sides - it no longer reports a length mismatch). 4 real
- * bugs found and fixed, in order of impact:
+ * Object size matches retail exactly (632 bytes both sides). 4 real
+ * bugs found and fixed via ground-truth disasm, in order of impact:
  * (1) `fn_800A4DDC`'s call site was missing an 8th int corner argument -
  * real disasm has exactly 8 `fctiwz` int conversions (the 8th spills to
  * the caller's own outgoing-arg stack slot at r1+0x8, since only 8 GPRs -
  * r3..r10 - cover the entry pointer + first 7), not 7; the missing 8th is
  * `cosScaled + tiltMinus`, the natural 4th corner pairing with the
  * existing `sumA + sinScaled`/`tiltMinus - cosScaled` combos already
- * present. The call's 3 trailing "extra" float args (a prior pass's
- * `sinScaled`/`sumA`/`tiltPlus`) were themselves a 3rd, previously
- * undocumented m2c misattribution of the SAME class as the 2 above - real
- * retail sets up NO float registers beyond `f1` (the scale) before the
- * `bl`, so those 3 were just live-but-unread leftover registers, not real
- * arguments. Net effect: same 11 total non-entry-pointer args before and
- * after, just a 7-int/4-float split corrected to the real 8-int/1-float
- * one.
+ * present. The call's 3 trailing "extra" float args (`sinScaled`/
+ * `sumA`/`tiltPlus`) were themselves an m2c misattribution of the SAME
+ * class - real retail sets up NO float registers beyond `f1` (the
+ * scale) before the `bl`, so those 3 were just live-but-unread leftover
+ * registers, not real arguments. Net effect: same 11 total non-entry-
+ * pointer args before and after, just a 7-int/4-float split corrected
+ * to the real 8-int/1-float one.
  * (2) Retail scales `sinRaw`/`cosRaw` (SinCosPoly's own address-taken
  * outputs) IN PLACE (`stfs` back to the exact same stack slots) rather
  * than into separate `sinScaled`/`cosScaled` locals - the same
  * address-taken-local-reuse convention already established in
- * game/LevelState.c's own comment. Removing the separate locals and
- * mutating `sinRaw`/`cosRaw` directly reproduces this exactly, and also
- * closed the whole-function stack-frame size gap (0x60 vs retail's real
- * 0x70) that this reuse was hiding.
+ * game/LevelState.c's own comment. Mutating `sinRaw`/`cosRaw` directly
+ * also closed the whole-function stack-frame size gap (0x60 vs
+ * retail's real 0x70) that the separate locals were hiding.
  * (3) The 2 `MaybeForwardSimpleEvent1` calls do NOT share one cached
- * `tableEntry` pointer - retail reloads `g_activeStockedItemTable` fresh and
- * re-derives the index address independently for EACH call (2 separate
- * `lwz ...,g_activeStockedItemTable@sda21`, confirmed via disasm). Recomputing the
- * address inline at each call site instead of caching it in a shared local
- * reproduces that redundant-load shape - this alone closed the bulk of the
- * remaining gap (127 -> 41 word-diffs).
+ * `tableEntry` pointer - retail reloads `g_activeStockedItemTable`
+ * fresh and re-derives the index address independently for EACH call
+ * (2 separate `lwz ...,g_activeStockedItemTable@sda21`, confirmed via
+ * disasm). Recomputing the address inline at each call site instead of
+ * caching it in a shared local reproduces that redundant-load shape.
  * (4) `g_fadeState` was declared as a lone `u8`, but its real symbol size
  * is 0x40 (config/GKREB2/symbols.txt) - the undersized declaration made
  * MWCC wrongly treat it as SDA-eligible (a single `lbz ...@sda21`) where
  * retail's real (non-SDA, too-big-for-sdata) symbol uses full `lis`/`lbzu`
- * addressing. Re-declaring it `u8[0x40]` fixed the addressing AND closed
- * the function's remaining 4-byte length mismatch in one step (41 -> 26
- * word-diffs).
+ * addressing. Re-declaring it `u8[0x40]` fixed the addressing and
+ * closed the function's own length mismatch.
  *
- * UPDATED 2026-09-11: retyping `g_activeStockedItemTable` as a real
- * `StockedItemEntry *` (see [[kero_exploded_struct_to_array_pattern]]) and
- * indexing it as `g_activeStockedItemTable[itemTabByte].name/.desc` instead
- * of the old raw `M2C_FIELD((u8*)table + itemTabByte*8, void**, 0/4)` cast
- * closed the 2nd `MaybeForwardSimpleEvent1` call site's own indexed-load
- * residual entirely (26 -> 20 word-diffs) - real struct-field indexing
- * reproduces retail's `lwz table@sda21; lwzx` shape better than raw offset
- * math did, not just a cosmetic cleanup.
+ * `g_activeStockedItemTable` is a real `StockedItemEntry *` (see
+ * [[kero_exploded_struct_to_array_pattern]]), indexed as
+ * `g_activeStockedItemTable[itemTabByte].name/.desc` rather than a raw
+ * `M2C_FIELD((u8*)table + itemTabByte*8, void**, 0/4)` cast - real
+ * struct-field indexing reproduces retail's `lwz table@sda21; lwzx`
+ * shape better than raw offset math did, not just a cosmetic cleanup.
  *
- * The remaining 20-word gap is 2 SEPARATE, already-diagnosed residuals, both
+ * The remaining gap is 2 SEPARATE, already-diagnosed residuals, both
  * the same 2 tie-break classes documented project-wide (see the
  * Register-tiebreak playbook) - none are logic/structure bugs:
  * (a) TWO remaining call sites (the `tab`/`itemTabByte` byte lookup near the
