@@ -67,6 +67,7 @@ static BOOL isSame(const char *path, const char *string) {
 /**
  * @note Address: 0x800D7EDC
  * @note Size: 0x2F4
+ * @note Match: 100.00%
  */
 s32 DVDConvertPathToEntrynum(char *pathPtr) {
     const char *ptr;
@@ -171,6 +172,7 @@ s32 DVDConvertPathToEntrynum(char *pathPtr) {
 /**
  * @note Address: 0x800D81D0
  * @note Size: 0xC8
+ * @note Match: 100.00%
  */
 BOOL DVDOpen(char *fileName, DVDFileInfo *fileInfo) {
     s32 entry;
@@ -199,6 +201,7 @@ BOOL DVDOpen(char *fileName, DVDFileInfo *fileInfo) {
 /**
  * @note Address: 0x800D8298
  * @note Size: 0x24
+ * @note Match: 100%
  *
  * Real identity of the former "fn_800D8298" auto-integrated placeholder
  * (dolphin/sweep/sweep_800D8298.c, folded in here - address-contiguous
@@ -238,6 +241,7 @@ static u32 myStrncpy(char *dest, char *src, u32 maxlen) {
 /**
  * @note Address: 0x800D82BC
  * @note Size: 0x160
+ * @note Match: 100%
  *
  * Real verbatim port of pikmin2's own static entryToPath - confirmed via
  * disasm cross-check (exact 0x160-byte size match, same recursive
@@ -270,6 +274,7 @@ static u32 entryToPath(u32 entry, char *path, u32 maxlen) {
 /**
  * @note Address: 0x800D841C
  * @note Size: 0xC4
+ * @note Match: 15.31%
  *
  * Real verbatim port of pikmin2's own DVDGetCurrentDir. pikmin2's real
  * DVDGetCurrentDir is just a one-line wrapper around a separate static
@@ -344,6 +349,7 @@ static void cbForReadSync(s32 result, DVDCommandBlock *block);
 /**
  * @note Address: 0x800D84E0
  * @note Size: 0xC0
+ * @note Match: 100.00%
  */
 BOOL DVDReadAsyncPrio(DVDFileInfo *fileInfo, void *addr, s32 length, s32 offset, DVDCallback callback, s32 prio) {
     if (!((0 <= offset) && ((u32)offset <= fileInfo->length))) {
@@ -363,6 +369,7 @@ BOOL DVDReadAsyncPrio(DVDFileInfo *fileInfo, void *addr, s32 length, s32 offset,
 /**
  * @note Address: 0x800D85A0
  * @note Size: 0x30
+ * @note Match: 100%
  */
 static void cbForReadAsync(s32 result, DVDCommandBlock *block) {
     DVDFileInfo *fileInfo = (DVDFileInfo *)((char *)block - offsetof(DVDFileInfo, cBlock));
@@ -375,6 +382,7 @@ static void cbForReadAsync(s32 result, DVDCommandBlock *block) {
 /**
  * @note Address: 0x800D85D0
  * @note Size: 0x118
+ * @note Match: 100.00%
  */
 s32 DVDReadPrio(DVDFileInfo *fileInfo, void *addr, s32 length, s32 offset, s32 prio) {
     DVDCommandBlock *block;
@@ -424,6 +432,7 @@ s32 DVDReadPrio(DVDFileInfo *fileInfo, void *addr, s32 length, s32 offset, s32 p
 /**
  * @note Address: 0x800D86E8
  * @note Size: 0x24
+ * @note Match: 100%
  */
 static void cbForReadSync(s32 result, DVDCommandBlock *block) {
     OSWakeupThread(&__DVDThreadQueue);
@@ -448,6 +457,7 @@ static void cbForPrepareStreamAsync(s32 result, DVDCommandBlock *block);
 /**
  * @note Address: 0x800D870C
  * @note Size: 0xEC
+ * @note Match: 94.92%
  */
 BOOL DVDPrepareStreamAsync(DVDFileInfo *fileInfo, u32 length, u32 offset, DVDCallback callback) {
     u32 start;
@@ -483,6 +493,7 @@ BOOL DVDPrepareStreamAsync(DVDFileInfo *fileInfo, u32 length, u32 offset, DVDCal
 /**
  * @note Address: 0x800D87F8
  * @note Size: 0x30
+ * @note Match: 100%
  */
 static void cbForPrepareStreamAsync(s32 result, DVDCommandBlock *block) {
     DVDFileInfo *fileInfo = (DVDFileInfo *)((char *)block - offsetof(DVDFileInfo, cBlock));
