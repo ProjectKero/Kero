@@ -72,6 +72,15 @@ forwarding idiom).
 
 ## Checklist: before every commit that lands or touches a function
 
+Run the WHOLE list below before every commit, not just the one item
+that motivated this pass. Caught live: mid-cleanup on a redundant-comment
+pass, cut narration correctly but left a percentage duplicated as free
+prose ("fuzzy 97.2%") instead of the greppable `@note Match:` line,
+which still had the old rounded value - a different bullet on this same
+list, missed because attention was tunneled on the bullet that started
+the pass. Touching a comment for ANY one reason is your cue to check
+it against every bullet here, not just the one you came in for.
+
 - [ ] Before relying on ANY pre-existing doc comment's claim (Match: N%,
   "confirmed via disasm", "dead argument", "leftover register") - re-run
   `rawdiff` yourself, this session, on that specific function. A comment
