@@ -9,7 +9,7 @@
  * Reads a f32 from the actor's own extra-data buffer at +0x2C. Reached
  * only through g_actorEventOpcodeTable via game/ActorEventHandlerCluster_8002D488.c.
  */
-f32 MaybeGetActorExtraDataFloatField0x2C(void *actor) {
-    void *extraData = ((Actor *) actor)->extraData;
+f32 MaybeGetActorExtraDataFloatField0x2C(Actor *actor) {
+    void *extraData = actor->extraData;
     return *(f32 *) ((u8 *) extraData + 0x2C);
 }

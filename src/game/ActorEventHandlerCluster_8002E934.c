@@ -26,7 +26,7 @@
 #include "game/SetActorExtraDataVec3Field0x54.h"
 
 /* MaybeGetActorExtraDataShortField0x2E's param CAN safely be the real
- * `void *actor` here (verified: doesn't affect this function's own
+ * `Actor *actor` here (verified: doesn't affect this function's own
  * match - pointer vs s32 is the same 32-bit register value either
  * way). Only the RETURN type is a genuine, unfixable dual-prototype
  * mismatch (real return is u16) - same class as game/
@@ -34,7 +34,7 @@
  * switching to u16 here regresses this function from 100% to 91.9%
  * fuzzy match (raw_bytes_match confirmed via report.json diff
  * before/after). */
-extern s32 MaybeGetActorExtraDataShortField0x2E(void *arg);
+extern s32 MaybeGetActorExtraDataShortField0x2E(Actor *arg);
 
 extern s32 g_renderSlotHandleTable[];
 extern const f32 lbl_8029CFE0;
@@ -571,6 +571,7 @@ void OpForwardRenderSlotMotionFromSlot(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002F16C
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
@@ -578,10 +579,9 @@ void OpForwardRenderSlotMotionFromSlot(ActorEventRecord *dest, void *stackRaw) {
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
  * only through g_actorEventOpcodeTable, no direct bl callers. This
  * variant's getter is now landed as game/GetActorExtraDataShortField0x2E.c's
- * MaybeGetActorExtraDataShortField0x2E. True 100%. Graduated out of
- * the sweep pile.
+ * MaybeGetActorExtraDataShortField0x2E.
  */
 void OpForwardValueToDestField0x10_15(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = MaybeGetActorExtraDataShortField0x2E((void *) stack[-1]);
+    dest->result = MaybeGetActorExtraDataShortField0x2E((Actor *) stack[-1]);
 }

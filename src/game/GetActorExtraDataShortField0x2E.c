@@ -11,7 +11,7 @@
  * (game/ActorEventHandlerCluster_8002E934.c), reached only through
  * g_actorEventOpcodeTable.
  */
-u16 MaybeGetActorExtraDataShortField0x2E(void *actor) {
-    void *extraData = ((Actor *) actor)->extraData;
+u16 MaybeGetActorExtraDataShortField0x2E(Actor *actor) {
+    void *extraData = actor->extraData;
     return *(u16 *) ((u8 *) extraData + 0x2E);
 }

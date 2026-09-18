@@ -2,7 +2,8 @@
 #define _GAME_GETACTOREXTRADATAINTFIELD0X24
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-s32 MaybeGetActorExtraDataIntField0x24(void *actor);
+s32 MaybeGetActorExtraDataIntField0x24(Actor *actor);
 
 #endif

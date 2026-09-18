@@ -1249,6 +1249,7 @@ void OpForwardGlobalThreeValues2(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002CEE4
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
@@ -1257,12 +1258,11 @@ void OpForwardGlobalThreeValues2(ActorEventRecord *dest, void *stackRaw) {
  * only through g_actorEventOpcodeTable, no direct bl callers. This
  * variant's getter is now landed as
  * game/GetActorExtraDataIntField0x24.c's
- * MaybeGetActorExtraDataIntField0x24 (formerly fn_8004A698). True 100%.
- * Graduated out of the sweep pile.
+ * MaybeGetActorExtraDataIntField0x24 (formerly fn_8004A698).
  */
 void OpForwardValueToDestField0x10_16(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = MaybeGetActorExtraDataIntField0x24((void *) stack[-1]);
+    dest->result = MaybeGetActorExtraDataIntField0x24((Actor *) stack[-1]);
 }
 
 /**

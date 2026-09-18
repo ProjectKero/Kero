@@ -133,7 +133,7 @@ void OpForwardActorInitValue34(ActorEventRecord *unused, void *ctx) {
  */
 void OpForwardFloatResult1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) MaybeGetActorExtraDataFloatField0x2C((void *) stack[-1]);
+    dest->result = (s32) MaybeGetActorExtraDataFloatField0x2C((Actor *) stack[-1]);
 }
 
 /**
