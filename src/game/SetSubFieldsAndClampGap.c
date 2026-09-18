@@ -9,6 +9,7 @@ extern u8 lbl_80263C74[0xDC];
 /**
  * @note Address: 0x80060B64
  * @note Size: 0x30
+ * @note Match: 100%
  *
  * Initializes `a->0x74`'s own +0x2c/+0x2e u16 fields to `c`/`d` and
  * +0x34 to `x`. Computes +0x30 as `y`, unless `y - x` is below a
@@ -57,6 +58,7 @@ void SetSubFieldsAndClampGap(void *a, u16 c, u16 d, f32 x, f32 y) {
 /**
  * @note Address: 0x80060B94
  * @note Size: 0x18
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm; struct/field name
  * unconfirmed - lbl_80263C74 is treated as an opaque byte blob elsewhere

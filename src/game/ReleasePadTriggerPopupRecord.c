@@ -12,6 +12,7 @@ extern void *lbl_8029C190;
 /**
  * @note Address: 0x800BC618
  * @note Size: 0xB8
+ * @note Match: 100%
  *
  * Releases a pad-trigger/popup-handle record (see game/fn_800BC168.c's own
  * top comment for the shared record layout) - real signature/purpose

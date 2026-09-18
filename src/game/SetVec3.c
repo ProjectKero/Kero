@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x800BDC50
  * @note Size: 0x10
+ * @note Match: 100%
  *
  * First-time decompile of a previously fully-unclaimed gap (was
  * game/sweep/sweep_800BDC50.c). Plain Vec3 write (`dst[0]=x;

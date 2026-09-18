@@ -5,6 +5,7 @@ extern u8 lbl_8016D8C8[0x18];
 /**
  * @note Address: 0x80083178
  * @note Size: 0x10
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Setter for lbl_8016D8C8's own +8 f32 field. Sole bl caller at

@@ -19,6 +19,7 @@ extern f32 lbl_8029ED74; /* half-width scale factor multiplied against `threshol
 /**
  * @note Address: 0x800B6FE0
  * @note Size: 0x348
+ * @note Match: 23.86%
  *
  * Collects every `CollisionNode` within `threshold` of the segment from
  * `actor`'s own cached position (`actor+0x38`, the same AABB-shaped

@@ -6,6 +6,7 @@ extern f32 lbl_8016BC20[5]; /* real .data object, size 0x14 - initial values (35
 /**
  * @note Address: 0x80068DA4
  * @note Size: 0x1C
+ * @note Match: 100%
  *
  * First-time decompile of a previously fully-unclaimed gap. Stores the 5
  * float arguments into the real .data global lbl_8016BC20, in a

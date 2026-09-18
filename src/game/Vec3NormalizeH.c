@@ -14,6 +14,7 @@ extern const f32 kFloatOne;
 /**
  * @note Address: 0x80140E6C
  * @note Size: 0x74
+ * @note Match: 100%
  *
  * A 3-float (x,y,z) in-place vector scale routine built on the standard
  * Gekko paired-single fast-inverse-magnitude idiom: computes

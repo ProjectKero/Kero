@@ -6,6 +6,7 @@ extern const f32 kDegToRadAngle0x6C;
 /**
  * @note Address: 0x8005128C
  * @note Size: 0x1C
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm. Same 2-field shape as
  * game/SetActorSubStateAnglesAt0x44.c's SetProjectileVelocity

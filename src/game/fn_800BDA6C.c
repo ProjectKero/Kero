@@ -8,6 +8,7 @@ extern const f32 kNegativeTenDegreesInRadians;
 /**
  * @note Address: 0x800BDA6C
  * @note Size: 0x3C
+ * @note Match: 100%
  *
  * Init-style setter, same family as fn_800BCBF8 (game/fn_800BCBF8.c):
  * +0x300=0 (s32), +0x340/+0x344/+0x33c=kThreePointEight (shared register

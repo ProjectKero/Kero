@@ -8,6 +8,7 @@ extern void *lbl_8029C5D8; /* real shape unconfirmed - base of a 0x404-byte-stri
 /**
  * @note Address: 0x80109248
  * @note Size: 0x88
+ * @note Match: 100%
  *
  * First-time decompile of a previously fully-unclaimed gap. Gated by
  * g_debugMarkerEnabled (returns 0 immediately if clear). Walks a

@@ -6,6 +6,7 @@ extern s8 lbl_8029C142;
 /**
  * @note Address: 0x80094BD0
  * @note Size: 0xC
+ * @note Match: 100%
  *
  * Getter for lbl_8029C142. Confirmed caller is
  * OpForwardValueToDestField0x10_21

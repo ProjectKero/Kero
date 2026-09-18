@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x80069974
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * First-time decompile of a previously fully-unclaimed gap. Walks a
  * singly-linked list starting at `owner`'s own +0x8 field (next link

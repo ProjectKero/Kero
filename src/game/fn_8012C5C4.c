@@ -12,6 +12,7 @@
 /**
  * @note Address: 0x8012C5C4
  * @note Size: 0x1BC
+ * @note Match: 100%
  *
  * Resolves a spatial-tree node's own local-space AABB (`node+0x20/+0x24/
  * +0x28` = max x/y/z, `node+0x2c/+0x30/+0x34` = min x/y/z - same layout

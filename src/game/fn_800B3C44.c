@@ -44,6 +44,7 @@ static void MaybeComputeDelta(register f32 *dst, register void *a, register void
 /**
  * @note Address: 0x800B3C44
  * @note Size: 0x108
+ * @note Match: 100%
  *
  * Sibling of game/AccumulateSweepAgainstFaceRecordList.c - same per-level variable-length-record
  * iteration idiom (entry->0x20/0x22/0x24 start/span/count into

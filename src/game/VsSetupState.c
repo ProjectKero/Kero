@@ -9,6 +9,7 @@ extern s32 lbl_8029C100;
 /**
  * @note Address: 0x8007D6CC
  * @note Size: 0x4C
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_8007D644_text.s).
  * Per-frame update for GAME_STATE_VS_SETUP (state 13, loads vsset.db) -

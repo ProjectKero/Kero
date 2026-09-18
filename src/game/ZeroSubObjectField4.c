@@ -3,6 +3,7 @@
 /**
  * @note Address: 0x800A636C
  * @note Size: 0xC
+ * @note Match: 100%
  *
  * First-time decompile of a previously fully-unclaimed gap (was
  * game/sweep/sweep_800A636C.c). One of MaybeResetActorManager's own

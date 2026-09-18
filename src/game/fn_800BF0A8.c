@@ -7,6 +7,7 @@ extern s32 fn_800BF94C(void *arg0, s32 arg1);
 /**
  * @note Address: 0x800BF0A8
  * @note Size: 0x54
+ * @note Match: 100%
  *
  * First-time decompile of a previously fully-unclaimed gap. A small
  * message-kind dispatcher: kind 3 always forwards to DrawScoreboardMessageText, kind

@@ -5,6 +5,7 @@
 /**
  * @note Address: 0x800AE1B8
  * @note Size: 0x50
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Frees and clears the indexed-array pointer at ctx+0x4C (if non-NULL,

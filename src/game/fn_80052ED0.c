@@ -6,6 +6,7 @@ extern const f32 lbl_8029D960; /* CONFIRMED via direct DOL byte read: 0.0f - a p
 /**
  * @note Address: 0x80052ED0
  * @note Size: 0x44
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm (found via a cold m2c
  * sweep). Writes actor's extra-data buffer (ctx->0x74)'s own +0x0/+0x2/

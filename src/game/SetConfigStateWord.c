@@ -7,6 +7,7 @@ extern ConfigState lbl_80263D90;
 /**
  * @note Address: 0x80066E34
  * @note Size: 0x10
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Real first arg (r3) is dead - trivial setter for lbl_80263D90.word10.
@@ -22,6 +23,7 @@ void MaybeSetConfigStateWord(s32 unused, s32 value) {
 /**
  * @note Address: 0x80066E44
  * @note Size: 0x10
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Pure getter for lbl_80263D90.word10, pairing with
@@ -38,6 +40,7 @@ s32 MaybeGetConfigStateWord(s32 arg) {
 /**
  * @note Address: 0x80066E54
  * @note Size: 0x10
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Confirmed real signature has an s32 argument (see game/

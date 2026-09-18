@@ -13,6 +13,7 @@ extern f32 lbl_8029FCC8;
 /**
  * @note Address: 0x8011E078
  * @note Size: 0x5C
+ * @note Match: 100.00%
  *
  * First-time decompile of a previously fully-unclaimed gap. Real
  * name/role unconfirmed. Computes `(arg0 * lbl_8029FCC8) /

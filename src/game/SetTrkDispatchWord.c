@@ -6,6 +6,7 @@ extern s32 MaybeIsTRKConnected;
 /**
  * @note Address: 0x800F4690
  * @note Size: 0xC
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches this translation exactly).
  * Trivial setter storing `value` into MaybeIsTRKConnected, a .bss word
@@ -23,6 +24,7 @@ void MaybeSetTrkDispatchWord(s32 value) {
 /**
  * @note Address: 0x800F469C
  * @note Size: 0x10
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Trivial getter for MaybeIsTRKConnected, the same .bss word set by

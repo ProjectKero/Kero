@@ -12,6 +12,7 @@ extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle
 /**
  * @note Address: 0x800511C8
  * @note Size: 0x98
+ * @note Match: 100%
  *
  * First-time decompile of a previously fully-unclaimed gap. A 4-target
  * variant of the already-landed game/InitTargetLockState.c's own

@@ -5,6 +5,7 @@
 /**
  * @note Address: 0x80028108
  * @note Size: 0x30
+ * @note Match: 100.00%
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_80028108_text.s).
  * Same list-node-back-link convention as OpQueueActorSpawnA/B: writes

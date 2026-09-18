@@ -5,6 +5,7 @@ extern vu8 lbl_80294AF0[0x284];
 /**
  * @note Address: 0x8011E518
  * @note Size: 0x18
+ * @note Match: 100%
  *
  * Real logic confirmed via ground-truth disasm; struct/field name
  * unconfirmed. Spin-waits on a byte flag inside lbl_80294AF0 (opaque

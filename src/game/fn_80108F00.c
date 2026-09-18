@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x80108F00
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * TRUE 100% (2026-09-04, raw_bytes_match against the retail passthrough
  * object - a prior "TRUE 100%" claim on this function had been false,

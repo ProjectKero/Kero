@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x8011D180
  * @note Size: 0x1C
+ * @note Match: 100%
  *
  * A small multiplicative-congruential pseudo-random generator, private to
  * the sound engine and entirely separate from the game's main MTRandom

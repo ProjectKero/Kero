@@ -6,6 +6,7 @@ extern u8 *lbl_8029C17C; /* base of the 0xC-byte-stride array, see game/GetIndir
 /**
  * @note Address: 0x800B9AEC
  * @note Size: 0x24
+ * @note Match: 100%
  *
  * First-time decompile of a previously fully-unclaimed gap. The
  * "is loaded" query half of the fn_800B9AEC(slot)/fn_800B9AAC(slot)

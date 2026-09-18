@@ -13,6 +13,7 @@ extern u8 lbl_8029A810[0x1420];
 /**
  * @note Address: 0x80007700
  * @note Size: 0x74
+ * @note Match: 100%
  *
  * Builds an identity matrix, overwrites its [2][0] element with a float
  * read from g_levelData+0x860C, and installs it as channel 6's matrix

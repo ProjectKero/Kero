@@ -17,6 +17,7 @@
 /**
  * @note Address: 0x800CDE24
  * @note Size: 0x10
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Pure getter (no argument used). Sole bl caller at 0x800CD010 (itself
@@ -29,6 +30,7 @@ u8 GetSoundModeByte(void) {
 /**
  * @note Address: 0x800CDE34
  * @note Size: 0x48
+ * @note Match: 100%
  *
  * Setter counterpart to GetSoundModeByte above (retail-contiguous,
  * right before it in .text). Sets the mirror byte, then keeps

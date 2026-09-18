@@ -5,6 +5,7 @@
 /**
  * @note Address: 0x80057150
  * @note Size: 0xC0
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_8005435C_text.s).
  * Same ctx+0x74 render-slot pattern as MaybeConfigureRenderSlot/

@@ -12,6 +12,7 @@ extern s32 fn_8011832C(void *record, void *param, s32 arg2);
 /**
  * @note Address: 0x8011DEBC
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * First-time decompile of a previously fully-unclaimed gap. A thin
  * wrapper forwarding to fn_8011832C, resolving `channelIdx` into its

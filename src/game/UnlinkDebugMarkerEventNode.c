@@ -7,6 +7,7 @@ extern u8 g_debugMarkerEnabled;
 /**
  * @note Address: 0x80119BCC
  * @note Size: 0xA8
+ * @note Match: 100%
  *
  * If g_debugMarkerEnabled is set: enters the sound critical section,
  * and if `node`'s own +0x10 flags word has bit 0x10000 set, unlinks

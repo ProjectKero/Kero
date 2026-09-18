@@ -3,6 +3,7 @@
 /**
  * @note Address: 0x800AE1AC
  * @note Size: 0xC
+ * @note Match: 100%
  *
  * First-time decompile of a previously fully-unclaimed gap (was
  * game/sweep/sweep_800AE1AC.c). Zeroes its target's own `+0x50` field

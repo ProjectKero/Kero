@@ -8,6 +8,7 @@ extern const f32 lbl_8029FF28; /* 0.0f */
 /**
  * @note Address: 0x8013F9E8
  * @note Size: 0xE0
+ * @note Match: 100%
  *
  * Vibration-waveform table entry 2 of 4 (lbl_80261AE8[2] - see
  * game/fn_8013F894.c's own doc comment for the table). Decrements the

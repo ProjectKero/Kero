@@ -14,6 +14,7 @@ extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
 /**
  * @note Address: 0x8012E88C
  * @note Size: 0x24C
+ * @note Match: 100%
  *
  * TRUE 100% (raw_bytes_match: IDENTICAL).
  *

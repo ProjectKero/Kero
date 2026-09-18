@@ -7,6 +7,7 @@ extern u8 lbl_8029A810[0x1420];
 /**
  * @note Address: 0x801324AC
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Sets the active TexCoordGen count (`lbl_8029A810+0x6E7`, the same
  * field game/DrawEngineFlush.c's own MaybeFlushChannelState comment
@@ -93,6 +94,7 @@ void SetTevSwapMode(s32 stage, s32 rasSwap, s32 texSwap) {
 /**
  * @note Address: 0x801325D4
  * @note Size: 0x48
+ * @note Match: 100%
  *
  * Sets one TevStageRecord's `channel` field only (+0x17 - the same
  * field SetTevOrder's 4th argument writes), dirtying `unk6E4`
@@ -116,6 +118,7 @@ void SetTevOrderChannel(s32 stage, s32 channel) {
 /**
  * @note Address: 0x8013261C
  * @note Size: 0x68
+ * @note Match: 100%
  *
  * Sets one TevStageRecord's `texCoord`/`texMap`/`channel` fields
  * (+0x15/+0x16/+0x17 - matches the real GXSetTevOrder(stage, texCoord,
@@ -167,6 +170,7 @@ void SetTevAlphaIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
 /**
  * @note Address: 0x801326FC
  * @note Size: 0x9C
+ * @note Match: 100%
  *
  * Sets one TevStageRecord's `alphaOp/alphaBias/alphaScale/
  * alphaClamp/alphaOutReg` fields (+0xB-0xF - matches the real
@@ -221,6 +225,7 @@ void SetTevColorIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
 /**
  * @note Address: 0x80132810
  * @note Size: 0x9C
+ * @note Match: 100%
  *
  * Sets one TevStageRecord's `colorOp/colorBias/colorScale/
  * colorClamp/colorOutReg` fields (+0x1-0x5 - matches the real

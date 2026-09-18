@@ -7,6 +7,7 @@ extern s32 lbl_8029C0B4;
 /**
  * @note Address: 0x8004DB48
  * @note Size: 0x14
+ * @note Match: 100%
  *
  * Resets 2 s32 globals (lbl_8029C0B4/lbl_8029C0B0) to 0. Sole
  * confirmed caller is fn_80042700 (game/ResetLevelExitGlobals.c),

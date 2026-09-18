@@ -16,6 +16,7 @@ extern s32 fn_80119718(s32 a0, void *a1, void *a2, s32 a3, u16 flags16, u32 tagg
 /**
  * @note Address: 0x80119B68
  * @note Size: 0x64
+ * @note Match: 100%
  *
  * First-time decompile of a previously fully-unclaimed gap. Address-
  * contiguous sibling of game/InvokeDebugMarkerWrapper.c - same g_debugMarkerEnabled

@@ -9,6 +9,7 @@ extern const f32 kMtxHomogeneousOne; /* 1.0f */
 /**
  * @note Address: 0x8012A190
  * @note Size: 0xB4
+ * @note Match: 100%
  *
  * A 3rd sibling of game/BuildNodeWorldToLocalMtx.c/
  * game/BuildNodeLocalToWorldMtx.c, sitting address-contiguous between

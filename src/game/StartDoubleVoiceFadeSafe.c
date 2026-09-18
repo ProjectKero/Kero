@@ -7,6 +7,7 @@
 /**
  * @note Address: 0x8010A278
  * @note Size: 0x94
+ * @note Match: 100%
  *
  * Same critical-section-guarded wrapper shape as
  * game/StartVoiceFadeSafe.c: enters the sound critical section, then

@@ -10,6 +10,7 @@ extern void *lbl_8029C5F8; /* real role unconfirmed - caches the most recent Bin
 /**
  * @note Address: 0x8010CD9C
  * @note Size: 0x10
+ * @note Match: 100%
  *
  * A `BinarySearch` (game/BinarySearch.c) comparator callback: compares
  * the u16 field at offset +0x4 of both elements. Confirmed real caller:
@@ -24,6 +25,7 @@ s32 CompareU16Field4C(u16 *a, u16 *b) {
 /**
  * @note Address: 0x8010CDAC
  * @note Size: 0x7C
+ * @note Match: 100%
  *
  * First-time decompile of a previously fully-unclaimed gap. Confirmed
  * real caller of game/CompareU16Field4C.c's own comparator (that
@@ -54,6 +56,7 @@ void *fn_8010CDAC(s16 key, u16 *outField) {
 /**
  * @note Address: 0x8010CE28
  * @note Size: 0x10
+ * @note Match: 100%
  *
  * A `BinarySearch` (game/BinarySearch.c) comparator callback: compares
  * the u16 field at offset +0x0 of both elements. Confirmed real caller:

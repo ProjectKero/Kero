@@ -3,6 +3,7 @@
 /**
  * @note Address: 0x800901D0
  * @note Size: 0x2C
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (byte load/compare at +2, matching
  * m2c's translation exactly). One-shot "claim" helper: if the byte flag

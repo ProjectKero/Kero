@@ -3,6 +3,7 @@
 /**
  * @note Address: 0x800BA818
  * @note Size: 0x2C
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Writes `value` into whichever of 2 slots (+0x30/+0x34, both u32) is

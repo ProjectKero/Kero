@@ -5,6 +5,7 @@
 /**
  * @note Address: 0x801375C0
  * @note Size: 0x24
+ * @note Match: 100%
  *
  * Real signature fix (was a K&R-style `void fn_801375C0(void)` that
  * silently dropped its own real argument, papered over only because

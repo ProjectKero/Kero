@@ -23,6 +23,7 @@ void ResetActorExtraDataGroup0x38(void *ctx) {
 /**
  * @note Address: 0x8006DC34
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * TRUE 100% - confirmed via raw_bytes_match against the real object.
  * Reads a config-state struct's byte field at +0x1 (the same field

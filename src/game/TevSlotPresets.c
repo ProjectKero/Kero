@@ -17,6 +17,7 @@ extern s32 lbl_8029E354;
 /**
  * @note Address: 0x8007A8DC
  * @note Size: 0x3C4
+ * @note Match: 100.00%
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_8007A4F4_text.s).
  * Resets 5 render "slots" (0-4) to specific TEV-color/blend presets via a

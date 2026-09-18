@@ -6,6 +6,7 @@
 /**
  * @note Address: 0x80032AC0
  * @note Size: 0x60
+ * @note Match: 100%
  *
  * First-time decompile of a previously fully-unclaimed gap. Sole real
  * caller (fn_8002F8D8, still unclaimed - a large opcode-dispatch-shaped

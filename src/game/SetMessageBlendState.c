@@ -12,6 +12,7 @@
 /**
  * @note Address: 0x80039578
  * @note Size: 0x20C
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly
  * once given the real SetChannelParams/MaybeSetSlotOption/

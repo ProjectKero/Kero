@@ -6,6 +6,7 @@ extern void *g_levelData;
 /**
  * @note Address: 0x8004F858
  * @note Size: 0x2C
+ * @note Match: 100%
  *
  * Same shape as game/fn_8004F678.c but reads the sub-pointer from
  * +0x70 instead of +0x74 (same +0x70 field game/fn_8004F884.c checks):

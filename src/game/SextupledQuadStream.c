@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x800B88A0
  * @note Size: 0x124
+ * @note Match: 100%
  *
  * true 100% - see game/DrawTripledQuadStream.c for why the redundant
  * `& 0xFFFC` mask on `count * 4` had to be dropped. New record shape

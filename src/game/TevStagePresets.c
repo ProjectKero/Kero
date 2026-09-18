@@ -8,6 +8,7 @@ extern u8 lbl_8025ECEC[4 * 11]; /* 11 presets, 4 bytes each - see MaybeApplyTevA
 /**
  * @note Address: 0x8013312C
  * @note Size: 0x1F0
+ * @note Match: 100%
  *
  * A canned "TEV color-stage preset" installer, called from
  * game/sweep's still-unclaimed MaybeSetSlotOption (0x801328AC, its own
@@ -126,6 +127,7 @@ void MaybeApplyTevColorPreset(TevStageRecord *stage, s32 presetId, s32 stageInde
 /**
  * @note Address: 0x80133018
  * @note Size: 0x114
+ * @note Match: 100%
  *
  * The alpha-stage sibling of MaybeApplyTevColorPreset immediately
  * above it in retail (called from the same MaybeSetSlotOption, right

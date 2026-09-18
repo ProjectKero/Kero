@@ -17,6 +17,7 @@ extern void (*lbl_80261AE8[4])(void *, f32);
 /**
  * @note Address: 0x8013F894
  * @note Size: 0x90
+ * @note Match: 100%
  *
  * Per-frame "advance the vibration waveform" driver: for each of the 4
  * channels in `a` (game/InitRumbleChannelPattern.c's own array), if a waveform is

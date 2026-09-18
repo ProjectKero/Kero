@@ -52,6 +52,7 @@ void MaybeSetTevPresetB(s32 flush) {
 /**
  * @note Address: 0x800A51F0
  * @note Size: 0xC0
+ * @note Match: 100%
  *
  * TRUE 100% (auto-integrated via tools/m2c_sweep.py, byte-exact against
  * retail). Called from 12 real, still-unclaimed sites project-wide - a

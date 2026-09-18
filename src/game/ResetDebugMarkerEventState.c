@@ -3,6 +3,7 @@
 /**
  * @note Address: 0x8011AF9C
  * @note Size: 0x38
+ * @note Match: 100%
  *
  * Graduated out of game/sweep/sweep_8011AF9C.c. Resets a cluster of 9
  * small adjacent statics (lbl_8029C6C3..lbl_8029C6DC) to fixed defaults -

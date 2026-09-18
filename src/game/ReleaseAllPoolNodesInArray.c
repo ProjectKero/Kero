@@ -7,6 +7,7 @@ extern void (*g_poolNodeReleaseHook)(void *node);
 /**
  * @note Address: 0x8012CC30
  * @note Size: 0xCC
+ * @note Match: 100%
  *
  * True 100%. Iterates ctx's own fixed-stride (0x80-byte) node array
  * (base at ctx+0x10, count at ctx+8) and, for each node whose +0x16

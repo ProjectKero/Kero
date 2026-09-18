@@ -3,6 +3,7 @@
 /**
  * @note Address: 0x8008ADFC
  * @note Size: 0xC
+ * @note Match: 100%
  *
  * Tests bit 1 of the u32 word pointed to by `ptr` (returns 0 or 1).
  * Confirmed callers are game/ForwardActorResultFromGameStateResults.c's

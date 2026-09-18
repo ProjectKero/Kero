@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x80099C50
  * @note Size: 0x50
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_80099C50_text.s).
  * Calls fn_8003E6B8(ctx, 0x41) (unported - a large, jump-table-dispatched

@@ -3,6 +3,7 @@
 /**
  * @note Address: 0x8013F618
  * @note Size: 0x6C
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm, TRUE 100%. Matches m2c's
  * translation with 2 fixes: the early-return chain is modeled directly

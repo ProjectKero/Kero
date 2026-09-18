@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x80079AA4
  * @note Size: 0x40
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Receives a message from the OSMessageQueue at ctx+0x2E4C with the

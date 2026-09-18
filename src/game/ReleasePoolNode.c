@@ -10,6 +10,7 @@ extern void (*g_poolNodeReleaseHook)(void *node);
 /**
  * @note Address: 0x8012CAB0
  * @note Size: 0xA4
+ * @note Match: 100%
  *
  * True 100%. Real signature has 2 params - the
  * first is never read (matches the already-verified-Matching

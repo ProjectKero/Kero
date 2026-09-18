@@ -11,6 +11,7 @@ extern s32 lbl_8029C130;
 /**
  * @note Address: 0x80086624
  * @note Size: 0x54
+ * @note Match: 100%
  *
  * Resets 6 s32 globals: lbl_8029BD60/lbl_8029BD64 to -1,
  * lbl_8029C110/lbl_8029C114/lbl_8029C12C/lbl_8029C130 to 0. Confirmed

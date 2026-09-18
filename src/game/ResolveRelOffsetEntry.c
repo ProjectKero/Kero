@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x80135074
  * @note Size: 0x14
+ * @note Match: 100%
  *
  * Resolves one entry of a relative-offset table into an absolute
  * address: `base` points to a struct whose own +0x8 field holds the

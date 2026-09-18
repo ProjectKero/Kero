@@ -293,6 +293,7 @@ void MaybeResampleChannelDoubleAdvance(ResampleChannelState *ch) {
 /**
  * @note Address: 0x8011FE08
  * @note Size: 0x2BC
+ * @note Match: 100%
  *
  * Per-frame update for a 3-channel SoundResampleEngine, dispatched with
  * `arg0` acting as an "op" byte (case 0 = run, case 1 = no-op/return -

@@ -9,6 +9,7 @@
 /**
  * @note Address: 0x8014048C
  * @note Size: 0x54
+ * @note Match: 100%
  *
  * Same shape as game/TransformPoints.c's per-point paired-single
  * multiply-accumulate loop, but only reads the first 3 matrix row-pairs

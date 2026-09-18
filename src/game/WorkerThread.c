@@ -8,6 +8,7 @@
 /**
  * @note Address: 0x800A0B44
  * @note Size: 0x70
+ * @note Match: 100%
  *
  * TRUE 100% - confirmed via raw_bytes_match (objdiff-cli's side-by-side
  * display shows 4 branch-offset "mismatches" that are display artifacts
@@ -40,6 +41,7 @@ void DestroyWorkerThread(void *ctx) {
 /**
  * @note Address: 0x800A0BB4
  * @note Size: 0x3C
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly:
  * `return OSIsThreadTerminated(block+0x4000) == 0;`, i.e. TRUE while the
@@ -60,6 +62,7 @@ BOOL MaybeIsWorkerThreadRunning(WorkerThreadBlock *block) {
 /**
  * @note Address: 0x800A0BF0
  * @note Size: 0x3C
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Recovers the OSThread created by MaybeCreateWorkerThread from ctx's
@@ -82,6 +85,7 @@ s32 MaybeResumeWorkerThread(void *ctx) {
 /**
  * @note Address: 0x800A0C2C
  * @note Size: 0x144
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation, modulo
  * the standard heap-block-layout/OSCreateThread argument-cast rewrite).

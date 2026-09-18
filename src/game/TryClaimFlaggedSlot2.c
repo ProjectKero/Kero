@@ -3,6 +3,7 @@
 /**
  * @note Address: 0x80094F14
  * @note Size: 0x2C
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm - byte-for-byte identical shape (and
  * struct-field offsets) to MaybeTryClaimFlaggedSlot (0x800901D0, see
