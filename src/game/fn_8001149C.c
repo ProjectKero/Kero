@@ -6,12 +6,11 @@
  * @note Size: 0x58
  * @note Match: 100%
  *
- * Clamps a scroll/index position (arg1) against a bounded window
- * derived from arg0+0x74's own +0x110 nested struct: a 13-bit count
- * field (+0x7E, bits 3..15) minus 1 is the max valid index (returns -1
- * if arg1 is out of range, or if the +0x80/+0x7E gap is under 0x78);
- * otherwise clamps arg1 so it never sits within 0xF of the max. Real
- * struct/field names unconfirmed, no caller found yet.
+ * Clamps a scroll/index position (arg1) against a bounded window derived from
+ * arg0+0x74's own +0x110 nested struct: a 13-bit count field (+0x7E, bits
+ * 3..15) minus 1 is the max valid index (returns -1 if arg1 is out of range,
+ * or if the +0x80/+0x7E gap is under 0x78); otherwise clamps arg1 so it never
+ * sits within 0xF of the max. Real struct/field names unconfirmed.
  */
 s32 fn_8001149C(void *arg0, s32 arg1) {
     s32 temp_r3;

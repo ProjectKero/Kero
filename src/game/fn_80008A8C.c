@@ -19,31 +19,29 @@ extern f32 lbl_8029C8D8;
  * @note Match: 100%
  *
  * `lbl_80164760+0x14`'s own state 6 - Champion mode's OWN version of
- * game/fn_80094F40.c's own Attract Mode sibling (same overall shape:
- * state 0 releases the active player's own held-child render flags then
- * seeds `ctx->778`/`77C`; state 1 waits for the active actor's own link-
- * chain to reach a specific value; states 2/3 accumulate elapsed time;
- * state 4+ no-op). Called `(ctx, dt)` - no `pad`.
+ * game/fn_80094F40.c's own Attract Mode sibling (same overall shape: state 0
+ * releases the active player's own held-child render flags then seeds
+ * `ctx->778`/`77C`; state 1 waits for the active actor's own link- chain to
+ * reach a specific value; states 2/3 accumulate elapsed time; state 4+
+ * no-op). Called `(ctx, dt)` - no `pad`.
  *
- * The real Champion-mode-only addition: when the hole-count comparison
- * picks the "not yet at the last hole" path (`ctx->778 = 2`) AND the
- * current save slot's own mode byte (`g_levelTransitionParams[0] == 1`)
- * matches, bumps a per-save-slot counter (`g_currentSaveSlot->0xF6`,
- * capped at 10) and, once it reaches 10, fires a real unlock
- * (`MaybeSetUnlockFlag(3)`) - a genuine "do this N times" achievement
- * gate.
+ * The real Champion-mode-only addition: when the hole-count comparison picks
+ * the "not yet at the last hole" path (`ctx->778 = 2`) AND the current save
+ * slot's own mode byte (`g_levelTransitionParams[0] == 1`) matches, bumps a
+ * per-save-slot counter (`g_currentSaveSlot->0xF6`, capped at 10) and, once
+ * it reaches 10, fires a real unlock (`MaybeSetUnlockFlag(3)`) - a genuine
+ * "do this N times" achievement gate.
  *
- * `rec`'s own sub-struct shape (case 0) and `player`'s own sub-struct
- * shape (case 1) are kept as raw offset casts - real field layout not
- * independently confirmed, matching this cluster's convention.
+ * `rec`'s own sub-struct shape (case 0) and `player`'s own sub-struct shape
+ * (case 1) are kept as raw offset casts - real field layout not independently
+ * confirmed, matching this cluster's convention.
  *
- * The `playerBase = ctx; playerBase = playerBase + (...)` split (instead
- * of a single-statement `u8 *player = ctx + (...)`) is an artificial
- * register-allocator perturbation with no confirmed basis in retail's
- * real source - found via decomp-permuter, it forces MWCC to materialize
- * the pointer with a real `add` instead of folding the `+0x24` field
- * offset into an indexed `lwzx` load, matching retail's instruction
- * shape exactly.
+ * The `playerBase = ctx; playerBase = playerBase + (...)` split (instead of a
+ * single-statement `u8 *player = ctx + (...)`) is an artificial
+ * register-allocator perturbation with no confirmed basis in retail's real
+ * source - found, it forces MWCC to materialize the pointer with a real `add`
+ * instead of folding the `+0x24` field offset into an indexed `lwzx` load,
+ * matching retail's instruction shape exactly.
  */
 s32 fn_80008A8C(void *ctx_, f32 dt) {
     u8 *ctx = (u8 *) ctx_;

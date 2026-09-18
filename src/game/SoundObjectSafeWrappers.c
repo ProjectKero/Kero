@@ -17,9 +17,8 @@
  * critical-section-guarded forwarding wrappers around the sound engine's
  * per-object setters: each enters the sound critical section (confirmed
  * void(void) via game/StartDoubleVoiceFadeSafe.c's own typed externs),
- * forwards its arguments unchanged to the named sound-object function,
- * then exits the critical section. All 5 true 100%. Graduated out of the
- * sweep pile as one unit.
+ * forwards its arguments unchanged to the named sound-object function, then
+ * exits the critical section. All 5
  */
 void ReleaseSoundObjectSafe(s32 arg0) {
     EnterSoundCriticalSection();

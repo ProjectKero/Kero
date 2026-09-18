@@ -16,57 +16,53 @@ extern char kRibbitKingSaveMagic2[11]; /* "RibbitKing\0" - a 3rd copy of the sam
  * @note Size: 0x29C
  * @note Match: 100%
  *
- * game/GameBoot.c's own BOOT_STAGE_CARD_LOAD handler - a 6-phase
+ * Game/GameBoot.c's own BOOT_STAGE_CARD_LOAD handler - a 6-phase
  * (`cardState->phase`) memory-card bring-up sequencer that mounts the card,
- * scans its directory into `cardState->records` (see the offset table
- * below), searches those records for one whose CARDStat.fileName equals
- * "RibbitKing" (this game's own fixed save-file name - see game/
- * CardWorkerJobs.c's cluster and game/sweep/sweep_8009C960.c's identical
- * search elsewhere), and reads that file's contents in if found.
- * `cardState->saveLoaded` (checked by game/GameBoot.c's own caller right
- * after this returns) records whether that read actually completed -
- * GameBoot.c only runs its own language-reset fallback when it didn't,
- * implying a successfully-read RibbitKing file carries its own language
- * preference. `cardState->done` is the overall "this whole sequencer is
- * finished" flag GameBoot.c polls every frame; once set, this function's
- * only remaining job (run on the frame(s) after) is to submit an unmount
- * job if `cardState->cardMounted` shows the card is still mounted, so it
- * isn't left mounted forever.
+ * scans its directory into `cardState->records` (see the offset table below),
+ * searches those records for one whose CARDStat.fileName equals "RibbitKing"
+ * (this game's own fixed save-file name - see game/ CardWorkerJobs.c's
+ * cluster and game/sweep/sweep_8009C960.c's identical search elsewhere), and
+ * reads that file's contents in if found. `cardState->saveLoaded` (checked by
+ * game/GameBoot.c's own caller right after this returns) records whether that
+ * read actually completed - GameBoot.c only runs its own language-reset
+ * fallback when it didn't, implying a successfully-read RibbitKing file
+ * carries its own language preference. `cardState->done` is the overall "this
+ * whole sequencer is finished" flag GameBoot.c polls every frame; once set,
+ * this function's only remaining job (run on the frame(s) after) is to submit
+ * an unmount job if `cardState->cardMounted` shows the card is still mounted,
+ * so it isn't left mounted forever.
  *
- * Takes a real `BootCardState*` (game/GameBoot.h), now a real struct all
- * the way through its full sizeof (== 0x2E39A0, confirmed via a real
- * compile-time check - see game/GameBoot.c's own GameHeapAlloc call):
- *   `records` (CardFileRecord[CARD_MAX_FILE] at +0xC0) - the scanned
- *      directory (game/CardFileRecordScan.c). Case 4's own
- *      `cardState->records[i].fileNo`/`.statBytes` access is what closed
- *      this function's last register-allocation tie: the struct's own
- *      array field lets MWCC materialize the same loop-invariant
- *      `raw+0xC0` base pointer retail's real source used, which a
- *      manually cast-and-indexed `(CardFileRecord*)(raw+0xC0)` expression
- *      at each use site (tried first) did NOT reproduce - regressed to
- *      94-98%, since MWCC instead folded the +0xC0 into each iteration's
- *      field offset.
- *   `workArea` (u8[CARD_WORKAREA_SIZE]) - opaque CARDMemoryCard buffer
- *      for SubmitCardMountJob (CARDMemoryCard has no defined fields in
- *      dolphin/card.h, hence the plain byte array).
- *   an anonymous union of the 2 real, genuinely-overlapping uses of this
- *      tail region: `worker.stack` is MaybeStartCardWorkerThread's own
- *      stack early on; `save.data` is the found RibbitKing file's read
- *      destination once the thread is idle (real retail overlap, not a
- *      transcription error - the thread is parked on its own condvar
- *      with shallow stack usage by the time this read runs). `save.data`'s
- *      declared size (0x4000) is just the max this allocation can hold -
- *      the real save file's length isn't statically known. Also surfaced
- *      a real, previously-undocumented 0x1000-byte gap between `workArea`
- *      and the stack with no confirmed access anywhere (`worker.pad`).
+ * Takes a real `BootCardState*` (game/GameBoot.h), now a real struct all the
+ * way through its full sizeof (== 0x2E39A0, confirmed via a real compile-time
+ * check - see game/GameBoot.c's own GameHeapAlloc call): `records`
+ * (CardFileRecord[CARD_MAX_FILE] at +0xC0) - the scanned directory
+ * (game/CardFileRecordScan.c). Case 4's own
+ * `cardState->records[i].fileNo`/`.statBytes` access is what closed this
+ * function's last register-allocation tie: the struct's own array field lets
+ * MWCC materialize the same loop-invariant `raw+0xC0` base pointer retail's
+ * real source used, which a manually cast-and-indexed
+ * `(CardFileRecord*)(raw+0xC0)` expression at each use site (tried first) did
+ * NOT reproduce - regressed to 94-98%, since MWCC instead folded the +0xC0
+ * into each iteration's field offset. `workArea` (u8[CARD_WORKAREA_SIZE]) -
+ * opaque CARDMemoryCard buffer for SubmitCardMountJob (CARDMemoryCard has no
+ * defined fields in dolphin/card.h, hence the plain byte array). an anonymous
+ * union of the 2 real, genuinely-overlapping uses of this tail region:
+ * `worker.stack` is MaybeStartCardWorkerThread's own stack early on;
+ * `save.data` is the found RibbitKing file's read destination once the thread
+ * is idle (real retail overlap, not a transcription error - the thread is
+ * parked on its own condvar with shallow stack usage by the time this read
+ * runs). `save.data`'s declared size (0x4000) is just the max this allocation
+ * can hold - the real save file's length isn't statically known. Also
+ * surfaced a real, previously-undocumented 0x1000-byte gap between `workArea`
+ * and the stack with no confirmed access anywhere (`worker.pad`).
  *
- * TRUE 100% - the "indexed lwzx vs materialized pointer" tie documented
- * here in earlier passes (still real for fn_8011BFE4/AppendS32RingBufferEntry
- * elsewhere in this project - fn_8006DE18 and SetActorSpawnRecordFlagBit0x8000
- * were the same class and are now ALSO fixed, see those files' own comments)
- * turned out to be fixable after all once `records` became a real struct
- * field instead of a pointer computed at each use site - not a fundamental
- * compiler limitation, just the wrong C shape.
+ * The "indexed lwzx vs materialized pointer" tie documented here in earlier
+ * passes (still real for fn_8011BFE4/AppendS32RingBufferEntry elsewhere in
+ * this project - fn_8006DE18 and SetActorSpawnRecordFlagBit0x8000 were the
+ * same class and are now ALSO fixed, see those files' own comments) turned
+ * out to be fixable after all once `records` became a real struct field
+ * instead of a pointer computed at each use site - not a fundamental compiler
+ * limitation, just the wrong C shape.
  */
 void UpdateCardBootLoad(BootCardState *cardState) {
     s32 result;
