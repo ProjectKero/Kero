@@ -185,10 +185,9 @@ void OpForwardActorTwoScaledFloatsOneFloat1(ActorEventRecord *record, void *stac
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Forwards g_actorManager
- * itself (the raw pointer, not a dereferenced field) plus 2 argSlots
- * values to a 3-arg target, no result stored. Target not independently
- * landed.
+ * Forwards g_actorManager itself (the raw pointer, not a dereferenced field)
+ * plus 2 argSlots values to a 3-arg target, no result stored. Target not
+ * independently landed.
  */
 void OpForwardGlobalTwoValues1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -334,9 +333,9 @@ void OpForwardActorPairWithBuiltVec3(ActorEventRecord *record, void *stack) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Reads g_actorManager's
- * own +0xC field and forwards it plus 3 argSlots values (all float) to
- * a 4-arg target, no result stored. Target not independently landed.
+ * Reads g_actorManager's own +0xC field and forwards it plus 3 argSlots
+ * values (all float) to a 4-arg target, no result stored. Target not
+ * independently landed.
  */
 void OpForwardPtrThreeFloats1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -348,13 +347,12 @@ void OpForwardPtrThreeFloats1(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0xB0
  * @note Match: 100%
  *
- * Real logic 100% confirmed via ground-truth disasm. Builds a rotation
- * matrix via AxisAngleToMtx44 from an axis (stack[-4..-2], a Vec3) and
- * an angle (stack[-1]), then scatters the resulting 3x3 rotation
+ * Builds a rotation matrix via AxisAngleToMtx44 from an axis (stack[-4..-2],
+ * a Vec3) and an angle (stack[-1]), then scatters the resulting 3x3 rotation
  * submatrix (skipping the translation row/homogeneous column) into
  * g_actorManager's own +0xC nested struct, flattened row-major into 9
  * consecutive floats at +0xC/+0x10/+0x14, +0x18/+0x1C/+0x20,
- * +0x24/+0x28/+0x2C - real field name/struct not yet identified.
+ * +0x24/+0x28/+0x2C
  */
 void OpForwardAxisAngleToActorManagerRotation(ActorEventRecord *owner, void *stack) {
     f32 axis[3];

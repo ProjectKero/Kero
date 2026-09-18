@@ -87,23 +87,17 @@ void OpSetActorExtraDataShortTriple0x10(ActorEventRecord *dest, void *stackRaw) 
  * @note Size: 0xB4
  * @note Match: 100%
  *
- * Entry 36 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record` is dead. `base = stack[-6]`, `hdr =
- * base->unk0`, `inner = base->unk74`. If `hdr` is non-NULL: calls
- * `fn_80142CB4(inner+0x30, hdr+0x44)`, copies `inner+0x30..0x3c` to
- * `inner+0x60..0x6c`, forwards `{stack[-4],stack[-3],stack[-2]}` as a Vec3
- * to `fn_80143340(inner+0x40, vec)`, then writes `stack[-5]` into
- * `inner->unkc` and zeroes `inner->unk8`.
+ * `record` is dead. `base = stack[-6]`, `hdr = base->unk0`, `inner =
+ * base->unk74`. If `hdr` is non-NULL: calls `fn_80142CB4(inner+0x30,
+ * hdr+0x44)`, copies `inner+0x30..0x3c` to `inner+0x60..0x6c`, forwards
+ * `{stack[-4],stack[-3],stack[-2]}` as a Vec3 to `fn_80143340(inner+0x40,
+ * vec)`, then writes `stack[-5]` into `inner->unkc` and zeroes `inner->unk8`.
  *
- * TRUE 100%. Previously an 8/0xB4-byte residual (the final 2 `stfs`
- * stores landing in the opposite order from retail even though both
- * loads already matched). A plain statement-order swap doesn't fix it
- * (MWCC also reorders the 2 loads to match, producing a worse 4-word
- * diff instead). Closed via decomp-permuter: reordering the stores
- * (`inner+0xc`=v5 first, then `inner+0x8`=zero) *and* inlining the
- * zero constant directly at its store instead of routing it through a
- * named local. Confirmed raw_bytes_match-identical to retail.
+ * `inner->unkc` (v5) is stored before `inner->unk8` (zero), and the zero
+ * constant is inlined directly at its store rather than routed through a
+ * named local - matching retail's own store order and instruction shape
+ * exactly; reordering the stores or extracting the constant into a local
+ * regresses the match.
  */
 void OpSetActorExtraDataOrientationVectorFields(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -241,12 +235,11 @@ void OpInitActorExtraDataPositionFields(ActorEventRecord *dest, void *stackRaw) 
  * @note Size: 0x54
  * @note Match: 100%
  *
- * Event-forwarder shape: `stack[-2]` is the pool node (actor), `stack[-1]`
- * is the new owner. If the node is already linked (its own first word
- * non-NULL), unlinks it first via UnlinkPoolNode, then relinks it
- * under the new owner via LinkPoolNode - same two-call pattern as
- * game/AllocActor.c's own re-link path. TRUE 100% match, confirmed via
- * ground-truth disasm (build/GKREB2/asm/auto_01_80029400_text.s).
+ * Event-forwarder shape: `stack[-2]` is the pool node (actor), `stack[-1]` is
+ * the new owner. If the node is already linked (its own first word non-NULL),
+ * unlinks it first via UnlinkPoolNode, then relinks it under the new owner
+ * via LinkPoolNode - same two-call pattern as game/AllocActor.c's own re-link
+ * path.
  */
 void OpRelinkActorPoolNode(ActorEventRecord *owner, void *stack) {
     void *node = ((void **) stack)[-2];

@@ -352,11 +352,10 @@ void SetResultToCurrentLanguage(ActorEventRecord *dest, void *stack) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm; target not
- * independently landed. If stack[-1] is non-zero (an unsigned compare
- * in retail, so the real 1st param is a pointer, not s32), calls
- * fn_80010C58((void *) stack[-1], (u8 *) stack[-1] + 0x38) - the 2nd argument is
- * an address derived from the 1st, not an independent value.
+ * Target not independently landed. If stack[-1] is non-zero (an unsigned
+ * compare in retail, so the real 1st param is a pointer, not s32), calls
+ * fn_80010C58((void *) stack[-1], (u8 *) stack[-1] + 0x38) - the 2nd argument
+ * is an address derived from the 1st, not an independent value.
  */
 void OpForwardConditionalCall4(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -570,12 +569,11 @@ void OpForwardValueToDestField0x10_11(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x2C
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Reads g_actorManager's
- * own +0x58 field (a different field than the +0x48/+0x74 ones read by
- * game/FinishHitReaction.c and game/CheckAndMarkSlotFlag.c) as the
- * array base, forwards it plus 1 argSlots value to the already-named
- * MaybeCopyArrayElementField0x48 (game/CopyArrayElementField0x48.c),
- * no result stored.
+ * Reads g_actorManager's own +0x58 field (a different field than the
+ * +0x48/+0x74 ones read by game/FinishHitReaction.c and
+ * game/CheckAndMarkSlotFlag.c) as the array base, forwards it plus 1 argSlots
+ * value to the already-named MaybeCopyArrayElementField0x48
+ * (game/CopyArrayElementField0x48.c), no result stored.
  */
 void OpForwardPoolFieldToArrayCopy(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -605,9 +603,8 @@ void OpForwardPoolFieldValueAndThreeFloats1(ActorEventRecord *record, void *stac
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Reads g_actorManager's
- * own +0x1C field and forwards it plus 2 argSlots values (1 int, 1
- * float) to a 3-arg target, no result stored. Target not
+ * Reads g_actorManager's own +0x1C field and forwards it plus 2 argSlots
+ * values (1 int, 1 float) to a 3-arg target, no result stored. Target not
  * independently landed.
  */
 void OpForwardPtrIntFloat1(ActorEventRecord *dest, void *stackRaw) {
@@ -1117,12 +1114,9 @@ void OpForwardVec3AndOneValue1(ActorEventRecord *record, void *stack) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm; target not
- * independently landed. Forwards 4 argSlots values (2 int, 2 float)
- * to a 4-arg target, no result stored. Part of the same SpawnParams
- * family as game/ForwardSpawnParams1-6.c. Reached only through
- * g_actorEventOpcodeTable, entry 195 (no direct `bl` callers found
- * anywhere else in the project).
+ * Target not independently landed. Forwards 4 argSlots values (2 int, 2
+ * float) to a 4-arg target, no result stored. Part of the same SpawnParams
+ * family as game/ForwardSpawnParams1-6.c.
  */
 void OpForwardSpawnParams7(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -1182,11 +1176,8 @@ void OpForwardValueAndFloat1(ActorEventRecord *record, void *stack) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Forwards 3 argSlots
- * values (2 int/pointer, 1 float) to a 3-arg target, no result
- * stored. Target not independently landed. Reached only through
- * g_actorEventOpcodeTable, entry 367 (no direct `bl` callers found
- * anywhere else in the project).
+ * Forwards 3 argSlots values (2 int/pointer, 1 float) to a 3-arg target, no
+ * result stored. Target not independently landed.
  */
 void OpForwardParams3_6(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -1216,8 +1207,7 @@ void OpForwardValueFloatAndTwoValues1(ActorEventRecord *record, void *stack) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm; target not
- * independently landed. If stack[-1] is non-zero, calls
+ * Target not independently landed. If stack[-1] is non-zero, calls
  * fn_800BCBF8(g_actorManager's own +0xC field, stack[-1]).
  */
 void OpForwardConditionalCall3(ActorEventRecord *dest, void *stackRaw) {
@@ -1247,10 +1237,9 @@ void OpForwardValueToDestField0x10_19(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Forwards g_actorManager
- * itself (the raw pointer, not a dereferenced field) plus 3 argSlots
- * values to a 4-arg target, no result stored. Target not independently
- * landed.
+ * Forwards g_actorManager itself (the raw pointer, not a dereferenced field)
+ * plus 3 argSlots values to a 4-arg target, no result stored. Target not
+ * independently landed.
  */
 void OpForwardGlobalThreeValues1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -1507,16 +1496,14 @@ void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack) 
  * @note Size: 0x24
  * @note Match: 100%
  *
- * `stack[-2]`'s own `+0x68` is a flat pointer
- * array (same "channels" shape as game/ActorEventHandlerCluster_8002772C.c, though
- * this handler never broadcasts - only ever installs into a single
- * indexed slot); `stack[-1]` selects which entry. Installs
- * MaybeInterpolateEasedValue's own address (game/InterpolateEasedValue.c
- * - previously noted there as "likely referenced only through a
- * function-pointer table", now confirmed to be exactly this table)
- * into the selected channel's own `+0x14` field, with no NULL check on
- * the channel pointer before writing. TRUE 100%, confirmed via
- * raw_bytes_match.
+ * `stack[-2]`'s own `+0x68` is a flat pointer array (same "channels" shape as
+ * game/ActorEventHandlerCluster_8002772C.c, though this handler never
+ * broadcasts - only ever installs into a single indexed slot); `stack[-1]`
+ * selects which entry. Installs MaybeInterpolateEasedValue's own address
+ * (game/InterpolateEasedValue.c - previously noted there as "likely
+ * referenced only through a function-pointer table", now confirmed to be
+ * exactly this table) into the selected channel's own `+0x14` field, with no
+ * NULL check on the channel pointer before writing.
  */
 void OpInstallEasedValueInterpolator(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;

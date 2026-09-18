@@ -81,15 +81,13 @@ void OpForwardActorInitValue9(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0x38
  * @note Match: 100%
  *
- * True 100%. Reached only through g_actorEventOpcodeTable. Computes
- * ResolveRelOffsetEntry(dest->ownerPtr, stack[-1])+4 (the same "resolve
- * then +4" idiom as game/ActorEventHandlerCluster_80027300.c's OpSetLevelDataField0x85F8) and forwards it,
- * along with g_levelData+0x808 and g_levelData itself, to the confirmed
- * no-op Nop_80069BDC (see game/sweep/sweep_80069BDC.c) - the computed
- * arguments are discarded, so this call is observably a no-op in
- * retail too. Kept its existing "Thunk_" name (assigned before this
- * call chain was traced) rather than renaming. Graduated out of the
- * sweep pile.
+ * Computes ResolveRelOffsetEntry(dest->ownerPtr, stack[-1])+4 (the same
+ * "resolve then +4" idiom as game/ActorEventHandlerCluster_80027300.c's
+ * OpSetLevelDataField0x85F8) and forwards it, along with g_levelData+0x808
+ * and g_levelData itself, to the confirmed no-op Nop_80069BDC (see
+ * game/sweep/sweep_80069BDC.c) - the computed arguments are discarded, so
+ * this call is observably a no-op in retail too. Kept its existing "Thunk_"
+ * name (assigned before this call chain was traced) rather than renaming.
  */
 void Thunk_8002AD0C(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;

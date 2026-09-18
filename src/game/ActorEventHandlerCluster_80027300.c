@@ -117,15 +117,11 @@ void OpAdvanceStateByteAndStorePayload0x150(ActorEventRecord *record, void *stac
  * @note Size: 0x48
  * @note Match: 100%
  *
- * Reached only through g_actorEventOpcodeTable, entry 135 of the
- * 508-entry dispatch table (.data:0x80166C58, see
- * game/ActorEventRecord.h) - no direct `bl` callers found anywhere
- * else in the project. Same forwarding shape as game/fn_80025D38.c,
- * but the target pointer comes from `lbl_8029C0A8` treated as a
- * pointer array, at index `stack[-3] + 7` (equivalent to the real
- * disasm's `stack[-3]*4 + 0x1C` byte offset) instead of `stack[-3]`
- * directly: if non-NULL, forwards it plus `stack[-2]`/`stack[-1]` to
- * SetAnimChannelNodeFlag.
+ * Same forwarding shape as game/fn_80025D38.c, but the target pointer comes
+ * from `lbl_8029C0A8` treated as a pointer array, at index `stack[-3] + 7`
+ * (equivalent to the real disasm's `stack[-3]*4 + 0x1C` byte offset) instead
+ * of `stack[-3]` directly: if non-NULL, forwards it plus
+ * `stack[-2]`/`stack[-1]` to SetAnimChannelNodeFlag.
  */
 void OpForwardTableIndexedPointerAndTwoValues1(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
@@ -159,23 +155,17 @@ void OpSetLevelDataField0x85F8(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x16C
  * @note Match: 100%
  *
- * Reached only through g_actorEventOpcodeTable, entry 270 of the
- * 508-entry dispatch table (.data:0x80166C58, see
- * game/ActorEventRecord.h; no direct `bl` callers found anywhere else
- * in the project) - confirmed via ground-truth disasm. Indexes into
- * lbl_8016902C (a large raw table,
- * stride 0xE bytes per `stack[-2]` entry) at `+stack[-1]*2+2` for an s16
- * value. If non-negative, picks a UI sound id from g_levelData's own
- * +0x77B byte counter (0/1/2/other -> 0x133/0x134/0x135/0x136);
- * otherwise substitutes g_levelData's pending-event-id (+0x29C, unless
- * the +0x4 0x08000000 flag is set, in which case it's -1) - if that
- * equals 0xF, the s16 value from the table is treated as 0 instead;
- * otherwise the sound id becomes 0x169. If a sound id was picked (>=0),
- * plays it. Sets record->result to `(g_levelData->0x77B + 1) *
- * <the s16 value, possibly zeroed above>`. Finally, using
- * `1 << stack[-1]` as a bit mask against the same table entry's own
- * +1/+0 bytes: resets g_levelData->0x77B to 0, or increments it
- * (capped at 3).
+ * Indexes into lbl_8016902C (a large raw table, stride 0xE bytes per
+ * `stack[-2]` entry) at `+stack[-1]*2+2` for an s16 value. If non-negative,
+ * picks a UI sound id from g_levelData's own +0x77B byte counter (0/1/2/other
+ * -> 0x133/0x134/0x135/0x136); otherwise substitutes g_levelData's
+ * pending-event-id (+0x29C, unless the +0x4 0x08000000 flag is set, in which
+ * case it's -1) - if that equals 0xF, the s16 value from the table is treated
+ * as 0 instead; otherwise the sound id becomes 0x169. If a sound id was
+ * picked (>=0), plays it. Sets record->result to `(g_levelData->0x77B + 1) *
+ * <the s16 value, possibly zeroed above>`. Finally, using `1 << stack[-1]` as
+ * a bit mask against the same table entry's own +1/+0 bytes: resets
+ * g_levelData->0x77B to 0, or increments it (capped at 3).
  */
 void OpUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;

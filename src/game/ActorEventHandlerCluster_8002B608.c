@@ -71,11 +71,9 @@ void OpForwardOneValue1(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x2C
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Forwards 2 argSlots
- * values plus a pointer to a 3rd argSlots slot (not its value) to a
- * 3-arg target, no result stored. Target not independently landed.
- * Reached only through g_actorEventOpcodeTable, entry 339 (no direct
- * `bl` callers found anywhere else in the project).
+ * Forwards 2 argSlots values plus a pointer to a 3rd argSlots slot (not its
+ * value) to a 3-arg target, no result stored. Target not independently
+ * landed.
  */
 void OpForwardTwoValuesAndArrayPtr(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -87,9 +85,8 @@ void OpForwardTwoValuesAndArrayPtr(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Forwards 4 argSlots
- * values (1 int/pointer, 3 float) to game/SetActorSubStateAnglesAt0x6C.c,
- * no result stored.
+ * Forwards 4 argSlots values (1 int/pointer, 3 float) to
+ * game/SetActorSubStateAnglesAt0x6C.c, no result stored.
  */
 void OpForwardIntThreeFloats1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -132,13 +129,10 @@ void OpForwardActorExtraDataFloatField0x68(ActorEventRecord *record, void *stack
  * @note Size: 0x2C
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Forwards 3 argSlots
- * values (1 int/pointer, 2 float) to a 3-arg target, no result stored.
- * Same shape as game/ForwardIntTwoFloats2.c's call to
- * SetProjectileVelocity - likely a sibling function, target not
- * independently landed. Reached only through g_actorEventOpcodeTable,
- * entry 265 (no direct `bl` callers found anywhere else in the
- * project).
+ * Forwards 3 argSlots values (1 int/pointer, 2 float) to a 3-arg target, no
+ * result stored. Same shape as game/ForwardIntTwoFloats2.c's call to
+ * SetProjectileVelocity - likely a sibling function, target not independently
+ * landed.
  */
 void OpForwardIntTwoFloats1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -193,10 +187,8 @@ void OpForwardSpawnParams5(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100%
  *
  * Byte-for-byte identical shape to game/ForwardPoolFieldToReleaseNode.c,
- * forwarding to MaybeReleasePoolNodeChain
- * (game/MaybeReleasePoolNodeChain.c) instead. Reached only through
- * g_actorEventOpcodeTable, entry 142 (no direct `bl` callers found
- * anywhere else in the project).
+ * forwarding to MaybeReleasePoolNodeChain (game/MaybeReleasePoolNodeChain.c)
+ * instead.
  */
 void OpForwardPoolFieldToReleaseNodeChain(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -208,12 +200,9 @@ void OpForwardPoolFieldToReleaseNodeChain(ActorEventRecord *dest, void *stackRaw
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm; target not
- * independently landed. Forwards 4 argSlots values (2 int, 2 float)
- * to a 4-arg target, no result stored. Part of the same SpawnParams
- * family as game/ForwardSpawnParams1-5.c. Reached only through
- * g_actorEventOpcodeTable, entry 194 (no direct `bl` callers found
- * anywhere else in the project).
+ * Target not independently landed. Forwards 4 argSlots values (2 int, 2
+ * float) to a 4-arg target, no result stored. Part of the same SpawnParams
+ * family as game/ForwardSpawnParams1-5.c.
  */
 void OpForwardSpawnParams6(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;

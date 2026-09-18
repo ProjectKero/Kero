@@ -61,20 +61,18 @@ void OpReadTableField(ActorEventRecord *record, void *stack) {
  * @note Size: 0x50
  * @note Match: 100%
  *
- * Real logic 100% confirmed via ground-truth disasm. Only uses `dest`
- * (writes its own `result` field), never touches `stack`. Dispatches on
- * the current g_gameStateIndex: state 7 stores Thunk_8006F76C()'s
- * return value into `dest->result`, state 10 stores Thunk_8009DB04()'s
- * instead; any other state leaves `dest->result` untouched. Both
- * thunks are now landed (game/ForwardActorResultFromGameStateResults.c,
- * game/ForwardActorResultFromGameStateSaveScreen.c) - each is a genuine
- * tail call forwarding MaybeTestFlagBit1's (game/TestFlagBit1.c) real
- * s32 return value. Both were previously mis-declared `void` in their
- * auto-integrated m2c-sweep files even though each really returns a
- * value - fixed both to `s32`/`return` (byte-identical either way, but
- * the void declaration was UB for any caller reading the result, per
- * this project's kero_never_accept_mismatched_externs standing
- * lesson).
+ * Only uses `dest` (writes its own `result` field), never touches `stack`.
+ * Dispatches on the current g_gameStateIndex: state 7 stores Thunk_8006F76C's
+ * return value into `dest->result`, state 10 stores Thunk_8009DB04's instead;
+ * any other state leaves `dest->result` untouched. Both thunks are now landed
+ * (game/ForwardActorResultFromGameStateResults.c,
+ * game/ForwardActorResultFromGameStateSaveScreen.c) - each is a genuine tail
+ * call forwarding MaybeTestFlagBit1's (game/TestFlagBit1.c) real s32 return
+ * value. Both were previously mis-declared `void` in their auto-integrated
+ * m2c-sweep files even though each really returns a value - fixed both to
+ * `s32`/`return` (byte-identical either way, but the void declaration was UB
+ * for any caller reading the result, per this project's
+ * kero_never_accept_mismatched_externs standing lesson).
  */
 void OpSetActorResultFromGameStateThunk(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -90,12 +88,8 @@ void OpSetActorResultFromGameStateThunk(ActorEventRecord *dest, void *stackRaw) 
  * @note Size: 0x10
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Real first arg (r3) is dead - truncates the s32 at `end`-4 (a
- * stack-relative request block field) into lbl_8029C0D8's own +2 byte
- * field. Reached only through g_actorEventOpcodeTable, entry 444 (no
- * direct `bl` callers found anywhere else in the project). Real
- * struct/field names unconfirmed.
+ * stack-relative request block field) into lbl_8029C0D8's own +2 byte field.
  */
 void OpSetGlobalStateFlagByte(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;

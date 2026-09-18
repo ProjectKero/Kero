@@ -13,10 +13,9 @@
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Forwards 1 int and 1
- * float argSlots value (float in 2nd position) to
- * MaybeInitActorSubStateType3 with 2 hardcoded-zero trailing arguments
- * (same always-zero-arg ABI pattern as game/CheckAndMarkSlotFlag.c).
+ * Forwards 1 int and 1 float argSlots value (float in 2nd position) to
+ * MaybeInitActorSubStateType3 with 2 hardcoded-zero trailing arguments (same
+ * always-zero-arg ABI pattern as game/CheckAndMarkSlotFlag.c).
  */
 void OpForwardIntFloatWithZeros1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;

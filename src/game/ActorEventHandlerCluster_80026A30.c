@@ -125,9 +125,8 @@ void OpForwardActorInitValueWithResolvedOffsetAlt(ActorEventRecord *record, void
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Forwards 4 argSlots
- * values (all int/pointer) to a 4-arg target, no result stored. Target
- * not independently landed.
+ * Forwards 4 argSlots values (all int/pointer) to a 4-arg target, no result
+ * stored. Target not independently landed.
  */
 void OpForwardFourValues1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -139,11 +138,8 @@ void OpForwardFourValues1(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Reads g_currentSaveSlot's own u16 array element at index
- * `stack[-1]+74` (byte offset 0x94) into dest->result, or 0 if
- * g_currentSaveSlot is NULL. Reached only through
- * g_actorEventOpcodeTable, entry 431 (no direct `bl` callers found
- * anywhere else in the project).
+ * Reads g_currentSaveSlot's own u16 array element at index `stack[-1]+74`
+ * (byte offset 0x94) into dest->result, or 0 if g_currentSaveSlot is NULL.
  */
 void OpGetIndirectU16ArrayField0x94(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;

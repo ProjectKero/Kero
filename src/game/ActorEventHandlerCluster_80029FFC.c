@@ -73,14 +73,12 @@ void OpGetGrowStateProgressComplete(ActorEventRecord *record, void *stack) {
  * @note Size: 0x98
  * @note Match: 100%
  *
- * Entry 440 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record` is dead. Clears `g_screenFadeOverlay`'s
- * active flag, calls `AttachMessageTextureCacheEntry(g_fadeState,
- * fn_800B9B10(5))`, `InitSmoothedRumbleValue(g_fadeState, stack[-1],
- * lbl_8029CFCC, lbl_8029CFD0, kActorEventFloatZero, lbl_8029CFD4)`, then
+ * `record` is dead. Clears `g_screenFadeOverlay`'s active flag, calls
+ * `AttachMessageTextureCacheEntry(g_fadeState, fn_800B9B10(5))`,
+ * `InitSmoothedRumbleValue(g_fadeState, stack[-1], lbl_8029CFCC,
+ * lbl_8029CFD0, kActorEventFloatZero, lbl_8029CFD4)`, then
  * `fn_8013F710(g_fadeState, 1)`. If `g_fadeState`'s active flag came back
- * exactly 1, also sets bit 0 of its own `unk3` byte. True 100%.
+ * exactly 1, also sets bit 0 of its own `unk3` byte.
  */
 void OpInitSecondGrowState(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -110,33 +108,26 @@ extern void SetScreenFadeOverlayThresholds(ScreenFadeOverlay *overlay, s32 mode,
  * @note Size: 0xB4
  * @note Match: 100%
  *
- * Entry 8 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via a raw
- * table-bytes scan of the retail DOL. Unpacks 2 words (`stack[-3]`,
- * `stack[-2]`), each holding 4 packed BYTES (not 16-bit samples - GQR2 is
- * configured for byte dequantize project-wide, same idiom as
- * game/DrawChampionAimRibbon.c's own g_colorQuantizeScale255 quantize-store, just
- * the load/dequantize direction), into 2 float-pair scratch buffers via
- * real Gekko paired-single `psq_l ..., 0, qr2` dequantize loads scaled
- * by `lbl_8029BFFC`, then calls `SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, stack[-4],
- * scratch1, scratch2, stack[-1]_as_float, lbl_8029CFA8)` (the SAME
- * reduced-arg overlay-setup call LevelStateUpdate.c/CharacterSelectState.c
- * use elsewhere) and sets `g_screenFadeOverlay`'s own active-flag bit if its
- * mode byte reads 1. `record` (r3) is genuinely unused - overwritten
- * before its first real use. Real GQR2 math hand-transcribed as inline
- * asm per this project's established ps_* convention (m2c cannot decode
- * `psq_l`/`ps_mul`/`psq_st`).
+ * Unpacks 2 words (`stack[-3]`, `stack[-2]`), each holding 4 packed BYTES
+ * (not 16-bit samples - GQR2 is configured for byte dequantize project-wide,
+ * same idiom as game/DrawChampionAimRibbon.c's own g_colorQuantizeScale255
+ * quantize-store, just the load/dequantize direction), into 2 float-pair
+ * scratch buffers via real Gekko paired-single `psq_l ..., 0, qr2` dequantize
+ * loads scaled by `lbl_8029BFFC`, then calls
+ * `SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, stack[-4], scratch1,
+ * scratch2, stack[-1]_as_float, lbl_8029CFA8)` (the SAME reduced-arg
+ * overlay-setup call LevelStateUpdate.c/CharacterSelectState.c use elsewhere)
+ * and sets `g_screenFadeOverlay`'s own active-flag bit if its mode byte reads
+ * 1. `record` (r3) is genuinely unused - overwritten before its first real
+ * use. Real GQR2 math hand-transcribed as inline asm per this project's
+ * established ps_* convention.
  *
- * TRUE 100% match (was a 2.2%-fuzzy empty stub). 2 real levers needed
- * beyond a literal instruction transcription: `scratch1`/`scratch2` need
- * `__attribute__((aligned(16)))` to reproduce retail's dynamic 16-byte
- * stack-realignment prologue (`clrlwi`/`subfic`/`stwux`, not a plain
- * `stwu`) - same class as this project's other aligned-local-array
- * cases; and each pointer-register local (`src1`/`src2`/`scalep`/
- * `dst2`) needed its own `{ }`-scoped declaration placed exactly where
- * retail first materializes that address, not hoisted to the top of one
- * flat block - same "split the asm islands to control hoisting" lesson
- * as game/Vec3NormalizeH.c's own fn_80140E6C.
+ * `scratch1`/`scratch2` need `__attribute__((aligned(16)))` to reproduce
+ * retail's dynamic 16-byte stack-realignment prologue
+ * (`clrlwi`/`subfic`/`stwux`, not a plain `stwu`). Each pointer-register
+ * local (`src1`/`src2`/`scalep`/`dst2`) needs its own `{ }`-scoped
+ * declaration placed exactly where retail first materializes that address,
+ * not hoisted to the top of one flat block.
  */
 void OpSetScreenFadeOverlayRects(ActorEventRecord *record, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -219,14 +210,11 @@ void OpForwardEndingStateByte(ActorEventRecord *dest, void *stack) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Entry 496 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record` is dead. Stores `stack[-1]` (truncated
- * to a byte) into `lbl_8029C174`, sets `g_gameStateFlags`'s
- * pending-transition bit, and requests a transition to
- * `GAME_STATE_ENDING` (18) - the same idiom as
- * HubTransitionAwaitSaveSlotSelectLoad.c's `g_nextGameStateIndex = ...;
- * g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;`. True 100%.
+ * `record` is dead. Stores `stack[-1]` (truncated to a byte) into
+ * `lbl_8029C174`, sets `g_gameStateFlags`'s pending-transition bit, and
+ * requests a transition to `GAME_STATE_ENDING` (18) - the same idiom as
+ * HubTransitionAwaitSaveSlotSelectLoad.c's `g_nextGameStateIndex =...;
+ * g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;`.
  */
 void OpRequestEndingTransition(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -241,21 +229,18 @@ void OpRequestEndingTransition(ActorEventRecord *record, void *stack) {
  * @note Size: 0x64
  * @note Match: 100%
  *
- * Entry 484 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `key = stack[-1] + 1`. If `key` matches
- * `g_currentSaveSlot`'s own `unk6`/`unk7`/`unk8` byte (a small 3-slot
- * recently-used key cache), `dest->result = 3`; otherwise `dest->result
- * = g_currentSaveSlot[stack[-1]]->unk9` (a byte, indexed by
- * stack[-1] directly off the state base - likely a per-key data table
- * starting right after the 3-slot cache).
+ * `key = stack[-1] + 1`. If `key` matches `g_currentSaveSlot`'s own
+ * `unk6`/`unk7`/`unk8` byte (a small 3-slot recently-used key cache),
+ * `dest->result = 3`; otherwise `dest->result =
+ * g_currentSaveSlot[stack[-1]]->unk9` (a byte, indexed by stack[-1] directly
+ * off the state base - likely a per-key data table starting right after the
+ * 3-slot cache).
  *
- * TRUE 100% (raw_bytes_match 25/25). The old `raw`/`key` register-role
- * swap (raw in retail's r6/key in r4, opposite in ours) was fixed by
- * declaring `key` textually BEFORE `raw` (even though `raw` is computed
- * first and `key` depends on it) - declaration order affects register
- * class assignment here independent of the actual init/use order,
- * same general class as [[kero_and_operand_order_byte_temp]] but for
+ * The old `raw`/`key` register-role swap (raw in retail's r6/key in r4,
+ * opposite in ours) was fixed by declaring `key` textually BEFORE `raw` (even
+ * though `raw` is computed first and `key` depends on it) - declaration order
+ * affects register class assignment here independent of the actual init/use
+ * order, same general class as [[kero_and_operand_order_byte_temp]] but for
  * plain register choice rather than a commutative-op operand order.
  */
 void OpCheckSoundEngineKeyCache(ActorEventRecord *dest, void *stackRaw) {
@@ -285,11 +270,10 @@ void OpCheckSoundEngineKeyCache(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Forwards a hardcoded 0
- * plus 2 argSlots values (real pan/volume inputs, forwarded 2 calls
- * deep to MaybeSetSoundChannelVolume - see game/AmbientSoundChannel.c)
- * to the already-named MaybeSetAmbientSoundChannelVolume, discarding its
- * return value.
+ * Forwards a hardcoded 0 plus 2 argSlots values (real pan/volume inputs,
+ * forwarded 2 calls deep to MaybeSetSoundChannelVolume - see
+ * game/AmbientSoundChannel.c) to the already-named
+ * MaybeSetAmbientSoundChannelVolume, discarding its return value.
  */
 void OpForwardZeroTwoValues1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -302,11 +286,10 @@ void OpForwardZeroTwoValues1(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100%
  *
  * Event-forwarder shape: if g_currentSaveSlot's own +0xB6 bgmVolume field
- * (include/game/GameSettings.h/SaveSlotState.h) has bit 2 set (bgmVolume
- * is a 0-3 slider, so this fires at levels 2/3), forwards `stack[-1]` (the
- * requested channel+1) to SetAmbientSoundChannel; otherwise forwards
- * 0 (stop). TRUE 100% match, confirmed via ground-truth disasm
- * (build/GKREB2/asm/auto_01_8002A2C0_text.s).
+ * (include/game/GameSettings.h/SaveSlotState.h) has bit 2 set (bgmVolume is a
+ * 0-3 slider, so this fires at levels 2/3), forwards `stack[-1]` (the
+ * requested channel+1) to SetAmbientSoundChannel; otherwise forwards 0
+ * (stop).
  */
 void OpForwardAmbientSoundChannelIfEnabled(ActorEventRecord *owner, void *stack) {
     s32 channelPlusOne;
