@@ -114,7 +114,7 @@ void fn_8010DAA8(void *arg0);
 /**
  * @note Address: 0x8010D730
  * @note Size: 0x1FC
- * @note Match: 72.89%
+ * @note Match: 72.89% (fuzzy)
  */
 void fn_8010D730(void *arg0, void *arg1) {
     u16 code;
@@ -166,7 +166,7 @@ void fn_8010D730(void *arg0, void *arg1) {
 /**
  * @note Address: 0x8010D92C
  * @note Size: 0x17C
- * @note Match: 73.03%
+ * @note Match: 73.03% (fuzzy)
  */
 void fn_8010D92C(void *arg0, void *arg1) {
     s32 rate;
@@ -225,7 +225,7 @@ void fn_8010D92C(void *arg0, void *arg1) {
 /**
  * @note Address: 0x8010DAA8
  * @note Size: 0x1A0
- * @note Match: 71.92%
+ * @note Match: 71.92% (fuzzy)
  *
  * Manual log-scale bracket search: finds which of 12 percent brackets in
  * lbl_8025AF40 a Q12 fixed-point cur/total (or total/cur) ratio falls
@@ -299,7 +299,7 @@ void fn_8010DAA8(void *arg0) {
 /**
  * @note Address: 0x8010DC48
  * @note Size: 0x258
- * @note Match: 48.37%
+ * @note Match: 48.37% (fuzzy)
  */
 void fn_8010DC48(void *arg0, u32 *arg1) {
     void *entry = fn_8010CCE4((u16) (*arg1 >> 8U));
@@ -351,7 +351,7 @@ void fn_8010DC48(void *arg0, u32 *arg1) {
 /**
  * @note Address: 0x8010DEA0
  * @note Size: 0x12C
- * @note Match: 39.55%
+ * @note Match: 39.55% (fuzzy)
  */
 void fn_8010DEA0(void *arg0, void *arg1) {
     s32 rateIdx;
@@ -375,7 +375,7 @@ void fn_8010DEA0(void *arg0, void *arg1) {
 /**
  * @note Address: 0x8010DFCC
  * @note Size: 0x27C
- * @note Match: 70.86%
+ * @note Match: 70.86% (fuzzy)
  */
 void fn_8010DFCC(void *arg0, void *arg1) {
     void *entry = fn_8010CCE4((u16) ((u32) M2C_FIELD(arg1, u32 *, 0) >> 8U));
@@ -433,7 +433,7 @@ void fn_8010DFCC(void *arg0, void *arg1) {
 /**
  * @note Address: 0x8010E248
  * @note Size: 0x9C
- * @note Match: 78.79%
+ * @note Match: 78.79% (fuzzy)
  */
 void fn_8010E248(void *arg0, void *arg1) {
     u32 rate = (u32) M2C_FIELD(arg1, u32 *, 0) >> 0x10U;
@@ -455,7 +455,7 @@ void fn_8010E248(void *arg0, void *arg1) {
 /**
  * @note Address: 0x8010E2E4
  * @note Size: 0x9C
- * @note Match: 78.79%
+ * @note Match: 78.79% (fuzzy)
  */
 void fn_8010E2E4(void *arg0, void *arg1) {
     u32 rate = (u32) M2C_FIELD(arg1, u32 *, 0) >> 0x10U;
@@ -477,7 +477,7 @@ void fn_8010E2E4(void *arg0, void *arg1) {
 /**
  * @note Address: 0x8010E380
  * @note Size: 0x134
- * @note Match: 82.31%
+ * @note Match: 82.31% (fuzzy)
  */
 void fn_8010E380(void *arg0, void *arg1) {
     u8 amt = (u8) ((u32) M2C_FIELD(arg1, u32 *, 0) >> 8U);
@@ -519,7 +519,7 @@ void fn_8010E380(void *arg0, void *arg1) {
 /**
  * @note Address: 0x8010E4B4
  * @note Size: 0x130
- * @note Match: 85.97%
+ * @note Match: 85.97% (fuzzy)
  */
 void fn_8010E4B4(void *arg0, void *arg1) {
     s32 startVol = M2C_FIELD(arg0, s32 *, 0x154);
@@ -569,7 +569,7 @@ void fn_8010E4B4(void *arg0, void *arg1) {
 /**
  * @note Address: 0x8010E5E4
  * @note Size: 0x13C
- * @note Match: 88.16%
+ * @note Match: 88.16% (fuzzy)
  */
 void fn_8010E5E4(void *arg0, void *arg1) {
     s32 rate = (u32) M2C_FIELD(arg1, u32 *, 4) >> 0x10U;
@@ -618,7 +618,7 @@ void fn_8010E5E4(void *arg0, void *arg1) {
 /**
  * @note Address: 0x8010E720
  * @note Size: 0x19C
- * @note Match: 75.19%
+ * @note Match: 75.19% (fuzzy)
  */
 void fn_8010E720(void *arg0, void *arg1) {
     u32 e1 = M2C_FIELD(arg1, u32 *, 4);

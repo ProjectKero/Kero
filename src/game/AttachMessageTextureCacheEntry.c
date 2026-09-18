@@ -8,7 +8,7 @@ extern u8 lbl_8029A810[0x1420];
 /**
  * @note Address: 0x8013F684
  * @note Size: 0x8C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Stores `entry` into `ctx`'s own +0x34 field, then (if non-NULL)
  * lazily materializes `entry`'s own +0x4 handle via fn_8012D7E0 if

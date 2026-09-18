@@ -34,7 +34,7 @@ extern s32 g_renderSlotHandleTable[];
 /**
  * @note Address: 0x8002D9D4
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards stack[-2] and stack[-1] reinterpreted directly as a float (no
  * conversion, same idiom as game/ActorEventHandlerCluster_8002DC24.c) to
@@ -49,7 +49,7 @@ void OpForwardPtrFloat1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002D9FC
  * @note Size: 0x74
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Looks up 6 consecutive table entries g_renderSlotHandleTable[stack[-N]-1] for
  * N=6..1 and forwards all 6 to fn_800776E8. No result stored.
@@ -64,7 +64,7 @@ void OpForwardSixLookups1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002DA70
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `owner` is a real argument at the call site but never read here;
  * forwards `stack`'s own field -4 to MaybeSetActorExtraDataFlag0x2At0x21
@@ -77,7 +77,7 @@ void OpForwardIndexToHelper(ActorEventRecord *owner, void *stack) {
 /**
  * @note Address: 0x8002DA94
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -96,7 +96,7 @@ void OpForwardTwoValues14(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002DABC
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards 3 argSlots values (2 int/pointer, 1 float) to
  * MaybeSetActorExtraDataFields0x22And0x60
@@ -111,7 +111,7 @@ void OpForwardParams3_3(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002DAEC
  * @note Size: 0x70
- * @note Match: 79.71%
+ * @note Match: 79.71% (fuzzy)
  *
  * Looks up 4 consecutive table entries g_renderSlotHandleTable[stack[-N]-1] for
  * N=4..1 and forwards all 4 to fn_800798E0, storing its return into
@@ -133,7 +133,7 @@ void OpForwardFourLookupsWithResult1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002DB5C
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -152,7 +152,7 @@ void OpForwardTwoValues33(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002DB84
  * @note Size: 0x48
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Tests `list[0]` itself (the forward argSlot right after this call's
  * base, not a `stack[-N]` backward index) - 1 forwards stack[-1] to the
@@ -178,7 +178,7 @@ void OpDispatchActorExtraDataField0x1C(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002DBCC
  * @note Size: 0x38
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards g_renderSlotHandleTable[stack[-1]-1] to MaybeSetCurrentActorContext
  * (game/SetCurrentActorContext.c, real (void *actor) signature). No

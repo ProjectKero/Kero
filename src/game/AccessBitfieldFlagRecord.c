@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x800BC10C
  * @note Size: 0x3C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reads a bitfield at +0x28 of the given struct: if bit 0x2 is set, or
  * arg0 is NULL, returns FALSE outright; otherwise, if bit 0x8000 is

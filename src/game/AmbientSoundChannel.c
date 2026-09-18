@@ -23,7 +23,7 @@ extern u8 g_ambientSoundFadeTimer[1];
 /**
  * @note Address: 0x800CBA54
  * @note Size: 0xF0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * One confirmed caller (MaybeInitVsSetupState) calls this directly.
  * game/UpdateAmbientSoundChannelAndMusicStream.c (MainLoop's own per-frame
@@ -66,7 +66,7 @@ void MaybeUpdateAmbientSoundChannel(void) {
 /**
  * @note Address: 0x800CBB44
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * RENAMED 2026-09-10: was MaybeGetAmbientSoundChannel, but this is not a
  * getter at all - it forwards (pan, volume) straight through to
@@ -87,7 +87,7 @@ s32 MaybeSetAmbientSoundChannelVolume(s32 unused, s32 pan, s32 volume) {
 /**
  * @note Address: 0x800CBB78
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Setter: called with 0 by nearly every game state's exit handler to stop
  * this state's ambient channel request; the first parameter is dead in the

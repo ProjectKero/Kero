@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x8002E5E8
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards stack[-2] and stack[-1]-as-float to fn_8005B3BC. No result
  * stored. Reached only through g_actorEventOpcodeTable, entry 245 (no
@@ -25,7 +25,7 @@ void OpForwardIntFloatPair1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002E610
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards 3 argSlots values (2 int/pointer, 1 float) to a 3-arg target, no
  * result stored. Target is the already-named real MaybeLinkRenderSlot.
@@ -38,7 +38,7 @@ void OpForwardParams3_1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E640
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg

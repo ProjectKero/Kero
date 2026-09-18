@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x800A20B4
  * @note Size: 0x18
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Adds `farg0` into `*arg0`, but only if `arg0` is non-NULL - a
  * null-safe float accumulator. Confirmed caller is
@@ -19,7 +19,7 @@ void AccumulateOptionalFloat(f32 *arg0, f32 farg0) {
 /**
  * @note Address: 0x800A20CC
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Stores farg0/farg1 into arg0[4] and arg0[5].
  */

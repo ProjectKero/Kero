@@ -35,7 +35,7 @@ extern Vec lbl_80166450[3]; /* real identity axis/basis table, see game/ActorEve
 /**
  * @note Address: 0x80028138
  * @note Size: 0xA0 total (8 functions, 0x14 each)
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A retail-contiguous cluster of 8 two-value arithmetic ops on
  * argSlots, all reached only through g_actorEventOpcodeTable: each
@@ -87,7 +87,7 @@ void OpForwardIntAdd(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x800281D8
  * @note Size: 0xB8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 441 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Builds a
@@ -123,7 +123,7 @@ void OpSetActorManagerRotationFromEulerAngles(ActorEventRecord *record, void *st
 /**
  * @note Address: 0x80028290
  * @note Size: 0x64
- * @note Match: 78.80%
+ * @note Match: 78.80% (fuzzy)
  *
  * Entry 379 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
@@ -160,7 +160,7 @@ void OpForwardActorSixFloatArray1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x800282F4
  * @note Size: 0x4C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 187 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
@@ -183,7 +183,7 @@ void OpForwardActorTwoScaledFloatsOneFloat1(ActorEventRecord *record, void *stac
 /**
  * @note Address: 0x80028340
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards g_actorManager itself (the raw pointer, not a dereferenced field)
  * plus 2 argSlots values to a 3-arg target, no result stored. Target not
@@ -197,7 +197,7 @@ void OpForwardGlobalTwoValues1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80028370
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A tiny forwarding wrapper reached only through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries):
@@ -213,7 +213,7 @@ void OpForwardActorPoolValue(ActorEventRecord *unused, void *arg1) {
 /**
  * @note Address: 0x80028398
  * @note Size: 0x48
- * @note Match: 78.89%
+ * @note Match: 78.89% (fuzzy)
  *
  * Entry 184 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
@@ -246,7 +246,7 @@ void OpScaleActorField0x160IntoField0x164(ActorEventRecord *record, void *stack)
 /**
  * @note Address: 0x800283E0
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reached only through g_actorEventOpcodeTable, 0-arg (no `stack` use).
  * Reads the RenderState pointer off g_actorManager's own +0xC field and
@@ -266,7 +266,7 @@ void OpForwardAspectRatio(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x8002840C
  * @note Size: 0x3C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 182 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
@@ -287,7 +287,7 @@ void OpForwardActorVecAndFloatToField0x300Group(ActorEventRecord *record, void *
 /**
  * @note Address: 0x80028448
  * @note Size: 0x3C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 181 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
@@ -307,7 +307,7 @@ void OpForwardActorPair(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80028484
  * @note Size: 0x54
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 180 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -331,7 +331,7 @@ void OpForwardActorPairWithBuiltVec3(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x800284D8
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reads g_actorManager's own +0xC field and forwards it plus 3 argSlots
  * values (all float) to a 4-arg target, no result stored. Target not
@@ -345,7 +345,7 @@ void OpForwardPtrThreeFloats1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002850C
  * @note Size: 0xB0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Builds a rotation matrix via AxisAngleToMtx44 from an axis (stack[-4..-2],
  * a Vec3) and an angle (stack[-1]), then scatters the resulting 3x3 rotation

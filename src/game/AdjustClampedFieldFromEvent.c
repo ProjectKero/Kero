@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x8010D658
  * @note Size: 0xD8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Unpacks a 32-bit event word: byte 3 (top) selects whether the
  * adjustment base is ctx+0x12C (u16) or ctx+0x12F (u8), byte 2 (bits

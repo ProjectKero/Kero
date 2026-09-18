@@ -38,7 +38,7 @@ extern u8 lbl_8029C141;
 /**
  * @note Address: 0x80029FFC
  * @note Size: 0x7C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `stack` is unused. If `g_screenFadeOverlay` is active, `record->result =
  * (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration)`; else if
@@ -71,7 +71,7 @@ void OpGetGrowStateProgressComplete(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002A078
  * @note Size: 0x98
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `record` is dead. Clears `g_screenFadeOverlay`'s active flag, calls
  * `AttachMessageTextureCacheEntry(g_fadeState, fn_800B9B10(5))`,
@@ -106,7 +106,7 @@ extern void SetScreenFadeOverlayThresholds(ScreenFadeOverlay *overlay, s32 mode,
 /**
  * @note Address: 0x8002A110
  * @note Size: 0xB4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Unpacks 2 words (`stack[-3]`, `stack[-2]`), each holding 4 packed BYTES
  * (not 16-bit samples - GQR2 is configured for byte dequantize project-wide,
@@ -181,7 +181,7 @@ void OpSetScreenFadeOverlayRects(ActorEventRecord *record, void *stackRaw) {
 /**
  * @note Address: 0x8002A1C4
  * @note Size: 0x18
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Event-forwarder: ORs the 0x40 bit into dest->flags1 and stores
  * stack[-1] into dest->field0x18. Reached only through
@@ -196,7 +196,7 @@ void OpSetActorFlagsAndField0x18(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002A1DC
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Event-forwarder: stores GetEndingStateByte()'s return value into
  * dest->result. Reached only through g_actorEventOpcodeTable.
@@ -208,7 +208,7 @@ void OpForwardEndingStateByte(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x8002A20C
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `record` is dead. Stores `stack[-1]` (truncated to a byte) into
  * `lbl_8029C174`, sets `g_gameStateFlags`'s pending-transition bit, and
@@ -227,7 +227,7 @@ void OpRequestEndingTransition(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002A22C
  * @note Size: 0x64
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `key = stack[-1] + 1`. If `key` matches `g_currentSaveSlot`'s own
  * `unk6`/`unk7`/`unk8` byte (a small 3-slot recently-used key cache),
@@ -268,7 +268,7 @@ void OpCheckSoundEngineKeyCache(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002A290
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards a hardcoded 0 plus 2 argSlots values (real pan/volume inputs,
  * forwarded 2 calls deep to MaybeSetSoundChannelVolume - see
@@ -283,7 +283,7 @@ void OpForwardZeroTwoValues1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002A2C0
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Event-forwarder shape: if g_currentSaveSlot's own +0xB6 bgmVolume field
  * (include/game/GameSettings.h/SaveSlotState.h) has bit 2 set (bgmVolume is a
@@ -305,7 +305,7 @@ void OpForwardAmbientSoundChannelIfEnabled(ActorEventRecord *owner, void *stack)
 /**
  * @note Address: 0x8002A300
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to fn_80094BF4 (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
@@ -318,7 +318,7 @@ void OpForwardActorInitValue4(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002A324
  * @note Size: 0xC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A cohesive, retail-contiguous trio operating on the same global byte
  * counter lbl_8029C141, all reached only through g_actorEventOpcodeTable
@@ -334,7 +334,7 @@ void OpForwardCounterByte0x141(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x8002A330
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Increments lbl_8029C141 by 1.
  */
@@ -345,7 +345,7 @@ void OpIncrementCounterByte0x141(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002A340
  * @note Size: 0xC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Resets lbl_8029C141 to 0.
  */

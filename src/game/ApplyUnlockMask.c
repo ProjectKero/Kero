@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x80025DC0
  * @note Size: 0x84
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * If g_currentSaveSlot is non-NULL, ORs a mask (the s32 at `end`-4, a
  * stack-relative request block field like OpForwardSpawnEffectParams' own

@@ -8,7 +8,7 @@
  * @file
  * @note Address: 0x80111118
  * @note Size: 0x150
- * @note Match: 66.17%
+ * @note Match: 66.17% (fuzzy)
  *
  * Per-frame maintenance pass over both of ActorNodeListCluster_80111268.c's
  * linked lists, plus the shared 64-bit "current time" counter

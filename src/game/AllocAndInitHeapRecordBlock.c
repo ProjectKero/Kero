@@ -9,7 +9,7 @@ extern const f32 lbl_8029E6E0;
 /**
  * @note Address: 0x8008AEE4
  * @note Size: 0x6C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Allocates and zeroes a `arg0 * 0x14 + 0x30`-byte block, then sets 3
  * header-ish fields: +0x10 to -0x100, +0x14 to 1/30 (a frame-time-at-

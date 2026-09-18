@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x800A631C
  * @note Size: 0x50
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Allocates the next entry from `a`'s own 0x60-byte-stride table
  * (the same table SetActorSpawnRecordFlagBit0x8000/GetBoundsCheckedTableEntry take as their own first

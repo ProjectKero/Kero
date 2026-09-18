@@ -9,7 +9,7 @@ extern void *g_currentSaveSlot;
 /**
  * @note Address: 0x8002A9B4
  * @note Size: 0x140
- * @note Match: 78.67%
+ * @note Match: 78.67% (fuzzy)
  *
  * Entry 351 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Decompiled via m2c
@@ -125,7 +125,7 @@ void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *rec
 /**
  * @note Address: 0x8002AAF4
  * @note Size: 0x60
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 334 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused. If
@@ -149,7 +149,7 @@ void OpIncrementSoundCategoryCounter(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002AB54
  * @note Size: 0x38
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Indexes g_levelData's per-player record
  * array (`stack[-1]` selects the player). If that player's own `+0x8B`

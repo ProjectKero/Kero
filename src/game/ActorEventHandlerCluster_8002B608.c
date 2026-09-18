@@ -39,7 +39,7 @@ extern f32 kDegToRad;
 /**
  * @note Address: 0x8002B608
  * @note Size: 0x38
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Event-forwarder: forwards 2 argSlots values into fn_8005517C, storing
  * its return in dest->result. Reached only through
@@ -53,7 +53,7 @@ void OpForwardTwoValuesResult2(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B640
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards 1 argSlots value to MaybeCheckAndMarkSlotFlag, discarding
  * its return value. Retail passes 2 extra always-zero arguments the
@@ -69,7 +69,7 @@ void OpForwardOneValue1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B66C
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards 2 argSlots values plus a pointer to a 3rd argSlots slot (not its
  * value) to a 3-arg target, no result stored. Target not independently
@@ -83,7 +83,7 @@ void OpForwardTwoValuesAndArrayPtr(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B698
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards 4 argSlots values (1 int/pointer, 3 float) to
  * game/SetActorSubStateAnglesAt0x6C.c, no result stored.
@@ -96,7 +96,7 @@ void OpForwardIntThreeFloats1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B6C8
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-for-byte identical shape to game/ForwardOneValue1.c (including
  * the 2 always-zero unused trailing args), forwarding to SetLevelSlotStateByteAndFlag
@@ -110,7 +110,7 @@ void OpForwardOneValue2(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B6F4
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
@@ -127,7 +127,7 @@ void OpForwardActorExtraDataFloatField0x68(ActorEventRecord *record, void *stack
 /**
  * @note Address: 0x8002B71C
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards 3 argSlots values (1 int/pointer, 2 float) to a 3-arg target, no
  * result stored. Same shape as game/ForwardIntTwoFloats2.c's call to
@@ -142,7 +142,7 @@ void OpForwardIntTwoFloats1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B748
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to MaybeDecrementActorCounterByte0x1E_2 (game/ActorCounterByte0x1E_2.c, formerly fn_80051DCC) (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
@@ -155,7 +155,7 @@ void OpForwardActorInitValue13(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002B76C
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to MaybeIncrementActorCounterByte0x1E_2 (game/ActorCounterByte0x1E_2.c, formerly fn_80051DE0) (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
@@ -168,7 +168,7 @@ void OpForwardActorInitValue14(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002B790
  * @note Size: 0x48
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Event-forwarder: unpacks 3 int argSlots, the `stack` pointer itself,
  * and 2 float argSlots into fn_80051DF4, storing its return in
@@ -184,7 +184,7 @@ void OpForwardSpawnParams5(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B7D8
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-for-byte identical shape to game/ForwardPoolFieldToReleaseNode.c,
  * forwarding to MaybeReleasePoolNodeChain (game/MaybeReleasePoolNodeChain.c)
@@ -198,7 +198,7 @@ void OpForwardPoolFieldToReleaseNodeChain(ActorEventRecord *dest, void *stackRaw
 /**
  * @note Address: 0x8002B804
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Target not independently landed. Forwards 4 argSlots values (2 int, 2
  * float) to a 4-arg target, no result stored. Part of the same SpawnParams
@@ -212,7 +212,7 @@ void OpForwardSpawnParams6(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B838
  * @note Size: 0x4C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Event-forwarder: forwards 2 int argSlots, a NULL pointer literal,
  * and 3 more int argSlots into fn_800529E4, storing its return in
@@ -228,7 +228,7 @@ void OpForwardSpawnParams3(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B884
  * @note Size: 0x44
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Event-forwarder: forwards 3 int argSlots, the `stack` pointer
  * itself, and 1 float argSlot into fn_8004A3CC, storing its return in
@@ -244,7 +244,7 @@ void OpForwardSpawnParams2(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B8C8
  * @note Size: 0x34
- * @note Match: 80.00%
+ * @note Match: 80.00% (fuzzy)
  *
  * Real logic 100% correct (confirmed via ground-truth disasm). Forwards
  * 1 argSlots value plus 2 float argSlots values to a 3-arg target - the
@@ -272,7 +272,7 @@ void OpForwardScaledAngleParams1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B8FC
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to MaybeDecrementActorCounterByte0x1D_3 (game/ActorCounterByte0x1D_3.c, formerly fn_8004C28C) (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
@@ -285,7 +285,7 @@ void OpForwardActorInitValue15(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002B920
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to MaybeIncrementActorCounterByte0x1D_3 (game/ActorCounterByte0x1D_3.c, formerly fn_8004C2A0) (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
@@ -298,7 +298,7 @@ void OpForwardActorInitValue16(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002B944
  * @note Size: 0x48
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Event-forwarder: forwards 3 int argSlots, the `stack` pointer
  * itself, and 2 float argSlots into fn_8004C2B4, storing its return

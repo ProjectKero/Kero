@@ -8,7 +8,7 @@ extern f32 kZero;
 /**
  * @note Address: 0x8012CB5C
  * @note Size: 0xD4
- * @note Match: 96.23%
+ * @note Match: 96.23% (fuzzy)
  *
  * The fixed-size actor pool's own raw slot allocator - what
  * game/AllocActor.c's `AllocActor` calls (via g_actorManager+0x48) to get

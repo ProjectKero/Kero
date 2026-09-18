@@ -12,7 +12,7 @@ extern void *lbl_8029C888;
 /**
  * @note Address: 0x801364B8
  * @note Size: 0x8C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Allocates the task manager: a `count*4+0x44`-byte block via GameHeapAlloc
  * (an 0x44-byte header - 8 zeroed s32 fields at +0x20..+0x3C, 8 fixed

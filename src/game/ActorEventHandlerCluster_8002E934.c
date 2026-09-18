@@ -62,7 +62,7 @@ extern f32 lbl_8029CFEC;
 /**
  * @note Address: 0x8002E934
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void OpForwardActorField0x17AndExtraDataShortField0x56(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -74,7 +74,7 @@ void OpForwardActorField0x17AndExtraDataShortField0x56(ActorEventRecord *record,
 /**
  * @note Address: 0x8002E974
  * @note Size: 0x74
- * @note Match: 92.90%
+ * @note Match: 92.90% (fuzzy)
  *
  * Forwards g_renderSlotHandleTable[stack[-N]-1] for N=7,6,4,3,2 plus stack[-5] and
  * stack[-1] (both reinterpreted as floats) to fn_8004EA90. No result
@@ -103,7 +103,7 @@ void OpForwardFiveLookupsTwoFloats1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002E9E8
  * @note Size: 0x74
- * @note Match: 62.93%
+ * @note Match: 62.93% (fuzzy)
  *
  * Forwards g_renderSlotHandleTable[stack[-4]-1] (or 0 if stack[-4]<0),
  * g_renderSlotHandleTable[stack[-3]-1], g_renderSlotHandleTable[stack[-2]-1], and stack[-1]
@@ -126,7 +126,7 @@ void OpForwardThreeLookupsOneFloatClampNegative1(ActorEventRecord *record, void 
 /**
  * @note Address: 0x8002EA5C
  * @note Size: 0x74
- * @note Match: 62.93%
+ * @note Match: 62.93% (fuzzy)
  *
  * Byte-for-byte identical shape to game/ActorEventHandlerCluster_8002E934.c, same target
  * fn_8004F478 - a different g_actorEventOpcodeTable slot with the
@@ -143,7 +143,7 @@ void OpForwardThreeLookupsOneFloatClampNegative2(ActorEventRecord *record, void 
 /**
  * @note Address: 0x8002EAD0
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -161,7 +161,7 @@ void OpForwardTwoValues1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002EAF8
  * @note Size: 0x48
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Builds a 3-float array {stack[-2],
  * lbl_8029CFE0 (0.0f), stack[-1]} (likely an X/0/Z ground position) and
@@ -182,7 +182,7 @@ void OpForwardSlotGroundPosition(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002EB40
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
@@ -201,7 +201,7 @@ void OpForwardValueToDestField0x10_3(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002EB74
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -219,7 +219,7 @@ void OpForwardTwoValues27(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002EB9C
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards 4 argSlots values to a 4-arg target with a float in the 3rd
  * position (stack[-2] read as float, stack[-4]/stack[-3]/stack[-1] as
@@ -233,7 +233,7 @@ void OpForwardIntIntFloatInt1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002EBD0
  * @note Size: 0x48
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards stack[-5], a Vec3 built from stack[-4..-2], and stack[-1] as a
  * float to fn_80074188. No result stored.
@@ -253,7 +253,7 @@ void OpForwardIntVec3Float1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002EC18
  * @note Size: 0x48
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-for-byte identical shape to game/ActorEventHandlerCluster_8002E934.c, forwarding to
  * fn_800741E8 instead.
@@ -273,7 +273,7 @@ void OpForwardIntVec3Float2(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002EC60
  * @note Size: 0x5C
- * @note Match: 69%
+ * @note Match: 69% (fuzzy)
  *
  * Forwards g_renderSlotHandleTable[stack[-2]-1] and g_renderSlotHandleTable[stack[-1]-1]+0x38
  * to fn_80074248, storing its return into record->result.
@@ -290,7 +290,7 @@ void OpForwardTwoLookupsWithOffsetAndResult1(ActorEventRecord *record, void *sta
 /**
  * @note Address: 0x8002ECBC
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -309,7 +309,7 @@ void OpForwardTwoValues28(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002ECE4
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Shares an identical shape: forwards 2 argSlots values to a 2-arg target.
  * Reached only through g_actorEventOpcodeTable (the 508-entry actor-init
@@ -327,7 +327,7 @@ void OpForwardTwoValues4(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002ED0C
  * @note Size: 0x48
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Same shape as game/ActorEventHandlerCluster_8002E934.c (stack[-5], Vec3 from stack[-4..-2],
  * stack[-1] as float), forwarding to fn_80049DC0 instead.
@@ -346,7 +346,7 @@ void OpForwardIntVec3Float3(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002ED54
  * @note Size: 0x48
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Same shape as game/ActorEventHandlerCluster_8002E934.c, forwarding to fn_80049E48 instead.
  */
@@ -364,7 +364,7 @@ void OpForwardIntVec3Float4(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002ED9C
  * @note Size: 0x58
- * @note Match: 72.64%
+ * @note Match: 72.64% (fuzzy)
  *
  * Forwards g_renderSlotHandleTable[stack[-2]-1] and g_renderSlotHandleTable[stack[-1]-1] to
  * fn_80049ED0, storing its return into record->result.
@@ -381,7 +381,7 @@ void OpForwardTwoLookupsWithResult1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002EDF4
  * @note Size: 0x130
- * @note Match: 66%
+ * @note Match: 66% (fuzzy)
  *
  * Two independent, separately-gated blocks writing into
  * g_motionTrailBuffer (see include/game/MotionTrailBuffer.h):
@@ -438,7 +438,7 @@ void OpAppendMotionTrailHistoryEntries(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002EF24
  * @note Size: 0x60
- * @note Match: 91.67%
+ * @note Match: 91.67% (fuzzy)
  *
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c
@@ -453,7 +453,7 @@ void MaybeForwardTableLookupScaledFloat9(ActorEventRecord *dest, void *stackRaw)
 /**
  * @note Address: 0x8002EF84
  * @note Size: 0x4C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Pure side-effecting write into g_motionTrailBuffer (see include/game/
  * MotionTrailBuffer.h): reads g_renderSlotHandleTable[stack[-2]-1]'s own +0x14
@@ -481,7 +481,7 @@ void OpSetTrailBufferPairKindsAndMode(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002EFD0
  * @note Size: 0x80
- * @note Match: 70.28%
+ * @note Match: 70.28% (fuzzy)
  *
  * Appends to g_motionTrailBuffer's `entryKinds`/`entryTimes`/
  * `entryCount` triple (see include/game/MotionTrailBuffer.h):
@@ -509,7 +509,7 @@ void OpAppendTrailBufferEntry(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002F050
  * @note Size: 0x54
- * @note Match: 80.24%
+ * @note Match: 80.24% (fuzzy)
  *
  * Neither `record` nor `stack` is read. Zeroes the whole
  * g_motionTrailBuffer (see include/game/MotionTrailBuffer.h - this is
@@ -544,7 +544,7 @@ void OpResetTrailBufferAndComputeScale(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002F0A4
  * @note Size: 0x70
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `record` is unused. Looks up g_renderSlotHandleTable[stack[-4]-1] and
  * g_renderSlotHandleTable[stack[-3]-1], forwards them to fn_8004CF58, then
@@ -567,7 +567,7 @@ void OpForwardLookupPairResultToActorExtraDataVec3Field0x54(ActorEventRecord *re
 /**
  * @note Address: 0x8002F114
  * @note Size: 0x58
- * @note Match: 88.18%
+ * @note Match: 88.18% (fuzzy)
  *
  * Real logic 100% confirmed via ground-truth disasm. Looks up
  * g_renderSlotHandleTable[stack[-5] - 1] (same render-slot-handle array
@@ -585,7 +585,7 @@ void OpForwardRenderSlotMotionFromSlot(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002F16C
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,

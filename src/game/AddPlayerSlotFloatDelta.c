@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800069F4
  * @note Size: 0x3C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * If `index` is outside `[0, 2)`, returns without effect. Otherwise
  * finds the current player's own slot (`g_levelData + playerIdx*0xA0
@@ -31,7 +31,7 @@ void AddPlayerSlotFloatDelta(s32 index, f32 delta) {
 /**
  * @note Address: 0x80006A30
  * @note Size: 0x4C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * If `index` is outside `[0, 3)`, returns without effect. Otherwise
  * finds the current player's own slot (`g_levelData + playerIdx*0xA0
@@ -64,7 +64,7 @@ void AddPlayerSlotCounterDelta(s32 index, s32 delta) {
 /**
  * @note Address: 0x80006A7C
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * If g_levelData's pending-event-id field (+0x29C) equals `id`, clears
  * it to -1 (the "none pending" sentinel) and returns 1; otherwise leaves

@@ -14,7 +14,7 @@
 /**
  * @note Address: 0x8002AD5C
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to fn_80066E18 (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
@@ -27,7 +27,7 @@ void OpForwardActorInitValue10(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002AD80
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -45,7 +45,7 @@ void OpForwardTwoValues20(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002ADA8
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
@@ -63,7 +63,7 @@ void OpForwardValueToDestField0x10_8(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002ADDC
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-for-byte identical shape to OpForwardActorInitValue
  * (game/ForwardActorInitValue.c), forwarding to
@@ -77,7 +77,7 @@ void OpForwardActorInitValue11(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002AE00
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Calls GetConfigStateWord0x4(stack[-1]) and stores the result
  * into dest->result (same "dest+0x10" result-buffer convention as
@@ -92,7 +92,7 @@ void OpForwardValueToDestField0x10_7(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002AE34
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg

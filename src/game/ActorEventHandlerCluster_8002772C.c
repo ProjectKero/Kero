@@ -68,7 +68,7 @@ typedef struct {
 /**
  * @note Address: 0x8002772C
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Same NULL-fallback shape as game/GetActorExtraDataField.c, offset
  * +0x4 instead of +0x0/+0xBC.
@@ -88,7 +88,7 @@ void OpForwardExtraDataField0x4WithFallback(ActorEventRecord *dest, void *stackR
 /**
  * @note Address: 0x80027754
  * @note Size: 0x4C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Adds a stored position (g_levelData's own `+0x2DC/+0x2E0/+0x2E4`
  * floats) to `stack[-3..-1]` and stores the sum into `stack[-4]`'s own
@@ -117,7 +117,7 @@ void OpAddStatePositionOffsetToTarget(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x800277A0
  * @note Size: 0x38
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reached only through g_actorEventOpcodeTable. Forwards 2 argSlots
  * values to fn_80006888, storing its return into dest->result.
@@ -131,7 +131,7 @@ void OpForwardTwoValuesResult1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x800277D8
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `stack[-3]`'s own `+0x68` is treated as the base of a flat pointer
  * array (same "channels" shape as OpSetChannelFloatField0x58/etc.
@@ -152,7 +152,7 @@ void OpSetIndexedChannelFloatField0x4C(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x800277F8
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Target not independently landed. Forwards 3 argSlots values (see
  * game/ActorEventRecord.h) to a 3-arg target.
@@ -165,7 +165,7 @@ void OpForwardThreeValues1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80027828
  * @note Size: 0x64
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real logic: forwards `stack[-4]`/`stack[-3]`/`stack[-2]` plus
  * ResolveRelOffsetEntry(record->ownerPtr, stack[-1]) + 4 to fn_8003B620 (not
@@ -183,7 +183,7 @@ void OpForwardThreeValuesAndResolvedOffset1(ActorEventRecord *record, void *stac
 /**
  * @note Address: 0x8002788C
  * @note Size: 0x78
- * @note Match: 97.40%
+ * @note Match: 97.40% (fuzzy)
  *
  * Writes `stack[-1]` (as f32, loaded once and reused) into each
  * selected channel's own `+0x58` field.
@@ -227,7 +227,7 @@ void OpSetChannelFloatField0x58(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80027904
  * @note Size: 0x78
- * @note Match: 97.40%
+ * @note Match: 97.40% (fuzzy)
  *
  * Sibling of OpSetChannelFloatField0x58 (same shape): writes
  * `stack[-1]` into each selected channel's `+0x40` field.
@@ -290,7 +290,7 @@ void OpSetChannelFloatField0x40(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002797C
  * @note Size: 0x78
- * @note Match: 97.40%
+ * @note Match: 97.40% (fuzzy)
  *
  * Sibling of OpSetChannelFloatField0x58 (same shape): writes
  * `stack[-1]` into each selected channel's `+0x6C` field.
@@ -334,7 +334,7 @@ void OpSetChannelFloatField0x6C(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x800279F4
  * @note Size: 0x100
- * @note Match: 97.94%
+ * @note Match: 97.94% (fuzzy)
  *
  * Same family, but the channel-array base is `stack[-6]` (one more
  * argSlot back than the single-float siblings) and it writes 4
@@ -413,7 +413,7 @@ void OpSetChannelFourFloatField0xF0(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80027AF4
  * @note Size: 0x78
- * @note Match: 97.40%
+ * @note Match: 97.40% (fuzzy)
  *
  * Sibling of OpSetChannelFloatField0x58 (same shape): writes
  * `stack[-1]` into each selected channel's `+0x60` field.
@@ -457,7 +457,7 @@ void OpSetChannelFloatField0x60(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80027B6C
  * @note Size: 0x78
- * @note Match: 97.40%
+ * @note Match: 97.40% (fuzzy)
  *
  * Sibling of OpSetChannelFloatField0x58 (same shape): writes
  * `stack[-1]` into each selected channel's `+0x4C` field.
@@ -501,7 +501,7 @@ void OpSetChannelFloatField0x4C(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80027BE4
  * @note Size: 0xB8
- * @note Match: 97.65%
+ * @note Match: 97.65% (fuzzy)
  *
  * Same "channels" family (see this file's top comment). Sibling of
  * MaybeClearChannelBitField0x18 below, but the mask is a fixed 0x4 (not
@@ -559,7 +559,7 @@ void MaybeClearChannelFlagAndResetFloat0x48(ActorEventRecord *dest, void *stackR
 /**
  * @note Address: 0x80027C9C
  * @note Size: 0xB0
- * @note Match: 98.80%
+ * @note Match: 98.80% (fuzzy)
  *
  * Same "channels" family (see this file's top comment). Bit-mask
  * variant targeting the `+0x18` u16 field.
@@ -619,7 +619,7 @@ void MaybeClearChannelBitField0x18(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80027D4C
  * @note Size: 0xB0
- * @note Match: 98.80%
+ * @note Match: 98.80% (fuzzy)
  *
  * Bit-set variant (sibling of MaybeClearChannelBitField0x18, `or`
  * instead of `andc`) - same gap, see that function's own comment for
@@ -665,7 +665,7 @@ void MaybeSetChannelBitField0x18(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80027DFC
  * @note Size: 0x158
- * @note Match: 95.57%
+ * @note Match: 95.57% (fuzzy)
  *
  * Entry 202 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same AllocTask +
@@ -764,7 +764,7 @@ void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(ActorEventRecord *record, 
 /**
  * @note Address: 0x80027F54
  * @note Size: 0x100
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 87 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed

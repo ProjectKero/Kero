@@ -26,7 +26,7 @@ extern void (*lbl_8029C734)(void); /* real role unconfirmed - a no-argument call
 /**
  * @note Address: 0x8011ED0C
  * @note Size: 0xA8
- * @note Match: 95.24%
+ * @note Match: 95.24% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap, via m2c +
  * ground-truth disasm cross-check. Advances the shared ring-buffer

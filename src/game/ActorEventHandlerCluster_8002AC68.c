@@ -16,7 +16,7 @@
 /**
  * @note Address: 0x8002AC68
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
@@ -34,7 +34,7 @@ void OpForwardValueToDestField0x10_9(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002AC9C
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-for-byte identical shape to OpForwardActorInitValue
  * (game/ForwardActorInitValue.c), forwarding to
@@ -48,7 +48,7 @@ void OpForwardActorInitValue8(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002ACC0
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -66,7 +66,7 @@ void OpForwardTwoValues22(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002ACE8
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to fn_8006E37C (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
@@ -79,7 +79,7 @@ void OpForwardActorInitValue9(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002AD0C
  * @note Size: 0x38
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Computes ResolveRelOffsetEntry(dest->ownerPtr, stack[-1])+4 (the same
  * "resolve then +4" idiom as game/ActorEventHandlerCluster_80027300.c's

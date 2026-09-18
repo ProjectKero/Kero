@@ -21,7 +21,7 @@
 /**
  * @note Address: 0x8002BE8C
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Calls fn_80035474(stack[-1]) and stores the result into dest->result
  * (same "dest+0x10" result-buffer convention as
@@ -36,7 +36,7 @@ void OpForwardValueToDestField0x10_13(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002BEC0
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to fn_80035574 (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
@@ -49,7 +49,7 @@ void OpForwardActorInitValue25(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002BEE4
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to fn_80035498 (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
@@ -62,7 +62,7 @@ void OpForwardActorInitValue26(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002BF08
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to MaybeDecrementActorCounterByte0x1D_1 (game/ActorCounterByte0x1D_1.c, formerly fn_80036E98) (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
@@ -75,7 +75,7 @@ void OpForwardActorInitValue27(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002BF2C
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to MaybeIncrementActorCounterByte0x1D_1 (game/ActorCounterByte0x1D_1.c, formerly fn_80036EAC) (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
@@ -88,7 +88,7 @@ void OpForwardActorInitValue28(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002BF50
  * @note Size: 0x58
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Event-forwarder: same shape as game/ActorEventHandlerCluster_8002B998.c
  * (resolves an argSlot-encoded relative offset against dest->ownerPtr
@@ -104,7 +104,7 @@ void OpForwardResolvedOffsetCall2(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002BFA8
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Calls fn_80037138(stack[-1]) and stores the result into dest->result
  * (same "dest+0x10" result-buffer convention as
@@ -119,7 +119,7 @@ void OpForwardValueToDestField0x10_18(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002BFDC
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to game/SetActorSubStateAnglesAt0x58.c (same shape as
  * game/ForwardIntThreeFloats1.c).

@@ -12,7 +12,7 @@ static inline s32 *AllocFromGameHeap(s32 size) {
 /**
  * @note Address: 0x8012DCA8
  * @note Size: 0x64
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Allocates a `count*0x40+8`-byte buffer via GameHeapAlloc, zeroes it,
  * and on success stores `count` at offset 0.
@@ -31,7 +31,7 @@ s32 *AllocCounted64ByteArray(s32 count) {
 /**
  * @note Address: 0x8012DD0C
  * @note Size: 0x38
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * If *arg1 is non-zero, clears arg0+0x150 and forwards to
  * fn_8012DD44(arg0, *arg1).

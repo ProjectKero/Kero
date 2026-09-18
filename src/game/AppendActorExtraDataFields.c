@@ -10,7 +10,7 @@ typedef struct {
 /**
  * @note Address: 0x80049D80
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Appends `value` to a u32 array at the actor's own extra-data buffer
  * +0x22C, indexed by the byte counter at +0x26, then increments that
@@ -26,7 +26,7 @@ void AppendActorExtraDataIntArray0x22C(Actor *actor, s32 value) {
 /**
  * @note Address: 0x80049DA0
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Writes `value` to the actor's own extra-data +0x25 byte, then also
  * appends it to a byte array at +0x28, indexed by the byte counter at

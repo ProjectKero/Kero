@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x8004C27C
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Stores two raw floats into the actor's own extra-data buffer at
  * +0x3C/+0x40. Reached only through g_actorEventOpcodeTable via
@@ -21,7 +21,7 @@ void MaybeSetActorExtraDataFloatFields0x3CAnd0x40(Actor *actor, f32 a, f32 b) {
 /**
  * @note Address: 0x8004C28C
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-for-byte identical shape to
  * game/ActorCounterByte0x1D_1.c's MaybeDecrementActorCounterByte0x1D_1
@@ -37,7 +37,7 @@ void MaybeDecrementActorCounterByte0x1D_3(Actor *actor) {
 /**
  * @note Address: 0x8004C2A0
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of MaybeDecrementActorCounterByte0x1D_3 above
  * (retail-contiguous, immediately following it): increments the same

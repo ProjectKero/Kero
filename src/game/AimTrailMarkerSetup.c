@@ -18,7 +18,7 @@ extern const f32 kNegativeTenDegreesInRadians;
 /**
  * @note Address: 0x800BD990
  * @note Size: 0xDC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real 4-argument signature, confirmed via ground-truth disasm of both
  * this callee's own body AND every one of its 7 real call sites
@@ -124,7 +124,7 @@ void SetupAimTrailMarker(void *marker, void *refPos, void *dirVec, f32 height) {
 /**
  * @note Address: 0x800BDA6C
  * @note Size: 0x3C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Init-style setter, same family as fn_800BCBF8 (game/fn_800BCBF8.c):
  * +0x300=0 (s32), +0x340/+0x344/+0x33c=kThreePointEight (shared register
