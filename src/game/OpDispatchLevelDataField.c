@@ -29,10 +29,10 @@ extern const f32 kHalfPi;
 extern f32 lbl_8029CFB4;
 
 #include "game/ArcSinPoly.h"
-/* fn_801405A4 (game/GetReflectionAngle.c) is `kHalfPi - ArcSinPoly(x)`, i.e.
+/* GetReflectionAngle (game/GetReflectionAngle.c) is `kHalfPi - ArcSinPoly(x)`, i.e.
  * a real arccos(x) - see game/QuatSlerp.c's own confirmed writeup. Ground
  * truth disasm at THIS file's own 2 angle-from-dot call sites (cases 0 and
- * 23) confirmed retail calls fn_801405A4/ArcSinPoly here too (an earlier
+ * 23) confirmed retail calls GetReflectionAngle/ArcSinPoly here too (an earlier
  * pass's m2c-guessed `fn_801406e8` was simply the wrong callee - a real
  * bug, not a tie-break). Calls ArcSinPoly directly with an explicit `dot`
  * argument, matching its own real full signature. */
@@ -102,7 +102,7 @@ extern f32 lbl_8029CFB4;
  *   - cases 0 and 23's "angle from dot" call was `fn_801406e8` (an
  *     address with no other real caller anywhere in the project - a pure
  *     m2c misattribution) instead of the real arccos helper
- *     (`fn_801405A4`/`ArcSinPoly`, `kHalfPi - ArcSinPoly(x)` - see
+ *     (`GetReflectionAngle`/`ArcSinPoly`, `kHalfPi - ArcSinPoly(x)` - see
  *     game/QuatSlerp.c's own confirmed writeup of this exact function).
  *   - case 23's whole delta/dot construction was rebuilt from scratch:
  *     retail computes a full 3D delta AND its own horizontal (XZ-plane,
@@ -351,7 +351,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
          * vectors in place via game/Vec3NormalizeH.c (fn_80140E6C) - NOT
          * fn_80140fb0 - then dots them (`deltaHat . deltaHatXZ`) to get
          * cos(elevation), feeds that through the real arccos
-         * (fn_801405A4/ArcSinPoly, see this file's own top-of-file
+         * (GetReflectionAngle/ArcSinPoly, see this file's own top-of-file
          * comment) to get the elevation angle in radians, and negates the
          * final degrees-scaled ratio when delta.y > 0 (b sits above a -
          * normalizing by a positive scale preserves y's sign, so testing

@@ -10,7 +10,7 @@ extern void fn_80012E04(void *a, void *b, void *c, f32 d); /* still undecompiled
  * this function's own `a` unchanged since entry, and `delta` (f1) is
  * whatever value the CALLER of fn_80010690 itself left there. This is
  * the same "hidden f1 forward" idiom already established project-wide
- * for ArcSinPoly/fn_801405A4 (see game/QuatSlerp.c's own comment) - `b`,
+ * for ArcSinPoly/GetReflectionAngle (see game/QuatSlerp.c's own comment) - `b`,
  * this function's OTHER parameter, is genuinely never read here at all
  * (dead, not passed to the callee in any register). Declared locally
  * with only the real `ctx` parameter, omitting `delta` to reproduce

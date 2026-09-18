@@ -33,8 +33,7 @@ extern s32 fn_800CA24C(void *arg0, void *ptA, void *ptB);
 #include "game/fn_80011BA8.h" /* real 3rd arg is void **hitOut (see its own header); this call site always passes literal 0 (NULL), compiles identically to the previous local `s32 zero` typing */
 #include "game/fn_8001267C.h" /* real 5th arg is void **hitOut (see its own header); this file's 3 call sites always pass literal 0 (NULL), compiles identically to the previous local `s32 zero` typing */
 #include "game/fn_8012B7E4.h"
-extern f32 fn_801405A4(void); /* real 0-arg landed signature (game/GetReflectionAngle.c) - this call site relies on the preceding dot-product expression leaving its 2 operands register-resident, an implicit-argument convention this port cannot force through portable C */
-/* real 3-arg signature (game/BuildRotationMatrices.c) - this call site was missing its real 3rd argument entirely */
+#include "game/GetReflectionAngle.h"
 #include "game/GetIndexedElementPtr.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/TransformAndNormalizeVectors.h"
@@ -51,7 +50,7 @@ extern s32 FindNearestNodeAndStoreResult(void *actorNode, s32 *pos, f32 *outDist
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 76.45%
+ * @note Match: 75.14%
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the corridor-node walk with game/UpdateCorridorGroundNormalMovementState.c (same
@@ -77,22 +76,24 @@ extern s32 FindNearestNodeAndStoreResult(void *actorNode, s32 *pos, f32 *outDist
  * disasm read; given the function's size (the largest in this cluster)
  * this pass prioritizes verified structure over byte-tuning - see
  * game/UpdateGroundLedgeProbeMovementState.c's own doc comment for the class of residual
- * expected. The `fn_801405A4()` call site itself is a known, not fully
- * reproducible gap: retail feeds it 2 float operands purely by leaving
- * them register-resident from the immediately preceding dot-product
- * expression (fn_801405A4's own real, independently-verified signature
- * takes no C-visible parameters), an implicit calling convention this
- * port cannot force through portable C.
+ * expected.
  *
  * 2026-09-10: fixed a real K&R-short-call bug found via the extern-
  * scanner (a caller passing fewer real args than the callee takes,
  * silently relying on register-liveness for the rest - see
  * kero_no_kr_functions memory): `AxisAngleToMtx44(mtx, sp170)` was
- * missing its real 3rd argument entirely (`angle`) - `fn_801405A4()`'s
+ * missing its real 3rd argument entirely (`angle`) - `GetReflectionAngle()`'s
  * own f32 RETURN value IS that argument, the same established pattern
  * already fixed in game/DrawItemListSetup.c's own fn_8013148C. Fixed
  * to capture and forward it explicitly. Real logic correctness fix, not
  * a byte-tuning improvement (this function isn't byte-tuned yet).
+ *
+ * 2026-09-18: `GetReflectionAngle` itself was fixed to its real 1-arg
+ * signature (game/GetReflectionAngle.c) - the "no C-visible parameters"
+ * framing above was wrong; this call site's own `dot` local was already
+ * computed and just needed forwarding explicitly (`GetReflectionAngle(dot)`),
+ * matching the same real dot-product argument shape every other real
+ * caller of `GetReflectionAngle` project-wide already uses.
  *
  * 2026-09-10 (extern-cleanup sweep): MaybeGetIndexedElementPtr now via
  * the real game/GetIndexedElementPtr.h (u32 index, was locally s32) -
@@ -301,20 +302,8 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
             }
             fn_80140E6C(sp170);
             {
-                /* Real disasm feeds fn_801405A4 2 float args purely by
-                 * leaving them register-resident from this dot-product
-                 * expression - fn_801405A4's own landed signature takes
-                 * no C-visible parameters (game/GetReflectionAngle.c),
-                 * so this port cannot force the exact register state;
-                 * the dot product itself is otherwise unused here. Its
-                 * f32 RETURN value is the real 3rd (angle) argument to
-                 * AxisAngleToMtx44 below - same established pattern as
-                 * game/DrawItemListSetup.c's own fn_8013148C, which was
-                 * missing this exact argument until fixed there. */
                 f32 dot = basis[0] * delta[0] + basis[1] * delta[1] + basis[2] * delta[2];
-                f32 angle;
-                (void) dot;
-                angle = fn_801405A4();
+                f32 angle = GetReflectionAngle(dot);
                 AxisAngleToMtx44(mtx, sp170, angle);
             }
             TransformAndNormalizeVectors(mtx, self + 0x44, self + 0x44, 3);

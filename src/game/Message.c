@@ -201,23 +201,14 @@ void ResetFontAtlases(void) {
 
 /**
  * @note Address: 0x800CE738 (FlushTextRingSegment2), 0x800CE770 (FlushTextRingSegment1)
+ * @note Size: 0x38 each
+ * @note Match: 100%
  *
  * A near-identical pair: each flushes one half of the text ring buffer
  * (lbl_8029C1BC) - FlushTextRingSegment2 the [unk8,unkC) range,
  * FlushTextRingSegment1 the [unk4,unk8) range - via
- * MaybeFlushMessageTextureCacheEntry.
- *
- * REAL SIGNATURE FIX (2026-09-18): the previous 3-arg call dropped
- * this function's own `entry` parameter entirely (it was named
- * `unused` and never referenced in the body, matching the real disasm
- * showing r3 untouched throughout) - it's a real "hidden register
- * forward" (like ArcSinPoly's own float-register case): whatever THIS
- * function's own caller passed in r3 flows straight through as
- * MaybeFlushMessageTextureCacheEntry's real 1st argument, unmodified.
- * The old 3-arg call's own residual (6/14 raw words, blamed on a
- * "register-number-shift-by-one tie-break") was actually caused by
- * this dropped argument shifting every later register - not yet
- * re-verified since the fix, may close further or fully.
+ * MaybeFlushMessageTextureCacheEntry, forwarding their own `entry`
+ * parameter through unmodified as its real 1st argument.
  */
 void FlushTextRingSegment2(void *entry) {
     RingBuffer* buf = (RingBuffer*) lbl_8029C1BC;

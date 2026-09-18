@@ -10,18 +10,18 @@ extern f32 lbl_802A0098; /* .sdata2 float constant, real value 0.001 (confirmed 
                            * DOL read) - slerp epsilon: below this, sin(angle) would be too
                            * close to a divide-by-zero, so the lerp fallback is used instead. */
 extern const f32 kHalfPi; /* .sdata float constant, real value PI/2 - same shared constant
-                           * game/GetReflectionAngle.c's own fn_801405A4 uses. */
+                           * game/GetReflectionAngle.c's own GetReflectionAngle uses. */
 
 #include "game/ArcSinPoly.h"
-/* ArcSinPoly (see game/GetReflectionAngle.c, whose own fn_801405A4 is
+/* ArcSinPoly (see game/GetReflectionAngle.c, whose own GetReflectionAngle is
  * `kHalfPi - ArcSinPoly()`) is a standalone arcsin-poly approximation -
  * confirmed via its own real disasm (build/GKREB2/asm/auto_01_801405CC_text.s):
  * `fmr f9, f1` captures a real float argument at entry, clamps near +-1 to
  * +-kHalfPi (+-PI/2), otherwise evaluates a minimax polynomial in that
  * argument. This file calls it with an explicit `dot` argument, matching
  * ArcSinPoly's own real full signature (game/ArcSinPoly.h) directly -
- * `kHalfPi - ArcSinPoly(dot)` is exactly fn_801405A4()'s own real
- * formula (PI/2 - arcsin(x) = arccos(x)); fn_801405A4 itself is the one
+ * `kHalfPi - ArcSinPoly(dot)` is exactly GetReflectionAngle()'s own real
+ * formula (PI/2 - arcsin(x) = arccos(x)); GetReflectionAngle itself is the one
  * real exception that forwards f1 implicitly instead (see its own doc
  * comment for why). */
 

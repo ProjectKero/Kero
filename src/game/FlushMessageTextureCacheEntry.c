@@ -16,6 +16,7 @@ extern f32 lbl_8029ED98;
 /**
  * @note Address: 0x800B98D8
  * @note Size: 0xEC
+ * @note Match: 91.80%
  *
  * Real behavior partially understood - named/landed via disasm+m2c
  * without full confidence in every field's exact role, hence "Maybe".
@@ -65,7 +66,7 @@ extern f32 lbl_8029ED98;
  * re-fetch fresh before each store instead of caching in a local
  * (matches the SAME re-fetch convention this file's first usage block
  * already followed) - closed a length mismatch this signature fix
- * exposed. Real 86.78% residual: 8 words, a load-order swap between
+ * exposed. Real residual: 8 words, a load-order swap between
  * lbl_8029ED94/lbl_8029ED98 in the alpha computation - tried computing
  * the subtraction into a named temp first (the usual relative-order
  * lever), no effect; not chased further.

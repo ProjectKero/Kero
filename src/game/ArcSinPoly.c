@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 
 extern const f32 kHalfPi; /* .sdata float constant, real value PI/2 - same shared constant
-                           * game/GetReflectionAngle.c's own fn_801405A4 uses. */
+                           * game/GetReflectionAngle.c's own GetReflectionAngle uses. */
 extern const f32 lbl_802A003C; /* .sdata2 float, real value 1.0f - domain-edge |x|>=1 threshold */
 extern const f32 lbl_802A0040; /* .sdata2 float, real value 0.0f - sign-of-x compare at the domain edge */
 extern const f32 lbl_802A0018; /* .sdata2, 9 packed floats (0x24 bytes) - the real minimax
@@ -24,7 +24,7 @@ extern const f32 kRsqrtNRCoeffs; /* .sdata {3.0f, 0.5f} pair - same shared Newto
  * to flag as unconfirmed): `fmr f9, f1` captures a genuine single float
  * argument at entry (no hidden 2nd operand - the ATAN2-style implicit
  * convention some callers rely on for game/GetReflectionAngle.c's own
- * `fn_801405A4` is a property of THAT thin wrapper reusing this
+ * `GetReflectionAngle` is a property of THAT thin wrapper reusing this
  * function's own single-argument f1 slot, not evidence this function
  * itself takes 2 arguments).
  *
@@ -61,7 +61,7 @@ extern const f32 kRsqrtNRCoeffs; /* .sdata {3.0f, 0.5f} pair - same shared Newto
  * direct zero-register addressing reproduces retail exactly with no
  * register-allocation guesswork.
  *
- * Called from game/GetReflectionAngle.c's own `fn_801405A4`, which is
+ * Called from game/GetReflectionAngle.c's own `GetReflectionAngle`, which is
  * exactly `kHalfPi - ArcSinPoly(x) == kHalfPi - asin(x) == acos(x)` -
  * see that file's own updated doc comment. This coefficient table
  * (`lbl_802A0018`) does not match any known value set in the

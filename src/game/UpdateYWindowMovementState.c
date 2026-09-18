@@ -304,7 +304,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                     fn_80140E6C(axis);
                     if (axis[1] > lbl_8029CB08) {
                         Mtx44 rotMtx;
-                        f32 angle = -fn_801405A4(rowDot) * lbl_8029CAF0;
+                        f32 angle = -GetReflectionAngle(rowDot) * lbl_8029CAF0;
                         AxisAngleToMtx44(rotMtx, axis, angle);
                         TransformAndNormalizeVectors(rotMtx, self + 0x44, self + 0x44, 3);
                     }

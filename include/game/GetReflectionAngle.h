@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-f32 fn_801405A4(void);
+f32 GetReflectionAngle(f32 x);
 
 #endif

@@ -48,13 +48,12 @@ extern s32 TestPointVsCollisionNode(void *self, void *node, void *outPos, f32 th
  * local rather than including the shared header. */
 extern void *MaybeGetIndexedElementPtr(void *base, s32 index);
 #include "game/fn_8012B7E4.h" /* real 5-arg call confirmed at both call sites - the extra 2 GPRs m2c saw at one site are leftover node-copy registers, not real args */
-extern f32 fn_801405A4(void); /* see game/UpdateCorridorFallbackSearchMovementState.c's own doc comment for this implicit-argument gap */
-/* real 3-arg signature (game/BuildRotationMatrices.c) - both call sites below were missing this real 3rd argument entirely */
+#include "game/GetReflectionAngle.h"
 
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 74.05%
+ * @note Match: 74.48%
  *
  * "Hit reaction" state handler for this cluster - unlike its siblings
  * (game/UpdateGroundLedgeProbeMovementState.c/UpdateCorridorGroundNormalMovementState.c/UpdateCorridorFallbackSearchMovementState.c), this one never
@@ -91,16 +90,18 @@ extern f32 fn_801405A4(void); /* see game/UpdateCorridorFallbackSearchMovementSt
  * (build/GKREB2/asm/game/UpdateHitReactionMovementState.s) via m2c plus a full manual
  * disasm read; not byte-tuned given the function's size - see
  * game/UpdateGroundLedgeProbeMovementState.c's own doc comment for the class of residual
- * expected, and game/UpdateCorridorFallbackSearchMovementState.c's own for the fn_801405A4 implicit-
- * argument gap (2 independent instances here, `fn_801405A4()`'s own
- * return value still can't be forced register-resident through
- * portable C).
+ * expected.
  *
  * 2026-09-10: fixed a real K&R-short-call bug (same as game/UpdateCorridorFallbackSearchMovementState.c,
  * see its own comment for the full account) at both of this file's own
  * `AxisAngleToMtx44` call sites - each was missing its real 3rd argument
  * (`angle`), silently relying on register-liveness for it; fixed to
- * capture `fn_801405A4()`'s own return value and forward it explicitly.
+ * capture `GetReflectionAngle()`'s own return value and forward it explicitly.
+ *
+ * 2026-09-18: `GetReflectionAngle` is a real 1-arg function
+ * (game/GetReflectionAngle.c) - both of this file's 2 call sites had
+ * their own already-computed `dot` local sitting right there, silenced
+ * with `(void) dot;` instead of being forwarded. Fixed both.
  *
  * 2026-09-18: fixed the same dropped-args bug as
  * game/UpdateCorridorFallbackSearchMovementState.c's own 2026-09-18 fix
@@ -545,16 +546,8 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                         }
                         fn_80140E6C(sp190);
                         {
-                            /* see game/UpdateCorridorFallbackSearchMovementState.c's own doc comment -
-                             * fn_801405A4's 2 float args are implicit
-                             * register leftovers, not forceable through
-                             * portable C, but its f32 RETURN value is the
-                             * real 3rd (angle) argument to AxisAngleToMtx44
-                             * below. */
                             f32 dot = basis[0] * delta[0] + basis[1] * delta[1] + basis[2] * delta[2];
-                            f32 angle;
-                            (void) dot;
-                            angle = fn_801405A4();
+                            f32 angle = GetReflectionAngle(dot);
                             AxisAngleToMtx44(mtx4, sp190, angle);
                         }
                         TransformAndNormalizeVectors(mtx4, self + 0x44, self + 0x44, 3);
@@ -701,9 +694,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                     fn_80140E6C(sp190b);
                     {
                         f32 dot = basis[0] * delta[0] + basis[1] * delta[1] + basis[2] * delta[2];
-                        f32 angle;
-                        (void) dot;
-                        angle = fn_801405A4();
+                        f32 angle = GetReflectionAngle(dot);
                         AxisAngleToMtx44(mtx5, sp190b, angle);
                     }
                     TransformAndNormalizeVectors(mtx5, self + 0x44, self + 0x44, 3);

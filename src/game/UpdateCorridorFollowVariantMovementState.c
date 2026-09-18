@@ -41,7 +41,7 @@ extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight, f32 posZ,
  * scope) - `vecA`/`vecB` below are opaque 3-float scratch buffers matching
  * the exact stack offsets retail uses, not independently-typed structs. */
 #include "game/fn_8012B7E4.h"
-extern f32 fn_801405A4(f32 x);
+extern f32 GetReflectionAngle(f32 x);
 
 /**
  * @note Address: 0x80020874
@@ -273,7 +273,7 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
                     fn_80140E6C(vecB);
 
                     dot = vecA[0] * delta2[0] + vecA[1] * delta2[1] + vecA[2] * delta2[2];
-                    angle = fn_801405A4(dot);
+                    angle = GetReflectionAngle(dot);
                     AxisAngleToMtx44(axisMtx, vecB, angle);
                     TransformAndNormalizeVectors(axisMtx, self + 0x44, self + 0x44, 3);
                 }

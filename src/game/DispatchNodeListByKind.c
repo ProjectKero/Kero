@@ -13,6 +13,7 @@
 /**
  * @note Address: 0x800AC024
  * @note Size: 0x184
+ * @note Match: 97.94%
  *
  * Walks a singly-linked list of nodes (`b`, next pointer at +0x1c),
  * dispatching each node whose +0x10 flags word doesn't have bit

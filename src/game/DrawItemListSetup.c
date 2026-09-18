@@ -29,27 +29,9 @@ extern u8 lbl_8029A810[0x1420];
 extern f32 lbl_8029FDC0;
 extern Mtx44 lbl_8025EC40;
 
-/* real 2-arg signature (base, texCacheIndex) confirmed via disasm -
- * returns base + texCacheIndex*0x40 + 8, a tiny slot-pointer helper
- * (real address 0x8012DA30, size 0x14). Declared in
- * game/GetTexCacheEntryPtr.h. */
-/* real 3-arg signature (dst, base, src) confirmed via disasm; now landed
- * for real - see game/MtxRowConcat.c (a 4x4 row*matrix multiply). */
 extern f32 lbl_8029FDC8;
 extern f32 lbl_8029FDD8;
 extern f32 lbl_8029FDDC;
-
- /* was fn_801404E0, now landed - see game/TransformPoint.c */
-/* real signature confirmed via game/GetReflectionAngle.c - true
- * 100% landed there already (return kHalfPi - ArcSinPoly()) under
- * its numeric placeholder name; takes no args. CONFIRMED sink: its
- * return value (f1) passes straight through as AxisAngleToMtx44's own real
- * 3rd argument (angle) - found while decompiling AxisAngleToMtx44 itself
- * and seeing it forward an unread f1 straight into SinCosPoly with no
- * intervening write; this call site was missing that argument entirely
- * (the classic K&R dead-register trap), now fixed. */
-/* real body at 0x80142474 - see game/AxisAngleToMtx44.c (a Rodrigues'-
- * formula axis+angle to rotation-matrix builder). */
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -198,6 +180,7 @@ typedef struct ChanColorSource {
 /**
  * @note Address: 0x8013148C
  * @note Size: 0x4B4
+ * @note Match: 34.82%
  *
  * Per-item texture-object setup (GXInitTexObjWrapMode/GXInitTexObjLOD,
  * marking base+0x6E8/+0x1170 dirty when they change - the same table
@@ -233,9 +216,14 @@ typedef struct ChanColorSource {
  * across the `GetTexCacheEntryPtr` call via one fewer callee-saved
  * register than this compile uses (retail's `stmw` starts at r27, ours
  * at r26) - not yet identified how retail avoids needing a persistent
- * register for it. fn_801405A4's real argument register usage is also
- * still unconfirmed (called with no explicit r3/r4 setup at its one
- * real call site).
+ * register for it.
+ *
+ * 2026-09-18: fixed a real dropped-argument bug - `GetReflectionAngle` is a
+ * real 1-arg function (game/GetReflectionAngle.c); this call site's
+ * own `ComputeReflectionGate` return value (already computed for the
+ * threshold comparison, previously discarded) is exactly the argument
+ * it needed. Confirmed via disasm: f1 holds that same value
+ * uninterrupted from the gate comparison through to the `bl`.
  */
 s32 fn_8013148C(u8 *base, s32 itemIndex, DrawItemRecord *item, s16 texGenId, DrawItemList *list) {
     void *texObj = GetTexCacheEntryPtr(((RenderState *) lbl_8029A810)->texCacheBase, item->unk8);
@@ -312,16 +300,18 @@ s32 fn_8013148C(u8 *base, s32 itemIndex, DrawItemRecord *item, s16 texGenId, Dra
         color[14] = lbl_8029FDC0;
         if (list->unk1C & 0x2000) {
             f32 dir[3];
+            f32 gate;
 
             TransformPoint(dir, base + 0x1410, base + 0x80);
             fn_80140E6C(dir);
-            if (ComputeReflectionGate(dir, lbl_8025EC40[2]) < lbl_8029FDC8) {
+            gate = ComputeReflectionGate(dir, lbl_8025EC40[2]);
+            if (gate < lbl_8029FDC8) {
                 f32 reflectRaw[3];
                 Mtx44 reflected;
                 f32 angle;
 
                 ComputeReflectionVectors(dir, lbl_8025EC40[2], reflectRaw);
-                angle = fn_801405A4();
+                angle = GetReflectionAngle(gate);
                 AxisAngleToMtx44(reflected, reflectRaw, angle);
                 fn_801402A8(color, color, reflected);
             }

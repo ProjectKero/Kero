@@ -280,7 +280,7 @@ void *fn_80142330(Mtx44 dst, f32 angle1, f32 angle2, f32 angle3) {
  * axis internally via a real paired-single fast-inverse-sqrt and
  * writes a 3x4 Mtx, a materially different, more complex routine).
  * Called from game/DrawItemListSetup.c's fn_8013148C (its own 3rd
- * `angle` argument is fn_801405A4()'s return value, passed straight
+ * `angle` argument is GetReflectionAngle()'s return value, passed straight
  * through in f1 without an intervening C-visible write in retail - a
  * real bug was found and fixed there, a missing argument at that call
  * site, plus a 2nd real bug: the caller's own `reflected` output local

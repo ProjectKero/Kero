@@ -132,7 +132,7 @@ extern void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f3
 #include "game/ComputeNormalizedDelta.h"
 #include "game/fn_8003E43C.h"
 extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
-extern f32 fn_801405A4(f32 x);
+extern f32 GetReflectionAngle(f32 x);
 
 /**
  * @note Address: 0x80013024
@@ -319,7 +319,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
             fn_80140E6C(delta2);
             if (!(delta2[0] * delta2[0] + delta2[1] * delta2[1] + delta2[2] * delta2[2] + 1.0f < lbl_8029CB08)) {
                 f32 axis[3];
-                f32 angle = fn_801405A4(vecA[0] * delta2[0] + vecA[1] * delta2[1] + vecA[2] * delta2[2]);
+                f32 angle = GetReflectionAngle(vecA[0] * delta2[0] + vecA[1] * delta2[1] + vecA[2] * delta2[2]);
                 ASM_CROSS(delta2, lbl_80166450 + 0xc, axis);
                 fn_80140E6C(axis);
                 {
@@ -438,7 +438,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
             fn_80140E6C(delta2);
             if (!(delta2[0] * delta2[0] + delta2[1] * delta2[1] + delta2[2] * delta2[2] + 1.0f < lbl_8029CB08)) {
                 f32 axis[3];
-                f32 angle = fn_801405A4(vecA[0] * delta2[0] + vecA[1] * delta2[1] + vecA[2] * delta2[2]);
+                f32 angle = GetReflectionAngle(vecA[0] * delta2[0] + vecA[1] * delta2[1] + vecA[2] * delta2[2]);
                 ASM_CROSS(delta2, lbl_80166450 + 0xc, axis);
                 fn_80140E6C(axis);
                 {
