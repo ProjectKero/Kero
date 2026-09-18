@@ -105,41 +105,22 @@ static void *GetRenderSlotIcon(void *renderSlot) {
  * 7) If `state->unk56` (menu-input-locked flag) is set, forwards to
  *    fn_800C4910 (still-unclaimed sibling, real 4-arg call site only).
  *
- * NonMatching - was ~61.6% (objdiff-cli against build/GKREB2/obj/
- * auto_01_800C2E80_text.o). Every call signature/struct field/constant
- * is disasm-confirmed, including 2 real m2c misattribution bugs fixed
- * here: Thunk_800A52D8 is a CONFIRMED 0-arg function (include/
- * game/SetTevPresetA.h) - m2c's own 7/2-arg guesses at different call
- * sites were both wrong, extra live registers misread as arguments, same
- * bug class already documented in game/MaybeDrawVsSetupWizard.c; and
- * MaybeForwardSimpleEvent1's real confirmed signature (include/game/
- * ForwardSimpleEvent1.h) is 7 args, not the 9 m2c printed at either call
- * site. The `panelColor`/`leftColor`/`rightColor` fade-blend formulas
- * were also fixed from an initial bare-255.0f/1.0f-literal guess to the
- * real named `lbl_8029EF18`/`lbl_8029EEB0` .sdata2 constants (per this
- * project's "always extern const, never a bare literal" pooled-constant
- * rule) - closed a real relocation mismatch, not just a style nit.
- * UPDATED 2026-09-10 (elfutil.py diff --full byte-level pass): the
- * repeated "icon lookup" expression (`*(void**)(iconTable + slotIndex*8
- * + 8)`, 10 call sites, one per Thunk_800A52D8/BindTextTexture/
- * MaybeSetTevPresetA sequence) was compiling to a computed-index
- * `lwzx` load at every site where retail uses a scaled-index `add` plus
- * a fixed `+8` load displacement. Extracted into a `static` helper
+ * NonMatching, 458/766 instruction mismatches. The repeated "icon
+ * lookup" (10 call sites, one per Thunk_800A52D8/BindTextTexture/
+ * MaybeSetTevPresetA sequence) is extracted into a `static` helper
  * (`GetRenderSlotIcon`, array-indexed as `((struct{s32 a,b;}*)table)
  * [slot+1].a` instead of raw byte-pointer arithmetic) that MWCC inlines
- * back in and which reliably produces retail's exact addressing mode at
- * every one of the 10 sites - 498->464 real mismatches (raw_bytes_match
- * confirmed), a genuine structural fix, not a register tie-break. Tried
- * and REJECTED: caching `lbl_802502B0`'s base address into a local
- * pointer once at function entry (retail's disasm does cache it into a
- * persistent register, but only for a handful of call sites, not
- * globally) - applying it uniformly shrank the compiled size well below
- * retail's real 2708 bytes and regressed mismatches 464->500; reverted.
- * Remaining gap (2724 vs retail's 2708, 16 bytes over) is dominated by
- * the pre-existing color-computation scheduling tie-break documented
- * below, plus a handful of remaining `lbl_802502B0`/`g_renderSlotHandleTable`
- * base-pointer caching choices that don't fit a single uniform rule -
- * not fully chased this pass.
+ * back in - this specific indexing style is required to reproduce
+ * retail's exact addressing mode at every site; raw pointer arithmetic
+ * here compiles to a different, wrong addressing mode. Tried and
+ * REJECTED: caching `lbl_802502B0`'s base address into a local pointer
+ * once at function entry (retail's disasm does cache it, but only for
+ * a handful of call sites, not globally) - applying it uniformly
+ * regressed mismatches. Remaining gap (2724 vs retail's 2708, 16 bytes
+ * over) is dominated by the pre-existing color-computation scheduling
+ * tie-break documented below, plus a handful of remaining
+ * `lbl_802502B0`/`g_renderSlotHandleTable` base-pointer caching choices
+ * that don't fit a single uniform rule.
  *
  * Real gap NOT yet root-caused: retail computes all 3 colors as one
  * tight block right after the prologue (confirmed via disasm - r19/r30
