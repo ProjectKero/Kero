@@ -1934,6 +1934,7 @@ config.libs = [
         "objects": [
             Object(Matching, "game/sweep/sweep_800BA7E8.c"),
             Object(Matching, "game/StoreDualSlotValue.c"),
+            Object(NonMatching, "game/AdvanceMessageTypewriter.c"),  # was fn_800BA844 (0x800BA844, size 0x61C) - the resource-load-record manager's message/text-box "reveal one more character" typewriter step, called from game/fn_800BB594.c as AdvanceMessageTypewriter(record+0x10, flags, dt). First-time decompile via ground-truth disasm (m2c hit a bctr jump-table decode failure, so this was hand-transliterated block-by-block): a byte-code VM reading one control/printable byte at a time from an internal text buffer, laying resolved GetGlyphTableEntry() glyph pointers into a row/column grid, with a real embedded printf-style '%'-prefixed format-code sub-VM (jumptable_80250024, confirmed against the real pooled "%d"/"%u"/"%c"/"%.3f" format strings at lbl_8029EDCC/D0/D4/D8 read directly from the retail DOL) supporting %d/%u/%c/%f/%s (actor-name via ResolveRelOffsetEntry)/%S (raw string pointer) substitutions via a one-level buffer-swap stack. See the file's own doc comment for the full field/control-code writeup. 73.5% fuzzy - real register-allocation/instruction-selection residual, not chased further given the function's size; see the file's own doc comment.
             Object(Matching, "game/StartDoubleVoiceFadeSafe.c"),
             Object(Matching, "game/sweep/sweep_8012E55C.c"),
         ],

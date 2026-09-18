@@ -177,7 +177,7 @@
 #include "game/CardWorkerThread.h"
 #include "game/fn_800B1C58.h"
 #include "game/sweep_data/fn_800B9C2C.h"
-#include "game/sweep_data/fn_800BA844.h"
+#include "game/AdvanceMessageTypewriter.h"
 #include "game/sweep_data/fn_800BDDA4.h"
 #include "game/sweep_data/fn_800BDE9C.h"
 #include "game/sweep_data/fn_800BDF60.h"
@@ -3354,41 +3354,41 @@ struct {
     void* p34;
     void* p35;
 } jumptable_80250024 = {
-    (void*)((u8*)fn_800BA844 + 0x470),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x3A0),
-    (void*)((u8*)fn_800BA844 + 0x310),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x3E8),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x430),
-    (void*)((u8*)fn_800BA844 + 0x4A4),
-    (void*)((u8*)fn_800BA844 + 0x358)
+    (void*)((u8*)AdvanceMessageTypewriter + 0x470),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x3A0),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x310),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x3E8),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x430),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x4A4),
+    (void*)((u8*)AdvanceMessageTypewriter + 0x358)
 };
 
 u8 lbl_802500B0[0x10] = {

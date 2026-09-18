@@ -21,9 +21,10 @@ extern const f32 lbl_8029EDA0; /* 1.0f - real value confirmed via direct DOL flo
 extern const f32 lbl_8029EDC8; /* 2.0f - real value confirmed via direct DOL float read; per-frame phase-accumulation rate multiplier - a different, unrelated pooled use of this same literal than game/ToggleRecordFlagAndTeardown.c's own "tone" field */
 
 /* Per-record "apply flags/dt" step, called on the record's own +0x10
- * sub-struct - still-undecompiled, same class of opaque callee this
- * project already accepts for adjacent record-manager clusters. */
-extern void fn_800BA844(void *arg0, s32 flags, f32 dt);
+ * sub-struct - see game/AdvanceMessageTypewriter.c's own doc comment for
+ * the full writeup (a message/text-box "reveal one more character"
+ * typewriter step). */
+extern void AdvanceMessageTypewriter(void *arg0, s32 flags, f32 dt);
 
 /**
  * @note Address: 0x800BB594
@@ -64,7 +65,7 @@ extern void fn_800BA844(void *arg0, s32 flags, f32 dt);
  *     16-bit) while it's still positive; once it reaches 0, and only once
  *     +0x40 or +0x44 is non-NULL: sets +0x30 bit 0x2 (only when +0x30 bit
  *     0x4000 is clear AND the caller's own `flags & 0x240` is non-zero),
- *     then unconditionally calls fn_800BA844(record+0x10, flags, dt).
+ *     then unconditionally calls AdvanceMessageTypewriter(record+0x10, flags, dt).
  *
  * Struct/field semantics unconfirmed beyond what
  * game/ResetResourceRecordManager.c already established (+0x25 slot
@@ -158,7 +159,7 @@ void fn_800BB594(s32 flags, f32 dt) {
                         if (!(recordFlags & 0x4000) && flagsGate != 0) {
                             *(u16 *) (record + 0x30) |= 0x2;
                         }
-                        fn_800BA844(record + 0x10, flags, localDt);
+                        AdvanceMessageTypewriter(record + 0x10, flags, localDt);
                     }
                 } else {
                     s16 counter = *(s16 *) (record + 0x32) - 1;
