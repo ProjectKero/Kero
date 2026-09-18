@@ -1,8 +1,8 @@
-#ifndef _GAME_FN_80037184
-#define _GAME_FN_80037184
+#ifndef _GAME_SETACTORSUBSTATEDIRANDANGLEAT0X48
+#define _GAME_SETACTORSUBSTATEDIRANDANGLEAT0X48
 
 #include <dolphin/types.h>
 
-void fn_80037184(s32 a, f32 b, f32 c, f32 d, f32 e);
+void SetActorSubStateDirAndAngleAt0x48(void *ctx, f32 targetX, f32 targetZ, f32 value, f32 angleDeg);
 
 #endif

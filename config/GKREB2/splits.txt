@@ -782,7 +782,7 @@ game/fn_80037138.c:
 game/SetActorSubStateAnglesAt0x58.c:
 	.text       start:0x80037164 end:0x80037184
 
-game/fn_80037184.c:
+game/SetActorSubStateDirAndAngleAt0x48.c:
 	.text       start:0x80037184 end:0x80037204
 
 game/fn_80037204.c:

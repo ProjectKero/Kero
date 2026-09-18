@@ -48,7 +48,7 @@ static inline f32 RsqrtNR3(register f32 x) {
  * @note Match: 92.44%
  *
  * First-time decompile of a previously fully-unclaimed gap. A sibling
- * of the already-landed game/fn_80037184.c: computes a 2D delta
+ * of the already-landed game/SetActorSubStateDirAndAngleAt0x48.c: computes a 2D delta
  * `(dx,dy) = (farg0-outer->0x38, farg1-outer->0x40)`, normalizes it
  * via the same `kRsqrtNRCoeffs` 3x Newton-Raphson rsqrt refinement,
  * and stores the normalized `(dx,dy)` into `outer->0x74`'s own sub-

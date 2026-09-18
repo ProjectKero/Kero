@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
-#include "game/fn_80037184.h"
+#include "game/SetActorSubStateDirAndAngleAt0x48.h"
 
 
 /**
@@ -16,5 +16,5 @@
  */
 void OpForwardSpawnEffectParams2(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
-    fn_80037184(*(s32 *) (end - 0x14), *(f32 *) (end - 0x10), *(f32 *) (end - 0xC), *(f32 *) (end - 8), *(f32 *) (end - 4));
+    SetActorSubStateDirAndAngleAt0x48((void *) *(s32 *) (end - 0x14), *(f32 *) (end - 0x10), *(f32 *) (end - 0xC), *(f32 *) (end - 8), *(f32 *) (end - 4));
 }
