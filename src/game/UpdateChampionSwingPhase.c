@@ -29,6 +29,7 @@
 #include "game/fn_800BCD38.h"
 #include "game/fn_800111F4.h"
 #include "game/fn_800BCF70.h"
+#include "game/fn_800BCC38.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -38,10 +39,6 @@
 
 extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
 
-/* Same cross-file extern-mismatch situation game/DispatchAttractModeAimReaction.c's own
- * comment already documents for this address - kept in the 3-arg shape
- * this call site's own ground-truth disasm confirms (actor, anim, flag). */
-extern void fn_800BCC38(void *actor, void *anim, s32 flag);
 /* This cluster's own already-established 0-arg shape (game/DispatchAttractModeAimReaction.c) -
  * a DIFFERENT, 1-arg shape (`fn_8004F678(void *levelData)`) exists at
  * game/UpdateHoleCompletionMovementState.c, a genuine cross-file mismatch not reconciled here,

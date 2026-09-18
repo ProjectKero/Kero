@@ -31,6 +31,7 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/fn_800111F4.h"
 #include "game/fn_800BCF70.h"
+#include "game/fn_800BCC38.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -39,15 +40,6 @@
 #endif
 
 extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
-
-/* 3 call sites in this function all agree on this shape (void* actor,
- * void* anim, s32 flag) - confirmed via THIS file's own ground-truth
- * disasm at every call site. Note: game/UpdateGroundProbeMovementState.c declares a
- * DIFFERENT extern for the same address, `(s32 a, void *actor,
- * s32 zero)` - a genuine unresolved cross-file extern mismatch (same
- * class as game/UpdateAttractModeDialogPhase.c's own documented fn_800BC6D0 case), not
- * reconciled here, flagged honestly rather than guessed. */
-extern void fn_800BCC38(void *actor, void *anim, s32 flag);
 extern void fn_8004F678(void);
 /* 2 real declared shapes exist elsewhere for this address:
  * game/UpdateHoleCompletionMovementState.c's own `(s32 a, f32 b, f32 c, f32 d, f32 e)` (no s8,

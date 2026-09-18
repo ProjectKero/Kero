@@ -16,6 +16,7 @@
 #include "game/fn_800C7A3C.h"
 #include "game/fn_800224DC.h"
 #include "game/FindNearestNodeAndCacheResult.h"
+#include "game/fn_800BCC38.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -39,7 +40,6 @@ extern f32 lbl_8029CB3C;
  * inferred strictly from THIS function's own real disasm at each call
  * site (registers actually populated immediately before each `bl`), not
  * independently confirmed against their own bodies. */
-extern void fn_800BCC38(s32 a, void *actor, s32 zero);
 extern f32 fn_800B7C14(void *actor, f32 *out, f32 dist);
 /* Real definition (game/AccumulateSweepAgainstFaceRecordList.c) declares
  * its 3rd/4th params as generic void* - this file's own narrower f32*
@@ -120,7 +120,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
 
     if (*(u32 *) (obj + 0) & 0x800) {
         *(u32 *) (obj + 0) &= ~0x4810;
-        fn_800BCC38((s32) g_actorManager->primaryWidget, arg0, 0);
+        fn_800BCC38(g_actorManager->primaryWidget, arg0, 0);
     }
 
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
