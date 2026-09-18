@@ -342,7 +342,12 @@ genuinely never been diffed.
 names which metric produced it - never leave the metric implicit, even
 for the common case.** Two metrics exist project-wide and they are NOT
 interchangeable, so the tag is mandatory every single time, with no
-"default that doesn't need saying":
+"default that doesn't need saying". `(fuzzy)` is the cheap default path -
+it's already sitting in `report.json`, no extra tool call needed - so
+reach for `(instrs)` only once you already have a concrete, specific
+reason to distrust `fuzzy_match_percent` for this one function (see
+below), never as a routine second check run on every function "just in
+case":
 
 - `@note Match: N% (fuzzy)` - `N` is `report.json`'s own
   `fuzzy_match_percent`. This is the normal case for almost every
