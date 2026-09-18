@@ -1,5 +1,5 @@
-#ifndef GAME_FN_800AA7CC
-#define GAME_FN_800AA7CC
+#ifndef GAME_ALLOCANDINITAABBOBJECT
+#define GAME_ALLOCANDINITAABBOBJECT
 
 #include <dolphin/types.h>
 

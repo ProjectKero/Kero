@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8008DD40
-#define _GAME_FN_8008DD40
+#ifndef _GAME_APPENDTOFIELDARRAY
+#define _GAME_APPENDTOFIELDARRAY
 
 #include <dolphin/types.h>
 

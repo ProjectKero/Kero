@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80070E44
-#define _GAME_FN_80070E44
+#ifndef _GAME_SPAWNRESULTSPODIUMACTOR
+#define _GAME_SPAWNRESULTSPODIUMACTOR
 
 #include <dolphin/types.h>
 

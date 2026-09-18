@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80074144
-#define _GAME_FN_80074144
+#ifndef _GAME_APPENDS32RINGBUFFERENTRY
+#define _GAME_APPENDS32RINGBUFFERENTRY
 
 #include <dolphin/types.h>
 

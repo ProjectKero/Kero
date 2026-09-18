@@ -1,5 +1,5 @@
-#ifndef GAME_FN_800B1C58
-#define GAME_FN_800B1C58
+#ifndef GAME_POOLNODERELEASEHOOK
+#define GAME_POOLNODERELEASEHOOK
 
 #include <dolphin/types.h>
 

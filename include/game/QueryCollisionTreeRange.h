@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800B7810
-#define _GAME_FN_800B7810
+#ifndef _GAME_QUERYCOLLISIONTREERANGE
+#define _GAME_QUERYCOLLISIONTREERANGE
 
 #include <dolphin/types.h>
 

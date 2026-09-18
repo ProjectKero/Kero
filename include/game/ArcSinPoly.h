@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_801405CC
-#define _GAME_FN_801405CC
+#ifndef _GAME_ARCSINPOLY
+#define _GAME_ARCSINPOLY
 
 #include <dolphin/types.h>
 

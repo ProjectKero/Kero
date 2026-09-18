@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800B4A04
-#define _GAME_FN_800B4A04
+#ifndef _GAME_RESOLVESWEEPVSCAPSULENODE
+#define _GAME_RESOLVESWEEPVSCAPSULENODE
 
 #include <dolphin/types.h>
 

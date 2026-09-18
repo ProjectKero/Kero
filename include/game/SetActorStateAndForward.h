@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80022460
-#define _GAME_FN_80022460
+#ifndef _GAME_SETACTORSTATEANDFORWARD
+#define _GAME_SETACTORSTATEANDFORWARD
 
 #include <dolphin/types.h>
 

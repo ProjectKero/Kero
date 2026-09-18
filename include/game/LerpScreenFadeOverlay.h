@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80140FC4
-#define _GAME_FN_80140FC4
+#ifndef _GAME_LERPSCREENFADEOVERLAY
+#define _GAME_LERPSCREENFADEOVERLAY
 
 #include <dolphin/types.h>
 

@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800CC804
-#define _GAME_FN_800CC804
+#ifndef _GAME_STOPAMBIENTTRACK
+#define _GAME_STOPAMBIENTTRACK
 
 #include <dolphin/types.h>
 

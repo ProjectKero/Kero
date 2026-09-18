@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8001B718
-#define GAME_FN_8001B718
+#ifndef GAME_UPDATEYBLENDMOVEMENTSTATE
+#define GAME_UPDATEYBLENDMOVEMENTSTATE
 
 #include <dolphin/types.h>
 

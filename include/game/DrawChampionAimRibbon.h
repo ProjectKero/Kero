@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8003E8FC
-#define _GAME_FN_8003E8FC
+#ifndef _GAME_DRAWCHAMPIONAIMRIBBON
+#define _GAME_DRAWCHAMPIONAIMRIBBON
 
 #include <dolphin/types.h>
 

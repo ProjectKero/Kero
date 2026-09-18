@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8008AEE4
-#define _GAME_FN_8008AEE4
+#ifndef _GAME_ALLOCANDINITHEAPRECORDBLOCK
+#define _GAME_ALLOCANDINITHEAPRECORDBLOCK
 
 #include <dolphin/types.h>
 

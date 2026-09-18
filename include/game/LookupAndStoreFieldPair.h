@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8007D334
-#define _GAME_FN_8007D334
+#ifndef _GAME_LOOKUPANDSTOREFIELDPAIR
+#define _GAME_LOOKUPANDSTOREFIELDPAIR
 
 #include <dolphin/types.h>
 

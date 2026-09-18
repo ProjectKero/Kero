@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800BAFC4
-#define _GAME_FN_800BAFC4
+#ifndef _GAME_TOGGLERECORDFLAGANDTEARDOWN
+#define _GAME_TOGGLERECORDFLAGANDTEARDOWN
 
 #include <dolphin/types.h>
 

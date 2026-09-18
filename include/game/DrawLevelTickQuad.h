@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80066AFC
-#define _GAME_FN_80066AFC
+#ifndef _GAME_DRAWLEVELTICKQUAD
+#define _GAME_DRAWLEVELTICKQUAD
 
 #include <dolphin/types.h>
 

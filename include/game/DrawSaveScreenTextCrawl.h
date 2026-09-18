@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8009DBB0
-#define _GAME_FN_8009DBB0
+#ifndef _GAME_DRAWSAVESCREENTEXTCRAWL
+#define _GAME_DRAWSAVESCREENTEXTCRAWL
 
 #include <dolphin/types.h>
 

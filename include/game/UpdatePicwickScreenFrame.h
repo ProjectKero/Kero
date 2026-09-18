@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8005B4A8
-#define _GAME_FN_8005B4A8
+#ifndef _GAME_UPDATEPICWICKSCREENFRAME
+#define _GAME_UPDATEPICWICKSCREENFRAME
 
 #include <dolphin/types.h>
 

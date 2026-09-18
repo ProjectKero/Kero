@@ -1,5 +1,5 @@
-#ifndef GAME_FN_800C3E7C
-#define GAME_FN_800C3E7C
+#ifndef GAME_DRAWVSARENAITEMSHOP
+#define GAME_DRAWVSARENAITEMSHOP
 
 #include <dolphin/types.h>
 #include "game/UpdateVsArenaSetupState.h"

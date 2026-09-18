@@ -1,5 +1,5 @@
-#ifndef GAME_FN_801378AC
-#define GAME_FN_801378AC
+#ifndef GAME_COMPUTETEXTLINEWIDTH
+#define GAME_COMPUTETEXTLINEWIDTH
 
 #include <dolphin/types.h>
 

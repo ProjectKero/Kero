@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800AE6E0
-#define _GAME_FN_800AE6E0
+#ifndef _GAME_STARTDVDDRIVESTATUSTHREAD
+#define _GAME_STARTDVDDRIVESTATUSTHREAD
 
 #include <dolphin/types.h>
 

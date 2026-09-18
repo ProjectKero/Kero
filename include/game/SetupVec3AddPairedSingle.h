@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800BDC60
-#define _GAME_FN_800BDC60
+#ifndef _GAME_SETUPVEC3ADDPAIREDSINGLE
+#define _GAME_SETUPVEC3ADDPAIREDSINGLE
 
 #include <dolphin/types.h>
 

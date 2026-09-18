@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8013F764
-#define _GAME_FN_8013F764
+#ifndef _GAME_INITRUMBLECHANNELPATTERN
+#define _GAME_INITRUMBLECHANNELPATTERN
 
 #include <dolphin/types.h>
 

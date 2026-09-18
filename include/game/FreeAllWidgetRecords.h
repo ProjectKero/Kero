@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800BB260
-#define _GAME_FN_800BB260
+#ifndef _GAME_FREEALLWIDGETRECORDS
+#define _GAME_FREEALLWIDGETRECORDS
 
 #include <dolphin/types.h>
 

@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80134AC8
-#define GAME_FN_80134AC8
+#ifndef GAME_WRITES16RECORDFIELDS
+#define GAME_WRITES16RECORDFIELDS
 
 #include <dolphin/types.h>
 

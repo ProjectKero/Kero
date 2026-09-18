@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8012B604
-#define _GAME_FN_8012B604
+#ifndef _GAME_BLENDVERTEXSKINNINGWEIGHTS
+#define _GAME_BLENDVERTEXSKINNINGWEIGHTS
 
 #include <dolphin/types.h>
 #include <dolphin/vec.h>

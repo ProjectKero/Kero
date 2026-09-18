@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800B21B4
-#define _GAME_FN_800B21B4
+#ifndef _GAME_MERGEAABBTREERECURSIVE
+#define _GAME_MERGEAABBTREERECURSIVE
 
 #include <dolphin/types.h>
 

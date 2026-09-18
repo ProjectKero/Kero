@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800A62EC
-#define _GAME_FN_800A62EC
+#ifndef _GAME_GETBOUNDSCHECKEDTABLEENTRY
+#define _GAME_GETBOUNDSCHECKEDTABLEENTRY
 
 #include <dolphin/types.h>
 

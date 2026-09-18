@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800690C0
-#define _GAME_FN_800690C0
+#ifndef _GAME_MAYBETICKFADEOUTCOUNTDOWN
+#define _GAME_MAYBETICKFADEOUTCOUNTDOWN
 
 #include <dolphin/types.h>
 

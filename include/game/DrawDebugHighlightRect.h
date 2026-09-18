@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80007774
-#define _GAME_FN_80007774
+#ifndef _GAME_DRAWDEBUGHIGHLIGHTRECT
+#define _GAME_DRAWDEBUGHIGHLIGHTRECT
 
 #include <dolphin/types.h>
 

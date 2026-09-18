@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80068DA4
-#define _GAME_FN_80068DA4
+#ifndef _GAME_SETFIVEFLOATGLOBALFIELDS
+#define _GAME_SETFIVEFLOATGLOBALFIELDS
 
 #include <dolphin/types.h>
 

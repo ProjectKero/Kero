@@ -1,5 +1,5 @@
-#ifndef GAME_FN_800CAFAC
-#define GAME_FN_800CAFAC
+#ifndef GAME_FINDNEARESTOCTREENODE
+#define GAME_FINDNEARESTOCTREENODE
 
 #include <dolphin/types.h>
 

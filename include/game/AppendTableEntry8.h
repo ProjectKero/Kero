@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8012A508
-#define _GAME_FN_8012A508
+#ifndef _GAME_APPENDTABLEENTRY8
+#define _GAME_APPENDTABLEENTRY8
 
 #include <dolphin/types.h>
 

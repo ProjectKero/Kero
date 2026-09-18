@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800A631C
-#define _GAME_FN_800A631C
+#ifndef _GAME_ALLOCNEXTZEROEDTABLEENTRY
+#define _GAME_ALLOCNEXTZEROEDTABLEENTRY
 
 #include <dolphin/types.h>
 

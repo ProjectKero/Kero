@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8008BA30
-#define _GAME_FN_8008BA30
+#ifndef _GAME_MAYBEUPDATEBOTTLECAPGALLERY
+#define _GAME_MAYBEUPDATEBOTTLECAPGALLERY
 
 #include <dolphin/types.h>
 

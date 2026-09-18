@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8008A758
-#define _GAME_FN_8008A758
+#ifndef _GAME_CALLPERELIGIBLEPLAYERSLOT
+#define _GAME_CALLPERELIGIBLEPLAYERSLOT
 
 #include <dolphin/types.h>
 

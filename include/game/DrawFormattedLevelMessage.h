@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8000D988
-#define _GAME_FN_8000D988
+#ifndef _GAME_DRAWFORMATTEDLEVELMESSAGE
+#define _GAME_DRAWFORMATTEDLEVELMESSAGE
 
 #include <dolphin/types.h>
 

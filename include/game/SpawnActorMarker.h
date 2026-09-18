@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800CC190
-#define _GAME_FN_800CC190
+#ifndef _GAME_SPAWNACTORMARKER
+#define _GAME_SPAWNACTORMARKER
 
 #include <dolphin/types.h>
 

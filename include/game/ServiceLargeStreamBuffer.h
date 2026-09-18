@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8012E88C
-#define _GAME_FN_8012E88C
+#ifndef _GAME_SERVICELARGESTREAMBUFFER
+#define _GAME_SERVICELARGESTREAMBUFFER
 
 #include <dolphin/types.h>
 #include "game/StreamBuffer.h"

@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8000FF20
-#define _GAME_FN_8000FF20
+#ifndef _GAME_UPDATESLOTMODEINTEGRATOR
+#define _GAME_UPDATESLOTMODEINTEGRATOR
 
 #include <dolphin/types.h>
 

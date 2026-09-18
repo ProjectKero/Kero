@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8013F7B8
-#define _GAME_FN_8013F7B8
+#ifndef _GAME_DRIVERUMBLEMOTOR
+#define _GAME_DRIVERUMBLEMOTOR
 
 #include <dolphin/types.h>
 

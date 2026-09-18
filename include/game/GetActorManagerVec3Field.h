@@ -1,5 +1,5 @@
-#ifndef GAME_FN_800ABDD4
-#define GAME_FN_800ABDD4
+#ifndef GAME_GETACTORMANAGERVEC3FIELD
+#define GAME_GETACTORMANAGERVEC3FIELD
 
 #include <dolphin/types.h>
 

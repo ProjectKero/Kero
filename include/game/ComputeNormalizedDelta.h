@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80140D50
-#define _GAME_FN_80140D50
+#ifndef _GAME_COMPUTENORMALIZEDDELTA
+#define _GAME_COMPUTENORMALIZEDDELTA
 
 #include <dolphin/types.h>
 

@@ -1,5 +1,5 @@
-#ifndef GAME_FN_800ABE0C
-#define GAME_FN_800ABE0C
+#ifndef GAME_SCANMAXACTORHEIGHT
+#define GAME_SCANMAXACTORHEIGHT
 
 #include <dolphin/types.h>
 

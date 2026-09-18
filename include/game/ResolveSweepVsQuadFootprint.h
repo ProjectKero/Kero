@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800B4D38
-#define _GAME_FN_800B4D38
+#ifndef _GAME_RESOLVESWEEPVSQUADFOOTPRINT
+#define _GAME_RESOLVESWEEPVSQUADFOOTPRINT
 
 #include <dolphin/types.h>
 

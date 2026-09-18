@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8012C2B0
-#define _GAME_FN_8012C2B0
+#ifndef _GAME_SWITCHANIMCHANNEL
+#define _GAME_SWITCHANIMCHANNEL
 
 #include <dolphin/types.h>
 

@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8012E70C
-#define _GAME_FN_8012E70C
+#ifndef _GAME_OPENANDREADDVDAUDIOSTREAM
+#define _GAME_OPENANDREADDVDAUDIOSTREAM
 
 #include <dolphin/types.h>
 

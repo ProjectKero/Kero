@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8011B4AC
-#define _GAME_FN_8011B4AC
+#ifndef _GAME_ORBITSINTONOTEBANKTABLE
+#define _GAME_ORBITSINTONOTEBANKTABLE
 
 #include <dolphin/types.h>
 

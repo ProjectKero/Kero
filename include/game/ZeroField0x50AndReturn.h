@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800AE1AC
-#define _GAME_FN_800AE1AC
+#ifndef _GAME_ZEROFIELD0X50ANDRETURN
+#define _GAME_ZEROFIELD0X50ANDRETURN
 
 #include <dolphin/types.h>
 

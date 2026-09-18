@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8012D2B4
-#define _GAME_FN_8012D2B4
+#ifndef _GAME_SETUPACTORFOGCURVEPARAMS
+#define _GAME_SETUPACTORFOGCURVEPARAMS
 
 #include <dolphin/types.h>
 

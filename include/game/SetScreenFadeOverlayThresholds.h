@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_801400A0
-#define _GAME_FN_801400A0
+#ifndef _GAME_SETSCREENFADEOVERLAYTHRESHOLDS
+#define _GAME_SETSCREENFADEOVERLAYTHRESHOLDS
 
 #include <dolphin/types.h>
 #include "game/ScreenFadeOverlay.h"

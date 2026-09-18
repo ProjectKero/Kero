@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8013F718
-#define _GAME_FN_8013F718
+#ifndef _GAME_INITSMOOTHEDRUMBLEVALUE
+#define _GAME_INITSMOOTHEDRUMBLEVALUE
 
 #include <dolphin/types.h>
 

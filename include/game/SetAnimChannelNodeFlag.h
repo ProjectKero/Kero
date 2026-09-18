@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8012C390
-#define _GAME_FN_8012C390
+#ifndef _GAME_SETANIMCHANNELNODEFLAG
+#define _GAME_SETANIMCHANNELNODEFLAG
 
 #include <dolphin/types.h>
 

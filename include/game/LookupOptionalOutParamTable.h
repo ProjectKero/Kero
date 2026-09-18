@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8011ECD4
-#define _GAME_FN_8011ECD4
+#ifndef _GAME_LOOKUPOPTIONALOUTPARAMTABLE
+#define _GAME_LOOKUPOPTIONALOUTPARAMTABLE
 
 #include <dolphin/types.h>
 

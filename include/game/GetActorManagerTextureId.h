@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8005A3B0
-#define _GAME_FN_8005A3B0
+#ifndef _GAME_GETACTORMANAGERTEXTUREID
+#define _GAME_GETACTORMANAGERTEXTUREID
 
 #include <dolphin/types.h>
 

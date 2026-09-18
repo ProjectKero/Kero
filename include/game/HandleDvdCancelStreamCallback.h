@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800CDD08
-#define _GAME_FN_800CDD08
+#ifndef _GAME_HANDLEDVDCANCELSTREAMCALLBACK
+#define _GAME_HANDLEDVDCANCELSTREAMCALLBACK
 
 #include <dolphin/types.h>
 #include <dolphin/dvd.h>

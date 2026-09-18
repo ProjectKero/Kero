@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80112898
-#define GAME_FN_80112898
+#ifndef GAME_MAYBEDETACHSLOTRECORD
+#define GAME_MAYBEDETACHSLOTRECORD
 
 #include <dolphin/types.h>
 

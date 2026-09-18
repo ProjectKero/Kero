@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800BC10C
-#define _GAME_FN_800BC10C
+#ifndef _GAME_ACCESSBITFIELDFLAGRECORD
+#define _GAME_ACCESSBITFIELDFLAGRECORD
 
 #include <dolphin/types.h>
 

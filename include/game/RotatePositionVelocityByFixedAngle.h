@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800583DC
-#define _GAME_FN_800583DC
+#ifndef _GAME_ROTATEPOSITIONVELOCITYBYFIXEDANGLE
+#define _GAME_ROTATEPOSITIONVELOCITYBYFIXEDANGLE
 
 s32 RotatePositionVelocityByFixedAngle(void *a, void *b);
 

@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800A636C
-#define _GAME_FN_800A636C
+#ifndef _GAME_ZEROSUBOBJECTFIELD4
+#define _GAME_ZEROSUBOBJECTFIELD4
 
 #include <dolphin/types.h>
 

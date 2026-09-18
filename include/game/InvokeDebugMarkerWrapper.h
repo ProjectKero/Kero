@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80119B10
-#define _GAME_FN_80119B10
+#ifndef _GAME_INVOKEDEBUGMARKERWRAPPER
+#define _GAME_INVOKEDEBUGMARKERWRAPPER
 
 #include <dolphin/types.h>
 

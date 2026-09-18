@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8006FF98
-#define _GAME_FN_8006FF98
+#ifndef _GAME_SHIFTANDSTOREHISTORYBYTE
+#define _GAME_SHIFTANDSTOREHISTORYBYTE
 
 #include <dolphin/types.h>
 

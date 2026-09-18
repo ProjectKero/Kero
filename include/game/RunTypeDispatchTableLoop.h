@@ -1,5 +1,5 @@
-#ifndef GAME_FN_800BDCAC
-#define GAME_FN_800BDCAC
+#ifndef GAME_RUNTYPEDISPATCHTABLELOOP
+#define GAME_RUNTYPEDISPATCHTABLELOOP
 
 #include <dolphin/types.h>
 

@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8000DA6C
-#define _GAME_FN_8000DA6C
+#ifndef _GAME_DRAWINDEXEDLEVELBOX
+#define _GAME_DRAWINDEXEDLEVELBOX
 
 #include <dolphin/types.h>
 

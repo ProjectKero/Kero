@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8007D718
-#define _GAME_FN_8007D718
+#ifndef _GAME_MAYBEDRAWVSSETUPWIZARD
+#define _GAME_MAYBEDRAWVSSETUPWIZARD
 
 #include <dolphin/types.h>
 

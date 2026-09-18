@@ -1,5 +1,5 @@
-#ifndef GAME_THUNK_8002D730
-#define GAME_THUNK_8002D730
+#ifndef GAME_FORWARDTOFN8007D69C
+#define GAME_FORWARDTOFN8007D69C
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

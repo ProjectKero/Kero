@@ -1,5 +1,5 @@
-#ifndef GAME_THUNK_8002770C
-#define GAME_THUNK_8002770C
+#ifndef GAME_FORWARDVOIDCALLTORECORDPLAYERTURN
+#define GAME_FORWARDVOIDCALLTORECORDPLAYERTURN
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

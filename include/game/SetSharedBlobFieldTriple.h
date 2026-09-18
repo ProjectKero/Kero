@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800830A8
-#define _GAME_FN_800830A8
+#ifndef _GAME_SETSHAREDBLOBFIELDTRIPLE
+#define _GAME_SETSHAREDBLOBFIELDTRIPLE
 
 #include <dolphin/types.h>
 

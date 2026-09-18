@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800BD990
-#define _GAME_FN_800BD990
+#ifndef _GAME_SETUPAIMTRAILMARKER
+#define _GAME_SETUPAIMTRAILMARKER
 
 #include <dolphin/types.h>
 

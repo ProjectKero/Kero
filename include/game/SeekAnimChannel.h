@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8012C180
-#define GAME_FN_8012C180
+#ifndef GAME_SEEKANIMCHANNEL
+#define GAME_SEEKANIMCHANNEL
 
 #include <dolphin/types.h>
 

@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800C5A74
-#define _GAME_FN_800C5A74
+#ifndef _GAME_FADEUPPICWICKOVERLAY
+#define _GAME_FADEUPPICWICKOVERLAY
 
 #include <dolphin/types.h>
 

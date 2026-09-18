@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800238CC
-#define _GAME_FN_800238CC
+#ifndef _GAME_SETGAMELANGUAGE
+#define _GAME_SETGAMELANGUAGE
 
 #include <dolphin/types.h>
 

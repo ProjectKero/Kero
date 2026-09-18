@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800A1E9C
-#define _GAME_FN_800A1E9C
+#ifndef _GAME_ISSCALERECORDFINISHED
+#define _GAME_ISSCALERECORDFINISHED
 
 #include <dolphin/types.h>
 #include "game/ScaleRecord.h"
