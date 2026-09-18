@@ -8,7 +8,7 @@ extern void *fn_8012D560(void *messageTexCacheBase, void *texSetupCtx);
 /**
  * @note Address: 0x8013A4D4
  * @note Size: 0xE4
- * @note Match: 92%
+ * @note Match: 97.81%
  *
  * First-time decompile of a previously fully-unclaimed gap - one of 2
  * `TrackedObj` setup functions (game/TrackedObj.h; see
@@ -30,18 +30,27 @@ extern void *fn_8012D560(void *messageTexCacheBase, void *texSetupCtx);
  * Finishes by setting `a->unk24` to 1 and OR-ing bit `c` into
  * `a->unk50` (a per-slot "in use" bitmask).
  *
- * NonMatching, 16 real word diffs - every structural element (branch
- * targets, the scratch-record field offsets, the GetMessageTexCacheSlot
- * double-indirection) is confirmed byte-for-byte correct; the residual
- * is confined to the final 2 statements, where retail materializes the
- * literal `1` into 2 separate registers (one reused for both the shift
- * and the `unk24` store, the other seemingly dead) - a -O4 artifact not
- * yet reproduced by hand. Not chased further this pass; a decomp-permuter
- * run on just this tail may find it.
+ * NonMatching, 12 real word diffs, all confined to the final 2
+ * statements - every earlier structural element (branch targets, the
+ * scratch-record field offsets/ordering, the GetMessageTexCacheSlot
+ * double-indirection) is confirmed byte-for-byte correct. Retail
+ * materializes the literal `1` into 2 separate registers (one reused
+ * for both the shift and the `unk24` store, the other seemingly dead)
+ * and computes `unk50 |= 1 << c` before storing `unk24 = 1` - a
+ * decomp-permuter run (~90k genetic iterations across 3 rounds) closed
+ * an earlier 5-word residual in the scratch-record construction (a
+ * real register-reuse ordering issue, now fixed) and confirmed the
+ * statement order above, but did not find any valid variant
+ * reproducing retail's extra dead register load; several hand-written
+ * variants (a second named local for the literal, an explicitly
+ * unused local) didn't reproduce it either. Likely a genuine -O4
+ * scheduling artifact not reachable via source-level permutation.
  */
 void fn_8013A4D4(TrackedObj *a, s32 b, s32 c, u16 d) {
+    u8 *rec31;
     s32 *slot;
     s32 val;
+    s16 flags2;
 
     if (c == 5) {
         slot = &a->unk68;
@@ -57,14 +66,16 @@ void fn_8013A4D4(TrackedObj *a, s32 b, s32 c, u16 d) {
         memset(rec, 0, 0x48);
         *(s32 *) (rec + 0) = -1;
         flags = *(u16 *) (rec + 0x1C);
-        *(u16 *) (rec + 0x1C) = flags | 0x14a;
+        flags2 = flags | 0x14a;
+        *(u16 *) (rec + 0x1C) = flags2;
         *(u8 *) (rec + 0x1E) = 1;
         *(u16 *) (rec + 0x28) = d;
         *(u8 *) (rec + 0x2E) = 0;
+        rec31 = (u8 *) (rec + 0x31);
         *(u8 *) (rec + 0x2D) = 0;
         *(u8 *) (rec + 0x30) = 1;
         *(u8 *) (rec + 0x2F) = 1;
-        *(u8 *) (rec + 0x31) = 0;
+        *rec31 = 0;
 
         *slot = (s32) fn_8012D560((void *) b, rec);
     } else {
@@ -73,6 +84,6 @@ void fn_8013A4D4(TrackedObj *a, s32 b, s32 c, u16 d) {
         *(u16 *) (inner + 8) = d;
     }
 
-    a->unk24 = 1;
     a->unk50 |= 1 << c;
+    a->unk24 = 1;
 }
