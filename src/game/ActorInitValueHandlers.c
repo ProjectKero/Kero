@@ -179,12 +179,12 @@
 #include "game/OpTransformActorExtraDataVec3Pair.h"
 #include "game/OpTrySpendClampedCounterField0x13D8.h"
 #include "game/Thunk_8002770C.h"
-#include "game/Thunk_80029FD4.h"
-#include "game/Thunk_8002D420.h"
-#include "game/Thunk_8002D9B4.h"
-#include "game/Thunk_8002DC04.h"
-#include "game/Thunk_8002E28C.h"
-#include "game/Thunk_8002E5C8.h"
+#include "game/ForwardOwnerPtrToFn80134AE8.h"
+#include "game/ForwardVoidCallToFn800869F8.h"
+#include "game/ForwardVoidCallToResetTimedEventLog.h"
+#include "game/ForwardVoidCallToResetSpawnParamRecordCluster.h"
+#include "game/ForwardVoidCallToFn80060EFC.h"
+#include "game/ForwardVoidCallToFn8005ADB8.h"
 #include "game/OpSetScreenFadeOverlayRects.h"
 #include "game/Nop_8013615C.h"
 #include "game/OpDispatchLevelDataField.h"
@@ -535,9 +535,9 @@
 #include "game/AlsoForwardToMaybeSetDebugFlagByte0x4.h"
 #include "game/Thunk_8002AD0C.h"
 #include "game/ForwardVoidCallToFn800CD028.h"
-#include "game/Thunk_8002D68C.h"
-#include "game/Thunk_8002D6E0.h"
-#include "game/Thunk_8002D730.h"
+#include "game/ForwardToFn8007D358.h"
+#include "game/ForwardToNop8007D640.h"
+#include "game/ForwardToFn8007D69C.h"
 
 
 void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
@@ -550,7 +550,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpClearBitFlagInRecordArray1, /* 6 */
     OpSetActorFlagsAndField0x18, /* 7 */
     OpSetScreenFadeOverlayRects, /* 8 */
-    Thunk_80029FD4, /* 9 */
+    ForwardOwnerPtrToFn80134AE8, /* 9 */
     OpForwardOwnerFieldConditionalCall1, /* 10 */
     OpForwardSetActorFlag0x40Field0x16, /* 11 */
     OpForwardClearActorFlag0xC0Field0x16, /* 12 */
@@ -738,7 +738,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardSpawnParams6, /* 194 */
     OpForwardSpawnParams7, /* 195 */
     OpForwardVec3AndOneValue1, /* 196 */
-    Thunk_8002D420, /* 197 */
+    ForwardVoidCallToFn800869F8, /* 197 */
     OpFindNthActorByTypeField0x16, /* 198 */
     OpForwardOneValue2, /* 199 */
     OpForwardOneValue1, /* 200 */
@@ -787,7 +787,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardSpawnEffectParams, /* 243 */
     OpForwardTwoValues16, /* 244 */
     OpForwardIntFloatPair1, /* 245 */
-    Thunk_8002E5C8, /* 246 */
+    ForwardVoidCallToFn8005ADB8, /* 246 */
     MaybeForwardTableLookupScaledFloat8, /* 247 */
     MaybeForwardTableLookupScaledFloat7, /* 248 */
     OpForwardTableLookupWithResult1, /* 249 */
@@ -798,7 +798,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     RequestPicwickTransition, /* 254 */
     OpQueueActorSpawnB, /* 255 */
     OpSetActorExtraDataField0x1CPacked, /* 256 */
-    Thunk_8002E28C, /* 257 */
+    ForwardVoidCallToFn80060EFC, /* 257 */
     MaybeForwardTableLookupScaledFloat4, /* 258 */
     MaybeForwardTableLookupScaledFloat3, /* 259 */
     MaybeForwardTableLookupScaledFloat2, /* 260 */
@@ -865,7 +865,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     RequestGashaponTransition, /* 321 */
     OpForwardActorSoundEventFromSlot, /* 322 */
     OpForwardTwoValuesSwitch1, /* 323 */
-    Thunk_8002DC04, /* 324 */
+    ForwardVoidCallToResetSpawnParamRecordCluster, /* 324 */
     OpForwardLookupToSetCurrentActorContext, /* 325 */
     OpDispatchActorExtraDataField0x1C, /* 326 */
     OpForwardSlotGroundPosition, /* 327 */
@@ -877,7 +877,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardArraySlotField0x94, /* 333 */
     OpIncrementSoundCategoryCounter, /* 334 */
     OpForwardSixLookups1, /* 335 */
-    Thunk_8002D9B4, /* 336 */
+    ForwardVoidCallToResetTimedEventLog, /* 336 */
     OpForwardTwoLookupsScaledFloat1, /* 337 */
     OpForwardTwoLookupsScaledFloat2, /* 338 */
     OpForwardTwoValuesAndArrayPtr, /* 339 */
@@ -887,13 +887,13 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardTwoValues23, /* 343 */
     RequestScorecardTransition, /* 344 */
     OpRequestScorecardTransition, /* 345 */
-    Thunk_8002D730, /* 346 */
+    ForwardToFn8007D69C, /* 346 */
     OpForwardThreeValues2, /* 347 */
-    Thunk_8002D6E0, /* 348 */
+    ForwardToNop8007D640, /* 348 */
     OpForwardValueToDestField0x10_12, /* 349 */
     OpForwardValueToDestField0x10_13, /* 350 */
     OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter, /* 351 */
-    Thunk_8002D68C, /* 352 */
+    ForwardToFn8007D358, /* 352 */
     OpForwardTableLookupByCode, /* 353 */
     OpForwardTwoValues24, /* 354 */
     OpForwardTwoValues25, /* 355 */

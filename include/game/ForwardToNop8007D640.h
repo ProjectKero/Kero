@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void Thunk_8002D6E0(ActorEventRecord *record, void *stack);
+void ForwardToNop8007D640(ActorEventRecord *record, void *stack);
 
 #endif

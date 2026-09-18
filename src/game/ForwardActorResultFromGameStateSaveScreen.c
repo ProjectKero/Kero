@@ -19,7 +19,7 @@ extern s32 MaybeTestFlagBit1(u32 value);
  * GAME_STATE_SAVE_SCREEN. Tail-forwards MaybeTestFlagBit1's return
  * value, passing the s32 word at `lbl_8029C168+0x1C`.
  */
-s32 Thunk_8009DB04(void) {
+s32 ForwardToMaybeTestFlagBit1ForGameStateSaveScreen(void) {
     extern void *lbl_8029C168;
     return MaybeTestFlagBit1(*(u32 *) ((u8 *) lbl_8029C168 + 0x1C));
 }
@@ -38,7 +38,7 @@ s32 Thunk_8009DB04(void) {
  * SetSoundSourceField0x26, and this one reads its float params from
  * kSaveScreenSoundField8Default..kSaveScreenSoundField18Default instead of kConfigureSoundField8Default..kConfigureSoundField18Default).
  * The handle here is `base+0x1C` where `base` (= lbl_8029C168, cached
- * once into a local, matching retail) is the SAME global Thunk_8009DB04
+ * once into a local, matching retail) is the SAME global ForwardToMaybeTestFlagBit1ForGameStateSaveScreen
  * above reads (also at +0x1C) to test a flag bit, and the same global
  * OpSetActorResultFromGameStateThunk
  * (game/SetActorResultFromGameStateThunk.c) associates with

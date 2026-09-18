@@ -650,13 +650,13 @@ game/SetGameContextByte0x38D.c:
 game/ActorEventHandlerCluster_8002D488.c:
 	.text       start:0x8002D488 end:0x8002D9B4
 
-game/ForwardVoidCallToFn800776AC.c:
+game/ForwardVoidCallToResetTimedEventLog.c:
 	.text       start:0x8002D9B4 end:0x8002D9D4
 
 game/ActorEventHandlerCluster_8002D9D4.c:
 	.text       start:0x8002D9D4 end:0x8002DC04
 
-game/ForwardVoidCallToFn8007487C.c:
+game/ForwardVoidCallToResetSpawnParamRecordCluster.c:
 	.text       start:0x8002DC04 end:0x8002DC24
 
 game/ActorEventHandlerCluster_8002DC24.c:

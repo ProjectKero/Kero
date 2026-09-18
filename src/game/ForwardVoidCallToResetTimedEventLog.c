@@ -14,6 +14,6 @@
  * void(void) forwarder to still-undecompiled ResetTimedEventLog - both
  * dispatcher args are dead.
  */
-void Thunk_8002D9B4(ActorEventRecord *record, void *stack) {
+void ForwardVoidCallToResetTimedEventLog(ActorEventRecord *record, void *stack) {
     ResetTimedEventLog();
 }

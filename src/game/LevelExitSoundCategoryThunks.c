@@ -40,7 +40,7 @@ s32 ForwardToInvokeSoundFnWithCriticalSection(s32 arg0, s32 arg1, s32 arg2) {
  * Forwards to MaybeSafeCallFn80108FFC with a hardcoded category id of
  * 0x5D.
  */
-s32 Thunk_800CD3F8(s32 arg0, u8 arg1) {
+s32 ForwardToMaybeSafeCallFn80108FFCCategory0x5D(s32 arg0, u8 arg1) {
     return MaybeSafeCallFn80108FFC(arg0, 0x5D, arg1);
 }
 
@@ -52,7 +52,7 @@ s32 Thunk_800CD3F8(s32 arg0, u8 arg1) {
  * Forwards to MaybeSafeCallFn80108FFC with a hardcoded category id of
  * 0x5B.
  */
-s32 Thunk_800CD424(s32 arg0, u8 arg1) {
+s32 ForwardToMaybeSafeCallFn80108FFCCategory0x5B(s32 arg0, u8 arg1) {
     return MaybeSafeCallFn80108FFC(arg0, 0x5B, arg1);
 }
 
@@ -64,7 +64,7 @@ s32 Thunk_800CD424(s32 arg0, u8 arg1) {
  * Forwards to MaybeSafeCallFn801090E0 with a hardcoded category id of
  * 0x1 and a 16-bit masked 2nd argument.
  */
-s32 Thunk_800CD450(s32 arg0, u16 arg1) {
+s32 ForwardToMaybeSafeCallFn801090E0Category0x1(s32 arg0, u16 arg1) {
     return MaybeSafeCallFn801090E0(arg0, 0x1, arg1);
 }
 
@@ -76,7 +76,7 @@ s32 Thunk_800CD450(s32 arg0, u16 arg1) {
  * Forwards to MaybeSafeCallFn801090E0 with a hardcoded category id of
  * 0x80 and a 16-bit masked 2nd argument.
  */
-s32 Thunk_800CD47C(s32 arg0, u16 arg1) {
+s32 ForwardToMaybeSafeCallFn801090E0Category0x80(s32 arg0, u16 arg1) {
     return MaybeSafeCallFn801090E0(arg0, 0x80, arg1);
 }
 
@@ -88,7 +88,7 @@ s32 Thunk_800CD47C(s32 arg0, u16 arg1) {
  * Forwards to MaybeSafeCallFn80108FFC with a hardcoded category id of
  * 0x83 and an 8-bit masked 2nd argument.
  */
-s32 Thunk_800CD4A8(s32 arg0, u8 arg1) {
+s32 ForwardToMaybeSafeCallFn80108FFCCategory0x83(s32 arg0, u8 arg1) {
     return MaybeSafeCallFn80108FFC(arg0, 0x83, arg1);
 }
 
@@ -100,7 +100,7 @@ s32 Thunk_800CD4A8(s32 arg0, u8 arg1) {
  * Forwards to MaybeSafeCallFn80108FFC with a hardcoded category id of
  * 0xA and an 8-bit masked 2nd argument.
  */
-s32 Thunk_800CD4D4(s32 arg0, u8 arg1) {
+s32 ForwardToMaybeSafeCallFn80108FFCCategory0xA(s32 arg0, u8 arg1) {
     return MaybeSafeCallFn80108FFC(arg0, 0xA, arg1);
 }
 
@@ -112,6 +112,6 @@ s32 Thunk_800CD4D4(s32 arg0, u8 arg1) {
  * Forwards to MaybeSafeCallFn80108FFC with a hardcoded category id of
  * 0x7 and an 8-bit masked 2nd argument.
  */
-s32 Thunk_800CD500(s32 arg0, u8 arg1) {
+s32 ForwardToMaybeSafeCallFn80108FFCCategory0x7(s32 arg0, u8 arg1) {
     return MaybeSafeCallFn80108FFC(arg0, 0x7, arg1);
 }

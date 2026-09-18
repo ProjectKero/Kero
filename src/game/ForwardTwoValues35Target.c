@@ -11,6 +11,6 @@
  * forwards both incoming argSlot values unchanged into
  * MaybeSetMusicStreamVolumeRamp (targetVolume, durationMs).
  */
-void Thunk_800CBC24(s32 a, s32 b) {
+void ForwardToMaybeSetMusicStreamVolumeRamp(s32 a, s32 b) {
     MaybeSetMusicStreamVolumeRamp(a, b);
 }

@@ -12,6 +12,6 @@
  * record->ownerPtr (+0x28) and a literal 0 to fn_80134AE8 - `stack` is
  * dead.
  */
-void Thunk_80029FD4(ActorEventRecord *record, void *stack) {
+void ForwardOwnerPtrToFn80134AE8(ActorEventRecord *record, void *stack) {
     fn_80134AE8(record->ownerPtr, 0);
 }

@@ -57,9 +57,9 @@ extern s32 GetActorSubStateFlagByte(void *ctx);
 #include "game/OpForwardValueToDestField0x10_14.h"
 #include "game/OpForwardValueToDestField0x10_4.h"
 #include "game/OpForwardValueToDestField0x10_5.h"
-#include "game/Thunk_8002D68C.h"
-#include "game/Thunk_8002D6E0.h"
-#include "game/Thunk_8002D730.h"
+#include "game/ForwardToFn8007D358.h"
+#include "game/ForwardToNop8007D640.h"
+#include "game/ForwardToFn8007D69C.h"
 
 extern f32 kOneThirtieth;
 
@@ -254,7 +254,7 @@ void OpForwardTableLookupByCode(ActorEventRecord *dest, void *stackRaw) {
  * Transparent void(void) forwarder to fn_8007D358 (not independently
  * decompiled).
  */
-void Thunk_8002D68C(ActorEventRecord *record, void *stack) {
+void ForwardToFn8007D358(ActorEventRecord *record, void *stack) {
     fn_8007D358();
 }
 
@@ -286,7 +286,7 @@ void OpForwardValueToDestField0x10_12(ActorEventRecord *dest, void *stackRaw) {
  * Transparent void(void) forwarder to the no-op Nop_8007D640
  * (game/Nop_8007D640.c).
  */
-void Thunk_8002D6E0(ActorEventRecord *record, void *stack) {
+void ForwardToNop8007D640(ActorEventRecord *record, void *stack) {
     Nop_8007D640();
 }
 
@@ -311,10 +311,11 @@ void OpForwardThreeValues2(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Transparent void(void) forwarder to fn_8007D69C (not independently
- * decompiled).
+ * Transparent void(void) forwarder to fn_8007D69C (game/fn_8007D69C.c
+ * - clears the first 0x232 bytes of the shared lbl_80263F10 record
+ * array).
  */
-void Thunk_8002D730(ActorEventRecord *record, void *stack) {
+void ForwardToFn8007D69C(ActorEventRecord *record, void *stack) {
     fn_8007D69C();
 }
 

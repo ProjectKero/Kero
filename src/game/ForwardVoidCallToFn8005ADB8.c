@@ -14,6 +14,6 @@
  * void(void) forwarder to still-undecompiled fn_8005ADB8 - both
  * dispatcher args are dead.
  */
-void Thunk_8002E5C8(ActorEventRecord *record, void *stack) {
+void ForwardVoidCallToFn8005ADB8(ActorEventRecord *record, void *stack) {
     fn_8005ADB8();
 }

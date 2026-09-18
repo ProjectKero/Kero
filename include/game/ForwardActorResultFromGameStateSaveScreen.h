@@ -5,6 +5,6 @@
 
 void MaybeInitSaveScreenSoundSource(s32 enable);
 
-s32 Thunk_8009DB04(void);
+s32 ForwardToMaybeTestFlagBit1ForGameStateSaveScreen(void);
 
 #endif

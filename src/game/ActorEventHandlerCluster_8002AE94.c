@@ -37,7 +37,7 @@ extern void Thunk_800CC5BC(s32 a, s32 b);
 extern f32 lbl_8029CFD8;
 extern Vec lbl_80144574;
 extern Vec lbl_80144568;
-/* Thunk_800CB970..800CBA30's real bodies (game/ForwardTwoValuesHandlerCluster_800CB970.c)
+/* ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5D..800CBA30's real bodies (game/ForwardTwoValuesHandlerCluster_800CB970.c)
  * are confirmed True 100% void(void) - each one ignores both incoming
  * argSlot values and tail-calls its own unnamed target with no arguments
  * of its own. This dispatcher's own call sites still set up the 2 real
@@ -45,13 +45,13 @@ extern Vec lbl_80144568;
  * with every other handler in this cluster), so the local 2-arg extern
  * here is the correct match for THIS call site, not the real 0-arg
  * header - matching ForwardToThunk800CD3A8's already-commented case below. */
-extern void Thunk_800CB970(s32 a, s32 b);
-extern void Thunk_800CB990(s32 a, s32 b);
-extern void Thunk_800CB9B0(s32 a, s32 b);
-extern void Thunk_800CB9D0(s32 a, s32 b);
-extern void Thunk_800CB9F0(s32 a, s32 b);
-extern void Thunk_800CBA10(s32 a, s32 b);
-extern void Thunk_800CBA30(s32 a, s32 b);
+extern void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5D(s32 a, s32 b);
+extern void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5B(s32 a, s32 b);
+extern void ForwardZeroArgToMaybeSafeCallFn801090E0Category0x1(s32 a, s32 b);
+extern void ForwardZeroArgToMaybeSafeCallFn801090E0Category0x80(s32 a, s32 b);
+extern void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x83(s32 a, s32 b);
+extern void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0xA(s32 a, s32 b);
+extern void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x7(s32 a, s32 b);
 extern void ForwardToThunk800CD3A8(s32 arg);  /* real body (game/sweep/sweep_800CBD38.c) takes
                            no args - this generic wrapper still forwards a value
                            the same way as its unnamed-target siblings */
@@ -519,7 +519,7 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2(ActorEventRecord *reco
  */
 void OpForwardTwoValues13(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    Thunk_800CB970(stack[-2], stack[-1]);
+    ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5D(stack[-2], stack[-1]);
 }
 
 /**
@@ -537,7 +537,7 @@ void OpForwardTwoValues13(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTwoValues12(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    Thunk_800CB990(stack[-2], stack[-1]);
+    ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5B(stack[-2], stack[-1]);
 }
 
 /**
@@ -555,7 +555,7 @@ void OpForwardTwoValues12(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTwoValues11(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    Thunk_800CB9B0(stack[-2], stack[-1]);
+    ForwardZeroArgToMaybeSafeCallFn801090E0Category0x1(stack[-2], stack[-1]);
 }
 
 /**
@@ -573,7 +573,7 @@ void OpForwardTwoValues11(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTwoValues10(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    Thunk_800CB9D0(stack[-2], stack[-1]);
+    ForwardZeroArgToMaybeSafeCallFn801090E0Category0x80(stack[-2], stack[-1]);
 }
 
 /**
@@ -591,7 +591,7 @@ void OpForwardTwoValues10(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTwoValues9(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    Thunk_800CB9F0(stack[-2], stack[-1]);
+    ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x83(stack[-2], stack[-1]);
 }
 
 /**
@@ -609,7 +609,7 @@ void OpForwardTwoValues9(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTwoValues8(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    Thunk_800CBA10(stack[-2], stack[-1]);
+    ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0xA(stack[-2], stack[-1]);
 }
 
 /**
@@ -627,7 +627,7 @@ void OpForwardTwoValues8(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTwoValues7(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    Thunk_800CBA30(stack[-2], stack[-1]);
+    ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x7(stack[-2], stack[-1]);
 }
 
 /**

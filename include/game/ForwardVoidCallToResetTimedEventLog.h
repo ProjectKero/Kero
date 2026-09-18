@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void Thunk_8002D9B4(ActorEventRecord *record, void *stack);
+void ForwardVoidCallToResetTimedEventLog(ActorEventRecord *record, void *stack);
 
 #endif

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void Thunk_800CBC24(s32 a, s32 b);
+void ForwardToMaybeSetMusicStreamVolumeRamp(s32 a, s32 b);
 
 #endif

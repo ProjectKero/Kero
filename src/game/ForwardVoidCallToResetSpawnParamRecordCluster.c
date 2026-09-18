@@ -11,6 +11,6 @@
  * (.data:0x80166C58, see game/ActorEventRecord.h). Transparent
  * void(void) forwarder to ResetSpawnParamRecordCluster - both dispatcher args are dead.
  */
-void Thunk_8002DC04(ActorEventRecord *record, void *stack) {
+void ForwardVoidCallToResetSpawnParamRecordCluster(ActorEventRecord *record, void *stack) {
     ResetSpawnParamRecordCluster();
 }

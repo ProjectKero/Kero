@@ -9,13 +9,13 @@
  * that real header here, since a visible multi-arg prototype would make
  * this file's own deliberate 0-arg calls a hard compile error; these
  * local 0-arg externs are the correct, intentional exception. */
-extern void Thunk_800CD3F8(void);
-extern void Thunk_800CD424(void);
-extern void Thunk_800CD450(void);
-extern void Thunk_800CD47C(void);
-extern void Thunk_800CD4A8(void);
-extern void Thunk_800CD4D4(void);
-extern void Thunk_800CD500(void);
+extern void ForwardToMaybeSafeCallFn80108FFCCategory0x5D(void);
+extern void ForwardToMaybeSafeCallFn80108FFCCategory0x5B(void);
+extern void ForwardToMaybeSafeCallFn801090E0Category0x1(void);
+extern void ForwardToMaybeSafeCallFn801090E0Category0x80(void);
+extern void ForwardToMaybeSafeCallFn80108FFCCategory0x83(void);
+extern void ForwardToMaybeSafeCallFn80108FFCCategory0xA(void);
+extern void ForwardToMaybeSafeCallFn80108FFCCategory0x7(void);
 
 /**
  * @note Address: 0x800CB970
@@ -23,11 +23,11 @@ extern void Thunk_800CD500(void);
  * @note Match: 100%
  *
  * Target of game/ForwardTwoValues13.c's OpForwardTwoValues13: ignores
- * both incoming argSlot values and tail-calls Thunk_800CD3F8 (not
+ * both incoming argSlot values and tail-calls ForwardToMaybeSafeCallFn80108FFCCategory0x5D (not
  * independently decompiled) with no arguments of its own.
  */
-void Thunk_800CB970(void) {
-    Thunk_800CD3F8();
+void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5D(void) {
+    ForwardToMaybeSafeCallFn80108FFCCategory0x5D();
 }
 
 /**
@@ -36,11 +36,11 @@ void Thunk_800CB970(void) {
  * @note Match: 100%
  *
  * Target of game/ForwardTwoValues12.c's OpForwardTwoValues12: same
- * ignore-args-and-tail-call shape as Thunk_800CB970 above, target
- * Thunk_800CD424.
+ * ignore-args-and-tail-call shape as ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5D above, target
+ * ForwardToMaybeSafeCallFn80108FFCCategory0x5B.
  */
-void Thunk_800CB990(void) {
-    Thunk_800CD424();
+void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5B(void) {
+    ForwardToMaybeSafeCallFn80108FFCCategory0x5B();
 }
 
 /**
@@ -49,10 +49,10 @@ void Thunk_800CB990(void) {
  * @note Match: 100%
  *
  * Target of game/ForwardTwoValues11.c's OpForwardTwoValues11: same
- * shape, target Thunk_800CD450.
+ * shape, target ForwardToMaybeSafeCallFn801090E0Category0x1.
  */
-void Thunk_800CB9B0(void) {
-    Thunk_800CD450();
+void ForwardZeroArgToMaybeSafeCallFn801090E0Category0x1(void) {
+    ForwardToMaybeSafeCallFn801090E0Category0x1();
 }
 
 /**
@@ -61,10 +61,10 @@ void Thunk_800CB9B0(void) {
  * @note Match: 100%
  *
  * Target of game/ForwardTwoValues10.c's OpForwardTwoValues10: same
- * shape, target Thunk_800CD47C.
+ * shape, target ForwardToMaybeSafeCallFn801090E0Category0x80.
  */
-void Thunk_800CB9D0(void) {
-    Thunk_800CD47C();
+void ForwardZeroArgToMaybeSafeCallFn801090E0Category0x80(void) {
+    ForwardToMaybeSafeCallFn801090E0Category0x80();
 }
 
 /**
@@ -73,10 +73,10 @@ void Thunk_800CB9D0(void) {
  * @note Match: 100%
  *
  * Target of game/ForwardTwoValues9.c's OpForwardTwoValues9: same
- * shape, target Thunk_800CD4A8.
+ * shape, target ForwardToMaybeSafeCallFn80108FFCCategory0x83.
  */
-void Thunk_800CB9F0(void) {
-    Thunk_800CD4A8();
+void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x83(void) {
+    ForwardToMaybeSafeCallFn80108FFCCategory0x83();
 }
 
 /**
@@ -85,10 +85,10 @@ void Thunk_800CB9F0(void) {
  * @note Match: 100%
  *
  * Target of game/ForwardTwoValues8.c's OpForwardTwoValues8: same
- * shape, target Thunk_800CD4D4.
+ * shape, target ForwardToMaybeSafeCallFn80108FFCCategory0xA.
  */
-void Thunk_800CBA10(void) {
-    Thunk_800CD4D4();
+void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0xA(void) {
+    ForwardToMaybeSafeCallFn80108FFCCategory0xA();
 }
 
 /**
@@ -97,10 +97,10 @@ void Thunk_800CBA10(void) {
  * @note Match: 100%
  *
  * Target of game/ForwardTwoValues7.c's OpForwardTwoValues7: same
- * shape, target Thunk_800CD500.
+ * shape, target ForwardToMaybeSafeCallFn80108FFCCategory0x7.
  */
-void Thunk_800CBA30(void) {
-    Thunk_800CD500();
+void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x7(void) {
+    ForwardToMaybeSafeCallFn80108FFCCategory0x7();
 }
 
 /**

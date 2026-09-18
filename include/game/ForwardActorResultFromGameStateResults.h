@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 Thunk_8006F76C(void);
+s32 ForwardToMaybeTestFlagBit1ForGameStateResults(void);
 
 #endif

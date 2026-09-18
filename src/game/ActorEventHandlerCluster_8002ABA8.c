@@ -34,5 +34,5 @@ void OpForwardActorInitValue7(ActorEventRecord *unused, void *ctx) {
  */
 void OpForwardTwoValues35(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    Thunk_800CBC24(stack[-2], stack[-1]);
+    ForwardToMaybeSetMusicStreamVolumeRamp(stack[-2], stack[-1]);
 }

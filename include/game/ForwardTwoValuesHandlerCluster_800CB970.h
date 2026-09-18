@@ -3,12 +3,12 @@
 
 #include <dolphin/types.h>
 
-void Thunk_800CB970(void);
-void Thunk_800CB990(void);
-void Thunk_800CB9B0(void);
-void Thunk_800CB9D0(void);
-void Thunk_800CB9F0(void);
-void Thunk_800CBA10(void);
-void Thunk_800CBA30(void);
+void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5D(void);
+void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5B(void);
+void ForwardZeroArgToMaybeSafeCallFn801090E0Category0x1(void);
+void ForwardZeroArgToMaybeSafeCallFn801090E0Category0x80(void);
+void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x83(void);
+void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0xA(void);
+void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x7(void);
 
 #endif

@@ -17,8 +17,8 @@
  * raw address in its own name rather than guessing a domain-specific
  * "...Safe" name - same convention game/ForwardToMaybeSafeCallFn80109248.c
  * already uses for its own address-named target below. Confirmed callers
- * (all true 100%): game/LevelExitSoundCategoryThunks.c's Thunk_800CD3F8,
- * Thunk_800CD424, Thunk_800CD4A8, Thunk_800CD4D4, and Thunk_800CD500 -
+ * (all true 100%): game/LevelExitSoundCategoryThunks.c's ForwardToMaybeSafeCallFn80108FFCCategory0x5D,
+ * ForwardToMaybeSafeCallFn80108FFCCategory0x5B, ForwardToMaybeSafeCallFn80108FFCCategory0x83, ForwardToMaybeSafeCallFn80108FFCCategory0xA, and ForwardToMaybeSafeCallFn80108FFCCategory0x7 -
  * each forwards a different hardcoded category id (0x5D/0x5B/0x83/0xA/0x7)
  * as arg1, itself right next to the already-landed
  * game/ForwardToMaybeSafeCallFn80109248.c's ForwardToMaybeSafeCallFn80109248 - i.e. part of the
@@ -42,8 +42,8 @@ s32 MaybeSafeCallFn80108FFC(s32 arg0, s32 arg1, s32 arg2) {
  *
  * Sibling of MaybeSafeCallFn80108FFC above - identical shape, wraps
  * `fn_801090E0` (also still undecompiled/unnamed) instead. Confirmed
- * callers: game/LevelExitSoundCategoryThunks.c's Thunk_800CD450 and
- * Thunk_800CD47C (hardcoded category ids 0x1 and 0x80, both with a
+ * callers: game/LevelExitSoundCategoryThunks.c's ForwardToMaybeSafeCallFn801090E0Category0x1 and
+ * ForwardToMaybeSafeCallFn801090E0Category0x80 (hardcoded category ids 0x1 and 0x80, both with a
  * 16-bit rather than 8-bit masked 2nd argument).
  */
 s32 MaybeSafeCallFn801090E0(s32 arg0, s32 arg1, s32 arg2) {

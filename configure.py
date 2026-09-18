@@ -1303,8 +1303,8 @@ config.libs = [
         "objects": [
             Object(Matching, "game/ForwardVoidCallToFn800869F8.c"),
             Object(Matching, "game/SetGameContextByte0x38D.c"),
-            Object(Matching, "game/ForwardVoidCallToFn800776AC.c"),
-            Object(Matching, "game/ForwardVoidCallToFn8007487C.c"),
+            Object(Matching, "game/ForwardVoidCallToResetTimedEventLog.c"),
+            Object(Matching, "game/ForwardVoidCallToResetSpawnParamRecordCluster.c"),
             Object(NonMatching, "game/ActorEventHandlerCluster_8002DC24.c"),  # 17 functions merged from address-contiguous files (0x8002dc24-0x8002e28c, g_actorEventOpcodeTable members). NonMatching: 10 of 17 carry real register/list-scheduling ties (not missing logic - a stale "scaffolding stub" label on 6 of these was corrected 2026-09-05, all have real decompiled bodies forwarding to fn_800748F0/fn_800675CC/fn_80068DA4/fn_80068DC0/fn_80060B64/fn_80060BEC). OpForwardTableLookupScaledFloat1 and its 3 byte-identical-shape siblings (2/3/4): a pure list-scheduling tie (array-base/scale-constant load timing). See file's own comments for per-function detail.
             Object(Matching, "game/ForwardVoidCallToFn80060EFC.c"),
             Object(Matching, "game/ForwardVoidCallToFn8005ADB8.c"),

@@ -63,8 +63,8 @@ void OpReadTableField(ActorEventRecord *record, void *stack) {
  *
  * Real logic 100% confirmed via ground-truth disasm. Only uses `dest`
  * (writes its own `result` field), never touches `stack`. Dispatches on
- * the current g_gameStateIndex: state 7 stores Thunk_8006F76C()'s
- * return value into `dest->result`, state 10 stores Thunk_8009DB04()'s
+ * the current g_gameStateIndex: state 7 stores ForwardToMaybeTestFlagBit1ForGameStateResults()'s
+ * return value into `dest->result`, state 10 stores ForwardToMaybeTestFlagBit1ForGameStateSaveScreen()'s
  * instead; any other state leaves `dest->result` untouched. Both
  * thunks are now landed (game/ForwardActorResultFromGameStateResults.c,
  * game/ForwardActorResultFromGameStateSaveScreen.c) - each is a genuine
@@ -79,9 +79,9 @@ void OpReadTableField(ActorEventRecord *record, void *stack) {
 void OpSetActorResultFromGameStateThunk(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     if (g_gameStateIndex == GAME_STATE_RESULTS) {
-        dest->result = Thunk_8006F76C();
+        dest->result = ForwardToMaybeTestFlagBit1ForGameStateResults();
     } else if (g_gameStateIndex == GAME_STATE_SAVE_SCREEN) {
-        dest->result = Thunk_8009DB04();
+        dest->result = ForwardToMaybeTestFlagBit1ForGameStateSaveScreen();
     }
 }
 
