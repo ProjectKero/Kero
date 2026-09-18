@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_801134A4.h"
+#include "game/ResetSlotResourceClaimTables.h"
 
 extern u8 lbl_8028BDB0[0x40]; /* real backing storage: game/
                                 * PersistentGameState.c's own
@@ -39,7 +39,7 @@ extern u8 lbl_8028BDF0[0x80]; /* real backing storage: game/
  * this way; not chased via the permuter given how narrow this residual is
  * (a single dead register, no logic difference).
  */
-void fn_801134A4(void) {
+void ResetSlotResourceClaimTables(void) {
     u32 i;
 
     for (i = 0; i < 0x80; i++) {

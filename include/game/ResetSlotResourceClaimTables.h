@@ -1,5 +1,5 @@
-#ifndef GAME_FN_801134A4
-#define GAME_FN_801134A4
+#ifndef GAME_RESETSLOTRESOURCECLAIMTABLES
+#define GAME_RESETSLOTRESOURCECLAIMTABLES
 
 #include <dolphin/types.h>
 
@@ -8,6 +8,6 @@
  * immediately before it, but this function's own body clobbers r3 on its
  * very first instruction - `lis r3, lbl_8028BDF0@ha` - without ever
  * reading the incoming value, confirming genuine 0 real arguments). */
-void fn_801134A4(void);
+void ResetSlotResourceClaimTables(void);
 
 #endif
