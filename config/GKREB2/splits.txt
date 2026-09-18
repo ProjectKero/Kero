@@ -2233,6 +2233,9 @@ game/ToggleRecordFlagAndTeardown.c:
 game/FreeRecordHeapBuffers.c:
 	.text       start:0x800BB074 end:0x800BB0F4
 
+game/fn_800BB594.c:
+	.text       start:0x800BB594 end:0x800BB788
+
 game/ResetResourceRecordManager.c:
 	.text       start:0x800BB788 end:0x800BB8B4
 

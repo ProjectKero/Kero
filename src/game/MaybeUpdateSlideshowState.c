@@ -5,6 +5,8 @@
 #include "game/RenderPipelineState.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/UpdateFadeState.h"
+#include "game/fn_800BB594.h"
+#include "game/UpdateActivePadTriggerPopupRecords.h"
 
 extern void *lbl_8029C108; /* the Slideshow state's own blob - see game/MaybeExitSlideshowState.c's own extern comment */
 extern PadSlot *g_padStatus;
@@ -15,11 +17,11 @@ extern volatile BOOL g_frameUpdateSuspended;
 extern void fn_8013F0F0(u8 *fadeState); /* g_fadeState's own draw function, DrawScreenFadeOverlay's sibling - still not independently decompiled */
 typedef s32 (*SlideshowSubStateFunc)(void *ctx, PadSlot *pad);
 extern SlideshowSubStateFunc lbl_8016D680[6]; /* real sub-state dispatch table, indexed by the state blob's own +0 byte */
-extern void fn_800BB594(void *arg); /* still-undecompiled */
-extern void UpdateActivePadTriggerPopupRecords(void *arg); /* still-undecompiled */
 extern void fn_800BEC88(void *ctx); /* still-undecompiled */
 extern void fn_80081D94(void *ctx); /* still-undecompiled */
 extern void Thunk_800BEC64(void); /* still-undecompiled */
+extern const f32 lbl_8029E4FC; /* 0.033333335f (1/30) - real named pooled constant every use in this function reads from (confirmed via ground-truth disasm/rawdiff - a bare literal here dedupes into an unlinked anonymous MWCC pool label instead) */
+extern const f32 lbl_8029E500; /* 37.699112f - real named pooled constant for the timer wrap threshold, same fix as lbl_8029E4FC above */
 
 /**
  * @note Address: 0x80082AB4
@@ -35,10 +37,16 @@ extern void Thunk_800BEC64(void); /* still-undecompiled */
  * iteration only, and dispatches through a real 6-entry function-pointer
  * table (lbl_8016D680, indexed by the blob's own +0 sub-state byte) -
  * on a real state change, updates +0/+1/+2 (new/old state + a reset
- * byte) and calls fn_800BB594/UpdateActivePadTriggerPopupRecords with a field forwarded from
- * g_padStatus's own struct. Advances the shared g_screenFadeOverlay/
- * g_fadeState fade timers (AdvanceScreenFadeOverlay/
- * MaybeUpdateFadeState, both already-landed) once per iteration.
+ * byte) and calls fn_800BB594/UpdateActivePadTriggerPopupRecords with
+ * `(g_padStatus->trg, lbl_8029E4FC)` - the same real named 1/30 pooled
+ * constant and fixed-dt convention every other real caller of these 2
+ * functions uses (confirmed via ground-truth disasm; this call site
+ * previously had a stale wrong 1-arg prototype passing
+ * `&g_padStatus->trg` instead of its value and dropping `dt` entirely -
+ * fixed now that fn_800BB594's real 2-arg signature is confirmed).
+ * Advances the shared g_screenFadeOverlay/g_fadeState fade timers
+ * (AdvanceScreenFadeOverlay/MaybeUpdateFadeState, both already-landed)
+ * once per iteration - same lbl_8029E4FC constant.
  *
  * After the loop, unless frame updates are globally suspended
  * (g_frameUpdateSuspended): resets text windows/render state, dispatches
@@ -51,19 +59,19 @@ extern void Thunk_800BEC64(void); /* still-undecompiled */
  * and conditionally calls Thunk_800BEC64 via the same +0x18 field.
  *
  * NonMatching: every confirmed-named callee/global/branch matches disasm
- * exactly; fn_800BB594/UpdateActivePadTriggerPopupRecords/fn_800BEC88/fn_80081D94/fn_800BB32C/
- * fn_800BC8B8/Thunk_800BEC64 and the sub-state table's own callee bodies
- * are still opaque externs (same class of gap this project already
- * accepts for adjacent state-machine clusters) - not chased further.
+ * exactly; fn_800BEC88/fn_80081D94/fn_800BB32C/fn_800BC8B8/Thunk_800BEC64
+ * and the sub-state table's own callee bodies are still opaque externs
+ * (same class of gap this project already accepts for adjacent
+ * state-machine clusters) - not chased further.
  */
 void MaybeUpdateSlideshowState(s32 elapsedFrames) {
     void *blob = lbl_8029C108;
     f32 *timer = (f32 *) ((u8 *) blob + 0xc);
     s32 i;
 
-    *timer += (f32) elapsedFrames * 0.033333335f; /* real 1/30-per-frame rate, confirmed via direct DOL float read */
-    if (*timer > 37.699112f) { /* real ~12*pi wrap threshold, confirmed via direct DOL float read */
-        *timer -= 37.699112f;
+    *timer += (f32) elapsedFrames * lbl_8029E4FC; /* real 1/30-per-frame rate, confirmed via direct DOL float read */
+    if (*timer > lbl_8029E500) { /* real ~12*pi wrap threshold, confirmed via direct DOL float read */
+        *timer -= lbl_8029E500;
     }
 
     for (i = 0; i < elapsedFrames; i++) {
@@ -82,14 +90,14 @@ void MaybeUpdateSlideshowState(s32 elapsedFrames) {
             *(u8 *) blob = (u8) newState;
         }
 
-        fn_800BB594((u8 *) g_padStatus + 8);
-        UpdateActivePadTriggerPopupRecords((u8 *) g_padStatus + 8);
+        fn_800BB594((s32) g_padStatus->trg, lbl_8029E4FC);
+        UpdateActivePadTriggerPopupRecords((s32) g_padStatus->trg, lbl_8029E4FC);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
-            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
+            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029E4FC);
         }
         if (g_fadeState.phase != 0) {
-            MaybeUpdateFadeState(&g_fadeState, 0.033333335f);
+            MaybeUpdateFadeState(&g_fadeState, lbl_8029E4FC);
         }
     }
 
