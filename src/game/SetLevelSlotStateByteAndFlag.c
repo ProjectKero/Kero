@@ -16,7 +16,7 @@
  * `+0x7A` to 7 (no NULL check on the level substruct) and sets a
  * different ctx substruct byte, `+0x1D`, likely advancing the same
  * state machine to its next step. Sole caller (game/ActorEventHandlerCluster_8002B608.c's
- * own MaybeForwardOneValue2) discards the return value, byte-for-byte
+ * own OpForwardOneValue2) discards the return value, byte-for-byte
  * identical call shape to OpForwardOneValue1's own call into
  * MaybeCheckAndMarkSlotFlag (2 always-zero unused trailing args).
  *

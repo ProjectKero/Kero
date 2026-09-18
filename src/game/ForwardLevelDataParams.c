@@ -11,7 +11,7 @@
  * @note Size: 0x40
  * @note Match: 100%
  *
- * First of a cohesive trio (see MaybeForwardLevelDataParams2/1 below,
+ * First of a cohesive trio (see OpForwardLevelDataParams2/1 below,
  * retail-contiguous) forwarding argSlots values plus g_levelData into
  * a helper's own request-block-style call: 2-arg variant, forwards
  * g_levelData plus stack[-2]/stack[-1] to fn_8009888C. Reached only
@@ -32,7 +32,7 @@ void OpForwardLevelDataParams3(ActorEventRecord *dest, void *stackRaw) {
  * immediately following it): 0-arg variant, forwards only g_levelData
  * to fn_800988C4.
  */
-void MaybeForwardLevelDataParams2(ActorEventRecord *dest, void *stack) {
+void OpForwardLevelDataParams2(ActorEventRecord *dest, void *stack) {
 
     dest->result = fn_800988C4((s32) g_levelData);
 }
@@ -49,7 +49,7 @@ void MaybeForwardLevelDataParams2(ActorEventRecord *dest, void *stack) {
  * kPi/kHalfCircleDegrees ratio (angle/scale constants used
  * project-wide).
  */
-void MaybeForwardLevelDataParams1(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardLevelDataParams1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     extern const f32 kPi;
     extern const f32 kHalfCircleDegrees;

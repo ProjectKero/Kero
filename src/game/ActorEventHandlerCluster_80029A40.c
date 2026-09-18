@@ -425,7 +425,7 @@ void OpGetMappedPressedButtonValue(ActorEventRecord *record, void *stack) {
  * `stack` use). If dest->flags2 (record's own +0x16 field, see
  * game/ActorEventRecord.h) has bit 0xC0 set, clears it and zeroes
  * dest->ownerPtr's own +0x4D4 field. Sibling of
- * MaybeForwardSetActorFlag0x40Field0x16 below (retail-contiguous,
+ * OpForwardSetActorFlag0x40Field0x16 below (retail-contiguous,
  * immediately following it) - together they look like a paired
  * set/clear toggle on the same owner +0x4D4 state. Graduated out of the
  * sweep pile as one unit.
@@ -447,7 +447,7 @@ void OpForwardClearActorFlag0xC0Field0x16(ActorEventRecord *dest, void *stack) {
  * bit 0x40 of dest->flags2 and stores 1 into dest->ownerPtr's own
  * +0x4D4 field - the same field the sibling clears/zeroes.
  */
-void MaybeForwardSetActorFlag0x40Field0x16(ActorEventRecord *dest, void *stack) {
+void OpForwardSetActorFlag0x40Field0x16(ActorEventRecord *dest, void *stack) {
     dest->flags2 |= 0x40;
     *(s32 *) ((u8 *) dest->ownerPtr + 0x4D4) = 1;
 }

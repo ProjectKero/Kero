@@ -138,7 +138,7 @@ void OpForwardSpawnParamsWithChannels(ActorEventRecord *dest, void *stackRaw) {
  * Forwards to game/SetActorSubStateAnglesAt0x44.c (same shape as
  * game/ForwardIntThreeFloats1.c).
  */
-void MaybeForwardIntThreeFloats2(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardIntThreeFloats2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetActorSubStateAnglesAt0x44((void *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }

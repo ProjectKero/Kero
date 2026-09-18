@@ -347,7 +347,7 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *stack) {
  *
  * Reached only through g_actorEventOpcodeTable, 0-arg (no `stack`
  * use). Forwards StartNewGameSetup's return value into dest->result.
- * Sibling of MaybeForwardStartNewGameSetupWithSeed below
+ * Sibling of OpForwardStartNewGameSetupWithSeed below
  * (retail-contiguous, immediately following it) - together they look
  * like plain vs. seeded-order variants of starting a new game.
  */
@@ -365,7 +365,7 @@ void OpForwardStartNewGameSetup(ActorEventRecord *dest, void *stack) {
  * immediately preceding it): calls SeedNewGameRandomOrder first, then
  * StartNewGameSetup, storing its return value into dest->result.
  */
-void MaybeForwardStartNewGameSetupWithSeed(ActorEventRecord *dest, void *stack) {
+void OpForwardStartNewGameSetupWithSeed(ActorEventRecord *dest, void *stack) {
 
     SeedNewGameRandomOrder();
     dest->result = StartNewGameSetup();

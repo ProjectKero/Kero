@@ -1205,7 +1205,7 @@ void OpForwardGlobalThreeValues1(ActorEventRecord *dest, void *stackRaw) {
  * Forwards to fn_800ABF1C (same shape as
  * game/ForwardGlobalThreeValues1.c).
  */
-void MaybeForwardGlobalThreeValues2(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardGlobalThreeValues2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     fn_800ABF1C(g_actorManager, stack[-3], stack[-2], stack[-1]);
 }

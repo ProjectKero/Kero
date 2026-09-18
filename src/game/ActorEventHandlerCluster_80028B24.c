@@ -117,7 +117,7 @@ void OpQueueActorSpawnA(ActorEventRecord *dest, void *stackRaw) {
  * Identical to OpQueueActorSpawnA immediately above but pushes onto
  * g_actorManager's +0x20 list instead of +0x24.
  */
-void MaybeQueueActorSpawnB(ActorEventRecord *dest, void *stackRaw) {
+void OpQueueActorSpawnB(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     u8 *node = (u8 *) stack[-2];
 

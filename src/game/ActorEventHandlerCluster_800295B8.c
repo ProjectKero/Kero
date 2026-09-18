@@ -36,7 +36,7 @@ typedef struct {
  * Reached only through g_actorEventOpcodeTable. Forwards `stack[-1]`'s
  * own +0x17 byte into dest->result - the same field
  * OpSwapActorField0x17 below (0x800296C8) both reads and
- * writes. Sibling of MaybeForwardActorField0x16 below
+ * writes. Sibling of OpForwardActorField0x16 below
  * (retail-contiguous, immediately following it in this file, offset
  * +0x16 instead).
  */
@@ -57,7 +57,7 @@ void OpForwardActorField0x17(ActorEventRecord *dest, void *stackRaw) {
  * game/ActorEventHandlerCluster_80026E2C.c's
  * OpForwardConditionalExtraDataField0x78.
  */
-void MaybeForwardActorField0x16(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardActorField0x16(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     void *actor = (void *) stack[-1];
     dest->result = *((u8 *) actor + 0x16);
@@ -249,7 +249,7 @@ void OpGetActorExtraDataField(ActorEventRecord *dest, void *stackRaw) {
  * extra-data pointer is NULL. TRUE 100% match, confirmed via
  * ground-truth disasm (build/GKREB2/asm/auto_01_800296E8_text.s).
  */
-void MaybeGetActorExtraDataField2(ActorEventRecord *dest, void *stackRaw) {
+void OpGetActorExtraDataField2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     void *actor = (void *) stack[-1];
     void *extraData = *(void **) ((u8 *) actor + 0x74);

@@ -117,7 +117,7 @@ typedef struct ActorManager {
     void *field0x1C;
     /* +0x20: singly-linked spawn-queue list head ("B") - nodes pushed via
      * `node->4 = head; head = node` after UnlinkPoolNode (see
-     * game/ActorEventHandlerCluster_80028B24.c's MaybeQueueActorSpawnB).
+     * game/ActorEventHandlerCluster_80028B24.c's OpQueueActorSpawnB).
      * DISTINCT from spawnQueueAHead below (same push shape, different
      * offset/queue). Released (fn_800638D4) and zeroed by
      * game/MaybeResetActorManager.c. */

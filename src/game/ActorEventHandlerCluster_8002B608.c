@@ -84,7 +84,7 @@ void OpForwardIntThreeFloats1(ActorEventRecord *dest, void *stackRaw) {
  * the 2 always-zero unused trailing args), forwarding to SetLevelSlotStateByteAndFlag
  * instead.
  */
-void MaybeForwardOneValue2(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardOneValue2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetLevelSlotStateByteAndFlag((void *) stack[-1], 0, 0);
 }
