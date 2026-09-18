@@ -189,7 +189,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
     u8 *obj = (u8 *) arg1;
 
     if (*(u32 *) (obj + 0) & 0x80) {
-        s32 slot = fn_8000716C();
+        s32 slot = (s32) fn_8000716C();
 
         if (slot != 0) {
             fn_800071FC((void *) slot, arg0, arg1);

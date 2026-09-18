@@ -27,7 +27,7 @@ static inline u8 *LoadRingBufferArray(void) {
     return *(u8 **) ((u8 *) g_levelData + 0x7B0);
 }
 
-s32 fn_8000716C(void) {
+u8 *fn_8000716C(void) {
     u8 *result;
     u8 *arr = LoadRingBufferArray();
     result = g_levelData;
@@ -39,7 +39,7 @@ s32 fn_8000716C(void) {
         if (writeIdx != readIdx) {
             result = arr + writeIdx * 0x40;
             *((u8 *) g_levelData + 0x801) = (writeIdx + 1) & 0x3F;
-            return (s32) result;
+            return result;
         }
     }
     return 0;

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_8000716C(void);
+u8 *fn_8000716C(void);
 
 #endif
