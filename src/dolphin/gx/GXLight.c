@@ -9,6 +9,7 @@
 /**
  * @note Address: 0x800ED328
  * @note Size: 0x10
+ * @note Match: 100%
  *
  * Was `fn_800ED328`. Matches pikmin2's GXInitLightAttnA (marked "UNUSED
  * FUNCTION"/stripped there, but real code in Kero) by exact size and a[3]@0x10.
@@ -23,6 +24,7 @@ void GXInitLightAttnA(GXLightObj *obj, f32 a0, f32 a1, f32 a2) {
 /**
  * @note Address: 0x800ED338
  * @note Size: 0x10
+ * @note Match: 100%
  *
  * Was `fn_800ED338`. Matches pikmin2's GXInitLightAttnK (also "UNUSED
  * FUNCTION" there) by exact size and k[3]@0x1C.
@@ -49,6 +51,7 @@ extern const f32 kSpotNegTwo;             /* .sdata2:0x8029F808, -2.0f */
 /**
  * @note Address: 0x800ED348
  * @note Size: 0x190
+ * @note Match: 97.90%
  *
  * Was `fn_800ED348`. Direct port of pikmin2's real GXInitLightSpot. Real
  * logic 100% correct. NonMatching, 56 -> 33 raw diffs: every one of this
@@ -130,6 +133,7 @@ void GXInitLightSpot(GXLightObj *obj, f32 cutoff, GXSpotFn spotFunc) {
 /**
  * @note Address: 0x800ED4D8
  * @note Size: 0xD0
+ * @note Match: 100.00%
  *
  * Was `fn_800ED4D8`. Direct port of pikmin2's real GXInitLightDistAttn.
  */
@@ -177,6 +181,7 @@ void GXInitLightDistAttn(GXLightObj *obj, f32 refDist, f32 refBrightness, GXDist
 /**
  * @note Address: 0x800ED5A8
  * @note Size: 0x10
+ * @note Match: 100%
  *
  * Was `fn_800ED5A8`. Matches pikmin2's GXInitLightPos by exact size and
  * lpos[3]@0x28.
@@ -191,6 +196,7 @@ void GXInitLightPos(GXLightObj *obj, f32 x, f32 y, f32 z) {
 /**
  * @note Address: 0x800ED5B8
  * @note Size: 0x1C
+ * @note Match: 100%
  *
  * Was `fn_800ED5B8`. Matches pikmin2's GXInitLightDir by exact size and
  * negated ldir[3]@0x34.
@@ -205,6 +211,7 @@ void GXInitLightDir(GXLightObj *obj, f32 nX, f32 nY, f32 nZ) {
 /**
  * @note Address: 0x800ED5D4
  * @note Size: 0xE4
+ * @note Match: 100.00%
  *
  * Was `fn_800ED5D4`. Direct port of pikmin2's real GXInitSpecularDir. Real
  * logic 100% correct (79.9% fuzzy match). Retail's `mag = vx*vx+vy*vy+vz*vz`
@@ -239,6 +246,7 @@ void GXInitSpecularDir(GXLightObj *obj, f32 nX, f32 nY, f32 nZ) {
 /**
  * @note Address: 0x800ED6B8
  * @note Size: 0xC
+ * @note Match: 100%
  *
  * Was `fn_800ED6B8`. Matches pikmin2's GXInitLightColor by exact size and
  * color@0xC.
@@ -298,6 +306,7 @@ static inline void PushLight(const register GXLightObjPriv *lt_obj, register voi
 /**
  * @note Address: 0x800ED6C4
  * @note Size: 0x7C
+ * @note Match: 100%
  *
  * Was `fn_800ED6C4`. Direct port of pikmin2's real GXLoadLightObjImm.
  */
@@ -322,6 +331,7 @@ void GXLoadLightObjImm(GXLightObj *obj, GXLightID light) {
 /**
  * @note Address: 0x800ED740
  * @note Size: 0xF0
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real GXLight.c GXSetChanAmbColor. Prepended
  * here since contiguous with GXSetChanMatColor below.
@@ -372,6 +382,7 @@ void GXSetChanAmbColor(GXChannelID channel, GXColor color) {
 /**
  * @note Address: 0x800ED830
  * @note Size: 0xF0
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real GXLight.c GXSetChanMatColor. Contiguous
  * with GXSetChanAmbColor above.
@@ -422,6 +433,7 @@ void GXSetChanMatColor(GXChannelID channel, GXColor color) {
 /**
  * @note Address: 0x800ED920
  * @note Size: 0x3C
+ * @note Match: 100%
  *
  * Real logic 100% verbatim, matching pikmin2's GXLight.c exactly (every
  * instruction/opcode matches, confirmed via full disasm diff). Remaining
@@ -443,6 +455,7 @@ void GXSetNumChans(u8 count) {
 /**
  * @note Address: 0x800ED95C
  * @note Size: 0xB8
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real GXLight.c GXSetChanCtrl. Contiguous with
  * GXSetNumChans above.

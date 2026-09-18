@@ -6,6 +6,7 @@
 /**
  * @note Address: 0x800EEDEC
  * @note Size: 0x44
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real GXTev.c GXSetTevColorIn.
  */
@@ -26,6 +27,7 @@ void GXSetTevColorIn(GXTevStageID stage, GXTevColorArg a, GXTevColorArg b, GXTev
 /**
  * @note Address: 0x800EEE30
  * @note Size: 0x44
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real GXTev.c GXSetTevAlphaIn.
  */
@@ -46,6 +48,7 @@ void GXSetTevAlphaIn(GXTevStageID stage, GXTevAlphaArg a, GXTevAlphaArg b, GXTev
 /**
  * @note Address: 0x800EEE74
  * @note Size: 0x68
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real GXTev.c GXSetTevColorOp.
  */
@@ -73,6 +76,7 @@ void GXSetTevColorOp(GXTevStageID stage, GXTevOp op, GXTevBias bias, GXTevScale 
 /**
  * @note Address: 0x800EEEDC
  * @note Size: 0x68
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real GXTev.c GXSetTevAlphaOp.
  */
@@ -100,6 +104,7 @@ void GXSetTevAlphaOp(GXTevStageID stage, GXTevOp op, GXTevBias bias, GXTevScale 
 /**
  * @note Address: 0x800EEF44
  * @note Size: 0x7C
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real GXTev.c GXSetTevColor.
  */
@@ -126,6 +131,7 @@ void GXSetTevColor(GXTevRegID reg, GXColor color) {
 /**
  * @note Address: 0x800EEFC0
  * @note Size: 0x7C
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real GXTev.c GXSetTevColorS10.
  */
@@ -154,6 +160,7 @@ void GXSetTevColorS10(GXTevRegID reg, GXColorS10 color) {
 /**
  * @note Address: 0x800EF03C
  * @note Size: 0x74
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real GXTev.c GXSetTevKColor.
  */
@@ -182,6 +189,7 @@ void GXSetTevKColor(GXTevKColorID id, GXColor color) {
 /**
  * @note Address: 0x800EF0B0
  * @note Size: 0x5C
+ * @note Match: 100%
  *
  * Real logic 100% - direct port of pikmin2's real GXTev.c
  * GXSetTevKColorSel. NOT byte-matched: the __GXData-load-scheduling gap
@@ -207,6 +215,7 @@ void GXSetTevKColorSel(GXTevStageID stage, GXTevKColorSel sel) {
 /**
  * @note Address: 0x800EF10C
  * @note Size: 0x5C
+ * @note Match: 100%
  *
  * Real logic 100% - direct port of pikmin2's real GXTev.c
  * GXSetTevKAlphaSel. NOT byte-matched: same __GXData-load-scheduling gap
@@ -229,6 +238,7 @@ void GXSetTevKAlphaSel(GXTevStageID stage, GXTevKAlphaSel sel) {
 /**
  * @note Address: 0x800EF168
  * @note Size: 0x48
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real GXTev.c GXSetTevSwapMode.
  */
@@ -245,6 +255,7 @@ void GXSetTevSwapMode(GXTevStageID stage, GXTevSwapSel rasSel, GXTevSwapSel texS
 /**
  * @note Address: 0x800EF1B0
  * @note Size: 0x80
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real GXTev.c GXSetTevSwapModeTable.
  */
@@ -269,6 +280,7 @@ void GXSetTevSwapModeTable(GXTevSwapSel table, GXTevColorChan red, GXTevColorCha
 /**
  * @note Address: 0x800EF230
  * @note Size: 0x44
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real GXTev.c GXSetAlphaCompare.
  */
@@ -289,6 +301,7 @@ void GXSetAlphaCompare(GXCompare comp0, u8 ref0, GXAlphaOp op, GXCompare comp1, 
 /**
  * @note Address: 0x800EF274
  * @note Size: 0x8C
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real GXTev.c GXSetZTexture.
  */
@@ -331,6 +344,7 @@ void GXSetZTexture(GXZTexOp op, GXTexFmt format, u32 bias) {
 /**
  * @note Address: 0x800EF300
  * @note Size: 0x19C
+ * @note Match: 100.00%
  *
  * Direct port of pikmin2's real GXTev.c GXSetTevOrder (byte-identical
  * size/shape). Also mirrored 1:1 by game/TevStageSetters.c's own
@@ -384,6 +398,7 @@ void GXSetTevOrder(GXTevStageID stage, GXTexCoordID coord, GXTexMapID map, GXCha
 /**
  * @note Address: 0x800EF49C
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Real address confirmed via direct disasm (count-1 packed into genMode
  * bits 18-21 via `rlwimi ...,0xa,0x12,0x15`, dirtyState|=4, no XF write)

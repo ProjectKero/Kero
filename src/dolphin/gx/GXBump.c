@@ -271,6 +271,7 @@ void GXSetTevDirect(GXTevStageID stage) {
 /**
  * @note Address: 0x800EED08
  * @note Size: 0x4
+ * @note Match: 100%
  *
  * Real Dolphin SDK function, verbatim (pikmin2's real GXBump.c) - a
  * genuine no-op in this retail build too (pikmin2's own body is also
@@ -286,6 +287,7 @@ void __GXUpdateBPMask(void) {
 /**
  * @note Address: 0x800EED0C
  * @note Size: 0x18
+ * @note Match: 100%
  */
 void __GXSetIndirectMask(u32 mask) {
     GXData *p = __GXData;
@@ -336,6 +338,7 @@ static u32 TEVAOpTableST1[] = {
 /**
  * @note Address: 0x800EED60
  * @note Size: 0x8C
+ * @note Match: 100.00%
  *
  * Real logic 100% - direct port of pikmin2's real GXTev.c GXSetTevOp, with
  * its 4 static TEV op tables claimed at their real .data address

@@ -7,6 +7,7 @@
 /**
  * @note Address: 0x800EF4C4
  * @note Size: 0x224
+ * @note Match: 100.00%
  *
  * Direct port of pikmin2's real GXPixel.c GXSetFog. Real logic 100%
  * correct (raw_bytes_match: 0 real byte differences) - the only residual
@@ -150,6 +151,7 @@ void GXSetFogRangeAdj(GXBool enable, u16 center, GXFogAdjTable *table) {
 /**
  * @note Address: 0x800EF80C
  * @note Size: 0x54
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real GXPixel.c GXSetBlendMode.
  */
@@ -201,6 +203,7 @@ void GXSetAlphaUpdate(GXBool updateEnable) {
 /**
  * @note Address: 0x800EF8B8
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real GXPixel.c GXSetZMode.
  */

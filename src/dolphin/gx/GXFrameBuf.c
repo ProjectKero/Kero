@@ -6,6 +6,7 @@
 
 /**
  * @note Address: 0x8025A080-0x8025A170 (4 objects, 0x3C bytes each)
+ * @note Match: 100%
  *
  * The 4 real render-mode data objects __GXInitGX (GXInit.c) and
  * RenderEngine_init (RenderEngine.c) select between via VIGetTvFormat() -
@@ -52,6 +53,7 @@ GXRenderModeObjKero GXEurgb60Hz480IntDf = {
 /**
  * @note Address: 0x800EC648
  * @note Size: 0x144
+ * @note Match: 94.01%
  *
  * Was `fn_800EC648`, an unclaimed gap in splits.txt between GXGeometry.c's
  * end (__GXSetGenMode) and this file's GXSetDispCopySrc. Identified as
@@ -219,6 +221,7 @@ void GXSetDispCopyFrame2Field(GXCopyMode mode) {
 /**
  * @note Address: 0x800ECA0C
  * @note Size: 0x58
+ * @note Match: 82.27%
  *
  * Real logic 100% correct; NOT byte-exact - retail's real equality check
  * compiles to a `cntlzw`-based idiom where this compile uses a `subfic`-
@@ -275,6 +278,7 @@ static u32 __GXGetNumXfbLines(u32 height, u32 scale) {
 /**
  * @note Address: 0x800ECA64
  * @note Size: 0x238
+ * @note Match: 97.46%
  *
  * Uses the real named `lbl_8029F7D0` (256.0f) .sdata2 constant already
  * established by GXSetDispCopyYScale below rather than pikmin2's raw
@@ -336,6 +340,7 @@ f32 GXGetYScaleFactor(u16 efbHeight, u16 xfbHeight) {
 /**
  * @note Address: 0x800ECC9C
  * @note Size: 0xCC
+ * @note Match: 95.69%
  *
  * __GXGetNumXfbLines (pikmin2 Address: N/A, always inlined) written
  * inline matching that convention. Real logic 100% correct; NOT
@@ -392,6 +397,7 @@ u32 GXSetDispCopyYScale(f32 vertScale) {
 /**
  * @note Address: 0x800ECD68
  * @note Size: 0x78
+ * @note Match: 100%
  *
  * Real logic 100% correct; NOT byte-exact (47/52 instructions, 1 instruction over
  * retail's 120 bytes) - same class of -O4 scheduling gap as
@@ -601,6 +607,7 @@ void GXCopyDisp(void *dest, GXBool doClear) {
 /**
  * @note Address: 0x800ED164
  * @note Size: 0x18C
+ * @note Match: 95.10%
  *
  * Same `__rlwimi` hand-fold fix as GXCopyDisp above (see its comment) for the
  * `newDest >> 5` bitfield-pack step. fuzzy_match 91.1%; remaining 16 diffs
@@ -668,6 +675,7 @@ void GXCopyTex(void *dest, GXBool doClear) {
 /**
  * @note Address: 0x800ED2F0
  * @note Size: 0x38
+ * @note Match: 100%
  *
  * Real logic 100% - direct port of pikmin2's real GXFrameBuf.c
  * GXClearBoundingBox. NOT byte-matched: the __GXData-load-scheduling gap

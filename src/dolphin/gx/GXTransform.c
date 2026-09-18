@@ -145,6 +145,7 @@ static void __GXSetProjection(void) {
 /**
  * @note Address: 0x800EFB0C
  * @note Size: 0xA4
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real GXTransform.c GXSetProjection. Prepended
  * here since contiguous with GXSetProjectionv below. Real logic 100%
@@ -178,6 +179,7 @@ void GXSetProjection(f32 (*proj)[4], s32 type) {
 /**
  * @note Address: 0x800EFBB0
  * @note Size: 0x8C
+ * @note Match: 100.00%
  *
  * Direct port of pikmin2's real GXTransform.c GXSetProjectionv. Contiguous
  * with GXSetProjection above.
@@ -193,6 +195,7 @@ void GXSetProjectionv(const f32 *proj) {
 /**
  * @note Address: 0x800EFC3C
  * @note Size: 0x50
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real GXTransform.c GXLoadPosMtxImm. Contiguous
  * with GXSetProjectionv above.
@@ -205,6 +208,7 @@ void GXLoadPosMtxImm(Mtx mtx, u32 id) {
 /**
  * @note Address: 0x800EFC8C
  * @note Size: 0x50
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real GXTransform.c GXLoadNrmMtxImm. Contiguous
  * with GXLoadPosMtxImm above.
@@ -217,6 +221,7 @@ void GXLoadNrmMtxImm(Mtx mtx, u32 id) {
 /**
  * @note Address: 0x800EFCDC
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real GXTransform.c GXSetCurrentMtx. Contiguous
  * with GXLoadNrmMtxImm above.
@@ -229,6 +234,7 @@ void GXSetCurrentMtx(u32 id) {
 /**
  * @note Address: 0x800EFD10
  * @note Size: 0xB4
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real GXTransform.c GXLoadTexMtxImm. Contiguous
  * with GXSetCurrentMtx above.
@@ -256,6 +262,7 @@ void GXLoadTexMtxImm(const Mtx mtx, u32 id, s32 type) {
 /**
  * @note Address: 0x800EFDC4
  * @note Size: 0x90
+ * @note Match: 54.86%
  *
  * Direct port of pikmin2's real GXTransform.c __GXSetViewport. Contiguous
  * with GXLoadTexMtxImm above. Direct objdump of obj/GXTransform.o confirms
@@ -299,6 +306,7 @@ void __GXSetViewport(void) {
 /**
  * @note Address: 0x800EFE54
  * @note Size: 0x58
+ * @note Match: 100.00%
  *
  * Real address/size confirmed via disasm - not in pikmin2's own build
  * (stripped as unused there, per GXSetViewport's own comment). Same body
@@ -326,6 +334,7 @@ void GXSetViewportJitter(f32 left, f32 top, f32 width, f32 height, f32 nearZ, f3
 /**
  * @note Address: 0x800EFEAC
  * @note Size: 0x48
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real GXTransform.c GXSetViewport. Contiguous
  * with GXSetViewportJitter above.
@@ -344,6 +353,7 @@ void GXSetViewport(f32 left, f32 top, f32 width, f32 height, f32 nearZ, f32 farZ
 /**
  * @note Address: 0x800EFEF4
  * @note Size: 0x78
+ * @note Match: 100%
  *
  * Direct port of pikmin2's real GXTransform.c GXSetScissor. Prepended here
  * since contiguous with GXSetScissorBoxOffset below.
@@ -371,6 +381,7 @@ void GXSetScissor(u32 left, u32 top, u32 width, u32 height) {
 /**
  * @note Address: 0x800EFF6C
  * @note Size: 0x40
+ * @note Match: 76.56%
  *
  * Direct port of pikmin2's real GXTransform.c GXSetScissorBoxOffset.
  * Contiguous with GXSetScissor above.
@@ -418,6 +429,7 @@ void GXSetScissorBoxOffset(s32 x, s32 y) {
 /**
  * @note Address: 0x800EFFAC
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Real logic 100% verbatim - GX_XF_LOAD_REG(GX_XF_REG_CLIPDISABLE, mode);
  * __GXData->bpSentNot = GX_TRUE;, matching pikmin2's GXTransform.c exactly.
@@ -466,6 +478,7 @@ void GXSetClipMode(s32 mode) {
 /**
  * @note Address: 0x800EFFD4
  * @note Size: 0x84
+ * @note Match: 79.70%
  *
  * ~80% - real SDK logic ported verbatim from pikmin2's byte-identical-SDK
  * GXTransform.c. Real name/address/size already in symbols.txt (called from
