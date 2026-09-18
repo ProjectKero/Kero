@@ -2,7 +2,7 @@
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
 #include "game/PlayUISound.h"
-#include "game/fn_80045D9C.h"
+#include "game/RequestCourseSelectTransitionOut.h"
 #include "game/SetAnimChannelNodeFlag.h"
 #include "game/sweep_80043D68.h"
 #include "game/ResolveRelOffsetEntry.h"
@@ -76,7 +76,7 @@ void OpRequestGameStateTransition(ActorEventRecord *record, void *stack) {
  */
 void OpForwardTwoValues23(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80045D9C(stack[-2], stack[-1]);
+    RequestCourseSelectTransitionOut(stack[-2], stack[-1]);
 }
 
 /**

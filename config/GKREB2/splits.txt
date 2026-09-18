@@ -845,7 +845,7 @@ game/MaybeUpdateCourseSelectSelection.c:
 game/MaybeUpdateCourseSelectPlanetTilt.c:
 	.text       start:0x800459BC end:0x80045D9C
 
-game/fn_80045D9C.c:
+game/RequestCourseSelectTransitionOut.c:
 	.text       start:0x80045D9C end:0x80045E18
 
 game/MaybeUpdateCourseSelectTransitionOut.c:

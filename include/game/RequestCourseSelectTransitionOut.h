@@ -1,8 +1,8 @@
-#ifndef _GAME_FN_80045D9C
-#define _GAME_FN_80045D9C
+#ifndef _GAME_REQUESTCOURSESELECTTRANSITIONOUT
+#define _GAME_REQUESTCOURSESELECTTRANSITIONOUT
 
 #include <dolphin/types.h>
 
-void fn_80045D9C(s32 a, s32 b);
+void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId);
 
 #endif

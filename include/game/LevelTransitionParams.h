@@ -160,7 +160,7 @@ typedef struct {
  *    `g_stateAssetTable`/course-group lookups by
  *    game/ScorecardStateInit.c/game/ResultsStateExit.c (`(courseIndex-8)/4`
  *    special-cased for 28/29). 0xFF is used as a sentinel by
- *    game/fn_80045D9C.c.
+ *    game/RequestCourseSelectTransitionOut.c.
  *  - playerCount: active player count (1-4), read by
  *    game/ScorecardStateInit.c/game/MaybeInitResultsState (podium layout)
  *    and OpSelectLevelTransitionCandidates as a copy-out bound; doubles as
