@@ -13,7 +13,7 @@
 #include "game/sweep_8013F710.h"
 #include "game/game.h"
 #include "game/fn_800AD458.h"
-#include "game/fn_800BB260.h"
+#include "game/FreeAllWidgetRecords.h"
 #include "game/fn_800BC7EC.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/AllocAndInitHeapRecordBlock.h"
@@ -134,7 +134,7 @@ void MaybeInitResultsState(void) {
 
     MaybeResetActorManager(actorManager);
     ResetFontAtlases();
-    fn_800BB260();
+    FreeAllWidgetRecords();
     fn_800BC7EC();
 
     *(void **) (ctx + 0x13CC) = AllocAndInitHeapRecordBlock(0x100);

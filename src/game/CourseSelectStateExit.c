@@ -3,7 +3,7 @@
 #include "game/CourseSelectState.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/StopAmbientTrack.h"
-#include "game/fn_800BB260.h"
+#include "game/FreeAllWidgetRecords.h"
 #include "game/fn_800BC7EC.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/MaybeResetActorManager.h"
@@ -43,7 +43,7 @@ void ExitCourseSelectState(void) {
         state->dvdAssetEntry = NULL;
     }
 
-    fn_800BB260();
+    FreeAllWidgetRecords();
     fn_800BC7EC();
     MaybeResetActorManager(g_actorManager);
     GameHeapFree(lbl_8029C0A8);

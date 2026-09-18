@@ -15,7 +15,7 @@
 extern void *lbl_8029C098; /* the Loading-screen state's own private blob pointer, size 0x8 per symbols.txt, see game/ExitLoadingScreenState.c's own extern comment - this function's only write site */
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
-#include "game/fn_800BB260.h"
+#include "game/FreeAllWidgetRecords.h"
 #include "game/fn_800BC7EC.h"
 #include "game/InitSoundEngineState.h"
 extern s32 kFadeColorOpaqueBlack[4]; /* .rodata, real content {0, 0, 0, 1.0f} - this screen's own lerp START (t=0) RGBA color (LerpScreenFadeOverlay confirmed via disasm: colorStart is the ps_madds0 base operand), fed to SetScreenFadeOverlayThresholds_6arg's own colorStart slot (see g_screenFadeOverlay's own extern comment for the confirmed lerp-to-GX-color mechanism); also referenced (as a pair) by game/HubTransition.c's own comment. As RGBA: opaque black (R=G=B=0, A=1.0). */
@@ -33,7 +33,7 @@ extern u8 g_frameTimeNeedsReset;
  * results/podium-screen input data written by several other states'
  * exit handlers - see game/MaybeExitVsArenaState.c/game/
  * MaybeExitVsSetupState.c's own comments), resets the actor manager,
- * calls the 2 still-unclaimed 0-arg siblings fn_800BB260/fn_800BC7EC
+ * calls the 2 still-unclaimed 0-arg siblings FreeAllWidgetRecords/fn_800BC7EC
  * (same pair game/MaybeExitSaveScreenState.c/game/MaybeExitSlideshowState.c
  * call), then MaybeInitSoundEngineState/ResetFontAtlases - the same
  * generic per-level-entry cleanup sequence game/MaybeInitGashaponState.c/
@@ -82,7 +82,7 @@ void MaybeInitLoadingScreenState(void) {
 
     memset(&g_levelTransitionParams, 0, 0xAC);
     MaybeResetActorManager(g_actorManager);
-    fn_800BB260();
+    FreeAllWidgetRecords();
     fn_800BC7EC();
     MaybeInitSoundEngineState();
     ResetFontAtlases();

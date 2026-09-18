@@ -31,7 +31,7 @@ extern void *lbl_8029C888;
  * plus 0x80047048/0x80094628/0x80098058, all 3 still-unclaimed raw
  * blobs that repeat the EXACT same idiom: MaybeResetActorManager, then
  * `MaybeSetTaskManagerSlot(0, fn_800B9B10(1))`, then ResetFontAtlases/
- * fn_800BB260/fn_800BC7EC - almost certainly 3 more "top-level game
+ * FreeAllWidgetRecords/fn_800BC7EC - almost certainly 3 more "top-level game
  * state init" functions sharing this same generic per-state setup
  * sequence). Every known caller passes a constant slot of 0 and the
  * SAME fn_800B9B10(1) value, suggesting slot 0 holds one shared

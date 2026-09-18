@@ -11,7 +11,7 @@
 #include "game/fn_8006D49C.h"
 #include "game/fn_8008A5BC.h"
 #include "game/MaybeResetActorManager.h"
-#include "game/fn_800BB260.h"
+#include "game/FreeAllWidgetRecords.h"
 #include "game/fn_800BC7EC.h"
 #include "game/fn_8013FC1C.h"
 #include "game/StopAmbientTrack.h"
@@ -66,7 +66,7 @@ extern s32 lbl_8029C068;
  * branch, so it IS the real argument, not a dropped one - confirmed via
  * direct disasm), `fn_800101E4(g_levelData)`, one more conditional
  * `GameHeapFree` (`+0x5F0`), `fn_8013FC1C(lbl_8029C068)`,
- * `fn_800BB260`/`fn_800BC7EC` (the same pair `InitLevelState` calls
+ * `FreeAllWidgetRecords`/`fn_800BC7EC` (the same pair `InitLevelState` calls
  * at entry), `MaybeReleaseObjectPoolNodes(g_actorManager,
  * g_levelData+0x1164)`, `MaybeResetActorManager(g_actorManager)` (also mirrors
  * `InitLevelState`), a `StopAmbientTrack` sweep from channel 7 down to 2
@@ -215,7 +215,7 @@ void ExitLevelState(void) {
     }
 
     fn_8013FC1C(lbl_8029C068);
-    fn_800BB260();
+    FreeAllWidgetRecords();
     fn_800BC7EC();
     MaybeReleaseObjectPoolNodes(g_actorManager, ctx + 0x1164);
     MaybeResetActorManager(g_actorManager);

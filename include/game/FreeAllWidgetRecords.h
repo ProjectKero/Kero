@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_800BB260(void);
+void FreeAllWidgetRecords(void);
 
 #endif

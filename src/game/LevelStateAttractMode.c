@@ -12,7 +12,7 @@
 #include "game/AllocActor.h"
 #include "game/fn_800AD458.h"
 #include "game/FindNearestNodeAndStoreResult.h"
-#include "game/fn_800BB260.h"
+#include "game/FreeAllWidgetRecords.h"
 #include "game/fn_800BC7EC.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/fn_80134D70.h"
@@ -199,7 +199,7 @@ void MaybeInitLevelStateAttractMode(void) {
     lbl_8029C158 = kRoundDataField0x3CZero;
     MaybeSetTaskManagerSlot(0, (void *) fn_800B9B10(1));
     ResetFontAtlases();
-    fn_800BB260();
+    FreeAllWidgetRecords();
     fn_800BC7EC();
 
     ctx = (u8 *) GameHeapAlloc(0x86B0);

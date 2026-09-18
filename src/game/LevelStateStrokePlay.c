@@ -11,7 +11,7 @@
 #include "game/MaybeResetActorManager.h"
 #include "game/AllocActor.h"
 #include "game/fn_800AD458.h"
-#include "game/fn_800BB260.h"
+#include "game/FreeAllWidgetRecords.h"
 #include "game/fn_800BC7EC.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/fn_80134D70.h"
@@ -243,7 +243,7 @@ void InitLevelStateStrokePlay(void) {
     MaybeResetActorManager(actorManager);
     MaybeSetTaskManagerSlot(0, (void *) fn_800B9B10(1));
     ResetFontAtlases();
-    fn_800BB260();
+    FreeAllWidgetRecords();
     fn_800BC7EC();
 
     WriteS16RecordFields((void *) g_actorManager->eventRecords, 0, 0xDD, 0x2B, 0x13, 4, 0);

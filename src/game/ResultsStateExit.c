@@ -6,7 +6,7 @@
 #include "game/ScaleRecord.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/StopAmbientTrack.h"
-#include "game/fn_800BB260.h"
+#include "game/FreeAllWidgetRecords.h"
 #include "game/fn_800BC7EC.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/MaybeSetUnlockFlag.h"
@@ -100,7 +100,7 @@ extern u8 *lbl_8029C040;   /* "who just leveled up an unlock" descriptor, real s
  * per-player `ScaleRecord*` widgets (`lbl_8029C0D8+0x13BC..0x13C8`) and its
  * sound-source handle (`+0x13CC`), tears down the focus-overlay widget if
  * still active (`+0x14`), resets the shared UI/text machinery
- * (`fn_800BB260`/`fn_800BC7EC`), resets the actor manager, frees the DVD
+ * (`FreeAllWidgetRecords`/`fn_800BC7EC`), resets the actor manager, frees the DVD
  * asset descriptor at `+0x98` if present, then frees the whole context
  * blob and clears `lbl_8029C0D8`.
  *
@@ -323,7 +323,7 @@ void MaybeExitResultsState(void) {
         ReleasePadTriggerPopupRecord(*(void **) (CTX + 0x14));
     }
 
-    fn_800BB260();
+    FreeAllWidgetRecords();
     fn_800BC7EC();
     MaybeResetActorManager(g_actorManager);
 

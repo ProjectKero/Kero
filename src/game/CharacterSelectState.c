@@ -10,7 +10,7 @@
 #include "game/TickChampionActorManagerFrame.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/Message.h"
-#include "game/fn_800BB260.h"
+#include "game/FreeAllWidgetRecords.h"
 #include "game/fn_800BC7EC.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/SetupHubTransitionHintWidget.h"
@@ -433,7 +433,7 @@ void InitCharacterSelectState(void *gameStates, s32 prevState, s32 initFlag, s32
 
     MaybeResetActorManager(actorManager);
     ResetFontAtlases();
-    fn_800BB260();
+    FreeAllWidgetRecords();
     fn_800BC7EC();
     SetDvdReadMode(1);
     fn_800AD458(actorManager, g_stateAssetTable, 0, 0);
@@ -647,7 +647,7 @@ void ExitCharacterSelectState(void) {
         GameHeapFree(state->dvdAssetEntry);
         state->dvdAssetEntry = NULL;
     }
-    fn_800BB260();
+    FreeAllWidgetRecords();
     fn_800BC7EC();
     MaybeResetActorManager(g_actorManager);
     GameHeapFree(state);

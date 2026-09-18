@@ -6,7 +6,7 @@
 #include "game/GameHeap.h"
 #include "game/FreeRecordHeapBuffers.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/fn_800BB260.h"
+#include "game/FreeAllWidgetRecords.h"
 #include "game/fn_800BC7EC.h"
 
 extern void *lbl_8029C168; /* the Movie state's own private blob pointer, size 0x8 per symbols.txt (sibling of game/MaybeExitGashaponState.c's own lbl_8029C0E0 and similar) */
@@ -39,7 +39,7 @@ extern void fn_800BEF70(void *arg);
  * via FreeRecordHeapBuffers and its +0x54 field via fn_800BEF70;
  * conditionally frees the state's own +0x50 field via GameHeapFree
  * (clearing it); calls ConditionalHeapFree(state->0x1c) then
- * fn_800BB260()/fn_800BC7EC() (both 0-arg); resets the actor manager;
+ * FreeAllWidgetRecords()/fn_800BC7EC() (both 0-arg); resets the actor manager;
  * frees the whole state blob via GameHeapFree; clears the state
  * pointer.
  */
@@ -56,7 +56,7 @@ void MaybeExitSaveScreenState(void) {
         *(void **) ((u8 *) lbl_8029C168 + 0x50) = NULL;
     }
     ConditionalHeapFree(*(void **) ((u8 *) lbl_8029C168 + 0x1c));
-    fn_800BB260();
+    FreeAllWidgetRecords();
     fn_800BC7EC();
     MaybeResetActorManager(g_actorManager);
     GameHeapFree(lbl_8029C168);

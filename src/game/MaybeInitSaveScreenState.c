@@ -4,7 +4,7 @@
 #include "game/GameHeap.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/Message.h"
-#include "game/fn_800BB260.h"
+#include "game/FreeAllWidgetRecords.h"
 #include "game/fn_800BC7EC.h"
 #include "game/AllocAndInitHeapRecordBlock.h"
 #include "game/fn_800AD458.h"
@@ -59,7 +59,7 @@ extern u8 lbl_80167B98[0x80]; /* real .data object, size 0x80, real role/layout 
  * established, uninitialized on purpose), and stores it into the
  * shared `lbl_8029C168` pointer. Runs the cluster's shared per-screen
  * setup (`MaybeResetActorManager`/`ResetFontAtlases`/2 confirmed-0-arg
- * calls `fn_800BB260`/`fn_800BC7EC`, also seen in
+ * calls `FreeAllWidgetRecords`/`fn_800BC7EC`, also seen in
  * game/MaybeExitSaveScreenState.c), opens a sound-source handle into
  * `state->unk1C` via `AllocAndInitHeapRecordBlock(0x100)` (same allocator
  * game/WaitAndFadeSaveScreenTransition.c's cluster siblings use elsewhere), then
@@ -141,7 +141,7 @@ void MaybeInitSaveScreenState(void) {
         memset(state, 0, 0x2DF9E0);
         MaybeResetActorManager(actorManager);
         ResetFontAtlases();
-        fn_800BB260();
+        FreeAllWidgetRecords();
         fn_800BC7EC();
         *(void **) ((u8 *) state + 0x1C) = AllocAndInitHeapRecordBlock(0x100);
 

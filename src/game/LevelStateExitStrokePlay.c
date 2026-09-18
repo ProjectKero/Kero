@@ -11,7 +11,7 @@
 #include "game/fn_800101E4.h"
 #include "game/fn_8006D49C.h"
 #include "game/fn_8008A5BC.h"
-#include "game/fn_800BB260.h"
+#include "game/FreeAllWidgetRecords.h"
 #include "game/fn_800BC7EC.h"
 #include "game/fn_8013FC1C.h"
 #include "game/StopAmbientTrack.h"
@@ -167,7 +167,7 @@ void ExitLevelStateStrokePlay(void) {
     fn_800101E4(ctx);
 
     fn_8013FC1C(lbl_8029C068);
-    fn_800BB260();
+    FreeAllWidgetRecords();
     fn_800BC7EC();
     MaybeReleaseObjectPoolNodes(g_actorManager, ctx + 0x1164);
     MaybeResetActorManager(g_actorManager);

@@ -9,7 +9,7 @@
  * bitset byte at +1, a cached resource-slot pointer at +4, `count`
  * fixed-stride 0xD0-byte records nominally starting at +0x10). This
  * function (like game/ResetResourceRecordManager.c's own release loop and
- * game/fn_800BB260.c, both confirmed via the same ground-truth disasm
+ * game/FreeAllWidgetRecords.c, both confirmed via the same ground-truth disasm
  * cross-check) instead walks records starting at the manager pointer
  * itself with 0-based stride 0xD0 - i.e. its own `record + 0xNN` field
  * offsets read 0x10 lower than ResetResourceRecordManager.c's own

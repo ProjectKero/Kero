@@ -12,7 +12,7 @@
 #include "game/ScaleRecord.h"
 #include "game/fn_800A4AD8.h"
 #include "game/MaybeResetActorManager.h"
-#include "game/fn_800BB260.h"
+#include "game/FreeAllWidgetRecords.h"
 #include "game/fn_800BC7EC.h"
 #include "game/SetTaskManagerSlot.h"
 
@@ -164,7 +164,7 @@ void InitLevelState(void) {
     MaybeResetActorManager(g_actorManager);
     MaybeSetTaskManagerSlot(0, (void *) fn_800B9B10(1));
     ResetFontAtlases();
-    fn_800BB260();
+    FreeAllWidgetRecords();
     fn_800BC7EC();
 
     ctx = (u8 *) GameHeapAlloc(0x86B0);
