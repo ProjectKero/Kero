@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
 /**
  * @note Address: 0x8004C27C
@@ -12,7 +13,7 @@
  * converted argSlots float as the 2nd/3rd args.
  */
 void MaybeSetActorExtraDataFloatFields0x3CAnd0x40(void *actor, f32 a, f32 b) {
-    void *extraData = *(void **) ((u8 *) actor + 0x74);
+    void *extraData = ((Actor *) actor)->extraData;
     *(f32 *) ((u8 *) extraData + 0x3C) = a;
     *(f32 *) ((u8 *) extraData + 0x40) = b;
 }
@@ -29,7 +30,7 @@ void MaybeSetActorExtraDataFloatFields0x3CAnd0x40(void *actor, f32 a, f32 b) {
  * game/ActorEventHandlerCluster_8002B608.c.
  */
 void MaybeDecrementActorCounterByte0x1D_3(void *actor) {
-    u8 *extraData = *(void **) ((u8 *) actor + 0x74);
+    u8 *extraData = ((Actor *) actor)->extraData;
     extraData[0x1D] -= 1;
 }
 
@@ -44,6 +45,6 @@ void MaybeDecrementActorCounterByte0x1D_3(void *actor) {
  * via game/ActorEventHandlerCluster_8002B608.c.
  */
 void MaybeIncrementActorCounterByte0x1D_3(void *actor) {
-    u8 *extraData = *(void **) ((u8 *) actor + 0x74);
+    u8 *extraData = ((Actor *) actor)->extraData;
     extraData[0x1D] += 1;
 }

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
 /**
  * @note Address: 0x80059068
@@ -12,7 +13,7 @@
  * game/ActorEventHandlerCluster_8002BD84.c.
  */
 void MaybeDecrementActorCounterByte0x1D_5(void *actor) {
-    u8 *extraData = *(void **) ((u8 *) actor + 0x74);
+    u8 *extraData = ((Actor *) actor)->extraData;
     extraData[0x1D] -= 1;
 }
 
@@ -27,6 +28,6 @@ void MaybeDecrementActorCounterByte0x1D_5(void *actor) {
  * via game/ActorEventHandlerCluster_8002BD84.c.
  */
 void MaybeIncrementActorCounterByte0x1D_5(void *actor) {
-    u8 *extraData = *(void **) ((u8 *) actor + 0x74);
+    u8 *extraData = ((Actor *) actor)->extraData;
     extraData[0x1D] += 1;
 }
