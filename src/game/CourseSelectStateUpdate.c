@@ -303,7 +303,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
         FinishFrameCopy();
 
         if (state->phase == 9) {
-            Thunk_800BEC64(state->frameCopyPendingPtr);
+            ForwardToDrainMessageQueue(state->frameCopyPendingPtr);
         }
     }
 }

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void Thunk_800CD5B4(void);
+void ForwardToUnlinkDebugMarkerEventNode(void);
 
 #endif

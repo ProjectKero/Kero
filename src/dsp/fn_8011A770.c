@@ -17,8 +17,8 @@
  * sites, so the mismatch costs zero bytes; a real fix needs the still-
  * unclaimed fn_8011DE88/fn_8011DEBC/fn_80118284/fn_8011832C cluster
  * decompiled first. */
-extern f32 Thunk_8010A6E8(u8 arg0, void *arg1);
-extern f32 Thunk_8010A708(u8 arg0, void *arg1, s32 arg2);
+extern f32 ForwardToFn8011DE88(u8 arg0, void *arg1);
+extern f32 ForwardToFn8011DEBC(u8 arg0, void *arg1, s32 arg2);
 extern s32 fn_80108F34(u16 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4);
 
 extern u32 lbl_8028D4F0[];
@@ -87,8 +87,8 @@ extern f32 lbl_8029FC98;
  *    "resolved"/"crossfading" bit0/bit31 pair, +0x34 a 4-byte scratch
  *    blend-state block, +0x35/+0x36/+0x37 derived byte fields):
  *    interpolates between the 2 sub-objects' own +0x1C values via
- *    Thunk_8010A6E8 while unresolved, and once the target changes,
- *    finalizes via Thunk_8010A708 or restarts the same interpolation for
+ *    ForwardToFn8011DE88 while unresolved, and once the target changes,
+ *    finalizes via ForwardToFn8011DEBC or restarts the same interpolation for
  *    the new target - real blend-crossfade bookkeeping, both callees
  *    still unclaimed (game/sweep/sweep_8010A6E8.c's own placeholder
  *    bodies) so their own exact signatures aren't independently
@@ -373,10 +373,10 @@ block42:
                     M2C_FIELD(blend, s8 *, 0x34) = (s8) (lbl_8029FC70 * rate);
                     if (state & 1) {
                         M2C_FIELD(blend, u8 *, 0x37) = M2C_FIELD(objB, u8 *, 0x1C);
-                        var_f1 = Thunk_8010A6E8(M2C_FIELD(objA, u8 *, 0x1C), (u8 *) blend + 0x34);
+                        var_f1 = ForwardToFn8011DE88(M2C_FIELD(objA, u8 *, 0x1C), (u8 *) blend + 0x34);
                     } else {
                         M2C_FIELD(blend, u8 *, 0x37) = M2C_FIELD(objA, u8 *, 0x1C);
-                        var_f1 = Thunk_8010A6E8(M2C_FIELD(objB, u8 *, 0x1C), (u8 *) blend + 0x34);
+                        var_f1 = ForwardToFn8011DE88(M2C_FIELD(objB, u8 *, 0x1C), (u8 *) blend + 0x34);
                     }
                     M2C_FIELD(blend, u32 *, 0x28) |= 0x80000000;
                 }
@@ -386,7 +386,7 @@ block42:
                     u8 b = M2C_FIELD(objB, u8 *, 0x1C);
                     if (((a != 0xFF) && (a == M2C_FIELD(blend, u8 *, 0x1D))) ||
                         ((b != 0xFF) && (b == M2C_FIELD(blend, u8 *, 0x1D)))) {
-                        var_f1 = Thunk_8010A708(M2C_FIELD(blend, u8 *, 0x1D), (u8 *) blend + 0x34, *(s32 *) &var_f1);
+                        var_f1 = ForwardToFn8011DEBC(M2C_FIELD(blend, u8 *, 0x1D), (u8 *) blend + 0x34, *(s32 *) &var_f1);
                     }
                     M2C_FIELD(blend, u32 *, 0x28) &= 0x7FFFFFFF;
                 } else {

@@ -4,11 +4,11 @@
 #include "game/fn_800CD028.h"
 #include "game/fn_800CD068.h"
 
-/* Thunk_800CD5B4's real signature is void(void) (game/sweep/sweep_800CD5B4.c)
+/* ForwardToUnlinkDebugMarkerEventNode's real signature is void(void) (game/sweep/sweep_800CD5B4.c)
  * - this file's own call forwards a dead arg, the same historical
  * mismatch pattern documented on several sibling files; kept local
  * rather than switching to the shared header. */
-extern void Thunk_800CD5B4(s32 arg0);
+extern void ForwardToUnlinkDebugMarkerEventNode(s32 arg0);
 
 /**
  * @note Address: 0x800CBD38
@@ -35,7 +35,7 @@ extern void Thunk_800CD5B4(s32 arg0);
  * contiguously between the confirmed ones in retail's own address layout
  * with no gap, so is kept together in this file rather than split
  * further. All 4 forward onward to still-undecompiled functions
- * (fn_800CD028, fn_800CD068, Thunk_800CD5B4, ForwardToMaybeSafeCallFn80109248) - none of
+ * (fn_800CD028, fn_800CD068, ForwardToUnlinkDebugMarkerEventNode, ForwardToMaybeSafeCallFn80109248) - none of
  * those give back any additional field/name context yet.
  */
 void ForwardToFn800CD028(void) {
@@ -50,7 +50,7 @@ void fn_800CBD58(void *arg0) {
 }
 
 void ForwardOffsetToThunk800CD5B4(s32 *arg0) {
-    Thunk_800CD5B4(arg0[29] + 4);
+    ForwardToUnlinkDebugMarkerEventNode(arg0[29] + 4);
 }
 
 void ForwardToThunk800CD3A8(void) {

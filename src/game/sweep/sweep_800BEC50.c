@@ -17,7 +17,7 @@ void fn_800BEC50(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 
 }
 
-void Thunk_800BEC64(s32 *arg0) {
+void ForwardToDrainMessageQueue(s32 *arg0) {
     M2C_UNK DrainMessageQueue(s32);                           /* extern */
 
     DrainMessageQueue(arg0[3]);

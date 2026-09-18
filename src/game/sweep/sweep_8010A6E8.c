@@ -20,14 +20,14 @@
  * fn_8011832C (still unclaimed auto-blob, same cluster) and reworking
  * fn_8011A770.c's var_f1 bit-reinterpret pattern, out of scope for a
  * signature-only pass. */
-void Thunk_8010A6E8(void) {
+void ForwardToFn8011DE88(void) {
     M2C_UNK fn_8011DE88();                              /* static */
 
     fn_8011DE88();
 
 }
 
-void Thunk_8010A708(void) {
+void ForwardToFn8011DEBC(void) {
     M2C_UNK fn_8011DEBC();                              /* static */
 
     fn_8011DEBC();

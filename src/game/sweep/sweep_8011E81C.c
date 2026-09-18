@@ -10,7 +10,7 @@
 #include <dolphin/ar.h>
 #include "m2c_macros.h"
 
-void Thunk_8011E81C(void) {
+void ForwardToARGetBaseAddress(void) {
     ARGetBaseAddress();
 }
 

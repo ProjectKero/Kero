@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void Thunk_800CD5B4(void) {
+void ForwardToUnlinkDebugMarkerEventNode(void) {
     M2C_UNK UnlinkDebugMarkerEventNode();                              /* extern */
 
     UnlinkDebugMarkerEventNode();

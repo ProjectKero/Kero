@@ -114,7 +114,7 @@ extern s32 GetLanguage(void);
  * shares: DrawActiveWidgetRecords(); fn_800BC8B8(); draw g_screenFadeOverlay/
  * g_fadeState if active (DrawScreenFadeOverlay/fn_8013F0F0);
  * RestoreRenderState(); FinishFrameCopy(); and finally
- * Thunk_800BEC64(state->unk54) if set.
+ * ForwardToDrainMessageQueue(state->unk54) if set.
  *
  * NonMatching: real logic 100% confirmed - every one of the 27 distinct
  * call/global targets this function references appears exactly once on
@@ -235,7 +235,7 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
         RestoreRenderState();
         FinishFrameCopy();
         if (*(s32 *) ((u8 *) state + 0x54) != 0) {
-            Thunk_800BEC64((s32 *) *(void **) ((u8 *) state + 0x54));
+            ForwardToDrainMessageQueue((s32 *) *(void **) ((u8 *) state + 0x54));
         }
     }
 }

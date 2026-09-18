@@ -663,7 +663,7 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  *      sequence appearing at function entry rather than at the branch
  *      point. Fixed by hoisting the flag computation to the top.
  *  15) `item->frameCopyPending` (HubItem.h +0x8) was declared a plain
- *      `s32` flag, with both its real callees (fn_800BEC88/Thunk_800BEC64)
+ *      `s32` flag, with both its real callees (fn_800BEC88/ForwardToDrainMessageQueue)
  *      invoked on `&item->frameCopyPending` (address-of) per a PRIOR,
  *      never-independently-reverified same-project claim. Real
  *      ground-truth disasm at both call sites shows a single `lwz`
@@ -823,6 +823,6 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
     FinishFrameCopy();
 
     if (item->frameCopyPendingPtr != NULL) {
-        Thunk_800BEC64(item->frameCopyPendingPtr);
+        ForwardToDrainMessageQueue(item->frameCopyPendingPtr);
     }
 }

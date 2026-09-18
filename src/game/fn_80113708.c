@@ -25,11 +25,11 @@
  * consistent with the scheduling swap being downstream of the
  * constant-pool naming choice, not source-level argument shape.
  */
-f64 Thunk_800FE9AC(f64, f32, f32);                  /* extern */
+f64 ForwardToFn800FC7E8(f64, f32, f32);                  /* extern */
 extern f64 lbl_8029FBF0;
 extern f32 lbl_8029FBF8;
 extern f32 lbl_8029FBFC;
 
 u32 fn_80113708(s32 arg0) {
-    return (u32) (lbl_8029FBFC * (f32) Thunk_800FE9AC(lbl_8029FBF0, lbl_8029FBF8 * (f32) arg0, lbl_8029FBF8));
+    return (u32) (lbl_8029FBFC * (f32) ForwardToFn800FC7E8(lbl_8029FBF0, lbl_8029FBF8 * (f32) arg0, lbl_8029FBF8));
 }

@@ -176,7 +176,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
         RestoreRenderState();
         FinishFrameCopy();
         if (state->frameCopyPendingPtr != 0) {
-            Thunk_800BEC64(state->frameCopyPendingPtr);
+            ForwardToDrainMessageQueue(state->frameCopyPendingPtr);
         }
     }
 }

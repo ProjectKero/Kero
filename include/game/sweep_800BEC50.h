@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void Thunk_800BEC64(s32 *arg0);
+void ForwardToDrainMessageQueue(s32 *arg0);
 
 #endif

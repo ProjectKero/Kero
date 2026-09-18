@@ -34,7 +34,7 @@ extern f32 lbl_8029FB3C;
 extern f32 lbl_8029FB40;
 extern f64 lbl_8029FB48;
 
-extern f64 Thunk_800FE98C(f32 arg0);
+extern f64 ForwardToFn800FC4AC(f32 arg0);
 
 /**
  * @note Address: 0x80105FEC
@@ -64,7 +64,7 @@ extern f64 Thunk_800FE98C(f32 arg0);
  *  - for each such voice: advances its 8-byte doppler ID/value list
  *    (unk4, walked as `list = list + 8` until an ID of -1) via
  *    fn_80106B88, then computes a fresh doppler pitch ratio through
- *    Thunk_800FE98C (whose own body just tail-calls the still-undecompiled
+ *    ForwardToFn800FC4AC (whose own body just tail-calls the still-undecompiled
  *    fn_800FC4AC per game/sweep/sweep_800FE98C.c) and floor() (the real
  *    MSL libm function - confirmed single-argument via disasm, m2c had
  *    over-guessed extra args from incidental register liveness, same
@@ -152,7 +152,7 @@ void fn_80105FEC(s32 arg0) {
                 f32 fArg0 = fCount * (f32) arg0;
                 f32 ratio = lbl_8029FB38 * fArg0 * (lbl_8029FB3C * (f32) M2C_FIELD(voice, f32 *, 0x32));
                 u32 slot = M2C_FIELD(voice, u8 *, 0x30);
-                s32 dopplerVal = (s32) (f32) Thunk_800FE98C(lbl_8029FB40 * ratio);
+                s32 dopplerVal = (s32) (f32) ForwardToFn800FC4AC(lbl_8029FB40 * ratio);
                 M2C_FIELD(voice, s32 *, slot * 8 + 0xC) = dopplerVal;
                 M2C_FIELD(voice, s32 *, slot * 8 + 0x10) = (s32) floor(ratio);
                 anyDoppler = fn_80105B50(0, arg0, M2C_FIELD(voice, s32 *, slot * 8 + 0x10));
@@ -265,7 +265,7 @@ void fn_80105FEC(s32 arg0) {
                     f32 fCount = (f32) count;
                     f32 ratio = lbl_8029FB38 * (fCount * (f32) arg0) * (lbl_8029FB3C * (f32) M2C_FIELD(voice, f32 *, 0x32));
                     u32 slot = M2C_FIELD(voice, u8 *, 0x30);
-                    s32 dopplerVal = (s32) (f32) Thunk_800FE98C(lbl_8029FB40 * ratio);
+                    s32 dopplerVal = (s32) (f32) ForwardToFn800FC4AC(lbl_8029FB40 * ratio);
                     M2C_FIELD(voice, s32 *, slot * 8 + 0xC) = dopplerVal;
                     M2C_FIELD(voice, s32 *, slot * 8 + 0x10) = (s32) floor(ratio);
                     anyDoppler |= fn_80105B50((u8) slotIdx, arg0, M2C_FIELD(voice, s32 *, slot * 8 + 0x10));

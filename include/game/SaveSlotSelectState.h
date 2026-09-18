@@ -116,7 +116,7 @@ typedef struct SaveSlotSelectState {
                     * fn_8009DA84), kept only so MaybeExitSaveSlotSelectState
                     * can GameHeapFree it. */
     s32 *frameCopyPendingPtr; /* +0x54 - nonzero -> MaybeUpdateSaveSlotSelectState
-                    * passes this pointer to Thunk_800BEC64 once per
+                    * passes this pointer to ForwardToDrainMessageQueue once per
                     * elapsed-frame batch, and MaybeExitSaveSlotSelectState
                     * separately calls fn_800BEF70(this) on it at exit - same
                     * "pending frame-copy" shape/name as CourseSelectState.

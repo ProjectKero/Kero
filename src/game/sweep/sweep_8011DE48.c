@@ -14,11 +14,11 @@
  * same class of bug already fixed project-wide for this kind of thunk. */
 extern void fn_801155C0(s32 channelIdx);
 
-void Thunk_8011DE48(s32 channelIdx) {
+void ForwardToFn801155C0(s32 channelIdx) {
     fn_801155C0(channelIdx);
 }
 
-void Thunk_8011DE68(s32 channelIdx) {
+void ForwardToFn80115710(s32 channelIdx) {
     fn_80115710(channelIdx);
 }
 
