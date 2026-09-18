@@ -19,6 +19,6 @@ void OpRequestScorecardTransition(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     fn_800767B8(argStack[-1]);
-    g_gameStateFlags |= 0x1000;
+    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
     g_nextGameStateIndex = GAME_STATE_SCORECARD;
 }

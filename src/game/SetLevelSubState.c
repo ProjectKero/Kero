@@ -21,7 +21,7 @@ extern const f32 lbl_8029C8D8; /* confirmed 0.0f constant, .sdata2:0x8029C8D8 */
  * that initial entry, consistent with there being no "previous
  * sub-state"/timer to reset yet). Called (at least) with the literal
  * states 4 and 6 - see game/EnterLevelSubStateThunks.c's
- * Thunk_8002764C/Thunk_80027670.
+ * OpSetLevelSubState4/OpSetLevelSubState6.
  */
 void SetLevelSubState(s32 newState) {
     u8 *ctx = (u8 *) g_levelData;

@@ -107,7 +107,7 @@ extern s32 lbl_8014A9D0[4];
  * into here) it sets up the shared overlay once; every tick after that it
  * checks whether the elapsed/duration timer has completed, and once it has, queues the actual
  * game-state transition (`g_nextGameStateIndex = GAME_STATE_LOGO`,
- * `g_gameStateFlags |= 0x1000`) and leaves this whole state entirely via
+ * `g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING`) and leaves this whole state entirely via
  * MainLoop's own pending-transition mechanism - NOT via this handler's own
  * return value, which always stays -1 (this phase never advances
  * lbl_8029BD58's own index again). This is the exact GAME_STATE_LOGO
@@ -139,7 +139,7 @@ s32 MaybeCharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32
 
     if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
         g_nextGameStateIndex = GAME_STATE_LOGO;
-        g_gameStateFlags |= 0x1000;
+        g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
     }
 
     return -1;

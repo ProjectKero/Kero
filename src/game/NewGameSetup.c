@@ -254,7 +254,7 @@ s32 StartNewGameSetup(void) {
         lbl_8029C070 = (s16) entry[0];
         g_levelTransitionParams.courseIndex = entry[0];
         lbl_8029C090 = 1;
-        g_gameStateFlags |= 0x1000;
+        g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
         g_nextGameStateIndex = GAME_STATE_LOGO;
     }
     return 1;

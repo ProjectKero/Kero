@@ -49,17 +49,17 @@ void MaybeUpdateLogoState(void) {
     if ((s32) lbl_8029C070 < 7) {
         if ((s32) lbl_8029C070 == 0) {
             g_nextGameStateIndex = GAME_STATE_COURSE_SELECT;
-            g_gameStateFlags |= 0x1000;
+            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             return;
         }
     } else if ((s32) lbl_8029C070 == 7) {
         g_nextGameStateIndex = GAME_STATE_SAVE_SCREEN;
-        g_gameStateFlags |= 0x1000;
+        g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
         return;
     } else if ((s32) lbl_8029C070 < 0x25) {
         if ((s32) lbl_8029C070 >= 0x20) {
             g_nextGameStateIndex = GAME_STATE_RESULTS;
-            g_gameStateFlags |= 0x1000;
+            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             return;
         }
     }
@@ -67,15 +67,15 @@ void MaybeUpdateLogoState(void) {
         switch ((s32) lbl_8029C090) {
         case 1:
             g_nextGameStateIndex = GAME_STATE_ATTRACT_MODE;
-            g_gameStateFlags |= 0x1000;
+            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             break;
         case 2:
             g_nextGameStateIndex = GAME_STATE_STROKE_PLAY;
-            g_gameStateFlags |= 0x1000;
+            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             break;
         default:
             g_nextGameStateIndex = GAME_STATE_CHAMPION;
-            g_gameStateFlags |= 0x1000;
+            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             break;
         }
     }

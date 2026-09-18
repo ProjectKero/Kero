@@ -13,10 +13,10 @@
  * 4 or 6 respectively. Neither has a confirmed direct `bl` caller
  * (both reached only through data/indirect dispatch).
  */
-void Thunk_8002764C(ActorEventRecord *record, void *stack) {
+void OpSetLevelSubState4(ActorEventRecord *record, void *stack) {
     SetLevelSubState(4);
 }
 
-void Thunk_80027670(ActorEventRecord *record, void *stack) {
+void OpSetLevelSubState6(ActorEventRecord *record, void *stack) {
     SetLevelSubState(6);
 }

@@ -74,10 +74,22 @@ extern f32 kTextClearDepthScale; /* CONFIRMED = 1.0 via DOL byte read (.sdata2:0
  * confirmed via separate relocation entries at each site), so there is no
  * real cached `stateEntry` variable in the source at all; each of the 4
  * call sites (`init` x2, `update` x2, `exit`) writes out its own array
- * subscript inline. A state requests a transition by setting bit 0x1000 of
- * g_gameStateFlags; MainLoop then calls the old state's `exit`, advances
- * g_gameStateIndex to g_nextGameStateIndex, and calls the new state's
- * `init`.
+ * subscript inline. A state requests a transition by setting
+ * GAME_STATE_FLAG_TRANSITION_PENDING (0x1000) in g_gameStateFlags; MainLoop
+ * then calls the old state's `exit`, advances g_gameStateIndex to
+ * g_nextGameStateIndex, and calls the new state's `init`.
+ *
+ * OPEN QUESTION: the real transition-dispatch guard is
+ * `(g_gameStateFlags & 0xF000) && (g_gameStateFlags & 0x1000)` (confirmed
+ * via disasm, not a simplification) - the outer 0xF000 mask covers bits
+ * 0x1000/0x2000/0x4000/0x8000, but nothing anywhere in the project's
+ * decompiled source ever sets 0x2000/0x4000/0x8000 (grepped project-wide,
+ * zero hits). Either those 3 bits are set by a still-undecompiled function,
+ * or the 0xF000 check reflects some other real higher-level condition this
+ * project hasn't identified yet. Don't assume they're dead/meaningless -
+ * this is a real, confirmed-present check in retail's own compiled code,
+ * just not yet explained. Revisit if a future decompile turns up a write
+ * to any of those 3 bits.
  *
  * Remaining residual (88.86% fuzzy_match_percent) is scattered
  * register-numbering/scheduling ties, not logic gaps - each individually
@@ -212,14 +224,14 @@ void MainLoop(void) {
 
             UpdateAmbientSoundChannelAndMusicStream(elapsed);
 
-            if ((g_gameStateFlags & 0xF000) && (g_gameStateFlags & 0x1000)) {
+            if ((g_gameStateFlags & 0xF000) && (g_gameStateFlags & GAME_STATE_FLAG_TRANSITION_PENDING)) {
                 g_prevGameStateIndex = g_gameStateIndex;
                 ((void (*)(void*, s16)) g_gameStates[g_gameStateIndex].exit)(&g_gameStates[g_gameStateIndex], g_gameStateIndex);
                 g_gameStateIndex = g_nextGameStateIndex;
                 if (g_nextGameStateIndex >= 0) {
                     ((void (*)(void*)) g_gameStates[g_nextGameStateIndex].init)(&g_gameStates[0]);
                 }
-                g_gameStateFlags &= ~0x1000;
+                g_gameStateFlags &= ~GAME_STATE_FLAG_TRANSITION_PENDING;
             }
         }
 

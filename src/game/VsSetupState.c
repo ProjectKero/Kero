@@ -13,7 +13,7 @@ extern s32 lbl_8029C100;
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_8007D644_text.s).
  * Per-frame update for GAME_STATE_VS_SETUP (state 13, loads vsset.db) -
  * real state index CONFIRMED (see GameState.h's own comment for the
- * full trace: MaybeRequestVsSetupTransition, the ActorEvent-op-369
+ * full trace: RequestVsSetupTransition, the ActorEvent-op-369
  * handler fired when "VS Mode" is confirmed on the SELECT MODE screen,
  * sets g_nextGameStateIndex to this same state). Same shape as
  * UpdatePicwickState/UpdateBottleCapState - see

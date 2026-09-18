@@ -218,13 +218,13 @@ void OpForwardEndingStateByte(ActorEventRecord *dest, void *stack) {
  * pending-transition bit, and requests a transition to
  * `GAME_STATE_ENDING` (18) - the same idiom as
  * HubTransitionAwaitSaveSlotSelectLoad.c's `g_nextGameStateIndex = ...;
- * g_gameStateFlags |= 0x1000;`. True 100%.
+ * g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;`. True 100%.
  */
 void OpRequestEndingTransition(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     lbl_8029C174[0] = (u8) argStack[-1];
-    g_gameStateFlags |= 0x1000;
+    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
     g_nextGameStateIndex = GAME_STATE_ENDING;
 }
 

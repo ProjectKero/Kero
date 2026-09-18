@@ -258,7 +258,7 @@ typedef enum GameStateIndex {
                                        * screen (Stroke vs Match Play), the one screen shown between SELECT MODE's
                                        * "VS Mode" choice and the ENTRY/ASSIGN PLAYERS screens, per a real
                                        * screenshot walkthrough of the shipped game. Loads vsset.db. Reached via
-                                       * MaybeRequestVsSetupTransition (game/RequestVsSetupTransition.c,
+                                       * RequestVsSetupTransition (game/RequestVsSetupTransition.c,
                                        * 0x8002A7E8), which is wired as ActorEvent opcode 369
                                        * (ActorInitValueHandlers.c) - i.e. fired from the SELECT MODE screen's own
                                        * scripted menu bytecode when "VS Mode" is confirmed, not from a plain C
@@ -767,9 +767,10 @@ typedef enum GameStateIndex {
     GAME_STATE_COUNT = 22             /* g_gameStates' own sentinel/terminator entry - init/update/exit all alias the same no-op function (0x80006238), never a real transition target */
 } GameStateIndex;
 
-/* MainLoop's own state-transition bookkeeping: g_gameStateFlags' 0x1000
- * bit means "a transition to g_nextGameStateIndex is pending" (set by every
- * MaybeRequestXxxTransition function); MainLoop then calls the old state's
+/* MainLoop's own state-transition bookkeeping: g_gameStateFlags'
+ * GAME_STATE_FLAG_TRANSITION_PENDING (0x1000) bit means "a transition to
+ * g_nextGameStateIndex is pending" (set by every RequestXxxTransition
+ * function); MainLoop then calls the old state's
  * `exit`, advances g_gameStateIndex to g_nextGameStateIndex (saving the old
  * value into g_prevGameStateIndex first), and calls the new state's
  * `init`. Stay declared `s16` (NOT `GameStateIndex`) despite holding these
@@ -791,6 +792,8 @@ extern s16 g_gameStateIndex;
 extern s32 g_gameStateFlags;
 extern s16 g_nextGameStateIndex;
 extern s16 g_prevGameStateIndex;
+
+#define GAME_STATE_FLAG_TRANSITION_PENDING 0x1000
 
 /* Level/gameplay session data (state 2's own state, InitLevelState /
  * UpdateLevelState / ExitLevelState in game/LevelState.c): a

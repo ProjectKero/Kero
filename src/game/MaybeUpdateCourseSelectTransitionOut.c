@@ -50,7 +50,7 @@ extern f32 lbl_8029D3E0; /* fade target constant, real value TBD - passed to Ini
  *
  * UPDATED 2026-09-10: 83.26% -> 94.87% fuzzy (4/80 instruction
  * mismatches, correct 312-byte size). 3 real bugs found via rawdiff:
- * (1) the `g_nextGameStateIndex = X; g_gameStateFlags |= 0x1000;`
+ * (1) the `g_nextGameStateIndex = X; g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;`
  * statement order was backwards in every case - retail reads
  * g_gameStateFlags (for the OR) BEFORE writing g_nextGameStateIndex, so
  * the real source order is flags-then-index, not index-then-flags;
@@ -85,23 +85,23 @@ s32 MaybeUpdateCourseSelectTransitionOut(CourseSelectState *state, PadSlot *pad,
         case 3:
             break;
         case 0:
-            g_gameStateFlags |= 0x1000;
+            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             g_nextGameStateIndex = GAME_STATE_LOGO; /* real literal 1 */
             break;
         case 1:
-            g_gameStateFlags |= 0x1000;
+            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             g_nextGameStateIndex = GAME_STATE_SAVE_SLOT_SELECT;
             break;
         case 2:
-            g_gameStateFlags |= 0x1000;
+            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             g_nextGameStateIndex = GAME_STATE_SAVE_SCREEN;
             break;
         case 4:
-            g_gameStateFlags |= 0x1000;
+            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             g_nextGameStateIndex = GAME_STATE_LOADING;
             break;
         case 5:
-            g_gameStateFlags |= 0x1000;
+            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             g_nextGameStateIndex = GAME_STATE_BOTTLE_CAP;
             break;
         }

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include "game/ActorManager.h"
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
@@ -146,7 +147,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
         }
         if ((u8) M2C_FIELD(arg0, u8 *, 0xD) == (u8) M2C_FIELD(arg0, u8 *, 0xC)) {
             g_nextGameStateIndex = 9;
-            g_gameStateFlags |= 0x1000;
+            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             return -1;
         }
         M2C_FIELD(arg0, s32 *, 8) = 0;

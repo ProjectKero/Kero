@@ -12,7 +12,7 @@
  * shape to RequestBottleCapTransition
  * (game/RequestBottleCapTransition.c).
  */
-void MaybeRequestGashaponTransition(ActorEventRecord *record, void *stack) {
-    g_gameStateFlags |= 0x1000;
+void RequestGashaponTransition(ActorEventRecord *record, void *stack) {
+    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
     g_nextGameStateIndex = GAME_STATE_GASHAPON;
 }

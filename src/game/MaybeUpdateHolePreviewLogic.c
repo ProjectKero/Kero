@@ -108,7 +108,7 @@ void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
         if (state->xHeld == 0) {
             if (input & PAD_BUTTON_B) {
                 g_nextGameStateIndex = GAME_STATE_SAVE_SLOT_SELECT;
-                g_gameStateFlags |= 0x1000;
+                g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             } else if (input & PAD_BUTTON_A) {
                 MaybePlayUISound(0x178);
                 switch (state->mode) {
@@ -121,16 +121,16 @@ void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
                         state->pendingAction = 2;
                     } else {
                         g_nextGameStateIndex = GAME_STATE_COURSE_SELECT;
-                        g_gameStateFlags |= 0x1000;
+                        g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     }
                     break;
                 case 1: /* VS Arena choice - the confirmed 19->20 edge */
                     g_nextGameStateIndex = GAME_STATE_VS_ARENA;
-                    g_gameStateFlags |= 0x1000;
+                    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     break;
                 case 2: /* internal-only pending sentinel */
                     g_nextGameStateIndex = GAME_STATE_LOADING;
-                    g_gameStateFlags |= 0x1000;
+                    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     break;
                 }
             } else if (input & 8) { /* down: move cursor toward mode 0 */

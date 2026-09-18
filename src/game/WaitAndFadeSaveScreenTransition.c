@@ -103,9 +103,9 @@ s32 WaitAndFadeSaveScreenTransition(void *state, PadSlot *pad, f32 dt) {
         if (MaybeGetConfigField0x30() != 0) {
             if (*(s32 *) ((u8 *) actor + 0x18) == 1) {
                 g_nextGameStateIndex = 0;
-                g_gameStateFlags |= 0x1000;
+                g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             } else {
-                g_gameStateFlags |= 0x1000;
+                g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 g_nextGameStateIndex = g_prevGameStateIndex;
             }
         }

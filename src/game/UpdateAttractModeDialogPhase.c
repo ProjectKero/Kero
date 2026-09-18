@@ -136,7 +136,7 @@ s32 UpdateAttractModeDialogPhase(void *ctx_, PadSlot *pad, f32 dt) {
 
             if (result == 1) {
                 g_nextGameStateIndex = GAME_STATE_LOADING;
-                g_gameStateFlags |= 0x1000;
+                g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             }
             return 0;
         }

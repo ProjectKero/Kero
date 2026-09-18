@@ -94,7 +94,7 @@ s32 MaybeUpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 e
         MaybePlayUISound(0x17B);
         if (g_prevGameStateIndex == GAME_STATE_HOLE_PREVIEW) {
             g_nextGameStateIndex = GAME_STATE_HOLE_PREVIEW;
-            g_gameStateFlags |= 0x1000;
+            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             return -1;
         }
         return HUB_PHASE_MAIN_MENU;

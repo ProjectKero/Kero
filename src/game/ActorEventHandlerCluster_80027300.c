@@ -57,7 +57,7 @@ void OpRequestGameStateTransition(ActorEventRecord *record, void *stack) {
 
     if (g_stateAssetTable[idx] != NULL) {
         lbl_8029C070 = (u16) idx;
-        g_gameStateFlags |= 0x1000;
+        g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
         g_nextGameStateIndex = GAME_STATE_LOGO;
     }
 }

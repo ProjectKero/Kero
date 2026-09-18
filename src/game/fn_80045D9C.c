@@ -48,7 +48,7 @@ void fn_80045D9C(s32 kind, s32 ctxOrId) {
         *((u8 *) g_currentSaveSlot + 0x41) = 0;
     } else if (kind == 3) {
         g_nextGameStateIndex = 0xA;
-        g_gameStateFlags |= 0x1000;
+        g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
     }
     ((CourseSelectState *) lbl_8029C0A8)->pendingTransitionKind = kind;
     ((CourseSelectState *) lbl_8029C0A8)->prevPhase = ((CourseSelectState *) lbl_8029C0A8)->phase;

@@ -335,7 +335,7 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *stack) {
         *((u8 *) saveSlot + 0x41) = (u8) zero;
 
         g_nextGameStateIndex = (s16) one;
-        g_gameStateFlags |= 0x1000;
+        g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
     }
 }
 
@@ -399,6 +399,6 @@ void OpForwardTwoValues34(ActorEventRecord *dest, s32 *stack) {
  * game/GetSoundEngineField.c/game/ApplyUnlockMask.c operate on (a
  * different field, +0xB6 vs +0x7C).
  */
-void MaybeForwardUnlockRecordFlagCheck(ActorEventRecord *dest, void *stack) {
+void OpCheckMusicEnabled(ActorEventRecord *dest, void *stack) {
     dest->result = (((SaveSlotData *) g_currentSaveSlot)->bgmVolume != 0);
 }

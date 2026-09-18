@@ -259,7 +259,7 @@ loop_316:
                     state->unk55 = 0xFF;
                     state->unk42 = 1;
                     g_nextGameStateIndex = GAME_STATE_HOLE_PREVIEW;
-                    g_gameStateFlags |= 0x1000;
+                    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     MaybePlayUISound(0x17B);
                 } else if (anyInput & 0x100) {
                     if (state->unk65 != 0) {
@@ -903,7 +903,7 @@ loop_316:
         case 10:
             state->unk55 = 0xFF;
             g_nextGameStateIndex = GAME_STATE_CHARACTER_SELECT;
-            g_gameStateFlags |= 0x1000;
+            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             break;
         }
 

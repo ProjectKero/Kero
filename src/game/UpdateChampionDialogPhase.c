@@ -64,7 +64,7 @@ extern u8 lbl_80169FC8[]; /* real per-language table, 8-byte stride (indexed by 
  * `s32` computation before truncating back to `u16` (a plain `&=` on the
  * `u16` lvalue made MWCC emit a compact 16-bit `andi.` immediate instead
  * of retail's real full-register `li`+`and` pair), and the final
- * `g_gameStateFlags |= 0x1000` needed to be duplicated into both
+ * `g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING` needed to be duplicated into both
  * `mode`-branches rather than shared after the `if`/`else` (matches this
  * project's own recurring "don't share code retail duplicated per-branch"
  * gotcha). Remaining gap is the SAME accepted `lbl_80169FC8`/
@@ -116,10 +116,10 @@ s32 UpdateChampionDialogPhase(void *ctx_) {
                 u8 mode = ctx[0x85F1];
                 if (mode != 1 && mode != 0 && mode != 3) {
                     g_nextGameStateIndex = GAME_STATE_LOADING;
-                    g_gameStateFlags |= 0x1000;
+                    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 } else {
                     g_nextGameStateIndex = GAME_STATE_COURSE_SELECT;
-                    g_gameStateFlags |= 0x1000;
+                    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 }
             }
             return 0;

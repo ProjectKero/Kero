@@ -9,12 +9,12 @@
  *
  * Requests a transition to game state 15 ("bocap" feature) by setting
  * g_nextGameStateIndex and MainLoop's own pending-transition bit
- * (g_gameStateFlags |= 0x1000). The flags-OR must be written before
+ * (g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING). The flags-OR must be written before
  * the index store (not the "natural" order) to match retail's real
  * register roles - a recurring tie-break across all 6
  * RequestXxxTransition siblings.
  */
 void RequestBottleCapTransition(ActorEventRecord *record, void *stack) {
-    g_gameStateFlags |= 0x1000;
+    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
     g_nextGameStateIndex = GAME_STATE_BOTTLE_CAP;
 }

@@ -111,7 +111,7 @@ extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches Draw
  * throw to land then picks the next per-kind table via the shared
  * `lbl_8016E7A4` row/col remap; slot 4 (0x80095B94) re-invokes
  * `StartNewGameSetup` and on failure sets the real global transition bits
- * (`g_gameStateFlags |= 0x1000`, `g_nextGameStateIndex = GAME_STATE_LOADING`)
+ * (`g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING`, `g_nextGameStateIndex = GAME_STATE_LOADING`)
  * to bail back to the loading screen - the mechanism that lets this
  * "preview" scene auto-cycle to another random course with zero player
  * input, reinforcing the "skippable bumper screen" conclusion in
@@ -186,7 +186,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  *    0x1F70 set (A|B|X|Y|START|Z|R|L - every real button except the
  *    D-pad and C-stick), this IMMEDIATELY sets
  *    `g_nextGameStateIndex = GAME_STATE_LOADING` (0) and
- *    `g_gameStateFlags |= 0x1000`, queuing an unconditional transition
+ *    `g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING`, queuing an unconditional transition
  *    back to the loading/hub screen - confirmed via ground-truth disasm
  *    (4 copies of the identical `lwz`/`cmplwi`/`beq`/`lwz`/`andi. ,0x1f70`
  *    sequence, one per pad slot). Champion mode has nothing resembling
@@ -405,7 +405,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
                 PadSlot *pad = *(PadSlot **) (ctx + slotOffsets[k]);
                 if (pad != NULL && (pad->trg & 0x1F70)) {
                     g_nextGameStateIndex = GAME_STATE_LOADING;
-                    g_gameStateFlags |= 0x1000;
+                    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 }
             }
         }

@@ -208,7 +208,7 @@ typedef struct SaveSlotData {
                     * handlers (game/ActorEventHandlerCluster_80029FFC.c's
                     * OpForwardAmbientSoundChannelIfEnabled,
                     * game/ActorEventHandlerCluster_8002A358.c's
-                    * MaybeForwardUnlockRecordFlagCheck) - same physical
+                    * OpCheckMusicEnabled) - same physical
                     * field, just bit-tested instead of compared as a
                     * level. */
     u8 seVolume; /* +0xB7 - see include/game/GameSettings.h. */

@@ -65,7 +65,7 @@
  *       the course/hub screen).
  *     - PAD_BUTTON_X -> requests GAME_STATE_PICWICK (the real, and only
  *       confirmed, entry point into game state 4 found this session -
- *       MaybeRequestPicwickTransition's own wrapper has zero real
+ *       RequestPicwickTransition's own wrapper has zero real
  *       callers, see that file's own comment).
  *     - PAD_BUTTON_A -> attempts to buy the currently-selected grid item
  *       (checked against `g_currentSaveSlot+0x70`, a money/points
@@ -435,11 +435,11 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
             if (inputBits & PAD_BUTTON_B) {
                 MaybePlayUISound(0x17B);
                 g_nextGameStateIndex = GAME_STATE_COURSE_SELECT;
-                g_gameStateFlags |= 0x1000;
+                g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             } else if (inputBits & PAD_BUTTON_X) {
                 MaybePlayUISound(0x187);
                 lbl_8029C0C4 = 1;
-                g_gameStateFlags |= 0x1000;
+                g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 g_nextGameStateIndex = GAME_STATE_PICWICK;
             } else if (inputBits & PAD_BUTTON_A) {
                 item = (u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 1) * 8);

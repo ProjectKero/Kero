@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include <string.h>
 #include "game/HolePreviewState.h"
 #include "game/AmbientSoundChannel.h"
@@ -168,7 +169,7 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
                 memset(&g_levelTransitionParams, 0, 0xAC);
                 *((u8 *) g_currentSaveSlot + 0x42) |= 0x40;
                 g_nextGameStateIndex = 3;
-                g_gameStateFlags |= 0x1000;
+                g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             }
 
             new_var->promptPhase += 1;

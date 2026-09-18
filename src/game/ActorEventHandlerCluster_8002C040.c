@@ -306,7 +306,7 @@ void OpForwardValueToDestField0x10_1(ActorEventRecord *dest, s32 *stack) {
  * GetLanguage(dest) directly instead of going through stack[-1].
  * Reached only through g_actorEventOpcodeTable.
  */
-void MaybeForwardLanguageToDestField0x10(ActorEventRecord *dest, void *stack) {
+void SetResultToCurrentLanguage(ActorEventRecord *dest, void *stack) {
     dest->result = GetLanguage((s32) dest);
 }
 

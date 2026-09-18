@@ -97,11 +97,11 @@ s32 MaybeHubTransitionAwaitSaveSlotSelectLoad(void *item) {
         switch (M2C_FIELD(item, u8 *, 3)) {
         case 0:
             g_nextGameStateIndex = GAME_STATE_SAVE_SLOT_SELECT;
-            g_gameStateFlags |= 0x1000;
+            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             break;
         case 1:
             g_nextGameStateIndex = GAME_STATE_SAVE_SLOT_DELETE;
-            g_gameStateFlags |= 0x1000;
+            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             break;
         }
     }

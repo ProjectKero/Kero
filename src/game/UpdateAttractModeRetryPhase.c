@@ -20,7 +20,7 @@ extern s16 lbl_8029C070; /* see game/LogoState.c's own declaration - "pending st
  * document) from INSIDE this already-running state. If it fails (returns
  * 0 - all 4 of its own per-tick stages already ran, nothing left to do),
  * bails all the way back to `GAME_STATE_LOADING` by directly setting the
- * real global transition bits (`g_gameStateFlags |= 0x1000`,
+ * real global transition bits (`g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING`,
  * `g_nextGameStateIndex = GAME_STATE_LOADING`, `lbl_8029C070 = 0`) - this
  * is the mechanism that lets the attract-mode demo auto-cycle to another
  * random course preview (or give up and return to the loading/hub screen)
@@ -49,7 +49,7 @@ s32 UpdateAttractModeRetryPhase(void *ctx_, PadSlot *pad, f32 dt) {
 
     if (StartNewGameSetup() == 0) {
         lbl_8029C070 = 0;
-        g_gameStateFlags |= 0x1000;
+        g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
         g_nextGameStateIndex = GAME_STATE_LOADING;
     } else {
         *(s32 *) (ctx + 4) |= 0x10000000;

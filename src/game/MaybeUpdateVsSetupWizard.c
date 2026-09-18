@@ -855,7 +855,7 @@ loop_146:
                 } else {
                     M2C_FIELD(w, u8 *, 0x30) = 0U;
                     g_nextGameStateIndex = 0xE;
-                    g_gameStateFlags |= 0x1000;
+                    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 }
             }
             break;
@@ -906,7 +906,7 @@ loop_146:
                 } else {
                     M2C_FIELD(w, u8 *, 0x30) = 0U;
                     g_nextGameStateIndex = 0xE;
-                    g_gameStateFlags |= 0x1000;
+                    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 }
                 M2C_FIELD(w, s8 *, 0x32) = 1;
                 MaybePlayUISound(0x179);

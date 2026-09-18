@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include "game/ActorManager.h"
 #include <dolphin/pad.h>
 #include "game/CourseSelectState.h"
@@ -292,7 +293,7 @@ static s32 TestPlanetPickerHit(register void *candidate, register void *center) 
  * `field0x1C`'s actor once via `fn_80010F90` and bails with -1 for this
  * frame - this substep's ONLY other real caller of that shared helper
  * (see this file's own extern comment). Otherwise, unless
- * `g_gameStateFlags & 0x1000` is set, checks 3 `g_currentSaveSlot` bytes
+ * `g_gameStateFlags & GAME_STATE_FLAG_TRANSITION_PENDING` is set, checks 3 `g_currentSaveSlot` bytes
  * (`+0x6E`/`+0x6F`/`+0xF0` - `+0x6E` is a confirmed "profile needs saving"
  * dirty flag per include/game/SaveSlotState.h, `+0xF0` is the confirmed
  * start of a separate Bottle-Cap-milestone flag array, `+0x6F` is a new,
@@ -368,7 +369,7 @@ s32 MaybeUpdateCourseSelectIdle(CourseSelectState *state, PadSlot *pad, f32 dt) 
         return -1;
     }
 
-    if (!(g_gameStateFlags & 0x1000) &&
+    if (!(g_gameStateFlags & GAME_STATE_FLAG_TRANSITION_PENDING) &&
         (*(u8 *) ((u8 *) g_currentSaveSlot + 0x6E) != 0 ||
          *(u8 *) ((u8 *) g_currentSaveSlot + 0x6F) != 0 ||
          *(u8 *) ((u8 *) g_currentSaveSlot + 0xF0) != 0)) {
