@@ -81,9 +81,17 @@ s32 fn_80011BA8(void *actor, void *obj, void **hitOut) {
         if (hit != NULL && *(f32 *) ((u8 *) hit + 4) < lbl_8029CAD4) {
             code = 5;
         } else {
-            f32 tmp;
+            /* Real 3-float buffer, not a single f32 - confirmed via this
+             * file's own disasm (0x80011C50/0x80011C60: `addi r7,r1,0x18`
+             * passes a 0xc-byte stack slot, and only `lfs f0,0x1c(r1)`
+             * (offset+4, the Y component) is read back afterward) now that
+             * game/fn_800CA310.c is independently landed and confirmed to
+             * write a real ray/segment hit point (a Vec), not a distance,
+             * into this pointer - see that file's own header comment. The
+             * previous `f32 tmp` was undersized. */
+            Vec tmp;
             if (fn_800CAEE0(g_actorManager->field0x1C, candidate, (Vec *) ((u8 *) obj + 0xec), actorPos, &tmp) != 0) {
-                best = tmp;
+                best = tmp.y;
                 code = 0;
             } else if (fn_800CB750(g_actorManager->field0x1C, candidate, actorPos, &best) != 0) {
                 code = 0;

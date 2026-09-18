@@ -2371,6 +2371,9 @@ game/fn_800C9F34.c:
 game/CheckAabbOverlap.c:
 	.text       start:0x800CA1DC end:0x800CA310
 
+game/fn_800CA310.c:
+	.text       start:0x800CA310 end:0x800CAEE0
+
 game/fn_800CAEE0.c:
 	.text       start:0x800CAEE0 end:0x800CAFAC
 

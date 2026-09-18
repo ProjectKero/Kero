@@ -1,22 +1,13 @@
 #include <dolphin/types.h>
 #include <dolphin/vec.h>
 #include "game/fn_800CAEE0.h"
+#include "game/fn_800CA310.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
 #else
 #define ASM
 #endif
-
-/* Not independently landed - real 4-arg signature inferred purely from
- * THIS function's own real disasm at its only call site: `(node, ptA,
- * &delta, outDist)`, `delta` a caller-owned Vec3 scratch computed once
- * before the search loop (`ptB - ptA`) and passed by address to every
- * candidate test - each argument register re-derived from ground-truth
- * disasm rather than trusted from an automated guess. Returns a pointer to
- * its own internal record (fields @0x4/0x10/0x14/0x18/0x1c read back
- * below) or NULL. */
-extern void *fn_800CA310(void *node, Vec *ptA, Vec *delta, f32 *outDist);
 
 /**
  * @note Address: 0x800CAEE0
@@ -26,12 +17,17 @@ extern void *fn_800CA310(void *node, Vec *ptA, Vec *delta, f32 *outDist);
  * Ground/ledge-probe search helper, same family as game/fn_800C98EC.c.
  * Computes `delta = *ptB - *ptA` once, then walks `candidate`'s own
  * singly-linked list (next pointer @0x40) calling `fn_800CA310(node, ptA,
- * &delta, outDist)` per node. Accepts the FIRST non-NULL result (no
+ * &delta, outHit)` per node. Accepts the FIRST non-NULL result (no
  * running-best comparison), caches that result's own `@0x10/0x14/0x18/0x1c`
  * floats and `@0x4` u16 into `ctx`'s `@0x360-0x370` sub-record and returns
  * 1; falling off the end of the list with no hit returns 0.
+ *
+ * `outHit` is `Vec *`, not the originally-guessed `f32 *` - see game/
+ * fn_800CA310.c's own header comment (now independently landed): it
+ * writes a real 3-float ray/segment hit point, not a single distance,
+ * into this pointer.
  */
-s32 fn_800CAEE0(void *ctx, void *candidate, Vec *ptA, Vec *ptB, f32 *outDist) {
+s32 fn_800CAEE0(void *ctx, void *candidate, Vec *ptA, Vec *ptB, Vec *outHit) {
     u8 *self = (u8 *) ctx;
     void *node = candidate;
     Vec delta;
@@ -54,7 +50,7 @@ s32 fn_800CAEE0(void *ctx, void *candidate, Vec *ptA, Vec *ptB, f32 *outDist) {
     }
 
     while (node != NULL) {
-        void *found = fn_800CA310(node, ptA, &delta, outDist);
+        void *found = fn_800CA310(node, ptA, &delta, outHit);
 
         if (found != NULL) {
             *(f32 *) (self + 0x360) = *(f32 *) ((u8 *) found + 0x10);
