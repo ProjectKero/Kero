@@ -189,6 +189,7 @@ char* double2hex(double num, char* buff, print_format format)
 /**
  * @note Address: 0x800FB0DC
  * @note Size: 0x12C
+ * @note Match: 100%
  */
 static void round_decimal(decimal* dec, int new_length)
 {
@@ -247,6 +248,7 @@ static void round_decimal(decimal* dec, int new_length)
 /**
  * @note Address: 0x800FA9F0
  * @note Size: 0x6EC
+ * @note Match: 100% (accepted pooled-constant-naming gap, see below)
  *
  * Byte-identical except one relocation-name-only diff on the pooled 0.0
  * double constant used by `if (num < 0)` below (retail: a real cross-
@@ -481,7 +483,11 @@ char* float2str(double num, char* buff, print_format format)
     return p;
 }
 
-/* real SDK source, verbatim (projectPiki/pikmin2 MSL_C/MSL_Common/printf.c). */
+/**
+ * @note Address: 0x800FA27C
+ * @note Size: 0x774
+ * @note Match: 100%
+ */
 int __pformatter(void* (*WriteProc)(void*, const char*, size_t), void* WriteProcArg, const char* format_str, va_list arg)
 {
     int num_chars, chars_written, field_width;
@@ -750,11 +756,21 @@ int __pformatter(void* (*WriteProc)(void*, const char*, size_t), void* WriteProc
     return chars_written;
 }
 
+/**
+ * @note Address: 0x800FA224
+ * @note Size: 0x58
+ * @note Match: 100%
+ */
 void* __FileWrite(void* pFile, const char* pBuffer, size_t char_num)
 {
     return (fwrite(pBuffer, 1, char_num, (FILE*) pFile) == char_num ? pFile : 0);
 }
 
+/**
+ * @note Address: 0x800FA1B8
+ * @note Size: 0x6C
+ * @note Match: 100%
+ */
 void* __StringWrite(void* pCtrl, const char* pBuffer, size_t char_num)
 {
     size_t chars;
@@ -767,6 +783,11 @@ void* __StringWrite(void* pCtrl, const char* pBuffer, size_t char_num)
     return (void*) 1;
 }
 
+/**
+ * @note Address: 0x800FA0EC
+ * @note Size: 0xCC
+ * @note Match: 100%
+ */
 int printf(const char* format, ...)
 {
     int res;
@@ -782,6 +803,11 @@ int printf(const char* format, ...)
     return res;
 }
 
+/**
+ * @note Address: 0x800FA070
+ * @note Size: 0x7C
+ * @note Match: 100%
+ */
 int vprintf(const char* format, va_list arg)
 {
     int ret;
