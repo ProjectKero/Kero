@@ -158,7 +158,6 @@ extern void fn_8012CEC0(void *a, void *b, void *pos, u8 *row);
  * check straight through to the `bl`), same class of bug as the
  * fn_80134D70 call sites above. Fixed. */
 #include "game/InitRumbleChannelPattern.h"
-extern s32 fn_8003E43C(void *a, void *b);
 #include "game/fn_80011BA8.h"
 #include "game/fn_80018320.h"
 #include "game/AddPlayerSlotCounterDelta.h"
@@ -166,6 +165,7 @@ extern s32 fn_8003E43C(void *a, void *b);
 #include "game/fn_8003E3D4.h"
 #include "game/fn_800B32D0.h"
 #include "game/fn_800B7328.h"
+#include "game/fn_8003E43C.h"
 
 /**
  * @note Address: 0x80016ADC

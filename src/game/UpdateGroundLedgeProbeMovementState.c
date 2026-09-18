@@ -25,6 +25,7 @@
 #include "game/fn_800B7328.h"
 #include "game/fn_800128F8.h"
 #include "game/fn_80018320.h"
+#include "game/fn_8003E43C.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -58,7 +59,6 @@ extern u8 lbl_80166450[0x28]; /* shared row-table blob, see game/UpdateYWindowMo
  * `bl`), matching the already-confirmed real signatures used by
  * game/UpdateCorridorFollowMovementState.c's own sibling movement-state handler where the same
  * callees are shared. */
-extern s32 fn_8003E43C(void *a, void *b);
 
 /* fn_80012E04(actor, obj, pos, threshold): confirmed 4-arg via disasm at
  * both real call sites below (r3/r4/r5 GPRs plus a single f1 float

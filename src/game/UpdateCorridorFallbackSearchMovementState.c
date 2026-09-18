@@ -26,7 +26,6 @@ extern f32 lbl_8029CB20;
 extern f32 lbl_8029CB74;
 extern u8 lbl_80166450[0x28];
 
-extern s32 fn_8003E43C(void *a, void *b);
 extern s32 fn_800CA24C(void *arg0, void *ptA, void *ptB);
 
 /* Still-undecompiled callees outside this pass's own scope - signatures
@@ -44,6 +43,7 @@ extern f32 fn_801405A4(void); /* real 0-arg landed signature (game/GetReflection
 #include "game/fn_800B32D0.h"
 #include "game/fn_800B7328.h"
 #include "game/TestVerticalProbeVsCollisionNode.h"
+#include "game/fn_8003E43C.h"
 extern s32 TestPointVsCollisionNode(void *self, void *node, void *outPos, f32 threshold);
 extern s32 fn_800AFFB4(void *out, s32 y, s32 x); /* real 3-arg call confirmed at this file's own call site - UpdateCorridorFollowMovementState.c/UpdateYWindowMovementState.c's own sibling calls pass only (out, x), so this one genuinely differs */
 extern s32 FindNearestNodeAndStoreResult(void *actorNode, s32 *pos, f32 *outDist);

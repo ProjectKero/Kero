@@ -72,7 +72,6 @@ extern void fn_8004F678(void *levelData);
  * is also live) - kept as the richest confirmed shape for THIS file's
  * own call, not reconciled against UpdateSwingRotationMovementState.c's simpler one. */
 extern s32 fn_8001C3B8(void *actor, void *obj, f32 dt, f32 oldY);
-extern s32 fn_8003E43C(void *a, void *b);
 /* fn_800AFFB4's own `out` argument is a pointer into the MIDDLE of a
  * caller-owned scratch record (see game/UpdateCorridorFollowMovementState.c's own doc
  * comment for the full writeup of this cluster-wide idiom). Some call
@@ -82,6 +81,7 @@ extern s32 fn_8003E43C(void *a, void *b);
  * this cluster's already-established 2-arg shape for consistency. */
 extern s32 fn_800AFFB4(void *out, s32 y);
 #include "game/InitRumbleChannelPattern.h"
+#include "game/fn_8003E43C.h"
 
 /**
  * @note Address: 0x8001B718

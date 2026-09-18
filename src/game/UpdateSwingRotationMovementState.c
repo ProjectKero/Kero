@@ -17,6 +17,7 @@
 #include "game/fn_80050470.h"
 #include "game/fn_800B32D0.h"
 #include "game/fn_800B7328.h"
+#include "game/fn_8003E43C.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -37,7 +38,6 @@ extern f32 lbl_8029CB08;
 extern f32 lbl_8029CB18;
 extern void *g_levelData;
 
-extern s32 fn_8003E43C(void *a, void *b);
 extern s32 fn_800AFFB4(void *out, s32 z, s32 x); /* raw GPR word args (lwz/stw at this call site, not lfs) - confirmed NOT real float params despite the source values being f32 bit patterns */
 extern f32 fn_801405A4(f32 x);
 

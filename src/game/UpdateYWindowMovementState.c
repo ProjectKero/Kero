@@ -53,8 +53,8 @@ extern f32 lbl_8029CB80;
  * inferred strictly from this function's own real disasm at each call
  * site, not chased transitively. */
 extern s32 fn_800AFFB4(void *out, s32 x);
-extern s32 fn_8003E43C(void *a, void *b);
 #include "game/InitRumbleChannelPattern.h"
+#include "game/fn_8003E43C.h"
 /* fn_80140DE4's shared header (game/fn_80140DE4.h) types its 2nd param
  * f32* - this call site passes a u8*-typed pointer expression
  * (`obj + 0xf8`), which MWCC refuses to implicitly convert to f32*

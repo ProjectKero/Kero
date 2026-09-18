@@ -19,6 +19,7 @@
 #include "game/fn_800B7328.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/TestVerticalProbeVsCollisionNode.h"
+#include "game/fn_8003E43C.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -36,7 +37,6 @@ extern f32 lbl_8029CB1C;
 extern f32 lbl_8029CB20;
 extern u8 lbl_80166450[0x28];
 
-extern s32 fn_8003E43C(void *a, void *b);
 
 /* Still-undecompiled callees outside this pass's own scope - signatures
  * inferred from THIS function's own real disasm at each call site. */

@@ -22,6 +22,7 @@
 #include "game/FindNearestNodeAndCacheResult.h"
 #include "game/TestVerticalProbeVsCollisionNode.h"
 #include "game/fn_80018320.h"
+#include "game/fn_8003E43C.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -90,7 +91,6 @@ extern void fn_8012B7E4(void *actor, s32 kind, f32 *ref, f32 *out, s32 zero, voi
 extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
 extern s32 fn_80040FEC(void *node, void *arg1, s32 zero, f32 y);
 extern s32 FindNearestNodeAndStoreResult(void *tree, void *pos, f32 *out);
-extern s32 fn_8003E43C(void *a, void *b);
 extern void fn_800128F8(void *arg0, void *arg1);
 
 /**

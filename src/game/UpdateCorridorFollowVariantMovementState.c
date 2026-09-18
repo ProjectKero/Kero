@@ -12,6 +12,7 @@
 #include "game/fn_800B32D0.h"
 #include "game/fn_800B7328.h"
 #include "game/ComputeNormalizedDelta.h"
+#include "game/fn_8003E43C.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -35,7 +36,6 @@ extern f32 lbl_8029CB08;
  * inferred strictly from this function's own real disasm at each call
  * site, not chased transitively. */
 extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight, f32 posZ, f32 posX);
-extern s32 fn_8003E43C(void *a, void *b);
 
 /* fn_8012B7E4: real output-struct shape unconfirmed (out of this pass's
  * scope) - `vecA`/`vecB` below are opaque 3-float scratch buffers matching

@@ -49,9 +49,9 @@
 #include "game/OpDispatchLevelDataField.h"
 #include "game/OpStartChampionOrStrokePlayPreset.h"
 #include "game/fn_800478EC.h"
+#include "game/fn_8003E43C.h"
 
 extern void fn_80035650(void);
-extern void fn_8003E43C(void);
 extern void fn_8003E6B8(void);
 extern void fn_800451CC(void);
 extern void MaybeUpdateCourseSelectSelection(void);

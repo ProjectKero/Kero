@@ -72,8 +72,8 @@ extern s32 fn_800AFFB4(void *out, s32 x);
  * takes a leading node pointer (the hit result from a prior
  * fn_800B7328 call) ahead of `self`. */
 
-extern s32 fn_8003E43C(void *a, void *b);
 #include "game/InitRumbleChannelPattern.h"
+#include "game/fn_8003E43C.h"
 
 /* UpdateCorridorFallbackSearchMovementState sits inside this pass's own address range but is not one
  * of its 11 assigned targets - left as an extern, not decompiled here. */
