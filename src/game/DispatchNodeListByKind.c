@@ -29,8 +29,11 @@
  * nothing for that node. `a`'s own +0xc/+0x4c/+0x64 fields are read
  * fresh on every use (not cached), matching every other raw-cast
  * struct accessor in this project. Real struct/field names are
- * unconfirmed; 2 direct `bl` callers found (0x800ACCE8, 0x800AD10C),
- * neither yet identified.
+ * unconfirmed; 2 direct `bl` callers found - 0x800AD10C is
+ * `DrawChampionActorManagerFrame` (real 2-arg call, `(actorManager,
+ * *(void**)(actorManager+0x3C))`, guarded by that same field's own
+ * non-NULL check); 0x800ACCE8 is inside `fn_800ACA70`, still fully
+ * undecompiled.
  *
  * NonMatching: MWCC always names a switch's jump table with its own
  * compiler-internal anonymous `@N` symbol rather than reusing retail's

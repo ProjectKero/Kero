@@ -14,18 +14,12 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/ZeroField0x50AndReturn.h"
 #include "game/fn_800AC740.h"
+#include "game/DispatchNodeListByKind.h"
 
 extern f32 lbl_8029ECE4; /* accumulator seed constant (0.0f, leading guess) */
 extern f32 lbl_8029ECE8; /* 1/8 scale constant for the 8-corner centroid average */
 extern f32 lbl_8029ECEC; /* scale used in the final radius-like scalar below: (lbl_8029ECEC+1) * dot(result,result) */
 
-/* DispatchNodeListByKind's real body (game/DispatchNodeListByKind.c) is
- * confirmed 2-arg (void *a, void *b). Ground-truth disasm at THIS call
- * site (`mr r3,r31; bl 0x800ac024`, right after fn_8013375c(0xe,1))
- * shows only r3 (actorManager) genuinely set up - r4 is left holding
- * fn_8013375c's own dead 2nd argument (1), never reloaded. Real,
- * verified 1-of-2-arg call, not a K&R bug - kept local. */
-extern void DispatchNodeListByKind(s32 actorManager);
 extern void fn_80140E6C(void *dir); /* real canonical body: game/Vec3NormalizeH.c - normalizes a 3-float vector in place (no-op if magnitude < kNormalizeEpsilon), single pointer arg confirmed via that file's own real definition */
 
 /**
@@ -260,8 +254,12 @@ void DrawChampionActorManagerFrame(s32 actorManager) {
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
     }
 
-    if (*(u32 *) (am + 0x3C) != 0U) {
-        DispatchNodeListByKind(actorManager);
+    {
+        void *nodeList = *(void **) (am + 0x3C);
+
+        if (nodeList != NULL) {
+            DispatchNodeListByKind((void *) actorManager, nodeList);
+        }
     }
 
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0U);
