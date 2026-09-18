@@ -8,7 +8,7 @@
  * MaybeTestFlagBit1 precedent, see
  * game/ForwardActorResultFromGameStateResults.c's own comment): r3 is
  * simply forwarded through untouched from this function's own entry,
- * so whatever Thunk_800CD3A8's real caller left in r3 becomes the
+ * so whatever ForwardToMaybeSafeCallFn80109248's real caller left in r3 becomes the
  * callee's arg0. Not fixable without changing this file's own
  * already-confirmed codegen, so the extern below deliberately keeps the
  * mismatched void(void) shape. */
@@ -22,8 +22,8 @@ extern void MaybeSafeCallFn80109248(void);
  * Transparent void(void) forwarder to MaybeSafeCallFn80109248 (see its
  * own comment in game/SoundCriticalSectionWrapperTriple.c). Confirmed
  * caller is game/LevelExitDebugFlagAndSoundThunks.c's
- * Thunk_800CC520.
+ * AlsoForwardToMaybeSafeCallFn80109248.
  */
-void Thunk_800CD3A8(void) {
+void ForwardToMaybeSafeCallFn80109248(void) {
     MaybeSafeCallFn80109248();
 }

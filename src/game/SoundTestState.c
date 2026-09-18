@@ -23,7 +23,7 @@ extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no
  *
  * Exit handler for game state 6 (sound test debug menu, confirmed via
  * "SFX %3d:%s"/"VOX %3d:%s" sprintf format strings): silences ambient
- * sound channel 0, calls Thunk_800CC500 (already landed, game/
+ * sound channel 0, calls ForwardToMaybeSetDebugFlagByte0x4 (already landed, game/
  * LevelExitDebugFlagAndSoundThunks.c), clears pad-slot 1's flags, resets
  * the actor manager, then frees and clears this state's own context
  * (lbl_8029C1A8, allocated by MaybeInitSoundTestState below).
@@ -33,7 +33,7 @@ void MaybeExitSoundTestState(void) {
 
     SetAmbientSoundChannel(0, 0);
 
-    Thunk_800CC500();
+    ForwardToMaybeSetDebugFlagByte0x4();
 
     ClearPadSlotFlags(1U);
 

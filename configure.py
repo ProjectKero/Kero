@@ -1286,7 +1286,7 @@ config.libs = [
             Object(NonMatching, "game/ActorEventHandlerCluster_8002A9B4.c"),  # 3 functions merged from 3 address-contiguous single-handler files (0x8002A9B4-0x8002AB8C, all g_actorEventOpcodeTable members or batch-mined siblings): fn_8002AAF4, OpGetSlotByteField0x84 (both TRUE 100%); OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter (was fn_8002A9B4, renamed 2026-09-05) decompiled via m2c against retail disasm (no unknown instructions) - real logic confirmed using the established PlayerRecord array + g_currentSaveSlot+0x1D..0x22 counter mechanism (see each header's own comment). 85.54% fuzzy (was 78.58%) - duplicating OpIncrementSoundCategoryCounter's own body inline at both the NULL branch and the field0x17==0 fallback (matching retail's real redundant itemId-check/state-reload), and expressing the field0x17/field0x85 accesses via a shared `player+0x14` intermediate pointer, closed most of the gap. Remaining: the item-count loop over g_currentSaveSlot+0x1E..0x22 is a real MWCC auto-unroller trip-count-heuristic plateau (retail keeps a real mtctr/bdnz loop; every for/do-while phrasing tried here either fully unrolls or uses a plain compare-branch loop instead of mtctr) - same documented class as OpCopyArgsAndInvokeHandler's own residual elsewhere in this table, not chased further. Logic/values believed correct.
             Object(Matching, "game/ForwardArraySlotField0x94.c"),
             Object(Matching, "game/ActorEventHandlerCluster_8002ABA8.c"),
-            Object(Matching, "game/ForwardVoidCallToThunk800CC500.c"),
+            Object(Matching, "game/AlsoForwardToMaybeSetDebugFlagByte0x4.c"),
             Object(Matching, "game/RequestGashaponTransition.c"),
             Object(Matching, "game/RequestSoundTestTransition.c"),
             Object(Matching, "game/ActorEventHandlerCluster_8002AD5C.c"),
@@ -1641,7 +1641,7 @@ config.libs = [
         "cflags": cflags_base,
         "progress_category": "game",
         "objects": [
-            Object(Matching, "game/ForwardVoidCallToFn8010A114.c"),
+            Object(Matching, "game/ForwardToMaybeSafeCallFn80109248.c"),
             Object(Matching, "game/LevelExitSoundCategoryThunks.c"),
             Object(Matching, "game/ForwardVoidCallToGetMarkerStateBit.c"),
             Object(Matching, "game/fn_800CD54C.c"),

@@ -23,7 +23,7 @@ extern f32 lbl_8029F10C; /* per-tick delta fed to AdvanceScreenFadeOverlay, same
                            * unconfirmed. */
 
 /* fn_800CC594's own real body (game/InvokeMarkerCallbackE.c) is void -
- * forwards to the still-unimplemented Thunk_800CD3C8(a, 0x7F, 0x40) and
+ * forwards to the still-unimplemented ForwardToInvokeSoundFnWithCriticalSection(a, 0x7F, 0x40) and
  * returns nothing. THIS call site genuinely stores whatever value is left
  * in r3 afterward into the sound-test state's own sound-handle field, same
  * per-call-site divergence class game/InvokeMarkerCallbackD.c's own comment
@@ -61,11 +61,11 @@ extern u32 fn_800CC594(u16 a);
  *    of the 4 scroll-overflow bits instead just RESETS the SFX index
  *    (+0x1A) to 0 - a real asymmetry with the VOX tab below, not a bug.
  *  - VOX tab: `PAD_BUTTON_A` plays the selected VOX line (`fn_800CC4C8`) or
- *    stops playback if the index is 0 (`Thunk_800CC500`), `PAD_TRIGGER_R`
+ *    stops playback if the index is 0 (`ForwardToMaybeSetDebugFlagByte0x4`), `PAD_TRIGGER_R`
  *    switches back to the SFX tab; the 4 scroll-overflow bits step the VOX
  *    index (+0x1C) by -1/+1/-10/+10 with wraparound over 77 entries.
  *  - Either tab: `PAD_BUTTON_B` closes any open sound handle
- *    (`Thunk_800CC520`) and requests a transition back to
+ *    (`AlsoForwardToMaybeSafeCallFn80109248`) and requests a transition back to
  *    `GAME_STATE_COURSE_SELECT`.
  *  - Outside of a `PAD_BUTTON_B` exit, releasing `PAD_BUTTON_A` also closes
  *    any open sound handle (checked against pad 0's real `held`, not the
@@ -174,7 +174,7 @@ void MaybeUpdateSoundTestSelection(void *state, s32 elapsedFrames) {
 
         if (flags & PAD_BUTTON_B) {
             if (*(u32 *) ((u8 *) state + 0x20) != 0) {
-                Thunk_800CC520();
+                AlsoForwardToMaybeSafeCallFn80109248();
                 *(u32 *) ((u8 *) state + 0x20) = 0;
             }
             *(u8 *) ((u8 *) state + 0x18) = 0xFF;
@@ -182,7 +182,7 @@ void MaybeUpdateSoundTestSelection(void *state, s32 elapsedFrames) {
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
         } else {
             if (!(held & PAD_BUTTON_A) && *(u32 *) ((u8 *) state + 0x20) != 0) {
-                Thunk_800CC520();
+                AlsoForwardToMaybeSafeCallFn80109248();
                 *(u32 *) ((u8 *) state + 0x20) = 0;
             }
 
@@ -223,7 +223,7 @@ void MaybeUpdateSoundTestSelection(void *state, s32 elapsedFrames) {
                     if (index != 0) {
                         fn_800CC4C8(index - 1);
                     } else {
-                        Thunk_800CC500();
+                        ForwardToMaybeSetDebugFlagByte0x4();
                     }
                 } else if (flags & PAD_TRIGGER_R) {
                     *(u8 *) ((u8 *) state + 0x18) = 0;

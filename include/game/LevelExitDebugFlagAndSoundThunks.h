@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void Thunk_800CC500(void);
+void ForwardToMaybeSetDebugFlagByte0x4(void);
 
 #endif

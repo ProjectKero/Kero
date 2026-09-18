@@ -14,8 +14,8 @@
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Retail-contiguous with game/ForwardVoidCallToFn8010A114.c's
- * Thunk_800CD3A8 (ends exactly where this starts) - same level-exit
+ * Retail-contiguous with game/ForwardToMaybeSafeCallFn80109248.c's
+ * ForwardToMaybeSafeCallFn80109248 (ends exactly where this starts) - same level-exit
  * sound-cleanup thunk cluster. Masks its args and forwards to
  * `InvokeSoundFnWithCriticalSection` (game/InvokeSoundFnWithCriticalSection.c,
  * now landed) with a hardcoded 4th argument of 0. Kept on a local
@@ -24,10 +24,10 @@
  * site to 7 real diffs (a real `clrlwi`-style narrowing this call site's
  * own register widths don't need), same convention as
  * game/Thunk_800CC5BC.c's own documented reasoning for the sibling
- * Thunk_800CD3C8 call there. Sole confirmed caller: Thunk_800CC540
+ * ForwardToInvokeSoundFnWithCriticalSection call there. Sole confirmed caller: ForwardSwappedToInvokeSoundFnWithCriticalSection
  * below.
  */
-s32 Thunk_800CD3C8(s32 arg0, s32 arg1, s32 arg2) {
+s32 ForwardToInvokeSoundFnWithCriticalSection(s32 arg0, s32 arg1, s32 arg2) {
     s32 InvokeSoundFnWithCriticalSection(u16, u8, u8, s32);
     return InvokeSoundFnWithCriticalSection(arg0, arg1, arg2, 0);
 }

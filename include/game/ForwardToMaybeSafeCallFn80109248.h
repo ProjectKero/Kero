@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void Thunk_800CD3A8(void);
+void ForwardToMaybeSafeCallFn80109248(void);
 
 #endif

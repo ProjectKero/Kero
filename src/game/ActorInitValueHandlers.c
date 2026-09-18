@@ -532,7 +532,7 @@
 #include "game/SetResultToPrevGameStateIndex.h"
 #include "game/SetResultToSmallRandom.h"
 #include "game/SetResultToUnlockMask.h"
-#include "game/Thunk_8002ABF4.h"
+#include "game/AlsoForwardToMaybeSetDebugFlagByte0x4.h"
 #include "game/Thunk_8002AD0C.h"
 #include "game/ForwardVoidCallToFn800CD028.h"
 #include "game/Thunk_8002D68C.h"
@@ -871,7 +871,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardSlotGroundPosition, /* 327 */
     Nop_8013615C, /* 328 */
     OpDispatchOneArgByFlag1, /* 329 */
-    Thunk_8002ABF4, /* 330 */
+    AlsoForwardToMaybeSetDebugFlagByte0x4, /* 330 */
     OpForwardFourLookupsWithResult1, /* 331 */
     OpAdvanceStateByteAndStorePayload0x150, /* 332 */
     OpForwardArraySlotField0x94, /* 333 */

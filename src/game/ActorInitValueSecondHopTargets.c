@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
-#include "game/ForwardVoidCallToFn8010A114.h"
+#include "game/ForwardToMaybeSafeCallFn80109248.h"
 #include "game/fn_800CD028.h"
 #include "game/fn_800CD068.h"
 
@@ -35,7 +35,7 @@ extern void Thunk_800CD5B4(s32 arg0);
  * contiguously between the confirmed ones in retail's own address layout
  * with no gap, so is kept together in this file rather than split
  * further. All 4 forward onward to still-undecompiled functions
- * (fn_800CD028, fn_800CD068, Thunk_800CD5B4, Thunk_800CD3A8) - none of
+ * (fn_800CD028, fn_800CD068, Thunk_800CD5B4, ForwardToMaybeSafeCallFn80109248) - none of
  * those give back any additional field/name context yet.
  */
 void ForwardToFn800CD028(void) {
@@ -54,5 +54,5 @@ void ForwardOffsetToThunk800CD5B4(s32 *arg0) {
 }
 
 void ForwardToThunk800CD3A8(void) {
-    Thunk_800CD3A8();
+    ForwardToMaybeSafeCallFn80109248();
 }

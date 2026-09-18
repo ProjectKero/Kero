@@ -15,7 +15,7 @@ extern u8 lbl_8027E604[0x100];
  * lbl_8027E604 lookup table (same table/indexing shape as
  * src/dsp/fn_80104F48.c's own `lbl_8027E604[(phase*2)&0x1FE]` read - here
  * offset by +1 instead of +0). 2 known callers (game/Thunk_800CC5BC.c's
- * Thunk_800CD3C8 and game/LevelExitSoundCategoryThunks.c's Thunk_800CD3C8)
+ * ForwardToInvokeSoundFnWithCriticalSection and game/LevelExitSoundCategoryThunks.c's ForwardToInvokeSoundFnWithCriticalSection)
  * already mask their own args to u16/u8/u8 before calling, but the real
  * fn_80108F34 call here needs plain, unmasked s32 register values to avoid
  * emitting extra `clrlwi` truncation instructions retail doesn't have, so

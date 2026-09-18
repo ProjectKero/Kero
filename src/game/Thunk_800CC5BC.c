@@ -9,7 +9,7 @@
  * forwarding wrapper, same shape as MaybeInvokeMarkerCallbackA/B (both
  * parameters pass straight through untouched) but NOT the same target -
  * despite living right next to fn_800CD31C (MaybeInvokeMarker's real
- * address), this instead calls Thunk_800CD3C8 (2026-09-10: real name,
+ * address), this instead calls ForwardToInvokeSoundFnWithCriticalSection (2026-09-10: real name,
  * was fn_800CD3C8 - see game/LevelExitSoundCategoryThunks.h; its own
  * real body forwards to InvokeSoundFnWithCriticalSection, still not independently landed), a
  * much simpler function that just masks its 3 arguments to u16/u8/u8
@@ -19,11 +19,11 @@
  * address and the old "CallbackC" name it used to carry - it's the same
  * level-exit sound-category thunk cluster as game/
  * LevelExitSoundCategoryThunks.c/game/InvokeMarkerCallbackD.c/game/
- * InvokeMarkerCallbackE.c (all target Thunk_800CD3C8), just physically
+ * InvokeMarkerCallbackE.c (all target ForwardToInvokeSoundFnWithCriticalSection), just physically
  * separated in retail's own layout. `b` is a plain byte value here, not
  * a pointer. 2 direct `bl` callers found (0x8002B58C, 0x80045B48).
  *
- * game/PlayUISound.c's own call site confirms Thunk_800CD3C8's 1st param
+ * game/PlayUISound.c's own call site confirms ForwardToInvokeSoundFnWithCriticalSection's 1st param
  * is s32-wide there, but THIS call site's own `a` (a u16 function
  * parameter, not guaranteed zero-extended into a full clean register)
  * genuinely needs the narrower u16 declaration - switching to the
@@ -33,8 +33,8 @@
  * callee's own unimplemented body, only the register-width contract at
  * each call site differs.
  */
-extern void Thunk_800CD3C8(u16 a, u8 b, u8 c);
+extern void ForwardToInvokeSoundFnWithCriticalSection(u16 a, u8 b, u8 c);
 
 void Thunk_800CC5BC(u16 a, u8 b) {
-    Thunk_800CD3C8(a, b, 0x40);
+    ForwardToInvokeSoundFnWithCriticalSection(a, b, 0x40);
 }

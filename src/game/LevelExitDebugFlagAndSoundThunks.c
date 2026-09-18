@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ForwardVoidCallToFn8010A114.h"
+#include "game/ForwardToMaybeSafeCallFn80109248.h"
 #include "game/SetDebugFlagByte0x4.h"
 #include "game/LevelExitSoundCategoryThunks.h"
 
@@ -13,7 +13,7 @@
  * Callers are ExitLevelState (game/LevelStateExit.c) and
  * game/SoundTestState.c.
  */
-void Thunk_800CC500(void) {
+void ForwardToMaybeSetDebugFlagByte0x4(void) {
     MaybeSetDebugFlagByte0x4();
 }
 
@@ -22,12 +22,12 @@ void Thunk_800CC500(void) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Retail-contiguous sibling of Thunk_800CC500 above: transparent
- * void(void) forwarder to Thunk_800CD3A8
- * (game/ForwardVoidCallToFn8010A114.c).
+ * Retail-contiguous sibling of ForwardToMaybeSetDebugFlagByte0x4 above: transparent
+ * void(void) forwarder to ForwardToMaybeSafeCallFn80109248
+ * (game/ForwardToMaybeSafeCallFn80109248.c).
  */
-void Thunk_800CC520(void) {
-    Thunk_800CD3A8();
+void AlsoForwardToMaybeSafeCallFn80109248(void) {
+    ForwardToMaybeSafeCallFn80109248();
 }
 
 /**
@@ -35,10 +35,10 @@ void Thunk_800CC520(void) {
  * @note Size: 0x2C
  * @note Match: 100%
  *
- * Retail-contiguous sibling of Thunk_800CC520 above: forwards to
- * Thunk_800CD3C8 (game/LevelExitSoundCategoryThunks.c) with its last
+ * Retail-contiguous sibling of AlsoForwardToMaybeSafeCallFn80109248 above: forwards to
+ * ForwardToInvokeSoundFnWithCriticalSection (game/LevelExitSoundCategoryThunks.c) with its last
  * two arguments swapped.
  */
-s32 Thunk_800CC540(s32 arg0, s32 argA, s32 argB) {
-    return Thunk_800CD3C8(arg0, argB, argA);
+s32 ForwardSwappedToInvokeSoundFnWithCriticalSection(s32 arg0, s32 argA, s32 argB) {
+    return ForwardToInvokeSoundFnWithCriticalSection(arg0, argB, argA);
 }

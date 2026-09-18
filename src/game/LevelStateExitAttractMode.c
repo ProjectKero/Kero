@@ -133,7 +133,7 @@ void MaybeExitLevelStateAttractMode(void) {
         }
     }
 
-    Thunk_800CC500();
+    ForwardToMaybeSetDebugFlagByte0x4();
     MaybeConditionalHeapFree2(*(ScaleRecord **) (ctx + 0x85F4));
     fn_8006D49C(ctx + 0x808);
 

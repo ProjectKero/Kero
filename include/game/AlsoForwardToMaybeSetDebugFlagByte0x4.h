@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void Thunk_8002ABF4(ActorEventRecord *record, void *stack);
+void AlsoForwardToMaybeSetDebugFlagByte0x4(ActorEventRecord *record, void *stack);
 
 #endif

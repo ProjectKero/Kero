@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
-#include "game/Thunk_8002ABF4.h"
+#include "game/AlsoForwardToMaybeSetDebugFlagByte0x4.h"
 
 
 /**
@@ -9,11 +9,11 @@
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Transparent void(void) forwarder to the already-landed Thunk_800CC500
+ * Transparent void(void) forwarder to the already-landed ForwardToMaybeSetDebugFlagByte0x4
  * (game/LevelExitDebugFlagAndSoundThunks.c), which itself forwards to
  * MaybeSetDebugFlagByte0x4 - same "ForwardVoidCallTo<Target>" convention
  * used throughout this project for this shape (see e.g.
- * game/ForwardVoidCallToFn8010A114.c). No direct `bl` caller exists
+ * game/ForwardToMaybeSafeCallFn80109248.c). No direct `bl` caller exists
  * anywhere in .text; confirmed reached only through a data-held function
  * pointer at .data:0x80167180 (part of a large run of void(void)-shaped
  * .text addresses spanning roughly 0x80166C58-0x80167448, itself
@@ -30,6 +30,6 @@
  * it lives in this data region. Graduated on the strength of the
  * confirmed forwarding target alone.
  */
-void Thunk_8002ABF4(ActorEventRecord *record, void *stack) {
-    Thunk_800CC500();
+void AlsoForwardToMaybeSetDebugFlagByte0x4(ActorEventRecord *record, void *stack) {
+    ForwardToMaybeSetDebugFlagByte0x4();
 }

@@ -30,7 +30,7 @@ extern s32 lbl_8029C068;
  * (`+0xA4/+0xA8/+0xAC/+0xAE/+0xB0`, the SAME past-stride fields
  * game/GameState.h's own `PlayerRecord` comment flags) into
  * `g_levelTransitionParams`, tears the level down, and clears
- * `g_levelData` - same teardown sequence (`Thunk_800CC500`,
+ * `g_levelData` - same teardown sequence (`ForwardToMaybeSetDebugFlagByte0x4`,
  * `MaybeConditionalHeapFree2`, `fn_8006D49C`, the 3 conditional frees,
  * `fn_800101E4`, `fn_8013FC1C`, `MaybeReleaseObjectPoolNodes`,
  * `MaybeResetActorManager`, the ambient-channel-7..4 sweep, `GameHeapFree`)
@@ -143,7 +143,7 @@ void ExitLevelStateStrokePlay(void) {
     *(s32 *) ((u8 *) &g_levelTransitionParams + 0x34) = 0;
     *(s32 *) ((u8 *) &g_levelTransitionParams + 0x10) = 0;
 
-    Thunk_800CC500();
+    ForwardToMaybeSetDebugFlagByte0x4();
     MaybeConditionalHeapFree2(*(ScaleRecord **) (ctx + 0x85F4));
     fn_8006D49C(ctx + 0x808);
 
