@@ -914,6 +914,9 @@ game/DrawChampionTrailMarkerDecal.c:
 game/BindTextureFromNestedActorExtraDataField0x32.c:
 	.text       start:0x8004EFB0 end:0x8004F024
 
+game/fn_8004F478.c:
+	.text       start:0x8004F478 end:0x8004F678
+
 game/fn_8004F6A4.c:
 	.text       start:0x8004F678 end:0x8004F73C
 
