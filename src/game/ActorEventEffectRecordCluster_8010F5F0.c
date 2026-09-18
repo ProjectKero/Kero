@@ -5,11 +5,12 @@
 #include "game/fn_8011D2CC.h"
 #include "game/OrBitsIntoNoteBankTable.h"
 #include "game/ActorEventEffectRecordCluster_8010F5F0.h"
+#include "dsp/fn_8011B4D0.h"
 
 /**
  * @file
  * @note Address: 0x8010F5F0 (fn_8010F5F0), 0x8010F76C (fn_8010F76C), 0x8010F8E8 (fn_8010F8E8), through 0x8010FA4C
- * @note Match: 61.83% (fn_8010F5F0, fn_8010F76C), 46.57% (fn_8010F8E8)
+ * @note Match: 61.83% (fn_8010F5F0, fn_8010F76C), 47.30% (fn_8010F8E8)
  *
  * 3 more event handlers (0x8010F5F0-0x8010FA4C), between
  * game/PercentEffectHandlerCluster_8010E8BC.c and game/fn_8010FA4C.c.
@@ -43,21 +44,24 @@
  * fn_8011D2DC pack/convert pair as game/ActorEventVoiceHandlerCluster_
  * 8010D730.c) and a byte at ctx+0x131, then dispatches on event[0]'s
  * "kind" byte (0-2, else no-op): kind 0 clears a "played" bit
- * (ctx+0x118 & ~0x400) after an optional fn_8011B4D0(0x41, note, 0)
- * call; kind 1 unconditionally does fn_8011B4D0(0x41, note, 0x7F) then
- * falls into a shared tail; kind 2 checks fn_8011BCEC's rate-table
+ * (ctx+0x118 & ~0x400) after an optional fn_8011B4D0(0x41, bank, note, 0)
+ * call; kind 1 unconditionally does fn_8011B4D0(0x41, bank, note, 0x7F)
+ * then falls into a shared tail; kind 2 checks fn_8011BCEC's rate-table
  * result against a threshold (0x1F80) before falling into the same
  * shared tail. The shared tail conditionally calls fn_80106C00(ctx) (if
  * ctx+0x118's bit 0x400 and ctx+0x114's bit 0 aren't already both set)
  * then unconditionally sets the 0x400 bit.
  *
- * Real m2c call-argument bug fixed (same class documented throughout
- * this gap): fn_8010F8E8's kind-2 call to fn_8011BCEC only had m2c's
- * guessed 2 arguments (0x41, note) - disasm confirms a real 3rd argument
- * (bank, ctx+0x121) is passed via r4, which m2c missed because r4 was
- * last set by the immediately preceding `bank != 0xFF` guard check
- * rather than freshly for this call. Matches fn_8011BCEC's own confirmed
- * 3-argument header (include/dsp/fn_8011BCEC.h).
+ * Real m2c call-argument bugs fixed (same class throughout this gap):
+ * both of fn_8010F8E8's kind-0/kind-1 calls to fn_8011B4D0, and its
+ * kind-2 call to fn_8011BCEC, only had m2c's guessed 2-3 arguments -
+ * disasm confirms a real extra argument (bank, ctx+0x121, loaded into r4
+ * by the immediately preceding `bank != 0xFF` guard check) is passed
+ * through to EVERY one of these 3 calls via that same still-live r4, not
+ * just the one m2c happened to catch. fn_8011B4D0's real call sites in
+ * dsp/fn_80104F48.c and dsp/MaybeAllocateSoundObject.c independently
+ * confirm the same real 4-argument (opcode, index/slot, channel, value)
+ * shape via include/dsp/fn_8011B4D0.h.
  *
  * NonMatching (no permuter/codegen-tuning pass run on this batch). Logic
  * confirmed correct via direct disasm cross-check of every field/offset/
@@ -72,7 +76,6 @@ extern u8 lbl_8027EAD4[0x484];
 extern u8 lbl_8027E654[0x480];
 
 /* Still unclaimed. */
-extern void fn_8011B4D0(s32, u8, s32);
 extern void fn_80106C00(void *ctx);
 
 void fn_8010F5F0(void *arg0, void *arg1) {
@@ -170,7 +173,7 @@ void fn_8010F8E8(void *arg0, void *arg1) {
 
     if (kind == 0) {
         if (bank != 0xFF) {
-            fn_8011B4D0(0x41, note, 0);
+            fn_8011B4D0(0x41, bank, note, 0);
         }
         M2C_FIELD(arg0, s32 *, 0x118) = M2C_FIELD(arg0, s32 *, 0x118) & ~0x400;
         M2C_FIELD(arg0, s32 *, 0x114) = M2C_FIELD(arg0, s32 *, 0x114) & ~0;
@@ -178,7 +181,7 @@ void fn_8010F8E8(void *arg0, void *arg1) {
     }
     if (kind == 1) {
         if (bank != 0xFF) {
-            fn_8011B4D0(0x41, note, 0x7F);
+            fn_8011B4D0(0x41, bank, note, 0x7F);
         }
     } else if (kind == 2) {
         if (bank == 0xFF || fn_8011BCEC(0x41, bank, note) <= 0x1F80U) {

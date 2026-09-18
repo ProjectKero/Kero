@@ -15,6 +15,7 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/fn_800224DC.h"
 #include "game/FindNearestNodeAndCacheResult.h"
+#include "game/fn_80040FEC.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -120,7 +121,6 @@ extern f32 lbl_8029CB74;
  * inferred strictly from THIS function's own real disasm at each call
  * site, not independently confirmed against their own bodies. */
 extern s32 fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
-extern s32 fn_80040FEC(void *node, void *arg1, s32 flag, s32 y);
 extern void fn_8004F678(void *levelData);
 /* SetVec3.h/SetupVec3AddPairedSingle.h - real headers, used directly (was flagged
  * by a scattered-extern scan: local externs here disagreed with both on
@@ -170,7 +170,7 @@ extern void fn_8012CEC0(void *a, void *b, void *pos, u8 *row);
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 67.26%
+ * @note Match: 68.15%
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState/
  * UpdateSwingCorridorMovementState (same actor movement/collision cluster) - shares their
@@ -249,6 +249,16 @@ extern void fn_8012CEC0(void *a, void *b, void *pos, u8 *row);
  * its ~6 call sites) plus the resulting register-allocation cascade -
  * legitimate future work, not chased further this pass given the
  * amount of per-call-site paired-single re-derivation it would need.
+ *
+ * REAL BUG found and fixed (scattered-extern disagreement audit): the
+ * hit-reaction fn_80040FEC call had a spurious 4th argument
+ * (`*(s32 *) (self + 0x38)`) that doesn't exist in retail - disasm at
+ * this exact call site shows only r3/r4/r5 set immediately before the
+ * `bl` (marker, marker+0x54, 1); the register a 4th arg would occupy
+ * (r6) was already consumed by the preceding `marker->0xec = self->0x38`
+ * store and never reloaded for the call. Matches fn_80040FEC's real
+ * 3-arg header (include/game/fn_80040FEC.h) and its other, already-
+ * correct 3-arg call sites project-wide.
  */
 void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
@@ -690,7 +700,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 *(f32 *) (obj + 0xf0) = *(f32 *) (self + 0x3c);
                 *(f32 *) (obj + 0xf4) = *(f32 *) (self + 0x40);
 
-                if (fn_80040FEC(marker, marker + 0x54, 1, *(s32 *) (self + 0x38)) != 0) {
+                if (fn_80040FEC(marker, marker + 0x54, 1) != 0) {
                     fn_8003ED64(marker);
                     *(u16 *) (marker + 0x7e) = 0;
                 } else {

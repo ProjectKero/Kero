@@ -23,6 +23,7 @@
 #include "game/TestVerticalProbeVsCollisionNode.h"
 #include "game/fn_80018320.h"
 #include "game/fn_8003E43C.h"
+#include "game/fn_80040FEC.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -90,13 +91,12 @@ extern s32 fn_800AFFB4(void *out, s32 z, s32 x);
 #include "game/GetReflectionAngle.h"
 #include "game/fn_800128F8.h"
 extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
-extern s32 fn_80040FEC(void *node, void *arg1, s32 zero, f32 y);
 extern s32 FindNearestNodeAndStoreResult(void *tree, void *pos, f32 *out);
 
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 53.89%
+ * @note Match: 54.29%
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState (same
  * actor movement/collision cluster) - shares their exact collision-
@@ -159,6 +159,16 @@ extern s32 FindNearestNodeAndStoreResult(void *tree, void *pos, f32 *out);
  * past the early prologue given the frame-size gap, so any further pass
  * needs address-by-address ground-truth cross-referencing, not a
  * straight side-by-side diff.
+ *
+ * REAL BUG found and fixed (scattered-extern disagreement audit): the
+ * hit-reaction fn_80040FEC call had a spurious 4th argument
+ * (`*(f32 *) (self + 0x38)`) that doesn't exist in retail - disasm at
+ * this exact call site shows only r3/r4/r5 set immediately before the
+ * `bl` (marker, marker+0x54, 0); the register a 4th arg would occupy
+ * (r6) was already consumed by the preceding `marker->0x18 = self->0x38`
+ * store and never reloaded. Matches fn_80040FEC's real 3-arg header
+ * (include/game/fn_80040FEC.h) and its other, already-correct 3-arg call
+ * sites project-wide. 53.89% -> 54.29% fuzzy.
  */
 void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
@@ -264,7 +274,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                 *(f32 *) (marker + 0x20) = *(f32 *) (self + 0x40);
                 *(f32 *) (marker + 0x8c) = lbl_8029CAD4;
 
-                if (fn_80040FEC(marker, marker + 0x54, 0, *(f32 *) (self + 0x38)) != 0) {
+                if (fn_80040FEC(marker, marker + 0x54, 0) != 0) {
                     fn_8003ED64(marker);
                     *(u16 *) (marker + 0x7e) = 0;
 
