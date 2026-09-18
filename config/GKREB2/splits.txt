@@ -2005,17 +2005,8 @@ game/TestSphereVsOrientedBoxNode.c:
 game/MaybeTestAabbAgainstFrustum.c:
 	.text       start:0x800B5FF0 end:0x800B60C8
 
-game/TestSegmentVsCapsuleNode.c:
-	.text       start:0x800B66E0 end:0x800B6A0C
-
-game/TestSegmentVsFaceNode.c:
-	.text       start:0x800B6A0C end:0x800B6D94
-
-game/TestPointVsCollisionNode.c:
-	.text       start:0x800B6D94 end:0x800B6FE0
-
-game/fn_800B6FE0.c:
-	.text       start:0x800B6FE0 end:0x800B7328
+game/TestNodeCollisionCluster.c:
+	.text       start:0x800B66E0 end:0x800B7328
 
 game/TestPointInsideConvexFaceRegion.c:
 	.text       start:0x800B76C8 end:0x800B7810
