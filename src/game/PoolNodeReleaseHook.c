@@ -6,6 +6,8 @@
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/fn_8012C3E0.h"
 #include "game/ResetVariableArrayAndSecondaryBuffer.h"
+#include "game/Actor.h"
+#include "game/RenderSlotExtraData.h"
 
 /**
  * @note Address: 0x800B1C58
@@ -51,8 +53,11 @@
  *    forwards again to the still-undecompiled Thunk_800CD5B4).
  *  - anything else (a bounds check on `(type - 3) > 10` unsigned, before
  *    the jump table is even indexed): no-op.
- * Real struct/field names largely unconfirmed past what's documented
- * above and in the sibling pool-node-release files.
+ * `node` is a real `Actor*` (game/Actor.h); type-4's own +0xD0 sub-buffer
+ * is the confirmed `RenderSlotExtraData.link` field (game/
+ * RenderSlotExtraData.h). Other real struct/field names largely
+ * unconfirmed past what's documented above and in the sibling
+ * pool-node-release files.
  *
  * NonMatching (21 real diffs, raw_bytes_match): every case body's own
  * instructions, operand order, and call sequence already match
@@ -78,18 +83,21 @@
  *    it (real UB, not a legitimate fix) - rejected.
  */
 void PoolNodeReleaseHook(u8 *node) {
-    switch (*(u8 *) (node + 0x16)) {
+    Actor *actor = (Actor *) node;
+
+    switch (actor->type) {
     case 3:
     case 0xC:
-        if (*(u32 *) (node + 0x10) & 0x04000000) {
-            if (*(void **) (*(u8 **) (node + 0x74) + 0xC) != NULL) {
-                GameHeapFree(*(void **) (*(u8 **) (node + 0x74) + 0xC));
-                *(void **) (*(u8 **) (node + 0x74) + 0xC) = NULL;
+        if (actor->flags & 0x04000000) {
+            if (*(void **) ((u8 *) actor->extraData + 0xC) != NULL) {
+                GameHeapFree(*(void **) ((u8 *) actor->extraData + 0xC));
+                *(void **) ((u8 *) actor->extraData + 0xC) = NULL;
             }
         }
         break;
     case 4: {
-        u8 *sub = *(u8 **) (*(u8 **) (node + 0x74) + 0xD0);
+        RenderSlotExtraData *extraData = (RenderSlotExtraData *) actor->extraData;
+        u8 *sub = (u8 *) extraData->link;
 
         if (*(void **) (sub + 0x54) != NULL) {
             GameHeapFree(*(void **) (sub + 0x54));
@@ -99,8 +107,8 @@ void PoolNodeReleaseHook(u8 *node) {
         break;
     }
     case 7:
-        FreeRenderSlotWeightBlendData(*(void **) (node + 0x74));
-        *(void **) (node + 0x74) = NULL;
+        FreeRenderSlotWeightBlendData(actor->extraData);
+        actor->extraData = NULL;
         break;
     case 0xD:
         Thunk_800CBD8C((s32 *) node);
@@ -118,7 +126,7 @@ void PoolNodeReleaseHook(u8 *node) {
         break;
     }
     case 8: {
-        u8 *sub = *(u8 **) (node + 0x74);
+        u8 *sub = (u8 *) actor->extraData;
 
         if (*(u8 *) (sub + 4) == 0x12 || *(u8 *) (sub + 4) == 0x13) {
             if (*(void **) (sub + 0x1C) != NULL) {
