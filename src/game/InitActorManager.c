@@ -220,7 +220,7 @@ ActorManager *InitActorManager(void) {
         am->slotDescriptorBlock = fn_800AE208(0x40);
         MaybeAllocTaskManager(0x50);
 
-        am->trackedVec3Obj = (void *) fn_8013B24C(6, 8, lbl_8029ED04, lbl_8029ED04, lbl_8029ED14, lbl_8029ED0C, lbl_8029ED10);
+        am->trackedObj = (void *) fn_8013B24C(6, 8, lbl_8029ED04, lbl_8029ED04, lbl_8029ED14, lbl_8029ED0C, lbl_8029ED10);
 
         fn_8012C524((s32 *) am->actorPool, (s32) am->shapeTable);
 

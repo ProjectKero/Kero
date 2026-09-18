@@ -136,8 +136,8 @@ void MaybeResetActorManager(void *actorManager) {
         MaybeResetIndexedArraySlot(base->slotDescriptorBlock);
         fn_80136408();
 
-        if (base->trackedVec3Obj != NULL) {
-            fn_8013AFD4(base->trackedVec3Obj);
+        if (base->trackedObj != NULL) {
+            fn_8013AFD4(base->trackedObj);
         }
         fn_800B9B20();
 

@@ -25,7 +25,7 @@
  */
 s32 GetActorManagerVec3Field(void *out) {
     ActorManager *mgr = g_actorManager;
-    u8 *obj = (u8 *) mgr->trackedVec3Obj;
+    u8 *obj = (u8 *) mgr->trackedObj;
 
     if (obj != NULL) {
         s32 x = *(s32 *) (obj + 0x78);

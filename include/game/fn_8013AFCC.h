@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8013AFCC(s8 *arg0, s8 arg1);
+void fn_8013AFCC(void *arg0, s8 arg1);
 
 #endif

@@ -44,24 +44,17 @@ static inline void CopyBlob0x48(void *dst, void *src) {
 /**
  * @note Address: 0x800AD458
  * @note Size: 0x284
- * @note Match: 96.42%
+ * @note Match: 95.77%
  *
  * Confirmed caller: MaybeInitPicwickState (game/PicwickState.c), passing
  * `(actorManager, g_stateAssetTable + 4, 0, 0)` - so `arg2`/`arg3` are both
  * inert at that call site (the whole `arg2`-gated node-walk block and
- * the `arg3` function-pointer call are skipped there).
- *
- * CORRECTED 2026-09-18: a prior pass of this comment claimed `arg1` was
- * "a genuinely dead parameter never read by this function body at all"
- * because r4 is never touched by any instruction INSIDE this function's
- * own body after the prologue - true, but the wrong scope: `arg1` is
- * still live in r4 at the call to ResolveCourseHandle below, and ground-truth
- * disasm of THAT function (now landed, see game/ResolveCourseHandle.c) confirms
- * it takes `arg1` as its own real 2nd parameter (`tableEntry`, forwarded
- * straight through to LoadDvdAssetEntry) - so `arg1` is genuinely used,
- * just one call away from where the earlier pass was looking. Every real
- * caller of THIS function passes `g_stateAssetTable + N` as `arg1`,
- * confirming it's a DVD asset-table entry pointer, not dead data.
+ * the `arg3` function-pointer call are skipped there). `arg1` is never
+ * read directly in this function's own body, but stays live in r4 into
+ * the call to ResolveCourseHandle below, which takes it as its own real
+ * `tableEntry` parameter (game/ResolveCourseHandle.c, forwarded to
+ * LoadDvdAssetEntry) - genuinely used, not dead. Every real caller
+ * passes `g_stateAssetTable + N` as `arg1`.
  *
  * Real logic, in order:
  * 1) Zeroes actorManager's own +0x14/+0x18/+0x20/+0x24 fields and calls
@@ -87,18 +80,11 @@ static inline void CopyBlob0x48(void *dst, void *src) {
  * 5) If g_resolvedCourseHandle's own `field50` signed halfword is >= 0:
  *    calls the already-landed fn_80134D70 (game/fn_80134D70.h) with
  *    actorManager->0x44 as `a` and that SAME `field50` halfword as `b` -
- *    CORRECTED (was a real dropped-arg bug, not a stylistic no-op): a
- *    prior pass of this file assumed `b` was genuinely uninitialized
- *    because r4 is never explicitly reloaded between the `>= 0` gate
- *    check and the `bl` (confirmed via disasm), but r4 already holds
- *    exactly this value from the `lha r4, 0x50(r3)` a few instructions
- *    earlier - the subsequent `extsh.` only copies it into r0 to set
- *    the compare flags, r4 itself is left untouched - so retail's real
- *    `b` argument IS g_resolvedCourseHandle's own `field50` field, just
- *    never reloaded because it's still live in the right register (the same
- *    "value stays live across the branch, no reload" idiom this
- *    project's own game/TickChampionActorManagerFrame.c doc comment already documents for
- *    its sibling `owner` check).
+ *    never explicitly reloaded between the `>= 0` gate check and the
+ *    `bl` since it's still live in the right register (the same "value
+ *    stays live across the branch, no reload" idiom this project's own
+ *    game/TickChampionActorManagerFrame.c doc comment documents for its
+ *    sibling `owner` check).
  * 6) If `arg3` is non-zero, calls it as a bare function pointer.
  * 7) If `arg2` is non-zero: walks a singly-linked node list rooted at
  *    `actorManager->0x10`'s own +0x8 field (next pointer at each node's
@@ -127,74 +113,33 @@ static inline void CopyBlob0x48(void *dst, void *src) {
  *    after this function returns.
  * 10) Finishes with GXInvalidateVtxCache/GXInvalidateTexAll.
  *
- * Confirmed via m2c + ground-truth disasm cross-check
- * (build/GKREB2/asm/auto_01_800AC1A8_text.s): several real m2c bugs
- * fixed by hand -
- *   - fn_8012D48C's call here had a spurious 4th pointer argument
- *     (`&lbl_80262718`) m2c inferred from 2 float loads that were
- *     simply still live in f1/f2 going into the call, not real
- *     arguments - real signature is the already-confirmed 5-arg one.
- *   - fn_8013AFCC's 1st argument is `actorManager->0x40` itself (a
- *     pointer, matching its own already-confirmed `s8 *` signature),
- *     not a dereferenced/cast scalar as m2c guessed.
- *   - fn_8013B0A4's call here was missing its real 1st argument
- *     entirely (`actorManager->0x40`, still live in r3 from an earlier
- *     null-check) - m2c's guess started from what should be the 2nd
- *     argument.
- *   - the node-walk's first-time (`owner == NULL`) branch's
- *     fn_800A9E1C call had both arguments wrong (m2c produced
- *     `fn_800A9E1C(node, node->0x10 | 0x80000000)`); ground-truth
- *     disasm shows r3/r4 going into that `bl` are unclobbered since the
- *     new owner object was allocated and the node pointer was cached,
- *     i.e. the exact same `fn_800A9E1C(owner, node)` shape as the
- *     sibling (`owner != NULL`) branch's own already-correct call.
+ * NonMatching, 42/164 instruction mismatches (652 vs retail's 644
+ * bytes). Two independent, unrelated gaps:
  *
- * UPDATED 2026-09-11: fixed the step-5 dropped-arg bug described above
- * (`b` was previously an uninitialized local, now the real +0x50 field
- * value). CORRECTED a follow-on claim from the same pass that this
- * compiled byte-identical to the pre-fix output and that the "648 vs
- * 644" gap was already-stale/unrelated - re-verified directly by
- * rebuilding the OLD (unusedArg) source through the real project
- * pipeline: it genuinely still compiles to 648 bytes/133 real word
- * diffs, and THIS fix is what closes it to the real 644 bytes/96 word
- * diffs, matching retail's real size exactly. A real, verified
- * improvement, not a no-op - just previously mis-attributed.
+ * 1) Steps 1-2's record-copy loop setup: retail's one-time setup uses 3
+ *    registers - a `base` pointer (r31, computed once, never reused
+ *    after this point) explicitly `mr`'d into a second, separate `rec`
+ *    register (r26, the one actually incremented by 0x48 each
+ *    iteration) - while our compile collapses `base` and `rec` into a
+ *    single register, since nothing here keeps the original base
+ *    pointer alive after `rec`'s first assignment, letting MWCC's
+ *    copy-propagation elide the `mr` retail keeps. A separate
+ *    `u8 *recBase` local used only to initialize `rec` once, and a
+ *    genetic decomp-permuter run, both tried with zero effect. Every
+ *    field offset/argument confirmed correct via full instruction diff;
+ *    the gap is purely which register MWCC assigns to an otherwise-dead
+ *    loop-invariant base pointer.
  *
- * NonMatching, 96/161 words differing (confirmed via direct retail-DOL
- * byte comparison): every step from the node-walk (7) onward is
- * register-for-register identical (confirmed via full instruction
- * diff after reordering this function's own local declarations to
- * match retail's register numbering) - the entire remaining gap is
- * steps 1-2's own record-copy loop setup. Wrapping the 0x48-byte
- * struct-assignment in the `CopyBlob0x48` static-inline helper above
- * (instead of a direct `M2C_FIELD` assignment at the call site) fixed
- * the original, larger LICM gap: it made MWCC hoist the copy loop's
- * word-pair count (`li r26, 9`) once above the whole 3-record loop and
- * reuse it across all 3 iterations, matching retail's shape and
- * closing 652 -> 648 bytes.
- *
- * What's left is a genuine register-tiebreak residual, not a logic
- * gap: retail's one-time loop setup uses 3 registers - a `base`
- * pointer (r31, computed once, never reused after this point) that
- * gets explicitly `mr`'d into a second, separate `rec` register (r26,
- * the one actually incremented by 0x48 each iteration) - while our
- * compile collapses `base` and `rec` into a single register (r27),
- * since nothing here keeps the original base pointer alive after
- * `rec`'s first assignment, letting MWCC's copy-propagation elide the
- * `mr` retail keeps. An explicit separate `u8 *recBase` local, used
- * only to initialize `rec` once before the loop, was tried by hand and
- * had zero effect (MWCC fully copy-propagated it away again - byte-
- * identical output). A real decomp-permuter run (genetic mode, `-j
- * 16`, ~36 minutes wall time, 748 tied-or-better candidates recorded,
- * 3 separate 240s stalls confirmed with no further improvement) never
- * found a mutation that both touches this record-copy loop and beats
- * the baseline score - every candidate that did touch the loop scored
- * strictly worse (505-645) than the best candidates found overall
- * (420-445, all of which are unrelated micro-rewrites elsewhere in the
- * function with zero effect on real bytes). Confirmed plateau: logic/
- * every field offset/argument is correct via full instruction diff;
- * the remaining gap is purely which register MWCC assigns to an
- * otherwise-dead loop-invariant base pointer.
+ * 2) Step 4's fn_8013AFCC call: its real callee storage is s8
+ *    (game/fn_8013AFCC.h, confirmed byte-exact), but this call site's
+ *    2nd arg is a bare `!=` comparison result - with the real s8
+ *    prototype in scope, MWCC inserts a real narrowing op at the call
+ *    boundary that retail's own compile doesn't have (confirmed: no
+ *    portable C rewrite at this call site removes it, since the
+ *    narrowing is forced by the real parameter type, not by how the
+ *    argument expression is written). Declaring a competing local
+ *    extern with a wider type here would hide the real callee signature
+ *    and was rejected - the header stays honest, this stays open.
  */
 void fn_800AD458(ActorManager *actorManager, void *arg1, s32 arg2, s32 arg3) {
     s32 i;
@@ -223,15 +168,15 @@ void fn_800AD458(ActorManager *actorManager, void *arg1, s32 arg2, s32 arg3) {
     }
     actorManager->field0x08 = g_resolvedCourseHandle.field6C;
 
-    if (actorManager->trackedVec3Obj != NULL) {
-        fn_8013B0A4(actorManager->trackedVec3Obj, 6, 8, lbl_8029ED04, lbl_8029ED04, lbl_8029ED08,
+    if (actorManager->trackedObj != NULL) {
+        fn_8013B0A4(actorManager->trackedObj, 6, 8, lbl_8029ED04, lbl_8029ED04, lbl_8029ED08,
                     lbl_8029ED0C, lbl_8029ED10);
 
         for (i = 0; i < 5 && i < g_resolvedCourseHandle.slotCount; i++) {
-            fn_8013A4D4(actorManager->trackedVec3Obj, (s32) actorManager->field0x50, i,
+            fn_8013A4D4(actorManager->trackedObj, (s32) actorManager->field0x50, i,
                         g_resolvedCourseHandle.slotIds[i]);
         }
-        fn_8013AFCC((s8 *) actorManager->trackedVec3Obj, g_resolvedCourseHandle.slotCount != 0);
+        fn_8013AFCC(actorManager->trackedObj, g_resolvedCourseHandle.slotCount != 0);
     }
 
     if (g_resolvedCourseHandle.field50 >= 0) {
