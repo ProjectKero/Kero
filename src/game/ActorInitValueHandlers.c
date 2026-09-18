@@ -253,7 +253,7 @@ extern void MaybeForwardCurrentPlayerIndex(ActorEventRecord *record, void *stack
 extern void OpForwardEndingStateByte(ActorEventRecord *record, void *stack);
 extern void MaybeForwardExtraDataClearFlags0x6(ActorEventRecord *record, void *stack);
 extern void MaybeForwardExtraDataField0x0(ActorEventRecord *record, void *stack);
-extern void MaybeForwardExtraDataField0x4WithFallback(ActorEventRecord *record, void *stack);
+extern void OpForwardExtraDataField0x4WithFallback(ActorEventRecord *record, void *stack);
 extern void MaybeForwardExtraDataField0x6Bit(ActorEventRecord *record, void *stack);
 extern void OpForwardExtraDataField0x8(ActorEventRecord *record, void *stack);
 extern void MaybeForwardExtraDataFloatField0x2C(ActorEventRecord *record, void *stack);
@@ -338,7 +338,7 @@ extern void MaybeForwardThreeValues2(ActorEventRecord *record, void *stack);
 extern void MaybeForwardThreeValuesResult1(ActorEventRecord *record, void *stack);
 extern void OpForwardThreeValuesWithSelf(ActorEventRecord *record, void *stack);
 extern void MaybeForwardTwoValuesAndArrayPtr(ActorEventRecord *record, void *stack);
-extern void MaybeForwardTwoValuesResult1(ActorEventRecord *record, void *stack);
+extern void OpForwardTwoValuesResult1(ActorEventRecord *record, void *stack);
 extern void MaybeForwardTwoValuesResult2(ActorEventRecord *record, void *stack);
 extern void MaybeForwardUnlockByte0x156(ActorEventRecord *record, void *stack);
 extern void OpCheckMusicEnabled(ActorEventRecord *record, void *stack);
@@ -625,7 +625,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpAppendMotionTrailHistoryEntries, /* 81 */
     OpResetTrailBufferAndComputeScale, /* 82 */
     OpAddStatePositionOffsetToTarget, /* 83 */
-    MaybeForwardTwoValuesResult1, /* 84 */
+    OpForwardTwoValuesResult1, /* 84 */
     OpGetIndirectU16ArrayField0x46, /* 85 */
     MaybeForwardThreeValuesAndResolvedOffset1, /* 86 */
     OpAllocTaskAndApplySpawnTemplateInline1, /* 87 */
@@ -675,7 +675,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardActorInitValue30, /* 131 */
     OpForwardActorInitValue29, /* 132 */
     OpForwardExtraDataField0x8, /* 133 */
-    MaybeForwardExtraDataField0x4WithFallback, /* 134 */
+    OpForwardExtraDataField0x4WithFallback, /* 134 */
     MaybeForwardTableIndexedPointerAndTwoValues1, /* 135 */
     OpRequestGameStateTransition, /* 136 */
     OpForwardActorInitValue20, /* 137 */

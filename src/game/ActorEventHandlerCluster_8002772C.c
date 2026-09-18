@@ -87,7 +87,7 @@ typedef struct {
  * NULL-fallback shape as game/GetActorExtraDataField.c, offset +0x4
  * instead of +0x0/+0xBC.
  */
-void MaybeForwardExtraDataField0x4WithFallback(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardExtraDataField0x4WithFallback(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     void *actor = (void *) stack[-1];
     void *extraData = *(void **) ((u8 *) actor + 0x74);
@@ -146,7 +146,7 @@ void OpAddStatePositionOffsetToTarget(ActorEventRecord *dest, void *stackRaw) {
  * Reached only through g_actorEventOpcodeTable. Forwards 2 argSlots
  * values to fn_80006888, storing its return into dest->result.
  */
-void MaybeForwardTwoValuesResult1(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardTwoValuesResult1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
     dest->result = fn_80006888(stack[-2], stack[-1]);
