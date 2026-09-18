@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorEventRecord.h"
 #include "game/MaybeSetUnlockFlag.h"
 
 #include "game/SaveSlotState.h"
@@ -18,7 +19,7 @@
  * the project's "don't cache pointer fields" precedent). Real
  * struct/field names unconfirmed.
  */
-void MaybeApplyUnlockMask(void *ctx, void *endRaw) {
+void MaybeApplyUnlockMask(ActorEventRecord *ctx, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     if (g_currentSaveSlot != NULL) {
         ((SaveSlotData *) g_currentSaveSlot)->unlockMask |= *(s32 *) (end - 4);

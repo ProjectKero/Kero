@@ -18,7 +18,8 @@
  * "dest+0x10" result-buffer convention as game/GetActorExtraDataField.c).
  * Reached only through g_actorEventOpcodeTable.
  */
-void OpForwardValueToDestField0x10_20(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_20(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
 
     dest->result = fn_80094AD0(stack[-1]);
 }
@@ -382,7 +383,8 @@ void MaybeForwardStartNewGameSetupWithSeed(ActorEventRecord *dest, void *stack) 
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues34(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues34(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     InitTargetLockState((void *) stack[-2], (void *) stack[-1]);
 }
 

@@ -48,7 +48,7 @@ void MaybeForwardExtraDataSetFlags0x6(ActorEventRecord *owner, void *stack) {
  * Same +0x74 indirection as game/GetActorSubStateFlagByte.c. No
  * direct bl callers found - likely function-pointer-table referenced.
  */
-void MaybeSetActorSubStateByte0x5(s32 unused, void *endRaw) {
+void MaybeSetActorSubStateByte0x5(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     *(u8 *) (*(u8 **) (*(u8 **) (end - 8) + 0x74) + 5) = *(s32 *) (end - 4);
 }
@@ -62,7 +62,7 @@ void MaybeSetActorSubStateByte0x5(s32 unused, void *endRaw) {
  * (game/SetActorSubStateByte0x5.c), offset +4 instead (also a dead
  * first arg).
  */
-void MaybeSetActorSubStateByte0x4(s32 unused, void *endRaw) {
+void MaybeSetActorSubStateByte0x4(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     *(u8 *) (*(u8 **) (*(u8 **) (end - 8) + 0x74) + 4) = *(s32 *) (end - 4);
 }

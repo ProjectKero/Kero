@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorEventRecord.h"
 
 /**
  * @note Address: 0x8002864C
@@ -10,7 +11,7 @@
  * dead. Part of a small cluster of byte-identical shapes at different
  * target offsets (see this file's siblings).
  */
-void SetIndirectFloatField0x2C(s32 unused, void *endRaw) {
+void SetIndirectFloatField0x2C(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     *(f32 *) (*(u8 **) (end - 8) + 0x2c) = *(f32 *) (end - 4);
 }
@@ -23,7 +24,7 @@ void SetIndirectFloatField0x2C(s32 unused, void *endRaw) {
  * Writes the f32 at `end`-4 into `*(void**)(end-8)`'s own +0x28
  * field. The first argument is dead.
  */
-void SetIndirectFloatField0x28(s32 unused, void *endRaw) {
+void SetIndirectFloatField0x28(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     *(f32 *) (*(u8 **) (end - 8) + 0x28) = *(f32 *) (end - 4);
 }

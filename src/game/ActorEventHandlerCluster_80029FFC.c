@@ -133,7 +133,8 @@ extern void SetScreenFadeOverlayThresholds(ScreenFadeOverlay *overlay, s32 mode,
  * flat block - same "split the asm islands to control hoisting" lesson
  * as game/Vec3NormalizeH.c's own fn_80140E6C.
  */
-void OpSetScreenFadeOverlayRects(ActorEventRecord *record, s32 *stack) {
+void OpSetScreenFadeOverlayRects(ActorEventRecord *record, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     f32 scratch1[4] __attribute__((aligned(16)));
     f32 scratch2[4] __attribute__((aligned(16)));
     register f32 *dst1 = scratch1;
@@ -190,7 +191,8 @@ void OpSetScreenFadeOverlayRects(ActorEventRecord *record, s32 *stack) {
  * stack[-1] into dest->field0x18. Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpSetActorFlagsAndField0x18(ActorEventRecord *dest, s32 *stack) {
+void OpSetActorFlagsAndField0x18(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->flags1 |= 0x40;
     dest->field0x18 = stack[-1];
 }
@@ -249,7 +251,8 @@ void OpRequestEndingTransition(ActorEventRecord *record, void *stack) {
  * same general class as [[kero_and_operand_order_byte_temp]] but for
  * plain register choice rather than a commutative-op operand order.
  */
-void OpCheckSoundEngineKeyCache(ActorEventRecord *dest, s32 *stack) {
+void OpCheckSoundEngineKeyCache(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     u8 *state = (u8 *) g_currentSaveSlot;
     s32 key;
     s32 raw = stack[-1];
@@ -280,7 +283,8 @@ void OpCheckSoundEngineKeyCache(ActorEventRecord *dest, s32 *stack) {
  * to the already-named MaybeSetAmbientSoundChannelVolume, discarding its
  * return value.
  */
-void OpForwardZeroTwoValues1(ActorEventRecord *dest, s32 *stack) {
+void OpForwardZeroTwoValues1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     MaybeSetAmbientSoundChannelVolume(0, stack[-2], stack[-1]);
 }
 

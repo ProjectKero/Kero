@@ -142,7 +142,8 @@ void MaybeSpawnActorExtended1(ActorEventRecord *record, void *stack) {
  * Sibling of game/ForwardSoundParams3.c (same fn_800CC04C callee,
  * fewer args). Reached only through g_actorEventOpcodeTable.
  */
-void OpForwardSoundParams4(ActorEventRecord *dest, s32 *stack) {
+void OpForwardSoundParams4(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     extern s32 fn_800CC04C(s32 a, s32 b, f32 c, f32 d, f32 e, f32 f);
     extern void Nop_800CBA50(f32 a);
 
@@ -168,7 +169,8 @@ void OpForwardSoundParams4(ActorEventRecord *dest, s32 *stack) {
  * the last 2 int args; reordering the equivalent local-variable
  * computations here had no effect on the generated order) - not resolved.
  */
-void MaybeSpawnActorWithColor(ActorEventRecord *dest, s32 *stack) {
+void MaybeSpawnActorWithColor(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     extern s32 fn_800CBF34(s32 a, s32 b, s32 c, s32 d, f32 e);
     extern void Nop_800CBA50(f32 a);
 
@@ -190,7 +192,8 @@ void MaybeSpawnActorWithColor(ActorEventRecord *dest, s32 *stack) {
  * Nop_800CBA50 tail call). Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardSoundParams3(ActorEventRecord *dest, s32 *stack) {
+void OpForwardSoundParams3(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     extern void Nop_800CBA50(f32 a);
 
     s32 result = (s32) SpawnActorMarker(stack[-4], (void *) stack[-3], *(f32 *) &stack[-2]);
@@ -225,7 +228,8 @@ void MaybeSpawnActorExtended2(ActorEventRecord *record, void *stack) {
  * in dest->result. Reached only through g_actorEventOpcodeTable. True
  * 100%. Graduated out of the sweep pile.
  */
-void OpForwardSoundParams2(ActorEventRecord *dest, s32 *stack) {
+void OpForwardSoundParams2(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     extern s32 fn_800CC04C(s32 a, s32 b, void *c, f32 d, f32 e, f32 f, f32 g);
 
     dest->result = fn_800CC04C(stack[-6], stack[-5], (void *) stack, *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
@@ -259,7 +263,8 @@ void MaybeSpawnActorWithColor2(ActorEventRecord *record, void *stack) {
  * arg shape), storing its return in dest->result. Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardSoundParams1(ActorEventRecord *dest, s32 *stack) {
+void OpForwardSoundParams1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) SpawnActorMarker(stack[-3], (void *) stack[-2], *(f32 *) &stack[-1]);
 }
 
@@ -487,7 +492,8 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2(ActorEventRecord *reco
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues13(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues13(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     Thunk_800CB970(stack[-2], stack[-1]);
 }
 
@@ -503,7 +509,8 @@ void OpForwardTwoValues13(ActorEventRecord *dest, s32 *stack) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues12(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues12(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     Thunk_800CB990(stack[-2], stack[-1]);
 }
 
@@ -519,7 +526,8 @@ void OpForwardTwoValues12(ActorEventRecord *dest, s32 *stack) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues11(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues11(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     Thunk_800CB9B0(stack[-2], stack[-1]);
 }
 
@@ -535,7 +543,8 @@ void OpForwardTwoValues11(ActorEventRecord *dest, s32 *stack) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues10(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues10(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     Thunk_800CB9D0(stack[-2], stack[-1]);
 }
 
@@ -551,7 +560,8 @@ void OpForwardTwoValues10(ActorEventRecord *dest, s32 *stack) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues9(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues9(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     Thunk_800CB9F0(stack[-2], stack[-1]);
 }
 
@@ -567,7 +577,8 @@ void OpForwardTwoValues9(ActorEventRecord *dest, s32 *stack) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues8(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues8(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     Thunk_800CBA10(stack[-2], stack[-1]);
 }
 
@@ -583,7 +594,8 @@ void OpForwardTwoValues8(ActorEventRecord *dest, s32 *stack) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues7(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues7(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     Thunk_800CBA30(stack[-2], stack[-1]);
 }
 
@@ -597,7 +609,8 @@ void OpForwardTwoValues7(ActorEventRecord *dest, s32 *stack) {
  * sound-param forwarders (game/ForwardSoundParams1-6), likely a
  * sibling of the same subsystem.
  */
-void MaybeForwardSoundParams7(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardSoundParams7(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_800CC540(stack[-3], stack[-2], stack[-1]);
 }
 
@@ -613,7 +626,8 @@ void MaybeForwardSoundParams7(ActorEventRecord *dest, s32 *stack) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues6(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues6(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_800CC56C(stack[-2], stack[-1]);
 }
 
@@ -629,7 +643,8 @@ void OpForwardTwoValues6(ActorEventRecord *dest, s32 *stack) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues5(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues5(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     Thunk_800CC5BC(stack[-2], stack[-1]);
 }
 

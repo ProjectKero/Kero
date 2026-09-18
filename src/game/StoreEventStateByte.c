@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorEventRecord.h"
 
 extern s8 lbl_8029C140;
 
@@ -13,7 +14,7 @@ extern s8 lbl_8029C140;
  * No direct bl callers found - likely function-pointer-table
  * referenced. Real struct/field names unconfirmed.
  */
-void MaybeStoreEventStateByte(s32 unused, void *endRaw) {
+void MaybeStoreEventStateByte(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     lbl_8029C140 = (s8) *(s32 *) (end - 4);
 }

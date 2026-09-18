@@ -27,7 +27,8 @@ extern u8 *lbl_8029C0A8;
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardValueToDestField0x10_17(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_17(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = fn_8006FB68(stack[-1]);
 }
 
@@ -231,7 +232,8 @@ void OpRecordLevelTransitionValueSlot(ActorEventRecord *record, void *stack) {
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardValueToDestField0x10_10(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_10(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = fn_80070E44(stack[-1]);
 }
 

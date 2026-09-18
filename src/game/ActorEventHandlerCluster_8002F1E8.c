@@ -39,7 +39,8 @@ extern s32 lbl_80262AD8[];
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues29(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues29(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_8008647C(stack[-2], stack[-1]);
 }
 
@@ -79,7 +80,8 @@ void OpForwardRenderSlotAndTwoFloats1(ActorEventRecord *record, void *stack) {
  * caller's own codegen with an extra zero-extend. True 100%. Graduated
  * out of the sweep pile.
  */
-void OpForwardValueToDestField0x10_6(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_6(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = MaybeGetActorExtraDataShortField0x20((void *) stack[-1]);
 }
 

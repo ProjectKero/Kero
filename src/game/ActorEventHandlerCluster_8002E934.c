@@ -146,7 +146,8 @@ void OpForwardThreeLookupsOneFloatClampNegative2(ActorEventRecord *record, void 
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues1(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     AppendToFieldArray(stack[-2], stack[-1]);
 }
 
@@ -161,7 +162,8 @@ void OpForwardTwoValues1(ActorEventRecord *dest, s32 *stack) {
  * unidentified only direct `bl` caller noted in that file's own
  * comment.
  */
-void OpForwardSlotGroundPosition(ActorEventRecord *dest, s32 *stack) {
+void OpForwardSlotGroundPosition(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     f32 values[3];
 
     values[0] = *(f32 *) &stack[-2];
@@ -184,7 +186,8 @@ void OpForwardSlotGroundPosition(ActorEventRecord *dest, s32 *stack) {
  * child actor linked to stack[-1] and stores the new actor pointer as the
  * result. True 100%. Graduated out of the sweep pile.
  */
-void OpForwardValueToDestField0x10_3(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_3(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) MaybeSpawnLinkedChildActor((void *) stack[-1]);
 }
 
@@ -200,7 +203,8 @@ void OpForwardValueToDestField0x10_3(ActorEventRecord *dest, s32 *stack) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues27(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues27(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     AppendS32RingBufferEntry(stack[-2], stack[-1]);
 }
 
@@ -213,7 +217,8 @@ void OpForwardTwoValues27(ActorEventRecord *dest, s32 *stack) {
  * (stack[-2] read as float, stack[-4]/stack[-3]/stack[-1] as int/pointer),
  * no result stored. Target not independently landed.
  */
-void OpForwardIntIntFloatInt1(ActorEventRecord *dest, s32 *stack) {
+void OpForwardIntIntFloatInt1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     StoreIndexedRingEntryAndField(stack[-4], stack[-3], *(f32 *) &stack[-2], stack[-1]);
 }
 
@@ -284,7 +289,8 @@ void OpForwardTwoLookupsWithOffsetAndResult1(ActorEventRecord *record, void *sta
  * independent pointer. Target is game/AppendActorExtraDataIntArray0x22C.c's
  * AppendActorExtraDataIntArray0x22C, now landed true 100%.
  */
-void OpForwardTwoValues28(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues28(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     AppendActorExtraDataIntArray0x22C((void *) stack[-2], stack[-1]);
 }
 
@@ -302,7 +308,8 @@ void OpForwardTwoValues28(ActorEventRecord *dest, s32 *stack) {
  * game/SetAndAppendActorExtraDataByte0x25And0x28.c's
  * MaybeSetAndAppendActorExtraDataByte0x25And0x28, now landed true 100%.
  */
-void OpForwardTwoValues4(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues4(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     MaybeSetAndAppendActorExtraDataByte0x25And0x28((void *) stack[-2], stack[-1]);
 }
 
@@ -423,7 +430,8 @@ void OpAppendMotionTrailHistoryEntries(ActorEventRecord *record, void *stack) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to fn_8004D254 instead.
  */
-void MaybeForwardTableLookupScaledFloat9(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardTableLookupScaledFloat9(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_8004D254(lbl_80262AD8[stack[-2] - 1], kOneThirtieth * (f32) stack[-1]);
 }
 
@@ -549,7 +557,8 @@ void OpForwardLookupPairResultToActorExtraDataVec3Field0x54(ActorEventRecord *re
  * forwards it plus 4 already-float argSlots to MaybeInitRenderSlotMotion,
  * scaling the third one (stack[-3]) by lbl_8029CFE8/lbl_8029CFEC first.
  */
-void OpForwardRenderSlotMotionFromSlot(ActorEventRecord *dest, s32 *stack) {
+void OpForwardRenderSlotMotionFromSlot(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     f32 scaled = (lbl_8029CFE8 * *(f32 *) &stack[-3]) / lbl_8029CFEC;
 
     MaybeInitRenderSlotMotion((void *) lbl_80262AD8[stack[-5] - 1], *(f32 *) &stack[-4], scaled, *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
@@ -568,6 +577,7 @@ void OpForwardRenderSlotMotionFromSlot(ActorEventRecord *dest, s32 *stack) {
  * MaybeGetActorExtraDataShortField0x2E. True 100%. Graduated out of
  * the sweep pile.
  */
-void OpForwardValueToDestField0x10_15(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_15(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = MaybeGetActorExtraDataShortField0x2E((void *) stack[-1]);
 }

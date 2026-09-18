@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorEventRecord.h"
 #include "game/fn_80058320.h"
 
 
@@ -15,7 +16,7 @@
  * found - likely function-pointer-table referenced. fn_80058320 not
  * yet identified.
  */
-void MaybeForwardSpawnEffectParams(s32 unused, void *endRaw) {
+void MaybeForwardSpawnEffectParams(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     fn_80058320(*(s32 *) (end - 0x14), *(f32 *) (end - 0x10), *(f32 *) (end - 0xC), *(f32 *) (end - 8), *(f32 *) (end - 4));
 }

@@ -89,7 +89,7 @@ void OpSetActorResultFromGameStateThunk(ActorEventRecord *dest, void *stackRaw) 
  * field. No direct bl callers found - likely function-pointer-table
  * referenced. Real struct/field names unconfirmed.
  */
-void MaybeSetGlobalStateFlagByte(s32 unused, void *endRaw) {
+void MaybeSetGlobalStateFlagByte(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     *(s8 *) ((u8 *) lbl_8029C0D8 + 2) = (s8) *(s32 *) (end - 4);
 }

@@ -111,7 +111,8 @@ void OpForwardActorInitValue34(ActorEventRecord *unused, void *ctx) {
  * truncating its result to s32 in dest->result. Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardFloatResult1(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardFloatResult1(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) MaybeGetActorExtraDataFloatField0x2C((void *) stack[-1]);
 }
 
@@ -123,7 +124,8 @@ void MaybeForwardFloatResult1(ActorEventRecord *dest, s32 *stack) {
  * values (2 int/pointer, 1 float) to a 3-arg target, no result
  * stored. Target not independently landed.
  */
-void MaybeForwardParams3_4(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardParams3_4(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_8007D2A0(stack[-3], stack[-2], *(f32 *) &stack[-1]);
 }
 
@@ -139,7 +141,8 @@ void MaybeForwardParams3_4(ActorEventRecord *dest, s32 *stack) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues30(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues30(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_8007D300(stack[-2], stack[-1]);
 }
 
@@ -153,7 +156,8 @@ void OpForwardTwoValues30(ActorEventRecord *dest, s32 *stack) {
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardValueToDestField0x10_14(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_14(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = GetActorSubStateFlagByte((void *) stack[-1]);
 }
 
@@ -169,7 +173,8 @@ void OpForwardValueToDestField0x10_14(ActorEventRecord *dest, s32 *stack) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues24(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues24(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     LookupAndStoreFieldPair(stack[-2], stack[-1]);
 }
 
@@ -198,7 +203,8 @@ void OpForwardTwoValues24(ActorEventRecord *dest, s32 *stack) {
  * variant simply deleted the `code` variable entirely, keeping
  * `args[0]` used directly.
  */
-void OpForwardTableLookupByCode(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTableLookupByCode(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     extern s32 lbl_80262AD8[640];
 
     s32 idx1 = stack[-2];
@@ -240,7 +246,8 @@ void Thunk_8002D68C(ActorEventRecord *record, void *stack) {
  * stubs that were left behind, split into sweep_8002D68C.c and
  * sweep_8002D6E0.c).
  */
-void OpForwardValueToDestField0x10_12(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_12(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = fn_8007D5A8(stack[-1]);
 }
 
@@ -264,7 +271,8 @@ void Thunk_8002D6E0(ActorEventRecord *record, void *stack) {
  * independently landed. Forwards 3 argSlots values (see
  * game/ActorEventRecord.h) to a 3-arg target.
  */
-void MaybeForwardThreeValues2(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardThreeValues2(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_8007D644(stack[-3], stack[-2], stack[-1]);
 }
 
@@ -292,7 +300,8 @@ void Thunk_8002D730(ActorEventRecord *record, void *stack) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues17(ActorEventRecord *dest, s32 *stack) {
+void OpForwardTwoValues17(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     fn_80077EBC(stack[-2], stack[-1]);
 }
 
@@ -333,7 +342,8 @@ void MaybeForwardTwoValuesOffsetAndVec3WithResult1(ActorEventRecord *record, voi
  * variant's getter is the already-named MaybeClassifySlotHeight. True
  * 100%. Graduated out of the sweep pile.
  */
-void OpForwardValueToDestField0x10_5(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_5(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = MaybeClassifySlotHeight((void *) stack[-1]);
 }
 
@@ -350,7 +360,8 @@ void OpForwardValueToDestField0x10_5(ActorEventRecord *dest, s32 *stack) {
  * MaybeGetActorExtraDataIntField0x28. True 100%. Graduated out of the
  * sweep pile.
  */
-void OpForwardValueToDestField0x10_4(ActorEventRecord *dest, s32 *stack) {
+void OpForwardValueToDestField0x10_4(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     dest->result = MaybeGetActorExtraDataIntField0x28((void *) stack[-1]);
 }
 
@@ -362,7 +373,8 @@ void OpForwardValueToDestField0x10_4(ActorEventRecord *dest, s32 *stack) {
  * values (2 int/pointer, 1 float) to MaybeSetActorExtraDataFields0x34And0x38
  * (game/ClassifySlotHeight.c), no result stored.
  */
-void MaybeForwardParams3_5(ActorEventRecord *dest, s32 *stack) {
+void MaybeForwardParams3_5(ActorEventRecord *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
     MaybeSetActorExtraDataFields0x34And0x38((void *) stack[-3], stack[-2], *(f32 *) &stack[-1]);
 }
 
