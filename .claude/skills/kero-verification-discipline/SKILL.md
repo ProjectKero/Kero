@@ -72,6 +72,19 @@ forwarding idiom).
 
 ## Checklist: before every commit that lands or touches a function
 
+- [ ] Before relying on ANY pre-existing doc comment's claim (Match: N%,
+  "confirmed via disasm", "dead argument", "leftover register") - re-run
+  `rawdiff` yourself, this session, on that specific function. A comment
+  in the correct format is not evidence its content is still correct;
+  don't skip the check because the comment already sounds settled. See
+  "Read disasm before doc comments, not after" above.
+- [ ] Before accepting any narrower-than-real-callee call site as a
+  genuine dead argument, run the 2-part test from "A byte-identical
+  narrower call site does not prove the missing argument is dead"
+  above: does the callee's body actually read the carried-through
+  value, and does the current function's own real callers (grepped
+  project-wide) pass an explicit value for it? A byte-identical
+  `rawdiff` on the call site alone is not sufficient.
 - [ ] Every function you wrote or edited this pass has an `@note Match: N%`
   line in its doc comment - **always**, not just when it happens to be
   100%. A NonMatching function's real percentage is exactly as
