@@ -559,7 +559,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                         finish_hit_reaction:
                             hitNode = *(void **) (obj + 4);
                             MaybeInvokeMarkerCallbackB(0x159, (u8 *) hitNode + 0x38, 100.0f);
-                            MaybeFinishHitReaction(hitNode);
+                            MaybeFinishHitReaction((Actor *) hitNode);
                             {
                                 u16 count4 = *(u16 *) ((u8 *) g_currentSaveSlot + 0x8E);
                                 if (count4 < 0x32U) {

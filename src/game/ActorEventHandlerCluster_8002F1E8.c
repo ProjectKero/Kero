@@ -120,5 +120,5 @@ void OpForwardRenderSlotAndTwoValues1(ActorEventRecord *record, void *stack) {
 void OpForwardActorExtraDataAngle0x14FromDegrees(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    MaybeSetActorExtraDataAngle0x14FromDegrees((void *) argStack[-2], *(f32 *) &argStack[-1]);
+    MaybeSetActorExtraDataAngle0x14FromDegrees((Actor *) argStack[-2], *(f32 *) &argStack[-1]);
 }

@@ -179,6 +179,7 @@ void OpForwardSlotGroundPosition(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002EB40
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
@@ -186,12 +187,12 @@ void OpForwardSlotGroundPosition(ActorEventRecord *dest, void *stackRaw) {
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
  * only through g_actorEventOpcodeTable, no direct bl callers. This
  * variant's getter is game/MaybeSpawnLinkedChildActor.c - spawns a type-3
- * child actor linked to stack[-1] and stores the new actor pointer as the
- * result. True 100%. Graduated out of the sweep pile.
+ * child actor linked to stack[-1] and stores the new actor pointer as
+ * the result.
  */
 void OpForwardValueToDestField0x10_3(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) MaybeSpawnLinkedChildActor((void *) stack[-1]);
+    dest->result = (s32) MaybeSpawnLinkedChildActor((Actor *) stack[-1]);
 }
 
 /**
