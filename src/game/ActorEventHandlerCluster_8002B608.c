@@ -92,7 +92,7 @@ void OpForwardTwoValuesAndArrayPtr(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardIntThreeFloats1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetActorSubStateAnglesAt0x6C((void *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    SetActorSubStateAnglesAt0x6C((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -122,7 +122,7 @@ void OpForwardOneValue2(ActorEventRecord *dest, void *stackRaw) {
 void OpForwardActorExtraDataFloatField0x68(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    SetActorExtraDataFloatField0x68((void *) argStack[-2], *(f32 *) &argStack[-1]);
+    SetActorExtraDataFloatField0x68((Actor *) argStack[-2], *(f32 *) &argStack[-1]);
 }
 
 /**

@@ -64,5 +64,5 @@ void OpForwardResolvedOffsetCall3(ActorEventRecord *dest, void *stackRaw) {
 void OpForwardActorExtraDataFloatField0x78(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    SetActorExtraDataFloatField0x78((void *) argStack[-2], *(f32 *) &argStack[-1]);
+    SetActorExtraDataFloatField0x78((Actor *) argStack[-2], *(f32 *) &argStack[-1]);
 }

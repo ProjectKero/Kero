@@ -11,8 +11,8 @@
  * Confirmed caller is OpForwardIndexToHelper
  * (game/ActorEventHandlerCluster_8002D9D4.c).
  */
-void MaybeSetActorExtraDataFlag0x2At0x21(void *actor) {
-    u8 *extraData = ((Actor *) actor)->extraData;
+void MaybeSetActorExtraDataFlag0x2At0x21(Actor *actor) {
+    u8 *extraData = actor->extraData;
     extraData[0x21] |= 2;
 }
 
@@ -27,8 +27,8 @@ void MaybeSetActorExtraDataFlag0x2At0x21(void *actor) {
  * f32 at +0x60. Confirmed caller is OpForwardParams3_3
  * (game/ActorEventHandlerCluster_8002D9D4.c).
  */
-void MaybeSetActorExtraDataFields0x22And0x60(void *actor, s32 shortValue, f32 floatValue) {
-    void *extraData = ((Actor *) actor)->extraData;
+void MaybeSetActorExtraDataFields0x22And0x60(Actor *actor, s32 shortValue, f32 floatValue) {
+    void *extraData = actor->extraData;
     *(s16 *) ((u8 *) extraData + 0x22) = shortValue;
     *(f32 *) ((u8 *) extraData + 0x60) = floatValue;
 }

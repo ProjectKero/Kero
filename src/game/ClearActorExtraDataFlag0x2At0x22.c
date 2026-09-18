@@ -10,7 +10,7 @@
  * +0x22. No decompiled `bl` caller found yet - real field meaning
  * unconfirmed beyond the offset/width.
  */
-void MaybeClearActorExtraDataFlag0x2At0x22(void *actor) {
-    void *extraData = ((Actor *) actor)->extraData;
+void MaybeClearActorExtraDataFlag0x2At0x22(Actor *actor) {
+    void *extraData = actor->extraData;
     *(u16 *) ((u8 *) extraData + 0x22) &= 0xFFFFFFFD;
 }

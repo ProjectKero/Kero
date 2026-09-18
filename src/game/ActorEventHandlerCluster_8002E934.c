@@ -295,7 +295,7 @@ void OpForwardTwoLookupsWithOffsetAndResult1(ActorEventRecord *record, void *sta
  */
 void OpForwardTwoValues28(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    AppendActorExtraDataIntArray0x22C((void *) stack[-2], stack[-1]);
+    AppendActorExtraDataIntArray0x22C((Actor *) stack[-2], stack[-1]);
 }
 
 /**
@@ -314,7 +314,7 @@ void OpForwardTwoValues28(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTwoValues4(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MaybeSetAndAppendActorExtraDataByte0x25And0x28((void *) stack[-2], stack[-1]);
+    MaybeSetAndAppendActorExtraDataByte0x25And0x28((Actor *) stack[-2], stack[-1]);
 }
 
 /**
@@ -548,7 +548,7 @@ void OpForwardLookupPairResultToActorExtraDataVec3Field0x54(ActorEventRecord *re
     v.y = lbl_8029CFE0;
     v.z = *(f32 *) &argStack[-1];
 
-    MaybeSetActorExtraDataVec3Field0x54((void *) obj, (f32 *) &v);
+    MaybeSetActorExtraDataVec3Field0x54((Actor *) obj, (f32 *) &v);
 }
 
 /**

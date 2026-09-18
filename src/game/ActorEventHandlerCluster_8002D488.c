@@ -371,7 +371,7 @@ void OpForwardTwoValuesOffsetAndVec3WithResult1(ActorEventRecord *record, void *
  */
 void OpForwardValueToDestField0x10_5(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = MaybeClassifySlotHeight((void *) stack[-1]);
+    dest->result = MaybeClassifySlotHeight((Actor *) stack[-1]);
 }
 
 /**
@@ -389,7 +389,7 @@ void OpForwardValueToDestField0x10_5(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardValueToDestField0x10_4(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = MaybeGetActorExtraDataIntField0x28((void *) stack[-1]);
+    dest->result = MaybeGetActorExtraDataIntField0x28((Actor *) stack[-1]);
 }
 
 /**
@@ -405,7 +405,7 @@ void OpForwardValueToDestField0x10_4(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardParams3_5(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MaybeSetActorExtraDataFields0x34And0x38((void *) stack[-3], stack[-2], *(f32 *) &stack[-1]);
+    MaybeSetActorExtraDataFields0x34And0x38((Actor *) stack[-3], stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

@@ -69,7 +69,7 @@ void OpForwardSixLookups1(ActorEventRecord *record, void *stack) {
  * (game/SetActorExtraDataFlag0x2At0x21.c).
  */
 void OpForwardIndexToHelper(ActorEventRecord *owner, void *stack) {
-    MaybeSetActorExtraDataFlag0x2At0x21((void *) ((s32 *) stack)[-1]);
+    MaybeSetActorExtraDataFlag0x2At0x21((Actor *) ((s32 *) stack)[-1]);
 }
 
 /**
@@ -101,7 +101,7 @@ void OpForwardTwoValues14(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardParams3_3(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MaybeSetActorExtraDataFields0x22And0x60((void *) stack[-3], stack[-2], *(f32 *) &stack[-1]);
+    MaybeSetActorExtraDataFields0x22And0x60((Actor *) stack[-3], stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -164,7 +164,7 @@ void OpDispatchActorExtraDataField0x1C(ActorEventRecord *record, void *stack) {
     if (argStack[0] == 1) {
         MaybeSetCurrentActorExtraDataShortField0x1C(argStack[-1]);
     } else if (argStack[0] == 2) {
-        MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26((void *) argStack[-2], argStack[-1]);
+        MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26((Actor *) argStack[-2], argStack[-1]);
     }
 }
 
@@ -180,5 +180,5 @@ void OpDispatchActorExtraDataField0x1C(ActorEventRecord *record, void *stack) {
 void OpForwardLookupToSetCurrentActorContext(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    MaybeSetCurrentActorContext((void *) g_renderSlotHandleTable[argStack[-1] - 1]);
+    MaybeSetCurrentActorContext((Actor *) g_renderSlotHandleTable[argStack[-1] - 1]);
 }

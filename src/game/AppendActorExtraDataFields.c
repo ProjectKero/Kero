@@ -16,8 +16,8 @@ typedef struct {
  * +0x22C, indexed by the byte counter at +0x26, then increments that
  * counter.
  */
-void AppendActorExtraDataIntArray0x22C(void *actor, s32 value) {
-    u8 *extraData = ((Actor *) actor)->extraData;
+void AppendActorExtraDataIntArray0x22C(Actor *actor, s32 value) {
+    u8 *extraData = actor->extraData;
     IntElem *arr = (IntElem *) (extraData + 0x22C);
 
     arr[extraData[0x26]++].value = value;
@@ -33,8 +33,8 @@ void AppendActorExtraDataIntArray0x22C(void *actor, s32 value) {
  * +0x27 (which is incremented afterward). Real extra-data struct/field
  * names unconfirmed.
  */
-void MaybeSetAndAppendActorExtraDataByte0x25And0x28(void *actor, s32 value) {
-    u8 *extraData = ((Actor *) actor)->extraData;
+void MaybeSetAndAppendActorExtraDataByte0x25And0x28(Actor *actor, s32 value) {
+    u8 *extraData = actor->extraData;
     u8 idx;
 
     extraData[0x25] = (u8) value;

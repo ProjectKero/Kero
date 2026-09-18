@@ -28,14 +28,13 @@
  * see game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c), and sets
  * bit 0x40 on the actor's own +0x10 flags word.
  */
-void MaybeSetCurrentActorContext(void *actor) {
+void MaybeSetCurrentActorContext(Actor *actor) {
     extern s32 lbl_8029C0E8;
-    extern void *lbl_8029C0EC;
-    Actor *a = (Actor *) actor;
+    extern Actor *lbl_8029C0EC;
 
     lbl_8029C0EC = actor;
-    lbl_8029C0E8 = (s32) a->extraData;
-    a->flags |= 0x40;
+    lbl_8029C0E8 = (s32) actor->extraData;
+    actor->flags |= 0x40;
 }
 
 /**
@@ -47,7 +46,7 @@ void MaybeSetCurrentActorContext(void *actor) {
  * whichever actor MaybeSetCurrentActorContext above most recently set.
  */
 void MaybeSetCurrentActorExtraDataShortField0x1C(s32 value) {
-    extern void *lbl_8029C0EC;
+    extern Actor *lbl_8029C0EC;
 
     MaybeSetActorExtraDataShortField0x1C(lbl_8029C0EC, value);
 }
@@ -74,10 +73,10 @@ void MaybeSetCurrentActorExtraDataShortField0x1C(s32 value) {
  * historical-mismatch cases (see
  * game/ForwardActorResultFromGameStateResults.c's own comment).
  */
-void MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26(void *dest, s32 value) {
-    extern void *lbl_8029C0EC;
+void MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26(Actor *dest, s32 value) {
+    extern Actor *lbl_8029C0EC;
 
-    void *extraData = ((Actor *) dest)->extraData;
+    void *extraData = dest->extraData;
 
     MaybeSetActorExtraDataShortField0x1C(lbl_8029C0EC, value);
     *(u8 *) ((u8 *) extraData + 0x26) = (u8) (*(u8 *) ((u8 *) extraData + 0x26) | 2);

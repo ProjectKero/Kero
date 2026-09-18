@@ -12,8 +12,8 @@ extern const f32 kDegToRadAngle0x6C;
  * single-field-setter shape as the many confirmed
  * game/SetActorExtraData*Field*.c siblings.
  */
-void SetActorExtraDataFloatField0x68(void *actor, f32 value) {
-    void *extraData = ((Actor *) actor)->extraData;
+void SetActorExtraDataFloatField0x68(Actor *actor, f32 value) {
+    void *extraData = actor->extraData;
     *(f32 *) ((u8 *) extraData + 0x68) = value;
 }
 
@@ -32,8 +32,8 @@ void SetActorExtraDataFloatField0x68(void *actor, f32 value) {
  * game/SetActorSubStateAnglesAt0x44.c, game/SetActorSubStateAnglesAt0x80.c
  * for the others). Real struct/field names unconfirmed.
  */
-void SetActorSubStateAnglesAt0x6C(void *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
-    void *sub = ((Actor *) ctx)->extraData;
+void SetActorSubStateAnglesAt0x6C(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
+    void *sub = ctx->extraData;
 
     *(f32 *) ((u8 *) sub + 0x6C) = kDegToRadAngle0x6C * pitchDeg;
     *(f32 *) ((u8 *) sub + 0x70) = value;

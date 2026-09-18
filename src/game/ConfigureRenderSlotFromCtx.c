@@ -29,6 +29,6 @@ void OpConfigureRenderSlotFromCtx(ActorEventRecord *unused, void *ctx) {
     if (slot != NULL) {
         fn_8003E6B8(slot, 0x36);
         fn_800874A8(slot);
-        MaybeSetActorExtraDataFloats0x1C0x200x24(slot, *(f32 *) ((u8 *) ctx - 0xC), *(f32 *) ((u8 *) ctx - 8), *(f32 *) ((u8 *) ctx - 4));
+        MaybeSetActorExtraDataFloats0x1C0x200x24((Actor *) slot, *(f32 *) ((u8 *) ctx - 0xC), *(f32 *) ((u8 *) ctx - 8), *(f32 *) ((u8 *) ctx - 4));
     }
 }

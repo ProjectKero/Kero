@@ -2,8 +2,9 @@
 #define _GAME_CHECKANDSETACTOREXTRADATAFIELDS0X1C0X1E0X1F
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(void *actor);
+void MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(Actor *actor);
 
 /* value is s32-wide here, not s16: the real body (game/
  * CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c) only ever STORES this
@@ -15,6 +16,6 @@ void MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(void *actor);
  * which forward raw un-narrowed argSlot words) use this header
  * directly. Verified 100% fuzzy-matched on this function and all 3
  * real callers after this change. */
-void MaybeSetActorExtraDataShortField0x1C(void *actor, s32 value);
+void MaybeSetActorExtraDataShortField0x1C(Actor *actor, s32 value);
 
 #endif

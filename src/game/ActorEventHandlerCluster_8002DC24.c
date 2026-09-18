@@ -178,7 +178,7 @@ void OpForwardFloatEvent2(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTwoValues31(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MaybeSetActorExtraDataShortField0x1C((void *) stack[-2], stack[-1]);
+    MaybeSetActorExtraDataShortField0x1C((Actor *) stack[-2], stack[-1]);
 }
 
 /**
@@ -210,7 +210,7 @@ void OpSetActorExtraDataBitFlag0x1F(ActorEventRecord *dest, void *stackRaw) {
  * (game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c).
  */
 void OpForwardIntEvent3(ActorEventRecord *owner, void *stack) {
-    MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete((void *) ((s32 *) stack)[-1]);
+    MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete((Actor *) ((s32 *) stack)[-1]);
 }
 
 /**

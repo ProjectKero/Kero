@@ -38,11 +38,12 @@ void fn_8004D254(void *value, f32 f) {
  * into the actor's own extra-data buffer from a caller-supplied 3-float
  * array - same "Vec3 into extraData" shape as
  * game/SetActorExtraDataVec3Field0x18.c, but taking a pointer argument
- * instead of 3 separate argSlots values. No decompiled `bl` caller
- * found yet.
+ * instead of 3 separate argSlots values. Confirmed caller is
+ * game/ActorEventHandlerCluster_8002E934.c's
+ * OpForwardLookupPairResultToActorExtraDataVec3Field0x54.
  */
-void MaybeSetActorExtraDataVec3Field0x54(void *actor, f32 *vec) {
-    void *extraData = ((Actor *) actor)->extraData;
+void MaybeSetActorExtraDataVec3Field0x54(Actor *actor, f32 *vec) {
+    void *extraData = actor->extraData;
     *(f32 *) ((u8 *) extraData + 0x54) = vec[0];
     *(f32 *) ((u8 *) extraData + 0x58) = vec[1];
     *(f32 *) ((u8 *) extraData + 0x5C) = vec[2];

@@ -10,7 +10,7 @@
  * single-field-setter shape as the many confirmed
  * game/SetActorExtraData*Field*.c siblings.
  */
-void SetActorExtraDataFloatField0x78(void *actor, f32 value) {
-    void *extraData = ((Actor *) actor)->extraData;
+void SetActorExtraDataFloatField0x78(Actor *actor, f32 value) {
+    void *extraData = actor->extraData;
     *(f32 *) ((u8 *) extraData + 0x78) = value;
 }

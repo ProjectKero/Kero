@@ -12,8 +12,8 @@ extern const f32 kDegToRadAngle0x80;
  * offset group +0x80/+0x84/+0x88 instead. Called from
  * game/ActorEventHandlerCluster_8002BCB4.c's OpForwardIntThreeFloats3.
  */
-void SetActorSubStateAnglesAt0x80(void *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
-    void *sub = ((Actor *) ctx)->extraData;
+void SetActorSubStateAnglesAt0x80(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
+    void *sub = ctx->extraData;
 
     *(f32 *) ((u8 *) sub + 0x80) = kDegToRadAngle0x80 * pitchDeg;
     *(f32 *) ((u8 *) sub + 0x84) = value;

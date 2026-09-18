@@ -8,6 +8,7 @@ extern const f32 kSlotHeightThreshold;
 /**
  * @note Address: 0x800785E4
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly,
  * including the real `fcmpo`+`cror` unordered-safe `<=` comparison).
@@ -22,8 +23,8 @@ extern const f32 kSlotHeightThreshold;
  * +0x2C is <= 9.0f, else 2. Real extraData field meaning and the 9.0f
  * threshold's significance are unconfirmed.
  */
-s32 MaybeClassifySlotHeight(void *ctx) {
-    void *extraData = ((Actor *) ctx)->extraData;
+s32 MaybeClassifySlotHeight(Actor *ctx) {
+    void *extraData = ctx->extraData;
 
     if (*(f32 *) ((u8 *) extraData + 0x2C) <= kSlotHeightThreshold) {
         return 1;
@@ -36,14 +37,13 @@ s32 MaybeClassifySlotHeight(void *ctx) {
  * @note Size: 0xC
  * @note Match: 100%
  *
- * Reads a s32 from the actor's own extra-data buffer
- * (*(void**)((u8*)actor+0x74)) at +0x28. Confirmed caller is
- * OpForwardValueToDestField0x10_4
+ * Reads a s32 from the actor's own extra-data buffer at +0x28.
+ * Confirmed caller is OpForwardValueToDestField0x10_4
  * (game/ActorEventHandlerCluster_8002D488.c), reached only through
  * g_actorEventOpcodeTable.
  */
-s32 MaybeGetActorExtraDataIntField0x28(void *actor) {
-    void *extraData = ((Actor *) actor)->extraData;
+s32 MaybeGetActorExtraDataIntField0x28(Actor *actor) {
+    void *extraData = actor->extraData;
     return *(s32 *) ((u8 *) extraData + 0x28);
 }
 
@@ -57,8 +57,8 @@ s32 MaybeGetActorExtraDataIntField0x28(void *actor) {
  * the actor's own extra-data buffer at once - a s16 at +0x34 and a f32
  * at +0x38.
  */
-void MaybeSetActorExtraDataFields0x34And0x38(void *actor, s32 shortValue, f32 floatValue) {
-    void *extraData = ((Actor *) actor)->extraData;
+void MaybeSetActorExtraDataFields0x34And0x38(Actor *actor, s32 shortValue, f32 floatValue) {
+    void *extraData = actor->extraData;
     *(s16 *) ((u8 *) extraData + 0x34) = shortValue;
     *(f32 *) ((u8 *) extraData + 0x38) = floatValue;
 }

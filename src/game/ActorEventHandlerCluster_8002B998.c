@@ -154,7 +154,7 @@ void OpForwardSpawnParamsWithChannels(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardIntThreeFloats2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetActorSubStateAnglesAt0x44((void *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    SetActorSubStateAnglesAt0x44((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -168,7 +168,7 @@ void OpForwardIntThreeFloats2(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardIntTwoFloats2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetProjectileVelocity((void *) stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    SetProjectileVelocity((Actor *) stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

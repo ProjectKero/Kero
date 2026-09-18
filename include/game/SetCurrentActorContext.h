@@ -2,8 +2,9 @@
 #define _GAME_SETCURRENTACTORCONTEXT
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void MaybeSetCurrentActorContext(void *actor);
+void MaybeSetCurrentActorContext(Actor *actor);
 
 /* Both value params are s32-wide here, not s16: neither real body ever
  * computes with this argument beyond a straight forward into
@@ -16,7 +17,7 @@ void MaybeSetCurrentActorContext(void *actor);
  * real callers (which forward raw un-narrowed argSlot words) use this
  * header directly. Verified 100%/100%/100% fuzzy-matched (both real
  * bodies plus the caller) after this change. */
-void MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26(void *dest, s32 value);
+void MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26(Actor *dest, s32 value);
 void MaybeSetCurrentActorExtraDataShortField0x1C(s32 value);
 
 #endif
