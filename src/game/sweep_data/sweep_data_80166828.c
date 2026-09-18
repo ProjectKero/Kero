@@ -29,8 +29,7 @@
 #include <dolphin/types.h>
 #include "game/DrawQuad.h"
 #include "game/MaybeRunHubTransitionLoadSequence.h"
-
-extern void MaybeUpdateLoadingScreenState(void);
+#include "game/MaybeUpdateLoadingScreenState.h"
 
 /* Real 60-entry TexturedRect atlas (see game/DrawBootSplashBackground.c's
  * own comment: "Real size 0x3CC - much bigger than one TexturedRect (16

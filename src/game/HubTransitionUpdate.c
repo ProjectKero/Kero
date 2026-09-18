@@ -18,6 +18,7 @@
 #include "game/fn_800BB32C.h"
 #include "game/fn_800BB594.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
+#include "game/MaybeUpdateLoadingScreenState.h"
 #include "game/fn_800BC8B8.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/fn_800BEC88.h"
