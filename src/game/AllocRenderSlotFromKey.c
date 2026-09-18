@@ -12,6 +12,7 @@
 #include "game/SwitchAnimChannel.h"
 #include "game/ActorManager.h"
 #include "game/RenderSlotExtraData.h"
+#include "game/Actor.h"
 
  /* now landed - see game/LookupRenderSlotKeyRecordFast.c; real 2nd-arg type is `const char *`, kept `s32` here since it's harmless for codegen (register-passed) and this file is already TRUE 100% */
  /* now landed - see game/LookupRenderSlotKeyRecordSlow.c; same real-type note as LookupRenderSlotKeyRecordFast above */
@@ -48,19 +49,20 @@ typedef struct {
  * key, blob+blob[2], blob[3]-blob[2], link+0x50) for the same
  * +0x10..+0x2c overwrite, freeing the blob afterward either way.
  * Allocates the actor via AllocActorSlot(mgr->0x48), fills its own
- * +0x20..+0x28/+0x2c..+0x34 from vecA/vecB, sets +0x14=0/+0x16=4, and
- * links it into the manager's pool via LinkPoolNode(mgr->0x10, actor).
+ * vecAX/Y/Z/vecBX/Y/Z from vecA/vecB, sets param2=0/type=4, and links
+ * it into the manager's pool via LinkPoolNode(mgr->0x10, actor).
  * Finally sets up its extra-data buffer (AllocExtraBuffer(actor,
- * 0x180, 0)): scale from kRenderSlotDefaultScale at +0x18/+0xc4,
- * sentinel -1 at +0xc0, `link` stored at +0xd0, `link`'s own
- * +0x58/+0x5a copied to +0xe0/+0xe2 (read unconditionally, even when
- * `link` is NULL), fn_8012C428(link) at +0xdc if `link` is non-NULL,
- * finishing with SwitchAnimChannel(actor, 0).
+ * 0x180, 0) - the real RenderSlotExtraData struct, game/
+ * RenderSlotExtraData.h): scale from kRenderSlotDefaultScale
+ * (mirrored into both its own fields), sentinel -1, `link` stored
+ * directly, `link`'s own +0x58/+0x5a copied into 2 fields (read
+ * unconditionally, even when `link` is NULL), fn_8012C428(link) if
+ * `link` is non-NULL, finishing with SwitchAnimChannel(actor, 0).
  */
 void *AllocRenderSlotFromKey(void *a, s32 key) {
     ActorManager *mgr = g_actorManager;
     void *link;
-    void *actor;
+    Actor *actor;
     RenderSlotExtraData *extraData;
     RawWords3 vecA;
     RawWords3 vecB;
@@ -89,11 +91,11 @@ void *AllocRenderSlotFromKey(void *a, s32 key) {
         }
     }
 
-    actor = AllocActorSlot(mgr->actorPool);
-    *(RawWords3 *) ((u8 *) actor + 0x20) = vecA;
-    *(RawWords3 *) ((u8 *) actor + 0x2c) = vecB;
-    *(s16 *) ((u8 *) actor + 0x14) = 0;
-    *(s8 *) ((u8 *) actor + 0x16) = 4;
+    actor = (Actor *) AllocActorSlot(mgr->actorPool);
+    *(RawWords3 *) &actor->vecAX = vecA;
+    *(RawWords3 *) &actor->vecBX = vecB;
+    actor->param2 = 0;
+    actor->type = 4;
 
     LinkPoolNode(g_actorManager->poolNodeListHead, actor);
 
