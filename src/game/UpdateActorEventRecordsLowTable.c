@@ -70,9 +70,9 @@
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
+#include "game/Nop_8013615C.h"
 
 extern void MaybeCopyIndexedField0x2C(ActorEventRecord *record, void *stack);
-extern void Nop_8013615C(ActorEventRecord *record, void *stack);
 extern void OpAdd(ActorEventRecord *record, void *stack);
 extern void OpAddAlt(ActorEventRecord *record, void *stack);
 extern void OpAddAssignIndirect(ActorEventRecord *record, void *stack);

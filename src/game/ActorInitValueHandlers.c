@@ -186,6 +186,7 @@
 #include "game/Thunk_8002E28C.h"
 #include "game/Thunk_8002E5C8.h"
 #include "game/OpSetScreenFadeOverlayRects.h"
+#include "game/Nop_8013615C.h"
 
 extern void OpAllocRenderSlotEntry(ActorEventRecord *record, void *stack);
 extern void OpApplyUnlockMask(ActorEventRecord *record, void *stack);
@@ -411,7 +412,6 @@ extern void Nop_8002B994(ActorEventRecord *record, void *stack);
 extern void Nop_8002E668(ActorEventRecord *record, void *stack);
 extern void Nop_80135218(ActorEventRecord *record, void *stack);
 extern void Nop_8013521C(ActorEventRecord *record, void *stack);
-extern void Nop_8013615C(ActorEventRecord *record, void *stack);
 extern void OpAddStatePositionOffsetToTarget(ActorEventRecord *record, void *stack);
 extern void OpAddToLevelTally(ActorEventRecord *record, void *stack);
 extern void OpCheckSoundEngineKeyCache(ActorEventRecord *record, void *stack);

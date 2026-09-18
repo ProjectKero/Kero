@@ -6,6 +6,7 @@
 #include "game/SoundResampleEngine.h"
 #include "game/SoundBankState.h"
 #include "game/fn_8010A30C.h"
+#include "game/MaybeStartDoubleVoiceFadeSafe.h"
 
 extern const f32 lbl_8029F154;
 extern const f32 lbl_8029F158;
@@ -20,7 +21,6 @@ extern void UpdateSoundResampleEngine(u8 op, void *chunks, SoundResampleEngine *
 extern void MaybeInitAudioDmaQueue(void);
 extern void MaybeCacheTwoWordsFromCtx(void *ctx);
 extern void MaybeStartVoiceFadeSafe(s32 arg0, s32 arg1, s32 arg2);
-extern void MaybeStartDoubleVoiceFadeSafe(s32 arg0, s32 arg1, u8 arg2, u8 arg3);
 
 /* fn_8011AFD4/fn_8011F248/fn_8010A3F8/fn_8011F1EC are still fully
  * unclaimed - real signatures inferred from this call site's own

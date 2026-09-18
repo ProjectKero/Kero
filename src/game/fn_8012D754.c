@@ -2,6 +2,7 @@
 #include <string.h>
 #include "game/GameHeap.h"
 #include "game/fn_8012D754.h"
+#include "game/ResetResourceSlotToUnloaded.h"
 
 static inline u8 *AllocFromGameHeap(s32 size) {
     return GameHeapAlloc(size);

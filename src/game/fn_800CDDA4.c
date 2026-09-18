@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SoundBankState.h"
-
-extern void MaybeStartDoubleVoiceFadeSafe(s32 arg0, s32 arg1, u8 arg2, u8 arg3);
+#include "game/MaybeStartDoubleVoiceFadeSafe.h"
 
 /**
  * @note Address: 0x800CDDA4
