@@ -6,7 +6,7 @@
 
 extern void CheckRenderSlotState(void **list);
 extern s32 fn_80086648(void);
-extern s32 fn_800854B0(s32 texId, f32 scale);
+extern s32 CreateActorRingShapeRecord(s32 texId, f32 scale);
 extern s32 lbl_8029BD60;
 extern s32 lbl_8029BD64;
 
@@ -66,7 +66,7 @@ typedef struct {
  *
  * Lazily computes and caches 2 values (lbl_8029BD60/lbl_8029BD64, reset
  * to -1 by fn_80086624/ResetLevelExitGlobalsGroupA) from
- * `fn_800854B0(entry's own texture id, 1.0f)` - `entry` being
+ * `CreateActorRingShapeRecord(entry's own texture id, 1.0f)` - `entry` being
  * `g_actorManager->shapeTable[actor's own original shapeIndex + 1]`, the
  * same table/indexing trick as game/GetActorManagerTextureId.c. The
  * cached lbl_8029BD60 is then written back into `actor->shapeIndex`
@@ -84,10 +84,13 @@ typedef struct {
  * reusing `b`, matching retail's own `lfs` after the call). No return
  * value used at either real call site.
  *
- * fn_800854B0 (0x800854B0, size 0x4D0) itself is still a separate
- * unclaimed function - out of this function's own scope; only its real
- * (s32, f32) -> s32 calling convention is confirmed here via its 2 real
- * argument registers (r3/f1) and its result register (r3).
+ * CreateActorRingShapeRecord (0x800854B0, size 0x4D0) is now landed - see
+ * game/CreateActorRingShapeRecord.c for its own full writeup (a 0x45C-byte
+ * "shape" record holding a 4-ring/32-point circular fan + a fixed AABB-ish
+ * box + this file's own `texId`/`scale` args, appended to
+ * g_actorManager->shapeTable). Its (s32, f32) -> s32 calling convention,
+ * confirmed independently here via its 2 real argument registers (r3/f1)
+ * and its result register (r3), matches exactly.
  *
  * TRUE 100% (byte-identical, confirmed via raw_bytes_match). Every named
  * pooled float constant (lbl_8029E594/580/5C8/5CC/588/5D0/5D4) is a real
@@ -122,8 +125,8 @@ void MaybeInitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c)
         s32 cached = lbl_8029BD60;
 
         if (cached == -1) {
-            lbl_8029BD60 = fn_800854B0(*(u16 *) (entry + 0x2e), lbl_8029E594);
-            lbl_8029BD64 = fn_800854B0(*(u16 *) (entry + 0x2e), lbl_8029E594);
+            lbl_8029BD60 = CreateActorRingShapeRecord(*(u16 *) (entry + 0x2e), lbl_8029E594);
+            lbl_8029BD64 = CreateActorRingShapeRecord(*(u16 *) (entry + 0x2e), lbl_8029E594);
             cached = lbl_8029BD60;
         }
 
