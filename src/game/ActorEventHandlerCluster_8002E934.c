@@ -221,10 +221,9 @@ void OpForwardTwoValues27(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Forwards 4 argSlots
- * values to a 4-arg target with a float in the 3rd position
- * (stack[-2] read as float, stack[-4]/stack[-3]/stack[-1] as int/pointer),
- * no result stored. Target not independently landed.
+ * Forwards 4 argSlots values to a 4-arg target with a float in the 3rd
+ * position (stack[-2] read as float, stack[-4]/stack[-3]/stack[-1] as
+ * int/pointer), no result stored. Target not independently landed.
  */
 void OpForwardIntIntFloatInt1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -312,15 +311,13 @@ void OpForwardTwoValues28(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Part of a large batch-mined cluster (37 instances found this pass)
- * sharing an identical shape: forwards 2 argSlots values to a 2-arg
- * target. Reached only through g_actorEventOpcodeTable (the 508-entry
- * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/ActorEventRecord.h) to be a pointer into the
- * dispatching ActorEventRecord's own argSlots[] array, not an
- * independent pointer. Target is
- * game/SetAndAppendActorExtraDataByte0x25And0x28.c's
- * MaybeSetAndAppendActorExtraDataByte0x25And0x28, now landed true 100%.
+ * Shares an identical shape: forwards 2 argSlots values to a 2-arg target.
+ * Reached only through g_actorEventOpcodeTable (the 508-entry actor-init
+ * dispatch table) - `stack` is confirmed (via fn_80134E70's own disasm, see
+ * game/ActorEventRecord.h) to be a pointer into the dispatching
+ * ActorEventRecord's own argSlots[] array, not an independent pointer. Target
+ * is game/SetAndAppendActorExtraDataByte0x25And0x28.c's
+ * MaybeSetAndAppendActorExtraDataByte0x25And0x28, now landed
  */
 void OpForwardTwoValues4(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;

@@ -63,12 +63,9 @@ extern f32 kOneThirtieth;
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm; target not
- * independently landed. Forwards 4 argSlots values (2 int, 2 float)
- * to a 4-arg target, no result stored. Part of the same SpawnParams
- * family as game/ForwardSpawnParams1-7.c. Reached only through
- * g_actorEventOpcodeTable, entry 419 (no direct `bl` callers found
- * anywhere else in the project).
+ * Target not independently landed. Forwards 4 argSlots values (2 int, 2
+ * float) to a 4-arg target, no result stored. Part of the same SpawnParams
+ * family as game/ForwardSpawnParams1-7.c.
  */
 void OpForwardSpawnParams8(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -102,9 +99,8 @@ void OpForwardTwoValuesSwitch1(ActorEventRecord *record, void *stack) {
  * @note Size: 0x38
  * @note Match: 100%
  *
- * Real logic 100% confirmed via ground-truth disasm. Looks up
- * g_renderSlotHandleTable[stack[-1] - 1] (same render-slot-handle array
- * game/ForwardTableLookupScaledFloat1.c's own comment documents) and
+ * Looks up g_renderSlotHandleTable[stack[-1] - 1] (same render-slot-handle
+ * array game/ForwardTableLookupScaledFloat1.c's own comment documents) and
  * forwards it to MaybeNotifyActorSoundEvent.
  */
 void OpForwardActorSoundEventFromSlot(ActorEventRecord *dest, void *stackRaw) {
@@ -221,17 +217,15 @@ void OpForwardIntEvent3(ActorEventRecord *owner, void *stack) {
  * @note Size: 0x1C
  * @note Match: 100%
  *
- * true 100% - byte-exact match required reproducing retail's own real
- * bitfield struct layout (a 7-bit `field` followed by a 1-bit
- * reserved/flag bit sharing the same byte), confirming retail's own
- * source really did declare +0x1F this way rather than using raw
- * pointer/mask arithmetic (same class of evidence as
- * kero_indexed_load_store_plateau's struct-array-subscript fix, but
- * for bitfields instead of array strides). Event-forwarder shape
- * (owner, list) - only uses list-4 (the actor), the event's own value
- * is never read (a hardcoded constant is inserted instead). Sets
- * actor's extra-data buffer (+0x74)'s own +0x1F byte's 7-bit `field`
- * sub-field to 1. Struct/field name still unconfirmed.
+ * Byte-exact match required reproducing retail's own real bitfield struct
+ * layout (a 7-bit `field` followed by a 1-bit reserved/flag bit sharing the
+ * same byte), confirming retail's own source really did declare +0x1F this
+ * way rather than using raw pointer/mask arithmetic (same class of evidence
+ * as kero_indexed_load_store_plateau's struct-array-subscript fix, but for
+ * bitfields instead of array strides). Event-forwarder shape (owner, list) -
+ * only uses list-4 (the actor), the event's own value is never read (a
+ * hardcoded constant is inserted instead). Sets actor's extra-data buffer
+ * (+0x74)'s own +0x1F byte's 7-bit `field` sub-field to 1.
  */
 void OpForwardSetExtraDataFlagBits0x1F(ActorEventRecord *owner, void *stack) {
     void *actor = ((void **) stack)[-1];
@@ -324,9 +318,8 @@ void OpForwardSeventeenTableLookups1(ActorEventRecord *record, void *stack) {
  * @note Size: 0x2C
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Forwards 3 argSlots
- * values (1 float, 2 int/pointer) to a 3-arg target, no result stored.
- * Target not independently landed.
+ * Forwards 3 argSlots values (1 float, 2 int/pointer) to a 3-arg target, no
+ * result stored. Target not independently landed.
  */
 void OpForwardFloatTwoValues1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -382,9 +375,8 @@ void OpForwardThreeValuesTwoFloats1(ActorEventRecord *record, void *stack) {
  * @note Size: 0x2C
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Forwards 3 argSlots
- * values (all float) directly to the already-named MaybeSetVec3State0xCC
- * (game/SetVec3State0xCC.c), no result stored.
+ * Forwards 3 argSlots values (all float) directly to the already-named
+ * MaybeSetVec3State0xCC (game/SetVec3State0xCC.c), no result stored.
  */
 void OpForwardThreeFloats1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;

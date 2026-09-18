@@ -77,19 +77,14 @@ void OpBitwiseNot(ActorEventRecord *dest, void *stack) {
  * @note Size: 0x7C
  * @note Match: 100%
  *
- * Reads one inline 16-bit operand from the code stream
- * (codes[codeIndex+1]) and uses it as `field0xC + operand` to fetch a
- * value from argSlots. If that fetched value is < 0x1000, treats it as
- * a second argSlots index and re-fetches (local-variable dereference);
- * otherwise treats it as `0x1000 +` an index into the owner-relative
- * `field0x1C` table (global/constant dereference, same
- * value-minus-0x1000 split point OpPushGlobal below uses
- * unconditionally). Pushes whichever value that resolves to, then
- * advances codeIndex past the inline operand. True 100% - the global-
- * dereference branch needed `field0x1C - 0x4000` expressed as a
- * shifted-base pointer (index `value` directly) rather than
- * `field0x1C[value - 0x1000]` to fold the constant into the load's own
- * immediate field instead of a separate runtime subtract+lwzx.
+ * Reads one inline 16-bit operand from the code stream (codes[codeIndex+1])
+ * and uses it as `field0xC + operand` to fetch a value from argSlots. If that
+ * fetched value is < 0x1000, treats it as a second argSlots index and
+ * re-fetches (local-variable dereference); otherwise treats it as `0x1000 +`
+ * an index into the owner-relative `field0x1C` table (global/constant
+ * dereference, same value-minus-0x1000 split point OpPushGlobal below uses
+ * unconditionally). Pushes whichever value that resolves to, then advances
+ * codeIndex past the inline operand.
  */
 void OpPushIndirect(ActorEventRecord *dest, void *stack) {
     s32 operand = dest->codes[dest->codeIndex + 1];
@@ -183,15 +178,14 @@ void OpPushImmediate32(ActorEventRecord *dest, void *stack) {
  * @note Size: 0xF4
  * @note Match: 100%
  *
- * The low table's own sibling of
- * game/ActorInitValueHandlers.c's OpInitOwnerHandleAndForwardResolvedOffset
- * (identical lazy owner-handle-allocation block: owner+0x4D8 slot,
- * owner+0x52C-indexed owner+0x4EC lookup forwarded to AllocWidgetRecord,
- * owner+0x4E8 callback), but sourcing its resolved-offset index from
- * this record's OWN stack top (argSlots[argSlotIndex], popped at the
- * end) instead of an external `list[-1]`, and CLEARING slotObj's own
- * +0x20 0x8000 bit (`clrlwi`) instead of setting it - the inverse
- * polarity of the high-table sibling. True 100%.
+ * The low table's own sibling of game/ActorInitValueHandlers.c's
+ * OpInitOwnerHandleAndForwardResolvedOffset (identical lazy
+ * owner-handle-allocation block: owner+0x4D8 slot, owner+0x52C-indexed
+ * owner+0x4EC lookup forwarded to AllocWidgetRecord, owner+0x4E8 callback),
+ * but sourcing its resolved-offset index from this record's OWN stack top
+ * (argSlots[argSlotIndex], popped at the end) instead of an external
+ * `list[-1]`, and CLEARING slotObj's own +0x20 0x8000 bit (`clrlwi`) instead
+ * of setting it - the inverse polarity of the high-table sibling.
  */
 void OpInitOwnerHandleClearFlagAndForwardResolvedOffset(ActorEventRecord *dest, void *stack) {
     u8 *owner = (u8 *) dest->ownerPtr;

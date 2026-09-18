@@ -27,11 +27,8 @@ void OpForwardIntFloatPair1(ActorEventRecord *record, void *stack) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Real logic confirmed via ground-truth disasm. Forwards 3 argSlots
- * values (2 int/pointer, 1 float) to a 3-arg target, no result
- * stored. Target is the already-named real MaybeLinkRenderSlot.
- * Reached only through g_actorEventOpcodeTable, entry 228 (no direct
- * `bl` callers found anywhere else in the project).
+ * Forwards 3 argSlots values (2 int/pointer, 1 float) to a 3-arg target, no
+ * result stored. Target is the already-named real MaybeLinkRenderSlot.
  */
 void OpForwardParams3_1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;

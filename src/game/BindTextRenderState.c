@@ -27,17 +27,17 @@ extern FontAtlasContext *g_activeFontAtlas;
  * @note Size: 0xD0
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_8009A59C_text.s).
  * The text-specific render-state prep called right before DrawText in
- * MaybeDrawLanguageSelectMenu: looks up a cache slot via GetMessageTexCacheSlot (given
- * the render-state's +0x1168 field and the active text context's texture
- * ID) and invalidates it (-1), then configures 3 Tev stages and re-binds
- * the active text texture. The Tev values here match game/Message.c's own
- * text-setup block exactly - MaybeDrawLanguageSelectMenu's own inline Tev
- * setup (for its background quads) legitimately differs, since it's a
- * separate draw pass, not the same setup with a bug (see that file's own
- * comment on MaybeDrawFullscreenGradientQuad/this function). Not independently byte-diffed
- * against retail yet.
+ * MaybeDrawLanguageSelectMenu: looks up a cache slot via
+ * GetMessageTexCacheSlot (given the render-state's +0x1168 field and the
+ * active text context's texture ID) and invalidates it (-1), then configures
+ * 3 Tev stages and re-binds the active text texture. The Tev values here
+ * match game/Message.c's own text-setup block exactly -
+ * MaybeDrawLanguageSelectMenu's own inline Tev setup (for its background
+ * quads) legitimately differs, since it's a separate draw pass, not the same
+ * setup with a bug (see that file's own comment on
+ * MaybeDrawFullscreenGradientQuad/this function). Not independently
+ * byte-diffed against retail yet.
  */
 void MaybeBindTextRenderState(void) {
     FontAtlasContext *ctx = g_activeFontAtlas;
