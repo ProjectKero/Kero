@@ -383,6 +383,7 @@ void OpToggleGameSystemFlag0x400(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C33C
  * @note Size: 0x88
+ * @note Match: 100%
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.

@@ -49,6 +49,7 @@ void OpForwardTwoValues29(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002F210
  * @note Size: 0x40
+ * @note Match: 100%
  *
  * Entry 75 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
@@ -90,6 +91,7 @@ void OpForwardValueToDestField0x10_6(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002F284
  * @note Size: 0x44
+ * @note Match: 100%
  *
  * Entry 73 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
