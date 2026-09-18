@@ -21,7 +21,7 @@
  */
 void OpForwardSpawnParams4(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = MaybeSpawnMeshParticleBurstActor(stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) MaybeSpawnMeshParticleBurstActor(stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

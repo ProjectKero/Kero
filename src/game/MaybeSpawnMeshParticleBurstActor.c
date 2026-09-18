@@ -6,6 +6,7 @@
 #include "game/RenderSlotFlags.h"
 #include "game/sweep/fn_80039CD0.h"
 #include "game/ActorManager.h"
+#include "game/Actor.h"
 
 
 /* real pooled .sdata2 constants at 0x8029D1F8-0x8029D204 (see symbols.txt) -
@@ -140,7 +141,7 @@ typedef struct {
  * the real bottom-of-loop continuation test, which retail's disasm does
  * emit). 76.68% -> 76.92% fuzzy.
  */
-s32 MaybeSpawnMeshParticleBurstActor(s32 arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
+Actor *MaybeSpawnMeshParticleBurstActor(s32 arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
     f32 temp_f1;
     f32 temp_f1_10;
     f32 temp_f1_11;
@@ -836,5 +837,5 @@ loop_54:
         var_r27 += 0x1608;
         var_r26 += M2C_FIELD(var_r26, s32 *, 0x20);
     } while ((s32) var_r25 != 0);
-    return (s32) temp_r3;
+    return (Actor *) temp_r3;
 }
