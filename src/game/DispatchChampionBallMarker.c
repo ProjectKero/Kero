@@ -90,46 +90,16 @@ static f32 lbl_80168888[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066
  * whenever the target actor's own +0x44 record has its 0x800000 flag
  * set, forwarding the same phase-transition code as a "kind" parameter.
  *
- * Confirmed via m2c (build/GKREB2/asm/auto_01_8004C2B4_text.s) plus
- * ground-truth disasm of the 4 paired-single delta blocks. NonMatching
- * first pass - real struct shapes for `temp_r30`/the actor record kept
- * as raw M2C_FIELD offset casts, not independently confirmed; not
- * chased to byte parity given this function's size.
- *
- * UPDATED 2026-09-10: fixed a real K&R-style short-call bug found via
- * scan_scattered_externs.py + ground-truth disasm (`bl 0x80141044`
- * immediately followed by `lfs f2,lbl_8029D534(r2)` then
- * `bl 0x80141700`/Fmodf, with f1 never reloaded in between): m2c's raw
- * output called `fn_80141044()` and discarded its result, then called
- * `Fmodf(lbl_8029D534)` with only 1 visible argument - Fmodf's real
- * signature is 2-arg (game/FloatSplitUtil.c), and fn_80141044()'s
- * return value was the missing 1st argument, silently surviving in f1
- * across the dead call. Fixed to `Fmodf(fn_80141044(), lbl_8029D534)`.
- * Also corrected this doc comment's own stale Size (was 0x274, copied
- * from an unrelated function at some point - real size confirmed 0x888
- * via config/GKREB2/symbols.txt, matching this function's own
- * report.json total_code of 2184 bytes).
- *
- * UPDATED 2026-09-16: g_motionTrailBuffer's real struct (include/game/
- * MotionTrailBuffer.h) is now known - replaced every raw M2C_FIELD
- * offset cast against it with real field access, and fixed 2 real bugs
- * this exposed (both confirmed via ground-truth disasm):
- * - Case 0's `doTransition` block used to walk the `entryTimes`/
- *   `entryKinds` array pair with 2 raw pointer cursors incrementing by 8
- *   bytes each iteration; retail increments them by their own natural
- *   4-byte/2-byte strides (0x8004C624-0x8004C640) - now a single `for`
- *   loop indexing both arrays by `i`.
- * - Case 7's loop used to walk `ptrEntries`/`floatEntries` with a cursor
- *   incrementing by 0x10 bytes per iteration; retail increments by their
- *   shared 4-byte natural stride (0x8004C47C-0x8004C498) - now a single
- *   `for` loop indexing both arrays by `i`.
- * Also renamed every call site's target from the stale placeholder
- * `fn_8002F544` to the now-decompiled `MaybeAppendActorHistoryEntry`
- * (game/MaybeAppendActorHistoryEntry.c) - this file's own local extern
- * already had the real (actor, kind, b, c) argument order, so no
- * argument reordering was needed here, only the rename (contrast game/
- * fn_80035650.c and game/ActorEventHandlerCluster_8002C040.c, whose own
- * call sites DID have arguments 3/4 swapped and needed reordering too).
+ * NonMatching, 544 real diffs. Real struct shapes for `temp_r30`/the
+ * actor record kept as raw M2C_FIELD offset casts, not independently
+ * confirmed; not chased to byte parity given this function's size.
+ * `Fmodf(fn_80141044(), lbl_8029D534)` - the 1st argument is
+ * `fn_80141044()`'s return value, not dropped; Fmodf's real signature
+ * is 2-arg (game/FloatSplitUtil.c). Case 0's `doTransition` block and
+ * case 7's loop both index `g_motionTrailBuffer`'s (include/game/
+ * MotionTrailBuffer.h) parallel arrays by a shared `i` rather than
+ * separate byte-stride cursors, matching each array's own real
+ * (different) element stride.
  */
 f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
     void *temp_r30 = M2C_FIELD(arg1, void **, 0x74);
