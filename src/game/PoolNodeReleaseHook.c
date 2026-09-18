@@ -5,7 +5,7 @@
 #include "game/SetTaskManagerSlot.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/fn_8012C3E0.h"
-#include "game/fn_8012AC68.h"
+#include "game/ResetVariableArrayAndSecondaryBuffer.h"
 
 /**
  * @note Address: 0x800B1C58
@@ -32,8 +32,8 @@
  *  - type 3 or 0xC: if flag bit 0x04000000 of +0x10 is set, frees (and
  *    clears) +0x74's own +0xC sub-buffer.
  *  - type 4: frees +0x74's own +0xD0's own +0x54 sub-buffer (and runs
- *    fn_8012AC68 on +0xD0+0x30, a variable-length-array-plus-secondary-
- *    buffer reset helper - real field names unconfirmed), then always
+ *    ResetVariableArrayAndSecondaryBuffer on +0xD0+0x30, its own
+ *    variable-length-array-plus-secondary-buffer reset helper), then always
  *    calls fn_8012C3E0(node) (already-landed: clears +0x74's own +0xD0
  *    and frees its +0xDC if set).
  *  - type 5 or 6: 4 consecutive Task* slots at +0x68/+0x6C/+0x70/+0x74
@@ -93,7 +93,7 @@ void PoolNodeReleaseHook(u8 *node) {
 
         if (*(void **) (sub + 0x54) != NULL) {
             GameHeapFree(*(void **) (sub + 0x54));
-            fn_8012AC68(sub + 0x30);
+            ResetVariableArrayAndSecondaryBuffer(sub + 0x30);
         }
         fn_8012C3E0(node);
         break;

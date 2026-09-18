@@ -3708,6 +3708,9 @@ game/MaybeEvaluateAnimChannel.c:
 game/MaybeCacheAnimChannelOrigin.c:
 	.text       start:0x8012AB2C end:0x8012ABA0
 
+game/ResetVariableArrayAndSecondaryBuffer.c:
+	.text       start:0x8012AC68 end:0x8012AD28
+
 game/MaybeGetAnimChannelDuration.c:
 	.text       start:0x8012AD28 end:0x8012AD58
 
