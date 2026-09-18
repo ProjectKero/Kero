@@ -6,6 +6,7 @@
 #include "game/MtxRowConcat.h"
 #include "game/Message.h"
 #include "game/fn_8012D7E0.h"
+#include "game/DrawWidgetBoxMesh.h"
 #include "game/DrawActiveWidgetRecords.h"
 
 /* The shared resource-load-record manager - see game/AllocWidgetRecord.c's
@@ -29,12 +30,6 @@ extern const f32 lbl_8029EDBC; /* 0.0f - real value confirmed via direct DOL flo
  * argument-setup instructions before the `bl`). */
 extern void fn_80098A78(void);
 
-/* Not yet decompiled elsewhere (real address 0x800BA164, size 0x604) - a
- * big per-record text-draw-prep helper, called here with the SAME
- * `record + 0x10` sub-struct pointer game/AdvanceMessageTypewriter.c's own
- * `self` argument uses (real 1-arg shape confirmed via ground-truth
- * disasm - no other argument-setup instructions before the `bl`). */
-extern void fn_800BA164(void *self);
 
 /* Real 4-entry function-pointer table at this exact call site - also
  * referenced by game/sweep_data/sweep_data_8024B138.c's own comment there,
@@ -124,7 +119,9 @@ extern WidgetGlyphDrawFn lbl_8024FFF0[4];
  *     this pass;
  *   - otherwise, unless the +0x30 flags word has bit 0x800 set, binds the
  *     manager's own cached texture-cache entry's own +8 texture id via
- *     BindTextTexture and calls fn_800BA164(record + 0x10);
+ *     BindTextTexture and calls DrawWidgetBoxMesh(record + 0x10) - a real
+ *     9-slice tiled background-panel mesh draw for the record's own box
+ *     (now landed, see that file's own top comment for the full algorithm);
  *   - either way, dispatches through the real 4-entry lbl_8024FFF0 table
  *     (see its own comment above) as
  *     `lbl_8024FFF0[(flags >> 3) & 3](record + 0x10, SetFontAtlas(record's
@@ -248,7 +245,7 @@ void DrawActiveWidgetRecords(void) {
 
                 if (!(*(u16 *) (record + 0x30) & 0x800)) {
                     BindTextTexture(texId);
-                    fn_800BA164(record + 0x10);
+                    DrawWidgetBoxMesh(record + 0x10);
                 }
                 lbl_8024FFF0[(*(u16 *) (record + 0x30) >> 3) & 3](
                     record + 0x10, SetFontAtlas(record[0x2f]), lbl_8024FFF0);

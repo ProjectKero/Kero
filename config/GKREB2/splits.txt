@@ -2218,6 +2218,9 @@ game/InitResourceSlotTable.c:
 game/NopCluster_800B9C20.c:
 	.text       start:0x800B9C20 end:0x800B9C2C
 
+game/DrawWidgetBoxMesh.c:
+	.text       start:0x800BA164 end:0x800BA768
+
 game/sweep/sweep_800BA768.c:
 	.text       start:0x800BA768 end:0x800BA7E8
 
