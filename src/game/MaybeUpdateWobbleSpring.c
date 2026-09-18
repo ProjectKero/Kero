@@ -8,23 +8,22 @@ extern void *g_levelData;
 extern const f32 kWobblePhaseRateA;
 extern const f32 kWobblePhaseRateB;
 extern const f32 kWobbleResetZero;
+extern const f32 kWobbleAngleScale;
 
 /**
  * @note Address: 0x80058BFC
  * @note Size: 0x194
+ * @note Match: 100%
  *
- * True 100% except 1 accepted anonymous-vs-named pooled-float-constant
- * relocation gap (14.0f, same class as game/MaybeStartHitReaction.c).
- * Named the other 3 pooled float constants (kWobblePhaseRateA=11.0f,
- * kWobblePhaseRateB=15.5f, kWobbleResetZero=0.0f) instead of bare
- * literals, closing 3 of the original 4 anonymous-vs-named relocation
- * gaps. The 4th (14.0f, at lbl_8029DA94) was tried too: declaring
- * `extern const f32 kWobbleAngleScale` and referencing it directly (or
- * via a cached local) DOES correctly link to retail's real relocation
- * target, but flips one commutative fmuls's operand order (retail:
- * `fmuls f1, f1, f31`; ours: `fmuls f1, f31, f1`) - a net-zero trade
- * (1 diff for 1 diff, just a different diff class), so the literal is
- * kept, same accepted-gap precedent as MaybeStartHitReaction.c. Needed a
+ * Named all 4 pooled float constants (kWobblePhaseRateA=11.0f,
+ * kWobblePhaseRateB=15.5f, kWobbleResetZero=0.0f, kWobbleAngleScale=14.0f)
+ * instead of bare literals, closing all 4 anonymous-vs-named relocation
+ * gaps. The 4th (kWobbleAngleScale) needed a 2nd fix stacked on top of
+ * naming it: naming alone flipped a commutative fmuls's operand order
+ * (retail: `fmuls f1, f1, f31`; naming-only: `fmuls f1, f31, f1`) -
+ * computing `angleScale = kWobbleAngleScale * arg2->0xB0` as its own
+ * named local BEFORE the final multiply (rather than inlining the whole
+ * product expression) fixed the operand order too, TRUE 100%. Needed a
  * wobbleA/wobbleB variable-name swap around the SinCosPoly call to fix a
  * register-allocation tie-break (m2c's own naming didn't match which
  * physical register MWCC picked for which loaded value - swapping the
@@ -86,7 +85,10 @@ void MaybeUpdateWobbleSpring(void *arg0, void *arg1, void *arg2) {
         M2C_FIELD(arg2, f32 *, 0xA8) = (f32) ((wobbleB * spC) - (wobbleA * sp8));
         M2C_FIELD(level294, f32 *, 0x38) = (f32) ((M2C_FIELD(arg2, f32 *, 0xA4) * countdown) + M2C_FIELD(arg1, f32 *, 0x38));
         M2C_FIELD(level294, f32 *, 0x40) = (f32) ((M2C_FIELD(arg2, f32 *, 0xA8) * countdown) + M2C_FIELD(arg1, f32 *, 0x40));
-        M2C_FIELD(level294, f32 *, 0x3C) = (f32) ((M2C_FIELD(arg2, f32 *, 0xB4) * (14.0f * M2C_FIELD(arg2, f32 *, 0xB0) * countdown)) + M2C_FIELD(arg1, f32 *, 0x3C));
+        {
+            f32 angleScale = kWobbleAngleScale * M2C_FIELD(arg2, f32 *, 0xB0);
+            M2C_FIELD(level294, f32 *, 0x3C) = (f32) ((M2C_FIELD(arg2, f32 *, 0xB4) * (angleScale * countdown)) + M2C_FIELD(arg1, f32 *, 0x3C));
+        }
         return;
     }
     M2C_FIELD(arg2, f32 *, 0xB8) = kWobbleResetZero;
