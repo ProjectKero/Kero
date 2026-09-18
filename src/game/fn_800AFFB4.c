@@ -31,14 +31,33 @@ extern f32 lbl_8029ED40; /* -FLT_MAX - "no floor found yet" sentinel */
  * overwritten with `g_actorManager` before ever being read, confirmed via
  * this function's own ground-truth disasm (the entry block's `mr r30,r3`
  * happens BEFORE `lwz r4, g_actorManager@sda21`, but r4's incoming value
- * is never otherwise touched). Every real caller across this cluster
- * (game/UpdateCorridorFollowMovementState.c, game/UpdateYWindowMovementState.c,
- * game/UpdateYBlendMovementState.c, game/UpdateSwingRotationMovementState.c,
- * game/UpdateSwingCorridorMovementState.c, game/UpdateCorridorFallbackSearchMovementState.c,
- * game/DispatchActorMovementState.c) declares its own extern with a
- * genuinely-K&R-mismatched arg count/type (2 vs 3 args) - each caller's
- * own real 2nd/3rd-arg expression is left as-is per this project's
- * established practice for a benign K&R-unchecked-prototype mismatch.
+ * is never otherwise touched). Re-verified independently (2026-09-18) by
+ * disassembling real call sites in build/orig_main.dol: e.g.
+ * UpdateSwingCorridorMovementState.c's own 0x80019368 call genuinely loads
+ * BOTH r4 and r5 right before the `bl` from a dedicated 3-word copy (a
+ * real, deliberate 3-arg call), while UpdateYBlendMovementState.c's own
+ * 0x8001b998 call only deliberately sets r3/r4 - r5 there is leftover
+ * residue from an unrelated preceding store, not a genuine 3rd argument.
+ * Since the callee ignores r4 unconditionally, both shapes are harmless.
+ *
+ * Every real caller across this cluster (game/UpdateCorridorFollowMovementState.c,
+ * game/UpdateYWindowMovementState.c, game/fn_80018320.c - all 3 already
+ * matching this file's own real 2-arg `(void *out, s32 x)` signature -
+ * plus game/UpdateYBlendMovementState.c [2 args, dead 2nd], and
+ * game/UpdateSwingRotationMovementState.c/game/UpdateSwingCorridorMovementState.c/
+ * game/UpdateCorridorFallbackSearchMovementState.c [each a real, deliberate
+ * 3-arg call at that call site]) declares its own extern with a
+ * genuinely-K&R-mismatched arg count/type - each caller's own real
+ * 2nd/3rd-arg expression is left as-is per this project's established
+ * practice for a benign K&R-unchecked-prototype mismatch. This can't be
+ * collapsed into one shared ANSI-prototyped header: a real prototype
+ * would hard-reject the 3-arg call sites, and trimming their genuinely
+ * retail-present 3rd-argument register setup down to 2 args purely to fit
+ * one header would regress those NonMatching files away from retail's own
+ * real compiled bytes for no functional gain. game/DispatchActorMovementState.c
+ * previously also declared this extern (3-arg, wrong `f32` return type)
+ * but never actually called it - confirmed dead/unused and removed
+ * entirely rather than reconciled.
  *
  * Walks the real `CollisionNode *` list rooted at `g_actorManager->field0x14`
  * (a THIRD, distinct list from `poolNodeListHead`/`field0x18` - see
