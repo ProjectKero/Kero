@@ -30,7 +30,10 @@ static const double twon24 = 5.96046447753906250000e-08;
 /**
  * @note Address: 0x800FD508
  * @note Size: 0xE54
- * @note Match: 100.00%
+ * @note Match: 97.06% (890/917 instructions)
+ *
+ * NonMatching: honest anonymous-vs-named pooled-constant gap, same
+ * accepted class as game/FloatSplitUtil.c - not source-fixable.
  */
 int __kernel_rem_pio2(double *x, double *y, int e0, int nx, int prec, const int *ipio2) {
     int jz, jx, jv, jp, jk, carry, n, iq[20], i, j, k, m, q0, ih;

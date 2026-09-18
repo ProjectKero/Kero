@@ -194,7 +194,10 @@ static inline void __rounddec(decimal* d, int digits)
 /**
  * @note Address: 0x800F8F60
  * @note Size: 0x110
- * @note Match: 100%
+ * @note Match: 91.18% (62/68 instructions)
+ *
+ * NonMatching: honest anonymous-vs-named pooled-constant/string gap,
+ * same accepted class as game/FloatSplitUtil.c - not source-fixable.
  */
 void __ull2dec(decimal* result, unsigned long long val)
 {
@@ -230,7 +233,10 @@ void __ull2dec(decimal* result, unsigned long long val)
 /**
  * @note Address: 0x800F8CD4
  * @note Size: 0x28C
- * @note Match: 100%
+ * @note Match: 84.66% (138/163 instructions)
+ *
+ * NonMatching: honest anonymous-vs-named pooled-constant/string gap,
+ * same accepted class as game/FloatSplitUtil.c - not source-fixable.
  */
 void __timesdec(decimal* result, const decimal* x, const decimal* y)
 {
@@ -301,7 +307,10 @@ void __timesdec(decimal* result, const decimal* x, const decimal* y)
 /**
  * @note Address: 0x800F8BE8
  * @note Size: 0xEC
- * @note Match: 100%
+ * @note Match: 84.75% (50/59 instructions)
+ *
+ * NonMatching: honest anonymous-vs-named pooled-constant/string gap,
+ * same accepted class as game/FloatSplitUtil.c - not source-fixable.
  */
 void __str2dec(decimal* d, const char* s, short exp)
 {
@@ -349,7 +358,13 @@ void __str2dec(decimal* d, const char* s, short exp)
 /**
  * @note Address: 0x800F88A8
  * @note Size: 0x340
- * @note Match: 100.00%
+ * @note Match: 64.90% (135/208 instructions)
+ *
+ * NonMatching: honest anonymous-vs-named pooled-constant/string/jump-
+ * table gap, same accepted class as game/FloatSplitUtil.c - cascades
+ * across ~30 near-identical per-digit case blocks (each repeats the same
+ * jumptable_8025A6D8 vs anonymous-table and lbl_80163A90 vs
+ * anonymous-string-pool naming difference), not source-fixable.
  */
 void __two_exp(decimal* result, short exp)
 {
@@ -470,7 +485,10 @@ void dummy(decimal* result, short exp)
 /**
  * @note Address: 0x800F866C
  * @note Size: 0x23C
- * @note Match: 100.00%
+ * @note Match: 99.30% (142/143 instructions)
+ *
+ * NonMatching: honest anonymous-vs-named pooled-constant gap, same
+ * accepted class as game/FloatSplitUtil.c - not source-fixable.
  */
 void __num2dec_internal(decimal* d, double x)
 {

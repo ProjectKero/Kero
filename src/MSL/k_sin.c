@@ -14,7 +14,10 @@ static const double S6 = 1.58969099521155010221e-10;
 /**
  * @note Address: 0x800FE35C
  * @note Size: 0xA0
- * @note Match: 100.00%
+ * @note Match: 80.00% (32/40 instructions)
+ *
+ * NonMatching: honest anonymous-vs-named pooled-constant gap, same
+ * accepted class as game/FloatSplitUtil.c - not source-fixable.
  */
 double __kernel_sin(double x, double y, int iy) {
     double z, r, v;

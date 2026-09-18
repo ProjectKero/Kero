@@ -6,7 +6,10 @@
 /**
  * @note Address: 0x800FE424
  * @note Size: 0xD4
- * @note Match: 100.00%
+ * @note Match: 98.11% (52/53 instructions)
+ *
+ * NonMatching: honest anonymous-vs-named pooled-constant gap, same
+ * accepted class as game/FloatSplitUtil.c - not source-fixable.
  */
 double cos(double x) {
     double y[2], z = 0.0;

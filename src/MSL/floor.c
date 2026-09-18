@@ -21,7 +21,10 @@ static const double huge = 1.0e300;
 /**
  * @note Address: 0x800FE4F8
  * @note Size: 0x148
- * @note Match: 100.00%
+ * @note Match: 92.68% (76/82 instructions)
+ *
+ * NonMatching: honest anonymous-vs-named pooled-constant gap, same
+ * accepted class as game/FloatSplitUtil.c - not source-fixable.
  */
 double floor(double x) {
     int i0, i1, j0;

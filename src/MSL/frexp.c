@@ -16,7 +16,10 @@ static const double two54 = 1.80143985094819840000e+16; /* 0x43500000, 0x0000000
 /**
  * @note Address: 0x800FE640
  * @note Size: 0x8C
- * @note Match: 100.00%
+ * @note Match: 97.14% (34/35 instructions)
+ *
+ * NonMatching: honest anonymous-vs-named pooled-constant gap, same
+ * accepted class as game/FloatSplitUtil.c - not source-fixable.
  */
 double frexp(double x, int* eptr)
 {
