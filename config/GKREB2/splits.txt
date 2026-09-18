@@ -1785,7 +1785,7 @@ game/ForwardSimpleEvent1.c:
 game/CopyArrayElementField0x48.c:
 	.text       start:0x800A60A8 end:0x800A60C0
 
-game/fn_800A62B4.c:
+game/SetActorSpawnRecordFlagBit0x8000.c:
 	.text       start:0x800A62B4 end:0x800A62EC
 
 game/GetBoundsCheckedTableEntry.c:

@@ -2,7 +2,7 @@
 #include <game/ActorEventRecord.h>
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/fn_80030964.h"
-#include "game/fn_800A62B4.h"
+#include "game/SetActorSpawnRecordFlagBit0x8000.h"
 #include "game/AllocNextZeroedTableEntry.h"
 #include "game/ActorManager.h"
 #include "game/OpForwardPtrTwoValues1.h"
@@ -324,12 +324,12 @@ void OpBuildQuantizedColorEntry(ActorEventRecord *record, void *stack) {
  *
  * Real logic confirmed via ground-truth disasm. Reads g_actorManager's
  * own +0x58 field (same field as game/ForwardPoolFieldToArrayCopy.c)
- * and forwards it plus 2 argSlots values to a 3-arg target, no result
- * stored. Target not independently landed.
+ * and forwards it plus 2 argSlots values to SetActorSpawnRecordFlagBit0x8000
+ * (game/SetActorSpawnRecordFlagBit0x8000.c), no result stored.
  */
 void OpForwardPtrTwoValues1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_800A62B4((s32) g_actorManager->spawnRecordTable, stack[-2], stack[-1]);
+    SetActorSpawnRecordFlagBit0x8000((s32) g_actorManager->spawnRecordTable, stack[-2], stack[-1]);
 }
 
 /**

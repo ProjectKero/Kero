@@ -8,7 +8,7 @@
  * @note Match: 100%
  *
  * Allocates the next entry from `a`'s own 0x60-byte-stride table
- * (the same table fn_800A62B4/GetBoundsCheckedTableEntry take as their own first
+ * (the same table SetActorSpawnRecordFlagBit0x8000/GetBoundsCheckedTableEntry take as their own first
  * argument): reads and increments the table's own `+4` counter, zeroes
  * the entry at `table + counter*0x60 + 0xC`, and returns it.
  */

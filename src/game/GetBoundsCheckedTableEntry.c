@@ -7,7 +7,7 @@
  * @note Match: 100%
  *
  * Bounds-checked accessor into `a`'s own 0x60-byte-stride table (the
- * same table fn_800A62B4/AllocNextZeroedTableEntry take as their own first argument):
+ * same table SetActorSpawnRecordFlagBit0x8000/AllocNextZeroedTableEntry take as their own first argument):
  * returns 0 if `b` is negative or >= the table's own `+4` counter,
  * otherwise returns `a + b*0x60 + 0xC` (entry `b`). `c` is a genuinely
  * dead parameter, never read by this function's own body - confirmed
