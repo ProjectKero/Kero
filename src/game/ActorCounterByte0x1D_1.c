@@ -11,13 +11,13 @@
  * +0x1D by 1. Reached only through g_actorEventOpcodeTable via
  * game/ActorEventHandlerCluster_8002BE8C.c (0x80166C58, 508 entries) - that
  * caller's own `s32 value` extern is ABI-equivalent to this function's
- * real `void *actor` parameter (both single-register). Real meaning of
+ * real `Actor *actor` parameter (both single-register). Real meaning of
  * the counter is unconfirmed; sibling of
  * MaybeIncrementActorCounterByte0x1D_1 below (same file, immediately
  * following it in retail).
  */
-void MaybeDecrementActorCounterByte0x1D_1(void *actor) {
-    u8 *extraData = ((Actor *) actor)->extraData;
+void MaybeDecrementActorCounterByte0x1D_1(Actor *actor) {
+    u8 *extraData = actor->extraData;
     extraData[0x1D] -= 1;
 }
 
@@ -31,7 +31,7 @@ void MaybeDecrementActorCounterByte0x1D_1(void *actor) {
  * actor extra-data +0x1D byte counter by 1 instead. Reached only through
  * g_actorEventOpcodeTable via game/ActorEventHandlerCluster_8002BE8C.c.
  */
-void MaybeIncrementActorCounterByte0x1D_1(void *actor) {
-    u8 *extraData = ((Actor *) actor)->extraData;
+void MaybeIncrementActorCounterByte0x1D_1(Actor *actor) {
+    u8 *extraData = actor->extraData;
     extraData[0x1D] += 1;
 }

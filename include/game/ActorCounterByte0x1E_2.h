@@ -2,8 +2,9 @@
 #define _GAME_ACTORCOUNTERBYTE0X1E_2
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void MaybeDecrementActorCounterByte0x1E_2(void *actor);
-void MaybeIncrementActorCounterByte0x1E_2(void *actor);
+void MaybeDecrementActorCounterByte0x1E_2(Actor *actor);
+void MaybeIncrementActorCounterByte0x1E_2(Actor *actor);
 
 #endif

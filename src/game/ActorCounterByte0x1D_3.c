@@ -12,8 +12,8 @@
  * and a degrees-to-radians-converted argSlots float as the 2nd/3rd
  * args.
  */
-void MaybeSetActorExtraDataFloatFields0x3CAnd0x40(void *actor, f32 a, f32 b) {
-    void *extraData = ((Actor *) actor)->extraData;
+void MaybeSetActorExtraDataFloatFields0x3CAnd0x40(Actor *actor, f32 a, f32 b) {
+    void *extraData = actor->extraData;
     *(f32 *) ((u8 *) extraData + 0x3C) = a;
     *(f32 *) ((u8 *) extraData + 0x40) = b;
 }
@@ -29,8 +29,8 @@ void MaybeSetActorExtraDataFloatFields0x3CAnd0x40(void *actor, f32 a, f32 b) {
  * byte counter by 1. Reached only through g_actorEventOpcodeTable via
  * game/ActorEventHandlerCluster_8002B608.c.
  */
-void MaybeDecrementActorCounterByte0x1D_3(void *actor) {
-    u8 *extraData = ((Actor *) actor)->extraData;
+void MaybeDecrementActorCounterByte0x1D_3(Actor *actor) {
+    u8 *extraData = actor->extraData;
     extraData[0x1D] -= 1;
 }
 
@@ -44,7 +44,7 @@ void MaybeDecrementActorCounterByte0x1D_3(void *actor) {
  * byte counter instead. Reached only through g_actorEventOpcodeTable
  * via game/ActorEventHandlerCluster_8002B608.c.
  */
-void MaybeIncrementActorCounterByte0x1D_3(void *actor) {
-    u8 *extraData = ((Actor *) actor)->extraData;
+void MaybeIncrementActorCounterByte0x1D_3(Actor *actor) {
+    u8 *extraData = actor->extraData;
     extraData[0x1D] += 1;
 }

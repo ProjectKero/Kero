@@ -69,7 +69,7 @@ void OpForwardActorInitValue26(ActorEventRecord *unused, void *ctx) {
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue27(ActorEventRecord *unused, void *ctx) {
-    MaybeDecrementActorCounterByte0x1D_1(*(void **) ((u8 *) ctx - 4));
+    MaybeDecrementActorCounterByte0x1D_1(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -82,7 +82,7 @@ void OpForwardActorInitValue27(ActorEventRecord *unused, void *ctx) {
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue28(ActorEventRecord *unused, void *ctx) {
-    MaybeIncrementActorCounterByte0x1D_1(*(void **) ((u8 *) ctx - 4));
+    MaybeIncrementActorCounterByte0x1D_1(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**

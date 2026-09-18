@@ -153,7 +153,7 @@ void OpForwardIntTwoFloats1(ActorEventRecord *dest, void *stackRaw) {
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue13(ActorEventRecord *unused, void *ctx) {
-    MaybeDecrementActorCounterByte0x1E_2(*(void **) ((u8 *) ctx - 4));
+    MaybeDecrementActorCounterByte0x1E_2(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -166,7 +166,7 @@ void OpForwardActorInitValue13(ActorEventRecord *unused, void *ctx) {
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue14(ActorEventRecord *unused, void *ctx) {
-    MaybeIncrementActorCounterByte0x1E_2(*(void **) ((u8 *) ctx - 4));
+    MaybeIncrementActorCounterByte0x1E_2(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -274,7 +274,7 @@ void OpForwardSpawnParams2(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardScaledAngleParams1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MaybeSetActorExtraDataFloatFields0x3CAnd0x40((void *) stack[-3], *(f32 *) &stack[-2], kDegToRad * *(f32 *) &stack[-1]);
+    MaybeSetActorExtraDataFloatFields0x3CAnd0x40((Actor *) stack[-3], *(f32 *) &stack[-2], kDegToRad * *(f32 *) &stack[-1]);
 }
 
 /**
@@ -287,7 +287,7 @@ void OpForwardScaledAngleParams1(ActorEventRecord *dest, void *stackRaw) {
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue15(ActorEventRecord *unused, void *ctx) {
-    MaybeDecrementActorCounterByte0x1D_3(*(void **) ((u8 *) ctx - 4));
+    MaybeDecrementActorCounterByte0x1D_3(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -300,7 +300,7 @@ void OpForwardActorInitValue15(ActorEventRecord *unused, void *ctx) {
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue16(ActorEventRecord *unused, void *ctx) {
-    MaybeIncrementActorCounterByte0x1D_3(*(void **) ((u8 *) ctx - 4));
+    MaybeIncrementActorCounterByte0x1D_3(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**

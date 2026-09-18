@@ -139,7 +139,7 @@ extern f32 lbl_8029CFEC;
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue29(ActorEventRecord *unused, void *ctx) {
-    MaybeDecrementActorCounterByte0x32(*(void **) ((u8 *) ctx - 4));
+    MaybeDecrementActorCounterByte0x32(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -152,7 +152,7 @@ void OpForwardActorInitValue29(ActorEventRecord *unused, void *ctx) {
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue30(ActorEventRecord *unused, void *ctx) {
-    MaybeIncrementActorCounterByte0x32(*(void **) ((u8 *) ctx - 4));
+    MaybeIncrementActorCounterByte0x32(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**

@@ -13,8 +13,8 @@
  * by 1. Reached only through g_actorEventOpcodeTable via
  * game/ActorEventHandlerCluster_8002C040.c.
  */
-void MaybeDecrementActorCounterByte0x32(void *actor) {
-    u8 *extraData = ((Actor *) actor)->extraData;
+void MaybeDecrementActorCounterByte0x32(Actor *actor) {
+    u8 *extraData = actor->extraData;
     extraData[0x32] -= 1;
 }
 
@@ -28,7 +28,7 @@ void MaybeDecrementActorCounterByte0x32(void *actor) {
  * byte counter instead. Reached only through g_actorEventOpcodeTable
  * via game/ActorEventHandlerCluster_8002C040.c.
  */
-void MaybeIncrementActorCounterByte0x32(void *actor) {
-    u8 *extraData = ((Actor *) actor)->extraData;
+void MaybeIncrementActorCounterByte0x32(Actor *actor) {
+    u8 *extraData = actor->extraData;
     extraData[0x32] += 1;
 }
