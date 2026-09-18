@@ -50,23 +50,20 @@ extern s32 g_textClearColor;
  *    selected course - see game/LevelStateAttractMode.c's own top
  *    comment) - Champion's own exit never touches this global at all.
  *
- * UPDATED 2026-09-10: first raw_bytes_match diff run (this file was never
- * checked before). Fixed the same fallback-loop bug as
- * game/LevelStateExitStrokePlay.c's own equivalent loop: the inner search
- * used a manual `for(;;){ if(match) break; remaining--; if(remaining==0)
- * break; }` double-break shape instead of a plain `for (remaining =
- * ctx[0xC]; remaining > 0; remaining--)`, which is what MWCC's -O4
- * recognizes as a fixed-trip-count loop and compiles to `mtctr`/`bdnz`
- * (matching retail) instead of a manual decrement-and-compare. fuzzy
- * 90.44% -> 91.28%. NonMatching, real residuals remain: register-number
- * swaps throughout, a redundant `remaining` GPR shadow-copy same as
- * LevelStateExitStrokePlay.c's own unclosed residual, and one genuine
- * unchased structural gap in the finisher-loop's field access - retail
- * computes `player = ctx + finisherIdx*0xA0 + 0x14` then reads `player[3]`
- * (field0x17) and `player[0x68]` (field0x7C) via that shared +0x14 base,
- * suggesting those 2 fields may belong to a real embedded sub-struct at
- * PlayerRecord+0x14 rather than being independent byte offsets - not
- * investigated this pass.
+ * NonMatching, 91.28% fuzzy. The fallback loop's inner search uses a
+ * plain `for (remaining = ctx[0xC]; remaining > 0; remaining--)` -
+ * matching game/LevelStateExitStrokePlay.c's own equivalent fix, this
+ * is what MWCC's -O4 recognizes as a fixed-trip-count loop and compiles
+ * to `mtctr`/`bdnz` (matching retail) instead of a manual decrement-
+ * and-compare double-break shape. Real residuals remain: register-
+ * number swaps throughout, a redundant `remaining` GPR shadow-copy same
+ * as LevelStateExitStrokePlay.c's own unclosed residual, and one
+ * genuine unchased structural gap in the finisher-loop's field access -
+ * retail computes `player = ctx + finisherIdx*0xA0 + 0x14` then reads
+ * `player[3]` (field0x17) and `player[0x68]` (field0x7C) via that
+ * shared +0x14 base, suggesting those 2 fields may belong to a real
+ * embedded sub-struct at PlayerRecord+0x14 rather than being
+ * independent byte offsets - not investigated.
  */
 void MaybeExitLevelStateAttractMode(void) {
     u8 *ctx = (u8 *) g_levelData;
