@@ -8,6 +8,7 @@
 #include "game/fn_80134D70.h"
 #include "game/SetupActorFogCurveParams.h"
 #include "game/fn_800AD458.h"
+#include "game/fn_8013AFCC.h"
 #include "game/ActorManagerViewportWidgetHelpers.h"
 #include "game/PoolNodeList.h"
 #include "game/AllocAndInitAabbObject.h"
@@ -196,8 +197,6 @@ static inline void CopyBlob0x48(void *dst, void *src) {
  * otherwise-dead loop-invariant base pointer.
  */
 void fn_800AD458(ActorManager *actorManager, void *arg1, s32 arg2, s32 arg3) {
-    extern void fn_8013AFCC(s8 *a, s32 b);
-
     s32 i;
     u8 *rec;
     void *nextNode;

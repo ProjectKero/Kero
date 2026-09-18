@@ -4,6 +4,7 @@
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/fn_8013AFCC.h"
 
 void fn_8013AFCC(s8 *arg0, s8 arg1) {
 
