@@ -302,22 +302,22 @@ extern void MaybeForwardResolvedOffsetCall4(ActorEventRecord *record, void *stac
 extern void MaybeForwardResolvedOffsetCall5(ActorEventRecord *record, void *stack);
 extern void MaybeForwardSetActorFlag0x40Field0x16(ActorEventRecord *record, void *stack);
 extern void OpSetActorFlagsAndField0x18(ActorEventRecord *record, void *stack);
-extern void MaybeForwardSoundParams1(ActorEventRecord *record, void *stack);
-extern void MaybeForwardSoundParams2(ActorEventRecord *record, void *stack);
-extern void MaybeForwardSoundParams3(ActorEventRecord *record, void *stack);
-extern void MaybeForwardSoundParams4(ActorEventRecord *record, void *stack);
-extern void MaybeForwardSoundParams5(ActorEventRecord *record, void *stack);
-extern void MaybeForwardSoundParams6(ActorEventRecord *record, void *stack);
+extern void OpForwardSoundParams1(ActorEventRecord *record, void *stack);
+extern void OpForwardSoundParams2(ActorEventRecord *record, void *stack);
+extern void OpForwardSoundParams3(ActorEventRecord *record, void *stack);
+extern void OpForwardSoundParams4(ActorEventRecord *record, void *stack);
+extern void OpForwardSoundParams5(ActorEventRecord *record, void *stack);
+extern void OpForwardSoundParams6(ActorEventRecord *record, void *stack);
 extern void MaybeForwardSoundParams7(ActorEventRecord *record, void *stack);
 extern void MaybeForwardSpawnActorFromPool(ActorEventRecord *record, void *stack);
 extern void MaybeForwardSpawnEffectParams(ActorEventRecord *record, void *stack);
 extern void MaybeForwardSpawnEffectParams2(ActorEventRecord *record, void *stack);
 extern void MaybeForwardSpawnParams(ActorEventRecord *record, void *stack);
-extern void MaybeForwardSpawnParams1(ActorEventRecord *record, void *stack);
-extern void MaybeForwardSpawnParams2(ActorEventRecord *record, void *stack);
-extern void MaybeForwardSpawnParams3(ActorEventRecord *record, void *stack);
-extern void MaybeForwardSpawnParams4(ActorEventRecord *record, void *stack);
-extern void MaybeForwardSpawnParams5(ActorEventRecord *record, void *stack);
+extern void OpForwardSpawnParams1(ActorEventRecord *record, void *stack);
+extern void OpForwardSpawnParams2(ActorEventRecord *record, void *stack);
+extern void OpForwardSpawnParams3(ActorEventRecord *record, void *stack);
+extern void OpForwardSpawnParams4(ActorEventRecord *record, void *stack);
+extern void OpForwardSpawnParams5(ActorEventRecord *record, void *stack);
 extern void MaybeForwardSpawnParams6(ActorEventRecord *record, void *stack);
 extern void MaybeForwardSpawnParams7(ActorEventRecord *record, void *stack);
 extern void MaybeForwardSpawnParams8(ActorEventRecord *record, void *stack);
@@ -654,14 +654,14 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardActorInitValue25, /* 110 */
     MaybeForwardThreeValuesResult1, /* 111 */
     Nop_8002B994, /* 112 */
-    MaybeForwardSpawnParams1, /* 113 */
-    MaybeForwardSpawnParams2, /* 114 */
+    OpForwardSpawnParams1, /* 113 */
+    OpForwardSpawnParams2, /* 114 */
     OpForwardTwoLookupsWithResult1, /* 115 */
     OpForwardIntVec3Float4, /* 116 */
     Nop_8002B990, /* 117 */
     Nop_8002B98C, /* 118 */
-    MaybeForwardSpawnParams3, /* 119 */
-    MaybeForwardSpawnParams4, /* 120 */
+    OpForwardSpawnParams3, /* 119 */
+    OpForwardSpawnParams4, /* 120 */
     OpForwardTwoValues3, /* 121 */
     MaybeCopyActorSubStateField0x14, /* 122 */
     MaybeForwardActorExtraDataAngle0x14FromDegrees, /* 123 */
@@ -684,7 +684,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpAllocTaskAndApplySpawnTemplate, /* 140 */
     OpGetResolvedOffsetArrayElementPlusOne, /* 141 */
     MaybeForwardPoolFieldToReleaseNodeChain, /* 142 */
-    MaybeForwardSpawnParams5, /* 143 */
+    OpForwardSpawnParams5, /* 143 */
     OpForwardActorInitValue14, /* 144 */
     OpForwardActorInitValue13, /* 145 */
     Thunk_8002B5E8, /* 146 */
@@ -759,7 +759,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     Nop_8002E668, /* 215 */
     OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2, /* 216 */
     OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA2, /* 217 */
-    MaybeForwardSoundParams1, /* 218 */
+    OpForwardSoundParams1, /* 218 */
     MaybeSpawnActorWithColor2, /* 219 */
     OpForwardIntTwoFloats4, /* 220 */
     OpSetActorSubStateVec2AndClearFlags, /* 221 */
@@ -853,11 +853,11 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardActorExtraDataFloatField0x68, /* 309 */
     OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1, /* 310 */
     OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA1, /* 311 */
-    MaybeForwardSoundParams2, /* 312 */
+    OpForwardSoundParams2, /* 312 */
     MaybeSpawnActorExtended2, /* 313 */
-    MaybeForwardSoundParams3, /* 314 */
+    OpForwardSoundParams3, /* 314 */
     MaybeSpawnActorWithColor, /* 315 */
-    MaybeForwardSoundParams4, /* 316 */
+    OpForwardSoundParams4, /* 316 */
     MaybeSpawnActorExtended1, /* 317 */
     MaybeRotateAndNormalizeBaseVectorsAndSetFlag1, /* 318 */
     Nop_8013615C, /* 319 */
@@ -932,11 +932,11 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardActorInitValue31, /* 388 */
     MaybeConfigureRenderSlotFromCtx, /* 389 */
     OpForwardActorExtraDataFloatField0x78, /* 390 */
-    MaybeForwardSoundParams5, /* 391 */
+    OpForwardSoundParams5, /* 391 */
     OpForwardActorInitValue6, /* 392 */
     OpForwardActorInitValue35, /* 393 */
     OpForwardIntFloatWithZeros1, /* 394 */
-    MaybeForwardSoundParams6, /* 395 */
+    OpForwardSoundParams6, /* 395 */
     OpForwardTwoValues31, /* 396 */
     OpForwardFourValues3, /* 397 */
     OpForwardTwoValues32, /* 398 */

@@ -14,7 +14,7 @@
  * offset, and stores (x, y, z) into that block's own +0x18/+0x1C/+0x20
  * fields (a Vec3 position, i.e. the sub-object's own +0x28/+0x2C/+0x30).
  * Real signature/argument roles already confirmed via
- * game/ActorEventHandlerCluster_8002A730.c's own MaybeForwardSoundParams5
+ * game/ActorEventHandlerCluster_8002A730.c's own OpForwardSoundParams5
  * caller (part of the batch-mined MaybeForwardSoundParamsN family -
  * "N ints/floats forwarded to a sound helper" per that file's own
  * comment, consistent with this spawning a positioned sound-emitter

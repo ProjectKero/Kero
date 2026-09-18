@@ -54,7 +54,7 @@ void OpForwardActorInitValue6(s32 unused, void *ctx) {
  * dest->result - part of the MaybeForwardSoundParamsN family (shared
  * "N ints/floats forwarded to a sound helper" shape).
  */
-void MaybeForwardSoundParams5(ActorEventRecord *dest, s32 *stack) {
+void OpForwardSoundParams5(ActorEventRecord *dest, s32 *stack) {
 
     dest->result = fn_8008787C(stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }

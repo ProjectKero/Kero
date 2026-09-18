@@ -125,7 +125,7 @@ typedef struct {
  * simple as the 4 named constants above. A register-tiebreak permuter
  * run was started against this landing; not yet exhaustively chased.
  * Called (as `MaybeSpawnMeshParticleBurstActor`) from
- * game/ActorEventHandlerCluster_8002BCB4.c's MaybeForwardSpawnParams4,
+ * game/ActorEventHandlerCluster_8002BCB4.c's OpForwardSpawnParams4,
  * which is how the real (s32, f32, f32, f32, f32) signature was
  * confirmed before this function itself was decompiled.
  *

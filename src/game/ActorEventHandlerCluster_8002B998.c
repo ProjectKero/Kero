@@ -160,7 +160,7 @@ void OpForwardIntTwoFloats2(ActorEventRecord *dest, s32 *stack) {
  * fn_80041B44, storing its return in dest->result. Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardSoundParams6(ActorEventRecord *dest, s32 *stack) {
+void OpForwardSoundParams6(ActorEventRecord *dest, s32 *stack) {
     dest->result = fn_80041B44(stack[-2], *(f32 *) &stack[-1]);
 }
 

@@ -141,7 +141,7 @@ void MaybeSpawnActorExtended1(ActorEventRecord *record, void *stack) {
  * Sibling of game/ForwardSoundParams3.c (same fn_800CC04C callee,
  * fewer args). Reached only through g_actorEventOpcodeTable.
  */
-void MaybeForwardSoundParams4(ActorEventRecord *dest, s32 *stack) {
+void OpForwardSoundParams4(ActorEventRecord *dest, s32 *stack) {
     extern s32 fn_800CC04C(s32 a, s32 b, f32 c, f32 d, f32 e, f32 f);
     extern void Nop_800CBA50(f32 a);
 
@@ -189,7 +189,7 @@ void MaybeSpawnActorWithColor(ActorEventRecord *dest, s32 *stack) {
  * Nop_800CBA50 tail call). Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardSoundParams3(ActorEventRecord *dest, s32 *stack) {
+void OpForwardSoundParams3(ActorEventRecord *dest, s32 *stack) {
     extern s32 SpawnActorMarker(s32 a, s32 b, f32 c);
     extern void Nop_800CBA50(f32 a);
 
@@ -225,7 +225,7 @@ void MaybeSpawnActorExtended2(ActorEventRecord *record, void *stack) {
  * in dest->result. Reached only through g_actorEventOpcodeTable. True
  * 100%. Graduated out of the sweep pile.
  */
-void MaybeForwardSoundParams2(ActorEventRecord *dest, s32 *stack) {
+void OpForwardSoundParams2(ActorEventRecord *dest, s32 *stack) {
     extern s32 fn_800CC04C(s32 a, s32 b, void *c, f32 d, f32 e, f32 f, f32 g);
 
     dest->result = fn_800CC04C(stack[-6], stack[-5], (void *) stack, *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
@@ -259,7 +259,7 @@ void MaybeSpawnActorWithColor2(ActorEventRecord *record, void *stack) {
  * in dest->result. Reached only through g_actorEventOpcodeTable. True
  * 100%. Graduated out of the sweep pile.
  */
-void MaybeForwardSoundParams1(ActorEventRecord *dest, s32 *stack) {
+void OpForwardSoundParams1(ActorEventRecord *dest, s32 *stack) {
     extern s32 SpawnActorMarker(s32 a, s32 b, void *c, f32 d);
 
     dest->result = SpawnActorMarker(stack[-3], stack[-2], (void *) stack, *(f32 *) &stack[-1]);

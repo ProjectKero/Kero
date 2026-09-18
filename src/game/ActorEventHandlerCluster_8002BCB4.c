@@ -16,7 +16,7 @@
  * game/ForwardSpawnParamsN.c siblings. Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardSpawnParams4(ActorEventRecord *dest, s32 *stack) {
+void OpForwardSpawnParams4(ActorEventRecord *dest, s32 *stack) {
     dest->result = MaybeSpawnMeshParticleBurstActor(stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 

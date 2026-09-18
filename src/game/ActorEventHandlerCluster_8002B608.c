@@ -151,7 +151,7 @@ void OpForwardActorInitValue14(s32 unused, void *ctx) {
  * game/ForwardSpawnParamsN.c siblings. Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardSpawnParams5(ActorEventRecord *dest, s32 *stack) {
+void OpForwardSpawnParams5(ActorEventRecord *dest, s32 *stack) {
     dest->result = fn_80051DF4(stack[-5], stack[-4], stack[-3], (void *) stack, *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
@@ -192,7 +192,7 @@ void MaybeForwardSpawnParams6(ActorEventRecord *dest, s32 *stack) {
  * game/ForwardSpawnParamsN.c siblings. Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardSpawnParams3(ActorEventRecord *dest, s32 *stack) {
+void OpForwardSpawnParams3(ActorEventRecord *dest, s32 *stack) {
     dest->result = fn_800529E4(stack[-5], stack[-4], 0, stack[-3], stack[-2], stack[-1]);
 }
 
@@ -207,7 +207,7 @@ void MaybeForwardSpawnParams3(ActorEventRecord *dest, s32 *stack) {
  * game/ForwardSpawnParamsN.c siblings. Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardSpawnParams2(ActorEventRecord *dest, s32 *stack) {
+void OpForwardSpawnParams2(ActorEventRecord *dest, s32 *stack) {
     dest->result = fn_8004A3CC(stack[-4], stack[-3], stack[-2], (void *) stack, *(f32 *) &stack[-1]);
 }
 
@@ -274,6 +274,6 @@ void OpForwardActorInitValue16(s32 unused, void *ctx) {
  * game/ForwardSpawnParamsN.c siblings. Reached only through
  * g_actorEventOpcodeTable.
  */
-void MaybeForwardSpawnParams1(ActorEventRecord *dest, s32 *stack) {
+void OpForwardSpawnParams1(ActorEventRecord *dest, s32 *stack) {
     dest->result = fn_8004C2B4(stack[-5], stack[-4], stack[-3], (void *) stack, *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
