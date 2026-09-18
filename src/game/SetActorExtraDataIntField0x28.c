@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x80099C44
  * @note Size: 0xC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Stores a s32 into the actor's own extra-data buffer at +0x28 - the
  * setter counterpart to the already-landed getter

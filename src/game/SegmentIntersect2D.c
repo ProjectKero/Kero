@@ -14,7 +14,7 @@ extern const f32 kSegmentIntersectOne;
 /**
  * @note Address: 0x800B5A94
  * @note Size: 0xC0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real signature is 4 raw pointers: `(a, b, c, out)`, each `a`/`b`/`c`
  * a 2-float (x,z-style) pair. Computes a 2x2 determinant of `a` and

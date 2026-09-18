@@ -29,7 +29,7 @@ extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234,
 /**
  * @note Address: 0x80075FB0
  * @note Size: 0x808
- * @note Match: 78.63%
+ * @note Match: 78.63% (fuzzy)
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `init`. Allocates a 0x204-byte
  * context blob (`lbl_8029C0F0`, the same global `game/ScorecardState.c`'s

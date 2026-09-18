@@ -5,7 +5,7 @@ extern s32 lbl_8029C708;
 /**
  * @note Address: 0x8011EBF8
  * @note Size: 0x18
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real first arg (r3) is dead - real data arrives in r4 (the dispatch-wrapper
  * "dead first arg" pattern seen elsewhere this session). Shrinks a global

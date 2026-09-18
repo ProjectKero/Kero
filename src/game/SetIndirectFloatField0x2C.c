@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8002864C
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Writes the f32 at `end`-4 (a stack-relative request block field)
  * into `*(void**)(end-8)`'s own +0x2c field. The first argument is
@@ -21,7 +21,7 @@ void SetIndirectFloatField0x2C(ActorEventRecord *unused, void *endRaw) {
 /**
  * @note Address: 0x8002865C
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Writes the f32 at `end`-4 into `*(void**)(end-8)`'s own +0x28
  * field. The first argument is dead.

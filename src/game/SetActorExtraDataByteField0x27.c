@@ -18,7 +18,7 @@ extern void MaybeSpawnMarkerDecalSlot(s32 poolCtx, void *ctx, void *extraData, f
 /**
  * @note Address: 0x8007494C
  * @note Size: 0xC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Stores a byte into the actor's own extra-data buffer at +0x27.
  * Confirmed caller is OpForwardTwoValues33 (game/ForwardTwoValues33.c),
@@ -32,7 +32,7 @@ void MaybeSetActorExtraDataByteField0x27(Actor *actor, s32 value) {
 /**
  * @note Address: 0x80074958
  * @note Size: 0x58
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Calls fn_8003E6B8(ctx, 0x2A) (same shared dispatcher
  * game/RenderSlotFlags.c/RenderSlotMotion.c already call with codes

@@ -8,7 +8,7 @@ extern const f32 lbl_8029D080; /* real .sdata2 constant, 180.0f */
 /**
  * @note Address: 0x80032B20
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Converts `degrees` to radians (`degrees * pi / 180`, using the two
  * separate pooled float constants rather than a pre-multiplied

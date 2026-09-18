@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x8012D2B4
  * @note Size: 0x1D8
- * @note Match: 78.15%
+ * @note Match: 78.15% (fuzzy)
  *
  * Confirmed caller: MaybeInitPicwickState (game/PicwickState.c), which
  * passes its own actor manager's `+0xC` sub-object (`player`) as `actor`

@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x800BA818
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Writes `value` into whichever of 2 slots (+0x30/+0x34, both u32) is still
  * "empty" (0), and zeroes that slot's own s16 companion field (+0x2C/+0x2E

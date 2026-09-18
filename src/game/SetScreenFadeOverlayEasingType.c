@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x80140098
  * @note Size: 0x8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sets the overlay's `easingType` byte, selecting which of the 4 easing
  * curves DrawScreenFadeOverlay applies to the fade's `elapsed/duration`

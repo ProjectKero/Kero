@@ -13,7 +13,7 @@ extern u32 g_maybeDvdDriverState[];
 /**
  * @note Address: 0x800AE6E0
  * @note Size: 0x74
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Starts DvdDriveStatusThreadMain (game/DvdDriveStatusThread.c) as a
  * background thread: g_maybeDvdDriverState's own +0x10 bytes are the

@@ -7,7 +7,7 @@ extern ConfigState lbl_80263D90;
 /**
  * @note Address: 0x80066E34
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real first arg (r3) is dead - trivial setter for lbl_80263D90.word10. Part
  * of a small cluster of getters/setters into this same struct (see siblings
@@ -21,7 +21,7 @@ void MaybeSetConfigStateWord(s32 unused, s32 value) {
 /**
  * @note Address: 0x80066E44
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Pure getter for lbl_80263D90.word10, pairing with MaybeSetConfigStateWord
  * (game/SetConfigStateWord.c). Real signature has an s32 argument (see
@@ -36,7 +36,7 @@ s32 MaybeGetConfigStateWord(s32 arg) {
 /**
  * @note Address: 0x80066E54
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Confirmed real signature has an s32 argument (see game/
  * SetConfigStateWord.h) even though this body never reads it - both real

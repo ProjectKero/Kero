@@ -49,7 +49,7 @@ extern u8 lbl_8028BDF0[0x80]; /* real backing storage: game/
 /**
  * @note Address: 0x80113368
  * @note Size: 0x74
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Returns 1 if `ctx` currently holds the claim table slot its own
  * +0xF4/+0x121/+0x122 fields resolve to (the stored table entry equals
@@ -85,7 +85,7 @@ notClaimed:
 /**
  * @note Address: 0x801133DC
  * @note Size: 0x54
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Unconditionally claims the table slot `ctx`'s own +0xF4/+0x121/+0x122
  * fields resolve to on `ctx`'s own behalf (stores `ctx`'s own resolved
@@ -115,7 +115,7 @@ void fn_801133DC(void *ctx) {
 /**
  * @note Address: 0x80113430
  * @note Size: 0x74
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Releases the table slot `ctx`'s own +0xF4/+0x121/+0x122 fields resolve
  * to, but only if `ctx` is the current claimant (matches fn_80113368's

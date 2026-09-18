@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x8010A218
  * @note Size: 0x60
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Same critical-section-guarded wrapper shape as
  * game/SoundObjectSafeWrappers.c: enters the sound critical section,

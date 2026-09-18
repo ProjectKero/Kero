@@ -6,7 +6,7 @@ extern const f32 kDegToRadAngle0x58;
 /**
  * @note Address: 0x80037164
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-identical shape to game/SetActorSubStateAnglesAt0x6C.c,
  * offset group +0x58/+0x5C/+0x60 instead. Called from

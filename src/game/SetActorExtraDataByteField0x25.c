@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x80063114
  * @note Size: 0xC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Stores a byte into the actor's own extra-data buffer at +0x25.
  * Confirmed caller is OpForwardTwoValues25 (game/ForwardTwoValues25.c),
@@ -19,7 +19,7 @@ void MaybeSetActorExtraDataByteField0x25(Actor *actor, s32 value) {
 /**
  * @note Address: 0x80063120
  * @note Size: 0xC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of MaybeSetActorExtraDataByteField0x25 above
  * (retail-contiguous, immediately following it): same

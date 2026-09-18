@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800CDA60
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * No argument used - sets g_musicStreamState's own +4 byte field to the
  * constant 1.

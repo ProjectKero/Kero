@@ -17,7 +17,7 @@
 /**
  * @note Address: 0x800CDE24
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Pure getter (no argument used). Sole bl caller at 0x800CD010 (itself a
  * trivial no-arg thunk), not yet identified.
@@ -29,7 +29,7 @@ u8 GetSoundModeByte(void) {
 /**
  * @note Address: 0x800CDE34
  * @note Size: 0x48
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Setter counterpart to GetSoundModeByte above (retail-contiguous,
  * right before it in .text). Sets the mirror byte, then keeps

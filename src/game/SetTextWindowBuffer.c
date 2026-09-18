@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800CEBF4
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Tiny setter: stores SetFontAtlas(arg1)'s return value into *arg0.
  */

@@ -12,7 +12,7 @@ extern f32 kHalf2; /* 0.5f - see game/HubTransitionUpdate.c's own extern comment
 /**
  * @note Address: 0x80024C5C
  * @note Size: 0xCC
- * @note Match: 63.19608%
+ * @note Match: 63.19608% (fuzzy)
  *
  * game/GameBoot.c's own BOOT_STAGE_SPLASH_EXIT handler. Runs the exact
  * same shared g_screenFadeOverlay/g_fadeState overlay-setup sequence

@@ -6,7 +6,7 @@ extern s8 lbl_8029C142;
 /**
  * @note Address: 0x80094BD0
  * @note Size: 0xC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Getter for lbl_8029C142. Confirmed caller is
  * OpForwardValueToDestField0x10_21
@@ -21,7 +21,7 @@ u8 fn_80094BD0(void) {
 /**
  * @note Address: 0x80094BD8
  * @note Size: 0x38
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of fn_80094BD0 above (retail-contiguous, immediately
  * following it): sets lbl_8029C142 to `arg0`, then zeroes
@@ -44,7 +44,7 @@ void fn_80094BD8(s32 arg0) {
 /**
  * @note Address: 0x80094BF4
  * @note Size: 0xC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Retail-contiguous sibling of fn_80094BD8 above, but sets a DIFFERENT
  * global (lbl_8029C148) - unrelated to lbl_8029C142 beyond address

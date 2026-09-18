@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8006E8FC
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Copies GetFontAtlas(0)'s +0x18 field (inside FontAtlasContext's own
  * still-unconfirmed +0x10..+0x1C padding region, game/Message.h) truncated to

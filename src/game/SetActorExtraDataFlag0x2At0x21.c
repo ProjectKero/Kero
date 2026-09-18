@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x800798BC
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sets bit 0x2 of a u8 field at the actor's own extra-data buffer +0x21.
  * Confirmed caller is OpForwardIndexToHelper
@@ -19,7 +19,7 @@ void MaybeSetActorExtraDataFlag0x2At0x21(Actor *actor) {
 /**
  * @note Address: 0x800798D0
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of MaybeSetActorExtraDataFlag0x2At0x21 above
  * (retail-contiguous, immediately following it): stores 2 values into

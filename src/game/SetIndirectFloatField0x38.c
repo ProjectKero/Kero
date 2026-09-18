@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x80029A30
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Writes the f32 at `end`-4 into `*(void**)(end-8)`'s own +0x38
  * field. The first argument is dead.

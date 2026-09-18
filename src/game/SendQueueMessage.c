@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x80079AE4
  * @note Size: 0x28
- * @note Match: 88%
+ * @note Match: 88% (fuzzy)
  *
  * Confirmed via ground-truth disasm. Sends a message to the
  * OSMessageQueue at ctx+0x2E2C with flags 0. The real disasm never sets

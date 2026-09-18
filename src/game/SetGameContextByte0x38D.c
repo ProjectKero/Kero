@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x8002D474
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-identical shape to OpSetGameContextByte0x2F0
  * (game/SetGameContextByte0x2F0.c), offset +0x38D instead. Reached

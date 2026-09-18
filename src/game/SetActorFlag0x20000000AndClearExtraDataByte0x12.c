@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x80032AA4
  * @note Size: 0x1C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Zeroes the actor's own extraData byte at +0x12, then ORs 0x20000000
  * into the actor's own flags word - the same flags word and bit

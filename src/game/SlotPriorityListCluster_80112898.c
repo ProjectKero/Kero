@@ -114,7 +114,7 @@ extern u8 lbl_8029C671;        /* active-records list head self-index */
 /**
  * @note Address: 0x80112898
  * @note Size: 0x1C4
- * @note Match: 65%
+ * @note Match: 65% (fuzzy)
  *
  * Fully detaches slot record `ctx`: marks it list-state 2 (detached, via
  * fn_801116B8), unlinks it from its priority bucket, clears its own
@@ -135,7 +135,7 @@ void MaybeDetachSlotRecord(void *ctx) {
 /**
  * @note Address: 0x80112A5C
  * @note Size: 0x2A0
- * @note Match: 42%
+ * @note Match: 42% (fuzzy)
  *
  * One-time init for this whole priority-tracking cluster - a 3rd sibling
  * of fn_80111BEC/fn_80111C54 (game/SlotRecordFreeListCluster_80111BEC.c),
@@ -191,7 +191,7 @@ void MaybeInitSlotPriorityTracking(void) {
 /**
  * @note Address: 0x80112CFC
  * @note Size: 0x218
- * @note Match: 73.81%
+ * @note Match: 73.81% (fuzzy)
  *
  * Forcibly reclaims slot record `index` (a no-op if `index` is the
  * 16-bit -1 sentinel, same convention as fn_80111D34/AllocAndInitSlotRecord):
@@ -233,7 +233,7 @@ void MaybeReclaimSlotRecordByIndex(s32 index) {
 /**
  * @note Address: 0x80112F14
  * @note Size: 0x234
- * @note Match: 71%
+ * @note Match: 71% (fuzzy)
  *
  * Fully tears down slot record `index`: if it's currently "active"
  * (+0x34 != 0), unlinks it (fn_80111D34), clears its +0x118 bits 0-1 and

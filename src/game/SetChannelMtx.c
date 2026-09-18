@@ -8,7 +8,7 @@ extern u8 lbl_8029A810[0x1420];
 /**
  * @note Address: 0x80132090
  * @note Size: 0x200
- * @note Match: 75.41%
+ * @note Match: 75.41% (fuzzy)
  *
  * `SetChannelMtx`'s own dispatch/compare/copy logic, verbatim, with one
  * addition: for `chan==0` (the position matrix), the caller now controls
@@ -99,7 +99,7 @@ s32 SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored) {
 /**
  * @note Address: 0x80132290
  * @note Size: 0x1FC
- * @note Match: 77.43%
+ * @note Match: 77.43% (fuzzy)
  *
  * The real setter behind `dirtyChannelMask` (`lbl_8029A810+0x1C8`, see
  * game/DrawEngineFlush.c's own MaybeFlushChannelState comment for the

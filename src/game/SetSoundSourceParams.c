@@ -5,7 +5,7 @@ extern const f32 kSoundSourceParamOffset;
 /**
  * @note Address: 0x8008AE7C
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * MWCC's own instruction scheduler (part of -O4) always hoisted the
  * independent `fsubs` right after the `lfs` regardless of source statement

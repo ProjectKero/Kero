@@ -109,7 +109,7 @@ void fn_80111BEC(void) {
 /**
  * @note Address: 0x80111C54
  * @note Size: 0xE0
- * @note Match: 20.66%
+ * @note Match: 20.66% (fuzzy)
  */
 void fn_80111C54(void) {
     /* Real bound is 128 (0x800 bytes), NOT sizeof(lbl_8028AEB0)/NODE_SIZE
@@ -166,7 +166,7 @@ void fn_80111C54(void) {
 /**
  * @note Address: 0x80111D34
  * @note Size: 0x350
- * @note Match: 76.83%
+ * @note Match: 76.83% (fuzzy)
  */
 void fn_80111D34(void *arg0) {
     if ((u32) (M2C_FIELD(arg0, s32 *, 0xF4) + 0x10000) == 0xFFFF) {

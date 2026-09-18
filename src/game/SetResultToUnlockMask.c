@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x80025D9C
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table (.data:0x80166C58,
  * see game/ActorEventRecord.h). Stores g_currentSaveSlot's own unlockMask

@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x800CD860
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * The music/song-bank table. See game/SongBank.h for the full writeup.
  */
@@ -22,7 +22,7 @@ void SetSongBankEntry(s32 index, s32 field0, s32 field1, void *data) {
 /**
  * @note Address: 0x800CD884
  * @note Size: 0x13C
- * @note Match: 97.28%
+ * @note Match: 97.28% (fuzzy)
  *
  * First-time decompile (cross-checked via m2c - retail's own real 8x
  * unrolled `handle = -1` init loop reproduced here as a plain `for`, the

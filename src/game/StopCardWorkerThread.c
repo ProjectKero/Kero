@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x800AE764
  * @note Size: 0xA0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Submits opcode 9 to the card-worker thread (see
  * include/game/CardWorkerState.h and game/CardWorkerThread.c): if a job

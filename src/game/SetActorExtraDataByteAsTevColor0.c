@@ -9,7 +9,7 @@ extern const f32 kHitReactionTimerZero;
 /**
  * @note Address: 0x8005AE28
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sets RenderOptionCode RENDER_OPTION_TEV_COLOR0_ALIAS (0x3C, "direct
  * shorthand for RENDER_OPTION_TEV_COLOR0 - writes tevColorCache[0]",
@@ -25,7 +25,7 @@ s32 SetActorExtraDataByteAsTevColor0(void *actor) {
 /**
  * @note Address: 0x8005AE5C
  * @note Size: 0x8C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `ctx` is a real `Actor *` (game/Actor.h). Plausible counterpart to
  * MaybeFinishHitReaction (game/FinishHitReaction.c): same extra-data

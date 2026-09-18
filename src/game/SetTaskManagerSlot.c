@@ -22,7 +22,7 @@ extern void *lbl_8029C888;
 /**
  * @note Address: 0x80136160
  * @note Size: 0x1C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Stores `task` into the task manager's fixed slot `slot` (one of 8 - see
  * this file's own top comment). A no-op if the manager hasn't been allocated
@@ -48,7 +48,7 @@ void MaybeSetTaskManagerSlot(s32 slot, void *task) {
 /**
  * @note Address: 0x8013617C
  * @note Size: 0x6C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reads the task manager's fixed slot `slot` (see MaybeSetTaskManagerSlot
  * above) and returns that task's own +0x4 field - a fresh AllocTask object's
@@ -87,7 +87,7 @@ s32 MaybeGetTaskManagerSlotId(s32 slot) {
 /**
  * @note Address: 0x801361E8
  * @note Size: 0x88
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * The release counterpart to game/AllocTask.c's `AllocTask`: searches the
  * task manager's own pooled task-slot array (`count` at +0x40, pointers

@@ -15,7 +15,7 @@ extern void SetSoundModeByte(void);
 /**
  * @note Address: 0x800CC608
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Transparent void(void) forwarder to SetSoundModeByte (a stereo/mono
  * mode setter) - takes no real argument; every confirmed caller

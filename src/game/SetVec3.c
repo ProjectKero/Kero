@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800BDC50
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Plain Vec3 write (`dst[0]=x; dst[1]=y; dst[2]=z;`) - the exact same body
  * shape as fn_8012D274/game/SetVec3Fields.c (a separate, still-unrenamed

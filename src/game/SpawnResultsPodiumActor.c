@@ -26,7 +26,7 @@ extern const f32 lbl_8029E00C; /* .sdata2:0x8029E00C, real meaning unconfirmed *
 /**
  * @note Address: 0x80070E44
  * @note Size: 0x1DC
- * @note Match: 98.91%
+ * @note Match: 98.91% (fuzzy)
  *
  * Spawns the (up to 3-part) costume/trophy actor group for the given
  * `rank`/costume-kind index and registers it into the results-screen
