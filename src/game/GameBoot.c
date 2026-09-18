@@ -446,7 +446,7 @@ void RunBootSequence(void) {
                 tableOffset++;
                 break;
             case BOOT_STAGE_PAD_RUMBLE_INIT:
-                lbl_8029C068 = InitPadRumbleChannelTable();
+                lbl_8029C068 = (s32) InitPadRumbleChannelTable();
                 tableOffset++;
                 break;
             case BOOT_STAGE_FINAL_LOAD_FADE:

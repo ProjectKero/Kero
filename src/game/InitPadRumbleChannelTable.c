@@ -22,7 +22,7 @@
  * and calls PADControlAllMotors(command) to stop all 4 controllers'
  * rumble motors - real boot-time pad-rumble subsystem init.
  */
-s32 InitPadRumbleChannelTable(void) {
+void *InitPadRumbleChannelTable(void) {
     void *buf = GameHeapAlloc(0x250);
     u32 command[4];
 
@@ -37,5 +37,5 @@ s32 InitPadRumbleChannelTable(void) {
     memset(command, 0, sizeof(command));
     PADControlAllMotors(command);
 
-    return (s32) buf;
+    return buf;
 }

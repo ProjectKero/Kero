@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 InitPadRumbleChannelTable(void);
+void *InitPadRumbleChannelTable(void);
 
 #endif
