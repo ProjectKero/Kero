@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
 extern const f32 kZeroDuration;
 
@@ -23,9 +24,10 @@ extern const f32 kZeroDuration;
  * `thresholds[entryIndex + 1]`): once the last entry is passed, either
  * wraps back to entry 0 (ctx+0x46 bit 1 set - "loop" mode) or marks
  * itself paused and resets `timer`/`entryIndex`/`thresholds[0]` through a
- * fresh `actor->+0x74` pointer dereference (the same actor+0x74 object
- * this function's own `arg1` already is, seen from its caller - retail
- * re-derives it here instead of reusing the parameter). A trailing
+ * fresh `arg0->extraData` pointer dereference (`arg0` is a real
+ * `Actor *`; the same extra-data object this function's own `arg1`
+ * already is, seen from its caller - retail re-derives it here instead
+ * of reusing the parameter). A trailing
  * sanity check snaps `entryIndex` back to 0 if `thresholds[entryIndex]`
  * ever exceeds `timer`. Always finishes by computing a 0-1 interpolation
  * fraction for the current entry - `timer / thresholds[1]` for entry 0
@@ -64,7 +66,7 @@ void fn_80032DE4(void *arg0, void *arg1, f32 farg0) {
                     ctx->entryIndex = 0;
                     ctx->timer = kZeroDuration;
                 } else {
-                    EntryWalkTimer *freshCtx = (EntryWalkTimer *) (*(u8 **) ((u8 *) arg0 + 0x74) + 0x10);
+                    EntryWalkTimer *freshCtx = (EntryWalkTimer *) ((u8 *) ((Actor *) arg0)->extraData + 0x10);
                     freshCtx->flags2 |= 1;
                     freshCtx->timer = kZeroDuration;
                     freshCtx->entryIndex = 0;
