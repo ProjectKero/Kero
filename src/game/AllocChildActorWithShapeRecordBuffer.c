@@ -88,7 +88,7 @@ typedef struct {
  * sites in the retail DOL sets up only r3).
  */
 Actor *AllocChildActorWithShapeRecordBuffer(s32 arg) {
-    void *actor = AllocActor(8, arg, -1);
+    Actor *actor = AllocActor(8, arg, -1);
     u8 kind = *(u8 *) ((u8 *) arg + 0x16);
     ActorType8Kind12Data *newExtra = (ActorType8Kind12Data *) *(void **) ((u8 *) actor + 0x74);
     TableEntry8 *table;
@@ -171,5 +171,5 @@ Actor *AllocChildActorWithShapeRecordBuffer(s32 arg) {
         }
     }
 
-    return (Actor *) actor;
+    return actor;
 }

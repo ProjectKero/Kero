@@ -22,7 +22,7 @@
  * function name unconfirmed.
  */
 Actor *fn_8008787C(s32 a, f32 x, f32 y, f32 z) {
-    Actor *obj = (Actor *) AllocActor(8, a, -1);
+    Actor *obj = AllocActor(8, a, -1);
     ActorType8ExtraData *sub = (ActorType8ExtraData *) obj->extraData;
     ActorType8Kind1DData *extra = (ActorType8Kind1DData *) ((u8 *) sub + 0x10);
 

@@ -19,7 +19,7 @@
  * game/RenderSlotLink.c).
  */
 void OpAllocRenderSlotEntry(ActorEventRecord *ctx, void *src) {
-    Actor *slot = (Actor *) AllocActor(8, *(s32 *) ((u8 *) src - 0xC), -1);
+    Actor *slot = AllocActor(8, *(s32 *) ((u8 *) src - 0xC), -1);
 
     if (slot != NULL) {
         ((ActorType8ExtraData *) slot->extraData)->kind = *(s32 *) ((u8 *) src - 8);

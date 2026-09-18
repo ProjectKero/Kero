@@ -14,7 +14,7 @@
  * bytes 4/5. Returns the actor pointer.
  */
 u32 AllocActorWithBytes(s32 initData, s8 a, s8 b) {
-    Actor *actor = (Actor *) AllocActor(8, initData, -1);
+    Actor *actor = AllocActor(8, initData, -1);
 
     if (actor != NULL) {
         ((s8 *) actor->extraData)[4] = a;

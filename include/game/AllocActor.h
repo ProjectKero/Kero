@@ -2,7 +2,8 @@
 #define GAME_ALLOCACTOR_H
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void *AllocActor(s32 type, s32 initData, s32 param2);
+Actor *AllocActor(s32 type, s32 initData, s32 param2);
 
 #endif

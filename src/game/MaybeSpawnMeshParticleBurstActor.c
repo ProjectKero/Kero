@@ -288,7 +288,7 @@ Actor *MaybeSpawnMeshParticleBurstActor(s32 arg0, f32 farg0, f32 farg1, f32 farg
     if ((s32) temp_r21 == 0) {
         return 0;
     }
-    temp_r3 = AllocActor(3, arg0, -1);
+    temp_r3 = (u8 *) AllocActor(3, arg0, -1);
     M2C_FIELD(temp_r3, u16 *, 0x14) = (u16) M2C_FIELD(arg0, u16 *, 0x14);
     fn_8003E6B8(temp_r3, 1);
     temp_r3_2 = M2C_FIELD(temp_r3, void **, 0x74);

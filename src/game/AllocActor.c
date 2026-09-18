@@ -48,7 +48,7 @@ extern f32 lbl_8029ED48;
  * tail-merging with the out-of-range bgt fallback the way retail's does
  * - a register-numbering/block-merging tie-break, not chased further.
  */
-void *AllocActor(s32 type, s32 initData, s32 param2) {
+Actor *AllocActor(s32 type, s32 initData, s32 param2) {
     Actor *actor;
     s32 extraSize = 0;
 

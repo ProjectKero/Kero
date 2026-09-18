@@ -31,7 +31,7 @@ extern f32 lbl_8029D014;
  * fetch-register tie itself persisted. Not chased further.
  */
 void fn_8002F4D0(s32 initData) {
-    Actor *actor = (Actor *) AllocActor(8, initData, -1);
+    Actor *actor = AllocActor(8, initData, -1);
     ActorType8Kind12Data *extra;
     f32 a, b;
 
