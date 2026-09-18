@@ -21,7 +21,7 @@
  * cases (see game/ActorEventHandlerCluster_8002D488.c's own comment on
  * GetActorSubStateFlagByte for the same class, precisely
  * isolated to return type there too). */
-extern s32 MaybeGetActorExtraDataShortField0x20(void *arg);
+extern s32 MaybeGetActorExtraDataShortField0x20(Actor *arg);
 #include "game/fn_8008647C.h"
 #include "game/MaybeInitActorCollisionShapeAndLevelExitCallback.h"
 #include "game/OpForwardTwoValues29.h"
@@ -68,6 +68,7 @@ void OpForwardRenderSlotAndTwoFloats1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002F250
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
@@ -79,12 +80,11 @@ void OpForwardRenderSlotAndTwoFloats1(ActorEventRecord *record, void *stack) {
  * MaybeGetActorExtraDataShortField0x20 (formerly fn_8004D99C) - kept
  * declared here as returning s32 (matching the real function's actual
  * r3 register content) to avoid perturbing this already-matching
- * caller's own codegen with an extra zero-extend. True 100%. Graduated
- * out of the sweep pile.
+ * caller's own codegen with an extra zero-extend.
  */
 void OpForwardValueToDestField0x10_6(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = MaybeGetActorExtraDataShortField0x20((void *) stack[-1]);
+    dest->result = MaybeGetActorExtraDataShortField0x20((Actor *) stack[-1]);
 }
 
 /**

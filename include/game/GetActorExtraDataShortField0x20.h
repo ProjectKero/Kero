@@ -2,7 +2,8 @@
 #define _GAME_GETACTOREXTRADATASHORTFIELD0X20
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-u16 MaybeGetActorExtraDataShortField0x20(void *actor);
+u16 MaybeGetActorExtraDataShortField0x20(Actor *actor);
 
 #endif
