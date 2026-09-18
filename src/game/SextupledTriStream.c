@@ -6,13 +6,11 @@
  * @note Size: 0xF4
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches this translation exactly).
  * GX_TRIANGLES sibling of the block E small-record family
- * (game/SextupledQuadStream.c and friends): only 3 u16 fields per
- * 6-byte record, each written 6 times. Real purpose and struct/field
- * names unconfirmed.
- * Field/attribute order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16)
- * confirmed via game/DrawTripledQuadStream.c's vtxfmt trace.
+ * (game/SextupledQuadStream.c and friends): only 3 u16 fields per 6-byte
+ * record, each written 6 times. Real purpose and Field/attribute order
+ * (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16) confirmed via
+ * game/DrawTripledQuadStream.c's vtxfmt trace.
  */
 void *MaybeDrawSextupledTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;

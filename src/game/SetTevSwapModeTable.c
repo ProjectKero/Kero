@@ -10,14 +10,12 @@ extern u8 lbl_8029A810[0x1420];
  * @note Match: 100%
  *
  * Sets one TevSwapModeRecord (`lbl_8029A810+0x1150`, stride 4 - see
- * game/DrawEngineFlush.c's own TevSwapModeRecord, consumed there by a
- * real `GXSetTevSwapModeTable(i, p->red, p->green, p->blue, p->alpha)`
- * flush loop over 4 slots), matches GXSetTevSwapModeTable(index, red,
- * green, blue, alpha)'s own argument shape exactly, dirtying
- * pendingRenderFlags bit `0x4000000 << index` (one of the 4 bits in
- * the documented 0x3C000000 range) only when a field actually
- * changes. TRUE 100%, confirmed via raw_bytes_match. Called from
- * game/TevSlotPresets.c.
+ * game/DrawEngineFlush.c's own TevSwapModeRecord, consumed there by a real
+ * `GXSetTevSwapModeTable(i, p->red, p->green, p->blue, p->alpha)` flush loop
+ * over 4 slots), matches GXSetTevSwapModeTable(index, red, green, blue,
+ * alpha)'s own argument shape exactly, dirtying pendingRenderFlags bit
+ * `0x4000000 << index` (one of the 4 bits in the documented 0x3C000000 range)
+ * only when a field actually changes. Called from game/TevSlotPresets.c.
  */
 /* Folding the +0x1150 offset into `p`'s own declaration (rather than
  * indexing a base pointer as `base[0x1150]`) is what makes MWCC emit

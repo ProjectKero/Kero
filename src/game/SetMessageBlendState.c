@@ -14,20 +14,17 @@
  * @note Size: 0x20C
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm (matches m2c's translation exactly
- * once given the real SetChannelParams/MaybeSetSlotOption/
- * SetRenderOption signatures already confirmed in
- * MaybeSetActorTexturedBlendState, game/SetActorTexturedBlendState.c -
- * this function shares that one's exact opening
- * (fn_8013340C/SetRenderOption(0x89,0)) and closing
- * (SetRenderOption 0x1B/0x13/0x14/0xE/0xF/0x19/0x18) shape, but
+ * This function shares MaybeSetActorTexturedBlendState's
+ * (game/SetActorTexturedBlendState.c) exact opening
+ * (fn_8013340C/SetRenderOption(0x89,0)) and closing (SetRenderOption
+ * 0x1B/0x13/0x14/0xE/0xF/0x19/0x18) shape - using the same real
+ * SetChannelParams/MaybeSetSlotOption/SetRenderOption signatures - but
  * branches on ctx+0xA between 2 bodies instead of always taking the
- * "textured" one: if ctx+0xA is 0, binds the real text texture id at
- * ctx+8 and installs a single channel-param call; otherwise unbinds
- * (BindTextTexture(-1)), does the same texture-id fixup + TEV/
- * texcoordgen/8-slot-option setup as the actor version but with 2
- * channel-param calls (channels 0 and 2) instead of 1. Only 2 direct
- * `bl` callers found (0x80038564, 0x80039224), neither yet identified.
+ * "textured" one: if ctx+0xA is 0, binds the real text texture id at ctx+8
+ * and installs a single channel-param call; otherwise unbinds
+ * (BindTextTexture(-1)), does the same texture-id fixup +
+ * TEV/texcoordgen/8-slot-option setup as the actor version but with 2
+ * channel-param calls (channels 0 and 2) instead of 1.
  */
 s32 MaybeSetMessageBlendState(void *ctx) {
     s32 tmp;

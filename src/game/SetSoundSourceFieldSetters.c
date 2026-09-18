@@ -68,38 +68,36 @@ void SetSoundSourceField0x26(s8 *handle, s8 value) {
  * @note Size: 0x54
  * @note Match: 100%
  *
- * The odd one out in this cluster: confirmed via disasm to call the
- * independently-landed GetFontAtlas (game/Message.h) with `fontId`, then
- * cache 2 of the returned FontAtlasContext's own fields (measureCellWidth
- * truncated to u8, measureCellHeight truncated to s8) into this SAME
- * "sound source" handle at offsets 0x24/0x25, plus a 3rd copy of the
- * width byte at 0x26 (immediately overwritten by SetSoundSourceField0x26
- * above at both known call sites - see its comment). Both known callers
- * (ConfigureSoundSource, MaybeInitSaveScreenSoundSource) always pass
- * fontId=0.
+ * The odd one out in this cluster: calls the independently-landed
+ * GetFontAtlas (game/Message.h) with `fontId`, then caches 2 of the returned
+ * FontAtlasContext's own fields (measureCellWidth truncated to u8,
+ * measureCellHeight truncated to s8) into this SAME "sound source" handle at
+ * offsets 0x24/0x25, plus a 3rd copy of the width byte at 0x26 (immediately
+ * overwritten by SetSoundSourceField0x26 above at both known call sites - see
+ * its comment). Both known callers (ConfigureSoundSource,
+ * MaybeInitSaveScreenSoundSource) always pass fontId=0.
  *
  * This is genuinely hard to reconcile with a pure "sound source" struct -
- * caching a font atlas's cell-size metrics makes no sense for audio
- * alone. Most likely explanation: the struct these 5 functions and
+ * caching a font atlas's cell-size metrics makes no sense for audio alone.
+ * Most likely explanation: the struct these 5 functions and
  * MaybeSetSoundSourceParams share isn't a pure sound-source object but a
- * combined UI widget that both renders text/digits from a font atlas
- * AND plays an associated sound (e.g. a score/combo counter with a
- * per-increment "ding") - consistent with the struct also being
- * initialized by something counter-shaped (game/InitCounterState.c's
- * MaybeInitCounterState is a *different*, smaller 0x28-byte struct
- * though, so NOT the same object - just a similar shape elsewhere in the
- * project). Not independently confirmed; flagging for the next
- * investigator rather than forcing a name onto the whole cluster.
+ * combined UI widget that both renders text/digits from a font atlas AND
+ * plays an associated sound (e.g. a score/combo counter with a per-increment
+ * "ding") - consistent with the struct also being initialized by something
+ * counter-shaped (game/InitCounterState.c's MaybeInitCounterState is a
+ * *different*, smaller 0x28-byte struct though, so NOT the same object - just
+ * a similar shape elsewhere in the project). Not independently confirmed;
+ * flagging for the next investigator rather than forcing a name onto the
+ * whole cluster.
  *
  * Kept in its own file (NOT merged into game/SetSoundSourceParams.c's
  * `-schedule off`) because it needs MWCC's instruction scheduler ON to
- * reorder its own epilogue's 2 independent `lwz` restores into retail's
- * exact order - the opposite requirement from that file's own
- * MaybeSetSoundSourceParams, which needs scheduling OFF to stop an
- * unwanted `fsubs` hoist. Confirmed via raw_bytes_match: merging this
- * function into the `-schedule off` file produced a real 2-word diff at
- * its epilogue (`lwz r0,0x14(r1)`/`lwz r31,0xc(r1)` order swapped) that
- * disappeared once split back out here.
+ * reorder its own epilogue's 2 independent `lwz` restores into retail's exact
+ * order - the opposite requirement from that file's own
+ * MaybeSetSoundSourceParams, which needs scheduling OFF to stop an unwanted
+ * `fsubs` hoist. Merging this function into the `-schedule off` file produces
+ * a real 2-word diff at its epilogue (`lwz r0,0x14(r1)`/`lwz r31,0xc(r1)`
+ * order swapped) that disappears once split back out here.
  */
 void SetSoundSourceFontAtlasFields(void *handle, s32 fontId) {
     /* Deliberately re-reads handle+0x1C fresh for each of the next 2

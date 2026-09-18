@@ -10,20 +10,17 @@ extern const f32 kSpawnChildTimerZero;
  * @note Size: 0x54
  * @note Match: 100%
  *
- * Confirmed via ground-truth disasm. `ctx` is a real `Actor *` (game/
- * Actor.h) - reaches into its own extra-data buffer and copies 3 floats
- * (a Vec3) from `values` into one of 2 possible field slots depending on
- * `mode`: mode==2 writes +0x74/+0x78/+0x7C, mode==1 writes
- * +0x80/+0x84/+0x88, any other mode is a no-op. A plain `switch` here
- * (case 2 before case 1, matching m2c's own guess) reproduces retail's
- * exact branch chain and case-body layout order - an if/else chain
- * compiles to a different (non-matching) layout for this one, unlike
- * some other 2-way dispatchers in this project. Only one direct `bl`
- * caller found: `OpForwardSlotGroundPosition`
- * (game/ActorEventHandlerCluster_8002E934.c, 0x8002EAF8), which calls
- * this at 0x8002EB2C.
- * Real extra-data field names and which slot means "position" vs
- * "scale"/"rotation" unconfirmed.
+ * `ctx` is a real `Actor *` (game/ Actor.h) - reaches into its own extra-data
+ * buffer and copies 3 floats (a Vec3) from `values` into one of 2 possible
+ * field slots depending on `mode`: mode==2 writes +0x74/+0x78/+0x7C, mode==1
+ * writes +0x80/+0x84/+0x88, any other mode is a no-op. A plain `switch` here
+ * (case 2 before case 1, matching m2c's own guess) reproduces retail's exact
+ * branch chain and case-body layout order - an if/else chain compiles to a
+ * different (non-matching) layout for this one, unlike some other 2-way
+ * dispatchers in this project. Only one direct `bl` caller found:
+ * `OpForwardSlotGroundPosition` (game/ActorEventHandlerCluster_8002E934.c,
+ * 0x8002EAF8), which calls this at 0x8002EB2C. Real extra-data field names
+ * and which slot means "position" vs "scale"/"rotation" unconfirmed.
  */
 void MaybeSetSlotVec3Field(Actor *ctx, void *values, s32 mode) {
     u8 *dst = ctx->extraData;
