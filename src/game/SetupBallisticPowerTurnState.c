@@ -25,6 +25,7 @@
 #include "game/fn_800BDAA8.h"
 #include "game/RunTypeDispatchTableLoop.h"
 #include "game/ResolvedCourseHandle.h"
+#include "game/fn_800111F4.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -33,7 +34,6 @@
 #endif
 
 extern const f32 kRsqrtNRCoeffs;
-extern void fn_800111F4(s32 a, s32 b);
 /* Not yet decompiled (still an auto blob) - real 4-arg call shape
  * confirmed via this function's own tail call. */
 extern void fn_80010F90(s32 a, s32 b, s32 c, s32 d);

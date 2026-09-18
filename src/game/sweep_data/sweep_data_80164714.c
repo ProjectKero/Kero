@@ -44,6 +44,9 @@
 #include "game/sweep_data/fn_8003E518.h"
 #include "game/sweep_data/fn_80052798.h"
 #include "game/sweep_data/fn_800CC2D4.h"
+#include "game/fn_80022718.h"
+#include "game/fn_8002299C.h"
+#include "game/fn_800111F4.h"
 
 extern void MaybeCheckObjectTrigger(void);
 extern void fn_80006888(void);
@@ -58,13 +61,10 @@ extern void UpdateChampionPowerPhase(void);
 extern void UpdateChampionAimPhase(void);
 extern void SetupLevelStateTurn(void);
 extern void fn_8000E3A4(void);
-extern void fn_800111F4(void);
 extern void DispatchActorMovementState(void);
 extern void fn_800224DC(void);
-extern void fn_80022718(void);
 extern void fn_80022848(void);
 extern void fn_80022850(void);
-extern void fn_8002299C(void);
 extern void TeardownChampionMessageTextureCache(void);
 extern void UpdateChampionResultsBannerSequencer(void);
 extern u8 lbl_8029BC40[];

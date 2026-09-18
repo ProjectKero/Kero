@@ -1,8 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
 #include "game/CallPerEligiblePlayerSlot.h"
-
-extern void fn_8002299C(void *actorManager);
+#include "game/fn_8002299C.h"
 
 /**
  * @note Address: 0x8008A758

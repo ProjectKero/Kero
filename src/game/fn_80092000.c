@@ -22,6 +22,7 @@
 #include "game/fn_800BD73C.h"
 #include "game/fn_800BDAA8.h"
 #include "game/SwitchAnimChannel.h"
+#include "game/fn_800111F4.h"
 
 /* Real 1-arg call shape confirmed via ground-truth disasm of the callee
  * itself (build/GKREB2/asm/auto_01_800ABDD4_text.s): reads
@@ -30,7 +31,6 @@
  * returns FALSE. Does not read/use any float argument register. */
 extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
 extern void fn_8000B680(s32 index, void *actor);
-extern void fn_800111F4(s32 a, s32 b);
 extern void fn_800BD990(void *dst, void *src, f32 a);
 /* Not yet decompiled sibling function living in this same auto blob
  * (0x800907C0, between game/TryClaimFlaggedSlot.c and this file's own

@@ -27,6 +27,7 @@
 #include "game/fn_8002226C.h"
 #include "game/fn_80022368.h"
 #include "game/fn_800BCD38.h"
+#include "game/fn_800111F4.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -35,7 +36,6 @@
 #endif
 
 extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
-extern void fn_800111F4(s32 a, s32 b);
 
 /* Same cross-file extern-mismatch situation game/DispatchAttractModeAimReaction.c's own
  * comment already documents for this address - kept in the 3-arg shape

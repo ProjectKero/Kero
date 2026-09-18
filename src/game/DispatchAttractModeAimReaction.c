@@ -29,6 +29,7 @@
 #include "game/fn_80022368.h"
 #include "game/fn_800BCD38.h"
 #include "game/ResolvedCourseHandle.h"
+#include "game/fn_800111F4.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -37,7 +38,6 @@
 #endif
 
 extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
-extern void fn_800111F4(s32 a, s32 b);
 
 /* 3 call sites in this function all agree on this shape (void* actor,
  * void* anim, s32 flag) - confirmed via THIS file's own ground-truth

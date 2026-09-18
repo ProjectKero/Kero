@@ -5,14 +5,13 @@
 #include "game/fn_800ABF8C.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/fn_8012CEC0.h"
+#include "game/fn_800111F4.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
 #else
 #define ASM
 #endif
-
-extern void fn_800111F4(s32 a, s32 b);
 
 extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern u8 lbl_80166450[];  /* shared identity-matrix-shaped constant, row[1] (+0xC) - see game/DrawChampionAimRibbon.c's own doc comment */

@@ -4,9 +4,7 @@
 #include "game/fn_800CBD58.h"
 #include "game/fn_800A6118.h"
 #include "game/RunPerPlayerTypeDispatchLoop.h"
-
-/* real signature, game/ActorInitValueSecondHopTargets.c */
-extern void fn_80022718(s32 actorManager);
+#include "game/fn_80022718.h"
 
 /**
  * @note Address: 0x800AD144

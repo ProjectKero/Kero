@@ -35,7 +35,6 @@ extern void MaybeSetTargetIdAndFlag(void *ctx, s32 flag);
  * call, structurally identical shape/argument order at the analogous
  * call site). Not yet independently decompiled. */
 extern void fn_8000B680(void *ctx, s32 index, void *arg2);
-extern void fn_800111F4(s32 a, s32 b);
 /* Real 1-arg (out-buffer) call shape confirmed via game/fn_80092000.c's
  * own extern comment (ground-truth disasm of the callee itself): reads
  * `g_actorManager->0x40`, and - if non-NULL - copies 3 words from its
@@ -52,6 +51,7 @@ extern void fn_800111F4(s32 a, s32 b);
 extern void fn_800BD990(void *marker, void *dst, void *src, f32 angle);
 
 #include "game/LevelTransitionParams.h"
+#include "game/fn_800111F4.h"
 extern f32 lbl_8029C8D4;
 extern f32 lbl_8029C8D8; /* 0.0f */
 extern f32 lbl_8029C8DC;
