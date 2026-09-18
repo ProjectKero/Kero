@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
 extern const f32 kDegToRadAngle0x80;
 
@@ -12,7 +13,7 @@ extern const f32 kDegToRadAngle0x80;
  * game/ActorEventHandlerCluster_8002BCB4.c's OpForwardIntThreeFloats3.
  */
 void SetActorSubStateAnglesAt0x80(void *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
-    void *sub = *(void **) ((u8 *) ctx + 0x74);
+    void *sub = ((Actor *) ctx)->extraData;
 
     *(f32 *) ((u8 *) sub + 0x80) = kDegToRadAngle0x80 * pitchDeg;
     *(f32 *) ((u8 *) sub + 0x84) = value;
