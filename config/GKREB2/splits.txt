@@ -2296,11 +2296,8 @@ game/sweep/sweep_800BC148.c:
 game/fn_800BC168.c:
 	.text       start:0x800BC168 end:0x800BC450
 
-game/InitPadTriggerPopupRecord.c:
-	.text       start:0x800BC59C end:0x800BC618
-
-game/ReleasePadTriggerPopupRecord.c:
-	.text       start:0x800BC618 end:0x800BC6D0
+game/PadTriggerPopupRecord.c:
+	.text       start:0x800BC59C end:0x800BC6D0
 
 game/UpdateActivePadTriggerPopupRecords.c:
 	.text       start:0x800BC998 end:0x800BCA38
