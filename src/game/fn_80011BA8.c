@@ -10,6 +10,7 @@
 #include "game/fn_800B6FE0.h"
 #include "game/fn_800B0384.h"
 #include "game/TestVerticalProbeVsCollisionNode.h"
+#include "game/Actor.h"
 
 extern f32 lbl_8029CAD4; /* 0.0f */
 extern f32 lbl_8029CAE0; /* -FLT_MAX, "no candidate yet" sentinel */
@@ -36,7 +37,7 @@ extern f32 lbl_8029CAF0; /* 0.25f */
 /**
  * @note Address: 0x80011BA8
  * @note Size: 0x228
- * @note Match: 84.99%
+ * @note Match: 85.12%
  *
  * Real signature derived from its own richest caller
  * (game/UpdateHoleCompletionMovementState.c) - see include/game/fn_80011BA8.h's own comment.
@@ -60,7 +61,7 @@ extern f32 lbl_8029CAF0; /* 0.25f */
  * (build/GKREB2/asm/game/fn_80011BA8.s / the retail DOL directly).
  */
 s32 fn_80011BA8(void *actor, void *obj, void **hitOut) {
-    Vec *actorPos = (Vec *) ((u8 *) actor + 0x38);
+    Vec *actorPos = (Vec *) &((Actor *) actor)->posX;
     Vec localPos = *actorPos;
     f32 best = lbl_8029CAE0;
     s32 code = -1;
