@@ -14,6 +14,7 @@ static void ReadCallback(s32 channel, s32 result);
 /**
  * @note Address: 0x800E81C4
  * @note Size: 0x1B8
+ * @note Match: 100%
  *
  * Real SDK function `__CARDSeek` (Dolphin CARD library). Ported directly
  * from pikmin2's identically-built src/Dolphin/card/CARDRead.c.
@@ -67,6 +68,7 @@ s32 __CARDSeek(CARDFileInfo *fileInfo, s32 length, s32 offset, CARDControl **out
 /**
  * @note Address: 0x800E837C
  * @note Size: 0x130
+ * @note Match: 100%
  *
  * Real SDK function `ReadCallback` (Dolphin CARD library, file-static) -
  * __CARDRead's own callback for CARDReadAsync below, chained across
@@ -124,6 +126,7 @@ error:
 /**
  * @note Address: 0x800E84AC
  * @note Size: 0x144
+ * @note Match: 100%
  *
  * Real SDK function `CARDReadAsync` (Dolphin CARD library). Ported
  * directly from pikmin2's identically-built src/Dolphin/card/CARDRead.c.
@@ -165,6 +168,7 @@ s32 CARDReadAsync(CARDFileInfo *fileInfo, void *buffer, s32 length, s32 offset, 
 /**
  * @note Address: 0x800E85F0
  * @note Size: 0x48
+ * @note Match: 100%
  *
  * Real SDK function `CARDRead` (Dolphin CARD library). Ported directly
  * from pikmin2's identically-built src/Dolphin/card/CARDRead.c.

@@ -16,6 +16,7 @@ static void EraseCallback(s32 chan, s32 result);
 /**
  * @note Address: 0x800E500C
  * @note Size: 0x8
+ * @note Match: 100%
  *
  * Real SDK function `__CARDGetFatBlock` (Dolphin CARD library) - was
  * already auto-integrated generically as game/sweep/sweep_800E500C.c's
@@ -34,6 +35,7 @@ CARDFatBlock *__CARDGetFatBlock(CARDControl *card) {
 /**
  * @note Address: 0x800E5014
  * @note Size: 0xD4
+ * @note Match: 100%
  *
  * Real SDK function `WriteCallback` (Dolphin CARD library, file-static)
  * - __CARDWrite's own callback for EraseCallback below, flipping between
@@ -77,6 +79,7 @@ static void WriteCallback(s32 chan, s32 result) {
 /**
  * @note Address: 0x800E50E8
  * @note Size: 0xC8
+ * @note Match: 99.40%
  *
  * Real SDK function `EraseCallback` (Dolphin CARD library, file-static)
  * - __CARDUpdateFatBlock's own callback below, writing the just-erased
@@ -135,6 +138,7 @@ error:
 /**
  * @note Address: 0x800E51B0
  * @note Size: 0x118
+ * @note Match: 100%
  *
  * Real SDK function `__CARDAllocBlock` (Dolphin CARD library). Ported
  * directly from ac-decomp's src/static/dolphin/card/CARDBlock.c.
@@ -191,6 +195,7 @@ s32 __CARDAllocBlock(s32 chan, u32 cBlock, CARDCallback callback) {
 /**
  * @note Address: 0x800E52C8
  * @note Size: 0x9C
+ * @note Match: 98.85%
  *
  * Real SDK function `__CARDFreeBlock` (Dolphin CARD library) - frees the
  * block chain starting at `nBlock` back into `fat`'s free list. Not
@@ -243,6 +248,7 @@ s32 __CARDFreeBlock(s32 chan, u16 nBlock, CARDCallback callback) {
 /**
  * @note Address: 0x800E5364
  * @note Size: 0xAC
+ * @note Match: 100%
  *
  * Real SDK function `__CARDUpdateFatBlock` (Dolphin CARD library).
  * Ported directly from ac-decomp's src/static/dolphin/card/CARDBlock.c,

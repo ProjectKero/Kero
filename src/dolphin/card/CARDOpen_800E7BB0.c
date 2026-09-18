@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x800E7BB0
  * @note Size: 0x104
+ * @note Match: 88.74%
  *
  * Real SDK function `CARDFastOpen` (Dolphin CARD library) - NOT
  * `__CARDGetFileNo` as an earlier pass here first guessed (that guess
@@ -122,6 +123,7 @@ static s32 __CARDGetFileNo(CARDControl *card, char *fileName, s32 *outFileNo) {
 /**
  * @note Address: 0x800E7CB4
  * @note Size: 0x11C
+ * @note Match: 100%
  *
  * Real SDK function `CARDOpen` (Dolphin CARD library). Ported directly
  * from pikmin2's identically-built src/Dolphin/card/CARDOpen.c - source
@@ -164,6 +166,7 @@ s32 CARDOpen(s32 chan, char *fileName, CARDFileInfo *fileInfo) {
 /**
  * @note Address: 0x800E7DD0
  * @note Size: 0x54
+ * @note Match: 100%
  *
  * Real SDK function `CARDClose` (Dolphin CARD library). Ported directly
  * from pikmin2's identically-built src/Dolphin/card/CARDOpen.c.
@@ -184,6 +187,7 @@ s32 CARDClose(CARDFileInfo *fileInfo) {
 /**
  * @note Address: 0x800E7E24
  * @note Size: 0x8
+ * @note Match: 100%
  *
  * Real SDK function `__CARDIsOpened` (Dolphin CARD library) - was
  * already auto-integrated generically as game/sweep/sweep_800E7E24.c's

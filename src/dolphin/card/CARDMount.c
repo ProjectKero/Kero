@@ -60,6 +60,7 @@ static void DoUnmount(s32 channel, s32 result);
 /**
  * @note Address: 0x800E65DC
  * @note Size: 0xCC
+ * @note Match: 100.00%
  *
  * Real SDK function `IsCard` (Dolphin CARD library, file-static) -
  * validates a raw EXI device ID as a genuine memory card ID. Ported
@@ -107,6 +108,7 @@ static BOOL IsCard(u32 id) {
 /**
  * @note Address: 0x800E66A8
  * @note Size: 0x17C
+ * @note Match: 100.00%
  *
  * Real SDK function `CARDProbeEx` (Dolphin CARD library) - CARDProbe
  * (pikmin2's own 0x38-byte thin wrapper around EXIProbe) doesn't appear
@@ -172,6 +174,7 @@ s32 CARDProbeEx(s32 channel, s32 *memSize, s32 *sectorSize) {
 /**
  * @note Address: 0x800E6824
  * @note Size: 0x410
+ * @note Match: 100.00%
  *
  * Real SDK function `DoMount` (Dolphin CARD library, file-static).
  * Ported directly from pikmin2's identically-built
@@ -297,6 +300,7 @@ error:
 /**
  * @note Address: 0x800E6C34
  * @note Size: 0x138
+ * @note Match: 100%
  *
  * Real SDK function `__CARDMountCallback` (Dolphin CARD library). Real
  * address independently confirmed by dolphin/card/CARDUnlock.c's own
@@ -349,6 +353,7 @@ void __CARDMountCallback(s32 channel, s32 result) {
 /**
  * @note Address: 0x800E6D6C
  * @note Size: 0x1A0
+ * @note Match: 100%
  *
  * Real SDK function `CARDMountAsync` (Dolphin CARD library). Ported
  * directly from pikmin2's identically-built src/Dolphin/card/CARDMount.c.
@@ -410,6 +415,7 @@ s32 CARDMountAsync(s32 channel, CARDMemoryCard *workArea, CARDCallback detachCal
 /**
  * @note Address: 0x800E6F0C
  * @note Size: 0x48
+ * @note Match: 100%
  *
  * Real SDK function `CARDMount` (Dolphin CARD library). Ported directly
  * from pikmin2's identically-built src/Dolphin/card/CARDMount.c.
@@ -426,6 +432,7 @@ s32 CARDMount(s32 channel, CARDMemoryCard *workArea, CARDCallback detachCallback
 /**
  * @note Address: 0x800E6F54
  * @note Size: 0x9C
+ * @note Match: 100%
  *
  * Real SDK function `DoUnmount` (Dolphin CARD library, file-static).
  * Ported directly from pikmin2's identically-built
@@ -451,6 +458,7 @@ static void DoUnmount(s32 channel, s32 result) {
 /**
  * @note Address: 0x800E6FF0
  * @note Size: 0xAC
+ * @note Match: 100%
  *
  * Real SDK function `CARDUnmount` (Dolphin CARD library). Ported
  * directly from pikmin2's identically-built src/Dolphin/card/CARDMount.c.
