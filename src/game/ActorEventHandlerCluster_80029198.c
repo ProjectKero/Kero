@@ -27,15 +27,16 @@ extern Vec lbl_80166450[3]; /* identity axis table, see ActorEventHandlerCluster
  * consecutive f32 fields (`+0x18/+0x1C/+0x20`, likely a Vec3) into
  * `stack[-4]`'s own `+0x74` extra-data buffer (same buffer
  * game/AllocExtraBuffer.c manages, no NULL check here) from
- * `stack[-3]/stack[-2]/stack[-1]`.
+ * `stack[-3]/stack[-2]/stack[-1]` (reinterpreted as float bit patterns,
+ * not numerically converted).
  */
 void OpSetActorExtraDataVec3Field0x18(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     void *extraData = *(void **) ((u8 *) stack[-4] + 0x74);
 
-    *(f32 *) ((u8 *) extraData + 0x18) = stack[-3];
-    *(f32 *) ((u8 *) extraData + 0x1C) = stack[-2];
-    *(f32 *) ((u8 *) extraData + 0x20) = stack[-1];
+    *(f32 *) ((u8 *) extraData + 0x18) = *(f32 *) &stack[-3];
+    *(f32 *) ((u8 *) extraData + 0x1C) = *(f32 *) &stack[-2];
+    *(f32 *) ((u8 *) extraData + 0x20) = *(f32 *) &stack[-1];
 }
 
 /**
@@ -129,45 +130,32 @@ void OpSetActorExtraDataOrientationVectorFields(ActorEventRecord *record, void *
 /**
  * @note Address: 0x800292A8
  * @note Size: 0xE8
- * @note Match: 96.38%
+ * @note Match: 100%
  *
  * Entry 35 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record` is dead. `base = stack[-4]`, `hdr =
- * base->unk0`, `inner = base->unk74`. If `hdr` is non-NULL: calls
- * `fn_80142CB4(inner+0x30, hdr+0x44)`, copies `inner+0x30/0x38` pairs
- * to `inner+0x60/0x68`, builds a rotation matrix via AxisAngleToMtx44
- * (axis table `lbl_80166450[stack[-2]]`, angle `(kPi *
- * stack[-1]) / kHalfCircleDegrees`), passes that matrix plus `hdr+0x44` and a
- * constant `3` into `RotateVectors` (writing a second Mtx44-sized
- * buffer), forwards that buffer to `fn_80142CB4(inner+0x40, buf)`, then
- * writes `stack[-3]` into `inner->unkc` and zeroes `inner->unk8`.
- *
- * NonMatching: logic/field layout confirmed correct via disasm (every
- * instruction has a corresponding real-source counterpart). The final
- * `inner+0xc`/`inner+0x8` store pair is fixed (same technique as the
- * sibling OpSetActorExtraDataOrientationVectorFields: store
- * `inner+0xc` before `inner+0x8`, with the zero constant inlined
- * directly at its store rather than routed through a named local) -
- * dropped from 12 to 10 mismatched instructions. Residual: retail
- * recomputes `hdr+0x44` fresh for each of its 2 uses (2 separate
- * `addi`s, no shared register), while our compile hoists the
- * (textually identical) expression into one cached register across
- * the intervening calls - a real CSE difference this specific
- * source shape doesn't reproduce; not chased further.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
+ * `base = stack[-4]`, `hdr = base->unk0`, `inner = base->unk74`. If
+ * `hdr` is non-NULL: calls `fn_80142CB4(inner+0x30, hdr+0x44)`, copies
+ * `inner+0x30/0x38` pairs to `inner+0x60/0x68`, builds a rotation matrix
+ * via AxisAngleToMtx44 (axis table `lbl_80166450[stack[-2]]`, angle
+ * `(kPi * stack[-1]) / kHalfCircleDegrees`), passes that matrix plus
+ * `hdr+0x44` and a constant `3` into `RotateVectors` (writing a 3-Vec3
+ * buffer - `RotateVectors`' own `count` contract, not a full Mtx44),
+ * forwards that buffer to `fn_80142CB4(inner+0x40, buf)`, then writes
+ * `stack[-3]` into `inner->unkc` and zeroes `inner->unk8`.
  */
-void MaybeRotateAndSetActorExtraDataOrientationFields(ActorEventRecord *record, void *stack) {
+void OpRotateAndSetActorExtraDataOrientationFields(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     void *base = (void *) argStack[-4];
-    void *hdr = *(void **) ((u8 *) base + 0x0);
+    u8 *hdr = *(u8 **) ((u8 *) base + 0x0);
     u8 *inner = (u8 *) *(void **) ((u8 *) base + 0x74);
 
     if (hdr != NULL) {
-        Mtx44 buf2 __attribute__((aligned(16)));
+        Vec buf2[3] __attribute__((aligned(16)));
         Mtx44 mtx __attribute__((aligned(16)));
         f32 angle;
 
-        fn_80142CB4(inner + 0x30, (u8 *) hdr + 0x44);
+        fn_80142CB4(inner + 0x30, hdr + 0x44);
 
         *(Pair8 *) (inner + 0x60) = *(Pair8 *) (inner + 0x30);
         *(Pair8 *) (inner + 0x68) = *(Pair8 *) (inner + 0x38);
@@ -175,7 +163,7 @@ void MaybeRotateAndSetActorExtraDataOrientationFields(ActorEventRecord *record, 
         angle = (kPi * *(f32 *) &argStack[-1]) / kHalfCircleDegrees;
         AxisAngleToMtx44(mtx, (f32 *) &lbl_80166450[argStack[-2]], angle);
 
-        RotateVectors(mtx, buf2, (u8 *) hdr + 0x44, 3);
+        RotateVectors(mtx, buf2, hdr + 0x44, 3);
         fn_80142CB4(inner + 0x40, buf2);
 
         {
@@ -190,6 +178,8 @@ void MaybeRotateAndSetActorExtraDataOrientationFields(ActorEventRecord *record, 
 /**
  * @note Address: 0x80029390
  * @note Size: 0x70
+ * @note Match: 87.5% (25/0x70 bytes, register-allocation tie-break;
+ * logic/size confirmed correct)
  *
  * Batch-mined from g_actorEventOpcodeTable. `dest` (K&R dead first
  * param) is never touched. `stack[-5]`'s own `+0x0` pointer ("source")
@@ -199,6 +189,19 @@ void MaybeRotateAndSetActorExtraDataOrientationFields(ActorEventRecord *record, 
  * manages). `stack[-3..-1]` (likely a Vec3) go to `+0x20/+0x24/+0x28`,
  * `stack[-4]` to `+0xC`, and `+8` is reset to 0.0f. No-op if `source`
  * is NULL.
+ *
+ * FIXED: `stack[-3..-1]`/`stack[-4]` were being numerically converted
+ * (int-to-float) into their f32 destinations instead of reinterpreted
+ * as raw bit patterns (same "argSlots are raw words, reinterpret don't
+ * convert" idiom as this file's other handlers) - this bloated the
+ * function to 208 real bytes (vs retail's real 112) via 4 redundant
+ * int-to-float magic-constant sequences. Switching to `*(f32*)&stack[-N]`
+ * reinterpret casts restored the correct 112-byte size. Residual 25-byte
+ * gap is a register-allocation tie-break (`extraData` in r3 here vs
+ * retail's r6) plus a load-scheduling difference (retail hoists the
+ * `kActorEventFloatZero` load very early, right after `actor`; also
+ * loads source+0x38 before +0x3C where ours does the reverse) -
+ * declaration-order changes tried, no effect; not chased further.
  */
 void OpInitActorExtraDataPositionFields(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -221,10 +224,10 @@ void OpInitActorExtraDataPositionFields(ActorEventRecord *dest, void *stackRaw) 
     *(f32 *) ((u8 *) extraData + 0x10) = *(f32 *) ((u8 *) source + 0x38);
     *(f32 *) ((u8 *) extraData + 0x14) = *(f32 *) ((u8 *) source + 0x3C);
     *(f32 *) ((u8 *) extraData + 0x18) = *(f32 *) ((u8 *) source + 0x40);
-    *(f32 *) ((u8 *) extraData + 0x20) = stack[-3];
-    *(f32 *) ((u8 *) extraData + 0x24) = stack[-2];
-    *(f32 *) ((u8 *) extraData + 0x28) = stack[-1];
-    *(f32 *) ((u8 *) extraData + 0xC) = stack[-4];
+    *(f32 *) ((u8 *) extraData + 0x20) = *(f32 *) &stack[-3];
+    *(f32 *) ((u8 *) extraData + 0x24) = *(f32 *) &stack[-2];
+    *(f32 *) ((u8 *) extraData + 0x28) = *(f32 *) &stack[-1];
+    *(f32 *) ((u8 *) extraData + 0xC) = *(f32 *) &stack[-4];
     *(f32 *) ((u8 *) extraData + 8) = zero;
 }
 
@@ -251,33 +254,24 @@ void OpRelinkActorPoolNode(ActorEventRecord *owner, void *stack) {
 /**
  * @note Address: 0x80029454
  * @note Size: 0x4C
+ * @note Match: 100%
  *
  * Entry 32 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm. `record` is dead. `scale = g_actorManager->
- * unkc->unk160`; `inner = ((void*)stack[-5])->unk74`. Stores `stack[-4]`
- * verbatim into `inner->unk10`, `scale * stack[-3]` into `inner->unk14`,
- * `stack[-2]` verbatim into `inner->unk18`, `scale * stack[-1]` into
- * `inner->unk1c` (scale re-read fresh both times), and zeroes
- * `inner->unk8`.
- *
- * NonMatching, close (11/0x4C bytes, register assignment only -
- * f0/f1/f2 rotate differently than retail for the same values/order):
- * a scheduling tie-break not resolved by the constant-load-position
- * variants tried, not chased further.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
+ * `scale = g_actorManager->unkc->unk160`; `inner =
+ * ((void*)stack[-5])->unk74`. Stores `stack[-4]` verbatim into
+ * `inner->unk10`, `scale * stack[-3]` into `inner->unk14`, `stack[-2]`
+ * verbatim into `inner->unk18`, `scale * stack[-1]` into `inner->unk1c`
+ * (scale re-read fresh both times), and zeroes `inner->unk8`.
  */
-void MaybeSetActorExtraDataScaledPositionFields0x10(ActorEventRecord *record, void *stack) {
+void OpSetActorExtraDataScaledPositionFields0x10(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     u8 *renderState = (u8 *) g_actorManager->primaryWidget;
     u8 *inner = (u8 *) *(void **) ((u8 *) (void *) argStack[-5] + 0x74);
 
-    {
-        f32 zero = kActorEventFloatZero;
-
-        *(s32 *) (inner + 0x10) = argStack[-4];
-        *(f32 *) (inner + 0x14) = *(f32 *) (renderState + 0x160) * *(f32 *) &argStack[-3];
-        *(s32 *) (inner + 0x18) = argStack[-2];
-        *(f32 *) (inner + 0x1c) = *(f32 *) (renderState + 0x160) * *(f32 *) &argStack[-1];
-        *(f32 *) (inner + 0x8) = zero;
-    }
+    *(s32 *) (inner + 0x10) = argStack[-4];
+    *(f32 *) (inner + 0x14) = *(f32 *) (renderState + 0x160) * *(f32 *) &argStack[-3];
+    *(s32 *) (inner + 0x18) = argStack[-2];
+    *(f32 *) (inner + 0x1c) = *(f32 *) (renderState + 0x160) * *(f32 *) &argStack[-1];
+    *(f32 *) (inner + 0x8) = kActorEventFloatZero;
 }

@@ -52,9 +52,9 @@
 #include "game/OpInitOwnerHandleAndForwardResolvedOffset.h"
 #include "game/OpInitSecondGrowState.h"
 #include "game/MaybeRotateAndNormalizeBaseVectorsAndSetFlag1.h"
-#include "game/MaybeRotateAndSetActorExtraDataOrientationFields.h"
+#include "game/OpRotateAndSetActorExtraDataOrientationFields.h"
 #include "game/OpSetActorExtraDataOrientationVectorFields.h"
-#include "game/MaybeSetActorExtraDataScaledPositionFields0x10.h"
+#include "game/OpSetActorExtraDataScaledPositionFields0x10.h"
 #include "game/OpSpawnActorExtended1.h"
 #include "game/OpSpawnActorExtended2.h"
 #include "game/OpSpawnActorWithColor2.h"
@@ -573,10 +573,10 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpSetActorSubStateByte0x4, /* 29 */
     OpSetInnerRecordCallbacksAndClearField0x8, /* 30 */
     OpSetActorSubStateWord0x0, /* 31 */
-    MaybeSetActorExtraDataScaledPositionFields0x10, /* 32 */
+    OpSetActorExtraDataScaledPositionFields0x10, /* 32 */
     OpRelinkActorPoolNode, /* 33 */
     OpInitActorExtraDataPositionFields, /* 34 */
-    MaybeRotateAndSetActorExtraDataOrientationFields, /* 35 */
+    OpRotateAndSetActorExtraDataOrientationFields, /* 35 */
     OpSetActorExtraDataOrientationVectorFields, /* 36 */
     OpSetActorExtraDataShortTriple0x10, /* 37 */
     OpForwardExtraDataField0x0, /* 38 */
