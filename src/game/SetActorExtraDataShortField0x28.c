@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8002F538
  * @note Size: 0xC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Stores a s16 into the actor's own extra-data buffer at +0x28. Reached
  * only through g_actorEventOpcodeTable via game/ForwardTwoValues2.c,

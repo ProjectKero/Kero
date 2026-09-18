@@ -31,7 +31,7 @@ extern f32 lbl_8029C91C;
 /**
  * @note Address: 0x800086E4
  * @note Size: 0x3A8
- * @note Match: 83.10%
+ * @note Match: 83.10% (fuzzy)
  *
  * `lbl_80164760+0x14`'s own state 10 - Champion mode's real "round/course
  * results transition" state: a themed background-color fade-in followed

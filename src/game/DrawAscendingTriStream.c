@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800B857C
  * @note Size: 0xDC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * GX_TRIANGLES sibling of DrawAscendingQuadStream
  * (game/DrawAscendingQuadStream.c): writes each of the 6 u16 fields of a
@@ -41,7 +41,7 @@ void *MaybeDrawAscendingTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
 /**
  * @note Address: 0x800B8658
  * @note Size: 0xC4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * GX_TRIANGLES sibling of DrawDoubledQuadStream
  * (game/DrawDoubledQuadStream.c): writes each of the 6 u16 fields of a
@@ -75,7 +75,7 @@ void *MaybeDrawDoubledTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
 /**
  * @note Address: 0x800B871C
  * @note Size: 0x15C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Draws a GX_TRIANGLES stream from packed 0xC-byte records, writing
  * each of 6 fields (POS/NRM/CLR0/TEX0/TEX1/TEX2, all GX_INDEX16)

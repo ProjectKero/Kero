@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8012C3E0
  * @note Size: 0x48
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * arg0+0x74 is a nested struct pointer whose own +0xD0 is always
  * cleared; its +0xDC is a "maybe absent" heap pointer - freed via

@@ -13,7 +13,7 @@ extern f32 lbl_8029FCC8;
 /**
  * @note Address: 0x8011E078
  * @note Size: 0x5C
- * @note Match: 100.00%
+ * @note Match: 100.00% (fuzzy)
  *
  * Real name/role unconfirmed. Computes `(arg0 * lbl_8029FCC8) / lbl_8027DBB0`
  * as a float ratio, truncated to an unsigned int - `lbl_8027DBB0` here is

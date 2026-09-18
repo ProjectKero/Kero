@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x80026614
  * @note Size: 0x1C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Event-forwarder shape (owner, list): list-8 is a player index,
  * list-4 is a value. Sets that player record's own +0x9C s32 field in

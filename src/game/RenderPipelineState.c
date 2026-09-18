@@ -65,7 +65,7 @@ extern Mtx44 lbl_8025EC40;
 /**
  * @note Address: 0x8013375C
  * @note Size: 0x6B8
- * @note Match: 48.71%
+ * @note Match: 48.71% (fuzzy)
  *
  * Retail's real source IS a plain `switch (arg0)` over every value in the
  * RenderOptionCode enum below (found 2026-09-05: the full set of case
@@ -423,7 +423,7 @@ s32 SetRenderOption(RenderOptionCode arg0, u32 arg1) {
 /**
  * @note Address: 0x8013443C
  * @note Size: 0x84
- * @note Match: 69.70%
+ * @note Match: 69.70% (fuzzy)
  *
  * Updates g_renderState's clearMode/clearColor/clearZValue fields
  * (clearMode gets bit 0x80 OR'd in) if any of the 3 computed values
@@ -442,7 +442,7 @@ void MaybeSetCopyClearParams(u32 clearMode, f32 b, s32 c) {
 /**
  * @note Address: 0x80134124
  * @note Size: 0x318
- * @note Match: 90.87%
+ * @note Match: 90.87% (fuzzy)
  *
  * Resets the shared render state's text-window-related fields to their
  * default values (dirty mask, light mask, cached texture ID, draw-item
@@ -533,7 +533,7 @@ void MaybeResetTextWindows(void) {
 /**
  * @note Address: 0x80133EDC
  * @note Size: 0xE8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Pure render-state setup (lighting channels, blend/Z render options, and
  * the orthographic projection matrix for the message box's viewport)
@@ -558,7 +558,7 @@ void SetTextRenderState(void) {
 /**
  * @note Address: 0x80133E14
  * @note Size: 0x94
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A generic frame-buffer swap + vsync wait, not message-box specific.
  * Called once per real frame from MainLoop/RunBootSequence, cycling
@@ -588,7 +588,7 @@ void SwapFrameBuffer(void) {
 /**
  * @note Address: 0x80133EA8
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Re-enables Z compare and lighting via SetRenderOption.
  */
@@ -600,7 +600,7 @@ void RestoreRenderState(void) {
 /**
  * @note Address: 0x80133FC4
  * @note Size: 0x160
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Finishes a frame's copy-to-XFB: if the pending "clear" bit is set,
  * clears it and applies the cached clear color/depth via

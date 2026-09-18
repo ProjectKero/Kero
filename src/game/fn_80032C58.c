@@ -6,7 +6,7 @@ extern const f32 kZeroDuration;
 /**
  * @note Address: 0x80032C58
  * @note Size: 0x48
- * @note Match: 82.22%
+ * @note Match: 82.22% (fuzzy)
  *
  * Same `ctx+0x74` pattern as game/ResetActorSubStateAt0x10.c's own
  * sibling MaybeSetRenderSlotFlags2 (called right before this at this

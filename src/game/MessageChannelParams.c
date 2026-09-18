@@ -11,7 +11,7 @@ extern u8 lbl_8029A810[0x1420];
 /**
  * @note Address: 0x80131940
  * @note Size: 0x200
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Genuine MWCC varargs function (real __va_arg runtime call, va_list's
  * initial gpr=2 matches the 2 named params). Selectively updates the

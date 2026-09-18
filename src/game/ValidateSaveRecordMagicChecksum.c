@@ -30,7 +30,7 @@ s32 MaybeGetConfigField0x44(void); /* real def src/game/GetConfigField0x44.c, no
 /**
  * @note Address: 0x8009E96C
  * @note Size: 0x248
- * @note Match: 99.49%
+ * @note Match: 99.49% (fuzzy)
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler - real caller:
  * MaybeUpdateSaveScreenState (game/MaybeUpdateSaveScreenState.c), entry 7 of its own

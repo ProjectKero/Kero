@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x800CDDA4
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Stores `a` into g_songBankState's own `+9` SE-volume byte, then starts
  * only the SE-side fade (effect 0x16) via MaybeStartDoubleVoiceFadeSafe,

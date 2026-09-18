@@ -24,7 +24,7 @@ extern u8 *lbl_8029C0A8;
 /**
  * @note Address: 0x80026F00
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Calls fn_8006FB68(stack[-1]) and stores the result into dest->result
  * (same "dest+0x10" result-buffer convention as
@@ -39,7 +39,7 @@ void OpForwardValueToDestField0x10_17(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80026F34
  * @note Size: 0x104
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 506 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
@@ -90,7 +90,7 @@ void OpPlayUISoundAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, v
 /**
  * @note Address: 0x80027038
  * @note Size: 0x104
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 505 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
@@ -133,7 +133,7 @@ void OpForwardValueAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, 
 /**
  * @note Address: 0x8002713C
  * @note Size: 0xA4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 414 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Simplified sibling of
@@ -174,7 +174,7 @@ void OpForwardValueAndRouteResolvedSoundSource(ActorEventRecord *record, void *s
 /**
  * @note Address: 0x800271E0
  * @note Size: 0x78
- * @note Match: 95.47%
+ * @note Match: 95.47% (fuzzy)
  *
  * Entry 304 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
@@ -233,7 +233,7 @@ void OpRecordLevelTransitionValueSlot(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80027258
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Calls SpawnResultsPodiumActor(stack[-1]) - which spawns a results-screen
  * podium/trophy actor group for the given rank/costume index and returns
@@ -250,7 +250,7 @@ void OpForwardValueToDestField0x10_10(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002728C
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reads the message-channel history byte at *lbl_8029C0A8 into
  * dest->result. Reached only through g_actorEventOpcodeTable.
@@ -262,7 +262,7 @@ void OpForwardMessageChannelByte(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x8002729C
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Shifts the message-channel history at lbl_8029C0A8: current byte moves to
  * [1] (the "previous" slot), [0] is reset to 1, and the third byte (a signed
@@ -277,7 +277,7 @@ void OpShiftMessageChannelHistory(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x800272C4
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 477 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed

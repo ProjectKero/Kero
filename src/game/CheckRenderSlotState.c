@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800B09FC
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * If `*list` is non-NULL and its own state byte (+0x16) is 2 or 9,
  * sets flag bit 0x01000000 on its +0x10 field.

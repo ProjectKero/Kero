@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8012E504
  * @note Size: 0x44
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Allocates and zeroes a 0x3008-byte buffer via GameHeapAlloc+memset,
  * returning NULL on allocation failure without touching memset.

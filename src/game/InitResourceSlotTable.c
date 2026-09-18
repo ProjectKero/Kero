@@ -11,7 +11,7 @@ extern s32 lbl_8029C180; /* cached slot count, read by fn_800B9AAC/fn_800B9AEC's
 /**
  * @note Address: 0x800B9B84
  * @note Size: 0x9C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Loads a resource-descriptor blob (LoadDvdAssetEntry(&lbl_8029BC50,
  * &size)) shaped as a leading `s32 count` followed by `count` relative

@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x800B9FA8
  * @note Size: 0x1BC
- * @note Match: 97.12% fuzzy (25/91 raw words differ; a pure register-
+ * @note Match: 97.12% (fuzzy) fuzzy (25/91 raw words differ; a pure register-
  *       allocation tie-break, not a logic gap - see residual note below)
  *
  * The real per-glyph single-quad GX emission primitive for the widget/

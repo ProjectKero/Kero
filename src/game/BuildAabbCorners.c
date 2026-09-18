@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x8012C780
  * @note Size: 0xF4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Writes the 8 corners of the axis-aligned box spanned by minVec/maxVec
  * into dest (24 floats, 0x60 bytes = 8 * vec3), picking minVec or maxVec

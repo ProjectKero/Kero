@@ -6,7 +6,7 @@ extern const f32 kZeroDuration;
 /**
  * @note Address: 0x80032DE4
  * @note Size: 0x114
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of game/fn_80032AC0.c's/game/fn_80032CA0.c's own opcode-dispatch
  * case-body family (fn_8002F8D8, still unclaimed) - `arg1` is that shared

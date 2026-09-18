@@ -83,7 +83,7 @@ extern u8 lbl_8027E3C4[0x40];
 /**
  * @note Address: 0x80102C80
  * @note Size: 0xAC4
- * @note Match: 42.81%
+ * @note Match: 42.81% (fuzzy)
  *
  * First-time decompile via m2c + ground-truth disasm cross-check.
  * Allocates one record from the lbl_8029C59C free list (returning -1 if

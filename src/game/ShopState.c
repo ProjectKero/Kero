@@ -27,7 +27,7 @@
 /**
  * @note Address: 0x80066540
  * @note Size: 0x5BC
- * @note Match: 57.5%
+ * @note Match: 57.5% (fuzzy)
  *
  * The Shop screen's (game state 5) real `init` entry point -
  * `g_gameStates[GAME_STATE_SHOP].init` (game/GameState.h). Was a
@@ -379,7 +379,7 @@ void MaybeInitShopState(void) {
 /**
  * @note Address: 0x800664E8
  * @note Size: 0x58
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Exit handler for game state 5 (shop). Tears down the same pool node
  * (`ctx+0x334`) MaybeInitShopState's own InitObjectPoolNodes call

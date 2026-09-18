@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x80026A0C
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A tiny forwarding wrapper: forwards `*(ctx-4)` to fn_8006FC38. The
  * first parameter (`unused`) is genuinely dead - retail never touches

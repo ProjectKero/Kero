@@ -14,7 +14,7 @@ static inline void SetFloatTriplet(u8 *base, f32 value) {
 /**
  * @note Address: 0x800AA7CC
  * @note Size: 0x64
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Allocates a 0xAA0-byte object via GameHeapAlloc and zero-initializes
  * it, then (on success) sets its own +0x20/+0x24/+0x28 float triplet to

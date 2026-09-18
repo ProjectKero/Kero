@@ -34,7 +34,7 @@ extern u8 lbl_8027E604[0x100];
 /**
  * @note Address: 0x80104F48
  * @note Size: 0xA94
- * @note Match: 62.75%
+ * @note Match: 62.75% (fuzzy)
  *
  * First-time decompile via m2c + ground-truth disasm cross-check. A
  * MIDI-style sound-object event dispatcher, switched on arg0->unk14:

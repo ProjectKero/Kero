@@ -5,7 +5,7 @@ extern const f32 kSubStateInitZero;
 /**
  * @note Address: 0x80087844
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Named the pooled float constant (kSubStateInitZero) instead of a bare 0.0f
  * literal, closing the old anonymous-vs-named relocation gap. Writes into
@@ -31,7 +31,7 @@ void MaybeInitActorSubStateType3(void *ctx, f32 value, s32 arg1, s32 arg2) {
 /**
  * @note Address: 0x80087868
  * @note Size: 0x4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real no-op stub - but NOT confirmed void(void). An empty function body
  * compiles to identical bytes regardless of declared parameter count (nothing
@@ -52,7 +52,7 @@ void Nop_80087868(s32 arg) {
 /**
  * @note Address: 0x8008786C
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sets a byte at the actor's own extra-data buffer
  * (*(void**)((u8*)actor+0x74)) +0x10 to 1 - retail-contiguous with

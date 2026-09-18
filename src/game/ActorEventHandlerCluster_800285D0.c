@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x800285D0
  * @note Size: 0x3C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reached only through g_actorEventOpcodeTable. Forwards
  * g_actorManager's own +0x58 field (a pool/type id) plus `stack[-1]`
@@ -26,7 +26,7 @@ void OpForwardSpawnActorFromPool(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002860C
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `dest` (K&R dead first param) is never read; instead uses its own target
  * pointer from `stack[-4]`, cached in one local (unlike sibling
@@ -49,7 +49,7 @@ void OpSetVec3FieldViaIndirectPtr0x1C(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002862C
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `dest` (K&R dead first param) is never read; instead uses its own target
  * pointer from `stack[-4]`, cached in one local (unlike sibling

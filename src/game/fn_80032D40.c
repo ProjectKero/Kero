@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x80032D40
  * @note Size: 0x54
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Appends one keyframe to an actor's keyframe-timer sub-object at
  * arg0's own +0x74 - the same object fn_80032CA0 receives as its own

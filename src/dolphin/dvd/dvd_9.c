@@ -21,7 +21,7 @@ extern OSAlarm ResetAlarm; /* see dolphin/dvd/DvdRuntimeState.c's own real stora
 /**
  * @note Address: 0x800DAE88
  * @note Size: 0x8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Matches pikmin2's real DVDGetCurrentDiskID (`return
  * (DVDDiskID*)OSPhysicalToCached(0);`); the constant 0x80000000 folded
@@ -34,7 +34,7 @@ DVDDiskID* DVDGetCurrentDiskID(void) {
 /**
  * @note Address: 0x800DAE90
  * @note Size: 0xF8
- * @note Match: 85.35%
+ * @note Match: 85.35% (fuzzy)
  *
  * Real verbatim port of pikmin2's own DVDCheckDisk (exact 0xF8-byte
  * size match, same jump-table dispatch on state+1 and the same
@@ -186,7 +186,7 @@ static BOOL DVDCancelAllAsync(DVDCBCallback callback) {
 /**
  * @note Address: 0x800DAF88
  * @note Size: 0x11C
- * @note Match: 87.03%
+ * @note Match: 87.03% (fuzzy)
  *
  * Real verbatim port of pikmin2's own __DVDPrepareResetAsync (exact
  * 0x11C-byte size match). RE-EXAMINED (the file's earlier "just a
@@ -232,7 +232,7 @@ void __DVDPrepareResetAsync(DVDCBCallback callback) {
 /**
  * @note Address: 0x800DB0A4
  * @note Size: 0x38
- * @note Match: 71.29%
+ * @note Match: 71.29% (fuzzy)
  *
  * Real verbatim port of pikmin2's own dvd.c __DVDTestAlarm (same exact
  * 0x38 size).

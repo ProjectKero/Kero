@@ -32,7 +32,7 @@ extern s32 g_savedGqr6; /* lbl_8029C848 */
  *
  * @note Address: 0x801212F4
  * @note Size: 0x10C
- * @note Match: 80%
+ * @note Match: 80% (fuzzy)
  */
 void MaybeRunSoundCommandStream(s32 arg0, s32 arg1, s32 arg2) {
     u16 pos;

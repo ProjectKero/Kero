@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x80025D88
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real first arg (r3) is dead - writes the f32 at `end`-4 (a stack- relative
  * request block field) into g_levelData's own +0x8600 field.

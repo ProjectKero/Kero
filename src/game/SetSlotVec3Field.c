@@ -8,7 +8,7 @@ extern const f32 kSpawnChildTimerZero;
 /**
  * @note Address: 0x8008DD60
  * @note Size: 0x54
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `ctx` is a real `Actor *` (game/ Actor.h) - reaches into its own extra-data
  * buffer and copies 3 floats (a Vec3) from `values` into one of 2 possible
@@ -43,7 +43,7 @@ void MaybeSetSlotVec3Field(Actor *ctx, void *values, s32 mode) {
 /**
  * @note Address: 0x8008DDB4
  * @note Size: 0xC8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `parent` is a real `Actor *` (game/Actor.h) - confirmed by this
  * function's own field reads, which land exactly on Actor's already-

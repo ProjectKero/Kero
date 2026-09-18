@@ -14,7 +14,7 @@ static void EraseCallback(s32 chan, s32 result);
 /**
  * @note Address: 0x800E8638
  * @note Size: 0x170
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `WriteCallback` (Dolphin CARD library, file-static)
  * - __CARDWrite's own callback for CARDWriteAsync below, chained across
@@ -77,7 +77,7 @@ error:
 /**
  * @note Address: 0x800E87A8
  * @note Size: 0xB0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `EraseCallback` (Dolphin CARD library, file-static)
  * - __CARDEraseSector's own callback, writing the just-erased block back
@@ -111,7 +111,7 @@ error:
 /**
  * @note Address: 0x800E8858
  * @note Size: 0x114
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `CARDWriteAsync` (Dolphin CARD library). Ported
  * directly from pikmin2's identically-built src/Dolphin/card/CARDWrite.c.
@@ -151,7 +151,7 @@ s32 CARDWriteAsync(CARDFileInfo *fileInfo, void *buffer, s32 length, s32 offset,
 /**
  * @note Address: 0x800E896C
  * @note Size: 0x48
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `CARDWrite` (Dolphin CARD library). Ported directly
  * from pikmin2's identically-built src/Dolphin/card/CARDWrite.c.

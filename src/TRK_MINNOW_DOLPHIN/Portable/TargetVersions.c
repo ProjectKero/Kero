@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800F5F74
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Fills the 4-byte kernel/protocol version quad (kernel 0.0xA, protocol
  * 1.0xA) appended by TRKDoVersions.

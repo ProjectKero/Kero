@@ -17,7 +17,7 @@ extern s32 g_useAsyncDvdRead;
 /**
  * @note Address: 0x8012E548
  * @note Size: 0xC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forces g_useAsyncDvdRead to 0 (the plain-synchronous DVD read mode).
  */
@@ -28,7 +28,7 @@ void SetSyncDvdRead(void) {
 /**
  * @note Address: 0x8012E554
  * @note Size: 0x8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sets g_useAsyncDvdRead to `useAsync` (a raw passthrough store).
  */

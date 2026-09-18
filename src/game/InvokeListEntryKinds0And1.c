@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x80108984
  * @note Size: 0x44
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Transparent forwarding wrapper: `a` passes straight through unchanged
  * to fn_801087D0(a, 0, 0) then fn_801087D0(a, 1, 0), linking `a` into 2

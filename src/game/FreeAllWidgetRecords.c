@@ -19,7 +19,7 @@ extern u8 *lbl_8029C188;
 /**
  * @note Address: 0x800BB260
  * @note Size: 0xCC
- * @note Match: 98.63%
+ * @note Match: 98.63% (fuzzy)
  *
  * Tears down every currently-active record in the shared
  * `lbl_8029C188` widget/text-box resource-load-record manager, without

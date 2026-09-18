@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800B21B4
  * @note Size: 0x618
- * @note Match: 96.68%
+ * @note Match: 96.68% (fuzzy)
  *
  * Biggest function in this cluster. Walks the sibling chain starting at
  * `b` (each node's own `+4` is "next sibling", `+8` is "first child",

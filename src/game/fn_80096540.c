@@ -26,7 +26,7 @@ extern f32 lbl_8029EA74;
 /**
  * @note Address: 0x80096540
  * @note Size: 0x17C
- * @note Match: 87.16%
+ * @note Match: 87.16% (fuzzy)
  *
  * `lbl_8016E77C[2]` - Attract Mode's own dispatch-table slot 2, called as
  * `(ctx, pad, dt)` like every sibling entry (`dt` unused here, matching

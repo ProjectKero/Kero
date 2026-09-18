@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8012C180
  * @note Size: 0x130
- * @note Match: 96.33%
+ * @note Match: 96.33% (fuzzy)
  *
  * Switches `ctx`'s own +0x74 "anim" substruct (see game/AdvanceAnimTimerAndEvaluate.c's own
  * top comment for the full field-name legend) onto a new channel index

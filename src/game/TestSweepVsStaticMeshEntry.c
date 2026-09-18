@@ -13,7 +13,7 @@ extern Vec lbl_80268D40[]; /* see game/TestSweepVsSkinnedMeshEntry.c's own comme
 /**
  * @note Address: 0x800B2DB8
  * @note Size: 0x1BC
- * @note Match: 83.62%
+ * @note Match: 83.62% (fuzzy)
  *
  * Part of the same previously-unclaimed 33-function cluster. Exact
  * structural twin of game/TestSweepVsSkinnedMeshEntry.c - same `a`/`b`/`entry` signature,

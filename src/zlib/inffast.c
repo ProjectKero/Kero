@@ -35,7 +35,7 @@
 /**
  * @note Address: 0x8013CC04
  * @note Size: 0x594
- * @note Match: 100.00%
+ * @note Match: 100.00% (fuzzy)
  *
  * NEWLY LANDED - real zlib 1.1.3 inflate_fast, the tight literal/length/
  * distance-pair copy loop used when at least 258 bytes of output window

@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8012D4A0
  * @note Size: 0x58
- * @note Match: 100.00%
+ * @note Match: 100.00% (fuzzy)
  *
  * Part of the viewport-progress-widget setup tail shared by
  * game/InitActorManager.c and game/MaybeResetActorManager.c - see

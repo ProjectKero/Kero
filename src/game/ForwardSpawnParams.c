@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x8002BE4C
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards 8 fields located immediately BEFORE `ctx` (an s32 at -0x20
  * followed by 7 floats spanning -0x1C..-4, i.e. the 0x20 bytes right before

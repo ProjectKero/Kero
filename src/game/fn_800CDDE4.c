@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x800CDDE4
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Stores `a` into g_songBankState's own `+8` BGM-volume byte, then
  * starts only the BGM-side fade (effect 0x15) via

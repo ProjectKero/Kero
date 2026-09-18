@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x8007D2F4
  * @note Size: 0xC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reads a f32 from the actor's own extra-data buffer at +0x2C. Reached
  * only through g_actorEventOpcodeTable via game/ActorEventHandlerCluster_8002D488.c.

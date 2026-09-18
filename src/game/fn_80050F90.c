@@ -16,7 +16,7 @@ extern const f32 kFadeRateB; /* -0.20000002f */
 /**
  * @note Address: 0x80050F90
  * @note Size: 0xF4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Fills `arg1`'s own 8 f32 fields (+0x40/+0x44/+0x48/+0x4C = 3 fade
  * thresholds + a fixed "hold" level, +0x50/+0x54/+0x58/+0x5C = 3 zeros +

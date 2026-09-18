@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x8012A4B4
  * @note Size: 0x44
- * @note Match: 92.94%
+ * @note Match: 92.94% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. Real
  * signature `(void *base, s32 idx1, s32 idx2)` returning `void *` -

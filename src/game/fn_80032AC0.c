@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x80032AC0
  * @note Size: 0x60
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sole real caller (fn_8002F8D8, still unclaimed - a large
  * opcode-dispatch-shaped function) sits in a run of near-identical

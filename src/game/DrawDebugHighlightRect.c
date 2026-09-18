@@ -28,7 +28,7 @@ extern f32 lbl_8029C904;
 /**
  * @note Address: 0x80007774
  * @note Size: 0x414
- * @note Match: 87.51%
+ * @note Match: 87.51% (fuzzy)
  *
  * Called from `UpdateLevelState`'s draw path as part of the camera-
  * relative UI billboard rect group (`GetViewportRect`/

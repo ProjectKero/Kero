@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x80006238
  * @note Size: 0x4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real no-op stub, not an unclaimed function. Confirmed as the
  * init/update/exit target for g_gameStates' own sentinel/terminator

@@ -11,7 +11,7 @@ extern s32 lbl_8029C130;
 /**
  * @note Address: 0x80086624
  * @note Size: 0x54
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Resets 6 s32 globals: lbl_8029BD60/lbl_8029BD64 to -1,
  * lbl_8029C110/lbl_8029C114/lbl_8029C12C/lbl_8029C130 to 0. Confirmed
@@ -32,7 +32,7 @@ void fn_80086624(void) {
 /**
  * @note Address: 0x80086648
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Retail-contiguous sibling of fn_80086624 above: resets just
  * lbl_8029C110 (one of the 6 globals above) to 0 and returns 1.

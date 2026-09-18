@@ -12,7 +12,7 @@ extern const f32 kDegToRadAngle0x58;
 /**
  * @note Address: 0x80037184
  * @note Size: 0x80
- * @note Match: 75%
+ * @note Match: 75% (fuzzy)
  *
  * Address-contiguous with the already-landed game/SetActorSubStateAnglesAt0x58.c
  * (same `kDegToRadAngle0x58` constant, same +0x74 "sub" sub-object

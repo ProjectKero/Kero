@@ -26,7 +26,7 @@ extern f32 kOneThirtieth;
 /**
  * @note Address: 0x8002E2AC
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -45,7 +45,7 @@ void OpForwardTwoValues25(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E2D4
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards 3 argSlots values (2 int/pointer, 1 float) to
  * MaybeSetActorExtraDataIntField0xA4 (game/SetActorExtraDataByteField0x25.c,
@@ -63,7 +63,7 @@ void OpForwardParams3_2(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E304
  * @note Size: 0x9C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards g_renderSlotHandleTable[stack[-10]-1] plus 3 Vec3 groups built
  * from stack[-9..-7], stack[-6..-4], stack[-3..-1] to fn_8006312C, storing
@@ -97,7 +97,7 @@ void OpForwardTableLookupThreeVectors(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E3A0
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to fn_8005ADF4 (same shape as
  * game/ActorEventHandlerCluster_8002DC24.c).
@@ -110,7 +110,7 @@ void OpForwardFloatTwoValues2(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E3CC
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards 4 argSlots values (3 int/pointer, 1 trailing float) to a 4-arg
  * target, no result stored. Target now landed as
@@ -126,7 +126,7 @@ void OpForwardThreeValuesOneFloat1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E400
  * @note Size: 0x48
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards g_renderSlotHandleTable[stack[-1]-1] to fn_8005AC24, storing its
  * return into record->result.
@@ -140,7 +140,7 @@ void OpForwardTableLookupWithResult1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002E448
  * @note Size: 0x60
- * @note Match: 91.67%
+ * @note Match: 91.67% (fuzzy)
  *
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c
@@ -155,7 +155,7 @@ void MaybeForwardTableLookupScaledFloat5(ActorEventRecord *dest, void *stackRaw)
 /**
  * @note Address: 0x8002E4A8
  * @note Size: 0x60
- * @note Match: 91.67%
+ * @note Match: 91.67% (fuzzy)
  *
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c
@@ -170,7 +170,7 @@ void MaybeForwardTableLookupScaledFloat6(ActorEventRecord *dest, void *stackRaw)
 /**
  * @note Address: 0x8002E508
  * @note Size: 0x60
- * @note Match: 91.67%
+ * @note Match: 91.67% (fuzzy)
  *
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c
@@ -185,7 +185,7 @@ void MaybeForwardTableLookupScaledFloat7(ActorEventRecord *dest, void *stackRaw)
 /**
  * @note Address: 0x8002E568
  * @note Size: 0x60
- * @note Match: 91.67%
+ * @note Match: 91.67% (fuzzy)
  *
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c

@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8012F26C
  * @note Size: 0x88
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Same "indexed array" struct family as MaybeGetIndexedElementPtr/
  * MaybeFreeIndexedElementArray (+0 stride, +8 count, +0x14 base ptr) -
@@ -44,7 +44,7 @@ block_6:
 /**
  * @note Address: 0x8012F2F4
  * @note Size: 0xB0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Same "indexed array" struct family as above (+0 stride, +4 capacity,
  * +8 count, +0x14 base ptr) - the growth counterpart to
@@ -94,7 +94,7 @@ block_9:
 /**
  * @note Address: 0x8012F3A4
  * @note Size: 0xD8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Same "indexed array" struct family as the 2 siblings above (+0
  * stride, +4 capacity, +8 count, +0xC chunk size, +0x14 base ptr) -

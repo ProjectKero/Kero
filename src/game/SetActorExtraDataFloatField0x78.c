@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800353CC
  * @note Size: 0xC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Stores a f32 into the actor's own extra-data buffer at +0x78. Same
  * single-field-setter shape as the many confirmed

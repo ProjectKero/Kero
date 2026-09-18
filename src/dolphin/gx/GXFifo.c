@@ -186,7 +186,7 @@ static void GXBreakPointHandler(OSContext *context) {
 /**
  * @note Address: 0x800EA658
  * @note Size: 0x134
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Confirmed via direct disasm that retail fully inlines all 3 of GXOverflowHandler/
  * GXUnderflowHandler/GXBreakPointHandler here (matches pikmin2's own build,

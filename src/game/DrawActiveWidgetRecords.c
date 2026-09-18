@@ -50,7 +50,7 @@ extern WidgetGlyphDrawFn lbl_8024FFF0[4];
 /**
  * @note Address: 0x800BB32C
  * @note Size: 0x268
- * @note Match: 95.23% fuzzy (612/616 raw bytes correct; every branch target/
+ * @note Match: 95.23% (fuzzy) fuzzy (612/616 raw bytes correct; every branch target/
  *       callee/relocation confirmed correct via ground-truth disasm and
  *       raw_bytes_match)
  *

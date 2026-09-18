@@ -21,7 +21,7 @@ extern u8 lbl_8029A810[0x1420];
 /**
  * @note Address: 0x80026A30
  * @note Size: 0x5C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 446 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
@@ -51,7 +51,7 @@ void OpTrySpendClampedCounterField0x13D8(ActorEventRecord *record, void *stack) 
 /**
  * @note Address: 0x80026A8C
  * @note Size: 0xAC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 432 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same table-lookup +
@@ -95,7 +95,7 @@ void OpSetMessageTexCacheSlotField0x8(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80026B38
  * @note Size: 0x44
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 439 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (0x80166C58, see include/game/ActorEventRecord.h). Forwards
@@ -110,7 +110,7 @@ void OpForwardActorInitValueWithResolvedOffset(ActorEventRecord *dest, void *sta
 /**
  * @note Address: 0x80026B7C
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 438 of the g_actorEventOpcodeTable dispatch table - a trivial
  * void(void) forwarder to fn_8006F650 (still undecompiled), ignoring
@@ -123,7 +123,7 @@ void OpForwardActorInitValueWithResolvedOffsetAlt(ActorEventRecord *record, void
 /**
  * @note Address: 0x80026B9C
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards 4 argSlots values (all int/pointer) to a 4-arg target, no result
  * stored. Target not independently landed.
@@ -136,7 +136,7 @@ void OpForwardFourValues1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80026BD0
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reads g_currentSaveSlot's own u16 array element at index `stack[-1]+74`
  * (byte offset 0x94) into dest->result, or 0 if g_currentSaveSlot is NULL.
@@ -154,7 +154,7 @@ void OpGetIndirectU16ArrayField0x94(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80026C00
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 430 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same
@@ -180,7 +180,7 @@ void OpOrSoundEngineField(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80026C40
  * @note Size: 0x4C
- * @note Match: 86.32%
+ * @note Match: 86.32% (fuzzy)
  *
  * Entry 429 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h).
@@ -251,7 +251,7 @@ void OpTestBottleCapUnlocked(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80026C8C
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 428 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Re-locks Bottle Cap
@@ -275,7 +275,7 @@ void OpClearBottleCapUnlocked(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80026CC0
  * @note Size: 0xBC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 427 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). The real, game-wide

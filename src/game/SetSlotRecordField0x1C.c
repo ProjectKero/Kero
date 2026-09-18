@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8011D570
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real struct-array subscript (see game/SlotRecord.h; the fact this fixes
  * MWCC's addressing-mode codegen is itself evidence retail declared

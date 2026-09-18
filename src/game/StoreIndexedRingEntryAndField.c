@@ -6,7 +6,7 @@ extern f32 lbl_80263DB8[4]; /* real .bss object, size 0x10, real type confirmed 
 /**
  * @note Address: 0x80074164
  * @note Size: 0x24
- * @note Match: 74.44%
+ * @note Match: 74.44% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. Stores `c`
  * into the shared lbl_80263DB8 float table at index `b`, and stores

@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x8012B5B0
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reads ctx's own +8 field as a pointer to an array of s32, and returns its
  * `index`'th element. 2 direct bl callers found (both nearby,

@@ -22,7 +22,7 @@ extern const f32 kMtxHomogeneousOne; /* 1.0f */
 /**
  * @note Address: 0x8012A03C
  * @note Size: 0x154
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Builds a `CollisionNode`'s own world-to-local INVERSE-transform Mtx44:
  * the upper-left 3x3 is the TRANSPOSE of the node's own orientation basis

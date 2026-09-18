@@ -5,7 +5,7 @@ extern const f32 kZeroDuration;
 /**
  * @note Address: 0x80032D94
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Clears ctx->0x74's own +0x51 byte, +0x10 float (stored twice - a
  * genuine retail redundancy, not an artifact), and +0x54 s16.
@@ -22,7 +22,7 @@ void ResetActorSubStateAt0x10(void *ctx) {
 /**
  * @note Address: 0x80032DB4
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Same ctx+0x74 render-slot pattern as MaybeConfigureRenderSlot: ORs
  * `flags` into a u16 at slot+0x56; if bit 0 of `flags` is set, also

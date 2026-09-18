@@ -7,7 +7,7 @@ extern TimedEventLog3C g_timedEventLog; /* real backing storage: game/DolphinRun
 /**
  * @note Address: 0x80060EC8
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Thin forwarder: passes `b`/`c` plus the fixed `g_timedEventLog` base
  * pointer and `a` straight through to fn_8006DE18.

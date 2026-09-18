@@ -29,7 +29,7 @@ extern const f32 lbl_8029EDC8; /* 2.0f - real value confirmed via direct DOL flo
 /**
  * @note Address: 0x800BB594
  * @note Size: 0x1F4
- * @note Match: 84.2% fuzzy
+ * @note Match: 84.2% (fuzzy) fuzzy
  *
  * Per-frame driver for every currently-active record reachable via the
  * shared resource-load-record manager blob lbl_8029C188 (see

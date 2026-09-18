@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x800F73F8
  * @note Size: 0x84
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * The MSL C runtime's `close` handler for the UART/TRK debug console
  * device. Returns 1 immediately if not TRK-connected; otherwise issues

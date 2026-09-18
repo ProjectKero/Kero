@@ -22,7 +22,7 @@
 /**
  * @note Address: 0x80063F84
  * @note Size: 0x16FC
- * @note Match: 76.87%
+ * @note Match: 76.87% (fuzzy)
  *
  * The Shop screen's (game state 5) real per-frame update core - called
  * directly from `MaybeUpdateShopState` (game/ShopStateUpdate.c) as

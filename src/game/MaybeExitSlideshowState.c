@@ -23,7 +23,7 @@ extern void *lbl_8029C108; /* the Slideshow state's own private blob pointer, si
 /**
  * @note Address: 0x80082CAC
  * @note Size: 0x84
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * GAME_STATE_SLIDESHOW (12)'s real exit handler: if the state's own
  * +0x10 field is non-NULL, releases it via ToggleRecordFlagAndTeardown and clears it;

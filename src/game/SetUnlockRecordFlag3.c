@@ -8,7 +8,7 @@ extern u8 *g_currentSaveSlot;
 /**
  * @note Address: 0x8002A984
  * @note Size: 0x18
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A single combined array-subscript expression on the original pointer avoids
  * the indexed_load_store_plateau codegen (splitting into an intermediate
@@ -27,7 +27,7 @@ void OpSetUnlockRecordFlag3(ActorEventRecord *unused, void *endRaw) {
 /**
  * @note Address: 0x8002A99C
  * @note Size: 0x18
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-identical shape to OpSetUnlockRecordFlag3
  * (game/SetUnlockRecordFlag3.c), writing the constant 1 instead of 3.

@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x800ABE58
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Copies one player slot's per-actor-manager widget sub-struct
  * (`pool + slot*0x3A0 + 0x70`, the same 0x3A0-byte-stride, 4-slot layout

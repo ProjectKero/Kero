@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x8005B340
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Clears bit 0x2 of a u16 field at the actor's own extra-data buffer
  * +0x22. No decompiled `bl` caller found yet - real field meaning

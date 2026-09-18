@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x800C9F34
  * @note Size: 0x2A8
- * @note Match: 96.79%
+ * @note Match: 96.79% (fuzzy)
  *
  * Control flow, field offsets, and every branch condition confirmed
  * byte-identical to retail (688 vs retail's 680 bytes, 116 raw-byte

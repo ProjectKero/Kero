@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x801196F8
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Returns bit 16 of ctx+0x10 if g_debugMarkerEnabled is set, else 0 - the
  * same debug/marker-enable flag gating InvokeDebugMarkerWrapper (called from

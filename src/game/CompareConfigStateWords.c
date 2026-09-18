@@ -6,7 +6,7 @@ extern ConfigState lbl_80263D90;
 /**
  * @note Address: 0x80066E64
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * If `lbl_80263D90.active` is clear, returns 0. Otherwise returns
  * `lbl_80263D90.threshold >= lbl_80263D90.baseline` (a plain signed

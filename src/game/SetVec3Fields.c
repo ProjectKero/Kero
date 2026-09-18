@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x8012D274
  * @note Size: 0x18
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Stores 3 floats into `arg0[0]`/`arg0[1]`/`arg0[2]` - a plain Vec3
  * write. Confirmed caller is OpForwardPtrThreeFloats1

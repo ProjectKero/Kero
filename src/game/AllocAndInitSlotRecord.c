@@ -17,7 +17,7 @@
  * @file
  * @note Address: 0x801117B4
  * @note Size: 0x438
- * @note Match: 77.16%
+ * @note Match: 77.16% (fuzzy)
  *
  * "Allocate and initialize a new slot record" - the largest remaining
  * unclaimed function in this whole (ctx,event) actor-event gap after

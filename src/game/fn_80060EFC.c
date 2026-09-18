@@ -10,7 +10,7 @@ extern TimedEventLog3C g_timedEventLog; /* real backing storage - see game/fn_80
 /**
  * @note Address: 0x80060EFC
  * @note Size: 0x3C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Resets the shared timed-event log (zeroes the first 0xD8 of
  * lbl_80263C74's 0xDC real bytes, leaving the last 4 untouched), then

@@ -12,7 +12,7 @@ extern f32 lbl_8029CC04;
 /**
  * @note Address: 0x80024BA0
  * @note Size: 0xBC
- * @note Match: 90.21277%
+ * @note Match: 90.21277% (fuzzy)
  *
  * game/GameBoot.c's own BOOT_STAGE_UNKNOWN_9 handler - starts a
  * black-screen fade-out ({0,0,0,0} transparent to {0,0,0,1.0} opaque

@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x80099C50
  * @note Size: 0x50
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Calls fn_8003E6B8(ctx, 0x41) (unported - a large, jump-table-dispatched
  * function, likely a per-code render-slot setup dispatcher given the `cmplwi

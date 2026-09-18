@@ -9,7 +9,7 @@ extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluste
 /**
  * @note Address: 0x800294B4
  * @note Size: 0x9C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 30 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `inner =

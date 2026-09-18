@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x8000684C
  * @note Size: 0x3C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * If g_levelData's own `+4` flags word already has bit 0x800 OR bit
  * 0x20 set, returns immediately (already flagged, nothing to do).

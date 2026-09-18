@@ -6,7 +6,7 @@ extern s32 MaybeIsTRKConnected;
 /**
  * @note Address: 0x800F4690
  * @note Size: 0xC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Trivial setter storing `value` into MaybeIsTRKConnected, a.bss word right
  * after TRK_MINNOW_DOLPHIN/Portable/dispatch.c's own claimed.bss range
@@ -23,7 +23,7 @@ void MaybeSetTrkDispatchWord(s32 value) {
 /**
  * @note Address: 0x800F469C
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Trivial getter for MaybeIsTRKConnected, the same.bss word set by
  * MaybeSetTrkDispatchWord (game/SetTrkDispatchWord.c), sitting immediately

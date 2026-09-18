@@ -88,7 +88,7 @@ extern s32 GetLanguage(void);
 /**
  * @note Address: 0x8009DA84
  * @note Size: 0x80
- * @note Match: 97%
+ * @note Match: 97% (fuzzy)
  *
  * Loads the save-slot-select screen's own small DVD sub-asset group via
  * LoadDvdAssetEntry(&lbl_8029BC68, &size) - a "LZ"-tagged blob whose own
@@ -148,7 +148,7 @@ static void fn_8009DA84(void *tableEntry, void *ctx) {
 /**
  * @note Address: 0x8009D864
  * @note Size: 0x220
- * @note Match: 93%
+ * @note Match: 93% (fuzzy)
  *
  * `g_gameStates[GAME_STATE_SAVE_SLOT_SELECT/GAME_STATE_SAVE_SLOT_DELETE].init`
  * (include/game/GameState.h) - the real "PLAY WHICH GAME?"/"Delete a saved
@@ -501,7 +501,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
 /**
  * @note Address: 0x8009D74C
  * @note Size: 0x118
- * @note Match: 87%
+ * @note Match: 87% (fuzzy)
  *
  * `g_gameStates[GAME_STATE_SAVE_SLOT_SELECT/GAME_STATE_SAVE_SLOT_DELETE].exit`
  * - takes NO real arguments (confirmed via disasm). When no real state

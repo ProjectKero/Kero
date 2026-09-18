@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8000716C
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A ring-buffer "pop" allocator: `g_levelData`'s own `+0x7B0` array pointer,
  * `+0x800` read cursor, and `+0x801` write cursor together form a 64-slot,

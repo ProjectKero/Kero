@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8006766C
  * @note Size: 0x3C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Compares both args' +0x3C float fields; if a's is less than b's, calls
  * fn_80062350 (no args - r3/r4 leftover from the compare are never referenced

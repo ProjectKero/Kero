@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x800CC5BC
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * RENAMED 2026-09-10 from MaybeInvokeMarkerCallbackC: a transparent
  * forwarding wrapper, same shape as MaybeInvokeMarkerCallbackA/B (both

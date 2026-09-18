@@ -7,7 +7,7 @@ extern BOOL g_soundCriticalSectionSavedInterrupts; /* saved OSDisableInterrupts(
 /**
  * @note Address: 0x8011F120
  * @note Size: 0x38
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Classic re-entrant critical-section "enter" half: increments a shared
  * nesting refcount and, only on the outermost entry (refcount was 0),
@@ -33,7 +33,7 @@ void EnterSoundCriticalSection(void) {
 /**
  * @note Address: 0x8011F0E8
  * @note Size: 0x38
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Matching "exit" half: decrements the shared nesting refcount and,
  * only once it reaches 0 (the outermost exit), restores interrupts to

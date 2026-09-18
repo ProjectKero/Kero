@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800432D0
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sets the actor's own extra-data +0x1D byte counter (same field the
  * game/ActorCounterByte0x1D_N.c cluster decrements/increments) to 1,

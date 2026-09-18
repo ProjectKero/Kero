@@ -50,7 +50,7 @@ static void MaybeAccumulateRecordOutput(register void *out, register void *recor
 /**
  * @note Address: 0x800B2F74
  * @note Size: 0x12C
- * @note Match: 70.01%
+ * @note Match: 70.01% (fuzzy)
  *
  * `a`'s own `+0x14` u16 indexes g_actorManager's `+0x4c` table (see
  * TestPointWithinScaledRadiusOfAabb.c for the same table/indexing trick) to find an entry

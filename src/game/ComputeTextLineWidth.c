@@ -7,7 +7,7 @@ extern FontAtlasContext *g_activeFontAtlas;
 /**
  * @note Address: 0x801378AC
  * @note Size: 0x8C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A width-only sibling of game/LayoutTextLine.c: walks a NUL-terminated
  * string, summing each printable character's own glyph-table advance byte

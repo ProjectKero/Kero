@@ -6,7 +6,7 @@ extern const f32 kDegToRadAngle0x6C;
 /**
  * @note Address: 0x80051260
  * @note Size: 0xC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Stores a f32 into the actor's own extra-data buffer at +0x68. Same
  * single-field-setter shape as the many confirmed
@@ -20,7 +20,7 @@ void SetActorExtraDataFloatField0x68(Actor *actor, f32 value) {
 /**
  * @note Address: 0x8005126C
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Named the pooled float constant (kDegToRadAngle0x6C, pi/180) instead
  * of a bare 0.017453292f literal, closing the old anonymous-vs-named

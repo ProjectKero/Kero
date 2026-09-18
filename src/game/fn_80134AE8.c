@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x80134AE8
  * @note Size: 0x44
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * If `ownerPtr[flag]`'s own `+0x4D8` pointer field is non-NULL, calls
  * ToggleRecordFlagAndTeardown on it and clears the field.

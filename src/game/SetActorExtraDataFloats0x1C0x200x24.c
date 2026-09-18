@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x8008748C
  * @note Size: 0x1C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Stores 3 floats into the actor's own extra-data buffer at
  * +0x1C/+0x20/+0x24 (a position-like triple). Confirmed caller is

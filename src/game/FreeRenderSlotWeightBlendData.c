@@ -10,7 +10,7 @@ extern const f32 kNegFltMax; /* -FLT_MAX - AABB max-reset constant, see game/Pre
 /**
  * @note Address: 0x800AA6A8
  * @note Size: 0x124
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real state-teardown/free helper for the SAME render-slot weight-blend
  * struct game/PrecomputeWeightBlendSlots.c builds and game/DrawWeightBlendedColorAttributes.c draws from

@@ -7,7 +7,7 @@ extern const f32 kZeroDuration; /* real 0.0f pooled constant, see game/ResetActo
 /**
  * @note Address: 0x80032A60
  * @note Size: 0x44
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reaches into `actor`'s own +0x74 substruct and writes: `kind` to
  * +0x5, the shared 0.0f pooled constant to +0x8, `duration` to +0xC,

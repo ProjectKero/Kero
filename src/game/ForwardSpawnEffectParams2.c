@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x8002C00C
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-identical shape to OpForwardSpawnEffectParams
  * (game/ForwardSpawnEffectParams.c) at a different target function,

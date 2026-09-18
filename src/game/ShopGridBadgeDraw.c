@@ -11,7 +11,7 @@
 /**
  * @note Address: 0x8006631C
  * @note Size: 0x1CC
- * @note Match: 85.14%
+ * @note Match: 85.14% (fuzzy)
  *
  * The Shop screen's (game state 5) third per-frame draw helper - called
  * from MaybeUpdateShopState (game/ShopStateUpdate.c) as

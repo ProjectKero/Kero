@@ -32,7 +32,7 @@ extern void fn_80140E6C(void *dir); /* real canonical body: game/Vec3NormalizeH.
 /**
  * @note Address: 0x800ACD78
  * @note Size: 0x3CC
- * @note Match: 74.09%
+ * @note Match: 74.09% (fuzzy)
  *
  * Champion mode's actor-manager per-frame DRAW helper (paired with the
  * "tick" sibling TickChampionActorManagerFrame - see LevelStateUpdate.c's own top comment).
@@ -275,7 +275,7 @@ void DrawChampionActorManagerFrame(s32 actorManager) {
 /**
  * @note Address: 0x800AD144
  * @note Size: 0x80
- * @note Match: 99.69%
+ * @note Match: 99.69% (fuzzy)
  *
  * Champion mode's actor-manager per-frame TICK helper (paired with the
  * "draw" sibling DrawChampionActorManagerFrame - both called back-to-back from

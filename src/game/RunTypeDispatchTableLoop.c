@@ -7,7 +7,7 @@ extern f32 lbl_8029EE64; /* real backing storage - a shared sdata2 constant relo
 /**
  * @note Address: 0x800BDCAC
  * @note Size: 0x7C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Calls `ctx`'s own `+0x2F0` "type"-byte-selected handler (from the
  * shared 19-entry lbl_802500C0 dispatch table) `a` times in a row,

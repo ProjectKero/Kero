@@ -27,7 +27,7 @@
 /**
  * @note Address: 0x800A63DC
  * @note Size: 0xB2C
- * @note Match: 92.38%
+ * @note Match: 92.38% (fuzzy)
  *
  * Registers `weightCount` (arg2) weight-index arrays (GX_ARRAY 9/0xA,
  * plus 0xB when `extraColor` (arg3) is set) over `ctx->0x2D4`'s own

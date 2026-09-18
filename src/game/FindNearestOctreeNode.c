@@ -41,7 +41,7 @@ static s32 PointWithinNodeXZ(void *point, OctreeNode *node) {
 /**
  * @note Address: 0x800CAFAC
  * @note Size: 0x448
- * @note Match: 49.58%
+ * @note Match: 49.58% (fuzzy)
  *
  * Recursive fixed 8-ary octree nearest-node search, reusing the SAME
  * `OctreeNode` layout (see game/OctreeNode.h) as the unrelated

@@ -13,7 +13,7 @@ typedef struct {
 /**
  * @note Address: 0x8012A508
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Appends `entry` onto the TableEntry8 array at `list` (the sole
  * confirmed caller, game/CreateActorRingShapeRecord.c, passes

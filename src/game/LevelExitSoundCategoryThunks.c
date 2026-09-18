@@ -12,7 +12,7 @@
 /**
  * @note Address: 0x800CD3C8
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Retail-contiguous with game/ForwardToMaybeSafeCallFn80109248.c's
  * ForwardToMaybeSafeCallFn80109248 (ends exactly where this starts) -
@@ -37,7 +37,7 @@ s32 ForwardToInvokeSoundFnWithCriticalSection(s32 arg0, s32 arg1, s32 arg2) {
 /**
  * @note Address: 0x800CD3F8
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to MaybeSafeCallFn80108FFC with a hardcoded category id of
  * 0x5D.
@@ -49,7 +49,7 @@ s32 ForwardToMaybeSafeCallFn80108FFCCategory0x5D(s32 arg0, u8 arg1) {
 /**
  * @note Address: 0x800CD424
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to MaybeSafeCallFn80108FFC with a hardcoded category id of
  * 0x5B.
@@ -61,7 +61,7 @@ s32 ForwardToMaybeSafeCallFn80108FFCCategory0x5B(s32 arg0, u8 arg1) {
 /**
  * @note Address: 0x800CD450
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to MaybeSafeCallFn801090E0 with a hardcoded category id of
  * 0x1 and a 16-bit masked 2nd argument.
@@ -73,7 +73,7 @@ s32 ForwardToMaybeSafeCallFn801090E0Category0x1(s32 arg0, u16 arg1) {
 /**
  * @note Address: 0x800CD47C
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to MaybeSafeCallFn801090E0 with a hardcoded category id of
  * 0x80 and a 16-bit masked 2nd argument.
@@ -85,7 +85,7 @@ s32 ForwardToMaybeSafeCallFn801090E0Category0x80(s32 arg0, u16 arg1) {
 /**
  * @note Address: 0x800CD4A8
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to MaybeSafeCallFn80108FFC with a hardcoded category id of
  * 0x83 and an 8-bit masked 2nd argument.
@@ -97,7 +97,7 @@ s32 ForwardToMaybeSafeCallFn80108FFCCategory0x83(s32 arg0, u8 arg1) {
 /**
  * @note Address: 0x800CD4D4
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to MaybeSafeCallFn80108FFC with a hardcoded category id of
  * 0xA and an 8-bit masked 2nd argument.
@@ -109,7 +109,7 @@ s32 ForwardToMaybeSafeCallFn80108FFCCategory0xA(s32 arg0, u8 arg1) {
 /**
  * @note Address: 0x800CD500
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to MaybeSafeCallFn80108FFC with a hardcoded category id of
  * 0x7 and an 8-bit masked 2nd argument.

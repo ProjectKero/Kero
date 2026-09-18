@@ -41,7 +41,7 @@ extern s64 lbl_8029C5E8; /* real 64-bit OSTime-shaped "current time" global - dt
 /**
  * @note Address: 0x80107990
  * @note Size: 0x744
- * @note Match: 71.55%
+ * @note Match: 71.55% (fuzzy)
  *
  * First-time decompile via m2c + ground-truth disasm cross-check. Per-frame
  * update for one sound-object "voice" record (a 0x404-byte-stride array

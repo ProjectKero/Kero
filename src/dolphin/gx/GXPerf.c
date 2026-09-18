@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x800F0058
  * @note Size: 0x848
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Selects the hardware perf-counter sources for the two GXData perf-
  * metric slots via a pair of big enum switches, then a second
@@ -305,7 +305,7 @@ void GXSetGPMetric(GXPerf0 perf0, GXPerf1 perf1) {
 /**
  * @note Address: 0x800F08A0
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real body is GX_SET_CP_REG(2, 4), matching pikmin2's GXPerf.c
  * exactly.

@@ -30,7 +30,7 @@ extern u8 lbl_80263B64[0xD4]; /* real backing storage: game/DolphinRuntimeState.
 /**
  * @note Address: 0x8005ACE4
  * @note Size: 0x38
- * @note Match: 96.43%
+ * @note Match: 96.43% (fuzzy)
  *
  * Confirmed via ground-truth disasm. Slot 2 of this cluster's own 4-slot
  * timed-event log in lbl_80263B64 (counter at +0xAF, s32 array at +0x48,
@@ -44,7 +44,7 @@ void fn_8005ACE4(s32 a, f32 b) {
 /**
  * @note Address: 0x8005AD1C
  * @note Size: 0x38
- * @note Match: 96.43%
+ * @note Match: 96.43% (fuzzy)
  *
  * Confirmed via ground-truth disasm. Slot 1 of this cluster's own 4-slot
  * timed-event log in lbl_80263B64 (counter at +0xAE, s32 array at +0x28,
@@ -58,7 +58,7 @@ void fn_8005AD1C(s32 a, f32 b) {
 /**
  * @note Address: 0x8005AD54
  * @note Size: 0x38
- * @note Match: 85%
+ * @note Match: 85% (fuzzy)
  *
  * Confirmed via ground-truth disasm. Slot 0 of this cluster's own 4-slot
  * timed-event log in lbl_80263B64 (counter at +0xAD, s32 array at +0x0,
@@ -72,7 +72,7 @@ void fn_8005AD54(s32 a, f32 b) {
 /**
  * @note Address: 0x8005AD8C
  * @note Size: 0x2C
- * @note Match: 96.36%
+ * @note Match: 96.36% (fuzzy)
  *
  * Confirmed via ground-truth disasm. A 4th, differently-shaped slot in
  * the SAME lbl_80263B64 blob: its own counter is a u16 (not u8, at

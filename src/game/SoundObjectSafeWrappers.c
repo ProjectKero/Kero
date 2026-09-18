@@ -11,7 +11,7 @@
 /**
  * @note Address: 0x80109EC0
  * @note Size: 0x1B0 total (5 functions, 0x38/0x48/0x38/0x58/0x68)
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A cohesive, retail-contiguous cluster of 5 byte-identical-shape
  * critical-section-guarded forwarding wrappers around the sound engine's

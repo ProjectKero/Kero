@@ -11,7 +11,7 @@ s32 MaybeGetConfigField0x30(void);                  /* extern */
 /**
  * @note Address: 0x8009E2E8
  * @note Size: 0x184
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A 4-state (arg0+0x2 byte) start/poll/finish state machine, run once
  * per tick:

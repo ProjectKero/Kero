@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x8007A46C
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Receive counterpart of the confirmed MaybeSendBlockingQueueMessage
  * (game/SendBlockingQueueMessage.c, its own byte-contiguous predecessor in

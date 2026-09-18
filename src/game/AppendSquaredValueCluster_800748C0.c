@@ -9,7 +9,7 @@ extern u8 lbl_80263DEC[0x2C]; /* real backing storage: game/DolphinRuntimeState.
 /**
  * @note Address: 0x800748C0
  * @note Size: 0x30
- * @note Match: 96.67%
+ * @note Match: 96.67% (fuzzy)
  *
  * Confirmed via ground-truth disasm. `a` selects a record (real range
  * unconfirmed - only ever called with argSlot-derived values; `a*0x24`
@@ -41,7 +41,7 @@ void fn_800748C0(s32 a, s32 b, f32 c, f32 d) {
 /**
  * @note Address: 0x800748F0
  * @note Size: 0x30
- * @note Match: 89.58%
+ * @note Match: 89.58% (fuzzy)
  *
  * Confirmed via ground-truth disasm. Category 1 of the shared "append
  * b^2" operation (see this file's own top comment) - own counter+array
@@ -70,7 +70,7 @@ void fn_800748F0(s32 a, f32 b) {
 /**
  * @note Address: 0x80074920
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Category 0 of the shared "append b^2" operation (see this file's own
  * top comment) - own counter+array mini-structure at lbl_80263DEC's own

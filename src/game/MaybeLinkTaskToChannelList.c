@@ -7,7 +7,7 @@ extern u8 lbl_8028CDC0[0x5E0]; /* 0xBC-stride "channel" record array, shared wit
 /**
  * @note Address: 0x801180BC
  * @note Size: 0xA0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Links `a` onto the head of channel `channelIdx`'s active-task list
  * (lbl_8028CDC0[channelIdx*0xBC]+0x48) - if `a` was already linked

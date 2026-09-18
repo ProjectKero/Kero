@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x80115824
  * @note Size: 0x48
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Snaps `*current` toward `target` in one shot by 160-unit steps, no
  * bookkeeping/changed-flag (unlike MaybeAccumulateRampFieldChangedBit's

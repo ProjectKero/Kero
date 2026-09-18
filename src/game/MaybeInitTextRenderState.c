@@ -65,7 +65,7 @@ extern f32 lbl_8029F744; /* real z-depth-like constant this cluster passes as Ma
 /**
  * @note Address: 0x800CE8A0
  * @note Size: 0x1CC
- * @note Match: 85.98%
+ * @note Match: 85.98% (fuzzy)
  *
  * Binds the window's own font atlas (also making it the active atlas via
  * g_activeFontAtlas, matching DrawTextLine's own BindTextTexture(
@@ -120,7 +120,7 @@ void MaybeInitTextRenderState(s32 *textWindowArg) {
 /**
  * @note Address: 0x800CEA6C
  * @note Size: 0x188
- * @note Match: 83.92%
+ * @note Match: 83.92% (fuzzy)
  *
  * Drives a text window's message queue against a shared elapsed-tick
  * clock (`frameCopyPendingPtr`'s own +0x8 field, resnapshotted into

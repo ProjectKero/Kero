@@ -188,7 +188,7 @@ static s32 TestPointInQuad(f32 *proj, s32 axisA, s32 axisB, f32 *v0, f32 *v1, f3
 /**
  * @note Address: 0x800C99F0
  * @note Size: 0x544
- * @note Match: 46.04%
+ * @note Match: 46.04% (fuzzy)
  *
  * Searches `ctx`'s own 2 GroundProbePlaneRecord arrays (see this file's
  * own header) for the plane/triangle-or-quad whose signed distance to

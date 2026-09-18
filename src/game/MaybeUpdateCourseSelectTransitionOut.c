@@ -16,7 +16,7 @@ extern f32 lbl_8029D3E0; /* fade target constant, real value TBD - passed to Ini
 /**
  * @note Address: 0x80045E18
  * @note Size: 0x138
- * @note Match: 94.87%
+ * @note Match: 94.87% (fuzzy)
  *
  * GAME_STATE_COURSE_SELECT (3)'s substep-4 handler (lbl_8016850C[3+4]) -
  * was fn_80045E18. THE REAL TRANSITION-OUT STEP for this screen's own

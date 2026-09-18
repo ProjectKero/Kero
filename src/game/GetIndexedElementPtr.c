@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8012F520
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Confirmed via ground-truth disasm (matches m2c's translation exactly).
  * Generic "indexed array" accessor: if `index` is within bounds (< the
@@ -29,7 +29,7 @@ void *MaybeGetIndexedElementPtr(void *ctx, u32 index) {
 /**
  * @note Address: 0x8012F548
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Destructor counterpart to MaybeGetIndexedElementPtr
  * (game/GetIndexedElementPtr.c, same struct family): frees the base pointer

@@ -10,7 +10,7 @@ typedef struct ActorSpawnRecord {
 /**
  * @note Address: 0x800A62B4
  * @note Size: 0x38
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sets or clears bit 0x8000 of entry `b`'s own `flags` word (offset +0x44)
  * in `a`'s own 0x60-byte-stride table (header: counter at +4,

@@ -11,7 +11,7 @@ extern const f32 kRsqrtNRCoeffs;
 /**
  * @note Address: 0x801403E8
  * @note Size: 0xA4
- * @note Match: 95%
+ * @note Match: 95% (fuzzy)
  *
  * Same 4x4-matrix point transform as game/TransformPoints.c (mtx rows in
  * f0-f5, translation bias in f6/f7), but additionally re-normalizes each

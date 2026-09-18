@@ -27,7 +27,7 @@ extern s32 GetLanguage(void); /* real 0-arg signature - see game/MaybeUpdateSave
 /**
  * @note Address: 0x8009E46C
  * @note Size: 0x25C
- * @note Match: 86.91%
+ * @note Match: 86.91% (fuzzy)
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler - real caller:
  * MaybeUpdateSaveScreenState (game/MaybeUpdateSaveScreenState.c), entry 11 of its own

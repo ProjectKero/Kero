@@ -11,7 +11,7 @@
 /**
  * @note Address: 0x8002A730
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards 1 int and 1 float argSlots value (float in 2nd position) to
  * MaybeInitActorSubStateType3 with 2 hardcoded-zero trailing arguments (same
@@ -25,7 +25,7 @@ void OpForwardIntFloatWithZeros1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002A760
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-for-byte identical shape to OpForwardActorInitValue
  * (game/ForwardActorInitValue.c), forwarding to Nop_80087868 instead
@@ -38,7 +38,7 @@ void OpForwardActorInitValue35(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002A784
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to MaybeSetActorExtraDataByteFlag0x10 (same shape as
  * OpForwardActorInitValue, game/ForwardActorInitValue.c). Reached
@@ -52,7 +52,7 @@ void OpForwardActorInitValue6(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002A7A8
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reached only through g_actorEventOpcodeTable. Forwards 1 int and 3
  * float argSlots values to fn_8008787C, storing its return into

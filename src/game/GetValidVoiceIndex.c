@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x8010A1D8
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Returns -1 if `voiceIdx` isn't found as a key in LookupSlotRecordFreelistNode's own
  * `lbl_8029C664` sorted list (see game/LookupSlotRecordFreelistNode.c, landed and

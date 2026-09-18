@@ -114,7 +114,7 @@ extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sd
 /**
  * @note Address: 0x800059C0
  * @note Size: 0x43C
- * @note Match: 98.86%
+ * @note Match: 98.86% (fuzzy)
  *
  * Real game boot/loading state machine, called once from MainLoop before its
  * own real per-frame loop starts. Allocates the game heap (8MB) and a second

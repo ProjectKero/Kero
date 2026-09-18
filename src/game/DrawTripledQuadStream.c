@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800B7CB8
  * @note Size: 0x124
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Begins a GX_QUADS draw of `count * 4` vertices in `vtxfmt`, then for
  * each of `count` 0x10-byte source records writes 8 indexed vertex
@@ -51,7 +51,7 @@ void *DrawTripledQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
 /**
  * @note Address: 0x800B7DDC
  * @note Size: 0x104
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Draws a GX_QUADS stream from packed 0x10-byte records (POS/NRM/
  * CLR0/TEX0-TEX4, all GX_INDEX16): each record's 8 u16 fields are
@@ -91,7 +91,7 @@ void *DrawAlternatingQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
 /**
  * @note Address: 0x800B7EE0
  * @note Size: 0xE4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Draws a GX_QUADS stream from packed 0x10-byte records (POS/NRM/
  * CLR0/TEX0-TEX4, all GX_INDEX16): each record's 8 u16 fields are

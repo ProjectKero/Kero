@@ -6,7 +6,7 @@ extern u8 lbl_8029A810[0x1420];
 /**
  * @note Address: 0x8013248C
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Setter for lbl_8029A810's own +0x116C s32 field - the shared message/UI
  * GX-state blob (see [[kero_message_channel_params]] memory). Sole bl caller

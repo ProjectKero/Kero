@@ -15,7 +15,7 @@ extern const f32 kDeltaVectorYZero; /* 0.0f, forced into the delta vector's Y co
 /**
  * @note Address: 0x80140CB4
  * @note Size: 0x9C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A fused "compute an XZ-plane delta vector, then normalize it in
  * place" helper: `dst = normalize({b.x - a.x, 0, b.z - a.z})`, forcing

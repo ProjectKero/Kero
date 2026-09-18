@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x800AE1AC
  * @note Size: 0xC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Zeroes its target's own `+0x50` field and returns `a` unchanged (real
  * disasm: r3 is never touched between entry and `blr`, matching the header's

@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x8012C874
  * @note Size: 0x80
- * @note Match: 91.19%
+ * @note Match: 91.19% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap, address-
  * contiguous between game/BuildAabbCorners.c and

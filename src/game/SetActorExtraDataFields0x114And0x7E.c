@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x80010F80
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Takes the actor pointer directly (not an ActorEventRecord/list[-N]
  * indirection like the g_actorEventOpcodeTable-siblings in this same family -

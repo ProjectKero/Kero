@@ -15,7 +15,7 @@ static void UpdateIconOffsets(CARDDir *entry, CARDStat *state);
 /**
  * @note Address: 0x800E8BCC
  * @note Size: 0x1F8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `UpdateIconOffsets` (Dolphin CARD library,
  * file-static). Ported directly from pikmin2's identically-built
@@ -81,7 +81,7 @@ static void UpdateIconOffsets(CARDDir *entry, CARDStat *state) {
 /**
  * @note Address: 0x800E8DC4
  * @note Size: 0x114
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `CARDGetStatus` (Dolphin CARD library). Ported
  * directly from pikmin2's identically-built src/Dolphin/card/CARDStat.c.
@@ -128,7 +128,7 @@ s32 CARDGetStatus(s32 channel, s32 fileNo, CARDStat *state) {
 /**
  * @note Address: 0x800E8ED8
  * @note Size: 0x174
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `CARDSetStatusAsync` (Dolphin CARD library). Ported
  * directly from pikmin2's identically-built src/Dolphin/card/CARDStat.c.
@@ -177,7 +177,7 @@ s32 CARDSetStatusAsync(s32 channel, s32 fileNo, CARDStat *state, CARDCallback ca
 /**
  * @note Address: 0x800E904C
  * @note Size: 0x48
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `CARDSetStatus` (Dolphin CARD library). Ported
  * directly from pikmin2's identically-built src/Dolphin/card/CARDStat.c.

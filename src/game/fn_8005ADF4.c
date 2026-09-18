@@ -7,7 +7,7 @@ extern TimedEventLog3C lbl_80263B28; /* real backing storage: game/DolphinRuntim
 /**
  * @note Address: 0x8005ADF4
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Thin forwarder: passes `b`/`c` plus the fixed `lbl_80263B28` base
  * pointer and `a` straight through to fn_8006DE18.

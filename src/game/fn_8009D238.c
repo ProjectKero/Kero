@@ -7,7 +7,7 @@ extern u8 g_saveDataBuffer[0x418];
 /**
  * @note Address: 0x8009D238
  * @note Size: 0xFC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * First-time init of a state block (arg0+0x2 guard byte): clears 0xFFF0FFC0
  * of +0x4, resets +0x68/+0x69/+0x6A/+0x6B/+0x6E/+0x70 flags and a s32 +0x78

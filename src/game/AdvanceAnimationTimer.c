@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x8011586C
  * @note Size: 0x74
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Advances a 16.16 fixed-point frame timer: does nothing if ctx+0x8C
  * ("frozen"/"paused") is non-zero. Otherwise picks a per-frame delta -

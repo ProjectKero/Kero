@@ -1,7 +1,7 @@
 /**
  * @note Address: 0x800A2114
  * @note Size: 0x299C
- * @note Match: 96.67%
+ * @note Match: 96.67% (fuzzy)
  *
  * fn_800A2114: real accessor/initializer for the game's "44-byte curve/range
  * record family" (SweepCurveSample, see game/sweep_data/sweep_data_8017BC5C.c)

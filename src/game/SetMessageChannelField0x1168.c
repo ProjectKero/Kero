@@ -6,7 +6,7 @@ extern u8 lbl_8029A810[0x1420];
 /**
  * @note Address: 0x8013249C
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-identical shape to MaybeSetMessageChannelField0x116C
  * (game/SetMessageChannelField0x116C.c), offset +0x1168 instead. Sole bl

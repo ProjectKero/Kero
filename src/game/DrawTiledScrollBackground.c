@@ -13,7 +13,7 @@
 /**
  * @note Address: 0x80099CA0
  * @note Size: 0xB4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Draws a scrolling tiled grid of quads covering the full 640x480
  * screen: `uv`'s texture coords are shared by every tile (only
@@ -53,7 +53,7 @@ void DrawTiledScrollBackground(TexturedRect *uv, s16 depth, s32 span, s32 tileW,
 /**
  * @note Address: 0x80099D54
  * @note Size: 0x1D8
- * @note Match: 97.71%
+ * @note Match: 97.71% (fuzzy)
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_80099C50_text.s).
  * A general render-state-reset-and-draw primitive, not language-select

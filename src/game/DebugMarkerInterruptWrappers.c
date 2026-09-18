@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8011F158
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Transparent OSDisableInterrupts() wrapper. Called (with no args, its
  * own return value discarded) throughout MaybeRunDebugMarkerCallback
@@ -18,7 +18,7 @@ void ForwardToOSDisableInterrupts(void) {
 /**
  * @note Address: 0x8011F178
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of ForwardToOSDisableInterrupts above (retail-contiguous, immediately
  * following it): transparent OSEnableInterrupts() wrapper, used to
@@ -32,7 +32,7 @@ void ForwardToOSEnableInterrupts(void) {
 /**
  * @note Address: 0x8011F198
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of ForwardToOSEnableInterrupts above (retail-contiguous, immediately
  * following it): a transparent forwarding wrapper for the function

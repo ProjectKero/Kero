@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x800F5710
  * @note Size: 0x18
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real TRKTargetStop (ac-decomp declares it `u32 TRKTargetStop()`; Kero's
  * confirmed signature is `DSError TRKTargetStop(void)`, same 4-byte
@@ -29,7 +29,7 @@ void TRKTargetSetStopped(u32 stopped) {
 /**
  * @note Address: 0x800F5748
  * @note Size: 0x3C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Landed against ac-decomp's real source (targimpl.c) - appended, exactly
  * contiguous with TRKTargetSetStopped above. `options` is real but unused

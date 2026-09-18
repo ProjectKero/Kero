@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8010FA4C
  * @note Size: 0x68
- * @note Match: 98.85%
+ * @note Match: 98.85% (fuzzy)
  *
  * If `useCallback` is set, forwards (ctx, index) to fn_8011CEA0 (a large,
  * still-unclaimed dispatcher confirmed via direct disasm to take a real

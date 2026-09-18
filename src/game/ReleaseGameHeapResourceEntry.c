@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x800BED28
  * @note Size: 0x70
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * If `a->0xc`'s own +0x6c byte is less than 6: calls fn_8007B960()
  * unless that byte is exactly 0, then always calls

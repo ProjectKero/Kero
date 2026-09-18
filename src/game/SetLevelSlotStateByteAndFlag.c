@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x800512A8
  * @note Size: 0x28
- * @note Match: 96.5%
+ * @note Match: 96.5% (fuzzy)
  *
  * Confirmed via ground-truth disasm. Same ctx/level substruct shape as
  * game/CheckAndMarkSlotFlag.c's own MaybeCheckAndMarkSlotFlag (`ctx+0x74`

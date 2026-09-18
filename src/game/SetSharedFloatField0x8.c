@@ -5,7 +5,7 @@ extern u8 lbl_8016D8C8[0x18];
 /**
  * @note Address: 0x80083178
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Setter for lbl_8016D8C8's own +8 f32 field. Sole bl caller at 0x8002DD3C,
  * not yet identified.
@@ -17,7 +17,7 @@ void MaybeSetSharedFloatField0x8(f32 value) {
 /**
  * @note Address: 0x80083188
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-identical shape to MaybeSetSharedFloatField0x8 above, offset +4
  * instead.
@@ -29,7 +29,7 @@ void MaybeSetSharedFloatField0x4(f32 value) {
 /**
  * @note Address: 0x80083198
  * @note Size: 0x4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real no-op stub, not an unclaimed function.
  */

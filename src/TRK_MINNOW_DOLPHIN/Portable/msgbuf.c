@@ -49,7 +49,7 @@ static DSError ReadBufferLocal(MessageBuffer *msg, void *data, u32 length) {
 /**
  * @note Address: 0x800F0F2C
  * @note Size: 0xF0
- * @note Match: 20.97%
+ * @note Match: 20.97% (fuzzy)
  *
  * Real ac-decomp/pikmin2 source - TRKReadBuffer_ui32,
  * TRKAppendBuffer_ui32's read-side counterpart. Confirmed via exact
@@ -74,7 +74,7 @@ DSError TRKReadBuffer_ui32(MessageBuffer *msg, u32 *data, u32 count) {
 /**
  * @note Address: 0x800F101C
  * @note Size: 0x98
- * @note Match: 29.34%
+ * @note Match: 29.34% (fuzzy)
  *
  * Real ac-decomp/pikmin2 source, appended contiguous with
  * TRKReadBuffer_ui32 above. Confirmed via exact 0x98-byte size match
@@ -98,7 +98,7 @@ DSError TRKReadBuffer_ui8(MessageBuffer *msg, u8 *data, u32 count) {
 /**
  * @note Address: 0x800F10B4
  * @note Size: 0xE8
- * @note Match: 98.88%
+ * @note Match: 98.88% (fuzzy)
  *
  * Real ac-decomp/pikmin2 source, appended contiguous with
  * TRKReadBuffer_ui8 above. Confirmed via exact 0xE8-byte size match plus
@@ -141,7 +141,7 @@ DSError TRKReadBuffer1_ui64(MessageBuffer *msg, u64 *data) {
 /**
  * @note Address: 0x800F119C
  * @note Size: 0xC8
- * @note Match: 98.70%
+ * @note Match: 98.70% (fuzzy)
  *
  * Real Kero link order places these 3 in descending-size order
  * (ui32/ui16/ui8), the REVERSE of ac-decomp's own ascending declaration
@@ -185,7 +185,7 @@ DSError TRKReadBuffer1_ui32(MessageBuffer *buffer, u32 *data) {
 /**
  * @note Address: 0x800F1264
  * @note Size: 0xB8
- * @note Match: 98.59%
+ * @note Match: 98.59% (fuzzy)
  *
  * Appended, exactly contiguous with TRKReadBuffer1_ui32 above.
  */
@@ -216,7 +216,7 @@ DSError TRKReadBuffer1_ui16(MessageBuffer *buffer, u16 *data) {
 /**
  * @note Address: 0x800F131C
  * @note Size: 0x80
- * @note Match: 91.09%
+ * @note Match: 91.09% (fuzzy)
  *
  * Appended, exactly contiguous with TRKReadBuffer1_ui16 above.
  * ac-decomp's own copy of this function IS the trivial 1-line forward
@@ -235,7 +235,7 @@ DSError TRKReadBuffer1_ui8(MessageBuffer *buffer, u8 *data) {
 /**
  * @note Address: 0x800F139C
  * @note Size: 0xA8
- * @note Match: 92.60%
+ * @note Match: 92.60% (fuzzy)
  *
  * TRKAppendBuffer_ui32, the count-taking loop wrapper (distinct from
  * the scalar TRKAppendBuffer1_ui32 below). Fully inlines its own
@@ -274,7 +274,7 @@ DSError TRKAppendBuffer_ui32(MessageBuffer *buffer, const u32 *data, int count) 
 /**
  * @note Address: 0x800F1444
  * @note Size: 0x68
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * TRKAppendBuffer_ui8, appended contiguous with TRKAppendBuffer_ui32
  * above. Confirmed via exact 0x68-byte size match against ac-decomp's
@@ -296,7 +296,7 @@ DSError TRKAppendBuffer_ui8(MessageBuffer *buffer, const u8 *data, int count) {
 /**
  * @note Address: 0x800F14AC
  * @note Size: 0x88
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Appended, exactly contiguous with TRKAppendBuffer_ui8 above.
  */
@@ -327,7 +327,7 @@ DSError TRKAppendBuffer1_ui64(MessageBuffer *buffer, u64 data) {
 /**
  * @note Address: 0x800F1534
  * @note Size: 0x64
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-swaps `data` into big-endian order when gTRKBigEndian is false,
  * then appends it as 4 bytes via TRKAppendBuffer.
@@ -355,7 +355,7 @@ DSError TRKAppendBuffer1_ui32(MessageBuffer *buffer, u32 data) {
 /**
  * @note Address: 0x800F1598
  * @note Size: 0x54
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-swaps `data` into big-endian order when gTRKBigEndian is false,
  * then appends it as 2 bytes via TRKAppendBuffer.
@@ -381,7 +381,7 @@ DSError TRKAppendBuffer1_ui16(MessageBuffer *buffer, u16 data) {
 /**
  * @note Address: 0x800F15EC
  * @note Size: 0x8C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Appended, exactly contiguous with TRKAppendBuffer1_ui16 above AND
  * with TRKAppendBuffer's own start below - kept here rather than a 3rd
@@ -413,7 +413,7 @@ MessageBuffer gTRKMsgBufs[3];
 /**
  * @note Address: 0x800F1678
  * @note Size: 0xA4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Appends `length` bytes from `data` into `msg`'s buffer at the current
  * position, truncating (and returning DS_MessageBufferOverflow) if it

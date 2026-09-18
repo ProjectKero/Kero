@@ -4,7 +4,7 @@
 
 /**
  * @note Address: 0x800BAF1C (4 functions, through 0x800BAFC4)
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Graduated out of game/sweep/sweep_800BAF1C.c and game/sweep/
  * sweep_800BAF78.c: these 4 setters build up a small callback-driven

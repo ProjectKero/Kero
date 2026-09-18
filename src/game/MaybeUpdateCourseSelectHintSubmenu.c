@@ -15,7 +15,7 @@
 /**
  * @note Address: 0x800462B0
  * @note Size: 0x124
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * GAME_STATE_COURSE_SELECT (3)'s substep-2 handler (lbl_8016850C[3+2]).
  * Near-identical shape to this file's own sibling

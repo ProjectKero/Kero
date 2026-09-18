@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800B7FEC
  * @note Size: 0xF4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Same family as DrawTripledQuadStream (game/DrawTripledQuadStream.c) but
  * draws GX_TRIANGLES over a stream of 0xC-byte records (3 u16 fields), vertex
@@ -44,7 +44,7 @@ void *MaybeDrawTripledTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
 /**
  * @note Address: 0x800B80E0
  * @note Size: 0xDC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Same family as DrawTripledQuadStream and siblings
  * (game/DrawTripledQuadStream.c), but draws GX_TRIANGLES over a stream of
@@ -82,7 +82,7 @@ void *MaybeDrawAlternatingTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
 /**
  * @note Address: 0x800B81BC
  * @note Size: 0xC4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Same shape as MaybeDrawTripledTriStream/MaybeDrawAlternatingTriStream
  * (game/DrawTripledTriStream.c/DrawAlternatingTriStream.c), but writes each

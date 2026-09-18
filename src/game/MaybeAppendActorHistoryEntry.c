@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x8002F544
  * @note Size: 0x44
- * @note Match: 85%
+ * @note Match: 85% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. Real
  * argument order `(void *actor, a, b, f32 c)` confirmed via m2c/

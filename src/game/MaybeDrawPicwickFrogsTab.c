@@ -96,7 +96,7 @@ typedef struct {
 /**
  * @note Address: 0x8005E73C
  * @note Size: 0x2E8
- * @note Match: 69.26%
+ * @note Match: 69.26% (fuzzy)
  *
  * Picwick's own FROGS-tab draw half (game state 4's 3-tab FROGS/ITEMS/
  * OPTIONS management screen - see game/PicwickMenuGrid.c's own top

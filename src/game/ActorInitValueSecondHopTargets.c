@@ -13,7 +13,7 @@ extern void ForwardToUnlinkDebugMarkerEventNode(s32 arg0);
 /**
  * @note Address: 0x800CBD38
  * @note Size: 0xA0 (4 functions)
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Graduated out of game/sweep/sweep_800CBD38.c. 2 of these 4 functions have
  * confirmed real callers, already landed elsewhere in the project, that

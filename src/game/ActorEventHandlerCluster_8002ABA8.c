@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x8002ABA8
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to fn_800CC418 (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
@@ -22,7 +22,7 @@ void OpForwardActorInitValue7(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002ABCC
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg

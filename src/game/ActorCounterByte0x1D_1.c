@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x80036E98
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Decrements the byte counter at actor's own extra-data buffer
  * (`actor->extraData`, same buffer game/AllocExtraBuffer.c manages)
@@ -24,7 +24,7 @@ void MaybeDecrementActorCounterByte0x1D_1(Actor *actor) {
 /**
  * @note Address: 0x80036EAC
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of MaybeDecrementActorCounterByte0x1D_1 above
  * (retail-contiguous, immediately following it): increments the same

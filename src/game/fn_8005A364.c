@@ -9,7 +9,7 @@ extern u8 lbl_8029A810[0x1420]; /* real backing storage: game/AttachMessageTextu
 /**
  * @note Address: 0x8005A364
  * @note Size: 0x4C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Copies one 0x24-byte message-texture-cache slot (via
  * GetMessageTexCacheSlot) out into caller-provided `dest`.

@@ -24,7 +24,7 @@ extern s32 lbl_8029BC5C; /* the slideshow's own DVD asset-table entry, forwarded
 /**
  * @note Address: 0x80082D30
  * @note Size: 0x19C
- * @note Match: 85.65%
+ * @note Match: 85.65% (fuzzy)
  *
  * Init handler for game state 12 (slideshow) - allocates+zeroes a
  * 0x38-byte context (GameHeapAlloc, stored to lbl_8029C108, freed by

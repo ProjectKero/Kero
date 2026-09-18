@@ -61,7 +61,7 @@ extern f32 lbl_8029FB78;
 /**
  * @note Address: 0x801080D4
  * @note Size: 0x6FC
- * @note Match: 73.4%
+ * @note Match: 73.4% (fuzzy)
  *
  * First-time decompile via m2c + ground-truth disasm cross-check of a
  * previously fully-unclaimed gap immediately preceding game/fn_801087D0.c

@@ -36,7 +36,7 @@ extern f32 lbl_8029FEF4;
 /**
  * @note Address: 0x8013B5C4
  * @note Size: 0x29C
- * @note Match: 92.29%
+ * @note Match: 92.29% (fuzzy)
  *
  * first-time decompile. Sibling of game/InsertRenderSlotKeyRecordSlow.c/game/InsertRenderSlotKeyRecordFast.c
  * (same string-keyed hash-table cluster feeding game/AllocRenderSlotFromKey.c),

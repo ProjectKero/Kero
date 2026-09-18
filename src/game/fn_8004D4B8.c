@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8004D4B8
  * @note Size: 0x78
- * @note Match: 93.17%
+ * @note Match: 93.17% (fuzzy)
  *
  * Real logic confirmed via ground-truth disasm (found via a cold m2c
  * sweep). Same node-release idiom as game/FinishHitReaction.c's

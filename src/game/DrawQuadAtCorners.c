@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x800A4FA8
  * @note Size: 0xDC
- * @note Match: 96.45%
+ * @note Match: 96.45% (fuzzy)
  *
  * Sibling of game/DrawOffsetQuad.c's own DrawQuadOffsetXY family (same
  * TexturedRect vertex shape) but REPLACES the rect's x0/y0/x1/y1

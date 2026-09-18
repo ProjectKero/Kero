@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x8009916C
  * @note Size: 0x4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real no-op stub, not an unclaimed function.
  */

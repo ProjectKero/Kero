@@ -49,7 +49,7 @@ static void __ARClearInterrupt(void);
 /**
  * @note Address: 0x800DFF78 (pikmin2 0x800D2674)
  * @note Size: 0x44
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 ARCallback ARRegisterDMACallback(ARCallback callback) {
     ARCallback oldCb;
@@ -65,7 +65,7 @@ ARCallback ARRegisterDMACallback(ARCallback callback) {
 /**
  * @note Address: 0x800DFFBC (pikmin2 0x800D26F4)
  * @note Size: 0xF0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void ARStartDMA(u32 type, u32 mainmem_addr, u32 aram_addr, u32 length) {
     BOOL enabled;
@@ -91,7 +91,7 @@ void ARStartDMA(u32 type, u32 mainmem_addr, u32 aram_addr, u32 length) {
 /**
  * @note Address: 0x800E00AC (pikmin2 0x800D284C)
  * @note Size: 0xC4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 u32 ARInit(u32* stack_index_addr, u32 num_entries) {
     BOOL old;
@@ -130,7 +130,7 @@ u32 ARInit(u32* stack_index_addr, u32 num_entries) {
 /**
  * @note Address: 0x800E0170 (pikmin2 0x800D2910)
  * @note Size: 0x8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Was fn_800E0170 (game/sweep/sweep_800E0170.c, an m2c_sweep auto-landed
  * "constant-0x4000 getter" whose own real identity wasn't confirmed
@@ -146,7 +146,7 @@ u32 ARGetBaseAddress(void) {
 /**
  * @note Address: 0x800E0178 (pikmin2 0x800D2918)
  * @note Size: 0x8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Was fn_800E0178 (same former sweep file as ARGetBaseAddress above,
  * already reading the real __AR_Size global before it had its name).
@@ -158,7 +158,7 @@ u32 ARGetSize(void) {
 /**
  * @note Address: 0x800E0180 (pikmin2 0x800D2920)
  * @note Size: 0x78
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 static void __ARHandler(__OSInterrupt interrupt, OSContext* context) {
     OSContext exceptionContext;
@@ -240,7 +240,7 @@ static void __ARReadDMA(u32 mmem_addr, u32 aram_addr, u32 length) {
 /**
  * @note Address: 0x800E01F8 (pikmin2 0x800D29C8)
  * @note Size: 0x17F4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 static void __ARChecksize(void) {
     u8 test_data_pad[0x20 + 31];

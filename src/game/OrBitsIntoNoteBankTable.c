@@ -6,7 +6,7 @@ extern u32 lbl_8028E2F0[0x80]; /* real 2D bitmask table, flat-indexed as [note*1
 /**
  * @note Address: 0x8011B4AC
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * OR's `result`'s bits into the shared lbl_8028E2F0 table's own `[note*16 +
  * bank]` entry. Sole real caller (game/

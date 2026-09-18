@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800FC360
  * @note Size: 0xC4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * This is the MSL C runtime's `__write_console` (a WEAK function
  * replacing the generic stdio device-write handler for UART/debug

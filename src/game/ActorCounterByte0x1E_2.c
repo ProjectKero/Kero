@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x80051DCC
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-for-byte identical shape to
  * game/ActorCounterByte0x1E_1.c's MaybeDecrementActorCounterByte0x1E_1,
@@ -20,7 +20,7 @@ void MaybeDecrementActorCounterByte0x1E_2(Actor *actor) {
 /**
  * @note Address: 0x80051DE0
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of MaybeDecrementActorCounterByte0x1E_2 above
  * (retail-contiguous, immediately following it): increments the same

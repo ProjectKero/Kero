@@ -17,7 +17,7 @@ extern s32 lbl_8029E354;
 /**
  * @note Address: 0x8007A8DC
  * @note Size: 0x3C4
- * @note Match: 100.00%
+ * @note Match: 100.00% (fuzzy)
  *
  * Resets 5 render "slots" (0-4) to specific TEV-color/blend presets via a
  * cluster of now-landed GX-mirroring setters (see game/TevStageSetters.c:

@@ -9,7 +9,7 @@ extern const f32 kZeroPointFiveInitDefault;
 /**
  * @note Address: 0x800BCBF8
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Init-style setter: +0x33c=kOnePointFive, +0x334=kNegativeThirtyDegreesInRadians,
  * +0x348=kTwoPointFive, +0x34c=kZeroPointFiveInitDefault, +0x300=arg1 (s32),

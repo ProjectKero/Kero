@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x8008A7D0
  * @note Size: 0x70
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A lazy get-or-create accessor: if `g_levelData->0x2A8`'s `idx`'th slot is
  * NULL, allocates a new actor slot from `g_actorManager->0x48`'s pool, stores

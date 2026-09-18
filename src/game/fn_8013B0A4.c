@@ -14,7 +14,7 @@ extern const f32 lbl_8029FEEC;
 /**
  * @note Address: 0x8013B0A4
  * @note Size: 0x1A8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * The 2nd `TrackedObj` setup function (game/TrackedObj.h; see
  * game/fn_800AD458.c's own `fn_8013B0A4(actorManager->trackedObj, 6, 8...)`

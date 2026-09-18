@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x8002D440
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to fn_8008699C (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
@@ -22,7 +22,7 @@ void OpForwardActorInitValue31(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002D464
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Event-forwarder: reads g_levelData's own +0xE byte (the current player
  * index) into dest->result. Reached only through

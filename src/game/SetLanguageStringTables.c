@@ -26,7 +26,7 @@ extern u8 g_vsSetupStringTableJapanese[], g_vsSetupStringTableEnglish[], g_vsSet
 /**
  * @note Address: 0x800CE0F0
  * @note Size: 0x16C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Points all 4 per-language table-family selector globals
  * (g_activeBottleCapTable/g_activeStockedItemTable/g_activeFrogRosterTable/g_activeVsSetupStringTable)

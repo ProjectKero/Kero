@@ -45,7 +45,7 @@ extern f32 lbl_8029DB9C; /* SAME shared constant as game/PicwickMenuGrid.c's own
 /**
  * @note Address: 0x8005B4A8
  * @note Size: 0x3F0
- * @note Match: 81.61%
+ * @note Match: 81.61% (fuzzy)
  *
  * The Picwick screen's (game state 4, see game/PicwickMenuGrid.c's own
  * top comment for the full screen writeup) real outer per-catch-up-frame

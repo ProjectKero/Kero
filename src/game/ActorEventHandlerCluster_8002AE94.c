@@ -59,7 +59,7 @@ extern void ForwardToThunk800CD3A8(s32 arg);  /* real body (game/sweep/sweep_800
 /**
  * @note Address: 0x8002AE94
  * @note Size: 0xCC
- * @note Match: 99.41%
+ * @note Match: 99.41% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
@@ -129,7 +129,7 @@ void OpSetActorManagerPositionFromRotatedOffset(ActorEventRecord *record, void *
 /**
  * @note Address: 0x8002AF60
  * @note Size: 0x68
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards 8 argSlots values (2 int, 4 float, 2 int, in that order) to
  * fn_800CBDD4 (target not independently landed - signature a working guess
@@ -151,7 +151,7 @@ void OpSpawnActorExtended1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002AFC8
  * @note Size: 0x60
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Event-forwarder: unpacks 6 argSlots values (2 ints, 4 floats) into
  * fn_800CC04C, then forwards a 7th float argSlot into the no-op-
@@ -172,7 +172,7 @@ void OpForwardSoundParams4(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B028
  * @note Size: 0x5C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `dest`/`stack` are the real record/argSlots pair, not independent
  * pointers. Spawns via fn_800CBF34 (2 int, 1 float, 2 int args; target
@@ -195,7 +195,7 @@ void OpSpawnActorWithColor1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B084
  * @note Size: 0x54
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Event-forwarder: unpacks 3 argSlots values into SpawnActorMarker, then
  * forwards a 4th float argSlot into the no-op-bodied Nop_800CBA50,
@@ -216,7 +216,7 @@ void OpForwardSoundParams3(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B0D8
  * @note Size: 0x54
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards 8 argSlots values (2 int, 4 float, 2 int, in that order) to
  * fn_800CBDD4 (see game/OpSpawnActorExtended1.c for the same target) and
@@ -232,7 +232,7 @@ void OpSpawnActorExtended2(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002B12C
  * @note Size: 0x4C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Event-forwarder: unpacks 2 int argSlots plus the `stack` pointer itself
  * and 4 float argSlots into fn_800CC04C (same callee as
@@ -250,7 +250,7 @@ void OpForwardSoundParams2(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B178
  * @note Size: 0x48
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards 5 argSlots values (2 int, 1 float, 2 int, in that order) to
  * fn_800CBF34 (target not independently landed - a working guess from this
@@ -267,7 +267,7 @@ void OpSpawnActorWithColor2(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002B1C0
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Event-forwarder: unpacks 2 int argSlots and 1 float argSlot into
  * SpawnActorMarker (same callee as game/ForwardSoundParams3.c, different
@@ -293,7 +293,7 @@ extern void MaybeInvokeMarkerCallbackA(s32 a, void *pos, s32 c, f32 d);
 /**
  * @note Address: 0x8002B200
  * @note Size: 0x80
- * @note Match: 93.28%
+ * @note Match: 93.28% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Builds a Vec3 from
@@ -353,7 +353,7 @@ extern void MaybeInvokeMarkerCallbackB(s32 a, void *pos, f32 c);
 /**
  * @note Address: 0x8002B280
  * @note Size: 0x7C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
@@ -406,7 +406,7 @@ extern void MaybeInvokeMarkerCallbackA(s32 a, void *pos, s32 c, f32 d);
 /**
  * @note Address: 0x8002B2FC
  * @note Size: 0x88
- * @note Match: 94.12%
+ * @note Match: 94.12% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
@@ -457,7 +457,7 @@ extern void MaybeInvokeMarkerCallbackB(s32 a, void *pos, f32 c);
 /**
  * @note Address: 0x8002B384
  * @note Size: 0x84
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
@@ -498,7 +498,7 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2(ActorEventRecord *reco
 /**
  * @note Address: 0x8002B408
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -516,7 +516,7 @@ void OpForwardTwoValues13(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B430
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -534,7 +534,7 @@ void OpForwardTwoValues12(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B458
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -552,7 +552,7 @@ void OpForwardTwoValues11(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B480
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -570,7 +570,7 @@ void OpForwardTwoValues10(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B4A8
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -588,7 +588,7 @@ void OpForwardTwoValues9(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B4D0
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -606,7 +606,7 @@ void OpForwardTwoValues8(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B4F8
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -624,7 +624,7 @@ void OpForwardTwoValues7(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B520
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Target's real purpose unconfirmed. Forwards 3 argSlots values (see
  * game/ActorEventRecord.h) to fn_800CC540 - same 0x800CCxxx address region as
@@ -639,7 +639,7 @@ void OpForwardSoundParams7(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B550
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -657,7 +657,7 @@ void OpForwardTwoValues6(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B578
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -675,7 +675,7 @@ void OpForwardTwoValues5(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B5A0
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to MaybePlayUISound (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
@@ -688,7 +688,7 @@ void OpForwardActorInitValue12(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002B5C4
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to ForwardToThunk800CD3A8 (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the

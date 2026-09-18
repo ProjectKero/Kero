@@ -14,7 +14,7 @@ extern s32 lbl_8014CC08[3];
 /**
  * @note Address: 0x800CD31C
  * @note Size: 0x8C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Copies the 3-word constant lbl_8014CC08 onto the stack, copies `pos` onto
  * the stack too with its Y component negated, and forwards both copies - plus

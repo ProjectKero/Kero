@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8002763C
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-identical shape to OpSetGlobalStateFlagByte
  * (game/ActorEventHandlerCluster_80026E2C.c), but targets

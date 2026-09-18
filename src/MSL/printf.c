@@ -53,7 +53,7 @@ void* __FileWrite(void* pFile, const char* pBuffer, size_t char_num);
 /**
  * @note Address: 0x800FB208
  * @note Size: 0x338
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Formats `num` as a hexadecimal floating-point string (the %a/%A
  * conversion) into `buff`, including inf/nan special cases,
@@ -189,7 +189,7 @@ char* double2hex(double num, char* buff, print_format format)
 /**
  * @note Address: 0x800FB0DC
  * @note Size: 0x12C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 static void round_decimal(decimal* dec, int new_length)
 {
@@ -248,7 +248,7 @@ static void round_decimal(decimal* dec, int new_length)
 /**
  * @note Address: 0x800FA9F0
  * @note Size: 0x6EC
- * @note Match: 100% (accepted pooled-constant-naming gap, see below)
+ * @note Match: 100% (fuzzy) (accepted pooled-constant-naming gap, see below)
  *
  * Byte-identical except one relocation-name-only diff on the pooled 0.0
  * double constant used by `if (num < 0)` below (retail: a real cross-
@@ -486,7 +486,7 @@ char* float2str(double num, char* buff, print_format format)
 /**
  * @note Address: 0x800FA27C
  * @note Size: 0x774
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 int __pformatter(void* (*WriteProc)(void*, const char*, size_t), void* WriteProcArg, const char* format_str, va_list arg)
 {
@@ -759,7 +759,7 @@ int __pformatter(void* (*WriteProc)(void*, const char*, size_t), void* WriteProc
 /**
  * @note Address: 0x800FA224
  * @note Size: 0x58
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void* __FileWrite(void* pFile, const char* pBuffer, size_t char_num)
 {
@@ -769,7 +769,7 @@ void* __FileWrite(void* pFile, const char* pBuffer, size_t char_num)
 /**
  * @note Address: 0x800FA1B8
  * @note Size: 0x6C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void* __StringWrite(void* pCtrl, const char* pBuffer, size_t char_num)
 {
@@ -786,7 +786,7 @@ void* __StringWrite(void* pCtrl, const char* pBuffer, size_t char_num)
 /**
  * @note Address: 0x800FA0EC
  * @note Size: 0xCC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 int printf(const char* format, ...)
 {
@@ -806,7 +806,7 @@ int printf(const char* format, ...)
 /**
  * @note Address: 0x800FA070
  * @note Size: 0x7C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 int vprintf(const char* format, va_list arg)
 {
@@ -823,7 +823,7 @@ int vprintf(const char* format, va_list arg)
 /**
  * @note Address: 0x800FB540
  * @note Size: 0x2DC
- * @note Match: 100% (accepted jump-table-naming gap - see this file's own
+ * @note Match: 100% (fuzzy) (accepted jump-table-naming gap - see this file's own
  * top comment on the same class of residual)
  */
 static char* longlong2str(s64 num, char* pBuf, print_format fmt) {
@@ -930,7 +930,7 @@ static char* longlong2str(s64 num, char* pBuf, print_format fmt) {
 /**
  * @note Address: 0x800FB81C
  * @note Size: 0x220
- * @note Match: 100% (accepted jump-table-naming gap - see this file's own
+ * @note Match: 100% (fuzzy) (accepted jump-table-naming gap - see this file's own
  * top comment on the same class of residual)
  */
 static char* long2str(s32 num, char* buff, print_format format) {
@@ -1039,7 +1039,7 @@ static char* long2str(s32 num, char* buff, print_format format) {
 /**
  * @note Address: 0x800FBA3C
  * @note Size: 0x504
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 static const char* parse_format(const char* format_string, va_list* arg, print_format* format)
 {
@@ -1281,7 +1281,7 @@ static const char* parse_format(const char* format_string, va_list* arg, print_f
 /**
  * @note Address: 0x800F9F90
  * @note Size: 0xE0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 int sprintf(char* s, const char* format, ...)
 {

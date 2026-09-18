@@ -1,7 +1,7 @@
 /**
  * @note Address: 0x800A20D8
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Bounds-checked, order-preserving "append a pointer" primitive for the
  * 44-byte curve/range record family (SweepCurveSample/SweepPairKeyEntry -

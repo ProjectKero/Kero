@@ -6,7 +6,7 @@ extern const f32 lbl_8029D960; /* CONFIRMED via direct DOL byte read: 0.0f - a p
 /**
  * @note Address: 0x80052ED0
  * @note Size: 0x44
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Writes actor's extra-data buffer (ctx->0x74)'s own +0x0/+0x2/+0x4/+0x8
  * fields (mode byte, a zeroed byte, and 2 verbatim floats). When mode == 1,

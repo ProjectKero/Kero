@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8002AB8C
  * @note Size: 0x1C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real struct-array subscript (see game/GameState.h's PlayerRecord).
  * Sibling of ForwardArraySlotField0x9C - same (owner, list)

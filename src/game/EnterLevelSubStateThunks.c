@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x8002764C / 0x80027670
  * @note Size: 0x24 each
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A pair of void(void) forwarders each hardcoding one literal state
  * into SetLevelSubState: transitions g_levelData's sub-state field to

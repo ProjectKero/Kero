@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800CEC28
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real body has exactly ONE bl to GameHeapFree (a raw m2c `M2C_UNK
  * GameHeapFree;` K&R-declaration artifact in the original sweep-file output

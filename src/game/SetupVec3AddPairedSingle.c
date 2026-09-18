@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800BDC60
  * @note Size: 0x4C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Stores `srcVec` into `actor`'s own `+0x300` pointer field and
  * `{f1,f2,f3}` into its own `+0x2F4/+0x2F8/+0x2FC` Vec3, then computes

@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8012A5C4
  * @note Size: 0x64
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Allocates a `count*8+8`-byte buffer via GameHeapAlloc, zeroes it,
  * and on success stores `count` at offset 0.

@@ -7,7 +7,7 @@ extern void *lbl_8029C72C; /* real backing storage: base pointer to a 4-slot, 0x
 /**
  * @note Address: 0x8011EF10
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Computes `(lbl_8029C730 + 2) % 4` (a real MOD 4, confirmed via retail's
  * own signed-modulo correction sequence - NOT mod 3, despite the surface

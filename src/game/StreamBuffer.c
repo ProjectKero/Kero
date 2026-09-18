@@ -44,7 +44,7 @@ extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
 /**
  * @note Address: 0x8012E5A0
  * @note Size: 0x16C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Services a read request against a StreamBuffer: first drains any bytes
  * already cached in the buffer, then, if more are still needed, issues a

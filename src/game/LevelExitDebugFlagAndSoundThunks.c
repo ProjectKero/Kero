@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x800CC500
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Transparent void(void) forwarder to MaybeSetDebugFlagByte0x4.
  * Callers are ExitLevelState (game/LevelStateExit.c) and
@@ -20,7 +20,7 @@ void ForwardToMaybeSetDebugFlagByte0x4(void) {
 /**
  * @note Address: 0x800CC520
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Retail-contiguous sibling of ForwardToMaybeSetDebugFlagByte0x4 above: transparent
  * void(void) forwarder to ForwardToMaybeSafeCallFn80109248
@@ -33,7 +33,7 @@ void AlsoForwardToMaybeSafeCallFn80109248(void) {
 /**
  * @note Address: 0x800CC540
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Retail-contiguous sibling of AlsoForwardToMaybeSafeCallFn80109248 above: forwards to
  * ForwardToInvokeSoundFnWithCriticalSection (game/LevelExitSoundCategoryThunks.c) with its last

@@ -24,7 +24,7 @@ extern u8 lbl_80169FC8[]; /* real per-language table, 8-byte stride (indexed by 
 /**
  * @note Address: 0x80008C5C
  * @note Size: 0x1AC
- * @note Match: 95.84%
+ * @note Match: 95.84% (fuzzy)
  *
  * `lbl_80164760+0x14`'s own state 5 - Champion mode's per-turn UI-dialog
  * setup/poll/teardown state (called `(ctx)`, no `pad`/`dt`). Same overall

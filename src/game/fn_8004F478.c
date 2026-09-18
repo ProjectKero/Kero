@@ -16,7 +16,7 @@ extern f32 lbl_8029D5E8;
 /**
  * @note Address: 0x8004F478
  * @note Size: 0x200
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `a` is a dead parameter, never read. `b`/`c` are raw `g_renderSlotHandleTable[]`-
  * table actor handles; `d` is a float. Wires up a linked pair of actors

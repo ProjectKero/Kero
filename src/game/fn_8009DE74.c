@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x8009DE74
  * @note Size: 0x104
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
  * real caller: MaybeUpdateSaveScreenState (game/MaybeUpdateSaveScreenState.c),

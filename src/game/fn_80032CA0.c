@@ -5,7 +5,7 @@ extern const f32 kZeroDuration;
 /**
  * @note Address: 0x80032CA0
  * @note Size: 0xA0
- * @note Match: 25.2%
+ * @note Match: 25.2% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. Sole real
  * caller (fn_8002F8D8, still unclaimed - a large opcode-dispatch-shaped

@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x8002ABF4
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Transparent void(void) forwarder to the already-landed ForwardToMaybeSetDebugFlagByte0x4
  * (game/LevelExitDebugFlagAndSoundThunks.c), which itself forwards to

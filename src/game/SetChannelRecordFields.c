@@ -7,7 +7,7 @@ extern u8 lbl_8028CDC0[0x5E0]; /* 0xBC-stride "channel" record array, shared wit
 /**
  * @note Address: 0x8011DE20
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sets 4 32-bit fields of `lbl_8028CDC0[(u8)channelIdx]`
  * (+0xAC/+0xB4/+0xB0/+0xB8) - the same 0xBC-stride channel record

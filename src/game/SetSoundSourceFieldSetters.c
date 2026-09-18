@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x8008AE08
  * @note Size: 0x8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Trivial single-field setter on the same "sound source" handle
  * game/ConfigureSoundSource.c's ConfigureSoundSource and
@@ -22,7 +22,7 @@ void SetSoundSourceField0x18(f32 *handle, f32 value) {
 /**
  * @note Address: 0x8008AE10
  * @note Size: 0x8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of SetSoundSourceField0x18 above - same handle, offset 0x14.
  */
@@ -33,7 +33,7 @@ void SetSoundSourceField0x14(f32 *handle, f32 value) {
 /**
  * @note Address: 0x8008AE18
  * @note Size: 0x8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of SetSoundSourceField0x18 above - same handle, offset 0x10.
  * Both known callers (ConfigureSoundSource and
@@ -48,7 +48,7 @@ void SetSoundSourceField0x10(s32 *handle, s32 value) {
 /**
  * @note Address: 0x8008AE20
  * @note Size: 0x8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of SetSoundSourceField0x18 above - same handle, offset 0x26
  * (a single byte). Unlike offset 0x10 above, the 2 known callers pass
@@ -66,7 +66,7 @@ void SetSoundSourceField0x26(s8 *handle, s8 value) {
 /**
  * @note Address: 0x8008AE28
  * @note Size: 0x54
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * The odd one out in this cluster: calls the independently-landed
  * GetFontAtlas (game/Message.h) with `fontId`, then caches 2 of the returned

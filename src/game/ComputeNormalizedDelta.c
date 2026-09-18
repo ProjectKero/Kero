@@ -15,7 +15,7 @@ extern const f32 kFloatOne;
 /**
  * @note Address: 0x80140D50
  * @note Size: 0x94
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A "delta vector between 2 points, then normalize in place" helper -
  * `dst = normalize(b - a)`, the full 3-component (x,y,z) sibling of

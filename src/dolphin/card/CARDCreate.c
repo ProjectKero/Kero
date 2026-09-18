@@ -15,7 +15,7 @@ static void CreateCallbackFat(s32 channel, s32 result);
 /**
  * @note Address: 0x800E7E2C
  * @note Size: 0x130
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `CreateCallbackFat` (Dolphin CARD library,
  * file-static) - __CARDAllocBlock's own callback for CARDCreateAsync
@@ -72,7 +72,7 @@ error:
 /**
  * @note Address: 0x800E7F5C
  * @note Size: 0x220
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `CARDCreateAsync` (Dolphin CARD library). Ported
  * directly from pikmin2's identically-built src/Dolphin/card/CARDCreate.c.
@@ -141,7 +141,7 @@ s32 CARDCreateAsync(s32 channel, char *fileName, u32 size, CARDFileInfo *fileInf
 /**
  * @note Address: 0x800E817C
  * @note Size: 0x48
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `CARDCreate` (Dolphin CARD library). Ported directly
  * from pikmin2's identically-built src/Dolphin/card/CARDCreate.c.

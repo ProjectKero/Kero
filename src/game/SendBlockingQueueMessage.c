@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x8007A444
  * @note Size: 0x28
- * @note Match: 88%
+ * @note Match: 88% (fuzzy)
  *
  * Confirmed via ground-truth disasm - same shape as MaybeSendQueueMessage
  * (game/SendQueueMessage.c, see its own comment for the accepted

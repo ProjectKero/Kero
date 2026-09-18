@@ -6,7 +6,7 @@ extern u8 *lbl_8029C17C; /* base of the 0xC-byte-stride array, see game/GetIndir
 /**
  * @note Address: 0x800B9AEC
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * The "is loaded" query half of the fn_800B9AEC(slot)/fn_800B9AAC(slot) pair
  * already referenced by game/DrawIndexedLevelBox.c's own comment: returns

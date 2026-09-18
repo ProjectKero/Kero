@@ -16,7 +16,7 @@ extern const f32 kActorExtraDataDefaultTimeout;
 /**
  * @note Address: 0x8005AC24
  * @note Size: 0xC0
- * @note Match: 95.31%
+ * @note Match: 95.31% (fuzzy)
  *
  * Dispatches fn_8003E6B8(ctx, 0x1E), then initializes several fields of
  * ctx's own extra-data sub-struct (ctx+0x74): +0x34 from

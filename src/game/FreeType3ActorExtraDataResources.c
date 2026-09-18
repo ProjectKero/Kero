@@ -26,7 +26,7 @@ typedef struct SpawnRanges {
 /**
  * @note Address: 0x800638D4
  * @note Size: 0x78
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Walks an actor pool-node list starting at `actor` (+0x4 next
  * sibling, +0x10 flags, +0x16 type byte). For each node whose type is
@@ -52,7 +52,7 @@ void FreeType3ActorExtraDataResources(void *actor) {
 /**
  * @note Address: 0x8006394C
  * @note Size: 0xBC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Allocates a 0x38-byte "extra buffer" on `node` via AllocExtraBuffer
  * and populates it from `template`: builds 6 (min,max) range pairs by

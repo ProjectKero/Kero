@@ -26,7 +26,7 @@ extern Vec lbl_80166450[3]; /* identity axis table, see ActorEventHandlerCluster
 /**
  * @note Address: 0x80029198
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `dest` (K&R dead first param) is never touched. Writes 3
  * consecutive f32 fields (`+0x18/+0x1C/+0x20`, likely a Vec3) into
@@ -47,7 +47,7 @@ void OpSetActorExtraDataVec3Field0x18(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x800291BC
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reached only through g_actorEventOpcodeTable. Reads `stack[-1]`'s
  * own extra-data buffer (+0x74) and forwards its first word into
@@ -65,7 +65,7 @@ void OpForwardExtraDataField0x0(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x800291D0
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `dest` (K&R dead first param) is never touched. Sibling of
  * game/SetActorExtraDataVec3Field0x18.c (same shape, u16 fields
@@ -85,7 +85,7 @@ void OpSetActorExtraDataShortTriple0x10(ActorEventRecord *dest, void *stackRaw) 
 /**
  * @note Address: 0x800291F4
  * @note Size: 0xB4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `record` is dead. `base = stack[-6]`, `hdr = base->unk0`, `inner =
  * base->unk74`. If `hdr` is non-NULL: calls `fn_80142CB4(inner+0x30,
@@ -130,7 +130,7 @@ void OpSetActorExtraDataOrientationVectorFields(ActorEventRecord *record, void *
 /**
  * @note Address: 0x800292A8
  * @note Size: 0xE8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 35 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
@@ -233,7 +233,7 @@ void OpInitActorExtraDataPositionFields(ActorEventRecord *dest, void *stackRaw) 
 /**
  * @note Address: 0x80029400
  * @note Size: 0x54
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Event-forwarder shape: `stack[-2]` is the pool node (actor), `stack[-1]` is
  * the new owner. If the node is already linked (its own first word non-NULL),
@@ -253,7 +253,7 @@ void OpRelinkActorPoolNode(ActorEventRecord *owner, void *stack) {
 /**
  * @note Address: 0x80029454
  * @note Size: 0x4C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 32 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.

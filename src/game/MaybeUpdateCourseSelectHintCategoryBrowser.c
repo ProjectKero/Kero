@@ -14,7 +14,7 @@
 /**
  * @note Address: 0x80046140
  * @note Size: 0x170
- * @note Match: 99.89%
+ * @note Match: 99.89% (fuzzy)
  *
  * GAME_STATE_COURSE_SELECT (3)'s substep-3 handler (lbl_8016850C[3+3]) -
  * was fn_80046140. Reached from game/MaybeUpdateCourseSelectHintMenu.c's

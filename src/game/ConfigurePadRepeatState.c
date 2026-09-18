@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8012ED64
  * @note Size: 0xC0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Enables/configures the button-repeat state machine (PadSlot's own
  * repeatEnabled/repeatMask/repeatDelay/repeatInterval/repeatFlags/

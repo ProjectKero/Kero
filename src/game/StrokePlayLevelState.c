@@ -194,7 +194,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
 /**
  * @note Address: 0x80093D60
  * @note Size: 0x690
- * @note Match: 81.34%
+ * @note Match: 81.34% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `update` - structurally the
  * CLOSEST match anywhere in the project to Champion mode's own real
@@ -556,7 +556,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 /**
  * @note Address: 0x800943F0
  * @note Size: 0x1CC
- * @note Match: 94.42%
+ * @note Match: 94.42% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `exit` - confirmed via
  * ground-truth disasm (build/GKREB2/asm/auto_01_800901FC_text.s,
@@ -722,7 +722,7 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 
 /**
  * @note Address: 0x800945BC
  * @note Size: 0x514
- * @note Match: 72.45%
+ * @note Match: 72.45% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `init` - a near-verbatim
  * sibling of game/LevelStateAttractMode.c's own MaybeInitLevelStateAttractMode

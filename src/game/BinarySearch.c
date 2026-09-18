@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x8011D228
  * @note Size: 0xA4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A generic, project-wide binary search: standard 1-based `lo`/`hi`
  * bounds (`lo=1, hi=count`), `mid=(lo+hi)/2`, element address computed

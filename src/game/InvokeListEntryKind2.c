@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x801089C8
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Transparent forwarding wrapper: `a` passes straight through
  * unchanged to fn_801087D0(a, 2, 0), which dispatches on a 0-3 "kind"

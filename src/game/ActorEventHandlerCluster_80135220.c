@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x80135220
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sets bit `stack[-1] & 7` of byte `stack[-1] >> 3` in
  * dest->bitFieldArray, storing the updated byte into dest->result.
@@ -31,7 +31,7 @@ void OpSetBitFlagInRecordArray1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80135250
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Tests bit `stack[-1] & 7` of byte `stack[-1] >> 3` in
  * record->bitFieldArray, storing the raw masked byte (0 or the tested
@@ -50,7 +50,7 @@ void OpTestBitFlagInRecordArray1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80135278
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Event-forwarder: same "dest+0x10" result-buffer convention as the
  * MaybeForwardValueToDestField0x10_N cluster, storing
@@ -64,7 +64,7 @@ void SetResultToSmallRandom(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x801352A8
  * @note Size: 0xEC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Lazily allocates/registers something on record->ownerPtr (owner):
  * if owner's own +0x4D8 field is 0, looks up a 4x-u16 entry at

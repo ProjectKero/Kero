@@ -29,7 +29,7 @@ extern u16 lbl_80167C78[12];
 /**
  * @note Address: 0x80029A40
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `dest` (K&R dead first param) is never read; instead re-derives its own
  * target pointer from `stack[-4]` (an argSlots-array value used as a raw
@@ -63,7 +63,7 @@ void OpSetVec3FieldViaIndirectPtr0x38(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80029A68
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `dest` (K&R dead first param) is never read. `stack[-2]` is a pointer
  * (NULL-checked, no-op if NULL); clears the bits set in `stack[-1]` from that
@@ -82,7 +82,7 @@ void OpClearBitFlagOnIndirectPtr1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80029A88
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `dest` (K&R dead first param) is never read. `stack[-2]` is a pointer
  * (NULL-checked, no-op if NULL); sets the bits in `stack[-1]` on that
@@ -101,7 +101,7 @@ void OpSetBitFlagOnIndirectPtr1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80029AA8
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `stack[-1]` is a pointer; if non-NULL, copies that pointer's own +0x10
  * field into dest->result (+0x10), otherwise writes 0.
@@ -120,7 +120,7 @@ void OpCopyIndirectFieldOrZero1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80029ACC
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 17 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). The
@@ -142,7 +142,7 @@ void OpGetRenderSlotHandle(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80029B00
  * @note Size: 0x54
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 141 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record->result =
@@ -161,7 +161,7 @@ void OpGetResolvedOffsetArrayElementPlusOne(ActorEventRecord *record, void *stac
 /**
  * @note Address: 0x80029B54
  * @note Size: 0x4C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 129 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record`/`stack`
@@ -182,7 +182,7 @@ void OpConfigurePadRepeatOrClear(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80029BA0
  * @note Size: 0x1CC
- * @note Match: 97.51%
+ * @note Match: 97.51% (fuzzy)
  *
  * Entry 128 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -236,7 +236,7 @@ void OpCopyArgsAndInvokeHandler(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80029D6C
  * @note Size: 0xF0
- * @note Match: 91.75%
+ * @note Match: 91.75% (fuzzy)
  *
  * Entry 130 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -299,7 +299,7 @@ void OpBuildCenteredResolvedArrayDisplayObject(ActorEventRecord *record, void *s
 /**
  * @note Address: 0x80029E5C
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Base = dest->ownerPtr (+0x28), element = base + stack[-1]*0x42C (the same
  * 0x42C stride ActorEventRecord/ AllocCounted1068ByteArray's elements use
@@ -340,7 +340,7 @@ void OpCheckOwnerArrayElementFieldZero(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80029E80
  * @note Size: 0x44
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reached only through g_actorEventOpcodeTable. Forwards
  * dest->ownerPtr plus 3 argSlots values to fn_80134C74, storing its
@@ -358,7 +358,7 @@ void OpForwardThreeValuesWithSelf(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80029EC4
  * @note Size: 0x50
- * @note Match: 93.75%
+ * @note Match: 93.75% (fuzzy)
  *
  * Entry 14 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -396,7 +396,7 @@ void OpGetMappedHeldButtonValue(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80029F14
  * @note Size: 0x50
- * @note Match: 93.75%
+ * @note Match: 93.75% (fuzzy)
  *
  * Entry 13 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -429,7 +429,7 @@ void OpGetMappedPressedButtonValue(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80029F64
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reached only through g_actorEventOpcodeTable, 0-arg (no `stack` use). If
  * dest->flags2 (record's own +0x16 field, see game/ActorEventRecord.h) has
@@ -448,7 +448,7 @@ void OpForwardClearActorFlag0xC0Field0x16(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80029F88
  * @note Size: 0x1C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of OpForwardClearActorFlag0xC0Field0x16 above
  * (retail-contiguous, immediately preceding it): unconditionally sets
@@ -463,7 +463,7 @@ void OpForwardSetActorFlag0x40Field0x16(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80029FA4
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Uses `dest` directly (not `stack`): if dest->ownerPtr's own +0x4D8 field is
  * non-NULL, calls the already-named AdvanceHistoryRing

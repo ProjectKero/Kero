@@ -8,7 +8,7 @@ extern const f32 kPresetField48Value128;
 /**
  * @note Address: 0x80088B04
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-identical duplicate of fn_80088680 (game/fn_80088680.c) - see
  * its own comment for the full field-shape writeup.
@@ -31,7 +31,7 @@ void fn_80088B04(void *a) {
 /**
  * @note Address: 0x80088B34
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-identical duplicate of fn_800886B0 (game/fn_80088680.c) - see
  * its own comment for the full field-shape writeup.

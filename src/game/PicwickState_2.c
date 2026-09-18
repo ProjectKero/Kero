@@ -9,7 +9,7 @@ extern s32 lbl_8029C0C0;
 /**
  * @note Address: 0x8005B45C
  * @note Size: 0x4C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Per-frame update for game state 4, a 3-tab FROGS/ITEMS/OPTIONS management
  * screen shown by the hub-world companion character "Basket-kun" (English

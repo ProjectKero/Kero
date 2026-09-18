@@ -54,7 +54,7 @@ BOOL _DBGReadStatus(u32 *p1) {
 /**
  * @note Address: 0x800FEF74
  * @note Size: 0xDC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real identity of DBGWrite confirmed: pikmin2's own static DBGWrite
  * (exact 0xDC-byte size match, same count-header computation via

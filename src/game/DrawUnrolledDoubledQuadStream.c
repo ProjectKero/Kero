@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800B935C
  * @note Size: 0x144
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Draws a GX_QUADS stream from packed 8-byte records (POS/NRM/CLR0/
  * TEX0, all GX_INDEX16), each field written twice per record. Despite

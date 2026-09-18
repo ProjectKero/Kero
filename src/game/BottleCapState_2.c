@@ -9,7 +9,7 @@ extern s32 lbl_8029C138;
 /**
  * @note Address: 0x8008AF50
  * @note Size: 0x4C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Per-frame update for game state 15 (bocap) - sibling of
  * ExitBottleCapState (game/BottleCapState.c). Same shape as

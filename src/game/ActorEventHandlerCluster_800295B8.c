@@ -45,7 +45,7 @@ typedef struct {
 /**
  * @note Address: 0x800295B8
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reached only through g_actorEventOpcodeTable. Forwards `stack[-1]`'s
  * own +0x17 byte into dest->result - the same field
@@ -63,7 +63,7 @@ void OpForwardActorField0x17(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x800295C8
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of OpForwardActorField0x17 above (retail-contiguous,
  * immediately following it): byte-identical shape, offset +0x16
@@ -80,7 +80,7 @@ void OpForwardActorField0x16(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x800295D8
  * @note Size: 0x88
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 318 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -110,7 +110,7 @@ void MaybeRotateAndNormalizeBaseVectorsAndSetFlag1(ActorEventRecord *record, voi
 /**
  * @note Address: 0x80029660
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Target not independently landed. If stack[-2] is non-zero, calls
  * fn_800B0A70(stack[-2], stack[-1], 0) - a conditional 3-arg call with a
@@ -126,7 +126,7 @@ void OpForwardConditionalCall1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80029694
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Target not independently landed. Same shape as OpForwardConditionalCall1
  * (game/ForwardConditionalCall1.c) - if stack[-2] is non-zero, calls
@@ -142,7 +142,7 @@ void OpForwardConditionalCall2(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x800296C8
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reached only through g_actorEventOpcodeTable. If `stack[-2]` (an
  * actor pointer) is non-NULL, reads its own +0x17 byte into
@@ -163,7 +163,7 @@ void OpSwapActorField0x17(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x800296E8
  * @note Size: 0x54
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 192 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
@@ -187,7 +187,7 @@ void OpApplyVec3AndFixedAxisToBaseFields1(ActorEventRecord *record, void *stack)
 /**
  * @note Address: 0x8002973C
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 443 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
@@ -208,7 +208,7 @@ void OpAndcActorExtraDataFlagBits(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80029760
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 442 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
@@ -230,7 +230,7 @@ void OpOrActorExtraDataFlagBits(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80029784
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A getter: reads `stack[-1]`'s own extra-data buffer (`+0x74`, same field
  * game/AllocExtraBuffer.c manages) and writes its first word into
@@ -255,7 +255,7 @@ void OpGetActorExtraDataField(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x800297AC
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of OpGetActorExtraDataField immediately above it in retail: same
  * shape, but reads the extra-data buffer's `+0xBC` field instead of its first
@@ -276,7 +276,7 @@ void OpGetActorExtraDataField2(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x800297D4
  * @note Size: 0x44
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `stack[-2]` is an "actor" pointer; NULL checks its own `+0x74` extra-data
  * pointer (same buffer game/AllocExtraBuffer.c manages, returns immediately
@@ -306,7 +306,7 @@ void OpSetActorExtraDataIntFieldWithSignFlag0xC0(ActorEventRecord *dest, void *s
 /**
  * @note Address: 0x80029818
  * @note Size: 0x50
- * @note Match: 90%
+ * @note Match: 90% (fuzzy)
  *
  * Entry 423 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -339,7 +339,7 @@ void OpSetActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *stack)
 /**
  * @note Address: 0x80029868
  * @note Size: 0x50
- * @note Match: 90%
+ * @note Match: 90% (fuzzy)
  *
  * Entry 188 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -368,7 +368,7 @@ void OpClearActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *stac
 /**
  * @note Address: 0x800298B8
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reached only through g_actorEventOpcodeTable. Forwards `stack[-1]`'s
  * own +0x8 s32 field directly into dest->result - notably reads the
@@ -386,7 +386,7 @@ void OpForwardExtraDataField0x8(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x800298C8
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -404,7 +404,7 @@ void OpForwardTwoValues3(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x800298F0
  * @note Size: 0x60
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `dest` is dead. `obj = ((void*)stack[-1])->unk0`. If `obj` is non-NULL and
  * `obj->unk16` (a byte) equals 2: fills `obj->unk20/24/28` with
@@ -444,7 +444,7 @@ void OpSetActorFieldsIfType2(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80029950
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reached only through g_actorEventOpcodeTable. Extracts a 10-bit
  * field (bits 6-15) out of `stack[-1]`'s own +0x1A u16 field into
@@ -459,7 +459,7 @@ void OpForwardActorField0x1ABits(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80029964
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `record` is dead. `base = stack[-2]`; if non-NULL, packs `stack[-1]` into
  * the top 10 bits of `base->unk1a` (a real bitfield - confirmed via the exact
@@ -485,7 +485,7 @@ void OpSetActorFieldBitsAndRegisterRenderSlotHandle(ActorEventRecord *record, vo
 /**
  * @note Address: 0x800299A4
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reads g_actorManager's own +0x48 field (unused by the callee - see
  * game/ReleasePoolNode.c) and forwards it plus 1 argSlots value to the
@@ -499,7 +499,7 @@ void OpForwardPoolFieldToReleaseNode(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x800299D0
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reached only through g_actorEventOpcodeTable. Forwards 3 argSlots
  * values directly to AllocActor (game/AllocActor.c), storing the new

@@ -7,7 +7,7 @@ extern u8 lbl_80263E18[0x88]; /* real backing storage: game/DolphinRuntimeState.
 /**
  * @note Address: 0x8007764C
  * @note Size: 0x30
- * @note Match: 96.25%
+ * @note Match: 96.25% (fuzzy)
  *
  * Confirmed via ground-truth disasm. Slot 1 of this cluster's own
  * paired-value timed-event log in lbl_80263E18 (s16 counter at +0x3E,
@@ -33,7 +33,7 @@ void fn_8007764C(s32 a, s32 b, f32 c) {
 /**
  * @note Address: 0x8007767C
  * @note Size: 0x30
- * @note Match: 81.58%
+ * @note Match: 81.58% (fuzzy)
  *
  * Confirmed via ground-truth disasm. Slot 0 of this cluster's own
  * paired-value timed-event log in lbl_80263E18 (s16 counter at +0x3C,

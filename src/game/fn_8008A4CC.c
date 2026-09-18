@@ -7,7 +7,7 @@ extern const f32 kPresetInitScale;
 /**
  * @note Address: 0x8008A4CC
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Preset-init: id=0xd (+0xa, u16), +0x34=0x1e (s32), +0x48=kFive,
  * +0x3c=kPresetInitTwo, +0x40=kPresetInitScale.

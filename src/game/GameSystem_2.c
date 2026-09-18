@@ -8,7 +8,7 @@ typedef struct { u32 a, b; } RawButtonPair;
 /**
  * @note Address: 0x8012EE24
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Calls PADInit() and zeroes the 0xD0-byte PadSlotTable.
  */
@@ -30,7 +30,7 @@ extern u32 g_connectedPadCount;
 /**
  * @note Address: 0x8012EF54
  * @note Size: 0x21C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * 99.3% (3 raw diffs, down from 7) - combines one frame's raw PADStatus
  * into the richer PadSlot state: synthesizes 8 extra "stick tilted past
@@ -134,7 +134,7 @@ void UpdatePadSlot(PADStatus *status, PadSlot *slot) {
 /**
  * @note Address: 0x8012EE58
  * @note Size: 0xFC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Refreshes all 4 controller slots (PADRead + PADClamp +
  * UpdatePadSlot) the first time it's called with port 0 in a given

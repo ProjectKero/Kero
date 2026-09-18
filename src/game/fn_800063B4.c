@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800063B4
  * @note Size: 0x44
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reads `g_levelData`'s own byte at +0x85f0. Returns 0 if it's exactly 0x1d,
  * 4 if it's exactly 0x1c, otherwise `(byte - 8) / 4` (signed division). Real

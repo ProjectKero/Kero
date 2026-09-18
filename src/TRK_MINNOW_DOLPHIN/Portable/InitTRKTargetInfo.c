@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800F5E70
  * @note Size: 0x60
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real TRKTargetCPUType: fills the 7-field DSCPUType struct (cpuMajor =
  * 0, cpuMinor = TRKTargetCPUMinorType(), bigEndian = gTRKBigEndian,

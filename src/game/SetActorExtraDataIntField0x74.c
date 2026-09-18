@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x80078C40
  * @note Size: 0xC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Stores a s32 into the actor's own extra-data buffer at +0x74 (a field
  * within that buffer, not the buffer pointer itself). Confirmed caller

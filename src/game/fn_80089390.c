@@ -6,7 +6,7 @@ extern const f32 kPresetField40Zero;
 /**
  * @note Address: 0x80089390
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Preset-init, same shape as game/fn_80088680.c: id=0xd (+0xc),
  * +0x34=0x12c, +0x48=kPresetField40Zero (reusing the same shared zero

@@ -31,7 +31,7 @@
 /**
  * @note Address: 0x80135B2C
  * @note Size: 0x48
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A handler of the separate, smaller 56-entry code<0x100 dispatch
  * table at 0x8025EDD8 (NOT g_actorEventOpcodeTable - see
@@ -51,7 +51,7 @@ void OpPushLocalRef(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135B74
  * @note Size: 0x50
- * @note Match: 98.00%
+ * @note Match: 98.00% (fuzzy)
  *
  * Byte-for-byte identical shape to OpPushImmediate32 in
  * game/ActorEventLowOpCluster_80135394.c: reads 2 inline 16-bit code
@@ -75,7 +75,7 @@ void OpPushImmediateWord(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135BC4
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reads one inline sign-extended 16-bit code word and pushes it
  * directly as a literal - the 1-word-immediate sibling of
@@ -93,7 +93,7 @@ void OpPushImmediate16(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135C04
  * @note Size: 0x3C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A real control-flow opcode. If argSlotIndex > 3 (i.e. there is at
  * least one call frame active below the initial 3-word "0x2a" seed
@@ -122,7 +122,7 @@ void OpJumpOrTerminate(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135C40
  * @note Size: 0x50
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A real "call" opcode: pushes `codeIndex + 3` (the return address -
  * this opcode's own codeIndex plus its 2 inline operand words plus 1,
@@ -150,7 +150,7 @@ void OpCall(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135C90
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Unconditional relative jump: reads one inline sign-extended 16-bit
  * offset and adds it directly to codeIndex (no push/pop).
@@ -164,7 +164,7 @@ void OpJumpRelative(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135CB0
  * @note Size: 0x50
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Conditional relative jump: pops the top argSlots value; if nonzero,
  * reads one inline sign-extended 16-bit offset and adds it to
@@ -190,7 +190,7 @@ void OpJumpRelativeIfNonZero(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135D00
  * @note Size: 0x50
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * The inverse-condition sibling of OpJumpRelativeIfNonZero above: jumps
  * when the popped value is ZERO instead of nonzero.
@@ -214,7 +214,7 @@ void OpJumpRelativeIfZero(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135D50
  * @note Size: 0x24
- * @note Match: 77.22%
+ * @note Match: 77.22% (fuzzy)
  *
  * Another unconditional relative jump, structurally close to
  * OpJumpRelative above but computing `codeIndex = codeIndex + offset
@@ -238,7 +238,7 @@ void OpJumpRelative2(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135D74
  * @note Size: 0x38
- * @note Match: 96.43%
+ * @note Match: 96.43% (fuzzy)
  *
  * Binary "not-equal" comparison: pops 2 argSlots values (`a` = one
  * below top, `b` = top), computes `a != b` via the branchless
@@ -263,7 +263,7 @@ void OpNotEqual(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135DAC
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Binary "equal" comparison: pops 2 argSlots values (`a` = one below
  * top, `b` = top), computes `a == b` via the branchless
@@ -283,7 +283,7 @@ void OpEqual(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135DE0
  * @note Size: 0x38
- * @note Match: 79.64%
+ * @note Match: 79.64% (fuzzy)
  *
  * Pops 2 argSlots values (`a` = one below top, `b` = top) and stores
  * the HIGH 32 bits of a 64-bit `(s64)b - (u32)a` in place of the new
@@ -308,7 +308,7 @@ void OpCompareWiden1(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135E18
  * @note Size: 0x3C
- * @note Match: 82.87%
+ * @note Match: 82.87% (fuzzy)
  *
  * Binary signed "less-than" comparison: pops 2 argSlots values (`a` =
  * one below top, `b` = top), computes `a < b` via the classic
@@ -333,7 +333,7 @@ void OpLessThan(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135E54
  * @note Size: 0x38
- * @note Match: 81.43%
+ * @note Match: 81.43% (fuzzy)
  *
  * Same 64-bit-widened-subtract shape as OpCompareWiden1 above, but
  * with `a`/`b`'s roles in which operand gets the full sign-extend
@@ -355,7 +355,7 @@ void OpCompareWiden2(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135E8C
  * @note Size: 0x3C
- * @note Match: 83.67%
+ * @note Match: 83.67% (fuzzy)
  *
  * Byte-for-byte identical trick to OpLessThan above but with `a`/`b`'s
  * roles in the `&` step swapped (`(a^b)&a` instead of `(a^b)&b`),
@@ -376,7 +376,7 @@ void OpGreaterThan(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135EC8
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Binary bitwise XOR: pops 2 argSlots values, XORs them, stores in
  * place of the new top - the plain (non-indirect-reference) sibling of
@@ -392,7 +392,7 @@ void OpXor(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135EF4
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Logical AND (short-circuit-shaped, not bitwise): pops 2 argSlots
  * values, pushes 1 if BOTH are nonzero, else 0.
@@ -412,7 +412,7 @@ void OpLogicalAnd(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135F34
  * @note Size: 0x40
- * @note Match: 97.81%
+ * @note Match: 97.81% (fuzzy)
  *
  * Logical OR (short-circuit-shaped, not bitwise): pops 2 argSlots
  * values, pushes 1 if EITHER is nonzero, else 0. NonMatching: 6 raw
@@ -437,7 +437,7 @@ void OpLogicalOr(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135F74
  * @note Size: 0x1C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Unary in-place opcode: sets bit 31 of the current top of argSlots.
  * argSlotIndex unchanged.
@@ -449,7 +449,7 @@ void OpSetHighBit(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135F90
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Unary "logical not" opcode: replaces the current top with 1 if it was
  * 0, else 0 (the classic `cntlzw(x) >> 5` idiom). argSlotIndex
@@ -464,7 +464,7 @@ void OpLogicalNot(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135FB0
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Binary bitwise AND: pops 2 argSlots values, ANDs them, stores in
  * place of the new top - the plain sibling of OpAndAssignIndirect.
@@ -479,7 +479,7 @@ void OpBitwiseAnd(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135FDC
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Binary bitwise OR: pops 2 argSlots values, ORs them, stores in place
  * of the new top - the plain sibling of OpOrAssignIndirect.
@@ -494,7 +494,7 @@ void OpBitwiseOr(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80136008
  * @note Size: 0x60
- * @note Match: 97.71%
+ * @note Match: 97.71% (fuzzy)
  *
  * Binary modulo: pops the divisor (top) then reads the dividend
  * (new top); if the divisor is 0, pushes INT_MAX (0x7FFFFFFF) as a
@@ -523,7 +523,7 @@ void OpModulo(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80136068
  * @note Size: 0x58
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Binary division, same div-by-zero-sentinel shape as OpModulo above
  * but pushing the plain quotient instead of the remainder.
@@ -545,7 +545,7 @@ void OpDivide(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x801360C0
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Binary subtract: pops 2 argSlots values, computes `new_top -
  * popped` (i.e. `below - top`), stores in place of the new top. No
@@ -568,7 +568,7 @@ void OpSubtract(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x801360F4
  * @note Size: 0x34
- * @note Match: 95.77%
+ * @note Match: 95.77% (fuzzy)
  *
  * Binary multiply, same reload-based instruction shape as OpSubtract
  * above. NonMatching: 7 raw bytes differ - despite identical C shape
@@ -589,7 +589,7 @@ void OpMultiply(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80136128
  * @note Size: 0x34
- * @note Match: 95.77%
+ * @note Match: 95.77% (fuzzy)
  *
  * A second, differently-scheduled real ADD implementation (compare
  * OpAdd in game/ActorEventLowOpCluster_80135768.c): same reload-based

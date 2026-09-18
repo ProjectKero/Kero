@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x8007D324
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Returns ctx->0x74's own +0x21 byte field, sign-extended.
  */

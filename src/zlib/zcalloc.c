@@ -15,7 +15,7 @@
  *
  * @note Address: 0x8013F0A0
  * @note Size: 0x50
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 
 #include "game/zlib.h"

@@ -9,7 +9,7 @@ extern s32 fn_801195C8(void *arg0, f32 *vecA, f32 *vecB, u8 arg3, s32 arg4);
 /**
  * @note Address: 0x800CD54C
  * @note Size: 0x68
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Copies 2 Vec3s into local stack buffers with their own Y component negated,
  * then forwards `arg0` unchanged (never touched anywhere in this function's

@@ -9,7 +9,7 @@ extern const f32 kMtxExpandOne;
 /**
  * @note Address: 0x80042700
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Calls fn_80086624 (game/ResetLevelExitGlobalsGroupA.c, resets 6 s32
  * globals) then fn_8004DB48 (game/ResetLevelExitGlobalsGroupB.c,
@@ -25,7 +25,7 @@ void fn_80042700(void) {
 /**
  * @note Address: 0x80042724
  * @note Size: 0x70
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Expands a 3x3 rotation matrix into a 4x4 homogeneous matrix: copies
  * src's 3x3 block into dst's upper-left 3x3, zeroes dst's last column

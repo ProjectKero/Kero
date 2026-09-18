@@ -21,7 +21,7 @@
 /**
  * @note Address: 0x8002A358
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Stores fn_80094AD0(stack[-1])'s return value into dest->result (same
  * "dest+0x10" result-buffer convention as game/GetActorExtraDataField.c).
@@ -36,7 +36,7 @@ void OpForwardValueToDestField0x10_20(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002A38C
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Stores fn_80094BD0()'s return value into dest->result (0-arg variant
  * of OpForwardValueToDestField0x10_20).
@@ -57,7 +57,7 @@ void OpForwardValueToDestField0x10_21(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x8002A3BC
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to fn_80094BD8 (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
@@ -70,7 +70,7 @@ void OpForwardActorInitValue5(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002A3E0
  * @note Size: 0xC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reached only through g_actorEventOpcodeTable, 0-arg (no `stack`
  * use). Forwards the global byte lbl_8029C156 into dest->result; it
@@ -86,7 +86,7 @@ void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x8002A3EC
  * @note Size: 0x284
- * @note Match: 96.66%
+ * @note Match: 96.66% (fuzzy)
  *
  * Entry 459 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via a raw
@@ -353,7 +353,7 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002A670
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reached only through g_actorEventOpcodeTable, 0-arg (no `stack`
  * use). Forwards StartNewGameSetup's return value into dest->result.
@@ -369,7 +369,7 @@ void OpForwardStartNewGameSetup(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x8002A6A0
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of OpForwardStartNewGameSetup above (retail-contiguous,
  * immediately preceding it): calls SeedNewGameRandomOrder first, then
@@ -384,7 +384,7 @@ void OpForwardStartNewGameSetupWithSeed(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x8002A6D4
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -402,7 +402,7 @@ void OpForwardTwoValues34(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002A6FC
  * @note Size: 0x1C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reached only through g_actorEventOpcodeTable, 0-arg (no `stack`
  * use). Forwards a boolean (g_currentSaveSlot's own +0xB6 bgmVolume

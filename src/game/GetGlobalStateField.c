@@ -20,7 +20,7 @@ extern M2C_UNK *lbl_80167B98[32];
 /**
  * @note Address: 0x80043D4C
  * @note Size: 0x1C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Returns lbl_8029C0A8's own +0x1C field if lbl_8029C0A8 is non-NULL, else
  * NULL. Sole caller is MaybeCheckObjectTrigger (game/ObjectTriggerCheck.c),
@@ -37,7 +37,7 @@ void *MaybeGetGlobalStateField(void) {
 /**
  * @note Address: 0x80043D68
  * @note Size: 0x14C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Auto-integrated by tools/m2c_sweep.py: byte-exact match confirmed by
  * objdiff against the retail DOL, but NOT yet graduated/narrowed - names,

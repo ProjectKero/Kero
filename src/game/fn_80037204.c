@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x80037204
  * @note Size: 0x3C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * If `a->0x74`'s own +0x33 byte is already set, returns 0 (no-op
  * guard). Otherwise sets it to 1, clears its own +0x34 byte, sets

@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x8002F1A0
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `owner` is a real argument at the call site but never read here; forwards
  * `stack`'s own field -4 to fn_80086384.
@@ -21,7 +21,7 @@ void OpForwardIntEvent5(ActorEventRecord *owner, void *stack) {
 /**
  * @note Address: 0x8002F1C4
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `owner` is a real argument at the call site but never read here; forwards
  * `stack`'s own field -4 to fn_8008645C.

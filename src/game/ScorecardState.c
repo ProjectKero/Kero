@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x80075F70
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Exit handler for game state 9 (scorecard). See
  * game/ScorecardStateInit.c (MaybeInitScorecardState) and

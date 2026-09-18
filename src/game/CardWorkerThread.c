@@ -16,7 +16,7 @@
 /**
  * @note Address: 0x800AE804
  * @note Size: 0xA0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Initializes g_cardWorkerState's 2 mutexes and its cond, then creates
  * and resumes the background card-job worker thread (g_cardWorkerThread,
@@ -36,7 +36,7 @@ s32 MaybeStartCardWorkerThread(u8 *stackBase, u32 stackSize, OSPriority priority
 /**
  * @note Address: 0x800AE8A4
  * @note Size: 0x3D0
- * @note Match: 82%
+ * @note Match: 82% (fuzzy)
  *
  * The card-job worker thread's own entry point (started by
  * MaybeStartCardWorkerThread above, running until opcode 9 -

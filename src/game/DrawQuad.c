@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x800A5300
  * @note Size: 0x150
- * @note Match: 82.9%
+ * @note Match: 82.9% (fuzzy)
  *
  * First-time decompile (m2c + hand-disasm, no confirmed real caller found
  * project-wide yet). DrawColoredQuad's own vertex shape (POS3s16 +
@@ -69,7 +69,7 @@ void DrawColoredQuadOffset(TexturedRect *rect, s16 depth, u32 color, s32 dx, s32
 /**
  * @note Address: 0x800A5450
  * @note Size: 0x114
- * @note Match: 97.2%
+ * @note Match: 97.2% (fuzzy)
  *
  * First-time decompile (m2c + hand-disasm, no confirmed real caller found
  * project-wide yet). DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16,
@@ -109,7 +109,7 @@ void DrawQuadOffsetXYU(TexturedRect *rect, s16 depth, s32 dx, s32 dy, s32 du) {
 /**
  * @note Address: 0x800A5564
  * @note Size: 0xFC
- * @note Match: 96.9%
+ * @note Match: 96.9% (fuzzy)
  *
  * DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16, no color), with
  * the whole rect's position shifted by (dx,dy) - u/v untouched. Real
@@ -148,7 +148,7 @@ void DrawQuadOffsetXY(TexturedRect *rect, s16 depth, s32 dx, s32 dy) {
 /**
  * @note Address: 0x800A5660
  * @note Size: 0xE4
- * @note Match: 96.6%
+ * @note Match: 96.6% (fuzzy)
  *
  * DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16, no color), with
  * only the rect's y0/y1 shifted by dy (a Y POSITION offset) - x/u/v
@@ -185,7 +185,7 @@ void DrawQuadOffsetY(TexturedRect *rect, s16 depth, s32 dy) {
 /**
  * @note Address: 0x800A5744
  * @note Size: 0xFC
- * @note Match: 96.9%
+ * @note Match: 96.9% (fuzzy)
  *
  * DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16, no color), with
  * x0/x1 shifted by dx AND u0/u1 independently shifted by du - y/v
@@ -222,7 +222,7 @@ void DrawQuadOffsetXU(TexturedRect *rect, s16 depth, s32 dx, s32 du) {
 /**
  * @note Address: 0x800A5840
  * @note Size: 0xE4
- * @note Match: 96.6%
+ * @note Match: 96.6% (fuzzy)
  *
  * DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16, no color), with
  * only x0/x1 shifted by dx - y/u/v untouched. Same stack-copy-then-mutate
@@ -271,7 +271,7 @@ void DrawQuadOffsetX(TexturedRect *rect, s16 depth, s32 dx) {
 /**
  * @note Address: 0x800A5924
  * @note Size: 0x124
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real signature: the color arrives as a single packed 0xRRGGBBAA u32,
  * not 4 separate u8 params (spilled to the stack and decomposed via a
@@ -310,7 +310,7 @@ void DrawColoredQuad(TexturedRect *rect, s16 depth, u32 color) {
 /**
  * @note Address: 0x800A5A48
  * @note Size: 0xD8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Same as DrawColoredQuad but with no color output - relies on the
  * caller's already-set channel/material color. The last vertex's

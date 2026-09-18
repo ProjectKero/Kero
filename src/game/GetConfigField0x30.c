@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800AF1C4
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Trivial getter for g_cardWorkerState's own `result` field (+0x30) -
  * the cached result of the last completed card-worker job (a raw

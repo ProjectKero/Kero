@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800A62EC
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Bounds-checked accessor into `a`'s own 0x60-byte-stride table (the
  * same table SetActorSpawnRecordFlagBit0x8000/AllocNextZeroedTableEntry take as their own first argument):

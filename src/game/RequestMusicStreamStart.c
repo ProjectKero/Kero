@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800CDA2C
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Requests a new music stream: stores `filename` into the music-stream
  * state's own +8 filename pointer, splits `flags`' own low 2 bits

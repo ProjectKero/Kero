@@ -61,7 +61,7 @@ static s32 Retry(s32 channel);
 /**
  * @note Address: 0x800E27DC
  * @note Size: 0x4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * No-op stub.
  */
@@ -71,7 +71,7 @@ void __CARDDefaultApiCallback(s32 channel, s32 result) {
 /**
  * @note Address: 0x800E27E0
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void __CARDSyncCallback(s32 channel, s32 result) {
     OSWakeupThread(&CARD(channel)->threadQueue);
@@ -80,7 +80,7 @@ void __CARDSyncCallback(s32 channel, s32 result) {
 /**
  * @note Address: 0x800E2814
  * @note Size: 0xD8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void __CARDExtHandler(s32 channel, OSContext *context) {
     CARDControl *card;
@@ -113,7 +113,7 @@ void __CARDExtHandler(s32 channel, OSContext *context) {
 /**
  * @note Address: 0x800E28EC
  * @note Size: 0x118
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void __CARDExiHandler(s32 channel, OSContext *context) {
     CARDControl *card;
@@ -160,7 +160,7 @@ fatal:
 /**
  * @note Address: 0x800E2A04
  * @note Size: 0xA8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void __CARDTxHandler(s32 channel, OSContext *context) {
     CARDControl *card;
@@ -180,7 +180,7 @@ void __CARDTxHandler(s32 channel, OSContext *context) {
 /**
  * @note Address: 0x800E2AAC
  * @note Size: 0x84
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * EXI unlock-transfer callback: fires the card's unlockCallback with
  * CARD_RESULT_UNLOCKED or CARD_RESULT_NOCARD depending on
@@ -201,7 +201,7 @@ void __CARDUnlockedHandler(s32 channel, OSContext *context) {
 /**
  * @note Address: 0x800E2B30
  * @note Size: 0xC0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 s32 __CARDEnableInterrupt(s32 channel, BOOL enable) {
     BOOL err;
@@ -222,7 +222,7 @@ s32 __CARDEnableInterrupt(s32 channel, BOOL enable) {
 /**
  * @note Address: 0x800E2BF0
  * @note Size: 0xF0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 s32 __CARDReadStatus(s32 channel, u8 *status) {
     BOOL err;
@@ -245,7 +245,7 @@ s32 __CARDReadStatus(s32 channel, u8 *status) {
 /**
  * @note Address: 0x800E2CE0
  * @note Size: 0xAC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 s32 __CARDClearStatus(s32 channel) {
     BOOL err;
@@ -267,7 +267,7 @@ s32 __CARDClearStatus(s32 channel) {
 /**
  * @note Address: 0x800E2D8C
  * @note Size: 0xA4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void TimeoutHandler(OSAlarm *alarm, OSContext *context) {
     s32 channel;
@@ -314,7 +314,7 @@ static void SetupTimeoutAlarm(CARDControl *card) {
 /**
  * @note Address: 0x800E2E30
  * @note Size: 0x22C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 static s32 Retry(s32 channel) {
     CARDControl *card;
@@ -357,7 +357,7 @@ static s32 Retry(s32 channel) {
 /**
  * @note Address: 0x800E305C
  * @note Size: 0x110
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void UnlockedCallback(s32 channel, s32 result) {
     CARDCallback callback;
@@ -400,7 +400,7 @@ void UnlockedCallback(s32 channel, s32 result) {
 /**
  * @note Address: 0x800E316C
  * @note Size: 0x1B4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 s32 __CARDStart(s32 channel, CARDCallback txCallback, CARDCallback exiCallback) {
     BOOL enabled;
@@ -443,7 +443,7 @@ s32 __CARDStart(s32 channel, CARDCallback txCallback, CARDCallback exiCallback) 
 /**
  * @note Address: 0x800E3320
  * @note Size: 0x134
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 s32 __CARDReadSegment(s32 channel, CARDCallback callback) {
     CARDControl *card;
@@ -480,7 +480,7 @@ s32 __CARDReadSegment(s32 channel, CARDCallback callback) {
 /**
  * @note Address: 0x800E3454
  * @note Size: 0x11C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 s32 __CARDWritePage(s32 channel, CARDCallback callback) {
     CARDControl *card;
@@ -516,7 +516,7 @@ s32 __CARDWritePage(s32 channel, CARDCallback callback) {
 /**
  * @note Address: 0x800E3570
  * @note Size: 0xE0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 s32 __CARDEraseSector(s32 channel, u32 addr, CARDCallback callback) {
     CARDControl *card;
@@ -551,7 +551,7 @@ s32 __CARDEraseSector(s32 channel, u32 addr, CARDCallback callback) {
 /**
  * @note Address: 0x800E3650
  * @note Size: 0xAC
- * @note Match: 97.33%
+ * @note Match: 97.33% (fuzzy)
  *
  * Real SDK function, confirmed via disasm cross-check against pikmin2's
  * real CARDInit (structurally identical call sequence) - see
@@ -642,7 +642,7 @@ void CARDInit(void) {
 /**
  * @note Address: 0x800E36FC
  * @note Size: 0x8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real Dolphin SDK function `__CARDGetFontEncode`, already prototyped
  * in include/dolphin/card.h - returns the real __CARDEncode cached by
@@ -683,7 +683,7 @@ u16 __CARDGetFontEncode(void) {
 /**
  * @note Address: 0x800E3704
  * @note Size: 0x38
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void __CARDSetDiskID(const DVDDiskID *diskID) {
     CARDControl *card = CARD(0);
@@ -695,7 +695,7 @@ void __CARDSetDiskID(const DVDDiskID *diskID) {
 /**
  * @note Address: 0x800E373C
  * @note Size: 0xB8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real Dolphin SDK function `__CARDGetControlBlock`, already prototyped in
  * include/dolphin/card.h - previously landed generically as
@@ -738,7 +738,7 @@ s32 __CARDGetControlBlock(s32 channel, CARDControl **card) {
 /**
  * @note Address: 0x800E37F4
  * @note Size: 0x64
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 s32 __CARDPutControlBlock(CARDControl *card, s32 result) {
     BOOL enabled;
@@ -756,7 +756,7 @@ s32 __CARDPutControlBlock(CARDControl *card, s32 result) {
 /**
  * @note Address: 0x800E3858
  * @note Size: 0x150
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 s32 CARDFreeBlocks(s32 channel, s32 *byteNotUsed, s32 *filesNotUsed) {
     CARDControl *card;
@@ -797,7 +797,7 @@ s32 CARDFreeBlocks(s32 channel, s32 *byteNotUsed, s32 *filesNotUsed) {
 /**
  * @note Address: 0x800E39A8
  * @note Size: 0x84
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real Dolphin SDK function `CARDGetSectorSize` (include/dolphin/card.h's
  * own CARDControl.sectorSize field comment already names this as one of
@@ -835,7 +835,7 @@ static inline s32 CARDGetResultCode(s32 channel) {
 /**
  * @note Address: 0x800E3A2C
  * @note Size: 0x98
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 s32 __CARDSync(s32 channel) {
     CARDControl *card;
@@ -856,7 +856,7 @@ s32 __CARDSync(s32 channel) {
 /**
  * @note Address: 0x800E3AC4
  * @note Size: 0x50
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real Dolphin SDK `OnReset` (registered by CARDInit's own
  * OSRegisterResetFunction call above - confirmed via the real

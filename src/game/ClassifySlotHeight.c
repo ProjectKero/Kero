@@ -8,7 +8,7 @@ extern const f32 kSlotHeightThreshold;
 /**
  * @note Address: 0x800785E4
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `ctx` is a real `Actor *`, not an unconfirmed "slot" pointer as an earlier
  * pass here guessed: its sole caller (game/
@@ -33,7 +33,7 @@ s32 MaybeClassifySlotHeight(Actor *ctx) {
 /**
  * @note Address: 0x8007860C
  * @note Size: 0xC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reads a s32 from the actor's own extra-data buffer at +0x28.
  * Confirmed caller is OpForwardValueToDestField0x10_4
@@ -48,7 +48,7 @@ s32 MaybeGetActorExtraDataIntField0x28(Actor *actor) {
 /**
  * @note Address: 0x80078618
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of MaybeGetActorExtraDataIntField0x28 above
  * (retail-contiguous, immediately following it): stores 2 values into

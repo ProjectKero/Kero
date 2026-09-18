@@ -7,7 +7,7 @@ extern f32 kGravity; /* 9.81 - real-world gravitational acceleration (m/s^2), co
 /**
  * @note Address: 0x80041998
  * @note Size: 0x7C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * The classic projectile range formula `R = v^2 * sin(2*theta) / g`
  * (here expressed as `2*v^2*sin(-theta)*cos(-theta) / (g*divisor)`,

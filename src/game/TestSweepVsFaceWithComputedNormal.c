@@ -34,7 +34,7 @@ static f32 PsAbs(register f32 x) {
 /**
  * @note Address: 0x800B2AEC
  * @note Size: 0x2CC
- * @note Match: 72.07%
+ * @note Match: 72.07% (fuzzy)
  *
  * Part of the same previously-unclaimed 33-function cluster. Called by
  * game/TestSweepVsSkinnedMeshEntry.c as `TestSweepVsFaceWithComputedNormal(a, cur, arrBase)` per sub-record.

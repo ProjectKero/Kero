@@ -8,7 +8,7 @@ extern u8 lbl_80263DC8[0x24]; /* real backing storage - see game/AppendSquaredVa
 /**
  * @note Address: 0x8007487C
  * @note Size: 0x44
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Zeroes the first 0x28 bytes of both lbl_80263DEC (0x2C real bytes)
  * and lbl_80263DC8 (0x24 real bytes) - a reset for the shared "append

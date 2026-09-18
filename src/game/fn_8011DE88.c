@@ -12,7 +12,7 @@ extern s32 fn_80118284(void *record, void *param);
 /**
  * @note Address: 0x8011DE88
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A thin wrapper forwarding to fn_80118284, resolving `channelIdx` into its
  * own record address in the shared 0xBC-stride lbl_8028CDC0 "channel" array

@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x801404E0
  * @note Size: 0x4C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Single-point (non-looping) version of game/TransformPoints.c's per-point
  * math: transforms one packed vec3 point (`pt`) by the 4x3 part of `mtx`

@@ -7,7 +7,7 @@ extern u8 *lbl_8029C17C; /* base of the 0xC-byte-stride array, see game/GetIndir
 /**
  * @note Address: 0x800B9AAC
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * The "kick a resource load if not yet loaded" half of the
  * fn_800B9AEC(slot)/fn_800B9AAC(slot) pair already referenced by

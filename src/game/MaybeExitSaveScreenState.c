@@ -32,7 +32,7 @@ extern void fn_800BEF70(void *arg);
 /**
  * @note Address: 0x8009F5CC
  * @note Size: 0x9C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * GAME_STATE_SAVE_SCREEN (10)'s real exit handler: mutes the ambient
  * sound channel; conditionally releases the state's own +0x10 field

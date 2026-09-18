@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8005426C
  * @note Size: 0xF0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Same ctx+0x74 nested render-slot pattern as MaybeConfigureRenderSlot
  * (game/RenderSlotFlags.c) - see include/game/RenderSlot.h. Calls

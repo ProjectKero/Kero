@@ -42,7 +42,7 @@ static DSError serpoll_AppendBuffer1_ui8(MessageBuffer *buffer, u8 data) {
 /**
  * @note Address: 0x800F1A6C
  * @note Size: 0x2B8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 s32 TRKTestForPacket(void) {
     s32 result;

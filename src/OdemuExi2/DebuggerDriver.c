@@ -103,7 +103,7 @@ static BOOL DBGWriteMailbox(u32 p1) {
 /**
  * @note Address: 0x800FE9F8
  * @note Size: 0x260
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * NonMatching - real logic 100%, confirmed byte-by-byte against pikmin2's
  * real DBWrite (same Dolphin SDK build, see kero_pikmin2_sdk_match memory)

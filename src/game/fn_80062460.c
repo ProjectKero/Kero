@@ -13,7 +13,7 @@ extern f32 lbl_8029C0C8; /* see game/OSInternalStateGap1a.c (declared u8[0x8] th
 /**
  * @note Address: 0x80062460
  * @note Size: 0x80
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Called once per frame from `UpdateLevelState` with no arguments.
  * Builds a Z-axis (XY-plane) rotation submatrix into `lbl_80263D50`

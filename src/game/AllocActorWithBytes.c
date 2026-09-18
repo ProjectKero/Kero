@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x80042A88
  * @note Size: 0x60
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Allocates an actor of type 8 with the given initData and param2=-1,
  * then - on success - writes `a`/`b` into its own +0x74 sub-struct's
@@ -27,7 +27,7 @@ u32 AllocActorWithBytes(s32 initData, s8 a, s8 b) {
 /**
  * @note Address: 0x80042AE8
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Returns -1 or 1 based on MTRandomSmall's low bit - a random sign.
  */

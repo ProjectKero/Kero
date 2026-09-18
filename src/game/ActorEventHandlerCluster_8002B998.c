@@ -31,7 +31,7 @@
 /**
  * @note Address: 0x8002B998
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to MaybeDecrementActorCounterByte0x1D_4 (game/ActorCounterByte0x1D_4.c, formerly fn_8004E15C) (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
@@ -44,7 +44,7 @@ void OpForwardActorInitValue17(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002B9BC
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to MaybeIncrementActorCounterByte0x1D_4 (game/ActorCounterByte0x1D_4.c, formerly fn_8004E170) (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
@@ -57,7 +57,7 @@ void OpForwardActorInitValue18(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002B9E0
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Event-forwarder: forwards 3 argSlots values into fn_8004E184, storing
  * its return in dest->result. Reached only through
@@ -71,7 +71,7 @@ void OpForwardThreeValuesResult1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002BA20
  * @note Size: 0x54
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Event-forwarder: same shape as game/ActorEventHandlerCluster_8002B998.c
  * (resolves an argSlot-encoded relative offset against dest->ownerPtr
@@ -87,7 +87,7 @@ void OpForwardResolvedOffsetCall5(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002BA74
  * @note Size: 0x58
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Event-forwarder: same shape as game/ActorEventHandlerCluster_8002B998.c
  * (resolves an argSlot-encoded relative offset against dest->ownerPtr
@@ -103,7 +103,7 @@ void OpForwardResolvedOffsetCall4(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002BACC
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to MaybeDecrementActorCounterByte0x1E_1 (game/ActorCounterByte0x1E_1.c, formerly fn_80043884) (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
@@ -116,7 +116,7 @@ void OpForwardActorInitValue19(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002BAF0
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to MaybeIncrementActorCounterByte0x1E_1 (game/ActorCounterByte0x1E_1.c, formerly fn_80043898) (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
@@ -129,7 +129,7 @@ void OpForwardActorInitValue20(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002BB14
  * @note Size: 0x58
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Event-forwarder: unpacks 3 int argSlots plus, for the remaining 3
  * argSlots (each treated as a pointer), each one's own +0x14 u16
@@ -147,7 +147,7 @@ void OpForwardSpawnParamsWithChannels(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002BB6C
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to game/SetActorSubStateAnglesAt0x44.c (same shape as
  * game/ForwardIntThreeFloats1.c).
@@ -160,7 +160,7 @@ void OpForwardIntThreeFloats2(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002BB9C
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards 3 argSlots values (1 pointer, 2 float) directly to the
  * already-named SetProjectileVelocity (game/SetProjectileVelocity.c), no
@@ -174,7 +174,7 @@ void OpForwardIntTwoFloats2(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002BBC8
  * @note Size: 0x38
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Event-forwarder: unpacks 1 int argSlot and 1 float argSlot into
  * fn_80041B44, storing its return in dest->result. Reached only through
@@ -188,7 +188,7 @@ void OpForwardSoundParams6(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002BC00
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to MaybeDecrementActorCounterByte0x1D_2 (game/ActorCounterByte0x1D_2.c, formerly fn_80042558) (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
@@ -201,7 +201,7 @@ void OpForwardActorInitValue21(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002BC24
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards to MaybeIncrementActorCounterByte0x1D_2 (game/ActorCounterByte0x1D_2.c, formerly fn_8004256C) (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
@@ -214,7 +214,7 @@ void OpForwardActorInitValue22(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002BC48
  * @note Size: 0x58
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Event-forwarder: resolves an argSlot-encoded relative offset against
  * dest->ownerPtr via ResolveRelOffsetEntry, adds 4, and forwards it

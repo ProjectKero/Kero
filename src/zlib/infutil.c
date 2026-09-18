@@ -51,7 +51,7 @@ uInt inflate_mask[17] = {
 /**
  * @note Address: 0x8013EC98
  * @note Size: 0x180
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * NEWLY LANDED - real zlib 1.1.3 inflate_flush, copies as much as
  * possible from the sliding window to the caller's output buffer. Real

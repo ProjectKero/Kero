@@ -124,7 +124,7 @@ void UpdateVsWizardCursorWidgetPos(void *wizard) {
 /**
  * @note Address: 0x8008150C
  * @note Size: 0xE8
- * @note Match: 95.69%
+ * @note Match: 95.69% (fuzzy)
  *
  * GAME_STATE_VS_SETUP (13)'s real exit handler - see game/GameStates.c's
  * own dispatch table.
@@ -230,7 +230,7 @@ void MaybeExitVsSetupState(void) {
 /**
  * @note Address: 0x800815F4
  * @note Size: 0x754
- * @note Match: 90.12%
+ * @note Match: 90.12% (fuzzy)
  *
  * Real init for GAME_STATE_VS_SETUP (state 13, "VS SETTINGS") - allocates
  * the 0x9170-byte wizard record read/written throughout

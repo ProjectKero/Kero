@@ -14,7 +14,7 @@ extern u8 lbl_8028BDF0[0x80]; /* real backing storage: game/
 /**
  * @note Address: 0x801134A4
  * @note Size: 0x144
- * @note Match: 86.4%
+ * @note Match: 86.4% (fuzzy)
  *
  * Resets both claim tables (game/SlotResourceClaimCluster_80113368.c's
  * own doc comment) to their "unclaimed" 0xFF sentinel - one-time init,

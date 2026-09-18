@@ -27,7 +27,7 @@
 /**
  * @note Address: 0x800463D4
  * @note Size: 0x114
- * @note Match: 84.99%
+ * @note Match: 84.99% (fuzzy)
  *
  * GAME_STATE_COURSE_SELECT (3)'s substep-1 handler (lbl_8016850C[3+1]) -
  * was fn_800463D4. One-time phase-entry setup opens a 4-line hint/message

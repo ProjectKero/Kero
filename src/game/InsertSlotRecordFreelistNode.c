@@ -14,7 +14,7 @@ extern s32 lbl_8029C668;   /* monotonic serial-number counter, sentinel value 0x
 /**
  * @note Address: 0x80112098
  * @note Size: 0x104
- * @note Match: 82%
+ * @note Match: 82% (fuzzy)
  *
  * Allocates one node from the `lbl_8029C660` freelist (or fails,
  * returning -1 if it's empty) and inserts it into the `lbl_8029C664`

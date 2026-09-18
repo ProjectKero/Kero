@@ -8,7 +8,7 @@ extern void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *));
 /**
  * @note Address: 0x800CCF94
  * @note Size: 0x70
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Called once from game/MainLoop.c, at boot. Registers GameHeapAlloc/
  * GameHeapFree as the heap-allocator callbacks for InitSoundBankState

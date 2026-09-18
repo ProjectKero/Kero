@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x80121054
  * @note Size: 0x54
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * The opcode 0xDD handler driven by game/fn_801202C4.c's
  * MaybeParseSoundCommandStream. Sets a flag, skips 2 unexamined stream

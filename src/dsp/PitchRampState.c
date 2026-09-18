@@ -143,7 +143,7 @@ s32 MaybeAdvanceRampPhase(RampState *r) {
 /**
  * @note Address: 0x801139CC
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forces a ramp's stage back to 0 (leaving its mode untouched) and
  * immediately tries to advance it, returning MaybeAdvanceRampPhase's

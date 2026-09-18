@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8006279C
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Returns whether the actor's own extra-data buffer +0x1E byte counter
  * (the same field game/ActorCounterByte0x1E_1.c/_2.c decrement/increment,
@@ -19,7 +19,7 @@ BOOL IsActorCounterByte0x1EZero(Actor *actor) {
 /**
  * @note Address: 0x800627B0
  * @note Size: 0xC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Stores a s16 into the actor's own extra-data buffer at +0x1C. Reached
  * only through g_actorEventOpcodeTable via
@@ -33,7 +33,7 @@ void MaybeSetActorExtraDataShortField0x1C(Actor *actor, s32 value) {
 /**
  * @note Address: 0x800627BC
  * @note Size: 0x48
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reached through game/ActorEventHandlerCluster_8002DC24.c's OpForwardIntEvent3. If a
  * 2-bit sub-field of the actor's own extra-data +0x1F byte (the same

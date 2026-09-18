@@ -5,7 +5,7 @@ extern const f32 kSoundSourceTimerZero;
 /**
  * @note Address: 0x8008AE90
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Named the pooled float constant (kSoundSourceTimerZero) instead of a bare
  * 0.0f literal, closing the old anonymous-vs-named relocation gap. Sets a

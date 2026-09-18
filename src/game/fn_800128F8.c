@@ -23,7 +23,7 @@ extern void fn_8004F678(void);
 /**
  * @note Address: 0x800128F8
  * @note Size: 0x2DC
- * @note Match: 47.87%
+ * @note Match: 47.87% (fuzzy)
  *
  * One of the ground/ledge-probe cluster's shared "abandon current
  * movement, dispatch a fallback state-transition event" helpers - called

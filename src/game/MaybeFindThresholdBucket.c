@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x8012B5C0
  * @note Size: 0x44
- * @note Match: 27.35%
+ * @note Match: 27.35% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. No landed
  * caller found project-wide yet - real name/role/struct unconfirmed.

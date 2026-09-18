@@ -46,7 +46,7 @@ void __GXSetDirtyState(void) {
 /**
  * @note Address: 0x800EC38C
  * @note Size: 0xD0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Direct port of pikmin2's real GXGeometry.c GXBegin, true 100%. Prepended
  * here since contiguous with __GXSendFlushPrim below. Previously a
@@ -106,7 +106,7 @@ void GXBegin(GXPrimitive type, GXVtxFmt fmt, u16 vertNum) {
 /**
  * @note Address: 0x800EC45C
  * @note Size: 0x88
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Direct port of pikmin2's real GXGeometry.c __GXSendFlushPrim. Contiguous
  * with GXBegin above. Real logic 100% correct - remaining gap is a pure
@@ -134,7 +134,7 @@ void __GXSendFlushPrim(void) {
 /**
  * @note Address: 0x800EC4E4
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Direct port of pikmin2's real GXGeometry.c GXSetLineWidth. Prepended
  * here since contiguous with GXSetPointSize below.
@@ -151,7 +151,7 @@ void GXSetLineWidth(u8 width, GXTexOffset offsets) {
 /**
  * @note Address: 0x800EC524
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Direct port of pikmin2's real GXGeometry.c GXSetPointSize. Contiguous
  * with GXSetLineWidth above.
@@ -168,7 +168,7 @@ void GXSetPointSize(u8 size, GXTexOffset offsets) {
 /**
  * @note Address: 0x800EC564
  * @note Size: 0x48
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Direct port of pikmin2's real GXGeometry.c GXEnableTexOffsets.
  * Contiguous with GXSetPointSize above.
@@ -185,7 +185,7 @@ void GXEnableTexOffsets(GXTexCoordID coord, GXBool line, GXBool point) {
 /**
  * @note Address: 0x800EC5AC
  * @note Size: 0x44
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Direct port of pikmin2's real GXGeometry.c GXSetCullMode (front/back
  * swapped, matching pikmin2's own real body exactly). Prepended here since
@@ -208,7 +208,7 @@ void GXSetCullMode(GXCullMode mode) {
 /**
  * @note Address: 0x800EC5F0
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Direct port of pikmin2's real GXGeometry.c GXSetCoPlanar. Contiguous
  * with GXSetCullMode above.

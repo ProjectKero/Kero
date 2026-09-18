@@ -21,7 +21,7 @@ extern f32 lbl_8029CAF8; /* 0.75f */
 /**
  * @note Address: 0x8001267C
  * @note Size: 0x27C
- * @note Match: 88.75%
+ * @note Match: 88.75% (fuzzy)
  *
  * Ground/ledge-probe search helper - see include/game/fn_8001267C.h's own
  * comment for the real signature derivation. `obj->0x110` owns the same

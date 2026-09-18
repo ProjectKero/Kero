@@ -76,7 +76,7 @@ struct inflate_codes_state {
 /**
  * @note Address: 0x8013D198
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real zlib 1.1.3 inflate_codes_free. Frees the codes sub-state `c`.
  */
@@ -92,7 +92,7 @@ z_streamp z;
 /**
  * @note Address: 0x8013D1CC
  * @note Size: 0x934
- * @note Match: 100.00%
+ * @note Match: 100.00% (fuzzy)
  *
  * NEWLY LANDED 2026-09-04 (was fn_8013D1CC, never previously decompiled).
  * Real zlib 1.1.3 inflate_codes - the literal/length/distance Huffman
@@ -280,7 +280,7 @@ int r;
 /**
  * @note Address: 0x8013DB00
  * @note Size: 0x84
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real zlib 1.1.3 inflate_codes_new. Allocates and initializes a codes
  * sub-state (mode START, the given literal/distance tree bit-counts and

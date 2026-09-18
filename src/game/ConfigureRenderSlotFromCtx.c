@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x80028AC0
  * @note Size: 0x64
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real signature takes 2 params - the first is genuinely dead (retail never
  * touches r3, only reads r4), the classic K&R shape seen elsewhere in this

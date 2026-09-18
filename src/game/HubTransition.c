@@ -184,7 +184,7 @@
 /**
  * @note Address: 0x80022DB0
  * @note Size: 0x8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Phase 9 of g_hubTransitionHandlers: an always-idle placeholder ("stay in
  * place", never used as an entry phase by anything found so far).
@@ -196,7 +196,7 @@ s32 MaybeHubTransitionIdle(void) {
 /**
  * @note Address: 0x80022DB8
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Phase 6 of g_hubTransitionHandlers: runs exactly once on a genuine first
  * boot (`g_prevGameStateIndex == -1`, via `MaybeHubTransitionEntry`'s

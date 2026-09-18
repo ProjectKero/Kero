@@ -7,7 +7,7 @@ extern u8 lbl_802641D8[0xA8];
 /**
  * @note Address: 0x80087910
  * @note Size: 0x58
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A 2-case switch on `lbl_802641D8`'s own +0x2 mode byte (`u8`, not
  * `s8`), binding a texture via BindTextTexture from either its own

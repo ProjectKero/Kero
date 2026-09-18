@@ -17,7 +17,7 @@
 /**
  * @note Address: 0x80135768
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A handler of the separate, smaller 56-entry code<0x100 dispatch
  * table at 0x8025EDD8 (NOT g_actorEventOpcodeTable - see
@@ -38,7 +38,7 @@ void OpAdd(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135794
  * @note Size: 0x60
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A "compound-assign through reference" stack-VM opcode: pops 2 argSlots
  * values - `target` (one below top) and `rhs` (top). `target` is itself a
@@ -63,7 +63,7 @@ void OpXorAssignIndirect(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x801357F4
  * @note Size: 0x60
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-for-byte identical shape to OpXorAssignIndirect above, but `or`
  * instead of `xor`.
@@ -83,7 +83,7 @@ void OpOrAssignIndirect(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135854
  * @note Size: 0x60
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-for-byte identical shape to OpXorAssignIndirect above, but `and`
  * instead of `xor`.
@@ -103,7 +103,7 @@ void OpAndAssignIndirect(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x801358B4
  * @note Size: 0x60
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-for-byte identical shape to OpXorAssignIndirect above, but
  * subtracts `rhs` from the referenced target (`*target -= rhs`) instead
@@ -124,7 +124,7 @@ void OpSubAssignIndirect(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135914
  * @note Size: 0x60
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Byte-for-byte identical shape to OpXorAssignIndirect above, but adds
  * `rhs` into the referenced target (`*target += rhs`).
@@ -144,7 +144,7 @@ void OpAddAssignIndirect(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135974
  * @note Size: 0x50
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * The plain-assignment sibling of the *AssignIndirect opcodes above:
  * stores `rhs` (top) directly into whatever `target` (one below top)
@@ -166,7 +166,7 @@ void OpStoreTopToIndirect(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x801359C4
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Unary "dereference" stack-VM opcode: replaces the current top of
  * argSlots (a reference - same local-vs-global split as the other
@@ -189,7 +189,7 @@ void OpDereferenceTop(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135A04
  * @note Size: 0x50
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * The reversed-operand-order sibling of OpStoreTopToIndirect: TOP is
  * the reference this time (not one-below), and the value stored
@@ -211,7 +211,7 @@ void OpStoreBelowToIndirect(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135A54
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * "Restore frame" stack-VM opcode, the counterpart to OpEnterFrame
  * below: resets argSlotIndex to the saved frame-base value in
@@ -232,7 +232,7 @@ void OpRestoreFrame(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135A7C
  * @note Size: 0x4C
- * @note Match: 98.95%
+ * @note Match: 98.95% (fuzzy)
  *
  * "Enter frame" stack-VM opcode, the counterpart to OpRestoreFrame
  * above: pushes the CURRENT field0xC (the caller's frame base) onto
@@ -268,7 +268,7 @@ void OpEnterFrame(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135AC8
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Swaps the top 2 argSlots values in place (argSlots[argSlotIndex] <->
  * argSlots[argSlotIndex-1]). argSlotIndex unchanged.
@@ -284,7 +284,7 @@ void OpSwapTop2(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135AF4
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reads one inline 16-bit operand from the code stream and subtracts
  * it from argSlotIndex directly - deallocating that many argSlots

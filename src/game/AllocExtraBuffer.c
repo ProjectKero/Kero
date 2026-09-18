@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8012A2EC
  * @note Size: 0x8C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Generic "(re)allocate ctx's extra data buffer" helper: frees any
  * existing buffer at ctx+0x74 first (unless ctx+0x10's top bit

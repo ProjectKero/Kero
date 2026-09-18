@@ -19,7 +19,7 @@ extern u32 g_frameStartRetraceCount;
 /**
  * @note Address: 0x800AE5B4
  * @note Size: 0x12C
- * @note Match: 97.35%
+ * @note Match: 97.35% (fuzzy)
  *
  * Real logic near-identical to PollForResetOrDiscError's own disc-error-
  * message drawing block (same -1 sentinel reload, same DVD_STATE_* ->

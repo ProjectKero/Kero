@@ -12,7 +12,7 @@ extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
 /**
  * @note Address: 0x800C4CA4
  * @note Size: 0x1A4
- * @note Match: 72.9%
+ * @note Match: 72.9% (fuzzy)
  *
  * GAME_STATE_VS_ARENA (20)'s real exit handler - see game/GameStates.c's
  * own dispatch table. If the VsArenaSetupState's own +0x42 byte is

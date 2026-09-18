@@ -31,7 +31,7 @@ typedef struct {
 /**
  * @note Address: 0x80039F0C
  * @note Size: 0x16F0
- * @note Match: 76.92%
+ * @note Match: 76.92% (fuzzy)
  *
  * Allocates a type-3 actor (AllocActor) whose "kind" is `arg0`'s own
  * +0x14 u16 field, looked up against g_actorManager's shared +0x4C

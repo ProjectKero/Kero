@@ -14,7 +14,7 @@ extern FontAtlasContext *g_activeFontAtlas;
 /**
  * @note Address: 0x800BBF04
  * @note Size: 0x208
- * @note Match: 64.36%
+ * @note Match: 64.36% (fuzzy)
  *
  * A real, explicit-atlas sibling of game/Message.c's own
  * MaybeDrawGlyphQuads (not static - also called cross-TU from game/
@@ -92,7 +92,7 @@ void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s3
 /**
  * @note Address: 0x800BBE74
  * @note Size: 0x90
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A float-coordinate sibling of DrawTextLine (game/Message.c): lays
  * out `text` via LayoutText, then delegates the actual glyph emission

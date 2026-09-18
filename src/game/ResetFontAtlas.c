@@ -12,7 +12,7 @@ extern void *fn_8012D560(void *messageTexCacheBase, void *texSetupCtx); /* still
 /**
  * @note Address: 0x80137C70
  * @note Size: 0x10C
- * @note Match: 71.67%
+ * @note Match: 71.67% (fuzzy)
  *
  * Registers one font atlas's glyph texture into the message texture cache
  * and recomputes its 3 UV-scale fields (atlasCellWidth/unk2A/

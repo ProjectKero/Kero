@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x8002B5E8
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Transparent void(void) forwarder to ForwardToFn800CD028
  * (game/ActorInitValueSecondHopTargets.c).

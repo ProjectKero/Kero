@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x80074144
  * @note Size: 0x20
- * @note Match: 79.38%
+ * @note Match: 79.38% (fuzzy)
  *
  * Appends `b` into a real 256-entry s32 ring buffer at `a`'s own `+0x74`
  * substruct's `+0x230` (indexed by a free-running byte counter at that

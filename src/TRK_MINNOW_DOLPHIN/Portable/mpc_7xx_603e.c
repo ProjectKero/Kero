@@ -267,7 +267,7 @@ loc_0xF4:
 /**
  * @note Address: 0x800F6EB0
  * @note Size: 0x8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Always returns the constant 0x54 (CPU-family/platform ID), stored by
  * TRKTargetCPUType into DSCPUType.cpuMinor.

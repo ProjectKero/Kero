@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x8007A49C
  * @note Size: 0x28
- * @note Match: 88%
+ * @note Match: 88% (fuzzy)
  *
  * Same shape/gap as MaybeSendQueueMessage (game/SendQueueMessage.c, see
  * its own comment for the accepted instruction-scheduling gap): retail

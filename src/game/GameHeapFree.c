@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x80128134
  * @note Size: 0xF8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real name: GameHeapFree, though real retail source calls it Z_Free
  * (per the embedded corruption string "Z_Free: freed a pointer (%08X)

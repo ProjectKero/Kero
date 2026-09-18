@@ -27,7 +27,7 @@ static u32 ShopHighlightGlowColor(u8 raw) {
 /**
  * @note Address: 0x80065680
  * @note Size: 0xC9C
- * @note Match: 88.89%
+ * @note Match: 88.89% (fuzzy)
  *
  * The Shop screen's (game state 5) second per-frame draw helper - called
  * from MaybeUpdateShopState (game/ShopStateUpdate.c) as `fn_80065680(ctx)`

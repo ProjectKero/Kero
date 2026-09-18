@@ -8,7 +8,7 @@ extern ConfigState lbl_80263D90;
 /**
  * @note Address: 0x80066EA8
  * @note Size: 0x68
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * First arg (`a`) is dead. Resets the shared `lbl_80263D90`
  * config-state blob to `{ active=1, threshold=0, baseline=b, flags=0,

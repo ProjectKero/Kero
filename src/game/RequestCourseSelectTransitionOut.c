@@ -9,7 +9,7 @@ extern void *lbl_8029C0A8; /* the real CourseSelectState blob pointer, see game/
 /**
  * @note Address: 0x80045D9C
  * @note Size: 0x7C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * The real external trigger for CourseSelectState entering its own
  * onboarding/hint flow - CourseSelectState's own `pendingTransitionKind`

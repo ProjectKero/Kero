@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800063F8
  * @note Size: 0x1C
- * @note Match: 80.71%
+ * @note Match: 80.71% (fuzzy)
  *
  * NonMatching: real logic 100% correct (confirmed via ground-truth
  * disasm) - unusually, retail itself uses indexed `stbx` here (keeping

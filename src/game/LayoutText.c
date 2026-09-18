@@ -9,7 +9,7 @@ extern FontAtlasContext *g_activeFontAtlas;
 /**
  * @note Address: 0x80137938
  * @note Size: 0x118
- * @note Match: 97.71%
+ * @note Match: 97.71% (fuzzy)
  *
  * The message-box text pipeline's own glyph-layout pass (as opposed to
  * game/LayoutTextLine.c's LayoutTextLine, which handles a plain

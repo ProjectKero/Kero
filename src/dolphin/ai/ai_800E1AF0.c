@@ -42,7 +42,7 @@ extern s32 (*lbl_8029C47C)(s32);
 /**
  * @note Address: 0x800E1AF0
  * @note Size: 0xCC
- * @note Match: 98.82%
+ * @note Match: 98.82% (fuzzy)
  *
  * Runs as ARRegisterDMACallback's registered callback (see
  * MaybeInitAudioDmaQueue below): fires the completion callback for
@@ -90,7 +90,7 @@ void MaybeProcessAudioDmaQueue(void) {
 /**
  * @note Address: 0x800E1BBC
  * @note Size: 0x70
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * One-time init: registers the SDK version string, resets both queues and
  * the in-flight bookkeeping, and installs MaybeProcessAudioDmaQueue as the
@@ -131,7 +131,7 @@ void MaybeInitAudioDmaQueue(void) {
 /**
  * @note Address: 0x800E1C2C
  * @note Size: 0x15C
- * @note Match: 99.31%
+ * @note Match: 99.31% (fuzzy)
  *
  * Public enqueue API: builds a request node in caller-supplied storage
  * (arg0) from arg1/arg2/arg4/arg5/arg6, defaults the completion callback

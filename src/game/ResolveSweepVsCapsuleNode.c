@@ -37,7 +37,7 @@ extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconf
 /**
  * @note Address: 0x800B4A04
  * @note Size: 0x334
- * @note Match: 44.2%
+ * @note Match: 44.2% (fuzzy)
  *
  * Per-candidate sweep-vs-capsule collision resolve, one of the 3 shape
  * tests game/ResolveActorSweepCollision.c's driver dispatches into (sibling of

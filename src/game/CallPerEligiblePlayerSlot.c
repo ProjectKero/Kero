@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8008A758
  * @note Size: 0x78
- * @note Match: 99.67%
+ * @note Match: 99.67% (fuzzy)
  *
  * Called from LevelStateUpdate.c right alongside its own sibling
  * DispatchPlayerSubObjectsByKind (same `g_levelData+0x2A8` 4-slot per-player pointer array

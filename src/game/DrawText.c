@@ -11,7 +11,7 @@ extern FontAtlasContext *g_activeFontAtlas;
 /**
  * @note Address: 0x8009A1F4
  * @note Size: 0x3A8
- * @note Match: 51.31%
+ * @note Match: 51.31% (fuzzy)
  *
  * Real single-line text renderer, confirmed field-for-field via full disasm
  * (build/GKREB2/asm/game/DrawText.s, dumped straight from the retail DOL):

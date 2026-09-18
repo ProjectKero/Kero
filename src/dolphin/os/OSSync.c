@@ -16,7 +16,7 @@
 /**
  * @note Address: 0x800D5B48
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real Dolphin SDK exception-vector template, byte-copied into the
  * live system-call handler slot by __OSInitSystemCall below (same

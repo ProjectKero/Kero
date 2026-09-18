@@ -116,7 +116,7 @@ extern u8 gTRKRestoreFlags[9];
 /**
  * @note Address: 0x800F5F98
  * @note Size: 0x438
- * @note Match: 96.16%
+ * @note Match: 96.16% (fuzzy)
  *
  * Real Dolphin SDK function (ac-decomp's own TRK_MINNOW_DOLPHIN/targimpl.c
  * TRKTargetAccessExtended2), ported verbatim - reads/writes the 0x20 real
@@ -194,7 +194,7 @@ DSError TRKTargetAccessExtended2(u32 firstRegister, u32 lastRegister, MessageBuf
 /**
  * @note Address: 0x800F667C
  * @note Size: 0xF4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reads or writes `count = last - first + 1` consecutive u32 registers
  * starting at gTRKCPUState+first to/from `msg`, returning the byte
@@ -237,7 +237,7 @@ DSError TRKTargetAccessDefault(u32 first, u32 last, MessageBuffer *msg, u32 *len
 /**
  * @note Address: 0x800F6540
  * @note Size: 0x13C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reads or writes `last - first + 1` consecutive f64 floating-point
  * registers to/from `msg` via TRKPPCAccessFPRegister, after setting
@@ -353,7 +353,7 @@ DSError TRKTargetAccessExtended1(u32 first, u32 last, MessageBuffer *msg, u32 *l
 /**
  * @note Address: 0x800F68BC
  * @note Size: 0x124
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Checks whether [addr, addr+length) is valid for the requested
  * readable/writeable permission: returns DS_InvalidMemory immediately
@@ -402,7 +402,7 @@ DSError TRKValidMemory32(const void *addr, u32 length, ValidMemoryOptions readWr
 /**
  * @note Address: 0x800F6770
  * @note Size: 0x14C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Translates `start` to its real address, validates the [addr,
  * addr+*length) range for the requested permission via TRKValidMemory32,
@@ -456,7 +456,7 @@ DSError TRKTargetAccessMemory(void *data, u32 start, u32 *length, MemoryAccessOp
 /**
  * @note Address: 0x800F69E0
  * @note Size: 0x8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * TRK glue stub, unimplemented on this SDK build: unconditional trap
  * (`twi 31, r0, 0`) then `blr`.
@@ -472,7 +472,7 @@ ASM u32 TRKAccessFile(u32 cmd, u32 handle, u32 *count, u8 *buffer) {
 /**
  * @note Address: 0x800F69E8
  * @note Size: 0x8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * TRK glue stub, unimplemented on this SDK build: unconditional trap
  * (`twi 31, r0, 0`) then `blr`.
@@ -488,7 +488,7 @@ ASM void TRKOpenFile(void) {
 /**
  * @note Address: 0x800F69F0
  * @note Size: 0x8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * TRK glue stub, unimplemented on this SDK build: unconditional trap
  * (`twi 31, r0, 0`) then `blr`. Called from __close_console with
@@ -506,7 +506,7 @@ ASM u32 TRKCloseFile(MessageCommandID cmd, u32 handle) {
 /**
  * @note Address: 0x800F69F8
  * @note Size: 0x8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * TRK glue stub, unimplemented on this SDK build: unconditional trap
  * (`twi 31, r0, 0`) then `blr`.

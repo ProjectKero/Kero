@@ -114,7 +114,7 @@ typedef struct TevSwapModeRecord {
 /**
  * @note Address: 0x8012F710
  * @note Size: 0x24
- * @note Match: 73.33%
+ * @note Match: 73.33% (fuzzy)
  *
  * Copies 3 s32 fields from arg0 into lbl_8029A810+0x1410/0x1414/0x1418 -
  * real purpose/caller unconfirmed (not yet called from any landed file).
@@ -141,7 +141,7 @@ void fn_8012F710(s32 *arg0) {
 
 /**
  * @note Address: 0x8013048C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Clears one vertex-descriptor slot record (the table
  * MaybeSetTevStageParam writes into, consumed by MaybeFlushChannelState's
@@ -159,7 +159,7 @@ void MaybeResetTevStage(s32 slot) {
 
 /**
  * @note Address: 0x80130504
- * @note Match: 86.8%
+ * @note Match: 86.8% (fuzzy)
  *
  * Sets one vertex attribute's real GXSetVtxDesc/GXSetVtxAttrFmt
  * parameters for the given slot (real attr id range 9-20, i.e.
@@ -212,7 +212,7 @@ void MaybeSetTevStageParam(s32 slot, s32 attr, u8 type, u8 compCnt, u8 compType,
 
 /**
  * @note Address: 0x801305D8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sets TEV stage `slot`'s texture object handle directly (the table
  * MaybeFlushChannelState's own GXLoadTexObj loop reads, +0x1170 stride
@@ -229,7 +229,7 @@ u32 fn_801305D8(s32 slot, u32 handle) {
 
 /**
  * @note Address: 0x80130614
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Same texture-object-handle table as fn_801305D8, but resolves the
  * handle indirectly via GetTexCacheEntryPtr when `texCacheIndex >= 0`,
@@ -257,7 +257,7 @@ u16 fn_80130614(s32 slot, s32 texCacheIndex) {
 /**
  * @note Address: 0x8012F734
  * @note Size: 0xD58 (real ~975-instruction function)
- * @note Match: 87.25%
+ * @note Match: 87.25% (fuzzy)
  *
  * The real "apply every pending GX state change" pass - called right
  * before actual draw calls throughout the message/UI rendering path (see
@@ -844,7 +844,7 @@ void MaybeFlushChannelState(void) {
 
 /**
  * @note Address: 0x8013069C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A "draw item list changed" handler: when RenderState.drawItemList
  * (+0x1D0) actually changes, invalidates the cached bound text-texture

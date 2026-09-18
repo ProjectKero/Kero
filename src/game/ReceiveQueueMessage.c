@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x80079AA4
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Receives a message from the OSMessageQueue at ctx+0x2E4C with the given
  * flags, returning the received message value if OSReceiveMessage reports

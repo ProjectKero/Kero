@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x8007BA34
  * @note Size: 0x5C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * If `a` is non-NULL, `a->0x68` is set, and `a->0x6c` is 1 or 4: transitions
  * `a->0x6c` to state 2, resets `a->0x90`/`a->0x94` to -1 and

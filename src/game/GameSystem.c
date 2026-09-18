@@ -7,7 +7,7 @@ extern u8 lbl_8029C870;
 /**
  * @note Address: 0x8012ECC4
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Clears lbl_8029C870 to 0 (real meaning unconfirmed - a startup/boot
  * flag byte). Always returns 0; the unnamed int parameter is unused.
@@ -23,7 +23,7 @@ extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
 /**
  * @note Address: 0x8012ECD4
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Installs `newCallback` as g_dvdStreamStatusCallback (invoked by
  * game/StreamBuffer.c's own ServiceStreamBuffer during an async DVD-read
@@ -40,7 +40,7 @@ DvdStreamStatusCallback SetDvdStreamStatusCallback(DvdStreamStatusCallback newCa
 /**
  * @note Address: 0x8012ECE4
  * @note Size: 0x80
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Clears the repeatEnabled/repeatFlags fields on every PadSlotTable entry
  * whose bit is set in `mask`.

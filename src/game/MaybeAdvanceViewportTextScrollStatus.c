@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x800BECD8
  * @note Size: 0x50
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real callers (game/AdvanceHolePreviewPendingAction.c, game/
  * MaybeUpdateSaveScreenState.c) call this on a viewport (`arg0`)

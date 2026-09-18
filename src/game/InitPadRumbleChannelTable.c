@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x8013FCA0
  * @note Size: 0x7C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Allocates and zeroes a 0x250-byte buffer holding 4 "pad-rumble
  * channel" records (the same 0x24-byte-stride channel struct game/

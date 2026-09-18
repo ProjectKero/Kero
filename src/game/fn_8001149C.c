@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x8001149C
  * @note Size: 0x58
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Clamps a scroll/index position (arg1) against a bounded window derived from
  * arg0+0x74's own +0x110 nested struct: a 13-bit count field (+0x7E, bits

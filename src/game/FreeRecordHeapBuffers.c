@@ -7,7 +7,7 @@ extern u8 *lbl_8029C188;
 /**
  * @note Address: 0x800BB074
  * @note Size: 0x80
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Releases one record's runtime-owned resources: clears its bit in the
  * shared lbl_8029C188 bitfield (index from the record's own +0x15 byte,

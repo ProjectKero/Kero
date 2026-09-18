@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8010A054
  * @note Size: 0x60
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Same critical-section-guarded forwarding-wrapper shape as
  * game/SoundObjectSafeWrappers.c's own 5-function cluster (enter the
@@ -43,7 +43,7 @@ s32 MaybeSafeCallFn80108FFC(s32 arg0, s32 arg1, s32 arg2) {
 /**
  * @note Address: 0x8010A0B4
  * @note Size: 0x60
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of MaybeSafeCallFn80108FFC above - identical shape, wraps
  * `fn_801090E0` (also still undecompiled/unnamed) instead. Confirmed
@@ -64,7 +64,7 @@ s32 MaybeSafeCallFn801090E0(s32 arg0, s32 arg1, s32 arg2) {
 /**
  * @note Address: 0x8010A114
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of MaybeSafeCallFn80108FFC above - identical shape but 1 arg,
  * wraps `fn_80109248` (also still undecompiled/unnamed). Confirmed sole

@@ -8,7 +8,7 @@ extern void *lbl_8029C190; /* the shared pad-trigger/popup-handle record manager
 /**
  * @note Address: 0x800BCA38
  * @note Size: 0x10C
- * @note Match: 97.537315%
+ * @note Match: 97.537315% (fuzzy)
  *
  * Releases the previous `lbl_8029C190` manager (if any) - for each
  * active record (its own manager active-slot bitmask bit set), clears

@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x80127C90
  * @note Size: 0x90
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Nibble-stream reader. `ctx` is a small reader state: +0x0 = cursor
  * (u8*), +0x4 = a bit-position counter, +0x8/+0x9 = a small per-byte

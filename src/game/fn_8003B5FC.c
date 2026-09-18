@@ -14,7 +14,7 @@ typedef struct {
 /**
  * @note Address: 0x8003B5FC
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Looks up `g_actorManager->unk4c`'s table by `record->0x14` (a u16
  * index) and returns the looked-up entry's own +0xE u16 field

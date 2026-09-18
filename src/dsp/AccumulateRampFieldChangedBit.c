@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x80115730
  * @note Size: 0xF4
- * @note Match: 90.98%
+ * @note Match: 90.98% (fuzzy)
  *
  * Called identically from BuildDspCommandBuffer.c at every "old/new value"
  * site (pitch/volume/pan-style s16 deltas): given a *current* u16 value

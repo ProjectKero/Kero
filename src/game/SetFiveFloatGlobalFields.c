@@ -6,7 +6,7 @@ extern f32 lbl_8016BC20[5]; /* real .data object, size 0x14 - initial values (35
 /**
  * @note Address: 0x80068DA4
  * @note Size: 0x1C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Stores the 5 float arguments into the real.data global lbl_8016BC20, in a
  * disasm-confirmed non-sequential order: [0]=a, [1]=c, [2]=d, [3]=e, [4]=b.

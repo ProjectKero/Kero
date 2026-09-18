@@ -14,7 +14,7 @@ extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluste
 /**
  * @note Address: 0x8002866C
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `dest` (K&R dead first param) is never read; instead uses its own target
  * pointer from `stack[-4]`, cached in one local (unlike sibling
@@ -37,7 +37,7 @@ void OpSetVec3FieldViaIndirectPtr0x30(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002868C
  * @note Size: 0x190
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `record` (the dispatcher's first arg) is dead here; the real destination is
  * `dst = stack[-5]`, a pointer stashed 5 slots back in argSlots. `stack[-4]`
@@ -156,7 +156,7 @@ void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002881C
  * @note Size: 0x238
- * @note Match: 88.15%
+ * @note Match: 88.15% (fuzzy)
  *
  * Entry 54 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -315,7 +315,7 @@ void OpBuildQuantizedColorEntry(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80028A54
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reads g_actorManager's own +0x58 field (same field as
  * game/ForwardPoolFieldToArrayCopy.c) and forwards it plus 2 argSlots values
@@ -330,7 +330,7 @@ void OpForwardPtrTwoValues1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80028A88
  * @note Size: 0x38
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 399 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record`

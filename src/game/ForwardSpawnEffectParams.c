@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x8002BD50
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real first arg (r3) is dead - unpacks 5 trailing fields from a
  * stack-relative request block ending at `end` (r4; an s32 at -0x14, then 4

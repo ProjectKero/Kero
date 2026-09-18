@@ -12,7 +12,7 @@ extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle
 /**
  * @note Address: 0x800511C8
  * @note Size: 0x98
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * A 4-target variant of the already-landed game/InitTargetLockState.c's own
  * single-target `GetActorManagerTextureId(target->0x14)` pattern: for each of

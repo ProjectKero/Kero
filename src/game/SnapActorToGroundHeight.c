@@ -17,7 +17,7 @@ extern f32 lbl_8029ED50; /* real meaning/value unconfirmed - see game/fn_800B205
 /**
  * @note Address: 0x800B1B38
  * @note Size: 0x120
- * @note Match: 97.15%
+ * @note Match: 97.15% (fuzzy)
  *
  * Ground-snap step run as the last part of "finalize a freshly spawned
  * actor" (called by game/CourseSelectStateInit.c, game/LevelStateAttractMode.c,

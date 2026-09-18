@@ -20,7 +20,7 @@
 /**
  * @note Address: 0x80074860
  * @note Size: 0x1C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sets the global "current actor" context: lbl_8029C0EC = actor,
  * lbl_8029C0E8 = actor's own +0x74 field (the same sub-object offset
@@ -40,7 +40,7 @@ void MaybeSetCurrentActorContext(Actor *actor) {
 /**
  * @note Address: 0x80074838
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards `value` to MaybeSetActorExtraDataShortField0x1C for
  * whichever actor MaybeSetCurrentActorContext above most recently set.
@@ -54,7 +54,7 @@ void MaybeSetCurrentActorExtraDataShortField0x1C(s32 value) {
 /**
  * @note Address: 0x800747FC
  * @note Size: 0x3C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sibling of MaybeSetCurrentActorExtraDataShortField0x1C above: same
  * forward to MaybeSetActorExtraDataShortField0x1C for the current actor

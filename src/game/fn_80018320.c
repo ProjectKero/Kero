@@ -67,7 +67,7 @@ extern s32 fn_800AFFB4(void *out, s32 x);
 /**
  * @note Address: 0x80018320
  * @note Size: 0x52C
- * @note Match: 84.42%
+ * @note Match: 84.42% (fuzzy)
  *
  * Swing-corridor cluster's shared "commit a hit reaction, maybe spawn a
  * swing-trail marker or hand off to UpdateSwingRotationMovementState"

@@ -17,7 +17,7 @@ extern TRKState gTRKCPUState;
 /**
  * @note Address: 0x800F5784
  * @note Size: 0x208
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Dispatches a file-support command (read/write/open/close/position,
  * read from gTRKCPUState.gpr[3]) to the matching Handle*FileSupportRequest/

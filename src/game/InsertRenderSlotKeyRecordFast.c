@@ -28,7 +28,7 @@ typedef struct KeyLinkNode {
 /**
  * @note Address: 0x8013B968
  * @note Size: 0x114
- * @note Match: 77.19%
+ * @note Match: 77.19% (fuzzy)
  *
  * Insert counterpart of game/LookupRenderSlotKeyRecordFast.c's lookup, into the same
  * mgrSub+8 string-keyed hash table game/InsertRenderSlotKeyRecordSlow.c's sibling

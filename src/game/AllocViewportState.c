@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x800BF040
  * @note Size: 0x68
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Allocates a 0x2C-byte block via GameHeapAlloc, zeroes it, and on success
  * stores fn_8007C38C(1) (still auto-blob passthrough, not independently

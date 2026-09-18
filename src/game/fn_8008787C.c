@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x8008787C
  * @note Size: 0x94
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Allocates a type-8 actor (`AllocActor(8, a, -1)`), sets its extraData's own
  * `kind` field (game/ActorType8ExtraData.h) to 0x1D (a per-instance tag),

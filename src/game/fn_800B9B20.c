@@ -8,7 +8,7 @@ extern s32 lbl_8029C180; /* cached slot count, see game/InitResourceSlotTable.c'
 /**
  * @note Address: 0x800B9B20
  * @note Size: 0x64
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * If the lbl_8029C17C resource-slot table has been initialized
  * (non-NULL), resets every one of its `lbl_8029C180` slots via

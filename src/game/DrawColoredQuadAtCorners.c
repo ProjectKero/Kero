@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x800A4CAC
  * @note Size: 0x130
- * @note Match: 95.07%
+ * @note Match: 95.07% (fuzzy)
  *
  * The colored counterpart of game/DrawQuadAtCorners.c's own
  * `DrawQuadAtCorners` - same "explicit corner box, atlas texture coords

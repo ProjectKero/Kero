@@ -144,7 +144,7 @@ static BOOL IsSjisTrailByte(u8 letter) {
 /**
  * @note Address: 0x800D28B8
  * @note Size: 0x19C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real verbatim port of pikmin2's own dolphin/os/OSFont.c GetFontCode -
  * maps a raw character code to its real position in the font sheet,
@@ -202,7 +202,7 @@ int GetFontCode(u16 code) {
 /**
  * @note Address: 0x800D2A54
  * @note Size: 0x174
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real verbatim port of pikmin2's own dolphin/os/OSFont.c Decode - a
  * real LZ-style decompressor for the font sheet data (mask-bit-driven

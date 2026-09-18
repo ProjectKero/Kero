@@ -16,7 +16,7 @@ extern f32 AdvanceAnimTimerAndEvaluate(void *ctx);
 /**
  * @note Address: 0x80010690
  * @note Size: 0x54
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `b`'s +0x7A byte is a state selector.
  */
@@ -38,7 +38,7 @@ void fn_80010690(void *a, void *b) {
 /**
  * @note Address: 0x800106E4
  * @note Size: 0x38
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void MaybeSetTargetIdAndFlag(void *ctx, s8 id) {
     void *sub = *(void **) ((u8 *) ctx + 0x74);

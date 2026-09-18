@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x8014052C
  * @note Size: 0x44
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Single-vector (non-looping) version of game/RotateVectors.c's per-point
  * math: rotates one packed vec3 direction vector (`src`) by the 3x3 part

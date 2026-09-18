@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x80029550
  * @note Size: 0x68
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Allocates via AllocActor(8, source's field -0xC, -1); on success, writes 2
  * bytes from the source's own fields -8/-4 into the new object's ctx+0x74

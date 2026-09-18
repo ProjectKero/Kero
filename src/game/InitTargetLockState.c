@@ -11,7 +11,7 @@ extern s16 GetActorManagerTextureId(u16 a);
 /**
  * @note Address: 0x8008FDF4
  * @note Size: 0x70
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `fn_8003E6B8(ctx, 0x3C)` is called before `ctx->0x74` is even fetched.
  * Clears ctx->0x74's +0x1E byte, then sets its +0x1C s16 field from

@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8005AC10
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Writes 2 s16 fields (+0x38/+0x3A) and 1 f32 field (+0x50) into the
  * actor's own extra-data buffer. Reached only through

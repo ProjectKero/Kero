@@ -16,7 +16,7 @@ static void EraseCallback(s32 chan, s32 result);
 /**
  * @note Address: 0x800E5410
  * @note Size: 0x8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `__CARDGetDirBlock` (Dolphin CARD library) - was
  * already auto-integrated generically as game/sweep/sweep_800E5410.c's
@@ -35,7 +35,7 @@ CARDDirectoryBlock *__CARDGetDirBlock(CARDControl *card) {
 /**
  * @note Address: 0x800E5418
  * @note Size: 0xD0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `WriteCallback` (Dolphin CARD library, file-static)
  * - __CARDWrite's own callback for EraseCallback below, flipping between
@@ -73,7 +73,7 @@ static void WriteCallback(s32 chan, s32 result) {
 /**
  * @note Address: 0x800E54E8
  * @note Size: 0xC8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `EraseCallback` (Dolphin CARD library, file-static)
  * - __CARDUpdateDir's own callback below, writing the just-erased
@@ -114,7 +114,7 @@ static void EraseCallback(s32 chan, s32 result) {
 /**
  * @note Address: 0x800E55B0
  * @note Size: 0xC4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `__CARDUpdateDir` (Dolphin CARD library). Ported
  * directly from ac-decomp's src/static/dolphin/card/CARDDir.c, adapted

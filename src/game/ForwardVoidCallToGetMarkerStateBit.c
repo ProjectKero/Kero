@@ -15,7 +15,7 @@ extern s32 MaybeGetMarkerStateBit(void);
 /**
  * @note Address: 0x800CD52C
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Transparent void(void) forwarder to MaybeGetMarkerStateBit
  * (game/GetMarkerStateBit.c).

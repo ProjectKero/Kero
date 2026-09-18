@@ -16,7 +16,7 @@ extern f32 lbl_8029DF44; /* ~0.033333f (1/30) - the fixed timestep size */
 /**
  * @note Address: 0x8006CB7C
  * @note Size: 0x174
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Steps 3 independent accumulators forward by `dt` in fixed
  * `lbl_8029DF44` (~1/30s) increments, each running until its own

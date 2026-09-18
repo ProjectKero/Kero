@@ -9,7 +9,7 @@ extern f32 lbl_8029ED98; /* 1.0f - same shared sdata2 constant as game/FlushMess
 /**
  * @note Address: 0x800B99C4
  * @note Size: 0xD4
- * @note Match: 91.32%
+ * @note Match: 91.32% (fuzzy)
  *
  * Stores `progress` into `entry`'s own +0 field, then calls
  * fn_8012D7E0(entry, a, b) (m2c's own first-cut guess had dropped this

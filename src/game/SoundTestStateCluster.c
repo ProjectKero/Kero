@@ -60,7 +60,7 @@ extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no
 /**
  * @note Address: 0x800C6888
  * @note Size: 0x14C
- * @note Match: 75.54%
+ * @note Match: 75.54% (fuzzy)
  *
  * Update handler for game state 6 (sound test debug menu). Real 1-arg
  * signature (s32 elapsedFrames) - was void(void), a stale placeholder
@@ -128,7 +128,7 @@ void MaybeUpdateSoundTestState(s32 elapsedFrames) {
 /**
  * @note Address: 0x800C69D4
  * @note Size: 0x3EC
- * @note Match: 92.27%
+ * @note Match: 92.27% (fuzzy)
  *
  * The sound-test debug menu's own input/scroll handler - called once per
  * elapsed frame by MaybeUpdateSoundTestState (game/MaybeUpdateSoundTestState.c)
@@ -350,7 +350,7 @@ void MaybeUpdateSoundTestSelection(void *state, s32 elapsedFrames) {
 /**
  * @note Address: 0x800C6DC0
  * @note Size: 0x4C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Exit handler for game state 6 (sound test debug menu, confirmed via
  * "SFX %3d:%s"/"VOX %3d:%s" sprintf format strings): silences ambient
@@ -379,7 +379,7 @@ void MaybeExitSoundTestState(void) {
 /**
  * @note Address: 0x800C6E0C
  * @note Size: 0x15C
- * @note Match: 85.56%
+ * @note Match: 85.56% (fuzzy)
  *
  * Init handler for game state 6 (sound test debug menu) - allocates and
  * zeroes this state's own 0x24-byte context (GameHeapAlloc, stored to

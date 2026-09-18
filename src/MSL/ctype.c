@@ -10,7 +10,7 @@ extern unsigned char __upper_map[256]; /* real MSL uppercase-conversion table, d
 /**
  * @note Address: 0x800F91D8
  * @note Size: 0x24
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real MSL runtime toupper. Pikmin2's build dead-strips the same
  * function (kept there as a commented-out "UNUSED FUNCTION"), but

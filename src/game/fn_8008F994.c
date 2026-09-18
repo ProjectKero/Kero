@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x8008F994
  * @note Size: 0x38
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Guard chain: arg0+0x8 and (that)+0x68 are both treated as "maybe absent"
  * pointers (returns 1 if either is NULL), otherwise returns whether
@@ -28,7 +28,7 @@ s32 fn_8008F994(void *arg0) {
 /**
  * @note Address: 0x8008F9CC
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Same arg0+0x8 -> (that)+0x68 nested-pointer chain as fn_8008F994
  * above: sets bit 0x4 of (that)+0x68's own +0x18 u16 field when the

@@ -14,7 +14,7 @@ static void BlockWriteCallback(s32 channel, s32 result);
 /**
  * @note Address: 0x800E4D74
  * @note Size: 0xDC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `BlockReadCallback` (Dolphin CARD library, file-static
  * in the real source) - __CARDReadSegment's own callback, chained until
@@ -59,7 +59,7 @@ error:
 /**
  * @note Address: 0x800E4E50
  * @note Size: 0x64
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `__CARDRead` (Dolphin CARD library). Ported directly
  * from pikmin2's identically-built src/Dolphin/card/CARDRdwr.c.
@@ -82,7 +82,7 @@ s32 __CARDRead(s32 channel, u32 addr, s32 length, void *dst, CARDCallback callba
 /**
  * @note Address: 0x800E4EB4
  * @note Size: 0xDC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `BlockWriteCallback` (Dolphin CARD library,
  * file-static in the real source) - __CARDWritePage's own callback,
@@ -127,7 +127,7 @@ error:
 /**
  * @note Address: 0x800E4F90
  * @note Size: 0x64
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `__CARDWrite` (Dolphin CARD library). Ported directly
  * from pikmin2's identically-built src/Dolphin/card/CARDRdwr.c.

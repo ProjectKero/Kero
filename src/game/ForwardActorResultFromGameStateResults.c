@@ -12,7 +12,7 @@ extern s32 MaybeTestFlagBit1(u32 value);
 /**
  * @note Address: 0x8006F76C
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Confirmed caller is OpSetActorResultFromGameStateThunk
  * (game/SetActorResultFromGameStateThunk.c), invoked for

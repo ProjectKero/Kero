@@ -110,7 +110,7 @@ static inline u8 *ActorManagerPlus4C(u8 *arg0) {
 /**
  * @note Address: 0x800C5ABC
  * @note Size: 0x3A0
- * @note Match: 98.94%
+ * @note Match: 98.94% (fuzzy)
  *
  * NonMatching, 97.5% -> 98.0% fuzzy (decomp-permuter found the win at
  * iteration 775: score 1170 -> 775, verified as a real object-code change
@@ -251,7 +251,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
 /**
  * @note Address: 0x800C5E5C
  * @note Size: 0x224
- * @note Match: 98.92%
+ * @note Match: 98.92% (fuzzy)
  *
  * AdvanceHolePreviewPendingAction (was fn_800C5E5C) - the "not ready yet" one-shot deferred-action
  * state machine MaybeUpdateHolePreviewState (game/MaybeUpdateHolePreviewState.c)
@@ -395,7 +395,7 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
 /**
  * @note Address: 0x800C6080
  * @note Size: 0x438
- * @note Match: 91.05%
+ * @note Match: 91.05% (fuzzy)
  *
  * See game/HolePreviewState.h for the full writeup of this function's real
  * mode-dispatch/timer/fade mechanism (was fn_800C6080).
@@ -543,7 +543,7 @@ void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
 /**
  * @note Address: 0x800C64B8
  * @note Size: 0x214
- * @note Match: 98.83%
+ * @note Match: 98.83% (fuzzy)
  *
  * GAME_STATE_HOLE_PREVIEW (19)'s "mode panel" content draw - was
  * fn_800C64B8. Called every normal-path frame by
@@ -640,7 +640,7 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
 /**
  * @note Address: 0x800C6708
  * @note Size: 0x180
- * @note Match: 83.22%
+ * @note Match: 83.22% (fuzzy)
  *
  * Init handler for game state 19 (hole preview) - allocates+zeroes this
  * state's own 0x40-byte context (GameHeapAlloc, stored to lbl_8029C1A0,
@@ -703,7 +703,7 @@ void MaybeInitHolePreviewState(void) {
 /**
  * @note Address: 0x800C66CC
  * @note Size: 0x3C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Exit handler for game state 19 (hole preview): clears pad-slot 0x1F's
  * flags, resets the actor manager, then frees and clears this state's own

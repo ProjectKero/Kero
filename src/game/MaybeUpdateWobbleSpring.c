@@ -13,7 +13,7 @@ extern const f32 kWobbleAngleScale;
 /**
  * @note Address: 0x80058BFC
  * @note Size: 0x194
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Named all 4 pooled float constants (kWobblePhaseRateA=11.0f,
  * kWobblePhaseRateB=15.5f, kWobbleResetZero=0.0f, kWobbleAngleScale=14.0f)

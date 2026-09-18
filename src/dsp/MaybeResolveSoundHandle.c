@@ -8,7 +8,7 @@ extern void *lbl_8029C5A0;
 /**
  * @note Address: 0x80102C18
  * @note Size: 0x68
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Resolves a sound handle to its owning slot's flag byte. Walks the
  * active list (lbl_8029C5A4) comparing each node's own +0xC field

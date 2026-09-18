@@ -2,7 +2,7 @@
 #include <dolphin/dvd.h>
 
 /**
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * RELEASE build - the DEBUG-only ASSERTMSGLINE preamble present in
  * both pikmin2's and tww's real dvdidutils.c (tww's is the only one

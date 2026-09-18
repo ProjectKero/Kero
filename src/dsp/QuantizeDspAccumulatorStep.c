@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x801158E0
  * @note Size: 0xAC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reads a signed accumulator (`*accum`), turns any excursion outside the
  * dead-zone [-0xA0, 0xA0) into a signed "step" written to `*stepOut`

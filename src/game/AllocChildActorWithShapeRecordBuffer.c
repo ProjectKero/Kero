@@ -20,7 +20,7 @@ typedef struct {
 /**
  * @note Address: 0x8002F628
  * @note Size: 0x2B0
- * @note Match: 70%
+ * @note Match: 70% (fuzzy)
  *
  * Allocates a new 8-byte actor via AllocActor(8, ctx, -1) (the same
  * "linked helper actor" shape as game/fn_8002F4D0.c/

@@ -11,7 +11,7 @@ extern u32 lbl_8029C728;
 /**
  * @note Address: 0x8011EFFC
  * @note Size: 0x74
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sends 2 sequential DSP mailbox commands, each followed by a
  * DSPCheckMailToDSP() busy-wait for the DSP to consume it. First

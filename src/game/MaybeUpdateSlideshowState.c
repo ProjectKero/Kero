@@ -26,7 +26,7 @@ extern const f32 lbl_8029E500; /* 37.699112f - real named pooled constant for th
 /**
  * @note Address: 0x80082AB4
  * @note Size: 0x1F8
- * @note Match: 85.87%
+ * @note Match: 85.87% (fuzzy)
  *
  * Update handler for game state 12 (slideshow) - real 1-arg signature
  * (s32 elapsedFrames), also used directly as this loop's own trip count

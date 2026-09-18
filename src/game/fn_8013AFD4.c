@@ -12,7 +12,7 @@ extern const f32 lbl_8029FED4;
 /**
  * @note Address: 0x8013AFD4
  * @note Size: 0xD0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * The `TrackedObj` destructor (game/TrackedObj.h; see
  * game/MaybeResetActorManager.c's `fn_8013AFD4(base->trackedObj)` call site).

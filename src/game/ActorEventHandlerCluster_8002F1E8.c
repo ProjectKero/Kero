@@ -32,7 +32,7 @@ extern s32 g_renderSlotHandleTable[];
 /**
  * @note Address: 0x8002F1E8
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -50,7 +50,7 @@ void OpForwardTwoValues29(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002F210
  * @note Size: 0x40
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 75 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
@@ -70,7 +70,7 @@ void OpForwardRenderSlotAndTwoFloats1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002F250
  * @note Size: 0x34
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
@@ -92,7 +92,7 @@ void OpForwardValueToDestField0x10_6(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002F284
  * @note Size: 0x44
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Entry 73 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
@@ -110,7 +110,7 @@ void OpForwardRenderSlotAndTwoValues1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002F2C8
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Forwards stack[-2] and stack[-1]-as-float to
  * game/SetActorExtraDataAngle0x14FromDegrees.c's

@@ -5,7 +5,7 @@ extern const f32 kFadeCountdownFloorZero;
 /**
  * @note Address: 0x800690C0
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Task tick callback for the fade-out countdown task
  * (game/CreateFadeTask.c's MaybeCreateFadeTask). While `self`'s own

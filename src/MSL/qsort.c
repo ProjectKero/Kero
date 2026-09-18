@@ -1,7 +1,7 @@
 /**
  * @note Address: 0x800FBF40
  * @note Size: 0x170
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real MSL C runtime qsort() - actually an in-place heapsort, not a
  * partition-based quicksort. Sorts `num_members` elements of

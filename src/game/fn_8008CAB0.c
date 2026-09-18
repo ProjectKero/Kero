@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8008CAB0
  * @note Size: 0x6C
- * @note Match: 83%
+ * @note Match: 83% (fuzzy)
  *
  * Calls fn_8003E6B8(arg0, 0x40), then ORs bits 0x20000040 into arg0's
  * own +0x10 flags word, merges 2 into the low 6 bits of arg0's own

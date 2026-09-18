@@ -80,7 +80,7 @@ static inline void __GXGetTexTileShift(GXTexFmt format, u32 *widthTiles, u32 *he
 /**
  * @note Address: 0x800EDA14
  * @note Size: 0xC8
- * @note Match: 100.00%
+ * @note Match: 100.00% (fuzzy)
  *
  * Direct port of pikmin2's real __GetImageTileCount.
  */
@@ -105,7 +105,7 @@ void __GetImageTileCount(GXTexFmt format, u16 width, u16 height, u32 *a, u32 *b,
 /**
  * @note Address: 0x800EDADC
  * @note Size: 0x24C
- * @note Match: 100.00%
+ * @note Match: 100.00% (fuzzy)
  *
  * Direct port of pikmin2's real GXInitTexObj.
  */
@@ -192,7 +192,7 @@ void GXInitTexObj(GXTexObj *obj, void *imagePtr, u16 width, u16 height, GXTexFmt
 /**
  * @note Address: 0x800EDD28
  * @note Size: 0x164
- * @note Match: 100.00%
+ * @note Match: 100.00% (fuzzy)
  *
  * Direct port of pikmin2's real GXInitTexObjLOD. GX2HWFiltConv (real address
  * 0x8029BF30, see above) is the same minFilt hw-lookup table class as
@@ -237,7 +237,7 @@ void GXInitTexObjLOD(GXTexObj *obj, GXTexFilter minFilter, GXTexFilter maxFilter
 /**
  * @note Address: 0x800EDE8C
  * @note Size: 0x1C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real Dolphin SDK function - sets the s/t wrap mode 2-bit fields of
  * a GXTexObjPriv's mode0 register word (bits [0:1]=sWrap, bits
@@ -273,7 +273,7 @@ u8 GXTexTlutIds[8] = { 0x98, 0x99, 0x9a, 0x9b, 0xB8, 0xB9, 0xBa, 0xBb };
 /**
  * @note Address: 0x800EDEA8
  * @note Size: 0x8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Direct port of pikmin2's real GXGetTexObjFmt.
  */
@@ -285,7 +285,7 @@ s32 GXGetTexObjFmt(GXTexObj *obj) {
 /**
  * @note Address: 0x800EDEB0
  * @note Size: 0x18
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Direct port of pikmin2's real GXGetTexObjMipMap. Byte-identical.
  * Landed via decomp-permuter (129k+ iterations, genetic mode) after two
@@ -306,7 +306,7 @@ BOOL GXGetTexObjMipMap(GXTexObj *obj) {
 /**
  * @note Address: 0x800EDEC8
  * @note Size: 0xE4
- * @note Match: 98.00%
+ * @note Match: 98.00% (fuzzy)
  *
  * Was `fn_800EDEC8`. No reference source exists (pikmin2 marks
  * GXGetTexObjLODAll "UNUSED FUNCTION"/N/A, tww/ac-decomp don't have GX at
@@ -369,7 +369,7 @@ void GXGetTexObjLODAll(GXTexObj *obj, u32 *minFilt, u32 *magFilt, f32 *minLOD, f
 /**
  * @note Address: 0x800EDFAC
  * @note Size: 0x17C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Direct port of pikmin2's real GXLoadTexObjPreLoaded. Contiguous with
  * GXGetTexObjLODAll above. Real logic matches (same fields, same table
@@ -423,7 +423,7 @@ void GXLoadTexObjPreLoaded(GXTexObj *obj, GXTexRegion *region, s32 map) {
 /**
  * @note Address: 0x800EE128
  * @note Size: 0x54
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Confirmed real name/behavior via m2c against pikmin2's real GXTexture.c
  * GXLoadTexObj (exact 0x54-byte size match): looks up the texture's cache

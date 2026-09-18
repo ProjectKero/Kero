@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x800698DC
  * @note Size: 0x98
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Allocates an actor via AllocActor(5, 0, -1); on success, registers
  * a task via AllocTask(0x40, 0, MaybeTickFadeOutCountdown, 0, 0x70) -

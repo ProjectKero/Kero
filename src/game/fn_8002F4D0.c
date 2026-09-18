@@ -9,7 +9,7 @@ extern f32 lbl_8029D014;
 /**
  * @note Address: 0x8002F4D0
  * @note Size: 0x68
- * @note Match: 81.92%
+ * @note Match: 81.92% (fuzzy)
  *
  * Same AllocActor(8, initData, -1) shape as the already-landed
  * game/AllocActorWithBytes.c, but hardcoding a fixed

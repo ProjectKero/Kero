@@ -14,7 +14,7 @@
 /**
  * @note Address: 0x8009F0EC
  * @note Size: 0x240
- * @note Match: 96.62%
+ * @note Match: 96.62% (fuzzy)
  *
  * Movie state's own per-frame update helper - real caller:
  * MaybeUpdateSaveScreenState (game/MaybeUpdateSaveScreenState.c), entry 0 of its own

@@ -17,7 +17,7 @@ extern void MaybeSafeCallFn80109248(void);
 /**
  * @note Address: 0x800CD3A8
  * @note Size: 0x1C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Transparent void(void) forwarder to MaybeSafeCallFn80109248 (see its
  * own comment in game/SoundCriticalSectionWrapperTriple.c). Confirmed

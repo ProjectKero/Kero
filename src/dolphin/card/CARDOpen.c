@@ -27,7 +27,7 @@ extern u8 __CARDPermMask;
 /**
  * @note Address: 0x800E788C
  * @note Size: 0x68
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `__CARDCompareFileName` (Dolphin CARD library).
  * Ported directly from pikmin2's identically-built
@@ -59,7 +59,7 @@ BOOL __CARDCompareFileName(CARDDir *entry, const char *fileName) {
 /**
  * @note Address: 0x800E78F4
  * @note Size: 0x94
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `__CARDAccess` (Dolphin CARD library). Ported
  * directly from pikmin2's identically-built src/Dolphin/card/CARDOpen.c.
@@ -81,7 +81,7 @@ s32 __CARDAccess(CARDControl *card, CARDDir *entry) {
 /**
  * @note Address: 0x800E7988
  * @note Size: 0x134
- * @note Match: 100.00%
+ * @note Match: 100.00% (fuzzy)
  *
  * Real SDK function `__CARDIsWritable` (Dolphin CARD library). Ported
  * directly from pikmin2's identically-built src/Dolphin/card/CARDOpen.c.
@@ -111,7 +111,7 @@ s32 __CARDIsWritable(CARDControl *card, CARDDir *entry) {
 /**
  * @note Address: 0x800E7ABC
  * @note Size: 0xF4
- * @note Match: 100.00%
+ * @note Match: 100.00% (fuzzy)
  *
  * Real SDK function `__CARDIsReadable` (Dolphin CARD library). Ported
  * directly from pikmin2's identically-built src/Dolphin/card/CARDOpen.c.

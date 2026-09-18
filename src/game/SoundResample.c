@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x801200C4
  * @note Size: 0x200
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Allocates (via `InvokeAllocatorCallback`, a real allocator forwarding wrapper)
  * one 0x1680-byte block and slices it into the 3 channels' 0x780-byte
@@ -81,7 +81,7 @@ BOOL InitSoundResampleEngine(SoundResampleEngine *engine) {
 /**
  * @note Address: 0x8011FA84
  * @note Size: 0x198
- * @note Match: 1%
+ * @note Match: 1% (fuzzy)
  *
  * 4-tap resample kernel for a channel whose per-frame pitch ratio is
  * <=1.0 (UpdateSoundResampleEngine only selects this variant when
@@ -211,7 +211,7 @@ void MaybeResampleChannelSingleAdvance(ResampleChannelState *ch) {
 /**
  * @note Address: 0x8011FC1C
  * @note Size: 0x1EC
- * @note Match: 19%
+ * @note Match: 19% (fuzzy)
  *
  * Sibling of MaybeResampleChannelSingleAdvance above (retail-contiguous, immediately
  * following it): the 4-tap resample kernel for a channel whose per-frame
@@ -293,7 +293,7 @@ void MaybeResampleChannelDoubleAdvance(ResampleChannelState *ch) {
 /**
  * @note Address: 0x8011FE08
  * @note Size: 0x2BC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Per-frame update for a 3-channel SoundResampleEngine, dispatched with
  * `arg0` acting as an "op" byte (case 0 = run, case 1 = no-op/return -

@@ -16,7 +16,7 @@ extern f32 lbl_8029F13C; /* in/out search-distance sentinel, see game/FindNeares
 /**
  * @note Address: 0x800CB8D8
  * @note Size: 0x98
- * @note Match: 94.74%
+ * @note Match: 94.74% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. A sibling
  * of the already-landed game/FindNearestNodeAndCacheResult.c: runs FindNearestOctreeNode's own

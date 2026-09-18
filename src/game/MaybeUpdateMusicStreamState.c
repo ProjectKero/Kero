@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x800CDA74
  * @note Size: 0x294
- * @note Match: 88.62%
+ * @note Match: 88.62% (fuzzy)
  *
  * Real per-frame music-stream (background audio) state machine, driven
  * by a real jump table (jumptable_80251110) over `g_musicStreamState`'s own

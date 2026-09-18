@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8012AC68
  * @note Size: 0xC0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Teardown/reset helper for a small header owning a variable-length
  * array plus a secondary buffer (real struct/field names unconfirmed).

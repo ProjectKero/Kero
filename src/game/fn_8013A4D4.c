@@ -8,7 +8,7 @@ extern void *fn_8012D560(void *messageTexCacheBase, void *texSetupCtx);
 /**
  * @note Address: 0x8013A4D4
  * @note Size: 0xE4
- * @note Match: 97.81%
+ * @note Match: 97.81% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap - one of 2
  * `TrackedObj` setup functions (game/TrackedObj.h; see

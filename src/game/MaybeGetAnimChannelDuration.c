@@ -14,7 +14,7 @@ typedef struct {
 /**
  * @note Address: 0x8012AD28
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Bounds-checked accessor into `channelSet`'s own +0x10 per-channel
  * descriptor array (stride 0x20): returns

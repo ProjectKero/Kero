@@ -79,7 +79,7 @@ static void __AICallbackStackSwitch(register AIDCallback cb);
 /**
  * @note Address: 0x800DF690
  * @note Size: 0x44
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real verbatim port of pikmin2's own AIRegisterDMACallback - confirmed
  * via exact 0x44-byte size match (was previously an m2c-guessed
@@ -103,7 +103,7 @@ AIDCallback AIRegisterDMACallback(AIDCallback callback) {
 /**
  * @note Address: 0x800DF6D4
  * @note Size: 0x88
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void AIInitDMA(u32 address, u32 length) {
     s32 previousInterruptState;
@@ -120,7 +120,7 @@ void AIInitDMA(u32 address, u32 length) {
 /**
  * @note Address: 0x800DF75C
  * @note Size: 0x18
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void AIStartDMA(void) {
     __DSPRegs[DSP_DMA_CONTROL_LEN] |= DSP_DMA_START_FLAG;
@@ -129,7 +129,7 @@ void AIStartDMA(void) {
 /**
  * @note Address: 0x800DF774
  * @note Size: 0x1C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 u32 AIGetDMAStartAddr(void) {
     const u32 startAddressHigh = (__DSPRegs[DSP_DMA_START_HI] & 0x03FF) << 16;
@@ -141,7 +141,7 @@ u32 AIGetDMAStartAddr(void) {
 /**
  * @note Address: 0x800DF790
  * @note Size: 0xD8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void AISetStreamPlayState(u32 playState) {
     s32 previousInterruptState;
@@ -177,7 +177,7 @@ void AISetStreamPlayState(u32 playState) {
 /**
  * @note Address: 0x800DF868 (0x800F6A38 pikmin2)
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 u32 AIGetStreamPlayState(void) {
     return __AIRegs[AI_CONTROL] & AI_CONTROL_PLAY_STATE;
@@ -186,7 +186,7 @@ u32 AIGetStreamPlayState(void) {
 /**
  * @note Address: 0x800DF878 (0x800F6A48 pikmin2)
  * @note Size: 0xE0
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void AISetDSPSampleRate(u32 rate) {
     u32 playState;
@@ -229,7 +229,7 @@ void AISetDSPSampleRate(u32 rate) {
 /**
  * @note Address: 0x800DF958 (0x800F6B28 pikmin2)
  * @note Size: 0x14
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 u32 AIGetDSPSampleRate(void) {
     return ((__AIRegs[AI_CONTROL] >> 6) & 1) ^ 1;
@@ -242,7 +242,7 @@ u32 AIGetDSPSampleRate(void) {
 /**
  * @note Address: 0x800DF96C
  * @note Size: 0xD4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real Dolphin SDK function (pikmin2's own static
  * `__AI_set_stream_sample_rate`, 0x800F6B3C). pikmin2's own public
@@ -291,7 +291,7 @@ void __AI_set_stream_sample_rate(u32 rate) {
 /**
  * @note Address: 0x800F6C10 (pikmin2)
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 u32 AIGetStreamSampleRate(void) {
     return (__AIRegs[AI_CONTROL] >> 1) & 1;
@@ -300,7 +300,7 @@ u32 AIGetStreamSampleRate(void) {
 /**
  * @note Address: 0x800F6C20 (pikmin2)
  * @note Size: 0x1C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void AISetStreamVolLeft(u8 volume) {
     __AIRegs[AI_VOLUME] = (__AIRegs[AI_VOLUME] & ~0xFF) | (volume & 0xFF);
@@ -309,7 +309,7 @@ void AISetStreamVolLeft(u8 volume) {
 /**
  * @note Address: 0x800F6C3C (pikmin2)
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 u8 AIGetStreamVolLeft(void) {
     return __AIRegs[AI_VOLUME];
@@ -318,7 +318,7 @@ u8 AIGetStreamVolLeft(void) {
 /**
  * @note Address: 0x800F6C4C (pikmin2)
  * @note Size: 0x1C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void AISetStreamVolRight(u8 volume) {
     __AIRegs[AI_VOLUME] = (__AIRegs[AI_VOLUME] & ~0xFF00) | ((volume & 0xFF) << 8);
@@ -327,7 +327,7 @@ void AISetStreamVolRight(u8 volume) {
 /**
  * @note Address: 0x800F6C68 (pikmin2)
  * @note Size: 0x10
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 u8 AIGetStreamVolRight(void) {
     return __AIRegs[AI_VOLUME] >> 8;
@@ -360,7 +360,7 @@ void AISetStreamTrigger(u32 trigger) {
 /**
  * @note Address: 0x800DFAA8
  * @note Size: 0x16C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real verbatim port of pikmin2's own AIInit.
  */
@@ -399,7 +399,7 @@ void AIInit(u8 *stack) {
 /**
  * @note Address: 0x800DFC14
  * @note Size: 0x7C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real verbatim port of pikmin2's own static __AISHandler - confirmed
  * via disasm cross-check (exact 0x7C-byte size match).
@@ -419,7 +419,7 @@ static void __AISHandler(s16 interrupt, OSContext *context) {
 /**
  * @note Address: 0x800DFC90
  * @note Size: 0xAC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real verbatim port of pikmin2's own static __AIDHandler - confirmed
  * via disasm cross-check (exact 0xAC-byte size match).
@@ -448,7 +448,7 @@ static void __AIDHandler(s16 interrupt, OSContext *context) {
 /**
  * @note Address: 0x800DFD3C
  * @note Size: 0x58
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real verbatim port of pikmin2's own static __AICallbackStackSwitch -
  * confirmed via disasm cross-check (exact 0x58-byte size match). Genuine
@@ -484,7 +484,7 @@ ASM static void __AICallbackStackSwitch(register AIDCallback cb) {
 /**
  * @note Address: 0x800DFD94
  * @note Size: 0x1E4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real verbatim port of pikmin2's own static __AI_SRC_INIT - confirmed
  * via disasm cross-check (exact 0x1E4-byte size match, same 32KHz/48KHz

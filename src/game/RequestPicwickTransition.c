@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x8002AE74
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Requests a transition of the top-level game-state machine (see
  * include/game/GameState.h) to state 4, a 3-tab FROGS/ITEMS/OPTIONS

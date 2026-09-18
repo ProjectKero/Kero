@@ -30,7 +30,7 @@ static f32 PsAbs(register f32 x) {
 /**
  * @note Address: 0x800C98EC
  * @note Size: 0x104
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Ground/ledge-probe search: walks the singly-linked list of candidate nodes
  * starting at `arg1` (next pointer @0x40), calling fn_800C99F0 on each to get

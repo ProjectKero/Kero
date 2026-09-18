@@ -10,7 +10,7 @@ extern const f32 kTwoPointZero; /* 2.0f */
 /**
  * @note Address: 0x8004C2B4
  * @note Size: 0x140
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Calls fn_8003E6B8(arg1, 0xC), then initializes arg1's own +0x74 substruct:
  * clears +0x1C, caches arg0/arg2/farg0/farg1 into +0x24/+0x2C/+0x34/+0x38,

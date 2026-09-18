@@ -25,7 +25,7 @@ extern const f32 lbl_8029EDC8; /* 2.0f - real value confirmed via direct DOL flo
 /**
  * @note Address: 0x800BB0F4
  * @note Size: 0x16C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Allocates and initializes one "widget"/"record" from the shared
  * resource-load-record manager `lbl_8029C188` - the real callee behind every

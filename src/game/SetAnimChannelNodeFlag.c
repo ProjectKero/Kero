@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8012C390
  * @note Size: 0x50
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Address-contiguous sibling of game/SwitchAnimChannel.c/game/
  * MaybeGetAnimChannelDuration.c (same "anim" struct - `arg0`'s own +0x74

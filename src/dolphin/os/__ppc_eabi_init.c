@@ -19,7 +19,7 @@ static void __init_cpp(void);
 /**
  * @note Address: 0x800D6EA8
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void __init_user(void) {
     __init_cpp();
@@ -28,7 +28,7 @@ void __init_user(void) {
 /**
  * @note Address: 0x800D6EC8
  * @note Size: 0x54
- * @note Match: 71.19%
+ * @note Match: 71.19% (fuzzy)
  *
  * Walks the `.ctors` table (real address 0x80143600, confirmed via direct
  * DOL disasm of this function's own `lis/addi` setup) calling every
@@ -58,7 +58,7 @@ static void __init_cpp(void) {
 /**
  * @note Address: 0x800D6F1C
  * @note Size: 0x20
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void _ExitProcess(void) {
     PPCHalt();

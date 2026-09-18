@@ -17,7 +17,7 @@ typedef struct {
 /**
  * @note Address: 0x800B5B54
  * @note Size: 0x10C
- * @note Match: 77.67%
+ * @note Match: 77.67% (fuzzy)
  *
  * `a`'s own `+0x14` u16 indexes g_actorManager's `+0x4c` table (see
  * OpCopyActorManagerLookupFieldsToExtraData.c for the same table/indexing trick) to find an actor

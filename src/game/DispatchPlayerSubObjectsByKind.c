@@ -7,7 +7,7 @@ extern u8 lbl_8024FC50[0x50];
 /**
  * @note Address: 0x8008A620
  * @note Size: 0x138
- * @note Match: 88.46%
+ * @note Match: 88.46% (fuzzy)
  *
  * Called from LevelStateUpdate.c as `DispatchPlayerSubObjectsByKind(ctx, g_actorManager)` -
  * `ctx` is confirmed genuinely unused (never read in the disasm, only `r4`/

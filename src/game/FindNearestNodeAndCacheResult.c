@@ -8,7 +8,7 @@ extern u8 lbl_80269940[0x10]; /* shared "last selected ground/ledge node" cache 
 /**
  * @note Address: 0x800CB860
  * @note Size: 0x78
- * @note Match: 93.33%
+ * @note Match: 93.33% (fuzzy)
  *
  * Runs FindNearestOctreeNode's own node search against `point`, pre-loading the
  * out-record's distance field with the `lbl_8029F13C` sentinel first. On

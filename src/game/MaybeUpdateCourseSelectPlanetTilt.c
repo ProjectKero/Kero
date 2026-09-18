@@ -36,7 +36,7 @@ extern f32 lbl_8029D3DC;
 /**
  * @note Address: 0x800459BC
  * @note Size: 0x3E0
- * @note Match: 71.48%
+ * @note Match: 71.48% (fuzzy)
  *
  * GAME_STATE_COURSE_SELECT (3)'s substep 5 AND 6 handler (lbl_8016850C[3+5]
  * AND [3+6] both point here) - was fn_800459BC. Distinguishes its own 2

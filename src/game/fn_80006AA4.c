@@ -20,7 +20,7 @@ typedef struct { void *item; void *unused; } ActorManagerEntryPair;
 /**
  * @note Address: 0x80006AA4
  * @note Size: 0x498
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Attract Mode throw-result "advance to outcome `kind`" step - called by
  * fn_80069BE0 (Attract Mode's slot-7 dispatch handler) with the +0x71

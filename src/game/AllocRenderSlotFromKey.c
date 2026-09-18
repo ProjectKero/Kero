@@ -35,7 +35,7 @@ typedef struct {
 /**
  * @note Address: 0x800B1E40
  * @note Size: 0x218
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Allocates a render-slot actor identified by `key`. Fast path:
  * LookupRenderSlotKeyRecordFast(mgr->0x60, key, &vecA, &vecB) looks up a live entry; if

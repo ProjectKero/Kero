@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8002A838
  * @note Size: 0x18
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Requests a transition to game state 9 (golf scorecard/round-summary,
  * per [[kero_mainloop_exoskeleton]] memory). Byte-identical shape to

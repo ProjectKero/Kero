@@ -17,7 +17,7 @@ extern s8 g_frameTimeNeedsReset;
 /**
  * @note Address: 0x800A075C
  * @note Size: 0x114
- * @note Match: 91.38%
+ * @note Match: 91.38% (fuzzy)
  *
  * `lbl_80164760+0x14`'s own state 9 - Champion mode's per-turn "message
  * texture cache teardown" state (called `(ctx)`, no `pad`/`dt`).

@@ -6,7 +6,7 @@ extern u8 lbl_8028CDC0[0x5E0]; /* 0xBC-stride "channel" record array, shared wit
 /**
  * @note Address: 0x8011815C
  * @note Size: 0x60
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Unlinks a task/voice node from the channel's own "+0x48" task list - the
  * exact list BuildDspCommandBuffer.c itself walks via each node's +0xC as

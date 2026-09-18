@@ -13,7 +13,7 @@ extern const f32 kConfigureSoundField18Default;
 /**
  * @note Address: 0x8006FEE4
  * @note Size: 0xB4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Configures a sound source handle (lbl_8029C0D8+0x13CC) with a cluster of
  * still-unported setters (loop mode? pan/volume/pitch defaults from
