@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/RenderSlotFlags.h"
-#include "game/fn_8002F628.h"
+#include "game/AllocChildActorWithShapeRecordBuffer.h"
 
 /* Same "actor ctx" struct family as game/SetSlotVec3Field.c: ctx+0x74 is
  * the extra-data sub-struct pointer, ctx+0x38/0x3C/0x40 the position
@@ -20,8 +20,9 @@ extern const f32 kActorExtraDataDefaultTimeout;
  *
  * Dispatches fn_8003E6B8(ctx, 0x1E), then initializes several fields of
  * ctx's own extra-data sub-struct (ctx+0x74): +0x34 from
- * fn_8002F628(ctx), +0x30 = ctx itself (a parent back-pointer, matching
- * the sibling +0x58 back-pointer in MaybeSpawnLinkedChildActor), +0x3C/
+ * AllocChildActorWithShapeRecordBuffer(ctx), +0x30 = ctx itself (a
+ * parent back-pointer, matching the sibling +0x58 back-pointer in
+ * MaybeSpawnLinkedChildActor), +0x3C/
  * +0x40/+0x44 copied from ctx's own +0x38/+0x3C/+0x40 position fields
  * (read back through the just-written +0x30 back-pointer rather than
  * `ctx` directly - matches retail's own extra reload there), plus a
@@ -49,7 +50,7 @@ void *MaybeInitActorExtraDataDefaults(void *ctx) {
 
     fn_8003E6B8(ctx, 0x1E);
     extraData = *(void **) ((u8 *) ctx + 0x74);
-    *(s32 *) ((u8 *) extraData + 0x34) = fn_8002F628((s32) ctx);
+    *(s32 *) ((u8 *) extraData + 0x34) = AllocChildActorWithShapeRecordBuffer((s32) ctx);
     *(void **) ((u8 *) extraData + 0x30) = ctx;
     {
         void *parent = *(void **) ((u8 *) extraData + 0x30);

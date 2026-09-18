@@ -22,7 +22,7 @@
 #include "game/SetActorExtraDataIntField0x28.h"
 #include "game/SetActorExtraDataShortField0x28.h"
 #include "game/fn_8002F4D0.h"
-#include "game/fn_8002F628.h"
+#include "game/AllocChildActorWithShapeRecordBuffer.h"
 #include "game/fn_80037AC4.h"
 #include "game/fn_80038044.h"
 #include "game/fn_80038910.h"
@@ -290,14 +290,14 @@ void OpForwardActorInitValue38(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Calls fn_8002F628(stack[-1]) and stores the result into dest->result
- * (same "dest+0x10" result-buffer convention as
- * game/GetActorExtraDataField.c). Reached only through
+ * Calls AllocChildActorWithShapeRecordBuffer(stack[-1]) and stores the
+ * result into dest->result (same "dest+0x10" result-buffer convention
+ * as game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
 void OpForwardValueToDestField0x10_1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = fn_8002F628(stack[-1]);
+    dest->result = AllocChildActorWithShapeRecordBuffer(stack[-1]);
 }
 
 /**
