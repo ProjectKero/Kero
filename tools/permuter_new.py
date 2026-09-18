@@ -185,7 +185,13 @@ def _wrap_asm_blocks_in_perm_ignore(base_c_path: str) -> int:
         # never itself a macro name in this project, and real MWCC always
         # understands the literal keyword directly on the real compile.
         span = re.sub(r"^\s*(?:asm|ASM)", "asm", span, count=1)
-        text = text[: m.start()] + "PERM_IGNORE(" + span + ")" + text[i:]
+        # PERM_IGNORE(...) is a value-producing macro, not a statement - the
+        # asm{} block it wraps was itself a bare statement (no original
+        # trailing `;`), so the wrapped form needs one explicitly added or
+        # the result isn't valid C (confirmed via a real failing run on
+        # game/fn_80018320.c: every candidate hard-failed to parse without
+        # this).
+        text = text[: m.start()] + "PERM_IGNORE(" + span + ");" + text[i:]
 
     if matches:
         with open(base_c_path, "w", encoding="utf-8") as f:
