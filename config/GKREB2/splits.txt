@@ -287,17 +287,8 @@ game/UpdateHoleCompletionMovementState.c:
 game/fn_80018320.c:
 	.text       start:0x80018320 end:0x8001884C
 
-game/UpdateSwingCorridorMovementState.c:
-	.text       start:0x800191D4 end:0x8001A7B8
-
-game/UpdateSwingRotationMovementState.c:
-	.text       start:0x8001A7B8 end:0x8001AF10
-
-game/UpdateYWindowMovementState.c:
-	.text       start:0x8001AF10 end:0x8001B718
-
-game/UpdateYBlendMovementState.c:
-	.text       start:0x8001B718 end:0x8001C3B8
+game/SwingAndYAxisMovementStates.c:
+	.text       start:0x800191D4 end:0x8001C3B8
 
 game/UpdateGroundLedgeProbeMovementState.c:
 	.text       start:0x8001C7C8 end:0x8001D348
