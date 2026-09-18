@@ -8,6 +8,7 @@
 #include "game/fn_80134D70.h"
 #include "game/fn_80141044.h"
 #include "game/fn_800482D4.h"
+#include "game/fn_800478EC.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -44,10 +45,6 @@ extern f32 lbl_8029D3EC; /* 7.5 */
  * file's own verified text over a comment-only nit. */
 extern void fn_80010F90(void *actor, s32 b, s32 c, s32 d);
 
-/* Real 2-arg shape confirmed via game/MaybeUpdateCourseSelectPlanetTilt.c's
- * own 3 call sites plus game/CourseSelectStateInit.c's own already-
- * decompiled sibling calls - sets an actor's own animation/bob clip index. */
-extern void fn_800478EC(void *handle, s32 index);
 
 /* fn_80140E6C's real, canonical body (game/Vec3NormalizeH.c) is declared
  * void there (a real Gekko paired-single in-place vector normalizer) but

@@ -48,6 +48,7 @@
 #include "game/sweep_data/fn_8004DB6C.h"
 #include "game/OpDispatchLevelDataField.h"
 #include "game/OpStartChampionOrStrokePlayPreset.h"
+#include "game/fn_800478EC.h"
 
 extern void fn_80035650(void);
 extern void fn_8003E43C(void);
@@ -60,7 +61,6 @@ extern void MaybeUpdateCourseSelectHintCategoryBrowser(void);
 extern void MaybeUpdateCourseSelectHintSubmenu(void);
 extern void MaybeUpdateCourseSelectHintMenu(void);
 extern void MaybeUpdateCourseSelectIdle(void);
-extern void fn_800478EC(void);
 extern void fn_8004ADBC(void);
 extern void DispatchChampionBallMarker(void);
 extern u8 lbl_801436D0[];
