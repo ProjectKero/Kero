@@ -2299,11 +2299,8 @@ game/DrawScoreboardMessageText.c:
 game/SetupHubTransitionHintWidget.c:
 	.text       start:0x800BFC14 end:0x800C0294
 
-game/MaybeUpdateVsArenaState.c:
-	.text       start:0x800C07FC end:0x800C09CC
-
-game/UpdateVsArenaSetupState.c:
-	.text       start:0x800C09CC end:0x800C2E80
+game/VsArenaStateCluster.c:
+	.text       start:0x800C07FC end:0x800C2E80
 
 game/DrawVsArenaItemShop.c:
 	.text       start:0x800C3E7C end:0x800C4910
@@ -2317,29 +2314,11 @@ game/MaybeInitVsArenaState.c:
 game/FadeUpPicwickOverlay.c:
 	.text       start:0x800C5A2C end:0x800C5ABC
 
-game/MaybeUpdateHolePreviewState.c:
-	.text       start:0x800C5ABC end:0x800C5E5C
+game/HolePreviewStateCluster.c:
+	.text       start:0x800C5ABC end:0x800C6888
 
-game/AdvanceHolePreviewPendingAction.c:
-	.text       start:0x800C5E5C end:0x800C6080
-
-game/MaybeUpdateHolePreviewLogic.c:
-	.text       start:0x800C6080 end:0x800C64B8
-
-game/DrawHolePreviewModeSelector.c:
-	.text       start:0x800C64B8 end:0x800C66CC
-
-game/HolePreviewState.c:
-	.text       start:0x800C66CC end:0x800C6888
-
-game/MaybeUpdateSoundTestState.c:
-	.text       start:0x800C6888 end:0x800C69D4
-
-game/MaybeUpdateSoundTestSelection.c:
-	.text       start:0x800C69D4 end:0x800C6DC0
-
-game/SoundTestState.c:
-	.text       start:0x800C6DC0 end:0x800C6F68
+game/SoundTestStateCluster.c:
+	.text       start:0x800C6888 end:0x800C6F68
 
 game/MaybeSpawnMarkerDecalSlot.c:
 	.text       start:0x800C6F68 end:0x800C711C
