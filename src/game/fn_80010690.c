@@ -18,11 +18,7 @@ extern f32 AdvanceAnimTimerAndEvaluate(void *ctx);
  * @note Size: 0x54
  * @note Match: 100%
  *
- * Dispatches on `b`'s own `+0x7A` state byte: state 0 clears
- * `b->0xB8` to 0 then calls the still-undecompiled
- * fn_80012E04(a, b, a+0x38, b->0x9C); state 1 forwards to
- * AdvanceAnimTimerAndEvaluate(a, <implicit delta forward>); any other
- * state does nothing.
+ * `b`'s +0x7A byte is a state selector.
  */
 void fn_80010690(void *a, void *b) {
     u8 *a1 = (u8 *) a;
@@ -43,10 +39,6 @@ void fn_80010690(void *a, void *b) {
  * @note Address: 0x800106E4
  * @note Size: 0x38
  * @note Match: 100%
- *
- * Writes `id` into ctx->0x74's +0x7A byte and ORs 0x50000000 into that
- * sub-object's first word, then finishes with SwitchAnimChannel(ctx, 0)
- * (the ctx pointer, not the sub-object).
  */
 void MaybeSetTargetIdAndFlag(void *ctx, s8 id) {
     void *sub = *(void **) ((u8 *) ctx + 0x74);

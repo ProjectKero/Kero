@@ -6,15 +6,11 @@
 #include "game/OpenAndReadDvdAudioStream.h"
 #include "game/StopAmbientTrack.h"
 
-/* RESOLVED 2026-09-04: g_ambientSoundChannelState is a real 8-entry array
- * (see include/game/AmbientSoundChannelState.h for the full derivation).
- * THIS function's own real index math (`slwi r7,channel,3` in retail disasm
- * at 0x800CC690) is the direct evidence that it's an array, not the single
- * 3-flag-byte struct game/AmbientSoundChannel.c's own functions alone would
- * suggest - that file only ever touches slot [0]'s own fixed bytes 0-2 (see
- * its comment), fully consistent with (not conflicting with) this file's
- * per-channel `loadedTrackId` field at slot [N]'s offset 4. Reconciled into
- * the one shared AmbientSoundChannelState type. */
+/* g_ambientSoundChannelState is a real 8-entry array (see
+ * include/game/AmbientSoundChannelState.h) - game/AmbientSoundChannel.c's
+ * own functions only ever touch slot [0]'s fixed bytes 0-2, consistent
+ * with (not conflicting with) this file's per-channel `loadedTrackId`
+ * at slot [N]'s offset 4. */
 
 /* Real ambient-track descriptor table (.data:0x801677F8, 0xC0 bytes = 24
  * entries of 8 bytes each) - real field layout beyond the offset-4 track
@@ -35,33 +31,16 @@ extern u8 lbl_801677F8[0xC0];
  * 0) - the boot splash's silence transitioning into the real title-screen
  * ambience.
  *
- * NonMatching, 11/57 raw diffs (down from 12 after explicitly forwarding
- * `channel` to StopAmbientTrack instead of relying on an implicit 0-arg
- * call - closed one relocation-display artifact; down from an
- * m2c-derived, never-verified 13/57 before that - the dedup-check field
- * was a real bug, not a tie-break: m2c had
- * read `track[1]` for both the "already playing this track" compare and
- * the cache-store, but ground-truth disasm shows retail reads/writes
- * `track[0]` (the same trackId field `fn_800CD660(track[0], ...)` already
- * uses at the end) - `track[1]` (byte offset 4) is a SEPARATE field, the
- * filename-format-string pointer `OpenAndReadDvdAudioStream` receives as `track + 1`.
- * Fixing this closed the field-offset mismatch entirely (every remaining
- * diff is now a plain register-tie-break/relocation-display artifact).
- * Remaining residual: retail folds the cached-trackId read into an
- * update-form `lwzu r0,0x4(r31)` and reuses the auto-incremented base for
- * the later same-address store; this compile keeps the plain `lwz`/`stw`
- * pair instead (an addressing-mode choice not directly expressible from
- * C source) - tried caching `&chanState[1]` into its own local and
- * swapping chanState/track declaration order, both regressed. RE-TRIED
- * 2026-09-04: rewriting chanState as `s32 *` + `chanState[1]`
- * array-subscript form (the fix for the unrelated lwzx/stwx indexed-
- * addressing plateau, see kero_indexed_load_store_plateau memory) and
- * swapping the dedup comparison's operand order - both zero effect,
- * byte-identical output either way; this is a genuinely different
- * addressing-mode class (update-form lwzu selection, not indexed
- * lwzx/stwx), that fix doesn't apply here. Not chased further. Several
- * sub-calls (OpenAndReadDvdAudioStream/fn_800A112C/fn_800CD660/StopAmbientTrack) aren't
- * landed themselves yet.
+ * NonMatching, 11/57 raw diffs. Retail folds the cached-trackId read
+ * into an update-form `lwzu r0,0x4(r31)` and reuses the auto-incremented
+ * base for the later same-address store; this compile keeps a plain
+ * `lwz`/`stw` pair instead (an addressing-mode choice not directly
+ * expressible from C source). Tried: caching `&chanState[1]` into its
+ * own local; swapping chanState/track declaration order; rewriting
+ * chanState as `s32 *` + `chanState[1]` array-subscript form; swapping
+ * the dedup comparison's operand order - all zero effect or regressed.
+ * Several sub-calls (OpenAndReadDvdAudioStream/fn_800A112C/fn_800CD660/
+ * StopAmbientTrack) aren't landed themselves yet.
  */
 s32 MaybePlayAmbientTrack(s32 channel, s32 trackIndex) {
     AmbientSoundChannelState *chanState = &g_ambientSoundChannelState[channel];

@@ -63,10 +63,6 @@ extern f32 lbl_8029CFEC;
  * @note Address: 0x8002E934
  * @note Size: 0x40
  * @note Match: 100%
- *
- * Forwards g_renderSlotHandleTable[stack[-3]-1] and stack[-2],stack[-1]
- * (as floats) to MaybeSetActorField0x17AndExtraDataShortField0x56. No
- * result stored.
  */
 void OpForwardActorField0x17AndExtraDataShortField0x56(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
