@@ -51,13 +51,7 @@ extern f32 g_colorQuantizeScale255[2];
  * live-but-unused f-register left over from the preceding screen-rect
  * math, the same "wrong call argument" class this project has hit before)
  * - confirmed via ground-truth disasm at this exact call site: only r3-r8
- * (6 GPRs) are set up before the `bl`. UPDATED 2026-09-05: symbols.txt
- * still had the OLD `fn_800A4FA8` name for this address even though
- * game/DrawQuadAtCorners.c's own rename to the real name had already
- * landed - a real, if purely cosmetic, "relocation differs" false
- * positive on every rawdiff/diff_symbol call against this function until
- * fixed (see kero_sda_base_and_dol_byte_trap-style renamed-symbol-not-
- * updated-in-symbols.txt class of bug). */
+ * (6 GPRs) are set up before the `bl`. */
 
 extern f32 kRoundDataField0x3CZero;
 extern f32 lbl_8029E9F4;   /* 1.0f, matches LevelStateUpdate.c's own lbl_8029C8DC - hoisted into a local (kOne) at function entry below, matching retail's own real prologue float-preload (see this function's own doc comment) */
@@ -252,34 +246,19 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  * shapes above are all confirmed via m2c + ground-truth disasm
  * cross-check, not guessed.
  *
- * UPDATED 2026-09-05, 73.3% -> 77.7% fuzzy_match_percent:
- *   - fixed a real symbols.txt gap: `DrawQuadAtCorners` (game/
- *     DrawQuadAtCorners.c) had been renamed from `fn_800A4FA8` in its own
- *     .c file, but symbols.txt was never updated to match - dtk's own
- *     retail-side disasm kept generating the OLD name for that address,
- *     making every rawdiff/diff_symbol run against THIS function report a
- *     spurious "relocation differs" at that call site even though both
- *     sides genuinely called the same real address. Fixed by renaming the
- *     symbols.txt entry to match (see this file's own extern comment
- *     above for the full history).
- *   - hoisted `lbl_8029E9FC`/`lbl_8029EA7C`/`lbl_8029E9F4` into local
- *     variables (`accumStep`/`shakeScale`/`kOne`) read once at function
- *     entry: ground-truth disasm of retail's own prologue shows all 3
- *     pre-loaded into callee-saved float registers (f28/f29/f30) BEFORE
- *     the per-elapsed-frame loop even starts, not re-read fresh at each
- *     use the way this file's OWN doc comment already flagged 2 of the 3
- *     as "loop-hoisted" - reading the bare globals let MWCC decide for
- *     itself whether to keep them resident, which it wasn't doing.
- *     Confirmed via the relocation-SET-comparison technique (every
- *     symbol retail's disasm references vs every one this compile's own
- *     object references): the 3 constants now appear correctly hoisted
- *     into callee-saved float registers on both sides, just under
- *     different physical register NUMBERS (f31/f30/f29 here vs f28/f29/
- *     f30 in retail) - a remaining register-tiebreak, not a missing
- *     hoist, and retail's prologue still saves one more float register
- *     (f28-adjacent) than this compile does (real size 1636 vs this
- *     compile's 1604 bytes) - a genuine, still-open, small register-
- *     count gap for a future pass.
+ * `lbl_8029E9FC`/`lbl_8029EA7C`/`lbl_8029E9F4` are hoisted into local
+ * variables (`accumStep`/`shakeScale`/`kOne`) read once at function
+ * entry: ground-truth disasm of retail's own prologue shows all 3
+ * pre-loaded into callee-saved float registers (f28/f29/f30) before the
+ * per-elapsed-frame loop even starts - reading the bare globals lets
+ * MWCC decide for itself whether to keep them resident, which it
+ * wasn't doing. The 3 constants now appear correctly hoisted into
+ * callee-saved float registers on both sides, just under different
+ * physical register numbers (f31/f30/f29 here vs f28/f29/f30 in
+ * retail) - a remaining register-tiebreak, not a missing hoist.
+ * Retail's prologue still saves one more float register than this
+ * compile does (real size 1636 vs this compile's 1604 bytes) - a
+ * genuine, still-open, small register-count gap.
  */
 void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
     u8 *ctx = (u8 *) g_levelData;
