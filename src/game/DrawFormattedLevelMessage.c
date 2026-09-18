@@ -4,11 +4,7 @@
 #include "game/BindTextRenderState.h"
 #include "game/DrawFormattedLevelMessage.h"
 
-/* Matches the real definition (src/MSL/printf.c: int(const char *s, const
- * char *format, ...)) more precisely than the shared SDK header
- * (include/dolphin/stl.h: int(char*, char*, ...), non-const) - kept
- * local rather than switching to the weaker-typed header. */
-extern s32 sprintf(char *dst, const char *fmt, ...);
+extern int sprintf(char *s, const char *format, ...);
 extern void *lbl_8016A0A0[18]; /* 6 languages x 3 fields (sprintf format, line-1 text, optional line-2 text) - see game/sweep_data/sweep_data_801696EC.c */
 extern s32 lbl_8029BCC0[2]; /* real type/meaning unconfirmed - a small per-`b` (0/1) sprintf argument table */
 extern f32 lbl_8029C9AC; /* DrawText scale, shared with many other draw call sites */
