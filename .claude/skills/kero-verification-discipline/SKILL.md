@@ -293,6 +293,38 @@ function with `fuzzy_match_percent < 100.0` (the same near-100% list
 you'd scan for quick NonMatching wins) - that's what actually caught this
 one.
 
+**`fuzzy_match_percent` isn't simply "less trustworthy" than a strict
+instruction-position count - the two measure genuinely different things,
+and neither is unconditionally the "honest" one.** `fuzzy_match_percent`
+is a sequence-alignment score: it correctly recognizes that a block of
+instructions appearing in a DIFFERENT ORDER (e.g. retail batches several
+`.sdata2` float loads together near a function's top, this compile
+interleaves the same loads with their stores instead - same values,
+same logic, genuinely reordered) is still highly SIMILAR code, and
+scores it accordingly high. A strict positional instruction-count
+("N mismatches of M instructions", from `elfutil.py diff`) penalizes
+every instruction after the reorder point as "different" even though
+the logic is identical - producing a much lower, more pessimistic
+number for exactly this shape. **Before overriding a file's own
+`fuzzy_match_percent`-sourced `@note Match` line with a "more honest"
+positional-count number, check WHY they disagree**: if `raw_bytes_match`
+shows a 1-2 word pure relocation-naming diff (the well-known SDA/
+anonymous-pool-constant false-positive class), the low positional count
+is spurious and the honest fix is a small instruction-derived percentage
+close to the fuzzy one. But if the diff shows dozens of genuinely
+reordered instructions (not just relocation names), the fuzzy score is
+likely the MORE representative one, and a harshly low positional count
+is not actually "more honest" - it's measuring something else. Confirmed
+by a real incident: `ResetThrowResultLayoutPhase1/2.c`/`fn_800B6FE0`
+were first mis-diagnosed as "regressed by their own file fusion" purely
+because their positional instruction-count crashed far below their
+long-standing `fuzzy_match_percent` value; rebuilding each function as a
+TRULY STANDALONE isolated compile (outside the fused TU, exact
+pre-fusion source) reproduced the identical positional mismatch count,
+proving the gap predated the fusion entirely and was a reordered-load
+shape, not a regression - the fusion was innocent, and the original
+fuzzy-sourced percentage had been right all along.
+
 **Inverse audit (find free wins)**: query units where `metadata.complete`
 is `False` but every function already shows `fuzzy_match_percent == 100.0`
 - independently `rawdiff` each candidate before flipping its status
