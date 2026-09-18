@@ -2,10 +2,10 @@
 #include <string.h>
 #include "game/fn_80060EFC.h"
 #include "game/TimedEventLog3C.h"
+#include "game/fn_8006DE64.h"
 
 extern u8 lbl_80263C74[0xDC]; /* real backing storage - see game/AppendTimedEventCluster_80060DE8.c's own extern comment */
 extern TimedEventLog3C g_timedEventLog; /* real backing storage - see game/fn_80060EC8.c's own extern comment */
-extern void fn_8006DE64(void *ctx); /* still unclaimed - real 1-arg shape confirmed via this file's own disasm */
 
 /**
  * @note Address: 0x80060EFC

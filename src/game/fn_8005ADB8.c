@@ -2,10 +2,10 @@
 #include <string.h>
 #include "game/fn_8005ADB8.h"
 #include "game/TimedEventLog3C.h"
+#include "game/fn_8006DE64.h"
 
 extern u8 lbl_80263B64[0xD4]; /* real backing storage - see game/AppendTimedEventCluster_8005ACE4.c's own extern comment */
 extern TimedEventLog3C lbl_80263B28; /* real backing storage: game/DolphinRuntimeState.c's own `TimedEventLog3C lbl_80263B28` - address-contiguous immediately before lbl_80263B64. */
-extern void fn_8006DE64(void *ctx); /* still unclaimed - same function game/fn_80060EFC.c's own sibling reset calls */
 
 /**
  * @note Address: 0x8005ADB8

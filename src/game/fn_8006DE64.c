@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <string.h>
+#include "game/fn_8006DE64.h"
 
 /**
  * @note Address: 0x8006DE64
