@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorEventRecord.h"
 #include "game/RenderSlotFlags.h"
 #include "game/SetActorExtraDataFloats0x1C0x200x24.h"
 #include "game/fn_800874A8.h"
@@ -20,7 +21,7 @@
  * likely referenced only through a function-pointer table. Real
  * struct/field names unconfirmed.
  */
-void MaybeConfigureRenderSlotFromCtx(s32 unused, void *ctx) {
+void MaybeConfigureRenderSlotFromCtx(ActorEventRecord *unused, void *ctx) {
     void *slot = *(void **) ((u8 *) ctx - 0x10);
 
     if (slot != NULL) {

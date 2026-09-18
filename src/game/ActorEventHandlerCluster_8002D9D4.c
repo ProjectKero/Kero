@@ -64,7 +64,7 @@ void OpForwardSixLookups1(ActorEventRecord *record, void *stack) {
  * forwards `stack`'s own field -4 to MaybeSetActorExtraDataFlag0x2At0x21
  * (game/SetActorExtraDataFlag0x2At0x21.c).
  */
-void OpForwardIndexToHelper(void *owner, void *stack) {
+void OpForwardIndexToHelper(ActorEventRecord *owner, void *stack) {
     MaybeSetActorExtraDataFlag0x2At0x21((void *) ((s32 *) stack)[-1]);
 }
 

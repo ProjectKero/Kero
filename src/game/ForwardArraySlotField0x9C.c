@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorEventRecord.h"
 #include <game/GameState.h>
 
 /**
@@ -10,7 +11,7 @@
  * list-4 is a value. Sets that player record's own +0x9C s32 field in
  * g_levelData's per-player array.
  */
-void ForwardArraySlotField0x9C(void *owner, void *stack) {
+void ForwardArraySlotField0x9C(ActorEventRecord *owner, void *stack) {
     PlayerRecord *records = (PlayerRecord *) g_levelData;
     s32 index = *(s32 *) ((u8 *) stack - 8);
     s32 value = *(s32 *) ((u8 *) stack - 4);

@@ -428,7 +428,7 @@ void MaybeSpawnActorFromList(ActorEventRecord *dest, s32 *stack) {
  * extra-data buffer (+0x74)'s own first word, and sets bit 0x200 in
  * that buffer's +6 flags field.
  */
-void OpSetActorMessageTexCacheSlot(void *owner, void *stack) {
+void OpSetActorMessageTexCacheSlot(ActorEventRecord *owner, void *stack) {
     void *actor = ((void **) stack)[-2];
     s32 index = ((s32 *) stack)[-1];
     void *extraData = *(void **) ((u8 *) actor + 0x74);

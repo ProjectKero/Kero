@@ -100,6 +100,6 @@ void MaybeSetGlobalStateFlagByte(s32 unused, u8 *end) {
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue2(s32 unused, void *ctx) {
+void OpForwardActorInitValue2(ActorEventRecord *unused, void *ctx) {
     ShiftAndStoreHistoryByte(*(s32 *) ((u8 *) ctx - 4));
 }

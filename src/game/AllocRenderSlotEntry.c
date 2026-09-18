@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorEventRecord.h"
 #include "game/AllocActor.h"
 
 /**
@@ -14,7 +15,7 @@
  * of the 2 byte stores (retail does), not cached in a local (same "always
  * re-fetch" tell as game/RenderSlotLink.c).
  */
-void MaybeAllocRenderSlotEntry(void *ctx, void *src) {
+void MaybeAllocRenderSlotEntry(ActorEventRecord *ctx, void *src) {
     void *slot = AllocActor(8, *(s32 *) ((u8 *) src - 0xC), -1);
 
     if (slot != NULL) {

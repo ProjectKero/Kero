@@ -179,7 +179,7 @@ void OpSetActorExtraDataBitFlag0x1F(ActorEventRecord *dest, s32 *stack) {
  * MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete
  * (game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c).
  */
-void OpForwardIntEvent3(void *owner, void *stack) {
+void OpForwardIntEvent3(ActorEventRecord *owner, void *stack) {
     MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete((void *) ((s32 *) stack)[-1]);
 }
 
@@ -199,7 +199,7 @@ void OpForwardIntEvent3(void *owner, void *stack) {
  * actor's extra-data buffer (+0x74)'s own +0x1F byte's 7-bit `field`
  * sub-field to 1. Struct/field name still unconfirmed.
  */
-void OpForwardSetExtraDataFlagBits0x1F(void *owner, void *stack) {
+void OpForwardSetExtraDataFlagBits0x1F(ActorEventRecord *owner, void *stack) {
     void *actor = ((void **) stack)[-1];
     FlagByte *extraData = *(void **) ((u8 *) actor + 0x74);
 
@@ -316,7 +316,7 @@ void OpForwardTwoValues21(ActorEventRecord *dest, s32 *stack) {
  * `owner` is a real argument at the call site but never read here;
  * forwards `stack`'s own field -4 to fn_800603FC.
  */
-void OpForwardIntEvent4(void *owner, void *stack) {
+void OpForwardIntEvent4(ActorEventRecord *owner, void *stack) {
     fn_800603FC(((s32 *) stack)[-1]);
 }
 

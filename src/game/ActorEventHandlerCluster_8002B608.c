@@ -123,7 +123,7 @@ void MaybeForwardIntTwoFloats1(ActorEventRecord *dest, s32 *stack) {
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue13(s32 unused, void *ctx) {
+void OpForwardActorInitValue13(ActorEventRecord *unused, void *ctx) {
     MaybeDecrementActorCounterByte0x1E_2(*(void **) ((u8 *) ctx - 4));
 }
 
@@ -136,7 +136,7 @@ void OpForwardActorInitValue13(s32 unused, void *ctx) {
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue14(s32 unused, void *ctx) {
+void OpForwardActorInitValue14(ActorEventRecord *unused, void *ctx) {
     MaybeIncrementActorCounterByte0x1E_2(*(void **) ((u8 *) ctx - 4));
 }
 
@@ -246,7 +246,7 @@ void OpForwardScaledAngleParams1(ActorEventRecord *dest, s32 *stack) {
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue15(s32 unused, void *ctx) {
+void OpForwardActorInitValue15(ActorEventRecord *unused, void *ctx) {
     MaybeDecrementActorCounterByte0x1D_3(*(void **) ((u8 *) ctx - 4));
 }
 
@@ -259,7 +259,7 @@ void OpForwardActorInitValue15(s32 unused, void *ctx) {
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue16(s32 unused, void *ctx) {
+void OpForwardActorInitValue16(ActorEventRecord *unused, void *ctx) {
     MaybeIncrementActorCounterByte0x1D_3(*(void **) ((u8 *) ctx - 4));
 }
 

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorEventRecord.h"
 
 /**
  * @note Address: 0x80029138
@@ -11,7 +12,7 @@
  * field. Sibling of MaybeForwardExtraDataSetFlags0x6 (sets instead of
  * clears).
  */
-void MaybeForwardExtraDataClearFlags0x6(void *owner, void *stack) {
+void MaybeForwardExtraDataClearFlags0x6(ActorEventRecord *owner, void *stack) {
     void *actor = *(void **) ((u8 *) stack - 8);
     s32 mask = *(s32 *) ((u8 *) stack - 4);
     u16 *extraData = *(void **) ((u8 *) actor + 0x74);
@@ -29,7 +30,7 @@ void MaybeForwardExtraDataClearFlags0x6(void *owner, void *stack) {
  * into actor's extra-data buffer (+0x74)'s own +6 u16 field instead of
  * clearing.
  */
-void MaybeForwardExtraDataSetFlags0x6(void *owner, void *stack) {
+void MaybeForwardExtraDataSetFlags0x6(ActorEventRecord *owner, void *stack) {
     void *actor = *(void **) ((u8 *) stack - 8);
     s32 mask = *(s32 *) ((u8 *) stack - 4);
     u16 *extraData = *(void **) ((u8 *) actor + 0x74);

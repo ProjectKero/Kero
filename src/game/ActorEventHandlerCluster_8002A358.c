@@ -53,7 +53,7 @@ void OpForwardValueToDestField0x10_21(ActorEventRecord *dest, void *stack) {
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue5(s32 unused, void *ctx) {
+void OpForwardActorInitValue5(ActorEventRecord *unused, void *ctx) {
     fn_80094BD8(*(s32 *) ((u8 *) ctx - 4));
 }
 

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorEventRecord.h"
 #include "game/fn_8006FC38.h"
 
 
@@ -12,6 +13,6 @@
  * r3, only reads r4. Reached only through the per-actor-type
  * function-pointer table at g_actorEventOpcodeTable (508 entries).
  */
-void OpForwardActorInitValue(s32 unused, void *ctx) {
+void OpForwardActorInitValue(ActorEventRecord *unused, void *ctx) {
     fn_8006FC38(*(s32 *) ((u8 *) ctx - 4));
 }

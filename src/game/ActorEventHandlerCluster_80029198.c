@@ -235,7 +235,7 @@ void OpInitActorExtraDataPositionFields(ActorEventRecord *dest, s32 *stack) {
  * game/AllocActor.c's own re-link path. TRUE 100% match, confirmed via
  * ground-truth disasm (build/GKREB2/asm/auto_01_80029400_text.s).
  */
-void OpRelinkActorPoolNode(void *owner, void *stack) {
+void OpRelinkActorPoolNode(ActorEventRecord *owner, void *stack) {
     void *node = ((void **) stack)[-2];
 
     if (*(void **) node != NULL) {

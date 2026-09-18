@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorEventRecord.h"
 #include <game/GameState.h>
 
 /**
@@ -11,7 +12,7 @@
  * (a u16 flags field; same struct NewGameSetup.c writes byte 0x96=1
  * into directly).
  */
-void MaybeForwardLevelTransitionFlagBits0x96(void *owner, void *stack) {
+void MaybeForwardLevelTransitionFlagBits0x96(ActorEventRecord *owner, void *stack) {
     s32 value = *(s32 *) ((u8 *) stack - 4);
     g_levelTransitionParams.flags |= value;
 }

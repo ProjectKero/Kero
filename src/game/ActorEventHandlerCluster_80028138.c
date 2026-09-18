@@ -183,7 +183,7 @@ void OpForwardGlobalTwoValues1(ActorEventRecord *dest, s32 *stack) {
  * independently landed). The first parameter (`unused`) is genuinely
  * dead - retail never touches r3, only reads r4 directly.
  */
-void MaybeForwardActorPoolValue(s32 unused, void *arg1) {
+void MaybeForwardActorPoolValue(ActorEventRecord *unused, void *arg1) {
     fn_800ABF8C(g_actorManager, *(s32 *) ((u8 *) arg1 - 4));
 }
 
@@ -326,7 +326,7 @@ void OpForwardPtrThreeFloats1(ActorEventRecord *dest, s32 *stack) {
  * consecutive floats at +0xC/+0x10/+0x14, +0x18/+0x1C/+0x20,
  * +0x24/+0x28/+0x2C - real field name/struct not yet identified.
  */
-void OpForwardAxisAngleToActorManagerRotation(void *owner, void *stack) {
+void OpForwardAxisAngleToActorManagerRotation(ActorEventRecord *owner, void *stack) {
     f32 axis[3];
     Mtx44 mtx __attribute__((aligned(16)));
     u8 *rot = (u8 *) g_actorManager->primaryWidget;

@@ -295,7 +295,7 @@ void OpForwardZeroTwoValues1(ActorEventRecord *dest, s32 *stack) {
  * 0 (stop). TRUE 100% match, confirmed via ground-truth disasm
  * (build/GKREB2/asm/auto_01_8002A2C0_text.s).
  */
-void OpForwardAmbientSoundChannelIfEnabled(void *owner, void *stack) {
+void OpForwardAmbientSoundChannelIfEnabled(ActorEventRecord *owner, void *stack) {
     s32 channelPlusOne;
 
     if (((SaveSlotData *) g_currentSaveSlot)->bgmVolume & 2) {
@@ -315,7 +315,7 @@ void OpForwardAmbientSoundChannelIfEnabled(void *owner, void *stack) {
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue4(s32 unused, void *ctx) {
+void OpForwardActorInitValue4(ActorEventRecord *unused, void *ctx) {
     fn_80094BF4(*(s32 *) ((u8 *) ctx - 4));
 }
 

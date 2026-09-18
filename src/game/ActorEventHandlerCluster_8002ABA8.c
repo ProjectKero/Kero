@@ -13,7 +13,7 @@
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue7(s32 unused, void *ctx) {
+void OpForwardActorInitValue7(ActorEventRecord *unused, void *ctx) {
     fn_800CC418(*(s32 *) ((u8 *) ctx - 4));
 }
 

@@ -644,7 +644,7 @@ void OpForwardTwoValues5(ActorEventRecord *dest, s32 *stack) {
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue12(s32 unused, void *ctx) {
+void OpForwardActorInitValue12(ActorEventRecord *unused, void *ctx) {
     MaybePlayUISound(*(s32 *) ((u8 *) ctx - 4));
 }
 
@@ -657,6 +657,6 @@ void OpForwardActorInitValue12(s32 unused, void *ctx) {
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue36(s32 unused, void *ctx) {
+void OpForwardActorInitValue36(ActorEventRecord *unused, void *ctx) {
     Thunk_800CBDB4(*(s32 *) ((u8 *) ctx - 4));
 }

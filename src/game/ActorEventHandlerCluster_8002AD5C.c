@@ -14,7 +14,7 @@
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue10(s32 unused, void *ctx) {
+void OpForwardActorInitValue10(ActorEventRecord *unused, void *ctx) {
     fn_80066E18(*(s32 *) ((u8 *) ctx - 4));
 }
 
@@ -60,7 +60,7 @@ void OpForwardValueToDestField0x10_8(ActorEventRecord *dest, s32 *stack) {
  * ResetConfigStateByte instead - which takes no real argument,
  * so this just discards its own forwarded value.
  */
-void OpForwardActorInitValue11(s32 unused, void *ctx) {
+void OpForwardActorInitValue11(ActorEventRecord *unused, void *ctx) {
     ResetConfigStateByte(*(s32 *) ((u8 *) ctx - 4));
 }
 

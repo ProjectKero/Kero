@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorEventRecord.h"
 #include "game/fn_800353D8.h"
 
 
@@ -19,7 +20,7 @@
  * Real struct/field names unconfirmed - shape (id + 7 floats)
  * suggests a spawn/transform parameter block.
  */
-void MaybeForwardSpawnParams(s32 unused, void *ctx) {
+void MaybeForwardSpawnParams(ActorEventRecord *unused, void *ctx) {
     fn_800353D8(*(s32 *) ((u8 *) ctx - 0x20),
                 *(f32 *) ((u8 *) ctx - 0x1C),
                 *(f32 *) ((u8 *) ctx - 0x18),
