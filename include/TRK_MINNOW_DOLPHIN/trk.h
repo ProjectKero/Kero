@@ -125,7 +125,11 @@ void TRKNubMainLoop(void);
 
 extern void *gTRKInputPendingPtr;
 
-/* real SDK struct, verbatim (pikmin2's own targimpl.c) */
+/* Real SDK struct - every field independently verified via
+ * TRK_MINNOW_DOLPHIN/Portable/targimpl_7.c and targimpl_9.c, both
+ * Object(Matching)/TRUE 100% against ac-decomp's real targimpl.c source
+ * (NOT pikmin2 - per kero_pikmin2_sdk_match, TRK_MINNOW_DOLPHIN matches
+ * ac-decomp, not pikmin2). */
 typedef struct TRKStepStatus {
     BOOL active;    /* 0x0 */
     u8 type;        /* 0x4 - real storage is a single byte (confirmed via
