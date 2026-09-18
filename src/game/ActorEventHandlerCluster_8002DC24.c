@@ -210,7 +210,7 @@ void OpSetActorExtraDataBitFlag0x1F(ActorEventRecord *dest, void *stackRaw) {
  * (game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c).
  */
 void OpForwardIntEvent3(ActorEventRecord *owner, void *stack) {
-    MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete((Actor *) ((s32 *) stack)[-1]);
+    MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(((Actor **) stack)[-1]);
 }
 
 /**
