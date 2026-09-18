@@ -14,14 +14,21 @@
  * type 8, a dynamic 0x84 for type 13 via GetActorType13ExtraDataSize.c -
  * confirming extraData is a genuinely per-type-sized, not fixed-layout,
  * allocation, not a struct field this header can enumerate). Several
- * offsets below (unk08/unk18/unk24/unk2c/unk30) are real - repeatedly
+ * offsets below (unk08/unk18/vecA/vecB) are real - repeatedly
  * read/written the same way across independent files - but their
  * semantic meaning isn't independently confirmed yet; the `pad`
  * ranges have no confirmed accessor found yet at all. `poolBackLink`
  * (+0x0C) and `freeListNext` (+0x1C) are two DIFFERENT fields, not one
  * dual-purpose one - AllocActorSlot.c reads/writes them at disjoint
  * offsets, so a freed slot's list linkage never overlaps the allocated
- * back-link.
+ * back-link. IMPORTANT: converting a raw offset-cast call site to real
+ * struct-field access is not always codegen-neutral even when the
+ * field identity is 100% correct - always verify each conversion with
+ * a fresh rawdiff, and revert to raw casts (keeping the confirmed
+ * identity documented in prose) if it regresses a previously-matching
+ * function. Confirmed real case: game/SetSlotVec3Field.c's
+ * MaybeSpawnLinkedChildActor regressed from TRUE 100% to 47 real diffs
+ * when converted; kept as raw casts there.
  */
 typedef struct Actor {
     void *next;         /* 0x00 - singly-linked actor-list next pointer (a different list than the pool free-list at +0xC) */
@@ -35,12 +42,8 @@ typedef struct Actor {
     s16 unk18;                    /* 0x18 - template-derived signed value; >=0 sets flag bit 0x00800000 */
     u16 renderSlotBits;             /* 0x1A - bits 6-13 pack a render-slot index (`& ~0x3fc0` / `(slot<<6) & 0x3fc0`) */
     void *freeListNext;              /* 0x1C - while freed, links to the next free slot (pool's own +0xC head walks this chain); meaning while allocated unconfirmed */
-    u8 pad20[4];                      /* 0x20 */
-    f32 unk24;                        /* 0x24 - real f32, used with unk30 (`unk30 - unk24`) to feed a per-type extraData field; meaning unconfirmed */
-    u8 pad28[4];                       /* 0x28 */
-    f32 unk2c;                          /* 0x2C - real f32; meaning unconfirmed */
-    f32 unk30;                           /* 0x30 - real f32, see unk24 */
-    u8 pad34[4];                          /* 0x34 */
+    f32 vecAX, vecAY, vecAZ;          /* 0x20/0x24/0x28 - real Vec3 (confirmed via game/AllocRenderSlotFromKey.c's own 3-word block store); also independently read pairwise as unk24/unk30 (`unk30 - unk24`) to feed a per-type extraData field elsewhere - semantic meaning/name still unconfirmed */
+    f32 vecBX, vecBY, vecBZ;          /* 0x2C/0x30/0x34 - real Vec3, same confirmation source as vecA above; semantic meaning still unconfirmed */
     f32 posX, posY, posZ;                  /* 0x38/0x3C/0x40 - world-space position Vec3 */
     f32 rot[3][3];                           /* 0x44..0x64 - 3x3 rotation matrix, row-major; AllocActorSlot defaults it to identity */
     f32 scaleX, scaleY, scaleZ;                /* 0x68/0x6C/0x70 - scale Vec3, AllocActorSlot defaults to (1,1,1), AllocActor overrides for types 5/6 */
