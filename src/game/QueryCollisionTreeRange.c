@@ -43,23 +43,18 @@ extern f32 lbl_8029ED5C;
  * simplification) - same class of retail hand-unrolling already
  * documented for game/MergeAabbTreeRecursive.c's recursive AABB-merge walk.
  *
- * UPDATED 2026-09-10 (now that fn_8012C5C4 is independently TRUE 100%):
- * fixed 2 real bugs found via a fresh diff. (1) Both fn_8012C5C4 calls
- * passed a spurious 4th `radius` argument - the real disasm never sets up
- * a 4th argument register for either call. (2) The node1/node2 AABB
- * overlap tests were plain `if (A && B && ... && F) { ...body... }`
- * short-circuit chains; retail's real shape instead materializes the
- * result into a scratch register FIRST (`s32 overlapN = 0;` immediately
- * after the fn_8012C5C4 call, `overlapN = 1;` only inside the 6-condition
- * if), then gates the branch/leaf body behind a separate `if (overlapN)`
- * - matching the exact same speculative-result-register restructuring
- * fix already landed in game/TestCollisionNodeAabbOverlap.c. Declaring
- * `overlapN` (uninitialized) up front and assigning `overlapN = 0;` at
- * its real first-use point (right after the fn_8012C5C4 call, not at the
- * top of the block) was needed too - matches retail's own transient `r0`
- * usage instead of promoting it to a persistent callee-saved register.
- * raw_bytes_match: 136/203 -> 113/203 instruction mismatches, 776 -> 808
- * bytes (retail is 812). NonMatching, 2 residuals remain: the same
+ * The node1/node2 AABB overlap tests materialize their result into a
+ * scratch register FIRST (`s32 overlapN = 0;` immediately after the
+ * fn_8012C5C4 call, `overlapN = 1;` only inside the 6-condition if,
+ * assigned at its real first-use point rather than the top of the
+ * block), then gate the branch/leaf body behind a separate
+ * `if (overlapN)` - matches retail's own transient `r0` usage instead
+ * of promoting it to a persistent callee-saved register; a plain
+ * short-circuit `if (A && B && ...)` chain compiles differently. Same
+ * speculative-result-register shape as game/TestCollisionNodeAabbOverlap.c.
+ *
+ * NonMatching, 808 vs retail's 812 bytes, 113/203 instruction
+ * mismatches. 2 residuals remain: the same
  * `lfs f0`/`lfs f1` minSeed/maxSeed register-swap-plus-hoist-timing
  * tie-break as TestCollisionNodeAabbOverlap.c (not fixable there either),
  * and one real asymmetry in the 6th (last) condition's branch shape -
