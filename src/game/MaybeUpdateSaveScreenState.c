@@ -61,7 +61,7 @@ extern s32 GetLanguage(void);
 /**
  * @note Address: 0x8009F32C
  * @note Size: 0x2A0
- * @note Match: 91.99%
+ * @note Match: 92.02%
  *
  * GAME_STATE_SAVE_SCREEN (10)'s real per-frame update handler - see
  * game/GameStates.c's own dispatch table. Real signature is
@@ -107,7 +107,7 @@ extern s32 GetLanguage(void);
  * After the loop, if `g_frameUpdateSuspended` is 0: runs the shared
  * text-window/render-state reset (MaybeResetTextWindows/
  * SetTextRenderState), ticks `state->unk54`'s pending frame-copy
- * via fn_800BEC88 (0-arg, gated), calls DrawSaveScreenTextCrawl(state) (real per-
+ * via fn_800BEC88(state->unk54) (gated on that same field), calls DrawSaveScreenTextCrawl(state) (real per-
  * frame movie UI work, not independently decompiled), conditionally
  * ticks `fn_8008A920(state->unk1C)` when `state->unk0==0`, then runs the
  * exact same "flush render queue" tail every sibling hub-state update
@@ -126,8 +126,14 @@ extern s32 GetLanguage(void);
  * fix landed: caching `g_actorManager` and computing `handlers` right
  * before the loop (not at function entry) to match retail's own real
  * instruction placement - same technique game/SaveSlotSelectState.c's
- * own comment documents for its near-identical shape. Remaining gap
- * (142 real word diffs) is plain register-allocation/scheduling - not
+ * own comment documents for its near-identical shape. A 2nd real bug
+ * fixed 2026-09-18 (91.99% -> 92.02% fuzzy): `fn_800BEC88()` was called
+ * with zero arguments against a stale 0-arg header - real ground-truth
+ * disasm shows retail leaves r3 resident from the preceding
+ * `state->unk54` NULL-gate load rather than reloading it; fixed to pass
+ * that same pointer, now that fn_800BEC88's real 1-arg signature is
+ * confirmed via its own landed body (game/sweep/sweep_800BEC88.c).
+ * Remaining gap is plain register-allocation/scheduling - not
  * chased further given the size of this cluster (7 of
  * g_saveScreenStateHandlers' 14 distinct entries remain unclaimed `fn_`-named
  * functions - see this file's own extern comment above for the full
@@ -209,7 +215,7 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
         SetTextRenderState();
 
         if (*(s32 *) ((u8 *) state + 0x54) != 0) {
-            fn_800BEC88();
+            fn_800BEC88(*(void **) ((u8 *) state + 0x54));
         }
 
         DrawSaveScreenTextCrawl(state);

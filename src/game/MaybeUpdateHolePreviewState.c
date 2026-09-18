@@ -43,7 +43,7 @@ extern f32 lbl_8029EF70; /* 0.033333335, 1/30 - see game/MaybeUpdateHolePreviewL
 /**
  * @note Address: 0x800C5ABC
  * @note Size: 0x3A0
- * @note Match: 98.64%
+ * @note Match: 98.69%
  *
  * NonMatching, 97.5% -> 98.0% fuzzy (decomp-permuter found the win at
  * iteration 775: score 1170 -> 775, verified as a real object-code change
@@ -65,6 +65,13 @@ extern f32 lbl_8029EF70; /* 0.033333335, 1/30 - see game/MaybeUpdateHolePreviewL
  * documented residual above (retail delays copying `lbl_8029C1A0`'s
  * loaded value into its long-lived register until after the first
  * field read; this compile assigns it directly) - not chased further.
+ *
+ * 2026-09-18: 98.64% -> 98.69% fuzzy, another real dropped-argument bug:
+ * `fn_800BEC88()` was called with zero arguments against a stale 0-arg
+ * header - real ground-truth disasm shows retail leaves r3 resident from
+ * the preceding `state->frameCopyPendingPtr` NULL-gate load rather than
+ * reloading it; fixed now that fn_800BEC88's real 1-arg signature is
+ * confirmed via its own landed body (game/sweep/sweep_800BEC88.c).
  *
  * GAME_STATE_HOLE_PREVIEW (19)'s real per-frame update - see
  * include/game/GameState.h's own enum comment and
@@ -161,7 +168,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
         MaybeResetTextWindows();
         SetTextRenderState();
         if (state->frameCopyPendingPtr != 0) {
-            fn_800BEC88();
+            fn_800BEC88(state->frameCopyPendingPtr);
         }
         if (state->needsInitTextRenderState != 0) {
             MaybeInitTextRenderState((s32 *) state->needsInitTextRenderState);

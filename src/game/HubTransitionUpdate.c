@@ -427,7 +427,7 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
 /**
  * @note Address: 0x80024D28
  * @note Size: 0xB4C
- * @note Match: 74.32%
+ * @note Match: 74.73%
  *
  * State 0 (GAME_STATE_LOADING)'s real `update` - the hub/menu machine's
  * whole per-frame exoskeleton, driving BOTH real dispatches keyed by the
@@ -662,8 +662,19 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  *      here specifically by the exact boolean-reduction instruction
  *      sequence appearing at function entry rather than at the branch
  *      point. Fixed by hoisting the flag computation to the top.
+ *  15) `item->frameCopyPending` (HubItem.h +0x8) was declared a plain
+ *      `s32` flag, with both its real callees (fn_800BEC88/Thunk_800BEC64)
+ *      invoked on `&item->frameCopyPending` (address-of) per a PRIOR,
+ *      never-independently-reverified same-project claim. Real
+ *      ground-truth disasm at both call sites shows a single `lwz`
+ *      loading the field's own VALUE (immediately reused unclobbered for
+ *      the following `bl`, matching every sibling struct's
+ *      `frameCopyPendingPtr` field/calling convention - CourseSelectState.h/
+ *      HolePreviewState.h/SaveSlotSelectState.h), never an `addi` address
+ *      computation. Retyped the field to `s32 *frameCopyPendingPtr` and
+ *      both call sites to pass it directly (74.32% -> 74.73%).
  *
- * Remaining ~26% gap after all of the above: (a) the same systematic
+ * Remaining ~25% gap after all of the above: (a) the same systematic
  * 1-register-shift described above, now also affecting the newer code;
  * (b) `DrawOptionsBackground`'s early-return guard clause
  * (`MaybeDrawSoundOptionsMenu` + return) compiles as the NEAR/fall-through
@@ -793,8 +804,8 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
     fn_800BC8B8();
 
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
-    if (item->frameCopyPending != 0) {
-        fn_800BEC88();
+    if (item->frameCopyPendingPtr != NULL) {
+        fn_800BEC88(item->frameCopyPendingPtr);
         if (item->textRenderPending != 0) {
             MaybeInitTextRenderState(item->textRenderPending);
         }
@@ -811,7 +822,7 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
     RestoreRenderState();
     FinishFrameCopy();
 
-    if (item->frameCopyPending != 0) {
-        Thunk_800BEC64(&item->frameCopyPending);
+    if (item->frameCopyPendingPtr != NULL) {
+        Thunk_800BEC64(item->frameCopyPendingPtr);
     }
 }

@@ -99,17 +99,24 @@ typedef struct HubItem {
                             * float here" slot, not exclusively the title-
                             * screen pulse value (that's just phases 2/3/4's
                             * OWN use of it). */
-    s32 frameCopyPending; /* 0x08 - dispatcher-owned (MaybeUpdateLoadingScreenState
-                            * only): non-zero gates a call to fn_800BEC88 and,
-                            * on exit, is passed BY ADDRESS to Thunk_800BEC64
-                            * (which takes `s32 *`, i.e. it mutates this field
-                            * itself) - real purpose still not independently
-                            * understood (see that function's own file), but
-                            * its STRUCTURAL role (a dispatcher-level pending-
-                            * frame-copy-ish flag, not any one phase's own
-                            * state) is confirmed via disasm. */
+    s32 *frameCopyPendingPtr; /* 0x08 - dispatcher-owned (MaybeUpdateLoadingScreenState
+                            * only): non-NULL gates a call to fn_800BEC88(this)
+                            * and, later, Thunk_800BEC64(this) - the SAME
+                            * pointer value forwarded to both, not its address
+                            * (CORRECTS an earlier same-project claim that this
+                            * field was a plain s32 flag passed by address to
+                            * Thunk_800BEC64 - real ground-truth disasm at both
+                            * call sites shows a single `lwz` loading this
+                            * field's own VALUE, immediately reused unclobbered
+                            * for the following `bl`, never an `addi` address
+                            * computation; same "pending frame-copy" shape as
+                            * CourseSelectState.h/HolePreviewState.h/
+                            * SaveSlotSelectState.h's own frameCopyPendingPtr
+                            * fields). Real purpose still not independently
+                            * understood (see fn_800BEC88/Thunk_800BEC64's own
+                            * files). */
     s32 *textRenderPending; /* 0x0C - dispatcher-owned: non-zero (checked only
-                             * when frameCopyPending is also non-zero) gates a
+                             * when frameCopyPendingPtr is also non-NULL) gates a
                              * call to MaybeInitTextRenderState(textRenderPending) -
                              * really a TextWindowState* (game/
                              * MaybeInitTextRenderState.c), stored generically. */

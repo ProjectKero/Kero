@@ -113,6 +113,15 @@ extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/swe
  *    rejected - MWCC lowers contiguous case labels to the same
  *    range-check shape regardless of source declaration order, only a
  *    literal `||` chain preserves the real evaluation order.
+ * 4) `fn_800BEC88()` was called with zero arguments against a stale
+ *    0-arg header - real ground-truth disasm shows retail leaves r3
+ *    resident from the preceding `state->frameCopyPendingPtr` NULL-gate
+ *    load rather than reloading it; fixed now that fn_800BEC88's real
+ *    1-arg signature is confirmed via its own landed body
+ *    (game/sweep/sweep_800BEC88.c). Doesn't move this function's overall
+ *    fuzzy% (dwarfed by the larger structural gap below/already-shifted
+ *    byte offsets from earlier diffs), but a real correctness fix
+ *    nonetheless.
  *
  * Remaining gap is the same class of register-allocation tie-break already
  * documented in game/LevelStateStrokePlay.c/LevelStateAttractMode.c (extra
@@ -213,7 +222,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
             SetTextRenderState();
             SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
             if (state->frameCopyPendingPtr != NULL) {
-                fn_800BEC88();
+                fn_800BEC88(state->frameCopyPendingPtr);
             }
             if (state->textWindowPtr != NULL) {
                 MaybeInitTextRenderState(state->textWindowPtr);
