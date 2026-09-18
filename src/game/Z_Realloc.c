@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x80127D5C
  * @note Size: 0x2CC
- * @note Match: 78.46%
+ * @note Match: 78.46% (fuzzy)
  *
  * Real name confirmed via its own OSReport error string at `lbl_801640D8`:
  * "Z_Realloc: can't reallocate %dbytes to %dbytes\n" (the sibling

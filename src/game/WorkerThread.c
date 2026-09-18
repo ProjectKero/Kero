@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x800A0B44
  * @note Size: 0x70
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Confirmed (objdiff-cli's side-by-side display shows 4 branch-offset
  * "mismatches" that are display artifacts only, since this.o isn't linked
@@ -41,7 +41,7 @@ void DestroyWorkerThread(void *ctx) {
 /**
  * @note Address: 0x800A0BB4
  * @note Size: 0x3C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Takes the raw heap block base already fetched from ctx's +0x2B8 field (see
  * MaybeCreateWorkerThread / MaybeResumeWorkerThread below); both callers
@@ -61,7 +61,7 @@ BOOL MaybeIsWorkerThreadRunning(WorkerThreadBlock *block) {
 /**
  * @note Address: 0x800A0BF0
  * @note Size: 0x3C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Recovers the OSThread created by MaybeCreateWorkerThread from ctx's +0x2B8
  * field (the heap block base) by re-adding 0x4000, and resumes it if the
@@ -82,7 +82,7 @@ s32 MaybeResumeWorkerThread(void *ctx) {
 /**
  * @note Address: 0x800A0C2C
  * @note Size: 0x144
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Allocates a single WorkerThreadBlock (see game/WorkerThread.h) used as both
  * the new OSThread's 0x4000-byte stack (growing down from &block->thread) and

@@ -85,7 +85,7 @@ extern f32 lbl_8029EF04; /* 0.116666675, ~7/60 */
 /**
  * @note Address: 0x800C07FC
  * @note Size: 0x1D0
- * @note Match: 94.96%
+ * @note Match: 94.96% (fuzzy)
  *
  * GAME_STATE_VS_ARENA (20)'s real `update` handler - see game/
  * GameStates.c's own dispatch-table entry. Forwards (state,
@@ -223,7 +223,7 @@ void MaybeUpdateVsArenaState(s32 catchUpFrames) {
 /**
  * @note Address: 0x800C09CC
  * @note Size: 0x24B4
- * @note Match: 76.64%
+ * @note Match: 76.64% (fuzzy)
  *
  * Real body behind GAME_STATE_VS_ARENA's MaybeUpdateVsArenaState (game/
  * GameStates.c, still undecompiled - presumably just forwards here with a

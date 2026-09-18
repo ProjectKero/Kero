@@ -14,7 +14,7 @@ extern char kRibbitKingSaveMagic2[11]; /* "RibbitKing\0" - a 3rd copy of the sam
 /**
  * @note Address: 0x80005724
  * @note Size: 0x29C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Game/GameBoot.c's own BOOT_STAGE_CARD_LOAD handler - a 6-phase
  * (`cardState->phase`) memory-card bring-up sequencer that mounts the card,

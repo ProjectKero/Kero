@@ -7,7 +7,7 @@ extern u8 lbl_8029A810[0x1420];
 /**
  * @note Address: 0x801324AC
  * @note Size: 0x28
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sets the active TexCoordGen count (`lbl_8029A810+0x6E7`, the same field
  * game/DrawEngineFlush.c's own MaybeFlushChannelState comment already
@@ -27,7 +27,7 @@ void SetTexCoordGenCount(s32 count) {
 /**
  * @note Address: 0x801324D4
  * @note Size: 0x3C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sets one TexCoordGenRecord's `value` field (`lbl_8029A810+0xB14`,
  * stride 4 - see game/DrawEngineFlush.c's own TexCoordGenRecord),
@@ -47,7 +47,7 @@ void SetTexCoordGenValue(s32 slot, s32 value) {
 /**
  * @note Address: 0x80132510
  * @note Size: 0x6C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sets a full TexCoordGenRecord (compCode/shapeCode/value, always
  * forcing `mode = 0xFF` - the struct's own documented "disabled"
@@ -71,7 +71,7 @@ void DisableTexCoordGen(s32 slot, s32 compCode, s32 shapeCode, s32 value) {
 /**
  * @note Address: 0x8013257C
  * @note Size: 0x58
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sets one TevStageRecord's `rasSwap`/`texSwap` fields (+0x1C/+0x1D -
  * matches the real GXSetTevSwapMode(stage, rasSwap, texSwap) API
@@ -93,7 +93,7 @@ void SetTevSwapMode(s32 stage, s32 rasSwap, s32 texSwap) {
 /**
  * @note Address: 0x801325D4
  * @note Size: 0x48
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sets one TevStageRecord's `channel` field only (+0x17 - the same field
  * SetTevOrder's 4th argument writes), dirtying `unk6E4` bit `1<<stage` plus
@@ -115,7 +115,7 @@ void SetTevOrderChannel(s32 stage, s32 channel) {
 /**
  * @note Address: 0x8013261C
  * @note Size: 0x68
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sets one TevStageRecord's `texCoord`/`texMap`/`channel` fields
  * (+0x15/+0x16/+0x17 - matches the real GXSetTevOrder(stage, texCoord,
@@ -142,7 +142,7 @@ void SetTevOrder(s32 stage, s32 texCoord, s32 texMap, s32 channel) {
 /**
  * @note Address: 0x80132684
  * @note Size: 0x78
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sets one TevStageRecord's `alphaInA/B/C/D` fields (+0x10-0x13 -
  * matches the real GXSetTevAlphaIn(stage, a, b, c, d) API shape
@@ -166,7 +166,7 @@ void SetTevAlphaIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
 /**
  * @note Address: 0x801326FC
  * @note Size: 0x9C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sets one TevStageRecord's `alphaOp/alphaBias/alphaScale/
  * alphaClamp/alphaOutReg` fields (+0xB-0xF - matches the real
@@ -196,7 +196,7 @@ void SetTevAlphaOp(s32 stage, s32 op, s32 bias, s32 scale, s32 clamp, s32 outReg
 /**
  * @note Address: 0x80132798
  * @note Size: 0x78
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sets one TevStageRecord's `colorInA/B/C/D` fields (+0x6-0x9 -
  * matches the real GXSetTevColorIn(stage, a, b, c, d) API shape
@@ -220,7 +220,7 @@ void SetTevColorIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
 /**
  * @note Address: 0x80132810
  * @note Size: 0x9C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Sets one TevStageRecord's `colorOp/colorBias/colorScale/
  * colorClamp/colorOutReg` fields (+0x1-0x5 - matches the real

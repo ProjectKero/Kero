@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x8013F618
  * @note Size: 0x6C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * The early-return chain is modeled directly as `bgelr`/`bltlr`/`blelr`
  * rather than a nested if, and the elapsed-vs-duration clamp uses `>` (not

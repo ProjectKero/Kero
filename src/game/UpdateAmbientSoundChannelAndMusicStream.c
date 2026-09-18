@@ -10,7 +10,7 @@ extern u8 g_ambientSoundFadeTimer[1];
 /**
  * @note Address: 0x800CBC44
  * @note Size: 0xF4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Called once per frame from MainLoop.c. Drives the SAME single
  * persistent ambient-channel crossfade state machine as the standalone

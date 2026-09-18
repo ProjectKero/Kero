@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x800A636C
  * @note Size: 0xC
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * One of MaybeResetActorManager's own batch of per-field sub-object releasers
  * (see that file's own doc comment) - zeroes its target's own `+4` field. `a`

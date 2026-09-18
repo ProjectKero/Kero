@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x8014038C
  * @note Size: 0x5C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Transforms `count` packed vec3 points from `src` into `dst` by the 4x4
  * paired-single matrix `mtx` (8 psq_l pairs = 16 floats: 3 row-pairs used

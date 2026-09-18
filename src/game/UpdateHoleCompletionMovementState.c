@@ -170,7 +170,7 @@ extern void fn_8012CEC0(void *a, void *b, void *pos, u8 *row);
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 68.15%
+ * @note Match: 68.15% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState/
  * UpdateSwingCorridorMovementState (same actor movement/collision cluster) - shares their

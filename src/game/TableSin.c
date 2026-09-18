@@ -5,7 +5,7 @@ extern s16 lbl_8025C1E0[0x400];
 /**
  * @note Address: 0x8011D19C
  * @note Size: 0x8C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Fixed-point sine via a 0x400-entry quarter-wave lookup table (lbl_8025C1E0,
  * still living in an unclaimed data blob) with quadrant symmetry: arg0 is a

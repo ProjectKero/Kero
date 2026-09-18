@@ -84,7 +84,7 @@ extern f32 lbl_8029C97C; /* 5.0f */
 /**
  * @note Address: 0x8000A10C
  * @note Size: 0xA00
- * @note Match: 85.11%
+ * @note Match: 85.11% (fuzzy)
  *
  * `lbl_80164760+0x14`'s own state 3 - Champion mode's real "SWING" phase,
  * called through the same `LevelSubStateFn` shape as every sibling slot in

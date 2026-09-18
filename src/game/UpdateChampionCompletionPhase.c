@@ -13,7 +13,7 @@ extern const f32 lbl_8029C8D8; /* confirmed 0.0f constant, .sdata2:0x8029C8D8 - 
 /**
  * @note Address: 0x800085E0
  * @note Size: 0x104
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * `LevelSubStateFn table[11]` (game/LevelStateUpdate.c's own `table` at
  * `lbl_80164760+0x14`, indexed directly by `g_levelData[0]`) - reached

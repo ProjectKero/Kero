@@ -9,7 +9,7 @@ extern s32 lbl_8029C100;
 /**
  * @note Address: 0x8007D6CC
  * @note Size: 0x4C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Per-frame update for GAME_STATE_VS_SETUP (state 13, loads vsset.db) - real
  * state index CONFIRMED (see GameState.h's own comment for the full trace:
