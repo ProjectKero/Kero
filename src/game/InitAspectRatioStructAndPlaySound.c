@@ -23,23 +23,14 @@ extern const f32 lbl_8029CA7C;
  * +0x14=lbl_8029C9AC, +0x1d=3, then plays UI sound 0x178. Real struct/
  * field/constant names are unconfirmed; no caller found yet.
  *
- * NonMatching, 79.7% -> 84.1% fuzzy (2026-09-06). RE-TRIED 2026-09-04:
- * moving the `d+0x8=constA20` store statement earlier (right after
- * declaration, before the `d+0x0=s[1]` store) regressed to 18 raw
- * diffs - reverted. A ~2480-iteration permuter run that same session
- * found a false positive (score 415 looked better but regressed to 17
- * raw diffs on raw_bytes_match). UPDATE 2026-09-06: a longer ~25k-
- * iteration run found a genuine improvement (verified via a real
- * rebuild + report regen, not the permuter's own score) - moving
- * `d[0x1c] = 1` earlier (right after `threshold = lbl_8029C9AC`,
- * instead of after the if/else) plus 3 scratch-variable aliases for
- * the division/if-branch results. UPDATE 2026-09-17: all 6 pooled
- * `.sdata2` float constants were declared as bare (non-`const`) externs;
- * per kero_register_tiebreak_playbook's "always fix" rule, re-declared
- * `extern const` - real improvement, 31 -> 29 raw diffs, no regression.
- * Residual gap not fully closed; still the same opening
- * float-register-scheduling class of issue described in earlier
- * sessions' notes.
+ * NonMatching, 84.1% fuzzy (29 raw diffs). `d[0x1c] = 1` is hoisted
+ * right after `threshold = lbl_8029C9AC` (instead of after the
+ * if/else), and 3 scratch-variable aliases hold the division/if-branch
+ * results - both needed to match retail's real scheduling. All 6
+ * pooled `.sdata2` float constants are declared `extern const` (not
+ * bare externs), per the standing anonymous-vs-named pooled-constant
+ * rule. Residual gap not fully closed - still an opening
+ * float-register-scheduling class of issue, not chased further.
  */
 void InitAspectRatioStructAndPlaySound(void *dst, void *src) {
     u8 *d = (u8 *) dst;
