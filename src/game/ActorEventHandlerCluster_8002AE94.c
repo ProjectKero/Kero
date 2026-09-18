@@ -7,6 +7,7 @@
 #include "game/PlayUISound.h"
 #include "game/fn_800CC540.h"
 #include "game/ActorManager.h"
+#include "game/SpawnActorMarker.h"
 
 /* fn_800CC56C/Thunk_800CC5BC's real signatures (u16,u8) are
  * narrower than this file's own original (s32,s32) shape - kept local
@@ -190,10 +191,9 @@ void MaybeSpawnActorWithColor(ActorEventRecord *dest, s32 *stack) {
  * g_actorEventOpcodeTable.
  */
 void OpForwardSoundParams3(ActorEventRecord *dest, s32 *stack) {
-    extern s32 SpawnActorMarker(s32 a, s32 b, f32 c);
     extern void Nop_800CBA50(f32 a);
 
-    s32 result = SpawnActorMarker(stack[-4], stack[-3], *(f32 *) &stack[-2]);
+    s32 result = (s32) SpawnActorMarker(stack[-4], (void *) stack[-3], *(f32 *) &stack[-2]);
     Nop_800CBA50(*(f32 *) &stack[-1]);
     dest->result = result;
 }
@@ -252,17 +252,15 @@ void MaybeSpawnActorWithColor2(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002B1C0
  * @note Size: 0x40
+ * @note Match: 100%
  *
- * Event-forwarder: unpacks 2 int argSlots plus the `stack` pointer itself
- * and 1 float argSlot into SpawnActorMarker (same callee as
- * game/ForwardSoundParams3.c, different arg shape), storing its return
- * in dest->result. Reached only through g_actorEventOpcodeTable. True
- * 100%. Graduated out of the sweep pile.
+ * Event-forwarder: unpacks 2 int argSlots and 1 float argSlot into
+ * SpawnActorMarker (same callee as game/ForwardSoundParams3.c, different
+ * arg shape), storing its return in dest->result. Reached only through
+ * g_actorEventOpcodeTable.
  */
 void OpForwardSoundParams1(ActorEventRecord *dest, s32 *stack) {
-    extern s32 SpawnActorMarker(s32 a, s32 b, void *c, f32 d);
-
-    dest->result = SpawnActorMarker(stack[-3], stack[-2], (void *) stack, *(f32 *) &stack[-1]);
+    dest->result = (s32) SpawnActorMarker(stack[-3], (void *) stack[-2], *(f32 *) &stack[-1]);
 }
 
 /* MaybeInvokeMarkerCallbackA's real signature is (s32 flags16, void *pos,

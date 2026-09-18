@@ -11,6 +11,7 @@
 #include "game/fn_8004B898.h"
 #include "game/fn_8004BEE4.h"
 #include "game/CompareConfigStateWords.h"
+#include "game/SpawnActorMarker.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -34,7 +35,6 @@
  * unused tail, a known non-byte-exact residual (retail leaves those 2
  * FP registers as whatever was already live, not a fresh 0.0f load). */
 extern s32 FindNearestNodeAndStoreResult(s32 courseId, void *dst, f32 *out, f32 arg4, f32 arg5);
-extern u32 SpawnActorMarker(s32 code, void *ctx, f32 arg2);
 extern void fn_8012B7E4(void *ctx, s32 flag, s16 *idxOut, f32 *posOut, s32 arg4);
 /* Not yet decompiled (still an auto blob) - real 6-arg call shape
  * (4 GPR-class args + 2 float args) confirmed via this function's own
@@ -307,7 +307,7 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
             M2C_FIELD(actor, f32 *, 0x3C) = pos[1];
             M2C_FIELD(actor, f32 *, 0x40) = pos[2];
             if (*M2C_FIELD(rec, s32 **, 0x74) & 0x80000000) {
-                M2C_FIELD(st, u32 *, 0xC) = SpawnActorMarker(0x171, rec, lbl_8029D4F0);
+                M2C_FIELD(st, u32 *, 0xC) = (u32) SpawnActorMarker(0x171, rec, lbl_8029D4F0);
                 M2C_FIELD(st, u8 *, 4) = 0U;
                 SwitchAnimChannel(rec, 4);
                 M2C_FIELD(sub, u8 *, 0x1C) = 6U;
