@@ -64,15 +64,13 @@
  *   game/MaybeUpdateCourseSelectSelection.c's own documented `soundId`/
  *   return-value cases).
  *
- * NonMatching: every field offset, widget kind, and dispatch value
- * confirmed via full ground-truth disasm cross-check; not byte-tuned
- * against retail (honest first-cut landing, same bar as
- * game/UpdateVsArenaSetupState.c). UPDATED 2026-09-10: fixed the same
- * `lbl_80262718` extern-type bug as game/MaybeUpdateCourseSelectHintSubmenu.c
- * (a stray `void *` instead of the real `u8[0x3C0]` array, which made
- * `&lbl_80262718` address via `sda21` instead of retail's real
- * `lis`/`addi` pair) - 84.62% -> 84.99% fuzzy. Remaining diffs are
- * elsewhere in the function, not chased further this pass.
+ * NonMatching, 84.99% fuzzy: every field offset, widget kind, and
+ * dispatch value confirmed via full ground-truth disasm cross-check;
+ * not byte-tuned against retail (honest first-cut landing, same bar as
+ * game/UpdateVsArenaSetupState.c). See
+ * game/MaybeUpdateCourseSelectHintSubmenu.c for the `lbl_80262718`
+ * extern-type bug this file shares with several siblings. Remaining
+ * diffs are elsewhere in the function, not chased further.
  */
 s32 MaybeUpdateCourseSelectHintMenu(CourseSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
