@@ -90,6 +90,7 @@
 #include "m2c_macros.h"
 #include "game/GameSettings.h"
 #include "game/fn_8009A02C.h"
+#include "game/InitPadTriggerPopupRecord.h"
 
 s32 GetLanguage(void);
 M2C_UNK MaybeStoreDualSlotValue(void *, s32);
@@ -98,7 +99,6 @@ s32 AccessBitfieldFlagRecord(void *, s32 *);
 M2C_UNK fn_800BC148(void *, s32, s32, s32);
 M2C_UNK fn_800BC158(void *, s32, s32, s32);
 M2C_UNK fn_800BC53C(void *, s32, s32, s32);
-M2C_UNK fn_800BC59C(void *, void *, s32, s32);
 M2C_UNK ReleasePadTriggerPopupRecord(void *);
 void *fn_800BC6D0(void *, s32, void *);
 extern void *lbl_80169B4C[6];
@@ -141,7 +141,7 @@ s32 fn_8009B638(void *arg0) {
             fn_800BC158(new_var[1], 0x1B3, 0x154, 1);
             fn_800BC148(new_var[1], 0x1B3, 0x154, 1);
             M2C_FIELD(new_var[1], u16 *, 0x28) = M2C_FIELD(new_var[1], u16 *, 0x28) & ~0x4005;
-            fn_800BC59C(new_var[1], &fn_8009A02C, 0x10, 0);
+            InitPadTriggerPopupRecord(new_var[1], &fn_8009A02C, 0x10, 0);
             M2C_FIELD(new_var[1], f32 *, 0x20) = lbl_8029EAF0;
         }
         M2C_FIELD(arg0, void **, 0x14) = new_var[1];

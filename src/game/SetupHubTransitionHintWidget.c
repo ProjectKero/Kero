@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_800BC59C.h"
+#include "game/InitPadTriggerPopupRecord.h"
 #include "game/fn_800BF0A8.h"
 #include "game/sweep_800BC148.h"
 #include "game/fn_800BC53C.h"
@@ -75,7 +75,7 @@ extern s32 lbl_80169DA8[8];
  * After the switch (all 17 `kind`s converge here, whether via the shared
  * loop or their own inline one): sets widget+0x28 bit 0x800 if
  * `focusIndex` went negative, installs fn_800BF0A8 as the widget's
- * per-frame callback via fn_800BC59C(widget, fn_800BF0A8, 0x18, 0), sets
+ * per-frame callback via InitPadTriggerPopupRecord(widget, fn_800BF0A8, 0x18, 0), sets
  * +0x34 to 0x18, positions the widget at (boxX, boxY) via the standard
  * fn_800BC158/fn_800BC148 position+target pair (both called with the
  * IDENTICAL (boxX, boxY, 1) triple - "no pending movement" init, same
@@ -345,7 +345,7 @@ tail:
     if (focusIndex < 0) {
         *(u16 *) ((u8 *) node + 0x28) |= 0x800;
     }
-    fn_800BC59C(node, fn_800BF0A8, 0x18, 0);
+    InitPadTriggerPopupRecord(node, fn_800BF0A8, 0x18, 0);
     *(s16 *) ((u8 *) node + 0x34) = 0x18;
     fn_800BC158((s16 *) node, (s16) boxX, (s16) boxY, 1);
     fn_800BC148((s16 *) node, (s16) boxX, (s16) boxY, 1);

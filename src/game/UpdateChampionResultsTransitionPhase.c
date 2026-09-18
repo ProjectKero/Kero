@@ -75,7 +75,7 @@ extern f32 lbl_8029C91C;
  *    and `lbl_8029C918` as `height`. UPDATE: this stack delta vector is
  *    NOT dead - a prior pass here mischaracterized it as a "leftover
  *    register, not a real argument" (this cluster's own
- *    `fn_800BC59C`/`fn_80134C74` pattern) before `SetupAimTrailMarker` itself
+ *    `InitPadTriggerPopupRecord`/`fn_80134C74` pattern) before `SetupAimTrailMarker` itself
  *    had been decompiled; its real body forwards this exact vector into
  *    `fn_80140DE4` as a genuine normalize input, producing a live result
  *    written into the actor's own struct.

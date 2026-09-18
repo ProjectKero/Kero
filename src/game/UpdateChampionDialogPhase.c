@@ -4,6 +4,7 @@
 #include "game/AccessBitfieldFlagRecord.h"
 #include "game/fn_800BC53C.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
+#include "game/InitPadTriggerPopupRecord.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/sweep_800BC148.h"
 #include "game/fn_80008E08.h"
@@ -15,8 +16,6 @@ extern void ClearPadSlotFlags(u32 mask);
  * compiled bytes call it with zero C-visible arguments; kept local. */
 extern s32 GetLanguage(void);
 extern void *fn_800BC6D0(void);
-extern void fn_800BC59C(void *widget, void (*callback)(void), s32 a, s32 b); /* real 4-arg call shape confirmed via this call site - m2c's own raw output guessed a spurious 5th trailing void* argument from a leftover-live register (r7, reloaded fresh from ctx->708 right before the real call, not actually read by it) */
-/* still-unclaimed callback target, passed by address only */
 
 extern s32 g_gameStateFlags;
 extern s16 g_nextGameStateIndex;
@@ -40,7 +39,7 @@ extern u8 lbl_80169FC8[]; /* real per-language table, 8-byte stride (indexed by 
  * looking pair, confirmed via disasm, not a transcription slip).
  * Positions it via `fn_800BC158`/`fn_800BC148`, clears 2 bits on its own
  * `+0x28` halfword (`~0x4005`), registers a callback
- * (`fn_800BC59C(widget, fn_80008E08, 0x10, 0)`), configures pad-repeat
+ * (`InitPadTriggerPopupRecord(widget, fn_80008E08, 0x10, 0)`), configures pad-repeat
  * (`ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA)`), then sets 1 bit back on
  * `+0x28` (`|= 5`) and advances to state 1.
  *
@@ -56,8 +55,10 @@ extern u8 lbl_80169FC8[]; /* real per-language table, 8-byte stride (indexed by 
  *
  * Confirmed via m2c (clean output, no M2C_ERROR spots) + full ground-
  * truth disasm cross-check - the only real correction needed was
- * `fn_800BC59C`'s true 4-arg call shape (see its own extern comment
- * above).
+ * `InitPadTriggerPopupRecord`'s true 4-arg call shape (m2c's own raw
+ * output guessed a spurious 5th trailing void* argument from a
+ * leftover-live register, r7, reloaded fresh from ctx->708 right before
+ * the real call but not actually read by it).
  *
  * NonMatching, 95.8% fuzzy match (our compile 424 bytes vs retail's real
  * 428) after 2 real fixes: the `+0x28` flags-clear needed to stay a wide
@@ -97,7 +98,7 @@ s32 UpdateChampionDialogPhase(void *ctx_) {
             u16 *flags = (u16 *) (*(u8 **) (ctx + 0x708) + 0x28);
             *flags = (u16) (*flags & ~0x4005);
         }
-        fn_800BC59C(*(void **) (ctx + 0x708), fn_80008E08, 0x10, 0);
+        InitPadTriggerPopupRecord(*(void **) (ctx + 0x708), fn_80008E08, 0x10, 0);
         ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
 
         *(u16 *) (*(u8 **) (ctx + 0x708) + 0x28) |= 5;
