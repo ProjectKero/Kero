@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/DispatchNodeListByKind.h"
 #include "game/fn_80051F3C.h"
 #include "game/BuildAndFlushRenderSlotChildren.h"
 #include "game/fn_80062174.h"
