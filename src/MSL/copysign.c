@@ -10,6 +10,7 @@
 /**
  * @note Address: 0x800FE3FC
  * @note Size: 0x28
+ * @note Match: 100%
  */
 double copysign(double x, double y)
 {

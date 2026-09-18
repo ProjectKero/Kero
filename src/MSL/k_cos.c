@@ -14,6 +14,7 @@ static const double C6 = -1.13596475577881948265e-11;
 /**
  * @note Address: 0x800FD414
  * @note Size: 0xF4
+ * @note Match: 100.00%
  */
 double __kernel_cos(double x, double y) {
     double a, hz, z, r, qx;

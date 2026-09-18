@@ -20,6 +20,7 @@
 /**
  * @note Address: 0x800F747C
  * @note Size: 0xBC
+ * @note Match: 100%
  *
  * Own file - sandwiched exactly between MSL/CloseConsole.c and
  * Runtime.PPCEABI.H/__va_arg.c (contiguous with both).
@@ -53,6 +54,7 @@ DSIOResult __TRK_write_console(u32 handle, u8 *buffer, u32 *count, void *ref_con
 /**
  * @note Address: 0x800F7538
  * @note Size: 0xBC
+ * @note Match: 100%
  *
  * Appended, exactly contiguous with __TRK_write_console above.
  */
