@@ -123,34 +123,30 @@ extern const f32 lbl_8029EF20; /* 10.0 */
  *     than the sibling wizard's own ConfigurePadRepeatState(1, ...) call, consistent
  *     with this screen supporting more simultaneous input sources.
  *
- * NonMatching - was ~59.6% (objdiff-cli against build/GKREB2/obj/
- * auto_01_800C2E80_text.o). Every field offset, call signature, and
- * constant was cross-checked against ground-truth disasm and this
+ * NonMatching, 61.06% fuzzy (549/883 instruction mismatches, compiled
+ * size 3020 vs retail's real 3044). Every field offset, call signature,
+ * and constant was cross-checked against ground-truth disasm and this
  * project's own already-confirmed VsArenaSetupState struct (include/
- * game/UpdateVsArenaSetupState.h). UPDATED 2026-09-10 (elfutil.py
- * diff --full byte-level pass, compiled size 3020 vs retail's real
- * 3044, both unchanged by this pass): found and fixed 3 more real bugs
- * beyond the earlier prologue/register-caching fixes - (1) all 3 reads
- * of `saveSlot+0x7C` (the real `unlockMask` s32 field) were `u8`/`lbz`
- * instead of `s32`/`lwz`, now byte-identical at every one of those
- * loads; (2) every VsArenaWidget pair-store in this function needed
+ * game/UpdateVsArenaSetupState.h). 3 real bugs found and fixed via a
+ * byte-level `elfutil.py diff --full` pass: (1) all 3 reads of
+ * `saveSlot+0x7C` (the real `unlockMask` s32 field) were `u8`/`lbz`
+ * instead of `s32`/`lwz`; (2) every VsArenaWidget pair-store needed
  * `target` written before `current` (not source declaration order) to
- * match retail's real store order - fixed throughout (bulk 197-entry
- * loop, the 2 highlight widgets, the 4 ENTRY-row widgets); (3) the 2nd
- * highlight widget's real index is `unk66+4`, not `unk66+68` (a genuine
- * logic bug - `+68` pointed at an unrelated widget inside the per-
- * player STOCKED-item grid range), confirmed via raw address arithmetic
- * against retail's disasm. Also CONFIRMED the bulk widget-init loop's
- * "16-wide unrolled mtctr/bdnz + 5-entry remainder tail" shape (item 5
- * above) was a stale claim - MWCC's `-O4` already produces that exact
- * shape from the plain `for (i=0;i<0xC5;i++)` loop with no rewrite
- * needed; that whole 64-store block is now raw-byte-identical to
- * retail. Remaining gap is a register-allocation residual: retail's
- * prologue saves r24-r31 (`stmw r24,-0x20`) - one more callee-saved GPR
- * than this compile's r25-r31 (`stmw r25,-0x1c`) - which shifts every
- * later stack slot/branch-target offset through the rest of the
- * function; not yet root-caused which extra value retail keeps live in
- * that 8th register, a scoped follow-up for a future pass.
+ * match retail's real store order - fixed throughout (the bulk
+ * 197-entry loop, the 2 highlight widgets, the 4 ENTRY-row widgets);
+ * (3) the 2nd highlight widget's real index is `unk66+4`, not
+ * `unk66+68` (a genuine logic bug - `+68` pointed at an unrelated
+ * widget inside the per-player STOCKED-item grid range), confirmed via
+ * raw address arithmetic against retail's disasm. The bulk widget-init
+ * loop's "16-wide unrolled mtctr/bdnz + 5-entry remainder tail" shape
+ * needs no rewrite - MWCC's `-O4` already produces it from the plain
+ * `for (i=0;i<0xC5;i++)` loop; that whole 64-store block is raw-byte-
+ * identical to retail. Remaining gap is a register-allocation residual:
+ * retail's prologue saves r24-r31 (`stmw r24,-0x20`) - one more
+ * callee-saved GPR than this compile's r25-r31 (`stmw r25,-0x1c`) -
+ * which shifts every later stack slot/branch-target offset through the
+ * rest of the function; not yet root-caused which extra value retail
+ * keeps live in that 8th register.
  */
 void MaybeInitVsArenaState(void) {
     ActorManager *actorManager = g_actorManager;
