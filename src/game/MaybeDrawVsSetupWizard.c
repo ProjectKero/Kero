@@ -15,7 +15,7 @@
  * code and game/ShopMenuGrid.c already use"). Each element is itself a
  * pointer to some actor/slot record, cast to s32 like every other user of
  * this array in the project. */
-extern s32 lbl_80262AD8[640];
+extern s32 g_renderSlotHandleTable[640];
 
 /* Shared screen-fade overlay/fade-state pair drawn at the tail of many state
  * draw functions (game/ResultsStateUpdate.c/game/ScorecardStateUpdate.c/
@@ -96,10 +96,10 @@ typedef struct {
 /* Same "resolve a render-slot handle's own message/font texture id, then
  * BindTextTexture it" idiom as game/fn_80006AA4.c's own documented
  * `BindTextTexture(*(u16*)(sub+0x2E))` - `slotIndex` here is always a
- * literal small constant (4 or 6) into lbl_80262AD8's 640-entry array,
+ * literal small constant (4 or 6) into g_renderSlotHandleTable's 640-entry array,
  * real per-index meaning not confirmed. */
 static void BindSlotMessageTexture(s32 slotIndex) {
-    u8 *slot = (u8 *) lbl_80262AD8[slotIndex];
+    u8 *slot = (u8 *) g_renderSlotHandleTable[slotIndex];
     u16 idx = *(u16 *) (slot + 0x14);
     TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
     u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;

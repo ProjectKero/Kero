@@ -15,7 +15,7 @@
 #include "game/LanguageStringTables.h"
 
 extern s32 g_frameUpdateSuspended;
-extern s32 lbl_80262AD8[640]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
+extern s32 g_renderSlotHandleTable[640]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern u8 lbl_8016C9B0[0x320]; /* claimed data table, see game/sweep_data/sweep_data_8016A5F8.c - real field layout not recovered, used here purely as a TexturedRect-shaped quad source */
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
@@ -43,7 +43,7 @@ extern void fn_80075838(void *ctx, s32 elapsedFrames, u8 *scratch); /* this stat
  * below get filled in). Then, unless the game is frame-suspended: resets
  * text-window/render state, draws the fullscreen gradient background
  * (`ctx+0x28`/`+0x2C` colors), binds a render-slot handle
- * (`lbl_80262AD8[6]`, the SAME "handle -> `+0x14` count -> `g_actorManager
+ * (`g_renderSlotHandleTable[6]`, the SAME "handle -> `+0x14` count -> `g_actorManager
  * +0x4C` array" indirection game/fn_80065680.c's own Shop-screen draw
  * helper already established) and draws a 9-row x 6-column grid of
  * `lbl_8016C9B0`-sourced quads (9 rows, 6 columns - the "9-column tile
@@ -129,7 +129,7 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
          * quad pointer ran this whole block even when tab==0, a real
          * over-eager-draw bug, not just a register-alloc gap. */
         if (ctx[0x18] != 0) {
-            void *countHolder = (void *) lbl_80262AD8[6];
+            void *countHolder = (void *) g_renderSlotHandleTable[6];
             u16 count = *(u16 *) ((u8 *) countHolder + 0x14);
             u8 *nested = (u8 *) g_actorManager->shapeTable;
             void *item = nested + count * 8;
@@ -174,7 +174,7 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
                 }
             }
         } else {
-            void *countHolder = (void *) lbl_80262AD8[6];
+            void *countHolder = (void *) g_renderSlotHandleTable[6];
             u16 count = *(u16 *) ((u8 *) countHolder + 0x14);
             u8 *nested = (u8 *) g_actorManager->shapeTable;
             void *item = nested + count * 8;

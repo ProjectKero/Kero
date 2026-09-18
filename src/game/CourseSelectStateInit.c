@@ -38,7 +38,7 @@
 extern void *lbl_8029C0A8; /* the real CourseSelectState blob pointer - shared slot with CharacterSelectState's own lbl_8029C0A8 */
 extern u8 g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's own extern comment */
 extern u8 lbl_80167548[0x48]; /* shared per-course-kind descriptor table (0xC-byte stride: +0 kind id, +4 a word forwarded straight to fn_800ABFE0/AllocRenderSlotFromKey as its own 3rd arg, +8 a float used as a per-kind position/scale value) - see game/sweep_data/sweep_data_80167448.c */
-extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
+extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-state blob, see game/MessageChannelParams.c's own extern comment; own +0x1168 field is a message-texture-cache base this function reads twice */
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
@@ -92,14 +92,14 @@ extern s32 lbl_8029C040; /* cleared to 0 right before the LoadDvdAssetEntry call
  *    planet actor independently carries a real Mtx-based world position +
  *    orientation, not a shared 2D sprite sheet. See
  *    game/MaybeUpdateCourseSelectSelection.c for how ONE specific render
- *    slot (`lbl_80262AD8[2]`, the current-selection highlight slot) later
+ *    slot (`g_renderSlotHandleTable[2]`, the current-selection highlight slot) later
  *    gets its own rotation submatrix smoothly re-blended between
  *    `lbl_80168548`'s 5 real 72-degree-apart carousel-slot angles as the
  *    player switches worlds.
  * 3) Loads this screen's own DVD asset table entry, unpacking 5 of its 6
  *    message-texture-cache slots (same MaybeFlushMessageTextureCacheEntry
  *    shell as game/CharacterSelectState.c's own Init), then 2 more
- *    GetMessageTexCacheSlot lookups (gated on lbl_80262AD8[1]/[0x1D] being
+ *    GetMessageTexCacheSlot lookups (gated on g_renderSlotHandleTable[1]/[0x1D] being
  *    non-NULL) that reset/cache a couple of message-channel slot fields -
  *    real call shape confirmed via disasm, exact field semantics kept as
  *    raw offset casts (flagged, not guessed).
@@ -108,8 +108,8 @@ extern s32 lbl_8029C040; /* cleared to 0 right before the LoadDvdAssetEntry call
  *    a render slot's own "unlocked" bit (or, for a 3-entry sub-range,
  *    resets a message-channel slot's own cached id) when the matching
  *    world/course isn't yet unlocked - real bit-test/branch structure
- *    confirmed via disasm, the exact struct identity behind `lbl_80262AD8
- *    + i*4 + 0xC8` (i.e. `lbl_80262AD8[i+0x32]`) past its own confirmed
+ *    confirmed via disasm, the exact struct identity behind `g_renderSlotHandleTable
+ *    + i*4 + 0xC8` (i.e. `g_renderSlotHandleTable[i+0x32]`) past its own confirmed
  *    640-s32-handle shape is unconfirmed here (raw offset cast, flagged).
  * 5) The usual level-transition-params reset, ambient-sound-channel/BGM/SE
  *    volume restore, and grow/fade-state task registration tail shared
@@ -205,7 +205,7 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
             if (slotIndex != 0) {
                 *(u16 *) (a + 0x1a) = (u16) ((*(u16 *) (a + 0x1a) & ~0x3fc0) | ((slotIndex << 6) & 0x3fc0));
                 if (slotIndex <= 0x280) {
-                    lbl_80262AD8[slotIndex - 1] = (s32) a;
+                    g_renderSlotHandleTable[slotIndex - 1] = (s32) a;
                 }
             }
 
@@ -236,11 +236,11 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
     }
 
     /* 2 message-texture-cache slot resets gated on 2 specific
-     * lbl_80262AD8 handles being non-NULL - real call shape confirmed via
+     * g_renderSlotHandleTable handles being non-NULL - real call shape confirmed via
      * disasm, exact field semantics on the returned slot kept as raw
      * offset casts (flagged, not guessed). */
-    if (lbl_80262AD8[1] != 0) {
-        s32 idx = fn_800B0888((void *) lbl_80262AD8[1], 0);
+    if (g_renderSlotHandleTable[1] != 0) {
+        s32 idx = fn_800B0888((void *) g_renderSlotHandleTable[1], 0);
         if (idx >= 0) {
             u8 *slot = (u8 *) GetMessageTexCacheSlot(*(void **) (lbl_8029A810 + 0x1168), idx);
             f32 blend = lbl_8029D384 - lbl_8029D3A0;
@@ -252,8 +252,8 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
             (*(u8 **) (slot + 0x20))[4] = 3;
         }
     }
-    if (lbl_80262AD8[0x1D] != 0) {
-        s32 idx = fn_800B0888((void *) lbl_80262AD8[0x1D], 0);
+    if (g_renderSlotHandleTable[0x1D] != 0) {
+        s32 idx = fn_800B0888((void *) g_renderSlotHandleTable[0x1D], 0);
         if (idx >= 0) {
             u8 *slot = (u8 *) GetMessageTexCacheSlot(*(void **) (lbl_8029A810 + 0x1168), idx);
             state->msgTexCacheSlot = slot;
@@ -320,11 +320,11 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
      * unconfirmed beyond the 3 bits retail clears here) when NOT unlocked;
      * a 3-entry sub-range (0x1A..0x1C) instead resets a message-channel
      * slot's own cached id via the same fn_800B0888/GetMessageTexCacheSlot
-     * shape used above. Real identity of `lbl_80262AD8[i+0x32]` past its
+     * shape used above. Real identity of `g_renderSlotHandleTable[i+0x32]` past its
      * own confirmed 640-s32-handle shape is unconfirmed (raw offset cast,
      * flagged rather than guessed). */
     for (i = 0; i < 0x22; i++) {
-        void *obj = (void *) lbl_80262AD8[i + 0x32];
+        void *obj = (void *) g_renderSlotHandleTable[i + 0x32];
         u32 lo = *(u32 *) ((u8 *) g_currentSaveSlot + 0xc0);
         u32 hi = *(u32 *) ((u8 *) g_currentSaveSlot + 0xc4);
         s32 unlocked = (i < 0x20) ? ((lo >> i) & 1) : ((hi >> (i - 0x20)) & 1);

@@ -158,7 +158,7 @@ void OpForwardSoundParams4(ActorEventRecord *dest, void *stackRaw) {
  *
  * Reached through g_actorEventOpcodeTable (see game/ActorEventRecord.h) -
  * `dest`/`stack` are the real record/argSlots pair, not independent
- * pointers, same convention as MaybeQueueActorSpawnA/B
+ * pointers, same convention as OpQueueActorSpawnA/B
  * (game/ActorSpawnQueue.c). `dest` IS used here - the spawn result is
  * stored into its own `result` field (+0x10), confirming `owner`/`dest`
  * really is the dispatching ActorEventRecord itself. Spawns via

@@ -44,7 +44,7 @@ extern struct {
     u16 x, y;
 } lbl_8016CFEC[0x59];
 
-extern s32 lbl_80262AD8[640]; /* shared render-slot table, see e.g. game/ActorEventHandlerCluster_800295B8.c */
+extern s32 g_renderSlotHandleTable[640]; /* shared render-slot table, see e.g. game/ActorEventHandlerCluster_800295B8.c */
 extern u8 lbl_8029A810[0x1420]; /* shared message/UI GX-state blob, see memory kero_message_channel_params */
 
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/
@@ -108,7 +108,7 @@ extern f32 lbl_8029E4E0; /* 0.015625 */
  *    game/LevelState.c's own aligned `colorStart`/`colorEnd` locals (see that
  *    file's own comment for the fuller evidence trail).
  * 3) InitObjectPoolNodes(g_actorManager, wizard+0x1CE4, 4).
- * 4) If lbl_80262AD8[0] (a real render-slot handle) is non-NULL, looks
+ * 4) If g_renderSlotHandleTable[0] (a real render-slot handle) is non-NULL, looks
  *    up that slot's own +0x14 icon id against a SEPARATE 8-byte-stride
  *    table reached via g_actorManager's own +0x4C field (structurally
  *    similar to, but a different table from, the lbl_8029A810+0x1168
@@ -219,8 +219,8 @@ void MaybeInitVsSetupState(void) {
     fn_80142330(unusedMtx, lbl_8029E4C8, lbl_8029E4CC, lbl_8029E4AC);
     InitObjectPoolNodes(actorManager, w + 0x1CE4, 4);
 
-    if ((u32) lbl_80262AD8[0] != 0) {
-        void *slot = (void *) lbl_80262AD8[0];
+    if ((u32) g_renderSlotHandleTable[0] != 0) {
+        void *slot = (void *) g_renderSlotHandleTable[0];
         s32 iconId = *(u16 *) ((u8 *) slot + 0x14);
         u8 *renderTable = (u8 *) actorManager->shapeTable;
         s32 elemOff = iconId * 8 + 8;

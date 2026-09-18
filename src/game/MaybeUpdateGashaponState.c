@@ -15,7 +15,7 @@
 
 extern void *lbl_8029C0E0; /* Gashapon-state blob pointer, see game/MaybeExitGashaponState.c's own extern comment */
 extern s32 g_frameUpdateSuspended; /* real, project-wide "suppress this frame's own draw" gate - purpose beyond that unconfirmed */
-extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment */
+extern s32 g_renderSlotHandleTable[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment */
 extern TexturedRect lbl_8016C688[0x27]; /* .data, real 39-entry TexturedRect atlas (0x270/sizeof(TexturedRect)==0x27), see game/sweep_data/sweep_data_8016A5F8.c's own storage definition */
 extern TexturedRect lbl_8016C8F8; /* .data, a single real TexturedRect, see game/sweep_data/sweep_data_8016A5F8.c's own storage definition */
 #include "game/FadeState.h"
@@ -49,7 +49,7 @@ extern void fn_80072974(void *state);
  *
  * The draw itself: resets/binds text render state, paints a solid
  * fullscreen overlay quad, rebinds the active player's own render-slot
- * portrait texture (lbl_80262AD8[4], the SAME slot/idiom game/
+ * portrait texture (g_renderSlotHandleTable[4], the SAME slot/idiom game/
  * DrawHolePreviewModeSelector.c's own `Thunk_800A52D8`/`BindTextTexture`
  * pair uses) and a 10-row x 6-column scrolling tiled background (60
  * quads from a single source tile, lbl_8016C688[0x12], offset by a
@@ -138,7 +138,7 @@ void MaybeUpdateGashaponState(s32 arg) {
              * index register, exactly like that file's own comment
              * documents). */
             struct { s32 a, b; } *table = g_actorManager->shapeTable;
-            void *slotRec = (void *) lbl_80262AD8[4];
+            void *slotRec = (void *) g_renderSlotHandleTable[4];
             u16 idx = *(u16 *) ((u8 *) slotRec + 0x14);
             sub = (void *) table[idx + 1].a;
         }

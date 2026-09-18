@@ -7,7 +7,7 @@
 
 extern void *g_currentSaveSlot;
 #include "game/LevelTransitionParams.h"
-extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
+extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 
 extern f32 lbl_8029C8C8;
 extern f32 lbl_8029C8D8;
@@ -41,7 +41,7 @@ extern f32 lbl_8029C8D8;
  * cluster's convention.
  *
  * NonMatching, 94.8% fuzzy match (our compile 460 bytes vs retail's real
- * 464) after fixing a real signed/unsigned compare (the `lbl_80262AD8[6]`
+ * 464) after fixing a real signed/unsigned compare (the `g_renderSlotHandleTable[6]`
  * non-NULL check needs a pointer/unsigned comparison, not `s32`'s own
  * default signed one) and un-caching `childC`/`childD` to match this
  * cluster's own recurring "retail re-reads from memory" gotcha (see
@@ -60,7 +60,7 @@ s32 fn_80008A8C(void *ctx_, f32 dt) {
         CopyActorManagerSlotWidget(actorManager, 1, 0);
         fn_800ABF8C(actorManager, 1);
 
-        if (*(void **) &lbl_80262AD8[6] != NULL) {
+        if (*(void **) &g_renderSlotHandleTable[6] != NULL) {
             u8 *rec = ctx + (ctx[0xE] * 0xA0) + 0x14;
             void *childA = *(void **) (rec + 4);
             void *childB = *(void **) (rec + 0x14);

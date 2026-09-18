@@ -7,7 +7,7 @@
  * comment for the full explanation. */
 extern s16 GetActorManagerTextureId(u16 a);
 
-extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
+extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 
 /**
  * @note Address: 0x800511C8
@@ -17,7 +17,7 @@ extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see
  * variant of the already-landed game/InitTargetLockState.c's own
  * single-target `GetActorManagerTextureId(target->0x14)` pattern: for each of 4
  * render-slot indices in `renderSlotIndices[]` (1-based indices into
- * `lbl_80262AD8`), computes `GetActorManagerTextureId(target->0x14)` and stores the
+ * `g_renderSlotHandleTable`), computes `GetActorManagerTextureId(target->0x14)` and stores the
  * result into `ctx->0x74`'s own +0x2C/+0x2E/+0x30/+0x32 s16 fields.
  * Then sets that same sub-object's own +0x24 field to `arg1` (a real
  * pointer, not a scalar - it's also `fn_80069974`'s own first
@@ -36,7 +36,7 @@ void fn_800511C8(void *ctx, void *arg1, s32 *renderSlotIndices) {
     void *found;
 
     for (; i < 4; i++, idx++) {
-        void *target = (void *) lbl_80262AD8[*idx - 1];
+        void *target = (void *) g_renderSlotHandleTable[*idx - 1];
         *(s16 *) (base + 0x10 + i * 2) = GetActorManagerTextureId(*(u16 *) ((u8 *) target + 0x14));
     }
 

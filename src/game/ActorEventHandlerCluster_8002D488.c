@@ -184,11 +184,11 @@ void OpForwardTwoValues24(ActorEventRecord *dest, void *stackRaw) {
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `dest` unused.
- * Looks up lbl_80262AD8[stack[-2]-1] (a 1-indexed lookup table). If
+ * Looks up g_renderSlotHandleTable[stack[-2]-1] (a 1-indexed lookup table). If
  * list[0] (not a negative ARG offset - a positive read at the call's
  * own base slot) equals 2, forwards the looked-up value to
  * fn_8007D4F0. Else if list[0] equals 3, looks up a second table entry
- * at lbl_80262AD8[stack[-3]-1] and forwards both values (second,
+ * at g_renderSlotHandleTable[stack[-3]-1] and forwards both values (second,
  * first) to fn_8007D40C. Either target not independently landed -
  * signatures are working guesses from this call site (the trailing
  * float param on both is a genuinely-dead extra argument - retail
@@ -205,16 +205,16 @@ void OpForwardTwoValues24(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTableLookupByCode(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    extern s32 lbl_80262AD8[640];
+    extern s32 g_renderSlotHandleTable[640];
 
     s32 idx1 = stack[-2];
     f32 dead = *(f32 *) &stack[-1];
-    s32 v1 = lbl_80262AD8[idx1 - 1];
+    s32 v1 = g_renderSlotHandleTable[idx1 - 1];
 
     if (stack[0] == 2) {
         fn_8007D4F0(v1, dead);
     } else if (stack[0] == 3) {
-        s32 v2 = lbl_80262AD8[stack[-3] - 1];
+        s32 v2 = g_renderSlotHandleTable[stack[-3] - 1];
 
         fn_8007D40C(v2, v1, dead);
     }
@@ -383,7 +383,7 @@ void MaybeForwardParams3_5(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x5C
  *
  * Entry 340 of the 508-entry g_actorEventOpcodeTable dispatch table.
- * Looks up lbl_80262AD8[stack[-2]-1] and lbl_80262AD8[stack[-3]-1] (same
+ * Looks up g_renderSlotHandleTable[stack[-2]-1] and g_renderSlotHandleTable[stack[-3]-1] (same
  * "-1"-adjusted table indexing as game/ForwardTableLookupScaledFloat1.c)
  * and forwards them plus stack[-1] reinterpreted directly as a float
  * (no int->float conversion - a raw bit reinterpret, same idiom as
@@ -400,18 +400,18 @@ void MaybeForwardParams3_5(ActorEventRecord *dest, void *stackRaw) {
  * -O4 register-scheduling residuals in this project.
  */
 void OpForwardTwoLookupsScaledFloatWithResult1(ActorEventRecord *record, void *stack) {
-    extern s32 lbl_80262AD8[];
+    extern s32 g_renderSlotHandleTable[];
 
     s32 *argStack = (s32 *) stack;
 
-    record->result = fn_80078628(lbl_80262AD8[argStack[-2] - 1], lbl_80262AD8[argStack[-3] - 1], *(f32 *) &argStack[-1]);
+    record->result = fn_80078628(g_renderSlotHandleTable[argStack[-2] - 1], g_renderSlotHandleTable[argStack[-3] - 1], *(f32 *) &argStack[-1]);
 }
 
 /**
  * @note Address: 0x8002D8DC
  * @note Size: 0x6C
  *
- * Looks up lbl_80262AD8[stack[-3]-1] and lbl_80262AD8[stack[-2]-1] and
+ * Looks up g_renderSlotHandleTable[stack[-3]-1] and g_renderSlotHandleTable[stack[-2]-1] and
  * forwards them plus kOneThirtieth * (f32) stack[-1] (same frames-to-
  * seconds scale as game/ForwardTableLookupScaledFloat1.c - the int-to-
  * float bit-trick constants MWCC emits for a plain `(f32) stack[-1]`
@@ -424,11 +424,11 @@ void OpForwardTwoLookupsScaledFloatWithResult1(ActorEventRecord *record, void *s
  * game/ActorEventHandlerCluster_8002D488.c.
  */
 void OpForwardTwoLookupsScaledFloat2(ActorEventRecord *record, void *stack) {
-    extern s32 lbl_80262AD8[];
+    extern s32 g_renderSlotHandleTable[];
 
     s32 *argStack = (s32 *) stack;
 
-    fn_8007764C(lbl_80262AD8[argStack[-3] - 1], lbl_80262AD8[argStack[-2] - 1], kOneThirtieth * (f32) argStack[-1]);
+    fn_8007764C(g_renderSlotHandleTable[argStack[-3] - 1], g_renderSlotHandleTable[argStack[-2] - 1], kOneThirtieth * (f32) argStack[-1]);
 }
 
 /**
@@ -440,9 +440,9 @@ void OpForwardTwoLookupsScaledFloat2(ActorEventRecord *record, void *stack) {
  * that file.
  */
 void OpForwardTwoLookupsScaledFloat1(ActorEventRecord *record, void *stack) {
-    extern s32 lbl_80262AD8[];
+    extern s32 g_renderSlotHandleTable[];
 
     s32 *argStack = (s32 *) stack;
 
-    fn_8007767C(lbl_80262AD8[argStack[-3] - 1], lbl_80262AD8[argStack[-2] - 1], kOneThirtieth * (f32) argStack[-1]);
+    fn_8007767C(g_renderSlotHandleTable[argStack[-3] - 1], g_renderSlotHandleTable[argStack[-2] - 1], kOneThirtieth * (f32) argStack[-1]);
 }

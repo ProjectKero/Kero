@@ -33,7 +33,7 @@ extern u8 lbl_801677F8[]; /* costume/character record table indexed by lbl_8016E
 extern u8 lbl_8016E850[40 * 0x2C]; /* the SAME 40-entry course table game/NewGameSetup.c reads (stride 0x2C) */
 extern u8 lbl_8029BD80; /* NewGameSetup.c's own multi-tick counter, -1 = idle */
 extern s16 lbl_8029C15C[6]; /* NewGameSetup.c's own pre-shuffled course-table index buffer */
-extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array */
+extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array */
 extern f32 kFadeColorBlackOpaqueAttractMode[4]; /* real RGBA color, same value as game/LevelState.c's own kFadeColorBlackOpaque */
 extern f32 kFadeColorBlackTransparentAttractMode[4]; /* real RGBA color, same value as game/LevelState.c's own kFadeColorBlackTransparent */
 extern f32 lbl_8029E9E0;
@@ -288,7 +288,7 @@ void MaybeInitLevelStateAttractMode(void) {
                 u16 v = *(u16 *) ((u8 *) obj + 0x1A);
                 *(u16 *) ((u8 *) obj + 0x1A) = (u16) ((v & ~0xFFC0) | ((field2 << 6) & 0xFFC0));
                 if (field2 <= 0x280) {
-                    lbl_80262AD8[(field2 * 4 & 0x3FFFC) / 4] = (s32) obj;
+                    g_renderSlotHandleTable[(field2 * 4 & 0x3FFFC) / 4] = (s32) obj;
                 }
             }
 

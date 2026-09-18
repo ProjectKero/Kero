@@ -20,7 +20,7 @@
  * disasm") was wrong - fixed to match. */
 /* real 1-arg "notify widget the underlying selection changed" call, confirmed via this file's own disasm */
 
-extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment - only element [2] is used here */
+extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment - only element [2] is used here */
 extern f32 lbl_80168548[10]; /* real backing storage is game/sweep_data/sweep_data_80167448.c's own `u32 lbl_80168548[10]` (raw bit patterns - only the first 6 elements are real floats, the last 4 are packed byte pairs used elsewhere) - reinterpreted as f32 here to match this file's own real usage (indexed float loads only ever touch elements 0/4/5, per the wrap-remap logic below). Real values (decoded from the DOL): {pi, 1.885, 0.6283, -0.6283, -1.885, -pi} radians = {180, 108, 36, -36, -108, -180} degrees - 5 REAL carousel positions exactly 72 degrees apart (the +-180 entries are the same physical spot mod 2*pi), confirming a genuine 5-slot circular carousel layout. */
 
 typedef void *PlanetNameRow[5]; /* matches game/sweep_data/sweep_data_801696EC.c's own typedef - 5 worlds/planets per language row */
@@ -54,7 +54,7 @@ extern PlanetNameRow lbl_8016977C[6]; /* 6 language rows, see that file's own wr
  *    the "increasing" and "decreasing" branches below are reached
  *    depending on whether worldTransitionBlend is currently positive or
  *    negative, not by re-reading pad input) and rebuilds the shared
- *    render slot's (`lbl_80262AD8[2]`) own Y-axis rotation submatrix
+ *    render slot's (`g_renderSlotHandleTable[2]`) own Y-axis rotation submatrix
  *    (offsets +0x44..+0x64, the SAME 9-float range game/BuildRotationMatrices.c's
  *    own `fn_801420F8` fills - see that file for the exact cos/0/-sin /
  *    0/1/0 / sin/0/cos cell shape) for the CURRENT eased angle: an angle
@@ -179,7 +179,7 @@ s32 MaybeUpdateCourseSelectSelection(CourseSelectState *state, PadSlot *pad, f32
             return -1;
         }
 
-        renderSlot = (u8 *) lbl_80262AD8[2];
+        renderSlot = (u8 *) g_renderSlotHandleTable[2];
 
         /* BUG FIX: retail does NOT share this logic between the
          * increasing/decreasing directions via a single post-if/else

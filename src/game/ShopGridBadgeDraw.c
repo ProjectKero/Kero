@@ -21,7 +21,7 @@
  * (build/GKREB2/asm/auto_01_80065680_text.s, tail end) plus m2c:
  *
  *  1. Binds the currently-selected item's texture - the SAME
- *     `lbl_80262AD8[4]->0x14`-count-indexed `g_actorManager->0x4C` lookup
+ *     `g_renderSlotHandleTable[4]->0x14`-count-indexed `g_actorManager->0x4C` lookup
  *     game/fn_80065680.c's own "bind #1/#3" and MaybeUpdateShopState's own
  *     draw path all already use (real mechanism confirmed identical, not
  *     guessed), then draws one quad at `lbl_8016B75C[ctx->0xA4 + 0x23]`,
@@ -55,7 +55,7 @@
  * fn_80065680.c's own comment.
  */
 void MaybeDrawShopGridBadges(void *ctx) {
-    extern s32 lbl_80262AD8[];
+    extern s32 g_renderSlotHandleTable[];
     extern TexturedRect lbl_8016B75C[0x35];
     extern f32 lbl_8029DD64, lbl_8029DDB8;
 
@@ -63,7 +63,7 @@ void MaybeDrawShopGridBadges(void *ctx) {
     s32 i;
 
     {
-        void *countHolder = (void *) lbl_80262AD8[4];
+        void *countHolder = (void *) g_renderSlotHandleTable[4];
         u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
         void *item = (u8 *) (u8 *) g_actorManager->shapeTable + count * 8;
         void *itemField8 = M2C_FIELD(item, void **, 8);

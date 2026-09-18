@@ -40,7 +40,7 @@ static u32 ShopHighlightGlowColor(u8 raw) {
  * since it bundles several distinct-looking UI pieces, in order:
  *
  *  1. Binds the currently-selected item's texture (the exact same
- *     `lbl_80262AD8[4]->0x14`-count-indexed `g_actorManager->0x4C` lookup
+ *     `g_renderSlotHandleTable[4]->0x14`-count-indexed `g_actorManager->0x4C` lookup
  *     MaybeUpdateShopState's own draw path just did - real mechanism
  *     confirmed identical, not guessed) then draws a scrolling 10x6 grid
  *     of the SAME small atlas quad (`lbl_8016B75C[0]`), whose screen
@@ -48,7 +48,7 @@ static u32 ShopHighlightGlowColor(u8 raw) {
  *     that appears to be a continuously-accumulating scroll offset,
  *     sliding the whole grid sideways over time) - real background tile
  *     pattern vs. some other visual purpose not confirmed.
- *  2. Binds a SECOND, different render-slot handle (`lbl_80262AD8[5]`,
+ *  2. Binds a SECOND, different render-slot handle (`g_renderSlotHandleTable[5]`,
  *     same lookup mechanism but a different array slot than step 1/4) and
  *     draws a UI panel: 4 separate 3-piece bars (end-cap/stretched-middle/
  *     end-cap, the middle piece via game/DrawQuadAtCorners.c's own
@@ -59,7 +59,7 @@ static u32 ShopHighlightGlowColor(u8 raw) {
  *     stat rows? - exact real-world meaning not confirmed, but the
  *     highlight-easing MECHANISM is, per game/ShopMenuGrid.c's own
  *     comment on the same `ctx+0xE4..` field family).
- *  3. Re-binds the item texture from step 1 (SAME lookup, `lbl_80262AD8[4]`
+ *  3. Re-binds the item texture from step 1 (SAME lookup, `g_renderSlotHandleTable[4]`
  *     again) and draws a second, similar bar/panel arrangement from
  *     `lbl_8016B75C`'s own atlas table (a different sub-range of entries
  *     than step 1's background quad), followed by 8 more
@@ -99,7 +99,7 @@ static u32 ShopHighlightGlowColor(u8 raw) {
  * comment on its inline position blend).
  */
 void fn_80065680(void *ctx) {
-    extern s32 lbl_80262AD8[];
+    extern s32 g_renderSlotHandleTable[];
     extern TexturedRect lbl_8016B75C[0x35];
     extern TexturedRect lbl_8016BAAC[0x12];
     extern f32 lbl_8029DDA0, lbl_8029DDA4;
@@ -117,7 +117,7 @@ void fn_80065680(void *ctx) {
 
     /* --- bind #1: the currently-selected item's texture (slot 4) --- */
     {
-        void *countHolder = (void *) lbl_80262AD8[4];
+        void *countHolder = (void *) g_renderSlotHandleTable[4];
         u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
         item = (u8 *) (u8 *) g_actorManager->shapeTable + count * 8;
     }
@@ -139,7 +139,7 @@ void fn_80065680(void *ctx) {
 
     /* --- bind #2: a second, different render-slot handle (slot 5) --- */
     {
-        void *countHolder = (void *) lbl_80262AD8[5];
+        void *countHolder = (void *) g_renderSlotHandleTable[5];
         u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
         item = (u8 *) (u8 *) g_actorManager->shapeTable + count * 8;
     }
@@ -179,7 +179,7 @@ void fn_80065680(void *ctx) {
 
     /* --- bind #3: the item texture again (slot 4, same lookup as #1) --- */
     {
-        void *countHolder = (void *) lbl_80262AD8[4];
+        void *countHolder = (void *) g_renderSlotHandleTable[4];
         u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
         item = (u8 *) (u8 *) g_actorManager->shapeTable + count * 8;
     }

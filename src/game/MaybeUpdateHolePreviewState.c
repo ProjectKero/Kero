@@ -32,7 +32,7 @@ static inline u8 *ActorManagerPlus4C(u8 *arg0) {
 }
 
 extern void *lbl_8029C1A0; /* the real per-state blob pointer - see game/HolePreviewState.c's own MaybeExitHolePreviewState and game/OSInternalStateGap1a.c's own placeholder reservation */
-extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
+extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern VsSetupStringTable *g_activeVsSetupStringTable; /* real shape CONFIRMED 2026-09-11 via direct string-content reads, see include/game/LanguageStringTables.h's own top comment */
 extern TexturedRect lbl_80250E68[18]; /* the real aerial-map UV-atlas this screen draws its "<World> / Hole N" quads from (0x120 bytes / sizeof(TexturedRect) == 18) */
 extern s32 g_frameUpdateSuspended;
@@ -102,13 +102,13 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
 
             if (0 != state->xHeld) {
                 /* Active player's own render-slot portrait, same
-                 * lbl_80262AD8[7] "camera target" slot Champion mode and
+                 * g_renderSlotHandleTable[7] "camera target" slot Champion mode and
                  * game/LevelStateUpdateAttractMode.c's own analogous
                  * message-overlay block already use - real slotRec/entry
                  * struct shapes not independently confirmed, raw offset
                  * casts flagged honestly rather than guessed field names
                  * (same precedent as that file's own comment). */
-                u8 *slotRec = (u8 *) lbl_80262AD8[7];
+                u8 *slotRec = (u8 *) g_renderSlotHandleTable[7];
                 u8 *nested = *(u8 **) ActorManagerPlus4C((u8 *) g_actorManager);
                 u8 *entry = nested + (*(u16 *) (slotRec + 0x14) * 8);
                 u8 *sub = *(u8 **) (entry + 8);

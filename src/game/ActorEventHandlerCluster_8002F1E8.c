@@ -25,7 +25,7 @@ extern s32 MaybeGetActorExtraDataShortField0x20(void *arg);
 #include "game/fn_8008647C.h"
 #include "game/fn_80086658.h"
 
-extern s32 lbl_80262AD8[];
+extern s32 g_renderSlotHandleTable[];
 
 /**
  * @note Address: 0x8002F1E8
@@ -50,7 +50,7 @@ void OpForwardTwoValues29(ActorEventRecord *dest, void *stackRaw) {
  *
  * Entry 75 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
- * lbl_80262AD8[stack[-3]-1] (a render slot handle, see
+ * g_renderSlotHandleTable[stack[-3]-1] (a render slot handle, see
  * OpGetRenderSlotHandle in game/ActorEventHandlerCluster_80029A40.c)
  * and stack[-2]/stack[-1] (as floats) to fn_80086658 - whose real
  * (actor, f32, f32) signature is independently confirmed via
@@ -60,7 +60,7 @@ void OpForwardTwoValues29(ActorEventRecord *dest, void *stackRaw) {
 void OpForwardRenderSlotAndTwoFloats1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_80086658((void *) lbl_80262AD8[argStack[-3] - 1], *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);
+    fn_80086658((void *) g_renderSlotHandleTable[argStack[-3] - 1], *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -91,7 +91,7 @@ void OpForwardValueToDestField0x10_6(ActorEventRecord *dest, void *stackRaw) {
  *
  * Entry 73 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
- * lbl_80262AD8[stack[-3]-1] (a render slot handle, see
+ * g_renderSlotHandleTable[stack[-3]-1] (a render slot handle, see
  * OpGetRenderSlotHandle in game/ActorEventHandlerCluster_80029A40.c),
  * stack[-2], stack[-1] (all raw ints) to fn_8004D9A8 (target not
  * independently landed). No result stored.
@@ -99,7 +99,7 @@ void OpForwardValueToDestField0x10_6(ActorEventRecord *dest, void *stackRaw) {
 void OpForwardRenderSlotAndTwoValues1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_8004D9A8(lbl_80262AD8[argStack[-3] - 1], argStack[-2], argStack[-1]);
+    fn_8004D9A8(g_renderSlotHandleTable[argStack[-3] - 1], argStack[-2], argStack[-1]);
 }
 
 /**

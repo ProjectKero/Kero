@@ -26,7 +26,7 @@
  * shared helper function was checked for and ruled out, ground-truth
  * disasm shows each of the 4 call sites fully inlined, not a `bl` to a
  * common callee). */
-extern s32 lbl_80262AD8[640];
+extern s32 g_renderSlotHandleTable[640];
 
 typedef struct {
     s32 field0;
@@ -163,7 +163,7 @@ void DrawPicwickScreenFrame(void *state) {
     }
 
     {
-        u8 *slot = (u8 *) lbl_80262AD8[5];
+        u8 *slot = (u8 *) g_renderSlotHandleTable[5];
         u16 idx = *(u16 *) (slot + 0x14);
         TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
@@ -184,7 +184,7 @@ void DrawPicwickScreenFrame(void *state) {
     }
 
     {
-        u8 *slot = (u8 *) lbl_80262AD8[4];
+        u8 *slot = (u8 *) g_renderSlotHandleTable[4];
         u16 idx = *(u16 *) (slot + 0x14);
         TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
@@ -205,7 +205,7 @@ void DrawPicwickScreenFrame(void *state) {
     }
 
     {
-        u8 *slot = (u8 *) lbl_80262AD8[5];
+        u8 *slot = (u8 *) g_renderSlotHandleTable[5];
         u16 idx = *(u16 *) (slot + 0x14);
         TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
@@ -232,7 +232,7 @@ void DrawPicwickScreenFrame(void *state) {
     }
 
     {
-        u8 *slot = (u8 *) lbl_80262AD8[5];
+        u8 *slot = (u8 *) g_renderSlotHandleTable[5];
         u16 idx = *(u16 *) (slot + 0x14);
         TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;

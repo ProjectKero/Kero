@@ -11,7 +11,7 @@
 #include "game/DrawVsArenaItemShop.h"
 #include "game/ActorManager.h"
 
-extern s32 lbl_80262AD8[640]; /* shared render-slot table, see e.g. game/ActorEventHandlerCluster_800295B8.c */
+extern s32 g_renderSlotHandleTable[640]; /* shared render-slot table, see e.g. game/ActorEventHandlerCluster_800295B8.c */
 extern StockedItemEntry *g_activeStockedItemTable;    /* language-selected STOCKED item name+desc table pointer, see game/ShopStateUpdate.c/game/DrawAttractModeThrowMarkerBoard.c's own extern comment */
 
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/auto_09_8029C8A0_sdata2.s */
@@ -69,7 +69,7 @@ static void *GetRenderSlotIcon(void *renderSlot) {
  *    tabGlow[4+playerIndex].value (0-1 fade fraction) and unkFC (a 2nd
  *    generic flash timer), then draws the item-name text panel + its
  *    background quad using MessageTexCacheSlot-style icon lookups
- *    through g_actorManager+0x4C/lbl_80262AD8 (same chain already
+ *    through g_actorManager+0x4C/g_renderSlotHandleTable (same chain already
  *    established in game/MaybeInitVsSetupState.c).
  * 2) 4 more static background quads/corner-quads for the panel frame,
  *    2 of which use `state->widgets[12].current`-scaled corner offsets (a shared
@@ -137,7 +137,7 @@ static void *GetRenderSlotIcon(void *renderSlot) {
  * retail's real 2708 bytes and regressed mismatches 464->500; reverted.
  * Remaining gap (2724 vs retail's 2708, 16 bytes over) is dominated by
  * the pre-existing color-computation scheduling tie-break documented
- * below, plus a handful of remaining `lbl_802502B0`/`lbl_80262AD8`
+ * below, plus a handful of remaining `lbl_802502B0`/`g_renderSlotHandleTable`
  * base-pointer caching choices that don't fit a single uniform rule -
  * not fully chased this pass.
  *
@@ -166,14 +166,14 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     leftColor = (u8) (s32) (lbl_8029EF18 * (tabValue * (lbl_8029EEB0 - state->unkFC))) | 0xFFFFFF00;
     rightColor = (u8) (s32) (lbl_8029EF18 * (tabValue * state->unkFC)) | 0xFFFFFF00;
 
-    renderSlot = (void *) lbl_80262AD8[4];
+    renderSlot = (void *) g_renderSlotHandleTable[4];
     icon = GetRenderSlotIcon(renderSlot);
     Thunk_800A52D8();
     BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
     MaybeSetTevPresetA(1);
     DrawColoredQuadOffset((TexturedRect *) (lbl_802502B0 + 0x438 + (playerIndex + 0x1D) * 0x10), 1, panelColor, 0x9D, 0x21);
 
-    renderSlot = (void *) lbl_80262AD8[5];
+    renderSlot = (void *) g_renderSlotHandleTable[5];
     icon = GetRenderSlotIcon(renderSlot);
     Thunk_800A52D8();
     BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
@@ -195,14 +195,14 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     if ((*(u8 *) ((u8 *) state + 0x100)) < 0xFF) {
         s16 *grid;
 
-        renderSlot = (void *) lbl_80262AD8[6];
+        renderSlot = (void *) g_renderSlotHandleTable[6];
         icon = GetRenderSlotIcon(renderSlot);
         Thunk_800A52D8();
         BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
         MaybeSetTevPresetA(1);
         DrawColoredQuadOffset((TexturedRect *) (lbl_802502B0 + 0x968), 1, leftColor, 0x1D, 0xAD);
 
-        renderSlot = (void *) lbl_80262AD8[5];
+        renderSlot = (void *) g_renderSlotHandleTable[5];
         icon = GetRenderSlotIcon(renderSlot);
         Thunk_800A52D8();
         BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
@@ -218,7 +218,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
             }
         }
 
-        renderSlot = (void *) lbl_80262AD8[7];
+        renderSlot = (void *) g_renderSlotHandleTable[7];
         icon = GetRenderSlotIcon(renderSlot);
         Thunk_800A52D8();
         BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
@@ -249,7 +249,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
         u8 *columnIds = &lbl_802502B0[0x3C];
         s32 y = 0xB0;
 
-        renderSlot = (void *) lbl_80262AD8[5];
+        renderSlot = (void *) g_renderSlotHandleTable[5];
         icon = GetRenderSlotIcon(renderSlot);
         Thunk_800A52D8();
         BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
@@ -276,7 +276,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
         }
     }
 
-    renderSlot = (void *) lbl_80262AD8[7];
+    renderSlot = (void *) g_renderSlotHandleTable[7];
     icon = GetRenderSlotIcon(renderSlot);
     Thunk_800A52D8();
     BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
@@ -289,7 +289,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
                               (s32) state->widgets[idx + 0x59].current, (s32) state->widgets[idx + 0xB1].current);
     }
 
-    renderSlot = (void *) lbl_80262AD8[5];
+    renderSlot = (void *) g_renderSlotHandleTable[5];
     icon = GetRenderSlotIcon(renderSlot);
     Thunk_800A52D8();
     BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
@@ -298,7 +298,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
                           (s32) state->widgets[playerIndex + 13].current, (s32) state->widgets[playerIndex + 17].current);
 
     {
-        void *charSlot = (void *) lbl_80262AD8[state->characterCursor[playerIndex] / 9 * 4 + 9];
+        void *charSlot = (void *) g_renderSlotHandleTable[state->characterCursor[playerIndex] / 9 * 4 + 9];
 
         renderSlot = charSlot;
         icon = GetRenderSlotIcon(renderSlot);
@@ -308,7 +308,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
         DrawColoredQuadAtCorners((TexturedRect *) (lbl_802502B0 + 0x1C8 + state->characterCursor[playerIndex] * 0x10), 1, panelColor, 0x23, 0x13, 0x93, 0x83);
     }
 
-    renderSlot = (void *) lbl_80262AD8[0xB];
+    renderSlot = (void *) g_renderSlotHandleTable[0xB];
     icon = GetRenderSlotIcon(renderSlot);
     Thunk_800A52D8();
     BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));

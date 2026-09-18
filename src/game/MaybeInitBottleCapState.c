@@ -19,7 +19,7 @@ extern void *lbl_8029C138; /* the Bottle Cap gallery state's own private blob po
 extern u8 g_stateAssetTable[0xD0]; /* .data, see game/PicwickState.c's own extern comment */
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
-extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment - this function reads one render-model handle per bottle-cap slot via `*(void**)((u8*)&lbl_80262AD8[i] + 0x31C)` (i.e. index i+199, but retail's own real compiled form keeps a running per-i BASE pointer and folds +0x31C into the load's own displacement, not into the pointer's start value - matters for byte-exact match) */
+extern s32 g_renderSlotHandleTable[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment - this function reads one render-model handle per bottle-cap slot via `*(void**)((u8*)&g_renderSlotHandleTable[i] + 0x31C)` (i.e. index i+199, but retail's own real compiled form keeps a running per-i BASE pointer and folds +0x31C into the load's own displacement, not into the pointer's start value - matters for byte-exact match) */
 
 extern s32 lbl_8014A9E0[4]; /* .rodata, fed to SetScreenFadeOverlayThresholds's own colorStart slot - see game/MaybeInitLoadingScreenState.c's own extern comment on g_screenFadeOverlay for the confirmed lerp-to-GX-color mechanism this feeds (real per-field content not read here) */
 extern s32 lbl_8014A9F0[4]; /* .rodata, fed to SetScreenFadeOverlayThresholds's own colorEnd slot, see lbl_8014A9E0 */
@@ -65,7 +65,7 @@ extern const f32 kBottleCapActorOne;       /* 0x8029E730, 1.0f - the 3x4 identit
  * +5 byte + counts it in a running "how many unlocked" total (stored
  * to the state's own +0x1B byte after the loop) if set. Unconditionally
  * (whether unlocked or not) for every slot: copies a per-cap render-
- * model handle from `lbl_80262AD8[199+i]` into the slot's own +0, sets
+ * model handle from `g_renderSlotHandleTable[199+i]` into the slot's own +0, sets
  * 3 fixed per-slot floats (+8/+0xC/+0x10), expands that render model's
  * own +0x44 Mtx33 into the slot's own +0x60 Mtx44 (Mtx33ToMtx44Alt),
  * and (if the render model handle is non-NULL) ORs 2 fixed bits into
@@ -125,7 +125,7 @@ void MaybeInitBottleCapState(void) {
     unlockedCount = 0;
     {
         u8 *slot = (u8 *) state + 0x50;
-        s32 *modelSlot = lbl_80262AD8;
+        s32 *modelSlot = g_renderSlotHandleTable;
 
         for (i = 0; i < 0x32; i++, slot += 0xA0, modelSlot += 1) {
             void *model;

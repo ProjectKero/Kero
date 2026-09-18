@@ -67,7 +67,7 @@ extern void SetScreenFadeOverlayThresholds(ScreenFadeOverlay *overlay, s32 mode,
  /* game/AccumulateOptionalFloat.c (real 1st param is f32*) */
 
 extern u8 lbl_80164760[0x44]; /* real per-champion-state dispatch sub-table lives at +0x14, see below */
-extern s32 lbl_80262AD8[]; /* .bss render-slot-handle array (640 s32 entries, 0xA00 bytes), the SAME array ActorEventHandlerCluster_*.c/game/ShopMenuGrid.c already established. RECONCILED 2026-09-04: direct disasm at this function's own real call site (0x8000cba4: `lis r3,lbl_80262AD8@ha; addi r3,r3,lbl_80262AD8@l; lwz r25,0x1c(r3)`) confirms it's a plain word load at a fixed +0x1C byte offset from the array base, no different from ShopMenuGrid.c's own `lbl_80262AD8[itemId+10]` pattern - since 0x1C/4 = 7, this is just `lbl_80262AD8[7]`'s bit pattern read back as a cached pointer. Not a separate struct/global; the "2 usages not reconciled" flag is resolved in favor of the single array type (still an open question for the superficially-similar g_ambientSoundChannelState in game/AmbientSoundChannel_2.c, not checked here). */
+extern s32 g_renderSlotHandleTable[]; /* .bss render-slot-handle array (640 s32 entries, 0xA00 bytes), the SAME array ActorEventHandlerCluster_*.c/game/ShopMenuGrid.c already established. RECONCILED 2026-09-04: direct disasm at this function's own real call site (0x8000cba4: `lis r3,g_renderSlotHandleTable@ha; addi r3,r3,g_renderSlotHandleTable@l; lwz r25,0x1c(r3)`) confirms it's a plain word load at a fixed +0x1C byte offset from the array base, no different from ShopMenuGrid.c's own `g_renderSlotHandleTable[itemId+10]` pattern - since 0x1C/4 = 7, this is just `g_renderSlotHandleTable[7]`'s bit pattern read back as a cached pointer. Not a separate struct/global; the "2 usages not reconciled" flag is resolved in favor of the single array type (still an open question for the superficially-similar g_ambientSoundChannelState in game/AmbientSoundChannel_2.c, not checked here). */
 extern s32 g_frameUpdateSuspended;
 extern s32 lbl_8029C068;
 /* CONFIRMED via direct DOL byte read (.sdata:0x8029BFF4, 2 big-endian f32
@@ -197,7 +197,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
  * SAME already-landed Mtx44 affine-invert from `game/AxisAngleToMtx44.c`
  * - `fn_80131F4C` writes a camera Mtx44 (not a 6-float rect, see the
  * call site's own comment below), which this inverts before the result
- * feeds `TransformPoint`. `lbl_80262AD8[7]` is read here and reinterpreted
+ * feeds `TransformPoint`. `g_renderSlotHandleTable[7]` is read here and reinterpreted
  * as a cached pointer (RECONCILED 2026-09-04: same `s32[]` render-slot-handle
  * array every other real caller treats it as, confirmed via direct disasm
  * at this call site - see the extern's own comment above).
@@ -521,7 +521,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
             }
 
             {
-                void *cameraTarget = (void *) lbl_80262AD8[7];
+                void *cameraTarget = (void *) g_renderSlotHandleTable[7];
 
                 if (cameraTarget != NULL && *(f32 *) (ctx + 0x2F4) >= lbl_8029C8C4) {
                     /* savedViewport/billboardViewport are real 6-float rects

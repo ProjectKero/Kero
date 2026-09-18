@@ -22,7 +22,7 @@
  * (`temp_r30->0x38`/`temp_r30->0x3C`). Every "time" value across every
  * region is computed the same way at its writer
  * (`kOneThirtieth * (f32) rawValue`) and every "kind" value is read the
- * same way (`*(u16 *)(lbl_80262AD8[idx - 1] + 0x14)`, a table-entry's own
+ * same way (`*(u16 *)(g_renderSlotHandleTable[idx - 1] + 0x14)`, a table-entry's own
  * type/kind field) - the whole buffer is one recurring idiom applied to
  * 3 differently-sized regions, not 3 unrelated designs.
  *
@@ -129,7 +129,7 @@
  *    0x8004C47C-0x8004C498 - `addi r27,r27,0x4` - correcting a real bug
  *    in the previously-landed C, which incremented the cursor by 0x10),
  *    dereferencing each stored pointer's own `+0x14` field (a kind/type
- *    id, same convention as `lbl_80262AD8[idx]->+0x14` elsewhere in this
+ *    id, same convention as `g_renderSlotHandleTable[idx]->+0x14` elsewhere in this
  *    project) and forwarding `(actor=temp_r30->0x38, kind=*(ptr+0x14),
  *    b=0, time=floatEntries[i])` to `MaybeAppendActorHistoryEntry`. Real
  *    9-entry capacity: `(0x10C-0xE8)/4 == (0x130-0x10C)/4 == 9`, ending

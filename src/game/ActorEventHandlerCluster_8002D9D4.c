@@ -25,7 +25,7 @@
  * caller. Both ends verified 100%/100% fuzzy-matched with the headers
  * now included directly, no local override needed. */
 
-extern s32 lbl_80262AD8[];
+extern s32 g_renderSlotHandleTable[];
 
 /**
  * @note Address: 0x8002D9D4
@@ -45,14 +45,14 @@ void OpForwardPtrFloat1(ActorEventRecord *record, void *stack) {
  * @note Address: 0x8002D9FC
  * @note Size: 0x74
  *
- * Looks up 6 consecutive table entries lbl_80262AD8[stack[-N]-1] for
+ * Looks up 6 consecutive table entries g_renderSlotHandleTable[stack[-N]-1] for
  * N=6..1 and forwards all 6 to fn_800776E8. No result stored.
  */
 void OpForwardSixLookups1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_800776E8(lbl_80262AD8[argStack[-6] - 1], lbl_80262AD8[argStack[-5] - 1], lbl_80262AD8[argStack[-4] - 1],
-                lbl_80262AD8[argStack[-3] - 1], lbl_80262AD8[argStack[-2] - 1], lbl_80262AD8[argStack[-1] - 1]);
+    fn_800776E8(g_renderSlotHandleTable[argStack[-6] - 1], g_renderSlotHandleTable[argStack[-5] - 1], g_renderSlotHandleTable[argStack[-4] - 1],
+                g_renderSlotHandleTable[argStack[-3] - 1], g_renderSlotHandleTable[argStack[-2] - 1], g_renderSlotHandleTable[argStack[-1] - 1]);
 }
 
 /**
@@ -104,7 +104,7 @@ void OpForwardParams3_3(ActorEventRecord *dest, void *stackRaw) {
  * @note Address: 0x8002DAEC
  * @note Size: 0x70
  *
- * Looks up 4 consecutive table entries lbl_80262AD8[stack[-N]-1] for
+ * Looks up 4 consecutive table entries g_renderSlotHandleTable[stack[-N]-1] for
  * N=4..1 and forwards all 4 to fn_800798E0, storing its return into
  * record->result.
  *
@@ -117,8 +117,8 @@ void OpForwardParams3_3(ActorEventRecord *dest, void *stackRaw) {
 void OpForwardFourLookupsWithResult1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = fn_800798E0(lbl_80262AD8[argStack[-4] - 1], lbl_80262AD8[argStack[-3] - 1],
-                                  lbl_80262AD8[argStack[-2] - 1], lbl_80262AD8[argStack[-1] - 1]);
+    record->result = fn_800798E0(g_renderSlotHandleTable[argStack[-4] - 1], g_renderSlotHandleTable[argStack[-3] - 1],
+                                  g_renderSlotHandleTable[argStack[-2] - 1], g_renderSlotHandleTable[argStack[-1] - 1]);
 }
 
 /**
@@ -169,12 +169,12 @@ void OpDispatchActorExtraDataField0x1C(ActorEventRecord *record, void *stack) {
  * @note Size: 0x38
  * @note Match: 100%
  *
- * Forwards lbl_80262AD8[stack[-1]-1] to MaybeSetCurrentActorContext
+ * Forwards g_renderSlotHandleTable[stack[-1]-1] to MaybeSetCurrentActorContext
  * (game/SetCurrentActorContext.c, real (void *actor) signature). No
  * result stored.
  */
 void OpForwardLookupToSetCurrentActorContext(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    MaybeSetCurrentActorContext((void *) lbl_80262AD8[argStack[-1] - 1]);
+    MaybeSetCurrentActorContext((void *) g_renderSlotHandleTable[argStack[-1] - 1]);
 }

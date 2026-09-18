@@ -14,7 +14,7 @@
 
 extern void fn_800111F4(s32 a, s32 b);
 
-extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
+extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern u8 lbl_80166450[];  /* shared identity-matrix-shaped constant, row[1] (+0xC) - see game/DrawChampionAimRibbon.c's own doc comment */
 
 extern f32 kRoundDataField0x3CZero; /* 0.0f */
@@ -35,7 +35,7 @@ extern f32 lbl_8029E9F8;
  *  - State 0 (first entry): sets 2 flag bits on `ctx->4`
  *    (`0x10000000`/`0x800`), grabs a fresh render slot
  *    (`fn_800ABF8C(actorManager, 1)`) and, if a fixed shared target slot
- *    (`lbl_80262AD8[6]`) is populated, releases the active player's own
+ *    (`g_renderSlotHandleTable[6]`) is populated, releases the active player's own
  *    "held" child actors' render-state bits (`0x20000000`/`0x40` OR'd
  *    onto each non-NULL child at `rec->4`/`8`/`0xC`/`0x10`, same 4-child
  *    pattern this cluster's own claim/aim blocks already use elsewhere)
@@ -63,7 +63,7 @@ extern f32 lbl_8029E9F8;
  * not an m2c guess.
  *
  * Confirmed via m2c + full ground-truth disasm cross-check: fixed the
- * switch-default logic bug above, `lbl_80262AD8`'s real array-index
+ * switch-default logic bug above, `g_renderSlotHandleTable`'s real array-index
  * access (`[6]`, not a struct `+0x18` field - matches this project's
  * already-established 640-entry `s32[]` type for this same global), and
  * hand-transcribed the 1 real paired-single block m2c couldn't decode.
@@ -93,7 +93,7 @@ s32 fn_80094F40(void *ctx_, void *pad, f32 dt) {
         *(s32 *) (ctx + 4) |= 0x10000000 | 0x800;
         CopyActorManagerSlotWidget(actorManager, 1, 0);
         obj = fn_800ABF8C(actorManager, 1);
-        target = (void *) lbl_80262AD8[6];
+        target = (void *) g_renderSlotHandleTable[6];
 
         if (target != NULL) {
             u8 *rec = ctx + (ctx[0xE] * 0xA0) + 0x14;

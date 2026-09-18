@@ -23,7 +23,7 @@
 #define ASM
 #endif
 
-extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array */
+extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array */
 
 /* The Bottle Cap gallery screen's own private 0x7C0-byte TexturedRect
  * layout table - see game/MaybeDrawBottleCapGalleryPanel.c's own comment (confirmed size,
@@ -125,7 +125,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
  *     `RsqrtNewtonRaphson3` above), builds a small orientation matrix
  *     from it (`Mtx44Identity`/fn_801402A8/fn_80140174/`Mtx44ToMtx33`),
  *     and applies it to both the slot's own actor (if spawned, `slot->0`)
- *     and a fixed "spotlight" actor (`lbl_80262AD8[0x13]`) via
+ *     and a fixed "spotlight" actor (`g_renderSlotHandleTable[0x13]`) via
  *     fn_80129A10 - reads as "tilt the hovered/nearby icons and a
  *     spotlight to face the camera". Real semantic meaning of
  *     fn_801402A8/fn_80140174/fn_80129A10 themselves is NOT independently
@@ -234,7 +234,7 @@ void MaybeUpdateBottleCapGallery(s32 a) {
                 }
 
                 {
-                    void *spotlightActor = M2C_FIELD(lbl_80262AD8, void **, 0x4C);
+                    void *spotlightActor = M2C_FIELD(g_renderSlotHandleTable, void **, 0x4C);
 
                     M2C_FIELD(spotlightActor, f32 *, 0x38) = slotZ;
                     M2C_FIELD(spotlightActor, f32 *, 0x40) = lbl_8029E76C;
@@ -257,7 +257,7 @@ void MaybeUpdateBottleCapGallery(s32 a) {
         u16 count;
         void *item;
 
-        countHolder = (void *) lbl_80262AD8[5];
+        countHolder = (void *) g_renderSlotHandleTable[5];
         count = M2C_FIELD(countHolder, u16 *, 0x14);
         item = (u8 *) g_actorManager->shapeTable + count * 8;
         Thunk_800A52D8();
@@ -265,7 +265,7 @@ void MaybeUpdateBottleCapGallery(s32 a) {
         MaybeSetTevPresetA(1);
         DrawColoredQuadOffset(&base[0x67], 1, cursorColor, 0x1E0, 0x120);
 
-        countHolder = (void *) lbl_80262AD8[6];
+        countHolder = (void *) g_renderSlotHandleTable[6];
         count = M2C_FIELD(countHolder, u16 *, 0x14);
         item = (u8 *) g_actorManager->shapeTable + count * 8;
         Thunk_800A52D8();

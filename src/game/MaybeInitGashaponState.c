@@ -17,7 +17,7 @@
 #include "game/SetScreenFadeOverlayEasingType.h"
 
 extern void *lbl_8029C0E0; /* real Gashapon-state blob pointer, see game/MaybeExitGashaponState.c's own extern comment */
-extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment */
+extern s32 g_renderSlotHandleTable[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment */
 extern u8 g_stateAssetTable[0xD0]; /* g_stateAssetTable, see game/PicwickState.c's own extern comment */
 extern u8 lbl_8014A2C0[0x38]; /* .rodata, a real constant table this function reads both as a sub-struct pointer (own +0x2C, handed to fn_800ABFE0) and as 2 sets of 4 s32 "threshold" values (+0xC../+0x18, +0x1C../+0x28, handed to SetScreenFadeOverlayThresholds_6arg) - real full structure unconfirmed beyond that. */
 extern s32 lbl_8029BC74; /* .sdata, real 4-byte constant, address-taken and handed to fn_800ABFE0 - real meaning unconfirmed */
@@ -83,7 +83,7 @@ extern f32 lbl_8029E0DC;
  * "Init pairs with Exit" convention game/ShopState.c's own comment
  * documents for its own +0x334 pool.
  *
- * Then, only when `lbl_80262AD8[0]` (a render-slot handle) is set, binds
+ * Then, only when `g_renderSlotHandleTable[0]` (a render-slot handle) is set, binds
  * that slot's own texture-cache entry via `GetMessageTexCacheSlot` (base
  * = `lbl_8029A810`'s own +0x1168 field, index = the render-slot's own
  * +0x2E texture-id halfword - the SAME "sub+0x2E" idiom game/
@@ -99,7 +99,7 @@ extern f32 lbl_8029E0DC;
  * 1, i.e. no result yet) and `state->0x38` (the scrolling-background
  * pitch/offset accumulator MaybeUpdateGashaponState's own tiled-
  * background loop reads). ORs 0x18000040 into
- * `((s32*)lbl_80262AD8[0x13])->0x10` - a 2nd, DIFFERENT render slot
+ * `((s32*)g_renderSlotHandleTable[0x13])->0x10` - a 2nd, DIFFERENT render slot
  * (index 0x13/19) than the one just bound above; real purpose
  * unconfirmed.
  *
@@ -215,8 +215,8 @@ void MaybeInitGashaponState(void) {
     InitObjectPoolNodes(actorManager, state + 0x400, 3);
     ConfigurePadRepeatState(1, 0xF, 8, 4);
 
-    if (lbl_80262AD8[0] != 0) {
-        void *slotRec = (void *) lbl_80262AD8[0];
+    if (g_renderSlotHandleTable[0] != 0) {
+        void *slotRec = (void *) g_renderSlotHandleTable[0];
         u16 idx = *(u16 *) ((u8 *) slotRec + 0x14);
         void *base = *(void **) ((u8 *) lbl_8029A810 + 0x1168);
         void *nested = actorManager->shapeTable;
@@ -239,7 +239,7 @@ void MaybeInitGashaponState(void) {
     scrollPitch = lbl_8029E034;
     *(f32 *) (state + 0x38) = scrollPitch;
 
-    *(s32 *) ((u8 *) lbl_80262AD8[0x13] + 0x10) |= 0x18000040;
+    *(s32 *) ((u8 *) g_renderSlotHandleTable[0x13] + 0x10) |= 0x18000040;
 
     *(f32 *) (state + 0x18) = lbl_8029E0CC;
     *(f32 *) (state + 0x1C) = lbl_8029E0D0;

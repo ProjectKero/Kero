@@ -56,7 +56,7 @@ extern s16 g_nextGameStateIndex;
 extern const f32 kRsqrtNRCoeffs;
 extern u8 lbl_80164830[]; /* real array shape/size unconfirmed */
 extern f32 lbl_8016900C[]; /* real array shape/size unconfirmed */
-extern void *lbl_80262AD8; /* real struct shape unconfirmed, +0x18/+0x14 read */
+extern void *g_renderSlotHandleTable; /* real struct shape unconfirmed, +0x18/+0x14 read */
 extern void *lbl_8029A810;
 extern f32 lbl_8029C8C8;
 extern f32 lbl_8029C8CC;
@@ -293,8 +293,8 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
             M2C_FIELD(M2C_FIELD(anim, void **, 0x74), void **, 0x118) = (u8 *) rec + 0x40;
 
             var_r5_2 = M2C_FIELD(arg0, u8 *, 0x803);
-            if (M2C_FIELD(lbl_80262AD8, void **, 0x18) != NULL) {
-                void *entry = M2C_FIELD(lbl_80262AD8, void **, 0x18);
+            if (M2C_FIELD(g_renderSlotHandleTable, void **, 0x18) != NULL) {
+                void *entry = M2C_FIELD(g_renderSlotHandleTable, void **, 0x18);
                 void *base = M2C_FIELD((u8 *) actorManager->shapeTable + (M2C_FIELD(entry, u16 *, 0x14) * 8), void **, 8);
                 s32 slot5 = var_r5_2;
 

@@ -12,7 +12,7 @@
 
 extern VsArenaSetupState *lbl_8029C198; /* see game/MaybeInitVsArenaState.c's own extern comment */
 extern s32 g_frameUpdateSuspended; /* real, project-wide "suppress this frame's own draw" gate - see game/MaybeUpdateGashaponState.c's own comment */
-extern s32 lbl_80262AD8[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment */
+extern s32 g_renderSlotHandleTable[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment */
 #include "game/FadeState.h"
 #include "game/DrawVsArenaItemShop.h"
 extern TexturedRect lbl_802509C8[0x3B]; /* real backing storage: game/sweep_data/sweep_data_8024B138.c's own `u8 lbl_802509C8[0x3B0]` (0x3B0/sizeof(TexturedRect)==0x3B) - this function only ever reads index 0, the scrolling background's single source tile (same idiom as game/MaybeUpdateGashaponState.c's own lbl_8016C688[0x12]) */
@@ -42,7 +42,7 @@ extern void fn_800C3A08(VsArenaSetupState *state);
  * zero - same "hide/suppress this frame's own draw" gate every other
  * GAME_STATE_*'s own `update` checks (see game/ShopStateUpdate.c's own
  * comment). Draws a solid fullscreen gradient overlay quad, rebinds the
- * active player's own render-slot portrait texture (lbl_80262AD8[5], the
+ * active player's own render-slot portrait texture (g_renderSlotHandleTable[5], the
  * same table[idx+1].a addressing idiom as game/DrawVsArenaItemShop.c's own
  * GetRenderSlotIcon/game/MaybeUpdateGashaponState.c - here using slot
  * index 5, not Gashapon's 4), then a 9-row x 6-column scrolling tiled
@@ -98,7 +98,7 @@ void MaybeUpdateVsArenaState(s32 catchUpFrames) {
 
         {
             struct { s32 a, b; } *table = g_actorManager->shapeTable;
-            void *slotRec = (void *) lbl_80262AD8[5];
+            void *slotRec = (void *) g_renderSlotHandleTable[5];
             u16 idx = *(u16 *) ((u8 *) slotRec + 0x14);
             sub = (void *) table[idx + 1].a;
         }

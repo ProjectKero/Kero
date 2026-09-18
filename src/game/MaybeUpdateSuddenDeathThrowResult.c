@@ -64,7 +64,7 @@ extern f32 lbl_8029DEEC, lbl_8029DEF0, lbl_8029DEF4, lbl_8029DEF8, lbl_8029DEFC;
  * The actual on-screen CAPTION text is not composed here: `fn_80006AA4`
  * (called with the same +0x71 outcome code) is what re-points the live
  * caption Actor (`g_levelData+0x298`) at one of 14 pre-existing,
- * pre-composed per-outcome caption Actors (`lbl_80262AD8[code+0x12A]`,
+ * pre-composed per-outcome caption Actors (`g_renderSlotHandleTable[code+0x12A]`,
  * i.e. slots 302-315) - see that function's own top comment for the full
  * mechanism and why the literal caption strings could not be
  * independently recovered from static analysis alone.

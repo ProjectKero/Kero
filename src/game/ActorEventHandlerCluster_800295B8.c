@@ -22,7 +22,7 @@ extern Vec lbl_80166450[3]; /* identity axis table, see ActorEventHandlerCluster
 extern f32 lbl_8029CFB4;
 extern f32 lbl_8029CFC4;
 extern f32 lbl_8029CFC8;
-extern s32 lbl_80262AD8[];
+extern s32 g_renderSlotHandleTable[];
 typedef struct {
     u16 high10 : 10;
     u16 low6 : 6;
@@ -465,7 +465,7 @@ void OpForwardActorField0x1ABits(ActorEventRecord *dest, void *stackRaw) {
  * non-NULL, packs `stack[-1]` into the top 10 bits of `base->unk1a` (a
  * real bitfield - confirmed via the exact `rlwimi` MWCC emits). If
  * `stack[-1] <= 0x280` (640, likely a screen-width bound), also stores
- * `stack[-2]` (re-read fresh) into `lbl_80262AD8[stack[-1] - 1]`.
+ * `stack[-2]` (re-read fresh) into `g_renderSlotHandleTable[stack[-1] - 1]`.
  * True 100%.
  */
 void OpSetActorFieldBitsAndRegisterRenderSlotHandle(ActorEventRecord *record, void *stack) {
@@ -478,7 +478,7 @@ void OpSetActorFieldBitsAndRegisterRenderSlotHandle(ActorEventRecord *record, vo
         ((PackedField1A *) ((u8 *) (void *) base + 0x1a))->high10 = (u16) val;
 
         if (val <= 0x280) {
-            lbl_80262AD8[val - 1] = argStack[-2];
+            g_renderSlotHandleTable[val - 1] = argStack[-2];
         }
     }
 }

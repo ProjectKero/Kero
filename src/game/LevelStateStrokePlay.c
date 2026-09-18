@@ -31,7 +31,7 @@ extern u8 lbl_8016E4A8[0x14]; /* per-player character/costume selection lookup, 
 extern u8 lbl_801677F8[]; /* costume/character record table indexed by lbl_8016E4A8's own result * 8, same table Attract Mode's init uses for its own per-player costume claim */
 #include "game/ScreenFadeOverlay.h"
 #include "game/ResolvedCourseHandle.h"
-extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array */
+extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array */
 extern f32 kFadeColorBlackOpaqueStrokePlay[4]; /* real RGBA color, StrokePlay's own copy of game/LevelStateAttractMode.c's own kFadeColorBlackOpaqueAttractMode */
 extern f32 kFadeColorBlackTransparentStrokePlay[4]; /* real RGBA color, StrokePlay's own copy of game/LevelStateAttractMode.c's own kFadeColorBlackTransparentAttractMode */
 extern f32 lbl_8029E8A0; /* initial gauge value, StrokePlay's own copy of Attract Mode's lbl_8029E9E0 */
@@ -110,7 +110,7 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 
  *    `lis`/`addi` base materializations, 0x80 bytes apart). Every other
  *    field-level access shape inside the spawn loop itself (per-entity
  *    `obj->0x17/0x10/0x18/0x1A/0x74/0x38/0x3C/0x40`, the 8-float
- *    `memcpy`-shaped block from `tmpl+0x18`, `lbl_80262AD8` render-slot
+ *    `memcpy`-shaped block from `tmpl+0x18`, `g_renderSlotHandleTable` render-slot
  *    registration) is otherwise byte-identical to Attract Mode's own loop.
  *
  * 5) No "already-shuffled round-data" special case: Attract Mode's own init
@@ -319,7 +319,7 @@ void InitLevelStateStrokePlay(void) {
                 u16 v = *(u16 *) ((u8 *) obj + 0x1A);
                 *(u16 *) ((u8 *) obj + 0x1A) = (u16) ((v & ~0xFFC0) | ((field2 << 6) & 0xFFC0));
                 if (field2 <= 0x280) {
-                    lbl_80262AD8[(field2 * 4 & 0x3FFFC) / 4] = (s32) obj;
+                    g_renderSlotHandleTable[(field2 * 4 & 0x3FFFC) / 4] = (s32) obj;
                 }
             }
 

@@ -30,7 +30,7 @@
  * rotation-matrix builder: Mtx44Identity + SinCosPoly) once per spawned
  * planet actor and copies the resulting 3x3 rotation submatrix into that
  * actor's own render-slot transform fields (+0x44..+0x64 on the shared
- * `lbl_80262AD8[2]` record - the SAME field range game/CharacterSelectState.c's
+ * `g_renderSlotHandleTable[2]` record - the SAME field range game/CharacterSelectState.c's
  * own render-slot write touches, confirming this is a real GX/actor
  * transform slot, not 2D UI state). MaybeUpdateCourseSelectSelection then
  * RE-BUILDS that same 3x3 submatrix every frame during a world-switch

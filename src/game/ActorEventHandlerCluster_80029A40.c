@@ -11,7 +11,7 @@
 #include "game/sweep_800BC148.h"
 #include "game/fn_800BC53C.h"
 
-extern s32 lbl_80262AD8[];
+extern s32 g_renderSlotHandleTable[];
 extern s32 lbl_80262678[];
 extern void *fn_800BC6D0(void *a);
 extern PadSlot *g_padStatus;
@@ -119,14 +119,14 @@ void MaybeCopyIndirectFieldOrZero1(ActorEventRecord *dest, void *stackRaw) {
  * (.data:0x80166C58, see game/ActorEventRecord.h). The
  * read-counterpart of
  * OpSetActorFieldBitsAndRegisterRenderSlotHandle.c's write:
- * `record->result = (stack[-1] <= 0x280) ? lbl_80262AD8[stack[-1] - 1]
+ * `record->result = (stack[-1] <= 0x280) ? g_renderSlotHandleTable[stack[-1] - 1]
  * : 0`.
  */
 void OpGetRenderSlotHandle(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     if ((u32) argStack[-1] <= 0x280) {
-        record->result = lbl_80262AD8[argStack[-1] - 1];
+        record->result = g_renderSlotHandleTable[argStack[-1] - 1];
     } else {
         record->result = 0;
     }

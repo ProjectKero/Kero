@@ -65,7 +65,7 @@ typedef enum GameStateIndex {
                                        * 9-float 3x3 result into the actor's own render-transform fields
                                        * (+0x44..+0x64). MaybeUpdateCourseSelectSelection then re-builds
                                        * that SAME field range on ONE specific render slot
-                                       * (`lbl_80262AD8[2]`, the current-selection highlight slot) every
+                                       * (`g_renderSlotHandleTable[2]`, the current-selection highlight slot) every
                                        * frame during a world-switch transition, blending the Y-axis
                                        * angle between 2 of `lbl_80168548`'s 5 real carousel-slot angles
                                        * ({pi, 1.885, 0.6283, -0.6283, -1.885, -pi} radians = {180, 108,
@@ -398,7 +398,7 @@ typedef enum GameStateIndex {
                                        *    description (given before being told these numbers) of the watermark
                                        *    sitting "on the left side of the screen near the bottom" exactly. The
                                        *    quad's own bound texture (`BindTextTexture` off a fixed render-slot
-                                       *    handle, `lbl_80262AD8[0x256]`) is DVD asset data, so the literal
+                                       *    handle, `g_renderSlotHandleTable[0x256]`) is DVD asset data, so the literal
                                        *    "DEMO" text itself can't be verified pixel-for-pixel by static
                                        *    analysis alone, but the draw mechanism/position/pulse-formula match is
                                        *    conclusive enough to treat this as closed. Checked the actual retail

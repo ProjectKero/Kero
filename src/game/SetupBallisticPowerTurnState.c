@@ -41,7 +41,7 @@ extern void fn_80010F90(s32 a, s32 b, s32 c, s32 d);
 extern f32 kRoundDataField0x3CZero; /* 0.0f */
 extern u8 lbl_8016E7B0[]; /* real array shape unconfirmed */
 extern u8 lbl_8016E850[]; /* per-entry 0x2C-byte record table, real shape unconfirmed */
-extern void *lbl_80262AD8;
+extern void *g_renderSlotHandleTable;
 extern void *lbl_8029A810;
 extern u8 lbl_8029BD80; /* signed slot index, -1..3 */
 extern u8 lbl_8029C15C[]; /* per-slot index-remap table, real shape unconfirmed */
@@ -206,8 +206,8 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
 
             {
                 u8 slot8 = M2C_FIELD(arg0, u8 *, 0x803);
-                if (M2C_FIELD(lbl_80262AD8, void **, 0x18) != NULL) {
-                    void *entry = M2C_FIELD(lbl_80262AD8, void **, 0x18);
+                if (M2C_FIELD(g_renderSlotHandleTable, void **, 0x18) != NULL) {
+                    void *entry = M2C_FIELD(g_renderSlotHandleTable, void **, 0x18);
                     void *base = M2C_FIELD((u8 *) ((ActorManager *) actorManager)->shapeTable + (M2C_FIELD(entry, u16 *, 0x14) * 8), void **, 8);
                     s32 slot5 = slot8;
                     void *cursor = (u8 *) base + 0x20;

@@ -50,7 +50,7 @@
  * (`ctx->0x700->0x74`, via `SwitchAnimChannel(renderCtx, 2)` - real 2-arg
  * signature, see game/SwitchAnimChannel.h) and a shared 3D-text config
  * (`ConfigurePadRepeatState(1, 0xF, 8, 4)`), optionally preps a per-item text-cache
- * fade-in entry if `lbl_80262AD8` (see game/ShopMenuGrid.c) is non-NULL,
+ * fade-in entry if `g_renderSlotHandleTable` (see game/ShopMenuGrid.c) is non-NULL,
  * copies a shared font-atlas 3x3-ish matrix block
  * (`StoreFontAtlasFieldGlobal`'s own real return value, `&lbl_8016C378`
  * - NOT void despite that file's own C-level `void` signature; see this
@@ -189,7 +189,7 @@
 void MaybeInitShopState(void) {
     extern void *g_currentSaveSlot;
     extern void *lbl_8029C0D0;
-    extern s32 lbl_80262AD8[];   /* real .bss render-slot-handle array - see game/ShopMenuGrid.c's own comment */
+    extern s32 g_renderSlotHandleTable[];   /* real .bss render-slot-handle array - see game/ShopMenuGrid.c's own comment */
     extern u8 lbl_8029A810[0x1420]; /* shared message/UI GX-state blob, see game/MessageChannelParams.h */
     extern u8 g_stateAssetTable[0xD0]; /* .data, real g_stateAssetTable-style table - see game/PicwickState.c's own comment */
     extern u8 lbl_8016B738[0x24]; /* .data, 3 x 0xC-byte per-tab camera-target records - see game/ShopMenuGrid.c's own comment */
@@ -239,8 +239,8 @@ void MaybeInitShopState(void) {
 
     ConfigurePadRepeatState(1, 0xF, 8, 4);
 
-    if (lbl_80262AD8[0] != 0) {
-        u16 count = M2C_FIELD((void *) lbl_80262AD8[0], u16 *, 0x14);
+    if (g_renderSlotHandleTable[0] != 0) {
+        u16 count = M2C_FIELD((void *) g_renderSlotHandleTable[0], u16 *, 0x14);
         void *item = (u8 *) g_actorManager->shapeTable + count * 8;
         void *texIdHolder = M2C_FIELD(item, void **, 8);
         void *messageTexCacheBase = ((RenderState *) lbl_8029A810)->messageTexCacheBase;

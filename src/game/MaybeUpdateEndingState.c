@@ -15,7 +15,7 @@ extern void Thunk_800A52D8(s32 texId); /* still-undecompiled */
 extern void MaybeSetTevPresetB(s32 mode); /* still-undecompiled */
 extern void MaybeSetTevPresetA(s32 mode); /* still-undecompiled */
 extern u8 lbl_80172D20[0x338]; /* real per-variant name-banner uvRect/position table (2 variants, real record layout unconfirmed) */
-extern u8 lbl_80262AD8[]; /* shared render-slot record array (see include/game/CourseSelectState.h's own confirmed writeup for a sibling field range) - only its own +0x10/+0x14 fields are read here, real full layout not independently confirmed */
+extern u8 g_renderSlotHandleTable[]; /* shared render-slot record array (see include/game/CourseSelectState.h's own confirmed writeup for a sibling field range) - only its own +0x10/+0x14 fields are read here, real full layout not independently confirmed */
 
 /**
  * @note Address: 0x8009F950
@@ -29,7 +29,7 @@ extern u8 lbl_80262AD8[]; /* shared render-slot record array (see include/game/C
  * (g_frameUpdateSuspended): resets text windows/render state, then draws
  * up to 3 scrolling "name banner" quads (2 via DrawQuadAtCorners with a
  * bound texture looked up through a shared render-slot record
- * [lbl_80262AD8] indexed by an actor-manager list entry, 1 via
+ * [g_renderSlotHandleTable] indexed by an actor-manager list entry, 1 via
  * DrawColoredQuadAtCorners with a fixed packed color) - each gated by the
  * blob's own +8/+0xc/+0x10 float fields being below a threshold, each
  * picking between 2 real per-variant uvRect/position tables
@@ -58,7 +58,7 @@ void MaybeUpdateEndingState(s32 elapsedFrames) {
         SetTextRenderState();
 
         if (*(f32 *) ((u8 *) blob + 8) >= 0.0f) {
-            u8 *renderSlotBase = (u8 *) lbl_80262AD8 + 0x10;
+            u8 *renderSlotBase = (u8 *) g_renderSlotHandleTable + 0x10;
             u8 *entry = *(u8 **) renderSlotBase;
             s32 index = *(u16 *) (entry + 0x14);
             u8 *listBase = (u8 *) g_actorManager->shapeTable;
@@ -80,7 +80,7 @@ void MaybeUpdateEndingState(s32 elapsedFrames) {
         }
 
         if (*(f32 *) ((u8 *) blob + 0xc) >= 0.0f) {
-            u8 *renderSlotBase = (u8 *) lbl_80262AD8 + 0x14;
+            u8 *renderSlotBase = (u8 *) g_renderSlotHandleTable + 0x14;
             u8 *entry = *(u8 **) renderSlotBase;
             s32 index = *(u16 *) (entry + 0x14);
             u8 *listBase = (u8 *) g_actorManager->shapeTable;

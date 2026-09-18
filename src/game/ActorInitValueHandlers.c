@@ -249,7 +249,7 @@ extern void MaybeForwardConditionalCall2(ActorEventRecord *record, void *stack);
 extern void OpForwardConditionalExtraDataField0x78(ActorEventRecord *record, void *stack);
 extern void OpForwardConfigureRenderSlot(ActorEventRecord *record, void *stack);
 extern void OpForwardCounterByte0x141(ActorEventRecord *record, void *stack);
-extern void MaybeForwardCurrentPlayerIndex(ActorEventRecord *record, void *stack);
+extern void OpForwardCurrentPlayerIndex(ActorEventRecord *record, void *stack);
 extern void OpForwardEndingStateByte(ActorEventRecord *record, void *stack);
 extern void MaybeForwardExtraDataClearFlags0x6(ActorEventRecord *record, void *stack);
 extern void OpForwardExtraDataField0x0(ActorEventRecord *record, void *stack);
@@ -911,7 +911,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     MaybeForwardParams3_6, /* 367 */
     OpForwardValueAndFloat1, /* 368 */
     RequestVsSetupTransition, /* 369 */
-    MaybeForwardCurrentPlayerIndex, /* 370 */
+    OpForwardCurrentPlayerIndex, /* 370 */
     OpForwardFloatResult1, /* 371 */
     OpForwardConfigureRenderSlot, /* 372 */
     OpForwardVec3AndOneFloat1, /* 373 */

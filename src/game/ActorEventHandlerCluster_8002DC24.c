@@ -34,7 +34,7 @@ typedef struct {
     u8 bit0 : 1;
 } FlagByte;
 
-extern s32 lbl_80262AD8[];
+extern s32 g_renderSlotHandleTable[];
 extern f32 lbl_8029CFE8;
 extern f32 lbl_8029CFEC;
 extern f32 kOneThirtieth;
@@ -79,13 +79,13 @@ void OpForwardTwoValuesSwitch1(ActorEventRecord *record, void *stack) {
  * @note Size: 0x38
  *
  * Real logic 100% confirmed via ground-truth disasm. Looks up
- * lbl_80262AD8[stack[-1] - 1] (same render-slot-handle array
+ * g_renderSlotHandleTable[stack[-1] - 1] (same render-slot-handle array
  * game/ForwardTableLookupScaledFloat1.c's own comment documents) and
  * forwards it to MaybeNotifyActorSoundEvent.
  */
 void OpForwardActorSoundEventFromSlot(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MaybeNotifyActorSoundEvent((void *) lbl_80262AD8[stack[-1] - 1]);
+    MaybeNotifyActorSoundEvent((void *) g_renderSlotHandleTable[stack[-1] - 1]);
 }
 
 /**
@@ -235,13 +235,13 @@ void OpForwardTwoValues18(ActorEventRecord *dest, void *stackRaw) {
  * @note Address: 0x8002DE24
  * @note Size: 0x48
  *
- * Forwards lbl_80262AD8[stack[-1]-1] to fn_800675CC, storing its return
+ * Forwards g_renderSlotHandleTable[stack[-1]-1] to fn_800675CC, storing its return
  * into record->result.
  */
 void OpForwardOneLookupWithResult1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = fn_800675CC(lbl_80262AD8[argStack[-1] - 1]);
+    record->result = fn_800675CC(g_renderSlotHandleTable[argStack[-1] - 1]);
 }
 
 /**
@@ -270,7 +270,7 @@ void OpForwardFiveFloatsWithScaledPair1(ActorEventRecord *record, void *stack) {
  * @note Address: 0x8002DEB8
  * @note Size: 0x124
  *
- * Looks up 17 consecutive table entries lbl_80262AD8[stack[-N]-1] and
+ * Looks up 17 consecutive table entries g_renderSlotHandleTable[stack[-N]-1] and
  * forwards all of them to fn_80068DC0. Note the real argument order is
  * NOT a simple descending N=0x11..1 - retail swaps positions 2 and 3
  * (stack[-0xF] then stack[-0x10], not the other way round) confirmed via
@@ -281,12 +281,12 @@ void OpForwardFiveFloatsWithScaledPair1(ActorEventRecord *record, void *stack) {
 void OpForwardSeventeenTableLookups1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_80068DC0(lbl_80262AD8[argStack[-0x11] - 1], lbl_80262AD8[argStack[-0xF] - 1], lbl_80262AD8[argStack[-0x10] - 1],
-                lbl_80262AD8[argStack[-0xE] - 1], lbl_80262AD8[argStack[-0xD] - 1], lbl_80262AD8[argStack[-0xC] - 1],
-                lbl_80262AD8[argStack[-0xB] - 1], lbl_80262AD8[argStack[-0xA] - 1], lbl_80262AD8[argStack[-9] - 1],
-                lbl_80262AD8[argStack[-8] - 1], lbl_80262AD8[argStack[-7] - 1], lbl_80262AD8[argStack[-6] - 1],
-                lbl_80262AD8[argStack[-5] - 1], lbl_80262AD8[argStack[-4] - 1], lbl_80262AD8[argStack[-3] - 1],
-                lbl_80262AD8[argStack[-2] - 1], lbl_80262AD8[argStack[-1] - 1]);
+    fn_80068DC0(g_renderSlotHandleTable[argStack[-0x11] - 1], g_renderSlotHandleTable[argStack[-0xF] - 1], g_renderSlotHandleTable[argStack[-0x10] - 1],
+                g_renderSlotHandleTable[argStack[-0xE] - 1], g_renderSlotHandleTable[argStack[-0xD] - 1], g_renderSlotHandleTable[argStack[-0xC] - 1],
+                g_renderSlotHandleTable[argStack[-0xB] - 1], g_renderSlotHandleTable[argStack[-0xA] - 1], g_renderSlotHandleTable[argStack[-9] - 1],
+                g_renderSlotHandleTable[argStack[-8] - 1], g_renderSlotHandleTable[argStack[-7] - 1], g_renderSlotHandleTable[argStack[-6] - 1],
+                g_renderSlotHandleTable[argStack[-5] - 1], g_renderSlotHandleTable[argStack[-4] - 1], g_renderSlotHandleTable[argStack[-3] - 1],
+                g_renderSlotHandleTable[argStack[-2] - 1], g_renderSlotHandleTable[argStack[-1] - 1]);
 }
 
 /**
@@ -361,13 +361,13 @@ void OpForwardThreeFloats1(ActorEventRecord *dest, void *stackRaw) {
  * @note Address: 0x8002E0B8
  * @note Size: 0x54
  *
- * Forwards lbl_80262AD8[stack[-2]-1] and lbl_80262AD8[stack[-1]-1] to
+ * Forwards g_renderSlotHandleTable[stack[-2]-1] and g_renderSlotHandleTable[stack[-1]-1] to
  * fn_80060BEC, storing its return into record->result.
  */
 void OpForwardTwoLookupsWithResult2(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = fn_80060BEC(lbl_80262AD8[argStack[-2] - 1], lbl_80262AD8[argStack[-1] - 1]);
+    record->result = fn_80060BEC(g_renderSlotHandleTable[argStack[-2] - 1], g_renderSlotHandleTable[argStack[-1] - 1]);
 }
 
 /**
@@ -375,7 +375,7 @@ void OpForwardTwoLookupsWithResult2(ActorEventRecord *record, void *stack) {
  * @note Size: 0x60
  *
  * Real logic 100% correct, confirmed via ground-truth disasm. Looks up
- * lbl_80262AD8[stack[-2] - 1] (a real .bss array, 0xA00 bytes = 640
+ * g_renderSlotHandleTable[stack[-2] - 1] (a real .bss array, 0xA00 bytes = 640
  * s32 elements) and forwards it plus stack[-1] converted to float and
  * scaled by kOneThirtieth (~1/30, likely a frames-to-seconds
  * conversion at 30fps) to a 2-arg target. The float conversion
@@ -404,7 +404,7 @@ void OpForwardTwoLookupsWithResult2(ActorEventRecord *record, void *stack) {
  */
 void OpForwardTableLookupScaledFloat1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80060DE8(lbl_80262AD8[stack[-2] - 1], kOneThirtieth * (f32) stack[-1]);
+    fn_80060DE8(g_renderSlotHandleTable[stack[-2] - 1], kOneThirtieth * (f32) stack[-1]);
 }
 
 /**
@@ -418,7 +418,7 @@ void OpForwardTableLookupScaledFloat1(ActorEventRecord *dest, void *stackRaw) {
  */
 void MaybeForwardTableLookupScaledFloat2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80060E20(lbl_80262AD8[stack[-2] - 1], kOneThirtieth * (f32) stack[-1]);
+    fn_80060E20(g_renderSlotHandleTable[stack[-2] - 1], kOneThirtieth * (f32) stack[-1]);
 }
 
 /**
@@ -432,7 +432,7 @@ void MaybeForwardTableLookupScaledFloat2(ActorEventRecord *dest, void *stackRaw)
  */
 void MaybeForwardTableLookupScaledFloat3(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80060E58(lbl_80262AD8[stack[-2] - 1], kOneThirtieth * (f32) stack[-1]);
+    fn_80060E58(g_renderSlotHandleTable[stack[-2] - 1], kOneThirtieth * (f32) stack[-1]);
 }
 
 /**
@@ -446,5 +446,5 @@ void MaybeForwardTableLookupScaledFloat3(ActorEventRecord *dest, void *stackRaw)
  */
 void MaybeForwardTableLookupScaledFloat4(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80060E90(lbl_80262AD8[stack[-2] - 1], kOneThirtieth * (f32) stack[-1]);
+    fn_80060E90(g_renderSlotHandleTable[stack[-2] - 1], kOneThirtieth * (f32) stack[-1]);
 }

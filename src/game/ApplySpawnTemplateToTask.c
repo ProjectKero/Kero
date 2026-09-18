@@ -17,7 +17,7 @@
  *    `tick=fn_80038044` (a fixed per-frame callback).
  *  - `tmpl` is always `ResolveRelOffsetEntry(templateBase->0x28,
  *    someIndex) + 0` (i.e. the SAME resolved rel-offset-table entry type
- *    game/ActorSpawnQueue.c's MaybeQueueActorSpawnA/B pass, offset by 4,
+ *    game/ActorSpawnQueue.c's OpQueueActorSpawnA/B pass, offset by 4,
  *    into game/AllocSpawnRangesFromTemplate.c's own `tmpl` param). That
  *    sibling function reads the identical template's +0x4..+0x30 range
  *    (6 (min,max) pairs) plus +0x0 (templateId); this function reads

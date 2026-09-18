@@ -42,7 +42,7 @@
 
 extern PadSlot *g_padStatus;
 extern u8 lbl_8016E77C[0x28]; /* Attract Mode's own 10-entry per-state dispatch table, see typedef comment below */
-extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
+extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern s32 lbl_8029C068;
 extern f32 g_colorQuantizeScale255[2];
 
@@ -105,7 +105,7 @@ extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches Draw
  * actual on-screen CAPTION text is not composed there either: its own
  * `fn_80006AA4` callee just re-points the live caption Actor at one of 14
  * pre-existing, pre-composed per-outcome caption Actors
- * (`lbl_80262AD8[code+0x12A]`) - the literal caption strings could not be
+ * (`g_renderSlotHandleTable[code+0x12A]`) - the literal caption strings could not be
  * recovered from static analysis alone (see fn_80006AA4.c's own comment
  * for the full mechanism and why). Slot 9 (0x80094BFC) waits for the
  * throw to land then picks the next per-kind table via the shared
@@ -216,7 +216,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  * (`fn_8000759C`/`fn_80007B88`, both real confirmed `(ctx, actorManager)`
  * shape) and a conditional quad draw (binds a texture via
  * `Thunk_800A52D8`/`BindTextTexture` off a render-slot handle read from
- * `lbl_80262AD8[0x256]` - the SAME 640-entry render-slot-handle array
+ * `g_renderSlotHandleTable[0x256]` - the SAME 640-entry render-slot-handle array
  * Champion's own code and game/ShopMenuGrid.c already use, just a
  * different fixed index than Champion's own `[7]` "camera target" slot -
  * then draws a screen-space quad at corners derived from
@@ -532,7 +532,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
          * the dereferenced form, since it's unconfirmed whether this is a
          * genuine retail quirk or a latent pre-existing bug - flagged
          * honestly for a future pass rather than silently changed. */
-        void *slotRec = (void *) lbl_80262AD8[0x958 / 4];
+        void *slotRec = (void *) g_renderSlotHandleTable[0x958 / 4];
 
         if (slotRec != NULL) {
             u8 *entry = (u8 *) &g_actorManager->shapeTable + (*(s16 *) ((u8 *) slotRec + 0x14) * 8);

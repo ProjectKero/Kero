@@ -18,7 +18,7 @@ extern f32 lbl_8029D5E8;
  * @note Size: 0x200
  * @note Match: 100%
  *
- * `a` is a dead parameter, never read. `b`/`c` are raw `lbl_80262AD8[]`-
+ * `a` is a dead parameter, never read. `b`/`c` are raw `g_renderSlotHandleTable[]`-
  * table actor handles; `d` is a float. Wires up a linked pair of actors
  * `b`/`c` and spawns 2 child "marker" actors off them, all via the same
  * `actor+0x74` extra-data idiom used throughout this cluster:

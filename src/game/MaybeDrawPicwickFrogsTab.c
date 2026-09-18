@@ -20,7 +20,7 @@ extern const f32 kFrogGlowHalfHeight24;  /* 24.0f - per-frog owned-glow quad hal
 
 /* Shared 640-entry render-slot-handle array - see game/LevelStateUpdate.c's
  * own extern comment for the full identity writeup. */
-extern s32 lbl_80262AD8[640];
+extern s32 g_renderSlotHandleTable[640];
 
 /* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a given
  * index actually lands on the NEXT slot's own first field - same
@@ -112,7 +112,7 @@ typedef struct {
  *  1. Two translucent white backdrop quads (`lbl_8016AF8C+0x40`/`+0x270`,
  *     alpha from `state+0x1C`), each preceded by the same
  *     "BindSlotMessageTexture"-style idiom already established in
- *     game/MaybeDrawVsSetupWizard.c: resolve `lbl_80262AD8[5]`/`[4]`'s own
+ *     game/MaybeDrawVsSetupWizard.c: resolve `g_renderSlotHandleTable[5]`/`[4]`'s own
  *     render-slot handle to a message-texture id via
  *     `g_actorManager->unk4c`'s 8-byte-stride table, then
  *     `Thunk_800A52D8`/`BindTextTexture`/`MaybeSetTevPresetA`.
@@ -184,7 +184,7 @@ void MaybeDrawPicwickFrogsTab(void *state) {
     u8 frogId;
 
     {
-        u8 *slot = (u8 *) lbl_80262AD8[5];
+        u8 *slot = (u8 *) g_renderSlotHandleTable[5];
         u16 idx = *(u16 *) (slot + 0x14);
         TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
@@ -201,7 +201,7 @@ void MaybeDrawPicwickFrogsTab(void *state) {
     }
 
     {
-        u8 *slot = (u8 *) lbl_80262AD8[4];
+        u8 *slot = (u8 *) g_renderSlotHandleTable[4];
         u16 idx = *(u16 *) (slot + 0x14);
         TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;

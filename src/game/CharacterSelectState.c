@@ -63,7 +63,7 @@ extern CharacterSelectPhaseFn lbl_8029BD58[2]; /* real 2-entry phase-handler tab
 extern void *lbl_8029C0A8; /* the real CharacterSelectState blob pointer - see game/OSInternalStateGap1a.c's own placeholder reservation */
 extern void *lbl_8029BC60; /* CharacterSelectState's own DVD asset table entry (distinct from game/ResultsState.c's lbl_8029BC64 and game/LoadSongBank.c's lbl_8029BC7C, same neighborhood) */
 extern void *g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's own extern comment */
-extern s32 lbl_80262AD8[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
+extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 #include "game/FadeState.h"
 extern TexturedRect lbl_8016D8E0[4]; /* highlight-pulse quad set for the selection screen (0x40 bytes / sizeof(TexturedRect) == 4) - a real 2D screen-space quad type, NOT evidence of a 3D rotating carousel */
 extern TexturedRect lbl_8016D920;    /* single confirm-panel quad */
@@ -449,14 +449,14 @@ void InitCharacterSelectState(void *gameStates, s32 prevState, s32 initFlag, s32
     }
     state->dvdAssetEntry = asset;
 
-    /* Real shape of actorManager->+0xC and lbl_80262AD8[0]/[2]'s own
+    /* Real shape of actorManager->+0xC and g_renderSlotHandleTable[0]/[2]'s own
      * pointed-to records NOT independently confirmed - raw offset casts
      * flagged honestly rather than guessed field names (same precedent as
      * game/LevelStateUpdateAttractMode.c's own analogous slotRec block). */
     *(u8 *) ((u8 *) actorManager->primaryWidget + 0x2F0) = 0;
     {
-        u8 *slot0 = (u8 *) lbl_80262AD8[0];
-        u8 *slot2 = (u8 *) lbl_80262AD8[2];
+        u8 *slot0 = (u8 *) g_renderSlotHandleTable[0];
+        u8 *slot2 = (u8 *) g_renderSlotHandleTable[2];
         *(s32 *) (slot0 + 0x10) |= (s32) (0x20000000 | 0x40);
         *(f32 *) (slot2 + 0x44) = lbl_8029E560;
         *(f32 *) (slot2 + 0x48) = lbl_8029E55C;
