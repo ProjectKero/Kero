@@ -12,7 +12,7 @@ extern f32 lbl_8029ED48;
 /**
  * @note Address: 0x800B19FC
  * @note Size: 0x13C
- * @note Match: 97.47% (instrs)
+ * @note Match: 97.47% (instrs, ceiling)
  *
  * The actor system's generic allocator (see game/ActorSpawnQueue.c for
  * the same g_actorManager "actor manager" global - this pulls from its

@@ -306,7 +306,7 @@ BOOL GXGetTexObjMipMap(GXTexObj *obj) {
 /**
  * @note Address: 0x800EDEC8
  * @note Size: 0xE4
- * @note Match: 98.00% (fuzzy)
+ * @note Match: 98.00% (fuzzy, ceiling)
  *
  * Was `fn_800EDEC8`. No reference source exists (pikmin2 marks
  * GXGetTexObjLODAll "UNUSED FUNCTION"/N/A, tww/ac-decomp don't have GX at
