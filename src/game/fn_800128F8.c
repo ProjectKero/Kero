@@ -10,6 +10,7 @@ extern f32 lbl_8029CAE8;
 extern f32 lbl_8029CB08;
 extern f32 lbl_8029CB10;
 extern f32 lbl_8029CB14;
+extern const f32 lbl_8029CB0C; /* 100.0f - marker callback radius/scale */
 extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant table - see game/UpdateSwingCorridorMovementState.c's own extern comment */
 
 /* fn_8004F678 takes no real argument at this call site - real disasm
@@ -23,7 +24,7 @@ extern void fn_8004F678(void);
 /**
  * @note Address: 0x800128F8
  * @note Size: 0x2DC
- * @note Match: 47.87% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * One of the ground/ledge-probe cluster's shared "abandon current
  * movement, dispatch a fallback state-transition event" helpers - called
@@ -65,21 +66,10 @@ extern void fn_8004F678(void);
  * (`+0x2C..+0x38`, `+0x6C..+0x78`) from `actor`'s own vector via a
  * hand-scheduled paired-single blend before firing event 0x19.
  *
- * NonMatching first pass: every field offset, branch, and call argument
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_800114F4_text.s). Both 3-float dot products
- * use the project's own shared `PS_DOT_FOLD3` macro (game/PSMathAsm.h); the
- * final default-path lean-vector rescale is real Gekko paired-single code
- * m2c can't decode, hand-transcribed as inline asm exactly matching
- * retail's own instruction order/register choices (retail's own
- * `sp+0x14` scratch slot is genuinely never initialized before this
- * block reads it - the garbage value it contributes to `obj+0x78`
- * cancels against a 0.0f multiplicand at every OTHER lane, so it is not
- * chased as a bug). `obj+0x1C`'s own hit-node chain fields
- * (`+0x74`/`+0x16`/`+0x74`/`+0x4`) are left as raw offset casts - no
- * confirmed struct exists yet for that chain (it is NOT game/CollisionNode.h's
- * own `CollisionNode`, whose own layout has no `+0x74` field). Not
- * chased further this pass.
+ * `obj+0x1C`'s own hit-node chain fields (`+0x74`/`+0x16`/`+0x74`/`+0x4`)
+ * are left as raw offset casts - no confirmed struct exists yet for that
+ * chain (it is NOT game/CollisionNode.h's own `CollisionNode`, whose own
+ * layout has no `+0x74` field).
  */
 void fn_800128F8(void *actor, void *obj) {
     u8 *a = (u8 *) actor;
@@ -124,25 +114,99 @@ void fn_800128F8(void *actor, void *obj) {
             u16 sel2 = *(u16 *) (objb + 0x114) & 0xFF00;
             s32 idx;
 
-            if (sel2 == 0x700) {
-                idx = 0x1D;
-            } else if (sel2 == 0x400) {
+            switch (sel2) {
+            case 0x400:
                 idx = 0x1C;
-            } else if (sel2 == 0x300) {
+                break;
+            case 0x700:
+                idx = 0x1D;
+                break;
+            case 0x300:
                 idx = 0x1A;
-            } else if (sel2 == 0x8000) {
-                if (!(*(u32 *) ((u8 *) g_levelData + 4) & 0x20)) {
-                    MaybeInvokeMarkerCallbackB(0x118, a + 0x38, 100.0f);
-                    *(u32 *) ((u8 *) g_levelData + 4) |= 0x20;
-                }
+                break;
+            case 0x8000:
+                goto sel2_no_ground;
+            default:
+                goto sel2_unrecognized;
+            }
+
+            if (idx == *(u8 *) (objb + 0x7A)) {
                 fn_800224DC((s32) actor, 6);
                 return;
-            } else {
+            }
+
+            {
+                register f32 *p1 = (f32 *) (a + 0x5C);
+                register f32 *p2 = (f32 *) (objb + 0xAC);
+                register f32 *p3 = (f32 *) (a + 0x64);
+                register f32 *p4 = (f32 *) (objb + 0xB4);
+                register f32 ps_0, ps_1, ps_2, ps_3;
+                f32 dot1, dot1abs;
+
+#ifdef __MWERKS__ // clang-format off
+                asm {
+                    psq_l    ps_3, 0x0(p1), 0, 0
+                    psq_l    ps_0, 0x0(p2), 0, 0
+                    psq_l    ps_2, 0x0(p3), 1, 0
+                    ps_mul   ps_3, ps_3, ps_0
+                    psq_l    ps_1, 0x0(p4), 1, 0
+                    PS_DOT_MADD_SUM0(ps_3, ps_2, ps_3, ps_2, ps_1)
+                    ps_abs   ps_1, ps_3
+                }
+#endif // clang-format on
+                dot1 = ps_3;
+                dot1abs = ps_1;
+
+                if (dot1abs < lbl_8029CB08) {
+                    fn_800224DC((s32) actor, 6);
+                    return;
+                }
+
+                {
+                    f32 scale = dot1 * lbl_8029CAE8;
+                    register f32 *pa3 = (f32 *) (a + 0x5C);
+                    register f32 *pa4 = (f32 *) (a + 0x64);
+                    register f32 *dst2C = (f32 *) (objb + 0x2C);
+                    register f32 *dst34 = (f32 *) (objb + 0x34);
+                    register f32 sc = scale;
+                    register f32 zero;
+
+#ifdef __MWERKS__ // clang-format off
+                    asm {
+                        psq_l    ps_2, 0x0(pa3), 0, 0
+                        psq_l    ps_1, 0x0(pa4), 1, 0
+                        lfs      zero, lbl_8029CAD4
+                        ps_muls0 ps_2, ps_2, sc
+                        ps_muls0 ps_1, ps_1, sc
+                        psq_st   ps_2, 0x0(dst2C), 0, 0
+                        psq_st   ps_1, 0x0(dst34), 1, 0
+                    }
+#endif // clang-format on
+
+                    *(f32 *) (objb + 0x6C) = zero;
+                    *(f32 *) (objb + 0x70) = zero;
+                    *(f32 *) (objb + 0x74) = zero;
+                }
+
+                fn_800224DC((s32) actor, idx);
+            }
+            return;
+
+sel2_no_ground:
+            if (!(*(u32 *) ((u8 *) g_levelData + 4) & 0x20)) {
+                MaybeInvokeMarkerCallbackB(0x118, a + 0x38, lbl_8029CB0C);
+                *(u32 *) ((u8 *) g_levelData + 4) |= 0x20;
+            }
+            fn_800224DC((s32) actor, 6);
+            return;
+
+sel2_unrecognized: {
                 /* True default: no recognized sel2 value. */
                 register f32 *pa = (f32 *) (a + 0x50);
                 register f32 *ptable = (f32 *) (lbl_80166450 + 0xC);
                 register f32 ps_0, ps_1, ps_2, ps_3;
                 f32 dot2;
+                register f32 zero;
 
 #ifdef __MWERKS__ // clang-format off
                 asm {
@@ -166,103 +230,57 @@ void fn_800128F8(void *actor, void *obj) {
                     register f32 *dst6C = (f32 *) (objb + 0x6C);
                     register f32 *dst74 = (f32 *) (objb + 0x74);
                     register f32 wr = weight;
-                    f32 spTmp[2]; /* sp+0x08/sp+0x0C: (0.0f, weight) */
-                    f32 spTmp2[2]; /* sp+0x10/sp+0x14: (0.0f, real retail
-                                     * garbage here - never initialized;
-                                     * its lane is multiplied against a
-                                     * 0.0f term everywhere it is used,
-                                     * so any value here is equivalent) */
-                    register f32 *pTmp = spTmp;
-                    register f32 *pTmp2 = spTmp2;
-                    register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6;
+                    /* sp+0x08/sp+0x0C: (0.0f, weight). sp+0x10/sp+0x14:
+                     * (0.0f, real retail garbage here - never initialized;
+                     * its lane is multiplied against a 0.0f term
+                     * everywhere it is used, so any value here is
+                     * equivalent). sp+0x14/sp+0x18 and sp+0x1C: genuine
+                     * dead register-pressure spill targets the asm block
+                     * below writes and never reads again (retail's own
+                     * -O4 allocator spills ps_3/ps_0 back to the stack
+                     * right after each is consumed by its ps_sub, even
+                     * though nothing downstream reads the spill). */
+                    f32 spScratch[6];
+                    register f32 *pTmp = spScratch;
+                    register f32 *pTmp2 = spScratch + 2;
+                    register f32 *pDead1 = spScratch + 3;
+                    register f32 *pDead2 = spScratch + 5;
+                    register f32 ps_0, ps_1, ps_3, ps_4, ps_5, ps_6, ps_7;
 
-                    spTmp[0] = lbl_8029CAD4;
-                    spTmp[1] = wr;
-                    spTmp2[0] = lbl_8029CAD4;
+                    zero = lbl_8029CAD4;
+                    spScratch[2] = zero;
+                    spScratch[0] = zero;
+                    spScratch[1] = wr;
 
 #ifdef __MWERKS__ // clang-format off
                     asm {
                         psq_l    ps_3, 0x0(pa2), 0, 0
                         psq_l    ps_1, 0x8(pa2), 1, 0
-                        psq_l    ps_2, 0x0(pTmp2), 1, 0
-                        ps_mr    ps_5, ps_2
+                        psq_l    ps_4, 0x0(pTmp2), 1, 0
+                        ps_mr    ps_5, ps_4
                         psq_l    ps_0, 0x0(pTmp), 0, 0
                         ps_mr    ps_6, ps_0
                         ps_mul   ps_0, ps_0, ps_3
-                        ps_madd  ps_2, ps_2, ps_1, ps_0
-                        ps_sum0  ps_0, ps_2, ps_0, ps_0
-                        fneg     ps_4, ps_0
-                        ps_muls0 ps_3, ps_3, ps_4
-                        ps_muls0 ps_0, ps_1, ps_4
+                        ps_madd  ps_4, ps_4, ps_1, ps_0
+                        ps_sum0  ps_0, ps_4, ps_0, ps_0
+                        fneg     ps_7, ps_0
+                        ps_muls0 ps_3, ps_3, ps_7
+                        ps_muls0 ps_0, ps_1, ps_7
                         ps_sub   ps_6, ps_6, ps_3
+                        psq_st   ps_3, 0x0(pDead1), 0, 0
                         ps_sub   ps_5, ps_5, ps_0
+                        psq_st   ps_0, 0x0(pDead2), 1, 0
                         psq_st   ps_6, 0x0(dst6C), 0, 0
                         psq_st   ps_5, 0x0(dst74), 1, 0
                     }
 #endif // clang-format on
                 }
 
-                *(f32 *) (objb + 0x2C) = lbl_8029CAD4;
-                *(f32 *) (objb + 0x30) = lbl_8029CAD4;
-                *(f32 *) (objb + 0x34) = lbl_8029CAD4;
+                *(f32 *) (objb + 0x2C) = zero;
+                *(f32 *) (objb + 0x30) = zero;
+                *(f32 *) (objb + 0x34) = zero;
                 fn_800224DC((s32) actor, 0x19);
                 return;
-            }
-
-            if (idx == *(u8 *) (objb + 0x7A)) {
-                fn_800224DC((s32) actor, 6);
-                return;
-            }
-
-            {
-                register f32 *p1 = (f32 *) (a + 0x5C);
-                register f32 *p2 = (f32 *) (objb + 0xAC);
-                register f32 *p3 = (f32 *) (a + 0x64);
-                register f32 *p4 = (f32 *) (objb + 0xB4);
-                register f32 ps_0, ps_1, ps_2, ps_3;
-                f32 dot1;
-
-#ifdef __MWERKS__ // clang-format off
-                asm {
-                    psq_l    ps_3, 0x0(p1), 0, 0
-                    psq_l    ps_0, 0x0(p2), 0, 0
-                    psq_l    ps_2, 0x0(p3), 1, 0
-                    ps_mul   ps_3, ps_3, ps_0
-                    psq_l    ps_1, 0x0(p4), 1, 0
-                    PS_DOT_MADD_SUM0(ps_3, ps_2, ps_3, ps_2, ps_1)
-                }
-#endif // clang-format on
-                dot1 = ps_3;
-
-                if ((dot1 < 0.0f ? -dot1 : dot1) < lbl_8029CB08) {
-                    fn_800224DC((s32) actor, 6);
-                    return;
-                }
-
-                {
-                    f32 scale = dot1 * lbl_8029CAE8;
-                    register f32 *pa3 = (f32 *) (a + 0x5C);
-                    register f32 *pa4 = (f32 *) (a + 0x64);
-                    register f32 *dst2C = (f32 *) (objb + 0x2C);
-                    register f32 *dst34 = (f32 *) (objb + 0x34);
-                    register f32 sc = scale;
-
-#ifdef __MWERKS__ // clang-format off
-                    asm {
-                        psq_l    ps_1, 0x0(pa3), 0, 0
-                        psq_l    ps_0, 0x0(pa4), 1, 0
-                        ps_muls0 ps_1, ps_1, sc
-                        ps_muls0 ps_0, ps_0, sc
-                        psq_st   ps_1, 0x0(dst2C), 0, 0
-                        psq_st   ps_0, 0x0(dst34), 1, 0
-                    }
-#endif // clang-format on
-                }
-
-                *(f32 *) (objb + 0x6C) = lbl_8029CAD4;
-                *(f32 *) (objb + 0x70) = lbl_8029CAD4;
-                *(f32 *) (objb + 0x74) = lbl_8029CAD4;
-                fn_800224DC((s32) actor, idx);
             }
         }
     }
