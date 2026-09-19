@@ -29,6 +29,7 @@
 #include "game/OpSetActorMessageTexCacheSlot.h"
 #include "game/OpSetActorSubStateVec2AndClearFlags.h"
 #include "game/OpSpawnActorFromList.h"
+#include "game/AlignedMtx44.h"
 
 typedef struct BitFlagByte0x1F {
     u8 rest : 7;
@@ -376,19 +377,19 @@ void OpSetActorExtraDataRotationMatrix3x3Fields(ActorEventRecord *record, void *
     f32 *axis = (f32 *) &lbl_80166450[argStack[-2]];
     f32 angle = (kPi * *(f32 *) &argStack[-1]) / kHalfCircleDegrees;
     u8 *inner = (u8 *) *(void **) ((u8 *) (void *) argStack[-3] + 0x74);
-    Mtx44 mtx __attribute__((aligned(16)));
+    AlignedMtx44 mtx;
 
-    AxisAngleToMtx44(mtx, axis, angle);
+    AxisAngleToMtx44(mtx.m, axis, angle);
 
-    *(f32 *) (inner + 0x24) = mtx[0][0];
-    *(f32 *) (inner + 0x28) = mtx[1][0];
-    *(f32 *) (inner + 0x2c) = mtx[2][0];
-    *(f32 *) (inner + 0x30) = mtx[0][1];
-    *(f32 *) (inner + 0x34) = mtx[1][1];
-    *(f32 *) (inner + 0x38) = mtx[2][1];
-    *(f32 *) (inner + 0x3c) = mtx[0][2];
-    *(f32 *) (inner + 0x40) = mtx[1][2];
-    *(f32 *) (inner + 0x44) = mtx[2][2];
+    *(f32 *) (inner + 0x24) = mtx.m[0][0];
+    *(f32 *) (inner + 0x28) = mtx.m[1][0];
+    *(f32 *) (inner + 0x2c) = mtx.m[2][0];
+    *(f32 *) (inner + 0x30) = mtx.m[0][1];
+    *(f32 *) (inner + 0x34) = mtx.m[1][1];
+    *(f32 *) (inner + 0x38) = mtx.m[2][1];
+    *(f32 *) (inner + 0x3c) = mtx.m[0][2];
+    *(f32 *) (inner + 0x40) = mtx.m[1][2];
+    *(f32 *) (inner + 0x44) = mtx.m[2][2];
 }
 
 /**

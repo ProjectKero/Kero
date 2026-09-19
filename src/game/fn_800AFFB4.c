@@ -5,6 +5,7 @@
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/TransformPoint.h"
+#include "game/AlignedMtx44.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -152,9 +153,9 @@ s32 fn_800AFFB4(void *out, s32 x) {
         f32 pt[3]; /* pt[0]=local/delta X, pt[2]=local/delta Z; pt[1] never read */
 
         if (node->flags & COLLISION_NODE_FLAG_ROTATED) {
-            Mtx44 mtx __attribute__((aligned(16)));
-            BuildNodeWorldToLocalMtx(mtx, node);
-            TransformPoint(pt, o + 4, mtx);
+            AlignedMtx44 mtx;
+            BuildNodeWorldToLocalMtx(mtx.m, node);
+            TransformPoint(pt, o + 4, mtx.m);
         } else {
             register f32 *a = (f32 *) (o + 4);
             register f32 *b = &node->pos.x;
@@ -270,9 +271,9 @@ s32 fn_800AFFB4(void *out, s32 x) {
                         hitLocal[2] = pt[2];
 
                         if (node->flags & COLLISION_NODE_FLAG_ROTATED) {
-                            Mtx44 mtx2 __attribute__((aligned(16)));
-                            BuildNodeLocalToWorldMtx(mtx2, node);
-                            TransformPoint(hitLocal, hitLocal, mtx2);
+                            AlignedMtx44 mtx2;
+                            BuildNodeLocalToWorldMtx(mtx2.m, node);
+                            TransformPoint(hitLocal, hitLocal, mtx2.m);
                         } else {
                             register f32 *a = hitLocal;
                             register f32 *b = &node->pos.x;

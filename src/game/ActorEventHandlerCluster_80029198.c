@@ -13,6 +13,7 @@
 #include "game/OpRelinkActorPoolNode.h"
 #include "game/OpSetActorExtraDataShortTriple0x10.h"
 #include "game/OpSetActorExtraDataVec3Field0x18.h"
+#include "game/AlignedMtx44.h"
 
 extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
 typedef struct {
@@ -152,7 +153,7 @@ void OpRotateAndSetActorExtraDataOrientationFields(ActorEventRecord *record, voi
 
     if (hdr != NULL) {
         Vec buf2[3] __attribute__((aligned(16)));
-        Mtx44 mtx __attribute__((aligned(16)));
+        AlignedMtx44 mtx;
         f32 angle;
 
         fn_80142CB4(inner + 0x30, hdr + 0x44);
@@ -161,9 +162,9 @@ void OpRotateAndSetActorExtraDataOrientationFields(ActorEventRecord *record, voi
         *(Pair8 *) (inner + 0x68) = *(Pair8 *) (inner + 0x38);
 
         angle = (kPi * *(f32 *) &argStack[-1]) / kHalfCircleDegrees;
-        AxisAngleToMtx44(mtx, (f32 *) &lbl_80166450[argStack[-2]], angle);
+        AxisAngleToMtx44(mtx.m, (f32 *) &lbl_80166450[argStack[-2]], angle);
 
-        RotateVectors(mtx, buf2, hdr + 0x44, 3);
+        RotateVectors(mtx.m, buf2, hdr + 0x44, 3);
         fn_80142CB4(inner + 0x40, buf2);
 
         {

@@ -8,6 +8,7 @@
 #include "game/fn_8012D7E0.h"
 #include "game/DrawWidgetBoxMesh.h"
 #include "game/DrawActiveWidgetRecords.h"
+#include "game/AlignedMtx44.h"
 
 /* The shared resource-load-record manager - see game/AllocWidgetRecord.c's
  * own extern comment for the full allocation-time layout (a `u8 count`
@@ -163,9 +164,9 @@ void DrawActiveWidgetRecords(void) {
         u8 *mgr = lbl_8029C188;
 
         if (mgr != NULL) {
-            Mtx44 mtx2 __attribute__((aligned(16)));
-            Mtx44 mtx1 __attribute__((aligned(16)));
-            Mtx44 mtx0 __attribute__((aligned(16)));
+            AlignedMtx44 mtx2;
+            AlignedMtx44 mtx1;
+            AlignedMtx44 mtx0;
             void *entry = *(void **) (mgr + 4);
             s32 localMask = mgr[1];
             u8 *record = mgr;
@@ -198,7 +199,7 @@ void DrawActiveWidgetRecords(void) {
                     goto count_record;
                 }
 
-                Mtx44Identity(mtx0);
+                Mtx44Identity(mtx0.m);
                 recordFlags = *(u16 *) (record + 0x30);
 
                 if (recordFlags & 0x3000) {
@@ -222,20 +223,20 @@ void DrawActiveWidgetRecords(void) {
                         f32 negPivotOffsetX = -pivotOffsetX;
                         f32 negPivotOffsetY = -pivotOffsetY;
 
-                        mtx0[1][1] = phase;
-                        mtx0[0][0] = phase;
-                        mtx0[3][0] = negPivotOffsetX * phase + pivotOffsetX;
-                        mtx0[3][1] = negPivotOffsetY * phase + pivotOffsetY;
+                        mtx0.m[1][1] = phase;
+                        mtx0.m[0][0] = phase;
+                        mtx0.m[3][0] = negPivotOffsetX * phase + pivotOffsetX;
+                        mtx0.m[3][1] = negPivotOffsetY * phase + pivotOffsetY;
                     }
                 }
 
-                Mtx44Identity(mtx1);
-                mtx1[3][0] = (f32) *(s16 *) (record + 0x10);
-                mtx1[3][1] = (f32) *(s16 *) (record + 0x12);
-                mtx1[3][2] = *(f32 *) (record + 0x78);
+                Mtx44Identity(mtx1.m);
+                mtx1.m[3][0] = (f32) *(s16 *) (record + 0x10);
+                mtx1.m[3][1] = (f32) *(s16 *) (record + 0x12);
+                mtx1.m[3][2] = *(f32 *) (record + 0x78);
 
-                fn_801402A8(mtx0, mtx0, mtx1);
-                SetChannelMtx(0, mtx0);
+                fn_801402A8(mtx0.m, mtx0.m, mtx1.m);
+                SetChannelMtx(0, mtx0.m);
 
                 if (*(u32 *) (record + 0x7c) & 0x10) {
                     s32 (*tickFn)(void *, s32, u32) = *(void **) (record + 0x84);
@@ -257,8 +258,8 @@ count_record:
             }
 
             if (activeCount > 0) {
-                Mtx44Identity(mtx2);
-                SetChannelMtx(0, mtx2);
+                Mtx44Identity(mtx2.m);
+                SetChannelMtx(0, mtx2.m);
             }
         }
     }

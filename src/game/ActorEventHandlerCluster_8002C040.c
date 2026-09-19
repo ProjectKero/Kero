@@ -80,6 +80,7 @@
 #include "game/OpSetChannelShortField0xC.h"
 #include "game/OpToggleGameSystemFlag0x400.h"
 #include "game/SetResultToCurrentLanguage.h"
+#include "game/AlignedMtx44.h"
 
 typedef struct {
     void *primary;
@@ -1397,10 +1398,8 @@ void OpForwardTwoValuesAndThreeFloats1(ActorEventRecord *record, void *stack) {
  * Two real fixes landed:
  * 1. Retail's prologue uses a dynamic 16-byte stack-realignment idiom
  *    (`clrlwi`/`subfic`/`stwux`) reserving 0x70 bytes for its local
- *    `Mtx44`. Adding `__attribute__((aligned(16)))` to the local `mtx`
- *    (the established project trick for a local matrix passed to a
- *    matrix-building helper - see kero_cluster_codegen_techniques
- *    memory) reproduces this exactly, instead of the plain 0x60-byte
+ *    `Mtx44`. Declaring the local `mtx` as an `AlignedMtx44`
+ *    reproduces this exactly, instead of the plain 0x60-byte
  *    `stwu` frame this file previously had - this alone took the diff
  *    from "everything after the prologue differs" to "only a handful
  *    of real residuals remain."
@@ -1421,7 +1420,7 @@ void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack) 
     u8 *iterBase = (u8 *) argStack[-6];
     u8 *axisBase = (u8 *) argStack[-5];
     s32 selector = argStack[-4];
-    Mtx44 mtx __attribute__((aligned(16)));
+    AlignedMtx44 mtx;
 
     if (iterBase == NULL) {
         return;
@@ -1436,12 +1435,12 @@ void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack) 
                 u8 *task = *(u8 **) (iter + 0x68);
 
                 if (task != NULL) {
-                    AxisAngleToMtx44(mtx, (f32 *) (axisBase + 0x44), lbl_8029CFE8 * *(f32 *) &argStack[-3] / lbl_8029CFEC);
-                    fn_801402A8(task + 0xA0, task + 0xA0, mtx);
-                    AxisAngleToMtx44(mtx, (f32 *) (axisBase + 0x50), lbl_8029CFE8 * *(f32 *) &argStack[-2] / lbl_8029CFEC);
-                    fn_801402A8(task + 0xA0, task + 0xA0, mtx);
-                    AxisAngleToMtx44(mtx, (f32 *) (axisBase + 0x5C), lbl_8029CFE8 * *(f32 *) &argStack[-1] / lbl_8029CFEC);
-                    fn_801402A8(task + 0xA0, task + 0xA0, mtx);
+                    AxisAngleToMtx44(mtx.m, (f32 *) (axisBase + 0x44), lbl_8029CFE8 * *(f32 *) &argStack[-3] / lbl_8029CFEC);
+                    fn_801402A8(task + 0xA0, task + 0xA0, mtx.m);
+                    AxisAngleToMtx44(mtx.m, (f32 *) (axisBase + 0x50), lbl_8029CFE8 * *(f32 *) &argStack[-2] / lbl_8029CFEC);
+                    fn_801402A8(task + 0xA0, task + 0xA0, mtx.m);
+                    AxisAngleToMtx44(mtx.m, (f32 *) (axisBase + 0x5C), lbl_8029CFE8 * *(f32 *) &argStack[-1] / lbl_8029CFEC);
+                    fn_801402A8(task + 0xA0, task + 0xA0, mtx.m);
                     *(u16 *) (task + 0x18) |= 0x10;
                 }
                 iter += 4;
@@ -1452,12 +1451,12 @@ void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack) 
                 u8 *task = *(u8 **) (iter + 0x68);
 
                 if (task != NULL) {
-                    AxisAngleToMtx44(mtx, (f32 *) (axisBase + 0x44), lbl_8029CFE8 * *(f32 *) &argStack[-3] / lbl_8029CFEC);
-                    fn_801402A8(task + 0xA0, task + 0xA0, mtx);
-                    AxisAngleToMtx44(mtx, (f32 *) (axisBase + 0x50), lbl_8029CFE8 * *(f32 *) &argStack[-2] / lbl_8029CFEC);
-                    fn_801402A8(task + 0xA0, task + 0xA0, mtx);
-                    AxisAngleToMtx44(mtx, (f32 *) (axisBase + 0x5C), lbl_8029CFE8 * *(f32 *) &argStack[-1] / lbl_8029CFEC);
-                    fn_801402A8(task + 0xA0, task + 0xA0, mtx);
+                    AxisAngleToMtx44(mtx.m, (f32 *) (axisBase + 0x44), lbl_8029CFE8 * *(f32 *) &argStack[-3] / lbl_8029CFEC);
+                    fn_801402A8(task + 0xA0, task + 0xA0, mtx.m);
+                    AxisAngleToMtx44(mtx.m, (f32 *) (axisBase + 0x50), lbl_8029CFE8 * *(f32 *) &argStack[-2] / lbl_8029CFEC);
+                    fn_801402A8(task + 0xA0, task + 0xA0, mtx.m);
+                    AxisAngleToMtx44(mtx.m, (f32 *) (axisBase + 0x5C), lbl_8029CFE8 * *(f32 *) &argStack[-1] / lbl_8029CFEC);
+                    fn_801402A8(task + 0xA0, task + 0xA0, mtx.m);
                     *(u16 *) (task + 0x18) |= 0x10;
                 }
                 iter += 4;
@@ -1471,10 +1470,10 @@ void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack) 
         u8 *task = tasks[selector + 0x1A];
 
         if (task != NULL) {
-            fn_80142170(mtx, lbl_8029CFE8 * *(f32 *) &argStack[-3] / lbl_8029CFEC);
-            fn_801420F8(mtx, lbl_8029CFE8 * *(f32 *) &argStack[-2] / lbl_8029CFEC);
-            fn_80142080(mtx, lbl_8029CFE8 * *(f32 *) &argStack[-1] / lbl_8029CFEC);
-            fn_801402A8(task + 0xA0, task + 0xA0, mtx);
+            fn_80142170(mtx.m, lbl_8029CFE8 * *(f32 *) &argStack[-3] / lbl_8029CFEC);
+            fn_801420F8(mtx.m, lbl_8029CFE8 * *(f32 *) &argStack[-2] / lbl_8029CFEC);
+            fn_80142080(mtx.m, lbl_8029CFE8 * *(f32 *) &argStack[-1] / lbl_8029CFEC);
+            fn_801402A8(task + 0xA0, task + 0xA0, mtx.m);
             *(u16 *) (task + 0x18) |= 0x10;
         }
     } else {
@@ -1482,10 +1481,10 @@ void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack) 
         u8 *task = tasks[selector + 0x1A];
 
         if (task != NULL) {
-            fn_80142170(mtx, lbl_8029CFE8 * *(f32 *) &argStack[-3] / lbl_8029CFEC);
-            fn_801420F8(mtx, lbl_8029CFE8 * *(f32 *) &argStack[-2] / lbl_8029CFEC);
-            fn_80142080(mtx, lbl_8029CFE8 * *(f32 *) &argStack[-1] / lbl_8029CFEC);
-            fn_801402A8(task + 0xA0, task + 0xA0, mtx);
+            fn_80142170(mtx.m, lbl_8029CFE8 * *(f32 *) &argStack[-3] / lbl_8029CFEC);
+            fn_801420F8(mtx.m, lbl_8029CFE8 * *(f32 *) &argStack[-2] / lbl_8029CFEC);
+            fn_80142080(mtx.m, lbl_8029CFE8 * *(f32 *) &argStack[-1] / lbl_8029CFEC);
+            fn_801402A8(task + 0xA0, task + 0xA0, mtx.m);
             *(u16 *) (task + 0x18) |= 0x10;
         }
     }

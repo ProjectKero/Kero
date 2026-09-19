@@ -2,6 +2,7 @@
 #include <dolphin/mtx.h>
 #include "game/TransformPoints.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
+#include "game/AlignedMtx44.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -45,7 +46,7 @@
  */
 void fn_8012C5C4(void *node, void *outMin, void *outMax) {
 
-    Mtx44 mtx __attribute__((aligned(16)));
+    AlignedMtx44 mtx;
     f32 corners[24];
     u8 *n = (u8 *) node;
     register void *pMin = outMin;
@@ -54,7 +55,7 @@ void fn_8012C5C4(void *node, void *outMin, void *outMax) {
     register s32 loopCount;
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7;
 
-    BuildNodeLocalToWorldMtx(mtx, node);
+    BuildNodeLocalToWorldMtx(mtx.m, node);
 
     corners[0] = *(f32 *) (n + 0x20);
     corners[1] = *(f32 *) (n + 0x30);
@@ -81,7 +82,7 @@ void fn_8012C5C4(void *node, void *outMin, void *outMax) {
     corners[22] = *(f32 *) (n + 0x24);
     corners[23] = *(f32 *) (n + 0x28);
 
-    TransformPoints(mtx, corners, corners, 8);
+    TransformPoints(mtx.m, corners, corners, 8);
 
     pCorners = corners;
     loopCount = 2;

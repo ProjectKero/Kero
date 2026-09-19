@@ -25,6 +25,7 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/VsSetupStateRodata.h"
+#include "game/AlignedMtx44.h"
 
 
 extern const f32 lbl_8029E490;
@@ -346,7 +347,7 @@ void MaybeInitVsSetupState(void) {
     void *saveSlot = g_currentSaveSlot;
     ActorManager *actorManager = g_actorManager;
     u8 *w;
-    Mtx44 unusedMtx __attribute__((aligned(16)));
+    AlignedMtx44 unusedMtx;
     Color4f colorStart __attribute__((aligned(16)));
     Color4f colorEnd __attribute__((aligned(16)));
     u8 *grid;
@@ -365,7 +366,7 @@ void MaybeInitVsSetupState(void) {
     ResetFontAtlases();
     SetDvdReadMode(1);
     fn_800AD458(actorManager, g_stateAssetTable + 0x14, 0, 0);
-    fn_80142330(unusedMtx, lbl_8029E4C8, lbl_8029E4CC, lbl_8029E4AC);
+    fn_80142330(unusedMtx.m, lbl_8029E4C8, lbl_8029E4CC, lbl_8029E4AC);
     InitObjectPoolNodes(actorManager, w + 0x1CE4, 4);
 
     if ((u32) g_renderSlotHandleTable[0] != 0) {

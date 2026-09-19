@@ -4,6 +4,7 @@
 #include "game/Mtx44Identity.h"
 #include "game/SetChannelMtx.h"
 #include "game/TevStageSetters.h"
+#include "game/AlignedMtx44.h"
 
 
 /* shared message/UI GX-render-state-cache blob - see MessageChannelParams.c
@@ -23,11 +24,11 @@ extern u8 lbl_8029A810[0x1420];
  * 1. Real field names beyond the confirmed offsets are unconfirmed.
  */
 s32 fn_80007700(void) {
-    Mtx44 mtx __attribute__((aligned(16)));
+    AlignedMtx44 mtx;
 
-    Mtx44Identity(mtx);
-    mtx[2][0] = *(f32 *) ((u8 *) g_levelData + 0x860C);
-    SetChannelMtx(6, mtx);
+    Mtx44Identity(mtx.m);
+    mtx.m[2][0] = *(f32 *) ((u8 *) g_levelData + 0x860C);
+    SetChannelMtx(6, mtx.m);
 
     lbl_8029A810[0x6EB] = lbl_8029A810[0x6EB] | 1;
     SetTexCoordGenValue(0, 0x1E);

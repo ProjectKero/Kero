@@ -18,6 +18,7 @@
 #include "game/TransformPoints.h"
 #include "game/fn_80131F4C.h"
 #include "game/BuildRotationMatrices.h"
+#include "game/AlignedMtx44.h"
 
 /* writes a camera Mtx44 */
 /* Mtx44 affine-invert, game/AxisAngleToMtx44.c */
@@ -59,30 +60,30 @@ extern f32 lbl_8029C904;
  * a debug or selection-highlight rect, not a normal textured UI element.
  */
 void DrawDebugHighlightRect(f32 *rect6, void *actorObj, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g) {
-    Mtx44 camMtx __attribute__((aligned(16)));
-    Mtx44 viewMtx __attribute__((aligned(16)));
-    Mtx44 channelMtx __attribute__((aligned(16)));
-    Mtx44 invCam __attribute__((aligned(16)));
-    Mtx44 invView __attribute__((aligned(16)));
+    AlignedMtx44 camMtx;
+    AlignedMtx44 viewMtx;
+    AlignedMtx44 channelMtx;
+    AlignedMtx44 invCam;
+    AlignedMtx44 invView;
     f32 points[4][3];
     f32 scaleX, scaleY;
     s32 centerX, centerY;
     f32 left, right, top, bottom;
 
-    fn_80131F4C(2, camMtx);
-    fn_80131F4C(1, viewMtx);
-    Mtx44Identity(channelMtx);
-    SetChannelMtx(0, channelMtx);
-    fn_80140244(camMtx);
-    fn_8014257C(invCam, camMtx);
+    fn_80131F4C(2, camMtx.m);
+    fn_80131F4C(1, viewMtx.m);
+    Mtx44Identity(channelMtx.m);
+    SetChannelMtx(0, channelMtx.m);
+    fn_80140244(camMtx.m);
+    fn_8014257C(invCam.m, camMtx.m);
 
-    invCam[0][2] = -invCam[0][2];
-    invCam[1][2] = -invCam[1][2];
-    invCam[2][2] = -invCam[2][2];
-    invCam[3][2] = -invCam[3][2];
+    invCam.m[0][2] = -invCam.m[0][2];
+    invCam.m[1][2] = -invCam.m[1][2];
+    invCam.m[2][2] = -invCam.m[2][2];
+    invCam.m[3][2] = -invCam.m[3][2];
 
-    fn_8014257C(invView, viewMtx);
-    fn_801402A8(channelMtx, invCam, invView);
+    fn_8014257C(invView.m, viewMtx.m);
+    fn_801402A8(channelMtx.m, invCam.m, invView.m);
 
     scaleX = (lbl_8029C900 * e) / rect6[2];
     scaleY = (lbl_8029C900 * e) / rect6[3];
@@ -107,7 +108,7 @@ void DrawDebugHighlightRect(f32 *rect6, void *actorObj, f32 a, f32 b, f32 c, f32
     points[3][1] = bottom;
     points[3][2] = lbl_8029C904;
 
-    TransformPoints(channelMtx, points, points, 4);
+    TransformPoints(channelMtx.m, points, points, 4);
 
     SetRenderOption(RENDER_OPTION_COLOR_ALPHA_UPDATE, 8);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);

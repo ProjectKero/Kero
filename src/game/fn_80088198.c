@@ -11,6 +11,7 @@
 #include "game/DrawEngineFlush.h"
 #include "game/Message.h"
 #include "game/fn_800A5E64.h"
+#include "game/AlignedMtx44.h"
 
 extern struct {
     f32 a, b, c, d;
@@ -42,22 +43,21 @@ extern f32 lbl_8029E628;
  * argument. Reading this as "draw an other-player indicator/marker
  * quad positioned at that player, using a per-player-slot styling
  * record" is the leading guess, not confirmed, so the fn_ name is
- * kept. The local `Mtx44 mtx` needs `__attribute__((aligned(16)))` to
- * reproduce retail's dynamic stack-realignment prologue.
+ * kept.
  */
 void fn_80088198(void *ctx, void *actorObj, s32 playerIndex) {
-    Mtx44 mtx __attribute__((aligned(16)));
+    AlignedMtx44 mtx;
     u8 *a = (u8 *) actorObj;
 
-    fn_80131F4C(1, mtx);
-    mtx[3][0] = lbl_8029E628;
-    mtx[3][1] = lbl_8029E628;
-    mtx[3][2] = lbl_8029E628;
-    fn_80140244(mtx);
-    mtx[3][0] = *(f32 *) (a + 0x38);
-    mtx[3][1] = *(f32 *) (a + 0x3C);
-    mtx[3][2] = *(f32 *) (a + 0x40);
-    SetChannelMtx(0, mtx);
+    fn_80131F4C(1, mtx.m);
+    mtx.m[3][0] = lbl_8029E628;
+    mtx.m[3][1] = lbl_8029E628;
+    mtx.m[3][2] = lbl_8029E628;
+    fn_80140244(mtx.m);
+    mtx.m[3][0] = *(f32 *) (a + 0x38);
+    mtx.m[3][1] = *(f32 *) (a + 0x3C);
+    mtx.m[3][2] = *(f32 *) (a + 0x40);
+    SetChannelMtx(0, mtx.m);
 
     BindTextTexture(*(s32 *) ((u8 *) ctx + 0x4CC));
     MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);

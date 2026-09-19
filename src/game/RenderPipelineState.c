@@ -12,6 +12,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/MessageChannelParams.h"
 #include "game/SetChannelMtx.h"
+#include "game/AlignedMtx44.h"
 
 /* RenderState/BoxDims struct definitions moved to
  * include/game/RenderPipelineState.h (they're referenced by name from several
@@ -542,7 +543,7 @@ void MaybeResetTextWindows(void) {
  * writes).
  */
 void SetTextRenderState(void) {
-    Mtx44 box __attribute__((aligned(16)));
+    AlignedMtx44 box;
 
     SetChannelMtx(0, lbl_8025EC40);
     SetChannelMtx(1, lbl_8025EC40);
@@ -550,9 +551,9 @@ void SetTextRenderState(void) {
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
     SetChannelParams(0, 0x1F, 0, 0, 0, 0, 0);
     SetChannelParams(2, 0x1F, 0, 0, 0, 0, 0);
-    C_MTXOrtho(box, g_renderState.viewportY, g_renderState.viewportY + g_renderState.viewportHeight,
+    C_MTXOrtho(box.m, g_renderState.viewportY, g_renderState.viewportY + g_renderState.viewportHeight,
                g_renderState.viewportX, g_renderState.viewportX + g_renderState.viewportWidth, lbl_8029FDC0, lbl_8029FDF0);
-    SetChannelMtx(2, box);
+    SetChannelMtx(2, box.m);
 }
 
 /**

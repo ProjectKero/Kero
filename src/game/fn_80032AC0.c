@@ -2,6 +2,7 @@
 #include <dolphin/mtx.h>
 #include "game/BuildRotationMatrices.h"
 #include "game/TransformAndNormalizeVectors.h"
+#include "game/AlignedMtx44.h"
 
 /**
  * @note Address: 0x80032AC0
@@ -21,10 +22,10 @@
  * function name, and the opcode this belongs to are unconfirmed.
  */
 void fn_80032AC0(void *arg0, void *arg1, f32 farg0) {
-    Mtx44 mtx __attribute__((aligned(16)));
+    AlignedMtx44 mtx;
     void *vectors;
 
-    fn_801420F8(mtx, *(f32 *) ((u8 *) arg1 + 0x14) * farg0);
+    fn_801420F8(mtx.m, *(f32 *) ((u8 *) arg1 + 0x14) * farg0);
     vectors = *(u8 **) arg0 + 0x44;
-    TransformAndNormalizeVectors(mtx, vectors, vectors, 3);
+    TransformAndNormalizeVectors(mtx.m, vectors, vectors, 3);
 }

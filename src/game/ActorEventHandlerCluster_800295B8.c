@@ -28,6 +28,7 @@
 #include "game/OpSetActorExtraDataIntFieldWithSignFlag0xC0.h"
 #include "game/OpSetActorFieldsIfType2.h"
 #include "game/OpSwapActorField0x17.h"
+#include "game/AlignedMtx44.h"
 
  /* was fn_801403E8, now landed - see game/TransformAndNormalizeVectors.c */
 extern const f32 kPi; /* angle/scale ratio constant, see ForwardLevelDataParams.c */
@@ -98,11 +99,11 @@ void MaybeRotateAndNormalizeBaseVectorsAndSetFlag1(ActorEventRecord *record, voi
     s32 *argStack = (s32 *) stack;
     f32 angle = (kPi * *(f32 *) &argStack[-1]) / kHalfCircleDegrees;
     u8 *base = (u8 *) argStack[-3];
-    Mtx44 mtx __attribute__((aligned(16)));
+    AlignedMtx44 mtx;
 
-    AxisAngleToMtx44(mtx, (f32 *) &lbl_80166450[argStack[-2]], angle);
+    AxisAngleToMtx44(mtx.m, (f32 *) &lbl_80166450[argStack[-2]], angle);
 
-    TransformAndNormalizeVectors(mtx, base + 0x44, base + 0x44, 3);
+    TransformAndNormalizeVectors(mtx.m, base + 0x44, base + 0x44, 3);
 
     *(u32 *) (base + 0x10) |= 0x08000000;
 }

@@ -11,6 +11,7 @@
 #include "game/MTRandom.h"
 #include "game/CopyActorManagerSlotWidget.h"
 #include "game/fn_800ABF8C.h"
+#include "game/AlignedMtx44.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -87,7 +88,7 @@ void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *stack) {
         if (fn_80140E6C(dir) > lbl_8029CF9C) {
             void *newActor;
             f32 randAngle;
-            Mtx44 mtx __attribute__((aligned(16)));
+            AlignedMtx44 mtx;
             f32 diff;
             register f32 ps_const = lbl_8029CFA8;
             register void *pDir = dir;
@@ -101,8 +102,8 @@ void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *stack) {
 
             randAngle = (MTRandomSmall() & 1) ? lbl_8029CFA0 : lbl_8029CFA4;
 
-            fn_801420F8(mtx, randAngle);
-            RotatePoint(dir, dir, mtx);
+            fn_801420F8(mtx.m, randAngle);
+            RotatePoint(dir, dir, mtx.m);
 
             pDst = newActor;
 #ifdef __MWERKS__ // clang-format off

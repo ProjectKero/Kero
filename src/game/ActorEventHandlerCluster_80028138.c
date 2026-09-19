@@ -25,6 +25,7 @@
 #include "game/OpForwardIntMul.h"
 #include "game/OpForwardIntSub.h"
 #include "game/OpForwardPtrThreeFloats1.h"
+#include "game/AlignedMtx44.h"
 
 extern const f32 kPi;
 extern const f32 kHalfCircleDegrees;
@@ -99,7 +100,7 @@ void OpForwardIntAdd(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpSetActorManagerRotationFromEulerAngles(ActorEventRecord *record, void *stack) {
     f32 *listF = (f32 *) stack;
-    Mtx44 mtx __attribute__((aligned(16)));
+    AlignedMtx44 mtx;
     f32 c2 = kHalfCircleDegrees;
     f32 product;
     f32 c1 = kPi;
@@ -107,17 +108,17 @@ void OpSetActorManagerRotationFromEulerAngles(ActorEventRecord *record, void *st
 
     product = c1;
     product = product * listF[-3];
-    fn_801421E8(mtx, product / c2, (c1 * listF[-2]) / c2, (c1 * listF[-1]) / c2);
+    fn_801421E8(mtx.m, product / c2, (c1 * listF[-2]) / c2, (c1 * listF[-1]) / c2);
 
-    *(f32 *) (rot + 0xC) = mtx[0][0];
-    *(f32 *) (rot + 0x10) = mtx[1][0];
-    *(f32 *) (rot + 0x14) = mtx[2][0];
-    *(f32 *) (rot + 0x18) = mtx[0][1];
-    *(f32 *) (rot + 0x1C) = mtx[1][1];
-    *(f32 *) (rot + 0x20) = mtx[2][1];
-    *(f32 *) (rot + 0x24) = mtx[0][2];
-    *(f32 *) (rot + 0x28) = mtx[1][2];
-    *(f32 *) (rot + 0x2C) = mtx[2][2];
+    *(f32 *) (rot + 0xC) = mtx.m[0][0];
+    *(f32 *) (rot + 0x10) = mtx.m[1][0];
+    *(f32 *) (rot + 0x14) = mtx.m[2][0];
+    *(f32 *) (rot + 0x18) = mtx.m[0][1];
+    *(f32 *) (rot + 0x1C) = mtx.m[1][1];
+    *(f32 *) (rot + 0x20) = mtx.m[2][1];
+    *(f32 *) (rot + 0x24) = mtx.m[0][2];
+    *(f32 *) (rot + 0x28) = mtx.m[1][2];
+    *(f32 *) (rot + 0x2C) = mtx.m[2][2];
 }
 
 /**
@@ -356,21 +357,21 @@ void OpForwardPtrThreeFloats1(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardAxisAngleToActorManagerRotation(ActorEventRecord *owner, void *stack) {
     f32 axis[3];
-    Mtx44 mtx __attribute__((aligned(16)));
+    AlignedMtx44 mtx;
     u8 *rot = (u8 *) g_actorManager->primaryWidget;
 
     axis[0] = ((f32 *) stack)[-4];
     axis[1] = ((f32 *) stack)[-3];
     axis[2] = ((f32 *) stack)[-2];
-    AxisAngleToMtx44(mtx, axis, ((f32 *) stack)[-1]);
+    AxisAngleToMtx44(mtx.m, axis, ((f32 *) stack)[-1]);
 
-    *(f32 *) (rot + 0xC) = mtx[0][0];
-    *(f32 *) (rot + 0x10) = mtx[1][0];
-    *(f32 *) (rot + 0x14) = mtx[2][0];
-    *(f32 *) (rot + 0x18) = mtx[0][1];
-    *(f32 *) (rot + 0x1C) = mtx[1][1];
-    *(f32 *) (rot + 0x20) = mtx[2][1];
-    *(f32 *) (rot + 0x24) = mtx[0][2];
-    *(f32 *) (rot + 0x28) = mtx[1][2];
-    *(f32 *) (rot + 0x2C) = mtx[2][2];
+    *(f32 *) (rot + 0xC) = mtx.m[0][0];
+    *(f32 *) (rot + 0x10) = mtx.m[1][0];
+    *(f32 *) (rot + 0x14) = mtx.m[2][0];
+    *(f32 *) (rot + 0x18) = mtx.m[0][1];
+    *(f32 *) (rot + 0x1C) = mtx.m[1][1];
+    *(f32 *) (rot + 0x20) = mtx.m[2][1];
+    *(f32 *) (rot + 0x24) = mtx.m[0][2];
+    *(f32 *) (rot + 0x28) = mtx.m[1][2];
+    *(f32 *) (rot + 0x2C) = mtx.m[2][2];
 }

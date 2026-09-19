@@ -34,11 +34,7 @@ extern CullPlane lbl_8024FDA0[6];
  * BuildAabbCorners/TestSphereVsOrientedBoxNode in the same
  * previously-unclaimed 33-function cluster - `b` is presumably an
  * already-built 8-corner point array (0x60 bytes) like BuildAabbCorners
- * produces. Needed `mtx` 16-byte aligned (matching the project's existing
- * `Mtx44 __attribute__((aligned(16)))` convention, e.g.
- * game/MaybeRotateAndNormalizeBaseVectorsAndSetFlag1.c) to get retail's
- * dynamic stack-realignment prologue - without it MWCC uses a plain static
- * frame and the whole function diffs.
+ * produces.
  */
 s32 MaybeTestAabbAgainstFrustum(u8 *a, void *b) {
     f32 mtx[16] __attribute__((aligned(16)));
