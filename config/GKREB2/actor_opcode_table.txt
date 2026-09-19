@@ -1,0 +1,19 @@
+# g_actorEventOpcodeTable index -> real handler function name mapping.
+#
+# This is the single source of truth for tools/gen_actor_opcode_enum.py,
+# replacing the old approach of scraping "Entry N of g_actorEventOpcodeTable"
+# text out of configure.py's own Object() comments. That approach only
+# ever worked for a single-function-per-file Object() line (it used the
+# FILE's own base name as the function name) and silently produced nothing
+# useful once a file was fused to hold 2+ table members - most of the
+# project's real files by now. Add one line per confirmed table member as
+# more are identified; real event/opcode value = 0x100 + index.
+#
+# Format: <index> <FunctionName>
+
+88 MaybeSetChannelBitField0x18
+89 MaybeClearChannelBitField0x18
+90 MaybeClearChannelFlagAndResetFloat0x48
+457 OpAdvanceSoundEngineByteCountersAndNotify
+472 OpDispatchLevelDataField
+501 OpSpawnActorFromDirectionVector
