@@ -730,12 +730,16 @@ void *lbl_8016977C[6] = {
  * World/Planet-select screen - that's the separate, unrelated
  * `lbl_8016977C` table) - `ChampionLevelState.c`'s own doc comment
  * explicitly calls the banner draw "a tournament-bracket 'vs' style
- * display." **User-confirmed 2026-09-18: the " 2" suffix is exactly a
- * REMATCH slot** - the same named rival appearing a second time later in
- * the Champion-mode bracket, not a costume/palette variant. Still not
- * independently traced against `fn_80043EB4`'s own full bracket-
- * population logic (still raw asm) - a good next check if this table is
- * revisited, but the naming semantics themselves are now settled.
+ * display." **User-confirmed 2026-09-18: the " 2" suffix is a REMATCH
+ * slot** - the same named rival appearing a second time later in the
+ * Champion-mode bracket - **and that rematch appearance also uses a
+ * different costume/model than the rival's first appearance** (so the
+ * earlier "recolor/alternate-costume" guess wasn't wrong about there
+ * being a costume difference, just wrong about WHY: the costume change is
+ * a side effect of it being a rematch encounter, not an independent
+ * palette-swap roster entry in its own right). Still not independently
+ * traced against `fn_80043EB4`'s own full bracket-population logic (still
+ * raw asm) - a good next check if this table is revisited.
  *
  * REAL CONNECTING CODE (both sites still raw asm, not yet ported to C):
  *   - `fn_80043EB4` (0x80043EB4, substep 12 of MaybeUpdateCourseSelectState's
