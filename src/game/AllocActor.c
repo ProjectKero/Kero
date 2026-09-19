@@ -12,7 +12,7 @@ extern f32 lbl_8029ED48;
 /**
  * @note Address: 0x800B19FC
  * @note Size: 0x13C
- * @note Match: 87.59% (fuzzy)
+ * @note Match: 97.47% (instrs)
  *
  * The actor system's generic allocator (see game/ActorSpawnQueue.c for
  * the same g_actorManager "actor manager" global - this pulls from its
@@ -30,40 +30,54 @@ extern f32 lbl_8029ED48;
  * `initData` as an optional "owner" node - passed through unless it's
  * the sentinel -1 or a plain NULL, in which case NULL is passed
  * instead. Types 5/6 additionally default 3 floats
- * (+0x68/+0x6C/+0x70) to lbl_8029ED48 and OR in flag bit 0x8000; type 8
- * just clears a byte at +0x17; every other reachable type leaves the
- * pool allocation's own zeroed/prior contents untouched past that
- * point. Confirmed via ground-truth disasm
- * (build/GKREB2/asm/auto_01_800B0A2C_text.s) including the jump table's
- * real contents. Called from game/CreateFadeTask.c (type 5),
+ * (+0x68/+0x6C/+0x70) to lbl_8029ED48 and OR in flag bit 0x80000000
+ * (not 0x8000 - confirmed via retail's `oris`, not `ori`, encoding);
+ * type 8 just clears a byte at +0x17; every other reachable type
+ * leaves the pool allocation's own zeroed/prior contents untouched
+ * past that point. Confirmed via ground-truth disasm
+ * (build/GKREB2/asm/auto_01_800B0A2C_text.s) including the jump
+ * table's real contents. Called from game/CreateFadeTask.c (type 5),
  * game/AllocRenderSlotEntry.c (type 8), and game/sweep/sweep_800299D0.c
  * (type from caller).
  *
- * NonMatching, 87.59% fuzzy (up from an honest re-verified 80.16%,
- * IMPROVED 2026-09-19). Two real structural fixes, not tie-breaks:
- * (1) the switch's case bodies are now written in retail's own real
- * block order (case 8, then case 13, then the shared case-7/9/11/12/
- * default `return NULL` - was previously default-first) - retail lays
- * out jump-table case bodies in source order, and the wrong order was
- * producing a completely different code layout, not just a register
- * swap; (2) `extraSize` is `u32` not `s32` - its `!= 0`/`== 0` checks
- * compile to `cmplwi` (unsigned) on both sides now, matching retail
- * exactly (was a real signedness mismatch, not cosmetic). Both
- * independently confirmed via fresh `elfutil.py diff --full`: the
- * bounds-check branch and the entire case-8/case-13/return-NULL block
- * now match retail byte-for-byte.
+ * NonMatching, 97.47% instrs (up from an honest re-verified 80.16%,
+ * IMPROVED 2026-09-19). Real structural fixes, not tie-breaks:
+ * (1) switch case bodies in retail's own real block order (case 8,
+ * then case 13, then the shared case-7/9/11/12/default `return NULL`);
+ * (2) `extraSize` is `u32` not `s32`, matching retail's `cmplwi`
+ * bounds checks; (3) the post-`AllocActorSlot` NULL check is now a
+ * single `if (actor != NULL) { ... } return actor;` instead of an
+ * early `return NULL` - this lets MWCC share the same `mr r3, r31`
+ * return point retail uses for both the NULL and success paths
+ * (retail's `beq` branches straight into the normal return sequence,
+ * relying on r31 already being 0 when AllocActorSlot failed); (4)
+ * `initData` is `u32` not `s32` - retail's `initData == -1` compiles
+ * via an `addis r28,0x1`/`cmplwi ...,0xffff` idiom because the
+ * comparison is unsigned, not the single `cmpwi r28,-1` a signed
+ * parameter produces; (5) the LinkPoolNode dispatch is written as
+ * `if (initData != -1 && initData != 0) { LinkPoolNode(initData...) }
+ * else { LinkPoolNode(NULL...) }` (real-pointer case first, NULL case
+ * in the else) - retail lays out the real-pointer branch as the
+ * fallthrough and the NULL branch as the shared jump target, the
+ * opposite of the previous `if (sentinel) NULL else real` source
+ * order; (6) types 5/6's flag OR is `0x80000000`, not `0x8000` -
+ * retail's `oris` (not `ori`) encoding proves the real constant is
+ * shifted left 16 bits, a genuine semantic bug in the old source, not
+ * a cosmetic one; (7) `lbl_8029ED48` is read into a local `scale`
+ * once and stored 3 times, matching retail's single `lfs` reused
+ * across all 3 `stfs` (the old per-field-read source reloaded the
+ * global twice more than retail).
  *
- * Remaining residual: the post-`AllocActorSlot` NULL check
- * (`if (actor == NULL) return NULL;`) doesn't share retail's own
- * merged return-NULL tail with the switch's own NULL cases - retail's
- * `beq` branches directly into that shared block, this compile
- * generates its own separate `li r3,0` sequence. Also, retail tests
- * `initData == -1` via an `addis r28,0x1`/`cmplwi ...,0xffff` idiom
- * instead of a plain `cmpwi r28,-1` - a real but not-yet-understood
- * addressing/idiom difference, not attempted further this pass. Not
- * chased further - a real future permuter/register-tiebreak target.
+ * Remaining residual (2 of 79 instructions, both purely relocation
+ * naming): the switch's jump table compiles as an anonymous local
+ * pool symbol (objdiff shows `@N`) instead of resolving to retail's
+ * real `jumptable_8024FD40` data symbol - same naming class as
+ * PoolNodeReleaseHook.c's own `jumptable_8024FD6C`. This is a
+ * compiler-generated-jump-table-vs-named-data-symbol mismatch, not a
+ * logic error in this function; not fixable from this function's own
+ * C source, and not chased further this pass.
  */
-Actor *AllocActor(s32 type, s32 initData, s32 param2) {
+Actor *AllocActor(s32 type, u32 initData, s32 param2) {
     Actor *actor;
     u32 extraSize = 0;
 
@@ -89,36 +103,35 @@ Actor *AllocActor(s32 type, s32 initData, s32 param2) {
     }
 
     actor = AllocActorSlot(g_actorManager->actorPool);
-    if (actor == NULL) {
-        return NULL;
-    }
+    if (actor != NULL) {
+        actor->type = (u8) type;
+        actor->param2 = (u16) param2;
 
-    actor->type = (u8) type;
-    actor->param2 = (u16) param2;
-
-    if (extraSize != 0) {
-        void *extra = AllocExtraBuffer(actor, extraSize, 0);
-        if (extra != NULL) {
-            *(s32 *) extra = 0;
+        if (extraSize != 0) {
+            void *extra = AllocExtraBuffer(actor, extraSize, 0);
+            if (extra != NULL) {
+                *(s32 *) extra = 0;
+            }
         }
-    }
 
-    actor->flags |= 0x40;
+        actor->flags |= 0x40;
 
-    if (initData == -1 || initData == 0) {
-        LinkPoolNode(NULL, actor);
-    } else {
-        LinkPoolNode((void *) initData, actor);
-    }
+        if (initData != -1 && initData != 0) {
+            LinkPoolNode((void *) initData, actor);
+        } else {
+            LinkPoolNode(NULL, actor);
+        }
 
-    if (type == 8) {
-        actor->subtype = 0;
-    } else if (type == 5 || type == 6) {
-        actor->scaleX = lbl_8029ED48;
-        actor->scaleY = lbl_8029ED48;
-        actor->scaleZ = lbl_8029ED48;
-        actor->flags |= 0x8000;
-        actor->subtype = 0;
+        if (type == 8) {
+            actor->subtype = 0;
+        } else if (type == 5 || type == 6) {
+            f32 scale = lbl_8029ED48;
+            actor->scaleX = scale;
+            actor->scaleY = scale;
+            actor->scaleZ = scale;
+            actor->flags |= 0x80000000;
+            actor->subtype = 0;
+        }
     }
 
     return actor;

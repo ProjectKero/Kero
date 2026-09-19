@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-Actor *AllocActor(s32 type, s32 initData, s32 param2);
+Actor *AllocActor(s32 type, u32 initData, s32 param2);
 
 #endif
