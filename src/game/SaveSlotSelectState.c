@@ -40,6 +40,10 @@
 #include "game/sweep/fn_800BA768.h"
 #include "game/sweep_800BEC50.h"
 #include "game/game.h"
+#include "game/FadeState.h"
+#include "game/SaveSlotSelectDraw.h"
+#include "game/fn_800A132C.h"
+#include "game/FadeColors.h"
 
 extern void *g_currentSaveSlot;
 extern s16 g_gameStateIndex;
@@ -60,9 +64,6 @@ extern void ForwardZeroArgToSetSoundModeByte(s32 unused);
 extern u8 lbl_8016EFF0[0x48];
 typedef s32 (*SaveSlotSelectPhaseHandler)(void *item, PadSlot *pad, f32 elapsedSeconds);
 
-#include "game/FadeState.h"
-#include "game/SaveSlotSelectDraw.h"
-#include "game/fn_800A132C.h"
 
 /* Per-language message-pointer-table base array (6 entries: JP/EN/ES/FR/
  * DE/IT), already declared this exact way by every sibling table-entry
@@ -88,7 +89,7 @@ extern s32 GetLanguage(void);
 /**
  * @note Address: 0x8009DA84
  * @note Size: 0x80
- * @note Match: 97% (fuzzy)
+ * @note Match: 96.88% (fuzzy)
  *
  * Loads the save-slot-select screen's own small DVD sub-asset group via
  * LoadDvdAssetEntry(&lbl_8029BC68, &size) - a "LZ"-tagged blob whose own
@@ -107,22 +108,14 @@ extern s32 GetLanguage(void);
  * not independently confirmed here). `entry 0`'s own `boundIndex` (ctx+0x28)
  * is `state->bgTextureCacheIndex` - see that field's own header comment.
  *
- * NonMatching first-cut, ported via this project's m2c pipeline against
- * ground-truth disasm then hand-cleaned (m2c mis-guessed LoadDvdAssetEntry's
- * real 2-arg shape as 1-arg, dropping `tableEntry`). Retail keeps this a
- * real separate `bl fn_8009DA84`, not inlined into its sole caller -
- * `#pragma dont_inline` bracketed below (same technique as game/
- * LevelStateUpdateStrokePlay.c's own fn_8000623C) to stop MWCC's
- * `-inline auto` from auto-inlining this single-call-site `static` helper.
+ * Kept a real out-of-line call (retail's `bl LoadSaveSlotSelectTextureAssets`) with
+ * `#pragma dont_inline`, since MWCC's `-inline auto` would otherwise
+ * inline this single-caller static helper.
  *
- * Verified via tools/objdiff_check.py: 96.88% instruction match (32 real
- * instructions, 14 flagged) - EVERY flagged instruction is a plain
- * register-number DIFF_ARG_MISMATCH tie (identical mnemonic/relocation both
- * sides, e.g. r29 vs r31 throughout the loop), a genuine accepted
- * register-allocation tie-break, not chased further.
+ * Remaining gap: register numbering only (r29 vs r31 through the loop).
  */
 #pragma dont_inline on
-static void fn_8009DA84(void *tableEntry, void *ctx) {
+static void LoadSaveSlotSelectTextureAssets(void *tableEntry, void *ctx) {
     s32 size;
     s32 *list = (s32 *) LoadDvdAssetEntry(tableEntry, &size);
 
@@ -148,7 +141,7 @@ static void fn_8009DA84(void *tableEntry, void *ctx) {
 /**
  * @note Address: 0x8009D864
  * @note Size: 0x220
- * @note Match: 93% (fuzzy)
+ * @note Match: 99.23% (fuzzy)
  *
  * `g_gameStates[GAME_STATE_SAVE_SLOT_SELECT/GAME_STATE_SAVE_SLOT_DELETE].init`
  * (include/game/GameState.h) - the real "PLAY WHICH GAME?"/"Delete a saved
@@ -161,7 +154,7 @@ static void fn_8009DA84(void *tableEntry, void *ctx) {
  * real symbol this whole file's own SaveSlotSelectState struct describes -
  * this is far larger than the currently-modeled struct fields, most of it
  * almost certainly the trailing per-sub-asset MessageTextureCacheEntry[]
- * run fn_8009DA84 populates plus further decoded-texture scratch space not
+ * run LoadSaveSlotSelectTextureAssets populates plus further decoded-texture scratch space not
  * named this pass), resets the actor manager and font atlases, opens a
  * AllocWidgetRecord-allocated UI widget/"record" (real 4-arg `(6, 0xE0, 0x14, 8)`
  * shape, same allocator CharacterSelectState.widget uses) and configures it
@@ -171,12 +164,10 @@ static void fn_8009DA84(void *tableEntry, void *ctx) {
  * 2 s16 args besides the widget), switches to async DVD-read mode for its
  * own asset load (`SetDvdReadMode(1)`/`SetSyncDvdRead` - see game/
  * DvdReadMode.c's own extern comment for the confirmed polarity), loads the
- * screen's own small DVD sub-asset group via fn_8009DA84 above, and
- * finally configures the shared screen-fade overlay (`SetScreenFadeOverlayThresholds`,
- * real 10-arg signature - game/SetScreenFadeOverlayThresholds.h, same
- * colorStart/colorEnd-copied-onto-the-stack shape as game/ShopState.c's
- * own MaybeInitShopState/game/HubTransitionAwaitSaveSlotSelectLoad.c) before
- * enabling ambient sound channel 3 and requesting a frame-time reset.
+ * screen's own small DVD sub-asset group via LoadSaveSlotSelectTextureAssets above, and
+ * finally starts a fade from opaque to transparent black on
+ * g_screenFadeOverlay before enabling ambient sound channel 3 and
+ * requesting a frame-time reset.
  *
  * `state->mode` (+0x60) is set here to `(g_gameStateIndex ==
  * GAME_STATE_SAVE_SLOT_DELETE)` - the real, disasm-confirmed evidence
@@ -184,35 +175,14 @@ static void fn_8009DA84(void *tableEntry, void *ctx) {
  * how ONE shared init/update/exit triple serves both the "pick a slot to
  * play" and "pick a slot to delete" entry points.
  *
- * NonMatching first-cut, ported via this project's m2c pipeline against
- * ground-truth disasm then hand-cleaned: fixed fn_800BAF34's bogus 6-arg
- * m2c guess (real 3-arg signature, include/game/fn_800BAF34.h), fixed
- * memset's dropped-first-argument m2c guess (real 3-arg
- * `memset(ctx, 0, 0x2DF9E0)`, not `memset(0, 0x2DF9E0)`), and reproduced
- * the real `SetScreenFadeOverlayThresholds` 10-arg call shape (a=colorEnd[2],
- * b=colorEnd[1], c=colorEnd[0], d=&colorEnd - same pattern already
- * documented in game/HubTransitionAwaitSaveSlotSelectLoad.c's own top
- * comment) with real 16-byte-aligned stack locals for the dynamic-stack-
- * alignment prologue (same technique as game/ShopState.c's own
- * MaybeInitShopState), and stopped MWCC's `-inline auto` from inlining
- * fn_8009DA84 into this function (`#pragma dont_inline`, see that
- * function's own comment). Verified via tools/objdiff_check.py: 91.67%
- * instruction match (140 real instructions, 28 flagged - the large
- * majority plain register-number ties; one real remaining structural gap
- * is retail's `SetScreenFadeOverlayThresholds` colorStart/colorEnd argument-loading
- * sequence using a `lwzu`-chained addressing form for one array where this
- * compile uses individual immediate-offset loads for both - tried the
- * game/HubTransitionAwaitSaveSlotSelectLoad.c-style unrolled-straight-line
- * alternative, which regressed the object's own size by 4 bytes instead of
- * improving it, so kept as the interleaved `for` loop; not chased further
- * this pass). fn_800A132C/MaybeStartCardWorkerThread (a post-memset-boundary block init
- * and a small substruct init respectively) and the widget-setup block's
- * exact field roles are kept as raw offset casts, real layout not
- * independently confirmed.
+ * fn_800A132C/MaybeStartCardWorkerThread and the widget-setup block's
+ * field roles are kept as raw offset casts; their layout is unconfirmed.
+ *
+ * Remaining gap: retail stores the fresh GameHeapAlloc result to
+ * `lbl_8029C168` straight from r3 where this compile stores from r31, and
+ * this compile adds one extra `lwz r3,0x10(r31)` reload.
  */
 void MaybeInitSaveSlotSelectState(void) {
-    extern s32 lbl_8014C840[4];
-    extern s32 lbl_8014C850[4];
     extern u32 lbl_8029BC68;
     extern f32 lbl_8029EAF0; /* 1.0f */
     extern f32 lbl_8029EB04; /* 0.5f */
@@ -231,7 +201,7 @@ void MaybeInitSaveSlotSelectState(void) {
         FreeAllWidgetRecords();
         fn_800BC7EC();
         SetDvdReadMode(1);
-        fn_8009DA84(&lbl_8029BC68, ctx);
+        LoadSaveSlotSelectTextureAssets(&lbl_8029BC68, ctx);
         SetSyncDvdRead();
 
         ctx->widget = (void *) AllocWidgetRecord(6, 0xE0, 0x14, 8);
@@ -259,25 +229,13 @@ void MaybeInitSaveSlotSelectState(void) {
     }
 
     {
-        s32 colorStart[4] __attribute__((aligned(16)));
-        s32 colorEnd[4] __attribute__((aligned(16)));
-        s32 i;
+        Color4f colorStart __attribute__((aligned(16)));
+        Color4f colorEnd __attribute__((aligned(16)));
 
-        /* Retail's own copy loop uses a `lwzu`-chained addressing form for
-         * one of the 2 arrays (confirmed via disasm) - tried an unrolled
-         * straight-line version (matching game/
-         * HubTransitionAwaitSaveSlotSelectLoad.c's own technique) but it
-         * compiled to a real 4-byte SIZE regression here instead of an
-         * improvement, so kept as the interleaved `for` loop (closer
-         * overall - see this function's own top comment). */
-        for (i = 0; i < 4; i++) {
-            colorStart[i] = lbl_8014C840[i];
-            colorEnd[i] = lbl_8014C850[i];
-        }
+        colorStart = lbl_8014C840;
+        colorEnd = lbl_8014C850;
 
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, colorStart, colorEnd,
-                    colorEnd[2], colorEnd[1], colorEnd[0], colorEnd,
-                    lbl_8029EAF0, lbl_8029EB04);
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, lbl_8029EAF0, lbl_8029EB04);
     }
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
@@ -289,7 +247,7 @@ void MaybeInitSaveSlotSelectState(void) {
 /**
  * @note Address: 0x8009D3E4
  * @note Size: 0x368
- * @note Match: 94%
+ * @note Match: 94.75% (fuzzy)
  *
  * `g_gameStates[GAME_STATE_SAVE_SLOT_SELECT/GAME_STATE_SAVE_SLOT_DELETE].update`
  * - the save-slot-select screen's real per-frame update. Real 1-arg
@@ -501,7 +459,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
 /**
  * @note Address: 0x8009D74C
  * @note Size: 0x118
- * @note Match: 87% (fuzzy)
+ * @note Match: 86.64% (fuzzy)
  *
  * `g_gameStates[GAME_STATE_SAVE_SLOT_SELECT/GAME_STATE_SAVE_SLOT_DELETE].exit`
  * - takes NO real arguments (confirmed via disasm). When no real state

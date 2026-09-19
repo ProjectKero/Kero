@@ -4,22 +4,18 @@
 #include "game/HubTransition.h"
 #include "game/GameSystem.h"
 #include "game/Message.h"
-#include "game/SetScreenFadeOverlayThresholds_6arg.h"
+#include "game/SetScreenFadeOverlayThresholds.h"
 
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
+#include "game/FadeColors.h"
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/WaitAndFadeSaveScreenTransition.c's own copy of this same extern */
-extern s32 kFadeColorOpaqueBlack[4];      /* {0,0,0,1.0f} - real pooled .rodata array, see game/MaybeInitLoadingScreenState.c's own copy */
-extern s32 kFadeColorTransparentBlack[4]; /* {0,0,0,0} */
-extern s32 lbl_801436A0[4]; /* {0,0,0,0} - a SECOND, reversed thresholds pair (start=transparent, end=opaque - a fade TO black between asset segments) */
-extern s32 lbl_801436B0[4]; /* {0,0,0,1.0f} */
-extern f32 lbl_801436C0[3]; /* {5.0f,5.0f,5.0f} - per-substep wait-duration thresholds, indexed by item->cursor */
 extern void *lbl_8029C05C; /* real meaning unconfirmed - gates the PAD_BUTTON_START "skip this wait step" shortcut below */
 
 /**
  * @note Address: 0x80024858
  * @note Size: 0x348
- * @note Match: 50.53% (fuzzy)
+ * @note Match: 76.87% (fuzzy)
  *
  * GAME_STATE hub-transition phase 0 handler (g_hubTransitionHandlers[0],
  * see game/HubTransitionHandlers.c) - a multi-segment loading-screen
@@ -32,10 +28,7 @@ extern void *lbl_8029C05C; /* real meaning unconfirmed - gates the PAD_BUTTON_ST
  * advancing. No pad/button reads anywhere in it" - this landing
  * additionally found one real pad read, see below).
  *
- * Real 3-arg signature (HubItem *item, PadSlot *pad, f32 elapsedSeconds) -
- * was void(void), a stale placeholder that dropped ALL 3 real arguments;
- * matches the sibling MaybeUpdateLanguageSettingScreen's own confirmed
- * signature shape. `elapsedSeconds` is genuinely unused - every timer
+ * `elapsedSeconds` is unused - every timer
  * advance here uses this function's own fixed 0.5-per-tick sdata2 rate
  * constant instead. `item->initialized` (0-14) is this phase's own real
  * internal sub-state (the "own byte 2" convention every other hub-
@@ -52,10 +45,10 @@ extern void *lbl_8029C05C; /* real meaning unconfirmed - gates the PAD_BUTTON_ST
  * Real per-substate behavior: 0 = one-time setup (fades g_screenFadeOverlay
  * in from opaque black, resets item->cursor/promptScale); 1/6/11 = wait
  * for item->promptScale (advanced by a fixed rate each call) to reach a
- * per-cursor threshold (lbl_801436C0[item->cursor], all 5.0f) OR for the
+ * per-cursor threshold (waits[item->cursor], all 5.0f) OR for the
  * player to hold PAD_BUTTON_START (a real "hold Start to skip" shortcut,
  * gated by the still-unconfirmed lbl_8029C05C); 2/7/12 = a SECOND widget
- * setup, this time fading TO black (lbl_801436A0->lbl_801436B0);
+ * setup, this time fading to black;
  * 3/8/13 = wait for g_screenFadeOverlay's own elapsed>=duration, then reset
  * promptScale; 4/9/14 = advance promptScale toward a fixed 1.0f
  * threshold, then re-fade FROM black (same as substate 0) and either
@@ -64,19 +57,28 @@ extern void *lbl_8029C05C; /* real meaning unconfirmed - gates the PAD_BUTTON_ST
  * "finished" sentinel, every other path returns -1 "still running"); 5/10 = just reset
  * item->cursor/promptScale and advance (no widget setup).
  *
- * NonMatching: real control-flow/branch-conditions/every named callee and
- * global confirmed against ground-truth disasm (including the genuine
- * PAD_BUTTON_START skip-shortcut finding above); the switch's own
- * compiled jump table doesn't land at the real jumptable_80166BF4
- * address, and several duplicated wait/setup blocks that retail keeps as
- * textually-separate copies (see kero_branch_duplication_pattern) are
- * shared via goto here instead - not chased to byte-exact given the size
- * of the 15-function batch this landed alongside.
+ * The fade colors and the `waits` table are written as local initializers:
+ * that reproduces retail's single pooled-.rodata base register (retail's
+ * pool is the kFadeColorOpaqueBlack..lbl_801436B0 block, see
+ * game/FadeColors.h) and its exact 0x90-byte frame.
+ *
+ * Remaining gap: this compile's jump table and initializer pool are
+ * anonymous rather than retail's jumptable_80166BF4/kFadeColorOpaqueBlack,
+ * the pool's entries are ordered differently (retail places `waits` last),
+ * retail's pool has only 2 color pairs for this compile's 3 initializer
+ * sites, and several wait/setup blocks that retail duplicates (see
+ * kero_branch_duplication_pattern) are shared via goto here.
  */
 s32 MaybeRunHubTransitionLoadSequence(HubItem *item, PadSlot *pad, f32 elapsedSeconds) {
+    f32 waits[3] = {5.0f, 5.0f, 5.0f};
+
     switch (item->initialized) {
     case 0:
-        SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, 1, kFadeColorOpaqueBlack, kFadeColorTransparentBlack, 0.5f, 0.5f);
+        {
+            Color4f colorStart = {0.0f, 0.0f, 0.0f, 1.0f};
+            Color4f colorEnd = {0.0f, 0.0f, 0.0f, 0.0f};
+            SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, 0.5f, 0.5f);
+        }
         g_screenFadeOverlay.flags |= 1;
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
         g_fadeState.phase = 0;
@@ -90,7 +92,7 @@ s32 MaybeRunHubTransitionLoadSequence(HubItem *item, PadSlot *pad, f32 elapsedSe
     case 6:
     case 11:
         item->promptScale += 0.5f;
-        if (item->promptScale > lbl_801436C0[item->cursor]) {
+        if (item->promptScale > waits[item->cursor]) {
             goto advance_substep;
         }
         if (lbl_8029C05C != NULL && (pad->held & PAD_BUTTON_START)) {
@@ -101,7 +103,11 @@ s32 MaybeRunHubTransitionLoadSequence(HubItem *item, PadSlot *pad, f32 elapsedSe
     case 2:
     case 7:
     case 12:
-        SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, 2, lbl_801436A0, lbl_801436B0, 0.5f, 0.5f);
+        {
+            Color4f colorStart = {0.0f, 0.0f, 0.0f, 0.0f};
+            Color4f colorEnd = {0.0f, 0.0f, 0.0f, 1.0f};
+            SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &colorStart, &colorEnd, 0.5f, 0.5f);
+        }
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     advance_substep:
         item->initialized++;
@@ -121,7 +127,11 @@ s32 MaybeRunHubTransitionLoadSequence(HubItem *item, PadSlot *pad, f32 elapsedSe
     case 14:
         item->promptScale += 0.5f;
         if (item->promptScale >= 1.0f) {
-            SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, 1, kFadeColorOpaqueBlack, kFadeColorTransparentBlack, 0.5f, 0.5f);
+            {
+                Color4f colorStart = {0.0f, 0.0f, 0.0f, 1.0f};
+                Color4f colorEnd = {0.0f, 0.0f, 0.0f, 0.0f};
+                SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, 0.5f, 0.5f);
+            }
             g_screenFadeOverlay.flags |= 1;
             SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
             g_fadeState.phase = 0;

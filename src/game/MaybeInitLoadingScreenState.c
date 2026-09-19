@@ -7,26 +7,25 @@
 #include "game/MaybeResetActorManager.h"
 #include "game/Message.h"
 #include "game/ConfigurePadRepeatState.h"
-#include "game/SetScreenFadeOverlayThresholds_6arg.h"
+#include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 
 #include "game/LevelTransitionParams.h"
-
-extern void *lbl_8029C098; /* the Loading-screen state's own private blob pointer, size 0x8 per symbols.txt, see game/ExitLoadingScreenState.c's own extern comment - this function's only write site */
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/fn_800BC7EC.h"
 #include "game/InitSoundEngineState.h"
-extern s32 kFadeColorOpaqueBlack[4]; /* .rodata, real content {0, 0, 0, 1.0f} - this screen's own lerp START (t=0) RGBA color (LerpScreenFadeOverlay confirmed via disasm: colorStart is the ps_madds0 base operand), fed to SetScreenFadeOverlayThresholds_6arg's own colorStart slot (see g_screenFadeOverlay's own extern comment for the confirmed lerp-to-GX-color mechanism); also referenced (as a pair) by game/HubTransition.c's own comment. As RGBA: opaque black (R=G=B=0, A=1.0). */
-extern s32 kFadeColorTransparentBlack[4]; /* .rodata, real content {0, 0, 0, 0} - this screen's own lerp END (t=1) RGBA color, see kFadeColorOpaqueBlack. As RGBA: fully transparent black. Together: this screen's overlay fades a black quad from opaque to transparent. */
+#include "game/FadeColors.h"
+
+extern void *lbl_8029C098; /* the Loading-screen state's own private blob pointer, size 0x8 per symbols.txt, see game/ExitLoadingScreenState.c's own extern comment - this function's only write site */
 extern f32 kHalf2; /* 0.5f - see game/HubTransitionUpdate.c's own extern comment */
 extern u8 g_frameTimeNeedsReset;
 
 /**
  * @note Address: 0x80025A30
  * @note Size: 0x130
- * @note Match: 94.49% (fuzzy)
+ * @note Match: 94.61% (fuzzy)
  *
  * GAME_STATE_LOADING (0)'s real init handler - see game/GameStates.c's
  * own dispatch table. Clears g_levelTransitionParams entirely (the
@@ -49,36 +48,19 @@ extern u8 g_frameTimeNeedsReset;
  * different real struct shape/size accessed there - only a handful of
  * its 0x500 bytes are used by either landed function so far).
  *
- * Finishes with the same shared g_screenFadeOverlay/g_fadeState overlay-setup
- * sequence this project's other MaybeInit*State siblings use verbatim
- * (SetScreenFadeOverlayThresholds's own reduced 6-register call shape, `g_screenFadeOverlay.flags
- * |= 1`, SetScreenFadeOverlayEasingType(overlay, 1), `g_fadeState[0] = 0`) - this screen's
- * own colors ({0,0,0,1}->{0,0,0,0}, see kFadeColorOpaqueBlack/
- * kFadeColorTransparentBlack above) confirm it renders a full-viewport
- * black quad fading from opaque to transparent, NOT a "progress-bar" -
- * an earlier same-project nickname used that framing before this
- * mechanism was fully traced; the game has no loading-progress-bar
- * visual (see memory kero_lbl_80262520_grow_widget_mechanism). Plus
- * ConfigurePadRepeatState(1, 0xf, 0xa, 5) - different literal args than the sibling
- * VS-Arena/Gashapon callers use (own screen-specific sound-channel
- * setup, per that function's own still-unconfirmed real signature) -
- * and sets g_frameTimeNeedsReset.
+ * Finishes by starting a full-screen fade from opaque to transparent black
+ * on g_screenFadeOverlay (there is no loading progress bar), configuring
+ * pad repeat, and setting g_frameTimeNeedsReset.
  *
- * NonMatching, 15/77 real instruction diffs (elfutil.py diff_symbol),
- * our compile 8 bytes shorter than retail (296 vs 304). Real bug found
- * and fixed during landing: `g_frameTimeNeedsReset` is a real u8
- * (symbols.txt confirms size 1), not s32 - an initial `s32` extern
- * compiled a `stw` where retail has `stb`. Remaining gap: retail keeps
- * one of the 8 threshold words (kFadeColorOpaqueBlack's own element 0) live in a
- * saved register (r30, with a matching extra prologue/epilogue save/restore)
- * while our compile uses a volatile temp for it - a register-tiebreak
- * class residual (declaration-order reordering tried, zero effect),
- * not chased further by hand.
+ * Remaining gap: retail keeps `colorStart`'s first word in callee-saved r30
+ * (with a matching prologue save/restore) because it computes both
+ * argument addresses before the copy; this compile computes `&colorEnd`
+ * after it and uses a volatile register instead.
  */
 void MaybeInitLoadingScreenState(void) {
     void *state;
-    s32 colorStart[4];
-    s32 colorEnd[4];
+    Color4f colorEnd;
+    Color4f colorStart;
 
     memset(&g_levelTransitionParams, 0, 0xAC);
     MaybeResetActorManager(g_actorManager);
@@ -90,16 +72,10 @@ void MaybeInitLoadingScreenState(void) {
     state = GameHeapAlloc(0x500);
     memset(state, 0, 0x500);
 
-    colorStart[0] = kFadeColorOpaqueBlack[0];
-    colorStart[1] = kFadeColorOpaqueBlack[1];
-    colorStart[2] = kFadeColorOpaqueBlack[2];
-    colorStart[3] = kFadeColorOpaqueBlack[3];
-    colorEnd[0] = kFadeColorTransparentBlack[0];
-    colorEnd[1] = kFadeColorTransparentBlack[1];
-    colorEnd[2] = kFadeColorTransparentBlack[2];
-    colorEnd[3] = kFadeColorTransparentBlack[3];
+    colorStart = kFadeColorOpaqueBlack;
+    colorEnd = kFadeColorTransparentBlack;
 
-    SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, 1, colorStart, colorEnd, kHalf2, kHalf2);
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, kHalf2, kHalf2);
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;

@@ -6,14 +6,13 @@
 #include "game/CardWorkerJobs.h"
 #include "game/StopCardWorkerThread.h"
 #include "game/MaybeGetConfigField0x30.h"
+#include "game/ScreenFadeOverlay.h"
+#include "game/FadeColors.h"
 
 
-extern s32 kSaveScreenFadeColorStart[4]; /* {0,0,0,0} - confirmed via direct DOL byte read */
-extern s32 kSaveScreenFadeColorEnd[4]; /* {0,0,0,1.0f} - confirmed via direct DOL byte read */
 extern f32 lbl_8029EB38; /* SetScreenFadeOverlayThresholds's own trailing e/f args - real role not confirmed */
 extern f32 lbl_8029EB4C;
 
-#include "game/ScreenFadeOverlay.h"
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet */
 /* SubmitCardUnmountJob(0)/StopCardWorkerThread(0) (was
  * fn_800AF078/fn_800AE764 - see include/game/CardWorkerState.h for the
@@ -28,7 +27,7 @@ extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no
 /**
  * @note Address: 0x8009EF48
  * @note Size: 0x1A4
- * @note Match: 64.06% (fuzzy)
+ * @note Match: 65.52% (fuzzy)
  *
  * Movie state (GAME_STATE_SAVE_SCREEN)'s own "wait for playback to finish,
  * then fade to black and transition" sub-state handler - real caller:
@@ -65,21 +64,13 @@ s32 WaitAndFadeSaveScreenTransition(void *state, PadSlot *pad, f32 dt) {
     ScreenFadeOverlay *overlay = &g_screenFadeOverlay;
 
     if (*(u8 *) ((u8 *) state + 2) == 0) {
-        s32 colorStart[4] __attribute__((aligned(16)));
-        s32 colorEnd[4] __attribute__((aligned(16)));
+        Color4f colorStart __attribute__((aligned(16)));
+        Color4f colorEnd __attribute__((aligned(16)));
 
-        colorStart[0] = kSaveScreenFadeColorStart[0];
-        colorStart[1] = kSaveScreenFadeColorStart[1];
-        colorStart[2] = kSaveScreenFadeColorStart[2];
-        colorStart[3] = kSaveScreenFadeColorStart[3];
-        colorEnd[0] = kSaveScreenFadeColorEnd[0];
-        colorEnd[1] = kSaveScreenFadeColorEnd[1];
-        colorEnd[2] = kSaveScreenFadeColorEnd[2];
-        colorEnd[3] = kSaveScreenFadeColorEnd[3];
+        colorStart = kSaveScreenFadeColorStart;
+        colorEnd = kSaveScreenFadeColorEnd;
 
-        SetScreenFadeOverlayThresholds(overlay, 2, colorStart, colorEnd,
-            kSaveScreenFadeColorEnd[2], kSaveScreenFadeColorEnd[1], kSaveScreenFadeColorEnd[0], kSaveScreenFadeColorEnd,
-            lbl_8029EB38, lbl_8029EB4C);
+        SetScreenFadeOverlayThresholds(overlay, 2, &colorStart, &colorEnd, lbl_8029EB38, lbl_8029EB4C);
         SetScreenFadeOverlayEasingType(overlay, 1);
 
         if (*(u8 *) ((u8 *) state + 0x6C) != 0) {

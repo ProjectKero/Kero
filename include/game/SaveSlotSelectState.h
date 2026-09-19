@@ -108,12 +108,12 @@ typedef struct SaveSlotSelectState {
                     * boundIndex` - MaybeInitSaveSlotSelectState populates a
                     * whole `MessageTextureCacheEntry[]` run starting at
                     * +0x20 (one entry per loaded DVD sub-asset, see game/
-                    * SaveSlotSelectState.c's own fn_8009DA84), of which this
+                    * SaveSlotSelectState.c's own LoadSaveSlotSelectTextureAssets), of which this
                     * field is just entry 0's own `boundIndex`. */
     u8 pad2C[0x50 - 0x2C];
     void *dvdAssetList; /* +0x50 - the raw LoadDvdAssetEntry() return value
                     * (a small header + N sub-asset offset table, see
-                    * fn_8009DA84), kept only so MaybeExitSaveSlotSelectState
+                    * LoadSaveSlotSelectTextureAssets), kept only so MaybeExitSaveSlotSelectState
                     * can GameHeapFree it. */
     s32 *frameCopyPendingPtr; /* +0x54 - nonzero -> MaybeUpdateSaveSlotSelectState
                     * passes this pointer to ForwardToDrainMessageQueue once per

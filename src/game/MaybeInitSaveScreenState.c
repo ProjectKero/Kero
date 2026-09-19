@@ -20,6 +20,10 @@
 #include "game/game.h"
 #include "game/CardWorkerThread.h"
 #include "game/fn_800A132C.h"
+#include "game/FlushMessageTextureCacheEntry.h"
+#include "game/ScreenFadeOverlay.h"
+#include "game/FadeState.h"
+#include "game/FadeColors.h"
 
 extern void *lbl_8029C168; /* the Save-screen state's own private blob pointer, see game/MaybeExitSaveScreenState.c's own extern comment */
 extern s32 g_frameTimeNeedsReset;
@@ -33,13 +37,8 @@ extern char *g_saveTexCatPath; /* "savetex.cat" - slot 7 of the 12-slot .sdata:0
 /* Real signature is the 4-register shape (entry/srcPtr/size/flags) - see
  * game/FlushMessageTextureCacheEntry.h's own comment and
  * game/HubTransitionEntry.c's identical local shadow. */
-#include "game/FlushMessageTextureCacheEntry.h"
 
-#include "game/ScreenFadeOverlay.h"
-#include "game/FadeState.h"
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet */
-extern s32 kSaveScreenFadeInColorStart[4]; /* {0,0,0,1.0f} - see game/sweep_data/sweep_data_80143640.c's own comment */
-extern s32 kSaveScreenFadeInColorEnd[4]; /* {0,0,0,0} */
 extern f32 lbl_8029EB38; /* SetScreenFadeOverlayThresholds's own trailing e/f args - real role not confirmed, see game/WaitAndFadeSaveScreenTransition.c's own use of the same lbl_8029EB38 */
 extern f32 lbl_8029EB60;
 
@@ -52,7 +51,7 @@ extern void *lbl_80167B98[32];
 /**
  * @note Address: 0x8009F668
  * @note Size: 0x2E8
- * @note Match: 94.81% (fuzzy)
+ * @note Match: 97.8% (fuzzy)
  *
  * GAME_STATE_SAVE_SCREEN (10)'s real `init` handler - see
  * game/GameStates.c's own dispatch table. Allocates the state's own
@@ -203,21 +202,13 @@ void MaybeInitSaveScreenState(void) {
     }
 
     {
-        s32 colorStart[4] __attribute__((aligned(16)));
-        s32 colorEnd[4] __attribute__((aligned(16)));
+        Color4f colorStart __attribute__((aligned(16)));
+        Color4f colorEnd __attribute__((aligned(16)));
 
-        colorStart[0] = kSaveScreenFadeInColorStart[0];
-        colorStart[1] = kSaveScreenFadeInColorStart[1];
-        colorStart[2] = kSaveScreenFadeInColorStart[2];
-        colorStart[3] = kSaveScreenFadeInColorStart[3];
-        colorEnd[0] = kSaveScreenFadeInColorEnd[0];
-        colorEnd[1] = kSaveScreenFadeInColorEnd[1];
-        colorEnd[2] = kSaveScreenFadeInColorEnd[2];
-        colorEnd[3] = kSaveScreenFadeInColorEnd[3];
+        colorStart = kSaveScreenFadeInColorStart;
+        colorEnd = kSaveScreenFadeInColorEnd;
 
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, colorStart, colorEnd,
-            kSaveScreenFadeInColorEnd[2], kSaveScreenFadeInColorEnd[1], kSaveScreenFadeInColorEnd[0],
-            kSaveScreenFadeInColorEnd, lbl_8029EB38, lbl_8029EB60);
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, lbl_8029EB38, lbl_8029EB60);
     }
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);

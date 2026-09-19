@@ -13,18 +13,18 @@
 #include "game/GetMessageTexCacheSlot.h"
 #include "game/SetVec3.h"
 #include "game/SetupActorFogCurveParams.h"
-#include "game/SetScreenFadeOverlayThresholds_6arg.h"
+#include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
+#include "game/ScreenFadeOverlay.h"
+#include "game/FadeState.h"
+#include "game/AmbientSoundChannel.h"
+#include "game/GashaponStateRodata.h"
 
 extern void *lbl_8029C0E0; /* real Gashapon-state blob pointer, see game/MaybeExitGashaponState.c's own extern comment */
 extern s32 g_renderSlotHandleTable[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment */
 extern u8 g_stateAssetTable[0xD0]; /* g_stateAssetTable, see game/PicwickState.c's own extern comment */
-extern u8 lbl_8014A2C0[0x38]; /* .rodata, a real constant table this function reads both as a sub-struct pointer (own +0x2C, handed to fn_800ABFE0) and as 2 sets of 4 s32 "threshold" values (+0xC../+0x18, +0x1C../+0x28, handed to SetScreenFadeOverlayThresholds_6arg) - real full structure unconfirmed beyond that. */
 extern s32 lbl_8029BC74; /* .sdata, real 4-byte constant, address-taken and handed to fn_800ABFE0 - real meaning unconfirmed */
 extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-state blob, see [[kero_message_channel_params]] memory / game/MessageChannelParams.c; own +0x1168 field is a message-texture-cache base, see game/CourseSelectStateInit.c's own extern comment */
-#include "game/ScreenFadeOverlay.h"
-#include "game/FadeState.h"
-#include "game/AmbientSoundChannel.h"
 
 extern f32 lbl_8029E034;
 extern f32 lbl_8029E048;
@@ -117,73 +117,29 @@ extern f32 lbl_8029E0DC;
  * +0x2C, alternating between 2 fixed constants) plus a 10th at +0x164
  * and a final `SetupActorFogCurveParams(gameContext)` call.
  *
- * Finishes with `SetSyncDvdRead()` (real 0-arg, game/game.h - the
- * trailing float register m2c's own first-pass draft guessed as an
- * argument here is dead, same misattribution class this project has
- * already fixed elsewhere, e.g. game/ShopStateUpdate.c's own
- * MaybeEnableBlendingB fix) and the SAME shared `SetScreenFadeOverlayThresholds`
- * fade-overlay setup game/ShopStateUpdate.c/game/HubTransitionUpdate.c's own
- * comments document - called here via its own already-established
- * 6-register-only partial-call shape (game/SetScreenFadeOverlayThresholds_6arg.h,
- * confirmed via direct disasm: only r3/r4/r5/r6/f1/f2 are set up before
- * the `bl`, no r7/r8/f3/f4 - same class as game/LevelStateUpdate.c's own
- * local 6-arg extern for this identical function) with 2 real 4-s32
- * "threshold" arrays copied from `lbl_8014A2C0`'s own +0xC..+0x28
- * fields, each needing a real 16-byte-aligned stack slot (the cause of
- * this function's own dynamic stack-realignment prologue, see this
- * project's established `aligned(16)` local-array technique). Sets
- * `g_screenFadeOverlay.flags |= 1` and calls `SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1)`,
+ * Finishes with `SetSyncDvdRead()`, a fade from opaque to transparent
+ * black on g_screenFadeOverlay (colors from `lbl_8014A2C0`, see
+ * game/GashaponStateRodata.h),
  * clears `g_fadeState[0]`, and finally
  * `SetAmbientSoundChannel(0, 5)` (game/MaybeExitGashaponState.c's
  * own already-confirmed 2-arg signature).
  *
- * NonMatching, 68% match (65/202 real instruction mismatches per
- * objdiff-cli, raw_bytes_match confirms, object size within 8 bytes of
- * retail - build/GKREB2/asm/auto_01_80072D7C_text.s). m2c's own first-
- * pass draft mis-inferred a 3-arg signature from this function's real
- * dynamic stack-realignment prologue (`clrlwi`/`subfic`/`stwux`, not a
- * plain `stwu`) - the real signature is 0-arg (confirmed by both this
- * project's own established `void(void)` header and this function's own
- * epilogue, which restores everything from a single `lwz r10, 0x0(r1)`
- * with no incoming-argument-register save at all). Every callee/field-
- * offset/global below is cross-checked directly against disasm, not
- * guessed; genuinely unconfirmed struct fields are documented as such
- * above and kept as raw offset casts rather than invented names.
- *
- * 2 real structural fixes found via elfutil.py diff --full against
- * ground truth: `lbl_8029A810` needed its real `u8[0x1420]` array type
- * (see game/CourseSelectStateInit.c's own extern comment) instead of a
- * bogus `void*` - the wrong type made this function load the pointer
- * VALUE via a plain sda21 load instead of computing the struct's own
- * ADDRESS via lis/addi, corrupting the whole message-tex-cache lookup's
- * addressing shape; `&lbl_8014A2C0` genuinely needs to be cached in its
- * own local (`tbl` below, matching retail's real single-register reuse
- * across the ENTIRE function body, from the first fn_800ABFE0 call all
- * the way to the SetScreenFadeOverlayThresholds_6arg threshold-array reads near the end) -
- * MWCC's own register allocator still doesn't keep it live across the
- * very first use (the fn_800ABFE0 call re-materializes a fresh lis/addi
- * there despite the shared local), a genuine register-lifetime-
- * splitting tie-break not further chased. 2 repeated-float-constant
- * caching gaps (child->0x44/0x64 both lbl_8029E0B8; gameContext's own
- * 9-field block reusing only 2 real constants) were closed by
- * introducing explicit locals for the reused values, matching retail's
- * own single-load-multiple-store register caching. Remaining gap is
- * that one un-closed `tbl` re-materialization plus the message-tex-
- * cache lookup's own indexed-vs-immediate-offset addressing tie-break
- * (same class as game/DrawHolePreviewModeSelector.c's own documented,
- * still-open "entry+8" gap - tried nothing further here since that
- * file's own comment already records 4 failed variants against the
- * identical idiom).
+ * Remaining gap: MWCC re-materializes `&lbl_8014A2C0` with a fresh
+ * lis/addi at the first fn_800ABFE0 call instead of keeping `tbl` live in
+ * one saved register for the whole body as retail does, and the
+ * message-tex-cache lookup uses indexed instead of immediate-offset
+ * addressing (the same open gap as game/DrawHolePreviewModeSelector.c's
+ * "entry+8").
  */
 void MaybeInitGashaponState(void) {
-    u8 *tbl = lbl_8014A2C0; /* &lbl_8014A2C0 - real address computed ONCE at function entry and kept live in its own saved register all the way to the SetScreenFadeOverlayThresholds_6arg threshold-array reads near the end (confirmed via disasm: same register at both ends). NOT reused by our own compile at the EARLIER fn_800ABFE0 call site despite this shared local - a genuine MWCC register-lifetime-splitting tie-break, not closed. */
+    GashaponStateRodata *tbl = &lbl_8014A2C0;
     ActorManager *actorManager = g_actorManager;
     u8 *state;
     void *child;
     void *gameContext;
     f32 scrollPitch;
-    s32 colorStart[4] __attribute__((aligned(16)));
-    s32 colorEnd[4] __attribute__((aligned(16)));
+    Color4f colorStart __attribute__((aligned(16)));
+    Color4f colorEnd __attribute__((aligned(16)));
 
     state = (u8 *) GameHeapAlloc(0x788C);
     lbl_8029C0E0 = state;
@@ -194,7 +150,7 @@ void MaybeInitGashaponState(void) {
     SetDvdReadMode(1);
     fn_800AD458(actorManager, g_stateAssetTable + 0xC, 0, 0);
 
-    *(void **) (state + 0x14) = fn_800ABFE0(actorManager, &lbl_8029BC74, tbl + 0x2C);
+    *(void **) (state + 0x14) = fn_800ABFE0(actorManager, &lbl_8029BC74, tbl->name);
     child = *(void **) (state + 0x14);
     if (child != NULL) {
         s32 mask = *(s32 *) ((u8 *) child + 0x10);
@@ -271,15 +227,9 @@ void MaybeInitGashaponState(void) {
 
     SetSyncDvdRead();
 
-    colorStart[0] = *(s32 *) (tbl + 0xC);
-    colorStart[1] = *(s32 *) (tbl + 0x10);
-    colorStart[2] = *(s32 *) (tbl + 0x14);
-    colorStart[3] = *(s32 *) (tbl + 0x18);
-    colorEnd[0] = *(s32 *) (tbl + 0x1C);
-    colorEnd[1] = *(s32 *) (tbl + 0x20);
-    colorEnd[2] = *(s32 *) (tbl + 0x24);
-    colorEnd[3] = *(s32 *) (tbl + 0x28);
-    SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, 1, colorStart, colorEnd, lbl_8029E088, lbl_8029E078);
+    colorStart = tbl->fadeColorStart;
+    colorEnd = tbl->fadeColorEnd;
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, lbl_8029E088, lbl_8029E078);
 
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);

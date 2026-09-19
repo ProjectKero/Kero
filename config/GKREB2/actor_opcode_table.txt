@@ -20,7 +20,7 @@
 5 Nop_80135218
 6 OpClearBitFlagInRecordArray1
 7 OpSetActorFlagsAndField0x18
-8 OpSetScreenFadeOverlayRects
+8 OpSetScreenFadeOverlayColors
 9 ForwardOwnerPtrToFn80134AE8
 10 OpForwardOwnerFieldConditionalCall1
 11 OpForwardSetActorFlag0x40Field0x16

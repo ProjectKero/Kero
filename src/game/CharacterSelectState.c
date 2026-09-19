@@ -43,6 +43,9 @@
 #include "game/fn_80043F9C.h"
 #include "game/fn_8004588C.h"
 #include "game/fn_80083E94.h"
+#include "game/FadeState.h"
+#include "game/FlushMessageTextureCacheEntry.h"
+#include "game/FadeColors.h"
 
 /* still-unclaimed neighbor - real 5-arg signature confirmed via this call site only */
 extern PadSlot *g_padStatus;
@@ -65,12 +68,9 @@ extern void *lbl_8029C0A8; /* the real CharacterSelectState blob pointer - see g
 extern void *lbl_8029BC60; /* CharacterSelectState's own DVD asset table entry (distinct from game/ResultsState.c's lbl_8029BC64 and game/LoadSongBank.c's lbl_8029BC7C, same neighborhood) */
 extern void *g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's own extern comment */
 extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
-#include "game/FadeState.h"
 extern TexturedRect lbl_8016D8E0[4]; /* highlight-pulse quad set for the selection screen (0x40 bytes / sizeof(TexturedRect) == 4) - a real 2D screen-space quad type, NOT evidence of a 3D rotating carousel */
 extern TexturedRect lbl_8016D920;    /* single confirm-panel quad */
 extern s8 g_frameTimeNeedsReset;
-extern s32 lbl_8014A9A0[4]; /* real rodata source array for SetScreenFadeOverlayThresholds's own 2nd threshold-group argument */
-extern s32 lbl_8014A9B0[4]; /* real rodata source array for SetScreenFadeOverlayThresholds's own 1st threshold-group argument */
 
 /* Real per-call-site 4-arg shape of MaybeFlushMessageTextureCacheEntry, as
  * used by InitCharacterSelectState below - differs from
@@ -81,7 +81,6 @@ extern s32 lbl_8014A9B0[4]; /* real rodata source array for SetScreenFadeOverlay
  * existing header's other call sites don't pass. Declared locally rather
  * than changing the shared header (which would need re-verifying every
  * other already-landed caller). */
-#include "game/FlushMessageTextureCacheEntry.h"
 
 /* Real per-call-site 4-word rodata source pair for
  * MaybeCharacterSelectConfirmPhase's own SetScreenFadeOverlayThresholds setup call - CONFIRMED
@@ -90,13 +89,11 @@ extern s32 lbl_8014A9B0[4]; /* real rodata source array for SetScreenFadeOverlay
  * game/HubTransitionAwaitSaveSlotSelectLoad.c's own lbl_801436A0/lbl_801436B0 pair
  * for the SAME SetScreenFadeOverlayThresholds(overlay, 2, ...) "kind 2 = non-visual completion
  * gate" call. */
-extern s32 lbl_8014A9C0[4];
-extern s32 lbl_8014A9D0[4];
 
 /**
  * @note Address: 0x80084260
  * @note Size: 0x110
- * @note Match: 77.31% (fuzzy)
+ * @note Match: 88.26% (fuzzy)
  *
  * lbl_8029BD58 phase-handler table entry 1 - runs once
  * MaybeCharacterSelectPickPhase (entry 0, below) confirms a pick and returns
@@ -121,20 +118,12 @@ extern s32 lbl_8014A9D0[4];
  */
 s32 MaybeCharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt) {
     if (state->unk2 == 0) {
-        s32 colorStart[4];
-        s32 colorEnd[4];
+        Color4f colorStart;
+        Color4f colorEnd;
 
-        colorStart[0] = lbl_8014A9C0[0];
-        colorStart[1] = lbl_8014A9C0[1];
-        colorStart[2] = lbl_8014A9C0[2];
-        colorStart[3] = lbl_8014A9C0[3];
-        colorEnd[0] = lbl_8014A9D0[0];
-        colorEnd[1] = lbl_8014A9D0[1];
-        colorEnd[2] = lbl_8014A9D0[2];
-        colorEnd[3] = lbl_8014A9D0[3];
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, colorStart, colorEnd,
-            lbl_8014A9D0[2], lbl_8014A9D0[1], lbl_8014A9D0[0], lbl_8014A9D0,
-            lbl_8029E54C, lbl_8029E558);
+        colorStart = lbl_8014A9C0;
+        colorEnd = lbl_8014A9D0;
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &colorStart, &colorEnd, lbl_8029E54C, lbl_8029E558);
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
         state->unk2 = 1;
     }
@@ -417,7 +406,7 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
 /**
  * @note Address: 0x80084E30
  * @note Size: 0x224
- * @note Match: 56.93% (fuzzy)
+ * @note Match: 65.77% (fuzzy)
  *
  * See game/CharacterSelectState.h for the real Init/Update/Exit writeup
  * and the CharacterSelectState struct's own field-by-field evidence.
@@ -478,19 +467,11 @@ void InitCharacterSelectState(void *gameStates, s32 prevState, s32 initFlag, s32
     g_levelTransitionParams.flags = 1; /* real store is a halfword, matches this field's already-documented "+0x96 flag bit" role */
 
     {
-        s32 groupB[4]; /* real source: lbl_8014A9A0 */
-        s32 groupA[4]; /* real source: lbl_8014A9B0 */
-        groupB[0] = lbl_8014A9A0[0];
-        groupB[1] = lbl_8014A9A0[1];
-        groupB[2] = lbl_8014A9A0[2];
-        groupB[3] = lbl_8014A9A0[3];
-        groupA[0] = lbl_8014A9B0[0];
-        groupA[1] = lbl_8014A9B0[1];
-        groupA[2] = lbl_8014A9B0[2];
-        groupA[3] = lbl_8014A9B0[3];
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, groupB, groupA,
-            lbl_8014A9B0[2], lbl_8014A9B0[1], lbl_8014A9B0[0], (void *) lbl_8014A9A0[3],
-            lbl_8029E54C, lbl_8029E540);
+        Color4f groupB; /* real source: lbl_8014A9A0 */
+        Color4f groupA; /* real source: lbl_8014A9B0 */
+        groupB = lbl_8014A9A0;
+        groupA = lbl_8014A9B0;
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &groupB, &groupA, lbl_8029E54C, lbl_8029E540);
     }
 
     g_frameTimeNeedsReset = 1;
@@ -501,7 +482,7 @@ void InitCharacterSelectState(void *gameStates, s32 prevState, s32 initFlag, s32
 /**
  * @note Address: 0x80084990
  * @note Size: 0x424
- * @note Match: 62.97%
+ * @note Match: 63.2% (fuzzy)
  *
  * See game/CharacterSelectState.h for the full writeup.
  */

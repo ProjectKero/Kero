@@ -38,7 +38,7 @@
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/fn_80098FBC.h"
 #include "game/fn_80099064.h"
-#include "game/SetScreenFadeOverlayThresholds_6arg.h"
+#include "game/FadeColors.h"
 
 #include "game/GameHeap.h"
 #include "game/FreeIndexedElementArray.h"
@@ -67,6 +67,22 @@
 #include "game/SetTaskManagerSlot.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/WorkerThread.h"
+#include "game/ResolvedCourseHandle.h"
+#include "game/fn_800CCDE4.h"
+#include "game/AllocScaleRecord.h"
+#include "game/MaybeCreateFadeTask.h"
+#include "game/fn_800ABFE0.h"
+#include "game/fn_80007C20.h"
+#include "game/fn_80008058.h"
+#include "game/fn_80010238.h"
+#include "game/fn_80050788.h"
+#include "game/fn_80066F10.h"
+#include "game/fn_8006D57C.h"
+#include "game/fn_8006E3AC.h"
+#include "game/fn_800905C0.h"
+#include "game/SnapActorToGroundHeight.h"
+#include "game/LoadAndPlayAmbientTrackFromDvd.h"
+#include "game/WriteS16RecordFields.h"
 
 
 extern PadSlot *g_padStatus;
@@ -130,28 +146,18 @@ s32 fn_800062DC(void *ctx_, PadSlot *pad, f32 dt) {
     return ctx[0x8618];
 }
 
-/* Real, shared "message pending" tail helper - confirmed via ground-truth
- * disasm (0x8000623C, size 0xA0). Calls `GetLanguage` (2nd arg dead,
- * matching that function's own already-confirmed "ignores its argument"
- * signature - see game/GetLanguage.c), then - if the "message shown" flag
- * (`ctx[0x8619]`) is clear and the active player's own record has bit
- * 0x1000 set in its `+8` word - clears `ctx[0x8618]` and reconfigures the
- * shared screen-fade overlay via a 6-register `SetScreenFadeOverlayThresholds` call
- * (`overlay=g_screenFadeOverlay, kind=2, colorStart=lbl_80164850,
- * colorEnd=lbl_80164860, e=lbl_8029C8C0, f=lbl_8029C8C4` - the SAME
- * `kind`=2 6-arg call shape game/LevelStateUpdate.c's own header comment
- * already documents as a real, separately-compiled prototype mismatch, not
- * reconciled onto the shared 10-arg header) followed by
- * `SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 2)`. `lbl_80164850`/`lbl_80164860` are exactly
- * `lbl_80164760+0xF0`/`+0x100` - Champion mode's OWN fade-color RGBA colors
- * (confirmed via address arithmetic) - i.e. this helper reaches directly
- * into Champion's own globals regardless of which state calls it.
+/**
+ * @note Address: 0x8000623C
+ * @note Size: 0xA0
+ *
+ * If the level message hasn't been shown yet (`ctx[0x8619]` clear) and
+ * START was just pressed, clears the message-pending flag `ctx[0x8618]` and
+ * fades g_screenFadeOverlay with Champion mode's fade colors
+ * (`lbl_80164850` -> `lbl_80164860`, kind 2, easing type 2). Not yet split
+ * out of its auto_ blob, so it has no match score.
  */
-void fn_8000623C(void *ctx_, PadSlot *activePad) {
-/* real 6-arg call shape at THIS call site only, see game/SetScreenFadeOverlayThresholds.h's own doc comment for the sibling case */
+void MaybeDismissLevelMessageOnStart(void *ctx_, PadSlot *activePad) {
     extern void Nop_800CD024(s32 a);
-    extern Color4f lbl_80164850; /* == lbl_80164760+0xF0, Champion's own fade-color-start RGBA color (real f32 r,g,b,a per game/ScreenFadeOverlay.h) */
-    extern Color4f lbl_80164860; /* == lbl_80164760+0x100, fade-color-end RGBA color */
     extern f32 lbl_8029C8C0;
     extern f32 lbl_8029C8C4;
 
@@ -159,10 +165,10 @@ void fn_8000623C(void *ctx_, PadSlot *activePad) {
 
     GetLanguage(0);
 
-    if (ctx[0x8619] == 0 && (activePad->trg & 0x1000)) {
+    if (ctx[0x8619] == 0 && (activePad->trg & PAD_BUTTON_START)) {
         ctx[0x8618] = 0;
         Nop_800CD024(0);
-        SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, 2, &lbl_80164850, &lbl_80164860, lbl_8029C8C0, lbl_8029C8C4);
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &lbl_80164850, &lbl_80164860, lbl_8029C8C0, lbl_8029C8C4);
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 2);
     }
 }
@@ -203,7 +209,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  *
  * 1) Has the SAME "message pending" branch Champion's own update has
  *    (`ctx[0x8618] == 0` gates the full per-frame dispatch/gameplay tick,
- *    else a lighter `fn_8000623C` tail runs instead) - Attract Mode's own
+ *    else a lighter `MaybeDismissLevelMessageOnStart` tail runs instead) - Attract Mode's own
  *    update has NO such branch at all (see that file's own top comment).
  *
  * 2) The "should dispatch run this frame" decision (Champion's own
@@ -264,7 +270,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  * shapes above are all confirmed via ground-truth disasm
  * (build/GKREB2/asm/auto_01_800901FC_text.s), not guessed.
  *
- * NonMatching, 81.34% fuzzy. `fn_800062DC`/`fn_8000623C` (both
+ * NonMatching, 81.34% fuzzy. `fn_800062DC`/`MaybeDismissLevelMessageOnStart` (both
  * decompiled as real, separate functions earlier in this same file)
  * are bracketed with `#pragma dont_inline on`/`reset` (matching this
  * project's existing convention, e.g. dolphin/os/OSCacheInit.c) -
@@ -390,7 +396,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 UpdateActivePadTriggerPopupRecords(trg0, lbl_8029E9D4);
             }
         } else {
-            fn_8000623C(ctx, *(PadSlot **) (ctx + (s32) activeSlot * 4 + 0x2BC));
+            MaybeDismissLevelMessageOnStart(ctx, *(PadSlot **) (ctx + (s32) activeSlot * 4 + 0x2BC));
         }
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029E9D4);
@@ -713,16 +719,13 @@ extern void *g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's 
 extern void *lbl_80167778[32]; /* StrokePlay's OWN per-kind entity-template record table (alternating record/data-slot pointer pairs, see game/sweep_data/sweep_data_80167448.c) - a DIFFERENT table than lbl_801677F8 below, confirmed via disasm (this function's entity-spawn loop indexes lbl_80167778, its later per-player costume-claim loop indexes lbl_801677F8 - Attract Mode's own init uses lbl_801677F8 for BOTH) */
 extern u8 lbl_8016E4A8[0x14]; /* per-player character/costume selection lookup, see game/LevelStateAttractMode.c's own comment */
 extern u8 lbl_801677F8[]; /* costume/character record table indexed by lbl_8016E4A8's own result * 8, same table Attract Mode's init uses for its own per-player costume claim */
-#include "game/ResolvedCourseHandle.h"
-extern f32 kFadeColorBlackOpaqueStrokePlay[4]; /* real RGBA color, StrokePlay's own copy of game/LevelStateAttractMode.c's own kFadeColorBlackOpaqueAttractMode */
-extern f32 kFadeColorBlackTransparentStrokePlay[4]; /* real RGBA color, StrokePlay's own copy of game/LevelStateAttractMode.c's own kFadeColorBlackTransparentAttractMode */
 extern f32 lbl_8029E8A0; /* initial gauge value, StrokePlay's own copy of Attract Mode's lbl_8029E9E0 */
 extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 */
 
 /**
  * @note Address: 0x800945BC
  * @note Size: 0x514
- * @note Match: 72.45% (fuzzy)
+ * @note Match: 82.34% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `init` - a near-verbatim
  * sibling of game/LevelStateAttractMode.c's own MaybeInitLevelStateAttractMode
@@ -886,32 +889,13 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 
  * or a structural lever (see kero_register_tiebreak_playbook).
  */
 void InitLevelStateStrokePlay(void) {
-/* real 0-arg signature, game/ConditionalHeapFree2.c */
-/* real 0-arg signature, game/CreateFadeTask.c */
-/* still-unclaimed callback target, passed by address only - confirmed via ground-truth disasm reloc at +0xe2/+0xee, NOT fn_80095334 (that's Attract Mode's own distinct callback, confirmed separately) */
-#include "game/fn_800CCDE4.h"
-#include "game/AllocScaleRecord.h"
-#include "game/MaybeCreateFadeTask.h"
-#include "game/fn_800ABFE0.h"
-#include "game/fn_80007C20.h"
-#include "game/fn_80008058.h"
-#include "game/fn_80010238.h"
-#include "game/fn_80050788.h"
-#include "game/fn_80066F10.h"
-#include "game/fn_8006D57C.h"
-#include "game/fn_8006E3AC.h"
-#include "game/fn_800905C0.h"
-#include "game/SnapActorToGroundHeight.h"
-#include "game/LoadAndPlayAmbientTrackFromDvd.h"
-#include "game/WriteS16RecordFields.h"
-/* real signature, game/fn_800ABFE0.c (no shared header) */
 
     u8 *ctx;
     s32 i;
     s32 channel;
     ActorManager *actorManager;
-    s32 colorStart[4] __attribute__((aligned(16)));
-    s32 colorEnd[4] __attribute__((aligned(16)));
+    Color4f colorStart __attribute__((aligned(16)));
+    Color4f colorEnd __attribute__((aligned(16)));
 
     lbl_8029C142 = 0;
     actorManager = g_actorManager;
@@ -1095,17 +1079,9 @@ void InitLevelStateStrokePlay(void) {
         fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);
     }
 
-    colorStart[0] = (s32) kFadeColorBlackOpaqueStrokePlay[0];
-    colorStart[1] = (s32) kFadeColorBlackOpaqueStrokePlay[1];
-    colorStart[2] = (s32) kFadeColorBlackOpaqueStrokePlay[2];
-    colorStart[3] = (s32) kFadeColorBlackOpaqueStrokePlay[3];
-    colorEnd[0] = (s32) kFadeColorBlackTransparentStrokePlay[0];
-    colorEnd[1] = (s32) kFadeColorBlackTransparentStrokePlay[1];
-    colorEnd[2] = (s32) kFadeColorBlackTransparentStrokePlay[2];
-    colorEnd[3] = (s32) kFadeColorBlackTransparentStrokePlay[3];
-    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, colorStart, colorEnd,
-        (s32) kFadeColorBlackTransparentStrokePlay[2], (s32) kFadeColorBlackTransparentStrokePlay[1], (s32) kFadeColorBlackTransparentStrokePlay[0], colorEnd,
-        lbl_8029E8B4, lbl_8029E8B8);
+    colorStart = kFadeColorBlackOpaqueStrokePlay;
+    colorEnd = kFadeColorBlackTransparentStrokePlay;
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, lbl_8029E8B4, lbl_8029E8B8);
 
     g_screenFadeOverlay.flags |= 1;
     *(s32 *) (ctx + 0x11C) = 0;

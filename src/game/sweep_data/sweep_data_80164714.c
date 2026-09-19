@@ -36,6 +36,7 @@
  * pattern. */
 
 #include <dolphin/types.h>
+#include "game/FadeColors.h"
 #include "game/GameBoot.h"
 #include "game/MaybeUpdateSuddenDeathThrowResult.h"
 #include "game/sweep_data/fn_80022934.h"
@@ -141,13 +142,9 @@ u32 lbl_80164830[8] = {
     0xf0f080ff, 0xe880f0ff,
 };
 
-u32 lbl_80164850[4] = {
-    0x00000000, 0x00000000, 0x00000000, 0x3e99999a,
-};
+Color4f lbl_80164850 = {0.0f, 0.0f, 0.0f, 0.3f};
 
-u32 lbl_80164860[4] = {
-    0x00000000, 0x00000000, 0x00000000, 0x00000000,
-};
+Color4f lbl_80164860 = {0.0f, 0.0f, 0.0f, 0.0f};
 
 void *jumptable_80164870[20] = {
     (void*)((u8*)fn_80006888 + 0x28),

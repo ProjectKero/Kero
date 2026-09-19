@@ -8,7 +8,7 @@
  *
  * Sets the overlay's `easingType` byte, selecting which of the 4 easing
  * curves DrawScreenFadeOverlay applies to the fade's `elapsed/duration`
- * ratio before lerping between the overlay's threshold colors.
+ * ratio before lerping between the overlay's start/end colors.
  */
 void SetScreenFadeOverlayEasingType(ScreenFadeOverlay *overlay, s32 easingType) {
     overlay->easingType = easingType;

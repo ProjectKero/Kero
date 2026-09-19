@@ -91,7 +91,7 @@
  * a group of 5 - each step just re-runs the same `SetScreenFadeOverlayThresholds`/
  * `SetScreenFadeOverlayEasingType` overlay setup `MaybeInitLoadingScreenState`
  * itself already runs (same globals: `g_screenFadeOverlay`, the `kFadeColorOpaqueBlack`/
- * `kFadeColorTransparentBlack` threshold-pair tables), or waits for that fade's
+ * `kFadeColorTransparentBlack` fade colors), or waits for that fade's
  * elapsed/duration timer to complete before advancing. No pad/button reads
  * anywhere in it. This is a genuine multi-stage LOADING sequence (several
  * sequential asset streams, each gated by its own fade-timer segment),

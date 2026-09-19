@@ -21,12 +21,15 @@
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/game.h"
 #include "game/fn_80063B10.h"
+#include "game/LevelTransitionParams.h"
+#include "game/ScreenFadeOverlay.h"
+#include "game/FadeState.h"
+#include "game/VsSetupStateRodata.h"
 
 
 extern const f32 lbl_8029E490;
 extern const f32 lbl_8029E4A0;
 extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
-#include "game/LevelTransitionParams.h"
 extern s8 g_frameTimeNeedsReset;
 /* lbl_8029C100 is a real 8-byte blob (u8[0x8], see
  * game/OSInternalStateGap1a.c's own definition) with a real cross-TU type
@@ -40,19 +43,8 @@ extern s8 g_frameTimeNeedsReset;
  * keeps NEITHER declaration at file scope here - each function declares
  * its own function-local extern with its own real type (same fix class
  * as this project's DebugMarkerEventUtils.c fusion). */
-#include "game/ScreenFadeOverlay.h"
-#include "game/FadeState.h"
 extern u8 g_stateAssetTable[0xD0]; /* .data, see game/PicwickState.c's own extern comment */
 
-/* Real per-VS-setup-wizard UI resource table (.rodata, confirmed size
- * 0x170 via symbols.txt). Same shared-table convention as the sibling
- * `kFadeColorBlackOpaqueScorecard`/`kFadeColorBlackTransparentScorecard` tables used identically by
- * game/LevelState.c/game/ScorecardStateInit.c's own SetScreenFadeOverlayThresholds callers
- * (a per-state ScreenFadeOverlay color/threshold quad) - here the rect/
- * threshold quad lives at +0xC..+0x28 instead of its own top-level
- * symbol, and 3 further +0x2C/+0x9C/+0x10C sub-tables feed the 3
- * fn_80063B10 text-panel calls below. */
-extern u8 lbl_8014A740[0x170];
 
 /* Real {u16 x, y}[0x59] on-screen slot-position grid, immediately
  * following lbl_8016CF90 in .data - same shared table already declared
@@ -85,7 +77,7 @@ extern f32 lbl_8029E4E0; /* 0.015625 */
 /**
  * @note Address: 0x80081414
  * @note Size: 0xF8
- * @note Match: 60/62 words (96.77%)
+ * @note Match: 96.77% (instrs, ceiling)
  *
  * Refreshes the GET READY screen's current cursor-highlight widget
  * position within a VS setup wizard record (see
@@ -97,10 +89,8 @@ extern f32 lbl_8029E4E0; /* 0.015625 */
  * real compiler-generated signed-divide-by-5 idiom, not hand-written
  * shift/mask.
  *
- * Instruction-for-instruction identical to retail (62/62). Residual: 2
- * words referencing the u8->f32 conversion's MWCC-synthesized magic
- * double (lbl_8029E458) - not expressible as a source-level literal,
- * same accepted class as game/FloatSplitUtil.c's own comment.
+ * Remaining gap: the 2 `lfd`s of MWCC's synthesized u8->f32 magic double
+ * reference an anonymous pool slot instead of retail's lbl_8029E458.
  */
 void UpdateVsWizardCursorWidgetPos(void *wizard) {
     s32 state = M2C_FIELD(wizard, u8 *, 0x38);
@@ -230,7 +220,7 @@ void MaybeExitVsSetupState(void) {
 /**
  * @note Address: 0x800815F4
  * @note Size: 0x754
- * @note Match: 90.12% (fuzzy)
+ * @note Match: 91% (fuzzy)
  *
  * Real init for GAME_STATE_VS_SETUP (state 13, "VS SETTINGS") - allocates
  * the 0x9170-byte wizard record read/written throughout
@@ -315,12 +305,9 @@ void MaybeExitVsSetupState(void) {
  *     writing a 0x30-byte generic widget record (3 stacked current/
  *     target/rate/threshold-shaped quads) at the wizard's own
  *     +0xB24 + i*0x30.
- * 11) ConfigurePadRepeatState(1, 0xF, 8, 4), SetSyncDvdRead(), then the same shared
- *     screen-fade overlay setup (SetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType on
- *     g_screenFadeOverlay) already established by game/LevelState.c/game/
- *     ScorecardStateInit.c's own identical call shape - here fed from
- *     lbl_8014A740's own +0xC..+0x28 rect/threshold quad instead of a
- *     dedicated top-level symbol.
+ * 11) ConfigurePadRepeatState(1, 0xF, 8, 4), SetSyncDvdRead(), then a
+ *     fade from opaque to transparent black on g_screenFadeOverlay, with
+ *     the colors from lbl_8014A740 (see game/VsSetupStateRodata.h).
  * 12) Clears g_fadeState's own fade timer, and - only when the
  *     previous game state wasn't 0xC (GAME_STATE_SLIDESHOW) - cycles
  *     the ambient sound channel through SetAmbientSoundChannel/
@@ -355,13 +342,13 @@ void MaybeInitVsSetupState(void) {
      * kept function-local rather than mismatching MaybeExitVsSetupState's
      * own void * view in the same fused file. */
     extern s32 lbl_8029C100; /* the wizard record global, see game/VsSetupState.c's own extern comment */
-    u8 *table = lbl_8014A740;
+    VsSetupStateRodata *table = &lbl_8014A740;
     void *saveSlot = g_currentSaveSlot;
     ActorManager *actorManager = g_actorManager;
     u8 *w;
     Mtx44 unusedMtx __attribute__((aligned(16)));
-    s32 colorStart[4] __attribute__((aligned(16)));
-    s32 colorEnd[4] __attribute__((aligned(16)));
+    Color4f colorStart __attribute__((aligned(16)));
+    Color4f colorEnd __attribute__((aligned(16)));
     u8 *grid;
     u8 *rec;
     s32 i;
@@ -473,9 +460,9 @@ void MaybeInitVsSetupState(void) {
         M2C_FIELD(w, s32 *, 0xB20) |= 0x400;
     }
 
-    M2C_FIELD(w, u8 *, 0x81) = fn_80063B10(w + 0x84, table + 0x2C, 0x80, 0x14B, 0x1A);
-    M2C_FIELD(w, u8 *, 0x82) = fn_80063B10(w + 0x384, table + 0x9C, 0x80, 0x14B, 0x1A);
-    M2C_FIELD(w, u8 *, 0x83) = fn_80063B10(w + 0x684, table + 0x10C, 0x80, 0x15F, 0x1A);
+    M2C_FIELD(w, u8 *, 0x81) = fn_80063B10(w + 0x84, table->totalScoreModeText, 0x80, 0x14B, 0x1A);
+    M2C_FIELD(w, u8 *, 0x82) = fn_80063B10(w + 0x384, table->holeMatchModeText, 0x80, 0x14B, 0x1A);
+    M2C_FIELD(w, u8 *, 0x83) = fn_80063B10(w + 0x684, table->noHumanPlayerText, 0x80, 0x15F, 0x1A);
 
     {
         void *viewport = actorManager->primaryWidget;
@@ -646,18 +633,10 @@ void MaybeInitVsSetupState(void) {
     ConfigurePadRepeatState(1, 0xF, 8, 4);
     SetSyncDvdRead();
 
-    colorStart[0] = *(s32 *) (table + 0xC);
-    colorStart[1] = *(s32 *) (table + 0x10);
-    colorStart[2] = *(s32 *) (table + 0x14);
-    colorStart[3] = *(s32 *) (table + 0x18);
-    colorEnd[0] = *(s32 *) (table + 0x1C);
-    colorEnd[1] = *(s32 *) (table + 0x20);
-    colorEnd[2] = *(s32 *) (table + 0x24);
-    colorEnd[3] = *(s32 *) (table + 0x28);
+    colorStart = table->fadeColorStart;
+    colorEnd = table->fadeColorEnd;
 
-    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, colorStart, colorEnd,
-                colorEnd[2], colorEnd[1], colorEnd[0],
-                *(void **) (table + 0x18), lbl_8029E494, lbl_8029E4D4);
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, lbl_8029E494, lbl_8029E4D4);
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;

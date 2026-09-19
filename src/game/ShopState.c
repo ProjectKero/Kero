@@ -23,11 +23,12 @@
 #include "game/SetVec3.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
+#include "game/FadeColors.h"
 
 /**
  * @note Address: 0x80066540
  * @note Size: 0x5BC
- * @note Match: 57.5% (fuzzy)
+ * @note Match: 58.98% (fuzzy)
  *
  * The Shop screen's (game state 5) real `init` entry point -
  * `g_gameStates[GAME_STATE_SHOP].init` (game/GameState.h). Was a
@@ -62,9 +63,9 @@
  * `ctx+0x38` to identity, seeds `ctx->0x700`'s own camera-target fields
  * from `lbl_8016B738[1]` (the SAME per-tab table game/ShopMenuGrid.c's
  * own tail block blends toward every frame - this seeds tab 1's target
- * as the initial value, since `ctx->1` = 1 here), and finally configures
- * the shared screen-fade overlay (`SetScreenFadeOverlayThresholds`, real 10-arg
- * signature - game/SetScreenFadeOverlayThresholds.h) before enabling ambient sound channel 5.
+ * as the initial value, since `ctx->1` = 1 here), and finally starts a
+ * fade from opaque to transparent black on g_screenFadeOverlay before
+ * enabling ambient sound channel 5.
  *
  * NonMatching, honest first-cut: control flow/field-offsets/call-args
  * cross-checked against direct disasm
@@ -75,12 +76,6 @@
  * same function (real 2-arg signature independently confirmed by 4 other
  * project-wide callers).
  *
- * Retail's dynamic-stack-alignment prologue (`clrlwi`/`subfic`/`stwux`,
- * vs a plain `stwu`) is reproduced by declaring `colorStart`/`colorEnd`
- * below (the 2 rects passed to the tail `SetScreenFadeOverlayThresholds`
- * call) as real 16-byte-aligned stack locals
- * (`__attribute__((aligned(16)))`, this project's established
- * convention - see game/DrawItemListSetup.c) instead of plain `s32[4]`s.
  * The `saveSlot`-to-`ctx` 20-byte copy is a real `for` loop over 2 local
  * `u8 *` pointers (MWCC fully unrolls it to 20 inline `lbz`/`stb`
  * pairs) rather than a `memcpy()` call - `bl memcpy` is the wrong shape
@@ -142,8 +137,6 @@ void MaybeInitShopState(void) {
     extern u8 lbl_8029A810[0x1420]; /* shared message/UI GX-state blob, see game/MessageChannelParams.h */
     extern u8 g_stateAssetTable[0xD0]; /* .data, real g_stateAssetTable-style table - see game/PicwickState.c's own comment */
     extern u8 lbl_8016B738[0x24]; /* .data, 3 x 0xC-byte per-tab camera-target records - see game/ShopMenuGrid.c's own comment */
-    extern s32 lbl_8014A290[4];   /* .rodata */
-    extern s32 lbl_8014A2A0[4];   /* .rodata */
 
 /* real 0-arg signature, TRUE 100% elsewhere - see game/DvdReadMode.c. This call site loads `lbl_8029DCD4` into f1 right before the `bl`, but the real function never reads it - same class of dead-argument m2c misattribution as elsewhere in this file. */
     extern void *StoreFontAtlasFieldGlobal(void); /* game/StoreFontAtlasFieldGlobal.c's own C source declares this `void` (and its body is TRUE 100% as such) - but its real compiled body leaves r3 = &lbl_8016C378 at every return (the last value computed, never explicitly returned), which THIS caller genuinely relies on. Declared here with its real observed return type instead of touching the already-Matching original. */
@@ -358,17 +351,13 @@ void MaybeInitShopState(void) {
     SetSyncDvdRead();
 
     {
-        s32 colorStart[4] __attribute__((aligned(16)));
-        s32 colorEnd[4] __attribute__((aligned(16)));
+        Color4f colorStart __attribute__((aligned(16)));
+        Color4f colorEnd __attribute__((aligned(16)));
 
-        for (i = 0; i < 4; i++) {
-            colorStart[i] = lbl_8014A290[i];
-            colorEnd[i] = lbl_8014A2A0[i];
-        }
+        colorStart = lbl_8014A290;
+        colorEnd = lbl_8014A2A0;
 
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, colorStart, colorEnd,
-                    lbl_8014A2A0[2], lbl_8014A2A0[1], lbl_8014A2A0[0], lbl_8014A2A0,
-                    lbl_8029DCD4, lbl_8029DD84);
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, lbl_8029DCD4, lbl_8029DD84);
     }
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);

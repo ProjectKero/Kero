@@ -16,6 +16,7 @@
 #include "game/fn_8005E240.h"
 #include "game/fn_8005EA24.h"
 #include "game/fn_8005EE90.h"
+#include "game/FadeState.h"
 
 
 /* Shared 640-entry render-slot-handle array - see game/LevelStateUpdate.c's
@@ -48,13 +49,6 @@ extern TexturedRect lbl_8016AF8C[45];
 extern f32 lbl_8029DBA8;
 extern f32 lbl_8029DBC8;
 
-/* Real type disagrees with game/PicwickState.c's own `extern void *
- * g_screenFadeOverlay;` (that file dereferences its STORED VALUE as a pointer;
- * ground-truth disasm here instead takes ITS OWN ADDRESS - a fixed
- * lis/addi constant, no load - and reads its first byte directly). Not
- * reconciled across files, out of this function's own scope - kept as
- * ground truth requires here. */
-#include "game/FadeState.h"
 
 /* Still-unclaimed sibling draw helpers for the Picwick screen (game state
  * 4, see game/PicwickMenuGrid.c's own top comment for the full screen
@@ -73,7 +67,7 @@ extern f32 lbl_8029DBC8;
 /**
  * @note Address: 0x8005DD34
  * @note Size: 0x3A8
- * @note Match: 83.91%
+ * @note Match: 84.16% (fuzzy)
  *
  * Picwick's own (game state 4) real top-level per-frame DRAW dispatcher -
  * called once per frame from game/PicwickState_2.c's UpdatePicwickState

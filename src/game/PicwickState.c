@@ -14,6 +14,10 @@
 #include "game/SetVec3.h"
 #include "game/FadeUpPicwickOverlay.h"
 #include "game/FadeState.h"
+#include "game/FadeColors.h"
+#include "game/SetScreenFadeOverlayThresholds.h"
+#include "game/SetScreenFadeOverlayEasingType.h"
+#include "game/ScreenFadeOverlay.h"
 
 /**
  * @note Address: 0x8005F1A0
@@ -50,7 +54,7 @@ void ExitPicwickState(void) {
 /**
  * @note Address: 0x8005F200
  * @note Size: 0x9EC
- * @note Match: 74.29%
+ * @note Match: 78.26% (fuzzy)
  *
  * Real init handler for game state 4 (see ExitPicwickState above and
  * GAME_STATE_PICWICK in include/game/GameState.h) - allocates and
@@ -281,23 +285,8 @@ void ExitPicwickState(void) {
 void MaybeInitPicwickState(void) {
 
     extern u16 lbl_8016A868[0x62]; /* .data, size 0xC4 - real table layout unconfirmed */
-    extern s32 lbl_80149EE0[4];    /* .rodata, size 0x10 */
-    extern s32 lbl_80149EF0[4];    /* .rodata, size 0x10 */
     extern u8 g_stateAssetTable[0xD0];  /* .data */
     extern void *lbl_8029C0C0;
-    /* Real type disagrees with every other g_screenFadeOverlay consumer in
-     * the project - ground-truth disasm here loads the global's own STORED
-     * VALUE and passes/reads it as a pointer, rather than taking its
-     * address (see game/SetScreenFadeOverlayEasingType.c, game/UpdatePicwickScreenFrame.c,
-     * game/DrawPicwickScreenFrame.c's own comments on this exact mismatch). Kept
-     * exactly as ground truth requires - NOT reconciled onto the shared
-     * ScreenFadeOverlay struct type (game/ScreenFadeOverlay.h) used
-     * everywhere else, and this function's own SetScreenFadeOverlayThresholds/
-     * SetScreenFadeOverlayEasingType calls below are declared with their own
-     * matching void*-shaped local prototype for the same reason. */
-    extern void *g_screenFadeOverlay;
-    extern void SetScreenFadeOverlayThresholds(void *overlay, s32 kind, s32 *colorStart, s32 *colorEnd, s32 a, s32 b, s32 c, void *d, f32 e, f32 f);
-    extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType);
     extern const f32 lbl_8029DBA8;
     extern const f32 lbl_8029DBB0;
     extern const f32 lbl_8029DBD4;
@@ -320,8 +309,8 @@ void MaybeInitPicwickState(void) {
     u8 *dstC;
     u8 *row;
     f32 v;
-    s32 colorStart[4] __attribute__((aligned(16)));
-    s32 colorEnd[4] __attribute__((aligned(16)));
+    Color4f colorStart __attribute__((aligned(16)));
+    Color4f colorEnd __attribute__((aligned(16)));
 
     actorManager = g_actorManager;
     saveSlot = g_currentSaveSlot;
@@ -567,18 +556,11 @@ void MaybeInitPicwickState(void) {
     }
     ConfigurePadRepeatState(1, 0xF, 8, 4);
 
-    colorStart[0] = lbl_80149EE0[0];
-    colorStart[1] = lbl_80149EE0[1];
-    colorStart[2] = lbl_80149EE0[2];
-    colorStart[3] = lbl_80149EE0[3];
-    colorEnd[0] = lbl_80149EF0[0];
-    colorEnd[1] = lbl_80149EF0[1];
-    colorEnd[2] = lbl_80149EF0[2];
-    colorEnd[3] = lbl_80149EF0[3];
-    SetScreenFadeOverlayThresholds(g_screenFadeOverlay, 1, colorStart, colorEnd, lbl_80149EF0[2], lbl_80149EF0[1], lbl_80149EF0[0],
-                lbl_80149EF0, lbl_8029DBA8, lbl_8029DBE0);
-    M2C_FIELD(g_screenFadeOverlay, u8 *, 3) = (u8) (M2C_FIELD(g_screenFadeOverlay, u8 *, 3) | 1);
-    SetScreenFadeOverlayEasingType(g_screenFadeOverlay, 1);
+    colorStart = lbl_80149EE0;
+    colorEnd = lbl_80149EF0;
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, lbl_8029DBA8, lbl_8029DBE0);
+    g_screenFadeOverlay.flags |= 1;
+    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
 
     g_fadeState.phase = 0;
     SetAmbientSoundChannel(0, 6);

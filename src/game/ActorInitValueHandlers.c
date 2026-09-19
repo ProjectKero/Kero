@@ -185,7 +185,7 @@
 #include "game/ForwardVoidCallToResetSpawnParamRecordCluster.h"
 #include "game/ForwardVoidCallToFn80060EFC.h"
 #include "game/ForwardVoidCallToFn8005ADB8.h"
-#include "game/OpSetScreenFadeOverlayRects.h"
+#include "game/OpSetScreenFadeOverlayColors.h"
 #include "game/Nop_8013615C.h"
 #include "game/OpDispatchLevelDataField.h"
 #include "game/OpStartChampionOrStrokePlayPreset.h"
@@ -549,7 +549,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     Nop_80135218, /* 5 */
     OpClearBitFlagInRecordArray1, /* 6 */
     OpSetActorFlagsAndField0x18, /* 7 */
-    OpSetScreenFadeOverlayRects, /* 8 */
+    OpSetScreenFadeOverlayColors, /* 8 */
     ForwardOwnerPtrToFn80134AE8, /* 9 */
     OpForwardOwnerFieldConditionalCall1, /* 10 */
     OpForwardSetActorFlag0x40Field0x16, /* 11 */

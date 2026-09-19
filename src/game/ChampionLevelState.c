@@ -90,6 +90,8 @@
 #include "game/fn_800BC7EC.h"
 #include "game/fn_8013FC1C.h"
 #include "game/StopAmbientTrack.h"
+#include "game/SetScreenFadeOverlayThresholds.h"
+#include "game/FadeColors.h"
 
 
 /* Real symbol found via ComputeDistanceHelpers.c/Vec3NormalizeH.c. */
@@ -166,18 +168,8 @@ extern BOOL g_resetButtonPressed;
  * this call site's own local extern below (with its own comment) declares
  * the real s32-arg signature it actually forwards; kept function-local
  * rather than mismatching the shared header. */
-/* This call site's own compiled bytes genuinely only set up 6 registers
- * (r3/r4/r5/r6/f1/f2, no r7/r8/f3/f4 at all - confirmed via ground-truth
- * disasm), the same real reduced call shape as game/StrokePlayLevelState.c's
- * own - uses the real, properly-named
- * game/SetScreenFadeOverlayThresholds_6arg.h header for it (a distinct
- * function name from the real 10-arg game/SetScreenFadeOverlayThresholds.h,
- * not a same-named local override with a different arity). */
-#include "game/SetScreenFadeOverlayThresholds_6arg.h"
 
 extern u8 lbl_80164760[0x44]; /* real per-champion-state dispatch sub-table lives at +0x14, see below */
-extern Color4f lbl_80164850; /* real neighbor .data object, == lbl_80164760+0xF0 - Champion's own fade-color-start RGBA color (real f32 r,g,b,a per game/ScreenFadeOverlay.h's own Color4f; SetScreenFadeOverlayThresholds.c's local Quad{s32...} type is just a same-width bit-copy convenience, not the real semantic type) */
-extern Color4f lbl_80164860; /* == lbl_80164760+0x100, fade-color-end RGBA color */
 
 /* g_renderSlotHandleTable (the .bss render-slot-handle array, 640 s32
  * entries, 0xA00 bytes, the SAME array ActorEventHandlerCluster_*.c/
@@ -702,7 +694,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
 /**
  * @note Address: 0x8000C508
  * @note Size: 0x8A0
- * @note Match: 76.84% (fuzzy)
+ * @note Match: 77.14% (fuzzy)
  *
  * Game state 2 (Champion mode)'s `update`, called once per elapsed frame
  * from MainLoop with (elapsedFrames, stateEntry) - the 2nd argument is
@@ -836,12 +828,12 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
  * `PlayerRecord`'s `+0x91`/`+0x15`/`+0x16`/`+0x24` fields used above are
  * now added to that struct in `include/game/GameState.h`.
  *
- * UPDATED 2026-09-19: the `SetScreenFadeOverlayThresholds_6arg` call's
+ * UPDATED 2026-09-19: the `SetScreenFadeOverlayThresholds` call's
  * `colorStart`/`colorEnd` args were raw `lbl_80164760 + 0xF0`/`+ 0x100`
  * byte-pointer casts reaching past that symbol's own declared 0x44-byte
  * bound; those addresses are real separate .data objects
  * (`lbl_80164850`/`lbl_80164860`, each a confirmed `Color4f` -
- * same object game/StrokePlayLevelState.c's own `fn_8000623C` already
+ * same object game/StrokePlayLevelState.c's own `MaybeDismissLevelMessageOnStart` already
  * reaches). Referencing them by their real names closed 13 mismatches
  * (391->378 instruction mismatches via elfutil.py diff).
  */
@@ -1000,7 +992,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
 
                 ctx[0x8618] = 0;
                 Nop_800CD024(0);
-                SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, 2, &lbl_80164850, &lbl_80164860,
+                SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &lbl_80164850, &lbl_80164860,
                     lbl_8029C8C0, lbl_8029C8C4);
                 SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 2);
             }

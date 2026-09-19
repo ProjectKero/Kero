@@ -22,7 +22,7 @@
 #include "game/GameHeap.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/MaybeResetActorManager.h"
-#include "game/SetScreenFadeOverlayThresholds_6arg.h"
+#include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/MaybeInitSoundTestState.h"
 #include "game/SetVec3.h"
 #include "game/ConfigurePadRepeatState.h"
@@ -379,7 +379,7 @@ void MaybeExitSoundTestState(void) {
 /**
  * @note Address: 0x800C6E0C
  * @note Size: 0x15C
- * @note Match: 85.56% (fuzzy)
+ * @note Match: 92.18% (fuzzy)
  *
  * Init handler for game state 6 (sound test debug menu) - allocates and
  * zeroes this state's own 0x24-byte context (GameHeapAlloc, stored to
@@ -392,7 +392,7 @@ void MaybeExitSoundTestState(void) {
  * real, landed Vec3 setter - see game/SetVec3.c) and
  * still-undecompiled ConfigurePadRepeatState, and finally sets up the shared
  * g_screenFadeOverlay fade-in via the newly-landed
- * SetScreenFadeOverlayThresholds_6arg (kind=1, thresholds {0,0,0,1}->
+ * SetScreenFadeOverlayThresholds (kind=1, thresholds {0,0,0,1}->
  * {0,0,0,0} - opaque-black-to-transparent, same real pooled constants
  * confirmed via direct DOL float read) and
  * SetScreenFadeOverlayEasingType(overlay, 1).
@@ -429,9 +429,9 @@ void MaybeInitSoundTestState(void) {
     ConfigurePadRepeatState(1, 0xf, 8, 4);
 
     {
-        s32 colorStart[4] = {0, 0, 0, 0x3F800000}; /* {0,0,0,1.0f} */
-        s32 colorEnd[4] = {0, 0, 0, 0};
-        SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, 1, colorStart, colorEnd, 1.0f, -1.4f);
+        Color4f colorStart __attribute__((aligned(16))) = {0.0f, 0.0f, 0.0f, 1.0f};
+        Color4f colorEnd __attribute__((aligned(16))) = {0.0f, 0.0f, 0.0f, 0.0f};
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, 1.0f, -1.4f);
     }
 
     g_screenFadeOverlay.flags |= 1;

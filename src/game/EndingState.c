@@ -6,7 +6,7 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/Message.h"
-#include "game/SetScreenFadeOverlayThresholds_6arg.h"
+#include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/fn_800AD458.h"
 #include "game/MaybeInitEndingState.h"
 #include "game/SetVec3.h"
@@ -22,7 +22,7 @@ extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant
 /**
  * @note Address: 0x800A0044
  * @note Size: 0x23C
- * @note Match: 85.67% (fuzzy)
+ * @note Match: 89.82% (fuzzy)
  *
  * Init handler for game state 18 (ending) - allocates+zeroes a 0x70-byte
  * context (GameHeapAlloc, stored to lbl_8029C170, freed by
@@ -37,7 +37,7 @@ extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant
  * float fill this project's newly-landed MaybeInitSoundTestState/
  * MaybeInitHolePreviewState already establish, plus one extra field at
  * +0x164 and a call to still-undecompiled SetupActorFogCurveParams), sets up the
- * shared g_screenFadeOverlay fade-in (same SetScreenFadeOverlayThresholds_6arg
+ * shared g_screenFadeOverlay fade-in (same SetScreenFadeOverlayThresholds
  * kind=1 {0,0,0,1}->{0,0,0,0} pattern, e=1.0/f=0.5), and resets the
  * ambient sound channel (channel 2 if the blob's own variant byte is
  * nonzero, else 0xd).
@@ -109,9 +109,9 @@ void MaybeInitEndingState(void) {
     *(f32 *) ((u8 *) sub + 0x2c) = 1.0f;
 
     {
-        s32 colorStart[4] = {0, 0, 0, 0x3F800000}; /* {0,0,0,1.0f} */
-        s32 colorEnd[4] = {0, 0, 0, 0};
-        SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, 1, colorStart, colorEnd, 1.0f, 0.5f);
+        Color4f colorStart __attribute__((aligned(16))) = {0.0f, 0.0f, 0.0f, 1.0f};
+        Color4f colorEnd __attribute__((aligned(16))) = {0.0f, 0.0f, 0.0f, 0.0f};
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, 1.0f, 0.5f);
     }
 
     g_screenFadeOverlay.flags |= 1;

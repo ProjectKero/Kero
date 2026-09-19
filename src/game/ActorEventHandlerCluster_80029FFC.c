@@ -19,6 +19,7 @@
 #include "game/OpIncrementCounterByte0x141.h"
 #include "game/OpResetCounterByte0x141.h"
 #include "game/OpSetActorFlagsAndField0x18.h"
+#include "game/SetScreenFadeOverlayThresholds.h"
 
 /* GetEndingStateByte's real return type (u8) is a genuine,
  * unfixable dual-prototype mismatch, same class as game/
@@ -95,7 +96,6 @@ void OpInitSecondGrowState(ActorEventRecord *record, void *stack) {
 
 extern f32 lbl_8029BFFC[2]; /* real {scale,scale} float pair, GQR2 byte-dequantize scale factor */
 extern f32 lbl_8029CFA8;
-extern void SetScreenFadeOverlayThresholds(ScreenFadeOverlay *overlay, s32 mode, void *rect0, void *rect1, f32 w, f32 h); /* real reduced 6-arg call shape (r3/r4/r5/r6/f1/f2), same as game/LevelStateUpdate.c's own local declaration - see include/game/SetScreenFadeOverlayThresholds.h's own note about other reduced-arg call sites */
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -108,32 +108,18 @@ extern void SetScreenFadeOverlayThresholds(ScreenFadeOverlay *overlay, s32 mode,
  * @note Size: 0xB4
  * @note Match: 100% (fuzzy)
  *
- * Unpacks 2 words (`stack[-3]`, `stack[-2]`), each holding 4 packed BYTES
- * (not 16-bit samples - GQR2 is configured for byte dequantize project-wide,
- * same idiom as game/DrawChampionAimRibbon.c's own g_colorQuantizeScale255
- * quantize-store, just the load/dequantize direction), into 2 float-pair
- * scratch buffers via real Gekko paired-single `psq_l ..., 0, qr2` dequantize
- * loads scaled by `lbl_8029BFFC`, then calls
- * `SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, stack[-4], scratch1,
- * scratch2, stack[-1]_as_float, lbl_8029CFA8)` (the SAME reduced-arg
- * overlay-setup call LevelStateUpdate.c/CharacterSelectState.c use elsewhere)
- * and sets `g_screenFadeOverlay`'s own active-flag bit if its mode byte reads
- * 1. `record` (r3) is genuinely unused - overwritten before its first real
- * use. Real GQR2 math hand-transcribed as inline asm per this project's
- * established ps_* convention.
- *
- * `scratch1`/`scratch2` need `__attribute__((aligned(16)))` to reproduce
- * retail's dynamic 16-byte stack-realignment prologue
- * (`clrlwi`/`subfic`/`stwux`, not a plain `stwu`). Each pointer-register
- * local (`src1`/`src2`/`scalep`/`dst2`) needs its own `{ }`-scoped
- * declaration placed exactly where retail first materializes that address,
- * not hoisted to the top of one flat block.
+ * Unpacks 2 packed RGBA8 words (`stack[-3]`, `stack[-2]`) into the fade's
+ * start/end Color4f via Gekko `psq_l ..., 0, qr2` byte dequantize loads
+ * scaled by `lbl_8029BFFC` (GQR2 is configured for byte dequantize
+ * project-wide), arms g_screenFadeOverlay with kind `stack[-4]` and duration
+ * `stack[-1]` (a float), and sets its active-flag bit if the kind is
+ * VISUAL. `record` is unused.
  */
-void OpSetScreenFadeOverlayRects(ActorEventRecord *record, void *stackRaw) {
+void OpSetScreenFadeOverlayColors(ActorEventRecord *record, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    f32 scratch1[4] __attribute__((aligned(16)));
-    f32 scratch2[4] __attribute__((aligned(16)));
-    register f32 *dst1 = scratch1;
+    Color4f colorStart __attribute__((aligned(16)));
+    Color4f colorEnd __attribute__((aligned(16)));
+    register f32 *dst1 = &colorStart.r;
     s32 word1 = stack[-3];
     register f32 ps0, ps1, ps2, ps3;
 
@@ -147,7 +133,7 @@ void OpSetScreenFadeOverlayRects(ActorEventRecord *record, void *stackRaw) {
 
     {
         register f32 *scalep = lbl_8029BFFC;
-        register f32 *dst2 = scratch2;
+        register f32 *dst2 = &colorEnd.r;
 
         ASM {
             psq_l ps0, 0(scalep), 0, 0
@@ -171,7 +157,7 @@ void OpSetScreenFadeOverlayRects(ActorEventRecord *record, void *stackRaw) {
         }
     }
 
-    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, stack[-4], scratch1, scratch2, *(f32 *) &stack[-1], lbl_8029CFA8);
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, stack[-4], &colorStart, &colorEnd, *(f32 *) &stack[-1], lbl_8029CFA8);
 
     if (g_screenFadeOverlay.kind == SCREEN_FADE_OVERLAY_KIND_VISUAL) {
         g_screenFadeOverlay.flags |= 1;

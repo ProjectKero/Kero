@@ -13,15 +13,14 @@
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/FadeUpPicwickOverlay.h"
 #include "game/game.h"
+#include "game/ScreenFadeOverlay.h"
+#include "game/FadeState.h"
+#include "game/FadeColors.h"
 
 extern void *g_currentSaveSlot;
 extern VsArenaSetupState *lbl_8029C198; /* VsArenaSetupState's own real backing storage global - this function's only write site */
 extern u8 g_stateAssetTable[0xD0];  /* .data, see game/PicwickState.c's own extern comment */
-#include "game/ScreenFadeOverlay.h"
-#include "game/FadeState.h"
 
-extern s32 kFadeColorBlackOpaqueVsArena[4]; /* .rodata fade-threshold color quad for this screen, same shape as game/LevelState.c's kFadeColorBlackOpaqueScorecard/kFadeColorBlackTransparentScorecard pair */
-extern s32 kFadeColorBlackTransparentVsArena[4]; /* .rodata fade-threshold color quad, see kFadeColorBlackOpaqueVsArena */
 
 /* Real {stocked[17]{x,y}; picked[5]{x,y};} on-screen slot-position grid
  * for THIS wizard's own GET READY screen (a separate table from the
@@ -43,7 +42,7 @@ extern const f32 lbl_8029EF20; /* 10.0 */
 /**
  * @note Address: 0x800C4E48
  * @note Size: 0xBE4
- * @note Match: 61.06% (fuzzy)
+ * @note Match: 62.18% (fuzzy)
  *
  * Real init for GAME_STATE_VS_ARENA (state 20) - allocates the
  * 0xD6C-byte VsArenaSetupState record (GameHeapAlloc(0xD6C), matching
@@ -157,8 +156,8 @@ void MaybeInitVsArenaState(void) {
     s32 saveFlags32;
     s32 saveFlags33;
     s32 saveFlags7C;
-    s32 colorStart[4] __attribute__((aligned(16)));
-    s32 colorEnd[4] __attribute__((aligned(16)));
+    Color4f colorStart __attribute__((aligned(16)));
+    Color4f colorEnd __attribute__((aligned(16)));
     s32 player;
     s32 item;
     s32 i;
@@ -312,17 +311,10 @@ void MaybeInitVsArenaState(void) {
     fn_800AD458(actorManager, g_stateAssetTable + 0xCC, 0, 0);
     SetSyncDvdRead();
 
-    colorStart[0] = kFadeColorBlackOpaqueVsArena[0];
-    colorStart[1] = kFadeColorBlackOpaqueVsArena[1];
-    colorStart[2] = kFadeColorBlackOpaqueVsArena[2];
-    colorStart[3] = kFadeColorBlackOpaqueVsArena[3];
-    colorEnd[0] = kFadeColorBlackTransparentVsArena[0];
-    colorEnd[1] = kFadeColorBlackTransparentVsArena[1];
-    colorEnd[2] = kFadeColorBlackTransparentVsArena[2];
-    colorEnd[3] = kFadeColorBlackTransparentVsArena[3];
+    colorStart = kFadeColorBlackOpaqueVsArena;
+    colorEnd = kFadeColorBlackTransparentVsArena;
 
-    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, colorStart, colorEnd,
-                kFadeColorBlackTransparentVsArena[2], kFadeColorBlackTransparentVsArena[1], kFadeColorBlackTransparentVsArena[0], kFadeColorBlackTransparentVsArena, 1.0f, 0.5f);
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, 1.0f, 0.5f);
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;

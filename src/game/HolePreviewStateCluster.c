@@ -45,13 +45,14 @@
 #include "game/DrawQuad.h"
 #include "game/GameHeap.h"
 #include "game/MaybeResetActorManager.h"
-#include "game/SetScreenFadeOverlayThresholds_6arg.h"
+#include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/fn_800AD458.h"
 #include "game/MaybeSetBgmVolume.h"
 #include "game/MaybeSetSeVolume.h"
 #include "game/MaybeInitHolePreviewState.h"
 #include "game/game.h"
 #include "game/ConfigurePadRepeatState.h"
+#include "game/LevelTransitionParams.h"
 
 
 
@@ -62,7 +63,6 @@ extern TexturedRect lbl_80250E68[18]; /* the real aerial-map UV-atlas this scree
 extern TexturedRect lbl_80250DA8[12]; /* the real "Course Select"/"VS Arena" mode-panel UV atlas this screen draws its scrolling background + 2 selectable panels from - 0xC0 bytes / sizeof(TexturedRect) == 12, see game/sweep_data/sweep_data_8024B138.c's own raw storage definition */
 extern s32 g_frameUpdateSuspended;
 extern PadSlot *g_padStatus;
-#include "game/FadeState.h"
 
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/auto_09_8029C8A0_sdata2.s */
 extern f32 lbl_8029EF70; /* 0.033333335, 1/30: fixed per-catch-up-frame delta */
@@ -75,7 +75,6 @@ extern f32 lbl_8029EF88; /* 2.0 */
 extern f32 lbl_8029EF8C; /* 4.0 - random re-arm: 4*rnd+2 */
 
 extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
-#include "game/LevelTransitionParams.h"
 extern s16 g_nextGameStateIndex;
 extern s32 g_gameStateFlags;
 
@@ -640,7 +639,7 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
 /**
  * @note Address: 0x800C6708
  * @note Size: 0x180
- * @note Match: 83.22% (fuzzy)
+ * @note Match: 89.11% (fuzzy)
  *
  * Init handler for game state 19 (hole preview) - allocates+zeroes this
  * state's own 0x40-byte context (GameHeapAlloc, stored to lbl_8029C1A0,
@@ -650,7 +649,7 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
  * g_stateAssetTable+0xC8, 0, 0)/SetSyncDvdRead - same shared
  * per-state-entry DVD-load pattern game/MaybeInitVsArenaState.c's own
  * comment already documents), sets up the shared g_screenFadeOverlay
- * fade-in (same SetScreenFadeOverlayThresholds_6arg kind=1
+ * fade-in (same SetScreenFadeOverlayThresholds kind=1
  * {0,0,0,1}->{0,0,0,0} pattern as the newly-landed
  * game/SoundTestState.c's own MaybeInitSoundTestState), then re-syncs
  * live audio to the current save slot's own saved settings
@@ -682,9 +681,9 @@ void MaybeInitHolePreviewState(void) {
     SetSyncDvdRead();
 
     {
-        s32 colorStart[4] = {0, 0, 0, 0x3F800000}; /* {0,0,0,1.0f} */
-        s32 colorEnd[4] = {0, 0, 0, 0};
-        SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, 1, colorStart, colorEnd, 1.0f, -1.4f);
+        Color4f colorStart __attribute__((aligned(16))) = {0.0f, 0.0f, 0.0f, 1.0f};
+        Color4f colorEnd __attribute__((aligned(16))) = {0.0f, 0.0f, 0.0f, 0.0f};
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, 1.0f, -1.4f);
     }
 
     g_screenFadeOverlay.flags |= 1;

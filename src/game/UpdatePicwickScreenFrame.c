@@ -20,18 +20,6 @@ extern PadSlot *g_padStatus;
  * onward), just not yet modeled as a named struct here (matching that
  * file's own established convention for this state block). */
 
-/* Shared screen-fade overlay - see game/SetScreenFadeOverlayEasingType.c and
- * game/PicwickState.c's own comment (which declares this the same way).
- * Ground-truth disasm confirms this call site takes its ADDRESS (a
- * fixed lis/addi constant, no load) - the real g_screenFadeOverlay
- * global (include/game/ScreenFadeOverlay.h, pulled in via
- * game/ScreenFadeOverlay.h below), matching every other real
- * caller project-wide except game/PicwickState.c - see that file's own
- * comment for a confirmed, deliberate ground-truth exception (it
- * genuinely reads g_screenFadeOverlay's own stored value and uses it AS
- * a pointer, not its address - not reconciled there, kept as its own
- * local void*-shaped declaration for that one file only). */
-
 /* Shared f32 constant pool - same "small pool of statics reused across
  * many widgets' rate/threshold fields" idiom game/PicwickMenuGrid.c's own
  * top comment already documents for this exact state block. */

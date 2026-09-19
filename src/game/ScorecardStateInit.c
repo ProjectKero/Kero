@@ -11,16 +11,15 @@
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/AmbientSoundChannel.h"
+#include "game/ScreenFadeOverlay.h"
+#include "game/FadeState.h"
+#include "game/FadeColors.h"
 
 extern s8 g_frameTimeNeedsReset;
 extern void *g_currentSaveSlot;
 extern void *lbl_8029C0F0; /* scorecard-screen context blob, see game/ScorecardState.c */
 
 extern void *g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's own extern comment */
-#include "game/ScreenFadeOverlay.h"
-#include "game/FadeState.h"
-extern s32 kFadeColorBlackOpaqueScorecard[4];  /* real RGBA color, same value as game/LevelState.c's own kFadeColorBlackOpaque */
-extern s32 kFadeColorBlackTransparentScorecard[4];
 extern const s32 lbl_802A00C0; /* real zero constant, used only to seed a stack-local "already ranked" marker array */
 
 extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234, lbl_8029E238,
@@ -29,7 +28,7 @@ extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234,
 /**
  * @note Address: 0x80075FB0
  * @note Size: 0x808
- * @note Match: 78.63% (fuzzy)
+ * @note Match: 78.86% (fuzzy)
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `init`. Allocates a 0x204-byte
  * context blob (`lbl_8029C0F0`, the same global `game/ScorecardState.c`'s
@@ -422,21 +421,13 @@ void MaybeInitScorecardState(void) {
          * realignment prologue (`clrlwi`/`subfic`/`stwux`) instead of a
          * plain `stwu` frame. Filled B before A, matching that same
          * precedent's confirmed load/store interleaving order. */
-        s32 colorStart[4] __attribute__((aligned(16)));
-        s32 colorEnd[4] __attribute__((aligned(16)));
+        Color4f colorStart __attribute__((aligned(16)));
+        Color4f colorEnd __attribute__((aligned(16)));
 
-        colorEnd[0] = kFadeColorBlackTransparentScorecard[0];
-        colorEnd[1] = kFadeColorBlackTransparentScorecard[1];
-        colorEnd[2] = kFadeColorBlackTransparentScorecard[2];
-        colorEnd[3] = kFadeColorBlackTransparentScorecard[3];
-        colorStart[0] = kFadeColorBlackOpaqueScorecard[0];
-        colorStart[1] = kFadeColorBlackOpaqueScorecard[1];
-        colorStart[2] = kFadeColorBlackOpaqueScorecard[2];
-        colorStart[3] = kFadeColorBlackOpaqueScorecard[3];
+        colorEnd = kFadeColorBlackTransparentScorecard;
+        colorStart = kFadeColorBlackOpaqueScorecard;
 
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, colorStart, colorEnd,
-                    kFadeColorBlackTransparentScorecard[2], kFadeColorBlackTransparentScorecard[1], kFadeColorBlackTransparentScorecard[0], kFadeColorBlackTransparentScorecard,
-                    lbl_8029E210, lbl_8029E250);
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, lbl_8029E210, lbl_8029E250);
     }
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);

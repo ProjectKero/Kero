@@ -2,22 +2,7 @@
 #define GAME_SCREENFADEOVERLAY_H
 
 #include <dolphin/types.h>
-
-/* Generic 4-component RGBA color - not scoped to this file's own
- * ScreenFadeOverlay subsystem despite living here for now (its first
- * confirmed use). CONFIRMED real RGBA color at that first use (not a
- * rect/threshold) - see kero_lbl_80262520_grow_widget_mechanism memory:
- * one real caller passes {0,0,0,1.0f} (opaque black) fading to
- * {0,0,0,0} (transparent). Bulk-copied as one 16-byte block by
- * SetScreenFadeOverlayThresholds (which still uses its own local
- * `Quad`-shaped {s32 a,b,c,d} type for that raw copy, matching its own
- * already-verified-matching struct-copy codegen), and consumed as
- * f32[4] by DrawScreenFadeOverlay/LerpScreenFadeOverlay. Also used by
- * game/ChampionLevelState.c/game/StrokePlayLevelState.c's own
- * lbl_80164850/lbl_80164860 fade-color globals. */
-typedef struct {
-    f32 r, g, b, a;
-} Color4f;
+#include "game/Color4f.h"
 
 /* ScreenFadeOverlay.kind's real values - set by SetScreenFadeOverlayThresholds's
  * own `kind` parameter. VISUAL is by far the more common call-site value

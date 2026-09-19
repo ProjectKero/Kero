@@ -4,13 +4,11 @@
 #include "game/MaybeInitSlideshowState.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/Message.h"
-#include "game/SetScreenFadeOverlayThresholds_6arg.h"
+#include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/SaveSlotState.h"
 #include "game/GameHeap.h"
 #include "game/AmbientSoundChannel.h"
-
-extern u8 g_frameTimeNeedsReset;
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/game.h"
@@ -18,13 +16,15 @@ extern u8 g_frameTimeNeedsReset;
 #include "game/fn_800BC7EC.h"
 #include "game/SetIndirectWord.h"
 #include "game/FlushMessageTextureCacheEntry.h"
+
+extern u8 g_frameTimeNeedsReset;
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/WaitAndFadeSaveScreenTransition.c's own copy of this same extern */
 extern s32 lbl_8029BC5C; /* the slideshow's own DVD asset-table entry, forwarded to LoadDvdAssetEntry - sibling of lbl_8029BC60 used elsewhere */
 
 /**
  * @note Address: 0x80082D30
  * @note Size: 0x19C
- * @note Match: 85.65% (fuzzy)
+ * @note Match: 89.42% (fuzzy)
  *
  * Init handler for game state 12 (slideshow) - allocates+zeroes a
  * 0x38-byte context (GameHeapAlloc, stored to lbl_8029C108, freed by
@@ -36,7 +36,7 @@ extern s32 lbl_8029BC5C; /* the slideshow's own DVD asset-table entry, forwarded
  * message texture cache via MaybeFlushMessageTextureCacheEntry if the
  * load succeeded), applies a sound-mode flag (from the current save
  * slot's own SaveSlotData.flags bit 1) via fn_8013FC14, sets up the
- * shared g_screenFadeOverlay fade-in (same SetScreenFadeOverlayThresholds_6arg
+ * shared g_screenFadeOverlay fade-in (same SetScreenFadeOverlayThresholds
  * kind=1 {0,0,0,1}->{0,0,0,0} pattern as the newly-landed
  * MaybeInitSoundTestState/MaybeInitHolePreviewState, this time with
  * e=1.0/f=0.5), and resets the ambient sound channel; finally marks a
@@ -83,9 +83,9 @@ void MaybeInitSlideshowState(void) {
     fn_8013FC14(&lbl_8029C068, ((SaveSlotData *) g_currentSaveSlot)->flags >> 1 & 1);
 
     {
-        s32 colorStart[4] = {0, 0, 0, 0x3F800000}; /* {0,0,0,1.0f} */
-        s32 colorEnd[4] = {0, 0, 0, 0};
-        SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, 1, colorStart, colorEnd, 1.0f, 0.5f);
+        Color4f colorStart __attribute__((aligned(16))) = {0.0f, 0.0f, 0.0f, 1.0f};
+        Color4f colorEnd __attribute__((aligned(16))) = {0.0f, 0.0f, 0.0f, 0.0f};
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, 1.0f, 0.5f);
     }
 
     g_screenFadeOverlay.flags |= 1;
