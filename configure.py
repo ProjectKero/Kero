@@ -1086,6 +1086,7 @@ config.libs = [
             Object(Matching, "game/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40.c"),
             Object(Matching, "game/ForwardVoidCallToGetSoundModeByte.c"),
             Object(Matching, "game/fn_800CD028.c"),
+            Object(Matching, "game/fn_800CD290.c"),
             Object(Matching, "game/InvokeMarker.c"),
             Object(Matching, "game/SetTextWindowBuffer.c"),
             Object(Matching, "game/HeapFreeThunk.c"),

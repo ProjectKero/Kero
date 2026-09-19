@@ -11,12 +11,6 @@
 #define ASM
 #endif
 
-/* fn_800CD290: real signature confirmed via disasm - a u16-truncated
- * selector, a caller-owned scratch record, a 3-float vector (whose Y gets
- * negated internally), a u8-truncated flags byte, and a trailing float
- * that is passed but never read (tail-forwards to the still-undecompiled
- * marker builder InvokeDebugMarkerWrapper). Still-undecompiled (0x800CD290, size
- * 0x8C) - left as an evidenced extern, outside this pass's own scope. */
 extern f32 lbl_8029F140;
 
 /**
@@ -33,7 +27,8 @@ extern f32 lbl_8029F140;
  * that node's own `posX/posY/posZ` position ADDED to the actor's own;
  * otherwise it's just the actor's own position directly. Finally marks
  * the marker record's own `priority` byte (0x7F) and forwards it (plus
- * the computed position and `farg0`, itself unused by fn_800CD290) to
+ * the computed position and `farg0`, itself threaded through
+ * fn_800CD290 into InvokeDebugMarkerWrapper's own extraFloat argument) to
  * fn_800CD290.
  *
  * NonMatching, 10 real byte diffs (5 instructions): retail keeps every

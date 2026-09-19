@@ -11,10 +11,11 @@
  * first s32 word at allocation time (`*(s32*)extra = 0;`), not the
  * whole buffer - every other byte's initial content comes from
  * whatever the pool slot previously held. Most of the record is
- * forwarded untouched as a caller-owned scratch pointer into the
- * still-undecompiled game/fn_800CD290.c (0x800CD290, size 0x8C), so
- * only the 2 fields SpawnActorMarker.c itself writes are named here -
- * the rest is kept as explicit pad, not guessed at. */
+ * forwarded untouched as an opaque scratch handle (marker+4) all the
+ * way through game/fn_800CD290.c into InvokeDebugMarkerWrapper and the
+ * still-undecompiled fn_80119718 - none of them dereference it, so only
+ * the 2 fields SpawnActorMarker.c itself writes are named here - the
+ * rest is kept as explicit pad, not guessed at. */
 typedef struct ActorType13ExtraData {
     s32 unk0;      /* 0x0: zeroed at alloc time; game/SpawnActorMarker.c overwrites with (s32)(lbl_8029F140 * farg0) before spawning */
     u8 pad4[0x5C];
