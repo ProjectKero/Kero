@@ -186,45 +186,43 @@ void MaybeEvaluateAnimChannel(void *channelSet, s32 channelIndex, u32 time) {
  * beyond that one call site. Real struct/field names unconfirmed beyond
  * what's documented above.
  *
- * NonMatching, 72.24% - the fixed-point decode/cache tail (the GQR7
- * quantized `psq_l`/`psq_st` block above) is now hand-transcribed as
- * inline asm and byte-identical to retail's own instruction sequence
- * (confirmed via full instruction diff - not one mismatch in that
- * block). This was previously left as 3 separate scalar magic-constant
- * int-to-float conversions with no precedent in this codebase for a
- * genuinely non-zero-type quantized `psq_l`/`mtspr GQR7` pair (every
- * other `psq_l` asm block in the project uses plain qr0/type-0) -
- * game/ActorEventHandlerCluster_8002772C.c's own
- * OpAllocTaskAndApplySpawnTemplateInlineQuantized1 (GQR2) supplied the
- * real syntax precedent (plain numeric GQR index, not a named `qrN`
- * register) once found.
- *
- * Remaining gap is entirely in the BACKWARD keyframe-scan loop above
- * the decode (a separate, not-yet-investigated residual): retail
- * builds a `mtctr`/`bdnz` counted loop walking backward through
- * keyframe memory by a running BYTE offset (starting at
- * `(count-1)*0x10`, decrementing by `0x10` each iteration) rather than
- * this code's own `for (i = count-1; i >= 0; i--)` index-based scan,
- * and re-derives the keyframes base pointer fresh from `track+0x44`
- * inside the loop-entry block rather than reusing the already-cached
- * `keyframes` local. Not chased further this pass.
+ * NonMatching, 91.72% (was 72.24%) - the fixed-point decode/cache tail
+ * (the GQR7 quantized `psq_l`/`psq_st` block above) is byte-identical to
+ * retail's own instruction sequence. The backward keyframe-scan loop
+ * above it now reproduces retail's real shape (a genuine `mtctr`/`bdnz`
+ * counted loop walking backward via a running BYTE offset seeded from
+ * `(count-1)*0x10`, re-deriving the keyframes base pointer fresh from
+ * `track+0x44` every iteration, and falling through to the SAME
+ * fresh-reload instruction on both "count was 0" and "loop exhausted
+ * without a match" exits - only a genuine mid-loop match skips it,
+ * matching retail's real control flow, which was the key structural
+ * fix). Small remaining residual is a register-role tiebreak in the
+ * trip-count/byte-offset setup (retail reuses one `subic.` instruction's
+ * flags for both the loop-entry test and re-deriving the `mtctr` count;
+ * this compile computes the `mtctr` count as a separate `addic.` off the
+ * same trip-count value) - tried several equivalent loop-guard
+ * formulations, this was the closest; not chased further this pass.
  */
 f32 *MaybeCacheAnimChannelOrigin(void *channelSet, s32 channelIndex) {
     u8 *trackData = *(u8 **) ((u8 *) channelSet + 4);
     u8 *tracksBase = *(u8 **) (trackData + 0x50);
     u8 *track = tracksBase + channelIndex * 0x50;
     s32 count = *(s32 *) (track + 0x40);
-    u8 *keyframes = *(u8 **) (track + 0x44);
-    u8 *found = keyframes;
-    s32 i;
+    u8 *found;
+    s32 tripCount = count - 1;
+    s32 byteOffset = tripCount * 0x10;
+    s32 n;
 
-    for (i = count - 1; i >= 0; i--) {
-        u8 *kf = keyframes + i * 0x10;
+    for (n = tripCount + 1; n > 0; n--) {
+        u8 *kf = *(u8 **) (track + 0x44) + byteOffset;
         if (*(u16 *) (kf + 6) == 0) {
             found = kf;
-            break;
+            goto haveFound;
         }
+        byteOffset -= 0x10;
     }
+    found = *(u8 **) (track + 0x44);
+haveFound:
 
     {
         register void *src = found;
