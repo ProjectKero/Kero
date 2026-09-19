@@ -197,7 +197,7 @@ void ClearArena(void)
     }
 }
 
-extern DVDDriveInfo DriveInfo;
+static DVDDriveInfo DriveInfo;
 
 /* Real hardware-mapped global (bitfield-at-absolute-address idiom), shared
  * by InquiryCallback below and OSInit's own direct write further down -
@@ -268,32 +268,15 @@ extern u8 _stack_addr[];
  * string offset in OSExceptionInit short by 0x44 bytes (see that function's
  * own doc comment). */
 char *__OSVersion = "<< Dolphin SDK - OS\trelease build: Nov 26 2003 05:18:37 (0x2301) >>";
-extern DVDCommandBlock DriveBlock;
+static DVDCommandBlock DriveBlock;
 
 void OSExceptionInit(void);
 
 /**
- * 96.07% fuzzy (was 95.83%). `__OSIsGcam`'s local `extern u32` declaration
- * made `if ((BOOL)__OSIsGcam)` near the end of this function compile to an
- * unsigned `cmplwi`; retail emits a signed `cmpwi` there. Redeclaring it
- * `extern BOOL __OSIsGcam` (matching pikmin2's real declaration, and
- * OSReboot.c's own local extern - see that file's own comment on the same
- * global) fixed the mnemonic with zero other change. Remaining gap:
- * retail keeps `&DriveInfo` resident in a genuine callee-saved register
- * (r30, alongside a separately-used r29 for the `OSGetArenaHi()` value
- * cached across the "Arena : 0x%x - 0x%x" OSReport call) all the way from
- * somewhere earlier in the function through to the DCInvalidateRange/
- * DVDInquiryAsync calls at the very end - our compile only ever reserves 2
- * long-lived registers (r30/r31) here and recomputes `&DriveInfo` fresh at
- * its point of use. pikmin2's real OSInit source has the exact same
- * structure (no earlier use of DriveInfo either), so this isn't a missing
- * statement - it's this build's own register-allocator choosing a
- * different live-range/coloring for a 3rd long-lived value than Kero's
- * retail build did. Tried explicitly hoisting `driveInfo = &DriveInfo;`
- * to the top of the function and referencing it at both later call sites
- * - regressed (992 bytes vs retail's 984, worse than the 980-vs-984
- * baseline), reverted. Not chased further given the size of this
- * function.
+ * @note Match: 100% (fuzzy)
+ *
+ * `__OSIsGcam` is `extern BOOL` (a signed compare); DriveInfo/DriveBlock
+ * must be defined in this TU for retail's register allocation.
  */
 void OSInit(void) {
     BI2Debug *DebugInfo;

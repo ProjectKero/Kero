@@ -48,10 +48,6 @@
  * reverse declaration order, so g_osFatalState (declared first) lands
  * last and g_fadeState (declared last) lands at 0x802624E0. */
 
-OSFatalState g_osFatalState; /* real type: dolphin/os/OSFatal.h */
-u8 __OSErrorTable[0x44];
-DVDCommandBlock DriveBlock;
-DVDDriveInfo DriveInfo;
 SoundBankState g_songBankState; /* was u8 g_songBankState[0x480] - see include/game/SoundBankState.h */
 MusicStreamState g_musicStreamState; /* was u8 g_musicStreamState[0x70] - see include/game/MusicStreamState.h */
 AmbientSoundChannelState g_ambientSoundChannelState[8];

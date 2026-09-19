@@ -23,11 +23,7 @@ extern volatile OSTime __OSLastInterruptTime;
 extern volatile __OSInterrupt __OSLastInterrupt;
 extern vu32 __OSLastInterruptSrr0;
 
-/* __OSErrorTable itself is NOT defined here in retail Kero (unlike
- * pikmin2's OSError.c) - its real 0x44-byte backing storage lives in
- * game/DolphinRuntimeState.c's recovered .bss range; this TU only
- * references it via the header's extern declaration
- * (include/dolphin/os/OSError.h). */
+OSErrorHandler __OSErrorTable[17];
 #define FPSCR_ENABLE 0xF8
 u32 __OSFpscrEnableBits = FPSCR_ENABLE;
 

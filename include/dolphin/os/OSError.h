@@ -36,7 +36,7 @@ typedef u8 __OSException;
 typedef void (*OSErrorHandler)(OSError error, OSContext* context, ...);
 
 OSErrorHandler OSSetErrorHandler(OSError error, OSErrorHandler handler);
-extern OSErrorHandler __OSErrorTable[16];
+extern OSErrorHandler __OSErrorTable[17];
 
 #define __OS_EXCEPTION_SYSTEM_RESET 0
 #define __OS_EXCEPTION_MACHINE_CHECK 1

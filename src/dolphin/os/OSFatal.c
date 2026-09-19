@@ -10,6 +10,8 @@
 #include "dolphin/os/MaybeBlitErrorScreenGlyph.h"
 #include "dolphin/os/MaybeRenderErrorScreen.h"
 
+OSFatalState g_osFatalState;
+
 /* Only the EXI prototypes actually needed here - dolphin/exi/EXIBios.h's
  * own __EXIRegs redeclaration conflicts with hw_regs.h's (both already
  * included transitively project-wide; a real pre-existing header issue,
