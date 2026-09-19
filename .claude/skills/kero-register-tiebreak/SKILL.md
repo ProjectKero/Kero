@@ -295,9 +295,7 @@ the first 4 as a float) before judging a double-sized hit.
 Loop-invariant hoisting that disasm CLEARLY shows retail does can still
 make a match WORSE, not better, on a big register-pressure-heavy nested
 loop - confirming retail's disasm shape doesn't guarantee reproducing the
-hoist in C reproduces the rest of retail's register allocation. Revert fast
-if a "confirmed correct" structural change regresses the diff count rather
-than stacking further changes on a worse baseline.
+hoist in C reproduces the rest of retail's register allocation.
 
 ## Where to look for more
 

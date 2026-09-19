@@ -3,6 +3,7 @@
 #include "game/TestSweepVsFacePlaneAndPolygonAlt.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/ActorManager.h"
+#include "game/SweepQueryContext.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -56,14 +57,20 @@ static void MaybeComputeDelta(register f32 *dst, register void *a, register void
  * indexing trick as AccumulateSweepAgainstFaceRecordList.c/TestPointWithinScaledRadiusOfAabb.c) - otherwise uses it
  * directly, so callers can either pass a resolved entry or let this
  * function resolve one from a record. Builds an orientation matrix from
- * `b` via BuildNodeWorldToLocalMtx, transforms 2 points from `a->0x28` into
- * `a->0xb8` via the confirmed 4-arg TransformPoints, then stores their
- * delta (a->0xc4 - a->0xb8) into `a->0xa0` - the same "record" layout
- * AccumulateSweepAgainstFaceRecordList.c's own local buffer uses at `+0x28`/`+0x34` (posA/posB),
- * suggesting `a` here is built the same way by an as-yet-unidentified
- * caller. Real struct/field names beyond the confirmed offsets are
- * unconfirmed. Matching (verified via elfutil.py rawdiff: obj vs src
- * IDENTICAL). Fixed 2026-09-04 from a genuine 36-diff/4-byte-short
+ * `b` via BuildNodeWorldToLocalMtx, transforms `ctx->srcPoints[2]` into
+ * `ctx->transformedPoints[2]` via the confirmed 4-arg TransformPoints,
+ * then stores their delta (transformedPoints[1] - transformedPoints[0])
+ * into `ctx->delta` - the same real `SweepQueryContext` (see
+ * include/game/SweepQueryContext.h) every other consumer in this
+ * cluster shares; `a` here is built the same way by an as-yet-
+ * unidentified caller. Matching (verified via elfutil.py rawdiff: obj vs
+ * src IDENTICAL) - converting the raw offset casts to real
+ * `SweepQueryContext*` field access reproduces the exact same bytes,
+ * confirmed 2026-09-19, PROVIDED the parameter itself is retyped
+ * directly (`SweepQueryContext *ctx`) rather than kept as `void*` with a
+ * separate `u8*` alias local - the alias costs a real extra `mr`
+ * register copy retail doesn't have (see the register-tiebreak skill's
+ * own parameter-vs-local retype lever). Fixed 2026-09-04 from a genuine 36-diff/4-byte-short
  * residual (target 264 bytes, base 260) via two real source-shape
  * changes, not a register-tie-break perturbation: (1) `node`/`cur` are
  * computed from one shared `tmp = arrBase + start*0xc` temporary (`node
@@ -82,8 +89,7 @@ static void MaybeComputeDelta(register f32 *dst, register void *a, register void
  * exact assignment (arrBase=r28 was already stable across every
  * permutation tried; entry/i/cur/node were not).
  */
-s32 fn_800B3C44(void *a, void *b, void *entryIn) {
-    u8 *a1 = (u8 *) a;
+s32 fn_800B3C44(SweepQueryContext *ctx, void *b, void *entryIn) {
     u8 *b1 = (u8 *) b;
     u8 *node, *cur, *arrBase;
     s32 i;
@@ -97,9 +103,9 @@ s32 fn_800B3C44(void *a, void *b, void *entryIn) {
     }
 
     BuildNodeWorldToLocalMtx(mtx, b1);
-    TransformPoints(mtx, a1 + 0xb8, a1 + 0x28, 2);
+    TransformPoints(mtx, ctx->transformedPoints, ctx->srcPoints, 2);
 
-    MaybeComputeDelta((f32 *) (a1 + 0xa0), a1 + 0xc4, a1 + 0xb8);
+    MaybeComputeDelta((f32 *) &ctx->delta, &ctx->transformedPoints[1], &ctx->transformedPoints[0]);
 
     arrBase = entry + 0x30;
     {
@@ -112,7 +118,7 @@ s32 fn_800B3C44(void *a, void *b, void *entryIn) {
     while (i < *(u16 *) (entry + 0x24)) {
         u16 len;
 
-        if (TestSweepVsFacePlaneAndPolygonAlt(a1, cur, arrBase, node) != 0) {
+        if (TestSweepVsFacePlaneAndPolygonAlt(ctx, cur, arrBase, node) != 0) {
             return 1;
         }
 
