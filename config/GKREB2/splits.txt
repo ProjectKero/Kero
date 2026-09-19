@@ -3124,8 +3124,8 @@ musyx/runtime/seq_api.c:
 musyx/runtime/snd_synthapi.c:
 	.text       start:0x8010A054 end:0x8010A728
 
-game/Nop_8010B090.c:
-	.text       start:0x8010B090 end:0x8010B094
+musyx/runtime/stream.c:
+	.text       start:0x8010A728 end:0x8010B248
 
 musyx/runtime/synthdata.c:
 	.text       start:0x8010B248 end:0x8010CFB8

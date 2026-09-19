@@ -1,0 +1,34 @@
+"""Usage: python tools/rename_symbols.py OLD=NEW [OLD=NEW ...]
+
+Renames symbols in config/GKREB2/symbols.txt and every whole-word use in
+src/ and include/ (skipping #include lines and the imported MusyX tree
+src/musyx, include/musyx, which already uses the real names). Delete
+build/GKREB2/config.json afterwards so dtk re-splits with the new names.
+"""
+import os, re, sys
+
+ren = dict(a.split('=', 1) for a in sys.argv[1:])
+if not ren:
+    sys.exit(__doc__)
+pat = re.compile(r'\b(%s)\b' % '|'.join(map(re.escape, ren)))
+
+p = 'config/GKREB2/symbols.txt'
+s = open(p, encoding='utf-8', newline='').read()
+t = re.sub(r'^(%s) = ' % '|'.join(map(re.escape, ren)), lambda m: ren[m.group(1)] + ' = ', s, flags=re.M)
+missing = [k for k in ren if not re.search(r'^%s = ' % re.escape(k), s, re.M)]
+if missing:
+    print('not in symbols.txt:', ', '.join(missing))
+open(p, 'w', encoding='utf-8', newline='').write(t)
+
+for top in ('src', 'include'):
+    for root, _, files in os.walk(top):
+        for f in files:
+            q = os.path.join(root, f).replace(os.sep, '/')
+            if not f.endswith(('.c', '.h')) or q.startswith(('src/musyx/', 'include/musyx/')):
+                continue
+            s = open(q, encoding='latin-1', newline='').read()
+            t = '\n'.join(l if l.lstrip().startswith('#include') else pat.sub(lambda m: ren[m.group(1)], l)
+                          for l in s.split('\n'))
+            if t != s:
+                open(q, 'w', encoding='latin-1', newline='').write(t)
+                print('updated', q)

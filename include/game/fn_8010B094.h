@@ -8,6 +8,6 @@
  * its sole confirmed call site: r3 is freshly copied from voiceKill's
  * own `index` argument immediately before the `bl`, with no narrowing
  * instruction on either side. */
-void fn_8010B094(u32 index);
+void streamKill(u32 index);
 
 #endif

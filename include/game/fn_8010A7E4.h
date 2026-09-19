@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8010A7E4(void);
+void streamHandle(void);
 
 #endif

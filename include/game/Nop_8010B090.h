@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void Nop_8010B090(void);
+void streamCorrectLoops(void);
 
 #endif

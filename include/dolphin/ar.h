@@ -2,38 +2,19 @@
 #define _DOLPHIN_AR_H
 
 #include <dolphin/types.h>
+#include <dolphin/arq.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif // ifdef __cplusplus
 
 ///////////////// AR TYPES /////////////////
-typedef struct ARQRequest ARQRequest;
-
 // AR callback function type.
 typedef void (*ARCallback)(void);
-
-// ARQ callback function type.
-typedef void (*ARQCallback)(u32 ptrToRequest);
-
-struct ARQRequest {
-	ARQRequest* next;     // _00
-	u32 owner;            // _04
-	u32 type;             // _08
-	u32 priority;         // _0C
-	u32 source;           // _10
-	u32 dest;             // _14
-	u32 length;           // _18
-	ARQCallback callback; // _1C
-};
 
 ////////////////////////////////////////////
 
 /////////////// AR FUNCTIONS ///////////////
-// ARQ functions.
-void ARQInit();
-void ARQPostRequest(ARQRequest* task, u32 owner, u32 type, u32 priority, u32 source, u32 dest, u32 length, ARQCallback callback);
-
 // AR functions.
 ARCallback ARRegisterDMACallback(ARCallback callback);
 u32 ARGetDMAStatus();
@@ -70,16 +51,6 @@ u16 __ARGetInterruptStatus();
 // AR macros.
 #define ARStartDMARead(mmem, aram, len)  ARStartDMA(ARAM_DIR_ARAM_TO_MRAM, mmem, aram, len)
 #define ARStartDMAWrite(mmem, aram, len) ARStartDMA(ARAM_DIR_MRAM_TO_ARAM, mmem, aram, len)
-
-// ARQ defines.
-#define ARQ_DMA_ALIGNMENT      32
-#define ARQ_CHUNK_SIZE_DEFAULT 4096
-
-#define ARQ_TYPE_MRAM_TO_ARAM ARAM_DIR_MRAM_TO_ARAM
-#define ARQ_TYPE_ARAM_TO_MRAM ARAM_DIR_ARAM_TO_MRAM
-
-#define ARQ_PRIORITY_LOW  0
-#define ARQ_PRIORITY_HIGH 1
 
 ////////////////////////////////////////////
 

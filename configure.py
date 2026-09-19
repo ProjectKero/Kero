@@ -501,6 +501,7 @@ config.libs = [
             Object(NonMatching, "musyx/runtime/synthvoice.c"),
             Object(NonMatching, "musyx/runtime/hw_dolphin.c"),
             Object(NonMatching, "musyx/runtime/hw_memory.c"),
+            Object(NonMatching, "musyx/runtime/stream.c"),
         ],
     },
     {
@@ -1636,7 +1637,6 @@ config.libs = [
             Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/SetUseSerialIO.c", extra_cflags=TRK_CFLAGS),
             Object(Matching, "MSL/ReadWriteConsole.c", mw_version="GC/2.6"),
             Object(Matching, "MSL/CloseConsole.c", mw_version="GC/2.6"),
-            Object(Matching, "game/Nop_8010B090.c"),
             Object(Matching, "dolphin/ax/DSPCode.c"),
         ],
     },
