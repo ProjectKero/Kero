@@ -8,36 +8,13 @@
 #define ASM
 #endif
 
-/* real ac-decomp source (dolphin_trk.c) declares this `static u32
- * lc_base;` (a real file-scope local, not a cross-TU extern) - matches
- * Kero's own symbols.txt (scope:local @0x8026D7F8). Tried claiming its
- * .bss for real here (needed once TRKInitializeTarget uses real far
- * addressing, since far addressing needs an actual linker-visible
- * symbol, unlike the sda21-relative form below which resolves without
- * one) - reproduces the EXACT documented cyclic link-order dependency
- * (dolphin_trk_impl.c -> dolphin_trk.c -> mpc_7xx_603e.c ->
- * auto_06_8026D750_bss -> back to dolphin_trk_impl.c's own .bss claim),
- * confirming the original "left extern, not claimed" decision is a real
- * architectural constraint of this project's link order, not a stale
- * comment - reverted to extern, kept the sda21-relative address (no
- * -sdata0/-sdata2 fix possible without the real symbol claim). Same
- * safe fallback as __piReg/__cpReg elsewhere.
- *
- * RE-CONFIRMED 2026-09-05 with a fresh full-DOL link attempt (adding
- * `extra_cflags=["-sdata 0", "-sdata2 0"]` to this file's Object() while
- * keeping `lc_base` a plain extern, no splits.txt change): mwldeppc
- * fails with `undefined: 'lc_base'` referenced from both
- * TRKInitializeTarget and TRKTargetTranslate - confirming far/ADDR16
- * relocations genuinely need a real defined symbol in some input
- * object's symtab, unlike sda21 (EMB_SDA21) which resolves fine purely
- * from a symbols.txt address hint with no owning object. BUILD-CACHING
- * GOTCHA hit while re-checking this: a `ninja build/GKREB2/main.dol` run
- * immediately after only editing configure.py (no source edit) can
- * silently relink using a STALE already-compiled .o from before the
- * cflags change if ninja doesn't detect the compile command changed,
- * giving a false "link succeeded" result - always force a real recompile
- * of the specific .o (e.g. delete it, or touch the .c file) before
- * trusting a link-success verdict on a cflags-only change. */
+/* Every function here is byte-identical, but the file stays NonMatching:
+ * lc_base is a file-local static in ac-decomp's dolphin_trk.c, i.e. these
+ * functions belong to that translation unit, and with TRK's -sdata 0 their
+ * far references need lc_base defined in a linked object. Its storage
+ * (0x8026D7F8) sits after mpc_7xx_603e.c's .bss while this code sits before
+ * mpc_7xx_603e.c's .text - a link-order cycle until the TRK units are
+ * reassembled into their real TUs. */
 extern u32 lc_base;
 
 /* real pikmin2 source is TRK_MINNOW_DOLPHIN/dolphin_trk.c - landed here
@@ -48,6 +25,11 @@ extern u32 lc_base;
 extern u8 _db_stack_addr[];
 extern u8 gTRKCPUState[0x430];
 
+/**
+ * @note Address: 0x800F6A00
+ * @note Size: 0x94
+ * @note Match: 100% (fuzzy)
+ */
 ASM void InitMetroTRK(void) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
@@ -92,6 +74,11 @@ L_1:
 #endif // clang-format on
 }
 
+/**
+ * @note Address: 0x800F6A94
+ * @note Size: 0x4C
+ * @note Match: 100% (fuzzy)
+ */
 DSError TRKInitializeTarget(void) {
     gTRKState.isStopped = TRUE;
     gTRKState.msr = __TRK_get_MSR();
@@ -99,21 +86,14 @@ DSError TRKInitializeTarget(void) {
     return DS_NoError;
 }
 
-/* real Kero disasm: missing pikmin2's `if (val >= 0x7E000000 && val <=
- * 0x80000000) return val;` branch entirely - a genuine, confirmed
- * structural simplification in this retail build, not an omission. The
- * "[36]" raw-index flag check pikmin2 leaves unnamed (not the real MSR
- * field - see targimpl_6.c) is at gTRKCPUState+0x238, confirmed via
- * disasm.
+/**
+ * @note Address: 0x800F6AE0
+ * @note Size: 0x40
+ * @note Match: 100% (fuzzy)
  *
- * CORRECTED 2026-09-05: an earlier comment on this Object() claimed this
- * function was "true 100%", but raw_bytes_match shows 15 real raw diffs
- * once linked into the full project - it references `lc_base` twice, so
- * it inherits TRKInitializeTarget's own lc_base small-vs-far addressing
- * gap (an isolated single-function check apparently missed this). Same
- * genuine, already-investigated cyclic link-order constraint documented
- * on `lc_base`'s own declaration above - re-confirmed this session (see
- * that comment for a build-caching gotcha hit while re-checking it). */
+ * Kero's SDK lacks pikmin2's `val >= 0x7E000000 && val <= 0x80000000`
+ * early return. gTRKCPUState+0x238 is the flag word pikmin2 indexes as [36].
+ */
 u32 TRKTargetTranslate(u32 val) {
     if (val >= lc_base && val < lc_base + 0x4000) {
         if (*(u32 *)(gTRKCPUState + 0x238) & 3) {

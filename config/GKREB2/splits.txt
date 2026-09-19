@@ -2854,7 +2854,7 @@ TRK_MINNOW_DOLPHIN/Portable/nubevent.c:
 	.bss        start:0x8026B870 end:0x8026B898
 
 TRK_MINNOW_DOLPHIN/Portable/TRKRuntimeState.c:
-	.bss        start:0x8026B898 end:0x8026D254
+	.bss        start:0x8026B898 end:0x8026D250
 
 TRK_MINNOW_DOLPHIN/Portable/nubinit.c:
 	.text       start:0x800F0BD0 end:0x800F0D50
@@ -2867,7 +2867,7 @@ TRK_MINNOW_DOLPHIN/Portable/msgbuf.c:
 
 TRK_MINNOW_DOLPHIN/Portable/serpoll.c:
 	.text       start:0x800F1958 end:0x800F1D24
-	.bss        start:0x8026D254 end:0x8026D268
+	.bss        start:0x8026D250 end:0x8026D268
 
 TRK_MINNOW_DOLPHIN/Portable/usr_put.c:
 	.text       start:0x800F1D24 end:0x800F1DB0

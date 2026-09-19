@@ -3,7 +3,74 @@
 #include <TRK_MINNOW_DOLPHIN/trkenum.h>
 #include <TRK_MINNOW_DOLPHIN/nubevent.h>
 
-TRKFramingState gTRKFramingState;
+/* Retail puts gTRKInputPendingPtr at .bss+0 and gTRKFramingState at +4.
+ * MWCC emits variables referenced in this unit first (by first use), so
+ * since only gTRKFramingState is referenced here it lands first - a
+ * 4-byte swap confined to this unit. */
+static TRKFramingState gTRKFramingState;
+void *gTRKInputPendingPtr;
+
+/**
+ * @note Address: 0x800F1958
+ * @note Size: 0x8
+ * @note Match: 100% (fuzzy)
+ */
+DSError TRKTerminateSerialHandler(void) {
+    return DS_NoError;
+}
+
+/**
+ * @note Address: 0x800F1960
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ */
+DSError TRKInitializeSerialHandler(void) {
+    gTRKFramingState.msgBufID = -1;
+    gTRKFramingState.receiveState = DSRECV_Wait;
+    gTRKFramingState.isEscape = FALSE;
+    return DS_NoError;
+}
+
+/**
+ * @note Address: 0x800F1984
+ * @note Size: 0x50
+ * @note Match: 100% (fuzzy)
+ */
+void TRKProcessInput(int bufferIdx) {
+    TRKEvent event;
+
+    TRKConstructEvent(&event, NUBEVENT_Request);
+    event.msgBufID = bufferIdx;
+    gTRKFramingState.msgBufID = -1;
+    TRKPostEvent(&event);
+}
+
+/**
+ * @note Address: 0x800F19D4
+ * @note Size: 0x98
+ * @note Match: 100% (fuzzy)
+ */
+void TRKGetInput(void) {
+    TRKEvent event;
+    MessageBuffer *msg;
+    int id;
+    u8 byte;
+
+    id = TRKTestForPacket();
+    if (id != -1) {
+        msg = TRKGetBuffer(id);
+        TRKSetBufferPosition(msg, 0);
+        TRKReadBuffer1_ui8(msg, &byte);
+        if (byte < 0x80) {
+            TRKConstructEvent(&event, NUBEVENT_Request);
+            event.msgBufID = id;
+            gTRKFramingState.msgBufID = -1;
+            TRKPostEvent(&event);
+            return;
+        }
+        TRKReleaseBuffer(id);
+    }
+}
 
 /* real ac-decomp source (serpoll.c) declares this as a separate `static
  * inline` helper (serpoll_inline_00) that gets folded into its sole
@@ -116,47 +183,4 @@ s32 TRKTestForPacket(void) {
         uartErr = TRKReadUARTPoll((u8 *)&byte);
     }
     return -1;
-}
-
-DSError TRKTerminateSerialHandler(void) {
-    return DS_NoError;
-}
-
-DSError TRKInitializeSerialHandler(void) {
-    gTRKFramingState.msgBufID = -1;
-    gTRKFramingState.receiveState = DSRECV_Wait;
-    gTRKFramingState.isEscape = FALSE;
-    return DS_NoError;
-}
-
-void TRKProcessInput(int bufferIdx) {
-    TRKEvent event;
-
-    TRKConstructEvent(&event, NUBEVENT_Request);
-    event.msgBufID = bufferIdx;
-    gTRKFramingState.msgBufID = -1;
-    TRKPostEvent(&event);
-}
-
-
-void TRKGetInput(void) {
-    TRKEvent event;
-    MessageBuffer *msg;
-    int id;
-    u8 byte;
-
-    id = TRKTestForPacket();
-    if (id != -1) {
-        msg = TRKGetBuffer(id);
-        TRKSetBufferPosition(msg, 0);
-        TRKReadBuffer1_ui8(msg, &byte);
-        if (byte < 0x80) {
-            TRKConstructEvent(&event, NUBEVENT_Request);
-            event.msgBufID = id;
-            gTRKFramingState.msgBufID = -1;
-            TRKPostEvent(&event);
-            return;
-        }
-        TRKReleaseBuffer(id);
-    }
 }
