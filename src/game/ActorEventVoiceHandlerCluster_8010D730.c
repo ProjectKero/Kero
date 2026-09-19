@@ -179,9 +179,9 @@ void fn_8010D92C(void *arg0, void *arg1) {
 
     rate = (u32) M2C_FIELD(arg1, u32 *, 4) >> 0x10U;
     if (((u32) M2C_FIELD(arg1, u32 *, 4) >> 8U) & 1) {
-        fn_8011D2CC(&rate);
+        sndConvertMs(&rate);
     } else {
-        fn_8011D2DC((u32 *) &rate, (s32) arg0);
+        sndConvertTicks((u32 *) &rate, (s32) arg0);
     }
 
     if (rate != 0) {
@@ -439,7 +439,7 @@ void fn_8010E248(void *arg0, void *arg1) {
     s32 amt;
 
     M2C_FIELD(arg0, u32 *, 0x188) = rate;
-    fn_8011D2CC((s32 *) ((u8 *) arg0 + 0x188));
+    sndConvertMs((s32 *) ((u8 *) arg0 + 0x188));
     M2C_FIELD(arg0, s32 *, 0x170) = (M2C_FIELD(arg1, u32 *, 0) << 8) & 0xFF0000;
     amt = (s8) M2C_FIELD(arg1, s32 *, 4) << 0x10;
     M2C_FIELD(arg0, s32 *, 0x180) = M2C_FIELD(arg0, s32 *, 0x170) + amt;
@@ -461,7 +461,7 @@ void fn_8010E2E4(void *arg0, void *arg1) {
     s32 amt;
 
     M2C_FIELD(arg0, u32 *, 0x18C) = rate;
-    fn_8011D2CC((s32 *) ((u8 *) arg0 + 0x18C));
+    sndConvertMs((s32 *) ((u8 *) arg0 + 0x18C));
     M2C_FIELD(arg0, s32 *, 0x174) = (M2C_FIELD(arg1, u32 *, 0) << 8) & 0xFF0000;
     amt = (s8) M2C_FIELD(arg1, s32 *, 4) << 0x10;
     M2C_FIELD(arg0, s32 *, 0x184) = M2C_FIELD(arg0, s32 *, 0x174) + amt;
@@ -529,11 +529,11 @@ void fn_8010E4B4(void *arg0, void *arg1) {
     u16 soundId;
 
     if (((u32) M2C_FIELD(arg1, u32 *, 4) >> 8U) & 1) {
-        fn_8011D2CC(&rate);
+        sndConvertMs(&rate);
     } else {
-        fn_8011D2DC((u32 *) &rate, (s32) arg0);
+        sndConvertTicks((u32 *) &rate, (s32) arg0);
     }
-    steps = fn_8011D324(rate);
+    steps = sndConvert2Ms(rate);
     if (steps == 0) {
         steps = 1;
     }
@@ -578,11 +578,11 @@ void fn_8010E5E4(void *arg0, void *arg1) {
     u16 soundId;
 
     if (((u32) M2C_FIELD(arg1, u32 *, 4) >> 8U) & 1) {
-        fn_8011D2CC(&rate);
+        sndConvertMs(&rate);
     } else {
-        fn_8011D2DC((u32 *) &rate, (s32) arg0);
+        sndConvertTicks((u32 *) &rate, (s32) arg0);
     }
-    steps = fn_8011D324(rate);
+    steps = sndConvert2Ms(rate);
     if (steps == 0) {
         steps = 1;
     }
@@ -649,12 +649,12 @@ void fn_8010E720(void *arg0, void *arg1) {
     }
 
     if ((u8) e1 != 0) {
-        amt = (SoundRandom() % 201) - 0x64;
+        amt = (sndRand() % 201) - 0x64;
     } else {
         amt = (u8) ((u32) M2C_FIELD(arg1, u32 *, 0) >> 0x10U);
     }
 
-    result = SoundRandom();
+    result = sndRand();
     span = (hi - lo) + 1;
     {
         u32 e0new = ((amt << 0x10) & 0xFF0000) | 0x19 | ((lo + (result % span)) << 8);

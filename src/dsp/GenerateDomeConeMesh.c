@@ -41,7 +41,7 @@ extern f32 lbl_8029FEDC;
  * 3 args (f32 *outSin, f32 *outCos, f32 angle) - m2c over-guessed 1-2
  * extra arguments at every call site here from incidental register
  * liveness, same class of bug already fixed in dsp/fn_80107990.c's
- * TableSin calls and dsp/GenerateDomeConeMesh.c's own siblings. The `mtspr
+ * sndSin calls and dsp/GenerateDomeConeMesh.c's own siblings. The `mtspr
  * GQR6` setup (undecoded by m2c - a real decode gap, not logic) selects
  * a paired-single quantization format that this function's own body
  * never uses for a load/store (SinCosPoly's own callees may use it

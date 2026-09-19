@@ -3,10 +3,10 @@
 
 #include <dolphin/types.h>
 
-void fn_8011D2CC(s32 *arg0);
+void sndConvertMs(s32 *arg0);
 
-void fn_8011D2DC(u32 *arg0, s32 arg1);
+void sndConvertTicks(u32 *arg0, s32 arg1);
 
-u32 fn_8011D324(u32 arg0);
+u32 sndConvert2Ms(u32 arg0);
 
 #endif

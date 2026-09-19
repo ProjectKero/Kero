@@ -2,17 +2,17 @@
 #include "game/BinarySearch.h"
 
 
-extern u8 lbl_8028AE78[0xC]; /* real shape unconfirmed - used here as a scratch BinarySearch key record */
-extern u8 lbl_80281058[0xC00]; /* real shape unconfirmed - BinarySearch table, 0xC-byte stride, matches CompareU16Field4C's own comment */
-extern u16 lbl_8029C634; /* real role unconfirmed - BinarySearch element count */
-extern void *lbl_8029C5F8; /* real role unconfirmed - caches the most recent BinarySearch result */
+extern u8 lbl_8028AE78[0xC]; /* real shape unconfirmed - used here as a scratch sndBSearch key record */
+extern u8 lbl_80281058[0xC00]; /* real shape unconfirmed - sndBSearch table, 0xC-byte stride, matches CompareU16Field4C's own comment */
+extern u16 lbl_8029C634; /* real role unconfirmed - sndBSearch element count */
+extern void *lbl_8029C5F8; /* real role unconfirmed - caches the most recent sndBSearch result */
 
 /**
  * @note Address: 0x8010CD9C
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * A `BinarySearch` (game/BinarySearch.c) comparator callback: compares
+ * A `sndBSearch` (game/sndBSearch.c) comparator callback: compares
  * the u16 field at offset +0x4 of both elements. Confirmed real caller:
  * fn_8010CDAC below (immediately follows this function in retail, now
  * fused into this same file). See game/CompareU16Field4A.c's own
@@ -30,7 +30,7 @@ s32 CompareU16Field4C(u16 *a, u16 *b) {
  * Confirmed real caller of game/CompareU16Field4C.c's own comparator (that
  * file's own comment already flags this exact address as its confirmed
  * caller). Sets the scratch key record's own +0x4 u16 field to `key`, runs
- * BinarySearch against lbl_80281058 (lbl_8029C634 elements, stride 0xC),
+ * sndBSearch against lbl_80281058 (lbl_8029C634 elements, stride 0xC),
  * caches the result into lbl_8029C5F8, and - if found - writes the found
  * entry's own +0x6 u16 field into `*outField` and returns the found entry's
  * own +0x0 field re-read as a pointer (via the freshly-updated lbl_8029C5F8
@@ -42,7 +42,7 @@ void *fn_8010CDAC(s16 key, u16 *outField) {
     void *result;
 
     *(s16 *) (lbl_8028AE78 + 4) = key;
-    result = BinarySearch(lbl_8028AE78, lbl_80281058, lbl_8029C634, 0xC, (s32 (*)(void *, void *)) CompareU16Field4C);
+    result = sndBSearch(lbl_8028AE78, lbl_80281058, lbl_8029C634, 0xC, (s32 (*)(void *, void *)) CompareU16Field4C);
     lbl_8029C5F8 = result;
     if (result != NULL) {
         *outField = *(u16 *) ((u8 *) result + 6);
@@ -56,7 +56,7 @@ void *fn_8010CDAC(s16 key, u16 *outField) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * A `BinarySearch` (game/BinarySearch.c) comparator callback: compares
+ * A `sndBSearch` (game/sndBSearch.c) comparator callback: compares
  * the u16 field at offset +0x0 of both elements. Confirmed real caller:
  * fn_8010CE38 (still undecompiled, immediately follows this function in
  * retail). See game/CompareU16Field4A.c's own comment for the full

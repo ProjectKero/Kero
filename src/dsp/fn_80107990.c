@@ -52,11 +52,11 @@ extern s64 lbl_8029C5E8; /* real 64-bit OSTime-shaped "current time" global - dt
  *    for every rate computation below - this is the same subfc/subfe 64-bit
  *    subtraction idiom used for other OSTime deltas in this project.
  *  - advances 2 independent modulation-phase accumulators (+0x1BC/+0x1C0
- *    pairs, 0xC bytes apart) through TableSin, latching a "changed" flag
+ *    pairs, 0xC bytes apart) through sndSin, latching a "changed" flag
  *    into a 2-byte side table at +0x1D4 when a LFO's quantized output
  *    changes, which ORs 0x1FFF into the record's own +0x214 dirty-flags
  *    word.
- *  - conditionally advances a 2nd single TableSin-driven LFO (+0x148/+0x144
+ *  - conditionally advances a 2nd single sndSin-driven LFO (+0x148/+0x144
  *    into +0x14C) gated by flags word +0x118 bit 0x2000.
  *  - decays 2 independent pitch/pan "glide" ramps (+0x1B0/+0x1A0 and
  *    +0x1B4/+0x1A4, both driven by +0x1A8/+0x1AC rate-shift fields) toward
@@ -86,9 +86,9 @@ extern s64 lbl_8029C5E8; /* real 64-bit OSTime-shaped "current time" global - dt
  * fn_8011BCEC's call always passes 3 registers (r3=0x41, r4=the just-loaded
  * +0x121 byte still live from the preceding gate check, r5=+0x122) -
  * confirmed via ground-truth disasm (no intervening write to r4), not an
- * m2c-guessed 2-argument call. TableSin's own 2 real callers here (m2c
+ * m2c-guessed 2-argument call. sndSin's own 2 real callers here (m2c
  * initially over-guessed 3 args from incidental register liveness) use
- * its confirmed real 1-argument signature (game/TableSin.c). Needed
+ * its confirmed real 1-argument signature (game/sndSin.c). Needed
  * `-use_lmw_stmw off` (retail's real prologue calls `_savegpr_27`/
  * `_restgpr_27`, not this project's cflags_base default inline stmw/lmw) -
  * same override already documented on dsp/BuildDspCommandBuffer.c/
@@ -137,7 +137,7 @@ void fn_80107990(s32 arg0) {
                 M2C_FIELD(p, u32 *, 0x1BC) += elapsed;
                 accum = M2C_FIELD(p, u32 *, 0x1BC);
                 M2C_FIELD(p, s16 *, 0x1C4) =
-                    TableSin((s32) (((accum % rate) * 0x10) / (rate >> 8)));
+                    sndSin((s32) (((accum % rate) * 0x10) / (rate >> 8)));
                 val = M2C_FIELD(p, s16 *, 0x1C4);
                 if (val != M2C_FIELD(p, s16 *, 0x1C6)) {
                     M2C_FIELD(p, s16 *, 0x1C6) = val;
@@ -153,7 +153,7 @@ void fn_80107990(s32 arg0) {
             u32 rate2 = M2C_FIELD(obj, u32 *, 0x144);
 
             M2C_FIELD(obj, s32 *, 0x148) += elapsed;
-            M2C_FIELD(obj, s32 *, 0x14C) = (s16) TableSin(
+            M2C_FIELD(obj, s32 *, 0x14C) = (s16) sndSin(
                 (s32) (((M2C_FIELD(obj, u32 *, 0x148) % rate2) * 0x10) / (rate2 >> 8)));
         }
 

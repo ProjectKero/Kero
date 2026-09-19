@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s16 TableSin(s32 arg0);
+s16 sndSin(s32 arg0);
 
 #endif

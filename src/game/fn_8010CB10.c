@@ -11,8 +11,8 @@ typedef struct {
 
 extern CategoryEntry lbl_80286658[0x200]; /* real shape unconfirmed - category table, 4-byte stride: {count, selector} per game/PersistentGameState.c's own array declaration (0x800/4) */
 extern u8 lbl_80286E58[0x4000]; /* real shape unconfirmed - concatenated per-category sub-tables, 8-byte stride, selected via lbl_80286658's own +2 selector field */
-extern s32 lbl_8029C61C; /* real role unconfirmed - caches the most recent BinarySearch result */
-extern u8 lbl_8029C620[8]; /* real role unconfirmed - scratch BinarySearch key record, same 8-byte stride as lbl_80286E58's own sub-table entries */
+extern s32 lbl_8029C61C; /* real role unconfirmed - caches the most recent sndBSearch result */
+extern u8 lbl_8029C620[8]; /* real role unconfirmed - scratch sndBSearch key record, same 8-byte stride as lbl_80286E58's own sub-table entries */
 extern s32 lbl_8029C628; /* real role unconfirmed - caches the category index */
 extern s32 lbl_8029C62C; /* real role unconfirmed - caches the category's own selector field */
 
@@ -27,7 +27,7 @@ extern s32 lbl_8029C62C; /* real role unconfirmed - caches the category's own se
  * caller). A 2-level lookup: `key`'s own bits 6-15 select a category
  * entry from `lbl_80286658` (4-byte stride: +0 count, +2 selector);
  * if that category's count is nonzero, sets the scratch key record's
- * own +0x4 field to `key`, then runs BinarySearch against the
+ * own +0x4 field to `key`, then runs sndBSearch against the
  * category's own sub-table (`lbl_80286E58 + selector*8`, `count`
  * entries, stride 8), caching the category index/selector/result into
  * lbl_8029C628/lbl_8029C62C/lbl_8029C61C. Returns the found entry's own
@@ -66,7 +66,7 @@ s32 fn_8010CB10(u16 key) {
 
         *(u16 *) (lbl_8029C620 + 4) = key;
         lbl_8029C62C = selector;
-        result = BinarySearch(lbl_8029C620, lbl_80286E58 + selector * 8, count, 8, (s32 (*)(void *, void *)) CompareU16Field4A);
+        result = sndBSearch(lbl_8029C620, lbl_80286E58 + selector * 8, count, 8, (s32 (*)(void *, void *)) CompareU16Field4A);
         lbl_8029C61C = (s32) result;
         if (result != NULL) {
             return *result;

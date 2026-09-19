@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-u16 SoundRandom(void);
+u16 sndRand(void);
 
 #endif

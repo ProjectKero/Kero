@@ -3367,20 +3367,13 @@ game/RemapExtendedCharCode.c:
 	.text       start:0x8011CE30 end:0x8011CEA0
 	.data       start:0x8025C170 end:0x8025C194
 
+musyx/runtime/snd_service.c:
+	.text       start:0x8011D180 end:0x8011D32C
+	.data       start:0x8025C1E0 end:0x8025C9E0
+	.sdata      start:0x8029BF68 end:0x8029BF70
+
 dolphin/ax/DSPCode.c:
 	.data       start:0x8025C9E0 end:0x8025E3C0
-
-game/SoundRandom.c:
-	.text       start:0x8011D180 end:0x8011D19C
-
-game/TableSin.c:
-	.text       start:0x8011D19C end:0x8011D228
-
-game/BinarySearch.c:
-	.text       start:0x8011D228 end:0x8011D2CC
-
-game/sweep/sweep_8011D2CC.c:
-	.text       start:0x8011D2CC end:0x8011D32C
 
 game/DebugMarker.c:
 	.text       start:0x8011D32C end:0x8011D538

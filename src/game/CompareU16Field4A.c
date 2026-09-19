@@ -6,11 +6,11 @@
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * A `BinarySearch` (game/BinarySearch.c) comparator callback: compares
+ * A `sndBSearch` (game/sndBSearch.c) comparator callback: compares
  * the u16 field at offset +0x4 of both elements. Confirmed real caller:
  * fn_8010CB10 (still undecompiled, immediately follows this function in
  * retail) loads a specific table base + this comparator and calls
- * BinarySearch with them. Table/field real meaning not confirmed.
+ * sndBSearch with them. Table/field real meaning not confirmed.
  * Sibling comparators at the same field offset: CompareU16Field4B (was
  * fn_8010CCD4, game/CompareU16Field4B.c, also used by a 2nd wrapper
  * fn_8010CD40 - i.e. shared across 2 different search sites) and

@@ -12,7 +12,7 @@ extern u8 lbl_8027D970[0x240]; /* real backing storage: game/PersistentGameState
  * row = `ctx`'s own `+0x122` byte (clamped to a default of 8 if it
  * reads 0xFF), column = `ctx`'s own `+0x123` byte (unclamped).
  */
-u32 fn_80106BCC(s32 ctx) {
+u32 synthGetTicksPerSecond(s32 ctx) {
     u8 *base = (u8 *) ctx;
     u32 rawId = base[0x122];
     u32 id = (rawId == 0xFF) ? 8 : rawId;

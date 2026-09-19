@@ -91,7 +91,7 @@ extern u32 lbl_8029C5D0;
  * division in C compiles to the wrong instruction even though the result
  * is numerically identical. `rate` is masked to its low 16 bits and, if
  * nonzero, left-shifted 8 more via the
- * real fn_8011D2CC helper (`rate16 = (rate & 0xFFFF); if (rate16) rate16
+ * real sndConvertMs helper (`rate16 = (rate & 0xFFFF); if (rate16) rate16
  * <<= 8;`) before use - a nonzero rate16 starts a gradual fade (leaves the
  * slot's own `current` value alone, sets `target`/`start`/`konst`/`step`
  * for some other per-frame updater to consume); rate16==0 instead snaps
@@ -176,7 +176,7 @@ void MaybeStartVoiceFade(s32 level, s32 rate, s32 channel, s32 mode,
     u8 type;
 
     if (rate16 != 0) {
-        fn_8011D2CC(&rate16);
+        sndConvertMs(&rate16);
     }
 
     switch (chan) {

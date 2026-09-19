@@ -40,8 +40,8 @@
  *    ctx+0x214 (the same "this effect's result is now valid" bitfield
  *    PercentEffectHandlerCluster_8010E8BC.c's own handlers use).
  *
- * fn_8010F8E8 sets up a pitch-rate field (ctx+0x134, same fn_8011D2CC/
- * fn_8011D2DC pack/convert pair as game/ActorEventVoiceHandlerCluster_
+ * fn_8010F8E8 sets up a pitch-rate field (ctx+0x134, same sndConvertMs/
+ * sndConvertTicks pack/convert pair as game/ActorEventVoiceHandlerCluster_
  * 8010D730.c) and a byte at ctx+0x131, then dispatches on event[0]'s
  * "kind" byte (0-2, else no-op): kind 0 clears a "played" bit
  * (ctx+0x118 & ~0x400) after an optional fn_8011B4D0(0x41, bank, note, 0)
@@ -161,9 +161,9 @@ void fn_8010F8E8(void *arg0, void *arg1) {
 
     rate = (u32) M2C_FIELD(arg1, u32 *, 4) >> 0x10U;
     if (((u32) M2C_FIELD(arg1, u32 *, 4) >> 8U) & 1) {
-        fn_8011D2CC((s32 *) &rate);
+        sndConvertMs((s32 *) &rate);
     } else {
-        fn_8011D2DC(&rate, (s32) arg0);
+        sndConvertTicks(&rate, (s32) arg0);
     }
     M2C_FIELD(arg0, u32 *, 0x134) = rate;
 

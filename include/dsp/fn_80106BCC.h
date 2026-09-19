@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-u32 fn_80106BCC(s32 ctx);
+u32 synthGetTicksPerSecond(s32 ctx);
 
 #endif

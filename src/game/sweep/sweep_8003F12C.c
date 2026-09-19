@@ -11,7 +11,7 @@
  * 0x8003F100-0x8003F108: this function's address (r6), an array base
  * `arg28+0x98` (r3), and a count/size of 0x14 (r5) are all passed to
  * `bl qsort` - a generic array-sort helper taking a comparator,
- * NOT the already-landed game/BinarySearch.c (a different function at
+ * NOT the already-landed game/sndBSearch.c (a different function at
  * 0x8011D228). fn_800FBF40 is the real MSL runtime qsort() (a heapsort,
  * see src/MSL/qsort.c - true 100%), confirming this function's exact
  * signature: `s32(*)(s32,s32)` taking two raw element addresses. Same

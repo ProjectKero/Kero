@@ -475,7 +475,7 @@ void fn_801101C0(void *ctx) {
             InvokeListEntryKind2(ctx);
             break;
         case 0x13:
-            if (SoundRandom() >= (u8) ((u32) M2C_FIELD(lbl_8029C640, u32 *, 0) >> 8U)) {
+            if (sndRand() >= (u8) ((u32) M2C_FIELD(lbl_8029C640, u32 *, 0) >> 8U)) {
                 s32 result = fn_8010CB10((u16) ((u32) M2C_FIELD(lbl_8029C640, u32 *, 0) >> 0x10U));
                 if (result != 0) {
                     M2C_FIELD(ctx, u32 *, 0x34) = (u32) result;
@@ -812,11 +812,11 @@ void fn_801101C0(void *ctx) {
              * when +0x1C0 was already nonzero). */
             s32 rate = (s32) (e0 >> 0x10U);
             void *rec;
-            fn_8011D2CC(&rate);
+            sndConvertMs(&rate);
             rec = (u8 *) ctx + ((u8) (e0 >> 8U) * 0xC);
             if (M2C_FIELD(rec, u32 *, 0x1C0) != 0) {
                 s32 prevRate = (s32) (u32) (u16) M2C_FIELD(lbl_8029C640, u32 *, 4);
-                fn_8011D2CC(&prevRate);
+                sndConvertMs(&prevRate);
                 M2C_FIELD(rec, u32 *, 0x1BC) = (u32) prevRate;
             }
             M2C_FIELD(rec, u32 *, 0x1C0) = (u32) rate;
