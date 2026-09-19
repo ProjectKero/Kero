@@ -64,6 +64,8 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 
+#pragma force_active on
+
 /* Real repeating record shape, evidenced two independent ways (not a guess
    from raw bytes alone): (1) EVERY one of the 110 raw byte blobs converted
    below decomposed, with zero exceptions, into a whole number of identical

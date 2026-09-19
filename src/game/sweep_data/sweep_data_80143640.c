@@ -290,6 +290,8 @@
 #include "game/GashaponStateRodata.h"
 #include "game/VsSetupStateRodata.h"
 
+#pragma force_active on
+
 
 char kRibbitKingSaveMagic2[11] = /* a 3rd copy of the same "RibbitKing" literal-pool string as
                                    * game/sweep_data/sweep_data_80143640.c's own kRibbitKingSaveMagic

@@ -49,6 +49,9 @@
 
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
+#include "game/sweep_data/SweepRecords.h"
+
+#pragma force_active on
 
 extern u8 lbl_8022B024[];
 extern u8 lbl_8022B050[];
@@ -117,15 +120,6 @@ extern u8 lbl_8022B1B0[];
      just carried out of band because the wrapper's own last `entries[]`
      slot is already spent on the self-reference. */
 
-typedef struct {
-    f32 valueA;
-    f32 valueB;
-    f32 valueC;      /* 0.0f except in 4 confirmed records - see above */
-    u8 reserved0[12];
-    u32 key;
-    u32 flags;
-    u8 reserved1[12];
-} SweepPairKeyEntry;
 
 typedef struct {
     u16 groupSize;   /* 4 for a tier's main run, 1 for its trailing singleton */

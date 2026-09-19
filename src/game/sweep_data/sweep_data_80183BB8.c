@@ -94,6 +94,8 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 
+#pragma force_active on
+
 typedef struct {
     f32 valueA;
     f32 valueB;

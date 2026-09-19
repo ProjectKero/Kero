@@ -31,6 +31,8 @@
 #include "game/MaybeRunHubTransitionLoadSequence.h"
 #include "game/MaybeUpdateLoadingScreenState.h"
 
+#pragma force_active on
+
 /* Real 60-entry TexturedRect atlas (see game/DrawBootSplashBackground.c's
  * own comment: "Real size 0x3CC - much bigger than one TexturedRect (16
  * bytes)... this is only the first entry of a larger table") - CONFIRMED

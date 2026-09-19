@@ -42,53 +42,53 @@
  * g_ambientSoundChannelState is declared here with its real confirmed type
  * (AmbientSoundChannelState[8], see include/game/AmbientSoundChannelState.h
  * for the full derivation) rather than a raw u8[0x40] - this is a real
- * array of 8 per-hardware-channel entries, not a single struct. */
+ * array of 8 per-hardware-channel entries, not a single struct.
+ *
+ * Definitions are listed in REVERSE address order: MWCC emits .bss in
+ * reverse declaration order, so g_osFatalState (declared first) lands
+ * last and g_fadeState (declared last) lands at 0x802624E0. */
 
-FadeState g_fadeState; /* was u8 g_fadeState[0x40] - see include/game/FadeState.h. MUST stay
-                         * declared immediately before g_screenFadeOverlay: real .bss layout has
-                         * g_fadeState's own 0x40-byte span ending exactly where g_screenFadeOverlay
-                         * begins (see FadeState.h's own comment / game/HubTransitionUpdate.c). */
-ScreenFadeOverlay g_screenFadeOverlay;
-u8 lbl_802625C0[0xC];
-LevelTransitionParams g_levelTransitionParams; /* was u8 g_levelTransitionParams[0xAC] - see include/game/LevelTransitionParams.h */
-u8 lbl_80262678[0x40];
-FontAtlasContext g_fontAtlas1; /* was lbl_802626B8[0x30] - real type include/game/Message.h, see game/Message.c's own comment */
-FontAtlasContext g_fontAtlas0; /* was lbl_802626E8[0x30] */
-ResolvedCourseHandle g_resolvedCourseHandle; /* was u8 lbl_80262718[0x3C0] - see include/game/ResolvedCourseHandle.h */
-s32 g_renderSlotHandleTable[640]; /* was u8 g_renderSlotHandleTable[0xA00] - real element type is s32 (a render-slot/actor handle), confirmed via every caller's own independently-declared `extern s32 g_renderSlotHandleTable[]`/`[640]` (15+ files, several with an explicit "640-entry render-slot-handle array" comment) and the real ×4-scaled indexing confirmed via disasm at game/ActorEventHandlerCluster_8002E934.c's own call sites (`slwi r0,r0,2` before the array access) - a u8 declaration here was never actually consistent with any real caller. Same total byte size (640*4 == 0xA00), zero layout change. */
-u8 lbl_802634D8[0x28];
-u8 lbl_80263500[0x300];
-u8 lbl_80263800[0x1C0];
-MotionTrailBuffer g_motionTrailBuffer; /* was u8 lbl_802639C0[0x130] - see include/game/MotionTrailBuffer.h */
-u8 lbl_80263AF0[0x38];
-TimedEventLog3C lbl_80263B28; /* was u8 lbl_80263B28[0x3C] - see include/game/TimedEventLog3C.h. Real name/purpose unconfirmed; reset via game/fn_8005ADB8.c, appended to via game/fn_8005ADF4.c (the mirror of g_timedEventLog's own game/fn_80060EC8.c forwarder). */
-u8 lbl_80263B64[0xD4];
-TimedEventLog3C g_timedEventLog; /* was u8 g_timedEventLog[0x3C] - see include/game/TimedEventLog3C.h */
-u8 lbl_80263C74[0xDC];
-u8 lbl_80263D50[0x40];
-ConfigState lbl_80263D90; /* was u8 lbl_80263D90[0x18] - see include/game/ConfigState.h */
-u8 lbl_80263DA8[0x10];
-f32 lbl_80263DB8[4];  /* real type per symbols.txt's own data:float detection - see game/StoreIndexedRingEntryAndField.c's own top comment */
-u8 lbl_80263DC8[0x24];
-u8 lbl_80263DEC[0x2C];
-u8 lbl_80263E18[0x88];
-u8 lbl_80263EA0[0x28];
-u8 lbl_80263EC8[0x48];
-u8 lbl_80263F10[0x238];
-u8 lbl_80264148[0x78];
-u8 lbl_802641C0[0x18];
-u8 lbl_802641D8[0xA8];
-u8 g_saveDataBuffer[0x418];
-u32 g_maybeDvdDriverState[0x10CA];
-CardWorkerState g_cardWorkerState; /* was lbl_802689C0[0x68] - real type include/game/CardWorkerState.h, see game/CardWorkerThread.c's own comment */
-OSThread g_cardWorkerThread; /* was lbl_80268A28[0x318] - real OSThread struct (sizeof matches exactly), the background card-job worker started by MaybeStartCardWorkerThread */
-Vec lbl_80268D40[0x100]; /* real type confirmed via game/BlendVertexSkinningWeights.c - a skinned-vertex scratch output buffer (256 * sizeof(Vec) == 0xC00), not an opaque byte blob or "lookup table" */
-u8 lbl_80269940[0x10];
-AmbientSoundChannelState g_ambientSoundChannelState[8];
-MusicStreamState g_musicStreamState; /* was u8 g_musicStreamState[0x70] - see include/game/MusicStreamState.h */
-SoundBankState g_songBankState; /* was u8 g_songBankState[0x480] - see include/game/SoundBankState.h */
-DVDDriveInfo DriveInfo;
-DVDCommandBlock DriveBlock;
-u8 __OSErrorTable[0x44];
-static u8 gap_06_80269F14_bss[0x4];
 OSFatalState g_osFatalState; /* real type: dolphin/os/OSFatal.h */
+u8 __OSErrorTable[0x44];
+DVDCommandBlock DriveBlock;
+DVDDriveInfo DriveInfo;
+SoundBankState g_songBankState; /* was u8 g_songBankState[0x480] - see include/game/SoundBankState.h */
+MusicStreamState g_musicStreamState; /* was u8 g_musicStreamState[0x70] - see include/game/MusicStreamState.h */
+AmbientSoundChannelState g_ambientSoundChannelState[8];
+u8 lbl_80269940[0x10];
+Vec lbl_80268D40[0x100]; /* real type confirmed via game/BlendVertexSkinningWeights.c - a skinned-vertex scratch output buffer (256 * sizeof(Vec) == 0xC00), not an opaque byte blob or "lookup table" */
+OSThread g_cardWorkerThread; /* was lbl_80268A28[0x318] - real OSThread struct (sizeof matches exactly), the background card-job worker started by MaybeStartCardWorkerThread */
+CardWorkerState g_cardWorkerState; /* was lbl_802689C0[0x68] - real type include/game/CardWorkerState.h, see game/CardWorkerThread.c's own comment */
+u32 g_maybeDvdDriverState[0x10CA];
+u8 g_saveDataBuffer[0x418];
+u8 lbl_802641D8[0xA8];
+u8 lbl_802641C0[0x18];
+u8 lbl_80264148[0x78];
+u8 lbl_80263F10[0x238];
+u8 lbl_80263EC8[0x48];
+u8 lbl_80263EA0[0x28];
+u8 lbl_80263E18[0x88];
+u8 lbl_80263DEC[0x2C];
+u8 lbl_80263DC8[0x24];
+f32 lbl_80263DB8[4];  /* real type per symbols.txt's own data:float detection - see game/StoreIndexedRingEntryAndField.c's own top comment */
+u8 lbl_80263DA8[0x10];
+ConfigState lbl_80263D90; /* was u8 lbl_80263D90[0x18] - see include/game/ConfigState.h */
+u8 lbl_80263D50[0x40];
+u8 lbl_80263C74[0xDC];
+TimedEventLog3C g_timedEventLog; /* was u8 g_timedEventLog[0x3C] - see include/game/TimedEventLog3C.h */
+u8 lbl_80263B64[0xD4];
+TimedEventLog3C lbl_80263B28; /* was u8 lbl_80263B28[0x3C] - see include/game/TimedEventLog3C.h. Real name/purpose unconfirmed; reset via game/fn_8005ADB8.c, appended to via game/fn_8005ADF4.c (the mirror of g_timedEventLog's own game/fn_80060EC8.c forwarder). */
+u8 lbl_80263AF0[0x38];
+MotionTrailBuffer g_motionTrailBuffer; /* was u8 lbl_802639C0[0x130] - see include/game/MotionTrailBuffer.h */
+u8 lbl_80263800[0x1C0];
+u8 lbl_80263500[0x300];
+u8 lbl_802634D8[0x28];
+s32 g_renderSlotHandleTable[640]; /* was u8 g_renderSlotHandleTable[0xA00] - real element type is s32 (a render-slot/actor handle), confirmed via every caller's own independently-declared `extern s32 g_renderSlotHandleTable[]`/`[640]` (15+ files, several with an explicit "640-entry render-slot-handle array" comment) and the real ×4-scaled indexing confirmed via disasm at game/ActorEventHandlerCluster_8002E934.c's own call sites (`slwi r0,r0,2` before the array access) - a u8 declaration here was never actually consistent with any real caller. Same total byte size (640*4 == 0xA00), zero layout change. */
+ResolvedCourseHandle g_resolvedCourseHandle; /* was u8 lbl_80262718[0x3C0] - see include/game/ResolvedCourseHandle.h */
+FontAtlasContext g_fontAtlas0; /* was lbl_802626E8[0x30] */
+FontAtlasContext g_fontAtlas1; /* was lbl_802626B8[0x30] - real type include/game/Message.h, see game/Message.c's own comment */
+u8 lbl_80262678[0x40];
+LevelTransitionParams g_levelTransitionParams; /* was u8 g_levelTransitionParams[0xAC] - see include/game/LevelTransitionParams.h */
+u8 lbl_802625C0[0xC];
+ScreenFadeOverlay g_screenFadeOverlay;
+FadeState g_fadeState; /* was u8 g_fadeState[0x40] - see include/game/FadeState.h */

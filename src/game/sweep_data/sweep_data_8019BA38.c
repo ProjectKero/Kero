@@ -50,6 +50,8 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 
+#pragma force_active on
+
 extern u8 lbl_8019A6CC[];
 extern u8 lbl_8019A858[];
 extern u8 lbl_8019A98C[];

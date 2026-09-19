@@ -62,6 +62,8 @@
 #include "game/sweep_data/UpdateSaveScreenActorState.h"
 #include "game/UpdateChampionResultsBannerSequencer.h"
 
+#pragma force_active on
+
 extern void fn_8009ED88(void);
 extern void fn_8009E2E8(void);
 extern void fn_8009E03C(void);

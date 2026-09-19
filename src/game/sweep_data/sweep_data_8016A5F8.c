@@ -172,6 +172,8 @@
 #include "game/sweep_data/fn_8009D064.h"
 #include "game/fn_80075838.h"
 
+#pragma force_active on
+
 extern char kFrogFuelItemNameJp[];
 extern char kFrogFuelItemDescJp[];
 extern char kPowerFuelItemNameJp[];
