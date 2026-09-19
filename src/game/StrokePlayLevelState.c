@@ -143,15 +143,15 @@ s32 fn_800062DC(void *ctx_, PadSlot *pad, f32 dt) {
  * already documents as a real, separately-compiled prototype mismatch, not
  * reconciled onto the shared 10-arg header) followed by
  * `SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 2)`. `lbl_80164850`/`lbl_80164860` are exactly
- * `lbl_80164760+0xF0`/`+0x100` - Champion mode's OWN threshold-pair globals
+ * `lbl_80164760+0xF0`/`+0x100` - Champion mode's OWN fade-color RGBA quads
  * (confirmed via address arithmetic) - i.e. this helper reaches directly
  * into Champion's own globals regardless of which state calls it.
  */
 void fn_8000623C(void *ctx_, PadSlot *activePad) {
 /* real 6-arg call shape at THIS call site only, see game/SetScreenFadeOverlayThresholds.h's own doc comment for the sibling case */
     extern void Nop_800CD024(s32 a);
-    extern u8 lbl_80164850[]; /* == lbl_80164760+0xF0, Champion's own threshold pair, see game/LevelStateUpdate.c */
-    extern u8 lbl_80164860[]; /* == lbl_80164760+0x100 */
+    extern s32 lbl_80164850[4]; /* == lbl_80164760+0xF0, Champion's own fade-color-start RGBA quad, see game/SetScreenFadeOverlayThresholds.c's own confirmed s32[4] Quad copy */
+    extern s32 lbl_80164860[4]; /* == lbl_80164760+0x100, fade-color-end RGBA quad */
     extern f32 lbl_8029C8C0;
     extern f32 lbl_8029C8C4;
 

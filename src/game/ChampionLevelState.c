@@ -176,6 +176,8 @@ extern BOOL g_resetButtonPressed;
 #include "game/SetScreenFadeOverlayThresholds_6arg.h"
 
 extern u8 lbl_80164760[0x44]; /* real per-champion-state dispatch sub-table lives at +0x14, see below */
+extern s32 lbl_80164850[4]; /* real neighbor .data object, == lbl_80164760+0xF0 - Champion's own fade-color-start RGBA quad (see game/SetScreenFadeOverlayThresholds.c's own confirmed s32[4] Quad copy) */
+extern s32 lbl_80164860[4]; /* == lbl_80164760+0x100, fade-color-end RGBA quad */
 
 /* g_renderSlotHandleTable (the .bss render-slot-handle array, 640 s32
  * entries, 0xA00 bytes, the SAME array ActorEventHandlerCluster_*.c/
@@ -833,6 +835,15 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
  * callees remain as `fn_` extern placeholders (see the list above).
  * `PlayerRecord`'s `+0x91`/`+0x15`/`+0x16`/`+0x24` fields used above are
  * now added to that struct in `include/game/GameState.h`.
+ *
+ * UPDATED 2026-09-19: the `SetScreenFadeOverlayThresholds_6arg` call's
+ * `colorStart`/`colorEnd` args were raw `lbl_80164760 + 0xF0`/`+ 0x100`
+ * byte-pointer casts reaching past that symbol's own declared 0x44-byte
+ * bound; those addresses are real separate .data objects
+ * (`lbl_80164850`/`lbl_80164860`, each a confirmed `s32[4]` RGBA quad -
+ * same object game/StrokePlayLevelState.c's own `fn_8000623C` already
+ * reaches). Referencing them by their real names closed 13 mismatches
+ * (391->378 instruction mismatches via elfutil.py diff).
  */
 void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
     /* Real cross-TU type mismatch (see this file's own top comment on
@@ -989,7 +1000,7 @@ void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
 
                 ctx[0x8618] = 0;
                 Nop_800CD024(0);
-                SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, 2, lbl_80164760 + 0xF0, lbl_80164760 + 0x100,
+                SetScreenFadeOverlayThresholds_6arg(&g_screenFadeOverlay, 2, lbl_80164850, lbl_80164860,
                     lbl_8029C8C0, lbl_8029C8C4);
                 SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 2);
             }
