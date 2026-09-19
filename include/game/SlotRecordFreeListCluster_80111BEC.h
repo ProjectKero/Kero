@@ -5,6 +5,6 @@
 
 void fn_80111BEC(void);
 void vidInit(void);
-void fn_80111D34(void *arg0);
+void vidRemoveVoiceReferences(void *arg0);
 
 #endif

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8011BFE4(u8 arg0, u8 arg1);
+void inpResetChannelDefaults(u8 arg0, u8 arg1);
 
 #endif

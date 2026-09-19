@@ -5,7 +5,7 @@
 
 /* Real functions are game/SoundCriticalSectionWrapperTriple.c's
  * sndFXCtrl14/MaybeSafeCallFn801090E0 - critical-section-guarded
- * forwarders to still-undecompiled synthFXSetCtrl14/fn_801090E0. Both of those
+ * forwarders to synthFXSetCtrl/synthFXSetCtrl14 (MusyX). Both of those
  * doc comments already name this exact cluster of thin per-category
  * wrappers as their (formerly still-undecompiled) sole call sites. */
 

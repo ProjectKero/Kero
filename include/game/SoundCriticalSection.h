@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-void EnterSoundCriticalSection(void);
+void hwDisableIrq(void);
 void ExitSoundCriticalSection(void);
 
 #endif

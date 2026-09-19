@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeBuildDspCommandBuffer(u32 a, u32 b);
+void salBuildCommandList(u32 a, u32 b);
 
 #endif

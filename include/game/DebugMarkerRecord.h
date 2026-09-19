@@ -8,7 +8,7 @@
  * default instance `lbl_8028D4A0` (.bss, 0x50 bytes) used by every
  * MaybeInvokeMarker-style one-shot call. `next`/`prev` are a real
  * intrusive doubly-linked list (see game/ResetDebugMarkerEventState.c's
- * own list-head lbl_8029C6D8 and game/DebugMarkerEventUtils.c's
+ * own list-head s3dEmitterRoot and game/DebugMarkerEventUtils.c's
  * sndRemoveEmitter) - `next` points away from the list head
  * (toward older entries), `prev` points back toward the head (NULL when
  * this record currently IS the head). Only fields AddEmitter itself

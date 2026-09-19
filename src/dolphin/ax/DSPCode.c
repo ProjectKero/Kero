@@ -11,10 +11,10 @@
  * IDENTIFICATION: retail's real bytes at 0x8025C9E0 (an anonymous 0x19E0-byte
  * .data object, previously unclaimed/unnamed as lbl_8025C9E0) were extracted
  * directly from orig/GKREB2/GKRE01.iso (main.dol data3 section) and diffed
- * byte-for-byte against both reference decomps' axDspSlave arrays:
- *   - dolsdk2004's axDspSlave (0xF80 u16s / 0x1F00 bytes): no meaningful
+ * byte-for-byte against both reference decomps' dspSlave arrays:
+ *   - dolsdk2004's dspSlave (0xF80 u16s / 0x1F00 bytes): no meaningful
  *     alignment found anywhere - wrong ucode generation entirely, ruled out.
- *   - dolsdk2001's axDspSlave (0xCC0 u16s / 0x1980 bytes): a real, non-
+ *   - dolsdk2001's dspSlave (0xCC0 u16s / 0x1980 bytes): a real, non-
  *     coincidental structural match - shares the exact header jump-vector
  *     table shape, the 0xBABE handshake at the identical relative position,
  *     and multiple long verbatim byte runs (e.g. a 64-byte, 16x-repeated
@@ -33,7 +33,7 @@
  *     values. Landed as data-only (no accompanying axDspSlaveLength/AXInit*
  *     C logic confirmed at a real address yet - out of scope for this pass).
  */
-u16 axDspSlave[0xCF0] = {
+u16 dspSlave[0xCF0] = {
 	0x0000, 0x0000, 0x029F, 0x0C10, 0x029F, 0x0C1F, 0x029F, 0x0C3B,
 	0x029F, 0x0C4A, 0x029F, 0x0C50, 0x029F, 0x0C82, 0x029F, 0x0C88,
 	0x1302, 0x1303, 0x1204, 0x1305, 0x1306, 0x8E00, 0x8C00, 0x8B00,

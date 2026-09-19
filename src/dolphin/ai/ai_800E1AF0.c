@@ -146,7 +146,7 @@ void MaybeInitAudioDmaQueue(void) {
  * MaybeProcessAudioDmaQueue's own duplicated copy of this block, same
  * root cause, not chased further here either.
  */
-void MaybeEnqueueAudioDmaRequest(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, void *arg7) {
+void ARQPostRequest(ARQRequest *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6, ARQCallback arg7) {
     s32 enabled;
     s32 flag;
 

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void ForceEnterSoundCriticalSection(void);
+void hwInitIrq(void);
 
 #endif

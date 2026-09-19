@@ -11,6 +11,6 @@ u16 inpGetExCtrl(void *ctx, s32 index);
 /* Real 0x40-byte .bss array (already defined as u8[0x40] in
  * game/PersistentGameState.c, indexed here as raw bytes by
  * varGet). */
-extern u8 lbl_8027E614[0x40];
+extern u8 synthGlobalVariable[0x40];
 
 #endif

@@ -8,6 +8,6 @@
  * set, r6 a boolean-normalized ((arg4 & 0x80) != 0) flag (the standard
  * `neg|or,srwi` 0/1-normalize idiom used project-wide). Return
  * sentinel-checked as a 16-bit -1. */
-s32 MaybeFindOrReclaimSlotRecordSlot(u8 arg0, s32 arg1, s16 arg2, s32 arg3);
+s32 voiceAllocate(u8 arg0, s32 arg1, s16 arg2, s32 arg3);
 
 #endif

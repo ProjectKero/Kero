@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/RampState.h"
 
-/* Real struct type for the array pointed to by g_slotRecords (stride 0xF4,
+/* Real struct type for the array pointed to by dspVoice (stride 0xF4,
  * confirmed via MWCC's addressing-mode codegen - a struct-typed array
  * subscript is what makes the compiler emit retail's plain immediate-offset
  * load/store instead of an indexed one, meaning retail's own source really
@@ -12,14 +12,14 @@
  * kero_indexed_load_store_plateau memory). 13 fields confirmed so far -
  * everything else is unnamed padding until a use is found. field0x24
  * through field0x34 (5 consecutive s32 words) are zeroed together by
- * MaybeRunDebugMarkerCallback's per-slot reset loop (game/DebugMarker.c) -
+ * snd_handle_irq's per-slot reset loop (game/DebugMarker.c) -
  * confirmed address-only, no independent behavioral meaning found yet.
  *
  * pad_0x38 (0x38-0x70, 0x38 bytes) and pad_0xCC (0xCC-0xEC, 0x20 bytes) are
  * this struct's 2 largest remaining opaque ranges - investigated 2026-09-10
  * and deliberately left unnamed: dsp/BuildDspCommandBuffer.c's own giant
  * per-frame task processor is the ONLY place either range is touched
- * (confirmed via project-wide grep for every other g_slotRecords/SlotRecord*
+ * (confirmed via project-wide grep for every other dspVoice/SlotRecord*
  * user), and that function's own top comment already explains why its
  * "task"/"voice" pointer can't be trusted field-by-field: the same byte
  * offset means different things depending on which of 3 real records
@@ -128,13 +128,13 @@ typedef struct SlotRecord {
      *     once consumed" not independently confirmed. */
     u8 field0xED; /* +0xED */
     u8 field0xEE; /* +0xEE */
-    /* Owning channel index into lbl_8028CDC0's 0xBC-stride array -
+    /* Owning channel index into dspStudio's 0xBC-stride array -
      * confirmed via game/UnlinkTaskFromChannelList.c's own list-head
-     * repoint (`lbl_8028CDC0[channelIdx*0xBC]+0x48`). */
+     * repoint (`dspStudio[channelIdx*0xBC]+0x48`). */
     u8 channelIdx; /* +0xEF */
     u8 pad_0xF0[0xF4 - 0xF0];
 } SlotRecord;
 
-extern SlotRecord *g_slotRecords;
+extern SlotRecord *dspVoice;
 
 #endif

@@ -5,7 +5,7 @@
 
 /* Per-channel 4-tap resample scratch state, confirmed via ground-truth
  * disasm of do_src1/do_src2 (game/SoundResample.c). A 128-entry
- * table of 4-float interpolation coefficient sets (lbl_8025E3D0, real
+ * table of 4-float interpolation coefficient sets (rsmpTab12khz, real
  * declared size 0x800 = 128*0x10) is indexed by the top bits of `phase`;
  * each output sample is a weighted sum of the last 4 raw source samples
  * (converted s32->f32 via the standard PPC magic-bias-double trick), and
@@ -97,6 +97,6 @@ typedef struct SoundResamplePendingChunks {
                     * sample data for each of the 3 channels. */
 } SoundResamplePendingChunks;
 
-extern const f32 lbl_8025E3D0[128][4];
+extern const f32 rsmpTab12khz[128][4];
 
 #endif

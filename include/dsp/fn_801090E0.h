@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_801090E0(s32 arg0, u16 arg1, u16 arg2);
+void synthFXSetCtrl14(s32 arg0, u16 arg1, u16 arg2);
 
 #endif

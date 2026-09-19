@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 /* Still unclaimed (no .c definition yet). Confirmed returns a u32 "stop
- * the loop" flag (game/fn_801101C0.c's own disasm audit: `mr r30, r3`
+ * the loop" flag (game/macHandleActive.c's own disasm audit: `mr r30, r3`
  * immediately after the `bl`, same convention as mcmdWait/
  * mcmdAddKey). */
 u32 mcmdGosub(void *ctx, void *event);

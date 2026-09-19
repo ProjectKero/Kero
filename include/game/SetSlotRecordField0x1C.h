@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeSetSlotRecordField0x1C(s32 index, s32 value);
+void hwSetPriority(s32 index, s32 value);
 
 #endif

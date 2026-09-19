@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_801101C0(void *ctx);
+void macHandleActive(void *ctx);
 
 #endif

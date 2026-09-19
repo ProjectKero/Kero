@@ -10,8 +10,8 @@
  * this function only ever tests it against 0, never stores it narrow,
  * and retail's own disasm has no masking instruction on entry; a `u8`
  * declaration here forces a spurious `clrlwi.` retail doesn't have (see
- * game/InsertSlotRecordFreelistNode.c's own doc comment). Return sentinel-checked as a
+ * game/vidMakeNew.c's own doc comment). Return sentinel-checked as a
  * 16-bit -1. */
-s32 InsertSlotRecordFreelistNode(void *ctx, u32 arg1);
+s32 vidMakeNew(void *ctx, u32 arg1);
 
 #endif

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-u32 fn_801151D4(u8 arg0, u8 arg1, u8 arg2);
+u32 salInitDspCtrl(u8 arg0, u8 arg1, u8 arg2);
 
 #endif

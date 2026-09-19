@@ -57,7 +57,7 @@ extern char kRibbitKingSaveMagic2[11]; /* "RibbitKing\0" - a 3rd copy of the sam
  * and the stack with no confirmed access anywhere (`worker.pad`).
  *
  * The "indexed lwzx vs materialized pointer" tie documented here in earlier
- * passes (still real for fn_8011BFE4/AppendS32RingBufferEntry elsewhere in
+ * passes (still real for inpResetChannelDefaults/AppendS32RingBufferEntry elsewhere in
  * this project - fn_8006DE18 and SetActorSpawnRecordFlagBit0x8000 were the
  * same class and are now ALSO fixed, see those files' own comments) turned
  * out to be fixable after all once `records` became a real struct field

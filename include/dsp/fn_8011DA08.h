@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8011DA08(s32 arg0, u16 arg1);
+void hwSetPitch(s32 arg0, u16 arg1);
 
 #endif

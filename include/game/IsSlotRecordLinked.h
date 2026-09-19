@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-u32 IsSlotRecordLinked(s32 index);
+u32 hwIsActive(s32 index);
 
 #endif

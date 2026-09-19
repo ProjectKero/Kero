@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_8010CB10(u16 key);
+s32 dataGetMacro(u16 key);
 
 #endif

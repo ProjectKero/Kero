@@ -7,6 +7,6 @@
  * system (see game/InvokeMarker.c's own sndAddEmitter callee, which reads
  * this same address at -0x7698(r13)); disabled by default in this
  * shipped build. */
-extern u8 g_debugMarkerEnabled;
+extern u8 sndActive;
 
 #endif

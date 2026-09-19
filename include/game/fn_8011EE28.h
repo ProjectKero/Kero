@@ -9,6 +9,6 @@
  * table-lookup helper followed by a second function with its own
  * prologue - real boundaries not confirmed, left unclaimed. Real return
  * type is unsigned (retail: cmplwi, not cmpwi). */
-u32 fn_8011EE28(void (*callback)(void), s32 arg1, s32 arg2);
+u32 salInitAi(void (*callback)(void), s32 arg1, s32 arg2);
 
 #endif
