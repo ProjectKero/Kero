@@ -17,7 +17,7 @@ extern s32 lbl_8014CC14[3];
  * the stack too with its Y component negated, and forwards both copies -
  * plus `dst` (a caller-owned scratch record, e.g. ActorType13ExtraData's own
  * marker+4 forwarded pointer), literal `0xF`, `arg0`/`flags` truncated to
- * u16/u8, and g_songBankState.fieldC4 - to InvokeDebugMarkerWrapper. `farg0`
+ * u16/u8, and g_songBankState.fieldC4 - to sndAddEmitter. `farg0`
  * passes straight through untouched (received in f1, forwarded in f1).
  */
 void fn_800CD290(s32 arg0, void *dst, f32 *vec, s32 flags, f32 farg0) {
@@ -32,6 +32,6 @@ void fn_800CD290(s32 arg0, void *dst, f32 *vec, s32 flags, f32 farg0) {
     adjustedPos[1] = -vec[1];
     adjustedPos[2] = vec[2];
 
-    InvokeDebugMarkerWrapper((s32) dst, adjustedPos, copy, 0xF, (u16) arg0,
+    sndAddEmitter((s32) dst, adjustedPos, copy, 0xF, (u16) arg0,
                               (u8) flags, 0, 0, farg0, g_songBankState.fieldC4);
 }

@@ -3,15 +3,15 @@
 
 #include <dolphin/types.h>
 
-/* The record fn_80119718 builds/consumes - either a caller-owned buffer
+/* The record AddEmitter builds/consumes - either a caller-owned buffer
  * (e.g. ActorType13ExtraData's own marker+4 region) or the single shared
  * default instance `lbl_8028D4A0` (.bss, 0x50 bytes) used by every
  * MaybeInvokeMarker-style one-shot call. `next`/`prev` are a real
  * intrusive doubly-linked list (see game/ResetDebugMarkerEventState.c's
  * own list-head lbl_8029C6D8 and game/DebugMarkerEventUtils.c's
- * UnlinkDebugMarkerEventNode) - `next` points away from the list head
+ * sndRemoveEmitter) - `next` points away from the list head
  * (toward older entries), `prev` points back toward the head (NULL when
- * this record currently IS the head). Only fields fn_80119718 itself
+ * this record currently IS the head). Only fields AddEmitter itself
  * reads/writes are named; `someRef`/`commandList`'s own pointee types are
  * still genuinely unconfirmed - every currently-known caller passes NULL
  * for both. */
@@ -37,7 +37,7 @@ typedef struct DebugMarkerRecord {
     u8 unk46;
     u8 unk47;
     s32 unk48;
-    f32 volumeScale;  /* +0x4C: never written by fn_80119718 itself - only meaningful on the shared default record `lbl_8028D4A0`, which is .bss (zero-initialized); real initializer still unfound */
+    f32 volumeScale;  /* +0x4C: never written by AddEmitter itself - only meaningful on the shared default record `lbl_8028D4A0`, which is .bss (zero-initialized); real initializer still unfound */
 } DebugMarkerRecord; /* size 0x50, matches lbl_8028D4A0 exactly */
 
 #endif

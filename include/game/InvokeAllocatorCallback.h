@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void *InvokeAllocatorCallback(s32 size);
+void *salMalloc(s32 size);
 
 #endif

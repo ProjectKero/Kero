@@ -11,6 +11,6 @@
  * dereferenced only via 16-bit loads (`lhz`) at +0x0/+0x2, so a raw
  * `void *` cursor into a packed u16 stream (see the .c file's own doc
  * comment for the stream's real encoding). */
-void fn_8011320C(void *arg0);
+void synthKillVoicesByMacroReferences(void *arg0);
 
 #endif

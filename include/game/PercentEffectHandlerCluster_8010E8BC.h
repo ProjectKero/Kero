@@ -3,18 +3,18 @@
 
 #include <dolphin/types.h>
 
-void fn_8010E8BC(void *arg0, void *arg1);
-void fn_8010E9C0(void *arg0, void *arg1);
-void fn_8010EAC4(void *arg0, void *arg1);
-void fn_8010EBC8(void *arg0, void *arg1);
-void fn_8010ECCC(void *arg0, void *arg1);
-void fn_8010EDD0(void *arg0, void *arg1);
-void fn_8010EED4(void *arg0, void *arg1);
-void fn_8010EFD8(void *arg0, void *arg1);
-void fn_8010F0DC(void *arg0, void *arg1);
-void fn_8010F1E0(void *arg0, void *arg1);
-void fn_8010F2E4(void *arg0, void *arg1);
-void fn_8010F3E8(void *arg0, void *arg1);
-void fn_8010F4EC(void *arg0, void *arg1);
+void mcmdVolumeSelect(void *arg0, void *arg1);
+void mcmdPanningSelect(void *arg0, void *arg1);
+void mcmdPitchWheelSelect(void *arg0, void *arg1);
+void mcmdModWheelSelect(void *arg0, void *arg1);
+void mcmdPedalSelect(void *arg0, void *arg1);
+void mcmdPortamentoSelect(void *arg0, void *arg1);
+void mcmdReverbSelect(void *arg0, void *arg1);
+void mcmdPreAuxASelect(void *arg0, void *arg1);
+void mcmdPreAuxBSelect(void *arg0, void *arg1);
+void mcmdPostAuxBSelect(void *arg0, void *arg1);
+void mcmdSurroundPanningSelect(void *arg0, void *arg1);
+void mcmdDopplerSelect(void *arg0, void *arg1);
+void mcmdTremoloSelect(void *arg0, void *arg1);
 
 #endif

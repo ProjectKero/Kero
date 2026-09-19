@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void AdvanceAnimationTimer(void *ctx);
+void sal_update_hostplayinfo(void *ctx);
 
 #endif

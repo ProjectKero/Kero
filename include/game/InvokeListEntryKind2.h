@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void InvokeListEntryKind2(void *a);
+void synthKeyStateUpdate(void *a);
 
 #endif

@@ -6,9 +6,9 @@
 #include "m2c_macros.h"
 
 void ForwardToUnlinkDebugMarkerEventNode(void) {
-    M2C_UNK UnlinkDebugMarkerEventNode();                              /* extern */
+    M2C_UNK sndRemoveEmitter();                              /* extern */
 
-    UnlinkDebugMarkerEventNode();
+    sndRemoveEmitter();
 
 }
 

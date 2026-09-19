@@ -20,7 +20,7 @@
  * function's own compiled body has zero floating-point instructions
  * because f1 simply survives untouched across the tail call, not
  * because the value is discarded. It threads unchanged through
- * MaybeInvokeMarker/InvokeDebugMarkerWrapper down to fn_80119718's own
+ * MaybeInvokeMarker/sndAddEmitter down to AddEmitter's own
  * first float parameter (confirmed via that function's own prologue:
  * `fmr f30,f1`, stored to +0x2C of the record it builds). Its exact
  * semantic purpose is unconfirmed.

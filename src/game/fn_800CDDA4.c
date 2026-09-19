@@ -8,10 +8,10 @@
  * @note Match: 100% (fuzzy)
  *
  * Stores `a` into g_songBankState's own `+9` SE-volume byte, then starts
- * only the SE-side fade (effect 0x16) via MaybeStartDoubleVoiceFadeSafe,
+ * only the SE-side fade (effect 0x16) via sndMasterVolume,
  * leaving the BGM-side fade (effect 0x15) untouched.
  */
 void fn_800CDDA4(s32 a, s32 b) {
     g_songBankState.seVolume = a;
-    MaybeStartDoubleVoiceFadeSafe((u8) a, (u16) b, 0, 1);
+    sndMasterVolume((u8) a, (u16) b, 0, 1);
 }

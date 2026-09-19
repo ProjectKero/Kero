@@ -20,15 +20,15 @@ extern const f32 lbl_8029F160;
 extern const f32 lbl_8029F164;
 extern const f32 lbl_8029F168;
 
-extern void UpdateSoundResampleEngine(u8 op, void *chunks, SoundResampleEngine *engine);
+extern void sndAuxCallbackChorus(u8 op, void *chunks, SoundResampleEngine *engine);
 
 
-/* fn_8011AFD4/fn_8011F248/fn_8010A3F8/fn_8011F1EC are still fully
+/* sndInit/sndAuxCallbackPrepareReverbSTD/sndSetAuxProcessingCallbacks/sndAuxCallbackReverbSTD are still fully
  * unclaimed - real signatures inferred from this call site's own
  * register setup only. */
-extern void fn_8011AFD4(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
-extern void fn_8011F1EC(void);
-extern void fn_8010A3F8(s32 a, void *fn1, void *ctx1, s32 b, s32 c, void *fn2, void *ctx2, s32 d, s32 e);
+extern void sndInit(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+extern void sndAuxCallbackReverbSTD(void);
+extern void sndSetAuxProcessingCallbacks(s32 a, void *fn1, void *ctx1, s32 b, s32 c, void *fn2, void *ctx2, s32 d, s32 e);
 
 /**
  * @note Address: 0x800CDEB8
@@ -42,17 +42,17 @@ extern void fn_8010A3F8(s32 a, void *fn1, void *ctx1, s32 b, s32 c, void *fn2, v
  * purposes, unconfirmed which), inits AR (ARInit against
  * arStackIndices, 8 entries) and the AI DMA queue, resets AIInit,
  * caches 2 words from &allocFn2 via fn_800CDDA4/fn_800CDDE4's own
- * MaybeCacheTwoWordsFromCtx, calls the still-unclaimed fn_8011AFD4
+ * MaybeCacheTwoWordsFromCtx, calls the still-unclaimed sndInit
  * with 6 literal setup args, toggles the current OSSoundMode and
  * records it at soundMode, starts 2 ambient-style double-voice fades
  * (bgmVolume/seVolume), writes a block of default fade/volume float
  * constants (0.1/0.5/0.8/3.0/70.0/80.0) into the fieldB4..fieldC4/
  * field294..field2A4 range, sets the SoundResampleEngine's own
  * unk90/94/98 fields to 15/0/500 (real confirmed values, meaning
- * still unknown), calls the still-unclaimed fn_8011F248(region154),
+ * still unknown), calls the still-unclaimed sndAuxCallbackPrepareReverbSTD(region154),
  * inits the sound resample engine (game/SoundResample.c), registers
- * it (together with the still-unclaimed fn_8011F1EC/region154) via
- * the still-unclaimed fn_8010A3F8 (a 9-arg call shaped like a generic
+ * it (together with the still-unclaimed sndAuxCallbackReverbSTD/region154) via
+ * the still-unclaimed sndSetAuxProcessingCallbacks (a 9-arg call shaped like a generic
  * per-frame task/callback-pair registration), then starts 2 more
  * voice fades and clears the busy flag set at entry.
  *
@@ -110,7 +110,7 @@ void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *)) {
     AIInit(0);
     MaybeCacheTwoWordsFromCtx(&g_songBankState.allocFn2);
 
-    fn_8011AFD4(0x3C, 0x28, 0x14, 1, 0, 0xC00000);
+    sndInit(0x3C, 0x28, 0x14, 1, 0, 0xC00000);
 
     soundMode = (u8) (OSGetSoundMode() ^ 1);
     g_songBankState.soundMode = soundMode;
@@ -119,10 +119,10 @@ void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *)) {
     fn_8010A30C(!soundMode);
 
     g_songBankState.bgmVolume = 0;
-    MaybeStartDoubleVoiceFadeSafe(0, 0, 1, 0);
+    sndMasterVolume(0, 0, 1, 0);
 
     g_songBankState.seVolume = 0;
-    MaybeStartDoubleVoiceFadeSafe(0, 0, 0, 1);
+    sndMasterVolume(0, 0, 0, 1);
 
     g_songBankState.flagA = 0;
     g_songBankState.field290 = 0;
@@ -142,18 +142,18 @@ void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *)) {
     g_songBankState.fieldBC = lbl_8029F154;
     g_songBankState.fieldC4 = lbl_8029F15C;
 
-    fn_8011F248(g_songBankState.region154);
+    sndAuxCallbackPrepareReverbSTD(g_songBankState.region154);
 
-    InitSoundResampleEngine(&g_songBankState.engine);
+    sndAuxCallbackPrepareChorus(&g_songBankState.engine);
 
-    fn_8010A3F8(0, (void *) fn_8011F1EC, g_songBankState.region154, 0xFF, 0,
-                (void *) UpdateSoundResampleEngine, &g_songBankState.engine, 0xFF, 0);
+    sndSetAuxProcessingCallbacks(0, (void *) sndAuxCallbackReverbSTD, g_songBankState.region154, 0xFF, 0,
+                (void *) sndAuxCallbackChorus, &g_songBankState.engine, 0xFF, 0);
 
-    MaybeStartVoiceFadeSafe(0x7F, 0x64, 0xFF);
+    sndVolume(0x7F, 0x64, 0xFF);
     g_songBankState.bgmVolume = 0x7F;
-    MaybeStartDoubleVoiceFadeSafe(0x7F, 0x1F4, 1, 0);
+    sndMasterVolume(0x7F, 0x1F4, 1, 0);
     g_songBankState.seVolume = 0x7F;
-    MaybeStartDoubleVoiceFadeSafe(0x7F, 0x1F4, 0, 1);
+    sndMasterVolume(0x7F, 0x1F4, 0, 1);
 
     g_songBankState.flagA = 0x7F;
     g_songBankState.busy = 0;

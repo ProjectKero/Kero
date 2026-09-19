@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_801089F0(s32 arg0);
+s32 synthHandle(s32 arg0);
 
 #endif

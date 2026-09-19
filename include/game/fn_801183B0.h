@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_801183B0(void);
+void salHandleAuxProcessing(void);
 
 #endif

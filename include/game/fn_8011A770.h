@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8011A770(void);
+void s3dHandle(void);
 
 #endif

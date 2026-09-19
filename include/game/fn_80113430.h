@@ -12,6 +12,6 @@
  * Declaring it here (rather than dropping it) costs zero bytes either
  * way since MWCC never emits code for an unread parameter, and matches
  * the real caller-side evidence for its existence. */
-void fn_80113430(void *ctx, s32 selfIndex);
+void voiceResetLastStarted(void *ctx, s32 selfIndex);
 
 #endif

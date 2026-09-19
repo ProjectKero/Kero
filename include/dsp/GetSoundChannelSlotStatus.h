@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-u16 GetSoundChannelSlotStatus(s32 channel, s32 slot);
+u16 seqGetMIDIPriority(s32 channel, s32 slot);
 
 #endif

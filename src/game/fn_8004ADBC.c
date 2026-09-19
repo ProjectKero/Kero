@@ -283,7 +283,7 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
                  * real, threaded 3rd argument, not dead: it survives
                  * untouched through MaybeInvokeMarkerCallbackB/
                  * MaybeInvokeMarker's own transparent-forwarding bodies
-                 * down to fn_80119718's real float parameter (see
+                 * down to AddEmitter's real float parameter (see
                  * game/InvokeMarkerCallbackA.c). */
                 MaybeInvokeMarkerCallbackB(0x170, (u8 *) rec + 0x38, 20.0f);
                 M2C_FIELD(st, u32 *, 0xC) = 0U;

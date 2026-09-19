@@ -12,8 +12,8 @@
  * whole buffer - every other byte's initial content comes from
  * whatever the pool slot previously held. Most of the record is
  * forwarded untouched as an opaque scratch handle (marker+4) all the
- * way through game/fn_800CD290.c into InvokeDebugMarkerWrapper and the
- * still-undecompiled fn_80119718 - none of them dereference it, so only
+ * way through game/fn_800CD290.c into sndAddEmitter and the
+ * still-undecompiled AddEmitter - none of them dereference it, so only
  * the 2 fields SpawnActorMarker.c itself writes are named here - the
  * rest is kept as explicit pad, not guessed at. */
 typedef struct ActorType13ExtraData {

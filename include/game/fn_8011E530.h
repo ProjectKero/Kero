@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8011E530(s32 a);
+void aramInit(s32 a);
 
 #endif

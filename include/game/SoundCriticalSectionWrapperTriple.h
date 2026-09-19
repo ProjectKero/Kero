@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 MaybeSafeCallFn80109248(s32 arg0);
+s32 sndFXKeyOff(s32 arg0);
 
 #endif

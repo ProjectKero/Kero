@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeSnapRampFieldToTarget(u16 *outStep, u16 *current, s16 target);
+void sal_setup_dspvol(u16 *outStep, u16 *current, s16 target);
 
 #endif

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeSetSoundObjectPosition(s32 arg0, s32 arg1, s32 arg2);
+void seqMute(s32 arg0, s32 arg1, s32 arg2);
 
 #endif

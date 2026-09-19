@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/SlotRecord.h"
 
-void MaybeIntegrateDspParamDeltas(void *task, SlotRecord *voice);
+void HandleDepopVoice(void *task, SlotRecord *voice);
 
 #endif

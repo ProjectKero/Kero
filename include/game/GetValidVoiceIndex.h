@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 GetValidVoiceIndex(s32 voiceIdx);
+s32 sndFXCheck(s32 voiceIdx);
 
 #endif

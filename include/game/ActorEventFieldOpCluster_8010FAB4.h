@@ -3,11 +3,11 @@
 
 #include <dolphin/types.h>
 
-void fn_8010FAB4(void *arg0, void *arg1, u8 arg2);
-void fn_8010FCD4(void *arg0, void *arg1, u8 arg2);
-void fn_8010FE20(void *arg0, void *arg1);
-void fn_80110064(void *arg0, u32 *arg1);
-void fn_801100E4(void *arg0, u32 *arg1);
+void mcmdVarCalculation(void *arg0, void *arg1, u8 arg2);
+void mcmdIfVarCompare(void *arg0, void *arg1, u8 arg2);
+void mcmdSendMessage(void *arg0, void *arg1);
+void mcmdGetVID(void *arg0, u32 *arg1);
+void mcmdSetKeyGroup(void *arg0, u32 *arg1);
 
 /* inpSetExCtrl: still unclaimed (no .c definition yet, not actually
  * defined in this file - declared here only because

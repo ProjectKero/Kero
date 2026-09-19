@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-u32 fn_80113368(void *ctx);
+u32 voiceIsLastStarted(void *ctx);
 
 #endif

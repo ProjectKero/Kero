@@ -867,7 +867,7 @@ extern s16 g_prevGameStateIndex;
  * informal per-file choices, not evidence of a second real struct - this
  * project's own vocabulary for these lightweight linked game-object
  * pointers is genuinely overloaded across at least 3 unrelated
- * subsystems (DSP/audio "channels" - see game/MaybeLinkTaskToChannelList.c/
+ * subsystems (DSP/audio "channels" - see game/salActivateVoice.c/
  * include/game/SlotRecord.h; animation "channels" - see
  * game/MaybeEvaluateAnimChannel.c; and this generic Actor-object pointer),
  * and whoever wrote fn_80006414.c's comment picked the wrong one (there is

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeSortDspTasksByField1C(void **arr, s32 lo, s32 hi);
+void SortVoices(void **arr, s32 lo, s32 hi);
 
 #endif

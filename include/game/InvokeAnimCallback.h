@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 MaybeInvokeAnimCallback(void *ctx, s32 arg1);
+s32 salSynthSendMessage(void *ctx, s32 arg1);
 
 #endif

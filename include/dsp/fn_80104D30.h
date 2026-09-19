@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_80104D30(u8 arg0);
+s32 GenerateNextTrackEvent(u8 arg0);
 
 #endif

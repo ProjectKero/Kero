@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeDeactivateSoundObject(s32 arg0);
+void seqPause(s32 arg0);
 
 #endif

@@ -481,6 +481,26 @@ config.libs = [
             Object(Matching, "musyx/runtime/snd_math.c"),
             Object(Matching, "musyx/runtime/snd_service.c"),
             Object(NonMatching, "musyx/runtime/snd_midictrl.c"),
+            Object(NonMatching, "musyx/runtime/seq.c"),
+            Object(NonMatching, "musyx/runtime/synth.c"),
+            Object(NonMatching, "musyx/runtime/seq_api.c"),
+            Object(NonMatching, "musyx/runtime/snd_synthapi.c"),
+            Object(NonMatching, "musyx/runtime/synthdata.c"),
+            Object(NonMatching, "musyx/runtime/synth_vsamples.c"),
+            Object(NonMatching, "musyx/runtime/s_data.c"),
+            Object(NonMatching, "musyx/runtime/hw_dspctrl.c"),
+            Object(NonMatching, "musyx/runtime/hw_volconv.c"),
+            Object(NonMatching, "musyx/runtime/snd3d.c"),
+            Object(NonMatching, "musyx/runtime/snd_init.c"),
+            Object(NonMatching, "musyx/runtime/hardware.c"),
+            Object(NonMatching, "musyx/runtime/hw_aramdma.c"),
+            Object(NonMatching, "musyx/runtime/CheapReverb/creverb_fx.c"),
+            Object(NonMatching, "musyx/runtime/CheapReverb/creverb.c"),
+            Object(NonMatching, "musyx/runtime/Chorus/chorus_fx.c"),
+            Object(NonMatching, "musyx/runtime/synthmacros.c"),
+            Object(NonMatching, "musyx/runtime/synthvoice.c"),
+            Object(NonMatching, "musyx/runtime/hw_dolphin.c"),
+            Object(NonMatching, "musyx/runtime/hw_memory.c"),
         ],
     },
     {
@@ -489,20 +509,6 @@ config.libs = [
         "cflags": cflags_base + ["-use_lmw_stmw off"],
         "progress_category": "sdk",
         "objects": [
-            Object(Matching, "dsp/MaybeResolveSoundHandle.c"),
-            Object(NonMatching, "dsp/MaybeAllocateSoundObject.c"),  # MaybeAllocateSoundObject (0x80102C80-0x80103744, size 0xAC4): first-time decompile - the sound-object pool allocator (lbl_80271530). See file's own top comment.
-            Object(Matching, "dsp/MoveSoundObjectToPendingList.c"),
-            Object(NonMatching, "dsp/MaybeDeactivateSoundObject.c"),  # MaybeDeactivateSoundObject/MaybeReleaseSoundObject (0x801037A8-0x80103CD4): first-time decompile (hand-disasm + m2c cross-check). See file's own top comment for the shared record/list layout and the resolve-handle-to-slot search duplicated (not a real shared subroutine - no `bl`) in all 6 of this cluster's functions.
-            Object(Matching, "dsp/fn_80103CD4.c"),
-            Object(NonMatching, "dsp/MaybeSetSoundObjectTrackParam.c"),  # MaybeSetSoundObjectTrackParam/MaybeActivateSoundObject/MaybeSetSoundObjectPosition/MaybeSetSoundObjectVolume (0x80103D64-0x801041D8): first-time decompile (hand-disasm + m2c cross-check). Fixed 2 real m2c bugs along the way: MaybeStartVoiceFade's true signature is 5 args (level, rate, channel, mode, handle) - m2c's own 4-arg guess silently dropped the live 5th register (r7) at both call sites in MaybeSetSoundObjectVolume, one of which m2c also mis-rendered as a literal 0 instead of the real obj->unk324[i] byte. See file's own top comment.
-            Object(NonMatching, "dsp/MaybeDispatchSoundObjectEvent.c"),  # MaybeDispatchSoundObjectEvent (0x801041D8-0x80104D30, size 0xB58): first-time decompile - central sound-object event queue/dispatch entry point. See file's own top comment.
-            Object(NonMatching, "game/MaybeStartVoiceFade.c"),  # register rotation: 5 callee-saved GPRs vs retail 4
-            Object(NonMatching, "dsp/fn_80104F48.c"),  # fn_80104F48 (0x80104F48-0x801059DC, size 0xA94): first-time decompile - a MIDI-style sound-object event dispatcher. See file's own top comment.
-            Object(NonMatching, "dsp/fn_80105FEC.c"),  # fn_80105FEC (0x80105FEC-0x801069E0, size 0x9F4): first-time decompile. Real return type is void (header corrected). See file's own top comment.
-            Object(Matching, "dsp/fn_80106BCC.c"),
-            Object(NonMatching, "dsp/fn_80107990.c"),  # fn_80107990 (0x80107990-0x801080D4, size 0x744): first-time decompile. See file's own top comment.
-            Object(NonMatching, "dsp/fn_801080D4.c"),  # fn_801080D4 (0x801080D4-0x801087D0, size 0x6FC): first-time decompile of a previously fully-unclaimed gap, sibling to fn_80107990. See file's own top comment.
-            Object(Matching, "game/fn_801087D0.c"),
         ],
     },
     {
@@ -511,10 +517,6 @@ config.libs = [
         "cflags": cflags_base,
         "progress_category": "sdk",
         "objects": [
-            Object(Matching, "game/ResetTimestampsAndInvokeListEntryKinds0And1.c", mw_version="GC/2.6"),
-            Object(Matching, "game/InvokeListEntryKinds0And1.c", mw_version="GC/2.6"),
-            Object(Matching, "game/InvokeListEntryKind2.c", mw_version="GC/2.6"),
-            Object(Matching, "game/fn_80108F00.c", mw_version="GC/2.6"),
         ],
     },
     {
@@ -1129,41 +1131,6 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_800FE98C.c"),
             Object(Matching, "MSL/cosf.c"),
             Object(Matching, "OdemuExi2/DebuggerDriver.c", mw_version="GC/1.2.5n", extra_cflags=DEFERRED_INLINE_CFLAGS),
-            Object(Matching, "game/sweep/sweep_801091C4.c"),
-            Object(Matching, "game/fn_80109248.c"),
-            Object(Matching, "dsp/fn_80109800.c"),
-            Object(Matching, "dsp/fn_80109854.c"),
-            Object(Matching, "game/SoundObjectSafeWrappers.c"),
-            Object(Matching, "dsp/GetSoundChannelSlotStatus.c"),
-            Object(Matching, "game/SoundCriticalSectionWrapperTriple.c"),
-            Object(NonMatching, "game/InvokeSoundFnWithCriticalSection.c"),  # fn_8010A154 (m2c_sweep gap scan): sound-critical-section-guarded wrapper around fn_80108F34, forwarding its own 4 args plus a 5th byte from the shared lbl_8027E604 table. Real logic/args confirmed via disasm (m2c's own first-cut had wrongly dropped 4 of 5 call args). Already referenced as a bare local extern by 2 known callers (game/Thunk_800CC5BC.c, game/LevelExitSoundCategoryThunks.c) that both note it as "not independently confirmed yet" - now confirmed. NonMatching residual is a pure call-argument-scheduling tiebreak (retail orders its 4 independent `mr`s r6/r3/r4/r5, every source variation tried here compiles r3/r4/r5/r6) - see file's own comment.
-            Object(Matching, "game/GetValidVoiceIndex.c"),
-            Object(Matching, "game/StartVoiceFadeSafe.c"),
-            Object(Matching, "game/sweep/sweep_8010A6E8.c"),
-            Object(NonMatching, "dsp/AccumulateRampFieldChangedBit.c"),  # MaybeAccumulateRampFieldChangedBit (was fn_80115730): called identically from dsp/BuildDspCommandBuffer.c at every pitch/volume/pan-style "old/new value" site - if current==target, clears *changed and returns 0; otherwise steps current toward target in 32-unit increments (OR'ing a per-task shared bitfield array when the step count is >=5), or snaps to 0 when target==0 and already close. raw_bytes_match ~30/67 instructions differ (real length 260 vs our 244) - real logic/branch structure 100% confirmed, 2 real signature fixes found (mask is s16 not s32, bitfield array read signed via lha). Remaining gap is retail keeping 2 byte-identical "*changed=0;return 0;" epilogues where our compile shares one tail via an extra branch - a genuine MWCC -O4 block-merging tie, not chased further.
-            Object(Matching, "game/SnapRampFieldToTarget.c"),
-            Object(Matching, "game/AdvanceAnimationTimer.c"),
-            Object(Matching, "dsp/QuantizeDspAccumulatorStep.c"),
-            Object(NonMatching, "dsp/IntegrateDspParamDeltas.c"),  # MaybeIntegrateDspParamDeltas (was fn_8011598C): 37/183 instructions differ (see file's own comment) - integrates up to 9 flag-gated s16 deltas from a "note" struct into 9 s32 accumulator fields on a "task" struct, each clamped to +-0x7FFFFF (logic fully confirmed, gap is a real MWCC branch-shape plateau on repeated identical clamp patterns). Feeds the same 9-entry accumulator array that MaybeQuantizeDspAccumulatorStep later consumes one-by-one in fn_80115EC0. 3 bl callers found, all in fn_80115EC0. UPDATE 2026-09-04: declared the shared ClampFieldToS24 helper `static inline` (was plain `static`) so MWCC drops its dead never-called standalone copy at compile time, matching retail's real single-symbol object exactly - zero effect on MaybeIntegrateDspParamDeltas's own bytes (151/151 unchanged), pure object-shape accuracy fix. Also ran a real decomp-permuter search (16,000+ iterations, base score 5400) against the 37-instruction residual - zero improvement, now a permuter-confirmed plateau, not just a manually-inspected one.
-            Object(NonMatching, "dsp/SortDspTasksByField1C.c", extra_cflags=["-use_lmw_stmw off"]),  # register rotation across the partition blocks
-            Object(NonMatching, "dsp/BuildDspCommandBuffer.c", extra_cflags=["-use_lmw_stmw off"]),    # MaybeBuildDspCommandBuffer (was fn_80115EC0): the real orchestrator tying together the DSP cluster. For each active lbl_8028CDC0 channel record: integrates pending deltas (MaybeIntegrateDspParamDeltas), sorts tasks by priority (MaybeSortDspTasksByField1C), builds a DSP command-stream entry per task into the shared lbl_8029C68x/69x/6A0/6A4 ring-buffer state until a per-frame time budget is exceeded, quantizes the channel accumulator (MaybeQuantizeDspAccumulatorStep). NonMatching out of the gate (2158 instructions, not a realistic single-pass byte-exact target). 3 real m2c call-arg bugs fixed (a missing MaybeIntegrateDspParamDeltas 2nd arg, 2 bogus extra MaybeInvokeAnimCallback args, a bogus extra MaybeRestartRampAndCheckDone arg). Needed extra_cflags -use_lmw_stmw off (same as SortDspTasksByField1C.c). Its task pointer is very likely the same g_slotRecords SlotRecord* used elsewhere (matching field offsets 0x1C/0x90/0x9C/0xA0) - left as raw offset casts pending a future consolidation pass. Its mailbox handshake and terminal opcode pair (0xE/0xF) match Nintendo real AX library command-list protocol byte-for-byte in shape (see dolsdk2001/dolsdk2004 reference decomps) - this cluster writes to AX real wire protocol, not a JAudio-style wrapper.
-            Object(Matching, "game/InvokeAnimCallback.c"),
-            Object(Matching, "game/MaybeLinkTaskToChannelList.c"),
-            Object(Matching, "game/UnlinkTaskFromChannelList.c"),
-            Object(Matching, "game/GetMarkerStateBit.c"),
-            Object(NonMatching, "game/fn_80119718.c"),
-            Object(Matching, "game/DebugMarkerEventUtils.c"),
-            Object(NonMatching, "dsp/fn_8011A770.c"),  # fn_8011A770 (0x8011A770-0x8011AF9C, size 0x82C): first-time decompile - a debug-marker voice/loop-point servicer plus a separate blend-crossfade list walker. See file's own top comment.
-            Object(NonMatching, "game/DebugMarker.c"),    # MaybeRunDebugMarkerCallback (was fn_8011D32C): NonMatching, 11 raw byte diffs - real logic 100% confirmed via m2c cross-check, remaining gap is a pure -O4 register-number tie-break in the per-slot zeroing loop (r7/r8 swapped vs retail, every other byte identical) - thoroughly permuter-searched (~23,850 iterations across 2 runs), not chased further. MaybeStartDebugMarker (was fn_8011D480): TRUE 100%. Together: a debug-only audio-marker recorder gated by g_debugMarkerEnabled; MaybeStartDebugMarker registers MaybeRunDebugMarkerCallback as a periodic callback via fn_8011EE28 then starts an AI DMA. Several callees (fn_8011EF10/fn_801183B0/fn_8011EE28/fn_801151D4/fn_8011EF40/fn_80105FEC/fn_801089F0/fn_8011A770/fn_8010A7E4/fn_8011446C) are left as extern placeholders - each its own large standalone subsystem out of scope; only call-site argument counts/types confirmed via disasm, not their own bodies (fn_8011EE28/fn_801183B0/fn_8011EF40/fn_8011446C have disasm evidence their claimed symbols.txt sizes merge multiple real retail functions - left unclaimed rather than guessed). Named 3 new globals (g_debugMarkerSlotResetCount/g_debugMarkerPhase/g_debugMarkerToggle, formerly lbl_8029C6ED/EE/EF) and added 5 new SlotRecord fields (field0x24-field0x34, see include/game/SlotRecord.h) that this callback zeroes each tick - address-confirmed only, no independent behavioral meaning found.
-            Object(Matching, "game/DebugMarkerActiveSlotIndex.c"),
-            Object(Matching, "game/IsSlotRecordLinked.c"),
-            Object(Matching, "game/SetChannelRecordFields.c"),
-            Object(Matching, "game/sweep/sweep_8011DE48.c"),
-            Object(Matching, "game/fn_8011DE88.c"),
-            Object(Matching, "game/fn_8011DEBC.c"),
-            Object(Matching, "game/ForwardVoidCallToWaitForFlagByte0x281.c"),
-            Object(Matching, "game/DebugMarkerInterruptWrappers.c"),
-            Object(Matching, "game/InvokeDspTaskCallback.c"),
             Object(Matching, "game/fn_8012C5C4.c"),
             Object(Matching, "game/BuildAabbCorners.c"),
             Object(NonMatching, "game/fn_8012C874.c"),  # 14/32 real word diffs, register-allocation tie - see file's own doc comment for what was tried.
@@ -1670,37 +1637,7 @@ config.libs = [
             Object(Matching, "MSL/ReadWriteConsole.c", mw_version="GC/2.6"),
             Object(Matching, "MSL/CloseConsole.c", mw_version="GC/2.6"),
             Object(Matching, "game/Nop_8010B090.c"),
-            Object(Matching, "game/CompareU16Field4A.c"),
-            Object(NonMatching, "game/fn_8010CB10.c"),  # 17/35 real word diffs, add-then-displacement vs offset-then-indexed register-tiebreak - see file's own doc comment for what was tried.
-            Object(Matching, "game/CompareU16Field0A.c"),
-            Object(Matching, "game/CompareU16Field4B.c"),
-            Object(Matching, "game/fn_8010CDAC.c"),
-            Object(Matching, "game/AdjustClampedFieldFromEvent.c"),
-            Object(NonMatching, "game/ActorEventVoiceHandlerCluster_8010D730.c"),  # 12 handlers (fn_8010D730..fn_8010E720), immediately preceding the percent-effect cluster - see file's own doc comment for the several real m2c call-argument bugs found and fixed (fn_80113368/fn_8011BCEC/fn_8011D788/fn_8010CCE4 all guessed wrong arities at one or more call sites).
-            Object(NonMatching, "game/PercentEffectHandlerCluster_8010E8BC.c"),  # 13 near-identical event handlers (fn_8010E8BC..fn_8010F4EC), see file's own doc comment for the full structural writeup and the accepted register-tiebreak residual.
-            Object(NonMatching, "game/ActorEventEffectRecordCluster_8010F5F0.c"),  # 3 handlers - a templated fn_8010F5F0/fn_8010F76C pair plus fn_8010F8E8, see file's own doc comment (including a real fn_8011BCEC call-argument bug fixed).
-            Object(NonMatching, "game/fn_8010FA4C.c"),  # small lookup helper, see file's own doc comment. Real fn_8011CEA0 call arg count bug fixed vs m2c's raw guess.
-            Object(NonMatching, "game/ActorEventFieldOpCluster_8010FAB4.c"),  # 5 functions (fn_8010FAB4/FCD4/FE20/80110064/801100E4) sharing fn_8010FA4C.c's own indexed-field access pattern - see file's own doc comment for several real m2c call-argument bugs fixed (fn_8011CEA0/fn_8011CF9C/fn_801115B0/fn_80111314 all guessed wrong arities at one or more call sites).
-            Object(NonMatching, "game/fn_801101C0.c"),  # master (ctx,event) dispatcher (114-case switch) for the whole actor-event-handler gap - see file's own doc comment for the m2c call-argument bugs fixed and the 2 sibling-file fixes (fn_8010CFB8/MaybeAdjustClampedFieldFromEvent return type, fn_8010DAA8 de-static'd) it needed.
-            Object(NonMatching, "game/ActorNodeExpiryScan_80111118.c"),  # per-frame expiry/promotion scan over both ActorNodeListCluster_80111268.c lists - see file's own doc comment (64-bit carry-chain compare, calls fn_801101C0 per node).
-            Object(NonMatching, "game/ActorNodeListCluster_80111268.c"),  # 6 functions, 2 doubly-linked lists (1 LIFO, 1 sorted-insert) - see file's own doc comment, including a real m2c call-argument bug fixed in 3 of the 6.
-            Object(NonMatching, "game/AllocAndInitSlotRecord.c"),  # allocate+initialize a new slot record - see file's own doc comment for the real 16-arg (not 17; m2c's own arg_sp0 was dead) signature confirmed via 5 real callers plus 3 real m2c call-argument bugs fixed (fn_8010CB10/IsSlotRecordLinked/fn_801121EC).
-            Object(NonMatching, "game/SlotRecordFreeListCluster_80111BEC.c"),  # 3 functions (fn_80111BEC/fn_80111C54/fn_80111D34) - see file's own doc comment, including a real fn_80113430 call-argument bug fixed.
-            Object(Matching, "game/sweep/sweep_80112084.c"),
-            Object(NonMatching, "game/InsertSlotRecordFreelistNode.c"),  # allocates a lbl_8029C660 freelist node and inserts it into the lbl_8029C664 sorted list (by a generated serial-number key) - see file's own doc comment. Confirmed real caller: game/fn_801117B4.c.
-            Object(NonMatching, "game/LookupSlotRecordFreelistNode.c"),  # looks up a fn_80112098-generated key in the lbl_8029C664 sorted list - see file's own doc comment; fixes a real dropped-argument bug shared by 2 existing callers.
-            Object(NonMatching, "game/MaybeAssignSlotRecordPriorityBucket.c"),  # assigns a slot record a new priority bucket in the lbl_8028AEB0 priority-tracking tables - see file's own doc comment for the full discovered buffer layout.
-            Object(NonMatching, "game/MaybeFindOrReclaimSlotRecordSlot.c"),  # finds/reclaims a slot-record index by priority+event-type+kind - see file's own doc comment.
-            Object(NonMatching, "game/SlotPriorityListCluster_80112898.c"),  # 4 functions (fn_80112898/fn_80112A5C/fn_80112CFC/fn_80112F14) - see file's own doc comment, including a real IsSlotRecordLinked call-argument bug fixed.
-            Object(NonMatching, "game/fn_80113148.c"),  # debug-only freelist-key-chain drain callback (fn_80112F14 per node) - see file's own doc comment; real return type is s32 (confirmed via this function's own epilogue), not the void an earlier caller-side-only guess assumed.
-            Object(NonMatching, "game/fn_8011320C.c"),  # bulk "cancel every active slot record matching a u16 event-type list" sweep - see file's own doc comment; no caller found, signature derived from this function's own disasm.
-            Object(Matching, "game/SlotResourceClaimCluster_80113368.c"),
-            Object(NonMatching, "game/ResetSlotResourceClaimTables.c"),  # one-time init: resets both game/SlotResourceClaimCluster_80113368.c claim tables to their 0xFF "unclaimed" sentinel. Genuinely 0 args (confirmed via disasm - r3 clobbered before ever being read).
             Object(Matching, "dolphin/ax/DSPCode.c"),
-            Object(Matching, "game/sweep/sweep_8011467C.c"),
-            Object(NonMatching, "dsp/MaybeFindAndAllocateSoundObject.c", mw_version="GC/2.6", extra_cflags=["-use_lmw_stmw off"]),    # MaybeFindAndAllocateSoundObject: searches lbl_8028C7C0 (a real up-to-128-entry registered-sound-bank table) for the descriptor matching arg0 name id, then that bank own 0x54-stride note-records array for arg1 record, and on a match calls MaybeAllocateSoundObject under the sound critical section. RESOLVED the struct ambiguity MaybeAcquireSoundChannel.c flagged: arg3 here is forwarded byte-identical into MaybeAllocateSoundObject own arg4 parameter, confirming MaybeAcquireSoundChannel own request block IS that same arg4 struct - not MaybeDispatchSoundObjectEvent.c unrelated SoundEventExtraParams. NonMatching, 75.4% instruction match (both sides exactly 78 instructions). Needed extra_cflags -use_lmw_stmw off (this cluster own established override), plus 2 real restructuring passes (matching retail redundant table-entry reload instead of reusing an already-loaded pointer, a goto-to-single-shared-epilogue form) took real diffs 57 to 35. Every remaining flagged instruction is a pure register-number tie-break or net-zero reordering (hand-verified line-by-line) plus one branch-polarity flip (retail bne to a shared -1 stub vs ours beq around an inlined one) - same -O4 block-layout tie-break class documented project-wide.
-            Object(Matching, "game/ClearScratchBuffer.c"),
-            Object(Matching, "game/fn_80115710.c"),
         ],
     },
     {
@@ -1709,31 +1646,6 @@ config.libs = [
         "cflags": cflags_base,
         "progress_category": "game",
         "objects": [
-            Object(Matching, "game/ResetDebugMarkerEventState.c"),
-            Object(Matching, "game/sweep/sweep_8011D568.c"),
-            Object(Matching, "game/SetSlotRecordField0x1C.c"),
-            Object(Matching, "game/GetSlotRecordField0x9C.c"),
-            Object(Matching, "game/UnlinkTaskFromChannelListBySlotIndex.c"),
-            Object(Matching, "game/InvokeSlotHandlerBySlotIndex.c"),
-            Object(Matching, "game/GetTableFieldOnly.c"),
-            Object(Matching, "game/Nop_8011E074.c"),
-            Object(Matching, "game/RateToPitchStep.c"),
-            Object(Matching, "game/ForwardSimpleEvent2.c"),
-            Object(Matching, "game/WaitForFlagByte0x281.c"),
-            Object(Matching, "game/sweep/sweep_8011E81C.c"),
-            Object(Matching, "game/ShrinkCounter0x368.c"),
-            Object(NonMatching, "game/LookupOptionalOutParamTable.c"),  # fn_8011ECD4 (0x8011ECD4, size 0x38): first-time decompile of a previously fully-unclaimed gap. Optional-out-param table lookup into lbl_80294FF8. NonMatching: pure register-allocation tie - see file's own top comment.
-            Object(NonMatching, "game/AdvanceAudioRingBufferAndStartDma.c"),  # fn_8011ED0C (0x8011ED0C, size 0xA8): first-time decompile of a previously fully-unclaimed gap. Advances the fn_8011EF10 ring-buffer cursor and starts its next AIInitDMA; likely that ring buffer's real DMA-completion callback. See file's own top comment.
-            Object(Matching, "game/sweep/sweep_8011EDB4.c"),
-            Object(Matching, "game/AIStartDmaWrapper.c"),
-            Object(Matching, "game/fn_8011EF10.c"),
-            Object(Matching, "dsp/DspCommand.c"),
-            Object(Matching, "dsp/GetElapsedTimeUnits.c"),
-            Object(Matching, "game/ForceEnterSoundCriticalSection.c"),
-            Object(Matching, "game/SoundCriticalSection.c"),
-            Object(Matching, "game/sweep/sweep_8011F248.c"),
-            Object(Matching, "game/ForwardSimpleEvent3.c"),
-            Object(NonMatching, "game/SoundResample.c"),  # New file, first mining pass of the previously-fully-unclaimed 0x8011FA84-0x80120508 gap (real Dolphin/game-boundary audio subsystem, identified from neighboring SoundCriticalSection.c/InvokeDspTaskCallback.c/DebugMarkerInterruptWrappers.c context). InitSoundResampleEngine (was fn_801200C4: allocates+slices 3 channels' circular sample buffers via Thunk_8011F198) and UpdateSoundResampleEngine (was fn_8011FE08: bulk-copies pending chunks into the rotating buffer segments, recomputes the fixed-point pitch step, drives each channel's resample kernel) both TRUE 100%. MaybeResampleChannelSingleAdvance/MaybeResampleChannelDoubleAdvance (was fn_8011FA84/fn_8011FC1C, the two 4-tap resample kernels chosen by pitch-ratio sign) are real float DSP kernels (128-entry lbl_8025E3D0 coefficient table indexed by phase, PPC magic-bias int->float conversion) - structure/data-flow confirmed via ground-truth disasm and cross-verified by UpdateSoundResampleEngine's own TRUE 100% (exact calling convention/struct layout), but NOT yet byte-exact: retail uses a 6-register `stmw r26,0x28(r1)` prologue (ours only needs 4) and a branch-duplicated loop-back shape (separate `bdnz`/`bdz` per if-arm) neither closed by the usual declaration-order/table-index-expression levers tried - see their own doc comments, real match 1%/19%.
             Object(NonMatching, "game/fn_801202C4.c"),  # MaybeParseSoundCommandStream (was fn_801202C4): a command-byte-stream opcode interpreter for the sound-effect/mixing subsystem, bump-allocating a 0x6BC-byte SoundCmdParseState (include/game/SoundCmdInterp.h) out of a caller-given scratch arena, then dispatching FF-sync-prefixed opcodes to the other files landed alongside this one. 40% fuzzy_match_percent - real switch-dispatch shape confirmed correct, residual is an arg-forwarding move-encoding tie-break at the tail call. See file's own doc comment.
             Object(Matching, "dolphin/sweep/sweep_80120508.c", mw_version="GC/1.2.5n"),
             Object(NonMatching, "game/fn_8012054C.c"),  # MaybeParseSoundStreamHeader (opcode 0xC0, 91% fuzzy) + MaybeParseSoundChannelRouting (opcode 0xDA, 85% fuzzy), both first-time decompiles of a previously fully-unclaimed gap. See each function's own doc comment.
@@ -1891,7 +1803,6 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_800BA7E8.c"),
             Object(Matching, "game/StoreDualSlotValue.c"),
             Object(NonMatching, "game/AdvanceMessageTypewriter.c"),  # was fn_800BA844 (0x800BA844, size 0x61C) - the resource-load-record manager's message/text-box "reveal one more character" typewriter step, called from game/fn_800BB594.c as AdvanceMessageTypewriter(record+0x10, flags, dt). First-time decompile via ground-truth disasm (m2c hit a bctr jump-table decode failure, so this was hand-transliterated block-by-block): a byte-code VM reading one control/printable byte at a time from an internal text buffer, laying resolved GetGlyphTableEntry() glyph pointers into a row/column grid, with a real embedded printf-style '%'-prefixed format-code sub-VM (jumptable_80250024, confirmed against the real pooled "%d"/"%u"/"%c"/"%.3f" format strings at lbl_8029EDCC/D0/D4/D8 read directly from the retail DOL) supporting %d/%u/%c/%f/%s (actor-name via ResolveRelOffsetEntry)/%S (raw string pointer) substitutions via a one-level buffer-swap stack. See the file's own doc comment for the full field/control-code writeup. 73.5% fuzzy - real register-allocation/instruction-selection residual, not chased further given the function's size; see the file's own doc comment.
-            Object(Matching, "game/StartDoubleVoiceFadeSafe.c"),
             Object(Matching, "game/sweep/sweep_8012E55C.c"),
         ],
     },
@@ -1902,7 +1813,6 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/sweep/sweep_800CC44C.c"),
-            Object(Matching, "game/sweep/sweep_8011F1EC.c"),
         ],
     },
     {

@@ -286,7 +286,7 @@ void OpForwardSoundParams1(ActorEventRecord *dest, void *stackRaw) {
  * exact call site, 0x8002B26C, is listed among MaybeInvokeMarkerCallbackA's
  * confirmed callers there), matching retail's own compiled bytes even
  * though the real callee never reads r5. `d` (f1) is NOT dead - it's the
- * real `extraFloat` parameter, threaded through to fn_80119718's own
+ * real `extraFloat` parameter, threaded through to AddEmitter's own
  * float argument (see game/InvokeMarkerCallbackA.c/game/InvokeMarker.c). */
 extern void MaybeInvokeMarkerCallbackA(s32 a, void *pos, s32 c, f32 d);
 
@@ -400,7 +400,7 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1(ActorEventRecord *reco
  * register setup (retail loads a real, non-garbage r5 value before the
  * `bl` even though the real callee never reads it). `d` (f1) is NOT
  * dead - it's the real `extraFloat` parameter, threaded through to
- * fn_80119718's own float argument. */
+ * AddEmitter's own float argument. */
 extern void MaybeInvokeMarkerCallbackA(s32 a, void *pos, s32 c, f32 d);
 
 /**

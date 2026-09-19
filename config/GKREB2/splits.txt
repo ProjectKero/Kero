@@ -3111,178 +3111,31 @@ dolphin/si/SISamplingRate.c:
 	.data       start:0x8025AE58 end:0x8025AEF0
 	.sbss       start:0x8029C580 end:0x8029C588
 
-dsp/MaybeResolveSoundHandle.c:
-	.text       start:0x80102C18 end:0x80102C80
-
-dsp/MaybeAllocateSoundObject.c:
-	.text       start:0x80102C80 end:0x80103744
-
-dsp/MoveSoundObjectToPendingList.c:
-	.text       start:0x80103744 end:0x801037A8
-
-dsp/MaybeDeactivateSoundObject.c:
-	.text       start:0x801037A8 end:0x80103CD4
-
-dsp/fn_80103CD4.c:
-	.text       start:0x80103CD4 end:0x80103D64
-
-dsp/MaybeSetSoundObjectTrackParam.c:
-	.text       start:0x80103D64 end:0x801041D8
-
-dsp/MaybeDispatchSoundObjectEvent.c:
-	.text       start:0x801041D8 end:0x80104D30
-
-dsp/fn_80104F48.c:
-	.text       start:0x80104F48 end:0x801059DC
+musyx/runtime/seq.c:
+	.text       start:0x80102C18 end:0x80106B88
 	.data       start:0x8025AEF0 end:0x8025AF40
 
-dsp/fn_80105FEC.c:
-	.text       start:0x80105FEC end:0x801069E0
+musyx/runtime/synth.c:
+	.text       start:0x80106B88 end:0x80109EC0
 
-dsp/fn_80106BCC.c:
-	.text       start:0x80106BCC end:0x80106C00
+musyx/runtime/seq_api.c:
+	.text       start:0x80109EC0 end:0x8010A054
 
-dsp/fn_80107990.c:
-	.text       start:0x80107990 end:0x801080D4
-
-dsp/fn_801080D4.c:
-	.text       start:0x801080D4 end:0x801087D0
-
-game/fn_801087D0.c:
-	.text       start:0x801087D0 end:0x80108920
-
-game/ResetTimestampsAndInvokeListEntryKinds0And1.c:
-	.text       start:0x80108920 end:0x80108984
-
-game/InvokeListEntryKinds0And1.c:
-	.text       start:0x80108984 end:0x801089C8
-
-game/InvokeListEntryKind2.c:
-	.text       start:0x801089C8 end:0x801089F0
-
-game/fn_80108F00.c:
-	.text       start:0x80108F00 end:0x80108F34
-
-game/sweep/sweep_801091C4.c:
-	.text       start:0x801091C4 end:0x80109248
-
-game/fn_80109248.c:
-	.text       start:0x80109248 end:0x801092D0
-
-game/MaybeStartVoiceFade.c:
-	.text       start:0x801092D0 end:0x80109800
-
-dsp/fn_80109800.c:
-	.text       start:0x80109800 end:0x80109854
-
-dsp/fn_80109854.c:
-	.text       start:0x80109854 end:0x8010987C
-
-game/SoundObjectSafeWrappers.c:
-	.text       start:0x80109EC0 end:0x8010A038
-
-dsp/GetSoundChannelSlotStatus.c:
-	.text       start:0x8010A038 end:0x8010A054
-
-game/SoundCriticalSectionWrapperTriple.c:
-	.text       start:0x8010A054 end:0x8010A154
-
-game/InvokeSoundFnWithCriticalSection.c:
-	.text       start:0x8010A154 end:0x8010A1D8
-
-game/GetValidVoiceIndex.c:
-	.text       start:0x8010A1D8 end:0x8010A218
-
-game/StartVoiceFadeSafe.c:
-	.text       start:0x8010A218 end:0x8010A278
-
-game/StartDoubleVoiceFadeSafe.c:
-	.text       start:0x8010A278 end:0x8010A30C
-
-game/sweep/sweep_8010A6E8.c:
-	.text       start:0x8010A6E8 end:0x8010A728
+musyx/runtime/snd_synthapi.c:
+	.text       start:0x8010A054 end:0x8010A728
 
 game/Nop_8010B090.c:
 	.text       start:0x8010B090 end:0x8010B094
 
-game/CompareU16Field4A.c:
-	.text       start:0x8010CB00 end:0x8010CB10
+musyx/runtime/synthdata.c:
+	.text       start:0x8010B248 end:0x8010CFB8
 
-game/fn_8010CB10.c:
-	.text       start:0x8010CB10 end:0x8010CB9C
-
-game/CompareU16Field0A.c:
-	.text       start:0x8010CB9C end:0x8010CBAC
-
-game/CompareU16Field4B.c:
-	.text       start:0x8010CCD4 end:0x8010CCE4
-
-game/fn_8010CDAC.c:
-	.text       start:0x8010CD9C end:0x8010CE38
-
-game/AdjustClampedFieldFromEvent.c:
-	.text       start:0x8010D658 end:0x8010D730
-
-game/ActorEventVoiceHandlerCluster_8010D730.c:
-	.text       start:0x8010D730 end:0x8010E8BC
-
-game/PercentEffectHandlerCluster_8010E8BC.c:
-	.text       start:0x8010E8BC end:0x8010F5F0
-
-game/ActorEventEffectRecordCluster_8010F5F0.c:
-	.text       start:0x8010F5F0 end:0x8010FA4C
-
-game/fn_8010FA4C.c:
-	.text       start:0x8010FA4C end:0x8010FAB4
-
-game/ActorEventFieldOpCluster_8010FAB4.c:
-	.text       start:0x8010FAB4 end:0x801101C0
-
-game/fn_801101C0.c:
-	.text       start:0x801101C0 end:0x80111118
+musyx/runtime/synthmacros.c:
+	.text       start:0x8010CFB8 end:0x80111C54
 	.data       start:0x8025B1C0 end:0x8025B388
 
-game/ActorNodeExpiryScan_80111118.c:
-	.text       start:0x80111118 end:0x80111268
-
-game/ActorNodeListCluster_80111268.c:
-	.text       start:0x80111268 end:0x801117B4
-
-game/AllocAndInitSlotRecord.c:
-	.text       start:0x801117B4 end:0x80111BEC
-
-game/SlotRecordFreeListCluster_80111BEC.c:
-	.text       start:0x80111BEC end:0x80112084
-
-game/sweep/sweep_80112084.c:
-	.text       start:0x80112084 end:0x80112098
-
-game/InsertSlotRecordFreelistNode.c:
-	.text       start:0x80112098 end:0x8011219C
-
-game/LookupSlotRecordFreelistNode.c:
-	.text       start:0x8011219C end:0x801121EC
-
-game/MaybeAssignSlotRecordPriorityBucket.c:
-	.text       start:0x801121EC end:0x80112438
-
-game/MaybeFindOrReclaimSlotRecordSlot.c:
-	.text       start:0x80112438 end:0x80112898
-
-game/SlotPriorityListCluster_80112898.c:
-	.text       start:0x80112898 end:0x80113148
-
-game/fn_80113148.c:
-	.text       start:0x80113148 end:0x8011320C
-
-game/fn_8011320C.c:
-	.text       start:0x8011320C end:0x80113368
-
-game/SlotResourceClaimCluster_80113368.c:
-	.text       start:0x80113368 end:0x801134A4
-
-game/ResetSlotResourceClaimTables.c:
-	.text       start:0x801134A4 end:0x801135E8
+musyx/runtime/synthvoice.c:
+	.text       start:0x80111C54 end:0x801135E8
 
 musyx/runtime/synth_ac.c:
 	.text       start:0x801135E8 end:0x80113708
@@ -3293,62 +3146,23 @@ musyx/runtime/synth_adsr.c:
 	.text       start:0x80113708 end:0x80113EC8
 	.sdata2     start:0x8029FBF0 end:0x8029FC18
 
-game/sweep/sweep_8011467C.c:
-	.text       start:0x8011467C end:0x80114688
+musyx/runtime/synth_vsamples.c:
+	.text       start:0x80113EC8 end:0x8011467C
 
-dsp/MaybeFindAndAllocateSoundObject.c:
-	.text       start:0x801150B8 end:0x801151D4
+musyx/runtime/s_data.c:
+	.text       start:0x8011467C end:0x801151D4
 
-game/ClearScratchBuffer.c:
-	.text       start:0x80115588 end:0x801155C0
+musyx/runtime/hw_dspctrl.c:
+	.text       start:0x801151D4 end:0x80118508
 
-game/fn_80115710.c:
-	.text       start:0x80115710 end:0x80115730
+musyx/runtime/hw_volconv.c:
+	.text       start:0x80118508 end:0x80118BF8
 
-dsp/AccumulateRampFieldChangedBit.c:
-	.text       start:0x80115730 end:0x80115824
+musyx/runtime/snd3d.c:
+	.text       start:0x80118BF8 end:0x8011AFD4
 
-game/SnapRampFieldToTarget.c:
-	.text       start:0x80115824 end:0x8011586C
-
-game/AdvanceAnimationTimer.c:
-	.text       start:0x8011586C end:0x801158E0
-
-dsp/QuantizeDspAccumulatorStep.c:
-	.text       start:0x801158E0 end:0x8011598C
-
-dsp/IntegrateDspParamDeltas.c:
-	.text       start:0x8011598C end:0x80115C68
-
-dsp/SortDspTasksByField1C.c:
-	.text       start:0x80115C68 end:0x80115EC0
-
-dsp/BuildDspCommandBuffer.c:
-	.text       start:0x80115EC0 end:0x80118078
-
-game/InvokeAnimCallback.c:
-	.text       start:0x80118078 end:0x801180BC
-
-game/MaybeLinkTaskToChannelList.c:
-	.text       start:0x801180BC end:0x8011815C
-
-game/UnlinkTaskFromChannelList.c:
-	.text       start:0x8011815C end:0x801181BC
-
-game/GetMarkerStateBit.c:
-	.text       start:0x801196F8 end:0x80119718
-
-game/fn_80119718.c:
-	.text       start:0x80119718 end:0x80119B10
-
-game/DebugMarkerEventUtils.c:
-	.text       start:0x80119B10 end:0x80119C74
-
-dsp/fn_8011A770.c:
-	.text       start:0x8011A770 end:0x8011AF9C
-
-game/ResetDebugMarkerEventState.c:
-	.text       start:0x8011AF9C end:0x8011AFD4
+musyx/runtime/snd_init.c:
+	.text       start:0x8011AFD4 end:0x8011B0EC
 
 musyx/runtime/snd_math.c:
 	.text       start:0x8011B0EC end:0x8011B4AC
@@ -3366,110 +3180,25 @@ musyx/runtime/snd_service.c:
 dolphin/ax/DSPCode.c:
 	.data       start:0x8025C9E0 end:0x8025E3C0
 
-game/DebugMarker.c:
-	.text       start:0x8011D32C end:0x8011D538
+musyx/runtime/hardware.c:
+	.text       start:0x8011D32C end:0x8011E29C
 
-game/DebugMarkerActiveSlotIndex.c:
-	.text       start:0x8011D538 end:0x8011D548
+musyx/runtime/hw_aramdma.c:
+	.text       start:0x8011E29C end:0x8011ED0C
 
-game/IsSlotRecordLinked.c:
-	.text       start:0x8011D548 end:0x8011D568
+musyx/runtime/hw_dolphin.c:
+	.text       start:0x8011ED0C end:0x8011F198
 
-game/sweep/sweep_8011D568.c:
-	.text       start:0x8011D568 end:0x8011D570
+musyx/runtime/hw_memory.c:
+	.text       start:0x8011F198 end:0x8011F1EC
 
-game/SetSlotRecordField0x1C.c:
-	.text       start:0x8011D570 end:0x8011D584
+musyx/runtime/CheapReverb/creverb_fx.c:
+	.text       start:0x8011F1EC end:0x8011F284
 
-game/GetSlotRecordField0x9C.c:
-	.text       start:0x8011D954 end:0x8011D9A4
+musyx/runtime/CheapReverb/creverb.c:
+	.text       start:0x8011F284 end:0x8011FA84
 
-game/UnlinkTaskFromChannelListBySlotIndex.c:
-	.text       start:0x8011DDF4 end:0x8011DE20
-
-game/SetChannelRecordFields.c:
-	.text       start:0x8011DE20 end:0x8011DE48
-
-game/sweep/sweep_8011DE48.c:
-	.text       start:0x8011DE48 end:0x8011DE88
-
-game/fn_8011DE88.c:
-	.text       start:0x8011DE88 end:0x8011DEBC
-
-game/fn_8011DEBC.c:
-	.text       start:0x8011DEBC end:0x8011DEF0
-
-game/InvokeSlotHandlerBySlotIndex.c:
-	.text       start:0x8011DEF0 end:0x8011DF1C
-
-game/GetTableFieldOnly.c:
-	.text       start:0x8011E050 end:0x8011E074
-
-game/Nop_8011E074.c:
-	.text       start:0x8011E074 end:0x8011E078
-
-game/RateToPitchStep.c:
-	.text       start:0x8011E078 end:0x8011E0D4
-	.sdata2     start:0x8029FCC8 end:0x8029FCD8
-
-game/ForwardSimpleEvent2.c:
-	.text       start:0x8011E0D4 end:0x8011E0F8
-
-game/ForwardVoidCallToWaitForFlagByte0x281.c:
-	.text       start:0x8011E210 end:0x8011E254
-
-game/WaitForFlagByte0x281.c:
-	.text       start:0x8011E518 end:0x8011E530
-
-game/sweep/sweep_8011E81C.c:
-	.text       start:0x8011E81C end:0x8011E83C
-
-game/ShrinkCounter0x368.c:
-	.text       start:0x8011EBF8 end:0x8011EC10
-
-game/LookupOptionalOutParamTable.c:
-	.text       start:0x8011ECD4 end:0x8011ED0C
-
-game/AdvanceAudioRingBufferAndStartDma.c:
-	.text       start:0x8011ED0C end:0x8011EDB4
-
-game/sweep/sweep_8011EDB4.c:
-	.text       start:0x8011EDB4 end:0x8011EDC4
-
-game/AIStartDmaWrapper.c:
-	.text       start:0x8011EEF0 end:0x8011EF10
-
-game/fn_8011EF10.c:
-	.text       start:0x8011EF10 end:0x8011EF40
-
-dsp/DspCommand.c:
-	.text       start:0x8011EFFC end:0x8011F070
-
-dsp/GetElapsedTimeUnits.c:
-	.text       start:0x8011F070 end:0x8011F0BC
-
-game/ForceEnterSoundCriticalSection.c:
-	.text       start:0x8011F0BC end:0x8011F0E8
-
-game/SoundCriticalSection.c:
-	.text       start:0x8011F0E8 end:0x8011F158
-
-game/DebugMarkerInterruptWrappers.c:
-	.text       start:0x8011F158 end:0x8011F1C0
-
-game/InvokeDspTaskCallback.c:
-	.text       start:0x8011F1C0 end:0x8011F1EC
-
-game/sweep/sweep_8011F1EC.c:
-	.text       start:0x8011F1EC end:0x8011F248
-
-game/sweep/sweep_8011F248.c:
-	.text       start:0x8011F248 end:0x8011F284
-
-game/ForwardSimpleEvent3.c:
-	.text       start:0x8011FA60 end:0x8011FA84
-
-game/SoundResample.c:
+musyx/runtime/Chorus/chorus_fx.c:
 	.text       start:0x8011FA84 end:0x801202C4
 
 game/fn_801202C4.c:

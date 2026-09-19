@@ -11,10 +11,10 @@
  * despite living right next to fn_800CD31C (MaybeInvokeMarker's real
  * address), this instead calls ForwardToInvokeSoundFnWithCriticalSection
  * (game/LevelExitSoundCategoryThunks.h; its own real body forwards to
- * the now-landed InvokeSoundFnWithCriticalSection, game/
- * InvokeSoundFnWithCriticalSection.c), a much simpler function that
+ * the now-landed sndFXStartEx, game/
+ * sndFXStartEx.c), a much simpler function that
  * just masks its 3 arguments to u16/u8/u8
- * and forwards them plus a fixed 0 to InvokeSoundFnWithCriticalSection - no position/float
+ * and forwards them plus a fixed 0 to sndFXStartEx - no position/float
  * handling at all, unlike the MaybeInvokeMarker family. This is
  * genuinely NOT part of that family despite the retail-contiguous
  * address and the old "CallbackC" name it used to carry - it's the same

@@ -28,7 +28,7 @@ extern f32 lbl_8029F140;
  * otherwise it's just the actor's own position directly. Finally marks
  * the marker record's own `priority` byte (0x7F) and forwards it (plus
  * the computed position and `farg0`, itself threaded through
- * fn_800CD290 into InvokeDebugMarkerWrapper's own extraFloat argument) to
+ * fn_800CD290 into sndAddEmitter's own extraFloat argument) to
  * fn_800CD290.
  *
  * NonMatching, 10 real byte diffs (5 instructions): retail keeps every

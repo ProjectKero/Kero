@@ -39,7 +39,7 @@
  * callers lands) is the real way to close this. */
 typedef struct SlotRecord {
     /* Pointer to this task's live "note" parameter record - confirmed via
-     * dsp/IntegrateDspParamDeltas.c's own MaybeIntegrateDspParamDeltas,
+     * dsp/IntegrateDspParamDeltas.c's own HandleDepopVoice,
      * where the 2nd param (`voice`, real type SlotRecord* - it's walked
      * straight out of the same +0xC "active task" list `next` chases, and
      * its own +0xED reset matches `field0xED` below) reads `voice->note`
@@ -104,7 +104,7 @@ typedef struct SlotRecord {
      * confirmed via game/UnlinkTaskFromChannelList.c (cleared once
      * unlinked, checked as a no-op guard on entry). */
     u8 linked; /* +0xEC */
-    /* Both +0xED and +0xEE are cleared to 0 by game/MaybeLinkTaskToChannelList.c
+    /* Both +0xED and +0xEE are cleared to 0 by game/salActivateVoice.c
      * (TRUE 100%) at the exact moment a task is (re-)linked into a channel's
      * active-task list, right alongside `linked`/`channelIdx` - i.e. both
      * are real "fresh task" state, not padding. dsp/BuildDspCommandBuffer.c
@@ -113,7 +113,7 @@ typedef struct SlotRecord {
      * distinct u8 fields with consistent per-frame roles:
      *   +0xED: a one-shot "explicit fade-out has been started" latch. Set
      *     to 1 exactly when field0x24 bit 0x20 (a "kill/steal this voice"
-     *     request - see MaybeLinkTaskToChannelList.c's own comment on that
+     *     request - see salActivateVoice.c's own comment on that
      *     bit) fires adsrStartRelease(ramp, 0xA); tested (`!= 0`) to
      *     gate an early per-record integrate pass, and while still 0 the
      *     per-step loop instead calls adsrRelease whenever a
@@ -121,7 +121,7 @@ typedef struct SlotRecord {
      *     "start" only ever fires once per link, matching the "reset to 0
      *     on link" write here exactly.
      *   +0xEE: cleared here and again by the first per-record integrate
-     *     pass right after MaybeIntegrateDspParamDeltas runs; tested
+     *     pass right after HandleDepopVoice runs; tested
      *     alongside `linked` (`linked != 1 || field0xEE != 0`) as part of
      *     the condition that unlinks a task during that same pass - real
      *     purpose beyond "a carried-over/needs-reintegrate marker, cleared

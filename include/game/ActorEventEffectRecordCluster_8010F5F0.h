@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 
-void fn_8010F5F0(void *arg0, void *arg1);
+void mcmdAuxBFXSelect(void *arg0, void *arg1);
 void fn_8010F76C(void *arg0, void *arg1);
-void fn_8010F8E8(void *arg0, void *arg1);
+void mcmdPortamento(void *arg0, void *arg1);
 
 #endif

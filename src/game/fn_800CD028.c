@@ -2,7 +2,7 @@
 #include "game/fn_800CD028.h"
 #include "game/SoundBankState.h"
 
-void fn_8011A1A4(void *a);
+void sndRemoveListener(void *a);
 
 /**
  * @note Address: 0x800CD028
@@ -10,7 +10,7 @@ void fn_8011A1A4(void *a);
  * @note Match: 100% (fuzzy)
  *
  * If `g_songBankState.fieldA4` is set, clears it and calls
- * `fn_8011A1A4(&g_songBankState.pad014)`. Real struct/field meaning not
+ * `sndRemoveListener(&g_songBankState.pad014)`. Real struct/field meaning not
  * confirmed - `g_songBankState`'s own known SongBank sub-struct
  * (include/game/SongBank.h) lives at a different offset (+0x464+),
  * so this is a separate, still-unidentified region of the same shared
@@ -19,6 +19,6 @@ void fn_8011A1A4(void *a);
 void fn_800CD028(void) {
     if (g_songBankState.fieldA4 != 0) {
         g_songBankState.fieldA4 = 0;
-        fn_8011A1A4(&g_songBankState.pad014);
+        sndRemoveListener(&g_songBankState.pad014);
     }
 }

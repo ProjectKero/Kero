@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 LookupOptionalOutParamTable(s32 index, s32 *out);
+s32 aramGetStreamBufferAddress(s32 index, s32 *out);
 
 #endif

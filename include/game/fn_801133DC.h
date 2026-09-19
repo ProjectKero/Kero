@@ -7,6 +7,6 @@
  * (`mr r3,r31` immediately before the `bl`). See game/
  * SlotResourceClaimCluster_80113368.c's own doc comment for the real
  * claim-table body. */
-void fn_801133DC(void *ctx);
+void voiceSetLastStarted(void *ctx);
 
 #endif

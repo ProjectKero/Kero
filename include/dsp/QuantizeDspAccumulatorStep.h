@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void QuantizeDspAccumulatorStep(s32 *oldValueOut, s16 *stepOut, s32 *accum);
+void DoDepopFade(s32 *oldValueOut, s16 *stepOut, s32 *accum);
 
 #endif

@@ -37,7 +37,7 @@ typedef struct SoundBankState {
     u8 soundMode;                 /* +0x0C9 */
     u8 busy;                      /* +0x0CA - "init/command in progress" flag */
     u8 pad0CB[0x154 - 0xCB];
-    u8 region154[0x290 - 0x154];   /* +0x154 - opaque, passed to still-unclaimed fn_8011F248/fn_8010A3F8 */
+    u8 region154[0x290 - 0x154];   /* +0x154 - opaque, passed to still-unclaimed sndAuxCallbackPrepareReverbSTD/sndSetAuxProcessingCallbacks */
     u8 field290;                    /* +0x290 */
     u8 pad291[0x294 - 0x291];
     f32 field294;                    /* +0x294 */

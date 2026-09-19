@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-/* Confirmed 2-arg via game/AllocAndInitSlotRecord.c's own disasm (0x80111aac-
+/* Confirmed 2-arg via game/macStart.c's own disasm (0x80111aac-
  * 0x80111ab4): r3=rec, r4=arg12, both freshly set immediately before the
  * `bl`. `arg1` declared as the natural register width (`u32`, not `u8`)
  * even though the caller only ever passes an already-narrow byte value -

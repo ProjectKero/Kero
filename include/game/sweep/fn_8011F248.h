@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8011F248(void *arg0);
+void sndAuxCallbackPrepareReverbSTD(void *arg0);
 
 #endif

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8011A3C0(void);
+void StartContinousEmitters(void);
 
 #endif

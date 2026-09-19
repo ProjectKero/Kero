@@ -1,4 +1,4 @@
-"""Usage: python tools/musyx_map.py [--version 2.0.3] [--only file.c]
+"""Usage: python tools/musyx_map.py [--version 2.0.3] [--only file.c] [--axio]
 
 Compiles every MusyX runtime source from the ttyd decomp (C:/Dev/ttyd/libs/musyx)
 with ttyd's MusyX flags, then finds each compiled function in Kero's retail
@@ -14,6 +14,10 @@ from elfutil import read_elf_sections, get_str  # noqa: E402
 
 TTYD = 'C:/Dev/ttyd'
 SRC = TTYD + '/libs/musyx/src/musyx/runtime'
+MUSYX_INC = TTYD + '/libs/musyx/include'
+if '--axio' in sys.argv:  # AxioDL/musyx checkout instead of ttyd's copy
+    SRC = 'C:/Dev/musyx/src/musyx/runtime'
+    MUSYX_INC = 'C:/Dev/musyx/include'
 OUT = 'build/musyx_map'
 LO, HI = 0x80102C18, 0x801202C4
 
@@ -25,7 +29,7 @@ only = sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else None
 
 CFLAGS = ['-proc', 'gekko', '-nodefaults', '-nosyspath',
           '-i', TTYD + '/include', '-i', TTYD + '/libs/dolsdk2004/include',
-          '-i', TTYD + '/libs/dolsdk2004/include/libc', '-i', TTYD + '/libs/musyx/include',
+          '-i', TTYD + '/libs/dolsdk2004/include/libc', '-i', MUSYX_INC,
           '-inline', 'auto,depth=4', '-O4,p', '-fp', 'hard', '-enum', 'int', '-sym', 'on',
           '-Cpp_exceptions', 'off', '-str', 'reuse,pool,readonly', '-fp_contract', 'off',
           '-DMUSY_TARGET=MUSY_TARGET_DOLPHIN',

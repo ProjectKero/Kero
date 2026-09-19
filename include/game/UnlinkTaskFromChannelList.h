@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/SlotRecord.h"
 
-void MaybeUnlinkTaskFromChannelList(SlotRecord *task);
+void salDeactivateVoice(SlotRecord *task);
 
 #endif

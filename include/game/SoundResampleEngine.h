@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 /* Per-channel 4-tap resample scratch state, confirmed via ground-truth
- * disasm of MaybeResampleChannelSingleAdvance/MaybeResampleChannelDoubleAdvance (game/SoundResample.c). A 128-entry
+ * disasm of do_src1/do_src2 (game/SoundResample.c). A 128-entry
  * table of 4-float interpolation coefficient sets (lbl_8025E3D0, real
  * declared size 0x800 = 128*0x10) is indexed by the top bits of `phase`;
  * each output sample is a weighted sum of the last 4 raw source samples
@@ -26,8 +26,8 @@ typedef struct ResampleChannelState {
     u32 phaseStep;            /* +0x14 - per-output-sample phase
                                 * increment for this frame. */
     s32 modeSelector;          /* +0x18 - (stepRatio>>16)+1, set by the
-                                 * caller to pick MaybeResampleChannelSingleAdvance vs
-                                 * MaybeResampleChannelDoubleAdvance; not read by either
+                                 * caller to pick do_src1 vs
+                                 * do_src2; not read by either
                                  * resampler itself. */
     s32 sampleLimit;             /* +0x1C - wraparound limit for
                                    * sampleIndex (480). */
@@ -37,7 +37,7 @@ typedef struct ResampleChannelState {
 
 /* The real per-frame mixer/engine state driving 3 parallel
  * ResampleChannelState channels - confirmed via ground-truth disasm of
- * InitSoundResampleEngine (init) and UpdateSoundResampleEngine (per-frame update), both
+ * sndAuxCallbackPrepareChorus (init) and sndAuxCallbackChorus (per-frame update), both
  * game/SoundResample.c. Field roles beyond the resample-critical ones are
  * still only partially confirmed (see that file's own comments). */
 typedef struct SoundResampleEngine {
@@ -90,7 +90,7 @@ typedef struct SoundResampleEngine {
 
 /* The 3-channel batch of pending 20-record (0x20-byte stride) "next
  * chunk" source data bulk-copied into a SoundResampleEngine's chanBuf
- * each frame - confirmed via UpdateSoundResampleEngine's ground-truth disasm. */
+ * each frame - confirmed via sndAuxCallbackChorus's ground-truth disasm. */
 typedef struct SoundResamplePendingChunks {
     void *chan[3]; /* +0x00/+0x04/+0x08 - pointer to 20 32-byte records
                     * (480 bytes = one chanBuf segment) of pending raw

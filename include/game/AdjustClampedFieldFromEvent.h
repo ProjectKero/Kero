@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-u32 AdjustClampedFieldFromEvent(void *ctx, u32 *event);
+u32 mcmdAddKey(void *ctx, u32 *event);
 
 #endif

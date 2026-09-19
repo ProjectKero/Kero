@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeStartVoiceFadeSafe(s32 arg0, s32 arg1, s32 arg2);
+void sndVolume(s32 arg0, s32 arg1, s32 arg2);
 
 #endif

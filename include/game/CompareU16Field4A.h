@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 CompareU16Field4A(u16 *a, u16 *b);
+s32 smpcmp(u16 *a, u16 *b);
 
 #endif

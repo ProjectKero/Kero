@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-u32 GetElapsedTimeUnits(void);
+u32 salGetStartDelay(void);
 
 #endif

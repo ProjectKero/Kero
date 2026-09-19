@@ -6,7 +6,7 @@
  * words): {0, 0, 0} - all-zero either as s32 or f32 (bit-identical in
  * both interpretations, so this doesn't disambiguate the declared s32
  * type against the alternative f32 reading suggested by `adjustedPos`,
- * the sibling vector passed alongside it to InvokeDebugMarkerWrapper). Confirms this
+ * the sibling vector passed alongside it to sndAddEmitter). Confirms this
  * is a zero vector/color (likely a default marker position offset or
  * black default color), not a set of small nonzero flags. */
 extern s32 lbl_8014CC08[3];
@@ -19,19 +19,19 @@ extern s32 lbl_8014CC08[3];
  * Copies the 3-word constant lbl_8014CC08 onto the stack, copies `pos` onto
  * the stack too with its Y component negated, and forwards both copies - plus
  * `flags16`/`flags8`/`extraFloat` and g_songBankState.fieldC4 - to
- * InvokeDebugMarkerWrapper (gated behind a debug/marker-enable flag at
+ * sndAddEmitter (gated behind a debug/marker-enable flag at
  * -0x7698(r13), returning -1 immediately when unset - likely a
  * debug-visualization system left in retail but disabled by default).
  *
  * `flags16`/`flags8` are NOT u16/u8 in this function's OWN signature -
  * they're plain s32 locals that get explicitly truncated (`clrlwi`) right
- * before forwarding to InvokeDebugMarkerWrapper's genuinely-narrow u16/u8
+ * before forwarding to sndAddEmitter's genuinely-narrow u16/u8
  * parameters, reproducing retail's explicit clrlwi/mr dance.
  *
  * The trailing float arg is g_songBankState.fieldC4, loaded directly into f2
  * - not f1. This function's own single `lfs` never touches f1 at all -
- * InvokeDebugMarkerWrapper (and fn_80119718 beneath it) really takes 2 float
- * parameters (see fn_80119718's own prologue: `fmr f30,f1` / `fmr f29,f2`,
+ * sndAddEmitter (and AddEmitter beneath it) really takes 2 float
+ * parameters (see AddEmitter's own prologue: `fmr f30,f1` / `fmr f29,f2`,
  * stored to +0x2C/+0x38 of the record it builds).
  *
  * `extraFloat` (f1/+0x2C) is a real, confirmed argument, NOT dead or
@@ -62,5 +62,5 @@ void MaybeInvokeMarker(s32 flags16, void *pos, s32 flags8, f32 extraFloat) {
     adjustedPos[1] = -((f32 *) pos)[1];
     adjustedPos[2] = ((f32 *) pos)[2];
 
-    InvokeDebugMarkerWrapper(0, adjustedPos, copy, 0, (u16) flags16, (u8) flags8, 0, 0, extraFloat, g_songBankState.fieldC4);
+    sndAddEmitter(0, adjustedPos, copy, 0, (u16) flags16, (u8) flags8, 0, 0, extraFloat, g_songBankState.fieldC4);
 }

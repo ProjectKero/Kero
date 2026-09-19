@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_801181BC(SlotRecord *record);
+void salReconnectVoice(SlotRecord *record);
 
 #endif

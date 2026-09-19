@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/SoundResampleEngine.h"
 
-BOOL InitSoundResampleEngine(SoundResampleEngine *engine);
+BOOL sndAuxCallbackPrepareChorus(SoundResampleEngine *engine);
 
 #endif

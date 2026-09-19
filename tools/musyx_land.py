@@ -110,8 +110,13 @@ for b in blocks:
         other = [x for x in re.findall(r'\t(\.\w+)\s+start', b.group(2)) if x != '.text']
         print('  retire %s%s' % (name, (' (also has %s)' % ', '.join(other)) if other else ''))
     elif s < hi and e > lo:
-        sys.exit('%s overlaps the range partially: %#x-%#x' % (name, s, e))
-    elif s >= hi and insert_at is None:
+        if '--retire-overlapping' not in sys.argv:
+            sys.exit('%s overlaps the range partially: %#x-%#x (pass --retire-overlapping)' % (name, s, e))
+        retire.append(b)
+        print('  retire %s (overlaps: %#x-%#x)' % (name, s, e))
+        if s < lo:
+            continue
+    if s >= hi and insert_at is None:
         insert_at = b.start()
 
 ranges = [('.text', lo, hi)] + secs

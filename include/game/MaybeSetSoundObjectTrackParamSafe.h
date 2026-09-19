@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeSetSoundObjectTrackParamSafe(s32 arg0, s32 arg1);
+void sndSeqSpeed(s32 arg0, s32 arg1);
 
 #endif

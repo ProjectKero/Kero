@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_801059DC(void);
+void InitTrackEvents(void);
 
 #endif

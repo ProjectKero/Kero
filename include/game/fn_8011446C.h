@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8011446C(void);
+void vsSampleUpdates(void);
 
 #endif

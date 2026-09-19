@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeSendDspCommand(s32 arg0);
+void salCtrlDsp(s32 arg0);
 
 #endif

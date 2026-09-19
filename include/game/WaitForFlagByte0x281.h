@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeWaitForFlagByte0x281(void);
+void aramSyncTransferQueue(void);
 
 #endif

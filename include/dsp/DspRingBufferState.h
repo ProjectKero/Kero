@@ -5,7 +5,7 @@
 
 /* DSP command-stream ring-buffer bookkeeping, shared between
  * dsp/BuildDspCommandBuffer.c (the producer) and dsp/DspCommand.c's
- * MaybeSendDspCommand (which mails the ring's base address and the
+ * salCtrlDsp (which mails the ring's base address and the
  * pending chunk length straight to the DSP) - a chain of 0x180-byte
  * chunks, each one's header patched with a link to the next once its
  * length is known. Used to be 2 separate, differently-typed (u32 vs

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-f32 fn_80118BF8(void);
+f32 CheckRoomStatus(void);
 
 #endif

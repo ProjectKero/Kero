@@ -3,11 +3,11 @@
 
 #include <dolphin/types.h>
 
-void fn_80111268(void *ctx);
-void fn_80111314(void *ctx);
-void fn_80111404(void *ctx, u32 arg1);
-void fn_8011150C(void *ctx);
-void fn_801115B0(void *ctx);
-void fn_801116B8(void *ctx, s32 newState);
+void macSampleEndNotify(void *ctx);
+void macSetExternalKeyoff(void *ctx);
+void macSetPedalState(void *ctx, u32 arg1);
+void TimeQueueAdd(void *ctx);
+void macMakeActive(void *ctx);
+void macMakeInactive(void *ctx, s32 newState);
 
 #endif

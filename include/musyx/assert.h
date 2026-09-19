@@ -4,7 +4,7 @@
 #include "musyx/version.h"
 
 #if MUSY_TARGET == MUSY_TARGET_DOLPHIN
-extern void OSPanic(const char* file, int line, const char* msg, ...);
+extern void OSPanic(char* file, int line, char* msg, ...);
 extern void OSReport(const char* msg, ...);
 
 #ifndef MUSY_PANIC

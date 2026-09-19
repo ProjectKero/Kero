@@ -19,21 +19,21 @@
  * cached g_songBankState.songTable pointer (same "reload every time, never cache
  * across a call" convention SongBankTable.c's own functions use) and
  * driving a per-song sound-object handle through
- * MaybeFindAndAllocateSoundObject / ReleaseSoundObjectSafe /
- * MaybeSetSoundObjectVolumeSafe.
+ * sndSeqPlayEx / sndSeqStop /
+ * sndSeqVolume.
  *
  * RESOLVED 2026-09-11 (was open): AcquireSoundChannel writes 3 fields
  * into entry->pad (offsets 0xC/0x1A/0x1C relative to the entry, i.e. pad
- * offsets 0x0/0xE/0x10) before allocating. dsp/MaybeFindAndAllocateSoundObject.c
+ * offsets 0x0/0xE/0x10) before allocating. dsp/sndSeqPlayEx.c
  * (now landed) forwards its own arg3 - this same `&entry->pad[0]` pointer -
- * byte-identical (no offset added) into MaybeAllocateSoundObject's own
+ * byte-identical (no offset added) into seqStartPlay's own
  * already-documented `arg4` parameter, confirming this request block really
  * IS that same arg4 struct (flags word at pad+0x0, with `flags & 4`'s own
  * field range covering pad+0xE/+0x10 too) - NOT the fully-typed
- * SoundEventExtraParams struct src/dsp/MaybeDispatchSoundObjectEvent.c
+ * SoundEventExtraParams struct src/dsp/seqCrossFade.c
  * declares for a different, unrelated caller (that struct's own 4 fields
  * end 2 bytes short of this call's 0xE offset). Left as raw M2C_FIELD
- * offsets here rather than a named struct since MaybeAllocateSoundObject.c's
+ * offsets here rather than a named struct since seqStartPlay.c's
  * own field widths past pad+0x0 aren't independently re-verified.
  * SongBankEntry.pad's remaining bytes (past 0x1C) are still unconfirmed.
  */
@@ -56,7 +56,7 @@ s32 AcquireSoundChannel(s32 channel) {
         M2C_FIELD(entry, s32 *, 0xC) = 4;
         M2C_FIELD(entry, u16 *, 0x1A) = 0;
         M2C_FIELD(entry, u8 *, 0x1C) = 0x7F;
-        handle = MaybeFindAndAllocateSoundObject(entry->field0, entry->field1, (s32) entry->data, &entry->pad[0], 0);
+        handle = sndSeqPlayEx(entry->field0, entry->field1, (s32) entry->data, &entry->pad[0], 0);
         entry->handle = handle;
     }
     return handle;
@@ -74,7 +74,7 @@ void ReleaseSoundChannel(s32 channel) {
     SongBankEntry *entry = &g_songBankState.songTable[channel];
 
     if (entry->handle != -1) {
-        ReleaseSoundObjectSafe(entry->handle);
+        sndSeqStop(entry->handle);
         entry->handle = -1;
     }
 }
@@ -111,6 +111,6 @@ s32 MaybeSetSoundChannelVolume(s32 channel, s32 pan, s32 volume) {
     if (table[channel].handle != -1) {
         u8 pab = (pan * 0x7F) >> 8;
         u8 mode = (pan != 0) ? 0 : 2;
-        MaybeSetSoundObjectVolumeSafe(pab, (u16) volume, table[channel].handle, mode);
+        sndSeqVolume(pab, (u16) volume, table[channel].handle, mode);
     }
 }

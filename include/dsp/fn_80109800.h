@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s8 fn_80109800(u8 arg0);
+s8 synthIsFadeOutActive(u8 arg0);
 
 #endif

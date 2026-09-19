@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_80115710(s32 channelIdx);
+void salDeactivateStudio(s32 channelIdx);
 
 #endif
