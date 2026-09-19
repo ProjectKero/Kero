@@ -28,7 +28,7 @@
 #include "game/fn_8011DA80.h"
 #include "game/fn_8011DAAC.h"
 #include "game/MaybeAssignSlotRecordPriorityBucket.h"
-#include "game/fn_8011E078.h"
+#include "game/RateToPitchStep.h"
 #include "game/AdjustClampedFieldFromEvent.h"
 #include "game/SetSlotRecordField0x1C.h"
 #include "game/fn_801101C0.h"
@@ -136,16 +136,6 @@
  *   (0x801103F0-0x80110414) confirms r4 is never touched between those
  *   stores and the `bl`, but the callee's own body never reads r4 at
  *   all.
- * - Cases 0x1D/0x1E's "positive" branch call to fn_8011E078 (landed,
- *   game/fn_8011E078.c, `u32 fn_8011E078(u32 arg0)`) was rendered by
- *   m2c with ZERO arguments (`fn_8011E078()`) - disasm
- *   (0x80110904-0x80110920, and the 0x1E twin at
- *   0x80110968-0x80110984) shows the argument is computed via `extsh.`
- *   (a combined sign-extend + compare) right before the branch that
- *   picks the positive vs. negated path; m2c's dataflow didn't treat the
- *   register as "freshly set for this call" because the same
- *   instruction also produced the branch condition, but it's still the
- *   real, unmodified 1st argument in the positive-branch case.
  * - Case 0x9's second (call-site) lookup into the `lbl_8029C5D8`
  *   0x404-byte-stride record array used m2c's own placeholder
  *   `temp_r4_3 * 0x404` (the full "combined" candidate value, not an
@@ -550,9 +540,9 @@ void fn_801101C0(void *ctx) {
             M2C_FIELD(ctx, u8 *, 0x1B8) = (u8) ((u32) M2C_FIELD(lbl_8029C640, u32 *, 0) >> 8U);
             M2C_FIELD(ctx, s32 *, 0x1B0) = M2C_FIELD(ctx, u8 *, 0x1B8) << 0x10;
             if (signedVal >= 0) {
-                result = (s32) fn_8011E078((u32) signedVal);
+                result = (s32) RateToPitchStep((u32) signedVal);
             } else {
-                result = -(s32) fn_8011E078((u32) -signedVal);
+                result = -(s32) RateToPitchStep((u32) -signedVal);
             }
             M2C_FIELD(ctx, s32 *, 0x1A8) = result << 0x10;
             M2C_FIELD(lbl_8029C640, u32 *, 0) = 0;
@@ -566,9 +556,9 @@ void fn_801101C0(void *ctx) {
             M2C_FIELD(ctx, u8 *, 0x1B9) = (u8) ((u32) M2C_FIELD(lbl_8029C640, u32 *, 0) >> 8U);
             M2C_FIELD(ctx, s32 *, 0x1B4) = M2C_FIELD(ctx, u8 *, 0x1B9) << 0x10;
             if (signedVal >= 0) {
-                result = (s32) fn_8011E078((u32) signedVal);
+                result = (s32) RateToPitchStep((u32) signedVal);
             } else {
-                result = -(s32) fn_8011E078((u32) -signedVal);
+                result = -(s32) RateToPitchStep((u32) -signedVal);
             }
             M2C_FIELD(ctx, s32 *, 0x1AC) = result << 0x10;
             M2C_FIELD(lbl_8029C640, u32 *, 0) = 0;

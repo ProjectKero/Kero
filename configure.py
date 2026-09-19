@@ -1695,7 +1695,7 @@ config.libs = [
             Object(Matching, "game/InvokeSlotHandlerBySlotIndex.c"),
             Object(Matching, "game/GetTableFieldOnly.c"),
             Object(Matching, "game/Nop_8011E074.c"),
-            Object(Matching, "game/fn_8011E078.c"),
+            Object(Matching, "game/RateToPitchStep.c"),
             Object(Matching, "game/ForwardSimpleEvent2.c"),
             Object(Matching, "game/WaitForFlagByte0x281.c"),
             Object(Matching, "game/sweep/sweep_8011E81C.c"),

@@ -148,8 +148,17 @@ def main():
     m = re.search(r'^%s:[^\n]*\n((?:\t[^\n]*\n)*)' % re.escape(unit + '.c'), sp, re.M)
     if not m:
         sys.exit('%s: no splits.txt entry' % unit)
-    line = '\t.sdata2     start:0x%08X end:0x%08X%s' % (start, end, snl)
-    sp = sp[:m.end()] + line + sp[m.end():] if not m.group(1) else sp[:m.end(1)] + line + sp[m.end(1):]
+    block = m.group(0)
+    old = re.search(r'\t\.sdata2\s+start:0x([0-9A-Fa-f]+) end:0x([0-9A-Fa-f]+)', block)
+    if old and int(old.group(1), 16) == end:
+        new_block = block.replace(old.group(0), '\t.sdata2     start:0x%08X end:0x%s' % (start, old.group(2)))
+    elif old and int(old.group(2), 16) == start:
+        new_block = block.replace(old.group(0), '\t.sdata2     start:0x%s end:0x%08X' % (old.group(1), end))
+    elif old:
+        sys.exit('%s: already owns .sdata2 %s-%s, not adjacent' % (unit, old.group(1), old.group(2)))
+    else:
+        new_block = block + '\t.sdata2     start:0x%08X end:0x%08X%s' % (start, end, snl)
+    sp = sp[:m.start()] + new_block + sp[m.end():]
     print('%s: .sdata2 0x%08X-0x%08X' % (unit, start, end))
     if not dry:
         open(path, 'w', encoding='latin-1', newline='').write(text)

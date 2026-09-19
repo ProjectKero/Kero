@@ -994,6 +994,7 @@ game/fn_80060EFC.c:
 
 game/fn_80062460.c:
 	.text       start:0x80062460 end:0x800624E0
+	.sdata2     start:0x8029DC50 end:0x8029DC58
 
 game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c:
 	.text       start:0x8006279C end:0x80062804
@@ -3420,9 +3421,9 @@ game/GetTableFieldOnly.c:
 game/Nop_8011E074.c:
 	.text       start:0x8011E074 end:0x8011E078
 
-game/fn_8011E078.c:
+game/RateToPitchStep.c:
 	.text       start:0x8011E078 end:0x8011E0D4
-	.sdata2     start:0x8029FCD0 end:0x8029FCD8
+	.sdata2     start:0x8029FCC8 end:0x8029FCD8
 
 game/ForwardSimpleEvent2.c:
 	.text       start:0x8011E0D4 end:0x8011E0F8
