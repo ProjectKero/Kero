@@ -89,9 +89,20 @@ def render_header(entries: dict, configure_text: str) -> str:
     lines.append(f" * here ({len(entries)} of the table's real 508 slots as of generation")
     lines.append(" * time) - still-unclaimed slots simply don't have a constant yet. */")
     lines.append("typedef enum ActorEventOpcode {")
+    # Collisions can happen two ways: the literal same handler installed at
+    # multiple table indices (e.g. a shared no-op stub), OR two DIFFERENT
+    # handler names that happen to collapse to the same enum spelling once
+    # to_enum_name() strips a leading "Op" (e.g. "RequestX" and "OpRequestX").
+    # Always dedupe on the post-transform name, not the raw one.
+    enum_names = {index: to_enum_name(entries[index], index) for index in entries}
+    seen_enum_names = {}
+    for enum_name in enum_names.values():
+        seen_enum_names[enum_name] = seen_enum_names.get(enum_name, 0) + 1
     for index in sorted(entries):
         name = entries[index]
-        enum_name = to_enum_name(name, index)
+        enum_name = enum_names[index]
+        if seen_enum_names[enum_name] > 1:
+            enum_name = f"{enum_name}_{index}"
         status = find_object_status(name, configure_text)
         tag = "  /* NonMatching */" if status == "NonMatching" else ""
         lines.append(f"    {enum_name} = 0x100 + {index},{tag}")
