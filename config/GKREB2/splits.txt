@@ -2723,6 +2723,7 @@ dolphin/dsp/dsp_task.c:
 dolphin/card/CARDBios.c:
 	.text       start:0x800E27DC end:0x800E3B14
 	.data       start:0x80259AD0 end:0x80259B40
+	.bss        start:0x8026B000 end:0x8026B220
 	.sdata      start:0x8029BEC8 end:0x8029BED0
 	.sbss       start:0x8029C4A8 end:0x8029C4B0
 

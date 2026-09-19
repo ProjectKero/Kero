@@ -14,47 +14,20 @@
  * each piece's own "not byte-contiguous with the other" comment was stale
  * once CARDInit/the rest of this range filled the gaps between them. */
 
-/* Real card-info array, real name/type confirmed against pikmin2's own
- * src/Dolphin/card/CARDBios.c (`CARDControl __CARDBlock[2];`) - shared
- * .bss global; see dolphin/card/CARDUnlock.c's own comment for the
- * other users of this same array. */
-extern CARDControl __CARDBlock[2];
+CARDControl __CARDBlock[2];
 #define CARD(channel) (&__CARDBlock[channel])
 
-/* Real __CARDEncode (real SDK: `static u16 __CARDEncode;`) - shared .sbss
- * word, backing storage now claimed/retyped in game/OSInternalStateGap4b.c
- * (was the first 2 bytes of that file's own catch-all lbl_8029C4A8[0x8]). */
-extern u16 __CARDEncode;
+static u16 __CARDEncode;
 
-/* Real __CARDVersion (pikmin2 Dolphin/card/CARDBios.c: `const char*
- * __CARDVersion = "...";`) - confirmed via raw DOL bytes at 0x80259AD0,
- * byte-for-byte identical to pikmin2's own string (dtk auto-detected this
- * exact symbol, lbl_80259AD0, size 0x46, once this real definition
- * existed to reference it). Kept as a direct string-literal pointer
- * initializer (not a named `const char[]` array) - a named const array
- * placed the literal in .rodata instead of retail's real .data, the same
- * MWCC-placement quirk already seen with vi.c's __VIVersion/timing/taps;
- * this direct-literal form (matching pikmin2's own declaration shape
- * exactly, and already proven correct for __AIVersion/__ARVersion in this
- * same blob) lands it in .data as expected. This also produces this
- * word's own real .sdata claim (0x8029BEC8-0x8029BED0). See
- * kero_data_gap_sweep_2026_09_12 memory. */
-const char *lbl_8029BEC8 = "<< Dolphin SDK - CARD\trelease build: Apr 17 2003 12:34:19 (0x2301) >>";
+const char *__CARDVersion = "<< Dolphin SDK - CARD\trelease build: Apr 17 2003 12:34:19 (0x2301) >>";
 
 /* Real DSPInit (dolphin/dsp/dsp.c's own claim ends exactly at this
  * address, 0x800E1DD4 - out of this claim's own scope, still entirely
  * unclaimed; declared via the already-included <dolphin/dsp.h> - was
  * fn_800E1DD4). */
 
-/* Real OSResetFunctionInfo struct CARDInit registers with
- * OSRegisterResetFunction (real SDK: `static OSResetFunctionInfo
- * ResetFunctionInfo = { OnReset, 127 };`) - still-unclaimed 0x10-byte
- * .data struct; confirmed via raw DOL bytes at 0x80259B18 (func=
- * 0x800E3AC4, priority=0x7F, next/prev=0), which independently confirms
- * OnReset_800E3AC4's own identity below. Kept as an extern reference to
- * the existing still-unclaimed word, same convention as lbl_8029BEC8
- * above. */
-extern OSResetFunctionInfo lbl_80259B18;
+BOOL OnReset_800E3AC4(BOOL f);
+static OSResetFunctionInfo ResetFunctionInfo = {OnReset_800E3AC4, 127};
 
 static s32 Retry(s32 channel);
 
@@ -551,84 +524,28 @@ s32 __CARDEraseSector(s32 channel, u32 addr, CARDCallback callback) {
 /**
  * @note Address: 0x800E3650
  * @note Size: 0xAC
- * @note Match: 97.33% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * Real SDK function, confirmed via disasm cross-check against pikmin2's
- * real CARDInit (structurally identical call sequence) - see
- * game/GameInit.c's own comment for the original identification. Renamed
- * from fn_800E3650 (real name was already in config/GKREB2/symbols.txt).
- *
- * NonMatching, 1 real instruction (4 bytes: 172 retail vs 176 ours) - a
- * genuine -O4 register-allocation tie-break, not a logic difference: every
- * field offset/branch/call argument is byte-identical. Retail computes
- * `&__CARDBlock[0]` directly into r30 (the register live across BOTH the
- * early diskID guard AND the whole channel loop that follows) via a single
- * `lis/addi` targeting r30; every source shape tried here instead computes
- * the same address into a scratch register first (r3) and then copies it
- * into r30 with an extra `addi r30,r3,0`, regardless of whether the guard
- * uses a persistent `card` local (assignment-before-if, assignment-in-if,
- * combined declaration+initializer) or literal `__CARDBlock[0]`/`[1]`
- * array-subscript syntax matching pikmin2's own real source verbatim (the
- * array form actually regresses further, to 180 bytes: the loop then also
- * fails to reuse r30 from the guard and recomputes it from scratch). Not
- * chased further this pass - a good decomp-permuter candidate.
- *
- * 2026-09-10: re-tried against a fresh side-by-side comparison with
- * pikmin2/ac-decomp's own CARDInit sources per the user's suggestion.
- * ac-decomp's CARDBios.c has a real CARDInit too, but it's from a
- * materially different SDK revision (wraps the whole body in
- * `if (!diskID0 || !diskID1)` instead of an early return, and calls
- * DSPInit() where this build calls __CARDEncode/OSRegisterVersion/
- * fn_800E1DD4 first) - not usable as a byte-shape reference here, only
- * pikmin2 is (matches this project's own established convention that
- * pikmin2, not ac-decomp/tww, is the reference for non-TRK/MSL Dolphin
- * SDK internals). Tried 2 more variants: (1) pikmin2's exact combined
- * form (drop the persistent `card` local entirely, index `CARD(0)`/
- * `CARD(1)` directly in the guard, declare a fresh `CARDControl *card`
- * inside the loop body each iteration instead of incrementing one) -
- * regressed to the same 180-byte class as the previous array-form
- * attempt (confirmed via the semantic-aligned `diff --full`, not just
- * raw fixed-offset byte counts, which cascade into dozens of apparent
- * mismatches once a single extra instruction shifts everything after
- * it - the real diff is still exactly the one instruction described
- * above). (2) `register CARDControl *card = CARD(0);` hint on the
- * original form - zero effect, byte-identical output. Reconfirmed
- * genuinely not source-fixable under this compiler; still a real
- * decomp-permuter candidate, not yet run.
- *
- * 2026-09-10: ran decomp-permuter (single-function isolated base.c,
- * `-j 20 --best-only --stop-on-zero --genetic`, real GC/1.2.5n
- * compile.sh cross-checked against build.ninja) - 147,017 iterations
- * over ~8 minutes wall clock, auto-stopped by the stall-timeout guard
- * (487s with no new best-scoring candidate past the first one). Base
- * score 115; best found was score 100 (`output-100-1`), but reading
- * its diff shows it's a BROKEN candidate, not a real improvement: it
- * hoists `new_var = card` ONCE before the loop and rewrites the loop
- * body to use `new_var` instead of `card`, while the loop header still
- * does `card++` - so `new_var` never advances and the candidate would
- * write CARD(0)'s result/threadQueue/alarm fields twice instead of
- * CARD(0) then CARD(1), silently corrupting CARD(1)'s init. Rejected,
- * not landed (same false-positive class the scorer is known to produce
- * - see kero_permuter_playbook memory). No valid candidate beat base
- * in this run; still flagged as a good candidate for a future,
- * longer/differently-seeded permuter pass, not confirmed unfixable.
+ * Matches only with __CARDBlock defined in this TU (as in the SDK): with
+ * an extern, MWCC loads the base into a scratch register first.
  */
 void CARDInit(void) {
-    CARDControl *card = CARD(0);
     s32 channel;
 
-    if (card->diskID && CARD(1)->diskID) {
+    if (__CARDBlock[0].diskID && __CARDBlock[1].diskID) {
         return;
     }
 
     __CARDEncode = OSGetFontEncode();
 
-    OSRegisterVersion(lbl_8029BEC8);
+    OSRegisterVersion(__CARDVersion);
 
     DSPInit();
     OSInitAlarm();
 
-    for (channel = 0; channel < 2; channel++, card++) {
+    for (channel = 0; channel < 2; channel++) {
+        CARDControl *card = &__CARDBlock[channel];
+
         card->result = CARD_RESULT_NOCARD;
         OSInitThreadQueue(&card->threadQueue);
         OSCreateAlarm(&card->alarm);
@@ -636,7 +553,7 @@ void CARDInit(void) {
 
     __CARDSetDiskID((const DVDDiskID *) OSPhysicalToCached(0));
 
-    OSRegisterResetFunction(&lbl_80259B18);
+    OSRegisterResetFunction(&ResetFunctionInfo);
 }
 
 /**
