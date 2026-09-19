@@ -676,6 +676,41 @@ def _resolve_section_local_symbol(path, name):
     return resolved
 
 
+_DEFINED_SYMBOLS_CACHE = {}
+
+
+def _defined_symbols(path):
+    """Names of symbols DEFINED (not merely referenced) in the object at path."""
+    if path not in _DEFINED_SYMBOLS_CACHE:
+        data = open(path, "rb").read()
+        sections, _ = read_elf_sections(data)
+        out = set()
+        for sec in sections:
+            if sec[1] != 2:  # SHT_SYMTAB
+                continue
+            off, size, strtab = sec[2], sec[3], sections[sec[4]][2]
+            for i in range(size // 16):
+                name_off, _val, _sz, _info, _other, shndx = struct.unpack(">IIIBBH", data[off + i * 16 : off + i * 16 + 16])
+                if shndx != 0:
+                    out.add(get_str(data, name_off, strtab))
+        _DEFINED_SYMBOLS_CACHE[path] = out
+    return _DEFINED_SYMBOLS_CACHE[path]
+
+
+def _is_shadow_static(name, t_reloc, target_path):
+    """True when `name` is an MWCC function-local static `X$N` but retail's
+    relocation at the same spot targets a symbol retail's own object does NOT
+    define - i.e. our source carries a private copy of data retail keeps in
+    another unit (an m2c artifact that reads zeroes/stale data at runtime),
+    not the same object. `_resolve_symbol_name_to_addr` strips `$N` and would
+    otherwise treat the two as equal."""
+    head, sep, suffix = name.rpartition("$")
+    if not (sep and suffix.isdigit()):
+        return False
+    defined = _defined_symbols(target_path)
+    return any(r[0] not in defined for r in t_reloc)
+
+
 def _reloc_key(reloc, path=None):
     """Turns a (name, type, addend) relocation tuple into a comparison key
     that resolves the name to its real address when possible, falling back
@@ -808,6 +843,12 @@ def raw_bytes_match(target_path: str, base_path: str, symbol: str):
         t_reloc = relocs_in_word(t_relocs, t_val, i)
         b_reloc = relocs_in_word(b_relocs, b_val, i)
         if t_reloc or b_reloc:
+            shadow = [r for r in b_reloc if _is_shadow_static(r[0], t_reloc, target_path)]
+            if shadow:
+                diffs.append((i, f"shadow static copy: base references its own function-local "
+                                 f"{shadow[0][0]} where retail references the real {shadow[0][0].rpartition('$')[0]} "
+                                 f"defined elsewhere: target={t_reloc} base={b_reloc}"))
+                continue
             t_keys = [_reloc_key(r, target_path) for r in t_reloc]
             b_keys = [_reloc_key(r, base_path) for r in b_reloc]
             if t_keys != b_keys:
