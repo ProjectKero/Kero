@@ -8,7 +8,7 @@
 #include "game/fn_8011D2CC.h"
 #include "game/InvokeListEntryKind2.h"
 #include "game/SoundRandom.h"
-#include "game/fn_80113708.h"
+#include "dsp/PitchRate.h"
 #include "game/ActorEventVoiceHandlerCluster_8010D730.h"
 
 /**
@@ -55,8 +55,8 @@
  *   `!= 0xFFFF` guard (r3 is never reloaded between that comparison and
  *   the `bl`), so it's hoisted into a named local (`soundId` below) and
  *   passed explicitly.
- * - fn_80113708 takes ONE argument per its own confirmed header
- *   (include/game/fn_80113708.h) - m2c's raw guess for fn_8010DFCC's 2
+ * - CentsToMilliRatio takes ONE argument per its own confirmed header
+ *   (include/game/CentsToMilliRatio.h) - m2c's raw guess for fn_8010DFCC's 2
  *   call sites added a spurious 2nd (f64) argument; disasm confirms only
  *   r3 is ever set before either `bl`.
  *
@@ -417,10 +417,10 @@ void fn_8010DFCC(void *arg0, void *arg1) {
 
     M2C_FIELD(arg0, s8 *, 0x1DC) = 1;
     M2C_FIELD(arg0, s8 *, 0x202) = 0;
-    M2C_FIELD(arg0, s32 *, 0x1F0) = fn_80113708(pitch0);
+    M2C_FIELD(arg0, s32 *, 0x1F0) = CentsToMilliRatio(pitch0);
     idx = (((rateRaw >> 8) & 0xFF) | (rateRaw << 8)) >> 2;
     idx &= 0x3FFF;
-    M2C_FIELD(arg0, s32 *, 0x1F4) = fn_80113708(pitch1);
+    M2C_FIELD(arg0, s32 *, 0x1F4) = CentsToMilliRatio(pitch1);
     if (idx > 0x3FFU) {
         idx = 0x3FF;
     }

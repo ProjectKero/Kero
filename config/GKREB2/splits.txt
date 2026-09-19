@@ -3286,11 +3286,9 @@ game/SlotResourceClaimCluster_80113368.c:
 game/ResetSlotResourceClaimTables.c:
 	.text       start:0x801134A4 end:0x801135E8
 
-game/ScaleU16ToInt.c:
-	.text       start:0x801135E8 end:0x80113624
-
-game/fn_80113708.c:
-	.text       start:0x80113708 end:0x80113760
+dsp/PitchRate.c:
+	.text       start:0x801135E8 end:0x80113760
+	.sdata2     start:0x8029FBD8 end:0x8029FC08
 
 dsp/PitchRampState.c:
 	.text       start:0x80113760 end:0x80113E44
