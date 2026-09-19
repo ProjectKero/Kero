@@ -16,6 +16,10 @@ p = 'config/GKREB2/symbols.txt'
 s = open(p, encoding='utf-8', newline='').read()
 t = re.sub(r'^(%s) = ' % '|'.join(map(re.escape, ren)), lambda m: ren[m.group(1)] + ' = ', s, flags=re.M)
 missing = [k for k in ren if not re.search(r'^%s = ' % re.escape(k), s, re.M)]
+existing = set(re.findall(r'^(\S+) = ', s, re.M))
+clash = [n for o, n in ren.items() if n in existing and n not in ren]
+if clash:
+    sys.exit('already in symbols.txt, would create duplicates: ' + ', '.join(clash))
 if missing:
     print('not in symbols.txt:', ', '.join(missing))
 open(p, 'w', encoding='utf-8', newline='').write(t)
