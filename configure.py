@@ -494,7 +494,7 @@ config.libs = [
             Object(Matching, "musyx/runtime/snd3d.c"),
             Object(Matching, "musyx/runtime/snd_init.c"),
             Object(NonMatching, "musyx/runtime/hardware.c"),
-            Object(NonMatching, "musyx/runtime/hw_aramdma.c"),
+            Object(Matching, "musyx/runtime/hw_aramdma.c"),
             Object(Matching, "musyx/runtime/CheapReverb/creverb_fx.c"),
             Object(Matching, "musyx/runtime/CheapReverb/creverb.c"),
             Object(Matching, "musyx/runtime/Chorus/chorus_fx.c"),
