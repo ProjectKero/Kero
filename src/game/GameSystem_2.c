@@ -28,6 +28,52 @@ extern u32 g_connectedPadMask;
 extern u32 g_connectedPadCount;
 
 /**
+ * @note Address: 0x8012EE58
+ * @note Size: 0xFC
+ * @note Match: 100% (fuzzy)
+ *
+ * Refreshes all 4 controller slots (PADRead + PADClamp +
+ * UpdatePadSlot) the first time it's called with port 0 in a given
+ * frame, tracking newly-disconnected controllers via lbl_8025EC28's
+ * PAD_CHANx_BIT table and force-resetting them via PADReset. Always
+ * returns a pointer to the combined PadSlot state for the requested
+ * port.
+ */
+PadSlot *UpdatePadSystem(s32 port) {
+    if (port == 0) {
+        PADStatus statuses[4];
+        s32 resetMask = 0;
+        s32 i;
+
+        PADRead(statuses);
+        PADClamp(statuses);
+
+        g_connectedPadCount = 0;
+        g_connectedPadMask = 0;
+
+        for (i = 0; i < 4; i++) {
+            switch (statuses[i].err) {
+            case PAD_ERR_NONE:
+            case PAD_ERR_TRANSFER:
+                g_connectedPadCount++;
+                g_connectedPadMask |= 1 << i;
+                break;
+            case PAD_ERR_NO_CONTROLLER:
+                resetMask |= lbl_8025EC28[i];
+                break;
+            }
+            UpdatePadSlot(&statuses[i], &PadSlotTable[i]);
+        }
+
+        if (resetMask != 0) {
+            PADReset(resetMask);
+        }
+    }
+
+    return &PadSlotTable[port];
+}
+
+/**
  * @note Address: 0x8012EF54
  * @note Size: 0x21C
  * @note Match: 100% (fuzzy)
@@ -129,50 +175,4 @@ void UpdatePadSlot(PADStatus *status, PadSlot *slot) {
     }
 
     memset(slot, 0, 0x24);
-}
-
-/**
- * @note Address: 0x8012EE58
- * @note Size: 0xFC
- * @note Match: 100% (fuzzy)
- *
- * Refreshes all 4 controller slots (PADRead + PADClamp +
- * UpdatePadSlot) the first time it's called with port 0 in a given
- * frame, tracking newly-disconnected controllers via lbl_8025EC28's
- * PAD_CHANx_BIT table and force-resetting them via PADReset. Always
- * returns a pointer to the combined PadSlot state for the requested
- * port.
- */
-PadSlot *UpdatePadSystem(s32 port) {
-    if (port == 0) {
-        PADStatus statuses[4];
-        s32 resetMask = 0;
-        s32 i;
-
-        PADRead(statuses);
-        PADClamp(statuses);
-
-        g_connectedPadCount = 0;
-        g_connectedPadMask = 0;
-
-        for (i = 0; i < 4; i++) {
-            switch (statuses[i].err) {
-            case PAD_ERR_NONE:
-            case PAD_ERR_TRANSFER:
-                g_connectedPadCount++;
-                g_connectedPadMask |= 1 << i;
-                break;
-            case PAD_ERR_NO_CONTROLLER:
-                resetMask |= lbl_8025EC28[i];
-                break;
-            }
-            UpdatePadSlot(&statuses[i], &PadSlotTable[i]);
-        }
-
-        if (resetMask != 0) {
-            PADReset(resetMask);
-        }
-    }
-
-    return &PadSlotTable[port];
 }

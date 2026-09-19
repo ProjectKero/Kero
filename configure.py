@@ -308,7 +308,7 @@ cflags_rel = [
     "-sdata2 0",
 ]
 
-config.linker_version = "GC/2.7"  # TEMPORARY: GC/2.6's mwldeppc.exe hangs on certain small fragmented splits during "Optimizing" (see kero_linker_hang_bug memory) - GC/2.7 doesn't hang. Revert to "GC/2.6" once the underlying split-fragmentation issue is fixed for real.
+config.linker_version = "GC/2.6"
 
 
 # Helper function for Dolphin libraries

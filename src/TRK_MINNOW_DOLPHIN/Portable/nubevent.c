@@ -5,6 +5,16 @@
 
 TRKEventQueue gTRKEventQueue;
 
+void TRKDestructEvent(TRKEvent *arg0) {
+    TRKReleaseBuffer(arg0->msgBufID);
+}
+
+void TRKConstructEvent(TRKEvent *arg0, s8 arg1) {
+    arg0->eventType = arg1;
+    arg0->eventID = 0;
+    arg0->msgBufID = -1;
+}
+
 DSError TRKPostEvent(TRKEvent *event) {
     u32 eventID;
     DSError ret = DS_NoError;
@@ -60,14 +70,4 @@ DSError TRKInitializeEventQueue(void) {
     gTRKEventQueue.eventID = 0x100;
     TRKReleaseMutex(&gTRKEventQueue);
     return DS_NoError;
-}
-
-void TRKDestructEvent(TRKEvent *arg0) {
-    TRKReleaseBuffer(arg0->msgBufID);
-}
-
-void TRKConstructEvent(TRKEvent *arg0, s8 arg1) {
-    arg0->eventType = arg1;
-    arg0->eventID = 0;
-    arg0->msgBufID = -1;
 }

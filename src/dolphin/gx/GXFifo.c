@@ -17,6 +17,85 @@ OSThread *__GXCurrentThread;
 GXFifoObj *GPFifo;
 GXFifoObj *CPUFifo;
 
+extern u32 __GXOverflowCount; /* real dolphin/gx/GXFifo.c static, see game/OSInternalStateGap5.c's own comment for why it's declared there */
+
+/**
+ * @note Address: N/A
+ * @note Size: 0x50
+ *
+ * No standalone address in pikmin2's own build either (always inlined into
+ * GXCPInterruptHandler below, confirmed via that function's own disasm
+ * matching this body instruction-for-instruction).
+ */
+static void GXOverflowHandler(void) {
+    __GXOverflowCount += 1;
+    __GXWriteFifoIntEnable(0, 1);
+    __GXWriteFifoIntReset(1, 0);
+    GXOverflowSuspendInProgress = GX_TRUE;
+    OSSuspendThread(__GXCurrentThread);
+}
+
+/**
+ * @note Address: N/A
+ * @note Size: 0x44
+ *
+ * Same always-inlined-into-GXCPInterruptHandler class as GXOverflowHandler above.
+ */
+static void GXUnderflowHandler(void) {
+    OSResumeThread(__GXCurrentThread);
+    GXOverflowSuspendInProgress = GX_FALSE;
+    __GXWriteFifoIntReset(1, 1);
+    __GXWriteFifoIntEnable(1, 0);
+}
+
+/**
+ * @note Address: N/A
+ * @note Size: 0x80
+ *
+ * Same always-inlined-into-GXCPInterruptHandler class as the 2 handlers above.
+ */
+static void GXBreakPointHandler(OSContext *context) {
+    OSContext bpContext;
+    GX_SET_REG(__GXData->cpEnable, 0, 26, 26);
+    GX_SET_CP_REG(1, __GXData->cpEnable);
+
+    if (BreakPointCB) {
+        OSClearContext(&bpContext);
+        OSSetCurrentContext(&bpContext);
+        BreakPointCB();
+        OSClearContext(&bpContext);
+        OSSetCurrentContext(context);
+    }
+}
+
+/**
+ * @note Address: 0x800EA658
+ * @note Size: 0x134
+ * @note Match: 100% (fuzzy)
+ *
+ * Confirmed via direct disasm that retail fully inlines all 3 of GXOverflowHandler/
+ * GXUnderflowHandler/GXBreakPointHandler here (matches pikmin2's own build,
+ * where all 3 also have no standalone address - "N/A" in pikmin2's own doc
+ * comments). Every literal bit position (cpEnable>>3&1, cpStatus>>1&1, etc)
+ * and call was read directly off real Kero disasm before being cross-
+ * checked against pikmin2's source, not assumed.
+ */
+void GXCPInterruptHandler(__OSInterrupt interrupt, OSContext *context) {
+    __GXData->cpStatus = GX_GET_CP_REG(0);
+
+    if ((__GXData->cpEnable >> 3 & 1) && (__GXData->cpStatus >> 1 & 1)) {
+        GXUnderflowHandler();
+    }
+
+    if ((__GXData->cpEnable >> 2 & 1) && (__GXData->cpStatus >> 0 & 1)) {
+        GXOverflowHandler();
+    }
+
+    if ((__GXData->cpEnable >> 5 & 1) && (__GXData->cpStatus >> 4 & 1)) {
+        GXBreakPointHandler(context);
+    }
+}
+
 void GXInitFifoBase(GXFifoObj *fifo, void *base, u32 size) {
     GXFifoObjPriv *pFifo = (GXFifoObjPriv *)fifo;
     pFifo->base = base;
@@ -130,85 +209,6 @@ GXBreakPtCallback GXSetBreakPtCallback(GXBreakPtCallback cb) {
     BreakPointCB = cb;
     OSRestoreInterrupts(interrupts);
     return oldCallback;
-}
-
-extern u32 __GXOverflowCount; /* real dolphin/gx/GXFifo.c static, see game/OSInternalStateGap5.c's own comment for why it's declared there */
-
-/**
- * @note Address: N/A
- * @note Size: 0x50
- *
- * No standalone address in pikmin2's own build either (always inlined into
- * GXCPInterruptHandler below, confirmed via that function's own disasm
- * matching this body instruction-for-instruction).
- */
-static void GXOverflowHandler(void) {
-    __GXOverflowCount += 1;
-    __GXWriteFifoIntEnable(0, 1);
-    __GXWriteFifoIntReset(1, 0);
-    GXOverflowSuspendInProgress = GX_TRUE;
-    OSSuspendThread(__GXCurrentThread);
-}
-
-/**
- * @note Address: N/A
- * @note Size: 0x44
- *
- * Same always-inlined-into-GXCPInterruptHandler class as GXOverflowHandler above.
- */
-static void GXUnderflowHandler(void) {
-    OSResumeThread(__GXCurrentThread);
-    GXOverflowSuspendInProgress = GX_FALSE;
-    __GXWriteFifoIntReset(1, 1);
-    __GXWriteFifoIntEnable(1, 0);
-}
-
-/**
- * @note Address: N/A
- * @note Size: 0x80
- *
- * Same always-inlined-into-GXCPInterruptHandler class as the 2 handlers above.
- */
-static void GXBreakPointHandler(OSContext *context) {
-    OSContext bpContext;
-    GX_SET_REG(__GXData->cpEnable, 0, 26, 26);
-    GX_SET_CP_REG(1, __GXData->cpEnable);
-
-    if (BreakPointCB) {
-        OSClearContext(&bpContext);
-        OSSetCurrentContext(&bpContext);
-        BreakPointCB();
-        OSClearContext(&bpContext);
-        OSSetCurrentContext(context);
-    }
-}
-
-/**
- * @note Address: 0x800EA658
- * @note Size: 0x134
- * @note Match: 100% (fuzzy)
- *
- * Confirmed via direct disasm that retail fully inlines all 3 of GXOverflowHandler/
- * GXUnderflowHandler/GXBreakPointHandler here (matches pikmin2's own build,
- * where all 3 also have no standalone address - "N/A" in pikmin2's own doc
- * comments). Every literal bit position (cpEnable>>3&1, cpStatus>>1&1, etc)
- * and call was read directly off real Kero disasm before being cross-
- * checked against pikmin2's source, not assumed.
- */
-void GXCPInterruptHandler(__OSInterrupt interrupt, OSContext *context) {
-    __GXData->cpStatus = GX_GET_CP_REG(0);
-
-    if ((__GXData->cpEnable >> 3 & 1) && (__GXData->cpStatus >> 1 & 1)) {
-        GXUnderflowHandler();
-    }
-
-    if ((__GXData->cpEnable >> 2 & 1) && (__GXData->cpStatus >> 0 & 1)) {
-        GXOverflowHandler();
-    }
-
-    if ((__GXData->cpEnable >> 5 & 1) && (__GXData->cpStatus >> 4 & 1)) {
-        GXBreakPointHandler(context);
-    }
 }
 
 void __GXFifoInit(void) {

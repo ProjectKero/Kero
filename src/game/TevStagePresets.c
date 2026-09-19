@@ -6,6 +6,82 @@ extern u8 lbl_8025EC80[4 * 11]; /* 11 presets, 4 bytes each - see MaybeApplyTevC
 extern u8 lbl_8025ECEC[4 * 11]; /* 11 presets, 4 bytes each - see MaybeApplyTevAlphaPreset */
 
 /**
+ * @note Address: 0x80133018
+ * @note Size: 0x114
+ * @note Match: 100% (fuzzy)
+ *
+ * The alpha-stage sibling of MaybeApplyTevColorPreset immediately
+ * above it in retail (called from the same MaybeSetSlotOption, right
+ * after the color-preset call, same `stage`/`presetId`/`stageIndex`
+ * args) - writes alphaInA-D from `lbl_8025ECEC`'s own 4-byte table
+ * entry, alphaOp/alphaBias/alphaScale (same presetId-driven table as
+ * the color preset's own colorBias/colorScale), forces alphaClamp=1/
+ * alphaOutReg=0. At `stageIndex == 0`, any table byte that's exactly 0
+ * is substituted with 5 instead of copied raw - real behavior, not
+ * guessed. Does not touch texCoord/texMap/channel (those are the
+ * color preset's job). Same "no dirty bits, no old-value check" shape
+ * as MaybeApplyTevColorPreset - confirmed via m2c + ground-truth
+ * disasm; table contents (`lbl_8025ECEC`) not independently decoded.
+ * Not yet independently byte-diffed against retail.
+ */
+void MaybeApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
+    u8 *entry = lbl_8025ECEC + presetId * 4;
+    s8 alphaInFlag, alphaBias, alphaScale;
+    s32 val;
+
+    if (stageIndex == 0) {
+        val = entry[0];
+        if (val == 0) val = 5;
+        stage->alphaInA = val;
+
+        val = entry[1];
+        if (val == 0) val = 5;
+        stage->alphaInB = val;
+
+        val = entry[2];
+        if (val == 0) val = 5;
+        stage->alphaInC = val;
+
+        val = entry[3];
+        if (val == 0) val = 5;
+        stage->alphaInD = val;
+    } else {
+        stage->alphaInA = entry[0];
+        stage->alphaInB = entry[1];
+        stage->alphaInC = entry[2];
+        stage->alphaInD = entry[3];
+    }
+
+    alphaInFlag = 0;
+    alphaBias = 0;
+    alphaScale = 0;
+    switch (presetId) {
+    case 5:
+        alphaScale = 1;
+        break;
+    case 6:
+        alphaScale = 2;
+        break;
+    case 8:
+        alphaBias = 2;
+        break;
+    case 9:
+        alphaBias = 2;
+        alphaScale = 1;
+        break;
+    case 10:
+        alphaInFlag = 1;
+        break;
+    }
+
+    stage->alphaOp = alphaInFlag;
+    stage->alphaBias = alphaBias;
+    stage->alphaScale = alphaScale;
+    stage->alphaClamp = 1;
+    stage->alphaOutReg = 0;
+}
+
+/**
  * @note Address: 0x8013312C
  * @note Size: 0x1F0
  * @note Match: 100% (fuzzy)
@@ -122,80 +198,4 @@ void MaybeApplyTevColorPreset(TevStageRecord *stage, s32 presetId, s32 stageInde
     if ((stage->colorInD & ~1) == 0xA) {
         stage->channel = 4;
     }
-}
-
-/**
- * @note Address: 0x80133018
- * @note Size: 0x114
- * @note Match: 100% (fuzzy)
- *
- * The alpha-stage sibling of MaybeApplyTevColorPreset immediately
- * above it in retail (called from the same MaybeSetSlotOption, right
- * after the color-preset call, same `stage`/`presetId`/`stageIndex`
- * args) - writes alphaInA-D from `lbl_8025ECEC`'s own 4-byte table
- * entry, alphaOp/alphaBias/alphaScale (same presetId-driven table as
- * the color preset's own colorBias/colorScale), forces alphaClamp=1/
- * alphaOutReg=0. At `stageIndex == 0`, any table byte that's exactly 0
- * is substituted with 5 instead of copied raw - real behavior, not
- * guessed. Does not touch texCoord/texMap/channel (those are the
- * color preset's job). Same "no dirty bits, no old-value check" shape
- * as MaybeApplyTevColorPreset - confirmed via m2c + ground-truth
- * disasm; table contents (`lbl_8025ECEC`) not independently decoded.
- * Not yet independently byte-diffed against retail.
- */
-void MaybeApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
-    u8 *entry = lbl_8025ECEC + presetId * 4;
-    s8 alphaInFlag, alphaBias, alphaScale;
-    s32 val;
-
-    if (stageIndex == 0) {
-        val = entry[0];
-        if (val == 0) val = 5;
-        stage->alphaInA = val;
-
-        val = entry[1];
-        if (val == 0) val = 5;
-        stage->alphaInB = val;
-
-        val = entry[2];
-        if (val == 0) val = 5;
-        stage->alphaInC = val;
-
-        val = entry[3];
-        if (val == 0) val = 5;
-        stage->alphaInD = val;
-    } else {
-        stage->alphaInA = entry[0];
-        stage->alphaInB = entry[1];
-        stage->alphaInC = entry[2];
-        stage->alphaInD = entry[3];
-    }
-
-    alphaInFlag = 0;
-    alphaBias = 0;
-    alphaScale = 0;
-    switch (presetId) {
-    case 5:
-        alphaScale = 1;
-        break;
-    case 6:
-        alphaScale = 2;
-        break;
-    case 8:
-        alphaBias = 2;
-        break;
-    case 9:
-        alphaBias = 2;
-        alphaScale = 1;
-        break;
-    case 10:
-        alphaInFlag = 1;
-        break;
-    }
-
-    stage->alphaOp = alphaInFlag;
-    stage->alphaBias = alphaBias;
-    stage->alphaScale = alphaScale;
-    stage->alphaClamp = 1;
-    stage->alphaOutReg = 0;
 }

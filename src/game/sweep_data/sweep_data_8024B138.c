@@ -2310,6 +2310,7 @@ struct {
         { lbl_8024DAD0, 0x0004, 0x0057 },
         { lbl_8024DAFC, 0x0004, 0x0057 },
         { lbl_8024DBAC, 0x0004, 0x0057 },
+        { lbl_8024DD0C.header.inlineEntries, 0x0004, 0x0057 }, /* 4th variant: this table's own inline records */
     },
     lbl_8024DC5C,
 };
@@ -2668,6 +2669,7 @@ struct {
         { lbl_8024F528, 0x0004, 0x002F },
         { lbl_8024F554, 0x0004, 0x002F },
         { lbl_8024F604, 0x0004, 0x002F },
+        { lbl_8024F764.header.inlineEntries, 0x0004, 0x002F }, /* 4th variant: this table's own inline records */
     },
     lbl_8024F6B4,
 };

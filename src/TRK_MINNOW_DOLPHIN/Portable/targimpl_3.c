@@ -18,12 +18,12 @@ DSError TRKTargetStop(void) {
     return DS_NoError;
 }
 
-BOOL TRKTargetStopped(void) {
-    return gTRKState.isStopped;
-}
-
 void TRKTargetSetStopped(u32 stopped) {
     gTRKState.isStopped = stopped;
+}
+
+BOOL TRKTargetStopped(void) {
+    return gTRKState.isStopped;
 }
 
 /**
