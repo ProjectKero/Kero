@@ -10,7 +10,7 @@
 #include "game/ForwardSimpleEvent1.h"
 #include "game/LanguageStringTables.h"
 #include "game/DrawChampionActorManagerFrame.h"
-#include "game/fn_8013F0F0.h"
+#include "game/FadeState.h"
 #include "game/ScreenFadeOverlay.h"
 
 extern void *lbl_8029C0E0; /* Gashapon-state blob pointer, see game/MaybeExitGashaponState.c's own extern comment */
@@ -18,7 +18,6 @@ extern s32 g_frameUpdateSuspended; /* real, project-wide "suppress this frame's 
 extern s32 g_renderSlotHandleTable[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment */
 extern TexturedRect lbl_8016C688[0x27]; /* .data, real 39-entry TexturedRect atlas (0x270/sizeof(TexturedRect)==0x27), see game/sweep_data/sweep_data_8016A5F8.c's own storage definition */
 extern TexturedRect lbl_8016C8F8; /* .data, a single real TexturedRect, see game/sweep_data/sweep_data_8016A5F8.c's own storage definition */
-#include "game/FadeState.h"
 extern f32 lbl_8029E020;
 extern f32 lbl_8029E024;
 extern VsSetupStringTable *g_activeVsSetupStringTable; /* real shape CONFIRMED via game/DrawHolePreviewModeSelector.c/include/game/LanguageStringTables.h */
@@ -223,7 +222,7 @@ void MaybeUpdateGashaponState(s32 arg) {
             DrawScreenFadeOverlay(&g_screenFadeOverlay);
         }
         if (g_fadeState.phase != 0) {
-            fn_8013F0F0(&g_fadeState);
+            DrawFadeState(&g_fadeState);
         }
         RestoreRenderState();
         FinishFrameCopy();

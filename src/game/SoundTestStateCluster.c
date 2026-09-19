@@ -8,7 +8,6 @@
 #include "game/ScreenFadeOverlay.h"
 
 #include "game/FadeState.h"
-#include "game/fn_8013F0F0.h"
 #include "game/MaybeUpdateSoundTestSelection.h"
 #include <dolphin/pad.h>
 #include "game/GameSystem.h"
@@ -118,7 +117,7 @@ void MaybeUpdateSoundTestState(s32 elapsedFrames) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
     if (g_fadeState.phase != 0) {
-        fn_8013F0F0(&g_fadeState);
+        DrawFadeState(&g_fadeState);
     }
 
     RestoreRenderState();

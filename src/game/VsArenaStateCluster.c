@@ -8,7 +8,7 @@
 #include "game/Message.h"
 #include "game/DrawOffsetQuad.h"
 #include "game/ScreenFadeOverlay.h"
-#include "game/fn_8013F0F0.h"
+#include "game/FadeState.h"
 #include <string.h>
 #include "game/GameState.h"
 #include "game/GameSystem.h"
@@ -27,7 +27,6 @@
 extern VsArenaSetupState *lbl_8029C198; /* see game/MaybeInitVsArenaState.c's own extern comment */
 extern s32 g_frameUpdateSuspended; /* real, project-wide "suppress this frame's own draw" gate - see game/MaybeUpdateGashaponState.c's own comment */
 extern s32 g_renderSlotHandleTable[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment */
-#include "game/FadeState.h"
 #include "game/DrawVsArenaItemShop.h"
 extern TexturedRect lbl_802509C8[0x3B]; /* real backing storage: game/sweep_data/sweep_data_8024B138.c's own `u8 lbl_802509C8[0x3B0]` (0x3B0/sizeof(TexturedRect)==0x3B) - this function only ever reads index 0, the scrolling background's single source tile (same idiom as game/MaybeUpdateGashaponState.c's own lbl_8016C688[0x12]) */
 
@@ -118,7 +117,7 @@ extern f32 lbl_8029EF04; /* 0.116666675, ~7/60 */
  *
  * Finishes with the same shared "flush the screen-fade overlay/fade-state
  * struct" tail game/MaybeUpdateGashaponState.c's own tail uses (g_screenFadeOverlay/
- * g_fadeState's own dirty-byte-gated DrawScreenFadeOverlay/fn_8013F0F0 calls),
+ * g_fadeState's own dirty-byte-gated DrawScreenFadeOverlay/DrawFadeState calls),
  * though notably WITHOUT that function's own leading SetRenderOption(
  * Z_COMPARE_ENABLE)/SetTextRenderState() pair first - confirmed via
  * disasm, not an oversight (this function's own tab-update calls above
@@ -204,7 +203,7 @@ void MaybeUpdateVsArenaState(s32 catchUpFrames) {
             DrawScreenFadeOverlay(&g_screenFadeOverlay);
         }
         if (g_fadeState.phase != 0) {
-            fn_8013F0F0(&g_fadeState);
+            DrawFadeState(&g_fadeState);
         }
         RestoreRenderState();
         FinishFrameCopy();

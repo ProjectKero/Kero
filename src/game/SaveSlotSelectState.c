@@ -34,13 +34,12 @@
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/fn_800BB594.h"
 #include "game/fn_800BEF70.h"
-#include "game/fn_8013F0F0.h"
+#include "game/FadeState.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/sweep/fn_800BA768.h"
 #include "game/sweep_800BEC50.h"
 #include "game/game.h"
-#include "game/FadeState.h"
 #include "game/SaveSlotSelectDraw.h"
 #include "game/fn_800A132C.h"
 #include "game/FadeColors.h"
@@ -279,7 +278,7 @@ void MaybeInitSaveSlotSelectState(void) {
  * structs (`g_screenFadeOverlay`/`g_fadeState`) when active. After the loop:
  * resets/reconfigures shared text render state, draws the whole screen
  * (`MaybeDrawSaveSlotSelectScreen`, game/SaveSlotSelectDraw.c), flushes their
- * own pending draw calls (DrawScreenFadeOverlay/fn_8013F0F0, gated
+ * own pending draw calls (DrawScreenFadeOverlay/DrawFadeState, gated
  * on the SAME dirty byte the earlier per-iteration advance calls check -
  * `lbzu`-style "load flag, use its own post-increment address" idiom, same
  * pattern already documented in include/game/ScreenFadeOverlay.h), restores GX
@@ -447,7 +446,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
     if (g_fadeState.phase != 0) {
-        fn_8013F0F0(&g_fadeState);
+        DrawFadeState(&g_fadeState);
     }
     RestoreRenderState();
     FinishFrameCopy();

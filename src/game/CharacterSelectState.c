@@ -18,7 +18,7 @@
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BC8B8.h"
-#include "game/fn_8013F0F0.h"
+#include "game/FadeState.h"
 #include "game/fn_80140A30.h"
 #include "game/fn_800AD458.h"
 #include "game/LoadDvdAssetEntry.h"
@@ -43,7 +43,6 @@
 #include "game/fn_80043F9C.h"
 #include "game/fn_8004588C.h"
 #include "game/fn_80083E94.h"
-#include "game/FadeState.h"
 #include "game/FlushMessageTextureCacheEntry.h"
 #include "game/FadeColors.h"
 
@@ -606,7 +605,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
     if (g_fadeState.phase != 0) {
-        fn_8013F0F0(&g_fadeState);
+        DrawFadeState(&g_fadeState);
     }
     RestoreRenderState();
     FinishFrameCopy();

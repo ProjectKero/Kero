@@ -14,7 +14,7 @@
 #include "game/DrawChampionActorManagerFrame.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BC8B8.h"
-#include "game/fn_8013F0F0.h"
+#include "game/FadeState.h"
 #include "game/sweep/IsScaleRecordActive.h"
 #include "game/fn_8006F0D4.h"
 #include "game/fn_8008A920.h"
@@ -63,7 +63,6 @@ extern void *lbl_8016C46C[8]; /* real definition is a struct of 8 void* in
                                   memory layout, declared here as an array so
                                   it can be indexed by ctx[0] */
 
-#include "game/FadeState.h"
 extern f32 lbl_8029E010; /* this state's own per-frame delta-time, same role as Champion's lbl_8029C9A0 */
 
 extern void *g_currentSaveSlot;
@@ -136,7 +135,7 @@ extern f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitSmoothedRumbleValue'
  * `SetTextRenderState`), a further pair of per-context/per-sound-
  * source ticks (`fn_8006F0D4`/`fn_8008A920`), 2 more generic UI ticks
  * (`DrawActiveWidgetRecords`/`fn_800BC8B8`), and one-shot "finished" callbacks for the
- * 2 shared fade structs (`DrawScreenFadeOverlay`/`fn_8013F0F0`) before restoring render
+ * 2 shared fade structs (`DrawScreenFadeOverlay`/`DrawFadeState`) before restoring render
  * state and finishing the frame copy - the SAME closing sequence shape
  * every other top-level state's own `update` uses.
  *
@@ -226,7 +225,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
     if (g_fadeState.phase != 0) {
-        fn_8013F0F0(&g_fadeState);
+        DrawFadeState(&g_fadeState);
     }
 
     RestoreRenderState();

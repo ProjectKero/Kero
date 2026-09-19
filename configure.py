@@ -1804,6 +1804,7 @@ config.libs = [
             Object(Matching, "game/InflateBuffer.c", extra_cflags=["-sdata2 8"]),
             Object(Matching, "zlib/zcfree.c", extra_cflags=["-DSTDC=1", "-DNO_ERRNO_H=1"]),
             Object(Matching, "zlib/zcalloc.c", extra_cflags=["-DSTDC=1", "-DNO_ERRNO_H=1"]),
+            Object(NonMatching, "game/FadeState.c"),
             Object(Matching, "game/UpdateFadeState.c"),
             Object(Matching, "game/AttachMessageTextureCacheEntry.c"),
             Object(Matching, "game/sweep/sweep_8013F710.c"),

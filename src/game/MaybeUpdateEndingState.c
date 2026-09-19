@@ -7,7 +7,6 @@
 #include "game/DrawColoredQuadAtCorners.h"
 
 #include "game/FadeState.h"
-#include "game/fn_8013F0F0.h"
 #include "game/ActorManager.h"
 extern volatile BOOL g_frameUpdateSuspended;
 extern void fn_8009FC0C(void *blob, s32 elapsedFrames); /* still-undecompiled, real 0x3F8-byte "advance ending sub-state" body */
@@ -104,7 +103,7 @@ void MaybeUpdateEndingState(s32 elapsedFrames) {
             DrawScreenFadeOverlay(&g_screenFadeOverlay);
         }
         if (g_fadeState.phase != 0) {
-            fn_8013F0F0(&g_fadeState);
+            DrawFadeState(&g_fadeState);
         }
 
         RestoreRenderState();

@@ -13,7 +13,7 @@
 #include "game/MTRandom.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BC8B8.h"
-#include "game/fn_8013F0F0.h"
+#include "game/FadeState.h"
 #include "game/DrawIndexedLevelBox.h"
 #include "game/fn_800ABF8C.h"
 #include "game/DrawChampionActorManagerFrame.h"
@@ -33,7 +33,6 @@
 extern void *lbl_8029C0A8;   /* the real CourseSelectState blob pointer - shared slot with CharacterSelectState's own lbl_8029C0A8 */
 extern PadSlot *g_padStatus;
 extern s32 g_frameUpdateSuspended;
-#include "game/FadeState.h"
 extern f32 lbl_8029D3F0; /* 0.033333335 = 1/30 - fixed per-catch-up-tick dt, same convention as CharacterSelectState's own lbl_8029E564 */
 extern f32 lbl_8029D3F4; /* 37.699112 = 12*pi - pulsePhase wrap bound, same shape as CharacterSelectState's own (ruled-out-as-3D) highlightPulsePhase wrap */
 extern f32 lbl_8029D390; /* 0.0 */
@@ -297,7 +296,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
             DrawScreenFadeOverlay(&g_screenFadeOverlay);
         }
         if (g_fadeState.phase != 0) {
-            fn_8013F0F0(&g_fadeState);
+            DrawFadeState(&g_fadeState);
         }
         RestoreRenderState();
         FinishFrameCopy();

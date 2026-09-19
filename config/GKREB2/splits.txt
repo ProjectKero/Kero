@@ -3911,6 +3911,10 @@ zlib/zcfree.c:
 zlib/zcalloc.c:
 	.text       start:0x8013F0A0 end:0x8013F0F0
 
+game/FadeState.c:
+	.text       start:0x8013F0F0 end:0x8013F618
+	.data       start:0x80261AC8 end:0x80261AE8
+
 game/UpdateFadeState.c:
 	.text       start:0x8013F618 end:0x8013F684
 

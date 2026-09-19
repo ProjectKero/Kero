@@ -11,13 +11,12 @@
 #include "game/MaybeInitTextRenderState.h"
 #include "game/sweep_800BEC50.h"
 #include "game/ScreenFadeOverlay.h"
-#include "game/fn_8013F0F0.h"
+#include "game/FadeState.h"
 #include "m2c_macros.h"
 #include "game/ForwardSimpleEvent1.h"
 #include "game/LanguageStringTables.h"
 #include "game/ActorManager.h"
 
-#include "game/FadeState.h"
 #include <string.h>
 #include "game/AmbientSoundChannel.h"
 #include "game/GetLanguage.h"
@@ -217,7 +216,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
                 DrawScreenFadeOverlay(&g_screenFadeOverlay);
             }
             if (g_fadeState.phase != 0) {
-                fn_8013F0F0(&g_fadeState);
+                DrawFadeState(&g_fadeState);
             }
 
             RestoreRenderState();

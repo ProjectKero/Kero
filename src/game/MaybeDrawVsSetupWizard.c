@@ -6,7 +6,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/Message.h"
 #include "game/MaybeDrawVsSetupWizard.h"
-#include "game/fn_8013F0F0.h"
+#include "game/FadeState.h"
 #include "game/DrawVsSetupWizardItemTrackPanel.h"
 
 
@@ -22,7 +22,6 @@ extern s32 g_renderSlotHandleTable[640];
  * game/LevelStateUpdate.c all share this exact idiom - see those files'
  * own comments). */
 #include "game/ScreenFadeOverlay.h"
-#include "game/FadeState.h"
 
 
 /* Real ground-truth-disasm-confirmed sibling of this function, living right
@@ -494,7 +493,7 @@ void MaybeDrawVsSetupWizard(s32 a) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
     if (g_fadeState.phase != 0) {
-        fn_8013F0F0(&g_fadeState);
+        DrawFadeState(&g_fadeState);
     }
 
     RestoreRenderState();

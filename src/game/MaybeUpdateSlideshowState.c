@@ -11,7 +11,6 @@
 extern void *lbl_8029C108; /* the Slideshow state's own blob - see game/MaybeExitSlideshowState.c's own extern comment */
 extern PadSlot *g_padStatus;
 #include "game/FadeState.h"
-#include "game/fn_8013F0F0.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BC8B8.h"
 #include "game/sweep_800BEC50.h"
@@ -127,7 +126,7 @@ void MaybeUpdateSlideshowState(s32 elapsedFrames) {
             DrawScreenFadeOverlay(&g_screenFadeOverlay);
         }
         if (g_fadeState.phase != 0) {
-            fn_8013F0F0(&g_fadeState);
+            DrawFadeState(&g_fadeState);
         }
 
         RestoreRenderState();

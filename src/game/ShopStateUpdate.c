@@ -9,14 +9,13 @@
 #include "game/SinCosPoly.h"
 #include "game/DrawChampionActorManagerFrame.h"
 #include "game/ScreenFadeOverlay.h"
-#include "game/fn_8013F0F0.h"
+#include "game/FadeState.h"
 #include "game/fn_80065680.h"
 #include "game/ShopGridBadgeDraw.h"
 #include "game/SetTevPresetA.h"
 #include "game/fn_800A4DDC.h"
 #include "game/ForwardSimpleEvent1.h"
 #include "game/LanguageStringTables.h"
-#include "game/FadeState.h"
 
 /**
  * @note Address: 0x80063D0C
@@ -238,7 +237,7 @@ void MaybeUpdateShopState(s32 arg) {
             DrawScreenFadeOverlay(&g_screenFadeOverlay);
         }
         if (g_fadeState.phase != 0) {
-            fn_8013F0F0(&g_fadeState);
+            DrawFadeState(&g_fadeState);
         }
         RestoreRenderState();
         FinishFrameCopy();

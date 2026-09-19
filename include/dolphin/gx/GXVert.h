@@ -39,6 +39,11 @@ static inline void GXPosition3f32(f32 x, f32 y, f32 z) {
     GXWGFifo.f32 = z;
 }
 
+static inline void GXTexCoord2f32(f32 s, f32 t) {
+    GXWGFifo.f32 = s;
+    GXWGFifo.f32 = t;
+}
+
 static inline void GXPosition3s16(s16 x, s16 y, s16 z) {
     GXWGFifo.s16 = x;
     GXWGFifo.s16 = y;

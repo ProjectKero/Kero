@@ -11,7 +11,7 @@
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BC8B8.h"
-#include "game/fn_8013F0F0.h"
+#include "game/FadeState.h"
 #include "game/MaybeAdvanceViewportTextScrollStatus.h"
 #include "game/fn_8008A920.h"
 #include "game/fn_8008ABF4.h"
@@ -22,7 +22,6 @@
 extern PadSlot *g_padStatus;
 extern s32 g_frameUpdateSuspended;
 extern void *lbl_8029C168; /* the Movie state's own private blob pointer, see game/MaybeExitSaveScreenState.c's own extern comment */
-#include "game/FadeState.h"
 #include "game/DrawSaveScreenTextCrawl.h"
 extern void *lbl_80169B4C[6]; /* per-language message-pointer-table base array, see game/SaveSlotSelectState.c's own extern comment */
 
@@ -112,7 +111,7 @@ extern s32 GetLanguage(void);
  * ticks `fn_8008A920(state->unk1C)` when `state->unk0==0`, then runs the
  * exact same "flush render queue" tail every sibling hub-state update
  * shares: DrawActiveWidgetRecords(); fn_800BC8B8(); draw g_screenFadeOverlay/
- * g_fadeState if active (DrawScreenFadeOverlay/fn_8013F0F0);
+ * g_fadeState if active (DrawScreenFadeOverlay/DrawFadeState);
  * RestoreRenderState(); FinishFrameCopy(); and finally
  * ForwardToDrainMessageQueue(state->unk54) if set.
  *
@@ -230,7 +229,7 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
             DrawScreenFadeOverlay(&g_screenFadeOverlay);
         }
         if (g_fadeState.phase != 0) {
-            fn_8013F0F0(&g_fadeState);
+            DrawFadeState(&g_fadeState);
         }
         RestoreRenderState();
         FinishFrameCopy();

@@ -23,7 +23,7 @@
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/fn_800BEC88.h"
 #include "game/SetupHubTransitionHintWidget.h"
-#include "game/fn_8013F0F0.h"
+#include "game/FadeState.h"
 #include "game/sweep_800BEC50.h"
 
 extern f32 g_menuCursorScaleMax;
@@ -38,7 +38,6 @@ extern f32 lbl_8029CC18; /* 24*pi - promptScale's own wraparound period (24 whol
 
 extern s32 g_use60HzUpdate;
 extern HubItem *lbl_8029C098; /* the single shared hub item pointer, see game/HubItem.h for the full struct writeup and game/HubTransitionEntry.c's own comment */
-#include "game/FadeState.h"
 
 extern void *g_padStatus;
 
@@ -816,7 +815,7 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
     if (g_fadeState.phase != 0) {
-        fn_8013F0F0(&g_fadeState);
+        DrawFadeState(&g_fadeState);
     }
 
     RestoreRenderState();

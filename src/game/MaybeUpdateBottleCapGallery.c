@@ -12,7 +12,7 @@
 #include "game/SetVec3.h"
 #include "game/fn_80129A10.h"
 #include "game/ScreenFadeOverlay.h"
-#include "game/fn_8013F0F0.h"
+#include "game/FadeState.h"
 #include "game/ForwardSimpleEvent1.h"
 #include "game/MaybeDrawBottleCapGalleryPanel.h"
 #include "game/LanguageStringTables.h"
@@ -34,7 +34,6 @@ extern TexturedRect lbl_8016DA20[0x7C];
  * see game/MaybeDrawBottleCapGalleryPanel.c's own comment for the full identification. */
 extern BottleCapEntry *g_activeBottleCapTable;
 
-#include "game/FadeState.h"
 
 
 /* game/MaybeDrawBottleCapGalleryPanel.c, the gallery's background/chrome draw pass */
@@ -141,7 +140,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
  *     that growth value plus fixed offsets - matches a 640x480 render
  *     target.
  *  6. Runs 2 independent one-shot widget-flush hooks
- *     (`DrawScreenFadeOverlay`/`fn_8013F0F0`) gated by their own flag bytes
+ *     (`DrawScreenFadeOverlay`/`DrawFadeState`) gated by their own flag bytes
  *     (`g_screenFadeOverlay`/`g_fadeState`), then finishes the frame.
  *
  * NonMatching (74.4% fuzzy, ninja build/GKREB2/report.json 2026-09-05):
@@ -302,7 +301,7 @@ void MaybeUpdateBottleCapGallery(s32 a) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
     if (g_fadeState.phase != 0) {
-        fn_8013F0F0(&g_fadeState);
+        DrawFadeState(&g_fadeState);
     }
 
     RestoreRenderState();

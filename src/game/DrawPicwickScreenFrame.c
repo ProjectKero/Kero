@@ -11,12 +11,11 @@
 #include "game/MaybeDrawPicwickFrogsTab.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/DrawPicwickScreenFrame.h"
-#include "game/fn_8013F0F0.h"
+#include "game/FadeState.h"
 #include "game/fn_8005E0DC.h"
 #include "game/fn_8005E240.h"
 #include "game/fn_8005EA24.h"
 #include "game/fn_8005EE90.h"
-#include "game/FadeState.h"
 
 
 /* Shared 640-entry render-slot-handle array - see game/LevelStateUpdate.c's
@@ -119,22 +118,10 @@ extern f32 lbl_8029DBC8;
  *     own per-mode dispatch recomputes every frame) is set, draws an
  *     extra overlay via the still-unclaimed fn_8005EE90.
  *  9. 2 independent, unrelated flag-gated calls: `g_screenFadeOverlay`'s own
- *     first byte gates DrawScreenFadeOverlay(&g_screenFadeOverlay) (still unclaimed);
- *     `g_fadeState` gates fn_8013F0F0(&g_fadeState) (still unclaimed).
+ *     first byte gates DrawScreenFadeOverlay(&g_screenFadeOverlay);
+ *     `g_fadeState` gates DrawFadeState(&g_fadeState).
  * 10. Restores render state and finishes the frame copy
  *     (RestoreRenderState, FinishFrameCopy).
- *
- * Found via m2c (build/GKREB2/asm/auto_01_8005DD34_text.s), which
- * recognized MaybeResetTextWindows/SetTextRenderState/
- * MaybeDrawFullscreenGradientQuad/RestoreRenderState/
- * FinishFrameCopy automatically from already-landed sibling headers;
- * every remaining call target/field offset/branch condition
- * cross-checked directly against ground-truth disasm. NonMatching, honest
- * first cut for a function this size - the 4 still-unclaimed sibling draw
- * helpers (fn_8005E0DC/fn_8005E240/fn_8005EA24/fn_8005EE90) and the 2
- * still-unclaimed flag-gated calls (DrawScreenFadeOverlay/fn_8013F0F0) are left as
- * well-evidenced externs rather than chased transitively, matching this
- * project's established scope convention for a cluster this size.
  */
 void DrawPicwickScreenFrame(void *state) {
     void *saveSlot = g_currentSaveSlot;
@@ -246,7 +233,7 @@ void DrawPicwickScreenFrame(void *state) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }
     if (g_fadeState.phase != 0) {
-        fn_8013F0F0(&g_fadeState);
+        DrawFadeState(&g_fadeState);
     }
 
     RestoreRenderState();
