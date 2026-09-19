@@ -126,24 +126,24 @@
       (+2)/gashapon-mukku/ousama("King")/buuchin - 19 base identities, several
       with a "2" variant, i.e. an NPC/rival cast layered ON TOP of the
       playable roster, not a duplicate of it. The REAL parent "table of
-      tables" was found: `lbl_80169974[6]` in
+      tables" was found: `g_characterNameTable[6]` in
       game/sweep_data/sweep_data_801696EC.c (one pointer per language, same
       6-language order as the neighboring `lbl_8016977C` planet table) ->
       each points at a 20-entry `void*[20]` per-language roster
-      (lbl_80169794 JP / lbl_801697E4 EN / lbl_80169834 ES / lbl_80169884 FR
-      / lbl_801698D4 DE / lbl_80169924 IT) mixing these 19 static name
+      (g_characterNameTableJapanese JP / g_characterNameTableEnglish EN / g_characterNameTableSpanish ES / g_characterNameTableFrench FR
+      / g_characterNameTableGerman DE / g_characterNameTableItalian IT) mixing these 19 static name
       strings with 9 (10 in the French row) runtime .bss buffer pointers
       (lbl_8029D5F8..lbl_8029D640, 8 bytes apart - almost certainly
       human-player-entered name slots for local multiplayer). REAL
       CONNECTING CODE found (both still undecompiled asm, not yet ported):
       `fn_80043EB4` (0x80043EB4, one of MaybeUpdateCourseSelectState's own
       per-frame substep handlers, `lbl_8016850C[12]` - see this file's own
-      "COURSE-SELECT" writeup below) reads `lbl_80169974[GetLanguage()]
+      "COURSE-SELECT" writeup below) reads `g_characterNameTable[GetLanguage()]
       [charIndex]` per roster row to build on-screen tournament-bracket
       entries; `MaybeDrawScrollingNameBannerPair` (0x800A0318, already extern-declared and called
       from game/LevelStateUpdate.c's state-byte==8 draw case - see that
       file's own comment) does the identical GetLanguage() ->
-      lbl_80169974[lang][idx] lookup twice per call (2 different struct
+      g_characterNameTable[lang][idx] lookup twice per call (2 different struct
       offsets/scroll-animation instances) and feeds each result into a
       scrolling-text draw call (0x8009a59c) - i.e. this draws an animated,
       per-language scrolling NAME BANNER for 2 on-screen entities at once,
@@ -153,7 +153,7 @@
       draw-call sites - a real future decompile target, not attempted here);
       the data-side finding (real table + real 2 call sites) is what's new.
       The sibling `u32 lbl_8016998C[6]` (one word per language, right after
-      `lbl_80169974` in that file) is a real, still-unexplained per-language
+      `g_characterNameTable` in that file) is a real, still-unexplained per-language
       4-byte-per-language sequence (raw bytes 00 00 06 00 / 00 06 06 07 /
       07 05 05 08 / 00 07 07 04 / 00 05 05 06 / 05 05 ff 00 for JP/EN/ES/FR/
       DE/IT) - no accessing code or confirmed pattern found for it, left

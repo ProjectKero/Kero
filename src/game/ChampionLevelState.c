@@ -762,7 +762,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
  *
  * `MaybeDrawScrollingNameBannerPair` itself (investigated 2026-09-05, still raw asm) is a
  * Champion-mode name-banner drawer: it calls GetLanguage() and indexes
- * the real NPC/rival roster table `lbl_80169974[lang][idx]` (see
+ * the real NPC/rival roster table `g_characterNameTable[lang][idx]` (see
  * game/sweep_data/sweep_data_801696EC.c's own comment there for the full
  * roster-content writeup) TWICE per call at 2 different struct-relative
  * indices, feeding each localized name string into a scrolling-text draw

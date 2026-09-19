@@ -701,12 +701,12 @@ void *lbl_8016977C[6] = {
 /* NPC/opponent roster name table (investigated 2026-09-05, following up a
  * survey-pass flag on sweep_data_80143640.c's own lbl_80145094 string data -
  * see that file's own top comment, item 2, for the full string-content
- * writeup and Japanese-name decode). `lbl_80169974[6]` below (one entry per
+ * writeup and Japanese-name decode). `g_characterNameTable[6]` below (one entry per
  * language, JP/EN/ES/FR/DE/IT - the SAME 6-language order as the
  * neighboring `lbl_8016977C` planet-name table above) is the real "table of
  * tables": each points at one of these six 20-entry `void*[20]` rows
- * (lbl_80169794 JP, lbl_801697E4 EN, lbl_80169834 ES, lbl_80169884 FR,
- * lbl_801698D4 DE, lbl_80169924 IT). Every row has the IDENTICAL slot
+ * (g_characterNameTableJapanese JP, g_characterNameTableEnglish EN, g_characterNameTableSpanish ES, g_characterNameTableFrench FR,
+ * g_characterNameTableGerman DE, g_characterNameTableItalian IT). Every row has the IDENTICAL slot
  * shape: 9 slots (10 in the FR row, which substitutes lbl_8029D640 for
  * lbl_8029D628 at slot 9) are runtime .bss buffer pointers
  * (lbl_8029D5F8..lbl_8029D640, 8 bytes apart, past-DOL/no static content -
@@ -730,14 +730,14 @@ void *lbl_8016977C[6] = {
  *   - `fn_80043EB4` (0x80043EB4, substep 12 of MaybeUpdateCourseSelectState's
  *     own per-frame dispatch table `lbl_8016850C` - see
  *     sweep_data_80143640.c's own "COURSE-SELECT" writeup) reads
- *     `lbl_80169974[GetLanguage()][charIndex]` (confirmed via
+ *     `g_characterNameTable[GetLanguage()][charIndex]` (confirmed via
  *     tools/elfutil.py find_address_taken_refs against the whole retail
  *     .text section - real `lis/addi` pair at 0x80044a90/0x80044a98) once
  *     per tournament-bracket entry to fetch that entry's localized name.
  *   - `MaybeDrawScrollingNameBannerPair` (0x800A0318, already extern-declared and dispatched from
  *     game/LevelStateUpdate.c's own state-byte==8 draw case - see that
  *     file's own comment) does the identical GetLanguage() ->
- *     lbl_80169974[lang][idx] lookup TWICE per call (2 real hit addresses,
+ *     g_characterNameTable[lang][idx] lookup TWICE per call (2 real hit addresses,
  *     0x800a05f4 and 0x800a068c, at 2 different struct-relative indices),
  *     each result fed into a scrolling-text draw call (0x8009a59c) with its
  *     own independent float scroll-offset animation - i.e. this draws 2
@@ -749,13 +749,13 @@ void *lbl_8016977C[6] = {
  *     the real table shape and both real consumers via a genuine
  *     project-wide reference scan, not guessing at either.
  *
- * `u32 lbl_8016998C[6]` immediately below `lbl_80169974` is a real,
+ * `u32 lbl_8016998C[6]` immediately below `g_characterNameTable` is a real,
  * still-unexplained per-language 4-byte sequence (raw bytes 00 00 06 00 /
  * 00 06 06 07 / 07 05 05 08 / 00 07 07 04 / 00 05 05 06 / 05 05 ff 00 for
  * JP/EN/ES/FR/DE/IT respectively) - no accessing code or confirmed
  * data-relationship was found for it in this pass, so it keeps its generic
  * name rather than a guessed one. */
-void *lbl_80169794[20] = {
+void *g_characterNameTableJapanese[20] = {
     (void*)lbl_80144F80,
     (void*)lbl_80144F8C,
     (void*)lbl_80144F9C,
@@ -778,7 +778,7 @@ void *lbl_80169794[20] = {
     (void*)lbl_80145088,
 };
 
-void *lbl_801697E4[20] = {
+void *g_characterNameTableEnglish[20] = {
     (void*)lbl_8029D5F8,
     (void*)lbl_8029D600,
     (void*)lbl_8029D608,
@@ -801,7 +801,7 @@ void *lbl_801697E4[20] = {
     (void*)lbl_80145138,
 };
 
-void *lbl_80169834[20] = {
+void *g_characterNameTableSpanish[20] = {
     (void*)lbl_8029D5F8,
     (void*)lbl_8029D600,
     (void*)lbl_8029D608,
@@ -824,7 +824,7 @@ void *lbl_80169834[20] = {
     (void*)lbl_8014517C,
 };
 
-void *lbl_80169884[20] = {
+void *g_characterNameTableFrench[20] = {
     (void*)lbl_8029D5F8,
     (void*)lbl_8029D600,
     (void*)lbl_8029D608,
@@ -847,7 +847,7 @@ void *lbl_80169884[20] = {
     (void*)lbl_801451F0,
 };
 
-void *lbl_801698D4[20] = {
+void *g_characterNameTableGerman[20] = {
     (void*)lbl_8029D5F8,
     (void*)lbl_8029D600,
     (void*)lbl_8029D608,
@@ -870,7 +870,7 @@ void *lbl_801698D4[20] = {
     (void*)lbl_80145260,
 };
 
-void *lbl_80169924[20] = {
+void *g_characterNameTableItalian[20] = {
     (void*)lbl_8029D5F8,
     (void*)lbl_8029D600,
     (void*)lbl_8029D608,
@@ -893,13 +893,13 @@ void *lbl_80169924[20] = {
     (void*)lbl_801452A0,
 };
 
-void *lbl_80169974[6] = {
-    (void*)lbl_80169794,
-    (void*)lbl_801697E4,
-    (void*)lbl_80169834,
-    (void*)lbl_80169884,
-    (void*)lbl_801698D4,
-    (void*)lbl_80169924,
+void *g_characterNameTable[6] = {
+    (void*)g_characterNameTableJapanese,
+    (void*)g_characterNameTableEnglish,
+    (void*)g_characterNameTableSpanish,
+    (void*)g_characterNameTableFrench,
+    (void*)g_characterNameTableGerman,
+    (void*)g_characterNameTableItalian,
 };
 
 u32 lbl_8016998C[6] = {

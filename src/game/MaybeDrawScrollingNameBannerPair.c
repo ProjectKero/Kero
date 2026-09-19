@@ -17,7 +17,7 @@
 extern u8 lbl_80173040[0x1F0]; /* real declaration, game/sweep_data/sweep_data_8016F3C0.c; this function's own +0x2F8/+0x2FA reads cross into the address-contiguous next symbol (lbl_80173230) - see this file's own top comment */
 extern void *lbl_80166248; /* real u32[44], game/sweep_data/sweep_data_80164714.c - read here as a per-language/per-index BYTE table (5-byte stride), kept as an opaque base pointer to avoid a conflicting redeclaration */
 extern void *lbl_801661D0[30]; /* game/sweep_data/sweep_data_80164714.c, 5 entries per language x 6 languages */
-extern void *lbl_80169974[6]; /* game/sweep_data/sweep_data_801696EC.c: one 20-entry per-language name-roster pointer per language */
+extern void *g_characterNameTable[6]; /* game/sweep_data/sweep_data_801696EC.c: one 20-entry per-language name-roster pointer per language */
 extern f32 lbl_8029BDA0; /* real base for fn_801397D0's own sda21-addressed table arg (passed as an SDA-relative literal, not a real address-of) */
 extern f32 lbl_8029EC08, lbl_8029EC0C, lbl_8029EC10, lbl_8029EC14, lbl_8029EC18;
 extern f32 lbl_8029EC1C, lbl_8029EC20, lbl_8029EC24, lbl_8029EC28;
@@ -33,7 +33,7 @@ extern f32 lbl_8029EC2C, lbl_8029EC30, lbl_8029EC34, lbl_8029EC38;
  * data-side investigation already recorded in game/sweep_data/
  * sweep_data_80143640.c's own top comment: this draws an animated,
  * per-language SCROLLING NAME BANNER for 2 on-screen entities at once
- * (2 separate `GetLanguage()` -> `lbl_80169974[lang][idx]` lookups,
+ * (2 separate `GetLanguage()` -> `g_characterNameTable[lang][idx]` lookups,
  * each feeding its own `fn_8009A59C` scrolling-text draw call) - consistent
  * with a Champion-mode "vs"/tournament-bracket name display. Kept as
  * `Maybe`-prefixed rather than a bare `fn_` given that existing
@@ -209,7 +209,7 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
         pair[1] = lbl_8029EC2C;
         lang = GetLanguage(sum);
         aHalf = *(s16 *) (lbl_80173040 + 0x2F8 + rank1 * 4);
-        fn_8009A59C(pair, *(s32 *) ((u8 *) lbl_80169974[lang] + rank1 * 4), -1, lang,
+        fn_8009A59C(pair, *(s32 *) ((u8 *) g_characterNameTable[lang] + rank1 * 4), -1, lang,
                     lbl_8029EC30 * weights[0], (f32) aHalf, lbl_8029EC34, lbl_8029EC38);
 
         aHalf = *(s16 *) (lbl_80173040 + 0x2F8 + rank2 * 4);
@@ -219,7 +219,7 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
         pair[1] = lbl_8029EC2C;
         lang = GetLanguage(sum);
         aHalf = *(s16 *) (lbl_80173040 + 0x2F8 + rank2 * 4);
-        fn_8009A59C(pair, *(s32 *) ((u8 *) lbl_80169974[lang] + rank2 * 4), -1, lang,
+        fn_8009A59C(pair, *(s32 *) ((u8 *) g_characterNameTable[lang] + rank2 * 4), -1, lang,
                     lbl_8029EC30 * weights[0], (f32) aHalf, lbl_8029EC34, lbl_8029EC38);
     }
 
