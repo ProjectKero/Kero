@@ -40,7 +40,7 @@ extern u8 TRKvalue128_temp[0x14];
  * ground-truth disasm: the `bl`s from TRKPPCAccessFPRegister's compiled
  * body all target TRK_flush_cache directly, never a standalone
  * TRKPPCAccessSpecialReg/TRKPPCAccessSPR address). */
-static DSError TRKPPCAccessSpecialReg(void *value, u32 *access_func, BOOL read) {
+static inline DSError TRKPPCAccessSpecialReg(void *value, u32 *access_func, BOOL read) {
     AsmAccessFunc asm_access;
 
     access_func[9] = INSTR_BLR;
@@ -56,24 +56,21 @@ static DSError TRKPPCAccessSpecialReg(void *value, u32 *access_func, BOOL read) 
  * full writeup; duplicated here for the same reason as
  * TRKPPCAccessSpecialReg above (this file's own real caller below only
  * ever calls it with sprRegisterNum=SPR_FPECR, so -O4 constant-folds the
- * whole accessFunc[0]/[1] computation into the exact literal instruction
+ * whole accessFunc.words[0]/[1] computation into the exact literal instruction
  * words confirmed in disasm - 0x7c9efaa6/0x90830000 for the read case,
  * 0x80830000/0x7c9efba6 for the write case). */
-static DSError TRKPPCAccessSPR(void *value, u32 sprRegisterNum, BOOL read) {
-    u32 accessFunc[10] = {
-        INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP,
-        INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP
-    };
+static inline DSError TRKPPCAccessSPR(void *value, u32 sprRegisterNum, BOOL read) {
+    TRKInstrBuffer accessFunc = lbl_80163928;
 
     if (read) {
-        accessFunc[0] = INSTR_MFSPR(4, sprRegisterNum);
-        accessFunc[1] = (u32) INSTR_STW(4, 0, 3);
+        accessFunc.words[0] = INSTR_MFSPR(4, sprRegisterNum);
+        accessFunc.words[1] = (u32) INSTR_STW(4, 0, 3);
     } else {
-        accessFunc[0] = (u32) INSTR_LWZ(4, 0, 3);
-        accessFunc[1] = INSTR_MTSPR(sprRegisterNum, 4);
+        accessFunc.words[0] = (u32) INSTR_LWZ(4, 0, 3);
+        accessFunc.words[1] = INSTR_MTSPR(sprRegisterNum, 4);
     }
 
-    return TRKPPCAccessSpecialReg(value, accessFunc, read);
+    return TRKPPCAccessSpecialReg(value, accessFunc.words, read);
 }
 
 /**
@@ -101,19 +98,16 @@ static DSError TRKPPCAccessSPR(void *value, u32 sprRegisterNum, BOOL read) {
  */
 DSError TRKPPCAccessFPRegister(void *srcDestPtr, u32 fpr, BOOL read) {
     DSError error = DS_NoError;
-    u32 instructionData1[10] = {
-        INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP,
-        INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP
-    };
+    TRKInstrBuffer instructionData1 = lbl_80163978;
 
     if (fpr < 0x20) {
         if (read) {
-            instructionData1[0] = INSTR_STFD(fpr, 0, 3);
+            instructionData1.words[0] = INSTR_STFD(fpr, 0, 3);
         } else {
-            instructionData1[0] = INSTR_LFD(fpr, 0, 3);
+            instructionData1.words[0] = INSTR_LFD(fpr, 0, 3);
         }
 
-        error = TRKPPCAccessSpecialReg(srcDestPtr, instructionData1, read);
+        error = TRKPPCAccessSpecialReg(srcDestPtr, instructionData1.words, read);
     } else if (fpr == 0x20) {
         *(u64 *) srcDestPtr &= 0xFFFFFFFF;
     } else if (fpr == 0x21) {

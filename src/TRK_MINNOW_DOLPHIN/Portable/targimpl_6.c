@@ -53,35 +53,29 @@ static DSError TRKPPCAccessSpecialReg(void *value, u32 *access_func, BOOL read) 
 }
 
 static DSError TRKPPCAccessSPR(void *value, u32 sprRegisterNum, BOOL read) {
-    u32 accessFunc[10] = {
-        INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP,
-        INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP
-    };
+    TRKInstrBuffer accessFunc = lbl_80163928;
 
     if (read) {
-        accessFunc[0] = INSTR_MFSPR(4, sprRegisterNum);
-        accessFunc[1] = (u32) INSTR_STW(4, 0, 3);
+        accessFunc.words[0] = INSTR_MFSPR(4, sprRegisterNum);
+        accessFunc.words[1] = (u32) INSTR_STW(4, 0, 3);
     } else {
-        accessFunc[0] = (u32) INSTR_LWZ(4, 0, 3);
-        accessFunc[1] = INSTR_MTSPR(sprRegisterNum, 4);
+        accessFunc.words[0] = (u32) INSTR_LWZ(4, 0, 3);
+        accessFunc.words[1] = INSTR_MTSPR(sprRegisterNum, 4);
     }
 
-    return TRKPPCAccessSpecialReg(value, accessFunc, read);
+    return TRKPPCAccessSpecialReg(value, accessFunc.words, read);
 }
 
 static DSError TRKPPCAccessPairedSingleRegister(void *srcDestPtr, u32 psr, BOOL read) {
-    u32 instructionData[10] = {
-        INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP,
-        INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP
-    };
+    TRKInstrBuffer instructionData = lbl_80163950;
 
     if (read) {
-        instructionData[0] = INSTR_PSQ_ST(psr, 0, 3, 0, 0);
+        instructionData.words[0] = INSTR_PSQ_ST(psr, 0, 3, 0, 0);
     } else {
-        instructionData[0] = INSTR_PSQ_L(psr, 0, 3, 0, 0);
+        instructionData.words[0] = INSTR_PSQ_L(psr, 0, 3, 0, 0);
     }
 
-    return TRKPPCAccessSpecialReg(srcDestPtr, instructionData, read);
+    return TRKPPCAccessSpecialReg(srcDestPtr, instructionData.words, read);
 }
 
 /* TRKTargetAccessExtended2 itself (0x800F5F98) is defined further below,

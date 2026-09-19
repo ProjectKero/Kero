@@ -328,4 +328,16 @@ void TRKOpenFile(void);
 u32 TRKCloseFile(MessageCommandID cmd, u32 handle);
 void TRKPositionFile(void);
 
+/* NOP-filled initializer data for the JIT trampoline buffers built by
+ * TRKPPCAccessSPR/TRKPPCAccessPairedSingleRegister/TRKPPCAccessFPRegister.
+ * Retail's single targimpl.c pooled each initializer once; our split
+ * targimpl_N.c files copy from these instead of emitting duplicates. */
+typedef struct TRKInstrBuffer {
+    u32 words[10];
+} TRKInstrBuffer;
+
+extern TRKInstrBuffer lbl_80163928; /* TRKPPCAccessSPR */
+extern TRKInstrBuffer lbl_80163950; /* TRKPPCAccessPairedSingleRegister */
+extern TRKInstrBuffer lbl_80163978; /* TRKPPCAccessFPRegister */
+
 #endif
