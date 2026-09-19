@@ -76,7 +76,6 @@ extern void fn_8004F678(void);
  * `+0x74` field).
  */
 void fn_800128F8(Actor *actor, void *obj) {
-    u8 *a = (u8 *) actor;
     u8 *objb = (u8 *) obj;
 
     *(u32 *) ((u8 *) g_levelData + 4) &= ~0x04000000;
@@ -140,9 +139,9 @@ void fn_800128F8(Actor *actor, void *obj) {
             }
 
             {
-                register f32 *p1 = (f32 *) (a + 0x5C);
+                register f32 *p1 = (f32 *) actor->rot[2];
                 register f32 *p2 = (f32 *) (objb + 0xAC);
-                register f32 *p3 = (f32 *) (a + 0x64);
+                register f32 *p3 = (f32 *) &actor->rot[2][2];
                 register f32 *p4 = (f32 *) (objb + 0xB4);
                 register f32 ps_0, ps_1, ps_2, ps_3;
                 f32 dot1, dot1abs;
@@ -168,8 +167,8 @@ void fn_800128F8(Actor *actor, void *obj) {
 
                 {
                     f32 scale = dot1 * lbl_8029CAE8;
-                    register f32 *pa3 = (f32 *) (a + 0x5C);
-                    register f32 *pa4 = (f32 *) (a + 0x64);
+                    register f32 *pa3 = (f32 *) actor->rot[2];
+                    register f32 *pa4 = (f32 *) &actor->rot[2][2];
                     register f32 *dst2C = (f32 *) (objb + 0x2C);
                     register f32 *dst34 = (f32 *) (objb + 0x34);
                     register f32 sc = scale;
@@ -198,7 +197,7 @@ void fn_800128F8(Actor *actor, void *obj) {
 
 sel2_no_ground:
             if (!(*(u32 *) ((u8 *) g_levelData + 4) & 0x20)) {
-                MaybeInvokeMarkerCallbackB(0x118, a + 0x38, lbl_8029CB0C);
+                MaybeInvokeMarkerCallbackB(0x118, &actor->posX, lbl_8029CB0C);
                 *(u32 *) ((u8 *) g_levelData + 4) |= 0x20;
             }
             fn_800224DC((s32) actor, 6);
@@ -206,7 +205,7 @@ sel2_no_ground:
 
 sel2_unrecognized: {
                 /* True default: no recognized sel2 value. */
-                register f32 *pa = (f32 *) (a + 0x50);
+                register f32 *pa = (f32 *) actor->rot[1];
                 register f32 *ptable = (f32 *) (lbl_80166450 + 0xC);
                 register f32 ps_0, ps_1, ps_2, ps_3;
                 f32 dot2;
@@ -230,7 +229,7 @@ sel2_unrecognized: {
 
                 {
                     f32 weight = lbl_8029CB14 * *(f32 *) (objb + 0x18);
-                    register f32 *pa2 = (f32 *) (a + 0x50);
+                    register f32 *pa2 = (f32 *) actor->rot[1];
                     register f32 *dst6C = (f32 *) (objb + 0x6C);
                     register f32 *dst74 = (f32 *) (objb + 0x74);
                     register f32 wr = weight;
