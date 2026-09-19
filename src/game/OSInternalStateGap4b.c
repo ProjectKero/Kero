@@ -18,24 +18,6 @@
  * reproduced (same already-accepted gap documented in GXInit.c's own
  * configure.py Object() comment). */
 
-u16 __CARDEncode;  /* was lbl_8029C4A8 */
-u8 __DSP_curr_task[0x4];  /* was lbl_8029C4A4 - real type DSPTaskInfo* (dolphin/dsp.h) */
-u8 __DSP_first_task[0x4];  /* was lbl_8029C4A0 - real type DSPTaskInfo* (dolphin/dsp.h) */
-u8 __DSP_last_task[0x4];  /* was lbl_8029C49C - real type DSPTaskInfo* (dolphin/dsp.h) */
-u8 __DSP_tmp_task[0x4];  /* was lbl_8029C498 - real type DSPTaskInfo* (dolphin/dsp.h) */
-u8 lbl_8029C494[0x4];
-u8 lbl_8029C490[0x4];
-u8 lbl_8029C488[0x8];
-u8 lbl_8029C484[0x4];
-u8 lbl_8029C480[0x4];
-u8 lbl_8029C47C[0x4];
-u8 lbl_8029C478[0x4];
-u8 lbl_8029C474[0x4];
-u8 lbl_8029C470[0x4];
-u8 lbl_8029C46C[0x4];
-u8 lbl_8029C468[0x4];
-u8 lbl_8029C464[0x4];
-u8 lbl_8029C460[0x4];
 u8 __AR_init_flag[0x4];  /* was lbl_8029C45C */
 u8 __AR_BlockLength[0x4];  /* was lbl_8029C458 */
 u8 __AR_FreeBlocks[0x4];  /* was lbl_8029C454 */

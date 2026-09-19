@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeInitAudioDmaQueue(void);
+void ARQInit(void);
 
 #endif

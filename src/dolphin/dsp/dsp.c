@@ -66,7 +66,7 @@ char lbl_80259910[0x80] = "\074\074\040\104\157\154\160\150\151\156\040\123\104\
 
 /* == __DSPVersion (pikmin2 Dolphin/dsp/dsp.c: `char* __DSPVersion = "...";`)
  * - kept under its dtk auto-name and `static` (matches this project's own
- * established pattern, see dolphin/ai/ai_800E1AF0.c's own lbl_8029BEB8)
+ * established pattern, see dolphin/ai/ai_800E1AF0.c's own __ARQVersion)
  * since nothing else needs to reference it by name. This static
  * initializer is what produces this word's own real .sdata claim
  * (0x8029BEC0-0x8029BEC8, dtk's own real 8-byte symbol size for
@@ -78,10 +78,10 @@ static char *lbl_8029BEC0 = lbl_80259910;
 
 /* real name __DSP_init_flag (dolphin/dsp.h has no extern for it - it's
  * SDK-internal, not part of the public API) - first 4 bytes of
- * lbl_8029C488's 8-byte merged .sbss gap (game/OSInternalStateGap4b.c); the
+ * __DSP_init_flag's 8-byte merged .sbss gap (game/OSInternalStateGap4b.c); the
  * trailing 4 bytes are a separate, still-unidentified field, so this isn't
  * graduated out of that catch-all yet and keeps its lbl_ name here. */
-extern BOOL lbl_8029C488;
+static BOOL __DSP_init_flag;
 
 /**
  * @note Address: 0x800DAD3C (pikmin2), Kero real address 0x800E1DD4, size 0xC4
@@ -101,7 +101,7 @@ void DSPInit(void) {
     u16 tmp;
 
     __DSP_debug_printf(lbl_80259910 + 0x48, lbl_80259910 + 0x68, lbl_80259910 + 0x74);
-    if (lbl_8029C488 == TRUE) {
+    if (__DSP_init_flag == TRUE) {
         return;
     }
     OSRegisterVersion(lbl_8029BEC0);
@@ -119,6 +119,6 @@ void DSPInit(void) {
     __DSP_curr_task = NULL;
     __DSP_last_task = NULL;
     __DSP_first_task = NULL;
-    lbl_8029C488 = TRUE;
+    __DSP_init_flag = TRUE;
     OSRestoreInterrupts(old);
 }

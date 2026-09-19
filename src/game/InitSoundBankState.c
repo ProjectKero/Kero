@@ -106,7 +106,7 @@ void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *)) {
     g_songBankState.freeFn2 = free;
 
     ARInit(g_songBankState.arStackIndices, 8);
-    MaybeInitAudioDmaQueue();
+    ARQInit();
     AIInit(0);
     sndSetHooks(&g_songBankState.allocFn2);
 

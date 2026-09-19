@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_800E19EC(void);
+void __ARQServiceQueueLo(void);
 
 #endif

@@ -238,6 +238,7 @@ cflags_base = [
     '-pragma "warn_notinlined off"',
     "-maxerrors 1",
     "-nosyspath",
+    "-cwd source",
     "-RTTI off",
     "-fp_contract on",
     "-str reuse",
@@ -1596,8 +1597,6 @@ config.libs = [
         "cflags": cflags_base,
         "progress_category": "game",
         "objects": [
-            Object(Matching, "game/Nop_800E1AEC.c"),
-            Object(NonMatching, "dolphin/ai/ai_800E1AF0.c", mw_version="GC/1.2.5n"),  # Custom audio-DMA request queue layered on ARRegisterDMACallback (dolphin/ar/ar.c, was fn_800DFF78 - its "identity reopened" note is resolved, see that file's own comment) - not raw SDK source (no pikmin2 equivalent), first-time decompile via tools/m2c_sweep.py + hand disasm cross-check. MaybeInitAudioDmaQueue (was fn_800E1BBC): TRUE 100%. MaybeProcessAudioDmaQueue (was fn_800E1AF0) and MaybeEnqueueAudioDmaRequest (was fn_800E1C2C, duplicates the same dequeue+dispatch block - see kero_branch_duplication_pattern memory): both NonMatching, 1 real diff each, the exact same genuine -O4 cmpwi/cmplwi signed-vs-unsigned tie on the node's +8 flag field's zero-equality test - confirmed not source-fixable (tried local-var caching, u32 typing, explicit (u32)==0U cast, `!flag`; every variant either reproduced the same single wrong instruction or regressed the whole function's register allocation). ARStartDMA (dolphin/ar/ar.c, was fn_800DFFBC) is the actual DMA/mixer dispatch call - its real signature is confirmed 4 args here (flag/type + 3 payload words), not the 3 m2c originally guessed by omitting the flag arg that retail reuses straight from the comparison register. Struct/field names on the queue node itself unconfirmed.
             Object(NonMatching, "dolphin/card/CARDBios.c", mw_version="GC/1.2.5n"),  # Fused 2026-09-12 from 3 address-contiguous split files (this file's own former 0x800E27DC-0x800E36FC content, CARDBios_800E36FC.c, CARDBios_800E3704.c) into the canonical single CARDBios.c name spanning 0x800E27DC-0x800E3B14, matching pikmin2's own real single-file layout - each piece's own "not byte-contiguous with the other" comment was stale once the whole range was filled. 23/24 functions TRUE 100% (__CARDDefaultApiCallback/__CARDSyncCallback/__CARDExtHandler/__CARDExiHandler/__CARDTxHandler/__CARDUnlockedHandler/__CARDEnableInterrupt/__CARDReadStatus/__CARDClearStatus/TimeoutHandler/Retry/UnlockedCallback/__CARDStart/__CARDReadSegment/__CARDWritePage/__CARDEraseSector/__CARDGetFontEncode/__CARDSetDiskID/__CARDGetControlBlock/__CARDPutControlBlock/CARDFreeBlocks/CARDGetSectorSize/__CARDSync/OnReset_800E3AC4) - re-verified byte-identical via raw_bytes_match after the fusion, zero regressions. CARDInit (was fn_800E3650): NonMatching, 1 real instruction (4 bytes, 172 retail vs 176 ours), a genuine -O4 register-allocation tie-break (retail computes &__CARDBlock[0] directly into the register live across both the diskID guard and the whole channel loop, every source shape tried here instead adds one extra register-copy instruction first) - see this function's own doc comment for every shape tried, unaffected by this fusion.
             Object(Matching, "dolphin/card/CARDUnlock.c", mw_version="GC/1.2.5n"),
             Object(Matching, "dolphin/card/CARDRdwr.c", mw_version="GC/1.2.5n"),
@@ -1824,6 +1823,7 @@ config.libs = [
         "objects": [
             Object(NonMatching, "dolphin/os/__ppc_eabi_init.c"),  # Fused 2026-09-12 from 3 address-contiguous split files (sweep_800D6EA8.c, this file's own former content, sweep_800D6F1C.c) spanning 0x800D6EA8-0x800D6F3C - real MSL/runtime functions confirmed against pikmin2's own src/Dolphin/os/__ppc_eabi_init.cpp. __init_user/_ExitProcess: TRUE 100%, unaffected by the merge. __init_cpp: real MSL/runtime function, ported directly, now restored to `static` (matching pikmin2's real declaration) since its only caller __init_user is back in the same TU. NonMatching: logic 100% confirmed (real _ctors-walking loop, every relocation/branch matches), but retail has a real -O4 instruction-scheduling difference (early _ctors address computation) plus 2 extra redundant no-op branches at the loop entry (84 vs our 76 bytes) - see file's own comment.
             Object(Matching, "dolphin/ar/ar.c", mw_version="GC/1.2.5n"),
+            Object(Matching, "dolphin/ar/arq.c", mw_version="GC/1.2.5n"),
         ],
     },
     {

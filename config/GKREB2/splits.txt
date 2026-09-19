@@ -2682,7 +2682,7 @@ dolphin/vi/vi.c:
 	.sbss       start:0x8029C370 end:0x8029C3C0
 
 game/OSInternalStateGap4b.c:
-	.sbss       start:0x8029C3C0 end:0x8029C4B0
+	.sbss       start:0x8029C3C0 end:0x8029C460
 
 dolphin/pad/Pad_6.c:
 	.text       start:0x800DDA38 end:0x800DDC7C
@@ -2703,27 +2703,28 @@ dolphin/ar/ar.c:
 	.data       start:0x80259880 end:0x802598C8
 	.sdata      start:0x8029BEB0 end:0x8029BEB8
 
-game/Nop_800E1AEC.c:
-	.text       start:0x800E1AEC end:0x800E1AF0
-
-dolphin/ai/ai_800E1AF0.c:
-	.text       start:0x800E1AF0 end:0x800E1D88
+dolphin/ar/arq.c:
+	.text       start:0x800E19EC end:0x800E1D88
 	.data       start:0x802598C8 end:0x80259910
 	.sdata      start:0x8029BEB8 end:0x8029BEC0
+	.sbss       start:0x8029C460 end:0x8029C488
 
 dolphin/dsp/dsp.c:
 	.text       start:0x800E1D88 end:0x800E1E98
 	.data       start:0x80259910 end:0x80259990
 	.sdata      start:0x8029BEC0 end:0x8029BEC8
+	.sbss       start:0x8029C488 end:0x8029C490
 
 dolphin/dsp/dsp_task.c:
 	.text       start:0x800E1E98 end:0x800E27DC
 	.data       start:0x80259990 end:0x80259AA0
+	.sbss       start:0x8029C490 end:0x8029C4A8
 
 dolphin/card/CARDBios.c:
 	.text       start:0x800E27DC end:0x800E3B14
 	.data       start:0x80259AD0 end:0x80259B40
 	.sdata      start:0x8029BEC8 end:0x8029BED0
+	.sbss       start:0x8029C4A8 end:0x8029C4B0
 
 dolphin/card/CARDUnlock.c:
 	.text       start:0x800E3B14 end:0x800E4D74

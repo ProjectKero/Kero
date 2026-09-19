@@ -18,11 +18,11 @@ vu16 __DSPRegs[32] AT_ADDRESS(0xCC005000);
  * still unconfirmed (no pikmin2/tww C reference exists for __DSPHandler
  * itself to cross-check against - see this file's own __DSPHandler
  * comment). Used together as what looks like a "pending override task"
- * mechanism: lbl_8029C490 a validity flag, lbl_8029C494 the pending
+ * mechanism: __DSP_rude_task_pending a validity flag, __DSP_rude_task the pending
  * DSPTaskInfo* itself - distinct from the real, header-declared
  * __DSP_tmp_task (0x8029C498, immediately adjacent). */
-extern s32 lbl_8029C490;
-extern DSPTaskInfo *lbl_8029C494;
+extern s32 __DSP_rude_task_pending;
+extern DSPTaskInfo *__DSP_rude_task;
 
 /* real SDK data blob, verbatim (pikmin2 Dolphin/dsp/dsp_task.c) - one
  * 0x110-byte .data object holding __DSP_boot_task's 6 debug-printf format
@@ -338,29 +338,29 @@ void __DSP_boot_task(DSPTaskInfo *task) {
  * independently source-verified.
  *
  * NonMatching, 13/? raw diffs (was 18 - a genuine 8-byte stack-frame
- * gap closed by giving the 2 "swap curr_task/lbl_8029C494" reset blocks
+ * gap closed by giving the 2 "swap curr_task/__DSP_rude_task" reset blocks
  * (case 0xDCD10002's yield path, case 0xDCD10003's done path) each a
- * real named `next` intermediate instead of reading lbl_8029C494 inline
+ * real named `next` intermediate instead of reading __DSP_rude_task inline
  * at the assignment point - same class of fix as dolphin/card/
  * CARDBlock.c's EraseCallback this session. Remaining residual is
  * confined to 3 spots, all pure register-role/stack-slot tiebreaks, no
  * more logic differences: exceptionContext's stack position (retail
  * r1+0x10, this compile r1+0x18 - some other local's slot ordering
  * differs), and both reset blocks' own register numbering for the
- * curr_task/lbl_8029C494/zero values (same shape, different physical
+ * curr_task/__DSP_rude_task/zero values (same shape, different physical
  * registers). Not chased further - a permuter run is the next lever.
  *
  * 2026-09-11: ran decomp-permuter (-j 20, genetic, real GC/1.2.5n
  * compile.sh) for ~9 minutes/-j20, 6 candidates saved. None were
  * valid: the best-scoring one (score 155 vs base 470) replaces
- * `DSPTaskInfo *next = lbl_8029C494;` with `DSPTaskInfo *next = 0;` -
+ * `DSPTaskInfo *next = __DSP_rude_task;` with `DSPTaskInfo *next = 0;` -
  * a real bug that would null out __DSP_curr_task instead of advancing
  * it to the pending task, caught by reading the diff before landing.
  * The other 5 are inert scorer-fooling noise (dead `if
  * (!__DSP_curr_task) {}` blocks, a `__DSP_curr_task->next =
  * __DSP_curr_task->next;` self-assignment, redundant `& 0xFFFFFFFF`/`&
  * 0xFFFF` masking chains on the compile-time-constant register index
- * 5, a duplicate `lbl_8029C494 = 0;`) - none touch the 3 real
+ * 5, a duplicate `__DSP_rude_task = 0;`) - none touch the 3 real
  * register-role/stack-slot spots described above. Rejected, not
  * landed. Not exhaustively confirmed unfixable; a longer or
  * differently-seeded pass may still find the real 3-spot tiebreak.
@@ -398,13 +398,13 @@ void __DSPHandler(__OSInterrupt interrupt, OSContext *context) {
         }
         break;
     case 0xDCD10002:
-        if (lbl_8029C490 != 0) {
-            if (__DSP_curr_task == lbl_8029C494) {
+        if (__DSP_rude_task_pending != 0) {
+            if (__DSP_curr_task == __DSP_rude_task) {
                 DSPSendMailToDSP(0xCDD10003);
                 while (DSPCheckMailToDSP() != 0)
                     ;
-                lbl_8029C494 = NULL;
-                lbl_8029C490 = 0;
+                __DSP_rude_task = NULL;
+                __DSP_rude_task_pending = 0;
                 if (__DSP_curr_task->res_cb != NULL) {
                     __DSP_curr_task->res_cb(__DSP_curr_task);
                 }
@@ -412,13 +412,13 @@ void __DSPHandler(__OSInterrupt interrupt, OSContext *context) {
                 DSPSendMailToDSP(0xCDD10001);
                 while (DSPCheckMailToDSP() != 0)
                     ;
-                __DSP_exec_task(__DSP_curr_task, lbl_8029C494);
+                __DSP_exec_task(__DSP_curr_task, __DSP_rude_task);
                 {
-                    DSPTaskInfo *next = lbl_8029C494;
+                    DSPTaskInfo *next = __DSP_rude_task;
                     __DSP_curr_task->state = DSP_TASK_STATE_YIELD;
-                    lbl_8029C490 = 0;
+                    __DSP_rude_task_pending = 0;
                     __DSP_curr_task = next;
-                    lbl_8029C494 = NULL;
+                    __DSP_rude_task = NULL;
                 }
             }
         } else if (__DSP_curr_task->next == NULL) {
@@ -447,20 +447,20 @@ void __DSPHandler(__OSInterrupt interrupt, OSContext *context) {
         }
         break;
     case 0xDCD10003:
-        if (lbl_8029C490 != 0) {
+        if (__DSP_rude_task_pending != 0) {
             if (__DSP_curr_task->done_cb != NULL) {
                 __DSP_curr_task->done_cb(__DSP_curr_task);
             }
             DSPSendMailToDSP(0xCDD10001);
             while (DSPCheckMailToDSP() != 0)
                 ;
-            __DSP_exec_task(NULL, lbl_8029C494);
+            __DSP_exec_task(NULL, __DSP_rude_task);
             __DSP_remove_task(__DSP_curr_task);
             {
-                DSPTaskInfo *next = lbl_8029C494;
-                lbl_8029C490 = 0;
+                DSPTaskInfo *next = __DSP_rude_task;
+                __DSP_rude_task_pending = 0;
                 __DSP_curr_task = next;
-                lbl_8029C494 = NULL;
+                __DSP_rude_task = NULL;
             }
         } else if (__DSP_curr_task->next == NULL) {
             if (__DSP_curr_task == __DSP_first_task) {

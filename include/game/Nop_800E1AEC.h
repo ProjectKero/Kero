@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void Nop_800E1AEC(void);
+void __ARQCallbackHack(void);
 
 #endif
