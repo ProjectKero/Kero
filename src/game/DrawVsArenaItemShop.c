@@ -88,16 +88,15 @@ static void *GetRenderSlotIcon(void *renderSlot) {
  *    2 of which use `state->widgets[12].current`-scaled corner offsets (a shared
  *    "panel scale" field also read directly, not otherwise modeled
  *    here) and one keyed off `state->characterCursor[playerIndex]+8`.
- * 3) If `(*(u8 *) ((u8 *) state + 0x100)) < 0xFF` (not yet documented elsewhere - a real
- *    byte field currently inside VsArenaSetupState's own +0x100..+0x11C
- *    padding range, confirmed used here but not named/promoted in that
- *    struct in this pass): draws the "STOCKED" item catalog grid (17
+ * 3) If `state->unk100 < 0xFF` (see include/game/UpdateVsArenaSetupState.h's
+ *    own field comment - this function is its sole known consumer):
+ *    draws the "STOCKED" item catalog grid (17
  *    slots, `stockedItemCounts[i] != 0` gates each), the current
  *    player's own 5-slot picked-item review row (only while animating -
  *    `widgets[player*5+slot+0x59].current != .target` OR the +0xB1
  *    sibling widget hasn't settled either), and the panel's own item-
  *    count/highlight background quads.
- * 4) If `(*(u8 *) ((u8 *) state + 0x100)) != 0`: a 3-iteration loop drawing the ENTRY/
+ * 4) If `state->unk100 != 0`: a 3-iteration loop drawing the ENTRY/
  *    ASSIGN-PLAYERS-style controller-port highlight row background
  *    quads (`+0x27`/`+0x54`/`+0x108`/`+0x1BC` column x-positions per
  *    row, `lbl_8016CFEC`-independent local table `&lbl_802502B0[0x3C]`
@@ -108,7 +107,7 @@ static void *GetRenderSlotIcon(void *renderSlot) {
  *    `characterCursor[playerIndex]`, frog portrait frame at
  *    `frogCursor[playerIndex]`), each preceded by the same
  *    icon-lookup+BindTextTexture+MaybeSetTevPresetA sequence.
- * 6) If `(*(u8 *) ((u8 *) state + 0x100)) < 0xFF`: a 2-case switch on
+ * 6) If `state->unk100 < 0xFF`: a 2-case switch on
  *    `readySubState[playerIndex]` forwards a "STOCKED"/picked-item name
  *    tooltip event (MaybeForwardSimpleEvent1) using the item id under
  *    the cursor (case 0: `stockedCursor[playerIndex]`; case 1: the
@@ -191,10 +190,10 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
                               (s32) (56.0f * state->widgets[12].current) + 0x81, (s32) (-15.0f * state->widgets[12].current) + 0x90,
                               (s32) (88.0f * state->widgets[12].current) + 0x81, (s32) (17.0f * state->widgets[12].current) + 0x90);
 
-    if ((*(u8 *) ((u8 *) state + 0x100)) < 0xFF) {
+    if (state->unk100 < 0xFF) {
         DrawColoredQuadOffset(&lbl_802509C8[0xB], 1, leftColor, 0x21D, 0xAD);
     }
-    if ((*(u8 *) ((u8 *) state + 0x100)) < 0xFF) {
+    if (state->unk100 < 0xFF) {
         renderSlot = (void *) g_renderSlotHandleTable[6];
         icon = GetRenderSlotIcon(renderSlot);
         MaybeEnableBlendingB();
@@ -244,7 +243,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
         }
     }
 
-    if ((*(u8 *) ((u8 *) state + 0x100)) != 0) {
+    if (state->unk100 != 0) {
         u8 *columnIds = &lbl_802502B0[0x3C];
         s32 y = 0xB0;
 
@@ -314,7 +313,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     MaybeSetTevPresetA(1);
     DrawColoredQuadAtCorners(&lbl_80250358[0x26 + state->frogCursor[playerIndex]], 1, panelColor, 0x8A, 0x57, 0xB6, 0x83);
 
-    if ((*(u8 *) ((u8 *) state + 0x100)) < 0xFF) {
+    if (state->unk100 < 0xFF) {
         SetFontAtlas(0);
         switch (state->readySubState[playerIndex]) {
         case 0: {

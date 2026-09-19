@@ -183,7 +183,15 @@ typedef struct VsArenaSetupState {
                               * still genuinely unconfirmed */
     } tabGlow[8];          /* 0xBC: per-tab (state 0/1/2/{3,4,5}/6/7/8/9) highlight fade */
     f32 unkFC;             /* 0xFC: generic per-frame flash timer for the character/frog/item-pick states */
-    u8 pad100[0x11C - 0x100];
+    u8 unk100;             /* 0x100: read-only in every confirmed site so far (game/
+                             * DrawVsArenaItemShop.c, its sole known consumer) - compared
+                             * both `< 0xFF` and `!= 0` to gate 2 different GET READY
+                             * sub-panels (STOCKED catalog/picked-item review vs the
+                             * 3-row ENTRY/ASSIGN-PLAYERS-style controller-port
+                             * highlight), consistent with a small phase/sub-mode value
+                             * (0xFF = one mode exclusively, 0 = the other exclusively,
+                             * values in between show both) - no write site found yet. */
+    u8 pad101[0x11C - 0x101];
     VsArenaWidget widgets[0xC5]; /* 0x11C: generic animated-value array, ticked every frame */
 } VsArenaSetupState;
 
