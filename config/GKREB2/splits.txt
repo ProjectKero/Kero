@@ -3113,11 +3113,13 @@ musyx/runtime/seq.c:
 	.data       start:0x8025AEF0 end:0x8025AF40
 	.bss        start:0x80270130 end:0x8027D970
 	.sbss       start:0x8029C588 end:0x8029C5A8
+	.sdata2     start:0x8029FB38 end:0x8029FB58
 
 musyx/runtime/synth.c:
 	.text       start:0x80106B88 end:0x80109EC0
 	.bss        start:0x8027D970 end:0x8027EF58
 	.sbss       start:0x8029C5A8 end:0x8029C5F0
+	.sdata2     start:0x8029FB58 end:0x8029FB98
 
 musyx/runtime/seq_api.c:
 	.text       start:0x80109EC0 end:0x8010A054
@@ -3129,6 +3131,7 @@ musyx/runtime/stream.c:
 	.text       start:0x8010A728 end:0x8010B248
 	.bss        start:0x8027EF58 end:0x80280858
 	.sbss       start:0x8029C5F0 end:0x8029C5F8
+	.sdata2     start:0x8029FB98 end:0x8029FBB0
 
 musyx/runtime/synthdata.c:
 	.text       start:0x8010B248 end:0x8010CFB8
@@ -3137,9 +3140,10 @@ musyx/runtime/synthdata.c:
 
 musyx/runtime/synthmacros.c:
 	.text       start:0x8010CFB8 end:0x80111C54
-	.data       start:0x8025B1C0 end:0x8025B388
+	.data       start:0x8025AF40 end:0x8025B388
 	.bss        start:0x8028AE90 end:0x8028AEB0
 	.sbss       start:0x8029C640 end:0x8029C660
+	.sdata2     start:0x8029FBB0 end:0x8029FBD8
 
 musyx/runtime/synthvoice.c:
 	.text       start:0x80111C54 end:0x801135E8
@@ -3176,6 +3180,7 @@ musyx/runtime/snd3d.c:
 	.text       start:0x80118BF8 end:0x8011AFD4
 	.bss        start:0x8028D4A0 end:0x8028E2F0
 	.sbss       start:0x8029C6C0 end:0x8029C6E0
+	.sdata2     start:0x8029FC50 end:0x8029FCA0
 
 musyx/runtime/snd_init.c:
 	.text       start:0x8011AFD4 end:0x8011B0EC
@@ -3222,6 +3227,8 @@ musyx/runtime/CheapReverb/creverb_fx.c:
 
 musyx/runtime/CheapReverb/creverb.c:
 	.text       start:0x8011F284 end:0x8011FA84
+	.data       start:0x8025E3C0 end:0x8025E3D0
+	.sdata2     start:0x8029FCD8 end:0x8029FD18
 
 musyx/runtime/Chorus/chorus_fx.c:
 	.text       start:0x8011FA84 end:0x801202C4
