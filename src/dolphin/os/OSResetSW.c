@@ -6,9 +6,9 @@
 
 typedef void (*OSResetCallback)(void);
 
-OSResetCallback ResetCallback;
-BOOL Down;
 BOOL LastState;
+BOOL Down;
+OSResetCallback ResetCallback;
 extern OSTime HoldUp; /* real storage still in the unclaimed retail passthrough blob - not defined here, matching __piReg/__cpReg (see GXFifo.c) */
 extern OSTime HoldDown; /* real storage still in the unclaimed retail passthrough blob - not defined here, matching __piReg/__cpReg (see GXFifo.c) */
 

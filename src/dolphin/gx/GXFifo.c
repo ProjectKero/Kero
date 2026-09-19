@@ -10,12 +10,12 @@
  * __cpReg/__piReg are already-confirmed real symbols (0x8029C4B0/0x8029C4B4)
  * from earlier work, still living in an unclaimed retail bss blob - declared
  * extern here rather than defined, since nothing in src/ owns that range yet. */
-GXFifoObj *CPUFifo;
-GXFifoObj *GPFifo;
-OSThread *__GXCurrentThread;
-u8 CPGPLinked;
-BOOL GXOverflowSuspendInProgress;
 GXBreakPtCallback BreakPointCB;
+BOOL GXOverflowSuspendInProgress;
+u8 CPGPLinked;
+OSThread *__GXCurrentThread;
+GXFifoObj *GPFifo;
+GXFifoObj *CPUFifo;
 
 void GXInitFifoBase(GXFifoObj *fifo, void *base, u32 size) {
     GXFifoObjPriv *pFifo = (GXFifoObjPriv *)fifo;

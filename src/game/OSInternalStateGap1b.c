@@ -6,7 +6,7 @@
  * why this SDK-rich region is split this way. Still-unconfirmed fields,
  * kept as address-based placeholder names. */
 
-u8 lbl_8029C208[0x4];
-u8 lbl_8029C20C[0x4];
-u8 lbl_8029C210[0x4];
 u8 lbl_8029C214[0x4];
+u8 lbl_8029C210[0x4];
+u8 lbl_8029C20C[0x4];
+u8 lbl_8029C208[0x4];

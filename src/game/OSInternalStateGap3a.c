@@ -7,8 +7,8 @@
  * region is split into one file per contiguous run of not-already-owned
  * bytes. */
 
-u8 lbl_8029C274[0x4];
+u8 HoldDown[0x8];  /* was lbl_8029C280 */
 u8 HoldUp[0x8];  /* was lbl_8029C278/lbl_8029C27C; real name+type (OSTime) from
                   * dolphin/os/OSResetSW.c's OSGetResetButtonState, which is
                   * the only known reader/writer - see that file's own extern */
-u8 HoldDown[0x8];  /* was lbl_8029C280 */
+u8 lbl_8029C274[0x4];

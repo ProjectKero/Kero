@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/sweep_80060BAC.h"
+#include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
 
 extern const f32 kGapEpsilon;
 extern const f32 kMinGapValue;
@@ -68,26 +69,13 @@ void MaybeSetVec3State0xCC(f32 x, f32 y, f32 z) {
  * @note Size: 0x40
  * @note Match: 100% (fuzzy)
  *
- * Auto-integrated by tools/m2c_sweep.py: byte-exact match confirmed by
- * objdiff against the retail DOL. Names/types/locals are m2c's raw
- * guesses, not verified. Address-contiguous with MaybeSetVec3State0xCC
- * above, fused into this file.
+ * Stores `index` into the actor extraData's +0x28 byte and forwards row
+ * `index`'s first value from kGadgetPointTable (150 or 200) to
+ * MaybeSetActorExtraDataShortField0x1C for the actor at extraData+0x40.
  */
-void fn_80060BAC(void *arg0, s32 arg1) {
-    struct _struct_lbl_8016B398_0x8 {
-        /* 0x0 */ s16 unk0;                             /* inferred */
-        /* 0x2 */ char pad2[6];                         /* maybe part of unk0[4]? */
-    };                                                  /* size = 0x8 */
+void SetGadgetPointTier(void *actor, s32 index) {
+    u8 *extraData = *(u8 **) ((u8 *) actor + 0x74);
 
-    M2C_UNK MaybeSetActorExtraDataShortField0x1C(s32, s16, struct _struct_lbl_8016B398_0x8 (*)[], void *); /* extern */
-
-    static struct _struct_lbl_8016B398_0x8 lbl_8016B398[2]; /* unable to generate initializer: non-zero padding */
-
-    void *temp_r6;
-
-    temp_r6 = M2C_FIELD(arg0, void **, 0x74);
-
-    M2C_FIELD(temp_r6, u8 *, 0x28) = arg1;
-
-    MaybeSetActorExtraDataShortField0x1C(M2C_FIELD(temp_r6, s32 *, 0x40), lbl_8016B398[M2C_FIELD(temp_r6, u8 *, 0x28)].unk0, (struct _struct_lbl_8016B398_0x8 (*)[]) lbl_8016B398, temp_r6);
+    extraData[0x28] = index;
+    MaybeSetActorExtraDataShortField0x1C(*(Actor **) (extraData + 0x40), kGadgetPointTable[extraData[0x28]][0]);
 }

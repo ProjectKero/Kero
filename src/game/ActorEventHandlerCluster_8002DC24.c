@@ -341,7 +341,7 @@ void OpForwardFloatTwoValues1(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTwoValues21(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80060BAC((void *) stack[-2], stack[-1]);
+    SetGadgetPointTier((void *) stack[-2], stack[-1]);
 }
 
 /**

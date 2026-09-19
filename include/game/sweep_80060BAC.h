@@ -3,15 +3,12 @@
 
 #include <dolphin/types.h>
 
-/* arg1 is s32-wide here, not u8: the real body (game/sweep/
- * sweep_80060BAC.c) only ever STORES this into an 8-bit field
- * (`M2C_FIELD(temp_r6, u8 *, 0x28) = arg1`), which truncates
- * identically via `stb` no matter how wide the incoming parameter is
- * declared - so widening it lets the real caller (game/
- * ActorEventHandlerCluster_8002DC24.c's OpForwardTwoValues21, which
- * forwards a raw un-narrowed argSlot word) use this header directly.
- * Verified 100% fuzzy-matched on both this function and its caller
- * after this change. */
-void fn_80060BAC(void *arg0, s32 arg1);
+/* `index` is s32-wide although only its low byte is stored (extraData+0x28):
+ * the caller forwards a raw argSlot word. */
+void SetGadgetPointTier(void *actor, s32 index);
+
+/* Two rows of 4 s16 values: {150, 100, 70, 50}, {200, 150, 100, 70}
+ * (game/sweep_data/sweep_data_8016A5F8.c). */
+extern s16 kGadgetPointTable[2][4];
 
 #endif

@@ -84,8 +84,8 @@
    a full-.text find_address_taken_refs re-run plus raw disasm at each real
    hit recovered concrete field shapes for over a dozen more objects):
    lbl_8016A728 is TexturedRect[0xC] (a 64x72 4-column sprite-atlas grid,
-   confirmed via fn_80052168); lbl_8016B398 is struct{s16;pad[6];}[2] (via
-   game/sweep/sweep_80060BAC.c's byte-exact-matched fn_80060BAC);
+   confirmed via fn_80052168); kGadgetPointTable is s16[2][4] (read by
+   SetGadgetPointTier, game/SetSubFieldsAndClampGap.c);
    lbl_8016C3C0/lbl_8016C410 are struct{f32 a,b;}[] coordinate-pair tables
    (via MaybeInitResultsState/fn_8006FC38); lbl_8016CD78 is a real s16[0x80]
    Q1.15 fixed-point ease-curve table (via fn_8007AE10, 4 call sites);
@@ -171,6 +171,7 @@
 #include "game/sweep_data/fn_8009CEDC.h"
 #include "game/sweep_data/fn_8009D064.h"
 #include "game/fn_80075838.h"
+#include "game/sweep_80060BAC.h"
 
 #pragma force_active on
 
@@ -822,24 +823,9 @@ struct {
     (void*)((u8*)MaybeUpdatePicwickMenuGrid + 0x2040)
 };
 
-/* struct { s16 value; u8 pad[6]; }[2]: field-level shape RECOVERED via
- * game/sweep/sweep_80060BAC.c's fn_80060BAC - an m2c_sweep-landed,
- * objdiff-byte-exact-matched function (not a guess) - which indexes this
- * exact object as `lbl_8016B398[extraDataByte0x28].unk0` (a real s16 field
- * at offset 0) and forwards that value into
- * MaybeSetActorExtraDataShortField0x1C. The other listed callers
- * (AllocActorWithBytes, MTRandomSmall, fn_80032A60, etc.) are still
- * real accessors of this same actor-spawn-template region but weren't the
- * source of this field recovery. value[0]=150, value[1]=200 - looks like a
- * pair of alternate spawn-parameter magnitudes selected by a 0/1 flag; the
- * remaining 6 bytes per record are real but unconsumed by fn_80060BAC, kept
- * as opaque padding. */
-struct {
-    s16 value;
-    u8 pad[6];
-} lbl_8016B398[2] = {
-    { 0x0096, { 0x00, 0x64, 0x00, 0x46, 0x00, 0x32 } },
-    { 0x00C8, { 0x00, 0x96, 0x00, 0x64, 0x00, 0x46 } },
+s16 kGadgetPointTable[2][4] = {
+    { 150, 100, 70, 50 },
+    { 200, 150, 100, 70 },
 };
 
 struct {

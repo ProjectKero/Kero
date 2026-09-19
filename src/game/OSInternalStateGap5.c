@@ -14,10 +14,10 @@
  * generic gap file rather than moved into GXFifo.c's own claim (would need
  * a physical file/address-range split, see kero_data_graduation_link_order_
  * constraint memory) since GXFifo.c doesn't otherwise own this address. */
-u32 __GXOverflowCount;
-u32 __GXCurrentBP;
-u8 lbl_8029C4F8[0x4];
-u8 lbl_8029C4FC[0x4];
-u8 DrawDone[0x1];  /* was lbl_8029C500 */
-static u8 gap5_0_8029C501_bss[0x3];
 u8 DrawDoneQueue[0xC];  /* was lbl_8029C504 */
+static u8 gap5_0_8029C501_bss[0x3];
+u8 DrawDone[0x1];  /* was lbl_8029C500 */
+u8 lbl_8029C4FC[0x4];
+u8 lbl_8029C4F8[0x4];
+u32 __GXCurrentBP;
+u32 __GXOverflowCount;
