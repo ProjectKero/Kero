@@ -2828,6 +2828,7 @@ dolphin/gx/GXTev.c:
 dolphin/gx/GXPixel.c:
 	.text       start:0x800EF4C4 end:0x800EFB0C
 	.data       start:0x8025A338 end:0x8025A358
+	.sdata2     start:0x8029F868 end:0x8029F8A0
 
 dolphin/gx/GXTransform.c:
 	.text       start:0x800EFB0C end:0x800F0058
