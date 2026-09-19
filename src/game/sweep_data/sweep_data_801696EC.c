@@ -719,12 +719,23 @@ void *lbl_8016977C[6] = {
  * row (e.g. "Princess Tippi"/"Prinzessin Tippi"/"Principessa Tippi").
  * 4 of the 8 confirmed-playable characters' own names reappear here with a
  * bare " 2" suffix (Pan-Pan 2, Princess Tippi 2, Sir Waddlelot 2,
- * Sparky&Whoosh 2) - a recolor/alternate-costume convention - alongside
- * wholly NPC-only identities (Pepe Pappy Papoo, Gumbah-Goo, King
- * Hippity-Hop, Captain Oinka) not present in either confirmed roster
- * (kero_character_roster_and_trophy_list's 8 playables or the 15-frog
- * roster). This is a THIRD, distinct roster: NPC/rival opponent portraits,
- * layered on top of the playable cast rather than duplicating it.
+ * Sparky&Whoosh 2), alongside wholly NPC-only identities (Pepe Pappy Papoo,
+ * Gumbah-Goo, King Hippity-Hop, Captain Oinka) not present in either
+ * confirmed roster (kero_character_roster_and_trophy_list's 8 playables or
+ * the 15-frog roster). This is a THIRD, distinct roster: NPC/rival
+ * opponent identities layered on top of the playable cast, not a
+ * duplicate of it. CORRECTED 2026-09-18 (was: "a recolor/alternate-
+ * costume convention"): both real confirmed consumers below are
+ * Champion-mode/course-select ONLY (never Character Select, never the
+ * World/Planet-select screen - that's the separate, unrelated
+ * `lbl_8016977C` table) - `ChampionLevelState.c`'s own doc comment
+ * explicitly calls the banner draw "a tournament-bracket 'vs' style
+ * display." **User-confirmed 2026-09-18: the " 2" suffix is exactly a
+ * REMATCH slot** - the same named rival appearing a second time later in
+ * the Champion-mode bracket, not a costume/palette variant. Still not
+ * independently traced against `fn_80043EB4`'s own full bracket-
+ * population logic (still raw asm) - a good next check if this table is
+ * revisited, but the naming semantics themselves are now settled.
  *
  * REAL CONNECTING CODE (both sites still raw asm, not yet ported to C):
  *   - `fn_80043EB4` (0x80043EB4, substep 12 of MaybeUpdateCourseSelectState's

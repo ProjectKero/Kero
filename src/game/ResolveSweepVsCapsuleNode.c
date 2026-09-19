@@ -3,6 +3,7 @@
 #include "game/CollisionNode.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/ActorManager.h"
+#include "game/SweepQueryContext.h"
 
 /* fn_80140E6C's real, canonical body (game/Vec3NormalizeH.c) is declared
  * void - it computes a magnitude into f1 without an explicit C `return`,
@@ -85,8 +86,18 @@ extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconf
  *    TestSweepVsFacePlaneAndPolygonWithThreshold.c's own accumulator pattern.
  *
  * `self` is now a real `CollisionNode *` (see include/game/CollisionNode.h);
- * the final contact-point write-back formula is best-effort - see the
- * inline comments at each site. NonMatching: written as plain scalar C
+ * `other` is now the shared `SweepQueryContext *` (see
+ * include/game/SweepQueryContext.h) for its confirmed fields
+ * (winnerNode/bestFraction/srcPoints[0..1]/contactPoint) - `other+0x10`
+ * (facing/velocity direction) is kept as a raw `rec` offset cast rather
+ * than `ctx->delta0`, since this call site's real usage (a read-only
+ * pre-normalized direction input) doesn't match that field's own
+ * documented semantic elsewhere in the cluster ("other-self" delta,
+ * re-derived every retry) - same struct offset, unconfirmed whether it's
+ * really the same logical field or a different scratch use at this
+ * particular call site; left unconverted rather than guess. The final
+ * contact-point write-back formula is best-effort - see the inline
+ * comments at each site. NonMatching: written as plain scalar C
  * (incl. `sqrtf` in place of retail's inline rsqrte+Newton-Raphson
  * refine, same tradeoff as game/Vec3NormalizeH.c's own callers), no
  * byte-match attempted given the inherent paired-single/scalar rewrite
@@ -109,8 +120,9 @@ extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconf
  */
 s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad) {
     CollisionNode *nodeSelf = (CollisionNode *) self;
+    SweepQueryContext *ctx = (SweepQueryContext *) other;
     u8 *rec = (u8 *) other;
-    f32 otherY = *(f32 *) (rec + 0x38);
+    f32 otherY = ctx->srcPoints[1].y;
     f32 selfY = nodeSelf->pos.y;
     f32 delta1[3];
     void *shapeEntry;
@@ -137,9 +149,9 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
      * re-loads self->pos.x/pos.z from memory at every use site rather than
      * keeping them live across this function's many calls (confirmed via
      * disasm: 3 independent fresh reads each of self->0x38/self->0x40). */
-    delta1[0] = *(f32 *) (rec + 0x34) - nodeSelf->pos.x;
+    delta1[0] = ctx->srcPoints[1].x - nodeSelf->pos.x;
     delta1[1] = kSegmentIntersectZero;
-    delta1[2] = *(f32 *) (rec + 0x3c) - nodeSelf->pos.z;
+    delta1[2] = ctx->srcPoints[1].z - nodeSelf->pos.z;
 
     {
         f32 dist = ComputeXZDistance(delta1);
@@ -156,11 +168,11 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
          * again at this exact point (confirmed via disasm), same "always
          * re-read, never cache across this stretch" pattern as selfX/selfZ
          * above. */
-        f32 freshOtherY = *(f32 *) (rec + 0x38);
+        f32 freshOtherY = ctx->srcPoints[1].y;
         f32 overlap = (nodeSelf->pos.y + nodeSelf->extentMax.y) - freshOtherY;
 
         if (overlap < lbl_8029ED80) {
-            *(f32 *) (rec + 0x38) = freshOtherY + overlap;
+            ctx->srcPoints[1].y = freshOtherY + overlap;
             return 0;
         }
     }
@@ -175,9 +187,9 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
         f32 chordHalf;
         f32 t;
 
-        delta2[0] = nodeSelf->pos.x - *(f32 *) (rec + 0x28);
+        delta2[0] = nodeSelf->pos.x - ctx->srcPoints[0].x;
         delta2[1] = kSegmentIntersectZero;
-        delta2[2] = nodeSelf->pos.z - *(f32 *) (rec + 0x30);
+        delta2[2] = nodeSelf->pos.z - ctx->srcPoints[0].z;
 
         dir[0] = *(f32 *) (rec + 0x10);
         dir[1] = kSegmentIntersectZero;
@@ -193,12 +205,12 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
         chordHalf = sqrtf(radius * radius - perpDist * perpDist);
         t = (chordHalf - proj) / mag;
 
-        if (t < *(f32 *) (rec + 0xc)) {
-            *(f32 *) (rec + 0xc) = t;
-            *(void **) (rec + 8) = self;
-            *(f32 *) (rec + 0x154) = nodeSelf->pos.x + delta1[0];
-            *(f32 *) (rec + 0x158) = *(f32 *) (rec + 0x38);
-            *(f32 *) (rec + 0x15c) = nodeSelf->pos.z + delta1[2];
+        if (t < ctx->bestFraction) {
+            ctx->bestFraction = t;
+            ctx->winnerNode = self;
+            ctx->contactPoint.x = nodeSelf->pos.x + delta1[0];
+            ctx->contactPoint.y = ctx->srcPoints[1].y;
+            ctx->contactPoint.z = nodeSelf->pos.z + delta1[2];
             return 1;
         }
     }
