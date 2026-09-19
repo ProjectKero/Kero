@@ -341,6 +341,19 @@ BOOL GXGetTexObjMipMap(GXTexObj *obj) {
  * fuzzy on its own, with zero source changes - the frame-size/register
  * story above was a real symptom, just misattributed to a source-level
  * gap instead of the build-config mismatch that actually caused it.
+ *
+ * IDENTIFIED 2026-09-18: the remaining residual (34 raw bytes, retail's
+ * frame is 8 bytes larger: 0x50 vs our 0x48) is the `minLOD`/`maxLOD`
+ * unsigned-to-float conversions' own MWCC-synthesized magic-double bias
+ * constants (`lbl_8029F830`=0x4330000000000000, `lbl_8029F858`=
+ * 0x4330000080000000 - confirmed via direct DOL byte reads) landing in
+ * our compile's own anonymous local pool instead of retail's named
+ * addresses. This is the well-known unfixable class (see the
+ * register-tiebreak skill's "double-sized relocation hit ... compiler-
+ * synthesized int-to-double magic bias constant" note): there is no
+ * C-level literal to attach an `extern const` to, since the compiler
+ * invents this constant itself as part of lowering `(f32)(u32)x` - not
+ * chased further.
  */
 /* Real hw minFilt field -> GXTexFilter enum table, landed 2026-09-12 (real
  * address 0x8029BF38, was a passthrough `extern const u8 lbl_8029BF38[8]`
