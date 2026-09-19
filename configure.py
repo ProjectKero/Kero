@@ -12,22 +12,11 @@
 # Append --help to see available options.
 ###
 
-# NOTE on the 3 recurring "Alignment for X expected 8, but starts at N:0x..."
-# WARN lines dtk prints on every SPLIT step (game/MessageStrings.c .data,
-# TRK_MINNOW_DOLPHIN/Portable/serpoll.c .bss, main.c .sbss): investigated
-# 2026-08-31, confirmed benign, not a real claim/drift bug. In all 3 cases
-# the flagged address is the START of an already independently-confirmed
-# real symbol (g_sysMessageStringTable / gTRKFramingState / g_resetInProgress
-# per symbols.txt) sitting immediately after another real, tightly-packed
-# 4-byte global with zero padding between them (e.g. gTRKInputPendingPtr
-# ends exactly 4 bytes before gTRKFramingState begins) - that's genuine
-# retail linker behavior (nothing requires padding a 4-byte global up to an
-# 8-byte boundary), not a Kero-side misplacement. dtk's warning is a generic
-# "does this file's claim start 8-aligned" heuristic, not a check against
-# something retail actually guarantees. Left visible on purpose (not
-# suppressed via -L) as a reminder/tripwire - if a NEW file ever triggers
-# this same warning, re-verify it the same way (check symbols.txt for the
-# preceding real symbol's size) rather than assuming it's automatically fine.
+# dtk's "Alignment for X <section> expected 8, but starts at ..." warnings are
+# real: MWCC gives .data/.bss/.sbss/.sdata 8-byte section alignment, so a
+# Matching unit whose section starts at a non-8-aligned address can't link
+# at its retail address - the split cuts through one original translation
+# unit. Fold the piece into the unit before it (tools/merge_split_unit.py).
 
 import argparse
 import sys
