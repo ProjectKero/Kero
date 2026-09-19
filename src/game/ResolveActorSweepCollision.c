@@ -10,6 +10,7 @@
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/BuildNodeWorldAabbCorners.h"
 #include "game/ActorManager.h"
+#include "game/SweepQueryContext.h"
 
 extern f32 lbl_8029ED5C; /* large "no hit yet" sentinel - see game/FindNearestSteppableNodeY.c */
 extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold - see game/ResolveSweepVsCapsuleNode.c */
@@ -126,7 +127,12 @@ extern f32 lbl_8029ED88; /* octree AABB-query padding, unconfirmed real value */
  * latched to 1 (sticky across retries - once any pass commits a hit, the
  * final return is 1 even if a later retry pass finds nothing further).
  *
- * `self`/`node` are now real `CollisionNode *` (see include/game/CollisionNode.h).
+ * `self`/`node` are now real `CollisionNode *` (see include/game/CollisionNode.h),
+ * and the local `sweep` record is now a real `SweepQueryContext` (see
+ * include/game/SweepQueryContext.h - this file's own per-field derivation
+ * above is what confirmed that struct) instead of a raw offset-cast byte
+ * buffer - re-verified byte-for-byte unchanged (72.76% fuzzy, same as
+ * before) after the conversion.
  * NonMatching: the AABB query, octree walk, retry-loop structure, 3-way
  * dispatch (including the dead-but-real range-check branches), and the
  * quad path's external step-up/commit handling are confirmed via full
@@ -141,7 +147,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
     CollisionNode *selfRec = (CollisionNode *) self;
     u8 *otherRec = (u8 *) other;
     f32 qMin[3], qMax[3];
-    u8 sweep[0x160];
+    SweepQueryContext sweep;
     void *head;
     u8 initScratch[0x40];
     u8 mtx[0x40] __attribute__((aligned(16)));
@@ -177,7 +183,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
      * `initScratch` stays a genuinely separate local - it doesn't alias
      * sweep. See game/BuildNodeWorldAabbCorners.c's own doc comment for
      * why both outputs are dead at this particular call site. */
-    BuildNodeWorldAabbCorners(sweep + 0x40, self, initScratch);
+    BuildNodeWorldAabbCorners(sweep.unk40, self, initScratch);
 
     /* retail caches the sentinel in a saved FP register (f29) once here,
      * before the retry loop even starts, and reuses that same cached copy
@@ -185,11 +191,11 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
      * bottom of the loop, rather than re-reading the global each time. */
     sentinel = lbl_8029ED5C;
 
-    *(void **) (sweep + 0x00) = self;
-    selfPosPtr = sweep + 0x28;
-    posA = (f32 *) (sweep + 0xb8);
-    posB = (f32 *) (sweep + 0xc4);
-    contact = (f32 *) (sweep + 0x154);
+    sweep.self = self;
+    selfPosPtr = (u8 *) &sweep.srcPoints[0];
+    posA = (f32 *) &sweep.transformedPoints[0];
+    posB = (f32 *) &sweep.transformedPoints[1];
+    contact = (f32 *) &sweep.contactPoint;
     skipMask = 0x400008;
     /* retail copies self's cached position as raw words (lwz/stw), not
      * through the FPU - a plain bit-for-bit copy, no arithmetic - so this
@@ -201,13 +207,13 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
     do {
     void *list = head;
 
-    *(void **) (sweep + 0x08) = NULL;
-    *(f32 *) (sweep + 0x0c) = sentinel;
+    sweep.winnerNode = NULL;
+    sweep.bestFraction = sentinel;
     /* same raw-word-copy idiom as self's cache above - other's position is
      * re-read fresh every retry pass but still copied without FP math. */
-    *(u32 *) (sweep + 0x34) = *(u32 *) (otherRec + 0);
-    *(u32 *) (sweep + 0x38) = *(u32 *) (otherRec + 4);
-    *(u32 *) (sweep + 0x3c) = *(u32 *) (otherRec + 8);
+    *(u32 *) &sweep.srcPoints[1].x = *(u32 *) (otherRec + 0);
+    *(u32 *) &sweep.srcPoints[1].y = *(u32 *) (otherRec + 4);
+    *(u32 *) &sweep.srcPoints[1].z = *(u32 *) (otherRec + 8);
     /* retail computes this delta straight from `other`/`self->pos`
      * (the ORIGINAL pointers), not from the sweep+0x34.../0x28... cache
      * words just stored above - same value either way, just a different
@@ -215,7 +221,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
     {
         register void *a = otherRec;
         register void *b = self;
-        register void *dst = sweep;
+        register void *dst = &sweep;
 
         ASM {
             psq_l f3, 0(a), 0, 0
@@ -270,9 +276,9 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
             for (i = 0; i < *(u16 *) (entry + 0x24); i++) {
                 u16 len;
 
-                if (TestSweepVsFacePlaneAndPolygonWithThreshold(sweep, arrBase, cur, (f32 *) faceNode, threshold) != 0) {
+                if (TestSweepVsFacePlaneAndPolygonWithThreshold(&sweep, arrBase, cur, (f32 *) faceNode, threshold) != 0) {
                     anyFaceHit = 1;
-                    *(void **) (sweep + 0x08) = node;
+                    sweep.winnerNode = node;
                 }
 
                 len = *(u16 *) cur;
@@ -290,7 +296,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
                 BuildNodeLocalToWorldMtx(mtx, node);
                 {
                     register void *dst = posB;
-                    register void *delta = sweep + 0xa0;
+                    register void *delta = &sweep.delta;
 
                     ASM {
                         psq_l f3, 0(dst), 0, 0
@@ -311,7 +317,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
 
         if ((flags & 3) == 3) {
             /* capsule candidate - self-manages +0x08/+0x0c/+0x154... */
-            ResolveSweepVsCapsuleNode(node, sweep, canStepUp, threshold, yPad);
+            ResolveSweepVsCapsuleNode(node, &sweep, canStepUp, threshold, yPad);
         } else {
             /* quad/box candidate (types 0/1/2 - retail's real range-check
              * branches for this can never actually diverge for a 2-bit
@@ -319,24 +325,24 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
             f32 localPos[3];
             f32 localT;
 
-            localPos[0] = *(f32 *) (sweep + 0x34);
-            localPos[1] = *(f32 *) (sweep + 0x38);
-            localPos[2] = *(f32 *) (sweep + 0x3c);
+            localPos[0] = sweep.srcPoints[1].x;
+            localPos[1] = sweep.srcPoints[1].y;
+            localPos[2] = sweep.srcPoints[1].z;
 
             if (ResolveSweepVsQuadFootprint(node, self, localPos, &localT, threshold, yPad) != 0) {
                 if (canStepUp != 0 && (node->flags & 0x100)) {
                     f32 overlap = (node->pos.y + node->extentMax.y) -
-                                  *(f32 *) (sweep + 0x38);
+                                  sweep.srcPoints[1].y;
 
                     if (overlap < lbl_8029ED80) {
-                        *(f32 *) (sweep + 0x38) += overlap;
+                        sweep.srcPoints[1].y += overlap;
                         /* same "other's cache + self's real pos" operand
                          * shape as the top-of-retry delta above, but retail
                          * schedules the z lane FIRST here (a different
                          * instruction order than the top-of-retry site,
                          * confirmed via disasm - not a shared helper). */
                         {
-                            register void *a = sweep;
+                            register void *a = &sweep;
                             register void *b = self;
 
                             ASM {
@@ -354,27 +360,27 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
                     }
                 }
 
-                if (localT < *(f32 *) (sweep + 0x0c)) {
-                    *(f32 *) (sweep + 0x0c) = localT;
-                    *(f32 *) (sweep + 0x154) = localPos[0];
-                    *(f32 *) (sweep + 0x158) = localPos[1];
-                    *(f32 *) (sweep + 0x15c) = localPos[2];
-                    *(void **) (sweep + 0x08) = node;
+                if (localT < sweep.bestFraction) {
+                    sweep.bestFraction = localT;
+                    sweep.contactPoint.x = localPos[0];
+                    sweep.contactPoint.y = localPos[1];
+                    sweep.contactPoint.z = localPos[2];
+                    sweep.winnerNode = node;
                 }
             }
         }
     }
 
-    if (*(f32 *) (sweep + 0x0c) < sentinel) {
-        CollisionNode *winner = *(CollisionNode **) (sweep + 0x08);
+    if (sweep.bestFraction < sentinel) {
+        CollisionNode *winner = (CollisionNode *) sweep.winnerNode;
 
         result = 1;
         winner->flags |= 0x400000;
-        *(f32 *) (otherRec + 0) = *(f32 *) (sweep + 0x154);
-        *(f32 *) (otherRec + 4) = *(f32 *) (sweep + 0x158);
-        *(f32 *) (otherRec + 8) = *(f32 *) (sweep + 0x15c);
+        *(f32 *) (otherRec + 0) = sweep.contactPoint.x;
+        *(f32 *) (otherRec + 4) = sweep.contactPoint.y;
+        *(f32 *) (otherRec + 8) = sweep.contactPoint.z;
     }
-    } while (*(void **) (sweep + 0x08) != NULL);
+    } while (sweep.winnerNode != NULL);
 
     return result;
 }
