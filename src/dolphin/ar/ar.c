@@ -137,7 +137,7 @@ u32 ARInit(u32* stack_index_addr, u32 num_entries) {
  * there) - graduated here once __ARChecksize's landing confirmed it's the
  * real, address-contiguous ARGetBaseAddress that pikmin2's ar.c places
  * right after ARInit. Its own real callers remain unconfirmed (see
- * game/sweep/sweep_8011E81C.c's ForwardToARGetBaseAddress).
+ * game/sweep/sweep_8011E81C.c's aramGetZeroBuffer).
  */
 u32 ARGetBaseAddress(void) {
     return __AR_ARAM_USR_BASE_ADDR;

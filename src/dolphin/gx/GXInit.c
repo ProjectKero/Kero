@@ -27,9 +27,6 @@
 #define GX_PE_ADDR  (0x0C001000)
 #define GX_MEM_ADDR (0x0C004000)
 
-#define OSPhysicalToUncached(paddr)  ((void*)((u32)(paddr) + 0xC0000000))
-#define OSUncachedToPhysical(ucaddr) ((u32)((u8*)(ucaddr) -0xC0000000))
-
 /* GX_BP_LOAD_REG/GX_CP_LOAD_REG/GX_XF_LOAD_REG/GX_SET_CP_REG already come
  * from GXFifo.h (included via GXInit.h) - confirmed functionally identical
  * to what direct disasm shows here (0x61/8/0x10 command bytes), so no

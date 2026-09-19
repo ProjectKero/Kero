@@ -4,10 +4,7 @@
 
 #include <float.h>
 
-#if MUSY_VERSION <= MUSY_VERSION_CHECK(2, 0, 1)
-extern double pow(double, double);
-static inline float powf(float x, float y) { return pow(x, y); }
-#else
+#if MUSY_VERSION > MUSY_VERSION_CHECK(2, 0, 1)
 extern float powf(float, float);
 #endif
 

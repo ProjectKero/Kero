@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 MaybeGetMarkerStateBit(void *ctx);
+s32 sndCheckEmitter(void *ctx);
 
 #endif

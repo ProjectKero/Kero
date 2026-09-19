@@ -64,6 +64,9 @@ static inline f32 sqrtf(f32 x) {
     return x;
 }
 
+double pow(double x, double y);
+static inline float powf(float x, float y) { return pow(x, y); }
+
 double cos(double x);
 f32 cosf(f32 x);
 

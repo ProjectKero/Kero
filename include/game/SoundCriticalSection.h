@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 
 void hwDisableIrq(void);
-void ExitSoundCriticalSection(void);
+void hwEnableIrq(void);
 
 #endif

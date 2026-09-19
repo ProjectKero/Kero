@@ -3103,9 +3103,6 @@ dolphin/si/SIBios.c:
 	.sdata      start:0x8029BF5C end:0x8029BF68
 	.sbss       start:0x8029C570 end:0x8029C57C
 
-game/PersistentGameState.c:
-	.bss        start:0x80270130 end:0x8029BC30
-
 dolphin/si/SISamplingRate.c:
 	.text       start:0x80102B10 end:0x80102C18
 	.data       start:0x8025AE58 end:0x8025AEF0
@@ -3114,9 +3111,13 @@ dolphin/si/SISamplingRate.c:
 musyx/runtime/seq.c:
 	.text       start:0x80102C18 end:0x80106B88
 	.data       start:0x8025AEF0 end:0x8025AF40
+	.bss        start:0x80270130 end:0x8027D970
+	.sbss       start:0x8029C588 end:0x8029C5A8
 
 musyx/runtime/synth.c:
 	.text       start:0x80106B88 end:0x80109EC0
+	.bss        start:0x8027D970 end:0x8027EF58
+	.sbss       start:0x8029C5A8 end:0x8029C5F0
 
 musyx/runtime/seq_api.c:
 	.text       start:0x80109EC0 end:0x8010A054
@@ -3126,16 +3127,24 @@ musyx/runtime/snd_synthapi.c:
 
 musyx/runtime/stream.c:
 	.text       start:0x8010A728 end:0x8010B248
+	.bss        start:0x8027EF58 end:0x80280858
+	.sbss       start:0x8029C5F0 end:0x8029C5F8
 
 musyx/runtime/synthdata.c:
 	.text       start:0x8010B248 end:0x8010CFB8
+	.bss        start:0x80280858 end:0x8028AE90
+	.sbss       start:0x8029C5F8 end:0x8029C640
 
 musyx/runtime/synthmacros.c:
 	.text       start:0x8010CFB8 end:0x80111C54
 	.data       start:0x8025B1C0 end:0x8025B388
+	.bss        start:0x8028AE90 end:0x8028AEB0
+	.sbss       start:0x8029C640 end:0x8029C660
 
 musyx/runtime/synthvoice.c:
 	.text       start:0x80111C54 end:0x801135E8
+	.bss        start:0x8028AEB0 end:0x8028BE70
+	.sbss       start:0x8029C660 end:0x8029C678
 
 musyx/runtime/synth_ac.c:
 	.text       start:0x801135E8 end:0x80113708
@@ -3148,18 +3157,25 @@ musyx/runtime/synth_adsr.c:
 
 musyx/runtime/synth_vsamples.c:
 	.text       start:0x80113EC8 end:0x8011467C
+	.bss        start:0x8028BE70 end:0x8028C7C0
 
 musyx/runtime/s_data.c:
 	.text       start:0x8011467C end:0x801151D4
+	.bss        start:0x8028C7C0 end:0x8028CDC0
+	.sbss       start:0x8029C678 end:0x8029C680
 
 musyx/runtime/hw_dspctrl.c:
 	.text       start:0x801151D4 end:0x80118508
+	.bss        start:0x8028CDC0 end:0x8028D4A0
+	.sbss       start:0x8029C680 end:0x8029C6C0
 
 musyx/runtime/hw_volconv.c:
 	.text       start:0x80118508 end:0x80118BF8
 
 musyx/runtime/snd3d.c:
 	.text       start:0x80118BF8 end:0x8011AFD4
+	.bss        start:0x8028D4A0 end:0x8028E2F0
+	.sbss       start:0x8029C6C0 end:0x8029C6E0
 
 musyx/runtime/snd_init.c:
 	.text       start:0x8011AFD4 end:0x8011B0EC
@@ -3171,6 +3187,7 @@ musyx/runtime/snd_math.c:
 musyx/runtime/snd_midictrl.c:
 	.text       start:0x8011B4AC end:0x8011D180
 	.data       start:0x8025C170 end:0x8025C1E0
+	.bss        start:0x8028E2F0 end:0x80294AF0
 
 musyx/runtime/snd_service.c:
 	.text       start:0x8011D180 end:0x8011D32C
@@ -3182,12 +3199,20 @@ dolphin/ax/DSPCode.c:
 
 musyx/runtime/hardware.c:
 	.text       start:0x8011D32C end:0x8011E29C
+	.sbss       start:0x8029C6E0 end:0x8029C6F0
 
 musyx/runtime/hw_aramdma.c:
 	.text       start:0x8011E29C end:0x8011ED0C
+	.bss        start:0x80294AF0 end:0x80295400
+	.sbss       start:0x8029C6F0 end:0x8029C710
 
 musyx/runtime/hw_dolphin.c:
 	.text       start:0x8011ED0C end:0x8011F198
+	.bss        start:0x80295400 end:0x80297460
+	.sbss       start:0x8029C710 end:0x8029C738
+
+game/PersistentGameState.c:
+	.bss        start:0x80297460 end:0x8029BC30
 
 musyx/runtime/hw_memory.c:
 	.text       start:0x8011F198 end:0x8011F1EC
@@ -3200,6 +3225,8 @@ musyx/runtime/CheapReverb/creverb.c:
 
 musyx/runtime/Chorus/chorus_fx.c:
 	.text       start:0x8011FA84 end:0x801202C4
+	.data       start:0x8025E3D0 end:0x8025EBD0
+	.sdata2     start:0x8029FD18 end:0x8029FD20
 
 game/fn_801202C4.c:
 	.text       start:0x801202C4 end:0x80120508
