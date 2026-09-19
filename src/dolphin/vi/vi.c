@@ -192,12 +192,36 @@ static u16 taps[25] = {
     0x0001
 };
 
-/* real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/vi/vi.c -
+/**
+ * @note Address: 0x800DBB88
+ * @note Size: 0xA0
+ * @note Match: 96.7% (fuzzy)
+ *
+ * Real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/vi/vi.c -
  * exact SDK build match, see [[kero_pikmin2_sdk_match]] memory). Real SDK
  * declares this `static` too, but VIConfigure below is a second real caller
  * (this project's per-function decomp file split previously put it in a
  * separate TU, since fused back into this one file - non-static kept as-is
- * for now, not yet re-verified as safe to revert to static). */
+ * for now, not yet re-verified as safe to revert to static).
+ *
+ * Residual (18 raw bytes + 1 jump-table relocation, confirmed via
+ * elfutil.py diff): retail computes ONE shared base address into r5 -
+ * the address of `lbl_80259410` (a real preceding 0x44-byte .data string
+ * immediately before `timing[]`, confirmed via symbols.txt: `timing`'s
+ * own real address 0x80259454 is exactly `lbl_80259410 + 0x44`) - then
+ * reaches every `&timing[N]` as `r5 + (0x44 + N*sizeof(VITiming))`. Our
+ * compile instead computes `timing`'s own address directly as its own
+ * independent base, so case 0 becomes a plain `mr r3,r5` instead of
+ * `addi r3,r5,0x44`, and every other case's offset is 0x44 short of
+ * retail's. This is the same class as the anonymous-vs-named pooled-
+ * constant gap elsewhere in this project, but for a MULTI-REFERENCE
+ * shared base across 2 adjacent globals rather than a single scalar
+ * constant - the register-tiebreak skill's own caution about this being
+ * a harder, not-reliably-forceable-from-C case applies; not chased
+ * further. Also 1 anonymous local jump-table label vs retail's real
+ * `jumptable_80259604` (the standard unfixable-from-C-source class
+ * documented project-wide).
+ */
 VITiming* getTiming(VITVMode mode) {
     switch (mode) {
     case 0: /* VI_TVMODE_NTSC_INT */
