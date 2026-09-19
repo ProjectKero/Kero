@@ -3197,6 +3197,7 @@ musyx/runtime/snd_math.c:
 
 musyx/runtime/snd_midictrl.c:
 	.text       start:0x8011B4AC end:0x8011D180
+	.rodata     start:0x80163E08 end:0x80163F18
 	.data       start:0x8025C150 end:0x8025C1E0
 	.bss        start:0x8028E2F0 end:0x80294AF0
 
@@ -3210,7 +3211,10 @@ dolphin/ax/DSPCode.c:
 
 musyx/runtime/hardware.c:
 	.text       start:0x8011D32C end:0x8011E29C
+	.rodata     start:0x80163F18 end:0x80164018
+	.sdata      start:0x8029BF70 end:0x8029BF80
 	.sbss       start:0x8029C6E0 end:0x8029C6F0
+	.sdata2     start:0x8029FCC0 end:0x8029FCD8
 
 musyx/runtime/hw_aramdma.c:
 	.text       start:0x8011E29C end:0x8011ED0C

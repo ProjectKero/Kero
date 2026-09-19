@@ -12,8 +12,8 @@
 
 static u32 synthTicksPerSecond[9][16];
 static SYNTH_JOBTAB synthJobTable[32];
-CTRL_DEST inpAuxB[8][4];
 CTRL_DEST inpAuxA[8][4];
+CTRL_DEST inpAuxB[8][4];
 s32 synthGlobalVariable[16];
 synthITDInfo synthITDDefault[8];
 void* synthAuxBUser[8];
