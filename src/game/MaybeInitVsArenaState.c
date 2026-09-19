@@ -58,7 +58,9 @@ extern const f32 lbl_8029EF20; /* 10.0 */
  *    (unk98/unk9C, unkA0[4]) via fn_80141044() (confirmed real 0-arg
  *    f32 RNG).
  * 2) availableCharacterMask (0xB4): base 0xF (4 always-available
- *    characters) OR'd with 15 more g_currentSaveSlot Bottle-Cap-unlock
+ *    characters - bits 0-3 are Scooter/Picwick/Sluggy/Pan-Pan, per-user
+ *    confirmed via the community wiki's own VS Mode page) OR'd with 15
+ *    more g_currentSaveSlot Bottle-Cap-unlock
  *    bit tests (+0x32/+0x33/+0x34/+0x7C) - 20 bits total, matching this
  *    struct's own documented "20 characters" for this mask. `+0x7C` is
  *    the real `unlockMask` s32 field (include/game/SaveSlotState.h) -
