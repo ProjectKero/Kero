@@ -19,6 +19,12 @@
 #include "zlib/infutil.h"
 #include "zlib/inffast.h"
 
+/* real named .rodata string data, confirmed via direct DOL byte reads at
+ * these addresses - closes an anonymous-vs-named pooled-string relocation
+ * gap, same class as the register-tiebreak skill's float/double case. */
+extern const char lbl_801644B8[]; /* "invalid distance code" */
+extern const char lbl_801644D0[]; /* "invalid literal/length code" */
+
 /* simplify the use of the inflate_huft type with some defines */
 #define exop word.what.Exop
 #define bits word.what.Bits
@@ -35,15 +41,13 @@
 /**
  * @note Address: 0x8013CC04
  * @note Size: 0x594
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
- * NEWLY LANDED - real zlib 1.1.3 inflate_fast, the tight literal/length/
- * distance-pair copy loop used when at least 258 bytes of output window
- * space and 10 bytes of input remain. Real, non-inlined `bl` target:
- * confirmed via elfutil.py's callers scan (its only real caller is
- * inflate_codes's own `#ifndef SLOW` fast-path at the START case) and via
- * this function's own real 0x594-byte size (matches the full loop body,
- * not a stub). Reads inflate_mask (0x80261A80, src/zlib/infutil.c).
+ * Real zlib 1.1.3 inflate_fast, the tight literal/length/distance-pair
+ * copy loop used when at least 258 bytes of output window space and 10
+ * bytes of input remain. Its only real caller is inflate_codes's own
+ * `#ifndef SLOW` fast-path at the START case (src/zlib/infcodes.c). Reads
+ * inflate_mask (0x80261A80, src/zlib/infutil.c).
  */
 int inflate_fast(bl, bd, tl, td, s, z)
 uInt bl, bd;
@@ -144,7 +148,7 @@ z_streamp z;
           }
           else
           {
-            z->msg = (char*)"invalid distance code";
+            z->msg = (char*)lbl_801644B8;
             UNGRAB
             UPDATE
             return Z_DATA_ERROR;
@@ -175,7 +179,7 @@ z_streamp z;
       }
       else
       {
-        z->msg = (char*)"invalid literal/length code";
+        z->msg = (char*)lbl_801644D0;
         UNGRAB
         UPDATE
         return Z_DATA_ERROR;
