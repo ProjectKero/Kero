@@ -41,6 +41,7 @@ double ldexp(double x, int n);
 double modf(double x, double* iptr);
 double copysign(double x, double y);
 double floor(double x);
+static inline float floorf(float x) { return floor(x); }
 
 #define PI 3.1415927f
 
@@ -66,6 +67,8 @@ static inline f32 sqrtf(f32 x) {
 
 double pow(double x, double y);
 static inline float powf(float x, float y) { return pow(x, y); }
+double fmod(double x, double y);
+static inline float fmodf(float x, float y) { return fmod(x, y); }
 
 double cos(double x);
 f32 cosf(f32 x);

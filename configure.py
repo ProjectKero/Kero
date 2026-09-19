@@ -482,7 +482,7 @@ config.libs = [
             Object(Matching, "musyx/runtime/snd_math.c"),
             Object(Matching, "musyx/runtime/snd_service.c"),
             Object(Matching, "musyx/runtime/snd_midictrl.c"),
-            Object(NonMatching, "musyx/runtime/seq.c"),
+            Object(Matching, "musyx/runtime/seq.c"),
             Object(Matching, "musyx/runtime/synth.c"),
             Object(Matching, "musyx/runtime/seq_api.c"),
             Object(Matching, "musyx/runtime/snd_synthapi.c"),
