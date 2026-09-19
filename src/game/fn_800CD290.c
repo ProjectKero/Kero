@@ -20,7 +20,7 @@ extern s32 lbl_8014CC14[3];
  * u16/u8, and g_songBankState.fieldC4 - to sndAddEmitter. `farg0`
  * passes straight through untouched (received in f1, forwarded in f1).
  */
-void fn_800CD290(s32 arg0, void *dst, f32 *vec, s32 flags, f32 farg0) {
+void StartSfxEmitter(s32 arg0, void *dst, f32 *vec, s32 flags, f32 farg0) {
     f32 adjustedPos[3];
     s32 copy[3];
 

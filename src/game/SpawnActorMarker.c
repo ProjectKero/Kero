@@ -28,8 +28,8 @@ extern f32 lbl_8029F140;
  * otherwise it's just the actor's own position directly. Finally marks
  * the marker record's own `priority` byte (0x7F) and forwards it (plus
  * the computed position and `farg0`, itself threaded through
- * fn_800CD290 into sndAddEmitter's own extraFloat argument) to
- * fn_800CD290.
+ * StartSfxEmitter into sndAddEmitter's own extraFloat argument) to
+ * StartSfxEmitter.
  *
  * NonMatching, 10 real byte diffs (5 instructions): retail keeps every
  * scalar float scratch value in f0, this compile uses f4 for the same
@@ -100,7 +100,7 @@ Actor *SpawnActorMarker(s32 arg0, void *arg1, f32 farg0) {
     }
 
     marker->priority = 0x7F;
-    fn_800CD290(arg0, (u8 *) marker + 4, vec, 0x7F, farg0);
+    StartSfxEmitter(arg0, (u8 *) marker + 4, vec, 0x7F, farg0);
 
     return actor;
 }

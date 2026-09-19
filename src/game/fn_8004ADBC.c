@@ -281,11 +281,11 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
                 /* Retail loads lbl_8029D4F0 (20.0f, confirmed via
                  * ground-truth disasm) into f1 right before this call - a
                  * real, threaded 3rd argument, not dead: it survives
-                 * untouched through MaybeInvokeMarkerCallbackB/
-                 * MaybeInvokeMarker's own transparent-forwarding bodies
+                 * untouched through PlaySfxAtPositionB/
+                 * PlaySfxAtPosition's own transparent-forwarding bodies
                  * down to AddEmitter's real float parameter (see
                  * game/InvokeMarkerCallbackA.c). */
-                MaybeInvokeMarkerCallbackB(0x170, (u8 *) rec + 0x38, 20.0f);
+                PlaySfxAtPositionB(0x170, (u8 *) rec + 0x38, 20.0f);
                 M2C_FIELD(st, u32 *, 0xC) = 0U;
                 M2C_FIELD(st, u8 *, 2) = 0U;
                 M2C_FIELD(sub, u8 *, 0x1C) = 5U;

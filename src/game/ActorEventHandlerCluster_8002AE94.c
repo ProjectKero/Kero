@@ -26,12 +26,12 @@
 #include "game/OpForwardTwoValues9.h"
 #include "game/OpSpawnActorWithColor1.h"
 
-/* fn_800CC56C/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40's real signatures (u16,u8) are
+/* PlaySfxPanned/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40's real signatures (u16,u8) are
  * narrower than this file's own original (s32,s32) shape - kept local
  * since matching the real headers' narrower types changes these
  * already-matched functions' generated code (register allocation is
  * sensitive to the exact declared types here). */
-extern void fn_800CC56C(s32 a, s32 b);
+extern void PlaySfxPanned(s32 a, s32 b);
 extern void ForwardToInvokeSoundFnWithCriticalSectionCategory0x40(s32 a, s32 b);
 
 extern f32 lbl_8029CFD8;
@@ -279,16 +279,16 @@ void OpForwardSoundParams1(ActorEventRecord *dest, void *stackRaw) {
     dest->result = (s32) SpawnActorMarker(stack[-3], (void *) stack[-2], *(f32 *) &stack[-1]);
 }
 
-/* MaybeInvokeMarkerCallbackA's real signature is (s32 flags16, void *pos,
+/* PlaySfxAtPositionA's real signature is (s32 flags16, void *pos,
  * f32 extraFloat) - see game/InvokeMarkerCallbackA.c. `c` (r5) here is a
  * genuinely dead extra int register: this call site's own real disasm
  * still loads a real (non-garbage) value into r5 before the `bl` (this
- * exact call site, 0x8002B26C, is listed among MaybeInvokeMarkerCallbackA's
+ * exact call site, 0x8002B26C, is listed among PlaySfxAtPositionA's
  * confirmed callers there), matching retail's own compiled bytes even
  * though the real callee never reads r5. `d` (f1) is NOT dead - it's the
  * real `extraFloat` parameter, threaded through to AddEmitter's own
  * float argument (see game/InvokeMarkerCallbackA.c/game/InvokeMarker.c). */
-extern void MaybeInvokeMarkerCallbackA(s32 a, void *pos, s32 c, f32 d);
+extern void PlaySfxAtPositionA(s32 a, void *pos, s32 c, f32 d);
 
 /**
  * @note Address: 0x8002B200
@@ -303,7 +303,7 @@ extern void MaybeInvokeMarkerCallbackA(s32 a, void *pos, s32 c, f32 d);
  * paired-single add: xy as one pair, z alone - m2c can't decode ps_*
  * math, see kero_ps_math_asm_blocks memory - hand-transcribed directly
  * from disasm). Finally forwards the accumulated Vec3 (plus stack[-7],
- * stack[-1], stack[-2]) to MaybeInvokeMarkerCallbackA.
+ * stack[-1], stack[-2]) to PlaySfxAtPositionA.
  *
  * NOT byte-matched (4/33 words differ): retail keeps the saved `stack`
  * copy in r5 (this file's compile picks r6) and loads the final
@@ -338,17 +338,17 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA1(ActorEventRecord *reco
         iter = *(void **) iter;
     }
 
-    MaybeInvokeMarkerCallbackA(argStack[-7], vec, argStack[-1], *(f32 *) &argStack[-2]);
+    PlaySfxAtPositionA(argStack[-7], vec, argStack[-1], *(f32 *) &argStack[-2]);
 }
 
-/* MaybeInvokeMarkerCallbackB's real signature is (s32 flags16, void *pos,
+/* PlaySfxAtPositionB's real signature is (s32 flags16, void *pos,
  * f32 extraFloat) - see game/InvokeMarkerCallbackA.c. This exact 3-param
  * shape already matches the real shared header
  * (include/game/InvokeMarkerCallbackA.h); declared locally here rather
  * than included, matching this file's own established local-extern
- * style for MaybeInvokeMarkerCallbackA (which genuinely needs a wider,
+ * style for PlaySfxAtPositionA (which genuinely needs a wider,
  * non-header-matching local shape - see that extern's own comment). */
-extern void MaybeInvokeMarkerCallbackB(s32 a, void *pos, f32 c);
+extern void PlaySfxAtPositionB(s32 a, void *pos, f32 c);
 
 /**
  * @note Address: 0x8002B280
@@ -363,7 +363,7 @@ extern void MaybeInvokeMarkerCallbackB(s32 a, void *pos, f32 c);
  * +0x38/+0x3C/+0x40 into it (real Gekko paired-single add - see
  * kero_ps_math_asm_blocks memory - hand-transcribed directly from
  * disasm). Finally forwards the accumulated Vec3 (plus stack[-6],
- * stack[-1]) to MaybeInvokeMarkerCallbackB.
+ * stack[-1]) to PlaySfxAtPositionB.
  */
 void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -391,17 +391,17 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1(ActorEventRecord *reco
         iter = *(void **) iter;
     }
 
-    MaybeInvokeMarkerCallbackB(argStack[-6], vec, *(f32 *) &argStack[-1]);
+    PlaySfxAtPositionB(argStack[-6], vec, *(f32 *) &argStack[-1]);
 }
 
-/* MaybeInvokeMarkerCallbackA's real signature is (s32 flags16, void *pos,
+/* PlaySfxAtPositionA's real signature is (s32 flags16, void *pos,
  * f32 extraFloat) - see game/InvokeMarkerCallbackA.c. `c` (r5) is a
  * genuinely dead extra int register matching this call site's own real
  * register setup (retail loads a real, non-garbage r5 value before the
  * `bl` even though the real callee never reads it). `d` (f1) is NOT
  * dead - it's the real `extraFloat` parameter, threaded through to
  * AddEmitter's own float argument. */
-extern void MaybeInvokeMarkerCallbackA(s32 a, void *pos, s32 c, f32 d);
+extern void PlaySfxAtPositionA(s32 a, void *pos, s32 c, f32 d);
 
 /**
  * @note Address: 0x8002B2FC
@@ -417,7 +417,7 @@ extern void MaybeInvokeMarkerCallbackA(s32 a, void *pos, s32 c, f32 d);
  * Gekko paired-single add - see kero_ps_math_asm_blocks memory - hand-
  * transcribed directly from disasm). Finally forwards the accumulated
  * Vec3 (plus stack[-4], stack[-1], stack[-2]) to
- * MaybeInvokeMarkerCallbackA.
+ * PlaySfxAtPositionA.
  *
  * NOT byte-matched (2/35 words differ): retail loads the final
  * stack[-2]/stack[-1] pair in the opposite order (float before int) -
@@ -447,12 +447,12 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA2(ActorEventRecord *reco
         iter = *(void **) iter;
     }
 
-    MaybeInvokeMarkerCallbackA(argStack[-4], &vec, argStack[-1], *(f32 *) &argStack[-2]);
+    PlaySfxAtPositionA(argStack[-4], &vec, argStack[-1], *(f32 *) &argStack[-2]);
 }
 
-/* See this file's earlier MaybeInvokeMarkerCallbackB extern comment
+/* See this file's earlier PlaySfxAtPositionB extern comment
  * (game/OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1, above). */
-extern void MaybeInvokeMarkerCallbackB(s32 a, void *pos, f32 c);
+extern void PlaySfxAtPositionB(s32 a, void *pos, f32 c);
 
 /**
  * @note Address: 0x8002B384
@@ -462,13 +462,13 @@ extern void MaybeInvokeMarkerCallbackB(s32 a, void *pos, f32 c);
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
  * game/OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA2.c, except the starting Vec3 constant is
- * lbl_80144568 and the target is MaybeInvokeMarkerCallbackB: walks a
+ * lbl_80144568 and the target is PlaySfxAtPositionB: walks a
  * singly-linked list starting at stack[-2] (next pointer at each node's
  * own +0x0), accumulating each node's own Vec3 at +0x38/+0x3C/+0x40
  * into it (real Gekko paired-single add - see kero_ps_math_asm_blocks
  * memory - hand-transcribed directly from disasm). Finally forwards
  * the accumulated Vec3 (plus stack[-3], stack[-1]) to
- * MaybeInvokeMarkerCallbackB.
+ * PlaySfxAtPositionB.
  */
 void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -492,7 +492,7 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2(ActorEventRecord *reco
         iter = *(void **) iter;
     }
 
-    MaybeInvokeMarkerCallbackB(argStack[-3], &vec, *(f32 *) &argStack[-1]);
+    PlaySfxAtPositionB(argStack[-3], &vec, *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -651,7 +651,7 @@ void OpForwardSoundParams7(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTwoValues6(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_800CC56C(stack[-2], stack[-1]);
+    PlaySfxPanned(stack[-2], stack[-1]);
 }
 
 /**

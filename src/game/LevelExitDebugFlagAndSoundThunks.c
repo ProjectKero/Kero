@@ -36,9 +36,9 @@ void AlsoForwardToMaybeSafeCallFn80109248(void) {
  * @note Match: 100% (fuzzy)
  *
  * Retail-contiguous sibling of AlsoForwardToMaybeSafeCallFn80109248 above: forwards to
- * ForwardToInvokeSoundFnWithCriticalSection (game/LevelExitSoundCategoryThunks.c) with its last
+ * ForwardToSndFXStartEx (game/LevelExitSoundCategoryThunks.c) with its last
  * two arguments swapped.
  */
 s32 ForwardSwappedToInvokeSoundFnWithCriticalSection(s32 arg0, s32 argA, s32 argB) {
-    return ForwardToInvokeSoundFnWithCriticalSection(arg0, argB, argA);
+    return ForwardToSndFXStartEx(arg0, argB, argA);
 }

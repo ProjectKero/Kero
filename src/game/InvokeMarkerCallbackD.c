@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 
-/* ForwardToInvokeSoundFnWithCriticalSection's real 1st-param type is
+/* ForwardToSndFXStartEx's real 1st-param type is
  * confirmed s32 at game/PlayUISound.c's own call site (see
  * game/LevelExitSoundCategoryThunks.h), but THIS call site's own
  * `a` (itself a u16 function parameter, not guaranteed zero-extended
@@ -11,7 +11,7 @@
  * local since both types are equally valid from the callee's own
  * unimplemented body - only the register-width contract at each call
  * site differs. */
-extern void ForwardToInvokeSoundFnWithCriticalSection(u16 a, u8 b, u8 c);
+extern void ForwardToSndFXStartEx(u16 a, u8 b, u8 c);
 
 /**
  * @note Address: 0x800CC56C
@@ -20,13 +20,13 @@ extern void ForwardToInvokeSoundFnWithCriticalSection(u16 a, u8 b, u8 c);
  *
  * Sibling of ForwardToInvokeSoundFnWithCriticalSectionCategory0x40
  * (game/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40.c): same
- * ForwardToInvokeSoundFnWithCriticalSection(u16, u8, u8) target, but
+ * ForwardToSndFXStartEx(u16, u8, u8) target, but
  * with the fixed/forwarded argument roles swapped - here the middle
  * argument is the fixed 0x7F flags value (matching
- * MaybeInvokeMarkerCallbackA/B's flags8) and the caller's own 2nd
+ * PlaySfxAtPositionA/B's flags8) and the caller's own 2nd
  * argument is forwarded straight through as the 3rd slot instead of
  * being replaced by a constant.
  */
-void fn_800CC56C(u16 a, u8 c) {
-    ForwardToInvokeSoundFnWithCriticalSection(a, 0x7f, c);
+void PlaySfxPanned(u16 a, u8 c) {
+    ForwardToSndFXStartEx(a, 0x7f, c);
 }

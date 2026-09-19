@@ -6,25 +6,25 @@
  * @note Match: 100% (fuzzy)
  *
  * RENAMED 2026-09-10 from MaybeInvokeMarkerCallbackC: a transparent
- * forwarding wrapper, same shape as MaybeInvokeMarkerCallbackA/B (both
+ * forwarding wrapper, same shape as PlaySfxAtPositionA/B (both
  * parameters pass straight through untouched) but NOT the same target -
- * despite living right next to fn_800CD31C (MaybeInvokeMarker's real
- * address), this instead calls ForwardToInvokeSoundFnWithCriticalSection
+ * despite living right next to fn_800CD31C (PlaySfxAtPosition's real
+ * address), this instead calls ForwardToSndFXStartEx
  * (game/LevelExitSoundCategoryThunks.h; its own real body forwards to
  * the now-landed sndFXStartEx, game/
  * sndFXStartEx.c), a much simpler function that
  * just masks its 3 arguments to u16/u8/u8
  * and forwards them plus a fixed 0 to sndFXStartEx - no position/float
- * handling at all, unlike the MaybeInvokeMarker family. This is
+ * handling at all, unlike the PlaySfxAtPosition family. This is
  * genuinely NOT part of that family despite the retail-contiguous
  * address and the old "CallbackC" name it used to carry - it's the same
  * level-exit sound-category thunk cluster as game/
  * LevelExitSoundCategoryThunks.c/game/InvokeMarkerCallbackD.c/game/
- * InvokeMarkerCallbackE.c (all target ForwardToInvokeSoundFnWithCriticalSection), just physically
+ * InvokeMarkerCallbackE.c (all target ForwardToSndFXStartEx), just physically
  * separated in retail's own layout. `b` is a plain byte value here, not
  * a pointer. 2 direct `bl` callers found (0x8002B58C, 0x80045B48).
  *
- * game/PlayUISound.c's own call site confirms ForwardToInvokeSoundFnWithCriticalSection's 1st param
+ * game/PlayUISound.c's own call site confirms ForwardToSndFXStartEx's 1st param
  * is s32-wide there, but THIS call site's own `a` (a u16 function
  * parameter, not guaranteed zero-extended into a full clean register)
  * genuinely needs the narrower u16 declaration - switching to the
@@ -34,8 +34,8 @@
  * callee's own unimplemented body, only the register-width contract at
  * each call site differs.
  */
-extern void ForwardToInvokeSoundFnWithCriticalSection(u16 a, u8 b, u8 c);
+extern void ForwardToSndFXStartEx(u16 a, u8 b, u8 c);
 
 void ForwardToInvokeSoundFnWithCriticalSectionCategory0x40(u16 a, u8 b) {
-    ForwardToInvokeSoundFnWithCriticalSection(a, b, 0x40);
+    ForwardToSndFXStartEx(a, b, 0x40);
 }

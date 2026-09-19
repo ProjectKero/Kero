@@ -120,7 +120,7 @@ extern s32 fn_800AFFB4(void *out, s32 x);
  * real in-project instruction-mismatch count when reapplied and
  * rebuilt (kero-permuter-workflow's documented isolated-vs-real-build
  * divergence) - not chased further this pass. The 3 real
- * MaybeInvokeMarkerCallbackB call sites in this function each pass a
+ * PlaySfxAtPositionB call sites in this function each pass a
  * genuine 3rd float argument (100.0f, confirmed via ground-truth
  * disasm at each site - all load the same literal sda2 constant).
  */
@@ -217,7 +217,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
             if (shotCount > 4) {
                 *(u32 *) ((u8 *) g_levelData + 4) &= ~0x04000000;
                 *(u32 *) ((u8 *) g_levelData + 4) |= 0x20;
-                MaybeInvokeMarkerCallbackB(0x118, self + 0x38, 100.0f);
+                PlaySfxAtPositionB(0x118, self + 0x38, 100.0f);
                 fn_800224DC((Actor *) self, 0xe);
             } else {
                 s32 band;
@@ -225,8 +225,8 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
                 u8 *marker;
                 f32 dur;
 
-                MaybeInvokeMarkerCallbackB(0x14d, self + 0x38, 100.0f);
-                MaybeInvokeMarkerCallbackB(0xf4, self + 0x38, 100.0f);
+                PlaySfxAtPositionB(0x14d, self + 0x38, 100.0f);
+                PlaySfxAtPositionB(0xf4, self + 0x38, 100.0f);
                 *(u32 *) ((u8 *) g_levelData + 4) |= 0x04000000;
                 fn_8004F6A4(self + 0x38, self, g_levelData, lbl_8029CB78);
 

@@ -12,14 +12,14 @@
  * whole buffer - every other byte's initial content comes from
  * whatever the pool slot previously held. Most of the record is
  * forwarded untouched as an opaque scratch handle (marker+4) all the
- * way through game/fn_800CD290.c into sndAddEmitter and the
+ * way through game/StartSfxEmitter.c into sndAddEmitter and the
  * still-undecompiled AddEmitter - none of them dereference it, so only
  * the 2 fields SpawnActorMarker.c itself writes are named here - the
  * rest is kept as explicit pad, not guessed at. */
 typedef struct ActorType13ExtraData {
     s32 unk0;      /* 0x0: zeroed at alloc time; game/SpawnActorMarker.c overwrites with (s32)(lbl_8029F140 * farg0) before spawning */
     u8 pad4[0x5C];
-    u8 priority;   /* 0x60: game/SpawnActorMarker.c always sets this to 0x7F just before forwarding to fn_800CD290 */
+    u8 priority;   /* 0x60: game/SpawnActorMarker.c always sets this to 0x7F just before forwarding to StartSfxEmitter */
     u8 pad61[0x23];
 } ActorType13ExtraData; /* size 0x84 */
 

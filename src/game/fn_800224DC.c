@@ -31,7 +31,7 @@ extern f32 lbl_8029CB0C;
  * Two cases forward to sibling helpers: case 8/30 re-reads
  * `extraData->0x4` (a secondary node pointer) and forwards it to
  * `fn_8004D4B8` when it's a live "kind 0xC, sub 3" node; cases 9/10
- * call `MaybeInvokeMarkerCallbackB(0x14A, &actor->posX, lbl_8029CB0C)`.
+ * call `PlaySfxAtPositionB(0x14A, &actor->posX, lbl_8029CB0C)`.
  * `extraData`'s own struct beyond the offsets read/written here is not
  * independently confirmed - kept as raw offset casts on a `u8 *sub`,
  * same convention as game/fn_8004D4B8.c.
@@ -61,7 +61,7 @@ void fn_800224DC(Actor *actor, s32 b) {
         newPhase = 0;
         break;
     case 9:
-        MaybeInvokeMarkerCallbackB(0x14A, &actor->posX, lbl_8029CB0C);
+        PlaySfxAtPositionB(0x14A, &actor->posX, lbl_8029CB0C);
         newPhase = 4;
         flags |= 0x40000004;
         break;
@@ -97,7 +97,7 @@ void fn_800224DC(Actor *actor, s32 b) {
     case 0xA:
         SeekAnimChannel(actor, 4, 0x50C);
         flags |= 0x40000004;
-        MaybeInvokeMarkerCallbackB(0x14A, &actor->posX, lbl_8029CB0C);
+        PlaySfxAtPositionB(0x14A, &actor->posX, lbl_8029CB0C);
         break;
     case 0x19:
         *(f32 *) (sub + 0x11C) = lbl_8029CAD4;

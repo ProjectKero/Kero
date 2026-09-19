@@ -246,7 +246,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
                 fn_80134D70((s32) g_actorManager->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 1);
             }
-            MaybeInvokeMarkerCallbackB(0x10B, (u8 *) arg1 + 0x38, lbl_8029D514);
+            PlaySfxAtPositionB(0x10B, (u8 *) arg1 + 0x38, lbl_8029D514);
             return NULL; /* real: falls through to shared epilogue, exact return value unconfirmed */
         }
         return arg0;
@@ -312,7 +312,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
             M2C_FIELD(slot1C, f32 *, 0x3C) = (f32) M2C_FIELD(slot48, f32 *, 0x3C);
             M2C_FIELD(slot1C, f32 *, 0x40) = (f32) M2C_FIELD(slot48, f32 *, 0x40);
             M2C_FIELD(temp_r30, u16 *, 0x20) = 5U;
-            MaybeInvokeMarkerCallbackB(0x10D, (u8 *) M2C_FIELD(temp_r30, void **, 0x44) + 0x38, lbl_8029D514);
+            PlaySfxAtPositionB(0x10D, (u8 *) M2C_FIELD(temp_r30, void **, 0x44) + 0x38, lbl_8029D514);
             result = arg0;
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
@@ -349,7 +349,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
     }
     case 5: {
         if (M2C_FIELD(temp_r30, f32 *, 0x24) > lbl_80168888[5]) {
-            MaybeInvokeMarkerCallbackB(0x10D, (u8 *) M2C_FIELD(temp_r30, void **, 0x44) + 0x38, lbl_8029D528);
+            PlaySfxAtPositionB(0x10D, (u8 *) M2C_FIELD(temp_r30, void **, 0x44) + 0x38, lbl_8029D528);
             M2C_FIELD(temp_r30, u16 *, 0x20) = 6U;
             return arg0;
         }

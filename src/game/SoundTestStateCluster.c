@@ -34,7 +34,7 @@ extern s32 g_gameStateFlags;
 
 /* real SFX name-table entry array, 8-byte stride {u16 field0, u16 field1,
  * char *name} - real field0/field1 roles unconfirmed beyond their use here
- * as LoadAndPlayAmbientTrackFromDvd/fn_800CC594 arguments. */
+ * as LoadAndPlayAmbientTrackFromDvd/PlaySfx arguments. */
 extern u8 lbl_8029BDD8[8];
 
 /* real VOX name table, 4-byte-stride array of string pointers,
@@ -46,14 +46,14 @@ extern char *lbl_80250F88[];
  * value unconfirmed. */
 extern f32 lbl_8029F10C;
 
-/* fn_800CC594's own real body (game/InvokeMarkerCallbackE.c) is void -
- * forwards to the still-unimplemented ForwardToInvokeSoundFnWithCriticalSection(a, 0x7F, 0x40) and
+/* PlaySfx's own real body (game/InvokeMarkerCallbackE.c) is void -
+ * forwards to the still-unimplemented ForwardToSndFXStartEx(a, 0x7F, 0x40) and
  * returns nothing. THIS call site genuinely stores whatever value is left
  * in r3 afterward into the sound-test state's own sound-handle field, same
  * per-call-site divergence class game/InvokeMarkerCallbackD.c's own comment
  * documents for a sibling call - kept as a locally-typed extern rather than
  * changing the shared void declaration used everywhere else. */
-extern u32 fn_800CC594(u16 a);
+extern u32 PlaySfx(u16 a);
 
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/WaitAndFadeSaveScreenTransition.c's own copy of this same extern */
 
@@ -150,7 +150,7 @@ void MaybeUpdateSoundTestState(s32 elapsedFrames) {
  *
  * Dispatches on the state's own tab byte (+0x18: 0=SFX, 1=VOX):
  *  - SFX tab: `PAD_BUTTON_A` previews the selected SFX (`LoadAndPlayAmbientTrackFromDvd`/
- *    `fn_800CC594` using the 2 packed fields at
+ *    `PlaySfx` using the 2 packed fields at
  *    `lbl_8029BDD8[index]`), `PAD_TRIGGER_R` switches to the VOX tab: any
  *    of the 4 scroll-overflow bits instead just RESETS the SFX index
  *    (+0x1A) to 0 - a real asymmetry with the VOX tab below, not a bug.
@@ -171,7 +171,7 @@ void MaybeUpdateSoundTestState(s32 elapsedFrames) {
  *
  * NonMatching: real logic 100% confirmed (every call/global/branch matches
  * ground-truth disasm instruction-for-instruction, including 2 real bugs
- * found and fixed over m2c's raw guess - fn_800CC594 over-guessed a 2nd
+ * found and fixed over m2c's raw guess - PlaySfx over-guessed a 2nd
  * argument from a live-but-unused register, but that function is already
  * landed elsewhere (game/InvokeMarkerCallbackE.c) as genuinely single-arg;
  * and the SFX/VOX index fields at +0x1A/+0x1C are u16, not s16 - m2c's s16
@@ -291,7 +291,7 @@ void MaybeUpdateSoundTestSelection(void *state, s32 elapsedFrames) {
                     LoadAndPlayAmbientTrackFromDvd((s32) (field1 >> 8), (s32) field0);
                     index = *(u16 *) ((u8 *) state + 0x1A);
                     field1 = *(u16 *) (lbl_8029BDD8 + index * 8 + 2);
-                    *(u32 *) ((u8 *) state + 0x20) = fn_800CC594(field1);
+                    *(u32 *) ((u8 *) state + 0x20) = PlaySfx(field1);
                 } else if (flags & PAD_TRIGGER_R) {
                     *(u8 *) ((u8 *) state + 0x18) = 1;
                 } else {

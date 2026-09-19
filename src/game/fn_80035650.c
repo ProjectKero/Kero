@@ -24,7 +24,7 @@ extern const f32 kRsqrtNRCoeffs; /* real {3.0f, 0.5f} pair, see game/Vec3Normali
 extern void fn_8002F588(void *arg0); /* real 1-arg signature, game/ReleaseActorPoolNode.c (True 100%) - this
                                          file's own m2c guess kept a spurious 2nd arg from a field still
                                          register-resident right before both call sites, same bug class as
-                                         this file's own already-fixed fn_80022108/MaybeInvokeMarkerCallbackB
+                                         this file's own already-fixed fn_80022108/PlaySfxAtPositionB
                                          calls. */
 extern s32 FindNearestNodeAndStoreResult(s32 courseId, void *dst, f32 *out, f32 arg4, f32 arg5); /* see game/fn_8004ADBC.c for the arity note */
 extern void fn_80134C74(s32 a, s32 b, void *c, s32 d);
@@ -85,7 +85,7 @@ static inline f32 RefineSqrt3(f32 xArg) {
  * fn_800367B4/fn_800363A8) in the same original translation unit.
  *
  * fn_80022108/MaybeAppendActorHistoryEntry/fn_8002F588/FindNearestNodeAndStoreResult/fn_80134C74/
- * MaybeInvokeMarkerCallbackB/MaybeSetActorExtraDataShortField0x28 are
+ * PlaySfxAtPositionB/MaybeSetActorExtraDataShortField0x28 are
  * likely animation/motion-blend and marker-callback helpers going by
  * their established call shapes elsewhere in the project; fn_80022108's
  * real arity is confirmed here as 4 args (ptr, s32, f32, f32) via all 4
@@ -96,7 +96,7 @@ static inline f32 RefineSqrt3(f32 xArg) {
  * unrelated preceding computation, confirmed via disasm at that call
  * site; fixed and consolidated onto this file's own 4-arg shape via a
  * shared header). 3 call sites (one each for
- * fn_80022108 and MaybeInvokeMarkerCallbackB, plus - found 2026-09-10 via
+ * fn_80022108 and PlaySfxAtPositionB, plus - found 2026-09-10 via
  * tools/scan_scattered_externs.py - all 3 real MTRandom() calls) had
  * extra bogus arguments in m2c's raw output (stale live registers from
  * unrelated preceding scratch computations, not real call arguments) -
@@ -268,7 +268,7 @@ s32 fn_80035650(void *tick, void *actor) {
                     M2C_FIELD(temp_r5_2, s32 *, 0xCC) = 0;
                     M2C_FIELD(actor, s32 *, 0x10) = (s32) (M2C_FIELD(actor, s32 *, 0x10) & 0xFFFFFFBF);
                     M2C_FIELD(temp_r6, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r6, s32 *, 0x10) | 0x40);
-                    MaybeInvokeMarkerCallbackB(0xCF, (u8 *) actor + 0x38, 20.0f);
+                    PlaySfxAtPositionB(0xCF, (u8 *) actor + 0x38, 20.0f);
                     fn_80134C74((s32) g_actorManager->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, 3);
                 } else {
                     temp_f0_2 = M2C_FIELD(temp_r30, f32 *, 0x44);
@@ -301,7 +301,7 @@ s32 fn_80035650(void *tick, void *actor) {
                 M2C_FIELD(temp_r30, u8 *, 2) = 0U;
                 M2C_FIELD(temp_r30, f32 *, 0x20) = 1.0f;
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 5U;
-                MaybeInvokeMarkerCallbackB(0xCF, (u8 *) actor + 0x38, 20.0f);
+                PlaySfxAtPositionB(0xCF, (u8 *) actor + 0x38, 20.0f);
                 fn_80134C74((s32) g_actorManager->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, 5);
             }
             break;
@@ -417,7 +417,7 @@ s32 fn_80035650(void *tick, void *actor) {
                 fn_80022108(temp_r31_6, 0, 2.0f, -0.7f);
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 9U;
                 M2C_FIELD(temp_r30, u8 *, 2) = 0U;
-                MaybeInvokeMarkerCallbackB(0xCF, (u8 *) actor + 0x38, 20.0f);
+                PlaySfxAtPositionB(0xCF, (u8 *) actor + 0x38, 20.0f);
                 fn_80134C74((s32) g_actorManager->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, 0xB);
             }
             temp_f3_4 = M2C_FIELD(temp_r30, f32 *, 0x44);

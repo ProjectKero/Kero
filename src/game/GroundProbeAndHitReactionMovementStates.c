@@ -1231,7 +1231,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                 s32 flags3 = *(s32 *) (obj + 0);
                 if (!(flags3 & 0x10)) {
                     *(s32 *) (obj + 0) = flags3 | 0x10;
-                    MaybeInvokeMarkerCallbackB((*(u16 *) (obj + 0x78) == 7) ? 0x149 : 0x148, self + 0x38, 100.0f);
+                    PlaySfxAtPositionB((*(u16 *) (obj + 0x78) == 7) ? 0x149 : 0x148, self + 0x38, 100.0f);
                 }
             }
         }
@@ -1366,7 +1366,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
             case 0xA00:
             case 0x800:
             case 0x200:
-                MaybeInvokeMarkerCallbackB(0x14E, self + 0x38, 100.0f);
+                PlaySfxAtPositionB(0x14E, self + 0x38, 100.0f);
                 code = -1;
                 break;
             case 0x700:
@@ -1382,11 +1382,11 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
             }
 
             if (code == 0 && *(u8 *) ((u8 *) g_levelData + 0x85F0) == 0x11) {
-                MaybeInvokeMarkerCallbackB(0x102, self + 0x38, 100.0f);
+                PlaySfxAtPositionB(0x102, self + 0x38, 100.0f);
             } else if (code >= 0) {
                 s16 table = lbl_80169534[code * 5 + fn_800063B4()];
                 if (table >= 0) {
-                    MaybeInvokeMarkerCallbackB((u16) table, self + 0x38, 100.0f);
+                    PlaySfxAtPositionB((u16) table, self + 0x38, 100.0f);
                 }
             }
 
@@ -2303,7 +2303,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
  *   game/UpdateCorridorFallbackSearchMovementState.c's own fallback search) or, once no partner is
  *   found, ticks a marker record (fn_8012B7E4/ComputeNormalizedDelta) and - once
  *   `+0x3c` clears `+0xF0` - finishes the hit reaction on the cached
- *   `+4` hit node (MaybeInvokeMarkerCallbackB/MaybeFinishHitReaction),
+ *   `+4` hit node (PlaySfxAtPositionB/MaybeFinishHitReaction),
  *   bumping the current save slot's own hit-reaction counter
  *   (`+0x8E`, capped at 0x32) and firing `fn_80026D7C(0x12)` once it
  *   saturates.
@@ -2798,7 +2798,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                         if (hitNode != NULL) {
                         finish_hit_reaction:
                             hitNode = *(void **) (obj + 4);
-                            MaybeInvokeMarkerCallbackB(0x159, (u8 *) hitNode + 0x38, 100.0f);
+                            PlaySfxAtPositionB(0x159, (u8 *) hitNode + 0x38, 100.0f);
                             MaybeFinishHitReaction((Actor *) hitNode);
                             {
                                 u16 count4 = *(u16 *) ((u8 *) g_currentSaveSlot + 0x8E);

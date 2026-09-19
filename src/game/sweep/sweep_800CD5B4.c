@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-void ForwardToUnlinkDebugMarkerEventNode(void) {
+void ForwardToSndRemoveEmitter(void) {
     M2C_UNK sndRemoveEmitter();                              /* extern */
 
     sndRemoveEmitter();

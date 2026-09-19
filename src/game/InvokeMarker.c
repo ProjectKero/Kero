@@ -36,7 +36,7 @@ extern s32 lbl_8014CC08[3];
  *
  * `extraFloat` (f1/+0x2C) is a real, confirmed argument, NOT dead or
  * uninitialized - it's threaded straight through from
- * MaybeInvokeMarkerCallbackA/B's own callers (see
+ * PlaySfxAtPositionA/B's own callers (see
  * game/InvokeMarkerCallbackA.c), neither of which touches floating-point at
  * all (0x800CC28C/0x800CC2B0 - pure integer wrappers, zero FP instructions).
  * Across ~40 real call sites in 14 already-landed caller files
@@ -50,7 +50,7 @@ extern s32 lbl_8014CC08[3];
  * DispatchAttractModeAimReaction.c and fn_8004ADBC.c pass 20.0f instead;
  * exact semantic purpose still unconfirmed.
  */
-void MaybeInvokeMarker(s32 flags16, void *pos, s32 flags8, f32 extraFloat) {
+void PlaySfxAtPosition(s32 flags16, void *pos, s32 flags8, f32 extraFloat) {
     f32 adjustedPos[3];
     s32 copy[3];
 

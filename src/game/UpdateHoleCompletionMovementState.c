@@ -190,7 +190,7 @@ extern void fn_8012CEC0(void *a, void *b, void *pos, u8 *row);
  * advances the corridor cursor exactly like UpdateCorridorFollowVariantMovementState's own corridor-
  * advance block, normalizes the remaining delta into `arg1->0xF8...`,
  * and on cursor completion either finishes the hole (course-clear UI:
- * fn_80134D70/AddPlayerSlotCounterDelta/MaybeInvokeMarkerCallbackB/
+ * fn_80134D70/AddPlayerSlotCounterDelta/PlaySfxAtPositionB/
  * InitRumbleChannelPattern/fn_8004F678) or runs the shared collision-dispatch tail.
  * Then branches on `arg1->0xB8` (a frame/phase counter): below 0x425,
  * blends toward the cached target unless bit 0x10 is set, then runs
@@ -352,7 +352,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
             *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_actorManager->field0x1C + 0x370);
             if (*(u16 *) (obj + 0x114) == 0x8000) {
                 if (!(*(u32 *) ((u8 *) g_levelData + 4) & 0x20)) {
-                    MaybeInvokeMarkerCallbackB(0x118, self + 0x38, 100.0f);
+                    PlaySfxAtPositionB(0x118, self + 0x38, 100.0f);
                     *(u32 *) ((u8 *) g_levelData + 4) |= 0x20;
                 }
                 fn_800224DC(arg0, 6);
@@ -425,7 +425,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
             {
                 s16 markerIdx = lbl_80169554[fn_800063B4()];
                 if (markerIdx >= 0) {
-                    MaybeInvokeMarkerCallbackB((u16) markerIdx, self + 0x38, 100.0f);
+                    PlaySfxAtPositionB((u16) markerIdx, self + 0x38, 100.0f);
                 }
             }
 
@@ -546,7 +546,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                     {
                         s16 markerIdx = lbl_80169554[fn_800063B4()];
                         if (markerIdx >= 0) {
-                            MaybeInvokeMarkerCallbackB((u16) markerIdx, self + 0x38, 100.0f);
+                            PlaySfxAtPositionB((u16) markerIdx, self + 0x38, 100.0f);
                         }
                     }
 

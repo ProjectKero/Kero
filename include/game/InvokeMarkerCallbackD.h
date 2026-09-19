@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_800CC56C(u16 a, u8 c);
+void PlaySfxPanned(u16 a, u8 c);
 
 #endif

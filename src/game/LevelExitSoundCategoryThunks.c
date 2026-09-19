@@ -26,10 +26,10 @@
  * widths don't need), same convention as
  * game/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40.c's own
  * documented reasoning for the sibling
- * ForwardToInvokeSoundFnWithCriticalSection call there. Sole confirmed
+ * ForwardToSndFXStartEx call there. Sole confirmed
  * caller: ForwardSwappedToInvokeSoundFnWithCriticalSection below.
  */
-s32 ForwardToInvokeSoundFnWithCriticalSection(s32 arg0, s32 arg1, s32 arg2) {
+s32 ForwardToSndFXStartEx(s32 arg0, s32 arg1, s32 arg2) {
     s32 sndFXStartEx(u16, u8, u8, s32);
     return sndFXStartEx(arg0, arg1, arg2, 0);
 }

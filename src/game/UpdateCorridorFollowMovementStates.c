@@ -276,13 +276,13 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
             if (counter > 4U) {
                 *(s32 *) ((u8 *) g_levelData + 4) &= 0xFBFFFFFF;
                 *(s32 *) ((u8 *) g_levelData + 4) |= 0x20;
-                MaybeInvokeMarkerCallbackB(0x118, self + 0x38, 100.0f);
+                PlaySfxAtPositionB(0x118, self + 0x38, 100.0f);
                 fn_800224DC(arg0, 0xE);
             } else {
                 s32 vecOut[3];
 
-                MaybeInvokeMarkerCallbackB(0x14D, self + 0x38, 100.0f);
-                MaybeInvokeMarkerCallbackB(0xF4, self + 0x38, 100.0f);
+                PlaySfxAtPositionB(0x14D, self + 0x38, 100.0f);
+                PlaySfxAtPositionB(0xF4, self + 0x38, 100.0f);
                 *(s32 *) ((u8 *) g_levelData + 4) |= 0x04000000;
                 fn_8004F6A4(self + 0x38, arg0, g_levelData, lbl_8029CB78);
 

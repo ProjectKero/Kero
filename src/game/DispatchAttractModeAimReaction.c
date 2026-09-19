@@ -117,7 +117,7 @@ extern f32 lbl_8029EA6C;
  * before). Each kind forwards a per-child "target lock" state
  * (`fn_8002226C`/`fn_80021FE8`/`fn_80022368`) and looks up a per-kind
  * sound-event id from a small `lbl_801693F4` row table before calling
- * `MaybeSetActorExtraDataFields0x114And0x7E`/`MaybeInvokeMarkerCallbackB`.
+ * `MaybeSetActorExtraDataFields0x114And0x7E`/`PlaySfxAtPositionB`.
  *
  * Every subsequent call recomputes the target's own on-screen distance
  * (`ComputeDistance3D` against a hand-transcribed paired-single delta of
@@ -140,7 +140,7 @@ extern f32 lbl_8029EA6C;
  * cache buffer and plays a near-miss/hit sound depending on `ctx->4`'s
  * own 0x80/0x100 bits (both `InitRumbleChannelPattern` calls pass a
  * literal `9`/`0` for their 3rd/4th args, not m2c's guessed `NULL`/
- * `ctx->0xF`); all 3 `MaybeInvokeMarkerCallbackB` calls in this function
+ * `ctx->0xF`); all 3 `PlaySfxAtPositionB` calls in this function
  * (this case's 2, plus the earlier kind-dispatch one above) pass a real
  * 3rd argument (20.0f, confirmed via ground-truth disasm at each call
  * site) - see game/InvokeMarkerCallbackA.c for why this is a real,
@@ -282,7 +282,7 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
             s32 kindOff = kind * 2;
             MaybeSetActorExtraDataFields0x114And0x7E(child1, *(s16 *) (row + kindOff), (s8) * (s16 *) (row + kindOff + 2));
         }
-        MaybeInvokeMarkerCallbackB(soundEvent, (u8 *) child1 + 0x38, 20.0f);
+        PlaySfxAtPositionB(soundEvent, (u8 *) child1 + 0x38, 20.0f);
         M2C_FIELD(arg0, s32 *, 4) &= 0xFFFFFFE3;
         M2C_FIELD(arg0, s8 *, 0x779) = 0;
         M2C_FIELD(arg0, u8 *, 2) = (u8) (M2C_FIELD(arg0, u8 *, 2) + 1);
@@ -374,13 +374,13 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
                             MaybeSetTargetIdAndFlag(childB, 1);
                             if (M2C_FIELD(arg0, s32 *, 4) & 1) {
                                 fn_800224DC(anim, 3);
-                                MaybeInvokeMarkerCallbackB(0x144U, (u8 *) childB + 0x38, 20.0f);
+                                PlaySfxAtPositionB(0x144U, (u8 *) childB + 0x38, 20.0f);
                                 if ((s8) M2C_FIELD(rec, s8 *, 0x7D) >= 0) {
                                     InitRumbleChannelPattern(lbl_8029C068, (s8) M2C_FIELD(rec, s8 *, 0x7D), lbl_8029EA48, lbl_8029EA4C, lbl_8029EA50, kRoundDataField0x3CZero);
                                 }
                             } else {
                                 fn_800224DC(anim, 2);
-                                MaybeInvokeMarkerCallbackB(lbl_801647A4[M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u16 *, 0x78)], (u8 *) childB + 0x38, 20.0f);
+                                PlaySfxAtPositionB(lbl_801647A4[M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u16 *, 0x78)], (u8 *) childB + 0x38, 20.0f);
                                 if ((s8) M2C_FIELD(rec, s8 *, 0x7D) >= 0) {
                                     s32 flags2 = M2C_FIELD(arg0, s32 *, 4);
                                     if (flags2 & 0x80) {

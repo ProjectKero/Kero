@@ -63,7 +63,7 @@ extern f32 lbl_8029CB1C; /* 0.9f */
  * ->`+0x10` word, re-checking the same distance threshold against that
  * element's own indexed array entry (bails on the first one exceeding it).
  * Either way (skipped or completed the walk), finally fires
- * `MaybeInvokeMarkerCallbackB` (event 0x14b if `obj->0x78 == 7`, else
+ * `PlaySfxAtPositionB` (event 0x14b if `obj->0x78 == 7`, else
  * 0x14a) at `actor`'s own position and returns 1.
  *
  * NonMatching first pass - every field offset, branch, and call argument
@@ -216,7 +216,7 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
 
     {
         s32 code = (*(u16 *) ((u8 *) obj + 0x78) == 7) ? 0x14b : 0x14a;
-        MaybeInvokeMarkerCallbackB(code, (u8 *) actor + 0x38, lbl_8029CB0C);
+        PlaySfxAtPositionB(code, (u8 *) actor + 0x38, lbl_8029CB0C);
     }
 
     return 1;

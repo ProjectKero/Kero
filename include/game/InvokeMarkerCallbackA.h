@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-void MaybeInvokeMarkerCallbackA(s32 flags16, void *pos, f32 extraFloat);
-void MaybeInvokeMarkerCallbackB(s32 flags16, void *pos, f32 extraFloat);
+void PlaySfxAtPositionA(s32 flags16, void *pos, f32 extraFloat);
+void PlaySfxAtPositionB(s32 flags16, void *pos, f32 extraFloat);
 
 #endif

@@ -431,7 +431,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                             }
                         }
 
-                        MaybeInvokeMarkerCallbackB(0x14C, self + 0x38, 100.0f);
+                        PlaySfxAtPositionB(0x14C, self + 0x38, 100.0f);
                     }
                 } else {
                     SwitchAnimChannel(arg0, 4);
@@ -894,7 +894,7 @@ tail:
  * Unlike the corridor-follower siblings, this variant doesn't walk a
  * waypoint array: on entry, if `obj->0x0` bit 0x80000000 is set,
  * forwards to UpdateSwingCorridorMovementState (bit 0x1000 also set) or fires a
- * MaybeInvokeMarkerCallbackB event (index 0x152/0x153 based on
+ * PlaySfxAtPositionB event (index 0x152/0x153 based on
  * `obj->0x78==4`) and falls through. If bit 0x800 is set, clears it and
  * tries fn_80011DD0 then fn_8001211C (both passed a per-segment
  * threshold from the shared `lbl_80168EE0` table, indexed by
@@ -937,7 +937,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
             return;
         }
         fn_800224DC(arg0, 0x13);
-        MaybeInvokeMarkerCallbackB((*(u16 *) (obj + 0x78) == 4) + 0x152, self + 0x38, 100.0f);
+        PlaySfxAtPositionB((*(u16 *) (obj + 0x78) == 4) + 0x152, self + 0x38, 100.0f);
     }
 
     if (*(s32 *) (obj + 0) & 0x800) {
@@ -1426,13 +1426,13 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
             if (counter > 4U) {
                 *(s32 *) ((u8 *) g_levelData + 4) &= 0xFBFFFFFF;
                 *(s32 *) ((u8 *) g_levelData + 4) |= 0x20;
-                MaybeInvokeMarkerCallbackB(0x118, self + 0x38, 100.0f);
+                PlaySfxAtPositionB(0x118, self + 0x38, 100.0f);
                 fn_800224DC(arg0, 0xE);
             } else {
                 s32 vecOut[3];
 
-                MaybeInvokeMarkerCallbackB(0x14D, self + 0x38, 100.0f);
-                MaybeInvokeMarkerCallbackB(0xF4, self + 0x38, 100.0f);
+                PlaySfxAtPositionB(0x14D, self + 0x38, 100.0f);
+                PlaySfxAtPositionB(0xF4, self + 0x38, 100.0f);
                 *(s32 *) ((u8 *) g_levelData + 4) |= 0x04000000;
                 fn_8004F6A4(self + 0x38, arg0, g_levelData, lbl_8029CB78);
 
@@ -1842,7 +1842,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
         if (!(*(s32 *) (obj + 0) & 0x10)) {
             *(s32 *) (obj + 0) |= 0x10;
             fn_8004FA08(arg0);
-            MaybeInvokeMarkerCallbackB(0x150, self + 0x38, 100.0f);
+            PlaySfxAtPositionB(0x150, self + 0x38, 100.0f);
         }
     }
 
@@ -1947,13 +1947,13 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                             if (counter > 4U) {
                                 *(s32 *) ((u8 *) g_levelData + 4) &= 0xFBFFFFFF;
                                 *(s32 *) ((u8 *) g_levelData + 4) |= 0x20;
-                                MaybeInvokeMarkerCallbackB(0x118, self + 0x38, 100.0f);
+                                PlaySfxAtPositionB(0x118, self + 0x38, 100.0f);
                                 fn_800224DC(arg0, 0xE);
                             } else {
                                 s32 vecOut[3];
 
-                                MaybeInvokeMarkerCallbackB(0x14D, self + 0x38, 100.0f);
-                                MaybeInvokeMarkerCallbackB(0xF4, self + 0x38, 100.0f);
+                                PlaySfxAtPositionB(0x14D, self + 0x38, 100.0f);
+                                PlaySfxAtPositionB(0xF4, self + 0x38, 100.0f);
                                 *(s32 *) ((u8 *) g_levelData + 4) |= 0x04000000;
                                 fn_8004F6A4(self + 0x38, arg0, g_levelData, lbl_8029CB78);
 
