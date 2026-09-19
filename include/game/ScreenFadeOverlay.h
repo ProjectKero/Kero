@@ -3,17 +3,21 @@
 
 #include <dolphin/types.h>
 
-/* A 4-component RGBA color, used as the lerp start/end endpoints below.
- * CONFIRMED real RGBA color (not a rect/threshold) - see
- * kero_lbl_80262520_grow_widget_mechanism memory: one real caller passes
- * {0,0,0,1.0f} (opaque black) fading to {0,0,0,0} (transparent). Bulk-copied
- * as one 16-byte block by SetScreenFadeOverlayThresholds (which still uses
- * its own local `Quad`-shaped {s32 a,b,c,d} type for that raw copy, matching
- * its own already-verified-matching struct-copy codegen), and consumed as
- * f32[4] by DrawScreenFadeOverlay/LerpScreenFadeOverlay. */
+/* Generic 4-component RGBA color - not scoped to this file's own
+ * ScreenFadeOverlay subsystem despite living here for now (its first
+ * confirmed use). CONFIRMED real RGBA color at that first use (not a
+ * rect/threshold) - see kero_lbl_80262520_grow_widget_mechanism memory:
+ * one real caller passes {0,0,0,1.0f} (opaque black) fading to
+ * {0,0,0,0} (transparent). Bulk-copied as one 16-byte block by
+ * SetScreenFadeOverlayThresholds (which still uses its own local
+ * `Quad`-shaped {s32 a,b,c,d} type for that raw copy, matching its own
+ * already-verified-matching struct-copy codegen), and consumed as
+ * f32[4] by DrawScreenFadeOverlay/LerpScreenFadeOverlay. Also used by
+ * game/ChampionLevelState.c/game/StrokePlayLevelState.c's own
+ * lbl_80164850/lbl_80164860 fade-color globals. */
 typedef struct {
     f32 r, g, b, a;
-} ScreenFadeOverlayColor;
+} Color4f;
 
 /* ScreenFadeOverlay.kind's real values - set by SetScreenFadeOverlayThresholds's
  * own `kind` parameter. VISUAL is by far the more common call-site value
@@ -63,7 +67,7 @@ typedef enum ScreenFadeOverlayKind {
  *    supplied fade length. These are also the exact fields AdvanceScreenFadeOverlay
  *    (game/AdvanceGrowState.c) grows/clamps every frame while kind is 1 or 2.
  *  - colorStart/colorEnd: the lerped RGBA color's start (t=0) and end (t=1)
- *    endpoints (see ScreenFadeOverlayColor above).
+ *    endpoints (see Color4f above).
  *  - z: the Z/depth value used for all 4 vertices of DrawScreenFadeOverlay's
  *    full-viewport quad; computed/clamped by SetScreenFadeOverlayThresholds
  *    from its own `f` parameter (clamped up to a small epsilon if <= 0).
@@ -87,8 +91,8 @@ typedef struct ScreenFadeOverlay {
     f32 elapsed;                        /* +0x04 */
     f32 duration;                       /* +0x08 */
     u8 pad0C[4];                        /* +0x0C - unconfirmed */
-    ScreenFadeOverlayColor colorStart;   /* +0x10 */
-    ScreenFadeOverlayColor colorEnd;     /* +0x20 */
+    Color4f colorStart;   /* +0x10 */
+    Color4f colorEnd;     /* +0x20 */
     u8 pad30[0x60];                     /* +0x30 - unconfirmed */
     f32 z;                              /* +0x90 */
     u8 pad94[0xC];                      /* +0x94 - unconfirmed */

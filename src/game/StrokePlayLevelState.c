@@ -150,8 +150,8 @@ s32 fn_800062DC(void *ctx_, PadSlot *pad, f32 dt) {
 void fn_8000623C(void *ctx_, PadSlot *activePad) {
 /* real 6-arg call shape at THIS call site only, see game/SetScreenFadeOverlayThresholds.h's own doc comment for the sibling case */
     extern void Nop_800CD024(s32 a);
-    extern ScreenFadeOverlayColor lbl_80164850; /* == lbl_80164760+0xF0, Champion's own fade-color-start RGBA color (real f32 r,g,b,a per game/ScreenFadeOverlay.h) */
-    extern ScreenFadeOverlayColor lbl_80164860; /* == lbl_80164760+0x100, fade-color-end RGBA color */
+    extern Color4f lbl_80164850; /* == lbl_80164760+0xF0, Champion's own fade-color-start RGBA color (real f32 r,g,b,a per game/ScreenFadeOverlay.h) */
+    extern Color4f lbl_80164860; /* == lbl_80164760+0x100, fade-color-end RGBA color */
     extern f32 lbl_8029C8C0;
     extern f32 lbl_8029C8C4;
 

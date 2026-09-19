@@ -176,8 +176,8 @@ extern BOOL g_resetButtonPressed;
 #include "game/SetScreenFadeOverlayThresholds_6arg.h"
 
 extern u8 lbl_80164760[0x44]; /* real per-champion-state dispatch sub-table lives at +0x14, see below */
-extern ScreenFadeOverlayColor lbl_80164850; /* real neighbor .data object, == lbl_80164760+0xF0 - Champion's own fade-color-start RGBA color (real f32 r,g,b,a per game/ScreenFadeOverlay.h's own ScreenFadeOverlayColor; SetScreenFadeOverlayThresholds.c's local Quad{s32...} type is just a same-width bit-copy convenience, not the real semantic type) */
-extern ScreenFadeOverlayColor lbl_80164860; /* == lbl_80164760+0x100, fade-color-end RGBA color */
+extern Color4f lbl_80164850; /* real neighbor .data object, == lbl_80164760+0xF0 - Champion's own fade-color-start RGBA color (real f32 r,g,b,a per game/ScreenFadeOverlay.h's own Color4f; SetScreenFadeOverlayThresholds.c's local Quad{s32...} type is just a same-width bit-copy convenience, not the real semantic type) */
+extern Color4f lbl_80164860; /* == lbl_80164760+0x100, fade-color-end RGBA color */
 
 /* g_renderSlotHandleTable (the .bss render-slot-handle array, 640 s32
  * entries, 0xA00 bytes, the SAME array ActorEventHandlerCluster_*.c/
@@ -840,7 +840,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
  * `colorStart`/`colorEnd` args were raw `lbl_80164760 + 0xF0`/`+ 0x100`
  * byte-pointer casts reaching past that symbol's own declared 0x44-byte
  * bound; those addresses are real separate .data objects
- * (`lbl_80164850`/`lbl_80164860`, each a confirmed `ScreenFadeOverlayColor` -
+ * (`lbl_80164850`/`lbl_80164860`, each a confirmed `Color4f` -
  * same object game/StrokePlayLevelState.c's own `fn_8000623C` already
  * reaches). Referencing them by their real names closed 13 mismatches
  * (391->378 instruction mismatches via elfutil.py diff).
