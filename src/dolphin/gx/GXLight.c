@@ -51,26 +51,39 @@ extern const f32 kSpotNegTwo;             /* .sdata2:0x8029F808, -2.0f */
 /**
  * @note Address: 0x800ED348
  * @note Size: 0x190
- * @note Match: 97.90% (fuzzy)
+ * @note Match: 99.15% (fuzzy)
  *
  * Was `fn_800ED348`. Direct port of pikmin2's real GXInitLightSpot. Real
- * logic 100% correct. NonMatching, 56 -> 33 raw diffs: every one of this
- * function's 11 float literals was landing in this TU's own anonymous
- * literal pool instead of retail's 11 real named sdata2 globals - real
- * addresses/values read directly from the retail DOL and given real
- * names below, closing all 11 relocation gaps at once. Remaining 33-word
- * residual is pure register-role/instruction-scheduling variation in
- * each switch case's own float math (confirmed identical operation
- * sequences, just renumbered/reordered registers - e.g. `fmuls f3,f0,f1`
- * vs `fmuls f5,f0,f1`), plus 2 known-unfixable classes: the GX_SP_SHARP
- * case's `a0 = cr*(cr-2.0f)*d` auto-fuses into an `fnmsubs` our compile
- * produces but retail doesn't (same class as GXInitSpecularDir above),
- * and the switch's own jump table lands as an anonymous `@N` pool label
- * instead of a named `jumptable_8025A170` symbol even with every case
- * body otherwise correct (same recurring anonymous-jumptable class
- * documented elsewhere in this project, not fixable from C source). Not
- * chased further - a permuter run is the next lever for the register
- * residual.
+ * logic 100% correct. NonMatching, 56 -> 33 -> 12 raw diffs. Two real
+ * fixes closed 21 of those 33: (1) the GX_SP_OFF/default case's `a1 =
+ * kSpotCutoffZero; a2 = kSpotCutoffZero;` compiled to a genuinely LONGER
+ * body than retail's (404 vs retail's 400 bytes) - MWCC loaded the
+ * constant into a scratch register then `fmr`'d it out to BOTH a1's and
+ * a2's registers, where retail loads directly into a1's own register and
+ * `fmr`'s only a2 from it. Writing the real source idiom for that -
+ * `a2 = a1 = kSpotCutoffZero;` (chained assignment) - reproduces retail's
+ * exact 2-op load+copy and drops the extra instruction, which also
+ * silently fixed every `b 0x18c` vs `b 0x190` branch-target mismatch in
+ * every OTHER case (they were only wrong because the default case's
+ * extra instruction shifted the whole shared epilogue address). (2) `r =
+ * cutoff * kSpotPi / ...` vs retail's `kSpotPi * cutoff / ...` - the
+ * commuted operand order in source controls which operand MWCC emits
+ * first in the `fmuls`. Remaining 12-word residual: 2 known-unfixable
+ * (switch's own jump table lands as an anonymous `@N` pool label instead
+ * of a named `jumptable_8025A170` symbol even with every case body
+ * otherwise correct - same recurring anonymous-jumptable class
+ * documented elsewhere in this project, not fixable from C source), plus
+ * 10 pure register-role/instruction-scheduling ties confined to the
+ * GX_SP_SHARP/GX_SP_RING1/GX_SP_RING2 cases' own float math (confirmed
+ * identical operation sequences and operand values, just
+ * renumbered/reordered registers - e.g. `fmuls f4,f2,f1` vs `fmuls
+ * f4,f4,f1`; reassociating the source expressions produced byte-identical
+ * output to the un-reassociated form, confirming MWCC -O4 is doing its
+ * own reassociation here independent of source operand order). Hand
+ * fixes plus a genetic decomp-permuter run (killed mid-run once the
+ * hand-found fixes above already closed the bulk of the gap; no
+ * permuter-found candidate was landed) did not close the remaining 10 -
+ * not chased further.
  */
 void GXInitLightSpot(GXLightObj *obj, f32 cutoff, GXSpotFn spotFunc) {
     f32 a0, a1, a2, r, d, cr;
@@ -80,7 +93,7 @@ void GXInitLightSpot(GXLightObj *obj, f32 cutoff, GXSpotFn spotFunc) {
         spotFunc = GX_SP_OFF;
     }
 
-    r = cutoff * kSpotPi / kSpotDegreesHalfCircle;
+    r = kSpotPi * cutoff / kSpotDegreesHalfCircle;
     cr = cosf(r);
 
     switch (spotFunc) {
@@ -120,8 +133,7 @@ void GXInitLightSpot(GXLightObj *obj, f32 cutoff, GXSpotFn spotFunc) {
     case GX_SP_OFF:
     default:
         a0 = kSpotOne;
-        a1 = kSpotCutoffZero;
-        a2 = kSpotCutoffZero;
+        a2 = a1 = kSpotCutoffZero;
         break;
     }
 
