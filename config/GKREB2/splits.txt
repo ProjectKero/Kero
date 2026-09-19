@@ -3025,6 +3025,7 @@ game/OSInternalStateGap6a.c:
 
 Runtime.PPCEABI.H/runtime_1.c:
 	.text       start:0x800F7704 end:0x800F7760
+	.rodata     start:0x801639E8 end:0x80163A00
 
 Runtime.PPCEABI.H/eabi.s:
 	.text       start:0x800F7760 end:0x800F7890
@@ -3040,6 +3041,7 @@ MSL/abort_exit.c:
 
 MSL/alloc.c:
 	.text       start:0x800F7E58 end:0x800F83C0
+	.rodata     start:0x80163A78 end:0x80163A90
 
 MSL/ansi_files.c:
 	.text       start:0x800F83C0 end:0x800F84C8
@@ -3077,6 +3079,7 @@ MSL/misc_io.c:
 
 MSL/printf.c:
 	.text       start:0x800F9F90 end:0x800FBF40
+	.rodata     start:0x80163B70 end:0x80163B98
 	.data       start:0x8025AA00 end:0x8025AC2C
 
 MSL/qsort.c:
