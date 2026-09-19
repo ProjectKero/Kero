@@ -3109,6 +3109,7 @@ OdemuExi2/DebuggerDriver_4.c:
 
 dolphin/exi/EXIBios.c:
 	.text       start:0x800FF470 end:0x80100E4C
+	.data       start:0x8025AC30 end:0x8025AD40
 	.sdata      start:0x8029BF58 end:0x8029BF5C
 	.sbss       start:0x8029C558 end:0x8029C55C
 
