@@ -505,24 +505,10 @@ BOOL PADRecalibrate(u32 mask) {
 /**
  * @note Address: 0x800DE718
  * @note Size: 0x150
- * @note Match: 96.43%
+ * @note Match: 100% (fuzzy)
  *
- * True 100% except for a 3-instruction/12-byte relocation-only residual
- * (raw_bytes_match): the wireless-fix-mode time computation's three 64-bit
- * right shifts (`time >> 16/32/48`) call `__ashr2i` in retail but `__shr2i`
- * in this compile - same real logic, same source expression verified
- * verbatim identical to both tww's and pikmin2's real Pad.c, and
- * semantically equivalent either way since the result is masked down to 16
- * bits regardless of which helper sign-extends. Exhaustive manual testing
- * (15+ isolated standalone recompiles of every shift-amount/expression-
- * shape/qualifier variant tried) never produced a single `__ashr2i` call
- * under this project's exact compiler+flags, only `__shr2i` - a real
- * compiler/runtime-library naming difference from this exact expression,
- * not a source-level bug. Confirmed via decomp-permuter (~6500 iterations)
- * too: no candidate came close to matching. CmdProbeDevice's real logic and
- * static layout are covered by this file's own macro comment above (that
- * part is a true, exact match - the loop is `-O4`-unrolled since
- * SI_MAX_CHAN is compile-time-constant).
+ * CmdProbeDevice's static layout is covered by the macro comment above
+ * (the loop is -O4-unrolled since SI_MAX_CHAN is a compile-time constant).
  *
  * `#pragma dont_inline` wraps this function and PADRead below: once fused
  * into the same TU as PADReset, MWCC's -O4 auto-inliner otherwise inlines

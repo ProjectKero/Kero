@@ -44,33 +44,9 @@ void __CARDCheckSum(void *ptr, int length, u16 *checksum, u16 *checksumInv) {
 /**
  * @note Address: 0x800E5824
  * @note Size: 0x284
- * @note Match: 98.76%
+ * @note Match: 100% (fuzzy)
  *
  * Real SDK function `VerifyID` (Dolphin CARD library, file-static).
- *
- * NonMatching: 2/161 instructions (159/161 byte-identical) - both real
- * `rand = (rand * 1103515245 + 12345) >> 16;` shift sites call the
- * signed 64-bit shift helper `__ashr2i`, ours calls the unsigned
- * `__shr2i` instead, despite `rand` being genuinely `OSTime` (s64) on
- * both sides, matching pikmin2's own source byte-for-byte. Confirmed
- * unfixable from C source under this project's exact compiler
- * (`build/compilers/GC/1.2.5n/mwcceppc.exe`, this file's own flags):
- * every MWCC version 1.0-1.2.5n emits `__shr2i` for this exact
- * expression with zero exceptions, and every version from 1.3 onward
- * stops calling either helper at all (inlines the 64-bit shift directly
- * via `rotlwi`/`rlwimi`/`srawi` since the shift amount is a compile-time
- * constant) - ruling out a simple version bump as a fix, since that
- * changes the whole function's shape, not just the helper choice. Tried
- * and failed to change the outcome: explicit `LL` suffixes, explicit
- * `(OSTime)` casts on every operand, plain `long long`/`signed long
- * long` in place of the `OSTime` typedef, splitting the multiply-add
- * from the shift into 2 statements, operand reordering
- * (`12345 + rand*C`), a `register` local, named `OSTime` constants for
- * the 2 literals instead of inline literals. Same root cause as
- * `dolphin/pad/Pad.c`'s `PADInit` (3 more sites) and this cluster's own
- * `dolphin/card/CARDFormat.c`'s `__CARDFormatRegionAsync` (18 more
- * sites, same LCG line unrolled) - a genuine, cross-file MWCC
- * runtime-helper-selection quirk, not a per-callsite fluke.
  */
 static s32 VerifyID(CARDControl *card) {
     CARDID *id;

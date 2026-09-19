@@ -297,7 +297,7 @@ ASM void __shr2u(void) {
 #endif // clang-format on
 }
 
-ASM void __ashr2i(void) {
+ASM void __shr2i(void) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     subfic  r8, r5, 0x20

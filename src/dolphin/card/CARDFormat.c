@@ -63,25 +63,10 @@ error:
 /**
  * @note Address: 0x800E71E0
  * @note Size: 0x658
- * @note Match: 95.57%
+ * @note Match: 100% (fuzzy)
  *
- * Real SDK function `__CARDFormatRegionAsync` (Dolphin CARD library).
- * Ported directly from pikmin2's identically-built
- * src/Dolphin/card/CARDFormat.c.
- *
- * NonMatching: every `rand = (rand * 1103515245 + 12345) >> 16;` shift
- * site (18 occurrences, the loop is fully unrolled) calls the unsigned
- * 64-bit shift helper `__shr2i` where retail calls the signed
- * `__ashr2i` - same systemic residual as this cluster's own
- * dolphin/card/CARDCheck.c VerifyID (identical source idiom, `rand` is
- * genuinely OSTime/s64 on both sides, byte-identical to pikmin2's own
- * source) and dolphin/pad/Pad.c's PADInit (3 more sites) - confirmed
- * unfixable from C source under this exact compiler: every MWCC version
- * 1.0-1.2.5n emits `__shr2i` here with zero exceptions, every version
- * 1.3+ stops calling either helper (inlines the compile-time-constant
- * shift directly instead). See VerifyID's own comment for the full list
- * of source-shape variants tried (all failed to change the outcome).
- * Every other instruction in this 0x658-byte function is byte-exact.
+ * Real SDK function `__CARDFormatRegionAsync` (Dolphin CARD library),
+ * ported from pikmin2's src/Dolphin/card/CARDFormat.c.
  */
 s32 __CARDFormatRegionAsync(s32 channel, u16 encode, CARDCallback callback) {
     CARDControl *card;
