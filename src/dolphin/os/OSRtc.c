@@ -187,177 +187,100 @@ BOOL __OSReadROM(void *buffer, s32 length, s32 offset) {
 /**
  * @note Address: 0x800D5760
  * @note Size: 0x80
- * @note Match: 99.84% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * Confirmed real name/behavior via pikmin2's real OSRtc.c OSGetSoundMode
- * (byte-identical Dolphin SDK build). Like OSRtc_2.c's OSGetGbsMode/
- * OSSetGbsMode, retail's -O4 fully inlines LockSram(0)'s body at this call
- * site (and the 4 siblings below) rather than calling __OSLockSram as a
- * separate function - same real single-TU inlining decision as those two,
- * confirmed via disasm (Scb.locked/.enabled field offsets match exactly).
- * Address-contiguous with this file's own range, directly following
- * __OSReadROM above.
- *
- * NOT byte-identical: exact instruction count/opcodes/relocations match
- * retail 1:1 (confirmed via objdiff-cli, every flagged instruction is
- * DIFF_ARG_MISMATCH on a stack-displacement immediate only - zero
- * DIFF_INSERT/DELETE/REPLACE/OP_MISMATCH), but retail's frame is a uniform
- * 8 bytes larger than ours (e.g. `stwu r1, -0x20(r1)` vs our `-0x18(r1)`)
- * with no corresponding extra load/store anywhere in the function - a real
- * but narrow GC/1.2.5n stack-frame-sizing tie-break, present identically
- * across all 5 of this file's newly-landed functions (OSGetSoundMode/
- * OSSetSoundMode/OSGetLanguage/OSGetWirelessID/OSSetWirelessID) regardless
- * of saved-register count or lock offset (0 vs sizeof(OSSram)). Tried:
- * pikmin2's own unused `u32 tmp; // dumbass compiler` local (fully DCE'd
- * here, zero effect on frame - this compiler doesn't reserve stack for
- * genuinely-dead scalars the way pikmin2's build apparently did), local
- * declaration reordering, and a separate `sramBase` intermediate pointer
- * (OSRtc_2.c's OSSetGbsMode shape) - none reproduced retail's extra 8
- * bytes without introducing a real extra instruction elsewhere. Not
- * chased further; same accepted class as ClearArena/MainLoop's own
- * documented register-tie-break residuals project-wide.
+ * pikmin2 OSRtc.c. The unused `tmp` local is what gives retail its extra
+ * 8 bytes of stack frame.
  */
 u32 OSGetSoundMode(void) {
-    BOOL enabled;
-    OSSram* sram = (OSSram*) Scb.sram;
+    OSSram* sram;
     u32 mode;
+    u32 tmp; // dumbass compiler
 
-    enabled = OSDisableInterrupts();
-    if (Scb.locked != FALSE) {
-        OSRestoreInterrupts(enabled);
-        sram = NULL;
-    } else {
-        Scb.enabled = enabled;
-        Scb.locked = TRUE;
-    }
-
+    sram = LockSram(0);
     mode = (sram->flags & 0x4) ? OS_SOUND_MODE_STEREO : OS_SOUND_MODE_MONO;
-    UnlockSram(FALSE, 0);
+    __OSUnlockSram(FALSE);
     return mode;
 }
 
 /**
  * @note Address: 0x800D57E0
  * @note Size: 0xA4
- * @note Match: 99.83% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * Confirmed real name/behavior via pikmin2's real OSRtc.c OSSetSoundMode.
- * Same inlined-LockSram(0) shape as OSGetSoundMode above.
+ * pikmin2 OSRtc.c.
  */
 void OSSetSoundMode(u32 mode) {
-    BOOL enabled;
-    OSSram* sram = (OSSram*) Scb.sram;
-    u32 m;
+    OSSram* sram;
+    u32 tmp; // dumbass compiler
 
-    m = mode << 2;
-    m &= 4;
+    mode <<= 2;
+    mode &= 4;
 
-    enabled = OSDisableInterrupts();
-    if (Scb.locked != FALSE) {
-        OSRestoreInterrupts(enabled);
-        sram = NULL;
-    } else {
-        Scb.enabled = enabled;
-        Scb.locked = TRUE;
-    }
-
-    if (m == (sram->flags & 4)) {
-        UnlockSram(FALSE, 0);
+    sram = LockSram(0);
+    if (mode == (sram->flags & 4)) {
+        __OSUnlockSram(FALSE);
         return;
     }
 
     sram->flags &= ~4;
-    sram->flags |= m;
-    UnlockSram(TRUE, 0);
+    sram->flags |= mode;
+    __OSUnlockSram(TRUE);
 }
 
 /**
  * @note Address: 0x800D5884
  * @note Size: 0x6C
- * @note Match: 99.81% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * Confirmed real name/behavior via tww's real OSRtc.c OSGetLanguage
- * (pikmin2's OSRtc.c doesn't have this function; tww's does, and matches
- * this file's disasm byte-for-byte - single `lbz` from OSSram::language at
- * offset 0x12, same inlined-LockSram(0) shape as its neighbors here).
+ * tww OSRtc.c (not in pikmin2), in its siblings' LockSram/`tmp` shape.
  */
 u8 OSGetLanguage(void) {
-    BOOL enabled;
-    OSSram* sram = (OSSram*) Scb.sram;
+    OSSram* sram;
     u8 language;
+    u32 tmp;
 
-    enabled = OSDisableInterrupts();
-    if (Scb.locked != FALSE) {
-        OSRestoreInterrupts(enabled);
-        sram = NULL;
-    } else {
-        Scb.enabled = enabled;
-        Scb.locked = TRUE;
-    }
-
+    sram = LockSram(0);
     language = sram->language;
-    UnlockSram(FALSE, 0);
+    __OSUnlockSram(FALSE);
     return language;
 }
 
 /**
  * @note Address: 0x800D58F0
  * @note Size: 0x84
- * @note Match: 99.79% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * Confirmed real name/behavior via pikmin2's real OSRtc.c OSGetWirelessID.
- * Same inlined-LockSram(sizeof(OSSram)) shape as OSRtc_2.c's OSGetGbsMode/
- * OSSetGbsMode (OSSramEx case, not OSSram).
+ * pikmin2 OSRtc.c.
  */
 u16 OSGetWirelessID(s32 channel) {
-    BOOL enabled;
     OSSramEx* sram;
     u16 id;
 
-    enabled = OSDisableInterrupts();
-    if (Scb.locked != FALSE) {
-        OSRestoreInterrupts(enabled);
-        sram = NULL;
-    } else {
-        Scb.enabled = enabled;
-        Scb.locked = TRUE;
-        sram = (OSSramEx*) (Scb.sram + sizeof(OSSram));
-    }
-
-    id = sram->wirelessPadID[channel];
-    UnlockSram(FALSE, sizeof(OSSram));
+    sram = __OSLockSramEx();
+    id   = sram->wirelessPadID[channel];
+    __OSUnlockSramEx(FALSE);
     return id;
 }
 
 /**
  * @note Address: 0x800D5974
  * @note Size: 0xAC
- * @note Match: 99.79% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * Confirmed real name/behavior via pikmin2's real OSRtc.c OSSetWirelessID.
- * Same inlined-LockSram(sizeof(OSSram)) shape as OSGetWirelessID above.
+ * pikmin2 OSRtc.c.
  */
 void OSSetWirelessID(s32 channel, u16 id) {
-    BOOL enabled;
     OSSramEx* sram;
 
-    enabled = OSDisableInterrupts();
-    if (Scb.locked != FALSE) {
-        OSRestoreInterrupts(enabled);
-        sram = NULL;
-    } else {
-        Scb.enabled = enabled;
-        Scb.locked = TRUE;
-        sram = (OSSramEx*) (Scb.sram + sizeof(OSSram));
-    }
-
+    sram = __OSLockSramEx();
     if (sram->wirelessPadID[channel] != id) {
         sram->wirelessPadID[channel] = id;
-        UnlockSram(TRUE, sizeof(OSSram));
+        __OSUnlockSramEx(TRUE);
         return;
     }
 
-    UnlockSram(FALSE, sizeof(OSSram));
+    __OSUnlockSramEx(FALSE);
 }
 
 /* Same real logic as __OSLockSramEx()+gbs-read+__OSUnlockSramEx(FALSE), but
