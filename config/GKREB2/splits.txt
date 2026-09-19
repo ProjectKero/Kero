@@ -296,6 +296,9 @@ game/fn_80021620.c:
 game/SetActorStateAndForward.c:
 	.text       start:0x80022460 end:0x800224DC
 
+game/fn_800224DC.c:
+	.text       start:0x800224DC end:0x80022718
+
 game/ObjectTriggerCheck.c:
 	.text       start:0x80022848 end:0x80022934
 
