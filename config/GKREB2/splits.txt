@@ -1199,11 +1199,8 @@ game/MaybeExitGashaponState.c:
 game/MaybeInitGashaponState.c:
 	.text       start:0x80072D7C end:0x80073070
 
-game/AppendS32RingBufferEntry.c:
-	.text       start:0x80074144 end:0x80074164
-
-game/StoreIndexedRingEntryAndField.c:
-	.text       start:0x80074164 end:0x80074188
+game/RingBufferEntryHelpers.c:
+	.text       start:0x80074144 end:0x80074188
 
 game/SetCurrentActorContext.c:
 	.text       start:0x800747FC end:0x8007487C
