@@ -1166,6 +1166,7 @@ config.libs = [
             Object(Matching, "game/MaybeLinkTaskToChannelList.c"),
             Object(Matching, "game/UnlinkTaskFromChannelList.c"),
             Object(Matching, "game/GetMarkerStateBit.c"),
+            Object(NonMatching, "game/fn_80119718.c"),
             Object(Matching, "game/DebugMarkerEventUtils.c"),
             Object(NonMatching, "dsp/fn_8011A770.c"),  # fn_8011A770 (0x8011A770-0x8011AF9C, size 0x82C): first-time decompile - a debug-marker voice/loop-point servicer plus a separate blend-crossfade list walker. See file's own top comment.
             Object(Matching, "game/sweep/sweep_8011D2CC.c"),

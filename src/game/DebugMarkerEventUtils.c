@@ -1,18 +1,10 @@
 #include <dolphin/types.h>
 #include "game/InvokeDebugMarkerWrapper.h"
-#include "game/fn_80119718.h"
 #include "game/SoundCriticalSection.h"
 #include "game/fn_80109248.h"
 
 
 extern u8 g_debugMarkerEnabled;
-
-/* fn_80119718 (0x80119718, size 0x3F8) still full auto-blob passthrough,
- * not independently landed. Genuinely takes 2 float args (confirmed via its
- * own prologue: `fmr f30,f1` / `fmr f29,f2`, stored to +0x2C/+0x38 of the
- * record it builds) - the first (f1/+0x2C) is a real value threaded all
- * the way from MaybeInvokeMarkerCallbackA/B's own callers (see game/
- * InvokeMarkerCallbackA.c/game/InvokeMarker.c), not dead/uninitialized. */
 
 /**
  * @note Address: 0x80119B10
@@ -29,6 +21,8 @@ extern u8 g_debugMarkerEnabled;
  * MaybeInvokeMarker.
  */
 s32 InvokeDebugMarkerWrapper(s32 a, f32 *pos, s32 *copy, s32 b, u16 flags16, u8 flags8, s32 c, s32 d, f32 extraFloat, f32 e) {
+    extern s32 fn_80119718(s32 a0, void *a1, void *a2, s32 a3, u16 flags16, u32 taggedFlags16, u8 flags8, s32 a7, s32 a8, s32 a9, s32 a10, f32 extraFloat, f32 a11);
+
     if (!g_debugMarkerEnabled) {
         return -1;
     }
@@ -72,17 +66,17 @@ s32 fn_80119B68(s32 a0, void *a1, void *a2, s32 a3, u16 flags16, u8 flags8, s32 
  *
  * If g_debugMarkerEnabled is set: enters the sound critical section,
  * and if `node`'s own +0x10 flags word has bit 0x10000 set, unlinks
- * `node` from a doubly-linked list (prev at +0x0, next at +0x4) -
+ * `node` from a doubly-linked list (next at +0x0, prev at +0x4 - see
+ * game/fn_80119718.c's own DebugMarkerRecord::next/prev, which inserts
+ * new nodes at the list head with exactly this field convention) -
  * updating the shared list-head lbl_8029C6D8 (same global
  * game/ResetDebugMarkerEventState.c resets to 0) when `node` was the
- * head - clears the low 16 bits of +0x10, and forwards `node`'s own
- * +0x3c field to fn_80109248 (a real 1-arg call, NOT a bare
- * `fn_80109248()` - see that function's own header for the correction)
- * unless it's exactly -1. Always exits the critical section before
- * returning. Returns 1 if g_debugMarkerEnabled was set, 0 otherwise.
- * Part of the same debug-marker event-list system as game/DebugMarker.c/
- * GetMarkerStateBit.c. Real struct/field names beyond that are
- * unconfirmed. The +0x3c check uses an unsigned 0xffffffff compare (not
+ * head (i.e. its own `prev` is NULL) - clears the low 16 bits of +0x10,
+ * and forwards `node`'s own +0x3c field to fn_80109248 (a real 1-arg
+ * call, NOT a bare `fn_80109248()` - see that function's own header for
+ * the correction) unless it's exactly -1. Always exits the critical
+ * section before returning. Returns 1 if g_debugMarkerEnabled was set,
+ * 0 otherwise. The +0x3c check uses an unsigned 0xffffffff compare (not
  * a signed `!= -1`), matching retail's addis+cmplwi "compare to -1"
  * idiom (cmplwi's immediate can't encode -1 directly, so MWCC adds
  * 0x10000 first and compares the low 16 bits to 0xffff instead - only
@@ -94,17 +88,17 @@ s32 UnlinkDebugMarkerEventNode(void *node) {
     if (g_debugMarkerEnabled) {
         EnterSoundCriticalSection();
         if (*(s32 *) (n + 0x10) & 0x10000) {
-            u8 *prev = *(u8 **) (n + 0x0);
-            u8 *next;
+            u8 *next = *(u8 **) (n + 0x0);
+            u8 *prev;
             s32 field3C;
             extern void *lbl_8029C6D8;
 
-            if (prev != NULL) {
-                *(u8 **) (prev + 0x4) = *(u8 **) (n + 0x4);
-            }
-            next = *(u8 **) (n + 0x4);
             if (next != NULL) {
-                *(u8 **) (next + 0x0) = *(u8 **) (n + 0x0);
+                *(u8 **) (next + 0x4) = *(u8 **) (n + 0x4);
+            }
+            prev = *(u8 **) (n + 0x4);
+            if (prev != NULL) {
+                *(u8 **) (prev + 0x0) = *(u8 **) (n + 0x0);
             } else {
                 lbl_8029C6D8 = *(u8 **) (n + 0x0);
             }
