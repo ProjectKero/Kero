@@ -2,12 +2,11 @@
 #define GAME_FN_8011B0EC
 
 #include <dolphin/types.h>
+#include "game/Pose.h"
 
-/* pose: a flat 12-float {f32 rot[9]; f32 pos[3];} block - NOT a standard
- * Dolphin row-major Mtx (translation stored as its own trailing 3-float
- * block after the 3x3 rotation, not interleaved as a 4th column per row).
- * out = pose.rot * point + pose.pos. */
-void fn_8011B0EC(f32 *pose, f32 *point, f32 *out);
+/* out = pose->rot * point + pose->pos - see game/Pose.h for the real
+ * struct shape. */
+void fn_8011B0EC(Pose *pose, f32 *point, f32 *out);
 
 /* Normalizes `vec` in place by dividing each component by its own real
  * length (computed via a 3x Newton-Raphson-refined frsqrte, scalar not

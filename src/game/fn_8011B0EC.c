@@ -7,31 +7,31 @@
  * @note Size: 0xAC
  * @note Match: 98.60% (fuzzy)
  *
- * `out = pose.rot * point + pose.pos` - `pose` is a flat 12-float
- * {rot[9]; pos[3]} block (a 3x3 rotation matrix followed by a separate
- * translation vector, not a standard row-major 4-column Mtx).
+ * `out = pose->rot * point + pose->pos` - see game/Pose.h for the real
+ * struct shape (a 3x3 rotation matrix followed by a separate translation
+ * vector, not a standard row-major 4-column Mtx).
  *
  * NonMatching: the 2nd/3rd output components are byte-identical; only the
  * 1st is a pure register-number tiebreak (same instruction sequence,
  * different FPR assignment) - not chased further.
  */
-void fn_8011B0EC(f32 *pose, f32 *point, f32 *out) {
+void fn_8011B0EC(Pose *pose, f32 *point, f32 *out) {
     f32 t0, t1, t2;
 
-    t0 = pose[0] * point[0];
-    t1 = pose[1] * point[1];
-    t2 = pose[2] * point[2];
-    out[0] = t0 + t1 + t2 + pose[9];
+    t0 = pose->rot[0][0] * point[0];
+    t1 = pose->rot[0][1] * point[1];
+    t2 = pose->rot[0][2] * point[2];
+    out[0] = t0 + t1 + t2 + pose->pos.x;
 
-    t0 = pose[3] * point[0];
-    t1 = pose[4] * point[1];
-    t2 = pose[5] * point[2];
-    out[1] = t0 + t1 + t2 + pose[10];
+    t0 = pose->rot[1][0] * point[0];
+    t1 = pose->rot[1][1] * point[1];
+    t2 = pose->rot[1][2] * point[2];
+    out[1] = t0 + t1 + t2 + pose->pos.y;
 
-    t0 = pose[6] * point[0];
-    t1 = pose[7] * point[1];
-    t2 = pose[8] * point[2];
-    out[2] = t0 + t1 + t2 + pose[11];
+    t0 = pose->rot[2][0] * point[0];
+    t1 = pose->rot[2][1] * point[1];
+    t2 = pose->rot[2][2] * point[2];
+    out[2] = t0 + t1 + t2 + pose->pos.z;
 }
 
 extern const f32 lbl_8029FCA0; /* 0.0f - degenerate-length threshold */
