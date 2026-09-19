@@ -665,6 +665,12 @@ char* EXIGetTypeString(u32 type) {
         return "Memory Card 251";
     case EXI_MEMORY_CARD_507:
         return "Memory Card 507";
+    case EXI_MEMORY_CARD_1019:
+        return "Memory Card 1019";
+    case EXI_MEMORY_CARD_2043:
+        return "Memory Card 2043";
+    case EXI_USB_ADAPTER:
+        return "USB Adapter";
     case 0x80000000 | EXI_MEMORY_CARD_59:
     case 0x80000000 | EXI_MEMORY_CARD_123:
     case 0x80000000 | EXI_MEMORY_CARD_251:
