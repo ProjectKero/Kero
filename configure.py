@@ -474,12 +474,13 @@ config.libs = [
         "lib": "musyx",
         "mw_version": "GC/1.3.2",
         "cflags": cflags_musyx,
-        "progress_category": "sdk",
+        "progress_category": "musyx",
         "objects": [
             Object(Matching, "musyx/runtime/synth_ac.c"),
             Object(Matching, "musyx/runtime/synth_adsr.c"),
             Object(Matching, "musyx/runtime/snd_math.c"),
             Object(Matching, "musyx/runtime/snd_service.c"),
+            Object(NonMatching, "musyx/runtime/snd_midictrl.c"),
         ],
     },
     {
@@ -1709,10 +1710,6 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/ResetDebugMarkerEventState.c"),
-            Object(Matching, "game/OrBitsIntoNoteBankTable.c"),
-            Object(Matching, "dsp/fn_8011BFE4.c"),
-            Object(Matching, "game/fn_8011C1CC.c"),
-            Object(Matching, "game/RemapExtendedCharCode.c"),
             Object(Matching, "game/sweep/sweep_8011D568.c"),
             Object(Matching, "game/SetSlotRecordField0x1C.c"),
             Object(Matching, "game/GetSlotRecordField0x9C.c"),
@@ -1980,6 +1977,7 @@ def link_order_callback(module_id: int, objects: List[str]) -> List[str]:
 config.progress_categories = [
     ProgressCategory("game", "Game Code"),
     ProgressCategory("sdk", "SDK Code"),
+    ProgressCategory("musyx", "MusyX Code"),
 ]
 config.progress_each_module = args.verbose
 # Optional extra arguments to `objdiff-cli report generate`

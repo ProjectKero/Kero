@@ -7,7 +7,7 @@
  * @note Size: 0x68
  * @note Match: 98.85% (fuzzy)
  *
- * If `useCallback` is set, forwards (ctx, index) to fn_8011CEA0 (a large,
+ * If `useCallback` is set, forwards (ctx, index) to inpGetExCtrl (a large,
  * still-unclaimed dispatcher confirmed via direct disasm to take a real
  * (ctx, index) pair - m2c's own per-call-site guess for it dropped the
  * implicit ctx argument since r3 is simply never reassigned before the
@@ -39,7 +39,7 @@ s16 fn_8010FA4C(void *ctx, u32 useCallback, s32 index) {
     s32 value;
 
     if (useCallback != 0) {
-        value = (u16) fn_8011CEA0(ctx, index);
+        value = (u16) inpGetExCtrl(ctx, index);
     } else {
         idx = index & 0x1F;
         if (idx < 0x10) {

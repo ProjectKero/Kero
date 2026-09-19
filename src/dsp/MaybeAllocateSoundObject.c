@@ -60,7 +60,7 @@
  *               matches dsp/fn_80104F48.c's own "nameEntry"/slotRec
  *               fields
  *   +0xEB0      this record's own "channel+0x17" value (used as the
- *               fn_80106B88/fn_8011BBFC/fn_8011BFE4 "channel" argument
+ *               fn_80106B88/inpResetMidiCtrl/fn_8011BFE4 "channel" argument
  *               throughout the sound-object cluster)
  *   +0xEE0      dispatch-pending flag (dsp/MaybeDispatchSoundObjectEvent.c)
  *   +0xEE1      arg5
@@ -318,7 +318,7 @@ u32 MaybeAllocateSoundObject(void *arg0, void *arg1, void *arg2, void *arg3, voi
     M2C_FIELD(obj, void **, 0xE6C) = NULL;
 
     for (i = 0; i < 16; i++) {
-        fn_8011BBFC((u8) i, channel, 1);
+        inpResetMidiCtrl((u8) i, channel, 1);
     }
     for (i = 0; i < 16; i++) {
         M2C_FIELD(obj, u16 *, 0xE70 + i * 4) = 0xFFFF;

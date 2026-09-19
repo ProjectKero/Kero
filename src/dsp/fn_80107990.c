@@ -68,13 +68,13 @@ extern s64 lbl_8029C5E8; /* real 64-bit OSTime-shaped "current time" global - dt
  *    (a documented "handled once" clear) if it returns nonzero.
  *  - computes a running pitch accumulator `pitch` from a base semitone/cent
  *    pair (+0x12C/+0x12E), an optional vibrato contribution scaled from
- *    +0x1D6/+0x1D7 by fn_8011C84C's return, an optional tremolo-driven term
+ *    +0x1D6/+0x1D7 by inpGetModulation's return, an optional tremolo-driven term
  *    when +0x118:0x4000 is set, and a portamento re-target check via
- *    fn_8011BCEC(0x41, unk121, unk122) that reloads the glide target
+ *    inpGetMidiCtrl(0x41, unk121, unk122) that reloads the glide target
  *    (+0x134/+0x138/+0x13C) when the returned key differs from the cached
  *    +0x132.
  *  - folds in sndGetPitch's coarse/fine pitch-bend lookup (scaled through
- *    sndPitchUpOne for its fractional part) and fn_8011C804's final
+ *    sndPitchUpOne for its fractional part) and inpGetDoppler's final
  *    per-voice scale, then writes the resulting 16-bit value to +0x206 and
  *    forwards it to fn_8011DA08(arg0, value) and fn_801087D0(record, 0,
  *    0xF00) (a "commit pitch" notification, real 3-arg signature already
@@ -83,7 +83,7 @@ extern s64 lbl_8029C5E8; /* real 64-bit OSTime-shaped "current time" global - dt
  *    "just allocated" flag at +0xA8 and forces +0x214's dirty bits back to
  *    0x1FFF the first time this voice is serviced after allocation.
  *
- * fn_8011BCEC's call always passes 3 registers (r3=0x41, r4=the just-loaded
+ * inpGetMidiCtrl's call always passes 3 registers (r3=0x41, r4=the just-loaded
  * +0x121 byte still live from the preceding gate check, r5=+0x122) -
  * confirmed via ground-truth disasm (no intervening write to r4), not an
  * m2c-guessed 2-argument call. sndSin's own 2 real callers here (m2c
@@ -223,7 +223,7 @@ void fn_80107990(s32 arg0) {
             u16 key;
             if (FLAG_TEST(M2C_FIELD(obj, s32 *, 0x118), 0x10030, 0, M2C_FIELD(obj, s32 *, 0x114), 0, 0) != 0) {
                 if (M2C_FIELD(obj, u8 *, 0x121) != 0xFF) {
-                    key = fn_8011C7BC(obj);
+                    key = inpGetPitchBend(obj);
                     M2C_FIELD(obj, u16 *, 0x1D8) = key;
                 } else {
                     goto skipPortamento;
@@ -243,7 +243,7 @@ void fn_80107990(s32 arg0) {
 skipPortamento:
 
         if (FLAG_TEST(M2C_FIELD(obj, s32 *, 0x118), 0x2000, 0, M2C_FIELD(obj, s32 *, 0x114), 0, 0) != 0) {
-            u16 depth = fn_8011C84C(obj);
+            u16 depth = inpGetModulation(obj);
             s16 detune = M2C_FIELD(obj, s16 *, 0x150);
             s32 vib = (M2C_FIELD(obj, u8 *, 0x140) << 8) + ((M2C_FIELD(obj, u8 *, 0x141) << 8) / 100);
             s32 lfo;
@@ -260,7 +260,7 @@ skipPortamento:
         }
 
         if (M2C_FIELD(obj, u8 *, 0x121) != 0xFF) {
-            u16 key2 = fn_8011BCEC(0x41, M2C_FIELD(obj, u8 *, 0x121), M2C_FIELD(obj, u8 *, 0x122));
+            u16 key2 = inpGetMidiCtrl(0x41, M2C_FIELD(obj, u8 *, 0x121), M2C_FIELD(obj, u8 *, 0x122));
             if ((key2 != M2C_FIELD(obj, u16 *, 0x132)) ||
                 (FLAG_TEST(M2C_FIELD(obj, s32 *, 0x118), 0x21000, 0x20000, M2C_FIELD(obj, s32 *, 0x114), 0, 0) == 0)) {
                 if (key2 <= 0x1F80) {
@@ -314,7 +314,7 @@ skipPortamento:
             }
             {
                 s32 sum = M2C_FIELD(obj, s32 *, 0x1A4) + (M2C_FIELD(obj, s32 *, 0x1A0) + bend);
-                finalPitch = (u16) (((u32) (sum >> 0x10) * fn_8011C804(obj, M2C_FIELD(obj, s32 *, 0x1A0))) >> 0xD);
+                finalPitch = (u16) (((u32) (sum >> 0x10) * inpGetDoppler(obj, M2C_FIELD(obj, s32 *, 0x1A0))) >> 0xD);
             }
             M2C_FIELD(obj, u16 *, 0x206) = finalPitch;
             fn_8011DA08(arg0, finalPitch);

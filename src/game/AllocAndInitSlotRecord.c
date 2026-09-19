@@ -63,8 +63,8 @@
  * couple of derived values (an event-stream cursor offset from arg10, and
  * a highest-set-bit index from arg15). If arg4's top bit WAS set, this
  * also allocates 2 DSP sound-channel resources via the already-landed
- * fn_8011BBFC/fn_8011BFE4 (confirmed real 3-arg/2-arg signatures,
- * dsp/fn_8011BBFC.c / dsp/fn_8011BFE4.c). Finally forwards the new record
+ * inpResetMidiCtrl/fn_8011BFE4 (confirmed real 3-arg/2-arg signatures,
+ * dsp/inpResetMidiCtrl.c / dsp/fn_8011BFE4.c). Finally forwards the new record
  * to the still-unclaimed MaybeAssignSlotRecordPriorityBucket and InsertSlotRecordFreelistNode; on InsertSlotRecordFreelistNode
  * success, links the record onto the front of the `lbl_8029C654` active
  * list (same tail as fn_801115B0) and returns its result; on failure,
@@ -260,7 +260,7 @@ s32 AllocAndInitSlotRecord(s16 arg0, u8 arg1, s32 arg2, s16 arg3, u8 arg4, s8 ar
     if (temp_r30 != 0) {
         var_r18 &= 0x7F;
         M2C_FIELD(rec, u8 *, 0x11D) = 1;
-        fn_8011BBFC((u8) idx, 0xFF, 1);
+        inpResetMidiCtrl((u8) idx, 0xFF, 1);
         fn_8011BFE4((u8) idx, 0xFF);
         M2C_FIELD(rec, u8 *, 0x20A) = (u8) idx;
         M2C_FIELD(rec, u8 *, 0x20B) = 0xFFU;

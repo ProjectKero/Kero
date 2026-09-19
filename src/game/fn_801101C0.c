@@ -95,10 +95,10 @@
  *   genuinely different (positive, no `-0x40`) offset - confirmed via
  *   its own separate disasm (0x80110D40-0x80110D54, `stwx` straight off
  *   `&lbl_8027E614`), not a 4th instance of the same bug.
- * - Case 0x1A's call to fn_8011C1CC dropped its first argument: m2c
- *   guessed `fn_8011C1CC(ctx->unk122, ctx->unk12C)` (2 args), but
- *   fn_8011C1CC's own confirmed 3-arg signature
- *   (include/game/fn_8011C1CC.h, matching case 0x19's own call shape
+ * - Case 0x1A's call to inpSetMidiLastNote dropped its first argument: m2c
+ *   guessed `inpSetMidiLastNote(ctx->unk122, ctx->unk12C)` (2 args), but
+ *   inpSetMidiLastNote's own confirmed 3-arg signature
+ *   (include/game/inpSetMidiLastNote.h, matching case 0x19's own call shape
  *   here) needs `(ctx->unk121, ctx->unk122, ctx->unk12C)` - disasm at
  *   0x8011088C shows r3 (ctx->unk121) is loaded early for the `!= 0xFF`
  *   guard and never reloaded before the `bl`, still live as the real 1st
@@ -109,14 +109,14 @@
  *   shows the 3rd value m2c invented is actually merged INTO the 2nd
  *   argument's top byte via `rlwimi`, and the register m2c thought was a
  *   3rd argument is never itself passed.
- * - Case 0x65's call to fn_8011CF9C (confirmed real 3-arg signature via
+ * - Case 0x65's call to inpSetExCtrl (confirmed real 3-arg signature via
  *   game/ActorEventFieldOpCluster_8010FAB4.c's own extern) was missing 2
- *   of its 3 arguments in m2c's guess (`fn_8011CF9C(ctx)`); disasm
+ *   of its 3 arguments in m2c's guess (`inpSetExCtrl(ctx)`); disasm
  *   (0x80111080-0x80111098) shows both dropped arguments were computed
  *   just before the branch and are still live at the `bl` (only r3=ctx
  *   is freshly set right before the call).
- * - The one-time init block's call to fn_8011BCEC (confirmed real 3-arg
- *   signature, dsp/fn_8011BCEC.h, already used correctly elsewhere in
+ * - The one-time init block's call to inpGetMidiCtrl (confirmed real 3-arg
+ *   signature, dsp/inpGetMidiCtrl.h, already used correctly elsewhere in
  *   this gap) was missing its 2nd argument (`bank` = ctx->unk121) in
  *   m2c's guess; disasm (0x80110310-0x80110324) shows r4 is loaded for
  *   the `bank != 0xFF` guard and stays live into the call untouched.
@@ -269,10 +269,10 @@ void fn_801101C0(void *ctx) {
             fn_8011CBAC(ctx, 0);
 
             {
-                u8 slot = fn_8011C208(M2C_FIELD(ctx, u8 *, 0x121), M2C_FIELD(ctx, u8 *, 0x122));
+                u8 slot = inpGetMidiLastNote(M2C_FIELD(ctx, u8 *, 0x121), M2C_FIELD(ctx, u8 *, 0x122));
                 M2C_FIELD(ctx, u8 *, 0x130) = (slot != 0xFF) ? slot : M2C_FIELD(ctx, u8 *, 0x12F);
             }
-            fn_8011C1CC(M2C_FIELD(ctx, u8 *, 0x121), M2C_FIELD(ctx, u8 *, 0x122), M2C_FIELD(ctx, u8 *, 0x12F));
+            inpSetMidiLastNote(M2C_FIELD(ctx, u8 *, 0x121), M2C_FIELD(ctx, u8 *, 0x122), M2C_FIELD(ctx, u8 *, 0x12F));
             fn_801133DC(ctx);
 
             M2C_FIELD(ctx, u8 *, 0x11E) = M2C_FIELD(ctx, u8 *, 0x20E);
@@ -283,7 +283,7 @@ void fn_801101C0(void *ctx) {
 
             if (M2C_FIELD(ctx, u8 *, 0x121) != 0xFF) {
                 M2C_FIELD(ctx, u16 *, 0x132) =
-                    fn_8011BCEC(0x41, M2C_FIELD(ctx, u8 *, 0x121), M2C_FIELD(ctx, u8 *, 0x122));
+                    inpGetMidiCtrl(0x41, M2C_FIELD(ctx, u8 *, 0x121), M2C_FIELD(ctx, u8 *, 0x122));
             } else {
                 M2C_FIELD(ctx, u16 *, 0x132) = 0;
             }
@@ -430,7 +430,7 @@ void fn_801101C0(void *ctx) {
         }
         case 0xA:
             if (M2C_FIELD(ctx, u8 *, 0x121) != 0xFF &&
-                (u8) (fn_8011C84C(ctx) >> 7U) >= (u8) ((u32) M2C_FIELD(lbl_8029C640, u32 *, 0) >> 8U)) {
+                (u8) (inpGetModulation(ctx) >> 7U) >= (u8) ((u32) M2C_FIELD(lbl_8029C640, u32 *, 0) >> 8U)) {
                 s32 result = fn_8010CB10((u16) ((u32) M2C_FIELD(lbl_8029C640, u32 *, 0) >> 0x10U));
                 if (result != 0) {
                     M2C_FIELD(ctx, u32 *, 0x34) = (u32) result;
@@ -503,7 +503,7 @@ void fn_801101C0(void *ctx) {
             M2C_FIELD(ctx, u16 *, 0x12C) = (u16) ((e0 >> 8U) & 0x7F);
             M2C_FIELD(ctx, s8 *, 0x12E) = (s8) ((u32) M2C_FIELD(lbl_8029C640, u32 *, 0) >> 0x10U);
             if (fn_80113368(ctx) != 0) {
-                fn_8011C1CC(M2C_FIELD(ctx, u8 *, 0x121), M2C_FIELD(ctx, u8 *, 0x122),
+                inpSetMidiLastNote(M2C_FIELD(ctx, u8 *, 0x121), M2C_FIELD(ctx, u8 *, 0x122),
                             (u8) M2C_FIELD(ctx, u16 *, 0x12C));
             }
             M2C_FIELD(lbl_8029C640, u32 *, 0) = 4;
@@ -520,7 +520,7 @@ void fn_801101C0(void *ctx) {
             M2C_FIELD(ctx, u16 *, 0x12C) = (u16) result;
             M2C_FIELD(ctx, s8 *, 0x12E) = (s8) ((u32) M2C_FIELD(lbl_8029C640, u32 *, 0) >> 0x10U);
             if (M2C_FIELD(ctx, u8 *, 0x121) != 0xFF) {
-                fn_8011C1CC(M2C_FIELD(ctx, u8 *, 0x121), M2C_FIELD(ctx, u8 *, 0x122),
+                inpSetMidiLastNote(M2C_FIELD(ctx, u8 *, 0x121), M2C_FIELD(ctx, u8 *, 0x122),
                             (u8) M2C_FIELD(ctx, u16 *, 0x12C));
             }
             M2C_FIELD(lbl_8029C640, u32 *, 0) = 4;
@@ -852,7 +852,7 @@ void fn_801101C0(void *ctx) {
             break;
         case 0x65:
             if ((u8) (e0 >> 8U) != 0) {
-                fn_8011CF9C(ctx, (u8) (e0 >> 0x10U), (s16) M2C_FIELD(lbl_8029C640, u32 *, 4));
+                inpSetExCtrl(ctx, (u8) (e0 >> 0x10U), (s16) M2C_FIELD(lbl_8029C640, u32 *, 4));
             } else {
                 u32 idx = (u8) (e0 >> 0x10U) & 0x1F;
                 s16 value = (s16) M2C_FIELD(lbl_8029C640, u32 *, 4);

@@ -35,7 +35,7 @@
  *    bits[16:23] scaled by 0x100 (/100) - the sign of the base value
  *    picks whether the adjustment is added or subtracted.
  * 4. Forwards (ctx+offset, event[0]'s bits[8:15], value, flags,
- *    hasCharCode) to fn_8011C020 (still unclaimed, 0x8011C020) - offset
+ *    hasCharCode) to inpAddCtrl (still unclaimed, 0x8011C020) - offset
  *    is one of 13 stride-0x24 slots at ctx+0x218..ctx+0x3EC, i.e. a
  *    13-entry array of small per-effect records this handler-cluster
  *    populates.
@@ -44,9 +44,9 @@
  *    (does not match the ctx+0x118/slot-offset order above), presumably
  *    "this effect's own result is now valid" per-handler.
  *
- * fn_8011C020's own real 5-argument signature (record, charCode, value,
+ * inpAddCtrl's own real 5-argument signature (record, charCode, value,
  * flags, hasThreshold) was confirmed directly from its own disassembly
- * (see include/game/fn_8011C020.h) - m2c's raw per-call-site guess added
+ * (see include/game/inpAddCtrl.h) - m2c's raw per-call-site guess added
  * a spurious, unused 6th argument.
  *
  * Real per-handler identity (which in-game "effect"/status each of the
@@ -92,7 +92,7 @@ void fn_8010E8BC(void *arg0, void *arg1) {
         value = base + (((s8) ((u32) M2C_FIELD(arg1, u32 *, 4) >> 0x10U) << 8) / 100);
     }
     charCode = (u8) ((u32) M2C_FIELD(arg1, u32 *, 4) >> 8U);
-    fn_8011C020((s8 *) arg0 + 0x218, (u8) (e0 >> 8U), value, flags, charCode != 0);
+    inpAddCtrl((s8 *) arg0 + 0x218, (u8) (e0 >> 8U), value, flags, charCode != 0);
     M2C_FIELD(arg0, s32 *, 0x214) = (s32) (M2C_FIELD(arg0, s32 *, 0x214) | 1);
 }
 
@@ -124,7 +124,7 @@ void fn_8010E9C0(void *arg0, void *arg1) {
         value = base + (((s8) ((u32) M2C_FIELD(arg1, u32 *, 4) >> 0x10U) << 8) / 100);
     }
     charCode = (u8) ((u32) M2C_FIELD(arg1, u32 *, 4) >> 8U);
-    fn_8011C020((s8 *) arg0 + 0x23C, (u8) (e0 >> 8U), value, flags, charCode != 0);
+    inpAddCtrl((s8 *) arg0 + 0x23C, (u8) (e0 >> 8U), value, flags, charCode != 0);
     M2C_FIELD(arg0, s32 *, 0x214) = (s32) (M2C_FIELD(arg0, s32 *, 0x214) | 2);
 }
 
@@ -156,7 +156,7 @@ void fn_8010EAC4(void *arg0, void *arg1) {
         value = base + (((s8) ((u32) M2C_FIELD(arg1, u32 *, 4) >> 0x10U) << 8) / 100);
     }
     charCode = (u8) ((u32) M2C_FIELD(arg1, u32 *, 4) >> 8U);
-    fn_8011C020((s8 *) arg0 + 0x284, (u8) (e0 >> 8U), value, flags, charCode != 0);
+    inpAddCtrl((s8 *) arg0 + 0x284, (u8) (e0 >> 8U), value, flags, charCode != 0);
     M2C_FIELD(arg0, s32 *, 0x214) = (s32) (M2C_FIELD(arg0, s32 *, 0x214) | 8);
 }
 
@@ -188,7 +188,7 @@ void fn_8010EBC8(void *arg0, void *arg1) {
         value = base + (((s8) ((u32) M2C_FIELD(arg1, u32 *, 4) >> 0x10U) << 8) / 100);
     }
     charCode = (u8) ((u32) M2C_FIELD(arg1, u32 *, 4) >> 8U);
-    fn_8011C020((s8 *) arg0 + 0x2CC, (u8) (e0 >> 8U), value, flags, charCode != 0);
+    inpAddCtrl((s8 *) arg0 + 0x2CC, (u8) (e0 >> 8U), value, flags, charCode != 0);
     M2C_FIELD(arg0, s32 *, 0x214) = (s32) (M2C_FIELD(arg0, s32 *, 0x214) | 0x20);
 }
 
@@ -220,7 +220,7 @@ void fn_8010ECCC(void *arg0, void *arg1) {
         value = base + (((s8) ((u32) M2C_FIELD(arg1, u32 *, 4) >> 0x10U) << 8) / 100);
     }
     charCode = (u8) ((u32) M2C_FIELD(arg1, u32 *, 4) >> 8U);
-    fn_8011C020((s8 *) arg0 + 0x2F0, (u8) (e0 >> 8U), value, flags, charCode != 0);
+    inpAddCtrl((s8 *) arg0 + 0x2F0, (u8) (e0 >> 8U), value, flags, charCode != 0);
     M2C_FIELD(arg0, s32 *, 0x214) = (s32) (M2C_FIELD(arg0, s32 *, 0x214) | 0x40);
 }
 
@@ -252,7 +252,7 @@ void fn_8010EDD0(void *arg0, void *arg1) {
         value = base + (((s8) ((u32) M2C_FIELD(arg1, u32 *, 4) >> 0x10U) << 8) / 100);
     }
     charCode = (u8) ((u32) M2C_FIELD(arg1, u32 *, 4) >> 8U);
-    fn_8011C020((s8 *) arg0 + 0x314, (u8) (e0 >> 8U), value, flags, charCode != 0);
+    inpAddCtrl((s8 *) arg0 + 0x314, (u8) (e0 >> 8U), value, flags, charCode != 0);
     M2C_FIELD(arg0, s32 *, 0x214) = (s32) (M2C_FIELD(arg0, s32 *, 0x214) | 0x80);
 }
 
@@ -284,7 +284,7 @@ void fn_8010EED4(void *arg0, void *arg1) {
         value = base + (((s8) ((u32) M2C_FIELD(arg1, u32 *, 4) >> 0x10U) << 8) / 100);
     }
     charCode = (u8) ((u32) M2C_FIELD(arg1, u32 *, 4) >> 8U);
-    fn_8011C020((s8 *) arg0 + 0x35C, (u8) (e0 >> 8U), value, flags, charCode != 0);
+    inpAddCtrl((s8 *) arg0 + 0x35C, (u8) (e0 >> 8U), value, flags, charCode != 0);
     M2C_FIELD(arg0, s32 *, 0x214) = (s32) (M2C_FIELD(arg0, s32 *, 0x214) | 0x200);
 }
 
@@ -316,7 +316,7 @@ void fn_8010EFD8(void *arg0, void *arg1) {
         value = base + (((s8) ((u32) M2C_FIELD(arg1, u32 *, 4) >> 0x10U) << 8) / 100);
     }
     charCode = (u8) ((u32) M2C_FIELD(arg1, u32 *, 4) >> 8U);
-    fn_8011C020((s8 *) arg0 + 0x338, (u8) (e0 >> 8U), value, flags, charCode != 0);
+    inpAddCtrl((s8 *) arg0 + 0x338, (u8) (e0 >> 8U), value, flags, charCode != 0);
     M2C_FIELD(arg0, s32 *, 0x214) = (s32) (M2C_FIELD(arg0, s32 *, 0x214) | 0x100);
 }
 
@@ -348,7 +348,7 @@ void fn_8010F0DC(void *arg0, void *arg1) {
         value = base + (((s8) ((u32) M2C_FIELD(arg1, u32 *, 4) >> 0x10U) << 8) / 100);
     }
     charCode = (u8) ((u32) M2C_FIELD(arg1, u32 *, 4) >> 8U);
-    fn_8011C020((s8 *) arg0 + 0x380, (u8) (e0 >> 8U), value, flags, charCode != 0);
+    inpAddCtrl((s8 *) arg0 + 0x380, (u8) (e0 >> 8U), value, flags, charCode != 0);
     M2C_FIELD(arg0, s32 *, 0x214) = (s32) (M2C_FIELD(arg0, s32 *, 0x214) | 0x400);
 }
 
@@ -380,7 +380,7 @@ void fn_8010F1E0(void *arg0, void *arg1) {
         value = base + (((s8) ((u32) M2C_FIELD(arg1, u32 *, 4) >> 0x10U) << 8) / 100);
     }
     charCode = (u8) ((u32) M2C_FIELD(arg1, u32 *, 4) >> 8U);
-    fn_8011C020((s8 *) arg0 + 0x3A4, (u8) (e0 >> 8U), value, flags, charCode != 0);
+    inpAddCtrl((s8 *) arg0 + 0x3A4, (u8) (e0 >> 8U), value, flags, charCode != 0);
     M2C_FIELD(arg0, s32 *, 0x214) = (s32) (M2C_FIELD(arg0, s32 *, 0x214) | 0x800);
 }
 
@@ -412,7 +412,7 @@ void fn_8010F2E4(void *arg0, void *arg1) {
         value = base + (((s8) ((u32) M2C_FIELD(arg1, u32 *, 4) >> 0x10U) << 8) / 100);
     }
     charCode = (u8) ((u32) M2C_FIELD(arg1, u32 *, 4) >> 8U);
-    fn_8011C020((s8 *) arg0 + 0x260, (u8) (e0 >> 8U), value, flags, charCode != 0);
+    inpAddCtrl((s8 *) arg0 + 0x260, (u8) (e0 >> 8U), value, flags, charCode != 0);
     M2C_FIELD(arg0, s32 *, 0x214) = (s32) (M2C_FIELD(arg0, s32 *, 0x214) | 4);
 }
 
@@ -444,7 +444,7 @@ void fn_8010F3E8(void *arg0, void *arg1) {
         value = base + (((s8) ((u32) M2C_FIELD(arg1, u32 *, 4) >> 0x10U) << 8) / 100);
     }
     charCode = (u8) ((u32) M2C_FIELD(arg1, u32 *, 4) >> 8U);
-    fn_8011C020((s8 *) arg0 + 0x2A8, (u8) (e0 >> 8U), value, flags, charCode != 0);
+    inpAddCtrl((s8 *) arg0 + 0x2A8, (u8) (e0 >> 8U), value, flags, charCode != 0);
     M2C_FIELD(arg0, s32 *, 0x214) = (s32) (M2C_FIELD(arg0, s32 *, 0x214) | 0x10);
 }
 
@@ -476,6 +476,6 @@ void fn_8010F4EC(void *arg0, void *arg1) {
         value = base + (((s8) ((u32) M2C_FIELD(arg1, u32 *, 4) >> 0x10U) << 8) / 100);
     }
     charCode = (u8) ((u32) M2C_FIELD(arg1, u32 *, 4) >> 8U);
-    fn_8011C020((s8 *) arg0 + 0x3C8, (u8) (e0 >> 8U), value, flags, charCode != 0);
+    inpAddCtrl((s8 *) arg0 + 0x3C8, (u8) (e0 >> 8U), value, flags, charCode != 0);
     M2C_FIELD(arg0, s32 *, 0x214) = (s32) (M2C_FIELD(arg0, s32 *, 0x214) | 0x1000);
 }

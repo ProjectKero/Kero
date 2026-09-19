@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-u16 fn_8011C804(void *arg0, s32 arg1);
+u16 inpGetDoppler(void *arg0, s32 arg1);
 
 #endif

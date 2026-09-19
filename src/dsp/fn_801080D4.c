@@ -20,14 +20,14 @@ extern s64 lbl_8029C5E8; /* same real 64-bit OSTime global documented in dsp/fn_
 /* Not-yet-decompiled sibling callees in this same audio-engine subsystem -
  * signatures confirmed via ground-truth disasm of each call site (argument
  * registers/return-value truncation width), not just m2c's own guesses. */
-extern u16 fn_8011C6E4(void *obj);
-extern u16 fn_8011C72C(void *obj, s32 mask, s32 flags);
-extern s32 fn_8011C774(void *obj);
-extern u16 fn_8011C8DC(void *obj, f32 a, f32 b, f32 c);
-extern u16 fn_8011C924(void *obj, f32 a, f32 b);
-extern u16 fn_8011C96C(void *obj, f32 a);
-extern u16 fn_8011C9B4(void *obj, f32 a, f32 b, f32 c);
-extern s16 fn_8011C9FC(void *obj);
+extern u16 inpGetVolume(void *obj);
+extern u16 inpGetPanning(void *obj, s32 mask, s32 flags);
+extern s32 inpGetSurPanning(void *obj);
+extern u16 inpGetPreAuxA(void *obj, f32 a, f32 b, f32 c);
+extern u16 inpGetReverb(void *obj, f32 a, f32 b);
+extern u16 inpGetPreAuxB(void *obj, f32 a);
+extern u16 inpGetPostAuxB(void *obj, f32 a, f32 b, f32 c);
+extern s16 inpGetTremolo(void *obj);
 extern void fn_8011DB34(s32 slot, u8 a, s32 b, u32 c, f32 d, f32 e, f32 f, f32 g);
 
 /* The real 0x20-slot, 0x30-byte-stride voice-fade table - same object
@@ -95,18 +95,18 @@ extern f32 lbl_8029FB78;
  *    (dsp/MaybeAllocateSoundObject.c's own real per-index fade table, 0xFF
  *    = no override here) - caches the result at +0x15C and flags a change.
  *  - if a tremolo-depth pair (+0x16C/+0x16E) is nonzero, calls
- *    fn_8011C84C/fn_8011C9FC for an LFO depth/phase, decays a tremolo
+ *    inpGetModulation/inpGetTremolo for an LFO depth/phase, decays a tremolo
  *    envelope at +0x168 toward a computed target, and folds it into the
  *    running volume scale.
  *  - unless `lbl_8029C5D4` bit 0 is set (an "override" mode that forces a
  *    fixed reverb-send +0x160=0x400000 / chorus-send +0x164=0), computes
- *    a reverb send level (+0x160, via fn_8011C72C + the +0x170
+ *    a reverb send level (+0x160, via inpGetPanning + the +0x170
  *    envelope-follower value fn_80107990 maintains) and, if bit 1 is also
- *    set, a chorus send level (+0x164, via fn_8011C774) - both clamped to
+ *    set, a chorus send level (+0x164, via inpGetSurPanning) - both clamped to
  *    [0, 0x7F0000].
  *  - if anything above changed (or dirty-flags +0x214 bits 0xF01 are
  *    already set), computes a final linear volume/pan/send mix through a
- *    chain of fn_8011C6E4/fn_8011C924/fn_8011C8DC/fn_8011C9B4/fn_8011C96C
+ *    chain of inpGetVolume/inpGetReverb/inpGetPreAuxA/inpGetPostAuxB/inpGetPreAuxB
  *    calls (each returning a curve-shaped u16 scale applied to the
  *    running float), writes the result to +0x400 and forwards the full
  *    mix to fn_8011DB34(arg0, +0x192, +0x160, +0x164, ...).
@@ -191,9 +191,9 @@ void fn_801080D4(s32 arg0) {
 
         tremoloScale = lbl_8029FB5C * (f32) M2C_FIELD(obj, s32 *, 0x154);
         if ((M2C_FIELD(obj, u16 *, 0x16C) | M2C_FIELD(obj, u16 *, 0x16E)) != 0) {
-            u16 depth = fn_8011C84C(obj);
+            u16 depth = inpGetModulation(obj);
             f32 tremEnv = M2C_FIELD(obj, f32 *, 0x168);
-            f32 phaseScale = lbl_8029FB60 * (f32) (0x2000 - ((0x2000 - ((s32) fn_8011C9FC(obj) - 0x2000)) >> 1));
+            f32 phaseScale = lbl_8029FB60 * (f32) (0x2000 - ((0x2000 - ((s32) inpGetTremolo(obj) - 0x2000)) >> 1));
             f32 target = lbl_8029FB64 * ((f32) M2C_FIELD(obj, u16 *, 0x16C) *
                 (lbl_8029FB68 - (lbl_8029FB6C * ((f32) depth * (f32) (0x1000 - M2C_FIELD(obj, u16 *, 0x16E))))));
 
@@ -224,11 +224,11 @@ void fn_801080D4(s32 arg0) {
                 M2C_FIELD(obj, s32 *, 0x114) = oldFlags1 & ~0x2000;
 
                 send = M2C_FIELD(obj, s32 *, 0x170) +
-                    (((s32) fn_8011C72C(obj, -0x2001, oldFlags1) - 0x2000) << 9);
+                    (((s32) inpGetPanning(obj, -0x2001, oldFlags1) - 0x2000) << 9);
                 M2C_FIELD(obj, s32 *, 0x160) = (send < 0) ? 0 : (send > 0x7F0000 ? 0x7F0000 : send);
 
                 if (lbl_8029C5D4 & 2) {
-                    u32 chorus = M2C_FIELD(obj, u32 *, 0x174) + ((fn_8011C774(obj) << 9) & 0x01FFFE00);
+                    u32 chorus = M2C_FIELD(obj, u32 *, 0x174) + ((inpGetSurPanning(obj) << 9) & 0x01FFFE00);
                     M2C_FIELD(obj, u32 *, 0x164) = chorus;
                     if (chorus > 0x7F0000U) {
                         M2C_FIELD(obj, u32 *, 0x164) = 0x7F0000U;
@@ -249,20 +249,20 @@ void fn_801080D4(s32 arg0) {
         }
 
         if ((changed != 0) || (M2C_FIELD(obj, s32 *, 0x214) & 0xF01)) {
-            f32 baseVol = (f32) fn_8011C6E4(obj);
+            f32 baseVol = (f32) inpGetVolume(obj);
             f32 mix1 = tremoloScale * curveScale * baseVol;
             f32 out1 = lbl_8029FB74 * mix1;
-            f32 mix2 = out1 * (f32) fn_8011C924(obj, mix1, baseVol);
+            f32 mix2 = out1 * (f32) inpGetReverb(obj, mix1, baseVol);
             f32 out2 = lbl_8029FB74 * mix2;
             f32 mix3 = (f32) M2C_FIELD(obj, u8 *, 0x190) * out2;
             f32 pan1 = lbl_8029FB58 * mix3;
-            f32 mix4 = tremoloScale * (f32) fn_8011C8DC(obj, mix3, out2, mix2);
+            f32 mix4 = tremoloScale * (f32) inpGetPreAuxA(obj, mix3, out2, mix2);
             f32 out4 = lbl_8029FB74 * mix4;
             f32 sum4 = out4 + pan1;
             f32 pan2 = (lbl_8029FB58 * (f32) M2C_FIELD(obj, u8 *, 0x191)) + sum4;
-            f32 mix5 = out1 * (f32) fn_8011C9B4(obj, sum4, out4, mix4);
+            f32 mix5 = out1 * (f32) inpGetPostAuxB(obj, sum4, out4, mix4);
             f32 out5 = lbl_8029FB74 * mix5;
-            f32 mix6 = tremoloScale * (f32) fn_8011C96C(obj, mix5);
+            f32 mix6 = tremoloScale * (f32) inpGetPreAuxB(obj, mix5);
 
             M2C_FIELD(obj, s16 *, 0x400) = (s16) (lbl_8029FB78 * out1);
             fn_8011DB34(arg0, M2C_FIELD(obj, u8 *, 0x192), M2C_FIELD(obj, s32 *, 0x160),

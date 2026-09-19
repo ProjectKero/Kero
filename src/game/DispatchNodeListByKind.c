@@ -40,7 +40,7 @@
  * compiler-internal anonymous `@N` symbol rather than reusing retail's
  * real jumptable_8024FCB8 - there's no way to force that from C source
  * (same accepted, not-further-closable gap class as
- * game/RemapExtendedCharCode.c/MSL/printf_2.c). All logic/operands/
+ * game/inpTranslateExCtrl.c/MSL/printf_2.c). All logic/operands/
  * callees are otherwise confirmed correct via disasm cross-check.
  */
 void DispatchNodeListByKind(void *a, void *b) {

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8011BBFC(u8 arg0, u8 arg1, s32 arg2);
+void inpResetMidiCtrl(u8 arg0, u8 arg1, s32 arg2);
 
 #endif

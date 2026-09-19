@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-u16 fn_8011BCEC(s32 arg0, u8 arg1, u8 arg2);
+u16 inpGetMidiCtrl(s32 arg0, u8 arg1, u8 arg2);
 
 #endif

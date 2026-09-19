@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8011C1CC(u8 a, u8 b, u8 c);
+void inpSetMidiLastNote(u8 a, u8 b, u8 c);
 
 #endif

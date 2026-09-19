@@ -15,7 +15,7 @@
  * 8-15, signed) is added to it, and the result is clamped to [0, 0x7F]
  * and stored back at ctx+0x12C. Byte 1 (bits 16-23) is stored at
  * ctx+0x12E. If fn_80113368(ctx) is non-zero, forwards ctx+0x121/+0x122
- * and the clamped value to fn_8011C1CC. Finally overwrites the event
+ * and the clamped value to inpSetMidiLastNote. Finally overwrites the event
  * word with 4 and tail-calls fn_8010CFB8(ctx, event), returning its
  * result directly.
  *
@@ -49,7 +49,7 @@ u32 AdjustClampedFieldFromEvent(void *ctx, u32 *event) {
     *(s8 *) ((u8 *) ctx + 0x12E) = (s8) (*event >> 0x10);
 
     if (fn_80113368(ctx) != 0) {
-        fn_8011C1CC(*(u8 *) ((u8 *) ctx + 0x121), *(u8 *) ((u8 *) ctx + 0x122),
+        inpSetMidiLastNote(*(u8 *) ((u8 *) ctx + 0x121), *(u8 *) ((u8 *) ctx + 0x122),
                     (u8) *(u16 *) ((u8 *) ctx + 0x12C));
     }
 

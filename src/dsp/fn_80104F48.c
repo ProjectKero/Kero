@@ -54,7 +54,7 @@ extern u8 lbl_8027E604[0x100];
  *    as case 4); 1 = forward via fn_8011B4D0(0x82, ...); 0x68/0x69/0x6A/
  *    0x79/0x7B = a handful of named engine commands (flush pending
  *    MaybeDispatchSoundObjectEvent, set/offset a per-note pan/volume
- *    table entry, silence a note via fn_8011BBFC, or drain both
+ *    table entry, silence a note via inpResetMidiCtrl, or drain both
  *    unkE64/unkE68 free-lists onto unkE6C - same drain idiom as
  *    dsp/fn_80105FEC.c); anything else forwards via fn_8011B4D0 with the
  *    raw sub-event id (temp_r3_3) as its own event-type argument. If the
@@ -71,7 +71,7 @@ extern u8 lbl_8027E604[0x100];
  *    the -1 "no voice available" sentinel.
  *  - case 1/case 2: advance a VLQ-decoded pitch/volume ramp accumulator
  *    (unk20/unk22 or unk14/unk16) and forward the new value via
- *    fn_8011BAD8.
+ *    inpSetMidiCtrl14.
  *  - case 3: sets bit 0 of *arg2 (an out-parameter) and returns 0
  *    immediately (no fn_80104D30 fallthrough).
  *  - every other case (and the fallthrough after cases 0/1/2/4) calls
@@ -279,7 +279,7 @@ s32 fn_80104F48(void *arg0, u16 arg1, s32 *arg2) {
                         M2C_FIELD(&lbl_8027D870, u16 *, (lbl_8029C590 << 5) + ((slot * 2) & 0x1FE)) = (statusByte & 0x7F) + 0x80;
                         break;
                     case 0x79:
-                        fn_8011BBFC(slot, (u8) lbl_8029C590, 0);
+                        inpResetMidiCtrl(slot, (u8) lbl_8029C590, 0);
                         break;
                     case 0x7B: {
                         s32 i, base;
@@ -449,7 +449,7 @@ s32 fn_80104F48(void *arg0, u16 arg1, s32 *arg2) {
             M2C_FIELD(rec, s32 *, 0x18) = 0x7FFFFFFF;
         }
         dur = M2C_FIELD(rec, u16 *, 0x14);
-        fn_8011BAD8(0x80, M2C_FIELD(rec, u8 *, 0x28), (u8) lbl_8029C590, dur);
+        inpSetMidiCtrl14(0x80, M2C_FIELD(rec, u8 *, 0x28), (u8) lbl_8029C590, dur);
         return fn_80104D30(M2C_FIELD(arg0, u8 *, 0x15));
     }
 
@@ -495,7 +495,7 @@ s32 fn_80104F48(void *arg0, u16 arg1, s32 *arg2) {
             M2C_FIELD(rec, s32 *, 0x24) = 0x7FFFFFFF;
         }
         dur = M2C_FIELD(rec, u16 *, 0x20);
-        fn_8011BAD8(1, M2C_FIELD(rec, u8 *, 0x28), (u8) lbl_8029C590, dur);
+        inpSetMidiCtrl14(1, M2C_FIELD(rec, u8 *, 0x28), (u8) lbl_8029C590, dur);
         return fn_80104D30(M2C_FIELD(arg0, u8 *, 0x15));
     }
 

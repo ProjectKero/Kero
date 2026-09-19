@@ -18,7 +18,7 @@
  * `ctx+idx*4+0xAC`) inline array plus a fallback into the shared 16-entry
  * `lbl_8027E614` array (idx-0x10, i.e. slots 16-31 share one global
  * table instead of a per-ctx one) for idx>=0x10, gated by an explicit
- * "use fn_8011CEA0/fn_8011CF9C dispatcher instead" flag byte exactly
+ * "use inpGetExCtrl/inpSetExCtrl dispatcher instead" flag byte exactly
  * like fn_8010FA4C.c's own `useCallback`.
  *
  * - fn_8010FAB4: reads 2 such indexed fields (a "lhs" from event[1]'s low
@@ -26,7 +26,7 @@
  *   applies event[2]'s low byte as an add/sub/mul/div opcode (div-by-zero
  *   guarded to 0), clamps the s16 result, then writes it back through a
  *   THIRD indexed-field selector (event[0]'s bytes) - either via the
- *   fn_8011CF9C dispatcher or directly.
+ *   inpSetExCtrl dispatcher or directly.
  * - fn_8010FCD4: reads 2 indexed fields the same way, compares them
  *   (event[2]==0: equal, ==1: less-than; optionally inverted by event[1]
  *   byte1's own flag), and if true adds a fixed amount derived directly
@@ -52,13 +52,13 @@
  *
  * Several real m2c call-argument bugs fixed (same class documented
  * throughout this gap):
- * - fn_8011CEA0 takes (ctx, index) per its own confirmed header
- *   (include/game/fn_8011CEA0.h, established in game/fn_8010FA4C.c) -
+ * - inpGetExCtrl takes (ctx, index) per its own confirmed header
+ *   (include/game/inpGetExCtrl.h, established in game/fn_8010FA4C.c) -
  *   m2c's guesses here dropped the ctx argument at every call site
  *   (r3 is never reassigned between ctx being loaded and the `bl`).
- * - fn_8011CF9C (still unclaimed) is confirmed via direct disasm to take
+ * - inpSetExCtrl (still unclaimed) is confirmed via direct disasm to take
  *   3 arguments (ctx, index, value) - a real (ctx,index)->GET/
- *   (ctx,index,value)->SET pair with fn_8011CEA0 - m2c's guess dropped
+ *   (ctx,index,value)->SET pair with inpGetExCtrl - m2c's guess dropped
  *   the middle `index` argument (r4 holds it live from an earlier
  *   extraction, never reassigned before this specific `bl`).
  * - fn_801115B0 takes ONE argument (ctx) per its own confirmed signature
@@ -83,7 +83,7 @@ extern void (*lbl_8029C5DC)(s32, s32);
 
 static s32 GetIndexedField(void *ctx, u32 idx, u8 useCallback) {
     if (useCallback) {
-        return (s16) fn_8011CEA0(ctx, idx);
+        return (s16) inpGetExCtrl(ctx, idx);
     }
     if ((idx & 0x1F) < 0x10) {
         return (s16) M2C_FIELD((u8 *) ctx + ((idx & 0x1F) << 2), s32 *, 0xAC);
@@ -93,7 +93,7 @@ static s32 GetIndexedField(void *ctx, u32 idx, u8 useCallback) {
 
 static void SetIndexedField(void *ctx, u32 idx, s16 value, u8 useCallback) {
     if (useCallback) {
-        fn_8011CF9C(ctx, idx, value);
+        inpSetExCtrl(ctx, idx, value);
         return;
     }
     if ((idx & 0x1F) < 0x10) {

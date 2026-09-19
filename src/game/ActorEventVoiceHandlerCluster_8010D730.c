@@ -19,7 +19,7 @@
  * (13 near-identical percent-adjust handlers), these 12 are heterogeneous:
  * mostly voice/pitch/pan setup helpers that forward into the sound-object
  * table (via fn_8010CCE4, ctx+0x121/0x122 "bank"/"note" ids and
- * fn_8011BCEC's rate-table lookup) and the pitch-ramp fields at
+ * inpGetMidiCtrl's rate-table lookup) and the pitch-ramp fields at
  * ctx+0x154-0x1FC also touched by dsp/PitchRampState.c's RampState.
  *
  * Real per-handler identity (which in-game "effect" each corresponds to)
@@ -36,8 +36,8 @@
  *   values at that call site, confirmed via disasm: r3 is set to ctx via
  *   `mr r3, r28` well before the `bl` and nothing touches r4-r7 in
  *   between that would matter to the callee).
- * - fn_8011BCEC takes exactly 3 arguments (s32, u8, u8) per its own
- *   confirmed header (include/dsp/fn_8011BCEC.h) - one of fn_8010DEA0's
+ * - inpGetMidiCtrl takes exactly 3 arguments (s32, u8, u8) per its own
+ *   confirmed header (include/dsp/inpGetMidiCtrl.h) - one of fn_8010DEA0's
  *   3 call sites had a spurious 4th argument (a leftover result register
  *   from the PRECEDING call, confirmed dead via disasm).
  * - fn_8011D788 takes exactly 3 arguments (u8, s16 *, s32) - m2c guessed
@@ -71,8 +71,8 @@
 extern u8 lbl_8025AF40[0x1C];
 
 /* 0x204-byte f32 tables indexed by a byte offset derived from
- * fn_8011BCEC's rate-lookup result (>>5, masked to a multiple of 4) -
- * same table family as dsp/fn_8011BCEC.h's own "rate/pitch" domain. */
+ * inpGetMidiCtrl's rate-lookup result (>>5, masked to a multiple of 4) -
+ * same table family as dsp/inpGetMidiCtrl.h's own "rate/pitch" domain. */
 extern u8 lbl_8025AF5C[0x204];
 extern u8 lbl_8025BD0C[0x204];
 
@@ -360,12 +360,12 @@ void fn_8010DEA0(void *arg0, void *arg1) {
     u8 bank = M2C_FIELD(arg0, u8 *, 0x121);
     u8 note = M2C_FIELD(arg0, u8 *, 0x122);
 
-    rateIdx = (fn_8011BCEC((u32) M2C_FIELD(arg1, u32 *, 0) >> 0x18U, bank, note) >> 5U) & 0x7FC;
+    rateIdx = (inpGetMidiCtrl((u32) M2C_FIELD(arg1, u32 *, 0) >> 0x18U, bank, note) >> 5U) & 0x7FC;
     scale = M2C_FIELD(lbl_8025BD0C, f32 *, rateIdx);
-    sp8 = M2C_FIELD(lbl_8025AF5C, u32 *, (fn_8011BCEC((u8) ((u32) M2C_FIELD(arg1, u32 *, 0) >> 8U), bank, note) >> 5U) & 0x7FC);
-    spC = M2C_FIELD(lbl_8025AF5C, u32 *, (fn_8011BCEC((u8) ((u32) M2C_FIELD(arg1, u32 *, 0) >> 0x10U), bank, note) >> 5U) & 0x7FC);
+    sp8 = M2C_FIELD(lbl_8025AF5C, u32 *, (inpGetMidiCtrl((u8) ((u32) M2C_FIELD(arg1, u32 *, 0) >> 8U), bank, note) >> 5U) & 0x7FC);
+    spC = M2C_FIELD(lbl_8025AF5C, u32 *, (inpGetMidiCtrl((u8) ((u32) M2C_FIELD(arg1, u32 *, 0) >> 0x10U), bank, note) >> 5U) & 0x7FC);
     sp10 = (s16) (0xC1 - dspScale2IndexTab[(u32) (lbl_8029FBD0 * scale)]);
-    sp12 = (s16) M2C_FIELD(lbl_8025AF5C, u16 *, (fn_8011BCEC((u8) M2C_FIELD(arg1, s32 *, 4), bank, note) >> 5U) & 0x7FC);
+    sp12 = (s16) M2C_FIELD(lbl_8025AF5C, u16 *, (inpGetMidiCtrl((u8) M2C_FIELD(arg1, s32 *, 4), bank, note) >> 5U) & 0x7FC);
 
     fn_8011D788((u8) M2C_FIELD(arg0, s32 *, 0xF4), (s16 *) &sp8, 2);
     M2C_FIELD(arg0, s32 *, 0x118) = M2C_FIELD(arg0, s32 *, 0x118) | 0x100;
@@ -663,7 +663,7 @@ void fn_8010E720(void *arg0, void *arg1) {
         M2C_FIELD(arg0, u16 *, 0x12C) = (u16) (((u32) e0new >> 8U) & 0x7F);
         M2C_FIELD(arg0, s8 *, 0x12E) = (s8) (e0new >> 0x10U);
         if (fn_80113368(arg0) != 0U) {
-            fn_8011C1CC(M2C_FIELD(arg0, u8 *, 0x121), M2C_FIELD(arg0, u8 *, 0x122), (u8) M2C_FIELD(arg0, u16 *, 0x12C));
+            inpSetMidiLastNote(M2C_FIELD(arg0, u8 *, 0x121), M2C_FIELD(arg0, u8 *, 0x122), (u8) M2C_FIELD(arg0, u16 *, 0x12C));
         }
     }
     M2C_FIELD(arg1, u32 *, 0) = 4U;

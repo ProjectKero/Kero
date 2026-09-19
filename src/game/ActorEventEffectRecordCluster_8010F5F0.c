@@ -27,7 +27,7 @@
  *    8010E8BC.c), capturing event[1]'s low byte as `flags` if already set.
  * 3. Computes a signed percent-scaled value from event[0] (same /100
  *    formula as the sibling clusters in this gap).
- * 4. Forwards to fn_8011C020, but into a DIFFERENT per-effect record
+ * 4. Forwards to inpAddCtrl, but into a DIFFERENT per-effect record
  *    array than the earlier clusters: `lbl_8027EAD4`/`lbl_8027E654` (2
  *    distinct 0x484/0x480-byte .bss tables, one per handler) indexed by
  *    ctx+0x11F (a per-actor "slot"/"player" id, stride 0x90) PLUS
@@ -35,7 +35,7 @@
  *    [slot][kind] 2D array, unlike the earlier clusters' single
  *    ctx-relative fixed offset.
  * 5. If the table-1 lookup result has its sign bit set, forwards
- *    ctx+0x121/+0x122 and that same result to OrBitsIntoNoteBankTable (still
+ *    ctx+0x121/+0x122 and that same result to inpSetGlobalMIDIDirtyFlag (still
  *    unclaimed) and returns early; otherwise ORs the result into
  *    ctx+0x214 (the same "this effect's result is now valid" bitfield
  *    PercentEffectHandlerCluster_8010E8BC.c's own handlers use).
@@ -46,7 +46,7 @@
  * "kind" byte (0-2, else no-op): kind 0 clears a "played" bit
  * (ctx+0x118 & ~0x400) after an optional fn_8011B4D0(0x41, bank, note, 0)
  * call; kind 1 unconditionally does fn_8011B4D0(0x41, bank, note, 0x7F)
- * then falls into a shared tail; kind 2 checks fn_8011BCEC's rate-table
+ * then falls into a shared tail; kind 2 checks inpGetMidiCtrl's rate-table
  * result against a threshold (0x1F80) before falling into the same
  * shared tail. The shared tail conditionally calls fn_80106C00(ctx) (if
  * ctx+0x118's bit 0x400 and ctx+0x114's bit 0 aren't already both set)
@@ -54,7 +54,7 @@
  *
  * Real m2c call-argument bugs fixed (same class throughout this gap):
  * both of fn_8010F8E8's kind-0/kind-1 calls to fn_8011B4D0, and its
- * kind-2 call to fn_8011BCEC, only had m2c's guessed 2-3 arguments -
+ * kind-2 call to inpGetMidiCtrl, only had m2c's guessed 2-3 arguments -
  * disasm confirms a real extra argument (bank, ctx+0x121, loaded into r4
  * by the immediately preceding `bank != 0xFF` guard check) is passed
  * through to EVERY one of these 3 calls via that same still-live r4, not
@@ -105,11 +105,11 @@ void fn_8010F5F0(void *arg0, void *arg1) {
         value += ((s8) ((u32) e1 >> 0x10U) << 8) / 100;
     }
 
-    fn_8011C020(lbl_8027EAD4 + (M2C_FIELD(arg0, u8 *, 0x11F) * 0x90) + ((e1 >> 0x18U) * 0x24),
+    inpAddCtrl(lbl_8027EAD4 + (M2C_FIELD(arg0, u8 *, 0x11F) * 0x90) + ((e1 >> 0x18U) * 0x24),
                 (u8) (e0 >> 8U), value, flags, (u8) ((u32) e1 >> 8U) != 0);
 
     if (result & 0x80000000) {
-        OrBitsIntoNoteBankTable(M2C_FIELD(arg0, u8 *, 0x121), M2C_FIELD(arg0, u8 *, 0x122), result);
+        inpSetGlobalMIDIDirtyFlag(M2C_FIELD(arg0, u8 *, 0x121), M2C_FIELD(arg0, u8 *, 0x122), result);
         return;
     }
     M2C_FIELD(arg0, s32 *, 0x214) = M2C_FIELD(arg0, s32 *, 0x214) | result;
@@ -142,11 +142,11 @@ void fn_8010F76C(void *arg0, void *arg1) {
         value += ((s8) ((u32) e1 >> 0x10U) << 8) / 100;
     }
 
-    fn_8011C020(lbl_8027E654 + (M2C_FIELD(arg0, u8 *, 0x11F) * 0x90) + ((e1 >> 0x18U) * 0x24),
+    inpAddCtrl(lbl_8027E654 + (M2C_FIELD(arg0, u8 *, 0x11F) * 0x90) + ((e1 >> 0x18U) * 0x24),
                 (u8) (e0 >> 8U), value, flags, (u8) ((u32) e1 >> 8U) != 0);
 
     if (result & 0x80000000) {
-        OrBitsIntoNoteBankTable(M2C_FIELD(arg0, u8 *, 0x121), M2C_FIELD(arg0, u8 *, 0x122), result);
+        inpSetGlobalMIDIDirtyFlag(M2C_FIELD(arg0, u8 *, 0x121), M2C_FIELD(arg0, u8 *, 0x122), result);
         return;
     }
     M2C_FIELD(arg0, s32 *, 0x214) = M2C_FIELD(arg0, s32 *, 0x214) | result;
@@ -184,7 +184,7 @@ void fn_8010F8E8(void *arg0, void *arg1) {
             fn_8011B4D0(0x41, bank, note, 0x7F);
         }
     } else if (kind == 2) {
-        if (bank == 0xFF || fn_8011BCEC(0x41, bank, note) <= 0x1F80U) {
+        if (bank == 0xFF || inpGetMidiCtrl(0x41, bank, note) <= 0x1F80U) {
             return;
         }
     } else {

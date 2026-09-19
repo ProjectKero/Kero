@@ -6,17 +6,17 @@
 #include "m2c_macros.h"
 
 void fn_801091C4(s32 arg0, s32 arg1) {
-    M2C_UNK fn_8011C0B8(M2C_UNK, s32, s32);             /* static */
+    M2C_UNK inpFXCopyCtrl(M2C_UNK, s32, s32);             /* static */
 
-    fn_8011C0B8(7, arg0, arg1);
+    inpFXCopyCtrl(7, arg0, arg1);
 
-    fn_8011C0B8(0xA, arg0, arg1);
+    inpFXCopyCtrl(0xA, arg0, arg1);
 
-    fn_8011C0B8(0x5B, arg0, arg1);
+    inpFXCopyCtrl(0x5B, arg0, arg1);
 
-    fn_8011C0B8(0x80, arg0, arg1);
+    inpFXCopyCtrl(0x80, arg0, arg1);
 
-    fn_8011C0B8(0x84, arg0, arg1);
+    inpFXCopyCtrl(0x84, arg0, arg1);
 
 }
 

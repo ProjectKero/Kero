@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void OrBitsIntoNoteBankTable(u8 bank, u8 note, s32 result);
+void inpSetGlobalMIDIDirtyFlag(u8 bank, u8 note, s32 result);
 
 #endif

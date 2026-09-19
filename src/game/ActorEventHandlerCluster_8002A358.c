@@ -179,7 +179,7 @@ void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
  * known, accepted residual classes: the switch's own jump table compiles
  * as an anonymous local symbol (`@43`) instead of reusing the real named
  * `jumptable_80167D18` - same class already documented in
- * game/RemapExtendedCharCode.c/GameBoot.c, not source-fixable (MWCC
+ * game/inpTranslateExCtrl.c/GameBoot.c, not source-fixable (MWCC
  * always synthesizes its own switch table); and a wholesale
  * register-color swap through the entire shared tail (same instruction
  * shape/order throughout, only physical register numbers differ) rooted

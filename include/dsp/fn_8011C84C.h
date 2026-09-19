@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-u16 fn_8011C84C(void *arg0);
+u16 inpGetModulation(void *arg0);
 
 #endif

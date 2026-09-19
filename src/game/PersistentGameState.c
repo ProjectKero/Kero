@@ -46,12 +46,12 @@ u8 lbl_80294FF8[0x408]; /* real 0x10-byte-stride table (64 entries = 0x400 of th
 u8 lbl_80294D74[0x284];
 u8 lbl_80294AF0[0x284];
 u8 lbl_80294AB0[0x40];
-u8 lbl_80294A30[8][0x10]; /* real 8-channel x 0x10-byte-stride table, same shape as lbl_802927F0 but a separate, unrelated table - see game/fn_8011C1CC.c's own top comment */
+u8 lbl_80294A30[8][0x10]; /* real 8-channel x 0x10-byte-stride table, same shape as lbl_802927F0 but a separate, unrelated table - see game/inpSetMidiLastNote.c's own top comment */
 u8 lbl_802949F0[0x40];
 u8 lbl_80292870[0x2180];
 u8 lbl_802927F0[8][0x10]; /* real 8-channel x 0x10-byte-stride table - see dsp/fn_8011BFE4.c's own top comment */
 u8 lbl_8028E4F0[0x4300];
-u32 lbl_8028E2F0[0x80];  /* real 2D bitmask table, flat-indexed as [note*16 + bank] (8 notes x 16 banks) - see game/OrBitsIntoNoteBankTable.c's own top comment */
+u32 lbl_8028E2F0[0x80];  /* real 2D bitmask table, flat-indexed as [note*16 + bank] (8 notes x 16 banks) - see game/inpSetGlobalMIDIDirtyFlag.c's own top comment */
 u8 lbl_8028DBF0[0x700];
 u8 lbl_8028D8F0[0x300];
 u8 lbl_8028D4F0[0x400];
