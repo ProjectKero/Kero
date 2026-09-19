@@ -478,6 +478,7 @@ config.libs = [
         "objects": [
             Object(Matching, "musyx/runtime/synth_ac.c"),
             Object(Matching, "musyx/runtime/synth_adsr.c"),
+            Object(Matching, "musyx/runtime/snd_math.c"),
         ],
     },
     {
@@ -1708,7 +1709,6 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/ResetDebugMarkerEventState.c"),
-            Object(NonMatching, "game/fn_8011B0EC.c"),
             Object(Matching, "game/OrBitsIntoNoteBankTable.c"),
             Object(Matching, "dsp/fn_8011BFE4.c"),
             Object(Matching, "game/fn_8011C1CC.c"),

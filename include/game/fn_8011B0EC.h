@@ -6,7 +6,7 @@
 
 /* out = pose->rot * point + pose->pos - see game/Pose.h for the real
  * struct shape. */
-void fn_8011B0EC(Pose *pose, f32 *point, f32 *out);
+void salApplyMatrix(Pose *pose, f32 *point, f32 *out);
 
 /* Normalizes `vec` in place by dividing each component by its own real
  * length (computed via a 3x Newton-Raphson-refined frsqrte, scalar not
@@ -14,6 +14,6 @@ void fn_8011B0EC(Pose *pose, f32 *point, f32 *out);
  * own paired-single version, same underlying math). Below a small
  * epsilon, uses the raw squared length as the divisor instead (a cheap
  * degenerate-case fallback, not a proper normalize). */
-void fn_8011B198(f32 *vec);
+void salNormalizeVector(f32 *vec);
 
 #endif

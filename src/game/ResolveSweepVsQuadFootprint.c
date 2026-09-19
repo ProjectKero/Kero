@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <math.h>
+#include "game/FastSqrt.h"
 #include "game/BuildNodeWorldAabbCorners.h"
 
 extern const f32 kSegmentIntersectZero; /* 0.0f */
@@ -19,7 +20,7 @@ extern f32 lbl_8029ED70; /* Y-band padding constant, unconfirmed real value */
 /**
  * @note Address: 0x800B4D38
  * @note Size: 0x314
- * @note Match: 19.16% (fuzzy)
+ * @note Match: 35.83% (fuzzy)
  *
  * Sweep-vs-quad-footprint collision resolve, the 3rd of the shape tests
  * game/ResolveActorSweepCollision.c's driver dispatches into (siblings:
@@ -60,9 +61,7 @@ extern f32 lbl_8029ED70; /* Y-band padding constant, unconfirmed real value */
  *    Retail computes both branches' reciprocal square roots via the
  *    standard Gekko rsqrte+3x-Newton-Raphson idiom (see
  *    game/Vec3NormalizeH.c) - the corner case genuinely runs 2 independent
- *    refinement chains in parallel (one from edgeLenSq, one from distSq);
- *    this rewrite uses `sqrtf` instead - same tradeoff already applied
- *    throughout this cluster.
+ *    refinement chains in parallel (one from edgeLenSq, one from distSq).
  * 4. Commits (`*outT`, `pos`'s push) only if the surviving edge/corner's
  *    squared distance is within `radius`; the first qualifying edge
  *    wins (no "closest of all 4" comparison - matches retail returning
@@ -85,10 +84,7 @@ extern f32 lbl_8029ED70; /* Y-band padding constant, unconfirmed real value */
  * bug there), not just a register/codegen residual - see the branch's own
  * comment below for the exact fix.
  *
- * NonMatching: written as plain scalar C (incl. `sqrtf` in place of
- * retail's inline rsqrte+Newton-Raphson refine), no byte-match attempted
- * given the unlanded BuildNodeWorldAabbCorners dependency and the scalar/paired-single
- * rewrite gap.
+ * NonMatching: plain scalar C; BuildNodeWorldAabbCorners isn't landed.
  */
 s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, f32 radius, f32 yPad) {
     u8 quad[0x38] __attribute__((aligned(16))); /* 4x {x,y,z} corners (0x00-0x2f), pad (0x30), bottomY (0x34) */
@@ -140,7 +136,7 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
 
         if (proj >= kSegmentIntersectZero && proj <= edgeLenSq) {
             /* interior: closest feature is the edge's own line, use its unit normal */
-            f32 invLen = 1.0f / sqrtf(edgeLenSq);
+            f32 invLen = 1.0f / FastSqrt(edgeLenSq);
             f32 nX = -edgeZ * invLen;
             f32 nZ = edgeX * invLen;
             f32 dist = nX * posOffX + nZ * posOffZ;
@@ -185,8 +181,8 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
             f32 distSq = dX * dX + dZ * dZ;
 
             if (distSq < radiusSq) {
-                f32 invLen = 1.0f / sqrtf(edgeLenSq);
-                f32 invDist = 1.0f / sqrtf(distSq);
+                f32 invLen = 1.0f / FastSqrt(edgeLenSq);
+                f32 invDist = 1.0f / FastSqrt(distSq);
                 f32 nX = -edgeZ * invLen;
                 f32 nZ = edgeX * invLen;
                 f32 pushScale = radius * invDist - kSegmentIntersectOne;

@@ -48,11 +48,8 @@ double floor(double x);
  * pikmin2's own include/stl/math.h declaration `f64 __frsqrte(f64);` */
 extern f64 __frsqrte(f64);
 
-/* dolsqrtf: real SDK inline helper (pikmin2 include/stl/math.h), a 3-round
- * Newton-Raphson refinement of __frsqrte's estimate, returning sqrt(x) (not
- * 1/sqrt(x) - callers needing the reciprocal divide by this result
- * themselves, confirmed via GXInitSpecularDir's `1.0f / dolsqrtf(mag)`). */
-static inline f32 dolsqrtf(f32 x) {
+/* MSL's inline sqrtf: three Newton-Raphson refinements of __frsqrte. */
+static inline f32 sqrtf(f32 x) {
     static const f64 _half = .5;
     static const f64 _three = 3.0;
     volatile f32 y;

@@ -36,11 +36,11 @@ extern const f32 kRsqrtNRCoeffs;
 /* Computes 4.0f / sqrtf(2.0f) (a fixed constant, independent of both of
  * this file's own arguments) using the real Gekko paired-single
  * `ps_rsqrte` + 3-round Newton-Raphson refinement idiom - the exact same
- * hardware sequence include/math.h's own `dolsqrtf()` uses, but inlined
+ * hardware sequence include/math.h's own `sqrtf()` uses, but inlined
  * directly here (retail's own disasm shows straight-line code with no
  * `x > 0.0f` guard branch at all, i.e. the guard was compile-time-folded
  * away because `x` is a literal constant at this specific call site -
- * `dolsqrtf()` itself can't reproduce that fold when handed a non-literal
+ * `sqrtf()` itself can't reproduce that fold when handed a non-literal
  * extern operand, so this is hand-transcribed directly from disasm
  * instead, same convention as game/Vec3NormalizeH.c/
  * game/ComputeXZInverseDistance.c - m2c can't decode any of this real

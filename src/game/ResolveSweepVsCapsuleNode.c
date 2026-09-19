@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <math.h>
+#include "game/FastSqrt.h"
 #include "game/CollisionNode.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/ActorManager.h"
@@ -38,7 +39,7 @@ extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconf
 /**
  * @note Address: 0x800B4A04
  * @note Size: 0x334
- * @note Match: 44.2% (fuzzy)
+ * @note Match: 47.74% (fuzzy)
  *
  * Per-candidate sweep-vs-capsule collision resolve, one of the 3 shape
  * tests game/ResolveActorSweepCollision.c's driver dispatches into (sibling of
@@ -97,12 +98,7 @@ extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconf
  * really the same logical field or a different scratch use at this
  * particular call site; left unconverted rather than guess. The final
  * contact-point write-back formula is best-effort - see the inline
- * comments at each site. NonMatching: written as plain scalar C
- * (incl. `sqrtf` in place of retail's inline rsqrte+Newton-Raphson
- * refine, same tradeoff as game/Vec3NormalizeH.c's own callers), no
- * byte-match attempted given the inherent paired-single/scalar rewrite
- * gap (ComputeXZDistance/ComputeDistance3D are both now landed but not
- * themselves byte-matched - see their own file's doc comment).
+ * comments at each site.
  *
  * Improved 34.7% -> 44.2% fuzzy via 3 confirmed register-tiebreak levers
  * (int register usage is now byte-identical to retail: r28-r31), all
@@ -202,7 +198,7 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
         perp[2] = delta2[2] - dir[2] * proj;
         perpDist = ComputeDistance3D(perp);
 
-        chordHalf = sqrtf(radius * radius - perpDist * perpDist);
+        chordHalf = FastSqrt(radius * radius - perpDist * perpDist);
         t = (chordHalf - proj) / mag;
 
         if (t < ctx->bestFraction) {

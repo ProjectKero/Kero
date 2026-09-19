@@ -3350,8 +3350,9 @@ dsp/fn_8011A770.c:
 game/ResetDebugMarkerEventState.c:
 	.text       start:0x8011AF9C end:0x8011AFD4
 
-game/fn_8011B0EC.c:
-	.text       start:0x8011B0EC end:0x8011B24C
+musyx/runtime/snd_math.c:
+	.text       start:0x8011B0EC end:0x8011B4AC
+	.sdata2     start:0x8029FCA0 end:0x8029FCC0
 
 game/OrBitsIntoNoteBankTable.c:
 	.text       start:0x8011B4AC end:0x8011B4D0

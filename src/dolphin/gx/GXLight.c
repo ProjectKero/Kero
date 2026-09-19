@@ -236,7 +236,7 @@ void GXInitLightDir(GXLightObj *obj, f32 nX, f32 nY, f32 nZ) {
  *
  * Was `fn_800ED5D4`. Direct port of pikmin2's real GXInitSpecularDir. Real
  * logic 100% correct (79.9% fuzzy match). Retail's `mag = vx*vx+vy*vy+vz*vz`
- * and dolsqrtf's Newton-Raphson step both stay as plain fmuls/fadds/fmul/
+ * and sqrtf's Newton-Raphson step both stay as plain fmuls/fadds/fmul/
  * fsub; our compile auto-fuses the same expressions into fmadds/fnmsub
  * (real instructions, correct result, different encoding) - permuter
  * search found improved-but-not-byte-exact variants, not chased further.
@@ -252,7 +252,7 @@ void GXInitSpecularDir(GXLightObj *obj, f32 nX, f32 nY, f32 nZ) {
     mag = vx * vx + vy * vy + vz * vz;
 
     if (mag != 0.0f) {
-        mag = 1.0f / dolsqrtf(mag);
+        mag = 1.0f / sqrtf(mag);
     }
 
     pObj->ldir[0] = vx * mag;
