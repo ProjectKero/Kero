@@ -457,6 +457,7 @@ the verification process. Cut, once 100% is confirmed:
   fn_800B5B54 AABB-cluster functions")
 - "no caller found yet" / "real struct/field names unconfirmed" hedges
 - narration of a past wrong guess or investigation dead-end
+- speculation about how many places use a type/struct/function ("expect more consumers as more of the codebase lands", "the only user so far") - adds nothing regardless of whether it's true; a struct's doc comment states what the type IS, not how popular it might become
 
 ```
 // BEFORE (too much, once TRUE 100%):
