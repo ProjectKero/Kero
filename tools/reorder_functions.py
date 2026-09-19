@@ -1,4 +1,4 @@
-"""Usage: python tools/reorder_functions.py <unit> [--dry-run]
+"""Usage: python tools/reorder_functions.py <unit> [--deferred] [--dry-run]
    e.g. python tools/reorder_functions.py TRK_MINNOW_DOLPHIN/Portable/serpoll
 
 Rewrites src/<unit>.c so its top-level function definitions appear in the
@@ -6,7 +6,9 @@ same order as retail's .text (read from build/GKREB2/obj/<unit>.o). MWCC
 emits functions in source order, so a different order shifts every function
 after the first mismatch. Each function moves together with the comment
 block directly above it; everything else (includes, externs, statics, data)
-stays where it is. Functions only our source has (e.g. static helpers that
+stays where it is. For a library built with `-inline deferred` (MSL_C,
+OdemuExi2), MWCC emits functions in REVERSE definition order, so pass
+--deferred to write them in reverse retail order. Functions only our source has (e.g. static helpers that
 retail inlined) keep their position relative to the next retail function.
 
 Reordering can change what -inline auto inlines (a callee must be defined
@@ -70,6 +72,8 @@ def main():
     unit = sys.argv[1]
     dry = '--dry-run' in sys.argv
     order = retail_order('build/GKREB2/obj/%s.o' % unit)
+    if '--deferred' in sys.argv:
+        order = order[::-1]
     path = 'src/%s.c' % unit
     s = open(path, encoding='latin-1', newline='').read()
     nl = '\r\n' if '\r\n' in s else '\n'

@@ -13,7 +13,6 @@ write_asm: true
 # Data that retail keeps but nothing references by name; mwld would dead-strip it.
 force_active:
   - DriveBlock
-  - Ecb_8026FE70
   - __GXCurrentBP
   - __destroy_global_chain_reference
   - c2r
@@ -103,17 +102,10 @@ force_active:
   - lbl_8024DD0C
   - lbl_8024F764
   - lbl_802579D8
-  - lbl_80258A0C
   - lbl_80258A20
   - lbl_8025A2C0
   - lbl_8025ADA8
   - lbl_8025AEB8
   - lbl_8025AEEB
-  - lbl_8026FA31
-  - lbl_8029C208
-  - lbl_8029C20C
-  - lbl_8029C210
-  - lbl_8029C214
   - lbl_8029C274
   - lbl_8029C39C
-  - lbl_8029C4AA

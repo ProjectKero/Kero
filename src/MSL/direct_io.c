@@ -1,7 +1,15 @@
 #include <MSL/ansi_files.h>
 #include <stdio.h>
 #include <string.h>
+#include <MSL/direct_io.h>
 
+
+size_t fwrite(const void* buffer, size_t size, size_t count, FILE* stream)
+{
+    size_t retval;
+    retval = __fwrite(buffer, size, count, stream);
+    return (retval);
+}
 
 size_t __fwrite(const void* buffer, size_t size, size_t count, FILE* stream)
 {
@@ -105,11 +113,4 @@ size_t __fwrite(const void* buffer, size_t size, size_t count, FILE* stream)
         stream->buffer_len = 0;
 
     return ((bytes_written + size - 1) / size);
-}
-
-size_t fwrite(const void* buffer, size_t size, size_t count, FILE* stream)
-{
-    size_t retval;
-    retval = __fwrite(buffer, size, count, stream);
-    return (retval);
 }

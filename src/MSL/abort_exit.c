@@ -3,15 +3,15 @@
 
 extern void (*_dtors[])(void);
 
-extern void (*__atexit_funcs[64])(void);
+void (*__atexit_funcs[64])(void);
 
-extern void (*__console_exit)(void);
+void (*__console_exit)(void);
 
-extern void (*__stdio_exit)(void);
+void (*__stdio_exit)(void);
 
-extern int __atexit_curr_func;
+int __atexit_curr_func;
 
-extern int __aborting;
+int __aborting;
 
 void exit(int status)
 {

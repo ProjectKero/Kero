@@ -5,11 +5,28 @@ extern int errno;
 int _fseek(FILE* file, unsigned long offset, int whence);
 long ftell(FILE* stream);
 
-int fseek(FILE* stream, unsigned long offset, int whence)
+long ftell(FILE* stream)
 {
-    int code;
-    code = _fseek(stream, offset, whence);
-    return code;
+    int charsInUndoBuffer = 0;
+    int position;
+
+    unsigned char tmp_kind = stream->mode.file_kind;
+    if (!(tmp_kind == __disk_file || tmp_kind == __console_file) || stream->state.error) {
+        errno = 0x28;
+        return -1;
+    }
+
+    if (stream->state.io_state == __neutral)
+        return (stream->position);
+
+    position = stream->buffer_pos + (stream->buffer_ptr - stream->buffer);
+
+    if (stream->state.io_state >= __rereading) {
+        charsInUndoBuffer = stream->state.io_state - __rereading + 1;
+        position -= charsInUndoBuffer;
+    }
+
+    return (position);
 }
 
 int _fseek(FILE* file, unsigned long offset, int whence)
@@ -63,26 +80,9 @@ int _fseek(FILE* file, unsigned long offset, int whence)
     return 0;
 }
 
-long ftell(FILE* stream)
+int fseek(FILE* stream, unsigned long offset, int whence)
 {
-    int charsInUndoBuffer = 0;
-    int position;
-
-    unsigned char tmp_kind = stream->mode.file_kind;
-    if (!(tmp_kind == __disk_file || tmp_kind == __console_file) || stream->state.error) {
-        errno = 0x28;
-        return -1;
-    }
-
-    if (stream->state.io_state == __neutral)
-        return (stream->position);
-
-    position = stream->buffer_pos + (stream->buffer_ptr - stream->buffer);
-
-    if (stream->state.io_state >= __rereading) {
-        charsInUndoBuffer = stream->state.io_state - __rereading + 1;
-        position -= charsInUndoBuffer;
-    }
-
-    return (position);
+    int code;
+    code = _fseek(stream, offset, whence);
+    return code;
 }

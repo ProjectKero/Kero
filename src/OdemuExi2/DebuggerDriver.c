@@ -1,69 +1,247 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include <dolphin/exi/EXIBios.h>
+#include <dolphin/hw_regs.h>
 #include "OdemuExi2/DebuggerDriver.h"
 
-#define IS_TRUE(x) ((x) != FALSE)
-#define IS_FALSE(x) !IS_TRUE(x)
+/* The TRK/MW debugger's EXI2 driver, one translation unit (same SDK build as
+ * pikmin2's src/Dolphin/OdemuExi2/DebuggerDriver.c). MWCC emits this unit's
+ * functions in reverse definition order: DBGEXIImm is defined first and
+ * sits last at 0x800FF1D8; DBClose is defined last and sits at 0x800FE9F0.
+ * DBGReadStatus is the out-of-line dont_inline wrapper around the inline
+ * _DBGReadStatus. */
+
+typedef void (*MTRCallbackType)(int);
+
+static MTRCallbackType MTRCallback;
+static void (*DBGCallback)(u32, OSContext*);
+
+static u32 SendMailData;
+static s32 RecvDataLeng;
+
+static u8* pEXIInputFlag;
+static u8 EXIInputFlag;
+
+static u8 SendCount = 0x80;
+
+#define IS_TRUE(x)         ((x) != FALSE)
+#define IS_FALSE(x)        !IS_TRUE(x)
 #define ROUND_UP(x, align) (((x) + (align) - 1) & (-(align)))
 
-void DBOpen(void) {
-    return;
+/**
+ * @note Address: N/A
+ * @note Size: 0x34
+ */
+void DBGEXIInit()
+{
+    __OSMaskInterrupts(0x18000);
+    __EXIRegs[10] = 0;
 }
 
-void DBClose(void) {
-    return;
-}
-
-/* Identity confirmed via projectPiki/pikmin2's DebuggerDriver.c (exact SDK
- * build match, see kero_pikmin2_sdk_match memory): this whole cluster of
- * OdemuExi2 functions is byte-for-byte laid out in the same order/sizes as
- * pikmin2's DBClose/DBOpen/DBWrite/DBRead/DBQueryData/DBInitInterrupts/
- * DBInitComm/DBGHandler/MWCallback/DBGReadStatus/DBGWrite/DBGRead/
- * DBGReadMailbox/DBGEXIImm run. DBGWrite (size 0xDC, landed in
- * OdemuExi2/DebuggerDriver_3.c) sits at the exact relative offset
- * pikmin2's internal `static BOOL DBGWrite(u32 count, void* buffer, s32
- * param3)` occupies, and DBWrite's own disasm calls it with (flags, src,
- * ROUND_UP(size,4)) - matching DBGWrite's signature. */
-
-/* Real SDK global, verbatim structure (pikmin2 DebuggerDriver.c:
- * "static u8 SendCount = 0x80;"). Confirmed via disasm: DBWrite increments
- * this byte and tests bit 0 to pick a 0/0x1000 flag, exactly like pikmin2's
- * SendCount. Not claimed/landed here - it stays sourced from the retail
- * .sdata blob (a claim alone doesn't create storage, so deliberately not
- * claiming it since its owning file isn't decompiled yet). symbols.txt's
- * size:0x8 is dtk's gap-inference heuristic, not necessarily this global's
- * real type size, so left untouched. */
-extern u8 lbl_8029BF50;
-
-/* DBGEXISelect/DBGEXIDeselect/DBGEXISync (pikmin2, all Address: N/A) have no
- * real address of their own - fully inlined by -inline auto at every call
- * site here, confirmed via disasm before writing (matches the established
- * pattern in DebuggerDriver_3.c/_4.c/_6.c - each TU needing them gets its
- * own inlined copy, same as retail). */
-static BOOL DBGEXISelect(u32 chan) {
+/**
+ * @note Address: N/A
+ * @note Size: 0x28
+ */
+static u32 DBGEXISelect(u32 v)
+{
     u32 regs = __EXIRegs[10];
     regs &= 0x405;
-    regs |= 0x80 | (chan << 4);
+    regs |= 0x80 | (v << 4);
     __EXIRegs[10] = regs;
     return TRUE;
 }
 
-static BOOL DBGEXIDeselect(void) {
+/**
+ * @note Address: N/A
+ * @note Size: 0x1C
+ */
+BOOL DBGEXIDeselect(void)
+{
     __EXIRegs[10] &= 0x405;
     return TRUE;
 }
 
-static BOOL DBGEXISync(void) {
-    while (__EXIRegs[13] & 1) {
-    }
+/**
+ * @note Address: N/A
+ * @note Size: 0x1C
+ */
+static BOOL DBGEXISync()
+{
+    while (__EXIRegs[13] & 1)
+        ;
+
     return TRUE;
 }
 
-/* _DBGReadStatus (pikmin2, Address: 0x800D0240, inline static): own copy,
- * matching DebuggerDriver_3.c's pattern - each TU gets its own inlined
- * instance. */
-static BOOL _DBGReadStatus(u32* p1) {
+/**
+ * @note Address: 0x800D0550
+ * @note Size: 0x298
+ */
+static BOOL DBGEXIImm(void* buffer, s32 bytecounter, u32 write)
+{
+    u8* tempPointer;
+    u32 writeOutValue;
+    int i;
+
+    if (write) {
+        tempPointer   = buffer;
+        writeOutValue = 0;
+        for (i = 0; i < bytecounter; i++) {
+            u8* temp = ((u8*)buffer) + i;
+            writeOutValue |= *temp << ((3 - i) << 3);
+        }
+        __EXIRegs[14] = writeOutValue;
+    }
+
+    __EXIRegs[13] = 1 | write << 2 | (bytecounter - 1) << 4;
+    DBGEXISync();
+
+    if (!write) {
+        writeOutValue = __EXIRegs[14];
+        tempPointer   = buffer;
+        for (i = 0; i < bytecounter; i++) {
+            *tempPointer++ = writeOutValue >> ((3 - i) << 3);
+        }
+    }
+
+    return TRUE;
+}
+
+/**
+ * @note Address: N/A
+ * @note Size: 0x18
+ */
+void DBGEXIClearInterrupts(void)
+{
+    // UNUSED FUNCTION
+}
+
+/**
+ * @note Address: N/A
+ * @note Size: 0xAC
+ */
+void DBGCheckID(void)
+{
+    // UNUSED FUNCTION
+}
+
+/**
+ * @note Address: N/A
+ * @note Size: 0x8C
+ */
+static BOOL DBGWriteMailbox(u32 p1)
+{
+    u32 cmd = 0xc0000000;
+    u32 v;
+    u32 base   = p1;
+    BOOL total = FALSE;
+
+    DBGEXISelect(4);
+    v = (base & 0x1fffffff) | (cmd);
+    total |= IS_FALSE(DBGEXIImm(&v, sizeof(v), 1));
+    total |= IS_FALSE(DBGEXISync());
+    total |= IS_FALSE(DBGEXIDeselect());
+
+    return IS_FALSE(total);
+}
+
+/**
+ * @note Address: 0x800D04A4
+ * @note Size: 0xAC
+ */
+#pragma dont_inline on
+static BOOL DBGReadMailbox(u32* p1)
+{
+    BOOL total = FALSE;
+    u32 v;
+
+    DBGEXISelect(4);
+
+    v = 0x60000000;
+    total |= IS_FALSE(DBGEXIImm(&v, 2, 1));
+    total |= IS_FALSE(DBGEXISync());
+
+    total |= IS_FALSE(DBGEXIImm(p1, 4, 0));
+    total |= IS_FALSE(DBGEXISync());
+
+    total |= IS_FALSE(DBGEXIDeselect());
+
+    return IS_FALSE(total);
+}
+#pragma dont_inline reset
+
+/**
+ * @note Address: 0x800D03C8
+ * @note Size: 0xDC
+ */
+static BOOL DBGRead(u32 count, u32* buffer, s32 param3)
+{
+    BOOL total = FALSE;
+    u32* buf_p = (u32*)buffer;
+    u32 v1;
+    u32 v;
+
+    DBGEXISelect(4);
+
+    v1 = (count & 0x1fffc) << 8 | 0x20000000;
+    total |= IS_FALSE(DBGEXIImm(&v1, sizeof(v1), 1));
+    total |= IS_FALSE(DBGEXISync());
+
+    while (param3) {
+        total |= IS_FALSE(DBGEXIImm(&v, sizeof(v), 0));
+        total |= IS_FALSE(DBGEXISync());
+
+        *buf_p++ = v;
+
+        param3 -= 4;
+        if (param3 < 0) {
+            param3 = 0;
+        }
+    }
+
+    total |= IS_FALSE(DBGEXIDeselect());
+    return IS_FALSE(total);
+}
+
+/**
+ * @note Address: 0x800D02EC
+ * @note Size: 0xDC
+ */
+static BOOL DBGWrite(u32 count, void* buffer, s32 param3)
+{
+    BOOL total = FALSE;
+    u32* buf_p = (u32*)buffer;
+    u32 v1;
+    u32 v;
+
+    DBGEXISelect(4);
+
+    v1 = (count & 0x1fffc) << 8 | 0xa0000000;
+    total |= IS_FALSE(DBGEXIImm(&v1, sizeof(v1), 1));
+    total |= IS_FALSE(DBGEXISync());
+
+    while (param3 != 0) {
+        v = *buf_p++;
+
+        total |= IS_FALSE(DBGEXIImm(&v, sizeof(v), 1));
+        total |= IS_FALSE(DBGEXISync());
+
+        param3 -= 4;
+        if (param3 < 0) {
+            param3 = 0;
+        }
+    }
+
+    total |= IS_FALSE(DBGEXIDeselect());
+    return IS_FALSE(total);
+}
+
+/**
+ * @note Address: 0x800D0240
+ * @note Size: 0xAC
+ */
+inline static BOOL _DBGReadStatus(u32* p1)
+{
     BOOL total = FALSE;
     u32 v;
 
@@ -80,65 +258,131 @@ static BOOL _DBGReadStatus(u32* p1) {
 
     return IS_FALSE(total);
 }
+#pragma dont_inline on
+static BOOL DBGReadStatus(u32* p1)
+{
+    return _DBGReadStatus(p1);
+}
+#pragma dont_inline reset
 
-/* Real SDK helper, verbatim (pikmin2 DebuggerDriver.c DBGWriteMailbox).
- * Fully inlined into DBWrite's final mailbox-write retry loop below (it has
- * exactly one call site in this file, so -inline auto inlines it even
- * without a size-based heuristic kicking in). */
-static BOOL DBGWriteMailbox(u32 p1) {
-    u32 cmd = 0xc0000000;
-    u32 v;
-    u32 base = p1;
-    BOOL total = FALSE;
+/**
+ * @note Address: 0x800D0204
+ * @note Size: 0x3C
+ */
 
-    DBGEXISelect(4);
-    v = (base & 0x1fffffff) | (cmd);
-    total |= IS_FALSE(DBGEXIImm(&v, sizeof(v), 1));
-    total |= IS_FALSE(DBGEXISync());
-    total |= IS_FALSE(DBGEXIDeselect());
-
-    return IS_FALSE(total);
+static void MWCallback(u32 a, OSContext* b)
+{
+    EXIInputFlag = TRUE;
+    if (MTRCallback) {
+        MTRCallback(0);
+    }
 }
 
 /**
- * @note Address: 0x800FE9F8
- * @note Size: 0x260
- * @note Match: 100% (fuzzy)
- *
- * NonMatching - real logic 100%, confirmed byte-by-byte against pikmin2's
- * real DBWrite (same Dolphin SDK build, see kero_pikmin2_sdk_match memory)
- * and against Kero's own disasm: the 0x405 CSR-preserve mask, the 0xC0
- * select bits, the 1<<30 status probe, the SendCount(lbl_8029BF50)-derived
- * 0/0x1000 flag, the v|0x1c000 DBGWrite flags, ROUND_UP(size,4), and the
- * ((SendCount<<16 | 0x1f000000 | size) & 0x1FFFFFFF) | 0xC0000000 mailbox
- * payload all match exactly. DBGWrite and DBGEXIImm are confirmed by
- * call-site signature shape AND by their sizes/relative offsets exactly
- * matching pikmin2's compiled layout in this same contiguous function
- * cluster - DBGWrite's own body is now independently landed too (see
- * OdemuExi2/DebuggerDriver_3.c).
- *
- * Remaining gap is purely register allocation/rematerialization (confirmed
- * via raw_bytes_match, ~596 our bytes vs 608 real, ~115/170 instructions
- * differ): the real binary computes the EXI channel 2 CSR/CR addresses
- * ONCE and holds them live across the WHOLE function in a persistent
- * register pair (r30/r29 in the target disasm, reused across all four
- * read-status-shaped blocks via a stwu/lwzu compute-and-fold trick, needing
- * 8 non-volatile registers / a 0x78-byte frame), while every C-source
- * variant tried (plain __EXIRegs[]indexing as here, an explicit local
- * `vu32*` cached once and threaded through the helpers as a parameter)
- * instead has MWCC GC/2.6 rematerialize `lis 0xcc00;...,0x6828(...)`
- * addressing fresh at each access (5 registers, _savegpr_27 prologue,
- * 0x40-byte frame) - a real MWCC register-rematerialization heuristic this
- * project's tooling can't currently coax from C source, not a logic bug.
- * Permuter ran 8000+ iterations (~5 min, --stop-on-zero): best score
- * ~14210 vs ~15135 baseline, nowhere near 0 - confirms this is structural,
- * not a small scheduling nit. Left NonMatching, on
- * tools/pikmin2_worklist.txt for a future pass (now that standalone
- * _DBGReadStatus (formerly fn_800FEEC8, see OdemuExi2/DebuggerDriver_3.c)
- * is landed, its compiled shape could be inspected directly for more
- * clues).
+ * @note Address: 0x800D01C4
+ * @note Size: 0x40
  */
-BOOL DBWrite(void* src, u32 size) {
+static void DBGHandler(s16 a, OSContext* b)
+{
+    *__PIRegs = 0x1000;
+    if (DBGCallback) {
+        DBGCallback(a, b);
+    }
+}
+
+/**
+ * @note Address: 0x800D014C
+ * @note Size: 0x78
+ */
+void DBInitComm(u8** a, MTRCallbackType b)
+{
+    BOOL interrupts = OSDisableInterrupts();
+    {
+        pEXIInputFlag = (u8*)EXIInputFlag;
+        pEXIInputFlag = &EXIInputFlag;
+
+        *a = pEXIInputFlag;
+
+        MTRCallback = b;
+
+        DBGEXIInit();
+    }
+    OSRestoreInterrupts(interrupts);
+}
+
+/**
+ * @note Address: 0x800D00F8
+ * @note Size: 0x54
+ */
+void DBInitInterrupts(void)
+{
+    __OSMaskInterrupts(0x18000);
+    __OSMaskInterrupts(0x40);
+    DBGCallback = &MWCallback;
+    __OSSetInterruptHandler(0x19, DBGHandler);
+    __OSUnmaskInterrupts(0x40);
+}
+
+/**
+ * @note Address: N/A
+ * @note Size: 0x150
+ */
+static void CheckMailBox(void)
+{
+    u32 v;
+    DBGReadStatus(&v);
+    if (v & 1) {
+        DBGReadMailbox(&v);
+        v &= 0x1fffffff;
+
+        if ((v & 0x1f000000) == 0x1f000000) {
+            SendMailData = v;
+            RecvDataLeng = v & 0x7fff;
+            EXIInputFlag = 1;
+        }
+    }
+}
+
+/**
+ * @note Address: 0x800D005C
+ * @note Size: 0x9C
+ */
+u32 DBQueryData(void)
+{
+    EXIInputFlag = 0;
+    if (!RecvDataLeng) {
+        BOOL interrupts = OSDisableInterrupts();
+        CheckMailBox();
+        OSRestoreInterrupts(interrupts);
+    }
+    return RecvDataLeng;
+}
+
+/**
+ * @note Address: 0x800CFFD0
+ * @note Size: 0x8C
+ */
+BOOL DBRead(u32* buffer, s32 count)
+{
+    u32 interrupts = OSDisableInterrupts();
+    u32 v          = SendMailData & 0x10000 ? 0x1000 : 0;
+
+    DBGRead(v + 0x1e000, buffer, ROUND_UP(count, 4));
+
+    RecvDataLeng = 0;
+    EXIInputFlag = 0;
+
+    OSRestoreInterrupts(interrupts);
+
+    return 0;
+}
+
+/**
+ * @note Address: 0x800CFD70
+ * @note Size: 0x260
+ */
+BOOL DBWrite(void* src, u32 size)
+{
     u32 v;
     u32 busyFlag;
     BOOL interrupts = OSDisableInterrupts();
@@ -147,8 +391,8 @@ BOOL DBWrite(void* src, u32 size) {
         _DBGReadStatus(&busyFlag);
     } while (busyFlag & 2);
 
-    lbl_8029BF50++;
-    v = ((lbl_8029BF50 & 1) ? 0x1000 : 0);
+    SendCount++;
+    v = ((SendCount & 1) ? 0x1000 : 0);
 
     while (!DBGWrite(v | 0x1c000, src, ROUND_UP(size, 4)))
         ;
@@ -157,7 +401,7 @@ BOOL DBWrite(void* src, u32 size) {
         _DBGReadStatus(&busyFlag);
     } while (busyFlag & 2);
 
-    v = lbl_8029BF50;
+    v = SendCount;
     while (!DBGWriteMailbox((0x1f000000) | v << 0x10 | size))
         ;
 
@@ -171,17 +415,20 @@ BOOL DBWrite(void* src, u32 size) {
     return 0;
 }
 
-BOOL DBRead(u32 *buffer, s32 count) {
-    u32 interrupts = OSDisableInterrupts();
-    u32 v = SendMailData & 0x10000 ? 0x1000 : 0;
-
-    DBGRead(v + 0x1e000, buffer, ROUND_UP(count, 4));
-
-    RecvDataLeng = 0;
-    EXIInputFlag = 0;
-
-    OSRestoreInterrupts(interrupts);
-
-    return 0;
+/**
+ * @note Address: 0x800CFD6C
+ * @note Size: 0x4
+ */
+void DBOpen(void)
+{
+    return;
 }
 
+/**
+ * @note Address: 0x800CFD68
+ * @note Size: 0x4
+ */
+void DBClose(void)
+{
+    return;
+}

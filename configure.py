@@ -200,8 +200,11 @@ config.asflags = [
     f"-I build/{config.version}/include",
     f"--defsym BUILD_VERSION={version_num}",
 ]
-# MetroTRK is one library, built with one set of flags: small data in .bss/.data, not .sbss/.sdata.
+# Library-wide flags (never per file). MetroTRK keeps small data in .bss/.data.
+# OdemuExi2 uses deferred inlining (functions emitted in reverse definition
+# order); Kero's MSL_C, PPCEABI runtime and TRK do not (unlike pikmin2).
 TRK_CFLAGS = ["-sdata 0", "-sdata2 0"]
+DEFERRED_INLINE_CFLAGS = ["-inline deferred"]
 
 config.ldflags = [
     "-fp hardware",
@@ -1092,12 +1095,7 @@ config.libs = [
             Object(Matching, "game/PersistentGameState.c"),
             Object(Matching, "game/DolphinRuntimeState.c"),
             Object(Matching, "game/OSInternalStateGap1a.c", extra_cflags=["-sdata 12", "-sdata2 12"]),
-            Object(Matching, "game/OSInternalStateGap1b.c"),
             Object(Matching, "game/OSInternalStateGap1c.c"),
-            Object(Matching, "game/OSInternalStateGap1d.c"),
-            Object(Matching, "game/OSInternalStateGap3a.c"),
-            Object(Matching, "game/OSInternalStateGap3b.c"),
-            Object(Matching, "game/OSInternalStateGap4a.c"),
             Object(Matching, "game/OSInternalStateGap4b.c"),
             Object(Matching, "game/OSInternalStateGap5.c", extra_cflags=["-sdata 12", "-sdata2 12"]),
             Object(Matching, "game/OSInternalStateGap6a.c"),
@@ -1108,14 +1106,7 @@ config.libs = [
             Object(NonMatching, "TRK_MINNOW_DOLPHIN/Portable/msgbuf.c", mw_version="GC/2.7", extra_cflags=TRK_CFLAGS),  # Fused 2026-09-12 from 3 address-contiguous split files (msgbuf_3.c, msgbuf_2.c, this file's own former content) into the canonical single msgbuf.c name spanning the whole byte-contiguous 0x800F0F2C-0x800F1958 range, matching ac-decomp's own real single-file layout - re-verified byte-identical for all 19 functions after fusion (raw_bytes_match against pre-fusion baseline), zero regressions. Real Kero link order differs from ac-decomp's own source order throughout, kept in real compiled address order (see file's own top comment). TRKReadBuffer1_ui32/TRKReadBuffer1_ui16/TRKReadBuffer1_ui8: each function's real logic 100% confirmed but MWCC's inliner constant-propagates the always-literal `length` argument into a `cmplwi` immediate compare where retail keeps a genuine `cmplw` register compare, not chased further (48/50, 49/51, 27/33 instructions match respectively) - all 3 need a local `ReadBufferLocal` static copy of TRKReadBuffer (same cross-TU-inline pattern used throughout this cluster). TRKGetFreeBuffer's 2 remaining diffs are usr_puts_serial's error-string relocation (anonymous pool vs retail's named lbl_801638F8) - ac-decomp's own reference source uses the identical bare string-literal call, so this is a whole-project rodata link-order effect, not a per-function bug (same class as TRKNubWelcome's gap in nubinit.c). Every other function (TRKReadBuffer_ui32/ui8, TRKReadBuffer1_ui64, TRKAppendBuffer_ui32/ui8, TRKAppendBuffer1_ui64/32/16, TRKReadBuffer, TRKAppendBuffer, TRKSetBufferPosition, TRKResetBuffer, TRKReleaseBuffer, TRKGetBuffer, TRKInitializeMessageBuffers): TRUE 100%. Needed -sdata 0/-sdata2 0 (gTRKBigEndian's real far addressing, previously only on the msgbuf_2/_3.c pieces - re-verified this doesn't regress the original msgbuf.c functions, none of which reference any sda-eligible global affected by disabling sdata) and -use_lmw_stmw on (retail's inline stmw/lmw prologue/epilogue for TRKGetFreeBuffer, previously only on the original msgbuf.c piece). TRKAppendBuffer needed `#pragma dont_inline on` (same class as TRKValidMemory32) - this ALSO keeps every one of this fused file's own same-TU callers (TRKAppendBuffer_ui32, TRKAppendBuffer1_ui64/32/16) as real `bl` calls despite now sharing a TU. TRKResetBuffer: `keepData`'s real type is u8 not BOOL (retail masks with `clrlwi.` before testing), and hoisting `!keepData` into its own local before the length/position stores matches retail's real instruction schedule. gTRKMsgBufs needed scope:global. Real bug fixed (pre-fusion): TRKResetBuffer's memset call must resolve to TRK_memset (a separate-address SDK-internal copy), not libc's memset.
             Object(Matching, "game/sweep/sweep_800FE98C.c"),
             Object(Matching, "MSL/cosf.c"),
-            Object(Matching, "OdemuExi2/DebuggerDriver_6.c", mw_version="GC/1.2.5n"),
-            Object(Matching, "OdemuExi2/DebuggerDriver_3.c", mw_version="GC/1.2.5n"),
-            Object(Matching, "OdemuExi2/DebuggerDriver_4.c", mw_version="GC/1.2.5n"),
-            Object(Matching, "OdemuExi2/DebuggerDriver_2.c", mw_version="GC/1.2.5n"),
-            Object(Matching, "OdemuExi2/DebuggerDriver_7.c", mw_version="GC/1.2.5n"),
-            Object(Matching, "OdemuExi2/DebuggerDriver.c", mw_version="GC/1.2.5n"),
-            Object(Matching, "OdemuExi2/DebuggerDriver_5.c", mw_version="GC/1.2.5n"),
-            Object(Matching, "OdemuExi2/DebuggerDriver_8.c", mw_version="GC/1.2.5n"),
+            Object(Matching, "OdemuExi2/DebuggerDriver.c", mw_version="GC/1.2.5n", extra_cflags=DEFERRED_INLINE_CFLAGS),
             Object(Matching, "game/sweep/sweep_801091C4.c"),
             Object(Matching, "game/fn_80109248.c"),
             Object(Matching, "dsp/fn_80109800.c"),
@@ -1640,7 +1631,7 @@ config.libs = [
             Object(Matching, "dolphin/gx/GXPerf.c", mw_version="GC/1.2.5n"),
             Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/TRKRuntimeState.c", mw_version="GC/2.7", extra_cflags=TRK_CFLAGS),
             Object(NonMatching, "TRK_MINNOW_DOLPHIN/Portable/nubinit.c", mw_version="GC/2.7", extra_cflags=TRK_CFLAGS),    # TRKTerminateNub: TRUE 100%. TRKNubWelcome: only gap is a string-literal pool position (will resolve once more string layout is filled in project-wide). TRKInitializeNub (+ inlined TRKInitializeEndian): TRUE 100%, after re-porting from ac-decomp real source instead of pikmin2 - retail calls the UART-init block right after TRKInitializeDispatcher, before TRKInitializeSerialHandler/TRKInitializeTarget, not after (confirmed via retail relocation order, differs from pikmin2 source order). MWTRACE/InitializeProgramEndTrap (debug-only in the reference decomp) are absent entirely, not just no-ops. Needed -sdata 0/-sdata2 0 (gTRKBigEndian is real .bss, genuinely out of SDA21 range) - that alone left a 55-raw-diff register-allocation/spill-scheduling tie that survived 17 hand variants + ~11,500 permuter iterations against pikmin2 structure. ac-decomp real source has 3 concrete shape differences pikmin2 does not (an explicit u32 load local for the endian check, ret compared to plain 0 not DS_NoError for the first 2 calls, uartErr/ures declared at block not function scope) - porting all 3 verbatim closed the spill-scheduling tie completely, confirming ac-decomp is the real reference even for gaps already exhaustively permuter-tested against pikmin2.
-            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/serpoll.c", mw_version="GC/2.7", extra_cflags=TRK_CFLAGS),
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/Portable/serpoll.c", mw_version="GC/2.7", extra_cflags=TRK_CFLAGS),
             Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/usr_put.c", mw_version="GC/2.7", extra_cflags=TRK_CFLAGS),
         ],
     },

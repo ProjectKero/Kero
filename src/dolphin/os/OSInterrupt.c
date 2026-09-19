@@ -50,18 +50,12 @@ OSInterruptMask InterruptPrioTable[] = {
     0xFFFFFFFF,
 };
 
-/* real 4-byte alignment pad before the next file's data (OSMemory.c's
- * ResetFunctionInfo, which needs 8-byte alignment) - not a real symbol,
- * confirmed via pikmin2's identical adjacent layout (InterruptPrioTable
- * ends at +0x2C, ResetFunctionInfo starts 4 bytes later there too). */
-static u8 lbl_80258A0C[0x4] = { 0x00, 0x00, 0x00, 0x00 };
+/* The 4 bytes after InterruptPrioTable are alignment padding before
+ * OSMemory.c's 8-aligned ResetFunctionInfo. */
 
-/* already provided by a dtk-auto-generated bss passthrough object elsewhere
- * (not claimed by this file's own splits.txt range) - extern only, defining
- * them here too causes a multiply-defined link error */
-extern volatile OSTime __OSLastInterruptTime;
-extern volatile __OSInterrupt __OSLastInterrupt;
-extern vu32 __OSLastInterruptSrr0;
+volatile OSTime __OSLastInterruptTime;
+volatile __OSInterrupt __OSLastInterrupt;
+vu32 __OSLastInterruptSrr0;
 
 ASM BOOL OSDisableInterrupts(void)
 {

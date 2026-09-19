@@ -5,8 +5,8 @@
 
 /* Retail puts gTRKInputPendingPtr at .bss+0 and gTRKFramingState at +4.
  * MWCC emits variables referenced in this unit first (by first use), so
- * since only gTRKFramingState is referenced here it lands first - a
- * 4-byte swap confined to this unit. */
+ * since only gTRKFramingState is referenced here it lands first. Every
+ * function is IDENTICAL, but that swap keeps the unit NonMatching. */
 static TRKFramingState gTRKFramingState;
 void *gTRKInputPendingPtr;
 

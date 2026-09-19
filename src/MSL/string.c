@@ -1,33 +1,96 @@
-char* strchr(const char* str, int chr)
+unsigned long(strlen)(const char* s)
 {
-    const unsigned char* p = (unsigned char*) str - 1;
-    unsigned long int c = ((unsigned long int) chr & 0xffu);
-    unsigned long int ch;
-    while ((ch = *++p)) {
-        if (ch == c) {
-            return ((char*) p);
-        }
-    }
-    return c ? 0 : (char*) p;
+    unsigned long k = -1;
+    unsigned char* p = (unsigned char*) s - 1;
+    do {
+        k++;
+    } while (*++p);
+
+    return k;
 }
 
-int strncmp(const char* str1, const char* str2, unsigned long n)
+char* strcpy(char* dst, const char* src)
 {
-    const unsigned char* p1 = (unsigned char*) str1 - 1;
-    const unsigned char* p2 = (unsigned char*) str2 - 1;
-    unsigned long c1, c2;
+    register unsigned char *destb, *fromb;
+    register unsigned long w, t, align;
+    register unsigned int k1;
+    register unsigned int k2;
+
+    fromb = (unsigned char*) src;
+    destb = (unsigned char*) dst;
+
+    if ((align = ((int) fromb & 3)) != ((int) destb & 3)) {
+        goto bytecopy;
+    }
+
+    if (align) {
+        if ((*destb = *fromb) == 0) {
+            return dst;
+        }
+
+        for (align = 3 - align; align; align--) {
+            if ((*(++destb) = *(++fromb)) == 0) {
+                return dst;
+            }
+        }
+        ++destb;
+        ++fromb;
+    }
+
+    k1 = 0x80808080;
+    k2 = 0xFEFEFEFF;
+
+    w = *((int*) (fromb));
+
+    t = w + k2;
+
+    t &= k1;
+    if (t) {
+        goto bytecopy;
+    }
+    --((int*) (destb));
+
+    do {
+        *(++((int*) (destb))) = w;
+        w = *(++((int*) (fromb)));
+
+        t = w + k2;
+        t &= k1;
+        if (t) {
+            goto adjust;
+        }
+    } while (1);
+
+adjust:
+    ++((int*) (destb));
+
+bytecopy:
+    if ((*destb = *fromb) == 0) {
+        return dst;
+    }
+
+    do {
+        if ((*(++destb) = *(++fromb)) == 0) {
+            return dst;
+        }
+    } while (1);
+}
+
+char* strncpy(char* dst, const char* src, unsigned long n)
+{
+    const unsigned char* p = (const unsigned char*) src - 1;
+    unsigned char* q = (unsigned char*) dst - 1;
 
     n++;
     while (--n) {
-        if ((c1 = *++p1) != (c2 = *++p2)) {
-            return ((int) c1 - (int) c2);
-        } else {
-            if (!c1) {
-                break;
+        if (!(*++q = *++p)) {
+            while (--n) {
+                *++q = 0u;
             }
+            break;
         }
     }
-    return 0;
+    return dst;
 }
 
 int strcmp(const char* str1, const char* str2)
@@ -109,97 +172,35 @@ bytecopy:
     } while (1);
 }
 
-char* strncpy(char* dst, const char* src, unsigned long n)
+int strncmp(const char* str1, const char* str2, unsigned long n)
 {
-    const unsigned char* p = (const unsigned char*) src - 1;
-    unsigned char* q = (unsigned char*) dst - 1;
+    const unsigned char* p1 = (unsigned char*) str1 - 1;
+    const unsigned char* p2 = (unsigned char*) str2 - 1;
+    unsigned long c1, c2;
 
     n++;
     while (--n) {
-        if (!(*++q = *++p)) {
-            while (--n) {
-                *++q = 0u;
-            }
-            break;
-        }
-    }
-    return dst;
-}
-
-char* strcpy(char* dst, const char* src)
-{
-    register unsigned char *destb, *fromb;
-    register unsigned long w, t, align;
-    register unsigned int k1;
-    register unsigned int k2;
-
-    fromb = (unsigned char*) src;
-    destb = (unsigned char*) dst;
-
-    if ((align = ((int) fromb & 3)) != ((int) destb & 3)) {
-        goto bytecopy;
-    }
-
-    if (align) {
-        if ((*destb = *fromb) == 0) {
-            return dst;
-        }
-
-        for (align = 3 - align; align; align--) {
-            if ((*(++destb) = *(++fromb)) == 0) {
-                return dst;
+        if ((c1 = *++p1) != (c2 = *++p2)) {
+            return ((int) c1 - (int) c2);
+        } else {
+            if (!c1) {
+                break;
             }
         }
-        ++destb;
-        ++fromb;
     }
-
-    k1 = 0x80808080;
-    k2 = 0xFEFEFEFF;
-
-    w = *((int*) (fromb));
-
-    t = w + k2;
-
-    t &= k1;
-    if (t) {
-        goto bytecopy;
-    }
-    --((int*) (destb));
-
-    do {
-        *(++((int*) (destb))) = w;
-        w = *(++((int*) (fromb)));
-
-        t = w + k2;
-        t &= k1;
-        if (t) {
-            goto adjust;
-        }
-    } while (1);
-
-adjust:
-    ++((int*) (destb));
-
-bytecopy:
-    if ((*destb = *fromb) == 0) {
-        return dst;
-    }
-
-    do {
-        if ((*(++destb) = *(++fromb)) == 0) {
-            return dst;
-        }
-    } while (1);
+    return 0;
 }
 
-unsigned long(strlen)(const char* s)
+char* strchr(const char* str, int chr)
 {
-    unsigned long k = -1;
-    unsigned char* p = (unsigned char*) s - 1;
-    do {
-        k++;
-    } while (*++p);
-
-    return k;
+    const unsigned char* p = (unsigned char*) str - 1;
+    unsigned long int c = ((unsigned long int) chr & 0xffu);
+    unsigned long int ch;
+    while ((ch = *++p)) {
+        if (ch == c) {
+            return ((char*) p);
+        }
+    }
+    return c ? 0 : (char*) p;
 }
+

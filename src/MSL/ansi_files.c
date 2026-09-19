@@ -2,21 +2,6 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-unsigned int __flush_all(void)
-{
-    unsigned int ret = 0;
-    FILE* file = &__files._stdin;
-
-    while (file) {
-        if (file->mode.file_kind != __closed_file && fflush(file)) {
-            ret = -1;
-        }
-        file = file->next_file;
-    }
-
-    return ret;
-}
-
 void __close_all(void)
 {
     FILE* file = &__files._stdin;
@@ -39,4 +24,19 @@ void __close_all(void)
             }
         }
     }
+}
+
+unsigned int __flush_all(void)
+{
+    unsigned int ret = 0;
+    FILE* file = &__files._stdin;
+
+    while (file) {
+        if (file->mode.file_kind != __closed_file && fflush(file)) {
+            ret = -1;
+        }
+        file = file->next_file;
+    }
+
+    return ret;
 }

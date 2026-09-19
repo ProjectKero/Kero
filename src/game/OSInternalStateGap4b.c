@@ -1,5 +1,8 @@
 #include <dolphin/types.h>
 
+/* Keep the real unreferenced 4-byte gap at 0x8029C3FC. */
+#pragma force_active on
+
 /* Real backing storage for the unclaimed .sbss sub-range 0x8029C3C0-0x8029C4B0,
  * right after dolphin/vi/vi.c's own CurrTvMode claim, ending well before
  * dolphin/gx/GXFifo.c's start (0x8029C4D8) - see
@@ -15,7 +18,6 @@
  * reproduced (same already-accepted gap documented in GXInit.c's own
  * configure.py Object() comment). */
 
-u8 lbl_8029C4AA[0x6];
 u16 __CARDEncode;  /* was lbl_8029C4A8 */
 u8 __DSP_curr_task[0x4];  /* was lbl_8029C4A4 - real type DSPTaskInfo* (dolphin/dsp.h) */
 u8 __DSP_first_task[0x4];  /* was lbl_8029C4A0 - real type DSPTaskInfo* (dolphin/dsp.h) */

@@ -6,11 +6,12 @@
 
 typedef void (*OSResetCallback)(void);
 
+/* Reverse of retail address order (MWCC emits .bss/.sbss in reverse). */
+OSTime HoldDown;
+OSTime HoldUp;
 BOOL LastState;
 BOOL Down;
 OSResetCallback ResetCallback;
-extern OSTime HoldUp; /* real storage still in the unclaimed retail passthrough blob - not defined here, matching __piReg/__cpReg (see GXFifo.c) */
-extern OSTime HoldDown; /* real storage still in the unclaimed retail passthrough blob - not defined here, matching __piReg/__cpReg (see GXFifo.c) */
 
 /* Real SDK global `GameChoice`, already given its own real fixed address
  * elsewhere (see e.g. dolphin/card/CARDMount.c) - each TU that touches it
