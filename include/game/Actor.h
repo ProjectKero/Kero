@@ -44,7 +44,7 @@
 typedef struct Actor {
     void *next;         /* 0x00 - singly-linked actor-list next pointer (a different list than the pool free-list at +0xC) */
     u8 pad04[4];         /* 0x04 */
-    s32 unk08;             /* 0x08 - real scalar, forwarded to an ActorEventRecord's own `result` at one call site */
+    s32 unk08;             /* 0x08 - forwarded as an opaque VM result word at its one confirmed read site (game/ActorEventHandlerCluster_800295B8.c's OpForwardExtraDataField0x8) - that site does no arithmetic/comparison on it, so it does NOT rule out a pointer interpretation; real type still open, see BindTextureFromNestedActorExtraDataField0x32_1's own actor+8 dereference */
     void *poolBackLink;      /* 0x0C - owning pool back-link, set to `pool` on alloc (AllocActorSlot.c) - NOT the free-list link, see freeListNext at +0x1C */
     u32 flags;                /* 0x10 - flags word, OR/AND-masked project-wide */
     u16 param2;                /* 0x14 - AllocActor's own `param2` argument, stored verbatim */
