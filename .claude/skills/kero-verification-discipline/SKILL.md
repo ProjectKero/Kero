@@ -307,6 +307,14 @@ is `False` but every function already shows `fuzzy_match_percent == 100.0`
 
 ## Two more checks worth running on any WIP claim
 
+- **A data file's Matching claim also needs its section layout checked.**
+  `python tools/matching_section_audit.py` compares section names/sizes
+  between each Matching unit's `obj/` and `src/` objects. Per-symbol
+  rawdiff passes even when the whole object compiles into `.data` instead
+  of `.rodata` (missing `const`) or pads odd-sized `char[]` arrays that
+  retail packs - `sweep_data_80143640.c` stayed falsely Matching that way
+  for two weeks and shifted every later data section in main.dol.
+
 - **A global's own bytes need independent verification, not just functions
   that reference it.** A bare `u16 g_foo;` with no initializer silently
   compiles into `.bss` (implicit zero) even when it should be an
