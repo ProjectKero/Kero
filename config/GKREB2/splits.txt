@@ -2302,6 +2302,9 @@ game/SetupHubTransitionHintWidget.c:
 game/VsArenaStateCluster.c:
 	.text       start:0x800C07FC end:0x800C2E80
 
+game/GetNextPadSlot.c:
+	.text       start:0x800C2E80 end:0x800C2FC0
+
 game/DrawVsArenaItemShop.c:
 	.text       start:0x800C3E7C end:0x800C4910
 

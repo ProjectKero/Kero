@@ -19,9 +19,9 @@
 #include "game/fn_80141044.h"
 #include "m2c_macros.h"
 #include "game/TickApproachIntegratorWidget.h"
-#include "game/fn_800C2E80.h"
-#include "game/fn_800C2F00.h"
-#include "game/fn_800C2F80.h"
+#include "game/GetNextPadSlot.h"
+#include "game/GetPrevPadSlot.h"
+#include "game/GetConnectedPadSlot.h"
 
 
 extern VsArenaSetupState *lbl_8029C198; /* see game/MaybeInitVsArenaState.c's own extern comment */
@@ -339,7 +339,7 @@ loop_316:
         for (playerIndex = 0; playerIndex < 5; playerIndex++) {
             playerInput[playerIndex] = 0;
             playerHeld[playerIndex] = 0;
-            pad = fn_800C2F80(state, (s8) playerIndex);
+            pad = GetConnectedPadSlot(state, (s8) playerIndex);
             if (pad != NULL) {
                 playerHeld[playerIndex] = pad->held;
                 playerInput[playerIndex] = pad->trg;
@@ -434,7 +434,7 @@ loop_316:
                     loop_45:
                         if (slotIndex < 5) {
                             if (readyCount < 2) {
-                                if (fn_800C2F80(state, (s8) slotIndex) != NULL) {
+                                if (GetConnectedPadSlot(state, (s8) slotIndex) != NULL) {
                                     state->playerPadSlot[readyCount] = (u8) slotIndex;
                                     readyCount += 1;
                                 }
@@ -496,7 +496,7 @@ loop_316:
         loop_71:
             if (slotIndex < 5) {
                 if (readyCount < 4) {
-                    if (fn_800C2F80(state, (s8) slotIndex) != NULL) {
+                    if (GetConnectedPadSlot(state, (s8) slotIndex) != NULL) {
                         state->playerPadSlot[readyCount] = (u8) slotIndex;
                         readyCount += 1;
                     }
@@ -585,7 +585,7 @@ loop_316:
             break;
         case 2:
             for (slotIndex = 0; slotIndex < 4; slotIndex++) {
-                if (fn_800C2F80(state, (s8) state->playerPadSlot[slotIndex]) == NULL) {
+                if (GetConnectedPadSlot(state, (s8) state->playerPadSlot[slotIndex]) == NULL) {
                     state->playerPadSlot[slotIndex] = 5;
                 }
             }
@@ -654,13 +654,13 @@ loop_316:
                         }
                     }
                     if (anyInput & 8) {
-                        state->playerPadSlot[state->activePlayerCursor] = fn_800C2F00(state, state->playerPadSlot[state->activePlayerCursor]);
+                        state->playerPadSlot[state->activePlayerCursor] = GetPrevPadSlot(state, state->playerPadSlot[state->activePlayerCursor]);
                         state->unk92[state->activePlayerCursor] = 4;
                         state->unkA0[state->activePlayerCursor] = lbl_8029EEE0;
                         MaybePlayUISound(0x177);
                     }
                     if (anyInput & 4) {
-                        state->playerPadSlot[state->activePlayerCursor] = fn_800C2E80(state, state->playerPadSlot[state->activePlayerCursor]);
+                        state->playerPadSlot[state->activePlayerCursor] = GetNextPadSlot(state, state->playerPadSlot[state->activePlayerCursor]);
                         state->unk92[state->activePlayerCursor] = 4;
                         state->unkA0[state->activePlayerCursor] = lbl_8029EEE0;
                         MaybePlayUISound(0x177);

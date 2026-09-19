@@ -4629,10 +4629,13 @@ StockedItemEntry g_stockedItemTableFrench[20] = {
    (g_stockedItemTableEnglish family, this file's own comment above) whose analogous
    `ctx->unkA == 1` case reads g_activeStockedItemTable the same way. The VS Arena
    frog-select screen's OWN draw call (presumably showing the same info
-   while the cursor cycles) has NOT been traced to a specific caller -
-   game/UpdateVsArenaSetupState.c's own still-undecompiled callees
-   (fn_800C2F80/fn_800C2F00/fn_800C2E80/fn_8007D718) are reasonable next
-   candidates, not confirmed.
+   while the cursor cycles) has NOT been traced to a specific caller.
+   RULED OUT: GetConnectedPadSlot/GetPrevPadSlot/GetNextPadSlot (game/
+   GetNextPadSlot.c, formerly fn_800C2E80/fn_800C2F00/fn_800C2F80) are
+   real, now decompiled - they are plain ENTRY-screen controller/COM
+   pad-slot cursor cyclers (state->pads[0..3] connectivity checks), with
+   no connection to the character/frog roster or its draw calls.
+   fn_8007D718 remains an open candidate.
 
    11 of the 15 names live in a separate small .sdata2 pool (this file's
    own extern block above, kSkitterFrogNameEn.. for the English instance) rather
