@@ -18,6 +18,7 @@
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/ScreenFadeOverlay.h"
+#include "game/Color4f.h"
 
 /**
  * @note Address: 0x8005F1A0
@@ -309,8 +310,8 @@ void MaybeInitPicwickState(void) {
     u8 *dstC;
     u8 *row;
     f32 v;
-    Color4f colorStart __attribute__((aligned(16)));
-    Color4f colorEnd __attribute__((aligned(16)));
+    AlignedColor4f colorStart;
+    AlignedColor4f colorEnd;
 
     actorManager = g_actorManager;
     saveSlot = g_currentSaveSlot;
@@ -556,9 +557,9 @@ void MaybeInitPicwickState(void) {
     }
     ConfigurePadRepeatState(1, 0xF, 8, 4);
 
-    colorStart = lbl_80149EE0;
-    colorEnd = lbl_80149EF0;
-    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, lbl_8029DBA8, lbl_8029DBE0);
+    colorStart.c = lbl_80149EE0;
+    colorEnd.c = lbl_80149EF0;
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, lbl_8029DBA8, lbl_8029DBE0);
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
 

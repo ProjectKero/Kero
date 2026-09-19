@@ -42,6 +42,7 @@
 #include "game/SaveSlotSelectDraw.h"
 #include "game/fn_800A132C.h"
 #include "game/FadeColors.h"
+#include "game/Color4f.h"
 
 extern void *g_currentSaveSlot;
 extern s16 g_gameStateIndex;
@@ -227,13 +228,13 @@ void MaybeInitSaveSlotSelectState(void) {
     }
 
     {
-        Color4f colorStart __attribute__((aligned(16)));
-        Color4f colorEnd __attribute__((aligned(16)));
+        AlignedColor4f colorStart;
+        AlignedColor4f colorEnd;
 
-        colorStart = lbl_8014C840;
-        colorEnd = lbl_8014C850;
+        colorStart.c = lbl_8014C840;
+        colorEnd.c = lbl_8014C850;
 
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, lbl_8029EAF0, lbl_8029EB04);
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, lbl_8029EAF0, lbl_8029EB04);
     }
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);

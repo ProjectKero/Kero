@@ -16,6 +16,7 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/FadeColors.h"
+#include "game/Color4f.h"
 
 extern void *g_currentSaveSlot;
 extern VsArenaSetupState *lbl_8029C198; /* VsArenaSetupState's own real backing storage global - this function's only write site */
@@ -156,8 +157,8 @@ void MaybeInitVsArenaState(void) {
     s32 saveFlags32;
     s32 saveFlags33;
     s32 saveFlags7C;
-    Color4f colorStart __attribute__((aligned(16)));
-    Color4f colorEnd __attribute__((aligned(16)));
+    AlignedColor4f colorStart;
+    AlignedColor4f colorEnd;
     s32 player;
     s32 item;
     s32 i;
@@ -311,10 +312,10 @@ void MaybeInitVsArenaState(void) {
     fn_800AD458(actorManager, g_stateAssetTable + 0xCC, 0, 0);
     SetSyncDvdRead();
 
-    colorStart = kFadeColorBlackOpaqueVsArena;
-    colorEnd = kFadeColorBlackTransparentVsArena;
+    colorStart.c = kFadeColorBlackOpaqueVsArena;
+    colorEnd.c = kFadeColorBlackTransparentVsArena;
 
-    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, 1.0f, 0.5f);
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;

@@ -16,6 +16,7 @@
 #include "game/fn_800BC7EC.h"
 #include "game/SetIndirectWord.h"
 #include "game/FlushMessageTextureCacheEntry.h"
+#include "game/Color4f.h"
 
 extern u8 g_frameTimeNeedsReset;
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/WaitAndFadeSaveScreenTransition.c's own copy of this same extern */
@@ -83,9 +84,9 @@ void MaybeInitSlideshowState(void) {
     fn_8013FC14(&lbl_8029C068, ((SaveSlotData *) g_currentSaveSlot)->flags >> 1 & 1);
 
     {
-        Color4f colorStart __attribute__((aligned(16))) = {0.0f, 0.0f, 0.0f, 1.0f};
-        Color4f colorEnd __attribute__((aligned(16))) = {0.0f, 0.0f, 0.0f, 0.0f};
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, 1.0f, 0.5f);
+        AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};
+        AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     }
 
     g_screenFadeOverlay.flags |= 1;

@@ -19,6 +19,7 @@
 #include "game/FadeState.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/GashaponStateRodata.h"
+#include "game/Color4f.h"
 
 extern void *lbl_8029C0E0; /* real Gashapon-state blob pointer, see game/MaybeExitGashaponState.c's own extern comment */
 extern s32 g_renderSlotHandleTable[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment */
@@ -138,8 +139,8 @@ void MaybeInitGashaponState(void) {
     void *child;
     void *gameContext;
     f32 scrollPitch;
-    Color4f colorStart __attribute__((aligned(16)));
-    Color4f colorEnd __attribute__((aligned(16)));
+    AlignedColor4f colorStart;
+    AlignedColor4f colorEnd;
 
     state = (u8 *) GameHeapAlloc(0x788C);
     lbl_8029C0E0 = state;
@@ -227,9 +228,9 @@ void MaybeInitGashaponState(void) {
 
     SetSyncDvdRead();
 
-    colorStart = tbl->fadeColorStart;
-    colorEnd = tbl->fadeColorEnd;
-    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, lbl_8029E088, lbl_8029E078);
+    colorStart.c = tbl->fadeColorStart;
+    colorEnd.c = tbl->fadeColorEnd;
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, lbl_8029E088, lbl_8029E078);
 
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);

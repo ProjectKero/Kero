@@ -26,6 +26,7 @@
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeColors.h"
+#include "game/Color4f.h"
 
 /* CONFIRMED via direct DOL byte read (.data:0x80167518, 7 consecutive
  * big-endian u32 words): {0x8014395c, 0x8014396c, 0x8014397c, 0x8014398c,
@@ -75,8 +76,8 @@ void InitLevelState(void) {
     s32 courseIndex;
     s32 tableIndex;
     s32 sp10;
-    Color4f colorStart __attribute__((aligned(16)));
-    Color4f colorEnd __attribute__((aligned(16)));
+    AlignedColor4f colorStart;
+    AlignedColor4f colorEnd;
 
     MaybeResetActorManager(g_actorManager);
     MaybeSetTaskManagerSlot(0, (void *) fn_800B9B10(1));
@@ -134,9 +135,9 @@ void InitLevelState(void) {
     *(s32 *) (ctx + 0x2B8) = (s32) MaybeCreateWorkerThread((s32) ctx);
     MaybeResumeWorkerThread(ctx);
 
-    colorStart = kFadeColorBlackOpaque;
-    colorEnd = kFadeColorBlackTransparent;
-    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, lbl_8029C8DC, lbl_8029C8C8);
+    colorStart.c = kFadeColorBlackOpaque;
+    colorEnd.c = kFadeColorBlackTransparent;
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, lbl_8029C8DC, lbl_8029C8C8);
 
     g_textClearColor = 0;
     g_screenFadeOverlay.flags |= 1;

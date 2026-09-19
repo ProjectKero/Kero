@@ -17,6 +17,7 @@
 #include "game/OpResetCounterByte0x141.h"
 #include "game/OpSetActorFlagsAndField0x18.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
+#include "game/Color4f.h"
 
 /* GetEndingStateByte's real return type (u8) is a genuine,
  * unfixable dual-prototype mismatch, same class as game/
@@ -114,9 +115,9 @@ extern f32 lbl_8029CFA8;
  */
 void OpSetScreenFadeOverlayColors(ActorEventRecord *record, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    Color4f colorStart __attribute__((aligned(16)));
-    Color4f colorEnd __attribute__((aligned(16)));
-    register f32 *dst1 = &colorStart.r;
+    AlignedColor4f colorStart;
+    AlignedColor4f colorEnd;
+    register f32 *dst1 = &colorStart.c.r;
     s32 word1 = stack[-3];
     register f32 ps0, ps1, ps2, ps3;
 
@@ -130,7 +131,7 @@ void OpSetScreenFadeOverlayColors(ActorEventRecord *record, void *stackRaw) {
 
     {
         register f32 *scalep = lbl_8029BFFC;
-        register f32 *dst2 = &colorEnd.r;
+        register f32 *dst2 = &colorEnd.c.r;
 
         ASM {
             psq_l ps0, 0(scalep), 0, 0
@@ -154,7 +155,7 @@ void OpSetScreenFadeOverlayColors(ActorEventRecord *record, void *stackRaw) {
         }
     }
 
-    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, stack[-4], &colorStart, &colorEnd, *(f32 *) &stack[-1], lbl_8029CFA8);
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, stack[-4], &colorStart.c, &colorEnd.c, *(f32 *) &stack[-1], lbl_8029CFA8);
 
     if (g_screenFadeOverlay.kind == SCREEN_FADE_OVERLAY_KIND_VISUAL) {
         g_screenFadeOverlay.flags |= 1;

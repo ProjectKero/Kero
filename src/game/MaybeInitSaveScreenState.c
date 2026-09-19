@@ -24,6 +24,7 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/FadeColors.h"
+#include "game/Color4f.h"
 
 extern void *lbl_8029C168; /* the Save-screen state's own private blob pointer, see game/MaybeExitSaveScreenState.c's own extern comment */
 extern s32 g_frameTimeNeedsReset;
@@ -202,13 +203,13 @@ void MaybeInitSaveScreenState(void) {
     }
 
     {
-        Color4f colorStart __attribute__((aligned(16)));
-        Color4f colorEnd __attribute__((aligned(16)));
+        AlignedColor4f colorStart;
+        AlignedColor4f colorEnd;
 
-        colorStart = kSaveScreenFadeInColorStart;
-        colorEnd = kSaveScreenFadeInColorEnd;
+        colorStart.c = kSaveScreenFadeInColorStart;
+        colorEnd.c = kSaveScreenFadeInColorEnd;
 
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, lbl_8029EB38, lbl_8029EB60);
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, lbl_8029EB38, lbl_8029EB60);
     }
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);

@@ -14,6 +14,7 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/FadeColors.h"
+#include "game/Color4f.h"
 
 extern s8 g_frameTimeNeedsReset;
 extern void *g_currentSaveSlot;
@@ -421,13 +422,13 @@ void MaybeInitScorecardState(void) {
          * realignment prologue (`clrlwi`/`subfic`/`stwux`) instead of a
          * plain `stwu` frame. Filled B before A, matching that same
          * precedent's confirmed load/store interleaving order. */
-        Color4f colorStart __attribute__((aligned(16)));
-        Color4f colorEnd __attribute__((aligned(16)));
+        AlignedColor4f colorStart;
+        AlignedColor4f colorEnd;
 
-        colorEnd = kFadeColorBlackTransparentScorecard;
-        colorStart = kFadeColorBlackOpaqueScorecard;
+        colorEnd.c = kFadeColorBlackTransparentScorecard;
+        colorStart.c = kFadeColorBlackOpaqueScorecard;
 
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, lbl_8029E210, lbl_8029E250);
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, lbl_8029E210, lbl_8029E250);
     }
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);

@@ -5,6 +5,7 @@
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/FadeColors.h"
+#include "game/Color4f.h"
 
 extern f32 kHalf2; /* 0.5f - see game/HubTransitionUpdate.c's own extern comment */
 
@@ -24,13 +25,13 @@ extern f32 kHalf2; /* 0.5f - see game/HubTransitionUpdate.c's own extern comment
  * order makes it worse.
  */
 void StartBootSplashExitFade(void) {
-    Color4f colorStart __attribute__((aligned(16)));
-    Color4f colorEnd __attribute__((aligned(16)));
+    AlignedColor4f colorStart;
+    AlignedColor4f colorEnd;
 
-    colorStart = kFadeColorOpaqueBlack;
-    colorEnd = kFadeColorTransparentBlack;
+    colorStart.c = kFadeColorOpaqueBlack;
+    colorEnd.c = kFadeColorTransparentBlack;
 
-    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, SCREEN_FADE_OVERLAY_KIND_VISUAL, &colorStart, &colorEnd, kHalf2, kHalf2);
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, SCREEN_FADE_OVERLAY_KIND_VISUAL, &colorStart.c, &colorEnd.c, kHalf2, kHalf2);
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;

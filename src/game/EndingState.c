@@ -15,6 +15,7 @@
 #include "game/FadeState.h"
 #include "game/game.h"
 #include "game/SetupActorFogCurveParams.h"
+#include "game/Color4f.h"
 extern u8 g_stateAssetTable[0xD0];
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/WaitAndFadeSaveScreenTransition.c's own copy of this same extern */
 extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant selector flag, feeds MaybeInitEndingState's own g_stateAssetTable index computation */
@@ -109,9 +110,9 @@ void MaybeInitEndingState(void) {
     *(f32 *) ((u8 *) sub + 0x2c) = 1.0f;
 
     {
-        Color4f colorStart __attribute__((aligned(16))) = {0.0f, 0.0f, 0.0f, 1.0f};
-        Color4f colorEnd __attribute__((aligned(16))) = {0.0f, 0.0f, 0.0f, 0.0f};
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, 1.0f, 0.5f);
+        AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};
+        AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     }
 
     g_screenFadeOverlay.flags |= 1;

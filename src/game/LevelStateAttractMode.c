@@ -39,6 +39,7 @@
 #include "game/SnapActorToGroundHeight.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/FadeColors.h"
+#include "game/Color4f.h"
 extern s32 g_textClearColor;
 extern s8 g_frameTimeNeedsReset;
 extern f32 kRoundDataField0x3CZero;
@@ -127,8 +128,8 @@ void MaybeInitLevelStateAttractMode(void) {
     u8 *ctx;
     s32 i;
     ActorManager *actorManager;
-    Color4f colorStart __attribute__((aligned(16)));
-    Color4f colorEnd __attribute__((aligned(16)));
+    AlignedColor4f colorStart;
+    AlignedColor4f colorEnd;
 
     /* Cache g_actorManager into a local, matching retail's own register
      * allocation: ground-truth disasm shows it read ONCE (into r28) right at
@@ -334,9 +335,9 @@ void MaybeInitLevelStateAttractMode(void) {
         fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);
     }
 
-    colorStart = kFadeColorBlackOpaqueAttractMode;
-    colorEnd = kFadeColorBlackTransparentAttractMode;
-    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, lbl_8029E9F4, lbl_8029E9F8);
+    colorStart.c = kFadeColorBlackOpaqueAttractMode;
+    colorEnd.c = kFadeColorBlackTransparentAttractMode;
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, lbl_8029E9F4, lbl_8029E9F8);
 
     g_screenFadeOverlay.flags |= 1;
     *(s32 *) (ctx + 0x7C) = 0;

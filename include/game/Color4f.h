@@ -8,4 +8,9 @@ typedef struct {
     f32 r, g, b, a;
 } Color4f;
 
+/* A Color4f the game keeps 16-byte aligned on the stack. */
+typedef struct AlignedColor4f {
+    Color4f c;
+} AlignedColor4f __attribute__((aligned(16)));
+
 #endif

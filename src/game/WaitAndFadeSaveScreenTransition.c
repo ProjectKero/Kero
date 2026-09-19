@@ -8,6 +8,7 @@
 #include "game/MaybeGetConfigField0x30.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeColors.h"
+#include "game/Color4f.h"
 
 
 extern f32 lbl_8029EB38; /* SetScreenFadeOverlayThresholds's own trailing e/f args - real role not confirmed */
@@ -64,13 +65,13 @@ s32 WaitAndFadeSaveScreenTransition(void *state, PadSlot *pad, f32 dt) {
     ScreenFadeOverlay *overlay = &g_screenFadeOverlay;
 
     if (*(u8 *) ((u8 *) state + 2) == 0) {
-        Color4f colorStart __attribute__((aligned(16)));
-        Color4f colorEnd __attribute__((aligned(16)));
+        AlignedColor4f colorStart;
+        AlignedColor4f colorEnd;
 
-        colorStart = kSaveScreenFadeColorStart;
-        colorEnd = kSaveScreenFadeColorEnd;
+        colorStart.c = kSaveScreenFadeColorStart;
+        colorEnd.c = kSaveScreenFadeColorEnd;
 
-        SetScreenFadeOverlayThresholds(overlay, 2, &colorStart, &colorEnd, lbl_8029EB38, lbl_8029EB4C);
+        SetScreenFadeOverlayThresholds(overlay, 2, &colorStart.c, &colorEnd.c, lbl_8029EB38, lbl_8029EB4C);
         SetScreenFadeOverlayEasingType(overlay, 1);
 
         if (*(u8 *) ((u8 *) state + 0x6C) != 0) {

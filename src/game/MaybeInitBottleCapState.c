@@ -16,6 +16,7 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/FadeColors.h"
+#include "game/Color4f.h"
 
 extern void *g_currentSaveSlot;
 extern void *lbl_8029C138; /* the Bottle Cap gallery state's own private blob pointer, size 0x8 per symbols.txt, see game/ExitBottleCapState.c's own extern comment - this function's only write site */
@@ -89,8 +90,8 @@ void MaybeInitBottleCapState(void) {
     void *state;
     u8 unlockedCount;
     s32 i;
-    Color4f colorStart __attribute__((aligned(16)));
-    Color4f colorEnd __attribute__((aligned(16)));
+    AlignedColor4f colorStart;
+    AlignedColor4f colorEnd;
 
     state = GameHeapAlloc(0x1F90);
     lbl_8029C138 = state;
@@ -154,10 +155,10 @@ void MaybeInitBottleCapState(void) {
         *(f32 *) ((u8 *) actor + 0x2C) = kBottleCapActorOne;
     }
 
-    colorStart = lbl_8014A9E0;
-    colorEnd = lbl_8014A9F0;
+    colorStart.c = lbl_8014A9E0;
+    colorEnd.c = lbl_8014A9F0;
 
-    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, 1.0f, 0.5f);
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;
     SetAmbientSoundChannel(0, 7);

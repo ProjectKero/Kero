@@ -26,6 +26,7 @@
 #include "game/FadeState.h"
 #include "game/VsSetupStateRodata.h"
 #include "game/AlignedMtx44.h"
+#include "game/Color4f.h"
 
 
 extern const f32 lbl_8029E490;
@@ -348,8 +349,8 @@ void MaybeInitVsSetupState(void) {
     ActorManager *actorManager = g_actorManager;
     u8 *w;
     AlignedMtx44 unusedMtx;
-    Color4f colorStart __attribute__((aligned(16)));
-    Color4f colorEnd __attribute__((aligned(16)));
+    AlignedColor4f colorStart;
+    AlignedColor4f colorEnd;
     u8 *grid;
     u8 *rec;
     s32 i;
@@ -634,10 +635,10 @@ void MaybeInitVsSetupState(void) {
     ConfigurePadRepeatState(1, 0xF, 8, 4);
     SetSyncDvdRead();
 
-    colorStart = table->fadeColorStart;
-    colorEnd = table->fadeColorEnd;
+    colorStart.c = table->fadeColorStart;
+    colorEnd.c = table->fadeColorEnd;
 
-    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, lbl_8029E494, lbl_8029E4D4);
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, lbl_8029E494, lbl_8029E4D4);
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;

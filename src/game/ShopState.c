@@ -24,6 +24,7 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/FadeColors.h"
+#include "game/Color4f.h"
 
 /**
  * @note Address: 0x80066540
@@ -351,13 +352,13 @@ void MaybeInitShopState(void) {
     SetSyncDvdRead();
 
     {
-        Color4f colorStart __attribute__((aligned(16)));
-        Color4f colorEnd __attribute__((aligned(16)));
+        AlignedColor4f colorStart;
+        AlignedColor4f colorEnd;
 
-        colorStart = lbl_8014A290;
-        colorEnd = lbl_8014A2A0;
+        colorStart.c = lbl_8014A290;
+        colorEnd.c = lbl_8014A2A0;
 
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, lbl_8029DCD4, lbl_8029DD84);
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, lbl_8029DCD4, lbl_8029DD84);
     }
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);

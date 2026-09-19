@@ -25,6 +25,7 @@
 #include "game/MaybeInitSoundTestState.h"
 #include "game/SetVec3.h"
 #include "game/ConfigurePadRepeatState.h"
+#include "game/Color4f.h"
 
 extern volatile BOOL g_frameUpdateSuspended;
 extern PadSlot *g_padStatus;
@@ -428,9 +429,9 @@ void MaybeInitSoundTestState(void) {
     ConfigurePadRepeatState(1, 0xf, 8, 4);
 
     {
-        Color4f colorStart __attribute__((aligned(16))) = {0.0f, 0.0f, 0.0f, 1.0f};
-        Color4f colorEnd __attribute__((aligned(16))) = {0.0f, 0.0f, 0.0f, 0.0f};
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, 1.0f, -1.4f);
+        AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};
+        AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, -1.4f);
     }
 
     g_screenFadeOverlay.flags |= 1;

@@ -83,6 +83,7 @@
 #include "game/SnapActorToGroundHeight.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/WriteS16RecordFields.h"
+#include "game/Color4f.h"
 
 
 extern PadSlot *g_padStatus;
@@ -894,8 +895,8 @@ void InitLevelStateStrokePlay(void) {
     s32 i;
     s32 channel;
     ActorManager *actorManager;
-    Color4f colorStart __attribute__((aligned(16)));
-    Color4f colorEnd __attribute__((aligned(16)));
+    AlignedColor4f colorStart;
+    AlignedColor4f colorEnd;
 
     lbl_8029C142 = 0;
     actorManager = g_actorManager;
@@ -1079,9 +1080,9 @@ void InitLevelStateStrokePlay(void) {
         fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);
     }
 
-    colorStart = kFadeColorBlackOpaqueStrokePlay;
-    colorEnd = kFadeColorBlackTransparentStrokePlay;
-    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, lbl_8029E8B4, lbl_8029E8B8);
+    colorStart.c = kFadeColorBlackOpaqueStrokePlay;
+    colorEnd.c = kFadeColorBlackTransparentStrokePlay;
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, lbl_8029E8B4, lbl_8029E8B8);
 
     g_screenFadeOverlay.flags |= 1;
     *(s32 *) (ctx + 0x11C) = 0;
