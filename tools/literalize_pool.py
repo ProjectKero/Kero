@@ -1,0 +1,159 @@
+"""Usage: python tools/literalize_pool.py <unit> [--dry-run]
+   e.g. python tools/literalize_pool.py game/fn_80012E04
+
+Turns a unit's `extern f32/f64` .sdata2 pool constants (lbl_ or named) into
+plain literals and gives the unit that .sdata2 range in splits.txt, so
+MWCC emits the pool itself the way retail's TU did. Only acts when the
+constants form one contiguous, 8-aligned, unowned range that no other src
+file references. Values are read from orig/GKREB2/sys/main.dol.
+
+Confirm with `ninja build/GKREB2/ok` (delete build/GKREB2/config.json
+first) and revert the unit if the checksum fails.
+"""
+import os, re, struct, sys
+
+
+def load_symbols():
+    out = {}
+    for line in open('config/GKREB2/symbols.txt', encoding='utf-8'):
+        m = re.match(r'(\S+) = (\.\w+):0x([0-9A-Fa-f]+); // .*?size:0x([0-9A-Fa-f]+)', line)
+        if m:
+            out[m.group(1)] = (m.group(2), int(m.group(3), 16), int(m.group(4), 16))
+    return out
+
+
+def load_splits():
+    out, unit = [], None
+    for line in open('config/GKREB2/splits.txt', encoding='utf-8'):
+        m = re.match(r'^(\S.*):\s*$', line)
+        if m:
+            unit = m.group(1)
+            continue
+        m = re.match(r'\s+(\.\w+)\s+start:0x([0-9A-Fa-f]+) end:0x([0-9A-Fa-f]+)', line)
+        if m and unit and unit != 'Sections':
+            out.append((m.group(1), int(m.group(2), 16), int(m.group(3), 16), unit))
+    return out
+
+
+def owner(splits, sec, addr):
+    for s, a, b, u in splits:
+        if s == sec and a <= addr < b:
+            return u
+    return None
+
+
+def dol_reader():
+    d = open('orig/GKREB2/sys/main.dol', 'rb').read()
+    offs = struct.unpack('>18I', d[0:72])
+    addrs = struct.unpack('>18I', d[0x48:0x90])
+    sizes = struct.unpack('>18I', d[0x90:0xD8])
+
+    def read(a, n):
+        for o, s, z in zip(offs, addrs, sizes):
+            if s <= a < s + z:
+                return d[o + a - s:o + a - s + n]
+        raise ValueError(hex(a))
+    return read
+
+
+def float_literal(v):
+    for p in range(1, 18):
+        s = '%.*g' % (p, v)
+        if struct.unpack('>f', struct.pack('>f', float(s)))[0] == v:
+            break
+    if 'e' not in s and '.' not in s and 'inf' not in s and 'nan' not in s:
+        s += '.0'
+    return s + 'f'
+
+
+def double_literal(v):
+    s = repr(v)
+    if 'e' not in s and '.' not in s:
+        s += '.0'
+    return s
+
+
+def main():
+    unit = sys.argv[1]
+    dry = '--dry-run' in sys.argv
+    path = 'src/%s.c' % unit
+    text = open(path, encoding='latin-1', newline='').read()
+    nl = '\r\n' if '\r\n' in text else '\n'
+    syms = load_symbols()
+    splits = load_splits()
+    read = dol_reader()
+
+    decls = re.findall(r'^extern\s+(?:const\s+)?(f32|f64|float|double)\s+(\w+);[^\r\n]*\r?\n', text, re.M)
+    decls = [(t, n) for t, n in decls if n in syms and syms[n][0] == '.sdata2']
+    if not decls:
+        sys.exit('%s: no extern .sdata2 float constants' % unit)
+
+    # other src files referencing these names
+    names = {n for _, n in decls}
+    for root, _, files in os.walk('src'):
+        for f in files:
+            p = os.path.join(root, f).replace('\\', '/')
+            if p == path or not f.endswith(('.c', '.h')):
+                continue
+            t = open(p, encoding='latin-1').read()
+            shared = [n for n in names if re.search(r'\b%s\b' % n, t)]
+            if shared:
+                sys.exit('%s: %s also referenced by %s' % (unit, shared, p))
+
+    # retail asm still linked from obj/ (auto splits, NonMatching units) can reference them too
+    matching = set(re.findall(r'Object\(Matching, "([^"]+)\.c"', open('configure.py', encoding='utf-8').read()))
+    for root, _, files in os.walk('build/GKREB2/asm'):
+        for f in files:
+            asm_unit = os.path.relpath(os.path.join(root, f), 'build/GKREB2/asm').replace('\\', '/')[:-2]
+            if not f.endswith('.s') or asm_unit == unit or asm_unit in matching:
+                continue
+            t = open(os.path.join(root, f), encoding='latin-1').read()
+            shared = [n for n in names if re.search(r'\b%s@' % n, t)]
+            if shared:
+                sys.exit('%s: %s also referenced by asm %s' % (unit, shared, asm_unit))
+
+    for _, n in decls:
+        if re.search(r'&\s*%s\b|\b%s\s*\[' % (n, n), text):
+            sys.exit('%s: %s is used by address or index' % (unit, n))
+
+    addrs = sorted((syms[n][1], syms[n][2], n) for _, n in decls)
+    start = addrs[0][0]
+    end = max(a + s for a, s, _ in addrs)
+    end = (end + 7) & ~7
+    if start % 8:
+        sys.exit('%s: pool starts at %#x, not 8-aligned (mid-TU)' % (unit, start))
+    # every symbol inside [start, end) must be one of ours
+    inside = [n for n, (sec, a, s) in syms.items() if sec == '.sdata2' and start <= a < end]
+    extra = sorted(set(inside) - names)
+    if extra:
+        sys.exit('%s: range %#x-%#x also holds %s' % (unit, start, end, extra))
+    for a in range(start, end, 4):
+        o = owner(splits, '.sdata2', a)
+        if o:
+            sys.exit('%s: %#x already owned by %s' % (unit, a, o))
+
+    for t, n in decls:
+        _, a, size = syms[n]
+        raw = read(a, size)
+        if t in ('f32', 'float'):
+            lit = float_literal(struct.unpack('>f', raw)[0])
+        else:
+            lit = double_literal(struct.unpack('>d', raw)[0])
+        text = re.sub(r'^extern\s+(?:const\s+)?\w+\s+%s;[^\r\n]*\r?\n' % n, '', text, flags=re.M)
+        text = re.sub(r'\b%s\b' % n, lit, text)
+        print('  %s = %s' % (n, lit))
+
+    sp = open('config/GKREB2/splits.txt', encoding='utf-8', newline='').read()
+    snl = '\r\n' if '\r\n' in sp else '\n'
+    m = re.search(r'^%s:[^\n]*\n((?:\t[^\n]*\n)*)' % re.escape(unit + '.c'), sp, re.M)
+    if not m:
+        sys.exit('%s: no splits.txt entry' % unit)
+    line = '\t.sdata2     start:0x%08X end:0x%08X%s' % (start, end, snl)
+    sp = sp[:m.end()] + line + sp[m.end():] if not m.group(1) else sp[:m.end(1)] + line + sp[m.end(1):]
+    print('%s: .sdata2 0x%08X-0x%08X' % (unit, start, end))
+    if not dry:
+        open(path, 'w', encoding='latin-1', newline='').write(text)
+        open('config/GKREB2/splits.txt', 'w', encoding='utf-8', newline='').write(sp)
+
+
+main()

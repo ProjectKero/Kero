@@ -81,9 +81,15 @@ def main():
     psrc, usrc = 'src/' + prev, 'src/' + unit
     pc, uc = read(psrc), read(usrc)
     snl = '\r\n' if '\r\n' in pc else '\n'
-    have = set(l.strip() for l in pc.splitlines() if l.strip().startswith('#include'))
-    body = snl.join(l for l in uc.splitlines() if not (l.strip().startswith('#include') and l.strip() in have))
-    merged = pc.rstrip() + snl + snl + '/* ---- formerly %s (same retail translation unit) ---- */' % unit + snl + snl + body.strip() + snl
+    # includes go into prev's include block; externs prev already declares are dropped
+    plines = pc.splitlines()
+    have = set(l.strip() for l in plines)
+    new_includes = [l for l in uc.splitlines() if l.strip().startswith('#include') and l.strip() not in have]
+    body = snl.join(l for l in uc.splitlines()
+                    if not (l.strip().startswith('#include') or (l.startswith('extern ') and l.strip() in have)))
+    last_inc = max([i for i, l in enumerate(plines) if l.strip().startswith('#include')], default=-1)
+    plines[last_inc + 1:last_inc + 1] = new_includes
+    merged = snl.join(plines).rstrip() + snl + snl + re.sub(r'^(\s*\r?\n)+', '', body).rstrip() + snl
 
     cfg = read('configure.py')
     cfg2, n = re.subn(r'^[ \t]*Object\(\w+, "' + re.escape(unit) + r'"[^\r\n]*\r?\n', '', cfg, flags=re.M)

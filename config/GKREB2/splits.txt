@@ -1841,10 +1841,7 @@ game/PoolNodeReleaseHook.c:
 	.text       start:0x800B1C58 end:0x800B1D88
 
 game/InitRenderSlotFromTemplate.c:
-	.text       start:0x800B1D88 end:0x800B1E40
-
-game/AllocRenderSlotFromKey.c:
-	.text       start:0x800B1E40 end:0x800B2058
+	.text       start:0x800B1D88 end:0x800B2058
 
 game/fn_800B2058.c:
 	.text       start:0x800B2058 end:0x800B21B4
@@ -3526,13 +3523,7 @@ game/GameHeap.c:
 	.sbss       start:0x8029C858 end:0x8029C860
 
 game/BuildNodeWorldToLocalMtx.c:
-	.text       start:0x8012A03C end:0x8012A190
-
-game/fn_8012A190.c:
-	.text       start:0x8012A190 end:0x8012A244
-
-game/BuildNodeLocalToWorldMtx.c:
-	.text       start:0x8012A244 end:0x8012A2EC
+	.text       start:0x8012A03C end:0x8012A2EC
 
 game/AllocExtraBuffer.c:
 	.text       start:0x8012A2EC end:0x8012A378
