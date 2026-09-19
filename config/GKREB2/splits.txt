@@ -3542,17 +3542,9 @@ game/ReadSignedNibbleFromStream.c:
 game/sweep/sweep_80127D20.c:
 	.text       start:0x80127D20 end:0x80127D5C
 
-game/Z_Realloc.c:
-	.text       start:0x80127D5C end:0x80128028
-
-game/GameHeapAlloc.c:
-	.text       start:0x80128028 end:0x80128134
-
-game/GameHeapFree.c:
-	.text       start:0x80128134 end:0x8012822C
-
 game/GameHeap.c:
-	.text       start:0x8012822C end:0x801282E4
+	.text       start:0x80127D5C end:0x801282E4
+	.rodata     start:0x801640A8 end:0x80164108
 	.sbss       start:0x8029C858 end:0x8029C860
 
 game/BuildNodeWorldToLocalMtx.c:

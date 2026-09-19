@@ -7,8 +7,9 @@ piece can only link at its retail address as part of the unit before it).
 
 - appends <unit.c>'s source to <prev_unit.c> (skipping #include lines the
   destination already has)
-- extends <prev_unit.c>'s split ranges over <unit.c>'s (each section must be
-  contiguous) and removes <unit.c>'s splits.txt block
+- extends <prev_unit.c>'s split ranges over <unit.c>'s (a section both have
+  must be contiguous; one only <unit.c> has is added) and removes <unit.c>'s
+  splits.txt block
 - removes <unit.c>'s Object(...) line from configure.py and deletes the file
 
 Paths are relative to src/ (e.g. game/GameStates.c). Rebuild afterwards and
@@ -51,12 +52,20 @@ def main():
         sys.exit('unit not found in splits.txt: %s' % (prev if prev not in blocks else unit))
     psecs, usecs = blocks[prev][2], blocks[unit][2]
     for sec, (a, b) in usecs.items():
-        if sec not in psecs or psecs[sec][1] != a:
+        if sec in psecs and psecs[sec][1] != a:
             sys.exit('%s %s (%#x) is not contiguous with %s (%s)' % (unit, sec, a, prev, psecs.get(sec)))
     # rewrite prev's ranges
     pstart, pend, _ = blocks[prev]
     pblock = s[pstart:pend]
+    order = ['.init', '.text', '.ctors', '.dtors', '.rodata', '.data', '.bss', '.sdata', '.sbss', '.sdata2', '.sbss2']
     for sec, (a, b) in usecs.items():
+        if sec not in psecs:
+            # prev has no such section: insert the piece's range in section order
+            line = '	%-11s start:0x%08X end:0x%08X' % (sec, a, b) + nl
+            later = [m for m in re.finditer(r'	(\.\w+)\s', pblock) if order.index(m.group(1)) > order.index(sec)]
+            at = later[0].start() if later else len(pblock)
+            pblock = pblock[:at] + line + pblock[at:]
+            continue
         pa = psecs[sec][0]
         pblock = re.sub(r'(\t' + re.escape(sec) + r'\s+start:0x%08X end:)0x[0-9A-Fa-f]+' % pa,
                         lambda m: m.group(1) + '0x%08X' % b, pblock, flags=re.I)
