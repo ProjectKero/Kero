@@ -41,7 +41,7 @@ extern const char lbl_801644D0[]; /* "invalid literal/length code" */
 /**
  * @note Address: 0x8013CC04
  * @note Size: 0x594
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Real zlib 1.1.3 inflate_fast, the tight literal/length/distance-pair
  * copy loop used when at least 258 bytes of output window space and 10
