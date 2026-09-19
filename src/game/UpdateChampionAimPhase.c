@@ -153,7 +153,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
     if ((u8) M2C_FIELD(ctx, u8 *, 2) == 0) {
         void *channel = M2C_FIELD(rec, void **, 0x10);
         void *rec2;
-        s32 childA;
+        Actor *childA;
         void *childB;
 
         fn_800111F4(M2C_FIELD(rec, s32 *, 4), 1);
@@ -165,7 +165,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         }
 
         rec2 = ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0) + 0x14;
-        childA = M2C_FIELD(rec2, s32 *, 0x10);
+        childA = M2C_FIELD(rec2, Actor **, 0x10);
         childB = M2C_FIELD(rec2, void **, 0x14);
 
         if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
@@ -181,7 +181,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
             fn_8000B680(rec2, childA, NULL);
             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
             fn_800224DC(childA, 1);
-            SwitchAnimChannel((void *) (s32) childA, 0);
+            SwitchAnimChannel(childA, 0);
             if ((u8) M2C_FIELD(rec2, u8 *, 3) == 0xA) {
                 SetAnimChannelNodeFlag(M2C_FIELD(rec2, void **, 4), 5, 0);
                 SetAnimChannelNodeFlag(M2C_FIELD(rec2, void **, 8), 5, 1);
@@ -501,10 +501,10 @@ tilt_check : {
         if (flags & 1) {
             if (M2C_FIELD(ctx, f32 *, 0x484) > lbl_8029C980) {
                 void *rec3 = ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0) + 0x14;
-                s32 childA2;
+                Actor *childA2;
                 void *childB2;
                 M2C_FIELD(ctx, s32 *, 4) = (s32) (flags & 0xFFFFFFFE);
-                childA2 = M2C_FIELD(rec3, s32 *, 0x10);
+                childA2 = M2C_FIELD(rec3, Actor **, 0x10);
                 childB2 = M2C_FIELD(rec3, void **, 0x14);
                 if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
                     fn_8000B680(rec3, childA2, childB2);
@@ -519,7 +519,7 @@ tilt_check : {
                     fn_8000B680(rec3, childA2, NULL);
                     M2C_FIELD(childB2, s32 *, 0x10) = (s32) (M2C_FIELD(childB2, s32 *, 0x10) | 0x20000000 | 0x40);
                     fn_800224DC(childA2, 1);
-                    SwitchAnimChannel((void *) (s32) childA2, 0);
+                    SwitchAnimChannel(childA2, 0);
                     if ((u8) M2C_FIELD(rec3, u8 *, 3) == 0xA) {
                         SetAnimChannelNodeFlag(M2C_FIELD(rec3, void **, 4), 5, 0);
                         SetAnimChannelNodeFlag(M2C_FIELD(rec3, void **, 8), 5, 1);
@@ -528,10 +528,10 @@ tilt_check : {
             }
         } else if (M2C_FIELD(ctx, f32 *, 0x484) < lbl_8029C900) {
             void *rec4 = ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0) + 0x14;
-            s32 childA3;
+            Actor *childA3;
             void *childB3;
             M2C_FIELD(ctx, s32 *, 4) = (s32) (flags | 1);
-            childA3 = M2C_FIELD(rec4, s32 *, 0x10);
+            childA3 = M2C_FIELD(rec4, Actor **, 0x10);
             childB3 = M2C_FIELD(rec4, void **, 0x14);
             if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
                 fn_8000B680(rec4, childA3, childB3);
@@ -546,7 +546,7 @@ tilt_check : {
                 fn_8000B680(rec4, childA3, NULL);
                 M2C_FIELD(childB3, s32 *, 0x10) = (s32) (M2C_FIELD(childB3, s32 *, 0x10) | 0x20000000 | 0x40);
                 fn_800224DC(childA3, 1);
-                SwitchAnimChannel((void *) (s32) childA3, 0);
+                SwitchAnimChannel(childA3, 0);
                 if ((u8) M2C_FIELD(rec4, u8 *, 3) == 0xA) {
                     SetAnimChannelNodeFlag(M2C_FIELD(rec4, void **, 4), 5, 0);
                     SetAnimChannelNodeFlag(M2C_FIELD(rec4, void **, 8), 5, 1);

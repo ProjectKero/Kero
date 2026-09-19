@@ -416,7 +416,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
                 if (fn_80040FEC(marker, marker + 0x54, 0) != 0) {
                     fn_8003ED64(marker);
                     *(u16 *) (marker + 0x7e) = 0;
-                    fn_800224DC((s32) arg0, 0xA);
+                    fn_800224DC(arg0, 0xA);
                 } else {
                     fn_800128F8(arg0, arg1);
                 }
@@ -585,7 +585,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
                     fn_800B32D0(hitNode, arg0, vecC, st + 0x28, *(f32 *) (obj + 0x80), vecC[2], vecC[0]);
                 }
 
-                fn_800224DC((s32) arg0, 0x17);
+                fn_800224DC(arg0, 0x17);
             }
         }
     }

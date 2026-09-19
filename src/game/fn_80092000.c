@@ -125,7 +125,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
     }
 
     if (ctx[2] == 0) {
-        s32 childA = M2C_FIELD(rec, s32 *, 0x10);
+        Actor *childA = M2C_FIELD(rec, Actor **, 0x10);
         void *childB = M2C_FIELD(rec, void **, 0x14);
 
         fn_800111F4(M2C_FIELD(rec, s32 *, 4), 1);
@@ -145,7 +145,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
             fn_8000B680(rec, childA, NULL);
             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
             fn_800224DC(childA, 1);
-            SwitchAnimChannel((void *) childA, 0);
+            SwitchAnimChannel(childA, 0);
         }
 
         M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) | 0xC0000000);
@@ -341,10 +341,10 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                 s32 flags = M2C_FIELD(ctx, s32 *, 4);
                 if (flags & 1) {
                     if (M2C_FIELD(ctx, f32 *, 0x484) > lbl_8029E8B0) {
-                        s32 childA;
+                        Actor *childA;
                         void *childB;
                         M2C_FIELD(ctx, s32 *, 4) = (s32) (flags & 0xFFFFFFFE);
-                        childA = M2C_FIELD(rec, s32 *, 0x10);
+                        childA = M2C_FIELD(rec, Actor **, 0x10);
                         childB = M2C_FIELD(rec, void **, 0x14);
                         if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
                             fn_8000B680(rec, childA, childB);
@@ -355,14 +355,14 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                             fn_8000B680(rec, childA, NULL);
                             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
                             fn_800224DC(childA, 1);
-                            SwitchAnimChannel((void *) childA, 0);
+                            SwitchAnimChannel(childA, 0);
                         }
                     }
                 } else if (M2C_FIELD(ctx, f32 *, 0x484) < lbl_8029E8A4) {
-                    s32 childA;
+                    Actor *childA;
                     void *childB;
                     M2C_FIELD(ctx, s32 *, 4) = (s32) (flags | 1);
-                    childA = M2C_FIELD(rec, s32 *, 0x10);
+                    childA = M2C_FIELD(rec, Actor **, 0x10);
                     childB = M2C_FIELD(rec, void **, 0x14);
                     if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
                         fn_8000B680(rec, childA, childB);
@@ -373,7 +373,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                         fn_8000B680(rec, childA, NULL);
                         M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
                         fn_800224DC(childA, 1);
-                        SwitchAnimChannel((void *) childA, 0);
+                        SwitchAnimChannel(childA, 0);
                     }
                 }
             }
@@ -632,10 +632,10 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                 s32 flags = M2C_FIELD(ctx, s32 *, 4);
                 if (flags & 1) {
                     if (M2C_FIELD(ctx, f32 *, 0x484) > lbl_8029E8B0) {
-                        s32 childA;
+                        Actor *childA;
                         void *childB;
                         M2C_FIELD(ctx, s32 *, 4) = (s32) (flags & 0xFFFFFFFE);
-                        childA = M2C_FIELD(rec, s32 *, 0x10);
+                        childA = M2C_FIELD(rec, Actor **, 0x10);
                         childB = M2C_FIELD(rec, void **, 0x14);
                         if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
                             fn_8000B680(rec, childA, childB);
@@ -646,14 +646,14 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                             fn_8000B680(rec, childA, NULL);
                             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
                             fn_800224DC(childA, 1);
-                            SwitchAnimChannel((void *) childA, 0);
+                            SwitchAnimChannel(childA, 0);
                         }
                     }
                 } else if (M2C_FIELD(ctx, f32 *, 0x484) < lbl_8029E8A4) {
-                    s32 childA;
+                    Actor *childA;
                     void *childB;
                     M2C_FIELD(ctx, s32 *, 4) = (s32) (flags | 1);
-                    childA = M2C_FIELD(rec, s32 *, 0x10);
+                    childA = M2C_FIELD(rec, Actor **, 0x10);
                     childB = M2C_FIELD(rec, void **, 0x14);
                     if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
                         fn_8000B680(rec, childA, childB);
@@ -664,7 +664,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                         fn_8000B680(rec, childA, NULL);
                         M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
                         fn_800224DC(childA, 1);
-                        SwitchAnimChannel((void *) childA, 0);
+                        SwitchAnimChannel(childA, 0);
                     }
                 }
             }

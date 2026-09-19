@@ -19,5 +19,5 @@
  */
 void OpForwardTwoValues36(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_800224DC(stack[-2], stack[-1]);
+    fn_800224DC((Actor *) stack[-2], stack[-1]);
 }

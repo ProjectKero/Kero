@@ -523,7 +523,7 @@ f32 UpdateGroundLedgeProbeMovementState(void *arg0, void *arg1, f32 farg0) {
             if (fn_80040FEC(marker, (u8 *) marker + 0x54, 0) != 0) {
                 fn_8003ED64(marker);
                 *(u16 *) ((u8 *) marker + 0x7E) = 0;
-                fn_800224DC((s32) arg0, 0xA);
+                fn_800224DC(arg0, 0xA);
             }
             goto block_56;
         }
@@ -603,7 +603,7 @@ block_19:
                     if (fn_80040FEC(marker, (u8 *) marker + 0x54, 0) != 0) {
                         fn_8003ED64(marker);
                         *(u16 *) ((u8 *) marker + 0x7E) = 0;
-                        fn_800224DC((s32) arg0, 0xA);
+                        fn_800224DC(arg0, 0xA);
                         goto block_56;
                     }
                 }
@@ -619,13 +619,13 @@ block_56b:
         u16 sel = *(u16 *) (obj + 0x114) & 0xFF00;
         switch (sel) {
         case 0x400:
-            fn_800224DC((s32) arg0, 0x1C);
+            fn_800224DC(arg0, 0x1C);
             break;
         case 0x300:
-            fn_800224DC((s32) arg0, 0x1A);
+            fn_800224DC(arg0, 0x1A);
             break;
         case 0x700:
-            fn_800224DC((s32) arg0, 0x1D);
+            fn_800224DC(arg0, 0x1D);
             break;
         default: {
             f32 dx = *(f32 *) (obj + 0x6C);
@@ -832,7 +832,7 @@ block_56b:
 
                 if (!skip && ((*(s32 *) ((u8 *) hitNode + 0x10) & 0x200004) == 4)) {
                     fn_80012E04(arg0, arg1, (f32 *) (self + 0x38), *(f32 *) (obj + 0x9C));
-                    fn_800224DC((s32) arg0, 6);
+                    fn_800224DC(arg0, 6);
                 }
             }
         }
@@ -1119,7 +1119,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                             }
                         } else if (*(s32 *) ((u8 *) hitNode + 0x10) & 0x200104) {
                             *(void **) (obj + 4) = hitNode;
-                            fn_800224DC((s32) arg0, 0x17);
+                            fn_800224DC(arg0, 0x17);
                             return;
                         }
                     }
@@ -1224,7 +1224,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                 *(f32 *) (obj + 0x74) = lbl_8029CAD4;
 
                 evt = (sel == 0x300) ? 0x1A : ((sel == 0x700) ? 0x1D : 0x1C);
-                fn_800224DC((s32) arg0, evt);
+                fn_800224DC(arg0, evt);
             }
 
             {
@@ -1345,7 +1345,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
         }
 
         if (*(u8 *) (obj + 0x7E) > 4U) {
-            fn_800224DC((s32) arg0, 0x20);
+            fn_800224DC(arg0, 0x20);
             *(s32 *) ((u8 *) g_levelData + 4) &= 0xFBFFFFFF;
             fn_8004F678(g_levelData);
             return;
@@ -1391,7 +1391,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
             }
 
             if (hitEvent != 0) {
-                fn_800224DC((s32) arg0, 0xA);
+                fn_800224DC(arg0, 0xA);
                 if (*(u8 *) (obj + 0x44) == 1) {
                     fn_8004F7E4(arg0, lbl_8029CB90);
                 }
@@ -1409,7 +1409,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                     *(f32 *) (obj + 0x6C) = lbl_8029CAD4;
                     *(f32 *) (obj + 0x70) = lbl_8029CAD4;
                     *(f32 *) (obj + 0x74) = lbl_8029CAD4;
-                    fn_800224DC((s32) arg0, 0x1B); /* real disasm also forwards actorManager->0x1c's own 0x360/0x368 cache and the accel-scaled reflection here (6 extra register args) - not modeled, see file's own comment */
+                    fn_800224DC(arg0, 0x1B); /* real disasm also forwards actorManager->0x1c's own 0x360/0x368 cache and the accel-scaled reflection here (6 extra register args) - not modeled, see file's own comment */
                     (void) actorNode;
                 } else if (sel2 == 0x300 || sel2 == 0x700 || sel2 == 0x400 || (s8) (u8) flags114 >= 0) {
                     if (sel2 != 0x300 && sel2 != 0x700 && sel2 != 0x400) {
@@ -1419,7 +1419,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                         *(f32 *) (obj + 0x6C) = lbl_8029CAD4;
                         *(f32 *) (obj + 0x70) = lbl_8029CAD4;
                         *(f32 *) (obj + 0x74) = lbl_8029CAD4;
-                        fn_800224DC((s32) arg0, evt);
+                        fn_800224DC(arg0, evt);
                     }
                 } else {
                     fn_800128F8(arg0, arg1);
@@ -1635,7 +1635,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
         }
         fn_80140E6C(self + 0x5C);
 
-        fn_800224DC((s32) arg0, 0xF); return 0.0f;
+        fn_800224DC(arg0, 0xF); return 0.0f;
     }
 
     {
@@ -1705,13 +1705,13 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
         switch (code) {
         case 4:
             if (*(s32 *) (obj + 0xBC) == 0x14) {
-                fn_800224DC((s32) arg0, 0x12); return 0.0f;
+                fn_800224DC(arg0, 0x12); return 0.0f;
             }
             /* fallthrough */
         case 2:
-            fn_800224DC((s32) arg0, 0x11); return 0.0f;
+            fn_800224DC(arg0, 0x11); return 0.0f;
         case 3:
-            fn_800224DC((s32) arg0, 0xF); return 0.0f;
+            fn_800224DC(arg0, 0xF); return 0.0f;
         default:
         case -1: {
             void *hitNode = NULL;
@@ -1895,7 +1895,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                                 }
                             }
                         }
-                        fn_800224DC((s32) arg0, 0x17); return 0.0f;
+                        fn_800224DC(arg0, 0x17); return 0.0f;
                     }
                     goto search_nearby;
                 }
@@ -2093,7 +2093,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                             }
                         }
                         fn_80140E6C(self + 0x5C);
-                        fn_800224DC((s32) arg0, 0xE); return 0.0f;
+                        fn_800224DC(arg0, 0xE); return 0.0f;
                     }
 
                     {
@@ -2101,20 +2101,20 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                         if (r != 2) {
                             return (f32) r;
                         }
-                        fn_800224DC((s32) arg0, 0x10); return 0.0f;
+                        fn_800224DC(arg0, 0x10); return 0.0f;
                     }
                 }
 
                 if (*(s32 *) ((u8 *) hitNode + 0x10) & 0x200004) {
                     s32 r = fn_8001267C(arg0, arg1, 0x18, &sp64, 0);
                     if (r == 2) {
-                        fn_800224DC((s32) arg0, 0x10); return 0.0f;
+                        fn_800224DC(arg0, 0x10); return 0.0f;
                     }
                     if (r >= 2) {
                         return (f32) r;
                     }
                     if (r >= 1) {
-                        fn_800224DC((s32) arg0, 0xE); return 0.0f;
+                        fn_800224DC(arg0, 0xE); return 0.0f;
                     }
                     return (f32) r;
                 }
@@ -2125,7 +2125,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                 s32 r = fn_8001267C(arg0, arg1, 0x18, &sp64, 0);
 
                 if (r == 2) {
-                    fn_800224DC((s32) arg0, 0x10); return 0.0f;
+                    fn_800224DC(arg0, 0x10); return 0.0f;
                 }
                 if (r < 2) {
                     if (r == 0) {
@@ -2222,7 +2222,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                                     *(f32 *) (obj + 0x64) = *(f32 *) ((u8 *) found + 4);
                                     *(s32 *) (obj + 0x68) = z;
                                     *(void **) (obj + 4) = NULL;
-                                    fn_800224DC((s32) arg0, 0x17); return 0.0f;
+                                    fn_800224DC(arg0, 0x17); return 0.0f;
                                 }
                             }
 
@@ -2269,12 +2269,12 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                                     }
                                 }
                                 fn_80140E6C(self + 0x5C);
-                                fn_800224DC((s32) arg0, 0xE); return 0.0f;
+                                fn_800224DC(arg0, 0xE); return 0.0f;
                             }
                         }
                     }
                 }
-                fn_800224DC((s32) arg0, 0x10); return 0.0f;
+                fn_800224DC(arg0, 0x10); return 0.0f;
             }
         }
         }
@@ -2745,7 +2745,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                                 }
                             }
                             fn_80140E6C(self + 0x5C);
-                            fn_800224DC((s32) arg0, 0xE);
+                            fn_800224DC(arg0, 0xE);
                         }
                     }
                 } else {

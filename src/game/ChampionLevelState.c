@@ -496,7 +496,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
 
             {
                 void *rec2 = (u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0) + 0x14;
-                s32 childA = M2C_FIELD(rec2, s32 *, 0x10);
+                Actor *childA = M2C_FIELD(rec2, Actor **, 0x10);
                 void *childB = M2C_FIELD(rec2, void **, 0x14);
                 void *actorLink;
 
@@ -513,7 +513,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                     fn_8000B680(rec2, childA, NULL);
                     M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
                     fn_800224DC(childA, 1);
-                    SwitchAnimChannel((void *) (s32) childA, 0);
+                    SwitchAnimChannel(childA, 0);
                     if ((u8) M2C_FIELD(rec2, u8 *, 3) == 0xA) {
                         SetAnimChannelNodeFlag(M2C_FIELD(rec2, void **, 4), 5, 0);
                         SetAnimChannelNodeFlag(M2C_FIELD(rec2, void **, 8), 5, 1);

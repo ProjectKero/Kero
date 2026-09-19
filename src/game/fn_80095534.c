@@ -366,9 +366,9 @@ void fn_80095534(void *ctx_, void *actor, void *padEvent, f32 dt) {
                 }
 
                 if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
-                    fn_8000B680(rec, M2C_FIELD(rec, s32 *, 0x10), M2C_FIELD(rec, void **, 0x14));
+                    fn_8000B680(rec, M2C_FIELD(rec, Actor **, 0x10), M2C_FIELD(rec, void **, 0x14));
                 } else {
-                    fn_8000B680(rec, M2C_FIELD(rec, s32 *, 0x10), NULL);
+                    fn_8000B680(rec, M2C_FIELD(rec, Actor **, 0x10), NULL);
                 }
 
                 switch ((s32) M2C_FIELD(actor, u8 *, 0x2F0)) {

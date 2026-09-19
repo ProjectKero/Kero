@@ -277,7 +277,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
                 *(s32 *) ((u8 *) g_levelData + 4) &= 0xFBFFFFFF;
                 *(s32 *) ((u8 *) g_levelData + 4) |= 0x20;
                 MaybeInvokeMarkerCallbackB(0x118, self + 0x38, 100.0f);
-                fn_800224DC((s32) arg0, 0xE);
+                fn_800224DC(arg0, 0xE);
             } else {
                 s32 vecOut[3];
 
@@ -312,7 +312,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
                 fn_8003ED64(marker);
                 *(u16 *) ((u8 *) marker + 0x7e) = 0;
 
-                fn_800224DC((s32) arg0, 0xB);
+                fn_800224DC(arg0, 0xB);
                 if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                     fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                 }
@@ -488,7 +488,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
                         fn_800B32D0(hitNode, arg0, st + 0x30, st + 0x24, *(f32 *) (obj + 0x80), vecC[2], vecC[0]);
                     }
 
-                    fn_800224DC((s32) arg0, 0x17);
+                    fn_800224DC(arg0, 0x17);
                 }
             }
         }
@@ -978,7 +978,7 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
                     fn_800B32D0(hitNode, arg0, vecC, st + 0x28, *(f32 *) (obj + 0x80), vecC[2], vecC[0]);
                 }
 
-                fn_800224DC((s32) arg0, 0x17);
+                fn_800224DC(arg0, 0x17);
             }
         }
     }

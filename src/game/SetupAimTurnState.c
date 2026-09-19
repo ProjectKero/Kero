@@ -87,7 +87,7 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
             fn_800111F4(M2C_FIELD(rec, s32 *, 0xC), 1);
         }
         {
-            s32 childA = M2C_FIELD(rec, s32 *, 0x10);
+            Actor *childA = M2C_FIELD(rec, Actor **, 0x10);
             void *childB = M2C_FIELD(rec, void **, 0x14);
             if (!(M2C_FIELD(arg0, s32 *, 4) & 1)) {
                 fn_8000B680(rec, childA, childB);
@@ -98,7 +98,7 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
                 fn_8000B680(rec, childA, NULL);
                 M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
                 fn_800224DC(childA, 1);
-                SwitchAnimChannel((void *) childA, 0);
+                SwitchAnimChannel(childA, 0);
             }
         }
         M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) | 0xC0000000);
@@ -311,10 +311,10 @@ block_40:
         if (flags & 1) {
             if (M2C_FIELD(arg0, f32 *, 0x484) > lbl_8029E9F0) {
                 void *rec2 = (u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0) + 0x14;
-                s32 childA;
+                Actor *childA;
                 void *childB;
                 M2C_FIELD(arg0, s32 *, 4) = (s32) (flags & 0xFFFFFFFE);
-                childA = M2C_FIELD(rec2, s32 *, 0x10);
+                childA = M2C_FIELD(rec2, Actor **, 0x10);
                 childB = M2C_FIELD(rec2, void **, 0x14);
                 if (!(M2C_FIELD(arg0, s32 *, 4) & 1)) {
                     fn_8000B680(rec2, childA, childB);
@@ -325,15 +325,15 @@ block_40:
                     fn_8000B680(rec2, childA, NULL);
                     M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
                     fn_800224DC(childA, 1);
-                    SwitchAnimChannel((void *) childA, 0);
+                    SwitchAnimChannel(childA, 0);
                 }
             }
         } else if (M2C_FIELD(arg0, f32 *, 0x484) < lbl_8029E9E4) {
             void *rec2 = (u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0) + 0x14;
-            s32 childA;
+            Actor *childA;
             void *childB;
             M2C_FIELD(arg0, s32 *, 4) = (s32) (flags | 1);
-            childA = M2C_FIELD(rec2, s32 *, 0x10);
+            childA = M2C_FIELD(rec2, Actor **, 0x10);
             childB = M2C_FIELD(rec2, void **, 0x14);
             if (!(M2C_FIELD(arg0, s32 *, 4) & 1)) {
                 fn_8000B680(rec2, childA, childB);
@@ -344,7 +344,7 @@ block_40:
                 fn_8000B680(rec2, childA, NULL);
                 M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
                 fn_800224DC(childA, 1);
-                SwitchAnimChannel((void *) childA, 0);
+                SwitchAnimChannel(childA, 0);
             }
         }
     }

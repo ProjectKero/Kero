@@ -348,9 +348,9 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
                 }
 
                 if (fireMarker) {
-                    fn_800224DC((s32) arg0, 0x11);
+                    fn_800224DC(arg0, 0x11);
                 } else {
-                    fn_800224DC((s32) arg0, 0x12);
+                    fn_800224DC(arg0, 0x12);
                 }
 
                 fn_80140DE4(self + 0x5c, obj + 0xf8);
@@ -481,7 +481,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
         *(f32 *) (self + 0x40) = *(f32 *) (self + 0x40) + *(f32 *) (self + 0x58) * wB + *(f32 *) (self + 0x64) * wA;
 
         if (*(u32 *) (obj + 0) & 0x80000000U) {
-            fn_800224DC((s32) arg0, *(u8 *) (obj + 0x7b));
+            fn_800224DC(arg0, *(u8 *) (obj + 0x7b));
         }
 
         if (!(*(u32 *) (obj + 0) & 0x2000)) {
@@ -577,7 +577,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
                         fn_800B32D0(hitNode, arg0, st2 + 0x28, st2 + 0x1c, *(f32 *) (obj + 0x80), vecC[2], vecC[0]);
                     }
 
-                    fn_800224DC((s32) arg0, 0x17);
+                    fn_800224DC(arg0, 0x17);
                 }
             }
         }

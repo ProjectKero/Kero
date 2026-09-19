@@ -233,7 +233,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
             if ((u32) M2C_FIELD(rec, u32 *, 0xC) != 0U) {
                 fn_800111F4(M2C_FIELD(rec, s32 *, 0xC), 0);
             }
-            fn_800224DC((s32) anim, 0);
+            fn_800224DC(anim, 0);
             M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) & 0xBFFFFFFC);
 
             newActor = fn_800ABF8C(actorManager, 0);

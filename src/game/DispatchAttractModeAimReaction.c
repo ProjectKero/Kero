@@ -373,13 +373,13 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
                             M2C_FIELD(arg0, void **, 0x294) = anim;
                             MaybeSetTargetIdAndFlag(childB, 1);
                             if (M2C_FIELD(arg0, s32 *, 4) & 1) {
-                                fn_800224DC((s32) anim, 3);
+                                fn_800224DC(anim, 3);
                                 MaybeInvokeMarkerCallbackB(0x144U, (u8 *) childB + 0x38, 20.0f);
                                 if ((s8) M2C_FIELD(rec, s8 *, 0x7D) >= 0) {
                                     InitRumbleChannelPattern(lbl_8029C068, (s8) M2C_FIELD(rec, s8 *, 0x7D), lbl_8029EA48, lbl_8029EA4C, lbl_8029EA50, kRoundDataField0x3CZero);
                                 }
                             } else {
-                                fn_800224DC((s32) anim, 2);
+                                fn_800224DC(anim, 2);
                                 MaybeInvokeMarkerCallbackB(lbl_801647A4[M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u16 *, 0x78)], (u8 *) childB + 0x38, 20.0f);
                                 if ((s8) M2C_FIELD(rec, s8 *, 0x7D) >= 0) {
                                     s32 flags2 = M2C_FIELD(arg0, s32 *, 4);

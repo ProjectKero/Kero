@@ -218,7 +218,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
                 *(u32 *) ((u8 *) g_levelData + 4) &= ~0x04000000;
                 *(u32 *) ((u8 *) g_levelData + 4) |= 0x20;
                 MaybeInvokeMarkerCallbackB(0x118, self + 0x38, 100.0f);
-                fn_800224DC((s32) self, 0xe);
+                fn_800224DC((Actor *) self, 0xe);
             } else {
                 s32 band;
                 f32 bound;
@@ -289,7 +289,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
                     fn_8003ED64(marker);
                     *(u16 *) (marker + 0x7e) = 0;
 
-                    fn_800224DC((s32) self, 0xb);
+                    fn_800224DC((Actor *) self, 0xb);
                     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                         fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                     }
@@ -307,7 +307,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
         }
     }
 
-    fn_800224DC((s32) self, 0x13);
+    fn_800224DC((Actor *) self, 0x13);
     UpdateSwingRotationMovementState(self, companion, farg0);
     return 1;
 }

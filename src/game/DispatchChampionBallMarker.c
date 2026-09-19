@@ -237,7 +237,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
             slot44 = src2;
             M2C_FIELD(slot44, s32 *, 0x10) = (s32) (M2C_FIELD(slot44, s32 *, 0x10) | 0x08000000);
             M2C_FIELD(temp_r30, f32 *, 0x34) = (f32) (ComputeDistance3D((f32 *) dst) / g_motionTrailBuffer.distanceScale);
-            fn_800224DC((s32) actor, 8);
+            fn_800224DC(actor, 8);
             actorLink = M2C_FIELD(M2C_FIELD(temp_r30, void **, 0x4C), void **, 0x74);
             M2C_FIELD(actorLink, u16 *, 0x56) = (u16) (M2C_FIELD(actorLink, u16 *, 0x56) & 0xFFFE);
             actorLink2 = M2C_FIELD(M2C_FIELD(temp_r30, void **, 0x50), void **, 0x74);

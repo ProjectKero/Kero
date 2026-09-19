@@ -355,7 +355,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                     MaybeInvokeMarkerCallbackB(0x118, self + 0x38, 100.0f);
                     *(u32 *) ((u8 *) g_levelData + 4) |= 0x20;
                 }
-                fn_800224DC((s32) arg0, 6);
+                fn_800224DC(arg0, 6);
                 return;
             }
         }

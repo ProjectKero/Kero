@@ -694,7 +694,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                     *(f32 *) (obj + 0x6c) = lbl_8029CAD4;
                     *(f32 *) (obj + 0x70) = lbl_8029CAD4;
                     *(f32 *) (obj + 0x74) = lbl_8029CAD4;
-                    fn_800224DC((s32) arg0, 0x1B);
+                    fn_800224DC(arg0, 0x1B);
                     return;
                 } else if ((s8) (u8) *(u16 *) (obj + 0x114) < 0) {
                     s32 index;
@@ -710,7 +710,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                     } else {
                         index = 0x19;
                     }
-                    fn_800224DC((s32) arg0, index);
+                    fn_800224DC(arg0, index);
                     return;
                 } else {
                     fn_800128F8(arg0, arg1);
@@ -843,7 +843,7 @@ tail:
                     }
                 } else if ((flags & 0x200104) == 4) {
                     *(void **) (obj + 4) = hitNode;
-                    fn_800224DC((s32) arg0, 0x17);
+                    fn_800224DC(arg0, 0x17);
                     return;
                 }
             }
@@ -932,11 +932,11 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
 
     if (*(u32 *) (obj + 0) & 0x80000000U) {
         if (*(s32 *) (obj + 0) & 0x1000) {
-            fn_800224DC((s32) arg0, 0x14);
+            fn_800224DC(arg0, 0x14);
             UpdateSwingCorridorMovementState(arg0, arg1, farg0);
             return;
         }
-        fn_800224DC((s32) arg0, 0x13);
+        fn_800224DC(arg0, 0x13);
         MaybeInvokeMarkerCallbackB((*(u16 *) (obj + 0x78) == 4) + 0x152, self + 0x38, 100.0f);
     }
 
@@ -948,13 +948,13 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
         if (fn_80011DD0(arg0, arg1, obj + 0x10, *(f32 *) seg) != 0) {
             *(s32 *) (obj + 0) |= 0x1000;
             if (*(f32 *) (obj + 0x10) < lbl_8029CAE8) {
-                fn_800224DC((s32) arg0, 0x14);
+                fn_800224DC(arg0, 0x14);
                 UpdateSwingCorridorMovementState(arg0, arg1, farg0);
                 return;
             }
         } else if (fn_8001211C(arg0, *(f32 *) seg) != 0) {
             *(s32 *) (obj + 0) |= 0x1000;
-            fn_800224DC((s32) arg0, 0x14);
+            fn_800224DC(arg0, 0x14);
             UpdateSwingCorridorMovementState(arg0, arg1, farg0);
             return;
         }
@@ -1283,7 +1283,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
                     fn_800B32D0(hitNode, arg0, vecC, st + 0x28, *(f32 *) (obj + 0x80), vecC[2], vecC[0]);
                 }
 
-                fn_800224DC((s32) arg0, 0x17);
+                fn_800224DC(arg0, 0x17);
             }
         }
     }
@@ -1427,7 +1427,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                 *(s32 *) ((u8 *) g_levelData + 4) &= 0xFBFFFFFF;
                 *(s32 *) ((u8 *) g_levelData + 4) |= 0x20;
                 MaybeInvokeMarkerCallbackB(0x118, self + 0x38, 100.0f);
-                fn_800224DC((s32) arg0, 0xE);
+                fn_800224DC(arg0, 0xE);
             } else {
                 s32 vecOut[3];
 
@@ -1462,7 +1462,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                 fn_8003ED64(marker);
                 *(u16 *) ((u8 *) marker + 0x7e) = 0;
 
-                fn_800224DC((s32) arg0, 0xB);
+                fn_800224DC(arg0, 0xB);
                 if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                     fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                 }
@@ -1710,7 +1710,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                             fn_800B32D0(hitNode, arg0, vecC, st2 + 0x28, *(f32 *) (obj + 0x80), vecC[2], vecC[0]);
                         }
 
-                        fn_800224DC((s32) arg0, 0x17);
+                        fn_800224DC(arg0, 0x17);
                     }
                 }
             }
@@ -1792,11 +1792,11 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
         *(s32 *) ((u8 *) g_levelData + 4) &= 0xFBFFFFFF;
         fn_8004F678(g_levelData);
         if (*(s32 *) (obj + 0) & 0x1000) {
-            fn_800224DC((s32) arg0, 0x14);
+            fn_800224DC(arg0, 0x14);
             UpdateSwingCorridorMovementState(arg0, arg1, farg0);
             return;
         }
-        fn_800224DC((s32) arg0, 0x13);
+        fn_800224DC(arg0, 0x13);
         UpdateSwingRotationMovementState(arg0, arg1, farg0);
         return;
     }
@@ -1948,7 +1948,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                                 *(s32 *) ((u8 *) g_levelData + 4) &= 0xFBFFFFFF;
                                 *(s32 *) ((u8 *) g_levelData + 4) |= 0x20;
                                 MaybeInvokeMarkerCallbackB(0x118, self + 0x38, 100.0f);
-                                fn_800224DC((s32) arg0, 0xE);
+                                fn_800224DC(arg0, 0xE);
                             } else {
                                 s32 vecOut[3];
 
@@ -1983,7 +1983,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                                 fn_8003ED64(marker);
                                 *(u16 *) ((u8 *) marker + 0x7e) = 0;
 
-                                fn_800224DC((s32) arg0, 0xB);
+                                fn_800224DC(arg0, 0xB);
                                 if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                                     fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                                 }
@@ -2167,7 +2167,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
 
             if ((u32) *(u32 *) (obj + 0xB8) >= 0x3E7U) {
                 if (*(s32 *) (obj + 0) & 0x1000) {
-                    fn_800224DC((s32) arg0, 0x15);
+                    fn_800224DC(arg0, 0x15);
                 } else {
                     *(f32 *) (obj + 0xC4) = lbl_8029CAFC;
                 }
@@ -2333,7 +2333,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                             fn_800B32D0(hitNode, arg0, vecC, st + 0x28, *(f32 *) (obj + 0x80), vecC[2], vecC[0]);
                         }
 
-                        fn_800224DC((s32) arg0, 0x17);
+                        fn_800224DC(arg0, 0x17);
                     }
                 }
             }
