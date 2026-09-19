@@ -37,7 +37,11 @@ typedef void* (*ARAMUploadCallback)(u32, u32);
 typedef u32 (*SND_MESSAGE_CALLBACK)(u32, u32);
 
 extern SND_MESSAGE_CALLBACK salMessageCallback;
+#if MUSY_VERSION <= MUSY_VERSION_CHECK(2, 0, 1)
 extern SND_HOOKS salHooks;
+#else
+extern SND_HOOKS_EX salHooks;
+#endif
 
 extern u32 dspHRTFOn;
 
@@ -49,6 +53,9 @@ u32 hwFrq2Pitch(u32 frq);
 void hwOff(s32 vid);
 bool hwIsStudioActive(u8 studio);
 void* hwGetStreamPlayBuffer(u8 hwStreamHandle);
+#if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
+u32 hwGetStreamARAMAddr(u8 hwStreamHandle);
+#endif
 s32 hwInit(u32* frq, u16 numVoices, u16 numStudios, u32 flags); /* extern */
 void hwExit();
 void hwInitSamplePlayback(u32 v, u16 smpID, void* newsmp, u32 set_defadsr, u32 prio,
@@ -62,13 +69,16 @@ void hwDisableIrq();
 void* hwTransAddr(void* samples);
 void hwExitStream(u8 id);
 void hwSaveSample(void* header, void* data
-#if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
+#if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
                   ,
                   ARAMInfo* aramInfo
 #endif
 );
-void hwRemoveSample(void* header, void* data
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
+u32 hwGetAvailableSampleMemory(ARAMInfo* ai);
+#endif
+void hwRemoveSample(void* header, void* data
+#if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
                     ,
                     ARAMInfo* aramInfo
 #endif
@@ -82,6 +92,9 @@ void hwExitSampleMem();
 void hwSetVirtualSampleLoopBuffer(u32 voice, void* addr, u32 len);
 u16 hwGetSampleID(u32 voice);
 u8 hwGetSampleType(u32 voice);
+#if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
+void* hwGetSampleExtraData(u32 voice);
+#endif
 void hwChangeStudioMix(u8 studio, u32 isMaster);
 void hwSetStreamLoopPS(u32 voice, u8 ps);
 void hwFlushStream(void* base, u32 offset, u32 bytes, u8 hwStreamHandle, void (*callback)(size_t),
@@ -123,19 +136,59 @@ void hwSetADSR(u32 v, void* _adsr, u8 mode);
 
 extern u32 aramSize;
 extern u8* aramBase;
+#if MUSY_TARGET == MUSY_TARGET_DOLPHIN
 void aramInit(u32 length);
 void aramExit();
 size_t aramGetStreamBufferAddress(u8 id, size_t* len);
 void aramUploadData(void* mram, u32 aram, u32 len, u32 highPrio, void (*callback)(size_t),
                     u32 user);
 void aramFreeStreamBuffer(u8 id);
-void* aramStoreData(void* src, u32 len);
-void aramRemoveData(void* aram, u32 len);
+void* aramStoreData(void* src, u32 len
+#if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
+                    ,
+                    ARAMInfo* ai
+#endif
+);
+void aramRemoveData(void* aram, u32 len
+#if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
+                    ,
+                    ARAMInfo* ai
+#endif
+);
 u8 aramAllocateStreamBuffer(u32 len);
 unsigned long aramGetZeroBuffer();
+#if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
+u32 aramGetAvailableBytes(ARAMInfo* ai);
+#endif
 void aramSetUploadCallback(ARAMUploadCallback callback, u32 chunckSize);
 void aramSyncTransferQueue();
-
+#elif MUSY_TARGET == MUSY_TARGET_PC
+  void aramInit(unsigned long length);
+  void aramExit();
+  size_t aramGetStreamBufferAddress(u8 id, size_t* len);
+  void aramUploadData(void* mram, u32 aram, u32 len, u32 highPrio, void (*callback)(size_t),
+                      u32 user);
+  void aramFreeStreamBuffer(u8 id);
+  void* aramStoreData(void* src, unsigned long len
+  #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
+                      ,
+                      ARAMInfo* ai
+  #endif
+  );
+  void aramRemoveData(void* aram, unsigned long len
+  #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
+                      ,
+                      ARAMInfo* ai
+  #endif
+  );
+  u8 aramAllocateStreamBuffer(u32 len);
+  unsigned long aramGetZeroBuffer();
+#if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
+  u32 aramGetAvailableBytes(ARAMInfo* ai);
+#endif
+  void aramSetUploadCallback(ARAMUploadCallback callback, unsigned long chunckSize);
+  void aramSyncTransferQueue();
+#endif
 #ifdef __cplusplus
 }
 #endif

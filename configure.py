@@ -309,7 +309,7 @@ cflags_musyx = [
     "-DMUSY_TARGET=MUSY_TARGET_DOLPHIN",
     "-DMUSY_VERSION_MAJOR=2",
     "-DMUSY_VERSION_MINOR=0",
-    "-DMUSY_VERSION_PATCH=1",
+    "-DMUSY_VERSION_PATCH=0",
 ]
 
 cflags_rel = [

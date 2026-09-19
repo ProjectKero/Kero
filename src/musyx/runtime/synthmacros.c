@@ -1,12 +1,12 @@
 #include "musyx/assert.h"
 #include "musyx/hardware.h"
 #include "musyx/macros.h"
+#include "musyx/sal.h"
 #include "musyx/seq.h"
 #include "musyx/snd.h"
 #include "musyx/synth.h"
 #include "musyx/synth_dbtab.h"
 #include "musyx/synthdata.h"
-#include "musyx/sal.h"
 
 #include <float.h>
 #include <string.h>
@@ -1631,7 +1631,14 @@ static void macHandleActive(SYNTH_VOICE* svoice) {
     case 0x5a:
       mcmdSRCModeSelect(svoice, &cstep);
       break;
-#if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
+#if MUSY_VERSION == MUSY_VERSION_CHECK(2, 0, 1) || MUSY_VERSION == MUSY_VERSION_CHECK(2, 0, 3)
+    case 0x5e:
+      mcmdFilterSwitchSelect(svoice, &cstep);
+      break;
+    case 0x5f:
+      mcmdFilterParameterSelect(svoice, &cstep);
+      break;
+#elif MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
     case 0x5e:
       mcmdFilterParameterSelect(svoice, &cstep);
       break;
@@ -1754,7 +1761,7 @@ static void TimeQueueAdd(SYNTH_VOICE* svoice) {
     }
   } else {
     svoice->nextTimeQueueMacro = sv;
-    if (svoice->prevTimeQueueMacro = sv->prevTimeQueueMacro) {
+    if ((svoice->prevTimeQueueMacro = sv->prevTimeQueueMacro)) {
       sv->prevTimeQueueMacro->nextTimeQueueMacro = svoice;
     } else {
       macTimeQueueRoot = svoice;
@@ -1793,7 +1800,7 @@ void macMakeActive(SYNTH_VOICE* sv) {
   MUSY_ASSERT(sv->addr!=NULL);
   /* clang-format on */
   UnYieldMacro(sv, 0);
-  if (sv->nextMacActive = macActiveMacroRoot) {
+  if ((sv->nextMacActive = macActiveMacroRoot)) {
     macActiveMacroRoot->prevMacActive = sv;
   }
   sv->prevMacActive = NULL;

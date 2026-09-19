@@ -101,7 +101,7 @@ static u32 do_voice_portamento(u8 key, u8 midi, u8 midiSet, u32 isMaster, u32* r
   legatoVoiceIsStarting = FALSE;
   vid = SND_ID_ERROR;
 
-  for (i = 0, sv = synthVoice; i < synthInfo.voiceNum; ++i, ++sv) {
+  for (i = 0, sv = synthVoice; i < synthInfo.voiceNum; ++i, sv++) {
     if (
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(1, 5, 4)
         sv->block == 0 &&
@@ -193,7 +193,7 @@ static u32 StartLayer(u16 layerID, s16 prio, u8 maxVoices,
   }
 
   mKey = key & 0x7f;
-  for (; n != 0; --n, ++l) {
+  for (; n != 0; --n, l++) {
     if (l->id == 0xffff || l->keyLow > mKey || l->keyHigh < mKey) {
       continue;
     }
@@ -235,15 +235,15 @@ static u32 StartLayer(u16 layerID, s16 prio, u8 maxVoices,
 
     switch (l->id & 0xC000) {
     case 0:
-      new_id = macStart(l->id, prio, maxVoices, allocId, k | key & 0x80, v, p, midi, midiSet,
+      new_id = macStart(l->id, prio, maxVoices, allocId, k | (key & 0x80), v, p, midi, midiSet,
                         section, step, trackid, 0, vGroup, studio, itd);
       break;
     case 0x4000:
-      new_id = StartKeymap(l->id, prio, maxVoices, allocId, k | key & 0x80, v, p, midi, midiSet,
+      new_id = StartKeymap(l->id, prio, maxVoices, allocId, k | (key & 0x80), v, p, midi, midiSet,
                            section, step, trackid, 0, vGroup, studio, itd);
       break;
     case 0x8000:
-      new_id = StartLayer(l->id, prio, maxVoices, allocId, k | key & 0x80, v, p, midi, midiSet,
+      new_id = StartLayer(l->id, prio, maxVoices, allocId, k | (key & 0x80), v, p, midi, midiSet,
                           section, step, trackid, 0, vGroup, studio, itd);
       break;
     }
@@ -321,11 +321,11 @@ static u32 StartKeymap(u16 keymapID, s16 prio, u8 maxVoices,
         if (vid != 0xffffffff) {
           return vid;
         }
-        return macStart(keymap[o].id, prio, maxVoices, allocId, k | key & 0x80, vol, panning, midi,
+        return macStart(keymap[o].id, prio, maxVoices, allocId, k | (key & 0x80), vol, panning, midi,
                         midiSet, section, step, trackid, vidFlag, vGroup, studio, itd);
       }
 
-      return StartLayer(keymap[o].id, prio, maxVoices, allocId, k | key & 0x80, vol, panning, midi,
+      return StartLayer(keymap[o].id, prio, maxVoices, allocId, k | (key & 0x80), vol, panning, midi,
                         midiSet, section, step, trackid, vidFlag & 0xff, vGroup, studio, itd);
     }
   }
@@ -422,7 +422,7 @@ static u32 convert_cents(SYNTH_VOICE* svoice, u32 ccents) {
 
   cpitch = sndGetPitch(ccents / 65536, svoice->sInfo) * 65536;
   if ((curDetune = ccents & 0xffff) != 0) {
-    cpitch += curDetune * ((sndPitchUpOne(cpitch / 65536) & 0xffff) - (cpitch / 65536 & 0xffff));
+    cpitch += curDetune * ((sndPitchUpOne(cpitch / 65536) & 0xffff) - (cpitch / 65536));
   }
   return cpitch;
 }
@@ -493,8 +493,8 @@ static void LowPrecisionHandler(u32 i) {
     cntDelta = (lowDeltaTime << 8) >> 4;
     addFactor = (lowDeltaTime << 4) >> 4;
 #else
-    cntDelta = (lowDeltaTime & 0x00ffffff) << 4;
-    addFactor = lowDeltaTime & 0x0fffffff;
+    cntDelta = (lowDeltaTime << 8) >> 4;
+    addFactor = (lowDeltaTime << 4) >> 4;
 #endif
     for (j = 0; j < 2; ++j) {
       if (sv->sweepNum[j] == 0) {
@@ -633,10 +633,10 @@ static void ZeroOffsetHandler(u32 i) {
   f32 preVol;       // f26
   f32 postVol;      // f29
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
-  unsigned short para; // r22
-  unsigned short a0;   // r1+0xA
-  unsigned short b0;   // r1+0x8
-  unsigned long frq;   // r21
+  u16 para; // r22
+  u16 a0;   // r1+0xA
+  u16 b0;   // r1+0x8
+  u32 frq;   // r21
 #endif
 
   sv = &synthVoice[i];
@@ -684,7 +684,7 @@ static void ZeroOffsetHandler(u32 i) {
 
   if ((sv->treScale | sv->treModAddScale) != 0) {
     Modulation = inpGetModulation(sv);
-    lfo = (f32)(8192 - (8192 - ((s16)inpGetTremolo(sv) - 8192) >> 1)) * (1.f / 8192.f);
+    lfo = (f32)(8192 - ((8192 - ((s16)inpGetTremolo(sv) - 8192)) >> 1)) * (1.f / 8192.f);
     mscale = 1.f - (f32)Modulation * (4096 - sv->treModAddScale) * 1.490207e-08f /* 1/(8192^2)? */;
     scale = (f32)sv->treScale * mscale * (1.f / 4096.f);
     if (sv->treCurScale < scale) {
@@ -902,7 +902,7 @@ static void HandleVoices() {
   HandleJobQueue(&jTab->lowPrecision, LowPrecisionHandler);
   HandleJobQueue(&jTab->event, EventHandler);
   HandleJobQueue(&jTab->zeroOffset, ZeroOffsetHandler);
-  synthJobTableIndex = synthJobTableIndex + 1 & 0x1f;
+  synthJobTableIndex = (synthJobTableIndex + 1) & 0x1f;
 }
 
 static void HandleFaderTermination(SYNTHMasterFader* smf) {
