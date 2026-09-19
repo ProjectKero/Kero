@@ -12,7 +12,7 @@ extern f32 lbl_8029ED48;
 /**
  * @note Address: 0x800B19FC
  * @note Size: 0x13C
- * @note Match: 80.16% (fuzzy)
+ * @note Match: 87.59% (fuzzy)
  *
  * The actor system's generic allocator (see game/ActorSpawnQueue.c for
  * the same g_actorManager "actor manager" global - this pulls from its
@@ -39,18 +39,33 @@ extern f32 lbl_8029ED48;
  * game/AllocRenderSlotEntry.c (type 8), and game/sweep/sweep_800299D0.c
  * (type from caller).
  *
- * NonMatching (80.16% fuzzy, 34 real diffs, 324 vs retail's 316 bytes):
- * compiles to a real jumptable_8024FD40-dispatching `switch`, with
- * retail's real "hoist extraSize's 0 value before the bounds check"
- * shape reproduced. Remaining gap is retail keeping `extraSize` in
- * r30/`actor` in r31 where this compile picks the other way around
- * (r31/r30), plus the case-7/9/11/12/default "return NULL" block not
- * tail-merging with the out-of-range bgt fallback the way retail's does
- * - a register-numbering/block-merging tie-break, not chased further.
+ * NonMatching, 87.59% fuzzy (up from an honest re-verified 80.16%,
+ * IMPROVED 2026-09-19). Two real structural fixes, not tie-breaks:
+ * (1) the switch's case bodies are now written in retail's own real
+ * block order (case 8, then case 13, then the shared case-7/9/11/12/
+ * default `return NULL` - was previously default-first) - retail lays
+ * out jump-table case bodies in source order, and the wrong order was
+ * producing a completely different code layout, not just a register
+ * swap; (2) `extraSize` is `u32` not `s32` - its `!= 0`/`== 0` checks
+ * compile to `cmplwi` (unsigned) on both sides now, matching retail
+ * exactly (was a real signedness mismatch, not cosmetic). Both
+ * independently confirmed via fresh `elfutil.py diff --full`: the
+ * bounds-check branch and the entire case-8/case-13/return-NULL block
+ * now match retail byte-for-byte.
+ *
+ * Remaining residual: the post-`AllocActorSlot` NULL check
+ * (`if (actor == NULL) return NULL;`) doesn't share retail's own
+ * merged return-NULL tail with the switch's own NULL cases - retail's
+ * `beq` branches directly into that shared block, this compile
+ * generates its own separate `li r3,0` sequence. Also, retail tests
+ * `initData == -1` via an `addis r28,0x1`/`cmplwi ...,0xffff` idiom
+ * instead of a plain `cmpwi r28,-1` - a real but not-yet-understood
+ * addressing/idiom difference, not attempted further this pass. Not
+ * chased further - a real future permuter/register-tiebreak target.
  */
 Actor *AllocActor(s32 type, s32 initData, s32 param2) {
     Actor *actor;
-    s32 extraSize = 0;
+    u32 extraSize = 0;
 
     switch (type) {
     case 3:
@@ -59,18 +74,18 @@ Actor *AllocActor(s32 type, s32 initData, s32 param2) {
     case 6:
     case 10:
         break;
-    case 7:
-    case 9:
-    case 11:
-    case 12:
-    default:
-        return NULL;
     case 8:
         extraSize = 0x120;
         break;
     case 13:
         extraSize = fn_800CC688();
         break;
+    case 7:
+    case 9:
+    case 11:
+    case 12:
+    default:
+        return NULL;
     }
 
     actor = AllocActorSlot(g_actorManager->actorPool);
