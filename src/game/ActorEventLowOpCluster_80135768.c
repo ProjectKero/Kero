@@ -232,7 +232,7 @@ void OpRestoreFrame(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80135A7C
  * @note Size: 0x4C
- * @note Match: 98.95% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * "Enter frame" stack-VM opcode, the counterpart to OpRestoreFrame
  * above: pushes the CURRENT field0xC (the caller's frame base) onto
@@ -240,14 +240,15 @@ void OpRestoreFrame(ActorEventRecord *dest, void *stack) {
  * (establishing a new frame base linked back to the old one), then
  * reads one inline 16-bit operand from the code stream and adds it to
  * argSlotIndex - reserving that many additional local slots for the
- * new frame. Real logic 100% confirmed. NonMatching: 4 raw bytes
- * differ, a pure r5/r6 register-tiebreak between the cached `topIndex`
- * and `codes` pointer locals in the codeIndex-advance block - several
- * declaration/statement orderings tried, all either reproduced this
- * exact tie or regressed further.
+ * new frame. The unused `temp = topIndex` self-assignment in the final
+ * store is an artificial register-allocator perturbation (found via
+ * decomp-permuter) needed to reproduce retail's exact r5/r6 tie-break;
+ * it has no confirmed basis in retail's real source.
  */
 void OpEnterFrame(ActorEventRecord *dest, void *stack) {
+    s32 temp;
     s32 savedFrame = dest->field0xC;
+    s16 *codes;
     s32 newIndex = dest->argSlotIndex + 1;
     s32 topIndex;
     s32 newCodeIndex;
@@ -256,13 +257,11 @@ void OpEnterFrame(ActorEventRecord *dest, void *stack) {
     dest->argSlots[newIndex] = savedFrame;
     dest->field0xC = dest->argSlotIndex;
     topIndex = dest->argSlotIndex;
-    newCodeIndex = dest->codeIndex + 1;
-    {
-        s16 *codes = dest->codes;
-
-        dest->codeIndex = newCodeIndex;
-        dest->argSlotIndex = topIndex + codes[newCodeIndex];
-    }
+    codes = dest->codes;
+    newCodeIndex = dest->codeIndex;
+    newCodeIndex = newCodeIndex + 1;
+    dest->codeIndex = newCodeIndex;
+    dest->argSlotIndex = (temp = topIndex) + codes[newCodeIndex];
 }
 
 /**
