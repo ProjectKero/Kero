@@ -52,26 +52,30 @@ extern void fn_8004F678(void);
  * events 0x1D/0x1C/0x1A respectively, but only actually reachable when
  * `obj->0x7A`'s own state byte does NOT already equal that mapped index
  * (when it DOES match, fires a plain event 6 instead); the mapped path
- * then gates on a real 3-float dot product (`actor(0x5C,0x60,0x64) .
- * obj(0xAC,0xB0,0xB4)`, the shared `PS_DOT_FOLD3` idiom) against
- * `lbl_8029CB08` - below threshold fires event 6, otherwise re-derives
- * `obj`'s own lean vector from `actor`'s and resets its own
- * velocity fields (`+0x6C/+0x70/+0x74`) to 0.0f before firing the mapped
- * event. `sel2 == 0x8000` ("no ground found") is a separate special
- * case: fires a UI marker callback once (guarded by g_levelData's own
- * 0x20 bit) and always fires event 6. The true default case (no
- * recognized `sel2` value) runs a 2nd dot-product gate
- * (`actor(0x50,0x54,0x58) . lbl_80166450[0xC,0x10,0x14]`) against
- * `lbl_8029CB10` and, if it passes, re-derives `obj`'s own lean fields
- * (`+0x2C..+0x38`, `+0x6C..+0x78`) from `actor`'s own vector via a
- * hand-scheduled paired-single blend before firing event 0x19.
+ * then gates on a real 3-float dot product (`actor->rot[2] . obj(0xAC,
+ * 0xB0,0xB4)`, the shared `PS_DOT_FOLD3` idiom) against `lbl_8029CB08`
+ * - below threshold fires event 6, otherwise re-derives `obj`'s own
+ * lean vector from `actor`'s own basis and resets its own velocity
+ * fields (`+0x6C/+0x70/+0x74`) to 0.0f before firing the mapped event.
+ * `sel2 == 0x8000` ("no ground found") is a separate special case:
+ * fires a UI marker callback once (guarded by g_levelData's own 0x20
+ * bit) and always fires event 6. The true default case (no recognized
+ * `sel2` value) runs a 2nd dot-product gate (`actor->rot[1] .
+ * lbl_80166450[0xC,0x10,0x14]`) against `lbl_8029CB10` and, if it
+ * passes, re-derives `obj`'s own lean fields (`+0x2C..+0x38`,
+ * `+0x6C..+0x78`) from `actor`'s own basis via a hand-scheduled
+ * paired-single blend before firing event 0x19.
  *
- * `obj+0x1C`'s own hit-node chain fields (`+0x74`/`+0x16`/`+0x74`/`+0x4`)
- * are left as raw offset casts - no confirmed struct exists yet for that
- * chain (it is NOT game/CollisionNode.h's own `CollisionNode`, whose own
- * layout has no `+0x74` field).
+ * `actor`'s own field reads (`+0x38`/`+0x50`/`+0x5C`/`+0x64`) confirm
+ * it's a real `Actor*` (`Actor.posX`/`Actor.rot[1]`/`Actor.rot[2]`,
+ * see include/game/Actor.h) - retyped 2026-09-19, byte-identical to
+ * the pre-retype baseline. `obj+0x1C`'s own hit-node chain fields
+ * (`+0x74`/`+0x16`/`+0x74`/`+0x4`) are left as raw offset casts - no
+ * confirmed struct exists yet for that chain (it is NOT
+ * game/CollisionNode.h's own `CollisionNode`, whose own layout has no
+ * `+0x74` field).
  */
-void fn_800128F8(void *actor, void *obj) {
+void fn_800128F8(Actor *actor, void *obj) {
     u8 *a = (u8 *) actor;
     u8 *objb = (u8 *) obj;
 
