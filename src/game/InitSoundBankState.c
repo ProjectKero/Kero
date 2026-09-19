@@ -42,7 +42,7 @@ extern void sndSetAuxProcessingCallbacks(s32 a, void *fn1, void *ctx1, s32 b, s3
  * purposes, unconfirmed which), inits AR (ARInit against
  * arStackIndices, 8 entries) and the AI DMA queue, resets AIInit,
  * caches 2 words from &allocFn2 via fn_800CDDA4/fn_800CDDE4's own
- * MaybeCacheTwoWordsFromCtx, calls the still-unclaimed sndInit
+ * sndSetHooks, calls the still-unclaimed sndInit
  * with 6 literal setup args, toggles the current OSSoundMode and
  * records it at soundMode, starts 2 ambient-style double-voice fades
  * (bgmVolume/seVolume), writes a block of default fade/volume float
@@ -108,7 +108,7 @@ void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *)) {
     ARInit(g_songBankState.arStackIndices, 8);
     MaybeInitAudioDmaQueue();
     AIInit(0);
-    MaybeCacheTwoWordsFromCtx(&g_songBankState.allocFn2);
+    sndSetHooks(&g_songBankState.allocFn2);
 
     sndInit(0x3C, 0x28, 0x14, 1, 0, 0xC00000);
 
@@ -116,7 +116,7 @@ void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *)) {
     g_songBankState.soundMode = soundMode;
     g_songBankState.soundMode = soundMode;
     OSSetSoundMode(soundMode ^ 1);
-    fn_8010A30C(!soundMode);
+    sndOutputMode(!soundMode);
 
     g_songBankState.bgmVolume = 0;
     sndMasterVolume(0, 0, 1, 0);

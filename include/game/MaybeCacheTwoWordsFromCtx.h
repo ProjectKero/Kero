@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeCacheTwoWordsFromCtx(void *ctx);
+void sndSetHooks(void *ctx);
 
 #endif

@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-void fn_80111BEC(void);
+void macInit(void);
 void vidInit(void);
 void vidRemoveVoiceReferences(void *arg0);
 

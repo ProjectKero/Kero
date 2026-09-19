@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_80105FEC(s32 arg0);
+void seqHandle(s32 arg0);
 
 #endif

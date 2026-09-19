@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void SetDebugMarkerActiveSlotIndex(s8 slotIndex);
+void hwSetTimeOffset(s8 slotIndex);
 
 #endif

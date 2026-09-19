@@ -35,7 +35,7 @@ u8 GetSoundModeByte(void) {
  * right before it in .text). Sets the mirror byte, then keeps
  * OSSetSoundMode's mono/stereo bit (real SDK polarity is inverted from
  * this byte's own, hence `arg0 ^ 1`) and a still-undecompiled
- * fn_8010A30C call in sync with it (`arg0 == 0` - compiles to retail's
+ * sndOutputMode call in sync with it (`arg0 == 0` - compiles to retail's
  * real `__cntlzw(arg0) >> 5` bit trick, not a compare+branch). Real
  * caller(s) besides the 0-arg game/StereoMonoModeThunk.c thunk not yet
  * identified.
@@ -43,5 +43,5 @@ u8 GetSoundModeByte(void) {
 void SetSoundModeByte(s32 arg0) {
     g_songBankState.soundMode = (u8) arg0;
     OSSetSoundMode(arg0 ^ 1);
-    fn_8010A30C((u32) __cntlzw((u32) arg0) >> 5);
+    sndOutputMode((u32) __cntlzw((u32) arg0) >> 5);
 }

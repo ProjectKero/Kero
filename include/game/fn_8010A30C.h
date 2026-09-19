@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8010A30C(s32);
+void sndOutputMode(s32);
 
 #endif
