@@ -414,6 +414,13 @@ that's PARTLY one of these classes and PARTLY something unconfirmed
 NOT get `ceiling` - the tag means the WHOLE remaining gap is
 understood and permanently closed, not just part of it.
 
+**Never write `ceiling` on a genuine 100%.** At 100% there is no
+residual left to call permanently stuck - the tag would be vacuous,
+and it would also fight the collapse rule below (once TRUE 100%, the
+whole comment strips down to bare facts, no verification narration -
+`ceiling` is exactly the kind of process narration that rule cuts).
+`ceiling` only ever pairs with a real `<100%` number.
+
 **Why this exists**: without a greppable marker, "is this residual
 worth re-investigating" has to be re-derived from scratch by reading
 prose every time - confirmed as real wasted effort 2026-09-19, when
