@@ -1,5 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
+#include <stdio.h>
+#include <stdarg.h>
 
 /* real SDK register arrays/offsets, verbatim (projectPiki/pikmin2 include/Dolphin/hw_regs.h)
  * - deliberately NOT static, see kero_sweep_cleanup_passes memory (rule 13) */
@@ -28,6 +30,25 @@ extern vu32 __OSLastInterruptSrr0;
  * (include/dolphin/os/OSError.h). */
 #define FPSCR_ENABLE 0xF8
 u32 __OSFpscrEnableBits = FPSCR_ENABLE;
+
+void OSPanic(char* file, int line, char* msg, ...)
+{
+    va_list marker;
+    u32 i;
+    u32* p;
+
+    OSDisableInterrupts();
+    va_start(marker, msg);
+    vprintf(msg, marker);
+    OSReport(" in \"%s\" on line %d.\n", file, line);
+
+    OSReport("\nAddress:      Back Chain    LR Save\n");
+    for (i = 0, p = (u32*) OSGetStackPointer(); p && (u32) p != 0xffffffff && i++ < 16; p = (u32*) *p) {
+        OSReport("0x%08x:   0x%08x    0x%08x\n", p, p[0], p[1]);
+    }
+
+    PPCHalt();
+}
 
 /* real SDK name/body, verbatim (pikmin2 OSError.c) */
 OSErrorHandler OSSetErrorHandler(OSError error, OSErrorHandler handler) {

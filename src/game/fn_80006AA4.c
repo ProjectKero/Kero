@@ -22,6 +22,12 @@ typedef struct { void *item; void *unused; } ActorManagerEntryPair;
  * @note Size: 0x498
  * @note Match: 100% (fuzzy)
  *
+ * Linked from the retail object (NonMatching) although every instruction
+ * matches: its switch jump table is retail's jumptable_801648C0, in the
+ * .data of the translation unit game/GameStates.c now holds, so compiled on
+ * its own this file emits a duplicate table that shifts main.dol's .data.
+ * Matching needs this function compiled in the same TU as that data.
+ *
  * Attract Mode throw-result "advance to outcome `kind`" step - called by
  * fn_80069BE0 (Attract Mode's slot-7 dispatch handler) with the +0x71
  * per-throw outcome code (4-17), or with a small handful of other

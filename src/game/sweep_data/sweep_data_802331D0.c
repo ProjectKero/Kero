@@ -79,10 +79,7 @@ extern u8 lbl_80233120[];
    (see `valueC` below), the 12 trailing bytes are always zero, `key` never
    decreases within a blob, and `flags` is always 0 or 1), plus the 3
    wrapper structs' own inline `b1[180]` header blob (4 more such records
-   plus one trailing 4-byte field each - see below) and the dtk-forced
-   split pair `lbl_802379FC`/`lbl_80237A4B` (one more logical 4-record
-   array, cut into two symbols by a real relocation boundary at byte
-   offset 0x4F - see that pair's own comment for the exact split math).
+   plus one trailing 4-byte field each - see below).
    This is the SAME 44-byte record family already confirmed in sibling
    files sweep_data_8021B318.c (`SweepPairKeyEntry`) and
    sweep_data_801E3664.c (`RangeEntry`): a float pair, fixed reserved
@@ -1035,33 +1032,12 @@ RangeTripleEntry lbl_8023794C[4] = {
         { -0.11f, -0.14f, 0.0f, {0}, 43, 1, {0} },
 };
 
-/* dtk splits this logical 4-record RangeTripleEntry array (176 bytes, same
-   shape as every other 0xB0 blob in this file) into two symbols at byte
-   offset 0x4F (79) - 3 bytes into record[1]'s 12-byte reserved1 tail -
-   because a real relocation elsewhere targets that exact address (dtk's
-   own boundary-inference signal, not a guess here; no in-file reference
-   to lbl_80237A4B was found via grep, so the reference forcing this
-   particular cut lives outside this file's own claimed span). Decoded and
-   verified record-by-record against the same RangeTripleEntry layout used
-   everywhere else in this file (all reserved bytes zero, keys 0/39/41/43
-   non-decreasing, flags in {0,1}) - this is one logical array, cut in
-   half by a genuine boundary, not two unrelated blobs. */
-struct {
-    RangeTripleEntry entry0;  /* record[0], complete: {0,0,0}, key=0, flags=1 */
-    u8 entry1Head[35];        /* record[1]'s first 35 bytes (valueA..key..flags..reserved1[0..2]) */
-} lbl_802379FC = {
-    { 0.0f, 0.0f, 0.0f, {0}, 0, 1, {0} },
-    {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x27,0x00,0x00,0x00,0x01,0x00,0x00,0x00},
-};
-
-struct {
-    u8 entry1Tail[9];         /* record[1]'s remaining reserved1[3..11], all zero */
-    RangeTripleEntry entry2;  /* record[2] */
-    RangeTripleEntry entry3;  /* record[3] */
-} lbl_80237A4B = {
-    {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00},
-    { 0.33f, -0.4f, 0.0f, {0}, 41, 0, {0} },
-    { 0.11f, -0.14f, 0.0f, {0}, 43, 1, {0} },
+/* Also referenced mid-record (+0x4F) by sweep_data_801733B0.c. */
+RangeTripleEntry lbl_802379FC[4] = {
+        { 0.0f, 0.0f, 0.0f, {0}, 0, 1, {0} },
+        { 0.0f, 0.0f, 0.0f, {0}, 39, 1, {0} },
+        { 0.33f, -0.4f, 0.0f, {0}, 41, 0, {0} },
+        { 0.11f, -0.14f, 0.0f, {0}, 43, 1, {0} },
 };
 
 RangeTripleEntry lbl_80237AAC[1] = {
@@ -1442,7 +1418,7 @@ struct {
         { (void*)(lbl_802377C0), { 4, 43 } },
         { (void*)(lbl_802377EC), { 4, 43 } },
         { (void*)(lbl_8023789C), { 4, 43 } },
-        { (void*)(&lbl_802379FC), { 4, 43 } },
+        { (void*)(lbl_802379FC), { 4, 43 } },
         { (void*)(lbl_8023794C), { 1, 0 } },
         { (void*)(lbl_80237AAC), { 4, 47 } },
         { (void*)(lbl_80237AD8), { 4, 47 } },

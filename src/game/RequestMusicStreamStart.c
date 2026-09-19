@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/MusicStreamState.h"
+#include "game/RequestMusicStreamStart.h"
 
 /**
  * @note Address: 0x800CDA2C
