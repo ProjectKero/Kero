@@ -14,6 +14,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/fn_800C98C0.h"
+#include "game/AlignedVec4.h"
 
 extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-state blob, see game/MessageChannelParams.c's own extern comment */
 extern void *g_levelData;
@@ -83,19 +84,19 @@ extern f32 lbl_8029D5A8; /* 0.5f - real value confirmed via retail .sdata2 bytes
  * spill/reload round-trips is not expected to land exact on a first pass.
  */
 void DrawChampionTrailMarkerDecal(void *widget, void *a, void *b, void *c, s32 packed, f32 scale) {
-    f32 rightVec[4] __attribute__((aligned(16))); /* Gram-Schmidt "right" axis, normalized in place below */
-    f32 upVec[4]; /* cross(c, rightVec) */
+    AlignedVec4 rightVec; /* Gram-Schmidt "right" axis, normalized in place below */
+    f32 upVec[4]; /* cross(c, rightVec.v) */
     f32 billboard[24]; /* {-right,-up,right,up,-c,c}, each padded to 4 floats (4th = scale-dot(axis,b)) */
     s32 count;
 
     {
-        /* delta = b - a; rightVec = delta - c * dot(c, delta) (Gram-Schmidt
+        /* delta = b - a; rightVec.v = delta - c * dot(c, delta) (Gram-Schmidt
          * projection of delta onto the plane perpendicular to c) - real
          * Gekko paired-single math, hand-transcribed from disasm. */
         register void *aP = a;
         register void *bP = b;
         register void *cP = c;
-        register f32 *rv = rightVec;
+        register f32 *rv = rightVec.v;
         register f32 ps0, ps1, ps2, ps3, ps4, ps5;
         asm {
             psq_l ps2, 0(aP), 1, 0
@@ -120,10 +121,10 @@ void DrawChampionTrailMarkerDecal(void *widget, void *a, void *b, void *c, s32 p
         }
     }
 
-    fn_80140E6C(rightVec);
+    fn_80140E6C(rightVec.v);
 
     {
-        /* upVec = cross(c, rightVec) - same real shuffle idiom as
+        /* upVec = cross(c, rightVec.v) - same real shuffle idiom as
          * game/ComputeTriangleNormal.c/game/DrawChampionAimRibbon.c. Then packs
          * {-right,-up,right,up,-c,c} into `billboard` (16-byte groups),
          * and - in the SAME continuous instruction stream (no real call
@@ -134,7 +135,7 @@ void DrawChampionTrailMarkerDecal(void *widget, void *a, void *b, void *c, s32 p
          * ps_sum0 math, hand-transcribed from disasm. */
         register void *bP = b;
         register void *cP = c;
-        register f32 *rv = rightVec;
+        register f32 *rv = rightVec.v;
         register f32 *uv = upVec;
         register f32 *bb = billboard;
         register f32 sc = scale;
@@ -302,7 +303,7 @@ void DrawChampionTrailMarkerDecal(void *widget, void *a, void *b, void *c, s32 p
                     {
                         register u8 *vp = vert;
                         register void *bP = b;
-                        register f32 *rv = rightVec;
+                        register f32 *rv = rightVec.v;
                         register f32 *uv2 = upVec;
                         register f32 uvS = uvScale;
                         register f32 halfC = uvHalf;

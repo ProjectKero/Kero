@@ -29,6 +29,7 @@ extern const f32 kHalfPi;
 extern f32 lbl_8029CFB4;
 
 #include "game/ArcSinPoly.h"
+#include "game/AlignedVec4.h"
 /* GetReflectionAngle (game/GetReflectionAngle.c) is `kHalfPi - ArcSinPoly(x)`, i.e.
  * a real arccos(x) - see game/QuatSlerp.c's own confirmed writeup. Ground
  * truth disasm at THIS file's own 2 angle-from-dot call sites (cases 0 and
@@ -204,28 +205,28 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
          * confirmed retail normalizes BOTH delta vectors before the dot/
          * cross-product angle test below, see that function's own header
          * comment). */
-        f32 delta1[4] __attribute__((aligned(16)));
-        f32 delta2[4] __attribute__((aligned(16)));
+        AlignedVec4 delta1;
+        AlignedVec4 delta2;
         f32 dot, mag;
         s32 sign = 1;
 
-        ComputeNormalizedXZDelta(delta1, ctx + 0x18, ctx + 0x54);
-        ComputeNormalizedXZDelta(delta2, ctx + 0x18, ctx + 0x6C);
-        dot = delta1[0] * delta2[0] + delta1[1] * delta2[1] + delta1[2] * delta2[2];
+        ComputeNormalizedXZDelta(delta1.v, ctx + 0x18, ctx + 0x54);
+        ComputeNormalizedXZDelta(delta2.v, ctx + 0x18, ctx + 0x6C);
+        dot = delta1.v[0] * delta2.v[0] + delta1.v[1] * delta2.v[1] + delta1.v[2] * delta2.v[2];
         if (dot < lbl_8029CFB4) {
             /* CORRECTED a real logic bug (operands swapped, not a
              * cosmetic tie-break): this is the Y component of the full
-             * 3D cross product `delta1 x delta2` (cross.y = A.z*B.x -
+             * 3D cross product `delta1.v x delta2.v` (cross.y = A.z*B.x -
              * A.x*B.z), which determines which side of pointA's facing
              * line pointB2 falls on - NOT the X-Y-plane cross term the
-             * previous `delta1[0]*delta2[2] - delta1[2]*delta2[0]` form
+             * previous `delta1.v[0]*delta2.v[2] - delta1.v[2]*delta2.v[0]` form
              * computed (that's the exact NEGATION of this, confirmed via
              * full instruction-by-instruction ground-truth disasm trace
              * of retail's real ps_merge10/ps_muls0/ps_msub/ps_merge01/
              * ps_neg sequence) - the old form silently inverted every
              * facing-side decision this case makes. Transcribed as
              * scalar math, not retail's exact paired-single sequence. */
-            f32 cross = delta1[2] * delta2[0] - delta1[0] * delta2[2];
+            f32 cross = delta1.v[2] * delta2.v[0] - delta1.v[0] * delta2.v[2];
             if (cross < kActorEventFloatZero) {
                 sign = -1;
             }
@@ -268,46 +269,46 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
         *(f32 *) &record->result = *(f32 *) (level + 0x300);
         return;
     case 9: {
-        f32 delta[4] __attribute__((aligned(16)));
-        ComputeVec4DeltaXZ(delta, ctx + 0x18, ctx + 0x6C);
-        *(f32 *) &record->result = ComputeXZDistance(delta);
+        AlignedVec4 delta;
+        ComputeVec4DeltaXZ(delta.v, ctx + 0x18, ctx + 0x6C);
+        *(f32 *) &record->result = ComputeXZDistance(delta.v);
         return;
     }
     case 10: {
-        f32 delta[4] __attribute__((aligned(16)));
+        AlignedVec4 delta;
         void *p = *(void **) (slot + 0x10);
-        MaybeComputeVec4Delta(delta, ctx + 0x6C, (u8 *) p + 0x38);
-        *(f32 *) &record->result = ComputeDistance3D(delta);
+        MaybeComputeVec4Delta(delta.v, ctx + 0x6C, (u8 *) p + 0x38);
+        *(f32 *) &record->result = ComputeDistance3D(delta.v);
         return;
     }
     case 11:
         *(f32 *) &record->result = *(f32 *) (ctx + 0x70) - *(f32 *) (ctx + 0x1C);
         return;
     case 12: {
-        f32 delta[4] __attribute__((aligned(16)));
-        ComputeVec4DeltaXZ(delta, ctx + 0x54, ctx + 0x18);
-        *(f32 *) &record->result = ComputeXZDistance(delta);
+        AlignedVec4 delta;
+        ComputeVec4DeltaXZ(delta.v, ctx + 0x54, ctx + 0x18);
+        *(f32 *) &record->result = ComputeXZDistance(delta.v);
         return;
     }
     case 13: {
-        f32 delta[4] __attribute__((aligned(16)));
-        MaybeComputeVec4Delta(delta, ctx + 0x54, ctx + 0x18);
-        *(f32 *) &record->result = ComputeDistance3D(delta);
+        AlignedVec4 delta;
+        MaybeComputeVec4Delta(delta.v, ctx + 0x54, ctx + 0x18);
+        *(f32 *) &record->result = ComputeDistance3D(delta.v);
         return;
     }
     case 14:
         *(f32 *) &record->result = *(f32 *) (ctx + 0x58) - *(f32 *) (ctx + 0x1C);
         return;
     case 15: {
-        f32 delta[4] __attribute__((aligned(16)));
-        ComputeVec4DeltaXZ(delta, level + 0x2DC, ctx + 0x18);
-        *(f32 *) &record->result = ComputeXZDistance(delta);
+        AlignedVec4 delta;
+        ComputeVec4DeltaXZ(delta.v, level + 0x2DC, ctx + 0x18);
+        *(f32 *) &record->result = ComputeXZDistance(delta.v);
         return;
     }
     case 16: {
-        f32 delta[4] __attribute__((aligned(16)));
-        MaybeComputeVec4Delta(delta, level + 0x2DC, ctx + 0x18);
-        *(f32 *) &record->result = ComputeDistance3D(delta);
+        AlignedVec4 delta;
+        MaybeComputeVec4Delta(delta.v, level + 0x2DC, ctx + 0x18);
+        *(f32 *) &record->result = ComputeDistance3D(delta.v);
         return;
     }
     case 17:
@@ -343,9 +344,9 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
         /* Real elevation-angle computation - CORRECTED (an earlier pass's
          * "repack + fn_80140fb0 x2, purpose not understood" guess was
          * wrong on 2 counts, confirmed via ground-truth disasm): retail
-         * computes `delta = b - a` (full xyz, `b`=ctx+0x6C, `a`=ctx+0x18),
-         * builds a SECOND vector by reusing delta's own x/z components
-         * with y forced to 0 (delta's horizontal/XZ-plane projection, not
+         * computes `delta.v = b - a` (full xyz, `b`=ctx+0x6C, `a`=ctx+0x18),
+         * builds a SECOND vector by reusing delta.v's own x/z components
+         * with y forced to 0 (delta.v's horizontal/XZ-plane projection, not
          * a repacked call - the "pooled constant" was correctly guessed
          * as the 0.0 fill, just not its real source), normalizes BOTH
          * vectors in place via game/Vec3NormalizeH.c (fn_80140E6C) - NOT
@@ -353,23 +354,23 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
          * cos(elevation), feeds that through the real arccos
          * (GetReflectionAngle/ArcSinPoly, see this file's own top-of-file
          * comment) to get the elevation angle in radians, and negates the
-         * final degrees-scaled ratio when delta.y > 0 (b sits above a -
+         * final degrees-scaled ratio when delta.v.y > 0 (b sits above a -
          * normalizing by a positive scale preserves y's sign, so testing
-         * the un-normalized delta.y first is equivalent to retail's own
-         * post-normalize test and lets this reuse a single `delta` local
+         * the un-normalized delta.v.y first is equivalent to retail's own
+         * post-normalize test and lets this reuse a single `delta.v` local
          * ((f32 *) stack)[-1] is NOT used here - an earlier pass's guess). */
-        f32 delta[4] __attribute__((aligned(16)));
-        f32 deltaXZ[4] __attribute__((aligned(16)));
+        AlignedVec4 delta;
+        AlignedVec4 deltaXZ;
         f32 dot, angle, ratio, rawDeltaY;
 
-        MaybeComputeVec4Delta(delta, ctx + 0x6C, ctx + 0x18);
-        rawDeltaY = delta[1];
-        deltaXZ[0] = delta[0];
-        deltaXZ[1] = kActorEventFloatZero;
-        deltaXZ[2] = delta[2];
-        fn_80140E6C(delta);
-        fn_80140E6C(deltaXZ);
-        dot = delta[0] * deltaXZ[0] + delta[2] * deltaXZ[2];
+        MaybeComputeVec4Delta(delta.v, ctx + 0x6C, ctx + 0x18);
+        rawDeltaY = delta.v[1];
+        deltaXZ.v[0] = delta.v[0];
+        deltaXZ.v[1] = kActorEventFloatZero;
+        deltaXZ.v[2] = delta.v[2];
+        fn_80140E6C(delta.v);
+        fn_80140E6C(deltaXZ.v);
+        dot = delta.v[0] * deltaXZ.v[0] + delta.v[2] * deltaXZ.v[2];
         angle = kHalfPi - ArcSinPoly(dot);
         ratio = (kHalfCircleDegrees * angle) / kPi;
         if (rawDeltaY > kActorEventFloatZero) {
@@ -388,15 +389,15 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
         *(f32 *) &record->result = *(f32 *) (slot + 0x8C);
         return;
     case 27: {
-        f32 delta[4] __attribute__((aligned(16)));
-        ComputeVec4DeltaXZ(delta, level + 0x2DC, ctx + 0x6C);
-        *(f32 *) &record->result = ComputeXZDistance(delta);
+        AlignedVec4 delta;
+        ComputeVec4DeltaXZ(delta.v, level + 0x2DC, ctx + 0x6C);
+        *(f32 *) &record->result = ComputeXZDistance(delta.v);
         return;
     }
     case 28: {
-        f32 delta[4] __attribute__((aligned(16)));
-        MaybeComputeVec4Delta(delta, level + 0x2DC, ctx + 0x6C);
-        *(f32 *) &record->result = ComputeDistance3D(delta);
+        AlignedVec4 delta;
+        MaybeComputeVec4Delta(delta.v, level + 0x2DC, ctx + 0x6C);
+        *(f32 *) &record->result = ComputeDistance3D(delta.v);
         return;
     }
     case 29:

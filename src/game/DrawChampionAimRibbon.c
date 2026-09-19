@@ -15,6 +15,7 @@
 #include "game/DrawEngineFlush.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/fn_80141740.h"
+#include "game/AlignedVec4.h"
 
 extern f32 g_colorQuantizeScale255[2]; /* {255.0f, 255.0f} - see game/ActorEventHandlerCluster_8002866C.c's own copy of this same shared global */
 
@@ -133,7 +134,7 @@ void DrawChampionAimRibbon(void *ctx, s32 flag) {
             Vec *points = *(Vec **) (rec + 0x14);
             Vec *cur = &points[count - 1];
             Mtx44 mtx;
-            f32 params[4] __attribute__((aligned(16))); /* real 2nd arg to fn_80141740 - only params[0] varies per vertex */
+            AlignedVec4 params; /* real 2nd arg to fn_80141740 - only params.v[0] varies per vertex */
             f32 fadeFrac;
             f32 fadeStep;
             Vec perp; /* deliberately left uninitialized across the LAST vertex - see top comment */
@@ -146,7 +147,7 @@ void DrawChampionAimRibbon(void *ctx, s32 flag) {
             /* Real retail statement order (confirmed via disasm/objdiff):
              * the point-array pointer is computed FIRST, then this whole
              * render-state setup block runs, and ONLY AFTER IT RETURNS does
-             * retail compute fadeStep/params/nverts - not before, as an
+             * retail compute fadeStep/params.v/nverts - not before, as an
              * earlier draft of this file had it (that ordering compiled but
              * scheduled the whole fade-step float block ahead of the setup
              * calls instead of after, a real, avoidable statement-order
@@ -174,10 +175,10 @@ void DrawChampionAimRibbon(void *ctx, s32 flag) {
 
             fadeStep = lbl_8029D280 / (f32) count; /* real single fdivs, computed once after the setup calls */
             fadeFrac = lbl_8029D280; /* 0.25f */
-            params[0] = *(f32 *) (widget + 0x84);
-            params[1] = lbl_8029D278; /* 1.0f */
-            params[2] = lbl_8029D278; /* 1.0f */
-            params[3] = lbl_8029D27C; /* 0.0f */
+            params.v[0] = *(f32 *) (widget + 0x84);
+            params.v[1] = lbl_8029D278; /* 1.0f */
+            params.v[2] = lbl_8029D278; /* 1.0f */
+            params.v[3] = lbl_8029D27C; /* 0.0f */
             alphaScale = lbl_8029D284; /* 255.0f */
             tStep = lbl_8029D290; /* 0.005f */
             zero = lbl_8029D27C; /* 0.0f */
@@ -202,7 +203,7 @@ void DrawChampionAimRibbon(void *ctx, s32 flag) {
                 u8 rgba[4];
                 u8 finalColor[4];
 
-                fn_80141740(color4, params);
+                fn_80141740(color4, params.v);
 
                 /* Quantize color4*{255,255} to bytes via GQR2 - same
                  * established idiom as
@@ -312,11 +313,11 @@ void DrawChampionAimRibbon(void *ctx, s32 flag) {
                 }
 
                 {
-                    f32 t = params[0] - tStep;
+                    f32 t = params.v[0] - tStep;
                     if (t < zero) {
                         t += lbl_8029D278; /* 1.0f */
                     }
-                    params[0] = t;
+                    params.v[0] = t;
                 }
                 fadeFrac += fadeStep;
                 cur--;

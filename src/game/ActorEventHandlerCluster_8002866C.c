@@ -7,6 +7,7 @@
 #include "game/ActorManager.h"
 #include "game/OpForwardPtrTwoValues1.h"
 #include "game/OpSetVec3FieldViaIndirectPtr0x30.h"
+#include "game/AlignedVec4.h"
 
 extern f32 g_colorQuantizeScale255[2];
 extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
@@ -62,16 +63,16 @@ void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *stack) {
     u8 *dst = (u8 *) argStack[-5];
 
     if (argStack[-4] & 1) {
-        f32 in4[4] __attribute__((aligned(16)));
+        AlignedVec4 in4;
         s32 packed;
 
-        in4[0] = *(f32 *) &argStack[-3];
-        in4[1] = *(f32 *) &argStack[-2];
-        in4[2] = *(f32 *) &argStack[-1];
-        in4[3] = kActorEventFloatZero;
+        in4.v[0] = *(f32 *) &argStack[-3];
+        in4.v[1] = *(f32 *) &argStack[-2];
+        in4.v[2] = *(f32 *) &argStack[-1];
+        in4.v[3] = kActorEventFloatZero;
         {
             register f32 ps0, ps1, ps2;
-            register f32 *outVec = in4;
+            register f32 *outVec = in4.v;
             register f32 *scale = g_colorQuantizeScale255;
             register u8 *dstBytes = (u8 *) &packed;
             asm {
@@ -92,16 +93,16 @@ void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *stack) {
         }
     }
     if (argStack[-4] & 2) {
-        f32 in4[4] __attribute__((aligned(16)));
+        AlignedVec4 in4;
         s32 packed;
 
-        in4[0] = *(f32 *) &argStack[-3];
-        in4[1] = *(f32 *) &argStack[-2];
-        in4[2] = *(f32 *) &argStack[-1];
-        in4[3] = kActorEventFloatZero;
+        in4.v[0] = *(f32 *) &argStack[-3];
+        in4.v[1] = *(f32 *) &argStack[-2];
+        in4.v[2] = *(f32 *) &argStack[-1];
+        in4.v[3] = kActorEventFloatZero;
         {
             register f32 ps0, ps1, ps2;
-            register f32 *outVec = in4;
+            register f32 *outVec = in4.v;
             register f32 *scale = g_colorQuantizeScale255;
             register u8 *dstBytes = (u8 *) &packed;
             asm {
@@ -122,16 +123,16 @@ void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *stack) {
         }
     }
     if (argStack[-4] & 4) {
-        f32 in4[4] __attribute__((aligned(16)));
+        AlignedVec4 in4;
         s32 packed;
 
-        in4[0] = *(f32 *) &argStack[-3];
-        in4[1] = *(f32 *) &argStack[-2];
-        in4[2] = *(f32 *) &argStack[-1];
-        in4[3] = kActorEventFloatZero;
+        in4.v[0] = *(f32 *) &argStack[-3];
+        in4.v[1] = *(f32 *) &argStack[-2];
+        in4.v[2] = *(f32 *) &argStack[-1];
+        in4.v[3] = kActorEventFloatZero;
         {
             register f32 ps0, ps1, ps2;
-            register f32 *outVec = in4;
+            register f32 *outVec = in4.v;
             register f32 *scale = g_colorQuantizeScale255;
             register u8 *dstBytes = (u8 *) &packed;
             asm {
@@ -198,16 +199,16 @@ void OpBuildQuantizedColorEntry(ActorEventRecord *record, void *stack) {
         *(s32 *) (dest + 0x0) = *(s32 *) (r + 0x4);
 
         {
-            f32 in4[4] __attribute__((aligned(16)));
+            AlignedVec4 in4;
             s32 packed;
 
-            in4[0] = *(f32 *) (r + 0x8);
-            in4[1] = *(f32 *) (r + 0xc);
-            in4[2] = *(f32 *) (r + 0x10);
-            in4[3] = kActorEventFloatZero;
+            in4.v[0] = *(f32 *) (r + 0x8);
+            in4.v[1] = *(f32 *) (r + 0xc);
+            in4.v[2] = *(f32 *) (r + 0x10);
+            in4.v[3] = kActorEventFloatZero;
             {
                 register f32 ps0, ps1, ps2;
-                register f32 *outVec = in4;
+                register f32 *outVec = in4.v;
                 register f32 *scale = g_colorQuantizeScale255;
                 register u8 *dstBytes = (u8 *) &packed;
                 asm {
@@ -224,16 +225,16 @@ void OpBuildQuantizedColorEntry(ActorEventRecord *record, void *stack) {
         }
 
         {
-            f32 in4[4] __attribute__((aligned(16)));
+            AlignedVec4 in4;
             s32 packed;
 
-            in4[0] = *(f32 *) (r + 0x14);
-            in4[1] = *(f32 *) (r + 0x18);
-            in4[2] = *(f32 *) (r + 0x1c);
-            in4[3] = kActorEventFloatZero;
+            in4.v[0] = *(f32 *) (r + 0x14);
+            in4.v[1] = *(f32 *) (r + 0x18);
+            in4.v[2] = *(f32 *) (r + 0x1c);
+            in4.v[3] = kActorEventFloatZero;
             {
                 register f32 ps0, ps1, ps2;
-                register f32 *outVec = in4;
+                register f32 *outVec = in4.v;
                 register f32 *scale = g_colorQuantizeScale255;
                 register u8 *dstBytes = (u8 *) &packed;
                 asm {
@@ -250,16 +251,16 @@ void OpBuildQuantizedColorEntry(ActorEventRecord *record, void *stack) {
         }
 
         {
-            f32 in4[4] __attribute__((aligned(16)));
+            AlignedVec4 in4;
             s32 packed;
 
-            in4[0] = *(f32 *) (r + 0x20);
-            in4[1] = *(f32 *) (r + 0x24);
-            in4[2] = *(f32 *) (r + 0x28);
-            in4[3] = kActorEventFloatZero;
+            in4.v[0] = *(f32 *) (r + 0x20);
+            in4.v[1] = *(f32 *) (r + 0x24);
+            in4.v[2] = *(f32 *) (r + 0x28);
+            in4.v[3] = kActorEventFloatZero;
             {
                 register f32 ps0, ps1, ps2;
-                register f32 *outVec = in4;
+                register f32 *outVec = in4.v;
                 register f32 *scale = g_colorQuantizeScale255;
                 register u8 *dstBytes = (u8 *) &packed;
                 asm {
