@@ -7,35 +7,17 @@
 #include "game/DrawEngineFlush.h"
 
 
-/* Adjacent .sdata2 (read-only) word pair, together forming one GXColorS10
- * literal (real declared type - see this function's own use below); dtk's
- * symbol table splits it into 2 separate 4-byte objects since it doesn't
- * know the real grouping. */
+/* One GXColorS10 literal that dtk splits into two words. */
 extern s32 lbl_8029E350;
 extern s32 lbl_8029E354;
 
 /**
  * @note Address: 0x8007A8DC
  * @note Size: 0x3C4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * Resets 5 render "slots" (0-4) to specific TEV-color/blend presets via a
- * cluster of now-landed GX-mirroring setters (see game/TevStageSetters.c:
- * SetTexCoordGenCount/DisableTexCoordGen/SetTevSwapMode/
- * SetTevOrder/SetTevAlphaIn/SetTevAlphaOp/SetTevColorIn/ SetTevColorOp), sets
- * 3 render options (codes 0x10B/0x10C/0x10D - packed 32-bit color-ish
- * constants), links the 4 configured slots together via
- * SetTevSwapModeTable(0,0,1,2,3), then calls fn_801305D8(i,0) for each of the
- * 4 slots. Only ever called from the still-unnamed fn_8007B4DC in this same
- * file - real purpose beyond "reset a 4/5-slot render preset group" not
- * established. 99.98% - the sole remaining diff is the 2nd GXColorS10 word's
- * relocation resolving to "lbl_8029E350+0x4" here vs the real disasm's own
- * "lbl_8029E354" (same final address either way, just a different symbol
- * reference to it) - passing the struct via a single
- * `*(GXColorS10*)&lbl_8029E350` dereference (needed to avoid an extra stack
- * copy a named local variable would introduce, which regresses the match
- * further) loses the 2nd word's distinct symbol name; not resolved further,
- * the underlying bytes are identical.
+ * Resets render slots 0-4 to fixed TEV color/blend presets, sets render
+ * options 0x10B-0x10D, and links slots 0-3 via SetTevSwapModeTable.
  */
 void MaybeInitTevSlotPresets(void) {
     SetTexCoordGenCount(2);

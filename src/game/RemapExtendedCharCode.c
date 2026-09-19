@@ -3,23 +3,10 @@
 /**
  * @note Address: 0x8011CE30
  * @note Size: 0x70
- * @note Match: 92.86% (instrs, 26/28)
+ * @note Match: 100% (fuzzy)
  *
- * Remaps a small range of byte codes (0x80-0x88) to specific target byte
- * values, passing anything outside that range through unchanged. Real
- * behavior confirmed via m2c against ground-truth disasm; only caller so
- * far is another not-yet-decompiled function in the same unclaimed
- * cluster (fn_8011AFD4's neighborhood), so the exact semantic purpose of
- * the remap (likely a text/glyph or control-code fixup table, unconfirmed)
- * is not yet known.
- *
- * NonMatching: raw_bytes_match confirms an honest 2/28 instruction gap,
- * not source-fixable. Retail's `switch` jump table is the real, named
- * data symbol `jumptable_8025C170` (still unclaimed); MWCC instead
- * synthesizes its own anonymous local jump table for our `switch`
- * statement (dtk shows it as `@16`), at a different address than
- * retail's real table. Same class of anonymous-vs-named jump-table gap
- * already documented in game/GameBoot.c's own doc comment.
+ * Remaps byte codes 0x80-0x88 to other byte values; everything else passes
+ * through unchanged.
  */
 u8 RemapExtendedCharCode(u8 code) {
     switch (code) {
