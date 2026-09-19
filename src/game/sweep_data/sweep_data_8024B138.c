@@ -4635,7 +4635,14 @@ StockedItemEntry g_stockedItemTableFrench[20] = {
    real, now decompiled - they are plain ENTRY-screen controller/COM
    pad-slot cursor cyclers (state->pads[0..3] connectivity checks), with
    no connection to the character/frog roster or its draw calls.
-   fn_8007D718 remains an open candidate.
+   RULED OUT (2026-09-18): `fn_8007D718` is NOT an open candidate - it's
+   already landed as game/MaybeDrawVsSetupWizard.c's own
+   MaybeDrawVsSetupWizard (59.38%, well documented), and its own content
+   (VS SETTINGS ruleset picker, ASSIGN PLAYERS join icons, 4 GET READY
+   item-shop panels) confirms it is NOT the VS Arena frog-select screen's
+   draw caller - a stale note here had claimed it was still open without
+   checking whether that address was already resolved elsewhere. The
+   real frog-select screen draw caller remains unfound.
 
    11 of the 15 names live in a separate small .sdata2 pool (this file's
    own extern block above, kSkitterFrogNameEn.. for the English instance) rather
