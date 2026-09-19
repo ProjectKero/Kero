@@ -14,7 +14,8 @@
 #include "game/ScaleRecord.h"
 #include "game/fn_800A1BE0.h"
 
-extern u8 lbl_80173040[0x1F0]; /* real declaration, game/sweep_data/sweep_data_8016F3C0.c; this function's own +0x2F8/+0x2FA reads cross into the address-contiguous next symbol (lbl_80173230) - see this file's own top comment */
+extern u8 lbl_80173040[0x1F0]; /* real declaration, game/sweep_data/sweep_data_8016F3C0.c */
+extern u8 lbl_80173230[0x150]; /* real neighbor .data object immediately after lbl_80173040 (game/sweep_data/sweep_data_8016F3C0.c) - this function's own per-rank s16 whole/fraction pair lives at this object's own +0x108, see this file's own top comment */
 extern void *lbl_80166248; /* real u32[44], game/sweep_data/sweep_data_80164714.c - read here as a per-language/per-index BYTE table (5-byte stride), kept as an opaque base pointer to avoid a conflicting redeclaration */
 extern void *lbl_801661D0[30]; /* game/sweep_data/sweep_data_80164714.c, 5 entries per language x 6 languages */
 extern void *g_characterNameTable[6]; /* game/sweep_data/sweep_data_801696EC.c: one 20-entry per-language name-roster pointer per language */
@@ -53,9 +54,9 @@ extern f32 lbl_8029EC2C, lbl_8029EC30, lbl_8029EC34, lbl_8029EC38;
  * basis internally) before drawing it, or draws it unblended once the
  * ease finishes. A 3rd phase (+0x60 progress) drives the actual 2 scrolling
  * name-banner draws described above, reading a 2-half (whole+fraction)
- * s16 pair from `lbl_80173040+0x2F8` (crossing into the adjacent
- * `lbl_80173230` symbol - see this file's own extern comment) per rank
- * index and converting it with a plain int-to-float cast (retail's own
+ * s16 pair from `lbl_80173230+0x108` (a real separate neighboring .data
+ * object, not part of `lbl_80173040` itself - see this file's own extern
+ * comment) per rank index and converting it with a plain int-to-float cast (retail's own
  * "magic double" bit-trick reproduction of the same conversion, same
  * accepted class of gap as game/ShopMenuGrid.c's own documented one - not
  * hand-transcribed). Finally, if `IsScaleRecordActive(*(ScaleRecord**)(ctx+0x85F4))`
@@ -202,23 +203,23 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
         MaybeBindTextRenderState();
         fn_801397D0(&lbl_8029BDA0, 6, weights, progress);
 
-        aHalf = *(s16 *) (lbl_80173040 + 0x2F8 + rank1 * 4);
-        bHalf = *(s16 *) (lbl_80173040 + 0x2FA + rank1 * 4);
+        aHalf = *(s16 *) (lbl_80173230 + 0x108 + rank1 * 4);
+        bHalf = *(s16 *) (lbl_80173230 + 0x10A + rank1 * 4);
         sum = aHalf + bHalf;
         pair[0] = (f32) sum;
         pair[1] = lbl_8029EC2C;
         lang = GetLanguage(sum);
-        aHalf = *(s16 *) (lbl_80173040 + 0x2F8 + rank1 * 4);
+        aHalf = *(s16 *) (lbl_80173230 + 0x108 + rank1 * 4);
         fn_8009A59C(pair, *(s32 *) ((u8 *) g_characterNameTable[lang] + rank1 * 4), -1, lang,
                     lbl_8029EC30 * weights[0], (f32) aHalf, lbl_8029EC34, lbl_8029EC38);
 
-        aHalf = *(s16 *) (lbl_80173040 + 0x2F8 + rank2 * 4);
-        bHalf = *(s16 *) (lbl_80173040 + 0x2FA + rank2 * 4);
+        aHalf = *(s16 *) (lbl_80173230 + 0x108 + rank2 * 4);
+        bHalf = *(s16 *) (lbl_80173230 + 0x10A + rank2 * 4);
         sum = aHalf + bHalf;
         pair[0] = (f32) sum;
         pair[1] = lbl_8029EC2C;
         lang = GetLanguage(sum);
-        aHalf = *(s16 *) (lbl_80173040 + 0x2F8 + rank2 * 4);
+        aHalf = *(s16 *) (lbl_80173230 + 0x108 + rank2 * 4);
         fn_8009A59C(pair, *(s32 *) ((u8 *) g_characterNameTable[lang] + rank2 * 4), -1, lang,
                     lbl_8029EC30 * weights[0], (f32) aHalf, lbl_8029EC34, lbl_8029EC38);
     }
