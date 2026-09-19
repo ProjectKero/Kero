@@ -21,7 +21,7 @@ extern const char lbl_8029EDD8[5]; /* "%.3f" */
 /**
  * @note Address: 0x800BA844
  * @note Size: 0x61C
- * @note Match: 73.5% (fuzzy) fuzzy
+ * @note Match: 73.5% (fuzzy)
  *
  * The record's own per-frame "reveal one more character" typewriter step
  * for the resource-load-record manager's text/message job type (see

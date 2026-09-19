@@ -77,7 +77,7 @@ extern const f32 lbl_8029EDC4; /* 32.0f - real value confirmed via direct DOL fl
 /**
  * @note Address: 0x800BA164
  * @note Size: 0x604
- * @note Match: 49.67% (fuzzy) fuzzy (real compiled size 1204 vs retail's 1540
+ * @note Match: 49.67% (fuzzy) (real compiled size 1204 vs retail's 1540
  *       bytes - see the NonMatching note below for why)
  *
  * The tiled 9-slice background-panel mesh draw step for the shared widget/

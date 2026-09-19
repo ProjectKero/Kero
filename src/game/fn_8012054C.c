@@ -15,7 +15,7 @@
  *
  * @note Address: 0x8012054C
  * @note Size: 0x13C
- * @note Match: 91% (fuzzy) (fuzzy_match_percent; not yet byte-exact)
+ * @note Match: 91% (fuzzy)
  */
 s32 MaybeParseSoundStreamHeader(void) {
     u8 *p;
@@ -73,7 +73,7 @@ s32 MaybeParseSoundStreamHeader(void) {
  *
  * @note Address: 0x80120688
  * @note Size: 0x11C
- * @note Match: 85% (fuzzy) (fuzzy_match_percent; not yet byte-exact)
+ * @note Match: 85% (fuzzy)
  */
 s32 MaybeParseSoundChannelRouting(void) {
     u8 *p;
