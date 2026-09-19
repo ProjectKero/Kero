@@ -43,8 +43,11 @@ extern s32 kSaveScreenFadeInColorEnd[4]; /* {0,0,0,0} */
 extern f32 lbl_8029EB38; /* SetScreenFadeOverlayThresholds's own trailing e/f args - real role not confirmed, see game/WaitAndFadeSaveScreenTransition.c's own use of the same lbl_8029EB38 */
 extern f32 lbl_8029EB60;
 
-extern u8 lbl_80167B98[0x80]; /* real .data object, size 0x80, real role/layout not confirmed - +0x58 is
-                                * passed as fn_800BEDD8's own void** 2nd arg below. */
+/* Real .data object, size 0x80 (32 pointers) - see game/GetGlobalStateField.c's
+ * own extern comment for the real definition (game/sweep_data/sweep_data_80167448.c's
+ * `void *lbl_80167B98[32] = {...}`). Index 22 (byte offset 0x58) is
+ * passed as fn_800BEDD8's own void** 2nd arg below. */
+extern void *lbl_80167B98[32];
 
 /**
  * @note Address: 0x8009F668
@@ -189,7 +192,7 @@ void MaybeInitSaveScreenState(void) {
             fn_800BEC50((s32 *) *(void **) ((u8 *) state + 0x54), 0, 0, 0x280, 0x1E0);
             SetDvdReadMode(1);
             if (fn_800BEDD8(*(void **) ((u8 *) state + 0x54),
-                    (void **) (lbl_80167B98 + 0x58), 1, 1) != 0) {
+                    (void **) &lbl_80167B98[22], 1, 1) != 0) {
                 MarkSlotType2(*(void **) ((u8 *) state + 0x54));
             }
             SetSyncDvdRead();
