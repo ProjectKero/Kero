@@ -292,6 +292,26 @@ cflags_msl = [
 ]
 
 # REL flags
+# Factor 5 MusyX 2.0 (source: ttyd decomp, libs/musyx), built with its own flags
+cflags_musyx = [
+    "-nodefaults",
+    "-proc gekko",
+    "-nosyspath",
+    "-i include",
+    f"-i build/{config.version}/include",
+    "-inline auto,depth=4",
+    "-O4,p",
+    "-fp hard",
+    "-enum int",
+    "-Cpp_exceptions off",
+    "-str reuse,pool,readonly",
+    "-fp_contract off",
+    "-DMUSY_TARGET=MUSY_TARGET_DOLPHIN",
+    "-DMUSY_VERSION_MAJOR=2",
+    "-DMUSY_VERSION_MINOR=0",
+    "-DMUSY_VERSION_PATCH=1",
+]
+
 cflags_rel = [
     *cflags_base,
     "-sdata 0",
@@ -448,6 +468,16 @@ config.libs = [
         "progress_category": "sdk",
         "objects": [
             Object(Matching, "dolphin/si/SISamplingRate.c"),
+        ],
+    },
+    {
+        "lib": "musyx",
+        "mw_version": "GC/1.3.2",
+        "cflags": cflags_musyx,
+        "progress_category": "sdk",
+        "objects": [
+            Object(Matching, "musyx/runtime/synth_ac.c"),
+            Object(Matching, "musyx/runtime/synth_adsr.c"),
         ],
     },
     {
@@ -1664,8 +1694,6 @@ config.libs = [
             Object(NonMatching, "game/fn_8011320C.c"),  # bulk "cancel every active slot record matching a u16 event-type list" sweep - see file's own doc comment; no caller found, signature derived from this function's own disasm.
             Object(Matching, "game/SlotResourceClaimCluster_80113368.c"),
             Object(NonMatching, "game/ResetSlotResourceClaimTables.c"),  # one-time init: resets both game/SlotResourceClaimCluster_80113368.c claim tables to their 0xFF "unclaimed" sentinel. Genuinely 0 args (confirmed via disasm - r3 clobbered before ever being read).
-            Object(NonMatching, "dsp/PitchRate.c"),  # KeyToPitchStep: retail gives each u32-to-float conversion its own stack slot
-            Object(NonMatching, "dsp/PitchRampState.c"),    # A shared ramp/modulation-ramp state machine (RampState, embedded at SlotRecord+0xA4) with 2 modes: mode 0 = classic 3-stage attack/decay/sustain-depth envelope, mode 1 = periodic/vibrato modulation driven by a phase accumulator into a shared waveform table (lbl_8025B788) and depth-curve table (lbl_8025B90C). 5 functions landed: MaybeAdvanceRampPhase (153/171 diffs), MaybeRestartRampAndCheckDone (TRUE 100%), MaybeStartRampFadeOut/MaybeRefreshRampFadeOut (34/56, 38/56 diffs, both wrap a shared static SetRampFadeDuration helper), MaybeAdvanceRampStep (94/121 diffs). All 4 NonMatching residuals share one cause: retail checks mode==1 first (placed out-of-line) and keeps separate literal per-case return epilogues instead of a shared tail - every source shape tried reproduces one call site layout while regressing another (same MWCC per-inlined-copy-independence class as dsp/IntegrateDspParamDeltas.c ClampFieldToS24). lastFadeDuration (+0x20) own write site not yet found in this cluster.
             Object(Matching, "dolphin/ax/DSPCode.c"),
             Object(Matching, "game/sweep/sweep_8011467C.c"),
             Object(NonMatching, "dsp/MaybeFindAndAllocateSoundObject.c", mw_version="GC/2.6", extra_cflags=["-use_lmw_stmw off"]),    # MaybeFindAndAllocateSoundObject: searches lbl_8028C7C0 (a real up-to-128-entry registered-sound-bank table) for the descriptor matching arg0 name id, then that bank own 0x54-stride note-records array for arg1 record, and on a match calls MaybeAllocateSoundObject under the sound critical section. RESOLVED the struct ambiguity MaybeAcquireSoundChannel.c flagged: arg3 here is forwarded byte-identical into MaybeAllocateSoundObject own arg4 parameter, confirming MaybeAcquireSoundChannel own request block IS that same arg4 struct - not MaybeDispatchSoundObjectEvent.c unrelated SoundEventExtraParams. NonMatching, 75.4% instruction match (both sides exactly 78 instructions). Needed extra_cflags -use_lmw_stmw off (this cluster own established override), plus 2 real restructuring passes (matching retail redundant table-entry reload instead of reusing an already-loaded pointer, a goto-to-single-shared-epilogue form) took real diffs 57 to 35. Every remaining flagged instruction is a pure register-number tie-break or net-zero reordering (hand-verified line-by-line) plus one branch-polarity flip (retail bne to a shared -1 stub vs ours beq around an inlined one) - same -O4 block-layout tie-break class documented project-wide.

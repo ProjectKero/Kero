@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-u32 RateToPitchStep(u32 arg0);
+u32 hwFrq2Pitch(u32 arg0);
 
 #endif

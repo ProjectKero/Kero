@@ -8,7 +8,7 @@
  * list / active-records list) that this function (and its siblings) walk
  * via raw offsets below. */
 extern u8 lbl_8028AEB0[0xF00];
-extern u8 lbl_8027DBB0[0x214];
+extern u8 synthInfo[0x214];
 extern void *lbl_8029C5D8; /* 0x404-byte-stride slot-record array base */
 extern u16 lbl_8029C66C;   /* priorities-in-use list head (0xFFFF = empty) */
 extern u8 lbl_8029C66E;    /* count of currently-active "kind 0" records */
@@ -25,17 +25,17 @@ extern u8 lbl_8029C5E0;    /* global "allocation disabled" flag */
  * Finds (or reclaims) a slot-record index for a new record of event type
  * `arg2`, priority `arg0`, "kind" `arg3` (0 or 1, selects between the
  * `lbl_8029C66E`/`lbl_8029C66F` resource-count buckets and their own
- * `lbl_8027DBB0`+0x211/+0x212 per-kind limits), subject to a minimum
+ * `synthInfo`+0x211/+0x212 per-kind limits), subject to a minimum
  * "how many existing records of this exact event type are already active
  * at priority <= arg0" count of `arg1`.
  *
  * Returns -1 immediately if global allocation is disabled
  * (`lbl_8029C5E0`). Otherwise: if the requested kind's resource count is
  * already at its limit (`lbl_8029C66E`/`F` >= the corresponding
- * `lbl_8027DBB0` limit byte, and the limit is actually enabled - the
+ * `synthInfo` limit byte, and the limit is actually enabled - the
  * limit byte is less than the total record count), and `arg0` doesn't
  * already meet that kind's own priority-bypass threshold
- * (`lbl_8027DBB0`+0x211/+0x212), skip the "count existing records of this
+ * (`synthInfo`+0x211/+0x212), skip the "count existing records of this
  * type" scan entirely and fall through to reclaiming any record (the
  * "fallback" search below). Otherwise, walk the priorities-in-use list
  * (ascending, capped to priorities <= arg0) counting every ACTIVE record
@@ -79,13 +79,13 @@ s32 MaybeFindOrReclaimSlotRecordSlot(u8 arg0, s32 arg1, s16 arg2, s32 arg3) {
     }
 
     if ((u8) arg3 != 0) {
-        kindLimited = ((lbl_8029C66F >= lbl_8027DBB0[0x212]) && (lbl_8027DBB0[0x210] > lbl_8027DBB0[0x212])) ? 1U : 0U;
-        if (lbl_8027DBB0[0x212] > (u8) arg1) {
+        kindLimited = ((lbl_8029C66F >= synthInfo[0x212]) && (synthInfo[0x210] > synthInfo[0x212])) ? 1U : 0U;
+        if (synthInfo[0x212] > (u8) arg1) {
             goto scanExisting;
         }
     } else {
-        kindLimited = ((lbl_8029C66E >= lbl_8027DBB0[0x211]) && (lbl_8027DBB0[0x210] > lbl_8027DBB0[0x211])) ? 1U : 0U;
-        if (lbl_8027DBB0[0x211] > (u8) arg1) {
+        kindLimited = ((lbl_8029C66E >= synthInfo[0x211]) && (synthInfo[0x210] > synthInfo[0x211])) ? 1U : 0U;
+        if (synthInfo[0x211] > (u8) arg1) {
             goto scanExisting;
         }
     }

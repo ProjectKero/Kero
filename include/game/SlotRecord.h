@@ -114,9 +114,9 @@ typedef struct SlotRecord {
      *   +0xED: a one-shot "explicit fade-out has been started" latch. Set
      *     to 1 exactly when field0x24 bit 0x20 (a "kill/steal this voice"
      *     request - see MaybeLinkTaskToChannelList.c's own comment on that
-     *     bit) fires MaybeStartRampFadeOut(ramp, 0xA); tested (`!= 0`) to
+     *     bit) fires adsrStartRelease(ramp, 0xA); tested (`!= 0`) to
      *     gate an early per-record integrate pass, and while still 0 the
-     *     per-step loop instead calls MaybeRefreshRampFadeOut whenever a
+     *     per-step loop instead calls adsrRelease whenever a
      *     DIFFERENT bit (field0x24 & 0x40) requests a fade refresh - i.e.
      *     "start" only ever fires once per link, matching the "reset to 0
      *     on link" write here exactly.

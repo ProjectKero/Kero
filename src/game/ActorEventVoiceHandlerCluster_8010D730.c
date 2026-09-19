@@ -4,11 +4,10 @@
 #include "game/fn_80113368.h"
 #include "game/fn_8011C1CC.h"
 #include "dsp/fn_8011BCEC.h"
-#include "dsp/PitchRampState.h"
+#include "dsp/SynthAdsr.h"
 #include "game/fn_8011D2CC.h"
 #include "game/InvokeListEntryKind2.h"
 #include "game/SoundRandom.h"
-#include "dsp/PitchRate.h"
 #include "game/ActorEventVoiceHandlerCluster_8010D730.h"
 
 /**
@@ -55,8 +54,8 @@
  *   `!= 0xFFFF` guard (r3 is never reloaded between that comparison and
  *   the `bl`), so it's hoisted into a named local (`soundId` below) and
  *   passed explicitly.
- * - CentsToMilliRatio takes ONE argument per its own confirmed header
- *   (include/game/CentsToMilliRatio.h) - m2c's raw guess for fn_8010DFCC's 2
+ * - adsrConvertTimeCents takes ONE argument per its own confirmed header
+ *   (include/game/adsrConvertTimeCents.h) - m2c's raw guess for fn_8010DFCC's 2
  *   call sites added a spurious 2nd (f64) argument; disasm confirms only
  *   r3 is ever set before either `bl`.
  *
@@ -79,7 +78,7 @@ extern u8 lbl_8025BD0C[0x204];
 
 /* u8 pan-curve table, already declared+used the same way (direct byte
  * index, `0xC1 - table[idx]`) in src/dsp/PitchRampState.c. */
-extern u8 lbl_8025B90C[0xC2];
+extern u8 dspScale2IndexTab[0xC2];
 
 extern f32 lbl_8029FBB0;
 extern f32 lbl_8029FBB4;
@@ -365,7 +364,7 @@ void fn_8010DEA0(void *arg0, void *arg1) {
     scale = M2C_FIELD(lbl_8025BD0C, f32 *, rateIdx);
     sp8 = M2C_FIELD(lbl_8025AF5C, u32 *, (fn_8011BCEC((u8) ((u32) M2C_FIELD(arg1, u32 *, 0) >> 8U), bank, note) >> 5U) & 0x7FC);
     spC = M2C_FIELD(lbl_8025AF5C, u32 *, (fn_8011BCEC((u8) ((u32) M2C_FIELD(arg1, u32 *, 0) >> 0x10U), bank, note) >> 5U) & 0x7FC);
-    sp10 = (s16) (0xC1 - lbl_8025B90C[(u32) (lbl_8029FBD0 * scale)]);
+    sp10 = (s16) (0xC1 - dspScale2IndexTab[(u32) (lbl_8029FBD0 * scale)]);
     sp12 = (s16) M2C_FIELD(lbl_8025AF5C, u16 *, (fn_8011BCEC((u8) M2C_FIELD(arg1, s32 *, 4), bank, note) >> 5U) & 0x7FC);
 
     fn_8011D788((u8) M2C_FIELD(arg0, s32 *, 0xF4), (s16 *) &sp8, 2);
@@ -417,16 +416,16 @@ void fn_8010DFCC(void *arg0, void *arg1) {
 
     M2C_FIELD(arg0, s8 *, 0x1DC) = 1;
     M2C_FIELD(arg0, s8 *, 0x202) = 0;
-    M2C_FIELD(arg0, s32 *, 0x1F0) = CentsToMilliRatio(pitch0);
+    M2C_FIELD(arg0, s32 *, 0x1F0) = adsrConvertTimeCents(pitch0);
     idx = (((rateRaw >> 8) & 0xFF) | (rateRaw << 8)) >> 2;
     idx &= 0x3FFF;
-    M2C_FIELD(arg0, s32 *, 0x1F4) = CentsToMilliRatio(pitch1);
+    M2C_FIELD(arg0, s32 *, 0x1F4) = adsrConvertTimeCents(pitch1);
     if (idx > 0x3FFU) {
         idx = 0x3FF;
     }
-    M2C_FIELD(arg0, s16 *, 0x1F8) = (s16) (0xC1 - lbl_8025B90C[idx]);
+    M2C_FIELD(arg0, s16 *, 0x1F8) = (s16) (0xC1 - dspScale2IndexTab[idx]);
     M2C_FIELD(arg0, s32 *, 0x1FC) = (s32) (((panRaw >> 8) & 0xFF) | (panRaw << 8));
-    MaybeRestartRampAndCheckDone((RampState *) ((u8 *) arg0 + 0x1DC));
+    adsrSetup((RampState *) ((u8 *) arg0 + 0x1DC));
     M2C_FIELD(arg0, s32 *, 0x114) = M2C_FIELD(arg0, s32 *, 0x114) | 0x200;
 }
 

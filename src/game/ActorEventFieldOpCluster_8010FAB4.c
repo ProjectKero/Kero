@@ -77,7 +77,7 @@
  */
 
 extern u8 lbl_8027E614[0x40];
-extern u8 lbl_8027DBB0[0x214];
+extern u8 synthInfo[0x214];
 extern void *lbl_8029C5D8;
 extern void (*lbl_8029C5DC)(s32, s32);
 
@@ -207,7 +207,7 @@ void fn_8010FE20(void *arg0, void *arg1) {
          * is the 0xFFFF sentinel (direct-callback path instead). */
         u16 reason = (u16) (e0 >> 0x10U);
         if (reason != 0xFFFF) {
-            u8 count = M2C_FIELD(lbl_8027DBB0, u8 *, 0x210);
+            u8 count = M2C_FIELD(synthInfo, u8 *, 0x210);
             u8 i;
             for (i = 0; i < count; i++) {
                 void *rec = (u8 *) lbl_8029C5D8 + (i * 0x404);
@@ -259,7 +259,7 @@ void fn_801100E4(void *arg0, u32 *arg1) {
 
     M2C_FIELD(arg0, u8 *, 0x104) = 0;
     if (topic != 0) {
-        u8 count = M2C_FIELD(lbl_8027DBB0, u8 *, 0x210);
+        u8 count = M2C_FIELD(synthInfo, u8 *, 0x210);
         u8 i;
         for (i = 0; i < count; i++) {
             void *rec = (u8 *) lbl_8029C5D8 + (i * 0x404);

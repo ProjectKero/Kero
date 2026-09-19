@@ -86,7 +86,7 @@ u8 lbl_8027E584[0x20];
 u8 lbl_8027E404[0x180];
 u8 lbl_8027E3C4[0x40];
 u8 lbl_8027DDC4[0x600];
-u8 lbl_8027DBB0[0x214];
+u8 synthInfo[0x214];
 u8 lbl_8027D970[0x240];
 u8 lbl_8027D870[0x100];
 u8 lbl_80271530[0xC340];

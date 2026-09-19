@@ -3284,12 +3284,14 @@ game/SlotResourceClaimCluster_80113368.c:
 game/ResetSlotResourceClaimTables.c:
 	.text       start:0x801134A4 end:0x801135E8
 
-dsp/PitchRate.c:
-	.text       start:0x801135E8 end:0x80113760
-	.sdata2     start:0x8029FBD8 end:0x8029FC08
+musyx/runtime/synth_ac.c:
+	.text       start:0x801135E8 end:0x80113708
+	.data       start:0x8025B388 end:0x8025B788
+	.sdata2     start:0x8029FBD8 end:0x8029FBF0
 
-dsp/PitchRampState.c:
-	.text       start:0x80113760 end:0x80113E44
+musyx/runtime/synth_adsr.c:
+	.text       start:0x80113708 end:0x80113EC8
+	.sdata2     start:0x8029FBF0 end:0x8029FC18
 
 game/sweep/sweep_8011467C.c:
 	.text       start:0x8011467C end:0x80114688

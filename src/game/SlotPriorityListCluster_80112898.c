@@ -34,7 +34,7 @@
  */
 
 extern u8 lbl_8028AEB0[0xF00]; /* see game/MaybeAssignSlotRecordPriorityBucket.c's own doc comment */
-extern u8 lbl_8027DBB0[0x214]; /* PersistentGameState.c's own real record-count table */
+extern u8 synthInfo[0x214]; /* PersistentGameState.c's own real record-count table */
 extern void *lbl_8029C5D8;     /* 0x404-byte-stride slot-record array base */
 extern u16 lbl_8029C66C;       /* priorities-in-use list head (0xFFFF = empty) */
 extern u8 lbl_8029C66E;        /* count of currently-active "kind 0" records */
@@ -143,7 +143,7 @@ void MaybeDetachSlotRecord(void *ctx) {
  * (0x80109db8: `bl fn_80111BEC; bl fn_80111C54; bl MaybeInitSlotPriorityTracking`, no
  * register args). Builds the [0xE00,0xF00) active-records list as a
  * single fully-linked chain over every real record (0..count-1, `count`
- * = `lbl_8027DBB0`+0x210), head=0/tail=count-1 (`lbl_8029C671`/
+ * = `synthInfo`+0x210), head=0/tail=count-1 (`lbl_8029C671`/
  * `lbl_8029C670`); clears every record's own [0x800,0x900) priority-chain
  * "linked" flag; clears the whole [0x900,0xA00) bucket-head table to
  * 0xFF (empty); and resets the kind counters/priorities-in-use list head
@@ -160,7 +160,7 @@ void MaybeDetachSlotRecord(void *ctx) {
  * to match byte-for-byte.
  */
 void MaybeInitSlotPriorityTracking(void) {
-    u8 count = lbl_8027DBB0[0x210];
+    u8 count = synthInfo[0x210];
     s32 i;
 
     for (i = 0; i < count; i++) {

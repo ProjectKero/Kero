@@ -67,7 +67,7 @@
  * accepted for fn_80111C54 in this same file).
  */
 
-extern u8 lbl_8027DBB0[0x214];
+extern u8 synthInfo[0x214];
 extern void *lbl_8029C5D8;
 extern s32 lbl_8029C648;
 extern s32 lbl_8029C64C;
@@ -90,7 +90,7 @@ extern s32 lbl_8029C668;
  * confirmed correct via disasm.
  */
 void fn_80111BEC(void) {
-    u8 count = M2C_FIELD(lbl_8027DBB0, u8 *, 0x210);
+    u8 count = M2C_FIELD(synthInfo, u8 *, 0x210);
     u8 i;
 
     lbl_8029C654 = NULL;

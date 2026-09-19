@@ -13,12 +13,12 @@
 #include "dsp/GetElapsedTimeUnits.h"
 
 /* Formerly fn_801139CC/fn_801139F4/fn_80113B44/fn_80113CAC, IDENTIFIED as
- * dsp/PitchRampState.c's MaybeRestartRampAndCheckDone/MaybeStartRampFadeOut/
- * MaybeRefreshRampFadeOut/MaybeAdvanceRampStep (all taking RampState*, the
+ * dsp/PitchRampState.c's adsrSetup/adsrStartRelease/
+ * adsrRelease/adsrHandle (all taking RampState*, the
  * exact type `ramp` below already is) - switching from the stale raw fn_
  * externs to these real names/types is confirmed byte-for-byte equivalent
  * (raw_bytes_match 2106/2106 word-diffs unchanged before/after). */
-#include "dsp/PitchRampState.h"
+#include "dsp/SynthAdsr.h"
 
 /* Formerly fn_80115730/fn_80115824/fn_8011815C, IDENTIFIED as dsp/
  * AccumulateRampFieldChangedBit.c's MaybeAccumulateRampFieldChangedBit,
@@ -152,14 +152,14 @@ extern u8 lbl_8029C6EC;    /* number of active lbl_8028CDC0 records */
  * already use), a MaybeInvokeAnimCallback call with 2 bogus extra
  * arguments (an unrelated counter-array increment that m2c folded into
  * the call instead of leaving as the separate statement it already was),
- * and an MaybeRestartRampAndCheckDone call with a bogus 2nd argument (that value was
+ * and an adsrSetup call with a bogus 2nd argument (that value was
  * already consumed by an earlier, independent store one instruction
  * prior). All 3 fixes are confirmed directly against
  * build/GKREB2/asm/auto_01_80115EC0_text.s.
  *
  * NonMatching, real logic/control-flow confirmed at the structural level
  * described above; all of this function's DSP-cluster sibling callees
- * (MaybeRestartRampAndCheckDone/MaybeStartRampFadeOut/MaybeRefreshRampFadeOut/MaybeAdvanceRampStep/MaybeAccumulateRampFieldChangedBit - now all
+ * (adsrSetup/adsrStartRelease/adsrRelease/adsrHandle/MaybeAccumulateRampFieldChangedBit - now all
  * identified, see the extern blocks above) are themselves NonMatching or
  * have their own residual register-allocation gaps, so this function
  * inherits no exact-match headroom from them either; a function this size
@@ -475,7 +475,7 @@ loop_265:
                     if (temp_r3 == 1) {
                         M2C_FIELD(temp_r29, s32 *, 0xE8) = -1;
                         M2C_FIELD(*(u8 **) temp_r29, s16 *, 0x66) = (s16) 0x8000;
-                        if (MaybeRestartRampAndCheckDone(ramp) != 0) {
+                        if (adsrSetup(ramp) != 0) {
                             MaybeInvokeAnimCallback(temp_r29, 0);
                             MaybeUnlinkTaskFromChannelList((SlotRecord *) temp_r29);
                             goto block_226;
@@ -779,7 +779,7 @@ loop_265:
                         MaybeUnlinkTaskFromChannelList((SlotRecord *) temp_r29);
                         goto block_226;
                     }
-                    if ((M2C_FIELD(temp_r29, s32 *, 0x24) & 0x10) && (MaybeRestartRampAndCheckDone(ramp) != 0)) {
+                    if ((M2C_FIELD(temp_r29, s32 *, 0x24) & 0x10) && (adsrSetup(ramp) != 0)) {
                         MaybeInvokeAnimCallback(temp_r29, 0);
                         MaybeUnlinkTaskFromChannelList((SlotRecord *) temp_r29);
                         goto block_226;
@@ -910,7 +910,7 @@ loop_265:
                 block_163:
                     temp_r17_4 = temp_r29 + ((var_r27 * 4) & 0x3FC);
                     if (M2C_FIELD(temp_r17_4, s32 *, 0x24) & 0x40) {
-                        MaybeRefreshRampFadeOut(ramp);
+                        adsrRelease(ramp);
                     }
                     if (M2C_FIELD(temp_r17_4, s32 *, 0x24) & 8) {
                         M2C_FIELD(temp_r19_2, u16 *, 0xA6) = (u16) (M2C_FIELD(temp_r17_4, u32 *, 0x38) >> 0x10U);
@@ -919,7 +919,7 @@ loop_265:
                     }
 
                     var_r21 = M2C_FIELD(temp_r19_2, u16 *, 0x66);
-                    var_r17_3 = MaybeAdvanceRampStep(ramp, (u16 *) (temp_r19_2 + 0x64), (u16 *) (temp_r19_2 + 0x66));
+                    var_r17_3 = adsrHandle(ramp, (u16 *) (temp_r19_2 + 0x64), (u16 *) (temp_r19_2 + 0x66));
 
                     M2C_FIELD(temp_r19_2, u16 *, 0x44) = 0U;
                     M2C_FIELD(temp_r19_2, u16 *, 0x46) = 0U;
@@ -965,11 +965,11 @@ loop_265:
                             temp_r17_5 = temp_r29 + (var_r27_2 * 4);
                             temp_r3_19 = M2C_FIELD(temp_r17_5, s32 *, 0x24);
                             if (temp_r3_19 & 0x20) {
-                                MaybeStartRampFadeOut(ramp, 0xA);
+                                adsrStartRelease(ramp, 0xA);
                                 M2C_FIELD(temp_r29, u8 *, 0xED) = 1U;
                             } else if (M2C_FIELD(temp_r29, u8 *, 0xED) == 0) {
                                 if (temp_r3_19 & 0x40) {
-                                    MaybeRefreshRampFadeOut(ramp);
+                                    adsrRelease(ramp);
                                 }
                                 if (M2C_FIELD(temp_r17_5, s32 *, 0x24) & 8) {
                                     M2C_FIELD(var_r22, s16 *, 0) = 0x53;
@@ -983,7 +983,7 @@ loop_265:
                                 }
                             }
                             temp_r20_5 = M2C_FIELD(temp_r29, s32 *, 0xB4);
-                            var_r17_3 = MaybeAdvanceRampStep(ramp, &spE, &spC);
+                            var_r17_3 = adsrHandle(ramp, &spE, &spC);
                             if (var_r21 == spC) {
                                 if (temp_r20_5 != 0) {
                                     temp_r4_13 = temp_r30 + 0x44;

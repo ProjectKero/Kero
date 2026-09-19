@@ -11,7 +11,7 @@ void ForwardToFn800FC4AC(void) {
     fn_800FC4AC();
 }
 
-void ForwardToFn800FC7E8(void) {
+void pow(void) {
     M2C_UNK fn_800FC7E8();                              /* static */
 
     fn_800FC7E8();

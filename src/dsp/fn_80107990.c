@@ -1,9 +1,8 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/fn_801087D0.h"
-#include "dsp/PitchRate.h"
+#include "dsp/SynthAdsr.h"
 #include "game/TableSin.h"
-#include "dsp/fn_80113E44.h"
 #include "dsp/fn_8011BCEC.h"
 #include "dsp/fn_8011C7BC.h"
 #include "dsp/fn_8011C804.h"
@@ -64,7 +63,7 @@ extern s64 lbl_8029C5E8; /* real 64-bit OSTime-shaped "current time" global - dt
  *    their target increments.
  *  - loops twice over a small (+0x170/+0x178/+0x180/+0x188, 4 bytes apart)
  *    envelope/level-follower pair, clamping the result to [0, 0x7F0000].
- *  - if flags bit +0x114:0x200 is set, calls fn_80113E44(record+0x1DC, ...)
+ *  - if flags bit +0x114:0x200 is set, calls adsrHandleLowPrecision(record+0x1DC, ...)
  *    to test some external condition and clears that bit plus +0x118:0x1
  *    (a documented "handled once" clear) if it returns nonzero.
  *  - computes a running pitch accumulator `pitch` from a base semitone/cent
@@ -74,8 +73,8 @@ extern s64 lbl_8029C5E8; /* real 64-bit OSTime-shaped "current time" global - dt
  *    fn_8011BCEC(0x41, unk121, unk122) that reloads the glide target
  *    (+0x134/+0x138/+0x13C) when the returned key differs from the cached
  *    +0x132.
- *  - folds in KeyToPitchStep's coarse/fine pitch-bend lookup (scaled through
- *    ScaleBySemitone for its fractional part) and fn_8011C804's final
+ *  - folds in sndGetPitch's coarse/fine pitch-bend lookup (scaled through
+ *    sndPitchUpOne for its fractional part) and fn_8011C804's final
  *    per-voice scale, then writes the resulting 16-bit value to +0x206 and
  *    forwards it to fn_8011DA08(arg0, value) and fn_801087D0(record, 0,
  *    0xF00) (a "commit pitch" notification, real 3-arg signature already
@@ -211,7 +210,7 @@ void fn_80107990(s32 arg0) {
         if (FLAG_TEST(M2C_FIELD(obj, s32 *, 0x118), 0, 0, M2C_FIELD(obj, s32 *, 0x114), 0x200, 0) != 0) {
             u16 sp8;
             u16 spA;
-            if (fn_80113E44((u8 *) obj + 0x1DC, &spA, &sp8) != 0) {
+            if (adsrHandleLowPrecision((u8 *) obj + 0x1DC, &spA, &sp8) != 0) {
                 M2C_FIELD(obj, s32 *, 0x118) &= ~1;
                 M2C_FIELD(obj, s32 *, 0x114) &= ~0x200;
             }
@@ -308,10 +307,10 @@ skipPortamento:
         }
 
         {
-            s32 bend = KeyToPitchStep((u8) (pitchLo >> 0x10), M2C_FIELD(obj, s32 *, 0x124)) << 0x10;
+            s32 bend = sndGetPitch((u8) (pitchLo >> 0x10), M2C_FIELD(obj, s32 *, 0x124)) << 0x10;
             if ((u16) pitchLo != 0) {
                 s32 bendLo = bend >> 0x10;
-                bend += (u16) pitchLo * (ScaleBySemitone((u16) bendLo) - bendLo);
+                bend += (u16) pitchLo * (sndPitchUpOne((u16) bendLo) - bendLo);
             }
             {
                 s32 sum = M2C_FIELD(obj, s32 *, 0x1A4) + (M2C_FIELD(obj, s32 *, 0x1A0) + bend);

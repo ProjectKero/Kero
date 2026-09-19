@@ -8,7 +8,7 @@ extern void *lbl_8029C5D8;   /* real, established base of the 0x404-byte-
                                * ActorEventFieldOpCluster_8010FAB4.c, game/
                                * fn_801101C0.c, game/AllocAndInitSlotRecord.c, game/
                                * SlotRecordFreeListCluster_80111BEC.c) */
-extern u8 lbl_8027DBB0[0x214]; /* +0x210 is the real record count byte,
+extern u8 synthInfo[0x214]; /* +0x210 is the real record count byte,
                                  * same field game/
                                  * SlotRecordFreeListCluster_80111BEC.c's
                                  * own fn_80111BEC loop bound uses */
@@ -63,7 +63,7 @@ void fn_8011320C(void *arg0) {
     u32 i;
     u16 entry;
 
-    for (i = 0; i < M2C_FIELD(lbl_8027DBB0, u8 *, 0x210); i++) {
+    for (i = 0; i < M2C_FIELD(synthInfo, u8 *, 0x210); i++) {
         void *rec = (u8 *) lbl_8029C5D8 + (i * 0x404);
         if (M2C_FIELD(rec, u32 *, 0x34) == 0 && M2C_FIELD(rec, u8 *, 0x11C) == 0) {
             MaybeTeardownSlotRecord(i);
@@ -76,7 +76,7 @@ void fn_8011320C(void *arg0) {
             u32 type = entry & 0x3FFF;
 
             while ((u16) type <= M2C_FIELD(arg0, u16 *, 0x2)) {
-                for (i = 0; i < M2C_FIELD(lbl_8027DBB0, u8 *, 0x210); i++) {
+                for (i = 0; i < M2C_FIELD(synthInfo, u8 *, 0x210); i++) {
                     void *rec = (u8 *) lbl_8029C5D8 + (i * 0x404);
                     if (M2C_FIELD(rec, u32 *, 0x34) != 0 && (u16) type == M2C_FIELD(rec, u16 *, 0x102)) {
                         MaybeTeardownSlotRecord(i);
@@ -86,7 +86,7 @@ void fn_8011320C(void *arg0) {
             }
             arg0 = (u8 *) arg0 + 4;
         } else {
-            for (i = 0; i < M2C_FIELD(lbl_8027DBB0, u8 *, 0x210); i++) {
+            for (i = 0; i < M2C_FIELD(synthInfo, u8 *, 0x210); i++) {
                 void *rec = (u8 *) lbl_8029C5D8 + (i * 0x404);
                 if (M2C_FIELD(rec, u32 *, 0x34) != 0 &&
                     M2C_FIELD(arg0, u16 *, 0x0) == M2C_FIELD(rec, u16 *, 0x102)) {

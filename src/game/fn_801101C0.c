@@ -217,7 +217,7 @@ extern u8 lbl_8027E614[0x40];
 /* Slot-record table metadata; already established in
  * game/ActorEventFieldOpCluster_8010FAB4.c (only +0x210, the active
  * record count, is used here). */
-extern u8 lbl_8027DBB0[0x214];
+extern u8 synthInfo[0x214];
 
 /* Base of the 0x404-byte-stride slot-record array; already established
  * (game/ActorEventFieldOpCluster_8010FAB4.c, game/fn_80109248.c,
@@ -415,7 +415,7 @@ void fn_801101C0(void *ctx) {
             u32 base = ((M2C_FIELD(ctx, u8 *, 0x12F) + (u8) (e0 >> 8U)) << 8) | (e0 & 0xFFFF0000);
             u32 i;
             u32 byteOff;
-            u8 count = M2C_FIELD(lbl_8027DBB0, u8 *, 0x210);
+            u8 count = M2C_FIELD(synthInfo, u8 *, 0x210);
             for (i = 0, byteOff = 0; i < count; i++, byteOff += 0x404) {
                 u32 candidate = base | i;
                 if (M2C_FIELD((u8 *) lbl_8029C5D8 + byteOff, u32 *, 0xF4) == candidate &&
@@ -540,9 +540,9 @@ void fn_801101C0(void *ctx) {
             M2C_FIELD(ctx, u8 *, 0x1B8) = (u8) ((u32) M2C_FIELD(lbl_8029C640, u32 *, 0) >> 8U);
             M2C_FIELD(ctx, s32 *, 0x1B0) = M2C_FIELD(ctx, u8 *, 0x1B8) << 0x10;
             if (signedVal >= 0) {
-                result = (s32) RateToPitchStep((u32) signedVal);
+                result = (s32) hwFrq2Pitch((u32) signedVal);
             } else {
-                result = -(s32) RateToPitchStep((u32) -signedVal);
+                result = -(s32) hwFrq2Pitch((u32) -signedVal);
             }
             M2C_FIELD(ctx, s32 *, 0x1A8) = result << 0x10;
             M2C_FIELD(lbl_8029C640, u32 *, 0) = 0;
@@ -556,9 +556,9 @@ void fn_801101C0(void *ctx) {
             M2C_FIELD(ctx, u8 *, 0x1B9) = (u8) ((u32) M2C_FIELD(lbl_8029C640, u32 *, 0) >> 8U);
             M2C_FIELD(ctx, s32 *, 0x1B4) = M2C_FIELD(ctx, u8 *, 0x1B9) << 0x10;
             if (signedVal >= 0) {
-                result = (s32) RateToPitchStep((u32) signedVal);
+                result = (s32) hwFrq2Pitch((u32) signedVal);
             } else {
-                result = -(s32) RateToPitchStep((u32) -signedVal);
+                result = -(s32) hwFrq2Pitch((u32) -signedVal);
             }
             M2C_FIELD(ctx, s32 *, 0x1AC) = result << 0x10;
             M2C_FIELD(lbl_8029C640, u32 *, 0) = 0;
