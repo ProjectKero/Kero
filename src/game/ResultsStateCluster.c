@@ -9,12 +9,11 @@
 #include "game/fn_800BB594.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/ScreenFadeOverlay.h"
-#include "game/UpdateFadeState.h"
+#include "game/FadeState.h"
 #include "game/RenderPipelineState.h"
 #include "game/DrawChampionActorManagerFrame.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BC8B8.h"
-#include "game/FadeState.h"
 #include "game/sweep/IsScaleRecordActive.h"
 #include "game/fn_8006F0D4.h"
 #include "game/fn_8008A920.h"
@@ -36,9 +35,6 @@
 #include "game/LoadDvdAssetEntry.h"
 #include "game/Message.h"
 #include "game/SetVec3.h"
-#include "game/AttachMessageTextureCacheEntry.h"
-#include "game/InitSmoothedRumbleValue.h"
-#include "game/sweep_8013F710.h"
 #include "game/game.h"
 #include "game/fn_800AD458.h"
 #include "game/AllocAndInitHeapRecordBlock.h"
@@ -92,7 +88,7 @@ extern void *lbl_8029BC64;     /* DVD asset table entry for this state's own mes
 extern u16 lbl_8029C070;       /* course/table-index selector, see game/GameBoot.c's own use */
 extern const f32 kFloatZero; /* .sdata2:0x8029DFC8 */
 extern f32 lbl_8029E014, lbl_8029E018; /* 3 position/rotation floats, same shape as PicwickState.c/ShopState.c's own SetVec3 callers */
-extern f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitSmoothedRumbleValue's own rect/duration floats */
+extern f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitFadeState's own rect/duration floats */
 
 /**
  * @note Address: 0x800710A4
@@ -209,7 +205,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029E010);
         }
         if (g_fadeState.phase != 0) {
-            MaybeUpdateFadeState(&g_fadeState, lbl_8029E010);
+            UpdateFadeState(&g_fadeState, lbl_8029E010);
         }
     }
 
@@ -744,9 +740,9 @@ void MaybeInitResultsState(void) {
     *(ScaleRecord **) (ctx + 0x13C4) = AllocScaleRecord();
     *(ScaleRecord **) (ctx + 0x13C8) = AllocScaleRecord();
 
-    AttachMessageTextureCacheEntry(&g_fadeState, (void *) fn_800B9B10(5));
-    InitSmoothedRumbleValue(&g_fadeState, 1, lbl_8029E000, lbl_8029E01C, kFloatZero, lbl_8029E008);
-    fn_8013F710((s8 *) &g_fadeState, 1);
+    AttachMessageTextureCacheEntry(&g_fadeState, (MessageTextureCacheEntry *) fn_800B9B10(5));
+    InitFadeState(&g_fadeState, 1, lbl_8029E000, lbl_8029E01C, kFloatZero, lbl_8029E008);
+    SetFadeStateEasing(&g_fadeState, 1);
     g_screenFadeOverlay.kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
     g_fadeState.flags |= 1;
     *(s32 *) (ctx + 0x13D4) = -1;

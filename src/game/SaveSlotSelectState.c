@@ -12,7 +12,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/ScreenFadeOverlay.h"
-#include "game/UpdateFadeState.h"
+#include "game/FadeState.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/MTRandom.h"
@@ -34,7 +34,6 @@
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/fn_800BB594.h"
 #include "game/fn_800BEF70.h"
-#include "game/FadeState.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/sweep/fn_800BA768.h"
@@ -433,7 +432,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 1.0f / 30.0f);
         }
         if (g_fadeState.phase != 0) {
-            MaybeUpdateFadeState(&g_fadeState, 1.0f / 30.0f);
+            UpdateFadeState(&g_fadeState, 1.0f / 30.0f);
         }
     }
 

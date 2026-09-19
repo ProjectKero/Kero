@@ -9,13 +9,17 @@
 #include "game/DrawEngineFlush.h"
 #include "game/Message.h"
 #include "game/Mtx44Identity.h"
+#include "game/AlignedMtx44.h"
 #include "game/SinCosPoly.h"
 #include "game/MtxRowConcat.h"
 #include "game/BuildRotationMatrices.h"
+#include "game/GetMessageTexCacheSlot.h"
+#include "game/fn_8012D7E0.h"
 
 extern f32 fn_801409B0(f32 x);
 extern f32 fn_80140A30(f32 x);
 extern const f32 kRsqrtNRCoeffs;
+extern u8 lbl_8029A810[0x1420];
 
 /* sqrt(x) as x * rsqrt(x), with three Newton-Raphson refinements of the
  * paired-single estimate. */
@@ -65,9 +69,9 @@ void DrawFadeState(FadeState *fadeState) {
     f32 viewportRect[6];
     f32 uv[4][2];
     int i;
-    Mtx44 mtx __attribute__((aligned(16)));
-    Mtx44 rotate __attribute__((aligned(16)));
-    Mtx44 translate __attribute__((aligned(16)));
+    AlignedMtx44 mtx;
+    AlignedMtx44 rotate;
+    AlignedMtx44 translate;
 
     switch (fadeState->easing) {
     case 0:
@@ -116,17 +120,17 @@ void DrawFadeState(FadeState *fadeState) {
     SinCosPoly(&sinA, &cosA, fadeState->posAccum);
     cx = radius * cosA + 0.5f;
     cy = 0.5f - radius * sinA;
-    fn_80142080(rotate, -fadeState->posAccum);
+    fn_80142080(rotate.m, -fadeState->posAccum);
 
-    Mtx44Identity(translate);
-    translate[3][2] = 0.0f;
-    translate[3][1] = cy - 0.5f;
-    translate[3][0] = -(cx - 0.5f);
+    Mtx44Identity(translate.m);
+    translate.m[3][2] = 0.0f;
+    translate.m[3][1] = cy - 0.5f;
+    translate.m[3][0] = -(cx - 0.5f);
 
-    Mtx44Identity(mtx);
-    mtx[0][0] = mtx[1][1] = 1.0f / scale;
-    fn_801402A8(mtx, mtx, translate);
-    fn_801402A8(mtx, mtx, rotate);
+    Mtx44Identity(mtx.m);
+    mtx.m[0][0] = mtx.m[1][1] = 1.0f / scale;
+    fn_801402A8(mtx.m, mtx.m, translate.m);
+    fn_801402A8(mtx.m, mtx.m, rotate.m);
 
     uv[0][0] = -0.5f;
     uv[0][1] = -0.5f;
@@ -139,8 +143,8 @@ void DrawFadeState(FadeState *fadeState) {
     for (i = 0; i < 4; i++) {
         f32 x = uv[i][0];
         f32 y = uv[i][1];
-        uv[i][0] = 0.5f + (mtx[3][0] + (x * mtx[0][0] + y * mtx[1][0]));
-        uv[i][1] = 0.5f + (mtx[3][0] + (x * mtx[0][1] + y * mtx[1][1]));
+        uv[i][0] = 0.5f + (mtx.m[3][0] + (x * mtx.m[0][0] + y * mtx.m[1][0]));
+        uv[i][1] = 0.5f + (mtx.m[3][0] + (x * mtx.m[0][1] + y * mtx.m[1][1]));
     }
 
     GetViewportRect(viewportRect);
@@ -162,4 +166,98 @@ void DrawFadeState(FadeState *fadeState) {
     GXTexCoord2f32(uv[2][0], uv[2][1]);
     GXPosition3f32(0.0f, viewportRect[3], z);
     GXTexCoord2f32(uv[3][0], uv[3][1]);
+}
+
+/**
+ * @note Address: 0x8013F618
+ * @note Size: 0x6C
+ * @note Match: 100% (fuzzy)
+ *
+ * Runs while phase is 1 or 2: advances posAccum by rate * dt and elapsed
+ * toward duration; on reaching it, clears phase if flags bit 0 is set.
+ */
+void UpdateFadeState(FadeState *fadeState, f32 dt) {
+    s32 phase = fadeState->phase;
+
+    if (phase >= 3) {
+        return;
+    }
+    if (phase < 1) {
+        return;
+    }
+
+    fadeState->posAccum = fadeState->rate * dt + fadeState->posAccum;
+
+    if (fadeState->elapsed < fadeState->duration) {
+        fadeState->elapsed = fadeState->elapsed + dt;
+        if (fadeState->elapsed > fadeState->duration) {
+            fadeState->elapsed = fadeState->duration;
+        }
+        return;
+    }
+
+    if (fadeState->flags & 1) {
+        fadeState->phase = 0;
+    }
+}
+
+/**
+ * @note Address: 0x8013F684
+ * @note Size: 0x8C
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets the wipe texture and marks its message-texture-cache slot in use.
+ */
+void AttachMessageTextureCacheEntry(FadeState *fadeState, MessageTextureCacheEntry *entry) {
+    RenderState *rs;
+    void *slot;
+
+    fadeState->texEntry = entry;
+    if (entry != NULL) {
+        if (entry->handle == -1) {
+            fn_8012D7E0(entry, 1, 0x410);
+        }
+        rs = (RenderState *) lbl_8029A810;
+        slot = GetMessageTexCacheSlot(rs->messageTexCacheBase, entry->boundIndex);
+        (*(u8 **) ((u8 *) slot + 0x20))[4] = 2;
+        (*(u8 **) ((u8 *) slot + 0x20))[0] = 2;
+        (*(u8 **) ((u8 *) slot + 0x20))[5] = 2;
+        (*(u8 **) ((u8 *) slot + 0x20))[1] = 2;
+        *(u8 *) ((u8 *) slot + 0x1F) = 0x84;
+    }
+}
+
+/**
+ * @note Address: 0x8013F710
+ * @note Size: 0x8
+ * @note Match: 100% (fuzzy)
+ */
+void SetFadeStateEasing(FadeState *fadeState, s8 easing) {
+    fadeState->easing = easing;
+}
+
+/**
+ * @note Address: 0x8013F718
+ * @note Size: 0x4C
+ * @note Match: 100% (fuzzy)
+ *
+ * `level` <= 0 falls back to 0.001.
+ */
+void InitFadeState(FadeState *fadeState, s32 phase, f32 duration, f32 level, f32 scaleStart, f32 scaleEnd) {
+    f32 z;
+
+    fadeState->phase = phase;
+    fadeState->easing = 0;
+    fadeState->wipePath = 0;
+    fadeState->duration = duration;
+    fadeState->elapsed = 0.0f;
+    fadeState->scaleStart = scaleStart;
+    fadeState->scaleEnd = scaleEnd;
+    z = level;
+    if (z <= 0.0f) {
+        z = 0.001f;
+    }
+    fadeState->level = z;
+    fadeState->flags = 0;
+    fadeState->posAccum = 0.0f;
 }

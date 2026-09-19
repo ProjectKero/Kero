@@ -3,7 +3,7 @@
 #include "game/CourseSelectState.h"
 #include "game/GameSystem.h"
 #include "game/ScreenFadeOverlay.h"
-#include "game/UpdateFadeState.h"
+#include "game/FadeState.h"
 #include "game/RenderPipelineState.h"
 #include "game/Message.h"
 #include "game/DrawEngineFlush.h"
@@ -13,7 +13,6 @@
 #include "game/MTRandom.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BC8B8.h"
-#include "game/FadeState.h"
 #include "game/DrawIndexedLevelBox.h"
 #include "game/fn_800ABF8C.h"
 #include "game/DrawChampionActorManagerFrame.h"
@@ -204,7 +203,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029D3F0);
         }
         if (g_fadeState.phase != 0) {
-            MaybeUpdateFadeState(&g_fadeState, lbl_8029D3F0);
+            UpdateFadeState(&g_fadeState, lbl_8029D3F0);
         }
     }
 

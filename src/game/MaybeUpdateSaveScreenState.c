@@ -5,13 +5,12 @@
 #include "game/RenderPipelineState.h"
 #include "game/StoreDualSlotValue.h"
 #include "game/ScreenFadeOverlay.h"
-#include "game/UpdateFadeState.h"
+#include "game/FadeState.h"
 #include "game/TickChampionActorManagerFrame.h"
 #include "game/fn_800BB594.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BC8B8.h"
-#include "game/FadeState.h"
 #include "game/MaybeAdvanceViewportTextScrollStatus.h"
 #include "game/fn_8008A920.h"
 #include "game/fn_8008ABF4.h"
@@ -101,7 +100,7 @@ extern s32 GetLanguage(void);
  * trg, dt) (generic per-tick actor/pad housekeeping, same calls
  * SaveSlotSelectState/CharacterSelectState/CourseSelectState's own
  * update loops make) and advances g_screenFadeOverlay/g_fadeState
- * via AdvanceScreenFadeOverlay/MaybeUpdateFadeState when each is active.
+ * via AdvanceScreenFadeOverlay/UpdateFadeState when each is active.
  *
  * After the loop, if `g_frameUpdateSuspended` is 0: runs the shared
  * text-window/render-state reset (MaybeResetTextWindows/
@@ -199,7 +198,7 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 1.0f / 30.0f);
         }
         if (g_fadeState.phase != 0) {
-            MaybeUpdateFadeState(&g_fadeState, 1.0f / 30.0f);
+            UpdateFadeState(&g_fadeState, 1.0f / 30.0f);
         }
 
         if (*(s32 *) ((u8 *) state + 0x54) != 0) {

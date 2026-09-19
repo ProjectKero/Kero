@@ -4,12 +4,9 @@
 #include "game/SaveSlotState.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/GetStride0xCArrayElementAddress.h"
-#include "game/AttachMessageTextureCacheEntry.h"
-#include "game/InitSmoothedRumbleValue.h"
-#include "game/sweep_8013F710.h"
+#include "game/FadeState.h"
 #include "game/StateByte8029C142Cluster.h"
 #include "game/ScreenFadeOverlay.h"
-#include "game/FadeState.h"
 #include "game/OpCheckSoundEngineKeyCache.h"
 #include "game/OpForwardActorInitValue4.h"
 #include "game/OpForwardAmbientSoundChannelIfEnabled.h"
@@ -76,18 +73,18 @@ void OpGetGrowStateProgressComplete(ActorEventRecord *record, void *stack) {
  *
  * `record` is dead. Clears `g_screenFadeOverlay`'s active flag, calls
  * `AttachMessageTextureCacheEntry(g_fadeState, fn_800B9B10(5))`,
- * `InitSmoothedRumbleValue(g_fadeState, stack[-1], lbl_8029CFCC,
+ * `InitFadeState(g_fadeState, stack[-1], lbl_8029CFCC,
  * lbl_8029CFD0, kActorEventFloatZero, lbl_8029CFD4)`, then
- * `fn_8013F710(g_fadeState, 1)`. If `g_fadeState`'s active flag came back
+ * `SetFadeStateEasing(g_fadeState, 1)`. If `g_fadeState`'s active flag came back
  * exactly 1, also sets bit 0 of its own `unk3` byte.
  */
 void OpInitSecondGrowState(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     g_screenFadeOverlay.kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
-    AttachMessageTextureCacheEntry(&g_fadeState, (void *) fn_800B9B10(5));
-    InitSmoothedRumbleValue(&g_fadeState, argStack[-1], lbl_8029CFCC, lbl_8029CFD0, kActorEventFloatZero, lbl_8029CFD4);
-    fn_8013F710((s8 *) &g_fadeState, 1);
+    AttachMessageTextureCacheEntry(&g_fadeState, (MessageTextureCacheEntry *) fn_800B9B10(5));
+    InitFadeState(&g_fadeState, argStack[-1], lbl_8029CFCC, lbl_8029CFD0, kActorEventFloatZero, lbl_8029CFD4);
+    SetFadeStateEasing(&g_fadeState, 1);
 
     if (g_fadeState.phase == 1) {
         g_fadeState.flags |= 1;

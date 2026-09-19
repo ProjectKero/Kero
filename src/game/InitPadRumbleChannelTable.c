@@ -10,9 +10,8 @@
  * @note Match: 100% (fuzzy)
  *
  * Allocates and zeroes a 0x250-byte buffer holding 4 "pad-rumble
- * channel" records (the same 0x24-byte-stride channel struct game/
- * InitSmoothedRumbleValue.c's own top comment documents - see also game/
- * InitRumbleChannelPattern.h's own `array base`/`channel index` writeup), seeding
+ * channel" records (0x24-byte stride, see game/InitRumbleChannelPattern.h),
+ * seeding
  * each channel's own +0x0 "mode/slot" byte to its own index (0-3) - the
  * array itself starts 5 bytes into the buffer (buffer+5, +0x29, +0x4D,
  * +0x71). Returns the buffer (later cached by game/GameBoot.c's own

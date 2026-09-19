@@ -22,7 +22,7 @@ typedef struct MessageTextureCacheEntry {
     s32 unk0;       /* 0x0 - stored value; exact role tangled up in
                       * MaybeFlushMessageTextureCacheEntry's own still-
                       * unresolved caller/callee argument-count puzzle. */
-    u8 unk4[4];     /* 0x4-0x7 - unconfirmed */
+    s32 handle;     /* 0x4 - -1 until fn_8012D7E0 loads the texture */
     s32 boundIndex; /* 0x8 - texture-cache slot index, read directly into
                       * BindTextTexture by every confirmed consumer
                       * (game/HubTransitionUpdate.c, game/OptionsMenu.h's

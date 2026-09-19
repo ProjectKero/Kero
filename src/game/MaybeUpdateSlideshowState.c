@@ -4,13 +4,12 @@
 #include "game/Message.h"
 #include "game/RenderPipelineState.h"
 #include "game/ScreenFadeOverlay.h"
-#include "game/UpdateFadeState.h"
+#include "game/FadeState.h"
 #include "game/fn_800BB594.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 
 extern void *lbl_8029C108; /* the Slideshow state's own blob - see game/MaybeExitSlideshowState.c's own extern comment */
 extern PadSlot *g_padStatus;
-#include "game/FadeState.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BC8B8.h"
 #include "game/sweep_800BEC50.h"
@@ -44,7 +43,7 @@ extern const f32 lbl_8029E500; /* 37.699112f - real named pooled constant for th
  * `&g_padStatus->trg` instead of its value and dropping `dt` entirely -
  * fixed now that fn_800BB594's real 2-arg signature is confirmed).
  * Advances the shared g_screenFadeOverlay/g_fadeState fade timers
- * (AdvanceScreenFadeOverlay/MaybeUpdateFadeState, both already-landed)
+ * (AdvanceScreenFadeOverlay/UpdateFadeState, both already-landed)
  * once per iteration - same lbl_8029E4FC constant.
  *
  * After the loop, unless frame updates are globally suspended
@@ -103,7 +102,7 @@ void MaybeUpdateSlideshowState(s32 elapsedFrames) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029E4FC);
         }
         if (g_fadeState.phase != 0) {
-            MaybeUpdateFadeState(&g_fadeState, lbl_8029E4FC);
+            UpdateFadeState(&g_fadeState, lbl_8029E4FC);
         }
     }
 

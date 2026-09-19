@@ -3,15 +3,11 @@
 #include "game/CourseSelectState.h"
 #include "game/GameSystem.h"
 #include "game/GameState.h"
-#include "game/sweep_8013F710.h"
-#include "game/InitSmoothedRumbleValue.h"
 #include "game/FadeState.h"
 
-extern f32 lbl_8029D380; /* fade rate/duration constant, real value TBD - passed to InitSmoothedRumbleValue */
+extern f32 lbl_8029D380; /* fade rate/duration constant, real value TBD - passed to InitFadeState */
 extern f32 lbl_8029D390; /* 0.0 */
-extern f32 lbl_8029D3E0; /* fade target constant, real value TBD - passed to InitSmoothedRumbleValue */
-
-/* already-headered (game/InitSmoothedRumbleValue.h) but with generic arg names - this call site confirms `ctx=g_fadeState`, `mode=2` (a fade-start variant distinct from game/ActorEventHandlerCluster_80029FFC.c's own `MaybeStartFadeOut`-style single-arg use elsewhere) */
+extern f32 lbl_8029D3E0; /* fade target constant, real value TBD - passed to InitFadeState */
 
 /**
  * @note Address: 0x80045E18
@@ -23,8 +19,8 @@ extern f32 lbl_8029D3E0; /* fade target constant, real value TBD - passed to Ini
  * hint-menu family (game/MaybeUpdateCourseSelectHintMenu.c and its 2
  * siblings): one-time phase-entry setup starts the shared fade-state struct
  * (`g_fadeState`, same global CharacterSelectState/HubTransitionUpdate/etc
- * all share) via `InitSmoothedRumbleValue(g_fadeState, 2, ...)` then
- * `fn_8013F710(g_fadeState, 1)`.
+ * all share) via `InitFadeState(g_fadeState, 2, ...)` then
+ * `SetFadeStateEasing(g_fadeState, 1)`.
  *
  * Every frame, polls the fade-state struct's own progress (`+4 >= +8`, the same
  * "fade reached its target" test this project's other fade-consumers use)
@@ -61,7 +57,7 @@ extern f32 lbl_8029D3E0; /* fade target constant, real value TBD - passed to Ini
  * The twice-used `lbl_8029D390` argument is hoisted into an explicit
  * `f32 zero` local declared BEFORE `state->phaseEntered = 1` to
  * reproduce retail's real early `lfs` scheduling for it. Sole remaining
- * residual: the InitSmoothedRumbleValue call's `ctx` pointer
+ * residual: the InitFadeState call's `ctx` pointer
  * materialization and `mode` load happen LAST (immediately before the
  * call) in retail, but earlier here (interleaved with the
  * `phaseEntered` store) - a pure call-argument scheduling tie, not
@@ -71,8 +67,8 @@ s32 MaybeUpdateCourseSelectTransitionOut(CourseSelectState *state, PadSlot *pad,
     if (state->phaseEntered == 0) {
         f32 zero = lbl_8029D390;
         state->phaseEntered = 1;
-        InitSmoothedRumbleValue(&g_fadeState, 2, lbl_8029D380, zero, zero, lbl_8029D3E0);
-        fn_8013F710((s8 *) &g_fadeState, 1);
+        InitFadeState(&g_fadeState, 2, lbl_8029D380, zero, zero, lbl_8029D3E0);
+        SetFadeStateEasing(&g_fadeState, 1);
     }
 
     if (g_fadeState.elapsed >= g_fadeState.duration) {

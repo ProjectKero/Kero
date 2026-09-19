@@ -2,15 +2,16 @@
 #define GAME_FADESTATE_H
 
 #include <dolphin/types.h>
+#include "game/MessageTextureCacheEntry.h"
 
 /**
  * Secondary UI fade/"grow" state, g_fadeState (storage in
- * game/DolphinRuntimeState.c). Advanced by MaybeUpdateFadeState, set up
- * by InitSmoothedRumbleValue, drawn by DrawFadeState. Its 0x40 bytes end
+ * game/DolphinRuntimeState.c). Advanced by UpdateFadeState, set up
+ * by InitFadeState, drawn by DrawFadeState. Its 0x40 bytes end
  * exactly where g_screenFadeOverlay begins; HubTransitionUpdate relies on
  * that adjacency, so keep the two declared back to back.
  *
- * Kept separate from ScreenFadeOverlay: InitSmoothedRumbleValue also
+ * Kept separate from ScreenFadeOverlay: InitFadeState also
  * initializes an unrelated pad-rumble record with this same field layout,
  * and no helper takes both globals.
  */
@@ -28,7 +29,7 @@ typedef struct FadeState {
     f32 pathScale;  /* +0x1C */
     f32 pathRate;   /* +0x20 */
     u8 pad24[0x10]; /* +0x24 */
-    struct MessageTextureCacheEntry *texEntry; /* +0x34 - set by AttachMessageTextureCacheEntry */
+    MessageTextureCacheEntry *texEntry; /* +0x34 */
     u8 pad38[4];    /* +0x38 */
     f32 level;      /* +0x3C - quad z */
 } FadeState;
@@ -36,5 +37,9 @@ typedef struct FadeState {
 extern FadeState g_fadeState;
 
 void DrawFadeState(FadeState *fadeState);
+void UpdateFadeState(FadeState *fadeState, f32 dt);
+void AttachMessageTextureCacheEntry(FadeState *fadeState, MessageTextureCacheEntry *entry);
+void SetFadeStateEasing(FadeState *fadeState, s8 easing);
+void InitFadeState(FadeState *fadeState, s32 phase, f32 duration, f32 level, f32 scaleStart, f32 scaleEnd);
 
 #endif

@@ -13,7 +13,7 @@
 #include "game/SoundOptionsMenuDraw.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/fn_80140A30.h"
-#include "game/UpdateFadeState.h"
+#include "game/FadeState.h"
 #include "game/fn_800A5E64.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BB594.h"
@@ -23,7 +23,6 @@
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/fn_800BEC88.h"
 #include "game/SetupHubTransitionHintWidget.h"
-#include "game/FadeState.h"
 #include "game/sweep_800BEC50.h"
 
 extern f32 g_menuCursorScaleMax;
@@ -464,7 +463,7 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  * hub's own not-yet-ported exit function, .text:0x8002599C, frees the
  * exact same field via the same `ReleasePadTriggerPopupRecord` call on teardown). The
  * separate `fn_800BB594`/`UpdateActivePadTriggerPopupRecords`/`AdvanceScreenFadeOverlay`/
- * `MaybeUpdateFadeState` calls right after it are a DIFFERENT,
+ * `UpdateFadeState` calls right after it are a DIFFERENT,
  * still-unidentified generic growth/fade-widget update - structurally
  * confirmed via disasm but not independently understood beyond that.
  * `item`'s real type/layout (game/HubItem.h) is now fully confirmed
@@ -762,7 +761,7 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, delta);
         }
         if (g_fadeState.phase != 0) {
-            MaybeUpdateFadeState(&g_fadeState, delta);
+            UpdateFadeState(&g_fadeState, delta);
         }
     }
 

@@ -3912,20 +3912,9 @@ zlib/zcalloc.c:
 	.text       start:0x8013F0A0 end:0x8013F0F0
 
 game/FadeState.c:
-	.text       start:0x8013F0F0 end:0x8013F618
+	.text       start:0x8013F0F0 end:0x8013F764
 	.data       start:0x80261AC8 end:0x80261AE8
-
-game/UpdateFadeState.c:
-	.text       start:0x8013F618 end:0x8013F684
-
-game/AttachMessageTextureCacheEntry.c:
-	.text       start:0x8013F684 end:0x8013F710
-
-game/sweep/sweep_8013F710.c:
-	.text       start:0x8013F710 end:0x8013F718
-
-game/InitSmoothedRumbleValue.c:
-	.text       start:0x8013F718 end:0x8013F764
+	.sdata2     start:0x8029FF08 end:0x8029FF28
 
 game/InitRumbleChannelPattern.c:
 	.text       start:0x8013F764 end:0x8013F7B8

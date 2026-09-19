@@ -7,7 +7,7 @@
  * @note Size: 0x54
  * @note Match: 76.86% (fuzzy)
  *
- * Sibling of game/InitSmoothedRumbleValue.c: initializes channel `b` of the 4-entry
+ * Initializes channel `b` of the 4-entry
  * `a` array (each entry 0x24 bytes, `a`+b*0x24+4 is the entry's own
  * base) to a hardcoded waveform pattern (waveform-index field at +0x0
  * bits 1-7 set to 1, i.e. table slot 0 - see game/fn_8013F894.c's own
@@ -19,15 +19,6 @@
  * game/UpdateYWindowMovementState.c, game/UpdateYBlendMovementState.c, game/UpdateCorridorFollowMovementState.c,
  * game/DispatchAttractModeAimReaction.c - see game/InitRumbleChannelPattern.h's own doc comment for
  * known bugs in several of those callers' local externs, not yet swept.
- *
- * NonMatching, 18 real diffs - the "TRUE 100%" claim here was never
- * actually rawdiff-verified and was false; corrected 2026-09-10 after a
- * report.json audit found the whole fn_8013F7xx-fn_8013FBxx cluster
- * (7 siblings, all from the same unverified m2c_sweep batch) carrying
- * the same false claim - see InitSmoothedRumbleValue.c's own comment for the first
- * instance found. Control flow/field offsets believed correct (not
- * independently re-derived this pass); real residual not yet
- * characterized.
  */
 void InitRumbleChannelPattern(void *a, s32 b, f32 c, f32 d, f32 e, f32 f) {
     void *elem;

@@ -22,7 +22,6 @@
 #include "game/fn_80140A30.h"
 #include "game/fn_800AD458.h"
 #include "game/LoadDvdAssetEntry.h"
-#include "game/UpdateFadeState.h"
 #include "game/DrawEngineFlush.h"
 #include "game/DrawQuad.h"
 #include "game/game.h"
@@ -561,7 +560,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029E564);
         }
         if (g_fadeState.phase != 0) {
-            MaybeUpdateFadeState(&g_fadeState, lbl_8029E564);
+            UpdateFadeState(&g_fadeState, lbl_8029E564);
         }
     }
 

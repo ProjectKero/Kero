@@ -13,8 +13,7 @@
 #include "game/BuildRotationMatrices.h"
 #include "game/fn_800AD458.h"
 #include "game/SetAnimChannelNodeFlag.h"
-#include "game/AttachMessageTextureCacheEntry.h"
-#include "game/InitSmoothedRumbleValue.h"
+#include "game/FadeState.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/MaybeSetBgmVolume.h"
 #include "game/MaybeSetSeVolume.h"
@@ -26,7 +25,6 @@
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/game.h"
 #include "game/Message.h"
-#include "game/sweep_8013F710.h"
 #include "game/fn_800ABFE0.h"
 #include "game/fn_80043F9C.h"
 #include "game/fn_800B0888.h"
@@ -41,7 +39,6 @@ extern u8 lbl_80167548[0x48]; /* shared per-course-kind descriptor table (0xC-by
 extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-state blob, see game/MessageChannelParams.c's own extern comment; own +0x1168 field is a message-texture-cache base this function reads twice */
 #include "game/ScreenFadeOverlay.h"
-#include "game/FadeState.h"
 extern s8 g_frameTimeNeedsReset;
 extern f32 lbl_8029D390; /* 0.0 */
 extern f32 lbl_8029D384; /* 1.0 */
@@ -357,9 +354,9 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
     MaybeSetBgmVolume(((SaveSlotData *) g_currentSaveSlot)->bgmVolume);
     MaybeSetSeVolume(((SaveSlotData *) g_currentSaveSlot)->seVolume);
 
-    AttachMessageTextureCacheEntry(&g_fadeState, (void *) fn_800B9B10(5));
-    InitSmoothedRumbleValue(&g_fadeState, 1, lbl_8029D380, lbl_8029D400, lbl_8029D390, lbl_8029D3E0);
-    fn_8013F710((s8 *) &g_fadeState, 1);
+    AttachMessageTextureCacheEntry(&g_fadeState, (MessageTextureCacheEntry *) fn_800B9B10(5));
+    InitFadeState(&g_fadeState, 1, lbl_8029D380, lbl_8029D400, lbl_8029D390, lbl_8029D3E0);
+    SetFadeStateEasing(&g_fadeState, 1);
     g_frameTimeNeedsReset = 1;
     g_fadeState.flags |= 1;
     g_screenFadeOverlay.kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
