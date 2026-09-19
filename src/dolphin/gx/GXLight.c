@@ -53,8 +53,17 @@ extern const f32 kSpotNegTwo;             /* .sdata2:0x8029F808, -2.0f */
  * @note Size: 0x190
  * @note Match: 99.15% (fuzzy)
  *
- * Was `fn_800ED348`. Direct port of pikmin2's real GXInitLightSpot. Real
- * logic 100% correct. NonMatching, 56 -> 33 -> 12 raw diffs. Two real
+ * Was `fn_800ED348`. Based on pikmin2's real GXInitLightSpot (same
+ * algorithm/structure), but NOT a verbatim match to either reference
+ * decomp's own exact text - confirmed 2026-09-18 via independent
+ * byte-level verification against Kero's own retail DOL: Kero's real
+ * `r = ...` line multiplies in ac-decomp's order (`kSpotPi * cutoff`),
+ * not pikmin2's (`cutoff * kSpotPi`), and its GX_SP_OFF/default case
+ * uses a chained `a2 = a1 = kSpotCutoffZero;` assignment that appears in
+ * NEITHER reference (both pikmin2 and ac-decomp write 3 separate
+ * `a0=/a1=/a2=` statements there). A genuine 3rd variant, not copyable
+ * wholesale from either source. Real logic 100% correct. NonMatching,
+ * 56 -> 33 -> 12 raw diffs. Two real
  * fixes closed 21 of those 33: (1) the GX_SP_OFF/default case's `a1 =
  * kSpotCutoffZero; a2 = kSpotCutoffZero;` compiled to a genuinely LONGER
  * body than retail's (404 vs retail's 400 bytes) - MWCC loaded the
