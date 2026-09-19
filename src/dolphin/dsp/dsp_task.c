@@ -10,19 +10,13 @@ vu16 __DSPRegs[32] AT_ADDRESS(0xCC005000);
 
 #define DSP_CONTROL_STATUS (5)
 
-/* dolphin/dsp/dsp_task.c (this file) - forward decl for __DSPHandler's own use, defined below */
 
-/* Real backing storage for these 2 globals not yet graduated out of
- * game/OSInternalStateGap4b.c's opaque .sbss catch-all - both are clean,
- * individually-sized (0x4) .sbss entries, but their real names/purpose are
- * still unconfirmed (no pikmin2/tww C reference exists for __DSPHandler
- * itself to cross-check against - see this file's own __DSPHandler
- * comment). Used together as what looks like a "pending override task"
- * mechanism: __DSP_rude_task_pending a validity flag, __DSP_rude_task the pending
- * DSPTaskInfo* itself - distinct from the real, header-declared
- * __DSP_tmp_task (0x8029C498, immediately adjacent). */
-extern s32 __DSP_rude_task_pending;
-extern DSPTaskInfo *__DSP_rude_task;
+DSPTaskInfo* __DSP_curr_task;
+DSPTaskInfo* __DSP_first_task;
+DSPTaskInfo* __DSP_last_task;
+DSPTaskInfo* __DSP_tmp_task;
+DSPTaskInfo* __DSP_rude_task;
+int __DSP_rude_task_pending;
 
 /* real SDK data blob, verbatim (pikmin2 Dolphin/dsp/dsp_task.c) - one
  * 0x110-byte .data object holding __DSP_boot_task's 6 debug-printf format
