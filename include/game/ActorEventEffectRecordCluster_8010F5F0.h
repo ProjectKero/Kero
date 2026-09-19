@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 void mcmdAuxBFXSelect(void *arg0, void *arg1);
-void fn_8010F76C(void *arg0, void *arg1);
+void mcmdAuxAFXSelect(void *arg0, void *arg1);
 void mcmdPortamento(void *arg0, void *arg1);
 
 #endif

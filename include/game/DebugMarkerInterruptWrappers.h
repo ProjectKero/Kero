@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-void ForwardToOSDisableInterrupts(void);
-void ForwardToOSEnableInterrupts(void);
+void hwIRQEnterCritical(void);
+void hwIRQLeaveCritical(void);
 
 #endif

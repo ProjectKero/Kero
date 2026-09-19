@@ -15,7 +15,7 @@
  * parameter. Re-reading that caller's own disasm (0x80119C3C) shows r3
  * IS freshly loaded (from `node`'s own +0x3C field) immediately before
  * the `bl` - a real argument, not arbitrary/undefined data. dsp/
- * fn_80104F48.c/dsp/seqHandle.c/dsp/s3dHandle.c all pass an extra
+ * HandleEvent.c/dsp/seqHandle.c/dsp/s3dHandle.c all pass an extra
  * dead s32 argument at their own call sites instead - still not
  * independently reconciled against this real 1-arg signature. */
 s32 synthSendKeyOff(s32 arg0);

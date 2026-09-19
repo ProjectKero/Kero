@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_8011EF10(void);
+s32 salAiGetDest(void);
 
 #endif

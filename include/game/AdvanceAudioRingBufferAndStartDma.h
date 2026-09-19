@@ -1,6 +1,6 @@
 #ifndef _GAME_ADVANCEAUDIORINGBUFFERANDSTARTDMA
 #define _GAME_ADVANCEAUDIORINGBUFFERANDSTARTDMA
 
-void AdvanceAudioRingBufferAndStartDma(void);
+void salCallback(void);
 
 #endif

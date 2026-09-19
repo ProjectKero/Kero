@@ -7,6 +7,6 @@
  * note), returns a pointer to a per-voice table game/macHandleActive.c's own
  * init block reads its first byte from - disasm shows r3/r4 loaded fresh
  * immediately before the `bl`. */
-u8 *fn_8011BFB0(u8 bank, u8 note);
+u8 *inpGetChannelDefaults(u8 bank, u8 note);
 
 #endif

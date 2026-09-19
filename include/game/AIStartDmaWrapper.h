@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void ForwardToAIStartDMA(void);
+void salStartAi(void);
 
 #endif
