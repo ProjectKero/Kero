@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void MaybeForwardTableLookupScaledFloat4(ActorEventRecord *dest, void *stackRaw);
+void OpForwardTableLookupScaledFloat4(ActorEventRecord *dest, void *stackRaw);
 
 #endif

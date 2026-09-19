@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void MaybeClearChannelBitField0x18(ActorEventRecord *dest, void *stackRaw);
+void OpClearChannelBitField0x18(ActorEventRecord *dest, void *stackRaw);
 
 #endif

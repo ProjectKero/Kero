@@ -43,7 +43,7 @@ extern f32 kOneThirtieth;
 extern f32 lbl_8029D004;
 extern f32 lbl_8029D008;
 #include "game/fn_80140A30.h"
-#include "game/MaybeForwardTableLookupScaledFloat9.h"
+#include "game/OpForwardTableLookupScaledFloat9.h"
 #include "game/OpForwardIntIntFloatInt1.h"
 #include "game/OpForwardRenderSlotMotionFromSlot.h"
 #include "game/OpForwardSlotGroundPosition.h"
@@ -445,7 +445,7 @@ void OpAppendMotionTrailHistoryEntries(ActorEventRecord *record, void *stack) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to fn_8004D254 instead.
  */
-void MaybeForwardTableLookupScaledFloat9(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardTableLookupScaledFloat9(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     fn_8004D254(g_renderSlotHandleTable[stack[-2] - 1], kOneThirtieth * (f32) stack[-1]);
 }

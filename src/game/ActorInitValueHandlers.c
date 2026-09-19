@@ -190,17 +190,17 @@
 #include "game/OpDispatchLevelDataField.h"
 #include "game/OpStartChampionOrStrokePlayPreset.h"
 #include "game/ForwardArraySlotField0x9C.h"
-#include "game/MaybeClearChannelBitField0x18.h"
-#include "game/MaybeClearChannelFlagAndResetFloat0x48.h"
-#include "game/MaybeForwardTableLookupScaledFloat2.h"
-#include "game/MaybeForwardTableLookupScaledFloat3.h"
-#include "game/MaybeForwardTableLookupScaledFloat4.h"
-#include "game/MaybeForwardTableLookupScaledFloat5.h"
-#include "game/MaybeForwardTableLookupScaledFloat6.h"
-#include "game/MaybeForwardTableLookupScaledFloat7.h"
-#include "game/MaybeForwardTableLookupScaledFloat8.h"
-#include "game/MaybeForwardTableLookupScaledFloat9.h"
-#include "game/MaybeSetChannelBitField0x18.h"
+#include "game/OpClearChannelBitField0x18.h"
+#include "game/OpClearChannelFlagAndResetFloat0x48.h"
+#include "game/OpForwardTableLookupScaledFloat2.h"
+#include "game/OpForwardTableLookupScaledFloat3.h"
+#include "game/OpForwardTableLookupScaledFloat4.h"
+#include "game/OpForwardTableLookupScaledFloat5.h"
+#include "game/OpForwardTableLookupScaledFloat6.h"
+#include "game/OpForwardTableLookupScaledFloat7.h"
+#include "game/OpForwardTableLookupScaledFloat8.h"
+#include "game/OpForwardTableLookupScaledFloat9.h"
+#include "game/OpSetChannelBitField0x18.h"
 #include "game/MaybeSetSlotScaleFromIndex.h"
 #include "game/Nop_8002B98C.h"
 #include "game/Nop_8002B990.h"
@@ -629,9 +629,9 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpGetIndirectU16ArrayField0x46, /* 85 */
     OpForwardThreeValuesAndResolvedOffset1, /* 86 */
     OpAllocTaskAndApplySpawnTemplateInline1, /* 87 */
-    MaybeSetChannelBitField0x18, /* 88 */
-    MaybeClearChannelBitField0x18, /* 89 */
-    MaybeClearChannelFlagAndResetFloat0x48, /* 90 */
+    OpSetChannelBitField0x18, /* 88 */
+    OpClearChannelBitField0x18, /* 89 */
+    OpClearChannelFlagAndResetFloat0x48, /* 90 */
     OpSetChannelFloatField0x4C, /* 91 */
     OpSetChannelFloatField0x60, /* 92 */
     OpSetChannelFourFloatField0xF0, /* 93 */
@@ -788,8 +788,8 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardTwoValues16, /* 244 */
     OpForwardIntFloatPair1, /* 245 */
     ForwardVoidCallToFn8005ADB8, /* 246 */
-    MaybeForwardTableLookupScaledFloat8, /* 247 */
-    MaybeForwardTableLookupScaledFloat7, /* 248 */
+    OpForwardTableLookupScaledFloat8, /* 247 */
+    OpForwardTableLookupScaledFloat7, /* 248 */
     OpForwardTableLookupWithResult1, /* 249 */
     OpForwardThreeValuesOneFloat1, /* 250 */
     OpSetActorManagerPositionFromRotatedOffset, /* 251 */
@@ -799,9 +799,9 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpQueueActorSpawnB, /* 255 */
     OpSetActorExtraDataField0x1CPacked, /* 256 */
     ForwardVoidCallToFn80060EFC, /* 257 */
-    MaybeForwardTableLookupScaledFloat4, /* 258 */
-    MaybeForwardTableLookupScaledFloat3, /* 259 */
-    MaybeForwardTableLookupScaledFloat2, /* 260 */
+    OpForwardTableLookupScaledFloat4, /* 258 */
+    OpForwardTableLookupScaledFloat3, /* 259 */
+    OpForwardTableLookupScaledFloat2, /* 260 */
     OpForwardTableLookupScaledFloat1, /* 261 */
     OpForwardTwoLookupsWithResult2, /* 262 */
     OpForwardLevelTransitionFields0x94, /* 263 */
@@ -817,7 +817,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardIntEvent4, /* 273 */
     OpSetGameContextByte0x38D, /* 274 */
     RequestShopTransition, /* 275 */
-    MaybeForwardTableLookupScaledFloat9, /* 276 */
+    OpForwardTableLookupScaledFloat9, /* 276 */
     OpForwardSeventeenTableLookups1, /* 277 */
     OpForwardFiveFloatsWithScaledPair1, /* 278 */
     OpForwardOneLookupWithResult1, /* 279 */
@@ -832,8 +832,8 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardTwoValues21, /* 288 */
     OpForwardSetExtraDataFlagBits0x1F, /* 289 */
     OpForwardFloatTwoValues2, /* 290 */
-    MaybeForwardTableLookupScaledFloat6, /* 291 */
-    MaybeForwardTableLookupScaledFloat5, /* 292 */
+    OpForwardTableLookupScaledFloat6, /* 291 */
+    OpForwardTableLookupScaledFloat5, /* 292 */
     Thunk_8002AD0C, /* 293 */
     OpForwardFloatTwoValues1, /* 294 */
     OpForwardFloatEvent2, /* 295 */

@@ -100,9 +100,9 @@
 85 OpGetIndirectU16ArrayField0x46
 86 OpForwardThreeValuesAndResolvedOffset1
 87 OpAllocTaskAndApplySpawnTemplateInline1
-88 MaybeSetChannelBitField0x18
-89 MaybeClearChannelBitField0x18
-90 MaybeClearChannelFlagAndResetFloat0x48
+88 OpSetChannelBitField0x18
+89 OpClearChannelBitField0x18
+90 OpClearChannelFlagAndResetFloat0x48
 91 OpSetChannelFloatField0x4C
 92 OpSetChannelFloatField0x60
 93 OpSetChannelFourFloatField0xF0
@@ -259,8 +259,8 @@
 244 OpForwardTwoValues16
 245 OpForwardIntFloatPair1
 246 ForwardVoidCallToFn8005ADB8
-247 MaybeForwardTableLookupScaledFloat8
-248 MaybeForwardTableLookupScaledFloat7
+247 OpForwardTableLookupScaledFloat8
+248 OpForwardTableLookupScaledFloat7
 249 OpForwardTableLookupWithResult1
 250 OpForwardThreeValuesOneFloat1
 251 OpSetActorManagerPositionFromRotatedOffset
@@ -270,9 +270,9 @@
 255 OpQueueActorSpawnB
 256 OpSetActorExtraDataField0x1CPacked
 257 ForwardVoidCallToFn80060EFC
-258 MaybeForwardTableLookupScaledFloat4
-259 MaybeForwardTableLookupScaledFloat3
-260 MaybeForwardTableLookupScaledFloat2
+258 OpForwardTableLookupScaledFloat4
+259 OpForwardTableLookupScaledFloat3
+260 OpForwardTableLookupScaledFloat2
 261 OpForwardTableLookupScaledFloat1
 262 OpForwardTwoLookupsWithResult2
 263 OpForwardLevelTransitionFields0x94
@@ -288,7 +288,7 @@
 273 OpForwardIntEvent4
 274 OpSetGameContextByte0x38D
 275 RequestShopTransition
-276 MaybeForwardTableLookupScaledFloat9
+276 OpForwardTableLookupScaledFloat9
 277 OpForwardSeventeenTableLookups1
 278 OpForwardFiveFloatsWithScaledPair1
 279 OpForwardOneLookupWithResult1
@@ -303,8 +303,8 @@
 288 OpForwardTwoValues21
 289 OpForwardSetExtraDataFlagBits0x1F
 290 OpForwardFloatTwoValues2
-291 MaybeForwardTableLookupScaledFloat6
-292 MaybeForwardTableLookupScaledFloat5
+291 OpForwardTableLookupScaledFloat6
+292 OpForwardTableLookupScaledFloat5
 293 Thunk_8002AD0C
 294 OpForwardFloatTwoValues1
 295 OpForwardFloatEvent2

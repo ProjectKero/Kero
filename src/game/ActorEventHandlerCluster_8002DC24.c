@@ -23,9 +23,9 @@
 #include "game/fn_800830CC.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
 #include "game/sweep_80060BAC.h"
-#include "game/MaybeForwardTableLookupScaledFloat2.h"
-#include "game/MaybeForwardTableLookupScaledFloat3.h"
-#include "game/MaybeForwardTableLookupScaledFloat4.h"
+#include "game/OpForwardTableLookupScaledFloat2.h"
+#include "game/OpForwardTableLookupScaledFloat3.h"
+#include "game/OpForwardTableLookupScaledFloat4.h"
 #include "game/OpForwardActorSoundEventFromSlot.h"
 #include "game/OpForwardFloatEvent1.h"
 #include "game/OpForwardFloatEvent2.h"
@@ -445,7 +445,7 @@ void OpForwardTableLookupScaledFloat1(ActorEventRecord *dest, void *stackRaw) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to fn_80060E20 instead.
  */
-void MaybeForwardTableLookupScaledFloat2(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardTableLookupScaledFloat2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     fn_80060E20(g_renderSlotHandleTable[stack[-2] - 1], kOneThirtieth * (f32) stack[-1]);
 }
@@ -460,7 +460,7 @@ void MaybeForwardTableLookupScaledFloat2(ActorEventRecord *dest, void *stackRaw)
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to fn_80060E58 instead.
  */
-void MaybeForwardTableLookupScaledFloat3(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardTableLookupScaledFloat3(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     fn_80060E58(g_renderSlotHandleTable[stack[-2] - 1], kOneThirtieth * (f32) stack[-1]);
 }
@@ -475,7 +475,7 @@ void MaybeForwardTableLookupScaledFloat3(ActorEventRecord *dest, void *stackRaw)
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to fn_80060E90 instead.
  */
-void MaybeForwardTableLookupScaledFloat4(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardTableLookupScaledFloat4(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     fn_80060E90(g_renderSlotHandleTable[stack[-2] - 1], kOneThirtieth * (f32) stack[-1]);
 }

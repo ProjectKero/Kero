@@ -10,10 +10,10 @@
 #include "game/fn_8006312C.h"
 #include "game/SetActorExtraDataByteField0x25.h"
 #include "game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.h"
-#include "game/MaybeForwardTableLookupScaledFloat5.h"
-#include "game/MaybeForwardTableLookupScaledFloat6.h"
-#include "game/MaybeForwardTableLookupScaledFloat7.h"
-#include "game/MaybeForwardTableLookupScaledFloat8.h"
+#include "game/OpForwardTableLookupScaledFloat5.h"
+#include "game/OpForwardTableLookupScaledFloat6.h"
+#include "game/OpForwardTableLookupScaledFloat7.h"
+#include "game/OpForwardTableLookupScaledFloat8.h"
 #include "game/OpForwardFloatTwoValues2.h"
 #include "game/OpForwardParams3_2.h"
 #include "game/OpForwardTableLookupThreeVectors.h"
@@ -147,7 +147,7 @@ void OpForwardTableLookupWithResult1(ActorEventRecord *record, void *stack) {
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to fn_8005ACE4 instead.
  */
-void MaybeForwardTableLookupScaledFloat5(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardTableLookupScaledFloat5(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     fn_8005ACE4(g_renderSlotHandleTable[stack[-2] - 1], kOneThirtieth * (f32) stack[-1]);
 }
@@ -162,7 +162,7 @@ void MaybeForwardTableLookupScaledFloat5(ActorEventRecord *dest, void *stackRaw)
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to fn_8005AD1C instead.
  */
-void MaybeForwardTableLookupScaledFloat6(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardTableLookupScaledFloat6(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     fn_8005AD1C(g_renderSlotHandleTable[stack[-2] - 1], kOneThirtieth * (f32) stack[-1]);
 }
@@ -177,7 +177,7 @@ void MaybeForwardTableLookupScaledFloat6(ActorEventRecord *dest, void *stackRaw)
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to fn_8005AD54 instead.
  */
-void MaybeForwardTableLookupScaledFloat7(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardTableLookupScaledFloat7(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     fn_8005AD54(g_renderSlotHandleTable[stack[-2] - 1], kOneThirtieth * (f32) stack[-1]);
 }
@@ -192,7 +192,7 @@ void MaybeForwardTableLookupScaledFloat7(ActorEventRecord *dest, void *stackRaw)
  * (see that file for the full write-up and the remaining
  * list-scheduling gap), forwarding to fn_8005AD8C instead.
  */
-void MaybeForwardTableLookupScaledFloat8(ActorEventRecord *dest, void *stackRaw) {
+void OpForwardTableLookupScaledFloat8(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     fn_8005AD8C(g_renderSlotHandleTable[stack[-2] - 1], kOneThirtieth * (f32) stack[-1]);
 }

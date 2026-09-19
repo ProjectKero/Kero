@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void MaybeClearChannelFlagAndResetFloat0x48(ActorEventRecord *dest, void *stackRaw);
+void OpClearChannelFlagAndResetFloat0x48(ActorEventRecord *dest, void *stackRaw);
 
 #endif

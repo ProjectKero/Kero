@@ -6,9 +6,9 @@
 #include "game/fn_8003B620.h"
 #include "game/fn_80055B60.h"
 #include "game/ResolveRelOffsetEntry.h"
-#include "game/MaybeClearChannelBitField0x18.h"
-#include "game/MaybeClearChannelFlagAndResetFloat0x48.h"
-#include "game/MaybeSetChannelBitField0x18.h"
+#include "game/OpClearChannelBitField0x18.h"
+#include "game/OpClearChannelFlagAndResetFloat0x48.h"
+#include "game/OpSetChannelBitField0x18.h"
 #include "game/OpAddStatePositionOffsetToTarget.h"
 #include "game/OpForwardExtraDataField0x4WithFallback.h"
 #include "game/OpForwardThreeValues1.h"
@@ -41,18 +41,18 @@ extern f32 lbl_8029BFFC[2];
  * NULL-checked). Real struct/field names unconfirmed - "channel" is a
  * working label, not a confirmed concept. Shared by
  * OpSetChannelFloatField0x58/0x40/0x6C/0x60/0x4C,
- * OpSetChannelFourFloatField0xF0, MaybeClearChannelFlagAndResetFloat0x48,
- * and MaybeClearChannelBitField0x18/MaybeSetChannelBitField0x18 below.
+ * OpSetChannelFourFloatField0xF0, OpClearChannelFlagAndResetFloat0x48,
+ * and OpClearChannelBitField0x18/OpSetChannelBitField0x18 below.
  * More siblings live in game/SetChannelShortField0xC.c,
  * game/SetChannelFloatField0x50Conditional.c, and
  * game/SetChannelBitField0x102.c (non-contiguous, kept as separate
  * files/Objects).
  *
  * The `-1` broadcast path is NOT byte-matched on
- * MaybeClearChannelBitField0x18/MaybeSetChannelBitField0x18 (9 real
- * diffs each) or MaybeClearChannelFlagAndResetFloat0x48 (19) - all 3
+ * OpClearChannelBitField0x18/OpSetChannelBitField0x18 (9 real
+ * diffs each) or OpClearChannelFlagAndResetFloat0x48 (19) - all 3
  * residuals are confined to the 3rd/4th sub-block (after `pair = pair +
- * 8`), a register-allocation tie-break (see MaybeSetChannelBitField0x18's
+ * 8`), a register-allocation tie-break (see OpSetChannelBitField0x18's
  * own comment for the exact gap and what's been tried against it).
  * OpSetChannelFourFloatField0xF0 (2026-09-18: was a much larger ~700-byte
  * gap - fixed a real int-to-float conversion bug, now 97.94%, same 3rd/
@@ -504,15 +504,15 @@ void OpSetChannelFloatField0x4C(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 97.65% (fuzzy)
  *
  * Same "channels" family (see this file's top comment). Sibling of
- * MaybeClearChannelBitField0x18 below, but the mask is a fixed 0x4 (not
+ * OpClearChannelBitField0x18 below, but the mask is a fixed 0x4 (not
  * stack[-1]) and it also resets the target's own `+0x48` float to 0.0f.
  * Remaining residual is the same register-allocation tie-break
- * documented on MaybeClearChannelBitField0x18/MaybeSetChannelBitField0x18
+ * documented on OpClearChannelBitField0x18/OpSetChannelBitField0x18
  * below - the same direct-`stack[-3]`/direct-pair[N]-indexing fix that
  * closed the sibling bitfield functions' gap regresses this function
  * (26->29) instead, so not applied here.
  */
-void MaybeClearChannelFlagAndResetFloat0x48(ActorEventRecord *dest, void *stackRaw) {
+void OpClearChannelFlagAndResetFloat0x48(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     u8 *base = (u8 *) stack[-3];
     s32 index = stack[-2];
@@ -581,9 +581,9 @@ void MaybeClearChannelFlagAndResetFloat0x48(ActorEventRecord *dest, void *stackR
  * diffs, worse); a `ChannelPair` struct-typed pointer instead of
  * `void**` (27 diffs, much worse). A decomp-permuter run against this
  * gap also plateaued with no improvement - see
- * MaybeSetChannelBitField0x18's own comment.
+ * OpSetChannelBitField0x18's own comment.
  */
-void MaybeClearChannelBitField0x18(ActorEventRecord *dest, void *stackRaw) {
+void OpClearChannelBitField0x18(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     u8 *base = (u8 *) stack[-3];
     s32 index = stack[-2];
@@ -621,7 +621,7 @@ void MaybeClearChannelBitField0x18(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0xB0
  * @note Match: 98.80% (fuzzy)
  *
- * Bit-set variant (sibling of MaybeClearChannelBitField0x18, `or`
+ * Bit-set variant (sibling of OpClearChannelBitField0x18, `or`
  * instead of `andc`) - same gap, see that function's own comment for
  * the full residual writeup. A genetic decomp-permuter search from
  * this baseline found nothing better; its best candidates were
@@ -629,7 +629,7 @@ void MaybeClearChannelBitField0x18(ActorEventRecord *dest, void *stackRaw) {
  * be WRONG (`pair + 8` computed via `void**` element arithmetic -
  * `+8*sizeof(void*)` instead of the real `+8` bytes).
  */
-void MaybeSetChannelBitField0x18(ActorEventRecord *dest, void *stackRaw) {
+void OpSetChannelBitField0x18(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     u8 *base = (u8 *) stack[-3];
     s32 index = stack[-2];
