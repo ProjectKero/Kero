@@ -3,6 +3,12 @@
    the project as of this pass. Every byte comes directly from the retail DOL
    (orig/GKREB2/sys/main.dol).
 
+   NonMatching despite every symbol's bytes being identical: without
+   `const` this compiles to .data instead of .rodata, and MWCC pads the
+   odd-sized char arrays that retail packs tightly, so ~3900 of the ~5700
+   symbols land at the wrong offsets (0x21EA4 bytes vs retail's 0x20288).
+   Matching it needs const definitions plus packed string layout.
+
    REAL STRUCTURE FOUND (not a guess):
 
    This whole span is a genuine, densely-packed text/string data pool -

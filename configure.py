@@ -554,7 +554,7 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(NonMatching, "main.c"),  # main() is 100% (string-pool only); PollForResetOrDiscError 90.02%, remaining gap is compiler instruction-scheduling/register-reuse choices, not logic. (This file's .sbss triggers the benign "Alignment expected 8" SPLIT warning at g_resetInProgress - see file-top note.)
-            Object(Matching, "game/sweep_data/sweep_data_80143640.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
+            Object(NonMatching, "game/sweep_data/sweep_data_80143640.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/GameStates.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_80164714.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/HubTransitionHandlers.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
