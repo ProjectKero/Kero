@@ -3155,6 +3155,9 @@ musyx/runtime/synth_ac.c:
 	.data       start:0x8025B388 end:0x8025B788
 	.sdata2     start:0x8029FBD8 end:0x8029FBF0
 
+musyx/runtime/synth_dbtab.c:
+	.data       start:0x8025B788 end:0x8025BF10
+
 musyx/runtime/synth_adsr.c:
 	.text       start:0x80113708 end:0x80113EC8
 	.sdata2     start:0x8029FBF0 end:0x8029FC18
@@ -3171,11 +3174,13 @@ musyx/runtime/s_data.c:
 musyx/runtime/hw_dspctrl.c:
 	.text       start:0x801151D4 end:0x80118508
 	.rodata     start:0x80163DB0 end:0x80163E08
+	.data       start:0x8025BF10 end:0x8025BF28
 	.bss        start:0x8028CDC0 end:0x8028D4A0
 	.sbss       start:0x8029C680 end:0x8029C6C0
 
 musyx/runtime/hw_volconv.c:
 	.text       start:0x80118508 end:0x80118BF8
+	.data       start:0x8025BF28 end:0x8025C150
 
 musyx/runtime/snd3d.c:
 	.text       start:0x80118BF8 end:0x8011AFD4
@@ -3192,7 +3197,7 @@ musyx/runtime/snd_math.c:
 
 musyx/runtime/snd_midictrl.c:
 	.text       start:0x8011B4AC end:0x8011D180
-	.data       start:0x8025C170 end:0x8025C1E0
+	.data       start:0x8025C150 end:0x8025C1E0
 	.bss        start:0x8028E2F0 end:0x80294AF0
 
 musyx/runtime/snd_service.c:
