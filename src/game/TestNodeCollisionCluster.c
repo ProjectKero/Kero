@@ -10,6 +10,7 @@
 #include "game/TestSegmentVsFaceNode.h"
 #include "game/TransformPoints.h"
 #include "game/fn_800B6FE0.h"
+#include "game/AlignedMtx44.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -108,14 +109,14 @@ typedef struct {
 s32 TestSegmentVsCapsuleNode(void *record, void *node) {
     CollisionNode *n = (CollisionNode *) node;
     u8 *rec = (u8 *) record;
-    u8 mtx[0x40] __attribute__((aligned(16)));
+    AlignedMtx44 mtx;
     f32 threshold;
     f32 topBand;
     f32 radiusPlusThresh;
     f32 segDelta[3];
 
-    BuildNodeWorldToLocalMtx(mtx, node);
-    TransformPoints(mtx, rec + 0xb8, rec + 0x28, 2);
+    BuildNodeWorldToLocalMtx(mtx.m, node);
+    TransformPoints(mtx.m, rec + 0xb8, rec + 0x28, 2);
 
     /* threshold/topBand deliberately read fresh here, AFTER the 2 setup
      * calls above (not cached before them), and posA/posB deliberately
@@ -272,7 +273,7 @@ static f32 PsAbs(register f32 x) {
 s32 TestSegmentVsFaceNode(void *record, void *node, void *entry) {
     CollisionNode *n = (CollisionNode *) node;
     u8 *rec = (u8 *) record;
-    u8 mtx[0x40] __attribute__((aligned(16)));
+    AlignedMtx44 mtx;
     f32 threshold = *(f32 *) (rec + 4);
     u8 *tableEntry = (u8 *) entry;
     u8 *arrBase, *faceNode, *cur;
@@ -286,9 +287,9 @@ s32 TestSegmentVsFaceNode(void *record, void *node, void *entry) {
         tableEntry = (u8 *) (void *) (s32) table[n->shapeIndex + 1].field0;
     }
 
-    BuildNodeWorldToLocalMtx(mtx, node);
+    BuildNodeWorldToLocalMtx(mtx.m, node);
     posA = (f32 *) (rec + 0xb8);
-    TransformPoints(mtx, posA, rec + 0x28, 2);
+    TransformPoints(mtx.m, posA, rec + 0x28, 2);
     posB = (f32 *) (rec + 0xc4);
     *(f32 *) (rec + 0xa0) = posB[0] - posA[0];
     *(f32 *) (rec + 0xa4) = posB[1] - posA[1];
@@ -666,7 +667,7 @@ CollisionNode *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
     f32 boxMax[3];
     CollisionNode *node;
     CollisionNode *result = NULL;
-    u8 mtx[0x40] __attribute__((aligned(16)));
+    AlignedMtx44 mtx;
     u8 record[0xd0];
 
     boxMin[0] = *(f32 *) (a + 0x38) + *(f32 *) (a + 0x20) - pad;
@@ -733,8 +734,8 @@ CollisionNode *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
                     } else if (shapeType == 3) {
                         hit = TestSegmentVsCapsuleNode(record, node);
                     } else {
-                        BuildNodeWorldToLocalMtx(mtx, node);
-                        TransformPoints(mtx, record + 0xb8, record + 0x28, 2);
+                        BuildNodeWorldToLocalMtx(mtx.m, node);
+                        TransformPoints(mtx.m, record + 0xb8, record + 0x28, 2);
 
                         hit = 1;
                         if (*(f32 *) (record + 0xc4) + threshold < node->extentMin.x) {

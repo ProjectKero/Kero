@@ -6,6 +6,7 @@
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/PSMathAsm.h"
 #include "game/ActorManager.h"
+#include "game/AlignedMtx44.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -156,7 +157,7 @@ extern const f32 kRsqrtNRCoeffs; /* real {3.0f, 0.5f} pair, see game/Vec3Normali
 s32 TestVerticalProbeVsCollisionNode(void *node, void *unused, f32 *pos, f32 *out, f32 threshold) {
     CollisionNode *n = (CollisionNode *) node;
     f32 probes[2][3];
-    u8 mtx[0x40] __attribute__((aligned(16)));
+    AlignedMtx44 mtx;
     s32 shapeType;
     s32 hit = 0;
     register f32 ps_deltaXY, ps_deltaZ, ps_posBXY, ps_posBZ;
@@ -168,8 +169,8 @@ s32 TestVerticalProbeVsCollisionNode(void *node, void *unused, f32 *pos, f32 *ou
     probes[1][1] = pos[1] - kSegmentIntersectOne;
     probes[1][2] = pos[2];
 
-    BuildNodeWorldToLocalMtx(mtx, node);
-    TransformPoints(mtx, probes, probes, 2);
+    BuildNodeWorldToLocalMtx(mtx.m, node);
+    TransformPoints(mtx.m, probes, probes, 2);
 
     /* posB = probes[0] (upper probe, pos.y+threshold), posA = probes[1]
      * (lower probe, pos.y-kSegmentIntersectOne) - delta = posA-posB, kept
@@ -491,8 +492,8 @@ type2:
 
 done:
     if (hit) {
-        BuildNodeLocalToWorldMtx(mtx, node);
-        TransformPoint(out, out, mtx);
+        BuildNodeLocalToWorldMtx(mtx.m, node);
+        TransformPoint(out, out, mtx.m);
         return 1;
     }
 

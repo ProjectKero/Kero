@@ -4,6 +4,7 @@
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/ActorManager.h"
 #include "game/SweepQueryContext.h"
+#include "game/AlignedMtx44.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -94,7 +95,7 @@ s32 fn_800B3C44(SweepQueryContext *ctx, void *b, void *entryIn) {
     u8 *node, *cur, *arrBase;
     s32 i;
     u8 *entry = (u8 *) entryIn;
-    f32 mtx[16] __attribute__((aligned(16)));
+    AlignedMtx44 mtx;
 
     if (entry == NULL) {
         TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
@@ -102,8 +103,8 @@ s32 fn_800B3C44(SweepQueryContext *ctx, void *b, void *entryIn) {
         entry = (u8 *) (void *) (s32) table[idx + 1].field0;
     }
 
-    BuildNodeWorldToLocalMtx(mtx, b1);
-    TransformPoints(mtx, ctx->transformedPoints, ctx->srcPoints, 2);
+    BuildNodeWorldToLocalMtx(mtx.m, b1);
+    TransformPoints(mtx.m, ctx->transformedPoints, ctx->srcPoints, 2);
 
     MaybeComputeDelta((f32 *) &ctx->delta, &ctx->transformedPoints[1], &ctx->transformedPoints[0]);
 

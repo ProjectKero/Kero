@@ -2,6 +2,7 @@
 #include "game/BuildAabbCorners.h"
 #include "game/CollisionNode.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
+#include "game/AlignedMtx44.h"
 
 extern const f32 kSegmentIntersectZero; /* 0.0f */
 extern const f32 lbl_8029ED58; /* large negative sentinel, paired with lbl_8029ED5C - unconfirmed real value */
@@ -101,7 +102,7 @@ extern f32 lbl_8024FE30[16];
 s32 CollectAabbNodesAlongClippedSegment(void *outList, void *listHead, f32 *segA, f32 *segB) {
     u8 *out = (u8 *) outList;
     CollisionNode *node;
-    u8 mtx[0x40] __attribute__((aligned(16)));
+    AlignedMtx44 mtx;
     f32 corners[8][3];
 
     *(void **) out = NULL;
@@ -110,10 +111,10 @@ s32 CollectAabbNodesAlongClippedSegment(void *outList, void *listHead, f32 *segA
         f32 boxMin[3], boxMax[3];
         s32 axis, i;
 
-        BuildNodeLocalToWorldMtx(mtx, node);
+        BuildNodeLocalToWorldMtx(mtx.m, node);
 
         if (node->flags & 0x08000000) {
-            BuildAabbCorners(corners, (f32 *) &node->extentMin, (f32 *) &node->extentMax, mtx);
+            BuildAabbCorners(corners, (f32 *) &node->extentMin, (f32 *) &node->extentMax, mtx.m);
         } else {
             f32 posX = node->pos.x;
             f32 posY = node->pos.y;

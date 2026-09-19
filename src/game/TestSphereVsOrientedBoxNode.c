@@ -6,6 +6,7 @@
 #include "game/ComputeTriangleNormal.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/ActorManager.h"
+#include "game/AlignedMtx44.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -107,12 +108,12 @@ s32 TestSphereVsOrientedBoxNode(void *a, void *b) {
     u16 idx = a1->shapeIndex;
     u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
     f32 radiusSq = *(f32 *) (entry + 0x1c) * *(f32 *) (entry + 0x1c);
-    f32 mtx[16] __attribute__((aligned(16)));
+    AlignedMtx44 mtx;
     f32 pts[8][3] __attribute__((aligned(8)));
     s32 i;
 
-    BuildNodeWorldToLocalMtx(mtx, a1);
-    TransformPoints(mtx, pts, b, 8);
+    BuildNodeWorldToLocalMtx(mtx.m, a1);
+    TransformPoints(mtx.m, pts, b, 8);
 
     for (i = 0; i < 12; i++) {
         register u8 *vtxA = (u8 *) pts[lbl_8024FE00[i].v0];

@@ -6,6 +6,7 @@
 #include "game/fn_8012BDC0.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/SweepQueryContext.h"
+#include "game/AlignedMtx44.h"
 
 extern Vec lbl_80268D40[]; /* see game/TestSweepVsSkinnedMeshEntry.c's own comment - real
  * type confirmed via game/BlendVertexSkinningWeights.c's own decompilation. */
@@ -48,14 +49,14 @@ extern Vec lbl_80268D40[]; /* see game/TestSweepVsSkinnedMeshEntry.c's own comme
 s32 TestSweepVsStaticMeshEntry(void *a, void *b, void *entry) {
     SweepQueryContext *ctx = (SweepQueryContext *) a;
     u8 *e = (u8 *) entry;
-    f32 mtx[16] __attribute__((aligned(16)));
+    AlignedMtx44 mtx;
     f32 bounds[6];
     void **rec;
     u16 count;
     s32 i;
 
-    BuildNodeWorldToLocalMtx(mtx, b);
-    TransformPoints(mtx, ctx->transformedPoints, ctx->srcPoints, 2);
+    BuildNodeWorldToLocalMtx(mtx.m, b);
+    TransformPoints(mtx.m, ctx->transformedPoints, ctx->srcPoints, 2);
     fn_8012BDC0(b, 0);
 
     count = *(u16 *) (e + 2);

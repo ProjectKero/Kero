@@ -6,6 +6,7 @@
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/TransformPoint.h"
 #include "game/fn_800B0384.h"
+#include "game/AlignedMtx44.h"
 
 extern f32 lbl_8029ED38; /* running-tracker init sentinel (f27/f29 roles); ALSO doubles as the
                            * per-face closest-vertex squared-distance acceptance threshold, same
@@ -149,11 +150,11 @@ s32 fn_800B0384(void *outBuf) {
             f32 localX, localZ;
 
             if (flags & COLLISION_NODE_FLAG_ROTATED) {
-                u8 mtx[0x40] __attribute__((aligned(16)));
+                AlignedMtx44 mtx;
                 Vec local;
 
-                BuildNodeWorldToLocalMtx(mtx, node);
-                TransformPoint(&local, ob + 4, mtx);
+                BuildNodeWorldToLocalMtx(mtx.m, node);
+                TransformPoint(&local, ob + 4, mtx.m);
                 localX = local.x;
                 localZ = local.z;
             } else {
@@ -240,10 +241,10 @@ s32 fn_800B0384(void *outBuf) {
                             hitPt.z = localZ;
 
                             if (flags & COLLISION_NODE_FLAG_ROTATED) {
-                                u8 mtx2[0x40] __attribute__((aligned(16)));
+                                AlignedMtx44 mtx2;
 
-                                BuildNodeLocalToWorldMtx(mtx2, node);
-                                TransformPoint(&hitPt, &hitPt, mtx2);
+                                BuildNodeLocalToWorldMtx(mtx2.m, node);
+                                TransformPoint(&hitPt, &hitPt, mtx2.m);
                             } else {
                                 hitPt.x += node->pos.x;
                                 hitPt.y += node->pos.y;

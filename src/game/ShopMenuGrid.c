@@ -18,6 +18,7 @@
 #include "game/PlayUISound.h"
 #include "game/Mtx44Identity.h"
 #include "game/MtxRowConcat.h"
+#include "game/AlignedMtx44.h"
 
 /**
  * @note Address: 0x80063F84
@@ -280,10 +281,10 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
 
     /* Local Mtx44/quaternion-ish scratch used only by mode 6's camera-pan
      * animation below - real per-field layout not independently resolved. */
-    u8 tmp0[0x40] __attribute__((aligned(16)));
-    u8 tmp1[0x40] __attribute__((aligned(16)));
-    u8 tmp2[0x40] __attribute__((aligned(16)));
-    u8 tmp3[0x40] __attribute__((aligned(16)));
+    AlignedMtx44 tmp0;
+    AlignedMtx44 tmp1;
+    AlignedMtx44 tmp2;
+    AlignedMtx44 tmp3;
 
     /* These 3 constants are cached into callee-saved FP registers (f29/
      * f31/f28) ONCE here, before the per-player loop even starts, and
@@ -546,17 +547,17 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
             }
             break;
         case SHOP_GRID_MODE_CAMERA_PAN:
-            Mtx33ToMtx44Alt(tmp3, (u8 *) arg0 + 0x38);
-            fn_80142330((f32 (*)[4]) tmp2, lbl_8029DD4C, lbl_8029DCE4, lbl_8029DCE4);
-            fn_801402A8(tmp1, tmp3, tmp2);
-            Mtx44ToMtx33(tmp1, (u8 *) arg0 + 0x38);
+            Mtx33ToMtx44Alt(tmp3.m, (u8 *) arg0 + 0x38);
+            fn_80142330(tmp2.m, lbl_8029DD4C, lbl_8029DCE4, lbl_8029DCE4);
+            fn_801402A8(tmp1.m, tmp3.m, tmp2.m);
+            Mtx44ToMtx33(tmp1.m, (u8 *) arg0 + 0x38);
             M2C_FIELD(arg0, f32 *, 0x2F4) = M2C_FIELD(arg0, f32 *, 0x2F4) + lbl_8029DD50;
             M2C_FIELD(arg0, f32 *, 0x2F8) = M2C_FIELD(arg0, f32 *, 0x2F8) - lbl_8029DD54;
             M2C_FIELD(arg0, f32 *, 0x2FC) = M2C_FIELD(arg0, f32 *, 0x2FC) + lbl_8029DD58;
             M2C_FIELD(arg0, f32 *, 0x30C) = M2C_FIELD(arg0, f32 *, 0x30C) - lbl_8029DCE8;
             if (M2C_FIELD(arg0, f32 *, 0x30C) <= lbl_8029DCE4) {
-                Mtx44Identity((f32 (*)[4]) tmp0);
-                Mtx44ToMtx33(tmp0, (u8 *) arg0 + 0x38);
+                Mtx44Identity(tmp0.m);
+                Mtx44ToMtx33(tmp0.m, (u8 *) arg0 + 0x38);
                 M2C_FIELD(arg0, f32 *, 0x2F4) = lbl_8029DD5C;
                 M2C_FIELD(arg0, f32 *, 0x2F8) = lbl_8029DD10;
                 M2C_FIELD(arg0, f32 *, 0x30C) = lbl_8029DD48;

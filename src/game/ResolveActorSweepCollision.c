@@ -11,6 +11,7 @@
 #include "game/BuildNodeWorldAabbCorners.h"
 #include "game/ActorManager.h"
 #include "game/SweepQueryContext.h"
+#include "game/AlignedMtx44.h"
 
 extern f32 lbl_8029ED5C; /* large "no hit yet" sentinel - see game/FindNearestSteppableNodeY.c */
 extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold - see game/ResolveSweepVsCapsuleNode.c */
@@ -150,7 +151,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
     SweepQueryContext sweep;
     void *head;
     u8 initScratch[0x40];
-    u8 mtx[0x40] __attribute__((aligned(16)));
+    AlignedMtx44 mtx;
     s32 result = 0;
     /* retail materializes these 5 addresses (4 sub-fields of `sweep` plus
      * the flag mask constant) exactly ONCE, before the retry loop even
@@ -264,11 +265,11 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
             s32 anyFaceHit = 0;
             s32 i;
 
-            BuildNodeWorldToLocalMtx(mtx, node);
+            BuildNodeWorldToLocalMtx(mtx.m, node);
             /* count=0xa here vs fn_800B3C44.c's count=2 for the same call
              * shape - real meaning of a non-2 count for this callee is
              * unconfirmed. */
-            TransformPoints(mtx, posA, selfPosPtr, 0xa);
+            TransformPoints(mtx.m, posA, selfPosPtr, 0xa);
 
             /* retail re-reads `entry->0x24` (faceCount) fresh from memory
              * every iteration of this loop condition rather than caching
@@ -293,7 +294,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
                  * behavior. Accumulated into posB (sweep+0xc4) in place via
                  * the same paired-single idiom used elsewhere in this file,
                  * just ps_add instead of ps_sub - confirmed via disasm. */
-                BuildNodeLocalToWorldMtx(mtx, node);
+                BuildNodeLocalToWorldMtx(mtx.m, node);
                 {
                     register void *dst = posB;
                     register void *delta = &sweep.delta;
@@ -309,7 +310,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
                         psq_st f2, 8(dst), 1, 0
                     }
                 }
-                TransformPoint(contact, posB, mtx);
+                TransformPoint(contact, posB, mtx.m);
             }
 
             continue;

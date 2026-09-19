@@ -2,6 +2,7 @@
 #include "game/TransformPoints.h"
 #include "game/PlaneOutcode.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
+#include "game/AlignedMtx44.h"
 
 
 /* 6 axis-aligned half-space planes, each {normal[3], dist}; normals are
@@ -37,13 +38,13 @@ extern CullPlane lbl_8024FDA0[6];
  * produces.
  */
 s32 MaybeTestAabbAgainstFrustum(u8 *a, void *b) {
-    f32 mtx[16] __attribute__((aligned(16)));
+    AlignedMtx44 mtx;
     f32 pts[8][3];
     s32 i;
     s32 mask;
 
-    BuildNodeWorldToLocalMtx(mtx, a);
-    TransformPoints(mtx, pts, b, 8);
+    BuildNodeWorldToLocalMtx(mtx.m, a);
+    TransformPoints(mtx.m, pts, b, 8);
 
     lbl_8024FDA0[0].dist = -*(f32 *) (a + 0x20);
     lbl_8024FDA0[1].dist = *(f32 *) (a + 0x34);

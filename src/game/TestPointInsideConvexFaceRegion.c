@@ -3,6 +3,7 @@
 #include "game/TransformPoint.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/ActorManager.h"
+#include "game/AlignedMtx44.h"
 
  /* was fn_801404E0, now landed - see game/TransformPoint.c */
 extern const f32 kSegmentIntersectZero;
@@ -58,7 +59,7 @@ s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
     f32 val = b1->pos.y;
     u8 *arrBase, *node, *cur;
     f32 pt[3];
-    f32 mtx[16] __attribute__((aligned(16)));
+    AlignedMtx44 mtx;
     s32 i, count;
 
     if (val > hiThresh + base) {
@@ -68,8 +69,8 @@ s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
         return 0;
     }
 
-    BuildNodeWorldToLocalMtx(mtx, a1);
-    TransformPoint(pt, &b1->pos, mtx);
+    BuildNodeWorldToLocalMtx(mtx.m, a1);
+    TransformPoint(pt, &b1->pos, mtx.m);
 
     arrBase = entry + 0x30;
     node = arrBase + *(u16 *) (entry + 0x20) * 0xc;
