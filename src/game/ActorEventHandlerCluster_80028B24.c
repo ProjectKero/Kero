@@ -165,23 +165,22 @@ void OpForwardActorExtraDataPtrEvent(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80028CFC
  * @note Size: 0x2C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Reached through g_actorEventOpcodeTable. `dest` (K&R dead first
- * param) is never touched. `stack[-4]` is an "actor" pointer; its own
- * `+0x74` extra-data buffer gets `-stack[-3]` and `-stack[-2]` (negated
- * f32) written to `+0x10`/`+0x14`, then `stack[-1]` unmodified (plain
- * s32, not negated) to `+0x18`. The negation on only the first 2 of 3
- * consecutive fields is a genuine asymmetry in retail's own code, not a
- * transcription choice here.
+ * param) is never touched. The "actor" pointer at `stack[-4]` has its
+ * own `+0x74` extra-data buffer read out, then `-stack[-3]` and
+ * `-stack[-2]` (negated f32) are written to `+0x10`/`+0x14`, and
+ * `stack[-1]` unmodified to `+0x18`. The negation on only the first 2
+ * of 3 consecutive fields is a genuine asymmetry in retail's own code.
  */
 void OpSetActorExtraDataNegatedXYAndWord0x10(ActorEventRecord *dest, void *stackRaw) {
-    s32 *stack = (s32 *) stackRaw;
-    void *extraData = *(void **) ((u8 *) stack[-4] + 0x74);
+    u8 *raw = (u8 *) stackRaw;
+    u8 *extraData = (u8 *) *(void **) ((u8 *) *(void **) (raw - 0x10) + 0x74);
 
-    *(f32 *) ((u8 *) extraData + 0x10) = -(stack[-3]);
-    *(f32 *) ((u8 *) extraData + 0x14) = -(stack[-2]);
-    *(s32 *) ((u8 *) extraData + 0x18) = stack[-1];
+    *(f32 *) (extraData + 0x10) = -*(f32 *) (raw - 0xc);
+    *(f32 *) (extraData + 0x14) = -*(f32 *) (raw - 0x8);
+    *(s32 *) (extraData + 0x18) = *(s32 *) (raw - 0x4);
 }
 
 /**
