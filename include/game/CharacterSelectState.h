@@ -69,7 +69,7 @@ typedef struct CharacterSelectState {
  * cursor/exclusion-bitmask state machine there) and a completely
  * different struct layout/size (0x230 bytes here vs VsArenaSetupState's
  * much larger blob) - not shared code, not a duplicate. */
-void InitCharacterSelectState(void *gameStates, s32 prevState, s32 initFlag, s32 stateIndex);
+void InitCharacterSelectState(void);
 void UpdateCharacterSelectState(s32 elapsedFrames);
 void ExitCharacterSelectState(void);
 

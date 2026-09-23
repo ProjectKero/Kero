@@ -260,7 +260,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  * compile does (real size 1636 vs this compile's 1604 bytes) - a
  * genuine, still-open, small register-count gap.
  */
-void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames, void *stateEntry) {
+void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
     u8 *ctx = (u8 *) g_levelData;
     LevelSubStateFnSD *table = (LevelSubStateFnSD *) &lbl_8016E77C;
     s32 i;

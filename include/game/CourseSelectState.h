@@ -127,11 +127,12 @@ typedef struct CourseSelectState {
 } CourseSelectState;
 
 /* GAME_STATE_COURSE_SELECT (3)'s real init/update/exit - see this header's
- * own struct writeup and include/game/GameState.h's enum entry. Matches
- * CharacterSelectState's own 4-arg Init convention (gameStates/prevState/
- * initFlag/stateIndex - all 4 confirmed unread by this function's own body,
- * same as that sibling). */
-void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s32 stateIndex);
+ * own struct writeup and include/game/GameState.h's enum entry. The slot
+ * signatures are the uniform per-slot convention resolved in
+ * game/GameStates.c (init: void, update: (s32), exit: void); MainLoop's
+ * boot/transition dispatch leaves the table base in r3 as an indirect-call
+ * pointer-load artifact that no init function reads. */
+void MaybeInitCourseSelectState(void);
 void MaybeUpdateCourseSelectState(s32 elapsedFrames);
 void ExitCourseSelectState(void);
 

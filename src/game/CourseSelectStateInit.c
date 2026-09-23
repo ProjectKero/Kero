@@ -121,7 +121,7 @@ extern s32 lbl_8029C040; /* cleared to 0 right before the LoadDvdAssetEntry call
  * than guessed. Not byte-tuned against retail (honest first-cut landing,
  * same bar as game/UpdateVsArenaSetupState.c).
  */
-void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s32 stateIndex) {
+void MaybeInitCourseSelectState(void) {
     ActorManager *actorManager = g_actorManager;
     CourseSelectState *state;
     void *primaryActor;

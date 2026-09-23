@@ -696,10 +696,12 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
  * @note Size: 0x8A0
  * @note Match: 77.14% (fuzzy)
  *
- * Game state 2 (Champion mode)'s `update`, called once per elapsed frame
- * from MainLoop with (elapsedFrames, stateEntry) - the 2nd argument is
- * never read here (retail leaves it dead), confirmed via m2c + direct
- * disasm cross-check.
+ * Game state 2 (Champion mode)'s `update` - the update slot's real
+ * signature is (s32 elapsedFrames) (see the resolved note in
+ * game/GameStates.c). MainLoop's 60Hz dispatch additionally leaves &entry
+ * in r4 as an indirect-call pointer-load artifact, which this function
+ * never reads (the 30Hz path leaves a different, non-pointer value there,
+ * which is why no update function can read r4).
  *
  * For each elapsed frame: refreshes all 4 pad slots into
  * `g_levelData+0x2BC..0x2C8` (slot 0 reuses the frame's already-polled
@@ -837,7 +839,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
  * reaches). Referencing them by their real names closed 13 mismatches
  * (391->378 instruction mismatches via elfutil.py diff).
  */
-void UpdateLevelState(s32 elapsedFrames, void *stateEntry) {
+void UpdateLevelState(s32 elapsedFrames) {
     /* Real cross-TU type mismatch (see this file's own top comment on
      * g_renderSlotHandleTable): this function's own retail TU views the
      * global as s32[], the same array ActorEventHandlerCluster_*.c/

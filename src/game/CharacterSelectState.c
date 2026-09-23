@@ -410,7 +410,7 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
  * See game/CharacterSelectState.h for the real Init/Update/Exit writeup
  * and the CharacterSelectState struct's own field-by-field evidence.
  */
-void InitCharacterSelectState(void *gameStates, s32 prevState, s32 initFlag, s32 stateIndex) {
+void InitCharacterSelectState(void) {
     ActorManager *actorManager = g_actorManager;
     CharacterSelectState *state;
     s32 sizeOut;

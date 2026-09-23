@@ -5,8 +5,15 @@
 #include "game/LevelTransitionParams.h"
 
 /* Opaque function-pointer type for g_gameStates' entries: storage-only, cast
- * to whatever real signature each call site needs (see below) - never
- * called through this type directly. */
+ * to the real slot signature at each call site - never called through this
+ * type directly. The real per-slot calling convention (resolved from
+ * MainLoop's dispatch disasm cross-checked against every entry function's
+ * decompiled body) is uniform per slot: init = void, update = (s32
+ * elapsedTicks), exit = void. MainLoop's apparent 2/4-argument dispatch
+ * shapes are register artifacts of the indirect-call pointer loads and the
+ * 30Hz (elapsed+1)/2 division, not real arguments (no entry function reads
+ * them) - so a single uniform per-slot type is used here and each call site
+ * casts to exactly that shape. */
 typedef void (*GameStateFunc)(void);
 
 /* Real Dolphin/Kero game-state dispatch table (0x80164600, size 0x114 = 23
@@ -16,15 +23,15 @@ typedef void (*GameStateFunc)(void);
  * (init/update/exit) for one top-level game state (title, menus, gameplay,
  * etc). Entry 22 (the last) is a sentinel whose init/update/exit all point
  * at the same address (0x80006238, Nop_80006238 - a real no-op stub, not
- * an unclaimed function) - not a real state. Call signatures are NOT
- * confirmed to be uniform across states
- * (MainLoop calls the same update slot with 2 different argument shapes
- * depending on g_use60HzUpdate - which shape maps to which rate is still
- * unconfirmed), so these stay untyped/opaque function pointers
- * (GameStateFunc, not void*, since object pointer <-> function pointer
- * conversion isn't guaranteed by the language even on this ABI) cast to
- * whatever real signature each call site needs rather than a single typed
- * signature - same convention as GXInit.h's other opaque dispatch tables. */
+ * an unclaimed function) - not a real state. The per-slot calling
+ * convention is uniform (init: void, update: (s32 elapsedTicks), exit:
+ * void) - see the GameStateFunc note above and src/game/GameStates.c's
+ * resolved note; MainLoop's 2/4-argument dispatch shapes are register
+ * artifacts of the pointer loads / 30Hz division, not real arguments. These
+ * stay opaque function pointers (GameStateFunc, not void*, since object
+ * pointer <-> function pointer conversion isn't guaranteed by the language
+ * even on this ABI) cast to the real slot signature at each call site -
+ * same convention as GXInit.h's other opaque dispatch tables. */
 typedef struct GameStateEntry {
     GameStateFunc init;
     GameStateFunc update;

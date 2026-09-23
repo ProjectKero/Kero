@@ -92,32 +92,51 @@
 
 #pragma force_active on
 
-extern void MaybeUpdateLoadingScreenState(void);
-extern void UpdateLevelState(void);
+/* Real calling convention for g_gameStates' slots - resolved from MainLoop's
+ * dispatch disasm cross-checked against every entry function's own
+ * decompiled body (see the resolved note below the table). The convention is
+ * uniform PER SLOT (not per function):
+ *   init:   void       r3 holds the table base only as an indirect-call
+ *                      pointer-load artifact; the boot path's extra r4/r5/r6
+ *                      (-1/1/index) are never read by any init function.
+ *   update: (s32)      r3 = the elapsed/frame tick count (the one real
+ *                      argument); r4/r5/r6 in both the 60Hz and 30Hz paths
+ *                      are pointer-load / (elapsed+1)/2-division artifacts,
+ *                      never read by any update function.
+ *   exit:   void       r3/r4 hold &entry/index only as pointer-load
+ *                      artifacts, never read by any exit function.
+ * These local externs are address-taking only (the table below stores each
+ * through the opaque GameStateFunc pointer, and MainLoop casts to this exact
+ * shape at each call site), so they document the real slot signature rather
+ * than being called through directly. */
+extern void MaybeUpdateLoadingScreenState(s32 elapsedFrames);
+extern void UpdateLevelState(s32 elapsedFrames);
 extern void MaybeInitCourseSelectState(void);
-extern void MaybeUpdateCourseSelectState(void);
+extern void MaybeUpdateCourseSelectState(s32 elapsedFrames);
 extern void ExitCourseSelectState(void);
-extern void UpdatePicwickState(void);
-extern void MaybeUpdateShopState(void);
-extern void MaybeUpdateResultsState(void);
-extern void MaybeUpdateScorecardState(void);
-extern void UpdateVsSetupState(void);
-/* Real signature is 4-arg (include/game/CharacterSelectState.h) - this
- * 0-arg `void(void)` shape matches every other entry's own local extern
- * here, since all of g_gameStates' entries are stored/cast through the
- * single uniform `GameStateFunc` (`void (*)(void)`) pointer type
- * (game/GameState.h) and only ever invoked through that cast, never
- * called directly with this declaration's own signature. Same
- * intentional pattern as every sibling entry above. */
+extern void UpdatePicwickState(s32 elapsedFrames);
+extern void MaybeUpdateShopState(s32 elapsedFrames);
+extern void MaybeUpdateResultsState(s32 elapsedFrames);
+extern void MaybeUpdateScorecardState(s32 elapsedFrames);
+extern void UpdateVsSetupState(s32 elapsedFrames);
 extern void InitCharacterSelectState(void);
-extern void UpdateCharacterSelectState(void);
+extern void UpdateCharacterSelectState(s32 elapsedFrames);
 extern void ExitCharacterSelectState(void);
-extern void UpdateBottleCapState(void);
-extern void MaybeUpdateLevelStateAttractMode(void);
-extern void UpdateLevelStateStrokePlay(void);
-extern void MaybeUpdateHolePreviewState(void);
+extern void UpdateBottleCapState(s32 elapsedFrames);
+extern void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames);
+extern void UpdateLevelStateStrokePlay(s32 elapsedFrames);
+extern void MaybeUpdateHolePreviewState(s32 elapsedFrames);
 
-// FIXME: the signatures of all these functions are chaotic. Look at how they are called in MainLoop and fix. It appears that they each take 2/4 arguments.
+/* (Formerly: "FIXME: the signatures of all these functions are chaotic. Look
+ * at how they are called in MainLoop and fix. It appears that they each take
+ * 2/4 arguments.")
+ * RESOLVED: the slot signatures are uniform per slot (init: void, update:
+ * (s32), exit: void) - see the note above the local externs. The apparent
+ * "2/4 arguments" in MainLoop's dispatch are register artifacts of the
+ * indirect-call pointer loads and the 30Hz (elapsed+1)/2 division, not real
+ * arguments: no state function reads any of them (verified against each
+ * entry function's decompiled body - the only genuine argument is update's
+ * r3 elapsed-tick count). */
 GameStateEntry g_gameStates[23] = {
     {(GameStateFunc) MaybeInitLoadingScreenState, (GameStateFunc) MaybeUpdateLoadingScreenState, (GameStateFunc) ExitLoadingScreenState}, /* 0 GAME_STATE_LOADING */
     {(GameStateFunc) InitLogoState, (GameStateFunc) MaybeUpdateLogoState, (GameStateFunc) MaybeExitLogoState}, /* 1 GAME_STATE_LOGO */
