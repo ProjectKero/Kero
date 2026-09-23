@@ -2687,12 +2687,9 @@ dolphin/vi/vi.c:
 game/OSInternalStateGap4b.c:
 	.sbss       start:0x8029C3C0 end:0x8029C460
 
-dolphin/pad/Pad_6.c:
-	.text       start:0x800DDA38 end:0x800DDC7C
-	.rodata     start:0x801638C8 end:0x801638D8
-
 dolphin/pad/Pad.c:
-	.text       start:0x800DDC7C end:0x800DF690
+	.text       start:0x800DDA38 end:0x800DF690
+	.rodata     start:0x801638C8 end:0x801638D8
 	.data       start:0x802597E0 end:0x80259838
 	.sdata      start:0x8029BE8C end:0x8029BEA8
 
