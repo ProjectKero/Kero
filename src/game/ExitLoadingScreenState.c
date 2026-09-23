@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ExitLoadingScreenState.h"
+#include "game/GameSystem.h"
 #include "game/GameHeap.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/ReleasePadTriggerPopupRecord.h"

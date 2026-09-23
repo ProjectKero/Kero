@@ -28,7 +28,7 @@
  * texture (e.g. a glyph/text cache tile) rather than a generic geometry
  * buffer, reinforcing DrawableQuadSetters.c's "message/text-cache
  * texture" reading over an earlier, weaker "render-target" guess.
- * Checked against game/GetMessageTexCacheSlot.h's own message-tex-cache
+ * Checked against game/GetTextureCacheSlot.h's own message-tex-cache
  * slot layout (base+index*0x24+0x14, a tight 0x24-byte stride) - NOT the
  * same struct, since this function's own field 0x82 access requires a
  * struct considerably larger than 0x24 bytes; a distinct, larger

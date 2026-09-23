@@ -2,7 +2,7 @@
 #define GAME_FADESTATE_H
 
 #include <dolphin/types.h>
-#include "game/MessageTextureCacheEntry.h"
+#include "game/TextureCacheEntry.h"
 
 /**
  * Secondary UI fade/"grow" state, g_fadeState (storage in
@@ -29,7 +29,7 @@ typedef struct FadeState {
     f32 pathScale;  /* +0x1C */
     f32 pathRate;   /* +0x20 */
     u8 pad24[0x10]; /* +0x24 */
-    MessageTextureCacheEntry *texEntry; /* +0x34 */
+    TextureCacheEntry *texEntry; /* +0x34 */
     u8 pad38[4];    /* +0x38 */
     f32 level;      /* +0x3C - quad z */
 } FadeState;
@@ -38,7 +38,7 @@ extern FadeState g_fadeState;
 
 void DrawFadeState(FadeState *fadeState);
 void UpdateFadeState(FadeState *fadeState, f32 dt);
-void AttachMessageTextureCacheEntry(FadeState *fadeState, MessageTextureCacheEntry *entry);
+void AttachMessageTextureCacheEntry(FadeState *fadeState, TextureCacheEntry *entry);
 void SetFadeStateEasing(FadeState *fadeState, s8 easing);
 void InitFadeState(FadeState *fadeState, s32 phase, f32 duration, f32 level, f32 scaleStart, f32 scaleEnd);
 

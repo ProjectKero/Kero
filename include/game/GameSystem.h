@@ -56,5 +56,19 @@ void InitPadSystem(int unused);
 void ClearPadSlotFlags(u32 mask);
 void UpdatePadSlot(PADStatus *status, PadSlot *slot);
 PadSlot *UpdatePadSystem(s32 port);
+int ClearStartupFlag(int);
+
+/* This callback is invoked from INSIDE the DVD async-read wait loop, called
+ * with the current DVDCommandBlock status - a real DVD_STATE_* value
+ * (dolphin/dvd.h; a plain #define'd s32 in both this project's and
+ * pikmin2's real SDK, no named enum type exists to use instead) - as its
+ * argument whenever that status is in the real "still in progress" range
+ * (not on the DVD_STATE_END success exit). The default installed
+ * callback (main.c's PollForResetOrDiscError) draws disc-error UI for
+ * exactly the DVD_STATE_* codes that mean "waiting on the user" -
+ * confirmed via game/DiscErrorMessage.c's own comment, which
+ * independently corroborates this call path. */
+typedef void (*DvdStreamStatusCallback)(s32 dvdState);
+DvdStreamStatusCallback SetDvdStreamStatusCallback(DvdStreamStatusCallback newCallback);
 
 #endif

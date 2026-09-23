@@ -2,7 +2,7 @@
 #define _GAME_FLUSHMESSAGETEXTURECACHEENTRY
 
 #include <dolphin/types.h>
-#include "game/MessageTextureCacheEntry.h"
+#include "game/TextureCacheEntry.h"
 
 /* Real 4-arg ABI signature, confirmed via ground-truth disasm at 11
  * independent real call sites (game/Message.c's FlushTextRingSegment1/2
@@ -16,6 +16,6 @@
  * declared 3-arg here because earlier investigation, without
  * cross-referencing all 11 real callers, mistook the dead 4th slot for
  * a caller-side anomaly. */
-void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags);
+void MaybeFlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags);
 
 #endif

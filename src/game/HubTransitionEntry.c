@@ -1,12 +1,13 @@
 #include <dolphin/types.h>
 #include "game/game.h"
+#include "game/DvdReadMode.h"
 #include "game/GameState.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/HubItem.h"
 #include "game/HubTransition.h"
 
-/* MaybeFlushMessageTextureCacheEntry's real signature is the 3-arg
+/* MaybeFlushTextureCacheEntry's real signature is the 3-arg
  * (void *entry, s32 value, s32 flags) form (game/FlushMessageTextureCacheEntry.h)
  * - this file's own calls pass 4 distinct pieces (entry, srcPtr, size,
  * flags) instead, a 3rd inconsistent calling convention on top of the
@@ -60,7 +61,7 @@ extern char *g_titleCatPath;
  * the start of the buffer (buf[1..6], i.e. a tiny embedded "sub-resource
  * directory" - each image is `buf + offset[i]`..`buf + offset[i+1]`) and
  * registers each one into the shared message-texture-cache system via 5 calls
- * to `MaybeFlushMessageTextureCacheEntry`
+ * to `MaybeFlushTextureCacheEntry`
  * (game/FlushMessageTextureCacheEntry.c), targeting `item->entries[0..4]`
  * (item+0x60/0x6c/0x78/0x84/0x90 - see game/HubItem.h for the full confirmed
  * struct, including this array's own real 0xC-byte stride and its individual
@@ -110,15 +111,15 @@ s32 MaybeHubTransitionEntry(HubItem *item) {
     if (buf != NULL) {
         u32 *offsets = (u32 *) buf;
 
-        MaybeFlushMessageTextureCacheEntry(&item->entries[0],
+        MaybeFlushTextureCacheEntry(&item->entries[0],
             (u8 *) buf + offsets[1], offsets[2] - offsets[1], 0);
-        MaybeFlushMessageTextureCacheEntry(&item->entries[2],
+        MaybeFlushTextureCacheEntry(&item->entries[2],
             (u8 *) buf + offsets[2], offsets[3] - offsets[2], 0x430);
-        MaybeFlushMessageTextureCacheEntry(&item->entries[3],
+        MaybeFlushTextureCacheEntry(&item->entries[3],
             (u8 *) buf + offsets[3], offsets[4] - offsets[3], 0x430);
-        MaybeFlushMessageTextureCacheEntry(&item->entries[1],
+        MaybeFlushTextureCacheEntry(&item->entries[1],
             (u8 *) buf + offsets[4], offsets[5] - offsets[4], 0);
-        MaybeFlushMessageTextureCacheEntry(&item->entries[4],
+        MaybeFlushTextureCacheEntry(&item->entries[4],
             (u8 *) buf + offsets[5], offsets[6] - offsets[5], 0x430);
     }
 

@@ -641,7 +641,7 @@ void fn_8000E3A4(void *ctx) {
      * project's established "materialize base pointer once" idiom
      * (game/RenderPipelineState.c's SetRenderOption, game/
      * DrawEngineFlush.c's fn_80130614). */
-    u8 *widgetBase;
+    u8 *widgetBase; // FIXME: figure out the struct representation here, 
 
     widgetBase = lbl_80164988;
     temp_r4 = M2C_FIELD(ctx, u8 *, 0);

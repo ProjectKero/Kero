@@ -1,6 +1,8 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/ActorManager.h"
+#include "game/GameSystem.h"
+#include "game/DvdReadMode.h"
 #include "game/MaybeExitVsSetupState.h"
 #include "game/MaybeReleaseObjectPoolNodes.h"
 #include "game/MaybeResetActorManager.h"
@@ -11,7 +13,7 @@
 #include "game/SaveSlotState.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/BuildRotationMatrices.h"
-#include "game/GetMessageTexCacheSlot.h"
+#include "game/GetTextureCacheSlot.h"
 #include "game/InitObjectPoolNodes.h"
 #include "game/Message.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
@@ -261,7 +263,7 @@ void MaybeExitVsSetupState(void) {
  *    table reached via g_actorManager's own +0x4C field (structurally
  *    similar to, but a different table from, the lbl_8029A810+0x1168
  *    chain seen in game/ActorEventHandlerCluster_80026630.c's own
- *    OpOrChainElementFieldAlt), then calls GetMessageTexCacheSlot and
+ *    OpOrChainElementFieldAlt), then calls GetTextureCacheSlot and
  *    configures the returned message-tex slot's alpha/flags fields for
  *    this screen's fade-in.
  * 5) Sets the wizard's own +0x30 state byte to 1 (ENTRY/ruleset-picker,
@@ -377,7 +379,7 @@ void MaybeInitVsSetupState(void) {
         s32 elemOff = iconId * 8 + 8;
         void *elem = *(void **) (elemOff + renderTable);
         s32 texIndex = *(u16 *) ((u8 *) elem + 0x2E);
-        u8 *msgSlot = GetMessageTexCacheSlot(*(void **) (lbl_8029A810 + 0x1168), texIndex);
+        u8 *msgSlot = GetTextureCacheSlot(*(void **) (lbl_8029A810 + 0x1168), texIndex);
         u8 alpha;
 
         *(f32 *) (msgSlot + 0x14) = lbl_8029E4D0;

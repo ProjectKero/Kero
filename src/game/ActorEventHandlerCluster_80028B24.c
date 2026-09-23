@@ -6,7 +6,7 @@
 #include "game/AllocSpawnRangesFromTemplate.h"
 #include "game/ResolveRelOffsetEntry.h"
 #include <dolphin/mtx.h>
-#include "game/GetMessageTexCacheSlot.h"
+#include "game/GetTextureCacheSlot.h"
 #include "game/RenderPipelineState.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/fn_80031980.h"
@@ -442,7 +442,7 @@ void OpSpawnActorFromList(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x50
  * @note Match: 100% (fuzzy)
  *
- * Looks up a message-texture-cache slot via GetMessageTexCacheSlot
+ * Looks up a message-texture-cache slot via GetTextureCacheSlot
  * (the same lbl_8029A810+0x1168 base game/BindTextRenderState.c and
  * game/FlushMessageTextureCacheEntry.c use) keyed by `stack[-1]`,
  * stores the resulting slot pointer into `stack[-2]`'s (the actor)
@@ -454,7 +454,7 @@ void OpSetActorMessageTexCacheSlot(ActorEventRecord *owner, void *stack) {
     s32 index = ((s32 *) stack)[-1];
     void *extraData = *(void **) ((u8 *) actor + 0x74);
 
-    *(void **) extraData = GetMessageTexCacheSlot(((RenderState *) lbl_8029A810)->messageTexCacheBase, index);
+    *(void **) extraData = GetTextureCacheSlot(((RenderState *) lbl_8029A810)->messageTexCacheBase, index);
     *(u16 *) ((u8 *) extraData + 6) |= 0x200;
 }
 

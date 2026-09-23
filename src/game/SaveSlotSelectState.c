@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
+#include "game/DvdReadMode.h"
 #include <string.h>
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
@@ -96,8 +97,8 @@ extern s32 GetLanguage(void);
  * table (confirmed via disasm: each loop iteration reads TWO consecutive
  * table words as [start,end), 4 bytes apart - not a stride-0xC struct
  * array). For each of the `count` sub-assets, evicts/(re)binds one
- * `MessageTextureCacheEntry` at `ctx+0x20 + i*0xC` via
- * MaybeFlushMessageTextureCacheEntry, pointing it at that sub-asset's own
+ * `TextureCacheEntry` at `ctx+0x20 + i*0xC` via
+ * MaybeFlushTextureCacheEntry, pointing it at that sub-asset's own
  * byte range inside the loaded blob. Finally stores the raw loaded-blob
  * pointer into `ctx->dvdAssetList` (+0x50) so MaybeExitSaveSlotSelectState
  * can free it later. Sole caller: MaybeInitSaveSlotSelectState below,
@@ -128,7 +129,7 @@ static void LoadSaveSlotSelectTextureAssets(void *tableEntry, void *ctx) {
             s32 start = cursor[1];
             s32 end = cursor[2];
 
-            MaybeFlushMessageTextureCacheEntry(dst + 0x20, (u8 *) list + start, end - start, 0x530);
+            MaybeFlushTextureCacheEntry(dst + 0x20, (u8 *) list + start, end - start, 0x530);
             cursor += 1;
             dst += 0xC;
         }
@@ -152,7 +153,7 @@ static void LoadSaveSlotSelectTextureAssets(void *tableEntry, void *ctx) {
  * Allocates+zeroes a CONFIRMED 0x2E39E0-byte block (`lbl_8029C168`, the
  * real symbol this whole file's own SaveSlotSelectState struct describes -
  * this is far larger than the currently-modeled struct fields, most of it
- * almost certainly the trailing per-sub-asset MessageTextureCacheEntry[]
+ * almost certainly the trailing per-sub-asset TextureCacheEntry[]
  * run LoadSaveSlotSelectTextureAssets populates plus further decoded-texture scratch space not
  * named this pass), resets the actor manager and font atlases, opens a
  * AllocWidgetRecord-allocated UI widget/"record" (real 4-arg `(6, 0xE0, 0x14, 8)`

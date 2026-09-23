@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/fn_8013A4D4.h"
-#include "game/GetMessageTexCacheSlot.h"
+#include "game/GetTextureCacheSlot.h"
 
 extern void *fn_8012D560(void *messageTexCacheBase, void *texSetupCtx);
 
@@ -20,7 +20,7 @@ extern void *fn_8012D560(void *messageTexCacheBase, void *texSetupCtx);
  * array, reproduced faithfully here.
  *
  * If the selected slot already holds a valid (>=0) cache index, looks
- * up its entry via GetMessageTexCacheSlot(b, slot) and stores `d`
+ * up its entry via GetTextureCacheSlot(b, slot) and stores `d`
  * into that entry's own +0x20 field. Otherwise builds a 0x48-byte
  * scratch "texSetupCtx" record (real field names/full shape
  * unconfirmed - same struct game/ResetFontAtlas.c's own
@@ -32,7 +32,7 @@ extern void *fn_8012D560(void *messageTexCacheBase, void *texSetupCtx);
  *
  * NonMatching, 12 real word diffs, all confined to the final 2
  * statements - every earlier structural element (branch targets, the
- * scratch-record field offsets/ordering, the GetMessageTexCacheSlot
+ * scratch-record field offsets/ordering, the GetTextureCacheSlot
  * double-indirection) is confirmed byte-for-byte correct. Retail
  * materializes the literal `1` into 2 separate registers (one reused
  * for both the shift and the `unk24` store, the other seemingly dead)
@@ -79,7 +79,7 @@ void fn_8013A4D4(TrackedObj *a, s32 b, s32 c, u16 d) {
 
         *slot = (s32) fn_8012D560((void *) b, rec);
     } else {
-        u8 *entry = (u8 *) GetMessageTexCacheSlot((void *) b, val);
+        u8 *entry = (u8 *) GetTextureCacheSlot((void *) b, val);
         u8 *inner = *(u8 **) (entry + 0x20);
         *(u16 *) (inner + 8) = d;
     }

@@ -77,7 +77,7 @@ typedef struct RenderState {
     f32 unk1C4;
     s32 dirtyChannelMask;
     u8 pad1CC[0x1CD - 0x1CC];
-    /* Packed clear-mode byte set by MaybeSetCopyClearParams: bit7 = a one-shot
+    /* Packed clear-mode byte set by SetCopyClearParams: bit7 = a one-shot
      * "GXSetCopyClear needs reapplying" flag (cleared once consumed by
      * FinishFrameCopy), bit1 = the value RenderOptionCode 0xE
      * (zUpdateEnable) is set to, and the whole byte (masked to bit7) is
@@ -119,7 +119,7 @@ typedef struct RenderState {
      * by SetRenderOption codes 7/14/23. Other bits (0x2/0x4/0x100/
      * 0x80000/...) gate other raw-cast fields further into this same
      * struct. */
-    s32 pendingRenderFlags;
+    s32 pendingRenderFlags; // FIXME: make an enum for these bits
     /* RenderOptionCode 0x16 - the ONLY code with extra logic before the
      * store: if windingFlipped (below) is set, arg1 values 1/2 are swapped
      * first. Matches GXSetCullMode's real GX_CULL_FRONT=1/GX_CULL_BACK=2
@@ -224,14 +224,17 @@ typedef struct RenderState {
      * byte via a pointer cast where only the low byte matters. */
     s32 windingFlipped;
     /* Message-texture-cache array base pointer (0x24-byte stride entries,
-     * see game/GetMessageTexCacheSlot.c's own GetMessageTexCacheSlot
+     * see game/GetTextureCacheSlot.c's own GetTextureCacheSlot
      * helper) - CONFIRMED via standalone setter
      * MaybeSetMessageChannelField0x1168 (game/
      * SetMessageChannelField0x1168.c) and read by game/
      * MessageTextureCache.c's BindTextTexture, game/
      * BindTextRenderState.c's MaybeBindTextRenderState, and game/
-     * FlushMessageTextureCacheEntry.c's MaybeFlushMessageTextureCacheEntry
-     * - all 3 pass this same field to GetMessageTexCacheSlot as `base`. */
+     * FlushMessageTextureCacheEntry.c's MaybeFlushTextureCacheEntry
+     * - all 3 pass this same field to GetTextureCacheSlot as `base`.
+     * NOT the same array as the `texCacheBase` field below - distinct
+     * stride (0x24 vs 0x40), distinct setter (+0x1168 vs +0x116C), and
+     * distinct consumer set, so the two names stay separate. */
     void *messageTexCacheBase;
     /* SEPARATE texture-cache array base pointer (0x40-byte stride entries,
      * see game/GetTexCacheEntryPtr.c's own GetTexCacheEntryPtr helper,
@@ -272,7 +275,7 @@ typedef enum RenderOptionCode {
     RENDER_OPTION_ALPHA_COMPARE_ENABLE = 0xF, /* GXSetAlphaCompare's enable flag */
     RENDER_OPTION_BLEND_SRC_FACTOR = 0x13,  /* GXSetBlendMode's src-factor param, masked to 3 bits before use */
     RENDER_OPTION_BLEND_DST_FACTOR = 0x14,  /* GXSetBlendMode's dst-factor param, masked to 3 bits before use */
-    RENDER_OPTION_0x15 = 0x15,             /* real, but genuinely empty - same class as RENDER_OPTION_0x98 */
+    RENDER_OPTION_0x15 = 0x15,             /* real, but genuinely empty - same class as RENDER_OPTION_NOP */
     RENDER_OPTION_CULL_MODE = 0x16,         /* swaps GX_CULL_FRONT/GX_CULL_BACK first if RenderState.cullMode (the flip flag, +0x1164) is set */
     RENDER_OPTION_Z_COMPARE_FUNC = 0x17,    /* GXSetZMode's GXCompare function */
     RENDER_OPTION_ALPHA_COMPARE_REF0 = 0x18,  /* GXSetAlphaCompare's ref0 param */
@@ -291,7 +294,7 @@ typedef enum RenderOptionCode {
     RENDER_OPTION_LIGHTING_ENABLED = 0x89,  /* gates the light-mask flush cluster - see lightEnableMask/lightRequestMask/lightMaskDirty/appliedLightMask */
     RENDER_OPTION_0x8B = 0x8B,              /* the only code besides 0x1D that sets no pendingRenderFlags dirty bit */
     RENDER_OPTION_FOG_TYPE_ALIAS = 0x8C,    /* direct shorthand for RENDER_OPTION_FOG_TYPE - writes fogType; confirmed identical body to 0x23's case in SetRenderOption's own switch */
-    RENDER_OPTION_0x98 = 0x98,              /* real, but genuinely empty - a no-op retail still distinguishes from default */
+    RENDER_OPTION_NOP = 0x98,              /* real, but genuinely empty - a no-op retail still distinguishes from default */
     RENDER_OPTION_COLOR_ALPHA_UPDATE = 0xA8, /* changed bits 0-2 call GXSetColorUpdate, bit 3 calls GXSetAlphaUpdate */
     RENDER_OPTION_BLEND_TYPE = 0xAB,        /* GXSetBlendMode's type param (primary byte); when set to 2, also writes blendLogicOp from arg1's high byte */
     RENDER_OPTION_ALPHA_COMPARE_OP = 0x100,   /* GXSetAlphaCompare's op param */
@@ -313,7 +316,7 @@ typedef enum RenderOptionCode {
 } RenderOptionCode;
 
 
-/* MaybeSetCopyClearParams's `clearMode` argument - always called with both
+/* SetCopyClearParams's `clearMode` argument - always called with both
  * bits set (CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE) at
  * all 4 real call sites project-wide, never independently - but each bit's
  * own downstream effect is separately confirmed (see RenderState.clearMode's
@@ -321,11 +324,12 @@ typedef enum RenderOptionCode {
  * opaque constant. */
 typedef enum ClearParamFlags {
     CLEAR_PARAM_ENABLE_COPY_CLEAR = 1 << 0, /* becomes (clearMode != 0)'s contribution to GXCopyTex's/GXCopyDisp's own "clear" GXBool argument */
-    CLEAR_PARAM_ENABLE_Z_UPDATE   = 1 << 1  /* mirrored into RenderOptionCode 0xE (zUpdateEnable) by FinishFrameCopy */
+    CLEAR_PARAM_ENABLE_Z_UPDATE   = 1 << 1, /* mirrored into RenderOptionCode 0xE (zUpdateEnable) by FinishFrameCopy */
+    CLEAR_PARAM_DIRTY             = 1 << 7
 } ClearParamFlags;
 
 s32 SetRenderOption(RenderOptionCode code, u32 value);
-void MaybeSetCopyClearParams(u32 clearMode, f32 depthScale, s32 color);
+void SetCopyClearParams(u32 clearMode, f32 depthScale, s32 color);
 void MaybeResetTextWindows(void);
 void SetTextRenderState(void);
 void SwapFrameBuffer(void);

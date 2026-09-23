@@ -16,7 +16,7 @@
 
 extern u8 lbl_8029BD80;    /* tick counter for NewGameSetup's own multi-tick sequence, -1 = idle - see game/NewGameSetup.c's own extern comment */
 extern s16 lbl_8029C15C[6]; /* pre-shuffled course-table index buffer - see game/NewGameSetup.c's own extern comment */
-extern u8 lbl_8016E850[40 * 0x2C]; /* the SAME 40-entry course table game/NewGameSetup.c reads - see that file's own extern comment */
+extern u8 g_levelTable[40 * 0x2C]; /* the SAME 40-entry course table game/NewGameSetup.c reads - see that file's own extern comment */
 
 extern f32 lbl_8029E9F4; /* 1.0f, see game/SetupAimTurnState.c's own extern comment */
 extern f32 lbl_8029EA44;
@@ -44,7 +44,7 @@ extern f32 lbl_8029EA74;
  *
  * With no active pad (`pad == NULL`, e.g. no player assigned), reads a
  * target time value from `NewGameSetup`'s own per-tick round-data table
- * (`lbl_8016E850[lbl_8029C15C[lbl_8029BD80]]->+0x28`, only when
+ * (`g_levelTable[lbl_8029C15C[lbl_8029BD80]]->+0x28`, only when
  * `lbl_8029BD80` is currently in `[0, 4)` - i.e. a `StartNewGameSetup`
  * multi-tick sequence is actively running; NULL/out-of-range otherwise,
  * in which case `+0x28` is read off a NULL/garbage pointer - matches
@@ -99,7 +99,7 @@ s32 fn_80096540(void *ctx_, PadSlot *pad, f32 dt) {
         if ((s8) lbl_8029BD80 < 0 || (s8) lbl_8029BD80 >= 4) {
             entry = NULL;
         } else {
-            entry = lbl_8016E850 + lbl_8029C15C[(s8) lbl_8029BD80] * 0x2C;
+            entry = g_levelTable + lbl_8029C15C[(s8) lbl_8029BD80] * 0x2C;
         }
 
         {

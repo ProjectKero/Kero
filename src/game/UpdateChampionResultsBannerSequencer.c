@@ -42,7 +42,7 @@ extern f32 lbl_8029EC4C;
  *   `[+4,+8)`/`[+8,+0xC)`/`[+0xC,+0x10)`/`[+0x10,+0x14)`) into 4 fixed
  *   offsets of the new scratch record (`+0`/`+0x18`/`+0xC`/`+0x24`, in
  *   that exact non-linear order - confirmed via disasm, not a
- *   transcription slip) via `MaybeFlushMessageTextureCacheEntry`, starts
+ *   transcription slip) via `MaybeFlushTextureCacheEntry`, starts
  *   ambient sound channel 0x10, and advances to state 1.
  * - State 1/2/5: each is a 2-phase "wait out a timer, then track a decay
  *   toward zero until it drops below a threshold" gate on 3 different
@@ -108,10 +108,10 @@ s32 UpdateChampionResultsBannerSequencer(void *ctx_, f32 dt) {
             s32 d = *(s32 *) (rec + 0x10);
             s32 e = *(s32 *) (rec + 0x14);
 
-            MaybeFlushMessageTextureCacheEntry(newRec, rec + a, b - a, 0);
-            MaybeFlushMessageTextureCacheEntry(newRec + 0x18, rec + b, c - b, 0x430);
-            MaybeFlushMessageTextureCacheEntry(newRec + 0xC, rec + c, d - c, 0x430);
-            MaybeFlushMessageTextureCacheEntry(newRec + 0x24, rec + d, e - d, 0x430);
+            MaybeFlushTextureCacheEntry(newRec, rec + a, b - a, 0);
+            MaybeFlushTextureCacheEntry(newRec + 0x18, rec + b, c - b, 0x430);
+            MaybeFlushTextureCacheEntry(newRec + 0xC, rec + c, d - c, 0x430);
+            MaybeFlushTextureCacheEntry(newRec + 0x24, rec + d, e - d, 0x430);
         }
 
         ctx[2] = 1;

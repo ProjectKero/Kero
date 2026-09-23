@@ -5,7 +5,7 @@
 #include "game/GameHeap.h"
 #include "game/CalcProjectileRange.h"
 #include "game/SinCosPoly.h"
-#include "game/GetMessageTexCacheSlot.h"
+#include "game/GetTextureCacheSlot.h"
 #include "game/fn_80006AA4.h"
 #include "game/fn_800224DC.h"
 #include "game/fn_80041A14.h"
@@ -466,7 +466,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                 {
                     u8 *src = lbl_80164830 + (slot5 * 4);
                     while (var_r28 < (s32) M2C_FIELD(base, u16 *, 0xE)) {
-                        void *slotTex = GetMessageTexCacheSlot(M2C_FIELD(lbl_8029A810, void **, 0x1168), M2C_FIELD(var_r27, u16 *, 0xE));
+                        void *slotTex = GetTextureCacheSlot(M2C_FIELD(lbl_8029A810, void **, 0x1168), M2C_FIELD(var_r27, u16 *, 0xE));
                         var_r28 += 1;
                         M2C_FIELD(slotTex, u8 *, 0) = src[0];
                         M2C_FIELD(slotTex, u8 *, 1) = src[1];

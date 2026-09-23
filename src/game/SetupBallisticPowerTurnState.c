@@ -4,7 +4,7 @@
 #include "game/GameHeap.h"
 #include "game/CalcProjectileRange.h"
 #include "game/SinCosPoly.h"
-#include "game/GetMessageTexCacheSlot.h"
+#include "game/GetTextureCacheSlot.h"
 #include "game/fn_80006AA4.h"
 #include "game/fn_800224DC.h"
 #include "game/fn_80041A14.h"
@@ -38,7 +38,7 @@ extern const f32 kRsqrtNRCoeffs;
 
 extern f32 kRoundDataField0x3CZero; /* 0.0f */
 extern u8 lbl_8016E7B0[]; /* real array shape unconfirmed */
-extern u8 lbl_8016E850[]; /* per-entry 0x2C-byte record table, real shape unconfirmed */
+extern u8 g_levelTable[]; /* per-entry 0x2C-byte record table, real shape unconfirmed */
 extern void *g_renderSlotHandleTable;
 extern void *lbl_8029A810;
 extern u8 lbl_8029BD80; /* signed slot index, -1..3 */
@@ -59,7 +59,7 @@ extern f32 lbl_8029EA08;
  * Level-state per-turn setup helper, sibling of game/SetupLevelStateTurn.c/
  * game/SetupAimTurnState.c (same aim/turn subsystem shape). Differs from
  * those 2 in its opening section: looks up an optional per-slot config
- * record (`var_r24`, from `lbl_8016E850` indexed via `lbl_8029C15C`
+ * record (`var_r24`, from `g_levelTable` indexed via `lbl_8029C15C`
  * remapped by the current `lbl_8029BD80` slot, valid only for slot
  * indices 0-3) and, when present, overrides several of the newly
  * active slot's own position/velocity/max-power fields from it instead
@@ -88,7 +88,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
         void *tmp;
 
         if ((s8) lbl_8029BD80 >= 0 && (s8) lbl_8029BD80 < 4) {
-            cfg = lbl_8016E850 + (lbl_8029C15C[(s8) lbl_8029BD80 * 2] * 0x2C);
+            cfg = g_levelTable + (lbl_8029C15C[(s8) lbl_8029BD80 * 2] * 0x2C);
         }
 
         tmp = M2C_FIELD(arg0, void **, 0x7B0);
@@ -216,7 +216,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
                     }
                     src = lbl_8016E7B0 + (slot5 * 4);
                     while (j < (s32) M2C_FIELD(base, u16 *, 0xE)) {
-                        void *slotTex = GetMessageTexCacheSlot(M2C_FIELD(lbl_8029A810, void **, 0x1168), M2C_FIELD(cursor, u16 *, 0xE));
+                        void *slotTex = GetTextureCacheSlot(M2C_FIELD(lbl_8029A810, void **, 0x1168), M2C_FIELD(cursor, u16 *, 0xE));
                         j += 1;
                         M2C_FIELD(slotTex, u8 *, 0) = src[0];
                         M2C_FIELD(slotTex, u8 *, 1) = src[1];

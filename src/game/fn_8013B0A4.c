@@ -3,7 +3,7 @@
 #include <string.h>
 #include "game/fn_8013B0A4.h"
 #include "game/GameHeap.h"
-#include "game/GetMessageTexCacheSlot.h"
+#include "game/GetTextureCacheSlot.h"
 #include "game/RenderPipelineState.h"
 
 extern u8 lbl_8029A810[0x1420];
@@ -74,7 +74,7 @@ void fn_8013B0A4(TrackedObj *a, s32 b, s32 c, f32 d, f32 e, f32 f, f32 g, f32 h)
     for (i = 0; i < 5; i++, p += 4) {
         s32 slot = *(s32 *) (p + offsetof(TrackedObj, texCacheSlots));
         if (slot >= 0) {
-            s32 *entry = (s32 *) GetMessageTexCacheSlot(base, slot);
+            s32 *entry = (s32 *) GetTextureCacheSlot(base, slot);
             *entry = -1;
         }
     }

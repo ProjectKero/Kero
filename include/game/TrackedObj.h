@@ -35,7 +35,7 @@ typedef struct TrackedObj {
     u8 unk27;          /* 0x27: flag byte, reset to 0 in the destructor */
     u8 pad28[0x28];
     s32 unk50;         /* 0x50: reset to 0 in the destructor */
-    s32 texCacheSlots[5]; /* 0x54..0x64: GetMessageTexCacheSlot indices, sentinel -1 =
+    s32 texCacheSlots[5]; /* 0x54..0x64: GetTextureCacheSlot indices, sentinel -1 =
                             * unused - confirmed a real array (not 5 distinct fields) by
                             * game/fn_8013AFD4.c's own +=4 byte-stride loop over them */
     s32 unk68;         /* 0x68: reset to -1 in the destructor */

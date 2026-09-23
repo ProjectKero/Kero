@@ -6,7 +6,7 @@
 #include "game/QuatSlerp.h"
 #include "game/HermiteBasis.h"
 #include "game/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40.h"
-#include "game/GetMessageTexCacheSlot.h"
+#include "game/GetTextureCacheSlot.h"
 #include "game/MTRandom.h"
 #include "game/PlayUISound.h"
 #include "game/fn_80142CB4.h"
@@ -87,7 +87,7 @@ extern f32 lbl_8029D3DC;
  *
  * After either branch, if `state->field0x4C >= 0` (an index into the
  * shared message-texture-cache base `lbl_8029A810+0x1168`, same
- * `GetMessageTexCacheSlot` pattern game/CourseSelectStateInit.c already
+ * `GetTextureCacheSlot` pattern game/CourseSelectStateInit.c already
  * uses) AND `orientationBlend` has reached `lbl_8029D3C8`, computes a
  * fade-in alpha/color-scale pair for that texture slot's own +0x14/+3/+0xF
  * fields via a second, independent `GetHermiteWeight01` ease - a
@@ -204,7 +204,7 @@ s32 MaybeUpdateCourseSelectPlanetTilt(CourseSelectState *state, PadSlot *pad, f3
         GetHermiteWeight01(state->orientationBlend));
 
     if (state->field0x4C >= 0 && state->orientationBlend >= lbl_8029D3C8) {
-        void *slot = GetMessageTexCacheSlot(*(void **) (lbl_8029A810 + 0x1168), state->field0x4C);
+        void *slot = GetTextureCacheSlot(*(void **) (lbl_8029A810 + 0x1168), state->field0x4C);
         f32 alpha = lbl_8029D3C8 * GetHermiteWeight01(lbl_8029D3D8 * (state->orientationBlend - lbl_8029D3C8)) + lbl_8029D3C8;
         s8 colorScale = (s8) (lbl_8029D3DC * (lbl_8029D384 - alpha));
 

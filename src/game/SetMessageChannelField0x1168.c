@@ -14,7 +14,7 @@ extern u8 lbl_8029A810[0x1420];
  * named/modeled: RenderState.messageTexCacheBase
  * (include/game/RenderPipelineState.h) - a void* base pointer for the
  * 0x24-byte-stride message-texture-cache array (see
- * game/GetMessageTexCacheSlot.c), read by
+ * game/GetTextureCacheSlot.c), read by
  * game/MessageTextureCache.c/BindTextRenderState.c/FlushMessageTextureCacheEntry.c.
  * Kept as a raw offset cast here (not a RenderState* cast) - retyping it
  * gains no new understanding, only regression risk (see

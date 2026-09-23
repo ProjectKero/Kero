@@ -25,7 +25,7 @@ extern s8 g_frameTimeNeedsReset;
  * State 0 (first call): allocates a fresh 0x68-byte cache-entry block
  * (`ctx->5EC`, zeroed) and flushes a texture cache entry region derived
  * from `ctx->5F0`'s own `+4`/`+8` fields into it via
- * `MaybeFlushMessageTextureCacheEntry`; on allocation failure, frees
+ * `MaybeFlushTextureCacheEntry`; on allocation failure, frees
  * `ctx->5F0` instead and returns 0xA (done/error). On success, advances
  * to state 1 and falls through to the shared "stay" return (-1).
  *
@@ -41,7 +41,7 @@ extern s8 g_frameTimeNeedsReset;
  *
  * Confirmed via m2c (clean output, no M2C_ERROR spots) + full ground-
  * truth disasm cross-check - the only real correction needed was
- * `MaybeFlushMessageTextureCacheEntry`'s true 4-arg call shape (m2c
+ * `MaybeFlushTextureCacheEntry`'s true 4-arg call shape (m2c
  * guessed a 3-arg call dropping the live `size` register, consistent
  * with this project's own already-documented "canonical header reflects
  * the callee, not every real caller" situation for this exact function -
@@ -79,7 +79,7 @@ s32 TeardownChampionMessageTextureCache(void *ctx_) {
         memset(entry, 0, 0x68);
         {
             s32 offset = *(s32 *) (src + 4);
-            MaybeFlushMessageTextureCacheEntry(entry, src + offset, *(s32 *) (src + 8) - offset, 0);
+            MaybeFlushTextureCacheEntry(entry, src + offset, *(s32 *) (src + 8) - offset, 0);
         }
         ctx[2] = 1;
     }

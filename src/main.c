@@ -3,6 +3,8 @@
 #include <dolphin/dvd.h>
 #include <dolphin/vi.h>
 #include "game/game.h"
+#include "game/GameInit.h"
+#include "game/GameSystem.h"
 #include "game/GameSettings.h"
 #include "game/GetLanguage.h"
 #include "game/Message.h"
@@ -79,7 +81,7 @@ void PollForResetOrDiscError(s32 dvdState)
 
     g_frameStartRetraceCount = g_retraceCount;
 
-    MaybeSetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, kDiscErrorTextClearDepthScale, 0);
+    SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, kDiscErrorTextClearDepthScale, 0);
     MaybeResetTextWindows();
     SetTextRenderState();
     SetFontAtlas(0);

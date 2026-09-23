@@ -3,6 +3,8 @@
 #include <dolphin/dvd.h>
 #include <string.h>
 #include "game/game.h"
+#include "game/GameSystem.h"
+#include "game/DvdReadMode.h"
 #include "game/StreamBuffer.h"
 
 /* Selects between ServiceStreamBuffer's sync (DVDReadPrio) and async

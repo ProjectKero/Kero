@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/GetMessageTexCacheSlot.h"
+#include "game/GetTextureCacheSlot.h"
 #include "game/InitCounterState.h"
 
 /**
@@ -32,9 +32,9 @@ void MaybeInitCounterState(void *ctx) {
  * `&lbl_8029A810+0x1168` (see game/MessageTextureCache.c/
  * BindTextRenderState.c/FlushMessageTextureCacheEntry.c, all of which
  * previously called this as an opaque extern). Confirmed via
- * ground-truth disasm (build/GKREB2/asm/auto_01_8012D4A0_text.s). Not
- * yet independently byte-diffed against retail.
+ * ground-truth disasm (build/GKREB2/asm/auto_01_8012D4A0_text.s) and
+ * byte-diffed IDENTICAL against retail (rawdiff, 2026-09-22).
  */
-void *GetMessageTexCacheSlot(void *base, s32 index) {
+void *GetTextureCacheSlot(void *base, s32 index) {
     return (u8 *) base + index * 0x24 + 0x14;
 }

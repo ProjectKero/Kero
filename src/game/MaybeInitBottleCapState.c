@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
+#include "game/DvdReadMode.h"
 #include <string.h>
 #include "game/MaybeInitBottleCapState.h"
 #include "game/GameHeap.h"

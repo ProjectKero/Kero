@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
+#include "game/DvdReadMode.h"
 #include <string.h>
 #include "game/GameHeap.h"
 #include "game/MaybeResetActorManager.h"
@@ -73,8 +74,8 @@ extern void *lbl_80167B98[32];
  * `save.db` slot is computed here but passed to `fn_800AD458` which
  * provably never reads it) via `LoadDvdAssetEntry`, binding each of the
  * loaded sub-asset's own `[start,end)` byte ranges into a
- * `MessageTextureCacheEntry` at `state->unk20 + i*0xC` via
- * `MaybeFlushMessageTextureCacheEntry` (4-arg local shape, same
+ * `TextureCacheEntry` at `state->unk20 + i*0xC` via
+ * `MaybeFlushTextureCacheEntry` (4-arg local shape, same
  * convention as game/HubTransitionEntry.c/game/ResultsState.c) and
  * stashing the raw loaded buffer into `state->unk50`
  * (`dvdAssetList`, same role as SaveSlotSelectState.dvdAssetList).
@@ -160,7 +161,7 @@ void MaybeInitSaveScreenState(void) {
                 u32 start = *(u32 *) ((u8 *) buffer + 4 + i * 4);
                 u32 end = *(u32 *) ((u8 *) buffer + 8 + i * 4);
 
-                MaybeFlushMessageTextureCacheEntry(
+                MaybeFlushTextureCacheEntry(
                     (u8 *) state + 0x20 + i * 0xC,
                     (u8 *) buffer + start,
                     end - start,

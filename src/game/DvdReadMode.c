@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/DvdReadMode.h"
 
 /* g_useAsyncDvdRead (0x8029C054) selects between the DVD read paths
  * ServiceStreamBuffer/ServiceLargeStreamBuffer use (see game/StreamBuffer.c): nonzero

@@ -1,5 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
+#include "game/GameSystem.h"
+#include "game/DvdReadMode.h"
 #include <string.h>
 #include "m2c_macros.h"
 #include "game/GameHeap.h"

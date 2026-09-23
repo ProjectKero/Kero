@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
+#include "game/DvdReadMode.h"
 #include <string.h>
 #include "game/GameState.h"
 #include "game/GameSystem.h"
@@ -70,7 +71,7 @@ extern TexturedRect lbl_8016D8E0[4]; /* highlight-pulse quad set for the selecti
 extern TexturedRect lbl_8016D920;    /* single confirm-panel quad */
 extern s8 g_frameTimeNeedsReset;
 
-/* Real per-call-site 4-arg shape of MaybeFlushMessageTextureCacheEntry, as
+/* Real per-call-site 4-arg shape of MaybeFlushTextureCacheEntry, as
  * used by InitCharacterSelectState below - differs from
  * include/game/FlushMessageTextureCacheEntry.h's own established 3-arg
  * (entry, value, flags) signature used by every OTHER known caller; ground-
@@ -433,8 +434,8 @@ void InitCharacterSelectState(void *gameStates, s32 prevState, s32 initFlag, s32
         s32 off0 = *(s32 *) (base + 8);
         s32 off1 = *(s32 *) (base + 0xC);
         s32 off2 = *(s32 *) (base + 0x10);
-        MaybeFlushMessageTextureCacheEntry(state->texCacheEntry16C, base + off0, off1 - off0, 0x530);
-        MaybeFlushMessageTextureCacheEntry(state->texCacheEntry178, base + off1, off2 - off1, 0x530);
+        MaybeFlushTextureCacheEntry(state->texCacheEntry16C, base + off0, off1 - off0, 0x530);
+        MaybeFlushTextureCacheEntry(state->texCacheEntry178, base + off1, off2 - off1, 0x530);
     }
     state->dvdAssetEntry = asset;
 

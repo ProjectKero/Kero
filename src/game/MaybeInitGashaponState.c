@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
+#include "game/DvdReadMode.h"
 #include <string.h>
 #include "game/MaybeInitGashaponState.h"
 #include "game/GameHeap.h"
@@ -10,7 +11,7 @@
 #include "game/fn_800ABFE0.h"
 #include "game/InitObjectPoolNodes.h"
 #include "game/ConfigurePadRepeatState.h"
-#include "game/GetMessageTexCacheSlot.h"
+#include "game/GetTextureCacheSlot.h"
 #include "game/SetVec3.h"
 #include "game/SetupActorFogCurveParams.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
@@ -85,7 +86,7 @@ extern f32 lbl_8029E0DC;
  * documents for its own +0x334 pool.
  *
  * Then, only when `g_renderSlotHandleTable[0]` (a render-slot handle) is set, binds
- * that slot's own texture-cache entry via `GetMessageTexCacheSlot` (base
+ * that slot's own texture-cache entry via `GetTextureCacheSlot` (base
  * = `lbl_8029A810`'s own +0x1168 field, index = the render-slot's own
  * +0x2E texture-id halfword - the SAME "sub+0x2E" idiom game/
  * DrawHolePreviewModeSelector.c's own `MaybeEnableBlendingB`/`BindTextTexture`
@@ -180,7 +181,7 @@ void MaybeInitGashaponState(void) {
         void *entry = (u8 *) nested + (idx * 8);
         void *sub = *(void **) ((u8 *) entry + 8);
         u16 texId = *(u16 *) ((u8 *) sub + 0x2E);
-        void *cacheSlot = GetMessageTexCacheSlot(base, texId);
+        void *cacheSlot = GetTextureCacheSlot(base, texId);
         f32 progress = lbl_8029E0C4;
         s8 fadeByte;
 

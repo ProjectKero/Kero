@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
+#include "game/SoundModeByte.h"
 #include "game/fn_8010A30C.h"
 #include "game/SoundBankState.h"
 
@@ -34,14 +35,19 @@ u8 GetSoundModeByte(void) {
  * Setter counterpart to GetSoundModeByte above (retail-contiguous,
  * right before it in .text). Sets the mirror byte, then keeps
  * OSSetSoundMode's mono/stereo bit (real SDK polarity is inverted from
- * this byte's own, hence `arg0 ^ 1`) and a still-undecompiled
- * sndOutputMode call in sync with it (`arg0 == 0` - compiles to retail's
- * real `__cntlzw(arg0) >> 5` bit trick, not a compare+branch). Real
- * caller(s) besides the 0-arg game/StereoMonoModeThunk.c thunk not yet
+ * this byte's own, hence `arg0 ^ 1`) and a
+ * sndOutputMode call in sync with it. The sndOutputMode argument is the
+ * branchless is-zero test `!arg0` (1 when the byte is 0, 0 otherwise) -
+ * retail compiles it to its own `cntlzw r0, r31; srwi r3, r0, 5` pair
+ * (disasm 0x800CDE5C-0x800CDE60, r31 = the live arg0), and a plain `!arg0`
+ * reproduces that exact shape, so no __cntlzw intrinsic is needed - the
+ * same 0/1-idiom codegen retail's own InitSoundBankState
+ * (0x800CDF78-0x800CDF80) shows for its own `!soundMode` form.
+ * Real caller(s) besides the 1-arg game/StereoMonoModeThunk.c thunk not yet
  * identified.
  */
 void SetSoundModeByte(s32 arg0) {
     g_songBankState.soundMode = (u8) arg0;
     OSSetSoundMode(arg0 ^ 1);
-    sndOutputMode((u32) __cntlzw((u32) arg0) >> 5);
+    sndOutputMode(!arg0);
 }

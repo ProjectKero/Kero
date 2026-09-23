@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/GetMessageTexCacheSlot.h"
+#include "game/GetTextureCacheSlot.h"
 #include "game/RenderPipelineState.h"
 #include "game/fn_8012D7E0.h"
 
@@ -21,7 +21,7 @@ extern f32 lbl_8029ED98;
  * Real behavior partially understood - named/landed via disasm+m2c
  * without full confidence in every field's exact role, hence "Maybe".
  * `entry` is treated as a small struct: +0x0 gets `srcPtr` stored
- * directly, +0x8 is a texture-cache index passed to GetMessageTexCacheSlot
+ * directly, +0x8 is a texture-cache index passed to GetTextureCacheSlot
  * (the same RenderState.messageTexCacheBase, +0x1168 - include/game/
  * RenderPipelineState.h - texture-array lookup used by game/
  * MessageTextureCache.c). Calls fn_8012D7E0(entry, 1, flags|0x100)
@@ -71,7 +71,7 @@ extern f32 lbl_8029ED98;
  * the subtraction into a named temp first (the usual relative-order
  * lever), no effect; not chased further.
  */
-void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags) {
+void MaybeFlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags) {
     RenderState *rs;
     void *slot;
 
@@ -87,7 +87,7 @@ void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32
      * regression caught via raw_bytes_match (see kero_message_channel_params
      * memory / game/LayoutTextLine.c for the same class of gotcha). */
     rs = (RenderState *) lbl_8029A810;
-    slot = GetMessageTexCacheSlot(rs->messageTexCacheBase, *(s32 *) ((u8 *) entry + 8));
+    slot = GetTextureCacheSlot(rs->messageTexCacheBase, *(s32 *) ((u8 *) entry + 8));
     if (slot != NULL && *(void **) ((u8 *) slot + 0x20) != NULL) {
         s8 alpha;
 
@@ -100,7 +100,7 @@ void MaybeFlushMessageTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32
         *(s32 *) ((u8 *) slot + 0x4) = -1;
     }
 
-    slot = GetMessageTexCacheSlot(rs->messageTexCacheBase, *(s32 *) ((u8 *) entry + 8));
+    slot = GetTextureCacheSlot(rs->messageTexCacheBase, *(s32 *) ((u8 *) entry + 8));
     if (slot != NULL) {
         (*(u8 **) ((u8 *) slot + 0x20))[4] = 2;
         (*(u8 **) ((u8 *) slot + 0x20))[0] = 2;

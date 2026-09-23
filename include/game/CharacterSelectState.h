@@ -50,7 +50,7 @@ typedef struct CharacterSelectState {
     u8 pad150[0x154 - 0x150]; /* 0x150: unconfirmed 4-byte gap before unk154 */
     s32 unk154;   /* 0x154: nonzero -> ensure helpOverlayHandle is allocated; zero -> ensure it's freed. Reset to 0 on a phase change */
     u8 pad158[0x16C - 0x158]; /* 0x158: unconfirmed */
-    u8 texCacheEntry16C[0xC]; /* 0x16C: a MaybeFlushMessageTextureCacheEntry destination slot, shape unconfirmed (see game/MessageTextureCache.c) */
+    u8 texCacheEntry16C[0xC]; /* 0x16C: a MaybeFlushTextureCacheEntry destination slot, shape unconfirmed (see game/MessageTextureCache.c) */
     u8 texCacheEntry178[0xC]; /* 0x178: the OTHER of the same pair - ALSO reused as SetupHubTransitionHintWidget's own 3rd (out-buffer) argument in Update, a real per-call-site-confirmed pointer use (not the u32 scalar include/game/SetupHubTransitionHintWidget.h's header type implies at its OTHER call sites) */
     u32 texId174;  /* 0x174: BindTextTexture id for the main selection-screen draw */
     u32 texId180;  /* 0x180: BindTextTexture id for the 2nd (confirm-panel) draw */

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/game.h"
 #include "game/MaybeSetSlotOption.h"
-#include "game/GetMessageTexCacheSlot.h"
+#include "game/GetTextureCacheSlot.h"
 #include "game/RenderPipelineState.h"
 #include "game/DrawItemListSetup.h"
 
@@ -36,13 +36,13 @@
  * cast here since this function is a TRUE 100% match. */
 extern u8 lbl_8029A810[0x1420];
 
-/* real body at 0x8012D54C - see game/GetMessageTexCacheSlot.c (TRUE
+/* real body at 0x8012D54C - see game/GetTextureCacheSlot.c (TRUE
  * 100% match): returns base + index*0x24 + 0x14. */
 
 /* real body at 0x80130930 (game/DrawItemListSetup.c) - already landed
  * there under this same real address/name with a confirmed 2-arg
  * signature (u8 *base, DrawItemList *list). This call site's own real
- * 2nd argument is the just-computed GetMessageTexCacheSlot result
+ * 2nd argument is the just-computed GetTextureCacheSlot result
  * (still live in r4, never overwritten before the call) - NOT a real
  * DrawItemList, just a dead-register-shaped reuse of whatever value
  * happened to be sitting there; reproduced verbatim since that's
@@ -61,7 +61,7 @@ extern u8 lbl_8029A810[0x1420];
  * clears the shared indMaskA/indMaskB byte pair (TevStageRecord[0]'s
  * indirect-mask fields at RenderState+0x6F4+0x18/0x19) and the indirect-
  * stage bitmask at +0x1040 if it's set. A non-negative texId instead looks
- * up the slot via GetMessageTexCacheSlot(RenderState.messageTexCacheBase,
+ * up the slot via GetTextureCacheSlot(RenderState.messageTexCacheBase,
  * texId), caches it, and if found, hands it to fn_80130930 (the real
  * DrawItemListSetup.c draw-item-list binder) along with the cache blob.
  */
@@ -98,7 +98,7 @@ void BindTextTexture(s32 texId) {
         void *slot;
 
         *cachedId = (u16) texId;
-        slot = GetMessageTexCacheSlot(((RenderState *) blob)->messageTexCacheBase, texId);
+        slot = GetTextureCacheSlot(((RenderState *) blob)->messageTexCacheBase, texId);
         *(void**) (blob + 0x1D0) = slot;
         if (slot != NULL) {
             fn_80130930(blob, slot);

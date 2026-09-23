@@ -3,7 +3,7 @@
 #include "game/Message.h"
 #include "game/MessageChannelParams.h"
 #include "game/LanguageMenu.h"
-#include "game/MessageTextureCacheEntry.h"
+#include "game/TextureCacheEntry.h"
 #include "game/DrawEngineFlush.h"
 #include "game/DrawGradientQuad.h"
 #include "game/BindTextRenderState.h"
@@ -140,7 +140,7 @@ extern f32 lbl_8029CBF8;
  * class as game/DrawText.c's own accepted residual) is not yet chased
  * further this pass.
  */
-void MaybeDrawLanguageSelectMenu(MessageTextureCacheEntry *cache, LanguageMenuState *menuState) {
+void MaybeDrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuState) {
     s8 cursor = menuState->cursor;
     u8 *blobPtr;
     u8 *sub;

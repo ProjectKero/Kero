@@ -62,7 +62,7 @@ typedef struct CourseSelectState {
     void *planetActors[(0x38 - 0x20) / 4]; /* 0x20: one spawned planet-actor pointer per g_resolvedCourseHandle.templates entry (bounded by g_resolvedCourseHandle.courseCount, empirically <=6 here since state->pads immediately follows at 0x38) - see include/game/ResolvedCourseHandle.h */
     PadSlot *pads[4]; /* 0x38: SAME offset/shape as CharacterSelectState's own pads[4] - this frame's 4 cached PadSlot pointers, refreshed every catch-up tick */
     u8 pad48[0x4C - 0x48]; /* 0x48: unconfirmed */
-    s32 field0x4C; /* 0x4C: an index into the shared message-texture-cache base (lbl_8029A810+0x1168, via GetMessageTexCacheSlot) - read (never written) by substep 5/6 (game/MaybeUpdateCourseSelectPlanetTilt.c); a negative value skips that substep's own label-fade-in effect entirely. Real setter not found yet (likely substep 0's own Init-adjacent setup). */
+    s32 field0x4C; /* 0x4C: an index into the shared message-texture-cache base (lbl_8029A810+0x1168, via GetTextureCacheSlot) - read (never written) by substep 5/6 (game/MaybeUpdateCourseSelectPlanetTilt.c); a negative value skips that substep's own label-fade-in effect entirely. Real setter not found yet (likely substep 0's own Init-adjacent setup). */
     u8 pad50[0x5C - 0x50]; /* 0x50: unconfirmed */
     f32 orientationBlend; /* 0x5C: substep 5/6's own (game/MaybeUpdateCourseSelectPlanetTilt.c, was fn_800459BC) 0..lbl_8029D384 progress accumulator driving a Hermite-eased QuatSlerp planet-tilt animation - see that file's own writeup. Distinct field from worldTransitionBlend (+0xA0) despite the similar role/shape. */
     u8 pad60[0xA0 - 0x60]; /* 0x60: 4 real 0x10-byte quaternion scratch buffers (+0x60/+0x70 "ambient" from/to, +0x80/+0x90 "render-slot" from/to) confirmed via game/MaybeUpdateCourseSelectPlanetTilt.c's own fn_80142CB4/fn_80143340/QuatSlerp call shapes - kept as one raw block rather than 4 named f32[4] fields since only that one function touches them so far. */
@@ -79,7 +79,7 @@ typedef struct CourseSelectState {
     s32 field0x150; /* 0x150: nonzero -> Update's phase-7 draw step (fn_8004484C) is SKIPPED */
     s32 helpOverlayWanted; /* 0x154: SAME offset/role as CharacterSelectState's own unk154 - nonzero while PAD_BUTTON_X is held (gates the help overlay), reset every substep-7 phase entry */
     u8 pad158[0x160 - 0x158]; /* 0x158: unconfirmed */
-    u8 texCacheEntry160[0xC]; /* 0x160: MaybeFlushMessageTextureCacheEntry destination slot #0 (of 6) */
+    u8 texCacheEntry160[0xC]; /* 0x160: MaybeFlushTextureCacheEntry destination slot #0 (of 6) */
     u8 texCacheEntry16C[0xC]; /* 0x16C: slot #1 - part of the same 6-slot array, but never targeted by Init's own unpack calls */
     u8 texCacheEntry178[0xC]; /* 0x178: slot #2 */
     u8 texCacheEntry184[0xC]; /* 0x184: slot #3 */
@@ -89,7 +89,7 @@ typedef struct CourseSelectState {
     s32 *frameCopyPendingPtr; /* 0x1AC: nonzero -> Update calls fn_800BEC88(this) then later ForwardToDrainMessageQueue(this) - same "pending frame-copy" shape as HolePreviewState's own field of the same name */
     u8 pad1B0[0x1B4 - 0x1B0]; /* 0x1B0: unconfirmed */
     s32 *textWindowPtr; /* 0x1B4: nonzero -> Update calls MaybeInitTextRenderState(textWindowPtr) */
-    void *msgTexCacheSlot; /* 0x1B8: a GetMessageTexCacheSlot() result cached during Init, read back for its own +8 field into field0x1BC */
+    void *msgTexCacheSlot; /* 0x1B8: a GetTextureCacheSlot() result cached during Init, read back for its own +8 field into field0x1BC */
     s32 field0x1BC;   /* 0x1BC: a small id (sign-extended halfword) copied from msgTexCacheSlot's own +8 field */
     /* 0x1C0-0x1EC: 3 identical 0x10-byte "pulse animation" records (u8
      * phase; pad[3]; f32 timer; f32 threshold; void *actorHandle) -

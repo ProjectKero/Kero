@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
+#include "game/DvdReadMode.h"
 #include <dolphin/pad.h>
 #include "game/GameState.h"
 #include "game/GameSystem.h"

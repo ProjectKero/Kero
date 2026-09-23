@@ -3,6 +3,7 @@
 #include <dolphin/vi.h>
 #include <string.h>
 #include "game/game.h"
+#include "game/DvdReadMode.h"
 #include "game/Message.h"
 #include "game/GameHeap.h"
 #include "game/RenderPipelineState.h"
@@ -27,7 +28,7 @@
 #include "game/SongBank.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/InitPadRumbleChannelTable.h"
-#include "game/MessageTextureCacheEntry.h"
+#include "game/TextureCacheEntry.h"
 
 extern u32 g_retraceCount;
 extern u32 g_frameStartRetraceCount;
@@ -107,7 +108,7 @@ typedef struct { u8 codes[2]; } LanguageConfirmMessageIdPair;
 extern LanguageConfirmMessageIdPair g_bootLanguageConfirmMessageIds;
 extern f32 kBootProgressAccumInit;    /* CONFIRMED = 0.0 via DOL byte read (.sdata2:0x8029C8A4) - initial value for elapsedAccum, the stage-0 splash hold-timer accumulator */
 extern f32 kVsyncTicksPerSecond;      /* CONFIRMED = 60.0 via DOL byte read (.sdata2:0x8029C8A8) - divides a VI-retrace-tick delta into elapsedSeconds (NTSC 60Hz), matching this project's own g_lastRetraceCount frame-pacing model */
-extern f32 kTextClearDepthScale;              /* CONFIRMED = 1.0 via DOL byte read (.sdata2:0x8029C8AC) - passed as MaybeSetCopyClearParams's 2nd (f32 b) argument, confirmed via game/RenderPipelineState.c's own MaybeSetCopyClearParams body to be a depth-clear scale (multiplied by lbl_8029FDF4 to produce g_renderState.clearZValue); 1.0 = full/far-plane depth clear at every call site in this file and game/MainLoop.c */
+extern f32 kTextClearDepthScale;              /* CONFIRMED = 1.0 via DOL byte read (.sdata2:0x8029C8AC) - passed as SetCopyClearParams's 2nd (f32 b) argument, confirmed via game/RenderPipelineState.c's own SetCopyClearParams body to be a depth-clear scale (multiplied by lbl_8029FDF4 to produce g_renderState.clearZValue); 1.0 = full/far-plane depth clear at every call site in this file and game/MainLoop.c */
 extern f32 kBootSplashHoldSeconds;    /* CONFIRMED = 1.5 via DOL byte read (.sdata2:0x8029C8B0) - stage-0's own completion threshold (elapsedAccum accumulates real elapsedSeconds each frame; stage 0 ends once it exceeds this) */
 extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sdata2:0x8029C8B4) - divides elapsedSeconds before feeding AdvanceScreenFadeOverlay/g_screenFadeOverlay's own elapsed/duration timer in stage 2 - the SAME fade-in overlay StartBootSplashExitFade started in stage 1, so this is that fade's own 3-second duration, not an independent progress bar */
 
@@ -192,11 +193,11 @@ extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sd
  *   `void *unused` parameter matching this call site exactly, rather than
  *   keeping a `void(void)` header declaration plus a function-local
  *   shadowing extern here just to reconcile the mismatch.
- * - MaybeSetCopyClearParams(3, 0, kTextClearDepthScale) had its 2nd/3rd arguments
+ * - SetCopyClearParams(3, 0, kTextClearDepthScale) had its 2nd/3rd arguments
  *   SWAPPED versus the real signature `(u32 clearMode, f32 b, s32 c)` (see
  *   game/RenderPipelineState.h) - this forced an unwanted float<->int
  *   conversion (fctiwz+stfd+lwz) that retail doesn't have; fixed to
- *   MaybeSetCopyClearParams(3, kTextClearDepthScale, 0), matching every other call site
+ *   SetCopyClearParams(3, kTextClearDepthScale, 0), matching every other call site
  *   of this function project-wide (game/MainLoop.c, src/main.c,
  *   game/DiscErrorMessage.c).
  * - This file's two `if (X == 0)` render-suppression guards, and the case-2
@@ -324,8 +325,8 @@ void RunBootSequence(void) {
     BOOL done;
     BootCardState* cardState;
     PadSlot* pad;
-    MessageTextureCacheEntry languageMenuTextureCache; /* real type confirmed via include/game/MessageTextureCacheEntry.h's own cross-reference to game/LanguageSelectMenuDraw.c - passed here uninitialized (never memset, and FlushTextRingSegment1/2 below ignore their own dead argument), so its own +8 boundIndex is genuinely garbage the very first time MaybeDrawBootSplashBackground/MaybeDrawLanguageSelectMenu read it */
-    MessageTextureCacheEntry splashTextureCache;
+    TextureCacheEntry languageMenuTextureCache; /* real type confirmed via include/game/TextureCacheEntry.h's own cross-reference to game/LanguageSelectMenuDraw.c - passed here uninitialized (never memset, and FlushTextRingSegment1/2 below ignore their own dead argument), so its own +8 boundIndex is genuinely garbage the very first time MaybeDrawBootSplashBackground/MaybeDrawLanguageSelectMenu read it */
+    TextureCacheEntry splashTextureCache;
     LanguageConfirmMessageIdPair languageCode;
     f32 elapsedAccum;
     f32 targetSeconds;
@@ -372,7 +373,7 @@ void RunBootSequence(void) {
         }
 
         if (g_frameUpdateSuspended == 0) {
-            MaybeSetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, kTextClearDepthScale, 0);
+            SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, kTextClearDepthScale, 0);
         }
 
         pad = UpdatePadSystem(0);

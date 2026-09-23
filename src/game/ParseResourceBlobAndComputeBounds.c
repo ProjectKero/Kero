@@ -12,7 +12,7 @@
  * definition. This function only touches 2 confirmed fields:
  * texCacheBase (+0x116C, 0x40-byte-stride entries, see
  * game/GetTexCacheEntryPtr.c) and messageTexCacheBase (+0x1168, 0x24-byte-
- * stride entries, see game/GetMessageTexCacheSlot.c) - both real, already-
+ * stride entries, see game/GetTextureCacheSlot.c) - both real, already-
  * named fields confirmed elsewhere in this project, not a fresh guess. */
 extern u8 lbl_8029A810[0x1420];
 
@@ -26,8 +26,8 @@ extern f32 lbl_8029FEF4;
 /* Still-undecompiled callees, both immediate text-cache-cluster neighbors
  * of already-confirmed helpers: fn_8012DA44 starts exactly where
  * GetTexCacheEntryPtr.c's GetTexCacheEntryPtr (0x8012DA30, size 0x14)
- * ends, and fn_8012D658 sits in the same run as GetMessageTexCacheSlot.c's
- * GetMessageTexCacheSlot (0x8012D54C) - strongly suggesting these are the
+ * ends, and fn_8012D658 sits in the same run as GetTextureCacheSlot.c's
+ * GetTextureCacheSlot (0x8012D54C) - strongly suggesting these are the
  * real "register/find an entry in that cache array" helpers those small
  * pure-offset-math getters serve, though neither body is decompiled yet.
  * Arg counts/types below are confirmed via disasm (m2c's own naive

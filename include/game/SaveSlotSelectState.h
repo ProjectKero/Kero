@@ -52,7 +52,7 @@
  * don't invent a false total size" convention (see include/game/
  * SaveSlotState.h). The struct's real total size is larger still than
  * `sizeof` reports here - the confirmed 0x2E39E0-byte GameHeapAlloc extends
- * past `messageKind` into a trailing MessageTextureCacheEntry[] array (see
+ * past `messageKind` into a trailing TextureCacheEntry[] array (see
  * `bgTextureCacheIndex`'s own comment) and further asset/scratch space this
  * pass didn't need to name; never allocate one from this header alone. */
 typedef struct SaveSlotSelectState {
@@ -104,9 +104,9 @@ typedef struct SaveSlotSelectState {
                     * the shared background/decoration atlas, same role as
                     * OptionsMenuState.bgTextureCacheIndex/HubItem's own
                     * entries[4].boundIndex. CONFIRMED this is really
-                    * `((MessageTextureCacheEntry *) (this + 0x20))[0].
+                    * `((TextureCacheEntry *) (this + 0x20))[0].
                     * boundIndex` - MaybeInitSaveSlotSelectState populates a
-                    * whole `MessageTextureCacheEntry[]` run starting at
+                    * whole `TextureCacheEntry[]` run starting at
                     * +0x20 (one entry per loaded DVD sub-asset, see game/
                     * SaveSlotSelectState.c's own LoadSaveSlotSelectTextureAssets), of which this
                     * field is just entry 0's own `boundIndex`. */

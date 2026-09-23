@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/LanguageMenu.h"
-#include "game/MessageTextureCacheEntry.h"
+#include "game/TextureCacheEntry.h"
 #include "game/HubTransition.h"
 
 /*
@@ -51,7 +51,7 @@
  *       fields at 0x08/0x0C/0x2A/0xA4 because nothing in MainMenuState.c
  *       ITSELF touches them - they're real, just not phase-3-owned);
  *   (2) a ONE-TIME-loaded shared resource pool (0x54-0x9C, the 6
- *       MessageTextureCacheEntry title%s.cat sub-images, populated once by
+ *       TextureCacheEntry title%s.cat sub-images, populated once by
  *       phase 7/MaybeHubTransitionEntry and consumed generically by
  *       whichever phase's own draw routine wants a particular slot -
  *       genuinely shared DATA, not a phase-private interpretation of
@@ -150,20 +150,20 @@ typedef struct HubItem {
                             * itself is advanced for every phase, not just
                             * when phase 4 is active). */
     u8 pad2C[0x28];       /* 0x2C-0x53 - phase 4/Options-private (blinkPhase..controllerTypeScale, see OptionsMenuState) */
-    MessageTextureCacheEntry languageBgEntry; /* 0x54-0x5F - a 6th
-                            * MessageTextureCacheEntry-shaped slot, passed as
+    TextureCacheEntry languageBgEntry; /* 0x54-0x5F - a 6th
+                            * TextureCacheEntry-shaped slot, passed as
                             * `renderCtx` to MaybeDrawLanguageSelectMenu by
                             * game/HubTransitionUpdate.c's own
                             * DrawLanguageSelectBackground (phase 8's draw
                             * case) - confirmed same shape (that function
                             * reads its own +8 as a BindTextTexture index,
-                            * matching MessageTextureCacheEntry.boundIndex
+                            * matching TextureCacheEntry.boundIndex
                             * exactly), but NOT populated by
                             * MaybeHubTransitionEntry's own 5-entry loop below
                             * (that loop only ever touches 0x60-0x9C) - real
                             * populator not found in currently-decompiled
                             * code, left unconfirmed rather than guessed. */
-    MessageTextureCacheEntry entries[5]; /* 0x60-0x9B - the 5 real title%s.cat
+    TextureCacheEntry entries[5]; /* 0x60-0x9B - the 5 real title%s.cat
                             * sub-image cache entries, populated once by
                             * phase 7 (MaybeHubTransitionEntry) from a single
                             * shared LZ-decompressed archive: entries[0]=item+0x60,

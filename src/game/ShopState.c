@@ -1,5 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
+#include "game/GameSystem.h"
+#include "game/DvdReadMode.h"
 #include <string.h>
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
@@ -10,7 +12,7 @@
 #include "game/SwitchAnimChannel.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
-#include "game/GetMessageTexCacheSlot.h"
+#include "game/GetTextureCacheSlot.h"
 #include "game/RenderPipelineState.h"
 #include "game/fn_8006E3DC.h"
 #include "game/Mtx44Identity.h"
@@ -187,7 +189,7 @@ void MaybeInitShopState(void) {
         void *item = (u8 *) g_actorManager->shapeTable + count * 8;
         void *texIdHolder = M2C_FIELD(item, void **, 8);
         void *messageTexCacheBase = ((RenderState *) lbl_8029A810)->messageTexCacheBase;
-        void *texCacheEntry = GetMessageTexCacheSlot(messageTexCacheBase, M2C_FIELD(texIdHolder, u16 *, 0x2E));
+        void *texCacheEntry = GetTextureCacheSlot(messageTexCacheBase, M2C_FIELD(texIdHolder, u16 *, 0x2E));
         u8 alpha;
 
         M2C_FIELD(texCacheEntry, f32 *, 0x14) = lbl_8029DDC0;

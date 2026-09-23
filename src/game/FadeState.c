@@ -3,7 +3,7 @@
 #include <dolphin/gx/GXGeometry.h>
 #include <dolphin/gx/GXVert.h>
 #include "game/FadeState.h"
-#include "game/MessageTextureCacheEntry.h"
+#include "game/TextureCacheEntry.h"
 #include "game/RenderEngine.h"
 #include "game/RenderPipelineState.h"
 #include "game/DrawEngineFlush.h"
@@ -14,7 +14,7 @@
 #include "game/SinCosPoly.h"
 #include "game/MtxRowConcat.h"
 #include "game/BuildRotationMatrices.h"
-#include "game/GetMessageTexCacheSlot.h"
+#include "game/GetTextureCacheSlot.h"
 #include "game/fn_8012D7E0.h"
 
 extern f32 fn_801409B0(f32 x);
@@ -181,7 +181,7 @@ void UpdateFadeState(FadeState *fadeState, f32 dt) {
  *
  * Sets the wipe texture and marks its message-texture-cache slot in use.
  */
-void AttachMessageTextureCacheEntry(FadeState *fadeState, MessageTextureCacheEntry *entry) {
+void AttachMessageTextureCacheEntry(FadeState *fadeState, TextureCacheEntry *entry) {
     RenderState *rs;
     void *slot;
 
@@ -191,7 +191,7 @@ void AttachMessageTextureCacheEntry(FadeState *fadeState, MessageTextureCacheEnt
             fn_8012D7E0(entry, 1, 0x410);
         }
         rs = (RenderState *) lbl_8029A810;
-        slot = GetMessageTexCacheSlot(rs->messageTexCacheBase, entry->boundIndex);
+        slot = GetTextureCacheSlot(rs->messageTexCacheBase, entry->boundIndex);
         (*(u8 **) ((u8 *) slot + 0x20))[4] = 2;
         (*(u8 **) ((u8 *) slot + 0x20))[0] = 2;
         (*(u8 **) ((u8 *) slot + 0x20))[5] = 2;

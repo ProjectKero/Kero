@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/game.h"
 #include "game/Message.h"
-#include "game/MessageTextureCacheEntry.h"
+#include "game/TextureCacheEntry.h"
 #include "game/MessageChannelParams.h"
 #include "game/DrawEngineFlush.h"
 #include "game/DrawQuad.h"
@@ -25,7 +25,7 @@ extern TexturedRect lbl_80166828;
  * flush) but draws exactly one quad (from lbl_80166828) instead of the
  * language-menu's animated set - the static boot-splash background image.
  */
-void MaybeDrawBootSplashBackground(MessageTextureCacheEntry *cache) {
+void MaybeDrawBootSplashBackground(TextureCacheEntry *cache) {
     MaybeDrawFullscreenGradientQuad(0xFF, 0xFF);
     BindTextTexture(cache->boundIndex);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);

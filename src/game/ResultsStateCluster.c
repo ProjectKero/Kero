@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
+#include "game/DvdReadMode.h"
 #include "game/GameSystem.h"
 #include "game/ScaleRecord.h"
 #include "game/AccumulateOptionalFloat.h"
@@ -602,7 +603,7 @@ void MaybeExitResultsState(void) {
  *
  * Loads this state's own message/UI texture entry (`lbl_8029BC64`) via
  * `LoadDvdAssetEntry`, splits it into 2 message-texture-cache slots
- * (`ctx+0x80`/`ctx+0x8C`) via `MaybeFlushMessageTextureCacheEntry`
+ * (`ctx+0x80`/`ctx+0x8C`) via `MaybeFlushTextureCacheEntry`
  * (called here with the confirmed real 4-register shape - see that
  * function's own header comment), then for every player, remaps their
  * costume/state byte through `lbl_8016C458`/`lbl_801677F8` (the same
@@ -714,8 +715,8 @@ void MaybeInitResultsState(void) {
             s32 off0 = entry[1];
             s32 off1 = entry[2];
 
-            MaybeFlushMessageTextureCacheEntry(ctx + 0x80, (u8 *) entry + off0, entry[2] - off0, 0x530);
-            MaybeFlushMessageTextureCacheEntry(ctx + 0x8C, (u8 *) entry + off1, entry[3] - off1, 0x530);
+            MaybeFlushTextureCacheEntry(ctx + 0x80, (u8 *) entry + off0, entry[2] - off0, 0x530);
+            MaybeFlushTextureCacheEntry(ctx + 0x8C, (u8 *) entry + off1, entry[3] - off1, 0x530);
         }
         *(void **) (ctx + 0x98) = entry;
     }
@@ -740,7 +741,7 @@ void MaybeInitResultsState(void) {
     *(ScaleRecord **) (ctx + 0x13C4) = AllocScaleRecord();
     *(ScaleRecord **) (ctx + 0x13C8) = AllocScaleRecord();
 
-    AttachMessageTextureCacheEntry(&g_fadeState, (MessageTextureCacheEntry *) fn_800B9B10(5));
+    AttachMessageTextureCacheEntry(&g_fadeState, (TextureCacheEntry *) fn_800B9B10(5));
     InitFadeState(&g_fadeState, 1, lbl_8029E000, lbl_8029E01C, kFloatZero, lbl_8029E008);
     SetFadeStateEasing(&g_fadeState, 1);
     g_screenFadeOverlay.kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;

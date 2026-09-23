@@ -5,7 +5,7 @@
 #include "game/fn_8006F550.h"
 #include "game/fn_8006F650.h"
 #include "game/fn_8006F690.h"
-#include "game/GetMessageTexCacheSlot.h"
+#include "game/GetTextureCacheSlot.h"
 
 #include "game/SaveSlotState.h"
 #include "game/OpForwardActorInitValueWithResolvedOffset.h"
@@ -60,7 +60,7 @@ void OpTrySpendClampedCounterField0x13D8(ActorEventRecord *record, void *stack) 
  * `stack[-4]`'s own +0x74/+0xD0 pointer chain, then walks that entry's
  * own linked chain (own +0x20 stride) looking for the `stack[-2]`'th
  * element; when found, looks up a texture cache slot via
- * GetMessageTexCacheSlot (lbl_8029A810's own +0x1168 base, the matched
+ * GetTextureCacheSlot (lbl_8029A810's own +0x1168 base, the matched
  * element's own +0xE texture id - same helper game/BindTextRenderState.c
  * uses) and writes `stack[-1]` plus the table root's own +0x58 field into
  * the slot's own +0x20 pointer's own +0x8 u16 field (the slot is itself
@@ -82,7 +82,7 @@ void OpSetMessageTexCacheSlotField0x8(ActorEventRecord *record, void *stack) {
         if (i == listI[-2]) {
             s32 texId = *(u16 *) (cur + 0xE);
             void *base = *(void **) (lbl_8029A810 + 0x1168);
-            void *slot = GetMessageTexCacheSlot(base, texId);
+            void *slot = GetTextureCacheSlot(base, texId);
             u16 val = (u16) (listI[-1] + *(u16 *) (root + 0x58));
 
             *(u16 *) (*(u8 **) ((u8 *) slot + 0x20) + 0x8) = val;

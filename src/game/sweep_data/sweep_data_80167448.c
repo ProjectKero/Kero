@@ -2476,7 +2476,7 @@ void *lbl_801696EC[6] = {
  * exactly 5 entries per language here, AND independently by
  * game/NewGameSetup.c's `SeedNewGameRandomOrder`, whose real formula
  * `lbl_8029C15C[i] = (seed % 5) * 8 + slot` proves the game has EXACTLY
- * 5 worlds of 8 courses each (5*8=40, matching `lbl_8016E850`'s own
+ * 5 worlds of 8 courses each (5*8=40, matching `g_levelTable`'s own
  * real 40-entry size exactly).
  *
  * Each string is `<name>\r\r<2-3 line flavor text>\0`. The 5 real English

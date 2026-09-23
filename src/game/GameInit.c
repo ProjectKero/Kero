@@ -4,6 +4,7 @@
 #include <dolphin/card.h>
 #include <dolphin/gx/GXInit.h>
 #include "game/GameSystem.h"
+#include "game/GameInit.h"
 #include "game/GameHeap.h"
 #include "game/RenderEngine.h"
 

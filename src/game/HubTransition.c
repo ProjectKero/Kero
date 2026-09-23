@@ -43,7 +43,7 @@
  * (.text:0x800987B8/0x800985CC, not yet ported) once `g_titlePromptTimeoutSeconds`
  * (30.0f) of real time pass with NO press - a classic attract-mode idle
  * timeout, not a "confirm" action. `StartNewGameSetup` picks a random
- * entry from the 40-entry course/level table (`lbl_8016E850`, stride
+ * entry from the 40-entry course/level table (`g_levelTable`, stride
  * 0x2C, index drawn from a 4-slot pre-shuffled buffer `SeedNewGameRandomOrder`
  * sets up), writes the picked entry's fields into `g_levelTransitionParams`
  * (player count HARDCODED to 1, course index = `lbl_8029C070`,

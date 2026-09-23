@@ -117,6 +117,7 @@ extern void MaybeUpdateLevelStateAttractMode(void);
 extern void UpdateLevelStateStrokePlay(void);
 extern void MaybeUpdateHolePreviewState(void);
 
+// FIXME: the signatures of all these functions are chaotic. Look at how they are called in MainLoop and fix. It appears that they each take 2/4 arguments.
 GameStateEntry g_gameStates[23] = {
     {(GameStateFunc) MaybeInitLoadingScreenState, (GameStateFunc) MaybeUpdateLoadingScreenState, (GameStateFunc) ExitLoadingScreenState}, /* 0 GAME_STATE_LOADING */
     {(GameStateFunc) InitLogoState, (GameStateFunc) MaybeUpdateLogoState, (GameStateFunc) MaybeExitLogoState}, /* 1 GAME_STATE_LOGO */
@@ -361,7 +362,7 @@ u32 gap_05_80164984_data[1] = {
     0x00000000,
 };
 
-u32 lbl_80164988[396] = {
+u32 lbl_80164988[396] = { // FIXME: this is the `widgetBase` struct of UI data from fn_8000E3A4. 
     0x42c00000, 0x43c80000, 0x440c0000, 0x43e00000, 0x00000000, 0x3a001800,
     0x42c00000, 0x43c80000, 0x440c0000, 0x43e00000, 0x00001800, 0x3a003000,
     0x42cc0000, 0x43c30000, 0x42fc0000, 0x43cf0000, 0x3a000c00, 0x3d001800,

@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
+#include "game/DvdReadMode.h"
 #include <dolphin/mtx.h>
 #include <string.h>
 #include "game/CourseSelectState.h"
@@ -9,7 +10,7 @@
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/GameHeap.h"
 #include "game/LoadDvdAssetEntry.h"
-#include "game/GetMessageTexCacheSlot.h"
+#include "game/GetTextureCacheSlot.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/fn_800AD458.h"
 #include "game/SetAnimChannelNodeFlag.h"
@@ -94,9 +95,9 @@ extern s32 lbl_8029C040; /* cleared to 0 right before the LoadDvdAssetEntry call
  *    `lbl_80168548`'s 5 real 72-degree-apart carousel-slot angles as the
  *    player switches worlds.
  * 3) Loads this screen's own DVD asset table entry, unpacking 5 of its 6
- *    message-texture-cache slots (same MaybeFlushMessageTextureCacheEntry
+ *    message-texture-cache slots (same MaybeFlushTextureCacheEntry
  *    shell as game/CharacterSelectState.c's own Init), then 2 more
- *    GetMessageTexCacheSlot lookups (gated on g_renderSlotHandleTable[1]/[0x1D] being
+ *    GetTextureCacheSlot lookups (gated on g_renderSlotHandleTable[1]/[0x1D] being
  *    non-NULL) that reset/cache a couple of message-channel slot fields -
  *    real call shape confirmed via disasm, exact field semantics kept as
  *    raw offset casts (flagged, not guessed).
@@ -239,7 +240,7 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
     if (g_renderSlotHandleTable[1] != 0) {
         s32 idx = fn_800B0888((void *) g_renderSlotHandleTable[1], 0);
         if (idx >= 0) {
-            u8 *slot = (u8 *) GetMessageTexCacheSlot(*(void **) (lbl_8029A810 + 0x1168), idx);
+            u8 *slot = (u8 *) GetTextureCacheSlot(*(void **) (lbl_8029A810 + 0x1168), idx);
             f32 blend = lbl_8029D384 - lbl_8029D3A0;
             u8 byteVal = (u8) (s32) (lbl_8029D3DC * blend);
             *(f32 *) (slot + 0x14) = lbl_8029D3A0;
@@ -252,7 +253,7 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
     if (g_renderSlotHandleTable[0x1D] != 0) {
         s32 idx = fn_800B0888((void *) g_renderSlotHandleTable[0x1D], 0);
         if (idx >= 0) {
-            u8 *slot = (u8 *) GetMessageTexCacheSlot(*(void **) (lbl_8029A810 + 0x1168), idx);
+            u8 *slot = (u8 *) GetTextureCacheSlot(*(void **) (lbl_8029A810 + 0x1168), idx);
             state->msgTexCacheSlot = slot;
             state->field0x1BC = *(s16 *) (*(u8 **) (slot + 0x20) + 8);
         }
@@ -283,11 +284,11 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
             off3 = *(s32 *) (asset + 0x10);
             off4 = *(s32 *) (asset + 0x14);
             off5 = *(s32 *) (asset + 0x18);
-            MaybeFlushMessageTextureCacheEntry(state->texCacheEntry160, asset + off0, off1 - off0, 0x530);
-            MaybeFlushMessageTextureCacheEntry(state->texCacheEntry178, asset + off2, off3 - off2, 0x530);
-            MaybeFlushMessageTextureCacheEntry(state->texCacheEntry184, asset + off3, off4 - off3, 0x530);
-            MaybeFlushMessageTextureCacheEntry(state->texCacheEntry190, asset + off4, off5 - off4, 0x530);
-            MaybeFlushMessageTextureCacheEntry(state->texCacheEntry19C, asset + off5, *(s32 *) (asset + 0x1c) - off5, 0x530);
+            MaybeFlushTextureCacheEntry(state->texCacheEntry160, asset + off0, off1 - off0, 0x530);
+            MaybeFlushTextureCacheEntry(state->texCacheEntry178, asset + off2, off3 - off2, 0x530);
+            MaybeFlushTextureCacheEntry(state->texCacheEntry184, asset + off3, off4 - off3, 0x530);
+            MaybeFlushTextureCacheEntry(state->texCacheEntry190, asset + off4, off5 - off4, 0x530);
+            MaybeFlushTextureCacheEntry(state->texCacheEntry19C, asset + off5, *(s32 *) (asset + 0x1c) - off5, 0x530);
         }
         state->dvdAssetEntry = asset;
     }
@@ -316,7 +317,7 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
      * clears a render slot's own "unlocked" bits (+0x10, real mask
      * unconfirmed beyond the 3 bits retail clears here) when NOT unlocked;
      * a 3-entry sub-range (0x1A..0x1C) instead resets a message-channel
-     * slot's own cached id via the same fn_800B0888/GetMessageTexCacheSlot
+     * slot's own cached id via the same fn_800B0888/GetTextureCacheSlot
      * shape used above. Real identity of `g_renderSlotHandleTable[i+0x32]` past its
      * own confirmed 640-s32-handle shape is unconfirmed (raw offset cast,
      * flagged rather than guessed). */
@@ -332,7 +333,7 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
         if (i >= 0x1a && i < 0x1d) {
             s32 idx = fn_800B0888((void *) &g_resolvedCourseHandle, i - 0x1a);
             if (idx >= 0 && state->msgTexCacheSlot != NULL) {
-                u8 *slot = (u8 *) GetMessageTexCacheSlot(*(void **) (lbl_8029A810 + 0x1168), 0);
+                u8 *slot = (u8 *) GetTextureCacheSlot(*(void **) (lbl_8029A810 + 0x1168), 0);
                 *(s16 *) (*(u8 **) ((u8 *) state->msgTexCacheSlot + 0x20) + 8) =
                     *(s16 *) (*(u8 **) (slot + 0x20) + 8);
             }
@@ -354,7 +355,7 @@ void MaybeInitCourseSelectState(void *gameStates, s32 prevState, s32 initFlag, s
     MaybeSetBgmVolume(((SaveSlotData *) g_currentSaveSlot)->bgmVolume);
     MaybeSetSeVolume(((SaveSlotData *) g_currentSaveSlot)->seVolume);
 
-    AttachMessageTextureCacheEntry(&g_fadeState, (MessageTextureCacheEntry *) fn_800B9B10(5));
+    AttachMessageTextureCacheEntry(&g_fadeState, (TextureCacheEntry *) fn_800B9B10(5));
     InitFadeState(&g_fadeState, 1, lbl_8029D380, lbl_8029D400, lbl_8029D390, lbl_8029D3E0);
     SetFadeStateEasing(&g_fadeState, 1);
     g_frameTimeNeedsReset = 1;

@@ -2,7 +2,7 @@
 #include "game/Message.h"
 #include "game/MessageChannelParams.h"
 #include "game/DrawEngineFlush.h"
-#include "game/GetMessageTexCacheSlot.h"
+#include "game/GetTextureCacheSlot.h"
 #include "game/RenderPipelineState.h"
 
 /* Shared render/message-channel state blob, see game/RenderPipelineState.c's own
@@ -29,7 +29,7 @@ extern FontAtlasContext *g_activeFontAtlas;
  *
  * The text-specific render-state prep called right before DrawText in
  * MaybeDrawLanguageSelectMenu: looks up a cache slot via
- * GetMessageTexCacheSlot (given the render-state's +0x1168 field and the
+ * GetTextureCacheSlot (given the render-state's +0x1168 field and the
  * active text context's texture ID) and invalidates it (-1), then configures
  * 3 Tev stages and re-binds the active text texture. The Tev values here
  * match game/Message.c's own text-setup block exactly -
@@ -40,7 +40,7 @@ extern FontAtlasContext *g_activeFontAtlas;
  */
 void MaybeBindTextRenderState(void) {
     FontAtlasContext *ctx = g_activeFontAtlas;
-    s32 *slot = (s32 *) GetMessageTexCacheSlot(((RenderState *) lbl_8029A810)->messageTexCacheBase, (s32) ctx->textureId);
+    s32 *slot = (s32 *) GetTextureCacheSlot(((RenderState *) lbl_8029A810)->messageTexCacheBase, (s32) ctx->textureId);
 
     *slot = -1;
 

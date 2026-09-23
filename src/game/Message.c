@@ -207,17 +207,17 @@ void ResetFontAtlases(void) {
  * A near-identical pair: each flushes one half of the text ring buffer
  * (lbl_8029C1BC) - FlushTextRingSegment2 the [unk8,unkC) range,
  * FlushTextRingSegment1 the [unk4,unk8) range - via
- * MaybeFlushMessageTextureCacheEntry, forwarding their own `entry`
+ * MaybeFlushTextureCacheEntry, forwarding their own `entry`
  * parameter through unmodified as its real 1st argument.
  */
 void FlushTextRingSegment2(void *entry) {
     RingBuffer* buf = (RingBuffer*) lbl_8029C1BC;
     s32 start = buf->unk8;
-    MaybeFlushMessageTextureCacheEntry(entry, (u8*) buf + start, buf->unkC - start, 0);
+    MaybeFlushTextureCacheEntry(entry, (u8*) buf + start, buf->unkC - start, 0);
 }
 
 void FlushTextRingSegment1(void *entry) {
     RingBuffer* buf = (RingBuffer*) lbl_8029C1BC;
     s32 start = buf->unk4;
-    MaybeFlushMessageTextureCacheEntry(entry, (u8*) buf + start, buf->unk8 - start, 0);
+    MaybeFlushTextureCacheEntry(entry, (u8*) buf + start, buf->unk8 - start, 0);
 }

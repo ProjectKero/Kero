@@ -52,7 +52,7 @@ extern f32 lbl_8029FDCC;
  * base is always RenderState.texCacheBase's own value (+0x116C, include/
  * game/RenderPipelineState.h) at every real call site; returns
  * base + texCacheIndex*0x40 + 8 (real address 0x8012DA30, size 0x14 - a
- * tiny slot-pointer helper, same shape as GetMessageTexCacheSlot's own
+ * tiny slot-pointer helper, same shape as GetTextureCacheSlot's own
  * 0x24-byte-stride version but a different array). Declared in
  * game/GetTexCacheEntryPtr.h. */
 /* real body at 0x80130930 (game/DrawItemListSetup.c) - a per-frame

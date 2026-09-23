@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/GetMessageTexCacheSlot.h"
+#include "game/GetTextureCacheSlot.h"
 #include "game/fn_8012D7E0.h"
 
 extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-state blob, see game/MessageChannelParams.c's own extern comment; own +0x1168 field is a message-texture-cache base, same access shape as game/CourseSelectStateInit.c/game/SetupLevelStateTurn.c */
@@ -45,7 +45,7 @@ s32 UpdateMessageTextureCacheFade(void *entry, s32 progress, s32 unused, s32 a, 
 
     *(s32 *) entry = progress;
     fn_8012D7E0(entry, a, b);
-    slot = GetMessageTexCacheSlot(*(void **) (lbl_8029A810 + 0x1168), *(s32 *) ((u8 *) entry + 8));
+    slot = GetTextureCacheSlot(*(void **) (lbl_8029A810 + 0x1168), *(s32 *) ((u8 *) entry + 8));
     if (slot != NULL && *(void **) ((u8 *) slot + 0x20) != NULL) {
         s8 byteVal;
         f32 delta;

@@ -3,6 +3,7 @@
 #include <dolphin/dvd.h>
 #include <string.h>
 #include "game/game.h"
+#include "game/GameSystem.h"
 #include "game/StreamBuffer.h"
 
 /* See game/StreamBuffer.c's own extern comment for the full resolved

@@ -10,7 +10,7 @@
 #include "game/DrawText.h"
 #include "game/TevStageSetters.h"
 #include "game/MessageChannelParams.h"
-#include "game/GetMessageTexCacheSlot.h"
+#include "game/GetTextureCacheSlot.h"
 #include "game/game.h"
 #include "game/MaybeSetSlotOption.h"
 #include <dolphin/gx/GXVert.h>
@@ -403,7 +403,7 @@ static void MaybeDrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
     }
     fn_800A5D30(&rect2Scaled, tintColor, pulsePhase);
 
-    *(s32 *) GetMessageTexCacheSlot(((RenderState *) lbl_8029A810)->messageTexCacheBase,
+    *(s32 *) GetTextureCacheSlot(((RenderState *) lbl_8029A810)->messageTexCacheBase,
                                     (s32) g_activeFontAtlas->textureId) = -1;
     MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);

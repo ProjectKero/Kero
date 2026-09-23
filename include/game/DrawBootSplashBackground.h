@@ -2,8 +2,8 @@
 #define _GAME_DRAWBOOTSPLASHBACKGROUND
 
 #include <dolphin/types.h>
-#include "game/MessageTextureCacheEntry.h"
+#include "game/TextureCacheEntry.h"
 
-void MaybeDrawBootSplashBackground(MessageTextureCacheEntry *cache);
+void MaybeDrawBootSplashBackground(TextureCacheEntry *cache);
 
 #endif

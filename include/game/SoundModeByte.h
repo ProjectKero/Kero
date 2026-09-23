@@ -4,5 +4,6 @@
 #include <dolphin/types.h>
 
 u8 GetSoundModeByte(void);
+void SetSoundModeByte(s32 arg0);
 
 #endif

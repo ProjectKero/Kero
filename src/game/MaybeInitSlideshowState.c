@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
+#include "game/DvdReadMode.h"
 #include <string.h>
 #include "game/MaybeInitSlideshowState.h"
 #include "game/MaybeResetActorManager.h"
@@ -34,7 +35,7 @@ extern s32 lbl_8029BC5C; /* the slideshow's own DVD asset-table entry, forwarded
  * 0-arg FreeAllWidgetRecords/fn_800BC7EC pair that function's own exit path also
  * calls, forces synchronous DVD reads while loading the slideshow's own
  * asset via LoadDvdAssetEntry (registering up to 2 sub-images into the
- * message texture cache via MaybeFlushMessageTextureCacheEntry if the
+ * message texture cache via MaybeFlushTextureCacheEntry if the
  * load succeeded), applies a sound-mode flag (from the current save
  * slot's own SaveSlotData.flags bit 1) via fn_8013FC14, sets up the
  * shared g_screenFadeOverlay fade-in (same SetScreenFadeOverlayThresholds
@@ -45,7 +46,7 @@ extern s32 lbl_8029BC5C; /* the slideshow's own DVD asset-table entry, forwarded
  *
  * NonMatching: every confirmed-named callee/global matches disasm
  * exactly; the DVD-asset blob's own +4/+8/+0xc field layout forwarded to
- * MaybeFlushMessageTextureCacheEntry isn't independently understood (same
+ * MaybeFlushTextureCacheEntry isn't independently understood (same
  * class of opaque-cluster-internal gap this project already accepts
  * elsewhere) - not chased further.
  */
@@ -76,8 +77,8 @@ void MaybeInitSlideshowState(void) {
         u32 off2 = *(u32 *) (asset + 8);
         u32 off3 = *(u32 *) (asset + 0xc);
 
-        MaybeFlushMessageTextureCacheEntry((u8 *) blob + 0x1c, asset + off1, off2 - off1, 0x430);
-        MaybeFlushMessageTextureCacheEntry((u8 *) blob + 0x28, asset + off2, off3 - off2, 0x430);
+        MaybeFlushTextureCacheEntry((u8 *) blob + 0x1c, asset + off1, off2 - off1, 0x430);
+        MaybeFlushTextureCacheEntry((u8 *) blob + 0x28, asset + off2, off3 - off2, 0x430);
     }
     *(void **) ((u8 *) blob + 0x34) = asset;
 

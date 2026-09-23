@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
+#include "game/GameSystem.h"
 #include "game/MaybeExitGashaponState.h"
 #include "game/PoolNodeList.h"
 #include "game/MaybeReleaseObjectPoolNodes.h"

@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
+#include "game/GameSystem.h"
 #include "game/MaybeExitVsArenaState.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/GameHeap.h"

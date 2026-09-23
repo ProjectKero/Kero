@@ -23,7 +23,7 @@ extern const f32 kRoundDataField0x3CZero;
 /* Real 40-entry course/level table (0x6E0 / 0x2C == 40 exactly), stride
  * 0x2C bytes/entry. Field layout beyond offsets 0,1,2,4,8 (all confirmed
  * via disasm below) is not determined. */
-extern u8 lbl_8016E850[40 * 0x2C];
+extern u8 g_levelTable[40 * 0x2C];
 /* CONFIRMED via direct DOL byte read (.data:0x8016E73C, 28 bytes): {0,0,0,
  * 0,0,0,0,0,0,0,0, 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16, 0} - i.e.
  * indices 0-10 (11 entries) are all 0, indices 11-26 (16 entries) ramp
@@ -70,7 +70,7 @@ extern u8 lbl_8016E758[0x14];   /* 20-entry byte lookup, indexed by lbl_8016E73C
  * The real index formula below, `(seed % 5) * 8 + slot` (seed%5 in
  * [0,4], slot in [0,7] via rejection sampling of `MTRandom() & 7`), is
  * CONFIRMED ground truth that the game has EXACTLY 5 worlds of 8 courses
- * each (5*8 = 40, matching `lbl_8016E850`'s own real 40-entry/0x2C-stride
+ * each (5*8 = 40, matching `g_levelTable`'s own real 40-entry/0x2C-stride
  * size exactly) - not 4 worlds as the DVD-asset-filename table alone
  * suggests (game/sweep_data/sweep_data_80167448.c's `green/fire/city/
  * space1..4.db` groups). The 5th world is "Planet Frosticle" (an ice/
@@ -200,7 +200,7 @@ s32 StartNewGameSetup(void) {
 
         if ((s8) tick >= 0) {
             if ((s8) tick < 4) {
-                entry = &lbl_8016E850[lbl_8029C15C[tick] * 0x2C];
+                entry = &g_levelTable[lbl_8029C15C[tick] * 0x2C];
             } else {
                 entry = NULL;
             }
@@ -228,7 +228,7 @@ s32 StartNewGameSetup(void) {
         u8 startHoleIndex;
         u32 randomValue;
 
-        entry = &lbl_8016E850[lbl_8029C15C[0] * 0x2C];
+        entry = &g_levelTable[lbl_8029C15C[0] * 0x2C];
 
         g_levelTransitionParams.flags = 1;
         g_levelTransitionParams.mode1 = entry[1];

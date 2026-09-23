@@ -7,7 +7,7 @@
 #include "game/InitCounterState.h"
 
 extern u8 lbl_8029A810[0x1420]; /* RenderState - see include/game/RenderPipelineState.h */
-extern void *fn_8012D560(void *messageTexCacheBase, void *texSetupCtx); /* still-undecompiled sibling of fn_8012DA44/GetMessageTexCacheSlot's own texture-cache cluster */
+extern void *fn_8012D560(void *messageTexCacheBase, void *texSetupCtx); /* still-undecompiled sibling of fn_8012DA44/GetTextureCacheSlot's own texture-cache cluster */
 
 /**
  * @note Address: 0x80137C70

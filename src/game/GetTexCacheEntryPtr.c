@@ -7,7 +7,7 @@
  * @note Match: 100% (fuzzy)
  *
  * Tiny slot-pointer helper: returns `base + index*0x40 + 8` - the same
- * shape as GetMessageTexCacheSlot's own 0x24-byte-stride/+0x14-offset helper (see
+ * shape as GetTextureCacheSlot's own 0x24-byte-stride/+0x14-offset helper (see
  * game/MessageTextureCache.c), but a different array (0x40-byte
  * stride, +8 field offset). Called from game/DrawEngineFlush.c's
  * fn_80130614 and game/DrawItemListSetup.c's fn_8013148C, both passing
