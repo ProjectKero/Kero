@@ -39,7 +39,7 @@ typedef struct HolePreviewState {
  * include/game/GameState.h's own enum comment for the full evidence this
  * pass confirmed (real address 0x800C5ABC, size 0x3A0). Called by MainLoop
  * as `update(elapsedFrames, &g_gameStates[19])` per the project's standard
- * `void(s32, void*)` GameStateFunc update shape (the 2nd argument is
+ * `void(s32, void*)` MainLoop update-dispatch shape (the 2nd argument is
  * dead here - never read). */
 void MaybeUpdateHolePreviewState(s32 elapsedFrames);
 

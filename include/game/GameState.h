@@ -4,17 +4,21 @@
 #include <dolphin/types.h>
 #include "game/LevelTransitionParams.h"
 
-/* Opaque function-pointer type for g_gameStates' entries: storage-only, cast
- * to the real slot signature at each call site - never called through this
- * type directly. The real per-slot calling convention (resolved from
- * MainLoop's dispatch disasm cross-checked against every entry function's
- * decompiled body) is uniform per slot: init = void, update = (s32
+/* Per-slot function-pointer types for g_gameStates' entries - one per
+ * dispatch slot, each matching the real per-slot calling convention
+ * (resolved from MainLoop's dispatch disasm cross-checked against every
+ * entry function's decompiled body): init = void, update = (s32
  * elapsedTicks), exit = void. MainLoop's apparent 2/4-argument dispatch
  * shapes are register artifacts of the indirect-call pointer loads and the
  * 30Hz (elapsed+1)/2 division, not real arguments (no entry function reads
- * them) - so a single uniform per-slot type is used here and each call site
- * casts to exactly that shape. */
-typedef void (*GameStateFunc)(void);
+ * them) - so MainLoop still casts each pointer to the exact dispatch shape
+ * it issues at each call site (see src/game/MainLoop.c). The one table
+ * entry whose stored function doesn't fit its slot's type is the sentinel:
+ * all 3 of its slots alias the same `void(void)` no-op stub, so its own
+ * update slot keeps a single cast (see src/game/GameStates.c's table). */
+typedef void (*GameStateInitFunc)(void);
+typedef void (*GameStateUpdateFunc)(s32 elapsedTicks);
+typedef void (*GameStateExitFunc)(void);
 
 /* Real Dolphin/Kero game-state dispatch table (0x80164600, size 0x114 = 23
  * entries * 0xC bytes), confirmed via disasm of MainLoop/RunBootSequence
@@ -25,17 +29,17 @@ typedef void (*GameStateFunc)(void);
  * at the same address (0x80006238, Nop_80006238 - a real no-op stub, not
  * an unclaimed function) - not a real state. The per-slot calling
  * convention is uniform (init: void, update: (s32 elapsedTicks), exit:
- * void) - see the GameStateFunc note above and src/game/GameStates.c's
+ * void) - see the three slot typedefs above and src/game/GameStates.c's
  * resolved note; MainLoop's 2/4-argument dispatch shapes are register
  * artifacts of the pointer loads / 30Hz division, not real arguments. These
- * stay opaque function pointers (GameStateFunc, not void*, since object
- * pointer <-> function pointer conversion isn't guaranteed by the language
- * even on this ABI) cast to the real slot signature at each call site -
- * same convention as GXInit.h's other opaque dispatch tables. */
+ * are typed per-slot function pointers (not void*, since object pointer <->
+ * function pointer conversion isn't guaranteed by the language even on this
+ * ABI), cast to the exact dispatch shape at each call site - same
+ * convention as GXInit.h's other dispatch tables. */
 typedef struct GameStateEntry {
-    GameStateFunc init;
-    GameStateFunc update;
-    GameStateFunc exit;
+    GameStateInitFunc init;
+    GameStateUpdateFunc update;
+    GameStateExitFunc exit;
 } GameStateEntry;
 
 extern GameStateEntry g_gameStates[23];

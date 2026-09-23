@@ -143,9 +143,9 @@ static inline u8 *ActorManagerPlus4C(u8 *arg0) {
  * GAME_STATE_HOLE_PREVIEW (19)'s real per-frame update - see
  * include/game/GameState.h's own enum comment and
  * include/game/HolePreviewState.h for the full evidence trail this pass
- * confirmed. `elapsedFrames` is the standard GameStateFunc update shape's
- * first argument (`&g_gameStates[19]` itself, the 2nd MainLoop argument,
- * is never read here).
+ * confirmed. `elapsedFrames` is the standard `GameStateUpdateFunc` slot
+ * shape's only argument (`&g_gameStates[19]` itself, the 2nd MainLoop
+ * argument, is never read here).
  *
  * Gated on `lbl_8029C1A0->pendingAction` (see HolePreviewState.h): while
  * clear, this runs the NORMAL per-frame path - ticks

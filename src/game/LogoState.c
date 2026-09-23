@@ -42,7 +42,7 @@ void InitLogoState(void) {
  * (course_select, movie, results) and raised the fuzzy score, but the
  * exact redundant-compare shape and final register choice (r0 vs r3 in
  * each `sth`/`ori` pair) don't fully reproduce; not chased further. */
-void MaybeUpdateLogoState(void) {
+void MaybeUpdateLogoState(s32 elapsedFrames) {
     extern u16 lbl_8029C070;
     extern u8 lbl_8029C090;
 

@@ -24,8 +24,8 @@
    in the project (e.g. MaybeUpdateLoadingScreenState(s32) in
    game/HubTransitionUpdate.c), this file's own local placeholder
    declaration doesn't conflict with it - each .c file's declarations are
-   scoped to itself, and only the address is taken here (cast to void*),
-   never called. */
+   scoped to itself, and only the address is taken here (stored through its
+   own typed slot pointer), never called. */
 
 #include <dolphin/types.h>
 #include "game/GameState.h"
@@ -106,9 +106,11 @@
  *   exit:   void       r3/r4 hold &entry/index only as pointer-load
  *                      artifacts, never read by any exit function.
  * These local externs are address-taking only (the table below stores each
- * through the opaque GameStateFunc pointer, and MainLoop casts to this exact
- * shape at each call site), so they document the real slot signature rather
- * than being called through directly. */
+ * through its own typed slot pointer - see game/GameState.h's
+ * GameStateInitFunc/GameStateUpdateFunc/GameStateExitFunc - and MainLoop
+ * casts to the exact dispatch shape it issues at each call site), so they
+ * document the real slot signature rather than being called through
+ * directly. */
 extern void MaybeUpdateLoadingScreenState(s32 elapsedFrames);
 extern void UpdateLevelState(s32 elapsedFrames);
 extern void MaybeInitCourseSelectState(void);
@@ -138,29 +140,29 @@ extern void MaybeUpdateHolePreviewState(s32 elapsedFrames);
  * entry function's decompiled body - the only genuine argument is update's
  * r3 elapsed-tick count). */
 GameStateEntry g_gameStates[23] = {
-    {(GameStateFunc) MaybeInitLoadingScreenState, (GameStateFunc) MaybeUpdateLoadingScreenState, (GameStateFunc) ExitLoadingScreenState}, /* 0 GAME_STATE_LOADING */
-    {(GameStateFunc) InitLogoState, (GameStateFunc) MaybeUpdateLogoState, (GameStateFunc) MaybeExitLogoState}, /* 1 GAME_STATE_LOGO */
-    {(GameStateFunc) InitLevelState, (GameStateFunc) UpdateLevelState, (GameStateFunc) ExitLevelState}, /* 2 GAME_STATE_CHAMPION */
-    {(GameStateFunc) MaybeInitCourseSelectState, (GameStateFunc) MaybeUpdateCourseSelectState, (GameStateFunc) ExitCourseSelectState}, /* 3 GAME_STATE_COURSE_SELECT */
-    {(GameStateFunc) MaybeInitPicwickState, (GameStateFunc) UpdatePicwickState, (GameStateFunc) ExitPicwickState}, /* 4 GAME_STATE_PICWICK */
-    {(GameStateFunc) MaybeInitShopState, (GameStateFunc) MaybeUpdateShopState, (GameStateFunc) MaybeExitShopState}, /* 5 GAME_STATE_SHOP */
-    {(GameStateFunc) MaybeInitSoundTestState, (GameStateFunc) MaybeUpdateSoundTestState, (GameStateFunc) MaybeExitSoundTestState}, /* 6 GAME_STATE_SOUND_TEST */
-    {(GameStateFunc) MaybeInitResultsState, (GameStateFunc) MaybeUpdateResultsState, (GameStateFunc) MaybeExitResultsState}, /* 7 GAME_STATE_RESULTS */
-    {(GameStateFunc) MaybeInitGashaponState, (GameStateFunc) MaybeUpdateGashaponState, (GameStateFunc) MaybeExitGashaponState}, /* 8 GAME_STATE_GASHAPON */
-    {(GameStateFunc) MaybeInitScorecardState, (GameStateFunc) MaybeUpdateScorecardState, (GameStateFunc) MaybeExitScorecardState}, /* 9 GAME_STATE_SCORECARD */
-    {(GameStateFunc) MaybeInitSaveScreenState, (GameStateFunc) MaybeUpdateSaveScreenState, (GameStateFunc) MaybeExitSaveScreenState}, /* 10 GAME_STATE_SAVE_SCREEN */
-    {(GameStateFunc) MaybeInitSaveSlotSelectState, (GameStateFunc) MaybeUpdateSaveSlotSelectState, (GameStateFunc) MaybeExitSaveSlotSelectState}, /* 11 GAME_STATE_SAVE_SLOT_SELECT */
-    {(GameStateFunc) MaybeInitSlideshowState, (GameStateFunc) MaybeUpdateSlideshowState, (GameStateFunc) MaybeExitSlideshowState}, /* 12 GAME_STATE_SLIDESHOW */
-    {(GameStateFunc) MaybeInitVsSetupState, (GameStateFunc) UpdateVsSetupState, (GameStateFunc) MaybeExitVsSetupState}, /* 13 GAME_STATE_VS_SETUP */
-    {(GameStateFunc) InitCharacterSelectState, (GameStateFunc) UpdateCharacterSelectState, (GameStateFunc) ExitCharacterSelectState}, /* 14 GAME_STATE_CHARACTER_SELECT */
-    {(GameStateFunc) MaybeInitBottleCapState, (GameStateFunc) UpdateBottleCapState, (GameStateFunc) ExitBottleCapState}, /* 15 GAME_STATE_BOTTLE_CAP */
-    {(GameStateFunc) MaybeInitLevelStateAttractMode, (GameStateFunc) MaybeUpdateLevelStateAttractMode, (GameStateFunc) MaybeExitLevelStateAttractMode}, /* 16 GAME_STATE_ATTRACT_MODE */
-    {(GameStateFunc) InitLevelStateStrokePlay, (GameStateFunc) UpdateLevelStateStrokePlay, (GameStateFunc) ExitLevelStateStrokePlay}, /* 17 GAME_STATE_STROKE_PLAY */
-    {(GameStateFunc) MaybeInitEndingState, (GameStateFunc) MaybeUpdateEndingState, (GameStateFunc) MaybeExitEndingState}, /* 18 GAME_STATE_ENDING */
-    {(GameStateFunc) MaybeInitHolePreviewState, (GameStateFunc) MaybeUpdateHolePreviewState, (GameStateFunc) MaybeExitHolePreviewState}, /* 19 GAME_STATE_HOLE_PREVIEW */
-    {(GameStateFunc) MaybeInitVsArenaState, (GameStateFunc) MaybeUpdateVsArenaState, (GameStateFunc) MaybeExitVsArenaState}, /* 20 GAME_STATE_VS_ARENA */
-    {(GameStateFunc) MaybeInitSaveSlotSelectState, (GameStateFunc) MaybeUpdateSaveSlotSelectState, (GameStateFunc) MaybeExitSaveSlotSelectState}, /* 21 GAME_STATE_SAVE_SLOT_DELETE */
-    {(GameStateFunc) Nop_80006238, (GameStateFunc) Nop_80006238, (GameStateFunc) Nop_80006238}, /* 22 GAME_STATE_COUNT (sentinel) */
+    {MaybeInitLoadingScreenState, MaybeUpdateLoadingScreenState, ExitLoadingScreenState}, /* 0 GAME_STATE_LOADING */
+    {InitLogoState, MaybeUpdateLogoState, MaybeExitLogoState}, /* 1 GAME_STATE_LOGO */
+    {InitLevelState, UpdateLevelState, ExitLevelState}, /* 2 GAME_STATE_CHAMPION */
+    {MaybeInitCourseSelectState, MaybeUpdateCourseSelectState, ExitCourseSelectState}, /* 3 GAME_STATE_COURSE_SELECT */
+    {MaybeInitPicwickState, UpdatePicwickState, ExitPicwickState}, /* 4 GAME_STATE_PICWICK */
+    {MaybeInitShopState, MaybeUpdateShopState, MaybeExitShopState}, /* 5 GAME_STATE_SHOP */
+    {MaybeInitSoundTestState, MaybeUpdateSoundTestState, MaybeExitSoundTestState}, /* 6 GAME_STATE_SOUND_TEST */
+    {MaybeInitResultsState, MaybeUpdateResultsState, MaybeExitResultsState}, /* 7 GAME_STATE_RESULTS */
+    {MaybeInitGashaponState, MaybeUpdateGashaponState, MaybeExitGashaponState}, /* 8 GAME_STATE_GASHAPON */
+    {MaybeInitScorecardState, MaybeUpdateScorecardState, MaybeExitScorecardState}, /* 9 GAME_STATE_SCORECARD */
+    {MaybeInitSaveScreenState, MaybeUpdateSaveScreenState, MaybeExitSaveScreenState}, /* 10 GAME_STATE_SAVE_SCREEN */
+    {MaybeInitSaveSlotSelectState, MaybeUpdateSaveSlotSelectState, MaybeExitSaveSlotSelectState}, /* 11 GAME_STATE_SAVE_SLOT_SELECT */
+    {MaybeInitSlideshowState, MaybeUpdateSlideshowState, MaybeExitSlideshowState}, /* 12 GAME_STATE_SLIDESHOW */
+    {MaybeInitVsSetupState, UpdateVsSetupState, MaybeExitVsSetupState}, /* 13 GAME_STATE_VS_SETUP */
+    {InitCharacterSelectState, UpdateCharacterSelectState, ExitCharacterSelectState}, /* 14 GAME_STATE_CHARACTER_SELECT */
+    {MaybeInitBottleCapState, UpdateBottleCapState, ExitBottleCapState}, /* 15 GAME_STATE_BOTTLE_CAP */
+    {MaybeInitLevelStateAttractMode, MaybeUpdateLevelStateAttractMode, MaybeExitLevelStateAttractMode}, /* 16 GAME_STATE_ATTRACT_MODE */
+    {InitLevelStateStrokePlay, UpdateLevelStateStrokePlay, ExitLevelStateStrokePlay}, /* 17 GAME_STATE_STROKE_PLAY */
+    {MaybeInitEndingState, MaybeUpdateEndingState, MaybeExitEndingState}, /* 18 GAME_STATE_ENDING */
+    {MaybeInitHolePreviewState, MaybeUpdateHolePreviewState, MaybeExitHolePreviewState}, /* 19 GAME_STATE_HOLE_PREVIEW */
+    {MaybeInitVsArenaState, MaybeUpdateVsArenaState, MaybeExitVsArenaState}, /* 20 GAME_STATE_VS_ARENA */
+    {MaybeInitSaveSlotSelectState, MaybeUpdateSaveSlotSelectState, MaybeExitSaveSlotSelectState}, /* 21 GAME_STATE_SAVE_SLOT_DELETE */
+    {Nop_80006238, (GameStateUpdateFunc) Nop_80006238, Nop_80006238}, /* 22 GAME_STATE_COUNT (sentinel) */
 };
 
 /* ---- formerly game/sweep_data/sweep_data_80164714.c (same retail translation unit) ---- */
