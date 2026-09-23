@@ -32,7 +32,7 @@ extern f32 g_menuHighlightScaleSpeed;
 extern f32 kHalf2; /* 0.5f - box-center-average constant, also used by game/MainMenuState.c's own grow/shrink clamp */
 extern f32 lbl_8029CBFC; /* 0.05f - the title/press-start pulse's amplitude */
 extern f32 lbl_8029CC10; /* 1/30 - per-tick delta seconds when g_use60HzUpdate==0 */
-extern f32 lbl_8029CC14; /* 1/60 - per-tick delta seconds when g_use60HzUpdate!=0 */
+extern f32 lbl_8029CC14; /* 1/60 - per-tick delta seconds when g_use60HzUpdate!=0 (dead branch - g_use60HzUpdate is always 0, see game/MainLoop.c's own comment) */
 extern f32 lbl_8029CC18; /* 24*pi - promptScale's own wraparound period (24 whole periods of sin(2x)) */
 
 extern s32 g_use60HzUpdate;

@@ -48,7 +48,7 @@ extern SaveSlotData* lbl_8029C03C;
 extern s32 g_textClearColor;   /* CONFIRMED via game/RenderPipelineState.c's own SetCopyClearParams(u32 clearMode, f32 b, s32 c): this is the `c` arg, stored verbatim into g_renderState.clearColor. Every confirmed write site (here, game/LevelState.c's per-level init, game/LevelStateExit.c's per-level exit) sets it to 0 (black); never observed non-zero. */
 extern s32 g_frameUpdateSuspended; /* CONFIRMED (relocation ground truth, see game/GameBoot.c's own comment) as the same global gating every "if (X == 0)" per-frame draw/update guard project-wide (game/GameBoot.c, game/BocapState_2.c, game/PicwickState_2.c, game/VsSetupState.c, game/ShopStateUpdate.c, game/LevelStateUpdate.c). Here specifically: while non-zero, MainLoop skips the text-target set, the entire per-state update+transition dispatch, and the normal VI-wait/frame-swap - instead just polling MaybeShowDiscErrorMessage(-1) every "frame" (which itself no-ops unless the DVD driver is actually in an error state). CONFIRMED specifically disc-error-driven, not a broader "system suspended" condition: the real setter is game/DvdDriveStatusThread.c's DvdDriveStatusThreadMain, a background thread (started below via StartDvdDriveStatusThread) that polls DVDGetDriveStatus() and sets this to 1 on a real drive-attention status (no disk/cover open/wrong disk/retry/fatal error), clearing it back to 0 once the drive reports normal again. */
 extern s32 g_useAsyncDvdRead; /* reset to 0 (plain-sync default) once at boot below, right before RunBootSequence - see game/DvdReadMode.c's own extern comment for the confirmed polarity/full evidence chain */
-extern s32 g_use60HzUpdate; /* CONFIRMED via game/HubTransitionUpdate.c's own delta-time select (`(g_use60HzUpdate != 0) ? 1/60 : 1/30`): 0 = 30Hz update (also here: waits for the correct VI field via VIWaitForRetrace before swapping), non-zero = 60Hz update (skips that field-wait). Also selects which of the 2 call shapes below g_gameStates[].update is invoked with; which shape corresponds to which rate, and where this flag is ever set non-zero, are still unconfirmed. */
+extern s32 g_use60HzUpdate; /* engine scan-mode selector: 0 = interlaced (30 frames/sec, 2 fields per frame - hence here: the (elapsed+1)/2 average update arg, the VIWaitForRetrace field-wait before swapping, and game/HubTransitionUpdate.c's own 1/30 delta), non-zero = the engine's progressive (60 frames/sec) path (raw `elapsed` update arg, no field-wait, 1/60 delta). CONFIRMED always 0 in this game: the single store in the entire DOL is the `g_use60HzUpdate = 0` in this file's own boot block below (full text-section scan for st* and address-taken refs to 0x8029C06C, 2026-09-23) - Ribbit King shipped interlaced-only with no progressive support, so every non-zero branch keyed on it (here and in HubTransitionUpdate's delta ternary) is dead code. */
 extern u32 g_resetComboHoldCounter; /* frames the reset pad-combo (held & 0x1600) has been continuously held this run; forces g_resetButtonPressed once it reaches 30. Resets to 0 whenever the combo isn't fully held. */
 extern s8 lbl_8029C07C; /* purpose unconfirmed - adjacent .sbss field to g_resetComboHoldCounter/g_frameTimeNeedsReset, zeroed alongside them at boot here, but never read or written anywhere else in decompiled code found so far */
 extern s8 lbl_8029C07D; /* purpose unconfirmed - see lbl_8029C07C's own comment; same situation */
@@ -58,23 +58,31 @@ extern f32 kTextClearDepthScale; /* CONFIRMED = 1.0 via DOL byte read (.sdata2:0
 /**
  * @note Address: 0x80005DFC
  * @note Size: 0x43C
- * @note Match: 88.86% (fuzzy)
+ * @note Match: 91.76% (fuzzy)
  *
  * Real per-frame game loop, called once from main() after GameInit(). Drives
  * the top-level game-state machine (g_gameStates, see GameState.h): each
- * state's `update` function pointer is called once per real frame (the
- * two different call shapes below - (elapsed, self) vs (avg, byteOffset,
- * signBit, elapsed+1) - are both confirmed via disasm, and g_use60HzUpdate
- * is now confirmed to select between them - see that global's own comment
- * above - but WHICH shape corresponds to 30Hz vs 60Hz is still unconfirmed).
- * The else-branch `byteOffset` arg is a plain `g_gameStateIndex * sizeof(
- * GameStateEntry)` (a `mulli`), NOT a pointer-subtraction from a shared
- * `stateEntry` local - retail recomputes `&g_gameStates[g_gameStateIndex]`
- * independently in each branch/call site (own `lis`/`addi` pair each time,
- * confirmed via separate relocation entries at each site), so there is no
- * real cached `stateEntry` variable in the source at all; each of the 4
- * call sites (`init` x2, `update` x2, `exit`) writes out its own array
- * subscript inline. A state requests a transition by setting
+ * state's `update` slot is called once per real frame through its own typed
+ * `GameStateUpdateFunc` pointer (see game/GameState.h) with its one real s32
+ * argument - raw `elapsed` on the g_use60HzUpdate != 0 branch, the
+ * (elapsed+1)/2 average on the 0 branch. The non-zero branch is the engine's
+ * progressive-scan (60 frames/sec) path and the 0 branch its interlaced
+ * (30 frames/sec, 2 fields per frame - hence the average) path, but
+ * g_use60HzUpdate is always 0 in this game (see its own comment above), so
+ * only the interlaced branch ever executes; the init and exit slots are
+ * called with no arguments at all. Retail's extra r4-r6 values at the
+ * dispatch call sites (self pointer / byte offset / sign bit / elapsed+1)
+ * are pointer-load and division artifacts never read by any entry function,
+ * and this file's 4 in-loop dispatch call sites (update x2, exit, transition
+ * init) reproduce retail instruction-for-instruction, subscript loads and
+ * all (the boot-time init call site's own residual is (a) below). Retail
+ * also computes a `g_gameStateIndex * sizeof(GameStateEntry)` `mulli` in the
+ * interlaced branch (one of those artifact args) and recomputes
+ * `&g_gameStates[g_gameStateIndex]` independently in each branch/call site
+ * (own `lis`/`addi` pair each time, confirmed via separate relocation
+ * entries at each site), so there is no real cached `stateEntry` variable
+ * in the source at all; each call site writes out its own array subscript
+ * inline. A state requests a transition by setting
  * GAME_STATE_FLAG_TRANSITION_PENDING (0x1000) in g_gameStateFlags; MainLoop
  * then calls the old state's `exit`, advances g_gameStateIndex to
  * g_nextGameStateIndex, and calls the new state's `init`.
@@ -91,33 +99,36 @@ extern f32 kTextClearDepthScale; /* CONFIRMED = 1.0 via DOL byte read (.sdata2:0
  * just not yet explained. Revisit if a future decompile turns up a write
  * to any of those 3 bits.
  *
- * Remaining residual (88.86% fuzzy_match_percent) is scattered
- * register-numbering/scheduling ties, not logic gaps - each individually
- * confirmed via direct manual reordering AND an 18,000+-iteration genetic
- * permuter search (2 scaffolds) that never found a valid structural fix:
- * (a) the boot-time `g_gameStates[g_gameStateIndex].init(...)` dispatch's
- * subscript arithmetic now genuinely reproduces retail's `mulli`+`lwzx`
- * instruction selection (moving the `g_gameStateIndex = GAME_STATE_LOADING`
- * assignment to AFTER this call, instead of before, stops MWCC from
- * constant-folding the whole indexed load into a single `lwzu` - retail's
- * real shape) but retail additionally uses a bare `li r6,0x0` for the
- * index register where this compile still needs a real
- * `lha r6, g_gameStateIndex` load; (b) `avgTicks = accumTicks / 60`
- * strength-reduces to `mulhwu`+shift under this file's real `-O4,p` flags
- * (required for the surrounding 8-at-a-time loop-unroll retail's own
- * disasm shows), while plain `-O4` reproduces retail's literal `divwu`
- * but drops the unroll entirely - confirmed no flag combination
- * reproduces both; (c) a handful of independent-store instruction-
- * scheduling ties (the g_gameSettings.bgmVolume/soundModeOffset store
- * order, SetCopyClearParams's 3 argument-load order, 2 small
- * register-choice swaps in the per-frame update dispatch). */
+ * Remaining residual (91.76% fuzzy_match_percent) is 4 extra instructions
+ * plus instruction-count-equal register/scheduling ties, not logic gaps
+ * (measured 2026-09-23 via tools/elfutil.py's own diff against the retail
+ * split object - this compile is 1100 bytes vs retail's 1084):
+ * (a) the boot-time `g_gameStates[g_gameStateIndex].init()` dispatch: retail
+ * constant-folds the index (its own source assigns
+ * `g_gameStateIndex = GAME_STATE_LOADING` - 0 - BEFORE this call, giving a
+ * bare `li r6,0x0` shared with the zero stores, and that call's own `sth`
+ * scheduled before the `bctrl`), while this file keeps the assignment AFTER
+ * the call (moving it before makes MWCC constant-fold the whole indexed load
+ * into a single `lwz r12,0(r3)`, dropping retail's real `mulli`+`lwzx`
+ * shape - re-verified cast-free 2026-09-23) and thus emits a real
+ * `lha r0,g_gameStateIndex` (+1 instruction net);
+ * (b) `avgTicks = accumTicks / 60` strength-reduces to a magic-number
+ * `lis`+`addi`+`mulhwu`+shift sequence under this file's real `-O4,p` flags
+ * (required for the surrounding 8-at-a-time loop-unroll retail's own disasm
+ * shows), while plain `-O4` reproduces retail's literal `divwu` but drops
+ * the unroll entirely - confirmed no flag combination reproduces both
+ * (+3 instructions);
+ * (c) instruction-count-equal ties: the g_gameSettings.bgmVolume/
+ * soundModeOffset/seVolume/controllerType store order (retail interleaves
+ * the `sth` after the first `stb`, this compile emits it last) and register
+ * choices in the playSeconds 8-at-a-time unroll (retail r3/r4 vs this
+ * compile's r4/r0). The 4 in-loop dispatch call sites (update x2, exit,
+ * transition init) match retail instruction-for-instruction. */
 void MainLoop(void) {
     s16 soundModeOffset;
     s32 elapsed;
     s32 accumTicks;
     u32 avgTicks;
-    u32 signBit;
-    u32 byteOffset;
     PadSlot* padStatus;
 
     g_resetInProgress = 0;
@@ -152,7 +163,7 @@ void MainLoop(void) {
     lbl_8029C07C = 0;
     lbl_8029C07D = 0;
     g_prevGameStateIndex = -1;
-    ((void (*)(void*, s32, s32, s32)) g_gameStates[g_gameStateIndex].init)(&g_gameStates[0], -1, 1, g_gameStateIndex);
+    g_gameStates[g_gameStateIndex].init();
     g_gameStateIndex = GAME_STATE_LOADING;
     g_resetComboHoldCounter = 0;
 
@@ -212,23 +223,19 @@ void MainLoop(void) {
 
         if (g_frameUpdateSuspended == 0) {
             if (g_use60HzUpdate != 0) {
-                ((void (*)(s32, void*)) g_gameStates[g_gameStateIndex].update)(elapsed, &g_gameStates[g_gameStateIndex]);
+                g_gameStates[g_gameStateIndex].update(elapsed);
             } else {
-                s32 elapsedPlus1 = elapsed + 1;
-                signBit = (u32) elapsedPlus1 >> 31;
-                byteOffset = g_gameStateIndex * sizeof(GameStateEntry);
-                ((void (*)(s32, u32, u32, u32)) g_gameStates[g_gameStateIndex].update)(
-                    (s32) (signBit + elapsedPlus1) >> 1, byteOffset, signBit, elapsedPlus1);
+                g_gameStates[g_gameStateIndex].update((elapsed + 1) / 2);
             }
 
             UpdateAmbientSoundChannelAndMusicStream(elapsed);
 
             if ((g_gameStateFlags & 0xF000) && (g_gameStateFlags & GAME_STATE_FLAG_TRANSITION_PENDING)) {
                 g_prevGameStateIndex = g_gameStateIndex;
-                ((void (*)(void*, s16)) g_gameStates[g_gameStateIndex].exit)(&g_gameStates[g_gameStateIndex], g_gameStateIndex);
+                g_gameStates[g_gameStateIndex].exit();
                 g_gameStateIndex = g_nextGameStateIndex;
                 if (g_nextGameStateIndex >= 0) {
-                    ((void (*)(void*)) g_gameStates[g_nextGameStateIndex].init)(&g_gameStates[0]);
+                    g_gameStates[g_nextGameStateIndex].init();
                 }
                 g_gameStateFlags &= ~GAME_STATE_FLAG_TRANSITION_PENDING;
             }
