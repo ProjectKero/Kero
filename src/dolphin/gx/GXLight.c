@@ -1,190 +1,168 @@
 #include <math.h>
-#include <dolphin/types.h>
 #include <dolphin/gx.h>
-#include <dolphin/gx/GXFifo.h>
-#include <dolphin/gx/GXVert.h>
-#include <dolphin/gx.h>
-#include <dolphin/gx/GXIntrinsics.h>
+#include <dolphin/os.h>
 
-/**
- * @note Address: 0x800ED328
- * @note Size: 0x10
- * @note Match: 100% (fuzzy)
- *
- * Was `fn_800ED328`. Matches pikmin2's GXInitLightAttnA (marked "UNUSED
- * FUNCTION"/stripped there, but real code in Kero) by exact size and a[3]@0x10.
- */
-void GXInitLightAttnA(GXLightObj *obj, f32 a0, f32 a1, f32 a2) {
-    GXLightObjPriv *pObj = (GXLightObjPriv *)obj;
-    pObj->a[0] = a0;
-    pObj->a[1] = a1;
-    pObj->a[2] = a2;
+#include "__gx.h"
+
+// GXLightObj private data
+typedef struct {
+    u32 reserved[3];
+    u32 Color;
+    f32 a[3];
+    f32 k[3];
+    f32 lpos[3];
+    f32 ldir[3];
+} __GXLightObjInt_struct;
+
+void GXInitLightAttn(GXLightObj* lt_obj, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2) {
+    __GXLightObjInt_struct* obj;
+
+    ASSERTMSGLINE(129, lt_obj != NULL, "Light Object Pointer is null");
+    obj = (__GXLightObjInt_struct*)lt_obj;
+    CHECK_GXBEGIN(130, "GXInitLightAttn");
+    obj->a[0] = a0;
+    obj->a[1] = a1;
+    obj->a[2] = a2;
+    obj->k[0] = k0;
+    obj->k[1] = k1;
+    obj->k[2] = k2;
 }
 
-/**
- * @note Address: 0x800ED338
- * @note Size: 0x10
- * @note Match: 100% (fuzzy)
- *
- * Was `fn_800ED338`. Matches pikmin2's GXInitLightAttnK (also "UNUSED
- * FUNCTION" there) by exact size and k[3]@0x1C.
- */
-void GXInitLightAttnK(GXLightObj *obj, f32 k0, f32 k1, f32 k2) {
-    GXLightObjPriv *pObj = (GXLightObjPriv *)obj;
-    pObj->k[0] = k0;
-    pObj->k[1] = k1;
-    pObj->k[2] = k2;
+void GXInitLightAttnA(GXLightObj* lt_obj, f32 a0, f32 a1, f32 a2) {
+    __GXLightObjInt_struct* obj;
+
+    ASSERTMSGLINE(143, lt_obj != NULL, "Light Object Pointer is null");
+    obj = (__GXLightObjInt_struct*)lt_obj;
+    CHECK_GXBEGIN(144, "GXInitLightAttnA");
+    obj->a[0] = a0;
+    obj->a[1] = a1;
+    obj->a[2] = a2;
 }
 
-extern const f32 kSpotCutoffZero;         /* .sdata2:0x8029F7E0, 0.0f */
-extern const f32 kSpotCutoffMax;          /* .sdata2:0x8029F7E4, 90.0f */
-extern const f32 kSpotPi;                 /* .sdata2:0x8029F7E8, PI */
-extern const f32 kSpotDegreesHalfCircle;  /* .sdata2:0x8029F7EC, 180.0f */
-extern const f32 kSpotFlatA0Scale;        /* .sdata2:0x8029F7F0, -1000.0f */
-extern const f32 kSpotFlatA1;             /* .sdata2:0x8029F7F4, 1000.0f */
-extern const f32 kSpotOne;                /* .sdata2:0x8029F7F8, 1.0f */
-extern const f32 kSpotTwo;                /* .sdata2:0x8029F7FC, 2.0f */
-extern const f32 kSpotNegFour;            /* .sdata2:0x8029F800, -4.0f */
-extern const f32 kSpotFour;               /* .sdata2:0x8029F804, 4.0f */
-extern const f32 kSpotNegTwo;             /* .sdata2:0x8029F808, -2.0f */
+void GXGetLightAttnA(const GXLightObj* lt_obj, f32* a0, f32* a1, f32* a2) {
+    __GXLightObjInt_struct* obj;
 
-/**
- * @note Address: 0x800ED348
- * @note Size: 0x190
- * @note Match: 99.15% (fuzzy)
- *
- * Was `fn_800ED348`. Based on pikmin2's real GXInitLightSpot (same
- * algorithm/structure), but NOT a verbatim match to either reference
- * decomp's own exact text - confirmed 2026-09-18 via independent
- * byte-level verification against Kero's own retail DOL: Kero's real
- * `r = ...` line multiplies in ac-decomp's order (`kSpotPi * cutoff`),
- * not pikmin2's (`cutoff * kSpotPi`), and its GX_SP_OFF/default case
- * uses a chained `a2 = a1 = kSpotCutoffZero;` assignment that appears in
- * NEITHER reference (both pikmin2 and ac-decomp write 3 separate
- * `a0=/a1=/a2=` statements there). A genuine 3rd variant, not copyable
- * wholesale from either source. Real logic 100% correct. NonMatching,
- * 56 -> 33 -> 12 raw diffs. Two real
- * fixes closed 21 of those 33: (1) the GX_SP_OFF/default case's `a1 =
- * kSpotCutoffZero; a2 = kSpotCutoffZero;` compiled to a genuinely LONGER
- * body than retail's (404 vs retail's 400 bytes) - MWCC loaded the
- * constant into a scratch register then `fmr`'d it out to BOTH a1's and
- * a2's registers, where retail loads directly into a1's own register and
- * `fmr`'s only a2 from it. Writing the real source idiom for that -
- * `a2 = a1 = kSpotCutoffZero;` (chained assignment) - reproduces retail's
- * exact 2-op load+copy and drops the extra instruction, which also
- * silently fixed every `b 0x18c` vs `b 0x190` branch-target mismatch in
- * every OTHER case (they were only wrong because the default case's
- * extra instruction shifted the whole shared epilogue address). (2) `r =
- * cutoff * kSpotPi / ...` vs retail's `kSpotPi * cutoff / ...` - the
- * commuted operand order in source controls which operand MWCC emits
- * first in the `fmuls`. Remaining 12-word residual: 2 known-unfixable
- * (switch's own jump table lands as an anonymous `@N` pool label instead
- * of a named `jumptable_8025A170` symbol even with every case body
- * otherwise correct - same recurring anonymous-jumptable class
- * documented elsewhere in this project, not fixable from C source), plus
- * 10 pure register-role/instruction-scheduling ties confined to the
- * GX_SP_SHARP/GX_SP_RING1/GX_SP_RING2 cases' own float math (confirmed
- * identical operation sequences and operand values, just
- * renumbered/reordered registers - e.g. `fmuls f4,f2,f1` vs `fmuls
- * f4,f4,f1`; reassociating the source expressions produced byte-identical
- * output to the un-reassociated form, confirming MWCC -O4 is doing its
- * own reassociation here independent of source operand order). Hand
- * fixes plus a genetic decomp-permuter run (killed mid-run once the
- * hand-found fixes above already closed the bulk of the gap; no
- * permuter-found candidate was landed) did not close the remaining 10 -
- * not chased further.
- */
-void GXInitLightSpot(GXLightObj *obj, f32 cutoff, GXSpotFn spotFunc) {
-    f32 a0, a1, a2, r, d, cr;
-    GXLightObjPriv *pObj = (GXLightObjPriv *)obj;
+    ASSERTMSGLINE(153, lt_obj != NULL, "Light Object Pointer is null");
+    obj = (__GXLightObjInt_struct*)lt_obj;
+    CHECK_GXBEGIN(154, "GXGetLightAttnA");
+    *a0 = obj->a[0];
+    *a1 = obj->a[1];
+    *a2 = obj->a[2];
+}
 
-    if (cutoff <= kSpotCutoffZero || cutoff > kSpotCutoffMax) {
-        spotFunc = GX_SP_OFF;
-    }
+void GXInitLightAttnK(GXLightObj* lt_obj, f32 k0, f32 k1, f32 k2) {
+    __GXLightObjInt_struct* obj;
 
-    r = kSpotPi * cutoff / kSpotDegreesHalfCircle;
+    ASSERTMSGLINE(163, lt_obj != NULL, "Light Object Pointer is null");
+    obj = (__GXLightObjInt_struct*)lt_obj;
+    CHECK_GXBEGIN(164, "GXInitLightAttnK");
+    obj->k[0] = k0;
+    obj->k[1] = k1;
+    obj->k[2] = k2;
+}
+
+void GXGetLightAttnK(const GXLightObj* lt_obj, f32* k0, f32* k1, f32* k2) {
+    __GXLightObjInt_struct* obj;
+
+    ASSERTMSGLINE(173, lt_obj != NULL, "Light Object Pointer is null");
+    obj = (__GXLightObjInt_struct*)lt_obj;
+    CHECK_GXBEGIN(174, "GXGetLightAttnK");
+    *k0 = obj->k[0];
+    *k1 = obj->k[1];
+    *k2 = obj->k[2];
+}
+
+void GXInitLightSpot(GXLightObj* lt_obj, f32 cutoff, GXSpotFn spot_func) {
+    f32 a0, a1, a2;
+    f32 r;
+    f32 d;
+    f32 cr;
+    __GXLightObjInt_struct* obj;
+
+    ASSERTMSGLINE(198, lt_obj != NULL, "Light Object Pointer is null");
+    obj = (__GXLightObjInt_struct*)lt_obj;
+    CHECK_GXBEGIN(200, "GXInitLightSpot");
+
+    if (cutoff <= 0.0f || cutoff > 90.0f)
+        spot_func = GX_SP_OFF;
+
+    r = (3.1415927f * cutoff) / 180.0f;
     cr = cosf(r);
 
-    switch (spotFunc) {
+    switch (spot_func) {
     case GX_SP_FLAT:
-        a0 = kSpotFlatA0Scale * cr;
-        a1 = kSpotFlatA1;
-        a2 = kSpotCutoffZero;
+        a0 = -1000.0f * cr;
+        a1 = 1000.0f;
+        a2 = 0.0f;
         break;
     case GX_SP_COS:
-        a1 = kSpotOne / (kSpotOne - cr);
+        a1 = 1.0f / (1.0f - cr);
         a0 = -cr * a1;
-        a2 = kSpotCutoffZero;
+        a2 = 0.0f;
         break;
     case GX_SP_COS2:
-        a2 = kSpotOne / (kSpotOne - cr);
-        a0 = kSpotCutoffZero;
+        a2 = 1.0f / (1.0f - cr);
+        a0 = 0.0f;
         a1 = -cr * a2;
         break;
     case GX_SP_SHARP:
-        d = kSpotOne / ((kSpotOne - cr) * (kSpotOne - cr));
-        a0 = cr * (cr - kSpotTwo) * d;
-        a1 = kSpotTwo * d;
+        d = 1.0f / ((1.0f - cr) * (1.0f - cr));
+        a0 = (cr * (cr - 2.0f)) * d;
+        a1 = 2.0f * d;
         a2 = -d;
         break;
     case GX_SP_RING1:
-        d = kSpotOne / ((kSpotOne - cr) * (kSpotOne - cr));
-        a2 = kSpotNegFour * d;
+        d = 1.0f / ((1.0f - cr) * (1.0f - cr));
+        a2 = -4.0f * d;
         a0 = a2 * cr;
-        a1 = kSpotFour * (kSpotOne + cr) * d;
+        a1 = (4.0f * (1.0f + cr)) * d;
         break;
     case GX_SP_RING2:
-        d = kSpotOne / ((kSpotOne - cr) * (kSpotOne - cr));
-        a0 = kSpotOne - kSpotTwo * cr * cr * d;
-        a1 = kSpotFour * cr * d;
-        a2 = kSpotNegTwo * d;
+        d = 1.0f / ((1.0f - cr) * (1.0f - cr));
+        a0 = 1.0f - ((2.0f * cr * cr) * d);
+        a1 = (4.0f * cr) * d;
+        a2 = -2.0f * d;
         break;
     case GX_SP_OFF:
     default:
-        a0 = kSpotOne;
-        a2 = a1 = kSpotCutoffZero;
+        a0 = 1.0f;
+        a1 = 0.0f;
+        a2 = 0.0f;
         break;
     }
-
-    pObj->a[0] = a0;
-    pObj->a[1] = a1;
-    pObj->a[2] = a2;
+    obj->a[0] = a0;
+    obj->a[1] = a1;
+    obj->a[2] = a2;
 }
 
-/**
- * @note Address: 0x800ED4D8
- * @note Size: 0xD0
- * @note Match: 100.00% (fuzzy)
- *
- * Was `fn_800ED4D8`. Direct port of pikmin2's real GXInitLightDistAttn.
- */
-void GXInitLightDistAttn(GXLightObj *obj, f32 refDist, f32 refBrightness, GXDistAttnFn distFunc) {
+void GXInitLightDistAttn(GXLightObj* lt_obj, f32 ref_dist, f32 ref_br, GXDistAttnFn dist_func) {
     f32 k0, k1, k2;
-    GXLightObjPriv *pObj = (GXLightObjPriv *)obj;
+    __GXLightObjInt_struct* obj;
 
-    if (refDist < 0.0f) {
-        distFunc = GX_DA_OFF;
-    }
+    ASSERTMSGLINE(273, lt_obj != NULL, "Light Object Pointer is null");
+    obj = (__GXLightObjInt_struct*)lt_obj;
+    CHECK_GXBEGIN(275, "GXInitLightDistAttn");
 
-    if (refBrightness <= 0.0f || refBrightness >= 1.0f) {
-        distFunc = GX_DA_OFF;
-    }
+    if (ref_dist < 0.0f)
+        dist_func = GX_DA_OFF;
+    if (ref_br <= 0.0f || ref_br >= 1.0f)
+        dist_func = GX_DA_OFF;
 
-    switch (distFunc) {
+    switch (dist_func) {
     case GX_DA_GENTLE:
         k0 = 1.0f;
-        k1 = (1.0f - refBrightness) / (refBrightness * refDist);
+        k1 = (1.0f - ref_br) / (ref_br * ref_dist);
         k2 = 0.0f;
         break;
     case GX_DA_MEDIUM:
         k0 = 1.0f;
-        k1 = 0.5f * (1.0f - refBrightness) / (refBrightness * refDist);
-        k2 = 0.5f * (1.0f - refBrightness) / (refBrightness * refDist * refDist);
+        k1 = (0.5f * (1.0f - ref_br)) / (ref_br * ref_dist);
+        k2 = (0.5f * (1.0f - ref_br)) / (ref_br * ref_dist * ref_dist);
         break;
     case GX_DA_STEEP:
         k0 = 1.0f;
         k1 = 0.0f;
-        k2 = (1.0f - refBrightness) / (refBrightness * refDist * refDist);
+        k2 = (1.0f - ref_br) / (ref_br * ref_dist * ref_dist);
         break;
     case GX_DA_OFF:
     default:
@@ -194,169 +172,259 @@ void GXInitLightDistAttn(GXLightObj *obj, f32 refDist, f32 refBrightness, GXDist
         break;
     }
 
-    pObj->k[0] = k0;
-    pObj->k[1] = k1;
-    pObj->k[2] = k2;
+    obj->k[0] = k0;
+    obj->k[1] = k1;
+    obj->k[2] = k2;
 }
 
-/**
- * @note Address: 0x800ED5A8
- * @note Size: 0x10
- * @note Match: 100% (fuzzy)
- *
- * Was `fn_800ED5A8`. Matches pikmin2's GXInitLightPos by exact size and
- * lpos[3]@0x28.
- */
-void GXInitLightPos(GXLightObj *obj, f32 x, f32 y, f32 z) {
-    GXLightObjPriv *pObj = (GXLightObjPriv *)obj;
-    pObj->lpos[0] = x;
-    pObj->lpos[1] = y;
-    pObj->lpos[2] = z;
+void GXInitLightPos(GXLightObj* lt_obj, f32 x, f32 y, f32 z) {
+    __GXLightObjInt_struct* obj;
+
+    ASSERTMSGLINE(328, lt_obj != NULL, "Light Object Pointer is null");
+    obj = (__GXLightObjInt_struct*)lt_obj;
+    CHECK_GXBEGIN(330, "GXInitLightPos");
+
+    obj->lpos[0] = x;
+    obj->lpos[1] = y;
+    obj->lpos[2] = z;
 }
 
-/**
- * @note Address: 0x800ED5B8
- * @note Size: 0x1C
- * @note Match: 100% (fuzzy)
- *
- * Was `fn_800ED5B8`. Matches pikmin2's GXInitLightDir by exact size and
- * negated ldir[3]@0x34.
- */
-void GXInitLightDir(GXLightObj *obj, f32 nX, f32 nY, f32 nZ) {
-    GXLightObjPriv *pObj = (GXLightObjPriv *)obj;
-    pObj->ldir[0] = -nX;
-    pObj->ldir[1] = -nY;
-    pObj->ldir[2] = -nZ;
+void GXGetLightPos(const GXLightObj* lt_obj, f32* x, f32* y, f32* z) {
+    __GXLightObjInt_struct* obj;
+
+    ASSERTMSGLINE(339, lt_obj != NULL, "Light Object Pointer is null");
+    obj = (__GXLightObjInt_struct*)lt_obj;
+    CHECK_GXBEGIN(341, "GXGetLightPos");
+
+    *x = obj->lpos[0];
+    *y = obj->lpos[1];
+    *z = obj->lpos[2];
 }
 
-/**
- * @note Address: 0x800ED5D4
- * @note Size: 0xE4
- * @note Match: 100.00% (fuzzy)
- *
- * Was `fn_800ED5D4`. Direct port of pikmin2's real GXInitSpecularDir. Real
- * logic 100% correct (79.9% fuzzy match). Retail's `mag = vx*vx+vy*vy+vz*vz`
- * and sqrtf's Newton-Raphson step both stay as plain fmuls/fadds/fmul/
- * fsub; our compile auto-fuses the same expressions into fmadds/fnmsub
- * (real instructions, correct result, different encoding) - permuter
- * search found improved-but-not-byte-exact variants, not chased further.
- */
-void GXInitSpecularDir(GXLightObj *obj, f32 nX, f32 nY, f32 nZ) {
+void GXInitLightDir(GXLightObj* lt_obj, f32 nx, f32 ny, f32 nz) {
+    __GXLightObjInt_struct* obj;
+
+    ASSERTMSGLINE(360, lt_obj != NULL, "Light Object Pointer is null");
+    obj = (__GXLightObjInt_struct*)lt_obj;
+
+    obj->ldir[0] = -nx;
+    obj->ldir[1] = -ny;
+    obj->ldir[2] = -nz;
+}
+
+void GXGetLightDir(const GXLightObj* lt_obj, f32* nx, f32* ny, f32* nz) {
+    __GXLightObjInt_struct* obj;
+
+    ASSERTMSGLINE(372, lt_obj != NULL, "Light Object Pointer is null");
+    obj = (__GXLightObjInt_struct*)lt_obj;
+
+    *nx = -obj->ldir[0];
+    *ny = -obj->ldir[1];
+    *nz = -obj->ldir[2];
+}
+
+void GXInitSpecularDir(GXLightObj* lt_obj, f32 nx, f32 ny, f32 nz) {
     f32 mag;
-    f32 vx, vy, vz;
-    GXLightObjPriv *pObj = (GXLightObjPriv *)obj;
+    f32 vx;
+    f32 vy;
+    f32 vz;
+    __GXLightObjInt_struct* obj;
 
-    vx = -nX;
-    vy = -nY;
-    vz = (-nZ + 1.0f);
-    mag = vx * vx + vy * vy + vz * vz;
+    ASSERTMSGLINE(398, lt_obj != NULL, "Light Object Pointer is null");
+    obj = (__GXLightObjInt_struct*)lt_obj;
+    CHECK_GXBEGIN(399, "GXInitSpecularDir");
 
+    vx = -nx;
+    vy = -ny;
+    vz = -nz + 1.0f;
+
+    mag = (vx * vx) + (vy * vy) + (vz * vz);
     if (mag != 0.0f) {
         mag = 1.0f / sqrtf(mag);
     }
-
-    pObj->ldir[0] = vx * mag;
-    pObj->ldir[1] = vy * mag;
-    pObj->ldir[2] = vz * mag;
-
-    pObj->lpos[0] = nX * -GX_LARGE_NUMBER;
-    pObj->lpos[1] = nY * -GX_LARGE_NUMBER;
-    pObj->lpos[2] = nZ * -GX_LARGE_NUMBER;
+    
+    obj->ldir[0] = vx * mag;
+    obj->ldir[1] = vy * mag;
+    obj->ldir[2] = vz * mag;
+    obj->lpos[0] = nx * -1000000000000000000.0f;
+    obj->lpos[1] = ny * -1000000000000000000.0f;
+    obj->lpos[2] = nz * -1000000000000000000.0f;
 }
 
-/**
- * @note Address: 0x800ED6B8
- * @note Size: 0xC
- * @note Match: 100% (fuzzy)
- *
- * Was `fn_800ED6B8`. Matches pikmin2's GXInitLightColor by exact size and
- * color@0xC.
- */
-void GXInitLightColor(GXLightObj *obj, GXColor color) {
-    GXLightObjPriv *pObj = (GXLightObjPriv *)obj;
-    pObj->color = color;
+void GXInitSpecularDirHA(GXLightObj* lt_obj, f32 nx, f32 ny, f32 nz, f32 hx, f32 hy, f32 hz) {
+    __GXLightObjInt_struct* obj;
+
+    ASSERTMSGLINE(436, lt_obj != NULL, "Light Object Pointer is null");
+    obj = (__GXLightObjInt_struct*)lt_obj;
+    CHECK_GXBEGIN(437, "GXInitSpecularHA");
+
+    obj->ldir[0] = hx;
+    obj->ldir[1] = hy;
+    obj->ldir[2] = hz;
+    obj->lpos[0] = nx * -1000000000000000000.0f;
+    obj->lpos[1] = ny * -1000000000000000000.0f;
+    obj->lpos[2] = nz * -1000000000000000000.0f;
 }
 
-/* PushLight: real SDK inline helper (pikmin2 GXLight.c, always inlined),
- * copies the whole 0x40-byte light object to the XF FIFO. Paired-single
- * (psq_l/psq_st) is a Gekko/Broadway SIMD extension MWCC never emits from
- * plain C - real retail hand-writes this in asm for a double-wide copy, so
- * a plain-C fallback (used on non-MWCC compilers) is provided below it. */
-static inline void PushLight(const register GXLightObjPriv *lt_obj, register void *dest) {
+void GXInitLightColor(GXLightObj* lt_obj, GXColor color) {
+    __GXLightObjInt_struct* obj;
+
+    ASSERTMSGLINE(462, lt_obj != NULL, "Light Object Pointer is null");
+    obj = (__GXLightObjInt_struct*)lt_obj;
+    CHECK_GXBEGIN(463, "GXInitLightColor");
+
+    *(u32*)&obj->Color = *(u32*)&color;
+}
+
+void GXGetLightColor(const GXLightObj* lt_obj, GXColor* color) {
+    __GXLightObjInt_struct* obj;
+
+    ASSERTMSGLINE(476, lt_obj != NULL, "Light Object Pointer is null");
+    obj = (__GXLightObjInt_struct*)lt_obj;
+    CHECK_GXBEGIN(477, "GXGetLightColor");
+
+    *(u32*)color = *(u32*)&obj->Color;
+}
+
+#if DEBUG
+#define WRITE_SOME_LIGHT_REG1(val, addr) \
+do {  \
+    u32 xfData = val; \
+    GX_WRITE_U32(val); \
+    VERIF_MTXLIGHT(addr, xfData); \
+} while (0)
+
+#define WRITE_SOME_LIGHT_REG2(val, addr) \
+do {  \
+    f32 xfData = val; \
+    GX_WRITE_F32(val); \
+    VERIF_MTXLIGHT(addr, *(u32 *)&xfData); \
+} while (0)
+#else
+#define WRITE_SOME_LIGHT_REG1(val, addr) GX_WRITE_U32(val)
+#define WRITE_SOME_LIGHT_REG2(val, addr) GX_WRITE_F32(val)
+#endif
+
+static inline u32 ConvLightID2Num(GXLightID id) {
+    switch (id) {
+    case GX_LIGHT0: return 0;
+    case GX_LIGHT1: return 1;
+    case GX_LIGHT2: return 2;
+    case GX_LIGHT3: return 3;
+    case GX_LIGHT4: return 4;
+    case GX_LIGHT5: return 5;
+    case GX_LIGHT6: return 6;
+    case GX_LIGHT7: return 7;
+    default:        return 8;
+    }
+}
+
+static inline void PushLight(const register GXLightObj* lt_obj, register void* dest) {
     register u32 zero, color;
     register f32 a0_a1, a2_k0, k1_k2;
     register f32 px_py, pz_dx, dy_dz;
-#ifdef __MWERKS__ // clang-format off
-    asm {
-        lwz     color, 12(lt_obj)
-        xor     zero, zero, zero
-        psq_l   a0_a1, 16(lt_obj), 0, 0
-        psq_l   a2_k0, 24(lt_obj), 0, 0
-        psq_l   k1_k2, 32(lt_obj), 0, 0
-        psq_l   px_py, 40(lt_obj), 0, 0
-        psq_l   pz_dx, 48(lt_obj), 0, 0
-        psq_l   dy_dz, 56(lt_obj), 0, 0
+#ifdef __MWERKS__  // clang-format off
+	asm {
+		lwz     color, 12(lt_obj)
+		xor     zero, zero, zero
+		psq_l   a0_a1, 16(lt_obj), 0, 0
+		psq_l   a2_k0, 24(lt_obj), 0, 0
+		psq_l   k1_k2, 32(lt_obj), 0, 0
+		psq_l   px_py, 40(lt_obj), 0, 0
+		psq_l   pz_dx, 48(lt_obj), 0, 0
+		psq_l   dy_dz, 56(lt_obj), 0, 0
 
-        stw     zero,  0(dest)
-        stw     zero,  0(dest)
-        stw     zero,  0(dest)
-        stw     color, 0(dest)
-        psq_st  a0_a1, 0(dest), 0, 0
-        psq_st  a2_k0, 0(dest), 0, 0
-        psq_st  k1_k2, 0(dest), 0, 0
-        psq_st  px_py, 0(dest), 0, 0
-        psq_st  pz_dx, 0(dest), 0, 0
-        psq_st  dy_dz, 0(dest), 0, 0
-    }
-#else
-    {
-        int i;
-        vu32 *fifo = (vu32 *)dest;
-        const f32 *f = (const f32 *)&lt_obj->a[0];
-        *fifo = 0;
-        *fifo = 0;
-        *fifo = 0;
-        *(GXColor *)fifo = lt_obj->color;
-        for (i = 0; i < 12; i++) {
-            *(vf32 *)fifo = f[i];
-        }
-    }
-#endif // clang-format on
+		stw     zero,  0(dest)
+		stw     zero,  0(dest)
+		stw     zero,  0(dest)
+		stw     color, 0(dest)
+		psq_st  a0_a1, 0(dest), 0, 0
+		psq_st  a2_k0, 0(dest), 0, 0
+		psq_st  k1_k2, 0(dest), 0, 0
+		psq_st  px_py, 0(dest), 0, 0
+		psq_st  pz_dx, 0(dest), 0, 0
+		psq_st  dy_dz, 0(dest), 0, 0
+	}
+#endif  // clang-format on
 }
 
-/**
- * @note Address: 0x800ED6C4
- * @note Size: 0x7C
- * @note Match: 100% (fuzzy)
- *
- * Was `fn_800ED6C4`. Direct port of pikmin2's real GXLoadLightObjImm.
- */
-void GXLoadLightObjImm(GXLightObj *obj, GXLightID light) {
+void GXLoadLightObjImm(const GXLightObj* lt_obj, GXLightID light) {
     u32 addr;
     u32 idx;
-    GXLightObjPriv *pObj = (GXLightObjPriv *)obj;
+    __GXLightObjInt_struct* obj;
 
+    ASSERTMSGLINE(568, lt_obj != NULL, "Light Object Pointer is null");
+    obj = (__GXLightObjInt_struct*)lt_obj;
+    CHECK_GXBEGIN(569, "GXLoadLightObjImm");
+
+#if DEBUG
+    idx = ConvLightID2Num(light);
+#else
     idx = 31 - __cntlzw(light);
+#endif
+
+    ASSERTMSGLINE(575, idx < 8, "GXLoadLightObjImm: Invalid Light Id");
     idx &= 7;
 
-    addr = 0x600 + idx * 0x10;
+    addr = idx * 0x10 + 0x600;
+    GX_WRITE_U8(0x10);
+    GX_WRITE_U32(addr | 0xF0000);
 
-    GX_XF_LOAD_REG_HDR(addr | (0x10 - 1) << 16);
+#if DEBUG
+    WRITE_SOME_LIGHT_REG1(0, addr);
+    WRITE_SOME_LIGHT_REG1(0, addr + 1);
+    WRITE_SOME_LIGHT_REG1(0, addr + 2);
+    WRITE_SOME_LIGHT_REG1(obj->Color, addr + 3);
+    WRITE_SOME_LIGHT_REG2(obj->a[0], addr + 4);
+    WRITE_SOME_LIGHT_REG2(obj->a[1], addr + 5);
+    WRITE_SOME_LIGHT_REG2(obj->a[2], addr + 6);
+    WRITE_SOME_LIGHT_REG2(obj->k[0], addr + 7);
+    WRITE_SOME_LIGHT_REG2(obj->k[1], addr + 8);
+    WRITE_SOME_LIGHT_REG2(obj->k[2], addr + 9);
+    WRITE_SOME_LIGHT_REG2(obj->lpos[0], addr + 10);
+    WRITE_SOME_LIGHT_REG2(obj->lpos[1], addr + 11);
+    WRITE_SOME_LIGHT_REG2(obj->lpos[2], addr + 12);
+    WRITE_SOME_LIGHT_REG2(obj->ldir[0], addr + 13);
+    WRITE_SOME_LIGHT_REG2(obj->ldir[1], addr + 14);
+    WRITE_SOME_LIGHT_REG2(obj->ldir[2], addr + 15);
+#else
+    PushLight(lt_obj, (void*)GXFIFO_ADDR);
+#endif
 
-    PushLight(pObj, (void *)GXFIFO_ADDR);
+    __GXData->bpSentNot = 1;
+}
+
+void GXLoadLightObjIndx(u32 lt_obj_indx, GXLightID light) {
+    u32 reg;
+    u32 addr;
+    u32 idx;
+
+    CHECK_GXBEGIN(624, "GXLoadLightObjIndx");
+
+#if DEBUG
+    idx = ConvLightID2Num(light);
+#else
+    idx = 31 - __cntlzw(light);
+#endif
+
+    ASSERTMSGLINE(627, idx < 8, "GXLoadLightObjIndx: Invalid Light Id");
+    idx &= 7;
+
+    addr = idx * 0x10 + 0x600;
+    reg = 0;
+    SET_REG_FIELD(632, reg, 12, 0, addr);
+    SET_REG_FIELD(634, reg, 4, 12, 0xF);
+    SET_REG_FIELD(634, reg, 16, 16, lt_obj_indx);
+    GX_WRITE_U8(0x38);
+    GX_WRITE_U32(reg);
+#if DEBUG
+    __GXShadowIndexState(7, reg);
+#endif
     __GXData->bpSentNot = 1;
 }
 
 #define GXCOLOR_AS_U32(color) (*((u32*)&(color)))
 
-/**
- * @note Address: 0x800ED740
- * @note Size: 0xF0
- * @note Match: 100% (fuzzy)
- *
- * Direct port of pikmin2's real GXLight.c GXSetChanAmbColor. Prepended
- * here since contiguous with GXSetChanMatColor below.
- */
 void GXSetChanAmbColor(GXChannelID channel, GXColor color) {
     u32 reg;
     u32 rgb;
@@ -400,14 +468,6 @@ void GXSetChanAmbColor(GXChannelID channel, GXColor color) {
     __GXData->ambColor[colorID] = reg;
 }
 
-/**
- * @note Address: 0x800ED830
- * @note Size: 0xF0
- * @note Match: 100% (fuzzy)
- *
- * Direct port of pikmin2's real GXLight.c GXSetChanMatColor. Contiguous
- * with GXSetChanAmbColor above.
- */
 void GXSetChanMatColor(GXChannelID channel, GXColor color) {
     u32 reg = 0;
     u32 rgb;
@@ -451,46 +511,25 @@ void GXSetChanMatColor(GXChannelID channel, GXColor color) {
     __GXData->matColor[colorID] = reg;
 }
 
-/**
- * @note Address: 0x800ED920
- * @note Size: 0x3C
- * @note Match: 100% (fuzzy)
- *
- * Real logic 100% verbatim, matching pikmin2's GXLight.c exactly (every
- * instruction/opcode matches, confirmed via full disasm diff). Remaining
- * gap: __GXData lands in a different register (r6 here, r7 in retail) -
- * confirmed via the permuter that this is not a source-level-fixable gap
- * (its own scorer already rates this exact C as optimal, "base score = 0",
- * meaning no textual variant it can find scores any better - the diff
- * standard-error is a pure register-allocation choice, invisible to
- * source changes). Same __GXData-load-scheduling -O4 class as
- * GXTransform.c's GXSetClipMode elsewhere in this project. Landed as one
- * of GXInit.c/__GXInitGX's ~65 real-named-but-unimplemented dependencies.
- */
-void GXSetNumChans(u8 count) {
-    GX_SET_REG(__GXData->genMode, count, 25, 27);
-    GX_XF_LOAD_REG(0x1009, count);
+void GXSetNumChans(u8 nChans) {
+    CHECK_GXBEGIN(857, "GXSetNumChans");
+    ASSERTMSGLINE(858, nChans <= 2, "GXSetNumChans: nChans > 2");
+
+    SET_REG_FIELD(860, __GXData->genMode, 3, 4, nChans);
+    GX_WRITE_XF_REG(9, nChans);
     __GXData->dirtyState |= 4;
 }
 
-/**
- * @note Address: 0x800ED95C
- * @note Size: 0xB8
- * @note Match: 100% (fuzzy)
- *
- * Direct port of pikmin2's real GXLight.c GXSetChanCtrl. Contiguous with
- * GXSetNumChans above.
- */
 void GXSetChanCtrl(GXChannelID channel, GXBool doEnable, GXColorSrc ambSrc, GXColorSrc matSrc, u32 mask, GXDiffuseFn diffFunc, GXAttnFn attnFunc) {
     u32 colorID = (u32) channel & 0x3;
     u32 reg = 0;
 
-    GX_SET_REG(reg, doEnable, 30, 30);
-    GX_SET_REG(reg, matSrc, 31, 31);
-    GX_SET_REG(reg, ambSrc, 25, 25);
-    GX_SET_REG(reg, (attnFunc == 0) ? 0 : diffFunc, 23, 24); /* GX_AF_SPEC */
-    GX_SET_REG(reg, (attnFunc != 2), 22, 22); /* GX_AF_NONE */
-    GX_SET_REG(reg, (attnFunc != 0), 21, 21); /* GX_AF_SPEC */
+    SET_REG_FIELD(0, reg, 1, 1, doEnable);
+    SET_REG_FIELD(0, reg, 1, 0, matSrc);
+    SET_REG_FIELD(0, reg, 1, 6, ambSrc);
+    SET_REG_FIELD(0, reg, 2, 7, (attnFunc == 0) ? 0 : diffFunc); /* GX_AF_SPEC */
+    SET_REG_FIELD(0, reg, 1, 9, (attnFunc != 2)); /* GX_AF_NONE */
+    SET_REG_FIELD(0, reg, 1, 10, (attnFunc != 0)); /* GX_AF_SPEC */
 
     reg = (reg & ~(0xf << 2)) | ((mask & 0xf) << 2);
 

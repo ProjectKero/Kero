@@ -1,196 +1,109 @@
-#include <dolphin/types.h>
+#include <stddef.h>
 #include <dolphin/gx.h>
-#include <dolphin/gx/GXFifo.h>
-#include <dolphin/gx/GXGeometry.h>
-#include <dolphin/gx/GXTexture.h>
-#include <dolphin/gx.h>
-#include <dolphin/gx.h>
-#include <dolphin/gx/GXIntrinsics.h>
-#include <dolphin/gx/GXBump.h>
+#include <dolphin/os.h>
 
-/* MERGED 2026-09-04 from the former GXGeometry_2.c (real address 0x800EC30C,
- * size 0x80) once it became address-contiguous with this file's own GXBegin
- * claim (0x800EC38C immediately follows it) - pure file-fusion, re-verified
- * raw_bytes_match-identical after the merge. __GXUpdateBPMask (pikmin2) is a
- * real no-op in this retail build, confirmed via disasm: its call slot here
- * is a literal blr-only stub. Real identity confirmed 2026-09-12 (pikmin2's
- * own GXBump.c defines it, real address/size match) - was landed earlier
- * under dtk's own auto-assigned placeholder name (Nop_800EED08.c) before
- * that confirmation; now fused into dolphin/gx/GXBump.c under its real
- * name. */
+#include "__gx.h"
+
 void __GXSetDirtyState(void) {
-    u32 dirtyFlags = __GXData->dirtyState;
+    u32 dState = __GXData->dirtyState;
 
-    if (dirtyFlags & 1) {
+    if (dState & 1) {
         __GXSetSUTexRegs();
     }
-    if (dirtyFlags & 2) {
+    if (dState & 2) {
         __GXUpdateBPMask();
     }
-    if (dirtyFlags & 4) {
+    if (dState & 4) {
         __GXSetGenMode();
     }
-    if (dirtyFlags & 8) {
+    if (dState & 8) {
         __GXSetVCD();
     }
-    if (dirtyFlags & 0x10) {
+    if (dState & 0x10) {
         __GXSetVAT();
     }
-    if (dirtyFlags & 0x18) {
+    if (dState & 0x18) {
         __GXCalculateVLim();
     }
 
     __GXData->dirtyState = 0;
 }
 
-/**
- * @note Address: 0x800EC38C
- * @note Size: 0xD0
- * @note Match: 100% (fuzzy)
- *
- * Direct port of pikmin2's real GXGeometry.c GXBegin, true 100%. Prepended
- * here since contiguous with __GXSendFlushPrim below. Previously a
- * game-specific hedge "MaybeReserveDrawSpace" until confirmed via disasm.
- */
-void __GXSendFlushPrim(void);
+void GXBegin(GXPrimitive type, GXVtxFmt vtxfmt, u16 nverts) {
+    ASSERTMSGLINE(359, vtxfmt < GX_MAX_VTXFMT,   "GXBegin: Format Index is out of range");
+    ASSERTMSGLINE(360, !__GXinBegin, "GXBegin: called inside another GXBegin/GXEnd");
 
-/* Real body duplicated here as a file-local static (distinct from the real,
- * externally-callable __GXSetDirtyState defined above) since retail's
- * GXBegin inlines this whole body at its call site (-inline auto, same-TU
- * only) rather than making a real function call - matches pikmin2's own
- * real source structure, where __GXSetDirtyState is defined in GXGeometry.c
- * itself and GXBegin's own inlined copy is a separate compiled instance.
- * Renamed from the real function's own name (which it shadowed before this
- * file's merge with GXGeometry_2.c) to avoid a same-TU redefinition - a
- * static function's source-level name never appears in relocations or
- * affects compiled bytes, so this rename is a pure no-op for the object's
- * actual content. */
-static void __GXSetDirtyStateInlined(void) {
-    u32 dirtyFlags = __GXData->dirtyState;
-
-    if (dirtyFlags & 1) {
-        __GXSetSUTexRegs();
-    }
-    if (dirtyFlags & 2) {
-        __GXUpdateBPMask();
-    }
-    if (dirtyFlags & 4) {
-        __GXSetGenMode();
-    }
-    if (dirtyFlags & 8) {
-        __GXSetVCD();
-    }
-    if (dirtyFlags & 0x10) {
-        __GXSetVAT();
-    }
-    if (dirtyFlags & 0x18) {
-        __GXCalculateVLim();
+    if (__GXData->dirtyState != 0) {
+        __GXSetDirtyState();
     }
 
-    __GXData->dirtyState = 0;
-}
-
-void GXBegin(GXPrimitive type, GXVtxFmt fmt, u16 vertNum) {
-    if (__GXData->dirtyState) {
-        __GXSetDirtyStateInlined();
+#if DEBUG
+    if (!__GXData->inDispList) {
+        __GXVerifyState(vtxfmt);
     }
+    __GXinBegin = 1;
+#endif
 
-    if (GX_CHECK_FLUSH()) {
+    if (*(u32*)&__GXData->vNumNot == 0) {  // checks both vNum and bpSentNot
         __GXSendFlushPrim();
     }
-
-    GX_WRITE_U8(fmt | type);
-    GX_WRITE_U16(vertNum);
+    GX_WRITE_U8(vtxfmt | type);
+    GX_WRITE_U16(nverts);
 }
 
-/**
- * @note Address: 0x800EC45C
- * @note Size: 0x88
- * @note Match: 100% (fuzzy)
- *
- * Direct port of pikmin2's real GXGeometry.c __GXSendFlushPrim. Contiguous
- * with GXBegin above. Real logic 100% correct - remaining gap is a pure
- * register-allocation difference: retail reuses vNum's own register to
- * compute `sz` (overwriting it), forcing a fresh reload of vNum for the
- * GX_WRITE_U16 call below; our compile keeps vNum cached in its original
- * register and computes `sz` into a separate one, needing no reload. Tried
- * hoisting vNum into an explicit local first - no change - not chased
- * further.
- */
 void __GXSendFlushPrim(void) {
     u32 i;
-    u32 sz = __GXData->vNum * __GXData->vLim;
+    u32 numD = __GXData->vNum * __GXData->vLim;
 
     GX_WRITE_U8(0x98);
     GX_WRITE_U16(__GXData->vNum);
-
-    for (i = 0; i < sz; i += 4) {
+    for (i = 0; i < numD; i += 4) {
         GX_WRITE_U32(0);
     }
-
-    __GXData->bpSentNot = GX_TRUE;
+    __GXData->bpSentNot = 1;
 }
 
-/**
- * @note Address: 0x800EC4E4
- * @note Size: 0x40
- * @note Match: 100% (fuzzy)
- *
- * Direct port of pikmin2's real GXGeometry.c GXSetLineWidth. Prepended
- * here since contiguous with GXSetPointSize below.
- */
-void GXSetLineWidth(u8 width, GXTexOffset offsets) {
-    GX_SET_REG(__GXData->lpSize, width, 24, 31);
-    GX_SET_REG(__GXData->lpSize, offsets, 13, 15);
-
-    GX_BP_LOAD_REG(__GXData->lpSize);
-
+void GXSetLineWidth(u8 width, GXTexOffset texOffsets) {
+    CHECK_GXBEGIN(440, "GXSetLineWidth");
+    SET_REG_FIELD(441, __GXData->lpSize, 8, 0, width);
+    SET_REG_FIELD(442, __GXData->lpSize, 3, 16, texOffsets);
+    GX_WRITE_RAS_REG(__GXData->lpSize);
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Address: 0x800EC524
- * @note Size: 0x40
- * @note Match: 100% (fuzzy)
- *
- * Direct port of pikmin2's real GXGeometry.c GXSetPointSize. Contiguous
- * with GXSetLineWidth above.
- */
-void GXSetPointSize(u8 size, GXTexOffset offsets) {
-    GX_SET_REG(__GXData->lpSize, size, 16, 23);
-    GX_SET_REG(__GXData->lpSize, offsets, 10, 12);
+void GXGetLineWidth(u8* width, GXTexOffset* texOffsets) {
+    ASSERTMSGLINE(463, width != NULL && texOffsets != NULL, "GXGet*: invalid null pointer");
 
-    GX_BP_LOAD_REG(__GXData->lpSize);
+    *width      = GET_REG_FIELD(__GXData->lpSize, 8, 0);
+    *texOffsets = GET_REG_FIELD(__GXData->lpSize, 3, 16);
+}
 
+void GXSetPointSize(u8 pointSize, GXTexOffset texOffsets) {
+    CHECK_GXBEGIN(484, "GXSetPointSize");
+    SET_REG_FIELD(485, __GXData->lpSize, 8, 8, pointSize);
+    SET_REG_FIELD(486, __GXData->lpSize, 3, 19, texOffsets);
+    GX_WRITE_RAS_REG(__GXData->lpSize);
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Address: 0x800EC564
- * @note Size: 0x48
- * @note Match: 100% (fuzzy)
- *
- * Direct port of pikmin2's real GXGeometry.c GXEnableTexOffsets.
- * Contiguous with GXSetPointSize above.
- */
-void GXEnableTexOffsets(GXTexCoordID coord, GXBool line, GXBool point) {
-    GX_SET_REG(__GXData->suTs0[coord], line, 13, 13);
-    GX_SET_REG(__GXData->suTs0[coord], point, 12, 12);
+void GXGetPointSize(u8* pointSize, GXTexOffset* texOffsets) {
+    ASSERTMSGLINE(507, pointSize != NULL && texOffsets != NULL, "GXGet*: invalid null pointer");
 
-    GX_BP_LOAD_REG(__GXData->suTs0[coord]);
+    *pointSize  = (int)GET_REG_FIELD(__GXData->lpSize, 8, 8);
+    *texOffsets = GET_REG_FIELD(__GXData->lpSize, 3, 19);
+}
 
+void GXEnableTexOffsets(GXTexCoordID coord, u8 line_enable, u8 point_enable) {
+    CHECK_GXBEGIN(529, "GXEnableTexOffsets");
+
+    ASSERTMSGLINE(531, coord < GX_MAX_TEXCOORD, "GXEnableTexOffsets: Invalid coordinate Id");
+
+    SET_REG_FIELD(533, __GXData->suTs0[coord], 1, 18, line_enable);
+    SET_REG_FIELD(534, __GXData->suTs0[coord], 1, 19, point_enable);
+    GX_WRITE_RAS_REG(__GXData->suTs0[coord]);
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Address: 0x800EC5AC
- * @note Size: 0x44
- * @note Match: 100% (fuzzy)
- *
- * Direct port of pikmin2's real GXGeometry.c GXSetCullMode (front/back
- * swapped, matching pikmin2's own real body exactly). Prepended here since
- * contiguous with this file's existing __GXSetGenMode claim.
- */
 void GXSetCullMode(GXCullMode mode) {
     switch (mode) {
     case 1: /* GX_CULL_FRONT */
@@ -201,25 +114,38 @@ void GXSetCullMode(GXCullMode mode) {
         break;
     }
 
-    GX_SET_REG(__GXData->genMode, mode, 16, 17);
+    SET_REG_FIELD(0, __GXData->genMode, 2, 14, mode);
     __GXData->dirtyState |= 4;
 }
 
-/**
- * @note Address: 0x800EC5F0
- * @note Size: 0x34
- * @note Match: 100% (fuzzy)
- *
- * Direct port of pikmin2's real GXGeometry.c GXSetCoPlanar. Contiguous
- * with GXSetCullMode above.
- */
+void GXGetCullMode(GXCullMode* mode) {
+#if DEBUG
+    GXCullMode hwMode = GET_REG_FIELD(__GXData->genMode, 2, 14);
+
+    switch (hwMode) {
+    case GX_CULL_FRONT: *mode = GX_CULL_BACK;  break;
+    case GX_CULL_BACK:  *mode = GX_CULL_FRONT; break;
+    default:            *mode = hwMode;        break;
+    }
+#else
+    // fake match?
+    GXCullMode hwMode = __GXData->genMode;
+    *mode = ((hwMode >> 0xD) & 0x2) | (((((int)hwMode >> 0xE) & 0x2) >> 0x1));
+#endif
+}
+
 void GXSetCoPlanar(GXBool enable) {
-    GX_SET_REG(__GXData->genMode, enable, 12, 12);
-    GX_BP_LOAD_REG(0xFE080000);
-    GX_BP_LOAD_REG(__GXData->genMode);
+    u32 reg;
+
+    CHECK_GXBEGIN(613, "GXSetCoPlanar");
+
+    SET_REG_FIELD(615, __GXData->genMode, 1, 19, enable);
+    reg = 0xFE080000;
+    GX_WRITE_RAS_REG(reg);
+    GX_WRITE_RAS_REG(__GXData->genMode);
 }
 
 void __GXSetGenMode(void) {
-    GX_BP_LOAD_REG(__GXData->genMode);
-    __GXData->bpSentNot = GX_FALSE;
+    GX_WRITE_RAS_REG(__GXData->genMode);
+    __GXData->bpSentNot = 0;
 }
