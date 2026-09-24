@@ -17,17 +17,17 @@ static VIRetraceCallback PostCB;
 u32 encoderType; /* getEncoderType() always returns 1 in tww and is inlined away in VIInit here */
 s16 displayOffsetH;
 s16 displayOffsetV;
-u32 changeMode;
+vu32 changeMode; /* volatile per pikmin2's real vi.c (static vu32); the volatile forces the RMW reloads the retail emits in VIFlush */
 /* no explicit variable here: the 4 bytes previously placeholdered as
  * lbl_8029C39C are natural 8-byte alignment padding before `changed` (a
  * u64) - confirmed via pikmin2's real vi.c, which declares changeMode then
  * changed with nothing in between */
 
 /* shdwChangeMode/shdwChanged real names verbatim (tww/ac-decomp vi.c);
- * non-static so VIFlush below can reference them */
-u32 shdwChangeMode;
-u64 shdwChanged;
-u64 changed; /* real SDK name, verbatim (tww vi.c); non-static so VIFlush below can reference it */
+ * non-static so VIFlush below can reference them. volatile per pikmin2. */
+vu32 shdwChangeMode;
+vu64 shdwChanged;
+vu64 changed; /* volatile per pikmin2's real vi.c (static vu64); real SDK name verbatim (tww vi.c) */
 
 /* real SDK struct, verbatim (tww vi.c) - full field list confirmed via
  * getTiming()'s real per-entry stride (0x26/38 bytes, matches exactly) and
@@ -560,15 +560,15 @@ static VIPositionCallback PositionCallback;
 /**
  * @note Address: 0x800DB8D0
  * @note Size: 0x274
- * @note Match: 93.66% (fuzzy)
+ * @note Match: 99.01% (fuzzy)
  *
  * Real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/vi/vi.c -
  * the 2003 SDK shape uses a single u16 viReg + direct __VIRegs[VI_DISP_INT_N]
  * access, `u32 inter = 0` at declaration, s16 x, y scoped in the
- * PositionCallback block). Residual: 8-byte frame bloat (0x300 vs retail
- * 0x2f8, the inlined cntlzd's hi/lo locals spill where retail keeps them
- * register-resident) plus one extra lwz in the inlined flush loop - a
- * register-allocation tie, not a source-shape gap. */
+ * PositionCallback block). The volatile on changed/shdwChanged (pikmin2:
+ * static vu64) closes the frame-size gap (now 0x274, matches retail) and the
+ * 64-bit flush RMW; the residual 14 bytes is a register-allocation tie in the
+ * inlined cntlzd/flush, not a source-shape gap. */
 static void __VIRetraceHandler(__OSInterrupt unused, OSContext* context)
 {
     OSContext exceptionContext;
@@ -676,18 +676,17 @@ VIRetraceCallback VISetPostRetraceCallback(VIRetraceCallback callback)
 /**
  * @note Address: 0x800DC600
  * @note Size: 0x1a0
- * @note Match: 87.53% (fuzzy)
+ * @note Match: 100% (fuzzy) - IDENTICAL
  *
  * Real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/vi/vi.c) -
  * confirmed live caller: VIConfigure below. Writes the shadow `regs[]`
  * (HorVer.regs, not the live __VIRegs MMIO) - confirmed via disasm
  * (HorVer-relative offset 0x6c, matching regs[VI_CLOCK_SEL]'s byte offset).
  *
- * Residual: our compile is 0x180, 32 bytes under retail 0x1a0. The gap is
- * the `changed |=` tail - retail does a full 64-bit read-modify-write (load
- * lo+hi, or, store lo+hi) per register while this compile touches only the
- * hi word, plus a register-role rotation. The Kero form differs from
- * pikmin2's here, so this is not yet the real SDK body. */
+ * The volatile on `changed` (pikmin2: static vu64) was the missing piece:
+ * it forces the full 64-bit read-modify-write (load lo+hi, or, store lo+hi)
+ * per register that retail emits, which also closed the 32-byte size gap
+ * (0x180 -> 0x1a0). Now a full byte-identical match. */
 static void setVerticalRegs(u16 dispPosY, u16 dispSizeY, u8 equ, u16 acv, u16 prbOdd, u16 prbEven, u16 psbOdd, u16 psbEven, BOOL black) {
     u16 actualPrbOdd, actualPrbEven, actualPsbOdd, actualPsbEven, actualAcv, c, d;
 
@@ -1022,7 +1021,13 @@ void VIConfigure(const GXRenderModeObjKero *obj) {
 /**
  * @note Address: 0x800DD35C
  * @note Size: 0x130
- * @note Match: 75.37% (fuzzy)
+ * @note Match: 94.07% (fuzzy)
+ *
+ * The volatile on changed/shdwChanged/changeMode/shdwChangeMode (pikmin2:
+ * static vu64/vu32) closes most of the gap (was 75.37%): it forces the
+ * retail's 64-bit RMW plus the changeMode OR-then-zero sequence. Residual
+ * 18 bytes is the two `bl` self-calls (the shift + cntlzd emitted as
+ * out-of-line calls retail makes) plus register allocation.
  *
  * pikmin2's real source (projectPiki/pikmin2 src/Dolphin/vi/vi.c) writes this
  * as direct HorVer.field access with no local pointer - tried verbatim here
