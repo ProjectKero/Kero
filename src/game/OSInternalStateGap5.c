@@ -15,9 +15,13 @@
  * a physical file/address-range split, see kero_data_graduation_link_order_
  * constraint memory) since GXFifo.c doesn't otherwise own this address. */
 u8 DrawDoneQueue[0xC];  /* was lbl_8029C504 */
-static u8 gap5_0_8029C501_bss[0x3];
-u8 DrawDone[0x1];  /* was lbl_8029C500 */
-u8 lbl_8029C4FC[0x4];
-u8 lbl_8029C4F8[0x4];
+/* DrawDone is declared as one 4-byte object (only byte 0 is the real flag;
+ * bytes 1-3 are the unclaimed 0x8029C501-0x8029C503) - splitting that into
+ * a 1-byte DrawDone plus a separate 3-byte gap symbol makes MWCC 4-align the
+ * second symbol and pad the .sbss to 0x24 instead of retail's tightly-packed
+ * 0x20. */
+u8 DrawDone[0x4];  /* was lbl_8029C500 */
+u8 DrawDoneCB[0x4];  /* was lbl_8029C4FC */
+u8 TokenCB[0x4];  /* was lbl_8029C4F8 */
 u32 __GXCurrentBP;
 u32 __GXOverflowCount;

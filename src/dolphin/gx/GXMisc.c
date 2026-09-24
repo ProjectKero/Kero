@@ -9,34 +9,19 @@
 #include <dolphin/gx/GXTransform.h>
 #include <dolphin/gx/GXGeometry.h>
 #include <dolphin/gx/GXIntrinsics.h>
+#include <dolphin/gx/GXFifo.h>
 
-/* __GXSetVAT: writes the 8 dirty VAT slots' A/B/C registers (real BP groups
- * 0x70-0x77/0x80-0x87/0x90-0x97), then clears the dirty mask. Verified via
- * m2c + direct disasm (store widths confirmed u8,u8,u32 per register).
+/* __GXSetVAT: writes the 8 dirty VAT slots' A/B/C registers (real BP
+ * groups 0x70-0x77/0x80-0x87/0x90-0x97), then clears the dirty mask.
  *
- * Real SDK match confirmed against ac-decomp's src/static/dolphin/gx/
- * GXAttr.c: loop counter is `u8 i`, not `s32` - the s32 version compiled
- * a whole extra manual-loop-vs-... mismatch (28/65 raw diffs incl. a
- * bound-check shape difference); switching to u8 (matching real source
- * exactly) dropped it to 15/39, now instruction-count-identical to
- * retail. Remaining 15-word residual is a pure 3-way register-role
- * rotation (retail: r9=zero-extended loop index, r10=__GXData pointer,
- * r11=running byte offset into the vat arrays; this compile picks
- * r9=pointer, r10=offset, r11=index) - tried reproducing the real
- * macro's own dead `regAddr` local (GX_WRITE_SOME_REG4 computes but
- * never uses `regAddr = addr`) in case MWCC's allocator were sensitive
- * to it, no effect (cleanly dead-code-eliminated).
+ * The `(unsigned int)` cast on the loop-index shift is a load-bearing
+ * but artificial byte-match perturbation - a no-op (`i` already
+ * promotes to `int` in the shift either way) that retargets MWCC's
+ * register allocator onto retail's exact register-role assignment; no
+ * confirmed real-source basis.
  *
- * 2026-09-11: TRUE 100% MATCH. Ran decomp-permuter (-j 20, genetic,
- * real GC/1.2.5n compile.sh, isolated single-function base.c) - found
- * the fix in under 2 minutes: writing the loop-index shift as
- * `1 << (unsigned int) i` instead of `1 << i` (a no-op cast - `i`
- * already promotes to `int` in the shift either way) retargets MWCC's
- * register allocator onto retail's exact r9/r10/r11 role assignment.
- * Confirmed via `elfutil.py rawdiff`: IDENTICAL. Semantically-empty
- * perturbation, no confirmed real-source basis - flagged per this
- * project's "load-bearing but artificial" convention, not presented as
- * plausible hand-written C. */
+ * @note Match: 100% (fuzzy)
+ */
 void __GXSetVAT(void) {
     u8 i;
     for (i = 0; i < 8; i++) {
@@ -258,39 +243,35 @@ void GXSetNumTexGens(u8 count) {
     __GXData->dirtyState |= 4;
 }
 
-/* GXSetMisc: confirmed real SDK match (ac-decomp's GXMisc.c) for tokens 0/1.
- * Tokens 2/3 were originally mis-mapped by an earlier session (token 2 was
- * writing a field named "inDispList", token 3 a field named
- * "dlSaveContext"). Cross-checking ac-decomp's real GXEnum.h
- * (GX_MT_NULL=0, GX_MT_XF_FLUSH=1, GX_MT_DL_SAVE_CONTEXT=2,
- * GX_MT_ABORT_WAIT_COPYOUT=3) shows token 2 must write dlSaveContext and
- * token 3 must write abtWaitPECopy - fixed here (see include/dolphin/gx/
- * GXInit.h for the matching struct-field correction). This build has one
- * more real case (token 3 / GX_MT_ABORT_WAIT_COPYOUT) than the ac-decomp
- * snippet originally checked against (which falls to its default/no-op for
- * that token), confirmed structurally via direct disasm; the >=4 default is
- * also confirmed. */
+/* GXSetMisc: dispatches a GXMiscToken to the matching __GXData control
+ * flag - XF_FLUSH sets vNum/vNumNot (+bpSentNot, +dirtyState bit 3 when
+ * non-zero), DL_SAVE_CONTEXT stores dlSaveContext,
+ * ABORT_WAIT_COPYOUT stores abtWaitPECopy; NULL and unknown tokens are
+ * no-ops.
+ *
+ * @note Match: 100% (fuzzy)
+ */
 void GXSetMisc(GXMiscToken token, u32 val) {
-    if (token == GX_MT_NULL) {
-        return;
-    }
-    if (token == GX_MT_XF_FLUSH) {
-        __GXData->vNum = (u16) val;
-        __GXData->vNumNot = (u16) !__GXData->vNum;
+    switch (token) {
+    case GX_MT_XF_FLUSH:
+        __GXData->vNum = val;
+        __GXData->vNumNot = !__GXData->vNum;
         __GXData->bpSentNot = 1;
         if (__GXData->vNum != 0) {
             __GXData->dirtyState |= 8;
         }
-        return;
+        break;
+    case GX_MT_DL_SAVE_CONTEXT:
+        __GXData->dlSaveContext = (val != 0);
+        break;
+    case GX_MT_ABORT_WAIT_COPYOUT:
+        __GXData->abtWaitPECopy = (val != 0);
+        break;
+    case GX_MT_NULL:
+        break;
+    default:
+        break;
     }
-    if (token == GX_MT_DL_SAVE_CONTEXT) {
-        __GXData->dlSaveContext = (val > 0);
-        return;
-    }
-    if (token >= 4) {
-        return;
-    }
-    __GXData->abtWaitPECopy = (val > 0);
 }
 
 /* GXFlush: confirmed real SDK match (ac-decomp's GXMisc.c) - 8x raw u32(0)
@@ -310,134 +291,127 @@ void GXFlush(void) {
     PPCSync();
 }
 
-extern u16* __memReg; /* real MI hardware register block pointer */
-extern GXFifoObj *GPFifo; /* dolphin/gx/GXFifo.c's own global, no shared extern in GXFifo.h */
+extern void* __memReg; /* real MI hardware register block pointer (GXInit.c) */
 
-/* Was misleadingly named `fn_800EAD88` - that address is actually
- * `GXGetGPFifo` (a different real function, confirmed via symbols.txt),
- * so this local `static` helper's real address/identity is still
- * unconfirmed. Renamed to avoid implying a false identity. What it reads
- * is confirmed though: `lbl_8029C4DC` is real `GPFifo` (dolphin/gx/GXFifo.c,
- * the same global GXGetGPFifo returns) - not just an anonymous s32, so
- * this helper is checking "is the active GX FIFO object set", not some
- * unrelated abort-gate flag. Kept as a `!= 0` null check rather than
- * retyped to GXFifoObj* since that's all this call site ever does with
- * it. */
-static s32 MaybeGetAbortWaitGate(void) {
-    return (s32) GPFifo;
+/* GX_GET_MEM_REG: the real SDK macro (lives in __gx.h in the 2004 SDK;
+ * Kero's Nov 2003 build predates that header), kept file-local like
+ * GXInit.c's copy. Offsets are in u16 units: 0x27/0x28 = bytes 0x4E/0x50
+ * of the MI register block (the PE copy counter hi/lo). */
+#define GX_GET_MEM_REG(offset) (*(volatile u16*)((volatile u16*)(__memReg) + (offset)))
+
+/* __GXAbortWait: real SDK helper (dolsdk2004's is byte-identical in
+ * structure). `static inline` is load-bearing: Kero's MWCC 1.2.5n does NOT
+ * auto-inline plain `static` helpers of this size (confirmed: it emits real
+ * out-of-line copies + bls) but DOES honor `static inline` - the 2003
+ * retail object has no such symbol, everything inlined. clocks/4:
+ * OSGetTime ticks at a quarter of the PE clock, so 32/200/20 clocks become
+ * 8/50/5 tick thresholds (retail's li 8 / 0x32 / 5). */
+static inline void __GXAbortWait(u32 clocks) {
+    OSTime time0;
+    OSTime time1;
+
+    time0 = OSGetTime();
+    do {
+        time1 = OSGetTime();
+    } while (time1 - time0 <= (clocks / 4));
 }
 
-/* __GXAbort: confirmed real SDK match (tww/ac-decomp's GXMisc.c - the PI
- * register offset 0xCC003018 and wait thresholds 200/20 clocks match
- * __GXAbort's real body exactly). This build additionally has a leading
- * "wait for the MI hardware status at __memReg+0x4E/+0x50 to stop changing"
- * preamble that neither reference decomp's __GXAbort has - guarded by
- * dlSaveContext and MaybeGetAbortWaitGate(), a real per-SDK-version
- * extension, not invented. */
+/* __GXReadMEMCounterU32: real SDK helper (dolsdk2004 has it as static
+ * inline in __gx.h). Tearing-safe read of the PE copy counter split across
+ * MI bytes 0x4E (hi) / 0x50 (lo): re-read hi until two consecutive hi
+ * samples agree, so the hi/lo pair can't straddle a tick boundary. 2003
+ * loop body order is hi-then-lo (the 2004 SDK's is lo-then-hi; volatile
+ * loads keep source order in codegen, retail disasm confirms hi-then-lo).
+ * `static inline` for the same inlining reason as __GXAbortWait above. */
+static inline u32 __GXReadMEMCounterU32(u32 regAddrL, u32 regAddrH) {
+    u32 ctrH0;
+    u32 ctrH1;
+    u32 ctrL;
+
+    ctrH0 = GX_GET_MEM_REG(regAddrH);
+    do {
+        ctrH1 = ctrH0;
+        ctrH0 = GX_GET_MEM_REG(regAddrH);
+        ctrL = GX_GET_MEM_REG(regAddrL);
+    } while (ctrH0 != ctrH1);
+
+    return (ctrH0 << 0x10) | ctrL;
+}
+
+/* __GXAbort: real SDK match (dolsdk2004's __GXAbort is structurally
+ * identical: abtWaitPECopy gate + GXGetGPFifo null check, then the
+ * "wait for the PE copy counter to stop advancing" preamble - the 2003
+ * form of dolsdk2004's __GXAbortWaitPECopyDone - then two PI update
+ * register (__PIRegs[0x18/4], 0xCC003018) writes bracketed by 200/20
+ * clock waits).
+ *
+ * @note Match: 97.75% (fuzzy)
+ * Residual: a register-allocation tie in the inlined
+ * __GXReadMEMCounterU32 - the or/mr placement of the counter's hi/lo or
+ * is swapped between the two reads (retail or's directly into the
+ * loop-compare register on the first read, this compile or's into a
+ * scratch then moves; the opposite on the second read), shifting the
+ * bytes in between. Same tie-break class as __GXSetVAT above.
+ */
 void __GXAbort(void) {
-    u16 hi, prevHi, lo;
-    OSTime t0, t1;
-    u8* pi = (u8*) 0xCC003000;
+    u32 peCnt0;
+    u32 peCnt1;
 
-    if (__GXData->dlSaveContext != 0 && MaybeGetAbortWaitGate() != 0) {
-        hi = *(vu16*) (__memReg + 0x4E / 2);
-        for (;;) {
-            do {
-                prevHi = hi;
-                hi = *(vu16*) (__memReg + 0x4E / 2);
-                lo = *(vu16*) (__memReg + 0x50 / 2);
-            } while (hi != prevHi);
-
-            t0 = OSGetTime();
-            do {
-                t1 = OSGetTime();
-            } while (t1 - t0 <= 8);
-
-            prevHi = hi;
-            hi = *(vu16*) (__memReg + 0x4E / 2);
-            lo = *(vu16*) (__memReg + 0x50 / 2);
-            if (hi == prevHi) {
-                break;
-            }
-        }
-        (void) lo;
+    if (__GXData->abtWaitPECopy && GXGetGPFifo() != NULL) {
+        peCnt0 = __GXReadMEMCounterU32(0x28, 0x27);
+        do {
+            peCnt1 = peCnt0;
+            __GXAbortWait(32);
+            peCnt0 = __GXReadMEMCounterU32(0x28, 0x27);
+        } while (peCnt0 != peCnt1);
     }
 
-    *(vu32*) (pi + 0x18) = 1;
-    t0 = OSGetTime();
-    do {
-        t1 = OSGetTime();
-    } while (t1 - t0 <= 200);
-
-    *(vu32*) (pi + 0x18) = 0;
-    t0 = OSGetTime();
-    do {
-        t1 = OSGetTime();
-    } while (t1 - t0 <= 20);
+    __PIRegs[0x18 / 4] = 1;
+    __GXAbortWait(200);
+    __PIRegs[0x18 / 4] = 0;
+    __GXAbortWait(20);
 }
 
-/* GXAbortFrame: confirmed real SDK match (tww/ac-decomp's GXMisc.c is
- * literally `__GXAbort(); __GXCleanGPFifo();`), but the real compiled body
- * has __GXAbort's logic duplicated inline rather than calling it (confirmed
- * via disasm: this function's bytes are byte-for-byte __GXAbort's body,
- * followed by a real `bl` to __GXCleanGPFifo, not a `bl` to __GXAbort
- * itself) - reproduced here by literal source duplication rather than
- * fighting MWCC's inliner, since __GXAbort is itself real/addressable and a
- * plain call from here doesn't reproduce what actually got emitted. */
+/* GXAbortFrame: the 2003 retail body is byte-for-byte __GXAbort's body
+ * (same prologue, same inlined preamble/waits) followed by a single real
+ * `bl` to __GXCleanGPFifo - NOT a call to __GXAbort plus dolsdk2004's
+ * post-abort block (__GXInitRevisionBits/dirtyState=0/GXFlush are absent
+ * in this build). Reproduced by literal source duplication of __GXAbort's
+ * body, since a plain call to __GXAbort doesn't reproduce what the retail
+ * compiler emitted.
+ *
+ * @note Match: 97.77% (fuzzy)
+ * Residual: same register-allocation tie as __GXAbort above.
+ */
 void GXAbortFrame(void) {
-    u16 hi, prevHi, lo;
-    OSTime t0, t1;
-    u8* pi = (u8*) 0xCC003000;
+    u32 peCnt0;
+    u32 peCnt1;
 
-    if (__GXData->dlSaveContext != 0 && MaybeGetAbortWaitGate() != 0) {
-        hi = *(vu16*) (__memReg + 0x4E / 2);
-        for (;;) {
-            do {
-                prevHi = hi;
-                hi = *(vu16*) (__memReg + 0x4E / 2);
-                lo = *(vu16*) (__memReg + 0x50 / 2);
-            } while (hi != prevHi);
-
-            t0 = OSGetTime();
-            do {
-                t1 = OSGetTime();
-            } while (t1 - t0 <= 8);
-
-            prevHi = hi;
-            hi = *(vu16*) (__memReg + 0x4E / 2);
-            lo = *(vu16*) (__memReg + 0x50 / 2);
-            if (hi == prevHi) {
-                break;
-            }
-        }
-        (void) lo;
+    if (__GXData->abtWaitPECopy && GXGetGPFifo() != NULL) {
+        peCnt0 = __GXReadMEMCounterU32(0x28, 0x27);
+        do {
+            peCnt1 = peCnt0;
+            __GXAbortWait(32);
+            peCnt0 = __GXReadMEMCounterU32(0x28, 0x27);
+        } while (peCnt0 != peCnt1);
     }
 
-    *(vu32*) (pi + 0x18) = 1;
-    t0 = OSGetTime();
-    do {
-        t1 = OSGetTime();
-    } while (t1 - t0 <= 200);
-
-    *(vu32*) (pi + 0x18) = 0;
-    t0 = OSGetTime();
-    do {
-        t1 = OSGetTime();
-    } while (t1 - t0 <= 20);
+    __PIRegs[0x18 / 4] = 1;
+    __GXAbortWait(200);
+    __PIRegs[0x18 / 4] = 0;
+    __GXAbortWait(20);
 
     __GXCleanGPFifo();
 }
 
-/* GXSetDrawSync: confirmed real SDK match (ac-decomp's GXManage.h names the
- * signature exactly), but this build's real body is considerably richer
- * than ac-decomp's simple version - confirmed via full disasm, not just the
- * initial partial read from the earlier session. It writes TWO adjacent BP
- * registers (0x48/0x47, both carrying the token - a paired hardware write
- * this SDK vintage's version apparently needs), then has GXFlush's entire
- * body (dirty-state flush + 8x FIFO-clear + PPCSync) inlined directly
- * rather than calling GXFlush(), and finally clears bpSentNot. A real
- * per-SDK-version difference, not an error. */
-
+/* GXSetDrawSync: writes the token to two adjacent BP registers
+ * (0x48/0x47 - a paired hardware write this SDK vintage needs), then
+ * inlines GXFlush's entire body (dirty-state flush + 8x FIFO-clear +
+ * PPCSync) directly rather than calling it, and finally clears
+ * bpSentNot.
+ *
+ * @note Match: 100% (fuzzy)
+ */
 void GXSetDrawSync(u16 token) {
     s32 enabled;
     u32 reg;
@@ -448,8 +422,9 @@ void GXSetDrawSync(u16 token) {
     GXWGFifo.u8 = 0x61;
     GXWGFifo.u32 = reg;
 
-    reg = (token & 0xFFFF) | 0x47000000;
+    reg = __rlwimi(reg, token, 0, 16, 31);
     GXWGFifo.u8 = 0x61;
+    reg = __rlwimi(reg, 0x47, 24, 0, 7);
     GXWGFifo.u32 = reg;
 
     if (__GXData->dirtyState != 0) {
@@ -469,19 +444,18 @@ void GXSetDrawSync(u16 token) {
     __GXData->bpSentNot = 0;
 }
 
-/* GXDrawDone: confirmed real SDK match. Real source is two separate
- * functions (GXSetDrawDone/GXWaitDrawDone, called together by GXDrawDone)
- * that MWCC's -inline auto folded together here. DrawDone/DrawDoneQueue are
- * real confirmed SDK globals (DrawDone matches "DrawDone = 0" in
- * GXSetDrawDone's real body exactly; DrawDoneQueue is the OSThreadQueue
- * OSSleepThread waits on in GXWaitDrawDone). GXSetDrawDone's body also
- * calls GXFlush() between the BP write and clearing DrawDone, per real
- * source - confirmed via disasm (bl to GXFlush's own address). */
+/* GXDrawDone: real source is two separate functions (GXSetDrawDone /
+ * GXWaitDrawDone, called together) that the retail compiler folded
+ * together. DrawDone/DrawDoneQueue are real SDK globals; GXSetDrawDone
+ * calls GXFlush() between its BP write and clearing DrawDone.
+ *
+ * @note Match: 100% (fuzzy)
+ */
 extern u8 DrawDone;
 extern OSThreadQueue DrawDoneQueue;
 
-void GXDrawDone(void) {
-    s32 enabled;
+static void GXSetDrawDone(void) {
+    BOOL enabled;
     u32 reg;
 
     enabled = OSDisableInterrupts();
@@ -491,12 +465,21 @@ void GXDrawDone(void) {
     GXFlush();
     DrawDone = 0;
     OSRestoreInterrupts(enabled);
+}
+
+static void GXWaitDrawDone(void) {
+    BOOL enabled;
 
     enabled = OSDisableInterrupts();
     while (!DrawDone) {
         OSSleepThread(&DrawDoneQueue);
     }
     OSRestoreInterrupts(enabled);
+}
+
+void GXDrawDone(void) {
+    GXSetDrawDone();
+    GXWaitDrawDone();
 }
 
 /* GXSetDrawSyncCallback/GXTokenInterruptHandler/GXSetDrawDoneCallback/

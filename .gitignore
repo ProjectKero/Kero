@@ -1,6 +1,7 @@
 # IDE folders
 .idea/
 .vs/
+.pi/
 
 # Caches
 __pycache__
