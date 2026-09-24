@@ -37,13 +37,14 @@ void PADControlMotor(s32 chan, u32 command);
  * correct; real residual not yet characterized.
  */
 void DriveRumbleMotor(void *a, s32 b) {
+    void *base = a;
     void *elem;
     s32 i;
     s32 command;
     u8 flags;
 
-    if (a) {
-        elem = a;
+    if (base) {
+        elem = base;
         i = 0;
         do {
             flags = M2C_FIELD(elem, u8 *, 4);
@@ -52,7 +53,7 @@ void DriveRumbleMotor(void *a, s32 b) {
                 if (M2C_FIELD(elem, u8 *, 7) != 0) {
                     if (!(flags & 1)) {
                         M2C_FIELD(elem, u8 *, 4) = (u8) (flags | 1);
-                        if (M2C_FIELD(a, s32 *, 0) != 0) {
+                        if (M2C_FIELD(base, s32 *, 0) != 0) {
                             command = 1;
                         }
                     }
