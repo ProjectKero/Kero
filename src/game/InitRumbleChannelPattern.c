@@ -21,10 +21,13 @@
  * known bugs in several of those callers' local externs, not yet swept.
  */
 void InitRumbleChannelPattern(void *a, s32 b, f32 c, f32 d, f32 e, f32 f) {
-    void *elem;
-    u8 flags;
+    if (a == NULL) {
+        return;
+    }
+    {
+        void *elem;
+        u8 flags;
 
-    if (a) {
         elem = (u8 *) a + b * 0x24 + 4;
         flags = M2C_FIELD(elem, u8 *, 0) & 1;
         M2C_FIELD(elem, u8 *, 0) = flags | 2;
