@@ -619,19 +619,25 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
  * See game/CharacterSelectState.h for the full writeup.
  */
 void ExitCharacterSelectState(void) {
-    CharacterSelectState *state = (CharacterSelectState *) lbl_8029C0A8;
-
     SetAmbientSoundChannel(0, 0);
-    if (state->helpOverlayHandle != 0) {
-        ReleasePadTriggerPopupRecord((void *) state->helpOverlayHandle);
-    }
-    if (state->dvdAssetEntry != NULL) {
-        GameHeapFree(state->dvdAssetEntry);
-        state->dvdAssetEntry = NULL;
+    {
+        CharacterSelectState *state = (CharacterSelectState *) lbl_8029C0A8;
+
+        if (state->helpOverlayHandle != 0) {
+            ReleasePadTriggerPopupRecord((void *) state->helpOverlayHandle);
+        }
+        if (state->dvdAssetEntry != NULL) {
+            GameHeapFree(state->dvdAssetEntry);
+            state->dvdAssetEntry = NULL;
+        }
     }
     FreeAllWidgetRecords();
     fn_800BC7EC();
     MaybeResetActorManager(g_actorManager);
-    GameHeapFree(state);
-    lbl_8029C0A8 = NULL;
+    {
+        CharacterSelectState *state = (CharacterSelectState *) lbl_8029C0A8;
+
+        GameHeapFree(state);
+        lbl_8029C0A8 = NULL;
+    }
 }
