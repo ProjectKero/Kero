@@ -27,7 +27,7 @@
 #include "game/RunTypeDispatchTableLoop.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
-#include "game/fn_8000B680.h"
+#include "game/PlaceAimTurnChildActors.h"
 #include "game/MaybeSetTargetIdAndFlag.h"
 
 #if defined(__MWERKS__)
@@ -250,7 +250,7 @@ extern s32 g_textClearColor;
  * render-state bits (`0xDFFFFFBF` clear on the active slot's 4 child
  * pointers, `0x20000040` set on every other slot's own 4 child pointers)
  * and, for the newly active slot, sets up a targeting reticle/marker
- * texture (`fn_8000B680`, `MaybeSetTargetIdAndFlag`, `fn_800224DC`,
+ * texture (`PlaceAimTurnChildActors`, `MaybeSetTargetIdAndFlag`, `fn_800224DC`,
  * `SetAnimChannelNodeFlag`/`SwitchAnimChannel`) and its own aim-preview trail render state
  * (`fn_80140E6C`/`fn_800ABF8C`/`fn_800BDA6C`/`SetupVec3AddPairedSingle`/
  * `fn_800BDAA8` - same aim-preview subsystem as game/DrawChampionAimRibbon.c).
@@ -273,7 +273,7 @@ extern s32 g_textClearColor;
  * (`fn_800ABF8C`/`fn_80041A14`/`fn_80134D70`/`SetActorReactionKindAndSwitchAnim`/
  * `SetAnimChannelNodeFlag`) - this file follows the REAL confirmed-shorter/longer
  * signature at each of those, not m2c's own per-call-site guess.
- * `fn_8000B680` (the function physically preceding this one in the same
+ * `PlaceAimTurnChildActors` (the function physically preceding this one in the same
  * dtk auto blob) is a separate, still-undecompiled function - not
  * touched by this pass. `arg1` is only used for the final always-1
  * return path; real struct shapes for `arg0`/the per-slot player record
@@ -495,7 +495,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                 void *actorLink;
 
                 if (!(M2C_FIELD(arg0, s32 *, 4) & 1)) {
-                    fn_8000B680(rec2, childA, childB);
+                    PlaceAimTurnChildActors(rec2, childA, childB);
                     M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
                     MaybeSetTargetIdAndFlag(childB, 0);
                     fn_800224DC(childA, 1);
@@ -504,7 +504,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                         SetAnimChannelNodeFlag(M2C_FIELD(rec2, void **, 8), 5, 0);
                     }
                 } else {
-                    fn_8000B680(rec2, childA, NULL);
+                    PlaceAimTurnChildActors(rec2, childA, NULL);
                     M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
                     fn_800224DC(childA, 1);
                     SwitchAnimChannel(childA, 0);

@@ -99,6 +99,9 @@ game/UpdateChampionAimPhase.c:
 game/NopCluster_8000B678.c:
 	.text       start:0x8000B678 end:0x8000B680
 
+game/PlaceAimTurnChildActors.c:
+	.text       start:0x8000B680 end:0x8000BAFC
+
 game/ChampionLevelState.c:
 	.text       start:0x8000BAFC end:0x8000D050
 

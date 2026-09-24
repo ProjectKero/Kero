@@ -9,7 +9,7 @@
 #include "game/fn_8003ED64.h"
 #include "game/fn_80040FEC.h"
 #include "game/ComputeDistanceHelpers.h"
-#include "game/fn_8000B680.h"
+#include "game/PlaceAimTurnChildActors.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -117,7 +117,7 @@ extern f32 lbl_8029BFE8; /* real "did this actually change" epsilon, tested via 
  *     bogus 4-arg call shape m2c's own raw output guessed (that function's
  *     real, confirmed signature is a single in-place-normalize pointer
  *     arg). Finally re-derives the active camera-preview actor's own
- *     position/orientation via `fn_8000B680` and, depending on its own
+ *     position/orientation via `PlaceAimTurnChildActors` and, depending on its own
  *     `->0x2F0` state byte (2/3/1, matching this cluster's already-
  *     established camera-state values), blends a 3-float delta back into
  *     the actor's own position fields via 2 more hand-transcribed
@@ -366,9 +366,9 @@ void fn_80095534(void *ctx_, void *actor, void *padEvent, f32 dt) {
                 }
 
                 if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
-                    fn_8000B680(rec, M2C_FIELD(rec, Actor **, 0x10), M2C_FIELD(rec, void **, 0x14));
+                    PlaceAimTurnChildActors(rec, M2C_FIELD(rec, Actor **, 0x10), M2C_FIELD(rec, void **, 0x14));
                 } else {
-                    fn_8000B680(rec, M2C_FIELD(rec, Actor **, 0x10), NULL);
+                    PlaceAimTurnChildActors(rec, M2C_FIELD(rec, Actor **, 0x10), NULL);
                 }
 
                 switch ((s32) M2C_FIELD(actor, u8 *, 0x2F0)) {

@@ -23,7 +23,7 @@
 #include "game/fn_800BDAA8.h"
 #include "game/SwitchAnimChannel.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
-#include "game/fn_8000B680.h"
+#include "game/PlaceAimTurnChildActors.h"
 #include "game/MaybeSetTargetIdAndFlag.h"
 #include "game/SetupAimTrailMarker.h"
 
@@ -102,15 +102,15 @@ extern f32 lbl_8029E958;
  * offset casts like `SetupAimTurnState`'s own sibling entry, not independently
  * confirmed; not chased to byte parity given size.
  *
- * UPDATED: fixed a real dropped-argument bug at all 10 `fn_8000B680` call
- * sites - this file previously called it as `fn_8000B680(childA, childB)`
+ * UPDATED: fixed a real dropped-argument bug at all 10 `PlaceAimTurnChildActors` call
+ * sites - this file previously called it as `PlaceAimTurnChildActors(childA, childB)`
  * (2 args in r3/r4), but ground-truth disasm at every one of the 10 call
  * sites shows `rec` genuinely still live in r3 (never reloaded from the
  * earlier `add r3, r31, r3`), with `childA`/`childB` actually passed in
  * r4/r5 - the real, established 3-arg `(ctx, index, arg2)` shape this
  * project's other 4 callers (game/SetupAimTurnState.c/SetupLevelStateTurn.c/
  * UpdateChampionAimPhase.c/fn_80095534.c) already use. Fixed to
- * `fn_8000B680(rec, childA, childB)`/`fn_8000B680(rec, childA, NULL)` at
+ * `PlaceAimTurnChildActors(rec, childA, childB)`/`PlaceAimTurnChildActors(rec, childA, NULL)` at
  * all 10 sites; fuzzy match moved 76.34% -> 74.61% (an honest reflection of
  * now-correct argument setup at a NonMatching file, not a regression).
  */
@@ -137,12 +137,12 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
         }
 
         if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
-            fn_8000B680(rec, childA, childB);
+            PlaceAimTurnChildActors(rec, childA, childB);
             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
             MaybeSetTargetIdAndFlag(childB, 0);
             fn_800224DC(childA, 1);
         } else {
-            fn_8000B680(rec, childA, NULL);
+            PlaceAimTurnChildActors(rec, childA, NULL);
             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
             fn_800224DC(childA, 1);
             SwitchAnimChannel(childA, 0);
@@ -347,12 +347,12 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                         childA = M2C_FIELD(rec, Actor **, 0x10);
                         childB = M2C_FIELD(rec, void **, 0x14);
                         if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
-                            fn_8000B680(rec, childA, childB);
+                            PlaceAimTurnChildActors(rec, childA, childB);
                             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
                             MaybeSetTargetIdAndFlag(childB, 0);
                             fn_800224DC(childA, 1);
                         } else {
-                            fn_8000B680(rec, childA, NULL);
+                            PlaceAimTurnChildActors(rec, childA, NULL);
                             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
                             fn_800224DC(childA, 1);
                             SwitchAnimChannel(childA, 0);
@@ -365,12 +365,12 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                     childA = M2C_FIELD(rec, Actor **, 0x10);
                     childB = M2C_FIELD(rec, void **, 0x14);
                     if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
-                        fn_8000B680(rec, childA, childB);
+                        PlaceAimTurnChildActors(rec, childA, childB);
                         M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
                         MaybeSetTargetIdAndFlag(childB, 0);
                         fn_800224DC(childA, 1);
                     } else {
-                        fn_8000B680(rec, childA, NULL);
+                        PlaceAimTurnChildActors(rec, childA, NULL);
                         M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
                         fn_800224DC(childA, 1);
                         SwitchAnimChannel(childA, 0);
@@ -638,12 +638,12 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                         childA = M2C_FIELD(rec, Actor **, 0x10);
                         childB = M2C_FIELD(rec, void **, 0x14);
                         if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
-                            fn_8000B680(rec, childA, childB);
+                            PlaceAimTurnChildActors(rec, childA, childB);
                             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
                             MaybeSetTargetIdAndFlag(childB, 0);
                             fn_800224DC(childA, 1);
                         } else {
-                            fn_8000B680(rec, childA, NULL);
+                            PlaceAimTurnChildActors(rec, childA, NULL);
                             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
                             fn_800224DC(childA, 1);
                             SwitchAnimChannel(childA, 0);
@@ -656,12 +656,12 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                     childA = M2C_FIELD(rec, Actor **, 0x10);
                     childB = M2C_FIELD(rec, void **, 0x14);
                     if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
-                        fn_8000B680(rec, childA, childB);
+                        PlaceAimTurnChildActors(rec, childA, childB);
                         M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
                         MaybeSetTargetIdAndFlag(childB, 0);
                         fn_800224DC(childA, 1);
                     } else {
-                        fn_8000B680(rec, childA, NULL);
+                        PlaceAimTurnChildActors(rec, childA, NULL);
                         M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
                         fn_800224DC(childA, 1);
                         SwitchAnimChannel(childA, 0);

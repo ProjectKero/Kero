@@ -42,7 +42,7 @@
 
 #include "game/LevelTransitionParams.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
-#include "game/fn_8000B680.h"
+#include "game/PlaceAimTurnChildActors.h"
 #include "game/MaybeSetTargetIdAndFlag.h"
 extern f32 lbl_8029C8D4;
 extern f32 lbl_8029C8D8; /* 0.0f */
@@ -68,7 +68,7 @@ extern f32 lbl_8029C980;
  *
  * On the first call for this state (`ctx->2 == 0`): same first-frame
  * targeting-reticle/aim-trail setup this whole aim/turn subsystem
- * shares (`fn_8000B680`/`MaybeSetTargetIdAndFlag`/`fn_800224DC`/
+ * shares (`PlaceAimTurnChildActors`/`MaybeSetTargetIdAndFlag`/`fn_800224DC`/
  * `SetAnimChannelNodeFlag` - matching game/SetupLevelStateTurn.c's own identical claim/
  * dismiss block, including its `rec->3 == 0xA` extra reticle-kind
  * toggle - and `fn_800ABF8C`/`SetupVec3AddPairedSingle`/`fn_800BDAA8` for the aim
@@ -169,7 +169,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         childB = M2C_FIELD(rec2, void **, 0x14);
 
         if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
-            fn_8000B680(rec2, childA, childB);
+            PlaceAimTurnChildActors(rec2, childA, childB);
             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
             MaybeSetTargetIdAndFlag(childB, 0);
             fn_800224DC(childA, 1);
@@ -178,7 +178,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                 SetAnimChannelNodeFlag(M2C_FIELD(rec2, void **, 8), 5, 0);
             }
         } else {
-            fn_8000B680(rec2, childA, NULL);
+            PlaceAimTurnChildActors(rec2, childA, NULL);
             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
             fn_800224DC(childA, 1);
             SwitchAnimChannel(childA, 0);
@@ -507,7 +507,7 @@ tilt_check : {
                 childA2 = M2C_FIELD(rec3, Actor **, 0x10);
                 childB2 = M2C_FIELD(rec3, void **, 0x14);
                 if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
-                    fn_8000B680(rec3, childA2, childB2);
+                    PlaceAimTurnChildActors(rec3, childA2, childB2);
                     M2C_FIELD(childB2, s32 *, 0x10) = (s32) (M2C_FIELD(childB2, s32 *, 0x10) & 0xDFFFFFBF);
                     MaybeSetTargetIdAndFlag(childB2, 0);
                     fn_800224DC(childA2, 1);
@@ -516,7 +516,7 @@ tilt_check : {
                         SetAnimChannelNodeFlag(M2C_FIELD(rec3, void **, 8), 5, 0);
                     }
                 } else {
-                    fn_8000B680(rec3, childA2, NULL);
+                    PlaceAimTurnChildActors(rec3, childA2, NULL);
                     M2C_FIELD(childB2, s32 *, 0x10) = (s32) (M2C_FIELD(childB2, s32 *, 0x10) | 0x20000000 | 0x40);
                     fn_800224DC(childA2, 1);
                     SwitchAnimChannel(childA2, 0);
@@ -534,7 +534,7 @@ tilt_check : {
             childA3 = M2C_FIELD(rec4, Actor **, 0x10);
             childB3 = M2C_FIELD(rec4, void **, 0x14);
             if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
-                fn_8000B680(rec4, childA3, childB3);
+                PlaceAimTurnChildActors(rec4, childA3, childB3);
                 M2C_FIELD(childB3, s32 *, 0x10) = (s32) (M2C_FIELD(childB3, s32 *, 0x10) & 0xDFFFFFBF);
                 MaybeSetTargetIdAndFlag(childB3, 0);
                 fn_800224DC(childA3, 1);
@@ -543,7 +543,7 @@ tilt_check : {
                     SetAnimChannelNodeFlag(M2C_FIELD(rec4, void **, 8), 5, 0);
                 }
             } else {
-                fn_8000B680(rec4, childA3, NULL);
+                PlaceAimTurnChildActors(rec4, childA3, NULL);
                 M2C_FIELD(childB3, s32 *, 0x10) = (s32) (M2C_FIELD(childB3, s32 *, 0x10) | 0x20000000 | 0x40);
                 fn_800224DC(childA3, 1);
                 SwitchAnimChannel(childA3, 0);
