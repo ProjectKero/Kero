@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/SinCosPoly.h"
-#include <dolphin/os/OSCache.h>
+#include <dolphin/os.h>
 #include "game/GameHeap.h"
 
 extern f32 lbl_8029FEBC;

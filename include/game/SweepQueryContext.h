@@ -2,7 +2,7 @@
 #define _GAME_SWEEPQUERYCONTEXT
 
 #include <dolphin/types.h>
-#include <dolphin/vec.h>
+#include <dolphin/mtx.h>
 
 /* The shared segment-sweep query record (`a`/`a1`/`sweep`/`record` in
  * various consumers) used throughout the large collision-sweep cluster -

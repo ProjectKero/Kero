@@ -2,7 +2,7 @@
 #define _GAME_FN_800CAEE0
 
 #include <dolphin/types.h>
-#include <dolphin/vec.h>
+#include <dolphin/mtx.h>
 
 /**
  * Ground/ledge-probe search helper - part of the same family as

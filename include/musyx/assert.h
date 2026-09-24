@@ -7,7 +7,7 @@
 #pragma GCC diagnostic ignored "-Wunused-value"
 
 #if MUSY_TARGET == MUSY_TARGET_DOLPHIN
-extern void OSPanic(char* file, int line, char* msg, ...);
+extern void OSPanic(const char* file, int line, const char* msg, ...);
 extern void OSReport(const char* msg, ...);
 
 #ifndef MUSY_PANIC

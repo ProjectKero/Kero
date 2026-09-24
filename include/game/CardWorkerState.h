@@ -2,7 +2,7 @@
 #define GAME_CARDWORKERSTATE_H
 
 #include <dolphin/types.h>
-#include <dolphin/os/OSMutex.h>
+#include <dolphin/os.h>
 
 /* Real struct backing the whole previously-unclaimed 0x800AE764-0x800AF1C4
  * .text gap - see game/StopCardWorkerThread.c, game/CardWorkerThread.c

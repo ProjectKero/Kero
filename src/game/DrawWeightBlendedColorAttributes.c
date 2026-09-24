@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
-#include <dolphin/gx/GXEnum.h>
-#include <dolphin/gx/GXGeometry.h>
-#include <dolphin/gx/GXMisc.h>
+#include <dolphin/gx.h>
+#include <dolphin/gx.h>
 
 /* Writes one WGPIPE (0xCC008000) u8 vertex-color attribute value `fixed`
  * times, then `count` more times - the exact real shape MWCC generated

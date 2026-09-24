@@ -1,191 +1,237 @@
-#ifndef _DOLPHIN_DVD
-#define _DOLPHIN_DVD
+#ifndef _DOLPHIN_DVD_H_
+#define _DOLPHIN_DVD_H_
 
 #include <dolphin/types.h>
 
-void DVDInit(void);
-long DVDGetCommandBlockStatus(const struct DVDCommandBlock* block);
-void DVDReset(void);
-s32 DVDGetDriveStatus(void);
-void __DVDStoreErrorCode(u32 errCode);
-void __DVDFSInit(void);
-BOOL __DVDTestAlarm(struct OSAlarm* alarm);
-struct DVDDiskID* DVDGetCurrentDiskID(void);
-s32 DVDSetAutoInvalidation(s32 newValue);
+#ifdef __cplusplus
+extern "C" {
+#endif
 
-/* Callback function types (real SDK names/signatures, verified against
- * projectPiki/pikmin2 include/Dolphin/dvd.h - exact SDK build match, see
- * kero_pikmin2_sdk_match memory). */
-typedef void (*DVDLowCallback)(u32 intType);
-typedef void (*DVDCBCallback)(s32 result, struct DVDCommandBlock* block);
-typedef void (*DVDOptionalCommandChecker)(struct DVDCommandBlock* block, DVDLowCallback callback);
+// needed for matching release
+#define DVD_ASSERTMSGLINE(line, cond, msg) \
+    if (!(cond)) \
+        OSPanic(__FILE__, line, msg)
 
-BOOL DVDReadAbsAsyncForBS(struct DVDCommandBlock* block, void* addr, s32 length, s32 offset, DVDCBCallback callback);
-BOOL DVDCancelStreamAsync(struct DVDCommandBlock* block, DVDCBCallback callback);
-BOOL DVDCancelAsync(struct DVDCommandBlock* block, DVDCBCallback callback);
+#define DVD_ASSERTMSG1LINE(line, cond, msg, arg1) \
+    if (!(cond)) \
+        OSPanic(__FILE__, line, msg, arg1)
+
+#define DVD_ASSERTMSG2LINE(line, cond, msg, arg1, arg2) \
+    if (!(cond)) \
+        OSPanic(__FILE__, line, msg, arg1, arg2)
+
+#define DVD_RESULT_GOOD        0
+#define DVD_RESULT_FATAL_ERROR -1
+#define DVD_RESULT_IGNORED     -2
+#define DVD_RESULT_CANCELED    -3
+
+#define DVD_STATE_FATAL_ERROR   -1
+#define DVD_STATE_END            0
+#define DVD_STATE_BUSY           1
+#define DVD_STATE_WAITING        2
+#define DVD_STATE_COVER_CLOSED   3
+#define DVD_STATE_NO_DISK        4
+#define DVD_STATE_COVER_OPEN     5
+#define DVD_STATE_WRONG_DISK     6
+#define DVD_STATE_MOTOR_STOPPED  7
+#define DVD_STATE_PAUSING        8
+#define DVD_STATE_IGNORED        9
+#define DVD_STATE_CANCELED       10
+#define DVD_STATE_RETRY          11
+
+#define DVD_MIN_TRANSFER_SIZE    32
+
+// could be bitfields
+#define DVD_INTTYPE_TC 1
+#define DVD_INTTYPE_DE 2
+// unk type 3
+#define DVD_INTTYPE_CVR 4
+
+// DVD Commands
+#define DVD_COMMAND_NONE 0
+#define DVD_COMMAND_READ 1
+#define DVD_COMMAND_SEEK 2
+#define DVD_COMMAND_CHANGE_DISK 3
+#define DVD_COMMAND_BSREAD 4
+#define DVD_COMMAND_READID 5
+#define DVD_COMMAND_INITSTREAM 6
+#define DVD_COMMAND_CANCELSTREAM 7
+#define DVD_COMMAND_STOP_STREAM_AT_END 8
+#define DVD_COMMAND_REQUEST_AUDIO_ERROR 9
+#define DVD_COMMAND_REQUEST_PLAY_ADDR 10
+#define DVD_COMMAND_REQUEST_START_ADDR 11
+#define DVD_COMMAND_REQUEST_LENGTH 12
+#define DVD_COMMAND_AUDIO_BUFFER_CONFIG 13
+#define DVD_COMMAND_INQUIRY 14
+#define DVD_COMMAND_BS_CHANGE_DISK 15
+#define DVD_COMMAND_UNK_16 16
 
 typedef struct DVDDiskID {
-    /* 0x00 */ char game_name[4];
-    /* 0x04 */ char company[2];
-    /* 0x06 */ u8 disk_number;
-    /* 0x07 */ u8 game_version;
-    /* 0x08 */ u8 is_streaming;
-    /* 0x09 */ u8 streaming_buffer_size;
-    /* 0x0A */ u8 padding[22];
+    char gameName[4];
+    char company[2];
+    u8 diskNumber;
+    u8 gameVersion;
+    u8 streaming;
+    u8 streamingBufSize;
+    u8 padding[22];
 } DVDDiskID;
 
-typedef struct DVDCommandBlock {
-    /* 0x00 */ struct DVDCommandBlock* next;
-    /* 0x04 */ struct DVDCommandBlock* prev;
+typedef struct DVDCommandBlock DVDCommandBlock;
+typedef void (*DVDCBCallback)(s32 result, DVDCommandBlock* block);
+typedef void (*DVDLowCallback)(u32);
+
+typedef void (*DVDCommandCheckerCallback)(u32);
+typedef void (*DVDCommandChecker)(DVDCommandBlock*, DVDCommandCheckerCallback);
+
+struct DVDCommandBlock {
+    /* 0x00 */ DVDCommandBlock* next;
+    /* 0x04 */ DVDCommandBlock* prev;
     /* 0x08 */ u32 command;
     /* 0x0C */ s32 state;
     /* 0x10 */ u32 offset;
     /* 0x14 */ u32 length;
-    /* 0x18 */ void* buffer;
-    /* 0x1C */ u32 current_transfer_size;
-    /* 0x20 */ u32 transferred_size;
-    /* 0x24 */ DVDDiskID* disk_id;
+    /* 0x18 */ void* addr;
+    /* 0x1C */ u32 currTransferSize;
+    /* 0x20 */ u32 transferredSize;
+    /* 0x24 */ DVDDiskID* id;
     /* 0x28 */ DVDCBCallback callback;
-    /* 0x2C */ void* user_data;
-} DVDCommandBlock;
-
-typedef struct DVDDriveInfo {
-    /* 0x00 */ u16 revision_level;
-    /* 0x02 */ u16 device_code;
-    /* 0x04 */ u32 release_date;
-    /* 0x08 */ u8 padding[24];
-} DVDDriveInfo;
-
-/* DVD boot-info instructions, block 2 (size 0x20 - real SDK layout, verified
- * against projectPiki/pikmin2 include/Dolphin/dvd.h DVDBB2). */
-typedef struct DVDBB2 {
-    /* 0x00 */ u32 boot_file_position;
-    /* 0x04 */ u32 fst_position;
-    /* 0x08 */ u32 fst_length;
-    /* 0x0C */ u32 fst_max_length;
-    /* 0x10 */ void* fst_address;
-    /* 0x14 */ u32 user_position;
-    /* 0x18 */ u32 user_length;
-    /* 0x1C */ u32 reserved_1C;
-} DVDBB2;
-
-/* Low-level DVD command queue buffer descriptor (size 0xC - real SDK layout,
- * used for the low-level read-ahead Prev/Curr tracking in dvdlow.c). */
-typedef struct DVDBuffer {
-    /* 0x00 */ void* addr;
-    /* 0x04 */ u32 length;
-    /* 0x08 */ u32 offset;
-} DVDBuffer;
-
-BOOL DVDReadDiskID(DVDCommandBlock* block, DVDDiskID* diskID, DVDCBCallback callback);
-
-/* DVD states, matches real SDK (verified against ac-decomp and tww) */
-#define DVD_STATE_FATAL_ERROR -1
-#define DVD_STATE_END 0
-#define DVD_STATE_BUSY 1
-#define DVD_STATE_WAITING 2
-#define DVD_STATE_COVER_CLOSED 3
-#define DVD_STATE_NO_DISK 4
-#define DVD_STATE_COVER_OPEN 5
-#define DVD_STATE_WRONG_DISK 6
-#define DVD_STATE_MOTOR_STOPPED 7
-#define DVD_STATE_PAUSING 8
-#define DVD_STATE_IGNORED 9
-#define DVD_STATE_CANCELED 10
-#define DVD_STATE_RETRY 11
-
-/* Remaining real SDK content below, brought in wholesale from pikmin2's
- * byte-identical-SDK dvd.h but not yet used/landed anywhere in Kero - added
- * for completeness per the header-replacement goal, not yet independently
- * confirmed against Kero's own disasm. */
-
-typedef struct DVDFileInfo DVDFileInfo;
-typedef void (*DVDCallback)(s32 result, DVDFileInfo* fileInfo);
-typedef void (*DVDDoneReadCallback)(s32, DVDFileInfo*);
-
-struct DVDFileInfo {
-    DVDCommandBlock cBlock;
-    u32 startAddr;
-    u32 length;
-    DVDCallback callback;
+    /* 0x2C */ void* userData;
 };
 
-typedef struct DVDDir {
+typedef struct DVDFileInfo DVDFileInfo;
+typedef void (*DVDCallback)(s32 result, DVDFileInfo *fileInfo);
+struct DVDFileInfo {
+	/* 0x00 */ DVDCommandBlock cb;
+    /* 0x30 */ u32 startAddr;
+    /* 0x34 */ u32 length;
+    /* 0x38 */ DVDCallback callback;
+};
+
+typedef struct {
     u32 entryNum;
     u32 location;
     u32 next;
 } DVDDir;
 
-typedef struct DVDDirEntry {
+typedef struct {
     u32 entryNum;
     BOOL isDir;
     char* name;
 } DVDDirEntry;
 
-typedef struct DVDBB1 {
-    u32 appLoaderLength;
-    void* appLoaderFunc1;
-    void* appLoaderFunc2;
-    void* appLoaderFunc3;
-} DVDBB1;
+typedef struct DVDBB2 {
+    /* 0x00 */ u32 bootFilePosition;
+    /* 0x04 */ u32 FSTPosition;
+    /* 0x08 */ u32 FSTLength;
+    /* 0x0C */ u32 FSTMaxLength;
+    /* 0x10 */ void* FSTAddress;
+    /* 0x14 */ u32 userPosition;
+    /* 0x18 */ u32 userLength;
+    /* 0x1C */ u32 padding0;
+} DVDBB2;
 
-BOOL DVDOpen(char* filename, DVDFileInfo* fileInfo);
-BOOL DVDFastOpen(s32 entryNum, DVDFileInfo* fileInfo);
-s32 DVDReadPrio(DVDFileInfo* fileInfo, void* addr, s32 length, s32 offset, s32 prio);
-BOOL DVDReadAsyncPrio(DVDFileInfo* fileInfo, void* addr, s32 length, s32 offset, DVDCallback callback, s32 prio);
-BOOL DVDReadAbsAsyncPrio(DVDCommandBlock* block, void* addr, s32 length, s32 offset, DVDCBCallback callback, s32 prio);
-BOOL DVDClose(DVDFileInfo* fileInfo);
+typedef struct DVDDriveInfo {
+    /* 0x00 */ u16 revisionLevel;
+    /* 0x02 */ u16 deviceCode;
+    /* 0x04 */ u32 releaseDate;
+    /* 0x08 */ u8 padding[24];
+} DVDDriveInfo;
 
-void DVDResume(void);
-BOOL DVDCheckDisk(void);
-void __DVDPrepareResetAsync(DVDCBCallback callback);
-
-s32 DVDCancel(DVDCommandBlock* block);
-
+// DVD
+void DVDInit(void);
+int DVDReadAbsAsyncPrio(DVDCommandBlock* block, void* addr, s32 length, s32 offset, DVDCBCallback callback, s32 prio);
+int DVDSeekAbsAsyncPrio(DVDCommandBlock* block, s32 offset, DVDCBCallback callback, s32 prio);
+int DVDReadAbsAsyncForBS(DVDCommandBlock* block, void* addr, s32 length, s32 offset, DVDCBCallback callback);
+int DVDReadDiskID(DVDCommandBlock* block, DVDDiskID* diskID, DVDCBCallback callback);
+int DVDPrepareStreamAbsAsync(DVDCommandBlock* block, u32 length, u32 offset, DVDCBCallback callback);
+int DVDCancelStreamAsync(DVDCommandBlock* block, DVDCBCallback callback);
+s32 DVDCancelStream(DVDCommandBlock* block);
+int DVDStopStreamAtEndAsync(DVDCommandBlock* block, DVDCBCallback callback);
+s32 DVDStopStreamAtEnd(DVDCommandBlock* block);
+int DVDGetStreamErrorStatusAsync(DVDCommandBlock* block, DVDCBCallback callback);
+s32 DVDGetStreamErrorStatus(DVDCommandBlock* block);
+int DVDGetStreamPlayAddrAsync(DVDCommandBlock* block, DVDCBCallback callback);
+s32 DVDGetStreamPlayAddr(DVDCommandBlock* block);
+int DVDGetStreamStartAddrAsync(DVDCommandBlock* block, DVDCBCallback callback);
+s32 DVDGetStreamStartAddr(DVDCommandBlock* block);
+int DVDGetStreamLengthAsync(DVDCommandBlock* block, DVDCBCallback callback);
+s32 DVDGetStreamLength(DVDCommandBlock* block);
+int DVDChangeDiskAsyncForBS(DVDCommandBlock* block, DVDCBCallback callback);
+int DVDChangeDiskAsync(DVDCommandBlock* block, DVDDiskID* id, DVDCBCallback callback);
 s32 DVDChangeDisk(DVDCommandBlock* block, DVDDiskID* id);
-BOOL DVDChangeDiskAsync(DVDCommandBlock* block, DVDDiskID* id, DVDCBCallback callback);
-
-void* DVDGetFSTLocation(void);
-
-BOOL DVDOpenDir(char* dirName, DVDDir* dir);
-BOOL DVDReadDir(DVDDir* dir, DVDDirEntry* dirEntry);
-BOOL DVDCloseDir(DVDDir* dir);
-BOOL DVDGetCurrentDir(char* path, u32 maxLength);
-BOOL DVDChangeDir(char* dirName);
-s32 DVDConvertPathToEntrynum(char* path);
-
-BOOL DVDPrepareStreamAsync(DVDFileInfo* fileInfo, u32 length, u32 offset, DVDCallback callback);
-BOOL DVDPrepareStreamAbsAsync(DVDCommandBlock* block, u32 length, u32 offset, DVDCBCallback callback);
-BOOL DVDStopStreamAtEndAsync(DVDCommandBlock* block, DVDCBCallback callback);
-
-s32 DVDGetTransferredSize(DVDFileInfo* fileInfo);
-BOOL DVDCompareDiskID(DVDDiskID* id1, DVDDiskID* id2);
-DVDLowCallback DVDLowClearCallback(void);
-
+int DVDStopMotorAsync(DVDCommandBlock* block, DVDCBCallback callback);
+s32 DVDStopMotor(DVDCommandBlock* block);
+int DVDInquiryAsync(DVDCommandBlock* block, DVDDriveInfo* info, DVDCBCallback callback);
+s32 DVDInquiry(DVDCommandBlock* block, DVDDriveInfo* info);
+void DVDReset(void);
+int DVDResetRequired(void);
+s32 DVDGetCommandBlockStatus(const DVDCommandBlock* block);
+s32 DVDGetDriveStatus(void);
+BOOL DVDSetAutoInvalidation(BOOL autoInval);
+void DVDPause(void);
+void DVDResume(void);
+int DVDCancelAsync(DVDCommandBlock* block, DVDCBCallback callback);
+s32 DVDCancel(volatile DVDCommandBlock* block);
+int DVDCancelAllAsync(DVDCBCallback callback);
+s32 DVDCancelAll(void);
+DVDDiskID* DVDGetCurrentDiskID(void);
 BOOL DVDCheckDisk(void);
 
-/* unused/inlined in P2 */
-void DVDPause(void);
+// DVD FATAL
+int DVDSetAutoFatalMessaging(BOOL enable);
+
+// DVD FS
+s32 DVDConvertPathToEntrynum(const char* pathPtr);
+BOOL DVDFastOpen(s32 entrynum, DVDFileInfo* fileInfo);
+BOOL DVDOpen(const char* fileName, DVDFileInfo* fileInfo);
+BOOL DVDClose(DVDFileInfo* fileInfo);
+BOOL DVDGetCurrentDir(char* path, u32 maxlen);
+BOOL DVDChangeDir(const char* dirName);
+BOOL DVDReadAsyncPrio(DVDFileInfo* fileInfo, void* addr, s32 length, s32 offset,
+                      DVDCallback callback, s32 prio);
+s32 DVDReadPrio(DVDFileInfo* fileInfo, void* addr, s32 length, s32 offset, s32 prio);
+int DVDSeekAsyncPrio(DVDFileInfo* fileInfo, s32 offset, void (* callback)(s32, DVDFileInfo *), s32 prio);
 s32 DVDSeekPrio(DVDFileInfo* fileInfo, s32 offset, s32 prio);
-BOOL DVDSeekAsyncPrio(DVDFileInfo* fileInfo, s32 offset, DVDCallback callback, s32 prio);
-s32 DVDGetFileInfoStatus(DVDFileInfo* fileInfo);
-BOOL DVDFastOpenDir(s32 entryNum, DVDDir* dir);
-BOOL DVDCancelAllAsync(DVDCBCallback callback);
-s32 DVDCancelAll(void);
+s32 DVDGetFileInfoStatus(const DVDFileInfo* fileInfo);
+BOOL DVDFastOpenDir(s32 entrynum, DVDDir* dir);
+int DVDOpenDir(const char* dirName, DVDDir* dir);
+int DVDReadDir(DVDDir* dir, DVDDirEntry* dirent);
+int DVDCloseDir(DVDDir* dir);
+void DVDRewindDir(DVDDir* dir);
+void* DVDGetFSTLocation(void);
+BOOL DVDPrepareStreamAsync(DVDFileInfo* fileInfo, u32 length, u32 offset, DVDCallback callback);
+s32 DVDPrepareStream(DVDFileInfo* fileInfo, u32 length, u32 offset);
+s32 DVDGetTransferredSize(DVDFileInfo* fileinfo);
+
+#define DVDReadAsync(fileInfo, addr, length, offset, callback) \
+    DVDReadAsyncPrio((fileInfo), (addr), (length), (offset), (callback), 2)
+
+// DVD ID UTILS
+int DVDCompareDiskID(const DVDDiskID* id1, const DVDDiskID* id2);
+DVDDiskID* DVDGenerateDiskID(DVDDiskID* id, const char* game, const char* company, u8 diskNum, u8 version);
+
+// DVD LOW
+BOOL DVDLowRead(void* addr, u32 length, u32 offset, DVDLowCallback callback);
+BOOL DVDLowSeek(u32 offset, DVDLowCallback callback);
+BOOL DVDLowWaitCoverClose(DVDLowCallback callback);
+BOOL DVDLowReadDiskID(DVDDiskID* diskID, DVDLowCallback callback);
+BOOL DVDLowStopMotor(DVDLowCallback callback);
+BOOL DVDLowRequestError(DVDLowCallback callback);
+BOOL DVDLowInquiry(DVDDriveInfo* info, DVDLowCallback callback);
+BOOL DVDLowAudioStream(u32 subcmd, u32 length, u32 offset, DVDLowCallback callback);
+BOOL DVDLowRequestAudioStatus(u32 subcmd, DVDLowCallback callback);
+BOOL DVDLowAudioBufferConfig(BOOL enable, u32 size, DVDLowCallback callback);
+void DVDLowReset(void);
+DVDLowCallback DVDLowSetResetCoverCallback(DVDLowCallback callback);
+BOOL DVDLowBreak(void);
+DVDLowCallback DVDLowClearCallback(void);
+u32 DVDLowGetCoverStatus(void);
+
+// DVD QUEUE
 void DVDDumpWaitingQueue(void);
 
-#define DVDReadAsync(fileInfo, addr, length, offset, callback) DVDReadAsyncPrio((fileInfo), (addr), (length), (offset), (callback), 2)
-
-#define DVD_MIN_TRANSFER_SIZE 32
-
-#define DVD_FILEINFO_READY 0
-#define DVD_FILEINFO_BUSY 1
-
-#define DVD_RESULT_GOOD 0
-#define DVD_RESULT_FATAL_ERROR -1
-#define DVD_RESULT_IGNORED -2
-#define DVD_RESULT_CANCELED -3
-
-#define DVD_AIS_SUCCESS 0
+#ifdef __cplusplus
+}
+#endif
 
 #endif

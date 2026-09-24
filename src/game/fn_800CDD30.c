@@ -14,7 +14,7 @@
  * DVDPrepareStreamAsync. On success (`result == 0`): starts playback
  * (AISetStreamPlayState(1)), and if g_musicStreamState's own +1 rate-select
  * flag is CLEAR (0), immediately requests an end-of-stream stop
- * (DVDStopStreamAtEndAsync(&info->cBlock, NULL)) - then sets the
+ * (DVDStopStreamAtEndAsync(&info->cb, NULL)) - then sets the
  * dispatch-case field to 3. On failure: sets it to 2 instead.
  */
 void fn_800CDD30(s32 result, DVDFileInfo *info) {
@@ -23,7 +23,7 @@ void fn_800CDD30(s32 result, DVDFileInfo *info) {
     if (result == 0) {
         AISetStreamPlayState(1);
         if (state->rateFlagLow == 0) {
-            DVDStopStreamAtEndAsync(&info->cBlock, NULL);
+            DVDStopStreamAtEndAsync(&info->cb, NULL);
         }
         state->phase = 3;
         return;

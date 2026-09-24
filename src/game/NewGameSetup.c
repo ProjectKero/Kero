@@ -5,7 +5,7 @@
 #include "game/GameState.h"
 #include "game/MTRandom.h"
 #include "game/FindNearestNodeAndStoreResult.h"
-#include <dolphin/os/OSTime.h>
+#include <dolphin/os.h>
 
 extern u8 lbl_8029BD80;            /* tick counter for this multi-frame setup, -1 = idle */
 extern s16 lbl_8029C070;           /* shared "pending state param" - see LogoState.c */

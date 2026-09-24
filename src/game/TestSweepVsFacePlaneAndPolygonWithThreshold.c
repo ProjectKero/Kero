@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include <dolphin/vec.h>
+#include <dolphin/mtx.h>
 #include "game/PSMathAsm.h"
 
 #if defined(__MWERKS__)

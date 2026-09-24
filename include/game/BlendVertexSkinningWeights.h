@@ -2,7 +2,7 @@
 #define _GAME_BLENDVERTEXSKINNINGWEIGHTS
 
 #include <dolphin/types.h>
-#include <dolphin/vec.h>
+#include <dolphin/mtx.h>
 #include "game/SkinnedMeshEntry.h"
 
 /* outBounds = 6-float AABB (min xyz, max xyz) of the computed points.

@@ -1,155 +1,126 @@
-#include <dolphin/types.h>
 #include <dolphin/card.h>
-#include <dolphin/os.h>
-#include <string.h>
 
-/* Real card-info array (size 0x110 per CARDControl, see include/dolphin/card.h)
- * - see dolphin/card/CARDBios.c's own comment for the other real-SDK users of
- * this same still-unclaimed .bss global; kept as a local byte-array extern
- * here rather than __CARDBlock[2] to avoid a cross-file data-claim rename
- * outside this claim's own scope. */
-extern CARDControl __CARDBlock[2];
+#include "__card.h"
 
-static void CreateCallbackFat(s32 channel, s32 result);
+// prototypes
+static void CreateCallbackFat(s32 chan, s32 result);
 
-/**
- * @note Address: 0x800E7E2C
- * @note Size: 0x130
- * @note Match: 100% (fuzzy)
- *
- * Real SDK function `CreateCallbackFat` (Dolphin CARD library,
- * file-static) - __CARDAllocBlock's own callback for CARDCreateAsync
- * below, filling in the new file's directory entry once its block chain
- * is allocated. Ported directly from pikmin2's identically-built
- * src/Dolphin/card/CARDCreate.c.
- */
-static void CreateCallbackFat(s32 channel, s32 result) {
-    CARDControl *card;
-    CARDDirectoryBlock *dir;
-    CARDDir *ent;
+static void CreateCallbackFat(s32 chan, s32 result) {
+    CARDControl* card;
+    CARDDir* dir;
+    CARDDir* ent;
     CARDCallback callback;
 
-    card = &__CARDBlock[channel];
+    card = &__CARDBlock[chan];
     callback = card->apiCallback;
     card->apiCallback = NULL;
-    if (result < 0) {
-        goto error;
-    }
 
-    dir = __CARDGetDirBlock(card);
-    ent = &dir->entries[card->freeNo];
-    memcpy(ent->gameName, card->diskID->game_name, sizeof(ent->gameName));
-    memcpy(ent->company, card->diskID->company, sizeof(ent->company));
-    ent->permission = CARD_ATTR_PUBLIC;
-    ent->copyTimes = 0;
-    ent->startBlock = card->startBlock;
+    if (result >= 0) {
+        dir = __CARDGetDirBlock(card);
+        ent = &dir[card->freeNo];
+        memcpy(ent->gameName, card->diskID->gameName, sizeof(ent->gameName));
+        memcpy(ent->company,  card->diskID->company, sizeof(ent->company));
+        ent->permission = 4;
+        ent->copyTimes = 0;
 
-    ent->bannerFormat = CARD_STAT_BANNER_NONE;
-    ent->iconAddr = 0xFFFFFFFF;
-    ent->iconFormat = CARD_STAT_ICON_NONE;
-    ent->iconSpeed = CARD_STAT_SPEED_END;
-    ent->commentAddr = 0xFFFFFFFF;
+        ASSERTLINE(111, CARDIsValidBlockNo(card, card->startBlock));
+        ent->startBlock = (u16)card->startBlock;
+        ent->bannerFormat = 0;
+        ent->iconAddr = -1;
+        ent->iconFormat = 0;
+        ent->iconSpeed = 0;
+        ent->commentAddr = -1;
 
-    CARDSetIconSpeed(ent, 0, CARD_STAT_SPEED_FAST);
-
-    card->fileInfo->offset = 0;
-    card->fileInfo->iBlock = ent->startBlock;
-
-    ent->time = (u32) OSTicksToSeconds(OSGetTime());
-    result = __CARDUpdateDir(channel, callback);
-    if (result < 0) {
-        goto error;
-    }
-    return;
-
-error:
-    __CARDPutControlBlock(card, result);
-    if (callback) {
-        callback(channel, result);
+        CARDSetIconSpeed(ent, 0, CARD_STAT_SPEED_FAST);
+        card->fileInfo->offset = 0;
+        card->fileInfo->iBlock = ent->startBlock;
+        ent->time = OSTicksToSeconds(OSGetTime());
+        result = __CARDUpdateDir(chan, callback);
+        if (result < 0) {
+            goto after;
+        }
+    } else {
+after:;
+        __CARDPutControlBlock(card, result);
+        if (callback) {
+            callback(chan, result);
+        }
     }
 }
 
-/**
- * @note Address: 0x800E7F5C
- * @note Size: 0x220
- * @note Match: 100% (fuzzy)
- *
- * Real SDK function `CARDCreateAsync` (Dolphin CARD library). Ported
- * directly from pikmin2's identically-built src/Dolphin/card/CARDCreate.c.
- */
-s32 CARDCreateAsync(s32 channel, char *fileName, u32 size, CARDFileInfo *fileInfo, CARDCallback callback) {
-    CARDControl *card;
-    CARDDirectoryBlock *dir;
-    CARDDir *ent;
-    s32 result;
+s32 CARDCreateAsync(s32 chan, const char* fileName, u32 size, CARDFileInfo* fileInfo, CARDCallback callback) {
+    CARDControl* card;
+    CARDDir* dir;
+    CARDDir* ent;
     u16 fileNo;
     u16 freeNo;
-    CARDFatBlock *fat;
+    u16* fat;
+    s32 result;
 
-    if (strlen(fileName) > (u32) CARD_FILENAME_MAX) {
+    ASSERTLINE(175, 0 <= chan && chan < 2);
+    ASSERTLINE(176, strlen(fileName) <= CARD_FILENAME_MAX);
+
+    if (strlen(fileName) > (u32)CARD_FILENAME_MAX) {
         return CARD_RESULT_NAMETOOLONG;
     }
 
-    result = __CARDGetControlBlock(channel, &card);
+    result = __CARDGetControlBlock(chan, &card);
     if (result < 0) {
         return result;
     }
 
-    if (size <= 0 || (size % card->sectorSize) != 0) {
+    ASSERTLINE(188, 0 < size && (size % card->sectorSize) == 0);
+
+    if (size <= 0 || (size % card->sectorSize) != 0) {        
         return CARD_RESULT_FATAL_ERROR;
     }
 
-    freeNo = (u16) -1;
+    freeNo = (u16)-1;
     dir = __CARDGetDirBlock(card);
     for (fileNo = 0; fileNo < CARD_MAX_FILE; fileNo++) {
-        ent = &dir->entries[fileNo];
+        ent = &dir[fileNo];
         if (ent->gameName[0] == 0xff) {
-            if (freeNo == (u16) -1) {
+            if (freeNo == (u16)-1) {
                 freeNo = fileNo;
             }
-        } else if (memcmp(ent->gameName, card->diskID->game_name, sizeof(ent->gameName)) == 0
-                   && memcmp(ent->company, card->diskID->company, sizeof(ent->company)) == 0 && __CARDCompareFileName(ent, fileName)) {
+        } else if (memcmp(ent->gameName, card->diskID->gameName, sizeof(ent->gameName)) == 0 &&
+                             memcmp(ent->company, card->diskID->company, sizeof(ent->company)) == 0 &&
+                             __CARDCompareFileName(ent, fileName)) {
             return __CARDPutControlBlock(card, CARD_RESULT_EXIST);
         }
     }
-    if (freeNo == (u16) -1) {
+
+    if (freeNo == (u16)-1) {
         return __CARDPutControlBlock(card, CARD_RESULT_NOENT);
     }
 
     fat = __CARDGetFatBlock(card);
-    if (card->sectorSize * fat->freeBlocks < size) {
+    if (card->sectorSize * fat[CARD_FAT_FREEBLOCKS] < size) {
         return __CARDPutControlBlock(card, CARD_RESULT_INSSPACE);
     }
 
     card->apiCallback = callback ? callback : __CARDDefaultApiCallback;
     card->freeNo = freeNo;
-    ent = &dir->entries[freeNo];
-    ent->length = (u16) (size / card->sectorSize);
-    strncpy((char *) ent->fileName, fileName, CARD_FILENAME_MAX);
+    ent = &dir[freeNo];
+    ent->length = (u16)(size / card->sectorSize);
+    strncpy((char*)ent->fileName, fileName, CARD_FILENAME_MAX);
 
     card->fileInfo = fileInfo;
-    fileInfo->chan = channel;
+    fileInfo->chan = chan;
     fileInfo->fileNo = freeNo;
 
-    result = __CARDAllocBlock(channel, size / card->sectorSize, CreateCallbackFat);
+    result = __CARDAllocBlock(chan, size / card->sectorSize, CreateCallbackFat);
     if (result < 0) {
         return __CARDPutControlBlock(card, result);
     }
     return result;
 }
 
-/**
- * @note Address: 0x800E817C
- * @note Size: 0x48
- * @note Match: 100% (fuzzy)
- *
- * Real SDK function `CARDCreate` (Dolphin CARD library). Ported directly
- * from pikmin2's identically-built src/Dolphin/card/CARDCreate.c.
- */
-s32 CARDCreate(s32 channel, char *fileName, u32 size, CARDFileInfo *fileInfo) {
-    s32 result = CARDCreateAsync(channel, fileName, size, fileInfo, __CARDSyncCallback);
+s32 CARDCreate(s32 chan, const char* fileName, u32 size, CARDFileInfo* fileInfo) {
+    s32 result = CARDCreateAsync(chan, fileName, size, fileInfo, __CARDSyncCallback);
     if (result < 0) {
         return result;
     }
-    return __CARDSync(channel);
+
+    return __CARDSync(chan);
 }

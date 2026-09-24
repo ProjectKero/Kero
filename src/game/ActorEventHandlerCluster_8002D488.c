@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
-#include <dolphin/vec.h>
+#include <dolphin/mtx.h>
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/ClassifySlotHeight.h"
 #include "game/Nop_8007D640.h"

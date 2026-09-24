@@ -2,7 +2,7 @@
 #include <game/ActorEventRecord.h>
 #include "game/GetLanguage.h"
 #include <game/GameState.h>
-#include <dolphin/vec.h>
+#include <dolphin/mtx.h>
 #include "game/ResolveRelOffsetEntry.h"
 #include <dolphin/mtx.h>
 #include "game/ActorCounterByte0x32.h"

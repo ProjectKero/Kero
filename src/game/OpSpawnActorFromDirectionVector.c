@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
 #include <dolphin/mtx.h>
-#include <dolphin/vec.h>
+#include <dolphin/mtx.h>
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
 #include "game/BuildRotationMatrices.h"

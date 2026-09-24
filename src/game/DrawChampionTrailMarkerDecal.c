@@ -1,8 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
 #include <dolphin/mtx.h>
-#include <dolphin/gx/GXEnum.h>
-#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx.h>
 #include "game/DrawChampionTrailMarkerDecal.h"
 #include "game/Mtx44Identity.h"
 #include "game/SetChannelMtx.h"

@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
-#include <dolphin/gx/GXVert.h>
-#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx.h>
 #include "game/Vec3NormalizeH.h"
 #include "game/SetChannelMtx.h"
 #include "game/Mtx44Identity.h"

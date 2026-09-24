@@ -1,9 +1,9 @@
 #include <math.h>
 #include <dolphin/types.h>
-#include <dolphin/gx/GXInit.h>
+#include <dolphin/gx.h>
 #include <dolphin/gx/GXFifo.h>
 #include <dolphin/gx/GXVert.h>
-#include <dolphin/gx/GXLight.h>
+#include <dolphin/gx.h>
 #include <dolphin/gx/GXIntrinsics.h>
 
 /**

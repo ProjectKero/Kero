@@ -20,6 +20,6 @@ s32 SubmitCardFormatJob(s32 channel);
  * own doc comment. */
 s32 SubmitCardScanRecordsJob(s32 channel, void *data);
 s32 SubmitCardUnmountJob(s32 channel);
-s32 SubmitCardMountJob(s32 channel, CARDMemoryCard *workArea);
+s32 SubmitCardMountJob(s32 channel, void *workArea);
 
 #endif

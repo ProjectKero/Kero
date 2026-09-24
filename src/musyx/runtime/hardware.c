@@ -1,7 +1,7 @@
 #include "musyx/platform.h"
 
 #if MUSY_TARGET == MUSY_TARGET_DOLPHIN
-#include "dolphin/os/OSCache.h"
+#include <dolphin/os.h>
 #endif
 
 #include "musyx/musyx.h"

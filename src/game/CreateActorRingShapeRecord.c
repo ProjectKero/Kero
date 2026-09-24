@@ -1,11 +1,11 @@
 #include <dolphin/types.h>
-#include <dolphin/vec.h>
+#include <dolphin/mtx.h>
 #include <string.h>
 #include "game/ActorManager.h"
 #include "game/GameHeap.h"
 #include "game/SinCosPoly.h"
 #include "game/AppendTableEntry8.h"
-#include <dolphin/os/OSCache.h>
+#include <dolphin/os.h>
 #include "game/CreateActorRingShapeRecord.h"
 
 #if defined(__MWERKS__)

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include <dolphin/vec.h>
+#include <dolphin/mtx.h>
 #include "game/CollisionNode.h"
 #include "game/ActorManager.h"
 #include "game/fn_80011BA8.h"

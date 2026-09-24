@@ -28,7 +28,7 @@ s32 fn_8009CDCC(void *arg0) {
     s32 temp_r3;
 
     if (M2C_FIELD(arg0, u8 *, 2) == 0) {
-        SubmitCardMountJob(0, (CARDMemoryCard *) ((s8 *) arg0 + 0x2D49E0));
+        SubmitCardMountJob(0, ((s8 *) arg0 + 0x2D49E0));
         M2C_FIELD(arg0, u8 *, 2) = 1;
     }
     temp_r3 = MaybeGetConfigField0x30();

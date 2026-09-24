@@ -44,8 +44,7 @@ extern char kRibbitKingSaveMagic2[11]; /* "RibbitKing\0" - a 3rd copy of the sam
  * `(CardFileRecord*)(raw+0xC0)` expression at each use site (tried first) did
  * NOT reproduce - regressed to 94-98%, since MWCC instead folded the +0xC0
  * into each iteration's field offset. `workArea` (u8[CARD_WORKAREA_SIZE]) -
- * opaque CARDMemoryCard buffer for SubmitCardMountJob (CARDMemoryCard has no
- * defined fields in dolphin/card.h, hence the plain byte array). an anonymous
+ * the CARD work area SubmitCardMountJob hands to CARDMount. an anonymous
  * union of the 2 real, genuinely-overlapping uses of this tail region:
  * `worker.stack` is MaybeStartCardWorkerThread's own stack early on;
  * `save.data` is the found RibbitKing file's read destination once the thread
@@ -87,7 +86,7 @@ void UpdateCardBootLoad(BootCardState *cardState) {
         result = MaybeGetConfigField0x30();
         switch (result) {
         case 0:
-            SubmitCardMountJob(0, (CARDMemoryCard *) cardState->workArea);
+            SubmitCardMountJob(0, cardState->workArea);
             cardState->phase++;
             break;
         case CARD_RESULT_BUSY:

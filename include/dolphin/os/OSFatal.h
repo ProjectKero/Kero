@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/os/OSContext.h>
-#include "dolphin/gx/GXTypes.h"
+#include <dolphin/gx.h>
 
 /* real SDK name (dolsdk2004's src/os/OSFatal.c), though this build's real
  * parameter order/count differs from that reference: fg/bg are passed by

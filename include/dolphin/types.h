@@ -1,46 +1,51 @@
-#ifndef _DOLPHIN_TYPES
-#define _DOLPHIN_TYPES
+#ifndef _DOLPHIN_TYPES_H_
+#define _DOLPHIN_TYPES_H_
 
-typedef int BOOL;
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned long u32;
-typedef unsigned long long u64;
-typedef signed char s8;
-typedef signed short s16;
-typedef signed long s32;
-typedef signed long long s64;
-typedef float f32;
+typedef signed   char          s8;
+typedef unsigned char          u8;
+typedef signed   short int     s16;
+typedef unsigned short int     u16;
+typedef signed   long          s32;
+typedef unsigned long          u32;
+typedef signed   long long int s64;
+typedef unsigned long long int u64;
+
+typedef volatile signed   char          vs8;
+typedef volatile unsigned char          vu8;
+typedef volatile signed   short int     vs16;
+typedef volatile unsigned short int     vu16;
+typedef volatile signed   long          vs32;
+typedef volatile unsigned long          vu32;
+typedef volatile signed   long long int vs64;
+typedef volatile unsigned long long int vu64;
+
+typedef float  f32;
 typedef double f64;
-typedef unsigned int uint;
 
-typedef volatile u8 vu8;
-typedef volatile u16 vu16;
-typedef volatile u32 vu32;
-typedef volatile u64 vu64;
-typedef volatile s8 vs8;
-typedef volatile s16 vs16;
-typedef volatile s32 vs32;
-typedef volatile s64 vs64;
 typedef volatile f32 vf32;
 typedef volatile f64 vf64;
 
+typedef unsigned int uint;
+
+typedef char *Ptr;
+
+typedef int BOOL;
+
+#define FALSE 0
+#define TRUE 1
+
 #if defined(__MWERKS__)
 #define AT_ADDRESS(addr) : (addr)
-#else
+#elif defined(__GNUC__)
 #define AT_ADDRESS(addr)
+#else
+#error unknown compiler
 #endif
 
-/* real SDK macro, verbatim (pikmin2 OS/OSUtil.h) */
-#define OS_BASE_CACHED 0x80000000
-#define OSPhysicalToCached(paddr) ((void*) ((u32) (paddr) + OS_BASE_CACHED))
+#define ATTRIBUTE_ALIGN(num) __attribute__((aligned(num)))
 
-#ifndef TRUE
-#define TRUE 1
-#endif
-#ifndef FALSE
-#define FALSE 0
-#endif
+#define INT_MAX 2147483647
+
 #ifndef NULL
 #define NULL 0
 #endif

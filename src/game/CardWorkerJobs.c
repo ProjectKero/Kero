@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include <dolphin/os/OSMutex.h>
+#include <dolphin/os.h>
 #include <dolphin/card.h>
 #include "game/CardWorkerState.h"
 #include "game/CardWorkerJobs.h"
@@ -249,7 +249,7 @@ s32 SubmitCardUnmountJob(s32 channel) {
  * `SubmitCardMountJob(0, state+0x2D49E0)` - channel 0, `workArea` a
  * CARD_WORKAREA_SIZE-class buffer embedded in the save-screen state.
  */
-s32 SubmitCardMountJob(s32 channel, CARDMemoryCard *workArea) {
+s32 SubmitCardMountJob(s32 channel, void *workArea) {
     s32 result;
 
     OSLockMutex(&g_cardWorkerState.mutex);

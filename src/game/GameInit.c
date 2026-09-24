@@ -1,8 +1,9 @@
 #include <dolphin/os.h>
+#include <dolphin/os/OSFastCast.h>
 #include <dolphin/dvd.h>
 #include <dolphin/vi.h>
 #include <dolphin/card.h>
-#include <dolphin/gx/GXInit.h>
+#include <dolphin/gx.h>
 #include "game/GameSystem.h"
 #include "game/GameInit.h"
 #include "game/GameHeap.h"

@@ -1,6 +1,5 @@
 #include <dolphin/types.h>
-#include <dolphin/gx/GXVert.h>
-#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx.h>
 #include "game/DrawQuad.h"
 #include "game/DrawOffsetQuad.h"
 

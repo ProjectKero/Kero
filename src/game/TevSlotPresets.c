@@ -1,6 +1,5 @@
 #include <dolphin/types.h>
-#include <dolphin/gx/GXTev.h>
-#include <dolphin/gx/GXTexture.h>
+#include <dolphin/gx.h>
 #include "game/game.h"
 #include "game/MaybeSetSlotOption.h"
 #include "game/TevStageSetters.h"

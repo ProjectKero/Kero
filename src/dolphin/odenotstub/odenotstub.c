@@ -1,6 +1,8 @@
-#include <dolphin/types.h>
-#include <dolphin/odenotstub.h>
+#include <dolphin.h>
 
-s32 Hu_IsStub(void) {
+// prototypes
+__declspec(weak) int Hu_IsStub();
+
+__declspec(weak) int Hu_IsStub() {
     return 0;
 }

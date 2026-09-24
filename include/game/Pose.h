@@ -2,7 +2,7 @@
 #define GAME_POSE_H
 
 #include <dolphin/types.h>
-#include <dolphin/vec.h>
+#include <dolphin/mtx.h>
 
 /* A 3x3 rotation matrix followed by a separate 3-float translation - NOT
  * a standard Dolphin row-major Mtx (which interleaves a 4th translation

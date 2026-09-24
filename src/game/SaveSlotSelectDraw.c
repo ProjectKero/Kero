@@ -13,8 +13,7 @@
 #include "game/GetTextureCacheSlot.h"
 #include "game/game.h"
 #include "game/MaybeSetSlotOption.h"
-#include <dolphin/gx/GXVert.h>
-#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx.h>
 #include "game/fn_800A5D30.h"
 #include "game/SaveSlotSelectDraw.h"
 

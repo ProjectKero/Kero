@@ -1,9 +1,6 @@
 #include <dolphin/types.h>
-#include <dolphin/vec.h>
 #include <dolphin/mtx.h>
-#include <dolphin/gx/GXEnum.h>
-#include <dolphin/gx/GXGeometry.h>
-#include <dolphin/gx/GXVert.h>
+#include <dolphin/gx.h>
 #include "game/DrawChampionAimRibbon.h"
 #include "game/Mtx44Identity.h"
 #include "game/SetChannelMtx.h"

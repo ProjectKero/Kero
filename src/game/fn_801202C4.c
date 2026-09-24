@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/base/PPCArch.h>
-#include <dolphin/os/OSCache.h>
+#include <dolphin/os.h>
 #include "game/SoundCmdInterp.h"
 #include "dolphin/sweep/fn_80120508.h"
 

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx.h>
 #include "game/RenderPipelineState.h"
 #include "game/Message.h"
 #include "game/MessageChannelParams.h"

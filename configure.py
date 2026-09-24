@@ -283,6 +283,10 @@ cflags_runtime_125n = [
     "-inline auto",
 ]
 
+# Dolphin SDK: dolsdk2004 sources include private headers as "__os.h" / "os/__os.h"
+cflags_sdk_inc = ["-D__GEKKO__", "-DDOLPHIN_SDK", "-i src/dolphin"] + ["-i src/dolphin/" + d for d in ("os", "gx", "dvd", "card", "si", "vi", "dsp", "ar", "ax")]
+cflags_sdk = [*cflags_base, *cflags_sdk_inc]
+
 # MSL library flags (matches Metrowerks' own MSL build settings)
 cflags_msl = [
     *cflags_base,
@@ -407,7 +411,7 @@ config.libs = [
     {
         "lib": "dolphin/base",
         "mw_version": "GC/1.2.5n",
-        "cflags": cflags_base,
+        "cflags": cflags_sdk,
         "progress_category": "sdk",
         "objects": [
             Object(Matching, "dolphin/base/PPCArch.c"),
@@ -416,7 +420,7 @@ config.libs = [
     {
         "lib": "dolphin/os",
         "mw_version": "GC/1.2.5n",
-        "cflags": cflags_base,
+        "cflags": cflags_sdk,
         "progress_category": "sdk",
         "objects": [
             Object(Matching, "dolphin/os/init/__start.c"),
@@ -445,12 +449,13 @@ config.libs = [
             Object(Matching, "dolphin/os/OSResetSW.c"),
             Object(Matching, "dolphin/os/OSSync.c"),
             Object(Matching, "dolphin/os/OSReboot.c"),
+            Object(NonMatching, "dolphin/os/__ppc_eabi_init.c"),  # Fused 2026-09-12 from 3 address-contiguous split files (sweep_800D6EA8.c, this file's own former content, sweep_800D6F1C.c) spanning 0x800D6EA8-0x800D6F3C - real MSL/runtime functions confirmed against pikmin2's own src/Dolphin/os/__ppc_eabi_init.cpp. __init_user/_ExitProcess: TRUE 100%, unaffected by the merge. __init_cpp: real MSL/runtime function, ported directly, now restored to `static` (matching pikmin2's real declaration) since its only caller __init_user is back in the same TU. NonMatching: logic 100% confirmed (real _ctors-walking loop, every relocation/branch matches), but retail has a real -O4 instruction-scheduling difference (early _ctors address computation) plus 2 extra redundant no-op branches at the loop entry (84 vs our 76 bytes) - see file's own comment.
         ],
     },
     {
         "lib": "dolphin/dvd",
         "mw_version": "GC/1.2.5n",
-        "cflags": cflags_base,
+        "cflags": cflags_sdk,
         "progress_category": "sdk",
         "objects": [
             Object(NonMatching, "dolphin/dvd/dvd.c"),  # Merged from 7 address-contiguous split files into the real retail filename (confirmed via an embedded OSPanic string: "dvd.c"/"DVDChangeDisk(): FST in the new disc is too big."), then FUSED AGAIN 2026-09-12 with dvd_3.c (cbForStateError/stateTimeout/stateReadingFST/cbForStateReadingFST/stateGettingError, address-contiguous immediately before this file's own range) dvd_2.c (cbForStateMotorStopped/stateReady/stateBusy/InlinedStateCoverClosed, address-contiguous immediately after dvd_3.c's content) and cbForStateBusy.c (cbForStateBusy, address-contiguous immediately after dvd_2.c's content) - all real fragments of one retail TU, and dvd_2.c's own documented cyclic-link-order conflict was specifically with DVDReadAbsAsyncForBS/DVDReadDiskID (which ended up in dvd_5.c), not with dvd.c itself, so this merge doesn't hit that historical constraint. The dvd_2.c merge required reconciling a real `FatalErrorFlag` qualifier conflict (dvd_3.c's own non-volatile `extern BOOL` vs dvd_2.c's `extern volatile BOOL`) by keeping the single non-volatile declaration - re-verified neither cbForStateError (untouched, still TRUE 100%) nor stateReady/cbForStateMotorStopped/stateBusy (never TRUE 100% under `volatile` either) regressed. All 10 fused functions' prototypes were already visible via dolphin/dvd/dvdstate.h, no cross-TU inlining risk (except DVDInit, added via a direct extern in this file, see below); re-verified raw_bytes_match-identical to each file's own pre-fusion baseline. cbForStateBusy carries the exact same accepted register-allocation/switch-codegen gap class as stateBusy (its own caller), unaffected by this merge. DVDInit (dvd_4.c, address-contiguous immediately before this file's own extended range): its own comment said combining it with this file's AlarmHandler previously created a real dtk cyclic-link-order dependency with dvd_3.c's own separate link-order node sitting between them - since dvd_3.c is no longer a separate node (merged above), that specific cycle no longer exists, confirmed by a clean dtk split with zero errors. DVDInit's own 202/204-byte "load fst\n" string-pool-position gap carried over unchanged. The real DVDChangeDisk() disc-swap verification/retry state machine. Most residual diffs (cbForStateGettingError/stateCheckID/cbForStateCheckID2a/cbForStateCheckID1/cbForStateCheckID2/cbForStateCheckID3/stateCoverClosed/cbForStateMotorStopped/stateReady) share one real cause: a systemic early-register-allocation shift from BB2's materialization order - logic 100% confirmed correct, register-scheduling plateau, not chased. stateCoverClosed is a genuinely separate, real standalone global function - distinct from this file's own `InlinedStateCoverClosed` static (which independently matches retail's literal inlined body at its own same-TU call sites); this is the real out-of-line body cross-TU callers `bl` into. DVD_FATAL_RESET_CHECK/DVD_CANCEL_RESUME_CHECK macros now defined here (moved from dvdstate.h since the merge left them with only this one user).
@@ -463,12 +468,13 @@ config.libs = [
             Object(Matching, "dolphin/dvd/dvderror.c"),
             Object(Matching, "dolphin/dvd/dvdidutils.c"),
             Object(NonMatching, "dolphin/dvd/dvdFatal.c"),  # Fused 2026-09-12 from this file's own former content + dvdFatal_2.c (address-contiguous immediately after, 0x800DB5F0-0x800DB690) - both real fragments of the same tww src/dolphin/dvd/dvdFatal.c TU. fn_800DB564 (was ShowMessage in tww's real dvdFatal.c, pikmin2's own copy is a DEBUG-only stub): real logic/globals/callees confirmed via m2c+disasm, not a guess. Real remaining gap: retail materializes bg/fg into two extra stack temporaries before copying them into the actual call-arg slots (12-byte raw_bytes_match diff, a scheduling tie not chased further this pass); also depends on several still-unclaimed globals (the two localized message pointers, the bg/fg GXColor constants) so it couldn't reach Matching even if the scheduling gap were closed. SetDVDCallback (was DVDSetAutoFatalMessaging)/Maybe__DVDPrintFatalMessage (was __DVDPrintFatalMessage): both TRUE 100% (raw_bytes_match confirmed), unaffected by the merge. Their only real dependency, lbl_8029C358 (FatalFunc), already has real backing storage in game/OSInternalStateGap4a.c. dvdidutils.c (also address-contiguous, immediately before) is a genuinely separate real tww file, not merged here.
+            Object(NonMatching, "dolphin/dvd/dvd_9.c"),  # Fused 2026-09-12 from 3 address-contiguous split files (this file's own former DVDGetCurrentDiskID-only content, dvd_10.c, DVDTestAlarm.c) spanning 0x800DAE88-0x800DB0DC - all real verbatim pikmin2 dvd.c ports landed as __OSReboot dependencies; each piece's own "not contiguous with any claimed sibling" comment was true only relative to dvd_5.c/dvd_1.c, not to each other. DVDGetCurrentDiskID: TRUE 100%. DVDCheckDisk/__DVDPrepareResetAsync: re-examined during this fusion via raw_bytes_match (not just the old "TRUE 100% both" claim) - actually NonMatching, diverging from their very first instruction with a real relocation-position swap on ResumeFromHere/PauseFlag respectively; real logic 100% confirmed correct against pikmin2, a genuine pre-existing gap the old comment overclaimed, carried over byte-identical to the pre-fusion baseline, not chased further this pass. __DVDTestAlarm: NonMatching, 6/16 real diffs, retail's own prologue defers its stack-frame allocation to only the branch that needs it - a genuine -O4 tie-break, not chased further (see file's own comment).
         ],
     },
     {
         "lib": "dolphin/vi",
         "mw_version": "GC/1.2.5n",
-        "cflags": cflags_runtime_125n,  # Promoted from cflags_base 2026-09-03: dolphin/vi/vi.c's getTiming had a switch compiling to a branch-chain instead of retail's real jump table despite byte-identical source to pikmin2 - the wrong compile flags, not source structure, caused the gap (pikmin2's own "vi" library block uses its equivalent cflags_runtime, not cflags_pikmin). Fixed getTiming (TRUE 100%) plus improved VIInit/__VIRetraceHandler with zero source changes. NOTE: this promotion was ORIGINALLY tried across ALL 11 "dolphin/*" SDK blocks at once, on the (reasonable but empirically wrong) assumption that the whole SDK subsystem shares one real build profile the way pikmin2's own Dolphin/* blocks visibly do - a full before/after diff of every dolphin/* function found ZERO improvements and 6 real regressions (SIBios.c/SISamplingRate.c/GXInit.c/OS.c) outside this one file, so the other 10 blocks were reverted back to cflags_base. dolphin/vi is the only block confirmed to actually want this profile - don't re-broaden without re-running that same full diff.
+        "cflags": cflags_runtime_125n + cflags_sdk_inc,  # Promoted from cflags_base 2026-09-03: dolphin/vi/vi.c's getTiming had a switch compiling to a branch-chain instead of retail's real jump table despite byte-identical source to pikmin2 - the wrong compile flags, not source structure, caused the gap (pikmin2's own "vi" library block uses its equivalent cflags_runtime, not cflags_pikmin). Fixed getTiming (TRUE 100%) plus improved VIInit/__VIRetraceHandler with zero source changes. NOTE: this promotion was ORIGINALLY tried across ALL 11 "dolphin/*" SDK blocks at once, on the (reasonable but empirically wrong) assumption that the whole SDK subsystem shares one real build profile the way pikmin2's own Dolphin/* blocks visibly do - a full before/after diff of every dolphin/* function found ZERO improvements and 6 real regressions (SIBios.c/SISamplingRate.c/GXInit.c/OS.c) outside this one file, so the other 10 blocks were reverted back to cflags_base. dolphin/vi is the only block confirmed to actually want this profile - don't re-broaden without re-running that same full diff.
         "progress_category": "sdk",
         "objects": [
             Object(NonMatching, "dolphin/vi/vi.c"),  # Fused 2026-09-12 from 9 numbered-suffix split files (vi.c, vi_3/4/5/6/7/8/9/10.c) back into the real single Dolphin SDK vi.c TU (pikmin2/tww/ac-decomp all confirm one file) - full address-contiguous run 0x800DB8D0-0x800DDA38, verified byte-identical per-function against the pre-fusion baseline. Real functions in address order: getTiming, __VIInit, cntlzd (static inline, shared by VISetRegs/VIFlush - inlined at both call sites, no out-of-line copy), VISetRegs (static inline - inlined, no out-of-line symbol), VIWaitForRetrace (merged from vi_2.c previously), VIInit, __VIRetraceHandler, VISetPostRetraceCallback (renamed from fn_800DBB44 this pass, global, declared in dolphin/vi.h), setVerticalRegs (static), setFbbRegs, VIConfigure (confirmed via a verbatim OSPanic string match to pikmin2's own OSErrorLine message), VIConfigurePan, VIFlush, VISetNextFrameBuffer, VIGetRetraceCount, VISetBlack, GetCurrentDisplayPosition, getCurrentFieldEvenOdd, VIGetCurrentLine, VIGetNextField, VIGetTvFormat, __VIDisplayPositionToXY, __VIGetCurrentPosition. Per-function match status lives in each function's own @note Match line in this file, not here. Fusion consolidated each file's own partial/offset-based VIPositionInfo/VITiming struct view into the one real full struct (all field names/offsets already agreed exactly, confirming the single-TU theory) and removed now-redundant per-file extern/typedef/register-index-macro duplication (hw_regs.h already defines every VI_* register index macro). getTiming/getCurrentFieldEvenOdd left non-static for now (each promoted from static purely for the old cross-TU split, no longer structurally needed post-fusion, but not yet independently re-verified safe to revert - a candidate follow-up, not required for this pass). Kept whole-file NonMatching per project convention (worst constituent function governs).
@@ -477,28 +483,20 @@ config.libs = [
     {
         "lib": "dolphin/exi",
         "mw_version": "GC/1.2.5n",
-        "cflags": cflags_base,
+        "cflags": cflags_sdk,
         "progress_category": "sdk",
         "objects": [
             Object(Matching, "dolphin/exi/EXIBios.c"),
+            Object(NonMatching, "dolphin/exi/EXIUart.c"),  # __OSEnableBarnacle/ProbeBarnacle: both true 100%. ProbeBarnacle confirmed static, contiguous with EXIBios.c's end (0x80100E4C) via exact-size match against the retail passthrough's fn_80100E4C; also renamed EXIAttach/EXIDetach in symbols.txt (fn_800FFF04/fn_80100010, both exact-size matches against EXIBios.c's own already-landed functions - dtk hadn't auto-renamed them since EXIBios.c is NonMatching overall). Chan/Dev/Enabled/BarnacleEnabled (previously unnamed lbl_ .sbss entries) renamed+claimed via splits.txt. Note: renaming a static-scope function in symbols.txt needed scope:global to survive dtk's own auto-rewrite of the file on the next SPLIT pass - scope:local silently reverted back to fn_ for a brand-new (not-yet-independently-confirmed-by-dtk) rename, even though scope:local works fine for already-established renames elsewhere (e.g. UnlockedHandler in this same file's neighborhood). FUSED 2026-09-12 with dolphin/sweep/sweep_80101194.c (InitializeUART, real name/body already correctly recovered by m2c, TRUE 100%) and dolphin/exi/WriteUARTN.c (QueueLength/WriteUARTN, address-contiguous immediately after) - both real fragments of the same ac-decomp/pikmin2/tww EXIUart.c TU. WriteUARTN.c's own "own file to avoid a cyclic dependency through sweep_80101194.c" reasoning no longer applies once that file was absorbed above - confirmed by a clean dtk split with zero errors (same pattern as dvd.c absorbing dvd_4.c this session). WriteUARTN: NonMatching, 45/137 real instruction diffs, a register-allocation tie-break, unaffected by either merge - see that function's own doc comment.
         ],
     },
     {
         "lib": "dolphin/si",
         "mw_version": "GC/1.2.5n",
-        "cflags": cflags_base,
+        "cflags": cflags_sdk,
         "progress_category": "sdk",
         "objects": [
-            Object(NonMatching, "dolphin/exi/EXIUart.c"),  # __OSEnableBarnacle/ProbeBarnacle: both true 100%. ProbeBarnacle confirmed static, contiguous with EXIBios.c's end (0x80100E4C) via exact-size match against the retail passthrough's fn_80100E4C; also renamed EXIAttach/EXIDetach in symbols.txt (fn_800FFF04/fn_80100010, both exact-size matches against EXIBios.c's own already-landed functions - dtk hadn't auto-renamed them since EXIBios.c is NonMatching overall). Chan/Dev/Enabled/BarnacleEnabled (previously unnamed lbl_ .sbss entries) renamed+claimed via splits.txt. Note: renaming a static-scope function in symbols.txt needed scope:global to survive dtk's own auto-rewrite of the file on the next SPLIT pass - scope:local silently reverted back to fn_ for a brand-new (not-yet-independently-confirmed-by-dtk) rename, even though scope:local works fine for already-established renames elsewhere (e.g. UnlockedHandler in this same file's neighborhood). FUSED 2026-09-12 with dolphin/sweep/sweep_80101194.c (InitializeUART, real name/body already correctly recovered by m2c, TRUE 100%) and dolphin/exi/WriteUARTN.c (QueueLength/WriteUARTN, address-contiguous immediately after) - both real fragments of the same ac-decomp/pikmin2/tww EXIUart.c TU. WriteUARTN.c's own "own file to avoid a cyclic dependency through sweep_80101194.c" reasoning no longer applies once that file was absorbed above - confirmed by a clean dtk split with zero errors (same pattern as dvd.c absorbing dvd_4.c this session). WriteUARTN: NonMatching, 45/137 real instruction diffs, a register-allocation tie-break, unaffected by either merge - see that function's own doc comment.
             Object(Matching, "dolphin/si/SIBios.c"),
-        ],
-    },
-    {
-        "lib": "dolphin/si_samplingrate",
-        "mw_version": "GC/1.2.5n",
-        "cflags": cflags_base,
-        "progress_category": "sdk",
-        "objects": [
             Object(Matching, "dolphin/si/SISamplingRate.c"),
         ],
     },
@@ -540,7 +538,7 @@ config.libs = [
     {
         "lib": "dolphin/db",
         "mw_version": "GC/1.2.5n",
-        "cflags": cflags_base,
+        "cflags": cflags_sdk,
         "progress_category": "sdk",
         "objects": [
             Object(Matching, "dolphin/db/db.c"),
@@ -549,7 +547,7 @@ config.libs = [
     {
         "lib": "dolphin/pad",
         "mw_version": "GC/1.2.5n",
-        "cflags": cflags_base,
+        "cflags": cflags_sdk,
         "progress_category": "sdk",
         "objects": [
             Object(NonMatching, "dolphin/pad/Pad.c"),  # Fused 2026-09-12 from Pad_2/_4/_5/_7/_9.c + PADControlAllMotors/PADControlMotor/PADSetSamplingCallback.c, then Pad_6.c (address-contiguous 0x800DDA38-0x800DF690, real single pikmin2/tww Pad.c TU - confirmed by every constituent function's own doc comment citing "pikmin2's real Dolphin/pad/Pad.c"). The fusion surfaced a real same-TU MWCC over-inlining regression (PADReset/PADRecalibrate wrongly inlined whole into PADInit/PADRead/PADOnReset's own tail-call sites, since retail's real build - unlike pikmin2/tww's own ASSERTMSG-carrying source - strips asserts and makes these callees just small enough to tempt -O4's auto-inliner) - fixed for PADInit/PADRead via `#pragma dont_inline` wrapping them (see PADInit's own doc comment for why wrapping the callee PADReset instead breaks its own required internal DoReset inlining); PADOnReset's analogous case (PADRecalibrate) fixed the same day via a different, more surgical pragma - `#pragma auto_inline off`/`reset` wrapping PADRecalibrate itself (see its own doc comment: unlike `dont_inline`, `auto_inline off` only stops OTHER callers from inlining this function, leaving its own required internal DoReset inlining untouched). UpdateOrigin/PADOriginCallback/PADOriginUpdateCallback/PADProbeCallback/PADReceiveCheckCallback/PADReset/PADRecalibrate/PADControlAllMotors/PADControlMotor/PADSetSpec/SPEC0-2_MakeStatus/__PADDisableRecalibration: all TRUE 100%. PADTypeAndStatusCallback: 812 retail bytes vs 816 here - one genuine pre-existing extra instruction (unaffected by the fusion), a real small register-scheduling residual. PADInit: TRUE 100% except __ashr2i-vs-__shr2i, a confirmed compiler/runtime-library naming difference, not a source bug. PADRead: 9 raw_bytes_match words differ (was 5 in isolation) - the dont_inline wrapper shifts -O4's register allocation slightly, a small further residual from a net-positive structural fix. PADOnReset: back to the correct 188/188 bytes (was 420 mid-fusion); its only raw_bytes_match hits (4) and PADSetSamplingCallback/SamplingHandler's (2 each) are the same pre-existing cosmetic class - real address confirmed identical both sides, just an anonymous `lbl_8029C3F0`/`lbl_8029C3F4` symbols.txt name (those 2 real `.sbss` globals - SamplingCallback and PADOnReset's own static `recalibrated` - are currently misattributed to the unrelated src/game/OSInternalStateGap4b.c gap-filler TU; a real name-recovery/file-split task of its own, out of scope for this fix).
@@ -558,7 +556,7 @@ config.libs = [
     {
         "lib": "dolphin/mtx",
         "mw_version": "GC/1.2.5n",
-        "cflags": cflags_base,
+        "cflags": cflags_sdk,
         "progress_category": "sdk",
         "objects": [
             Object(Matching, "dolphin/mtx/mtx44.c"),
@@ -567,7 +565,7 @@ config.libs = [
     {
         "lib": "dolphin/gx",
         "mw_version": "GC/1.2.5n",
-        "cflags": cflags_base,
+        "cflags": cflags_sdk,
         "progress_category": "sdk",
         "objects": [
             Object(NonMatching, "dolphin/gx/GXTexture.c"),  # Fused 2026-09-12 from 4 address-contiguous split files (GXTexture_2.c, GXInitTexObjWrapMode.c, GXTexture_3.c, this file's own former 0x800EE128-0x800EE888 content) spanning 0x800EDA14-0x800EE888, matching pikmin2's own real single-file layout - all 4 pieces' own comments already cited each other as "same TU as GXTexture.c/_2/_3.c". GXInitTexObjWrapMode/GXGetTexObjFmt/GXLoadTexObj/GXInitTlutRegion/GXInitTexCacheRegion/GXInvalidateTexAll/GXSetTexRegionCallback/GXSetTlutRegionCallback/__SetSURegs/__GXSetSUTexRegs/__GXSetTmemConfig/GXGetTexObjMipMap/GXLoadTexObjPreLoaded: TRUE 100% (raw_bytes_match IDENTICAL; GXGetTexObjMipMap landed 2026-09-12 via decomp-permuter - an `& 0xFFu` mask on the boolean return tips MWCC into retail's exact extrwi idiom instead of its own srwi, see the function's own doc comment. GXLoadTexObjPreLoaded ALSO landed 2026-09-12 - the old "CSE-scheduling gap" theory here was wrong; the real 11-word diff was a missing `u8 stackManipulation[0x18]` stack-padding local, confirmed present in pikmin2's own real src/Dolphin/gx/GXTexture.c, ported verbatim). __GetImageTileCount (2 diffs)/GXInitTexObj (4)/GXInitTexObjLOD (10)/GXGetTexObjLODAll (34): NonMatching, real logic 100% confirmed correct against pikmin2, remaining gaps are the accepted anonymous-vs-named-symbol / -O4 CSE-scheduling classes documented in each function's own comment - carried over unchanged. LANDED 2026-09-12: this file's own `.sdata 0x8029BEF8-0x8029BF40` (72 bytes, closing most of the confirmed-real 0x8029BEF4-0x8029BF58 unclaimed gap between GXAttr.c's and EXIBios.c's own .sdata claims) - GXTexMode0Ids/GXTexMode1Ids/GXTexImage0-3Ids/GXTexTlutIds (real pikmin2 GXTexture.c globals, were wrongly `static const` here which placed them in .sdata2 instead of retail's real .sdata - raw_bytes_match confirms this had NOT actually broken GXLoadTexObjPreLoaded's own 100% match pre-fix, since pre-link .o comparison can't see the sda21 base-register the linker patches in, but the section placement itself was still wrong) and GX2HWFiltConv/HW2GXFiltConv (both real SDK names, GX2HWFiltConv confirmed via pikmin2, HW2GXFiltConv - GXGetTexObjLODAll's own inverse-direction table - confirmed via ac-decomp's real GXTexture.c, the one reference decomp that still implements this function's body; both were previously anonymous `lbl_8029BF30`/`lbl_8029BF38` passthrough externs into the unclaimed gap) all now raw_bytes_match IDENTICAL at their real addresses. Remaining un-landed sliver: 0x8029BEF4-0x8029BEF8 (4 bytes, unexplained - possibly link-time .sdata alignment padding for this TU's own contribution) and 0x8029BF40-0x8029BF58 (24 bytes: an unexplained 8-byte zero block, then MSL_C float.c's real `__float_nan`/`__float_huge` s32[1] globals at 0x8029BF48/0x8029BF4C - confirmed exact value match against pikmin2's src/Dolphin/MSL_C/MSL_Common/float.c but with no consuming function landed anywhere in this project yet, so deliberately left unclaimed rather than guessing a home file - then OdemuExi2/DebuggerDriver.c's own already-documented `SendCount` byte at 0x8029BF50 plus 7 more unexplained bytes). See kero_gxtexture_sdata_gap_2026_09_12 memory for the full byte-level writeup.
@@ -580,6 +578,80 @@ config.libs = [
             Object(Matching, "dolphin/gx/GXGeometry.c"),
             Object(Matching, "dolphin/gx/GXBump.c"),
             Object(NonMatching, "dolphin/gx/GXAttr.c"),    # GXSetVtxDesc (prepended, 0x800EAD90, size 0x26C): true 100%. GXSetVtxAttrFmt/SETVAT (appended, 0x800EB214, size 0x25C): true 100% - needed `static inline` (not just `static`) on SETVAT to get MWCC to actually fold it into GXSetVtxAttrFmt (matches pikmin2's own declaration); plain `static` left a real unwanted `bl SETVAT`. Many new GX_VA_*/GX_CP_VAT_GRP*/GX_DIRTY_VCD/GX_DIRTY_VAT/GX_NRM_NBT3/GX_NONE constants added locally. GXClearVtxDesc (appended, 0x800EB1DC, contiguous with __GXCalculateVLim): true 100%. __GXSetVCD/__GXXfVtxSpecs (N/A/inlined): real logic 100%, ported verbatim matching pikmin2. Remaining gap is __GXData pointer-reload scheduling around the volatile GXWGFifo writes - retail reloads the global pointer exactly twice at specific points that neither a shared local pointer (184b vs retail 188b) nor direct global access everywhere (200b) reproduces; same not-per-function-closable -O4 CSE class as __GXFlushTextureState/__GXSetGenMode. __GXCalculateVLim: real logic 100% (69/73 instructions), remaining gap is 3 function-local static tables (tbl1/tbl2/tbl3) landing at a different .sdata position than retail - same not-closable string-pool-position class, not a real logic bug. ADDED 2026-09-11: GXSetVtxAttrFmtv (appended after GXSetVtxAttrFmt, real address 0x800EB470, size 0x280, was real-named-but-unclaimed) - direct pikmin2 port, reuses this file's own SETVAT. Extended this file's own .data claim to 0x8025A010 (was 0x80259FCC) to pick up jumptable_80259FCC, GXSetVtxAttrFmtv's own real inlined-SETVAT switch table, exactly filling the gap up to GXMisc.c's own .data start. Real logic 100% (every TexRegions/vatA/vatB/vatC offset and the for-loop-over-list structure match pikmin2 exactly) but NOT raw-byte-identical: retail re-loads `list->mAttr` fresh inside the inlined SETVAT switch dispatch rather than reusing the value already live from the loop's own condition check, the SAME "each inlined call site keeps its own CSE domain" class already documented above for __GXSetVCD/__GXXfVtxSpecs - not chased further. Incidentally, sharing SETVAT's real jump table between 2 callers now (GXSetVtxAttrFmt and GXSetVtxAttrFmtv) also shifted GXSetVtxDesc's and GXSetVtxAttrFmt's OWN local anonymous-jumptable-suffix numbers by one (still raw-byte-identical in logic, only their own MWCC-internal `@N` label numbering vs retail's real jumptable_80259F20/jumptable_80259F88 names differs now) - same not-fixable anonymous-symbol-numbering class as the string-pool residuals elsewhere in this file, not a real regression.
+            Object(NonMatching, "dolphin/gx/GXFrameBuf.c"),  # Fused 2026-09-12 from GXFrameBuf_4/_2/_5.c + this file (address-contiguous, real single pikmin2 GXFrameBuf.c TU, all 4 pieces already correctly GC/1.2.5n) - all 16 functions verified byte-identical against pre-fusion baseline. GXSetDispCopySrc/GXSetTexCopySrc/GXSetDispCopyDst/GXSetTexCopyDst/GXSetDispCopyFrame2Field/GXSetCopyClear/GXSetDispCopyGamma/GXSetCopyFilter: TRUE 100%. GXAdjustForOverscan (0x800EC648, was an unclaimed gap, real body ported from ac-decomp with 3 disasm-confirmed corrections): 94.0% fuzzy, pure instruction-scheduling order, not chased further. GXSetCopyClamp: real logic 100% correct, retail's cntlzw-based equality idiom vs this compile's subfic-based variant, not chased further. GXGetYScaleFactor/GXSetDispCopyYScale: real logic 100% correct, small -O4 scheduling/CSE-aggressiveness gaps (2nd anonymous .sdata2 int-to-double bias constant, cross-loop constant-reload difference), not chased further. GXCopyDisp: 99.89% fuzzy (real `__rlwimi` hand-fold fix applied, closed further by the project-wide GXWGFifo fix; remaining 2 raw bytes are a confirmed plateau - permuter run found nothing real, see file's own comment). GXCopyTex: 95.1% fuzzy, same __rlwimi fix + GXWGFifo improvement, remaining gap is the established __GXData-load-scheduling class. GXClearBoundingBox: real logic 100% correct, same __GXData-load-scheduling gap, permuter-confirmed plateau (9000+ iterations).
+            Object(NonMatching, "dolphin/gx/GXLight.c", extra_cflags=["-fp_contract off"]),  # unnamed .sdata2 pool constants; GXInitLightSpot register tie in 3 switch cases
+            Object(Matching, "dolphin/gx/GXPerf.c"),
+        ],
+    },
+    {
+        "lib": "dolphin/ai",
+        "mw_version": "GC/1.2.5n",
+        "cflags": cflags_sdk,
+        "progress_category": "sdk",
+        "objects": [
+            Object(Matching, "dolphin/ai/ai.c"),
+        ],
+    },
+    {
+        "lib": "dolphin/ar",
+        "mw_version": "GC/1.2.5n",
+        "cflags": cflags_sdk,
+        "progress_category": "sdk",
+        "objects": [
+            Object(Matching, "dolphin/ar/ar.c"),
+            Object(Matching, "dolphin/ar/arq.c"),
+        ],
+    },
+    {
+        "lib": "dolphin/ax",
+        "mw_version": "GC/1.2.5n",
+        "cflags": cflags_sdk,
+        "progress_category": "sdk",
+        "objects": [
+            Object(Matching, "dolphin/ax/DSPCode.c"),
+        ],
+    },
+    {
+        "lib": "dolphin/card",
+        "mw_version": "GC/1.2.5n",
+        "cflags": cflags_sdk,
+        "progress_category": "sdk",
+        "objects": [
+            Object(Matching, "dolphin/card/CARDBios.c"),
+            Object(Matching, "dolphin/card/CARDUnlock.c"),
+            Object(Matching, "dolphin/card/CARDRdwr.c"),
+            Object(NonMatching, "dolphin/card/CARDBlock.c"),  # Real Dolphin SDK file (2026-09-10): __CARDGetFatBlock/WriteCallback/EraseCallback/__CARDAllocBlock/__CARDFreeBlock/__CARDUpdateFatBlock. __CARDGetFatBlock was previously landed generically as game/sweep/sweep_800E500C.c's own fn_800E500C; folded in here now that its real identity/siblings are confirmed. __CARDFreeBlock (was fn_800E52C8) isn't in pikmin2's own trimmed CARDBlock.c (dead-stripped there) but is confirmed present here by its own real disasm - a `while(nBlock != 0xFFFF)` chain-walk tail-calling __CARDUpdateFatBlock, matching ac-decomp's src/static/dolphin/card/CARDBlock.c exactly (see kero_trk_ac_decomp_is_real_reference-style precedent: ac-decomp is the fuller reference for this SDK cluster too, not just TRK/MSL). Real file identity/order confirmed by cumulative size match of all 6 functions against ac-decomp's identically-laid-out file.
+            Object(Matching, "dolphin/card/CARDDir.c"),
+            Object(Matching, "dolphin/card/CARDCheck.c"),
+            Object(Matching, "dolphin/card/CARDMount.c"),
+            Object(Matching, "dolphin/card/CARDFormat.c"),
+            Object(Matching, "dolphin/card/CARDOpen.c"),
+            Object(NonMatching, "dolphin/card/CARDOpen_800E7BB0.c"),  # Continuation: CARDFastOpen/__CARDGetFileNo/CARDOpen/CARDClose/__CARDIsOpened. CARDOpen/CARDClose/__CARDIsOpened TRUE 100%; __CARDGetFileNo is inlined into CARDOpen at -O4 (no independent real address, matching pikmin2's own "@note Address: N/A"). CARDFastOpen was misidentified as __CARDGetFileNo by an earlier pass here - its own real disasm disproved that (2nd param is a bounds-checked file NUMBER, not a fileName pointer) - see its own comment for the real reconstruction and why it's split into its own file (avoiding a same-TU -inline auto quirk that silently folds __CARDIsWritable's whole body into this one call site). __CARDIsOpened (was fn_800E7E24, already auto-integrated as a size-only "return 0" match under game/sweep/sweep_800E7E24.c, now removed) is a literal always-FALSE stub in ac-decomp's own src/static/dolphin/card/CARDOpen.c (both parameters genuinely unused); folded in here now that its real identity/siblings are confirmed.
+            Object(Matching, "dolphin/card/CARDCreate.c"),
+            Object(Matching, "dolphin/card/CARDRead.c"),
+            Object(Matching, "dolphin/card/CARDWrite.c"),
+            Object(Matching, "dolphin/card/CARDDelete.c"),
+            Object(Matching, "dolphin/card/CARDStat.c"),
+            Object(Matching, "dolphin/card/CARDRename.c"),
+        ],
+    },
+    {
+        "lib": "dolphin/dsp",
+        "mw_version": "GC/1.2.5n",
+        "cflags": cflags_sdk,
+        "progress_category": "sdk",
+        "objects": [
+            Object(Matching, "dolphin/dsp/dsp.c"),
+            Object(NonMatching, "dolphin/dsp/dsp_task.c"),  # dolphin/dsp/dsp_task.c's own real Dolphin SDK cluster (pikmin2/tww dsp_task.c), landed via m2c_sweep.py + cross-reference. __DSP_debug_printf (was fn_800E1F08), __DSP_insert_task (was fn_800E26A8), DSPAddTask (was fn_800E1E98), __DSP_exec_task (was fn_800E237C), __DSP_boot_task (was fn_800E251C): all TRUE 100%, direct pikmin2/tww ports. __DSP_remove_task (was fn_800E2748, formerly landed as game/UnlinkActiveNode.c's MaybeUnlinkActiveNode with unconfirmed field names - real struct/global names now confirmed, moved here): still NonMatching, 2/37 instructions differ, the exact same pre-existing independent-instruction-scheduling tie documented at length in git log (confirmed genuinely unfixable via ~10 manual C variants + ~36000 decomp-permuter iterations back when this was MaybeUnlinkActiveNode). __DSPHandler (was fn_800E1F58, the real DSP interrupt-7 handler passed to __OSSetInterruptHandler(7, ...) from DSPInit): no C reference exists in pikmin2 or tww for this function specifically (both only declare its prototype) - transcribed from m2c + real disasm cross-check, logic believed correct but not independently source-verified against a reference; 2 of its own globals (lbl_8029C490/lbl_8029C494, an apparent "pending override task" pair) are still unconfirmed/unrenamed. See file's own per-function comments for full detail.
+        ],
+    },
+    {
+        "lib": "dolphin/odenotstub",
+        "mw_version": "GC/1.2.5n",
+        "cflags": cflags_sdk,
+        "progress_category": "sdk",
+        "objects": [
+            Object(Matching, "dolphin/odenotstub/odenotstub.c"),
         ],
     },
     {
@@ -1100,8 +1172,6 @@ config.libs = [
             Object(Matching, "game/HeapFreeThunk.c"),
             Object(Matching, "game/CreateTextWindow.c"),
             Object(Matching, "game/MaybeSetUnlockFlag.c"),
-            Object(Matching, "dolphin/dsp/dsp.c", mw_version="GC/1.2.5n"),
-            Object(NonMatching, "dolphin/dsp/dsp_task.c", mw_version="GC/1.2.5n"),  # dolphin/dsp/dsp_task.c's own real Dolphin SDK cluster (pikmin2/tww dsp_task.c), landed via m2c_sweep.py + cross-reference. __DSP_debug_printf (was fn_800E1F08), __DSP_insert_task (was fn_800E26A8), DSPAddTask (was fn_800E1E98), __DSP_exec_task (was fn_800E237C), __DSP_boot_task (was fn_800E251C): all TRUE 100%, direct pikmin2/tww ports. __DSP_remove_task (was fn_800E2748, formerly landed as game/UnlinkActiveNode.c's MaybeUnlinkActiveNode with unconfirmed field names - real struct/global names now confirmed, moved here): still NonMatching, 2/37 instructions differ, the exact same pre-existing independent-instruction-scheduling tie documented at length in git log (confirmed genuinely unfixable via ~10 manual C variants + ~36000 decomp-permuter iterations back when this was MaybeUnlinkActiveNode). __DSPHandler (was fn_800E1F58, the real DSP interrupt-7 handler passed to __OSSetInterruptHandler(7, ...) from DSPInit): no C reference exists in pikmin2 or tww for this function specifically (both only declare its prototype) - transcribed from m2c + real disasm cross-check, logic believed correct but not independently source-verified against a reference; 2 of its own globals (lbl_8029C490/lbl_8029C494, an apparent "pending override task" pair) are still unconfirmed/unrenamed. See file's own per-function comments for full detail.
             Object(Matching, "game/PersistentGameState.c"),
             Object(Matching, "game/DolphinRuntimeState.c"),
             Object(Matching, "game/OSInternalStateGap1a.c", extra_cflags=["-sdata 12", "-sdata2 12"]),
@@ -1125,7 +1195,6 @@ config.libs = [
             Object(NonMatching, "game/QuatToMtx44.c"),  # QuatToMtx44 (was fn_8014323C) - converts a unit quaternion into a 4x4 pure-rotation matrix via the standard formula; confirmed via direct disasm (straight-line paired-scalar arithmetic, no branches/calls). Called from game/MaybeEvaluateAnimChannel.c with either QuatSlerp's own output or a raw un-interpolated keyframe quaternion.
             Object(Matching, "game/HermiteBasis.c"),
             Object(Matching, "amcstubs/AmcExi2Stubs.c"),
-            Object(Matching, "dolphin/odenotstub/odenotstub.c", mw_version="GC/1.2.5n"),
         ],
     },
     {
@@ -1565,8 +1634,6 @@ config.libs = [
             Object(Matching, "game/SoundModeByte.c"),
             Object(Matching, "game/Nop_800D5BCC.c"),
             Object(Matching, "game/Nop_800D8828.c"),
-            Object(NonMatching, "dolphin/dvd/dvd_9.c"),  # Fused 2026-09-12 from 3 address-contiguous split files (this file's own former DVDGetCurrentDiskID-only content, dvd_10.c, DVDTestAlarm.c) spanning 0x800DAE88-0x800DB0DC - all real verbatim pikmin2 dvd.c ports landed as __OSReboot dependencies; each piece's own "not contiguous with any claimed sibling" comment was true only relative to dvd_5.c/dvd_1.c, not to each other. DVDGetCurrentDiskID: TRUE 100%. DVDCheckDisk/__DVDPrepareResetAsync: re-examined during this fusion via raw_bytes_match (not just the old "TRUE 100% both" claim) - actually NonMatching, diverging from their very first instruction with a real relocation-position swap on ResumeFromHere/PauseFlag respectively; real logic 100% confirmed correct against pikmin2, a genuine pre-existing gap the old comment overclaimed, carried over byte-identical to the pre-fusion baseline, not chased further this pass. __DVDTestAlarm: NonMatching, 6/16 real diffs, retail's own prologue defers its stack-frame allocation to only the branch that needs it - a genuine -O4 tie-break, not chased further (see file's own comment).
-            Object(Matching, "dolphin/ai/ai.c", mw_version="GC/1.2.5n"),
         ],
     },
     {
@@ -1575,35 +1642,7 @@ config.libs = [
         "cflags": cflags_base,
         "progress_category": "game",
         "objects": [
-            Object(Matching, "dolphin/card/CARDBios.c", mw_version="GC/1.2.5n"),
-            Object(Matching, "dolphin/card/CARDUnlock.c", mw_version="GC/1.2.5n"),
-            Object(Matching, "dolphin/card/CARDRdwr.c", mw_version="GC/1.2.5n"),
             Object(Matching, "game/GetCardXferred.c"),
-            Object(NonMatching, "dolphin/card/CARDBlock.c", mw_version="GC/1.2.5n"),  # Real Dolphin SDK file (2026-09-10): __CARDGetFatBlock/WriteCallback/EraseCallback/__CARDAllocBlock/__CARDFreeBlock/__CARDUpdateFatBlock. __CARDGetFatBlock was previously landed generically as game/sweep/sweep_800E500C.c's own fn_800E500C; folded in here now that its real identity/siblings are confirmed. __CARDFreeBlock (was fn_800E52C8) isn't in pikmin2's own trimmed CARDBlock.c (dead-stripped there) but is confirmed present here by its own real disasm - a `while(nBlock != 0xFFFF)` chain-walk tail-calling __CARDUpdateFatBlock, matching ac-decomp's src/static/dolphin/card/CARDBlock.c exactly (see kero_trk_ac_decomp_is_real_reference-style precedent: ac-decomp is the fuller reference for this SDK cluster too, not just TRK/MSL). Real file identity/order confirmed by cumulative size match of all 6 functions against ac-decomp's identically-laid-out file.
-            Object(Matching, "dolphin/card/CARDDir.c", mw_version="GC/1.2.5n"),
-            Object(Matching, "dolphin/card/CARDCheck.c", mw_version="GC/1.2.5n"),
-            Object(Matching, "dolphin/card/CARDMount.c", mw_version="GC/1.2.5n"),
-            Object(Matching, "dolphin/card/CARDFormat.c", mw_version="GC/1.2.5n"),
-            Object(Matching, "dolphin/card/CARDOpen.c", mw_version="GC/1.2.5n"),
-            Object(NonMatching, "dolphin/card/CARDOpen_800E7BB0.c", mw_version="GC/1.2.5n"),  # Continuation: CARDFastOpen/__CARDGetFileNo/CARDOpen/CARDClose/__CARDIsOpened. CARDOpen/CARDClose/__CARDIsOpened TRUE 100%; __CARDGetFileNo is inlined into CARDOpen at -O4 (no independent real address, matching pikmin2's own "@note Address: N/A"). CARDFastOpen was misidentified as __CARDGetFileNo by an earlier pass here - its own real disasm disproved that (2nd param is a bounds-checked file NUMBER, not a fileName pointer) - see its own comment for the real reconstruction and why it's split into its own file (avoiding a same-TU -inline auto quirk that silently folds __CARDIsWritable's whole body into this one call site). __CARDIsOpened (was fn_800E7E24, already auto-integrated as a size-only "return 0" match under game/sweep/sweep_800E7E24.c, now removed) is a literal always-FALSE stub in ac-decomp's own src/static/dolphin/card/CARDOpen.c (both parameters genuinely unused); folded in here now that its real identity/siblings are confirmed.
-            Object(Matching, "dolphin/card/CARDCreate.c", mw_version="GC/1.2.5n"),
-            Object(Matching, "dolphin/card/CARDRead.c", mw_version="GC/1.2.5n"),
-            Object(Matching, "dolphin/card/CARDWrite.c", mw_version="GC/1.2.5n"),
-            Object(Matching, "dolphin/card/CARDDelete.c", mw_version="GC/1.2.5n"),
-            Object(Matching, "dolphin/card/CARDStat.c", mw_version="GC/1.2.5n"),
-            Object(Matching, "dolphin/card/CARDRename.c", mw_version="GC/1.2.5n"),
-            Object(NonMatching, "dolphin/gx/GXFrameBuf.c", mw_version="GC/1.2.5n"),  # Fused 2026-09-12 from GXFrameBuf_4/_2/_5.c + this file (address-contiguous, real single pikmin2 GXFrameBuf.c TU, all 4 pieces already correctly GC/1.2.5n) - all 16 functions verified byte-identical against pre-fusion baseline. GXSetDispCopySrc/GXSetTexCopySrc/GXSetDispCopyDst/GXSetTexCopyDst/GXSetDispCopyFrame2Field/GXSetCopyClear/GXSetDispCopyGamma/GXSetCopyFilter: TRUE 100%. GXAdjustForOverscan (0x800EC648, was an unclaimed gap, real body ported from ac-decomp with 3 disasm-confirmed corrections): 94.0% fuzzy, pure instruction-scheduling order, not chased further. GXSetCopyClamp: real logic 100% correct, retail's cntlzw-based equality idiom vs this compile's subfic-based variant, not chased further. GXGetYScaleFactor/GXSetDispCopyYScale: real logic 100% correct, small -O4 scheduling/CSE-aggressiveness gaps (2nd anonymous .sdata2 int-to-double bias constant, cross-loop constant-reload difference), not chased further. GXCopyDisp: 99.89% fuzzy (real `__rlwimi` hand-fold fix applied, closed further by the project-wide GXWGFifo fix; remaining 2 raw bytes are a confirmed plateau - permuter run found nothing real, see file's own comment). GXCopyTex: 95.1% fuzzy, same __rlwimi fix + GXWGFifo improvement, remaining gap is the established __GXData-load-scheduling class. GXClearBoundingBox: real logic 100% correct, same __GXData-load-scheduling gap, permuter-confirmed plateau (9000+ iterations).
-            Object(NonMatching, "dolphin/gx/GXLight.c", mw_version="GC/1.2.5n", extra_cflags=["-fp_contract off"]),  # unnamed .sdata2 pool constants; GXInitLightSpot register tie in 3 switch cases
-            Object(Matching, "dolphin/gx/GXPerf.c", mw_version="GC/1.2.5n"),
-        ],
-    },
-    {
-        "lib": "game/sweep",
-        "mw_version": config.linker_version,
-        "cflags": cflags_base,
-        "progress_category": "game",
-        "objects": [
-            Object(Matching, "dolphin/ax/DSPCode.c"),
         ],
     },
     {
@@ -1613,7 +1652,6 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(NonMatching, "game/fn_801202C4.c"),  # MaybeParseSoundCommandStream (was fn_801202C4): a command-byte-stream opcode interpreter for the sound-effect/mixing subsystem, bump-allocating a 0x6BC-byte SoundCmdParseState (include/game/SoundCmdInterp.h) out of a caller-given scratch arena, then dispatching FF-sync-prefixed opcodes to the other files landed alongside this one. 40% fuzzy_match_percent - real switch-dispatch shape confirmed correct, residual is an arg-forwarding move-encoding tie-break at the tail call. See file's own doc comment.
-            Object(Matching, "dolphin/sweep/sweep_80120508.c", mw_version="GC/1.2.5n"),
             Object(NonMatching, "game/fn_8012054C.c"),  # MaybeParseSoundStreamHeader (opcode 0xC0, 91% fuzzy) + MaybeParseSoundChannelRouting (opcode 0xDA, 85% fuzzy), both first-time decompiles of a previously fully-unclaimed gap. See each function's own doc comment.
             # fn_801207A4 (opcode 0xDB handler, 0x3BC bytes, float-table-scaling loops, no further undecompiled callees) intentionally left unclaimed for a future pass.
             Object(NonMatching, "game/fn_80120B60.c"),  # MaybeBuildSoundCommandBlockTable (opcode 0xC4 handler): first-time decompile of a previously fully-unclaimed gap. Calls the still-undecompiled fn_80120D40/fn_80120E30/fn_80120E98 helper cluster (RLE/table-expansion routines, not reverse engineered this pass). Real size confirmed correct (both 0x1E0 bytes); low 1% fuzzy_match_percent from a cascading register-allocation/prologue-shape difference, not chased further. See file's own doc comment.
@@ -1777,12 +1815,10 @@ config.libs = [
     {
         "lib": "dolphin/sweep",
         "mw_version": "GC/1.2.5n",
-        "cflags": cflags_base,
+        "cflags": cflags_sdk,
         "progress_category": "sdk",
         "objects": [
-            Object(NonMatching, "dolphin/os/__ppc_eabi_init.c"),  # Fused 2026-09-12 from 3 address-contiguous split files (sweep_800D6EA8.c, this file's own former content, sweep_800D6F1C.c) spanning 0x800D6EA8-0x800D6F3C - real MSL/runtime functions confirmed against pikmin2's own src/Dolphin/os/__ppc_eabi_init.cpp. __init_user/_ExitProcess: TRUE 100%, unaffected by the merge. __init_cpp: real MSL/runtime function, ported directly, now restored to `static` (matching pikmin2's real declaration) since its only caller __init_user is back in the same TU. NonMatching: logic 100% confirmed (real _ctors-walking loop, every relocation/branch matches), but retail has a real -O4 instruction-scheduling difference (early _ctors address computation) plus 2 extra redundant no-op branches at the loop entry (84 vs our 76 bytes) - see file's own comment.
-            Object(Matching, "dolphin/ar/ar.c", mw_version="GC/1.2.5n"),
-            Object(Matching, "dolphin/ar/arq.c", mw_version="GC/1.2.5n"),
+            Object(Matching, "dolphin/sweep/sweep_80120508.c"),
         ],
     },
     {

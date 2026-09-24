@@ -1,6 +1,5 @@
 #include <dolphin/types.h>
-#include <dolphin/os/OSMutex.h>
-#include <dolphin/os/OSCache.h>
+#include <dolphin/os.h>
 #include <dolphin/card.h>
 #include <string.h>
 #include "game/CardWorkerState.h"
@@ -116,7 +115,7 @@ void *MaybeCardWorkerThreadMain(void *arg) {
                 g_cardWorkerState.recordCount = 0;
                 OSUnlockMutex(&g_cardWorkerState.recordMutex);
                 g_cardWorkerState.jobSize = CARD_WORKAREA_SIZE;
-                mountResult = CARDMount(channel, (CARDMemoryCard *) arg2, NULL);
+                mountResult = CARDMount(channel, (void *) arg2, NULL);
                 if (mountResult == CARD_RESULT_BROKEN) {
                     result = CARDGetSectorSize(channel, &g_cardWorkerState.sectorSize);
                     if (result < 0) {

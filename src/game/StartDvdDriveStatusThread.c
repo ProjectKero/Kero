@@ -30,7 +30,7 @@ s32 StartDvdDriveStatusThread(void) {
     DvdDriveStatusThreadState *state = (DvdDriveStatusThreadState *) g_maybeDvdDriverState;
 
     state->command = 1;
-    if (OSCreateThread(&state->osThread, DvdDriveStatusThreadMain, state, (u8 *) state + 0x4328, 0x4000, 0x1E, 1)) {
+    if (OSCreateThread(&state->osThread, (void *(*)(void *)) DvdDriveStatusThreadMain, state, (u8 *) state + 0x4328, 0x4000, 0x1E, 1)) {
         OSResumeThread(&state->osThread);
         return 1;
     }

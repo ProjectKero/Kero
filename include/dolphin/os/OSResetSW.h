@@ -1,11 +1,20 @@
-#ifndef _DOLPHIN_OS_OSRESETSW
-#define _DOLPHIN_OS_OSRESETSW
+#ifndef _DOLPHIN_OSRESETSW_H_
+#define _DOLPHIN_OSRESETSW_H_
 
 #include <dolphin/types.h>
-#include <dolphin/os/OSInterrupt.h>
-#include <dolphin/os/OSContext.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef void (*OSResetCallback)(void);
+
+OSResetCallback OSSetResetCallback(OSResetCallback callback);
+BOOL OSGetResetSwitchState(void);
 BOOL OSGetResetButtonState(void);
-void __OSResetSWInterruptHandler(__OSInterrupt interrupt, OSContext *context);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

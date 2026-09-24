@@ -2,8 +2,8 @@
 #include "game/ActorManager.h"
 #include <string.h>
 #include "m2c_macros.h"
-#include "dolphin/gx/GXMisc.h"
-#include "dolphin/gx/GXTexture.h"
+#include <dolphin/gx.h>
+#include <dolphin/gx.h>
 #include "game/AllocNextZeroedTableEntry.h"
 #include "game/fn_80134D70.h"
 #include "game/SetupActorFogCurveParams.h"

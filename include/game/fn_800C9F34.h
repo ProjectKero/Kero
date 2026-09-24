@@ -2,7 +2,7 @@
 #define GAME_FN_800C9F34
 
 #include <dolphin/types.h>
-#include "dolphin/vec.h"
+#include <dolphin/mtx.h>
 #include "game/GroundProbeTreeNode.h"
 
 /* Real signature confirmed via ground-truth disasm: `arg0` is really an

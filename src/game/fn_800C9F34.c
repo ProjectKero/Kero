@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "dolphin/vec.h"
+#include <dolphin/mtx.h>
 #include "game/fn_800C9F34.h"
 #include "game/CheckAabbOverlap.h"
 #include "game/GroundProbeTreeNode.h"

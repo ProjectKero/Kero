@@ -2,7 +2,7 @@
 #define _GAME_SKINNEDMESHENTRY
 
 #include <dolphin/types.h>
-#include <dolphin/vec.h>
+#include <dolphin/mtx.h>
 
 /* The shared per-record mesh-entry sub-object (`record+0x20`) that
  * game/BlendVertexSkinningWeights.c/game/TestSweepVsSkinnedMeshEntry.c/

@@ -1,100 +1,70 @@
-#include <dolphin/types.h>
 #include <dolphin/card.h>
-#include <dolphin/os.h>
-#include <dolphin/hw_regs.h>
-#include <string.h>
 
-/* Real card-info array (size 0x110 per CARDControl, see include/dolphin/card.h)
- * - see dolphin/card/CARDBios.c's own comment for the other real-SDK users of
- * this same still-unclaimed .bss global; kept as a local byte-array extern
- * here rather than __CARDBlock[2] to avoid a cross-file data-claim rename
- * outside this claim's own scope. */
-extern CARDControl __CARDBlock[2];
+#include "os/__os.h"
+#include "__card.h"
 
-static void FormatCallback(s32 channel, s32 result);
-
-/**
- * @note Address: 0x800E709C
- * @note Size: 0x144
- * @note Match: 100% (fuzzy)
- *
- * Real SDK function `FormatCallback` (Dolphin CARD library, file-static)
- * - __CARDFormatRegionAsync's own callback, chained through erasing then
- * writing every system block. Ported directly from pikmin2's
- * identically-built src/Dolphin/card/CARDFormat.c.
- */
-static void FormatCallback(s32 channel, s32 result) {
-    CARDControl *card;
+static void FormatCallback(s32 chan, s32 result) {
+    CARDControl* card;
     CARDCallback callback;
 
-    card = &__CARDBlock[channel];
-    if (result < 0) {
+    card = &__CARDBlock[chan];
+    if (result < 0)
         goto error;
-    }
 
     ++card->formatStep;
     if (card->formatStep < CARD_NUM_SYSTEM_BLOCK) {
-        result = __CARDEraseSector(channel, (u32) card->sectorSize * card->formatStep, FormatCallback);
-        if (0 <= result) {
+        result = __CARDEraseSector(chan, (u32)card->sectorSize * card->formatStep, FormatCallback);
+        if (result >= 0)
             return;
-        }
     } else if (card->formatStep < 2 * CARD_NUM_SYSTEM_BLOCK) {
         int step = card->formatStep - CARD_NUM_SYSTEM_BLOCK;
-        result = __CARDWrite(channel, (u32) card->sectorSize * step, CARD_SYSTEM_BLOCK_SIZE,
-                              (u8 *) card->workArea + (CARD_SYSTEM_BLOCK_SIZE * step), FormatCallback);
-        if (result >= 0) {
+        result = __CARDWrite(chan, (u32)card->sectorSize * step, CARD_SYSTEM_BLOCK_SIZE,
+                             (u8* )card->workArea + (CARD_SYSTEM_BLOCK_SIZE * step), FormatCallback);
+        if (result >= 0)
             return;
-        }
     } else {
-        card->currentDir = &card->workArea->dirBlock;
-        memcpy(card->currentDir, &card->workArea->dirBlockBackup, CARD_SYSTEM_BLOCK_SIZE);
-
-        card->currentFat = &card->workArea->blockAllocMap;
-        memcpy(card->currentFat, &card->workArea->blockAllocMapBackup, CARD_SYSTEM_BLOCK_SIZE);
+        card->currentDir = (CARDDir*)((u8*)card->workArea + (1 + 0) * CARD_SYSTEM_BLOCK_SIZE);
+        memcpy(card->currentDir, (u8*)card->workArea + (1 + 1) * CARD_SYSTEM_BLOCK_SIZE, CARD_SYSTEM_BLOCK_SIZE);
+        card->currentFat = (u16*)((u8*)card->workArea + (3 + 0) * CARD_SYSTEM_BLOCK_SIZE);
+        memcpy(card->currentFat, (u8*)card->workArea + (3 + 1) * CARD_SYSTEM_BLOCK_SIZE, CARD_SYSTEM_BLOCK_SIZE);
     }
 
 error:
     callback = card->apiCallback;
     card->apiCallback = NULL;
     __CARDPutControlBlock(card, result);
-    callback(channel, result);
+    ASSERTLINE(133, callback);
+    callback(chan, result);
 }
 
-/**
- * @note Address: 0x800E71E0
- * @note Size: 0x658
- * @note Match: 100% (fuzzy)
- *
- * Real SDK function `__CARDFormatRegionAsync` (Dolphin CARD library),
- * ported from pikmin2's src/Dolphin/card/CARDFormat.c.
- */
-s32 __CARDFormatRegionAsync(s32 channel, u16 encode, CARDCallback callback) {
-    CARDControl *card;
-    CARDID *id;
-    CARDDirectoryBlock *dir;
-    CARDFatBlock *fat;
+s32 __CARDFormatRegionAsync(s32 chan, u16 encode, CARDCallback callback) {
+    CARDControl* card;
+    CARDID* id;
+    CARDDir* dir;
+    u16* fat;
     s16 i;
     s32 result;
-    OSSram *sram;
-    OSSramEx *sramEx;
-    u16 viDTVStatus;
+    OSSram* sram;
+    OSSramEx* sramEx;
+    u16 dvdstatus;
     OSTime time;
     OSTime rand;
 
-    result = __CARDGetControlBlock(channel, &card);
-    if (result < 0) {
-        return result;
-    }
+    ASSERTLINE(167, encode == CARD_ENCODE_ANSI || encode == CARD_ENCODE_SJIS);
+    ASSERTLINE(168, 0 <= chan && chan < 2);
 
-    id = &card->workArea->header.id;
+    result = __CARDGetControlBlock(chan, &card);
+    if (result < 0)
+        return result;
+
+    id = (CARDID*)card->workArea;
     memset(id, 0xff, CARD_SYSTEM_BLOCK_SIZE);
-    viDTVStatus = __VIRegs[55];
+    dvdstatus = __VIRegs[55];
 
     id->encode = encode;
-
     sram = __OSLockSram();
-    *(u32 *) &id->serial[20] = sram->counterBias;
-    *(u32 *) &id->serial[24] = sram->language;
+    *(u32*)&id->serial[20] = sram->counterBias;
+    *(u32*)&id->serial[24] = sram->language;
     __OSUnlockSram(FALSE);
 
     rand = time = OSGetTime();
@@ -102,62 +72,66 @@ s32 __CARDFormatRegionAsync(s32 channel, u16 encode, CARDCallback callback) {
     sramEx = __OSLockSramEx();
     for (i = 0; i < 12; i++) {
         rand = (rand * 1103515245 + 12345) >> 16;
-        id->serial[i] = (u8) (sramEx->flashID[channel][i] + rand);
+        id->serial[i] = (u8)(sramEx->flashID[chan][i] + rand);
         rand = ((rand * 1103515245 + 12345) >> 16) & 0x7FFF;
     }
     __OSUnlockSramEx(FALSE);
 
-    *(u32 *) &id->serial[28] = viDTVStatus;
-    *(OSTime *) &id->serial[12] = time;
+    *(u32*)&id->serial[28] = dvdstatus;
+    *(OSTime*)&id->serial[12] = time;
 
     id->deviceID = 0;
     id->size = card->size;
     __CARDCheckSum(id, sizeof(CARDID) - sizeof(u32), &id->checkSum, &id->checkSumInv);
 
     for (i = 0; i < 2; i++) {
-        CARDDirCheck *check;
+        CARDDirCheck* check;
 
-        dir = CARDGetDirectoryBlock(card, i);
+        dir = (CARDDir*)((u8*)card->workArea + (1 + i) * CARD_SYSTEM_BLOCK_SIZE);
         memset(dir, 0xff, CARD_SYSTEM_BLOCK_SIZE);
-        check = &dir->check;
+        check = CARDGetDirCheck(dir);
         check->checkCode = i;
         __CARDCheckSum(dir, CARD_SYSTEM_BLOCK_SIZE - sizeof(u32), &check->checkSum, &check->checkSumInv);
     }
+
     for (i = 0; i < 2; i++) {
-        fat = CARDGetFatBlock(card, i);
+        fat = (u16*)((u8*)card->workArea + (3 + i) * CARD_SYSTEM_BLOCK_SIZE);
         memset(fat, 0x00, CARD_SYSTEM_BLOCK_SIZE);
-        fat->checkCode = (u16) i;
-        fat->freeBlocks = (u16) (card->cBlock - CARD_NUM_SYSTEM_BLOCK);
-        fat->lastAllocBlock = CARD_NUM_SYSTEM_BLOCK - 1;
-        __CARDCheckSum(&fat->checkCode, CARD_SYSTEM_BLOCK_SIZE - sizeof(u32), &fat->checkSum, &fat->checkSumInv);
+        fat[CARD_FAT_CHECKCODE] = (u16)i;
+        fat[CARD_FAT_FREEBLOCKS] = (u16)(card->cBlock - CARD_NUM_SYSTEM_BLOCK);
+        fat[CARD_FAT_LASTSLOT] = CARD_NUM_SYSTEM_BLOCK - 1;
+        __CARDCheckSum(&fat[CARD_FAT_CHECKCODE], CARD_SYSTEM_BLOCK_SIZE - sizeof(u32), &fat[CARD_FAT_CHECKSUM],
+                       &fat[CARD_FAT_CHECKSUMINV]);
     }
 
     card->apiCallback = callback ? callback : __CARDDefaultApiCallback;
     DCStoreRange(card->workArea, CARD_WORKAREA_SIZE);
 
     card->formatStep = 0;
-    result = __CARDEraseSector(channel, (u32) card->sectorSize * card->formatStep, FormatCallback);
-    if (result < 0) {
+    result = __CARDEraseSector(chan, (u32)card->sectorSize * card->formatStep, FormatCallback);
+    if (result < 0)
         __CARDPutControlBlock(card, result);
-    }
     return result;
 }
 
-/**
- * @note Address: 0x800E7838
- * @note Size: 0x54
- * @note Match: 100% (fuzzy)
- *
- * Real SDK function `CARDFormat` (Dolphin CARD library) - the flat,
- * single-function version (no separate CARDFormatAsync layer - that
- * doesn't appear as its own real address in this project's gap, matching
- * pikmin2's own equally-flat src/Dolphin/card/CARDFormat.c). Ported
- * directly from pikmin2's identically-built source.
- */
-s32 CARDFormat(s32 channel) {
-    s32 result = __CARDFormatRegionAsync(channel, __CARDGetFontEncode(), __CARDSyncCallback);
+s32 __CARDFormatRegion(s32 chan, u16 encode) {
+    s32 result = __CARDFormatRegionAsync(chan, encode, &__CARDSyncCallback);
     if (result < 0) {
         return result;
     }
-    return __CARDSync(channel);
+
+    return __CARDSync(chan);
+}
+
+s32 CARDFormatAsync(s32 chan, CARDCallback callback) {
+    return __CARDFormatRegionAsync(chan, __CARDGetFontEncode(), callback);
+}
+
+s32 CARDFormat(s32 chan) {
+    s32 result = __CARDFormatRegionAsync(chan, __CARDGetFontEncode(), &__CARDSyncCallback);
+    if (result < 0) {
+        return result;
+    }
+
+    return __CARDSync(chan);
 }

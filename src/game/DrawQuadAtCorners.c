@@ -1,6 +1,5 @@
 #include <dolphin/types.h>
-#include <dolphin/gx/GXVert.h>
-#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx.h>
 #include "game/DrawQuadAtCorners.h"
 
 /**

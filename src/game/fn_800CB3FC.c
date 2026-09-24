@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "dolphin/vec.h"
+#include <dolphin/mtx.h>
 #include "game/fn_800CB3FC.h"
 #include "game/OctreeNode.h"
 #include "game/fn_800C99F0.h"

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include <dolphin/vec.h>
+#include <dolphin/mtx.h>
 #include <game/ActorEventRecord.h>
 #include <dolphin/mtx.h>
 #include "game/MaybeInitActorVec6AndAngleFields.h"

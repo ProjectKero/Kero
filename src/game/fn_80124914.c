@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include <dolphin/os/OSCache.h>
+#include <dolphin/os.h>
 #include "game/fn_801263C0.h"
 #include "game/fn_80126A3C.h"
 #include "game/fn_801270E4.h"

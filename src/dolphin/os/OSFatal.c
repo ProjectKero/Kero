@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include <dolphin/vi.h>
-#include <dolphin/gx/GXInit.h>
-#include <dolphin/gx/GXMisc.h>
+#include <dolphin/gx.h>
+#include <dolphin/gx.h>
 #include <dolphin/ai.h>
 #include <dolphin/hw_regs.h>
 #include <string.h>
@@ -127,14 +127,14 @@ loop:
  * Real SDK name/body, verbatim (dolsdk2004's src/os/OSFatal.c
  * ConfigureVideo - not in pikmin2, which never links OSFatal.c at all;
  * see this project's own vi.h comment on VIConfigurePan for the same
- * "not actually stripped" correction). Builds a GXRenderModeObjKero for
+ * "not actually stripped" correction). Builds a GXRenderModeObj for
  * a given framebuffer size, keyed off VIGetTvFormat()'s raw TV format
  * (and, for NTSC/MPAL, the real __VIRegs[VI_CLOCK_SEL] hardware bit),
  * then calls VIConfigure + VIConfigurePan(0,0,640,480). Real caller: the
  * error-screen renderer (MaybeRenderErrorScreen, still unclaimed).
  */
 void ConfigureVideo(u16 xfbW, u16 xfbH) {
-    GXRenderModeObjKero mode;
+    GXRenderModeObj mode;
 
     mode.fbWidth = xfbW;
     mode.efbHeight = 480;

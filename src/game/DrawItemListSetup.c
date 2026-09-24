@@ -7,7 +7,7 @@
 #include "game/GetTexCacheEntryPtr.h"
 #include "game/SetChannelMtx.h"
 #include "game/BuildRotationMatrices.h"
-#include <dolphin/gx/GXTexture.h>
+#include <dolphin/gx.h>
 #include "game/GetReflectionAngle.h"
 #include "game/MtxRowConcat.h"
 #include "game/TransformPoint.h"

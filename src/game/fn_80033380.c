@@ -1,10 +1,8 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
-#include <dolphin/gx/GXEnum.h>
-#include <dolphin/gx/GXGeometry.h>
-#include <dolphin/gx/GXVert.h>
-#include <dolphin/gx/GXAttr.h>
-#include <dolphin/gx/GXMisc.h>
+#include <dolphin/gx.h>
+#include <dolphin/gx.h>
+#include <dolphin/gx.h>
 #include "game/Message.h"
 #include "game/TevStageSetters.h"
 #include "game/DrawEngineFlush.h"

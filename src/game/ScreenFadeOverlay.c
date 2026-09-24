@@ -1,7 +1,5 @@
 #include <dolphin/types.h>
-#include <dolphin/gx/GXEnum.h>
-#include <dolphin/gx/GXGeometry.h>
-#include <dolphin/gx/GXVert.h>
+#include <dolphin/gx.h>
 #include "game/ScreenFadeOverlay.h"
 #include "game/LerpScreenFadeOverlay.h"
 #include "game/RenderEngine.h"

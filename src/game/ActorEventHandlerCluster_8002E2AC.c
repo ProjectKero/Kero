@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
-#include <dolphin/vec.h>
+#include <dolphin/mtx.h>
 #include "game/fn_8005AC24.h"
 #include "game/fn_8005ACE4.h"
 #include "game/fn_8005AD1C.h"

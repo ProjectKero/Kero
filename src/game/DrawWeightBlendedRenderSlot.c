@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
-#include <dolphin/gx/GXEnum.h>
-#include <dolphin/gx/GXGeometry.h>
-#include <dolphin/gx/GXMisc.h>
+#include <dolphin/gx.h>
+#include <dolphin/gx.h>
 #include "game/RenderSlotFlags.h"
 #include "game/Message.h"
 #include "game/TevStageSetters.h"

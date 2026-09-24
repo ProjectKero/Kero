@@ -1,48 +1,59 @@
-#include <dolphin/types.h>
-#include <dolphin/os.h>
+#include <dolphin/base/PPCArch.h>
 #include <dolphin/db.h>
+#include <dolphin/os.h>
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
+u8 DBStack[0x1000];
+u8* DBStackEnd = DBStack + (sizeof(DBStack) - 8);
+BOOL DBVerbose;
+DBInterface* __DBInterface;
 
-static DBInterface* __DBInterface;
-static int DBVerbose;
-
-static void __DBExceptionDestinationAux(void);
-static void __DBExceptionDestination(void);
-
-/* real SDK name/body, verbatim (pikmin2 db.c) */
 void DBInit(void) {
-    __DBInterface = (void*) IsDebuggerPresent;
-    *(u32*) ExceptionHookDestination = (u32) __DBExceptionDestination - OS_BASE_CACHED;
-    DBVerbose = 1;
+    __DBInterface = OSPhysicalToCached(0x40);
+    __DBInterface->ExceptionDestination = (void *)OSCachedToPhysical(__DBExceptionDestination);
+    DBVerbose = TRUE;
 }
 
-static void __DBExceptionDestinationAux(void) {
-    u8 dummy[8];
-    OSContext* ctx = (void*) (OS_BASE_CACHED + *(u32*) 0xC0);
+BOOL DBIsDebuggerPresent(void) {
+    if (__DBInterface == NULL)
+        return FALSE;
+    return __DBInterface->bPresent;
+}
+
+void __DBExceptionDestinationAux(void) {
+    u32* contextAddr;
+    OSContext* context;
+
+    contextAddr = (void*)0xC0;
+    context = OSPhysicalToCached(*contextAddr);
     OSReport("DBExceptionDestination\n");
-    OSDumpContext(ctx);
+    OSDumpContext(context);
     PPCHalt();
 }
 
-ASM static void __DBExceptionDestination(void)
-{
-#ifdef __MWERKS__ // clang-format off
+asm void __DBExceptionDestination(void) {
     nofralloc
     mfmsr r3
     ori r3, r3, 0x30
     mtmsr r3
     b __DBExceptionDestinationAux
-#endif // clang-format on
 }
 
-s32 __DBIsExceptionMarked(u8 a) {
-    return __DBInterface->unk4 & (1 << a);
+BOOL __DBIsExceptionMarked(__OSException exception) {
+    u32 mask = (1 << exception);
+    return __DBInterface->exceptionMask & mask;
 }
 
-void DBPrintf(const char* format, ...) {
+void __DBMarkException(__OSException exception, int value) {
+    u32 mask = (1 << exception);
+
+    if (value != 0)
+        __DBInterface->exceptionMask = __DBInterface->exceptionMask | mask;
+    else
+        __DBInterface->exceptionMask = __DBInterface->exceptionMask & ~mask;
 }
+
+void __DBSetPresent(u32 value) {
+    __DBInterface->bPresent = value;
+}
+
+void DBPrintf(char* str, ...) {}

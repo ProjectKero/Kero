@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/dvd.h>
-#include <dolphin/vec.h>
-#include <dolphin/os/OSFatal.h>
+#include <dolphin/mtx.h>
 #include "game/GameState.h"
 #include "game/Message.h"
 #include "game/AmbientSoundChannelState.h"

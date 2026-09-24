@@ -1,6 +1,5 @@
 #include <dolphin/types.h>
-#include <dolphin/gx/GXVert.h>
-#include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx.h>
 #include "game/Message.h"
 #include "game/LayoutTextLine.h"
 #include "game/DrawEngineFlush.h"

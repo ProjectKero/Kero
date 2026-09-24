@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include <dolphin/vec.h>
+#include <dolphin/mtx.h>
 #include "game/fn_800CB750.h"
 
 extern f32 lbl_8029F13C; /* -FLT_MAX - "no candidate yet" sentinel, same idiom as

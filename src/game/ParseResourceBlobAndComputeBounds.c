@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include <dolphin/vec.h>
+#include <dolphin/mtx.h>
 #include <string.h>
 #include <game/GameHeap.h>
 #include <game/RenderPipelineState.h>

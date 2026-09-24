@@ -1,6 +1,5 @@
 #include <dolphin/types.h>
-#include <dolphin/os/OSMutex.h>
-#include <dolphin/os/OSCache.h>
+#include <dolphin/os.h>
 #include <dolphin/card.h>
 #include <dolphin/dvd.h>
 #include <string.h>
@@ -316,7 +315,7 @@ s32 MaybeScanCardFileRecords(s32 channel, void *data) {
         record = records + g_cardWorkerState.recordCount;
         stat = (CARDStat *) record->statBytes;
 
-        if (CARDGetStatus(channel, fileNo, stat) < 0 || memcmp(stat->gameName, diskId->game_name, 4) != 0 ||
+        if (CARDGetStatus(channel, fileNo, stat) < 0 || memcmp(stat->gameName, diskId->gameName, 4) != 0 ||
             memcmp(stat->company, diskId->company, 2) != 0) {
             continue;
         }

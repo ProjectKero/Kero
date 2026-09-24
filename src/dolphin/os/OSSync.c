@@ -1,53 +1,33 @@
-#include <dolphin/types.h>
-#include <dolphin/os/OSCache.h>
-#include <string.h>
-#include "dolphin/os/__OSSystemCallVectorEnd.h"
-#include "dolphin/os/__OSSystemCallVectorStart.h"
+#include <dolphin.h>
+#include <dolphin/os.h>
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
+#include "__os.h"
 
-#define OS_SYS_CALL_HANDLER ((void *)0x80000C00)
-#define OS_HANDLER_SLOT_SIZE 0x100
+// prototypes
+void __OSSystemCallVectorStart(void);
+void __OSSystemCallVectorEnd(void);
 
-/**
- * @note Address: 0x800D5B48
- * @note Size: 0x20
- * @note Match: 100% (fuzzy)
- *
- * Real Dolphin SDK exception-vector template, byte-copied into the
- * live system-call handler slot by __OSInitSystemCall below (same
- * real mechanism as pikmin2's own identically-shaped
- * SystemCallVector).
- */
-ASM static void SystemCallVector(void) {
-#ifdef __MWERKS__ // clang-format off
+#ifdef __GEKKO__
+static asm void SystemCallVector(void) {
+entry __OSSystemCallVectorStart
     nofralloc
-
-    entry __OSSystemCallVectorStart
     mfspr r9, HID0
-    ori r10, r9, 8
+    ori r10, r9, 0x8
     mtspr HID0, r10
     isync
     sync
     mtspr HID0, r9
     rfi
-
-    entry __OSSystemCallVectorEnd
+entry __OSSystemCallVectorEnd
     nop
-#endif // clang-format on
 }
+#endif
 
 void __OSInitSystemCall(void) {
-    void *handler = OS_SYS_CALL_HANDLER;
-    memcpy(handler, __OSSystemCallVectorStart, (u32)__OSSystemCallVectorEnd - (u32)__OSSystemCallVectorStart);
+    void* addr = (void*)OSPhysicalToCached(0xC00);
 
-    DCFlushRangeNoSync(handler, OS_HANDLER_SLOT_SIZE);
-    asm {
-        sync
-    }
-    ICInvalidateRange(handler, OS_HANDLER_SLOT_SIZE);
+    memcpy(addr, __OSSystemCallVectorStart, (u32)&__OSSystemCallVectorEnd - (u32)&__OSSystemCallVectorStart);
+    DCFlushRangeNoSync(addr, 0x100);
+    __sync();
+    ICInvalidateRange(addr, 0x100);
 }

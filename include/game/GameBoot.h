@@ -10,8 +10,7 @@
  * confirmed stride 0x5B40) is a real field here, not a separately-managed
  * raw offset - game/UpdateCardBootLoad.c's own case-4 record search uses
  * `cardState->records[i].fileNo`/`.statBytes` directly. `workArea` is the
- * CARDMemoryCard SubmitCardMountJob owns (opaque per dolphin/card.h, no
- * defined fields, so kept as a plain byte array). The tail past that is a
+ * CARD work area SubmitCardMountJob hands to CARDMount. The tail past that is a
  * genuine TEMPORAL reuse, not 2 independently-sized regions: the same
  * bytes are MaybeStartCardWorkerThread's own stack early on (phase 0),
  * then get overwritten as the RibbitKing-save read destination once the

@@ -141,7 +141,7 @@ void MaybeUpdateMusicStreamState(void) {
 
     case 5:
         state->phase = 0;
-        if (!DVDCancelStreamAsync(&state->fileInfo.cBlock, HandleDvdCancelStreamCallback)) {
+        if (!DVDCancelStreamAsync(&state->fileInfo.cb, HandleDvdCancelStreamCallback)) {
             state->phase = 5;
         }
         break;

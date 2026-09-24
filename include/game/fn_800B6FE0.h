@@ -2,7 +2,7 @@
 #define _GAME_FN_800B6FE0
 
 #include <dolphin/types.h>
-#include <dolphin/vec.h>
+#include <dolphin/mtx.h>
 #include "game/CollisionNode.h"
 
 /**

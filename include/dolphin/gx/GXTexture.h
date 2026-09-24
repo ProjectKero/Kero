@@ -1,42 +1,49 @@
-#ifndef _DOLPHIN_GXTEXTURE_H
-#define _DOLPHIN_GXTEXTURE_H
+#ifndef _DOLPHIN_GX_GXTEXTURE_H_
+#define _DOLPHIN_GX_GXTEXTURE_H_
 
-#include <dolphin/types.h>
 #include <dolphin/gx/GXEnum.h>
-#include <dolphin/gx/GXTypes.h>
-#include <dolphin/gx/GXFifo.h>
+#include <dolphin/gx/GXStruct.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* GXTexObj/GXTexObjPriv/GXTexRegion/GXTexRegionPriv/GXTlutRegion/
- * GXTlutRegionPriv now come from the real dolphin/gx/GXTypes.h (copied
- * verbatim from pikmin2 - byte-identical SDK build) rather than being
- * hand-redefined here; GXTexObjPriv's format@0x14/flags@0x1F were already
- * independently confirmed via disasm of GXGetTexObjFmt/GXGetTexObjMipMap
- * and matched the real header exactly. */
-
-typedef GXTexRegion *(*GXTexRegionCallback)(const GXTexObj *t_obj, GXTexMapID id);
+typedef GXTexRegion *(*GXTexRegionCallback)(GXTexObj* t_obj, GXTexMapID id);
 typedef GXTlutRegion *(*GXTlutRegionCallback)(u32 idx);
 
-void GXInitTexCacheRegion(GXTexRegion *region, GXBool is32bMIPmap, u32 memEven, GXTexCacheSize sizeEven, u32 memOdd, GXTexCacheSize sizeOdd);
-void GXInitTlutRegion(GXTlutRegion *region, u32 memAddr, GXTlutSize tlutSize);
+u32 GXGetTexBufferSize(u16 width, u16 height, u32 format, u8 mipmap, u8 max_lod);
+void GXInitTexObj(GXTexObj* obj, void* image_ptr, u16 width, u16 height, GXTexFmt format, GXTexWrapMode wrap_s, GXTexWrapMode wrap_t, u8 mipmap);
+void GXInitTexObjCI(GXTexObj* obj, void* image_ptr, u16 width, u16 height, GXCITexFmt format, GXTexWrapMode wrap_s, GXTexWrapMode wrap_t, u8 mipmap, u32 tlut_name);
+void GXInitTexObjLOD(GXTexObj* obj, GXTexFilter min_filt, GXTexFilter mag_filt,
+    f32 min_lod, f32 max_lod, f32 lod_bias, GXBool bias_clamp,
+    GXBool do_edge_lod, GXAnisotropy max_aniso);
+void GXInitTexObjData(GXTexObj* obj, void* image_ptr);
+void GXInitTexObjWrapMode(GXTexObj* obj, GXTexWrapMode s, GXTexWrapMode t);
+void GXInitTexObjTlut(GXTexObj* obj, u32 tlut_name);
+void GXInitTexObjUserData(GXTexObj* obj, void* user_data);
+void* GXGetTexObjUserData(const GXTexObj* obj);
+void GXLoadTexObjPreLoaded(GXTexObj* obj, GXTexRegion* region, GXTexMapID id);
+void GXLoadTexObj(GXTexObj* obj, GXTexMapID id);
+void GXInitTlutObj(GXTlutObj* tlut_obj, void* lut, GXTlutFmt fmt, u16 n_entries);
+void GXLoadTlut(GXTlutObj* tlut_obj, u32 tlut_name);
+void GXInitTexCacheRegion(GXTexRegion* region, u8 is_32b_mipmap, u32 tmem_even, GXTexCacheSize size_even, u32 tmem_odd, GXTexCacheSize size_odd);
+void GXInitTexPreLoadRegion(GXTexRegion* region, u32 tmem_even, u32 size_even, u32 tmem_odd, u32 size_odd);
+void GXInitTlutRegion(GXTlutRegion* region, u32 tmem_addr, GXTlutSize tlut_size);
+void GXInvalidateTexRegion(GXTexRegion* region);
 void GXInvalidateTexAll(void);
-s32 GXGetTexObjFmt(GXTexObj *obj);
-BOOL GXGetTexObjMipMap(GXTexObj *obj);
-void GXGetTexObjLODAll(GXTexObj *obj, u32 *minFilt, u32 *magFilt, f32 *minLOD, f32 *maxLOD, f32 *lodBias, GXBool *biasClampEnable, GXBool *edgeLODEnable, u32 *maxAniso);
-void GXLoadTexObjPreLoaded(GXTexObj *obj, GXTexRegion *region, s32 map);
-void __SetSURegs(u32 texImgIndex, u32 setUpRegIndex);
-void __GXSetSUTexRegs(void);
-void __GXSetTmemConfig(u32 config);
-void __GetImageTileCount(GXTexFmt format, u16 width, u16 height, u32 *a, u32 *b, u32 *c);
-void GXInitTexObj(GXTexObj *obj, void *imagePtr, u16 width, u16 height, GXTexFmt format, GXTexWrapMode sWrap, GXTexWrapMode tWrap, GXBool useMIPmap);
-void GXInitTexObjLOD(GXTexObj *obj, GXTexFilter minFilter, GXTexFilter maxFilter, f32 minLOD, f32 maxLOD, f32 lodBias, GXBool doBiasClamp, GXBool doEdgeLOD, GXAnisotropy maxAniso);
-void GXInitTexObjWrapMode(GXTexObj *obj, GXTexWrapMode sWrap, GXTexWrapMode tWrap);
-void GXLoadTexObj(GXTexObj *obj, GXTexMapID map);
-GXTexRegionCallback GXSetTexRegionCallback(GXTexRegionCallback func); /* real body not yet ported */
-GXTlutRegionCallback GXSetTlutRegionCallback(GXTlutRegionCallback func); /* real body not yet ported */
+GXTexRegionCallback GXSetTexRegionCallback(GXTexRegionCallback f);
+GXTlutRegionCallback GXSetTlutRegionCallback(GXTlutRegionCallback f);
+void GXPreLoadEntireTexture(GXTexObj* tex_obj, GXTexRegion* region);
+void GXSetTexCoordScaleManually(GXTexCoordID coord, u8 enable, u16 ss, u16 ts);
+void GXSetTexCoordCylWrap(GXTexCoordID coord, u8 s_enable, u8 t_enable);
+void GXSetTexCoordBias(GXTexCoordID coord, u8 s_enable, u8 t_enable);
+void GXInitTexObjFilter(GXTexObj* obj, GXTexFilter min_filt, GXTexFilter mag_filt);
+void GXInitTexObjMaxLOD(GXTexObj* obj, f32 max_lod);
+void GXInitTexObjMinLOD(GXTexObj* obj, f32 min_lod);
+void GXInitTexObjLODBias(GXTexObj* obj, f32 lod_bias);
+void GXInitTexObjBiasClamp(GXTexObj* obj, u8 bias_clamp);
+void GXInitTexObjEdgeLOD(GXTexObj* obj, u8 do_edge_lod);
+void GXInitTexObjMaxAniso(GXTexObj* obj, GXAnisotropy max_aniso);
 
 #ifdef __cplusplus
 }

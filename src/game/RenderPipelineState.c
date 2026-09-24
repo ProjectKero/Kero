@@ -1,11 +1,10 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include <dolphin/vi.h>
-#include <dolphin/gx/GXInit.h>
-#include <dolphin/gx/GXFrameBuf.h>
-#include <dolphin/gx/GXLight.h>
-#include <dolphin/gx/GXPerf.h>
-#include <dolphin/gx/GXPixel.h>
+#include <dolphin/gx.h>
+#include <dolphin/gx.h>
+#include <dolphin/gx.h>
+#include <dolphin/gx.h>
 #include <string.h>
 #include "game/game.h"
 #include "game/MaybeSetSlotOption.h"

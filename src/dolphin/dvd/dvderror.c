@@ -1,46 +1,77 @@
-#include <dolphin/types.h>
-#include <dolphin/os/OSRtc.h>
+#include <dolphin.h>
+#include <dolphin/os.h>
+#include <dolphin/dvd.h>
 
-u32 ErrorTable[18] = {0x00000000, 0x00023A00, 0x00062800, 0x00030200, 0x00031100, 0x00052000, 0x00052001, 0x00052100, 0x00052400,
-                       0x00052401, 0x00052402, 0x000B5A01, 0x00056300, 0x00020401, 0x00020400, 0x00040800, 0x00100007, 0x00000000};
+#include "os/__os.h"
+#include "__dvd.h"
 
-#pragma dont_inline on
-u8 ErrorCode2Num(u32 errorCode) {
-    int i;
+static u32 ErrorTable[18] = {
+    0x00000000,
+    0x00023A00,
+    0x00062800,
+    0x00030200,
+    0x00031100,
+    0x00052000,
+    0x00052001,
+    0x00052100,
+    0x00052400,
+    0x00052401,
+    0x00052402,
+    0x000B5A01,
+    0x00056300,
+    0x00020401,
+    0x00020400,
+    0x00040800,
+    0x00100007,
+    0x00000000,
+};
 
-    for (i = 0; i < 18; i++) {
-        if (errorCode == ErrorTable[i]) {
-            return i;
-        }
-    }
+#define DIDNT_MATCH 29
 
-    if (errorCode >= 0x100000 && errorCode <= 0x100008) {
-        return 17;
-    }
+static u8 ErrorCode2Num(u32 errorCode) {
+	u32 i;
 
-    return 29;
+	for (i = 0; i < 18; i++) {
+		if (errorCode == ErrorTable[i]) {
+            ASSERTLINE(73, i < DIDNT_MATCH);
+			return i;
+		}
+	}
+
+	if (errorCode >= 0x100000 && errorCode <= 0x100008) {
+		return 17;
+	}
+
+	return DIDNT_MATCH;
 }
-#pragma dont_inline reset
 
-void __DVDStoreErrorCode(u32 errCode) {
-    u8 storedCode;
-    OSSramEx *sramPtr;
-    u32 upperByte;
+static u8 Convert(u32 error) {
+    u32 statusCode;
+    u32 errorCode;
+    u8 errorNum;
 
-    if (errCode == 0x1234567) {
-        storedCode = -1;
-    } else if (errCode == 0x1234568) {
-        storedCode = -2;
-    } else {
-        upperByte = errCode >> 0x18;
-        storedCode = ErrorCode2Num(errCode & 0xffffff);
-        if (errCode >> 0x18 >= 6) {
-            upperByte = 6;
-        }
-        storedCode = storedCode + upperByte * 30;
+    if (error == 0x01234567) {
+        return -1;
+    } else if (error == 0x01234568) {
+        return -2;
     }
 
-    sramPtr = __OSLockSramEx();
-    sramPtr->dvdErrorCode = storedCode;
-    __OSUnlockSramEx(TRUE);
+    statusCode = (error >> 24) & 0xFF;
+    errorCode = error & 0x00FFFFFF;
+    errorNum = ErrorCode2Num(errorCode);
+    if (statusCode >= 6) {
+        statusCode = 6;
+    }
+
+    return statusCode * 30 + errorNum;
+}
+
+void __DVDStoreErrorCode(u32 error) {
+	OSSramEx* sram;
+    u8 num;
+
+    num = Convert(error);
+	sram = __OSLockSramEx();
+	sram->dvdErrorCode = num;
+	__OSUnlockSramEx(TRUE);
 }

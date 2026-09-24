@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/SinCosPoly.h"
-#include <dolphin/vec.h>
+#include <dolphin/mtx.h>
 #include "game/SetVec3Fields.h"
 #include "game/fn_800CBDD4.h"
 #include "game/PlayUISound.h"

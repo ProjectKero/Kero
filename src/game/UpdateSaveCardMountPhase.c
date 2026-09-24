@@ -26,7 +26,7 @@ s32 UpdateSaveCardMountPhase(void *state, PadSlot *pad, f32 dt) {
     s32 result;
 
     if (*(u8 *) ((u8 *) state + 2) == 0) {
-        SubmitCardMountJob(0, (CARDMemoryCard *) ((u8 *) state + 0x2D49E0));
+        SubmitCardMountJob(0, ((u8 *) state + 0x2D49E0));
         *(u8 *) ((u8 *) state + 2) = 1;
     }
 

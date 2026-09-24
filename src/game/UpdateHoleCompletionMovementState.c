@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
 #include <dolphin/mtx.h>
-#include <dolphin/vec.h>
+#include <dolphin/mtx.h>
 #include "game/AdvanceAnimTimerAndEvaluate.h"
 #include "game/RotatePoint.h"
 #include "game/BuildNodeLocalToWorldMtx.h"

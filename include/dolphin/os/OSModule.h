@@ -1,112 +1,117 @@
-#ifndef _DOLPHIN_OS_OSMODULE_H
-#define _DOLPHIN_OS_OSMODULE_H
+#ifndef _DOLPHIN_OSMODULE_H_
+#define _DOLPHIN_OSMODULE_H_
 
 #include <dolphin/types.h>
-#include <dolphin/os/OSContext.h>
 
 #ifdef __cplusplus
 extern "C" {
-#endif // ifdef __cplusplus
+#endif
 
-////////// MODULE TYPES //////////
-// Forward declarations.
+#define OS_MODULE_VERSION 3
+typedef struct OSModuleHeader OSModuleHeader;
+
+typedef u32 OSModuleID;
 typedef struct OSModuleQueue OSModuleQueue;
 typedef struct OSModuleLink OSModuleLink;
 typedef struct OSModuleInfo OSModuleInfo;
-typedef struct OSModuleHeader OSModuleHeader;
 typedef struct OSSectionInfo OSSectionInfo;
 typedef struct OSImportInfo OSImportInfo;
 typedef struct OSRel OSRel;
 
-// Convenient typedef for module ID.
-typedef u32 OSModuleID;
-
-// Module queue.
 struct OSModuleQueue {
-	OSModuleInfo* head; // _00
-	OSModuleInfo* tail; // _04
+    OSModuleInfo* head;
+    OSModuleInfo* tail;
 };
 
-// Module (doubly) linked list.
 struct OSModuleLink {
-	OSModuleInfo* next; // _00
-	OSModuleInfo* prev; // _04
+    OSModuleInfo* next;
+    OSModuleInfo* prev;
 };
 
-// Struct for module information (size 0x20).
 struct OSModuleInfo {
-	OSModuleID id;         // _00, unique id for module.
-	OSModuleLink link;     // _04
-	u32 numSections;       // _0C
-	u32 sectionInfoOffset; // _10, section info table offset
-	u32 nameOffset;        // _14, module name offset
-	u32 nameSize;          // _18
-	u32 version;           // _1C
+    OSModuleID id;         // unique identifier for the module
+    OSModuleLink link;     // doubly linked list of modules
+    u32 numSections;       // # of sections
+    u32 sectionInfoOffset; // offset to section info table
+    u32 nameOffset;        // offset to module name
+    u32 nameSize;          // size of module name
+    u32 version;           // version number
 };
 
-// Module header struct.
 struct OSModuleHeader {
-	OSModuleInfo info;    // _00
-	u32 bssSize;          // _20, total size of bss sections (bytes).
-	u32 relOffset;        // _24
-	u32 impOffset;        // _28
-	u32 impSize;          // _2C, in bytes.
-	u8 prologSection;     // _30, prolog section #
-	u8 epilogSection;     // _31, epilog section #
-	u8 unresolvedSection; // _32, unresolved section #
-	u32 prolog;           // _34, prolog offset
-	u32 epilog;           // 38, epilog offset
-	u32 unresolved;       // _3C, unresolved offset
+    // CAUTION: info must be the 1st member
+    OSModuleInfo info;
 
-	// may have 0x8 more here? check if needed for P2.
-	// u32 align;    // _40
-	// u32 bssAlign; // _44
+    // OS_MODULE_VERSION == 1
+    u32 bssSize; // total size of bss sections in bytes
+    u32 relOffset;
+    u32 impOffset;
+    u32 impSize;          // size in bytes
+    u8 prologSection;     // section # for prolog function
+    u8 epilogSection;     // section # for epilog function
+    u8 unresolvedSection; // section # for unresolved function
+    u8 bssSection;        // section # for bss section (set at run-time)
+    u32 prolog;           // prolog function offset
+    u32 epilog;           // epilog function offset
+    u32 unresolved;       // unresolved function offset
+
+    // OS_MODULE_VERSION == 2
+#if (2 <= OS_MODULE_VERSION)
+    u32 align;    // module alignment constraint
+    u32 bssAlign; // bss alignment constraint
+#endif
+
+    // OS_MODULE_VERSION == 3
+#if (3 <= OS_MODULE_VERSION)
+    u32 fixSize;
+#endif
 };
 
-// Section information struct.
+#define OSGetSectionInfo(module) ((OSSectionInfo*)(((OSModuleInfo*)(module))->sectionInfoOffset))
+
 struct OSSectionInfo {
-	u32 offset; // _00
-	u32 size;   // _04
+    u32 offset;
+    u32 size;
 };
 
-// Import information struct.
+// OSSectionInfo.offset bit
+#define OS_SECTIONINFO_EXEC 0x1
+#define OS_SECTIONINFO_OFFSET(offset) ((offset) & ~0x1)
+
 struct OSImportInfo {
-	OSModuleID id; // _00
-	u32 offset;    // _04, offset to OSRel instructions.
+    OSModuleID id; // external module id
+    u32 offset;    // offset to OSRel instructions
 };
 
-// Rel information.
 struct OSRel {
-	u16 offset; // _00
-	u8 type;    // _02
-	u8 section; // _03
-	u32 addend; // _04
+    u16 offset; // byte offset from the previous entry
+    u8 type;
+    u8 section;
+    u32 addend;
 };
 
-//////////////////////////////////
+#define R_DOLPHIN_NOP 201     //  C9h current offset += OSRel.offset
+#define R_DOLPHIN_SECTION 202 //  CAh current section = OSRel.section
+#define R_DOLPHIN_END 203     //  CBh
+#define R_DOLPHIN_MRKREF 204  //  CCh
 
-//////// MODULE FUNCTIONS ////////
-// Unused/inlined in P2.
 void OSSetStringTable(void* stringTable);
 BOOL OSLink(OSModuleInfo* newModule, void* bss);
+
+#if (3 <= OS_MODULE_VERSION)
+BOOL OSLinkFixed(OSModuleInfo* newModule, void* bss);
+#endif
+
 BOOL OSUnlink(OSModuleInfo* oldModule);
 
 OSModuleInfo* OSSearchModule(void* ptr, u32* section, u32* offset);
 
-// Module defines/macros.
-#define OSGetSectionInfo(module) ((OSSectionInfo*)(((OSModuleInfo*)(module))->sectionInfoOffset))
-
-#define OS_SECTIONINFO_EXEC           0x1
-#define OS_SECTIONINFO_OFFSET(offset) ((offset) & ~0x1)
-
-#define R_DOLPHIN_NOP     201
-#define R_DOLPHIN_SECTION 202
-#define R_DOLPHIN_END     203
-
-//////////////////////////////////
+// debugger notification
+void OSNotifyLink(OSModuleInfo* module);
+void OSNotifyUnlink(OSModuleInfo* module);
 
 #ifdef __cplusplus
-};
-#endif // ifdef __cplusplus
+}
+#endif
 
 #endif

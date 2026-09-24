@@ -2,7 +2,7 @@
 #define GAME_FN_800CA310
 
 #include <dolphin/types.h>
-#include "dolphin/vec.h"
+#include <dolphin/mtx.h>
 #include "game/fn_800C99F0.h"
 
 /*

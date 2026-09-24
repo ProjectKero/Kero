@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
-#include <dolphin/gx/GXInit.h>
+#include <dolphin/gx.h>
 #include <dolphin/gx/GXFifo.h>
 #include <dolphin/gx/GXGeometry.h>
 #include <dolphin/gx/GXTexture.h>
-#include <dolphin/gx/GXAttr.h>
-#include <dolphin/gx/GXMisc.h>
+#include <dolphin/gx.h>
+#include <dolphin/gx.h>
 #include <dolphin/gx/GXIntrinsics.h>
 #include <dolphin/gx/GXBump.h>
 

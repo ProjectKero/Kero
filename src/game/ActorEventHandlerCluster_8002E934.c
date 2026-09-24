@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
-#include <dolphin/vec.h>
+#include <dolphin/mtx.h>
 #include <string.h>
 #include "game/RenderSlotMotion.h"
 #include "game/MaybeSpawnLinkedChildActor.h"

@@ -1,31 +1,23 @@
-#include <dolphin/types.h>
-#include <dolphin/os/OSInterrupt.h>
-#include <dolphin/os/OSTime.h>
-#include <dolphin/os/OSContext.h>
-#include <dolphin/os/OSUtil.h>
+#include <dolphin.h>
+#include <dolphin/os.h>
 
-typedef void (*OSResetCallback)(void);
+#include "__os.h"
 
-/* Reverse of retail address order (MWCC emits .bss/.sbss in reverse). */
-OSTime HoldDown;
-OSTime HoldUp;
-BOOL LastState;
-BOOL Down;
-OSResetCallback ResetCallback;
+static OSResetCallback ResetCallback;
+static BOOL Down;
+static BOOL LastState;
+static OSTime HoldUp;
+static OSTime HoldDown;
 
-/* Real SDK global `GameChoice`, already given its own real fixed address
- * elsewhere (see e.g. dolphin/card/CARDMount.c) - each TU that touches it
- * declares its own extern AT_ADDRESS rather than sharing one header. */
-extern u8 GameChoice AT_ADDRESS(0x800030E3);
-
-void __OSResetSWInterruptHandler(__OSInterrupt interrupt, OSContext *context) {
+void __OSResetSWInterruptHandler(s16 exception, OSContext* context) {
     OSResetCallback callback;
 
     HoldDown = __OSGetSystemTime();
-    while (__OSGetSystemTime() - HoldDown < OSMicrosecondsToTicks(100) && !(__PIRegs[PI_INTRPT_SRC] & PI_INTRPT_RSWST)) {
+    while (__OSGetSystemTime() - HoldDown < OSMicrosecondsToTicks(100) &&
+           !(__PIRegs[0] & 0x00010000)) {
         ;
     }
-    if (!(__PIRegs[PI_INTRPT_SRC] & PI_INTRPT_RSWST)) {
+    if (!(__PIRegs[0] & 0x00010000)) {
         LastState = Down = TRUE;
         __OSMaskInterrupts(OS_INTERRUPTMASK_PI_RSW);
         if (ResetCallback) {
@@ -34,24 +26,40 @@ void __OSResetSWInterruptHandler(__OSInterrupt interrupt, OSContext *context) {
             callback();
         }
     }
-    __PIRegs[PI_INTRPT_SRC] = 2;
+    __PIRegs[0] = 2;
 }
 
-/**
- * @note Address: 0x800D4CA4
- * @note Size: 0x298
- * @note Match: 100% (fuzzy)
- *
- * The reset-combo mask is `GameChoice & 0x1F` (pikmin2's real
- * constant), not tww/ac-decomp's newer `& 0x3F`.
- */
+OSResetCallback OSSetResetCallback(OSResetCallback callback) {
+    BOOL enabled;
+    OSResetCallback prevCallback;
+
+    enabled = OSDisableInterrupts();
+    prevCallback = ResetCallback;
+    ResetCallback = callback;
+
+    if (callback) {
+        __PIRegs[0] = 2;
+        __OSUnmaskInterrupts(0x200);
+    } else {
+        __OSMaskInterrupts(0x200);
+    }
+    OSRestoreInterrupts(enabled);
+    return prevCallback;
+}
+
 BOOL OSGetResetButtonState(void) {
     BOOL enabled = OSDisableInterrupts();
-    BOOL state;
-    OSTime now = __OSGetSystemTime();
-    u32 reg = __PIRegs[PI_INTRPT_SRC];
+    int state;
+    u32 reg;
+    OSTime now;
 
-    if (!(reg & PI_INTRPT_RSWST)) {
+    now = __OSGetSystemTime();
+    ASSERTLINE(158, 0 <= now);
+    ASSERTLINE(159, HoldUp == 0 || HoldUp < now);
+    ASSERTLINE(160, HoldDown == 0 || HoldDown < now);
+
+    reg = __PIRegs[0];
+    if (!(reg & 0x00010000)) {
         if (!Down) {
             Down = TRUE;
             state = HoldUp ? TRUE : FALSE;
@@ -78,8 +86,8 @@ BOOL OSGetResetButtonState(void) {
 
     LastState = state;
 
-    if (GameChoice & 0x1F) {
-        OSTime fire = (GameChoice & 0x1F) * 60;
+    if (__gUnknown800030E3 & 0x1F) {
+        OSTime fire = (__gUnknown800030E3 & 0x1F) * 60;
         fire = __OSStartTime + OSSecondsToTicks(fire);
         if (fire < now) {
             now -= fire;
@@ -94,4 +102,19 @@ BOOL OSGetResetButtonState(void) {
 
     OSRestoreInterrupts(enabled);
     return state;
+}
+
+int OSGetResetSwitchState(void) {
+    return OSGetResetButtonState();
+}
+
+void __OSSetResetButtonTimer(u8 min) {
+    BOOL enabled = OSDisableInterrupts();
+    if (min > 0x1F) {
+        min = 0x1F;
+    }
+
+    __gUnknown800030E3 &= ~0x1F;
+    __gUnknown800030E3 |= min;
+    OSRestoreInterrupts(enabled);
 }

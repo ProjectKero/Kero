@@ -1,10 +1,9 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include <dolphin/vi.h>
-#include <dolphin/gx/GXInit.h>
-#include <dolphin/gx/GXFrameBuf.h>
-#include <dolphin/gx/GXPixel.h>
-#include <dolphin/gx/GXTransform.h>
+#include <dolphin/gx.h>
+#include <dolphin/gx.h>
+#include <dolphin/gx.h>
 #include <string.h>
 #include "game/GameHeap.h"
 #include "game/RenderPipelineState.h"
@@ -15,7 +14,7 @@
  * this function's own disasm:
  *   0x140  void*  gpFifoBuffer          (GameHeapAlloc'd, 0x40000 bytes)
  *   0x144  s32    gxFifoObj             (GXInit's return value)
- *   0x148  GXRenderModeObjKero          (real render-mode data, adjusted
+ *   0x148  GXRenderModeObj          (real render-mode data, adjusted
  *                                        for overscan - 0x3C bytes)
  *   0x184  onward                       RenderState (include/game/
  *                                        RenderPipelineState.h) - xfbList/
@@ -138,7 +137,7 @@ void SetViewportRect(f32 *rect, s32 apply) {
  *
  * Residual (149 mismatched words, all register/scheduling permutations,
  * no more identified logic differences): real disasm folds
- * rm (GXRenderModeObjKero*, = lbl_8029A810+0x148) field reads through
+ * rm (GXRenderModeObj*, = lbl_8029A810+0x148) field reads through
  * whichever register already holds `rs` (rs+0x14c == rm->fbWidth, etc.)
  * at many call sites, and independently recomputes lbl_8029A810's address
  * fresh (rather than reusing an already-live register) at several other
@@ -149,7 +148,7 @@ void SetViewportRect(f32 *rect, s32 apply) {
  * derivation to rs instead of a separate cast, folding vs. not folding)
  * shifted registers without closing the gap, and reproducing it exactly
  * would need either a shared RenderPipelineState.h change (nesting a real
- * GXRenderModeObjKero member into RenderState) or continued trial-and-
+ * GXRenderModeObj member into RenderState) or continued trial-and-
  * error - left as an honest open residual rather than force-fit further. */
 void RenderEngine_init(void) {
     /* xfbList/curXfb/xfbCount/xfbIndex/wideScreen/viewport fields
@@ -164,9 +163,9 @@ void RenderEngine_init(void) {
      * lbl_8029A810's SDA-relative address fresh at nearly every site
      * instead of pinning it in a nonvolatile register across calls. */
     RenderState *rs;
-    GXRenderModeObjKero *srcMode;
-    GXRenderModeObjKero palMode;
-    GXRenderModeObjKero *rm;
+    GXRenderModeObj *srcMode;
+    GXRenderModeObj palMode;
+    GXRenderModeObj *rm;
     f32 rect[6];
     s32 fbSize;
     s32 i;
@@ -209,7 +208,7 @@ void RenderEngine_init(void) {
     rs->xfbIndex = 0;
     rs->curXfb = 0;
 
-    rm = (GXRenderModeObjKero *) (lbl_8029A810 + 0x148);
+    rm = (GXRenderModeObj *) (lbl_8029A810 + 0x148);
     GXAdjustForOverscan(srcMode, rm, 0, 0);
     rs->xfbCount = 2;
 

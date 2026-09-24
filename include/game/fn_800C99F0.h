@@ -2,7 +2,7 @@
 #define GAME_FN_800C99F0
 
 #include <dolphin/types.h>
-#include "dolphin/vec.h"
+#include <dolphin/mtx.h>
 
 /*
  * A per-node "plane/triangle-or-quad" record - real shape confirmed via

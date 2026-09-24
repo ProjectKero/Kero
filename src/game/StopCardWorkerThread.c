@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include <dolphin/os/OSMutex.h>
+#include <dolphin/os.h>
 #include "game/CardWorkerState.h"
 #include "game/GetCardXferred.h"
 

@@ -285,7 +285,7 @@
      decompiled). */
 
 #include <dolphin/types.h>
-#include <dolphin/vec.h>
+#include <dolphin/mtx.h>
 #include "game/FadeColors.h"
 #include "game/GashaponStateRodata.h"
 #include "game/VsSetupStateRodata.h"

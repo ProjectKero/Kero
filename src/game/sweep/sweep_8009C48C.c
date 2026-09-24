@@ -84,8 +84,7 @@
 #include "game/GameSettings.h"
 #include "game/SaveSlotState.h"
 #include "game/MTRandom.h"
-#include "dolphin/os/OSTime.h"
-#include "dolphin/os/OSRtc.h"
+#include <dolphin/os.h>
 #include <dolphin/card.h>
 
 void MaybePlayUISound(s32 soundId);

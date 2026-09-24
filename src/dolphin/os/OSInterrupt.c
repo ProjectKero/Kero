@@ -1,41 +1,18 @@
-#include <dolphin/types.h>
+#include <dolphin.h>
 #include <dolphin/os.h>
-#include <dolphin/hw_regs.h>
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
+#include "__os.h"
+
+#if DEBUG
+u64 __OSSpuriousInterrupts = 0;
 #endif
-
-/* real SDK register arrays/offsets, verbatim (projectPiki/pikmin2 include/Dolphin/hw_regs.h)
- * - deliberately NOT static: combining `static` with the `: (addr)` AT_ADDRESS
- * syntax crashes this MWCC 1.2.5n build (segfault, no diagnostic) - confirmed
- * via a minimal isolated repro. Matches the real SDK's own non-static
- * declaration anyway. */
-vu16 __MEMRegs[64] AT_ADDRESS(0xCC004000);
-#define MEM_INTRPT_SRC (15)
-#define MEM_INTRPT_MASK (14)
-
-vu16 __DSPRegs[32] AT_ADDRESS(0xCC005000);
-#define DSP_CONTROL_STATUS (5)
-
-vu32 __AIRegs[8] AT_ADDRESS(0xCC006C00);
-#define AI_CONTROL (0)
-
-#define EXI_CHAN_0_STAT (0)
-#define EXI_CHAN_1_STAT (5)
-#define EXI_CHAN_2_STAT (10)
-
-/* real SDK globals, verbatim (pikmin2 OSInterrupt.c). Deliberately NOT
- * AT_ADDRESS-pinned even though the real address is known (0x8029C230,
- * within .sbss) - pinning forces absolute (lis/lwz) addressing, but retail
- * accesses this via sda21-relative addressing since it's a normal
- * (non-pinned) small-data global in the real build; pinning would make the
- * match worse, not better. */
 static __OSInterruptHandler* InterruptHandlerTable;
 
-OSInterruptMask InterruptPrioTable[] = {
+volatile OSTime __OSLastInterruptTime;
+volatile __OSInterrupt __OSLastInterrupt;
+volatile u32 __OSLastInterruptSrr0;
+
+static OSInterruptMask InterruptPrioTable[] = {
     OS_INTERRUPTMASK_PI_ERROR,
     OS_INTERRUPTMASK_PI_DEBUG,
     OS_INTERRUPTMASK_MEM,
@@ -43,73 +20,111 @@ OSInterruptMask InterruptPrioTable[] = {
     OS_INTERRUPTMASK_PI_VI,
     OS_INTERRUPTMASK_PI_PE,
     OS_INTERRUPTMASK_PI_HSP,
-    OS_INTERRUPTMASK_DSP_ARAM | OS_INTERRUPTMASK_DSP_DSP | OS_INTERRUPTMASK_AI | OS_INTERRUPTMASK_EXI | OS_INTERRUPTMASK_PI_SI
-        | OS_INTERRUPTMASK_PI_DI,
+    OS_INTERRUPTMASK_DSP_ARAM | OS_INTERRUPTMASK_DSP_DSP | OS_INTERRUPTMASK_AI |
+        OS_INTERRUPTMASK_EXI | OS_INTERRUPTMASK_PI_SI | OS_INTERRUPTMASK_PI_DI,
     OS_INTERRUPTMASK_DSP_AI,
     OS_INTERRUPTMASK_PI_CP,
     0xFFFFFFFF,
 };
 
-/* The 4 bytes after InterruptPrioTable are alignment padding before
- * OSMemory.c's 8-aligned ResetFunctionInfo. */
+#if DEBUG
+char* __OSInterruptNames[33] = {
+    "MEM_0",
+    "MEM_1",
+    "MEM_2",
+    "MEM_3",
+    "MEM_ADDRESS",
+    "DSP_AI",
+    "DSP_ARAM",
+    "DSP_DSP",
+    "AI_AI",
+    "EXI_0_EXI",
+    "EXI_0_TC",
+    "EXI_0_EXT",
+    "EXI_1_EXI",
+    "EXI_1_TC",
+    "EXI_1_EXT",
+    "EXI_2_EXI",
+    "EXI_2_TC",
+    "PI_CP",
+    "PI_PE_TOKEN",
+    "PI_PE_FINISH",
+    "PI_SI",
+    "PI_DI",
+    "PI_RSW",
+    "PI_ERROR",
+    "PI_VI",
+    "PI_DEBUG",
+    "PI_HSP",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+};
 
-volatile OSTime __OSLastInterruptTime;
-volatile __OSInterrupt __OSLastInterrupt;
-vu32 __OSLastInterruptSrr0;
+char* __OSPIErrors[8] = {
+    "No Error",
+    "Misaligned address for CPU request",
+    "Incorrect transfer type (tt) from CPU",
+    "Unsupported transfer size",
+    "Address out of range",
+    "Write to ROM address space",
+    "Read from GX Fifo",
+    "Reserved error code",
+};
+#endif
 
-ASM BOOL OSDisableInterrupts(void)
-{
-#ifdef __MWERKS__ // clang-format off
+// prototypes
+static void ExternalInterruptHandler(register __OSException exception, register OSContext* context);
+extern void __RAS_OSDisableInterrupts_begin(void);
+extern void __RAS_OSDisableInterrupts_end(void);
+
+#ifdef __GEKKO__
+asm BOOL OSDisableInterrupts(void) {
     nofralloc
-
-    mfmsr r3
-    rlwinm r4, r3, 0, 17, 15
-    mtmsr r4
-
-    rlwinm r3, r3, 17, 31, 31
+entry    __RAS_OSDisableInterrupts_begin
+    mfmsr   r3
+    rlwinm  r4, r3, 0, 17, 15
+    mtmsr   r4
+entry    __RAS_OSDisableInterrupts_end
+    rlwinm  r3, r3, 17, 31, 31
     blr
-#endif // clang-format on
 }
 
-ASM BOOL OSEnableInterrupts(void)
-{
-#ifdef __MWERKS__ // clang-format off
+asm BOOL OSEnableInterrupts(void) {
     nofralloc
 
-    mfmsr r3
-    ori r4, r3, (1 << 15)
-    mtmsr r4
-
-    rlwinm r3, r3, 17, 31, 31
+    mfmsr   r3
+    ori     r4, r3, 0x8000
+    mtmsr   r4
+    rlwinm  r3, r3, 17, 31, 31
     blr
-#endif // clang-format on
 }
 
-ASM BOOL OSRestoreInterrupts(register BOOL status)
-{
-#ifdef __MWERKS__ // clang-format off
+asm BOOL OSRestoreInterrupts(register BOOL level) {
     nofralloc
 
-    cmpwi status, 0
-    mfmsr r4
-    beq disable
-
-    ori r5, r4, (1 << 15)
-    b set_msr
-
-disable:
-    rlwinm r5, r4, 0, 17, 15
-
-set_msr:
-    mtmsr r5
-    rlwinm r3, r4, 17, 31, 31
+    cmpwi   level, 0
+    mfmsr   r4
+    beq     _disable
+    ori     r5, r4, 0x8000
+    b       _restore
+_disable:
+    rlwinm  r5, r4, 0, 17, 15
+_restore:
+    mtmsr   r5
+    rlwinm  r3, r4, 17, 31, 31
     blr
-#endif // clang-format on
 }
+#endif
 
-/* real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/os/OSInterrupt.c) */
 __OSInterruptHandler __OSSetInterruptHandler(__OSInterrupt interrupt, __OSInterruptHandler handler) {
     __OSInterruptHandler oldHandler;
+ 
+    ASSERTMSGLINE(411, InterruptHandlerTable, "__OSSetInterruptHandler(): OSInit() must be called in advance.");
+    ASSERTMSGLINE(413, interrupt < 0x20, "__OSSetInterruptHandler(): unknown interrupt.");
 
     oldHandler = InterruptHandlerTable[interrupt];
     InterruptHandlerTable[interrupt] = handler;
@@ -117,24 +132,29 @@ __OSInterruptHandler __OSSetInterruptHandler(__OSInterrupt interrupt, __OSInterr
 }
 
 __OSInterruptHandler __OSGetInterruptHandler(__OSInterrupt interrupt) {
+    ASSERTMSGLINE(433, InterruptHandlerTable, "__OSGetInterruptHandler(): OSInit() must be called in advance.");
+    ASSERTMSGLINE(435, interrupt < 0x20, "__OSGetInterruptHandler(): unknown interrupt.");
     return InterruptHandlerTable[interrupt];
 }
 
-static void ExternalInterruptHandler(register __OSException exception, register OSContext* context);
-
 void __OSInterruptInit(void) {
-    InterruptHandlerTable = OSPhysicalToCached(0x3040);
+    InterruptHandlerTable = (void*)OSPhysicalToCached(0x3040);
+
     memset(InterruptHandlerTable, 0, __OS_INTERRUPT_MAX * sizeof(__OSInterruptHandler));
 
-    __OSPriorInterruptMask = 0;
+    *(OSInterruptMask*)OSPhysicalToCached(0x00C4) = 0;
+    *(OSInterruptMask*)OSPhysicalToCached(0x00C8) = 0;
 
-    __OSCurrentInterruptMask = 0;
+    __PIRegs[1] = 0xf0;
 
-    __PIRegs[PI_INTRPT_MASK] = 0xF0;
+    __OSMaskInterrupts(OS_INTERRUPTMASK_MEM | OS_INTERRUPTMASK_DSP | OS_INTERRUPTMASK_AI |
+                        OS_INTERRUPTMASK_EXI | OS_INTERRUPTMASK_PI);
 
-    __OSMaskInterrupts(OS_INTERRUPTMASK_MEM | OS_INTERRUPTMASK_DSP | OS_INTERRUPTMASK_AI | OS_INTERRUPTMASK_EXI | OS_INTERRUPTMASK_PI);
-
-    __OSSetExceptionHandler(4, ExternalInterruptHandler); /* __OS_EXCEPTION_EXTERNAL_INTERRUPT, matching the raw-int convention already used at OSAlarm.c/OSContext.c's own __OSSetExceptionHandler call sites */
+    __OSSetExceptionHandler(4, ExternalInterruptHandler);
+    #if DEBUG
+        __PIRegs[0] = 1;
+        __OSUnmaskInterrupts(0x100);
+    #endif
 }
 
 static u32 SetInterruptMask(OSInterruptMask mask, OSInterruptMask current) {
@@ -147,105 +167,82 @@ static u32 SetInterruptMask(OSInterruptMask mask, OSInterruptMask current) {
     case __OS_INTERRUPT_MEM_3:
     case __OS_INTERRUPT_MEM_ADDRESS:
         reg = 0;
-        if (!(current & OS_INTERRUPTMASK_MEM_0)) {
+        if (!(current & OS_INTERRUPTMASK_MEM_0))
             reg |= 0x1;
-        }
-        if (!(current & OS_INTERRUPTMASK_MEM_1)) {
+        if (!(current & OS_INTERRUPTMASK_MEM_1))
             reg |= 0x2;
-        }
-        if (!(current & OS_INTERRUPTMASK_MEM_2)) {
+        if (!(current & OS_INTERRUPTMASK_MEM_2))
             reg |= 0x4;
-        }
-        if (!(current & OS_INTERRUPTMASK_MEM_3)) {
+        if (!(current & OS_INTERRUPTMASK_MEM_3))
             reg |= 0x8;
-        }
-        if (!(current & OS_INTERRUPTMASK_MEM_ADDRESS)) {
+        if (!(current & OS_INTERRUPTMASK_MEM_ADDRESS))
             reg |= 0x10;
-        }
-        __MEMRegs[MEM_INTRPT_MASK] = (u16) reg;
+        __MEMRegs[0x0000000e] = (u16)reg;
         mask &= ~OS_INTERRUPTMASK_MEM;
         break;
-
     case __OS_INTERRUPT_DSP_AI:
     case __OS_INTERRUPT_DSP_ARAM:
     case __OS_INTERRUPT_DSP_DSP:
-        reg = __DSPRegs[DSP_CONTROL_STATUS];
+        reg = __DSPRegs[0x00000005];
         reg &= ~0x1F8;
-        if (!(current & OS_INTERRUPTMASK_DSP_AI)) {
+        if (!(current & OS_INTERRUPTMASK_DSP_AI))
             reg |= 0x10;
-        }
-        if (!(current & OS_INTERRUPTMASK_DSP_ARAM)) {
+        if (!(current & OS_INTERRUPTMASK_DSP_ARAM))
             reg |= 0x40;
-        }
-        if (!(current & OS_INTERRUPTMASK_DSP_DSP)) {
+        if (!(current & OS_INTERRUPTMASK_DSP_DSP))
             reg |= 0x100;
-        }
-        __DSPRegs[DSP_CONTROL_STATUS] = (u16) reg;
+        __DSPRegs[0x00000005] = (u16)reg;
         mask &= ~OS_INTERRUPTMASK_DSP;
         break;
-
     case __OS_INTERRUPT_AI_AI:
-        reg = __AIRegs[AI_CONTROL];
+        reg = __AIRegs[0];
         reg &= ~0x2C;
-        if (!(current & OS_INTERRUPTMASK_AI_AI)) {
+        if (!(current & OS_INTERRUPTMASK_AI_AI))
             reg |= 0x4;
-        }
-        __AIRegs[AI_CONTROL] = reg;
+        __AIRegs[0] = reg;
         mask &= ~OS_INTERRUPTMASK_AI;
         break;
-
     case __OS_INTERRUPT_EXI_0_EXI:
     case __OS_INTERRUPT_EXI_0_TC:
     case __OS_INTERRUPT_EXI_0_EXT:
-        reg = __EXIRegs[EXI_CHAN_0_STAT];
+        reg = __EXIRegs[0];
         reg &= ~0x2C0F;
-        if (!(current & OS_INTERRUPTMASK_EXI_0_EXI)) {
+        if (!(current & OS_INTERRUPTMASK_EXI_0_EXI))
             reg |= 0x1;
-        }
-        if (!(current & OS_INTERRUPTMASK_EXI_0_TC)) {
+        if (!(current & OS_INTERRUPTMASK_EXI_0_TC))
             reg |= 0x4;
-        }
-        if (!(current & OS_INTERRUPTMASK_EXI_0_EXT)) {
+        if (!(current & OS_INTERRUPTMASK_EXI_0_EXT))
             reg |= 0x400;
-        }
-        __EXIRegs[EXI_CHAN_0_STAT] = reg;
+        __EXIRegs[0] = reg;
         mask &= ~OS_INTERRUPTMASK_EXI_0;
         break;
-
     case __OS_INTERRUPT_EXI_1_EXI:
     case __OS_INTERRUPT_EXI_1_TC:
     case __OS_INTERRUPT_EXI_1_EXT:
-        reg = __EXIRegs[EXI_CHAN_1_STAT];
+        reg = __EXIRegs[5];
         reg &= ~0xC0F;
 
-        if (!(current & OS_INTERRUPTMASK_EXI_1_EXI)) {
+        if (!(current & OS_INTERRUPTMASK_EXI_1_EXI))
             reg |= 0x1;
-        }
-        if (!(current & OS_INTERRUPTMASK_EXI_1_TC)) {
+        if (!(current & OS_INTERRUPTMASK_EXI_1_TC))
             reg |= 0x4;
-        }
-        if (!(current & OS_INTERRUPTMASK_EXI_1_EXT)) {
+        if (!(current & OS_INTERRUPTMASK_EXI_1_EXT))
             reg |= 0x400;
-        }
-        __EXIRegs[EXI_CHAN_1_STAT] = reg;
+        __EXIRegs[5] = reg;
         mask &= ~OS_INTERRUPTMASK_EXI_1;
         break;
-
     case __OS_INTERRUPT_EXI_2_EXI:
     case __OS_INTERRUPT_EXI_2_TC:
-        reg = __EXIRegs[EXI_CHAN_2_STAT];
+        reg = __EXIRegs[10];
         reg &= ~0xF;
-        if (!(current & OS_INTERRUPTMASK_EXI_2_EXI)) {
+        if (!(current & OS_INTERRUPTMASK_EXI_2_EXI))
             reg |= 0x1;
-        }
-        if (!(current & OS_INTERRUPTMASK_EXI_2_TC)) {
+        if (!(current & OS_INTERRUPTMASK_EXI_2_TC))
             reg |= 0x4;
-        }
 
-        __EXIRegs[EXI_CHAN_2_STAT] = reg;
+        __EXIRegs[10] = reg;
         mask &= ~OS_INTERRUPTMASK_EXI_2;
         break;
-
     case __OS_INTERRUPT_PI_CP:
     case __OS_INTERRUPT_PI_SI:
     case __OS_INTERRUPT_PI_DI:
@@ -288,15 +285,35 @@ static u32 SetInterruptMask(OSInterruptMask mask, OSInterruptMask current) {
         if (!(current & OS_INTERRUPTMASK_PI_HSP)) {
             reg |= 0x2000;
         }
-        __PIRegs[PI_INTRPT_MASK] = reg;
+        __PIRegs[1] = reg;
         mask &= ~OS_INTERRUPTMASK_PI;
         break;
-
     default:
         break;
     }
-
     return mask;
+}
+
+OSInterruptMask OSGetInterruptMask(void) { 
+    return *(OSInterruptMask *)OSPhysicalToCached(0x00C8);
+}
+
+OSInterruptMask OSSetInterruptMask(OSInterruptMask local) {
+    BOOL enabled;
+    OSInterruptMask global;
+    OSInterruptMask prev;
+    OSInterruptMask mask;
+
+    enabled = OSDisableInterrupts();
+    global = *(OSInterruptMask *)OSPhysicalToCached(0x00C4);
+    prev = *(OSInterruptMask *)OSPhysicalToCached(0x00C8);
+    mask = (global | prev) ^ local;
+    *(OSInterruptMask *)OSPhysicalToCached(0x00C8) = local;
+    while (mask) {
+        mask = SetInterruptMask(mask, global | local);
+    }
+    OSRestoreInterrupts(enabled);
+    return prev;
 }
 
 OSInterruptMask __OSMaskInterrupts(OSInterruptMask global) {
@@ -306,11 +323,11 @@ OSInterruptMask __OSMaskInterrupts(OSInterruptMask global) {
     OSInterruptMask mask;
 
     enabled = OSDisableInterrupts();
-    prev = __OSPriorInterruptMask;
-    local = __OSCurrentInterruptMask;
+    prev = *(OSInterruptMask *)OSPhysicalToCached(0x00C4);
+    local = *(OSInterruptMask *)OSPhysicalToCached(0x00C8);
     mask = ~(prev | local) & global;
     global |= prev;
-    __OSPriorInterruptMask = global;
+    *(OSInterruptMask *)OSPhysicalToCached(0x00C4) = global;
     while (mask) {
         mask = SetInterruptMask(mask, global | local);
     }
@@ -325,11 +342,11 @@ OSInterruptMask __OSUnmaskInterrupts(OSInterruptMask global) {
     OSInterruptMask mask;
 
     enabled = OSDisableInterrupts();
-    prev = __OSPriorInterruptMask;
-    local = __OSCurrentInterruptMask;
+    prev = *(OSInterruptMask *)OSPhysicalToCached(0x00C4);
+    local = *(OSInterruptMask *)OSPhysicalToCached(0x00C8);
     mask = (prev | local) & global;
     global = prev & ~global;
-    __OSPriorInterruptMask = global;
+    *(OSInterruptMask *)OSPhysicalToCached(0x00C4) = global;
     while (mask) {
         mask = SetInterruptMask(mask, global | local);
     }
@@ -345,17 +362,21 @@ void __OSDispatchInterrupt(__OSException exception, OSContext* context) {
     OSInterruptMask* prio;
     __OSInterrupt interrupt;
     __OSInterruptHandler handler;
-    intsr = __PIRegs[PI_INTRPT_SRC];
-    intsr &= ~PI_INTRPT_RSWST;
 
-    if (intsr == 0 || (intsr & __PIRegs[PI_INTRPT_MASK]) == 0) {
+    intsr = __PIRegs[0];
+    intsr &= ~0x00010000;
+
+    if (intsr == 0 || (intsr & __PIRegs[1]) == 0) {
+    #if DEBUG
+        __OSSpuriousInterrupts++;
+    #endif
         OSLoadContext(context);
     }
 
     cause = 0;
 
-    if (intsr & PI_INTRPT_MEM) {
-        reg = __MEMRegs[MEM_INTRPT_SRC];
+    if (intsr & 0x00000080) {
+        reg = __MEMRegs[15];
         if (reg & 0x1)
             cause |= OS_INTERRUPTMASK_MEM_0;
         if (reg & 0x2)
@@ -368,8 +389,8 @@ void __OSDispatchInterrupt(__OSException exception, OSContext* context) {
             cause |= OS_INTERRUPTMASK_MEM_ADDRESS;
     }
 
-    if (intsr & PI_INTRPT_DSP) {
-        reg = __DSPRegs[DSP_CONTROL_STATUS];
+    if (intsr & 0x00000040) {
+        reg = __DSPRegs[5];
         if (reg & 0x8)
             cause |= OS_INTERRUPTMASK_DSP_AI;
         if (reg & 0x20)
@@ -378,62 +399,72 @@ void __OSDispatchInterrupt(__OSException exception, OSContext* context) {
             cause |= OS_INTERRUPTMASK_DSP_DSP;
     }
 
-    if (intsr & PI_INTRPT_AI) {
-        reg = __AIRegs[AI_CONTROL];
+    if (intsr & 0x00000020) {
+        reg = __AIRegs[0];
         if (reg & 0x8)
             cause |= OS_INTERRUPTMASK_AI_AI;
     }
 
-    if (intsr & PI_INTRPT_EXI) {
-        reg = __EXIRegs[EXI_CHAN_0_STAT];
+    if (intsr & 0x00000010) {
+        reg = __EXIRegs[0];
         if (reg & 0x2)
             cause |= OS_INTERRUPTMASK_EXI_0_EXI;
         if (reg & 0x8)
             cause |= OS_INTERRUPTMASK_EXI_0_TC;
         if (reg & 0x800)
             cause |= OS_INTERRUPTMASK_EXI_0_EXT;
-
-        reg = __EXIRegs[EXI_CHAN_1_STAT];
+        reg = __EXIRegs[5];
         if (reg & 0x2)
             cause |= OS_INTERRUPTMASK_EXI_1_EXI;
         if (reg & 0x8)
             cause |= OS_INTERRUPTMASK_EXI_1_TC;
         if (reg & 0x800)
             cause |= OS_INTERRUPTMASK_EXI_1_EXT;
-
-        reg = __EXIRegs[EXI_CHAN_2_STAT];
+        reg = __EXIRegs[10];
         if (reg & 0x2)
             cause |= OS_INTERRUPTMASK_EXI_2_EXI;
         if (reg & 0x8)
             cause |= OS_INTERRUPTMASK_EXI_2_TC;
     }
 
-    if (intsr & PI_INTRPT_HSP)
+    if (intsr & 0x00002000)
         cause |= OS_INTERRUPTMASK_PI_HSP;
-    if (intsr & PI_INTRPT_DEBUG)
+    if (intsr & 0x00001000)
         cause |= OS_INTERRUPTMASK_PI_DEBUG;
-    if (intsr & PI_INTRPT_PE_FINISH)
+    if (intsr & 0x00000400)
         cause |= OS_INTERRUPTMASK_PI_PE_FINISH;
-    if (intsr & PI_INTRPT_PE_TOKEN)
+    if (intsr & 0x00000200)
         cause |= OS_INTERRUPTMASK_PI_PE_TOKEN;
-    if (intsr & PI_INTRPT_VI)
+    if (intsr & 0x00000100)
         cause |= OS_INTERRUPTMASK_PI_VI;
-    if (intsr & PI_INTRPT_SI)
+    if (intsr & 0x00000008)
         cause |= OS_INTERRUPTMASK_PI_SI;
-    if (intsr & PI_INTRPT_DVD)
+    if (intsr & 0x00000004)
         cause |= OS_INTERRUPTMASK_PI_DI;
-    if (intsr & PI_INTRPT_RSW)
+    if (intsr & 0x00000002)
         cause |= OS_INTERRUPTMASK_PI_RSW;
-    if (intsr & PI_INTRPT_CP)
+    if (intsr & 0x00000800)
         cause |= OS_INTERRUPTMASK_PI_CP;
-    if (intsr & PI_INTRPT_ERR)
+    if (intsr & 0x00000001)
         cause |= OS_INTERRUPTMASK_PI_ERROR;
 
-    unmasked = cause & ~(__OSPriorInterruptMask | __OSCurrentInterruptMask);
+    #if DEBUG
+    if (cause & OS_INTERRUPTMASK_PI_ERROR) {
+        OSReport("PI ERROR\n");
+        OSDumpContext(context);
+        OSReport("\nPIESR = 0x%08x                  PIEAR  = 0x%08x\n", __PIRegs[7], __PIRegs[8]);
+        __PIRegs[0] = 1;
+        OSReport("PI Error = %s\n", __OSPIErrors[__PIRegs[7]]);
+        OSReport("Offending address = 0x%x (from PIEAR)\n", __PIRegs[8]);
+    }
+    #endif
+
+    unmasked = cause & ~(*(OSInterruptMask *)OSPhysicalToCached(0x00C4) |
+                        *(OSInterruptMask *)OSPhysicalToCached(0x00C8));
     if (unmasked) {
         for (prio = InterruptPrioTable;; ++prio) {
             if (unmasked & *prio) {
-                interrupt = (__OSInterrupt) __cntlzw(unmasked & *prio);
+                interrupt = (__OSInterrupt)__cntlzw(unmasked & *prio);
                 break;
             }
         }
@@ -445,7 +476,6 @@ void __OSDispatchInterrupt(__OSException exception, OSContext* context) {
                 __OSLastInterruptTime = OSGetTime();
                 __OSLastInterruptSrr0 = context->srr0;
             }
-
             OSDisableScheduler();
             handler(interrupt, context);
             OSEnableScheduler();
@@ -454,39 +484,26 @@ void __OSDispatchInterrupt(__OSException exception, OSContext* context) {
         }
     }
 
+    #if DEBUG
+    OSReport("Unhandled Interrupt(s): cause %08x  intsr %08x\n", cause, intsr);
+    while (cause) {
+        interrupt = __cntlzw(cause);
+        cause &= ~(1 << (0x1F - __cntlzw(cause)));
+        OSReport("    %s\n", __OSInterruptNames[interrupt]);
+    }
+    #endif
+
     OSLoadContext(context);
 }
 
-/* real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/os/OSInterrupt.c) -
- * OS_EXCEPTION_SAVE_GPRS expanded manually using OSContext's real field
- * offsets (gpr[32] at 0x0, gqr[8] at 0x1A4) rather than adding the macro,
- * since this is its only use site */
-ASM static void ExternalInterruptHandler(register __OSException exception, register OSContext* context)
-{
+#ifdef __GEKKO__
+static asm void ExternalInterruptHandler(register __OSException exception,
+                                         register OSContext* context) {
 #pragma unused(exception)
-#ifdef __MWERKS__ // clang-format off
-    nofralloc
+    nofralloc 
+    OS_EXCEPTION_SAVE_GPRS(context)
 
-    stw r0, 0x0(context)
-    stw r1, 0x4(context)
-    stw r2, 0x8(context)
-    stmw r6, 0x18(context)
-    mfspr r0, GQR1
-    stw r0, 0x1a8(context)
-    mfspr r0, GQR2
-    stw r0, 0x1ac(context)
-    mfspr r0, GQR3
-    stw r0, 0x1b0(context)
-    mfspr r0, GQR4
-    stw r0, 0x1b4(context)
-    mfspr r0, GQR5
-    stw r0, 0x1b8(context)
-    mfspr r0, GQR6
-    stw r0, 0x1bc(context)
-    mfspr r0, GQR7
-    stw r0, 0x1c0(context)
-
-    stwu r1, -8(r1)
+    stwu r1, -0x8(r1)
     b __OSDispatchInterrupt
-#endif // clang-format on
 }
+#endif

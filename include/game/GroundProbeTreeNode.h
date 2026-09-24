@@ -2,7 +2,7 @@
 #define GAME_GROUNDPROBETREENODE_H
 
 #include <dolphin/types.h>
-#include <dolphin/vec.h>
+#include <dolphin/mtx.h>
 
 /**
  * A node in the fixed 8-ary spatial partition tree fn_800C9F34

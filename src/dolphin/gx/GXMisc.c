@@ -4,8 +4,8 @@
 #include <dolphin/os/OSThread.h>
 #include <dolphin/os/OSInterrupt.h>
 #include <dolphin/gx/GXVert.h>
-#include <dolphin/gx/GXInit.h>
-#include <dolphin/gx/GXMisc.h>
+#include <dolphin/gx.h>
+#include <dolphin/gx.h>
 #include <dolphin/gx/GXTransform.h>
 #include <dolphin/gx/GXGeometry.h>
 #include <dolphin/gx/GXIntrinsics.h>

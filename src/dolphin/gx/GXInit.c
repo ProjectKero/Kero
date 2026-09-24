@@ -3,14 +3,14 @@
 #include <dolphin/os.h>
 #include <dolphin/vi.h>
 #include <dolphin/gx/GXVert.h>
-#include <dolphin/gx/GXInit.h>
+#include <dolphin/gx.h>
 #include <dolphin/gx/GXFifo.h>
-#include <dolphin/gx/GXAttr.h>
+#include <dolphin/gx.h>
 #include <dolphin/gx/GXBump.h>
-#include <dolphin/gx/GXFrameBuf.h>
+#include <dolphin/gx.h>
 #include <dolphin/gx/GXGeometry.h>
-#include <dolphin/gx/GXLight.h>
-#include <dolphin/gx/GXMisc.h>
+#include <dolphin/gx.h>
+#include <dolphin/gx.h>
 #include <dolphin/gx/GXPixel.h>
 #include <dolphin/gx/GXTev.h>
 #include <dolphin/gx/GXTexture.h>
@@ -487,7 +487,7 @@ GXFifoObj* GXInit(void* base, u32 size) {
  * 3 args m2c inferred.
  */
 void __GXInitGX(void) {
-    GXRenderModeObjKero* renderObj;
+    GXRenderModeObj* renderObj;
     GXTexObj texObj;
     Mtx ident;
     GXColor clearColor = { 64, 64, 64, 255 };

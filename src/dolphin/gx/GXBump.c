@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include <dolphin/gx/GXInit.h>
+#include <dolphin/gx.h>
 #include <dolphin/gx/GXFifo.h>
 #include <dolphin/gx/GXBump.h>
 #include <dolphin/gx/GXIntrinsics.h>

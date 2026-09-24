@@ -2,7 +2,7 @@
 #define _GAME_COLLISION_NODE
 
 #include <dolphin/types.h>
-#include <dolphin/vec.h>
+#include <dolphin/mtx.h>
 
 /**
  * A node in the level's spatial collision tree (BSP/octree-style),

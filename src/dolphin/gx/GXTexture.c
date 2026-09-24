@@ -1,706 +1,1314 @@
-#include <dolphin/types.h>
-#include <string.h>
-#include <dolphin/gx/GXInit.h>
-#include <dolphin/gx/GXFifo.h>
-#include <dolphin/gx/GXTexture.h>
-#include <dolphin/gx/GXBump.h>
+#include <dolphin/gx.h>
+#include <dolphin/os.h>
 
-#define GET_TILE_COUNT(a, b) (((a) + (1 << (b)) - 1) >> (b))
-#define GX_DIRTY_SU_TEX (1 << 0)
+#include "__gx.h"
 
-/* Real GXTexFilter -> hw-filter table, immediately before GXGetTexObjLODAll's
- * own HW2GXFiltConv table below (the inverse direction) - real address
- * 0x8029BF30, landed 2026-09-12 (previously a passthrough
- * `extern const u8 lbl_8029BF30[6]` into the still-unclaimed gap). Matches
- * pikmin2's real `u8 GX2HWFiltConv[6] = {0,4,1,5,2,6}` verbatim (confirmed
- * via GXInitTexObjLOD's own lbzx table lookup below), plus 2 bytes of
- * link-time padding out to the following HW2GXFiltConv table's own 8-byte
- * alignment - real trailing bytes at 0x8029BF36-0x8029BF38 are 0x00 0x00,
- * not part of the 6-element array itself. Non-const/non-static so it lands
- * in .sdata (r13-based), not .sdata2 - same fix class as GXTexMode0Ids etc.
- * above. */
+// GXTexObj internal data
+typedef struct __GXTexObjInt_struct {
+    u32 mode0;
+    u32 mode1;
+    u32 image0;
+    u32 image3;
+    void* userData;
+    GXTexFmt fmt;
+    u32 tlutName;
+    u16 loadCnt;
+    u8 loadFmt;
+    u8 flags;
+} __GXTexObjInt;
+
+// GXTexRegion internal data
+typedef struct __GXTexRegionInt_struct {
+    u32 image1;
+    u32 image2;
+    u16 sizeEven;
+    u16 sizeOdd;
+    u8 is32bMipmap;
+    u8 isCached;
+} __GXTexRegionInt;
+
+// GXTlutObj internal data
+typedef struct __GXTlutObjInt_struct {
+    u32 tlut;
+    u32 loadTlut0;
+    u16 numEntries;
+} __GXTlutObjInt;
+
+// GXTlutRegion internal data
+typedef struct __GXTlutRegionInt_struct {
+    u32 loadTlut1;
+    __GXTlutObjInt tlutObj;
+} __GXTlutRegionInt;
+
+u8 GXTexMode0Ids[8] = { 0x80, 0x81, 0x82, 0x83, 0xA0, 0xA1, 0xA2, 0xA3 };
+u8 GXTexMode1Ids[8] = { 0x84, 0x85, 0x86, 0x87, 0xA4, 0xA5, 0xA6, 0xA7 };
+u8 GXTexImage0Ids[8] = { 0x88, 0x89, 0x8A, 0x8B, 0xA8, 0xA9, 0xAA, 0xAB };
+u8 GXTexImage1Ids[8] = { 0x8C, 0x8D, 0x8E, 0x8F, 0xAC, 0xAD, 0xAE, 0xAF };
+u8 GXTexImage2Ids[8] = { 0x90, 0x91, 0x92, 0x93, 0xB0, 0xB1, 0xB2, 0xB3 };
+u8 GXTexImage3Ids[8] = { 0x94, 0x95, 0x96, 0x97, 0xB4, 0xB5, 0xB6, 0xB7 };
+u8 GXTexTlutIds[8] = { 0x98, 0x99, 0x9A, 0x9B, 0xB8, 0xB9, 0xBA, 0xBB };
 static u8 GX2HWFiltConv[6] = { 0x00, 0x04, 0x01, 0x05, 0x02, 0x06 };
+static u8 HW2GXFiltConv[8] = { 0x00, 0x02, 0x04, 0x00, 0x01, 0x03, 0x05, 0x00 };
 
-/**
- * @note Address: N/A
- * @note Size: 0x64
- *
- * Direct port of pikmin2's real __GXGetTexTileShift - inlined into
- * __GetImageTileCount below (no bl relocation at the real call site),
- * matching pikmin2's own `inline` declaration.
- */
-static inline void __GXGetTexTileShift(GXTexFmt format, u32 *widthTiles, u32 *heightTiles) {
-    switch (format) {
+static void __GXGetTexTileShift(GXTexFmt fmt, u32* rowTileS, u32* colTileS) {
+    switch (fmt) {
     case GX_TF_I4:
-    case GX_TF_C4:
+    case 0x8:
     case GX_TF_CMPR:
     case GX_CTF_R4:
     case GX_CTF_Z4:
-        *widthTiles = 3;
-        *heightTiles = 3;
+        *rowTileS = 3;
+        *colTileS = 3;
         break;
-
     case GX_TF_I8:
     case GX_TF_IA4:
-    case GX_TF_C8:
+    case 0x9:
     case GX_TF_Z8:
     case GX_CTF_RA4:
+    case GX_TF_A8:
     case GX_CTF_R8:
     case GX_CTF_G8:
     case GX_CTF_B8:
-    case GX_CTF_RG8:
     case GX_CTF_Z8M:
     case GX_CTF_Z8L:
-        *widthTiles = 3;
-        *heightTiles = 2;
+        *rowTileS = 3;
+        *colTileS = 2;
         break;
-
     case GX_TF_IA8:
     case GX_TF_RGB565:
     case GX_TF_RGB5A3:
     case GX_TF_RGBA8:
-    case GX_TF_C14X2:
+    case 0xA:
     case GX_TF_Z16:
     case GX_TF_Z24X8:
     case GX_CTF_RA8:
+    case GX_CTF_RG8:
     case GX_CTF_GB8:
-    case 44:
     case GX_CTF_Z16L:
-        *widthTiles = 2;
-        *heightTiles = 2;
+        *rowTileS = 2;
+        *colTileS = 2;
         break;
-
     default:
-        *heightTiles = 0;
-        *widthTiles = 0;
+        *rowTileS = *colTileS = 0;
+        ASSERTMSGLINEV(444, 0, "%s: invalid texture format", "GX");
         break;
     }
 }
 
-/**
- * @note Address: 0x800EDA14
- * @note Size: 0xC8
- * @note Match: 100.00% (fuzzy)
- *
- * Direct port of pikmin2's real __GetImageTileCount.
- */
-void __GetImageTileCount(GXTexFmt format, u16 width, u16 height, u32 *a, u32 *b, u32 *c) {
-    u32 widthTiles, heightTiles;
+u32 GXGetTexBufferSize(u16 width, u16 height, u32 format, GXBool mipmap, u8 max_lod) {
+    u32 tileShiftX;
+    u32 tileShiftY;
+    u32 tileBytes;
+    u32 bufferSize;
+    u32 nx;
+    u32 ny;
+    u32 level;
 
-    __GXGetTexTileShift(format, &widthTiles, &heightTiles);
+    ASSERTMSGLINEV(460, width <= 1024, "%s: width too large", "GXGetTexBufferSize");
+    ASSERTMSGLINEV(461, height <= 1024, "%s: height too large", "GXGetTexBufferSize");
 
-    if (width <= 0) {
-        width = 1;
+    __GXGetTexTileShift(format, &tileShiftX, &tileShiftY);
+    if (format == GX_TF_RGBA8 || format == GX_TF_Z24X8) {
+        tileBytes = 64;
+    } else {
+        tileBytes = 32;
     }
 
-    if (height <= 0) {
-        height = 1;
+    if (mipmap == GX_TRUE) {
+        nx = 1 << (31 - __cntlzw(width));
+        ASSERTMSGLINEV(479, width == nx, "%s: width must be a power of 2", "GXGetTexBufferSize");
+        ny = 1 << (31 - __cntlzw(height));
+        ASSERTMSGLINEV(482, height == ny, "%s: height must be a power of 2", "GXGetTexBufferSize");
+
+        bufferSize = 0;
+        for (level = 0; level < max_lod; level++) {
+            nx = (width + (1 << tileShiftX) - 1) >> tileShiftX;
+            ny = (height + (1 << tileShiftY) - 1) >> tileShiftY;
+            bufferSize += tileBytes * (nx * ny);
+            if (width == 1 && height == 1) {
+                break;
+            }
+            width = (width > 1) ? width >> 1 : 1;
+            height = (height > 1) ? height >> 1 : 1;
+        }
+    } else {
+        nx = (width + (1 << tileShiftX) - 1) >> tileShiftX;
+        ny = (height + (1 << tileShiftY) - 1) >> tileShiftY;
+        bufferSize = nx * ny * tileBytes;
     }
 
-    *a = GET_TILE_COUNT(width, widthTiles);
-    *b = GET_TILE_COUNT(height, heightTiles);
-    *c = (format == GX_TF_RGBA8 || format == GX_TF_Z24X8) ? 2 : 1;
+    return bufferSize;
 }
 
-/**
- * @note Address: 0x800EDADC
- * @note Size: 0x24C
- * @note Match: 100.00% (fuzzy)
- *
- * Direct port of pikmin2's real GXInitTexObj.
- */
-void GXInitTexObj(GXTexObj *obj, void *imagePtr, u16 width, u16 height, GXTexFmt format, GXTexWrapMode sWrap, GXTexWrapMode tWrap, GXBool useMIPmap) {
+void __GetImageTileCount(GXTexFmt fmt, u16 wd, u16 ht, u32* rowTiles, u32* colTiles, u32* cmpTiles) {
+    u32 texRowShift;
+    u32 texColShift;
+
+    __GXGetTexTileShift(fmt, &texRowShift, &texColShift);
+    if (wd == 0) {
+        wd = 1;
+    }
+    if (ht == 0) {
+        ht = 1;
+    }
+    *rowTiles = (wd + (1 << texRowShift) - 1) >> texRowShift;
+    *colTiles = (ht + (1 << texColShift) - 1) >> texColShift;
+    *cmpTiles = (fmt == GX_TF_RGBA8 || fmt == GX_TF_Z24X8) ? 2 : 1;
+}
+
+#define SOME_SET_REG_MACRO(reg, size, shift, val)                                                   \
+	do {                                                                                            \
+		(reg) = (u32)__rlwimi((u32)(reg), (val), (shift), (32 - (shift) - (size)), (31 - (shift))); \
+	} while (0);
+
+void GXInitTexObj(GXTexObj* obj, void* image_ptr, u16 width, u16 height, GXTexFmt format, GXTexWrapMode wrap_s, GXTexWrapMode wrap_t, GXBool mipmap) {
     u32 imageBase;
-    u16 a, b;
-    u32 c, d;
+    u32 maxLOD;
+    u16 rowT;
+    u16 colT;
+    u32 rowC;
+    u32 colC;
+    __GXTexObjInt* t = (__GXTexObjInt*)obj;
 
-    GXTexObjPriv *internal = (GXTexObjPriv *) obj;
-    memset(internal, 0, sizeof(*internal));
+    ASSERTMSGLINE(565, obj, "Texture Object Pointer is null");
+    CHECK_GXBEGIN(567, "GXInitTexObj");
+    ASSERTMSGLINEV(568, width <= 1024, "%s: width too large", "GXInitTexObj");
+    ASSERTMSGLINEV(569, height <= 1024, "%s: height too large", "GXInitTexObj");
+    ASSERTMSGLINEV(571, !(format & _GX_TF_CTF), "%s: invalid texture format", "GXInitTexObj");
 
-    GX_SET_REG(internal->mode0, sWrap, 30, 31);
-    GX_SET_REG(internal->mode0, tWrap, 28, 29);
-    GX_SET_REG(internal->mode0, GX_TRUE, 27, 27);
+#if DEBUG
+    if (wrap_s != GX_CLAMP || mipmap) {
+        u32 mask = 1 << (31 - __cntlzw(width));
+        ASSERTMSGLINEV(581, width == mask, "%s: width must be a power of 2", "GXInitTexObj");
+    }
+    if (wrap_t != GX_CLAMP || mipmap) {
+        u32 mask = 1 << (31 - __cntlzw(height));
+        ASSERTMSGLINEV(586, height == mask, "%s: height must be a power of 2", "GXInitTexObj");
+    }
+#endif
 
-    if (useMIPmap) {
-        u32 maxDimSize;
-        internal->flags |= 1;
+    memset(t, 0, 0x20);
+    SET_REG_FIELD(600, t->mode0, 2, 0, wrap_s);
+    SET_REG_FIELD(601, t->mode0, 2, 2, wrap_t);
+    SET_REG_FIELD(602, t->mode0, 1, 4, 1);
+
+    if (mipmap) {
+        u8 lmax;
+        t->flags |= 1;
+
         if (format == 8 || format == 9 || format == 10) {
-            GX_SET_REG(internal->mode0, 5, 24, 26);
+            SOME_SET_REG_MACRO(t->mode0, 3, 5, 5);
         } else {
-            GX_SET_REG(internal->mode0, 6, 24, 26);
+            SOME_SET_REG_MACRO(t->mode0, 3, 5, 6);
         }
 
-        maxDimSize = width > height ? 31 - __cntlzw(width) : 31 - __cntlzw(height);
 
-        GX_SET_REG(internal->mode1, (maxDimSize) * 16.f, 16, 23);
+        if (width > height) {
+            maxLOD = 31 - __cntlzw(width);
+        } else {
+            maxLOD = 31 - __cntlzw(height);
+        }
+    
+        lmax = 16.0f * maxLOD;
+        SET_REG_FIELD(632, t->mode1, 8, 8, lmax);
     } else {
-        GX_SET_REG(internal->mode0, 4, 24, 26);
+        SOME_SET_REG_MACRO(t->mode0, 3, 5, 4);
     }
 
-    internal->format = format;
-    GX_SET_REG(internal->image0, width - 1, 22, 31);
-    GX_SET_REG(internal->image0, height - 1, 12, 21);
+    t->fmt = format;
+    SET_REG_FIELD(646, t->image0, 10, 0, width - 1);
+    SET_REG_FIELD(647, t->image0, 10, 10, height - 1);
+    SET_REG_FIELD(648, t->image0, 4, 20, format & 0xF);
+    ASSERTMSGLINEV(654, ((u32)image_ptr & 0x1F) == 0, "%s: %s pointer not aligned to 32B", "GXInitTexObj", "image");
+    imageBase = (u32)((u32)image_ptr >> 5) & 0x01FFFFFF;
+    SET_REG_FIELD(656, t->image3, 21, 0, imageBase);
 
-    GX_SET_REG(internal->image0, format & 0xf, 8, 11);
-    imageBase = (u32) imagePtr >> 5;
-    GX_SET_REG(internal->image3, imageBase, 11, 31);
-
-    switch (format & 0xf) {
-    case 0:
+    switch (format & 0xF) {
+    case GX_TF_I4:
     case 8:
-        internal->loadFormat = 1;
-        a = 3;
-        b = 3;
+        t->loadFmt = 1;
+        rowT = 3;
+        colT = 3;
         break;
-    case 1:
-    case 2:
+    case GX_TF_I8:
+    case GX_TF_IA4:
     case 9:
-        internal->loadFormat = 2;
-        a = 3;
-        b = 2;
+        t->loadFmt = 2;
+        rowT = 3;
+        colT = 2;
         break;
-    case 3:
-    case 4:
-    case 5:
+    case GX_TF_IA8:
+    case GX_TF_RGB565:
+    case GX_TF_RGB5A3:
     case 10:
-        internal->loadFormat = 2;
-        a = 2;
-        b = 2;
+        t->loadFmt = 2;
+        rowT = 2;
+        colT = 2;
         break;
-    case 6:
-        internal->loadFormat = 3;
-        a = 2;
-        b = 2;
+    case GX_TF_RGBA8:
+        t->loadFmt = 3;
+        rowT = 2;
+        colT = 2;
         break;
-    case 0xe:
-        internal->loadFormat = 0;
-        a = 3;
-        b = 3;
+    case GX_TF_CMPR:
+        t->loadFmt = 0;
+        rowT = 3;
+        colT = 3;
         break;
     default:
-        internal->loadFormat = 2;
-        a = 2;
-        b = 2;
+        ASSERTMSGLINEV(699, 0, "%s: invalid texture format", "GXPreLoadEntireTexture");
+        t->loadFmt = 2;
+        rowT = 2;
+        colT = 2;
         break;
     }
 
-    internal->loadCount = (GET_TILE_COUNT(width, a) * GET_TILE_COUNT(height, b)) & 0x7fff;
-
-    internal->flags |= 2;
+    rowC = (width + (1 << rowT) - 1) >> rowT;
+    colC = (height + (1 << colT) - 1) >> colT;
+    t->loadCnt = (rowC * colC) & 0x7FFF;
+    t->flags |= 2;
 }
 
-/**
- * @note Address: 0x800EDD28
- * @note Size: 0x164
- * @note Match: 100.00% (fuzzy)
- *
- * Direct port of pikmin2's real GXInitTexObjLOD. GX2HWFiltConv (real address
- * 0x8029BF30, see above) is the same minFilt hw-lookup table class as
- * GXGetTexObjLODAll's own HW2GXFiltConv below (the inverse mapping).
- */
-void GXInitTexObjLOD(GXTexObj *obj, GXTexFilter minFilter, GXTexFilter maxFilter, f32 minLOD, f32 maxLOD, f32 lodBias, GXBool doBiasClamp, GXBool doEdgeLOD, GXAnisotropy maxAniso) {
-    GXTexObjPriv *internal = (GXTexObjPriv *) obj;
-    u8 reg1, reg2;
-    if (lodBias < -4.0f) {
-        lodBias = -4.0f;
-    } else if (lodBias >= 4.0f) {
-        lodBias = 3.99f;
+void GXInitTexObjCI(GXTexObj* obj, void* image_ptr, u16 width, u16 height, GXCITexFmt format, GXTexWrapMode wrap_s, GXTexWrapMode wrap_t, GXBool mipmap, u32 tlut_name) {
+    __GXTexObjInt* t = (__GXTexObjInt*)obj;
+
+    ASSERTMSGLINE(737, obj, "Texture Object Pointer is null");
+    CHECK_GXBEGIN(739, "GXInitTexObjCI");
+    GXInitTexObj(obj, image_ptr, width, height, format, wrap_s, wrap_t, mipmap);
+    t->flags &= 0xFFFFFFFD;
+    t->tlutName = tlut_name;
+}
+
+void GXInitTexObjLOD(GXTexObj* obj, GXTexFilter min_filt, GXTexFilter mag_filt, f32 min_lod, f32 max_lod, f32 lod_bias, u8 bias_clamp, u8 do_edge_lod, GXAnisotropy max_aniso) {
+    u8 lbias;
+    u8 lmin;
+    u8 lmax;
+    __GXTexObjInt* t = (__GXTexObjInt*)obj;
+
+    ASSERTMSGLINE(776, obj, "Texture Object Pointer is null");
+    CHECK_GXBEGIN(778, "GXInitTexObjLOD");
+
+    if (lod_bias < -4.0f) {
+        lod_bias = -4.0f;
+    } else if (lod_bias >= 4.0f) {
+        lod_bias = 3.99f;
     }
 
-    GX_SET_REG(internal->mode0, lodBias * 32.0f, 15, 22);
-    GX_SET_REG(internal->mode0, maxFilter == 1 ? 1 : 0, 27, 27);
-    GX_SET_REG(internal->mode0, GX2HWFiltConv[minFilter], 24, 26);
-    GX_SET_REG(internal->mode0, doEdgeLOD ? 0 : 1, 23, 23);
-    GX_SET_REG(internal->mode0, 0, 14, 14);
-    GX_SET_REG(internal->mode0, 0, 13, 13);
-    GX_SET_REG(internal->mode0, maxAniso, 11, 12);
-    GX_SET_REG(internal->mode0, doBiasClamp, 10, 10);
+    lbias = 32.0f * lod_bias;
+    SET_REG_FIELD(788, t->mode0, 8, 9, lbias);
+    ASSERTMSG1LINE(791, (u32)mag_filt <= 1, "%s: invalid mag_filt value", "GXInitTexObjLOD");
+    SET_REG_FIELD(792, t->mode0, 1, 4, (mag_filt == GX_LINEAR) ? 1 : 0);
+    ASSERTMSG1LINE(795, (u32)min_filt <= 5, "%s: invalid min_filt value", "GXInitTexObjLOD");
+    SET_REG_FIELD(796, t->mode0, 3, 5, GX2HWFiltConv[min_filt]);
+    SET_REG_FIELD(798, t->mode0, 1, 8, do_edge_lod ? 0 : 1);
+    SET_REG_FIELD(801, t->mode0, 1, 17, 0);
+    SET_REG_FIELD(801, t->mode0, 1, 18, 0);
+    SET_REG_FIELD(801, t->mode0, 2, 19, max_aniso);
+    SET_REG_FIELD(802, t->mode0, 1, 21, bias_clamp);
 
-    if (minLOD < 0.0f) {
-        minLOD = 0.0f;
-    } else if (minLOD > 10.0f) {
-        minLOD = 10.0f;
+    if (min_lod < 0.0f) {
+        min_lod = 0.0f;
+    } else if (min_lod > 10.0f) {
+        min_lod = 10.0f;
     }
-    reg1 = minLOD * 16.0f;
-
-    if (maxLOD < 0.0f) {
-        maxLOD = 0.0f;
-    } else if (maxLOD > 10.0f) {
-        maxLOD = 10.0f;
+    lmin = 16.0f * min_lod;
+    if (max_lod < 0.0f) {
+        max_lod = 0.0f;
+    } else if (max_lod > 10.0f) {
+        max_lod = 10.0f;
     }
-    reg2 = maxLOD * 16.0f;
-
-    GX_SET_REG(internal->mode1, reg1, 24, 31);
-    GX_SET_REG(internal->mode1, reg2, 16, 23);
+    lmax = 16.0f * max_lod;
+    SET_REG_FIELD(816, t->mode1, 8, 0, lmin);
+    SET_REG_FIELD(817, t->mode1, 8, 8, lmax);
 }
 
-/**
- * @note Address: 0x800EDE8C
- * @note Size: 0x1C
- * @note Match: 100% (fuzzy)
- *
- * Real Dolphin SDK function - sets the s/t wrap mode 2-bit fields of
- * a GXTexObjPriv's mode0 register word (bits [0:1]=sWrap, bits
- * [2:3]=tWrap).
- */
-void GXInitTexObjWrapMode(GXTexObj *obj, GXTexWrapMode sWrap, GXTexWrapMode tWrap) {
-    GXTexObjPriv *pObj = (GXTexObjPriv *) obj;
+void GXInitTexObjData(GXTexObj* obj, void* image_ptr) {
+    u32 imageBase;
+    __GXTexObjInt* t = (__GXTexObjInt*)obj;
 
-    GX_SET_REG(pObj->mode0, sWrap, 30, 31);
-    GX_SET_REG(pObj->mode0, tWrap, 28, 29);
+    ASSERTMSGLINE(835, obj, "Texture Object Pointer is null");
+    CHECK_GXBEGIN(837, "GXInitTexObjData");
+    ASSERTMSGLINEV(840, ((u32)image_ptr & 0x1F) == 0, "%s: %s pointer not aligned to 32B", "GXInitTexObjData", "image");
+    imageBase = ((u32)image_ptr >> 5) & 0x01FFFFFF;
+    SET_REG_FIELD(843, t->image3, 21, 0, imageBase);
 }
 
-/* Real Dolphin SDK globals, verbatim from pikmin2's own GXTexture.c (exact
- * SDK build match, see kero_pikmin2_sdk_match memory) - non-const, external
- * linkage, matching pikmin2's own `u8 GXTexMode0Ids[8] = {...}` declarations
- * exactly. Landed 2026-09-12: previously declared here as `static const`,
- * which promotes them into .sdata2 (r2-based, read-only small data) instead
- * of the real retail placement in .sdata (r13-based, writable small data,
- * confirmed real addresses 0x8029BEF8-0x8029BF30 via a direct
- * orig/GKREB2/sys/main.dol read against symbols.txt's own already-correct
- * names/addresses for this range) - dropping `const`/`static` moves them
- * back to .sdata, matching retail's section AND fixing the sda21 base
- * register (r13, not r2) in every referencing GX_SET_REG/GXTexMode0Ids[map]
- * site below. */
-u8 GXTexMode0Ids[8] = { 0x80, 0x81, 0x82, 0x83, 0xA0, 0xA1, 0xA2, 0xA3 };
-u8 GXTexMode1Ids[8] = { 0x84, 0x85, 0x86, 0x87, 0xA4, 0xA5, 0xA6, 0xA7 };
-u8 GXTexImage0Ids[8] = { 0x88, 0x89, 0x8a, 0x8b, 0xA8, 0xA9, 0xAa, 0xAb };
-u8 GXTexImage1Ids[8] = { 0x8c, 0x8d, 0x8e, 0x8f, 0xAc, 0xAd, 0xAe, 0xAf };
-u8 GXTexImage2Ids[8] = { 0x90, 0x91, 0x92, 0x93, 0xB0, 0xB1, 0xB2, 0xB3 };
-u8 GXTexImage3Ids[8] = { 0x94, 0x95, 0x96, 0x97, 0xB4, 0xB5, 0xB6, 0xB7 };
-u8 GXTexTlutIds[8] = { 0x98, 0x99, 0x9a, 0x9b, 0xB8, 0xB9, 0xBa, 0xBb };
+void GXInitTexObjWrapMode(GXTexObj* obj, GXTexWrapMode sm, GXTexWrapMode tm) {
+    __GXTexObjInt* t = (__GXTexObjInt*)obj;
 
-/**
- * @note Address: 0x800EDEA8
- * @note Size: 0x8
- * @note Match: 100% (fuzzy)
- *
- * Direct port of pikmin2's real GXGetTexObjFmt.
- */
-s32 GXGetTexObjFmt(GXTexObj *obj) {
-    GXTexObjPriv *pObj = (GXTexObjPriv *)obj;
-    return pObj->format;
+    ASSERTMSGLINE(860, obj, "Texture Object Pointer is null");
+    CHECK_GXBEGIN(862, "GXInitTexObjWrapMode");
+    SET_REG_FIELD(864, t->mode0, 2, 0, sm);
+    SET_REG_FIELD(865, t->mode0, 2, 2, tm);
 }
 
-/**
- * @note Address: 0x800EDEB0
- * @note Size: 0x18
- * @note Match: 100% (fuzzy)
- *
- * Direct port of pikmin2's real GXGetTexObjMipMap. Byte-identical.
- * Landed via decomp-permuter (129k+ iterations, genetic mode) after two
- * hand-written variants failed to close a 1-instruction residual: retail
- * extracts the boolean via `extrwi r3,r0,8,19`, and plain `(pObj->flags &
- * 1) == 1` compiled to a `srwi r3,r0,5` instead - same value, different
- * MWCC instruction-selection choice. Masking the comparison result with
- * `& 0xFFu` is what tips MWCC into retail's exact idiom; this is an
- * artificial register-allocator perturbation with no confirmed basis in
- * retail's real source - it changes codegen only, not the boolean value
- * (0/1 is unaffected by an `& 0xFF` mask).
- */
-BOOL GXGetTexObjMipMap(GXTexObj *obj) {
-    GXTexObjPriv *pObj = (GXTexObjPriv *)obj;
-    return ((pObj->flags & 1) == 1) & 0xFFu;
+void GXInitTexObjTlut(GXTexObj* obj, u32 tlut_name) {
+    __GXTexObjInt* t = (__GXTexObjInt*)obj;
+
+    ASSERTMSGLINE(881, obj, "Texture Object Pointer is null");
+    CHECK_GXBEGIN(883, "GXInitTexObjTlut");
+    t->tlutName = tlut_name;
 }
 
-/**
- * @note Address: 0x800EDEC8
- * @note Size: 0xE4
- * @note Match: 98.00% (fuzzy, ceiling)
- *
- * Was `fn_800EDEC8`. No reference source exists (pikmin2 marks
- * GXGetTexObjLODAll "UNUSED FUNCTION"/N/A, tww/ac-decomp don't have GX at
- * all) - reconstructed directly from disasm's bitfield extractions (each
- * `rlwinm`'s rotate+mask maps to a `GX_GET_REG(reg, pos, end)` call via
- * the same pos/size<->rotate relationship `GX_SET_REG` itself uses).
- * CORRECTED 2026-09-10 after re-deriving every field directly from a
- * fresh disasm read (previous bit ranges below were wrong on 5 of the 7
- * fields, not just an unverified starting point): `minFilt` really IS
- * remapped through a real hardware->SDK lookup table, now landed as
- * HW2GXFiltConv below (real bytes {0,2,4,0,1,3,5,0} read directly from
- * 0x8029BF38 in orig/GKREB2/sys/main.dol) - the file's previous comment
- * doubted this table existed; it does, and it's the real SDK's own name:
- * confirmed 2026-09-12 via ac-decomp's real dolphin/gx/GXTexture.c (the one
- * reference decomp that still has GXGetTexObjLODAll's real body - pikmin2
- * strips it as "UNUSED FUNCTION"), which declares
- * `static u8 HW2GXFiltConv[8] = {0,2,4,0,1,3,5,0}` verbatim, the exact
- * inverse of this file's own GX2HWFiltConv above. `edgeLODEnable` is a real logical NOT of the
- * raw bit (confirmed via the extrwi+cntlzw+extrwi boolean-invert idiom
- * in the disasm), not a plain field read. `maxLOD`/`lodBias`/
- * `biasClampEnable`/`maxAniso` all had wrong bit-position arguments
- * (right shape, wrong numbers). `maxAniso` is still left as a raw
- * hardware field value (real logic confirmed via disasm - no table
- * lookup there, unlike minFilt). Every extrwi/cntlzw bitfield
- * instruction and the lbzx table lookup now match retail exactly
- * (confirmed instruction-by-instruction). UPDATE 2026-09-12: the
- * remaining "stack-frame/register-allocation" gap this comment used to
- * describe (228 vs 216 bytes) was actually this file compiling under the
- * WRONG compiler version - this whole file was misplaced in
- * `game/sweep`'s default GC/2.7 despite being real dolphin/gx SDK content.
- * Fixing the `mw_version` to GC/1.2.5n jumped this function 68.3% -> 98.0%
- * fuzzy on its own, with zero source changes - the frame-size/register
- * story above was a real symptom, just misattributed to a source-level
- * gap instead of the build-config mismatch that actually caused it.
- *
- * IDENTIFIED 2026-09-18: the remaining residual (34 raw bytes, retail's
- * frame is 8 bytes larger: 0x50 vs our 0x48) is the `minLOD`/`maxLOD`
- * unsigned-to-float conversions' own MWCC-synthesized magic-double bias
- * constants (`lbl_8029F830`=0x4330000000000000, `lbl_8029F858`=
- * 0x4330000080000000 - confirmed via direct DOL byte reads) landing in
- * our compile's own anonymous local pool instead of retail's named
- * addresses. This is the well-known unfixable class (see the
- * register-tiebreak skill's "double-sized relocation hit ... compiler-
- * synthesized int-to-double magic bias constant" note): there is no
- * C-level literal to attach an `extern const` to, since the compiler
- * invents this constant itself as part of lowering `(f32)(u32)x` - not
- * chased further.
- */
-/* Real hw minFilt field -> GXTexFilter enum table, landed 2026-09-12 (real
- * address 0x8029BF38, was a passthrough `extern const u8 lbl_8029BF38[8]`
- * into the still-unclaimed gap) - see this function's own doc comment above
- * for how the real name/content was confirmed (ac-decomp's real
- * GXGetTexObjLODAll body, the inverse table of GX2HWFiltConv above).
- * Non-const/non-static so it lands in .sdata (r13-based), matching retail -
- * same fix class as GXTexMode0Ids/GX2HWFiltConv above. */
-static u8 HW2GXFiltConv[8] = { 0x00, 0x02, 0x04, 0x00, 0x01, 0x03, 0x05, 0x00 };
-extern const f32 lbl_8029F850; /* 0.0625f = 1/16 */
-extern const f32 lbl_8029F854; /* 0.03125f = 1/32 */
+void GXInitTexObjFilter(GXTexObj* obj, GXTexFilter min_filt, GXTexFilter mag_filt) {
+    __GXTexObjInt* t = (__GXTexObjInt*)obj;
 
-void GXGetTexObjLODAll(GXTexObj *obj, u32 *minFilt, u32 *magFilt, f32 *minLOD, f32 *maxLOD, f32 *lodBias, GXBool *biasClampEnable, GXBool *edgeLODEnable, u32 *maxAniso) {
-    GXTexObjPriv *pObj = (GXTexObjPriv *)obj;
+    ASSERTMSGLINE(902, obj, "Texture Object Pointer is null");
+    CHECK_GXBEGIN(904, "GXInitTexObjFilter");
 
-    *minFilt = HW2GXFiltConv[GX_GET_REG(pObj->mode0, 24, 26)];
-    *magFilt = GX_GET_REG(pObj->mode0, 27, 27);
-    *minLOD = (f32)GX_GET_REG(pObj->mode1, 24, 31) * lbl_8029F850;
-    *maxLOD = (f32)GX_GET_REG(pObj->mode1, 16, 23) * lbl_8029F850;
-    *lodBias = (f32)(s8)GX_GET_REG(pObj->mode0, 15, 22) * lbl_8029F854;
-    *biasClampEnable = GX_GET_REG(pObj->mode0, 10, 10);
-    *edgeLODEnable = !GX_GET_REG(pObj->mode0, 23, 23);
-    *maxAniso = GX_GET_REG(pObj->mode0, 11, 12);
+    ASSERTMSG1LINE(907, (u32)mag_filt <= 1, "%s: invalid mag_filt value", "GXInitTexObjFilter");
+    SET_REG_FIELD(908, t->mode0, 1, 4, mag_filt == 1 ? 1 : 0);
+
+    ASSERTMSG1LINE(911, (u32)min_filt <= 5, "%s: invalid min_filt value", "GXInitTexObjFilter");
+    SET_REG_FIELD(912, t->mode0, 3, 5, GX2HWFiltConv[min_filt]);
 }
 
-/**
- * @note Address: 0x800EDFAC
- * @note Size: 0x17C
- * @note Match: 100% (fuzzy)
- *
- * Direct port of pikmin2's real GXLoadTexObjPreLoaded. Contiguous with
- * GXGetTexObjLODAll above. Real logic matches (same fields, same table
- * lookups, same conditional tlut load). UPDATE 2026-09-12: this file was
- * compiling under the wrong compiler version (see GXGetTexObjLODAll's own
- * comment) - fixing `mw_version` to the correct GC/1.2.5n jumped this
- * function 70.4% -> 99.9% fuzzy on its own. The remaining residual (11
- * real word diffs, all in the stack frame size/prologue-epilogue offsets)
- * was NOT a CSE/scheduling gap as previously theorized here - it was a
- * missing unused local: pikmin2's real source declares a dead
- * `u8 stackManipulation[0x18]` local (never read) that pads the frame by
- * exactly the observed 0x18-byte gap (0x40 vs 0x28). Byte-identical once
- * ported verbatim.
- */
-void GXLoadTexObjPreLoaded(GXTexObj *obj, GXTexRegion *region, s32 map) {
-    u8 stackManipulation[0x18];
+void GXInitTexObjMaxLOD(GXTexObj* obj, f32 max_lod) {
+    u8 lmax;
+    __GXTexObjInt* t = (__GXTexObjInt*)obj;
 
-    GXTexObjPriv *internalObj = (GXTexObjPriv *)obj;
-    GXTexRegionPriv *internalRegion = (GXTexRegionPriv *)region;
+    ASSERTMSGLINE(930, obj, "Texture Object Pointer is null");
+    CHECK_GXBEGIN(932, "GXInitTexObjMaxLOD");
 
-    GX_SET_REG(internalObj->mode0, GXTexMode0Ids[map], 0, 7);
-    GX_SET_REG(internalObj->mode1, GXTexMode1Ids[map], 0, 7);
-    GX_SET_REG(internalObj->image0, GXTexImage0Ids[map], 0, 7);
+    if (max_lod < 0.0f) {
+        max_lod = 0.0f;
+    } else if (max_lod > 10.0f) {
+        max_lod = 10.0f;
+    }
+    lmax = 16.0f * max_lod;
+    SET_REG_FIELD(938, t->mode1, 8, 8, lmax);
+}
 
-    GX_SET_REG(internalRegion->unk0, GXTexImage1Ids[map], 0, 7);
-    GX_SET_REG(internalRegion->unk4, GXTexImage2Ids[map], 0, 7);
+void GXInitTexObjMinLOD(GXTexObj* obj, f32 min_lod) {
+    u8 lmin;
+    __GXTexObjInt* t = (__GXTexObjInt*)obj;
 
-    GX_SET_REG(internalObj->image3, GXTexImage3Ids[map], 0, 7);
+    ASSERTMSGLINE(956, obj, "Texture Object Pointer is null");
+    CHECK_GXBEGIN(958, "GXInitTexObjMinLOD");
 
-    GX_BP_LOAD_REG(internalObj->mode0);
-    GX_BP_LOAD_REG(internalObj->mode1);
-    GX_BP_LOAD_REG(internalObj->image0);
-    GX_BP_LOAD_REG(internalRegion->unk0);
-    GX_BP_LOAD_REG(internalRegion->unk4);
-    GX_BP_LOAD_REG(internalObj->image3);
+    if (min_lod < 0.0f) {
+        min_lod = 0.0f;
+    } else if (min_lod > 10.0f) {
+        min_lod = 10.0f;
+    }
+    lmin = 16.0f * min_lod;
+    SET_REG_FIELD(964, t->mode1, 8, 0, lmin);
+}
 
-    if ((internalObj->flags & 2) == 0) {
-        GXTlutObjPriv *tlut = (GXTlutObjPriv *)__GXData->tlutRegionCallback(internalObj->tlutName);
-        GX_SET_REG(tlut->unk4, GXTexTlutIds[map], 0, 7);
+void GXInitTexObjLODBias(GXTexObj* obj, f32 lod_bias) {
+    u8 lbias;
+    __GXTexObjInt* t = (__GXTexObjInt*)obj;
 
-        GX_BP_LOAD_REG(tlut->unk4);
+    ASSERTMSGLINE(982, obj, "Texture Object Pointer is null");
+    CHECK_GXBEGIN(984, "GXInitTexObjLODBias");
+
+    if (lod_bias < -4.0f) {
+        lod_bias = -4.0f;
+    } else if (lod_bias >= 4.0f) {
+        lod_bias = 3.99f;
+    }
+    lbias = 32.0f * lod_bias;
+    SET_REG_FIELD(991, t->mode0, 8, 9, lbias);
+}
+
+void GXInitTexObjBiasClamp(GXTexObj* obj, u8 bias_clamp) {
+    __GXTexObjInt* t = (__GXTexObjInt*)obj;
+
+    ASSERTMSGLINE(1007, obj, "Texture Object Pointer is null");
+    CHECK_GXBEGIN(1009, "GXInitTexObjBiasClamp");
+
+    SET_REG_FIELD(1011, t->mode0, 1, 21, bias_clamp);
+}
+
+void GXInitTexObjEdgeLOD(GXTexObj* obj, u8 do_edge_lod) {
+    __GXTexObjInt* t = (__GXTexObjInt*)obj;
+
+    ASSERTMSGLINE(1027, obj, "Texture Object Pointer is null");
+    CHECK_GXBEGIN(1029, "GXInitTexObjEdgeLOD");
+
+    SET_REG_FIELD(1031, t->mode0, 1, 8, do_edge_lod ? 0 : 1);
+}
+
+void GXInitTexObjMaxAniso(GXTexObj* obj, GXAnisotropy max_aniso) {
+    __GXTexObjInt* t = (__GXTexObjInt*)obj;
+
+    ASSERTMSGLINE(1047, obj, "Texture Object Pointer is null");
+    CHECK_GXBEGIN(1049, "GXInitTexObjMaxAniso");
+
+    SET_REG_FIELD(1051, t->mode0, 2, 19, max_aniso);
+}
+
+void GXInitTexObjUserData(GXTexObj* obj, void* user_data) {
+    __GXTexObjInt* t = (__GXTexObjInt*)obj;
+
+    ASSERTMSGLINE(1068, obj, "Texture Object Pointer is null");
+    CHECK_GXBEGIN(1069, "GXInitTexObjUserData");
+    t->userData = user_data;
+}
+
+void* GXGetTexObjUserData(const GXTexObj* obj) {
+    const __GXTexObjInt* t = (const __GXTexObjInt *)obj;
+
+    ASSERTMSGLINE(1075, obj, "Texture Object Pointer is null");
+    return t->userData;
+}
+
+void GXGetTexObjAll(const GXTexObj* obj, void** image_ptr, u16* width, u16* height, GXTexFmt* format, GXTexWrapMode* wrap_s, GXTexWrapMode* wrap_t, u8* mipmap) {
+    const __GXTexObjInt* t = (const __GXTexObjInt *)obj;
+
+    ASSERTMSGLINE(1095, obj, "Texture Object Pointer is null");
+    *image_ptr = (void *)(GET_REG_FIELD(t->image3, 21, 0) << 5);
+    *width = (u32)GET_REG_FIELD(t->image0, 10, 0) + 1;
+    *height = (u32)GET_REG_FIELD(t->image0, 10, 10) + 1;
+    *format = t->fmt;
+    *wrap_s = GET_REG_FIELD(t->mode0, 2, 0);
+    *wrap_t = GET_REG_FIELD(t->mode0, 2, 2);
+    *mipmap = (t->flags & 1) == 1;
+}
+
+void* GXGetTexObjData(const GXTexObj* to) {
+    const __GXTexObjInt* t = (const __GXTexObjInt *)to;
+
+    ASSERTMSGLINE(1108, to, "Texture Object Pointer is null");
+    return (void*)(GET_REG_FIELD(t->image3, 21, 0) << 5);
+}
+
+u16 GXGetTexObjWidth(const GXTexObj* to) {
+    const __GXTexObjInt* t = (const __GXTexObjInt *)to;
+
+    ASSERTMSGLINE(1114, to, "Texture Object Pointer is null");
+    return (u32)GET_REG_FIELD(t->image0, 10, 0) + 1;
+}
+
+u16 GXGetTexObjHeight(const GXTexObj* to) {
+    const __GXTexObjInt* t = (const __GXTexObjInt *)to;
+
+    ASSERTMSGLINE(1120, to, "Texture Object Pointer is null");
+    return (u32)GET_REG_FIELD(t->image0, 10, 10) + 1;
+}
+
+GXTexFmt GXGetTexObjFmt(const GXTexObj* to) {
+    const __GXTexObjInt* t = (const __GXTexObjInt *)to;
+
+    ASSERTMSGLINE(1126, to, "Texture Object Pointer is null");
+    return t->fmt;
+}
+
+GXTexWrapMode GXGetTexObjWrapS(const GXTexObj* to) {
+    const __GXTexObjInt* t = (const __GXTexObjInt *)to;
+
+    ASSERTMSGLINE(1132, to, "Texture Object Pointer is null");
+    return GET_REG_FIELD(t->mode0, 2, 0);
+}
+
+GXTexWrapMode GXGetTexObjWrapT(const GXTexObj* to) {
+    const __GXTexObjInt* t = (const __GXTexObjInt *)to;
+
+    ASSERTMSGLINE(1138, to, "Texture Object Pointer is null");
+    return GET_REG_FIELD(t->mode0, 2, 2);
+}
+
+GXBool GXGetTexObjMipMap(const GXTexObj* to) {
+    const __GXTexObjInt* t = (const __GXTexObjInt *)to;
+
+    ASSERTMSGLINE(1144, to, "Texture Object Pointer is null");
+    return (t->flags & 1) == 1;
+}
+
+void GXGetTexObjLODAll(const GXTexObj* tex_obj, GXTexFilter* min_filt, GXTexFilter* mag_filt, f32* min_lod, f32* max_lod, f32* lod_bias, u8* bias_clamp, u8* do_edge_lod, GXAnisotropy* max_aniso) {
+    s16 tmp;
+    const __GXTexObjInt* t = (const __GXTexObjInt *)tex_obj;
+
+    ASSERTMSGLINE(1166, tex_obj, "Texture Object Pointer is null");
+    *min_filt = HW2GXFiltConv[GET_REG_FIELD(t->mode0, 3, 5)];
+    *mag_filt = GET_REG_FIELD(t->mode0, 1, 4);
+    *min_lod = (u8)t->mode1 / 16.0f;
+    *max_lod = (u32)GET_REG_FIELD(t->mode1, 8, 8) / 16.0f;
+    tmp = (s32)GET_REG_FIELD(t->mode0, 8, 9);
+    *lod_bias = (s8)tmp / 32.0f;
+    *bias_clamp = (u32)GET_REG_FIELD(t->mode0, 1, 21);
+    *do_edge_lod = !GET_REG_FIELD(t->mode0, 1, 8);
+    *max_aniso = GET_REG_FIELD(t->mode0, 2, 19);
+}
+
+GXTexFilter GXGetTexObjMinFilt(const GXTexObj* tex_obj) {
+    const __GXTexObjInt* t = (const __GXTexObjInt *)tex_obj;
+
+    ASSERTMSGLINE(1182, tex_obj, "Texture Object Pointer is null");
+    return HW2GXFiltConv[GET_REG_FIELD(t->mode0, 3, 5)];
+}
+
+GXTexFilter GXGetTexObjMagFilt(const GXTexObj* tex_obj) {
+    const __GXTexObjInt* t = (const __GXTexObjInt *)tex_obj;
+
+    ASSERTMSGLINE(1189, tex_obj, "Texture Object Pointer is null");
+    return GET_REG_FIELD(t->mode0, 1, 4);
+}
+
+f32 GXGetTexObjMinLOD(const GXTexObj* tex_obj) {
+    const __GXTexObjInt* t = (const __GXTexObjInt *)tex_obj;
+
+    ASSERTMSGLINE(1195, tex_obj, "Texture Object Pointer is null");
+    return (u32)GET_REG_FIELD(t->mode1, 8, 0) / 16.0f;
+}
+
+f32 GXGetTexObjMaxLOD(const GXTexObj* tex_obj) {
+    const __GXTexObjInt* t = (const __GXTexObjInt *)tex_obj;
+
+    ASSERTMSGLINE(1201, tex_obj, "Texture Object Pointer is null");
+    return (u32)GET_REG_FIELD(t->mode1, 8, 8) / 16.0f;
+}
+
+f32 GXGetTexObjLODBias(const GXTexObj* tex_obj) {
+    s16 tmp;
+    const __GXTexObjInt* t = (const __GXTexObjInt *)tex_obj;
+
+    ASSERTMSGLINE(1208, tex_obj, "Texture Object Pointer is null");
+    tmp = (s32)GET_REG_FIELD(t->mode0, 8, 9);
+    return (s8)tmp / 32.0f;
+}
+
+GXBool GXGetTexObjBiasClamp(const GXTexObj* tex_obj) {
+    const __GXTexObjInt* t = (const __GXTexObjInt *)tex_obj;
+
+    ASSERTMSGLINE(1215, tex_obj, "Texture Object Pointer is null");
+    return (u32)GET_REG_FIELD(t->mode0, 1, 21);
+}
+
+GXBool GXGetTexObjEdgeLOD(const GXTexObj* tex_obj) {
+    const __GXTexObjInt* t = (const __GXTexObjInt *)tex_obj;
+
+    ASSERTMSGLINE(1221, tex_obj, "Texture Object Pointer is null");
+    return !GET_REG_FIELD(t->mode0, 1, 8);
+}
+
+GXAnisotropy GXGetTexObjMaxAniso(const GXTexObj* tex_obj) {
+    const __GXTexObjInt* t = (const __GXTexObjInt *)tex_obj;
+
+    ASSERTMSGLINE(1227, tex_obj, "Texture Object Pointer is null");
+    return GET_REG_FIELD(t->mode0, 2, 19);
+}
+
+u32 GXGetTexObjTlut(const GXTexObj* tex_obj) {
+    const __GXTexObjInt* t = (const __GXTexObjInt *)tex_obj;
+
+    ASSERTMSGLINE(1233, tex_obj, "Texture Object Pointer is null");
+    return t->tlutName;
+}
+
+void GXLoadTexObjPreLoaded(GXTexObj* obj, GXTexRegion* region, GXTexMapID id) {
+    __GXTlutRegionInt* tlr;
+    u32 m0;
+    u32 m1;
+    u32 img0;
+    u32 img1;
+    u32 img2;
+    u32 img3;
+    __GXTexObjInt* t = (__GXTexObjInt*)obj;
+    __GXTexRegionInt* r = (__GXTexRegionInt *)region;
+
+    ASSERTMSGLINE(1257, obj, "Texture Object Pointer is null");
+    ASSERTMSGLINE(1257, region, "TexRegion Object Pointer is null");
+    CHECK_GXBEGIN(1259, "GXLoadTexObjPreLoaded");
+    ASSERTMSGLINEV(1260, id < GX_MAX_TEXMAP, "%s: invalid texture map ID", "GXLoadTexObj");
+
+    m0 = t->mode0;
+    m1 = t->mode1;
+    img0 = t->image0;
+    img1 = r->image1;
+    img2 = r->image2;
+    img3 = t->image3;
+
+    SET_REG_FIELD(1271, t->mode0, 8, 24, GXTexMode0Ids[id]);
+    SET_REG_FIELD(1272, t->mode1, 8, 24, GXTexMode1Ids[id]);
+    SET_REG_FIELD(1273, t->image0, 8, 24, GXTexImage0Ids[id]);
+    SET_REG_FIELD(1274, r->image1, 8, 24, GXTexImage1Ids[id]);
+    SET_REG_FIELD(1275, r->image2, 8, 24, GXTexImage2Ids[id]);
+    SET_REG_FIELD(1276, t->image3, 8, 24, GXTexImage3Ids[id]);
+
+    GX_WRITE_RAS_REG(t->mode0);
+    GX_WRITE_RAS_REG(t->mode1);
+    GX_WRITE_RAS_REG(t->image0);
+    GX_WRITE_RAS_REG(r->image1);
+    GX_WRITE_RAS_REG(r->image2);
+    GX_WRITE_RAS_REG(t->image3);
+
+    if (!(t->flags & 2)) {
+        ASSERTMSGLINEV(1287, __GXData->tlutRegionCallback, "%s: Tex/Tlut Region Callback not set", "GXLoadTexObj/PreLoaded");
+        tlr = (__GXTlutRegionInt*)__GXData->tlutRegionCallback(t->tlutName);
+        ASSERTMSGLINEV(1289, tlr, "%s: Tex/Tlut Region Callback returns NULL", "GXLoadTexObj/PreLoaded");
+
+        SET_REG_FIELD(1291, tlr->tlutObj.tlut, 8, 24, GXTexTlutIds[id]);
+        GX_WRITE_RAS_REG(tlr->tlutObj.tlut);
     }
 
-    __GXData->tImage0[map] = internalObj->image0;
-    __GXData->tMode0[map] = internalObj->mode0;
-
-    __GXData->dirtyState |= GX_DIRTY_SU_TEX;
-    __GXData->bpSentNot = GX_FALSE;
+    __GXData->tImage0[id] = t->image0;
+    __GXData->tMode0[id] = t->mode0;
+    __GXData->dirtyState |= 1;
+    __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Address: 0x800EE128
- * @note Size: 0x54
- * @note Match: 100% (fuzzy)
- *
- * Confirmed real name/behavior via m2c against pikmin2's real GXTexture.c
- * GXLoadTexObj (exact 0x54-byte size match): looks up the texture's cache
- * region via the currently-installed texRegionCallback, then hands off to
- * GXLoadTexObjPreLoaded above to actually load it.
- */
-void GXLoadTexObj(GXTexObj *obj, GXTexMapID map) {
-    GXTexRegion *region = __GXData->texRegionCallback(obj, map);
-    GXLoadTexObjPreLoaded(obj, region, map);
+void GXLoadTexObj(GXTexObj* obj, GXTexMapID id) {
+    GXTexRegion* r;
+
+    CHECK_GXBEGIN(1318, "GXLoadTexObj");
+    ASSERTMSGLINEV(1319, id < 8, "%s: invalid texture map ID", "GXLoadTexObj");
+    ASSERTMSGLINEV(1324, __GXData->texRegionCallback, "%s: Tex/Tlut Region Callback not set", "GXLoadTexObj");
+    r = __GXData->texRegionCallback(obj, id);
+    ASSERTMSGLINEV(1326, r, "%s: Tex/Tlut Region Callback returns NULL", "GXLoadTexObj");
+    GXLoadTexObjPreLoaded(obj, r, id);
 }
 
-void GXInitTlutRegion(GXTlutRegion *region, u32 memAddr, GXTlutSize tlutSize) {
-    GXTlutRegionPriv *internal = (GXTlutRegionPriv *)region;
+void GXInitTlutObj(GXTlutObj* tlut_obj, void* lut, GXTlutFmt fmt, u16 n_entries) {
+    __GXTlutObjInt* t = (__GXTlutObjInt *)tlut_obj;
 
-    internal->unk0 = 0;
-    GX_SET_REG(internal->unk0, (memAddr - 0x80000) >> 9, 22, 31);
-    GX_SET_REG(internal->unk0, tlutSize, 11, 21);
-    GX_SET_REG(internal->unk0, 0x65, 0, 7);
+    ASSERTMSGLINE(1350, tlut_obj, "TLut Object Pointer is null");
+    CHECK_GXBEGIN(1351, "GXInitTlutObj");
+    ASSERTMSGLINEV(1354, n_entries <= 0x4000, "%s: number of entries exceeds maximum", "GXInitTlutObj");
+    ASSERTMSGLINEV(1356, ((u32)lut & 0x1F) == 0, "%s: %s pointer not aligned to 32B", "GXInitTlutObj", "Tlut");
+    t->tlut = 0;
+    SET_REG_FIELD(1359, t->tlut, 2, 10, fmt);
+    SET_REG_FIELD(1360, t->loadTlut0, 21, 0, ((u32)lut & 0x3FFFFFFF) >> 5);
+    SET_REG_FIELD(1361, t->loadTlut0, 8, 24, 0x64);
+    t->numEntries = n_entries;
 }
 
-/* not pikmin2-verbatim in one respect: the reference decomp's `switch
- * (sizeEven)` has no case for GX_TEXCACHE_NONE(3) and no default - real
- * Kero disasm confirms retail's own compiled code has the exact same gap
- * (falls through with `reg` unset when sizeEven==3), so this is ported
- * as-is, not "fixed" with an extra case. */
-void GXInitTexCacheRegion(GXTexRegion *region, GXBool is32bMIPmap, u32 memEven, GXTexCacheSize sizeEven, u32 memOdd, GXTexCacheSize sizeOdd) {
-    GXTexRegionPriv *internal = (GXTexRegionPriv *)region;
+void GXGetTlutObjAll(const GXTlutObj* tlut_obj, void **data, GXTlutFmt* format, u16* numEntries) {
+    const __GXTlutObjInt* t = (const __GXTlutObjInt *)tlut_obj;
 
-    u32 reg;
-    switch (sizeEven) {
-    case 0:
-        reg = 3;
+    ASSERTMSGLINE(1382, tlut_obj, "TLut Object Pointer is null");
+    *data = (void *)(GET_REG_FIELD(t->loadTlut0, 21, 0) << 5);
+    *format = GET_REG_FIELD(t->tlut, 2, 10);
+    *numEntries = t->numEntries;
+}
+
+void* GXGetTlutObjData(const GXTlutObj* tlut_obj) {
+    const __GXTlutObjInt* t = (const __GXTlutObjInt *)tlut_obj;
+
+    ASSERTMSGLINE(1391, tlut_obj, "TLut Object Pointer is null");
+    return (void *)(GET_REG_FIELD(t->loadTlut0, 21, 0) << 5);
+}
+
+GXTlutFmt GXGetTlutObjFmt(const GXTlutObj* tlut_obj) {
+    const __GXTlutObjInt* t = (const __GXTlutObjInt *)tlut_obj;
+
+    ASSERTMSGLINE(1398, tlut_obj, "TLut Object Pointer is null");
+    return GET_REG_FIELD(t->tlut, 2, 10);
+}
+
+u16 GXGetTlutObjNumEntries(const GXTlutObj* tlut_obj) {
+    const __GXTlutObjInt* t = (const __GXTlutObjInt *)tlut_obj;
+
+    ASSERTMSGLINE(1405, tlut_obj, "TLut Object Pointer is null");
+    return t->numEntries;
+}
+
+void GXLoadTlut(GXTlutObj* tlut_obj, u32 tlut_name) {
+    __GXTlutRegionInt* r;
+    u32 tlut_offset;
+    __GXTlutObjInt* t = (__GXTlutObjInt *)tlut_obj;
+
+    ASSERTMSGLINE(1432, tlut_obj, "TLut Object Pointer is null");
+    CHECK_GXBEGIN(1434, "GXLoadTlut");
+    ASSERTMSGLINEV(1435, __GXData->tlutRegionCallback, "%s: Tex/Tlut Region Callback not set", "GXLoadTlut");
+    r = (__GXTlutRegionInt *)__GXData->tlutRegionCallback(tlut_name);
+    ASSERTMSGLINEV(1437, r, "%s: Tex/Tlut Region Callback returns NULL", "GXLoadTlut");
+
+    __GXFlushTextureState();
+    GX_WRITE_RAS_REG(t->loadTlut0);
+    GX_WRITE_RAS_REG(r->loadTlut1);
+    __GXFlushTextureState();
+    tlut_offset = r->loadTlut1 & 0x3FF;
+    SET_REG_FIELD(1453, t->tlut, 10, 0, tlut_offset);
+    r->tlutObj = *t;
+}
+
+void GXInitTexCacheRegion(GXTexRegion* region, u8 is_32b_mipmap, u32 tmem_even, GXTexCacheSize size_even, u32 tmem_odd, GXTexCacheSize size_odd) {
+    u32 WidthExp2;
+    __GXTexRegionInt* t = (__GXTexRegionInt*)region;
+
+    ASSERTMSGLINE(1484, region, "TexRegion Object Pointer is null");
+    CHECK_GXBEGIN(1486, "GXInitTexCacheRegion");
+    ASSERTMSGLINEV(1488, (tmem_even & 0x1F) == 0, "%s: %s pointer not aligned to 32B", "GXInitTexCacheRegion", "tmem even");
+    ASSERTMSGLINEV(1490, (tmem_odd & 0x1F) == 0, "%s: %s pointer not aligned to 32B", "GXInitTexCacheRegion", "tmem odd");
+
+    switch (size_even) {
+    case GX_TEXCACHE_32K:
+        WidthExp2 = 3;
         break;
-    case 1:
-        reg = 4;
+    case GX_TEXCACHE_128K:
+        WidthExp2 = 4;
         break;
-    case 2:
-        reg = 5;
+    case GX_TEXCACHE_512K:
+        WidthExp2 = 5;
+        break;
+    default:
+        ASSERTMSGLINEV(1498, 0, "%s: Invalid %s size", "GXInitTexCacheRegion", "tmem even");
         break;
     }
 
-    internal->unk0 = 0;
+    t->image1 = 0;
+    SET_REG_FIELD(1503, t->image1, 15, 0, tmem_even >> 5);
+    SET_REG_FIELD(1504, t->image1, 3, 15, WidthExp2);
+    SET_REG_FIELD(1505, t->image1, 3, 18, WidthExp2);
+    SET_REG_FIELD(1506, t->image1, 1, 21, 0);
 
-    GX_SET_REG(internal->unk0, memEven >> 5, 17, 31);
-    GX_SET_REG(internal->unk0, reg, 14, 16);
-    GX_SET_REG(internal->unk0, reg, 11, 13);
-    GX_SET_REG(internal->unk0, 0, 10, 10);
-
-    switch (sizeOdd) {
-    case 0:
-        reg = 3;
+    switch (size_odd) {
+    case GX_TEXCACHE_32K:
+        WidthExp2 = 3;
         break;
-    case 1:
-        reg = 4;
+    case GX_TEXCACHE_128K:
+        WidthExp2 = 4;
         break;
-    case 2:
-        reg = 5;
+    case GX_TEXCACHE_512K:
+        WidthExp2 = 5;
         break;
-    case 3:
-        reg = 0;
+    case GX_TEXCACHE_NONE:
+        WidthExp2 = 0;
+        break;
+    default:
+        ASSERTMSGLINEV(1514, 0, "%s: Invalid %s size", "GXInitTexCacheRegion", "tmem odd");
         break;
     }
 
-    internal->unk4 = 0;
-    GX_SET_REG(internal->unk4, memOdd >> 5, 17, 31);
-    GX_SET_REG(internal->unk4, reg, 14, 16);
-    GX_SET_REG(internal->unk4, reg, 11, 13);
-
-    internal->unkC = is32bMIPmap;
-    internal->unkD = 1;
+    t->image2 = 0;
+    SET_REG_FIELD(1519, t->image2, 15, 0, tmem_odd >> 5);
+    SET_REG_FIELD(1520, t->image2, 3, 15, WidthExp2);
+    SET_REG_FIELD(1521, t->image2, 3, 18, WidthExp2);
+    t->is32bMipmap = is_32b_mipmap;
+    t->isCached = 1;
 }
 
-/**
- * GXInvalidateTexAll: direct port of pikmin2's real GXTexture.c body
- * (__GXFlushTextureState(); GX_BP_LOAD_REG(0x66001000);
- * GX_BP_LOAD_REG(0x66001100); __GXFlushTextureState();). Real address
- * 0x800EE2A8, size 0x48, contiguous with this file's existing claim.
- */
+void GXInitTexPreLoadRegion(GXTexRegion* region, u32 tmem_even, u32 size_even, u32 tmem_odd, u32 size_odd) {
+    __GXTexRegionInt* t = (__GXTexRegionInt *)region;
+
+    ASSERTMSGLINE(1550, region, "TexRegion Object Pointer is null");
+    CHECK_GXBEGIN(1552, "GXInitTexPreLoadRegion");
+    ASSERTMSGLINEV(1554, (tmem_even & 0x1F) == 0, "%s: %s pointer not aligned to 32B", "GXInitTexPreLoadRegion", "tmem even");
+    ASSERTMSGLINEV(1556, (tmem_odd & 0x1F) == 0, "%s: %s pointer not aligned to 32B", "GXInitTexPreLoadRegion", "tmem odd");
+    ASSERTMSGLINEV(1558, (size_even & 0x1F) == 0, "%s: %s pointer not aligned to 32B", "GXInitTexPreLoadRegion", "size even");
+    ASSERTMSGLINEV(1560, (size_odd & 0x1F) == 0, "%s: %s pointer not aligned to 32B", "GXInitTexPreLoadRegion", "size odd");
+
+    t->image1 = 0;
+    SET_REG_FIELD(1564, t->image1, 15, 0, tmem_even >> 5);
+    SET_REG_FIELD(1565, t->image1, 3, 15, 0);
+    SET_REG_FIELD(1566, t->image1, 3, 18, 0);
+    SET_REG_FIELD(1567, t->image1, 1, 21, 1);
+
+    t->image2 = 0;
+    SET_REG_FIELD(1570, t->image2, 15, 0, tmem_odd >> 5);
+    SET_REG_FIELD(1571, t->image2, 3, 15, 0);
+    SET_REG_FIELD(1572, t->image2, 3, 18, 0);
+    t->is32bMipmap = 0;
+    t->isCached = 0;
+    t->sizeEven = (u16)(size_even >> 5);
+    t->sizeOdd = (u16)(size_odd >> 5);
+}
+
+void GXGetTexRegionAll(const GXTexRegion* region, u8* is_cached, u8* is_32b_mipmap, u32* tmem_even, u32* size_even, u32* tmem_odd, u32* size_odd) {
+    const __GXTexRegionInt* t = (const __GXTexRegionInt *)region;
+
+    ASSERTMSGLINE(1601, region, "TexRegion Object Pointer is null");
+    *tmem_even = GET_REG_FIELD(t->image1, 15, 0) << 5;
+    *tmem_odd = GET_REG_FIELD(t->image2, 15, 0) << 5;
+    if (t->isCached) {
+        switch (GET_REG_FIELD(t->image1, 3, 15)) {
+        case 3:
+            *size_even = 0x8000;
+            break;
+        case 4:
+            *size_even = 0x20000;
+            break;
+        case 5:
+            *size_even = 0x80000;
+            break;
+        default:
+            *size_even = 0;
+            break;
+        }
+
+        switch (GET_REG_FIELD(t->image2, 3, 15)) {
+        case 3:
+            *size_odd = 0x8000;
+            break;
+        case 4:
+            *size_odd = 0x20000;
+            break;
+        case 5:
+            *size_odd = 0x80000;
+            break;
+        default:
+            *size_odd = 0;
+            break;
+        }
+    } else {
+        *size_even = t->sizeEven << 5;
+        *size_odd = t->sizeOdd << 5;
+    }
+
+    *is_32b_mipmap = t->is32bMipmap;
+    *is_cached = t->isCached;
+}
+
+void GXInitTlutRegion(GXTlutRegion* region, u32 tmem_addr, GXTlutSize tlut_size) {
+    __GXTlutRegionInt* t = (__GXTlutRegionInt *)region;
+
+    ASSERTMSGLINE(1652, region, "TLutRegion Object Pointer is null");
+    CHECK_GXBEGIN(1654, "GXInitTlutRegion");
+    ASSERTMSGLINEV(1655, (tmem_addr & 0x1FF) == 0, "%s: tmem pointer is not aligned to 512B", "GXInitTlutRegion");
+    ASSERTMSGLINEV(1656, tlut_size <= 0x400, "%s: tlut size exceeds 16K", "GXInitTlutRegion");
+    t->loadTlut1 = 0;
+    tmem_addr -= 0x80000;
+    SET_REG_FIELD(1660, t->loadTlut1, 10, 0, tmem_addr >> 9);
+    SET_REG_FIELD(1661, t->loadTlut1, 11, 10, tlut_size);
+    SET_REG_FIELD(1662, t->loadTlut1, 8, 24, 0x65);
+}
+
+void GXGetTlutRegionAll(const GXTlutRegion* region, u32* tmem_addr, GXTlutSize* tlut_size) {
+    const __GXTlutRegionInt* t = (const __GXTlutRegionInt *)region;
+
+    ASSERTMSGLINE(1682, region, "TLutRegion Object Pointer is null");
+    *tmem_addr = (GET_REG_FIELD(t->loadTlut1, 10, 0) << 9) + 0x80000;
+    *tlut_size = GET_REG_FIELD(t->loadTlut1, 11, 10);
+}
+
+void GXInvalidateTexRegion(GXTexRegion* region) {
+    s32 wle;
+    s32 hle;
+    s32 wlo;
+    s32 hlo;
+    s32 count;
+    u32 reg0;
+    u32 reg1;
+    __GXTexRegionInt* r = (__GXTexRegionInt*)region;
+
+    ASSERTMSGLINE(1705, region, "TexRegion Object Pointer is null");
+    CHECK_GXBEGIN(1707, "GXInvalidateTexRegion");
+
+    wle = GET_REG_FIELD(r->image1, 3, 15) - 1;
+    hle = GET_REG_FIELD(r->image1, 3, 18) - 1;
+    wlo = GET_REG_FIELD(r->image2, 3, 15) - 1;
+    hlo = GET_REG_FIELD(r->image2, 3, 18) - 1;
+    if (wle < 0) {
+        wle = 0;
+    }
+    if (hle < 0) {
+        hle = 0;
+    }
+    if (wlo < 0) {
+        wlo = 0;
+    }
+    if (hlo < 0) {
+        hlo = 0;
+    }
+    count = wle + hle;
+    if (r->is32bMipmap) {
+        count = wlo + hlo - 2 + count;
+    }
+
+    reg0 = 0;
+    SET_REG_FIELD(1724, reg0, 9, 0, GET_REG_FIELD(r->image1, 9, 6));
+    SET_REG_FIELD(1725, reg0, 4, 9, count);
+    SET_REG_FIELD(1724, reg0, 8, 24, 0x66);
+
+    if (wlo != 0) {
+        count = wlo + hlo;
+        if (r->is32bMipmap) {
+            count = wle + hle - 2 + count;
+        }
+        reg1 = 0;
+        SET_REG_FIELD(1736, reg1, 9, 0, GET_REG_FIELD(r->image2, 9, 6));
+        SET_REG_FIELD(1737, reg1, 4, 9, count);
+        SET_REG_FIELD(1738, reg1, 8, 24, 0x66);
+    }
+
+    __GXFlushTextureState();
+    GX_WRITE_RAS_REG(reg0);
+    if (wlo != 0) {
+        GX_WRITE_RAS_REG(reg1);
+    }
+    __GXFlushTextureState();
+
+    reg0; reg1; r;  // needed to match
+}
+
 void GXInvalidateTexAll(void) {
+    u32 reg0;
+    u32 reg1;
+
+    CHECK_GXBEGIN(1755, "GXInvalidateTexAll");
+    reg0 = 0x66001000;
+    reg1 = 0x66001100;
     __GXFlushTextureState();
-    GX_BP_LOAD_REG(0x66001000);
-    GX_BP_LOAD_REG(0x66001100);
+    GX_WRITE_RAS_REG(reg0);
+    GX_WRITE_RAS_REG(reg1);
     __GXFlushTextureState();
 }
 
-/**
- * GXSetTexRegionCallback/GXSetTlutRegionCallback: confirmed via disasm of
- * the retail DOL (0x800EE2F0/0x800EE304, both size 0x14) - both return the
- * OLD callback value, not void (GXInit.c's original extern decls were
- * wrong). Real bodies just swap the GXData field and return the prior
- * value, matching pikmin2's GXTexture.c exactly.
- */
-GXTexRegionCallback GXSetTexRegionCallback(GXTexRegionCallback func) {
-    GXTexRegionCallback oldFunc = __GXData->texRegionCallback;
-    __GXData->texRegionCallback = func;
-    return oldFunc;
+GXTexRegionCallback GXSetTexRegionCallback(GXTexRegionCallback f) {
+    GXTexRegionCallback oldcb = __GXData->texRegionCallback;
+
+    __GXData->texRegionCallback = f;
+    return oldcb;
 }
 
-GXTlutRegionCallback GXSetTlutRegionCallback(GXTlutRegionCallback func) {
-    GXTlutRegionCallback oldFunc = __GXData->tlutRegionCallback;
-    __GXData->tlutRegionCallback = func;
-    return oldFunc;
+GXTlutRegionCallback GXSetTlutRegionCallback(GXTlutRegionCallback f) {
+    GXTlutRegionCallback oldcb = __GXData->tlutRegionCallback;
+
+    __GXData->tlutRegionCallback = f;
+    return oldcb;
 }
 
-void __SetSURegs(u32 texImgIndex, u32 setUpRegIndex) {
-    u16 a1, a2;
-    GXBool b, c;
-
-    a1 = GX_GET_REG(__GXData->tImage0[texImgIndex], 22, 31);
-    a2 = (__GXData->tImage0[texImgIndex] & (0x3ff << 10)) >> 10;
-
-    GX_SET_REG(__GXData->suTs0[setUpRegIndex], a1, 16, 31);
-    GX_SET_REG(__GXData->suTs1[setUpRegIndex], a2, 16, 31);
-
-    b = GX_GET_REG(__GXData->tMode0[texImgIndex], 30, 31) == 1;
-    c = GX_GET_REG(__GXData->tMode0[texImgIndex], 28, 29) == 1;
-
-    GX_SET_REG(__GXData->suTs0[setUpRegIndex], b, 15, 15);
-    GX_SET_REG(__GXData->suTs1[setUpRegIndex], c, 15, 15);
-
-    GX_BP_LOAD_REG(__GXData->suTs0[setUpRegIndex]);
-    GX_BP_LOAD_REG(__GXData->suTs1[setUpRegIndex]);
-
-    __GXData->bpSentNot = GX_FALSE;
-}
-
-/* #pragma dont_inline on/reset is present around this in the reference
- * decomp - carried over since it has exactly one caller (__GXSetDirtyState)
- * in the same address neighborhood, the case -inline auto is most eager to
- * collapse (see kero_pikmin2_port_worklist's ErrorCode2Num lesson). */
-#pragma dont_inline on
-void __GXSetSUTexRegs(void) {
+void GXPreLoadEntireTexture(GXTexObj* tex_obj, GXTexRegion* region) {
+    GXBool isMipMap;
+    GXBool is32bit; 
+    u32 wd;
+    u32 ht;
+    u32 maxLevelIndex;
+    u32 loadImage0;
+    u32 loadImage1;
+    u32 loadImage2;
+    u32 loadImage3;
+    u32 base; 
+    u32 tmem1; 
+    u32 tmem2; 
+    u32 tmemAR;
+    u32 tmemGB;
+    u32 nTiles;
+#if DEBUG
+    u32 totalOdd; 
+    u32 totalEven;
+    u32 count; 
+#endif
+    u32 rowTiles; 
+    u32 colTiles; 
+    u32 cmpTiles; 
     u32 i;
-    u32 b;
-    u32 a;
-    u32 c;
-    u32 d;
-    u32 stackFiller;
+    __GXTexObjInt* t = (__GXTexObjInt*)tex_obj;
+    __GXTexRegionInt* r = (__GXTexRegionInt*)region;
 
-    if (__GXData->tcsManEnab != 0xff) {
-        a = GX_GET_REG(__GXData->genMode, 18, 21) + 1;
-        b = GX_GET_REG(__GXData->genMode, 13, 15);
-        for (i = 0; i < b; i++) {
+    ASSERTMSGLINE(1820, tex_obj, "Texture Object Pointer is null");
+    ASSERTMSGLINE(1820, region, "TexRegion Object Pointer is null");
+    CHECK_GXBEGIN(1822, "GXPreLoadEntireTexture");
+    isMipMap = (t->flags & 1) == 1;
+    is32bit = GET_REG_FIELD(t->image0, 4, 20) == 6;
+
+    loadImage0 = 0;
+    SET_REG_FIELD(0, loadImage0, 8, 24, 0x60);
+    base = t->image3 & 0x1FFFFF;
+    SET_REG_FIELD(1831, loadImage0, 21, 0, base);
+
+    loadImage1 = 0;
+    SET_REG_FIELD(0, loadImage1, 8, 24, 0x61);
+    tmem1 = r->image1 & 0x7FFF;
+    SET_REG_FIELD(1837, loadImage1, 15, 0, tmem1);
+
+    loadImage2 = 0;
+    SET_REG_FIELD(0, loadImage2, 8, 24, 0x62);
+    tmem2 = r->image2 & 0x7FFF;
+    SET_REG_FIELD(1843, loadImage2, 15, 0, tmem2);
+
+    loadImage3 = 0;
+    SET_REG_FIELD(0, loadImage3, 8, 24, 0x63);
+    SET_REG_FIELD(1848, loadImage3, 15, 0, t->loadCnt);
+    SET_REG_FIELD(1849, loadImage3, 2, 15, t->loadFmt);
+    maxLevelIndex = 0;
+    nTiles = t->loadCnt;
+
+    if (isMipMap) {
+        wd = GET_REG_FIELD(t->image0, 10, 0) + 1;
+        ht = GET_REG_FIELD(t->image0, 10, 10) + 1;
+        if (wd > ht) {
+            maxLevelIndex = (u16)(31 - __cntlzw(wd));
+        } else {
+            maxLevelIndex = (u16)(31 - __cntlzw(ht));
+        }
+
+#if DEBUG
+        count = nTiles;
+        totalOdd = totalEven = 0;
+
+        for (i = 0; i < maxLevelIndex; i++) {
+            if (i & 1) {
+                if (count == 0) {
+                    count = 1;
+                }
+                totalOdd += count;
+            } else {
+                if (count == 0) {
+                    count = 1;
+                }
+                totalEven += count;
+            }
+            __GetImageTileCount(t->fmt, wd >> (i + 1), ht >> (i + 1), &rowTiles, &colTiles, &cmpTiles);
+            count = rowTiles * colTiles;
+        }
+#endif
+    } else {
+#if DEBUG
+        totalEven = (nTiles == 0) ? 1 : nTiles;
+        totalOdd = totalEven;
+#endif
+    }
+
+#if DEBUG
+    if (is32bit) {
+        totalOdd = isMipMap ? totalOdd : 0;
+        totalEven = totalEven + totalOdd;
+        ASSERTMSGLINE(1890, totalEven <= r->sizeEven, "GXPreLoadEntireTexture: Even tmem size does not match the texture size");
+        ASSERTMSGLINE(1891, totalEven <= r->sizeOdd, "GXPreLoadEntireTexture: Odd tmem size does not match the texture size");
+    } else if (isMipMap != 0) {
+        if (r->sizeEven > r->sizeOdd) {
+            ASSERTMSGLINE(1896, totalEven <= r->sizeEven, "GXPreLoadEntireTexture: Even tmem size does not match the texture size");
+            ASSERTMSGLINE(1897, totalOdd <= r->sizeOdd, "GXPreLoadEntireTexture: Odd tmem size does not match the texture size");
+        } else {
+            ASSERTMSGLINE(1900, totalEven <= r->sizeOdd, "GXPreLoadEntireTexture: Odd tmem size does not match the texture size");
+            ASSERTMSGLINE(1901, totalOdd <= r->sizeEven, "GXPreLoadEntireTexture: Even tmem size does not match the texture size");
+        }
+    } else if (r->sizeEven > r->sizeOdd) {
+        ASSERTMSGLINE(1906, totalEven <= r->sizeEven, "GXPreLoadEntireTexture: Even tmem size does not match the texture size");
+    } else {
+        ASSERTMSGLINE(1908, totalOdd <= r->sizeOdd, "GXPreLoadEntireTexture: Odd tmem size does not match the texture size");
+    }
+#endif
+
+    __GXFlushTextureState();
+    GX_WRITE_RAS_REG(loadImage0);
+    GX_WRITE_RAS_REG(loadImage1);
+    GX_WRITE_RAS_REG(loadImage2);
+    GX_WRITE_RAS_REG(loadImage3);
+
+    if (maxLevelIndex != 0) {
+        tmemAR = tmem1;
+        tmemGB = tmem2;
+        for (i = 0; i < maxLevelIndex; i++) {
+            if (is32bit) {
+                base += nTiles * 2;
+                tmemAR += nTiles;
+                tmemGB += nTiles;
+            } else {
+                base += nTiles;
+                if (i & 1) {
+                    tmemGB += nTiles;
+                } else {
+                    tmemAR += nTiles;
+                }
+            }
+            tmem1 = (i & 1) ? tmemAR : tmemGB;
+            tmem2 = (i & 1) ? tmemGB : tmemAR;
+            __GetImageTileCount(t->fmt, (u16) (wd >> (i + 1)), (u16) (ht >> (i + 1)), &rowTiles, &colTiles, &cmpTiles);
+            nTiles = rowTiles * colTiles;
+            SET_REG_FIELD(1957, loadImage0, 21, 0, base);
+            SET_REG_FIELD(1958, loadImage1, 15, 0, tmem1);
+            SET_REG_FIELD(1959, loadImage2, 15, 0, tmem2);
+            SET_REG_FIELD(1960, loadImage3, 15, 0, nTiles);
+            GX_WRITE_RAS_REG(loadImage0);
+            GX_WRITE_RAS_REG(loadImage1);
+            GX_WRITE_RAS_REG(loadImage2);
+            GX_WRITE_RAS_REG(loadImage3);
+        }
+    }
+    __GXFlushTextureState();
+
+    // needed to match debug
+    maxLevelIndex; maxLevelIndex; base; base; base; tmem1; tmem1; tmem2; tmem2;
+}
+
+void GXSetTexCoordScaleManually(GXTexCoordID coord, GXBool enable, u16 ss, u16 ts) {
+    CHECK_GXBEGIN(1989, "GXSetTexCoordScaleManually");
+    ASSERTMSGLINEV(1991, coord < GX_MAX_TEXCOORD, "%s: bad texcoord specified", "GXSetTexCoordScaleManually");
+    __GXData->tcsManEnab = (__GXData->tcsManEnab & ~(1 << coord)) | (enable << coord);
+
+    if (enable) {
+        SET_REG_FIELD(1997, __GXData->suTs0[coord], 16, 0, (u16)(ss - 1));
+        SET_REG_FIELD(1998, __GXData->suTs1[coord], 16, 0, (u16)(ts - 1));
+        GX_WRITE_RAS_REG(__GXData->suTs0[coord]);
+        GX_WRITE_RAS_REG(__GXData->suTs1[coord]);
+        __GXData->bpSentNot = 0;
+    }
+}
+
+void GXSetTexCoordCylWrap(GXTexCoordID coord, u8 s_enable, u8 t_enable) {
+    CHECK_GXBEGIN(2023, "GXSetTexCoordCylWrap");
+    ASSERTMSGLINEV(2025, coord < GX_MAX_TEXCOORD, "%s: bad texcoord specified", "GXSetTexCoordCylWrap");
+    SET_REG_FIELD(2027, __GXData->suTs0[coord], 1, 17, s_enable);
+    SET_REG_FIELD(2028, __GXData->suTs1[coord], 1, 17, t_enable);
+
+    if (__GXData->tcsManEnab & (1 << coord)) {
+        GX_WRITE_RAS_REG(__GXData->suTs0[coord]);
+        GX_WRITE_RAS_REG(__GXData->suTs1[coord]);
+        __GXData->bpSentNot = 0;
+    }
+}
+
+void GXSetTexCoordBias(GXTexCoordID coord, u8 s_enable, u8 t_enable) {
+    CHECK_GXBEGIN(2054, "GXSetTexCoordBias");
+    ASSERTMSGLINEV(2056, coord < GX_MAX_TEXCOORD, "%s: bad texcoord specified", "GXSetTexCoordBias");
+    SET_REG_FIELD(2058, __GXData->suTs0[coord], 1, 16, s_enable);
+    SET_REG_FIELD(2059, __GXData->suTs1[coord], 1, 16, t_enable);
+
+    if (__GXData->tcsManEnab & (1 << coord)) {
+        GX_WRITE_RAS_REG(__GXData->suTs0[coord]);
+        GX_WRITE_RAS_REG(__GXData->suTs1[coord]);
+        __GXData->bpSentNot = 0;
+    }
+}
+
+static void __SetSURegs(u32 tmap, u32 tcoord) {
+    u32 w;
+    u32 h;
+    u8 s_bias;
+    u8 t_bias;
+
+    w = GET_REG_FIELD(__GXData->tImage0[tmap], 10, 0);
+    h = GET_REG_FIELD(__GXData->tImage0[tmap], 10, 10);
+    SET_REG_FIELD(2089, __GXData->suTs0[tcoord], 16, 0, w);
+    SET_REG_FIELD(2090, __GXData->suTs1[tcoord], 16, 0, h);
+    s_bias = GET_REG_FIELD(__GXData->tMode0[tmap], 2, 0) == 1;
+    t_bias = GET_REG_FIELD(__GXData->tMode0[tmap], 2, 2) == 1;
+    SET_REG_FIELD(2096, __GXData->suTs0[tcoord], 1, 16, s_bias);
+    SET_REG_FIELD(2097, __GXData->suTs1[tcoord], 1, 16, t_bias);
+    GX_WRITE_RAS_REG(__GXData->suTs0[tcoord]);
+    GX_WRITE_RAS_REG(__GXData->suTs1[tcoord]);
+    __GXData->bpSentNot = 0;
+}
+
+void __GXSetSUTexRegs(void) {
+    u32 nStages;
+    u32 nIndStages;
+    u32 i;
+    u32 map;
+    u32 tmap;
+    u32 coord;
+    u32* ptref;
+
+    if (__GXData->tcsManEnab != 0xFF) {
+        nStages = GET_REG_FIELD(__GXData->genMode, 4, 10) + 1;
+        nIndStages = GET_REG_FIELD(__GXData->genMode, 3, 16);
+        for (i = 0; i < nIndStages; i++) {
             switch (i) {
             case 0:
-                c = GX_GET_REG(__GXData->iref, 29, 31);
-                d = GX_GET_REG(__GXData->iref, 26, 28);
+                tmap = GET_REG_FIELD(__GXData->iref, 3, 0);
+                coord = GET_REG_FIELD(__GXData->iref, 3, 3);
                 break;
             case 1:
-                c = GX_GET_REG(__GXData->iref, 23, 25);
-                d = GX_GET_REG(__GXData->iref, 20, 22);
+                tmap = GET_REG_FIELD(__GXData->iref, 3, 6);
+                coord = GET_REG_FIELD(__GXData->iref, 3, 9);
                 break;
             case 2:
-                c = GX_GET_REG(__GXData->iref, 17, 19);
-                d = GX_GET_REG(__GXData->iref, 14, 16);
+                tmap = GET_REG_FIELD(__GXData->iref, 3, 12);
+                coord = GET_REG_FIELD(__GXData->iref, 3, 15);
                 break;
             case 3:
-                c = GX_GET_REG(__GXData->iref, 11, 13);
-                d = GX_GET_REG(__GXData->iref, 8, 10);
+                tmap = GET_REG_FIELD(__GXData->iref, 3, 18);
+                coord = GET_REG_FIELD(__GXData->iref, 3, 21);
                 break;
             }
-
-            if (!(__GXData->tcsManEnab & (1 << d))) {
-                __SetSURegs(c, d);
+            if (!(__GXData->tcsManEnab & (1 << coord))) {
+                __SetSURegs(tmap, coord);
             }
         }
 
-        for (i = 0; i < a; i++) {
-            u32 *g = &__GXData->tref[i / 2];
-
-            c = __GXData->texmapId[i] & ~0x100;
-
+        i = 0;
+        for (i = 0; i < nStages; i++) {
+            ptref = &__GXData->tref[i / 2];
+            map = __GXData->texmapId[i];
+            tmap = map & 0xFFFFFEFF;
             if (i & 1) {
-                d = GX_GET_REG(*g, 14, 16);
+                coord = GET_REG_FIELD(*ptref, 3, 15);
             } else {
-                d = GX_GET_REG(*g, 26, 28);
+                coord = GET_REG_FIELD(*ptref, 3, 3);
             }
-
-            if (c != 0xff && !(__GXData->tcsManEnab & (1 << d)) && __GXData->tevTcEnab & (1 << i)) {
-                __SetSURegs(c, d);
+            if ((tmap != 0xFF) && !(__GXData->tcsManEnab & (1 << coord)) && (__GXData->tevTcEnab & (1 << i))) {
+                __SetSURegs(tmap, coord);
             }
         }
     }
 }
-#pragma dont_inline reset
+
+void __GXGetSUTexSize(GXTexCoordID coord, u16* width, u16* height) {
+    *width = (u16)__GXData->suTs0[coord] + 1;
+    *height = (u16)__GXData->suTs1[coord] + 1;
+}
 
 void __GXSetTmemConfig(u32 config) {
     switch (config) {
     case 2:
-        GX_BP_LOAD_REG(0x8c0d8000);
-        GX_BP_LOAD_REG(0x900dc000);
+        GX_WRITE_RAS_REG(0x8c0d8000);
+        GX_WRITE_RAS_REG(0x900dc000);
 
-        GX_BP_LOAD_REG(0x8d0d8800);
-        GX_BP_LOAD_REG(0x910dc800);
+        GX_WRITE_RAS_REG(0x8d0d8800);
+        GX_WRITE_RAS_REG(0x910dc800);
 
-        GX_BP_LOAD_REG(0x8e0d9000);
-        GX_BP_LOAD_REG(0x920dd000);
+        GX_WRITE_RAS_REG(0x8e0d9000);
+        GX_WRITE_RAS_REG(0x920dd000);
 
-        GX_BP_LOAD_REG(0x8f0d9800);
-        GX_BP_LOAD_REG(0x930dd800);
+        GX_WRITE_RAS_REG(0x8f0d9800);
+        GX_WRITE_RAS_REG(0x930dd800);
 
-        GX_BP_LOAD_REG(0xac0da000);
-        GX_BP_LOAD_REG(0xb00dc400);
+        GX_WRITE_RAS_REG(0xac0da000);
+        GX_WRITE_RAS_REG(0xb00dc400);
 
-        GX_BP_LOAD_REG(0xad0da800);
-        GX_BP_LOAD_REG(0xb10dcc00);
+        GX_WRITE_RAS_REG(0xad0da800);
+        GX_WRITE_RAS_REG(0xb10dcc00);
 
-        GX_BP_LOAD_REG(0xae0db000);
-        GX_BP_LOAD_REG(0xb20dd400);
+        GX_WRITE_RAS_REG(0xae0db000);
+        GX_WRITE_RAS_REG(0xb20dd400);
 
-        GX_BP_LOAD_REG(0xaf0db800);
-        GX_BP_LOAD_REG(0xb30ddc00);
+        GX_WRITE_RAS_REG(0xaf0db800);
+        GX_WRITE_RAS_REG(0xb30ddc00);
         break;
     case 1:
-        GX_BP_LOAD_REG(0x8c0d8000);
-        GX_BP_LOAD_REG(0x900dc000);
+        GX_WRITE_RAS_REG(0x8c0d8000);
+        GX_WRITE_RAS_REG(0x900dc000);
 
-        GX_BP_LOAD_REG(0x8d0d8800);
-        GX_BP_LOAD_REG(0x910dc800);
+        GX_WRITE_RAS_REG(0x8d0d8800);
+        GX_WRITE_RAS_REG(0x910dc800);
 
-        GX_BP_LOAD_REG(0x8e0d9000);
-        GX_BP_LOAD_REG(0x920dd000);
+        GX_WRITE_RAS_REG(0x8e0d9000);
+        GX_WRITE_RAS_REG(0x920dd000);
 
-        GX_BP_LOAD_REG(0x8f0d9800);
-        GX_BP_LOAD_REG(0x930dd800);
+        GX_WRITE_RAS_REG(0x8f0d9800);
+        GX_WRITE_RAS_REG(0x930dd800);
 
-        GX_BP_LOAD_REG(0xac0da000);
-        GX_BP_LOAD_REG(0xb00de000);
+        GX_WRITE_RAS_REG(0xac0da000);
+        GX_WRITE_RAS_REG(0xb00de000);
 
-        GX_BP_LOAD_REG(0xad0da800);
-        GX_BP_LOAD_REG(0xb10de800);
+        GX_WRITE_RAS_REG(0xad0da800);
+        GX_WRITE_RAS_REG(0xb10de800);
 
-        GX_BP_LOAD_REG(0xae0db000);
-        GX_BP_LOAD_REG(0xb20df000);
+        GX_WRITE_RAS_REG(0xae0db000);
+        GX_WRITE_RAS_REG(0xb20df000);
 
-        GX_BP_LOAD_REG(0xaf0db800);
-        GX_BP_LOAD_REG(0xb30df800);
+        GX_WRITE_RAS_REG(0xaf0db800);
+        GX_WRITE_RAS_REG(0xb30df800);
 
         break;
     case 0:
     default:
-        GX_BP_LOAD_REG(0x8c0d8000);
-        GX_BP_LOAD_REG(0x900dc000);
+        GX_WRITE_RAS_REG(0x8c0d8000);
+        GX_WRITE_RAS_REG(0x900dc000);
 
-        GX_BP_LOAD_REG(0x8d0d8400);
-        GX_BP_LOAD_REG(0x910dc400);
+        GX_WRITE_RAS_REG(0x8d0d8400);
+        GX_WRITE_RAS_REG(0x910dc400);
 
-        GX_BP_LOAD_REG(0x8e0d8800);
-        GX_BP_LOAD_REG(0x920dc800);
+        GX_WRITE_RAS_REG(0x8e0d8800);
+        GX_WRITE_RAS_REG(0x920dc800);
 
-        GX_BP_LOAD_REG(0x8f0d8c00);
-        GX_BP_LOAD_REG(0x930dcc00);
+        GX_WRITE_RAS_REG(0x8f0d8c00);
+        GX_WRITE_RAS_REG(0x930dcc00);
 
-        GX_BP_LOAD_REG(0xac0d9000);
-        GX_BP_LOAD_REG(0xb00dd000);
+        GX_WRITE_RAS_REG(0xac0d9000);
+        GX_WRITE_RAS_REG(0xb00dd000);
 
-        GX_BP_LOAD_REG(0xad0d9400);
-        GX_BP_LOAD_REG(0xb10dd400);
+        GX_WRITE_RAS_REG(0xad0d9400);
+        GX_WRITE_RAS_REG(0xb10dd400);
 
-        GX_BP_LOAD_REG(0xae0d9800);
-        GX_BP_LOAD_REG(0xb20dd800);
+        GX_WRITE_RAS_REG(0xae0d9800);
+        GX_WRITE_RAS_REG(0xb20dd800);
 
-        GX_BP_LOAD_REG(0xaf0d9c00);
-        GX_BP_LOAD_REG(0xb30ddc00);
+        GX_WRITE_RAS_REG(0xaf0d9c00);
+        GX_WRITE_RAS_REG(0xb30ddc00);
 
         break;
     }

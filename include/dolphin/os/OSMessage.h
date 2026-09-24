@@ -1,31 +1,33 @@
-#ifndef _DOLPHIN_OS_OSMESSAGE
-#define _DOLPHIN_OS_OSMESSAGE
+#ifndef _DOLPHIN_OSMESSAGE_H_
+#define _DOLPHIN_OSMESSAGE_H_
 
-#include <dolphin/types.h>
 #include <dolphin/os/OSThread.h>
 
-typedef struct OSMessageQueue OSMessageQueue;
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef void* OSMessage;
 
-struct OSMessageQueue {
-    /* 0x00 */ OSThreadQueue queueSend;
-    /* 0x08 */ OSThreadQueue queueReceive;
-    /* 0x10 */ OSMessage* msgArray;
-    /* 0x14 */ s32 msgCount;
-    /* 0x18 */ s32 firstIndex;
-    /* 0x1C */ s32 usedCount;
-};
+#define OS_MESSAGE_NOBLOCK 0
+#define OS_MESSAGE_BLOCK   1
 
-#define OS_MESSAGE_NOBLOCK (0)
-#define OS_MESSAGE_BLOCK (1)
+typedef struct {
+    OSThreadQueue queueSend;
+    OSThreadQueue queueReceive;
+    void* msgArray;
+    s32 msgCount;
+    s32 firstIndex;
+    s32 usedCount;
+} OSMessageQueue;
 
-typedef enum {
-    OS_MSG_PERSISTENT = (1 << 0),
-} OSMessageFlags;
+void OSInitMessageQueue(OSMessageQueue* mq, void* msgArray, s32 msgCount);
+int OSSendMessage(OSMessageQueue* mq, void* msg, s32 flags);
+int OSReceiveMessage(OSMessageQueue* mq, void* msg, s32 flags);
+int OSJamMessage(OSMessageQueue* mq, void* msg, s32 flags);
 
-void OSInitMessageQueue(OSMessageQueue* queue, OSMessage* msgArray, s32 msgCount);
-BOOL OSSendMessage(OSMessageQueue* queue, OSMessage msg, s32 flags);
-BOOL OSJamMessage(OSMessageQueue* queue, OSMessage msg, s32 flags);
-BOOL OSReceiveMessage(OSMessageQueue* queue, OSMessage* msgPtr, s32 flags);
-
+#ifdef __cplusplus
+}
 #endif
+
+#endif // _DOLPHIN_OSMESSAGE_H_

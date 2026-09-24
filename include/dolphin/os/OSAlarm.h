@@ -1,42 +1,36 @@
-#ifndef _DOLPHIN_OS_OSALARM
-#define _DOLPHIN_OS_OSALARM
+#ifndef _DOLPHIN_OSALARM_H_
+#define _DOLPHIN_OSALARM_H_
 
-#include <dolphin/types.h>
-#include <dolphin/os/OSTime.h>
-#include <dolphin/os/OSContext.h>
+#include <dolphin/os.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 typedef struct OSAlarm OSAlarm;
 typedef void (*OSAlarmHandler)(OSAlarm* alarm, OSContext* context);
-
-typedef struct OSAlarmLink {
+struct OSAlarm {
+    OSAlarmHandler handler;
+    u32 tag;
+    OSTime fire;
     OSAlarm* prev;
     OSAlarm* next;
-} OSAlarmLink;
-
-struct OSAlarm {
-    /* 0x00 */ OSAlarmHandler handler;
-    /* 0x04 */ u32 tag;
-    /* 0x08 */ OSTime fire_time;
-    /* 0x10 */ OSAlarmLink link;
-    /* 0x18 */ OSTime period_time;
-    /* 0x20 */ OSTime start_time;
+    OSTime period;
+    OSTime start;
 };
 
-typedef struct OSAlarmQueue {
-    OSAlarm* head;
-    OSAlarm* tail;
-} OSAlarmQueue;
-
+BOOL OSCheckAlarmQueue(void);
 void OSInitAlarm(void);
 void OSCreateAlarm(OSAlarm* alarm);
 void OSSetAlarm(OSAlarm* alarm, OSTime tick, OSAlarmHandler handler);
-void OSCancelAlarm(OSAlarm* alarm);
-
-/* unused/inlined in P2 */
-BOOL OSCheckAlarmQueue(void);
 void OSSetAbsAlarm(OSAlarm* alarm, OSTime time, OSAlarmHandler handler);
 void OSSetPeriodicAlarm(OSAlarm* alarm, OSTime start, OSTime period, OSAlarmHandler handler);
+void OSCancelAlarm(OSAlarm *alarm);
 void OSSetAlarmTag(OSAlarm* alarm, u32 tag);
 void OSCancelAlarms(u32 tag);
 
+#ifdef __cplusplus
+}
 #endif
+
+#endif // _DOLPHIN_OSALARM_H_

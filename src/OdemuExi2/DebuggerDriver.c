@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
-#include <dolphin/exi/EXIBios.h>
+#include <dolphin/exi.h>
 #include <dolphin/hw_regs.h>
 #include "OdemuExi2/DebuggerDriver.h"
 

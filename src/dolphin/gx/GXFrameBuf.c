@@ -1,698 +1,603 @@
-#include <dolphin/types.h>
-#include <dolphin/vi.h>
-#include <dolphin/gx/GXInit.h>
-#include <dolphin/gx/GXFrameBuf.h>
-#include <dolphin/gx/GXIntrinsics.h>
+#include <dolphin/gx.h>
+#include <dolphin/os.h>
 
-/**
- * @note Address: 0x8025A080-0x8025A170 (4 objects, 0x3C bytes each)
- * @note Match: 100%
- *
- * The 4 real render-mode data objects __GXInitGX (GXInit.c) and
- * RenderEngine_init (RenderEngine.c) select between via VIGetTvFormat() -
- * previously only `extern`-declared in GXFrameBuf.h, real initializer data
- * unlanded. Was an unclaimed splits.txt .data gap between GXMisc.c's end
- * and GXLight.c's start; symbols.txt already had all 4 names/addresses/
- * sizes auto-detected at this exact range, and GXFrameBuf.c's own .text
- * split already sits between GXGeometry.c and GXLight.c in link order, so
- * its .data lands here too - confirming these belong in this file. Content
- * verified byte-for-byte against pikmin2's real GXFrameBuf.c (same 4
- * objects, same field values, same declaration order): viTVmode values
- * 0/8/4/0x14 decode as VI_TVMODE_NTSC_INT/MPAL_INT/PAL_INT/EURGB60_INT,
- * GXPal528IntDf alone uses 528 for efbHeight/xfbHeight/viHeight (528-line
- * PAL), all 4 share sample_pattern all-6 and vfilter {8,8,10,12,10,8,8}.
- */
-GXRenderModeObjKero GXNtsc480IntDf = {
-    VI_TVMODE_NTSC_INT, 640, 480, 480, 40, 0, 640, 480, VI_XFBMODE_DF, GX_FALSE, GX_FALSE,
-    { { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 },
-      { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 } },
-    { 8, 8, 10, 12, 10, 8, 8 },
+#include "__gx.h"
+
+GXRenderModeObj GXNtsc240Ds = {
+    1,
+    640, 240, 240,
+    40, 0,
+    640, 480,
+    0,
+    0,
+    0,
+    { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 },
+    { 0, 0, 21, 22, 21, 0, 0 }
 };
 
-GXRenderModeObjKero GXMpal480IntDf = {
-    VI_TVMODE_MPAL_INT, 640, 480, 480, 40, 0, 640, 480, VI_XFBMODE_DF, GX_FALSE, GX_FALSE,
-    { { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 },
-      { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 } },
-    { 8, 8, 10, 12, 10, 8, 8 },
+GXRenderModeObj GXNtsc240DsAa = {
+    1, 640, 240, 240, 40, 0, 640, 480, 0, 0, 1, { 3, 2, 9, 6, 3, 10, 3, 2, 9, 6, 3, 10, 9, 2, 3, 6, 9, 10, 9, 2, 3, 6, 9, 10 }, { 0, 0, 21, 22, 21, 0, 0 }
 };
 
-GXRenderModeObjKero GXPal528IntDf = {
-    VI_TVMODE_PAL_INT, 640, 528, 528, 40, 23, 640, 528, VI_XFBMODE_DF, GX_FALSE, GX_FALSE,
-    { { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 },
-      { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 } },
-    { 8, 8, 10, 12, 10, 8, 8 },
+GXRenderModeObj GXNtsc240Int = {
+    0, 640, 240, 240, 40, 0, 640, 480, 0, 1, 0, { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 }, { 0, 0, 21, 22, 21, 0, 0 }
 };
 
-GXRenderModeObjKero GXEurgb60Hz480IntDf = {
-    VI_TVMODE_EURGB60_INT, 640, 480, 480, 40, 0, 640, 480, VI_XFBMODE_DF, GX_FALSE, GX_FALSE,
-    { { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 },
-      { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 }, { 6, 6 } },
-    { 8, 8, 10, 12, 10, 8, 8 },
+GXRenderModeObj GXNtsc240IntAa = {
+    0, 640, 240, 240, 40, 0, 640, 480, 0, 1, 1, { 3, 2, 9, 6, 3, 10, 3, 2, 9, 6, 3, 10, 9, 2, 3, 6, 9, 10, 9, 2, 3, 6, 9, 10 }, { 0, 0, 21, 22, 21, 0, 0 }
 };
 
-/**
- * @note Address: 0x800EC648
- * @note Size: 0x144
- * @note Match: 94.01% (fuzzy)
- *
- * Was `fn_800EC648`, an unclaimed gap in splits.txt between GXGeometry.c's
- * end (__GXSetGenMode) and this file's GXSetDispCopySrc. Identified as
- * GXAdjustForOverscan by exact size match: pikmin2's own GXFrameBuf.c lists
- * it as `@note Address: N/A` / `@note Size: 0x144` with an empty
- * "// UNUSED FUNCTION" body (stripped in pikmin2's own build) - the size
- * matches exactly, and Kero's real address here has real, disasm-confirmed
- * logic operating on `GXRenderModeObjKero` (see GXInit.h) - another
- * instance of the "pikmin2 UNUSED FUNCTION but real+used in Kero" class.
- * No real C body exists in pikmin2/tww; ac-decomp's GXFrameBuf.c has a real
- * implementation, used as a starting algorithm template, but two details
- * were corrected against Kero's own disasm rather than trusted verbatim:
- * (1) the xfbHeight branch condition here is `xFBmode == VI_XFBMODE_SF &&
- * (viTVmode & 3) == VI_INTERLACE` (ac-decomp checks `(viTVmode & 2) != 2`,
- * a different, non-matching bitmask); (2) the viHeight computation has a
- * real conditional ac-decomp's version lacks entirely - Kero subtracts
- * `ver*4` when `(viTVmode & 3) == VI_NON_INTERLACE`, else `ver*2`; (3) the
- * xfbHeight/VI_INTERLACE branch subtracts `(s32)ver2 / 2` (a real signed
- * division, compiled to the `srawi`+`addze` half-with-rounding idiom) not
- * the raw `vert` parameter ac-decomp's version uses - same numeric value,
- * different real instructions. Real logic confirmed field-by-field via
- * direct disasm (every lhz/stw offset matches GXRenderModeObjKero's
- * confirmed layout; `xFBmode`'s real type is `s32` - confirmed via a
- * `cmpwi` not `cmplwi` compare against 0, fixed in GXInit.h).
- */
-void GXAdjustForOverscan(GXRenderModeObjKero *rIn, GXRenderModeObjKero *rOut, u16 horiz, u16 vert) {
-    u16 hor2 = horiz * 2;
-    u16 ver2 = vert * 2;
+GXRenderModeObj GXNtsc480IntDf = {
+    0, 640, 480, 480, 40, 0, 640, 480, 1, 0, 0, { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 }, { 8, 8, 10, 12, 10, 8, 8 }
+};
+
+GXRenderModeObj GXNtsc480Int = {
+    0, 640, 480, 480, 40, 0, 640, 480, 1, 0, 0, { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 }, { 0, 0, 21, 22, 21, 0, 0 }
+};
+
+GXRenderModeObj GXNtsc480IntAa = {
+    0, 640, 242, 480, 40, 0, 640, 480, 1, 0, 1, { 3, 2, 9, 6, 3, 10, 3, 2, 9, 6, 3, 10, 9, 2, 3, 6, 9, 10, 9, 2, 3, 6, 9, 10 }, { 4, 8, 12, 16, 12, 8, 4 }
+};
+
+GXRenderModeObj GXNtsc480Prog = {
+    2, 640, 480, 480, 40, 0, 640, 480, 0, 0, 0, { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 }, { 0, 0, 21, 22, 21, 0, 0 }
+};
+
+GXRenderModeObj GXNtsc480ProgSoft = {
+    2, 640, 480, 480, 40, 0, 640, 480, 0, 0, 0, { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 }, { 8, 8, 10, 12, 10, 8, 8 }
+};
+
+GXRenderModeObj GXNtsc480ProgAa = {
+    2, 640, 242, 480, 40, 0, 640, 480, 0, 0, 1, { 3, 2, 9, 6, 3, 10, 3, 2, 9, 6, 3, 10, 9, 2, 3, 6, 9, 10, 9, 2, 3, 6, 9, 10 }, { 4, 8, 12, 16, 12, 8, 4 }
+};
+
+GXRenderModeObj GXMpal240Ds = {9, 640, 240, 240, 40, 0, 640, 480, 0, 0, 0, { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 }, { 0, 0, 21, 22, 21, 0, 0 } };
+GXRenderModeObj GXMpal240DsAa = {9, 640, 240, 240, 40, 0, 640, 480, 0, 0, 1, { 3, 2, 9, 6, 3, 10, 3, 2, 9, 6, 3, 10, 9, 2, 3, 6, 9, 10, 9, 2, 3, 6, 9, 10 }, { 0, 0, 21, 22, 21, 0, 0 } };
+GXRenderModeObj GXMpal240Int = {8, 640, 240, 240, 40, 0, 640, 480, 0, 1, 0, { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 }, { 0, 0, 21, 22, 21, 0, 0 } };
+GXRenderModeObj GXMpal240IntAa = {8, 640, 240, 240, 40, 0, 640, 480, 0, 1, 1, { 3, 2, 9, 6, 3, 10, 3, 2, 9, 6, 3, 10, 9, 2, 3, 6, 9, 10, 9, 2, 3, 6, 9, 10 }, { 0, 0, 21, 22, 21, 0, 0 } };
+GXRenderModeObj GXMpal480IntDf = {8, 640, 480, 480, 40, 0, 640, 480, 1, 0, 0, { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 }, { 8, 8, 10, 12, 10, 8, 8 } };
+GXRenderModeObj GXMpal480Int = {8, 640, 480, 480, 40, 0, 640, 480, 1, 0, 0, { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 }, { 0, 0, 21, 22, 21, 0, 0 } };
+GXRenderModeObj GXMpal480IntAa = {8, 640, 242, 480, 40, 0, 640, 480, 1, 0, 1, { 3, 2, 9, 6, 3, 10, 3, 2, 9, 6, 3, 10, 9, 2, 3, 6, 9, 10, 9, 2, 3, 6, 9, 10 }, { 4, 8, 12, 16, 12, 8, 4 } };
+GXRenderModeObj GXPal264Ds = {5, 640, 264, 264, 40, 11, 640, 528, 0, 0, 0, { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 }, { 0, 0, 21, 22, 21, 0, 0 } };
+GXRenderModeObj GXPal264DsAa = {5, 640, 264, 264, 40, 11, 640, 528, 0, 0, 1, { 3, 2, 9, 6, 3, 10, 3, 2, 9, 6, 3, 10, 9, 2, 3, 6, 9, 10, 9, 2, 3, 6, 9, 10 }, { 0, 0, 21, 22, 21, 0, 0 } };
+GXRenderModeObj GXPal264Int = {4, 640, 264, 264, 40, 23, 640, 528, 0, 1, 0, { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 }, { 0, 0, 21, 22, 21, 0, 0 } };
+GXRenderModeObj GXPal264IntAa = {4, 640, 264, 264, 40, 23, 640, 528, 0, 1, 1, { 3, 2, 9, 6, 3, 10, 3, 2, 9, 6, 3, 10, 9, 2, 3, 6, 9, 10, 9, 2, 3, 6, 9, 10 }, { 0, 0, 21, 22, 21, 0, 0 } };
+GXRenderModeObj GXPal528IntDf = {4, 640, 528, 528, 40, 23, 640, 528, 1, 0, 0, { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 }, { 8, 8, 10, 12, 10, 8, 8 } };
+GXRenderModeObj GXPal528Int = {4, 640, 528, 528, 40, 23, 640, 528, 1, 0, 0, { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 }, { 0, 0, 21, 22, 21, 0, 0 } };
+GXRenderModeObj GXPal524IntAa = {4, 640, 264, 524, 40, 23, 640, 524, 1, 0, 1, { 3, 2, 9, 6, 3, 10, 3, 2, 9, 6, 3, 10, 9, 2, 3, 6, 9, 10, 9, 2, 3, 6, 9, 10 }, { 4, 8, 12, 16, 12, 8, 4 } };
+GXRenderModeObj GXEurgb60Hz240Ds = {21, 640, 240, 240, 40, 0, 640, 480, 0, 0, 0, { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 }, { 0, 0, 21, 22, 21, 0, 0 } };
+GXRenderModeObj GXEurgb60Hz240DsAa = {21, 640, 240, 240, 40, 0, 640, 480, 0, 0, 1, { 3, 2, 9, 6, 3, 10, 3, 2, 9, 6, 3, 10, 9, 2, 3, 6, 9, 10, 9, 2, 3, 6, 9, 10 }, { 0, 0, 21, 22, 21, 0, 0 } };
+GXRenderModeObj GXEurgb60Hz240Int = {20, 640, 240, 240, 40, 0, 640, 480, 0, 1, 0, { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 }, { 0, 0, 21, 22, 21, 0, 0 } };
+GXRenderModeObj GXEurgb60Hz240IntAa = {20, 640, 240, 240, 40, 0, 640, 480, 0, 1, 1, { 3, 2, 9, 6, 3, 10, 3, 2, 9, 6, 3, 10, 9, 2, 3, 6, 9, 10, 9, 2, 3, 6, 9, 10 }, { 0, 0, 21, 22, 21, 0, 0 } };
+GXRenderModeObj GXEurgb60Hz480IntDf = {20, 640, 480, 480, 40, 0, 640, 480, 1, 0, 0, { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 }, { 8, 8, 10, 12, 10, 8, 8 } };
+GXRenderModeObj GXEurgb60Hz480Int = {20, 640, 480, 480, 40, 0, 640, 480, 1, 0, 0, { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 }, { 0, 0, 21, 22, 21, 0, 0 } };
+GXRenderModeObj GXEurgb60Hz480IntAa = {20, 640, 242, 480, 40, 0, 640, 480, 1, 0, 1, { 3, 2, 9, 6, 3, 10, 3, 2, 9, 6, 3, 10, 9, 2, 3, 6, 9, 10, 9, 2, 3, 6, 9, 10 }, { 4, 8, 12, 16, 12, 8, 4 } };
+GXRenderModeObj GXRmHW = {1, 320, 240, 240, 40, 0, 640, 480, 0, 0, 0, { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 }, { 0, 0, 21, 22, 21, 0, 0 } };
+
+void GXAdjustForOverscan(const GXRenderModeObj* rmin, GXRenderModeObj* rmout, u16 hor, u16 ver) {
+    u16 hor2 = hor * 2;
+    u16 ver2 = ver * 2;
     u32 verf;
-    u32 intType;
+    u32 mode;
 
-    if (rIn != rOut) {
-        *rOut = *rIn;
+    if (rmin != rmout) {
+        *rmout = *rmin;
     }
 
-    rOut->fbWidth = rIn->fbWidth - hor2;
-
-    intType = rIn->viTVmode & 3;
-
-    verf = ((u32)ver2 * rIn->efbHeight) / (u32)rIn->xfbHeight;
-    rOut->efbHeight = rIn->efbHeight - verf;
-
-    if (rIn->xFBmode == VI_XFBMODE_SF && intType == VI_INTERLACE) {
-        rOut->xfbHeight = rIn->xfbHeight - (s32)ver2 / 2;
+    mode = rmin->viTVmode & 3;
+    rmout->fbWidth = rmin->fbWidth - hor2;
+    verf = (ver2 * rmin->efbHeight) / (u32)rmin->xfbHeight;
+    rmout->efbHeight = rmin->efbHeight - verf;
+    if (rmin->xFBmode == VI_XFBMODE_SF && mode == 0) {
+        rmout->xfbHeight = rmin->xfbHeight - ver2 / 2;
     } else {
-        rOut->xfbHeight = rIn->xfbHeight - ver2;
+        rmout->xfbHeight = rmin->xfbHeight - ver2;
     }
 
-    rOut->viWidth = rIn->viWidth - hor2;
+    rmout->viWidth = rmin->viWidth - hor2;
 
-    if (intType == VI_NON_INTERLACE) {
-        rOut->viHeight = rIn->viHeight - ver2 * 2;
+    if (mode == 1) {
+        rmout->viHeight = rmin->viHeight - (ver2 * 2);
     } else {
-        rOut->viHeight = rIn->viHeight - ver2;
+        rmout->viHeight = rmin->viHeight - ver2;
     }
-
-    rOut->viXOrigin = rIn->viXOrigin + horiz;
-    rOut->viYOrigin = rIn->viYOrigin + vert;
+ 
+    rmout->viXOrigin = rmin->viXOrigin + hor;
+    rmout->viYOrigin = rmin->viYOrigin + ver;
 }
 
-/**
- * @note Address: 0x800EC78C
- * @note Size: 0x7C
- * @note Match: 100% (fuzzy)
- */
-void GXSetDispCopySrc(u16 left, u16 top, u16 width, u16 height) {
+void GXSetDispCopySrc(u16 left, u16 top, u16 wd, u16 ht) {
+    CHECK_GXBEGIN(1235, "GXSetDispCopySrc");
+
     __GXData->cpDispSrc = 0;
-    GX_SET_REG(__GXData->cpDispSrc, left, 22, 31);
-    GX_SET_REG(__GXData->cpDispSrc, top, 12, 21);
-    GX_SET_REG(__GXData->cpDispSrc, 0x49, 0, 7);
+    SET_REG_FIELD(1238, __GXData->cpDispSrc, 10,  0, left);
+    SET_REG_FIELD(1239, __GXData->cpDispSrc, 10, 10, top);
+    SET_REG_FIELD(1239, __GXData->cpDispSrc,  8, 24, 0x49);
 
     __GXData->cpDispSize = 0;
-    GX_SET_REG(__GXData->cpDispSize, width - 1, 22, 31);
-    GX_SET_REG(__GXData->cpDispSize, height - 1, 12, 21);
-    GX_SET_REG(__GXData->cpDispSize, 0x4A, 0, 7);
+    SET_REG_FIELD(1243, __GXData->cpDispSize, 10,  0, wd - 1);
+    SET_REG_FIELD(1244, __GXData->cpDispSize, 10, 10, ht - 1);
+    SET_REG_FIELD(1244, __GXData->cpDispSize,  8, 24, 0x4A);
 }
 
-/**
- * @note Address: 0x800EC808
- * @note Size: 0x7C
- * @note Match: 100% (fuzzy)
- */
-void GXSetTexCopySrc(u16 left, u16 top, u16 width, u16 height) {
+
+void GXSetTexCopySrc(u16 left, u16 top, u16 wd, u16 ht) {
+    CHECK_GXBEGIN(1263, "GXSetTexCopySrc");
+
     __GXData->cpTexSrc = 0;
-    GX_SET_REG(__GXData->cpTexSrc, left, 22, 31);
-    GX_SET_REG(__GXData->cpTexSrc, top, 12, 21);
-    GX_SET_REG(__GXData->cpTexSrc, 0x49, 0, 7);
+    SET_REG_FIELD(1266, __GXData->cpTexSrc, 10,  0, left);
+    SET_REG_FIELD(1267, __GXData->cpTexSrc, 10, 10, top);
+    SET_REG_FIELD(1267, __GXData->cpTexSrc,  8, 24, 0x49);
 
     __GXData->cpTexSize = 0;
-    GX_SET_REG(__GXData->cpTexSize, width - 1, 22, 31);
-    GX_SET_REG(__GXData->cpTexSize, height - 1, 12, 21);
-    GX_SET_REG(__GXData->cpTexSize, 0x4A, 0, 7);
+    SET_REG_FIELD(1271, __GXData->cpTexSize, 10,  0, wd - 1);
+    SET_REG_FIELD(1272, __GXData->cpTexSize, 10, 10, ht - 1);
+    SET_REG_FIELD(1272, __GXData->cpTexSize,  8, 24, 0x4A);
 }
 
-/**
- * @note Address: 0x800EC884
- * @note Size: 0x34
- * @note Match: 100% (fuzzy)
- */
-void GXSetDispCopyDst(u16 width, u16 height) {
-    u16 stride = width * 2;
+void GXSetDispCopyDst(u16 wd, u16 ht) {
+    u16 stride;
+
+    ASSERTMSGLINE(1293, (wd & 0xF) == 0, "GXSetDispCopyDst: Width must be a multiple of 16");
+    CHECK_GXBEGIN(1294, "GXSetDispCopyDst");
+
+    stride = (int)wd * 2;
     __GXData->cpDispStride = 0;
-    GX_SET_REG(__GXData->cpDispStride, stride >> 5, 22, 31);
-    GX_SET_REG(__GXData->cpDispStride, 0x4D, 0, 7);
+    SET_REG_FIELD(1300, __GXData->cpDispStride, 10,  0, (stride >> 5) );
+    SET_REG_FIELD(1300, __GXData->cpDispStride,  8, 24, 0x4D);
 }
 
-/**
- * @note Address: 0x800EC8B8
- * @note Size: 0x130
- * @note Match: 100% (fuzzy)
- */
-void GXSetTexCopyDst(u16 width, u16 height, GXTexFmt format, GXBool useMIPmap) {
-    u32 widthTileCount, heightTileCount, tileMultiplier;
-    u32 value;
-    u8 depthRelated;
+void GXSetTexCopyDst(u16 wd, u16 ht, GXTexFmt fmt, GXBool mipmap) {
+    u32 rowTiles;
+    u32 colTiles;
+    u32 cmpTiles;
+    u32 peTexFmt;
+    u32 peTexFmtH;
 
-    __GXData->cpTexZ = GX_NONE;
+    CHECK_GXBEGIN(1327, "GXSetTexCopyDst");
 
-    depthRelated = format & 0xf;
-    if (format == GX_TF_Z16) {
-        depthRelated = 0xb;
+    __GXData->cpTexZ = 0;
+    peTexFmt = fmt & 0xF;
+    ASSERTMSGLINEV(1358, peTexFmt < 13, "%s: invalid texture format", "GXSetTexCopyDst");
+
+    if (fmt == GX_TF_Z16) {
+        peTexFmt = 0xB;
     }
 
-    switch (format) {
+    switch (fmt) {
     case GX_TF_I4:
     case GX_TF_I8:
     case GX_TF_IA4:
     case GX_TF_IA8:
-    case GX_CTF_A8:
-        GX_SET_REG(__GXData->cpTex, 3, 15, 16);
+    case GX_CTF_YUVA8:
+        SET_REG_FIELD(0, __GXData->cpTex, 2, 15, 3);
         break;
     default:
-        GX_SET_REG(__GXData->cpTex, 2, 15, 16);
+        SET_REG_FIELD(0, __GXData->cpTex, 2, 15, 2);
         break;
     }
 
-    __GXData->cpTexZ = (format & 0x10) == 0x10;
+    __GXData->cpTexZ = (fmt & _GX_TF_ZTF) == _GX_TF_ZTF;
+    peTexFmtH = (peTexFmt >> 3) & 1;
+    !peTexFmt;
+    SET_REG_FIELD(1381, __GXData->cpTex, 1, 3, peTexFmtH);
+    peTexFmt = peTexFmt & 7;
+    __GetImageTileCount(fmt, wd, ht, &rowTiles, &colTiles, &cmpTiles);
 
-    value = depthRelated >> 3;
-
-    GX_SET_REG(__GXData->cpTex, value, 28, 28);
-
-    depthRelated &= 7;
-
-    __GetImageTileCount(format, width, height, &widthTileCount, &heightTileCount, &tileMultiplier);
-
-    __GXData->cpTexStride = GX_NONE;
-    GX_SET_REG(__GXData->cpTexStride, widthTileCount * tileMultiplier, 22, 31);
-    GX_SET_REG(__GXData->cpTexStride, 0x4D, 0, 7);
-
-    GX_SET_REG(__GXData->cpTex, useMIPmap, 22, 22);
-    GX_SET_REG(__GXData->cpTex, depthRelated, 25, 27);
+    __GXData->cpTexStride = 0;
+    SET_REG_FIELD(1390, __GXData->cpTexStride, 10,  0, rowTiles * cmpTiles);
+    SET_REG_FIELD(1392, __GXData->cpTexStride,  8, 24, 0x4D);
+    SET_REG_FIELD(1392, __GXData->cpTex, 1, 9, mipmap);
+    SET_REG_FIELD(1393, __GXData->cpTex, 3, 4, peTexFmt);
 }
 
-/**
- * @note Address: 0x800EC9E8
- * @note Size: 0x24
- * @note Match: 100% (fuzzy)
- */
 void GXSetDispCopyFrame2Field(GXCopyMode mode) {
-    GX_SET_REG(__GXData->cpDisp, mode, 18, 19);
-    GX_SET_REG(__GXData->cpTex, 0, 18, 19);
+    CHECK_GXBEGIN(1410, "GXSetDispCopyFrame2Field");
+    SET_REG_FIELD(1411, __GXData->cpDisp, 2, 12, mode);
+    SET_REG_FIELD(1411, __GXData->cpTex, 2, 12, 0);
 }
 
-/**
- * @note Address: 0x800ECA0C
- * @note Size: 0x58
- * @note Match: 82.27% (fuzzy)
- *
- * Real logic 100% correct; NOT byte-exact - retail's real equality check
- * compiles to a `cntlzw`-based idiom where this compile uses a `subfic`-
- * based one, same runtime result, not chased further.
- */
 void GXSetCopyClamp(GXFBClamp clamp) {
-    s32 bit0 = clamp & 1;
-    s32 bit1 = clamp & 2;
-    s32 clamp1 = (bit0 == 1);
-    s32 clamp2 = (bit1 == 2);
-    GX_SET_REG(__GXData->cpDisp, clamp1, 31, 31);
-    GX_SET_REG(__GXData->cpDisp, clamp2, 30, 30);
-    GX_SET_REG(__GXData->cpTex, clamp1, 31, 31);
-    GX_SET_REG(__GXData->cpTex, clamp2, 30, 30);
+    u8 clmpB;
+    u8 clmpT;
+
+    CHECK_GXBEGIN(1431, "GXSetCopyClamp");
+
+    clmpT = (clamp & GX_CLAMP_TOP) == 1;
+    clmpB = (clamp & GX_CLAMP_BOTTOM) == 2;
+
+    SET_REG_FIELD(1435, __GXData->cpDisp, 1, 0, clmpT);
+    SET_REG_FIELD(1436, __GXData->cpDisp, 1, 1, clmpB);
+
+    SET_REG_FIELD(1438, __GXData->cpTex, 1, 0, clmpT);
+    SET_REG_FIELD(1439, __GXData->cpTex, 1, 1, clmpB);
 }
 
-extern const f32 lbl_8029F7D0; /* 256.0f */
+static u32 __GXGetNumXfbLines(u32 efbHt, u32 iScale) {
+    u32 count;
+    u32 realHt;
+    u32 iScaleD;
 
-/**
- * @note Address: N/A (always inlined)
- * @note Size: 0x58
- *
- * Never appears as its own out-of-line symbol in pikmin2's retail build
- * either ("Address: N/A"), same "small helper the compiler always inlines at
- * every call site" class as GXSetDispCopyYScale's own already-manually-
- * inlined use of this same logic below. Defined here as a real `static`
- * function (matching pikmin2's own source shape) since GXGetYScaleFactor
- * below calls it from inside a loop - unlike GXSetDispCopyYScale's single
- * call site, inlining this 3 separate times by hand would make that
- * function's control flow much harder to follow for no benefit.
- */
-static u32 __GXGetNumXfbLines(u32 height, u32 scale) {
-    u32 numLines = (height - 1) * 0x100;
-    u32 actualHeight = (numLines / scale) + 1;
-    u32 newScale = scale;
+    count = (efbHt - 1) * 0x100;
+    realHt = (count / iScale) + 1;
 
-    if (newScale > 0x80 && newScale < 0x100) {
-        while (newScale % 2 == 0) {
-            newScale /= 2;
+    iScaleD = iScale;
+
+    if (iScaleD > 0x80 && iScaleD < 0x100) {
+        while (iScaleD % 2 == 0) {
+            iScaleD /= 2;
         }
 
-        if (height % newScale == 0) {
-            actualHeight++;
+        if (efbHt % iScaleD == 0) {
+            realHt++;
         }
     }
 
-    if (actualHeight > 0x400) {
-        actualHeight = 0x400;
+    if (realHt > 0x400) {
+        realHt = 0x400;
     }
 
-    return actualHeight;
+    return realHt;
 }
 
-/**
- * @note Address: 0x800ECA64
- * @note Size: 0x238
- * @note Match: 97.46% (fuzzy)
- *
- * Uses the real named `lbl_8029F7D0` (256.0f) .sdata2 constant already
- * established by GXSetDispCopyYScale below rather than pikmin2's raw
- * literal (same fix class as that function's own comment).
- *
- * Real logic 100% correct (every GX_SET_REG/cast/loop matches pikmin2's
- * real source verbatim) but NOT byte-exact: 568 vs our 560 bytes (8 bytes
- * / 2 instructions short), confirmed via tools/objdiff_check.py - every
- * flagged instruction is either (a) a same-mnemonic register tie-break,
- * (b) the same anonymous-vs-named-symbol class as lbl_8029F7D0 itself for
- * a SECOND real .sdata2 constant, `lbl_8029F7D8` (the compiler-generated
- * 2^52 int-to-double conversion bias this function's u16->f32 parameter
- * casts need - not something writable as a source literal, so unlike
- * lbl_8029F7D0 it can't be named via an explicit extern), or (c) 2 real
- * DIFF_DELETE instructions: retail RELOADS `lbl_8029F7D0` (256.0f) fresh
- * via a separate `lfs` at the start of each of the 2 while-loop bodies
- * (matching the literal's 3 separate textual occurrences in pikmin2's
- * source, which this file also has), while this compile's -O4 optimizer
- * hoists/reuses the single first-loaded value across all 3 uses instead -
- * a genuine cross-loop CSE-aggressiveness difference, same
- * not-always-reproducible -O4 scheduling class already documented
- * elsewhere in this exact file (GXSetDispCopyYScale's own comment) and
- * project-wide. One additional `mr r0, r3` vs `addi r0, r3, 0x0` tie
- * (same value, different zero-immediate idiom for the copy). Not chased
- * further - tried reordering the `scale1`/`scale2` local declarations
- * (already matches pikmin2's own order) with no effect.
- */
+u16 GXGetNumXfbLines(u16 efbHeight, f32 yScale) {
+    u32 iScale;
+    ASSERTMSGLINE(1486, yScale >= 1.0f, "GXGetNumXfbLines: Vertical scale must be >= 1.0");
+
+    iScale = (u32)(256.0f / yScale) & 0x1FF;
+    return __GXGetNumXfbLines(efbHeight, iScale);
+}
+
 f32 GXGetYScaleFactor(u16 efbHeight, u16 xfbHeight) {
-    u32 scale;
-    u32 height1;
-    u32 height2;
-    f32 scale2;
-    f32 scale1;
+    f32 fScale;
+    f32 yScale;
+    u32 iScale;
+    u32 tgtHt;
+    u32 realHt;
 
-    height1 = xfbHeight;
-    scale1 = (f32) xfbHeight / (f32) efbHeight;
-    scale = (u32) (lbl_8029F7D0 / scale1) & 0x1FF;
-    height2 = __GXGetNumXfbLines(efbHeight, scale);
+    ASSERTMSGLINE(1510, xfbHeight <= 1024, "GXGetYScaleFactor: Display copy only supports up to 1024 lines.\n");
+    ASSERTMSGLINE(1512, efbHeight <= xfbHeight, "GXGetYScaleFactor: EFB height should not be greater than XFB height.\n");
 
-    while (height2 > xfbHeight) {
-        height1--;
-        scale1 = (f32) height1 / (f32) efbHeight;
-        scale = (u32) (lbl_8029F7D0 / scale1) & 0x1FF;
-        height2 = __GXGetNumXfbLines(efbHeight, scale);
+    tgtHt = xfbHeight;
+    yScale = (f32)xfbHeight / (f32)efbHeight;
+    iScale = (u32)(256.0f / yScale) & 0x1FF;
+    realHt = __GXGetNumXfbLines(efbHeight, iScale);
+
+    while (realHt > xfbHeight) {
+        tgtHt--;
+        yScale = (f32)tgtHt / (f32)efbHeight;
+        iScale = (u32)(256.0f / yScale) & 0x1FF;
+        realHt = __GXGetNumXfbLines(efbHeight, iScale);
     }
 
-    scale2 = scale1;
-    while (height2 < xfbHeight) {
-        scale2 = scale1;
-        height1++;
-        scale1 = (f32) height1 / (f32) efbHeight;
-        scale = (u32) (lbl_8029F7D0 / scale1) & 0x1FF;
-        height2 = __GXGetNumXfbLines(efbHeight, scale);
+    fScale = yScale;
+    while (realHt < xfbHeight) {
+        fScale = yScale;
+        tgtHt++;
+        yScale = (f32)tgtHt / (f32)efbHeight;
+        iScale = (u32)(256.0f / yScale) & 0x1FF;
+        realHt = __GXGetNumXfbLines(efbHeight, iScale);
     }
 
-    return scale2;
+    return fScale;
 }
 
-/**
- * @note Address: 0x800ECC9C
- * @note Size: 0xCC
- * @note Match: 95.69% (fuzzy)
- *
- * __GXGetNumXfbLines (pikmin2 Address: N/A, always inlined) written
- * inline matching that convention. Real logic 100% correct; NOT
- * byte-exact (37/57 instructions, 1 instruction short of retail's 204
- * bytes) - a real -O4 instruction-scheduling gap in how retail
- * interleaves this function's 2 independent GX_BP_LOAD_REG blocks, not
- * chased further (see this file's configure.py Object() comment for what
- * was tried).
- */
-u32 GXSetDispCopyYScale(f32 vertScale) {
-    u32 scale;
-    u8 check;
-    u32 height;
+u32 GXSetDispCopyYScale(f32 vscale) {
+    u8 enable;
+    u32 iScale;
+    u32 ht;
     u32 reg;
-    u32 numLines;
-    u32 actualHeight;
-    u32 newScale;
 
-    scale = (u32) (lbl_8029F7D0 / vertScale) & 0x1FF;
-    check = (scale != 0x100);
+    CHECK_GXBEGIN(1557, "GXSetDispCopyYScale");
+
+    ASSERTMSGLINE(1559, vscale >= 1.0f, "GXSetDispCopyYScale: Vertical scale must be >= 1.0");
+
+    iScale = (u32) (256.0f / vscale) & 0x1FF;
+    enable = (iScale != 256);
 
     reg = 0;
-    GX_SET_REG(reg, scale, 23, 31);
-    GX_SET_REG(reg, 0x4E, 0, 7);
-    GX_BP_LOAD_REG(reg);
+    SET_REG_FIELD(1566, reg, 9, 0, iScale);
+    SET_REG_FIELD(1566, reg, 8, 24, 0x4E);
+    GX_WRITE_RAS_REG(reg);
     __GXData->bpSentNot = 0;
-
-    GX_SET_REG(__GXData->cpDisp, check, 21, 21);
-
-    height = (__GXData->cpDispSize >> 10 & 0x3FF) + 1;
-
-    numLines = (height - 1) * 0x100;
-    actualHeight = (numLines / scale) + 1;
-
-    newScale = scale;
-
-    if (newScale > 0x80 && newScale < 0x100) {
-        while (newScale % 2 == 0) {
-            newScale /= 2;
-        }
-
-        if (height % newScale == 0) {
-            actualHeight++;
-        }
-    }
-
-    if (actualHeight > 0x400) {
-        actualHeight = 0x400;
-    }
-
-    return actualHeight;
+    SET_REG_FIELD(1571, __GXData->cpDisp, 1, 10, enable);
+    ht = (u32)GET_REG_FIELD(__GXData->cpDispSize, 10, 10) + 1;
+    return __GXGetNumXfbLines(ht, iScale);
 }
 
-/**
- * @note Address: 0x800ECD68
- * @note Size: 0x78
- * @note Match: 100% (fuzzy)
- *
- * Real logic 100% correct; NOT byte-exact (47/52 instructions, 1 instruction over
- * retail's 120 bytes) - same class of -O4 scheduling gap as
- * GXSetDispCopyYScale above (retail shares the FIFO command-byte
- * constant and the __GXData@sda21 load across all 3 GX_BP_LOAD_REG
- * blocks in an order this compile doesn't reproduce), not chased
- * further.
- */
-void GXSetCopyClear(GXColor color, u32 clearZ) {
-    u32 reg = 0;
-    GX_SET_REG(reg, color.r, 24, 31);
-    GX_SET_REG(reg, color.a, 16, 23);
-    GX_SET_REG(reg, 0x4F, 0, 7);
-    GX_BP_LOAD_REG(reg);
+void GXSetCopyClear(GXColor clear_clr, u32 clear_z) {
+    u32 reg;
+
+    CHECK_GXBEGIN(1596, "GXSetCopyClear");
+    ASSERTMSGLINE(1598, clear_z <= 0xFFFFFF, "GXSetCopyClear: Z clear value is out of range");
 
     reg = 0;
-    GX_SET_REG(reg, color.b, 24, 31);
-    GX_SET_REG(reg, color.g, 16, 23);
-    GX_SET_REG(reg, 0x50, 0, 7);
-    GX_BP_LOAD_REG(reg);
+    SET_REG_FIELD(1601, reg, 8, 0, clear_clr.r);
+    SET_REG_FIELD(1602, reg, 8, 8, clear_clr.a);
+    SET_REG_FIELD(1602, reg, 8, 24, 0x4F);
+    GX_WRITE_RAS_REG(reg);
 
     reg = 0;
-    GX_SET_REG(reg, clearZ, 8, 31);
-    GX_SET_REG(reg, 0x51, 0, 7);
-    GX_BP_LOAD_REG(reg);
+    SET_REG_FIELD(1607, reg, 8, 0, clear_clr.b);
+    SET_REG_FIELD(1608, reg, 8, 8, clear_clr.g);
+    SET_REG_FIELD(1608, reg, 8, 24, 0x50);
+    GX_WRITE_RAS_REG(reg);
 
+    reg = 0;
+    SET_REG_FIELD(1613, reg, 24, 0, clear_z);
+    SET_REG_FIELD(1613, reg, 8, 24, 0x51);
+    GX_WRITE_RAS_REG(reg);
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Address: 0x800ECDE0
- * @note Size: 0x208
- * @note Match: 100% (fuzzy)
- */
-void GXSetCopyFilter(u8 useAA, u8 samplePattern[12][2], u8 doVertFilt, u8 vFilt[7]) {
-    u32 vals[4];
-    u32 unk1;
-    u32 unk2;
+void GXSetCopyFilter(GXBool aa, const u8 sample_pattern[12][2], GXBool vf, const u8 vfilter[7]) {
+    u32 msLoc[4];
+    u32 coeff0;
+    u32 coeff1;
 
-    if (useAA) {
-        vals[0] = 0;
-        GX_SET_REG(vals[0], samplePattern[0][0], 28, 31);
-        GX_SET_REG(vals[0], samplePattern[0][1], 24, 27);
-        GX_SET_REG(vals[0], samplePattern[1][0], 20, 23);
-        GX_SET_REG(vals[0], samplePattern[1][1], 16, 19);
-        GX_SET_REG(vals[0], samplePattern[2][0], 12, 15);
-        GX_SET_REG(vals[0], samplePattern[2][1], 8, 11);
-        GX_SET_REG(vals[0], 1, 0, 7);
+    CHECK_GXBEGIN(1641, "GXSetCopyFilter");
 
-        vals[1] = 0;
-        GX_SET_REG(vals[1], samplePattern[3][0], 28, 31);
-        GX_SET_REG(vals[1], samplePattern[3][1], 24, 27);
-        GX_SET_REG(vals[1], samplePattern[4][0], 20, 23);
-        GX_SET_REG(vals[1], samplePattern[4][1], 16, 19);
-        GX_SET_REG(vals[1], samplePattern[5][0], 12, 15);
-        GX_SET_REG(vals[1], samplePattern[5][1], 8, 11);
-        GX_SET_REG(vals[1], 2, 0, 7);
+    if (aa != 0) {
+        msLoc[0] = 0;
+        SET_REG_FIELD(1645, msLoc[0], 4,  0, sample_pattern[0][0]);
+        SET_REG_FIELD(1646, msLoc[0], 4,  4, sample_pattern[0][1]);
+        SET_REG_FIELD(1647, msLoc[0], 4,  8, sample_pattern[1][0]);
+        SET_REG_FIELD(1648, msLoc[0], 4, 12, sample_pattern[1][1]);
+        SET_REG_FIELD(1649, msLoc[0], 4, 16, sample_pattern[2][0]);
+        SET_REG_FIELD(1650, msLoc[0], 4, 20, sample_pattern[2][1]);
+        SET_REG_FIELD(1651, msLoc[0], 8, 24, 1);
 
-        vals[2] = 0;
-        GX_SET_REG(vals[2], samplePattern[6][0], 28, 31);
-        GX_SET_REG(vals[2], samplePattern[6][1], 24, 27);
-        GX_SET_REG(vals[2], samplePattern[7][0], 20, 23);
-        GX_SET_REG(vals[2], samplePattern[7][1], 16, 19);
-        GX_SET_REG(vals[2], samplePattern[8][0], 12, 15);
-        GX_SET_REG(vals[2], samplePattern[8][1], 8, 11);
-        GX_SET_REG(vals[2], 3, 0, 7);
+        msLoc[1] = 0;
+        SET_REG_FIELD(1654, msLoc[1], 4,  0, sample_pattern[3][0]);
+        SET_REG_FIELD(1655, msLoc[1], 4,  4, sample_pattern[3][1]);
+        SET_REG_FIELD(1656, msLoc[1], 4,  8, sample_pattern[4][0]);
+        SET_REG_FIELD(1657, msLoc[1], 4, 12, sample_pattern[4][1]);
+        SET_REG_FIELD(1658, msLoc[1], 4, 16, sample_pattern[5][0]);
+        SET_REG_FIELD(1659, msLoc[1], 4, 20, sample_pattern[5][1]);
+        SET_REG_FIELD(1660, msLoc[1], 8, 24, 2);
 
-        vals[3] = 0;
-        GX_SET_REG(vals[3], samplePattern[9][0], 28, 31);
-        GX_SET_REG(vals[3], samplePattern[9][1], 24, 27);
-        GX_SET_REG(vals[3], samplePattern[10][0], 20, 23);
-        GX_SET_REG(vals[3], samplePattern[10][1], 16, 19);
-        GX_SET_REG(vals[3], samplePattern[11][0], 12, 15);
-        GX_SET_REG(vals[3], samplePattern[11][1], 8, 11);
-        GX_SET_REG(vals[3], 4, 0, 7);
+        msLoc[2] = 0;
+        SET_REG_FIELD(1663, msLoc[2], 4,  0, sample_pattern[6][0]);
+        SET_REG_FIELD(1664, msLoc[2], 4,  4, sample_pattern[6][1]);
+        SET_REG_FIELD(1665, msLoc[2], 4,  8, sample_pattern[7][0]);
+        SET_REG_FIELD(1666, msLoc[2], 4, 12, sample_pattern[7][1]);
+        SET_REG_FIELD(1667, msLoc[2], 4, 16, sample_pattern[8][0]);
+        SET_REG_FIELD(1668, msLoc[2], 4, 20, sample_pattern[8][1]);
+        SET_REG_FIELD(1669, msLoc[2], 8, 24, 3);
+
+        msLoc[3] = 0;
+        SET_REG_FIELD(1672, msLoc[3], 4,  0, sample_pattern[9][0]);
+        SET_REG_FIELD(1673, msLoc[3], 4,  4, sample_pattern[9][1]);
+        SET_REG_FIELD(1674, msLoc[3], 4,  8, sample_pattern[10][0]);
+        SET_REG_FIELD(1675, msLoc[3], 4, 12, sample_pattern[10][1]);
+        SET_REG_FIELD(1676, msLoc[3], 4, 16, sample_pattern[11][0]);
+        SET_REG_FIELD(1677, msLoc[3], 4, 20, sample_pattern[11][1]);
+        SET_REG_FIELD(1678, msLoc[3], 8, 24, 4);
     } else {
-        vals[0] = 0x01666666;
-        vals[1] = 0x02666666;
-        vals[2] = 0x03666666;
-        vals[3] = 0x04666666;
+        msLoc[0] = 0x01666666;
+        msLoc[1] = 0x02666666;
+        msLoc[2] = 0x03666666;
+        msLoc[3] = 0x04666666;
     }
 
-    GX_BP_LOAD_REG(vals[0]);
-    GX_BP_LOAD_REG(vals[1]);
-    GX_BP_LOAD_REG(vals[2]);
-    GX_BP_LOAD_REG(vals[3]);
+    GX_WRITE_RAS_REG(msLoc[0]);
+    GX_WRITE_RAS_REG(msLoc[1]);
+    GX_WRITE_RAS_REG(msLoc[2]);
+    GX_WRITE_RAS_REG(msLoc[3]);
 
-    unk1 = 0;
-    GX_SET_REG(unk1, 0x53, 0, 7);
-    unk2 = 0;
-    GX_SET_REG(unk2, 0x54, 0, 7);
+    coeff0 = 0;
+    SET_REG_FIELD(0, coeff0, 8, 24, 0x53);
+    coeff1 = 0;
+    SET_REG_FIELD(0, coeff1, 8, 24, 0x54);
 
-    if (doVertFilt) {
-        GX_SET_REG(unk1, vFilt[0], 26, 31);
-        GX_SET_REG(unk1, vFilt[1], 20, 25);
-        GX_SET_REG(unk1, vFilt[2], 14, 19);
-        GX_SET_REG(unk1, vFilt[3], 8, 13);
-        GX_SET_REG(unk2, vFilt[4], 26, 31);
-        GX_SET_REG(unk2, vFilt[5], 20, 25);
-        GX_SET_REG(unk2, vFilt[6], 14, 19);
+    if (vf != 0) {
+        SET_REG_FIELD(1702, coeff0, 6,  0, vfilter[0]);
+        SET_REG_FIELD(1703, coeff0, 6,  6, vfilter[1]);
+        SET_REG_FIELD(1704, coeff0, 6, 12, vfilter[2]);
+        SET_REG_FIELD(1705, coeff0, 6, 18, vfilter[3]);
+        SET_REG_FIELD(1706, coeff1, 6,  0, vfilter[4]);
+        SET_REG_FIELD(1707, coeff1, 6,  6, vfilter[5]);
+        SET_REG_FIELD(1708, coeff1, 6, 12, vfilter[6]);
     } else {
-        GX_SET_REG(unk1, 0, 26, 31);
-        GX_SET_REG(unk1, 0, 20, 25);
-        GX_SET_REG(unk1, 21, 14, 19);
-        GX_SET_REG(unk1, 22, 8, 13);
-        GX_SET_REG(unk2, 21, 26, 31);
-        GX_SET_REG(unk2, 0, 20, 25);
-        GX_SET_REG(unk2, 0, 14, 19);
+        SET_REG_FIELD(0, coeff0, 6,  0, 0);
+        SET_REG_FIELD(0, coeff0, 6,  6, 0);
+        SET_REG_FIELD(0, coeff0, 6, 12, 21);
+        SET_REG_FIELD(0, coeff0, 6, 18, 22);
+        SET_REG_FIELD(0, coeff1, 6,  0, 21);
+        SET_REG_FIELD(0, coeff1, 6,  6,  0);
+        SET_REG_FIELD(0, coeff1, 6, 12,  0);
     }
 
-    GX_BP_LOAD_REG(unk1);
-    GX_BP_LOAD_REG(unk2);
-
+    GX_WRITE_RAS_REG(coeff0);
+    GX_WRITE_RAS_REG(coeff1);
     __GXData->bpSentNot = 0;
 }
 
-/**
- * @note Address: 0x800ECFE8
- * @note Size: 0x14
- * @note Match: 100% (fuzzy)
- */
 void GXSetDispCopyGamma(GXGamma gamma) {
-    GX_SET_REG(__GXData->cpDisp, gamma, 23, 24);
+    CHECK_GXBEGIN(1741, "GXSetDispCopyGamma");
+    SET_REG_FIELD(1742, __GXData->cpDisp, 2, 7, gamma);
 }
 
-/**
- * @note Address: 0x800ECFFC
- * @note Size: 0x168
- * @note Match: 99.89% (fuzzy)
- *
- * EXCEPT for the `newDest`/`GX_SET_REG(reg, newDest >> 5, 11, 31)` step:
- * pikmin2's source uses the friendly macro form, but retail's actual
- * compiled code proves
- * the `& 0x3FFFFFFF` mask is dead (the subsequent 21-bit GX_SET_REG window
- * discards those bits regardless) and folds the mask+shift+insert into a
- * single `rlwimi reg, dest, 27, 11, 31` directly off the raw pointer -
- * real Nintendo SDK source apparently hand-wrote this bitfield insert via
- * `__rlwimi` with a manually pre-rotated shift amount (32-5=27) instead of
- * going through the macro. This dropped GXCopyDisp from 46 raw diffs (with
- * a real 4-byte length mismatch) to 16, fuzzy_match 89.7%; the project-wide
- * GXWGFifo fix further shrank it to 99.89% fuzzy, only 2 raw bytes left
- * (raw_bytes_match: +0xb0/+0xbc). Both diffs are one instruction pair -
- * `GX_BP_LOAD_REG(__GXData->cpDispSrc)`'s load+FIFO-store - where retail
- * uses r5 for the loaded value and this compile uses r3, a pure register
- * tie-break (same opcode/operand shape otherwise). A dedicated isolated
- * decomp-permuter scaffold (genetic mode, -j 18, ~74,000 iterations)
- * found nothing real - its own "best" candidate referenced a pointer alias
- * before its own assignment, a genuine use-of-uninitialized-pointer bug
- * the scorer under-penalized. A corrected, logically-safe version of the
- * same idea (`u32 *cpDispSrcPtr = &__GXData->cpDispSrc;`) was hand-applied
- * and verified via a real rebuild - it REGRESSED the match badly (2 diffs
- * -> 33 diffs) and was reverted. Swapping the `reg`/`check` local
- * declaration order also had zero effect. Confirmed plateau, same
- * not-always-closable __GXData-load-scheduling register-tiebreak class
- * documented elsewhere in this file (GXClearBoundingBox) and project-wide.
- */
-void GXCopyDisp(void *dest, GXBool doClear) {
-    u32 reg;
-    GXBool check;
+#if DEBUG
+static void __GXVerifCopy(void* dest, u8 clear) {
+    u8 clmpT;
+    u8 clmpB;
+    u32 x0;
+    u32 y0;
+    u32 dx;
+    u32 dy;
 
-    if (doClear) {
+    CHECK_GXBEGIN(1762, "GXCopyDisp");
+
+    clmpT = GET_REG_FIELD(__GXData->cpDisp, 1, 0);
+    clmpB = (u32)GET_REG_FIELD(__GXData->cpDisp, 1, 1);
+    x0 = GET_REG_FIELD(__GXData->cpDispSrc, 10, 0);
+    dx = GET_REG_FIELD(__GXData->cpDispSize, 10, 0) + 1;
+    y0 = GET_REG_FIELD(__GXData->cpDispSrc, 10, 10);
+    dy = GET_REG_FIELD(__GXData->cpDispSize, 10, 10) + 1;
+
+    ASSERTMSGLINE(1772, clmpT || y0 != 0, "GXCopy: Have to set GX_CLAMP_TOP if source top == 0");
+    ASSERTMSGLINE(1774, clmpB || y0 + dy <= 528, "GXCopy: Have to set GX_CLAMP_BOTTOM if source bottom > 528");
+    ASSERTMSGLINE(1779, (__GXData->peCtrl & 7) != 3 || clear == 0, "GXCopy: Can not do clear while pixel type is Z");
+    
+    if ((u32) (__GXData->peCtrl & 7) == 5) {
+        ASSERTMSGLINE(1785, clear == 0, "GXCopy: Can not clear YUV framebuffer");
+        ASSERTMSGLINE(1787, (x0 & 3) == 0, "GXCopy: Source x is not multiple of 4 for YUV copy");
+        ASSERTMSGLINE(1789, (y0 & 3) == 0, "GXCopy: Source y is not multiple of 4 for YUV copy");
+        ASSERTMSGLINE(1791, (dx & 3) == 0, "GXCopy: Source width is not multiple of 4 for YUV copy");
+        ASSERTMSGLINE(1793, (dy & 3) == 0, "GXCopy: Source height is not multiple of 4 for YUV copy");
+    } else {
+        ASSERTMSGLINE(1797, (x0 & 1) == 0, "GXCopy: Source x is not multiple of 2 for RGB copy");
+        ASSERTMSGLINE(1799, (y0 & 1) == 0, "GXCopy: Source y is not multiple of 2 for RGB copy");
+        ASSERTMSGLINE(1801, (dx & 1) == 0, "GXCopy: Source width is not multiple of 2 for RGB copy");
+        ASSERTMSGLINE(1803, (dy & 1) == 0, "GXCopy: Source height is not multiple of 2 for RGB copy");
+    }
+
+    ASSERTMSGLINE(1807, ((u32)dest & 0x1F) == 0, "GXCopy: Display destination address not 32B aligned");
+}
+#endif
+
+void GXCopyDisp(void* dest, GXBool clear) {
+    u32 reg;
+    u32 tempPeCtrl;
+    u32 phyAddr;
+    u8 changePeCtrl;
+
+    CHECK_GXBEGIN(1833, "GXCopyDisp");
+
+#if DEBUG
+    __GXVerifCopy(dest, clear);
+#endif
+
+    if (clear) {
         reg = __GXData->zmode;
-        GX_SET_REG(reg, 1, 31, 31);
-        GX_SET_REG(reg, 7, 28, 30);
-        GX_BP_LOAD_REG(reg);
+        SET_REG_FIELD(0, reg, 1, 0, 1);
+        SET_REG_FIELD(0, reg, 3, 1, 7);
+        GX_WRITE_RAS_REG(reg);
 
         reg = __GXData->cmode0;
-        GX_SET_REG(reg, 0, 31, 31);
-        GX_SET_REG(reg, 0, 30, 30);
-        GX_BP_LOAD_REG(reg);
+        SET_REG_FIELD(0, reg, 1, 0, 0);
+        SET_REG_FIELD(0, reg, 1, 1, 0);
+        GX_WRITE_RAS_REG(reg);
     }
 
-    check = GX_FALSE;
-    if ((doClear || (__GXData->peCtrl & 0x7) == 3) && (__GXData->peCtrl >> 6 & 0x1) == 1) {
-        check = GX_TRUE;
-        reg = __GXData->peCtrl;
-        GX_SET_REG(reg, 0, 25, 25);
-        GX_BP_LOAD_REG(reg);
+    changePeCtrl = FALSE;
+
+    if ((clear || (u32)GET_REG_FIELD(__GXData->peCtrl, 3, 0) == 3) && (u32)GET_REG_FIELD(__GXData->peCtrl, 1, 6) == 1) {
+        changePeCtrl = TRUE;
+        tempPeCtrl = __GXData->peCtrl;
+        SET_REG_FIELD(0, tempPeCtrl, 1, 6, 0);
+        GX_WRITE_RAS_REG(tempPeCtrl);
     }
 
-    GX_BP_LOAD_REG(__GXData->cpDispSrc);
-    GX_BP_LOAD_REG(__GXData->cpDispSize);
-    GX_BP_LOAD_REG(__GXData->cpDispStride);
+    GX_WRITE_RAS_REG(__GXData->cpDispSrc);
+    GX_WRITE_RAS_REG(__GXData->cpDispSize);
+    GX_WRITE_RAS_REG(__GXData->cpDispStride);
 
+    phyAddr = (u32)dest & 0x3FFFFFFF;
     reg = 0;
-    reg = __rlwimi(reg, (u32)dest, 27, 11, 31);
-    GX_SET_REG(reg, 0x4B, 0, 7);
-    GX_BP_LOAD_REG(reg);
+    SET_REG_FIELD(1872, reg, 21, 0, phyAddr >> 5);
+    SET_REG_FIELD(1876, reg, 8, 24, 0x4B);
+    GX_WRITE_RAS_REG(reg);
 
-    GX_SET_REG(__GXData->cpDisp, doClear, 20, 20);
-    GX_SET_REG(__GXData->cpDisp, 1, 17, 17);
-    GX_SET_REG(__GXData->cpDisp, 0x52, 0, 7);
-    GX_BP_LOAD_REG(__GXData->cpDisp);
+    SET_REG_FIELD(1876, __GXData->cpDisp, 1, 11, clear);
+    SET_REG_FIELD(1876, __GXData->cpDisp, 1, 14, 1);
+    SET_REG_FIELD(1876, __GXData->cpDisp, 8, 24, 0x52);
+    GX_WRITE_RAS_REG(__GXData->cpDisp);
 
-    if (doClear) {
-        GX_BP_LOAD_REG(__GXData->zmode);
-        GX_BP_LOAD_REG(__GXData->cmode0);
+    if (clear) {
+        GX_WRITE_RAS_REG(__GXData->zmode);
+        GX_WRITE_RAS_REG(__GXData->cmode0);
     }
 
-    if (check) {
-        GX_BP_LOAD_REG(__GXData->peCtrl);
+    if (changePeCtrl) {
+        GX_WRITE_RAS_REG(__GXData->peCtrl);
     }
 
-    __GXData->bpSentNot = GX_FALSE;
-}
-
-/**
- * @note Address: 0x800ED164
- * @note Size: 0x18C
- * @note Match: 95.10% (fuzzy)
- *
- * Same `__rlwimi` hand-fold fix as GXCopyDisp above (see its comment) for the
- * `newDest >> 5` bitfield-pack step. fuzzy_match 91.1%; remaining 16 diffs
- * are the established __GXData-load-scheduling gap, not this bitfield bug.
- */
-void GXCopyTex(void *dest, GXBool doClear) {
-    u32 reg;
-    u32 reg2;
-    GXBool check;
-
-    if (doClear) {
-        reg = __GXData->zmode;
-        GX_SET_REG(reg, 1, 31, 31);
-        GX_SET_REG(reg, 7, 28, 30);
-        GX_BP_LOAD_REG(reg);
-
-        reg = __GXData->cmode0;
-        GX_SET_REG(reg, 0, 31, 31);
-        GX_SET_REG(reg, 0, 30, 30);
-        GX_BP_LOAD_REG(reg);
-    }
-
-    check = GX_FALSE;
-    reg2 = __GXData->peCtrl;
-    if (__GXData->cpTexZ && (reg2 & 0x7) != 3) {
-        check = GX_TRUE;
-        GX_SET_REG(reg2, 3, 29, 31);
-    }
-
-    if ((doClear || (reg2 & 0x7) == 3) && (reg2 >> 6 & 0x1) == 1) {
-        check = GX_TRUE;
-        GX_SET_REG(reg2, 0, 25, 25);
-    }
-
-    if (check) {
-        GX_BP_LOAD_REG(reg2);
-    }
-
-    GX_BP_LOAD_REG(__GXData->cpTexSrc);
-    GX_BP_LOAD_REG(__GXData->cpTexSize);
-    GX_BP_LOAD_REG(__GXData->cpTexStride);
-
-    reg = 0;
-    reg = __rlwimi(reg, (u32)dest, 27, 11, 31);
-    GX_SET_REG(reg, 0x4B, 0, 7);
-    GX_BP_LOAD_REG(reg);
-
-    GX_SET_REG(__GXData->cpTex, doClear, 20, 20);
-    GX_SET_REG(__GXData->cpTex, 0, 17, 17);
-    GX_SET_REG(__GXData->cpTex, 0x52, 0, 7);
-    GX_BP_LOAD_REG(__GXData->cpTex);
-
-    if (doClear) {
-        GX_BP_LOAD_REG(__GXData->zmode);
-        GX_BP_LOAD_REG(__GXData->cmode0);
-    }
-
-    if (check) {
-        GX_BP_LOAD_REG(__GXData->peCtrl);
-    }
-
-    __GXData->bpSentNot = GX_FALSE;
-}
-
-/**
- * @note Address: 0x800ED2F0
- * @note Size: 0x38
- * @note Match: 100% (fuzzy)
- *
- * Real logic 100% - direct port of pikmin2's real GXFrameBuf.c
- * GXClearBoundingBox. NOT byte-matched: the __GXData-load-scheduling gap
- * (same not-per-function-closable -O4 class as GXSetClipMode/GXSetNumChans/
- * GXSetFieldMask - see kero_mwcc_typedef_register_alloc memory) - retail
- * loads __GXData right after the function's first instruction (word offset
- * 4) into a register that stays live across both GX_BP_LOAD_REG calls, our
- * compile defers the same load until immediately before the final
- * bpSentNot write (word offset 0x2c) - confirmed via direct disasm.
- * Isolated into its own decomp-permuter target and run for 9,000+
- * iterations unattended - never found a candidate better than the current
- * source's own score, same negative outcome as the much more thoroughly
- * investigated GXSetClipMode (see that function's comment in GXTransform.c
- * for the full method).
- */
-void GXClearBoundingBox(void) {
-    GX_BP_LOAD_REG(0x550003FF);
-    GX_BP_LOAD_REG(0x560003FF);
     __GXData->bpSentNot = 0;
+}
+
+void GXCopyTex(void* dest, GXBool clear) {
+    u32 reg;
+    u32 tempPeCtrl;
+    u32 phyAddr;
+    u8 changePeCtrl;
+
+    CHECK_GXBEGIN(1916, "GXCopyTex");
+
+#if DEBUG
+    __GXVerifCopy(dest, clear);
+#endif
+    if (clear) {
+        reg = __GXData->zmode;
+        SET_REG_FIELD(0, reg, 1, 0, 1);
+        SET_REG_FIELD(0, reg, 3, 1, 7);
+        GX_WRITE_RAS_REG(reg);
+
+        reg = __GXData->cmode0;
+        SET_REG_FIELD(0, reg, 1, 0, 0);
+        SET_REG_FIELD(0, reg, 1, 1, 0);
+        GX_WRITE_RAS_REG(reg);
+    }
+
+    changePeCtrl = 0;
+    tempPeCtrl = __GXData->peCtrl;
+
+    if (__GXData->cpTexZ && ((tempPeCtrl & 7) != 3)) {
+        changePeCtrl = 1;
+        SET_REG_FIELD(0, tempPeCtrl, 3, 0, 3);
+    }
+
+    if ((clear || ((u32) (tempPeCtrl & 7) == 3)) && ((u32) ((tempPeCtrl >> 6) & 1) == 1)) {
+        changePeCtrl = 1;
+        SET_REG_FIELD(0, tempPeCtrl, 1, 6, 0);
+    }
+
+    if (changePeCtrl) {
+        GX_WRITE_RAS_REG(tempPeCtrl);
+    }
+
+    GX_WRITE_RAS_REG(__GXData->cpTexSrc);
+    GX_WRITE_RAS_REG(__GXData->cpTexSize);
+    GX_WRITE_RAS_REG(__GXData->cpTexStride);
+
+    phyAddr = (u32)dest & 0x3FFFFFFF;
+    reg = 0;
+    SET_REG_FIELD(1965, reg, 21, 0, phyAddr >> 5);
+    SET_REG_FIELD(1965, reg, 8, 24, 0x4B);
+    GX_WRITE_RAS_REG(reg);
+
+    SET_REG_FIELD(1969, __GXData->cpTex, 1, 11, clear);
+    SET_REG_FIELD(1969, __GXData->cpTex, 1, 14, 0);
+    SET_REG_FIELD(1969, __GXData->cpTex, 8, 24, 0x52);
+    GX_WRITE_RAS_REG(__GXData->cpTex);
+
+    if (clear) {
+        GX_WRITE_RAS_REG(__GXData->zmode);
+        GX_WRITE_RAS_REG(__GXData->cmode0);
+    }
+
+    if (changePeCtrl) {
+        GX_WRITE_RAS_REG(__GXData->peCtrl);
+    }
+
+    __GXData->bpSentNot = 0;
+}
+
+void GXClearBoundingBox(void) {
+    u32 reg;
+
+    CHECK_GXBEGIN(2003, "GXClearBoundingBox");
+    reg = 0x550003FF;
+    GX_WRITE_RAS_REG(reg);
+    reg = 0x560003FF;
+    GX_WRITE_RAS_REG(reg);
+    __GXData->bpSentNot = 0;
+}
+
+void GXReadBoundingBox(u16* left, u16* top, u16* right, u16* bottom) {
+    *left = GX_GET_PE_REG(8);
+    *top = GX_GET_PE_REG(10);
+    *right = GX_GET_PE_REG(9);
+    *bottom = GX_GET_PE_REG(11);
 }

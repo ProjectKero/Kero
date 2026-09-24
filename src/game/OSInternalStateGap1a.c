@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include <dolphin/os/OSTime.h>
+#include <dolphin/os.h>
 #include "game/GameSettings.h"
 
 /* Retail .sbss storage, including real unreferenced gaps. Definitions are in
@@ -27,14 +27,14 @@
  * declaration's own comment for future reference. */
 
 OSTime __OSStartTime;  /* was lbl_8029C1F8 */
-u8 __OSInIPL[0x4];  /* was lbl_8029C1F0 */
+int __OSInIPL;  /* was lbl_8029C1F0 */
 u8 __OSSavedRegionStart[0x4];  /* was lbl_8029C1EC */
 u8 __OSSavedRegionEnd[0x4];  /* was lbl_8029C1E8 */
 u8 OSExceptionTable[0x4];  /* was lbl_8029C1E4 */
 u8 AreWeInitialized[0x4];  /* was lbl_8029C1E0 */
 u8 ZeroPS[0x8];  /* was lbl_8029C1D8 */
 u8 ZeroF[0x8];  /* was lbl_8029C1D0 */
-u8 __OSIsGcam[0x4];  /* was lbl_8029C1CC */
+int __OSIsGcam;  /* was lbl_8029C1CC */
 u8 BI2DebugFlagHolder[0x4];  /* was lbl_8029C1C8 */
 u8 BI2DebugFlag[0x4];  /* was lbl_8029C1C4 */
 u8 BootInfo_OS[0x4];  /* was lbl_8029C1C0 */

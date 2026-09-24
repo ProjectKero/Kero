@@ -1,66 +1,70 @@
+#include <dolphin.h>
 #include <dolphin/os.h>
 
-/* Address: 0x800D3B68, Size: 0x60 */
-void OSInitMessageQueue(OSMessageQueue* queue, OSMessage* msgArray, s32 msgCount)
-{
-    OSInitThreadQueue(&queue->queueSend);
-    OSInitThreadQueue(&queue->queueReceive);
-    queue->msgArray = msgArray;
-    queue->msgCount = msgCount;
-    queue->firstIndex = 0;
-    queue->usedCount = 0;
+void OSInitMessageQueue(OSMessageQueue* mq, void* msgArray, s32 msgCount) {
+    OSInitThreadQueue(&mq->queueSend);
+    OSInitThreadQueue(&mq->queueReceive);
+    mq->msgArray = msgArray;
+    mq->msgCount = msgCount;
+    mq->firstIndex = 0;
+    mq->usedCount = 0;
 }
 
-/* Address: 0x800D3BC8, Size: 0xC8 */
-BOOL OSSendMessage(OSMessageQueue* queue, OSMessage msg, s32 flags)
-{
-    int mesgId;
-    u32 interrupt;
+int OSSendMessage(OSMessageQueue* mq, void* msg, s32 flags) {
+    BOOL enabled;
+    s32 lastIndex;
 
-    interrupt = OSDisableInterrupts();
-
-    while (queue->msgCount <= queue->usedCount) {
-        if (!(flags & OS_MSG_PERSISTENT)) {
-            OSRestoreInterrupts(interrupt);
-            return FALSE;
+    enabled = OSDisableInterrupts();
+    while(mq->msgCount <= mq->usedCount) {
+        if (!(flags & 1)) {
+            OSRestoreInterrupts(enabled);
+            return 0;
         }
-
-        OSSleepThread(&queue->queueSend);
+        OSSleepThread(&mq->queueSend);
     }
-
-    mesgId = (queue->firstIndex + queue->usedCount) % queue->msgCount;
-    queue->msgArray[mesgId] = msg;
-    queue->usedCount++;
-
-    OSWakeupThread(&queue->queueReceive);
-    OSRestoreInterrupts(interrupt);
-    return TRUE;
+    lastIndex = (mq->firstIndex + mq->usedCount) % mq->msgCount;
+    ((u32*)mq->msgArray)[lastIndex] = (u32)msg;
+    mq->usedCount++;
+    OSWakeupThread(&mq->queueReceive);
+    OSRestoreInterrupts(enabled);
+    return 1;
 }
 
-/* Address: 0x800D3C90, Size: 0xDC */
-BOOL OSReceiveMessage(OSMessageQueue* queue, OSMessage* buffer, s32 flags)
-{
-    u32 interrupt;
+int OSReceiveMessage(OSMessageQueue* mq, void* msg, s32 flags) {
+    BOOL enabled = OSDisableInterrupts();
 
-    interrupt = OSDisableInterrupts();
-
-    while (queue->usedCount == 0) {
-        if (!(flags & OS_MSG_PERSISTENT)) {
-            OSRestoreInterrupts(interrupt);
-            return FALSE;
+    while(mq->usedCount == 0) {
+        if (!(flags & 1)) {
+            OSRestoreInterrupts(enabled);
+            return 0;
         }
-
-        OSSleepThread(&queue->queueReceive);
+        OSSleepThread(&mq->queueReceive);
     }
-
-    if (buffer) {
-        buffer[0] = queue->msgArray[queue->firstIndex];
+    if(msg != NULL) {
+       *(u32*)msg = ((u32*)mq->msgArray)[mq->firstIndex];
     }
+    
+    mq->firstIndex = (mq->firstIndex + 1) % mq->msgCount;
+    mq->usedCount--;
+    OSWakeupThread(&mq->queueSend);
+    OSRestoreInterrupts(enabled);
+    return 1;
+}
 
-    queue->firstIndex = (queue->firstIndex + 1) % queue->msgCount;
-    queue->usedCount--;
+int OSJamMessage(OSMessageQueue* mq, void* msg, s32 flags) {
+    BOOL enabled = OSDisableInterrupts();
 
-    OSWakeupThread(&queue->queueSend);
-    OSRestoreInterrupts(interrupt);
-    return TRUE;
+    while(mq->msgCount <= mq->usedCount) {
+        if(!(flags & 1)) {
+            OSRestoreInterrupts(enabled);
+            return 0;
+        }
+        OSSleepThread(&mq->queueSend);
+    }
+    mq->firstIndex = (mq->firstIndex + mq->msgCount - 1) % mq->msgCount;
+    ((u32*)mq->msgArray)[mq->firstIndex] = (u32)msg;
+    mq->usedCount++;
+    OSWakeupThread(&mq->queueReceive);
+    OSRestoreInterrupts(enabled);
+    return 1;
 }

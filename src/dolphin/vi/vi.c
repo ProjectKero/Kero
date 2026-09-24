@@ -2,7 +2,7 @@
 #include <dolphin/os.h>
 #include <dolphin/vi.h>
 #include <dolphin/hw_regs.h>
-#include <dolphin/gx/GXInit.h>
+#include <dolphin/gx.h>
 #include "dolphin/vi/getCurrentFieldEvenOdd.h"
 
 /* real SDK name, verbatim (tww vi.c) */
@@ -822,7 +822,7 @@ void setFbbRegs(u8 *hv, u32 *tfbb, u32 *bfbb, u32 *rtfbb, u32 *rbfbb) {
  * appears in the real disasm, so Kero's build (or a later/optimized SDK
  * revision) folds them into VIConfigure itself, same as VIInit already does
  * for its own copy of the position-clamp logic. */
-void VIConfigure(const GXRenderModeObjKero *obj) {
+void VIConfigure(const GXRenderModeObj *obj) {
     BOOL enabled;
     u32 newNonInter, tvInGame, tvInBootrom;
     VITiming *tm;
