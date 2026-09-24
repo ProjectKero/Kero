@@ -28,7 +28,7 @@ if '--from' in argv:
 kunits = []
 renames = []
 while '--rename' in argv:
-    i = argv.index('--rename'); renames.append(argv[i + 1].split('=')); del argv[i:i + 2]
+    i = argv.index('--rename'); renames.append(argv[i + 1].rsplit('=', 1)); del argv[i:i + 2]
 while '--kero-unit' in argv:
     i = argv.index('--kero-unit'); kunits.append(argv[i + 1]); del argv[i:i + 2]
 if '--ref' in argv:
@@ -91,6 +91,18 @@ def kero_macros():
 
 MACROS = None
 
+# struct members Kero's pre-dolsdk2004 headers named differently (applied to
+# `.member` / `->member` only)
+FIELD_RENAMES = {
+    'disk_info': 'DVDDiskID', 'boot_code': 'magic', 'memory_size': 'memorySize',
+    'console_type': 'consoleType', 'arena_lo': 'arenaLo', 'arena_hi': 'arenaHi',
+    'fst_location': 'FSTLocation', 'fst_max_length': 'FSTMaxLength',
+    'game_name': 'gameName', 'is_streaming': 'streaming',
+}
+import json as _json, os as _os
+if _os.path.exists('tools/field_renames_kero_to_dolsdk.json'):
+    FIELD_RENAMES = dict(_json.load(open('tools/field_renames_kero_to_dolsdk.json')), **FIELD_RENAMES)
+
 
 def expand(body, depth=0):
     changed = False
@@ -124,8 +136,11 @@ def translate(body):
             return 'SET_REG_FIELD(0, %s, %d, %d, %s)' % (r, end_i - st_i + 1, 31 - end_i, x)
         except ValueError:
             return 'SET_REG_FIELD(0, %s, (%s) - (%s) + 1, 31 - (%s), %s)' % (r, end, st, end, x)
+    for a, b in FIELD_RENAMES.items():
+        body = re.sub(r'(\.|->)' + a + r'\b', lambda m: m.group(1) + b, body)
     for a, b in renames:
-        body = re.sub(r'\b' + re.escape(a) + r'\b', b, body)
+        pat = (r'\b' if re.match(r'\w', a) else '') + re.escape(a) + (r'\b' if re.search(r'\w$', a) else '')
+        body = re.sub(pat, lambda _: b, body)
     body = sub_calls(body, 'GX_SET_REG', gx_set_reg)
     body = re.sub(r'\bGX_BP_LOAD_REG\b', 'GX_WRITE_RAS_REG', body)
     return expand(body)

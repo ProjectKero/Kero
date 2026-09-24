@@ -1,13 +1,52 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
-#include <dolphin/dvd/dvdlow.h>
-#include <dolphin/dvd/dvdqueue.h>
-#include <dolphin/dvd/dvdstate.h>
 #include <dolphin/hw_regs.h>
+#include "__os.h"
+#include "__dvd.h"
+
+#define DI_STATUS 0
+#define TheDummyCommandBlock(base) (*(DVDCommandBlock*)((u8*)(base) + 0x40))
+#define TheResetAlarm(base) (*(OSAlarm*)((u8*)(base) + 0x70))
+#define DI_COVER_STATUS 1
+
+typedef void (*DVDStateFunc)(DVDCommandBlock *block);
+extern DVDCommandBlock *executing;
+extern DVDCommandBlock DummyCommandBlock;
+extern vu32 Canceling;
+extern DVDCBCallback CancelCallback;
+extern vu32 ResumeFromHere;
+extern vs32 NumInternalRetry;
+extern DVDStateFunc DVDLastState;
+extern void cbForStateError(u32 intType);
+extern void stateReady(void);
+extern void stateMotorStopped(void);
+void cbForStateMotorStopped(u32 intType);
+extern void stateBusy(DVDCommandBlock *block);
+extern void cbForStateBusy(u32 p1);
+extern void cbForStateCheckID1(u32 intType);
+extern void cbForStateCheckID2(u32 intType);
+extern void cbForStateCheckID2a(u32 intType);
+extern void cbForStateCheckID3(u32 intType);
+extern void cbForStateGettingError(u32 intType);
+extern void cbForStateGoToRetry(u32 intType);
+extern void cbForStateReadingFST(u32 intType);
+extern void cbForUnrecoveredError(u32 intType);
+extern void cbForUnrecoveredErrorRetry(u32 intType);
+extern void stateCheckID2(DVDCommandBlock *cmdBlock);
+extern void stateCheckID2a(DVDCommandBlock *cmdBlock);
+extern void stateCheckID3(DVDCommandBlock *cmdBlock);
+extern void stateCoverClosed(void);
+extern void stateCoverClosed_CMD(DVDCommandBlock *cmdBlock);
+extern void stateGettingError(void);
+extern void stateGoToRetry(void);
+extern void stateReadingFST(DVDCommandBlock *cmdBlock);
+extern void stateTimeout(void);
+extern void AlarmHandler(OSAlarm *alarm, OSContext *context);
+extern void AlarmHandlerForTimeout(OSAlarm *alarm, OSContext *context);
+extern void __fstLoad(void);
+extern void __DVDPrintFatalMessage(void);
 #include <string.h>
-#include "dolphin/dvd/cbForStateMotorStopped.h"
-#include "game/Nop_800D8828.h"
 
 /* Fused 2026-09-12 from dvd_4.c (address-contiguous immediately before
  * this file's own range, 0x800D882C-0x800D88F8) - dvd_4.c's own comment
@@ -52,17 +91,8 @@ char *__DVDVersion = "<< Dolphin SDK - DVD\trelease build: Sep 16 2003 09:50:54 
  * cache-invalidation check - exact value match (retail's own static
  * image at 0x8029BE4C is 1). */
 BOOL autoInvalidation = TRUE;
-/* real name/identity CONFIRMED via pikmin2/tww's own real source:
- * `static DVDOptionalCommandChecker checkOptionalCommand =
- * defaultOptionalCommandChecker;` where `defaultOptionalCommandChecker`
- * is a genuinely empty function (`{}` in both references) - retail
- * folded that empty body into the same shared single-`blr` stub as this
- * project's own game/Nop_800D8828.c (address-contiguous immediately
- * before this file's own .text, exactly where an empty function defined
- * as dvd.c's own first declared-before-DVDInit static would land) rather
- * than emitting its own out-of-line copy, same pattern as
- * dolphin/os/OSThread.c's own SwitchThreadCallback/Nop_800D5BCC. */
-DVDOptionalCommandChecker checkOptionalCommand = (DVDOptionalCommandChecker)Nop_800D8828;
+static void defaultOptionalCommandChecker(DVDCommandBlock* block, DVDCommandCheckerCallback cb) {}
+static DVDCommandChecker checkOptionalCommand = defaultOptionalCommandChecker;
 extern OSThreadQueue __DVDThreadQueue;
 
 #define OS_BOOTINFO_MAGIC_JTAG 0xE5207C22
@@ -73,7 +103,7 @@ extern OSThreadQueue __DVDThreadQueue;
  * @note Size: 0xCC
  * @note Match: 100.00% (fuzzy)
  *
- * 202/204 bytes true match (raw_bytes_match). bootInfo->boot_code is this
+ * 202/204 bytes true match (raw_bytes_match). bootInfo->magic is this
  * project's already-established name for pikmin2's `magic` field (same
  * 0x20 offset in OSBootInfo); it's checked against two distinct magic
  * values (0xE5207C22 "JTAG", 0x0D15EA5E "bootrom" - confirmed against
@@ -93,16 +123,16 @@ void DVDInit(void)
     __DVDClearWaitingQueue();
     __DVDInitWA();
     bootInfo = (OSBootInfo*)OSPhysicalToCached(0x0000);
-    IDShouldBe = &bootInfo->disk_info;
+    IDShouldBe = &bootInfo->DVDDiskID;
     __OSSetInterruptHandler(21, __DVDInterruptHandler);
     __OSUnmaskInterrupts(0x400);
     OSInitThreadQueue(&__DVDThreadQueue);
     __DIRegs[DI_STATUS] = 42;
     __DIRegs[DI_COVER_STATUS] = 0;
-    if (bootInfo->boot_code == OS_BOOTINFO_MAGIC_JTAG) {
+    if (bootInfo->magic == OS_BOOTINFO_MAGIC_JTAG) {
         OSReport("load fst\n");
         __fstLoad();
-    } else if (bootInfo->boot_code == OS_BOOTINFO_MAGIC_BOOTROM) {
+    } else if (bootInfo->magic == OS_BOOTINFO_MAGIC_BOOTROM) {
     } else {
         FirstTimeInBootrom = TRUE;
     }
@@ -212,11 +242,11 @@ extern BOOL FatalErrorFlag;
 void stateReadingFST(DVDCommandBlock *cmdBlock) {
     DVDLastState = stateReadingFST;
 
-    if (bootInfo->fst_max_length < BB2.fst_length) {
+    if (bootInfo->FSTMaxLength < BB2.FSTLength) {
         OSPanic("dvd.c", 650, "DVDChangeDisk(): FST in the new disc is too big.   ");
     }
 
-    DVDLowRead(bootInfo->fst_location, (BB2.fst_length + 0x1F) & ~0x1F, BB2.fst_position, cbForStateReadingFST);
+    DVDLowRead(bootInfo->FSTLocation, (BB2.FSTLength + 0x1F) & ~0x1F, BB2.FSTPosition, cbForStateReadingFST);
 }
 
 /**
@@ -259,7 +289,7 @@ void cbForStateError(u32 intType) {
         return;
     }
 
-    Maybe__DVDPrintFatalMessage();
+    __DVDPrintFatalMessage();
 
     FatalErrorFlag = TRUE;
     finished = executing;
@@ -557,8 +587,6 @@ extern DVDBB2 BB2;
 extern DVDDiskID CurrDiskID;
 extern DVDDiskID *IDShouldBe;
 
-
-
 /* Confirmed real name/behavior via m2c against pikmin2's real dvd.c
  * stateCheckID (0x800DD5E8, size 0xE0 - exact size match). Verifies the
  * just-read boot-info disk ID (CurrDiskID) against what's expected -
@@ -572,7 +600,7 @@ extern DVDDiskID *IDShouldBe;
  * body written). */
 void stateCheckID(void) {
     if (CurrCommand == 3) {
-        if (DVDCompareDiskID(&CurrDiskID, executing->disk_id)) {
+        if (DVDCompareDiskID(&CurrDiskID, executing->id)) {
             memcpy(IDShouldBe, &CurrDiskID, sizeof(DVDDiskID));
             executing->state = 1;
             DCInvalidateRange(&BB2, sizeof(DVDBB2));
@@ -592,7 +620,6 @@ void stateCheckID(void) {
     }
 }
 
-
 /**
  * @note Address: 0x800D91C8
  * @note Size: 0x34
@@ -610,7 +637,7 @@ void stateCheckID(void) {
  * never reads it (same "DVDStateFunc-compatible-signature convention"
  * already noted on stateReadingFST's own declaration above). */
 void stateCheckID3(DVDCommandBlock *cmdBlock) {
-    DVDLowAudioBufferConfig(IDShouldBe->is_streaming, 0xa, cbForStateCheckID3);
+    DVDLowAudioBufferConfig(IDShouldBe->streaming, 0xa, cbForStateCheckID3);
 }
 
 /**
@@ -622,7 +649,7 @@ void stateCheckID3(DVDCommandBlock *cmdBlock) {
  * `cmdBlock` parameter), chaining to cbForStateCheckID2a instead.
  */
 void stateCheckID2a(DVDCommandBlock *cmdBlock) {
-    DVDLowAudioBufferConfig(IDShouldBe->is_streaming, 0xa, cbForStateCheckID2a);
+    DVDLowAudioBufferConfig(IDShouldBe->streaming, 0xa, cbForStateCheckID2a);
 }
 
 /**
@@ -704,7 +731,6 @@ void cbForStateCheckID1(u32 intType) {
 
 extern OSBootInfo *bootInfo;
 
-
 /**
  * @note Address: 0x800D93F0
  * @note Size: 0xE4
@@ -719,9 +745,9 @@ extern OSBootInfo *bootInfo;
  * bit0-retry/else-re-request shape as the rest of the cluster; on retry,
  * sets DVDLastState to stateReadingFST, resets NumInternalRetry, and
  * either panics (if the new disc's FST won't fit the existing
- * bootInfo->fst_max_length budget) or re-reads the FST from disc
- * (DVDLowRead, BB2.fst_position for BB2.fst_length bytes
- * rounded up to 32, into bootInfo->fst_location, chaining to
+ * bootInfo->FSTMaxLength budget) or re-reads the FST from disc
+ * (DVDLowRead, BB2.FSTPosition for BB2.FSTLength bytes
+ * rounded up to 32, into bootInfo->FSTLocation, chaining to
  * cbForStateReadingFST - both landed above in this same file).
  */
 void cbForStateCheckID2(u32 intType) {
@@ -731,8 +757,8 @@ void cbForStateCheckID2(u32 intType) {
         DVDLastState = stateReadingFST;
         NumInternalRetry = 0;
 
-        if (bootInfo->fst_max_length >= BB2.fst_length) {
-            DVDLowRead(bootInfo->fst_location, (BB2.fst_length + 0x1f) & ~0x1f, BB2.fst_position, cbForStateReadingFST);
+        if (bootInfo->FSTMaxLength >= BB2.FSTLength) {
+            DVDLowRead(bootInfo->FSTLocation, (BB2.FSTLength + 0x1f) & ~0x1f, BB2.FSTPosition, cbForStateReadingFST);
         } else {
             OSPanic("dvd.c", 650, "DVDChangeDisk(): FST in the new disc is too big.   ");
         }
@@ -897,7 +923,6 @@ void cbForStateCoverClosed(u32 intType) {
     DVDLowRequestError(cbForStateGettingError);
 }
 
-
 /**
  * @note Address: 0x800D9780
  * @note Size: 0x28
@@ -936,8 +961,6 @@ void stateMotorStopped(void) {
  * kept from the pikmin2 reference source, see kero_pikmin2_sdk_match memory) */
 #define DVDMIN(a, b) (((a) > (b)) ? (b) : (a))
 
-#define TheDummyCommandBlock(base) (*(DVDCommandBlock*)((u8*)(base) + 0x40))
-#define TheResetAlarm(base) (*(OSAlarm*)((u8*)(base) + 0x70))
 extern volatile BOOL PauseFlag;
 extern volatile BOOL PausingFlag;
 extern vu32 CancelLastError;
@@ -1121,8 +1144,8 @@ void stateBusy(DVDCommandBlock* block)
     switch (block->command) {
     case 5:
         __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
-        block->current_transfer_size = sizeof(DVDDiskID);
-        DVDLowReadDiskID(block->buffer, cbForStateBusy);
+        block->currTransferSize = sizeof(DVDDiskID);
+        DVDLowReadDiskID(block->addr, cbForStateBusy);
         break;
     case 1:
     case 4:
@@ -1136,9 +1159,9 @@ void stateBusy(DVDCommandBlock* block)
             stateReady();
         } else {
             __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
-            block->current_transfer_size = DVDMIN(block->length - block->transferred_size, 0x80000);
-            DVDLowRead((u8*)block->buffer + block->transferred_size, block->current_transfer_size,
-                        block->offset + block->transferred_size, cbForStateBusy);
+            block->currTransferSize = DVDMIN(block->length - block->transferredSize, 0x80000);
+            DVDLowRead((u8*)block->addr + block->transferredSize, block->currTransferSize,
+                        block->offset + block->transferredSize, cbForStateBusy);
         }
         break;
 
@@ -1158,10 +1181,10 @@ void stateBusy(DVDCommandBlock* block)
     case 6:
         __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
         if (AutoFinishing) {
-            executing->current_transfer_size = 0;
+            executing->currTransferSize = 0;
             DVDLowRequestAudioStatus(0, cbForStateBusy);
         } else {
-            executing->current_transfer_size = 1;
+            executing->currTransferSize = 1;
             DVDLowAudioStream(0, block->length, block->offset, cbForStateBusy);
         }
         break;
@@ -1204,8 +1227,8 @@ void stateBusy(DVDCommandBlock* block)
 
     case 14:
         __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
-        block->current_transfer_size = sizeof(DVDDriveInfo);
-        DVDLowInquiry(block->buffer, cbForStateBusy);
+        block->currTransferSize = sizeof(DVDDriveInfo);
+        DVDLowInquiry(block->addr, cbForStateBusy);
         break;
 
     default:
@@ -1278,11 +1301,11 @@ extern s32 ImmCommand[3];
  *     read-family commands (1/4/5/14, or the `DmaCommand` extension -
  *     real identity confirmed, see that global's own comment) from the
  *     DMA-length-remaining register
- *     (__DIRegs[DI_DMA_LENGTH]) before checking cancel/completion;
+ *     (__DIRegs[(6)]) before checking cancel/completion;
  *     read-family commands re-issue via stateBusy() if not yet fully
  *     transferred; the 4 REQUEST_* commands (9-12, or 2 more
  *     `ImmCommand`-table extensions) finish immediately with a result
- *     read from __DIRegs[DI_MM_BUF] (x4 for START/PLAY addr); command 6
+ *     read from __DIRegs[(8)] (x4 for START/PLAY addr); command 6
  *     (audio-stream init) either finishes as ignored/ended or kicks off
  *     the real stream via DVDLowAudioStream; on error (no TC bit),
  *     command 14 is a hard fatal reset, commands 1/4/5/14 with a
@@ -1349,7 +1372,7 @@ void cbForStateBusy(u32 p1) {
     }
 
     if (CurrCommand == 1 || CurrCommand == 4 || CurrCommand == 5 || CurrCommand == 14 || CurrCommand == DmaCommand) {
-        executing->transferred_size += executing->current_transfer_size - __DIRegs[DI_DMA_LENGTH];
+        executing->transferredSize += executing->currTransferSize - __DIRegs[(6)];
     }
 
     if (p1 & 8) {
@@ -1387,7 +1410,7 @@ void cbForStateBusy(u32 p1) {
         }
 
         if (CurrCommand == 1 || CurrCommand == 4 || CurrCommand == 5 || CurrCommand == 14 || CurrCommand == DmaCommand) {
-            if (executing->transferred_size != executing->length) {
+            if (executing->transferredSize != executing->length) {
                 stateBusy(executing);
                 return;
             }
@@ -1395,7 +1418,7 @@ void cbForStateBusy(u32 p1) {
             executing = &TheDummyCommandBlock(bb2);
             finished->state = DVD_STATE_END;
             if (finished->callback) {
-                finished->callback((s32) finished->transferred_size, finished);
+                finished->callback((s32) finished->transferredSize, finished);
             }
             stateReady();
             return;
@@ -1405,9 +1428,9 @@ void cbForStateBusy(u32 p1) {
             s32 result;
 
             if (CurrCommand == 10 || CurrCommand == 11) {
-                result = __DIRegs[DI_MM_BUF] * 4;
+                result = __DIRegs[(8)] * 4;
             } else {
-                result = __DIRegs[DI_MM_BUF];
+                result = __DIRegs[(8)];
             }
 
             finished = executing;
@@ -1421,8 +1444,8 @@ void cbForStateBusy(u32 p1) {
         }
 
         if (CurrCommand == 6) {
-            if (executing->current_transfer_size == 0) {
-                if (__DIRegs[DI_MM_BUF] & 1) {
+            if (executing->currTransferSize == 0) {
+                if (__DIRegs[(8)] & 1) {
                     finished = executing;
                     executing = &TheDummyCommandBlock(bb2);
                     finished->state = DVD_STATE_IGNORED;
@@ -1433,7 +1456,7 @@ void cbForStateBusy(u32 p1) {
                     return;
                 }
                 AutoFinishing = FALSE;
-                executing->current_transfer_size = 1;
+                executing->currTransferSize = 1;
                 DVDLowAudioStream(0, executing->length, executing->offset, cbForStateBusy);
                 return;
             }
@@ -1464,7 +1487,7 @@ void cbForStateBusy(u32 p1) {
         return;
     }
 
-    if ((CurrCommand == 1 || CurrCommand == 4 || CurrCommand == 5 || CurrCommand == 14) && executing->transferred_size == executing->length) {
+    if ((CurrCommand == 1 || CurrCommand == 4 || CurrCommand == 5 || CurrCommand == 14) && executing->transferredSize == executing->length) {
         if (Canceling) {
             ResumeFromHere = 0;
             Canceling = FALSE;
@@ -1485,11 +1508,703 @@ void cbForStateBusy(u32 p1) {
         executing = &TheDummyCommandBlock(bb2);
         finished->state = DVD_STATE_END;
         if (finished->callback) {
-            finished->callback((s32) finished->transferred_size, finished);
+            finished->callback((s32) finished->transferredSize, finished);
         }
         stateReady();
         return;
     }
 
     DVDLowRequestError(cbForStateGettingError);
+}
+
+/* Fused 2026-09-12 from 4 address-contiguous split files (this file's own
+ * former content, dvd_6.c, dvd_1.c, dvd_7.c) spanning
+ * 0x800DA414-0x800DAE88 - all real verbatim pikmin2/ac-decomp/tww dvd.c
+ * ports. Each piece's own "not address-contiguous with the other" comment
+ * was stale (splits.txt shows all 4 directly contiguous) - only dvd_2.c
+ * has a genuine cyclic-link-order reason to stay separate (see
+ * kero_dvd_recovery memory), and it isn't part of this contiguous run.
+ * The 3 separate `static BOOL issueCommand(...)` copies dvd_5.c/dvd_6.c/
+ * dvd_1.c each carried (a project-caused duplication so each split file's
+ * own callers still got it inlined) are now ONE real shared static,
+ * matching retail's actual single-TU structure - re-verified
+ * raw_bytes_match-identical at every call site after consolidating. */
+
+extern DVDCommandBlock *executing;
+extern BOOL FatalErrorFlag;
+
+/* issueCommand (pikmin2/ac-decomp, Address: N/A) has no real address of
+ * its own - retail's -O4/-inline auto fully inlines it at every call site
+ * in this real TU (confirmed via disasm: each caller repeats the full
+ * autoInvalidation-check + push + stateReady body verbatim, not a real
+ * `bl`). */
+static BOOL issueCommand(s32 prio, DVDCommandBlock *block) {
+    BOOL level;
+    BOOL result;
+
+    if (autoInvalidation && (block->command == 1 || block->command == 4 || block->command == 5 || block->command == 14)) {
+        DCInvalidateRange(block->addr, block->length);
+    }
+
+    level = OSDisableInterrupts();
+
+    block->state = 2;
+    result = __DVDPushWaitingQueue(prio, block);
+
+    if ((executing == NULL) && (PauseFlag == FALSE)) {
+        stateReady();
+    }
+
+    OSRestoreInterrupts(level);
+
+    return result;
+}
+
+/**
+ * @note Address: 0x800DA414
+ * @note Size: 0xDC
+ * @note Match: 100% (fuzzy)
+ *
+ * First-time decompile of a previously fully-unclaimed gap
+ * (0x800DA414-0x800DA4F0), byte-contiguous immediately before this
+ * file's own existing range - already flagged via an
+ * include/dolphin/dvd/dvdlow.h extern placeholder
+ * (`fn_800DA414(DVDCommandBlock*, void*, s32, s32, DVDCBCallback, s32)`)
+ * and confirmed here as pikmin2's real DVDReadAbsAsyncPrio (exact
+ * 0xDC-byte size match, same shape/issueCommand call as this file's own
+ * DVDReadAbsAsyncForBS/DVDReadDiskID siblings).
+ */
+BOOL DVDReadAbsAsyncPrio(DVDCommandBlock *block, void *addr, s32 length, s32 offset, DVDCBCallback callback, s32 prio) {
+    BOOL idle;
+
+    block->command = 1;
+    block->addr = addr;
+    block->length = length;
+    block->offset = offset;
+    block->transferredSize = 0;
+    block->callback = callback;
+
+    idle = issueCommand(prio, block);
+    return idle;
+}
+
+/**
+ * @note Address: 0x800DA4F0 (fn_800DA4F0 - bonus find, renamed via exact
+ * size match against pikmin2's DVDReadAbsAsyncForBS)
+ * @note Size: 0xD0
+ * @note Match: 100% (fuzzy)
+ */
+BOOL DVDReadAbsAsyncForBS(DVDCommandBlock *block, void *addr, s32 length, s32 offset, DVDCBCallback callback) {
+    BOOL idle;
+
+    block->command = 4;
+    block->addr = addr;
+    block->length = length;
+    block->offset = offset;
+    block->transferredSize = 0;
+    block->callback = callback;
+
+    idle = issueCommand(2, block);
+    return idle;
+}
+
+/**
+ * @note Address: 0x800DA5C0
+ * @note Size: 0xD4
+ * @note Match: 100% (fuzzy)
+ */
+BOOL DVDReadDiskID(DVDCommandBlock *block, DVDDiskID *diskID, DVDCBCallback callback) {
+    BOOL idle;
+
+    block->command = 5;
+    block->addr = diskID;
+    block->length = sizeof(DVDDiskID);
+    block->offset = 0;
+    block->transferredSize = 0;
+    block->callback = callback;
+
+    idle = issueCommand(2, block);
+    return idle;
+}
+
+/**
+ * @note Address: 0x800DA694
+ * @note Size: 0xC4
+ * @note Match: 100% (fuzzy)
+ *
+ * Real names/bodies confirmed via exact-size match against ac-decomp/
+ * tww's real dvd.c (DVDPrepareStreamAbsAsync 0xC4, DVDCancelStreamAsync
+ * 0xBC - was already real-named/scope:global in symbols.txt, just
+ * unclaimed - DVDStopStreamAtEndAsync 0xBC) and identical command
+ * constants (6/7/8) stored at the same DVDCommandBlock offsets already
+ * established elsewhere in this cluster.
+ */
+BOOL DVDPrepareStreamAbsAsync(DVDCommandBlock *block, u32 length, u32 offset, DVDCBCallback callback) {
+    BOOL idle;
+
+    block->command = 6;
+    block->length = length;
+    block->offset = offset;
+    block->callback = callback;
+
+    idle = issueCommand(1, block);
+    return idle;
+}
+
+/**
+ * @note Address: 0x800DA758
+ * @note Size: 0xBC
+ * @note Match: 100% (fuzzy)
+ */
+BOOL DVDCancelStreamAsync(DVDCommandBlock *block, DVDCBCallback callback) {
+    BOOL idle;
+
+    block->command = 7;
+    block->callback = callback;
+
+    idle = issueCommand(1, block);
+    return idle;
+}
+
+/**
+ * @note Address: 0x800DA814
+ * @note Size: 0xBC
+ * @note Match: 100% (fuzzy)
+ *
+ * DVDStopStreamAtEndAsync is NOT static (unlike pikmin2's own copy) -
+ * confirmed by the linker itself: a real caller (game/fn_800CDD30.c)
+ * needs external linkage to it, matching ac-decomp/tww's own non-static
+ * declaration instead. symbols.txt updated to scope:global accordingly.
+ */
+BOOL DVDStopStreamAtEndAsync(DVDCommandBlock *block, DVDCBCallback callback) {
+    BOOL idle;
+
+    block->command = 8;
+    block->callback = callback;
+
+    idle = issueCommand(1, block);
+    return idle;
+}
+
+
+/* left extern (not claimed via splits.txt) - not contiguous with each other
+ * (0x8029C338/0x8029C348, other not-yet-confirmed globals sit between them),
+ * same safe fallback as CommandList/NextCommandNumber in dvdlow_1.c. */
+extern u32 ResetRequired;
+
+void DVDReset(void) {
+    DVDLowReset();
+    __DIRegs[DI_STATUS] = 42;
+    __DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
+    ResetRequired = FALSE;
+    ResumeFromHere = 0;
+}
+
+long DVDGetCommandBlockStatus(const DVDCommandBlock* block)
+{
+    BOOL enabled = OSDisableInterrupts();
+    long result;
+
+    if (block->state == DVD_STATE_COVER_CLOSED) {
+        result = DVD_STATE_BUSY;
+    } else {
+        result = block->state;
+    }
+
+    OSRestoreInterrupts(enabled);
+    return result;
+}
+
+extern DVDCommandBlock DummyCommandBlock;
+
+s32 DVDGetDriveStatus(void) {
+    BOOL enabled = OSDisableInterrupts();
+    s32 result;
+
+    if (FatalErrorFlag != FALSE) {
+        result = DVD_STATE_FATAL_ERROR;
+    } else if (PausingFlag != FALSE) {
+        result = DVD_STATE_PAUSING;
+    } else if (executing == NULL) {
+        result = DVD_STATE_END;
+    } else if (executing == &DummyCommandBlock) {
+        result = DVD_STATE_END;
+    } else {
+        result = DVDGetCommandBlockStatus(executing);
+    }
+
+    OSRestoreInterrupts(enabled);
+    return result;
+}
+
+BOOL DVDInquiryAsync(DVDCommandBlock *block, DVDDriveInfo *info, DVDCBCallback callback) {
+    BOOL idle;
+
+    block->command = 14;
+    block->addr = (void *)info;
+    block->length = sizeof(DVDDriveInfo);
+    block->transferredSize = 0;
+    block->callback = callback;
+
+    idle = issueCommand(2, block);
+    return idle;
+}
+
+BOOL DVDSetAutoInvalidation(BOOL newValue) {
+    s32 old = autoInvalidation;
+
+    autoInvalidation = newValue;
+
+    return old;
+}
+
+/**
+ * @note Address: 0x800DAAEC
+ * @note Size: 0x50
+ * @note Match: 87.00% (fuzzy)
+ *
+ * Confirmed real name/behavior via m2c against pikmin2's real dvd.c
+ * DVDResume (exact 0x50-byte size match) - already flagged by real name in
+ * this project's own dolphin/dvd/dvdlow.h comment (formerly declared there
+ * as fn_800DAAEC) and referenced from dolphin/os/OSReboot.c's own comment,
+ * just not independently landed until now. Clears PauseFlag and, if a pause was pending
+ * (PausingFlag), resumes the state machine via stateReady().
+ *
+ * NonMatching (4/20 raw_bytes_match words differ - see this file's own
+ * Object() comment in configure.py): real logic 100% confirmed, genuine
+ * -O4 instruction-scheduling tie in which order the PauseFlag store vs
+ * the PausingFlag load happen, not source-fixable so far.
+ */
+void DVDResume(void) {
+    BOOL enabled;
+
+    enabled = OSDisableInterrupts();
+    PauseFlag = FALSE;
+    if (PausingFlag != FALSE) {
+        PausingFlag = FALSE;
+        stateReady();
+    }
+    OSRestoreInterrupts(enabled);
+}
+
+extern OSThreadQueue __DVDThreadQueue;
+
+/**
+ * @note Address: 0x800DAB3C
+ * @note Size: 0x27C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Real names/bodies confirmed via exact-size match against pikmin2/
+ * ac-decomp/tww's real dvd.c (DVDCancelAsync 0x27C - was already
+ * real-named/scope:global in symbols.txt, just unclaimed; DVDCancel
+ * 0xAC, cbForCancelSync 0x24 - formerly the MaybeWaitForDvdCommand/
+ * fn_800DAE64 placeholders, size and control-flow both an exact match,
+ * including the `state <= 0 || state==DVD_STATE_CANCELED` /
+ * `state==DVD_STATE_COVER_CLOSED && command in {4,5,13,15}` wait-loop
+ * exit conditions read directly off disasm). __DVDDequeueWaitingQueue
+ * (dolphin/dvd/dvdqueue.c) takes a real `DVDQueue*`, matching the same
+ * `block` cast convention __DVDPushWaitingQueue's own real
+ * callers already use elsewhere in this cluster.
+ */
+BOOL DVDCancelAsync(DVDCommandBlock *block, DVDCBCallback callback) {
+    BOOL enabled;
+    DVDLowCallback old;
+    DVDCommandBlock *finished;
+
+    enabled = OSDisableInterrupts();
+
+    switch (block->state) {
+    case -1:
+    case 0:
+    case 10:
+        if (callback) {
+            (*callback)(0, block);
+        }
+        break;
+
+    case 1:
+        if (Canceling) {
+            OSRestoreInterrupts(enabled);
+            return FALSE;
+        }
+
+        Canceling = TRUE;
+        CancelCallback = callback;
+        if (block->command == 4 || block->command == 1) {
+            DVDLowBreak();
+        }
+        break;
+
+    case 2:
+        __DVDDequeueWaitingQueue(block);
+        block->state = 10;
+        if (block->callback) {
+            (block->callback)(-3, block);
+        }
+        if (callback) {
+            (*callback)(0, block);
+        }
+        break;
+
+    case 3:
+        switch (block->command) {
+        case 5:
+        case 4:
+        case 13:
+        case 15:
+            if (callback) {
+                (*callback)(0, block);
+            }
+            break;
+
+        default:
+            if (Canceling) {
+                OSRestoreInterrupts(enabled);
+                return FALSE;
+            }
+            Canceling = TRUE;
+            CancelCallback = callback;
+            break;
+        }
+        break;
+
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 11:
+        old = DVDLowClearCallback();
+        if (old != cbForStateMotorStopped) {
+            OSRestoreInterrupts(enabled);
+            return FALSE;
+        }
+
+        if (block->state == 4) {
+            ResumeFromHere = 3;
+        }
+        if (block->state == 5) {
+            ResumeFromHere = 4;
+        }
+        if (block->state == 6) {
+            ResumeFromHere = 1;
+        }
+        if (block->state == 11) {
+            ResumeFromHere = 2;
+        }
+        if (block->state == 7) {
+            ResumeFromHere = 7;
+        }
+
+        executing = &DummyCommandBlock;
+        block->state = 10;
+        if (block->callback) {
+            (block->callback)(-3, block);
+        }
+        if (callback) {
+            (callback)(0, block);
+        }
+        stateReady();
+        break;
+    }
+
+    OSRestoreInterrupts(enabled);
+    return TRUE;
+}
+
+static void cbForCancelSync(s32 result, DVDCommandBlock *block);
+
+/**
+ * @note Address: 0x800DADB8
+ * @note Size: 0xAC
+ * @note Match: 100% (fuzzy)
+ */
+s32 DVDCancel(volatile DVDCommandBlock *block) {
+    BOOL result;
+    s32 state;
+    u32 command;
+    BOOL enabled;
+
+    result = DVDCancelAsync((DVDCommandBlock *) block, cbForCancelSync);
+    if (result == FALSE) {
+        return -1;
+    }
+
+    enabled = OSDisableInterrupts();
+
+    for (;;) {
+        state = ((volatile DVDCommandBlock *)block)->state;
+
+        if (state == DVD_STATE_END || state == DVD_STATE_FATAL_ERROR || state == DVD_STATE_CANCELED) {
+            break;
+        }
+
+        if (state == DVD_STATE_COVER_CLOSED) {
+            command = ((volatile DVDCommandBlock *)block)->command;
+
+            if (command == 4 || command == 5 || command == 13 || command == 15) {
+                break;
+            }
+        }
+
+        OSSleepThread(&__DVDThreadQueue);
+    }
+
+    OSRestoreInterrupts(enabled);
+    return 0;
+}
+
+/**
+ * @note Address: 0x800DAE64
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ */
+static void cbForCancelSync(s32 result, DVDCommandBlock *block) {
+    OSWakeupThread(&__DVDThreadQueue);
+}
+
+extern volatile BOOL PauseFlag;
+extern volatile BOOL PausingFlag;
+extern OSAlarm ResetAlarm; /* see dolphin/dvd/DvdRuntimeState.c's own real storage definition */
+
+/* Fused 2026-09-12 from 3 address-contiguous split files (this file's own
+ * former content, dvd_10.c, DVDTestAlarm.c) spanning 0x800DAE88-0x800DB0DC
+ * - all real verbatim pikmin2 dvd.c ports, each landed as an __OSReboot
+ * dependency. Each piece's own "own file, not contiguous with any claimed
+ * sibling" comment was true only relative to dvd_5.c/dvd_1.c specifically,
+ * not to each other - they were always directly address-contiguous. */
+
+/**
+ * @note Address: 0x800DAE88
+ * @note Size: 0x8
+ * @note Match: 100% (fuzzy)
+ *
+ * Matches pikmin2's real DVDGetCurrentDiskID (`return
+ * (DVDDiskID*)OSPhysicalToCached(0);`); the constant 0x80000000 folded
+ * in below is that macro's compile-time result.
+ */
+DVDDiskID* DVDGetCurrentDiskID(void) {
+    return (DVDDiskID*)OSPhysicalToCached(0);
+}
+
+/**
+ * @note Address: 0x800DAE90
+ * @note Size: 0xF8
+ * @note Match: 85.35% (fuzzy)
+ *
+ * Real verbatim port of pikmin2's own DVDCheckDisk (exact 0xF8-byte
+ * size match, same jump-table dispatch on state+1 and the same
+ * __DIRegs[1] cover-register bit tests). Re-examined during this fusion
+ * via raw_bytes_match (not just the old "TRUE 100%" claim) - actually
+ * NonMatching: our compile is 244 bytes vs retail's 248, diverging from
+ * the very first instruction, with a real relocation-position swap on
+ * `ResumeFromHere`. Real logic/control-flow/switch-case values all
+ * confirmed correct against pikmin2 - a genuine pre-existing gap this
+ * cluster's old comment overclaimed, not introduced or worsened by this
+ * fusion (carried over byte-identical to the pre-fusion baseline). Not
+ * chased further this pass.
+ */
+BOOL DVDCheckDisk(void) {
+    BOOL enabled;
+    s32 result;
+    s32 state;
+    u32 coverReg;
+
+    enabled = OSDisableInterrupts();
+
+    if (FatalErrorFlag) {
+        state = -1;
+    } else if (PausingFlag) {
+        state = 8;
+    } else if (executing == NULL) {
+        state = 0;
+    } else if (executing == &DummyCommandBlock) {
+        state = 0;
+    } else {
+        state = executing->state;
+    }
+
+    switch (state) {
+    case 1:
+    case 9:
+    case 10:
+    case 2:
+        result = TRUE;
+        break;
+
+    case -1:
+    case 11:
+    case 7:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+        result = FALSE;
+        break;
+
+    case 0:
+    case 8:
+        coverReg = __DIRegs[1];
+        if (((coverReg >> 2) & 1) || (coverReg & 1)) {
+            result = FALSE;
+        } else if (ResumeFromHere != 0) {
+            result = FALSE;
+        } else {
+            result = TRUE;
+        }
+    }
+
+    OSRestoreInterrupts(enabled);
+
+    return result;
+}
+
+/**
+ * @note Address: N/A (pikmin2)
+ * @note Size: 0x24
+ *
+ * Real Dolphin SDK static helper, inlined below into
+ * DVDCancelAllAsync's own single call site (no standalone address in
+ * pikmin2 either).
+ */
+static void DVDPause(void) {
+    BOOL level;
+
+    level = OSDisableInterrupts();
+    PauseFlag = TRUE;
+    if (executing == NULL) {
+        PausingFlag = TRUE;
+    }
+    OSRestoreInterrupts(level);
+}
+
+/**
+ * @note Address: N/A (pikmin2)
+ * @note Size: 0x2C
+ *
+ * Real Dolphin SDK function (dolphin/dvd/dvd.c). Has its own separate,
+ * real, non-static address elsewhere (already landed verbatim as
+ * DVDResume in dolphin/dvd/dvd_1.c) - but -inline auto ALSO inlines it
+ * here at this one call site inside DVDCancelAllAsync (confirmed via
+ * disasm cross-check: no `bl DVDResume` appears in
+ * __DVDPrepareResetAsync's compiled body, just the same
+ * OSDisableInterrupts/PauseFlag/PausingFlag/stateReady/
+ * OSRestoreInterrupts sequence as the real DVDResume source). Named
+ * distinctly here (not `DVDResume`) to avoid a multiply-defined-symbol
+ * link error against the already-landed real global of the same name.
+ */
+static void DVDResumeHelper(void) {
+    BOOL level;
+
+    level = OSDisableInterrupts();
+    PauseFlag = FALSE;
+    if (PausingFlag) {
+        PausingFlag = FALSE;
+        stateReady();
+    }
+    OSRestoreInterrupts(level);
+}
+
+/**
+ * @note Address: N/A (pikmin2)
+ * @note Size: 0x74
+ *
+ * Real Dolphin SDK static helper, inlined below into
+ * __DVDPrepareResetAsync's own single call site (no standalone address
+ * in pikmin2 either).
+ */
+static BOOL DVDCancelAllAsync(DVDCBCallback callback) {
+    BOOL enabled;
+    DVDCommandBlock* p;
+    BOOL retVal;
+
+    enabled = OSDisableInterrupts();
+    DVDPause();
+
+    while ((p = (DVDCommandBlock*)__DVDPopWaitingQueue()) != NULL) {
+        DVDCancelAsync(p, NULL);
+    }
+
+    if (executing) {
+        retVal = DVDCancelAsync(executing, callback);
+    } else {
+        retVal = TRUE;
+        if (callback) {
+            (*callback)(0, NULL);
+        }
+    }
+
+    DVDResumeHelper();
+    OSRestoreInterrupts(enabled);
+    return retVal;
+}
+
+/**
+ * @note Address: 0x800DAF88
+ * @note Size: 0x11C
+ * @note Match: 87.03% (fuzzy)
+ *
+ * Real verbatim port of pikmin2's own __DVDPrepareResetAsync (exact
+ * 0x11C-byte size match). RE-EXAMINED (the file's earlier "just a
+ * PauseFlag relocation swap" framing undersold this - 12 real word
+ * diffs, not 1): (1) prologue order - retail computes `mflr r0` and
+ * spills it to `0x4(r1)` BEFORE `stwu r1,-0x20(r1)` moves the stack;
+ * this compile does the `stwu` first, `mflr`/spill after (mirrored in
+ * the epilogue's restore order too); (2) the inlined
+ * `DVDCancelAllAsync`'s `(*callback)(0, NULL)` indirect call compiles
+ * via `mtlr r12`/`blrl` in retail vs this compile's `mtctr r12`/`bctrl`
+ * - a different indirect-call-instruction selection for the exact same
+ * C-level function-pointer call; (3) the inlined `DVDResumeHelper`
+ * schedules its `PauseFlag = FALSE` store before vs after saving
+ * `OSDisableInterrupts()`'s return value into its saved register. All
+ * 3 are MWCC -O4 scheduling/instruction-selection choices across 2
+ * inlined `static` helpers, not a logic difference (every branch
+ * target and callee already confirmed correct) - not chased further
+ * this pass; the prologue-order and blrl-vs-bctrl differences in
+ * particular look like genuine compiler heuristics tied to this
+ * specific inlining shape, worth a fresh look if this cluster is
+ * revisited.
+ */
+void __DVDPrepareResetAsync(DVDCBCallback callback) {
+    BOOL enabled;
+
+    enabled = OSDisableInterrupts();
+
+    __DVDClearWaitingQueue();
+
+    if (Canceling) {
+        CancelCallback = callback;
+    } else {
+        if (executing) {
+            executing->callback = NULL;
+        }
+
+        DVDCancelAllAsync(callback);
+    }
+
+    OSRestoreInterrupts(enabled);
+}
+
+/**
+ * @note Address: 0x800DB0A4
+ * @note Size: 0x38
+ * @note Match: 71.29% (fuzzy)
+ *
+ * Real verbatim port of pikmin2's own dvd.c __DVDTestAlarm (same exact
+ * 0x38 size).
+ *
+ * NonMatching, same compiled size (0x38). Real logic 100% confirmed
+ * correct. Retail's own prologue DEFERS its stack-frame allocation:
+ * `mflr r0` comes first with no frame at all, the ResetAlarm comparison
+ * runs frame-less, and `stwu r1,-8(r1)` only appears right before the
+ * `bl __DVDLowTestAlarm` branch (i.e. only the path that actually needs
+ * a saved LR pays for a frame) - this compile always allocates the full
+ * frame up front. Tried both a ternary and an explicit if/return shape,
+ * zero difference either way - a genuine -O4 conditional-frame-
+ * allocation tie-break, not chased further by hand.
+ */
+BOOL __DVDTestAlarm(const OSAlarm *alarm) {
+    if (alarm == &ResetAlarm) {
+        return TRUE;
+    }
+    return __DVDLowTestAlarm(alarm);
 }

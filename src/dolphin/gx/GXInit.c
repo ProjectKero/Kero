@@ -7,7 +7,11 @@
 
 #include "__gx.h"
 
-#if SDK_REVISION < 2
+#if SDK_REVISION < 0
+#define BUILD_DATE  "Nov 26 2003"
+#define DBUILD_TIME "05:19:07"
+#define RBUILD_TIME "05:19:07"
+#elif SDK_REVISION < 2
 #define BUILD_DATE  "Apr  5 2004"
 #define DBUILD_TIME "03:55:13"
 #define RBUILD_TIME "04:14:28"
@@ -245,28 +249,28 @@ void __GXInitRevisionBits(void) {
 }
 
 GXFifoObj* GXInit(void* base, u32 size) {
+    static u32 resetFuncRegistered = 0;
     u32 i;
-    u32 reg;
-    u32 freqBase;
+    u32 pad;  /* for stack matching */
+    u32 pad2; /* for stack matching */
 
     OSRegisterVersion(__GXVersion);
-
-    __GXData->inDispList = FALSE;
-    __GXData->dlSaveContext = TRUE;
+    __GXData->inDispList = 0;
+    __GXData->dlSaveContext = 1;
     __GXData->abtWaitPECopy = 1;
-#if DEBUG
-    __GXinBegin = FALSE;
-#endif
-    __GXData->tcsManEnab = FALSE;
-    __GXData->tevTcEnab = FALSE;
-    
-    GXSetMisc(GX_MT_XF_FLUSH, 0);
 
-    __piReg = OSPhysicalToUncached(0xC003000);
-    __cpReg = OSPhysicalToUncached(0xC000000);
-    __peReg = OSPhysicalToUncached(0xC001000);
-    __memReg = OSPhysicalToUncached(0xC004000);
+    __GXData->tcsManEnab = 0;
+    __GXData->tevTcEnab = 0;
+
+    GXSetMisc(1, 0);
+
+    __piReg = (void*) OSPhysicalToUncached((0x0C003000));
+    __cpReg = (void*) OSPhysicalToUncached((0x0C000000));
+    __peReg = (void*) OSPhysicalToUncached((0x0C001000));
+    __memReg = (void*) OSPhysicalToUncached((0x0C004000));
+
     __GXFifoInit();
+
     GXInitFifoBase(&FifoObj, base, size);
     GXSetCPUFifo(&FifoObj);
     GXSetGPFifo(&FifoObj);
@@ -281,112 +285,133 @@ GXFifoObj* GXInit(void* base, u32 size) {
 
     __GXData->genMode = 0;
     SET_REG_FIELD(0, __GXData->genMode, 8, 24, 0);
-    __GXData->bpMask = 255;
-    SET_REG_FIELD(0, __GXData->bpMask, 8, 24, 0x0F);
-    __GXData->lpSize = 0;
-    SET_REG_FIELD(0, __GXData->lpSize, 8, 24, 0x22);
 
-    for (i = 0; i < 16; ++i) {
+    __GXData->bpMask = 255;
+    SET_REG_FIELD(0, __GXData->bpMask, 8, 24, 0xF);
+
+    __GXData->lpSize = 0;
+    SET_REG_FIELD(0, __GXData->lpSize, 8, 24, 34);
+
+    for (i = 0; i < 16; i++) { /* GX_MAXTEVSTAGE */
         __GXData->tevc[i] = 0;
         __GXData->teva[i] = 0;
         __GXData->tref[i / 2] = 0;
-        __GXData->texmapId[i] = GX_TEXMAP_NULL;
-        SET_REG_FIELD(1130, __GXData->tevc[i], 8, 24, 0xC0 + i * 2);
-        SET_REG_FIELD(1131, __GXData->teva[i], 8, 24, 0xC1 + i * 2);
-        SET_REG_FIELD(1133, __GXData->tevKsel[i / 2], 8, 24, 0xF6 + i / 2);
-        SET_REG_FIELD(1135, __GXData->tref[i / 2], 8, 24, 0x28 + i / 2);
+        __GXData->texmapId[i] = 0xFF; /* GX_TEXMAP_NULL */
+
+        SET_REG_FIELD(0, __GXData->tevc[i], 8, 24, 0xC0 + i * 2);
+        SET_REG_FIELD(0, __GXData->teva[i], 8, 24, 0xC1 + i * 2);
+        SET_REG_FIELD(0, __GXData->tevKsel[i / 2], 8, 24, 0xF6 + i / 2);
+        SET_REG_FIELD(0, __GXData->tref[i / 2], 8, 24, 0x28 + i / 2);
     }
 
     __GXData->iref = 0;
     SET_REG_FIELD(0, __GXData->iref, 8, 24, 0x27);
 
-    for (i = 0; i < 8; ++i) {
+    for (i = 0; i < 8; i++) { /* GX_MAX_TEXCOORD */
         __GXData->suTs0[i] = 0;
         __GXData->suTs1[i] = 0;
-        SET_REG_FIELD(1144, __GXData->suTs0[i], 8, 24, 0x30 + i * 2);
-        SET_REG_FIELD(1145, __GXData->suTs1[i], 8, 24, 0x31 + i * 2);
+
+        SET_REG_FIELD(0, __GXData->suTs0[i], 8, 24, 0x30 + i * 2);
+        SET_REG_FIELD(0, __GXData->suTs1[i], 8, 24, 0x31 + i * 2);
     }
 
     SET_REG_FIELD(0, __GXData->suScis0, 8, 24, 0x20);
     SET_REG_FIELD(0, __GXData->suScis1, 8, 24, 0x21);
+
     SET_REG_FIELD(0, __GXData->cmode0, 8, 24, 0x41);
     SET_REG_FIELD(0, __GXData->cmode1, 8, 24, 0x42);
+
     SET_REG_FIELD(0, __GXData->zmode, 8, 24, 0x40);
     SET_REG_FIELD(0, __GXData->peCtrl, 8, 24, 0x43);
+
     SET_REG_FIELD(0, __GXData->cpTex, 2, 7, 0);
 
     __GXData->zScale = 1.6777216E7f;
     __GXData->zOffset = 0.0f;
+
     __GXData->dirtyState = 0;
-    __GXData->dirtyVAT = FALSE;
+    __GXData->dirtyVAT = 0;
 
-#if DEBUG
-    __gxVerif->verifyLevel = GX_WARN_NONE;
-    GXSetVerifyCallback((GXVerifyCallback)__GXDefaultVerifyCallback);
-    for (i = 0; i < 256; i++) {
-        SET_REG_FIELD(0, __gxVerif->rasRegs[i], 8, 24, 0xFF);
-    }
-    memset(__gxVerif->xfRegsDirty, 0, 0x50);
-    memset(__gxVerif->xfMtxDirty, 0, 0x100);
-    memset(__gxVerif->xfNrmDirty, 0, 0x60);
-    memset(__gxVerif->xfLightDirty, 0, 0x80);
-#endif
+    {
+        u32 val1;
+        u32 val2;
 
-    freqBase = __OSBusClock / 500;
-    __GXFlushTextureState();
-    reg = (freqBase >> 11) | 0x400 | 0x69000000;
-    GX_WRITE_RAS_REG(reg);
+        val2 = OS_BUS_CLOCK / 500;
 
-    __GXFlushTextureState();
-    reg = (freqBase / 0x1080) | 0x200 | 0x46000000;
-    GX_WRITE_RAS_REG(reg);
+        __GXFlushTextureState();
 
-    __GXInitRevisionBits();
+        val1 = (val2 / 2048) | 0x69000400;
 
-    for (i = 0; i < 8; i++) {
-        GXInitTexCacheRegion(&__GXData->TexRegions0[i], GX_FALSE, GXTexRegionAddrTable[i],
-                             GX_TEXCACHE_32K, GXTexRegionAddrTable[i + 8], GX_TEXCACHE_32K);
-        GXInitTexCacheRegion(&__GXData->TexRegions1[i], GX_FALSE, GXTexRegionAddrTable[i + 16],
-                             GX_TEXCACHE_32K, GXTexRegionAddrTable[i + 24], GX_TEXCACHE_32K);
-        GXInitTexCacheRegion(&__GXData->TexRegions2[i], GX_TRUE, GXTexRegionAddrTable[i + 32],
-                             GX_TEXCACHE_32K, GXTexRegionAddrTable[i + 40], GX_TEXCACHE_32K);
+        GX_WRITE_RAS_REG(val1);
+
+        __GXFlushTextureState();
+
+        val1 = (val2 / 4224) | 0x46000200;
+
+        GX_WRITE_RAS_REG(val1);
     }
 
-    for (i = 0; i < 16; i++) {
-        GXInitTlutRegion(&__GXData->TlutRegions[i], 0xC0000 + 0x2000 * i, GX_TLUT_256);
+    for (i = 0; i < 8; i++) { /* GX_MAX_VTXFMT */
+        SET_REG_FIELD(0, __GXData->vatA[i], 1, 30, 1);
+        SET_REG_FIELD(0, __GXData->vatB[i], 1, 31, 1);
+
+        GXWGFifo.s8  = 0x08;  	GXWGFifo.s8  = ((i | 0x80));                   	GXWGFifo.s32 = ((__GXData->vatB[i]));;
     }
 
-    for (i = 0; i < 4; i++) {
-        GXInitTlutRegion(&__GXData->TlutRegions[i + 16], 0xE0000 + 0x8000 * i, GX_TLUT_1K);
+    {
+        u32 reg1 = 0;
+        u32 reg2 = 0;
+
+        SET_REG_FIELD(0, reg1, 1, 0, 1);
+        SET_REG_FIELD(0, reg1, 1, 1, 1);
+        SET_REG_FIELD(0, reg1, 1, 2, 1);
+        SET_REG_FIELD(0, reg1, 1, 3, 1);
+        SET_REG_FIELD(0, reg1, 1, 4, 1);
+        SET_REG_FIELD(0, reg1, 1, 5, 1);
+
+        GXWGFifo.s8  = 0x10;  	GXWGFifo.s32 = (((0x1000)));;       	GXWGFifo.s32 = ((reg1));;
+
+        SET_REG_FIELD(0, reg2, 1, 0, 1);
+
+        GXWGFifo.s8  = 0x10;  	GXWGFifo.s32 = (((0x1012)));;       	GXWGFifo.s32 = ((reg2));;
     }
 
     {
         u32 reg = 0;
-#if DEBUG
-        s32 regAddr;
-#endif
-        GX_SET_CP_REG(3, reg);
+        SET_REG_FIELD(0, reg, 1, 0, 1);
+        SET_REG_FIELD(0, reg, 1, 1, 1);
+        SET_REG_FIELD(0, reg, 1, 2, 1);
+        SET_REG_FIELD(0, reg, 1, 3, 1);
+        SET_REG_FIELD(0, reg, 8, 24, 0x58);
 
-        SET_REG_FIELD(0, __GXData->perfSel, 4, 4, 0);
-        GX_WRITE_U8(0x8);
-        GX_WRITE_U8(0x20);
-        GX_WRITE_U32(__GXData->perfSel);
-#if DEBUG
-        regAddr = -12;
-#endif
-    
-        reg = 0;
-        GX_WRITE_XF_REG(6, reg);
-        
-        reg = 0x23000000;
-        GX_WRITE_RAS_REG(reg);
-
-        reg = 0x24000000;
-        GX_WRITE_RAS_REG(reg);
-
-        reg = 0x67000000;
         GX_WRITE_RAS_REG(reg);
     }
+
+    for (i = 0; i < 8; i++) { /* 8 */
+        GXInitTexCacheRegion(&__GXData->TexRegions0[i], 0, GXTexRegionAddrTable[i], 0, GXTexRegionAddrTable[i + 8], 0);
+        GXInitTexCacheRegion(&__GXData->TexRegions1[i], 0, GXTexRegionAddrTable[i + 16], 0, GXTexRegionAddrTable[i + 24], 0);
+        GXInitTexCacheRegion(&__GXData->TexRegions2[i], 1, GXTexRegionAddrTable[i + 32], 0, GXTexRegionAddrTable[i + 40], 0);
+    }
+
+    for (i = 0; i < 16; i++) { /* 16 */
+        GXInitTlutRegion(&__GXData->TlutRegions[i], 0xC0000 + 0x2000 * i, 0x10);
+    }
+
+    for (i = 0; i < 4; i++) { /* 4 */
+        GXInitTlutRegion(&__GXData->TlutRegions[i + 16], 0xE0000 + 0x8000 * i, 0x40);
+    }
+
+    GX_SET_CP_REG(3, 0);
+
+    SET_REG_FIELD(0, __GXData->perfSel, 4, 4, 0);
+
+    GXWGFifo.s8  = 0x08;  	GXWGFifo.s8  = ((0x20));                   	GXWGFifo.s32 = ((__GXData->perfSel));;
+
+    GXWGFifo.s8  = 0x10;  	GXWGFifo.s32 = (((0x1006)));;       	GXWGFifo.s32 = ((0));;
+
+    GX_WRITE_RAS_REG(0x23000000);
+    GX_WRITE_RAS_REG(0x24000000);
+    GX_WRITE_RAS_REG(0x67000000);
 
     __GXSetIndirectMask(0);
     __GXSetTmemConfig(2);

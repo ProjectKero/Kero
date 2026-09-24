@@ -8,7 +8,7 @@ void PollForResetOrDiscError(s32 dvdState);
 void MaybeShowDiscErrorMessage(s32 code);
 void MainLoop(void);
 
-int SetDVDCallback(int enable);
+int DVDSetAutoFatalMessaging(int enable);
 
 void MaybeStopControllerMotors(int enable);
 void MaybeFlushControllerFlags(void);

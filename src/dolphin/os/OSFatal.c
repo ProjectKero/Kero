@@ -218,39 +218,55 @@ void OSFatal(GXColor fg, GXColor bg, const char* msg) {
     OSSwitchFiber((u32)&Halt, (u32)OSGetArenaHi());
 }
 
-static void Halt() {
-    u32 count;
-    OSFontHeader* fontData;
-    void* xfb;
+void Halt(void) {
+    
+    OSFontHeader *fontData;
+    u8 *xfb;
     u32 len;
-    OSFatalParam* fp;
+    u32 count;
+    GXColor color;
 
     OSEnableInterrupts();
-    fp = &FatalParam;
-    len = strlen(fp->msg) + 1;
-    fp->msg = memmove(OSAllocFromArenaLo(len, DOLPHIN_ALIGNMENT), fp->msg, len);
 
-    fontData = OSAllocFromArenaLo(0xA1004, DOLPHIN_ALIGNMENT);
+    len = strlen(FatalParam.msg) + 1;
+    FatalParam.msg = memmove(OSAllocFromArenaLo(len, 0x20), FatalParam.msg, len);
+
+    EXISetExiCallback(0, NULL);
+    EXISetExiCallback(2, NULL);
+    while (!EXILock(0, 1, NULL)) {
+        EXISync(0);
+        EXIDeselect(0);
+        EXIUnlock(0);
+    }
+    EXIUnlock(0);
+    while ((__EXIRegs[3] & 1) == 1) {
+    }
+
+    fontData = OSAllocFromArenaLo(OSGetFontEncode() == OS_FONT_ENCODE_SJIS ? 593636 : 65824, 0x20);
     OSLoadFont(fontData, OSGetArenaLo());
-    
-    xfb = OSAllocFromArenaLo(0x96000, DOLPHIN_ALIGNMENT);
-    ScreenClear(xfb, 640, 480, RGB2YUV(fp->bg));
+
+    xfb = OSAllocFromArenaLo(0x96000, 0x20);
+    color = RGB2YUV(FatalParam.bg);
+    ScreenClear(xfb, 640, 480, color);
     VISetNextFrameBuffer(xfb);
     ConfigureVideo(640, 480);
     VIFlush();
 
     count = VIGetRetraceCount();
-    do {} while ((s32)(VIGetRetraceCount() - count) < 2);
+    while ((s32) (VIGetRetraceCount() - count) < 2) {
+    }
 
-    ScreenReport(xfb, 640, 480, RGB2YUV(fp->fg), 48, 100, fontData->leading, fp->msg);
+    color = RGB2YUV(FatalParam.fg);
+    ScreenReport(xfb, 640, 480, color, 0x30, 0x64, fontData->leading, FatalParam.msg);
     DCFlushRange(xfb, 0x96000);
     VISetBlack(FALSE);
     VIFlush();
 
     count = VIGetRetraceCount();
-    do {} while ((s32)(VIGetRetraceCount() - count) < 1);
+    while ((s32) (VIGetRetraceCount() - count) < 1) {
+    }
 
     OSDisableInterrupts();
-    OSReport("%s\n", fp->msg);
+    OSReport("%s\n", FatalParam.msg);
     PPCHalt();
 }

@@ -129,6 +129,7 @@ void GXSetFogColor(GXColor color) {
     __GXData->bpSentNot = 0;
 }
 
+#if SDK_REVISION >= 0
 void GXInitFogAdjTable(GXFogAdjTable *table, u16 width, const f32 projmtx[4][4]) {
     f32 xi;
     f32 iw;
@@ -158,6 +159,7 @@ void GXInitFogAdjTable(GXFogAdjTable *table, u16 width, const f32 projmtx[4][4])
         table->r[i] = (u32)(256.0f * rangeVal) & 0xFFF;
     }
 }
+#endif
 
 void GXSetFogRangeAdj(GXBool enable, u16 center, const GXFogAdjTable *table) {
     u32 i;

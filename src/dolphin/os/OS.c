@@ -6,6 +6,24 @@
 
 #include "__os.h"
 
+#if SDK_REVISION < 0
+extern void* __OSSavedRegionStart;
+extern void* __OSSavedRegionEnd;
+
+/* Disk header debug block (BI2) as the 2003 OSInit reads it. */
+typedef struct BI2Debug {
+    int debugMonSize;
+    int simMemSize;
+    u32 argOffset;
+    u32 debugFlag;
+    int trackLocation;
+    int trackSize;
+    u32 countryCode;
+    u8 unk1C[0x8];
+    u32 padSpec;
+} BI2Debug;
+#endif
+
 #define NOP 0x60000000
 
 // external functions
@@ -18,7 +36,11 @@ extern void __OSInitMemoryProtection(void);
 #define OS_EXCEPTIONTABLE_ADDR 0x3000
 #define OS_DBJUMPPOINT_ADDR 0x60
 
-#if SDK_REVISION < 1
+#if SDK_REVISION < 0
+#define BUILD_DATE  "Nov 26 2003"
+#define DBUILD_TIME "05:18:37"
+#define RBUILD_TIME "05:18:37"
+#elif SDK_REVISION < 1
 #define BUILD_DATE  "Apr  5 2004"
 #define DBUILD_TIME "03:55:13"
 #define RBUILD_TIME "04:13:58"
@@ -83,7 +105,9 @@ u32 __OSIsDebuggerPresent(void) {
 
 /* clang-format off */
 #ifdef __GEKKO__
-asm void __OSFPRInit(void) {
+asm void __OSFPRInit(void)
+{
+#ifdef __MWERKS__
     // clang-format off
     nofralloc
 
@@ -131,7 +155,7 @@ asm void __OSFPRInit(void) {
     ps_mr f31, f0
 
 skip_ps_init:
-    lfd f0, ZeroF(r13)
+    lfd f0, ZeroF(r0)
     fmr f1, f0
     fmr f2, f0
     fmr f3, f0
@@ -167,6 +191,7 @@ skip_ps_init:
     mtfsf 0xff, f0
     blr
     // clang-format on
+#endif
 }
 #endif
 
@@ -189,29 +214,37 @@ u32 OSGetConsoleType(void) {
 #undef NULL
 #define NULL 0
 
-static void ClearArena(void) {
-    if (!((OSGetResetCode() & 0x80000000) ? TRUE : FALSE)) {
-        memset(OSGetArenaLo(), 0, (u32)OSGetArenaHi() - (u32)OSGetArenaLo());
+void ClearArena(void)
+{
+    void* end;
+    void* start;
+
+    if (OSGetResetCode() != 0x80000000) {
+        __OSSavedRegionStart = 0;
+        __OSSavedRegionEnd = 0;
+        memset(OSGetArenaLo(), 0, (u32) OSGetArenaHi() - (u32) OSGetArenaLo());
         return;
     }
 
-    if (*(u32*)&__OSRebootParams.regionStart == 0) {
-        memset(OSGetArenaLo(), 0, (u32)OSGetArenaHi() - (u32)OSGetArenaLo());
+    start = ((*(void**) 0x812FDFF0));
+    end = ((*(void**) 0x812FDFEC));
+    __OSSavedRegionStart = start;
+    __OSSavedRegionEnd = end;
+    if (start == NULL) {
+        memset(OSGetArenaLo(), 0, (u32) OSGetArenaHi() - (u32) OSGetArenaLo());
         return;
     }
 
-    ASSERTLINE(683, __OSRebootParams.regionEnd != NULL);
-
-    if ((u32)OSGetArenaLo() < *(u32*)&__OSRebootParams.regionStart) {
-        if ((u32)OSGetArenaHi() <= *(u32*)&__OSRebootParams.regionStart) {
-            memset(OSGetArenaLo(), 0, (u32)OSGetArenaHi() - (u32)OSGetArenaLo());
+    if ((u32) OSGetArenaLo() < (u32) __OSSavedRegionStart) {
+        if ((u32) OSGetArenaHi() <= (u32) __OSSavedRegionStart) {
+            memset(OSGetArenaLo(), 0, (u32) OSGetArenaHi() - (u32) OSGetArenaLo());
             return;
         }
 
-        memset(OSGetArenaLo(), 0, *(u32*)&__OSRebootParams.regionStart - (u32)OSGetArenaLo());
+        memset(OSGetArenaLo(), 0, (u32) __OSSavedRegionStart - (u32) OSGetArenaLo());
 
-        if ((u32)OSGetArenaHi() > (u32)__OSRebootParams.regionEnd) {
-            memset(__OSRebootParams.regionEnd, 0, (u32)OSGetArenaHi() - (u32)__OSRebootParams.regionEnd);
+        if ((u32) OSGetArenaHi() > (u32) __OSSavedRegionEnd) {
+            memset(__OSSavedRegionEnd, 0, (u8*) OSGetArenaHi() - (u8*) __OSSavedRegionEnd);
         }
     }
 }
@@ -228,16 +261,17 @@ static void InquiryCallback(s32, DVDCommandBlock* block) {
 }
 
 void OSInit(void) {
-    u32 consoleType;
-    void* bi2StartAddr;
+    BI2Debug *DebugInfo;
+    void *debugArenaLo;
+    u32 inputConsoleType;
+    u32 tdev;
 
-    if (AreWeInitialized == FALSE) {
+    if ((BOOL)AreWeInitialized == FALSE) {
         AreWeInitialized = TRUE;
 
         __OSStartTime = __OSGetSystemTime();
         OSDisableInterrupts();
 
-        __OSGetExecParams(&__OSRebootParams);
         PPCMtmmcr0(0);
         PPCMtmmcr1(0);
         PPCMtpmc1(0);
@@ -247,36 +281,41 @@ void OSInit(void) {
         PPCDisableSpeculation();
         PPCSetFpNonIEEEMode();
 
-        BootInfo = (OSBootInfo*)OSPhysicalToCached(0);
         BI2DebugFlag = 0;
+        BootInfo = (void *)OS_BASE_CACHED;
+
         __DVDLongFileNameFlag = 0;
 
-        bi2StartAddr = (void*)(*(u32*)OSPhysicalToCached(0xF4));
-        if (bi2StartAddr) {
-            BI2DebugFlag = (void*)((char*)bi2StartAddr + 0xC);
-            __PADSpec = ((u32*)bi2StartAddr)[9];
-            *(u8*)OSPhysicalToCached(0x30E8) = *BI2DebugFlag;
-            *(u8*)OSPhysicalToCached(0x30E9) = __PADSpec;
-        } else if (BootInfo->arenaHi) {
-            BI2DebugFlagHolder = *(u8*)OSPhysicalToCached(0x30E8);
+        DebugInfo = (BI2Debug *)*((u32 *)0x800000F4);
+
+        if (DebugInfo != NULL) {
+            BI2DebugFlag = &DebugInfo->debugFlag;
+            __PADSpec = (u32)DebugInfo->padSpec;
+            *((u8 *)0x800030E8) = (u8)*BI2DebugFlag;
+            *((u8 *)0x800030E9) = (u8)__PADSpec;
+        } else if (((OSBootInfo *)BootInfo)->arenaHi) {
+            BI2DebugFlagHolder = *((u8 *)0x800030E8);
             BI2DebugFlag = &BI2DebugFlagHolder;
-            __PADSpec = *(u8*)OSPhysicalToCached(0x30E9);
+            __PADSpec = *((u8 *)0x800030E9);
         }
 
         __DVDLongFileNameFlag = 1;
 
-        OSSetArenaLo((!BootInfo->arenaLo) ? &__ArenaLo : BootInfo->arenaLo);
-        if ((!BootInfo->arenaLo) && (BI2DebugFlag) && (*(u32*)BI2DebugFlag < 2)) {
-            OSSetArenaLo((void*)(((u32)(char*)&_stack_addr + 0x1F) & 0xFFFFFFE0));
+        OSSetArenaLo((((OSBootInfo *)BootInfo)->arenaLo == NULL) ? __ArenaLo : ((OSBootInfo *)BootInfo)->arenaLo);
+
+        if ((((OSBootInfo *)BootInfo)->arenaLo == NULL) && (BI2DebugFlag != 0) && (*BI2DebugFlag < 2)) {
+            debugArenaLo = (char *)(((u32)_stack_addr + 0x1f) & ~0x1f);
+            OSSetArenaLo(debugArenaLo);
         }
-        OSSetArenaHi((!BootInfo->arenaHi) ? &__ArenaHi : BootInfo->arenaHi);
+
+        OSSetArenaHi((((OSBootInfo *)BootInfo)->arenaHi == NULL) ? __ArenaHi : ((OSBootInfo *)BootInfo)->arenaHi);
 
         OSExceptionInit();
         __OSInitSystemCall();
         OSInitAlarm();
         __OSModuleInit();
         __OSInterruptInit();
-        __OSSetInterruptHandler(0x16, &__OSResetSWInterruptHandler);
+        __OSSetInterruptHandler(__OS_INTERRUPT_PI_RSW, (void *)__OSResetSWInterruptHandler);
         __OSContextInit();
         __OSCacheInit();
         EXIInit();
@@ -284,29 +323,28 @@ void OSInit(void) {
         __OSInitSram();
         __OSThreadInit();
         __OSInitAudioSystem();
-
-        DisableWriteGatherPipe();
-
-        if (!__OSInIPL) {
+        PPCMthid2(PPCMfhid2() & 0xBFFFFFFF);
+        if ((BOOL)__OSInIPL == FALSE) {
             __OSInitMemoryProtection();
         }
 
         OSReport("\nDolphin OS\n");
-#if DEBUG
-        OSReport("Kernel built : %s %s\n", BUILD_DATE, DBUILD_TIME);
-#else
-        OSReport("Kernel built : %s %s\n", BUILD_DATE, RBUILD_TIME);
-#endif
+        OSReport("Kernel built : %s %s\n", "Nov 26 2003", "05:18:37");
         OSReport("Console Type : ");
 
-        consoleType = OSGetConsoleType();
-        switch (consoleType & 0xF0000000) {
+        if (BootInfo == NULL || (inputConsoleType = ((OSBootInfo *)BootInfo)->consoleType) == 0) {
+            inputConsoleType = OS_CONSOLE_ARTHUR;
+        } else {
+            inputConsoleType = ((OSBootInfo *)BootInfo)->consoleType;
+        }
+
+        switch (inputConsoleType & 0xF0000000) {
         case OS_CONSOLE_RETAIL:
-            OSReport("Retail %d\n", consoleType);
+            OSReport("Retail %d\n", inputConsoleType);
             break;
         case OS_CONSOLE_DEVELOPMENT:
-        case OS_CONSOLE_TDEV:
-            switch (consoleType & 0x0FFFFFFF) {
+        case 0x20000000:
+            switch (inputConsoleType & 0x0FFFFFFF) {
             case OS_CONSOLE_EMULATOR:
                 OSReport("Mac Emulator\n");
                 break;
@@ -320,20 +358,20 @@ void OSInit(void) {
                 OSReport("EPPC Minnow\n");
                 break;
             default:
-                OSReport("Development HW%d (%08x)\n", (consoleType & 0xFFFFFFF) - 3, consoleType);
+                tdev = (u32)inputConsoleType & 0x0FFFFFFF;
+                OSReport("Development HW%d (%08x)\n", tdev - 3, inputConsoleType);
                 break;
             }
             break;
         default:
-            OSReport("%08x\n", consoleType);
+            OSReport("%08x\n", inputConsoleType);
             break;
         }
 
-        OSReport("Memory %d MB\n", (u32)BootInfo->memorySize >> 0x14U);
+        OSReport("Memory %d MB\n", (u32)((OSBootInfo *)BootInfo)->memorySize >> 0x14U);
         OSReport("Arena : 0x%x - 0x%x\n", OSGetArenaLo(), OSGetArenaHi());
         OSRegisterVersion(__OSVersion);
 
-        // if location of debug flag exists, and flag is >= 2, enable MetroTRKInterrupts
         if (BI2DebugFlag && ((*BI2DebugFlag) >= 2)) {
             EnableMetroTRKInterrupts();
         }
@@ -341,14 +379,12 @@ void OSInit(void) {
         ClearArena();
         OSEnableInterrupts();
 
-        if (!__OSInIPL) {
+        if ((BOOL)__OSInIPL == FALSE) {
             DVDInit();
-
-            if (__OSIsGcam) {
+            if ((BOOL)__OSIsGcam) {
                 __OSDeviceCode = 0x9000;
                 return;
             }
-
             DCInvalidateRange(&DriveInfo, sizeof(DriveInfo));
             DVDInquiryAsync(&DriveBlock, &DriveInfo, InquiryCallback);
         }

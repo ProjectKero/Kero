@@ -25,7 +25,8 @@ for line in open('build/GKREB2/main.elf.MAP', encoding='latin-1'):
     if m:
         sec = m.group(1)
         continue
-    m = re.match(r'^\s+[0-9a-f]{8} ([0-9a-f]{6}) ([0-9a-f]{8}) [0-9a-f]{8}\s+1 (\S+)\s+(\S+)', line)
+    # the file-offset column is absent in some mwld versions' maps
+    m = re.match(r'^\s+[0-9a-f]{8} ([0-9a-f]{6}) ([0-9a-f]{8})(?: [0-9a-f]{8})?\s+1 (\S+)\s+(\S+)', line)
     if m and sec:
         objs.append((int(m.group(2), 16), int(m.group(1), 16), sec, m.group(4)))
 objs.sort()

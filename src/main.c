@@ -14,7 +14,7 @@ void main(void)
 {
     ClearStartupFlag(0);
     GameInit();
-    SetDVDCallback(1);
+    DVDSetAutoFatalMessaging(1);
     SetDvdStreamStatusCallback(PollForResetOrDiscError);
     MainLoop();
     OSPanic("main.c", 46, "End of KeroKeroKingDX");

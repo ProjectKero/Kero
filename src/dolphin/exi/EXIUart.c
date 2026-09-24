@@ -129,30 +129,33 @@ static int QueueLength(void) {
 }
 
 int WriteUARTN(void *buf, u32 len) {
-    u32 cmd;
-    s32 xLen;
-    int qLen;
-    char* ptr;
+    BOOL enabled;
+    char *ptr;
     int locked;
     int error;
+    s32 qLen;
+    s32 xLen;
+    u32 cmd;
 
-    if ((Enabled - 0xA5FF0000) != 0x5A) {
+    if (Enabled - 0xA5FF0000 != 0x5A) {
         return 2;
     }
 
+    enabled = OSDisableInterrupts();
     locked = EXILock(Chan, Dev, 0);
     if (locked == 0) {
+        OSRestoreInterrupts(enabled);
         return 0;
-    } else {
-        ptr = (char*)buf;
     }
 
-    while ((u32)ptr - (u32)buf < len) {
-        if (*(s8*)ptr == 0xA) {
+    ptr = (char *) buf;
+    while ((u32) ptr - (u32) buf < len) {
+        if (*(s8 *) ptr == 0xA) {
             *ptr = 0xD;
         }
         ptr++;
     }
+
     error = 0;
     cmd = 0xA0010000;
 
@@ -162,25 +165,22 @@ int WriteUARTN(void *buf, u32 len) {
             error = 3;
             break;
         }
-        
-        if ((qLen >= 0xC) || (qLen >= len)) {
-            if (EXISelect(Chan, Dev, EXI_FREQ_8M) == 0) {
+
+        if (qLen >= 0xC || qLen >= len) {
+            if (EXISelect(Chan, Dev, 3) == 0) {
                 error = 3;
                 break;
             }
-            
-            EXIImm(Chan, &cmd, sizeof(cmd), EXI_WRITE, 0);
+            EXIImm(Chan, &cmd, sizeof(cmd), 1, 0);
             EXISync(Chan);
 
-            while((qLen != 0) && (len != 0)) {
-                if ((qLen < 4) && (qLen < len)) {
+            while (qLen != 0 && len != 0) {
+                if (qLen < 4 && qLen < len) {
                     break;
                 }
-
-                xLen = len < 4 ? (long)len : 4;
-                
-                EXIImm(Chan, buf, xLen, EXI_WRITE, 0);
-                (char*)buf += xLen;
+                xLen = (len < 4) ? len : 4;
+                EXIImm(Chan, buf, xLen, 1, 0);
+                buf = (char *) buf + xLen;
                 len -= xLen;
                 qLen -= xLen;
                 EXISync(Chan);
@@ -190,5 +190,6 @@ int WriteUARTN(void *buf, u32 len) {
     }
 
     EXIUnlock(Chan);
+    OSRestoreInterrupts(enabled);
     return error;
 }
