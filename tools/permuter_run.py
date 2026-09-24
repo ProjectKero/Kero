@@ -62,6 +62,92 @@ import time
 LOCK_NAME = ".permuter.lock"
 PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 
+# --- Windows Job Object: kill the whole worker tree even if THIS wrapper
+# process itself dies abruptly (killed by the harness, taskkill, a crash) ---
+#
+# The stall-timeout/finally-based cleanup below only runs if this Python
+# process is still alive to run it. That's not good enough: an earlier
+# incident (2026-09-24) showed the harness's own tool-call abort can tear
+# down this wrapper (and its direct child, permuter.py) without ever
+# reaching the `finally`/stall-kill code, leaving every multiprocessing
+# worker permuter.py had spawned running as orphans indefinitely.
+#
+# A Windows Job Object with JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE fixes this at
+# the KERNEL level: once assigned, permuter.py (and every descendant process
+# it spawns - Windows auto-joins a job's children into the same job unless
+# the child explicitly opts out with CREATE_BREAKAWAY_FROM_JOB, which
+# multiprocessing does not) is forcibly terminated the instant the job's
+# last handle closes. That happens automatically when THIS process's handle
+# table is torn down for ANY reason, including a hard kill - no cleanup code
+# in this script needs to run for it to take effect.
+if os.name == "nt":
+    import ctypes.wintypes as wintypes
+
+    _JobObjectExtendedLimitInformation = 9
+    _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x00002000
+    _PROCESS_ALL_ACCESS = 0x1F0FFF
+
+    class _IO_COUNTERS(ctypes.Structure):
+        _fields_ = [
+            ("ReadOperationCount", ctypes.c_ulonglong),
+            ("WriteOperationCount", ctypes.c_ulonglong),
+            ("OtherOperationCount", ctypes.c_ulonglong),
+            ("ReadTransferCount", ctypes.c_ulonglong),
+            ("WriteTransferCount", ctypes.c_ulonglong),
+            ("OtherTransferCount", ctypes.c_ulonglong),
+        ]
+
+    class _JOBOBJECT_BASIC_LIMIT_INFORMATION(ctypes.Structure):
+        _fields_ = [
+            ("PerProcessUserTimeLimit", ctypes.c_int64),
+            ("PerJobUserTimeLimit", ctypes.c_int64),
+            ("LimitFlags", wintypes.DWORD),
+            ("MinimumWorkingSetSize", ctypes.c_size_t),
+            ("MaximumWorkingSetSize", ctypes.c_size_t),
+            ("ActiveProcessLimit", wintypes.DWORD),
+            ("Affinity", ctypes.c_size_t),
+            ("PriorityClass", wintypes.DWORD),
+            ("SchedulingClass", wintypes.DWORD),
+        ]
+
+    class _JOBOBJECT_EXTENDED_LIMIT_INFORMATION(ctypes.Structure):
+        _fields_ = [
+            ("BasicLimitInformation", _JOBOBJECT_BASIC_LIMIT_INFORMATION),
+            ("IoInfo", _IO_COUNTERS),
+            ("ProcessMemoryLimit", ctypes.c_size_t),
+            ("JobMemoryLimit", ctypes.c_size_t),
+            ("PeakProcessMemoryUsed", ctypes.c_size_t),
+            ("PeakJobMemoryUsed", ctypes.c_size_t),
+        ]
+
+    def _create_kill_on_close_job():
+        h_job = ctypes.windll.kernel32.CreateJobObjectW(None, None)
+        if not h_job:
+            return None
+        info = _JOBOBJECT_EXTENDED_LIMIT_INFORMATION()
+        info.BasicLimitInformation.LimitFlags = _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+        ok = ctypes.windll.kernel32.SetInformationJobObject(
+            h_job, _JobObjectExtendedLimitInformation,
+            ctypes.byref(info), ctypes.sizeof(info))
+        if not ok:
+            ctypes.windll.kernel32.CloseHandle(h_job)
+            return None
+        return h_job
+
+    def _assign_to_job(h_job, pid):
+        h_process = ctypes.windll.kernel32.OpenProcess(_PROCESS_ALL_ACCESS, False, pid)
+        if not h_process:
+            return False
+        ok = ctypes.windll.kernel32.AssignProcessToJobObject(h_job, h_process)
+        ctypes.windll.kernel32.CloseHandle(h_process)
+        return bool(ok)
+else:
+    def _create_kill_on_close_job():
+        return None
+
+    def _assign_to_job(h_job, pid):
+        return False
+
 # decomp-permuter's own preprocess() shells out to a bare "cpp" (see
 # tools/permuter/src/preprocess.py) - on Windows that's WinLibs' MinGW-w64
 # GCC, not on PATH by default.
@@ -223,12 +309,26 @@ def main():
             f.write(str(my_pid))
 
     proc = None
+    job_handle = None
     try:
         permuter_py = os.path.join(os.path.dirname(__file__), "permuter", "permuter.py")
         proc = subprocess.Popen(
             [sys.executable, permuter_py] + passthrough_argv,
             env=_env_with_cpp_on_path(),
         )
+
+        job_handle = _create_kill_on_close_job()
+        if job_handle:
+            if not _assign_to_job(job_handle, proc.pid):
+                print("warning: could not assign permuter coordinator to its "
+                      "kill-on-close job object - orphan-worker protection "
+                      "unavailable for this run (stall-timeout/normal-exit "
+                      "cleanup below still applies)")
+                ctypes.windll.kernel32.CloseHandle(job_handle)
+                job_handle = None
+        elif os.name == "nt":
+            print("warning: could not create kill-on-close job object - "
+                  "orphan-worker protection unavailable for this run")
 
         last_progress = time.time()
         stalled = False
@@ -256,6 +356,16 @@ def main():
             sys.exit(124)  # same convention as the shell `timeout` command
         sys.exit(proc.returncode if proc.returncode is not None else 1)
     finally:
+        # Closing the job handle here is a belt-and-suspenders extra: it
+        # forcibly kills anything still left in the job (should be nothing,
+        # since the loop above already waited for a clean exit or explicitly
+        # killed the tree on stall) on every NORMAL exit path through this
+        # function. It does nothing to help an ABNORMAL exit (this process
+        # itself being killed) - that case is handled by the OS closing the
+        # handle table automatically, with no Python code needing to run at
+        # all, which is the entire point of using a job object here.
+        if job_handle:
+            ctypes.windll.kernel32.CloseHandle(job_handle)
         for lock_path in lock_paths:
             try:
                 os.remove(lock_path)
