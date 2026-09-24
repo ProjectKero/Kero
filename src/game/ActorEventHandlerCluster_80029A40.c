@@ -22,7 +22,7 @@
 
 extern s32 g_renderSlotHandleTable[];
 extern s32 lbl_80262678[];
-extern void *fn_800BC6D0(void *a);
+#include "game/AllocPadTriggerPopupRecord.h"
 extern PadSlot *g_padStatus;
 extern u16 lbl_80167C78[12];
 
@@ -241,7 +241,9 @@ void OpCopyArgsAndInvokeHandler(ActorEventRecord *record, void *stack) {
  * Entry 130 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. Resolves `res = ResolveRelOffsetEntry(
- * record->ownerPtr, stack[-1])`, then `obj = fn_800BC6D0(res)`. `res`'s
+ * record->ownerPtr, stack[-1])`, then `obj = AllocPadTriggerPopupRecord()` (a real
+ * 0-arg allocator - `res` was never actually passed to it, a stale
+ * m2c leftover-register guess). `res`'s
  * first word is a count; for each of `res`'s following words, resolves
  * it via `ResolveRelOffsetEntry(record->ownerPtr, res[i+1])` and calls
  * `AppendWidgetEntry(obj, i, resolvedElem, 0)`. Then `SetWidgetEntryFlags(obj,
@@ -264,7 +266,7 @@ void OpBuildCenteredResolvedArrayDisplayObject(ActorEventRecord *record, void *s
     s32 *argStack = (s32 *) stack;
     s32 arg2 = argStack[-2];
     s32 res = ResolveRelOffsetEntry((s32) record->ownerPtr, argStack[-1]);
-    void *obj = fn_800BC6D0((void *) res);
+    void *obj = AllocPadTriggerPopupRecord();
     s32 *resArr = (s32 *) res;
     s32 count = resArr[0];
     s32 *p = &resArr[1];

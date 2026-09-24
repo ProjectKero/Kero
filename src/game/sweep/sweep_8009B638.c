@@ -9,7 +9,7 @@
  * per-language lbl_80169B4C table this table's other entries use, here
  * at its own +0x2C sub-offset). Structurally the simplest of the widget
  * setup entries (no state sub-machine, no search loop) - straight-line
- * fn_800BC6D0 config-build + per-language/per-slot table lookups
+ * AllocPadTriggerPopupRecord config-build + per-language/per-slot table lookups
  * (same lbl_80169FF8 6x8-byte table as fn_8009BC80/fn_8009B8C4's own
  * case 0), then a CARDProbeEx (2026-09-10: real name, was fn_800E66A8)
  * /AccessBitfieldFlagRecord completion poll identical in
@@ -23,7 +23,7 @@
  * below turned out to be a red herring caused by a SEPARATE bug: the
  * original code computed `&g_gameSettings` twice independently (once
  * implicit in `g_gameSettings.language`, once again at the
- * `fn_800BC6D0(&g_gameSettings, ...)` call site), so MWCC materialized
+ * `AllocPadTriggerPopupRecord(&g_gameSettings, ...)` call site), so MWCC materialized
  * the same sda21 address into two different registers where retail
  * computes it once into r3 and reuses that same register for both the
  * byte-field read AND the call argument. Introducing a single
@@ -51,7 +51,7 @@
  * 2026-09-06: closed the register-role-swap residual above (was 20/157
  * instructions) down to 1 raw byte, via the new opt-in decomp-permuter
  * population/generation search mode (tools/patches/permuter/0002-*.patch):
- * the case-0 `fn_800BC6D0(...)` result (was standalone `void *temp_r3`)
+ * the case-0 `AllocPadTriggerPopupRecord(...)` result (was standalone `void *temp_r3`)
  * and the `arg0+0x10` re-fetch just before it (was standalone `void
  * *temp_r5`) needed to be modeled as ONE real 2-element array (`void
  * *new_var[2]`, entries [1]/[0] respectively) instead of two independent
@@ -100,7 +100,7 @@ M2C_UNK fn_800BC148(void *, s32, s32, s32);
 M2C_UNK fn_800BC158(void *, s32, s32, s32);
 M2C_UNK AppendWidgetEntry(void *, s32, s32, s32);
 M2C_UNK ReleasePadTriggerPopupRecord(void *);
-void *fn_800BC6D0(void *, s32, void *);
+void *AllocPadTriggerPopupRecord(void *, s32, void *);
 extern void *lbl_80169B4C[6];
 extern s32 lbl_80169FF8[12];
 extern u8 g_saveDataBuffer[0x418];
@@ -134,7 +134,7 @@ s32 fn_8009B638(void *arg0) {
         M2C_FIELD(arg0, s32 *, 4) = M2C_FIELD(arg0, s32 *, 4) | 0x30;
         gameSettings = &g_gameSettings;
         temp_r29 = M2C_FIELD(gameSettings, u8 *, 5);
-        if ((new_var[1] = fn_800BC6D0(gameSettings, temp_r4, new_var[0])) != NULL) {
+        if ((new_var[1] = AllocPadTriggerPopupRecord(gameSettings, temp_r4, new_var[0])) != NULL) {
             temp_r29_2 = temp_r29 * 8;
             AppendWidgetEntry(new_var[1], 0, M2C_FIELD(lbl_80169FF8, s32 *, temp_r29_2), 0);
             AppendWidgetEntry(new_var[1], 1, M2C_FIELD(lbl_80169FF8, s32 *, temp_r29_2 + 4), 8);

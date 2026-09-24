@@ -2231,6 +2231,9 @@ game/AppendWidgetEntry.c:
 game/PadTriggerPopupRecord.c:
 	.text       start:0x800BC59C end:0x800BC6D0
 
+game/AllocPadTriggerPopupRecord.c:
+	.text       start:0x800BC6D0 end:0x800BC7EC
+
 game/ReleaseAllPadTriggerPopupRecords.c:
 	.text       start:0x800BC7EC end:0x800BC8B8
 

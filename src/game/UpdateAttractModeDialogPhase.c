@@ -26,7 +26,7 @@ extern s32 GetLanguage(void);
  * (game/ActorEventHandlerCluster_80029A40.c's 1-arg `(void *a)` and
  * game/SetupHubTransitionHintWidget.c's 3-arg `(u32, s32, u32)`) - not
  * reconciled here, out of scope, flagged honestly rather than guessed. */
-extern void *fn_800BC6D0(void);
+extern void *AllocPadTriggerPopupRecord(void);
 
 extern s32 g_gameStateFlags;
 extern s16 g_nextGameStateIndex;
@@ -51,7 +51,7 @@ extern f32 lbl_8029E9FC;
  * raw `u32` "value" argument, not dereferenced - a real pointer-as-value
  * store, same class as this callee's own already-documented "can't
  * distinguish pointer vs integer at the codegen level" caveat on
- * `AppendWidgetEntry`), then allocates a 2nd widget (`fn_800BC6D0`, stored at
+ * `AppendWidgetEntry`), then allocates a 2nd widget (`AllocPadTriggerPopupRecord`, stored at
  * `ctx->708`) and - if that succeeded - feeds it 2 fields (offsets +0/+4)
  * out of a per-language table (`lbl_80169FF8`, indexed by
  * `GetLanguage() * 8`) via 2 `AppendWidgetEntry` calls. Finishes the
@@ -77,7 +77,7 @@ extern f32 lbl_8029E9FC;
  * `fn_800BC148`/`fn_800BC158`/`AppendWidgetEntry`/`ReleasePadTriggerPopupRecord`/`ConfigurePadRepeatState`/
  * `MaybeStoreDualSlotValue`/`ClearPadSlotFlags`), so every argument count/
  * type above is a real cross-check against those, not an m2c guess -
- * only `fn_800BC6D0`'s own real arg count needed resolving (0, not m2c's
+ * only `AllocPadTriggerPopupRecord`'s own real arg count needed resolving (0, not m2c's
  * guessed 0-with-unclear-type or either of the project's 2 existing
  * conflicting extern declarations for other call sites at this address).
  *
@@ -109,7 +109,7 @@ s32 UpdateAttractModeDialogPhase(void *ctx_, PadSlot *pad, f32 dt) {
         fn_800BAF28(*(s16 **) (ctx + 0x704), 0x140, 0x140);
         MaybeStoreDualSlotValue(*(void **) (ctx + 0x704), (u32) lbl_8014C830);
 
-        *(void **) (ctx + 0x708) = fn_800BC6D0();
+        *(void **) (ctx + 0x708) = AllocPadTriggerPopupRecord();
 
         if (*(void **) (ctx + 0x708) != NULL) {
             AppendWidgetEntry(NULL, 0, *(s32 *) (lbl_80169FF8 + language * 8 + 4), 8);

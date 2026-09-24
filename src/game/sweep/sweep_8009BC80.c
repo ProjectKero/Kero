@@ -8,7 +8,7 @@
  * that sets up a Memory Card Manager "erase save data?" widget page -
  * confirms sweep_8009AA3C.c's circumstantial link between this table
  * and that widget. case 0 builds the widget's config via
- * fn_800BC6D0(&g_gameSettings, ...), indexes a 6-entry per-language
+ * AllocPadTriggerPopupRecord(&g_gameSettings, ...), indexes a 6-entry per-language
  * pointer table (lbl_80169B4C, 0x18 bytes = 6 x 4-byte pointers) via
  * GetLanguage(), and a 6-entry x 8-byte-stride table
  * (lbl_80169FF8, 0x30 bytes) via g_gameSettings+5 (a save-slot/mode
@@ -21,10 +21,10 @@
  * 2026-09 follow-up: closed most of the previously-documented gap.
  * Two real bugs, not register tie-breaks:
  *   1. The `temp_r4` u16 field-update local was forcing MWCC to emit a
- *      defensive `clrlwi r4,r4,16` before passing it to fn_800BC6D0
+ *      defensive `clrlwi r4,r4,16` before passing it to AllocPadTriggerPopupRecord
  *      (which retail never does - the value is already provably
  *      16-bit-clean coming out of the preceding `rlwinm`). Declaring
- *      `temp_r4` (and fn_800BC6D0's own 2nd parameter) as plain `s32`
+ *      `temp_r4` (and AllocPadTriggerPopupRecord's own 2nd parameter) as plain `s32`
  *      instead of `u16` removed the defensive truncation entirely and
  *      incidentally also fixed the same-shaped `temp_r28 * 8` issue
  *      (retail's plain `slwi r28,r28,3` vs our `clrlslwi`) once
@@ -32,7 +32,7 @@
  *   2. The FIRST `AppendWidgetEntry(...)` call in case 0 was decompiled with
  *      a literal `NULL` first argument - but ground-truth disasm shows
  *      retail never re-materializes r3 before that call at all; r3 is
- *      simply left holding whatever `fn_800BC6D0`'s call just returned
+ *      simply left holding whatever `AllocPadTriggerPopupRecord`'s call just returned
  *      (the same value cached in `temp_r3`). The real first argument is
  *      `temp_r3`, not `NULL` - a genuine m2c misread this session
  *      caught and fixed, not a codegen quirk.
@@ -57,7 +57,7 @@
  *
  * 2026-09-06: closed the register-role-swap residual above (was 13/185
  * instructions) down to 1 raw byte, via decomp-permuter: the case-0
- * `fn_800BC6D0(...)` result (was a standalone `void *temp_r3` local) and
+ * `AllocPadTriggerPopupRecord(...)` result (was a standalone `void *temp_r3` local) and
  * the case-1 tail's `arg0+0x10` re-fetch (was a standalone `void
  * *temp_r3_3` local) needed to be modeled as ONE real 2-element array
  * (`void *new_var[2]`, entries [1]/[0] respectively) instead of two
@@ -107,7 +107,7 @@ M2C_UNK fn_800BC148(void *, s32, s32, s32);
 M2C_UNK fn_800BC158(void *, s32, s32, s32);
 M2C_UNK AppendWidgetEntry(void *, s32, s32, s32);
 M2C_UNK ReleasePadTriggerPopupRecord(void *);
-void *fn_800BC6D0(void *, s32, void *);
+void *AllocPadTriggerPopupRecord(void *, s32, void *);
 extern u8 g_gameSettings;
 extern void *lbl_80169B4C[6];
 extern s32 lbl_80169FF8[12];
@@ -144,7 +144,7 @@ s32 fn_8009BC80(void *arg0) {
         M2C_FIELD(arg0, s32 *, 4) = M2C_FIELD(arg0, s32 *, 4) & ~7;
         gameSettings = &g_gameSettings;
         temp_r28 = M2C_FIELD(gameSettings, u8 *, 5);
-        if ((new_var[1] = fn_800BC6D0(gameSettings, temp_r4, temp_r5)) != NULL) {
+        if ((new_var[1] = AllocPadTriggerPopupRecord(gameSettings, temp_r4, temp_r5)) != NULL) {
             temp_r28_2 = temp_r28 * 8;
             AppendWidgetEntry(new_var[1], 0, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 0);
             AppendWidgetEntry(new_var[1], 1, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2 + 4), 8);

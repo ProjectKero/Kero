@@ -29,7 +29,7 @@
  *
  * 2026-09-06: closed the register-role-swap residual above (was 13/144
  * instructions, base score 95) down to 2/144 via decomp-permuter: routing
- * the fn_800BC6D0(...) call through a same-signature `static inline`
+ * the AllocPadTriggerPopupRecord(...) call through a same-signature `static inline`
  * wrapper (fn_800BC6D0_wrapper, forwards its 3 args unchanged) nudges
  * MWCC's register allocator into retail's own r28/r29 role assignment for
  * the surrounding code - found at iteration 651 of a ~16,600-iteration
@@ -71,14 +71,14 @@ M2C_UNK fn_800BC148(void *, s32, s32, s32);
 M2C_UNK fn_800BC158(void *, s32, s32, s32);
 M2C_UNK AppendWidgetEntry(void *, s32, s32, s32);
 M2C_UNK ReleasePadTriggerPopupRecord(void *);
-void *fn_800BC6D0(void *, s32, void *);
+void *AllocPadTriggerPopupRecord(void *, s32, void *);
 extern u8 g_gameSettings;
 extern void *lbl_80169B4C[6];
 extern s32 lbl_80169FF8[12];
 extern f32 lbl_8029EAF0;
 
 static inline void *fn_800BC6D0_wrapper(void *arg0, s32 arg1, void *arg2) {
-    return fn_800BC6D0(arg0, arg1, arg2);
+    return AllocPadTriggerPopupRecord(arg0, arg1, arg2);
 }
 
 s32 fn_8009BF64(void *arg0) {

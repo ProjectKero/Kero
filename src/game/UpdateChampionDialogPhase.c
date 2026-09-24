@@ -15,7 +15,7 @@ extern void ClearPadSlotFlags(u32 mask);
  * always returning g_gameSettings.language. This call site's own
  * compiled bytes call it with zero C-visible arguments; kept local. */
 extern s32 GetLanguage(void);
-extern void *fn_800BC6D0(void);
+extern void *AllocPadTriggerPopupRecord(void);
 
 extern s32 g_gameStateFlags;
 extern s16 g_nextGameStateIndex;
@@ -32,7 +32,7 @@ extern u8 lbl_80169FC8[]; /* real per-language table, 8-byte stride (indexed by 
  * 5]`), reusing several of the same callees.
  *
  * On the first call for this state (`ctx->2 == 0`): allocates a widget
- * (`fn_800BC6D0`, stored at `ctx->708`) and, if it succeeded, feeds it 2
+ * (`AllocPadTriggerPopupRecord`, stored at `ctx->708`) and, if it succeeded, feeds it 2
  * fields from a per-language table (`lbl_80169FC8`, indexed by
  * `GetLanguage() * 8`) via 2 `AppendWidgetEntry` calls (flags `0`/`8` -
  * NOTE the opposite flags order from game/UpdateAttractModeDialogPhase.c's own identical-
@@ -82,7 +82,7 @@ s32 UpdateChampionDialogPhase(void *ctx_) {
     if (ctx[2] == 0) {
         s32 language = GetLanguage();
 
-        *(void **) (ctx + 0x708) = fn_800BC6D0();
+        *(void **) (ctx + 0x708) = AllocPadTriggerPopupRecord();
 
         if (*(void **) (ctx + 0x708) != NULL) {
             u8 *entry = lbl_80169FC8 + language * 8;

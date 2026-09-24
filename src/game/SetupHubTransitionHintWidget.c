@@ -11,11 +11,11 @@
 extern s32 GetLanguage(void);
 #include "game/SaveSlotState.h"
 
-/* Real callees, all shared with the sibling `fn_800BC6D0`-based UI-widget
+/* Real callees, all shared with the sibling `AllocPadTriggerPopupRecord`-based UI-widget
  * cluster in src/game/sweep/sweep_8009B*.c (same allocator/positioner/line-
  * setter/callback-install call shape, confirmed via those files' own
  * disasm-checked comments). None has its own body reversed yet. */
-extern void *fn_800BC6D0(u32 flags, s32 focusIndex, u32 extra);
+#include "game/AllocPadTriggerPopupRecord.h"
  /* address-only: passed as a callback function pointer, never called here */
 
 /* Per-language (6 languages) hint-line tables: each entry is itself a
@@ -46,7 +46,7 @@ extern s32 lbl_80169DA8[8];
  * @note Size: 0x680
  * @note Match: 81.04% (fuzzy)
  *
- * Allocates a hub-transition hint/message-box widget via fn_800BC6D0 (real
+ * Allocates a hub-transition hint/message-box widget via AllocPadTriggerPopupRecord (real
  * arg meaning unconfirmed - this function just forwards its own 3 args to
  * it unchanged) and, if that succeeds, configures it per `kind` (0-16):
  * each case picks a screen position (`boxX`/`boxY`), a "box style" byte
@@ -117,7 +117,7 @@ extern s32 lbl_80169DA8[8];
  * `SetupHubTransitionHintWidget(mask, -1, growAmount)` has been checked.
  */
 void *SetupHubTransitionHintWidget(u32 flags, s32 focusIndex, u32 extra) {
-    void *node = fn_800BC6D0(flags, focusIndex, extra);
+    void *node = AllocPadTriggerPopupRecord();
     s32 boxX, boxY;
     s32 lineCount;
     s32 recordCursor;

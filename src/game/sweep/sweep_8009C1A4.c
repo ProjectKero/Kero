@@ -18,7 +18,7 @@
  * sweep_8009BC80.c/sweep_8009BF64.c (temp_r4/temp_r28 retyped `s32`
  * instead of `u16`/`u8`; the first `AppendWidgetEntry(...)` call's literal
  * `NULL` corrected to `temp_r3`, confirmed by ground-truth disasm that
- * r3 is left holding fn_800BC6D0's just-returned value there too).
+ * r3 is left holding AllocPadTriggerPopupRecord's just-returned value there too).
  * This is a genuine, ground-truth-confirmed fix and DOES clean up that
  * ~8-instruction window exactly like its siblings (no more spurious
  * `clrlwi`/extra `li` there) - but this function has an entirely
@@ -55,7 +55,7 @@ M2C_UNK fn_800BC148(void *, s32, s32, s32);
 M2C_UNK fn_800BC158(void *, s32, s32, s32);
 M2C_UNK AppendWidgetEntry(void *, s32, s32, s32);
 M2C_UNK ReleasePadTriggerPopupRecord(void *);
-void *fn_800BC6D0(void *, s32, void *);
+void *AllocPadTriggerPopupRecord(void *, s32, void *);
 extern u8 g_gameSettings;
 extern void *lbl_80169B4C[6];
 extern s32 lbl_80169FF8[12];
@@ -89,7 +89,7 @@ s32 fn_8009C1A4(void *arg0) {
         M2C_FIELD(arg0, s32 *, 4) = M2C_FIELD(arg0, s32 *, 4) & ~7;
         gameSettings = &g_gameSettings;
         temp_r28 = M2C_FIELD(gameSettings, u8 *, 5);
-        if ((temp_r3 = fn_800BC6D0(gameSettings, temp_r4, temp_r5)) != NULL) {
+        if ((temp_r3 = AllocPadTriggerPopupRecord(gameSettings, temp_r4, temp_r5)) != NULL) {
             temp_r28_2 = temp_r28 * 8;
             AppendWidgetEntry(temp_r3, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 8, 0);
             AppendWidgetEntry(temp_r3, 1, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2 + 4), 0);

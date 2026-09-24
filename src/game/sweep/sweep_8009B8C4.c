@@ -7,7 +7,7 @@
  * fn_8009BC80 (entry 5, game/sweep/sweep_8009BC80.c): case 0 does the
  * SAME "RibbitKing" save-record linear search as fn_8009C960/fn_8009B638
  * (confirmed via the same lbl_8014C88C string), then - if found - runs
- * the identical fn_800BC6D0/per-language/per-slot widget-config setup
+ * the identical AllocPadTriggerPopupRecord/per-language/per-slot widget-config setup
  * fn_8009BC80's own case 0 already does (same lbl_80169B4C/lbl_80169FF8
  * tables, same fn_800BC148/158/53C/59C/618 calls); case 1 polls
  * CARDProbeEx (2026-09-10: real name, was fn_800E66A8 - a genuine real
@@ -37,7 +37,7 @@
  * emits when passing them onward), and the first `AppendWidgetEntry(...)`
  * call's literal `NULL` first argument corrected to `temp_r3` (ground-
  * truth disasm shows retail never re-materializes r3 there - it's left
- * holding fn_800BC6D0's just-returned value). This closed 8 of the
+ * holding AllocPadTriggerPopupRecord's just-returned value). This closed 8 of the
  * previous 20-byte length gap (976 bytes here vs retail's 956, now 968).
  *
  * 2026-09 second follow-up: found and fixed the SAME real argument-order
@@ -97,7 +97,7 @@ M2C_UNK fn_800BC158(void *, s32, s32, s32);
 M2C_UNK AppendWidgetEntry(void *, s32, s32, s32);
 M2C_UNK InitPadTriggerPopupRecord(void *, void *, s32, s32);
 M2C_UNK ReleasePadTriggerPopupRecord(void *);
-void *fn_800BC6D0(void *, s32, void *);
+void *AllocPadTriggerPopupRecord(void *, s32, void *);
 int strcmp(const char *s1, const char *s2);
 extern u8 g_gameSettings;
 extern char lbl_8014C88C[0xB];
@@ -150,7 +150,7 @@ s32 fn_8009B8C4(void *arg0) {
         M2C_FIELD(arg0, s32 *, 4) = M2C_FIELD(arg0, s32 *, 4) & ~7;
         gameSettings = &g_gameSettings;
         temp_r28 = M2C_FIELD(gameSettings, u8 *, 5);
-        if ((temp_r3 = fn_800BC6D0(gameSettings, temp_r4, temp_r5)) != NULL) {
+        if ((temp_r3 = AllocPadTriggerPopupRecord(gameSettings, temp_r4, temp_r5)) != NULL) {
             temp_r28_2 = temp_r28 * 8;
             AppendWidgetEntry(temp_r3, 0, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 0);
             AppendWidgetEntry(temp_r3, 1, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2 + 4), 8);
