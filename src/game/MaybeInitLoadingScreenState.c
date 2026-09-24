@@ -14,7 +14,7 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/FreeAllWidgetRecords.h"
-#include "game/fn_800BC7EC.h"
+#include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/InitSoundEngineState.h"
 #include "game/FadeColors.h"
 
@@ -32,7 +32,7 @@ extern u8 g_frameTimeNeedsReset;
  * results/podium-screen input data written by several other states'
  * exit handlers - see game/MaybeExitVsArenaState.c/game/
  * MaybeExitVsSetupState.c's own comments), resets the actor manager,
- * calls the 2 still-unclaimed 0-arg siblings FreeAllWidgetRecords/fn_800BC7EC
+ * calls the 2 still-unclaimed 0-arg siblings FreeAllWidgetRecords/ReleaseAllPadTriggerPopupRecords
  * (same pair game/MaybeExitSaveScreenState.c/game/MaybeExitSlideshowState.c
  * call), then MaybeInitSoundEngineState/ResetFontAtlases - the same
  * generic per-level-entry cleanup sequence game/MaybeInitGashaponState.c/
@@ -65,7 +65,7 @@ void MaybeInitLoadingScreenState(void) {
     memset(&g_levelTransitionParams, 0, 0xAC);
     MaybeResetActorManager(g_actorManager);
     FreeAllWidgetRecords();
-    fn_800BC7EC();
+    ReleaseAllPadTriggerPopupRecords();
     MaybeInitSoundEngineState();
     ResetFontAtlases();
 

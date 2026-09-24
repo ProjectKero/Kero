@@ -11,7 +11,7 @@
 #include "game/fn_8008A5BC.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/FreeAllWidgetRecords.h"
-#include "game/fn_800BC7EC.h"
+#include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/fn_8013FC1C.h"
 #include "game/StopAmbientTrack.h"
 #include "game/ScaleRecord.h"
@@ -151,7 +151,7 @@ void MaybeExitLevelStateAttractMode(void) {
 
     fn_8013FC1C(lbl_8029C068);
     FreeAllWidgetRecords();
-    fn_800BC7EC();
+    ReleaseAllPadTriggerPopupRecords();
     MaybeReleaseObjectPoolNodes(g_actorManager, ctx + 0x1164);
     MaybeResetActorManager(g_actorManager);
 

@@ -14,7 +14,7 @@
 #include "game/AllocScaleRecord.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/FreeAllWidgetRecords.h"
-#include "game/fn_800BC7EC.h"
+#include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/SetTaskManagerSlot.h"
 
 /* fn_800A0C2C/fn_800A0BF0 are now IDENTIFIED (game/WorkerThread.c:
@@ -84,7 +84,7 @@ void InitLevelState(void) {
     MaybeSetTaskManagerSlot(0, (void *) fn_800B9B10(1));
     ResetFontAtlases();
     FreeAllWidgetRecords();
-    fn_800BC7EC();
+    ReleaseAllPadTriggerPopupRecords();
 
     ctx = (u8 *) GameHeapAlloc(0x86B0);
     g_levelData = ctx;

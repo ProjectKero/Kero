@@ -12,7 +12,7 @@
 #include "game/MaybeResetActorManager.h"
 #include "game/Message.h"
 #include "game/FreeAllWidgetRecords.h"
-#include "game/fn_800BC7EC.h"
+#include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/SetupHubTransitionHintWidget.h"
 #include "game/fn_800BB594.h"
@@ -424,7 +424,7 @@ void InitCharacterSelectState(void) {
     MaybeResetActorManager(actorManager);
     ResetFontAtlases();
     FreeAllWidgetRecords();
-    fn_800BC7EC();
+    ReleaseAllPadTriggerPopupRecords();
     SetDvdReadMode(1);
     fn_800AD458(actorManager, g_stateAssetTable, 0, 0);
 
@@ -632,7 +632,7 @@ void ExitCharacterSelectState(void) {
         }
     }
     FreeAllWidgetRecords();
-    fn_800BC7EC();
+    ReleaseAllPadTriggerPopupRecords();
     MaybeResetActorManager(g_actorManager);
     {
         CharacterSelectState *state = (CharacterSelectState *) lbl_8029C0A8;

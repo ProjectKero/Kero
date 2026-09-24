@@ -28,7 +28,7 @@
 #include "game/fn_800BAF34.h"
 #include "game/CardWorkerThread.h"
 #include "game/FreeAllWidgetRecords.h"
-#include "game/fn_800BC7EC.h"
+#include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/fn_800BC8B8.h"
@@ -199,7 +199,7 @@ void MaybeInitSaveSlotSelectState(void) {
         MaybeResetActorManager(actorManager);
         ResetFontAtlases();
         FreeAllWidgetRecords();
-        fn_800BC7EC();
+        ReleaseAllPadTriggerPopupRecords();
         SetDvdReadMode(1);
         LoadSaveSlotSelectTextureAssets(&lbl_8029BC68, ctx);
         SetSyncDvdRead();
@@ -476,7 +476,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
  * widgets use), the help-overlay handle (+0x18, ReleasePadTriggerPopupRecord), the
  * `frameCopyPendingPtr` resource (+0x54, fn_800BEF70), `dvdAssetList`
  * (+0x50, plain GameHeapFree), the shared grow/fade-state cleanup pair
- * (FreeAllWidgetRecords/fn_800BC7EC - same pair MaybeInitSaveSlotSelectState opens
+ * (FreeAllWidgetRecords/ReleaseAllPadTriggerPopupRecords - same pair MaybeInitSaveSlotSelectState opens
  * with), and finally the whole `lbl_8029C168` block itself.
  *
  * NonMatching first-cut, ported via this project's m2c pipeline against
@@ -533,7 +533,7 @@ void MaybeExitSaveSlotSelectState(void) {
     }
 
     FreeAllWidgetRecords();
-    fn_800BC7EC();
+    ReleaseAllPadTriggerPopupRecords();
     GameHeapFree(lbl_8029C168);
     lbl_8029C168 = NULL;
 }

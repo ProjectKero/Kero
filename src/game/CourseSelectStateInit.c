@@ -20,7 +20,7 @@
 #include "game/MaybeSetSeVolume.h"
 #include "game/GameSystem.h"
 #include "game/FreeAllWidgetRecords.h"
-#include "game/fn_800BC7EC.h"
+#include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/SaveSlotState.h"
 #include "game/SetVec3.h"
 #include "game/SetupVec3AddPairedSingle.h"
@@ -131,7 +131,7 @@ void MaybeInitCourseSelectState(void) {
     MaybeSetTaskManagerSlot(0, (void *) fn_800B9B10(1));
     ResetFontAtlases();
     FreeAllWidgetRecords();
-    fn_800BC7EC();
+    ReleaseAllPadTriggerPopupRecords();
 
     state = (CourseSelectState *) GameHeapAlloc(sizeof(CourseSelectState));
     lbl_8029C0A8 = state;

@@ -14,7 +14,7 @@
 #include "game/fn_800AD458.h"
 #include "game/FindNearestNodeAndStoreResult.h"
 #include "game/FreeAllWidgetRecords.h"
-#include "game/fn_800BC7EC.h"
+#include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/fn_80134D70.h"
 #include "game/BuildRotationMatrices.h"
@@ -147,7 +147,7 @@ void MaybeInitLevelStateAttractMode(void) {
     MaybeSetTaskManagerSlot(0, (void *) fn_800B9B10(1));
     ResetFontAtlases();
     FreeAllWidgetRecords();
-    fn_800BC7EC();
+    ReleaseAllPadTriggerPopupRecords();
 
     ctx = (u8 *) GameHeapAlloc(0x86B0);
     g_levelData = ctx;

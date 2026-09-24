@@ -14,7 +14,7 @@
 #include "game/FadeState.h"
 #include "game/game.h"
 #include "game/FreeAllWidgetRecords.h"
-#include "game/fn_800BC7EC.h"
+#include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/SetIndirectWord.h"
 #include "game/FlushMessageTextureCacheEntry.h"
 #include "game/Color4f.h"
@@ -32,7 +32,7 @@ extern s32 lbl_8029BC5C; /* the slideshow's own DVD asset-table entry, forwarded
  * 0x38-byte context (GameHeapAlloc, stored to lbl_8029C108, freed by
  * game/MaybeExitSlideshowState.c's own MaybeExitSlideshowState above),
  * resets the actor manager/font atlases, unconditionally calls the same
- * 0-arg FreeAllWidgetRecords/fn_800BC7EC pair that function's own exit path also
+ * 0-arg FreeAllWidgetRecords/ReleaseAllPadTriggerPopupRecords pair that function's own exit path also
  * calls, forces synchronous DVD reads while loading the slideshow's own
  * asset via LoadDvdAssetEntry (registering up to 2 sub-images into the
  * message texture cache via MaybeFlushTextureCacheEntry if the
@@ -64,7 +64,7 @@ void MaybeInitSlideshowState(void) {
     ResetFontAtlases();
 
     FreeAllWidgetRecords();
-    fn_800BC7EC();
+    ReleaseAllPadTriggerPopupRecords();
 
     memset(blob, 0, 0x38);
 

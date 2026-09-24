@@ -6,7 +6,7 @@
 #include "game/MaybeResetActorManager.h"
 #include "game/Message.h"
 #include "game/FreeAllWidgetRecords.h"
-#include "game/fn_800BC7EC.h"
+#include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/AllocAndInitHeapRecordBlock.h"
 #include "game/fn_800AD458.h"
 #include "game/LoadDvdAssetEntry.h"
@@ -63,7 +63,7 @@ extern void *lbl_80167B98[32];
  * established, uninitialized on purpose), and stores it into the
  * shared `lbl_8029C168` pointer. Runs the cluster's shared per-screen
  * setup (`MaybeResetActorManager`/`ResetFontAtlases`/2 confirmed-0-arg
- * calls `FreeAllWidgetRecords`/`fn_800BC7EC`, also seen in
+ * calls `FreeAllWidgetRecords`/`ReleaseAllPadTriggerPopupRecords`, also seen in
  * game/MaybeExitSaveScreenState.c), opens a sound-source handle into
  * `state->unk1C` via `AllocAndInitHeapRecordBlock(0x100)` (same allocator
  * game/WaitAndFadeSaveScreenTransition.c's cluster siblings use elsewhere), then
@@ -146,7 +146,7 @@ void MaybeInitSaveScreenState(void) {
         MaybeResetActorManager(actorManager);
         ResetFontAtlases();
         FreeAllWidgetRecords();
-        fn_800BC7EC();
+        ReleaseAllPadTriggerPopupRecords();
         *(void **) ((u8 *) state + 0x1C) = AllocAndInitHeapRecordBlock(0x100);
 
         SetDvdReadMode(1);

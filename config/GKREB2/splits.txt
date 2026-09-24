@@ -2192,6 +2192,9 @@ game/fn_800BC168.c:
 game/PadTriggerPopupRecord.c:
 	.text       start:0x800BC59C end:0x800BC6D0
 
+game/ReleaseAllPadTriggerPopupRecords.c:
+	.text       start:0x800BC7EC end:0x800BC8B8
+
 game/UpdateActivePadTriggerPopupRecords.c:
 	.text       start:0x800BC998 end:0x800BCA38
 

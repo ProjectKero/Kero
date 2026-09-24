@@ -5,7 +5,7 @@
 #include "game/GameHeap.h"
 #include "game/ToggleRecordFlagAndTeardown.h"
 #include "game/FreeAllWidgetRecords.h"
-#include "game/fn_800BC7EC.h"
+#include "game/ReleaseAllPadTriggerPopupRecords.h"
 
 extern void *lbl_8029C108; /* the Slideshow state's own private blob pointer, size 0x8 per symbols.txt (sibling of game/MaybeExitGashaponState.c's own lbl_8029C0E0 and game/MaybeExitVsSetupState.c's own lbl_8029C100) */
 
@@ -15,7 +15,7 @@ extern void *lbl_8029C108; /* the Slideshow state's own private blob pointer, si
  * this comment's own earlier "1-arg, r3=state" guess): ground-truth
  * disasm shows the branch target for the guarding `if` lands directly
  * on `bl FreeAllWidgetRecords` with no register load anywhere before either
- * this call or the following `bl fn_800BC7EC` - genuinely 0-arg, not a
+ * this call or the following `bl ReleaseAllPadTriggerPopupRecords` - genuinely 0-arg, not a
  * coincidental r3=state carryover from the preceding `stw`. Matches
  * game/MaybeExitSaveScreenState.c's own already-corrected declaration for
  * the same 2 functions. */
@@ -27,7 +27,7 @@ extern void *lbl_8029C108; /* the Slideshow state's own private blob pointer, si
  *
  * GAME_STATE_SLIDESHOW (12)'s real exit handler: if the state's own
  * +0x10 field is non-NULL, releases it via ToggleRecordFlagAndTeardown and clears it;
- * unconditionally calls FreeAllWidgetRecords()/fn_800BC7EC() (both 0-arg);
+ * unconditionally calls FreeAllWidgetRecords()/ReleaseAllPadTriggerPopupRecords() (both 0-arg);
  * resets the actor manager; frees the state's own +0x34 field via
  * GameHeapFree if non-NULL (clearing it); frees the whole state blob
  * via GameHeapFree if non-NULL; clears the state pointer.
@@ -38,7 +38,7 @@ void MaybeExitSlideshowState(void) {
         *(void **) ((u8 *) lbl_8029C108 + 0x10) = NULL;
     }
     FreeAllWidgetRecords();
-    fn_800BC7EC();
+    ReleaseAllPadTriggerPopupRecords();
     MaybeResetActorManager(g_actorManager);
     if (*(void **) ((u8 *) lbl_8029C108 + 0x34) != NULL) {
         GameHeapFree(*(void **) ((u8 *) lbl_8029C108 + 0x34));

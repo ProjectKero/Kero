@@ -4,7 +4,7 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/StopAmbientTrack.h"
 #include "game/FreeAllWidgetRecords.h"
-#include "game/fn_800BC7EC.h"
+#include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/MaybeResetActorManager.h"
 #include "game/GameHeap.h"
@@ -44,7 +44,7 @@ void ExitCourseSelectState(void) {
     }
 
     FreeAllWidgetRecords();
-    fn_800BC7EC();
+    ReleaseAllPadTriggerPopupRecords();
     MaybeResetActorManager(g_actorManager);
     GameHeapFree(lbl_8029C0A8);
     lbl_8029C0A8 = NULL;

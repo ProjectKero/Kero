@@ -52,7 +52,7 @@
 #include "game/fn_8006D49C.h"
 #include "game/fn_8008A5BC.h"
 #include "game/FreeAllWidgetRecords.h"
-#include "game/fn_800BC7EC.h"
+#include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/fn_8013FC1C.h"
 #include "game/StopAmbientTrack.h"
 #include <dolphin/mtx.h>
@@ -703,7 +703,7 @@ void ExitLevelStateStrokePlay(void) {
 
     fn_8013FC1C(lbl_8029C068);
     FreeAllWidgetRecords();
-    fn_800BC7EC();
+    ReleaseAllPadTriggerPopupRecords();
     MaybeReleaseObjectPoolNodes(g_actorManager, ctx + 0x1164);
     MaybeResetActorManager(g_actorManager);
 
@@ -911,7 +911,7 @@ void InitLevelStateStrokePlay(void) {
     MaybeSetTaskManagerSlot(0, (void *) fn_800B9B10(1));
     ResetFontAtlases();
     FreeAllWidgetRecords();
-    fn_800BC7EC();
+    ReleaseAllPadTriggerPopupRecords();
 
     WriteS16RecordFields((void *) g_actorManager->eventRecords, 0, 0xDD, 0x2B, 0x13, 4, 0);
 
