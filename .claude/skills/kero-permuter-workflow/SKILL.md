@@ -145,9 +145,22 @@ background run is explicitly requested. If told the user is overwhelmed by
 background CPU/process load, kill everything immediately rather than
 evaluating each run's merit first.
 
-Killing a permuter COORDINATOR does not kill its already-spawned Windows
-`multiprocessing` workers - they become orphans. Before killing any
-process: (1) query live state fresh in the same turn (never reuse a PID
+**As of 2026-09-24, `permuter_run.py` assigns its `permuter.py` child to a
+Windows Job Object with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`** - the OS
+itself now kills the whole coordinator+worker tree the instant the
+wrapper's own process handle table closes, INCLUDING when the wrapper is
+killed abruptly (a harness tool-call abort, `taskkill`, a crash) with zero
+Python cleanup code needing to run. This closes the main historical source
+of orphaned workers (a killed foreground `bash` call taking the wrapper
+down before its `finally` block could run). Still worth a fresh
+`Get-CimInstance`/orphan sweep before ending a session, but a background
+run that gets interrupted no longer needs manual `Stop-Process` cleanup on
+its own workers as a matter of course.
+
+Killing a permuter COORDINATOR directly (`taskkill /PID <n>` without `/T`,
+or anything bypassing `permuter_run.py`'s own job-object protection above)
+still does not kill its already-spawned Windows `multiprocessing` workers -
+they become orphans. Before killing any process: (1) query live state fresh in the same turn (never reuse a PID
 from earlier in the conversation - a job may have been reseeded since);
 (2) verify identity, not just name (`Get-CimInstance Win32_Process -Filter
 "Name='python.exe'"` then confirm `CommandLine` contains
