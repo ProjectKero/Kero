@@ -34,7 +34,7 @@
  * of sibling fn_8009BC80's gap (see that file's own comment for the
  * full analysis) - `temp_r4`/`temp_r28` retyped from `u16`/`u8` to
  * plain `s32` (removes a defensive `clrlwi`/`clrlslwi` MWCC otherwise
- * emits when passing them onward), and the first `fn_800BC53C(...)`
+ * emits when passing them onward), and the first `AppendWidgetEntry(...)`
  * call's literal `NULL` first argument corrected to `temp_r3` (ground-
  * truth disasm shows retail never re-materializes r3 there - it's left
  * holding fn_800BC6D0's just-returned value). This closed 8 of the
@@ -42,9 +42,9 @@
  *
  * 2026-09 second follow-up: found and fixed the SAME real argument-order
  * bug documented in sibling sweep_8009BC80.c's own comment - the first
- * `fn_800BC53C(temp_r3, ...)` call still had its 2nd/3rd arguments
- * swapped (real call is `fn_800BC53C(temp_r3, 0, lbl_80169FF8[...], 0)`,
- * not `fn_800BC53C(temp_r3, lbl_80169FF8[...], 0, 0)`), confirmed via
+ * `AppendWidgetEntry(temp_r3, ...)` call still had its 2nd/3rd arguments
+ * swapped (real call is `AppendWidgetEntry(temp_r3, 0, lbl_80169FF8[...], 0)`,
+ * not `AppendWidgetEntry(temp_r3, lbl_80169FF8[...], 0, 0)`), confirmed via
  * the same ABI-fixed r4/r5 assignment at the call site. This is
  * orthogonal to the loop-register residual below (it doesn't change the
  * function's byte length, just corrects 2 of the many instructions that
@@ -94,7 +94,7 @@ M2C_UNK fn_800BA768(void *);
 s32 AccessBitfieldFlagRecord(void *, s32 *);
 M2C_UNK fn_800BC148(void *, s32, s32, s32);
 M2C_UNK fn_800BC158(void *, s32, s32, s32);
-M2C_UNK fn_800BC53C(void *, s32, s32, s32);
+M2C_UNK AppendWidgetEntry(void *, s32, s32, s32);
 M2C_UNK InitPadTriggerPopupRecord(void *, void *, s32, s32);
 M2C_UNK ReleasePadTriggerPopupRecord(void *);
 void *fn_800BC6D0(void *, s32, void *);
@@ -152,8 +152,8 @@ s32 fn_8009B8C4(void *arg0) {
         temp_r28 = M2C_FIELD(gameSettings, u8 *, 5);
         if ((temp_r3 = fn_800BC6D0(gameSettings, temp_r4, temp_r5)) != NULL) {
             temp_r28_2 = temp_r28 * 8;
-            fn_800BC53C(temp_r3, 0, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 0);
-            fn_800BC53C(temp_r3, 1, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2 + 4), 8);
+            AppendWidgetEntry(temp_r3, 0, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 0);
+            AppendWidgetEntry(temp_r3, 1, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2 + 4), 8);
             fn_800BC158(temp_r3, 0x1B3, 0x154, 1);
             fn_800BC148(temp_r3, 0x1B3, 0x154, 1);
             M2C_FIELD(temp_r3, u16 *, 0x28) = M2C_FIELD(temp_r3, u16 *, 0x28) & ~0x4005;

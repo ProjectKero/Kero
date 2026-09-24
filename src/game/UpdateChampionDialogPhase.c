@@ -2,7 +2,7 @@
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/AccessBitfieldFlagRecord.h"
-#include "game/fn_800BC53C.h"
+#include "game/AppendWidgetEntry.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/InitPadTriggerPopupRecord.h"
 #include "game/ConfigurePadRepeatState.h"
@@ -34,7 +34,7 @@ extern u8 lbl_80169FC8[]; /* real per-language table, 8-byte stride (indexed by 
  * On the first call for this state (`ctx->2 == 0`): allocates a widget
  * (`fn_800BC6D0`, stored at `ctx->708`) and, if it succeeded, feeds it 2
  * fields from a per-language table (`lbl_80169FC8`, indexed by
- * `GetLanguage() * 8`) via 2 `fn_800BC53C` calls (flags `0`/`8` -
+ * `GetLanguage() * 8`) via 2 `AppendWidgetEntry` calls (flags `0`/`8` -
  * NOTE the opposite flags order from game/UpdateAttractModeDialogPhase.c's own identical-
  * looking pair, confirmed via disasm, not a transcription slip).
  * Positions it via `fn_800BC158`/`fn_800BC148`, clears 2 bits on its own
@@ -71,7 +71,7 @@ extern u8 lbl_80169FC8[]; /* real per-language table, 8-byte stride (indexed by 
  * gotcha). Remaining gap is the SAME accepted `lbl_80169FC8`/
  * `lbl_80169FF8`-address CSE class already documented in this cluster's
  * sibling game/UpdateAttractModeDialogPhase.c - our compiler merges the repeated table-
- * address computation across both `fn_800BC53C` calls, retail keeps them
+ * address computation across both `AppendWidgetEntry` calls, retail keeps them
  * separate; not chased further. Also confirmed here (not just on the
  * sibling) that this isn't a wrong optimization level: -O4,p scores
  * 32/109 mismatches vs 56/120 for both -O2 and -O3 on this exact file.
@@ -87,8 +87,8 @@ s32 UpdateChampionDialogPhase(void *ctx_) {
         if (*(void **) (ctx + 0x708) != NULL) {
             u8 *entry = lbl_80169FC8 + language * 8;
 
-            fn_800BC53C(NULL, 0, *(s32 *) (entry + 4), 0);
-            fn_800BC53C(*(void **) (ctx + 0x708), 1, *(s32 *) entry, 8);
+            AppendWidgetEntry(NULL, 0, *(s32 *) (entry + 4), 0);
+            AppendWidgetEntry(*(void **) (ctx + 0x708), 1, *(s32 *) entry, 8);
         }
 
         fn_800BC158(*(s16 **) (ctx + 0x708), 0xE0, 0xC4, 1);

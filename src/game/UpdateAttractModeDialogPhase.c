@@ -4,7 +4,7 @@
 #include "game/StoreDualSlotValue.h"
 #include "game/ToggleRecordFlagAndTeardown.h"
 #include "game/AccessBitfieldFlagRecord.h"
-#include "game/fn_800BC53C.h"
+#include "game/AppendWidgetEntry.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/sweep_800BC148.h"
@@ -51,10 +51,10 @@ extern f32 lbl_8029E9FC;
  * raw `u32` "value" argument, not dereferenced - a real pointer-as-value
  * store, same class as this callee's own already-documented "can't
  * distinguish pointer vs integer at the codegen level" caveat on
- * `fn_800BC53C`), then allocates a 2nd widget (`fn_800BC6D0`, stored at
+ * `AppendWidgetEntry`), then allocates a 2nd widget (`fn_800BC6D0`, stored at
  * `ctx->708`) and - if that succeeded - feeds it 2 fields (offsets +0/+4)
  * out of a per-language table (`lbl_80169FF8`, indexed by
- * `GetLanguage() * 8`) via 2 `fn_800BC53C` calls. Finishes the
+ * `GetLanguage() * 8`) via 2 `AppendWidgetEntry` calls. Finishes the
  * first-frame setup with 2 more widget-position calls
  * (`fn_800BC158`/`fn_800BC148`), a pad-repeat config
  * (`ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA)`), and an OR'd flag bit on the
@@ -74,7 +74,7 @@ extern f32 lbl_8029E9FC;
  * Confirmed via m2c + full ground-truth disasm cross-check: every callee
  * here already has a real, independently-confirmed header elsewhere in
  * this project (`fn_800BAF1C`/`fn_800BAF28`/`ToggleRecordFlagAndTeardown`/`AccessBitfieldFlagRecord`/
- * `fn_800BC148`/`fn_800BC158`/`fn_800BC53C`/`ReleasePadTriggerPopupRecord`/`ConfigurePadRepeatState`/
+ * `fn_800BC148`/`fn_800BC158`/`AppendWidgetEntry`/`ReleasePadTriggerPopupRecord`/`ConfigurePadRepeatState`/
  * `MaybeStoreDualSlotValue`/`ClearPadSlotFlags`), so every argument count/
  * type above is a real cross-check against those, not an m2c guess -
  * only `fn_800BC6D0`'s own real arg count needed resolving (0, not m2c's
@@ -112,8 +112,8 @@ s32 UpdateAttractModeDialogPhase(void *ctx_, PadSlot *pad, f32 dt) {
         *(void **) (ctx + 0x708) = fn_800BC6D0();
 
         if (*(void **) (ctx + 0x708) != NULL) {
-            fn_800BC53C(NULL, 0, *(s32 *) (lbl_80169FF8 + language * 8 + 4), 8);
-            fn_800BC53C(*(void **) (ctx + 0x708), 1, *(s32 *) (lbl_80169FF8 + language * 8), 0);
+            AppendWidgetEntry(NULL, 0, *(s32 *) (lbl_80169FF8 + language * 8 + 4), 8);
+            AppendWidgetEntry(*(void **) (ctx + 0x708), 1, *(s32 *) (lbl_80169FF8 + language * 8), 0);
         }
 
         fn_800BC158(*(s16 **) (ctx + 0x708), 0xC4, 0xCC, 1);

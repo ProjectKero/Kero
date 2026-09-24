@@ -2,7 +2,7 @@
 #include "game/InitPadTriggerPopupRecord.h"
 #include "game/fn_800BF0A8.h"
 #include "game/sweep_800BC148.h"
-#include "game/fn_800BC53C.h"
+#include "game/AppendWidgetEntry.h"
 
 /* GetLanguage's real signature (s32 unused) - game/GetLanguage.h -
  * takes one parameter it's confirmed (True 100%) to ignore entirely,
@@ -52,14 +52,14 @@ extern s32 lbl_80169DA8[8];
  * each case picks a screen position (`boxX`/`boxY`), a "box style" byte
  * stored at the widget's own +0xE, a line count, and a per-language (or,
  * for the sound-channel-mask cases 10-13, a fixed) table of hint-line
- * content words fed to fn_800BC53C one line at a time. Cases 7/9 gate a
+ * content words fed to AppendWidgetEntry one line at a time. Cases 7/9 gate a
  * `lineStateMask` bit from `g_currentSaveSlot`'s own +0xB8/+0xBC 64-bit
  * field (read as one `(hi:lo)` pair spanning both words - same convention
  * as every other raw-cast struct access in this project, re-read fresh,
  * never cached); cases 10-13 instead loop over consecutive bit positions
  * of that same 64-bit field via 3 differently-offset/sized sub-tables,
  * each populating one hint line per set bit and flagging the FIRST such
- * line found (an inlined variant of the same fn_800BC53C-per-line loop,
+ * line found (an inlined variant of the same AppendWidgetEntry-per-line loop,
  * not routed through the shared `lineCount` loop below).
  *
  * Falls through from `kind` 0/5 directly into the shared per-line loop
@@ -67,7 +67,7 @@ extern s32 lbl_80169DA8[8];
  * [0, lineCount), computes a per-line highlight byte (8 if `i` is the
  * caller's `focusIndex`, 1 if `lineStateMask` has bit `i` set - which
  * also advances `focusIndex` past a masked-out line, 0 otherwise), calls
- * fn_800BC53C(widget, i, table[i], highlightByte), and - only when
+ * AppendWidgetEntry(widget, i, table[i], highlightByte), and - only when
  * `recordCursor` is set (kinds 0-6) - stamps a running line index into a
  * 0xC-byte-strided per-line sub-struct at +0x49 (exact sub-struct layout
  * unconfirmed).
@@ -223,7 +223,7 @@ shared_b:
             u32 lo = ((SaveSlotData *) g_currentSaveSlot)->hintSeenLo;
 
             if ((((u64) 1 << i) & (((u64) hi << 32) | lo)) != 0) {
-                fn_800BC53C(node, i, *table, 8 & -((matched == 0) & 1));
+                AppendWidgetEntry(node, i, *table, 8 & -((matched == 0) & 1));
                 matched += 1;
             }
             table += 1;
@@ -243,7 +243,7 @@ shared_b:
             u32 lo = ((SaveSlotData *) g_currentSaveSlot)->hintSeenLo;
 
             if ((((u64) 1 << bit) & (((u64) hi << 32) | lo)) != 0) {
-                fn_800BC53C(node, bit, *table, 8 & -((matched == 0) & 1));
+                AppendWidgetEntry(node, bit, *table, 8 & -((matched == 0) & 1));
                 matched += 1;
             }
             table += 1;
@@ -263,7 +263,7 @@ shared_b:
             u32 lo = ((SaveSlotData *) g_currentSaveSlot)->hintSeenLo;
 
             if ((((u64) 1 << bit) & (((u64) hi << 32) | lo)) != 0) {
-                fn_800BC53C(node, bit, *table, 8 & -((matched == 0) & 1));
+                AppendWidgetEntry(node, bit, *table, 8 & -((matched == 0) & 1));
                 matched += 1;
             }
             table += 1;
@@ -283,7 +283,7 @@ shared_b:
             u32 lo = ((SaveSlotData *) g_currentSaveSlot)->hintSeenLo;
 
             if ((((u64) 1 << bit) & (((u64) hi << 32) | lo)) != 0) {
-                fn_800BC53C(node, bit, *table, 8 & -((matched == 0) & 1));
+                AppendWidgetEntry(node, bit, *table, 8 & -((matched == 0) & 1));
                 matched += 1;
             }
             table += 1;
@@ -330,7 +330,7 @@ shared_loop: {
             } else if (i == focusIndex) {
                 lineFlag = 8;
             }
-            fn_800BC53C(node, i, *table, lineFlag);
+            AppendWidgetEntry(node, i, *table, lineFlag);
             if (recordCursor != 0) {
                 *(cursor + 0x49) = (u8) (i + 1);
             }

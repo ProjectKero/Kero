@@ -21,9 +21,9 @@
  * and the function's byte length now matches retail exactly (576/576).
  * 2026-09 second follow-up: found and fixed the SAME real argument-order
  * bug documented in sibling sweep_8009BC80.c's own comment - the first
- * `fn_800BC53C(temp_r3, ...)` call had its 2nd/3rd arguments swapped
- * (real call is `fn_800BC53C(temp_r3, 0, lbl_80169FF8[...], 0)`, not
- * `fn_800BC53C(temp_r3, lbl_80169FF8[...], 0, 0)`) - confirmed via the
+ * `AppendWidgetEntry(temp_r3, ...)` call had its 2nd/3rd arguments swapped
+ * (real call is `AppendWidgetEntry(temp_r3, 0, lbl_80169FF8[...], 0)`, not
+ * `AppendWidgetEntry(temp_r3, lbl_80169FF8[...], 0, 0)`) - confirmed via the
  * ABI-fixed r4/r5 assignment at the call site in ground-truth disasm.
  * Fixed, closing 2 of the previous 15 instruction mismatches.
  *
@@ -41,7 +41,7 @@
  * operand-order tie (rawdiff shows one real difference, at +0xc0), same
  * shape as sibling sweep_8009B638.c/sweep_8009BC80.c: retail's `add r5,
  * r0, r28` (base-then-index) vs our `add r5, r28, r0` (index-then-base),
- * inside the SECOND `fn_800BC53C(temp_r3, 1, M2C_FIELD(lbl_80169FF8, s32
+ * inside the SECOND `AppendWidgetEntry(temp_r3, 1, M2C_FIELD(lbl_80169FF8, s32
  * *, temp_r28_2 + 4), 8)` call's address computation. decomp-permuter
  * genetic/population mode ran 20,387 iterations this pass (-j 18,
  * --best-only --stop-on-zero, 480s stall timeout, isolated
@@ -69,7 +69,7 @@ M2C_UNK fn_800BA768(void *);
 s32 AccessBitfieldFlagRecord(void *, s32 *);
 M2C_UNK fn_800BC148(void *, s32, s32, s32);
 M2C_UNK fn_800BC158(void *, s32, s32, s32);
-M2C_UNK fn_800BC53C(void *, s32, s32, s32);
+M2C_UNK AppendWidgetEntry(void *, s32, s32, s32);
 M2C_UNK ReleasePadTriggerPopupRecord(void *);
 void *fn_800BC6D0(void *, s32, void *);
 extern u8 g_gameSettings;
@@ -111,8 +111,8 @@ s32 fn_8009BF64(void *arg0) {
         temp_r28 = M2C_FIELD(gameSettings, u8 *, 5);
         if ((temp_r3 = fn_800BC6D0_wrapper(gameSettings, temp_r4, temp_r5)) != NULL) {
             temp_r28_2 = temp_r28 * 8;
-            fn_800BC53C(temp_r3, 0, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 0);
-            fn_800BC53C(temp_r3, 1, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2 + 4), 8);
+            AppendWidgetEntry(temp_r3, 0, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 0);
+            AppendWidgetEntry(temp_r3, 1, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2 + 4), 8);
             fn_800BC158(temp_r3, 0x1B3, 0x154, 1);
             fn_800BC148(temp_r3, 0x1B3, 0x154, 1);
             M2C_FIELD(temp_r3, u16 *, 0x28) = M2C_FIELD(temp_r3, u16 *, 0x28) & ~0x4005;

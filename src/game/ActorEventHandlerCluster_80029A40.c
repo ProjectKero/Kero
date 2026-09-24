@@ -4,12 +4,12 @@
 #include "game/game.h"
 #include "game/GameSystem.h"
 #include "game/HistoryRingBuffer.h"
-#include "game/fn_800BC450.h"
+#include "game/SetWidgetEntryFlags.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/fn_80134B2C.h"
 #include "game/sweep_800BA7E8.h"
 #include "game/sweep_800BC148.h"
-#include "game/fn_800BC53C.h"
+#include "game/AppendWidgetEntry.h"
 #include "game/OpCheckOwnerArrayElementFieldZero.h"
 #include "game/OpClearBitFlagOnIndirectPtr1.h"
 #include "game/OpCopyIndirectFieldOrZero1.h"
@@ -244,7 +244,7 @@ void OpCopyArgsAndInvokeHandler(ActorEventRecord *record, void *stack) {
  * record->ownerPtr, stack[-1])`, then `obj = fn_800BC6D0(res)`. `res`'s
  * first word is a count; for each of `res`'s following words, resolves
  * it via `ResolveRelOffsetEntry(record->ownerPtr, res[i+1])` and calls
- * `fn_800BC53C(obj, i, resolvedElem, 0)`. Then `fn_800BC450(obj,
+ * `AppendWidgetEntry(obj, i, resolvedElem, 0)`. Then `SetWidgetEntryFlags(obj,
  * stack[-2], 8)`, stashes `obj` into `record->ptr0x24`, computes `half =
  * (0x1E0 - ptr0x24->unkd * ptr0x24->unk34) / 2` (byte * halfword,
  * signed division), calls `fn_800BC158(ptr0x24, 0xC0, half, 1)` then
@@ -277,10 +277,10 @@ void OpBuildCenteredResolvedArrayDisplayObject(ActorEventRecord *record, void *s
 
         p++;
         elem = ResolveRelOffsetEntry((s32) record->ownerPtr, val);
-        fn_800BC53C(obj, i, elem, 0);
+        AppendWidgetEntry(obj, i, elem, 0);
     }
 
-    fn_800BC450(obj, arg2, 8);
+    SetWidgetEntryFlags(obj, arg2, 8);
     record->ptr0x24 = obj;
 
     {

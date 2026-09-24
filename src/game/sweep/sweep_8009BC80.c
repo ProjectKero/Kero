@@ -29,7 +29,7 @@
  *      incidentally also fixed the same-shaped `temp_r28 * 8` issue
  *      (retail's plain `slwi r28,r28,3` vs our `clrlslwi`) once
  *      `temp_r28` was given the same `s32` treatment instead of `u8`.
- *   2. The FIRST `fn_800BC53C(...)` call in case 0 was decompiled with
+ *   2. The FIRST `AppendWidgetEntry(...)` call in case 0 was decompiled with
  *      a literal `NULL` first argument - but ground-truth disasm shows
  *      retail never re-materializes r3 before that call at all; r3 is
  *      simply left holding whatever `fn_800BC6D0`'s call just returned
@@ -42,12 +42,12 @@
  *
  * 2026-09 second follow-up: found and fixed a THIRD real bug, shared with
  * siblings sweep_8009BF64.c/sweep_8009B638.c/sweep_8009B8C4.c - the FIRST
- * `fn_800BC53C(temp_r3, ...)` call in case 0 had its 2nd and 3rd arguments
+ * `AppendWidgetEntry(temp_r3, ...)` call in case 0 had its 2nd and 3rd arguments
  * swapped. Ground-truth disasm shows retail's call sequence ends with
  * r4=0 (`li r4,0x0`) and r5=the `lbl_80169FF8[temp_r28*8]` table lookup
  * (`lwzx r5,r5,r28`) - i.e. the real call is
- * `fn_800BC53C(temp_r3, 0, lbl_80169FF8[...], 0)`, not
- * `fn_800BC53C(temp_r3, lbl_80169FF8[...], 0, 0)` as originally
+ * `AppendWidgetEntry(temp_r3, 0, lbl_80169FF8[...], 0)`, not
+ * `AppendWidgetEntry(temp_r3, lbl_80169FF8[...], 0, 0)` as originally
  * decompiled (an m2c misread of the ABI register mapping, not a codegen
  * quirk - argument position is fixed by the calling convention regardless
  * of instruction scheduling, so a swapped final r4/r5 assignment can only
@@ -74,7 +74,7 @@
  * short-run false negative. Same shape as sibling sweep_8009B638.c/
  * sweep_8009BF64.c: a single commutative-add operand-order tie, retail's
  * `add r5, r0, r28` (base-then-index) at +0xe0 vs our `add r5, r28, r0`
- * (index-then-base), inside the SECOND `fn_800BC53C(new_var[1], 1,
+ * (index-then-base), inside the SECOND `AppendWidgetEntry(new_var[1], 1,
  * M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2 + 4), 8)` call's address
  * computation. decomp-permuter genetic/population mode ran 23,254
  * iterations (-j 18, --best-only --stop-on-zero, 480s stall timeout,
@@ -105,7 +105,7 @@ M2C_UNK fn_800BA768(void *);
 s32 AccessBitfieldFlagRecord(void *, s32 *);
 M2C_UNK fn_800BC148(void *, s32, s32, s32);
 M2C_UNK fn_800BC158(void *, s32, s32, s32);
-M2C_UNK fn_800BC53C(void *, s32, s32, s32);
+M2C_UNK AppendWidgetEntry(void *, s32, s32, s32);
 M2C_UNK ReleasePadTriggerPopupRecord(void *);
 void *fn_800BC6D0(void *, s32, void *);
 extern u8 g_gameSettings;
@@ -146,8 +146,8 @@ s32 fn_8009BC80(void *arg0) {
         temp_r28 = M2C_FIELD(gameSettings, u8 *, 5);
         if ((new_var[1] = fn_800BC6D0(gameSettings, temp_r4, temp_r5)) != NULL) {
             temp_r28_2 = temp_r28 * 8;
-            fn_800BC53C(new_var[1], 0, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 0);
-            fn_800BC53C(new_var[1], 1, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2 + 4), 8);
+            AppendWidgetEntry(new_var[1], 0, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 0);
+            AppendWidgetEntry(new_var[1], 1, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2 + 4), 8);
             fn_800BC158(new_var[1], 0x1B3, 0x154, 1);
             fn_800BC148(new_var[1], 0x1B3, 0x154, 1);
             M2C_FIELD(new_var[1], u16 *, 0x28) = M2C_FIELD(new_var[1], u16 *, 0x28) & ~0x4005;

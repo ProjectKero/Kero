@@ -8,7 +8,7 @@
  * sweep_8009BF64.c). Same Memory Card Manager widget-setup body as that
  * sibling, but reads lbl_80169B4C[language]+0x24 (a third field of the
  * same per-language struct - entry 5/sweep_8009BC80.c reads +4, entry
- * 11/sweep_8009BF64.c reads +0x20), swaps the two fn_800BC53C() 3rd/4th
+ * 11/sweep_8009BF64.c reads +0x20), swaps the two AppendWidgetEntry() 3rd/4th
  * arguments relative to its sibling, and its post-poll logic is a real
  * 2-switch cascade (not sweep_8009BF64.c's single comparison) plus an
  * extra `arg0->+4 & 0x1F0000` flag check in the completion branch not
@@ -16,7 +16,7 @@
  *
  * 2026-09 follow-up: applied the same 2 real bug fixes from sibling
  * sweep_8009BC80.c/sweep_8009BF64.c (temp_r4/temp_r28 retyped `s32`
- * instead of `u16`/`u8`; the first `fn_800BC53C(...)` call's literal
+ * instead of `u16`/`u8`; the first `AppendWidgetEntry(...)` call's literal
  * `NULL` corrected to `temp_r3`, confirmed by ground-truth disasm that
  * r3 is left holding fn_800BC6D0's just-returned value there too).
  * This is a genuine, ground-truth-confirmed fix and DOES clean up that
@@ -53,7 +53,7 @@ M2C_UNK fn_800BA768(void *);
 s32 AccessBitfieldFlagRecord(void *, s32 *);
 M2C_UNK fn_800BC148(void *, s32, s32, s32);
 M2C_UNK fn_800BC158(void *, s32, s32, s32);
-M2C_UNK fn_800BC53C(void *, s32, s32, s32);
+M2C_UNK AppendWidgetEntry(void *, s32, s32, s32);
 M2C_UNK ReleasePadTriggerPopupRecord(void *);
 void *fn_800BC6D0(void *, s32, void *);
 extern u8 g_gameSettings;
@@ -91,8 +91,8 @@ s32 fn_8009C1A4(void *arg0) {
         temp_r28 = M2C_FIELD(gameSettings, u8 *, 5);
         if ((temp_r3 = fn_800BC6D0(gameSettings, temp_r4, temp_r5)) != NULL) {
             temp_r28_2 = temp_r28 * 8;
-            fn_800BC53C(temp_r3, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 8, 0);
-            fn_800BC53C(temp_r3, 1, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2 + 4), 0);
+            AppendWidgetEntry(temp_r3, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2), 8, 0);
+            AppendWidgetEntry(temp_r3, 1, M2C_FIELD(lbl_80169FF8, s32 *, temp_r28_2 + 4), 0);
             fn_800BC158(temp_r3, 0x1B3, 0x154, 1);
             fn_800BC148(temp_r3, 0x1B3, 0x154, 1);
             M2C_FIELD(temp_r3, u16 *, 0x28) = M2C_FIELD(temp_r3, u16 *, 0x28) & ~0x4005;
