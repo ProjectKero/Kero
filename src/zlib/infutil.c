@@ -3,14 +3,6 @@
  * For conditions of distribution and use, see copyright notice in zlib.h
  */
 
-/* Real, verbatim zlib 1.1.3 infutil.c source, wired up to confirmed
- * retail addresses. inflate_mask (a DATA symbol, not a function) is
- * upstream's first declaration and also retail's real layout order here
- * - no reordering needed, unlike this cluster's other files, since there
- * is exactly one function (inflate_flush) and one data object
- * (inflate_mask) and their relative order doesn't affect either's own
- * bytes.
- */
 
 #include "zlib/zutil.h"
 #include "zlib/infblock.h"
@@ -23,23 +15,7 @@ struct inflate_codes_state {int dummy;}; /* for buggy compilers */
 /**
  * @note Address: 0x80261A80 (.data)
  * @note Size: 0x44
- * @note Match: 100%
- *
- * Real zlib 1.1.3 inflate_mask - confirmed via direct DOL byte extraction
- * (matches this exact 17-entry table) and already renamed from its prior
- * placeholder "lbl_80261A80" in symbols.txt. The symbol's PRE-EXISTING
- * auto-derived size (0x48) was actually 4 bytes too large - direct DOL
- * byte extraction at 0x80261AC0-0x80261AC8 shows the real 17th entry
- * (0xffff) at +0x40 followed by one genuinely unclaimed zero padding word
- * at +0x44, with jumptable_80261AC8's own real content starting exactly
- * at +0x48 - so the true C array is 0x44 bytes and symbols.txt/splits.txt
- * were corrected to match (0x48 would have silently claimed 4 bytes past
- * this array's real end). Sits inside a larger previously-unclaimed
- * .data gap shared with several of this project's own anonymous jump-
- * table symbols (jumptable_802619F8/_80261A30/_80261A58/_80261AC8) used
- * by inflate.c/infblock.c/infcodes.c's own `switch` statements - only
- * this narrow 0x44-byte slice is claimed here, the jump tables and the
- * trailing pad word are left in their existing unclaimed placement.
+ * @note Match: 100% (fuzzy)
  */
 uInt inflate_mask[17] = {
     0x0000,
@@ -52,13 +28,6 @@ uInt inflate_mask[17] = {
  * @note Address: 0x8013EC98
  * @note Size: 0x180
  * @note Match: 100% (fuzzy)
- *
- * NEWLY LANDED - real zlib 1.1.3 inflate_flush, copies as much as
- * possible from the sliding window to the caller's output buffer. Real
- * confirmed `bl` callers: inflate_blocks's own LEAVE macro expansion and
- * several of its FLUSH-macro call sites (src/zlib/infblock.c), and
- * inflate_codes's own LEAVE/FLUSH sites (src/zlib/infcodes.c) - both via
- * the shared LEAVE/FLUSH macros in include/zlib/infutil.h.
  */
 int inflate_flush(s, z, r)
 inflate_blocks_statef *s;

@@ -3,39 +3,6 @@
  * For conditions of distribution and use, see copyright notice in zlib.h
  */
 
-/* Real, verbatim zlib 1.1.3 inftrees.c source, wired up to confirmed
- * retail addresses. Functions are laid out below in RETAIL ADDRESS ORDER
- * (inflate_trees_fixed, inflate_trees_dynamic, inflate_trees_bits,
- * huft_build) rather than upstream inftrees.c's own top-to-bottom order
- * (huft_build, inflate_trees_bits, inflate_trees_dynamic,
- * inflate_trees_fixed) - the exact same "retail order is the reverse of
- * upstream source order" pattern already confirmed and documented for
- * every other landed file in this cluster (see src/zlib/infblock.c's and
- * src/zlib/infcodes.c's own top comments). huft_build's existing forward
- * declaration (`local int huft_build OF((...));` below) is what makes
- * this legal C despite huft_build being textually defined last while its
- * 3 callers precede it.
- *
- * Confirmed via direct disasm (not assumed): huft_build (0x8013BEA8) is a
- * real, separately-compiled `bl` target - NOT inlined - from all 3 call
- * sites (inflate_trees_bits has 1 real `bl 0x8013bea8` at 0x8013be38;
- * inflate_trees_dynamic has 2, at 0x8013bc84 and 0x8013bd10; confirmed via
- * elfutil.py's callers scan over the whole retail .text section, which
- * found exactly these 3 and no others). So unlike infblock.c's
- * inflate_blocks_free/inflate_blocks_new/inflate_blocks_reset trio, this
- * file needs no combined-TU `-inline deferred,auto` trick - ordinary
- * per-file compilation with a real bl is exactly what retail did.
- * inflate_trees_fixed (0x8013BBBC) makes ZERO real `bl`s to huft_build
- * (confirmed: its whole compiled body is only 0x30 bytes, just loading
- * the 4 static fixed_bl/fixed_bd/fixed_tl/fixed_td globals and returning)
- * - this matches STDC being defined project-wide for zlib objects, which
- * (per this file's own `#if !defined(BUILDFIXED) && !defined(STDC)`)
- * leaves BUILDFIXED undefined and takes the `#include "zlib/inffixed.h"`
- * precomputed-static-table path instead of the runtime-build-via-
- * huft_build path - independently confirmed by inflate_trees_fixed's real
- * tiny size, which is inconsistent with the ~0x1a0-byte runtime-build
- * version of this function.
- */
 
 #include "zlib/zutil.h"
 #include "zlib/inftrees.h"
@@ -121,229 +88,13 @@ local const uInt cpdext[30] = { /* Extra bits for distance codes */
  */
 
 
-/* build fixed tables only once--keep them here */
-#ifdef BUILDFIXED
-local int fixed_built = 0;
-#define FIXEDH 544      /* number of hufts used by fixed tables */
-local inflate_huft fixed_mem[FIXEDH];
-local uInt fixed_bl;
-local uInt fixed_bd;
-local inflate_huft *fixed_tl;
-local inflate_huft *fixed_td;
-#else
-#include "zlib/inffixed.h"
-#endif
-
-
-/**
- * @note Address: 0x8013BBBC
- * @note Size: 0x30
- * @note Match: 100% (fuzzy)
- *
- * Real zlib 1.1.3 inflate_trees_fixed. STDC is defined project-wide for
- * zlib objects, so BUILDFIXED is NOT defined here (see this file's own
- * top comment) - this compiles down to just returning the 4
- * already-generated fixed_bl/fixed_bd/fixed_tl/fixed_td globals from
- * include/zlib/inffixed.h (no huft_build call).
- */
-int inflate_trees_fixed(bl, bd, tl, td, z)
-uIntf *bl;               /* literal desired/actual bit depth */
-uIntf *bd;               /* distance desired/actual bit depth */
-inflate_huft * FAR *tl;  /* literal/length tree result */
-inflate_huft * FAR *td;  /* distance tree result */
-z_streamp z;             /* for memory allocation */
-{
-#ifdef BUILDFIXED
-  /* build fixed tables if not already */
-  if (!fixed_built)
-  {
-    int k;              /* temporary variable */
-    uInt f = 0;         /* number of hufts used in fixed_mem */
-    uIntf *c;           /* length list for huft_build */
-    uIntf *v;           /* work area for huft_build */
-
-    /* allocate memory */
-    if ((c = (uIntf*)ZALLOC(z, 288, sizeof(uInt))) == Z_NULL)
-      return Z_MEM_ERROR;
-    if ((v = (uIntf*)ZALLOC(z, 288, sizeof(uInt))) == Z_NULL)
-    {
-      ZFREE(z, c);
-      return Z_MEM_ERROR;
-    }
-
-    /* literal table */
-    for (k = 0; k < 144; k++)
-      c[k] = 8;
-    for (; k < 256; k++)
-      c[k] = 9;
-    for (; k < 280; k++)
-      c[k] = 7;
-    for (; k < 288; k++)
-      c[k] = 8;
-    fixed_bl = 9;
-    huft_build(c, 288, 257, cplens, cplext, &fixed_tl, &fixed_bl,
-               fixed_mem, &f, v);
-
-    /* distance table */
-    for (k = 0; k < 30; k++)
-      c[k] = 5;
-    fixed_bd = 5;
-    huft_build(c, 30, 0, cpdist, cpdext, &fixed_td, &fixed_bd,
-               fixed_mem, &f, v);
-
-    /* done */
-    ZFREE(z, v);
-    ZFREE(z, c);
-    fixed_built = 1;
-  }
-#endif
-  *bl = fixed_bl;
-  *bd = fixed_bd;
-  *tl = fixed_tl;
-  *td = fixed_td;
-  return Z_OK;
-}
-
-
-/**
- * @note Address: 0x8013BBEC
- * @note Size: 0x1CC
- * @note Match: 113/115 words (98.26%)
- *
- * Real zlib 1.1.3 inflate_trees_dynamic. Makes 2 real confirmed `bl`s to
- * huft_build (0x8013BEA8, below in this same file) - one for the
- * literal/length tree, one for the distance tree.
- *
- * Residual: 1 relocation (2 words, hi/lo) referencing this file's own
- * `inflate_copyright` string - retail places it at its own distinct
- * address, our compile instead references it through an anonymous
- * whole-TU-pooled rodata blob alongside other string literals in this
- * file. Not a content difference (same bytes), a string-pooling
- * structural difference; not chased further this pass.
- */
-int inflate_trees_dynamic(nl, nd, c, bl, bd, tl, td, hp, z)
-uInt nl;                /* number of literal/length codes */
-uInt nd;                /* number of distance codes */
-uIntf *c;               /* that many (total) code lengths */
-uIntf *bl;              /* literal desired/actual bit depth */
-uIntf *bd;              /* distance desired/actual bit depth */
-inflate_huft * FAR *tl; /* literal/length tree result */
-inflate_huft * FAR *td; /* distance tree result */
-inflate_huft *hp;       /* space for trees */
-z_streamp z;            /* for messages */
-{
-  int r;
-  uInt hn = 0;          /* hufts used in space */
-  uIntf *v;             /* work area for huft_build */
-
-  /* allocate work area */
-  if ((v = (uIntf*)ZALLOC(z, 288, sizeof(uInt))) == Z_NULL)
-    return Z_MEM_ERROR;
-
-  /* build literal/length tree */
-  r = huft_build(c, nl, 257, cplens, cplext, tl, bl, hp, &hn, v);
-  if (r != Z_OK || *bl == 0)
-  {
-    if (r == Z_DATA_ERROR)
-      z->msg = (char*)"oversubscribed literal/length tree";
-    else if (r != Z_MEM_ERROR)
-    {
-      z->msg = (char*)"incomplete literal/length tree";
-      r = Z_DATA_ERROR;
-    }
-    ZFREE(z, v);
-    return r;
-  }
-
-  /* build distance tree */
-  r = huft_build(c + nl, nd, 0, cpdist, cpdext, td, bd, hp, &hn, v);
-  if (r != Z_OK || (*bd == 0 && nl > 257))
-  {
-    if (r == Z_DATA_ERROR)
-      z->msg = (char*)"oversubscribed distance tree";
-    else if (r == Z_BUF_ERROR) {
-#ifdef PKZIP_BUG_WORKAROUND
-      r = Z_OK;
-    }
-#else
-      z->msg = (char*)"incomplete distance tree";
-      r = Z_DATA_ERROR;
-    }
-    else if (r != Z_MEM_ERROR)
-    {
-      z->msg = (char*)"empty distance tree with lengths";
-      r = Z_DATA_ERROR;
-    }
-    ZFREE(z, v);
-    return r;
-#endif
-  }
-
-  /* done */
-  ZFREE(z, v);
-  return Z_OK;
-}
-
-
-/**
- * @note Address: 0x8013BDB8
- * @note Size: 0xF0
- * @note Match: 56/60 words (93.33%)
- *
- * Real zlib 1.1.3 inflate_trees_bits. Makes 1 real confirmed
- * `bl 0x8013bea8` to huft_build at 0x8013be38 (disasm-verified).
- *
- * Residual: 2 relocations (4 words, hi/lo pairs) referencing this
- * function's own 2 error-message string literals ("oversubscribed
- * dynamic bit lengths tree" / "incomplete dynamic bit lengths tree") -
- * same anonymous-pooled-string-vs-real-address class as
- * inflate_trees_dynamic's own residual above; not chased further this
- * pass.
- */
-int inflate_trees_bits(c, bb, tb, hp, z)
-uIntf *c;               /* 19 code lengths */
-uIntf *bb;              /* bits tree desired/actual depth */
-inflate_huft * FAR *tb; /* bits tree result */
-inflate_huft *hp;       /* space for trees */
-z_streamp z;            /* for messages */
-{
-  int r;
-  uInt hn = 0;          /* hufts used in space */
-  uIntf *v;             /* work area for huft_build */
-
-  if ((v = (uIntf*)ZALLOC(z, 19, sizeof(uInt))) == Z_NULL)
-    return Z_MEM_ERROR;
-  r = huft_build(c, 19, 19, (uIntf*)Z_NULL, (uIntf*)Z_NULL,
-                 tb, bb, hp, &hn, v);
-  if (r == Z_DATA_ERROR)
-    z->msg = (char*)"oversubscribed dynamic bit lengths tree";
-  else if (r == Z_BUF_ERROR || *bb == 0)
-  {
-    z->msg = (char*)"incomplete dynamic bit lengths tree";
-    r = Z_DATA_ERROR;
-  }
-  ZFREE(z, v);
-  return r;
-}
-
-
 /* If BMAX needs to be larger than 16, then h and x[] should be uLong. */
 #define BMAX 15         /* maximum bit length of any code */
 
 /**
  * @note Address: 0x8013BEA8
- * @note Size: 0x534 (0x8013BEA8-0x8013C3DC, the gap immediately before
- * zlib/inflate.c's own real start at 0x8013C3DC - disasm-confirmed: its
- * prologue's unrolled `c[]`-array zeroing loop, generated by this
- * function's own `C4` macro, matches exactly at 0x8013bea8).
- *
+ * @note Size: 0x534
  * @note Match: 100% (fuzzy)
- *
- * Real zlib 1.1.3 huft_build, the core Huffman table builder shared by
- * all 3 inflate_trees_* entry points above. Textually defined LAST in
- * this file (matching retail's real address order) even though it is
- * declared first upstream - legal here only because of the
- * `local int huft_build OF((...));` forward declaration up top.
  */
 local int huft_build(b, n, s, d, e, t, m, hp, hn, v)
 uIntf *b;               /* code lengths in bits (all assumed <= BMAX) */
@@ -544,3 +295,184 @@ uIntf *v;               /* working area: values in order of bit length */
   /* Return Z_BUF_ERROR if we were given an incomplete table */
   return y != 0 && g != 1 ? Z_BUF_ERROR : Z_OK;
 }
+
+
+/**
+ * @note Address: 0x8013BDB8
+ * @note Size: 0xF0
+ * @note Match: 100% (fuzzy)
+ */
+int inflate_trees_bits(c, bb, tb, hp, z)
+uIntf *c;               /* 19 code lengths */
+uIntf *bb;              /* bits tree desired/actual depth */
+inflate_huft * FAR *tb; /* bits tree result */
+inflate_huft *hp;       /* space for trees */
+z_streamp z;            /* for messages */
+{
+  int r;
+  uInt hn = 0;          /* hufts used in space */
+  uIntf *v;             /* work area for huft_build */
+
+  if ((v = (uIntf*)ZALLOC(z, 19, sizeof(uInt))) == Z_NULL)
+    return Z_MEM_ERROR;
+  r = huft_build(c, 19, 19, (uIntf*)Z_NULL, (uIntf*)Z_NULL,
+                 tb, bb, hp, &hn, v);
+  if (r == Z_DATA_ERROR)
+    z->msg = (char*)"oversubscribed dynamic bit lengths tree";
+  else if (r == Z_BUF_ERROR || *bb == 0)
+  {
+    z->msg = (char*)"incomplete dynamic bit lengths tree";
+    r = Z_DATA_ERROR;
+  }
+  ZFREE(z, v);
+  return r;
+}
+
+
+/**
+ * @note Address: 0x8013BBEC
+ * @note Size: 0x1CC
+ * @note Match: 100% (fuzzy)
+ */
+int inflate_trees_dynamic(nl, nd, c, bl, bd, tl, td, hp, z)
+uInt nl;                /* number of literal/length codes */
+uInt nd;                /* number of distance codes */
+uIntf *c;               /* that many (total) code lengths */
+uIntf *bl;              /* literal desired/actual bit depth */
+uIntf *bd;              /* distance desired/actual bit depth */
+inflate_huft * FAR *tl; /* literal/length tree result */
+inflate_huft * FAR *td; /* distance tree result */
+inflate_huft *hp;       /* space for trees */
+z_streamp z;            /* for messages */
+{
+  int r;
+  uInt hn = 0;          /* hufts used in space */
+  uIntf *v;             /* work area for huft_build */
+
+  /* allocate work area */
+  if ((v = (uIntf*)ZALLOC(z, 288, sizeof(uInt))) == Z_NULL)
+    return Z_MEM_ERROR;
+
+  /* build literal/length tree */
+  r = huft_build(c, nl, 257, cplens, cplext, tl, bl, hp, &hn, v);
+  if (r != Z_OK || *bl == 0)
+  {
+    if (r == Z_DATA_ERROR)
+      z->msg = (char*)"oversubscribed literal/length tree";
+    else if (r != Z_MEM_ERROR)
+    {
+      z->msg = (char*)"incomplete literal/length tree";
+      r = Z_DATA_ERROR;
+    }
+    ZFREE(z, v);
+    return r;
+  }
+
+  /* build distance tree */
+  r = huft_build(c + nl, nd, 0, cpdist, cpdext, td, bd, hp, &hn, v);
+  if (r != Z_OK || (*bd == 0 && nl > 257))
+  {
+    if (r == Z_DATA_ERROR)
+      z->msg = (char*)"oversubscribed distance tree";
+    else if (r == Z_BUF_ERROR) {
+#ifdef PKZIP_BUG_WORKAROUND
+      r = Z_OK;
+    }
+#else
+      z->msg = (char*)"incomplete distance tree";
+      r = Z_DATA_ERROR;
+    }
+    else if (r != Z_MEM_ERROR)
+    {
+      z->msg = (char*)"empty distance tree with lengths";
+      r = Z_DATA_ERROR;
+    }
+    ZFREE(z, v);
+    return r;
+#endif
+  }
+
+  /* done */
+  ZFREE(z, v);
+  return Z_OK;
+}
+
+
+/* build fixed tables only once--keep them here */
+#ifdef BUILDFIXED
+local int fixed_built = 0;
+#define FIXEDH 544      /* number of hufts used by fixed tables */
+local inflate_huft fixed_mem[FIXEDH];
+local uInt fixed_bl;
+local uInt fixed_bd;
+local inflate_huft *fixed_tl;
+local inflate_huft *fixed_td;
+#else
+#include "zlib/inffixed.h"
+#endif
+
+
+/**
+ * @note Address: 0x8013BBBC
+ * @note Size: 0x30
+ * @note Match: 100% (fuzzy)
+ */
+int inflate_trees_fixed(bl, bd, tl, td, z)
+uIntf *bl;               /* literal desired/actual bit depth */
+uIntf *bd;               /* distance desired/actual bit depth */
+inflate_huft * FAR *tl;  /* literal/length tree result */
+inflate_huft * FAR *td;  /* distance tree result */
+z_streamp z;             /* for memory allocation */
+{
+#ifdef BUILDFIXED
+  /* build fixed tables if not already */
+  if (!fixed_built)
+  {
+    int k;              /* temporary variable */
+    uInt f = 0;         /* number of hufts used in fixed_mem */
+    uIntf *c;           /* length list for huft_build */
+    uIntf *v;           /* work area for huft_build */
+
+    /* allocate memory */
+    if ((c = (uIntf*)ZALLOC(z, 288, sizeof(uInt))) == Z_NULL)
+      return Z_MEM_ERROR;
+    if ((v = (uIntf*)ZALLOC(z, 288, sizeof(uInt))) == Z_NULL)
+    {
+      ZFREE(z, c);
+      return Z_MEM_ERROR;
+    }
+
+    /* literal table */
+    for (k = 0; k < 144; k++)
+      c[k] = 8;
+    for (; k < 256; k++)
+      c[k] = 9;
+    for (; k < 280; k++)
+      c[k] = 7;
+    for (; k < 288; k++)
+      c[k] = 8;
+    fixed_bl = 9;
+    huft_build(c, 288, 257, cplens, cplext, &fixed_tl, &fixed_bl,
+               fixed_mem, &f, v);
+
+    /* distance table */
+    for (k = 0; k < 30; k++)
+      c[k] = 5;
+    fixed_bd = 5;
+    huft_build(c, 30, 0, cpdist, cpdext, &fixed_td, &fixed_bd,
+               fixed_mem, &f, v);
+
+    /* done */
+    ZFREE(z, v);
+    ZFREE(z, c);
+    fixed_built = 1;
+  }
+#endif
+  *bl = fixed_bl;
+  *bd = fixed_bd;
+  *tl = fixed_tl;
+  *td = fixed_td;
+  return Z_OK;
+}
+
+

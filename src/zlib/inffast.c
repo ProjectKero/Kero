@@ -3,14 +3,6 @@
  * For conditions of distribution and use, see copyright notice in zlib.h
  */
 
-/* Real, verbatim zlib 1.1.3 inffast.c source, wired up to a confirmed
- * retail address. Only one real function lives here (inflate_fast) so
- * there's no upstream-vs-retail function-order question like the other
- * files in this cluster. Its real `bl` callers are inflate_codes
- * (src/zlib/infcodes.c, START case, `#ifndef SLOW` fast-path) - real
- * confirmed callee address 0x8013CC04, matching this function's own real
- * address below exactly.
- */
 
 #include "zlib/zutil.h"
 #include "zlib/inftrees.h"
@@ -18,12 +10,6 @@
 #include "zlib/infcodes.h"
 #include "zlib/infutil.h"
 #include "zlib/inffast.h"
-
-/* real named .rodata string data, confirmed via direct DOL byte reads at
- * these addresses - closes an anonymous-vs-named pooled-string relocation
- * gap, same class as the register-tiebreak skill's float/double case. */
-extern const char lbl_801644B8[]; /* "invalid distance code" */
-extern const char lbl_801644D0[]; /* "invalid literal/length code" */
 
 /* simplify the use of the inflate_huft type with some defines */
 #define exop word.what.Exop
@@ -42,12 +28,6 @@ extern const char lbl_801644D0[]; /* "invalid literal/length code" */
  * @note Address: 0x8013CC04
  * @note Size: 0x594
  * @note Match: 100% (fuzzy)
- *
- * Real zlib 1.1.3 inflate_fast, the tight literal/length/distance-pair
- * copy loop used when at least 258 bytes of output window space and 10
- * bytes of input remain. Its only real caller is inflate_codes's own
- * `#ifndef SLOW` fast-path at the START case (src/zlib/infcodes.c). Reads
- * inflate_mask (0x80261A80, src/zlib/infutil.c).
  */
 int inflate_fast(bl, bd, tl, td, s, z)
 uInt bl, bd;
@@ -148,7 +128,7 @@ z_streamp z;
           }
           else
           {
-            z->msg = (char*)lbl_801644B8;
+            z->msg = (char*)"invalid distance code";
             UNGRAB
             UPDATE
             return Z_DATA_ERROR;
@@ -179,7 +159,7 @@ z_streamp z;
       }
       else
       {
-        z->msg = (char*)lbl_801644D0;
+        z->msg = (char*)"invalid literal/length code";
         UNGRAB
         UPDATE
         return Z_DATA_ERROR;

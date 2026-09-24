@@ -49,6 +49,10 @@ def blocks(lines):
             j = i
             while j < n and '{' not in lines[j] and ';' not in lines[j]:
                 j += 1
+            # K&R definition: `int f(a, b)` then `type a;` parameter lines before `{`
+            if j < n and '{' not in lines[j] and re.sub(r'/\*.*?\*/', '', lines[j - 1]).rstrip().endswith(')'):
+                while j < n and lines[j].strip() and '{' not in lines[j] and ';' in lines[j]:
+                    j += 1
             if j < n and '{' in lines[j]:
                 depth = 0
                 k = j
@@ -82,6 +86,8 @@ def main():
     names = [b[2] for b in bl]
     rank = {n: i for i, n in enumerate(order)}
     known = [b for b in bl if b[2] in rank]
+    if not known:
+        sys.exit('%s: found none of retail\'s functions %r in the source' % (unit, order))
     if [b[2] for b in known] == sorted((b[2] for b in known), key=rank.get):
         print('%s: already in retail order' % unit)
         return

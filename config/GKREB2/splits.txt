@@ -3653,20 +3653,28 @@ game/AllocCounted48ByteArray.c:
 
 zlib/inftrees.c:
 	.text       start:0x8013BBBC end:0x8013C3DC
+	.rodata     start:0x80164140 end:0x80164448
+	.data       start:0x802608F8 end:0x802619F8
+	.sdata      start:0x8029BFA0 end:0x8029BFA8
 
 zlib/inflate.c:
 	.text       start:0x8013C3DC end:0x8013CC04
+	.rodata     start:0x80164448 end:0x801644B8
 	.data       start:0x802619F8 end:0x80261A30
+	.sdata2     start:0x8029FEF8 end:0x8029FF00
 
 zlib/inffast.c:
 	.text       start:0x8013CC04 end:0x8013D198
+	.rodata     start:0x801644B8 end:0x801644F0
 
 zlib/infcodes.c:
 	.text       start:0x8013D198 end:0x8013DB84
+	.rodata     start:0x801644F0 end:0x80164528
 	.data       start:0x80261A30 end:0x80261A58
 
 zlib/infblock.c:
 	.text       start:0x8013DB84 end:0x8013EC98
+	.rodata     start:0x80164528 end:0x801645E6
 	.data       start:0x80261A58 end:0x80261A80
 
 zlib/infutil.c:

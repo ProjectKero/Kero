@@ -1772,25 +1772,18 @@ config.libs = [
         # from the retail binary entirely - kept for real-file completeness).
         "lib": "zlib",
         "mw_version": config.linker_version,
-        # `-str reuse,readonly` (not promoted to project-wide cflags_base -
-        # a prior incident broadening a similar `-str ...,pool,...` flag to
-        # dolphin/* SDK cflags regressed ~15 unrelated functions) is scoped
-        # to this whole lib rather than repeated per-Object: verified via a
-        # full 7-file zlib-cluster A/B that it causes zero regressions on
-        # any file in this cluster, including ones with no string literals
-        # to move (see zlib/inftrees.c's own comment for the full mechanism
-        # writeup - it's currently load-bearing only for inftrees.c/
-        # infblock.c, a true no-op everywhere else in this lib).
-        "cflags": cflags_base + ["-str reuse,readonly"],
+        # `-inline deferred` emits each file's functions in reverse definition
+        # order, which is how retail lays out every zlib file.
+        "cflags": cflags_base + ["-str reuse,readonly", "-inline deferred,auto", "-DSTDC=1", "-DNO_ERRNO_H=1"],
         "progress_category": "sdk",
         "objects": [
-            Object(NonMatching, "zlib/inftrees.c", extra_cflags=["-DSTDC=1", "-DNO_ERRNO_H=1"]),  # Real verbatim zlib 1.1.3. inflate_trees_fixed/huft_build: TRUE 100% (include/zlib/inffixed.h was a genuinely truncated port - only had half the real 512-entry fixed_tl table plus one wrong value at the boundary; replaced with the real upstream file, then renamed fixed_tl/fixed_td/fixed_bl/fixed_bd in symbols.txt to match). inflate_trees_dynamic/inflate_trees_bits: 98.26%/93.33%, both an anonymous-pooled-string-vs-real-address residual - see each function's own comment.
-            Object(NonMatching, "zlib/inflate.c", extra_cflags=["-DSTDC=1", "-DNO_ERRNO_H=1"]),    # Real verbatim zlib 1.1.3. inflateEnd: TRUE 100%. inflate/inflateInit_: 100% fuzzy (real logic/instructions bit-for-bit correct, confirmed via objdiff-cli), not yet raw-byte-identical - only remaining diffs are MWCC own anonymous literal-pool/jump-table labels failing to line up with retail already-project-named symbols (accepted string-pool-position class, not a real logic bug - a splits.txt data-range claim does not close it, tried and reverted). inflateInit2_/inflateReset are inlined into inflateInit_ in retail (confirmed via disasm - constant w=15 DEF_WBITS folds inflateInit2_ own dead-code branch away, inflateInit_ own tail directly inlines inflateReset too). The 2 fallback allocator branches assign real zlib's own zcalloc/zcfree directly, no cast needed (see zlib/zcalloc.c/zcfree.c, this project's MY_ZCALLOC override, in the "game" lib block above since their real address is contiguous with InflateBuffer.c, not this cluster). inflateSetDictionary/inflateSync/inflateSyncPoint have no confirmed retail address (never referenced in this game own call graph, almost certainly dead-stripped) - kept for real-file completeness.
-            Object(Matching, "zlib/inffast.c", extra_cflags=["-DSTDC=1", "-DNO_ERRNO_H=1"]),
-            Object(NonMatching, "zlib/infcodes.c", extra_cflags=["-DSTDC=1", "-DNO_ERRNO_H=1"]),  # Real, verbatim (path-adapted only) zlib 1.1.3 infcodes.c, landed 2026-09-04 - see this file's own top comment for the full writeup. inflate_codes_free (0x8013D198) and inflate_codes_new (0x8013DB00): TRUE 100% (raw_bytes_match IDENTICAL) - both previously landed elsewhere as hand-modeled pseudo-code (game/InvokeTaskCallback.c's "MaybeInvokeTaskCallback"/game/AllocQueueNode.c's "MaybeAllocQueueNode", both files now retired), moved here into zlib's own real source directory alongside their real sibling. inflate_codes (0x8013D1CC) is NEWLY landed this pass (was fn_8013D1CC, never previously decompiled), real verbatim source, NonMatching but very close - raw_bytes_match reports ZERO real instruction-byte differences, only 3 relocation-name mismatches (1 switch-table label, 2 message-string literals), the same accepted MWCC-anonymous-literal-pool-label class of gap already documented for inflate.c. Real `bl` to inflate_fast at 0x8013CC04 (not yet landed/decompiled, real name confirmed in symbols.txt), reads inflate_mask (0x80261A80, src/zlib/infutil.c, confirmed via direct DOL byte extraction and renamed in symbols.txt).
-            Object(Matching, "zlib/infutil.c", extra_cflags=["-DSTDC=1", "-DNO_ERRNO_H=1"]),
-            Object(Matching, "zlib/adler32.c", extra_cflags=["-DSTDC=1", "-DNO_ERRNO_H=1"]),
-            Object(NonMatching, "zlib/infblock.c", extra_cflags=["-DSTDC=1", "-DNO_ERRNO_H=1", "-inline deferred,auto"]),  # Real verbatim zlib 1.1.3. All 4 functions TRUE 100%. inflate_blocks_free/new/reset needed one shared TU + `-inline deferred,auto` (not the default `-inline auto`) so MWCC's own inliner reproduces retail's cross-function inlining. inflate_blocks needed this whole lib's `-str reuse,readonly` (see this lib block's own comment) to put z->msg's strings in the same .rodata blob as border[] instead of splitting into .data - closes 430 real diffs, leaves only 2 accepted anonymous-pool/jump-table-naming residuals.
+            Object(Matching, "zlib/inftrees.c"),
+            Object(Matching, "zlib/inflate.c"),
+            Object(Matching, "zlib/inffast.c"),
+            Object(Matching, "zlib/infcodes.c"),
+            Object(Matching, "zlib/infutil.c"),
+            Object(Matching, "zlib/adler32.c"),
+            Object(Matching, "zlib/infblock.c"),
         ],
     },
     {

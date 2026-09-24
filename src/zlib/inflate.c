@@ -6,12 +6,6 @@
 #include "zlib/zutil.h"
 #include "zlib/infblock.h"
 
-/* Real zlib default allocator/deallocator, confirmed via disasm: the two
- * `z->zalloc == Z_NULL` / `z->zfree == Z_NULL` fallback branches below
- * materialize exactly these 2 addresses (0x8013F0A0/0x8013F06C) as real
- * zlib's own zcalloc/zcfree (see src/zlib/zcalloc.c/zcfree.c - this
- * project's MY_ZCALLOC override, GameHeapAlloc/GameHeapFree substituted
- * for calloc/free since this project has no libc calloc/free). */
 
 struct inflate_blocks_state {int dummy;}; /* for buggy compilers */
 
@@ -71,6 +65,11 @@ z_streamp z;
 }
 
 
+/**
+ * @note Address: 0x8013CB84
+ * @note Size: 0x80
+ * @note Match: 100% (fuzzy)
+ */
 int ZEXPORT inflateEnd(z)
 z_streamp z;
 {
@@ -142,6 +141,11 @@ int stream_size;
 }
 
 
+/**
+ * @note Address: 0x8013C9AC
+ * @note Size: 0x1D8
+ * @note Match: 100% (fuzzy)
+ */
 int ZEXPORT inflateInit_(z, version, stream_size)
 z_streamp z;
 const char *version;
@@ -154,6 +158,11 @@ int stream_size;
 #define NEEDBYTE {if(z->avail_in==0)return r;r=f;}
 #define NEXTBYTE (z->avail_in--,z->total_in++,*z->next_in++)
 
+/**
+ * @note Address: 0x8013C3DC
+ * @note Size: 0x5D0
+ * @note Match: 100% (fuzzy)
+ */
 int ZEXPORT inflate(z, f)
 z_streamp z;
 int f;
