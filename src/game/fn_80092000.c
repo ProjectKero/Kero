@@ -22,7 +22,7 @@
 #include "game/fn_800BD73C.h"
 #include "game/fn_800BDAA8.h"
 #include "game/SwitchAnimChannel.h"
-#include "game/fn_800111F4.h"
+#include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/fn_8000B680.h"
 #include "game/MaybeSetTargetIdAndFlag.h"
 #include "game/SetupAimTrailMarker.h"
@@ -128,12 +128,12 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
         Actor *childA = M2C_FIELD(rec, Actor **, 0x10);
         void *childB = M2C_FIELD(rec, void **, 0x14);
 
-        fn_800111F4(M2C_FIELD(rec, s32 *, 4), 1);
+        SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 4), 1);
         if ((u32) M2C_FIELD(rec, u32 *, 8) != 0U) {
-            fn_800111F4(M2C_FIELD(rec, s32 *, 8), 1);
+            SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 8), 1);
         }
         if ((u32) M2C_FIELD(rec, u32 *, 0xC) != 0U) {
-            fn_800111F4(M2C_FIELD(rec, s32 *, 0xC), 1);
+            SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 0xC), 1);
         }
 
         if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {

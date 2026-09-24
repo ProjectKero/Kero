@@ -26,7 +26,7 @@
 #include "game/fn_800BDAA8.h"
 #include "game/RunTypeDispatchTableLoop.h"
 #include "game/ResolvedCourseHandle.h"
-#include "game/fn_800111F4.h"
+#include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/fn_8000B680.h"
 #include "game/MaybeSetTargetIdAndFlag.h"
 
@@ -270,7 +270,7 @@ extern s32 g_textClearColor;
  * `ComputeXZDistance` delta-vector subtraction, and the final rsqrt
  * refine). Several already-established headers project-wide had a
  * mismatched arity for this function's own real call sites
- * (`fn_800ABF8C`/`fn_80041A14`/`fn_80134D70`/`fn_800111F4`/
+ * (`fn_800ABF8C`/`fn_80041A14`/`fn_80134D70`/`SetActorReactionKindAndSwitchAnim`/
  * `SetAnimChannelNodeFlag`) - this file follows the REAL confirmed-shorter/longer
  * signature at each of those, not m2c's own per-call-site guess.
  * `fn_8000B680` (the function physically preceding this one in the same
@@ -479,12 +479,12 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
             {
                 s32 flags = M2C_FIELD(arg0, s32 *, 4);
                 M2C_FIELD(arg0, s32 *, 4) = (s32) (flags & 0xBFFFFFFC);
-                fn_800111F4(M2C_FIELD(rec, s32 *, 4), 1);
+                SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 4), 1);
                 if ((u32) M2C_FIELD(rec, u32 *, 8) != 0U) {
-                    fn_800111F4(M2C_FIELD(rec, s32 *, 8), 1);
+                    SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 8), 1);
                 }
                 if ((u32) M2C_FIELD(rec, u32 *, 0xC) != 0U) {
-                    fn_800111F4(M2C_FIELD(rec, s32 *, 0xC), 1);
+                    SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 0xC), 1);
                 }
             }
 

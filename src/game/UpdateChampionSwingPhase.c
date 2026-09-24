@@ -27,7 +27,7 @@
 #include "game/fn_8002226C.h"
 #include "game/fn_80022368.h"
 #include "game/fn_800BCD38.h"
-#include "game/fn_800111F4.h"
+#include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/fn_800BCF70.h"
 #include "game/fn_800BCC38.h"
 #include "game/MaybeSetTargetIdAndFlag.h"
@@ -213,12 +213,12 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         M2C_FIELD(actor, u8 *, 0x2F0) = 4U;
 
         if (M2C_FIELD(ctx, s32 *, 4) & 1) {
-            fn_800111F4(M2C_FIELD(rec, s32 *, 4), 5);
+            SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 4), 5);
             if ((u32) M2C_FIELD(rec, u32 *, 8) != 0U) {
-                fn_800111F4((s32) M2C_FIELD(rec, u32 *, 8), 5);
+                SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 8), 5);
             }
             if ((u32) M2C_FIELD(rec, u32 *, 0xC) != 0U) {
-                fn_800111F4((s32) M2C_FIELD(rec, u32 *, 0xC), 5);
+                SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 0xC), 5);
             }
             kind = 6;
             fn_8002226C(anim, ctx + 0x300, ctx + 0x460);
@@ -226,12 +226,12 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         } else if (M2C_FIELD(ctx, f32 *, 0x468) < lbl_8029C92C) {
             /* THE REAL "TRIPPING/WEAK" POWER THRESHOLD: power < 0.25. */
             M2C_FIELD(ctx, s32 *, 4) |= 0x80;
-            fn_800111F4(M2C_FIELD(rec, s32 *, 4), 4);
+            SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 4), 4);
             if ((u32) M2C_FIELD(rec, u32 *, 8) != 0U) {
-                fn_800111F4((s32) M2C_FIELD(rec, u32 *, 8), 4);
+                SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 8), 4);
             }
             if ((u32) M2C_FIELD(rec, u32 *, 0xC) != 0U) {
-                fn_800111F4((s32) M2C_FIELD(rec, u32 *, 0xC), 4);
+                SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 0xC), 4);
             }
             kind = 4;
             fn_80021FE8(anim, ctx + 0x300);
@@ -252,22 +252,22 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                  * (or >= 0.95 for the ctx->29C == 8 costume variant). */
                 M2C_FIELD(ctx, f32 *, 0x468) = (f32) lbl_8029C8DC;
                 M2C_FIELD(ctx, s32 *, 4) |= 0x100;
-                fn_800111F4(M2C_FIELD(rec, s32 *, 4), 3);
+                SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 4), 3);
                 if ((u32) M2C_FIELD(rec, u32 *, 8) != 0U) {
-                    fn_800111F4((s32) M2C_FIELD(rec, u32 *, 8), 3);
+                    SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 8), 3);
                 }
                 if ((u32) M2C_FIELD(rec, u32 *, 0xC) != 0U) {
-                    fn_800111F4((s32) M2C_FIELD(rec, u32 *, 0xC), 3);
+                    SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 0xC), 3);
                 }
                 kind = 0;
                 soundEvent = 0x130;
             } else {
-                fn_800111F4(M2C_FIELD(rec, s32 *, 4), 2);
+                SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 4), 2);
                 if ((u32) M2C_FIELD(rec, u32 *, 8) != 0U) {
-                    fn_800111F4((s32) M2C_FIELD(rec, u32 *, 8), 2);
+                    SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 8), 2);
                 }
                 if ((u32) M2C_FIELD(rec, u32 *, 0xC) != 0U) {
-                    fn_800111F4((s32) M2C_FIELD(rec, u32 *, 0xC), 2);
+                    SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 0xC), 2);
                 }
                 kind = 2;
                 soundEvent = 0x12E;

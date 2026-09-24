@@ -87,7 +87,7 @@
 #include "game/sweep_data/fn_800CC2D4.h"
 #include "game/fn_80022718.h"
 #include "game/fn_8002299C.h"
-#include "game/fn_800111F4.h"
+#include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/UpdateChampionResultsBannerSequencer.h"
 
 #pragma force_active on
@@ -1096,13 +1096,13 @@ u32 lbl_80166450[10] = {
 };
 
 void *jumptable_80166478[7] = {
-    (void*)((u8*)fn_800111F4 + 0x44),
-    (void*)((u8*)fn_800111F4 + 0x58),
-    (void*)((u8*)fn_800111F4 + 0x6c),
-    (void*)((u8*)fn_800111F4 + 0x80),
-    (void*)((u8*)fn_800111F4 + 0x94),
-    (void*)((u8*)fn_800111F4 + 0xa8),
-    (void*)((u8*)fn_800111F4 + 0xb8),
+    (void*)((u8*)SetActorReactionKindAndSwitchAnim + 0x44),
+    (void*)((u8*)SetActorReactionKindAndSwitchAnim + 0x58),
+    (void*)((u8*)SetActorReactionKindAndSwitchAnim + 0x6c),
+    (void*)((u8*)SetActorReactionKindAndSwitchAnim + 0x80),
+    (void*)((u8*)SetActorReactionKindAndSwitchAnim + 0x94),
+    (void*)((u8*)SetActorReactionKindAndSwitchAnim + 0xa8),
+    (void*)((u8*)SetActorReactionKindAndSwitchAnim + 0xb8),
 };
 
 u32 gap_05_80166494_data[1] = {

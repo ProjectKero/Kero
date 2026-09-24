@@ -209,6 +209,9 @@ game/fn_80010690.c:
 game/SetActorExtraDataFields0x114And0x7E.c:
 	.text       start:0x80010F80 end:0x80010F90
 
+game/SetActorReactionKindAndSwitchAnim.c:
+	.text       start:0x800111F4 end:0x800112CC
+
 game/fn_8001149C.c:
 	.text       start:0x8001149C end:0x800114F4
 

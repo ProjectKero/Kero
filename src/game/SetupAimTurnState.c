@@ -18,7 +18,7 @@
 #include "game/fn_800BD6A8.h"
 #include "game/fn_800BD73C.h"
 #include "game/fn_800BDAA8.h"
-#include "game/fn_800111F4.h"
+#include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/fn_8000B680.h"
 #include "game/MaybeSetTargetIdAndFlag.h"
 #include "game/SetupAimTrailMarker.h"
@@ -79,12 +79,12 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
     if ((u8) M2C_FIELD(arg0, u8 *, 2) == 0) {
         void *dst2;
 
-        fn_800111F4(M2C_FIELD(rec, s32 *, 4), 1);
+        SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 4), 1);
         if ((u32) M2C_FIELD(rec, u32 *, 8) != 0U) {
-            fn_800111F4(M2C_FIELD(rec, s32 *, 8), 1);
+            SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 8), 1);
         }
         if ((u32) M2C_FIELD(rec, u32 *, 0xC) != 0U) {
-            fn_800111F4(M2C_FIELD(rec, s32 *, 0xC), 1);
+            SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 0xC), 1);
         }
         {
             Actor *childA = M2C_FIELD(rec, Actor **, 0x10);

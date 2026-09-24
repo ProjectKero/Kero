@@ -1,8 +1,8 @@
-#ifndef _GAME_FN_800111F4
-#define _GAME_FN_800111F4
+#ifndef _GAME_SETACTORREACTIONKINDANDSWITCHANIM
+#define _GAME_SETACTORREACTIONKINDANDSWITCHANIM
 
 #include <dolphin/types.h>
 
-void fn_800111F4(s32 a, s32 b);
+void SetActorReactionKindAndSwitchAnim(s32 actor, u32 kind);
 
 #endif

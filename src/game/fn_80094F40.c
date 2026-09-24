@@ -5,7 +5,7 @@
 #include "game/fn_800ABF8C.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/fn_8012CEC0.h"
-#include "game/fn_800111F4.h"
+#include "game/SetActorReactionKindAndSwitchAnim.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -38,7 +38,7 @@ extern f32 lbl_8029E9F8;
  *    "held" child actors' render-state bits (`0x20000000`/`0x40` OR'd
  *    onto each non-NULL child at `rec->4`/`8`/`0xC`/`0x10`, same 4-child
  *    pattern this cluster's own claim/aim blocks already use elsewhere)
- *    and un-parents them (`fn_800111F4(child, 0)`), computes a normalized
+ *    and un-parents them (`SetActorReactionKindAndSwitchAnim(child, 0)`), computes a normalized
  *    direction from `rec->0x10+0x38` toward the shared target's own
  *    `+0x38` via `ComputeNormalizedXZDelta`, blends that into a new
  *    render object's own `+0/+4/+8/+0xC` fields via a real Gekko paired-
@@ -111,12 +111,12 @@ s32 fn_80094F40(void *ctx_, void *pad, f32 dt) {
                 *(s32 *) ((u8 *) childD + 0x10) |= 0x20000000 | 0x40;
             }
 
-            fn_800111F4((s32) childA, 0);
+            SetActorReactionKindAndSwitchAnim((s32) childA, 0);
             if (childC != NULL) {
-                fn_800111F4((s32) childC, 0);
+                SetActorReactionKindAndSwitchAnim((s32) childC, 0);
             }
             if (childD != NULL) {
-                fn_800111F4((s32) childD, 0);
+                SetActorReactionKindAndSwitchAnim((s32) childD, 0);
             }
 
             ComputeNormalizedXZDelta(delta, *(u8 **) (rec + 0x10) + 0x38, (u8 *) target + 0x38);

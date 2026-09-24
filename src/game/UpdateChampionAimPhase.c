@@ -41,7 +41,7 @@
  * since been fixed to match. */
 
 #include "game/LevelTransitionParams.h"
-#include "game/fn_800111F4.h"
+#include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/fn_8000B680.h"
 #include "game/MaybeSetTargetIdAndFlag.h"
 extern f32 lbl_8029C8D4;
@@ -127,7 +127,7 @@ extern f32 lbl_8029C980;
  *
  * Confirmed via m2c (build/GKREB2/asm/auto_01_8000AC44_text.s) plus
  * full ground-truth disasm cross-check: fixed 4 call-argument chains
- * m2c's own raw output dropped or undercounted (`fn_800111F4`'s real
+ * m2c's own raw output dropped or undercounted (`SetActorReactionKindAndSwitchAnim`'s real
  * first `s32` argument at all 3 call sites, `SetupVec3AddPairedSingle`'s real
  * leading actor-pointer argument, `fn_80011418`'s real 2nd argument,
  * and `SetupAimTrailMarker`'s real leading marker-pointer argument - the last
@@ -156,12 +156,12 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         Actor *childA;
         void *childB;
 
-        fn_800111F4(M2C_FIELD(rec, s32 *, 4), 1);
+        SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 4), 1);
         if ((u32) M2C_FIELD(rec, u32 *, 8) != 0U) {
-            fn_800111F4(M2C_FIELD(rec, s32 *, 8), 1);
+            SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 8), 1);
         }
         if ((u32) M2C_FIELD(rec, u32 *, 0xC) != 0U) {
-            fn_800111F4(M2C_FIELD(rec, s32 *, 0xC), 1);
+            SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 0xC), 1);
         }
 
         rec2 = ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0) + 0x14;

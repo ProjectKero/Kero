@@ -895,7 +895,7 @@ extern s16 g_prevGameStateIndex;
  * game/UpdateChampionSwingPhase.c each compute `rec = player+0x14` then read
  * `rec+0x4/0x8/0xC/0x10/0x14` (== `player+0x18/0x1C/0x20/0x24/0x28`) as 5
  * actor pointers and apply an identical operation across all 5 (forward a
- * render/anim priority via fn_800111F4, or - the loop version in
+ * render/anim priority via SetActorReactionKindAndSwitchAnim, or - the loop version in
  * game/SetupBallisticPowerTurnState.c - set/clear the shared +0x10 visibility bitfield);
  * +0x1C/+0x20 (array indices 1/2) are the only two of the 5 ever
  * NULL-checked before dereferencing, +0x18/+0x24/+0x28 are always
