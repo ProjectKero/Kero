@@ -686,6 +686,9 @@ game/MaybeSpawnMeshParticleBurstActor.c:
 game/fn_8003B5FC.c:
 	.text       start:0x8003B5FC end:0x8003B620
 
+game/fn_8003E3D4.c:
+	.text       start:0x8003E3D4 end:0x8003E43C
+
 game/InitCtxSubtypeAndAllocExtraData.c:
 	.text       start:0x8003E6B8 end:0x8003E8FC
 	.data       start:0x801680D8 end:0x801684D8
