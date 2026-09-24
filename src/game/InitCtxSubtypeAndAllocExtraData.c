@@ -13,7 +13,7 @@ extern void fn_80062804(void *ctx);
 /**
  * @note Address: 0x8003E6B8
  * @note Size: 0x244
- * @note Match: 98.41% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Shared "set up ctx's type/subtype fields and allocate its +0x74 extra
  * data buffer by code" dispatcher - ~31 real call sites project-wide,
@@ -42,18 +42,9 @@ extern void fn_80062804(void *ctx);
  * whatever the register already held, which happens to equal `code`
  * itself in this compile, same as retail (a real, faithfully-reproduced
  * accidental-uninitialized-read quirk, not something to "fix"). If
- * `size != 0`, calls `AllocExtraBuffer(ctx, size, 0)`; if that succeeds
- * AND `code` is exactly 0x1F or 0x42 (a real shared case label in
- * retail's own source, not 2 coincidentally-identical separate ones),
- * also calls the still-undecompiled `fn_80062804(ctx)`.
- *
- * NonMatching, 5/146 real instruction diffs (raw_bytes_match) - the
- * `code==0x1F||code==0x42` dispatch right before `fn_80062804` compiles
- * to a real but differently-ordered branch cascade than retail's own
- * (same 2 comparisons/1 call, different combine order) - tried several
- * boolean-expression orderings/nestings (see git history), this one
- * (`(code < 0x42 && code == 0x1F) || code == 0x42`) got closest; not
- * chased further given how small the residual already is.
+ * `size != 0`, calls `AllocExtraBuffer(ctx, size, 0)`; if that succeeds,
+ * a SECOND `switch(code)` with just `case 0x1F: case 0x42:` also calls
+ * the still-undecompiled `fn_80062804(ctx)`.
  */
 void InitCtxSubtypeAndAllocExtraData(void *ctx, s32 code) {
     u8 *base = (u8 *) ctx;
@@ -229,8 +220,11 @@ void InitCtxSubtypeAndAllocExtraData(void *ctx, s32 code) {
 
     if (size != 0) {
         if (AllocExtraBuffer(ctx, size, 0) != NULL) {
-            if ((code < 0x42 && code == 0x1F) || code == 0x42) {
+            switch (code) {
+            case 0x1F:
+            case 0x42:
                 fn_80062804(ctx);
+                break;
             }
         }
     }
