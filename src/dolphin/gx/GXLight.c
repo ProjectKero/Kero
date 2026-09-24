@@ -425,90 +425,120 @@ void GXLoadLightObjIndx(u32 lt_obj_indx, GXLightID light) {
 
 #define GXCOLOR_AS_U32(color) (*((u32*)&(color)))
 
-void GXSetChanAmbColor(GXChannelID channel, GXColor color) {
+void GXSetChanAmbColor(GXChannelID chan, GXColor amb_color) {
     u32 reg;
     u32 rgb;
-    u32 colorID;
+    u32 colIdx;
 
-    switch (channel) {
-    case 0: /* GX_COLOR0 */
-        rgb = __GXData->ambColor[0];
-        reg = GX_SET_TRUNC(GXCOLOR_AS_U32(color) & ~0xff, rgb, 24, 31);
-        colorID = 0;
+    CHECK_GXBEGIN(661, "GXSetChanAmbColor");
+
+    switch (chan) {
+    case GX_COLOR0:
+#if SDK_REVISION < 0
+        rgb = __GXData->ambColor[GX_COLOR0];
+        reg = __rlwimi(GXCOLOR_AS_U32(amb_color) & ~0xFF, rgb, 0, 24, 31);
+#else
+        reg = __GXData->ambColor[GX_COLOR0];
+        rgb = GXCOLOR_AS_U32(amb_color) >> 8;
+        SET_REG_FIELD(675, reg, 24, 8, rgb);
+#endif
+        colIdx = 0;
         break;
-    case 1: /* GX_COLOR1 */
-        rgb = __GXData->ambColor[1];
-        reg = GX_SET_TRUNC(GXCOLOR_AS_U32(color) & ~0xff, rgb, 24, 31);
-        colorID = 1;
+    case GX_COLOR1:
+#if SDK_REVISION < 0
+        rgb = __GXData->ambColor[GX_COLOR1];
+        reg = __rlwimi(GXCOLOR_AS_U32(amb_color) & ~0xFF, rgb, 0, 24, 31);
+#else
+        reg = __GXData->ambColor[GX_COLOR1];
+        rgb = GXCOLOR_AS_U32(amb_color) >> 8;
+        SET_REG_FIELD(690, reg, 24, 8, rgb);
+#endif
+        colIdx = 1;
         break;
-    case 2: /* GX_ALPHA0 */
-        reg = __GXData->ambColor[0];
-        reg = GX_SET_TRUNC(reg, color.a, 24, 31);
-        colorID = 0;
+    case GX_ALPHA0:
+        reg = __GXData->ambColor[GX_COLOR0];
+        SET_REG_FIELD(696, reg, 8, 0, amb_color.a);
+        colIdx = 0;
         break;
-    case 3: /* GX_ALPHA1 */
-        reg = __GXData->ambColor[1];
-        reg = GX_SET_TRUNC(reg, color.a, 24, 31);
-        colorID = 1;
+    case GX_ALPHA1:
+        reg = __GXData->ambColor[GX_COLOR1];
+        SET_REG_FIELD(702, reg, 8, 0, amb_color.a);
+        colIdx = 1;
         break;
-    case 4: /* GX_COLOR0A0 */
-        reg = GXCOLOR_AS_U32(color);
-        colorID = 0;
+    case GX_COLOR0A0:
+        reg = GXCOLOR_AS_U32(amb_color);
+        colIdx = 0;
         break;
-    case 5: /* GX_COLOR1A1 */
-        reg = GXCOLOR_AS_U32(color);
-        colorID = 1;
+    case GX_COLOR1A1:
+        reg = GXCOLOR_AS_U32(amb_color);
+        colIdx = 1;
         break;
     default:
+        ASSERTMSGLINE(731, 0, "GXSetChanAmbColor: Invalid Channel Id");
         return;
     }
 
-    GX_XF_LOAD_REG(0x100A + colorID, reg);
+    GX_WRITE_XF_REG(colIdx + 10, reg);
     __GXData->bpSentNot = 1;
-    __GXData->ambColor[colorID] = reg;
+    __GXData->ambColor[colIdx] = reg;
 }
 
-void GXSetChanMatColor(GXChannelID channel, GXColor color) {
-    u32 reg = 0;
+void GXSetChanMatColor(GXChannelID chan, GXColor mat_color) {
+    u32 reg;
     u32 rgb;
-    u32 colorID;
+    u32 colIdx;
 
-    switch (channel) {
-    case 0: /* GX_COLOR0 */
-        rgb = __GXData->matColor[0];
-        reg = GX_SET_TRUNC(GXCOLOR_AS_U32(color) & ~0xff, rgb, 24, 31);
-        colorID = 0;
+    CHECK_GXBEGIN(762, "GXSetChanMatColor");
+
+    switch (chan) {
+    case GX_COLOR0:
+#if SDK_REVISION < 0
+        rgb = __GXData->matColor[GX_COLOR0];
+        reg = __rlwimi(GXCOLOR_AS_U32(mat_color) & ~0xFF, rgb, 0, 24, 31);
+#else
+        reg = __GXData->matColor[GX_COLOR0];
+        rgb = GXCOLOR_AS_U32(mat_color) >> 8;
+        SET_REG_FIELD(776, reg, 24, 8, rgb);
+#endif
+        colIdx = 0;
         break;
-    case 1: /* GX_COLOR1 */
-        rgb = __GXData->matColor[1];
-        reg = GX_SET_TRUNC(GXCOLOR_AS_U32(color) & ~0xff, rgb, 24, 31);
-        colorID = 1;
+    case GX_COLOR1:
+#if SDK_REVISION < 0
+        rgb = __GXData->matColor[GX_COLOR1];
+        reg = __rlwimi(GXCOLOR_AS_U32(mat_color) & ~0xFF, rgb, 0, 24, 31);
+#else
+        reg = __GXData->matColor[GX_COLOR1];
+        rgb = GXCOLOR_AS_U32(mat_color) >> 8;
+        SET_REG_FIELD(791, reg, 24, 8, rgb);
+#endif
+        colIdx = 1;
         break;
-    case 2: /* GX_ALPHA0 */
-        reg = __GXData->matColor[0];
-        reg = GX_SET_TRUNC(reg, color.a, 24, 31);
-        colorID = 0;
+    case GX_ALPHA0:
+        reg = __GXData->matColor[GX_COLOR0];
+        SET_REG_FIELD(797, reg, 8, 0, mat_color.a);
+        colIdx = 0;
         break;
-    case 3: /* GX_ALPHA1 */
-        reg = __GXData->matColor[1];
-        reg = GX_SET_TRUNC(reg, color.a, 24, 31);
-        colorID = 1;
+    case GX_ALPHA1:
+        reg = __GXData->matColor[GX_COLOR1];
+        SET_REG_FIELD(803, reg, 8, 0, mat_color.a);
+        colIdx = 1;
         break;
-    case 4: /* GX_COLOR0A0 */
-        reg = GXCOLOR_AS_U32(color);
-        colorID = 0;
+    case GX_COLOR0A0:
+        reg = GXCOLOR_AS_U32(mat_color);
+        colIdx = 0;
         break;
-    case 5: /* GX_COLOR1A1 */
-        reg = GXCOLOR_AS_U32(color);
-        colorID = 1;
+    case GX_COLOR1A1:
+        reg = GXCOLOR_AS_U32(mat_color);
+        colIdx = 1;
         break;
     default:
+        ASSERTMSGLINE(832, 0, "GXSetChanMatColor: Invalid Channel Id");
         return;
     }
 
-    GX_XF_LOAD_REG(0x100C + colorID, reg);
+    GX_WRITE_XF_REG(colIdx + 12, reg);
     __GXData->bpSentNot = 1;
-    __GXData->matColor[colorID] = reg;
+    __GXData->matColor[colIdx] = reg;
 }
 
 void GXSetNumChans(u8 nChans) {
@@ -520,27 +550,48 @@ void GXSetNumChans(u8 nChans) {
     __GXData->dirtyState |= 4;
 }
 
-void GXSetChanCtrl(GXChannelID channel, GXBool doEnable, GXColorSrc ambSrc, GXColorSrc matSrc, u32 mask, GXDiffuseFn diffFunc, GXAttnFn attnFunc) {
-    u32 colorID = (u32) channel & 0x3;
-    u32 reg = 0;
+void GXSetChanCtrl(GXChannelID chan, GXBool enable, GXColorSrc amb_src, GXColorSrc mat_src, u32 light_mask, GXDiffuseFn diff_fn, GXAttnFn attn_fn) {
+    u32 reg;
+    u32 idx;
 
-    SET_REG_FIELD(0, reg, 1, 1, doEnable);
-    SET_REG_FIELD(0, reg, 1, 0, matSrc);
-    SET_REG_FIELD(0, reg, 1, 6, ambSrc);
-    SET_REG_FIELD(0, reg, 2, 7, (attnFunc == 0) ? 0 : diffFunc); /* GX_AF_SPEC */
-    SET_REG_FIELD(0, reg, 1, 9, (attnFunc != 2)); /* GX_AF_NONE */
-    SET_REG_FIELD(0, reg, 1, 10, (attnFunc != 0)); /* GX_AF_SPEC */
+    CHECK_GXBEGIN(892, "GXSetChanCtrl");
 
-    reg = (reg & ~(0xf << 2)) | ((mask & 0xf) << 2);
+    ASSERTMSGLINE(895, chan >= GX_COLOR0 && chan <= GX_COLOR1A1, "GXSetChanCtrl: Invalid Channel Id");
 
-    reg = (reg & ~(0xf << 11)) | (((mask >> 4) & 0xf) << 11);
+#if DEBUG
+    if (chan == GX_COLOR0A0)
+        idx = 0;
+    else if (chan == GX_COLOR1A1)
+        idx = 1;
+    else
+        idx = chan;
+#else
+    idx = chan & 0x3;
+#endif
 
-    GX_XF_LOAD_REG(0x100E + colorID, reg);
+    reg = 0;
+    SET_REG_FIELD(907, reg, 1, 1, enable);
+    SET_REG_FIELD(908, reg, 1, 0, mat_src);
+    SET_REG_FIELD(909, reg, 1, 6, amb_src);
+    
+    SET_REG_FIELD(911, reg, 2, 7, (attn_fn == 0) ? 0 : diff_fn);
+    SET_REG_FIELD(912, reg, 1, 9, (attn_fn != 2));
+    SET_REG_FIELD(913, reg, 1, 10, (attn_fn != 0));
 
-    if (channel == 4) { /* GX_COLOR0A0 */
-        GX_XF_LOAD_REG(0x1010, reg);
-    } else if (channel == 5) { /* GX_COLOR1A1 */
-        GX_XF_LOAD_REG(0x1011, reg);
+#if SDK_REVISION < 0
+    OLD_SET_REG_FIELD(925, reg, 4, 2, light_mask & 0xF);
+    OLD_SET_REG_FIELD(926, reg, 4, 11, (light_mask >> 4) & 0xF);
+#else
+    SET_REG_FIELD(925, reg, 4, 2, light_mask & 0xF);
+    SET_REG_FIELD(926, reg, 4, 11, (light_mask >> 4) & 0xF);
+#endif
+
+    GX_WRITE_XF_REG(idx + 14, reg);
+    
+    if (chan == GX_COLOR0A0) {
+        GX_WRITE_XF_REG(16, reg);
+    } else if (chan == GX_COLOR1A1) {
+        GX_WRITE_XF_REG(17, reg);
     }
 
     __GXData->bpSentNot = 1;

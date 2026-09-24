@@ -1,8 +1,9 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
+#include "__os.h"
 #include <dolphin/ai.h>
 #include <dolphin/dvd.h>
-#include <dolphin/dvd/dvdlow.h>
+#include "__dvd.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -100,12 +101,12 @@ void ReadApploader(OSTime time1)
 /**
  * @note Address: N/A (inlined at its single call site below - matches
  * pikmin2's own "Address: N/A" annotation; confirmed via disasm, the
- * DVDGetCurrentDiskID()->is_streaming check is inlined directly)
+ * DVDGetCurrentDiskID()->streaming check is inlined directly)
  * @note Size: 0x38
  */
 BOOL IsStreamEnabled(void)
 {
-    if (DVDGetCurrentDiskID()->is_streaming) {
+    if (DVDGetCurrentDiskID()->streaming) {
         return TRUE;
     }
     return FALSE;

@@ -2496,15 +2496,14 @@ dolphin/base/PPCArch.c:
 	.text       start:0x800CEDF4 end:0x800CEF08
 
 dolphin/os/OS.c:
-	.text       start:0x800CEF08 end:0x800CF9C8
+	.text       start:0x800CEF08 end:0x800CF9F4
 	.data       start:0x80257520 end:0x80257718
 	.bss        start:0x80269E80 end:0x80269ED0
-	.sdata      start:0x8029BDF8 end:0x8029BE04
+	.sdata      start:0x8029BDF8 end:0x8029BE08
 
 dolphin/os/OSAlarm.c:
-	.text       start:0x800CF9C8 end:0x800D0150
+	.text       start:0x800CF9F4 end:0x800D0150
 	.data       start:0x80257718 end:0x80257728
-	.sdata      start:0x8029BE04 end:0x8029BE08
 	.sbss       start:0x8029C200 end:0x8029C208
 
 dolphin/os/OSAlloc.c:
@@ -2525,21 +2524,15 @@ dolphin/os/OSAudioSystem.c:
 	.data       start:0x80257728 end:0x802577A8
 
 dolphin/os/OSCache.c:
-	.text       start:0x800D0644 end:0x800D09D0
-
-dolphin/os/OSCacheInit.c:
-	.text       start:0x800D09D0 end:0x800D0CBC
+	.text       start:0x800D0644 end:0x800D0CBC
 	.data       start:0x802577A8 end:0x802579D8
 
 dolphin/os/OSContext.c:
 	.text       start:0x800D0CBC end:0x800D155C
 	.data       start:0x802579D8 end:0x80257BB0
 
-dolphin/os/OSReport.c:
-	.text       start:0x800D155C end:0x800D15DC
-
 dolphin/os/OSError.c:
-	.text       start:0x800D15DC end:0x800D1C08
+	.text       start:0x800D155C end:0x800D1C08
 	.data       start:0x80257BB0 end:0x80257ED0
 	.bss        start:0x80269ED0 end:0x80269F18
 	.sdata      start:0x8029BE18 end:0x8029BE20
@@ -2550,12 +2543,9 @@ dolphin/os/OSFatal.c:
 	.sdata      start:0x8029BE20 end:0x8029BE28
 	.sdata2     start:0x8029F758 end:0x8029F78C
 
-dolphin/os/GetFontCode.c:
-	.text       start:0x800D28B8 end:0x800D2BC8
-	.data       start:0x80257ED0 end:0x802589E0
-
 dolphin/os/OSFont.c:
-	.text       start:0x800D2BC8 end:0x800D32E4
+	.text       start:0x800D28B8 end:0x800D32E4
+	.data       start:0x80257ED0 end:0x802589E0
 	.sdata      start:0x8029BE28 end:0x8029BE30
 	.sbss       start:0x8029C220 end:0x8029C230
 
@@ -2597,11 +2587,8 @@ dolphin/os/OSRtc.c:
 dolphin/os/OSSync.c:
 	.text       start:0x800D5B48 end:0x800D5BCC
 
-game/Nop_800D5BCC.c:
-	.text       start:0x800D5BCC end:0x800D5BD0
-
 dolphin/os/OSThread.c:
-	.text       start:0x800D5BD0 end:0x800D6E20
+	.text       start:0x800D5BCC end:0x800D6E20
 	.bss        start:0x8026A278 end:0x8026AC70
 	.sdata      start:0x8029BE30 end:0x8029BE38
 	.sbss       start:0x8029C288 end:0x8029C294
@@ -2756,10 +2743,7 @@ dolphin/card/CARDFormat.c:
 	.text       start:0x800E709C end:0x800E788C
 
 dolphin/card/CARDOpen.c:
-	.text       start:0x800E788C end:0x800E7BB0
-
-dolphin/card/CARDOpen_800E7BB0.c:
-	.text       start:0x800E7BB0 end:0x800E7E2C
+	.text       start:0x800E788C end:0x800E7E2C
 
 dolphin/card/CARDCreate.c:
 	.text       start:0x800E7E2C end:0x800E81C4
@@ -2793,13 +2777,12 @@ game/OSInternalStateGap5.c:
 	.sbss       start:0x8029C4F0 end:0x8029C510
 
 dolphin/gx/GXAttr.c:
-	.text       start:0x800EAD90 end:0x800EB6F0
-	.data       start:0x80259F1C end:0x8025A010
+	.text       start:0x800EAD90 end:0x800EBAE4
+	.data       start:0x80259F1C end:0x8025A080
 	.sdata      start:0x8029BEE8 end:0x8029BEF4
 
 dolphin/gx/GXMisc.c:
-	.text       start:0x800EB6F0 end:0x800EC30C
-	.data       start:0x8025A010 end:0x8025A080
+	.text       start:0x800EBAE4 end:0x800EC30C
 
 dolphin/gx/GXGeometry.c:
 	.text       start:0x800EC30C end:0x800EC648

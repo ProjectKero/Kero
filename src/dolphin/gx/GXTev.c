@@ -206,68 +206,120 @@ void GXSetTevAlphaOp(GXTevStageID stage, GXTevOp op, GXTevBias bias, GXTevScale 
     __GXData->bpSentNot = 0;
 }
 
-void GXSetTevColor(GXTevRegID reg, GXColor color) {
-    u32 ra = 0;
-    u32 bg = 0;
+void GXSetTevColor(GXTevRegID id, GXColor color) {
+    u32 rgba;
+    u32 regRA;
+    u32 regBG;
 
-    SET_REG_FIELD(0, ra, 11, 0, color.r);
-    SET_REG_FIELD(0, ra, 11, 12, color.a);
-    SET_REG_FIELD(0, bg, 11, 0, color.b);
-    SET_REG_FIELD(0, bg, 11, 12, color.g);
+    CHECK_GXBEGIN(740, "GXSetTevColor");
+#if SDK_REVISION < 0
+    regRA = 0;
+    regBG = 0;
+    SET_REG_FIELD(745, regRA, 11, 0, color.r);
+    SET_REG_FIELD(746, regRA, 11, 12, color.a);
+    SET_REG_FIELD(749, regBG, 11, 0, color.b);
+    SET_REG_FIELD(750, regBG, 11, 12, color.g);
+    SET_REG_FIELD(0, regRA, 8, 24, 0xE0 + id * 2);
+    SET_REG_FIELD(0, regBG, 8, 24, 0xE1 + id * 2);
+#else
+    rgba = *(u32*)&color;
 
-    SET_REG_FIELD(0, ra, 8, 24, 0xE0 + reg * 2);
-    SET_REG_FIELD(0, bg, 8, 24, 0xE1 + reg * 2);
+    regRA = (0xE0 + id * 2) << 24;
+    SET_REG_FIELD(745, regRA, 8, 0, rgba >> 24);
+    SET_REG_FIELD(746, regRA, 8, 12, rgba & 0xFF);
 
-    GX_WRITE_RAS_REG(ra);
-    GX_WRITE_RAS_REG(bg);
-    GX_WRITE_RAS_REG(bg);
-    GX_WRITE_RAS_REG(bg);
+    regBG = (0xE1 + id * 2) << 24;
+    SET_REG_FIELD(749, regBG, 8, 0, (rgba >> 8) & 0xFF);
+    SET_REG_FIELD(750, regBG, 8, 12, (rgba >> 16) & 0xFF);
+#endif
 
-    __GXData->bpSentNot = GX_FALSE;
+    GX_WRITE_RAS_REG(regRA);
+    GX_WRITE_RAS_REG(regBG);
+    GX_WRITE_RAS_REG(regBG);
+    GX_WRITE_RAS_REG(regBG);
+
+    __GXData->bpSentNot = 0;
 }
 
-void GXSetTevColorS10(GXTevRegID reg, GXColorS10 color) {
-    u32 ra, bg;
+void GXSetTevColorS10(GXTevRegID id, GXColorS10 color) {
+    u32 sRG;
+    u32 sBA;
+    u32 regRA;
+    u32 regBG;
 
-    ra = 0;
-    SET_REG_FIELD(0, ra, 11, 0, color.r & 0x7ff);
-    SET_REG_FIELD(0, ra, 11, 12, color.a & 0x7ff);
-    SET_REG_FIELD(0, ra, 8, 24, 0xE0 + reg * 2);
+    ASSERTMSGLINE(777, color.r >= -1024 && color.r < 1024, "GXSetTevColorS10: Color not in range -1024 to +1023");
+    ASSERTMSGLINE(778, color.g >= -1024 && color.g < 1024, "GXSetTevColorS10: Color not in range -1024 to +1023");
+    ASSERTMSGLINE(779, color.b >= -1024 && color.b < 1024, "GXSetTevColorS10: Color not in range -1024 to +1023");
+    ASSERTMSGLINE(780, color.a >= -1024 && color.a < 1024, "GXSetTevColorS10: Color not in range -1024 to +1023");
 
-    bg = 0;
-    SET_REG_FIELD(0, bg, 11, 0, color.b & 0x7ff);
-    SET_REG_FIELD(0, bg, 11, 12, color.g & 0x7ff);
-    SET_REG_FIELD(0, bg, 8, 24, 0xE1 + reg * 2);
+    CHECK_GXBEGIN(782, "GXSetTevColorS10");
+#if SDK_REVISION < 0
+    regRA = 0;
+    SET_REG_FIELD(789, regRA, 11,  0, color.r & 0x7FF);
+    SET_REG_FIELD(790, regRA, 11, 12, color.a & 0x7FF);
+    SET_REG_FIELD(0, regRA, 8, 24, 0xE0 + id * 2);
 
-    GX_WRITE_RAS_REG(ra);
+    regBG = 0;
+    SET_REG_FIELD(793, regBG, 11, 0, color.b & 0x7FF);
+    SET_REG_FIELD(794, regBG, 11, 12, color.g & 0x7FF);
+    SET_REG_FIELD(0, regBG, 8, 24, 0xE1 + id * 2);
+#else
+    sRG = *(u32*)&color;
+    sBA = *((u32*)&color + 1);
 
-    GX_WRITE_RAS_REG(bg);
-    GX_WRITE_RAS_REG(bg);
-    GX_WRITE_RAS_REG(bg);
+    regRA = (0xE0 + id * 2) << 24;
+    SET_REG_FIELD(789, regRA, 11,  0, (sRG >> 16) & 0x7FF);
+    SET_REG_FIELD(790, regRA, 11, 12, sBA & 0x7FF);
 
-    __GXData->bpSentNot = GX_FALSE;
+    regBG = (0xE1 + id * 2) << 24;
+    SET_REG_FIELD(793, regBG, 11, 0, (sBA >> 16) & 0x7FF);
+    SET_REG_FIELD(794, regBG, 11, 12, sRG & 0x7FF);
+#endif
+
+    GX_WRITE_RAS_REG(regRA);
+    GX_WRITE_RAS_REG(regBG);
+    GX_WRITE_RAS_REG(regBG);
+    GX_WRITE_RAS_REG(regBG);
+
+    __GXData->bpSentNot = 0;
 }
 
 void GXSetTevKColor(GXTevKColorID id, GXColor color) {
-    u32 ra;
-    u32 bg;
+    u32 rgba;
+    u32 regRA;
+    u32 regBG;
 
-    ra = 0;
-    SET_REG_FIELD(0, ra, 8, 0, color.r);
-    SET_REG_FIELD(0, ra, 8, 12, color.a);
-    SET_REG_FIELD(0, ra, 4, 20, 8);
-    SET_REG_FIELD(0, ra, 8, 24, 0xE0 + id * 2);
+    CHECK_GXBEGIN(833, "GXSetTevKColor");
+#if SDK_REVISION < 0
+    regRA = 0;
+    SET_REG_FIELD(838, regRA, 8, 0, color.r);
+    SET_REG_FIELD(839, regRA, 8, 12, color.a);
+    SET_REG_FIELD(839, regRA, 4, 20, 8);
+    SET_REG_FIELD(0, regRA, 8, 24, 0xE0 + id * 2);
 
-    bg = 0;
-    SET_REG_FIELD(0, bg, 8, 0, color.b);
-    SET_REG_FIELD(0, bg, 8, 12, color.g);
-    SET_REG_FIELD(0, bg, 4, 20, 8);
-    SET_REG_FIELD(0, bg, 8, 24, 0xE1 + id * 2);
+    regBG = 0;
+    SET_REG_FIELD(843, regBG, 8, 0, color.b);
+    SET_REG_FIELD(844, regBG, 8, 12, color.g);
+    SET_REG_FIELD(845, regBG, 4, 20, 8);
+    SET_REG_FIELD(0, regBG, 8, 24, 0xE1 + id * 2);
+#else
+    rgba = *(u32*)&color;
 
-    GX_WRITE_RAS_REG(ra);
-    GX_WRITE_RAS_REG(bg);
+    regRA = (0xE0 + id * 2) << 24;
+    SET_REG_FIELD(838, regRA, 8, 0, rgba >> 24);
+    SET_REG_FIELD(839, regRA, 8, 12, rgba & 0xFF);
+    SET_REG_FIELD(839, regRA, 4, 20, 8);
 
-    __GXData->bpSentNot = GX_FALSE;
+    regBG = (0xE1 + id * 2) << 24;
+    SET_REG_FIELD(843, regBG, 8, 0, (rgba >> 8) & 0xFF);
+    SET_REG_FIELD(844, regBG, 8, 12, (rgba >> 16) & 0xFF);
+    SET_REG_FIELD(845, regBG, 4, 20, 8);
+#endif
+
+    GX_WRITE_RAS_REG(regRA);
+    GX_WRITE_RAS_REG(regBG);
+
+    __GXData->bpSentNot = 0;
 }
 
 void GXSetTevKColorSel(GXTevStageID stage, GXTevKColorSel sel) {

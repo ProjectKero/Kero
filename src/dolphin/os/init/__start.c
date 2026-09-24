@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include <dolphin/os/OSCache.h>
-#include <dolphin/os/OS.h>
+#include "__os.h"
 #include <dolphin/os/OSReset.h>
 #include "dolphin/db.h"
 
@@ -205,7 +205,6 @@ SECTION_INIT ASM void __init_registers(void)
 typedef unsigned long size_t;
 #define TRUE 1
 
-extern void __flush_cache(void* address, size_t size);
 
 typedef struct __rom_copy_info {
     char* rom;
@@ -276,7 +275,7 @@ SECTION_INIT ASM void __init_hardware(void)
     blr
 }
 
-SECTION_INIT ASM void __flush_cache(void *address, size_t size)
+SECTION_INIT ASM void __flush_cache(void *address, unsigned int size)
 { // clang-format off
     nofralloc
     lis     r5, 0xffff

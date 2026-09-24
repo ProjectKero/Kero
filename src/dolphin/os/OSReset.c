@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
+#include "__os.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -9,7 +10,7 @@
 
 #include <dolphin/hw_regs.h>
 
-static OSResetQueue ResetFunctionQueue;
+static OSResetFunctionQueue ResetFunctionQueue;
 static u32 bootThisDol;
 
 static void Reset(register s32 resetCode);
@@ -132,7 +133,7 @@ static void KillThreads(void) {
     }
 }
 
-void __OSDoHotReset(s32 code) {
+void __OSDoHotReset(u32 code) {
     OSDisableInterrupts();
     __VIRegs[VI_DISP_CONFIG] = 0;
     ICFlashInvalidate();
@@ -198,5 +199,5 @@ u32 OSGetResetCode(void) {
         return *(u32*) OSPhysicalToCached(0x30F0) | 0x80000000;
     }
 
-    return ((__PIRegs[PI_RESETCODE] & ~7) >> 3);
+    return ((__PIRegs[9] & ~7) >> 3);
 }

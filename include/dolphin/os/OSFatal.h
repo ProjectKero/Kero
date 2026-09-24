@@ -13,7 +13,7 @@
  * u32 that reloads the same bg color a second time and is never read
  * inside the function body (confirmed via disasm) - kept in the
  * signature to reproduce the real call site byte-for-byte, not modeled
- * as meaningful. Field order confirmed via MaybeRenderErrorScreen's own
+ * as meaningful. Field order confirmed via Halt's own
  * cross-checked usage against dolsdk2004 (ScreenClear uses fp->bg,
  * ScreenReport/text uses fp->fg) - an earlier investigation pass had
  * these swapped based on pointer-vs-value alone, without that

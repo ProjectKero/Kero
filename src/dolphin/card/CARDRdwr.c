@@ -1,148 +1,115 @@
-#include <dolphin/types.h>
 #include <dolphin/card.h>
 
-/* Real card-info array (size 0x110 per CARDControl, see include/dolphin/card.h)
- * - see dolphin/card/CARDBios.c's own comment for the other real-SDK users of
- * this same still-unclaimed .bss global; kept as a local byte-array extern
- * here rather than __CARDBlock[2] to avoid a cross-file data-claim rename
- * outside this claim's own scope. */
-extern CARDControl __CARDBlock[2];
+#include "__card.h"
 
-static void BlockReadCallback(s32 channel, s32 result);
-static void BlockWriteCallback(s32 channel, s32 result);
+// prototypes
+static void BlockReadCallback(s32 chan, s32 result);
+static void BlockWriteCallback(s32 chan, s32 result);
 
-/**
- * @note Address: 0x800E4D74
- * @note Size: 0xDC
- * @note Match: 100% (fuzzy)
- *
- * Real SDK function `BlockReadCallback` (Dolphin CARD library, file-static
- * in the real source) - __CARDReadSegment's own callback, chained until
- * the full multi-segment transfer __CARDRead below kicks off completes.
- * Ported directly from pikmin2's identically-built
- * src/Dolphin/card/CARDRdwr.c.
- */
-static void BlockReadCallback(s32 channel, s32 result) {
-    CARDControl *card;
+static void BlockReadCallback(s32 chan, s32 result) {
+    CARDControl* card;
     CARDCallback callback;
 
-    card = &__CARDBlock[channel];
-    if (result < 0) {
-        goto error;
+    card = &__CARDBlock[chan];
+
+    if ((result >= 0)) {
+        card->xferred += 0x200;
+        card->addr += 0x200;
+        ((u8*)card->buffer) += 0x200;
+
+        if (--card->repeat > 0) {
+            result = __CARDReadSegment(chan, BlockReadCallback);
+            if (result >= 0) {
+                return;
+            }
+        }
     }
 
-    card->xferred += CARD_SEG_SIZE;
-
-    card->addr += CARD_SEG_SIZE;
-    (u8 *) card->buffer += CARD_SEG_SIZE;
-    if (--card->repeat <= 0) {
-        goto error;
-    }
-
-    result = __CARDReadSegment(channel, BlockReadCallback);
-    if (result < 0) {
-        goto error;
-    }
-    return;
-
-error:
-    if (card->apiCallback == NULL) {
+    if (!card->apiCallback) {
         __CARDPutControlBlock(card, result);
     }
+
     callback = card->xferCallback;
     if (callback) {
         card->xferCallback = NULL;
-        callback(channel, result);
+        callback(chan, result);
     }
 }
 
-/**
- * @note Address: 0x800E4E50
- * @note Size: 0x64
- * @note Match: 100% (fuzzy)
- *
- * Real SDK function `__CARDRead` (Dolphin CARD library). Ported directly
- * from pikmin2's identically-built src/Dolphin/card/CARDRdwr.c.
- */
-s32 __CARDRead(s32 channel, u32 addr, s32 length, void *dst, CARDCallback callback) {
-    CARDControl *card;
-    card = &__CARDBlock[channel];
-    if (!card->attached) {
+s32 __CARDRead(s32 chan, u32 addr, s32 length, void* dst, CARDCallback callback) {
+    CARDControl* card;
+
+    ASSERTLINE(91, 0 < length && length % CARD_SEG_SIZE == 0);
+    ASSERTLINE(92, 0 <= chan && chan < 2);
+
+    card = &__CARDBlock[chan];
+    if (card->attached == 0) {
         return CARD_RESULT_NOCARD;
     }
-
     card->xferCallback = callback;
-    card->repeat = (int) (length / CARD_SEG_SIZE);
+    card->repeat = (length / 512u);
     card->addr = addr;
     card->buffer = dst;
-
-    return __CARDReadSegment(channel, BlockReadCallback);
+    return __CARDReadSegment(chan, BlockReadCallback);
 }
 
-/**
- * @note Address: 0x800E4EB4
- * @note Size: 0xDC
- * @note Match: 100% (fuzzy)
- *
- * Real SDK function `BlockWriteCallback` (Dolphin CARD library,
- * file-static in the real source) - __CARDWritePage's own callback,
- * chained until the full multi-page transfer __CARDWrite below
- * completes. Ported directly from pikmin2's identically-built
- * src/Dolphin/card/CARDRdwr.c.
- */
-static void BlockWriteCallback(s32 channel, s32 result) {
-    CARDControl *card;
+static void BlockWriteCallback(s32 chan, s32 result) {
+    CARDControl* card;
     CARDCallback callback;
 
-    card = &__CARDBlock[channel];
-    if (result < 0) {
-        goto error;
+    card = &__CARDBlock[chan];
+    if (result >= 0) {
+#if SDK_REVISION < 0
+        card->xferred += CARD_PAGE_SIZE;
+        card->addr += CARD_PAGE_SIZE;
+        ((u8*)card->buffer) += CARD_PAGE_SIZE;
+#else
+        card->xferred += card->pageSize;
+        card->addr += card->pageSize;
+        ((u8*)card->buffer) += card->pageSize;
+#endif
+
+        if (--card->repeat > 0) {
+            result = __CARDWritePage(chan, BlockWriteCallback);
+            if (result >= 0) {
+                return;
+            }
+        }
     }
 
-    card->xferred += CARD_PAGE_SIZE;
-
-    card->addr += CARD_PAGE_SIZE;
-    (u8 *) card->buffer += CARD_PAGE_SIZE;
-    if (--card->repeat <= 0) {
-        goto error;
-    }
-
-    result = __CARDWritePage(channel, BlockWriteCallback);
-    if (result < 0) {
-        goto error;
-    }
-    return;
-
-error:
-    if (card->apiCallback == NULL) {
+    if (!card->apiCallback) {
         __CARDPutControlBlock(card, result);
     }
+
     callback = card->xferCallback;
     if (callback) {
         card->xferCallback = NULL;
-        callback(channel, result);
+        callback(chan, result);
     }
 }
 
-/**
- * @note Address: 0x800E4F90
- * @note Size: 0x64
- * @note Match: 100% (fuzzy)
- *
- * Real SDK function `__CARDWrite` (Dolphin CARD library). Ported directly
- * from pikmin2's identically-built src/Dolphin/card/CARDRdwr.c.
- */
-s32 __CARDWrite(s32 channel, u32 addr, s32 length, void *dst, CARDCallback callback) {
-    CARDControl *card;
-    card = &__CARDBlock[channel];
-    if (!card->attached) {
+s32 __CARDWrite(s32 chan, u32 addr, s32 length, void* dst, CARDCallback callback) {
+    CARDControl* card;
+    card = &__CARDBlock[chan];
+
+    ASSERTLINE(153, 0 < length && length % card->pageSize == 0);
+    ASSERTLINE(154, 0 <= chan && chan < 2);
+    
+    if (card->attached == 0) {
         return CARD_RESULT_NOCARD;
     }
-
     card->xferCallback = callback;
-    card->repeat = (int) (length / CARD_PAGE_SIZE);
+#if SDK_REVISION < 0
+    card->repeat = (length / CARD_PAGE_SIZE);
+#else
+    card->repeat = (length / card->pageSize);
+#endif
     card->addr = addr;
     card->buffer = dst;
+    return __CARDWritePage(chan, BlockWriteCallback);
+}
 
-    return __CARDWritePage(channel, BlockWriteCallback);
+s32 CARDGetXferredBytes(s32 chan) {
+    ASSERTLINE(183, 0 <= chan && chan < 2);
+    return __CARDBlock[chan].xferred;
 }

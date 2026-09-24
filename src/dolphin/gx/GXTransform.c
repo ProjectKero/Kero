@@ -419,26 +419,36 @@ void GXLoadTexMtxIndx(u16 mtx_indx, u32 id, GXTexMtxType type) {
 }
 
 void __GXSetViewport(void) {
-    f32 a, b;
-    f32 halfHt;
-    f32 dPre, ePre;
-    f32 near_, far_;
+    f32 sx;
+    f32 sy;
+    f32 sz;
+    f32 ox;
+    f32 oy;
+    f32 oz;
+    f32 zmin;
+    f32 zmax;
+    u32 reg;
 
-    a = __GXData->vpWd * 0.5f;
-    halfHt = __GXData->vpHt * 0.5f;
-    b = (-__GXData->vpHt) * 0.5f;
-    far_ = __GXData->vpFarz * __GXData->zScale;
-    near_ = __GXData->vpNearz * __GXData->zScale;
-    dPre = __GXData->vpLeft + a;
-    ePre = __GXData->vpTop + halfHt;
+    sx = __GXData->vpWd / 2.0f;
+    sy = -__GXData->vpHt / 2.0f;
+    ox = 342.0f + (__GXData->vpLeft + (__GXData->vpWd / 2.0f));
+    oy = 342.0f + (__GXData->vpTop + (__GXData->vpHt / 2.0f));
 
-    GX_XF_LOAD_REGS(5, GX_XF_REG_SCALEX);
-    GX_WRITE_F32(a);
-    GX_WRITE_F32(b);
-    GX_WRITE_F32(far_ - near_);
-    GX_WRITE_F32(342.0f + dPre);
-    GX_WRITE_F32(342.0f + ePre);
-    GX_WRITE_F32(far_ + __GXData->zOffset);
+    zmin = __GXData->vpNearz * __GXData->zScale;
+    zmax = __GXData->vpFarz * __GXData->zScale;
+
+    sz = zmax - zmin;
+    oz = zmax + __GXData->zOffset;
+
+    reg = 0x5101A;
+    GX_WRITE_U8(0x10);
+    GX_WRITE_U32(reg);
+    GX_WRITE_XF_REG_F(26, sx);
+    GX_WRITE_XF_REG_F(27, sy);
+    GX_WRITE_XF_REG_F(28, sz);
+    GX_WRITE_XF_REG_F(29, ox);
+    GX_WRITE_XF_REG_F(30, oy);
+    GX_WRITE_XF_REG_F(31, oz);
 }
 
 void GXSetViewportJitter(f32 left, f32 top, f32 wd, f32 ht, f32 nearz, f32 farz, u32 field) {

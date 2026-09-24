@@ -105,16 +105,21 @@ void GXEnableTexOffsets(GXTexCoordID coord, u8 line_enable, u8 point_enable) {
 }
 
 void GXSetCullMode(GXCullMode mode) {
-    switch (mode) {
-    case 1: /* GX_CULL_FRONT */
-        mode = 2; /* GX_CULL_BACK */
-        break;
-    case 2: /* GX_CULL_BACK */
-        mode = 1; /* GX_CULL_FRONT */
-        break;
-    }
+    GXCullMode hwMode;
 
-    SET_REG_FIELD(0, __GXData->genMode, 2, 14, mode);
+    CHECK_GXBEGIN(557, "GXSetCullMode");
+#if DEBUG || SDK_REVISION < 0
+    switch (mode) {
+    case GX_CULL_FRONT: hwMode = GX_CULL_BACK;  break;
+    case GX_CULL_BACK:  hwMode = GX_CULL_FRONT; break;
+    default:            hwMode = mode;          break;
+    }
+#else
+    hwMode = (mode >> 1) & 1;
+    __rlwimi(hwMode, mode, 1, 30, 30);
+#endif
+
+    SET_REG_FIELD(570, __GXData->genMode, 2, 14, hwMode);
     __GXData->dirtyState |= 4;
 }
 

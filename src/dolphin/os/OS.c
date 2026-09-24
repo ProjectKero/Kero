@@ -1,25 +1,89 @@
-#include <dolphin/types.h>
-#include <dolphin/base/PPCArch.h>
+#include <dolphin.h>
+#include <dolphin/exi.h>
 #include <dolphin/os.h>
-#include <dolphin/os/OSCache.h>
-#include <dolphin/os/OSError.h>
-#include <dolphin/os/OSResetSW.h>
+#include <dolphin/si.h>
 #include <dolphin/db.h>
-#include <dolphin/dvd.h>
-#include <string.h>
 
-#if defined(__MWERKS__)
-#define ASM asm
+#include "__os.h"
+
+#define NOP 0x60000000
+
+// external functions
+extern void EnableMetroTRKInterrupts(void);
+extern void __OSInitMemoryProtection(void);
+
+#define DB_EXCEPTIONRET_OFFSET 0xC
+#define DB_EXCEPTIONDEST_OFFSET 0x8
+#define OS_CURRENTCONTEXT_PADDR 0x00C0
+#define OS_EXCEPTIONTABLE_ADDR 0x3000
+#define OS_DBJUMPPOINT_ADDR 0x60
+
+#if SDK_REVISION < 1
+#define BUILD_DATE  "Apr  5 2004"
+#define DBUILD_TIME "03:55:13"
+#define RBUILD_TIME "04:13:58"
+#elif SDK_REVISION < 2
+#define BUILD_DATE  "May 21 2004"
+#define DBUILD_TIME "09:15:32"
+#define RBUILD_TIME "09:28:09"
 #else
-#define ASM
+#define BUILD_DATE  "Nov 10 2004"
+#define DBUILD_TIME "06:08:19"
+#define RBUILD_TIME "06:26:41"
 #endif
 
-extern double ZeroF;
-extern double ZeroPS;
+#ifdef DEBUG
+const char* __OSVersion = "<< Dolphin SDK - OS\tdebug build: "BUILD_DATE" "DBUILD_TIME" (0x2301) >>";
+#else
+const char* __OSVersion = "<< Dolphin SDK - OS\trelease build: "BUILD_DATE" "RBUILD_TIME" (0x2301) >>";
+#endif
 
-ASM void __OSFPRInit(void)
-{
-#ifdef __MWERKS__
+static DVDDriveInfo DriveInfo;
+static DVDCommandBlock DriveBlock;
+OSExecParams __OSRebootParams;
+
+extern u32 __DVDLongFileNameFlag;
+extern u32 __PADSpec;
+
+// defined in link script
+extern u8 __ArenaLo[];
+extern char _stack_addr[];
+extern u8 __ArenaHi[];
+
+static OSBootInfo* BootInfo;
+static u32* BI2DebugFlag;
+static u32 BI2DebugFlagHolder;
+
+OSTime __OSStartTime;
+BOOL __OSInIPL;
+void (**OSExceptionTable)(u8, OSContext*);
+BOOL AreWeInitialized;
+f32 ZeroPS[2];
+f64 ZeroF;
+BOOL __OSIsGcam;
+
+// prototypes
+static void __OSInitFPRs(void);
+static void OSExceptionInit(void);
+
+// dummy entry points to the OS Exception vector
+void __OSEVStart(void);
+void __OSEVEnd(void);
+void __OSEVSetNumber(void);
+void __OSExceptionVector(void);
+void __DBVECTOR(void);
+void __OSDBINTSTART(void);
+void __OSDBINTEND(void);
+void __OSDBJUMPSTART(void);
+void __OSDBJUMPEND(void);
+
+u32 __OSIsDebuggerPresent(void) {
+    return *(u32*)OSPhysicalToCached(0x40);
+}
+
+/* clang-format off */
+#ifdef __GEKKO__
+asm void __OSFPRInit(void) {
     // clang-format off
     nofralloc
 
@@ -67,7 +131,7 @@ ASM void __OSFPRInit(void)
     ps_mr f31, f0
 
 skip_ps_init:
-    lfd f0, ZeroF(r0)
+    lfd f0, ZeroF(r13)
     fmr f1, f0
     fmr f2, f0
     fmr f3, f0
@@ -103,116 +167,59 @@ skip_ps_init:
     mtfsf 0xff, f0
     blr
     // clang-format on
+}
 #endif
+
+static void DisableWriteGatherPipe(void) {
+    u32 hid2;
+
+    hid2 = PPCMfhid2();
+    hid2 &= ~0x40000000;
+    PPCMthid2(hid2);
 }
 
-extern OSBootInfo* BootInfo_OS;
-
-u32 OSGetConsoleType(void)
-{
-    if (BootInfo_OS == 0 || BootInfo_OS->console_type == 0) {
+u32 OSGetConsoleType(void) {
+    if (!BootInfo || BootInfo->consoleType == 0) {
         return OS_CONSOLE_ARTHUR;
     }
-
-    return BootInfo_OS->console_type;
+    return BootInfo->consoleType;
 }
 
-extern void* __OSSavedRegionStart;
-extern void* __OSSavedRegionEnd;
+// needed for assert
+#undef NULL
+#define NULL 0
 
-#define BOOT_REGION_START (*(void**) 0x812FDFF0)
-#define BOOT_REGION_END (*(void**) 0x812FDFEC)
-
-/**
- * 99.59% fuzzy (was 94.32%). The `start`/`end` locals were originally
- * written as one compound assignment per line
- * (`__OSSavedRegionStart = start = BOOT_REGION_START;`), which made MWCC
- * store each value to its global immediately after computing it
- * (load1/store1/compare1/load2/store2) - real retail loads BOTH
- * BOOT_REGION_START/BOOT_REGION_END values first, THEN does the
- * `start == NULL` compare, THEN stores both globals. Splitting into plain
- * sequential statements (load both locals, store both globals, then
- * compare) reproduces that real instruction order exactly, closing 12 of
- * the 18 raw mismatches (and fixing a real misplaced-relocation bug where
- * __OSSavedRegionStart's store had landed on the wrong instruction
- * relative to the compare). The remaining 5-byte gap is a pure register
- * tie-break: retail assigns r4 to the `lis 0x8130` base-address
- * materialization and r3 to the loaded `start` value; this compile picks
- * the opposite (r3=base, r4=start value) - tried swapping local
- * declaration order (start/end and end/start) and computation order, both
- * closed an earlier variant of this same gap partway but neither moves
- * this specific r3/r4 assignment; a pointer-array rewrite
- * (`void **regionPtr = ...; start = regionPtr[0]; end = regionPtr[-1];`)
- * made it strictly worse (10 diffs) and was reverted. Not chased further
- * with the permuter given the size of this residual.
- *
- * 2026-09-10: ran a dedicated isolated decomp-permuter scaffold (genetic
- * mode, -j 18, ~103,500 iterations, stalled with no further improvement
- * over base score 1030). Every candidate it found better than base
- * (925/950/985/...) extracted the final `memset`'s size expression into
- * either a named local or a small `inline` helper function - but EVERY
- * one of them, hand-applied verbatim and rebuilt for real, actually
- * REGRESSED the match badly (22-31 raw diffs and the object growing 4-8
- * bytes, vs. the real baseline's 5 diffs/296 bytes) - a confirmed
- * instance of the isolated-permuter-compile-diverges-from-the-real-build
- * trap (this file's own surrounding sibling functions/TU context change
- * MWCC's real inlining/register decisions in a way the single-function
- * isolated scaffold can't reproduce, so its own internal score is not
- * trustworthy here even before considering correctness). All hand-applied
- * variants reverted, confirmed back to the original 5-diff baseline via
- * real ninja rebuild + rawdiff. Confirmed plateau; not chased further.
- */
-void ClearArena(void)
-{
-    void* end;
-    void* start;
-
-    if (OSGetResetCode() != 0x80000000) {
-        __OSSavedRegionStart = 0;
-        __OSSavedRegionEnd = 0;
-        memset(OSGetArenaLo(), 0, (u32) OSGetArenaHi() - (u32) OSGetArenaLo());
+static void ClearArena(void) {
+    if (!((OSGetResetCode() & 0x80000000) ? TRUE : FALSE)) {
+        memset(OSGetArenaLo(), 0, (u32)OSGetArenaHi() - (u32)OSGetArenaLo());
         return;
     }
 
-    start = BOOT_REGION_START;
-    end = BOOT_REGION_END;
-    __OSSavedRegionStart = start;
-    __OSSavedRegionEnd = end;
-    if (start == NULL) {
-        memset(OSGetArenaLo(), 0, (u32) OSGetArenaHi() - (u32) OSGetArenaLo());
+    if (*(u32*)&__OSRebootParams.regionStart == 0) {
+        memset(OSGetArenaLo(), 0, (u32)OSGetArenaHi() - (u32)OSGetArenaLo());
         return;
     }
 
-    if ((u32) OSGetArenaLo() < (u32) __OSSavedRegionStart) {
-        if ((u32) OSGetArenaHi() <= (u32) __OSSavedRegionStart) {
-            memset(OSGetArenaLo(), 0, (u32) OSGetArenaHi() - (u32) OSGetArenaLo());
+    ASSERTLINE(683, __OSRebootParams.regionEnd != NULL);
+
+    if ((u32)OSGetArenaLo() < *(u32*)&__OSRebootParams.regionStart) {
+        if ((u32)OSGetArenaHi() <= *(u32*)&__OSRebootParams.regionStart) {
+            memset(OSGetArenaLo(), 0, (u32)OSGetArenaHi() - (u32)OSGetArenaLo());
             return;
         }
 
-        memset(OSGetArenaLo(), 0, (u32) __OSSavedRegionStart - (u32) OSGetArenaLo());
+        memset(OSGetArenaLo(), 0, *(u32*)&__OSRebootParams.regionStart - (u32)OSGetArenaLo());
 
-        if ((u32) OSGetArenaHi() > (u32) __OSSavedRegionEnd) {
-            memset(__OSSavedRegionEnd, 0, (u8*) OSGetArenaHi() - (u8*) __OSSavedRegionEnd);
+        if ((u32)OSGetArenaHi() > (u32)__OSRebootParams.regionEnd) {
+            memset(__OSRebootParams.regionEnd, 0, (u32)OSGetArenaHi() - (u32)__OSRebootParams.regionEnd);
         }
     }
 }
 
-static DVDDriveInfo DriveInfo;
-
-/* Real hardware-mapped global (bitfield-at-absolute-address idiom), shared
- * by InquiryCallback below and OSInit's own direct write further down -
- * a single definition once this file's own OS_1.c/OS.c fragments merged
- * (2026-09-02): both used to independently define this exact symbol at
- * this exact address as separate TUs, which worked fine (same hardware
- * address, never actually conflicting at runtime) but became a real
- * redefinition compile error once merged into one translation unit. */
-volatile u16 __OSDeviceCode : 0x800030E6;
-
-void InquiryCallback(s32 result, DVDCommandBlock* block)
-{
+static void InquiryCallback(s32, DVDCommandBlock* block) {
     switch (block->state) {
     case 0:
-        __OSDeviceCode = (u16) (0x8000 | DriveInfo.device_code);
+        __OSDeviceCode = (u16)(0x8000 | DriveInfo.deviceCode);
         break;
     default:
         __OSDeviceCode = 1;
@@ -220,76 +227,17 @@ void InquiryCallback(s32 result, DVDCommandBlock* block)
     }
 }
 
-extern OSExceptionHandler* OSExceptionTable;
-
-void __OSDBINTSTART(void);
-void __OSDBINTEND(void);
-void __OSDBJUMPSTART(void);
-void __OSDBJUMPEND(void);
-void __OSEVStart(void);
-void __DBVECTOR(void);
-void __OSEVSetNumber(void);
-void __OSEVEnd(void);
-
-#define OS_BI2_DEBUG_ADDRESS 0x800000F4
-#define DEBUGFLAG_ADDR 0x800030E8
-#define OS_DEBUG_ADDRESS_2 0x800030E9
-#define OS_DBJUMPPOINT_ADDR 0x60
-#define OS_EXCEPTIONTABLE_ADDR 0x3000
-
-typedef struct BI2Debug {
-    int debugMonSize;  /* 0x00 */
-    int simMemSize;    /* 0x04 */
-    u32 argOffset;      /* 0x08 */
-    u32 debugFlag;      /* 0x0C */
-    int trackLocation;  /* 0x10 */
-    int trackSize;      /* 0x14 */
-    u32 countryCode;    /* 0x18 */
-    u8 _1C[0x8];         /* 0x1C */
-    u32 padSpec;         /* 0x24 */
-} BI2Debug;
-
-extern u32 AreWeInitialized;
-extern u32 *BI2DebugFlag;
-extern u32 BI2DebugFlagHolder;
-extern BOOL __OSIsGcam;
-extern u32 __PADSpec;
-extern u32 __DVDLongFileNameFlag;
-extern OSTime __OSStartTime;
-extern u8 __ArenaLo[];
-extern u8 __ArenaHi[];
-extern u8 _stack_addr[];
-/* Real SDK version banner, same convention as __GXVersion/__VIVersion/
- * __EXIVersion/__SIVersion in their own files. Confirmed against retail's
- * literal at .data:0x80257520 (symbols.txt local symbol "@1", size 0x44 -
- * exactly this string's length). Previously left as a plain `extern`
- * declaration with no definition anywhere in the project, which silently
- * dropped this string from OS.c's local literal pool and left every later
- * string offset in OSExceptionInit short by 0x44 bytes (see that function's
- * own doc comment). */
-char *__OSVersion = "<< Dolphin SDK - OS\trelease build: Nov 26 2003 05:18:37 (0x2301) >>";
-static DVDCommandBlock DriveBlock;
-
-void OSExceptionInit(void);
-
-/**
- * @note Match: 100% (fuzzy)
- *
- * `__OSIsGcam` is `extern BOOL` (a signed compare); DriveInfo/DriveBlock
- * must be defined in this TU for retail's register allocation.
- */
 void OSInit(void) {
-    BI2Debug *DebugInfo;
-    void *debugArenaLo;
-    u32 inputConsoleType;
-    u32 tdev;
+    u32 consoleType;
+    void* bi2StartAddr;
 
-    if ((BOOL)AreWeInitialized == FALSE) {
+    if (AreWeInitialized == FALSE) {
         AreWeInitialized = TRUE;
 
         __OSStartTime = __OSGetSystemTime();
         OSDisableInterrupts();
 
+        __OSGetExecParams(&__OSRebootParams);
         PPCMtmmcr0(0);
         PPCMtmmcr1(0);
         PPCMtpmc1(0);
@@ -299,41 +247,36 @@ void OSInit(void) {
         PPCDisableSpeculation();
         PPCSetFpNonIEEEMode();
 
+        BootInfo = (OSBootInfo*)OSPhysicalToCached(0);
         BI2DebugFlag = 0;
-        BootInfo_OS = (void *)OS_BASE_CACHED;
-
         __DVDLongFileNameFlag = 0;
 
-        DebugInfo = (BI2Debug *)*((u32 *)OS_BI2_DEBUG_ADDRESS);
-
-        if (DebugInfo != NULL) {
-            BI2DebugFlag = &DebugInfo->debugFlag;
-            __PADSpec = (u32)DebugInfo->padSpec;
-            *((u8 *)DEBUGFLAG_ADDR) = (u8)*BI2DebugFlag;
-            *((u8 *)OS_DEBUG_ADDRESS_2) = (u8)__PADSpec;
-        } else if (((OSBootInfo *)BootInfo_OS)->arena_hi) {
-            BI2DebugFlagHolder = *((u8 *)DEBUGFLAG_ADDR);
+        bi2StartAddr = (void*)(*(u32*)OSPhysicalToCached(0xF4));
+        if (bi2StartAddr) {
+            BI2DebugFlag = (void*)((char*)bi2StartAddr + 0xC);
+            __PADSpec = ((u32*)bi2StartAddr)[9];
+            *(u8*)OSPhysicalToCached(0x30E8) = *BI2DebugFlag;
+            *(u8*)OSPhysicalToCached(0x30E9) = __PADSpec;
+        } else if (BootInfo->arenaHi) {
+            BI2DebugFlagHolder = *(u8*)OSPhysicalToCached(0x30E8);
             BI2DebugFlag = &BI2DebugFlagHolder;
-            __PADSpec = *((u8 *)OS_DEBUG_ADDRESS_2);
+            __PADSpec = *(u8*)OSPhysicalToCached(0x30E9);
         }
 
         __DVDLongFileNameFlag = 1;
 
-        OSSetArenaLo((((OSBootInfo *)BootInfo_OS)->arena_lo == NULL) ? __ArenaLo : ((OSBootInfo *)BootInfo_OS)->arena_lo);
-
-        if ((((OSBootInfo *)BootInfo_OS)->arena_lo == NULL) && (BI2DebugFlag != 0) && (*BI2DebugFlag < 2)) {
-            debugArenaLo = (char *)(((u32)_stack_addr + 0x1f) & ~0x1f);
-            OSSetArenaLo(debugArenaLo);
+        OSSetArenaLo((!BootInfo->arenaLo) ? &__ArenaLo : BootInfo->arenaLo);
+        if ((!BootInfo->arenaLo) && (BI2DebugFlag) && (*(u32*)BI2DebugFlag < 2)) {
+            OSSetArenaLo((void*)(((u32)(char*)&_stack_addr + 0x1F) & 0xFFFFFFE0));
         }
-
-        OSSetArenaHi((((OSBootInfo *)BootInfo_OS)->arena_hi == NULL) ? __ArenaHi : ((OSBootInfo *)BootInfo_OS)->arena_hi);
+        OSSetArenaHi((!BootInfo->arenaHi) ? &__ArenaHi : BootInfo->arenaHi);
 
         OSExceptionInit();
         __OSInitSystemCall();
         OSInitAlarm();
         __OSModuleInit();
         __OSInterruptInit();
-        __OSSetInterruptHandler(__OS_INTERRUPT_PI_RSW, (void *)__OSResetSWInterruptHandler);
+        __OSSetInterruptHandler(0x16, &__OSResetSWInterruptHandler);
         __OSContextInit();
         __OSCacheInit();
         EXIInit();
@@ -341,28 +284,29 @@ void OSInit(void) {
         __OSInitSram();
         __OSThreadInit();
         __OSInitAudioSystem();
-        PPCMthid2(PPCMfhid2() & 0xBFFFFFFF);
-        if ((BOOL)__OSInIPL == FALSE) {
+
+        DisableWriteGatherPipe();
+
+        if (!__OSInIPL) {
             __OSInitMemoryProtection();
         }
 
         OSReport("\nDolphin OS\n");
-        OSReport("Kernel built : %s %s\n", "Nov 26 2003", "05:18:37");
+#if DEBUG
+        OSReport("Kernel built : %s %s\n", BUILD_DATE, DBUILD_TIME);
+#else
+        OSReport("Kernel built : %s %s\n", BUILD_DATE, RBUILD_TIME);
+#endif
         OSReport("Console Type : ");
 
-        if (BootInfo_OS == NULL || (inputConsoleType = ((OSBootInfo *)BootInfo_OS)->console_type) == 0) {
-            inputConsoleType = OS_CONSOLE_ARTHUR;
-        } else {
-            inputConsoleType = ((OSBootInfo *)BootInfo_OS)->console_type;
-        }
-
-        switch (inputConsoleType & 0xF0000000) {
+        consoleType = OSGetConsoleType();
+        switch (consoleType & 0xF0000000) {
         case OS_CONSOLE_RETAIL:
-            OSReport("Retail %d\n", inputConsoleType);
+            OSReport("Retail %d\n", consoleType);
             break;
         case OS_CONSOLE_DEVELOPMENT:
-        case OS_CONSOLE_TDEVKIT:
-            switch (inputConsoleType & 0x0FFFFFFF) {
+        case OS_CONSOLE_TDEV:
+            switch (consoleType & 0x0FFFFFFF) {
             case OS_CONSOLE_EMULATOR:
                 OSReport("Mac Emulator\n");
                 break;
@@ -376,20 +320,20 @@ void OSInit(void) {
                 OSReport("EPPC Minnow\n");
                 break;
             default:
-                tdev = (u32)inputConsoleType & 0x0FFFFFFF;
-                OSReport("Development HW%d (%08x)\n", tdev - 3, inputConsoleType);
+                OSReport("Development HW%d (%08x)\n", (consoleType & 0xFFFFFFF) - 3, consoleType);
                 break;
             }
             break;
         default:
-            OSReport("%08x\n", inputConsoleType);
+            OSReport("%08x\n", consoleType);
             break;
         }
 
-        OSReport("Memory %d MB\n", (u32)((OSBootInfo *)BootInfo_OS)->memory_size >> 0x14U);
+        OSReport("Memory %d MB\n", (u32)BootInfo->memorySize >> 0x14U);
         OSReport("Arena : 0x%x - 0x%x\n", OSGetArenaLo(), OSGetArenaHi());
         OSRegisterVersion(__OSVersion);
 
+        // if location of debug flag exists, and flag is >= 2, enable MetroTRKInterrupts
         if (BI2DebugFlag && ((*BI2DebugFlag) >= 2)) {
             EnableMetroTRKInterrupts();
         }
@@ -397,12 +341,14 @@ void OSInit(void) {
         ClearArena();
         OSEnableInterrupts();
 
-        if ((BOOL)__OSInIPL == FALSE) {
+        if (!__OSInIPL) {
             DVDInit();
-            if ((BOOL)__OSIsGcam) {
+
+            if (__OSIsGcam) {
                 __OSDeviceCode = 0x9000;
                 return;
             }
+
             DCInvalidateRange(&DriveInfo, sizeof(DriveInfo));
             DVDInquiryAsync(&DriveBlock, &DriveInfo, InquiryCallback);
         }
@@ -410,280 +356,276 @@ void OSInit(void) {
 }
 
 static u32 __OSExceptionLocations[] = {
-    0x00000100, /* 0  System reset */
-    0x00000200, /* 1  Machine check */
-    0x00000300, /* 2  DSI */
-    0x00000400, /* 3  ISI */
-    0x00000500, /* 4  External interrupt */
-    0x00000600, /* 5  Alignment */
-    0x00000700, /* 6  Program */
-    0x00000800, /* 7  FP Unavailable */
-    0x00000900, /* 8  Decrementer */
-    0x00000C00, /* 9  System call */
-    0x00000D00, /* 10 Trace */
-    0x00000F00, /* 11 Performance monitor */
-    0x00001300, /* 12 Instruction address breakpoint */
-    0x00001400, /* 13 System management interrupt */
-    0x00001700, /* 14 Thermal interrupt */
+    0x00000100, 0x00000200, 0x00000300, 0x00000400, 0x00000500, 0x00000600, 0x00000700, 0x00000800,
+    0x00000900, 0x00000C00, 0x00000D00, 0x00000F00, 0x00001300, 0x00001400, 0x00001700,
 };
 
-#define NOP 0x60000000
+#if DEBUG
+char * __OSExceptionNames[17] = {
+	"System reset",
+	"MachineCheck",
+	"DSI",
+	"ISI",
+	"External Int.",
+	"Alignment",
+	"Program",
+	"FP Unavailable",
+	"Decrementer",
+	"System call",
+	"Trace",
+	"Perf mon",
+	"IABR",
+	"SMI",
+	"Thermal Int.",
+    "Protection error",
+    "FP Exception",
+};
+#endif
 
-/* TRUE 100% per dtk's own report.json fuzzy_match_percent (confirmed via
- * `python tools/elfutil.py diff --full` against the retail .o split too -
- * every instruction, including all DBPrintf string-pool offsets, lines up
- * exactly). The residual that got this from 99.96875% to 100%: __OSVersion
- * (used by OSInit, not this function) was declared `extern` with no
- * definition anywhere in the project, so its 0x44-byte string literal never
- * got emitted into this file's local per-TU literal pool - every DBPrintf
- * string offset used by this function's own body (all of which come later
- * in that same pool) was short by exactly 0x44 bytes as a result. Fixed by
- * defining __OSVersion in this file (see its own doc comment above).
- * `elfutil.py rawdiff` still flags 2 "relocation differs" entries (the
- * @1_80257520 -> ...data.0 lis/addi pair establishing this file's literal
- * pool base) - this is the same documented false positive as every other
- * confirmed-100%-but-flagged case in this project (see
- * raw_bytes_match's own KNOWN RESIDUAL LIMITATION docstring): our
- * compiler-anonymous local data symbol has no symbols.txt entry to resolve
- * against retail's dtk-auto-suffixed name for the same address, so the
- * checker's name-equality fallback can't confirm they're the same target
- * even though they are - not a real difference. */
-void OSExceptionInit(void) {
-    u8 exception;
-    void *destAddr;
-    u32 *opCodeAddr;
+static void OSExceptionInit(void) {
+    __OSException exception;
+    void* destAddr;
+    
+    // These two vars help us change the exception number embedded
+    // in the exception handler code.
+    u32* opCodeAddr;
     u32 oldOpCode;
-    u8 *handlerStart;
+    
+    // Address range of the actual code to be copied.
+    u8* handlerStart;
     u32 handlerSize;
-
-    opCodeAddr = (u32 *)__OSEVSetNumber;
+    
+    ASSERTMSGLINE(1063, ((u32)&__OSEVEnd - (u32)&__OSEVStart) <= 0x100, "OSExceptionInit(): too big exception vector code.");
+      
+    // Install the first level exception vector.
+    opCodeAddr = (u32*)__OSEVSetNumber;
     oldOpCode = *opCodeAddr;
-    handlerStart = (u8 *)__OSEVStart;
-    handlerSize = (u32)((u8 *)__OSEVEnd - (u8 *)__OSEVStart);
-
-    destAddr = (void *)OSPhysicalToCached(OS_DBJUMPPOINT_ADDR);
-    if (*(u32 *)destAddr == 0) {
+    handlerStart = (u8*)__OSEVStart;
+    handlerSize = (u32)((u8*)__OSEVEnd - (u8*)__OSEVStart);
+    
+    // Install the DB integrator, only if we are the first OSInit to be run
+    destAddr = (void*)OSPhysicalToCached(OS_DBJUMPPOINT_ADDR);
+    if (*(u32*)destAddr == 0) // Lomem should be zero cleared only once by BS2
+    {
         DBPrintf("Installing OSDBIntegrator\n");
-        memcpy(destAddr, (void *)__OSDBINTSTART, (u32)__OSDBINTEND - (u32)__OSDBINTSTART);
+        memcpy(destAddr, (void*)__OSDBINTSTART, (u32)__OSDBINTEND - (u32)__OSDBINTSTART);
         DCFlushRangeNoSync(destAddr, (u32)__OSDBINTEND - (u32)__OSDBINTSTART);
         __sync();
         ICInvalidateRange(destAddr, (u32)__OSDBINTEND - (u32)__OSDBINTSTART);
     }
-
+    
+    // Copy the right vector into the table
     for (exception = 0; exception < __OS_EXCEPTION_MAX; exception++) {
         if (BI2DebugFlag && (*BI2DebugFlag >= 2) && __DBIsExceptionMarked(exception)) {
+            // this DBPrintf is suspicious.
             DBPrintf(">>> OSINIT: exception %d commandeered by TRK\n", exception);
             continue;
         }
-
+        
+        // Modify the copy of code in text before transferring
+        // to the exception table.
         *opCodeAddr = oldOpCode | exception;
-
+        
+        // Modify opcodes at __DBVECTOR if necessary
         if (__DBIsExceptionMarked(exception)) {
             DBPrintf(">>> OSINIT: exception %d vectored to debugger\n", exception);
-            memcpy((void *)__DBVECTOR, (void *)__OSDBJUMPSTART, (u32)__OSDBJUMPEND - (u32)__OSDBJUMPSTART);
+            memcpy((void*)__DBVECTOR, (void*)__OSDBJUMPSTART, (u32)__OSDBJUMPEND - (u32)__OSDBJUMPSTART);
         } else {
-            u32 *ops = (u32 *)__DBVECTOR;
+            // make sure the opcodes are still nop
+            u32* ops = (u32*)__DBVECTOR;
             int cb;
-
+            
             for (cb = 0; cb < (u32)__OSDBJUMPEND - (u32)__OSDBJUMPSTART; cb += sizeof(u32)) {
                 *ops++ = NOP;
             }
         }
-
-        destAddr = (void *)OSPhysicalToCached(__OSExceptionLocations[(u32)exception]);
+        
+        // Install the modified handler.
+        destAddr = (void*)OSPhysicalToCached(__OSExceptionLocations[(u32)exception]);
         memcpy(destAddr, handlerStart, handlerSize);
         DCFlushRangeNoSync(destAddr, handlerSize);
         __sync();
         ICInvalidateRange(destAddr, handlerSize);
     }
-
-    OSExceptionTable = (OSExceptionHandler *)OSPhysicalToCached(OS_EXCEPTIONTABLE_ADDR);
-
+    // initialize pointer to exception table
+    OSExceptionTable = (void*)OSPhysicalToCached(OS_EXCEPTIONTABLE_ADDR);
+    
+    // install default exception handlers
     for (exception = 0; exception < __OS_EXCEPTION_MAX; exception++) {
         __OSSetExceptionHandler(exception, OSDefaultExceptionHandler);
     }
-
+    
+    // restore the old opcode, so that we can re-start an application without
+    // downloading the text segments
     *opCodeAddr = oldOpCode;
-
+    
     DBPrintf("Exceptions initialized...\n");
 }
 
-ASM void __OSDBIntegrator(void)
-{
-#ifdef __MWERKS__
-    // clang-format off
+#ifdef __GEKKO__
+static asm void __OSDBIntegrator(void) {
     nofralloc
-
 entry __OSDBINTSTART
-    li r5, 0x40
-    mflr r3
-    stw r3, 0xc(r5)
-    lwz r3, 0x8(r5)
-    oris r3, r3, 0x8000
-    mtlr r3
-    li r3, 0x30
-    mtmsr r3
+    li      r5, OS_DBINTERFACE_ADDR
+    mflr    r3
+    stw     r3, DB_EXCEPTIONRET_OFFSET(r5)
+    lwz     r3, DB_EXCEPTIONDEST_OFFSET(r5)
+    oris    r3, r3, OS_CACHED_REGION_PREFIX
+    mtlr    r3
+    li      r3, 0x30 // MSR_IR | MSR_DR     // turn on memory addressing
+    mtmsr   r3
     blr
 entry __OSDBINTEND
-    // clang-format on
-#endif
 }
+#endif
 
-ASM void __OSDBJUMPSTART(void)
-{
-#ifdef __MWERKS__
-    // clang-format off
+#ifdef __GEKKO__
+static asm void __OSDBJump(void) {
     nofralloc
-    bla 0x60
+entry __OSDBJUMPSTART
+    bla     OS_DBJUMPPOINT_ADDR
 entry __OSDBJUMPEND
-    // clang-format on
+}
 #endif
-}
 
-OSExceptionHandler __OSSetExceptionHandler(__OSException exception, OSExceptionHandler handler)
-{
-    OSExceptionHandler old = OSExceptionTable[exception];
+__OSExceptionHandler __OSSetExceptionHandler(__OSException exception, __OSExceptionHandler handler) {
+    __OSExceptionHandler oldHandler;
+    
+    ASSERTMSGLINE(1205, exception < __OS_EXCEPTION_MAX, "__OSSetExceptionHandler(): unknown exception."); 
+    
+    oldHandler = OSExceptionTable[exception];
     OSExceptionTable[exception] = handler;
-    return old;
+    return oldHandler;
 }
 
-OSExceptionHandler __OSGetExceptionHandler(__OSException exception)
-{
+__OSExceptionHandler __OSGetExceptionHandler(__OSException exception) {
+    ASSERTMSGLINE(1228, exception < __OS_EXCEPTION_MAX, "__OSGetExceptionHandler(): unknown exception.");
     return OSExceptionTable[exception];
 }
 
-#define GQR1 913
-#define GQR2 914
-#define GQR3 915
-#define GQR4 916
-#define GQR5 917
-#define GQR6 918
-#define GQR7 919
-
-ASM void OSExceptionVector(void)
-{
-#ifdef __MWERKS__
-    // clang-format off
+#ifdef __GEKKO__
+static asm void OSExceptionVector(void) {
     nofralloc
 
 entry __OSEVStart
-    mtsprg 0, r4
-    lwz r4, 0xc0(r0)
-    stw r3, 0xc(r4)
-    mfsprg r3, 0
-    stw r3, 0x10(r4)
-    stw r5, 0x14(r4)
-    lhz r3, 0x1a2(r4)
-    ori r3, r3, 0x2
-    sth r3, 0x1a2(r4)
-    mfcr r3
-    stw r3, 0x80(r4)
-    mflr r3
-    stw r3, 0x84(r4)
-    mfctr r3
-    stw r3, 0x88(r4)
-    mfxer r3
-    stw r3, 0x8c(r4)
-    mfsrr0 r3
-    stw r3, 0x198(r4)
-    mfsrr1 r3
-    stw r3, 0x19c(r4)
-    mr r5, r3
+    // Save r4 into SPRG0
+    mtsprg  0, r4
+
+    // Load current context physical address into r4
+    lwz     r4, OS_CURRENTCONTEXT_PADDR
+
+    // Save r3 - r5 into the current context
+    stw     r3, OS_CONTEXT_R3(r4)
+    mfsprg  r3, 0
+    stw     r3, OS_CONTEXT_R4(r4)
+    stw     r5, OS_CONTEXT_R5(r4)
+
+    lhz     r3, OS_CONTEXT_STATE(r4)
+    ori     r3, r3, OS_CONTEXT_STATE_EXC
+    sth     r3, OS_CONTEXT_STATE(r4)
+
+    // Save misc registers
+    mfcr    r3
+    stw     r3, OS_CONTEXT_CR(r4)
+    mflr    r3
+    stw     r3, OS_CONTEXT_LR(r4)
+    mfctr   r3
+    stw     r3, OS_CONTEXT_CTR(r4)
+    mfxer   r3
+    stw     r3, OS_CONTEXT_XER(r4)
+    mfsrr0  r3
+    stw     r3, OS_CONTEXT_SRR0(r4)
+    mfsrr1  r3
+    stw     r3, OS_CONTEXT_SRR1(r4)
+    mr      r5, r3
+
 entry __DBVECTOR
     nop
-    mfmsr r3
-    ori r3, r3, 0x30
-    mtsrr1 r3
+
+    // Set SRR1[IR|DR] to turn on address
+    // translation at the next RFI
+    mfmsr   r3
+    ori     r3, r3, 0x30
+    mtsrr1  r3
+
+    // This lets us change the exception number based on the
+    // exception we're installing.
 entry __OSEVSetNumber
-    li r3, 0
-    lwz r4, 0xd4(r0)
-    rlwinm. r5, r5, 0, 30, 30
-    bne skip_default
-    lis r5, OSDefaultExceptionHandler@ha
-    addi r5, r5, OSDefaultExceptionHandler@l
-    mtsrr0 r5
+    addi    r3, 0, 0x0000
+
+    // Load current context virtual address into r4
+    lwz     r4, 0xD4
+
+    // Check non-recoverable interrupt
+    rlwinm. r5, r5, 0, MSR_RI_BIT, MSR_RI_BIT
+    bne     recoverable
+    addis   r5, 0,  OSDefaultExceptionHandler@ha
+    addi    r5, r5, OSDefaultExceptionHandler@l
+    mtsrr0  r5
     rfi
-skip_default:
-    clrlslwi r5, r3, 24, 2
-    lwz r5, 0x3000(r5)
-    mtsrr0 r5
+    // NOT REACHED HERE
+
+recoverable:
+    // Locate exception handler.
+    rlwinm  r5, r3, 2, 22, 29               // r5 contains exception*4
+    lwz     r5, OS_EXCEPTIONTABLE_ADDR(r5)
+    mtsrr0  r5
+
+    // Final state
+    // r3 - exception number
+    // r4 - pointer to context
+    // r5 - garbage
+    // srr0 - exception handler
+    // srr1 - address translation enalbed, not yet recoverable
+
     rfi
+    // NOT REACHED HERE
+    // The handler will restore state
+
 entry __OSEVEnd
     nop
-    // clang-format on
-#endif
 }
+#endif
 
-ASM void OSDefaultExceptionHandler(__OSException exception, OSContext *context)
-{
-#ifdef __MWERKS__
-    // clang-format off
+void __OSUnhandledException(__OSException exception, OSContext* context, u32 dsisr, u32 dar);
+
+#ifdef __GEKKO__
+asm void OSDefaultExceptionHandler(register __OSException exception, register OSContext* context) {
     nofralloc
-    stw r0, 0x0(r4)
-    stw r1, 0x4(r4)
-    stw r2, 0x8(r4)
-    stmw r6, 0x18(r4)
-    mfspr r0, GQR1
-    stw r0, 0x1a8(r4)
-    mfspr r0, GQR2
-    stw r0, 0x1ac(r4)
-    mfspr r0, GQR3
-    stw r0, 0x1b0(r4)
-    mfspr r0, GQR4
-    stw r0, 0x1b4(r4)
-    mfspr r0, GQR5
-    stw r0, 0x1b8(r4)
-    mfspr r0, GQR6
-    stw r0, 0x1bc(r4)
-    mfspr r0, GQR7
-    stw r0, 0x1c0(r4)
+    OS_EXCEPTION_SAVE_GPRS(context)
     mfdsisr r5
-    mfdar r6
-    stwu r1, -0x8(r1)
-    b __OSUnhandledException
-    // clang-format on
-#endif
-}
+    mfdar   r6
 
-
-ASM void __OSPSInit(void)
-{
-#ifdef __MWERKS__
-    // clang-format off
-    nofralloc
-
-    mflr r0
-    stw r0, 4(r1)
     stwu r1, -8(r1)
-    bl PPCMfhid2
-    oris r3, r3, 0xa000
-    bl PPCMthid2
-    bl ICFlashInvalidate
-    sync
-
-    li r3, 0
-    mtspr GQR0, r3
-    mtspr GQR1, r3
-    mtspr GQR2, r3
-    mtspr GQR3, r3
-    mtspr GQR4, r3
-    mtspr GQR5, r3
-    mtspr GQR6, r3
-    mtspr GQR7, r3
-
-    lwz r0, 0xc(r1)
-    addi r1, r1, 8
-    mtlr r0
-    blr
-    // clang-format on
-#endif
+    b       __OSUnhandledException
 }
+#endif
 
-/* __OSGetDIConfig: real address 0x800CF9B4, size 0x14, true 100%. Reads
- * bits 0-7 of __DIRegs[9] (the DI CONFIG register). Direct port of
- * pikmin2's real OS.c body - confirmed via disasm. */
-extern vu32 __DIRegs[16] AT_ADDRESS(0xCC006000);
+#ifdef __GEKKO__
+void __OSPSInit(void) {
+	PPCMthid2(PPCMfhid2() | 0x80000000 | 0x20000000);
+	ICFlashInvalidate();
+	__sync();
+
+    asm
+    {
+        li      r3, 0
+        mtspr   GQR0, r3
+        mtspr   GQR1, r3
+        mtspr   GQR2, r3
+        mtspr   GQR3, r3
+        mtspr   GQR4, r3
+        mtspr   GQR5, r3
+        mtspr   GQR6, r3
+        mtspr   GQR7, r3
+    }
+}
+#endif
 
 u32 __OSGetDIConfig(void) {
-    return __DIRegs[9] & 0xFF;
+    return (__DIRegs[9] & 0xFF);
+}
+
+void OSRegisterVersion(const char* id) {
+    OSReport("%s\n", id);
 }

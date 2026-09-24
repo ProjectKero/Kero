@@ -97,24 +97,18 @@ void __GXAbort(void) {
 }
 
 void GXAbortFrame(void) {
-    u32 peCnt0;
-    u32 peCnt1;
+    __GXAbort();
 
-    if (__GXData->abtWaitPECopy && GXGetGPFifo() != NULL) {
-        peCnt0 = __GXReadMEMCounterU32(0x28, 0x27);
-        do {
-            peCnt1 = peCnt0;
-            __GXAbortWait(32);
-            peCnt0 = __GXReadMEMCounterU32(0x28, 0x27);
-        } while (peCnt0 != peCnt1);
-    }
-
-    __PIRegs[0x18 / 4] = 1;
-    __GXAbortWait(200);
-    __PIRegs[0x18 / 4] = 0;
-    __GXAbortWait(20);
-
+#if SDK_REVISION < 0
     __GXCleanGPFifo();
+#else
+    if (GXGetGPFifo() != (GXFifoObj*)NULL) {
+        __GXCleanGPFifo();
+        __GXInitRevisionBits();
+        __GXData->dirtyState = 0;
+        GXFlush();
+    }
+#endif
 }
 
 void GXSetDrawSync(u16 token) {
@@ -488,180 +482,4 @@ u32 GXDecompressZ16(u32 z16, GXZFmt16 zfmt) {
         break;
     }
     return z24;
-}
-
-void __GXSetVAT(void) {
-    u8 i;
-    for (i = 0; i < 8; i++) {
-        if (__GXData->dirtyVAT & (1 << (unsigned int) i)) {
-            GXWGFifo.u8 = 8;
-            GXWGFifo.u8 = i | 0x70;
-            GXWGFifo.u32 = __GXData->vatA[i];
-            GXWGFifo.u8 = 8;
-            GXWGFifo.u8 = i | 0x80;
-            GXWGFifo.u32 = __GXData->vatB[i];
-            GXWGFifo.u8 = 8;
-            GXWGFifo.u8 = i | 0x90;
-            GXWGFifo.u32 = __GXData->vatC[i];
-        }
-    }
-    __GXData->dirtyVAT = 0;
-}
-
-void GXSetArray(GXAttr attr, void* base_ptr, u8 stride) {
-    s32 cpAttr;
-    u32 phyAddr;
-    s32 idx;
-
-    if (attr == 0x19) {
-        attr = 0xA;
-    }
-    cpAttr = attr - 9;
-    idx = cpAttr - 0xC;
-
-    GXWGFifo.u8 = 8;
-    GXWGFifo.u8 = cpAttr | 0xA0;
-    phyAddr = (u32) base_ptr & 0x3FFFFFFF;
-    GXWGFifo.u32 = phyAddr;
-    if (idx >= 0 && idx < 4) {
-        __GXData->indexBase[idx] = phyAddr;
-    }
-
-    GXWGFifo.u8 = 8;
-    GXWGFifo.u8 = cpAttr | 0xB0;
-    GXWGFifo.u32 = stride;
-    if (idx >= 0 && idx < 4) {
-        __GXData->indexStride[idx] = stride;
-    }
-}
-
-void GXInvalidateVtxCache(void) {
-    GXWGFifo.u8 = 0x48;
-}
-
-void GXSetTexCoordGen2(GXTexCoordID slot, GXTexGenType compCode, GXTexGenSrc shapeCode, u32 value, GXBool arg4, u32 arg5) {
-    s32 numComp = 0;
-    s32 hasFrac = 0;
-    s32 vatWord;
-    s32 vatWordB;
-
-    switch (shapeCode) {
-    case 0:
-        numComp = 0;
-        hasFrac = 1;
-        break;
-    case 1:
-        numComp = 1;
-        hasFrac = 1;
-        break;
-    case 2:
-        numComp = 3;
-        hasFrac = 1;
-        break;
-    case 3:
-        numComp = 4;
-        hasFrac = 1;
-        break;
-    case 19:
-    case 20:
-        numComp = 2;
-        break;
-    case 4:
-        numComp = 5;
-        break;
-    case 5:
-        numComp = 6;
-        break;
-    case 6:
-        numComp = 7;
-        break;
-    case 7:
-        numComp = 8;
-        break;
-    case 8:
-        numComp = 9;
-        break;
-    case 9:
-        numComp = 0xA;
-        break;
-    case 10:
-        numComp = 0xB;
-        break;
-    case 11:
-        numComp = 0xC;
-        break;
-    default:
-        numComp = 5;
-        break;
-    }
-
-    switch (compCode) {
-    case 1:
-        vatWord = ((hasFrac << 2) & 4) & ~0x70 & ~0xF80;
-        vatWord |= (numComp << 7) & 0xF80;
-        break;
-    case 0:
-        vatWord = ((2 | ((hasFrac << 2) & 4))) & ~0x70 & ~0xF80;
-        vatWord |= (numComp << 7) & 0xF80;
-        break;
-    case 10:
-        if (shapeCode == 0x13) {
-            vatWord = (((hasFrac << 2) & 4) & ~0x70) | 0x20;
-        } else {
-            vatWord = (((hasFrac << 2) & 4) & ~0x70) | 0x30;
-        }
-        vatWord = (vatWord & ~0xF80) | 0x100;
-        break;
-    default:
-        vatWord = (((hasFrac << 2) & 4) & ~0x70) | 0x10;
-        vatWord = (vatWord & ~0xF80) | ((numComp << 7) & 0xF80);
-        vatWord = (vatWord & ~0x7000) | (((shapeCode - 0xC) << 0xC) & 0x7000);
-        vatWord = (vatWord & ~0x38000) | (((compCode - 2) << 0xF) & 0x38000);
-        break;
-    }
-
-    vatWordB = ((value - 0x40) & 0x3F) | ((arg4 << 8) & 0x100);
-    (void) arg5;
-
-    GXWGFifo.u8 = 0x10;
-    GXWGFifo.u32 = slot + 0x1040;
-    GXWGFifo.u32 = vatWord;
-    GXWGFifo.u8 = 0x10;
-    GXWGFifo.u32 = slot + 0x1050;
-    GXWGFifo.u32 = vatWordB;
-
-    switch (slot) {
-    case 0:
-        __GXData->matIdxA = (__GXData->matIdxA & ~0xFC0) | ((value << 6) & 0xFC0);
-        break;
-    case 1:
-        __GXData->matIdxA = (__GXData->matIdxA & ~0x3F000) | ((value << 0xC) & 0x3F000);
-        break;
-    case 2:
-        __GXData->matIdxA = (__GXData->matIdxA & ~0xFC0000) | ((value << 0x12) & 0xFC0000);
-        break;
-    case 3:
-        __GXData->matIdxA = (__GXData->matIdxA & ~0x3F000000) | ((value << 0x18) & 0x3F000000);
-        break;
-    case 4:
-        __GXData->matIdxB = (__GXData->matIdxB & ~0x3F) | (value & 0x3F);
-        break;
-    case 5:
-        __GXData->matIdxB = (__GXData->matIdxB & ~0xFC0) | ((value << 6) & 0xFC0);
-        break;
-    case 6:
-        __GXData->matIdxB = (__GXData->matIdxB & ~0x3F000) | ((value << 0xC) & 0x3F000);
-        break;
-    default:
-        __GXData->matIdxB = (__GXData->matIdxB & ~0xFC0000) | ((value << 0x12) & 0xFC0000);
-        break;
-    }
-
-    __GXSetMatrixIndex(slot + 1);
-}
-
-void GXSetNumTexGens(u8 count) {
-    SET_REG_FIELD(0, __GXData->genMode, 4, 0, count);
-    GX_XF_LOAD_REG(0x103F, count);
-    __GXData->dirtyState |= 4;
 }
