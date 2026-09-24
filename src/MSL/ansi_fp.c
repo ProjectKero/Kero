@@ -2,82 +2,14 @@
 #include <math.h>
 #include <float.h>
 
-// Ported from pikmin2's src/Dolphin/MSL_C/MSL_Common_Embedded/ansi_fp.c
-// (Kero links the same Dolphin SDK MSL build - see kero_pikmin2_sdk_match
-// memory). Only the decimal<-double (print) direction is linked into Kero's
-// retail binary - see the note in include/MSL/ansi_fp.h.
-//
-// Function <-> address mapping confirmed via m2c + disasm cross-reference
-// against pikmin2's real source (call-graph shape, literal constants such as
-// DBL_MANT_DIG=53 as `subfic r3, r3, 0x35`, and the __two_exp switch's string
-// offsets matching pikmin2's per-case exponents):
-//   __num2dec             0x800F84C8  size 0x1A4 (pikmin2: 0x1A4)
-//   __num2dec_internal     0x800F866C  size 0x23C (pikmin2: 0x3B4, most of the
-//                                                    delta is __count_trailing_zero
-//                                                    folding in here instead of
-//                                                    being its own call)
-//   __two_exp              0x800F88A8  size 0x340 (pikmin2: 0x1784 - way smaller
-//                                                    here thanks to "-str pool"
-//                                                    sharing the digit strings'
-//                                                    overlapping substrings)
-//   __str2dec              0x800F8BE8  size 0xEC  (pikmin2: 0xF0)
-//   __timesdec              0x800F8CD4  size 0x28C (pikmin2: 0x278)
-//   __ull2dec               0x800F8F60  size 0x110 (pikmin2: 0x110)
-//   __count_trailing_zerol  0x800F9070  size 0x70  (pikmin2: 0x70)
-// __count_trailing_zero, __must_round, __dorounddecup and __rounddec have no
-// address of their own - retail folds them into their caller(s), same as
-// pikmin2 ("Address: N/A" in pikmin2's own comments for all four). "-inline
-// deferred,auto" alone did NOT reproduce that here (they came out as real
-// out-of-line statics even defined-before-use); marking them `static inline`
-// explicitly does - matching src/MSL/alloc.c's own precedent for forcing
-// inlining beyond what "auto" decides on its own.
-//
-// LAYOUT QUIRK: this project's linker ("-common off") emits each file's
-// functions in the REVERSE of their source definition order (confirmed
-// empirically - a first attempt at this file, written in the "obvious"
-// num2dec-first order, built successfully but came out backwards). So this
-// file is written in pikmin2's own bottom-up order (leaf helpers first,
-// __num2dec last) - the reverse of that is exactly __num2dec,
-// __num2dec_internal, __two_exp, __str2dec, __timesdec, __ull2dec,
-// __count_trailing_zerol, matching retail.
-//
-// MATCH STATUS (python build/elfutil.py diff, cross-checked with
-// raw_bytes_match): __num2dec, __str2dec, __timesdec, __ull2dec and
-// __count_trailing_zerol are byte-identical (0 real diffs). __num2dec_internal
-// is 1 relocation-name diff only, same size as retail otherwise: its
-// `if (x == 0)` loads a pooled 0.0 double (PPC has no float-immediate
-// compare) that retail's linked DOL resolved to a specific shared symbol
-// (lbl_8029F8B0, confirmed via raw bytes = 8 zero bytes) which this
-// standalone-compiled object can't carry - tried `extern double
-// lbl_8029F8B0;` (wrong: compiled as a genuine variable read, changed
-// scheduling/operand order) and `static const double lbl_8029F8B0 = 0.0;`
-// (MWCC still emits it as the same anonymous pooled literal, discarding the
-// name); neither survives as a real fix from C source alone.
-//
-// __two_exp: was previously left at a real, unchased structural gap (stack
-// frame 0x70 vs retail's 0xd0, plus a genuine `bl __timesdec` reordering in
-// the odd-exponent tail) because a project-wide compiled-size sweep
-// (tools/reference_size_sweep.py) later showed pikmin2's OWN __two_exp is
-// 0x1784 bytes - a completely different, much larger implementation - while
-// Kero/ac-decomp/tww all agree exactly at 0x340. Pikmin2 ships an older/
-// different MSL runtime revision for this whole ansi_fp.c cluster
-// specifically (confirmed real source, not a coincidence - see
-// kero_msl_ac_decomp_is_real_reference memory), so pikmin2 was never a valid
-// reference for __two_exp's real structure to begin with. Porting ac-decomp's
-// / tww's real __two_exp (both identical to each other) fixed both remaining
-// issues at once: real source declares a fresh `decimal temp2;` inside each
-// `exp&1` branch instead of reusing `x2` (fixes the stack frame size and the
-// call reordering - see the two `temp2` locals below). The odd-exponent tail
-// is now raw_bytes_match IDENTICAL to retail (dtk report.json 100.0%,
-// confirmed via elfutil.py diff/raw_bytes_match: 0 real diffs, only the
-// standard accepted anonymous-relocation-naming class remains - see `dummy`
-// below and the jump table's own `jumptable_8025A6D8` vs local `@N` name,
-// same not-further-closable class as this file's __num2dec_internal 0.0
-// literal and MSL/printf.c's float2str/MSL/printf_2.c's long2str/
-// longlong2str).
+// MSL_C ansi_fp.c (the ac-decomp/tww revision; pikmin2's is older). Only the
+// decimal<-double (print) direction is linked into Kero - see
+// include/MSL/ansi_fp.h.
 
 /**
- * @note Address: N/A (folded into __num2dec_internal)
+ * @note Address: 0x800F9070
+ * @note Size: 0x70
+ * @note Match: 100% (fuzzy)
  */
 static int __count_trailing_zerol(unsigned long x)
 {
@@ -194,10 +126,7 @@ static inline void __rounddec(decimal* d, int digits)
 /**
  * @note Address: 0x800F8F60
  * @note Size: 0x110
- * @note Match: 91.18% (instrs, 62/68)
- *
- * NonMatching: honest anonymous-vs-named pooled-constant/string gap,
- * same accepted class as game/FloatSplitUtil.c - not source-fixable.
+ * @note Match: 100% (fuzzy)
  */
 void __ull2dec(decimal* result, unsigned long long val)
 {
@@ -233,10 +162,7 @@ void __ull2dec(decimal* result, unsigned long long val)
 /**
  * @note Address: 0x800F8CD4
  * @note Size: 0x28C
- * @note Match: 84.66% (instrs, 138/163)
- *
- * NonMatching: honest anonymous-vs-named pooled-constant/string gap,
- * same accepted class as game/FloatSplitUtil.c - not source-fixable.
+ * @note Match: 100% (fuzzy)
  */
 void __timesdec(decimal* result, const decimal* x, const decimal* y)
 {
@@ -307,10 +233,7 @@ void __timesdec(decimal* result, const decimal* x, const decimal* y)
 /**
  * @note Address: 0x800F8BE8
  * @note Size: 0xEC
- * @note Match: 84.75% (instrs, 50/59)
- *
- * NonMatching: honest anonymous-vs-named pooled-constant/string gap,
- * same accepted class as game/FloatSplitUtil.c - not source-fixable.
+ * @note Match: 100% (fuzzy)
  */
 void __str2dec(decimal* d, const char* s, short exp)
 {
@@ -358,13 +281,7 @@ void __str2dec(decimal* d, const char* s, short exp)
 /**
  * @note Address: 0x800F88A8
  * @note Size: 0x340
- * @note Match: 64.90% (instrs, 135/208)
- *
- * NonMatching: honest anonymous-vs-named pooled-constant/string/jump-
- * table gap, same accepted class as game/FloatSplitUtil.c - cascades
- * across ~30 near-identical per-digit case blocks (each repeats the same
- * jumptable_8025A6D8 vs anonymous-table and lbl_80163A90 vs
- * anonymous-string-pool naming difference), not source-fixable.
+ * @note Match: 100% (fuzzy)
  */
 void __two_exp(decimal* result, short exp)
 {
@@ -455,28 +372,9 @@ void __two_exp(decimal* result, short exp)
     }
 }
 
-/**
- * @note Address: N/A - dead code, never called (real MSL_Common_Embedded
- * source only links the decimal<-double *print* direction into Kero's
- * retail binary - see include/MSL/ansi_fp.h; __dec2num and everything else
- * on the decimal->double *parse* side, including whatever real function
- * this string literal came from, was never linked in).
- *
- * Its literal string survives anyway: confirmed via raw retail .rodata
- * bytes at lbl_80163A90 (the shared string-constant pool __two_exp's own
- * switch above reads from) - the pool's very first entry is this exact
- * 36-digit "2^1024-ish" string (37 bytes incl. NUL), pushing every one of
- * __two_exp's own case strings 0x25 bytes later than they'd otherwise
- * land. This file's own emission order is the REVERSE of its source
- * order (see the LAYOUT QUIRK note at the top of this file) - so this
- * function has to be written here, immediately AFTER __two_exp in source,
- * for its string to land immediately BEFORE __two_exp's own case strings
- * once "-str pool" runs. tww's own ansi_fp.c keeps the identical dead
- * stub (named `dummy` there, same string+exponent) for the same reason -
- * "unused but needs to appear in stringbase"; ac-decomp's decompilation
- * of the same dead code calls it `__dec2num` instead. Kept here,
- * unreferenced, purely so "-str pool" reproduces retail's real layout.
- */
+/* Dead (only the print direction is linked), but its string must sit first
+ * in the "-str pool" string base ahead of __two_exp's case strings; tww keeps
+ * the same stub. */
 void dummy(decimal* result, short exp)
 {
     __str2dec(result, "179769313486231580793729011405303420", 308);
@@ -485,10 +383,7 @@ void dummy(decimal* result, short exp)
 /**
  * @note Address: 0x800F866C
  * @note Size: 0x23C
- * @note Match: 99.30% (instrs, 142/143)
- *
- * NonMatching: honest anonymous-vs-named pooled-constant gap, same
- * accepted class as game/FloatSplitUtil.c - not source-fixable.
+ * @note Match: 100% (fuzzy)
  */
 void __num2dec_internal(decimal* d, double x)
 {
@@ -535,7 +430,7 @@ void __num2dec_internal(decimal* d, double x)
 /**
  * @note Address: 0x800F84C8
  * @note Size: 0x1A4
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void __num2dec(const decform* form, double x, decimal* d)
 {

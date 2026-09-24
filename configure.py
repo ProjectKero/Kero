@@ -1796,7 +1796,7 @@ config.libs = [
             Object(Matching, "MSL/abort_exit.c"),
             Object(Matching, "MSL/alloc.c", extra_cflags=["-inline noauto"]),
             Object(Matching, "MSL/ansi_files.c"),
-            Object(NonMatching, "MSL/ansi_fp.c"),  # __num2dec is confirmed byte-identical; __str2dec/__timesdec/__ull2dec/__num2dec_internal/__two_exp each carry the standard accepted anonymous-vs-named pooled-constant/string/jump-table relocation-naming residual (not source-fixable) - see each function's own @note Match line and file header. __two_exp was fixed by finding the REAL reference: tools/reference_size_sweep.py showed pikmin2's own __two_exp is 0x1784 bytes (a totally different, older MSL implementation) while Kero/ac-decomp/tww all agree at 0x340 - pikmin2 was never valid here. Porting ac-decomp's/tww's real source (a fresh `decimal temp2` per `exp&1` branch instead of reusing `x2`, plus tww's own dead `dummy()` stub whose string has to appear in the TU ahead of __two_exp's own case strings for "-str pool" to reproduce retail's exact string layout - see file header) closed the real stack-frame-size and call-reordering gap; only the standard accepted anonymous-relocation-naming residual (pooled string base + switch jump table) remains.
+            Object(Matching, "MSL/ansi_fp.c"),
             Object(Matching, "MSL/copysign.c"),
             Object(Matching, "MSL/cos.c"),
             Object(Matching, "MSL/floor.c"),
