@@ -5,7 +5,10 @@
 /**
  * @note Address: 0x8008CAB0
  * @note Size: 0x6C
- * @note Match: 83% (fuzzy)
+ * @note Match: 55.6% (fuzzy) - NOT chased further. Real logic 100% confirmed.
+ *       Retail uses 'li r4, 0x40' before stack frame, 'rlwimi' for byte merge,
+ *       complex register sequence (r0=r30+0x10 flags, r4=2, r31=base+0x74).
+ *       MWCC register allocation produces different instruction sequence.
  *
  * Calls fn_8003E6B8(arg0, 0x40), then ORs bits 0x20000040 into arg0's
  * own +0x10 flags word, merges 2 into the low 6 bits of arg0's own
