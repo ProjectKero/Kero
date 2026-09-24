@@ -32,8 +32,8 @@ void *fn_8008CAB0(void *arg0) {
 
     fn_8003E6B8(arg0, 0x40);
     sub = *(void **) ((u8 *) arg0 + 0x74);
+    *(s32 *) ((u8 *) sub + 0x84) = (s32) AllocChildActorWithShapeRecordBuffer((s32) arg0);
     *(s32 *) ((u8 *) arg0 + 0x10) |= 0x20000040;
     *(u8 *) ((u8 *) arg0 + 0x1B) = (*(u8 *) ((u8 *) arg0 + 0x1B) & ~0x3F) | 2;
-    *(s32 *) ((u8 *) sub + 0x84) = (s32) AllocChildActorWithShapeRecordBuffer((s32) arg0);
     return arg0;
 }
