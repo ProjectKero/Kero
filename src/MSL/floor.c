@@ -1,30 +1,13 @@
 #include <math.h>
 
-// Landed 2026-09 (cross-reference pass against yannicksuter/smstrikers-decomp's
-// byte-verified MSL_Common tree). This is fn_800FE4F8, a real, standalone
-// MSL/fdlibm floor() - previously believed unreachable and folded as a
-// private `static` helper inside MSL/k_rem_pio2.c (see that file's own
-// former comment). Found via its RETAIL relocation: __kernel_rem_pio2's own
-// `bl` to its floor() call (raw_bytes_match on k_rem_pio2.o's __kernel_rem_pio2
-// at +0x384) targets 0x800FE4F8, which sits in a previously-unclaimed 0x148-byte
-// splits.txt gap between MSL/cos.c (ends 0x800FE4F8) and MSL/frexp.c (starts
-// 0x800FE640) - exactly this function's real size. Source confirmed identical
-// to smstrikers-decomp's PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/s_floor.c
-// (fdlibm, Sun Microsystems), itself `MatchingFor(...)` all 3 of that
-// project's retail revisions. k_rem_pio2.c's local static `floor`/`floor_huge`
-// duplicate has been removed in favor of calling this real external floor()
-// (declared in math.h) - closing that file's own floor-call relocation gap
-// (retail's real target is this function, not an anonymous local static).
+// fdlibm s_floor.c (Sun Microsystems).
 
 static const double huge = 1.0e300;
 
 /**
  * @note Address: 0x800FE4F8
  * @note Size: 0x148
- * @note Match: 92.68% (instrs, 76/82)
- *
- * NonMatching: honest anonymous-vs-named pooled-constant gap, same
- * accepted class as game/FloatSplitUtil.c - not source-fixable.
+ * @note Match: 100% (fuzzy)
  */
 double floor(double x) {
     int i0, i1, j0;

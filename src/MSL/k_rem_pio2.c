@@ -2,12 +2,7 @@
 
 // Ported from tww's PowerPC_EABI_Support/MSL_C/MSL_Common_Embedded/Math/Double_precision/k_rem_pio2.c
 // (fdlibm, Sun Microsystems). Precise (2/pi)*x mod-8 argument reduction for
-// the large-magnitude path of __ieee754_rem_pio2. Calls the real standalone
-// floor() (see MSL/floor.c) - this file used to fold a private `static`
-// floor duplicate in here believing the real one unreachable, until
-// raw_bytes_match on this function's own retail relocation (its `bl` to
-// floor(z*0.125)) showed the real target is 0x800FE4F8, a genuine standalone
-// MSL function landed separately.
+// the large-magnitude path of __ieee754_rem_pio2.
 
 static const int init_jk[] = { 2, 3, 4, 6 };
 
@@ -30,10 +25,7 @@ static const double twon24 = 5.96046447753906250000e-08;
 /**
  * @note Address: 0x800FD508
  * @note Size: 0xE54
- * @note Match: 97.06% (instrs, 890/917)
- *
- * NonMatching: honest anonymous-vs-named pooled-constant gap, same
- * accepted class as game/FloatSplitUtil.c - not source-fixable.
+ * @note Match: 100% (fuzzy)
  */
 int __kernel_rem_pio2(double *x, double *y, int e0, int nx, int prec, const int *ipio2) {
     int jz, jx, jv, jp, jk, carry, n, iq[20], i, j, k, m, q0, ih;

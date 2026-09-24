@@ -3046,30 +3046,40 @@ MSL/wchar_io.c:
 
 MSL/rem_pio2.c:
 	.text       start:0x800FD074 end:0x800FD414
+	.rodata     start:0x80163BD8 end:0x80163D60
+	.sdata2     start:0x8029F9D8 end:0x8029FA30
 
 MSL/k_cos.c:
 	.text       start:0x800FD414 end:0x800FD508
+	.sdata2     start:0x8029FA30 end:0x8029FA78
 
 MSL/k_rem_pio2.c:
 	.text       start:0x800FD508 end:0x800FE35C
+	.rodata     start:0x80163D60 end:0x80163DB0
+	.sdata2     start:0x8029FA78 end:0x8029FAB8
 
 MSL/k_sin.c:
 	.text       start:0x800FE35C end:0x800FE3FC
+	.sdata2     start:0x8029FAB8 end:0x8029FAF0
 
 MSL/copysign.c:
 	.text       start:0x800FE3FC end:0x800FE424
 
 MSL/cos.c:
 	.text       start:0x800FE424 end:0x800FE4F8
+	.sdata2     start:0x8029FAF0 end:0x8029FAF8
 
 MSL/floor.c:
 	.text       start:0x800FE4F8 end:0x800FE640
+	.sdata2     start:0x8029FAF8 end:0x8029FB08
 
 MSL/frexp.c:
 	.text       start:0x800FE640 end:0x800FE6CC
+	.sdata2     start:0x8029FB08 end:0x8029FB10
 
 MSL/ldexp.c:
 	.text       start:0x800FE6CC end:0x800FE890
+	.sdata2     start:0x8029FB10 end:0x8029FB38
 
 MSL/modf.c:
 	.text       start:0x800FE890 end:0x800FE98C

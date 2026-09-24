@@ -11,10 +11,7 @@ static const double tiny = 1.0e-300;
 /**
  * @note Address: 0x800FE6CC
  * @note Size: 0x1C4
- * @note Match: 91.15% (instrs, 103/113)
- *
- * NonMatching: honest anonymous-vs-named pooled-constant gap, same
- * accepted class as game/FloatSplitUtil.c - not source-fixable.
+ * @note Match: 100% (fuzzy)
  */
 double ldexp(double x, int n)
 {
