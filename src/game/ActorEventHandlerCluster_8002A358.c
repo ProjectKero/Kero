@@ -175,12 +175,13 @@ void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
  * (semantically empty, no plausible source basis - a register-scheduling
  * perturbation only, same class as this project's other PERMUTER-FOUND
  * no-op checks) closed 4 more words (69->65). Both are load-bearing for
- * the score - removing either regresses back to 69. Remaining gap is 2
- * known, accepted residual classes: the switch's own jump table compiles
- * as an anonymous local symbol (`@43`) instead of reusing the real named
- * `jumptable_80167D18` - same class already documented in
- * game/inpTranslateExCtrl.c/GameBoot.c, not source-fixable (MWCC
- * always synthesizes its own switch table); and a wholesale
+ * the score - removing either regresses back to 69. The switch's own
+ * jump table now resolves to retail's real named `jumptable_80167D18`
+ * (fixed 2026-09-24 - see kero_switch_jumptable_ceiling_is_fixable
+ * memory; this file's own jump table sits in its own claimed splits.txt
+ * sub-range, physically split out of
+ * game/sweep_data/sweep_data_80167448.c), closing 2 of the previously-65
+ * real diffs (now 63). Remaining gap is a wholesale
  * register-color swap through the entire shared tail (same instruction
  * shape/order throughout, only physical register numbers differ) rooted
  * in retail using a 3rd callee-saved register (r29, for
@@ -415,3 +416,13 @@ void OpForwardTwoValues34(ActorEventRecord *dest, void *stackRaw) {
 void OpCheckMusicEnabled(ActorEventRecord *dest, void *stack) {
     dest->result = (((SaveSlotData *) g_currentSaveSlot)->bgmVolume != 0);
 }
+
+/* Real 4-byte zero gap right after OpStartChampionOrStrokePlayPreset's own
+ * switch-synthesized jumptable_80167D18 - absorbed into this file's own
+ * claimed range (instead of the following sweep_data_80167448_2.c) so
+ * that split boundary lands on an 8-byte-aligned address (0x80167D48),
+ * per configure.py's own top-of-file note on the "Matching unit whose
+ * section starts at a non-8-aligned address can't link" constraint. */
+u32 gap_05_80167D44_data[1] = {
+    0x00000000,
+};

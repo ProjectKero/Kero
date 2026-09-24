@@ -311,10 +311,13 @@ extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sd
  * consistent with FloatSplitUtil.c's own note that MWCC's fp_contract
  * fusion of the double-subtract-then-narrow is sensitive to source shape
  * in a way not reverse-engineered there either; reverted to the plain
- * cast. The `tableOffset` switch's own dispatch table has the identical
- * class of gap (MWCC synthesizes its own anonymous local jump table
- * instead of reusing retail's real named `jumptable_8016472C`) - same
- * anonymous-vs-named-symbol issue, different symbol. The previously-
+ * cast. The `tableOffset` switch's own dispatch table now resolves to
+ * retail's real named `jumptable_8016472C` (fixed 2026-09-24 - see
+ * kero_switch_jumptable_ceiling_is_fixable memory; this file's own
+ * jump table sits in its own claimed splits.txt sub-range, physically
+ * split out of game/GameStates.c), closing 2 of the previously-22 real
+ * diffs (now 20) - the register-scheduling and magic-double residuals
+ * above remain. The previously-
  * documented `lbzu`-vs-`lbz` opcode tie on the `g_screenFadeOverlay.kind`
  * check is no longer present in the diff as of the ScreenFadeOverlay
  * struct/fuse work landed separately (both sides now emit `lbzu`) -

@@ -659,11 +659,13 @@ config.libs = [
             Object(NonMatching, "main.c"),  # main() is 100% (string-pool only); PollForResetOrDiscError 90.02%, remaining gap is compiler instruction-scheduling/register-reuse choices, not logic. (This file's .sbss triggers the benign "Alignment expected 8" SPLIT warning at g_resetInProgress - see file-top note.)
             Object(NonMatching, "game/sweep_data/sweep_data_80143640.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/GameStates.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
+            Object(Matching, "game/GameStates_3.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/GameStates_2.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/HubTransitionHandlers.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_80166828.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/ActorInitValueHandlers.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_80167448.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
+            Object(Matching, "game/sweep_data/sweep_data_80167448_2.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/LanguagePreviewStrings.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/MtxTranspose44.c"),
             Object(Matching, "game/Vec3MathUtils.c"),

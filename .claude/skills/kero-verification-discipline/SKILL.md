@@ -307,6 +307,17 @@ is `False` but every function already shows `fuzzy_match_percent == 100.0`
 
 ## Two more checks worth running on any WIP claim
 
+- **Physically splitting a file's owned address range (see
+  `kero_switch_jumptable_ceiling_is_fixable` memory) needs a real linked-DOL
+  diff, not just per-symbol rawdiff.** If a new split boundary isn't
+  8-byte aligned, `mwld` silently shifts the FOLLOWING object 4 bytes in
+  the final link - invisible to `rawdiff` (which only compares objects in
+  isolation) and only caught by `python configure.py --map && ninja
+  build/GKREB2/main.dol && python tools/dol_first_diff.py` (or `ninja
+  build/GKREB2/ok`). Always run one of these as the LAST step after any
+  splits.txt boundary change, even when every individual symbol rawdiffs
+  clean.
+
 - **A data file's Matching claim also needs its section layout checked.**
   `python tools/matching_section_audit.py` compares section names/sizes
   between each Matching unit's `obj/` and `src/` objects. Per-symbol
