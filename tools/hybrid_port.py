@@ -1,5 +1,6 @@
 """Usage: python tools/hybrid_port.py <unit> <function>... [--from <git-rev>] [--ref <dolsdk path>]
    e.g. python tools/hybrid_port.py dolphin/gx/GXTev GXSetTevColor GXSetTevKColor
+        python tools/hybrid_port.py dolphin/vi/vi --whole-file   (keep src/<unit>.c, expand Kero macros)
         (a function given as new=old takes Kero's body of `old` under dolsdk2004's name `new`)
 
 Builds src/<unit>.c from dolsdk2004's source (C:/Dev/ttyd/libs/dolsdk2004/src/...)
@@ -156,6 +157,15 @@ def sub_calls(s, name, fn):
 
 
 out = dol
+if '--whole-file' in funcs:
+    # keep Kero's own source for the whole unit, only expanding the Kero-era
+    # SDK macros/constants its old headers provided (src/<unit>.c as it is now)
+    funcs = []
+    src_text = open('src/%s.c' % unit, encoding='utf-8').read()
+    MACROS = kero_macros()
+    for own in re.findall(r'(?m)^[ \t]*#define[ \t]+(\w+)', src_text):
+        MACROS.pop(own, None)
+    out = translate(src_text)
 for f in funcs:
     f, _, kname = f.partition('=')
     kname = kname or f

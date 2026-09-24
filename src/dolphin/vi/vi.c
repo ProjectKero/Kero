@@ -3,7 +3,10 @@
 #include <dolphin/vi.h>
 #include <dolphin/hw_regs.h>
 #include <dolphin/gx.h>
-#include "dolphin/vi/getCurrentFieldEvenOdd.h"
+#include "__os.h"
+#include "__vi.h"
+
+u32 getCurrentFieldEvenOdd(void);
 
 /* real SDK name, verbatim (tww vi.c) */
 BOOL IsInitialized;
@@ -258,7 +261,7 @@ VITiming* getTiming(VITVMode mode) {
 
 /* real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/vi/vi.c) -
  * non-static in the real SDK too, unlike getTiming() above */
-void __VIInit(s32 mode) {
+void __VIInit(VITVMode mode) {
     VITiming* tm;
     u32 nonInter;
     vu32 a;
@@ -555,7 +558,7 @@ void VIInit(void)
  * PositionCallback;) - Kero's build has the raw position-interrupt callback
  * path compiled in; neither tww nor ac-decomp implement it (their
  * __VIRetraceHandler just returns early on inter&4/inter&8) */
-static VIPositionCallback PositionCallback;
+static void (*PositionCallback)(s16, s16);
 
 /**
  * @note Address: 0x800DB8D0
@@ -854,8 +857,8 @@ void VIConfigure(const GXRenderModeObj *obj) {
     switch (tvInBootrom) {
     case VI_MPAL:
     case VI_NTSC:
-    case VI_GCA:
-        if (tvInGame == VI_NTSC || tvInGame == VI_MPAL || tvInGame == VI_GCA) {
+    case 6:
+        if (tvInGame == VI_NTSC || tvInGame == VI_MPAL || tvInGame == 6) {
             break;
         }
         OSPanic("vi.c", 0x774, "VIConfigure(): Tried to change mode from (%d) to (%d), which is forbidden\n", tvInBootrom, tvInGame);
@@ -882,11 +885,11 @@ void VIConfigure(const GXRenderModeObj *obj) {
     HorVer.panPosX = 0;
     HorVer.panPosY = 0;
 
-    HorVer.dispSizeY = ((HorVer.nonInter == VI_PROGRESSIVE) || (HorVer.nonInter == VI_3D)) ? HorVer.panSizeY
+    HorVer.dispSizeY = ((HorVer.nonInter == VI_PROGRESSIVE) || (HorVer.nonInter == 3)) ? HorVer.panSizeY
                        : (HorVer.xfbMode == VI_XFBMODE_SF)                                 ? (u16) ((2 * HorVer.panSizeY) & 0xFFFE)
                                                                                             : HorVer.panSizeY;
 
-    HorVer.is3D = (HorVer.nonInter == VI_3D) ? TRUE : FALSE;
+    HorVer.is3D = (HorVer.nonInter == 3) ? TRUE : FALSE;
 
     tm = getTiming((s32) (HorVer.tv * 4 + HorVer.nonInter));
     HorVer.timing = tm;
@@ -949,13 +952,13 @@ void VIConfigure(const GXRenderModeObj *obj) {
     changed |= VI_BITMASK(VI_DISP_INT_0);
 
     regDspCfg = HorVer.regs[VI_DISP_CONFIG];
-    if ((HorVer.nonInter == VI_PROGRESSIVE) || (HorVer.nonInter == VI_3D)) {
+    if ((HorVer.nonInter == VI_PROGRESSIVE) || (HorVer.nonInter == 3)) {
         regDspCfg = (u16) ((regDspCfg & ~4) | (1 << 2));
     } else {
         regDspCfg = (u16) ((regDspCfg & ~4) | ((HorVer.nonInter << 2) & 4));
     }
     regDspCfg = (u16) ((regDspCfg & ~8) | (HorVer.is3D << 3));
-    if ((HorVer.tv == VI_DEBUG_PAL) || (HorVer.tv == VI_EURGB60) || (HorVer.tv == VI_GCA)) {
+    if ((HorVer.tv == VI_DEBUG_PAL) || (HorVer.tv == VI_EURGB60) || (HorVer.tv == 6)) {
         regDspCfg = (u16) (regDspCfg & ~0x300);
     } else {
         regDspCfg = (u16) ((regDspCfg & ~0x300) | (HorVer.tv << 8));
@@ -1231,7 +1234,7 @@ u32 VIGetTvFormat(void) {
     switch (CurrTvMode) {
     case VI_NTSC:
     case VI_DEBUG:
-    case VI_GCA:
+    case 6:
         fmt = VI_NTSC;
         break;
     case VI_PAL:

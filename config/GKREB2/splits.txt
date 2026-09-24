@@ -2674,9 +2674,12 @@ dolphin/vi/vi.c:
 game/OSInternalStateGap4b.c:
 	.sbss       start:0x8029C3C0 end:0x8029C460
 
-dolphin/pad/Pad.c:
-	.text       start:0x800DDA38 end:0x800DF690
+dolphin/pad/Padclamp.c:
+	.text       start:0x800DDA38 end:0x800DDC7C
 	.rodata     start:0x801638C8 end:0x801638D8
+
+dolphin/pad/Pad.c:
+	.text       start:0x800DDC7C end:0x800DF690
 	.data       start:0x802597E0 end:0x80259838
 	.sdata      start:0x8029BE8C end:0x8029BEA8
 
@@ -2697,13 +2700,16 @@ dolphin/ar/arq.c:
 	.sbss       start:0x8029C460 end:0x8029C488
 
 dolphin/dsp/dsp.c:
-	.text       start:0x800E1D88 end:0x800E1E98
+	.text       start:0x800E1D88 end:0x800E1F08
 	.data       start:0x80259910 end:0x80259990
 	.sdata      start:0x8029BEC0 end:0x8029BEC8
 	.sbss       start:0x8029C488 end:0x8029C490
 
+dolphin/dsp/dsp_debug.c:
+	.text       start:0x800E1F08 end:0x800E1F58
+
 dolphin/dsp/dsp_task.c:
-	.text       start:0x800E1E98 end:0x800E27DC
+	.text       start:0x800E1F58 end:0x800E27DC
 	.data       start:0x80259990 end:0x80259AA0
 	.sbss       start:0x8029C490 end:0x8029C4A8
 
