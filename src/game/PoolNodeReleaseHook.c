@@ -14,6 +14,10 @@
  * @note Address: 0x800B1C58
  * @note Size: 0x130
  * @note Match: 96.05% (fuzzy)
+ * (jump table now resolves to the real named `jumptable_8024FD6C` via
+ * this file's own claimed splits.txt range - see
+ * kero_switch_jumptable_ceiling_is_fixable memory - leaving only the
+ * register tie-break below)
  *
  * The shared pool-node release hook: registered via
  * game/InitActorManager.c's `SetPoolNodeReleaseHook((s32) PoolNodeReleaseHook)`,
@@ -60,17 +64,11 @@
  * unconfirmed past what's documented above and in the sibling
  * pool-node-release files.
  *
- * NonMatching (21 real diffs, raw_bytes_match): every case body's own
- * instructions, operand order, and call sequence already match
- * byte-for-byte - the residual is 2 separate, already-understood gaps:
- * 1. The switch's own compiler-synthesized jump table lands as an
- *    anonymous local symbol (`@41`) in this object instead of retail's
- *    real named `jumptable_8024FD6C` (2 words) - the exact same
- *    structural pattern already present and un-chased in
- *    game/AllocActor.c's own `jumptable_8024FD40` switch (both tables
- *    are compiler output, not something a plain C switch can reference
- *    by name).
- * 2. A genuine r29/r30 register tie-break: retail keeps `node` itself in
+ * NonMatching (19 real diffs, raw_bytes_match, down from 21 once the
+ * jump table's own relocation name resolved - see above): every case
+ * body's own instructions, operand order, and call sequence already
+ * match byte-for-byte - the whole remaining residual is:
+ * A genuine r29/r30 register tie-break: retail keeps `node` itself in
  *    r30 and the type-5/6 loop counter in r29; this compile picks the
  *    opposite assignment, which by itself accounts for every other
  *    diffed instruction (identical bytes, only the register field

@@ -754,6 +754,7 @@ config.libs = [
             Object(Matching, "game/sweep_data/sweep_data_802331D0.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_8023B1C8.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_8024B138.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
+            Object(Matching, "game/sweep_data/sweep_data_8024B138_2.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_802530E8.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(NonMatching, "game/OpSpawnActorFromDirectionVector.c"),  # Entry 501 of g_actorEventOpcodeTable: null-checks list[-2]/list[-1], else builds+rotates a direction vector and spawns actor slot 2; NonMatching (register-alloc residual in ps_madds0/dir-build region).
             Object(Matching, "game/OpForwardThreeValues.c"),
@@ -1538,7 +1539,7 @@ config.libs = [
             Object(Matching, "game/QueueActorMarkerNode.c"),
             Object(Matching, "game/ZeroField0x50AndReturn.c"),
             Object(Matching, "game/ResetIndexedArraySlot.c"),
-            Object(NonMatching, "game/AllocActor.c"),  # AllocActor (was fn_800B19FC) - the actor system's generic type-dispatched allocator, pulling from g_actorManager's pool. Only remaining gap is the switch's compiler-generated jump table compiling as an anonymous local pool symbol instead of retail's real jumptable_8024FD40 - same naming class as PoolNodeReleaseHook.c's own jumptable_8024FD6C, not a logic error. See file's own comment.
+            Object(Matching, "game/AllocActor.c"),
             Object(NonMatching, "game/SnapActorToGroundHeight.c"),  # First-time decompile of a previously fully-unclaimed gap. SnapActorToGroundHeight (was fn_800B1B38) - called by 4 real callers (game/CourseSelectStateInit.c, game/LevelStateAttractMode.c, game/LevelStateStrokePlay.c, game/SpawnResultsPodiumActor.c) right after a freshly spawned actor's position/scale is zeroed; see file's own comment.
             Object(NonMatching, "game/PoolNodeReleaseHook.c"),  # First-time decompile of a previously fully-unclaimed gap. Real signature is void(u8 *node), not the stale void(void) placeholder header - it's the shared pool-node release hook registered by game/InitActorManager.c via SetPoolNodeReleaseHook and invoked from game/ReleasePoolNode.c's MaybeReleasePoolNode; per-actor-type (+0x16) teardown dispatch via jumptable_8024FD6C, same proven switch pattern as game/AllocActor.c's own jumptable_8024FD40. See file's own comment.
             Object(Matching, "game/InitRenderSlotFromTemplate.c"),

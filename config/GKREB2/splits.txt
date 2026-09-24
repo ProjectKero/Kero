@@ -211,10 +211,7 @@ game/sweep_data/sweep_data_8023B1C8.c:
 	.data       start:0x8023B1C8 end:0x8024B138
 
 game/sweep_data/sweep_data_8024B138.c:
-	.data       start:0x8024B138 end:0x802530E8
-
-game/sweep_data/sweep_data_802530E8.c:
-	.data       start:0x802530E8 end:0x80257520
+	.data       start:0x8024B138 end:0x8024FD40
 
 game/fn_8001149C.c:
 	.text       start:0x8001149C end:0x800114F4
@@ -1841,12 +1838,20 @@ game/CheckRenderSlotState.c:
 
 game/AllocActor.c:
 	.text       start:0x800B19FC end:0x800B1B38
+	.data       start:0x8024FD40 end:0x8024FD6C
 
 game/SnapActorToGroundHeight.c:
 	.text       start:0x800B1B38 end:0x800B1C58
 
 game/PoolNodeReleaseHook.c:
 	.text       start:0x800B1C58 end:0x800B1D88
+	.data       start:0x8024FD6C end:0x8024FD98
+
+game/sweep_data/sweep_data_8024B138_2.c:
+	.data       start:0x8024FD98 end:0x802530E8
+
+game/sweep_data/sweep_data_802530E8.c:
+	.data       start:0x802530E8 end:0x80257520
 
 game/InitRenderSlotFromTemplate.c:
 	.text       start:0x800B1D88 end:0x800B2058
