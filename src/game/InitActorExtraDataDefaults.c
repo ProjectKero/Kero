@@ -18,7 +18,7 @@ extern const f32 kActorExtraDataDefaultTimeout;
  * @note Size: 0xC0
  * @note Match: 95.31% (fuzzy)
  *
- * Dispatches fn_8003E6B8(ctx, 0x1E), then initializes several fields of
+ * Dispatches InitCtxSubtypeAndAllocExtraData(ctx, 0x1E), then initializes several fields of
  * ctx's own extra-data sub-struct (ctx+0x74): +0x34 from
  * AllocChildActorWithShapeRecordBuffer(ctx), +0x30 = ctx itself (a
  * parent back-pointer, matching the sibling +0x58 back-pointer in
@@ -48,7 +48,7 @@ extern const f32 kActorExtraDataDefaultTimeout;
 void *MaybeInitActorExtraDataDefaults(void *ctx) {
     void *extraData;
 
-    fn_8003E6B8(ctx, 0x1E);
+    InitCtxSubtypeAndAllocExtraData(ctx, 0x1E);
     extraData = *(void **) ((u8 *) ctx + 0x74);
     *(s32 *) ((u8 *) extraData + 0x34) = (s32) AllocChildActorWithShapeRecordBuffer((s32) ctx);
     *(void **) ((u8 *) extraData + 0x30) = ctx;

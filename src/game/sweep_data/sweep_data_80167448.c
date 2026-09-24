@@ -56,7 +56,7 @@
 #pragma force_active on
 
 extern void fn_80035650(void);
-extern void fn_8003E6B8(void);
+extern void InitCtxSubtypeAndAllocExtraData(void);
 extern void fn_800451CC(void);
 extern void MaybeUpdateCourseSelectSelection(void);
 extern void MaybeUpdateCourseSelectPlanetTilt(void);

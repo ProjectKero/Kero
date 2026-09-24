@@ -58,7 +58,7 @@ void MaybeSetSlotVec3Field(Actor *ctx, void *values, s32 mode) {
  * itself instead reproduces retail's exact r30/r31 assignment - TRUE
  * 100% confirmed. Sets bits
  * 0x08000000/0x104 in parent's own flags, allocates a type-3 actor,
- * dispatches fn_8003E6B8(child, 0x39), then copies parent's position and
+ * dispatches InitCtxSubtypeAndAllocExtraData(child, 0x39), then copies parent's position and
  * rotation 3rd row into the child's own extra-data sub-struct at
  * {0x5C,0x60,0x64} and {0x68,0x6C,0x70} respectively, along with a
  * back-pointer to parent at +0x58. Links the child into
@@ -77,7 +77,7 @@ Actor *MaybeSpawnLinkedChildActor(Actor *parent) {
 
     parent->flags |= 0x08000000 | 0x104;
     child = AllocActor(3, (s32) parent, -1);
-    fn_8003E6B8(child, 0x39);
+    InitCtxSubtypeAndAllocExtraData(child, 0x39);
     sub = child->extraData;
     *(void **) ((u8 *) sub + 0x58) = parent;
     *(f32 *) ((u8 *) sub + 0x5C) = parent->posX;

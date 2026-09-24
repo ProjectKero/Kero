@@ -9,7 +9,7 @@
  *
  * Same ctx+0x74 nested render-slot pattern as MaybeConfigureRenderSlot
  * (game/RenderSlotFlags.c) - see include/game/RenderSlot.h. Calls
- * fn_8003E6B8(ctx, 4), then writes 4 caller-supplied floats into the slot's
+ * InitCtxSubtypeAndAllocExtraData(ctx, 4), then writes 4 caller-supplied floats into the slot's
  * own motionA/motionC/motionD/motionB fields (+0x38/+0x3C/+0x40/ +0x44 =
  * a/c/d/b, not the call's own a/b/c/d order - confirmed by disasm, not
  * guessed) and clears unk34. Sets flag bit 0x20 in ctx+0x10, then copies a
@@ -24,7 +24,7 @@
 void MaybeInitRenderSlotMotion(void *ctx, f32 a, f32 b, f32 c, f32 d) {
     RenderSlot *slot;
 
-    fn_8003E6B8(ctx, 4);
+    InitCtxSubtypeAndAllocExtraData(ctx, 4);
     slot = *(RenderSlot **) ((u8 *) ctx + 0x74);
     slot->unk34 = 0;
     slot->motionA = a;

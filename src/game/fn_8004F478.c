@@ -22,7 +22,7 @@ extern f32 lbl_8029D5E8;
  * table actor handles; `d` is a float. Wires up a linked pair of actors
  * `b`/`c` and spawns 2 child "marker" actors off them, all via the same
  * `actor+0x74` extra-data idiom used throughout this cluster:
- *  - Dispatches fn_8003E6B8(b, 0x11) and fn_8003E6B8(c, 0x16).
+ *  - Dispatches InitCtxSubtypeAndAllocExtraData(b, 0x11) and InitCtxSubtypeAndAllocExtraData(c, 0x16).
  *  - `extraData = b`'s own +0x74 extra-data pointer. Clears its +0x20
  *    byte and +0x22 halfword, copies a 3x3-matrix-shaped block of 9
  *    floats from `b`+0x44..+0x64 into `extraData`+0x30..+0x50, plus one
@@ -52,9 +52,9 @@ s32 fn_8004F478(s32 a, s32 b, s32 c, f32 d) {
     u8 *extraData;
     void *newActor1;
 
-    fn_8003E6B8((void *) b, 0x11);
+    InitCtxSubtypeAndAllocExtraData((void *) b, 0x11);
     extraData = *(u8 **) ((u8 *) b + 0x74);
-    fn_8003E6B8((void *) c, 0x16);
+    InitCtxSubtypeAndAllocExtraData((void *) c, 0x16);
 
     *(s32 *) c = b;
 

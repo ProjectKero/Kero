@@ -13,7 +13,7 @@ extern s16 GetActorManagerTextureId(u16 a);
  * @note Size: 0x70
  * @note Match: 100% (fuzzy)
  *
- * `fn_8003E6B8(ctx, 0x3C)` is called before `ctx->0x74` is even fetched.
+ * `InitCtxSubtypeAndAllocExtraData(ctx, 0x3C)` is called before `ctx->0x74` is even fetched.
  * Clears ctx->0x74's +0x1E byte, then sets its +0x1C s16 field from
  * GetActorManagerTextureId(target->0x14) if a target was given, else to -1.
  * Returns ctx unchanged.
@@ -22,7 +22,7 @@ void *InitTargetLockState(void *ctx, void *target) {
     void *sub;
     s16 result;
 
-    fn_8003E6B8(ctx, 0x3C);
+    InitCtxSubtypeAndAllocExtraData(ctx, 0x3C);
     sub = *(void **) ((u8 *) ctx + 0x74);
     *(s8 *) ((u8 *) sub + 0x1E) = 0;
     if (target != NULL) {

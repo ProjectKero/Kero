@@ -10,7 +10,7 @@
  *       complex register sequence (r0=r30+0x10 flags, r4=2, r31=base+0x74).
  *       MWCC register allocation produces different instruction sequence.
  *
- * Calls fn_8003E6B8(arg0, 0x40), then ORs bits 0x20000040 into arg0's
+ * Calls InitCtxSubtypeAndAllocExtraData(arg0, 0x40), then ORs bits 0x20000040 into arg0's
  * own +0x10 flags word, merges 2 into the low 6 bits of arg0's own
  * +0x1B byte, calls AllocChildActorWithShapeRecordBuffer(arg0) and
  * caches its result into arg0's own +0x74 substruct's own +0x84
@@ -33,7 +33,7 @@
 void *fn_8008CAB0(void *arg0) {
     void *sub;
 
-    fn_8003E6B8(arg0, 0x40);
+    InitCtxSubtypeAndAllocExtraData(arg0, 0x40);
     sub = *(void **) ((u8 *) arg0 + 0x74);
     *(s32 *) ((u8 *) sub + 0x84) = (s32) AllocChildActorWithShapeRecordBuffer((s32) arg0);
     *(s32 *) ((u8 *) arg0 + 0x10) |= 0x20000040;

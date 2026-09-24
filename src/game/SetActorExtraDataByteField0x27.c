@@ -34,7 +34,7 @@ void MaybeSetActorExtraDataByteField0x27(Actor *actor, s32 value) {
  * @note Size: 0x58
  * @note Match: 100% (fuzzy)
  *
- * Calls fn_8003E6B8(ctx, 0x2A) (same shared dispatcher
+ * Calls InitCtxSubtypeAndAllocExtraData(ctx, 0x2A) (same shared dispatcher
  * game/RenderSlotFlags.c/RenderSlotMotion.c already call with codes
  * 0x41/4 - unported, a large jump-table-dispatched function), sets 2
  * fields on ctx's own extra-data buffer (`+0x24` = 4, `+0x27` = 0),
@@ -46,7 +46,7 @@ void MaybeSetActorExtraDataByteField0x27(Actor *actor, s32 value) {
 void MaybeNotifyActorSoundEvent(Actor *ctx) {
     void *extraData;
 
-    fn_8003E6B8(ctx, 0x2A);
+    InitCtxSubtypeAndAllocExtraData(ctx, 0x2A);
     extraData = ctx->extraData;
     *(s8 *) ((u8 *) extraData + 0x24) = 4;
     *(s8 *) ((u8 *) extraData + 0x27) = 0;

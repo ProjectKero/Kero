@@ -60,7 +60,7 @@ typedef struct {
  *
  * Installs fn_80086648 (game/ResetLevelExitGlobalsGroupA.c's own sibling,
  * which resets lbl_8029C110 and returns 1) as `actor`'s own `+0x78` callback,
- * then dispatches `fn_8003E6B8(actor, 2)`. Re-fetches the actor's `+0x74`
+ * then dispatches `InitCtxSubtypeAndAllocExtraData(actor, 2)`. Re-fetches the actor's `+0x74`
  * extraData pointer afterward and sets its own `+0x28`/`+0x44` floats to
  * `b`/`c`, `+0x2e` u16 to 0, `+0x56` u16 to 3.
  *
@@ -108,7 +108,7 @@ void MaybeInitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c)
     u8 *entry = (u8 *) (void *) (s32) table[shapeIdx + 1].field0;
 
     *(void **) ((u8 *) actor + 0x78) = (void *) fn_80086648;
-    fn_8003E6B8(actor, 2);
+    InitCtxSubtypeAndAllocExtraData(actor, 2);
 
     extra = *(void **) ((u8 *) actor + 0x74);
     *(f32 *) ((u8 *) extra + 0x28) = b;

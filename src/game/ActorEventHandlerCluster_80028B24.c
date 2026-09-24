@@ -71,7 +71,7 @@ void OpSetActorManagerSlotAndMaskField0x10(ActorEventRecord *record, void *stack
  *
  * Entry 256 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
- * `actor = stack[-2]`; if non-NULL, calls `fn_8003E6B8(actor, 0x1F)`
+ * `actor = stack[-2]`; if non-NULL, calls `InitCtxSubtypeAndAllocExtraData(actor, 0x1F)`
  * then reads `val = stack[-1]`. If `val` has bit 0x8000 set, stores the
  * low 15 bits into `actor->unk74->unk1C` (a u16) and sets bit 0 of
  * `actor->unk74->unk1F`; otherwise stores `val` verbatim (truncated to
@@ -82,7 +82,7 @@ void OpSetActorExtraDataField0x1CPacked(ActorEventRecord *record, void *stack) {
     void *actor = (void *) argStack[-2];
 
     if (actor != NULL) {
-        fn_8003E6B8(actor, 0x1f);
+        InitCtxSubtypeAndAllocExtraData(actor, 0x1f);
 
         if (argStack[-1] != 0) {
             if (argStack[-1] & 0x8000) {

@@ -12,7 +12,7 @@ extern const f32 kTwoPointZero; /* 2.0f */
  * @note Size: 0x140
  * @note Match: 100% (fuzzy)
  *
- * Calls fn_8003E6B8(arg1, 0xC), then initializes arg1's own +0x74 substruct:
+ * Calls InitCtxSubtypeAndAllocExtraData(arg1, 0xC), then initializes arg1's own +0x74 substruct:
  * clears +0x1C, caches arg0/arg2/farg0/farg1 into +0x24/+0x2C/+0x34/+0x38,
  * sets fixed +0x3C/+0x40 constants (3.0f/-1.0f), copies 3 f32 fields from
  * arg0 (+0x38/+0x3C/+0x40 -> +0x44/+0x48/+0x4C), and sets +0x50 to
@@ -28,7 +28,7 @@ void *fn_8004C2B4(void *arg0, void *arg1, s32 arg2, f32 farg0, f32 farg1) {
     u16 kind;
 
     outer = *(void **) ((u8 *) arg0 + 0x74);
-    fn_8003E6B8(arg1, 0xC);
+    InitCtxSubtypeAndAllocExtraData(arg1, 0xC);
     sub = *(void **) ((u8 *) arg1 + 0x74);
     *(s8 *) ((u8 *) sub + 0x1C) = 0;
     *(void **) ((u8 *) sub + 0x24) = arg0;

@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
+#include "game/fn_8003B5FC.h"
 
 
 /* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a

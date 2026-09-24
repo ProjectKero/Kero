@@ -46,7 +46,7 @@ typedef struct {
  * over an array of 6 elements, NOT a `bl memcpy` call and NOT 18
  * independent inline word copies either - those compile to a flat
  * single-lwz/single-stw repeat, a different shape), sets flag bit
- * 0x02000000, calls fn_8003E6B8(actor, 1) (whose side effect populates
+ * 0x02000000, calls InitCtxSubtypeAndAllocExtraData(actor, 1) (whose side effect populates
  * actor->0x74 - read back immediately after as a valid pointer, so it's
  * not independently landed/confirmed here), defaults actor->0x78's
  * per-actor callback slot to the no-op fn_80039CD0 (see that file's own
@@ -290,7 +290,7 @@ Actor *MaybeSpawnMeshParticleBurstActor(s32 arg0, f32 farg0, f32 farg1, f32 farg
     }
     temp_r3 = (u8 *) AllocActor(3, arg0, -1);
     M2C_FIELD(temp_r3, u16 *, 0x14) = (u16) M2C_FIELD(arg0, u16 *, 0x14);
-    fn_8003E6B8(temp_r3, 1);
+    InitCtxSubtypeAndAllocExtraData(temp_r3, 1);
     temp_r3_2 = M2C_FIELD(temp_r3, void **, 0x74);
     M2C_FIELD(temp_r3, s32 (**)(void), 0x78) = fn_80039CD0;
     var_r25 = temp_r21;
