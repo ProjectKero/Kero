@@ -88,7 +88,7 @@ extern void *lbl_8016A088[6];
  * (5 independent call sites there, all `fn_800A5D30(&rect, color, dt)`) -
  * a Gekko-paired-single scale-about-center-and-draw primitive, the same
  * family as game/HubTransitionUpdate.c's own ScaleBoxAboutCenterAndDraw/
- * fn_800A5E64 but with its own internal color+dt-driven pulse instead of a
+ * DrawFloatUvRectQuad but with its own internal color+dt-driven pulse instead of a
  * precomputed scale factor. Not independently decompiled yet. */
 
 /* Scales `*rect` about `pivot` by `scale` in place - the exact same

@@ -14,7 +14,7 @@
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/fn_80140A30.h"
 #include "game/FadeState.h"
-#include "game/fn_800A5E64.h"
+#include "game/DrawFloatUvRectQuad.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BB594.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
@@ -104,7 +104,7 @@ typedef struct HubRect {
 /**
  * Scales `srcBox` about its own center by `scale` (a copy - `srcBox` itself
  * is left untouched, matching retail's own stack-copy-then-mutate pattern)
- * and submits it as a single quad via fn_800A5E64. Shared by exactly 3 real
+ * and submits it as a single quad via DrawFloatUvRectQuad. Shared by exactly 3 real
  * call sites (phase 2/title-prompt, phase 3/main-menu's one-shot entry
  * pose, phase 5/save-slot-select-await's "came from the title screen" case) - all 3
  * are byte-identical in retail's own disasm (down to the stack-slot
@@ -160,7 +160,7 @@ static inline void ScaleBoxAboutCenterAndDraw(HubRect *box, f32 scale) {
         }
     }
 
-    fn_800A5E64(box, g_menuCursorScaleMax);
+    DrawFloatUvRectQuad(box, g_menuCursorScaleMax);
 }
 
 /**

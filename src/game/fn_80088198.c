@@ -10,7 +10,7 @@
 #include "game/TevStageSetters.h"
 #include "game/DrawEngineFlush.h"
 #include "game/Message.h"
-#include "game/fn_800A5E64.h"
+#include "game/DrawFloatUvRectQuad.h"
 #include "game/AlignedMtx44.h"
 
 extern struct {
@@ -36,7 +36,7 @@ extern f32 lbl_8029E628;
  * the matrix's translation row ends up holding the target player's
  * real position. Binds a text-cache texture from `ctx+0x4CC`, sets up
  * a fixed additive-blend 1-stage TEV state, then calls the still-
- * undecompiled `fn_800A5E64` twice against `lbl_8016D930`'s own
+ * undecompiled `DrawFloatUvRectQuad` twice against `lbl_8016D930`'s own
  * 5-entry, 0x18-stride record array - once at index 0 unconditionally,
  * once at index `playerIndex+1` (this function's own 3rd arg) - both
  * times passing the same `lbl_8029E628` value as the 2nd (f32)
@@ -71,6 +71,6 @@ void fn_80088198(void *ctx, void *actorObj, s32 playerIndex) {
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
     MaybeFlushChannelState();
 
-    fn_800A5E64(&lbl_8016D930[0], lbl_8029E628);
-    fn_800A5E64(&lbl_8016D930[playerIndex + 1], lbl_8029E628);
+    DrawFloatUvRectQuad(&lbl_8016D930[0], lbl_8029E628);
+    DrawFloatUvRectQuad(&lbl_8016D930[playerIndex + 1], lbl_8029E628);
 }

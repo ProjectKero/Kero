@@ -92,7 +92,7 @@
    lbl_8016CFEC is struct{u16 x,y;}[0x59], a real VS-setup slot-position
    grid (via MaybeInitVsSetupState, loop-bound-confirmed); lbl_8016D930 got
    its real 5x0x18-byte record-array SHAPE confirmed (fields inside still
-   opaque - callee fn_800A5E64 isn't decompiled) via fn_80088198's own
+   opaque - callee DrawFloatUvRectQuad isn't decompiled) via fn_80088198's own
    `mulli r4,r0,0x18` index math; lbl_8016C458/lbl_8016E4A8 are a shared
    byte-remap-table family (confirmed via MaybeInitResultsState/
    InitLevelStateStrokePlay, both indexing the same external
@@ -2337,12 +2337,12 @@ TexturedRect lbl_8016D920 = { 81, 59, 177, 91, 0, 12288, 12288, 16384 };
  * a fresh full-.text accessor search at the CALLER, fn_80088198 (two sites,
  * 0x80088198+0x11C and +0x134): `mulli r4,r0,0x18` (24-byte stride,
  * confirmed - not guessed) computes `base + index*0x18` before calling the
- * still-undecompiled fn_800A5E64(angle, recordPtr); 0x78/0x18 = 5 records
+ * still-undecompiled DrawFloatUvRectQuad(angle, recordPtr); 0x78/0x18 = 5 records
  * exactly. The first 16 bytes of each record read as 4 consistent f32
  * fields (records 1-4 share IDENTICAL a/b/c/d values, only record 0
  * differs), so those are typed; the trailing 8 bytes read as implausible
  * denormal floats when tried as f32 (consistent with them NOT being a
- * float pair) and fn_800A5E64 itself isn't decompiled yet, so they're kept
+ * float pair) and DrawFloatUvRectQuad itself isn't decompiled yet, so they're kept
  * as opaque bytes rather than guessed. */
 struct {
     f32 a, b, c, d;

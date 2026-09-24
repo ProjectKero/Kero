@@ -2,7 +2,7 @@
 #include "game/Message.h"
 #include "game/DrawEngineFlush.h"
 #include "game/fn_8012D7E0.h"
-#include "game/fn_800A5E64.h"
+#include "game/DrawFloatUvRectQuad.h"
 #include "game/DrawIndexedLevelBox.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/GetIndirectArrayField0x8.h"
@@ -10,7 +10,7 @@
 
 /* game/MaybeFlushActorMarkerQueue.c's own/* GetStride0xCArrayElementAddress */
 /* game/GetIndirectArrayField0x8.c's own extern */
-extern u8 lbl_801662F8[0x108]; /* array of 0x18-byte "box" records, same stride fn_8000E3A4.c's own fn_800A5E64 call sites use */
+extern u8 lbl_801662F8[0x108]; /* array of 0x18-byte "box" records, same stride fn_8000E3A4.c's own DrawFloatUvRectQuad call sites use */
 extern f32 lbl_8029C9AC;
 
 /**
@@ -24,7 +24,7 @@ extern f32 lbl_8029C9AC;
  * Lazily kicks a resource load (`fn_800B9B10(8)` -> `fn_8012D7E0`) the
  * first time `fn_800B9AEC(8)` reports not-yet-loaded, then always sets
  * up a fixed TEV/texture render state and draws the `a`'th
- * `lbl_801662F8` box (stride `0x18`) via `fn_800A5E64`.
+ * `lbl_801662F8` box (stride `0x18`) via `DrawFloatUvRectQuad`.
  *
  * `BindTextTexture`'s argument is `GetIndirectArrayField0x8(8)`'s
  * OWN return value (real retail never sets up a fresh `r3` between the
@@ -43,5 +43,5 @@ void DrawIndexedLevelBox(u32 a, s8 b, u8 c) {
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
     MaybeFlushChannelState();
 
-    fn_800A5E64(lbl_801662F8 + a * 0x18, lbl_8029C9AC);
+    DrawFloatUvRectQuad(lbl_801662F8 + a * 0x18, lbl_8029C9AC);
 }

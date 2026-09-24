@@ -46,7 +46,7 @@ extern f32 lbl_8029EC2C, lbl_8029EC30, lbl_8029EC34, lbl_8029EC38;
  * template table) via TWO separate TEV setups, then eases 2 "rank" widget
  * positions (`g_levelTransitionParams[4]`/`[0x28]`, the 1st/2nd place
  * player indices) toward `lbl_80173040+0x10`'s own per-slot position
- * fields via `fn_800A5C34`/`fn_800A5E64` depending on whether the +0x40
+ * fields via `fn_800A5C34`/`DrawFloatUvRectQuad` depending on whether the +0x40
  * phase progress is still ramping. A 2nd phase (+0x50 progress) blends a
  * quad's rect (`lbl_80173040+0x1C0..0x1D4`) via 2 hermite-eased weights
  * from the still-undecompiled `fn_801397D0` (see game/HermiteBasis.c's own
@@ -134,8 +134,8 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
         fn_800A5C34(lbl_80173040 + 0x10 + (g_levelTransitionParams.players[0].id * 0x18), lbl_8029EC10, lbl_8029EC14 * ratio);
         fn_800A5C34(lbl_80173040 + 0x10 + (rank2 * 0x18), lbl_8029EC10, lbl_8029EC18 * ratio);
     } else {
-        fn_800A5E64(lbl_80173040 + 0x10 + (g_levelTransitionParams.players[0].id * 0x18), lbl_8029EC10);
-        fn_800A5E64(lbl_80173040 + 0x10 + (rank2 * 0x18), lbl_8029EC10);
+        DrawFloatUvRectQuad(lbl_80173040 + 0x10 + (g_levelTransitionParams.players[0].id * 0x18), lbl_8029EC10);
+        DrawFloatUvRectQuad(lbl_80173040 + 0x10 + (rank2 * 0x18), lbl_8029EC10);
     }
 
     progress = lbl_8029EC08 * *(f32 *) (widget + 0x50);
@@ -143,7 +143,7 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
         /* real local 24-byte copy (4 floats + 2 more words, all 6 read
          * unconditionally) - NOT written back to lbl_80173040, only ever
          * used from this local buffer, matching retail's own sp40-sp54
-         * stack layout (confirmed via disasm: fn_800A5E64 below is always
+         * stack layout (confirmed via disasm: DrawFloatUvRectQuad below is always
          * called with `&sp40`, never `&lbl_80173040`). */
         u32 box[6];
         BOOL skip = FALSE;
@@ -159,7 +159,7 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
             fn_801397D0(&lbl_8029BDA0, 6, weights, progress);
             if (weights[0] < lbl_8029EC24 || weights[1] < lbl_8029EC24) {
                 /* real early-out: retail skips BindTextTexture/
-                 * MaybeFlushChannelState/fn_800A5E64 entirely here, it
+                 * MaybeFlushChannelState/DrawFloatUvRectQuad entirely here, it
                  * does NOT fall through to an "unblended draw" - a real
                  * control-flow bug in the first m2c-derived draft, fixed. */
                 skip = TRUE;
@@ -179,7 +179,7 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
         if (!skip) {
             BindTextTexture(*(s32 *) (widget + 0x20));
             MaybeFlushChannelState();
-            fn_800A5E64(box, lbl_8029EC10);
+            DrawFloatUvRectQuad(box, lbl_8029EC10);
         }
     }
 
