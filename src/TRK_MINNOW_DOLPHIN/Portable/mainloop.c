@@ -1,56 +1,71 @@
-#include <dolphin/types.h>
-#include <TRK_MINNOW_DOLPHIN/trkenum.h>
-#include <TRK_MINNOW_DOLPHIN/nubevent.h>
-#include <TRK_MINNOW_DOLPHIN/trk.h>
+#include "PowerPC_EABI_Support/MetroTRK/trk.h"
 
-void TRKNubMainLoop(void) {
-    void *msg;
-    TRKEvent event;
-    BOOL isShutdownRequested;
-    BOOL isNewInput;
+extern TRKEventQueue gTRKEventQueue;
+extern TRKState gTRKState;
 
-    isShutdownRequested = FALSE;
-    isNewInput = FALSE;
-    while (isShutdownRequested == FALSE) {
-        if (TRKGetNextEvent(&event) != FALSE) {
-            isNewInput = FALSE;
+void TRKHandleRequestEvent(TRKEvent* event)
+{
+	TRKBuffer* buffer = TRKGetBuffer(event->msgBufID);
+	TRKDispatchMessage(buffer);
+}
 
-            switch (event.eventType) {
-            case NUBEVENT_Null:
-                break;
+void TRKHandleSupportEvent(TRKEvent* event)
+{
+	TRKTargetSupportRequest();
+}
 
-            case NUBEVENT_Request:
-                msg = TRKGetBuffer(event.msgBufID);
-                TRKDispatchMessage(msg);
-                break;
+void TRKIdle()
+{
+	if (TRKTargetStopped() == FALSE) {
+		TRKTargetContinue();
+	}
+}
 
-            case NUBEVENT_Shutdown:
-                isShutdownRequested = TRUE;
-                break;
+void TRKNubMainLoop(void)
+{
+	TRKEvent event;
+	BOOL isShutdownRequested;
+	BOOL isNewInput;
 
-            case NUBEVENT_Breakpoint:
-            case NUBEVENT_Exception:
-                TRKTargetInterrupt(&event);
-                break;
+	isShutdownRequested = FALSE;
+	isNewInput          = FALSE;
+	while (isShutdownRequested == FALSE) {
+		if (TRKGetNextEvent(&event) != FALSE) {
+			isNewInput = FALSE;
 
-            case NUBEVENT_Support:
-                TRKTargetSupportRequest();
-                break;
-            }
+			switch (event.eventType) {
+			case NUBEVENT_Null:
+				break;
 
-            TRKDestructEvent(&event);
-            continue;
-        }
+			case NUBEVENT_Request:
+				TRKHandleRequestEvent(&event);
+				break;
 
-        if ((isNewInput == FALSE) || (*(u8 *)gTRKInputPendingPtr != '\0')) {
-            isNewInput = TRUE;
-            TRKGetInput();
-            continue;
-        }
+			case NUBEVENT_Shutdown:
+				isShutdownRequested = TRUE;
+				break;
 
-        if (TRKTargetStopped() == FALSE) {
-            TRKTargetContinue();
-        }
-        isNewInput = FALSE;
-    }
+			case NUBEVENT_Breakpoint:
+			case NUBEVENT_Exception:
+				TRKTargetInterrupt(&event);
+				break;
+
+			case NUBEVENT_Support:
+				TRKHandleSupportEvent(&event);
+				break;
+			}
+
+			TRKDestructEvent(&event);
+			continue;
+		}
+
+		if ((isNewInput == FALSE) || (*(u8*)gTRKInputPendingPtr != '\0')) {
+			isNewInput = TRUE;
+			TRKGetInput();
+			continue;
+		}
+
+		TRKIdle();
+		isNewInput = FALSE;
+	}
 }

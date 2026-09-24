@@ -10,6 +10,9 @@ stays where it is. For a library built with `-inline deferred` (MSL_C,
 OdemuExi2), MWCC emits functions in REVERSE definition order, so pass
 --deferred to write them in reverse retail order. Functions only our source has (e.g. static helpers that
 retail inlined) keep their position relative to the next retail function.
+--glue lets declarations/data sitting between two definitions move with the
+definition below them (otherwise such files are refused); data order can
+change, so check `ninja build/GKREB2/ok` afterwards.
 
 Reordering can change what -inline auto inlines (a callee must be defined
 before its caller), so rawdiff every function afterwards.
@@ -83,6 +86,9 @@ def main():
     nl = '\r\n' if '\r\n' in s else '\n'
     lines = s.split(nl)
     bl = blocks(lines)
+    if '--glue' in sys.argv:
+        # declarations between two definitions travel with the definition below them
+        bl = [(bl[i - 1][1] + 1 if i else b[0], b[1], b[2]) for i, b in enumerate(bl)]
     names = [b[2] for b in bl]
     rank = {n: i for i, n in enumerate(order)}
     known = [b for b in bl if b[2] in rank]
@@ -111,8 +117,8 @@ def main():
         for b in g:
             out.extend(lines[b[0]:b[1] + 1])
             out.append('')
-    if between:
-        sys.exit('%s: non-function code between definitions, reorder by hand: %r' % (unit, between[:3]))
+    if between and '--glue' not in sys.argv:
+        sys.exit('%s: non-function code between definitions, reorder by hand (or --glue): %r' % (unit, between[:3]))
     new = lines[:first] + out[:-1] + lines[last + 1:]
     print('%s: %s -> %s' % (unit, names, [b[2] for g in groups for b in g] + [b[2] for b in tail]))
     if not dry:

@@ -806,9 +806,8 @@ typedef enum GameStateIndex {
  * g_nextGameStateIndex @ 0x8029C028 size 2, g_prevGameStateIndex @
  * 0x8029C02A size 2, immediately followed by the next real symbol) -
  * widening them to 4 bytes would shift every symbol after them and break
- * the link entirely. Same convention as TRK_MINNOW_DOLPHIN/trk.h's
- * DSStepOptions field (real storage a u8, not the 4-byte enum type its own
- * values are named with). GameStateIndex exists purely to name the integer
+ * the link entirely. Same convention as MetroTRK's TRKStepStatus.type
+ * (real storage a u8, not the 4-byte DSMessageStepOptions enum). GameStateIndex exists purely to name the integer
  * constants read/written/compared at every real call site - enumerator
  * constants are always plain `int` in C regardless of `-enum int` (that flag
  * only affects enum-typed variables/objects), so using them here changes no

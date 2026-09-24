@@ -1,50 +1,24 @@
-#include <dolphin/types.h>
-#include <TRK_MINNOW_DOLPHIN/trk.h>
-#include "game/MaybeGetTrkDispatchWord.h"
-#include "game/SetTrkDispatchWord.h"
+#include "PowerPC_EABI_Support/MetroTRK/trk.h"
 
-/* OSReport is real SDK <dolphin/os.h>'s own variadic
- * `void OSReport(const char *fmt, ...)`, but this file's own real
- * compiled call (confirmed via disasm/raw_bytes_match: no `crclr cr1eq`
- * before the `bl`, unlike a normal variadic call site elsewhere in this
- * project) shows retail did NOT see that variadic prototype in scope
- * here - declared locally without the ellipsis to reproduce that exact
- * real non-variadic call convention. */
-extern void OSReport(const char *fmt);
+BOOL usr_puts_serial(const char* msg)
+{
+	BOOL connect_ = FALSE;
+	char c;
+	char buf[2];
 
-void usr_put_initialize(void) {
+	while (!connect_ && (c = *msg++) != '\0') {
+		BOOL connect = GetTRKConnected();
+
+		buf[0] = c;
+		buf[1] = '\0';
+
+		SetTRKConnected(FALSE);
+		OSReport(buf);
+
+		SetTRKConnected(connect);
+		connect_ = FALSE;
+	}
+	return connect_;
 }
 
-/**
- * @note Address: 0x800F1D28
- * @note Size: 0x88
- * @note Match: 100% (fuzzy)
- *
- * Landed against ac-decomp's real source (usr_put.c) - appended, exactly
- * contiguous with usr_put_initialize above and with dispatch.c below.
- * Ported verbatim (matches trk.h's real `BOOL` return - confirmed via
- * disasm: r3 falls straight through into the epilogue from the loop
- * body's own last `connect_ = FALSE` store, no separate return-value
- * setup exists) - the seemingly-dead `connect_`/`!connect_` re-check
- * inside the loop is genuinely present in retail's compiled output, not
- * eliminated by -O4, so it's kept verbatim rather than simplified away.
- */
-BOOL usr_puts_serial(const char *msg) {
-    BOOL connect_ = FALSE;
-    char c;
-    char buf[2];
-
-    while (!connect_ && (c = *msg++) != '\0') {
-        s32 connect = MaybeGetTrkDispatchWord();
-
-        buf[0] = c;
-        buf[1] = '\0';
-
-        MaybeSetTrkDispatchWord(FALSE);
-        OSReport(buf);
-
-        MaybeSetTrkDispatchWord(connect);
-        connect_ = FALSE;
-    }
-    return connect_;
-}
+void usr_put_initialize(void) { }

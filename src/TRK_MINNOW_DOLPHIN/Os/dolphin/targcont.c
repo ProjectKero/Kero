@@ -1,11 +1,11 @@
-#include <dolphin/types.h>
-#include <TRK_MINNOW_DOLPHIN/trk.h>
+#include "dolphin/trk.h"
 
 
-DSError TRKTargetContinue(void) {
-    TRKTargetSetStopped(0);
-    UnreserveEXI2Port();
-    TRKSwapAndGo();
-    ReserveEXI2Port();
-    return DS_NoError;
+unsigned int TRKTargetContinue(void)
+{
+	TRKTargetSetStopped(0);
+	UnreserveEXI2Port();
+	TRKSwapAndGo();
+	ReserveEXI2Port();
+	return 0;
 }

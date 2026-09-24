@@ -25,14 +25,14 @@ typedef enum {
  * stubs with plain (void)/s32 shapes, not these richer real-SDK
  * signatures - see include/amcstubs/AmcExi2Stubs.h, the header that
  * actually matches what's compiled. Every real caller (TRK_MINNOW_DOLPHIN/
- * Portable/dolphin_trk_glue_3.c) only ever takes these functions'
+ * Os/dolphin/dolphin_trk_glue.c) only ever takes these functions'
  * addresses through an explicit cast to a 3rd, different function-pointer
  * type anyway (gDBCommTable's fields), so neither header's parameter
  * types affect codegen - declaring them twice with disagreeing
  * signatures was simply a redeclaration conflict waiting to happen
  * whenever both headers ended up included together (which is exactly
  * what surfaced this - db.h below pulls this file in for AmcEXICallback,
- * while dolphin_trk_glue_3.c separately includes amcstubs/AmcExi2Stubs.h
+ * while dolphin_trk_glue.c separately includes amcstubs/AmcExi2Stubs.h
  * for the real stub declarations). */
 
 #ifdef __cplusplus

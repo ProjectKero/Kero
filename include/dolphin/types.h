@@ -12,6 +12,7 @@ typedef signed long s32;
 typedef signed long long s64;
 typedef float f32;
 typedef double f64;
+typedef unsigned int uint;
 
 typedef volatile u8 vu8;
 typedef volatile u16 vu16;

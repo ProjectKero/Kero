@@ -358,6 +358,38 @@ config.warn_missing_config = True
 config.warn_missing_source = False
 config.libs = [
     {
+        "lib": "TRK_MINNOW_DOLPHIN",
+        "mw_version": "GC/1.3",
+        "cflags": cflags_base + TRK_CFLAGS + ["-inline auto,deferred", "-str reuse,readonly", "-char signed"],
+        "progress_category": "sdk",
+        "objects": [
+            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/mem_TRK.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/mainloop.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/nubevent.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/support.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/mutex_TRK.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/notify.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/dispatch.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/msghndlr.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/ppc/Generic/targimpl.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/ppc/Export/targsupp.s"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/Os/dolphin/dolphin_trk.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/ppc/Generic/mpc_7xx_603e.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/ppc/Generic/flush_cache.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/main_TRK.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/Os/dolphin/dolphin_trk_glue.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/msg.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/msgbuf.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/Os/dolphin/dolphin_trk_bba.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/nubinit.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/serpoll.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/usr_put.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/Os/dolphin/targcont.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/Os/dolphin/target_options.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/MetroTRK/Export/mslsupp.c"),
+        ],
+    },
+    {
         "lib": "Runtime.PPCEABI.H",
         "mw_version": config.linker_version,
         "cflags": cflags_runtime,
@@ -388,7 +420,6 @@ config.libs = [
         "progress_category": "sdk",
         "objects": [
             Object(Matching, "dolphin/os/init/__start.c"),
-            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/mem_TRK.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),
             Object(NonMatching, "dolphin/os/OS.c"),  # File-fusion of OS_1.c+OS.c. ClearArena: 5/74 instructions differ, a persistent r0/r3/r4 register-allocation swap - reconfirmed a genuine plateau via a 257k-iteration permuter run (2026-09-11), not closable. __OSGetDIConfig: needed a LOCAL AT_ADDRESS(0xCC006000) on the __DIRegs extern, not just `extern vu32 __DIRegs[16];`. OSInit: real gap is retail keeping a 3rd nonvolatile register resident for an unclaimed anonymous string-literal blob; not applied since the blob has no name/type to declare a caching local against. OSExceptionInit: TRUE 100% once __OSVersion got a real definition (every sibling SDK module defines its own banner string in-file). AreWeInitialized/BI2DebugFlag/BI2DebugFlagHolder need scope:global in symbols.txt (were scope:local, the _ADDRESS-suffix footgun). __ArenaLo/__ArenaHi are real linker-provided far symbols, not sda21. __OSFPRInit: TRUE 100% - retail's real asm encodes `lfd f0, ZeroF(r0)`, not `r13` (a genuine SDK asm quirk; the sda21 relocation patches correctly regardless). .sdata claim now extends to 0x8029BE04, covering the pooled `"%08x\n"` literal (OSInit's own console-type diagnostic) plus its 2-byte alignment pad.
             Object(NonMatching, "dolphin/os/OSAlarm.c"),  # 99.17%; 8/9 functions 100%, OSRegisterVersion has a minor real-vs-ours instruction-order difference (stwu/mr placement) - string content and addressing confirmed correct, cosmetic ...anon-label naming plus scheduling only. New .sdata claim 0x8029BE04-0x8029BE08 covers OSRegisterVersion's own pooled `"%s\n"` literal (confirmed via find_sda_addr_taken_refs against the retail DOL - the address-take site lands inside this file's own .text range).
             Object(Matching, "dolphin/os/OSAlloc.c"),
@@ -504,22 +535,6 @@ config.libs = [
             Object(Matching, "musyx/runtime/hw_dolphin.c"),
             Object(Matching, "musyx/runtime/hw_memory.c"),
             Object(Matching, "musyx/runtime/stream.c"),
-        ],
-    },
-    {
-        "lib": "dsp/sound_object_cluster",
-        "mw_version": "GC/2.6",
-        "cflags": cflags_base + ["-use_lmw_stmw off"],
-        "progress_category": "sdk",
-        "objects": [
-        ],
-    },
-    {
-        "lib": "dolphin/si_samplingrate",
-        "mw_version": "GC/1.2.5n",
-        "cflags": cflags_base,
-        "progress_category": "sdk",
-        "objects": [
         ],
     },
     {
@@ -698,14 +713,6 @@ config.libs = [
             Object(Matching, "game/OpSpawnTaskWithResolvedOffset.c"),
             Object(NonMatching, "game/ActorEventHandlerCluster_8002E934.c"),  # 24 functions merged from address-contiguous files (0x8002e934-0x8002f1a0, g_actorEventOpcodeTable members). NonMatching: 18 of 24 carry real per-function register/instruction-scheduling ties (not missing logic - a stale "stub" label on 15 of these was corrected 2026-09-05, all have real decompiled bodies). OpForwardSlotGroundPosition/OpForwardRenderSlotMotionFromSlot: retail schedules a float-constant load earlier relative to other locals; not chased further. See file's own comments for per-function detail.
             Object(Matching, "game/ActorEventHandlerCluster_80135220.c"),
-        ],
-    },
-    {
-        "lib": "game/sweep",
-        "mw_version": config.linker_version,
-        "cflags": cflags_base,
-        "progress_category": "game",
-        "objects": [
         ],
     },
     {
@@ -1095,29 +1102,6 @@ config.libs = [
             Object(Matching, "game/MaybeSetUnlockFlag.c"),
             Object(Matching, "dolphin/dsp/dsp.c", mw_version="GC/1.2.5n"),
             Object(NonMatching, "dolphin/dsp/dsp_task.c", mw_version="GC/1.2.5n"),  # dolphin/dsp/dsp_task.c's own real Dolphin SDK cluster (pikmin2/tww dsp_task.c), landed via m2c_sweep.py + cross-reference. __DSP_debug_printf (was fn_800E1F08), __DSP_insert_task (was fn_800E26A8), DSPAddTask (was fn_800E1E98), __DSP_exec_task (was fn_800E237C), __DSP_boot_task (was fn_800E251C): all TRUE 100%, direct pikmin2/tww ports. __DSP_remove_task (was fn_800E2748, formerly landed as game/UnlinkActiveNode.c's MaybeUnlinkActiveNode with unconfirmed field names - real struct/global names now confirmed, moved here): still NonMatching, 2/37 instructions differ, the exact same pre-existing independent-instruction-scheduling tie documented at length in git log (confirmed genuinely unfixable via ~10 manual C variants + ~36000 decomp-permuter iterations back when this was MaybeUnlinkActiveNode). __DSPHandler (was fn_800E1F58, the real DSP interrupt-7 handler passed to __OSSetInterruptHandler(7, ...) from DSPInit): no C reference exists in pikmin2 or tww for this function specifically (both only declare its prototype) - transcribed from m2c + real disasm cross-check, logic believed correct but not independently source-verified against a reference; 2 of its own globals (lbl_8029C490/lbl_8029C494, an apparent "pending override task" pair) are still unconfirmed/unrenamed. See file's own per-function comments for full detail.
-            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/mainloop.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),
-            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/nubevent.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),
-            Object(Matching, "game/SetTrkDispatchWord.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
-            Object(NonMatching, "TRK_MINNOW_DOLPHIN/Portable/support.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),  # HandlePositionFileSupportRequest/HandleCloseFileSupportRequest/HandleOpenFileSupportRequest/TRKRequestSend: all TRUE 100% (raw_bytes_match confirmed), landed against ac-decomp's real source (support.c). Own file, sole unclaimed block between game/SetTrkDispatchWord.c and mutex_TRK.c (contiguous with both). Real Kero caller (targimpl_8.c's own already-landed TRKTargetSupportRequest) confirms this exact argument shape - also updated include/TRK_MINNOW_DOLPHIN/FileSupportRequests.h's placeholder prototypes to match (was `u32 fd`/`u8 fd`-style guesses, real params are a genuine `const char *path` and `u32 file_handle`). TRKSuppAccessFile (appended, contiguous with mutex_TRK.c on the right): NonMatching, 167/177 instructions match (94%+) - pure register-number rotation on 2 of 6 parameters, real logic/control-flow 100% confirmed, not chased further. TRKAppendBuffer_ui8/TRKReadBuffer_ui8 (ac-decomp's own array-loop msgbuf.c helpers, real addresses 0x800F1444/0x800F101C) are now independently landed too (TRK_MINNOW_DOLPHIN/Portable/msgbuf_3.c), called here by their real names.
-            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/mutex_TRK.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),
-            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/InitTRKTargetInfo.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),
-            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/TargetSupportMask.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),
-            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/TargetVersions.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),
-            Object(NonMatching, "TRK_MINNOW_DOLPHIN/Portable/dispatch.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),  # TRKInitializeDispatcher/TRKDispatchMessage: real dispatch is a 32-entry function-pointer jump table (MaybeDispatchTable, .data:0x8025A448) bounds-checked against MaybeDispatchTableSize (.bss:0x8026D268), NOT pikmin2's switch statement. TRKInitializeDispatcher: TRUE 100% - needed `-sdata 0 -sdata2 0` for MaybeDispatchTableSize's small-vs-far addressing (same class as main_TRK.c/InitTRKTargetInfo.c/msghndlr.c). TRKDispatchMessage: 18/20 raw diffs, isolates to ONE remaining real difference - a redundant `clrlwi r3,r4,24` mask retail emits before the bounds compare that MWCC elides here (cmd is already a clean u8 by comparison time). Confirmed NOT reachable from source with this compiler: 5+ manual C-level variants tried (operand order, explicit casts, a separate masked local, volatile), a real ~11,300-iteration permuter run found only false-lead candidates masking the wrong operand - cmd is provably zero-extended for every source shape (lbz always zero-fills), so MWCC's optimizer correctly elides the mask regardless of C spelling. Do not re-attempt.
-            Object(NonMatching, "TRK_MINNOW_DOLPHIN/Portable/msghndlr.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),  # All 16 of dispatch.c's lbl_8025A448 handler targets + TRKStandardACK, ported from ac-decomp's real msghndlr.c. 15 of 17 TRUE 100%. Needed extra_cflags `-sdata 0 -sdata2 0` (MaybeIsTRKConnected is real .bss, far-addressed in retail; without it this compile placed it in .sbss). TRKDoStep needed `error = TRKTargetSingleStep(...)`/`error = TRKTargetStepOutOfRange(...)` (assign back, not bare statements) - matches ac-decomp exactly, the discarded-return version costs an extra callee-saved register. TRKDoReadMemory/TRKDoWriteMemory: 2/264ish raw diffs each, both the accepted anonymous-jump-table-naming class (same real jump table bytes, different MWCC-internal counter name) - unaffected DOL, kept NonMatching per this project's whole-file convention.
-            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/mpc_7xx_603e.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),
-            Object(NonMatching, "TRK_MINNOW_DOLPHIN/Portable/targimpl_5.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),  # TRK_flush_cache: TRUE 100% (verbatim asm). TRK_fill_mem (appended, exactly contiguous, own real address 0x800F5094 sandwiched between this file and targimpl_2.c - not contiguous with mem_TRK.c's own .init-section claim): landed against ac-decomp's real source (mem_TRK.c), real logic/control-flow 100% confirmed (5/47 instructions differ, all one root cause) - keeps this file NonMatching. Residual: the final `length &= 3;` compiles to retail's real `li r0,0x3 / and r5,r5,r0` vs our compile's single `clrlwi r5,r5,30` (MWCC's own constant-mask peephole, same result either way) - 3 alternate source shapes tried, all identical output; not chased further per this file's own comment.
-            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/targimpl_1.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),
-            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/targimpl_2.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),
-            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/targimpl_3.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),
-            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/targimpl_8.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),
-            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/TargetGetPC.c", extra_cflags=TRK_CFLAGS),
-            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/targimpl_9.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),
-            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/targimpl_7.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),
-            Object(NonMatching, "TRK_MINNOW_DOLPHIN/Portable/targimpl_6.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),  # TRKTargetAccessDefault/TRKTargetAccessFP (prepended, exactly contiguous, real addresses 0x800F667C/0x800F6540): both TRUE 100%, landed against ac-decomp's real source (targimpl.c). Real `first`/`last` params are u32 (not u16, despite their sole caller msghndlr.c only ever holding u16 locals) - see trk.h's own comment. TRKTargetAccessExtended1 (appended, exactly contiguous): NonMatching, 70/93 instructions match (75%) - real logic 100% confirmed, see file's own comment for the CSE residual (keeps this file NonMatching overall). TRKTargetAccessExtended2 (0x800F5F98, size 0x438, prepended - now claimed): NonMatching. Real callees are TRKPPCAccessSPR/TRKPPCAccessPairedSingleRegister/TRKPPCAccessSpecialReg, ported from ac-decomp verbatim - a JIT self-modifying-trampoline mechanism (synthesizes the actual mfspr/mtspr/psq_st/psq_l instruction into a stack buffer, flushes the icache over it, calls it, since the SPR/paired-single register number is embedded directly in the instruction encoding and can't be passed as a runtime arg) - confirmed instruction-for-instruction against ground-truth disasm (TRK_flush_cache call length 0x28, the lbl_80163928/lbl_80163950 pooled {NOP,...} instruction-array templates, and TRKvalue128_temp (real name, was lbl_8026D7E4) as the trampoline's 2nd arg all cross-checked). -O4 fully inlines all 3 helpers into each of this function's 4 real call sites; not byte-matched, register-allocation/inlining-shape gap not pursued further - see the function's own doc comment. TRKTargetAccessMemory: TRUE 100%. Needed -use_lmw_stmw on (inline stmw/lmw, not _savegpr/_restgpr runtime helpers) and a real (not raw-byte-array) TRKExceptionStatus struct type so a genuine C struct assignment reproduces the 4-word inline copy/restore. gTRKCPUState.Extended1.MSR is real offset 0x1f8 (disasm-confirmed - there's an unexplained systematic +4 vs a hand-computed struct-arithmetic offset from pikmin2's own ppc_reg.h layout; always use disasm-confirmed offsets for this struct, never hand arithmetic). TRKValidMemory32: TRUE 100% - an explicit `(u8)` cast AT EACH comparison site (not just typing the parameter u8) is needed to force MWCC to observe only the low byte and reproduce retail's real truncate-then-compare asymmetry. Also has MaybeTrkUnimplementedTrap1-4 appended (4 byte-identical `trap; blr` stubs).
-            Object(NonMatching, "TRK_MINNOW_DOLPHIN/Portable/dolphin_trk_impl.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),
-            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/main_TRK.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),
-            Object(Matching, "game/PersistentGameStateHead.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/PersistentGameState.c"),
             Object(Matching, "game/DolphinRuntimeState.c"),
             Object(Matching, "game/OSInternalStateGap1a.c", extra_cflags=["-sdata 12", "-sdata2 12"]),
@@ -1126,10 +1110,6 @@ config.libs = [
             Object(Matching, "game/OSInternalStateGap5.c", extra_cflags=["-sdata 12", "-sdata2 12"]),
             Object(Matching, "game/OSInternalStateGap6a.c"),
             Object(Matching, "game/OSInternalStateGap6b.c"),
-            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/dolphin_trk_glue_2.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),
-            Object(NonMatching, "TRK_MINNOW_DOLPHIN/Portable/dolphin_trk_glue_3.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),    # EnableEXI2Interrupts/TRKInitializeIntDrivenUART/TRKEXICallBack: true 100%; InitMetroTRKCommTable alone keeps this file NonMatching. EnableEXI2Interrupts/TRKInitializeIntDrivenUART real logic diverges from pikmin2's literal source: EnableEXI2Interrupts calls gDBCommTable.init_interrupts_func() unconditionally (no TRK_Use_BBA/null check, this retail build's stripped comm table has no BBA path); TRKInitializeIntDrivenUART only calls initialize_func, not pikmin2's subsequent open_func() call. InitMetroTRKCommTable (appended, contiguous): 99.69% - the only diff is its 2 OSReport format strings resolving to this TU's own string-pool numbering instead of retail's (inherent partial-TU-reconstruction artifact, not a logic bug); real logic has only 2 branches (hwId==1 / else), not pikmin2's literal 4-way BBA/GDEV/AMC_DDH/unknown chain, and the leading "Devkit set to" OSReport + TRK_Use_BBA=0 prologue is entirely absent. This landing resolves gDBCommTable's real field layout: poll_func@0x8/read_func@0xC/write_func@0x10 (DBQueryData/DBRead/DBWrite for the TRK backend, EXI2_Poll/EXI2_ReadN/EXI2_WriteN for the EXI2 backend) - post_stop_func@0x14/pre_continue_func@0x18 keep their pikmin2-derived field names but really hold DBOpen/DBClose (TRK) or EXI2_Reserve/EXI2_Unreserve (EXI2) here. Hu_IsStub/AMC_IsStub (real stubs at the very end of .text) referenced by real address only, not landed. TRKEXICallBack fused in from the former Portable/dolphin_trk_glue.c once confirmed byte-contiguous.
-            Object(NonMatching, "TRK_MINNOW_DOLPHIN/Portable/msg.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),  # TRKMessageSend: landed against ac-decomp's real source (msg.c). Own file - contiguous with nubinit.c on the left, sandwiched in the not-yet-landed msgbuf.c-cluster auto-blob gap on the right. checksum/byte/byte2 are real u8 locals (ac-decomp's own var_r30/var_r28/var_r28_2); WriteUART1/WriteUARTFlush's real return type is UARTError, cast to DSError only at the final return. NonMatching: 122/124 instructions match (99%+) - see file's own comment for the single remaining extsb-vs-clrlwi redundant-cast-elimination tie at one control-flow merge point.
-            Object(NonMatching, "TRK_MINNOW_DOLPHIN/Portable/msgbuf.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),  # Fused 2026-09-12 from 3 address-contiguous split files (msgbuf_3.c, msgbuf_2.c, this file's own former content) into the canonical single msgbuf.c name spanning the whole byte-contiguous 0x800F0F2C-0x800F1958 range, matching ac-decomp's own real single-file layout - re-verified byte-identical for all 19 functions after fusion (raw_bytes_match against pre-fusion baseline), zero regressions. Real Kero link order differs from ac-decomp's own source order throughout, kept in real compiled address order (see file's own top comment). TRKReadBuffer1_ui32/TRKReadBuffer1_ui16/TRKReadBuffer1_ui8: each function's real logic 100% confirmed but MWCC's inliner constant-propagates the always-literal `length` argument into a `cmplwi` immediate compare where retail keeps a genuine `cmplw` register compare, not chased further (48/50, 49/51, 27/33 instructions match respectively) - all 3 need a local `ReadBufferLocal` static copy of TRKReadBuffer (same cross-TU-inline pattern used throughout this cluster). TRKGetFreeBuffer's 2 remaining diffs are usr_puts_serial's error-string relocation (anonymous pool vs retail's named lbl_801638F8) - ac-decomp's own reference source uses the identical bare string-literal call, so this is a whole-project rodata link-order effect, not a per-function bug (same class as TRKNubWelcome's gap in nubinit.c). Every other function (TRKReadBuffer_ui32/ui8, TRKReadBuffer1_ui64, TRKAppendBuffer_ui32/ui8, TRKAppendBuffer1_ui64/32/16, TRKReadBuffer, TRKAppendBuffer, TRKSetBufferPosition, TRKResetBuffer, TRKReleaseBuffer, TRKGetBuffer, TRKInitializeMessageBuffers): TRUE 100%. Needed -sdata 0/-sdata2 0 (gTRKBigEndian's real far addressing, previously only on the msgbuf_2/_3.c pieces - re-verified this doesn't regress the original msgbuf.c functions, none of which reference any sda-eligible global affected by disabling sdata) and -use_lmw_stmw on (retail's inline stmw/lmw prologue/epilogue for TRKGetFreeBuffer, previously only on the original msgbuf.c piece). TRKAppendBuffer needed `#pragma dont_inline on` (same class as TRKValidMemory32) - this ALSO keeps every one of this fused file's own same-TU callers (TRKAppendBuffer_ui32, TRKAppendBuffer1_ui64/32/16) as real `bl` calls despite now sharing a TU. TRKResetBuffer: `keepData`'s real type is u8 not BOOL (retail masks with `clrlwi.` before testing), and hoisting `!keepData` into its own local before the length/position stores matches retail's real instruction schedule. gTRKMsgBufs needed scope:global. Real bug fixed (pre-fusion): TRKResetBuffer's memset call must resolve to TRK_memset (a separate-address SDK-internal copy), not libc's memset.
             Object(Matching, "game/sweep/sweep_800FE98C.c"),
             Object(Matching, "MSL/cosf.c"),
             Object(Matching, "OdemuExi2/DebuggerDriver.c", mw_version="GC/1.2.5n", extra_cflags=DEFERRED_INLINE_CFLAGS),
@@ -1584,7 +1564,6 @@ config.libs = [
             Object(Matching, "game/SetLanguageStringTables.c"),
             Object(Matching, "game/SoundModeByte.c"),
             Object(Matching, "game/Nop_800D5BCC.c"),
-            Object(Matching, "TRK_MINNOW_DOLPHIN/Os/dolphin/dolphin_trk_bba.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),
             Object(Matching, "game/Nop_800D8828.c"),
             Object(NonMatching, "dolphin/dvd/dvd_9.c"),  # Fused 2026-09-12 from 3 address-contiguous split files (this file's own former DVDGetCurrentDiskID-only content, dvd_10.c, DVDTestAlarm.c) spanning 0x800DAE88-0x800DB0DC - all real verbatim pikmin2 dvd.c ports landed as __OSReboot dependencies; each piece's own "not contiguous with any claimed sibling" comment was true only relative to dvd_5.c/dvd_1.c, not to each other. DVDGetCurrentDiskID: TRUE 100%. DVDCheckDisk/__DVDPrepareResetAsync: re-examined during this fusion via raw_bytes_match (not just the old "TRUE 100% both" claim) - actually NonMatching, diverging from their very first instruction with a real relocation-position swap on ResumeFromHere/PauseFlag respectively; real logic 100% confirmed correct against pikmin2, a genuine pre-existing gap the old comment overclaimed, carried over byte-identical to the pre-fusion baseline, not chased further this pass. __DVDTestAlarm: NonMatching, 6/16 real diffs, retail's own prologue defers its stack-frame allocation to only the branch that needs it - a genuine -O4 tie-break, not chased further (see file's own comment).
             Object(Matching, "dolphin/ai/ai.c", mw_version="GC/1.2.5n"),
@@ -1616,10 +1595,6 @@ config.libs = [
             Object(NonMatching, "dolphin/gx/GXFrameBuf.c", mw_version="GC/1.2.5n"),  # Fused 2026-09-12 from GXFrameBuf_4/_2/_5.c + this file (address-contiguous, real single pikmin2 GXFrameBuf.c TU, all 4 pieces already correctly GC/1.2.5n) - all 16 functions verified byte-identical against pre-fusion baseline. GXSetDispCopySrc/GXSetTexCopySrc/GXSetDispCopyDst/GXSetTexCopyDst/GXSetDispCopyFrame2Field/GXSetCopyClear/GXSetDispCopyGamma/GXSetCopyFilter: TRUE 100%. GXAdjustForOverscan (0x800EC648, was an unclaimed gap, real body ported from ac-decomp with 3 disasm-confirmed corrections): 94.0% fuzzy, pure instruction-scheduling order, not chased further. GXSetCopyClamp: real logic 100% correct, retail's cntlzw-based equality idiom vs this compile's subfic-based variant, not chased further. GXGetYScaleFactor/GXSetDispCopyYScale: real logic 100% correct, small -O4 scheduling/CSE-aggressiveness gaps (2nd anonymous .sdata2 int-to-double bias constant, cross-loop constant-reload difference), not chased further. GXCopyDisp: 99.89% fuzzy (real `__rlwimi` hand-fold fix applied, closed further by the project-wide GXWGFifo fix; remaining 2 raw bytes are a confirmed plateau - permuter run found nothing real, see file's own comment). GXCopyTex: 95.1% fuzzy, same __rlwimi fix + GXWGFifo improvement, remaining gap is the established __GXData-load-scheduling class. GXClearBoundingBox: real logic 100% correct, same __GXData-load-scheduling gap, permuter-confirmed plateau (9000+ iterations).
             Object(NonMatching, "dolphin/gx/GXLight.c", mw_version="GC/1.2.5n", extra_cflags=["-fp_contract off"]),  # unnamed .sdata2 pool constants; GXInitLightSpot register tie in 3 switch cases
             Object(Matching, "dolphin/gx/GXPerf.c", mw_version="GC/1.2.5n"),
-            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/TRKRuntimeState.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),
-            Object(NonMatching, "TRK_MINNOW_DOLPHIN/Portable/nubinit.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),    # TRKTerminateNub: TRUE 100%. TRKNubWelcome: only gap is a string-literal pool position (will resolve once more string layout is filled in project-wide). TRKInitializeNub (+ inlined TRKInitializeEndian): TRUE 100%, after re-porting from ac-decomp real source instead of pikmin2 - retail calls the UART-init block right after TRKInitializeDispatcher, before TRKInitializeSerialHandler/TRKInitializeTarget, not after (confirmed via retail relocation order, differs from pikmin2 source order). MWTRACE/InitializeProgramEndTrap (debug-only in the reference decomp) are absent entirely, not just no-ops. Needed -sdata 0/-sdata2 0 (gTRKBigEndian is real .bss, genuinely out of SDA21 range) - that alone left a 55-raw-diff register-allocation/spill-scheduling tie that survived 17 hand variants + ~11,500 permuter iterations against pikmin2 structure. ac-decomp real source has 3 concrete shape differences pikmin2 does not (an explicit u32 load local for the endian check, ret compared to plain 0 not DS_NoError for the first 2 calls, uartErr/ures declared at block not function scope) - porting all 3 verbatim closed the spill-scheduling tie completely, confirming ac-decomp is the real reference even for gaps already exhaustively permuter-tested against pikmin2.
-            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/serpoll.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS + DEFERRED_INLINE_CFLAGS),
-            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/usr_put.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),
         ],
     },
     {
@@ -1628,14 +1603,6 @@ config.libs = [
         "cflags": cflags_base,
         "progress_category": "game",
         "objects": [
-            # NOTE: fn_800F5ED0/fn_800F5F74 moved out of game/ 2026-09-04 (real TRK-library code,
-            # renamed TRKTargetSupportMask/TRKTargetVersions - see TRK_MINNOW_DOLPHIN/Portable/TargetSupportMask.c/TargetVersions.c).
-            Object(Matching, "TRK_MINNOW_DOLPHIN/Os/dolphin/dolphin_trk.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),
-            Object(Matching, "TRK_MINNOW_DOLPHIN/Os/dolphin/targcont.c", mw_version="GC/2.6", extra_cflags=TRK_CFLAGS),
-            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/GetUseSerialIO.c", extra_cflags=TRK_CFLAGS),
-            Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/SetUseSerialIO.c", extra_cflags=TRK_CFLAGS),
-            Object(Matching, "MSL/ReadWriteConsole.c", mw_version="GC/2.6"),
-            Object(Matching, "MSL/CloseConsole.c", mw_version="GC/2.6"),
             Object(Matching, "dolphin/ax/DSPCode.c"),
         ],
     },

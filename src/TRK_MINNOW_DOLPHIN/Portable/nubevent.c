@@ -1,73 +1,72 @@
-#include <dolphin/types.h>
-#include <TRK_MINNOW_DOLPHIN/trk.h>
-#include <TRK_MINNOW_DOLPHIN/trkenum.h>
-#include <TRK_MINNOW_DOLPHIN/nubevent.h>
+#include "PowerPC_EABI_Support/MetroTRK/trk.h"
 
 TRKEventQueue gTRKEventQueue;
 
-void TRKDestructEvent(TRKEvent *arg0) {
-    TRKReleaseBuffer(arg0->msgBufID);
+DSError TRKInitializeEventQueue()
+{
+	TRKInitializeMutex(&gTRKEventQueue);
+	TRKAcquireMutex(&gTRKEventQueue);
+	gTRKEventQueue.count   = 0;
+	gTRKEventQueue.next    = 0;
+	gTRKEventQueue.eventID = 0x100;
+	TRKReleaseMutex(&gTRKEventQueue);
+	return DS_NoError;
 }
 
-void TRKConstructEvent(TRKEvent *arg0, s8 arg1) {
-    arg0->eventType = arg1;
-    arg0->eventID = 0;
-    arg0->msgBufID = -1;
+void TRKCopyEvent(TRKEvent* dstEvent, const TRKEvent* srcEvent)
+{
+	TRK_memcpy(dstEvent, srcEvent, sizeof(TRKEvent));
 }
 
-DSError TRKPostEvent(TRKEvent *event) {
-    u32 eventID;
-    DSError ret = DS_NoError;
-    s32 nextEventID;
+BOOL TRKGetNextEvent(TRKEvent* event)
+{
+	BOOL status = 0;
+	TRKAcquireMutex(&gTRKEventQueue);
+	if (0 < gTRKEventQueue.count) {
+		TRKCopyEvent(event, &gTRKEventQueue.events[gTRKEventQueue.next]);
+		gTRKEventQueue.count--;
+		gTRKEventQueue.next++;
+		if (gTRKEventQueue.next == 2)
+			gTRKEventQueue.next = 0;
 
-    TRKAcquireMutex(&gTRKEventQueue);
-
-    if (gTRKEventQueue.count == 2) {
-        ret = DS_EventQueueFull;
-    } else {
-        nextEventID = (gTRKEventQueue.next + gTRKEventQueue.count) % 2;
-        TRK_memcpy(&gTRKEventQueue.events[nextEventID], event, sizeof(TRKEvent));
-        eventID = gTRKEventQueue.eventID;
-        gTRKEventQueue.events[nextEventID].eventID = eventID;
-
-        eventID = ++gTRKEventQueue.eventID;
-        if (eventID < 0x100) {
-            gTRKEventQueue.eventID = 0x100;
-        }
-
-        gTRKEventQueue.count++;
-    }
-
-    TRKReleaseMutex(&gTRKEventQueue);
-    return ret;
+		status = 1;
+	}
+	TRKReleaseMutex(&gTRKEventQueue);
+	return status;
 }
 
-BOOL TRKGetNextEvent(TRKEvent *ev) {
-    BOOL ret = FALSE;
+DSError TRKPostEvent(TRKEvent* event)
+{
+	DSError ret = DS_NoError;
+	int nextEventID;
 
-    TRKAcquireMutex(&gTRKEventQueue);
+	TRKAcquireMutex(&gTRKEventQueue);
 
-    if (gTRKEventQueue.count > 0) {
-        TRK_memcpy(ev, &gTRKEventQueue.events[gTRKEventQueue.next], sizeof(TRKEvent));
-        gTRKEventQueue.count--;
+	if (gTRKEventQueue.count == 2) {
+		ret = DS_EventQueueFull;
+	} else {
+		nextEventID = (gTRKEventQueue.next + gTRKEventQueue.count) % 2;
+		TRKCopyEvent(&gTRKEventQueue.events[nextEventID], event);
+		gTRKEventQueue.events[nextEventID].eventID = gTRKEventQueue.eventID;
+		gTRKEventQueue.eventID++;
+		if (gTRKEventQueue.eventID < 0x100)
+			gTRKEventQueue.eventID = 0x100;
 
-        if (++gTRKEventQueue.next == 2) {
-            gTRKEventQueue.next = 0;
-        }
+		gTRKEventQueue.count++;
+	}
 
-        ret = TRUE;
-    }
-
-    TRKReleaseMutex(&gTRKEventQueue);
-    return ret;
+	TRKReleaseMutex(&gTRKEventQueue);
+	return ret;
 }
 
-DSError TRKInitializeEventQueue(void) {
-    TRKInitializeMutex(&gTRKEventQueue);
-    TRKAcquireMutex(&gTRKEventQueue);
-    gTRKEventQueue.count = 0;
-    gTRKEventQueue.next = 0;
-    gTRKEventQueue.eventID = 0x100;
-    TRKReleaseMutex(&gTRKEventQueue);
-    return DS_NoError;
+void TRKConstructEvent(TRKEvent* event, int eventType)
+{
+	event->eventType = eventType;
+	event->eventID   = 0;
+	event->msgBufID  = -1;
+}
+
+void TRKDestructEvent(TRKEvent* event)
+{
+	TRKReleaseBuffer(event->msgBufID);
 }

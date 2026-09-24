@@ -1,29 +1,85 @@
-#include <dolphin/types.h>
-#include <TRK_MINNOW_DOLPHIN/trk.h>
+#include "PowerPC_EABI_Support/MetroTRK/trk.h"
 
-#if defined(__MWERKS__)
-#define SECTION_INIT __declspec(section ".init")
-#else
-#define SECTION_INIT
-#endif
+static void TRK_fill_mem(void* dest, int val, size_t count);
 
-/* TRK_fill_mem: landed in TRK_MINNOW_DOLPHIN/Portable/targimpl_5.c (real
- * address 0x800F5094, sandwiched between that file's own TRK_flush_cache
- * and targimpl_2.c - not address-contiguous with this file's own .init
- * range), see that file's own comment. */
+__declspec(section ".init") void* TRK_memcpy(void* dest, const void* src, size_t count)
+{
+	u8* s = (u8*)src - 1;
+	u8* d = (u8*)dest - 1;
 
-SECTION_INIT void *TRK_memset(void *dst, int val, u32 n) {
-    TRK_fill_mem(dst, val, n);
-    return dst;
+	count++;
+
+	while (--count) {
+		*++d = *++s;
+	}
 }
 
-SECTION_INIT void *TRK_memcpy(void *dst, const void *src, u32 n) {
-    const u8 *s = (const u8 *)src - 1;
-    u8 *d = (u8 *)dst - 1;
+__declspec(section ".init") void* TRK_memset(void* dest, int val, size_t count)
+{
+	TRK_fill_mem(dest, val, count);
+	return dest;
+}
 
-    n++;
-    while (--n != 0) {
-        *++d = *++s;
-    }
-    return dst;
+static void TRK_fill_mem(void* dest, int value, size_t length)
+{
+#define cDest ((u8*)dest)
+#define lDest ((u32*)dest)
+	u32 val = (u8)value;
+	u32 i;
+	lDest = (u32*)dest;
+	cDest = (u8*)dest;
+
+	cDest--;
+
+	if (length >= 32) {
+		i = ~(u32)dest & 3;
+
+		if (i) {
+			length -= i;
+			do {
+				*++cDest = val;
+			} while (--i);
+		}
+
+		if (val) {
+			val |= val << 24 | val << 16 | val << 8;
+		}
+
+		lDest = (u32*)(cDest + 1) - 1;
+
+		i = length >> 5;
+		if (i) {
+			do {
+				*++lDest = val;
+				*++lDest = val;
+				*++lDest = val;
+				*++lDest = val;
+				*++lDest = val;
+				*++lDest = val;
+				*++lDest = val;
+				*++lDest = val;
+			} while (--i);
+		}
+
+		i = (length & 31) >> 2;
+
+		if (i) {
+			do {
+				*++lDest = val;
+			} while (--i);
+		}
+
+		cDest = (u8*)(lDest + 1) - 1;
+
+		length &= 3;
+	}
+
+	if (length) {
+		do {
+			*++cDest = val;
+		} while (--length);
+	}
+
+#undef cDest
+#undef lDest
 }

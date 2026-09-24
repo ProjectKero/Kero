@@ -17,20 +17,7 @@
  * not any guessed field layout - most objects keep their raw lbl_XXXXXXXX
  * placeholder names and plain u8[] byte-array types since their real
  * structure isn't independently confirmed.
- *
- * This file used to also own 0x8026D804-0x80270130 (a leading slice
- * containing __atexit_funcs, the TRK UART glue blobs, and the
- * dolphin/si/SIBios.c Packet/Alarm/Type/TypeTime/XferTime/TypeCallback/
- * RDSTHandler/InputBufferValid/InputBuffer/InputBufferVcount cluster) -
- * physically split out to game/PersistentGameStateHead.c (the
- * __atexit_funcs/TRK-glue/Ecb portion) and dolphin/si/SIBios.c itself (the
- * SI cluster, which already declared these as real typed statics) once
- * both were confirmed via objdiff-cli against real retail addresses. A
- * splits.txt claim must be one contiguous range per file, so carving a
- * claim out of the middle of what was one contiguous blob needs a genuine
- * file split at both cut points (see kero_data_graduation_link_order_
- * constraint memory), not just a 2nd splits.txt entry pointing back at this
- * same file. */
+ */
 
 u8 lbl_8029A810[0x1420];
 PadSlot PadSlotTable[4];

@@ -81,10 +81,8 @@ extern f32 lbl_8029F744; /* real z-depth-like constant this cluster passes as Ma
  * MWCC's own anonymous per-compile literal (`@12`/`@14` here) rather
  * than landing on retail's own real data symbols (lbl_8029F748 for the
  * signed conversions, matching MaybeUpdateTextScrollTimer's own use of
- * the exact same real constant) - the same accepted "anonymous compiler-
- * internal counter can't be forced to match from C source" residual
- * class already documented elsewhere in this project (MSL/printf_2.c,
- * game/DispatchNodeListByKind.c, TRK_MINNOW_DOLPHIN/.../msghndlr.c).
+ * the exact same real constant); closes once this function sits in a unit
+ * that owns that .sdata2 pool.
  */
 void MaybeInitTextRenderState(s32 *textWindowArg) {
     TextWindowState *textWindow = (TextWindowState *) textWindowArg;
