@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-BOOL getCurrentFieldEvenOdd(void);
+u32 getCurrentFieldEvenOdd(void);
 
 #endif

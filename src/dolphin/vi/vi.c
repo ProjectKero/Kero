@@ -8,7 +8,7 @@
 /* real SDK name, verbatim (tww vi.c) */
 BOOL IsInitialized;
 u32 retraceCount;
-BOOL flushFlag; /* real SDK name, verbatim (tww vi.c); non-static so VIFlush below can reference it */
+u32 flushFlag; /* real SDK type (pikmin2: static u32); unsigned so __VIRetraceHandler's `if (flushFlag)` generates cmplwi like the retail vi.o. non-static: retail vi.o exports it GLOBAL */
 OSThreadQueue retraceQueue; /* real SDK name, verbatim (ac-decomp vi.c); non-static so VIWaitForRetrace (merged from vi_2.c) can reference it */
 static VIRetraceCallback PreCB;
 static VIRetraceCallback PostCB;
@@ -324,14 +324,14 @@ void __VIInit(s32 mode) {
  * inlining its own copy with no out-of-line symbol - confirmed via nm on
  * both prior .o files - so collapsing to one shared definition here doesn't
  * change either call site's codegen). */
-static s32 cntlzd(u64 bit)
+static inline s32 cntlzd(u64 bit)
 {
     u32 hi;
     u32 lo;
     s32 value;
 
-    hi = bit >> 32;
-    lo = bit & 0xFFFFFFFF;
+    hi    = (u32)(bit >> 32);
+    lo    = (u32)(bit & 0xFFFFFFFF);
     value = __cntlzw(hi);
     if (value < 32) {
         return value;
@@ -339,8 +339,12 @@ static s32 cntlzd(u64 bit)
     return __cntlzw(lo) + 32;
 }
 
-/* real SDK name, verbatim (tww/ac-decomp vi.c) */
-static int VISetRegs(void)
+/* real SDK name, verbatim (tww/ac-decomp vi.c). `static inline` (not plain
+ * `static`): the retail vi.o has NO VISetRegs symbol - the 2003 SDK inlines
+ * it into __VIRetraceHandler/VIFlush and emits no out-of-line copy; a plain
+ * `static` makes MWCC 1.2.5n keep a dead 0x11c copy in our vi.o. Inlined,
+ * so no standalone address/Match line. */
+static inline int VISetRegs(void)
 {
     s32 regIndex;
 
@@ -553,37 +557,45 @@ void VIInit(void)
  * __VIRetraceHandler just returns early on inter&4/inter&8) */
 static VIPositionCallback PositionCallback;
 
+/**
+ * @note Address: 0x800DB8D0
+ * @note Size: 0x274
+ * @note Match: 93.66% (fuzzy)
+ *
+ * Real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/vi/vi.c -
+ * the 2003 SDK shape uses a single u16 viReg + direct __VIRegs[VI_DISP_INT_N]
+ * access, `u32 inter = 0` at declaration, s16 x, y scoped in the
+ * PositionCallback block). Residual: 8-byte frame bloat (0x300 vs retail
+ * 0x2f8, the inlined cntlzd's hi/lo locals spill where retail keeps them
+ * register-resident) plus one extra lwz in the inlined flush loop - a
+ * register-allocation tie, not a source-shape gap. */
 static void __VIRetraceHandler(__OSInterrupt unused, OSContext* context)
 {
     OSContext exceptionContext;
-    vu16* p;
-    u16 reg;
-    u32 inter;
-    s16 x, y;
+    u16 viReg;
+    u32 inter = 0;
 
-    inter = 0;
-    p = &__VIRegs[0x18];
-    reg = *p;
-    if (reg & 0x8000) {
-        *p = reg & ~0x8000;
+    viReg = __VIRegs[VI_DISP_INT_0];
+    if (viReg & 0x8000) {
+        __VIRegs[VI_DISP_INT_0] = (u16)(viReg & ~0x8000);
         inter |= 1;
     }
-    p = &__VIRegs[0x1A];
-    reg = *p;
-    if (reg & 0x8000) {
-        *p = reg & ~0x8000;
+
+    viReg = __VIRegs[VI_DISP_INT_1];
+    if (viReg & 0x8000) {
+        __VIRegs[VI_DISP_INT_1] = (u16)(viReg & ~0x8000);
         inter |= 2;
     }
-    p = &__VIRegs[0x1C];
-    reg = *p;
-    if (reg & 0x8000) {
-        *p = reg & ~0x8000;
+
+    viReg = __VIRegs[VI_DISP_INT_2];
+    if (viReg & 0x8000) {
+        __VIRegs[VI_DISP_INT_2] = (u16)(viReg & ~0x8000);
         inter |= 4;
     }
-    p = &__VIRegs[0x1E];
-    reg = *p;
-    if (reg & 0x8000) {
-        *p = reg & ~0x8000;
+
+    viReg = __VIRegs[VI_DISP_INT_3];
+    if (viReg & 0x8000) {
+        __VIRegs[VI_DISP_INT_3] = (u16)(viReg & ~0x8000);
         inter |= 8;
     }
 
@@ -591,25 +603,26 @@ static void __VIRetraceHandler(__OSInterrupt unused, OSContext* context)
         OSClearContext(&exceptionContext);
         OSSetCurrentContext(&exceptionContext);
         if (PositionCallback) {
+            s16 x, y;
             __VIGetCurrentPosition(&x, &y);
-            PositionCallback(x, y);
+            (*PositionCallback)(x, y);
         }
         OSClearContext(&exceptionContext);
         OSSetCurrentContext(context);
         return;
     }
 
-    retraceCount += 1;
+    retraceCount++;
 
     OSClearContext(&exceptionContext);
     OSSetCurrentContext(&exceptionContext);
 
     if (PreCB) {
-        PreCB(retraceCount);
+        (*PreCB)(retraceCount);
     }
 
-    if (flushFlag != 0) {
-        if (VISetRegs() != 0) {
+    if (flushFlag) {
+        if (VISetRegs()) {
             flushFlag = 0;
             SIRefreshSamplingRate();
         }
@@ -617,12 +630,35 @@ static void __VIRetraceHandler(__OSInterrupt unused, OSContext* context)
 
     if (PostCB) {
         OSClearContext(&exceptionContext);
-        PostCB(retraceCount);
+        (*PostCB)(retraceCount);
     }
 
     OSWakeupThread(&retraceQueue);
     OSClearContext(&exceptionContext);
     OSSetCurrentContext(context);
+}
+
+/**
+ * @note Address: 0x800DBB44
+ * @note Size: 0x44
+ * @note Match: 100% (fuzzy)
+ *
+ * Real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/vi/vi.c) -
+ * sits immediately after __VIRetraceHandler. Only the POST callback is in this
+ * .o; VISetPreRetraceCallback lives in a different retail fragment (not in
+ * vi.o), so it is intentionally NOT defined here. Declared in dolphin/vi.h. */
+VIRetraceCallback VISetPostRetraceCallback(VIRetraceCallback callback)
+{
+    int interrupt;
+    VIRetraceCallback oldCallback;
+
+    oldCallback = PostCB;
+
+    interrupt = OSDisableInterrupts();
+    PostCB    = callback;
+    OSRestoreInterrupts(interrupt);
+
+    return oldCallback;
 }
 
 /* real SDK macro, verbatim (pikmin2 vi.c) - matches the (u64)1 << (63-i)
@@ -637,38 +673,23 @@ static void __VIRetraceHandler(__OSInterrupt unused, OSContext* context)
  * those local copies redundant with hw_regs.h's real ones. */
 #define VI_BITMASK(index) (1ull << (63 - (index)))
 
-/* real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/vi/vi.c) -
+/**
+ * @note Address: 0x800DC600
+ * @note Size: 0x1a0
+ * @note Match: 87.53% (fuzzy)
+ *
+ * Real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/vi/vi.c) -
  * confirmed live caller: VIConfigure below. Writes the shadow `regs[]`
  * (HorVer.regs, not the live __VIRegs MMIO) - confirmed via disasm
- * (HorVer-relative offset 0x6c, matching regs[VI_CLOCK_SEL]'s byte
- * offset).
+ * (HorVer-relative offset 0x6c, matching regs[VI_CLOCK_SEL]'s byte offset).
  *
- * 2026-09-06: permuter-assisted register-allocation improvement, 82.84%
- * -> 92.49% fuzzy (78/107 -> 41/107 mismatched instructions). All 3
- * applied changes are value-identical to the original code (verified via
- * a real rebuild + objdiff-cli instruction comparison, not the
- * permuter's own score alone): a self-assignment `regs[VI_VERT_TIMING_ODD_U]
- * = regs[VI_VERT_TIMING_ODD_U] << 0` inside the `black` branch (the real
- * value is unconditionally overwritten right after regardless of branch,
- * so this has no observable effect - it only nudges scheduling); dropping
- * a redundant `<< 0` on that same later real write; and caching
- * `d * dispPosY` (as a plain `int`, matching retail's own promoted type -
- * declaring it `s32`/`long` instead measurably regressed the match,
- * a real MWCC int-vs-long codegen distinction at identical bit width)
- * across its 2 uses in the odd-dispPosY branch. A separate
- * higher-scoring permuter candidate that changed the function's return
- * type from `void` to `unsigned char` (still never returning a value)
- * was REJECTED despite scoring lower - it would misrepresent the real,
- * pikmin2-confirmed `void` signature purely to trick the scheduler.
- * Remaining residual is a genuine register-role rotation (r11/r12 vs
- * r29-r31) plus one real scheduling difference where retail re-derives
- * the HorVer struct's base address a second time mid-function (implying
- * r11 gets reused as scratch there in retail but not in this compile) -
- * not chased further this pass. */
+ * Residual: our compile is 0x180, 32 bytes under retail 0x1a0. The gap is
+ * the `changed |=` tail - retail does a full 64-bit read-modify-write (load
+ * lo+hi, or, store lo+hi) per register while this compile touches only the
+ * hi word, plus a register-role rotation. The Kero form differs from
+ * pikmin2's here, so this is not yet the real SDK body. */
 static void setVerticalRegs(u16 dispPosY, u16 dispSizeY, u8 equ, u16 acv, u16 prbOdd, u16 prbEven, u16 psbOdd, u16 psbEven, BOOL black) {
-    u16 actualPrbOdd, actualPrbEven, actualPsbOdd, actualPsbEven, actualAcv, c;
-    int cachedDPosScaled;
-    u16 d;
+    u16 actualPrbOdd, actualPrbEven, actualPsbOdd, actualPsbEven, actualAcv, c, d;
 
     if (HorVer.regs[VI_CLOCK_SEL] & 1) {
         c = 1;
@@ -684,10 +705,9 @@ static void setVerticalRegs(u16 dispPosY, u16 dispSizeY, u8 equ, u16 acv, u16 pr
         actualPrbEven = (u16) (prbEven + d * dispPosY);
         actualPsbEven = (u16) (psbEven + d * ((c * acv - dispSizeY) - dispPosY));
     } else {
-        cachedDPosScaled = d * dispPosY;
-        actualPrbOdd = (u16) (prbEven + cachedDPosScaled);
+        actualPrbOdd = (u16) (prbEven + d * dispPosY);
         actualPsbOdd = (u16) (psbEven + d * ((c * acv - dispSizeY) - dispPosY));
-        actualPrbEven = (u16) (prbOdd + cachedDPosScaled);
+        actualPrbEven = (u16) (prbOdd + d * dispPosY);
         actualPsbEven = (u16) (psbOdd + d * ((c * acv - dispSizeY) - dispPosY));
     }
 
@@ -699,13 +719,12 @@ static void setVerticalRegs(u16 dispPosY, u16 dispSizeY, u8 equ, u16 acv, u16 pr
         actualPrbEven += 2 * actualAcv - 2;
         actualPsbEven += 2;
         actualAcv = 0;
-        HorVer.regs[VI_VERT_TIMING_ODD_U] = HorVer.regs[VI_VERT_TIMING_ODD_U] << 0;
     }
 
     HorVer.regs[VI_VERT_TIMING] = (u16) (equ | actualAcv << 4);
     changed |= VI_BITMASK(VI_VERT_TIMING);
 
-    HorVer.regs[VI_VERT_TIMING_ODD_U] = (u16) actualPrbOdd;
+    HorVer.regs[VI_VERT_TIMING_ODD_U] = (u16) actualPrbOdd << 0;
     changed |= VI_BITMASK(VI_VERT_TIMING_ODD_U);
 
     HorVer.regs[VI_VERT_TIMING_ODD] = (u16) actualPsbOdd << 0;
@@ -1000,7 +1019,12 @@ void VIConfigure(const GXRenderModeObjKero *obj) {
     OSRestoreInterrupts(enabled);
 }
 
-/* pikmin2's real source (projectPiki/pikmin2 src/Dolphin/vi/vi.c) writes this
+/**
+ * @note Address: 0x800DD35C
+ * @note Size: 0x130
+ * @note Match: 75.37% (fuzzy)
+ *
+ * pikmin2's real source (projectPiki/pikmin2 src/Dolphin/vi/vi.c) writes this
  * as direct HorVer.field access with no local pointer - tried verbatim here
  * and it measurably REGRESSED Kero's match (87 instrs, 69 mismatches vs
  * better with the pointer form below) - Kero's specific -O4 compile wants a
@@ -1125,14 +1149,25 @@ static void GetCurrentDisplayPosition(u32* hct, u32* vct) {
  * "Address: N/A"), so this project's -O4 build inlining it into both real
  * callers below (getCurrentFieldEvenOdd/VIGetCurrentLine) matches pikmin2's
  * own compiler behavior, not a Kero-specific quirk. */
-static u32 getCurrentHalfLine(void) {
+/* `static inline` (not plain `static`): the retail vi.o has NO getCurrentHalfLine
+ * symbol - the 2003 SDK inlines it into both callers (getCurrentFieldEvenOdd/
+ * VIGetCurrentLine) and emits no out-of-line copy. A plain `static` definition
+ * makes MWCC 1.2.5n keep a dead 0x50 out-of-line copy in our vi.o; `static
+ * inline` suppresses it while preserving the identical inlined codegen. */
+static inline u32 getCurrentHalfLine(void) {
     u32 hcount, vcount;
     GetCurrentDisplayPosition(&hcount, &vcount);
     return ((vcount - 1) << 1) + ((hcount - 1) / CurrTiming->hlw);
 }
 
-/* real SDK name/body, verbatim (projectPiki/pikmin2 vi.c) */
-BOOL getCurrentFieldEvenOdd(void) {
+/**
+ * @note Address: 0x800DD5B8
+ * @note Size: 0x68
+ * @note Match: 100% (fuzzy)
+ *
+ * Real SDK name/body, verbatim (projectPiki/pikmin2 vi.c). Returns u32 (not
+ * BOOL) so callers comparing the result emit cmplwi (unsigned) like retail. */
+u32 getCurrentFieldEvenOdd(void) {
     return (getCurrentHalfLine() < CurrTiming->nhlines) ? 1 : 0;
 }
 

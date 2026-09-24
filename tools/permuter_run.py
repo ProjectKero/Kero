@@ -74,10 +74,14 @@ WINLIBS_BIN = (
 
 def _env_with_cpp_on_path():
     env = os.environ.copy()
-    if shutil.which("cpp"):
-        return env  # already resolvable, don't touch PATH
-    if os.path.isdir(WINLIBS_BIN):
+    if not shutil.which("cpp") and os.path.isdir(WINLIBS_BIN):
         env["PATH"] = env.get("PATH", "") + os.pathsep + WINLIBS_BIN
+    # decomp-permuter's preprocess() runs `cpp -nostdinc`, which drops every
+    # default include path - base.c's own `#include <dolphin/...>` lines then
+    # fail unless the project's include dir is on CPATH (verified: with
+    # CPATH=include the preprocess step exits 0, without it exits 1).
+    cpath = os.path.abspath(os.path.join(os.getcwd(), "include"))
+    env["CPATH"] = cpath + os.pathsep + env.get("CPATH", "").strip(os.pathsep)
     return env
 DEFAULT_STALL_TIMEOUT = 900
 POLL_INTERVAL = 10
