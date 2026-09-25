@@ -16,7 +16,7 @@
  * both incoming argSlot values straight through to
  * ForwardToMaybeSafeCallFn80108FFCCategory0x5D's own real 2-arg signature.
  */
-void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5D(s32 a, u8 b) {
+void ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0x5D(s32 a, u8 b) {
     ForwardToMaybeSafeCallFn80108FFCCategory0x5D(a, b);
 }
 
@@ -26,10 +26,10 @@ void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5D(s32 a, u8 b) {
  * @note Match: 100% (fuzzy)
  *
  * Target of game/ForwardTwoValues12.c's OpForwardTwoValues12: same
- * forward-both-args shape as ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5D above, target
+ * forward-both-args shape as ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0x5D above, target
  * ForwardToMaybeSafeCallFn80108FFCCategory0x5B.
  */
-void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5B(s32 a, u8 b) {
+void ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0x5B(s32 a, u8 b) {
     ForwardToMaybeSafeCallFn80108FFCCategory0x5B(a, b);
 }
 
@@ -41,7 +41,7 @@ void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5B(s32 a, u8 b) {
  * Target of game/ForwardTwoValues11.c's OpForwardTwoValues11: same
  * shape, target ForwardToMaybeSafeCallFn801090E0Category0x1.
  */
-void ForwardZeroArgToMaybeSafeCallFn801090E0Category0x1(s32 a, u16 b) {
+void ForwardTwoArgsToMaybeSafeCallFn801090E0Category0x1(s32 a, u16 b) {
     ForwardToMaybeSafeCallFn801090E0Category0x1(a, b);
 }
 
@@ -53,7 +53,7 @@ void ForwardZeroArgToMaybeSafeCallFn801090E0Category0x1(s32 a, u16 b) {
  * Target of game/ForwardTwoValues10.c's OpForwardTwoValues10: same
  * shape, target ForwardToMaybeSafeCallFn801090E0Category0x80.
  */
-void ForwardZeroArgToMaybeSafeCallFn801090E0Category0x80(s32 a, u16 b) {
+void ForwardTwoArgsToMaybeSafeCallFn801090E0Category0x80(s32 a, u16 b) {
     ForwardToMaybeSafeCallFn801090E0Category0x80(a, b);
 }
 
@@ -65,7 +65,7 @@ void ForwardZeroArgToMaybeSafeCallFn801090E0Category0x80(s32 a, u16 b) {
  * Target of game/ForwardTwoValues9.c's OpForwardTwoValues9: same
  * shape, target ForwardToMaybeSafeCallFn80108FFCCategory0x83.
  */
-void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x83(s32 a, u8 b) {
+void ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0x83(s32 a, u8 b) {
     ForwardToMaybeSafeCallFn80108FFCCategory0x83(a, b);
 }
 
@@ -77,7 +77,7 @@ void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x83(s32 a, u8 b) {
  * Target of game/ForwardTwoValues8.c's OpForwardTwoValues8: same
  * shape, target ForwardToMaybeSafeCallFn80108FFCCategory0xA.
  */
-void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0xA(s32 a, u8 b) {
+void ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0xA(s32 a, u8 b) {
     ForwardToMaybeSafeCallFn80108FFCCategory0xA(a, b);
 }
 
@@ -89,7 +89,7 @@ void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0xA(s32 a, u8 b) {
  * Target of game/ForwardTwoValues7.c's OpForwardTwoValues7: same
  * shape, target ForwardToMaybeSafeCallFn80108FFCCategory0x7.
  */
-void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x7(s32 a, u8 b) {
+void ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0x7(s32 a, u8 b) {
     ForwardToMaybeSafeCallFn80108FFCCategory0x7(a, b);
 }
 

@@ -14,12 +14,12 @@
  * nothing to "forward"), so this is the honest canonical shape, not
  * just the 0-arg tail-call shape ground-truth disasm ALSO shows for
  * these specific functions' own bodies in isolation. */
-void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5D(s32 a, u8 b);
-void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5B(s32 a, u8 b);
-void ForwardZeroArgToMaybeSafeCallFn801090E0Category0x1(s32 a, u16 b);
-void ForwardZeroArgToMaybeSafeCallFn801090E0Category0x80(s32 a, u16 b);
-void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x83(s32 a, u8 b);
-void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0xA(s32 a, u8 b);
-void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x7(s32 a, u8 b);
+void ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0x5D(s32 a, u8 b);
+void ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0x5B(s32 a, u8 b);
+void ForwardTwoArgsToMaybeSafeCallFn801090E0Category0x1(s32 a, u16 b);
+void ForwardTwoArgsToMaybeSafeCallFn801090E0Category0x80(s32 a, u16 b);
+void ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0x83(s32 a, u8 b);
+void ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0xA(s32 a, u8 b);
+void ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0x7(s32 a, u8 b);
 
 #endif

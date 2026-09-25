@@ -489,7 +489,7 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2(ActorEventRecord *reco
  */
 void OpForwardTwoValues13(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5D(stack[-2], stack[-1]);
+    ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0x5D(stack[-2], stack[-1]);
 }
 
 /**
@@ -507,7 +507,7 @@ void OpForwardTwoValues13(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTwoValues12(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5B(stack[-2], stack[-1]);
+    ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0x5B(stack[-2], stack[-1]);
 }
 
 /**
@@ -525,7 +525,7 @@ void OpForwardTwoValues12(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTwoValues11(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    ForwardZeroArgToMaybeSafeCallFn801090E0Category0x1(stack[-2], stack[-1]);
+    ForwardTwoArgsToMaybeSafeCallFn801090E0Category0x1(stack[-2], stack[-1]);
 }
 
 /**
@@ -543,7 +543,7 @@ void OpForwardTwoValues11(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTwoValues10(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    ForwardZeroArgToMaybeSafeCallFn801090E0Category0x80(stack[-2], stack[-1]);
+    ForwardTwoArgsToMaybeSafeCallFn801090E0Category0x80(stack[-2], stack[-1]);
 }
 
 /**
@@ -561,7 +561,7 @@ void OpForwardTwoValues10(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTwoValues9(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x83(stack[-2], stack[-1]);
+    ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0x83(stack[-2], stack[-1]);
 }
 
 /**
@@ -579,7 +579,7 @@ void OpForwardTwoValues9(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTwoValues8(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0xA(stack[-2], stack[-1]);
+    ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0xA(stack[-2], stack[-1]);
 }
 
 /**
@@ -597,7 +597,7 @@ void OpForwardTwoValues8(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTwoValues7(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x7(stack[-2], stack[-1]);
+    ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0x7(stack[-2], stack[-1]);
 }
 
 /**
