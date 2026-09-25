@@ -105,3 +105,43 @@ void *fn_80137EA4(void *a) {
 
     return NULL;
 }
+
+#include "game/fn_80138024.h"
+#include "game/GameHeap.h"
+
+/**
+ * @note Address: 0x80137F1C
+ * @note Size: 0x84
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Given a record `a` (halfword fields at +0/+2, a word at +4), frees
+ * `a`'s own +4 pointer if set (GameHeapFree). If `b` is NULL, clears
+ * `a`'s own +0/+2/+4 fields to 0. Otherwise, copies `b`'s own +4 word
+ * (truncated to a halfword) into `a`'s own +0, and `b`'s own +0 word
+ * (truncated to a halfword) into `a`'s own +2, then calls
+ * fn_80138024(a->0, a->2, b+8) (still fully unclaimed) and stores its
+ * return value into `a`'s own +4 word. Was previously unclaimed,
+ * address-contiguous right after this file's own fn_80137EA4; sole
+ * real caller at 0x80029500, itself still fully unclaimed. Real
+ * struct/field names unconfirmed - kept as raw offsets.
+ */
+void fn_80137F1C(void *a, void *b) {
+    u8 *aB = (u8 *) a;
+
+    if (*(u32 *) (aB + 4) != 0) {
+        GameHeapFree(*(void **) (aB + 4));
+    }
+
+    if (b == NULL) {
+        *(u16 *) (aB + 2) = 0;
+        *(u16 *) aB = 0;
+        *(s32 *) (aB + 4) = 0;
+    } else {
+        u8 *bB = (u8 *) b;
+
+        *(u16 *) aB = (u16) *(s32 *) (bB + 4);
+        *(u16 *) (aB + 2) = (u16) *(s32 *) bB;
+
+        *(s32 *) (aB + 4) = fn_80138024(*(u16 *) aB, *(u16 *) (aB + 2), bB + 8);
+    }
+}
