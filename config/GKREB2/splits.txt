@@ -3814,7 +3814,7 @@ game/QuatSlerp.c:
 	.text       start:0x80142A94 end:0x80142C0C
 
 game/QuatToMtx44.c:
-	.text       start:0x8014323C end:0x80143340
+	.text       start:0x8014323C end:0x801433B4
 
 game/HermiteBasis.c:
 	.text       start:0x80143558 end:0x801435AC
