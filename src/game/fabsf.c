@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/fabsf.h"
 
 /**
  * @note Address: 0x800CB3F4

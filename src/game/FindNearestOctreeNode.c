@@ -3,12 +3,12 @@
 #include "game/OctreeNode.h"
 #include "game/fn_800CB3FC.h"
 
+#include "game/fabsf.h"
+
 /* Real out-of-line `fabsf` (game/fabsf.c) - that file's own comment
  * already identifies THIS function as its sole real caller (a `bl`, not
  * the `__fabsf` intrinsic MWCC would otherwise inline as a bare
- * `ps_abs`). No shared header exists for it yet; declared locally like
- * this project's other ad-hoc real-function externs. */
-extern f32 fabsf(f32 x);
+ * `ps_abs`). */
 
 /* fn_800CB3FC: real leaf point-vs-node test, now landed - see
  * game/fn_800CB3FC.c's own doc comment. Real 3-arg signature confirmed
