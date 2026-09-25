@@ -27,6 +27,14 @@ extern const f32 lbl_8029EDC8; /* 2.0f - real value confirmed via direct DOL flo
  * @note Size: 0x16C
  * @note Match: 97.36% (fuzzy)
  *
+ * NonMatching, 8/92 insns: a pure register-renaming tiebreak around
+ * `maskedCols`/`cols2`/`cellCount`/`bufSize` (retail keeps a different
+ * subset live across the `GetFontAtlas`/`GameHeapAlloc` calls). Tried
+ * moving the `y`-field store earlier (right after `x`, before the
+ * `maskedCols`/`cols2` computations) - zero effect on the compiled
+ * bytes either way, so not landed (kept the more readable field-order-
+ * matching original). Not chased further.
+ *
  * Allocates and initializes one "widget"/"record" from the shared
  * resource-load-record manager `lbl_8029C188` - the real callee behind every
  * "AllocWidgetRecord-allocated UI widget" reference already documented
