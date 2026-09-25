@@ -144,3 +144,48 @@ void DrawDebugHighlightRect(f32 *rect6, void *actorObj, f32 a, f32 b, f32 c, f32
     SetRenderOption(RENDER_OPTION_Z_COMPARE_FUNC, 3);
     SetRenderOption(RENDER_OPTION_COLOR_ALPHA_UPDATE, 0xF);
 }
+
+#include "game/fn_80007B88.h"
+#include "game/fn_80088198.h"
+
+/**
+ * @note Address: 0x80007B88
+ * @note Size: 0x98
+ * @note Match: 100.00% (fuzzy)
+ *
+ * `actorManager` is dead (never read - retail's own body only ever
+ * reads `ctx`). For each of `ctx`'s own `+0xc` count slots (0xA0-byte
+ * stride, entry = ctx + i*0xA0): skips the slot if `ctx`'s own `+0xe`
+ * byte equals `i` (the local player's own slot), if `entry->0x15` is
+ * 0, if `entry->0x16` is nonzero, or if `entry->0x24->0x10`'s bit
+ * 0x40 is clear; otherwise calls `fn_80088198(ctx, entry->0x24, i)`.
+ * Real caller confirmed (game/LevelStateUpdateAttractMode.c,
+ * game/StrokePlayLevelState.c) - real signature per the pre-existing
+ * header's own confirmed disasm at those call sites.
+ */
+void fn_80007B88(void *ctx, s32 actorManager) {
+    s32 i;
+    u8 *base = (u8 *) ctx;
+
+    for (i = 0; i < base[0xc]; i++) {
+        u8 *entry = base + i * 0xa0;
+
+        if (base[0xe] == i) {
+            continue;
+        }
+        if (entry[0x15] == 0) {
+            continue;
+        }
+        if (entry[0x16] != 0) {
+            continue;
+        }
+        {
+            u8 *sub = *(void **) (entry + 0x24);
+            if ((*(s32 *) (sub + 0x10) & 0x40) == 0) {
+                continue;
+            }
+        }
+
+        fn_80088198(ctx, *(void **) (entry + 0x24), i);
+    }
+}
