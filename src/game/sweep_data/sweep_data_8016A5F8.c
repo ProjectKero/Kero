@@ -402,7 +402,7 @@ extern void MaybeUpdatePicwickMenuGrid(void);
 extern void DrawAlphaBlendedOffsetQuad(void);
 extern void fn_80070E3C(void);
 extern void fn_8006FFB4(void);
-extern void fn_8006FB68(void);
+#include "game/fn_8006FB68.h" /* real signature - only ever address-taken here for dispatch-table storage */
 extern void MaybeUpdateVsSetupWizard(void);
 extern void fn_8008A4CC(void);
 extern void fn_8008A130(void);

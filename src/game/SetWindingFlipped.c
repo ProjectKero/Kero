@@ -43,7 +43,7 @@ extern u8 lbl_8029A810[0x1420];
  */
 void SetWindingFlipped(s32 flipped) {
     if (lbl_8029A810[0x1164] != flipped) {
-        if (flipped != 1) {
+        if (flipped != 1) { // FIXME: try a switch here instead of an if-chain
             if (flipped < 1) {
                 if (flipped >= 0) {
                     SetRenderOption(RENDER_OPTION_CULL_MODE, ((RenderState *) lbl_8029A810)->cullModeValue);
