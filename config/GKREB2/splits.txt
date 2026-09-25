@@ -1357,7 +1357,7 @@ game/MaybeInitActorCollisionShapeAndLevelExitCallback.c:
 	.text       start:0x80086658 end:0x800867B0
 
 game/fn_800869F8.c:
-	.text       start:0x800869F8 end:0x80086A24
+	.text       start:0x8008699C end:0x80086A24
 
 game/SetActorExtraDataFloats0x1C0x200x24.c:
 	.text       start:0x8008748C end:0x800874A8
