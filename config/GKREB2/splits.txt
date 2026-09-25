@@ -3894,6 +3894,9 @@ game/RandomAndFloatSplitUtils.c:
 game/BuildRotationMatrices.c:
 	.text       start:0x80141FA0 end:0x80142768
 
+game/fn_80142950.c:
+	.text       start:0x80142950 end:0x801429CC
+
 game/QuatSlerp.c:
 	.text       start:0x80142A94 end:0x80142C0C
 
