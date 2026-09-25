@@ -1322,6 +1322,9 @@ game/fn_8007C0A4.c:
 game/fn_8007C320.c:
 	.text       start:0x8007C320 end:0x8007C38C
 
+game/fn_8007CB70.c:
+	.text       start:0x8007CB70 end:0x8007CBF0
+
 game/GetActorExtraDataFloatField0x2C.c:
 	.text       start:0x8007D2A0 end:0x8007D300
 
