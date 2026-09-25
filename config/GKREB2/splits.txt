@@ -838,6 +838,9 @@ game/CourseSelectStateInit.c:
 game/Nop_80047698.c:
 	.text       start:0x80047698 end:0x8004769C
 
+game/fn_80047A00.c:
+	.text       start:0x80047A00 end:0x80047A30
+
 game/AppendActorExtraDataFields.c:
 	.text       start:0x80049D80 end:0x80049DC0
 
