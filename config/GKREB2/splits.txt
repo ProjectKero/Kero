@@ -1140,7 +1140,7 @@ game/DrawAttractModeThrowMarkerBoard.c:
 	.text       start:0x8006B074 end:0x8006BC50
 
 game/DrawAlphaBlendedOffsetQuad.c:
-	.text       start:0x8006BC50 end:0x8006BD1C
+	.text       start:0x8006BC50 end:0x8006BD98
 
 game/sweep_data/fn_8006CA88.c:
 	.text       start:0x8006CA88 end:0x8006CAF4
