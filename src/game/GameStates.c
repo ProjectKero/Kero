@@ -206,7 +206,7 @@ GameStateEntry g_gameStates[23] = {
 
 
 extern void MaybeCheckObjectTrigger(void);
-extern void fn_80006888(void);
+#include "game/fn_80006888.h" /* real 2-arg signature - only ever address-taken here for dispatch-table storage */
 extern void fn_80006AA4(void);
 extern void UpdateChampionCompletionPhase(void);
 extern void UpdateChampionResultsTransitionPhase(void);

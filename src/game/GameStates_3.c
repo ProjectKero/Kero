@@ -140,7 +140,7 @@ extern void MaybeUpdateHolePreviewState(s32 elapsedFrames);
  * entry function's decompiled body - the only genuine argument is update's
  * r3 elapsed-tick count). */
 extern void MaybeCheckObjectTrigger(void);
-extern void fn_80006888(void);
+#include "game/fn_80006888.h" /* real 2-arg signature - only ever address-taken here for dispatch-table storage */
 extern void fn_80006AA4(void);
 extern void UpdateChampionCompletionPhase(void);
 extern void UpdateChampionResultsTransitionPhase(void);
