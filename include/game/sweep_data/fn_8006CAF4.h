@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8006CAF4(void);
+void fn_8006CAF4(s32 a, f32 *b);
 
 #endif
