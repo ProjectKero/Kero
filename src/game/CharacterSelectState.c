@@ -92,7 +92,7 @@ extern s8 g_frameTimeNeedsReset;
 /**
  * @note Address: 0x80084260
  * @note Size: 0x110
- * @note Match: 88.26% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * lbl_8029BD58 phase-handler table entry 1 - runs once
  * MaybeCharacterSelectPickPhase (entry 0, below) confirms a pick and returns
@@ -112,24 +112,22 @@ extern s8 g_frameTimeNeedsReset;
  * transition site include/game/MaybeUpdateVsSetupWizard.h's own top comment
  * already found via an exhaustive scan and flagged as consistent-with but
  * not-yet-traced-to the 14->19 chain - CONFIRMED now to be this function.
- *
- * NonMatching, not yet byte-diffed against retail.
  */
 s32 MaybeCharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt) {
     if (state->unk2 == 0) {
-        Color4f colorStart;
-        Color4f colorEnd;
+        AlignedColor4f colorStart;
+        AlignedColor4f colorEnd;
 
-        colorStart = lbl_8014A9C0;
-        colorEnd = lbl_8014A9D0;
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &colorStart, &colorEnd, lbl_8029E54C, lbl_8029E558);
+        colorStart.c = lbl_8014A9C0;
+        colorEnd.c = lbl_8014A9D0;
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &colorStart.c, &colorEnd.c, lbl_8029E54C, lbl_8029E558);
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
         state->unk2 = 1;
     }
 
     if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
-        g_nextGameStateIndex = GAME_STATE_LOGO;
         g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+        g_nextGameStateIndex = GAME_STATE_LOGO;
     }
 
     return -1;
@@ -405,7 +403,7 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
 /**
  * @note Address: 0x80084E30
  * @note Size: 0x224
- * @note Match: 65.77% (fuzzy)
+ * @note Match: 69.73% (fuzzy)
  *
  * See game/CharacterSelectState.h for the real Init/Update/Exit writeup
  * and the CharacterSelectState struct's own field-by-field evidence.
@@ -466,11 +464,11 @@ void InitCharacterSelectState(void) {
     g_levelTransitionParams.flags = 1; /* real store is a halfword, matches this field's already-documented "+0x96 flag bit" role */
 
     {
-        Color4f groupB; /* real source: lbl_8014A9A0 */
-        Color4f groupA; /* real source: lbl_8014A9B0 */
-        groupB = lbl_8014A9A0;
-        groupA = lbl_8014A9B0;
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &groupB, &groupA, lbl_8029E54C, lbl_8029E540);
+        AlignedColor4f groupB; /* real source: lbl_8014A9A0 */
+        AlignedColor4f groupA; /* real source: lbl_8014A9B0 */
+        groupB.c = lbl_8014A9A0;
+        groupA.c = lbl_8014A9B0;
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &groupB.c, &groupA.c, lbl_8029E54C, lbl_8029E540);
     }
 
     g_frameTimeNeedsReset = 1;

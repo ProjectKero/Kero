@@ -55,6 +55,7 @@ typedef struct CharacterSelectState {
     TextureCacheEntry texCacheEntry178; /* 0x178: the OTHER of the same pair - ALSO reused as SetupHubTransitionHintWidget's own 3rd (out-buffer) argument in Update, a real per-call-site-confirmed pointer use (not the u32 scalar include/game/SetupHubTransitionHintWidget.h's header type implies at its OTHER call sites). Its own +0x8 `boundIndex` (absolute 0x180) is the 2nd (confirm-panel) BindTextTexture id. */
     u8 pad184[0x1A8 - 0x184]; /* 0x184: unconfirmed */
     void *dvdAssetEntry; /* 0x1A8: LoadDvdAssetEntry's own returned decompressed-asset pointer, cached for later use/teardown */
+    u8 pad1AC[0x230 - 0x1AC]; /* 0x1AC: unconfirmed - real struct is confirmed 0x230 bytes total via InitCharacterSelectState's own GameHeapAlloc(0x230) call */
 } CharacterSelectState;
 
 /* GAME_STATE_CHARACTER_SELECT (14)'s real init/update/exit - see
