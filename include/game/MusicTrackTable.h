@@ -8,7 +8,7 @@
  * RequestMusicStreamStart: bit 0 -> rateFlagLow, bit 1 -> rateSelect. */
 typedef struct MusicTrackEntry {
     s32 flags;
-    u8 *filename;  /* audio stream filename in the sweep_data_80143640.c string pool */
+    char *filename;  /* audio stream filename in the sweep_data_80143640.c string pool */
 } MusicTrackEntry;
 
 extern MusicTrackEntry lbl_80167938[76];

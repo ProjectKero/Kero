@@ -224,4 +224,156 @@ extern char lbl_80143D24[];
 
 extern char lbl_80143D30[];
 
+extern char lbl_80143F84[];
+
+extern char lbl_80143F90[];
+
+extern char lbl_80143F9C[];
+
+extern char lbl_80143FA8[];
+
+extern char lbl_80143FB4[];
+
+extern char lbl_80143FC0[];
+
+extern char lbl_80143FCC[];
+
+extern char lbl_80143FD8[];
+
+extern char lbl_80143FE4[];
+
+extern char lbl_80143FF0[];
+
+extern char lbl_80143FFC[];
+
+extern char lbl_80144008[];
+
+extern char lbl_80144014[];
+
+extern char lbl_80144020[];
+
+extern char lbl_8014402C[];
+
+extern char lbl_80144038[];
+
+extern char lbl_80144044[];
+
+extern char lbl_80144050[];
+
+extern char lbl_8014405C[];
+
+extern char lbl_80144068[];
+
+extern char lbl_80143E50[];
+
+extern char lbl_80143E5C[];
+
+extern char lbl_80143E68[];
+
+extern char lbl_80143E74[];
+
+extern char lbl_80143E80[];
+
+extern char lbl_80143E8C[];
+
+extern char lbl_80143E98[];
+
+extern char lbl_80143EA4[];
+
+extern char lbl_80143EB0[];
+
+extern char lbl_80143EBC[];
+
+extern char lbl_80143EC8[];
+
+extern char lbl_80143ED4[];
+
+extern char lbl_80143EE0[];
+
+extern char lbl_80143EEC[];
+
+extern char lbl_80143EF8[];
+
+extern char lbl_80143F0C[];
+
+extern char lbl_80143F20[];
+
+extern char lbl_80143F34[];
+
+extern char lbl_80143F48[];
+
+extern char lbl_80143F54[];
+
+extern char lbl_80143F60[];
+
+extern char lbl_80143F6C[];
+
+extern char lbl_80143F78[];
+
+extern char lbl_80144074[];
+
+extern char lbl_80144080[];
+
+extern char lbl_80144094[];
+
+extern char lbl_801440A8[];
+
+extern char lbl_801440BC[];
+
+extern char lbl_801440D0[];
+
+extern char lbl_801440E4[];
+
+extern char lbl_801440F4[];
+
+extern char lbl_80144104[];
+
+extern char lbl_80144114[];
+
+extern char lbl_80144124[];
+
+extern char lbl_80144134[];
+
+extern char lbl_80144144[];
+
+extern char lbl_80144150[];
+
+extern char lbl_8014415C[];
+
+extern char lbl_80144168[];
+
+extern char lbl_80144178[];
+
+extern char lbl_80144188[];
+
+extern char lbl_80144198[];
+
+extern char lbl_801441A8[];
+
+extern char lbl_801441B8[];
+
+extern char lbl_801441C8[];
+
+extern char lbl_801441D8[];
+
+extern char lbl_801441E8[];
+
+extern char lbl_801441F8[];
+
+extern char lbl_80144208[];
+
+extern char lbl_80144218[];
+
+extern char lbl_80144228[];
+
+extern char lbl_80144238[];
+
+extern char lbl_8029CF78[];
+
+extern char lbl_8029CF80[];
+
+extern char lbl_8029CF88[];
+
+extern char lbl_8029CF90[];
+
 #endif /* _GAME_SWEEP_DATA_SWEEP_DATA_80143640 */
