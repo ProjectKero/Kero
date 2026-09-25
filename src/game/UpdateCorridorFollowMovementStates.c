@@ -98,7 +98,7 @@ extern f32 lbl_8029CB04;
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 69.0% (fuzzy)
+ * @note Match: 68.76% (fuzzy)
  *
  * One of a cluster of near-identical per-actor "follow a corridor of
  * waypoint nodes" movement-state handlers occupying this whole
@@ -507,7 +507,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
- * @note Match: 62.98% (fuzzy)
+ * @note Match: 63.71% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState (same "follow a corridor of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its

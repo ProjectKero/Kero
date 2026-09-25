@@ -857,7 +857,7 @@ tail:
 /**
  * @note Address: 0x8001A7B8
  * @note Size: 0x758
- * @note Match: 74.02% (fuzzy)
+ * @note Match: 73.15% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState (same "actor movement/collision"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares their
@@ -1258,7 +1258,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x8001AF10
  * @note Size: 0x808
- * @note Match: 70.98% (fuzzy)
+ * @note Match: 70.79% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
@@ -1683,7 +1683,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 71.76% (fuzzy)
+ * @note Match: 71.89% (fuzzy)
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/

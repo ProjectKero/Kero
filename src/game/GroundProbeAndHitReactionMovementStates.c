@@ -176,7 +176,7 @@ extern void *g_currentSaveSlot;
 /**
  * @note Address: 0x8001C7C8
  * @note Size: 0xB80
- * @note Match: 46% (fuzzy)
+ * @note Match: 45.67% (fuzzy)
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as
@@ -844,7 +844,7 @@ block_56b:
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 78.49% (fuzzy)
+ * @note Match: 79.32% (fuzzy)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as game/UpdateGroundLedgeProbeMovementState.c. Unlike that
@@ -2277,7 +2277,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 74.48% (fuzzy)
+ * @note Match: 74.16% (fuzzy)
  *
  * "Hit reaction" state handler for this cluster - unlike its siblings
  * (game/UpdateGroundLedgeProbeMovementState.c/UpdateCorridorGroundNormalMovementState.c/UpdateCorridorFallbackSearchMovementState.c), this one never

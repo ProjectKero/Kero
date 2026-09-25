@@ -247,7 +247,7 @@ void MaybeInitSaveSlotSelectState(void) {
 /**
  * @note Address: 0x8009D3E4
  * @note Size: 0x368
- * @note Match: 94.75% (fuzzy)
+ * @note Match: 94.22% (fuzzy)
  *
  * `g_gameStates[GAME_STATE_SAVE_SLOT_SELECT/GAME_STATE_SAVE_SLOT_DELETE].update`
  * - the save-slot-select screen's real per-frame update. Real 1-arg

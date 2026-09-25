@@ -68,7 +68,7 @@ static inline f32 RefineSqrt3(f32 xArg) {
 /**
  * @note Address: 0x80035650
  * @note Size: 0xD58
- * @note Match: 83.58% (fuzzy)
+ * @note Match: 84.35% (fuzzy)
  *
  * Per-frame update for one of `actor`'s own sub-states (a byte at
  * actor+0x74+0x1C, gated by a "paused" flag at actor+0x74+0x1D): a

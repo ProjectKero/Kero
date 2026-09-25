@@ -38,7 +38,7 @@ void fn_8008CA48(s32 a, s32 b, s32 c, s32 d) {
 /**
  * @note Address: 0x8008CAB0
  * @note Size: 0x6C
- * @note Match: 55.6% (fuzzy) - NOT chased further. Real logic 100% confirmed.
+ * @note Match: 60.52% (fuzzy) - NOT chased further. Real logic 100% confirmed.
  *       Retail uses 'li r4, 0x40' before stack frame, 'rlwimi' for byte merge,
  *       complex register sequence (r0=r30+0x10 flags, r4=2, r31=base+0x74).
  *       MWCC register allocation produces different instruction sequence.
