@@ -12,6 +12,7 @@
 #include "game/fn_800811C8.h"
 #include "game/fn_80081290.h"
 #include "game/fn_80081D48.h"
+#include "game/SharedConstants.h"
 
 extern PadSlot *g_padStatus;
 
@@ -30,7 +31,6 @@ extern f32 lbl_8029E3F4;
 extern f32 lbl_8029E494;
 extern f32 lbl_8029E498;
 extern f32 lbl_8029E49C;
-extern f32 lbl_8029E4A0;
 extern f32 lbl_8029E4A4;
 extern f32 lbl_8029E4A8;
 extern f32 lbl_8029E4AC;
@@ -62,7 +62,7 @@ extern u8 lbl_8016CF90[0x5C];
 /**
  * @note Address: 0x8007F544
  * @note Size: 0x1BAC
- * @note Match: 76.1% (fuzzy)
+ * @note Match: 78.26% (fuzzy)
  *
  * Real per-frame update for the entire VS-mode setup flow reached from
  * GAME_STATE_VS_SETUP (state 13) - see include/game/MaybeUpdateVsSetupWizard.h

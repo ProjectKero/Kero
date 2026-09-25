@@ -10,6 +10,7 @@
  * distinct-typedef tie-break (see kero_mwcc_typedef_register_alloc
  * memory). */
 #include "game/GameHeap.h"
+#include "game/SharedConstants.h"
 
 /* The shared resource-load-record manager - see
  * game/ResetResourceRecordManager.c's own extern comment for the full
@@ -19,8 +20,6 @@
 extern u8 *lbl_8029C188;
 
 extern const f32 lbl_8029EDA0; /* 1.0f - real value confirmed via direct DOL float read */
-extern const f32 lbl_8029EDBC; /* 0.0f - real value confirmed via direct DOL float read */
-extern const f32 lbl_8029EDC8; /* 2.0f - real value confirmed via direct DOL float read; same pooled literal as game/fn_800BB594.c's own +0x74 "rate" default */
 
 /**
  * @note Address: 0x800BB0F4

@@ -22,6 +22,7 @@
 #include "game/GetNextPadSlot.h"
 #include "game/GetPrevPadSlot.h"
 #include "game/GetConnectedPadSlot.h"
+#include "game/SharedConstants.h"
 
 
 extern VsArenaSetupState *lbl_8029C198; /* see game/MaybeInitVsArenaState.c's own extern comment */
@@ -58,7 +59,6 @@ extern u8 lbl_802502B0[0x50];
 
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/
  * auto_09_8029C8A0_sdata2.s */
-extern f32 lbl_8029EEB0; /* 1.0 */
 extern f32 lbl_8029EEB4; /* 0.2 */
 extern f32 lbl_8029EEB8; /* 1.2 */
 extern f32 lbl_8029EEBC; /* 0.3 */
@@ -66,13 +66,11 @@ extern f32 lbl_8029EEC0; /* 1.1 */
 extern f32 lbl_8029EEC4; /* 0.016666668, ~1/60: fixed per-catch-up-frame delta */
 extern f32 lbl_8029EEC8; /* 0.0 */
 extern f32 lbl_8029EECC; /* 12.0 */
-extern f32 lbl_8029EED0; /* 20.0 */
 extern f32 lbl_8029EED4; /* 4.0 */
 extern f32 lbl_8029EED8; /* 3.0 */
 extern f32 lbl_8029EEDC; /* -1.0 */
 extern f32 lbl_8029EEE0; /* 0.5 */
 extern f32 lbl_8029EEE4; /* 2.0 */
-extern f32 lbl_8029EEE8; /* 30.0 */
 extern f32 lbl_8029EEEC; /* 0.01 */
 extern f32 lbl_8029EEF0; /* 210.0 */
 extern f32 lbl_8029EEF4; /* 0.4 */
@@ -222,7 +220,7 @@ void MaybeUpdateVsArenaState(s32 catchUpFrames) {
 /**
  * @note Address: 0x800C09CC
  * @note Size: 0x24B4
- * @note Match: 76.64% (fuzzy)
+ * @note Match: 77.64% (fuzzy)
  *
  * Real body behind GAME_STATE_VS_ARENA's MaybeUpdateVsArenaState (game/
  * GameStates.c, still undecompiled - presumably just forwards here with a

@@ -12,8 +12,8 @@
 #include "game/ActorManager.h"
 #include "game/SweepQueryContext.h"
 #include "game/AlignedMtx44.h"
+#include "game/SharedConstants.h"
 
-extern f32 lbl_8029ED5C; /* large "no hit yet" sentinel - see game/FindNearestSteppableNodeY.c */
 extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold - see game/ResolveSweepVsCapsuleNode.c */
 extern f32 lbl_8029ED88; /* octree AABB-query padding, unconfirmed real value */
 

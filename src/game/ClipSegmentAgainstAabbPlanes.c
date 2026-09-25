@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -19,15 +20,13 @@ typedef struct {
 } CullPlane;
 
 extern CullPlane lbl_8024FE70[6];
-extern f32 lbl_8029ED58;
-extern f32 lbl_8029ED5C;
 extern const f32 kSegmentIntersectEpsilon;
 extern const f32 kSegmentIntersectZero;
 
 /**
  * @note Address: 0x800B27CC
  * @note Size: 0x158
- * @note Match: 93.28% (fuzzy)
+ * @note Match: 94.36% (fuzzy)
  *
  * `a`'s own AABB (max/min at the same +0x20../+0x34 layout as
  * MaybeTestAabbAgainstFrustum.c/TestPointInsideConvexFaceRegion.c/MergeAabbTreeRecursive.c) patches lbl_8024FE70's 6
@@ -105,7 +104,7 @@ s32 ClipSegmentAgainstAabbPlanes(register void *a, register void *b, register vo
         }
 #endif // clang-format on
         {
-            register f32 *pED58 = &lbl_8029ED58;
+            register const f32 *pED58 = &lbl_8029ED58;
 #ifdef __MWERKS__ // clang-format off
             ASM {
                 lfs      f6, 0(pED58)
@@ -114,7 +113,7 @@ s32 ClipSegmentAgainstAabbPlanes(register void *a, register void *b, register vo
 #endif // clang-format on
         }
         {
-            register f32 *pED5C = &lbl_8029ED5C;
+            register const f32 *pED5C = &lbl_8029ED5C;
 #ifdef __MWERKS__ // clang-format off
             ASM {
                 lfs      f7, 0(pED5C)
@@ -235,7 +234,7 @@ s32 ClipSegmentAgainstAabbPlanes(register void *a, register void *b, register vo
 #endif // clang-format on
         }
         {
-            register f32 *pED5Cb = &lbl_8029ED5C;
+            register const f32 *pED5Cb = &lbl_8029ED5C;
 #ifdef __MWERKS__ // clang-format off
             ASM {
             check_far_final:

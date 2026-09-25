@@ -3,10 +3,9 @@
 #include "game/CollisionNode.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/AlignedMtx44.h"
+#include "game/SharedConstants.h"
 
 extern const f32 kSegmentIntersectZero; /* 0.0f */
-extern const f32 lbl_8029ED58; /* large negative sentinel, paired with lbl_8029ED5C - unconfirmed real value */
-extern const f32 lbl_8029ED5C; /* large positive "no hit yet" sentinel - see game/FindNearestSteppableNodeY.c */
 
 /* module-level scratch (0x40 bytes = 4 rows of 0x10), NOT stack-local -
  * shared/persistent across calls. This function only ever writes each

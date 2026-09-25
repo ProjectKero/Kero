@@ -5,8 +5,8 @@
 #include "game/GetTextureCacheSlot.h"
 #include "game/RenderPipelineState.h"
 #include "game/TrackedObj.h"
+#include "game/SharedConstants.h"
 
-extern const f32 lbl_8029FED4;
 
 /**
  * @note Address: 0x8013AFD4

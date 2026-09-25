@@ -30,10 +30,10 @@
 #include "game/VsSetupStateRodata.h"
 #include "game/AlignedMtx44.h"
 #include "game/Color4f.h"
+#include "game/SharedConstants.h"
 
 
 extern const f32 lbl_8029E490;
-extern const f32 lbl_8029E4A0;
 extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
 extern s8 g_frameTimeNeedsReset;
 /* lbl_8029C100 is a real 8-byte blob (u8[0x8], see

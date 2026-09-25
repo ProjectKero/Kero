@@ -18,6 +18,7 @@
 #include "game/FadeState.h"
 #include "game/FadeColors.h"
 #include "game/Color4f.h"
+#include "game/SharedConstants.h"
 
 extern void *g_currentSaveSlot;
 extern VsArenaSetupState *lbl_8029C198; /* VsArenaSetupState's own real backing storage global - this function's only write site */
@@ -36,9 +37,7 @@ extern struct {
 } lbl_80250300[22];
 
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/auto_09_8029C8A0_sdata2.s */
-extern const f32 lbl_8029EED0; /* 20.0 */
 extern const f32 lbl_8029EF58; /* 15.0 */
-extern const f32 lbl_8029EEE8; /* 30.0 */
 extern const f32 lbl_8029EF20; /* 10.0 */
 
 /**

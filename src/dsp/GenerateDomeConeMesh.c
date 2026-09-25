@@ -3,19 +3,19 @@
 #include "game/SinCosPoly.h"
 #include <dolphin/os.h>
 #include "game/GameHeap.h"
+#include "game/SharedConstants.h"
 
 extern f32 lbl_8029FEBC;
 extern f32 lbl_8029FEC8;
 extern f32 lbl_8029FECC;
 extern f32 lbl_8029FED0;
-extern f32 lbl_8029FED4;
 extern f32 lbl_8029FED8;
 extern f32 lbl_8029FEDC;
 
 /**
  * @note Address: 0x8013A8BC
  * @note Size: 0x710
- * @note Match: 57.77% (fuzzy)
+ * @note Match: 58.52% (fuzzy)
  *
  * First-time decompile via m2c + ground-truth disasm cross-check. A
  * procedural dome/cone mesh generator: arg0 is a mesh-descriptor record

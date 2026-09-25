@@ -2,6 +2,7 @@
 #include <dolphin/gx.h>
 #include "game/DrawEngineFlush.h"
 #include "game/DrawWidgetBoxMesh.h"
+#include "game/SharedConstants.h"
 
 /* A row of 3 (u,v) atlas cell-origins - real byte layout confirmed via
  * direct DOL read at .data:0x80250000 (already declared `u8[0x24]`
@@ -17,7 +18,6 @@ typedef struct BoxMeshTileUV {
 
 extern u8 lbl_80250000[0x24];
 
-extern const f32 lbl_8029EDBC; /* 0.0f - real value confirmed via direct DOL float read; same pooled literal as game/AllocWidgetRecord.c/game/fn_800BB594.c's own use */
 extern const f32 lbl_8029EDB8; /* 0.1f - real value confirmed via direct DOL float read; added to the record's own +0x68 field (this function's `self`-relative framing - see below) to form every emitted vertex's Z coordinate */
 extern const f32 lbl_8029EDC0; /* 16.0f - real value confirmed via direct DOL float read; one 16-unit mesh-grid cell's world-space width/height (a "half" super-cell step, used for the odd-leftover edge column/row) */
 extern const f32 lbl_8029EDC4; /* 32.0f - real value confirmed via direct DOL float read; one full 32-unit ("2x2 cell") super-cell step, the normal column/row width/height */

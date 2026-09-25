@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/fn_8012C5C4.h"
+#include "game/SharedConstants.h"
 
 /* real signature/purpose unconfirmed - not independently landed. Computes
  * a node's world-space AABB (offset outward by `radius`) into
@@ -10,13 +11,11 @@
  * +FLT_MAX/-FLT_MAX sentinels, but both are always overwritten by
  * fn_8012C5C4 before use here, so the real values don't affect behavior.
  * Same pair used the same way by game/QueryCollisionTreeRange.c. */
-extern f32 lbl_8029ED58;
-extern f32 lbl_8029ED5C;
 
 /**
  * @note Address: 0x800B7B4C
  * @note Size: 0xC8
- * @note Match: 91.40% (fuzzy)
+ * @note Match: 99.20% (fuzzy)
  *
  * Adjacent to the previously-unclaimed 33-function cluster (just past its
  * originally-scoped end at 0x800B7B3C) - direct dependency of

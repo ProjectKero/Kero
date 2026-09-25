@@ -2,12 +2,11 @@
 #include "game/TestCollisionNodeAabbOverlap.h"
 #include "game/sweep_800B7B3C.h"
 #include "game/fn_8012C5C4.h"
+#include "game/SharedConstants.h"
 
  /* game/sweep/sweep_800B7B3C.c */
 /* see game/TestCollisionNodeAabbOverlap.c's own comment - same unclear-signature extern. */
 
-extern f32 lbl_8029ED58;
-extern f32 lbl_8029ED5C;
 
 /**
  * @note Address: 0x800B7810

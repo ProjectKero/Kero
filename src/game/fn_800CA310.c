@@ -4,6 +4,7 @@
 #include "game/fn_800C99F0.h"
 #include "game/GroundProbeAsm.h"
 #include "game/ComputeTriangleNormal.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -11,7 +12,6 @@
 #define ASM
 #endif
 
-extern const f32 lbl_8029F120; /* 0.0f - see game/fn_800C99F0.c's own extern comment */
 extern const f32 lbl_8029F130; /* 1e-7f - near-parallel/edge-cross-product epsilon, see game/fn_800C99F0.c's own extern comment */
 extern const f32 lbl_8029F134; /* -1e-7f - segment parameter `t`'s own lower bound (~0.0f with slack) */
 extern const f32 lbl_8029F138; /* ~1.0000001f - segment parameter `t`'s own upper bound (~1.0f with slack) */

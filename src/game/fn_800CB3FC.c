@@ -4,6 +4,7 @@
 #include "game/OctreeNode.h"
 #include "game/fn_800C99F0.h"
 #include "game/ComputeTriangleNormal.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -11,7 +12,6 @@
 #define ASM
 #endif
 
-extern const f32 lbl_8029F120; /* 0.0f - see game/fn_800C99F0.c's own extern comment */
 extern const f32 lbl_8029F130; /* 1e-7f epsilon - see game/fn_800C99F0.c's own extern comment */
 
 /* Real vertex-position lookup - identical idiom to game/fn_800C99F0.c's

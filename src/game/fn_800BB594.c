@@ -3,6 +3,7 @@
 #include "game/GameHeap.h"
 #include "game/GameState.h"
 #include "game/AdvanceMessageTypewriter.h"
+#include "game/SharedConstants.h"
 
 /* The shared resource-load-record manager blob - see
  * game/ResetResourceRecordManager.c's own extern comment for the
@@ -19,7 +20,6 @@
 extern u8 *lbl_8029C188;
 
 extern const f32 lbl_8029EDA0; /* 1.0f - real value confirmed via direct DOL float read; the "phase reached the end" threshold, also used to snap the phase back to a fixed reset value */
-extern const f32 lbl_8029EDC8; /* 2.0f - real value confirmed via direct DOL float read; per-frame phase-accumulation rate multiplier - a different, unrelated pooled use of this same literal than game/ToggleRecordFlagAndTeardown.c's own "tone" field */
 
 /* Per-record "apply flags/dt" step, called on the record's own +0x10
  * sub-struct - see game/AdvanceMessageTypewriter.c's own doc comment for

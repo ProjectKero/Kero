@@ -2,9 +2,9 @@
 #include "game/CollisionNode.h"
 #include "game/QueryCollisionTreeRange.h"
 #include "game/ActorManager.h"
+#include "game/SharedConstants.h"
 
 
-extern f32 lbl_8029ED5C;
 extern f32 lbl_8029ED84; /* extra Y-axis query padding (step-height-ish) */
 
 /* Real disasm uses `ps_abs` (not a ternary/`__fabsf`-as-scalar-`fabs`) for

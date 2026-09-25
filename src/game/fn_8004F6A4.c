@@ -44,7 +44,6 @@ void fn_8004F678(void) {
  * sub-object is absent. Real struct/field names and function name
  * unconfirmed.
  */
-extern f32 lbl_8029D85C;
 
 /* Permuter-found register-allocation perturbations, needed to keep the
  * function above byte-exact - not confirmed to reflect retail's real

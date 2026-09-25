@@ -1,10 +1,9 @@
 #include <dolphin/types.h>
 #include <game/GameHeap.h>
 #include "game/WidgetRecord.h"
+#include "game/SharedConstants.h"
 
 extern u8 *lbl_8029C188;
-extern f32 lbl_8029EDBC;
-extern f32 lbl_8029EDC8;
 /* MaybePlayUISound (0x800CC5E0) is a param-discarding thunk - it always
  * calls ForwardToSndFXStartEx(0x7f, 0x40) regardless of its own incoming arguments,
  * so different call sites pass whatever they independently computed
@@ -17,7 +16,7 @@ extern void MaybePlayUISound(s32 soundId, f32 volume);
 /**
  * @note Address: 0x800BAFC4
  * @note Size: 0xB0
- * @note Match: 93.98% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Toggles a record's 0x20 flags-bit-0x20 state. If already set: clears a
  * bit in the shared lbl_8029C188 bitfield (index from the record's own

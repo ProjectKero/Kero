@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 
 extern const f32 lbl_8029FD80;
-extern const f32 lbl_8029FD90;
 
 /**
  * @note Address: 0x8012D284

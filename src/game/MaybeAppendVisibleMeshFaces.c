@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include "game/ClipGeometry.h"
 #include "game/ResizeIndexedElementArray.h"
+#include "game/SharedConstants.h"
 
-extern f32 lbl_8029F120; /* 0.0f, confirmed via direct DOL byte read @ 0x8029F120 */
 extern f32 lbl_8029F128; /* backface-cull dot-product threshold, real value unconfirmed */
 
 

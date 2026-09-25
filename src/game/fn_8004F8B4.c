@@ -4,7 +4,6 @@
 #include "game/SharedConstants.h"
 
 extern void *g_levelData;
-extern const f32 lbl_8029D85C;
 extern const f32 lbl_8029D860;
 extern const f32 lbl_8029D864;
 extern const f32 lbl_8029D88C;

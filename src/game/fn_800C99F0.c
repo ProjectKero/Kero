@@ -2,6 +2,7 @@
 #include <dolphin/mtx.h>
 #include "game/fn_800C99F0.h"
 #include "game/GroundProbeAsm.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -9,7 +10,6 @@
 #define ASM
 #endif
 
-extern const f32 lbl_8029F120; /* 0.0f - dominant-normal-component sign threshold, see game/ClipPolygonAgainstPlane.c's own use of the same constant */
 extern const f32 lbl_8029F130; /* small epsilon - edge cross-product sign threshold below */
 extern const u8 lbl_8029BDE0[8]; /* per-dominant-axis "other 2 axes" index pairs (2 bytes/axis, indexed by axis*2) */
 

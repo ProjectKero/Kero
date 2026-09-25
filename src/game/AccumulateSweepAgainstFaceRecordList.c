@@ -2,6 +2,7 @@
 #include "game/CollisionNode.h"
 #include "game/TestSweepVsFacePlaneAndPolygon.h"
 #include "game/ActorManager.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -10,7 +11,6 @@
 #endif
 
  /* game/TestSweepVsFacePlaneAndPolygon.c, now decompiled */
-extern f32 lbl_8029ED5C;
 
 /* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a given
  * index actually lands on the NEXT slot's own first field - same
@@ -50,7 +50,7 @@ static void MaybeAccumulateRecordOutput(register void *out, register void *recor
 /**
  * @note Address: 0x800B2F74
  * @note Size: 0x12C
- * @note Match: 70.01% (fuzzy)
+ * @note Match: 86.51% (fuzzy)
  *
  * `a`'s own `+0x14` u16 indexes g_actorManager's `+0x4c` table (see
  * TestPointWithinScaledRadiusOfAabb.c for the same table/indexing trick) to find an entry

@@ -5,8 +5,8 @@
 #include "game/GameHeap.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/RenderPipelineState.h"
+#include "game/SharedConstants.h"
 
-extern const f32 lbl_8029FED4;
 extern const f32 lbl_8029FEE8;
 extern const f32 lbl_8029FEEC;
 

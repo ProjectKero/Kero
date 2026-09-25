@@ -9,6 +9,7 @@
 #include "game/DrawWidgetBoxMesh.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/AlignedMtx44.h"
+#include "game/SharedConstants.h"
 
 /* The shared resource-load-record manager - see game/AllocWidgetRecord.c's
  * own extern comment for the full allocation-time layout (a `u8 count`
@@ -23,7 +24,6 @@
 extern u8 *lbl_8029C188;
 
 extern const f32 lbl_8029EDA0; /* 1.0f - real value confirmed via direct DOL float read; same pooled literal as game/AllocWidgetRecord.c/game/fn_800BB594.c's own use */
-extern const f32 lbl_8029EDBC; /* 0.0f - real value confirmed via direct DOL float read; same pooled literal as game/AllocWidgetRecord.c/game/fn_800BB594.c's own use */
 
 /* Called instead of drawing whenever the current game state is 0x11 - real
  * behavior/signature unconfirmed elsewhere (genuinely unreferenced project-

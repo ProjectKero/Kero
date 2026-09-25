@@ -11,10 +11,10 @@
 #include "game/DrawVsArenaItemShop.h"
 #include "game/ActorManager.h"
 #include "game/DolphinRuntimeState.h"
+#include "game/SharedConstants.h"
 
 
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/auto_09_8029C8A0_sdata2.s */
-extern const f32 lbl_8029EEB0; /* 1.0 */
 extern const f32 lbl_8029EF18; /* 255.0 */
 
 /* Real generic per-player-slot {x,y} on-screen position grid (17 STOCKED

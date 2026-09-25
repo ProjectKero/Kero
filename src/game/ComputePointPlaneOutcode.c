@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/PlaneOutcode.h"
 #include "game/PSMathAsm.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -8,7 +9,6 @@
 #define ASM
 #endif
 
-extern f32 lbl_8029FD90; /* 0.0f, confirmed via direct DOL byte read @ 0x8029FD90 */
 
 /**
  * @note Address: 0x8012CE6C
