@@ -1353,6 +1353,9 @@ game/fn_80085054.c:
 game/CompareLevelTransitionParamRecords.c:
 	.text       start:0x800850D0 end:0x800850E0
 
+game/fn_800851B8.c:
+	.text       start:0x800851B8 end:0x800851E0
+
 game/CreateActorRingShapeRecord.c:
 	.text       start:0x800854B0 end:0x80085980
 
