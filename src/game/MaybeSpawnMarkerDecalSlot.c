@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MaybeSpawnMarkerDecalSlot.h"
 #include "game/fn_8012F588.h"
 #include "game/FreeIndexedElementArray.h"
 #include "game/fn_800C98C0.h"
@@ -73,7 +74,7 @@ extern f32 lbl_802510C0[20]; /* 5 corner groups x 4 floats {x,y,z/pad,delta} - s
  * literal copy of the real instructions. NonMatching - control
  * flow/fields/callees confirmed correct via disasm.
  */
-s32 MaybeSpawnMarkerDecalSlot(void *arg0, void *arg1, f32 farg0) {
+s32 MaybeSpawnMarkerDecalSlot(void *arg0, void *arg1, void *unused, f32 farg0) {
     u8 *a0 = (u8 *) arg0;
     u8 *a1 = (u8 *) arg1;
     s32 count = *(s32 *) (a0 + 0x39c);

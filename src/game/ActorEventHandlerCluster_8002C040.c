@@ -125,7 +125,7 @@ extern f32 lbl_8029CFE0;
  * raw_bytes_match-identical; not reconciled onto one shared header
  * since doing so would change register setup at one site or the
  * other. */
-extern void MaybeSpawnMarkerDecalSlot(s32 a, s32 b, f32 c);
+#include "game/MaybeSpawnMarkerDecalSlot.h"
 extern f32 lbl_8029CFE4;
 extern f32 lbl_8029CFE8;
 extern f32 lbl_8029CFEC;
@@ -610,7 +610,7 @@ void OpForwardPoolFieldValueAndThreeFloats1(ActorEventRecord *record, void *stac
  */
 void OpForwardPtrIntFloat1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MaybeSpawnMarkerDecalSlot((s32) g_actorManager->field0x1C, stack[-2], *(f32 *) &stack[-1]);
+    MaybeSpawnMarkerDecalSlot((void *) g_actorManager->field0x1C, (void *) stack[-2], NULL, *(f32 *) &stack[-1]);
 }
 
 /**
