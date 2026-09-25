@@ -426,7 +426,7 @@ game/ActorEventHandlerCluster_8002A358.c:
 	.data       start:0x80167D18 end:0x80167D48
 
 game/sweep_data/sweep_data_80167448_2.c:
-	.data       start:0x80167D48 end:0x801680D8
+	.data       start:0x80167D48 end:0x80167EC0
 
 game/RequestBottleCapTransition.c:
 	.text       start:0x8002A718 end:0x8002A730
@@ -691,6 +691,7 @@ game/fn_8003E3D4.c:
 
 game/fn_8003E43C.c:
 	.text       start:0x8003E43C end:0x8003E518
+	.data       start:0x80167EC0 end:0x801680D8
 
 game/InitCtxSubtypeAndAllocExtraData.c:
 	.text       start:0x8003E6B8 end:0x8003E8FC
