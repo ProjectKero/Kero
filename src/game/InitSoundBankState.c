@@ -23,10 +23,12 @@ extern const f32 lbl_8029F168;
 extern void sndAuxCallbackChorus(u8 op, void *chunks, SoundResampleEngine *engine);
 
 
-/* sndInit/sndAuxCallbackPrepareReverbSTD/sndSetAuxProcessingCallbacks/sndAuxCallbackReverbSTD are still fully
- * unclaimed - real signatures inferred from this call site's own
- * register setup only. */
-extern void sndInit(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+/* sndAuxCallbackPrepareReverbSTD/sndSetAuxProcessingCallbacks are still
+ * fully unclaimed - real signatures inferred from this call site's own
+ * register setup only. sndInit's real canonical signature is
+ * musyx/musyx.h's (not included directly here - it also redeclares
+ * sndSetHooks incompatibly with this file's own local extern). */
+extern s32 sndInit(u8 voices, u8 music, u8 sfx, u8 studios, u32 flags, u32 aramSize);
 extern void sndAuxCallbackReverbSTD(void);
 extern void sndSetAuxProcessingCallbacks(s32 a, void *fn1, void *ctx1, s32 b, s32 c, void *fn2, void *ctx2, s32 d, s32 e);
 
