@@ -22,4 +22,10 @@ void ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0x83(s32 a, u8 b);
 void ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0xA(s32 a, u8 b);
 void ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0x7(s32 a, u8 b);
 
+/* Nop_800CBA50: real canonical signature is 2-arg (void*, f32) - the
+ * function is a total no-op regardless, but its widest real caller
+ * (game/ActorEventHandlerCluster_8002AE94.c) sets up both args as
+ * real, deliberately-loaded values. */
+void Nop_800CBA50(void *a, f32 b);
+
 #endif

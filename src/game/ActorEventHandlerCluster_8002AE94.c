@@ -108,7 +108,7 @@ void OpSetActorManagerPositionFromRotatedOffset(ActorEventRecord *record, void *
 /**
  * @note Address: 0x8002AF60
  * @note Size: 0x68
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Forwards 8 argSlots values (2 int, 4 float, 2 int, in that order) to
  * fn_800CBDD4 (target not independently landed - signature a working guess
@@ -117,8 +117,6 @@ void OpSetActorManagerPositionFromRotatedOffset(ActorEventRecord *record, void *
  * pointer into record->result.
  */
 void OpSpawnActorExtended1(ActorEventRecord *record, void *stack) {
-    extern void Nop_800CBA50(void *a, f32 b);
-
     s32 *argStack = (s32 *) stack;
     void *obj = fn_800CBDD4(argStack[-9], argStack[-8], *(f32 *) &argStack[-7], *(f32 *) &argStack[-6], *(f32 *) &argStack[-5],
                              *(f32 *) &argStack[-4], argStack[-3], argStack[-2]);
@@ -130,7 +128,7 @@ void OpSpawnActorExtended1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002AFC8
  * @note Size: 0x60
- * @note Match: 100% (fuzzy)
+ * @note Match: 95.83% (fuzzy)
  *
  * Event-forwarder: unpacks 6 argSlots values (2 ints, 4 floats) into
  * fn_800CC04C, then forwards a 7th float argSlot into the no-op-
@@ -141,17 +139,16 @@ void OpSpawnActorExtended1(ActorEventRecord *record, void *stack) {
 void OpForwardSoundParams4(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     extern s32 fn_800CC04C(s32 a, s32 b, f32 c, f32 d, f32 e, f32 f);
-    extern void Nop_800CBA50(f32 a);
 
     s32 result = fn_800CC04C(stack[-7], stack[-6], *(f32 *) &stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2]);
-    Nop_800CBA50(*(f32 *) &stack[-1]);
+    Nop_800CBA50(dest, *(f32 *) &stack[-1]);
     dest->result = result;
 }
 
 /**
  * @note Address: 0x8002B028
  * @note Size: 0x5C
- * @note Match: 100% (fuzzy)
+ * @note Match: 95.65% (fuzzy)
  *
  * `dest`/`stack` are the real record/argSlots pair, not independent
  * pointers. Spawns via fn_800CBF34 (2 int, 1 float, 2 int args; target
@@ -163,18 +160,17 @@ void OpForwardSoundParams4(ActorEventRecord *dest, void *stackRaw) {
 void OpSpawnActorWithColor1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     extern s32 fn_800CBF34(s32 a, s32 b, f32 c, s32 d, s32 e);
-    extern void Nop_800CBA50(f32 a);
 
     s32 result = fn_800CBF34(stack[-6], stack[-5], *(f32 *) &stack[-4], stack[-3], stack[-2]);
 
-    Nop_800CBA50(*(f32 *) &stack[-1]);
+    Nop_800CBA50(dest, *(f32 *) &stack[-1]);
     dest->result = result;
 }
 
 /**
  * @note Address: 0x8002B084
  * @note Size: 0x54
- * @note Match: 100% (fuzzy)
+ * @note Match: 95.24% (fuzzy)
  *
  * Event-forwarder: unpacks 3 argSlots values into SpawnActorMarker, then
  * forwards a 4th float argSlot into the no-op-bodied Nop_800CBA50,
@@ -185,10 +181,9 @@ void OpSpawnActorWithColor1(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardSoundParams3(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    extern void Nop_800CBA50(f32 a);
 
     s32 result = (s32) SpawnActorMarker(stack[-4], (void *) stack[-3], *(f32 *) &stack[-2]);
-    Nop_800CBA50(*(f32 *) &stack[-1]);
+    Nop_800CBA50(dest, *(f32 *) &stack[-1]);
     dest->result = result;
 }
 

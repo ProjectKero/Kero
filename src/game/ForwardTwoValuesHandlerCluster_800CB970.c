@@ -96,7 +96,7 @@ void ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0x7(s32 a, u8 b) {
 /**
  * @note Address: 0x800CBA50
  * @note Size: 0x20
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Real no-op stub - immediately follows the 7 ignore-args-tail-call
  * thunks above (retail-contiguous), no independent callers found here.
@@ -106,5 +106,5 @@ void ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0x7(s32 a, u8 b) {
  * intentional no-op tail (see those files' own doc comments). True
  * 100%. Graduated out of the sweep pile.
  */
-void Nop_800CBA50(void) {
+void Nop_800CBA50(void *a, f32 b) {
 }
