@@ -1097,6 +1097,9 @@ game/CompareAndTriggerHeight.c:
 game/SetFiveFloatGlobalFields.c:
 	.text       start:0x80068DA4 end:0x80068DC0
 
+game/fn_80069084.c:
+	.text       start:0x80069084 end:0x800690C0
+
 game/MaybeTickFadeOutCountdown.c:
 	.text       start:0x800690C0 end:0x800690F0
 

@@ -935,6 +935,7 @@ config.libs = [
             Object(Matching, "game/fn_80066EA8.c"),
             Object(Matching, "game/fn_80066F10.c"),
             Object(Matching, "game/CompareAndTriggerHeight.c"),
+            Object(NonMatching, "game/fn_80069084.c"),  # fn_80069084 (0x80069084, size 0x3C): if g_levelData->0x2A4 is NULL, returns 0. Otherwise copies a's own +0/+4/+8 into its own +0x68 sub-object's +0x88/+0x8c/+0x90, stores a pooled float constant, returns 0. Was previously unclaimed, sole real caller (0x80010948) itself still fully unclaimed.
             Object(Matching, "game/SetFiveFloatGlobalFields.c"),
             Object(Matching, "game/SetCurrentActorContext.c"),
             Object(Matching, "game/ResetSpawnParamRecordCluster.c"),
