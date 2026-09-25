@@ -12,12 +12,21 @@
 #include "game/Message.h"
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/AlignedMtx44.h"
+#include "game/fn_80088300.h"
+#include "game/AllocTask.h"
 
 extern struct {
     f32 a, b, c, d;
     u8 rest[8];
 } lbl_8016D930[5];
 extern f32 lbl_8029E628;
+
+struct fn_80088300_TableEntry {
+    void (*callback)(void);  /* called with no explicit args via ctr */
+    s32 (*tick)(void *, f32);
+    s32 userData;
+};
+extern struct fn_80088300_TableEntry lbl_8016D9A8[];
 
 /**
  * @note Address: 0x80088198
@@ -73,4 +82,34 @@ void fn_80088198(void *ctx, void *actorObj, s32 playerIndex) {
 
     DrawFloatUvRectQuad(&lbl_8016D930[0], lbl_8029E628);
     DrawFloatUvRectQuad(&lbl_8016D930[playerIndex + 1], lbl_8029E628);
+}
+
+/**
+ * @note Address: 0x80088300
+ * @note Size: 0x88
+ * @note Match: 93.82% (fuzzy)
+ *
+ * NonMatching: pure register-allocation tiebreak on the fnptr fetch's
+ * result register (3/35-instruction residual), accepted as honest.
+ *
+ * `a` is dead (retail's own body overwrites r3 before ever reading
+ * it). Looks up `lbl_8016D9A8[b]`, calls `AllocTask(c, d,
+ * entry->tick, entry->userData, 0x70)`, stores `e` into the returned
+ * task's own +0x0 field, then invokes `entry->callback()` (a plain
+ * 0-arg function pointer, only if non-NULL) before returning the
+ * AllocTask result. Was previously unclaimed; no real caller (direct
+ * `bl` or function-pointer table, nor a literal address reference)
+ * found via static analysis - may be reached via a still-unidentified
+ * indirect call, or genuinely dead code kept in the retail binary.
+ */
+void *fn_80088300(s32 a, s32 b, s32 c, s32 d, s32 e) {
+    void *task = AllocTask(c, (void *) d, lbl_8016D9A8[b].tick, lbl_8016D9A8[b].userData, 0x70);
+
+    *(s32 *) task = e;
+
+    if (lbl_8016D9A8[b].callback != NULL) {
+        lbl_8016D9A8[b].callback();
+    }
+
+    return task;
 }
