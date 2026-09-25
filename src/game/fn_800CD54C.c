@@ -1,15 +1,10 @@
 #include <dolphin/types.h>
-
-/* sndUpdateEmitter (0x801195C8, size 0x130) is still fully unclaimed - real
- * signature unconfirmed beyond what this call site's own disasm shows
- * (arg0 forwarded unchanged, 2 local Vec3 pointers, a masked byte, and
- * a trailing literal 0). */
-extern s32 sndUpdateEmitter(void *arg0, f32 *vecA, f32 *vecB, u8 arg3, s32 arg4);
+#include "musyx/musyx.h"
 
 /**
  * @note Address: 0x800CD54C
  * @note Size: 0x68
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Copies 2 Vec3s into local stack buffers with their own Y component negated,
  * then forwards `arg0` unchanged (never touched anywhere in this function's
@@ -31,5 +26,5 @@ void fn_800CD54C(void *arg0, f32 *vecA, f32 *vecB, u32 arg3) {
     localB[1] = -vecB[1];
     localB[2] = vecB[2];
 
-    sndUpdateEmitter(arg0, localA, localB, clean, 0);
+    sndUpdateEmitter((SND_EMITTER *) arg0, (SND_FVECTOR *) localA, (SND_FVECTOR *) localB, clean, NULL);
 }
