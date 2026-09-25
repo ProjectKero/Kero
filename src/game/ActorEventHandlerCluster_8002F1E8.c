@@ -64,10 +64,10 @@ void OpForwardRenderSlotAndTwoFloats1(ActorEventRecord *record, void *stack) {
  * only through g_actorEventOpcodeTable, no direct bl callers. This
  * variant's getter is now landed as
  * game/GetActorExtraDataShortField0x20.c's
- * MaybeGetActorExtraDataShortField0x20 (formerly fn_8004D99C) - kept
- * declared here as returning s32 (matching the real function's actual
- * r3 register content) to avoid perturbing this already-matching
- * caller's own codegen with an extra zero-extend.
+ * MaybeGetActorExtraDataShortField0x20 (formerly fn_8004D99C), whose
+ * real canonical return type is u16 - costs a real zero-extend at this
+ * call site (accepted per this project's one-signature-per-function
+ * policy; see the header's own include comment above).
  */
 void OpForwardValueToDestField0x10_6(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
