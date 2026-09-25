@@ -1463,6 +1463,7 @@ config.libs = [
             Object(Matching, "game/SetActorExtraDataIntField0x74.c"),
             Object(Matching, "game/ReceiveBlockingQueueMessage.c"),
             Object(NonMatching, "game/SendBlockingQueueMessage3.c"),  # MaybeSendBlockingQueueMessage3 (was fn_8007A49C): 2/10 words differ (instruction-scheduling plateau, see file's own comment) - OSSendMessage to the queue at ctx+0x1A30 with flags OS_MESSAGE_BLOCK. No bl caller found yet.
+            Object(Matching, "game/fn_8007A644.c"),  # fn_8007A644 (0x8007A644, size 0x30): if a's own +0x710 word is nonzero, resumes the OSThread embedded at a's own +0x718 via OSResumeThread. Same shape as game/fn_80079D40.c/game/fn_8007A370.c. Was previously unclaimed - TRUE 0 diff confirmed, sole real caller (0x8007bd3c) itself still fully unclaimed.
             Object(Matching, "game/ReceiveBlockingQueueMessage2.c"),
             Object(Matching, "game/TevSlotPresets.c"),
             Object(Matching, "game/DrainMessageQueue.c"),
