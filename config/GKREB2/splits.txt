@@ -1317,7 +1317,7 @@ game/ReceiveBlockingQueueMessage2.c:
 	.text       start:0x8007A4C4 end:0x8007A4F4
 
 game/fn_8007A644.c:
-	.text       start:0x8007A600 end:0x8007A674
+	.text       start:0x8007A600 end:0x8007A70C
 
 game/TevSlotPresets.c:
 	.text       start:0x8007A8DC end:0x8007ACD8
