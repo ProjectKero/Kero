@@ -1319,6 +1319,9 @@ game/SendBlockingQueueMessage0x6C0.c:
 game/fn_8007C0A4.c:
 	.text       start:0x8007C0A4 end:0x8007C0F4
 
+game/fn_8007C320.c:
+	.text       start:0x8007C320 end:0x8007C38C
+
 game/GetActorExtraDataFloatField0x2C.c:
 	.text       start:0x8007D2A0 end:0x8007D300
 
