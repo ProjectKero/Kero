@@ -16,7 +16,7 @@
  * takes one parameter it's confirmed (True 100%) to ignore entirely,
  * always returning g_gameSettings.language. This call site's own
  * compiled bytes call it with zero C-visible arguments; kept local. */
-extern s32 GetLanguage(void);
+#include "game/GetLanguage.h"
 /* real signature confirmed via game/DrawableQuadSetters.c's own definition */
 /* real signature confirmed via game/DrawableQuadSetters.c's own definition */
 /* Real ground-truth disasm at this file's own call site shows NO explicit
@@ -31,7 +31,7 @@ extern void *AllocPadTriggerPopupRecord(void);
 extern s32 g_gameStateFlags;
 extern s16 g_nextGameStateIndex;
 extern f32 lbl_8014C830[]; /* real shape unconfirmed - address passed directly as MaybeStoreDualSlotValue's own u32 "value" arg (reinterpreted, not dereferenced) */
-extern u8 lbl_80169FF8[];  /* real per-language table, 8-byte stride (indexed by GetLanguage()*8) - shape unconfirmed beyond the 2 s32 fields (+0/+4) this function reads */
+extern u8 lbl_80169FF8[];  /* real per-language table, 8-byte stride (indexed by GetLanguage(0)*8) - shape unconfirmed beyond the 2 s32 fields (+0/+4) this function reads */
 extern f32 lbl_8029E9F8;
 extern f32 lbl_8029E9FC;
 
@@ -54,7 +54,7 @@ extern f32 lbl_8029E9FC;
  * `AppendWidgetEntry`), then allocates a 2nd widget (`AllocPadTriggerPopupRecord`, stored at
  * `ctx->708`) and - if that succeeded - feeds it 2 fields (offsets +0/+4)
  * out of a per-language table (`lbl_80169FF8`, indexed by
- * `GetLanguage() * 8`) via 2 `AppendWidgetEntry` calls. Finishes the
+ * `GetLanguage(0) * 8`) via 2 `AppendWidgetEntry` calls. Finishes the
  * first-frame setup with 2 more widget-position calls
  * (`fn_800BC158`/`fn_800BC148`), a pad-repeat config
  * (`ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA)`), and an OR'd flag bit on the
@@ -101,7 +101,7 @@ extern f32 lbl_8029E9FC;
  */
 s32 UpdateAttractModeDialogPhase(void *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
-    s32 language = GetLanguage();
+    s32 language = GetLanguage(0);
 
     if (ctx[2] == 0) {
         *(void **) (ctx + 0x704) = AllocWidgetRecord(0, 0, 0x1E, 4);

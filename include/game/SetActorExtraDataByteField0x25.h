@@ -15,11 +15,10 @@
  * after this change. */
 void MaybeSetActorExtraDataByteField0x25(Actor *actor, s32 value);
 
-/* MaybeSetActorExtraDataIntField0xA4's real signature is (void *actor,
- * s32 value) - deliberately NOT declared here. Its sole caller (game/
- * ActorEventHandlerCluster_8002E2AC.c's OpForwardParams3_2) is a
- * documented historical mismatch (extra dead float argument) and keeps
- * its own local extern; putting the real prototype here would conflict
- * with that. */
+/* 3rd param confirmed genuinely dead - the function's sole real caller
+ * (game/ActorEventHandlerCluster_8002E2AC.c's OpForwardParams3_2) sets
+ * it up as a real (if unread) float argument, the widest available
+ * evidence for this function's true historical signature. */
+void MaybeSetActorExtraDataIntField0xA4(Actor *actor, s32 value, f32 unused);
 
 #endif

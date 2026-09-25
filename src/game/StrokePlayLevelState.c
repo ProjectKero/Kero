@@ -284,16 +284,11 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  * right at the function's very end, not a missing/wrong call.
  */
 void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
-    /* MaybeGetLevelStateByte's own real confirmed definition
-     * (game/GetLevelStateByte.c) returns u8, not s32 - checked whether to
-     * fix this to match, but retail's own compiled bytes AT THIS CALL SITE
-     * use a full-word `cmpwi r3, 0` (verified via rawdiff against obj/),
-     * not the byte-masking `clrlwi.` a u8-typed comparison would compile
-     * to - so the s32 local declaration is the one that's actually
-     * correct here, a genuine historical prototype mismatch from separate
-     * compilation (same class as this file's own already-documented
-     * SetScreenFadeOverlayThresholds/Nop_800CD024 cases), not a bug to fix. */
-    extern s32 MaybeGetLevelStateByte(void);
+    /* MaybeGetLevelStateByte's own real canonical return type is s32,
+     * not u8 (game/GetLevelStateByte.h) - fixed on the definition side
+     * to match this, its one real caller, with zero cost (the
+     * definition's own body already computes a clean value). */
+    #include "game/GetLevelStateByte.h"
     /* Nop_8000B67C/Nop_8000B678's own real confirmed definitions
      * (game/NopCluster_8000B678.c) are TRUE 100% 4-byte `blr` no-op stubs
      * taking NO arguments - these call sites' own local externs still

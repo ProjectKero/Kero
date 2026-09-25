@@ -19,13 +19,13 @@ void MaybeSetActorExtraDataByteField0x25(Actor *actor, s32 value) {
 /**
  * @note Address: 0x80063120
  * @note Size: 0xC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Sibling of MaybeSetActorExtraDataByteField0x25 above
  * (retail-contiguous, immediately following it): same
  * actor-extra-data-setter shape, storing a s32 at +0xA4 instead.
  */
-void MaybeSetActorExtraDataIntField0xA4(Actor *actor, s32 value) {
+void MaybeSetActorExtraDataIntField0xA4(Actor *actor, s32 value, f32 unused) {
     void *extraData = actor->extraData;
     *(s32 *) ((u8 *) extraData + 0xA4) = value;
 }

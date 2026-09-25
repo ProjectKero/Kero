@@ -45,7 +45,7 @@ void OpForwardTwoValues25(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E2D4
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Forwards 3 argSlots values (2 int/pointer, 1 float) to
  * MaybeSetActorExtraDataIntField0xA4 (game/SetActorExtraDataByteField0x25.c,
@@ -55,9 +55,8 @@ void OpForwardTwoValues25(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardParams3_2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    extern void MaybeSetActorExtraDataIntField0xA4(s32 a, s32 b, f32 c);
 
-    MaybeSetActorExtraDataIntField0xA4(stack[-3], stack[-2], *(f32 *) &stack[-1]);
+    MaybeSetActorExtraDataIntField0xA4((Actor *) stack[-3], stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
