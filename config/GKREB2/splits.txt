@@ -3504,6 +3504,9 @@ game/fn_8012D754.c:
 game/GetTexCacheEntryPtr.c:
 	.text       start:0x8012DA30 end:0x8012DA44
 
+game/fn_8012DC34.c:
+	.text       start:0x8012DC34 end:0x8012DCA8
+
 game/AllocCounted64ByteArray.c:
 	.text       start:0x8012DCA8 end:0x8012DD44
 
