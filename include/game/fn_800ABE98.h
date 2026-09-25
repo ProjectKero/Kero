@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_800ABE98(void *a, s32 b, s32 c, s32 d);
+void *fn_800ABE98(void *a, s32 b, s32 c, s32 d);
 
 #endif
