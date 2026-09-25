@@ -10,7 +10,7 @@
 #include "game/fn_800367B4.h"
 #include "game/fn_80036A24.h"
 #include "game/fn_80036C98.h"
-#include "game/fn_801409B0.h"
+#include "game/CosPoly.h"
 #include "game/fn_80022108.h"
 
 #if defined(__MWERKS__)
@@ -360,7 +360,7 @@ s32 fn_80035650(void *tick, void *actor) {
                 fn_80134C74(g_actorManager->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x14);
             } else {
                 M2C_FIELD(temp_r30, f32 *, 0x40) = (f32) -((0.4f * M2C_FIELD(tick, f32 *, 4)) - M2C_FIELD(temp_r30, f32 *, 0x40));
-                M2C_FIELD(temp_r30, f32 *, 0x44) = (f32) ((M2C_FIELD(temp_r31_5, f32 *, 0x3C) - M2C_FIELD(actor, f32 *, 0x3C)) * (0.17241378f * (2.5f * (M2C_FIELD(temp_r30, f32 *, 0x40) * fn_801409B0(3.1415927f * (10.0f * (1.0f - M2C_FIELD(temp_r30, f32 *, 0x40))), 10.0f, 3.1415927f)))));
+                M2C_FIELD(temp_r30, f32 *, 0x44) = (f32) ((M2C_FIELD(temp_r31_5, f32 *, 0x3C) - M2C_FIELD(actor, f32 *, 0x3C)) * (0.17241378f * (2.5f * (M2C_FIELD(temp_r30, f32 *, 0x40) * CosPoly(3.1415927f * (10.0f * (1.0f - M2C_FIELD(temp_r30, f32 *, 0x40))))))));
                 if (M2C_FIELD(temp_r30, f32 *, 0x40) <= 0.0f) {
                     M2C_FIELD(temp_r30, f32 *, 0x40) = 0.0f;
                     if (temp_r31_5 == NULL) {

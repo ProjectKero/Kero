@@ -48,7 +48,7 @@ extern f32 lbl_8029F10C;
 
 #include "game/InvokeMarkerCallbackE.h"
 
-extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/WaitAndFadeSaveScreenTransition.c's own copy of this same extern */
+#include "game/SetScreenFadeOverlayEasingType.h"
 
 /**
  * @note Address: 0x800C6888
@@ -152,7 +152,7 @@ void MaybeUpdateSoundTestState(s32 elapsedFrames) {
  *    switches back to the SFX tab; the 4 scroll-overflow bits step the VOX
  *    index (+0x1C) by -1/+1/-10/+10 with wraparound over 77 entries.
  *  - Either tab: `PAD_BUTTON_B` closes any open sound handle
- *    (`AlsoForwardToMaybeSafeCallFn80109248`) and requests a transition back to
+ *    (`AlsoForwardToSndFXKeyOff`) and requests a transition back to
  *    `GAME_STATE_COURSE_SELECT`.
  *  - Outside of a `PAD_BUTTON_B` exit, releasing `PAD_BUTTON_A` also closes
  *    any open sound handle (checked against pad 0's real `held`, not the
@@ -261,7 +261,7 @@ void MaybeUpdateSoundTestSelection(void *state, s32 elapsedFrames) {
 
         if (flags & PAD_BUTTON_B) {
             if (*(u32 *) ((u8 *) state + 0x20) != 0) {
-                AlsoForwardToMaybeSafeCallFn80109248(*(u32 *) ((u8 *) state + 0x20));
+                AlsoForwardToSndFXKeyOff(*(u32 *) ((u8 *) state + 0x20));
                 *(u32 *) ((u8 *) state + 0x20) = 0;
             }
             *(u8 *) ((u8 *) state + 0x18) = 0xFF;
@@ -269,7 +269,7 @@ void MaybeUpdateSoundTestSelection(void *state, s32 elapsedFrames) {
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
         } else {
             if (!(held & PAD_BUTTON_A) && *(u32 *) ((u8 *) state + 0x20) != 0) {
-                AlsoForwardToMaybeSafeCallFn80109248(*(u32 *) ((u8 *) state + 0x20));
+                AlsoForwardToSndFXKeyOff(*(u32 *) ((u8 *) state + 0x20));
                 *(u32 *) ((u8 *) state + 0x20) = 0;
             }
 

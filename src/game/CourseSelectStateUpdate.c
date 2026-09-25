@@ -14,7 +14,7 @@
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BC8B8.h"
 #include "game/DrawIndexedLevelBox.h"
-#include "game/fn_800ABF8C.h"
+#include "game/ActivateActorManagerWidget.h"
 #include "game/DrawChampionActorManagerFrame.h"
 #include "game/fn_800BEC88.h"
 #include "game/MaybeInitTextRenderState.h"
@@ -229,7 +229,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
         } else if (state->phase == 7) {
             fn_8004443C(state, actorManager, elapsedDt);
         } else {
-            fn_800ABF8C((void *) actorManager, 0);
+            ActivateActorManagerWidget((void *) actorManager, 0);
             {
                 f32 vec4[4];
                 vec4[0] = lbl_8029D390;

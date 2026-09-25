@@ -5,7 +5,7 @@
 #include "game/GameState.h"
 #include "game/CopyActorManagerSlotWidget.h"
 #include "game/PlayUISound.h"
-#include "game/fn_800ABF8C.h"
+#include "game/ActivateActorManagerWidget.h"
 #include "game/fn_800224DC.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/fn_8003ED64.h"
@@ -32,7 +32,7 @@
 /* SetupAimTrailMarker's real 4-arg (marker, refPos, dirVec, height) shape was
  * first independently re-derived at THIS call site (ground-truth disasm
  * showed a live r3 - the marker actor just returned by
- * `fn_800ABF8C(actorManager, 1)` immediately above - as a genuine
+ * `ActivateActorManagerWidget(actorManager, 1)` immediately above - as a genuine
  * leading argument), later fully confirmed once SetupAimTrailMarker itself was
  * decompiled (game/SetupAimTrailMarker.c) - that file's own top comment has the
  * complete register-role writeup. game/SetupAimTurnState.c's own sibling
@@ -71,7 +71,7 @@ extern f32 lbl_8029C980;
  * shares (`PlaceAimTurnChildActors`/`MaybeSetTargetIdAndFlag`/`fn_800224DC`/
  * `SetAnimChannelNodeFlag` - matching game/SetupLevelStateTurn.c's own identical claim/
  * dismiss block, including its `rec->3 == 0xA` extra reticle-kind
- * toggle - and `fn_800ABF8C`/`SetupVec3AddPairedSingle`/`fn_800BDAA8` for the aim
+ * toggle - and `ActivateActorManagerWidget`/`SetupVec3AddPairedSingle`/`fn_800BDAA8` for the aim
  * trail, matching game/SetupAimTurnState.c's own shape), THE REAL "RESET THE
  * METER" WRITE - `ctx->468 = 0.0f` (the same live 0.0-1.0 power-bar
  * position `UpdateSlotModeIntegrator`'s own `case 3` oscillates every frame,
@@ -193,7 +193,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         MaybeSetSlotModeFlag(ctx + 0x460, 1);
 
         {
-            void *aimSlot = fn_800ABF8C(actorManager, 0);
+            void *aimSlot = ActivateActorManagerWidget(actorManager, 0);
             void *fieldPtr = M2C_FIELD(ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0), void **, 0x24);
             SetupVec3AddPairedSingle(aimSlot, fieldPtr, lbl_8029C8D8, lbl_8029C8DC, lbl_8029C8D8);
             fn_800BDAA8(aimSlot, ctx + 0x324, 0);
@@ -262,10 +262,10 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
             if (marker != (u8 *) actorManager + 0x410) {
                 if (marker == (u8 *) actorManager + 0x70) {
                     CopyActorManagerSlotWidget(actorManager, 2, 0);
-                    fn_800ABF8C(actorManager, 2);
+                    ActivateActorManagerWidget(actorManager, 2);
                     fn_800BD73C(ctx + 0x300, 0);
                 }
-                marker = fn_800ABF8C(actorManager, 1);
+                marker = ActivateActorManagerWidget(actorManager, 1);
                 SetupAimTrailMarker(marker, ctx + 0x354, ctx + 0x324, M2C_FIELD(ctx, f32 *, 0x8600));
                 MaybePlayUISound(0x185);
                 M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) & 0x7FFFFFFF);
@@ -277,7 +277,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         if (mask & 0x100) {
             if (marker != (u8 *) actorManager + 0x70) {
             reset_marker : {
-                void *newMarker = fn_800ABF8C(actorManager, 0);
+                void *newMarker = ActivateActorManagerWidget(actorManager, 0);
                 marker = newMarker;
                 fn_800BDAA8(newMarker, ctx + 0x324, 0);
                 memcpy((u8 *) actorManager + 0x7B0, marker, 0x3A0);
@@ -311,7 +311,7 @@ tilt_check : {
 
     if ((marker == (u8 *) actorManager + 0x70) && (((f32) tiltX != lbl_8029C8D8) || ((f32) tiltY != lbl_8029C8D8))) {
         memcpy((u8 *) actorManager + 0x7B0, marker, 0x3A0);
-        marker = fn_800ABF8C(actorManager, 2);
+        marker = ActivateActorManagerWidget(actorManager, 2);
         fn_800BD73C(ctx + 0x300, 0);
         fn_800BD6A8(marker, ctx + 0x300);
         MaybeSetSlotModeFlag(ctx + 0x460, 0);

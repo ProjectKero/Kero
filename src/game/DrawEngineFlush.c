@@ -487,37 +487,37 @@ void MaybeFlushChannelState(void) {
     flags = *(s32 *) (base + 0x6B0);
     chanFlags = flags & 0xF0;
     if (flags & 0xFFFFFF0F) {
-        if (flags & 1) {
+        if (flags & RENDER_DIRTY_Z_MODE) {
             if (*(u8 *) (base + 0x6B9) == 0) {
                 GXSetZMode(GX_FALSE, GX_ALWAYS, *(u8 *) (base + 0x6BA));
             } else {
                 GXSetZMode(GX_TRUE, *(u8 *) (base + 0x6BC), *(u8 *) (base + 0x6BA));
             }
         }
-        if (flags & 0x80000) {
+        if (flags & RENDER_DIRTY_CULL_MODE) {
             GXSetCullMode(*(u8 *) (base + 0x6B4));
         }
-        if (flags & 0x40000) {
+        if (flags & RENDER_DIRTY_CLIP_MODE) {
             GXSetClipMode(*(u8 *) (base + 0x6B5));
         }
-        if (flags & 2) {
+        if (flags & RENDER_DIRTY_ALPHA_COMPARE) {
             if (*(u8 *) (base + 0x6BE) != 0) {
                 GXSetAlphaCompare(*(u8 *) (base + 0x6C0), *(u8 *) (base + 0x6C2), *(u8 *) (base + 0x6BF), *(u8 *) (base + 0x6C1), *(u8 *) (base + 0x6C3));
             } else {
                 GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
             }
         }
-        if (flags & 4) {
+        if (flags & RENDER_DIRTY_BLEND_MODE) {
             if (*(u8 *) (base + 0x6C4) == 0) {
                 GXSetBlendMode(GX_BM_NONE, GX_BL_ZERO, GX_BL_ZERO, GX_LO_CLEAR);
             } else {
                 GXSetBlendMode(*(u8 *) (base + 0x6C5), *(u8 *) (base + 0x6C7) & 7, *(u8 *) (base + 0x6C8) & 7, *(u8 *) (base + 0x6C6));
             }
         }
-        if (flags & 8) {
+        if (flags & RENDER_DIRTY_Z_COMP_LOC) {
             GXSetZCompLoc(*(u8 *) (base + 0x6BD));
         }
-        if (flags & 0x100) {
+        if (flags & RENDER_DIRTY_FOG) {
             if (*(u8 *) (base + 0x6CB) != 0) {
                 GXSetFog(*(u8 *) (base + 0x6E0), *(f32 *) (base + 0x6CC), *(f32 *) (base + 0x6D0), *(f32 *) (base + 0x6D4), *(f32 *) (base + 0x6D8), *(GXColor *) (base + 0x6DC));
             } else {
@@ -525,37 +525,37 @@ void MaybeFlushChannelState(void) {
             }
         }
         if (flags & 0x1E00) {
-            if (flags & 0x200) {
+            if (flags & RENDER_DIRTY_TEV_COLOR0) {
                 GXSetTevColor(GX_TEVREG0, *(GXColor *) (base + 0xAF4));
             }
-            if (flags & 0x400) {
+            if (flags & (RENDER_DIRTY_TEV_COLOR0 << 1)) {
                 GXSetTevColor(GX_TEVREG1, *(GXColor *) (base + 0xAF8));
             }
-            if (flags & 0x800) {
+            if (flags & (RENDER_DIRTY_TEV_COLOR0 << 2)) {
                 GXSetTevColor(GX_TEVREG2, *(GXColor *) (base + 0xAFC));
             }
-            if (flags & 0x1000) {
+            if (flags & (RENDER_DIRTY_TEV_COLOR0 << 3)) {
                 GXSetTevColor(GX_TEVPREV, *(GXColor *) (base + 0xB00));
             }
         }
         if (flags & 0x1E000) {
-            if (flags & 0x2000) {
+            if (flags & RENDER_DIRTY_TEV_KCOLOR0) {
                 GXSetTevKColor(GX_KCOLOR0, *(GXColor *) (base + 0xB04));
             }
-            if (flags & 0x4000) {
+            if (flags & (RENDER_DIRTY_TEV_KCOLOR0 << 1)) {
                 GXSetTevKColor(GX_KCOLOR1, *(GXColor *) (base + 0xB08));
             }
-            if (flags & 0x8000) {
+            if (flags & (RENDER_DIRTY_TEV_KCOLOR0 << 2)) {
                 GXSetTevKColor(GX_KCOLOR2, *(GXColor *) (base + 0xB0C));
             }
-            if (flags & 0x10000) {
+            if (flags & (RENDER_DIRTY_TEV_KCOLOR0 << 3)) {
                 GXSetTevKColor(GX_KCOLOR3, *(GXColor *) (base + 0xB10));
             }
         }
-        if (flags & 0x20000) {
+        if (flags & RENDER_DIRTY_SCISSOR_OFFSET) {
             GXSetScissorBoxOffset(*(s16 *) (base + 0x1C0), *(s16 *) (base + 0x1C2));
         }
-        if (flags & 0x100000) {
+        if (flags & RENDER_DIRTY_TEX_COORD_GEN) {
             TexCoordGenRecord *p = (TexCoordGenRecord *) (base + 0xB14);
             s32 count = *(u8 *) (base + 0x6E7);
 
@@ -570,7 +570,7 @@ void MaybeFlushChannelState(void) {
             *(u8 *) (base + 0x6E9) = 0;
             GXSetNumTexGens((u8) count);
         }
-        if (flags & 0x200000) {
+        if (flags & RENDER_DIRTY_Z_TEXTURE) {
             GXSetZTexture(*(u8 *) (base + 0x6ED), *(u8 *) (base + 0x6EE), *(u32 *) (base + 0x6F0));
         }
         flags = *(s32 *) (base + 0x6B0) & 0x3C000000;
@@ -578,7 +578,7 @@ void MaybeFlushChannelState(void) {
             TevSwapModeRecord *p = (TevSwapModeRecord *) (base + 0x1150);
 
             for (i = 0; i < 4 && flags != 0; i++) {
-                u32 bit = 0x04000000 << i;
+                u32 bit = RENDER_DIRTY_TEV_SWAP0 << i;
 
                 if (flags & bit) {
                     GXSetTevSwapModeTable(i, p->red, p->green, p->blue, p->alpha);
@@ -592,7 +592,7 @@ void MaybeFlushChannelState(void) {
             IndTexOrderRecord *p = (IndTexOrderRecord *) (base + 0x1140);
 
             for (i = 0; i < 4 && flags != 0; i++) {
-                if (flags & 1) {
+                if (flags & RENDER_DIRTY_Z_MODE) {
                     GXSetIndTexOrder(i, p->texCoord, p->texMap);
                     GXSetIndTexCoordScale(i, p->sScale, p->tScale);
                 }

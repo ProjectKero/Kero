@@ -13,7 +13,7 @@
  * (game/LevelExitDebugFlagAndSoundThunks.c), which itself forwards to
  * MaybeSetDebugFlagByte0x4 - same "ForwardVoidCallTo<Target>" convention
  * used throughout this project for this shape (see e.g.
- * game/ForwardToMaybeSafeCallFn80109248.c). No direct `bl` caller exists
+ * game/ForwardToSndFXKeyOff.c). No direct `bl` caller exists
  * anywhere in .text; confirmed reached only through a data-held function
  * pointer at .data:0x80167180 (part of a large run of void(void)-shaped
  * .text addresses spanning roughly 0x80166C58-0x80167448, itself

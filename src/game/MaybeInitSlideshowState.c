@@ -20,7 +20,7 @@
 #include "game/Color4f.h"
 
 extern u8 g_frameTimeNeedsReset;
-extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/WaitAndFadeSaveScreenTransition.c's own copy of this same extern */
+#include "game/SetScreenFadeOverlayEasingType.h"
 extern s32 lbl_8029BC5C; /* the slideshow's own DVD asset-table entry, forwarded to LoadDvdAssetEntry - sibling of lbl_8029BC60 used elsewhere */
 
 /**

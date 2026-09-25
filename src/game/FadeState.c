@@ -15,14 +15,14 @@
 #include "game/GetTextureCacheSlot.h"
 #include "game/fn_8012D7E0.h"
 
-#include "game/fn_801409B0.h"
-#include "game/fn_80140A30.h"
+#include "game/CosPoly.h"
+#include "game/SinPoly.h"
 extern u8 lbl_8029A810[0x1420];
 
 /**
  * @note Address: 0x8013F0F0
  * @note Size: 0x528
- * @note Match: 96.38% (fuzzy)
+ * @note Match: 98.08% (fuzzy)
  *
  * Draws g_fadeState's textured wipe: a full-screen quad whose texture
  * coordinates are scaled, rotated by posAccum and offset along a circle,
@@ -51,10 +51,10 @@ void DrawFadeState(FadeState *fadeState) {
         t = (3.0f - 2.0f * t) * (t * t);
         break;
     case 2:
-        t = fn_80140A30(3.1415927f * t * 0.5f, 0.0f);
+        t = SinPoly(3.1415927f * t * 0.5f);
         break;
     case 3:
-        t = 1.0f - fn_801409B0(3.1415927f * t * 0.5f, 0.0f, 0.0f);
+        t = 1.0f - CosPoly(3.1415927f * t * 0.5f);
         break;
     }
 
@@ -84,7 +84,7 @@ void DrawFadeState(FadeState *fadeState) {
         radius = fadeState->pathRate * FastSqrt(fadeState->posAccum) + fadeState->pathScale;
         break;
     case 7:
-        radius = fadeState->pathScale * FastSqrt(fn_801409B0(fadeState->pathRate * fadeState->posAccum, 0.0f, 0.0f));
+        radius = fadeState->pathScale * FastSqrt(CosPoly(fadeState->pathRate * fadeState->posAccum));
         break;
     }
 

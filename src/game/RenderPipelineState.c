@@ -167,31 +167,31 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
     case RENDER_OPTION_Z_COMPARE_ENABLE:
         if (((RenderState*)base)->zCompareEnable != (u8) value) {
             ((RenderState*)base)->zCompareEnable = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= 1;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_Z_MODE;
         }
         break;
     case RENDER_OPTION_Z_UPDATE_ENABLE:
         if (((RenderState*)base)->zUpdateEnable != (u8) value) {
             ((RenderState*)base)->zUpdateEnable = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= 1;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_Z_MODE;
         }
         break;
     case RENDER_OPTION_ALPHA_COMPARE_ENABLE:
         if (((RenderState*)base)->alphaCompareEnable != (u8) value) {
             ((RenderState*)base)->alphaCompareEnable = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= 2;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE;
         }
         break;
     case RENDER_OPTION_BLEND_SRC_FACTOR:
         if (((RenderState*)base)->blendSrcFactor != (u8) value) {
             ((RenderState*)base)->blendSrcFactor = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= 4;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_BLEND_MODE;
         }
         break;
     case RENDER_OPTION_BLEND_DST_FACTOR:
         if (((RenderState*)base)->blendDstFactor != (u8) value) {
             ((RenderState*)base)->blendDstFactor = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= 4;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_BLEND_MODE;
         }
         break;
     case RENDER_OPTION_0x15:
@@ -214,25 +214,25 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
         }
         if (((RenderState*)base)->cullModeValue != (u8) sp8) {
             ((RenderState*)base)->cullModeValue = (u8) sp8;
-            ((RenderState*)base)->pendingRenderFlags |= 0x80000;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_CULL_MODE;
         }
         break;
     case RENDER_OPTION_Z_COMPARE_FUNC:
         if (((RenderState*)base)->zCompareFunc != (u8) value) {
             ((RenderState*)base)->zCompareFunc = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= 1;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_Z_MODE;
         }
         break;
     case RENDER_OPTION_ALPHA_COMPARE_REF0:
         if (((RenderState*)base)->alphaCompareRef0 != (u8) value) {
             ((RenderState*)base)->alphaCompareRef0 = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= 2;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE;
         }
         break;
     case RENDER_OPTION_ALPHA_COMPARE_COMP0:
         if (((RenderState*)base)->alphaCompareComp0 != (u8) value) {
             ((RenderState*)base)->alphaCompareComp0 = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= 2;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE;
         }
         break;
     case RENDER_OPTION_DITHER_ENABLE:
@@ -244,13 +244,13 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
     case RENDER_OPTION_BLEND_ENABLE:
         if (((RenderState*)base)->blendEnable != (u8) value) {
             ((RenderState*)base)->blendEnable = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= 4;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_BLEND_MODE;
         }
         break;
     case RENDER_OPTION_FOG_ENABLE_ALIAS:
         if (((RenderState*)base)->fogEnable != (u8) sp8) {
             ((RenderState*)base)->fogEnable = (u8) sp8;
-            ((RenderState*)base)->pendingRenderFlags |= 0x100;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_FOG;
         }
         break;
     case RENDER_OPTION_0x1D:
@@ -259,20 +259,20 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
     case RENDER_OPTION_FOG_COLOR:
         if (((RenderState*)base)->fogColor != value) {
             ((RenderState*)base)->fogColor = value;
-            ((RenderState*)base)->pendingRenderFlags |= 0x100;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_FOG;
         }
         break;
     case RENDER_OPTION_FOG_TYPE:
         if (((RenderState*)base)->fogType != (u8) sp8) {
             ((RenderState*)base)->fogType = (u8) sp8;
-            ((RenderState*)base)->pendingRenderFlags |= 0x100;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_FOG;
         }
         break;
     case RENDER_OPTION_FOG_START_Z: {
         f32 float0x24 = *(f32*)&sp8;
         if (((RenderState*)base)->fogStartZ != float0x24) {
             ((RenderState*)base)->fogStartZ = float0x24;
-            ((RenderState*)base)->pendingRenderFlags |= 0x100;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_FOG;
         }
         break;
     }
@@ -280,7 +280,7 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
         f32 float0x25 = *(f32*)&sp8;
         if (((RenderState*)base)->fogEndZ != float0x25) {
             ((RenderState*)base)->fogEndZ = float0x25;
-            ((RenderState*)base)->pendingRenderFlags |= 0x100;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_FOG;
         }
         break;
     }
@@ -295,19 +295,19 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
     case RENDER_OPTION_FOG_ENABLE:
         if (((RenderState*)base)->fogEnable != (u8) sp8) {
             ((RenderState*)base)->fogEnable = (u8) sp8;
-            ((RenderState*)base)->pendingRenderFlags |= 0x100;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_FOG;
         }
         break;
     case RENDER_OPTION_TEV_COLOR0_ALIAS:
         if (((RenderState*)base)->tevColorCache[0] != value) {
             ((RenderState*)base)->tevColorCache[0] = value;
-            ((RenderState*)base)->pendingRenderFlags |= 0x200;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_TEV_COLOR0;
         }
         break;
     case RENDER_OPTION_CLIP_MODE:
         if (((RenderState*)base)->clipModeValue != (u8) value) {
             ((RenderState*)base)->clipModeValue = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= 0x40000;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_CLIP_MODE;
         }
         break;
     case RENDER_OPTION_LIGHTING_ENABLED:
@@ -324,7 +324,7 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
     case RENDER_OPTION_FOG_TYPE_ALIAS:
         if (((RenderState*)base)->fogType != (u8) sp8) {
             ((RenderState*)base)->fogType = (u8) sp8;
-            ((RenderState*)base)->pendingRenderFlags |= 0x100;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_FOG;
         }
         break;
     case RENDER_OPTION_NOP:
@@ -350,31 +350,31 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
             } else {
                 ((RenderState*)base)->blendType = (u8) value;
             }
-            ((RenderState*)base)->pendingRenderFlags |= 4;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_BLEND_MODE;
         }
         break;
     case RENDER_OPTION_ALPHA_COMPARE_OP:
         if (((RenderState*)base)->alphaCompareOp != (u8) value) {
             ((RenderState*)base)->alphaCompareOp = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= 2;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE;
         }
         break;
     case RENDER_OPTION_ALPHA_COMPARE_REF1:
         if (((RenderState*)base)->alphaCompareRef1 != (u8) value) {
             ((RenderState*)base)->alphaCompareRef1 = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= 2;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE;
         }
         break;
     case RENDER_OPTION_ALPHA_COMPARE_COMP1:
         if (((RenderState*)base)->alphaCompareComp1 != (u8) value) {
             ((RenderState*)base)->alphaCompareComp1 = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= 2;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE;
         }
         break;
     case RENDER_OPTION_Z_COMP_LOC:
         if (((RenderState*)base)->zCompLoc != (u8) value) {
             ((RenderState*)base)->zCompLoc = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= 8;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_Z_COMP_LOC;
         }
         break;
     case RENDER_OPTION_TEV_COLOR0:
@@ -384,14 +384,14 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
         tevColorIndex = code - 0x104;
         if (((RenderState*)base)->tevColorCache[tevColorIndex] != value) {
             ((RenderState*)base)->tevColorCache[tevColorIndex] = value;
-            ((RenderState*)base)->pendingRenderFlags |= (0x200 << tevColorIndex);
+            ((RenderState*)base)->pendingRenderFlags |= (RENDER_DIRTY_TEV_COLOR0 << tevColorIndex);
         }
         break;
     case RENDER_OPTION_FOG_NEAR_Z: {
         f32 float0x108 = *(f32*)&sp8;
         if (((RenderState*)base)->fogNearZ != float0x108) {
             ((RenderState*)base)->fogNearZ = float0x108;
-            ((RenderState*)base)->pendingRenderFlags |= 0x100;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_FOG;
         }
         break;
     }
@@ -399,7 +399,7 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
         f32 fogFarZ = *(f32*)&sp8;
         if (((RenderState*)base)->fogFarZ != fogFarZ) {
             ((RenderState*)base)->fogFarZ = fogFarZ;
-            ((RenderState*)base)->pendingRenderFlags |= 0x100;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_FOG;
         }
         break;
     }
@@ -407,7 +407,7 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
         if (((RenderState*)base)->scissorOffsetX != (s16) value || ((RenderState*)base)->scissorOffsetY != (s16) ((s32) value >> 0x10)) {
             ((RenderState*)base)->scissorOffsetX = (s16) value;
             ((RenderState*)base)->scissorOffsetY = (s16) ((s32) sp8 >> 0x10);
-            ((RenderState*)base)->pendingRenderFlags |= 0x20000;
+            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_SCISSOR_OFFSET;
         }
         break;
     case RENDER_OPTION_TEV_KCOLOR0:
@@ -417,7 +417,7 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
         tevKColorIndex = code - 0x10B;
         if (((RenderState*)base)->tevKColorCache[tevKColorIndex] != value) {
             ((RenderState*)base)->tevKColorCache[tevKColorIndex] = value;
-            ((RenderState*)base)->pendingRenderFlags |= (0x2000 << tevKColorIndex);
+            ((RenderState*)base)->pendingRenderFlags |= (RENDER_DIRTY_TEV_KCOLOR0 << tevKColorIndex);
         }
         break;
     }
@@ -630,13 +630,13 @@ void FinishFrameCopy(void) {
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (g_renderState.clearMode >> 1) & 1);
 
-    if (g_renderState.pendingRenderFlags & 1) {
+    if (g_renderState.pendingRenderFlags & RENDER_DIRTY_Z_MODE) {
         if (g_renderState.zCompareEnable == 0) {
             GXSetZMode(GX_FALSE, GX_ALWAYS, g_renderState.zUpdateEnable);
         } else {
             GXSetZMode(GX_TRUE, g_renderState.zCompareFunc, g_renderState.zUpdateEnable);
         }
-        g_renderState.pendingRenderFlags &= ~1;
+        g_renderState.pendingRenderFlags &= ~RENDER_DIRTY_Z_MODE;
     }
 
     GXSetDispCopyYScale(GXGetYScaleFactor(g_renderState.efbHeight, g_renderState.xfbHeight));

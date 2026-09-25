@@ -5,7 +5,7 @@
 #include "game/CardFileRecordScan.h"
 #include "game/CardWorkerThread.h"
 #include "game/CardWorkerJobs.h"
-#include "game/MaybeGetConfigField0x30.h"
+#include "game/GetCardWorkerResult.h"
 #include "game/GetConfigFields0x38To0x64.h"
 
 extern s32 lbl_8029C05C; /* real type is s32 (not the still-unconfirmed void* placeholder game/MaybeRunHubTransitionLoadSequence.c's own extern comment uses) - set to 1 here once this boot-time RibbitKing-save read finishes; that other file only ever tests it `!= NULL`, i.e. `!= 0`, which still holds either way. */
@@ -83,7 +83,7 @@ void UpdateCardBootLoad(BootCardState *cardState) {
         break;
 
     case 1:
-        result = MaybeGetConfigField0x30();
+        result = GetCardWorkerResult();
         switch (result) {
         case 0:
             SubmitCardMountJob(0, cardState->workArea);
@@ -98,7 +98,7 @@ void UpdateCardBootLoad(BootCardState *cardState) {
         break;
 
     case 2:
-        result = MaybeGetConfigField0x30();
+        result = GetCardWorkerResult();
         switch (result) {
         case 0:
             cardState->cardMounted = 1;
@@ -118,7 +118,7 @@ void UpdateCardBootLoad(BootCardState *cardState) {
         break;
 
     case 3:
-        result = MaybeGetConfigField0x30();
+        result = GetCardWorkerResult();
         switch (result) {
         case 0:
             cardState->recordCount = MaybeGetConfigField0x64();
@@ -150,7 +150,7 @@ void UpdateCardBootLoad(BootCardState *cardState) {
         break;
 
     case 5:
-        result = MaybeGetConfigField0x30();
+        result = GetCardWorkerResult();
         switch (result) {
         case 0:
             lbl_8029C05C = 1;

@@ -14,7 +14,10 @@ via a companion elfutil.diff_symbol-style instruction count when
 available, the "N of M instructions differ" detail), greps src/ for a
 doc comment block containing `@note Match:` immediately followed
 (within a few lines) by a function definition line naming that
-symbol, and rewrites that one line in place. Does nothing (reports a
+symbol, and rewrites that one line in place - or, for a freshly landed
+function whose doc comment has no Match line yet, inserts one after its
+`@note Address:`/`@note Size:` lines. Never hand-write a placeholder
+Match line; run this instead. Does nothing (reports a
 warning) if it can't find exactly one confident match - never guesses
 at a file to avoid silently editing the wrong doc comment.
 """
@@ -83,7 +86,19 @@ def update_file(path, name, note):
     note_re = re.compile(r'( \* @note Match: )(.*)')
     nm = note_re.search(block)
     if not nm:
-        return False, 'no @note Match: line in nearest preceding doc comment'
+        # No Match line yet (freshly landed function): insert one right
+        # after the block's last @note Address:/@note Size: line - but only
+        # when this doc comment sits directly on the definition, so a new
+        # line is never written into some unrelated earlier comment.
+        if before[close_idx + 2:].strip():
+            return False, 'no @note Match: line, and nearest doc comment is not directly above the definition'
+        anchors = list(re.finditer(r'^ \* @note (?:Address|Size):.*$', block, re.M))
+        if not anchors:
+            return False, 'no @note Match:/Address:/Size: line to anchor an insert in the doc comment'
+        at = anchors[-1].end()
+        new_block = block[:at] + f'\n * @note Match: {note}' + block[at:]
+        Path(path).write_text(text[:open_idx] + new_block + text[close_idx + 2:], encoding='utf-8')
+        return True, f'inserted: {"@note Match: " + note!r}'
     old_line = nm.group(0)
     new_line = f'{nm.group(1)}{note}'
     if old_line.rstrip() == new_line.rstrip():

@@ -10,7 +10,7 @@
 #include "game/SetVec3Fields.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/CopyActorManagerSlotWidget.h"
-#include "game/fn_800ABF8C.h"
+#include "game/ActivateActorManagerWidget.h"
 #include "game/ActorManager.h"
 #include "game/OpForwardActorPoolValue.h"
 #include "game/OpForwardAspectRatio.h"
@@ -203,12 +203,12 @@ void OpForwardGlobalTwoValues1(ActorEventRecord *dest, void *stackRaw) {
  * A tiny forwarding wrapper reached only through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries):
  * passes the global actor pool (`g_actorManager`) and `*(arg1-4)` (a
- * field just before the incoming pointer) to fn_800ABF8C (not
+ * field just before the incoming pointer) to ActivateActorManagerWidget (not
  * independently landed). The first parameter (`unused`) is genuinely
  * dead - retail never touches r3, only reads r4 directly.
  */
 void OpForwardActorPoolValue(ActorEventRecord *unused, void *arg1) {
-    fn_800ABF8C(g_actorManager, *(s32 *) ((u8 *) arg1 - 4));
+    ActivateActorManagerWidget(g_actorManager, *(s32 *) ((u8 *) arg1 - 4));
 }
 
 /**

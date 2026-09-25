@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
 #include "game/GameSystem.h"
-#include "game/MaybeGetConfigField0x30.h"
+#include "game/GetCardWorkerResult.h"
 
 #include "game/CardWorkerJobs.h"
 s32 MaybeGetConfigField0x38(void);
@@ -24,7 +24,7 @@ s32 MaybeGetConfigField0x64(void);
  * `(state, pad, dt)` - `pad`/`dt` unused here). One-time init (guarded
  * by the byte flag at `state->unk2`) calls
  * `SubmitCardScanRecordsJob(0, state+0x520)`, then every tick
- * dispatches on `MaybeGetConfigField0x30()`'s result to pick the next
+ * dispatches on `GetCardWorkerResult()`'s result to pick the next
  * sub-state (`state->unk72`) and a return status code.
  */
 s32 UpdateSaveCardWritePhase(void *state, PadSlot *pad, f32 dt) {
@@ -36,7 +36,7 @@ s32 UpdateSaveCardWritePhase(void *state, PadSlot *pad, f32 dt) {
         *(u8 *) ((u8 *) state + 2) = 1;
     }
 
-    result = MaybeGetConfigField0x30();
+    result = GetCardWorkerResult();
     switch (result) {
     case -3:
         *(s16 *) ((u8 *) state + 0x72) = 1;

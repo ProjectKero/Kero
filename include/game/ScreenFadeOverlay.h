@@ -16,6 +16,15 @@ typedef enum ScreenFadeOverlayKind {
     SCREEN_FADE_OVERLAY_KIND_TIMER = 2
 } ScreenFadeOverlayKind;
 
+/* easingType values: the curve DrawScreenFadeOverlay applies to
+ * t = elapsed/duration before lerping colorStart->colorEnd. */
+typedef enum ScreenFadeOverlayEasing {
+    SCREEN_FADE_EASE_LINEAR = 0,     /* t */
+    SCREEN_FADE_EASE_SMOOTHSTEP = 1, /* 3t^2 - 2t^3 */
+    SCREEN_FADE_EASE_OUT_SINE = 2,   /* sin(t*pi/2) */
+    SCREEN_FADE_EASE_IN_SINE = 3     /* 1 - cos(t*pi/2) */
+} ScreenFadeOverlayEasing;
+
 /**
  * Shared full-viewport screen-fade overlay (real backing storage:
  * game/DolphinRuntimeState.c, .bss, 0xA0 = 160 bytes; was an opaque
@@ -37,7 +46,7 @@ typedef enum ScreenFadeOverlayKind {
  *    nearly every consumer; cleared to 0 by several *StateInit-style reset
  *    functions and by 2 dispatch-table opcode handlers
  *    (game/ActorEventHandlerCluster_80029FFC.c).
- *  - easingType: selects 1 of 4 easing curves applied to elapsed/duration
+ *  - easingType: a ScreenFadeOverlayEasing curve applied to elapsed/duration
  *    in DrawScreenFadeOverlay; set by SetScreenFadeOverlayEasingType
  *    (game/SetScreenFadeOverlayEasingType.c), reset to 0 by
  *    SetScreenFadeOverlayThresholds.

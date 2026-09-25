@@ -3,6 +3,26 @@
 
 #include <dolphin/types.h>
 
+/* pendingRenderFlags bits: which GX state MaybeFlushChannelState
+ * (game/DrawEngineFlush.c) re-sends on the next flush. */
+enum {
+    RENDER_DIRTY_Z_MODE = 0x1,            /* GXSetZMode */
+    RENDER_DIRTY_ALPHA_COMPARE = 0x2,     /* GXSetAlphaCompare */
+    RENDER_DIRTY_BLEND_MODE = 0x4,        /* GXSetBlendMode */
+    RENDER_DIRTY_Z_COMP_LOC = 0x8,        /* GXSetZCompLoc */
+    RENDER_DIRTY_CHAN0 = 0x10,            /* << n: channel n (0-3) ctrl/amb/mat color */
+    RENDER_DIRTY_FOG = 0x100,             /* GXSetFog */
+    RENDER_DIRTY_TEV_COLOR0 = 0x200,      /* << n: GXSetTevColor, GX_TEVREG0-2 then GX_TEVPREV */
+    RENDER_DIRTY_TEV_KCOLOR0 = 0x2000,    /* << n: GXSetTevKColor, GX_KCOLOR0-3 */
+    RENDER_DIRTY_SCISSOR_OFFSET = 0x20000, /* GXSetScissorBoxOffset */
+    RENDER_DIRTY_CLIP_MODE = 0x40000,     /* GXSetClipMode */
+    RENDER_DIRTY_CULL_MODE = 0x80000,     /* GXSetCullMode */
+    RENDER_DIRTY_TEX_COORD_GEN = 0x100000, /* GXSetTexCoordGen2 table + GXSetNumTexGens */
+    RENDER_DIRTY_Z_TEXTURE = 0x200000,    /* GXSetZTexture */
+    RENDER_DIRTY_IND_TEX_ORDER0 = 0x400000, /* << n: indirect stage n order/scale */
+    RENDER_DIRTY_TEV_SWAP0 = 0x4000000    /* << n: GXSetTevSwapModeTable n */
+};
+
 /* All field names/comments below that cite a SetRenderOption code are
  * confirmed via that function's own real disasm (the offset it writes for
  * that RenderOptionCode value) - not guessed. Fields with only an `unkXXXX`
@@ -119,7 +139,7 @@ typedef struct RenderState {
      * by SetRenderOption codes 7/14/23. Other bits (0x2/0x4/0x100/
      * 0x80000/...) gate other raw-cast fields further into this same
      * struct. */
-    s32 pendingRenderFlags; // FIXME: make an enum for these bits
+    s32 pendingRenderFlags; /* RENDER_DIRTY_* bits */
     /* RenderOptionCode 0x16 - the ONLY code with extra logic before the
      * store: if windingFlipped (below) is set, arg1 values 1/2 are swapped
      * first. Matches GXSetCullMode's real GX_CULL_FRONT=1/GX_CULL_BACK=2

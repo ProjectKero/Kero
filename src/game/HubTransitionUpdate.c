@@ -12,7 +12,7 @@
 #include "game/MaybeInitTextRenderState.h"
 #include "game/SoundOptionsMenuDraw.h"
 #include "game/GetStride0xCArrayElementAddress.h"
-#include "game/fn_80140A30.h"
+#include "game/SinPoly.h"
 #include "game/FadeState.h"
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/DrawActiveWidgetRecords.h"
@@ -64,25 +64,6 @@ typedef s32 (*HubPhaseHandler)(void *item, PadSlot *pad, f32 elapsedSeconds);
  * writes, nowhere near the u/v writes; it's a Y POSITION offset, not a
  * texture-coordinate one. Also the 2nd argument is a GX depth-sort value
  * (matches every sibling call in that file), not a "scale". */
-/* fn_80140A30 - a real, standalone (NOT force-inlined) `sin(angle)`: same
- * g_sinCosRangeReduction range-reduction + minimax-polynomial shape as the
- * auto-inlined SinCosPoly (game/SinCosPoly.c), but a separate function a
- * little further along in .text (0x80140A30 vs SinCosPoly's 0x801408F4)
- * that handles the full-range quadrant sign flip itself - i.e. a real
- * `float Sin(float)` wrapper, not SinCosPoly re-inlined. Its sibling right
- * before it (fn_801409B0, same shape, different quadrant-sign test) is
- * almost certainly the matching `Cos`. Neither independently landed/named
- * yet - used here as the direct source of the title-screen pulse. Its own
- * disasm (`build/GKREB2/asm/auto_01_801409B0_text.s` @ 0x80140A30) only
- * ever reads f1 - the header's 2nd f32 parameter (game/fn_80140A30.h,
- * confirmed real at ITS OTHER call sites) is dead in every caller
- * examined so far including this one (retail's own disasm never sets up
- * f2 before any of this file's 3 real `bl fn_80140A30` sites either - same
- * situation as game/QuatSlerp.c's own identical note), so a harmless
- * placeholder 2nd argument is passed below. This file previously called
- * `MaybeSin` here instead - a real bug (confirmed wrong function, not just
- * a naming gap): retail's own disasm at all 3 inlined call sites shows
- * `bl fn_80140A30`, never `bl MaybeSin`. */
 /* Real, already-landed Options-menu draw routine (game/SoundOptionsMenuDraw.c) -
  * declared here with a generic `void *` (rather than its own OptionsMenuState*)
  * since this file treats the shared hub item generically; same locally-
@@ -183,7 +164,7 @@ static inline void DrawPulsingTitleBox(HubItem *item, void *boxSrc) {
      * ScaleBoxAboutCenterAndDraw) matches that real instruction order. */
     HubRect box = *(HubRect *) boxSrc;
     f32 angle = g_menuHighlightScaleSpeed * item->promptScale;
-    f32 scale = lbl_8029CBFC * fn_80140A30(angle, 0.0f) + g_menuCursorScaleMax;
+    f32 scale = lbl_8029CBFC * SinPoly(angle) + g_menuCursorScaleMax;
 
     MaybeResetTevStage(0);
     MaybeSetTevStageParam(0, 9, 1, 1, 4, 0); /* blend mode 4 - alpha-blended, unlike the opaque backgrounds below (always mode 3) */
@@ -425,7 +406,7 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
 /**
  * @note Address: 0x80024D28
  * @note Size: 0xB4C
- * @note Match: 74.73%
+ * @note Match: 75.34% (fuzzy)
  *
  * State 0 (GAME_STATE_LOADING)'s real `update` - the hub/menu machine's
  * whole per-frame exoskeleton, driving BOTH real dispatches keyed by the
@@ -519,7 +500,7 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  *      save-slot-select-await) at once.
  *   3) `DrawPulsingTitleBox` called `MaybeSin` - a real, confirmed WRONG
  *      FUNCTION bug (this file's own top-of-file comment had already
- *      identified `fn_80140A30` as the real callee via direct disasm of
+ *      identified `SinPoly` as the real callee via direct disasm of
  *      its own body, but the fix was never actually applied until now).
  *      Its 2nd f32 parameter is confirmed dead here too (same as
  *      game/QuatSlerp.c's identical note) - passed as a harmless 0.0f.

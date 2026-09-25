@@ -125,16 +125,10 @@ extern void UpdateBottleCapState(s32 elapsedFrames);
 extern void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames);
 extern void UpdateLevelStateStrokePlay(s32 elapsedFrames);
 
-/* (Formerly: "FIXME: the signatures of all these functions are chaotic. Look
- * at how they are called in MainLoop and fix. It appears that they each take
- * 2/4 arguments.")
- * RESOLVED: the slot signatures are uniform per slot (init: void, update:
- * (s32), exit: void) - see the note above the local externs. The apparent
- * "2/4 arguments" in MainLoop's dispatch are register artifacts of the
- * indirect-call pointer loads and the 30Hz (elapsed+1)/2 division, not real
- * arguments: no state function reads any of them (verified against each
- * entry function's decompiled body - the only genuine argument is update's
- * r3 elapsed-tick count). */
+/* Every state uses the same slot signatures: init void(void), update
+ * void(s32 elapsedFrames), exit void(void). The extra values MainLoop
+ * appears to pass are leftovers of its own indirect-call setup; no state
+ * function reads them. */
 extern void MaybeCheckObjectTrigger(void);
 #include "game/fn_80006888.h" /* real 2-arg signature - only ever address-taken here for dispatch-table storage */
 extern void fn_80006AA4(void);

@@ -9,7 +9,7 @@
 #include "game/GetLanguage.h"
 #include "game/FloatSplitUtil.h"
 #include "game/DrawFloatUvRectQuad.h"
-#include "game/fn_80140A30.h"
+#include "game/SinPoly.h"
 #include "game/fn_8000D4C4.h"
 #include "game/fn_8000DB20.h"
 #include "game/fn_8000E18C.h"
@@ -111,7 +111,7 @@ extern f32 lbl_8029CA60;
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 49.31% (fuzzy)
+ * @note Match: 49.29% (fuzzy)
  *
  * Champion-mode's own HUD/overlay draw pass, called once per frame from
  * `UpdateLevelState`/`UpdateLevelStateStrokePlay`/`MaybeUpdateLevelStateAttractMode`
@@ -649,14 +649,9 @@ void fn_8000E3A4(void *ctx) {
     if ((temp_r4 != 0xA) && (temp_r4 != 8)) {
         temp_r3 = M2C_FIELD(ctx, s32 *, 4);
         if (temp_r3 & 0x80000000) {
-            var_f31 = fn_80140A30(lbl_8029CA18 * M2C_FIELD(ctx, f32 *, 0x474) * lbl_8029CA1C, lbl_8029CA18);
+            var_f31 = SinPoly(lbl_8029CA18 * M2C_FIELD(ctx, f32 *, 0x474) * lbl_8029CA1C);
         } else if (temp_r3 & 0x200) {
-            /* real 2-arg signature (game/fn_80140A30.h) - m2c's 3rd "arg"
-             * here was `(u8 *) ctx + 0x10000` bit-reinterpreted as a float,
-             * a nonsensical value (0x10000 bytes past g_levelData's real
-             * size) from a stale/dead register, not a real parameter -
-             * dropped, matching the sibling branch just above. */
-            var_f31 = fn_80140A30(lbl_8029CA18 * M2C_FIELD(ctx, f32 *, 0x8610) * lbl_8029CA1C, lbl_8029CA18);
+            var_f31 = SinPoly(lbl_8029CA18 * M2C_FIELD(ctx, f32 *, 0x8610) * lbl_8029CA1C);
         } else {
             var_f31 = lbl_8029CA20;
         }

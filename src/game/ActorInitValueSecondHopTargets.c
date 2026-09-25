@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
-#include "game/ForwardToMaybeSafeCallFn80109248.h"
+#include "game/ForwardToSndFXKeyOff.h"
 #include "game/fn_800CD028.h"
 #include "game/fn_800CD068.h"
 
@@ -33,7 +33,7 @@
  * contiguously between the confirmed ones in retail's own address layout
  * with no gap, so is kept together in this file rather than split
  * further. All 4 forward onward to still-undecompiled functions
- * (fn_800CD028, fn_800CD068, ForwardToSndRemoveEmitter, ForwardToMaybeSafeCallFn80109248) - none of
+ * (fn_800CD028, fn_800CD068, ForwardToSndRemoveEmitter, ForwardToSndFXKeyOff) - none of
  * those give back any additional field/name context yet.
  */
 void ForwardToFn800CD028(void) {
@@ -58,11 +58,11 @@ void ForwardOffsetToThunk800CD5B4(s32 *arg0) {
 }
 
 void ForwardToThunk800CD3A8(void) {
-    /* ForwardToMaybeSafeCallFn80109248 is genuinely 1-arg
+    /* ForwardToSndFXKeyOff is genuinely 1-arg
      * (SND_VOICEID) - see its own header - but this thunk's own real
      * signature is confirmed 0-arg (its sole caller,
      * OpForwardActorInitValue36, never sets up r3), so whatever it
      * forwards is undefined leftover garbage either way; 0 is as valid
      * as anything else here. */
-    ForwardToMaybeSafeCallFn80109248(0);
+    ForwardToSndFXKeyOff(0);
 }

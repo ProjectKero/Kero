@@ -13,7 +13,7 @@ extern void fn_800BEB8C(void *entry, void *primaryWidget);
  * @note Size: 0x70
  * @note Match: 66.79% (fuzzy)
  *
- * Same pool-record indexing as game/fn_800ABF8C.c (`entry = a + c*0x3A0`).
+ * Same pool-record indexing as game/ActivateActorManagerWidget.c (`entry = a + c*0x3A0`).
  * Extracts a 10-bit field from `b`'s own +0x1a u16 value
  * (`(value >> 6) & 0x3FF`, confirmed via ground-truth disasm) and
  * stores it into `entry`'s own +0x362 u16 field. If `d` is 0, calls

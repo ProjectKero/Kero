@@ -11,7 +11,7 @@
 #include "game/ComputeNormalizedXZDelta.h"
 #include "game/fn_8003ED64.h"
 #include "game/CopyActorManagerSlotWidget.h"
-#include "game/fn_800ABF8C.h"
+#include "game/ActivateActorManagerWidget.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/fn_800224DC.h"
 #include "game/FindNearestNodeAndCacheResult.h"
@@ -179,7 +179,7 @@ extern f32 lbl_8029CB74;
  * On entry, if `obj->0x0` bit 0x800 is set, resets the slide/velocity
  * fields (`obj->0x6C.../0x74`, `obj->0x2C.../0x34`) and, if the level
  * is in course-select mode (`g_levelData->0 == 3`), fires a UI-camera
- * pan effect (CopyActorManagerSlotWidget/fn_800ABF8C/SetVec3/SetupVec3AddPairedSingle/
+ * pan effect (CopyActorManagerSlotWidget/ActivateActorManagerWidget/SetVec3/SetupVec3AddPairedSingle/
  * fn_8012CEC0). If bit 0x80000000 is set (a "final hole" state), adopts
  * the cached or freshly-queried ground node's normal into `arg0->0x50/
  * 0x54/0x58` (via the shared ADOPT_HIT_AXES idiom), dispatches on the
@@ -234,7 +234,7 @@ extern f32 lbl_8029CB74;
  *  3) The `g_levelData->0 == 3` "final hole" branch (`arg0->0x80000000`)
  *     had an entirely unimplemented block - ground truth disasm shows a
  *     real straight-line 0x30-byte (Mtx44-sized) word copy from
- *     `g_actorManager->0xC` into `fn_800ABF8C(g_actorManager, 0)`'s
+ *     `g_actorManager->0xC` into `ActivateActorManagerWidget(g_actorManager, 0)`'s
  *     return value (a per-slot UI course-clear stat copy), previously
  *     left as an empty `{}` with a "out of independent scope" comment
  *     that was simply wrong - it's very much in scope, just not
@@ -290,10 +290,10 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 ActorManager *actorManager = g_actorManager;
 
                 CopyActorManagerSlotWidget(actorManager, 2, 0);
-                fx = fn_800ABF8C(actorManager, 2);
+                fx = ActivateActorManagerWidget(actorManager, 2);
             }
             /* Real bug fixed via ground-truth disasm at 0x80016c50: retail
-             * passes (fx, arg0, ...) - r3 is fn_800ABF8C's just-returned
+             * passes (fx, arg0, ...) - r3 is ActivateActorManagerWidget's just-returned
              * value (fx), NOT the original arg0, and r4 (arg0, still live
              * in the callee-saved r30 from this function's own prologue)
              * is a real 2nd `srcVec` pointer argument that was missing
@@ -312,7 +312,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
 
         if (*(s8 *) g_levelData == 3) {
             u8 *src = (u8 *) g_actorManager->primaryWidget;
-            u8 *dst = (u8 *) fn_800ABF8C(g_actorManager, 0);
+            u8 *dst = (u8 *) ActivateActorManagerWidget(g_actorManager, 0);
 
             *(s32 *) (dst + 0x0) = *(s32 *) (src + 0x0);
             *(s32 *) (dst + 0x4) = *(s32 *) (src + 0x4);

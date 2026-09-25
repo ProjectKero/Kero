@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_80140A30.h"
+#include "game/SinPoly.h"
 #include "game/QuatSlerp.h"
 
 extern f32 lbl_8029C898; /* .sbss float, always runtime-zero (never written anywhere in
@@ -15,7 +15,7 @@ extern const f32 kFloatOne;
 /**
  * @note Address: 0x80142A94
  * @note Size: 0x178
- * @note Match: 89.41% (fuzzy)
+ * @note Match: 91.01% (fuzzy)
  *
  * Spherical linear interpolation (SLERP) between two quaternions `fromQuat`
  * and `toQuat` (real 4-component `{x,y,z,w}` layout confirmed both from this
@@ -41,12 +41,7 @@ extern const f32 kFloatOne;
  * Finally `outQuat[i] = coeffFrom*fromQuat[i] + coeffTo*toQuat[i]` for all 4
  * components.
  *
- * `sin()` here is fn_80140A30 (see that header for its own confirmed 2-arg
- * ABI at ITS OTHER real call sites) - its 2nd parameter is confirmed dead in
- * THIS function's own body specifically: fn_80140A30's real definition
- * (build/GKREB2/asm/auto_01_801409B0_text.s @ 0x80140A30) only ever reads
- * f1, and the real disasm here never sets up f2 before any of the 3
- * `bl fn_80140A30` sites - so a harmless placeholder is passed below.
+ * `sin()` here is SinPoly.
  *
  * Called from game/MaybeEvaluateAnimChannel.c's own interpolation path;
  * its output subsequently feeds game/QuatToMtx44.c.
@@ -66,10 +61,10 @@ f32 *QuatSlerp(f32 *outQuat, f32 *fromQuat, f32 *toQuat, f32 ratio) {
 
     if (kFloatOne - dot > lbl_802A0098) {
         f32 angle = GetReflectionAngle(dot);
-        f32 invSinAngle = kFloatOne / fn_80140A30(angle, 0.0f);
+        f32 invSinAngle = kFloatOne / SinPoly(angle);
 
-        coeffFrom = fn_80140A30(angle * coeffFrom, 0.0f) * invSinAngle;
-        coeffTo = fn_80140A30(angle * ratio, 0.0f) * invSinAngle;
+        coeffFrom = SinPoly(angle * coeffFrom) * invSinAngle;
+        coeffTo = SinPoly(angle * ratio) * invSinAngle;
     }
 
     if (negate) {

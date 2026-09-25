@@ -1869,6 +1869,9 @@ game/CopyActorManagerSlotWidget.c:
 game/fn_800ABF1C.c:
 	.text       start:0x800ABF1C end:0x800ABF8C
 
+game/ActivateActorManagerWidget.c:
+	.text       start:0x800ABF8C end:0x800ABFE0
+
 game/fn_800ABFE0.c:
 	.text       start:0x800ABFE0 end:0x800AC024
 
@@ -1933,7 +1936,7 @@ game/CardWorkerThread.c:
 game/CardWorkerJobs.c:
 	.text       start:0x800AEC74 end:0x800AF1C4
 
-game/GetConfigField0x30.c:
+game/GetCardWorkerResult.c:
 	.text       start:0x800AF1C4 end:0x800AF1D4
 
 game/CardFileRecordScan.c:
@@ -2559,7 +2562,7 @@ game/fn_800CD290.c:
 game/InvokeMarker.c:
 	.text       start:0x800CD31C end:0x800CD3A8
 
-game/ForwardToMaybeSafeCallFn80109248.c:
+game/ForwardToSndFXKeyOff.c:
 	.text       start:0x800CD3A8 end:0x800CD3C8
 
 game/LevelExitSoundCategoryThunks.c:
@@ -3651,6 +3654,12 @@ game/WriteS16RecordFields.c:
 
 game/fn_80134AE8.c:
 	.text       start:0x80134AE8 end:0x80134BC4
+
+game/fn_80134C74.c:
+	.text       start:0x80134C74 end:0x80134D70
+
+game/fn_80134D70.c:
+	.text       start:0x80134D70 end:0x80134E70
 
 game/UpdateActorEventRecords.c:
 	.text       start:0x80134E70 end:0x80135074

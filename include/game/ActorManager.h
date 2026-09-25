@@ -37,15 +37,14 @@
  * collision-tree structure.
  */
 typedef struct ActorManagerWidget {
-    /* Opaque 0x3A0-byte render/UI viewport widget sub-struct - shared
-     * setup sequence in game/ActorManagerViewportWidgetHelpers.h
-     * (fn_8012D4A0/fn_8012D48C/fn_8012D284/fn_8012D274/SetupActorFogCurveParams/
-     * fn_8012CEC0/fn_8012D1A0/fn_800BDA6C), not independently modeled
-     * field-by-field here - out of this struct's own scope. One
-     * confirmed sub-field: a single status/flag byte at +0x2F0
-     * (game/MaybeResetActorManager.c clears it on every one of the 4
-     * widget copies during teardown). */
-    u8 data[0x3A0];
+    /* 0x3A0-byte render/UI viewport widget, set up by the shared sequence
+     * in game/ActorManagerViewportWidgetHelpers.h; only the fields below
+     * are individually confirmed. */
+    u8 pad000[0x2F0];
+    u8 status;       /* +0x2F0: cleared on every widget by MaybeResetActorManager */
+    u8 pad2F1;
+    u16 field0x2F2;  /* +0x2F2: set to 0xFFFF by ActivateActorManagerWidget when the widget is activated */
+    u8 pad2F4[0x3A0 - 0x2F4];
 } ActorManagerWidget;
 
 typedef struct ActorManager {

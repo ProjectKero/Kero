@@ -2,7 +2,7 @@
 #include <string.h>
 #include "m2c_macros.h"
 #include "game/SinCosPoly.h"
-#include "game/fn_80140A30.h"
+#include "game/SinPoly.h"
 #include "game/RenderPipelineState.h"
 #include "game/fn_80140790.h"
 #include "game/fn_8014083C.h"
@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x8012D2B4
  * @note Size: 0x1D8
- * @note Match: 78.15% (fuzzy)
+ * @note Match: 78.07% (fuzzy)
  *
  * Confirmed caller: MaybeInitPicwickState (game/PicwickState.c), which
  * passes its own actor manager's `+0xC` sub-object (`player`) as `actor`
@@ -27,9 +27,7 @@
  * +0x298/+0x29C/+0x2A8 from `actor`'s own +0x160/+0x168/+0x16C fields
  * via fn_8014083C (unconfirmed helper, likely another trig/curve
  * function given the surrounding shape) and the already-landed
- * fn_80140A30 (real 2-arg signature, game/fn_80140A30.h - its return
- * value is computed but discarded here, same as at its own confirmed
- * caller game/InterpolateEasedValue.c). Real struct/field names beyond
+ * SinPoly. Real struct/field names beyond
  * "fog near/far Z" are unconfirmed.
  *
  * Confirmed via m2c + ground-truth disasm cross-check
@@ -42,11 +40,8 @@
  *      the SAME value just computed for fn_80140790's own 1st argument,
  *      never explicitly reloaded - m2c had silently dropped it to a
  *      2-arg call.
- *   2) fn_80140A30's call here is genuinely only 2 real arguments
- *      (matching its own confirmed 2-arg header, game/fn_80140A30.h) -
- *      m2c had over-guessed 4, picking up 2 unrelated float register
- *      values (`spC`/lbl_8029FD90) that were simply still live from
- *      earlier stores, not real arguments to this call.
+ *   2) SinPoly takes one argument - m2c had over-guessed 4, picking up
+ *      float registers still live from earlier stores.
  *
  * NonMatching (raw_bytes_match: 108 real word differences, our compile
  * 532 bytes vs retail's 472): logic/every field offset/argument
@@ -126,7 +121,7 @@ void SetupActorFogCurveParams(void *actor) {
     farZ = M2C_FIELD(actor, f32 *, 0x16C);
     scale = M2C_FIELD(actor, f32 *, 0x160);
 
-    fn_80140A30(freq, negNearZ);
+    SinPoly(freq);
     memset((u8 *) actor + 0x270, 0, 0x40);
 
     invFreq = lbl_8029FD80 / fn_8014083C(freq);

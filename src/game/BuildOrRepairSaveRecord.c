@@ -3,7 +3,7 @@
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/GameSettings.h"
-#include "game/MaybeGetConfigField0x30.h"
+#include "game/GetCardWorkerResult.h"
 #include "game/CardWorkerJobs.h"
 #include "game/fn_800A1200.h"
 
@@ -66,7 +66,7 @@ extern u8 lbl_8016F3C0[0x3800]; /* real .data object, size 0x3800 EXACTLY matche
  * game/GameBoot.c/game/MainLoop.c's own real `g_resetHandled` usage), calls
  * `SubmitCardWriteByNameJob(0, state+0x4A0, state+0x2DF9E0)`, and latches `state->unk2`.
  *
- * Every tick: dispatches on `MaybeGetConfigField0x30()`'s result. Result 0
+ * Every tick: dispatches on `GetCardWorkerResult()`'s result. Result 0
  * clears `state->unk72`, clears `g_resetHandled`, sets `state->unk71` to 1,
  * and returns 0 directly (bypassing the usual `state->unk72`=0xC-on-return-
  * 0xC shape every other case here uses). Result -3 clears `g_resetHandled`,
@@ -136,7 +136,7 @@ s32 BuildOrRepairSaveRecord(void *state, PadSlot *pad, f32 dt) {
         *(u8 *) ((u8 *) state + 2) = 1;
     }
 
-    result = MaybeGetConfigField0x30();
+    result = GetCardWorkerResult();
     switch (result) {
     case 0:
         *(s16 *) ((u8 *) state + 0x72) = 0;

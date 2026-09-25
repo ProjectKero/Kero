@@ -18,7 +18,7 @@
 #include "game/SetupActorFogCurveParams.h"
 #include "game/Color4f.h"
 extern u8 g_stateAssetTable[0xD0];
-extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/WaitAndFadeSaveScreenTransition.c's own copy of this same extern */
+#include "game/SetScreenFadeOverlayEasingType.h"
 extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant selector flag, feeds MaybeInitEndingState's own g_stateAssetTable index computation */
 
 /**

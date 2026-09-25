@@ -55,16 +55,8 @@
  * ("render.c", "RenderEngine_init: invalid TV format\n"), landed in
  * src/game/RenderEngine.c. */
 
-/* Real address is 0x8029FDB8 (.sdata2, real symbols.txt entry, size 0x8),
- * NOT 0x802A3DB8 - the original extern here used a wrong/guessed
- * _SDA2_BASE_ (get the real one via `python configure.py --map` and
- * build/GKREB2/main.elf.MAP, never guess - see kero_sda_base_and_dol_byte_trap
- * memory). Manual SDA2-relative arithmetic on the `lwz r0, -0x4ae8(r2)`
- * instruction landed 0x140 bytes off (0x8029FEF8) - trust dtk's own
- * relocation-name output (raw_bytes_match's diff) over hand computation
- * when they disagree. Real object is 8 bytes total, purpose/name
- * unconfirmed. */
-extern GXColor lbl_8029FDB8; // FIXME: give it a name, it's a color, is it solid black? is it const? is it always just black?
+/* EFB copy clear color {0, 0x80, 0xA0, 0}: teal-blue, alpha 0. */
+extern const GXColor kCopyClearColor;
 
 /**
  * @note Address: 0x8012F68C
@@ -88,5 +80,5 @@ void GameInit(void)
     RenderEngine_init();
     CARDInit();
 
-    GXSetCopyClear(lbl_8029FDB8, 0xFFFFFF);
+    GXSetCopyClear(kCopyClearColor, 0xFFFFFF);
 }

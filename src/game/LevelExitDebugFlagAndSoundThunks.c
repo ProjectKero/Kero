@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ForwardToMaybeSafeCallFn80109248.h"
+#include "game/ForwardToSndFXKeyOff.h"
 #include "game/SetDebugFlagByte0x4.h"
 #include "game/LevelExitSoundCategoryThunks.h"
 
@@ -23,11 +23,11 @@ void ForwardToMaybeSetDebugFlagByte0x4(void) {
  * @note Match: 100% (fuzzy)
  *
  * Retail-contiguous sibling of ForwardToMaybeSetDebugFlagByte0x4 above: transparent
- * void(void) forwarder to ForwardToMaybeSafeCallFn80109248
- * (game/ForwardToMaybeSafeCallFn80109248.c).
+ * void(void) forwarder to ForwardToSndFXKeyOff
+ * (game/ForwardToSndFXKeyOff.c).
  */
-BOOL AlsoForwardToMaybeSafeCallFn80109248(SND_VOICEID vid) {
-    return ForwardToMaybeSafeCallFn80109248(vid);
+BOOL AlsoForwardToSndFXKeyOff(SND_VOICEID vid) {
+    return ForwardToSndFXKeyOff(vid);
 }
 
 /**
@@ -35,7 +35,7 @@ BOOL AlsoForwardToMaybeSafeCallFn80109248(SND_VOICEID vid) {
  * @note Size: 0x2C
  * @note Match: 100% (fuzzy)
  *
- * Retail-contiguous sibling of AlsoForwardToMaybeSafeCallFn80109248 above: forwards to
+ * Retail-contiguous sibling of AlsoForwardToSndFXKeyOff above: forwards to
  * ForwardToSndFXStartEx (game/LevelExitSoundCategoryThunks.c) with its last
  * two arguments swapped.
  */

@@ -12,7 +12,7 @@
 #include "game/fn_80041A14.h"
 #include "game/ScaleRecord.h"
 #include "game/fn_800A2114.h"
-#include "game/fn_800ABF8C.h"
+#include "game/ActivateActorManagerWidget.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/SwitchAnimChannel.h"
 #include "game/SetAnimChannelNodeFlag.h"
@@ -253,7 +253,7 @@ extern s32 g_textClearColor;
  * and, for the newly active slot, sets up a targeting reticle/marker
  * texture (`PlaceAimTurnChildActors`, `MaybeSetTargetIdAndFlag`, `fn_800224DC`,
  * `SetAnimChannelNodeFlag`/`SwitchAnimChannel`) and its own aim-preview trail render state
- * (`fn_80140E6C`/`fn_800ABF8C`/`fn_800BDA6C`/`SetupVec3AddPairedSingle`/
+ * (`fn_80140E6C`/`ActivateActorManagerWidget`/`fn_800BDA6C`/`SetupVec3AddPairedSingle`/
  * `fn_800BDAA8` - same aim-preview subsystem as game/DrawChampionAimRibbon.c).
  * Finally computes a ballistic "power" value (`arg0->0x300`): base range
  * via `CalcProjectileRange`, refined against the real target distance
@@ -267,11 +267,11 @@ extern s32 g_textClearColor;
  *
  * Confirmed via m2c (build/GKREB2/asm/auto_01_8000B680_text.s) plus
  * ground-truth disasm of the 3 paired-single blocks m2c can't decode
- * (`fn_800ABF8C`'s dead 2-vector paired-single scale/store, the
+ * (`ActivateActorManagerWidget`'s dead 2-vector paired-single scale/store, the
  * `ComputeXZDistance` delta-vector subtraction, and the final rsqrt
  * refine). Several already-established headers project-wide had a
  * mismatched arity for this function's own real call sites
- * (`fn_800ABF8C`/`fn_80041A14`/`fn_80134D70`/`SetActorReactionKindAndSwitchAnim`/
+ * (`ActivateActorManagerWidget`/`fn_80041A14`/`fn_80134D70`/`SetActorReactionKindAndSwitchAnim`/
  * `SetAnimChannelNodeFlag`) - this file follows the REAL confirmed-shorter/longer
  * signature at each of those, not m2c's own per-call-site guess.
  * `PlaceAimTurnChildActors` (the function physically preceding this one in the same
@@ -528,8 +528,8 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                  * (0x2E8/0x2EC, 0x2F0/0x2F4) by a scalar derived from
                  * `lbl_8029C8C8 * arg0->0x2F4`, storing to 0x330/0x338 -
                  * hand-transcribed from disasm (m2c cannot decode
-                 * ps_muls0). Confirmed via fn_800ABF8C's own real 2-arg
-                 * signature (game/fn_800ABF8C.h) that neither scaled
+                 * ps_muls0). Confirmed via ActivateActorManagerWidget's own real 2-arg
+                 * signature (game/ActivateActorManagerWidget.h) that neither scaled
                  * value is actually passed as a call argument - this
                  * store is a genuine side effect the caller relies on
                  * elsewhere, not dead code. */
@@ -556,7 +556,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
 #endif // clang-format on
                 }
                 {
-                    void *newActor = fn_800ABF8C(actorManager, 0);
+                    void *newActor = ActivateActorManagerWidget(actorManager, 0);
                     M2C_FIELD(newActor, s8 *, 0x2F0) = 1;
                     fn_800BDA6C(newActor);
                     SetupVec3AddPairedSingle(newActor, M2C_FIELD(rec2, void **, 0x10), lbl_8029C8D8, lbl_8029C8DC, lbl_8029C8D8);

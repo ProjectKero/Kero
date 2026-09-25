@@ -40,7 +40,7 @@ extern char *g_saveTexCatPath; /* "savetex.cat" - slot 7 of the 12-slot .sdata:0
  * game/FlushMessageTextureCacheEntry.h's own comment and
  * game/HubTransitionEntry.c's identical local shadow. */
 
-extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet */
+#include "game/SetScreenFadeOverlayEasingType.h"
 extern f32 lbl_8029EB38; /* SetScreenFadeOverlayThresholds's own trailing e/f args - real role not confirmed, see game/WaitAndFadeSaveScreenTransition.c's own use of the same lbl_8029EB38 */
 extern f32 lbl_8029EB60;
 

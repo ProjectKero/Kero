@@ -61,7 +61,7 @@
 #include "m2c_macros.h"
 #include "game/CardWorkerJobs.h"
 
-s32 MaybeGetConfigField0x30(void);
+s32 GetCardWorkerResult(void);
 s32 MaybeGetConfigField0x38(void);
 s32 MaybeGetConfigField0x44(void);
 s32 fn_800AFC18(void);
@@ -96,7 +96,7 @@ s32 fn_8009C960(void *arg0) {
         }
         M2C_FIELD(arg0, u8 *, 2) = 1U;
     }
-    temp_r3 = MaybeGetConfigField0x30();
+    temp_r3 = GetCardWorkerResult();
     switch (temp_r3) {                              /* irregular */
     case 0:
         M2C_FIELD(arg0, u32 *, 0x78) = MaybeGetConfigField0x44();

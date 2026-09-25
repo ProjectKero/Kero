@@ -5,7 +5,7 @@
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/CardWorkerJobs.h"
 #include "game/StopCardWorkerThread.h"
-#include "game/MaybeGetConfigField0x30.h"
+#include "game/GetCardWorkerResult.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeColors.h"
 #include "game/Color4f.h"
@@ -14,7 +14,7 @@
 extern f32 lbl_8029EB38; /* SetScreenFadeOverlayThresholds's own trailing e/f args - real role not confirmed */
 extern f32 lbl_8029EB4C;
 
-extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet */
+#include "game/SetScreenFadeOverlayEasingType.h"
 /* SubmitCardUnmountJob(0)/StopCardWorkerThread(0) (was
  * fn_800AF078/fn_800AE764 - see include/game/CardWorkerState.h for the
  * full card-worker-thread cluster): unmount channel 0's memory card and
@@ -47,7 +47,7 @@ extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no
  * kSaveScreenFadeColorEnd{0,0,0,1.0f}: a fade TO black, the reverse of
  * game/MaybeInitLoadingScreenState.c's own fade FROM black. `state`'s
  * own `+0x6C` byte gates an actual movie-playback wait
- * (MaybeGetConfigField0x30 polls completion); the final transition
+ * (GetCardWorkerResult polls completion); the final transition
  * branches on `g_actorManager->unk44->unk18` (0 vs 1) to pick
  * `g_prevGameStateIndex` vs a fixed `0` as the next state - real
  * meaning of that field not independently confirmed.
@@ -84,7 +84,7 @@ s32 WaitAndFadeSaveScreenTransition(void *state, PadSlot *pad, f32 dt) {
     }
 
     if (*(u8 *) ((u8 *) state + 0x6C) != 0) {
-        if (MaybeGetConfigField0x30() != 0) {
+        if (GetCardWorkerResult() != 0) {
             return -1;
         }
         *(u8 *) ((u8 *) state + 0x6C) = 0;
@@ -92,7 +92,7 @@ s32 WaitAndFadeSaveScreenTransition(void *state, PadSlot *pad, f32 dt) {
     }
 
     if (overlay->elapsed >= overlay->duration) {
-        if (MaybeGetConfigField0x30() != 0) {
+        if (GetCardWorkerResult() != 0) {
             if (*(s32 *) ((u8 *) actor + 0x18) == 1) {
                 g_nextGameStateIndex = 0;
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;

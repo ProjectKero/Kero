@@ -20,7 +20,7 @@
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BC8B8.h"
 #include "game/FadeState.h"
-#include "game/fn_80140A30.h"
+#include "game/SinPoly.h"
 #include "game/fn_800AD458.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/DrawEngineFlush.h"
@@ -479,7 +479,7 @@ void InitCharacterSelectState(void) {
 /**
  * @note Address: 0x80084990
  * @note Size: 0x424
- * @note Match: 63.2% (fuzzy)
+ * @note Match: 64.06% (fuzzy)
  *
  * See game/CharacterSelectState.h for the full writeup.
  */
@@ -568,7 +568,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
     SetTextRenderState();
 
     {
-        f32 blend = (lbl_8029E540 * fn_80140A30(lbl_8029E544 * state->highlightPulsePhase, lbl_8029E564)) + lbl_8029E540;
+        f32 blend = (lbl_8029E540 * SinPoly(lbl_8029E544 * state->highlightPulsePhase)) + lbl_8029E540;
         u32 tint = ((u32) (s32) (lbl_8029E548 * blend) & 0xFF) | 0xFFFF0000;
 
         BindTextTexture((s32) state->texCacheEntry16C.boundIndex);

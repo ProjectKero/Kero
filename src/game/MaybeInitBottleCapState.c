@@ -10,7 +10,7 @@
 #include "game/fn_800AD458.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
-#include "game/fn_800ABF8C.h"
+#include "game/ActivateActorManagerWidget.h"
 #include "game/SetVec3.h"
 #include "game/SetupActorFogCurveParams.h"
 #include "game/Mtx33ToMtx44Alt.h"
@@ -74,7 +74,7 @@ extern const f32 kBottleCapActorOne;       /* 0x8029E730, 1.0f - the 3x4 identit
  *
  * Tail: ConfigurePadRepeatState(1, 0xF, 8, 4) (same shared sound-channel-setup
  * call other MaybeInit*State siblings use, different literal args),
- * fn_800ABF8C(g_actorManager, 0) to get a real actor pointer, several
+ * ActivateActorManagerWidget(g_actorManager, 0) to get a real actor pointer, several
  * fixed-constant field writes on it (+0x2F0 clear, SetVec3 3-float
  * setup, +0x164, SetupActorFogCurveParams, then a literal 3x4 identity-ish matrix
  * written to +0xC..+0x2C), a fade from opaque to transparent black on
@@ -136,7 +136,7 @@ void MaybeInitBottleCapState(void) {
 
     ConfigurePadRepeatState(1, 0xF, 8, 4);
 
-    fn_800ABF8C(actorManager, 0);
+    ActivateActorManagerWidget(actorManager, 0);
 
     {
         void *actor = actorManager->primaryWidget;

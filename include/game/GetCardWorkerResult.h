@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 MaybeGetConfigField0x30(void);
+s32 GetCardWorkerResult(void);
 
 #endif

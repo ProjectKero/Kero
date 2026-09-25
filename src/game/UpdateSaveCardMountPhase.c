@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
 #include "game/GameSystem.h"
-#include "game/MaybeGetConfigField0x30.h"
+#include "game/GetCardWorkerResult.h"
 #include "game/CardWorkerJobs.h"
 
 /**
@@ -17,7 +17,7 @@
  * by the byte flag at `state->unk2`) calls
  * `SubmitCardMountJob(0, state+0x2D49E0)` to mount the memory card
  * into a work area embedded in this save-screen state, then every tick
- * dispatches on `MaybeGetConfigField0x30()`'s result (the mount job's
+ * dispatches on `GetCardWorkerResult()`'s result (the mount job's
  * own cached CARD_RESULT_* completion code) to pick the next sub-state
  * (`state->unk72`, or `state->unk6C` for the 0 case) and a return
  * status code.
@@ -30,7 +30,7 @@ s32 UpdateSaveCardMountPhase(void *state, PadSlot *pad, f32 dt) {
         *(u8 *) ((u8 *) state + 2) = 1;
     }
 
-    result = MaybeGetConfigField0x30();
+    result = GetCardWorkerResult();
     switch (result) {
     case 0:
         *(s8 *) ((u8 *) state + 0x6C) = 1;

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/fn_8009D334.h"
 #include "game/CardWorkerJobs.h"
-#include "game/MaybeGetConfigField0x30.h"
+#include "game/GetCardWorkerResult.h"
 
 
 /**
@@ -11,7 +11,7 @@
  *
  * First-time-init of arg0's own +0x2 guard byte (calls
  * SubmitCardUnmountJob(0) if +0x6C is set), then a config-driven +0x6C flag
- * clear/re-arm gated by MaybeGetConfigField0x30, then polls fn_8009D334(arg0,
+ * clear/re-arm gated by GetCardWorkerResult, then polls fn_8009D334(arg0,
  * 0) and updates a cached +0x68 state byte, returning 1 only when the new
  * state is 1 or 2. Real struct/field names and function name unconfirmed. The
  * 1/2 range check needs the explicit `case 3: default: goto fail;` switch arm
@@ -28,7 +28,7 @@ s32 fn_8009DF78(void *arg0) {
         *(u8 *) ((u8 *) arg0 + 2) = 1;
     }
     if (*(u8 *) ((u8 *) arg0 + 0x6C) != 0) {
-        if (MaybeGetConfigField0x30() == 0) {
+        if (GetCardWorkerResult() == 0) {
             *(u8 *) ((u8 *) arg0 + 0x6C) = 0;
             goto poll;
         }

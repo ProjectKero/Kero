@@ -12,7 +12,7 @@
 #include "game/fn_80040FEC.h"
 #include "game/fn_80095534.h"
 #include "game/ComputeDistanceHelpers.h"
-#include "game/fn_800ABF8C.h"
+#include "game/ActivateActorManagerWidget.h"
 #include "game/MaybeSetSlotModeFlag.h"
 #include "game/fn_8006CCF0.h"
 #include "game/fn_800BD6A8.h"
@@ -48,11 +48,11 @@ extern f32 lbl_8029EA40;
  * functions, all 3 share this same shape): on the first frame of a new
  * turn (`arg0->2 == 0`), sets up the active-slot targeting reticle
  * (`PlaceAimTurnChildActors`/`MaybeSetTargetIdAndFlag`/`fn_800224DC`) and aim
- * trail render state (`fn_800ABF8C`/`SetupVec3AddPairedSingle`/`fn_800BDAA8`),
+ * trail render state (`ActivateActorManagerWidget`/`SetupVec3AddPairedSingle`/`fn_800BDAA8`),
  * ensures a spline-cache buffer exists (`fn_8012F588`), and evaluates
  * one spline step (`fn_80040FEC`/`fn_8003ED64`). Then handles the
  * current pad-input event mask (`arg1->8`), an aim-camera state
- * transition (`fn_800ABF8C`/`fn_800BD73C`/`fn_800BD6A8`/`SetupAimTrailMarker`),
+ * transition (`ActivateActorManagerWidget`/`fn_800BD73C`/`fn_800BD6A8`/`SetupAimTrailMarker`),
  * and (when the active camera isn't in "action replay" mode) applies a
  * D-pad-shaped power-tilt adjustment to `var_r30`'s own 4-float array
  * fields (0x0/0x8, tilted toward 0x18/0x20 or 0xC/0x14 by
@@ -104,7 +104,7 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
         M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) | 0xC0000000);
         M2C_FIELD(arg0, f32 *, 0x468) = (f32) kRoundDataField0x3CZero;
         MaybeSetSlotModeFlag((u8 *) arg0 + 0x460, 1);
-        dst2 = fn_800ABF8C(actorManager, 0);
+        dst2 = ActivateActorManagerWidget(actorManager, 0);
         SetupVec3AddPairedSingle(dst2, M2C_FIELD((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0), void **, 0x24), kRoundDataField0x3CZero, lbl_8029E9F4, kRoundDataField0x3CZero);
         fn_800BDAA8(dst2, (u8 *) arg0 + 0x324, 0);
         CopyActorManagerSlotWidget(actorManager, 2, 0);
@@ -148,14 +148,14 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
             if (varR30 != (u8 *) actorManager + 0x410) {
                 if (varR30 == (u8 *) actorManager + 0x70) {
                     CopyActorManagerSlotWidget(actorManager, 2, 0);
-                    fn_800ABF8C(actorManager, 2);
+                    ActivateActorManagerWidget(actorManager, 2);
                     fn_800BD73C((u8 *) arg0 + 0x300, 0);
                 }
-                varR30 = fn_800ABF8C(actorManager, 1);
+                varR30 = ActivateActorManagerWidget(actorManager, 1);
                 SetupAimTrailMarker(varR30, (u8 *) arg0 + 0x354, (u8 *) arg0 + 0x324, M2C_FIELD(arg0, f32 *, 0x8600));
                 M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) & 0x7FFFFFFF);
             } else {
-                varR30 = fn_800ABF8C(actorManager, 2);
+                varR30 = ActivateActorManagerWidget(actorManager, 2);
                 fn_800BD73C((u8 *) arg0 + 0x300, 1);
                 fn_800BD6A8(varR30, (u8 *) arg0 + 0x300);
             }
@@ -163,7 +163,7 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
         }
         if (mask & 0x100) {
             if (varR30 != (u8 *) actorManager + 0x70) {
-                varR30 = fn_800ABF8C(actorManager, 0);
+                varR30 = ActivateActorManagerWidget(actorManager, 0);
                 fn_800BDAA8((u8 *) arg0 + 0x324, NULL, 0);
                 memcpy((u8 *) actorManager + 0x7B0, varR30, 0x3A0);
                 MaybeSetSlotModeFlag((u8 *) arg0 + 0x460, 1);
@@ -184,7 +184,7 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
 block_40:
     if ((varR30 == (u8 *) actorManager + 0x70) && (((s8) M2C_FIELD(arg1, u8 *, 0xC) != 0) || ((s8) M2C_FIELD(arg1, u8 *, 0xD) != 0))) {
         memcpy((u8 *) actorManager + 0x7B0, varR30, 0x3A0);
-        varR30 = fn_800ABF8C(actorManager, 2);
+        varR30 = ActivateActorManagerWidget(actorManager, 2);
         fn_800BD73C((u8 *) arg0 + 0x300, 0);
         fn_800BD6A8(varR30, (u8 *) arg0 + 0x300);
         MaybeSetSlotModeFlag((u8 *) arg0 + 0x460, 0);

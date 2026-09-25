@@ -6,7 +6,7 @@ s32 fn_80099F2C(s32 a, s32 b, s32 c);               /* extern */
 s32 fn_8009D334(void *ctx, s32 code);               /* extern */
 s32 AccessBitfieldFlagRecord(void *handle, s32 *outResult);      /* extern */
 void ReleasePadTriggerPopupRecord(void *handle);                     /* extern */
-s32 MaybeGetConfigField0x30(void);                  /* extern */
+s32 GetCardWorkerResult(void);                  /* extern */
 
 /**
  * @note Address: 0x8009E2E8
@@ -29,7 +29,7 @@ s32 MaybeGetConfigField0x30(void);                  /* extern */
  *    +0x14.
  *  - state 2: calls SubmitCardFormatJob(0), sets arg0's own +0x72 s16 field to
  *    8, advances the state byte.
- *  - state 3: reads MaybeGetConfigField0x30() and returns 1 (clearing
+ *  - state 3: reads GetCardWorkerResult() and returns 1 (clearing
  *    +0x72) for a result of 0 or -3, 0xC (setting +0x72 to 0xE) for any
  *    other result, or nothing (falls through, returns -1) for -1.
  * Returns -1 unless a terminal condition above set a different value.
@@ -77,7 +77,7 @@ s32 fn_8009E2E8(void *arg0) {
         *(u8 *) ((u8 *) arg0 + 2) += 1;
         break;
     case 3:
-        configResult = MaybeGetConfigField0x30();
+        configResult = GetCardWorkerResult();
         switch (configResult) {
         case -1:
             break;

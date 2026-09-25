@@ -408,10 +408,10 @@ typedef enum GameStateIndex {
                                        *    `MaybeUpdateLevelStateAttractMode`'s own draw path has one quad draw
                                        *    with NO Champion-mode equivalent at all - a fixed-position corner quad
                                        *    (`lbl_8029EA80..8029EA8C`) whose half-size pulses every frame as
-                                       *    `pulse = 1.0f - shakeScale * fabsf(fn_80140A30(timeAccum, dt))`,
+                                       *    `pulse = 1.0f - shakeScale * fabsf(SinPoly(timeAccum, dt))`,
                                        *    i.e. exactly the `base + constant*abs(sin(timer))` pulsing shape the
                                        *    user independently described watching in-game, BEFORE being told this
-                                       *    formula. `fn_80140A30` itself isn't decompiled yet, but its 2-float
+                                       *    formula. `SinPoly` itself isn't decompiled yet, but its 2-float
                                        *    "phase, delta" signature and monotonically-accumulating 1st argument
                                        *    (`lbl_8029C158`, ticked every elapsed frame) are consistent with a
                                        *    sine-style oscillator. The quad's own real screen position, worked out

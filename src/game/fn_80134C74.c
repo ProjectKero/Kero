@@ -1,74 +1,50 @@
 #include <dolphin/types.h>
 #include "game/fn_80134C74.h"
+#include "game/ActorEventRecord.h"
 
 /**
  * @note Address: 0x80134C74
  * @note Size: 0xFC
+ * @note Match: 100.00% (fuzzy)
  *
- * Finds (or claims) an empty 0x42C-byte slot in the fixed-capacity
- * array at `base+0x530` (count at `base+0x52E`), storing `b` at the new
- * slot's own +4 field and a copy of `*(void**)(base+4)` (a shared type
- * table) at its own +0. Looks up `((s16*)table)[b]` and only commits
- * the slot if that type code is 0x2A or 0x1F: fills +0x1C/+0x20/+0x28
- * from `base`'s own +0x14/+0x414/self fields, then appends `c`, `d`,
- * and a literal 2 (in that order) via a running counter at +8 into a
- * variable-length array based at +0x2C, ending with the counter at 3.
- * Returns 0 on a successful claim, -1 if no empty slot was found or the
- * looked-up type didn't match.
- *
- * Real signature (4-arg, not the previous reconstruction's mismatched
- * 5-arg guess) and full body confirmed via ground-truth disasm - the
- * previous version incorrectly stored `c`'s value at the slot's own +4
- * field (real disasm: `stw r4,4(r7)`, i.e. `b`, not a 3rd/4th-named
- * param) and read the type code from the slot itself instead of the
- * shared `base+4` table. NonMatching: real retail loop is an
- * mtctr/bctr counter-register form with an `lhax` indexed halfword
- * load, neither reproducible from plain C - not chased further, see
- * kero_ps_math_asm_blocks-adjacent precedent for accepted asm-only
- * residual classes.
+ * Binds the first free ActorEventRecord in `owner`'s record array
+ * (count at +0x52E, records at +0x530) to `owner`'s shared code stream
+ * (+0x4), starting at `codeIndex`. The code there must be a stream
+ * marker (0x2A, or 0x1F); otherwise the record is released again and
+ * -1 is returned. On success the record gets its owner-relative
+ * pointers, `arg0`, `arg1` and 2 are pushed onto its argument stack, and
+ * the record's index is returned. Returns -1 if no record is free.
  */
-s32 fn_80134C74(void *base, s32 b, void *c, void *d) {
-    u8 *baseBytes = (u8 *) base;
-    u16 count = *(u16 *) (baseBytes + 0x52E);
-    u8 *slot = baseBytes + 0x530;
+s32 fn_80134C74(void *owner, s32 codeIndex, void *arg0, void *arg1) {
+    u8 *ownerBytes = (u8 *) owner;
+    ActorEventRecord *record = (ActorEventRecord *) (ownerBytes + 0x530);
+    s32 i;
 
-    if (count == 0) {
-        return -1;
-    }
+    for (i = 0; i < *(u16 *) (ownerBytes + 0x52E); i++, record++) {
+        if (record->codes == NULL) {
+            record->result = 0;
+            record->field0xC = 0;
+            record->argSlotIndex = 0;
+            record->flags2 = 0;
+            record->flags1 = 0;
+            record->codeIndex = codeIndex;
+            record->codes = *(s16 **) (ownerBytes + 4);
 
-    for (; count > 0; count--) {
-        if (*(s32 *) slot != 0) {
-            slot += 0x42C;
-            continue;
-        }
-
-        *(s32 *) (slot + 0x10) = 0;
-        *(s32 *) (slot + 0xC) = 0;
-        *(s32 *) (slot + 8) = 0;
-        *(u16 *) (slot + 0x16) = 0;
-        *(u16 *) (slot + 0x14) = 0;
-        *(s32 *) (slot + 4) = b;
-        *(void **) slot = *(void **) (baseBytes + 4);
-
-        {
-            s16 *table = *(s16 **) slot;
-            s16 typeCode = table[b];
-
-            if (typeCode == 0x2A || typeCode == 0x1F) {
-                *(s32 *) (slot + 0x1C) = (s32) (baseBytes + 0x14);
-                *(s32 *) (slot + 0x20) = (s32) (baseBytes + 0x414);
-                *(s32 *) (slot + 0x28) = (s32) base;
-
-                *(void **) (slot + 0x30) = c;
-                *(void **) (slot + 0x34) = d;
-                *(s32 *) (slot + 0x38) = 2;
-                *(s32 *) (slot + 8) = 3;
-
-                return 0;
+            if (record->codes[record->codeIndex] != 0x2A && record->codes[record->codeIndex] != 0x1F) {
+                record->codes = NULL;
+                return -1;
             }
 
-            *(s32 *) slot = 0;
-            return -1;
+            record->field0x1C = ownerBytes + 0x14;
+            record->bitFieldArray = ownerBytes + 0x414;
+            record->ownerPtr = owner;
+            record->argSlotIndex++;
+            record->argSlots[record->argSlotIndex] = (s32) arg0;
+            record->argSlotIndex++;
+            record->argSlots[record->argSlotIndex] = (s32) arg1;
+            record->argSlotIndex++;
+            record->argSlots[record->argSlotIndex] = 2;
+            return i;
         }
     }
 

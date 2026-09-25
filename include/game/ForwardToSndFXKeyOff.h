@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "musyx/musyx.h"
 
-BOOL ForwardToMaybeSafeCallFn80109248(SND_VOICEID vid);
+BOOL ForwardToSndFXKeyOff(SND_VOICEID vid);
 
 #endif

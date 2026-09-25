@@ -8,7 +8,7 @@
 #include "game/PlayUISound.h"
 #include "game/fn_80026D7C.h"
 #include "game/CardWorkerJobs.h"
-#include "game/MaybeGetConfigField0x30.h"
+#include "game/GetCardWorkerResult.h"
 
 
 /**
@@ -34,7 +34,7 @@
  * header-not-local-extern cleanup below), sets `actor->unk44->unk14` to
  * either `0xA` (with `actor->unk18` copied from `state->unk71`) or `0`
  * depending on `state->unk1`, starts movie playback if `state->unk6C` is
- * set, and advances `state->unk2`. Every tick: polls `MaybeGetConfigField0x30()`
+ * set, and advances `state->unk2`. Every tick: polls `GetCardWorkerResult()`
  * (same movie-playback-status poll `WaitAndFadeSaveScreenTransition` uses) and clears
  * `state->unk6C` on completion (`result==0` or `result==-3`) or restarts
  * playback (`SubmitCardUnmountJob(0)`) on any other non-`-1` result. Then runs a
@@ -85,7 +85,7 @@ s32 UpdateSaveScreenActorState(void *state, PadSlot *pad, f32 dt) {
     }
 
     if (*(u8 *) ((u8 *) state + 0x6C) != 0) {
-        result = MaybeGetConfigField0x30();
+        result = GetCardWorkerResult();
         if (result != -1) {
             if (result == 0 || result == -3) {
                 *(u8 *) ((u8 *) state + 0x6C) = 0;

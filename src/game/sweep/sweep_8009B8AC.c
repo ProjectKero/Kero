@@ -12,7 +12,7 @@
  * this table that has been decompiled so far (this one, plus raw m2c
  * reads of the 10 still-undecompiled entries done during this same
  * pass) shares the same "one-time init via a byte flag, then dispatch
- * on MaybeGetConfigField0x30()" shape OR, like this one, a tiny stateless
+ * on GetCardWorkerResult()" shape OR, like this one, a tiny stateless
  * predicate - consistent with a per-phase "is enabled"/"should run"
  * gate function called alongside the real per-phase update handler
  * (arg0 = the shared phase/dispatch context every entry receives per

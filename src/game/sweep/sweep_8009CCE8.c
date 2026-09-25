@@ -9,7 +9,7 @@
  * This is table entry index 1 (0-based) of the 13-entry function-pointer
  * table at .data:0x8016F000-0x8016F034 documented in sweep_8009AA3C.c's
  * comment. Shares the same "one-time init (guarded by the byte flag at
- * +2), then dispatch on MaybeGetConfigField0x30() to pick the next
+ * +2), then dispatch on GetCardWorkerResult() to pick the next
  * sub-state (+0x72) and a return status code" shape as every other
  * decompiled entry - the case 0 sub-dispatch here also reads
  * MaybeGetConfigField0x64()/MaybeGetConfigField0x38()/
@@ -30,7 +30,7 @@
 #include "m2c_macros.h"
 #include "game/CardWorkerJobs.h"
 
-s32 MaybeGetConfigField0x30(void);
+s32 GetCardWorkerResult(void);
 s32 MaybeGetConfigField0x38(void);
 s32 MaybeGetConfigFieldRatio0x34Over0x3C(void);
 s32 MaybeGetConfigField0x64(void);
@@ -43,7 +43,7 @@ s32 fn_8009CCE8(void *arg0) {
         SubmitCardScanRecordsJob(0, (s8 *) arg0 + 0x520);
         M2C_FIELD(arg0, u8 *, 2) = 1;
     }
-    temp_r3 = MaybeGetConfigField0x30();
+    temp_r3 = GetCardWorkerResult();
     switch (temp_r3) {
     case -3:
         M2C_FIELD(arg0, s16 *, 0x72) = 1;

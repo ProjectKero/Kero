@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
 #include "game/CopyActorManagerSlotWidget.h"
-#include "game/fn_800ABF8C.h"
+#include "game/ActivateActorManagerWidget.h"
 #include "game/MaybeSetUnlockFlag.h"
 
 
@@ -52,7 +52,7 @@ s32 fn_80008A8C(void *ctx_, f32 dt) {
     case 0:
         *(s32 *) (ctx + 4) |= 0x10000000 | 0x800;
         CopyActorManagerSlotWidget(actorManager, 1, 0);
-        fn_800ABF8C(actorManager, 1);
+        ActivateActorManagerWidget(actorManager, 1);
 
         if (*(void **) &g_renderSlotHandleTable[6] != NULL) {
             u8 *rec = ctx + (ctx[0xE] * 0xA0) + 0x14;

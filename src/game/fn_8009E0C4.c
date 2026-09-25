@@ -2,7 +2,7 @@
 #include <string.h>
 #include "game/GameState.h"
 #include "game/GameSystem.h"
-#include "game/MaybeGetConfigField0x30.h"
+#include "game/GetCardWorkerResult.h"
 #include "game/fn_8009D334.h"
 #include "game/AccessBitfieldFlagRecord.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
@@ -50,7 +50,7 @@ extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - see game/ValidateSave
  *    kero_branch_duplication_pattern memory) - not found sets the return
  *    value to 1; found calls `SubmitCardDeleteJob(0, *(record+0x5F60))` and
  *    advances `state->unk2` to the next phase.
- *  - phase 3: dispatches on `MaybeGetConfigField0x30()`'s result - -1
+ *  - phase 3: dispatches on `GetCardWorkerResult()`'s result - -1
  *    leaves the return value unset, -5 sets it to 0xC (`state->unk72`=0xD),
  *    0 sets `state->unk72` to 0 and the return value to 1, anything else
  *    just sets the return value to 1.
@@ -139,7 +139,7 @@ s32 fn_8009E0C4(void *state, PadSlot *pad, f32 dt) {
     }
 
     case 3:
-        switch (MaybeGetConfigField0x30()) {
+        switch (GetCardWorkerResult()) {
         case -1:
             break;
 

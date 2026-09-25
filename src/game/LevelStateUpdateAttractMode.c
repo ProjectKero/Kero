@@ -34,7 +34,7 @@
 #include "game/DrawChampionAimRibbon.h"
 #include "game/DrawChampionTrailMarkerDecal.h"
 #include "game/fn_8012F588.h"
-#include "game/fn_80140A30.h"
+#include "game/SinPoly.h"
 #include "game/LerpScreenFadeOverlay.h"
 #include "game/DriveRumbleMotor.h"
 #include "game/fn_8013F894.h"
@@ -64,7 +64,7 @@ extern f32 lbl_8029EA80;
 extern f32 lbl_8029EA84;
 extern f32 lbl_8029EA88;
 extern f32 lbl_8029EA8C;
-extern f32 lbl_8029C158;   /* running elapsed-time accumulator, fed to fn_80140A30 every elapsed frame */
+extern f32 lbl_8029C158;   /* running elapsed-time accumulator, fed to SinPoly every elapsed frame */
 extern f32 lbl_8029BD84;   /* a 2nd copy of the same value stored into lbl_8029BD88 below - real purpose (2 mirrored globals) unconfirmed */
 extern f32 lbl_8029BD88;
 
@@ -153,7 +153,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
 /**
  * @note Address: 0x800977A8
  * @note Size: 0x664
- * @note Match: 78.29% (fuzzy)
+ * @note Match: 78.54% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - real sibling of
  * game/LevelStateUpdate.c's UpdateLevelState (same `g_levelData`
@@ -333,17 +333,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
 
         lbl_8029C158 = lbl_8029C158 + accumStep;
 
-        /* Real call confirmed via ground-truth disasm (NOT m2c's own
-         * mis-rendering, which dropped the 2nd argument entirely and
-         * discarded the return value): `fn_80140A30`'s real header
-         * (game/fn_80140A30.h) is a confirmed 2-arg, f32-returning
-         * function - this call site only computes a fresh value for the
-         * 1st argument, leaving whatever value the preceding calls
-         * (AdvanceScreenFadeOverlay/AccumulateOptionalFloat/
-         * CallPerEligiblePlayerSlot/fn_8013F894) happened to leave in the 2nd float
-         * register - real retail behavior, not a bug introduced here, but
-         * the exact intended 2nd value is unconfirmed (kept as `dt`, a
-         * plausible incidental survivor). The return value feeds a real
+        /* The SinPoly result feeds a real
          * scalar "shake" computation (`kOne - shakeScale *
          * fabsf(result)`) stored into both `lbl_8029BD88`/`lbl_8029BD84` -
          * confirmed via disasm (`ps_abs`/`fnmsubs` on the scalar return,
@@ -361,7 +351,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
          * screen-shake effect elsewhere) rather than renaming to a
          * DEMO-specific name pending texture-content confirmation. */
         {
-            f32 result = fn_80140A30(lbl_8029C158, lbl_8029EA78);
+            f32 result = SinPoly(lbl_8029C158);
             f32 shake = kOne - shakeScale * __fabsf(result);
             lbl_8029BD88 = shake;
             lbl_8029BD84 = shake;

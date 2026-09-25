@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
-#include "game/MaybeGetConfigField0x30.h"
+#include "game/GetCardWorkerResult.h"
 #include "game/CardWorkerJobs.h"
 
 /**
@@ -11,7 +11,7 @@
  * First-time init of a state block (arg0+0x2 guard byte): resets
  * several flag/counter bytes and clears bits 16..19 of arg0+0x4, then
  * (if arg0+0x6C is set) calls SubmitCardUnmountJob(0). Afterward,
- * if arg0+0x6C is still set, reads MaybeGetConfigField0x30() and
+ * if arg0+0x6C is still set, reads GetCardWorkerResult() and
  * either clears arg0+0x6C (result in [-1,1)) or calls
  * SubmitCardUnmountJob(0) again (result outside that range, or
  * == -3) - result == -1 does neither. Returns -1 if arg0+0x6C is set,
@@ -37,7 +37,7 @@ s32 InitConfigDependentState(void *arg0) {
         M2C_FIELD(arg0, u8 *, 2) = 1U;
     }
     if ((u8) M2C_FIELD(arg0, u8 *, 0x6C) != 0) {
-        temp_r3 = MaybeGetConfigField0x30();
+        temp_r3 = GetCardWorkerResult();
         if (temp_r3 != -1) {
             if (temp_r3 < -1) {
                 if (temp_r3 == -3) {

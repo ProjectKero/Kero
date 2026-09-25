@@ -21,7 +21,7 @@
  * over the same record array, registering the match's id field via
  * SubmitCardDeleteJob (was fn_800AEE90 - see game/CardWorkerJobs.c,
  * a sibling of SubmitCardReadByNameJob/SubmitCardReadByIdJob
- * from fn_8009C960); case 3 is a small MaybeGetConfigField0x30
+ * from fn_8009C960); case 3 is a small GetCardWorkerResult
  * dispatch. Confirmed by disasm that `MaybeGetConfigField0x38` (already
  * landed, real signature `s32 MaybeGetConfigField0x38(void)`, zero args)
  * is called with NO arguments here despite m2c's raw guess inferring a
@@ -84,7 +84,7 @@
  * 956 -> 968 bytes). Only the symbol NAMES were stale, not the types -
  * see game/GetConfigFields0x38To0x64.c / dolphin/card/CARDMount.c for
  * the real definitions this now correctly links against. */
-s32 MaybeGetConfigField0x30(void);
+s32 GetCardWorkerResult(void);
 s32 MaybeGetConfigField0x38(void);
 u32 MaybeGetConfigFieldRatio0x34Over0x3C(void);
 s32 CARDProbeEx(s32 channel, s32 *memSize, s32 *sectorSize);
@@ -233,7 +233,7 @@ s32 fn_8009B8C4(void *arg0) {
         }
         return var_r31;
     case 3:
-        temp_r3_5 = MaybeGetConfigField0x30();
+        temp_r3_5 = GetCardWorkerResult();
         switch (temp_r3_5) {
         case -1:
             break;

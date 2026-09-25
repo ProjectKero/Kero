@@ -520,7 +520,7 @@ void fn_80130930(u8 *arg0, DrawItemList *arg1) {
         SetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
         if (*(u8 *) (arg0 + 0x6E7) != 0) {
             *(u8 *) (arg0 + 0x6E7) = 0;
-            ((RenderState *) arg0)->pendingRenderFlags |= 0x100000;
+            ((RenderState *) arg0)->pendingRenderFlags |= RENDER_DIRTY_TEX_COORD_GEN;
         }
         *(u32 *) (arg0 + 0x1170) = 0;
         MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 3U);
@@ -608,13 +608,13 @@ void fn_80130930(u8 *arg0, DrawItemList *arg1) {
                 temp_r3_2 = fn_8013148C(arg0, var_r26, var_r22, (s8) var_r24, arg1);
                 temp_r5_2 = var_r27 + 0x1140;
                 if (*(u8 *) (var_r27 + 0x1140) != var_r24 || temp_r5_2[1] != var_r24) {
-                    ((RenderState *) arg0)->pendingRenderFlags |= (0x400000 << var_r23);
+                    ((RenderState *) arg0)->pendingRenderFlags |= (RENDER_DIRTY_IND_TEX_ORDER0 << var_r23);
                     *(u8 *) (var_r27 + 0x1140) = (u8) var_r24;
                     temp_r5_2[1] = (u8) var_r24;
                 }
                 temp_r6 = var_r27 + 0x1140;
                 if (*(u16 *) (var_r27 + 0x1142) != 0 || temp_r6[3] != 0) {
-                    ((RenderState *) arg0)->pendingRenderFlags |= (0x400000 << var_r23);
+                    ((RenderState *) arg0)->pendingRenderFlags |= (RENDER_DIRTY_IND_TEX_ORDER0 << var_r23);
                     temp_r6[2] = 0;
                     temp_r6[3] = 0;
                 }
@@ -718,7 +718,7 @@ handle_item:
         }
         if (*(u8 *) (arg0 + 0x6E7) != var_r24) {
             *(u8 *) (arg0 + 0x6E7) = (u8) var_r24;
-            ((RenderState *) arg0)->pendingRenderFlags |= 0x100000;
+            ((RenderState *) arg0)->pendingRenderFlags |= RENDER_DIRTY_TEX_COORD_GEN;
         }
         *(s8 *) (arg0 + 0x6EA) = (s8) (var_r20 + 1);
     }

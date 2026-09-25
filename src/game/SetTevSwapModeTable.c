@@ -31,6 +31,6 @@ void SetTevSwapModeTable(s32 index, s32 red, s32 green, s32 blue, s32 alpha) {
         p[1] = (u8) green;
         p[2] = (u8) blue;
         p[3] = (u8) alpha;
-        ((RenderState *) lbl_8029A810)->pendingRenderFlags |= 0x4000000 << index;
+        ((RenderState *) lbl_8029A810)->pendingRenderFlags |= RENDER_DIRTY_TEV_SWAP0 << index;
     }
 }

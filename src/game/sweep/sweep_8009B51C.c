@@ -11,7 +11,7 @@
  * This is table entry index 9 (0-based) of the 13-entry function-pointer
  * table at .data:0x8016F000-0x8016F034 documented in sweep_8009AA3C.c's
  * comment. Shares the same "one-time init (guarded by the byte flag at
- * +2), then dispatch on MaybeGetConfigField0x30() to pick the next
+ * +2), then dispatch on GetCardWorkerResult() to pick the next
  * sub-state (+0x72) and a return status code" shape as every other
  * decompiled entry in this table. arg0+0x4A0/arg0+0x2DF9E0 passed to
  * SubmitCardWriteByNameJob (was fn_800AEC74) match the same two offsets used by table entries 0 and 1
@@ -25,7 +25,7 @@
 
 extern BOOL g_resetHandled;
 
-s32 MaybeGetConfigField0x30(void);
+s32 GetCardWorkerResult(void);
 M2C_UNK fn_8009E6C8(void *);
 #include "game/CardWorkerJobs.h"
 
@@ -46,7 +46,7 @@ s32 fn_8009B51C(void *arg0) {
         SubmitCardWriteByNameJob(0, (CARDStat *) ((s8 *) arg0 + 0x4A0), (s8 *) arg0 + 0x2DF9E0);
         M2C_FIELD(arg0, u8 *, 2) = 1;
     }
-    temp_r3_2 = MaybeGetConfigField0x30();
+    temp_r3_2 = GetCardWorkerResult();
     switch (temp_r3_2) {
     case 0:
         M2C_FIELD(arg0, s16 *, 0x72) = 0;

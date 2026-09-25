@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include "game/ScreenFadeOverlay.h"
+#include "game/Color4f.h"
 #include "game/LerpScreenFadeOverlay.h"
 #include "game/RenderEngine.h"
 #include "game/RenderPipelineState.h"
@@ -35,88 +36,50 @@ extern f32 kScreenFadeOverlayZero; /* shared with game/SetScreenFadeOverlayThres
 /* Still-unclaimed sibling helpers, real f32(f32) trig-shaped easing curves
  * living directly after SinCosPoly (0x801409B0/0x80140A30) - not
  * independently decompiled, out of scope for this landing. */
-#include "game/fn_801409B0.h"
-#include "game/fn_80140A30.h"
+#include "game/CosPoly.h"
+#include "game/SinPoly.h"
 
 /**
  * @note Address: 0x8013FD1C
  * @note Size: 0x320
- * @note Match: 82.85% (fuzzy)
+ * @note Match: 96.88% (fuzzy)
  *
- * The shared `g_screenFadeOverlay`'s own "flush"/draw - real caller
- * convention (per every already-landed caller's own comment, e.g.
- * game/HubTransitionUpdate.c/game/LevelStateUpdate.c) is "call whenever the
- * overlay's own dirty byte at +0 is set"; that check happens in the caller,
- * not here.
+ * Draws a screen-fade overlay: eases t = elapsed/duration by the
+ * overlay's ScreenFadeOverlayEasing curve, lerps colorStart->colorEnd by
+ * t, sets an unlit, untextured one-stage TEV state, and draws a
+ * full-viewport quad in that color at depth `overlay->z`. Callers only
+ * call it while the overlay is active.
  *
- * Reads the overlay's `+1` easing-type byte and `+4`/`+8` elapsed/duration
- * floats, computes `t = elapsed/duration`, and eases it through a real
- * 4-way switch (case order 2, 0, 1, 3 - reconstructed from the real
- * branch-chain shape, not an independently confirmed source order):
- * case 0/default leave t unchanged; case 1 is a real smoothstep curve
- * (`t*t*(3.0-2.0*t)`); cases 2/3 both scale t by PI/2 first, then call one
- * of 2 different still-unclaimed helper functions (0x80140A30/0x801409B0,
- * both real f32(f32) trig-shaped curves living right after SinCosPoly),
- * with case 3 taking the complement (`1.0 - helper(...)`) of its own call.
- *
- * Calls the newly-landed LerpScreenFadeOverlay(dst, overlay+0x10,
- * overlay+0x20, t) to get a lerped RGBA color (overlay+0x10/+0x20 are the
- * start/end color endpoints - see SetScreenFadeOverlayThresholds.c),
- * and GetViewportRect to get the current viewport rect. Sets a fixed
- * unlit/no-cull/1-stage-TEV render state (BindTextTexture(-1) to unbind
- * any texture, a stray `fn_80130614(0, -1)` whose u16 result is unused,
- * then a long already-named SetRenderOption/MaybeSetSlotOption/
- * SetChannelParams/SetTevOrder/SetTexCoordGenCount/
- * MaybeResetTevStage/MaybeSetTevStageParam/MaybeFlushChannelState chain -
- * every callee here is already independently named/confirmed). Quantizes
- * the lerped color to bytes via this project's own established GQR2/
- * g_colorQuantizeScale255 idiom, then draws one real
- * GXBegin(GX_QUADS,0,4) full-viewport quad via GXPosition3f32/
- * GXColor4u8, with Z taken from overlay+0x90 (a still-not-independently-
- * traced computed float from SetScreenFadeOverlayThresholds's own
- * setup).
- *
- * CORRECTS an earlier same-project memory (kero_lbl_80262520_grow_widget_
- * mechanism) that claimed the quad was outset 15px past its top-left
- * corner: a direct DOL float read of the pooled constant this function's
- * own vertex 0/3 X/Y stores actually use is 0.0, not -15.0 - the real
- * quad is a plain (0,0)-(width,height) full-viewport rect.
- *
- * NonMatching - every call target, global, and branch condition is
- * confirmed instruction-for-instruction against retail (cross-checked the
- * full callee list/argument shapes and every pooled constant via direct
- * DOL reads), but the compiled body only matches retail's real
- * instruction stream for a small fraction of its ~200 instructions
- * (~752 vs retail's 800 bytes; a real structural gap, not just a
- * register tie-break) - most likely retail's real source threads the
- * easing `t`/lerped color/viewport rect through differently (e.g. as
- * named locals with different lifetimes, or a differently-shaped
- * if-chain for the easing switch than the `==2` / `<2` / `<4` chain
- * reconstructed here) in a way this first-pass port doesn't reproduce.
- * Not chased further given the size of the 15-function batch this landed
- * alongside - see configure.py's own comment for the same writeup in
- * brief.
+ * NonMatching: same instruction count as retail; the remaining diffs are
+ * register choice in the two sine-easing multiplies, and retail re-reading
+ * kScreenFadeOverlayZero after each GX FIFO write where this compile keeps
+ * it in a register.
  */
 void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
     f32 elapsed = overlay->elapsed;
     f32 duration = overlay->duration;
     u8 easingType = overlay->easingType; 
     f32 t = elapsed / duration;
-    f32 lerpedColor[4];
+    AlignedColor4f lerpedColor;
     f32 viewportRect[6];
-    u8 quantColor[4];
+    GXColor color;
+    GXColor quantColor;
 
-    if (easingType == 2) { // FIXME: let's make an enum for the different easing types. Also, this looks like it was originally a switch.
-        t = fn_80140A30(t * kScreenFadeOverlayEasePi * kScreenFadeOverlayEaseHalfPhase, 0.0f);
-    } else if (easingType < 2) {
-        if (easingType != 0) {
-            t = (kScreenFadeOverlayEaseSmoothstepThree - kScreenFadeOverlayEaseSmoothstepTwo * t) * (t * t);
-        }
-    } else if (easingType < 4) {
-        t = kScreenFadeOverlayEaseComplementOne - fn_801409B0(t * kScreenFadeOverlayEasePi * kScreenFadeOverlayEaseHalfPhase, 0.0f, 0.0f);
+    switch (easingType) {
+    case SCREEN_FADE_EASE_LINEAR:
+        break;
+    case SCREEN_FADE_EASE_SMOOTHSTEP:
+        t = (kScreenFadeOverlayEaseSmoothstepThree - kScreenFadeOverlayEaseSmoothstepTwo * t) * (t * t);
+        break;
+    case SCREEN_FADE_EASE_OUT_SINE:
+        t = SinPoly(kScreenFadeOverlayEasePi * t * kScreenFadeOverlayEaseHalfPhase);
+        break;
+    case SCREEN_FADE_EASE_IN_SINE:
+        t = kScreenFadeOverlayEaseComplementOne - CosPoly(kScreenFadeOverlayEasePi * t * kScreenFadeOverlayEaseHalfPhase);
+        break;
     }
 
-    LerpScreenFadeOverlay(lerpedColor, (f32 *) &overlay->colorStart, (f32 *) &overlay->colorEnd, t);
+    LerpScreenFadeOverlay((f32 *) &lerpedColor, (f32 *) &overlay->colorStart, (f32 *) &overlay->colorEnd, t);
     GetViewportRect(viewportRect);
 
     BindTextTexture(-1);
@@ -154,9 +117,9 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
      * idiom as game/DrawChampionAimRibbon.c/game/ActorEventHandlerCluster_8002866C.c. */
     {
         register f32 ps0, ps1, ps2;
-        register f32 *colorp = lerpedColor;
+        register f32 *colorp = (f32 *) &lerpedColor;
         register f32 *scale = g_colorQuantizeScale255;
-        register u8 *dst = quantColor;
+        register u8 *dst = (u8 *) &quantColor;
         asm {
             psq_l ps2, 0(colorp), 0, 0
             psq_l ps0, 0(scale), 0, 0
@@ -168,19 +131,21 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
         }
     }
 
+    color = quantColor;
+
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
 
     GXPosition3f32(kScreenFadeOverlayZero, kScreenFadeOverlayZero, overlay->z);
-    GXColor4u8(quantColor[0], quantColor[1], quantColor[2], quantColor[3]);
+    GXColor4u8(color.r, color.g, color.b, color.a);
 
     GXPosition3f32(viewportRect[2], kScreenFadeOverlayZero, overlay->z);
-    GXColor4u8(quantColor[0], quantColor[1], quantColor[2], quantColor[3]);
+    GXColor4u8(color.r, color.g, color.b, color.a);
 
     GXPosition3f32(viewportRect[2], viewportRect[3], overlay->z);
-    GXColor4u8(quantColor[0], quantColor[1], quantColor[2], quantColor[3]);
+    GXColor4u8(color.r, color.g, color.b, color.a);
 
     GXPosition3f32(kScreenFadeOverlayZero, viewportRect[3], overlay->z);
-    GXColor4u8(quantColor[0], quantColor[1], quantColor[2], quantColor[3]);
+    GXColor4u8(color.r, color.g, color.b, color.a);
 }
 
 /**

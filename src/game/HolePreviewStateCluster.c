@@ -90,7 +90,7 @@ extern s32 g_gameStateFlags;
 extern void *lbl_80167B98[32];
 
 extern u8 g_stateAssetTable[0xD0];
-extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/WaitAndFadeSaveScreenTransition.c's own copy of this same extern */
+#include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/StereoMonoModeThunk.h"
 
 /* permuter-found register-allocator perturbation (see this function's own

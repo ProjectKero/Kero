@@ -14,8 +14,8 @@
  * @note Size: 0x30
  * @note Match: 100.00% (fuzzy)
  *
- * Retail-contiguous with game/ForwardToMaybeSafeCallFn80109248.c's
- * ForwardToMaybeSafeCallFn80109248 (ends exactly where this starts) -
+ * Retail-contiguous with game/ForwardToSndFXKeyOff.c's
+ * ForwardToSndFXKeyOff (ends exactly where this starts) -
  * same level-exit sound-cleanup thunk cluster. Masks its args and
  * forwards to `sndFXStartEx`
  * (game/sndFXStartEx.c, now landed) with a

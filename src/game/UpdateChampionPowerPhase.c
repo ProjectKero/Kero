@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
 #include "game/GameSystem.h"
-#include "game/fn_800ABF8C.h"
+#include "game/ActivateActorManagerWidget.h"
 #include "game/FreeIndexedElementArray.h"
 #include "game/sweep/fn_80010130.h"
 #include "game/InitAspectRatioStructAndPlaySound.h"
@@ -22,8 +22,8 @@
  *
  * On the first call for this state (`ctx->2 == 0`): same first-frame
  * aim-preview render-state setup this whole aim/turn subsystem shares
- * (`fn_800ABF8C`/`fn_800BDAA8`, matching game/fn_80096540.c's own
- * identical call shape - `fn_800ABF8C`'s own return value is passed
+ * (`ActivateActorManagerWidget`/`fn_800BDAA8`, matching game/fn_80096540.c's own
+ * identical call shape - `ActivateActorManagerWidget`'s own return value is passed
  * straight through as `fn_800BDAA8`'s 1st arg, never stored), sets a flag
  * bit on `ctx->4`, frees/clears `ctx->378` if allocated, copies the
  * active player's own `+0x58` field into `ctx->470`, and - the real "arm
@@ -71,7 +71,7 @@ s32 UpdateChampionPowerPhase(void *ctx_, PadSlot *pad) {
     u8 *ctx = (u8 *) ctx_;
 
     if (ctx[2] == 0) {
-        fn_800BDAA8(fn_800ABF8C((void *) g_actorManager, 0), ctx + 0x324, 0);
+        fn_800BDAA8(ActivateActorManagerWidget((void *) g_actorManager, 0), ctx + 0x324, 0);
         *(s32 *) (ctx + 4) = (*(s32 *) (ctx + 4) & 0xBFFFFFFF) | 0x80000000;
 
         if (*(void **) (ctx + 0x378) != NULL) {

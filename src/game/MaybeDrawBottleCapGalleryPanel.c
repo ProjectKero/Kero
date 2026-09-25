@@ -6,7 +6,7 @@
 #include "game/DrawQuadAtCorners.h"
 #include "game/Message.h"
 #include "game/SetTevPresetA.h"
-#include "game/fn_80140A30.h"
+#include "game/SinPoly.h"
 #include "game/ForwardSimpleEvent1.h"
 #include "game/LanguageStringTables.h"
 #include "game/ActorManager.h"
@@ -73,12 +73,7 @@ static void BindMessageChannelTexture(s32 slotIdx) {
  *
  *  1. Draws a slowly-rotating background panel quad (`lbl_8016DA20[0]`) at
  *     an angle eased from `ctx->0x34` (a free-running timer, incremented
- *     every frame by fn_8008AF9C) via fn_80140A30 - the SAME easing
- *     helper game/InterpolateEasedValue.c already calls. fn_80140A30's
- *     own confirmed signature takes 2 floats, but only f1 is loaded at
- *     this call site (f2 is whatever `SetTextRenderState` etc. left
- *     behind, a dead/don't-care value - same "spurious extra argument"
- *     class as game/LevelStateUpdateAttractMode.c's own fn_800A4FA8 call).
+ *     every frame by fn_8008AF9C) via SinPoly.
  *  2. Draws 2 more static message-channel-textured quads
  *     (`lbl_8016DA20[2]`, using render-slot index 5).
  *  3. Draws a pulsing highlight box behind the currently-focused grid
@@ -120,14 +115,13 @@ static void BindMessageChannelTexture(s32 slotIdx) {
  */
 void MaybeDrawBottleCapGalleryPanel(void *ctx) {
     TexturedRect *base = lbl_8016DA20; /* kept live the whole function - real disasm holds this in one register (r30) from entry to return */
-    f32 unusedEaseArg; /* dead register at this call site - see fn_80140A30 note above */
     f32 easedAngle;
     s32 focusedId;
     u32 highlightColor;
     u8 highlightByte;
     s32 i;
 
-    easedAngle = lbl_8029E790 * fn_80140A30(M2C_FIELD(ctx, f32 *, 0x34), unusedEaseArg) + lbl_8029E78C;
+    easedAngle = lbl_8029E790 * SinPoly(M2C_FIELD(ctx, f32 *, 0x34)) + lbl_8029E78C;
 
     BindMessageChannelTexture(4);
     MaybeSetTevPresetB(1);

@@ -2,7 +2,7 @@
 #include <string.h>
 #include "game/GameState.h"
 #include "game/GameSystem.h"
-#include "game/MaybeGetConfigField0x30.h"
+#include "game/GetCardWorkerResult.h"
 
 extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - the game's own title, used here as a save-record
                                          * validation magic string (see this file's own top comment). */
@@ -49,7 +49,7 @@ s32 MaybeGetConfigField0x44(void); /* real def src/game/GetConfigField0x44.c, no
  * record's own index (recomputed via `index*0x5B40`, not the scan pointer -
  * matches retail's own real codegen) and latches `state->unk2`.
  *
- * Every tick: dispatches on `MaybeGetConfigField0x30()`'s result to pick the
+ * Every tick: dispatches on `GetCardWorkerResult()`'s result to pick the
  * next sub-state (`state->unk72`) and a return status code, the same table
  * shape every sibling handler in this cluster uses - EXCEPT case 0, which
  * here does real extra work instead of just falling through: compares
@@ -121,7 +121,7 @@ s32 ValidateSaveRecordMagicChecksum(void *state, PadSlot *pad, f32 dt) {
         *(u8 *) ((u8 *) state + 2) = 1;
     }
 
-    result = MaybeGetConfigField0x30();
+    result = GetCardWorkerResult();
     switch (result) {
     case 0:
         if (*(u32 *) ((u8 *) state + 0x74) == MaybeGetConfigField0x44()) {

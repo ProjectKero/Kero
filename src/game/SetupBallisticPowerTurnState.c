@@ -10,7 +10,7 @@
 #include "game/fn_80041A14.h"
 #include "game/ScaleRecord.h"
 #include "game/fn_800A2114.h"
-#include "game/fn_800ABF8C.h"
+#include "game/ActivateActorManagerWidget.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/SwitchAnimChannel.h"
 #include "game/fn_8012F588.h"
@@ -236,7 +236,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
             fn_800224DC(anim, 0);
             M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) & 0xBFFFFFFC);
 
-            newActor = fn_800ABF8C(actorManager, 0);
+            newActor = ActivateActorManagerWidget(actorManager, 0);
             M2C_FIELD(newActor, s8 *, 0x2F0) = 1;
             fn_800BDA6C(newActor);
             SetupVec3AddPairedSingle(newActor, M2C_FIELD(rec, void **, 4), kRoundDataField0x3CZero, lbl_8029E9F4, kRoundDataField0x3CZero);
@@ -272,7 +272,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
 
             /* Real Gekko paired-single scale of 2 Vec2-shaped fields by
              * a scalar derived from `lbl_8029E9F8 * arg0->0x2F4` - same
-             * class as game/SetupLevelStateTurn.c's own fn_800ABF8C-adjacent
+             * class as game/SetupLevelStateTurn.c's own ActivateActorManagerWidget-adjacent
              * block (dead store, confirmed via disasm no call consumes
              * these values as arguments here either). */
             {

@@ -98,7 +98,7 @@
 #include "game/CardWorkerJobs.h"
 #include "game/InitPadTriggerPopupRecord.h"
 
-s32 MaybeGetConfigField0x30(void);
+s32 GetCardWorkerResult(void);
 s32 GetLanguage(void);
 M2C_UNK MaybeStoreDualSlotValue(void *, s32);
 M2C_UNK fn_800BA768(void *);
@@ -203,7 +203,7 @@ s32 fn_8009BC80(void *arg0) {
         M2C_FIELD(arg0, u8 *, 2) = M2C_FIELD(arg0, u8 *, 2) + 1;
         break;
     case 3:
-        temp_r3_4 = MaybeGetConfigField0x30();
+        temp_r3_4 = GetCardWorkerResult();
         switch (temp_r3_4) {
         case -1:
             break;

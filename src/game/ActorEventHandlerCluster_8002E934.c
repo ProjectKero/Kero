@@ -36,7 +36,7 @@ extern MotionTrailBuffer g_motionTrailBuffer;
 extern f32 kOneThirtieth;
 extern f32 lbl_8029D004;
 extern f32 lbl_8029D008;
-#include "game/fn_80140A30.h"
+#include "game/SinPoly.h"
 #include "game/OpForwardTableLookupScaledFloat9.h"
 #include "game/OpForwardIntIntFloatInt1.h"
 #include "game/OpForwardRenderSlotMotionFromSlot.h"
@@ -503,35 +503,24 @@ void OpAppendTrailBufferEntry(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002F050
  * @note Size: 0x54
- * @note Match: 80.24% (fuzzy)
+ * @note Match: 84.76% (fuzzy)
  *
  * Neither `record` nor `stack` is read. Zeroes the whole
  * g_motionTrailBuffer (see include/game/MotionTrailBuffer.h - this is
  * the "start of a new cycle" reset every counter in that struct relies
- * on), calls fn_80140690(lbl_8029D004) then fn_80140A30(lbl_8029D004,
- * lbl_8029D008) - fn_80140A30's real 2-arg signature was found while
- * reconciling this file's own stale 1-arg/void local extern against
- * game/InterpolateEasedValue.c's disasm-confirmed one (see game/
- * fn_80140A30.h) - then stores lbl_8029D004/lbl_8029D008 into
- * g_motionTrailBuffer's own `distanceScale` field.
+ * on), calls fn_80140690(lbl_8029D004) then SinPoly(lbl_8029D004), then
+ * stores lbl_8029D004/lbl_8029D008 into g_motionTrailBuffer's own
+ * `distanceScale` field.
  *
- * NOT byte-matched (11 words, 4 bytes shorter here): retail loads BOTH
- * lbl_8029D004 (f1) and lbl_8029D008 (f2) once, up front, before either
- * call - f2 survives untouched through fn_80140690 straight into
- * fn_80140A30's own 2nd arg, and retail's final division reuses
- * fn_80140A30's own f1 return value directly instead of reloading
- * lbl_8029D008, implying the real division is closer to
- * `lbl_8029D004 / fn_80140A30(...)` than a literal re-read of
- * lbl_8029D008 - not reproduced here (would need fn_80140690's own
- * real body decompiled to know what, if anything, it contributes to
- * fn_80140A30's real 1st arg; this compile instead reloads/recomputes
- * fresh at each use per EABI, correct but differently scheduled).
- * Logic/values believed correct; exact residual not chased further.
+ * NonMatching: retail loads lbl_8029D004 (f1) and lbl_8029D008 (f2) once,
+ * up front, and its final division uses SinPoly's f1 return value instead
+ * of reloading lbl_8029D008 - the real statement is likely closer to
+ * `lbl_8029D004 / SinPoly(...)`; not reproduced here.
  */
 void OpResetTrailBufferAndComputeScale(ActorEventRecord *record, void *stack) {
     memset(&g_motionTrailBuffer, 0, sizeof(g_motionTrailBuffer));
     fn_80140690(lbl_8029D004);
-    fn_80140A30(lbl_8029D004, lbl_8029D008);
+    SinPoly(lbl_8029D004);
     g_motionTrailBuffer.distanceScale = lbl_8029D004 / lbl_8029D008;
 }
 
