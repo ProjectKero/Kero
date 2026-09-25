@@ -11,6 +11,7 @@
  * comment: "real EFIGS localized strings extracted from build/orig_main.dol"). */
 
 #include <dolphin/types.h>
+#include "game/LanguagePreviewStrings.h"
 
 extern char lbl_8014953C[];
 extern char lbl_80149558[];

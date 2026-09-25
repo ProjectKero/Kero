@@ -11,12 +11,12 @@
 #include "game/DrawText.h"
 #include "game/RenderPipelineState.h"
 #include "game/HubTransitionHandlers.h"
+#include "game/LanguagePreviewStrings.h"
 
 /* Fundamental UI quad primitive, see game/DrawQuad.c. */
 /* g_languagePreviewStrings: real EFIGS preview-sentence table, .data:0x8016A340
  * (see game/LanguageSelectMenu.c/game/DrawText.c's own comments - only
  * slots 0/1 are ever reachable from this shipped build's selector). */
-extern u8 *g_languagePreviewStrings[5];
 
 extern f32 g_menuCursorScaleMax;
 
@@ -199,6 +199,6 @@ void MaybeDrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *me
     if (cursor != -1) {
         SetFontAtlas(0);
         MaybeBindTextRenderState();
-        DrawText(g_languagePreviewStrings[cursor], 0xFFFF, g_languagePreviewStrings, g_menuCursorScaleMax, lbl_8029CBF4, lbl_8029CBF8);
+        DrawText((u8 *) g_languagePreviewStrings[cursor], 0xFFFF, g_languagePreviewStrings, g_menuCursorScaleMax, lbl_8029CBF4, lbl_8029CBF8);
     }
 }
