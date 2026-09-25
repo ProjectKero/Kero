@@ -27,6 +27,14 @@ extern const f32 kHitReactionField0x28Zero;
  * Finishes by resetting the extra-data +0x28 float to
  * kHitReactionField0x28Zero and +0x26 byte to 2. Real extra-data
  * struct/field names unconfirmed.
+ *
+ * NonMatching, 2/37 insns (raw_bytes_match): retail computes
+ * `g_actorManager->actorPool` directly into r3, then separately loads
+ * `g_actorManager` into r5 for the 3rd arg; this compile instead loads
+ * `g_actorManager` into r5 first and reuses it as the base for the r3
+ * load. Tried a local `s32 actorPool` and a local `ActorManager *am`
+ * alias for both uses - neither changed the allocation. Confirmed MWCC
+ * call-argument register tiebreak, not reachable via source reordering.
  */
 void MaybeFinishHitReaction(Actor *ctx) {
     void *sub = ctx->extraData;
