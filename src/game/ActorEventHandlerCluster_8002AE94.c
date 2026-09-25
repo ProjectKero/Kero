@@ -258,16 +258,7 @@ void OpForwardSoundParams1(ActorEventRecord *dest, void *stackRaw) {
     dest->result = (s32) SpawnActorMarker(stack[-3], (void *) stack[-2], *(f32 *) &stack[-1]);
 }
 
-/* PlaySfxAtPositionA's real signature is (s32 flags16, void *pos,
- * f32 extraFloat) - see game/InvokeMarkerCallbackA.c. `c` (r5) here is a
- * genuinely dead extra int register: this call site's own real disasm
- * still loads a real (non-garbage) value into r5 before the `bl` (this
- * exact call site, 0x8002B26C, is listed among PlaySfxAtPositionA's
- * confirmed callers there), matching retail's own compiled bytes even
- * though the real callee never reads r5. `d` (f1) is NOT dead - it's the
- * real `extraFloat` parameter, threaded through to AddEmitter's own
- * float argument (see game/InvokeMarkerCallbackA.c/game/InvokeMarker.c). */
-extern void PlaySfxAtPositionA(s32 a, void *pos, s32 c, f32 d);
+#include "game/InvokeMarkerCallbackA.h"
 
 /**
  * @note Address: 0x8002B200
@@ -372,15 +363,6 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1(ActorEventRecord *reco
 
     PlaySfxAtPositionB(argStack[-6], vec, *(f32 *) &argStack[-1]);
 }
-
-/* PlaySfxAtPositionA's real signature is (s32 flags16, void *pos,
- * f32 extraFloat) - see game/InvokeMarkerCallbackA.c. `c` (r5) is a
- * genuinely dead extra int register matching this call site's own real
- * register setup (retail loads a real, non-garbage r5 value before the
- * `bl` even though the real callee never reads it). `d` (f1) is NOT
- * dead - it's the real `extraFloat` parameter, threaded through to
- * AddEmitter's own float argument. */
-extern void PlaySfxAtPositionA(s32 a, void *pos, s32 c, f32 d);
 
 /**
  * @note Address: 0x8002B2FC

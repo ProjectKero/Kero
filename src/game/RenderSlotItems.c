@@ -12,7 +12,7 @@
  * this file's own call forwards 3 dead args, the same historical
  * mismatch pattern documented on several sibling files; kept local
  * rather than switching to the shared header. */
-extern void Nop_800AA830(void *a, void *b, s32 c);
+#include "game/Nop_800AA830.h"
 
  /* was fn_801404E0, now landed - see game/TransformPoint.c */
 

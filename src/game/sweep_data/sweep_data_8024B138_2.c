@@ -1665,7 +1665,7 @@ extern void fn_800343F8(void);
 extern void fn_800343F0(void);
 extern void DrawWeightBlendedRenderSlot(void);
 extern void fn_800AA834(void);
-extern void Nop_800AA830(void);
+#include "game/Nop_800AA830.h"
 extern void fn_8008C654(void);
 extern void SetupHubTransitionHintWidget(void);
 extern void UpdateVsArenaSetupState(void);

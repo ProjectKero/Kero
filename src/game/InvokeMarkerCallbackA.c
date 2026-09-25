@@ -1,10 +1,11 @@
 #include <dolphin/types.h>
 #include "game/InvokeMarker.h"
+#include "game/InvokeMarkerCallbackA.h"
 
 /**
  * @note Address: 0x800CC28C
  * @note Size: 0x24
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * A transparent forwarding wrapper: `flags16`/`pos` pass straight
  * through untouched, with a fixed flags8 value of 0x7F added as the
@@ -25,7 +26,7 @@
  * `fmr f30,f1`, stored to +0x2C of the record it builds). Its exact
  * semantic purpose is unconfirmed.
  */
-void PlaySfxAtPositionA(s32 flags16, void *pos, f32 extraFloat) {
+void PlaySfxAtPositionA(s32 flags16, void *pos, s32 unused, f32 extraFloat) {
     PlaySfxAtPosition(flags16, pos, 0x7F, extraFloat);
 }
 
