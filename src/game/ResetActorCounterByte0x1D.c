@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
+#include "game/ResetActorCounterByte0x1D.h"
 
 /**
  * @note Address: 0x800432D0

@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/fn_80062350.h"
+#include "game/CompareAndTriggerHeight.h"
 
 
 /**
