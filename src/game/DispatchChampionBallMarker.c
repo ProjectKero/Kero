@@ -28,16 +28,7 @@
 #define ASM
 #endif
 
-/* MaybeSetActorExtraDataShortField0x28's real body (game/
- * SetActorExtraDataShortField0x28.c, True 100%) returns void - it's a
- * pure 2-field store, never sets up a real return value. This still-
- * NonMatching function's case-7 handler reads r3 after the call as a
- * `void *` and returns it further up the call chain, matching this
- * function's own current (unfinished, 77.8% fuzzy) disasm shape; kept
- * local rather than switching to the real void-returning header, which
- * would make that line a compile error. Not yet independently
- * reverified against retail bytes for this specific residual. */
-extern void *MaybeSetActorExtraDataShortField0x28(void *ctx, s32 value);
+#include "game/SetActorExtraDataShortField0x28.h" /* real canonical return type is void* (its own last-computed `extraData` local, TRUE 0 diff confirmed) - this file's own case-7 handler genuinely reads that same value. */
 /* fn_8002F588's real body (game/ReleaseActorPoolNode.c, True 100%)
  * returns void - same phantom-return-register class as this file's own
  * MaybeSetActorExtraDataShortField0x28 (see that extern's own comment
