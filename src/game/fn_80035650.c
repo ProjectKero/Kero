@@ -21,7 +21,7 @@
 
 extern const f32 kRsqrtNRCoeffs; /* real {3.0f, 0.5f} pair, see game/Vec3NormalizeH.c */
 
-extern void fn_8002F588(void *arg0); /* real 1-arg signature, game/ReleaseActorPoolNode.c (True 100%) - this
+#include "game/ReleaseActorPoolNode.h" /* real 1-arg signature, game/ReleaseActorPoolNode.c (True 100%) - this
                                          file's own m2c guess kept a spurious 2nd arg from a field still
                                          register-resident right before both call sites, same bug class as
                                          this file's own already-fixed fn_80022108/PlaySfxAtPositionB

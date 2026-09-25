@@ -17,6 +17,6 @@
  * polling for job completion to pick their own next sub-state. See
  * include/game/CardWorkerState.h for the full struct writeup.
  */
-s32 MaybeGetConfigField0x30(void) {
+s32 MaybeGetConfigField0x30(void) { // FIXME: update name, no longer maybe
     return g_cardWorkerState.result;
 }

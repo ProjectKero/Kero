@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
 #include "game/Actor.h"
+#include "game/ReleaseActorPoolNode.h"
 
 extern const f32 lbl_8029D010;
 extern const f32 lbl_8029D014;

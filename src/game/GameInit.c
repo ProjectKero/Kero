@@ -64,7 +64,7 @@
  * relocation-name output (raw_bytes_match's diff) over hand computation
  * when they disagree. Real object is 8 bytes total, purpose/name
  * unconfirmed. */
-extern GXColor lbl_8029FDB8;
+extern GXColor lbl_8029FDB8; // FIXME: give it a name, it's a color, is it solid black? is it const? is it always just black?
 
 /**
  * @note Address: 0x8012F68C
