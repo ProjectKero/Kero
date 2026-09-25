@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void DrawFormattedLevelMessage(u8 a, s8 b);
+void DrawFormattedLevelMessage(s32 a, s32 b);
 
 #endif
