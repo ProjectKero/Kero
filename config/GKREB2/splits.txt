@@ -848,7 +848,7 @@ game/fn_80047A00.c:
 	.text       start:0x80047A00 end:0x80047A30
 
 game/AppendActorExtraDataFields.c:
-	.text       start:0x80049D80 end:0x80049E48
+	.text       start:0x80049D80 end:0x80049ED0
 
 game/GetActorExtraDataIntField0x24.c:
 	.text       start:0x8004A698 end:0x8004A6A4

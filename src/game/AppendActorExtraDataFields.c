@@ -93,3 +93,56 @@ void fn_80049DC0(s32 a, Vec *b, f32 c) {
 
     extraData[0x21] = extraData[0x21] + 1;
 }
+
+#include "game/fn_80049E48.h"
+
+/**
+ * @note Address: 0x80049E48
+ * @note Size: 0x88
+ * @note Match: 92.65% (fuzzy)
+ *
+ * NonMatching: D-form-vs-indexed-addressing tiebreak on 2 of the 5
+ * writes (after computing the per-branch entry pointer separately in
+ * each if/else arm, matching retail's own duplicated computation
+ * instead of a shared hoisted one) - 6/34-instruction residual,
+ * accepted as an honest tiebreak.
+ *
+ * Byte-shape-related twin of this file's own fn_80049DC0, but uses a
+ * single shared counter at +0x22 for both arrays: appends `b` (a Vec3)
+ * into a 0xc-byte-stride array at `a`'s own extra-data buffer +0x2C,
+ * indexed by that counter. Then, into a 4-byte-stride array at +0xB4
+ * (same index): if the counter is 0, does nothing to this 2nd array;
+ * if the counter is 1, stores `c` directly; otherwise (>=2) adds `c`
+ * to the value at the previous slot (+0xB4 relative to the current
+ * entry). Finally increments the +0x22 counter. Was previously
+ * unclaimed; sole real caller (game/ActorEventHandlerCluster_8002E934.c)
+ * already used the pre-existing header's real signature.
+ */
+void fn_80049E48(s32 a, Vec *b, f32 c) {
+    u8 *extraData = *(void **) ((u8 *) a + 0x74);
+    u8 idx = extraData[0x22];
+    u8 *entry = extraData + idx * 0xc;
+
+    *(f32 *) (entry + 0x2c) = b->x;
+
+    idx = extraData[0x22];
+    entry = extraData + idx * 0xc;
+    *(f32 *) (entry + 0x30) = b->y;
+
+    idx = extraData[0x22];
+    entry = extraData + idx * 0xc;
+    *(f32 *) (entry + 0x34) = b->z;
+
+    idx = extraData[0x22];
+    if (idx != 0) {
+        if (idx == 1) {
+            entry = extraData + idx * 4;
+            *(f32 *) (entry + 0xb8) = c;
+        } else {
+            entry = extraData + idx * 4;
+            *(f32 *) (entry + 0xb8) = c + *(f32 *) (entry + 0xb4);
+        }
+    }
+
+    extraData[0x22] = extraData[0x22] + 1;
+}
