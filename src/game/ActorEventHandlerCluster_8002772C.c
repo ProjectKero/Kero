@@ -187,6 +187,14 @@ void OpForwardThreeValuesAndResolvedOffset1(ActorEventRecord *record, void *stac
  *
  * Writes `stack[-1]` (as f32, loaded once and reused) into each
  * selected channel's own `+0x58` field.
+ *
+ * NonMatching, 13/30 insns: a pure register-choice tiebreak (retail keeps
+ * the running `base+8`-incrementing pointer in the SAME register that
+ * held the initial base; this compile allocates a separate register for
+ * the derived `pair` pointer). Tried expressing the increment via
+ * `base += 8` directly (no separate `pair` local) instead - regressed to
+ * a 4-byte-shorter, worse-matching shape; reverted. Same residual class
+ * on all 5 OpSetChannelFloatField0xNN siblings in this file.
  */
 void OpSetChannelFloatField0x58(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
