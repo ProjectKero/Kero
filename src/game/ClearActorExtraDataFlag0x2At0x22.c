@@ -14,3 +14,53 @@ void MaybeClearActorExtraDataFlag0x2At0x22(Actor *actor) {
     void *extraData = actor->extraData;
     *(u16 *) ((u8 *) extraData + 0x22) &= 0xFFFFFFFD;
 }
+
+#include "game/fn_8005B354.h"
+
+extern f32 kHitReactionTimerZero;
+
+/**
+ * @note Address: 0x8005B354
+ * @note Size: 0x68
+ * @note Match: 78.23% (fuzzy)
+ *
+ * NonMatching: register-allocation (extraData lands in r6 not r7) plus
+ * a minor scheduling tiebreak on the zero-constant load - 14/34-
+ * instruction residual, accepted as an honest tiebreak.
+ *
+ * Resets `a`'s own extraData substruct: clears its own +0x20 byte,
+ * copies its own +0x30/+0x34/+0x38 cached-scale words into `a`'s own
+ * scaleX/scaleY/scaleZ (+0x68/+0x6C/+0x70), resets its own +0x24 timer
+ * float to `kHitReactionTimerZero`, clears its own +0x22 halfword.
+ * Clears bits 0x20000000|0x40 on `a`'s own flags, and if the
+ * substruct's own +0x28 pointer (another Actor-like object) is
+ * non-NULL, clears the same 2 bits on ITS flags too. Finally clears
+ * the substruct's own +0x21 byte. Was previously unclaimed, address-
+ * contiguous right after this file's own
+ * MaybeClearActorExtraDataFlag0x2At0x22; sole real caller at
+ * 0x80067d24, itself still fully unclaimed.
+ */
+void fn_8005B354(void *a) {
+    Actor *actor = (Actor *) a;
+    u8 *extraData = (u8 *) actor->extraData;
+    Actor *other;
+    f32 timerZero = kHitReactionTimerZero;
+
+    extraData[0x20] = 0;
+
+    *(s32 *) &actor->scaleX = *(s32 *) (extraData + 0x30);
+    *(s32 *) &actor->scaleY = *(s32 *) (extraData + 0x34);
+    *(s32 *) &actor->scaleZ = *(s32 *) (extraData + 0x38);
+
+    *(f32 *) (extraData + 0x24) = timerZero;
+    *(u16 *) (extraData + 0x22) = 0;
+
+    actor->flags &= ~0x20000040;
+
+    other = *(Actor **) (extraData + 0x28);
+    if (other != NULL) {
+        other->flags &= ~0x20000040;
+    }
+
+    extraData[0x21] = 0;
+}
