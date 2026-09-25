@@ -7,7 +7,35 @@
 #include "game/ActorManager.h"
 #include "game/Actor.h"
 
+#include "game/fn_800B19D8.h"
+
 extern f32 lbl_8029ED48;
+
+/**
+ * @note Address: 0x800B19D8
+ * @note Size: 0x24
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Adds `b` (a Vec3) into `a` in place (`a->x += b->x`, `a->y += b->y`,
+ * `a->z += b->z`), via a real Gekko paired-single `ps_add`. Was
+ * previously unclaimed, address-contiguous right before this file's
+ * own generic actor allocator; 8 real call sites confirmed (all within
+ * fn_800B1588, itself still fully unclaimed).
+ */
+void fn_800B19D8(register Vec *a, register Vec *b) {
+#ifdef __MWERKS__ // clang-format off
+    asm {
+        psq_l  f0, 0(a), 0, 0
+        psq_l  f2, 0(b), 0, 0
+        psq_l  f1, 8(a), 1, 0
+        psq_l  f3, 8(b), 1, 0
+        ps_add f0, f0, f2
+        ps_add f1, f1, f3
+        psq_st f0, 0(a), 0, 0
+        psq_st f1, 8(a), 1, 0
+    }
+#endif // clang-format on
+}
 
 /**
  * @note Address: 0x800B19FC
