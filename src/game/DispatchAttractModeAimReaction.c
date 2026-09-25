@@ -40,7 +40,7 @@
 #define ASM
 #endif
 
-extern void fn_8004F678(void);
+#include "game/fn_8004F678.h"
 #include "game/InitRumbleChannelPattern.h" /* real canonical 6-arg
                                          (void*, s32, f32,f32,f32,f32)
                                          shape, matching

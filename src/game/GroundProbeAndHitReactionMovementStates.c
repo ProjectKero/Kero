@@ -138,7 +138,7 @@ extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA 
 #include "game/fn_8003E43C.h"
 #include "game/fn_800128F8.h"
 /* real out-param shape confirmed at 3 call sites (a 3-word position plus a trailing s32) */
-extern void fn_8004F678(void *levelData);
+#include "game/fn_8004F678.h"
 
 
 extern u8 lbl_8029BC4C; /* opaque record forwarded to fn_8012B7E4, not independently decoded */
@@ -887,7 +887,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
             if (*(u8 *) (obj + 0x7E) <= 4U) {
                 *(u8 *) (obj + 0x7E) = 0;
                 *(s32 *) ((u8 *) g_levelData + 4) &= 0xFBFFFFFF;
-                fn_8004F678(g_levelData);
+                fn_8004F678();
             }
         }
     }
@@ -1340,7 +1340,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
         if (*(u8 *) (obj + 0x7E) > 4U) {
             fn_800224DC(arg0, 0x20);
             *(s32 *) ((u8 *) g_levelData + 4) &= 0xFBFFFFFF;
-            fn_8004F678(g_levelData);
+            fn_8004F678();
             return;
         }
 

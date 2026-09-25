@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/fn_8004F678.h"
 
 extern void *g_levelData;
 

@@ -39,12 +39,7 @@
 #endif
 
 
-/* This cluster's own already-established 0-arg shape (game/DispatchAttractModeAimReaction.c) -
- * a DIFFERENT, 1-arg shape (`fn_8004F678(void *levelData)`) exists at
- * game/UpdateHoleCompletionMovementState.c, a genuine cross-file mismatch not reconciled here,
- * matching this cluster's own established convention of flagging rather
- * than guessing. */
-extern void fn_8004F678(void);
+#include "game/fn_8004F678.h" /* real canonical 0-arg signature - see that header's own doc comment */
 #include "game/ArcSinPoly.h"
 extern const f32 kHalfPi;
 #include "game/InitRumbleChannelPattern.h"

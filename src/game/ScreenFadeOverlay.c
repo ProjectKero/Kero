@@ -100,13 +100,13 @@ extern f32 kScreenFadeOverlayZero; /* shared with game/SetScreenFadeOverlayThres
 void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
     f32 elapsed = overlay->elapsed;
     f32 duration = overlay->duration;
-    u8 easingType = overlay->easingType;
+    u8 easingType = overlay->easingType; 
     f32 t = elapsed / duration;
     f32 lerpedColor[4];
     f32 viewportRect[6];
     u8 quantColor[4];
 
-    if (easingType == 2) {
+    if (easingType == 2) { // FIXME: let's make an enum for the different easing types. Also, this looks like it was originally a switch.
         t = fn_80140A30(t * kScreenFadeOverlayEasePi * kScreenFadeOverlayEaseHalfPhase, 0.0f);
     } else if (easingType < 2) {
         if (easingType != 0) {

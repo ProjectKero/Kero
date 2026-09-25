@@ -121,7 +121,7 @@ extern f32 lbl_8029CB74;
  * inferred strictly from THIS function's own real disasm at each call
  * site, not independently confirmed against their own bodies. */
 extern s32 fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
-extern void fn_8004F678(void *levelData);
+#include "game/fn_8004F678.h"
 /* SetVec3.h/SetupVec3AddPairedSingle.h - real headers, used directly (was flagged
  * by a scattered-extern scan: local externs here disagreed with both on
  * type AND arg count - see the SetupVec3AddPairedSingle call site's own comment for the
@@ -438,7 +438,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
             }
 
             *(u32 *) ((u8 *) g_levelData + 4) &= ~0x4000000;
-            fn_8004F678(g_levelData);
+            fn_8004F678();
 
             if (!(*(u32 *) (obj + 0) & 0x2000)) {
                 u8 *n2 = *(u8 **) (*(u8 **) (obj + 0xd0) + 4);
@@ -600,7 +600,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                         }
                     }
                     *(u32 *) ((u8 *) g_levelData + 4) &= ~0x4000000;
-                    fn_8004F678(g_levelData);
+                    fn_8004F678();
                 }
             }
         }

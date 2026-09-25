@@ -13,13 +13,7 @@ extern f32 lbl_8029CB14;
 extern const f32 lbl_8029CB0C; /* 100.0f - marker callback radius/scale */
 extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant table - see game/UpdateSwingCorridorMovementState.c's own extern comment */
 
-/* fn_8004F678 takes no real argument at this call site - real disasm
- * never sets up r3 before the `bl` (r3 still holds this function's own
- * `actor` param, unused by the callee); matches the plain
- * `void fn_8004F678(void)` seen at 2 other already-landed call sites
- * (game/DispatchAttractModeAimReaction.c/game/UpdateChampionSwingPhase.c), not the
- * `fn_8004F678(void *levelData)` guess used elsewhere. */
-extern void fn_8004F678(void);
+#include "game/fn_8004F678.h" /* real canonical 0-arg signature - see that header's own doc comment */
 
 /**
  * @note Address: 0x800128F8

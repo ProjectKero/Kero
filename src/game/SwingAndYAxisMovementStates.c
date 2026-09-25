@@ -123,7 +123,7 @@ extern f32 lbl_8029CB80;
 
 #include "game/fn_80140DE4.h"
 extern u8 lbl_80168EE0[];
-extern void fn_8004F678(void *levelData);
+#include "game/fn_8004F678.h"
 
 /* Repeated Gekko paired-single islands (subtract/normalize, cross-
  * product-shuffle) - shared as macros per game/kero_ps_math_asm_blocks
@@ -1758,7 +1758,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
     if (*(u32 *) (obj + 0) & 0x80000000U) {
         *(s32 *) (obj + 0) = (*(s32 *) (obj + 0) & ~0x4211) | 0x20;
         *(s32 *) ((u8 *) g_levelData + 4) &= 0xFBFFFFFF;
-        fn_8004F678(g_levelData);
+        fn_8004F678();
         if (*(s32 *) (obj + 0) & 0x1000) {
             fn_800224DC(arg0, 0x14);
             UpdateSwingCorridorMovementState(arg0, arg1, farg0);
