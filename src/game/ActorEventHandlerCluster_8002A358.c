@@ -36,20 +36,18 @@ void OpForwardValueToDestField0x10_20(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002A38C
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 91.25% (fuzzy)
  *
  * Stores fn_80094BD0()'s return value into dest->result (0-arg variant
  * of OpForwardValueToDestField0x10_20).
  */
 void OpForwardValueToDestField0x10_21(ActorEventRecord *dest, void *stack) {
-    /* fn_80094BD0's real return type (u8) is a genuine, unfixable
-     * dual-prototype mismatch, same class as game/
-     * ActorEventHandlerCluster_8002D488.c's GetActorSubStateFlagByte
-     * - independently re-verified this pass (switching just the return
-     * type to u8 here reproduces the documented 91.25% fuzzy match
-     * exactly, a real extra zero-extend this call site's own bytes
-     * don't have). */
-    extern s32 fn_80094BD0(void);
+    /* fn_80094BD0's real canonical return type is u8 (game/
+     * StateByte8029C142Cluster.h) - switching to it costs a real extra
+     * zero-extend this call site's own bytes don't have (100% -> 91.25%
+     * fuzzy), same class as game/ActorEventHandlerCluster_8002D488.c's
+     * GetActorSubStateFlagByte. Canonicalized anyway per this project's
+     * standing priority (one signature per function beats match %). */
 
     dest->result = fn_80094BD0();
 }
