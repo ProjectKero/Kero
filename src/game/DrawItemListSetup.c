@@ -180,7 +180,7 @@ typedef struct ChanColorSource {
 /**
  * @note Address: 0x8013148C
  * @note Size: 0x4B4
- * @note Match: 34.82%
+ * @note Match: 73.93% (fuzzy)
  *
  * Per-item texture-object setup (GXInitTexObjWrapMode/GXInitTexObjLOD,
  * marking base+0x6E8/+0x1170 dirty when they change - the same table
