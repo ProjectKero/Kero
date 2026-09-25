@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/fn_800AFFB4.h"
 #include "game/ActorManager.h"
 #include "game/AdvanceAnimTimerAndEvaluate.h"
 #include "game/fn_800224DC.h"
@@ -64,15 +65,16 @@ extern f32 lbl_8029CB04;
  * independently confirmed against fn_800AFFB4/fn_800B7328/fn_800B32D0's
  * own bodies. */
 
-/* fn_800AFFB4(out, x): `out` is a pointer into the MIDDLE of a caller-
+/* fn_800AFFB4: `out` is a pointer into the MIDDLE of a caller-
  * owned scratch record - confirmed via disasm because the SAME physical
  * stack bytes get read at both NEGATIVE and POSITIVE offsets relative to
  * different calls' own `out` argument in this very function (see the
  * `st` scratch frame below, modeled as one flat buffer rather than
  * several named locals specifically to preserve that real aliasing).
  * Returns a 0-4 band code that the caller uses to pick one of the
- * fields `out` wrote. */
-extern s32 fn_800AFFB4(void *out, s32 x);
+ * fields `out` wrote. Real canonical signature is 3-arg (game/
+ * fn_800AFFB4.h); 2nd param genuinely unread, filled with 0 at these
+ * 2-arg-only call sites. */
 
 /* fn_800B7328/fn_800B32D0: both take 4 pointer args (GPR r3-r6) then 3
  * float args (FPR f1-f3) - confirmed via disasm, the trailing 2 floats
@@ -154,13 +156,13 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
 
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
-    band = fn_800AFFB4(st + 0x19c, *(s32 *) (self + 0x38));
+    band = fn_800AFFB4(st + 0x19c, 0, *(s32 *) (self + 0x38));
     if (band == 0 || !(*(s32 *) ((u8 *) *(void **) (st + 0x1cc) + 0x10) & 0x1000)) {
         UpdateCorridorFallbackSearchMovementState(arg0, arg1, farg0);
         return;
     }
 
-    band = fn_800AFFB4(st + 0x158, *(s32 *) (self + 0x38));
+    band = fn_800AFFB4(st + 0x158, 0, *(s32 *) (self + 0x38));
     switch (band) {
     case 1:
         bound = *(f32 *) (st + 0x17c);

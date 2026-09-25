@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/fn_800AFFB4.h"
 #include "game/ActorManager.h"
 #include "game/GroundProbeAsm.h"
 #include "game/fn_80041A14.h"
@@ -52,17 +53,10 @@ extern f32 fn_80140E6C(void *dir);
  * undecompiled, out of this pass's scope) immediately overwrites its
  * incoming r4 with g_actorManager without ever reading it - confirmed
  * via this project's own ground-truth disasm of fn_800AFFB4 itself,
- * not just inferred from a call site. The 2nd parameter is therefore a
- * real but functionally-unused formal parameter whose exact value
- * still has to match retail's own register content at each individual
- * call site (same class as game/UpdateYWindowMovementState.c's own
- * `fn_800AFFB4(st, *(s32 *) (self + 0x38))`) - this file's 2 call
- * sites pass genuinely different real expressions (`obj` itself at the
- * first, `self->0x38`'s raw bits at the second, matching
- * UpdateYWindowMovementState.c's own identical shape). Kept `s32` to
- * match that established sibling convention; the pointer argument at
- * the first call site is passed via a same-width cast. */
-extern s32 fn_800AFFB4(void *out, s32 x);
+ * not just inferred from a call site. Real canonical signature is
+ * 3-arg (game/fn_800AFFB4.h); this file's 2 call sites are 2-arg-only
+ * (no 3rd register confirmed live), so the middle unused param is
+ * filled with 0. */
 
 /**
  * @note Address: 0x80018320
@@ -133,7 +127,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
     *(s32 *) (hp + 4) = *(s32 *) (self + 0x38);
     *(s32 *) (hp + 8) = *(s32 *) (self + 0x3c);
     *(s32 *) (hp + 0xc) = *(s32 *) (self + 0x40);
-    flags = fn_800AFFB4(hp, (s32) companion);
+    flags = fn_800AFFB4(hp, 0, (s32) companion);
 
     if (!(flags & 2)) {
         return 0;
@@ -248,7 +242,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
                     *(s32 *) (hp2 + 4) = *(s32 *) (self + 0x38);
                     *(s32 *) (hp2 + 8) = *(s32 *) (self + 0x3c);
                     *(s32 *) (hp2 + 0xc) = *(s32 *) (self + 0x40);
-                    band = fn_800AFFB4(hp2, *(s32 *) (self + 0x38));
+                    band = fn_800AFFB4(hp2, 0, *(s32 *) (self + 0x38));
 
                     switch (band) {
                     case 1:

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/fn_800AFFB4.h"
 #include "game/ActorManager.h"
 #include <dolphin/mtx.h>
 #include "game/AdvanceAnimTimerAndEvaluate.h"
@@ -246,15 +247,6 @@ extern void fn_8004F678(void *levelData);
  * sites project-wide. 53.89% -> 54.29% fuzzy.
  */
 void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
-    /* FLAGGED, NOT RESOLVED: fn_800AFFB4's own real canonical definition
-     * (game/fn_800AFFB4.c, no header) is a 2-arg `s32 fn_800AFFB4(void
-     * *out, s32 x)` - this call site (and UpdateSwingRotationMovementState's
-     * own below) genuinely passes 3 arguments, and
-     * game/GroundProbeAndHitReactionMovementStates.c's own
-     * UpdateCorridorFallbackSearchMovementState call site has the same
-     * disagreement. Not resolved here - kept function-local pending a real
-     * ground-truth disasm pass at each of these specific call sites. */
-    extern s32 fn_800AFFB4(void *out, s32 z, s32 x);
     u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
 
@@ -912,11 +904,6 @@ tail:
  * math hand-transcribed as inline asm (m2c cannot decode ps_* math).
  */
 void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
-    /* raw GPR word args (lwz/stw at this call site, not lfs) - confirmed
-     * NOT real float params despite the source values being f32 bit
-     * patterns. Same real 3-arg shape UpdateSwingCorridorMovementState
-     * uses. */
-    extern s32 fn_800AFFB4(void *out, s32 z, s32 x);
     extern s32 fn_8001C3B8(void *actor, void *obj, f32 dt);
     u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
@@ -1373,15 +1360,11 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
     }
 
     {
-        /* Still-undecompiled callee out of this pass's scope - real 2-arg
-         * shape confirmed via this function's own real disasm at each
-         * call site, not chased transitively. */
-        extern s32 fn_800AFFB4(void *out, s32 x);
         s32 band;
         f32 bound;
         u8 st[0x30];
 
-        band = fn_800AFFB4(st, *(s32 *) (self + 0x38));
+        band = fn_800AFFB4(st, 0, *(s32 *) (self + 0x38));
         switch (band) {
         case 1:
             bound = *(f32 *) (st + 0x24);
@@ -1753,12 +1736,10 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
     /* fn_800AFFB4's own `out` argument is a pointer into the MIDDLE of a
      * caller-owned scratch record (see game/UpdateCorridorFollowMovementState.c's
      * own doc comment for the full writeup of this cluster-wide idiom).
-     * Some call sites in this function additionally leave a 2nd word live
-     * in a register beyond `out`/`y` - not confirmed as a real 3rd
-     * argument (same unresolved ambiguity noted in
-     * game/UpdateCorridorFollowMovementState.c), so kept at this
-     * cluster's already-established 2-arg shape for consistency. */
-    extern s32 fn_800AFFB4(void *out, s32 y);
+     * Real canonical signature is 3-arg (game/fn_800AFFB4.h) - the 2nd
+     * param is genuinely unread by the callee, filled with 0 here since
+     * no real 3rd register was confirmed live at these specific call
+     * sites. */
     /* fn_8001C3B8's real arity is genuinely ambiguous across this
      * cluster's own call sites (UpdateSwingRotationMovementState calls it
      * with just 3 args; here a 4th word is also live at the real `bl`) -
@@ -1882,7 +1863,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
             f32 bound;
             u8 st[0x30];
 
-            band = fn_800AFFB4(st, *(s32 *) &posY);
+            band = fn_800AFFB4(st, 0, *(s32 *) &posY);
             switch (band) {
             case 1:
                 bound = *(f32 *) (st + 0x24);
@@ -1912,7 +1893,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                     }
 
                     if (zone != 0xA) {
-                        s32 band2 = fn_800AFFB4(st, *(s32 *) &posX);
+                        s32 band2 = fn_800AFFB4(st, 0, *(s32 *) &posX);
 
                         if (band2 != 0 && (*(s32 *) ((u8 *) *(void **) (st + 0x2c) + 0x10) & 0x1000)) {
                             /* Both sub-paths below fall through into the
@@ -1996,7 +1977,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
             /* not spawning this frame - nudge the blended Y toward a
              * 2nd band-boundary classification before committing it */
             if ((u32) *(u32 *) (obj + 0xB8) >= 0x31FU) {
-                s32 band3 = fn_800AFFB4(st, *(s32 *) &posX);
+                s32 band3 = fn_800AFFB4(st, 0, *(s32 *) &posX);
                 switch (band3) {
                 case 1:
                     if ((posY - *(f32 *) (st + 0x24)) > lbl_8029CB08) {
@@ -2097,7 +2078,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                         TransformPoint(mid, mid, mtx);
                     }
 
-                    band4 = fn_800AFFB4(st, *(s32 *) &mid[1]);
+                    band4 = fn_800AFFB4(st, 0, *(s32 *) &mid[1]);
                     switch (band4) {
                     case 1:
                         bound2 = *(f32 *) (st + 0x24);

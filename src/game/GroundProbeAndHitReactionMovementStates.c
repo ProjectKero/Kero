@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/fn_800AFFB4.h"
 #include "game/ActorManager.h"
 #include <dolphin/mtx.h>
 #include <dolphin/mtx.h>
@@ -2143,7 +2144,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                      * call sites. Not resolved here either - kept
                      * function-local pending a real ground-truth disasm
                      * pass at this specific call site. */
-                    extern s32 fn_800AFFB4(void *out, s32 y, s32 x);
+                    
                     f32 threshold;
                     s32 band;
 

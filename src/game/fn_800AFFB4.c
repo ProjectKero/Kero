@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/fn_800AFFB4.h"
 #include "game/ActorManager.h"
 #include "game/CollisionNode.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
@@ -142,7 +143,7 @@ extern f32 lbl_8029ED40; /* -FLT_MAX - "no floor found yet" sentinel */
  * (rather than storing into `hitLocal` before the call) is the likely
  * next lever, not yet tried.
  */
-s32 fn_800AFFB4(void *out, s32 x) {
+s32 fn_800AFFB4(void *out, s32 unused, s32 x) {
     u8 *o = (u8 *) out;
     CollisionNode *node = g_actorManager->field0x14;
     f32 floorHeight = lbl_8029ED40;
