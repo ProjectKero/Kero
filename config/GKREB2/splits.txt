@@ -596,6 +596,9 @@ game/ReleaseActorPoolNode.c:
 game/AllocChildActorWithShapeRecordBuffer.c:
 	.text       start:0x8002F628 end:0x8002F8D8
 
+game/fn_80032148.c:
+	.text       start:0x80032148 end:0x800321B0
+
 game/sweep/sweep_80032930.c:
 	.text       start:0x80032930 end:0x80032A60
 
