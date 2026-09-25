@@ -1919,7 +1919,7 @@ game/fn_800B0384.c:
 	.text       start:0x800B0384 end:0x800B08E8
 
 game/CheckRenderSlotState.c:
-	.text       start:0x800B09FC end:0x800B0A2C
+	.text       start:0x800B09FC end:0x800B0A70
 
 game/AllocActor.c:
 	.text       start:0x800B19D8 end:0x800B1B38
