@@ -3,12 +3,23 @@
 
 #include <dolphin/types.h>
 
-void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5D(void);
-void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5B(void);
-void ForwardZeroArgToMaybeSafeCallFn801090E0Category0x1(void);
-void ForwardZeroArgToMaybeSafeCallFn801090E0Category0x80(void);
-void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x83(void);
-void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0xA(void);
-void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x7(void);
+/* Real signature is 2-arg, not 0 ("ZeroArg" in the name is a stale
+ * misnomer from before a real caller was found) - confirmed via
+ * game/ActorEventHandlerCluster_8002AE94.c, which already calls these
+ * with 2 real argSlot values (stack[-2]/stack[-1]). Each one silently
+ * forwards both straight through to its own real 2-arg
+ * LevelExitSoundCategoryThunks.h target via register residency -
+ * receiving them as real named parameters and passing them through
+ * compiles identically (a value already in the right register costs
+ * nothing to "forward"), so this is the honest canonical shape, not
+ * just the 0-arg tail-call shape ground-truth disasm ALSO shows for
+ * these specific functions' own bodies in isolation. */
+void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5D(s32 a, u8 b);
+void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5B(s32 a, u8 b);
+void ForwardZeroArgToMaybeSafeCallFn801090E0Category0x1(s32 a, u16 b);
+void ForwardZeroArgToMaybeSafeCallFn801090E0Category0x80(s32 a, u16 b);
+void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x83(s32 a, u8 b);
+void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0xA(s32 a, u8 b);
+void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x7(s32 a, u8 b);
 
 #endif

@@ -1,33 +1,23 @@
 #include <dolphin/types.h>
+#include "game/ForwardTwoValuesHandlerCluster_800CB970.h"
+#include "game/LevelExitSoundCategoryThunks.h"
 
-/* Each thunk below genuinely calls its real target with ZERO C-visible
- * arguments, relying on register residency to forward the caller's own
- * original arg0/arg1 straight through untouched - confirmed via disasm,
- * not an m2c artifact (see each thunk's own doc comment). The real
- * targets (2026-09-10: renamed Thunk_800CDxxx, real 2-arg signatures -
- * see include/game/LevelExitSoundCategoryThunks.h) can't be declared via
- * that real header here, since a visible multi-arg prototype would make
- * this file's own deliberate 0-arg calls a hard compile error; these
- * local 0-arg externs are the correct, intentional exception. */
-extern void ForwardToMaybeSafeCallFn80108FFCCategory0x5D(void);
-extern void ForwardToMaybeSafeCallFn80108FFCCategory0x5B(void);
-extern void ForwardToMaybeSafeCallFn801090E0Category0x1(void);
-extern void ForwardToMaybeSafeCallFn801090E0Category0x80(void);
-extern void ForwardToMaybeSafeCallFn80108FFCCategory0x83(void);
-extern void ForwardToMaybeSafeCallFn80108FFCCategory0xA(void);
-extern void ForwardToMaybeSafeCallFn80108FFCCategory0x7(void);
+/* Each thunk below genuinely forwards its own 2 real arguments straight
+ * through to its own real target (see include/game/
+ * LevelExitSoundCategoryThunks.h) - real caller confirmed in
+ * game/ActorEventHandlerCluster_8002AE94.c. */
 
 /**
  * @note Address: 0x800CB970
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Target of game/ForwardTwoValues13.c's OpForwardTwoValues13: ignores
- * both incoming argSlot values and tail-calls ForwardToMaybeSafeCallFn80108FFCCategory0x5D (not
- * independently decompiled) with no arguments of its own.
+ * Target of game/ForwardTwoValues13.c's OpForwardTwoValues13: forwards
+ * both incoming argSlot values straight through to
+ * ForwardToMaybeSafeCallFn80108FFCCategory0x5D's own real 2-arg signature.
  */
-void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5D(void) {
-    ForwardToMaybeSafeCallFn80108FFCCategory0x5D();
+void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5D(s32 a, u8 b) {
+    ForwardToMaybeSafeCallFn80108FFCCategory0x5D(a, b);
 }
 
 /**
@@ -36,11 +26,11 @@ void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5D(void) {
  * @note Match: 100% (fuzzy)
  *
  * Target of game/ForwardTwoValues12.c's OpForwardTwoValues12: same
- * ignore-args-and-tail-call shape as ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5D above, target
+ * forward-both-args shape as ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5D above, target
  * ForwardToMaybeSafeCallFn80108FFCCategory0x5B.
  */
-void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5B(void) {
-    ForwardToMaybeSafeCallFn80108FFCCategory0x5B();
+void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5B(s32 a, u8 b) {
+    ForwardToMaybeSafeCallFn80108FFCCategory0x5B(a, b);
 }
 
 /**
@@ -51,8 +41,8 @@ void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x5B(void) {
  * Target of game/ForwardTwoValues11.c's OpForwardTwoValues11: same
  * shape, target ForwardToMaybeSafeCallFn801090E0Category0x1.
  */
-void ForwardZeroArgToMaybeSafeCallFn801090E0Category0x1(void) {
-    ForwardToMaybeSafeCallFn801090E0Category0x1();
+void ForwardZeroArgToMaybeSafeCallFn801090E0Category0x1(s32 a, u16 b) {
+    ForwardToMaybeSafeCallFn801090E0Category0x1(a, b);
 }
 
 /**
@@ -63,8 +53,8 @@ void ForwardZeroArgToMaybeSafeCallFn801090E0Category0x1(void) {
  * Target of game/ForwardTwoValues10.c's OpForwardTwoValues10: same
  * shape, target ForwardToMaybeSafeCallFn801090E0Category0x80.
  */
-void ForwardZeroArgToMaybeSafeCallFn801090E0Category0x80(void) {
-    ForwardToMaybeSafeCallFn801090E0Category0x80();
+void ForwardZeroArgToMaybeSafeCallFn801090E0Category0x80(s32 a, u16 b) {
+    ForwardToMaybeSafeCallFn801090E0Category0x80(a, b);
 }
 
 /**
@@ -75,8 +65,8 @@ void ForwardZeroArgToMaybeSafeCallFn801090E0Category0x80(void) {
  * Target of game/ForwardTwoValues9.c's OpForwardTwoValues9: same
  * shape, target ForwardToMaybeSafeCallFn80108FFCCategory0x83.
  */
-void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x83(void) {
-    ForwardToMaybeSafeCallFn80108FFCCategory0x83();
+void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x83(s32 a, u8 b) {
+    ForwardToMaybeSafeCallFn80108FFCCategory0x83(a, b);
 }
 
 /**
@@ -87,8 +77,8 @@ void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x83(void) {
  * Target of game/ForwardTwoValues8.c's OpForwardTwoValues8: same
  * shape, target ForwardToMaybeSafeCallFn80108FFCCategory0xA.
  */
-void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0xA(void) {
-    ForwardToMaybeSafeCallFn80108FFCCategory0xA();
+void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0xA(s32 a, u8 b) {
+    ForwardToMaybeSafeCallFn80108FFCCategory0xA(a, b);
 }
 
 /**
@@ -99,8 +89,8 @@ void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0xA(void) {
  * Target of game/ForwardTwoValues7.c's OpForwardTwoValues7: same
  * shape, target ForwardToMaybeSafeCallFn80108FFCCategory0x7.
  */
-void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x7(void) {
-    ForwardToMaybeSafeCallFn80108FFCCategory0x7();
+void ForwardZeroArgToMaybeSafeCallFn80108FFCCategory0x7(s32 a, u8 b) {
+    ForwardToMaybeSafeCallFn80108FFCCategory0x7(a, b);
 }
 
 /**
