@@ -1353,7 +1353,7 @@ game/LookupAndStoreFieldPair.c:
 	.text       start:0x8007D334 end:0x8007D358
 
 game/Nop_8007D640.c:
-	.text       start:0x8007D640 end:0x8007D644
+	.text       start:0x8007D5A8 end:0x8007D644
 
 game/fn_8007D644.c:
 	.text       start:0x8007D644 end:0x8007D69C
