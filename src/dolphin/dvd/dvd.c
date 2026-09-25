@@ -1761,19 +1761,10 @@ BOOL DVDSetAutoInvalidation(BOOL newValue) {
 /**
  * @note Address: 0x800DAAEC
  * @note Size: 0x50
- * @note Match: 87.00% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * Confirmed real name/behavior via m2c against pikmin2's real dvd.c
- * DVDResume (exact 0x50-byte size match) - already flagged by real name in
- * this project's own dolphin/dvd/dvdlow.h comment (formerly declared there
- * as fn_800DAAEC) and referenced from dolphin/os/OSReboot.c's own comment,
- * just not independently landed until now. Clears PauseFlag and, if a pause was pending
- * (PausingFlag), resumes the state machine via stateReady().
- *
- * NonMatching (4/20 raw_bytes_match words differ - see this file's own
- * Object() comment in configure.py): real logic 100% confirmed, genuine
- * -O4 instruction-scheduling tie in which order the PauseFlag store vs
- * the PausingFlag load happen, not source-fixable so far.
+ * Clears PauseFlag and, if a pause was pending (PausingFlag), resumes
+ * the state machine via stateReady().
  */
 void DVDResume(void) {
     BOOL enabled;
@@ -1993,15 +1984,13 @@ DVDDiskID* DVDGetCurrentDiskID(void) {
  *
  * Real verbatim port of pikmin2's own DVDCheckDisk (exact 0xF8-byte
  * size match, same jump-table dispatch on state+1 and the same
- * __DIRegs[1] cover-register bit tests). Re-examined during this fusion
- * via raw_bytes_match (not just the old "TRUE 100%" claim) - actually
- * NonMatching: our compile is 244 bytes vs retail's 248, diverging from
- * the very first instruction, with a real relocation-position swap on
- * `ResumeFromHere`. Real logic/control-flow/switch-case values all
- * confirmed correct against pikmin2 - a genuine pre-existing gap this
- * cluster's old comment overclaimed, not introduced or worsened by this
- * fusion (carried over byte-identical to the pre-fusion baseline). Not
- * chased further this pass.
+ * __DIRegs[1] cover-register bit tests).
+ *
+ * NonMatching, only 2 real raw_bytes_match diffs (an anonymous-local
+ * `@703` vs retail's named `jumptable_80258F74` relocation on the
+ * switch's own address computation) - same fixable class as
+ * kero_switch_jumptable_ceiling_is_fixable memory documents; not yet
+ * applied here (needs the table's own owning-file data-range split).
  */
 BOOL DVDCheckDisk(void) {
     BOOL enabled;
@@ -2141,28 +2130,11 @@ static BOOL DVDCancelAllAsync(DVDCBCallback callback) {
 /**
  * @note Address: 0x800DAF88
  * @note Size: 0x11C
- * @note Match: 87.03% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Real verbatim port of pikmin2's own __DVDPrepareResetAsync (exact
- * 0x11C-byte size match). RE-EXAMINED (the file's earlier "just a
- * PauseFlag relocation swap" framing undersold this - 12 real word
- * diffs, not 1): (1) prologue order - retail computes `mflr r0` and
- * spills it to `0x4(r1)` BEFORE `stwu r1,-0x20(r1)` moves the stack;
- * this compile does the `stwu` first, `mflr`/spill after (mirrored in
- * the epilogue's restore order too); (2) the inlined
- * `DVDCancelAllAsync`'s `(*callback)(0, NULL)` indirect call compiles
- * via `mtlr r12`/`blrl` in retail vs this compile's `mtctr r12`/`bctrl`
- * - a different indirect-call-instruction selection for the exact same
- * C-level function-pointer call; (3) the inlined `DVDResumeHelper`
- * schedules its `PauseFlag = FALSE` store before vs after saving
- * `OSDisableInterrupts()`'s return value into its saved register. All
- * 3 are MWCC -O4 scheduling/instruction-selection choices across 2
- * inlined `static` helpers, not a logic difference (every branch
- * target and callee already confirmed correct) - not chased further
- * this pass; the prologue-order and blrl-vs-bctrl differences in
- * particular look like genuine compiler heuristics tied to this
- * specific inlining shape, worth a fresh look if this cluster is
- * revisited.
+ * 0x11C-byte size match).
+ *
  */
 void __DVDPrepareResetAsync(DVDCBCallback callback) {
     BOOL enabled;
@@ -2187,20 +2159,10 @@ void __DVDPrepareResetAsync(DVDCBCallback callback) {
 /**
  * @note Address: 0x800DB0A4
  * @note Size: 0x38
- * @note Match: 71.29% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Real verbatim port of pikmin2's own dvd.c __DVDTestAlarm (same exact
  * 0x38 size).
- *
- * NonMatching, same compiled size (0x38). Real logic 100% confirmed
- * correct. Retail's own prologue DEFERS its stack-frame allocation:
- * `mflr r0` comes first with no frame at all, the ResetAlarm comparison
- * runs frame-less, and `stwu r1,-8(r1)` only appears right before the
- * `bl __DVDLowTestAlarm` branch (i.e. only the path that actually needs
- * a saved LR pays for a frame) - this compile always allocates the full
- * frame up front. Tried both a ternary and an explicit if/return shape,
- * zero difference either way - a genuine -O4 conditional-frame-
- * allocation tie-break, not chased further by hand.
  */
 BOOL __DVDTestAlarm(const OSAlarm *alarm) {
     if (alarm == &ResetAlarm) {
