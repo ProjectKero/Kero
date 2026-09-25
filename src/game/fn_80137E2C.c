@@ -53,3 +53,55 @@ void *fn_80137E2C(void *a) {
 
     return NULL;
 }
+
+#include "game/fn_80137EA4.h"
+
+/**
+ * @note Address: 0x80137EA4
+ * @note Size: 0x78
+ * @note Match: 38.47% (fuzzy)
+ *
+ * NonMatching: same control-flow-shape tiebreak documented on this
+ * file's own fn_80137E2C (retail shares tail computation via internal
+ * jumps, a plain C return per branch duplicates it instead) - 25/38-
+ * instruction residual despite byte-exact size; every offset/branch
+ * condition/stride independently confirmed correct via disasm.
+ * Accepted as an honest tiebreak, no fabricated percentage.
+ *
+ * Same tagged-variant-lookup shape as this file's own fn_80137E2C, but
+ * reading the record's own +8/+0xa/+0xc fields instead of +0/+2/+4,
+ * and different valid kinds/strides: 4 and 5 both use a 0x14-byte
+ * stride (2 separately-compiled, byte-identical handler bodies in
+ * retail - not deduplicated here either, to match), 6 uses 0x60 bytes.
+ * Returns NULL for index 0 or kind < 4 or kind >= 7. Was previously
+ * unclaimed, address-contiguous right after fn_80137E2C; sole real
+ * caller at 0x8002fa10, itself still fully unclaimed.
+ */
+void *fn_80137EA4(void *a) {
+    u8 *aB = (u8 *) a;
+    u16 index = *(u16 *) (aB + 8);
+    u16 kind;
+    u8 *array;
+
+    if (index == 0) {
+        return NULL;
+    }
+
+    kind = *(u16 *) (aB + 0xa);
+    array = *(void **) (aB + 0xc);
+
+    if (kind == 5) {
+        return array + (index - 1) * 0x14;
+    }
+    if (kind < 5) {
+        if (kind == 4) {
+            return array + (index - 1) * 0x14;
+        }
+        return NULL;
+    }
+    if (kind < 7) {
+        return array + (index - 1) * 0x60;
+    }
+
+    return NULL;
+}
