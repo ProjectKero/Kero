@@ -55,7 +55,7 @@ void MaybeUpdateEndingState(s32 elapsedFrames) {
         SetTextRenderState();
 
         if (*(f32 *) ((u8 *) blob + 8) >= 0.0f) {
-            u8 *renderSlotBase = (u8 *) g_renderSlotHandleTable + 0x10;
+            u8 *renderSlotBase = (u8 *) &g_renderSlotHandleTable[4];
             u8 *entry = *(u8 **) renderSlotBase;
             s32 index = *(u16 *) (entry + 0x14);
             u8 *listBase = (u8 *) g_actorManager->shapeTable;
@@ -78,7 +78,7 @@ void MaybeUpdateEndingState(s32 elapsedFrames) {
         }
 
         if (*(f32 *) ((u8 *) blob + 0xc) >= 0.0f) {
-            u8 *renderSlotBase = (u8 *) g_renderSlotHandleTable + 0x14;
+            u8 *renderSlotBase = (u8 *) &g_renderSlotHandleTable[5];
             u8 *entry = *(u8 **) renderSlotBase;
             s32 index = *(u16 *) (entry + 0x14);
             u8 *listBase = (u8 *) g_actorManager->shapeTable;
