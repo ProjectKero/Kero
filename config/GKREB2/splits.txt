@@ -3856,7 +3856,7 @@ game/SinCosPoly.c:
 	.text       start:0x801408F4 end:0x801409B0
 
 game/fn_80140B1C.c:
-	.text       start:0x80140B1C end:0x80140B4C
+	.text       start:0x80140AC8 end:0x80140B4C
 
 game/ComputeTriangleNormal.c:
 	.text       start:0x80140B4C end:0x80140C38

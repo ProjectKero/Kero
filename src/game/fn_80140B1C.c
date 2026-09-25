@@ -1,5 +1,65 @@
 #include <dolphin/types.h>
 #include "game/fn_80140B1C.h"
+#include "game/fn_80140AC8.h"
+
+extern const f32 kRsqrtNRCoeffs;
+extern f32 kFloatOne;
+extern f32 lbl_802A0048; /* real .sdata2 constant, size 0x8 - a per-use-case
+                          * "too small to normalize" threshold, distinct
+                          * from kNormalizeEpsilon (a different .sdata2
+                          * address) despite the identical compare/branch
+                          * shape. */
+
+#if defined(__MWERKS__)
+#define ASM asm
+#else
+#define ASM
+#endif
+
+/**
+ * @note Address: 0x80140AC8
+ * @note Size: 0x54
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Normalizes a 2-float pair `v` to unit length IN PLACE, using the
+ * same homogeneous fast-inverse-sqrt routine as game/
+ * ComputeNormalizedDelta.c/game/Vec3NormalizeH.c (`kRsqrtNRCoeffs`),
+ * but for only 2 components (both packed in one `psq_l`/`psq_st`
+ * pair) and a distinct "too small" threshold (`lbl_802A0048`, not
+ * `kNormalizeEpsilon`). Does nothing if the computed length is below
+ * that threshold. Was previously unclaimed, address-contiguous right
+ * before this file's own fn_80140B1C; sole real caller at 0x80137648,
+ * itself still fully unclaimed. Real Gekko paired-single SIMD, hand-
+ * transcribed directly from disasm (m2c cannot decode any of it).
+ */
+void fn_80140AC8(register f32 *v) {
+    register f32 ps0, ps1, ps2, ps3, ps4, ps5;
+    register const f32 *pNRCoef = &kRsqrtNRCoeffs;
+    register f32 *pThresh = &lbl_802A0048;
+    register f32 *pOne = &kFloatOne;
+
+    ASM {
+        psq_l     ps1, 0(v), 0, 0
+        psq_l     ps2, 0(pNRCoef), 0, 0
+        ps_mul    ps1, ps1, ps1
+        lfs       ps0, 0(pThresh)
+        ps_sum0   ps1, ps1, ps1, ps1
+        ps_rsqrte ps4, ps1
+        fmuls     ps3, ps4, ps1
+        ps_nmsub  ps3, ps3, ps4, ps2
+        ps_muls1  ps4, ps4, ps2
+        fmuls     ps4, ps4, ps3
+        fmuls     ps1, ps1, ps4
+        fcmpo     cr0, ps1, ps0
+        cror      2, 1, 2
+        bflr      2
+        lfs       ps5, 0(pOne)
+        psq_l     ps0, 0(v), 0, 0
+        fdivs     ps5, ps5, ps1
+        ps_muls0  ps0, ps0, ps5
+        psq_st    ps0, 0(v), 0, 0
+    }
+}
 
 /**
  * @note Address: 0x80140B1C
