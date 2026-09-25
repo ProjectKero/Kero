@@ -2,12 +2,15 @@
 #define GAME_FN_8003E43C_H
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-/* 2nd param is a real, confirmed DEAD argument - ground-truth disasm
- * shows the real function body never reads r4 at all. Kept in the
- * signature to match every real call site project-wide without an
- * unrelated caller-side change; see this function's own .c file for
- * the full writeup. */
-s32 fn_8003E43C(void *ctx, void *unused);
+/* 2nd param (`aux`) is NOT dead - it is never read by fn_8003E43C's
+ * OWN dispatch logic, but IS genuinely forwarded, unread by name
+ * (still sitting in r4 from this function's own entry, untouched by
+ * the dispatch prologue), into 2 of its mapped handlers
+ * (fn_80037204/CompareAndTriggerHeight) which DO read it as a real
+ * struct pointer. See this function's own .c file for the full
+ * writeup. */
+s32 fn_8003E43C(Actor *ctx, void *aux);
 
 #endif
