@@ -1497,6 +1497,9 @@ game/BindStateTexture.c:
 game/fn_8008F338.c:
 	.text       start:0x8008F338 end:0x8008F370
 
+game/fn_8008F928.c:
+	.text       start:0x8008F928 end:0x8008F95C
+
 game/fn_8008F994.c:
 	.text       start:0x8008F994 end:0x8008FA00
 
