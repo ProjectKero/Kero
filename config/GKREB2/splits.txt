@@ -1170,7 +1170,7 @@ game/ResetActorExtraDataGroup0x38.c:
 	.text       start:0x8006DC00 end:0x8006DC78
 
 game/fn_8006DE18.c:
-	.text       start:0x8006DE18 end:0x8006DE64
+	.text       start:0x8006DD84 end:0x8006DE64
 
 game/fn_8006DE64.c:
 	.text       start:0x8006DE64 end:0x8006DEA4
