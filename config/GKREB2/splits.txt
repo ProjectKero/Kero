@@ -3644,7 +3644,7 @@ game/WriteS16RecordFields.c:
 	.text       start:0x80134AC8 end:0x80134AE8
 
 game/fn_80134AE8.c:
-	.text       start:0x80134AE8 end:0x80134B2C
+	.text       start:0x80134AE8 end:0x80134BC4
 
 game/UpdateActorEventRecords.c:
 	.text       start:0x80134E70 end:0x80135074
