@@ -23,14 +23,16 @@ extern const f32 lbl_8029F168;
 extern void sndAuxCallbackChorus(u8 op, void *chunks, SoundResampleEngine *engine);
 
 
-/* sndAuxCallbackPrepareReverbSTD/sndSetAuxProcessingCallbacks are still
- * fully unclaimed - real signatures inferred from this call site's own
- * register setup only. sndInit's real canonical signature is
- * musyx/musyx.h's (not included directly here - it also redeclares
+/* sndAuxCallbackPrepareReverbSTD is still fully unclaimed - real
+ * signature inferred from this call site's own register setup only.
+ * sndInit/sndSetAuxProcessingCallbacks's real canonical signatures are
+ * musyx/musyx.h's own (not included directly here - it also redeclares
  * sndSetHooks incompatibly with this file's own local extern). */
 extern s32 sndInit(u8 voices, u8 music, u8 sfx, u8 studios, u32 flags, u32 aramSize);
 extern void sndAuxCallbackReverbSTD(void);
-extern void sndSetAuxProcessingCallbacks(s32 a, void *fn1, void *ctx1, s32 b, s32 c, void *fn2, void *ctx2, s32 d, s32 e);
+typedef u32 SndSeqIdLocal; /* == musyx/musyx.h's SND_SEQID - not #include-able here, see above */
+typedef void (*SndAuxCallbackLocal)(u8 reason, void *info, void *user); /* == musyx/musyx.h's SND_AUX_CALLBACK */
+extern void sndSetAuxProcessingCallbacks(u8 studio, SndAuxCallbackLocal auxA, void *userA, u8 midiA, SndSeqIdLocal seqIDA, SndAuxCallbackLocal auxB, void *userB, u8 midiB, SndSeqIdLocal seqIDB);
 
 /**
  * @note Address: 0x800CDEB8
@@ -148,8 +150,8 @@ void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *)) {
 
     sndAuxCallbackPrepareChorus(&g_songBankState.engine);
 
-    sndSetAuxProcessingCallbacks(0, (void *) sndAuxCallbackReverbSTD, g_songBankState.region154, 0xFF, 0,
-                (void *) sndAuxCallbackChorus, &g_songBankState.engine, 0xFF, 0);
+    sndSetAuxProcessingCallbacks(0, (SndAuxCallbackLocal) sndAuxCallbackReverbSTD, g_songBankState.region154, 0xFF, 0,
+                (SndAuxCallbackLocal) sndAuxCallbackChorus, &g_songBankState.engine, 0xFF, 0);
 
     sndVolume(0x7F, 0x64, 0xFF);
     g_songBankState.bgmVolume = 0x7F;
