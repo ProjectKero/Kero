@@ -31,7 +31,7 @@ extern s32 fn_8008EBF0(void *ctx);
 /**
  * @note Address: 0x8003E43C
  * @note Size: 0xDC
- * @note Match: 50.8% (31 of 63 instructions differ)
+ * @note Match: 85.09% (fuzzy)
  *
  * ~16 real call sites project-wide, always as `fn_8003E43C(ctx, aux)`.
  * `aux` is never read by THIS function's own dispatch logic, and no
@@ -123,7 +123,7 @@ s32 fn_8003E43C(Actor *ctx, void *aux) {
         return MaybeResetActorCounterByte0x1EToOne_2(ctx);
     case 0x1F:
     case 0x42:
-        return fn_80062350();
+        return fn_80062350(ctx);
     case 0x24:
         return fn_800676A8(ctx);
     case 0x25:

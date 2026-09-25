@@ -35,3 +35,93 @@ s32 fn_80062300(void) {
 
     return 1;
 }
+
+#include "game/fn_80062350.h"
+#include "game/fn_80134D70.h"
+#include "game/ActorManager.h"
+#include "game/Actor.h"
+#include "game/InvokeMarkerCallbackA.h"
+
+extern void *g_levelData;
+extern const f32 lbl_8029DC4C; /* real .sdata2 float constant - the extraFloat
+                                 * arg to PlaySfxAtPositionB, real value
+                                 * unconfirmed. */
+extern const f32 kExtraDataField0x2CZero; /* 0.0f - see game/fn_80050F90.c's
+                                             * own family for the same
+                                             * "+0x2C" extra-data field. */
+
+/**
+ * @note Address: 0x80062350
+ * @note Size: 0x110
+ * @note Match: 97.13% (fuzzy)
+ *
+ * If `a`'s own extraData substruct's own +0x1E byte is 0, does nothing.
+ * Otherwise: if its own +0x1F bit 0 is set, advances the shared
+ * `g_levelData+0x77B` counter by `(counter+1) * stride - 1` (stride
+ * being the substruct's own +0x1C halfword), clamped to at most 3, and
+ * a leftover value of 0 is later forwarded to fn_80134D70. If bit 0 is
+ * NOT set, and the counter is nonzero, rewrites the substruct's own
+ * +0x1C stride in place as `stride * (counter+1)`; either way, the
+ * (possibly updated) +0x1C halfword becomes the leftover value later
+ * forwarded to fn_80134D70. Then: clears bit 0x4 of `a`'s own flags,
+ * and if bit 0x800000 is set, dispatches via
+ * fn_80134D70(g_actorManager->eventRecords, a->unk18, a, leftoverValue)
+ * (same call shape as game/FinishHitReaction.c's own dispatch, but with
+ * a computed 4th arg instead of a literal). Sets bit 0x40 on the
+ * substruct's own +0x1F byte, plays sound 0x168 at `a`'s own +0x38
+ * position (via PlaySfxAtPositionB), marks the substruct's own +0x1E
+ * byte as 1, and resets its own +0x2C float to 0. Was previously
+ * unclaimed, address-contiguous right after this file's own
+ * fn_80062300; no real caller found via static analysis. Real
+ * struct/field names past the confirmed Actor/ActorManager fields
+ * unconfirmed - kept as raw offsets.
+ */
+s32 fn_80062350(void *a) {
+    u8 *sub = (u8 *) ((Actor *) a)->extraData;
+    Actor *actor = (Actor *) a;
+
+    if (sub[0x1e] != 0) {
+        s32 leftover;
+
+        if (sub[0x1f] & 1) {
+            s16 stride = *(s16 *) (sub + 0x1c);
+            u8 counter = *(u8 *) ((u8 *) g_levelData + 0x77b);
+
+            counter = (u8) ((counter + 1) * stride - 1);
+            *(u8 *) ((u8 *) g_levelData + 0x77b) = counter;
+
+            if (*(u8 *) ((u8 *) g_levelData + 0x77b) >= 4) {
+                *(u8 *) ((u8 *) g_levelData + 0x77b) = 3;
+            }
+
+            leftover = 0;
+        } else {
+            u8 counter = *(u8 *) ((u8 *) g_levelData + 0x77b);
+
+            if (counter != 0) {
+                s16 stride = *(s16 *) (sub + 0x1c);
+                *(s16 *) (sub + 0x1c) = (s16) (stride * (counter + 1));
+            }
+
+            leftover = *(s16 *) (sub + 0x1c);
+        }
+
+        actor->flags &= ~4;
+
+        if (actor->flags & 0x800000) {
+            fn_80134D70((s32) g_actorManager->eventRecords, actor->unk18, actor, leftover);
+        }
+
+        {
+            u8 x = sub[0x1f];
+            sub[0x1f] = (u8) ((x & 1) | (((x >> 1) | 0x20) << 1));
+        }
+
+        PlaySfxAtPositionB(0x168, &actor->posX, lbl_8029DC4C);
+
+        sub[0x1e] = 1;
+        *(f32 *) (sub + 0x2c) = kExtraDataField0x2CZero;
+    }
+
+    return 0;
+}

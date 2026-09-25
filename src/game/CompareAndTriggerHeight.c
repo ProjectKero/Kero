@@ -6,16 +6,16 @@
 /**
  * @note Address: 0x8006766C
  * @note Size: 0x3C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Compares both args' +0x3C float fields; if a's is less than b's, calls
- * fn_80062350 (no args - r3/r4 leftover from the compare are never referenced
- * by name, m2c found no explicit call-site setup) and returns TRUE, else
- * returns FALSE. fn_80062350 not yet identified.
+ * fn_80062350(a) (the real leftover r3 value from the compare, per that
+ * function's own confirmed real signature - see game/fn_80062300.c) and
+ * returns TRUE, else returns FALSE.
  */
 s32 CompareAndTriggerHeight(void *a, void *b) {
     if (*(f32 *) ((u8 *) a + 0x3C) < *(f32 *) ((u8 *) b + 0x3C)) {
-        fn_80062350();
+        fn_80062350(a);
         return 1;
     }
     return 0;
