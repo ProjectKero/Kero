@@ -438,7 +438,7 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2(ActorEventRecord *reco
 /**
  * @note Address: 0x8002B408
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 88.8% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -446,7 +446,15 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2(ActorEventRecord *reco
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
- * independent pointer. Target function not independently landed/verified.
+ * independent pointer.
+ *
+ * NonMatching: the target's own 2nd param is u8/u16-typed (see
+ * include/game/ForwardTwoValuesHandlerCluster_800CB970.h) - costs a
+ * real narrowing mask at this call site that retail's own bytes don't
+ * have. Widening the target's param to s32 was tried and only shifts
+ * the same-size gap into the target itself (its own body then needs
+ * to narrow before forwarding to the u8-param sndFXCtrl-family
+ * function one level deeper) - no net improvement, reverted.
  */
 void OpForwardTwoValues13(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -456,7 +464,7 @@ void OpForwardTwoValues13(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B430
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 88.8% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -464,7 +472,15 @@ void OpForwardTwoValues13(ActorEventRecord *dest, void *stackRaw) {
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
- * independent pointer. Target function not independently landed/verified.
+ * independent pointer.
+ *
+ * NonMatching: the target's own 2nd param is u8/u16-typed (see
+ * include/game/ForwardTwoValuesHandlerCluster_800CB970.h) - costs a
+ * real narrowing mask at this call site that retail's own bytes don't
+ * have. Widening the target's param to s32 was tried and only shifts
+ * the same-size gap into the target itself (its own body then needs
+ * to narrow before forwarding to the u8-param sndFXCtrl-family
+ * function one level deeper) - no net improvement, reverted.
  */
 void OpForwardTwoValues12(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -474,7 +490,7 @@ void OpForwardTwoValues12(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B458
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 88.8% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -482,7 +498,15 @@ void OpForwardTwoValues12(ActorEventRecord *dest, void *stackRaw) {
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
- * independent pointer. Target function not independently landed/verified.
+ * independent pointer.
+ *
+ * NonMatching: the target's own 2nd param is u8/u16-typed (see
+ * include/game/ForwardTwoValuesHandlerCluster_800CB970.h) - costs a
+ * real narrowing mask at this call site that retail's own bytes don't
+ * have. Widening the target's param to s32 was tried and only shifts
+ * the same-size gap into the target itself (its own body then needs
+ * to narrow before forwarding to the u8-param sndFXCtrl-family
+ * function one level deeper) - no net improvement, reverted.
  */
 void OpForwardTwoValues11(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -492,7 +516,7 @@ void OpForwardTwoValues11(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B480
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 88.8% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -500,7 +524,15 @@ void OpForwardTwoValues11(ActorEventRecord *dest, void *stackRaw) {
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
- * independent pointer. Target function not independently landed/verified.
+ * independent pointer.
+ *
+ * NonMatching: the target's own 2nd param is u8/u16-typed (see
+ * include/game/ForwardTwoValuesHandlerCluster_800CB970.h) - costs a
+ * real narrowing mask at this call site that retail's own bytes don't
+ * have. Widening the target's param to s32 was tried and only shifts
+ * the same-size gap into the target itself (its own body then needs
+ * to narrow before forwarding to the u8-param sndFXCtrl-family
+ * function one level deeper) - no net improvement, reverted.
  */
 void OpForwardTwoValues10(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -510,7 +542,7 @@ void OpForwardTwoValues10(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B4A8
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 88.8% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -518,7 +550,15 @@ void OpForwardTwoValues10(ActorEventRecord *dest, void *stackRaw) {
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
- * independent pointer. Target function not independently landed/verified.
+ * independent pointer.
+ *
+ * NonMatching: the target's own 2nd param is u8/u16-typed (see
+ * include/game/ForwardTwoValuesHandlerCluster_800CB970.h) - costs a
+ * real narrowing mask at this call site that retail's own bytes don't
+ * have. Widening the target's param to s32 was tried and only shifts
+ * the same-size gap into the target itself (its own body then needs
+ * to narrow before forwarding to the u8-param sndFXCtrl-family
+ * function one level deeper) - no net improvement, reverted.
  */
 void OpForwardTwoValues9(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -528,7 +568,7 @@ void OpForwardTwoValues9(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B4D0
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 88.8% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -536,7 +576,15 @@ void OpForwardTwoValues9(ActorEventRecord *dest, void *stackRaw) {
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
- * independent pointer. Target function not independently landed/verified.
+ * independent pointer.
+ *
+ * NonMatching: the target's own 2nd param is u8/u16-typed (see
+ * include/game/ForwardTwoValuesHandlerCluster_800CB970.h) - costs a
+ * real narrowing mask at this call site that retail's own bytes don't
+ * have. Widening the target's param to s32 was tried and only shifts
+ * the same-size gap into the target itself (its own body then needs
+ * to narrow before forwarding to the u8-param sndFXCtrl-family
+ * function one level deeper) - no net improvement, reverted.
  */
 void OpForwardTwoValues8(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -546,7 +594,7 @@ void OpForwardTwoValues8(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B4F8
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 88.8% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -554,7 +602,15 @@ void OpForwardTwoValues8(ActorEventRecord *dest, void *stackRaw) {
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
- * independent pointer. Target function not independently landed/verified.
+ * independent pointer.
+ *
+ * NonMatching: the target's own 2nd param is u8/u16-typed (see
+ * include/game/ForwardTwoValuesHandlerCluster_800CB970.h) - costs a
+ * real narrowing mask at this call site that retail's own bytes don't
+ * have. Widening the target's param to s32 was tried and only shifts
+ * the same-size gap into the target itself (its own body then needs
+ * to narrow before forwarding to the u8-param sndFXCtrl-family
+ * function one level deeper) - no net improvement, reverted.
  */
 void OpForwardTwoValues7(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
