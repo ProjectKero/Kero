@@ -102,7 +102,18 @@ it against every bullet here, not just the one you came in for.
   is easy to skip because it's a small addition made AFTER the
   interesting work (finding the real logic, closing the diff) is already
   done - do it as part of finishing the function, not as a separate
-  cleanup pass you might not get back to.
+  cleanup pass you might not get back to. `tools/sync_match_percentages.py`
+  (next bullet) only CORRECTS an existing `(fuzzy)`-tagged number that's
+  drifted - it can't add a line that was never written, so a freshly
+  landed function still needs the line added by hand as part of finishing
+  it.
+- [ ] Before committing, run `python tools/sync_match_percentages.py`
+  (see "Per-function `@note Match:` drift audit" below) and apply any
+  fixes it finds - REQUIRED at the end of every batch, not optional,
+  regardless of whether you think you touched a percentage this pass.
+  This catches drift on EXISTING lines (including ones far away from
+  whatever you touched this pass) that the bullet above won't - it's a
+  whole-project sweep, not a per-function reminder.
 - [ ] Any function that just reached TRUE 100% has its comment collapsed
   down to Address/Size/Match plus a plain factual description - cut the
   verification-process narration (tool names, "confirmed via disasm",
@@ -304,6 +315,43 @@ rule here, that section is the one source of truth for it.
 is `False` but every function already shows `fuzzy_match_percent == 100.0`
 - independently `rawdiff` each candidate before flipping its status
 (fuzzy 100% is a different metric than raw bytes, same caveat as always).
+
+### Per-function `@note Match:` drift audit - `tools/sync_match_percentages.py`
+
+Everything above audits `Object(Matching, ...)` file-level status. A
+SEPARATE, much more common failure is a per-function `@note Match: N%
+(fuzzy)` doc-comment line drifting out of sync with `report.json`'s live
+value - not because the claim was ever false, but because later work in
+the same file (or a shared header/canonical-signature change elsewhere)
+moved the number without anyone updating that one comment line. One
+project-wide sweep (2026-09-25) found over a dozen of these, split
+roughly evenly between "looks worse than it now is" (a real fix landed,
+comment never updated - a genuine free win hiding in plain sight) and
+"looks better than it now is" (a real regression, or just a stale number
+from before a related file's own signature change moved this one).
+
+**Required, not optional**: run `tools/sync_match_percentages.py` at the
+end of EVERY batch of changes, before committing - not just when
+specifically hunting for stale claims. It's fast (pure regex +
+`report.json`, no compilation) and conservative (only compares
+`(fuzzy)`-tagged claims, never touches an `(instrs)`-tagged or free-text
+line, skips any function name it can't resolve to exactly one
+report.json entry, and edits only the numeric literal - nothing else in
+the line or surrounding prose), so there's no excuse to skip it:
+
+```
+ninja build/GKREB2/report.json
+python tools/sync_match_percentages.py              # dry run, prints every drift found
+python tools/sync_match_percentages.py --apply      # writes the fixes
+git diff                                            # review - each hunk should be a 1-line numeric change
+ninja build/GKREB2/ok                               # confirm the invariant before committing
+```
+
+**Still read the `git diff`, don't just trust-and-commit**: a claim that
+jumped a LOT (e.g. 60%->100%) is worth an independent `rawdiff` spot-check
+(the tool trusts `report.json`, which is itself derived from a build that
+might be stale if you forgot to rebuild first) before treating it as a
+real, landed fix worth calling out on its own.
 
 ## Two more checks worth running on any WIP claim
 
