@@ -15,11 +15,11 @@
 #include "musyx/assert.h"
 
 // TODO: Cleanup and move externs to header
-extern bool ReverbSTDCreate(_SND_REVSTD_WORK* rv, f32 coloration, f32 time, f32 mix, f32 damping,
-                            f32 preDelay);
+extern bool ReverbSTDCreate(_SND_REVSTD_WORK* rv, float coloration, float time, float mix, float damping,
+                            float predelay);
 extern void ReverbSTDFree(_SND_REVSTD_WORK* rev);
 extern void ReverbSTDCallback(s32* left, s32* right, s32* surround, _SND_REVSTD_WORK* rv);
-extern unsigned long ReverbSTDModify(_SND_REVSTD_WORK* rv, float coloration, float time, float mix,
+extern bool ReverbSTDModify(_SND_REVSTD_WORK* rv, float coloration, float time, float mix,
                                      float damping, float predelay);
 
 void sndAuxCallbackReverbSTD(u8 reason, SND_AUX_INFO* info, void* user) {
