@@ -1212,7 +1212,7 @@ game/sweep/sweep_80070E3C.c:
 	.text       start:0x80070E3C end:0x80070E44
 
 game/SpawnResultsPodiumActor.c:
-	.text       start:0x80070E44 end:0x80071020
+	.text       start:0x80070E44 end:0x800710A4
 
 game/ResultsStateCluster.c:
 	.text       start:0x800710A4 end:0x80071B94
