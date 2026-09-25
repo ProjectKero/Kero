@@ -43,11 +43,7 @@ extern u8 lbl_80166450[0x28]; /* shared row-table blob, see game/UpdateYWindowMo
 /* game/Vec3NormalizeH.c's own real canonical body - normalizes a 3-float
  * vector in place (no-op if magnitude < kNormalizeEpsilon). Several
  * already-landed callers (game/MaybeUpdateCourseSelectIdle.c/
- * game/OpSpawnActorFromDirectionVector.c/game/ResolveSweepVsCapsuleNode.c)
- * confirm the real return type is f32, not void - the pre-normalize
- * magnitude survives in f1 as a genuine leftover the caller may read.
- * This file's own call sites use exactly that leftover to branch. */
-extern f32 fn_80140E6C(void *dir);
+#include "game/Vec3NormalizeH.h"
 
 /* fn_800AFFB4's own real body (0x800AFFB4-0x800B0380, still
  * undecompiled, out of this pass's scope) immediately overwrites its

@@ -6,14 +6,7 @@
 #include "game/ActorManager.h"
 #include "game/SweepQueryContext.h"
 
-/* fn_80140E6C's real, canonical body (game/Vec3NormalizeH.c) is declared
- * void - it computes a magnitude into f1 without an explicit C `return`,
- * so its real "result" is a leftover FPU register value read only by
- * callers that treat the call expression as f32 (same leftover-register
- * idiom as this project's other dead-register/leftover-value cases).
- * Kept local (f32-returning) rather than the shared void header, which
- * this call site's own `mag = fn_80140E6C(dir)` genuinely depends on. */
-extern f32 fn_80140E6C(void *dir);
+#include "game/Vec3NormalizeH.h"
 
 extern const f32 kSegmentIntersectZero; /* 0.0f */
 extern f32 lbl_8029ED70; /* Y-band padding constant, unconfirmed real value */

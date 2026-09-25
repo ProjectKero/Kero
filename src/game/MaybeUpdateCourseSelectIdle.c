@@ -46,12 +46,7 @@ extern f32 lbl_8029D3EC; /* 7.5 */
  * file's own verified text over a comment-only nit. */
 
 
-/* fn_80140E6C's real, canonical body (game/Vec3NormalizeH.c) is declared
- * void there (a real Gekko paired-single in-place vector normalizer) but
- * every known caller (game/ResolveSweepVsCapsuleNode.c, game/OpSpawnActorFromDirectionVector.c)
- * actually consumes its real leftover-in-f1 magnitude - the SAME project-
- * wide "coincidentally-live float return" convention reused here. */
-extern f32 fn_80140E6C(void *dir);
+#include "game/Vec3NormalizeH.h"
 
 /**
  * @note Address: 0x800467F4

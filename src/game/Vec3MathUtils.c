@@ -18,7 +18,7 @@ extern const f32 kFloatOne;         /* 1.0f, the fdivs numerator */
 /**
  * @note Address: 0x80140E6C
  * @note Size: 0x74
- * @note Match: 100% (fuzzy)
+ * @note Match: 92.93% (fuzzy)
  *
  * A 3-float (x,y,z) in-place vector scale routine built on the standard
  * Gekko paired-single fast-inverse-magnitude idiom: computes
@@ -49,7 +49,7 @@ extern const f32 kFloatOne;         /* 1.0f, the fdivs numerator */
  * magnitude floor), and kFloatOne = 1.0f (the fdivs numerator, matching
  * Mtx44Identity.c's own confirmation of the same shared constant).
  */
-void fn_80140E6C(register void *dir) {
+f32 fn_80140E6C(register void *dir) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4;
     register const f32 *pNRCoef = &kRsqrtNRCoeffs;
     register f32 *pThresh1 = &lbl_8029C898;
@@ -107,7 +107,7 @@ skip_rsqrt:
 /**
  * @note Address: 0x80140EE0
  * @note Size: 0x3C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * `1 / sqrt(delta[0]^2 + delta[2]^2)` - the reciprocal of the
  * horizontal/XZ-plane distance (`delta[1]`/y is never read). Real
@@ -147,7 +147,7 @@ f32 ComputeXZInverseDistance(register f32 *delta) {
 /**
  * @note Address: 0x80140F1C
  * @note Size: 0x40
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * `sqrt(delta[0]^2 + delta[2]^2)` - a horizontal/XZ-plane distance
  * (`delta[1]`/y is never read). Computed via the same
@@ -206,7 +206,7 @@ f32 ComputeXZDistance(register f32 *delta) {
 /**
  * @note Address: 0x80140F5C
  * @note Size: 0x44
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Sibling of ComputeXZDistance above: `sqrt(delta[0]^2 + delta[1]^2 +
  * delta[2]^2)`, a real full 3D Euclidean distance (all 3 components
@@ -256,7 +256,7 @@ f32 ComputeDistance3D(register f32 *delta) {
 /**
  * @note Address: 0x80140FA0
  * @note Size: 0x24
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Component-wise multiplies a 4-float vector (2 paired-single pairs)
  * into `dst` in place: `dst[0..3] *= other[0..3]`. Real Gekko
@@ -282,7 +282,7 @@ void MulVec4InPlace(register f32 *dst, register const f32 *other) {
 /**
  * @note Address: 0x80140FC4
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Real paired-single RGBA lerp: `out4 = in4 + (end4 - in4) * t`, computed
  * as 2 lots of `ps_sub`/`ps_madds0` (each paired-single op covers 2

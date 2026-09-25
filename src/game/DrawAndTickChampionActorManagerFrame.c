@@ -27,7 +27,7 @@ extern f32 lbl_8029ECE4; /* accumulator seed constant (0.0f, leading guess) */
 extern f32 lbl_8029ECE8; /* 1/8 scale constant for the 8-corner centroid average */
 extern f32 lbl_8029ECEC; /* scale used in the final radius-like scalar below: (lbl_8029ECEC+1) * dot(result,result) */
 
-extern void fn_80140E6C(void *dir); /* real canonical body: game/Vec3NormalizeH.c - normalizes a 3-float vector in place (no-op if magnitude < kNormalizeEpsilon), single pointer arg confirmed via that file's own real definition */
+#include "game/Vec3NormalizeH.h"
 
 /**
  * @note Address: 0x800ACD78

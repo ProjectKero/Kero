@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void fn_80140E6C(void *dir);
+/* Real canonical return type is f32 - see game/Vec3MathUtils.c's own
+ * doc comment (widest real caller evidence). */
+f32 fn_80140E6C(void *dir);
 
 #endif

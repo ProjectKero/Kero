@@ -19,14 +19,7 @@
 #define ASM
 #endif
 
-/* fn_80140E6C's real, canonical body (game/Vec3NormalizeH.c) is declared
- * void - it computes a magnitude into f1 without an explicit C `return`,
- * so its real "result" is a leftover FPU register value read only by
- * callers that treat the call expression as f32 (same leftover-register
- * idiom as this project's other dead-register/leftover-value cases).
- * Kept local (f32-returning) rather than the shared void header, which
- * this call site's own use as `> lbl_8029CF9C` genuinely depends on. */
-extern f32 fn_80140E6C(void *dir);
+#include "game/Vec3NormalizeH.h"
 
  /* was fn_8014052C, now landed - see game/RotatePoint.c */
 extern const f32 kActorEventFloatZero;
