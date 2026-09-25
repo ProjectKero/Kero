@@ -4473,7 +4473,7 @@ char lbl_8014AA00[16] =
 char lbl_8014AA10[16] = 
     "\000\000\000\000\000\000\000\000\000\000\000\000\?\200\000\000";
 
-// FIXME: Japanese Shift_JIS text must be written as \xNN\xNN\xNN and must have a comment containing the text in Unicode // 
+// FIXME: Japanese Shift_JIS text must be written as \xNN\xNN\xNN and must have a comment containing the text in Unicode: // 日本語
 char kScooterBcNameJp[16] = 
     "#1  \203v\203\212\203v\203\212\000\000\000\000";
 

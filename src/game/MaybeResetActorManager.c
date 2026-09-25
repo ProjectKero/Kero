@@ -39,13 +39,7 @@ extern Vec lbl_8014C9DC;
                                          call site sets up no argument either
                                          (r3 just happens to still hold
                                          actorManager as harmless leftover). */
-/* fn_8012CEC0's 3rd/4th args are genuinely passed BY VALUE at this call
- * site - see the file comment above (lbl_8014C9D0/lbl_8014C9DC copied
- * onto the call's own stack argument area, confirmed via disasm) - a
- * real per-call-site ABI divergence from the shared game/fn_8012CEC0.h
- * header's generic pointer shape (used by other real callers with
- * genuinely different pointer arguments), so kept local. */
-extern void fn_8012CEC0(void *a, void *b, Vec c, Vec d);
+#include "game/fn_8012CEC0.h"
 
 extern f32 lbl_8029ECE4;
 extern f32 lbl_8029ECF0;
@@ -169,7 +163,19 @@ void MaybeResetActorManager(void *actorManager) {
         fn_8012D284(sub);
         fn_8012D274((f32 *) sub, lbl_8029ECE4, lbl_8029ECE4, lbl_8029ED00);
         SetupActorFogCurveParams(sub);
-        fn_8012CEC0(sub, sub, lbl_8014C9D0, lbl_8014C9DC);
+        {
+            /* fn_8012CEC0's 3rd/4th args are genuinely passed BY VALUE at
+             * this call site (confirmed via disasm: retail copies
+             * lbl_8014C9D0/lbl_8014C9DC onto the call's own stack argument
+             * area before the call) - real canonical signature
+             * (game/fn_8012CEC0.h) is plain pointers, matching this
+             * function's own confirmed prologue (a by-value struct pass
+             * compiles to exactly this: caller-side copy + address). */
+            Vec vC = lbl_8014C9D0;
+            Vec vD = lbl_8014C9DC;
+
+            fn_8012CEC0(sub, sub, &vC, &vD);
+        }
         fn_8012D1A0(sub, (u8 *) sub + 0x90);
         fn_800BDA6C(sub);
     }

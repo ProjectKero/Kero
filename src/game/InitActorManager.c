@@ -69,12 +69,7 @@
  * Stored at g_actorManager+0x64 below. Real struct/field names/meaning
  * of the small constants unconfirmed. */
 
-/* fn_8012CEC0's 3rd/4th args are genuinely passed BY VALUE at this call
- * site (confirmed via disasm - see game/MaybeResetActorManager.c's own
- * comment) - a real per-call-site ABI divergence from the shared
- * game/fn_8012CEC0.h header's generic pointer shape (used by other real
- * callers with genuinely different pointer arguments), so kept local. */
-extern void fn_8012CEC0(void *a, void *b, Vec c, Vec d);
+#include "game/fn_8012CEC0.h"
 
 /* Real, confirmed shared (0,0,0)/(0,1,0) constants - see
  * game/MaybeResetActorManager.c's own comment for the ground-truth-disasm
@@ -244,7 +239,17 @@ ActorManager *InitActorManager(void) {
         fn_8012D284(sub);
         fn_8012D274((f32 *) sub, lbl_8029ECE4, lbl_8029ECE4, lbl_8029ED00);
         SetupActorFogCurveParams(sub);
-        fn_8012CEC0(sub, sub, lbl_8014C9D0, lbl_8014C9DC);
+        {
+            /* fn_8012CEC0's 3rd/4th args are genuinely passed BY VALUE at
+             * this call site - see game/MaybeResetActorManager.c's own
+             * comment. Real canonical signature (game/fn_8012CEC0.h) is
+             * plain pointers, matching this function's own confirmed
+             * prologue. */
+            Vec vC = lbl_8014C9D0;
+            Vec vD = lbl_8014C9DC;
+
+            fn_8012CEC0(sub, sub, &vC, &vD);
+        }
         fn_8012D1A0(sub, (u8 *) sub + 0x90);
         fn_800BDA6C(sub);
 

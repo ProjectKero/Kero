@@ -138,7 +138,7 @@ extern s32 fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
  * platform (raw register copy either way) but fixed for correctness). */
 #include "game/fn_800C98EC.h"
 #include "game/fn_800CA24C.h"
-extern void fn_8012CEC0(void *a, void *b, void *pos, u8 *row);
+#include "game/fn_8012CEC0.h"
 /* fn_80134D70.h - real header (confirmed via other real callers
  * FinishHitReaction.c/ObjectTriggerCheck.c). Ground-truth disasm at both
  * of this file's own call sites (0x80017178/0x800174d0) confirms retail
@@ -170,7 +170,7 @@ extern void fn_8012CEC0(void *a, void *b, void *pos, u8 *row);
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 68.15% (fuzzy)
+ * @note Match: 67.43% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState/
  * UpdateSwingCorridorMovementState (same actor movement/collision cluster) - shares their
