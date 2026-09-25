@@ -121,12 +121,7 @@ extern f32 lbl_8029CB80;
  * function below carries its own function-local extern (same fix class
  * as this project's DebugMarkerEventUtils.c fusion). */
 
-/* fn_80140DE4's shared header (game/fn_80140DE4.h) types its 2nd param
- * f32* - this call site passes a u8*-typed pointer expression
- * (`obj + 0xf8`), which MWCC refuses to implicitly convert to f32*
- * (verified: "illegal implicit conversion from 'unsigned char *' to
- * 'float *'"). Kept local with the wider void* param instead. */
-extern void fn_80140DE4(void *heading, void *out);
+#include "game/fn_80140DE4.h"
 extern u8 lbl_80168EE0[];
 extern void fn_8004F678(void *levelData);
 
@@ -1313,7 +1308,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
 
     if (*(s32 *) (obj + 0) & 0x800) {
         *(s32 *) (obj + 0) &= ~0x800;
-        fn_80140DE4(self + 0x5c, obj + 0xf8);
+        fn_80140DE4(self + 0x5c, (f32 *) (obj + 0xf8));
 
         {
             register void *pSelf = self + 0x5c;
@@ -1776,7 +1771,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
 
     if (*(s32 *) (obj + 0) & 0x800) {
         *(s32 *) (obj + 0) &= ~0x811;
-        fn_80140DE4(self + 0x5c, obj + 0xf8);
+        fn_80140DE4(self + 0x5c, (f32 *) (obj + 0xf8));
 
         {
             register void *pSelf = self + 0x5c;
