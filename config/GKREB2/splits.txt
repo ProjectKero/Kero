@@ -663,7 +663,7 @@ game/fn_80035650.c:
 	.text       start:0x80035650 end:0x800363A8
 
 game/fn_80036E50.c:
-	.text       start:0x80036E50 end:0x80036E98
+	.text       start:0x80036DFC end:0x80036E98
 
 game/ActorCounterByte0x1D_1.c:
 	.text       start:0x80036E98 end:0x80036EC0
