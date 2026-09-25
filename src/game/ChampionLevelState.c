@@ -121,7 +121,6 @@ extern const f32 kRsqrtNRCoeffs;
 
 extern u8 lbl_80164830[]; /* real array shape/size unconfirmed */
 extern f32 lbl_8016900C[]; /* real array shape/size unconfirmed */
-extern void *lbl_8029A810;
 
 
 extern f32 lbl_8029C8C8;
@@ -234,7 +233,7 @@ extern s32 g_textClearColor;
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 74.26% (fuzzy)
+ * @note Match: 76.05% (fuzzy)
  *
  * Real level-state-machine helper - only runs its large body while
  * `arg0->2 == 0` (a "state just changed" gate); the trailing check
@@ -467,7 +466,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                 {
                     u8 *src = lbl_80164830 + (slot5 * 4);
                     while (var_r28 < (s32) M2C_FIELD(base, u16 *, 0xE)) {
-                        void *slotTex = GetTextureCacheSlot(M2C_FIELD(lbl_8029A810, void **, 0x1168), M2C_FIELD(var_r27, u16 *, 0xE));
+                        void *slotTex = GetTextureCacheSlot(g_renderState.messageTexCacheBase, M2C_FIELD(var_r27, u16 *, 0xE));
                         var_r28 += 1;
                         M2C_FIELD(slotTex, u8 *, 0) = src[0];
                         M2C_FIELD(slotTex, u8 *, 1) = src[1];

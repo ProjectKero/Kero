@@ -2,8 +2,8 @@
 #include "game/DrawEngineFlush.h"
 #include "game/MaybeSetSlotOption.h"
 #include "game/TevStageSetters.h"
+#include "game/RenderPipelineState.h"
 
-extern u8 lbl_8029A810[0x1420];
 extern u8 lbl_8025EC80[4 * 11]; /* see game/TevStagePresets.c/MaybeApplyTevColorPreset */
 extern u8 lbl_8025ECEC[4 * 11]; /* see game/TevStagePresets.c/MaybeApplyTevAlphaPreset */
 /* Both real sda21 scalars (single-instruction `li rN, sym@sda21` at every
@@ -155,7 +155,7 @@ static inline BOOL IsZero(s32 val) {
 }
 
 s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
-    u8 *base = lbl_8029A810;
+    u8 *base = ((u8 *) &g_renderState);
     TevStageRecord *stage = (TevStageRecord *) (base + 0x6F4) + stageIndex;
     u8 chanMask = 1 << stageIndex;
     BOOL changed;

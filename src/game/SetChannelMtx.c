@@ -3,7 +3,6 @@
 #include "game/SetChannelMtx.h"
 #include "game/RenderPipelineState.h"
 
-extern u8 lbl_8029A810[0x1420];
 
 /**
  * @note Address: 0x80132090
@@ -40,28 +39,28 @@ s32 SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored) {
     f32 *dst = NULL;
     s32 i;
 
-    ((RenderState *) lbl_8029A810)->mirrorReflection = 0;
+    g_renderState.mirrorReflection = 0;
 
     if (chan == 2) {
-        ((RenderState *) lbl_8029A810)->unk1C4 = mtx[2][2];
-        dst = (f32 *) (lbl_8029A810 + 0xC0);
+        g_renderState.unk1C4 = mtx[2][2];
+        dst = (f32 *) (((u8 *) &g_renderState) + 0xC0);
     } else if (chan < 2) {
         if (chan == 0) {
             if (mirrored != 0) {
-                ((RenderState *) lbl_8029A810)->mirrorReflection = 1;
+                g_renderState.mirrorReflection = 1;
             }
-            dst = (f32 *) lbl_8029A810;
+            dst = (f32 *) ((u8 *) &g_renderState);
         } else if (chan >= 0) {
-            dst = (f32 *) (lbl_8029A810 + 0x40);
+            dst = (f32 *) (((u8 *) &g_renderState) + 0x40);
         }
     } else if (chan < 4) {
-        dst = (f32 *) (lbl_8029A810 + 0x100);
+        dst = (f32 *) (((u8 *) &g_renderState) + 0x100);
     } else if (chan >= 6 && chan <= 0xF) {
-        dst = (f32 *) (lbl_8029A810 + ((chan - 6) << 6) + 0x1190);
+        dst = (f32 *) (((u8 *) &g_renderState) + ((chan - 6) << 6) + 0x1190);
     } else if (chan >= 0x10 && chan <= 0x23) {
         s32 bit = chan - 0x10;
-        *(u32 *) (lbl_8029A810 + 0xB34) |= 1 << bit;
-        dst = (f32 *) (lbl_8029A810 + (bit << 6) + 0xB40);
+        *(u32 *) (((u8 *) &g_renderState) + 0xB34) |= 1 << bit;
+        dst = (f32 *) (((u8 *) &g_renderState) + (bit << 6) + 0xB40);
     }
 
     for (i = 0; i < 16; i++) {
@@ -86,9 +85,9 @@ s32 SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored) {
             wordDst[13] = wordSrc[13];
             wordDst[14] = wordSrc[14];
             wordDst[15] = wordSrc[15];
-            ((RenderState *) lbl_8029A810)->dirtyChannelMask |= 1 << chan;
-            if (chan == 2 && ((RenderState *) lbl_8029A810)->depthBiasRaw != 0) {
-                *(f32 *) (lbl_8029A810 + 0xE8) = ((RenderState *) lbl_8029A810)->unk1C4 + ((RenderState *) lbl_8029A810)->depthBiasRaw;
+            g_renderState.dirtyChannelMask |= 1 << chan;
+            if (chan == 2 && g_renderState.depthBiasRaw != 0) {
+                *(f32 *) (((u8 *) &g_renderState) + 0xE8) = g_renderState.unk1C4 + g_renderState.depthBiasRaw;
             }
             return 1;
         }
@@ -101,14 +100,14 @@ s32 SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored) {
  * @note Size: 0x1FC
  * @note Match: 77.43% (fuzzy)
  *
- * The real setter behind `dirtyChannelMask` (`lbl_8029A810+0x1C8`, see
+ * The real setter behind `dirtyChannelMask` (`g_renderState+0x1C8`, see
  * game/DrawEngineFlush.c's own MaybeFlushChannelState comment for the
  * consumer side) - despite its established `colorPtr` parameter name,
  * `mtx` is genuinely a full 16-float `Mtx44` (0x40 bytes), not a
  * color; this function compares it word-by-word against the current
  * value at a per-channel slot and, only if different, copies it in
  * and marks the channel dirty. `chan` selects the destination slot:
- * 0 = the position matrix (`&lbl_8029A810+0x0`, also clears `unk1A7`,
+ * 0 = the position matrix (`&g_renderState+0x0`, also clears `unk1A7`,
  * now named RenderState.mirrorReflection (include/game/RenderPipelineState.h)
  * - the mirror-reflection flag MaybeFlushChannelState's own position-
  * matrix reload path checks), 1 = the normal matrix (+0x40), 2 = a
@@ -151,23 +150,23 @@ s32 SetChannelMtx(s32 chan, Mtx44 mtx) {
     s32 i;
 
     if (chan == 2) {
-        ((RenderState *) lbl_8029A810)->unk1C4 = mtx[2][2];
-        dst = (f32 *) (lbl_8029A810 + 0xC0);
+        g_renderState.unk1C4 = mtx[2][2];
+        dst = (f32 *) (((u8 *) &g_renderState) + 0xC0);
     } else if (chan < 2) {
         if (chan == 0) {
-            dst = (f32 *) lbl_8029A810;
-            ((RenderState *) lbl_8029A810)->mirrorReflection = 0;
+            dst = (f32 *) ((u8 *) &g_renderState);
+            g_renderState.mirrorReflection = 0;
         } else if (chan >= 0) {
-            dst = (f32 *) (lbl_8029A810 + 0x40);
+            dst = (f32 *) (((u8 *) &g_renderState) + 0x40);
         }
     } else if (chan < 4) {
-        dst = (f32 *) (lbl_8029A810 + 0x100);
+        dst = (f32 *) (((u8 *) &g_renderState) + 0x100);
     } else if (chan >= 6 && chan <= 0xF) {
-        dst = (f32 *) (lbl_8029A810 + ((chan - 6) << 6) + 0x1190);
+        dst = (f32 *) (((u8 *) &g_renderState) + ((chan - 6) << 6) + 0x1190);
     } else if (chan >= 0x10 && chan <= 0x23) {
         s32 bit = chan - 0x10;
-        *(u32 *) (lbl_8029A810 + 0xB34) |= 1 << bit;
-        dst = (f32 *) (lbl_8029A810 + (bit << 6) + 0xB40);
+        *(u32 *) (((u8 *) &g_renderState) + 0xB34) |= 1 << bit;
+        dst = (f32 *) (((u8 *) &g_renderState) + (bit << 6) + 0xB40);
     }
 
     for (i = 0; i < 16; i++) {
@@ -192,9 +191,9 @@ s32 SetChannelMtx(s32 chan, Mtx44 mtx) {
             wordDst[13] = wordSrc[13];
             wordDst[14] = wordSrc[14];
             wordDst[15] = wordSrc[15];
-            ((RenderState *) lbl_8029A810)->dirtyChannelMask |= 1 << chan;
-            if (chan == 2 && ((RenderState *) lbl_8029A810)->depthBiasRaw != 0) {
-                *(f32 *) (lbl_8029A810 + 0xE8) = ((RenderState *) lbl_8029A810)->unk1C4 + ((RenderState *) lbl_8029A810)->depthBiasRaw;
+            g_renderState.dirtyChannelMask |= 1 << chan;
+            if (chan == 2 && g_renderState.depthBiasRaw != 0) {
+                *(f32 *) (((u8 *) &g_renderState) + 0xE8) = g_renderState.unk1C4 + g_renderState.depthBiasRaw;
             }
             return 1;
         }

@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include "game/RenderPipelineState.h"
 
-extern u8 lbl_8029A810[0x1420];
 
 /**
  * @note Address: 0x8013338C
@@ -13,15 +12,15 @@ extern u8 lbl_8029A810[0x1420];
  * front/back swap takes effect. Any other value is ignored.
  */
 void SetWindingFlipped(s32 flipped) {
-    if (lbl_8029A810[0x1164] != flipped) {
+    if (((u8 *) &g_renderState)[0x1164] != flipped) {
         switch (flipped) {
         case 0:
-            SetRenderOption(RENDER_OPTION_CULL_MODE, ((RenderState *) lbl_8029A810)->cullModeValue);
-            lbl_8029A810[0x1164] = (u8) flipped;
+            SetRenderOption(RENDER_OPTION_CULL_MODE, g_renderState.cullModeValue);
+            ((u8 *) &g_renderState)[0x1164] = (u8) flipped;
             break;
         case 1:
-            lbl_8029A810[0x1164] = (u8) flipped;
-            SetRenderOption(RENDER_OPTION_CULL_MODE, ((RenderState *) lbl_8029A810)->cullModeValue);
+            ((u8 *) &g_renderState)[0x1164] = (u8) flipped;
+            SetRenderOption(RENDER_OPTION_CULL_MODE, g_renderState.cullModeValue);
             break;
         }
     }

@@ -4,7 +4,6 @@
 #include "game/GetTextureCacheSlot.h"
 #include "game/RenderPipelineState.h"
 
-extern u8 lbl_8029A810[0x1420]; /* real backing storage: game/AttachMessageTextureCacheEntry.c's own `u8 lbl_8029A810[0x1420]`, cast to RenderState there. */
 
 /**
  * @note Address: 0x8005A364
@@ -15,6 +14,6 @@ extern u8 lbl_8029A810[0x1420]; /* real backing storage: game/AttachMessageTextu
  * GetTextureCacheSlot) out into caller-provided `dest`.
  */
 void fn_8005A364(void *dest, s32 index) {
-    void *slot = GetTextureCacheSlot(((RenderState *) lbl_8029A810)->messageTexCacheBase, index);
+    void *slot = GetTextureCacheSlot(g_renderState.messageTexCacheBase, index);
     memcpy(dest, slot, 0x24);
 }

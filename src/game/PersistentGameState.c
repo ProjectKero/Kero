@@ -3,12 +3,13 @@
 #include <dolphin/mtx.h>
 #include "game/GameSystem.h"
 #include "game/GameHeap.h"
+#include "game/RenderPipelineState.h"
 
 /* Real backing storage for a 0x2BB00-byte .bss region (0x80270130-
  * 0x8029BC30), previously an unclaimed auto blob despite several of its
  * own objects already having real names/types confirmed by other files'
  * own extern declarations (PadSlotTable game/GameSystem.h,
- * g_gameHeapMutex game/GameHeap.h, lbl_8029A810 - the shared render/
+ * g_gameHeapMutex game/GameHeap.h, g_renderState - the shared render/
  * message-channel state blob used throughout game/RenderEngine.c and
  * friends). Claiming the range here (matching those existing declared
  * types exactly) doesn't change any behavior, just gives dtk a real owner
@@ -19,7 +20,7 @@
  * structure isn't independently confirmed.
  */
 
-u8 lbl_8029A810[0x1420];
+RenderState g_renderState;
 PadSlot PadSlotTable[4];
 u8 lbl_802985C0[0x2180];
 Mtx44 lbl_802975C0[64]; /* CONFIRMED via game/BlendVertexSkinningWeights.c's own boneIndex*0x40 stride (0x40 = sizeof(Mtx44)) - 64 bone matrices, same TransformPoints-style 8-psq_l/16-float row layout. 0x1000/0x40 = 64 entries exactly. */

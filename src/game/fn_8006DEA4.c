@@ -14,7 +14,6 @@
 #include "game/fn_800A4ED8.h"
 
 extern u8 lbl_80263DA8[0x10];
-extern u8 lbl_8029A810[0x1420];
 extern TexturedRect lbl_8016C348[3];
 
 /**
@@ -30,7 +29,7 @@ extern TexturedRect lbl_8016C348[3];
  * that flag is clear.
  *
  * Binds a text-cache texture (via the message-channel-params texCacheBase
- * pointer, `((RenderState *) lbl_8029A810)->texCacheBase`, the same base
+ * pointer, `((RenderState *) g_renderState)->texCacheBase`, the same base
  * game/DrawEngineFlush.c's fn_80130614/game/DrawItemListSetup.c's
  * fn_8013148C read) keyed on `g_levelData + 0x4F4`'s own +0x4 handle,
  * lazily materializing it via fn_8012D7E0 the first time that handle is -1.
@@ -63,7 +62,7 @@ void fn_8006DEA4(void) {
         }
         MaybeEnableBlendingB();
         BindTextTexture(-1);
-        fn_801305D8(0, (u32) GetTexCacheEntryPtr(((RenderState *) lbl_8029A810)->texCacheBase, *(s32 *) (ctx + 4)));
+        fn_801305D8(0, (u32) GetTexCacheEntryPtr(g_renderState.texCacheBase, *(s32 *) (ctx + 4)));
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0U);
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0U);
         MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);

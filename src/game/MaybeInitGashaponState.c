@@ -21,12 +21,12 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/GashaponStateRodata.h"
 #include "game/Color4f.h"
+#include "game/RenderPipelineState.h"
 
 extern void *lbl_8029C0E0; /* real Gashapon-state blob pointer, see game/MaybeExitGashaponState.c's own extern comment */
 extern s32 g_renderSlotHandleTable[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment */
 extern u8 g_stateAssetTable[0xD0]; /* g_stateAssetTable, see game/PicwickState.c's own extern comment */
 extern s32 lbl_8029BC74; /* .sdata, real 4-byte constant, address-taken and handed to fn_800ABFE0 - real meaning unconfirmed */
-extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-state blob, see [[kero_message_channel_params]] memory / game/MessageChannelParams.c; own +0x1168 field is a message-texture-cache base, see game/CourseSelectStateInit.c's own extern comment */
 
 extern f32 lbl_8029E034;
 extern f32 lbl_8029E048;
@@ -87,7 +87,7 @@ extern f32 lbl_8029E0DC;
  *
  * Then, only when `g_renderSlotHandleTable[0]` (a render-slot handle) is set, binds
  * that slot's own texture-cache entry via `GetTextureCacheSlot` (base
- * = `lbl_8029A810`'s own +0x1168 field, index = the render-slot's own
+ * = `g_renderState`'s own +0x1168 field, index = the render-slot's own
  * +0x2E texture-id halfword - the SAME "sub+0x2E" idiom game/
  * DrawHolePreviewModeSelector.c's own `MaybeEnableBlendingB`/`BindTextTexture`
  * pair and this cluster's own MaybeUpdateGashaponState use) and writes a
@@ -176,7 +176,7 @@ void MaybeInitGashaponState(void) {
     if (g_renderSlotHandleTable[0] != 0) {
         void *slotRec = (void *) g_renderSlotHandleTable[0];
         u16 idx = *(u16 *) ((u8 *) slotRec + 0x14);
-        void *base = *(void **) ((u8 *) lbl_8029A810 + 0x1168);
+        void *base = *(void **) (((u8 *) &g_renderState) + 0x1168);
         void *nested = actorManager->shapeTable;
         void *entry = (u8 *) nested + (idx * 8);
         void *sub = *(void **) ((u8 *) entry + 8);

@@ -38,7 +38,6 @@ extern void *lbl_8029C0A8; /* the real CourseSelectState blob pointer - shared s
 extern u8 g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's own extern comment */
 extern u8 lbl_80167548[0x48]; /* shared per-course-kind descriptor table (0xC-byte stride: +0 kind id, +4 a word forwarded straight to fn_800ABFE0/AllocRenderSlotFromKey as its own 3rd arg, +8 a float used as a per-kind position/scale value) - see game/sweep_data/sweep_data_80167448.c */
 extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
-extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-state blob, see game/MessageChannelParams.c's own extern comment; own +0x1168 field is a message-texture-cache base this function reads twice */
 #include "game/ScreenFadeOverlay.h"
 extern s8 g_frameTimeNeedsReset;
 extern f32 lbl_8029D390; /* 0.0 */
@@ -57,6 +56,7 @@ extern f32 lbl_8029D3FC; /* -4.5 */
 /* still-unclaimed neighbor, real 2-arg signature confirmed via this file's own 3 call sites */
 /* game/MaybeFlushActorMarkerQueue.c's own/* game/MaybeFlushActorMarkerQueue.c's own/* GetStride0xCArrayElementAddress */
 #include "game/FlushMessageTextureCacheEntry.h"
+#include "game/RenderPipelineState.h"
 extern void *lbl_8029BC60; /* this screen's own DVD asset table entry - see this function's own comment about the shared address with CharacterSelectState.c */
 extern s32 lbl_8029C040; /* cleared to 0 right before the LoadDvdAssetEntry call below - real meaning unconfirmed */
 
@@ -240,7 +240,7 @@ void MaybeInitCourseSelectState(void) {
     if (g_renderSlotHandleTable[1] != 0) {
         s32 idx = fn_800B0888((void *) g_renderSlotHandleTable[1], 0);
         if (idx >= 0) {
-            u8 *slot = (u8 *) GetTextureCacheSlot(*(void **) (lbl_8029A810 + 0x1168), idx);
+            u8 *slot = (u8 *) GetTextureCacheSlot(*(void **) (((u8 *) &g_renderState) + 0x1168), idx);
             f32 blend = lbl_8029D384 - lbl_8029D3A0;
             u8 byteVal = (u8) (s32) (lbl_8029D3DC * blend);
             *(f32 *) (slot + 0x14) = lbl_8029D3A0;
@@ -253,7 +253,7 @@ void MaybeInitCourseSelectState(void) {
     if (g_renderSlotHandleTable[0x1D] != 0) {
         s32 idx = fn_800B0888((void *) g_renderSlotHandleTable[0x1D], 0);
         if (idx >= 0) {
-            u8 *slot = (u8 *) GetTextureCacheSlot(*(void **) (lbl_8029A810 + 0x1168), idx);
+            u8 *slot = (u8 *) GetTextureCacheSlot(*(void **) (((u8 *) &g_renderState) + 0x1168), idx);
             state->msgTexCacheSlot = slot;
             state->field0x1BC = *(s16 *) (*(u8 **) (slot + 0x20) + 8);
         }
@@ -333,7 +333,7 @@ void MaybeInitCourseSelectState(void) {
         if (i >= 0x1a && i < 0x1d) {
             s32 idx = fn_800B0888((void *) &g_resolvedCourseHandle, i - 0x1a);
             if (idx >= 0 && state->msgTexCacheSlot != NULL) {
-                u8 *slot = (u8 *) GetTextureCacheSlot(*(void **) (lbl_8029A810 + 0x1168), 0);
+                u8 *slot = (u8 *) GetTextureCacheSlot(*(void **) (((u8 *) &g_renderState) + 0x1168), 0);
                 *(s16 *) (*(u8 **) ((u8 *) state->msgTexCacheSlot + 0x20) + 8) =
                     *(s16 *) (*(u8 **) (slot + 0x20) + 8);
             }

@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include "game/GetTextureCacheSlot.h"
 #include "game/fn_8012D7E0.h"
+#include "game/RenderPipelineState.h"
 
-extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-state blob, see game/MessageChannelParams.c's own extern comment; own +0x1168 field is a message-texture-cache base, same access shape as game/CourseSelectStateInit.c/game/SetupLevelStateTurn.c */
 extern f32 lbl_8029ED94; /* 255.0f - same shared sdata2 constant as game/FlushMessageTextureCacheEntry.c's own alpha-to-byte conversion */
 extern f32 lbl_8029ED98; /* 1.0f - same shared sdata2 constant as game/FlushMessageTextureCacheEntry.c's own alpha-to-byte conversion */
 
@@ -17,7 +17,7 @@ extern f32 lbl_8029ED98; /* 1.0f - same shared sdata2 constant as game/FlushMess
  * via disasm: r3/`entry` is simply never re-set between function entry and
  * the `bl`, so it's still live from the caller). Looks up the shared
  * message-texture-cache slot for `entry`'s own +8 index (same
- * lbl_8029A810+0x1168 base as game/CourseSelectStateInit.c) and, if the
+ * g_renderState+0x1168 base as game/CourseSelectStateInit.c) and, if the
  * slot exists and its own +0x20 pointer is non-NULL, stores `alpha` into
  * the slot's own +0x14 field, writes `r`/`g` into the +0x20 target's own
  * +0xD/+0xE bytes, converts `alpha` to a byte via the same
@@ -45,7 +45,7 @@ s32 UpdateMessageTextureCacheFade(void *entry, s32 progress, s32 unused, s32 a, 
 
     *(s32 *) entry = progress;
     fn_8012D7E0(entry, a, b);
-    slot = GetTextureCacheSlot(*(void **) (lbl_8029A810 + 0x1168), *(s32 *) ((u8 *) entry + 8));
+    slot = GetTextureCacheSlot(*(void **) (((u8 *) &g_renderState) + 0x1168), *(s32 *) ((u8 *) entry + 8));
     if (slot != NULL && *(void **) ((u8 *) slot + 0x20) != NULL) {
         s8 byteVal;
         f32 delta;

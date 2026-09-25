@@ -13,7 +13,6 @@
  * re-verified byte-for-byte identical via raw_bytes_match after the
  * retype (a prior pass declined this exact conversion as "regression
  * risk, no new understanding"; empirically it doesn't regress). */
-extern u8 lbl_8029A810[0x1420];
 
 /* Real global "active font atlas" pointer - see include/game/Message.h's
  * FontAtlasContext for the full field-by-field derivation (this file's
@@ -40,7 +39,7 @@ extern FontAtlasContext *g_activeFontAtlas;
  */
 void MaybeBindTextRenderState(void) {
     FontAtlasContext *ctx = g_activeFontAtlas;
-    s32 *slot = (s32 *) GetTextureCacheSlot(((RenderState *) lbl_8029A810)->messageTexCacheBase, (s32) ctx->textureId);
+    s32 *slot = (s32 *) GetTextureCacheSlot(g_renderState.messageTexCacheBase, (s32) ctx->textureId);
 
     *slot = -1;
 

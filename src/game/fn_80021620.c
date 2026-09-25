@@ -8,7 +8,6 @@
 #include "game/InvokeMarkerCallbackA.h"
 
 extern void *g_levelData;
-extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-state blob */
 extern u8 lbl_80168EE0[]; /* per-course-segment metadata table, stride 0x14 - see
                             * game/UpdateSwingRotationMovementState.c's own extern comment */
 
@@ -84,7 +83,7 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
                 void *chain = *(void **) ((u8 *) ctx + 4);
                 void *entry = *(void **) ((u8 *) chain + 8);
                 u16 texId = *(u16 *) ((u8 *) entry + 0x2e);
-                void *slot = GetTextureCacheSlot(((RenderState *) lbl_8029A810)->messageTexCacheBase, texId);
+                void *slot = GetTextureCacheSlot(g_renderState.messageTexCacheBase, texId);
 
                 if (slot != NULL && *(u8 *) ((u8 *) slot + 0x1e) != 0) {
                     void *field = *(void **) ((u8 *) obj + 0x118);

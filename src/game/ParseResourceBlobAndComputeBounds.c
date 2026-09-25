@@ -7,6 +7,7 @@
 #include "game/fn_8012D658.h"
 #include "game/fn_8012DA44.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
+#include "game/RenderPipelineState.h"
 
 /* g_renderState - see include/game/RenderPipelineState.h's own RenderState
  * definition. This function only touches 2 confirmed fields:
@@ -14,7 +15,6 @@
  * game/GetTexCacheEntryPtr.c) and messageTexCacheBase (+0x1168, 0x24-byte-
  * stride entries, see game/GetTextureCacheSlot.c) - both real, already-
  * named fields confirmed elsewhere in this project, not a fresh guess. */
-extern u8 lbl_8029A810[0x1420];
 
 /* FLT_MAX / -FLT_MAX - identity elements for the elementwise min/max
  * (bounding-box) accumulation loop below. Confirmed by reading these two
@@ -55,7 +55,7 @@ extern f32 lbl_8029FEF4;
  * game/InsertRenderSlotKeyRecordSlow.c's separate bump-pool-node + heap-copy split); on
  * failure returns NULL immediately (no side effects). Reads
  * `g_renderState.texCacheBase`/`g_renderState.messageTexCacheBase`
- * (`lbl_8029A810`'s own confirmed +0x116C/+0x1168 fields - see
+ * (`g_renderState`'s own confirmed +0x116C/+0x1168 fields - see
  * include/game/RenderPipelineState.h), zero-fills its own header, memcpy's the
  * caller's blob in right after it, and caches each cache array's own +4
  * word (truncated to u16) into the header's own +0x58/+0x5A.
@@ -142,8 +142,8 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
     s32 i;
 
     if (node != NULL) {
-    texCacheBase = *(void **) (lbl_8029A810 + 0x116C);
-    messageTexCacheBase = *(void **) (lbl_8029A810 + 0x1168);
+    texCacheBase = *(void **) (((u8 *) &g_renderState) + 0x116C);
+    messageTexCacheBase = *(void **) (((u8 *) &g_renderState) + 0x1168);
 
     memset(node, 0, 0x60);
     memcpy((u8 *) node + 0x60, data, dataSize);

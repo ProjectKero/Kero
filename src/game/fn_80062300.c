@@ -3,13 +3,12 @@
 #include "game/fn_80062300.h"
 #include "game/SetChannelMtx.h"
 #include "game/TevStageSetters.h"
+#include "game/RenderPipelineState.h"
 
 extern Mtx44 lbl_80263D50; /* real Mtx44 - see game/DolphinRuntimeState.c
                              * (declared u8[0x40] there); game/
                              * fn_80062460.c's own function rebuilds it
                              * every frame. */
-extern u8 lbl_8029A810[0x1420]; /* real shared render-state global - see
-                                  * game/TevStageSetters.c/game/TevSlotPresets.c */
 
 /**
  * @note Address: 0x80062300
@@ -29,7 +28,7 @@ extern u8 lbl_8029A810[0x1420]; /* real shared render-state global - see
 s32 fn_80062300(void) {
     SetChannelMtx(6, lbl_80263D50);
 
-    lbl_8029A810[0x6EB] |= 1;
+    ((u8 *) &g_renderState)[0x6EB] |= 1;
 
     SetTexCoordGenValue(0, 0x1e);
 

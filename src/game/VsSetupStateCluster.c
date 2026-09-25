@@ -59,7 +59,6 @@ extern struct {
 } lbl_8016CFEC[0x59];
 
 extern s32 g_renderSlotHandleTable[640]; /* shared render-slot table, see e.g. game/ActorEventHandlerCluster_800295B8.c */
-extern u8 lbl_8029A810[0x1420]; /* shared message/UI GX-state blob, see memory kero_message_channel_params */
 
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/
  * auto_09_8029C8A0_sdata2.s */
@@ -261,7 +260,7 @@ void MaybeExitVsSetupState(void) {
  * 4) If g_renderSlotHandleTable[0] (a real render-slot handle) is non-NULL, looks
  *    up that slot's own +0x14 icon id against a SEPARATE 8-byte-stride
  *    table reached via g_actorManager's own +0x4C field (structurally
- *    similar to, but a different table from, the lbl_8029A810+0x1168
+ *    similar to, but a different table from, the g_renderState+0x1168
  *    chain seen in game/ActorEventHandlerCluster_80026630.c's own
  *    OpOrChainElementFieldAlt), then calls GetTextureCacheSlot and
  *    configures the returned message-tex slot's alpha/flags fields for
@@ -379,7 +378,7 @@ void MaybeInitVsSetupState(void) {
         s32 elemOff = iconId * 8 + 8;
         void *elem = *(void **) (elemOff + renderTable);
         s32 texIndex = *(u16 *) ((u8 *) elem + 0x2E);
-        u8 *msgSlot = GetTextureCacheSlot(*(void **) (lbl_8029A810 + 0x1168), texIndex);
+        u8 *msgSlot = GetTextureCacheSlot(*(void **) (((u8 *) &g_renderState) + 0x1168), texIndex);
         u8 alpha;
 
         *(f32 *) (msgSlot + 0x14) = lbl_8029E4D0;
@@ -655,6 +654,7 @@ void MaybeInitVsSetupState(void) {
 }
 
 #include "game/fn_80081D48.h"
+#include "game/RenderPipelineState.h"
 
 extern f32 lbl_8029E494; /* 1.0f */
 extern f32 lbl_8029E4AC; /* 0.0f */

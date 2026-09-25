@@ -17,7 +17,6 @@
 
 #include "game/CosPoly.h"
 #include "game/SinPoly.h"
-extern u8 lbl_8029A810[0x1420];
 
 /**
  * @note Address: 0x8013F0F0
@@ -188,7 +187,7 @@ void AttachMessageTextureCacheEntry(FadeState *fadeState, TextureCacheEntry *ent
         if (entry->handle == -1) {
             fn_8012D7E0(entry, 1, 0x410);
         }
-        rs = (RenderState *) lbl_8029A810;
+        rs = &g_renderState;
         slot = GetTextureCacheSlot(rs->messageTexCacheBase, entry->boundIndex);
         (*(u8 **) ((u8 *) slot + 0x20))[4] = 2;
         (*(u8 **) ((u8 *) slot + 0x20))[0] = 2;

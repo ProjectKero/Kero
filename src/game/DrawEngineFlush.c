@@ -17,7 +17,7 @@
 #include "game/MtxTranspose44.h"
 
 /* Shared render/message-channel state blob, same object as game/
- * RenderPipelineState.c's g_renderState (lbl_8029A810) and game/
+ * RenderPipelineState.c's g_renderState (g_renderState) and game/
  * MessageChannelParams.c's per-channel record array - see those files'
  * own comments for the low ~0x1164 bytes and the +0x4D8 channel table.
  * This file covers MaybeFlushChannelState (the real "apply everything
@@ -25,7 +25,6 @@
  * calls throughout the message/UI rendering path - see its own top
  * comment) plus its 2 direct setters, MaybeResetTevStage and
  * MaybeSetTevStageParam. */
-extern u8 lbl_8029A810[0x1420];
 
 /* Fog-off defaults, confirmed via MaybeFlushChannelState's own real
  * GXSetFog fallback call. */
@@ -38,7 +37,7 @@ extern f32 lbl_8029FDCC;
  * multiply-accumulate, real Gekko paired-single asm, not the SDK's own
  * PSMTXConcat - checked against pikmin2's reference). fn_801401E0 landed
  * too - see game/MtxTranspose44.c (a 4x4 paired-single transpose). Both
- * mutate a Mtx44 from a source struct at lbl_8029A810+0x80 (camera/
+ * mutate a Mtx44 from a source struct at g_renderState+0x80 (camera/
  * transform state, itself not yet modeled). fn_8014257C also landed -
  * see game/MtxInverseAffine.c (inverts an affine row-vector transform
  * matrix via cofactor/determinant, plain scalar FPU not paired-single,
@@ -55,10 +54,10 @@ extern f32 lbl_8029FDCC;
  * pass, NOT MaybeFlushChannelState (a different, unrelated function
  * despite the similar-looking address). Real 2-arg signature confirmed
  * via that file's own call-site disasm - takes the RenderState base
- * pointer (always &lbl_8029A810 in practice) plus a DrawItemList*
+ * pointer (always &g_renderState in practice) plus a DrawItemList*
  * (opaque here, see that file's own struct definition). */
 
-/* Vertex-descriptor record (lbl_8029A810+0x50C, stride sizeof(this), 8
+/* Vertex-descriptor record (g_renderState+0x50C, stride sizeof(this), 8
  * slots) - the table MaybeResetTevStage/MaybeSetTevStageParam write,
  * consumed by MaybeFlushChannelState's own GXClearVtxDesc/GXSetVtxDesc/
  * GXSetVtxAttrFmt loop. Field layout confirmed via all 3 of those real
@@ -76,7 +75,7 @@ typedef struct VtxDescRecord {
     VtxAttrRecord attrs[12]; /* GX_VA_PTNMTXIDX(9) through GX_VA_NBT(20) */
 } VtxDescRecord;
 
-/* TexCoordGen record (lbl_8029A810+0xB14, stride sizeof(this), count =
+/* TexCoordGen record (g_renderState+0xB14, stride sizeof(this), count =
  * +0x6E7) - field layout confirmed via GXSetTexCoordGen2's own real call
  * site. */
 typedef struct TexCoordGenRecord {
@@ -86,7 +85,7 @@ typedef struct TexCoordGenRecord {
     u8 mode;      /* 0xFF = disabled default (posMtx-relative, GX_FALSE/0x7D); else packs the real arg4/arg5 (bit 7 / low 7 bits) */
 } TexCoordGenRecord;
 
-/* Indirect-texture-order record (lbl_8029A810+0x1140, stride sizeof(this),
+/* Indirect-texture-order record (g_renderState+0x1140, stride sizeof(this),
  * 4 slots) - field layout confirmed via GXSetIndTexOrder/
  * GXSetIndTexCoordScale's own real call sites. */
 typedef struct IndTexOrderRecord {
@@ -96,7 +95,7 @@ typedef struct IndTexOrderRecord {
     u8 tScale;   /* GXIndTexScale, GXSetIndTexCoordScale's own param */
 } IndTexOrderRecord;
 
-/* TEV swap-mode-table record (lbl_8029A810+0x1150, stride sizeof(this),
+/* TEV swap-mode-table record (g_renderState+0x1150, stride sizeof(this),
  * 4 slots) - field layout confirmed via GXSetTevSwapModeTable's own real
  * call site. */
 typedef struct TevSwapModeRecord {
@@ -111,7 +110,7 @@ typedef struct TevSwapModeRecord {
  * @note Size: 0x24
  * @note Match: 73.33% (fuzzy)
  *
- * Copies 3 s32 fields from arg0 into lbl_8029A810+0x1410/0x1414/0x1418 -
+ * Copies 3 s32 fields from arg0 into g_renderState+0x1410/0x1414/0x1418 -
  * real purpose/caller unconfirmed (not yet called from any landed file).
  * NonMatching: 7/9 words differ - real logic correct (relocation and
  * field/offset mapping all match), but retail loads BOTH field0/field1
@@ -129,9 +128,9 @@ typedef struct TevSwapModeRecord {
  * chased further.
  */
 void fn_8012F710(s32 *arg0) {
-    *(s32 *) (lbl_8029A810 + 0x1410) = arg0[0];
-    *(s32 *) (lbl_8029A810 + 0x1414) = arg0[1];
-    *(s32 *) (lbl_8029A810 + 0x1418) = arg0[2];
+    *(s32 *) (((u8 *) &g_renderState) + 0x1410) = arg0[0];
+    *(s32 *) (((u8 *) &g_renderState) + 0x1414) = arg0[1];
+    *(s32 *) (((u8 *) &g_renderState) + 0x1418) = arg0[2];
 }
 
 /**
@@ -144,12 +143,12 @@ void fn_8012F710(s32 *arg0) {
  * re-runs GXClearVtxDesc for it.
  */
 void MaybeResetTevStage(s32 slot) {
-    VtxDescRecord *record = (VtxDescRecord *) (lbl_8029A810 + slot * sizeof(VtxDescRecord) + 0x50C);
+    VtxDescRecord *record = (VtxDescRecord *) (((u8 *) &g_renderState) + slot * sizeof(VtxDescRecord) + 0x50C);
 
     record->enableMask = 0;
     record->dirtyMask = 0xFFF;
     memset(record->attrs, 0, sizeof(record->attrs));
-    lbl_8029A810[0x6E3] |= (1 << slot);
+    ((u8 *) &g_renderState)[0x6E3] |= (1 << slot);
 }
 
 /**
@@ -161,7 +160,7 @@ void MaybeResetTevStage(s32 slot) {
  * GX_VA_PTNMTXIDX..GX_VA_NBT - the 12-entry attr sub-table
  * MaybeResetTevStage's memset clears) - deduped like every
  * SetRenderOption case, only marks the slot dirty (bit `slot` of
- * lbl_8029A810+0x6E3) if any of the 4 values actually changed.
+ * g_renderState+0x6E3) if any of the 4 values actually changed.
  * 86.8% fuzzy / 29 raw-byte diffs left (up from an initial 66.4%/53
  * diffs) - the `attrRecord` pointer needed the same progressive
  * `p += ...; p += ...; attrRecord = (p += 0x510);` chained-update-form
@@ -169,7 +168,7 @@ void MaybeResetTevStage(s32 slot) {
  * forward via `lbzu`, not a folded `base+slot*sizeof+... +(attr-9)*4`
  * expression, which compiles to an indexed `lbz`/`stwx` addressing mode
  * instead). The remaining diffs are in the `record` (dirtyMask/
- * enableMask) half: retail recomputes `lbl_8029A810`'s address FRESH a
+ * enableMask) half: retail recomputes `g_renderState`'s address FRESH a
  * second time there (a separate `lis/addi`) while keeping only the
  * `slot*sizeof(VtxDescRecord)` SCALAR offset alive across the whole
  * function - our compile instead keeps the whole `base+slot*sizeof`
@@ -180,7 +179,7 @@ void MaybeResetTevStage(s32 slot) {
  * plateaued) - none beat this version; left open.
  */
 void MaybeSetTevStageParam(s32 slot, s32 attr, u8 type, u8 compCnt, u8 compType, u8 frac) {
-    u8 *p = lbl_8029A810;
+    u8 *p = ((u8 *) &g_renderState);
     VtxAttrRecord *attrRecord;
 
     p += slot * sizeof(VtxDescRecord);
@@ -189,7 +188,7 @@ void MaybeSetTevStageParam(s32 slot, s32 attr, u8 type, u8 compCnt, u8 compType,
 
     if (attrRecord->type != type || attrRecord->compCnt != compCnt || attrRecord->compType != compType || attrRecord->frac != frac) {
         u16 bit = (u16) (1 << (attr - 9));
-        VtxDescRecord *record = (VtxDescRecord *) (lbl_8029A810 + slot * sizeof(VtxDescRecord) + 0x50C);
+        VtxDescRecord *record = (VtxDescRecord *) (((u8 *) &g_renderState) + slot * sizeof(VtxDescRecord) + 0x50C);
 
         record->dirtyMask |= bit;
         if (type == 0) {
@@ -201,7 +200,7 @@ void MaybeSetTevStageParam(s32 slot, s32 attr, u8 type, u8 compCnt, u8 compType,
         attrRecord->compCnt = compCnt;
         attrRecord->compType = compType;
         attrRecord->frac = frac;
-        lbl_8029A810[0x6E3] |= (1 << slot);
+        ((u8 *) &g_renderState)[0x6E3] |= (1 << slot);
     }
 }
 
@@ -214,10 +213,10 @@ void MaybeSetTevStageParam(s32 slot, s32 attr, u8 type, u8 compCnt, u8 compType,
  * 4), marking it dirty (+0x6E8 bit `slot`) only if it actually changed.
  */
 u32 fn_801305D8(s32 slot, u32 handle) {
-    if (*(u32 *) (lbl_8029A810 + 0x1170 + slot * 4) != handle) {
-        u8 *base = lbl_8029A810 + 0x1170;
+    if (*(u32 *) (((u8 *) &g_renderState) + 0x1170 + slot * 4) != handle) {
+        u8 *base = ((u8 *) &g_renderState) + 0x1170;
         *(u32 *) (base + slot * 4) = handle;
-        lbl_8029A810[0x6E8] |= 1 << slot;
+        ((u8 *) &g_renderState)[0x6E8] |= 1 << slot;
     }
     return handle;
 }
@@ -232,10 +231,10 @@ u32 fn_801305D8(s32 slot, u32 handle) {
  * never actually returns a value - callers should ignore the result.
  */
 u16 fn_80130614(s32 slot, s32 texCacheIndex) {
-    u8 *base = lbl_8029A810;
+    u8 *base = ((u8 *) &g_renderState);
 
     if (texCacheIndex >= 0) {
-        u32 handle = (u32) GetTexCacheEntryPtr(((RenderState *) lbl_8029A810)->texCacheBase, texCacheIndex);
+        u32 handle = (u32) GetTexCacheEntryPtr(g_renderState.texCacheBase, texCacheIndex);
         u8 *addr = base + slot * 4;
         u32 oldHandle = *(u32 *) (addr += 0x1170);
 
@@ -244,7 +243,7 @@ u16 fn_80130614(s32 slot, s32 texCacheIndex) {
             base[0x6E8] |= (1 << slot);
         }
     } else {
-        u8 *addr = lbl_8029A810 + slot * 4;
+        u8 *addr = ((u8 *) &g_renderState) + slot * 4;
         *(u32 *) (addr += 0x1170) = 0;
     }
 }
@@ -322,7 +321,7 @@ u16 fn_80130614(s32 slot, s32 texCacheIndex) {
  * kero_maybeflushchannelstate memory for the full breakdown.
  */
 void MaybeFlushChannelState(void) {
-    u8 *base = lbl_8029A810;
+    u8 *base = ((u8 *) &g_renderState);
     s32 dirty;
     s32 flags;
     u32 chanFlags;
@@ -420,7 +419,7 @@ void MaybeFlushChannelState(void) {
              * VIGetNextField()'s odd/even field for correct interlaced-
              * video scanline output. Kept as a raw offset cast here (not
              * a RenderState* cast) matching this function's own established
-             * raw-offset convention throughout - base is lbl_8029A810, the
+             * raw-offset convention throughout - base is g_renderState, the
              * shared message/UI GX-state blob (see kero_message_channel_params
              * memory), same struct RenderState models. */
             if (*(u8 *) (base + 0x160) != 0) {
@@ -850,11 +849,11 @@ void MaybeFlushChannelState(void) {
  * TevStageRecord[0].indMaskA/indMaskB (0x6F4+0x18/0x19).
  */
 void fn_8013069C(void *list) {
-    if (*(void **) (lbl_8029A810 + 0x1D0) != list) {
-        *(void **) (lbl_8029A810 + 0x1D0) = list;
-        ((RenderState *) lbl_8029A810)->cachedTextureId = 0xFFFF;
+    if (*(void **) (((u8 *) &g_renderState) + 0x1D0) != list) {
+        *(void **) (((u8 *) &g_renderState) + 0x1D0) = list;
+        g_renderState.cachedTextureId = 0xFFFF;
         if (list != NULL) {
-            fn_80130930(lbl_8029A810, list);
+            fn_80130930(((u8 *) &g_renderState), list);
             return;
         }
         MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);
@@ -868,15 +867,15 @@ void fn_8013069C(void *list) {
         MaybeSetSlotOption(0, 0x11, 1);
         MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
         MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
-        if (*(u8 *) (lbl_8029A810 + 0x70D) != 0) {
-            *(u8 *) (lbl_8029A810 + 0x70C) = *(u8 *) (lbl_8029A810 + 0x70D);
-            *(u8 *) (lbl_8029A810 + 0x70D) = 0;
+        if (*(u8 *) (((u8 *) &g_renderState) + 0x70D) != 0) {
+            *(u8 *) (((u8 *) &g_renderState) + 0x70C) = *(u8 *) (((u8 *) &g_renderState) + 0x70D);
+            *(u8 *) (((u8 *) &g_renderState) + 0x70D) = 0;
         }
         /* +0x1040 is the u8 indirect-stage bitmask (see this file's own
          * MaybeFlushChannelState comment, "+0x1040/+0x1041 ->
          * GXSetNumIndStages(popcount(+0x1040))") - confirmed real via
          * disasm, which emits `stb` here, not the `stw` a naive s32 cast
          * produces (this was the function's only remaining raw-byte diff). */
-        *(u8 *) (lbl_8029A810 + 0x1040) = 0;
+        *(u8 *) (((u8 *) &g_renderState) + 0x1040) = 0;
     }
 }

@@ -15,14 +15,13 @@
 #include "game/MessageChannelParams.h"
 
 /* Shared render/message-channel state blob - see game/RenderPipelineState.c's
- * own comment on g_renderState (the same object, lbl_8029A810). This
+ * own comment on g_renderState (the same object, g_renderState). This
  * file is the OTHER "fn_80130930" (real address 0x80130930) - NOT to be
  * confused with game/DrawEngineFlush.c's MaybeFlushChannelState, which
  * sits at a similar-looking but different address (0x8012F734). Found
  * while tracing what calls fn_80130930 (game/DrawEngineFlush.c's own
- * fn_8013069C, which passes &lbl_8029A810 as arg0 - confirmed via raw
+ * fn_8013069C, which passes &g_renderState as arg0 - confirmed via raw
  * disasm at its own call site, not guessed). */
-extern u8 lbl_8029A810[0x1420];
 
 /* real body at 0x80132290 - see game/SetChannelMtx.c: `colorPtr` is
  * actually a full Mtx44, not a color. Declared in game/SetChannelMtx.h. */
@@ -166,7 +165,7 @@ typedef struct DrawItemList {
 } DrawItemList;
 
 /* One entry in the per-channel-color-source scan table starting at
- * lbl_8029A810+0x1D8, stride sizeof(this) - real field layout only
+ * g_renderState+0x1D8, stride sizeof(this) - real field layout only
  * partially confirmed; NOT the same table as game/MessageChannelParams.c's
  * own +0x4D8 record (different stride, different offsets). */
 typedef struct ChanColorSource {
@@ -193,7 +192,7 @@ typedef struct ChanColorSource {
  * transcribed from disasm - see ComputeReflectionGate/
  * ComputeReflectionVectors's own comments) and a dynamic TexCoordGenRecord
  * (mode=1, shape/value packed from texGenId). Called from fn_80130930
- * once per draw-item, feeding lbl_8029A810+0x6F4/+0xB14. Not yet called
+ * once per draw-item, feeding g_renderState+0x6F4/+0xB14. Not yet called
  * from any landed file besides fn_80130930 (game/DrawItemListSetup.c
  * itself). UPDATED: the whole-function stack-frame-STRATEGY gap
  * previously documented here is now understood and mostly fixed - the
@@ -205,9 +204,9 @@ typedef struct ChanColorSource {
  * save instead of a `_savegpr_N` runtime-helper call. A separate real
  * bug was also found and fixed: the `*(void **) (base + 0x116C)` texture-
  * cache-pointer read used the `base` parameter, but retail's relocation
- * at that exact instruction targets `lbl_8029A810` directly (confirmed
+ * at that exact instruction targets `g_renderState` directly (confirmed
  * via raw_bytes_match's relocation-target comparison) - reads
- * `lbl_8029A810 + 0x116C` unconditionally instead (always the same
+ * `g_renderState + 0x116C` unconditionally instead (always the same
  * address at every real call site regardless) - that field is now named
  * RenderState.texCacheBase (include/game/RenderPipelineState.h).
  * raw_bytes_match now
@@ -226,7 +225,7 @@ typedef struct ChanColorSource {
  * uninterrupted from the gate comparison through to the `bl`.
  */
 s32 fn_8013148C(u8 *base, s32 itemIndex, DrawItemRecord *item, s16 texGenId, DrawItemList *list) {
-    void *texObj = GetTexCacheEntryPtr(((RenderState *) lbl_8029A810)->texCacheBase, item->unk8);
+    void *texObj = GetTexCacheEntryPtr(g_renderState.texCacheBase, item->unk8);
     u8 *tex = (u8 *) texObj;
     u8 wrapS = item->wrapS;
     u8 wrapT = item->wrapT;
@@ -348,17 +347,17 @@ s32 fn_8013148C(u8 *base, s32 itemIndex, DrawItemRecord *item, s16 texGenId, Dra
  *
  * A per-frame "configure the draw-item list's render/channel/slot state"
  * pass - called from game/DrawEngineFlush.c's fn_8013069C whenever the
- * active draw target changes (arg0 always == &lbl_8029A810 at every real
+ * active draw target changes (arg0 always == &g_renderState at every real
  * call site, but kept as a real parameter matching the ABI - m2c's own
  * `arg0->` dereferences throughout this function's body suggest retail's
  * source parameterized it, not hardcoded the global). Iterates a
  * DrawItemList (up to 8 real items): items of type 0x16 get an
- * indirect-texture-matrix record (lbl_8029A810+0x1044, stride 0x1C - the
+ * indirect-texture-matrix record (g_renderState+0x1044, stride 0x1C - the
  * same table MaybeFlushChannelState's own GXSetIndTexMtx loop, +0x1042
  * mask, consumes) built from their unk18/1C/20/24 floats; all other
  * items get MaybeSetSlotOption color/blend calls plus a TEV-stage-table
  * update via the still-unidentified fn_8013148C (feeding
- * lbl_8029A810+0x6F4's dirty/texCoord/texMap/channel fields directly -
+ * g_renderState+0x6F4's dirty/texCoord/texMap/channel fields directly -
  * see game/DrawEngineFlush.c's TevStageRecord). Also seeds newly-lit
  * channel colors (+0x6EB mask -> SetChannelMtx) with a small
  * default TexCoordGen entry, and applies the list's own blend-factor/

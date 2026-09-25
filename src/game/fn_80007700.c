@@ -5,11 +5,11 @@
 #include "game/SetChannelMtx.h"
 #include "game/TevStageSetters.h"
 #include "game/AlignedMtx44.h"
+#include "game/RenderPipelineState.h"
 
 
 /* shared message/UI GX-render-state-cache blob - see MessageChannelParams.c
  * (SetChannelParams) and kero_message_channel_params memory. */
-extern u8 lbl_8029A810[0x1420];
 
 /**
  * @note Address: 0x80007700
@@ -18,7 +18,7 @@ extern u8 lbl_8029A810[0x1420];
  *
  * Builds an identity matrix, overwrites its [2][0] element with a float read
  * from g_levelData+0x860C, and installs it as channel 6's matrix via
- * SetChannelMtx. Sets bit 0x1 of lbl_8029A810's own +0x6EB byte (part of the
+ * SetChannelMtx. Sets bit 0x1 of g_renderState's own +0x6EB byte (part of the
  * shared message/UI GX-state blob, field not otherwise documented). Sets
  * texcoord-gen slot 0 to value 0x1E via SetTexCoordGenValue. Always returns
  * 1. Real field names beyond the confirmed offsets are unconfirmed.
@@ -30,7 +30,7 @@ s32 fn_80007700(void) {
     mtx.m[2][0] = *(f32 *) ((u8 *) g_levelData + 0x860C);
     SetChannelMtx(6, mtx.m);
 
-    lbl_8029A810[0x6EB] = lbl_8029A810[0x6EB] | 1;
+    ((u8 *) &g_renderState)[0x6EB] = ((u8 *) &g_renderState)[0x6EB] | 1;
     SetTexCoordGenValue(0, 0x1E);
 
     return 1;

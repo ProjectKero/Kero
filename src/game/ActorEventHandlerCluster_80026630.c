@@ -5,9 +5,9 @@
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/ActorManager.h"
 #include "game/OpGetIndirectU16ArrayField0x46.h"
+#include "game/RenderPipelineState.h"
 
 extern void *g_currentSaveSlot;
-extern u8 lbl_8029A810[0x1420];
 
 /**
  * @note Address: 0x80026630
@@ -158,7 +158,7 @@ void OpOrChainElementField(ActorEventRecord *record, void *stack) {
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same walk-and-OR
  * shape as OpOrChainElementField above (no dedicated bounds check here,
  * only "count <= 0 -> return"): looks up `stack[-3]`'s own +0x14 u16 in
- * an 8-byte-stride table reached via lbl_8029A810's own +0x1168 pointer
+ * an 8-byte-stride table reached via g_renderState's own +0x1168 pointer
  * (same shared blob used elsewhere, e.g. game/DrawEngineFlush.c), then
  * walks that entry's own linked chain looking for the `stack[-2]`'th
  * element and ORing `stack[-1]` into its own +0xC u16 field.
@@ -166,7 +166,7 @@ void OpOrChainElementField(ActorEventRecord *record, void *stack) {
 void OpOrChainElementFieldAlt(ActorEventRecord *record, void *stack) {
     u8 *src = (u8 *) ((s32 *) stack)[-3];
     s32 idx2 = *(u16 *) (src + 0x14);
-    u8 *base = *(u8 **) (lbl_8029A810 + 0x1168);
+    u8 *base = *(u8 **) (((u8 *) &g_renderState) + 0x1168);
     u8 *elem = *(u8 **) (base + idx2 * 8 + 8);
     s32 n = *(u16 *) (elem + 0xE);
     s32 i;

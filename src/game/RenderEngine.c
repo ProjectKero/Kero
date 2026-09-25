@@ -35,7 +35,6 @@
  * The 0x140-0x184 span (GP FIFO / GXInit / render-mode data) stays a raw
  * offset cast - genuinely separate GX-init-only data, never touched by
  * RenderState's other confirming files, so not part of that struct. */
-extern u8 lbl_8029A810[0x1420];
 
 /* render-mode data objects: same real globals GXInit.c's __GXInitGX selects
  * between (see its own comment for how the names/addresses were confirmed).
@@ -67,7 +66,7 @@ typedef struct ViewportWords {
  * immediately following it in RenderState) out to `dst`.
  */
 void GetViewportRect(f32 *dst) {
-    RenderState *rs = (RenderState *) lbl_8029A810;
+    RenderState *rs = &g_renderState;
 
     *(ViewportWords *) dst = *(ViewportWords *) &rs->viewportX;
 }
@@ -82,7 +81,7 @@ void GetViewportRect(f32 *dst) {
  * just marks the render state dirty (bit 0x20) for a later flush.
  */
 void SetViewportRect(f32 *rect, s32 apply) {
-    RenderState *rs = (RenderState *) lbl_8029A810;
+    RenderState *rs = &g_renderState;
 
     *(ViewportWords *) &rs->viewportX = *(ViewportWords *) rect;
 
@@ -117,7 +116,7 @@ void SetViewportRect(f32 *rect, s32 apply) {
  *   - No `oldFbCount` local - real re-reads rs->xfbCount fresh as the
  *     xfbList-clear loop's own bound each iteration instead of hoisting it.
  *   - `base`/`rs` are NOT computed eagerly at function entry - real only
- *     materializes lbl_8029A810's address the first time it's actually
+ *     materializes g_renderState's address the first time it's actually
  *     needed (right after the g_videoInitialized early-return check, and
  *     again fresh at several later points) rather than caching it in one
  *     register across the whole function; most single-use raw casts below
@@ -137,9 +136,9 @@ void SetViewportRect(f32 *rect, s32 apply) {
  *
  * Residual (149 mismatched words, all register/scheduling permutations,
  * no more identified logic differences): real disasm folds
- * rm (GXRenderModeObj*, = lbl_8029A810+0x148) field reads through
+ * rm (GXRenderModeObj*, = g_renderState+0x148) field reads through
  * whichever register already holds `rs` (rs+0x14c == rm->fbWidth, etc.)
- * at many call sites, and independently recomputes lbl_8029A810's address
+ * at many call sites, and independently recomputes g_renderState's address
  * fresh (rather than reusing an already-live register) at several other
  * points (the GXCopyDisp/VISetNextFrameBuffer area, the final clearMode
  * check). This looks like a register-pressure-driven rematerialization
@@ -155,12 +154,12 @@ void RenderEngine_init(void) {
      * below are RenderState's own confirmed fields (see this file's top
      * comment) - accessed via a local RenderState* cast, not a global
      * retype, matching this project's established convention for reusing
-     * RenderState from a file that doesn't declare lbl_8029A810 itself as
+     * RenderState from a file that doesn't declare g_renderState itself as
      * that type (see kero_message_channel_params memory on why the GLOBAL
      * stays u8[0x1420] everywhere). Deliberately re-cast from the global
      * at each of the few points below rather than threaded through one
      * hoisted variable - matches retail's own disasm, which recomputes
-     * lbl_8029A810's SDA-relative address fresh at nearly every site
+     * g_renderState's SDA-relative address fresh at nearly every site
      * instead of pinning it in a nonvolatile register across calls. */
     RenderState *rs;
     GXRenderModeObj *srcMode;
@@ -174,10 +173,10 @@ void RenderEngine_init(void) {
         return;
     }
 
-    memset(lbl_8029A810, 0, 0x1420);
-    *(void **) (lbl_8029A810 + 0x140) = GameHeapAlloc(0x40000);
-    *(void **) (lbl_8029A810 + 0x144) =
-        GXInit(*(void **) (lbl_8029A810 + 0x140), 0x40000);
+    memset(((u8 *) &g_renderState), 0, 0x1420);
+    *(void **) (((u8 *) &g_renderState) + 0x140) = GameHeapAlloc(0x40000);
+    *(void **) (((u8 *) &g_renderState) + 0x144) =
+        GXInit(*(void **) (((u8 *) &g_renderState) + 0x140), 0x40000);
 
     switch (VIGetTvFormat()) {
     case 0: /* VI_NTSC */
@@ -197,7 +196,7 @@ void RenderEngine_init(void) {
         return;
     }
 
-    rs = (RenderState *) lbl_8029A810;
+    rs = &g_renderState;
     for (i = 0; i < rs->xfbCount; i++) {
         s32 *fb = &rs->xfbList[i];
         if ((void *) *fb != NULL) {
@@ -208,7 +207,7 @@ void RenderEngine_init(void) {
     rs->xfbIndex = 0;
     rs->curXfb = 0;
 
-    rm = (GXRenderModeObj *) (lbl_8029A810 + 0x148);
+    rm = (GXRenderModeObj *) (((u8 *) &g_renderState) + 0x148);
     GXAdjustForOverscan(srcMode, rm, 0, 0);
     rs->xfbCount = 2;
 
@@ -281,11 +280,11 @@ void RenderEngine_init(void) {
         VIWaitForRetrace();
     }
 
-    *(s8 *) (lbl_8029A810 + 0x6C5) = 1;
-    memset(lbl_8029A810 + 0x6F4, 0xFF, 0x400);
-    memset(lbl_8029A810 + 0xB14, 0xFF, 0x20);
+    *(s8 *) (((u8 *) &g_renderState) + 0x6C5) = 1;
+    memset(((u8 *) &g_renderState) + 0x6F4, 0xFF, 0x400);
+    memset(((u8 *) &g_renderState) + 0xB14, 0xFF, 0x20);
     for (i = 0; i < 2; i++) {
-        u8 *rec = lbl_8029A810 + i * 0x200;
+        u8 *rec = ((u8 *) &g_renderState) + i * 0x200;
         rec[0x708] = 0;
         rec[0x70C] = 0;
         rec[0x70D] = 0;

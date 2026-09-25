@@ -6,8 +6,8 @@
 #include "game/TevStageSetters.h"
 #include "game/SetChannelMtx.h"
 #include "game/DrawEngineFlush.h"
+#include "game/RenderPipelineState.h"
 
-extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-state blob, see game/MessageChannelParams.c's own extern comment */
 
 /* Writes one WGPIPE (0xCC008000) u16 vertex attribute value twice, then a
  * second value `count` more times - the exact real shape MWCC generated
@@ -38,10 +38,10 @@ extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-s
  * disasm - the compare value stays live in the argument register, not a
  * re-read of `widget->0xE`). If `ctx->0x78` is a null function pointer,
  * or that callback (called as `cb(ctx, widget)`) returns nonzero: when
- * `slot->4 == 1`, sets bit 0x1 of `lbl_8029A810+0x6EB` (see
+ * `slot->4 == 1`, sets bit 0x1 of `g_renderState+0x6EB` (see
  * game/fn_80007700.c's identical statement), installs `slot+0x50` as
  * channel 6's matrix via `SetChannelMtx(6, slot+0x50)` (the 3rd register
- * m2c's own first cut treated as an argument here is `&lbl_8029A810`,
+ * m2c's own first cut treated as an argument here is `&g_renderState`,
  * a leftover live value from the immediately preceding statement, not a
  * real 3rd argument - SetChannelMtx only takes 2), and sets up texcoord
  * gen 0/tev order/tex-order-count for a single texture stage.
@@ -91,7 +91,7 @@ void DrawWeightBlendedRenderSlot(void *ctx, void *widget) {
 
     if (cb == NULL || cb(ctx, widget) != 0) {
         if (*(s32 *) (slot + 4) == 1) {
-            lbl_8029A810[0x6EB] = lbl_8029A810[0x6EB] | 1;
+            ((u8 *) &g_renderState)[0x6EB] = ((u8 *) &g_renderState)[0x6EB] | 1;
             SetChannelMtx(6, (f32 (*)[4]) (slot + 0x50));
             DisableTexCoordGen(0, 0, 4, 0x1E);
             SetTevOrder(0, 0, 0, 4);

@@ -15,9 +15,9 @@
 #include "game/fn_80140B1C.h"
 #include "game/fn_80143168.h"
 #include "game/fn_800478EC.h"
+#include "game/RenderPipelineState.h"
 
 extern s32 g_renderSlotHandleTable[]; /* see game/MaybeUpdateCourseSelectSelection.c's own extern comment - only element [2] is used here */
-extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - see game/CourseSelectStateInit.c's own extern comment; own +0x1168 field is a message-texture-cache base */
 extern u32 lbl_80168500[3]; /* see game/CourseSelectStateUpdate.c's own extern comment - passed here only as a base pointer to fn_80140B1C, byte contents not otherwise used in this file */
 extern void *lbl_8016850C[15]; /* see game/CourseSelectStateUpdate.c's own extern comment (real backing storage/typedef there) - passed here only as a base pointer to fn_80140B1C */
 extern f32 lbl_8029D384; /* the real "orientationBlend reached its target" duration constant - SAME pooled value used as a target/limit in several sibling fields across this cluster */
@@ -86,7 +86,7 @@ extern f32 lbl_8029D3DC;
  * returns phase 0 (back to idle) and resets the highlight float to 0.
  *
  * After either branch, if `state->field0x4C >= 0` (an index into the
- * shared message-texture-cache base `lbl_8029A810+0x1168`, same
+ * shared message-texture-cache base `g_renderState+0x1168`, same
  * `GetTextureCacheSlot` pattern game/CourseSelectStateInit.c already
  * uses) AND `orientationBlend` has reached `lbl_8029D3C8`, computes a
  * fade-in alpha/color-scale pair for that texture slot's own +0x14/+3/+0xF
@@ -204,7 +204,7 @@ s32 MaybeUpdateCourseSelectPlanetTilt(CourseSelectState *state, PadSlot *pad, f3
         GetHermiteWeight01(state->orientationBlend));
 
     if (state->field0x4C >= 0 && state->orientationBlend >= lbl_8029D3C8) {
-        void *slot = GetTextureCacheSlot(*(void **) (lbl_8029A810 + 0x1168), state->field0x4C);
+        void *slot = GetTextureCacheSlot(*(void **) (((u8 *) &g_renderState) + 0x1168), state->field0x4C);
         f32 alpha = lbl_8029D3C8 * GetHermiteWeight01(lbl_8029D3D8 * (state->orientationBlend - lbl_8029D3C8)) + lbl_8029D3C8;
         s8 colorScale = (s8) (lbl_8029D3DC * (lbl_8029D384 - alpha));
 

@@ -19,7 +19,6 @@
 
 extern u8 g_saveDataBuffer[0x418]; /* see include/game/SaveSlotState.h */
 extern FontAtlasContext *g_activeFontAtlas;
-extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-state blob, see game/MessageChannelParams.c's own extern comment */
 extern int sprintf(char *s, const char *format, ...);
 
 /* A shared, generic {x0,y0,x1,y1,u,v} f32 rect - the exact same shape as
@@ -402,7 +401,7 @@ static void MaybeDrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
     }
     fn_800A5D30(&rect2Scaled, tintColor, pulsePhase);
 
-    *(s32 *) GetTextureCacheSlot(((RenderState *) lbl_8029A810)->messageTexCacheBase,
+    *(s32 *) GetTextureCacheSlot(g_renderState.messageTexCacheBase,
                                     (s32) g_activeFontAtlas->textureId) = -1;
     MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);

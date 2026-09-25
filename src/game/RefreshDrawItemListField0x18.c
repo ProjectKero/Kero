@@ -2,7 +2,6 @@
 #include "game/RenderPipelineState.h"
 #include "game/DrawEngineFlush.h"
 
-extern u8 lbl_8029A810[0x1420];
 
 /**
  * @note Address: 0x80078834
@@ -16,7 +15,7 @@ extern u8 lbl_8029A810[0x1420];
  */
 s32 RefreshDrawItemListField0x18(void *a) {
     u8 *sub = *(u8 **) ((u8 *) a + 0x74);
-    void *list = (void *) ((RenderState *) lbl_8029A810)->drawItemList;
+    void *list = (void *) g_renderState.drawItemList;
     u8 kind = sub[0x25];
 
     if (kind == 0 || kind == 1) {

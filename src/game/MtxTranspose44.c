@@ -20,7 +20,7 @@
  * Mtx44), NOT a 3x4 Mtx (0x30 bytes) - confirmed via disasm (writes 16
  * floats at offsets 0x0/0x8/../0x38). Called from game/DrawEngineFlush.c
  * as `fn_801401E0(dst, src)` to build camera/texture matrices from
- * lbl_8029A810+0x80/+0x1190/+0xB40-relative source data (itself not yet
+ * g_renderState+0x80/+0x1190/+0xB40-relative source data (itself not yet
  * modeled). Hand-transcribed directly from disasm (real Gekko
  * paired-single SIMD, m2c can't decode it - see kero_ps_math_asm_blocks
  * memory), not derived - `register f32 ps_N` locals let MWCC's own

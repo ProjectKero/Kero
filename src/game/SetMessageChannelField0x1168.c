@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/SetMessageChannelField0x1168.h"
+#include "game/RenderPipelineState.h"
 
-extern u8 lbl_8029A810[0x1420];
 
 /**
  * @note Address: 0x8013249C
@@ -22,5 +22,5 @@ extern u8 lbl_8029A810[0x1420];
  * regressing a close match).
  */
 void MaybeSetMessageChannelField0x1168(s32 value) {
-    *(s32 *) (lbl_8029A810 + 0x1168) = value;
+    *(s32 *) (((u8 *) &g_renderState) + 0x1168) = value;
 }

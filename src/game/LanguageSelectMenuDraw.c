@@ -9,6 +9,7 @@
 #include "game/BindTextRenderState.h"
 #include "game/DrawQuad.h"
 #include "game/DrawText.h"
+#include "game/RenderPipelineState.h"
 
 /* Fundamental UI quad primitive, see game/DrawQuad.c. */
 /* g_languagePreviewStrings: real EFIGS preview-sentence table, .data:0x8016A340
@@ -25,7 +26,6 @@ extern f32 g_menuCursorScaleMax;
  * struct at +0x1D0 (dereferenced twice more, ending in a single byte
  * write) and a 10-entry array of unidentified purpose passed to
  * fn_8013069C. */
-extern u8 lbl_8029A810[0x1420];
 /* real 1-arg signature CONFIRMED via ground-truth disasm of both this
  * function's own 2 call sites (0x80023574/0x8002357C) and the callee's own
  * body (game/DrawEngineFlush.c's landed fn_8013069C, real address
@@ -98,7 +98,7 @@ extern f32 lbl_8029CBF8;
  * too, not language-select-exclusive - not independently confirmed).
  *
  * NOT YET BYTE-MATCHED: fn_8013069C and the exact g_hubTransitionHandlers/
- * lbl_8029A810 sub-layouts are reconstructed from m2c's inference rather
+ * g_renderState sub-layouts are reconstructed from m2c's inference rather
  * than independent disasm confirmation - DrawColoredQuad's own real
  * signature is CONFIRMED as (rect, depth, u32 color) - a single packed
  * color word, not 4 separate byte args (verified directly: every real call
@@ -151,7 +151,7 @@ void MaybeDrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *me
     MaybeDrawFullscreenGradientQuad(0xFF, 0xFF);
     BindTextTexture(cache->boundIndex);
 
-    blobPtr = *(u8 **) (lbl_8029A810 + 0x1D0); /* RenderState.drawItemList (include/game/RenderPipelineState.h) - kept as a raw cast here since, unlike that struct's other users, this function genuinely dereferences it as a pointer (the struct field is deliberately s32 there) */
+    blobPtr = *(u8 **) (((u8 *) &g_renderState) + 0x1D0); /* RenderState.drawItemList (include/game/RenderPipelineState.h) - kept as a raw cast here since, unlike that struct's other users, this function genuinely dereferences it as a pointer (the struct field is deliberately s32 there) */
     sub = *(u8 **) (blobPtr + 0x20);
     sub[5] = 0;
     fn_8013069C(NULL);

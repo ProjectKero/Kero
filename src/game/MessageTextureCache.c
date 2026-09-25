@@ -34,7 +34,6 @@
  * stage 0's indirect-mask fields addressed via a raw computed offset
  * instead of `((TevStageRecord*)(base+0x6F4))[0].indMaskA`. Kept as a raw
  * cast here since this function is a TRUE 100% match. */
-extern u8 lbl_8029A810[0x1420];
 
 /* real body at 0x8012D54C - see game/GetTextureCacheSlot.c (TRUE
  * 100% match): returns base + index*0x24 + 0x14. */
@@ -54,7 +53,7 @@ extern u8 lbl_8029A810[0x1420];
  * @note Match: 100% (fuzzy)
  *
  * Text-message texture-ID cache: no-ops if texId already matches the
- * cached ID (+0x1CE of the shared RenderState blob, lbl_8029A810). A
+ * cached ID (+0x1CE of the shared RenderState blob, g_renderState). A
  * negative texId unbinds - resets the cached ID/draw-item-list pointer
  * and 11 slot render options via MaybeSetSlotOption (color/alpha preset,
  * output-reg reset, tex-coord, and 2 indirect-stage fields), and also
@@ -66,7 +65,7 @@ extern u8 lbl_8029A810[0x1420];
  * DrawItemListSetup.c draw-item-list binder) along with the cache blob.
  */
 void BindTextTexture(s32 texId) {
-    u8* blob = lbl_8029A810;
+    u8* blob = ((u8 *) &g_renderState);
     u16* cachedId = (u16*) (blob + 0x1CE);
 
     if (*cachedId == texId) {
@@ -89,11 +88,11 @@ void BindTextTexture(s32 texId) {
         MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
         MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
 
-        if (lbl_8029A810[0x70D] != 0) {
-            lbl_8029A810[0x70C] = lbl_8029A810[0x70D];
-            lbl_8029A810[0x70D] = 0;
+        if (((u8 *) &g_renderState)[0x70D] != 0) {
+            ((u8 *) &g_renderState)[0x70C] = ((u8 *) &g_renderState)[0x70D];
+            ((u8 *) &g_renderState)[0x70D] = 0;
         }
-        lbl_8029A810[0x1040] = 0;
+        ((u8 *) &g_renderState)[0x1040] = 0;
     } else {
         void *slot;
 

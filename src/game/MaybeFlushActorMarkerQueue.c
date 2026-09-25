@@ -10,7 +10,6 @@
 #include "game/fn_800B9AEC.h"
 #include "game/ActorManager.h"
 
-extern u8 lbl_8029A810[0x1420];
 extern f32 lbl_8029ED20;
 
 /* Real signatures unconfirmed - each one's arg count/type is derived
@@ -117,7 +116,7 @@ void MaybeFlushActorMarkerQueue(void *queue) {
         }
 
         if (*(s16 *) (ctx + 8) < 0) {
-            void *base = ((RenderState *) lbl_8029A810)->messageTexCacheBase;
+            void *base = g_renderState.messageTexCacheBase;
             s32 idx = GetIndirectArrayField0x8(7);
             u8 *slot = (u8 *) GetTextureCacheSlot(base, idx);
             u8 *sub = *(u8 **) (slot + 0x20);

@@ -27,6 +27,7 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/fn_80010F90.h"
+#include "game/RenderPipelineState.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -40,7 +41,6 @@ extern f32 kRoundDataField0x3CZero; /* 0.0f */
 extern u8 lbl_8016E7B0[]; /* real array shape unconfirmed */
 extern u8 g_levelTable[]; /* per-entry 0x2C-byte record table, real shape unconfirmed */
 extern void *g_renderSlotHandleTable;
-extern void *lbl_8029A810;
 extern u8 lbl_8029BD80; /* signed slot index, -1..3 */
 extern u8 lbl_8029C15C[]; /* per-slot index-remap table, real shape unconfirmed */
 extern f32 lbl_8029E9D8;
@@ -54,7 +54,7 @@ extern f32 lbl_8029EA08;
 /**
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
- * @note Match: 70.45% (fuzzy)
+ * @note Match: 72.30% (fuzzy)
  *
  * Level-state per-turn setup helper, sibling of game/SetupLevelStateTurn.c/
  * game/SetupAimTurnState.c (same aim/turn subsystem shape). Differs from
@@ -216,7 +216,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
                     }
                     src = lbl_8016E7B0 + (slot5 * 4);
                     while (j < (s32) M2C_FIELD(base, u16 *, 0xE)) {
-                        void *slotTex = GetTextureCacheSlot(M2C_FIELD(lbl_8029A810, void **, 0x1168), M2C_FIELD(cursor, u16 *, 0xE));
+                        void *slotTex = GetTextureCacheSlot(g_renderState.messageTexCacheBase, M2C_FIELD(cursor, u16 *, 0xE));
                         j += 1;
                         M2C_FIELD(slotTex, u8 *, 0) = src[0];
                         M2C_FIELD(slotTex, u8 *, 1) = src[1];

@@ -6,7 +6,6 @@
 #include "game/GetTextureCacheSlot.h"
 #include "game/RenderPipelineState.h"
 
-extern u8 lbl_8029A810[0x1420];
 extern const f32 lbl_8029FED4;
 extern const f32 lbl_8029FEE8;
 extern const f32 lbl_8029FEEC;
@@ -73,7 +72,7 @@ TrackedObj *fn_8013B24C(s32 a, s32 b, f32 c, f32 d, f32 e, f32 f, f32 g) {
         obj->texCacheSlots[3] = -1;
         obj->texCacheSlots[4] = -1;
 
-        base = ((RenderState *) lbl_8029A810)->messageTexCacheBase;
+        base = g_renderState.messageTexCacheBase;
         p = (u8 *) obj;
         for (i = 0; i < 5; i++, p += 4) {
             s32 slot = *(s32 *) (p + offsetof(TrackedObj, texCacheSlots));

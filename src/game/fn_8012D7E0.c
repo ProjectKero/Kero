@@ -8,13 +8,13 @@
 #include "game/fn_8012D7E0.h"
 #include "game/fn_8012D560.h"
 #include "game/InitCounterState.h"
+#include "game/RenderPipelineState.h"
 
 /* The 0x40-byte-stride message/glyph texture cache reached via
- * `*(void**)(lbl_8029A810 + 0x116C)` (the same base game/GetTexCacheEntryPtr.c
- * documents - 0x40-byte stride, +8 field offset). lbl_8029A810 is the
+ * `*(void**)(g_renderState + 0x116C)` (the same base game/GetTexCacheEntryPtr.c
+ * documents - 0x40-byte stride, +8 field offset). g_renderState is the
  * shared MessageChannelParams blob (see game/MessageChannelParams.c's own
  * extern comment). */
-extern u8 lbl_8029A810[0x1420];
 
 /* Pooled sdata2 constants this function's own disasm loads directly
  * (lfs f0, 0xB508(r2) / lfd f1, 0xB510(r2) - plain sdata2 constant loads,
@@ -112,7 +112,7 @@ typedef struct TexSetupBuf {
  * @note Match: 73.68% (fuzzy)
  *
  * Message/glyph texture-cache entry resolution: looks `entry->0`'s texture
- * descriptor up in the 0x40-byte-stride cache at lbl_8029A810+0x116C; if a
+ * descriptor up in the 0x40-byte-stride cache at g_renderState+0x116C; if a
  * free slot exists (insertIdx < count) it copies the width/height/format/
  * mips/size/image fields in, DCFlushRange's the source data, runs
  * GXInitTexObj + GXGetTexObjLODAll over the slot's own GXTexObj, and (for
@@ -141,7 +141,7 @@ typedef struct TexSetupBuf {
  * can flip to Matching.
  */
 void fn_8012D7E0(void *entry, s32 a, s32 b) {
-    TexCacheHeader *cache = *(TexCacheHeader **) (lbl_8029A810 + 0x116C);
+    TexCacheHeader *cache = *(TexCacheHeader **) (((u8 *) &g_renderState) + 0x116C);
     SrcTexObj *src = *(SrcTexObj **) entry;
     u8 *data = (u8 *) src + 0x20;
     s32 result;
@@ -223,6 +223,6 @@ void fn_8012D7E0(void *entry, s32 a, s32 b) {
         buf.handle = (s16) result;
 
         *(s32 *) ((u8 *) entry + 8) = (s32) fn_8012D560(
-            *(void **) (lbl_8029A810 + 0x1168), &buf, (void *) -1);
+            *(void **) (((u8 *) &g_renderState) + 0x1168), &buf, (void *) -1);
     }
 }

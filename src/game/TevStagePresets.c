@@ -89,7 +89,7 @@ void MaybeApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageInde
  * A canned "TEV color-stage preset" installer, called from
  * game/sweep's still-unclaimed MaybeSetSlotOption (0x801328AC, its own
  * caller-computed `stage` pointer already includes the stage-index
- * offset - see that function's own disasm, `r31 = &lbl_8029A810`,
+ * offset - see that function's own disasm, `r31 = &g_renderState`,
  * `r3 = r31 + (stageIndex<<6) + 0x6F4`, matching
  * game/DrawEngineFlush.c's own TevStageRecord array shape exactly).
  * Unlike every SetTev* setter in game/TevStageSetters.c, writes

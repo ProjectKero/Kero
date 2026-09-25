@@ -5,8 +5,8 @@
 #include "game/TevStageSetters.h"
 #include "game/DrawEngineFlush.h"
 #include "game/fn_8007ACA0.h"
+#include "game/RenderPipelineState.h"
 
-extern u8 lbl_8029A810[0x1420];
 
 
 /* One GXColorS10 literal that dtk splits into two words. */
@@ -89,5 +89,5 @@ void MaybeInitTevSlotPresets(void) {
  * caller at 0x8007b55c, itself still fully unclaimed.
  */
 void fn_8007ACA0(void) {
-    GXSetTevColor(GX_TEVREG0, *(GXColor *) (lbl_8029A810 + 0xAF4));
+    GXSetTevColor(GX_TEVREG0, *(GXColor *) (((u8 *) &g_renderState) + 0xAF4));
 }

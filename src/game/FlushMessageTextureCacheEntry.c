@@ -3,7 +3,6 @@
 #include "game/RenderPipelineState.h"
 #include "game/fn_8012D7E0.h"
 
-extern u8 lbl_8029A810[0x1420];
 /* real 4-arg signature confirmed via disasm - r3 (this function's own
  * `entry` param) is never overwritten before this call, so it's still
  * live as the real 1st argument; m2c's own guess of a 2-arg
@@ -80,13 +79,13 @@ void MaybeFlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags)
 
     /* rs is materialized here, AFTER the fn_8012D7E0 call above - matching
      * retail's own real instruction order (confirmed via disasm: retail's
-     * lis/addi pair for lbl_8029A810's address sits right before this
+     * lis/addi pair for g_renderState's address sits right before this
      * function's first real use of it, not hoisted to function entry).
      * Declaring it up front at function scope instead made MWCC hoist the
      * address materialization ahead of the fn_8012D7E0 call, a real
      * regression caught via raw_bytes_match (see kero_message_channel_params
      * memory / game/LayoutTextLine.c for the same class of gotcha). */
-    rs = (RenderState *) lbl_8029A810;
+    rs = &g_renderState;
     slot = GetTextureCacheSlot(rs->messageTexCacheBase, *(s32 *) ((u8 *) entry + 8));
     if (slot != NULL && *(void **) ((u8 *) slot + 0x20) != NULL) {
         s8 alpha;

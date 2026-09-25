@@ -16,7 +16,6 @@
 
 extern void *g_levelData;
 extern ConfigState lbl_80263D90;
-extern u8 lbl_8029A810[0x1420]; /* real shared message/UI GX-state blob - see game/MessageChannelParams.c */
 extern TexturedRect lbl_8016BBF0[3]; /* see game/sweep_data/sweep_data_8016A5F8.c */
 
 /**
@@ -29,7 +28,7 @@ extern TexturedRect lbl_8016BBF0[3]; /* see game/sweep_data/sweep_data_8016A5F8.
  * nonzero. Ensures `g_levelData+0x500`'s own `+4` texture handle is
  * initialized via `fn_8012D7E0` if still `-1`, binds it via
  * `fn_801305D8`/`GetTexCacheEntryPtr` (reading the shared texture-cache
- * base pointer out of `lbl_8029A810`'s own `+0x116C` field), sets up a
+ * base pointer out of `g_renderState`'s own `+0x116C` field), sets up a
  * fixed alpha-blended, unlit, non-Z-tested TEV/blend render state, then
  * draws one of 3 pre-built `TexturedRect`s (`lbl_8016BBF0`) selected by
  * `lbl_80263D90.flags`'s own bits 3-4 (a 2-bit `preset` code remapped
@@ -60,7 +59,7 @@ void DrawLevelTickQuad(void) {
 
     MaybeEnableBlendingB();
     BindTextTexture(-1);
-    fn_801305D8(0, (u32) GetTexCacheEntryPtr(*(void **) (lbl_8029A810 + 0x116C), *(s32 *) (entry + 4)));
+    fn_801305D8(0, (u32) GetTexCacheEntryPtr(*(void **) (((u8 *) &g_renderState) + 0x116C), *(s32 *) (entry + 4)));
 
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);

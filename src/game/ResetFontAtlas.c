@@ -7,12 +7,11 @@
 #include "game/fn_8012D560.h"
 #include "game/InitCounterState.h"
 
-extern u8 lbl_8029A810[0x1420]; /* RenderState - see include/game/RenderPipelineState.h */
 
 /**
  * @note Address: 0x80137C70
  * @note Size: 0x10C
- * @note Match: 71.67% (fuzzy)
+ * @note Match: 83.93% (fuzzy)
  *
  * Registers one font atlas's glyph texture into the message texture cache
  * and recomputes its 3 UV-scale fields (atlasCellWidth/unk2A/
@@ -40,7 +39,7 @@ extern u8 lbl_8029A810[0x1420]; /* RenderState - see include/game/RenderPipeline
  */
 BOOL ResetFontAtlas(void *a) {
     FontAtlasContext *atlas = (FontAtlasContext *) a;
-    RenderState *renderState = (RenderState *) lbl_8029A810;
+    RenderState *renderState = &g_renderState;
     u8 texSetupCtx[0x48];
 
     memset(texSetupCtx, 0, 0x48);

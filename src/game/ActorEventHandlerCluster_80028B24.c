@@ -42,7 +42,6 @@ extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluste
  * direct DOL byte read at 0x80166450: {1,0,0},{0,1,0},{0,0,1}, followed
  * by a 4-byte zero pad before the next real symbol (jumptable_80166478). */
 extern Vec lbl_80166450[3];
-extern u8 lbl_8029A810[0x1420];
 
 /**
  * @note Address: 0x80028B24
@@ -442,7 +441,7 @@ void OpSpawnActorFromList(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Looks up a message-texture-cache slot via GetTextureCacheSlot
- * (the same lbl_8029A810+0x1168 base game/BindTextRenderState.c and
+ * (the same g_renderState+0x1168 base game/BindTextRenderState.c and
  * game/FlushMessageTextureCacheEntry.c use) keyed by `stack[-1]`,
  * stores the resulting slot pointer into `stack[-2]`'s (the actor)
  * extra-data buffer (+0x74)'s own first word, and sets bit 0x200 in
@@ -453,7 +452,7 @@ void OpSetActorMessageTexCacheSlot(ActorEventRecord *owner, void *stack) {
     s32 index = ((s32 *) stack)[-1];
     void *extraData = *(void **) ((u8 *) actor + 0x74);
 
-    *(void **) extraData = GetTextureCacheSlot(((RenderState *) lbl_8029A810)->messageTexCacheBase, index);
+    *(void **) extraData = GetTextureCacheSlot(g_renderState.messageTexCacheBase, index);
     *(u16 *) ((u8 *) extraData + 6) |= 0x200;
 }
 

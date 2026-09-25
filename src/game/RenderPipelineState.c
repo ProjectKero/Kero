@@ -19,21 +19,19 @@
  * game/LanguageSelectMenuDraw.c, etc. - so belong in the shared header,
  * not a local typedef here). */
 
-/* g_renderState IS lbl_8029A810 - confirmed via ground-truth disasm
+/* g_renderState IS g_renderState - confirmed via ground-truth disasm
  * (build/GKREB2/asm/game/RenderPipelineState.s: SetRenderOption loads its
- * base pointer via `lis r5, lbl_8029A810@ha` / `addi r31, r5,
- * lbl_8029A810@l`), the SAME 0x1420-byte shared render/message-channel
+ * base pointer via `lis r5, g_renderState@ha` / `addi r31, r5,
+ * g_renderState@l`), the SAME 0x1420-byte shared render/message-channel
  * state blob that SetChannelParams (game/MessageChannelParams.c),
  * RenderEngine_init (game/RenderEngine.c), and MaybeDrawLanguageSelectMenu
  * (game/LanguageSelectMenuDraw.c) all reach into via raw offsets from their
- * own `extern u8 lbl_8029A810[0x1420]`. This RenderState struct only models
+ * own `extern u8 g_renderState[0x1420]`. This RenderState struct only models
  * the low ~0x1164 bytes of that same blob (fields further out, like the
  * per-channel param records at +0x4D8 and the dirty mask at +0x6B0, are
  * accessed by those other files instead) - was previously a private static
  * that happened to compile and run but referenced the WRONG object; fixed
  * to alias the real global instead of duplicating it. */
-extern u8 lbl_8029A810[0x1420];
-#define g_renderState (*(RenderState *) lbl_8029A810)
 extern f32 lbl_8029FDF4; /* was wrongly modeled as a private `static` local (silently 0.0f) - same class of bug as lbl_8029FDC0/lbl_8029FDF0 above */
 /* C_MTXOrtho's near/far-clip values (0.0f/10000.0f, confirmed via the
  * retail DOL's own .sdata2 constant pool) - was previously modeled as
@@ -141,9 +139,9 @@ extern Mtx44 lbl_8025EC40;
  * 3. The whole dispatch was hand-written as nested if/else instead of the
  *    real `switch` - see this comment's own opening paragraph. */
 s32 SetRenderOption(RenderOptionCode code, u32 value) {
-    /* base materializes lbl_8029A810's address exactly once, matching
+    /* base materializes g_renderState's address exactly once, matching
      * retail's own codegen (ground-truth disasm loads it into r31 at
-     * function entry via `lis/addi ... lbl_8029A810@ha/@l` and keeps it
+     * function entry via `lis/addi ... g_renderState@ha/@l` and keeps it
      * live across every branch) - re-deriving `&g_renderState` at each
      * access site instead caused MWCC to re-emit the lis/addi pair
      * redundantly at every case block. */

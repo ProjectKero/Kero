@@ -13,8 +13,8 @@
 #include "game/OpForwardFourValues1.h"
 #include "game/OpGetIndirectU16ArrayField0x94.h"
 #include "game/OpUnlockBottleCapAndAdvanceMilestone.h"
+#include "game/RenderPipelineState.h"
 extern u8 *lbl_8029C0D8;
-extern u8 lbl_8029A810[0x1420];
  /* still undecompiled */
  /* still undecompiled */
 
@@ -60,7 +60,7 @@ void OpTrySpendClampedCounterField0x13D8(ActorEventRecord *record, void *stack) 
  * `stack[-4]`'s own +0x74/+0xD0 pointer chain, then walks that entry's
  * own linked chain (own +0x20 stride) looking for the `stack[-2]`'th
  * element; when found, looks up a texture cache slot via
- * GetTextureCacheSlot (lbl_8029A810's own +0x1168 base, the matched
+ * GetTextureCacheSlot (g_renderState's own +0x1168 base, the matched
  * element's own +0xE texture id - same helper game/BindTextRenderState.c
  * uses) and writes `stack[-1]` plus the table root's own +0x58 field into
  * the slot's own +0x20 pointer's own +0x8 u16 field (the slot is itself
@@ -81,7 +81,7 @@ void OpSetMessageTexCacheSlotField0x8(ActorEventRecord *record, void *stack) {
     for (i = 0; i < n; i++) {
         if (i == listI[-2]) {
             s32 texId = *(u16 *) (cur + 0xE);
-            void *base = *(void **) (lbl_8029A810 + 0x1168);
+            void *base = *(void **) (((u8 *) &g_renderState) + 0x1168);
             void *slot = GetTextureCacheSlot(base, texId);
             u16 val = (u16) (listI[-1] + *(u16 *) (root + 0x58));
 

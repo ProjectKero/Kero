@@ -138,7 +138,6 @@ void MaybeInitShopState(void) {
     extern void *g_currentSaveSlot;
     extern void *lbl_8029C0D0;
     extern s32 g_renderSlotHandleTable[];   /* real .bss render-slot-handle array - see game/ShopMenuGrid.c's own comment */
-    extern u8 lbl_8029A810[0x1420]; /* shared message/UI GX-state blob, see game/MessageChannelParams.h */
     extern u8 g_stateAssetTable[0xD0]; /* .data, real g_stateAssetTable-style table - see game/PicwickState.c's own comment */
     extern u8 lbl_8016B738[0x24]; /* .data, 3 x 0xC-byte per-tab camera-target records - see game/ShopMenuGrid.c's own comment */
 
@@ -189,7 +188,7 @@ void MaybeInitShopState(void) {
         u16 count = M2C_FIELD((void *) g_renderSlotHandleTable[0], u16 *, 0x14);
         void *item = (u8 *) g_actorManager->shapeTable + count * 8;
         void *texIdHolder = M2C_FIELD(item, void **, 8);
-        void *messageTexCacheBase = ((RenderState *) lbl_8029A810)->messageTexCacheBase;
+        void *messageTexCacheBase = g_renderState.messageTexCacheBase;
         void *texCacheEntry = GetTextureCacheSlot(messageTexCacheBase, M2C_FIELD(texIdHolder, u16 *, 0x2E));
         u8 alpha;
 

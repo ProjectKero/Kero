@@ -15,7 +15,6 @@
 #include "game/fn_800C98C0.h"
 #include "game/AlignedVec4.h"
 
-extern u8 lbl_8029A810[0x1420]; /* MessageChannelParams - shared message/UI GX-state blob, see game/MessageChannelParams.c's own extern comment */
 extern void *g_levelData;
 extern f32 lbl_8029D5A8; /* 0.5f - real value confirmed via retail .sdata2 bytes, this TU's own literal-pool copy */
 
@@ -59,7 +58,7 @@ extern f32 lbl_8029D5A8; /* 0.5f - real value confirmed via retail .sdata2 bytes
  *
  * If `widget->8` (a point count) is > 0: sets up a render state (identity
  * channel matrix, a message-texture-cache slot bound from `packed` via
- * `GetTextureCacheSlot(lbl_8029A810+0x1168, g_levelData->0x520)`, a
+ * `GetTextureCacheSlot(g_renderState+0x1168, g_levelData->0x520)`, a
  * fixed slot-7 additive TEV preset), then walks `widget->0x14`'s own
  * variable-length record list: each record starts with a `kind` word (3 or
  * 4, anything else silently stops the whole walk - no `default` case, real
@@ -254,7 +253,7 @@ void DrawChampionTrailMarkerDecal(void *widget, void *a, void *b, void *c, s32 p
         Mtx44Identity(mtx);
         SetChannelMtx(0, mtx);
         texCacheIndex = *(s32 *) ((u8 *) g_levelData + 0x520);
-        *(s32 *) GetTextureCacheSlot(*(void **) (lbl_8029A810 + 0x1168), texCacheIndex) = packed;
+        *(s32 *) GetTextureCacheSlot(*(void **) (((u8 *) &g_renderState) + 0x1168), texCacheIndex) = packed;
         BindTextTexture(texCacheIndex);
         MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
         MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
