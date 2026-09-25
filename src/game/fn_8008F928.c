@@ -36,12 +36,15 @@ extern f32 lbl_8029E87C; /* real .sdata2 float constant, real value/purpose unco
 /**
  * @note Address: 0x8008F95C
  * @note Size: 0x38
- * @note Match: 76.50% (fuzzy)
+ * @note Match: 93.86% (fuzzy)
  *
- * NonMatching: MWCC's own -O4 scheduler reorders these independent
- * scalar constant loads regardless of C source statement order (tried
- * several groupings, all compiled identically) - 13/15-instruction
- * residual, accepted as an honest scheduling tiebreak.
+ * NonMatching: grouping the 4 distinct-constant stores together
+ * (0x40/0x44/0x48/0x4c) followed by the 4 repeated-constant stores
+ * (0x50/0x54/0x58/0x5c), instead of interleaving one distinct+repeated
+ * pair per statement, closed most of the residual (13->11 real diffs).
+ * Remaining gap: retail still interleaves the underlying `lfs` loads
+ * differently across the two groups - a pure scheduling tiebreak, not
+ * chased further.
  *
  * Fills `a`'s own +0x40/+0x44/+0x48/+0x4c fields with 4 distinct
  * pooled float constants, and its own +0x50/+0x54/+0x58/+0x5c fields
@@ -54,21 +57,15 @@ extern f32 lbl_8029E87C; /* real .sdata2 float constant, real value/purpose unco
  */
 void fn_8008F95C(void *a) {
     u8 *aB = (u8 *) a;
-    f32 c1 = lbl_8029E884;
     f32 rep = lbl_8029E878;
 
-    *(f32 *) (aB + 0x40) = c1;
+    *(f32 *) (aB + 0x40) = lbl_8029E884;
+    *(f32 *) (aB + 0x44) = lbl_8029E888;
+    *(f32 *) (aB + 0x48) = lbl_8029E88C;
+    *(f32 *) (aB + 0x4c) = lbl_8029E87C;
+
     *(f32 *) (aB + 0x50) = rep;
-
-    c1 = lbl_8029E888;
-    *(f32 *) (aB + 0x44) = c1;
     *(f32 *) (aB + 0x54) = rep;
-
-    c1 = lbl_8029E88C;
-    *(f32 *) (aB + 0x48) = c1;
     *(f32 *) (aB + 0x58) = rep;
-
-    c1 = lbl_8029E87C;
-    *(f32 *) (aB + 0x4c) = c1;
     *(f32 *) (aB + 0x5c) = rep;
 }
