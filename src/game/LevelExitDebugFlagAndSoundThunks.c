@@ -26,8 +26,8 @@ void ForwardToMaybeSetDebugFlagByte0x4(void) {
  * void(void) forwarder to ForwardToMaybeSafeCallFn80109248
  * (game/ForwardToMaybeSafeCallFn80109248.c).
  */
-void AlsoForwardToMaybeSafeCallFn80109248(void) {
-    ForwardToMaybeSafeCallFn80109248();
+BOOL AlsoForwardToMaybeSafeCallFn80109248(SND_VOICEID vid) {
+    return ForwardToMaybeSafeCallFn80109248(vid);
 }
 
 /**

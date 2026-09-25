@@ -2,7 +2,8 @@
 #define _GAME_FORWARDVOIDCALLTOFN8010A114
 
 #include <dolphin/types.h>
+#include "musyx/musyx.h"
 
-void ForwardToMaybeSafeCallFn80109248(void);
+BOOL ForwardToMaybeSafeCallFn80109248(SND_VOICEID vid);
 
 #endif

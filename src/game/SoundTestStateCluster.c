@@ -261,7 +261,7 @@ void MaybeUpdateSoundTestSelection(void *state, s32 elapsedFrames) {
 
         if (flags & PAD_BUTTON_B) {
             if (*(u32 *) ((u8 *) state + 0x20) != 0) {
-                AlsoForwardToMaybeSafeCallFn80109248();
+                AlsoForwardToMaybeSafeCallFn80109248(*(u32 *) ((u8 *) state + 0x20));
                 *(u32 *) ((u8 *) state + 0x20) = 0;
             }
             *(u8 *) ((u8 *) state + 0x18) = 0xFF;
@@ -269,7 +269,7 @@ void MaybeUpdateSoundTestSelection(void *state, s32 elapsedFrames) {
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
         } else {
             if (!(held & PAD_BUTTON_A) && *(u32 *) ((u8 *) state + 0x20) != 0) {
-                AlsoForwardToMaybeSafeCallFn80109248();
+                AlsoForwardToMaybeSafeCallFn80109248(*(u32 *) ((u8 *) state + 0x20));
                 *(u32 *) ((u8 *) state + 0x20) = 0;
             }
 
