@@ -336,3 +336,54 @@ s32 fn_800B0384(void *outBuf) {
     *(f32 *) (ob + 0x2c) = lbl_8029ED40;
     return bits;
 }
+
+#include "game/fn_800B0888.h"
+
+/**
+ * @note Address: 0x800B0888
+ * @note Size: 0x60
+ * @note Match: 63.33% (fuzzy)
+ *
+ * Looks up `ctx`'s own +0x14 field (a u16 "shapeIndex", same offset/
+ * role as CollisionNode's own confirmed field - game/CollisionNode.h)
+ * into `g_actorManager->shapeTable[shapeIndex + 1]`'s own +0 pointer
+ * field (the same "+1" shape-table indexing idiom game/fn_800AFFB4.c's
+ * own doc comment documents) to find a list head. If that head exists,
+ * walks up to `head->0xe` (u16 count) variable-stride elements starting
+ * at `head+0x20` (each element's own +0x20 field is the byte offset to
+ * advance to the next element - a real variable-length record chain,
+ * not a fixed stride), looking for the `index`-th element (0-based);
+ * returns that element's own +0xe field (u16) on a match, -1 if `index`
+ * is out of range or the head/list is empty. Was previously unclaimed;
+ * confirmed 2 real callers (game/CourseSelectStateInit.c, 3 call
+ * sites) pass a render-slot-handle-table entry or `&g_resolvedCourseHandle`
+ * as `ctx`. Real struct/field names beyond the confirmed shapeIndex
+ * offset are unconfirmed - kept as raw offsets.
+ */
+s32 fn_800B0888(void *ctx, s32 index) {
+    u16 shapeIndex = *(u16 *) ((u8 *) ctx + 0x14);
+    u8 *entry = *(u8 **) ((u8 *) g_actorManager->shapeTable + (shapeIndex + 1) * 8);
+    s32 i;
+    u16 count;
+
+    if (entry == NULL) {
+        return -1;
+    }
+
+    count = *(u16 *) (entry + 0xe);
+    entry += 0x20;
+
+    if (count == 0) {
+        return -1;
+    }
+
+    for (i = 0; i < (s32) count; i++) {
+        if (i == index) {
+            return *(u16 *) (entry + 0xe);
+        }
+
+        entry += *(u32 *) (entry + 0x20);
+    }
+
+    return -1;
+}
