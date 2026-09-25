@@ -68,18 +68,6 @@ extern void MaybeUpdateCourseSelectHintMenu(void);
 extern void MaybeUpdateCourseSelectIdle(void);
 extern void fn_8004ADBC(void);
 extern void DispatchChampionBallMarker(void);
-extern u8 lbl_801444D4[];
-extern u8 lbl_801444E0[];
-extern u8 lbl_801444EC[];
-extern u8 lbl_801444F8[];
-extern u8 lbl_80144504[];
-extern u8 lbl_80144510[];
-extern u8 lbl_8014451C[];
-extern u8 lbl_80144528[];
-extern u8 lbl_80144534[];
-extern u8 lbl_80144540[];
-extern u8 lbl_8014454C[];
-extern u8 lbl_80144558[];
 extern u8 lbl_8029CC20[];
 extern u8 lbl_8029CC28[];
 extern u8 lbl_8029CC30[];
@@ -679,14 +667,6 @@ char lbl_801696AC[64] =
  * below where one was found and retyped accordingly. */
 
 
-extern u8 lbl_80144580[];
-extern u8 lbl_801445C4[];
-extern u8 lbl_80144608[];
-extern u8 lbl_80144650[];
-extern u8 lbl_80144694[];
-extern u8 lbl_801446E0[];
-extern u8 lbl_80144734[];
-extern u8 lbl_8014479C[];
 extern u8 lbl_801447F0[];
 extern u8 lbl_8014484C[];
 extern u8 lbl_80144894[];
