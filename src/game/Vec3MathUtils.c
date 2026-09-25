@@ -304,3 +304,35 @@ void LerpScreenFadeOverlay(register f32 *out4, register f32 *in4, register f32 *
         psq_st ps3, 8(out4), 0, 0
     }
 }
+
+#include "game/fn_80140FF4.h"
+
+/**
+ * @note Address: 0x80140FF4
+ * @note Size: 0x30
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Real paired-single 4-float multiply-accumulate: `dest4 += src4 *
+ * scale` (each paired-single op covers 2 floats, 4 floats total), via
+ * `ps_muls0`/`ps_add`. Was previously unclaimed, address-contiguous
+ * right before this file's own LerpScreenFadeOverlay and
+ * game/RandomAndFloatSplitUtils.c's own fn_80141024 (a sibling scale-
+ * only variant landed earlier this session). No real caller
+ * independently confirmed.
+ */
+void fn_80140FF4(register f32 *dest4, register f32 *src4, register f32 scale) {
+    register f32 ps0, ps1, ps2, ps3, ps4;
+    asm {
+        fmr ps4, scale
+        psq_l ps0, 0(src4), 0, 0
+        psq_l ps1, 8(src4), 0, 0
+        psq_l ps2, 0(dest4), 0, 0
+        ps_muls0 ps0, ps0, ps4
+        psq_l ps3, 8(dest4), 0, 0
+        ps_muls0 ps1, ps1, ps4
+        ps_add ps2, ps2, ps0
+        ps_add ps3, ps3, ps1
+        psq_st ps2, 0(dest4), 0, 0
+        psq_st ps3, 8(dest4), 0, 0
+    }
+}
