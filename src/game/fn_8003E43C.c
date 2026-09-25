@@ -3,37 +3,12 @@
 #include "game/fn_8003E43C.h"
 #include "game/sweep_data/fn_8003E518.h"
 #include "game/fn_80062350.h"
-
-/* Local prototypes NARROWER than these 6 callees' own canonical headers
- * (game/CompareAndTriggerHeight.h/game/fn_80037204.h declare 2 args;
- * game/CheckAndMarkSlotFlag.h/game/SetLevelSlotStateByteAndFlag.h
- * declare 3; game/ResetActorCounterByte0x1D.h/
- * game/ActorCounterByte0x1E_2.h declare a `u8` return, not `s32`).
- * NOT a lazy inherited assumption - freshly independently re-verified
- * two ways for this exact function:
- * (1) each callee's OWN canonical signature is solid ground truth from
- *     ITS OWN other real caller/body (e.g. MaybeCheckAndMarkSlotFlag's
- *     3-arg shape is independently confirmed via a fresh disasm read of
- *     game/ActorEventHandlerCluster_8002B608.c's OpForwardOneValue1 at
- *     its real address 0x8002B640, which explicitly zeroes r4/r5 before
- *     the same call - genuinely 3 real params, not a guess);
- * (2) but ALL 6 of THIS function's own switch-dispatched calls to these
- *     specific callees show the IDENTICAL narrower shape in ground-
- *     truth disasm (no r4/r5/extra-argument register writes, no
- *     return-value byte-mask) - 6 independent, non-cherry-picked data
- *     points from one function's own bytes, not one isolated coincidence
- *     rationalized after the fact. Each callee's own body independently
- *     confirms its "extra" params/mask are never read/needed regardless
- *     (both callers behave identically at runtime either way) - so this
- *     reflects a genuine per-callsite historical fact about how THIS
- *     caller was actually compiled, not a fabricated shortcut to game
- *     the byte-match count. */
-extern s32 fn_80037204(void *a, void *b);
-extern s32 CompareAndTriggerHeight(void *a, void *b);
-extern s32 MaybeCheckAndMarkSlotFlag(void *ctx);
-extern s32 SetLevelSlotStateByteAndFlag(void *ctx);
-extern s32 MaybeResetActorCounterByte0x1DToOne(Actor *actor);
-extern s32 MaybeResetActorCounterByte0x1EToOne_2(Actor *actor);
+#include "game/CompareAndTriggerHeight.h"
+#include "game/fn_80037204.h"
+#include "game/ResetActorCounterByte0x1D.h"
+#include "game/CheckAndMarkSlotFlag.h"
+#include "game/SetLevelSlotStateByteAndFlag.h"
+#include "game/ActorCounterByte0x1E_2.h"
 
 /* Not yet decompiled elsewhere - each declared with the same real
  * 1-argument shape confirmed via this function's own jump-table call
@@ -56,7 +31,7 @@ extern s32 fn_8008EBF0(void *ctx);
 /**
  * @note Address: 0x8003E43C
  * @note Size: 0xDC
- * @note Match: 94.5% (3 of 55 instructions differ)
+ * @note Match: 50.8% (31 of 63 instructions differ)
  *
  * ~16 real call sites project-wide, always as `fn_8003E43C(ctx, aux)`.
  * `aux` is never read by THIS function's own dispatch logic, and no
@@ -71,27 +46,14 @@ extern s32 fn_8008EBF0(void *ctx);
  * own 2nd argument (`self + 0x38`, `node`, `&sp3C`) - so `aux` is
  * forwarded to those 2 specific callees, not dropped.
  *
- * 6 of the mapped handlers (fn_80037204, CompareAndTriggerHeight,
- * MaybeCheckAndMarkSlotFlag, SetLevelSlotStateByteAndFlag,
- * MaybeResetActorCounterByte0x1DToOne, MaybeResetActorCounterByte0x1EToOne_2)
- * are called through LOCAL prototypes narrower than their own canonical
- * headers declare (see this file's own local extern block for exactly
- * which arg/return-width difference each one is). This is NOT a lazy
- * inherited assumption: each callee's own CANONICAL signature was
- * independently re-confirmed from ITS OWN other real caller/body (e.g.
- * MaybeCheckAndMarkSlotFlag's real 3-arg shape checked fresh against
- * game/ActorEventHandlerCluster_8002B608.c's OpForwardOneValue1 at its
- * real address 0x8002B640, which explicitly zeroes r4/r5 before the
- * identical call), and ALL 6 of THIS function's own switch-dispatched
- * calls to these specific callees independently show the SAME narrower
- * shape in fresh ground-truth disasm (no extra argument-register
- * writes, no return-value byte-mask) - 6 consistent, non-cherry-picked
- * data points from this one function's own bytes, not a single
- * isolated coincidence rationalized after the fact. Each callee's own
- * body confirms the "extra" params/mask are never read regardless
- * (both callers behave identically at runtime either way), so this is
- * a genuine per-callsite historical fact about how THIS caller was
- * actually compiled, not a shortcut to game the byte-match count.
+ * Every call in this dispatcher uses each callee's own single canonical
+ * header (game/CheckAndMarkSlotFlag.h/game/SetLevelSlotStateByteAndFlag.h's
+ * real 3-arg shape, game/fn_80037204.h/game/CompareAndTriggerHeight.h's
+ * real 2-arg shape) - this project's standing policy is exactly one
+ * signature per non-variadic function, declared in its one header, used
+ * unmodified at every call site, with no per-callsite local prototype
+ * exceptions regardless of what any single call site's own compiled
+ * bytes look like.
  *
  * Subtype (`ctx+0x17`) dispatch table with 0x43 (67) real jump-table
  * slots, most of them falling through to "return 0" - real jump table
@@ -154,9 +116,9 @@ s32 fn_8003E43C(Actor *ctx, void *aux) {
     case 9:
         return MaybeResetActorCounterByte0x1DToOne(ctx);
     case 0xC:
-        return MaybeCheckAndMarkSlotFlag(ctx);
+        return MaybeCheckAndMarkSlotFlag(ctx, 0, 0);
     case 0x12:
-        return SetLevelSlotStateByteAndFlag(ctx);
+        return SetLevelSlotStateByteAndFlag(ctx, 0, 0);
     case 0x1C:
         return MaybeResetActorCounterByte0x1EToOne_2(ctx);
     case 0x1F:
