@@ -38,17 +38,12 @@ split` can overwrite mid-build, producing `undefined: 'fn_XXXXXXXX'` link
 failures that look like a missing-symbol code bug. Let each worktree run
 its own independent `python configure.py && ninja build/GKREB2/main.dol`.
 
-**A fresh worktree has no `.ninja_log`, so `configure.py`'s plain
-`ninja` invocation has no history telling it the junctioned
-`build/binutils`/`build/compilers` are already up to date - `ninja`'s own
-`download_tool` rule then tries to re-extract into those ACL-protected
-shared dirs and fails with `PermissionError`.** Fix: pass the junctioned
-paths explicitly so `configure.py` treats them as already-provided rather
-than something to fetch: `python configure.py --binutils build/binutils
---compilers build/compilers`. Confirmed recurring across many worktree
-dispatches this session - always pass these two flags on the FIRST
-`configure.py` run in any freshly-junctioned worktree, don't wait to hit
-the error first.
+**On the FIRST `configure.py` run in a freshly junctioned worktree, pass
+the junctioned toolchain paths explicitly:**
+`python configure.py --binutils build/binutils --compilers build/compilers`.
+Without them, a worktree with no `.ninja_log` makes `ninja`'s
+`download_tool` rule try to re-extract into those ACL-protected shared
+dirs and fail with `PermissionError`.
 
 To temporarily lift the deny-delete ACL on one of the 5 protected shared
 dirs (`orig`, `tools/m2c`, `tools/permuter`, `build/binutils`,
@@ -65,18 +60,22 @@ move/rename/delete/open-for-write the backup file. After copying to
 `orig/GKREB2/GKRE01.iso`, verify via `dtk disc verify` against Redump.
 `build/compilers`/`build/binutils`/`build/tools` self-heal automatically
 via `ninja`/`download_tool.py` - just re-run
-`python configure.py && ninja <target>`. `tools/m2c` needs re-cloning
-(`git clone --depth 1 https://github.com/matt-kempster/m2c tools/m2c`)
-then `python tools/apply_m2c_patches.py`. `tools/permuter` needs
-re-cloning plus its 3 manual patches (bash exec, exe-bit check, cpp→mwcc
-`-EP`) - no auto-apply script exists yet.
+`python configure.py && ninja <target>`. The two gitignored tool clones
+need re-cloning plus their local patches (from `tools/patches/`):
+```
+git clone --depth 1 https://github.com/matt-kempster/m2c tools/m2c
+python tools/apply_m2c_patches.py
+git clone https://github.com/simonlindholm/decomp-permuter tools/permuter
+python tools/apply_permuter_patches.py
+```
 
 When an agent dispatch prompt says to copy build/orig data into a
 worktree, say COPY explicitly, never "move."
 
 ## Process-kill safety
 
-Before killing any long-running job:
+This is the generic procedure for any long-running job (permuter
+specifics: `kero-permuter-workflow`). Before killing:
 1. Re-query live state fresh, in the same turn - never reuse a PID
    remembered from earlier in the conversation. A job may have been
    reseeded/relaunched since and gotten a new PID.
@@ -127,12 +126,11 @@ different across CRLF/LF).
 
 ## Confirming an agent's reported commit
 
-Before merging a dispatched agent's branch, run
-`git log --oneline <branch> ^HEAD` yourself - a detailed final report,
-even one stating a commit hash, is not proof the commit exists. If empty,
-`SendMessage` the same agent to actually run `git add`/`git commit` rather
-than re-dispatching a fresh one; the file edits are typically already on
-disk in its worktree.
+Before merging a dispatched agent's worktree branch, run
+`git log --oneline <branch> ^HEAD` - a report stating a commit hash is not
+proof the commit exists. If it's empty, `SendMessage` the same agent to
+commit (its edits are usually already on disk) rather than re-dispatching.
+Verifying the landed functions themselves: `kero-verification-discipline`.
 
 ## Ninja stuck-dirty troubleshooting
 

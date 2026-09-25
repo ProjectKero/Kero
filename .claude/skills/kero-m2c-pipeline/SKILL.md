@@ -1,108 +1,130 @@
 ---
 name: kero-m2c-pipeline
-description: Use to run m2c (matt-kempster/m2c) against Kero's dtk-based PowerPC/MWCC build to get a first-pass decompiled-C reading of any undecompiled function, or when hunting for the next cluster of unclaimed real OS/SDK functions to port.
+description: Use to run m2c (matt-kempster/m2c) against Kero's dtk-based PowerPC/MWCC build to get a first-pass decompiled-C reading of any undecompiled function, to run the automated tools/m2c_sweep.py scan/integrate pipeline, or when hunting for the next cluster of unclaimed real OS/SDK functions to port.
 ---
 
 # m2c pipeline (Kero decomp)
 
-`tools/m2c` is a real clone of github.com/matt-kempster/m2c (PPC/MWCC-capable
-automatic asm-to-C decompiler). It's a **reading aid for a cold function**,
-not a finished port - always cross-check its output against a reference
-decomp (see `kero_reference_decomps` memory: `C:\Dev\tww`, `C:\Dev\ac-decomp`,
-`C:\Dev\pikmin2`) and always still verify via the real compile +
-`kero-verification-discipline` rawdiff like every other function.
+`tools/m2c` is a local clone of github.com/matt-kempster/m2c. Run it
+before hand-reading disasm on any undecompiled function. Its output is a
+**reading aid, not finished source**: cross-check against the reference
+decomps (`C:\Dev\pikmin2`, `C:\Dev\tww`, `C:\Dev\ac-decomp`) and verify
+every landed function with `rawdiff` (`kero-verification-discipline`).
 
-## Working pipeline (PowerPC/MWCC needs 2 extra steps DKR/MIPS setups don't)
+## Single function
 
-1. Concatenate headers into one context file (project's own script):
-   ```
-   python tools/decompctx.py -I include -I build/GKREB2/include <some.c> -o ctx.c
-   ```
-2. **m2c's `--context` flag requires an ALREADY-PREPROCESSED file** (no
-   `#ifndef`/macros left) - `decompctx.py`'s output isn't preprocessed yet.
-   Run it through the real compiler:
-   ```
-   build/compilers/GC/1.2.5n/mwcceppc.exe -EP -nodefaults -proc gekko \
-     -i include -i build/GKREB2/include -DBUILD_VERSION=0 \
-     -DVERSION_GKREB2 -DNDEBUG=1 ctx.c -o ctx_pp.c
-   ```
-3. **m2c's context parser can't handle MWCC inline `asm { ... }` blocks**
-   (used for register-intrinsic functions like `OSInitFastCast` in os.h) -
-   it throws `Syntax error ... before: { ... asm {`. Strip them from the
-   preprocessed context with a brace-matching regex pass before handing it
-   to m2c.
-4. Run m2c directly against dtk's whole-object `.s` dumps
-   (`build/GKREB2/asm/auto_*.s`) - **no need to slice into per-function
-   files**; m2c's `-f FUNCTIONNAME` picks one function out of a
-   multi-function file on its own:
-   ```
-   python tools/m2c/m2c.py -t ppc-mwcc-c --context ctx_pp2.c -f <symbol> \
-     build/GKREB2/asm/auto_XX_..._text.s
-   ```
+The context file `build/ctx_pp2.c` usually already exists (the sweep
+regenerates it on demand). With it present:
 
-Types show as `unkNN` field-offset guesses when the context lacks a real
-struct definition - still enough to hand-map against a reference decomp's
-real struct.
+```
+python tools/m2c/m2c.py -t ppc-mwcc-c --context build/ctx_pp2.c -f <symbol> \
+  build/GKREB2/asm/auto_XX_<addr>_text.s
+```
 
-**How to apply**: for any undecompiled function, run m2c first, use its
-shape (args, control flow, struct-offset patterns) to identify what the
-function really is, then cross-check name/body against the reference
-decomps before hand-porting.
+Point m2c at dtk's whole-object `.s` dump; `-f` picks one function out of
+it, so there is no need to slice per-function files.
+
+To build the context by hand (m2c's `--context` needs a fully preprocessed
+file with no inline `asm {}` bodies):
+
+```
+python tools/decompctx.py -I include -I build/GKREB2/include <seed.c> -o build/ctx.c
+build/compilers/GC/1.2.5n/mwcceppc.exe -EP -nodefaults -proc gekko \
+  -i include -i build/GKREB2/include -DBUILD_VERSION=0 -DVERSION_GKREB2 \
+  -DNDEBUG=1 build/ctx.c -o build/ctx_pp.c
+python tools/strip_asm_blocks.py build/ctx_pp.c -o build/ctx_pp2.c
+```
+
+Any seed `.c` with broad includes works (e.g.
+`src/game/ChampionLevelState.c`). `strip_asm_blocks.py` exists because m2c's
+parser fails on MWCC `asm {}` bodies (`Syntax error ... before: { ... asm {`).
+
+Reading the output:
+- Types show as `unkNN` offset guesses where the context lacks a struct -
+  map them onto the reference decomp's real struct.
+- For big functions with paired-single math, m2c still gets the ordinary
+  control flow and scalar tracking right and marks the spots needing
+  hand-written `asm {}` with `M2C_ERROR(/* unknown instruction ... */)`.
+  Port the skeleton 1:1, then patch only those spots.
+- m2c names parameters by register but emits them from the first C
+  parameter: if the only register used is r4, the real function has an
+  unused leading parameter. Check the disasm's actual registers.
+
+## Automated sweep: `tools/m2c_sweep.py`
+
+```
+python tools/m2c_sweep.py scan [--workers N] [--limit N] [--force] [--only SYM]
+python tools/m2c_sweep.py status
+python tools/m2c_sweep.py show <symbol>
+python tools/m2c_sweep.py integrate [--min-count N] [--min-size N] [--limit N] [--commit]
+```
+
+- `scan` runs every still-unclaimed function in dtk's auto blobs through
+  `m2c --valid-syntax`, compiles, and diffs. It is read-only (never touches
+  `src/`, `splits.txt` or `configure.py`), parallel, and resumable: results
+  append to `build/m2c_sweep/results.jsonl`, and 100% matches are saved to
+  `build/m2c_sweep/matches/<symbol>.c`.
+- `integrate` clusters confirmed matches into byte-contiguous runs and
+  wires them into `src/game/sweep/sweep_<ADDR>.c`. It is a dry-run report
+  unless `--commit`, which verifies with a bounded `ninja` build and rolls
+  back on failure.
+- **`results.jsonl` is never pruned** when a symbol is later landed or
+  renamed. Don't mine it directly; cross-reference against a fresh
+  `find_candidates()`.
+- **Wipe and rebuild before every candidate-mining pass**:
+  `rm -rf build/GKREB2/obj build/GKREB2/asm build/GKREB2/config.json && ninja build/GKREB2/main.dol`.
+  A plain rebuild adds new auto blobs but never prunes old ones, so
+  already-claimed symbols otherwise reappear as candidates.
+- `compile_fail` entries carry MWCC's real diagnostic (a message such as
+  "User break, cancelled" is MWCC's `-maxerrors 1` abort after a genuine
+  error). They are real m2c mistranslations, not retryable flakes.
+- The sweep auto-includes other asm files that define a jump table's data,
+  so cross-object jump tables need no manual splicing.
+
+## Self-relative jump-table patch
+
+dtk sometimes emits `symbol+offset` jump-table entries, and unpatched m2c
+fails with `AssertionError: jtbl list must not be empty` or "jump table not
+provided". The fix is a local patch in `tools/m2c/m2c/flow_graph.py`
+(`tools/m2c` is gitignored, so a re-clone loses it). Check before relying
+on it:
+
+```
+grep -n insert_self_relative_jtbl_labels tools/m2c/m2c/flow_graph.py
+```
+
+If it's missing, run `python tools/apply_m2c_patches.py` (re-applies
+`tools/patches/m2c/`).
 
 ## Finding the next cluster to mine
 
-Real Dolphin OS/SDK functions cluster geographically in the retail binary -
-same pattern already confirmed for VI, OS core, and others. To find an
-unmined region: survey `symbols.txt` for a run of functions with real
-confirmed names (from the retail symbol map) but no owning `.c` file yet,
-between two already-landed files' address ranges. m2c is the right first
-tool once you've found such a cluster - run it cold on the unnamed `fn_`
-placeholders in the gap rather than assuming their purpose from geographic
-proximity to a named neighbor (a cold m2c read of a free-list/coalesce
-shape was enough to identify a heap allocator cluster before ever opening
-a reference source, for example).
+Real Dolphin OS/SDK functions cluster by address. Survey `symbols.txt` for
+a run of functions with real names but no owning `.c` file, between two
+landed files' ranges, and run m2c cold on the `fn_` placeholders in that
+gap rather than guessing their purpose from a named neighbour.
 
-## Gotchas found while landing OS/SDK ports this way
+## Porting gotchas
 
-- **Renaming a `fn_XXXXXXXX` placeholder to its real name in `symbols.txt`
-  is not optional** once you give it a real implementation with that name -
-  every OTHER already-compiled object still referencing the old placeholder
-  name at that address will fail to link with `undefined: 'fn_XXXXXXXX'`.
-  Always grep-rename the `symbols.txt` entry in the SAME edit as writing
-  the new `.c` file.
-- **A real single reference-decomp translation unit doesn't always map to
-  one contiguous Kero split.** If an unidentified/unverifiable function
-  sits in the middle of the address range a reference file would otherwise
-  cover, you must split into multiple small Kero `.c` files around the gap.
-  Real consequence: a function that was `static` in the original single-TU
-  source must become non-`static` across the split files if a DIFFERENT
-  split's function calls it - this produces byte-identical code (a `bl`
-  doesn't encode linkage scope, only the symbol table's local/global flag),
-  a safe compromise. **Once the gap eventually gets filled and the splits
-  get fused back into one file (see `kero-file-fusion` skill), always
-  re-check whether that non-static promotion is still needed post-fusion -
-  test reverting to `static` and re-verify with real `rawdiff`, don't
-  assume it's safe** (this can genuinely change codegen even when linkage
-  "shouldn't" matter - see the register-tiebreak skill's linkage-as-lever
-  note and the `kero_mwcc_retains_dead_inlined_statics` memory for why: CW
-  aggressively inlines a static function only when it's used from exactly
-  ONE call site; merging two single-use call sites into one shared TU can
-  turn a "always fully inlined, no out-of-line copy" static into a real
-  out-of-line symbol, or vice versa).
-- **An artificial split from an unresolved gap isn't just an inconvenience -
-  it can silently cap match quality on functions far from the gap itself.**
-  Recombining several split files back into one (once their blocking gaps
-  are solved) has directly improved OTHER already-landed functions in the
-  same file purely from register-pressure/scheduling context changing -
-  always try to close the gap and recombine rather than accepting a
-  permanent multi-file split.
-- **MWCC's `entry LABEL` pseudo-op isn't supported by this project's older
-  GC/1.2.5n-era compiler build** - if a reference source marks a restartable
-  atomic sequence with `entry NAME_begin`/`_end`, compute the two marked PC
-  addresses directly from your own confirmed disassembly instead and pin via
-  an `AT_ADDRESS(addr)` macro (`TYPE var AT_ADDRESS(addr)` → MWCC's own
-  `TYPE var : (addr)` extension) rather than the unsupported `entry` syntax.
-- Removing a duplicate/conflicting prototype: adding a newly-confirmed
-  prototype to a dedicated header can collide with an old, less-precise
-  placeholder prototype already sitting in a broad header (`os.h`) -
-  search for and remove every stale duplicate before wiring in the new file.
+- **Rename the `fn_XXXXXXXX` entry in `symbols.txt` in the same edit** that
+  lands the real name, or every other object still referencing the
+  placeholder fails to link with `undefined: 'fn_XXXXXXXX'`. Use
+  `elfutil.py rename` (`kero-elfutil`).
+- **One reference TU may need several Kero files** when an unidentified
+  function sits inside its range. A reference `static` then has to become
+  non-static across the split files (byte-identical - `bl` doesn't encode
+  linkage). Recombine once the gap is filled (`kero-file-fusion`) and
+  re-test `static` then.
+- **Concatenating several independently m2c'd functions into one file** can
+  produce `extern` redeclaration conflicts (each guessed different types
+  for the same global). Move each function's preamble declarations to
+  block scope in its own body instead of reconciling the types blindly.
+- **Cleaning up m2c output is not codegen-neutral.** Hoisting repeated
+  `M2C_FIELD` expressions into a cached pointer can change register use and
+  size. Replace a macro with its literal per-site expansion, then rebuild
+  and diff.
+- **MWCC's `entry LABEL` pseudo-op isn't supported by GC/1.2.5n.** For a
+  reference source's `entry NAME_begin`/`_end` markers, compute the two
+  addresses from disasm and pin them with `AT_ADDRESS(addr)`
+  (`TYPE var : (addr)`).
+- **When a new prototype goes into a dedicated header**, remove any older,
+  less precise duplicate in a broad header (e.g. `os.h`) first.

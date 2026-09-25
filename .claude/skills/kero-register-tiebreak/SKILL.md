@@ -1,308 +1,233 @@
 ---
 name: kero-register-tiebreak
-description: Use when a Kero decomp function is "logic correct, only register allocation/instruction scheduling differs" from retail - a catalogue of confirmed techniques to close these MWCC -O4 tie-breaks, tried roughly in order, before ever calling one permanently unfixable.
+description: Use when a Kero decomp function is "logic correct, only register allocation/instruction scheduling/instruction form differs" from retail, or is stuck at 85-99% - a catalogue of confirmed levers to close these MWCC -O4 tie-breaks, tried roughly in order, before ever calling one permanently unfixable.
 ---
 
-# Register/codegen tie-break playbook (Kero decomp)
+# Register/codegen tie-break levers (Kero decomp)
 
-**Meta-rule: never accept a register/codegen tie-break as permanent without
-exhausting these levers AND a real permuter run** (see
-`kero-permuter-workflow`). Try roughly in the order below (cheapest/most
-general first); some cases need TWO independent fixes stacked.
+## Ground rules
 
-**Meta-rule 2: never accept a mismatched/inconsistent `extern` signature
-across call sites as "technical debt."** Re-verify from fresh ground-truth
-disassembly (callee's real body AND the caller's real register setup)
-before writing it off. "Callee called with fewer/zero args than its real
-body implies" is very often a genuine dead pass-through parameter the
-caller should also declare and forward explicitly (reproduces identical
-bytes - a pass-through costs zero instructions when the value's already in
-the right register). When two interpretations compile identically, prefer
-the portable one.
+- **Never accept a tie-break as permanent** until you've tried the levers
+  below AND run the permuter (`kero-permuter-workflow`). After 1-2 manual
+  source tries fail, dispatch the permuter rather than continuing to guess.
+  Some cases need two independent levers stacked.
+- **Rule out the build config first** (`kero-compiler-config-check`): a
+  wrong `mw_version`/cflags looks exactly like an unfixable tie-break.
+- **A codegen-shape fix is evidence of retail's real types.** If stronger
+  typing (a struct subscript, a real bitfield) fixes the instruction form,
+  retail used that type. Grep for other accessors of the same base and
+  move them onto the real type too.
+- **Retail's binary proves some plain C produces the shape.** Say "not yet
+  found", not "impossible". MWCC does not reroll repeated code into loops,
+  so a loop in the disasm means a loop in the source.
+- **Re-derive direction from raw disasm** before acting on an inherited
+  framing ("retail spills X, we reload"). The fix is opposite depending on
+  which side does what.
+- **"Unfixable" is relative to the current file.** Landing an adjacent
+  unclaimed function earlier in the same TU can close a sibling's tie-break
+  with no source change - re-check old plateau notes next to newly filled
+  gaps.
+- Verify every lever's effect with `rawdiff` (`kero-verification-discipline`).
 
-**Meta-rule 3: a codegen-SHAPE fix is evidence of retail's real type, not
-just a byte-match trick.** When "instruction form differs" gets fixed by
-writing more strongly-typed C (a struct-array subscript instead of raw
-pointer arithmetic, a real bitfield instead of mask/or), that's proof
-retail's own source used that real type - MWCC's optimizer picks different
-instructions based on declared types, not the resulting address. Once
-found, grep for every OTHER accessor of the same base pointer/global and
-consolidate onto the real shared type in the same pass.
+## Diagnose before tuning
 
-## Declaration-order and scope levers
+- **Branch duplication.** A match surprisingly low for the logic's
+  simplicity often means retail duplicated a block per case/direction
+  (own literals, own `GXBegin`, own `mtctr`) where the port shares one
+  parameterized block via a ternary or variable. If the disasm repeats the
+  sequence, the C must repeat it too.
+- **Missed nested type.** Needing `offsetof(A, f) - K` to line up a
+  sub-pointer means the region at `K` is its own struct embedded in `A`.
+  Model it as `B *sub = (B *)((u8 *)base + K); sub->f`.
+- **Prologue differs** (`clrlwi`/`subfic`/`stwux` dynamic realignment vs a
+  plain `stwu`) → alignment lever under Structural, before anything else.
+- **Apparently uninitialized stack read** is often a byproduct of an
+  earlier `memcpy`/struct copy in the same function, not a missing
+  statement.
 
-- **Retyping a pointer to a real struct type via an added internal
-  local (`RealType *x = (RealType *) arg;`) can regress register
-  allocation even when a plain rename/no-op cast wouldn't.** If a
-  parameter arrives as `void *` (or another loosely-typed pointer) and
-  you want its real struct type for field access, first try declaring
-  the PARAMETER ITSELF with the real type (`void
-  Fn(RealType *arg)`/updating the `.h` prototype to match) instead of
-  keeping the parameter's original type and adding an internal
-  cast-local. An added local gives MWCC's allocator one more distinct
-  value to place, which can flip which callee-saved register two
-  competing locals (e.g. this pointer vs. another one derived from a
-  call return) land in relative to retail - confirmed on a real 2-local
-  function where retail keeps arg1 in r30/arg2 in r31, and an added
-  cast-local swapped them (one extra `mr`), while retyping the
-  parameter directly reproduced retail's exact assignment.
-- **Local declaration order controls stack-slot/register assignment,
-  independent of statement/fill order.** For 2+ struct/Vec locals passed
-  by-pointer to the same call, MWCC assigns each a stack slot by
-  DECLARATION order, separate from FILL order - fix declaration order
-  FIRST (confirm via the `addi rN,r1,0xXX` setup instructions), THEN check
-  independently whether fill-statement order also needs to move. Fixing
-  only one, or in the wrong order, can regress further.
-- **Block-scope a local to its true live-range block, not function-top.**
-  A loop counter or local only ever live inside one `if`/loop body is a
-  candidate to move its declaration into that block, even against the
-  codebase's usual top-of-function style. Try after exhaustive
-  statement-order search has plateaued.
-- **A local's exact typedef can change register assignment at identical
-  size/semantics.** `s32` vs plain `int` (both 4-byte signed) can get a
-  different saved register. Try swapping the exact typedef before
-  concluding unfixable - not a guarantee (one 131-instruction case ran
-  11,000+ permuter iterations with this symptom and never closed).
-- **Linkage (`static` vs non-static/extern) is a real codegen-shape lever,
-  not a free/cosmetic choice - CodeWarrior only aggressively inlines a
-  `static` function when it has exactly one call site.** A helper shared by
-  2+ call sites in the same TU can get a real out-of-line copy where a
-  single-call-site version would be fully inlined, or vice versa. This can
-  move a NonMatching function's shape closer to retail OR further away -
-  treat a linkage change as a real experiment, verified per function via
-  `kero-verification-discipline`'s method (fresh `src/` recompile vs `obj/`,
-  `raw_bytes_match`'s unpacked tuple), not something assumed safe either
-  way. Confirm via `nm` symbol sizes directly rather than trusting
-  `report.json` alone - a stale report step can otherwise look unchanged.
+## Declarations and scope
 
-## Statement-order and computation-order levers
+- **Parameter type over cast-local.** To give a `void *` parameter its
+  real struct type, retype the parameter (and its prototype) instead of
+  adding `RealType *x = (RealType *)arg;` - the extra local can flip
+  callee-saved register assignment.
+- **Declaration order sets stack slots.** For 2+ struct/`Vec` locals passed
+  by pointer, slots follow DECLARATION order, independent of fill order.
+  Fix declaration order first (check the `addi rN,r1,0xXX` setup), then
+  separately re-check fill-statement order; doing only one can regress.
+  Moving an unrelated scalar's computation is a separate lever - don't
+  conflate the two.
+- **Output-pointer pairs.** `SinCosPoly(&s, &c, a)` callers: retail puts
+  cos at the lower stack address, so declare `f32 c, s;` (cos first) and
+  keep the call unchanged. Untested candidate:
+  `src/dsp/GenerateDomeConeMesh.c` (declares `sin, cos`).
+- **A local's position relative to a large array** can shift the array's
+  stack offset even when unrelated. Match the reference source's
+  declaration order when one exists.
+- **Rescope a local to its tightest live-range block** (inside the `if` or
+  loop that uses it) instead of function-top.
+- **Exact typedef matters.** `s32` vs `int` can pick a different saved
+  register. Not guaranteed to help.
+- **Trust a reference decomp's parameter types** (width, signedness) over
+  types inferred from call-site register usage.
+- **Linkage is a codegen lever.** CodeWarrior aggressively inlines a
+  `static` function only when it has exactly one call site. Changing
+  `static`/extern or the number of call sites can add or remove an
+  out-of-line copy. Treat it as an experiment; confirm with `nm` sizes.
 
-- **A commutative AND/OR/multiply (`fmuls`) operand-order tie-break is
-  NOT fixed by swapping the C-level expression's left/right operand
-  order** - MWCC canonicalizes commutative op operand order by its own
-  rule, regardless of source order (confirmed for both bitwise ops and
-  float multiply). What works: changing the RELATIVE COMPUTATION order -
-  compute one operand as its OWN named local, declared/assigned as a
-  separate statement BEFORE the full expression that uses it, instead of
-  inlining that operand's whole sub-expression directly into the larger
-  one (direction matters, try both operands). Real case: `a * b * c`
-  where `b` was a pooled float constant - inlining `(constB * fieldB) *
-  c` kept the wrong operand order even after naming the constant, but
-  `f32 tmp = constB * fieldB; ... tmp * c` (computed 1-2 statements
-  earlier, not inline) reproduced retail's order.
-- **A named temp for a call's return value can force an extra `mr`
-  register round-trip at the very next call site.** `s32 x = Fn(...);
-  Fn2(a, x);` can compile with an extra shuffle retail doesn't have;
-  inlining the first call directly as the second's argument
-  (`Fn2(a, Fn(...))`, no named local) can free the allocator.
-- **Positive-condition nesting removes a needless `cror` combine.**
-  `if (cond) continue;`/`if (cond) return X;` at a loop top, when `cond` is
-  a float comparison or compound `A && B`, often compiles with an extra
-  combine retail's direct branch doesn't have. Restructure into
-  `if (!cond) { ...rest... }` (nesting the surviving logic positively
-  instead of early-exiting on the negation).
-- **Single trailing return, not multiple early `return SAMEVALUE;`.**
-  Retail -O4 funnels every early-out to ONE shared return-value-set+
-  epilogue-jump. **The result variable's assignment location matters**:
-  initializing it at its DECLARATION (`T *result = NULL;` up top, then
-  overwriting it in the success path) can let MWCC collapse the failure
-  branch into an inline conditional-return (`bgelr`/`beqlr`) instead of a
-  real branch to the shared tail - assign the fallback value in an
-  explicit `else` branch instead (declare uninitialized, set it in both
-  arms) to force the real shared-tail shape. Confirmed on `fn_8012C390`:
-  top-declared `= NULL` was WORSE than the original two-early-returns
-  form (15->20 diffs); moving the same `NULL` assignment into an `else`
-  branch reached TRUE 100%.
-- **Don't cache a nested pointer/scalar field in a local "for cleanliness"
-  - retail often re-reads it fresh before every use.** The tell in a diff:
-  source shows one load reused vs. disasm showing the identical `lwz`
-  repeated before each use. Try "never cache, always inline the full
-  dereference chain" first on a suspiciously-close 95-99% match. The
-  OPPOSITE also happens for plain scalar GLOBALS (not struct fields through
-  a pointer) - sometimes retail DOES cache a global into a local. No
-  shortcut for which applies; diff both ways. This doesn't contradict
-  hoisting a function's OWN expensive base-address computation (a single
-  `lis/addi` repeated ~40x across a large function) into one entry-time
-  local - different scale/repetition situation.
-- **Two separate scalar field-to-field assignments can compile as an
-  interleaved load-store-load-store where retail loads both words first
-  then stores both.** Declaration/temp-order permutation alone won't fix
-  this. What works: a genuine struct-copy via ONE named struct typedef
-  (an anonymous `struct{...}` at each cast site is rejected as "illegal
-  implicit conversion" - must be one reused named type) and
-  `*(PairType*)&dst->a = *(PairType*)src;` to force a block-move.
+## Statement and expression order
 
-## Anonymous-vs-named pooled constant relocation gap - ALWAYS FIX, never accept
+- **Commutative operand order** (`&`, `|`, `fmuls`) is canonicalized by
+  MWCC; swapping source operands does nothing. Instead, compute one
+  operand into its own named local in a separate statement BEFORE the full
+  expression. Direction matters - try each operand.
+- **Inline a call's return as the next call's argument**
+  (`Fn2(a, Fn(...))`) instead of naming it, when the residual is an extra
+  `mr` at that call.
+- **Flip a comparison's operand order**: `const != var` sometimes matches
+  where `var != const` doesn't.
+- **Statement-pair order** (e.g. flag OR vs index store): swapping two
+  independent adjacent statements flips which value gets r0 vs r3.
+- **Index literal form**: `(idx + 1) * 8` vs `idx * 8 + 8` changes whether
+  the `addi` folds into the D-form load/store offset.
+- **Don't cache a pointer/struct field in a local.** Retail usually
+  re-reads the full dereference chain before each use (the tell: repeated
+  identical `lwz`). For a plain scalar GLOBAL the opposite sometimes
+  holds - diff both ways.
+- **Load-both-then-store-both copies**: two field-to-field assignments that
+  compile interleaved can be forced into a block move with one named
+  struct typedef: `*(PairType *)&dst->a = *(PairType *)src;`. An anonymous
+  struct at each cast is rejected.
 
-A bare float/double literal that retail loads from a REAL named
-`.sdata`/`.sdata2` symbol compiles to an unlinked anonymous MWCC pool label
-(`@11`) at the exact same instruction position - a real, closeable
-relocation-name mismatch, not a residual to accept. Fix: declare
-`extern const <type> <realDescriptiveName>;` mapped to the real address in
-`symbols.txt`, reference that name instead of the literal - closes the gap
-with ZERO byte/instruction change in the overwhelming majority of cases.
+## Types and instruction form
 
-**ALWAYS use `const` - never a bare `extern <type> lbl_XXXXXXXX;`.** A
-non-`const` extern can genuinely reschedule the load and produce a false
-"this is strictly worse, must keep the literal" result. `const` has never
-been observed to cause a regression in this project, only ever to fix one -
-every pooled read-only constant gets `extern const`, full stop.
+- **Signedness picks the compare.** `cmpwi` vs `cmplwi` follows the C type
+  of the compared value (`s8`/`s16` vs `u8`/`u16`).
+- **Materialize a loaded byte into a plain `s32` local** to drop a stray
+  `extsb` before a signed `cmpwi`.
+- **Byte-typed shift operand forces `clrlslwi`.** Where retail re-masks and
+  shifts (`clrlslwi`) but you get a bare `slwi`, declare the value `u8` (if
+  its range justifies it) and shift the variable itself (`idx << 2`), not a
+  re-stated `(x & 0x1F) << 2`.
+- **One combined offset expression.** `FIELD(ctx, T, 0xAC + (idx << 2))`
+  folds into `add` + immediate-offset `lwz`; two chained pointer additions
+  give `addi` + indexed `lwzx`.
+- **Struct subscript instead of raw pointer arithmetic.** MWCC folds
+  `base + i*stride + off` into indexed `lwzx`/`stwx` however the
+  arithmetic is decomposed. Fix: cast to a struct sized exactly `stride`
+  and write `arr[i].field`. If `off >= stride`, use
+  `arr[i + off/stride]` with the remainder field. With a dynamic index and
+  no compile-time stride, use one subscript expression directly on the
+  original pointer (no intermediate pointer local). A few retail
+  functions really do use indexed addressing - check before forcing.
+- **`rlwimi` with a materialized register means a real bitfield.** Hand
+  `&=`/`|=` masking gives `rlwinm`. If retail shows `rlwimi rX, rY` with rY
+  holding a small constant (often 0, reused), declare a
+  `struct { u8 f:N; ... }` bitfield and assign `s->f = 0;`. PPC/MWCC
+  bitfields are MSB-first: the first-declared field owns the highest bits,
+  so a flag at `0x01` is declared LAST.
+- **Single-bit clear as `&= ~(1 << n)`**, not a precomputed mask literal.
+- **Declared return type** can change scratch-register assignment even
+  with no `return` statement (e.g. `u32` instead of `void`).
+- **Drop mathematically redundant masks.** `(count * 4) & 0xFFFC` as a
+  `GXBegin` vertex count perturbs argument scheduling; any no-op mask does.
+  Remove it entirely.
+- **Write a plain literal when a macro emits the wrong load form.** If an
+  `OS_INTERRUPTMASK()`-style macro produces `li` where retail has `lis`,
+  write the literal value directly.
+- **Struct-by-value in one expression**
+  (`Fn(*(StructType *)&someExternWord)`) avoids an extra stack copy that a
+  named local adds.
 
-**How to spot a live case**: `rawdiff`/`raw_bytes_match` reports
-`relocation differs: target=[('lbl_ADDRESS', ...)] base=[('@N', ...)]` (or
-vice versa) on a word that's otherwise byte-identical. Look up the address
-in `symbols.txt`, give it a real descriptive name, declare
-`extern const <type> <name>;`. To find candidates project-wide: run
-`python tools/scan_pool_constants.py` - reruns `rawdiff` across
-`report.json`'s near-match functions, ranks by anonymous-`@N` relocation
-gap count. Only works for a standalone scalar constant referenced directly
-- a multi-element local array initializer is a harder, generally-not-worth-
-chasing case (tried twice, both regressed or didn't reproduce the real
-shape).
+## Control flow
 
-**A double-sized (8-byte) relocation hit is frequently MWCC's own
-compiler-synthesized int-to-double magic bias constant**
-(`0x4330000000000000`/`0x4330000080000000`, auto-generated by a
-`(f32)(s32/u32)` cast) - not a real fixable constant, no C-level literal
-exists to attach `extern const` to. Always read the FULL 8 bytes (not just
-the first 4 as a float) before judging a double-sized hit.
+- **Positive-condition nesting removes a needless `cror`.** Replace
+  `if (cond) continue;`/`if (cond) return X;` (float or `A && B` conditions)
+  with `if (!cond) { ...rest... }`. Also try splitting `A && B` into nested
+  `if`s when the diff shows an extra or missing `b` after a `cror`.
+- **Single shared return.** Retail funnels early-outs to one
+  return-value-set plus epilogue. Use nested `if`s falling through to one
+  trailing `return`. If a result variable is needed, declare it
+  uninitialized and assign the fallback in an explicit `else` -
+  initializing it at declaration can produce an inline `beqlr`/`bgelr`
+  instead of the shared tail.
+- **`switch` vs `if/else if`.** `bge`-style range comparisons for a small
+  dispatch mean a real `switch`; an `if` chain gives sequential equality
+  tests.
+- **`case` declaration order sets case BODY layout** independently of the
+  compare tree. For a small range, try the orderings (ascending,
+  descending, test order).
+- **Fold a pre-switch early-return `if` on one of the switch's own values
+  into the switch** as a case. Put an empty-body case LAST; an empty case
+  elsewhere can leave a dead `blr`. Prefer `break` over `return` there.
+- **Counted loops (`mtctr`/`bdnz`) need a LITERAL trip count.** A
+  variable bound never gets `mtctr`, even when hoisted - and hoisting can
+  create an unwanted ctr loop elsewhere.
+- **"Hand-unrolled" loops may be MWCC's auto-unroller.** Try a plain
+  single `for` loop first; the unroll factor can be steered by inert
+  perturbations (a permuter job).
 
-## Structural levers
+## Constants and pooled data
 
-- **A quantized (non-zero GQR type) `psq_l`/`psq_st` pair for an s16
-  fixed-point decode is hand-transcribable, same as any other `ps_*`
-  asm block - don't assume "no precedent" means "not worth trying."**
-  Every early example in this project used a plain `qr0` (type 0, no
-  quantization/scale) load/store, which can make a genuinely
-  quantized one (e.g. GQR7 configured for signed-16-bit, scale 10 -
-  the hardware doing an integer fixed-point decode AND the 2^-N scale
-  in the load itself) look unprecedented. It isn't: the syntax is
-  identical, just with a real non-zero GQR index as the last operand
-  (`psq_l fD, offset(rA), WD, 7` - a plain numeric literal, NOT a named
-  `qr7` register, confirmed via `game/ActorEventHandlerCluster_8002772C.c`'s
-  own landed GQR2 example, `OpAllocTaskAndApplySpawnTemplateInlineQuantized1`).
-  Set the real GQR value via `mtspr GQRn, <register holding the exact
-  retail immediate>` first (register-local pattern: `register s32 gqrN =
-  0x0A070A07;` matching the exact value from disasm). Confirmed via
-  `game/MaybeCacheAnimChannelOrigin.c` (GQR7/type-7/scale-10, previously
-  3 separate scalar magic-constant int-to-float conversions replaced
-  with the real 2-wide+1-wide `psq_l`/`psq_st` pair) - closed that
-  specific tail block to byte-for-byte identical with zero remaining
-  diffs in it.
-- **Before reaching for `offsetof` at all: check whether the gap is
-  actually a MISSED NESTED TYPE, not a codegen tie-break.** If closing
-  a residual would require `offsetof(TypeA, fieldB) - fixedConst`
-  (subtracting/reconciling 2 different reference points within one
-  struct) to make a raw sub-pointer line up, that composition is itself
-  the tell: the sub-region at `fixedConst` is almost certainly its OWN
-  real, separate struct type embedded in `TypeA`, not raw arithmetic on
-  `TypeA` directly. Model it as that real nested type instead (a plain
-  `TypeB *sub = (TypeB *)((u8*)base + fixedConst);` then ordinary
-  `sub->fieldB` access) - this is usually BOTH more idiomatic AND
-  byte-exact, no offsetof needed at all. Confirmed case: `fn_8008787C.c`
-  (Kero project) - first attempt used exactly this offsetof-minus-const
-  composition; the real fix was recognizing `extraData+0x10` as its own
-  separate `ActorType8Kind1DData` type, not an offset into the outer
-  struct. **Only once that's genuinely ruled out** (the walking pointer
-  provably starts at the SAME struct's own base with no dereference in
-  between - confirm directly from disasm, don't assume) does a real
-  `offsetof` use become appropriate, and even then only as a last
-  resort for a loop scanning consecutive same-typed fields, after plain
-  `p = base->field` (and the usual declaration/statement-order levers)
-  have genuinely been tried and still diverge: `p = (u8*)base; ...;
-  *(T*)(p + offsetof(Type, field))` - naming ONE real field's offset
-  directly, never composed/subtracted. Real struct-member access
-  (`base->field`) computes the offset ONCE at the pointer's own
-  initialization; retail can instead defer it to EVERY load inside the
-  loop (`p = base` with no offset added, then `lwz reg, OFFSET(p)` each
-  iteration) - a real, occasional -O4 choice, not something to reach
-  for by default. Use the real MSL header (`include/stddef.h` if not
-  already present) rather than a bare magic-number cast. Don't conclude
-  a gap like this is "impossible via legal C" just because 1-2 forms
-  failed - retail's own binary is direct proof some real, plain C
-  source produced the shape; the burden is to find the right
-  expression, not to declare defeat - but also don't assume the
-  compiler "helpfully" rerolled unrolled code into the loop you see:
-  tested that theory once (rewrote a confirmed loop as 5 unrolled
-  `if`s) and it failed decisively (312 bytes vs retail's real 208) -
-  MWCC does not appear to synthesize loops from repeated code, so a
-  loop-shaped retail disasm means loop-shaped retail source, full stop.
-  Confirmed offsetof use on 3 sibling functions in one pass
-  (`fn_8013AFD4`/`fn_8013B24C`/`fn_8013B0A4`, Kero project, walking
-  pointer confirmed at the object's own base) - one of the three also
-  needed a declaration-order fix on top (`i` before the pointer locals)
-  for a second, independent register tie-break stacked on the same loop.
-- **Factor a repeated `(T*)base + offset` cast into a `static inline`
-  helper when a wholesale register swap between 2+ locals resists every
-  ordering fix.** Even with `-inline auto`, MWCC's front-end treats a real
-  (even trivially-inlined) call boundary differently for register-coloring
-  than repeated identical inline expressions.
-- **The counted-array-allocator wrapper trick**: wrapping a single-call
-  allocator in a trivial `static inline` same-TU forwarder and calling THAT
-  instead can close an r30/r31-style tie-break across many sibling
-  functions in one pass. Watch the wrapper's declared return type when the
-  caller's local is a narrower pointer type - mismatching it inserts a real
-  extra `mr`.
-- **Changing a function's DECLARED RETURN TYPE (even with no actual
-  `return` statement) can close a residual** - return type is part of the
-  ABI contract and affects scratch-register assignment even when nothing
-  sets r3 on exit.
-- **A 16-byte-aligned local matrix/array is often load-bearing, not
-  decorative.** Several functions need `__attribute__((aligned(16)))` on a
-  local (typically a 4x4/4x3 matrix) to reproduce retail's DYNAMIC
-  stack-realignment prologue (`clrlwi`/`subfic`/`stwux`) instead of a plain
-  `stwu` frame - if a function's very FIRST instructions differ (prologue
-  shape/frame size), try this before chasing anything else.
-- **`mtctr`/`bdnz` (counted loop) requires a compile-time LITERAL loop
-  bound**, not just a hoisted never-modified local. `for(i=0;i<6;i++)` with
-  a literal gets `mtctr`; a trip count read from memory into a variable
-  never does, regardless of hoisting.
-- **Before accepting "retail spills X into a callee-saved register, ours
-  reloads fresh" (or the reverse) - independently re-derive which side
-  actually does the spilling from raw disasm before trying any lever.** The
-  fix (and whether one's even needed) is opposite depending on which
-  direction is true - don't inherit an earlier pass's framing uncritically.
-- **`switch` vs chained `if/else if` produce genuinely different branch
-  shapes** even when logically identical - a real `switch` can lower to an
-  ordered range-check chain while `if/else if` lowers to sequential
-  equality tests. If retail shows `bge`-style range comparisons for what
-  looks like a small enum dispatch, write a real `switch`.
-- **A standalone early-return `if` sitting right before a switch, whose
-  condition is actually one of the switch's own dispatch values, should
-  be folded INTO the switch as a real case - not kept as a separate
-  check.** Keeping both produces a genuine duplicate compare (the switch's
-  own compare-chain still tests that value even though the preceding `if`
-  already excluded it) and regresses the match. Once folded in, PUT AN
-  EMPTY-BODY CASE (`break;`/`return;`, no assignment) LAST in the switch,
-  not first or in the middle - MWCC can leave dead trailing code (an extra
-  `blr`/no-op) for an empty case that isn't the final one, since it still
-  allocates real code space for a body block nothing branches into once
-  the earlier compare already short-circuited it. Confirmed on
-  `MaybeAdvanceViewportTextScrollStatus`: kept-separate-if = 13 diffs,
-  folded-in-but-not-last = 5 diffs (one dead `blr`), folded-in-and-last =
-  TRUE 100%. `break` and `return` are interchangeable for that last case
-  when nothing follows the switch either way - prefer `break` as the
-  more idiomatic "do nothing" spelling.
-- **Bit-clear as `&= ~(1<<n)`, not a precomputed literal mask** - letting
-  MWCC choose `rlwinm` from the shifted-NOT form matches retail more often.
-- **Struct-by-value passed as one inline expression avoids an extra stack
-  copy** - `Fn(*(StructType*)&someExternWord)` with no named local of that
-  type, at the cost of per-word symbol-name precision if the struct spans
-  2 separate globals.
+**Anonymous vs named pooled constant.** A bare float/double literal
+compiles to an anonymous pool label (`@11`) where retail references a real
+named `.sdata`/`.sdata2` symbol. `rawdiff` shows
+`relocation differs: target=[('lbl_ADDRESS', ...)] base=[('@N', ...)]` on
+an otherwise identical word. Fix: name the address in `symbols.txt` and
+reference `extern const <type> <name>;`.
 
-## Negative result worth knowing
+- **Always `extern const`** for these; a non-const extern can reschedule
+  the load. `const` plus a declaration-order swap together can close a
+  constant-caching tie-break that neither closes alone.
+- **Measure the whole function before and after.** For scalar float/double
+  constants this is almost always a clean win. Named-global address loads
+  (e.g. pooled strings) can reschedule and regress the function - revert
+  if the percentage drops.
+- `python tools/scan_pool_constants.py` ranks near-match functions by
+  anonymous-`@N` relocation gaps.
+- Only for standalone scalars referenced directly; multi-element local
+  array initializers are not worth chasing this way.
+- An 8-byte hit of `0x4330000000000000`/`0x4330000080000000` is MWCC's
+  int-to-float bias constant from a `(f32)` cast - not fixable. Read all 8
+  bytes before judging.
 
-Loop-invariant hoisting that disasm CLEARLY shows retail does can still
-make a match WORSE, not better, on a big register-pressure-heavy nested
-loop - confirming retail's disasm shape doesn't guarantee reproducing the
-hoist in C reproduces the rest of retail's register allocation.
+## Structural
 
-## Where to look for more
+- **16-byte-aligned local for a realigning prologue.** If the prologue is
+  `clrlwi`/`subfic`/`stwux`, the function has a 16-byte-aligned local
+  (typically a matrix). Use the aligned struct types (`AlignedMtx44` in
+  `include/game/AlignedMtx44.h`, `AlignedVec4`), never a per-local
+  `__attribute__((aligned(16)))`.
+- **Quantized `psq_l`/`psq_st`** (non-zero GQR) transcribe like any
+  `ps_*` asm block: `psq_l fD, off(rA), W, 7` with a numeric GQR index,
+  after `mtspr GQRn` from a register holding retail's exact value
+  (`register s32 gqr = 0x0A070A07;`).
+- **Factor a repeated `(T *)base + off` cast into a `static inline`
+  helper** when 2+ locals swap registers wholesale; a real call boundary
+  colors registers differently even when fully inlined.
+- **Same-TU forwarder around an allocator call**
+  (`static inline s32 *Alloc(s32 n) { return GameHeapAlloc(n); }`) can fix
+  an r30/r31 tie across sibling functions. Match the wrapper's return type
+  to the destination local's type, or an extra `mr` appears.
+- **`offsetof` is a last resort**, only once disasm proves the walking
+  pointer starts at the struct's own base, for a loop over consecutive
+  same-typed fields where retail adds the offset in every load:
+  `p = (u8 *)base; ... *(T *)(p + offsetof(Type, field))`. Name one real
+  field; never compose or subtract offsets (see "missed nested type").
 
-Wider catalogue of 85-99%-partial diff-fixing patterns (signed/unsigned
-compare mnemonic choice, dead-first-register K&R shape, argument-load
-scheduling order, string/constant-pool position drift): see
-`kero_sweep_based_matching_session` memory. Ground-truth tooling bugs to
-watch for while chasing any of the above: see
-`kero_raw_bytes_match_two_bugs_fixed` memory if a "relocation differs" diff
-shows up on a function `report.json` says is already 100%.
+## Known negative results
+
+- **Hoisting loop invariants** that retail clearly hoists can make a
+  register-heavy nested loop worse.
+- **Auto-vectorization plateau.** Scalar delta-plus-dot-product code over a
+  small `f32[3]` gets vectorized into `psq_l`/`ps_sub`/`ps_madd` where
+  retail stays scalar; removing alignment hints doesn't stop it. Untested
+  next step: use three separately named scalars instead of an array.
+- **Argument-load scheduling order** that matches neither left-to-right nor
+  right-to-left evaluation has no known C-level lever.
+- **Exhausted orderings.** If `PERM_LINESWAP` over all init statements finds
+  nothing, statement order is ruled out; only a structurally different
+  expression can help.
+- **"Everything relocates correctly but 2-20 words differ"** after several
+  real restructurings is a genuine plateau class. Document it as the
+  residual rather than iterating indefinitely.

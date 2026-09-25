@@ -36,9 +36,9 @@ detected via a real liveness check (not just presence-of-file) and
 reclaimed automatically, no manual cleanup needed.
 
 Usage: same as permuter.py, just call this instead:
-    python tools/permuter_run.py tools/permuter_work/<func> -j 10 --best-only --stop-on-zero
-    python tools/permuter_run.py tools/permuter_work/<func> -j 10 --best-only --stall-timeout 600
-    python tools/permuter_run.py tools/permuter_work/<func> -j 10 --best-only --no-stall-timeout
+    python tools/permuter_run.py tools/permuter_work/<func> -j 16 --best-only --stop-on-zero
+    python tools/permuter_run.py tools/permuter_work/<func> -j 16 --best-only --stall-timeout 600
+    python tools/permuter_run.py tools/permuter_work/<func> -j 16 --best-only --no-stall-timeout
 Multiple different target directories can still run concurrently - the
 duplicate-coordinator guardrail only prevents two coordinators on the SAME
 directory. `--stall-timeout`/`--no-stall-timeout` are consumed by this

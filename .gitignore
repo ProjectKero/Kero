@@ -44,3 +44,6 @@ tools/permuter_work/
 tools/permuter/
 tools/m2c/
 .pi-loop-log.jsonl
+
+# symlink to .claude (for other agent tools); tracked only via .claude/
+.agents/
