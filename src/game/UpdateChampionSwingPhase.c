@@ -47,16 +47,12 @@
 extern void fn_8004F678(void);
 #include "game/ArcSinPoly.h"
 extern const f32 kHalfPi;
-/* game/DispatchAttractModeAimReaction.c's own already-established real 6-arg shape for this
- * address (s32 first arg, not the f32-first 6-arg family seen at other
- * call sites) - see that file's own extern comment for the full
- * reconciliation writeup. */
-extern void InitRumbleChannelPattern(s32 a, s8 b, f32 c, f32 d, f32 e, f32 f);
+#include "game/InitRumbleChannelPattern.h"
 
 extern void *g_levelData;
 extern u8 lbl_801693F4[];  /* per-"kind" row table, 0x10-byte stride indexed by rec->3 - same table game/DispatchAttractModeAimReaction.c already established */
 extern u16 lbl_801647A4[]; /* real array shape unconfirmed - halfword-indexed by anim->0x74->0x78, same table game/DispatchAttractModeAimReaction.c already established */
-extern s32 lbl_8029C068;
+extern void *lbl_8029C068; /* real type is a pointer, see game/InitRumbleChannelPattern.h's own doc comment */
 extern f32 lbl_8029C8C4; /* 0.1f */
 extern f32 lbl_8029C8D8; /* 0.0f, see game/LevelStateUpdate.c's own extern comment */
 extern f32 lbl_8029C8DC; /* 1.0f, see game/LevelStateUpdate.c's own extern comment - also the meter's own confirmed max bound (lbl_8029C9AC per include/game/GameState.h) */

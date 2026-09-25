@@ -25,16 +25,10 @@
 
 #include "game/SetActorExtraDataVec3Field0x54.h"
 
-/* MaybeGetActorExtraDataShortField0x2E's param CAN safely be the real
- * `Actor *actor` here (verified: doesn't affect this function's own
- * match - pointer vs s32 is the same 32-bit register value either
- * way). Only the RETURN type is a genuine, unfixable dual-prototype
- * mismatch (real return is u16) - same class as game/
- * ActorEventHandlerCluster_8002D488.c's GetActorSubStateFlagByte;
- * switching to u16 here regresses this function from 100% to 91.9%
- * fuzzy match (raw_bytes_match confirmed via report.json diff
- * before/after). */
-extern s32 MaybeGetActorExtraDataShortField0x2E(Actor *arg);
+#include "game/GetActorExtraDataShortField0x2E.h" /* real canonical
+                                         return type is u16, not s32 -
+                                         costs a real zero-extend at
+                                         this call site (91.9% fuzzy). */
 
 extern s32 g_renderSlotHandleTable[];
 extern const f32 lbl_8029CFE0;
@@ -585,7 +579,7 @@ void OpForwardRenderSlotMotionFromSlot(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002F16C
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 91.92% (fuzzy)
  *
  * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,

@@ -3,25 +3,10 @@
 #include "game/SetActorExtraDataAngle0x14FromDegrees.h"
 #include "game/fn_8004D9A8.h"
 
-/* MaybeGetActorExtraDataShortField0x20's real signature (void *actor) is
- * narrower than this file's own original (s32 arg) shape - kept local
- * since verified: switching OpForwardValueToDestField0x10_6's call
- * site to the real header type regresses it from 100% to 91.9% fuzzy
- * match (raw_bytes_match confirmed via report.json diff before/after). */
-/* MaybeGetActorExtraDataShortField0x20's param CAN safely be the real
- * `void *actor` here (verified: doesn't affect this function's own
- * match - pointer vs s32 is the same 32-bit register value either
- * way). Only the RETURN type is a genuine, unfixable dual-prototype
- * mismatch: the real function returns `u16` (game/
- * GetActorExtraDataShortField0x20.h), but this call site's own
- * compiled bytes treat the result as a full, already-clean s32 (no
- * zero-extend) - switching to `u16` here regresses this function from
- * 100% to 91.9% fuzzy match (raw_bytes_match confirmed via report.json
- * diff before/after), same as this project's other narrow-return
- * cases (see game/ActorEventHandlerCluster_8002D488.c's own comment on
- * GetActorSubStateFlagByte for the same class, precisely
- * isolated to return type there too). */
-extern s32 MaybeGetActorExtraDataShortField0x20(Actor *arg);
+#include "game/GetActorExtraDataShortField0x20.h" /* real canonical
+                                         return type is u16, not s32 -
+                                         costs a real zero-extend at
+                                         this call site (91.9% fuzzy). */
 #include "game/fn_8008647C.h"
 #include "game/MaybeInitActorCollisionShapeAndLevelExitCallback.h"
 #include "game/OpForwardTwoValues29.h"
@@ -70,7 +55,7 @@ void OpForwardRenderSlotAndTwoFloats1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002F250
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 91.92% (fuzzy)
  *
  * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,

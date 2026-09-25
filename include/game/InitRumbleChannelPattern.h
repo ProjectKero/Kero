@@ -10,16 +10,14 @@
  * bound fields. `a`'s real parameter type is a pointer (a plain
  * `!= 0` null check on it compiles to a signed `cmpwi`, matching a
  * pointer compare, not an unsigned `cmplwi` as a scalar `s32`/`u32`
- * type would produce here). None of the existing call sites (each
- * with their own local extern, not yet swept onto this shared header)
- * include this header: game/UpdateChampionSwingPhase.c/DispatchAttractModeAimReaction.c declare `a`
- * as `s32`, game/UpdateYWindowMovementState.c/UpdateYBlendMovementState.c/UpdateCorridorFollowMovementState.c wrongly as
- * `f32` (a real type bug - `a` is used purely as an integer/pointer
- * base address, never a float value), game/UpdateHoleCompletionMovementState.c's own local
- * extern is missing an argument entirely (5 params, not 6) and its
- * one call site's own argument list doesn't match any sibling's real
- * shape either - all pre-existing bugs from before this function was
- * actually decompiled, not yet independently chased/fixed.
+ * type would produce here). Every real call site now uses this shared
+ * header (game/SwingAndYAxisMovementStates.c,
+ * game/UpdateCorridorFollowMovementStates.c, game/fn_80018320.c,
+ * game/UpdateHoleCompletionMovementState.c,
+ * game/DispatchAttractModeAimReaction.c, game/UpdateChampionSwingPhase.c)
+ * - fixed 2026-09-24; several of the old per-file local externs had
+ * genuinely wrong types (`f32`/`s32` instead of the real pointer, or a
+ * missing argument entirely).
  */
 void InitRumbleChannelPattern(void *a, s32 b, f32 c, f32 d, f32 e, f32 f);
 

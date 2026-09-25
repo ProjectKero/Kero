@@ -47,7 +47,7 @@ void MaybeFinishHitReaction(Actor *ctx) {
 /**
  * @note Address: 0x8004D99C
  * @note Size: 0xC
- * @note Match: 100% (fuzzy)
+ * @note Match: TRUE 100%
  *
  * Reads a u16 from the actor's own extra-data buffer at +0x20. Reached
  * only through g_actorEventOpcodeTable via

@@ -41,24 +41,21 @@
 #endif
 
 extern void fn_8004F678(void);
-/* 2 real declared shapes exist elsewhere for this address:
- * game/UpdateHoleCompletionMovementState.c's own `(s32 a, f32 b, f32 c, f32 d, f32 e)` (no s8,
- * 5 args) vs game/UpdateYWindowMovementState.c/game/UpdateYBlendMovementState.c/game/UpdateCorridorFollowMovementState.c's
- * own `(f32 a, s8 b, f32 c, f32 d, f32 e, f32 f)` (6 args, f32 first).
- * THIS file's own 2 call sites both load the 1st arg via `lwz` (a GPR,
- * integer load) from `lbl_8029C068` - itself declared `extern s32` in
- * every sibling of this cluster - so the real shape at THIS call site is
- * closer to the 6-arg family's ARGUMENT COUNT but with an s32 (not f32)
- * first parameter; not reconciled against either existing declaration,
- * flagged honestly per this cluster's own established convention. */
-extern void InitRumbleChannelPattern(s32 a, s8 b, f32 c, f32 d, f32 e, f32 f);
+#include "game/InitRumbleChannelPattern.h" /* real canonical 6-arg
+                                         (void*, s32, f32,f32,f32,f32)
+                                         shape, matching
+                                         game/UpdateHoleCompletionMovementState.c's
+                                         own already-fixed declaration -
+                                         the stale comment previously
+                                         here describing a "5-arg
+                                         family" predated that fix. */
 #include "game/ArcSinPoly.h"
 extern const f32 kHalfPi;
 
 extern f32 kRoundDataField0x3CZero; /* 0.0f, see game/LevelStateStrokePlay.c's own extern comment */
 extern u8 lbl_801693F4[];  /* per-"kind" row table, 0x10-byte stride indexed by rec->3, real shape unconfirmed */
 extern u16 lbl_801647A4[]; /* real array shape unconfirmed - halfword-indexed by anim->0x74->0x78 */
-extern s32 lbl_8029C068;
+extern void *lbl_8029C068; /* real type is a pointer, see game/InitRumbleChannelPattern.h's own doc comment */
 extern f32 lbl_8029E9FC;
 extern f32 lbl_8029E9D8;
 extern f32 lbl_8029E9F4;
