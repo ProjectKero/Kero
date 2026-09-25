@@ -26,13 +26,8 @@
 #include "game/OpForwardTwoValues9.h"
 #include "game/OpSpawnActorWithColor1.h"
 
-/* PlaySfxPanned/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40's real signatures (u16,u8) are
- * narrower than this file's own original (s32,s32) shape - kept local
- * since matching the real headers' narrower types changes these
- * already-matched functions' generated code (register allocation is
- * sensitive to the exact declared types here). */
-extern void PlaySfxPanned(s32 a, s32 b);
-extern void ForwardToInvokeSoundFnWithCriticalSectionCategory0x40(s32 a, s32 b);
+#include "game/InvokeMarkerCallbackD.h"
+#include "game/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40.h"
 
 extern f32 lbl_8029CFD8;
 extern Vec lbl_80144574;

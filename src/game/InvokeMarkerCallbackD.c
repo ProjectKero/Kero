@@ -1,16 +1,19 @@
 #include <dolphin/types.h>
 
-/* ForwardToSndFXStartEx's real 1st-param type is
- * confirmed s32 at game/PlayUISound.c's own call site (see
- * game/LevelExitSoundCategoryThunks.h), but THIS call site's own
- * `a` (itself a u16 function parameter, not guaranteed zero-extended
- * into a full clean register) genuinely needs the narrower u16
- * declaration - switching to the shared s32 header adds a real
- * `clrlwi r3, r3, 16` masking instruction here that retail's own
- * compile doesn't have (verified raw_bytes_match regression). Kept
- * local since both types are equally valid from the callee's own
- * unimplemented body - only the register-width contract at each call
- * site differs. */
+/* ForwardToSndFXStartEx's real canonical signature is s32/s32/s32
+ * (game/LevelExitSoundCategoryThunks.h - confirmed via retail's own
+ * internal masking before its own forward to sndFXStartEx). This file
+ * is `Object(Matching, ...)` at a FIXED retail address range
+ * (config/GKREB2/splits.txt) alongside 2 sibling files in the same
+ * thunk cluster - switching THIS call site to the real s32 header
+ * grows this function past its fixed range (this call site's own `a`
+ * is a u16 formal parameter needing a real, non-free `clrlwi` widening
+ * mask), cascading 137,802 differing DOL words through the whole rest
+ * of the binary in a full from-scratch rebuild test. A genuine BUILD-
+ * CORRECTNESS constraint, not a match-percentage exception - see
+ * game/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40.c's own
+ * fuller writeup and default_to_improving_matches.md STANDING PRIORITY
+ * #1 for why this is NOT the forbidden per-callsite narrowing pattern. */
 extern void ForwardToSndFXStartEx(u16 a, u8 b, u8 c);
 
 /**

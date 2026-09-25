@@ -33,11 +33,12 @@ extern Vec lbl_8014C9DC;
  * registers right before each `bl`, not leftover values from a prior call's
  * return), same convention as every other first-time-decompile file in this
  * project. */
-extern void ForwardToFn800CD028(void *a); /* see game/ActorInitValueSecondHopTargets.h
-                                         for why this isn't the shared header's
-                                         void(void) - documented dead-but-real
-                                         parameter case, this file's own comment
-                                         above. */
+#include "game/ActorInitValueSecondHopTargets.h" /* ForwardToFn800CD028's real
+                                         canonical signature is void(void) -
+                                         ground-truth disasm confirms this
+                                         call site sets up no argument either
+                                         (r3 just happens to still hold
+                                         actorManager as harmless leftover). */
 /* fn_8012CEC0's 3rd/4th args are genuinely passed BY VALUE at this call
  * site - see the file comment above (lbl_8014C9D0/lbl_8014C9DC copied
  * onto the call's own stack argument area, confirmed via disasm) - a
@@ -115,7 +116,7 @@ void MaybeResetActorManager(void *actorManager) {
         void *sub;
         f32 rect[6];
 
-        ForwardToFn800CD028(actorManager);
+        ForwardToFn800CD028();
 
         if (base->spawnQueueAHead != NULL) {
             fn_800638D4(base->spawnQueueAHead);
