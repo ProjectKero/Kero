@@ -18,7 +18,7 @@ extern void *lbl_8029C168; /* the Movie state's own private blob pointer, size 0
  * independently landed. */
 /* Real 1-arg signature confirmed via this call site (called with the
  * state's own +0x54 field); not yet independently landed. */
-extern void fn_800BEF70(void *arg);
+#include "game/fn_800BEF70.h"
 /* Real call-site argument NOT confirmed - no explicit register load
  * precedes either of these 2 calls in retail's own disasm (see this
  * file's own top comment), so whatever value r3 happens to hold at each
@@ -49,7 +49,7 @@ void MaybeExitSaveScreenState(void) {
         FreeRecordHeapBuffers(*(void **) ((u8 *) lbl_8029C168 + 0x10));
     }
     if (*(void **) ((u8 *) lbl_8029C168 + 0x54) != NULL) {
-        fn_800BEF70(*(void **) ((u8 *) lbl_8029C168 + 0x54));
+        fn_800BEF70(*(s32 **) ((u8 *) lbl_8029C168 + 0x54));
     }
     if (*(void **) ((u8 *) lbl_8029C168 + 0x50) != NULL) {
         GameHeapFree(*(void **) ((u8 *) lbl_8029C168 + 0x50));
