@@ -19,6 +19,7 @@
 #include "game/Mtx44Identity.h"
 #include "game/MtxRowConcat.h"
 #include "game/AlignedMtx44.h"
+#include "game/DolphinRuntimeState.h"
 
 /**
  * @note Address: 0x80063F84
@@ -254,7 +255,6 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
      * [itemId+10]'s value is itself a render-slot handle/pointer (cast to
      * `void *` below), later dereferenced for ITS OWN +0x3C field - see
      * `anchor` below. */
-    extern s32 g_renderSlotHandleTable[];
     extern u8 lbl_8016B738[0x24]; /* .data, 3 x 0xC-byte per-tab camera-target records */
 
     extern f32 lbl_8029DCD4, lbl_8029DCE0, lbl_8029DCE4, lbl_8029DCE8, lbl_8029DCEC;

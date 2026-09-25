@@ -108,6 +108,7 @@
  * callee's other established 4-arg call shape. */
 #include "game/fn_80134C74.h"
 #include "game/GameStates_3.h"
+#include "game/DolphinRuntimeState.h"
 
 
 
@@ -437,7 +438,6 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
              * views the global as a raw void* base with a byte offset
              * read, not the s32[] array UpdateLevelState/ExitLevelState
              * use - kept function-local rather than mismatching them. */
-            extern void *g_renderSlotHandleTable; /* real struct shape unconfirmed, +0x18/+0x14 read */
             void *rec = (u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0) + 0x14;
             void *anim;
 
@@ -844,7 +844,6 @@ void UpdateLevelState(s32 elapsedFrames) {
      * global as s32[], the same array ActorEventHandlerCluster_*.c/
      * game/ShopMenuGrid.c already established - kept function-local rather
      * than mismatching SetupLevelStateTurn's own void* view above. */
-    extern s32 g_renderSlotHandleTable[];
     u8 *ctx = (u8 *) g_levelData;
     LevelSubStateFn *table = (LevelSubStateFn *) (lbl_80164760 + 0x14);
     s32 i;

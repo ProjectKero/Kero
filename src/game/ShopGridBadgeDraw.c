@@ -7,6 +7,7 @@
 #include "game/Message.h"
 #include "game/SaveSlotState.h"
 #include "game/ActorManager.h"
+#include "game/DolphinRuntimeState.h"
 
 /**
  * @note Address: 0x8006631C
@@ -55,7 +56,6 @@
  * fn_80065680.c's own comment.
  */
 void MaybeDrawShopGridBadges(void *ctx) {
-    extern s32 g_renderSlotHandleTable[];
     extern TexturedRect lbl_8016B75C[0x35];
     extern f32 lbl_8029DD64, lbl_8029DDB8;
 

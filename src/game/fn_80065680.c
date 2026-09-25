@@ -9,6 +9,7 @@
 #include "game/Message.h"
 #include "game/SaveSlotState.h"
 #include "game/SetTevPresetA.h"
+#include "game/DolphinRuntimeState.h"
 
 /* Opaque-white overlay color whose ALPHA channel encodes a per-slot
  * "cursor highlight easing" value (a raw byte 0-255, scaled by 2 shared
@@ -99,7 +100,6 @@ static u32 ShopHighlightGlowColor(u8 raw) {
  * comment on its inline position blend).
  */
 void fn_80065680(void *ctx) {
-    extern s32 g_renderSlotHandleTable[];
     extern TexturedRect lbl_8016B75C[0x35];
     extern TexturedRect lbl_8016BAAC[0x12];
     extern f32 lbl_8029DDA0, lbl_8029DDA4;

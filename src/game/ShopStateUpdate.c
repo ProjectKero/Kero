@@ -16,6 +16,7 @@
 #include "game/fn_800A4DDC.h"
 #include "game/ForwardSimpleEvent1.h"
 #include "game/LanguageStringTables.h"
+#include "game/DolphinRuntimeState.h"
 
 /**
  * @note Address: 0x80063D0C
@@ -143,7 +144,6 @@
 void MaybeUpdateShopState(s32 arg) {
     extern void *lbl_8029C0D0; /* shop state block, see game/ShopState.c */
     extern s32 g_frameUpdateSuspended;   /* real, project-wide "suppress this frame's draw" gate - purpose beyond that unconfirmed */
-    extern s32 g_renderSlotHandleTable[]; /* real .bss render-slot-handle array (640 s32 entries) - see game/ShopMenuGrid.c's own comment, which re-typed this from a bogus single `void *` */
     extern TexturedRect lbl_8016B75C[0x35]; /* .data, a real 0x35-entry TexturedRect atlas table (0x10-byte stride == sizeof(TexturedRect) exactly) - confirmed while landing game/fn_80065680.c/game/ShopGridBadgeDraw.c, which both index this same table; per-entry real meaning still otherwise unconfirmed */
 
     extern f32 lbl_8029DCD0, lbl_8029DCD4, lbl_8029DCD8, lbl_8029DCDC;

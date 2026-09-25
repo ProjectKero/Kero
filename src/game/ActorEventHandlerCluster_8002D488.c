@@ -54,6 +54,7 @@
 #include "game/ForwardToFn8007D358.h"
 #include "game/ForwardToNop8007D640.h"
 #include "game/ForwardToFn8007D69C.h"
+#include "game/DolphinRuntimeState.h"
 
 extern f32 kOneThirtieth;
 
@@ -216,7 +217,6 @@ void OpForwardTwoValues24(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTableLookupByCode(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    extern s32 g_renderSlotHandleTable[640];
 
     s32 idx1 = stack[-2];
     f32 dead = *(f32 *) &stack[-1];
@@ -410,7 +410,6 @@ void OpForwardParams3_5(ActorEventRecord *dest, void *stackRaw) {
  * -O4 register-scheduling residuals in this project.
  */
 void OpForwardTwoLookupsScaledFloatWithResult1(ActorEventRecord *record, void *stack) {
-    extern s32 g_renderSlotHandleTable[];
 
     s32 *argStack = (s32 *) stack;
 
@@ -435,7 +434,6 @@ void OpForwardTwoLookupsScaledFloatWithResult1(ActorEventRecord *record, void *s
  * game/ActorEventHandlerCluster_8002D488.c.
  */
 void OpForwardTwoLookupsScaledFloat2(ActorEventRecord *record, void *stack) {
-    extern s32 g_renderSlotHandleTable[];
 
     s32 *argStack = (s32 *) stack;
 
@@ -452,7 +450,6 @@ void OpForwardTwoLookupsScaledFloat2(ActorEventRecord *record, void *stack) {
  * that file.
  */
 void OpForwardTwoLookupsScaledFloat1(ActorEventRecord *record, void *stack) {
-    extern s32 g_renderSlotHandleTable[];
 
     s32 *argStack = (s32 *) stack;
 

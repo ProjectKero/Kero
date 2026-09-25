@@ -28,6 +28,7 @@
 #include "game/FadeState.h"
 #include "game/FadeColors.h"
 #include "game/Color4f.h"
+#include "game/DolphinRuntimeState.h"
 
 /**
  * @note Address: 0x80066540
@@ -137,7 +138,6 @@
 void MaybeInitShopState(void) {
     extern void *g_currentSaveSlot;
     extern void *lbl_8029C0D0;
-    extern s32 g_renderSlotHandleTable[];   /* real .bss render-slot-handle array - see game/ShopMenuGrid.c's own comment */
     extern u8 g_stateAssetTable[0xD0]; /* .data, real g_stateAssetTable-style table - see game/PicwickState.c's own comment */
     extern u8 lbl_8016B738[0x24]; /* .data, 3 x 0xC-byte per-tab camera-target records - see game/ShopMenuGrid.c's own comment */
 
