@@ -101,6 +101,8 @@ Functions available:
       tearing down ANY worktree that ever ran a permuter job.
 
 Usage from the command line:
+    python tools/elfutil.py --help   (or no args; or an unknown command name)
+      Prints this docstring plus a concise mode table.
     python tools/elfutil.py symbols <path.o> [substring_filter]
     python tools/elfutil.py dolbytes <path.dol> <text_addr> <text_off> <addr> <size>
     python tools/elfutil.py dolval <path.dol> <addr> [size=4]
@@ -1603,10 +1605,40 @@ def find_unclaimed_perfect_permutes(work_root: str = "tools/permuter_work", conf
     return results
 
 
+def _print_help():
+    """Concise CLI mode table. The module docstring above has the full
+    per-mode argument detail; this is the quick at-a-glance index."""
+    modes = [
+        ("symbols",    "<path.o> [filter]",                 "dump a .o's .symtab, optionally filtered"),
+        ("dolbytes",   "<path.dol> <text_addr> <text_off> <addr> <size>", "raw DOL bytes at a vaddr (hexdump)"),
+        ("dolval",     "<path.dol> <addr> [size=4]",        "like dolbytes but auto-locates the segment; prints typed interpretations"),
+        ("hex",        "<path> <offset> <size>",            "hexdump an arbitrary file region"),
+        ("diff",       "<target.o> <base.o> <symbol> [--full]", "objdiff-cli instruction diff + rawdiff cross-check note"),
+        ("rawdiff",    "<target.o> <base.o> <symbol>",      "ground-truth byte comparison, bypasses objdiff-cli"),
+        ("disasm",     "<path.dol> <text_addr> <text_off> <addr> <size>", "capstone-v6 word-by-word PPC disasm of a DOL region"),
+        ("callers",    "<path.dol> <text_addr> <text_off> <text_size> <target>", "every 'bl' targeting <target> in a .text region"),
+        ("refs",       "<path.dol> <text_addr> <text_off> <text_size> <target>", "D-form small-data loads/stores of <target> (who reads/writes this global)"),
+        ("sdaaddrtaken", "<path.dol> <text_addr> <text_off> <text_size> <target>", "plain addi-via-r13/r2 address-takes of <target>"),
+        ("addrtaken",  "<path.dol> <text_addr> <text_off> <text_size> <target> [...]", "lis+addi/ori pairs building any of the given addresses"),
+        ("compile",    "<version> <flags...> -- <src.c> <out.o>", "compile one file with build/compilers/GC/<version>/mwcceppc.exe"),
+        ("fuse",       "<new_name> <dir_prefix> <file1> ... [--dry-run]", "merge address-contiguous src files into one; collapses splits.txt/configure.py"),
+        ("rename",     "<old> <new> [--dry-run]",           "rename an identifier across src/, include/, .c/.h filenames, splits/config/symbols"),
+        ("permcheck",  "[permuter_work_dir]",               "list score-0 permuter results not yet landed in configure.py"),
+    ]
+    print("\nelfutil CLI modes (no args / --help / unknown command all show the full docstring above):\n")
+    for name, usage, desc in modes:
+        print(f"  {name:<13} {usage}")
+        print(f"  {'':<13} {desc}")
+    print("\nAll DOL-scanning modes take text_addr/text_off from `dtk dol info`'s")
+    print("Sections: table. For build/orig_main.dol .text that is 0x800056C0 / 0x26C0.")
+    print("Pass Windows-style paths to python.exe, not git-bash /c/... paths.")
+
+
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help", "help"):
         print(__doc__)
-        sys.exit(1)
+        _print_help()
+        sys.exit(0 if len(sys.argv) >= 2 else 1)
     cmd = sys.argv[1]
     if cmd == "symbols":
         dump_elf_symbols(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
@@ -1739,4 +1771,5 @@ if __name__ == "__main__":
             )
     else:
         print(f"Unknown command: {cmd}")
+        _print_help()
         sys.exit(1)
