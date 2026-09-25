@@ -7,7 +7,7 @@
 
 extern void *g_currentSaveSlot;
 #include "game/LevelTransitionParams.h"
-extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
+#include "game/DolphinRuntimeState.h"
 
 extern f32 lbl_8029C8C8;
 extern f32 lbl_8029C8D8;

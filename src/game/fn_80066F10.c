@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/fn_80066F10.h"
+#include "game/DolphinRuntimeState.h"
 
-extern u8 lbl_80263D90[0x18]; /* real config-state blob - see game/GetConfigStateWord0x4.c/SetConfigStateWord.c */
 
 /**
  * @note Address: 0x80066F10
@@ -13,5 +13,5 @@ extern u8 lbl_80263D90[0x18]; /* real config-state blob - see game/GetConfigStat
  * own `+0x14` field untouched. Real incoming argument is unused.
  */
 void fn_80066F10(void *ctx) {
-    memset(lbl_80263D90, 0, 0x14);
+    memset(&lbl_80263D90, 0, 0x14);
 }

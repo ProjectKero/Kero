@@ -2,8 +2,8 @@
 #include "game/fn_80066EA8.h"
 #include "game/ConfigState.h"
 #include "game/GameState.h"
+#include "game/DolphinRuntimeState.h"
 
-extern ConfigState lbl_80263D90;
 
 /**
  * @note Address: 0x80066EA8

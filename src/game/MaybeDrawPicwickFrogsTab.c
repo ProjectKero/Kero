@@ -21,7 +21,6 @@ extern const f32 kFrogGlowHalfHeight24;  /* 24.0f - per-frog owned-glow quad hal
 
 /* Shared 640-entry render-slot-handle array - see game/LevelStateUpdate.c's
  * own extern comment for the full identity writeup. */
-extern s32 g_renderSlotHandleTable[640];
 
 /* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a given
  * index actually lands on the NEXT slot's own first field - same
@@ -56,6 +55,7 @@ extern TexturedRect lbl_8016AF8C[45];
 #include "game/ForwardSimpleEvent1.h"
 #include "game/fn_800A5F68.h"
 #include "game/ComputeTextLineWidth.h"
+#include "game/DolphinRuntimeState.h"
 
 /* fn_800A5F68 is MaybeForwardSimpleEvent1's own real underlying target,
  * called DIRECTLY at this file's own 2 sites (bypassing the wrapper) with

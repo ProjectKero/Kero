@@ -39,10 +39,10 @@
 #include "game/DriveRumbleMotor.h"
 #include "game/fn_8013F894.h"
 #include "game/TickChannelApproachValues.h"
+#include "game/DolphinRuntimeState.h"
 
 extern PadSlot *g_padStatus;
 extern u8 lbl_8016E77C[0x28]; /* Attract Mode's own 10-entry per-state dispatch table, see typedef comment below */
-extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern s32 lbl_8029C068;
 extern f32 g_colorQuantizeScale255[2];
 

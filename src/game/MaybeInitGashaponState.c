@@ -22,9 +22,9 @@
 #include "game/GashaponStateRodata.h"
 #include "game/Color4f.h"
 #include "game/RenderPipelineState.h"
+#include "game/DolphinRuntimeState.h"
 
 extern void *lbl_8029C0E0; /* real Gashapon-state blob pointer, see game/MaybeExitGashaponState.c's own extern comment */
-extern s32 g_renderSlotHandleTable[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment */
 extern u8 g_stateAssetTable[0xD0]; /* g_stateAssetTable, see game/PicwickState.c's own extern comment */
 extern s32 lbl_8029BC74; /* .sdata, real 4-byte constant, address-taken and handed to fn_800ABFE0 - real meaning unconfirmed */
 

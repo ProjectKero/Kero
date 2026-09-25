@@ -13,6 +13,7 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/TimedEventLog3C.h"
 #include "game/ConfigState.h"
+#include "game/DolphinRuntimeState.h"
 
 /* Real backing storage for a 0x7D20-byte .bss region (0x802624E0-
  * 0x8026A200), previously an unclaimed auto blob despite several of its

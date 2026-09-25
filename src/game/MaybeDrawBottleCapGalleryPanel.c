@@ -10,8 +10,8 @@
 #include "game/ForwardSimpleEvent1.h"
 #include "game/LanguageStringTables.h"
 #include "game/ActorManager.h"
+#include "game/DolphinRuntimeState.h"
 
-extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array */
 extern void *g_currentSaveSlot;
 
 /* The Bottle Cap gallery screen's own private 0x7C0-byte (0x7C-entry)

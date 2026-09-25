@@ -6,8 +6,8 @@
 #include "game/fn_800112CC.h"
 #include "game/PoolNodeList.h"
 #include "game/ActorManager.h"
+#include "game/DolphinRuntimeState.h"
 
-extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern f32 lbl_8016900C[8]; /* per-"unk67 countdown value" volume/pitch-style scale table */
 extern const f32 lbl_8029C8CC;
 extern const f32 lbl_8029C8D0;

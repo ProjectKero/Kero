@@ -16,9 +16,9 @@
 #include "game/fn_80075838.h"
 
 extern s32 g_frameUpdateSuspended;
-extern s32 g_renderSlotHandleTable[640]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern u8 lbl_8016C9B0[0x320]; /* claimed data table, see game/sweep_data/sweep_data_8016A5F8.c - real field layout not recovered, used here purely as a TexturedRect-shaped quad source */
 #include "game/ScreenFadeOverlay.h"
+#include "game/DolphinRuntimeState.h"
 extern void *lbl_8029C0F0;     /* scorecard-screen context blob, see game/ScorecardState.c */
 
 /* game/SetTevPresetA.c, no header export yet */

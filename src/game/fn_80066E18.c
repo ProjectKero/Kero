@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/DolphinRuntimeState.h"
 
-extern u8 lbl_80263D90[0x18]; /* real config-state blob - see game/GetConfigStateWord0x4.c/SetConfigStateWord.c */
 
 /**
  * @note Address: 0x80066E18
@@ -13,7 +13,7 @@ extern u8 lbl_80263D90[0x18]; /* real config-state blob - see game/GetConfigStat
  * setter writes. No confirmed caller found yet.
  */
 void fn_80066E18(void) {
-    if (lbl_80263D90[0] != 0) {
-        *(s32 *) (lbl_80263D90 + 4) = *(s32 *) (lbl_80263D90 + 8);
+    if (lbl_80263D90.active != 0) {
+        lbl_80263D90.threshold = lbl_80263D90.baseline;
     }
 }

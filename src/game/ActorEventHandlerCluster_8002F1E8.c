@@ -11,8 +11,8 @@
 #include "game/MaybeInitActorCollisionShapeAndLevelExitCallback.h"
 #include "game/OpForwardTwoValues29.h"
 #include "game/OpForwardValueToDestField0x10_6.h"
+#include "game/DolphinRuntimeState.h"
 
-extern s32 g_renderSlotHandleTable[];
 
 /**
  * @note Address: 0x8002F1E8

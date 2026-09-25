@@ -16,8 +16,8 @@
 #include "game/fn_80143168.h"
 #include "game/fn_800478EC.h"
 #include "game/RenderPipelineState.h"
+#include "game/DolphinRuntimeState.h"
 
-extern s32 g_renderSlotHandleTable[]; /* see game/MaybeUpdateCourseSelectSelection.c's own extern comment - only element [2] is used here */
 extern u32 lbl_80168500[3]; /* see game/CourseSelectStateUpdate.c's own extern comment - passed here only as a base pointer to fn_80140B1C, byte contents not otherwise used in this file */
 extern void *lbl_8016850C[15]; /* see game/CourseSelectStateUpdate.c's own extern comment (real backing storage/typedef there) - passed here only as a base pointer to fn_80140B1C */
 extern f32 lbl_8029D384; /* the real "orientationBlend reached its target" duration constant - SAME pooled value used as a target/limit in several sibling fields across this cluster */

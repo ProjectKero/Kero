@@ -15,13 +15,13 @@
  * code and game/ShopMenuGrid.c already use"). Each element is itself a
  * pointer to some actor/slot record, cast to s32 like every other user of
  * this array in the project. */
-extern s32 g_renderSlotHandleTable[640];
 
 /* Shared screen-fade overlay/fade-state pair drawn at the tail of many state
  * draw functions (game/ResultsStateUpdate.c/game/ScorecardStateUpdate.c/
  * game/LevelStateUpdate.c all share this exact idiom - see those files'
  * own comments). */
 #include "game/ScreenFadeOverlay.h"
+#include "game/DolphinRuntimeState.h"
 
 
 /* Real ground-truth-disasm-confirmed sibling of this function, living right

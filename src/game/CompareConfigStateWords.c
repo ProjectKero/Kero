@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ConfigState.h"
+#include "game/DolphinRuntimeState.h"
 
-extern ConfigState lbl_80263D90;
 
 /**
  * @note Address: 0x80066E64

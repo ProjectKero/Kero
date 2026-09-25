@@ -42,6 +42,7 @@
 #include "game/OpForwardTwoValues21.h"
 #include "game/OpForwardTwoValues31.h"
 #include "game/OpSetActorExtraDataBitFlag0x1F.h"
+#include "game/DolphinRuntimeState.h"
 
 /* Same real bitfield struct as game/ActorEventHandlerCluster_8002DC24.c's own
  * OpForwardSetExtraDataFlagBits0x1F (a 7-bit `field` followed by a
@@ -53,7 +54,6 @@ typedef struct {
     u8 bit0 : 1;
 } FlagByte;
 
-extern s32 g_renderSlotHandleTable[];
 extern f32 lbl_8029CFE8;
 extern f32 lbl_8029CFEC;
 extern f32 kOneThirtieth;

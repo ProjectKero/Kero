@@ -28,6 +28,7 @@
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/fn_80010F90.h"
 #include "game/RenderPipelineState.h"
+#include "game/DolphinRuntimeState.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -40,7 +41,6 @@ extern const f32 kRsqrtNRCoeffs;
 extern f32 kRoundDataField0x3CZero; /* 0.0f */
 extern u8 lbl_8016E7B0[]; /* real array shape unconfirmed */
 extern u8 g_levelTable[]; /* per-entry 0x2C-byte record table, real shape unconfirmed */
-extern void *g_renderSlotHandleTable;
 extern u8 lbl_8029BD80; /* signed slot index, -1..3 */
 extern u8 lbl_8029C15C[]; /* per-slot index-remap table, real shape unconfirmed */
 extern f32 lbl_8029E9D8;
@@ -54,7 +54,7 @@ extern f32 lbl_8029EA08;
 /**
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
- * @note Match: 72.30% (fuzzy)
+ * @note Match: 71.27% (fuzzy)
  *
  * Level-state per-turn setup helper, sibling of game/SetupLevelStateTurn.c/
  * game/SetupAimTurnState.c (same aim/turn subsystem shape). Differs from

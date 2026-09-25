@@ -9,10 +9,10 @@
 #include "game/FadeState.h"
 #include "game/ActorManager.h"
 #include "game/SetTevPresetA.h"
+#include "game/DolphinRuntimeState.h"
 extern volatile BOOL g_frameUpdateSuspended;
 extern void fn_8009FC0C(void *blob, s32 elapsedFrames); /* still-undecompiled, real 0x3F8-byte "advance ending sub-state" body */
 extern u8 lbl_80172D20[0x338]; /* real per-variant name-banner uvRect/position table (2 variants, real record layout unconfirmed) */
-extern u8 g_renderSlotHandleTable[]; /* shared render-slot record array (see include/game/CourseSelectState.h's own confirmed writeup for a sibling field range) - only its own +0x10/+0x14 fields are read here, real full layout not independently confirmed */
 
 /**
  * @note Address: 0x8009F950

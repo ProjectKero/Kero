@@ -41,6 +41,7 @@
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/FadeColors.h"
 #include "game/Color4f.h"
+#include "game/DolphinRuntimeState.h"
 extern s32 g_textClearColor;
 extern s8 g_frameTimeNeedsReset;
 extern f32 kRoundDataField0x3CZero;
@@ -50,7 +51,6 @@ extern u8 lbl_801677F8[]; /* costume/character record table indexed by lbl_8016E
 extern u8 g_levelTable[40 * 0x2C]; /* the SAME 40-entry course table game/NewGameSetup.c reads (stride 0x2C) */
 extern u8 lbl_8029BD80; /* NewGameSetup.c's own multi-tick counter, -1 = idle */
 extern s16 lbl_8029C15C[6]; /* NewGameSetup.c's own pre-shuffled course-table index buffer */
-extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array */
 extern f32 lbl_8029E9E0;
 extern f32 lbl_8029E9F4; /* 1.0f, matches game/LevelState.c's own lbl_8029C8DC */
 extern f32 lbl_8029E9F8; /* matches game/LevelState.c's own lbl_8029C8C8 */

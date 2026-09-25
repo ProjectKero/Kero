@@ -16,6 +16,7 @@
 #include "game/fn_8005E240.h"
 #include "game/fn_8005EA24.h"
 #include "game/fn_8005EE90.h"
+#include "game/DolphinRuntimeState.h"
 
 
 /* Shared 640-entry render-slot-handle array - see game/LevelStateUpdate.c's
@@ -26,7 +27,6 @@
  * shared helper function was checked for and ruled out, ground-truth
  * disasm shows each of the 4 call sites fully inlined, not a `bl` to a
  * common callee). */
-extern s32 g_renderSlotHandleTable[640];
 
 typedef struct {
     s32 field0;

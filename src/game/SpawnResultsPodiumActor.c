@@ -4,9 +4,9 @@
 #include "game/SetAnimChannelNodeFlag.h"
 #include "game/SnapActorToGroundHeight.h"
 #include "game/PoolNodeList.h"
+#include "game/DolphinRuntimeState.h"
 
 extern void *lbl_8029C0D8; /* results-screen context blob, see game/ResultsState.c's own comment */
-extern s32 g_renderSlotHandleTable[]; /* see game/ActorEventHandlerCluster_800295B8.c's own comment */
 
 extern u8 lbl_8016C48C[0x4C]; /* see game/sweep_data/sweep_data_8016A5F8.c's own comment - only the
                                  * first 0x3C bytes (20 rows of 3 signed part-id bytes, -1/0xFF

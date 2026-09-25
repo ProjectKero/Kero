@@ -11,6 +11,7 @@
 #include "game/OpForwardParams3_3.h"
 #include "game/OpForwardTwoValues14.h"
 #include "game/OpForwardTwoValues33.h"
+#include "game/DolphinRuntimeState.h"
 
 /* MaybeSetActorExtraDataFields0x22And0x60/MaybeSetActorExtraDataByteField0x27
  * used to be declared with narrower s16/s8 2nd params here (matching an
@@ -29,7 +30,6 @@
  * caller. Both ends verified 100%/100% fuzzy-matched with the headers
  * now included directly, no local override needed. */
 
-extern s32 g_renderSlotHandleTable[];
 
 /**
  * @note Address: 0x8002D9D4

@@ -2,8 +2,8 @@
 #include "game/fn_80069974.h"
 
 #include "game/GetActorManagerTextureId.h"
+#include "game/DolphinRuntimeState.h"
 
-extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 
 /**
  * @note Address: 0x800511C8

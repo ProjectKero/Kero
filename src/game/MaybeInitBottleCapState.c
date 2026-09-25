@@ -18,11 +18,11 @@
 #include "game/FadeState.h"
 #include "game/FadeColors.h"
 #include "game/Color4f.h"
+#include "game/DolphinRuntimeState.h"
 
 extern void *g_currentSaveSlot;
 extern void *lbl_8029C138; /* the Bottle Cap gallery state's own private blob pointer, size 0x8 per symbols.txt, see game/ExitBottleCapState.c's own extern comment - this function's only write site */
 extern u8 g_stateAssetTable[0xD0]; /* .data, see game/PicwickState.c's own extern comment */
-extern s32 g_renderSlotHandleTable[]; /* real .bss render-slot-handle array (640 s32 entries), see game/DrawHolePreviewModeSelector.c's own extern comment - this function reads one render-model handle per bottle-cap slot via `*(void**)((u8*)&g_renderSlotHandleTable[i] + 0x31C)` (i.e. index i+199, but retail's own real compiled form keeps a running per-i BASE pointer and folds +0x31C into the load's own displacement, not into the pointer's start value - matters for byte-exact match) */
 
 
 /* Real pooled .sdata2 float constants (each a real named symbol retail

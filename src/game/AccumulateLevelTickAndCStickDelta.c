@@ -2,10 +2,10 @@
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/AccumulateLevelTickAndCStickDelta.h"
+#include "game/DolphinRuntimeState.h"
 
 extern s16 g_gameStateIndex;
 extern void *g_levelData;
-extern u8 lbl_80263D90[0x18]; /* real config-state blob - see game/GetConfigStateWord0x4.c/SetConfigStateWord.c */
 
 /**
  * @note Address: 0x80066D40
@@ -35,7 +35,7 @@ extern u8 lbl_80263D90[0x18]; /* real config-state blob - see game/GetConfigStat
  * next frame's delta, regardless of whether the flag was set.
  */
 void AccumulateLevelTickAndCStickDelta(s32 a, s32 b, void *ctx) {
-    u8 *cfg = lbl_80263D90;
+    ConfigState *cfg = &lbl_80263D90;
     s32 activeSlot;
     PadSlot *pad;
 
@@ -43,14 +43,14 @@ void AccumulateLevelTickAndCStickDelta(s32 a, s32 b, void *ctx) {
         return;
     }
 
-    *(u32 *) (cfg + 0xC) += b;
+    cfg->flags += b;
 
     activeSlot = ((PlayerRecord *) ctx)[((u8 *) ctx)[0xE]].padSlotIndex;
     if (activeSlot < 0) {
         if (g_gameStateIndex != 0x10) {
             return;
         }
-        *(s32 *) (cfg + 4) += 0x49;
+        cfg->threshold += 0x49;
         return;
     }
 
@@ -62,18 +62,18 @@ void AccumulateLevelTickAndCStickDelta(s32 a, s32 b, void *ctx) {
         return;
     }
 
-    if (cfg[0] != 0) {
-        s32 dx = (s8) pad->prevSubstickX - (s8) cfg[2];
-        s32 dy = (s8) pad->prevSubstickY - (s8) cfg[3];
+    if (cfg->active != 0) {
+        s32 dx = (s8) pad->prevSubstickX - (s8) cfg->pad1[1];
+        s32 dy = (s8) pad->prevSubstickY - (s8) cfg->pad1[2];
         if (dx < 0) {
             dx = -dx;
         }
         if (dy < 0) {
             dy = -dy;
         }
-        *(s32 *) (cfg + 4) += dx + dy;
+        cfg->threshold += dx + dy;
     }
 
-    cfg[2] = pad->prevSubstickX;
-    cfg[3] = pad->prevSubstickY;
+    cfg->pad1[1] = pad->prevSubstickX;
+    cfg->pad1[2] = pad->prevSubstickY;
 }

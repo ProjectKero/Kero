@@ -13,9 +13,9 @@
 #include "game/RenderPipelineState.h"
 #include "game/ConfigState.h"
 #include "game/DrawLevelTickQuad.h"
+#include "game/DolphinRuntimeState.h"
 
 extern void *g_levelData;
-extern ConfigState lbl_80263D90;
 extern TexturedRect lbl_8016BBF0[3]; /* see game/sweep_data/sweep_data_8016A5F8.c */
 
 /**

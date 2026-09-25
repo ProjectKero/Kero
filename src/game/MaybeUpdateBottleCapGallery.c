@@ -23,7 +23,6 @@
 #define ASM
 #endif
 
-extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array */
 
 /* The Bottle Cap gallery screen's own private 0x7C0-byte TexturedRect
  * layout table - see game/MaybeDrawBottleCapGalleryPanel.c's own comment (confirmed size,
@@ -39,6 +38,7 @@ extern TexturedRect lbl_8016DA20[0x7C];
 
 M2C_UNK fn_8012D0D8(void *actor); /* still-undecompiled, called once per hovered grid slot right after SetVec3 */
 #include "game/fn_80140174.h"
+#include "game/DolphinRuntimeState.h"
 void ClearStreamBuffer(void *buffer); /* game/ClearStreamBuffer.c */
 void fn_8012DD0C(void *arg0, u32 *arg1); /* game/fn_8012DD0C.c */
 

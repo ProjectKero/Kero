@@ -41,6 +41,7 @@
 #include "game/fn_80098FBC.h"
 #include "game/fn_80099064.h"
 #include "game/FadeColors.h"
+#include "game/DolphinRuntimeState.h"
 
 #include "game/GameHeap.h"
 #include "game/FreeIndexedElementArray.h"
@@ -89,7 +90,6 @@
 
 
 extern PadSlot *g_padStatus;
-extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array */
 extern s32 lbl_8029C068;
 extern u8 lbl_8029C140; /* "use the shared per-actor-event tick instead of TickChampionActorManagerFrame" gate byte, see this function's own comment */
 extern u8 lbl_8029C148; /* a 2nd, unrelated gate byte selecting the lbl_8029C144 ramp direction below */

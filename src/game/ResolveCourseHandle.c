@@ -13,9 +13,9 @@
 #include "game/fn_80134BC4.h"
 #include "game/StopAmbientTrack.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
+#include "game/DolphinRuntimeState.h"
 
 /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
-extern s32 g_renderSlotHandleTable[];
 
 /**
  * @note Address: 0x800A150C

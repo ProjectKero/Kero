@@ -30,7 +30,6 @@
                                          costs a real zero-extend at
                                          this call site (91.9% fuzzy). */
 
-extern s32 g_renderSlotHandleTable[];
 extern const f32 lbl_8029CFE0;
 extern MotionTrailBuffer g_motionTrailBuffer;
 extern f32 kOneThirtieth;
@@ -47,6 +46,7 @@ extern f32 lbl_8029D008;
 #include "game/OpForwardTwoValues4.h"
 #include "game/OpForwardValueToDestField0x10_15.h"
 #include "game/OpForwardValueToDestField0x10_3.h"
+#include "game/DolphinRuntimeState.h"
 /* Unconfirmed scale-factor pair (.sdata2, likely a unit-conversion ratio
  * applied to one of the forwarded motion floats) - not independently
  * identified yet. */

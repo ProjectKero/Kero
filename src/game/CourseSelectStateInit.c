@@ -37,7 +37,6 @@
 extern void *lbl_8029C0A8; /* the real CourseSelectState blob pointer - shared slot with CharacterSelectState's own lbl_8029C0A8 */
 extern u8 g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's own extern comment */
 extern u8 lbl_80167548[0x48]; /* shared per-course-kind descriptor table (0xC-byte stride: +0 kind id, +4 a word forwarded straight to fn_800ABFE0/AllocRenderSlotFromKey as its own 3rd arg, +8 a float used as a per-kind position/scale value) - see game/sweep_data/sweep_data_80167448.c */
-extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 #include "game/ScreenFadeOverlay.h"
 extern s8 g_frameTimeNeedsReset;
 extern f32 lbl_8029D390; /* 0.0 */
@@ -57,6 +56,7 @@ extern f32 lbl_8029D3FC; /* -4.5 */
 /* game/MaybeFlushActorMarkerQueue.c's own/* game/MaybeFlushActorMarkerQueue.c's own/* GetStride0xCArrayElementAddress */
 #include "game/FlushMessageTextureCacheEntry.h"
 #include "game/RenderPipelineState.h"
+#include "game/DolphinRuntimeState.h"
 extern void *lbl_8029BC60; /* this screen's own DVD asset table entry - see this function's own comment about the shared address with CharacterSelectState.c */
 extern s32 lbl_8029C040; /* cleared to 0 right before the LoadDvdAssetEntry call below - real meaning unconfirmed */
 

@@ -29,6 +29,7 @@
 #include "game/OpSetActorFieldsIfType2.h"
 #include "game/OpSwapActorField0x17.h"
 #include "game/AlignedMtx44.h"
+#include "game/DolphinRuntimeState.h"
 
  /* was fn_801403E8, now landed - see game/TransformAndNormalizeVectors.c */
 extern const f32 kPi; /* angle/scale ratio constant, see ForwardLevelDataParams.c */
@@ -37,7 +38,6 @@ extern Vec lbl_80166450[3]; /* identity axis table, see ActorEventHandlerCluster
 extern f32 lbl_8029CFB4;
 extern f32 lbl_8029CFC4;
 extern f32 lbl_8029CFC8;
-extern s32 g_renderSlotHandleTable[];
 typedef struct {
     u16 high10 : 10;
     u16 low6 : 6;

@@ -6,6 +6,7 @@
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/fn_8012CEC0.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
+#include "game/DolphinRuntimeState.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -13,7 +14,6 @@
 #define ASM
 #endif
 
-extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern u8 lbl_80166450[];  /* shared identity-matrix-shaped constant, row[1] (+0xC) - see game/DrawChampionAimRibbon.c's own doc comment */
 
 extern f32 kRoundDataField0x3CZero; /* 0.0f */

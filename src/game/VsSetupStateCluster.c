@@ -10,6 +10,7 @@
 #include <dolphin/mtx.h>
 #include <string.h>
 #include "game/GameState.h"
+#include "game/DolphinRuntimeState.h"
 #include "game/SaveSlotState.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/BuildRotationMatrices.h"
@@ -58,7 +59,6 @@ extern struct {
     u16 x, y;
 } lbl_8016CFEC[0x59];
 
-extern s32 g_renderSlotHandleTable[640]; /* shared render-slot table, see e.g. game/ActorEventHandlerCluster_800295B8.c */
 
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/
  * auto_09_8029C8A0_sdata2.s */

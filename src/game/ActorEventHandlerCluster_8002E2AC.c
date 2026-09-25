@@ -19,8 +19,8 @@
 #include "game/OpForwardTableLookupThreeVectors.h"
 #include "game/OpForwardThreeValuesOneFloat1.h"
 #include "game/OpForwardTwoValues25.h"
+#include "game/DolphinRuntimeState.h"
 
-extern s32 g_renderSlotHandleTable[];
 extern f32 kOneThirtieth;
 
 /**

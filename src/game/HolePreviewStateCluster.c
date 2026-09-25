@@ -58,7 +58,6 @@
 
 
 extern void *lbl_8029C1A0; /* the real per-state blob pointer - see game/HolePreviewState.c's own MaybeExitHolePreviewState and game/OSInternalStateGap1a.c's own placeholder reservation */
-extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 extern TexturedRect lbl_80250E68[18]; /* the real aerial-map UV-atlas this screen draws its "<World> / Hole N" quads from (0x120 bytes / sizeof(TexturedRect) == 18) */
 extern TexturedRect lbl_80250DA8[12]; /* the real "Course Select"/"VS Arena" mode-panel UV atlas this screen draws its scrolling background + 2 selectable panels from - 0xC0 bytes / sizeof(TexturedRect) == 12, see game/sweep_data/sweep_data_8024B138.c's own raw storage definition */
 extern s32 g_frameUpdateSuspended;
@@ -91,6 +90,7 @@ extern void *lbl_80167B98[32];
 extern u8 g_stateAssetTable[0xD0];
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/StereoMonoModeThunk.h"
+#include "game/DolphinRuntimeState.h"
 
 /* permuter-found register-allocator perturbation (see this function's own
  * doc comment) - the bare `(u8 *) g_actorManager + 0x4C` expression forces
