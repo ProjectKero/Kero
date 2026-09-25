@@ -23,6 +23,11 @@
  * cluster sibling given the shared node-release shape and nearby
  * address, but with a reset-to-zero rather than FinishHitReaction's
  * mark-as-2 ending) not confirmed.
+ *
+ * NonMatching, 2/30 insns (raw_bytes_match): same confirmed
+ * `g_actorManager->actorPool`-into-r3-vs-r5 call-argument register
+ * tiebreak as game/FinishHitReaction.c's MaybeFinishHitReaction (see
+ * that file's own doc comment) - not reachable via source reordering.
  */
 typedef struct { u32 a; u32 b; } U32Pair;
 
