@@ -12,6 +12,7 @@
 
 #include <dolphin/types.h>
 #include "game/LanguagePreviewStrings.h"
+#include "game/sweep_data/sweep_data_80143640.h"
 
 extern char lbl_8014953C[];
 extern char lbl_80149558[];
@@ -58,10 +59,6 @@ char *g_languagePreviewStrings[5] = {
  * below where one was found and retyped accordingly. */
 
 
-extern u8 lbl_801495E8[];
-extern u8 lbl_801495F4[];
-extern u8 lbl_80149600[];
-extern u8 lbl_8014960C[];
 extern u8 lbl_8029BCC8[];
 extern u8 lbl_8029BCD0[];
 extern u8 lbl_8029BCD8[];

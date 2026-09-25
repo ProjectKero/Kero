@@ -172,6 +172,7 @@
 #include "game/sweep_data/fn_8009D064.h"
 #include "game/fn_80075838.h"
 #include "game/sweep_80060BAC.h"
+#include "game/sweep_data/sweep_data_80143640.h"
 
 #pragma force_active on
 
@@ -245,9 +246,6 @@ extern char kKingCroakyFrogNameJp[];
 extern char kKingCroakyFrogBioJp[];
 extern char kPigStyFrogNameJp[];
 extern char kPigStyFrogBioJp[];
-extern u8 lbl_8014A8D0[];
-extern u8 lbl_8014A908[];
-extern u8 lbl_8014A944[];
 extern char kScooterBcNameJp[];
 extern char kScooterBcTaglineJp[];
 extern char kScooterBcDescJp[];
