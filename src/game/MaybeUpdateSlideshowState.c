@@ -16,7 +16,7 @@ extern PadSlot *g_padStatus;
 extern volatile BOOL g_frameUpdateSuspended;
 typedef s32 (*SlideshowSubStateFunc)(void *ctx, PadSlot *pad);
 extern SlideshowSubStateFunc lbl_8016D680[6]; /* real sub-state dispatch table, indexed by the state blob's own +0 byte */
-extern void fn_800BEC88(void *ctx); /* still-undecompiled */
+#include "game/fn_800BEC88.h"
 extern void fn_80081D94(void *ctx); /* still-undecompiled */
 extern const f32 lbl_8029E4FC; /* 0.033333335f (1/30) - real named pooled constant every use in this function reads from (confirmed via ground-truth disasm/rawdiff - a bare literal here dedupes into an unlinked anonymous MWCC pool label instead) */
 extern const f32 lbl_8029E500; /* 37.699112f - real named pooled constant for the timer wrap threshold, same fix as lbl_8029E4FC above */

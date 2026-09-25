@@ -8,6 +8,7 @@
 #include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/sweep_800BC148.h"
+#include "game/AllocPadTriggerPopupRecord.h"
 #include "game/fn_800BAF1C.h"
 #include "game/fn_800BAF28.h"
 #include "game/AllocWidgetRecord.h"
@@ -21,13 +22,8 @@
 /* real signature confirmed via game/DrawableQuadSetters.c's own definition */
 /* Real ground-truth disasm at this file's own call site shows NO explicit
  * argument setup at all (r3/r4/r5 all untouched before the `bl`) - a
- * genuine 0-arg call here, distinct from both of this project's existing
- * conflicting extern declarations for the same address
- * (game/ActorEventHandlerCluster_80029A40.c's 1-arg `(void *a)` and
- * game/SetupHubTransitionHintWidget.c's 3-arg `(u32, s32, u32)`) - not
- * reconciled here, out of scope, flagged honestly rather than guessed. */
-extern void *AllocPadTriggerPopupRecord(void);
-
+ * genuine 0-arg call here, confirmed matching AllocPadTriggerPopupRecord's
+ * own canonical header. */
 extern s32 g_gameStateFlags;
 extern s16 g_nextGameStateIndex;
 extern f32 lbl_8014C830[]; /* real shape unconfirmed - address passed directly as MaybeStoreDualSlotValue's own u32 "value" arg (reinterpreted, not dereferenced) */

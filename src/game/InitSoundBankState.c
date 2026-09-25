@@ -28,7 +28,7 @@ extern void sndAuxCallbackChorus(u8 op, void *chunks, SoundResampleEngine *engin
  * sndInit/sndSetAuxProcessingCallbacks's real canonical signatures are
  * musyx/musyx.h's own (not included directly here - it also redeclares
  * sndSetHooks incompatibly with this file's own local extern). */
-extern s32 sndInit(u8 voices, u8 music, u8 sfx, u8 studios, u32 flags, u32 aramSize);
+extern s32 sndInit(u8 voices, u8 music, u8 sfx, u8 studios, u32 flags, u32 aramSize); /* real header (musyx/musyx.h) not #include-able here - redeclares sndSetHooks incompatibly with this file's own local extern, see comment above */
 extern void sndAuxCallbackReverbSTD(void);
 typedef u32 SndSeqIdLocal; /* == musyx/musyx.h's SND_SEQID - not #include-able here, see above */
 typedef void (*SndAuxCallbackLocal)(u8 reason, void *info, void *user); /* == musyx/musyx.h's SND_AUX_CALLBACK */

@@ -10,7 +10,7 @@
  * extra, genuinely-dead trailing float args via their own K&R-style local
  * externs instead (see game/FindNearestNodeAndStoreResult.c's own extern
  * comment), so that shared header isn't safe to include here either. */
-extern s32 FindNearestNodeAndStoreResult(void *tree, void *pos, f32 *out);
+#include "game/FindNearestNodeAndStoreResult.h"
 
 extern f32 lbl_8029ED50; /* real meaning/value unconfirmed - see game/fn_800B2058.c's own extern */
 

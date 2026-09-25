@@ -5,6 +5,7 @@
 #include <dolphin/gx.h>
 #include "__os.h"
 #include "__vi.h"
+#include <dolphin/si.h>
 
 u32 getCurrentFieldEvenOdd(void);
 
@@ -369,7 +370,7 @@ static inline int VISetRegs(void)
 }
 
 /* real SDK name, verbatim (tww/ac-decomp vi.c) */
-extern void SIRefreshSamplingRate(void); /* real SDK name, verbatim (tww/ac-decomp vi.c) */
+/* real SDK name, verbatim (tww/ac-decomp vi.c) */
 
 static void __VIRetraceHandler(__OSInterrupt unused, OSContext* context);
 

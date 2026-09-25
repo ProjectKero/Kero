@@ -8,14 +8,13 @@
 #include "game/ConfigurePadRepeatState.h"
 #include "game/sweep_800BC148.h"
 #include "game/fn_80008E08.h"
+#include "game/AllocPadTriggerPopupRecord.h"
 
-extern void ClearPadSlotFlags(u32 mask);
 /* GetLanguage's real signature (s32 unused) - game/GetLanguage.h -
  * takes one parameter it's confirmed (True 100%) to ignore entirely,
  * always returning g_gameSettings.language. This call site's own
  * compiled bytes call it with zero C-visible arguments; kept local. */
 #include "game/GetLanguage.h"
-extern void *AllocPadTriggerPopupRecord(void);
 
 extern s32 g_gameStateFlags;
 extern s16 g_nextGameStateIndex;

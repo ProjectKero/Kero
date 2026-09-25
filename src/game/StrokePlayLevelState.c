@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
 #include "game/DvdReadMode.h"
+#include "game/ForwardVoidCallToGetDebugStateFlagByte.h"
 #include <dolphin/pad.h>
 #include "game/GameState.h"
 #include "game/GameSystem.h"
@@ -159,7 +160,6 @@ s32 fn_800062DC(void *ctx_, PadSlot *pad, f32 dt) {
  * out of its auto_ blob, so it has no match score.
  */
 void MaybeDismissLevelMessageOnStart(void *ctx_, PadSlot *activePad) {
-    extern void Nop_800CD024(s32 a);
     extern f32 lbl_8029C8C0;
     extern f32 lbl_8029C8C4;
 

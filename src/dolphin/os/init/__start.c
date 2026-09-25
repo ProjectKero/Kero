@@ -21,12 +21,11 @@ SECTION_INIT extern char _SDA2_BASE_[];
 extern u16 Pad3Button AT_ADDRESS(0x800030E4);
 static u8 Debug_BBA = 0;
 
-extern void InitMetroTRK(void);
-extern void InitMetroTRK_BBA(void);
+#include "PowerPC_EABI_Support/MetroTRK/trk.h"
 extern int main(int argc, char* argv[]);
 extern void exit(int code);
 extern void __init_user(void);
-extern void OSInit(void);
+#include <dolphin/os.h>
 SECTION_INIT ASM void __init_registers(void);
 SECTION_INIT void __init_data(void);
 SECTION_INIT ASM void __init_hardware(void);

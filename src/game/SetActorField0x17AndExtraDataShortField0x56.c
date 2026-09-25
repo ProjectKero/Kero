@@ -2,7 +2,7 @@
 #include "game/SetActorField0x17AndExtraDataShortField0x56.h"
 #include "game/Actor.h"
 
-extern void MaybeInitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c);
+#include "game/MaybeInitActorCollisionShapeAndLevelExitCallback.h"
 
 /**
  * @note Address: 0x80053624

@@ -3,8 +3,9 @@
 #include "game/ResetLevelExitGlobalsGroupA.h"
 #include "game/ResetLevelExitGlobalsGroupB.h"
 #include "game/fn_80042794.h"
+#include "game/Vec3NormalizeH.h"
 
-extern f32 fn_80140E6C(void *dir); /* real signature confirmed in
+/* fn_80140E6C's real signature confirmed in
                                      * game/Vec3MathUtils.c's own
                                      * definition. */
 

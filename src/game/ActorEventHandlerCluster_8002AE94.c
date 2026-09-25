@@ -303,15 +303,6 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA1(ActorEventRecord *reco
     PlaySfxAtPositionA(argStack[-7], vec, argStack[-1], *(f32 *) &argStack[-2]);
 }
 
-/* PlaySfxAtPositionB's real signature is (s32 flags16, void *pos,
- * f32 extraFloat) - see game/InvokeMarkerCallbackA.c. This exact 3-param
- * shape already matches the real shared header
- * (include/game/InvokeMarkerCallbackA.h); declared locally here rather
- * than included, matching this file's own established local-extern
- * style for PlaySfxAtPositionA (which genuinely needs a wider,
- * non-header-matching local shape - see that extern's own comment). */
-extern void PlaySfxAtPositionB(s32 a, void *pos, f32 c);
-
 /**
  * @note Address: 0x8002B280
  * @note Size: 0x7C
@@ -402,10 +393,6 @@ void OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA2(ActorEventRecord *reco
 
     PlaySfxAtPositionA(argStack[-4], &vec, argStack[-1], *(f32 *) &argStack[-2]);
 }
-
-/* See this file's earlier PlaySfxAtPositionB extern comment
- * (game/OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1, above). */
-extern void PlaySfxAtPositionB(s32 a, void *pos, f32 c);
 
 /**
  * @note Address: 0x8002B384

@@ -27,7 +27,7 @@ typedef struct BI2Debug {
 #define NOP 0x60000000
 
 // external functions
-extern void EnableMetroTRKInterrupts(void);
+extern void EnableMetroTRKInterrupts(void); /* real header (PowerPC_EABI_Support/MetroTRK/trk.h) not #include-able here - trktypes.h conflicts with this file's own compile environment */
 extern void __OSInitMemoryProtection(void);
 
 #define DB_EXCEPTIONRET_OFFSET 0xC

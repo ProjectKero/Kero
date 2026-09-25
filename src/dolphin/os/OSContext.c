@@ -2,11 +2,11 @@
 #include <dolphin/os.h>
 
 #include "__os.h"
+#include <dolphin/db.h>
 
 // external functions
 extern void __RAS_OSDisableInterrupts_begin(void);
 extern void __RAS_OSDisableInterrupts_end(void);
-extern void DBPrintf(char*, ...);
 
 #define HID2 920
 

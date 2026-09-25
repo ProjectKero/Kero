@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
 #include "game/ActorManager.h"
+#include "game/ForwardVoidCallToGetDebugStateFlagByte.h"
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
 #include "game/CalcProjectileRange.h"
@@ -988,10 +989,6 @@ void UpdateLevelState(s32 elapsedFrames) {
             GetLanguage((s32) activeSlot * 4);
 
             if (ctx[0x8619] == 0 && (*(s32 *) ((u8 *) activeRecord + 8) & 0x1000)) {
-                extern void Nop_800CD024(s32 a);  /* real body (game/ForwardVoidCallToGetSoundModeByte.c)
-                           takes no args - this generic wrapper still forwards a value
-                           the same way as its unnamed-target siblings */
-
                 ctx[0x8618] = 0;
                 Nop_800CD024(0);
                 SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &lbl_80164850, &lbl_80164860,
