@@ -99,3 +99,32 @@ void fn_80074188(s32 a, Vec *b, f32 c) {
 
     sub[0x39] = sub[0x39] + 1;
 }
+
+#include "game/fn_800741E8.h"
+
+/**
+ * @note Address: 0x800741E8
+ * @note Size: 0x60
+ * @note Match: 79.17% (fuzzy)
+ *
+ * NonMatching: same file-wide register-tiebreak class as this file's
+ * other functions - accepted as an honest residual.
+ *
+ * First-time decompile of a previously fully-unclaimed gap, address-
+ * contiguous right after fn_80074188. Same shape as fn_80074188 but on
+ * a separate parallel pair of rings: appends `b` (a Vec3) into a's own
+ * `+0x74` substruct's `+0x48` (0xC-byte stride), stores `c` into a
+ * parallel 4-byte-stride ring at that substruct's own `+0x1B0`, both
+ * indexed by their own running byte counter at `+0x38` (distinct from
+ * fn_80074188's `+0x39` counter). Real struct/field names unconfirmed.
+ */
+void fn_800741E8(s32 a, Vec *b, f32 c) {
+    u8 *sub = *(u8 **) ((u8 *) a + 0x74);
+
+    *(f32 *) (sub + sub[0x38] * 0xC + 0x48) = b->x;
+    *(f32 *) (sub + sub[0x38] * 0xC + 0x4c) = b->y;
+    *(f32 *) (sub + sub[0x38] * 0xC + 0x50) = b->z;
+    *(f32 *) (sub + sub[0x38] * 4 + 0x1B0) = c;
+
+    sub[0x38] = sub[0x38] + 1;
+}
