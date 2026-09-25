@@ -43,7 +43,7 @@ extern f32 lbl_8029CB3C;
  * inferred strictly from THIS function's own real disasm at each call
  * site (registers actually populated immediately before each `bl`), not
  * independently confirmed against their own bodies. */
-extern f32 fn_800B7C14(void *actor, f32 *out, f32 dist);
+#include "game/sweep_800B7C14.h"
 /* Real definition (game/AccumulateSweepAgainstFaceRecordList.c) declares
  * its 3rd/4th params as generic void* - this file's own narrower f32*
  * pair here is the semantically correct match, not a disagreement:
@@ -282,7 +282,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
                  * `bl` since nothing else touches a float register in
                  * between, not a genuine 5th parameter. Verified via
                  * rawdiff after removing the phantom arg: no regression. */
-                fn_800B7C14(arg0, dvec, lbl_8029CAE4);
+                fn_800B7C14((f32 *) arg0, dvec, lbl_8029CAE4);
 
                 face = QueryCollisionTreeRange(*(void **) (pool + 8), dvec, rangeOut, 0);
 

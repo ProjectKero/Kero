@@ -4,6 +4,7 @@
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/sweep_800B7C14.h"
 
 /* INVESTIGATED, not graduated (2026-09 sweep-depth pass): a genuine
  * "min/max box corner from center+asymmetric-radii+uniform-margin"
