@@ -2505,6 +2505,9 @@ game/fn_800CD54C.c:
 game/sweep/sweep_800CD5B4.c:
 	.text       start:0x800CD5B4 end:0x800CD5D4
 
+game/fn_800CD5D4.c:
+	.text       start:0x800CD5D4 end:0x800CD600
+
 game/AcquireSoundChannel.c:
 	.text       start:0x800CD71C end:0x800CD860
 
