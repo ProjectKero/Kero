@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
 #include "game/AppendS32RingBufferEntry.h"
 #include "game/StoreIndexedRingEntryAndField.h"
 
@@ -65,4 +66,36 @@ void StoreIndexedRingEntryAndField(s32 a, s32 b, f32 c, s32 d) {
 
     lbl_80263DB8[b] = c;
     *(u8 *) (slot + 0x248) = value;
+}
+
+#include "game/fn_80074188.h"
+
+/**
+ * @note Address: 0x80074188
+ * @note Size: 0x60
+ * @note Match: 79.17% (fuzzy)
+ *
+ * NonMatching: same register-tiebreak class as this file's other 2
+ * functions (materialize entry pointer + immediate `stfs` vs a single
+ * indexed `stfsx`, at every one of the 4 field stores) - accepted as
+ * an honest residual.
+ *
+ * First-time decompile of a previously fully-unclaimed gap, address-
+ * contiguous right after this file's other 2 functions. Appends `b`
+ * (a Vec3) into a real ring buffer at `a`'s own `+0x74` substruct's
+ * `+0xC0` (indexed by a free-running byte counter at that substruct's
+ * own `+0x39`, 0xC-byte stride), stores `c` into a parallel 4-byte-
+ * stride ring at the same substruct's own `+0x1D4`, then advances the
+ * shared counter. Real struct/field names unconfirmed - kept as raw
+ * offsets. Real caller(s) not independently confirmed.
+ */
+void fn_80074188(s32 a, Vec *b, f32 c) {
+    u8 *sub = *(u8 **) ((u8 *) a + 0x74);
+
+    *(f32 *) (sub + sub[0x39] * 0xC + 0xC0) = b->x;
+    *(f32 *) (sub + sub[0x39] * 0xC + 0xC4) = b->y;
+    *(f32 *) (sub + sub[0x39] * 0xC + 0xC8) = b->z;
+    *(f32 *) (sub + sub[0x39] * 4 + 0x1D4) = c;
+
+    sub[0x39] = sub[0x39] + 1;
 }
