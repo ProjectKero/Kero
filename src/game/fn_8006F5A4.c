@@ -1,5 +1,43 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/fn_8006F550.h"
+#include "game/WidgetRecord.h"
+
+extern void *lbl_8029C0D8; /* results-screen context blob, see game/
+                             * FreeRecordHeapBuffers.c's own extern comment -
+                             * this function reads the WidgetRecord* stored
+                             * at its own +0xc field. */
+
+/* Still fully unclaimed - real signature inferred from this file's own
+ * call site (2 args, 2nd forwarded unchanged from this function's own
+ * 3rd param). */
+extern void fn_800BA818(WidgetRecord *record, s32 c);
+
+/**
+ * @note Address: 0x8006F550
+ * @note Size: 0x54
+ * @note Match: 86.43% (fuzzy)
+ *
+ * If the WidgetRecord* stored at lbl_8029C0D8+0xc exists, stores `a`
+ * at its own +0x12 byte, `b` at its own +0x13 byte, clears bit 0x200
+ * of its own +0x20 flags word (a newly-confirmed bit beyond this
+ * struct's own already-documented 0x20/0x1000/0x2000/0x3000/0x4000
+ * set), then calls fn_800BA818(record, c). Was previously unclaimed,
+ * address-contiguous right before this file's own fn_8006F5A4;
+ * confirmed 1 real caller (game/ActorEventHandlerCluster_80026A30.c's
+ * OpForwardActorInitValueWithResolvedOffset). Real field/parameter
+ * purposes unconfirmed beyond the struct offsets.
+ */
+void fn_8006F550(s32 a, s32 b, s32 c) {
+    WidgetRecord *record = *(WidgetRecord **) ((u8 *) lbl_8029C0D8 + 0xc);
+
+    if (record != NULL) {
+        *((u8 *) record + 0x12) = (u8) a;
+        *((u8 *) record + 0x13) = (u8) b;
+        record->flags &= ~0x200;
+        fn_800BA818(record, c);
+    }
+}
 
 /**
  * @note Address: 0x8006F5A4

@@ -1429,7 +1429,7 @@ config.libs = [
             Object(Matching, "game/fn_8006E37C.c"),
             Object(Matching, "game/fn_8006E3AC.c"),
             Object(Matching, "game/StoreFontAtlasFieldGlobal.c"),
-            Object(NonMatching, "game/fn_8006F5A4.c"),  # fn_8006F5A4: 2 real bugs fixed (sda21-vs-far addressing + pointer-arithmetic scaling, see file's own comment), 1 accepted residual - retail's arg1==3 dispatch keeps 2 extra branch instructions for its empty arg1>3/arg1<3 arms that MWCC's dead-code elimination won't reproduce from equivalent empty C. No caller found yet.
+            Object(NonMatching, "game/fn_8006F5A4.c"),  # Also lands fn_8006F550 (0x8006F550, size 0x54, address-contiguous right before) - previously unclaimed: conditionally sets 2 bytes and clears a flag bit on a WidgetRecord* found via lbl_8029C0D8+0xc, then calls the still-unclaimed fn_800BA818. fn_8006F5A4 itself: 2 real bugs fixed (sda21-vs-far addressing + pointer-arithmetic scaling, see file's own comment), 1 accepted residual - retail's arg1==3 dispatch keeps 2 extra branch instructions for its empty arg1>3/arg1<3 arms that MWCC's dead-code elimination won't reproduce from equivalent empty C. No caller found yet.
             Object(Matching, "game/fn_8006F650.c"),
             Object(Matching, "game/fn_8006F690.c", extra_cflags=["-use_lmw_stmw on"]),
             Object(Matching, "game/ForwardActorResultFromGameStateResults.c"),

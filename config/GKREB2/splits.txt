@@ -1149,7 +1149,7 @@ game/StoreFontAtlasFieldGlobal.c:
 	.text       start:0x8006E8FC end:0x8006E930
 
 game/fn_8006F5A4.c:
-	.text       start:0x8006F5A4 end:0x8006F650
+	.text       start:0x8006F550 end:0x8006F650
 
 game/fn_8006F650.c:
 	.text       start:0x8006F650 end:0x8006F690
