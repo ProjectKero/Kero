@@ -149,3 +149,51 @@ s32 fn_8004F950(void *unused, void *a, f32 t) {
 
     return 1;
 }
+
+#include "game/fn_8004F99C.h"
+
+/**
+ * @note Address: 0x8004F99C
+ * @note Size: 0x6C
+ * @note Match: 86.85% (fuzzy)
+ *
+ * NonMatching: same MWCC independent-scalar-load scheduling tiebreak
+ * (a->0x44 vs the pooled threshold constant) documented in game/
+ * fn_8004FE78.c, plus a minor register/load-grouping tie in the +0xA0
+ * copy - 9/28-instruction residual, accepted as an honest tiebreak.
+ *
+ * If `a`'s own +0x44 float field is > `lbl_8029D858` (same sub-object
+ * family/constant as game/fn_8004FE78.c's own function), subtracts
+ * `b`; if the result is then <= that constant, sets bit 0x4 of `a`'s
+ * own +0x18 flags word. If `a`'s own +0xA0 pointer is non-NULL, copies
+ * its own +0x38/+0x3C/+0x40 words into `a`'s own +0x88/+0x8C/+0x90
+ * (raw word copies). Always negates `a`'s own +0x78 float. Always
+ * returns 1. Was previously unclaimed, address-contiguous right after
+ * this file's own fn_8004F950; no real caller found via static
+ * analysis.
+ */
+s32 fn_8004F99C(void *a, f32 b) {
+    u8 *aB = (u8 *) a;
+    f32 current = *(f32 *) (aB + 0x44);
+    f32 threshold = lbl_8029D858;
+    u8 *other;
+
+    if (current > threshold) {
+        *(f32 *) (aB + 0x44) -= b;
+
+        if (*(f32 *) (aB + 0x44) <= threshold) {
+            *(u16 *) (aB + 0x18) |= 4;
+        }
+    }
+
+    other = *(void **) (aB + 0xa0);
+    if (other != NULL) {
+        *(s32 *) (aB + 0x88) = *(s32 *) (other + 0x38);
+        *(s32 *) (aB + 0x8c) = *(s32 *) (other + 0x3c);
+        *(s32 *) (aB + 0x90) = *(s32 *) (other + 0x40);
+    }
+
+    *(f32 *) (aB + 0x78) = -*(f32 *) (aB + 0x78);
+
+    return 1;
+}
