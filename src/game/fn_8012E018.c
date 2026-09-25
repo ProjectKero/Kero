@@ -81,3 +81,42 @@ void fn_8012E018(s32 arr, void *b, void *c, s32 d, f32 e) {
         *(void **) a = entry;
     }
 }
+
+#include "game/fn_8012E088.h"
+
+/**
+ * @note Address: 0x8012E088
+ * @note Size: 0x70
+ * @note Match: 84.11% (fuzzy)
+ *
+ * Same record-append shape as this file's own fn_8012DFA8/fn_8012E018,
+ * but the record's own +0x14 field is hardcoded to 0 instead of a 4th
+ * real argument (only 3 real args: `e`/`b`/`c`). Was previously
+ * unclaimed, address-contiguous right after this file's own
+ * fn_8012E018; no real caller found via static analysis. Real struct/
+ * field names unconfirmed - kept as raw offsets.
+ *
+ * NonMatching: same if/else branch-sense/register-allocation tiebreak
+ * as this file's other 2 functions (identical 11/30-instruction
+ * residual and percentage) - accepted as an honest tiebreak.
+ */
+void fn_8012E088(s32 arr, f32 e, void *b, void *c) {
+    u8 *a = (u8 *) arr;
+    s32 count = *(s32 *) (a + 4);
+    u8 *entry = a + 8 + count * 0x18;
+
+    *(s32 *) (a + 4) = count + 1;
+
+    *(f32 *) (entry + 8) = e;
+    *(void **) (entry + 0xc) = b;
+    *(void **) (entry + 0x10) = c;
+    *(s32 *) (entry + 0x14) = 0;
+    *(s32 *) (entry + 4) = 0;
+    *(s32 *) (entry + 0) = 0;
+
+    if (*(void **) a != NULL) {
+        fn_8012E0F8(*(void **) a, entry);
+    } else {
+        *(void **) a = entry;
+    }
+}
