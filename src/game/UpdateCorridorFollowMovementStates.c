@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/fn_800AFFB4.h"
+#include "game/fn_80012E04.h"
 #include "game/ActorManager.h"
 #include "game/AdvanceAnimTimerAndEvaluate.h"
 #include "game/fn_800224DC.h"
@@ -544,16 +545,10 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
  * meaning, same class of gap as game/Vec3NormalizeH.c's own asm blocks.
  */
 void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0) {
-    /* FLAGGED, NOT RESOLVED: fn_80012E04's real confirmed header
-     * (game/fn_80012E04.h) is a 4-arg (actor, obj, pos, weight) signature,
-     * but this call site below genuinely passes 6 arguments - the header's
-     * own doc comment explicitly names this exact declaration as one of "2
-     * stale sibling-file externs... never actually disasm-verified against
-     * this function's real prologue", out of that pass's own scope. Not
-     * resolved here either - kept function-local (rather than file-scope,
-     * where it would silently read as an accepted alternate signature)
-     * pending a real ground-truth disasm pass at this specific call site. */
-    extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight, f32 posZ, f32 posX);
+    /* fn_80012E04's real confirmed canonical signature (game/fn_80012E04.h)
+     * is 4-arg - this call site's own posZ/posX extras were a stale,
+     * never-disasm-verified over-guess (this project's established
+     * m2c live-register over-guessing bug class), dropped here. */
     u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
 
@@ -777,7 +772,7 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
                 psq_st f2, 0x8(pPos), 1, 0
             }
         }
-        fn_80012E04(arg0, arg1, self + 0x38, *(f32 *) (obj + 0x9c), *(f32 *) (self + 0x40), *(f32 *) (self + 0x38));
+        fn_80012E04(arg0, arg1, (f32 *) (self + 0x38), *(f32 *) (obj + 0x9c));
     }
 
     /* Shared by both branches above (retail falls straight through from

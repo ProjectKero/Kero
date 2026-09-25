@@ -53,7 +53,7 @@ extern f32 lbl_8029CB3C;
  * MaybeAccumulateRecordOutput (raw asm byte offsets, works identically
  * either way). Kept the narrower, more accurate local type. */
 extern s32 AccumulateSweepAgainstFaceRecordList(void *node, void *actor, f32 *pos, f32 *hitPosOut, f32 threshold);
-extern s32 fn_80012E04(void *actor, void *obj, f32 *pos, f32 y, f32 dt, f32 posY, f32 normalY, f32 normalD);
+#include "game/fn_80012E04.h"
 extern void fn_801420F8(Mtx44 mtx, f32 angle, f32 pivot);
 
 /**
@@ -320,7 +320,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
                 duration = -(*(f32 *) (hit + 0xC) + (*(f32 *) (hit + 0) * posAccum[0]) +
                              (*(f32 *) (hit + 8) * posAccum[2])) / *(f32 *) (hit + 4);
 
-                if (fn_80012E04(arg0, arg1, posAccum, posAccum[0], *(f32 *) (obj + 0x9c), posAccum[0], *(f32 *) (hit + 0), *(f32 *) (hit + 0xC)) == 0x10) {
+                if (fn_80012E04(arg0, arg1, posAccum, *(f32 *) (obj + 0x9c)) == 0x10) {
                     *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_actorManager->field0x1C + 0x370);
                 } else {
                     *(u16 *) (obj + 0x114) = 0;

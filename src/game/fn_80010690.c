@@ -2,13 +2,13 @@
 #include "game/SwitchAnimChannel.h"
 #include "game/MaybeSetTargetIdAndFlag.h"
 
-extern void fn_80012E04(void *a, void *b, void *c, f32 d); /* still undecompiled */
+#include "game/fn_80012E04.h"
 #include "game/AdvanceAnimTimerAndEvaluate.h"
 
 /**
  * @note Address: 0x80010690
  * @note Size: 0x54
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * `b`'s +0x7A byte is a state selector. The case-1 path calls
  * AdvanceAnimTimerAndEvaluate's own real 2-arg canonical signature
@@ -28,7 +28,7 @@ void fn_80010690(void *a, void *b, f32 delta) {
     switch (*(u8 *) (b1 + 0x7A)) {
     case 0:
         *(u32 *) (b1 + 0xB8) = 0;
-        fn_80012E04(a1, b1, a1 + 0x38, *(f32 *) (b1 + 0x9C));
+        fn_80012E04(a1, b1, (f32 *) (a1 + 0x38), *(f32 *) (b1 + 0x9C));
         break;
     case 1:
         AdvanceAnimTimerAndEvaluate(a1, delta);
@@ -39,7 +39,7 @@ void fn_80010690(void *a, void *b, f32 delta) {
 /**
  * @note Address: 0x800106E4
  * @note Size: 0x38
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  */
 void MaybeSetTargetIdAndFlag(void *ctx, s8 id) {
     void *sub = *(void **) ((u8 *) ctx + 0x74);

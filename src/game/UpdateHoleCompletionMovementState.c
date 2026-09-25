@@ -120,7 +120,7 @@ extern f32 lbl_8029CB74;
 /* Still-undecompiled callees OUTSIDE this pass's own scope - signatures
  * inferred strictly from THIS function's own real disasm at each call
  * site, not independently confirmed against their own bodies. */
-extern s32 fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
+#include "game/fn_80012E04.h"
 #include "game/fn_8004F678.h"
 /* SetVec3.h/SetupVec3AddPairedSingle.h - real headers, used directly (was flagged
  * by a scattered-extern scan: local externs here disagreed with both on

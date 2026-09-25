@@ -236,7 +236,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
     case 0:
     case 4:
         AdvanceAnimTimerAndEvaluate(arg0, farg0);
-        fn_80012E04(arg0, arg1, self + 0x38, *(f32 *) (obj + 0x9c));
+        fn_80012E04(arg0, arg1, (f32 *) (self + 0x38), *(f32 *) (obj + 0x9c));
         if (*(u32 *) ((u8 *) g_levelData + 4) & 0x400) {
             *(u32 *) ((u8 *) g_levelData + 4) &= ~0x400;
         }
@@ -385,7 +385,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
 
     case 1:
         *(u16 *) (obj + 0x7e) = 0;
-        fn_80012E04(arg0, arg1, self + 0x38, *(f32 *) (obj + 0x9c));
+        fn_80012E04(arg0, arg1, (f32 *) (self + 0x38), *(f32 *) (obj + 0x9c));
         break;
 
     case 2:
