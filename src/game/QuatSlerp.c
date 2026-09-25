@@ -9,26 +9,13 @@ extern f32 lbl_8029C898; /* .sbss float, always runtime-zero (never written anyw
 extern f32 lbl_802A0098; /* .sdata2 float constant, real value 0.001 (confirmed via direct
                            * DOL read) - slerp epsilon: below this, sin(angle) would be too
                            * close to a divide-by-zero, so the lerp fallback is used instead. */
-extern const f32 kHalfPi; /* .sdata float constant, real value PI/2 - same shared constant
-                           * game/GetReflectionAngle.c's own GetReflectionAngle uses. */
-
-#include "game/ArcSinPoly.h"
-/* ArcSinPoly (see game/GetReflectionAngle.c, whose own GetReflectionAngle is
- * `kHalfPi - ArcSinPoly()`) is a standalone arcsin-poly approximation -
- * confirmed via its own real disasm (build/GKREB2/asm/auto_01_801405CC_text.s):
- * `fmr f9, f1` captures a real float argument at entry, clamps near +-1 to
- * +-kHalfPi (+-PI/2), otherwise evaluates a minimax polynomial in that
- * argument. This file calls it with an explicit `dot` argument, matching
- * ArcSinPoly's own real full signature (game/ArcSinPoly.h) directly -
- * `kHalfPi - ArcSinPoly(dot)` is exactly GetReflectionAngle()'s own real
- * formula (PI/2 - arcsin(x) = arccos(x)); GetReflectionAngle itself is the one
- * real exception that forwards f1 implicitly instead (see its own doc
- * comment for why). */
+#include "game/GetReflectionAngle.h"
+extern const f32 kFloatOne;
 
 /**
  * @note Address: 0x80142A94
  * @note Size: 0x178
- * @note Match: 88.4% (fuzzy)
+ * @note Match: 89.41% (fuzzy)
  *
  * Spherical linear interpolation (SLERP) between two quaternions `fromQuat`
  * and `toQuat` (real 4-component `{x,y,z,w}` layout confirmed both from this
@@ -68,7 +55,7 @@ f32 *QuatSlerp(f32 *outQuat, f32 *fromQuat, f32 *toQuat, f32 ratio) {
     f32 dot = fromQuat[0] * toQuat[0] + fromQuat[1] * toQuat[1] +
         fromQuat[2] * toQuat[2] + fromQuat[3] * toQuat[3];
     s32 negate = 0;
-    f32 coeffFrom = 1.0f - ratio;
+    f32 coeffFrom = kFloatOne - ratio;
     f32 coeffTo = ratio;
     s32 i;
 
@@ -77,9 +64,9 @@ f32 *QuatSlerp(f32 *outQuat, f32 *fromQuat, f32 *toQuat, f32 ratio) {
         negate = 1;
     }
 
-    if (1.0f - dot > lbl_802A0098) {
-        f32 angle = kHalfPi - ArcSinPoly(dot);
-        f32 invSinAngle = 1.0f / fn_80140A30(angle, 0.0f);
+    if (kFloatOne - dot > lbl_802A0098) {
+        f32 angle = GetReflectionAngle(dot);
+        f32 invSinAngle = kFloatOne / fn_80140A30(angle, 0.0f);
 
         coeffFrom = fn_80140A30(angle * coeffFrom, 0.0f) * invSinAngle;
         coeffTo = fn_80140A30(angle * ratio, 0.0f) * invSinAngle;
