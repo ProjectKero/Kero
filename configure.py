@@ -918,6 +918,7 @@ config.libs = [
             Object(NonMatching, "game/AppendTimedEventCluster_80060DE8.c"),  # fn_80060DE8/E20/E58/E90 (0x80060DE8-0x80060EC8): first-time decompile of a previously fully-unclaimed gap. 4-slot "append value, running sum" timed-event log in lbl_80263C74, genuine branch duplication (shared macro, not a shared function). NonMatching: pure register-allocation tie (base-vs-entry register choice) - see file's own top comment.
             Object(Matching, "game/fn_80060EC8.c"),
             Object(Matching, "game/fn_80060EFC.c"),
+            Object(Matching, "game/fn_80062300.c"),  # fn_80062300 (0x80062300, size 0x50): calls SetChannelMtx(6, lbl_80263D50), marks bit 0 of the shared render-state global's own unk6EB pending-copy bitmask, calls SetTexCoordGenValue(0, 0x1e), always returns 1. Was previously unclaimed - TRUE 0 diff confirmed, no real caller found via static analysis. NOT contiguous with game/fn_80062460.c - the still-unclaimed fn_80062350 (size 0x110) occupies the gap.
             Object(Matching, "game/fn_80062460.c"),
             Object(Matching, "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c"),
             Object(Matching, "game/SetActorExtraDataByteField0x25.c"),
