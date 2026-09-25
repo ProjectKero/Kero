@@ -16,6 +16,78 @@ extern const f32 kNormalizeEpsilon; /* 1.0e-7f, a near-zero magnitude floor */
 extern const f32 kFloatOne;         /* 1.0f, the fdivs numerator */
 
 /**
+ * @note Address: 0x80140DE4
+ * @note Size: 0x88
+ * @note Match: 91.47% (fuzzy)
+ *
+ * Sibling of this file's own fn_80140E6C: computes the length of `in`
+ * (a Vec3) via the same paired-single Newton-Raphson rsqrt refinement,
+ * but writes the NORMALIZED result into a separate `dest` pointer
+ * (rather than normalizing `in` in place) if the length is at least a
+ * fixed threshold (raw bit pattern 0x3089705F, a compile-time
+ * constant distinct from kNormalizeEpsilon, compared via a plain
+ * integer `cmpw`/`blt` on the length's own float bits - valid since
+ * a real vector length is never negative). Always returns the length
+ * as f32 (even when below the threshold, dest is left untouched).
+ * Hand-transcribed directly from disasm (real Gekko paired-single SIMD),
+ * same asm-block idiom as fn_80140E6C below.
+ *
+ * NonMatching: register-allocation tiebreak on the paired-single
+ * intermediate registers (couldn't force MWCC's own allocator to pick
+ * retail's exact mapping after several declaration-order attempts) -
+ * 21/34-instruction residual, accepted as honest.
+ */
+f32 fn_80140DE4(register void *dest, register f32 *vec3) {
+    register f32 ps_0, ps_1, ps_2, ps_3, ps_4;
+    register const f32 *pNRCoef = &kRsqrtNRCoeffs;
+    register f32 *pThresh1 = &lbl_8029C898;
+
+#ifdef __MWERKS__ // clang-format off
+    ASM {
+        psq_l     ps_0, 0(pNRCoef), 0, 0
+        psq_l     ps_3, 0(vec3), 0, 0
+        psq_l     ps_2, 8(vec3), 1, 0
+        ps_mul    ps_3, ps_3, ps_3
+        ps_madd   ps_2, ps_2, ps_2, ps_3
+        ps_sum0.  ps_3, ps_2, ps_3, ps_3
+        lfs       ps_2, 0(pThresh1)
+        ps_cmpo0  cr0, ps_2, ps_3
+        beq       skip_rsqrt
+        ps_rsqrte ps_2, ps_3
+        fmuls     ps_1, ps_2, ps_3
+        ps_nmsub  ps_1, ps_1, ps_2, ps_0
+        ps_muls1  ps_2, ps_2, ps_0
+        fmuls     ps_2, ps_2, ps_1
+        fmuls     ps_3, ps_3, ps_2
+skip_rsqrt:
+    }
+#endif // clang-format on
+
+    {
+        union { f32 f; s32 i; } u;
+        u.f = ps_3;
+
+        if (u.i >= 0x3089705F) {
+            register const f32 *pOne = &kFloatOne;
+#ifdef __MWERKS__ // clang-format off
+            ASM {
+                lfs       ps_0, 0(pOne)
+                psq_l     ps_1, 0(vec3), 0, 0
+                fdivs     ps_4, ps_0, ps_3
+                psq_l     ps_0, 8(vec3), 1, 0
+                ps_muls0  ps_1, ps_1, ps_4
+                ps_muls0  ps_0, ps_0, ps_4
+                psq_st    ps_1, 0(dest), 0, 0
+                psq_st    ps_0, 8(dest), 1, 0
+            }
+#endif // clang-format on
+        }
+    }
+
+    return ps_3;
+}
+
+/**
  * @note Address: 0x80140E6C
  * @note Size: 0x74
  * @note Match: 92.93% (fuzzy)

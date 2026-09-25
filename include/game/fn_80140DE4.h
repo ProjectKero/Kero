@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_80140DE4(void *dest, f32 *vec3);
+f32 fn_80140DE4(void *dest, f32 *vec3);
 
 #endif
