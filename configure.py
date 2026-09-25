@@ -1861,7 +1861,7 @@ config.libs = [
         "cflags": cflags_base,
         "progress_category": "game",
         "objects": [
-            Object(NonMatching, "game/sweep/sweep_800CC44C.c"),  # Also lands fn_800CC418 (0x800CC418, size 0x34, address-contiguous right before) - previously unclaimed: looks up lbl_8016D930[value]'s own +4 field and forwards it to the real no-op Nop_800CDA28 (widened to its real 1-arg canonical signature). 5/0x34 instructions differ (register tiebreak) - flipped this whole file to NonMatching for that one function; its own 3 other functions (fn_800CC44C/fn_800CC488/fn_800CC4C8) individually re-verified TRUE 0 diff, unaffected.
+            Object(Matching, "game/sweep/sweep_800CC44C.c"),  # fn_800CC418 (0x800CC418, size 0x34) was misidentified as reading a separate lbl_8016D930 table - it's really lbl_80167938 (the 76-track MusicTrackTable, already claimed/typed), reading each entry's own `filename` field. Fixing the table reference (not a register tiebreak) closed the gap to rawdiff IDENTICAL.
         ],
     },
     {
