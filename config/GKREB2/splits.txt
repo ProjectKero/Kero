@@ -40,7 +40,7 @@ game/NopGameStateSentinel.c:
 	.text       start:0x80006238 end:0x8000623C
 
 game/fn_800063B4.c:
-	.text       start:0x800063B4 end:0x800063F8
+	.text       start:0x80006360 end:0x800063F8
 
 game/SetCurrentSlotFlag0x92.c:
 	.text       start:0x800063F8 end:0x80006414

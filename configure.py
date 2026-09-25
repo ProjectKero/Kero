@@ -1229,7 +1229,7 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/NopGameStateSentinel.c"),
-            Object(Matching, "game/fn_800063B4.c"),
+            Object(NonMatching, "game/fn_800063B4.c"),  # Also lands fn_80006360 (0x80006360, size 0x54, address-contiguous right before) - previously unclaimed: fades g_screenFadeOverlay from lbl_80164850 to lbl_80164860 (Champion mode's fade colors), kind 2, then sets easing type 2. 6/24-instruction residual (independent-instruction scheduling tie) - flipped this whole file to NonMatching for that one function; fn_800063B4 itself individually re-verified TRUE 0 diff, unaffected.
             Object(NonMatching, "game/SetCurrentSlotFlag0x92.c"),  # MaybeSetCurrentSlotFlag0x92 (was fn_800063F8): real logic 100% correct, but unusually retail ITSELF uses indexed stbx here (opposite direction of the usual indexed_load_store_plateau) - not fixable via the struct-array-subscript technique that fixed its siblings, not chased. No incoming args - reads current player index at g_levelData+0xE, sets that player record's +0x92 flag (stride 0xA0).
             Object(Matching, "game/fn_80006414.c"),
             Object(Matching, "game/IncrementStickyErrorCounter.c"),
