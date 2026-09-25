@@ -2410,7 +2410,7 @@ game/InvokeMarkerCallbackA.c:
 	.text       start:0x800CC28C end:0x800CC2D4
 
 game/sweep/sweep_800CC44C.c:
-	.text       start:0x800CC44C end:0x800CC500
+	.text       start:0x800CC418 end:0x800CC500
 
 game/LevelExitDebugFlagAndSoundThunks.c:
 	.text       start:0x800CC500 end:0x800CC56C
