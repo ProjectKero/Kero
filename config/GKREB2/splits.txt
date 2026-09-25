@@ -157,6 +157,9 @@ game/ActorInitValueHandlers.c:
 game/sweep_data/sweep_data_80167448.c:
 	.data       start:0x80167448 end:0x80167D18
 
+game/fn_80011418.c:
+	.text       start:0x80011418 end:0x8001149C
+
 game/fn_8001149C.c:
 	.text       start:0x8001149C end:0x800114F4
 
