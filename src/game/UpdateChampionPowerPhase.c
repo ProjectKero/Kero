@@ -12,7 +12,7 @@
 /**
  * @note Address: 0x8000AB0C
  * @note Size: 0x138
- * @note Match: 96%
+ * @note Match: 98.40% (fuzzy)
  *
  * `lbl_80164760+0x14`'s own state 2 - Champion mode's real "POWER" phase:
  * this is the state that arms the throw-power meter the user described
