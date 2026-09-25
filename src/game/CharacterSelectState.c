@@ -434,8 +434,8 @@ void InitCharacterSelectState(void) {
         s32 off0 = *(s32 *) (base + 8);
         s32 off1 = *(s32 *) (base + 0xC);
         s32 off2 = *(s32 *) (base + 0x10);
-        MaybeFlushTextureCacheEntry(state->texCacheEntry16C, base + off0, off1 - off0, 0x530);
-        MaybeFlushTextureCacheEntry(state->texCacheEntry178, base + off1, off2 - off1, 0x530);
+        MaybeFlushTextureCacheEntry(&state->texCacheEntry16C, base + off0, off1 - off0, 0x530);
+        MaybeFlushTextureCacheEntry(&state->texCacheEntry178, base + off1, off2 - off1, 0x530);
     }
     state->dvdAssetEntry = asset;
 
@@ -547,7 +547,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
 
         if (state->unk154 != 0) {
             if (state->helpOverlayHandle == 0) {
-                state->helpOverlayHandle = (u32) SetupHubTransitionHintWidget(4, -1, (u32) state->texCacheEntry178);
+                state->helpOverlayHandle = (u32) SetupHubTransitionHintWidget(4, -1, (u32) &state->texCacheEntry178);
             }
         } else if (state->helpOverlayHandle != 0) {
             ReleasePadTriggerPopupRecord((void *) state->helpOverlayHandle);
@@ -573,7 +573,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
         f32 blend = (lbl_8029E540 * fn_80140A30(lbl_8029E544 * state->highlightPulsePhase, lbl_8029E564)) + lbl_8029E540;
         u32 tint = ((u32) (s32) (lbl_8029E548 * blend) & 0xFF) | 0xFFFF0000;
 
-        BindTextTexture((s32) state->texId174);
+        BindTextTexture((s32) state->texCacheEntry16C.boundIndex);
         MaybeResetTevStage(0);
         MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
         MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
@@ -592,7 +592,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
         }
     }
 
-    BindTextTexture((s32) state->texId180);
+    BindTextTexture((s32) state->texCacheEntry178.boundIndex);
     MaybeResetTevStage(0);
     MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
@@ -614,19 +614,22 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
 /**
  * @note Address: 0x80084DB4
  * @note Size: 0x7C
- * @note Match: 99.94% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * See game/CharacterSelectState.h for the full writeup. Retail re-reads
  * `lbl_8029C0A8` fresh at each field access rather than caching it in a
  * local - reproducing that (no `state` local at all) closed most of the
- * residual (86.39% -> 99.94%). Remaining 2-word gap: this repeated
- * `((CharacterSelectState *) lbl_8029C0A8)->dvdAssetEntry` cast
- * compiles to +0x1b0 instead of the field's real +0x1a8 offset (matches
- * InitCharacterSelectState's own `state->dvdAssetEntry` access, which
- * DOES get +0x1a8 correctly) - a genuine MWCC quirk specific to this
- * access pattern. A raw offset-cast rewrite does dodge it, but that
- * trades away readable, honest struct-field access for a numeric win -
- * not worth it; kept as a documented tiebreak instead.
+ * residual (86.39% -> 99.94%). The final 2-word gap turned out to be a
+ * REAL struct bug, not a compiler quirk: `texId174`/`texId180` were
+ * declared as separate scalar fields, but they're really the `boundIndex`
+ * member (+0x8) of the already-declared `texCacheEntry16C`/
+ * `texCacheEntry178` TextureCacheEntry structs (0x16C+8=0x174,
+ * 0x178+8=0x180, confirmed against retail's own `lwz r3, 0x174(r28)`/
+ * `0x180(r28)` in UpdateCharacterSelectState). Declaring both offsets
+ * a 2nd time out of true memory order corrupted every subsequent field's
+ * computed offset, including dvdAssetEntry (+8 too high). Retyping those
+ * 2 fields as TextureCacheEntry and reading `.boundIndex` fixed the real
+ * layout everywhere at once. rawdiff IDENTICAL.
  */
 void ExitCharacterSelectState(void) {
     SetAmbientSoundChannel(0, 0);

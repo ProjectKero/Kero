@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/GameSystem.h"
+#include "game/TextureCacheEntry.h"
 
 /* Real per-index highlight-crossfade record for
  * MaybeCharacterSelectPickPhase's own selection list - CONFIRMED size 0x20
@@ -50,10 +51,8 @@ typedef struct CharacterSelectState {
     u8 pad150[0x154 - 0x150]; /* 0x150: unconfirmed 4-byte gap before unk154 */
     s32 unk154;   /* 0x154: nonzero -> ensure helpOverlayHandle is allocated; zero -> ensure it's freed. Reset to 0 on a phase change */
     u8 pad158[0x16C - 0x158]; /* 0x158: unconfirmed */
-    u8 texCacheEntry16C[0xC]; /* 0x16C: a MaybeFlushTextureCacheEntry destination slot, shape unconfirmed (see game/MessageTextureCache.c) */
-    u8 texCacheEntry178[0xC]; /* 0x178: the OTHER of the same pair - ALSO reused as SetupHubTransitionHintWidget's own 3rd (out-buffer) argument in Update, a real per-call-site-confirmed pointer use (not the u32 scalar include/game/SetupHubTransitionHintWidget.h's header type implies at its OTHER call sites) */
-    u32 texId174;  /* 0x174: BindTextTexture id for the main selection-screen draw */
-    u32 texId180;  /* 0x180: BindTextTexture id for the 2nd (confirm-panel) draw */
+    TextureCacheEntry texCacheEntry16C; /* 0x16C: a MaybeFlushTextureCacheEntry destination slot; its own +0x8 `boundIndex` (real absolute offset 0x174) is the BindTextTexture id for the main selection-screen draw - CONFIRMED: this field, not a separate scalar, was the real struct-layout bug that made the file's `texId174`/`texId180` fields declared out-of-sequence-order, corrupting every later field's offset (dvdAssetEntry compiled 8 bytes too high) until this fix. */
+    TextureCacheEntry texCacheEntry178; /* 0x178: the OTHER of the same pair - ALSO reused as SetupHubTransitionHintWidget's own 3rd (out-buffer) argument in Update, a real per-call-site-confirmed pointer use (not the u32 scalar include/game/SetupHubTransitionHintWidget.h's header type implies at its OTHER call sites). Its own +0x8 `boundIndex` (absolute 0x180) is the 2nd (confirm-panel) BindTextTexture id. */
     u8 pad184[0x1A8 - 0x184]; /* 0x184: unconfirmed */
     void *dvdAssetEntry; /* 0x1A8: LoadDvdAssetEntry's own returned decompressed-asset pointer, cached for later use/teardown */
 } CharacterSelectState;
