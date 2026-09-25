@@ -614,30 +614,30 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
 /**
  * @note Address: 0x80084DB4
  * @note Size: 0x7C
- * @note Match: 86.39% (fuzzy)
+ * @note Match: 99.94% (fuzzy)
  *
- * See game/CharacterSelectState.h for the full writeup.
+ * See game/CharacterSelectState.h for the full writeup. Retail re-reads
+ * `lbl_8029C0A8` fresh at each field access rather than caching it in a
+ * local - reproducing that (no `state` local at all) closed the
+ * residual from 86.39% to 99.94%. Remaining 2-byte gap: `dvdAssetEntry`
+ * compiles to +0x1a8 here vs retail's +0x1b0 - the header's offset for
+ * this one field may be wrong, not yet re-derived.
  */
 void ExitCharacterSelectState(void) {
     SetAmbientSoundChannel(0, 0);
-    {
-        CharacterSelectState *state = (CharacterSelectState *) lbl_8029C0A8;
 
-        if (state->helpOverlayHandle != 0) {
-            ReleasePadTriggerPopupRecord((void *) state->helpOverlayHandle);
-        }
-        if (state->dvdAssetEntry != NULL) {
-            GameHeapFree(state->dvdAssetEntry);
-            state->dvdAssetEntry = NULL;
-        }
+    if (((CharacterSelectState *) lbl_8029C0A8)->helpOverlayHandle != 0) {
+        ReleasePadTriggerPopupRecord((void *) ((CharacterSelectState *) lbl_8029C0A8)->helpOverlayHandle);
     }
+    if (((CharacterSelectState *) lbl_8029C0A8)->dvdAssetEntry != NULL) {
+        GameHeapFree(((CharacterSelectState *) lbl_8029C0A8)->dvdAssetEntry);
+        ((CharacterSelectState *) lbl_8029C0A8)->dvdAssetEntry = NULL;
+    }
+
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
     MaybeResetActorManager(g_actorManager);
-    {
-        CharacterSelectState *state = (CharacterSelectState *) lbl_8029C0A8;
 
-        GameHeapFree(state);
-        lbl_8029C0A8 = NULL;
-    }
+    GameHeapFree((CharacterSelectState *) lbl_8029C0A8);
+    lbl_8029C0A8 = NULL;
 }

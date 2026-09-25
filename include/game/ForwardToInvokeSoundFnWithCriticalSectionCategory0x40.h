@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void ForwardToInvokeSoundFnWithCriticalSectionCategory0x40(u16 a, u8 b);
+void ForwardToInvokeSoundFnWithCriticalSectionCategory0x40(s32 a, s32 b);
 
 #endif
