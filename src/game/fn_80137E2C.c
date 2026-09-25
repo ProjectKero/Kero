@@ -145,3 +145,35 @@ void fn_80137F1C(void *a, void *b) {
         *(s32 *) (aB + 4) = fn_80138024(*(u16 *) aB, *(u16 *) (aB + 2), bB + 8);
     }
 }
+
+/**
+ * @note Address: 0x80137FA0
+ * @note Size: 0x84
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Byte-identical-shape twin of this file's own fn_80137F1C, but using
+ * the record's own +8/+0xa/+0xc fields instead of +0/+2/+4. Was
+ * previously unclaimed, address-contiguous right after fn_80137F1C;
+ * sole real caller (game/OpSetInnerRecordCallbacksAndClearField0x8.c)
+ * already used the pre-existing header's real 2-arg signature.
+ */
+void fn_80137FA0(void *a, void *b) {
+    u8 *aB = (u8 *) a;
+
+    if (*(u32 *) (aB + 0xc) != 0) {
+        GameHeapFree(*(void **) (aB + 0xc));
+    }
+
+    if (b == NULL) {
+        *(u16 *) (aB + 0xa) = 0;
+        *(u16 *) (aB + 8) = 0;
+        *(s32 *) (aB + 0xc) = 0;
+    } else {
+        u8 *bB = (u8 *) b;
+
+        *(u16 *) (aB + 8) = (u16) *(s32 *) (bB + 4);
+        *(u16 *) (aB + 0xa) = (u16) *(s32 *) bB;
+
+        *(s32 *) (aB + 0xc) = fn_80138024(*(u16 *) (aB + 8), *(u16 *) (aB + 0xa), bB + 8);
+    }
+}
