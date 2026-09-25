@@ -1,68 +1,87 @@
 #include <dolphin/types.h>
+#include "game/fn_80134D70.h"
 
 /**
- * @brief Search table for type 0x2A (0x100 = 256 bytes, ~29 call sites)
- * 
- * Retail uses mtctr/bctr (counter-register) loop pattern.
- * Only checks type == 0x2A (not 0x1F). Reads from r3+0xC instead of r3+0x4.
- * @note 24.5% fuzzy match - NOT chased further (mtctr/bctr loop + lhax indexed
- *       load cannot be reproduced in pure C).
+ * @note Address: 0x80134D70
+ * @note Size: 0x100
+ *
+ * Variant of fn_80134C74 (game/fn_80134C74.c) - finds (or claims) an
+ * empty 0x42C-byte slot in the fixed-capacity array at `base+0x530`
+ * (count at `base+0x52E`). Unlike fn_80134C74, the slot's own +4 field
+ * is populated via a DOUBLE indirection: `b` first indexes a word
+ * table at `*(void**)(base+0xC)` to get an intermediate word, which is
+ * what actually gets stored at the slot's +4 (as `intermediate+1`, a
+ * real, deliberate off-by-one from re-reading and incrementing the
+ * just-stored value before the type lookup) - THAT intermediate word
+ * (not `b` itself) is what indexes the shared type table at
+ * `*(void**)(base+4)` for the s16 type code, only accepting 0x2A (not
+ * 0x1F). On a match, appends `c`, `d`, and a literal 2 into the slot's
+ * own +0x2C-based array (same running-counter-at-+8 mechanism as
+ * fn_80134C74) and returns the claimed slot pointer itself (not 0/-1 -
+ * a real, confirmed difference from fn_80134C74's own return
+ * convention). Real signature/full body confirmed via ground-truth
+ * disasm - the previous reconstruction's arity/field-mapping/return-
+ * type were all guesses, matching the same wrong-reconstruction class
+ * already found and fixed in fn_80134C74.c.
+ *
+ * NonMatching: real retail loop is an mtctr/bctr counter-register form
+ * with an `lhax` indexed halfword load, neither reproducible from
+ * plain C - not chased further, same accepted residual class as
+ * fn_80134C74.c.
  */
-s32 fn_80134D70(void *base, void *ptr4, void *ptr5, void *ptr6) {
-    u16 count;
-    void *struct_base, *struct_ptr;
-    s32 index;
-    
-    count = *(u16*)((s32)base + 0x52E);
-    if (count == 0) return 0;
-    
-    struct_base = (void*)((s32)base + 0x530);
-    
-    /* Retail uses mtctr/bctr (counter register loop).
-     * MWCC generates a standard for-loop, producing different instructions. */
+s32 fn_80134D70(s32 base_, s16 b, void *c, s32 d) {
+    void *base = (void *) base_;
+    u8 *baseBytes = (u8 *) base;
+    u16 count = *(u16 *) (baseBytes + 0x52E);
+    u8 *slot = baseBytes + 0x530;
+
+    if (count == 0) {
+        return 0;
+    }
+
     for (; count > 0; count--) {
-        struct_ptr = struct_base;
-        
-        /* If struct->0 == 0, skip to next (retail branches around) */
-        if (*(s32*)struct_ptr == 0) {
-            struct_base = (void*)((s32)struct_ptr + 0x42C);
+        if (*(s32 *) slot != 0) {
+            slot += 0x42C;
             continue;
         }
-        
-        /* Clear struct: 0/4/8/C/10 (s32), 0x14/0x16 (u16)
-         * Retail uses `li r8, 0` + r8 for all stores (constant folding) */
-        *(s32*)struct_ptr = 0;
-        *(s32*)((s32)struct_ptr + 4) = 0;
-        *(s32*)((s32)struct_ptr + 8) = 0;
-        *(s32*)((s32)struct_ptr + 0xC) = 0;
-        *(s32*)((s32)struct_ptr + 0x10) = 0;
-        *(u16*)((s32)struct_ptr + 0x14) = 0;
-        *(u16*)((s32)struct_ptr + 0x16) = 0;
-        
-        /* Store from r3+0xC - indexed load (retail: lwzx r0, r4, r0) */
-        index = *(s32*)((s32)base + 0xC);
-        *(s32*)((s32)struct_ptr + 4) = *(s32*)((s32)base + index * 4);
-        *(s32*)struct_ptr = (s32)base;
-        
-        /* Read type field (at +0x14) */
-        if (*(u16*)((s32)struct_ptr + 0x14) == 0x2A) {
-            /* Found match - store pointers into struct */
-            *(s32*)((s32)struct_ptr + 0x1C) = (s32)((s32)base + 0x14);
-            *(s32*)((s32)struct_ptr + 0x20) = (s32)((s32)base + 0x414);
-            *(s32*)((s32)struct_ptr + 0x28) = (s32)base;
-            
-            /* Store pointer entries */
-            *(s32*)((s32)struct_ptr + 0x2C) = (s32)ptr5;
-            *(s32*)((s32)struct_ptr + 0x30) = (s32)ptr6;
-            *(s32*)((s32)struct_ptr + 0x34) = 0;
-            *(s32*)((s32)struct_ptr + 0x38) = 0;
-            *(s32*)((s32)struct_ptr + 0x3C) = 0;
-            
-            return 0;
+
+        *(s32 *) (slot + 0x10) = 0;
+        *(s32 *) (slot + 0xC) = 0;
+        *(s32 *) (slot + 8) = 0;
+        *(u16 *) (slot + 0x16) = 0;
+        *(u16 *) (slot + 0x14) = 0;
+
+        {
+            s32 *tableA = *(s32 **) (baseBytes + 0xC);
+            s32 intermediate = tableA[b];
+
+            *(s32 *) (slot + 4) = intermediate;
+            *(void **) slot = *(void **) (baseBytes + 4);
+
+            {
+                s16 *tableB = *(s16 **) slot;
+                s16 typeCode = tableB[intermediate];
+
+                *(s32 *) (slot + 4) = intermediate + 1;
+
+                if (typeCode == 0x2A) {
+                    *(s32 *) (slot + 0x1C) = (s32) (baseBytes + 0x14);
+                    *(s32 *) (slot + 0x20) = (s32) (baseBytes + 0x414);
+                    *(s32 *) (slot + 0x28) = (s32) base;
+
+                    *(void **) (slot + 0x30) = c;
+                    *(s32 *) (slot + 0x34) = d;
+                    *(s32 *) (slot + 0x38) = 2;
+                    *(s32 *) (slot + 8) = 3;
+
+                    return (s32) slot;
+                }
+
+                *(s32 *) slot = 0;
+                return 0;
+            }
         }
-        
-        /* Advance to next struct (0x42C bytes per struct) */
-        struct_base = (void*)((s32)struct_ptr + 0x42C);
     }
+
     return 0;
 }
