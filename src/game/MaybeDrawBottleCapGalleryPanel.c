@@ -26,13 +26,11 @@ extern TexturedRect lbl_8016DA20[0x7C];
  * SetLanguageStringTables) - see game/sweep_data/sweep_data_8024B138.c's
  * own top comment for the full 50-entry identification writeup. Only
  * the first 2 fields (name/tagline) are read here. */
-extern BottleCapEntry *g_activeBottleCapTable;
 
 /* real shape CONFIRMED 2026-09-11 via direct string-content reads, see
  * include/game/LanguageStringTables.h's own top comment - `itemGalleryHeaderPrompt`
  * ([12], "Select/OK/Return") is read here. Same table
  * game/ScorecardStateUpdate.c reads its own `modeDescription[2]` field from. */
-extern VsSetupStringTable *g_activeVsSetupStringTable;
 
 
 /* -5.0f threshold shared with MaybeUpdateBottleCapGallery */

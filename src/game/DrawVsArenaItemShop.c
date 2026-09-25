@@ -12,7 +12,6 @@
 #include "game/ActorManager.h"
 
 extern s32 g_renderSlotHandleTable[640]; /* shared render-slot table, see e.g. game/ActorEventHandlerCluster_800295B8.c */
-extern StockedItemEntry *g_activeStockedItemTable;    /* language-selected STOCKED item name+desc table pointer, see game/ShopStateUpdate.c/game/DrawAttractModeThrowMarkerBoard.c's own extern comment */
 
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/auto_09_8029C8A0_sdata2.s */
 extern const f32 lbl_8029EEB0; /* 1.0 */

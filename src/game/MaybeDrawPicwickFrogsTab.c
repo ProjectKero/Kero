@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/LanguageStringTables.h"
 #include "game/ActorManager.h"
 #include "game/SaveSlotState.h"
 #include "game/DrawQuad.h"
@@ -50,23 +51,7 @@ extern TexturedRect lbl_8016AF8C[45];
  * consumer this table was always missing until now (the only other
  * confirmed reader, game/DrawAttractModeThrowMarkerBoard.c's Attract Mode throw-marker
  * overlay, is a minor secondary user of the same data). */
-extern u8 g_activeFrogRosterTable[];
 
-/* Local-only view of g_activeFrogRosterTable's real {name, bio} entry shape (not
- * declared project-wide - DrawAttractModeThrowMarkerBoard.c's own convention of a raw u8[]
- * base + explicit byte offsets stays as-is there) used ONLY to reproduce
- * retail's own real indexing shape for the 1-based `frogId` lookup below:
- * ground-truth disasm shows retail computes `table + frogId*8` (NOT
- * `(frogId-1)*8`) then reads the name/bio fields via the LOAD's own -8/-4
- * immediate offset, i.e. real source indexes `((FrogEntry *) table +
- * frogId)[-1]`, not `(frogId - 1)`-in-the-multiply. Both are numerically
- * identical; only the struct-typed, index-then-subtract-one-entry form
- * reproduces retail's exact instruction shape (compute the address once,
- * fold the "-1 entry" into the load's own immediate offset). */
-typedef struct {
-    void *name;
-    void *bio;
-} FrogEntry;
 
 #include "game/ForwardSimpleEvent1.h"
 #include "game/fn_800A5F68.h"
@@ -96,7 +81,7 @@ typedef struct {
 /**
  * @note Address: 0x8005E73C
  * @note Size: 0x2E8
- * @note Match: 69.26% (fuzzy)
+ * @note Match: 74.48% (fuzzy)
  *
  * Picwick's own FROGS-tab draw half (game state 4's 3-tab FROGS/ITEMS/
  * OPTIONS management screen - see game/PicwickMenuGrid.c's own top
@@ -160,17 +145,9 @@ typedef struct {
  * retail's own disasm show a DIFFERENT symbol name than this file's
  * real `DrawColoredQuadAtCorners` call at the exact same address -
  * fixed project-wide in symbols.txt, not just here. (2) The mode-4
- * (FROGS browse/pick) frog name/bio lookup computed `g_activeFrogRosterTable +
- * (frogId - 1) * 8` directly; real disasm shows retail instead computes
- * `table + frogId * 8` ONCE then folds the "-1 entry" into the LOAD's
- * own `-8`/`-4` immediate offset - i.e. real source indexes
- * `((FrogEntry *) table + frogId)[-1]`, not `(frogId - 1)` inside the
- * multiply. Declaring a local-only `FrogEntry {void *name; void *bio;}`
- * struct and rewriting both the name and bio lookups as `entry[-1]`
- * reproduces retail's exact `lwz rX, -0x8/-0x4(r5)` load shape (verified
- * instruction-for-instruction, register number aside). Mode 5's
- * (0-based `idx5`) equivalent lookups were ALREADY the correct direct-
- * indexed shape (no offset trick needed there) and were left alone.
+ * (FROGS browse/pick) name/bio lookup is written `(table + frogId)[-1]`
+ * rather than `table[frogId - 1]`: retail computes `table + frogId*8` once
+ * and folds the -1 entry into the loads' -8/-4 offsets.
  * fuzzy_match_percent 68.55% -> 69.26% combined (112 -> 111 real word
  * diffs) - a real, if modest, gain; the bulk of the remaining gap is
  * register-allocation churn around these same call sites, not further
@@ -242,14 +219,14 @@ void MaybeDrawPicwickFrogsTab(void *state) {
     cursor = *((u8 *) state + 0x7E2);
     if (*((u8 *) state + 0x7DF) == 4 && (frogId = saveSlot[cursor + 6]) != 0) {
         u8 fadeByte = *((u8 *) state + 0x20);
-        FrogEntry *entry = (FrogEntry *) g_activeFrogRosterTable + frogId;
-        void *namePtr = entry[-1].name;
+        FrogRosterEntry *entry = g_activeFrogRosterTable + frogId;
+        void *namePtr = (void *) entry[-1].name;
 
         MaybeForwardSimpleEvent1(0x41, 0x174, 0x12, 0x17, 0, namePtr, fadeByte | 0xFA420000 | 0x9500);
         {
-            FrogEntry *entry2 = (FrogEntry *) g_activeFrogRosterTable + saveSlot[cursor + 6];
+            FrogRosterEntry *entry2 = g_activeFrogRosterTable + saveSlot[cursor + 6];
             fn_800A5F68(ComputeTextLineWidth(namePtr) + 0x55, 0x174, 0x12, 0x17, 1,
-                entry2[-1].bio, fadeByte | 0x7D0000 | 0xFC00, 0x41);
+                (void *) entry2[-1].bio, fadeByte | 0x7D0000 | 0xFC00, 0x41);
         }
     }
 
@@ -258,11 +235,11 @@ void MaybeDrawPicwickFrogsTab(void *state) {
 
         if (saveSlot[idx5 + 9] != 0) {
             u8 fadeByte = *((u8 *) state + 0x20);
-            void *namePtr = *(void **) (g_activeFrogRosterTable + idx5 * 8);
+            void *namePtr = (void *) g_activeFrogRosterTable[idx5].name;
 
             MaybeForwardSimpleEvent1(0x41, 0x174, 0x12, 0x15, 0, namePtr, fadeByte | 0xFA420000 | 0x9500);
             fn_800A5F68(ComputeTextLineWidth(namePtr) + 0x55, 0x174, 0x12, 0x17, 1,
-                *(void **) (g_activeFrogRosterTable + *((u8 *) state + 0x7E3) * 8 + 4), fadeByte | 0x7D0000 | 0xFC00, 0x41);
+                (void *) g_activeFrogRosterTable[*((u8 *) state + 0x7E3)].bio, fadeByte | 0x7D0000 | 0xFC00, 0x41);
         }
     }
 }

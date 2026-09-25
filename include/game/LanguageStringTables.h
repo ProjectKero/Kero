@@ -76,4 +76,21 @@ typedef struct {
     const char *holePreviewPrompt;         /* [23] "Select/OK/Return" - own real slot, same text as [8]/[12] */
 } VsSetupStringTable;
 
+/* The currently selected language's table of each family, set by
+ * SetLanguageStringTables. */
+extern BottleCapEntry *g_activeBottleCapTable;
+extern StockedItemEntry *g_activeStockedItemTable;
+extern FrogRosterEntry *g_activeFrogRosterTable;
+extern VsSetupStringTable *g_activeVsSetupStringTable;
+
+/* Per-language instances, in language-slot order JP, EN, ES, FR, DE, IT. */
+extern BottleCapEntry g_bottleCapTableJapanese[50], g_bottleCapTableEnglish[50], g_bottleCapTableSpanish[50],
+    g_bottleCapTableFrench[50], g_bottleCapTableGerman[50], g_bottleCapTableItalian[50];
+extern StockedItemEntry g_stockedItemTableJapanese[20], g_stockedItemTableEnglish[20], g_stockedItemTableSpanish[20],
+    g_stockedItemTableFrench[20], g_stockedItemTableGerman[20], g_stockedItemTableItalian[20];
+extern FrogRosterEntry g_frogRosterTableJapanese[15], g_frogRosterTableEnglish[15], g_frogRosterTableSpanish[15],
+    g_frogRosterTableFrench[15], g_frogRosterTableGerman[15], g_frogRosterTableItalian[15];
+extern VsSetupStringTable g_vsSetupStringTableJapanese, g_vsSetupStringTableEnglish, g_vsSetupStringTableSpanish,
+    g_vsSetupStringTableFrench, g_vsSetupStringTableGerman, g_vsSetupStringTableItalian;
+
 #endif

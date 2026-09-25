@@ -32,7 +32,6 @@ extern TexturedRect lbl_8016DA20[0x7C];
 
 /* Pointer to the currently-selected-language Bottle Cap gallery table -
  * see game/MaybeDrawBottleCapGalleryPanel.c's own comment for the full identification. */
-extern BottleCapEntry *g_activeBottleCapTable;
 
 
 

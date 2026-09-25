@@ -425,7 +425,7 @@ config.libs = [
         "objects": [
             Object(Matching, "dolphin/os/init/__start.c"),
             Object(NonMatching, "dolphin/os/OS.c"),  # File-fusion of OS_1.c+OS.c. ClearArena: 5/74 instructions differ, a persistent r0/r3/r4 register-allocation swap - reconfirmed a genuine plateau via a 257k-iteration permuter run (2026-09-11), not closable. __OSGetDIConfig: needed a LOCAL AT_ADDRESS(0xCC006000) on the __DIRegs extern, not just `extern vu32 __DIRegs[16];`. OSInit: real gap is retail keeping a 3rd nonvolatile register resident for an unclaimed anonymous string-literal blob; not applied since the blob has no name/type to declare a caching local against. OSExceptionInit: TRUE 100% once __OSVersion got a real definition (every sibling SDK module defines its own banner string in-file). AreWeInitialized/BI2DebugFlag/BI2DebugFlagHolder need scope:global in symbols.txt (were scope:local, the _ADDRESS-suffix footgun). __ArenaLo/__ArenaHi are real linker-provided far symbols, not sda21. __OSFPRInit: TRUE 100% - retail's real asm encodes `lfd f0, ZeroF(r0)`, not `r13` (a genuine SDK asm quirk; the sda21 relocation patches correctly regardless). .sdata claim now extends to 0x8029BE04, covering the pooled `"%08x\n"` literal (OSInit's own console-type diagnostic) plus its 2-byte alignment pad.
-            Object(NonMatching, "dolphin/os/OSAlarm.c"),  # 99.17%; 8/9 functions 100%, OSRegisterVersion has a minor real-vs-ours instruction-order difference (stwu/mr placement) - string content and addressing confirmed correct, cosmetic ...anon-label naming plus scheduling only. New .sdata claim 0x8029BE04-0x8029BE08 covers OSRegisterVersion's own pooled `"%s\n"` literal (confirmed via find_sda_addr_taken_refs against the retail DOL - the address-take site lands inside this file's own .text range).
+            Object(Matching, "dolphin/os/OSAlarm.c"),
             Object(Matching, "dolphin/os/OSAlloc.c"),
             Object(Matching, "dolphin/os/OSRtc.c"),
             Object(Matching, "dolphin/os/OSArena.c"),
@@ -439,7 +439,7 @@ config.libs = [
             Object(Matching, "dolphin/os/OSLink.c"),
             Object(Matching, "dolphin/os/OSMessage.c"),
             Object(Matching, "dolphin/os/OSMutex.c"),
-            Object(NonMatching, "dolphin/os/OSThread.c"),  # Extended to the full real scheduler: OSGetCurrentThread/UnsetRun/__OSGetEffectivePriority/OSSleepThread byte-length exact; OSInitThreadQueue TRUE 100% (retail stores queue->tail before queue->head, a statement-order tie-break, not a logic difference); most others close (OSSuspendThread/OSCancelThread notably bigger - explicit-case duplication vs real switch-fallthrough, not chased). __OSUnlockAllMutex now has its own owning file (dolphin/os/OSMutex.c below), so that particular blocker is resolved - this file's own remaining gaps are unrelated. OSDisableScheduler/OSEnableScheduler now individually byte-identical (raw_bytes_match) via decomp-permuter (see their own doc comments - an artificial `updated` local tangled with `old` via a chained assignment reproduces retail's real+preserve-across-call register choice; semantically empty, no claim about retail's real source shape). OSExitThread now TRUE 100% (raw_bytes_match, near-100% hunt pass, 2026-09): OSDisableInterrupts()-before-reading-OSCurrentThread ordering plus matching pikmin2's real RemoveItem macro shape exactly (next-then-prev declaration, tail-check-before-head-check, and using the real `__OSActiveThreadQueue` struct's own .head/.tail fields instead of the 2 separately-addressed OSActiveThreadQueueHead/Tail macros) closed the whole remaining gap - see its own doc comment. File stays NonMatching overall since other functions in it (OSSuspendThread/OSCancelThread etc.) still have real gaps.
+            Object(Matching, "dolphin/os/OSThread.c"),
             Object(Matching, "dolphin/os/OSTime.c"),
             Object(Matching, "dolphin/os/OSAudioSystem.c"),
             Object(Matching, "dolphin/os/OSReset.c"),
@@ -615,7 +615,7 @@ config.libs = [
             Object(Matching, "dolphin/card/CARDBios.c"),
             Object(Matching, "dolphin/card/CARDUnlock.c"),
             Object(Matching, "dolphin/card/CARDRdwr.c"),
-            Object(NonMatching, "dolphin/card/CARDBlock.c"),  # Real Dolphin SDK file (2026-09-10): __CARDGetFatBlock/WriteCallback/EraseCallback/__CARDAllocBlock/__CARDFreeBlock/__CARDUpdateFatBlock. __CARDGetFatBlock was previously landed generically as game/sweep/sweep_800E500C.c's own fn_800E500C; folded in here now that its real identity/siblings are confirmed. __CARDFreeBlock (was fn_800E52C8) isn't in pikmin2's own trimmed CARDBlock.c (dead-stripped there) but is confirmed present here by its own real disasm - a `while(nBlock != 0xFFFF)` chain-walk tail-calling __CARDUpdateFatBlock, matching ac-decomp's src/static/dolphin/card/CARDBlock.c exactly (see kero_trk_ac_decomp_is_real_reference-style precedent: ac-decomp is the fuller reference for this SDK cluster too, not just TRK/MSL). Real file identity/order confirmed by cumulative size match of all 6 functions against ac-decomp's identically-laid-out file.
+            Object(Matching, "dolphin/card/CARDBlock.c"),
             Object(Matching, "dolphin/card/CARDDir.c"),
             Object(Matching, "dolphin/card/CARDCheck.c"),
             Object(Matching, "dolphin/card/CARDMount.c"),

@@ -17,9 +17,6 @@
 #include "game/MaybeSetSlotOption.h"
 
 extern TexturedRect lbl_8016BE78; /* real TexturedRect, but also the base of a larger unclaimed data blob this function indexes past with raw offsets - see this file's own comment */
-extern StockedItemEntry *g_activeStockedItemTable;
-extern FrogRosterEntry *g_activeFrogRosterTable;
-extern VsSetupStringTable *g_activeVsSetupStringTable; /* real shape CONFIRMED 2026-09-11 via direct string-content reads, see include/game/LanguageStringTables.h's own top comment */
 extern f32 lbl_8029DECC, lbl_8029DEE8;
 extern f32 lbl_8029DF10, lbl_8029DF14, lbl_8029DF18, lbl_8029DF1C, lbl_8029DF20, lbl_8029DF24, lbl_8029DF28;
 
