@@ -1284,7 +1284,7 @@ game/fn_8007A644.c:
 	.text       start:0x8007A644 end:0x8007A674
 
 game/TevSlotPresets.c:
-	.text       start:0x8007A8DC end:0x8007ACA0
+	.text       start:0x8007A8DC end:0x8007ACD8
 
 game/DrainMessageQueue.c:
 	.text       start:0x8007B478 end:0x8007B4DC

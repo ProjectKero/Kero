@@ -4,6 +4,9 @@
 #include "game/MaybeSetSlotOption.h"
 #include "game/TevStageSetters.h"
 #include "game/DrawEngineFlush.h"
+#include "game/fn_8007ACA0.h"
+
+extern u8 lbl_8029A810[0x1420];
 
 
 /* One GXColorS10 literal that dtk splits into two words. */
@@ -72,4 +75,19 @@ void MaybeInitTevSlotPresets(void) {
     fn_801305D8(1, 0);
     fn_801305D8(2, 0);
     fn_801305D8(3, 0);
+}
+
+/**
+ * @note Address: 0x8007ACA0
+ * @note Size: 0x38
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Calls GXSetTevColor(GX_TEVREG0, ...) with the current cached color at
+ * the shared render-state global's own +0xAF4 field (the same field
+ * game/DrawEngineFlush.c's own flush routine forwards from, under its
+ * own `flags & 0x200` condition). Was previously unclaimed; sole real
+ * caller at 0x8007b55c, itself still fully unclaimed.
+ */
+void fn_8007ACA0(void) {
+    GXSetTevColor(GX_TEVREG0, *(GXColor *) (lbl_8029A810 + 0xAF4));
 }
