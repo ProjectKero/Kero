@@ -4,10 +4,10 @@
 #include "game/ResetFontAtlas.h"
 #include "game/RenderPipelineState.h"
 #include "game/fn_8012DA44.h"
+#include "game/fn_8012D560.h"
 #include "game/InitCounterState.h"
 
 extern u8 lbl_8029A810[0x1420]; /* RenderState - see include/game/RenderPipelineState.h */
-extern void *fn_8012D560(void *messageTexCacheBase, void *texSetupCtx); /* still-undecompiled sibling of fn_8012DA44/GetTextureCacheSlot's own texture-cache cluster */
 
 /**
  * @note Address: 0x80137C70
@@ -54,7 +54,7 @@ BOOL ResetFontAtlas(void *a) {
     texSetupCtx[0x22] = 1;
     *(u16 *) (texSetupCtx + 0x28) = (u16) (u32) atlas->fontTexHandle;
 
-    atlas->textureId = fn_8012D560(renderState->messageTexCacheBase, texSetupCtx);
+    atlas->textureId = fn_8012D560(renderState->messageTexCacheBase, texSetupCtx, atlas->fontTexHandle);
 
     if (atlas->sizingMode & 0x80) {
         atlas->atlasCellWidth = (s16) (((s32) atlas->measureCellWidth << 14) / atlas->textureWidth);

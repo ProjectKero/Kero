@@ -82,6 +82,11 @@ instructions, just that alias family.
 
 ## CLI usage
 
+`python tools/elfutil.py --help` (or no args, or any unknown command
+name) prints the full module docstring plus a concise mode table - use it
+when unsure of a mode's exact argument order; it also reminds you of the
+dtk-Sections `text_addr`/`text_off` values and the Windows-path gotcha.
+
 ```
 python tools/elfutil.py symbols <path.o> [substring_filter]
 python tools/elfutil.py dolbytes <path.dol> <text_addr> <text_off> <addr> <size>
