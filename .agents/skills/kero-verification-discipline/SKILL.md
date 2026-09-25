@@ -102,11 +102,18 @@ it against every bullet here, not just the one you came in for.
   is easy to skip because it's a small addition made AFTER the
   interesting work (finding the real logic, closing the diff) is already
   done - do it as part of finishing the function, not as a separate
-  cleanup pass you might not get back to.
+  cleanup pass you might not get back to. `tools/sync_match_percentages.py`
+  (next bullet) only CORRECTS an existing `(fuzzy)`-tagged number that's
+  drifted - it can't add a line that was never written, so a freshly
+  landed function still needs the line added by hand as part of finishing
+  it.
 - [ ] Before committing, run `python tools/sync_match_percentages.py`
   (see "Per-function `@note Match:` drift audit" below) and apply any
   fixes it finds - REQUIRED at the end of every batch, not optional,
   regardless of whether you think you touched a percentage this pass.
+  This catches drift on EXISTING lines (including ones far away from
+  whatever you touched this pass) that the bullet above won't - it's a
+  whole-project sweep, not a per-function reminder.
 - [ ] Any function that just reached TRUE 100% has its comment collapsed
   down to Address/Size/Match plus a plain factual description - cut the
   verification-process narration (tool names, "confirmed via disasm",
