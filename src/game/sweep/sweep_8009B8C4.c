@@ -74,6 +74,7 @@
 #include "m2c_macros.h"
 #include "game/fn_8009A02C.h"
 #include "game/CardWorkerJobs.h"
+#include "game/GameSettings.h"
 
 /* Kept as local declarations rather than the real shared headers
  * (dolphin/card.h / game/GetConfigFields0x38To0x64.h) - this file's own
@@ -99,7 +100,6 @@ M2C_UNK InitPadTriggerPopupRecord(void *, void *, s32, s32);
 M2C_UNK ReleasePadTriggerPopupRecord(void *);
 void *AllocPadTriggerPopupRecord(void *, s32, void *);
 int strcmp(const char *s1, const char *s2);
-extern u8 g_gameSettings;
 extern char lbl_8014C88C[0xB];
 extern void *lbl_80169B4C[6];
 extern s32 lbl_80169FF8[12];

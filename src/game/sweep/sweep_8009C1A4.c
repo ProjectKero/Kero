@@ -46,6 +46,7 @@
 #include "m2c_macros.h"
 #include "game/fn_8009A02C.h"
 #include "game/InitPadTriggerPopupRecord.h"
+#include "game/GameSettings.h"
 
 s32 GetLanguage(void);
 M2C_UNK MaybeStoreDualSlotValue(void *, s32);
@@ -56,7 +57,6 @@ M2C_UNK fn_800BC158(void *, s32, s32, s32);
 M2C_UNK AppendWidgetEntry(void *, s32, s32, s32);
 M2C_UNK ReleasePadTriggerPopupRecord(void *);
 void *AllocPadTriggerPopupRecord(void *, s32, void *);
-extern u8 g_gameSettings;
 extern void *lbl_80169B4C[6];
 extern s32 lbl_80169FF8[12];
 extern f32 lbl_8029EAF0;
