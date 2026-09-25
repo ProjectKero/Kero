@@ -59,12 +59,15 @@ void Mtx33ToMtx44(Mtx44 dst, Mtx33 src) {
 /**
  * @note Address: 0x80042794
  * @note Size: 0x88
- * @note Match: 98.71% (fuzzy)
+ * @note Match: 99.55% (fuzzy)
  *
  * NonMatching: pure register-naming tiebreak on the load-pair
- * registers (after closing 14->11->10 mismatches matching retail's
- * own 2-ahead paired load/store shape and each pair's own load order)
- * - 10/35-instruction residual, accepted as an honest tiebreak.
+ * registers (after closing 14->11->10->8 mismatches matching retail's
+ * own 2-ahead paired load/store shape and each pair's own load order -
+ * the middle pair's read order, `s+0x10` before `s+0x14`, was the last
+ * source-level lever; the first (`s+0`/`s+4`) and last (`s+0x20`/
+ * `s+0x24`) pairs are immune to both read-order and fresh-variable-name
+ * changes) - 8/34-instruction residual, accepted as an honest tiebreak.
  *
  * Copies 3 Vec3s from `src` into `dst`: `dst[0..8]=src[0..8]`,
  * `dst[0xc..0x14]=src[0x10..0x18]`, `dst[0x18..0x20]=src[0x20..0x28]`
@@ -90,16 +93,16 @@ void *fn_80042794(void *dst, void *src) {
     w1 = *(s32 *) (s + 8);
     *(s32 *) (d + 8) = w1;
 
-    w0 = *(s32 *) (s + 0x14);
     w1 = *(s32 *) (s + 0x10);
+    w0 = *(s32 *) (s + 0x14);
     *(s32 *) (d + 0xc) = w1;
     *(s32 *) (d + 0x10) = w0;
 
     w1 = *(s32 *) (s + 0x18);
     *(s32 *) (d + 0x14) = w1;
 
-    w0 = *(s32 *) (s + 0x24);
     w1 = *(s32 *) (s + 0x20);
+    w0 = *(s32 *) (s + 0x24);
     *(s32 *) (d + 0x18) = w1;
     *(s32 *) (d + 0x1c) = w0;
 

@@ -34,12 +34,6 @@ extern f32 lbl_8029CC04;
  * returning -1 (stay) throughout, including after queuing the transition -
  * the actual state change happens via MainLoop's own pending-transition
  * flag, not this phase's return value.
- *
- * Was NonMatching (8/77 insns: r0/r3 swap on the two
- * `g_nextGameStateIndex`/`g_gameStateFlags` transition stores) - fixed by
- * writing `g_gameStateFlags` BEFORE `g_nextGameStateIndex` in source
- * (retail loads the flags word first); statement order, not a register
- * hint, closed the gap. rawdiff IDENTICAL.
  */
 s32 MaybeHubTransitionAwaitSaveSlotSelectLoad(void *item) {
     if (M2C_FIELD(item, u8 *, 2) == 0) {
