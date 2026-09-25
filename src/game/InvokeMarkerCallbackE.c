@@ -1,8 +1,9 @@
 #include <dolphin/types.h>
 
-/* Same genuine per-call-site type divergence as game/
- * InvokeMarkerCallbackD.c - see its comment. */
-extern void ForwardToSndFXStartEx(u16 a, u8 b, u8 c);
+#include "game/LevelExitSoundCategoryThunks.h" /* see game/InvokeMarkerCallbackD.c's
+                                         own comment - same real
+                                         canonical signature/NonMatching
+                                         flip reasoning. */
 
 /**
  * @note Address: 0x800CC594

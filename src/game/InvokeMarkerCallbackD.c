@@ -1,20 +1,16 @@
 #include <dolphin/types.h>
 
-/* ForwardToSndFXStartEx's real canonical signature is s32/s32/s32
- * (game/LevelExitSoundCategoryThunks.h - confirmed via retail's own
- * internal masking before its own forward to sndFXStartEx). This file
- * is `Object(Matching, ...)` at a FIXED retail address range
- * (config/GKREB2/splits.txt) alongside 2 sibling files in the same
- * thunk cluster - switching THIS call site to the real s32 header
- * grows this function past its fixed range (this call site's own `a`
- * is a u16 formal parameter needing a real, non-free `clrlwi` widening
- * mask), cascading 137,802 differing DOL words through the whole rest
- * of the binary in a full from-scratch rebuild test. A genuine BUILD-
- * CORRECTNESS constraint, not a match-percentage exception - see
- * game/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40.c's own
- * fuller writeup and default_to_improving_matches.md STANDING PRIORITY
- * #1 for why this is NOT the forbidden per-callsite narrowing pattern. */
-extern void ForwardToSndFXStartEx(u16 a, u8 b, u8 c);
+#include "game/LevelExitSoundCategoryThunks.h" /* ForwardToSndFXStartEx's
+                                         real canonical signature
+                                         (s32,s32,s32) - see
+                                         game/PlayUISound.c/
+                                         game/LevelExitSoundCategoryThunks.c.
+                                         Costs a real widening mask at
+                                         this call site's own u16 param,
+                                         flipping this file to
+                                         NonMatching (retail's real
+                                         bytes still get linked via the
+                                         asm-override path either way). */
 
 /**
  * @note Address: 0x800CC56C

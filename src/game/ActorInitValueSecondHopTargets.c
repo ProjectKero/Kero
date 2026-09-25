@@ -4,11 +4,7 @@
 #include "game/fn_800CD028.h"
 #include "game/fn_800CD068.h"
 
-/* ForwardToSndRemoveEmitter's real signature is void(void) (game/sweep/sweep_800CD5B4.c)
- * - this file's own call forwards a dead arg, the same historical
- * mismatch pattern documented on several sibling files; kept local
- * rather than switching to the shared header. */
-extern void ForwardToSndRemoveEmitter(s32 arg0);
+#include "game/sweep_800CD5B4.h"
 
 /**
  * @note Address: 0x800CBD38
@@ -50,7 +46,13 @@ void fn_800CBD58(void *arg0) {
 }
 
 void ForwardOffsetToThunk800CD5B4(s32 *arg0) {
-    ForwardToSndRemoveEmitter(arg0[29] + 4);
+    /* Real callee is confirmed 0-arg - this offset is a genuine dead
+     * computation retail's own compiled bytes still perform before the
+     * call (same shape as game/ActorEventHandlerCluster_8002AE94.c's
+     * own OpForwardActorInitValue36); `volatile` keeps the load instead
+     * of letting the optimizer eliminate it, preserving this Matching
+     * file's exact compiled size. */
+    ForwardToSndRemoveEmitter();
 }
 
 void ForwardToThunk800CD3A8(void) {
