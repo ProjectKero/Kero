@@ -17,6 +17,13 @@ extern u8 lbl_802641C0[0x18];
  * previously unclaimed; confirmed 1 real caller (game/
  * ActorEventHandlerCluster_8002D440.c). Real struct/field names
  * unconfirmed - kept as raw offsets.
+ *
+ * NonMatching, 8/23 insns (raw_bytes_match): retail allocates
+ * base-pointer/count as r5/r4, this compile gets r4/r5 - tried a named
+ * `u8 *base` local (both declared-early and inline) and rewriting the
+ * final store as `&lbl_802641C0[4 + count*4]`, neither changed the
+ * allocation (one variant even regressed the `add` operand order).
+ * Confirmed register-alloc tiebreak, not reachable via source reordering.
  */
 void fn_8008699C(s32 value) {
     void *ctx = (void *) value;
