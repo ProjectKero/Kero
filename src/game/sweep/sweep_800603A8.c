@@ -75,7 +75,7 @@ extern const f32 lbl_8029DC04; /* 15.0f */
 /**
  * @note Address: 0x800603FC
  * @note Size: 0x94
- * @note Match: 99.86% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * NonMatching: bge-vs-blt redundant branch condition MWCC quirk
  * (1/37-instruction residual, same class as fn_80047A00), accepted
@@ -85,7 +85,7 @@ extern const f32 lbl_8029DC04; /* 15.0f */
  * ConfigureActorSubStateEffect(tr->0x44, a, 2, 1.0f), then
  * fn_80032930(tr->0x44, 2, NULL), then PlaySfxAtPositionB(0xff,
  * a+0x38, 15.0f). Increments `tr`'s own +0x27 counter byte; sets
- * `tr`'s own +0x26 byte to 8 if the counter is now >= 4, else 9. Real
+ * `tr`'s own +0x26 byte to 8 if the counter is still < 4, else 9. Real
  * caller confirmed (game/ActorEventHandlerCluster_8002DC24.c).
  */
 void fn_800603FC(s32 a) {
@@ -97,7 +97,7 @@ void fn_800603FC(s32 a) {
 
     tr[0x27] = tr[0x27] + 1;
 
-    if (tr[0x27] >= 4) {
+    if (tr[0x27] < 4) {
         tr[0x26] = 8;
     } else {
         tr[0x26] = 9;
