@@ -587,7 +587,7 @@ void OpForwardSoundParams7(ActorEventRecord *dest, void *stackRaw) {
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
- * independent pointer. Target function not independently landed/verified.
+ * independent pointer.
  */
 void OpForwardTwoValues6(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -605,7 +605,7 @@ void OpForwardTwoValues6(ActorEventRecord *dest, void *stackRaw) {
  * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
  * own disasm, see game/ActorEventRecord.h) to be a pointer into the
  * dispatching ActorEventRecord's own argSlots[] array, not an
- * independent pointer. Target function not independently landed/verified.
+ * independent pointer.
  */
 void OpForwardTwoValues5(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;

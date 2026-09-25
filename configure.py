@@ -1189,9 +1189,9 @@ config.libs = [
             Object(NonMatching, "game/SpawnActorMarker.c"),  # fn_800CC190: allocates a type-0xD actor and spawns a marker on it - `arg1` is a real but unused ABI parameter forwarded straight through as AllocActor's own initData argument. Marker position is the actor's own position optionally summed with a linked node's (actor->next) same fields. Sole residual is a whole-function f0-vs-f4 scalar-float register-class tie-break, not chased further - see file's own comment.
             Object(Matching, "game/InvokeMarkerCallbackA.c"),
             Object(Matching, "game/LevelExitDebugFlagAndSoundThunks.c"),
-            Object(NonMatching, "game/InvokeMarkerCallbackD.c"),  # now uses ForwardToSndFXStartEx's real canonical (s32,s32,s32) signature - costs a real widening mask at this u16-typed call site; retail's own bytes still get linked via the asm-override path.
+            Object(Matching, "game/InvokeMarkerCallbackD.c"),  # PlaySfxPanned's real canonical params are (s32,s32), not (u16,u8) - the narrower types cost spurious masks at both this file's own ForwardToSndFXStartEx call AND its sole external caller (OpForwardTwoValues6). rawdiff IDENTICAL.
             Object(NonMatching, "game/InvokeMarkerCallbackE.c"),  # same reason as InvokeMarkerCallbackD.c above.
-            Object(NonMatching, "game/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40.c"),  # same reason as InvokeMarkerCallbackD.c above.
+            Object(Matching, "game/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40.c"),  # same fix as InvokeMarkerCallbackD.c above: real canonical params are (s32,s32). rawdiff IDENTICAL.
             Object(Matching, "game/ForwardVoidCallToGetSoundModeByte.c"),
             Object(Matching, "game/fn_800CD028.c"),
             Object(Matching, "game/fn_800CD290.c"),
