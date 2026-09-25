@@ -1,6 +1,39 @@
 #include <dolphin/types.h>
 #include "game/RenderSlotFlags.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
+#include "game/fn_8008CA48.h"
+
+/**
+ * @note Address: 0x8008CA48
+ * @note Size: 0x68
+ * @note Match: 90.38% (fuzzy)
+ *
+ * Appends a per-slot record into `a`'s own extraData substruct (index
+ * from a running u8 counter at extraData+0x20, incremented at the
+ * end): stores `b` at `extraData + idx*4 + 0x24`, `c` at
+ * `extraData + idx + 0x64`, `d` at `extraData + idx*4 + 0x44`. If the
+ * index is nonzero, immediately overwrites that same +0x64 byte with
+ * `c + (extraData + idx)->0x63` instead, and additionally stores `c`
+ * (unadjusted) at `extraData + idx + 0x65` - confirmed via ground-truth
+ * disasm. Was previously unclaimed, address-contiguous right before
+ * this file's own function; confirmed 1 real caller (game/
+ * ActorEventHandlerCluster_8002C040.c's OpForwardFourValues2). Real
+ * struct/field names unconfirmed - kept as raw offsets.
+ */
+void fn_8008CA48(s32 a, s32 b, s32 c, s32 d) {
+    u8 *extraData = *(void **) ((u8 *) a + 0x74);
+
+    *(s32 *) (extraData + extraData[0x20] * 4 + 0x24) = b;
+    extraData[extraData[0x20] + 0x64] = (u8) c;
+    *(s32 *) (extraData + extraData[0x20] * 4 + 0x44) = d;
+
+    if (extraData[0x20] != 0) {
+        extraData[extraData[0x20] + 0x64] = (u8) (c + extraData[extraData[0x20] + 0x63]);
+        extraData[extraData[0x20] + 0x65] = (u8) c;
+    }
+
+    extraData[0x20] = extraData[0x20] + 1;
+}
 
 /**
  * @note Address: 0x8008CAB0

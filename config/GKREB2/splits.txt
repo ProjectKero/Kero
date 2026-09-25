@@ -1453,7 +1453,7 @@ game/sweep/sweep_8008C654.c:
 	.text       start:0x8008C654 end:0x8008C6C8
 
 game/fn_8008CAB0.c:
-	.text       start:0x8008CAB0 end:0x8008CB1C
+	.text       start:0x8008CA48 end:0x8008CB1C
 
 game/AppendToFieldArray.c:
 	.text       start:0x8008DD40 end:0x8008DD60
