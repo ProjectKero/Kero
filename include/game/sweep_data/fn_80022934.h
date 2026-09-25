@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_80022934(void);
+void fn_80022934(void *a, void *b);
 
 #endif

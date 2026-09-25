@@ -203,7 +203,7 @@ game/fn_800224DC.c:
 	.text       start:0x800224DC end:0x80022718
 
 game/ObjectTriggerCheck.c:
-	.text       start:0x80022848 end:0x80022934
+	.text       start:0x80022848 end:0x8002299C
 
 game/LogoState.c:
 	.text       start:0x80022CBC end:0x80022DB0

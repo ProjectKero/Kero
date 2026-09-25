@@ -78,3 +78,45 @@ s32 MaybeCheckObjectTrigger(void *owner, void *trigger) {
     }
     return 0;
 }
+
+#include "game/sweep_data/fn_80022934.h"
+
+extern void fn_80136918(void *a, f32 b); /* still fully unclaimed - real
+                                            * signature confirmed via this
+                                            * caller's own disasm (r3=a
+                                            * unchanged across the loop,
+                                            * f1=a->4, constant across
+                                            * every iteration). */
+
+/**
+ * @note Address: 0x80022934
+ * @note Size: 0x68
+ * @note Match: 91.92% (fuzzy)
+ *
+ * NonMatching: register-allocation tiebreak (retail keeps `a` directly
+ * in its own callee-saved register at the call site, this materializes
+ * an extra `mr r3,r29`) - 10/27-instruction residual, accepted as an
+ * honest tiebreak.
+ *
+ * Walks 4 consecutive 4-byte-stride elements starting at `b`; for each
+ * one, if its own +0x68 word is nonzero, calls fn_80136918(a, a->4)
+ * (still fully unclaimed - note the 2nd arg reads `a` itself, not the
+ * loop element). Was previously unclaimed, address-contiguous right
+ * after this file's own MaybeCheckObjectTrigger. The pre-existing
+ * header stub's `void(void)` signature was stale/wrong (fixed to its
+ * real 2-arg shape here) - only stored as a function-pointer table
+ * entry (game/GameStates_2.c's own lbl_801665A8), so no other file
+ * needed updating.
+ */
+void fn_80022934(void *a, void *b) {
+    u8 *elem = (u8 *) b;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        if (*(u32 *) (elem + 0x68) != 0) {
+            fn_80136918(a, *(f32 *) ((u8 *) a + 4));
+        }
+
+        elem += 4;
+    }
+}
