@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_80141044.h"
+#include "game/MTRandomFloat.h"
 
 
 /* Real .sdata2 float constant, raw bits 0x19C161D5 (~2.0e-23) - an
@@ -16,7 +16,7 @@ extern const f32 kIntegrateRateZero;
  *
  * A generic "integrate then clamp" utility: unless `rate` exactly equals the
  * kIntegrateRateZero sentinel (skip integration entirely), adds `rate *
- * fn_80141044` (an unlanded, no-argument f32 function - likely a
+ * MTRandomFloat` (an unlanded, no-argument f32 function - likely a
  * delta-time/time-scale getter) to `value`, then clamps the result to [min,
  * max]. Extremely widely used -
  */
@@ -24,7 +24,7 @@ f32 MaybeIntegrateClampedValue(f32 value, f32 rate, f32 min, f32 max) {
     f32 result = value;
 
     if (kIntegrateRateZero != rate) {
-        result += rate * fn_80141044();
+        result += rate * MTRandomFloat();
     }
     if (result < min) {
         result = min;

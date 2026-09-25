@@ -56,5 +56,11 @@ void ForwardOffsetToThunk800CD5B4(s32 *arg0) {
 }
 
 void ForwardToThunk800CD3A8(void) {
-    ForwardToMaybeSafeCallFn80109248();
+    /* ForwardToMaybeSafeCallFn80109248 is genuinely 1-arg
+     * (SND_VOICEID) - see its own header - but this thunk's own real
+     * signature is confirmed 0-arg (its sole caller,
+     * OpForwardActorInitValue36, never sets up r3), so whatever it
+     * forwards is undefined leftover garbage either way; 0 is as valid
+     * as anything else here. */
+    ForwardToMaybeSafeCallFn80109248(0);
 }

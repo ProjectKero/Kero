@@ -10,7 +10,7 @@
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/fn_800AD458.h"
 #include "game/ConfigurePadRepeatState.h"
-#include "game/fn_80141044.h"
+#include "game/MTRandomFloat.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/FadeUpPicwickOverlay.h"
 #include "game/game.h"
@@ -56,7 +56,7 @@ extern const f32 lbl_8029EF20; /* 10.0 */
  *
  * Real logic, in order:
  * 1) Alloc + zero, then seed 6 randomized idle-animation timers
- *    (unk98/unk9C, unkA0[4]) via fn_80141044() (confirmed real 0-arg
+ *    (unk98/unk9C, unkA0[4]) via MTRandomFloat() (confirmed real 0-arg
  *    f32 RNG).
  * 2) availableCharacterMask (0xB4): base 0xF (4 always-available
  *    characters - bits 0-3 are Scooter/Picwick/Sluggy/Pan-Pan, per-user
@@ -168,12 +168,12 @@ void MaybeInitVsArenaState(void) {
     lbl_8029C198 = state;
     memset(state, 0, 0xD6C);
 
-    state->unk98 = lbl_8029EED0 * fn_80141044() + lbl_8029EF58;
-    state->unk9C = lbl_8029EED0 * fn_80141044() + lbl_8029EF58;
-    state->unkA0[0] = lbl_8029EEE8 * fn_80141044() + lbl_8029EF20;
-    state->unkA0[1] = lbl_8029EEE8 * fn_80141044() + lbl_8029EF20;
-    state->unkA0[2] = lbl_8029EEE8 * fn_80141044() + lbl_8029EF20;
-    state->unkA0[3] = lbl_8029EEE8 * fn_80141044() + lbl_8029EF20;
+    state->unk98 = lbl_8029EED0 * MTRandomFloat() + lbl_8029EF58;
+    state->unk9C = lbl_8029EED0 * MTRandomFloat() + lbl_8029EF58;
+    state->unkA0[0] = lbl_8029EEE8 * MTRandomFloat() + lbl_8029EF20;
+    state->unkA0[1] = lbl_8029EEE8 * MTRandomFloat() + lbl_8029EF20;
+    state->unkA0[2] = lbl_8029EEE8 * MTRandomFloat() + lbl_8029EF20;
+    state->unkA0[3] = lbl_8029EEE8 * MTRandomFloat() + lbl_8029EF20;
 
     state->availableCharacterMask = 0xF;
     if (*(u8 *) ((u8 *) saveSlot + 0x32) & 0x08) {

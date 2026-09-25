@@ -4,7 +4,7 @@
 #include "game/AdvanceAnimTimerAndEvaluate.h"
 #include "game/RotatePoint.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
-#include "game/fn_80141044.h"
+#include "game/MTRandomFloat.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/fn_80134D70.h"

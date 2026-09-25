@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/MTRandom.h"
+#include "game/MTRandomFloat.h"
 #include "game/FloatSplitUtil.h"
 #include "game/Fmodf.h"
 
@@ -88,6 +89,112 @@ typedef struct MTState {
 } MTState;
 
 extern MTState g_mtState;
+
+extern f32 lbl_802A0058; /* 1/2^32 (real .sdata2 float, confirmed by reading it back from the DOL) - the classic MT19937 [0,1) scale */
+extern f64 lbl_802A0060; /* 2^52 (real .sdata2 double, confirmed by reading it back from the DOL) - the classic int-to-double bit-trick bias */
+
+/* Shared helper (not a real retail function - retail duplicates this
+ * bit-trick inline at both of MTRandomFloat's own exit points, same as
+ * its 2 siblings do for their own temper+return tails; factored out
+ * here purely for readability since this file is already NonMatching). */
+static f32 MTTemperToFloat(u32 tempered) {
+    union {
+        u32 words[2];
+        f64 d;
+    } u;
+    u.words[0] = 0x43300000;
+    u.words[1] = tempered;
+    return (f32) (u.d - lbl_802A0060) * lbl_802A0058;
+}
+
+/**
+ * @note Address: 0x80141044
+ * @note Size: 0x228
+ * @note Match: 68.57% (fuzzy)
+ *
+ * Same Mersenne Twister generator/state as MTRandom/MTRandomSmall (see
+ * the file's top comment) - was previously unclaimed, ~43 call sites
+ * project-wide. Instead of returning the tempered u32 directly, converts
+ * it to a float in [0, 1) via the classic "combine with a 2^52-biased
+ * double, subtract the bias" trick (avoids a slow int-to-float
+ * conversion instruction) then scales by 1/2^32 - confirmed via
+ * ground-truth disasm (the real .sdata2 constants read back exactly as
+ * 4503599627370496.0 and 2.3283064365386963e-10). Genuinely its own full
+ * copy of the twist+temper logic in retail, same as its 2 siblings.
+ */
+f32 MTRandomFloat(void) {
+    u32 y;
+
+    if (--g_mtState.left < 0) {
+        u32 *mt = g_mtState.mt;
+        u32 *dst;
+        u32 *src;
+        u32 *srcM;
+        u32 next;
+        s32 count;
+
+        if (g_mtState.left < -1) {
+            u32 seed = 0x1105;
+            u32 *p = &mt[1];
+
+            mt[0] = seed;
+            for (count = MT_N; --count;) {
+                seed *= 0x10DCD;
+                *p = seed;
+                p++;
+            }
+        }
+
+        g_mtState.left = MT_N - 1;
+        y = mt[0];
+        g_mtState.next = &mt[1];
+        next = mt[1];
+        dst = mt;
+        src = &mt[2];
+        srcM = &mt[MT_M];
+        for (count = MT_N - MT_M + 1; --count;) {
+            u32 hi = (y & MT_UPPER_MASK) | (next & MT_LOWER_MASK);
+            u32 bit = next & 1;
+            y = next;
+            next = *src;
+            src++;
+            *dst = *srcM ^ (hi >> 1) ^ (MT_MATRIX_A & -(s32) bit);
+            dst++;
+            srcM++;
+        }
+        srcM = mt;
+        for (count = MT_M; --count;) {
+            u32 hi = (y & MT_UPPER_MASK) | (next & MT_LOWER_MASK);
+            u32 bit = next & 1;
+            y = next;
+            next = *src;
+            src++;
+            *dst = *srcM ^ (hi >> 1) ^ (MT_MATRIX_A & -(s32) bit);
+            dst++;
+            srcM++;
+        }
+        {
+            u32 last = mt[0];
+            u32 hi = (y & MT_UPPER_MASK) | (last & MT_LOWER_MASK);
+            u32 bit = last & 1;
+            *dst = *srcM ^ (hi >> 1) ^ (MT_MATRIX_A & -(s32) bit);
+
+            y = last;
+            y ^= y >> 11;
+            y ^= (y << 7) & 0x9D2C5680U;
+            y ^= (y << 15) & 0xEFC60000U;
+            y ^= y >> 18;
+            return MTTemperToFloat(y);
+        }
+    }
+
+    y = *g_mtState.next++;
+    y ^= y >> 11;
+    y ^= (y << 7) & 0x9D2C5680U;
+    y ^= (y << 15) & 0xEFC60000U;
+    y ^= y >> 18;
+    return MTTemperToFloat(y);
+}
 
 /**
  * @note Address: 0x80141454

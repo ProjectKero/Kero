@@ -2,7 +2,7 @@
 #include "game/ActorManager.h"
 #include "game/GameSystem.h"
 #include "game/fn_800ABF8C.h"
-#include "game/fn_80141044.h"
+#include "game/MTRandomFloat.h"
 #include "game/FreeIndexedElementArray.h"
 #include "game/sweep/fn_80010130.h"
 #include "game/InitAspectRatioStructAndPlaySound.h"
@@ -39,7 +39,7 @@ extern f32 lbl_8029EA74;
  * the active player's own `+0x58` field into `ctx->470`, forwards
  * `ctx->460`/`ctx->300` to `InitAspectRatioStructAndPlaySound` (the already-landed "aspect-ratio
  * struct init + UI sound" helper, game/InitAspectRatioStructAndPlaySound.c), and seeds
- * `ctx->710` from an oscillator (`fn_80141044`) scaled/offset by
+ * `ctx->710` from an oscillator (`MTRandomFloat`) scaled/offset by
  * `lbl_8029EA44`/`lbl_8029EA70`.
  *
  * With no active pad (`pad == NULL`, e.g. no player assigned), reads a
@@ -89,7 +89,7 @@ s32 fn_80096540(void *ctx_, PadSlot *pad, f32 dt) {
         }
 
         InitAspectRatioStructAndPlaySound(ctx + 0x460, ctx + 0x300);
-        *(f32 *) (ctx + 0x710) = (lbl_8029EA44 * fn_80141044()) + lbl_8029EA70;
+        *(f32 *) (ctx + 0x710) = (lbl_8029EA44 * MTRandomFloat()) + lbl_8029EA70;
         ctx[2] = (u8) (ctx[2] + 1);
     }
 

@@ -7,7 +7,7 @@
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/SetConfigStateWord.h"
 #include "game/PoolNodeList.h"
-#include "game/fn_80141044.h"
+#include "game/MTRandomFloat.h"
 #include "game/fn_8004B898.h"
 #include "game/fn_8004BEE4.h"
 #include "game/CompareConfigStateWords.h"
@@ -455,7 +455,7 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
                 M2C_FIELD(sub, u8 *, 0x1C) = 0U;
             } else if (*M2C_FIELD(rec, s32 **, 0x74) & 0x80000000) {
                 M2C_FIELD(rec, s32 *, 0x10) = (s32) (M2C_FIELD(rec, s32 *, 0x10) | 0x40);
-                M2C_FIELD(sub, f32 *, 0x34) = (f32) ((lbl_8029D4F0 * fn_80141044()) + lbl_8029D4F4);
+                M2C_FIELD(sub, f32 *, 0x34) = (f32) ((lbl_8029D4F0 * MTRandomFloat()) + lbl_8029D4F4);
                 M2C_FIELD(sub, u8 *, 0x1C) = 0xCU;
             }
             break;
@@ -518,7 +518,7 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
                 M2C_FIELD(sub, u8 *, 0x1C) = 0U;
             } else if (*M2C_FIELD(rec, s32 **, 0x74) & 0x80000000) {
                 M2C_FIELD(rec, s32 *, 0x10) = (s32) (M2C_FIELD(rec, s32 *, 0x10) | 0x40);
-                M2C_FIELD(sub, f32 *, 0x34) = (f32) ((lbl_8029D4F0 * fn_80141044()) + lbl_8029D4F4);
+                M2C_FIELD(sub, f32 *, 0x34) = (f32) ((lbl_8029D4F0 * MTRandomFloat()) + lbl_8029D4F4);
                 M2C_FIELD(sub, u8 *, 0x1C) = 0xCU;
             }
             break;

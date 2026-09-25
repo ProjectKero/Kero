@@ -4,7 +4,7 @@
 #include "game/ActorManager.h"
 #include "game/GroundProbeAsm.h"
 #include "game/fn_80041A14.h"
-#include "game/fn_80141044.h"
+#include "game/MTRandomFloat.h"
 #include "game/RotatePoint.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/fn_800224DC.h"
@@ -228,7 +228,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
                         *(s32 *) (companion + 0x100) = aim[2];
                     } else {
                         Mtx44 mtx;
-                        fn_801420F8(mtx, lbl_8029CB7C * (fn_80141044() - lbl_8029CAE8));
+                        fn_801420F8(mtx, lbl_8029CB7C * (MTRandomFloat() - lbl_8029CAE8));
                         RotatePoint(companion + 0xf8, companion + 0xf8, mtx);
                     }
                 }
@@ -263,7 +263,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
                     *(f32 *) (self + 0x3c) = bound;
                 }
 
-                dur = fn_80041A14(lbl_8029CAD0 + fn_80141044(), lbl_8029CB38, *(f32 *) (companion + 0x18));
+                dur = fn_80041A14(lbl_8029CAD0 + MTRandomFloat(), lbl_8029CB38, *(f32 *) (companion + 0x18));
                 marker = *(u8 **) (companion + 0x110);
                 *(f32 *) (marker + 0xc) = lbl_8029CB38;
                 *(f32 *) (marker + 0) = dur;

@@ -39,7 +39,7 @@
 #include "game/UpdateSwingCorridorMovementState.h"
 #include "game/fn_80011DD0.h"
 #include "game/fn_8001211C.h"
-#include "game/fn_80141044.h"
+#include "game/MTRandomFloat.h"
 #include "game/fn_80134D70.h"
 #include "game/fn_80006F3C.h"
 #include "game/fn_8004F6A4.h"
@@ -1374,7 +1374,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
             /* Both sub-paths below fall through into the SAME "build and
              * spawn the trail marker" tail (real disasm: the counter>4
              * path's fn_800224DC(0xE) is immediately followed by an
-             * unconditional branch INTO the fn_80141044/marker-build
+             * unconditional branch INTO the MTRandomFloat/marker-build
              * code, not a separate exit) - only the extra 0x14D/0xF4
              * events and the fn_80006F3C-vs-fn_801420F8 reflect step are
              * skipped when the counter overflows. */
@@ -1403,12 +1403,12 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                     *(s32 *) (obj + 0xfc) = vecOut[1];
                     *(s32 *) (obj + 0x100) = vecOut[2];
                 } else {
-                    fn_801420F8(rotMtx, lbl_8029CB7C * (fn_80141044() - lbl_8029CAE8));
+                    fn_801420F8(rotMtx, lbl_8029CB7C * (MTRandomFloat() - lbl_8029CAE8));
                     RotatePoint(obj + 0xf8, obj + 0xf8, rotMtx);
                 }
             }
 
-            angle = fn_80141044();
+            angle = MTRandomFloat();
             marker = *(void **) (obj + 0x110);
             *(f32 *) ((u8 *) marker + 0xc) = lbl_8029CB38;
             *(f32 *) ((u8 *) marker + 0x0) = fn_80041A14(lbl_8029CAD0 + angle, lbl_8029CB38, *(f32 *) (obj + 0x18));
@@ -1873,7 +1873,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                              * (real disasm: the counter>4 path's
                              * fn_800224DC(0xE) is immediately followed by
                              * an unconditional branch INTO the
-                             * fn_80141044/marker-build code, not a
+                             * MTRandomFloat/marker-build code, not a
                              * separate exit) - only the extra 0x14D/0xF4
                              * events and the fn_80006F3C-vs-fn_801420F8
                              * reflect step are skipped when the counter
@@ -1907,12 +1907,12 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                                     *(s32 *) (obj + 0xfc) = vecOut[1];
                                     *(s32 *) (obj + 0x100) = vecOut[2];
                                 } else {
-                                    fn_801420F8(rotMtx, lbl_8029CB7C * (fn_80141044() - lbl_8029CAE8));
+                                    fn_801420F8(rotMtx, lbl_8029CB7C * (MTRandomFloat() - lbl_8029CAE8));
                                     RotatePoint(obj + 0xf8, obj + 0xf8, rotMtx);
                                 }
                             }
 
-                            angle = fn_80141044();
+                            angle = MTRandomFloat();
                             marker = *(void **) (obj + 0x110);
                             *(f32 *) ((u8 *) marker + 0xc) = lbl_8029CB38;
                             *(f32 *) ((u8 *) marker + 0x0) = fn_80041A14(lbl_8029CAD0 + angle, lbl_8029CB38, *(f32 *) (obj + 0x18));

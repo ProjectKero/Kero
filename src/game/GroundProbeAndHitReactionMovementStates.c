@@ -7,7 +7,7 @@
 #include "game/AdvanceAnimTimerAndEvaluate.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/fn_80041A14.h"
-#include "game/fn_80141044.h"
+#include "game/MTRandomFloat.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/RotatePoint.h"
@@ -581,7 +581,7 @@ block_19:
                     *(f32 *) (obj + 0x100) = *(f32 *) ((u8 *) found + 8);
                     fn_80140E6C(obj + 0xF8);
 
-                    angle = fn_80141044();
+                    angle = MTRandomFloat();
                     marker = *(void **) (obj + 0x110);
                     *(f32 *) ((u8 *) marker + 0xC) = lbl_8029CAD4;
                     *(f32 *) ((u8 *) marker + 0x0) = fn_80041A14((lbl_8029CAE8 * angle) + lbl_8029CAE8, lbl_8029CAD4, *(f32 *) (obj + 0x18));

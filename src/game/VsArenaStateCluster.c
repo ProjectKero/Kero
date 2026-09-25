@@ -16,7 +16,7 @@
 #include "game/MTRandom.h"
 #include "game/TickChampionActorManagerFrame.h"
 #include "game/FadeUpPicwickOverlay.h"
-#include "game/fn_80141044.h"
+#include "game/MTRandomFloat.h"
 #include "m2c_macros.h"
 #include "game/TickApproachIntegratorWidget.h"
 #include "game/GetNextPadSlot.h"
@@ -481,11 +481,11 @@ loop_316:
             if (state->unk98 < lbl_8029EEC8) {
                 if (state->unk90 != 0) {
                     state->unk90 = 0;
-                    state->unk98 = (lbl_8029EED0 * fn_80141044()) + lbl_8029EECC;
+                    state->unk98 = (lbl_8029EED0 * MTRandomFloat()) + lbl_8029EECC;
                 } else {
                     randBit = MTRandomSmall() & 1;
                     state->unk90 = (u8) (randBit + 1);
-                    state->unk98 = (lbl_8029EED8 * fn_80141044()) + lbl_8029EED4;
+                    state->unk98 = (lbl_8029EED8 * MTRandomFloat()) + lbl_8029EED4;
                 }
             }
             break;
@@ -575,10 +575,10 @@ loop_316:
             if (state->unk9C < lbl_8029EEC8) {
                 if (state->unk91 != 0) {
                     state->unk91 = 0;
-                    state->unk9C = (lbl_8029EED0 * fn_80141044()) + lbl_8029EECC;
+                    state->unk9C = (lbl_8029EED0 * MTRandomFloat()) + lbl_8029EECC;
                 } else {
                     state->unk91 = 1;
-                    state->unk9C = (lbl_8029EED8 * fn_80141044()) + lbl_8029EED4;
+                    state->unk9C = (lbl_8029EED8 * MTRandomFloat()) + lbl_8029EED4;
                 }
             }
             break;
@@ -675,7 +675,7 @@ loop_316:
                     case 0:
                         randBit = MTRandomSmall() & 1;
                         state->unk92[slotIndex] = (u8) (randBit + 1);
-                        state->unkA0[slotIndex] = (lbl_8029EED4 * fn_80141044()) + lbl_8029EEE4;
+                        state->unkA0[slotIndex] = (lbl_8029EED4 * MTRandomFloat()) + lbl_8029EEE4;
                         break;
                     case 4:
                         state->unk92[slotIndex] = 3;
@@ -683,7 +683,7 @@ loop_316:
                         break;
                     default:
                         state->unk92[slotIndex] = 0;
-                        state->unkA0[slotIndex] = (lbl_8029EEE8 * fn_80141044()) + lbl_8029EECC;
+                        state->unkA0[slotIndex] = (lbl_8029EEE8 * MTRandomFloat()) + lbl_8029EECC;
                         break;
                     }
                 }

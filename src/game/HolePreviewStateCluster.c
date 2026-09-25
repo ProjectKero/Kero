@@ -39,7 +39,7 @@
 #include "game/PlayUISound.h"
 #include "game/MTRandom.h"
 #include "game/TickChampionActorManagerFrame.h"
-#include "game/fn_80141044.h"
+#include "game/MTRandomFloat.h"
 #include "game/FadeUpPicwickOverlay.h"
 #include "game/SaveSlotState.h"
 #include "game/DrawQuad.h"
@@ -528,10 +528,10 @@ void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
         if (state->timer < lbl_8029EF7C) {
             if (state->useRandomRetarget != 0) {
                 state->useRandomRetarget = 0;
-                state->timer = (lbl_8029EF84 * fn_80141044()) + lbl_8029EF80;
+                state->timer = (lbl_8029EF84 * MTRandomFloat()) + lbl_8029EF80;
             } else {
                 state->useRandomRetarget = (u8) ((MTRandomSmall() & 1) + 1);
-                state->timer = (lbl_8029EF8C * fn_80141044()) + lbl_8029EF88;
+                state->timer = (lbl_8029EF8C * MTRandomFloat()) + lbl_8029EF88;
             }
         }
 

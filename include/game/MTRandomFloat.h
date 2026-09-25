@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-f32 fn_80141044(void);
+f32 MTRandomFloat(void);
 
 #endif

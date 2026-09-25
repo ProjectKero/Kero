@@ -7,7 +7,7 @@
 #include "game/fn_800224DC.h"
 #include "game/fn_80041A14.h"
 #include "game/fn_80134D70.h"
-#include "game/fn_80141044.h"
+#include "game/MTRandomFloat.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/Fmodf.h"
@@ -44,7 +44,7 @@ extern void *fn_8002F588(void *ctx);
  * a 2nd call site (case 6) only has 2 live registers at the real call -
  * the 3rd argument's register is unconfirmed/possibly dead there,
  * passed as NULL (known non-byte-exact residual). */
-/* real 2-arg signature confirmed via ground-truth disasm at this call site (game/FloatSplitUtil.c) - x is fn_80141044()'s own return value, passed through implicitly (f1 never reloaded between the two `bl`s) */
+/* real 2-arg signature confirmed via ground-truth disasm at this call site (game/FloatSplitUtil.c) - x is MTRandomFloat()'s own return value, passed through implicitly (f1 never reloaded between the two `bl`s) */
 
 extern void *g_levelData;
 extern MotionTrailBuffer g_motionTrailBuffer;
@@ -84,8 +84,8 @@ static f32 lbl_80168888[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066
  * NonMatching, 544 real diffs. Real struct shapes for `temp_r30`/the
  * actor record kept as raw M2C_FIELD offset casts, not independently
  * confirmed; not chased to byte parity given this function's size.
- * `Fmodf(fn_80141044(), lbl_8029D534)` - the 1st argument is
- * `fn_80141044()`'s return value, not dropped; Fmodf's real signature
+ * `Fmodf(MTRandomFloat(), lbl_8029D534)` - the 1st argument is
+ * `MTRandomFloat()`'s return value, not dropped; Fmodf's real signature
  * is 2-arg (game/FloatSplitUtil.c). Case 0's `doTransition` block and
  * case 7's loop both index `g_motionTrailBuffer`'s (include/game/
  * MotionTrailBuffer.h) parallel arrays by a shared `i` rather than
@@ -422,7 +422,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
                 f32 speed = fn_80041A14(0.0f, lbl_8029D530, M2C_FIELD(anim, f32 *, 0x18));
                 f32 rand = (f32) fn_80042AE8();
                 (void) dist;
-                fn_80022108(slot1C, 0, (Fmodf(fn_80141044(), lbl_8029D534) * rand) + speed, lbl_8029D530);
+                fn_80022108(slot1C, 0, (Fmodf(MTRandomFloat(), lbl_8029D534) * rand) + speed, lbl_8029D530);
             }
             M2C_FIELD(temp_r30, void **, 0x1C) = NULL;
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);

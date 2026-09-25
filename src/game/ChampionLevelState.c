@@ -17,7 +17,7 @@
 #include "game/SetAnimChannelNodeFlag.h"
 #include "game/fn_8012F588.h"
 #include "game/fn_80134D70.h"
-#include "game/fn_80141044.h"
+#include "game/MTRandomFloat.h"
 #include "game/FreeIndexedElementArray.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/ActorManagerViewportWidgetHelpers.h"
@@ -400,7 +400,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
 
         var_r3 = (u8 *) arg0 + 0x14;
         var_r4 = 0;
-        M2C_FIELD(arg0, f32 *, 0x710) = (f32) ((lbl_8029C950 * fn_80141044()) + lbl_8029C99C);
+        M2C_FIELD(arg0, f32 *, 0x710) = (f32) ((lbl_8029C950 * MTRandomFloat()) + lbl_8029C99C);
         while (var_r4 < (s32) M2C_FIELD(arg0, u8 *, 0xC)) {
             s32 mask = (var_r4 == (s32) M2C_FIELD(arg0, u8 *, 0xE)) ? 0xDFFFFFBF : (0x20000000 | 0x40);
             s32 apply = (var_r4 == (s32) M2C_FIELD(arg0, u8 *, 0xE)) ? 0 : 1;

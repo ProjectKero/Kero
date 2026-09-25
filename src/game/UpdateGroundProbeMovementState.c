@@ -8,7 +8,7 @@
 #include "game/ComputeDistanceHelpers.h"
 #include "game/fn_80041A14.h"
 #include "game/fn_8003ED64.h"
-#include "game/fn_80141044.h"
+#include "game/MTRandomFloat.h"
 #include "game/QueryCollisionTreeRange.h"
 #include "game/fn_8003E3D4.h"
 #include "game/fn_800B32D0.h"
@@ -396,12 +396,12 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
             }
             if ((dist3D < 0.0f ? -dist3D : dist3D) > lbl_8029CB08) {
                 Mtx44 mtx;
-                fn_801420F8(mtx, lbl_8029CAD0 * (fn_80141044() - lbl_8029CAE8), lbl_8029CAE8);
+                fn_801420F8(mtx, lbl_8029CAD0 * (MTRandomFloat() - lbl_8029CAE8), lbl_8029CAE8);
                 RotatePoint(obj + 0xf8, obj + 0xf8, mtx);
             }
             {
                 u8 *marker = *(u8 **) (obj + 0x110);
-                f32 dur = fn_80141044();
+                f32 dur = MTRandomFloat();
 
                 *(f32 *) (marker + 0xc) = lbl_8029CB38;
                 *(f32 *) (marker + 0) = fn_80041A14((lbl_8029CAD0 * dist3D * dur) + lbl_8029CAE4, lbl_8029CB38, *(f32 *) (obj + 0x18));

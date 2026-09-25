@@ -6,7 +6,7 @@
 #include "game/GameSystem.h"
 #include "game/MTRandom.h"
 #include "game/fn_80134D70.h"
-#include "game/fn_80141044.h"
+#include "game/MTRandomFloat.h"
 #include "game/fn_800482D4.h"
 #include "game/fn_800478EC.h"
 #include "game/fn_80010F90.h"
@@ -162,7 +162,7 @@ static void UpdateCourseSelectPickerHighlight(CourseSelectState *state, void *lo
                 state->pickerPhase = 4;
                 fn_800482D4(pickerActor, 1);
                 state->pickerTimer = lbl_8029D390;
-                state->pickerThreshold = (lbl_8029D3E8 * fn_80141044()) + lbl_8029D3B8;
+                state->pickerThreshold = (lbl_8029D3E8 * MTRandomFloat()) + lbl_8029D3B8;
             }
             break;
         case 4:
@@ -177,7 +177,7 @@ static void UpdateCourseSelectPickerHighlight(CourseSelectState *state, void *lo
         case 1:
             if (*(u8 *) ((u8 *) pickerAnim + 0x7A) == 0 && *(s32 *) ((u8 *) pickerAnim + 0xBC) == 0) {
                 state->pickerTimer = lbl_8029D390;
-                state->pickerThreshold = (lbl_8029D3B4 * fn_80141044()) + lbl_8029D3EC;
+                state->pickerThreshold = (lbl_8029D3B4 * MTRandomFloat()) + lbl_8029D3EC;
                 state->pickerPhase = 0;
                 *(f32 *) ((u8 *) pickerAnim + 0xC4) = lbl_8029D384;
             }
@@ -389,7 +389,7 @@ s32 MaybeUpdateCourseSelectIdle(CourseSelectState *state, PadSlot *pad, f32 dt) 
     case 2:
         if (*(u8 *) ((u8 *) blinkAnim + 0x7A) == 0 && *(s32 *) ((u8 *) blinkAnim + 0xC0) == -1) {
             state->blinkTimer = lbl_8029D390;
-            state->blinkThreshold = (lbl_8029D3E8 * fn_80141044()) + lbl_8029D3E8;
+            state->blinkThreshold = (lbl_8029D3E8 * MTRandomFloat()) + lbl_8029D3E8;
             state->blinkPhase = 0;
             *(s32 *) ((u8 *) blinkAnim + 0xC0) = 0;
         }

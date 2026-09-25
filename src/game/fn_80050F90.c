@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_80141044.h"
+#include "game/MTRandomFloat.h"
 
 extern const f32 kFadeZero; /* 0.0f */
 extern const f32 kFadeJitterScale; /* 0.2f */
@@ -22,13 +22,13 @@ extern const f32 kFadeRateB; /* -0.20000002f */
  * thresholds + a fixed "hold" level, +0x50/+0x54/+0x58/+0x5C = 3 zeros +
  * a rate scaled by `farg0`) from 2 fixed presets, selected by whether
  * `arg0`'s own +0x74 substruct's +0x1F byte equals 1. Both presets
- * subtract a shared `0.2f * fn_80141044()` jitter term from the first 3
+ * subtract a shared `0.2f * MTRandomFloat()` jitter term from the first 3
  * thresholds. Real struct/field names and function name unconfirmed; no
  * caller found yet.
  */
 void fn_80050F90(void *arg0, void *arg1, f32 farg0) {
     void *sub = *(void **) ((u8 *) arg0 + 0x74);
-    f32 jitter = kFadeJitterScale * fn_80141044();
+    f32 jitter = kFadeJitterScale * MTRandomFloat();
 
     if (*(u8 *) ((u8 *) sub + 0x1F) == 1) {
         *(f32 *) ((u8 *) arg1 + 0x40) = kFadeOne - jitter;
