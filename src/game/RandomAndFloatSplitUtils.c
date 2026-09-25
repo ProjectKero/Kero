@@ -1,8 +1,41 @@
 #include <dolphin/types.h>
+#include "game/fn_80141024.h"
 #include "game/MTRandom.h"
 #include "game/MTRandomFloat.h"
 #include "game/FloatSplitUtil.h"
 #include "game/Fmodf.h"
+
+#if defined(__MWERKS__)
+#define ASM asm
+#else
+#define ASM
+#endif
+
+/**
+ * @note Address: 0x80141024
+ * @note Size: 0x20
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Scales a 4-float vector `src` by scalar `scale`, storing the result
+ * into `dest` (`dest[i] = src[i] * scale` for i in 0..3) - a real
+ * Gekko paired-single `ps_muls0` scale, hand-transcribed as an asm
+ * island to guarantee exact codegen. Was previously unclaimed, address-
+ * contiguous right before this file's own MTRandomFloat; sole real
+ * caller (fn_80052168, itself still fully unclaimed) not yet
+ * independently landed.
+ */
+void fn_80141024(register f32 *dest, register f32 *src, register f32 scale) {
+#ifdef __MWERKS__ // clang-format off
+    ASM {
+        psq_l  f0, 0(src), 0, 0
+        psq_l  f1, 8(src), 0, 0
+        ps_muls0 f0, f0, scale
+        ps_muls0 f1, f1, scale
+        psq_st f0, 0(dest), 0, 0
+        psq_st f1, 8(dest), 0, 0
+    }
+#endif // clang-format on
+}
 
 #define MT_N 624
 #define MT_M 397
