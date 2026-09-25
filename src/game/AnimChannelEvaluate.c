@@ -158,7 +158,7 @@ void MaybeEvaluateAnimChannel(void *channelSet, s32 channelIndex, u32 time) {
 /**
  * @note Address: 0x8012AB2C
  * @note Size: 0x74
- * @note Match: 72.24% (fuzzy)
+ * @note Match: 91.72% (fuzzy)
  *
  * Scans channel `channelIndex`'s own keyframe array (same track layout as
  * MaybeEvaluateAnimChannel, fn_8012A8F0 - `*(channelSet+4)` is the shared

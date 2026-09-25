@@ -41,7 +41,7 @@ extern f32 kScreenFadeOverlayZero; /* shared with game/SetScreenFadeOverlayThres
 /**
  * @note Address: 0x8013FD1C
  * @note Size: 0x320
- * @note Match: 86.17% (fuzzy)
+ * @note Match: 82.85% (fuzzy)
  *
  * The shared `g_screenFadeOverlay`'s own "flush"/draw - real caller
  * convention (per every already-landed caller's own comment, e.g.

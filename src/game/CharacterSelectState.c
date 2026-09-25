@@ -614,7 +614,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
 /**
  * @note Address: 0x80084DB4
  * @note Size: 0x7C
- * @note Match: 76.39% (fuzzy)
+ * @note Match: 86.39% (fuzzy)
  *
  * See game/CharacterSelectState.h for the full writeup.
  */

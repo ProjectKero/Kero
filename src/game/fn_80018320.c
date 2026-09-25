@@ -57,7 +57,7 @@ extern u8 lbl_80166450[0x28]; /* shared row-table blob, see game/UpdateYWindowMo
 /**
  * @note Address: 0x80018320
  * @note Size: 0x52C
- * @note Match: 84.42% (fuzzy)
+ * @note Match: 81.76% (fuzzy)
  *
  * Swing-corridor cluster's shared "commit a hit reaction, maybe spawn a
  * swing-trail marker or hand off to UpdateSwingRotationMovementState"
