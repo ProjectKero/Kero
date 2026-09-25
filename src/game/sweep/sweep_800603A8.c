@@ -60,3 +60,46 @@ s32 fn_800603DC(void *arg0) {
 
 }
 
+#include <dolphin/types.h>
+#include "game/fn_800603FC.h"
+#include "game/ConfigureActorSubStateEffect.h"
+#include "game/InvokeMarkerCallbackA.h"
+
+/* Real signature confirmed via game/sweep/sweep_80032930.c's own m2c-derived
+ * definition - not yet split into its own canonical header. */
+extern s32 fn_80032930(void *arg0, u8 arg1, s32 (*arg2)(void *));
+
+extern const f32 lbl_8029DC00; /* 1.0f */
+extern const f32 lbl_8029DC04; /* 15.0f */
+
+/**
+ * @note Address: 0x800603FC
+ * @note Size: 0x94
+ * @note Match: 99.86% (fuzzy)
+ *
+ * NonMatching: bge-vs-blt redundant branch condition MWCC quirk
+ * (1/37-instruction residual, same class as fn_80047A00), accepted
+ * as honest.
+ *
+ * Given `a`'s own +0x74 substruct (`tr`): calls
+ * ConfigureActorSubStateEffect(tr->0x44, a, 2, 1.0f), then
+ * fn_80032930(tr->0x44, 2, NULL), then PlaySfxAtPositionB(0xff,
+ * a+0x38, 15.0f). Increments `tr`'s own +0x27 counter byte; sets
+ * `tr`'s own +0x26 byte to 8 if the counter is now >= 4, else 9. Real
+ * caller confirmed (game/ActorEventHandlerCluster_8002DC24.c).
+ */
+void fn_800603FC(s32 a) {
+    u8 *tr = *(void **) ((u8 *) a + 0x74);
+
+    ConfigureActorSubStateEffect(*(void **) (tr + 0x44), (void *) a, 2, lbl_8029DC00);
+    fn_80032930(*(void **) (tr + 0x44), 2, NULL);
+    PlaySfxAtPositionB(0xff, (u8 *) a + 0x38, lbl_8029DC04);
+
+    tr[0x27] = tr[0x27] + 1;
+
+    if (tr[0x27] >= 4) {
+        tr[0x26] = 8;
+    } else {
+        tr[0x26] = 9;
+    }
+}

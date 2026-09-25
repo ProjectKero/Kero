@@ -1040,7 +1040,7 @@ game/PicwickState.c:
 	.text       start:0x8005F1A0 end:0x8005FBEC
 
 game/sweep/sweep_800603A8.c:
-	.text       start:0x800603A8 end:0x800603FC
+	.text       start:0x800603A8 end:0x80060490
 
 game/SetSubFieldsAndClampGap.c:
 	.text       start:0x80060B64 end:0x80060BEC

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ConfigureActorSubStateEffect.h"
 
 extern void fn_8003268C(void); /* still-undecompiled - real signature unconfirmed, referenced
                                  * here only by address as a sentinel/default-callback value. */
