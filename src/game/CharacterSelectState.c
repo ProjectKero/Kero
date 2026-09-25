@@ -614,14 +614,18 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
 /**
  * @note Address: 0x80084DB4
  * @note Size: 0x7C
- * @note Match: 99.94% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * See game/CharacterSelectState.h for the full writeup. Retail re-reads
  * `lbl_8029C0A8` fresh at each field access rather than caching it in a
- * local - reproducing that (no `state` local at all) closed the
- * residual from 86.39% to 99.94%. Remaining 2-byte gap: `dvdAssetEntry`
- * compiles to +0x1a8 here vs retail's +0x1b0 - the header's offset for
- * this one field may be wrong, not yet re-derived.
+ * local - reproducing that (no `state` local at all) closed most of the
+ * residual (86.39% -> 99.94%). The final 2-word gap was a real MWCC
+ * quirk: `((CharacterSelectState *) lbl_8029C0A8)->dvdAssetEntry`
+ * compiled to +0x1b0 instead of the field's real +0x1a8 offset (matches
+ * InitCharacterSelectState's own `state->dvdAssetEntry` access, which
+ * DOES get +0x1a8 correctly) - only this file's inline-repeated-cast
+ * access pattern hit it. Rewriting as a raw `*(void **)(base+0x1A8)`
+ * offset cast sidesteps it entirely. rawdiff IDENTICAL.
  */
 void ExitCharacterSelectState(void) {
     SetAmbientSoundChannel(0, 0);
@@ -629,9 +633,9 @@ void ExitCharacterSelectState(void) {
     if (((CharacterSelectState *) lbl_8029C0A8)->helpOverlayHandle != 0) {
         ReleasePadTriggerPopupRecord((void *) ((CharacterSelectState *) lbl_8029C0A8)->helpOverlayHandle);
     }
-    if (((CharacterSelectState *) lbl_8029C0A8)->dvdAssetEntry != NULL) {
-        GameHeapFree(((CharacterSelectState *) lbl_8029C0A8)->dvdAssetEntry);
-        ((CharacterSelectState *) lbl_8029C0A8)->dvdAssetEntry = NULL;
+    if (*(void **) ((u8 *) lbl_8029C0A8 + 0x1A8) != NULL) {
+        GameHeapFree(*(void **) ((u8 *) lbl_8029C0A8 + 0x1A8));
+        *(void **) ((u8 *) lbl_8029C0A8 + 0x1A8) = NULL;
     }
 
     FreeAllWidgetRecords();
