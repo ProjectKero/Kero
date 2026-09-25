@@ -27,7 +27,7 @@ extern VsSetupStringTable *g_activeVsSetupStringTable; /* real shape CONFIRMED v
  * `arg` unchanged. Very likely the Gashapon screen's own substate machine
  * (drives the +0x10 result-code field this function's own 2 switches
  * dispatch on below) - not independently decompiled yet. */
-extern void fn_80071E98(void *state, s32 arg);
+#include "game/sweep_data/fn_80071E98.h"
 /* Both still-unclaimed 1-arg siblings, called only with `state` from the
  * 2 switches below - real bodies not independently decompiled yet. */
 extern void fn_80072690(void *state);
