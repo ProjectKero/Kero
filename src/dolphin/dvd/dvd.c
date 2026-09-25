@@ -11,6 +11,8 @@
 #define DI_COVER_STATUS 1
 
 typedef void (*DVDStateFunc)(DVDCommandBlock *block);
+extern const char lbl_8029BE54[6]; /* "dvd.c" */
+extern const char lbl_80258E7C[0x34]; /* "DVDChangeDisk(): FST in the new disc is too big.   " */
 extern DVDCommandBlock *executing;
 extern DVDCommandBlock DummyCommandBlock;
 extern vu32 Canceling;
@@ -238,12 +240,18 @@ extern BOOL FatalErrorFlag;
  * is 0x18 (r31 saved at +0x14) - every non-prologue/epilogue instruction
  * is byte-identical. Tried `register`-qualifying the dead `cmdBlock`
  * parameter - no effect. Not chased further.
+ *
+ * The `OSPanic` string arguments are named externs
+ * (`lbl_8029BE54`/`lbl_80258E7C`, already claimed in symbols.txt), not
+ * inline literals - inline literals compiled to anonymous local `@N`
+ * pool entries instead of retail's real named relocations, adding 3
+ * extra diffs on top of the frame-size gap.
  */
 void stateReadingFST(DVDCommandBlock *cmdBlock) {
     DVDLastState = stateReadingFST;
 
     if (bootInfo->FSTMaxLength < BB2.FSTLength) {
-        OSPanic("dvd.c", 650, "DVDChangeDisk(): FST in the new disc is too big.   ");
+        OSPanic(lbl_8029BE54, 650, lbl_80258E7C);
     }
 
     DVDLowRead(bootInfo->FSTLocation, (BB2.FSTLength + 0x1F) & ~0x1F, BB2.FSTPosition, cbForStateReadingFST);
@@ -760,7 +768,7 @@ void cbForStateCheckID2(u32 intType) {
         if (bootInfo->FSTMaxLength >= BB2.FSTLength) {
             DVDLowRead(bootInfo->FSTLocation, (BB2.FSTLength + 0x1f) & ~0x1f, BB2.FSTPosition, cbForStateReadingFST);
         } else {
-            OSPanic("dvd.c", 650, "DVDChangeDisk(): FST in the new disc is too big.   ");
+            OSPanic(lbl_8029BE54, 650, lbl_80258E7C);
         }
         return;
     }
