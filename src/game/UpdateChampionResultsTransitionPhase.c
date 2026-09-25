@@ -6,6 +6,7 @@
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/fn_801397D0.h"
 #include "game/SetupAimTrailMarker.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -22,7 +23,6 @@ extern void *g_levelData;
 extern s32 g_textClearColor;
 extern u32 lbl_80164824[3]; /* see game/sweep_data/sweep_data_80164714.c's own declaration */
 
-extern f32 lbl_8029C8D8; /* 0.0f */
 extern f32 lbl_8029C900;
 extern f32 lbl_8029C914;
 extern f32 lbl_8029C918;
@@ -31,7 +31,7 @@ extern f32 lbl_8029C91C;
 /**
  * @note Address: 0x800086E4
  * @note Size: 0x3A8
- * @note Match: 83.10% (fuzzy)
+ * @note Match: 84.19% (fuzzy)
  *
  * `lbl_80164760+0x14`'s own state 10 - Champion mode's real "round/course
  * results transition" state: a themed background-color fade-in followed

@@ -30,12 +30,12 @@
 #include "game/OpSwapActorField0x17.h"
 #include "game/AlignedMtx44.h"
 #include "game/DolphinRuntimeState.h"
+#include "game/SharedConstants.h"
 
  /* was fn_801403E8, now landed - see game/TransformAndNormalizeVectors.c */
 extern const f32 kPi; /* angle/scale ratio constant, see ForwardLevelDataParams.c */
 extern const f32 kHalfCircleDegrees;
 extern Vec lbl_80166450[3]; /* identity axis table, see ActorEventHandlerCluster_80028B24.c */
-extern f32 lbl_8029CFB4;
 extern f32 lbl_8029CFC4;
 extern f32 lbl_8029CFC8;
 typedef struct {
@@ -307,7 +307,7 @@ void OpSetActorExtraDataIntFieldWithSignFlag0xC0(ActorEventRecord *dest, void *s
 /**
  * @note Address: 0x80029818
  * @note Size: 0x50
- * @note Match: 90% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry 423 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -340,7 +340,7 @@ void OpSetActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *stack)
 /**
  * @note Address: 0x80029868
  * @note Size: 0x50
- * @note Match: 90% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry 188 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via

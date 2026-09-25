@@ -3,14 +3,13 @@
 #include "game/Actor.h"
 #include "game/ReleaseActorPoolNode.h"
 
-extern const f32 lbl_8029D010;
-extern const f32 lbl_8029D014;
 #include "game/PoolNodeList.h" /* real canonical signature is 3-arg
                                          (s32, void*, void*) - the 3rd
                                          param is genuinely unread by
                                          the callee, matching this real
                                          historical call shape exactly. */
 
+#include "game/SharedConstants.h"
 /**
  * @note Address: 0x8002F588
  * @note Size: 0x38

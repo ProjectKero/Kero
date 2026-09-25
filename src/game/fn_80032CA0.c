@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 
-extern const f32 kZeroDuration;
 
 /**
  * @note Address: 0x80032CA0

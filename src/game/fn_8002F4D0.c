@@ -2,14 +2,13 @@
 #include "game/AllocActor.h"
 #include "game/Actor.h"
 #include "game/ActorType8ExtraData.h"
+#include "game/SharedConstants.h"
 
-extern f32 lbl_8029D010;
-extern f32 lbl_8029D014;
 
 /**
  * @note Address: 0x8002F4D0
  * @note Size: 0x68
- * @note Match: 81.92% (fuzzy)
+ * @note Match: 97.69% (fuzzy)
  *
  * Same AllocActor(8, initData, -1) shape as the already-landed
  * game/AllocActorWithBytes.c, but hardcoding a fixed

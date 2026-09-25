@@ -22,6 +22,7 @@
 #include "game/fn_800BD6A8.h"
 #include "game/fn_800BD73C.h"
 #include "game/SetupAimTrailMarker.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -45,7 +46,6 @@
 #include "game/PlaceAimTurnChildActors.h"
 #include "game/MaybeSetTargetIdAndFlag.h"
 extern f32 lbl_8029C8D4;
-extern f32 lbl_8029C8D8; /* 0.0f */
 extern f32 lbl_8029C8DC;
 extern f32 lbl_8029C900;
 extern f32 lbl_8029C91C;

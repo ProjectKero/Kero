@@ -10,6 +10,7 @@
 #include "game/fn_80040FEC.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/PlaceAimTurnChildActors.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -21,7 +22,6 @@
 extern void *g_levelData;
 extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant, row[1] (+0xC) - see game/DrawChampionAimRibbon.c's own doc comment and this project's many other established callers of this same object */
 
-extern f32 kRoundDataField0x3CZero; /* 0.0f, see game/SetupAimTurnState.c's own extern comment */
 extern f32 lbl_8029E9E4;            /* see game/SetupAimTurnState.c's own extern comment */
 extern f32 lbl_8029E9F4;            /* see game/SetupAimTurnState.c's own extern comment */
 extern f32 lbl_8029EA0C;            /* see game/SetupAimTurnState.c's own extern comment - stick-byte normalize divisor */
@@ -39,7 +39,7 @@ extern f32 lbl_8029BFE8; /* real "did this actually change" epsilon, tested via 
 /**
  * @note Address: 0x80095534
  * @note Size: 0x660
- * @note Match: 76.45% (fuzzy)
+ * @note Match: 77.10% (fuzzy)
  *
  * Real "aim/power refine + throw-direction resolve" delegate for the
  * Attract Mode aim/turn subsystem - called as `(ctx, actor, padEvent, dt)`

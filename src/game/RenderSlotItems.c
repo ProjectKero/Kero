@@ -13,10 +13,10 @@
  * mismatch pattern documented on several sibling files; kept local
  * rather than switching to the shared header. */
 #include "game/Nop_800AA830.h"
+#include "game/SharedConstants.h"
 
  /* was fn_801404E0, now landed - see game/TransformPoint.c */
 
-extern f32 kHalf;
 
 /**
  * @note Address: 0x80057EF0

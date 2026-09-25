@@ -16,6 +16,7 @@
 #include "game/fn_800224DC.h"
 #include "game/FindNearestNodeAndCacheResult.h"
 #include "game/fn_80040FEC.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -99,16 +100,13 @@
         fn_80140E6C((SELF) + 0x5c); \
     } while (0)
 
-extern const f32 kHalf; /* 0.5f */
 extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant, row[1] (+0xC) used as a fixed cross-product axis - see game/DrawChampionAimRibbon.c's own doc comment */
 extern s16 lbl_80169554[]; /* per-hazard marker-callback-index table, indexed by fn_800063B4()'s own return - real element count/shape unconfirmed */
 extern void *g_levelData;
 extern void *lbl_8029C068; /* real type is a pointer, see game/InitRumbleChannelPattern.h's own doc comment */
 extern f32 lbl_8029CAD0;
-extern f32 lbl_8029CAD4;
 extern f32 lbl_8029CAD8;
 extern f32 lbl_8029CADC;
-extern f32 lbl_8029CAE4;
 extern f32 lbl_8029CB08;
 extern f32 lbl_8029CB14;
 extern f32 lbl_8029CB64;
@@ -170,7 +168,7 @@ extern f32 lbl_8029CB74;
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 67.43% (fuzzy)
+ * @note Match: 68.66% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState/
  * UpdateSwingCorridorMovementState (same actor movement/collision cluster) - shares their

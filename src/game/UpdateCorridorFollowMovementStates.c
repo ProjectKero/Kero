@@ -20,6 +20,7 @@
 #include "game/fn_800B32D0.h"
 #include "game/fn_800B7328.h"
 #include "game/ResolvedCourseHandle.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -34,19 +35,15 @@
 
 
 extern void *g_levelData;
-extern const f32 kHalf; /* 0.5f */
 /* Real type is a pointer (see game/InitRumbleChannelPattern.h's own doc
  * comment: a plain `!= 0` check on it compiles to a signed `cmpwi`,
  * matching a pointer, not a scalar) - was wrongly `extern f32` here,
  * which would pass it through a float register instead of r3; fixed. */
 extern void *lbl_8029C068;
 extern f32 lbl_8029CAD0;
-extern f32 lbl_8029CAD4;
-extern f32 lbl_8029CAE4;
 extern f32 lbl_8029CAE8;
 extern f32 lbl_8029CAF4;
 extern f32 lbl_8029CB08;
-extern f32 lbl_8029CB0C;
 extern f32 lbl_8029CB38;
 extern f32 lbl_8029CB64;
 extern f32 lbl_8029CB6C;

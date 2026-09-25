@@ -33,6 +33,7 @@
 #include "game/fn_800BCF70.h"
 #include "game/fn_800BCC38.h"
 #include "game/MaybeSetTargetIdAndFlag.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -52,7 +53,6 @@
 #include "game/ArcSinPoly.h"
 extern const f32 kHalfPi;
 
-extern f32 kRoundDataField0x3CZero; /* 0.0f, see game/LevelStateStrokePlay.c's own extern comment */
 extern u8 lbl_801693F4[];  /* per-"kind" row table, 0x10-byte stride indexed by rec->3, real shape unconfirmed */
 extern u16 lbl_801647A4[]; /* real array shape unconfirmed - halfword-indexed by anim->0x74->0x78 */
 extern void *lbl_8029C068; /* real type is a pointer, see game/InitRumbleChannelPattern.h's own doc comment */
@@ -80,7 +80,7 @@ extern f32 lbl_8029EA6C;
 /**
  * @note Address: 0x80095BFC
  * @note Size: 0x944
- * @note Match: 82.6% (fuzzy)
+ * @note Match: 84.27% (fuzzy)
  *
  * `lbl_8016E77C[3]` - Attract Mode's own dispatch-table slot 3, called as
  * `(ctx, pad, dt)` like every sibling entry (`pad` unused, matching

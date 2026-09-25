@@ -7,6 +7,7 @@
 #include "game/PSMathAsm.h"
 #include "game/ActorManager.h"
 #include "game/AlignedMtx44.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -21,7 +22,6 @@ extern const f32 kSegmentIntersectOne; /* 1.0f - see game/ResolveSweepVsQuadFoot
                                          * confirmed to be a genuine 1.0f used both as the lower
                                          * probe's Y offset and as a plane-normal/fraction-bound
                                          * constant. */
-extern const f32 kHalf; /* 0.5f */
 extern const f32 kRsqrtNRCoeffs; /* real {3.0f, 0.5f} pair, see game/Vec3NormalizeH.c */
 
 /* not independently landed - real signature/behavior unconfirmed. Called

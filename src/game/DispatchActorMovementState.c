@@ -16,6 +16,7 @@
 #include "game/UpdateHitReactionMovementState.h"
 #include "game/PoolNodeList.h"
 #include "game/ResolvedCourseHandle.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -64,13 +65,11 @@
               psq_st f1, 0x0(dst_), 1, 0 ; ps_neg f3, f3 ; psq_st f3, 0x4(dst_), 0, 0 } \
     } while (0)
 
-extern const f32 kHalf; /* 0.5f */
 extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant, row[1] (+0xC) used as a fixed cross-product axis - see game/DrawChampionAimRibbon.c's own doc comment */
 extern void *g_levelData;
 extern f32 lbl_8029BC4C;
 extern f32 lbl_8029CAC8;
 extern u16 lbl_8029CACC;
-extern f32 lbl_8029CAD4;
 extern f32 lbl_8029CB08;
 extern f32 lbl_8029CB18;
 extern f32 lbl_8029CB24;

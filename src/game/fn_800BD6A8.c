@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/fn_800BD6A8.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -7,13 +8,12 @@
 #define ASM
 #endif
 
-extern const f32 kHalf;       /* 0.5f */
 extern const f32 lbl_8029EE3C; /* 9.81f (gravity) */
 
 /**
  * @note Address: 0x800BD6A8
  * @note Size: 0x94
- * @note Match: 99.68% (fuzzy)
+ * @note Match: 83.38% (fuzzy)
  *
  * NonMatching: pure register-allocation tiebreak on the final
  * position-copy store order (2/37-instruction residual), accepted as

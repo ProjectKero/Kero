@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
 #include "game/fn_8004F950.h"
 #include "game/fn_80140B1C.h"
+#include "game/SharedConstants.h"
 
 extern void *g_levelData;
-extern const f32 lbl_8029D858;
 extern const f32 lbl_8029D85C;
 extern const f32 lbl_8029D860;
 extern const f32 lbl_8029D864;

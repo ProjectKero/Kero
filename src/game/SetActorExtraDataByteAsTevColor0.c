@@ -4,7 +4,7 @@
 #include "game/SetActorStateAndForward.h"
 #include "game/fn_80134D70.h"
 #include "game/Actor.h"
-extern const f32 kHitReactionTimerZero;
+#include "game/SharedConstants.h"
 
 /**
  * @note Address: 0x8005AE28

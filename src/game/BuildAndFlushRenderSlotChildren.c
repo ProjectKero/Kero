@@ -10,8 +10,8 @@
 #include "game/MaybeFlushRenderSlotItems.h"
 #include "game/MaybeFlushRenderSlotItemsStatic.h"
 #include "game/AlignedMtx44.h"
+#include "game/SharedConstants.h"
 
-extern f32 kHalf;
 extern f32 lbl_8029DA70;
 extern f32 lbl_8029DA74;
 

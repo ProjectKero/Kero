@@ -6,15 +6,14 @@
 #include "game/fn_80040FEC.h"
 #include "game/fn_8003ED64.h"
 #include "game/InvokeMarkerCallbackA.h"
+#include "game/SharedConstants.h"
 
 extern void *g_levelData;
 extern u8 lbl_80168EE0[]; /* per-course-segment metadata table, stride 0x14 - see
                             * game/UpdateSwingRotationMovementState.c's own extern comment */
 
-extern f32 lbl_8029CAD4; /* 0.0f */
 extern f32 lbl_8029CADC; /* 0.8f */
 extern f32 lbl_8029CAE8; /* 0.5f */
-extern f32 lbl_8029CB0C; /* 100.0f */
 extern f32 lbl_8029CB1C; /* 0.9f */
 
 /* Real 3-arg signature (project-wide, see kero_ai_callback_misidentification /
@@ -24,7 +23,7 @@ extern f32 lbl_8029CB1C; /* 0.9f */
 /**
  * @note Address: 0x80021620
  * @note Size: 0x3F8
- * @note Match: 66.37% (fuzzy)
+ * @note Match: 67.37% (fuzzy)
  *
  * Called from game/UpdateCorridorGroundNormalMovementState.c as
  * `fn_80021620(arg0, arg1, *(u16 *) (obj + 0x114))`. `obj->0x110` owns the

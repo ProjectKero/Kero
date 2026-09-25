@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
+#include "game/SharedConstants.h"
 
-extern const f32 lbl_8029C8D8; /* confirmed 0.0f constant, .sdata2:0x8029C8D8 */
 
 /**
  * @note Address: 0x800085AC

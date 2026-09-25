@@ -11,12 +11,9 @@
 #include "game/fn_800B0384.h"
 #include "game/TestVerticalProbeVsCollisionNode.h"
 #include "game/Actor.h"
+#include "game/SharedConstants.h"
 
-extern f32 lbl_8029CAD4; /* 0.0f */
 extern f32 lbl_8029CAE0; /* -FLT_MAX, "no candidate yet" sentinel */
-extern f32 lbl_8029CAE4; /* 1.0f, TestVerticalProbeVsCollisionNode's own threshold constant -
-                           * same global already used for this exact purpose at this function's
-                           * own real callers (see game/UpdateSwingCorridorMovementState.c) */
 extern f32 lbl_8029CAF0; /* 0.25f */
 
 /* fn_800B6FE0/fn_800B0384 are now landed in game/fn_800B6FE0.c/

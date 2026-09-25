@@ -5,6 +5,7 @@
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/RotatePoint.h"
 #include "game/fn_800AFC50.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -12,9 +13,6 @@
 #define ASM
 #endif
 
-extern f32 kHalf; /* 0.5f - same .sdata literal-pool global already used for this
-                    * exact "average 4 corners" idiom in game/DispatchActorMovementState.c's
-                    * own case 33 (identical asm shape, see this file's own doc comment). */
 extern f32 lbl_8029CAE8; /* 0.5f */
 extern f32 lbl_8029CAF8; /* 0.75f */
 

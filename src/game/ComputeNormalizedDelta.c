@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -10,7 +11,6 @@ extern const f32 kRsqrtNRCoeffs;
 extern f32 lbl_8029C898; /* a real .sbss global, always 0.0f at runtime since nothing decompiled
                            * writes it - see game/Vec3NormalizeH.c's own identical use */
 extern const f32 kNormalizeEpsilon;
-extern const f32 kFloatOne;
 
 /**
  * @note Address: 0x80140D50

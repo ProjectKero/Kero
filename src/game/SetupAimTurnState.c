@@ -23,6 +23,7 @@
 #include "game/MaybeSetTargetIdAndFlag.h"
 #include "game/SetupAimTrailMarker.h"
 #include "game/SwitchAnimChannel.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -30,7 +31,6 @@
 #define ASM
 #endif
 
-extern f32 kRoundDataField0x3CZero; /* 0.0f */
 extern f32 lbl_8029E9E4;
 extern f32 lbl_8029E9EC;
 extern f32 lbl_8029E9F0;
@@ -41,7 +41,7 @@ extern f32 lbl_8029EA40;
 /**
  * @note Address: 0x800966BC
  * @note Size: 0x828
- * @note Match: 84.87% (fuzzy)
+ * @note Match: 85.69% (fuzzy)
  *
  * Real level-state per-turn setup helper for the same "aim/turn"
  * subsystem as game/SetupLevelStateTurn.c/game/UpdateChampionAimPhase.c (sibling

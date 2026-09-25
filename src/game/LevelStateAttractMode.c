@@ -42,9 +42,9 @@
 #include "game/FadeColors.h"
 #include "game/Color4f.h"
 #include "game/DolphinRuntimeState.h"
+#include "game/SharedConstants.h"
 extern s32 g_textClearColor;
 extern s8 g_frameTimeNeedsReset;
-extern f32 kRoundDataField0x3CZero;
 extern void *g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's own extern comment */
 extern u8 lbl_8016E728[0x14]; /* per-player character/costume selection lookup, see this file's own comment */
 extern u8 lbl_801677F8[]; /* costume/character record table indexed by lbl_8016E728's own result * 8, real stride/shape unconfirmed */
@@ -59,7 +59,7 @@ extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStat
 /**
  * @note Address: 0x80098018
  * @note Size: 0x5B4
- * @note Match: 80.58% (fuzzy)
+ * @note Match: 81.51% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `init` - a real sibling of
  * game/LevelState.c's InitLevelState: allocates and zeroes the SAME

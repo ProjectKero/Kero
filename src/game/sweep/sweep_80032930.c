@@ -45,11 +45,11 @@
  * is the natural next step, not attempted this pass. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/SharedConstants.h"
 
 f32 fn_8003254C(void *, f32);
 s32 fn_8003268C(void *);
 extern f32 lbl_8029D070;
-extern f32 kZeroDuration;
 extern f32 lbl_8029D078;
 
 s32 fn_80032930(void *arg0, u8 arg1, s32 (*arg2)(void *)) {

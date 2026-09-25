@@ -8,10 +8,10 @@
 #include "game/GetIndirectArrayField0x8.h"
 #include "game/fn_800B9AEC.h"
 #include "game/GameStates_3.h"
+#include "game/SharedConstants.h"
 
 /* game/MaybeFlushActorMarkerQueue.c's own/* GetStride0xCArrayElementAddress */
 /* game/GetIndirectArrayField0x8.c's own extern */
-extern f32 lbl_8029C9AC;
 
 /**
  * @note Address: 0x8000DA6C

@@ -81,6 +81,7 @@
 #include "game/OpToggleGameSystemFlag0x400.h"
 #include "game/SetResultToCurrentLanguage.h"
 #include "game/AlignedMtx44.h"
+#include "game/SharedConstants.h"
 
 typedef struct {
     void *primary;
@@ -111,7 +112,6 @@ typedef struct {
                            ReleaseActorPoolNode.c) - declared s32 here since
                            this generic wrapper forwards a raw value the same
                            way as its unnamed-target siblings */
-extern f32 lbl_8029CFE0;
 /* MaybeSpawnMarkerDecalSlot (formerly fn_800C6F68 - now landed, see
  * game/MaybeSpawnMarkerDecalSlot.c) only ever reads r3 (poolCtx), r4 (a
  * struct pointer) and f1 (a float) - a 4th int/pointer arg would land in
@@ -442,7 +442,7 @@ void OpForwardTwoValues26(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C3EC
  * @note Size: 0x68
- * @note Match: 89.77% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Builds a Vec3
@@ -475,7 +475,7 @@ void OpForwardVec3AndFourFloats1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002C454
  * @note Size: 0x5C
- * @note Match: 91.30% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Builds a Vec3

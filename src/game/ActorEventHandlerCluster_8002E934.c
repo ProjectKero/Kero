@@ -30,7 +30,7 @@
                                          costs a real zero-extend at
                                          this call site (91.9% fuzzy). */
 
-extern const f32 lbl_8029CFE0;
+#include "game/SharedConstants.h"
 extern MotionTrailBuffer g_motionTrailBuffer;
 extern f32 kOneThirtieth;
 extern f32 lbl_8029D004;

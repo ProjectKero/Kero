@@ -18,10 +18,10 @@
 #include "game/fn_80131F4C.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/AlignedMtx44.h"
+#include "game/SharedConstants.h"
 
 /* writes a camera Mtx44 */
 /* Mtx44 affine-invert, game/AxisAngleToMtx44.c */
-extern f32 lbl_8029C8C8;
 extern f32 lbl_8029C900;
 extern f32 lbl_8029C904;
 

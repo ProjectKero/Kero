@@ -2,19 +2,17 @@
 #include "game/ActorManager.h"
 #include "game/fn_80139C24.h"
 #include "game/UpdateSlotModeIntegrator.h"
+#include "game/SharedConstants.h"
 
 extern void *g_levelData;
-extern f32 lbl_8029C9AC; /* upper clamp bound (also the "reached target" sentinel) */
 extern f32 lbl_8029C9BC;
-extern f32 lbl_8029C9D8; /* fixed rate for states 1/2 and the +0x18 timer */
-extern f32 lbl_8029CA20; /* lower clamp bound / +0x18 timer reset value */
 extern f32 lbl_8029CA5C; /* state-3 rate scale, also an fn_80139C24 arg */
 extern f32 lbl_8029CA70; /* state-3 "pendingId==8" rate scale */
 
 /**
  * @note Address: 0x8000FF20
  * @note Size: 0x210
- * @note Match: 86.78% (fuzzy)
+ * @note Match: 97.05% (fuzzy)
  *
  * Called once per frame from `UpdateLevelState` as `UpdateSlotModeIntegrator(ctx +
  * 0x460, lbl_8029C9A0)` (a fixed per-frame delta-time constant). Runs a

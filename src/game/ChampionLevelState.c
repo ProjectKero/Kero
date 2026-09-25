@@ -30,6 +30,7 @@
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/PlaceAimTurnChildActors.h"
 #include "game/MaybeSetTargetIdAndFlag.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -124,16 +125,12 @@ extern const f32 kRsqrtNRCoeffs;
 extern f32 lbl_8016900C[]; /* real array shape/size unconfirmed */
 
 
-extern f32 lbl_8029C8C8;
 
 
-extern f32 lbl_8029C8CC;
 
 
-extern f32 lbl_8029C8D0;
 
 
-extern f32 lbl_8029C8D8; /* 0.0f */
 extern f32 lbl_8029C8DC; /* 1.0f */
 
 
@@ -233,7 +230,7 @@ extern s32 g_textClearColor;
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 76.05% (fuzzy)
+ * @note Match: 76.64% (fuzzy)
  *
  * Real level-state-machine helper - only runs its large body while
  * `arg0->2 == 0` (a "state just changed" gate); the trailing check
@@ -533,7 +530,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                  * elsewhere, not dead code. */
                 {
                     register f32 ps_scale, ps_a, ps_b;
-                    register f32 *pC8C8 = &lbl_8029C8C8;
+                    register const f32 *pC8C8 = &lbl_8029C8C8;
                     register f32 *pF2F4 = (f32 *) ((u8 *) arg0 + 0x2F4);
                     register f32 *pPair1 = (f32 *) ((u8 *) arg0 + 0x2E8);
                     register f32 *pPair2 = (f32 *) ((u8 *) arg0 + 0x2F0);
@@ -693,7 +690,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
 /**
  * @note Address: 0x8000C508
  * @note Size: 0x8A0
- * @note Match: 77.14% (fuzzy)
+ * @note Match: 78.66% (fuzzy)
  *
  * Game state 2 (Champion mode)'s `update` - the update slot's real
  * signature is (s32 elapsedFrames) (see the resolved note in

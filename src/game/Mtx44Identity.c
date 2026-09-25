@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Mtx44Identity.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -8,7 +9,6 @@
 #define ASM
 #endif
 
-extern const f32 kFloatOne; /* 1.0f */
 extern f32 lbl_8029C898; /* 0.0f */
 
 /**

@@ -20,6 +20,7 @@
 #include "game/fn_8003E43C.h"
 #include "game/fn_800128F8.h"
 #include "game/fn_80040FEC.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -27,11 +28,8 @@
 #define ASM
 #endif
 
-extern const f32 kHalf; /* 0.5f */
 extern f32 lbl_8029BC48;
 extern f32 lbl_8029CAD0;
-extern f32 lbl_8029CAD4;
-extern f32 lbl_8029CAE4;
 extern f32 lbl_8029CAE8;
 extern f32 lbl_8029CB08;
 extern f32 lbl_8029CB14;
@@ -59,7 +57,7 @@ extern void fn_801420F8(Mtx44 mtx, f32 angle, f32 pivot);
 /**
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
- * @note Match: 38.90% (fuzzy)
+ * @note Match: 40.08% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -

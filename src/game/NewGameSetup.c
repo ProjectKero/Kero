@@ -6,6 +6,7 @@
 #include "game/MTRandom.h"
 #include "game/FindNearestNodeAndStoreResult.h"
 #include <dolphin/os.h>
+#include "game/SharedConstants.h"
 
 extern u8 lbl_8029BD80;            /* tick counter for this multi-frame setup, -1 = idle */
 extern s16 lbl_8029C070;           /* shared "pending state param" - see LogoState.c */
@@ -18,7 +19,6 @@ extern u16 lbl_8029C15C[6];        /* 4 of 6 slots used - pre-shuffled course-ta
                                      * own `s16`/`u8[]` local externs unchanged - values are always
                                      * 0-39 so this doesn't affect their own already-verified behavior,
                                      * only this file's own zero-vs-sign-extend codegen. */
-extern const f32 kRoundDataField0x3CZero;
 
 /* Real 40-entry course/level table (0x6E0 / 0x2C == 40 exactly), stride
  * 0x2C bytes/entry. Field layout beyond offsets 0,1,2,4,8 (all confirmed

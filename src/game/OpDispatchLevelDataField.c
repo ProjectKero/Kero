@@ -15,6 +15,7 @@
 #include "game/fn_80041A14.h"
 #include "game/fn_8012F588.h"
 #include "game/MTRandomFloat.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -26,7 +27,6 @@ extern const f32 kActorEventFloatZero;
 extern const f32 kPi;
 extern const f32 kHalfCircleDegrees;
 extern const f32 kHalfPi;
-extern f32 lbl_8029CFB4;
 
 #include "game/ArcSinPoly.h"
 #include "game/AlignedVec4.h"

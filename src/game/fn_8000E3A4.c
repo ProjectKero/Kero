@@ -20,6 +20,7 @@
 #include "game/fn_800A5B20.h"
 #include "game/fn_800A5D30.h"
 #include "game/GameStates_3.h"
+#include "game/SharedConstants.h"
 
 /* real body TBD - shares this TU (`fn_8000E3A4` never calls it, but the
  * dispatch-table caller `fn_801212F4`-adjacent code and this whole
@@ -81,16 +82,13 @@ extern s16 g_gameStateIndex;
  * usages were already byte-safe via its internal `(s8*)` cast and are
  * unaffected). */
 
-extern f32 lbl_8029C9AC; /* per-frame dt, see game/LevelStateUpdate.c's own lbl_8029C9A0 sibling comment */
 extern f32 lbl_8029C9B8;
 extern f32 lbl_8029C9C0;
 extern f32 lbl_8029C9CC;
-extern f32 lbl_8029C9D8;
 extern f32 lbl_8029C9DC;
 extern f32 lbl_8029C9E0;
 extern f32 lbl_8029CA18;
 extern f32 lbl_8029CA1C;
-extern f32 lbl_8029CA20;
 extern f32 lbl_8029CA24;
 extern f32 lbl_8029CA28;
 extern f32 lbl_8029CA2C;

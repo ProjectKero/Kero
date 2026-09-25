@@ -26,6 +26,7 @@
 #include "game/fn_80018320.h"
 #include "game/fn_8003E43C.h"
 #include "game/fn_80040FEC.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -49,7 +50,6 @@
 #include "game/UpdateSwingRotationMovementState.h"
 #include "game/fn_8004FA08.h"
 
-extern const f32 kHalf; /* 0.5f */
 extern u8 lbl_80168EE0[]; /* per-course-segment metadata table, stride 0x14 - see game/UpdateSwingRotationMovementState.c's own extern comment */
 extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant, row[1] used as a fixed cross-product axis - see game/DrawChampionAimRibbon.c's own doc comment */
 extern void *g_levelData;
@@ -58,13 +58,11 @@ extern void *g_levelData;
 extern f32 lbl_8029BC4C;
 
 
-extern f32 lbl_8029CAD4;
 
 
 extern f32 lbl_8029CAE0;
 
 
-extern f32 lbl_8029CAE4;
 
 
 extern f32 lbl_8029CAE8;
@@ -160,7 +158,7 @@ extern u8 lbl_80168EE0[];
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 54.29% (fuzzy)
+ * @note Match: 52.65% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState (same
  * actor movement/collision cluster) - shares their exact collision-
@@ -857,7 +855,7 @@ tail:
 /**
  * @note Address: 0x8001A7B8
  * @note Size: 0x758
- * @note Match: 73.15% (fuzzy)
+ * @note Match: 71.41% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState (same "actor movement/collision"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares their
@@ -1258,7 +1256,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x8001AF10
  * @note Size: 0x808
- * @note Match: 70.79% (fuzzy)
+ * @note Match: 71.42% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/

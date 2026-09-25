@@ -5,15 +5,13 @@
 #include "game/InvokeMarker.h"
 #include "game/SwitchAnimChannel.h"
 #include "game/SeekAnimChannel.h"
+#include "game/SharedConstants.h"
 
-extern f32 lbl_8029CAD4; /* 0.0f */
-extern f32 lbl_8029CAE4;
-extern f32 lbl_8029CB0C;
 
 /**
  * @note Address: 0x800224DC
  * @note Size: 0x23C
- * @note Match: 85.49% (fuzzy)
+ * @note Match: 87.91% (fuzzy)
  *
  * The movement-state cluster's shared "fire event `b` on `actor`"
  * dispatcher - reached from 70+ call sites project-wide. Shifts

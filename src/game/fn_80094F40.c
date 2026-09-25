@@ -7,6 +7,7 @@
 #include "game/fn_8012CEC0.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/DolphinRuntimeState.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -16,7 +17,6 @@
 
 extern u8 lbl_80166450[];  /* shared identity-matrix-shaped constant, row[1] (+0xC) - see game/DrawChampionAimRibbon.c's own doc comment */
 
-extern f32 kRoundDataField0x3CZero; /* 0.0f */
 extern f32 lbl_8029E9F0;
 extern f32 lbl_8029E9F4;
 extern f32 lbl_8029E9F8;
@@ -24,7 +24,7 @@ extern f32 lbl_8029E9F8;
 /**
  * @note Address: 0x80094F40
  * @note Size: 0x254
- * @note Match: 74.39% (fuzzy)
+ * @note Match: 81.64% (fuzzy)
  *
  * `lbl_8016E77C[6]` - Attract Mode's own dispatch-table slot 6, called as
  * `(ctx, pad, dt)` like every sibling entry (only `ctx`/`dt` actually

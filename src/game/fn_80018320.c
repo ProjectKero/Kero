@@ -18,6 +18,7 @@
 #include "game/InitRumbleChannelPattern.h"
 #include "game/UpdateSwingRotationMovementState.h"
 #include "game/fn_80018320.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -28,7 +29,6 @@
 extern void *g_levelData;
 extern s32 lbl_8029C068;
 extern f32 lbl_8029CAD0;
-extern f32 lbl_8029CAD4;
 extern f32 lbl_8029CAE8;
 extern f32 lbl_8029CAF4;
 extern f32 lbl_8029CB08;

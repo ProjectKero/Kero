@@ -31,6 +31,7 @@
 #include "game/fn_800BCF70.h"
 #include "game/fn_800BCC38.h"
 #include "game/MaybeSetTargetIdAndFlag.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -49,7 +50,6 @@ extern u8 lbl_801693F4[];  /* per-"kind" row table, 0x10-byte stride indexed by 
 extern u16 lbl_801647A4[]; /* real array shape unconfirmed - halfword-indexed by anim->0x74->0x78, same table game/DispatchAttractModeAimReaction.c already established */
 extern void *lbl_8029C068; /* real type is a pointer, see game/InitRumbleChannelPattern.h's own doc comment */
 extern f32 lbl_8029C8C4; /* 0.1f */
-extern f32 lbl_8029C8D8; /* 0.0f, see game/LevelStateUpdate.c's own extern comment */
 extern f32 lbl_8029C8DC; /* 1.0f, see game/LevelStateUpdate.c's own extern comment - also the meter's own confirmed max bound (lbl_8029C9AC per include/game/GameState.h) */
 extern f32 lbl_8029C8E0; /* 1e-7f, near-zero-magnitude epsilon */
 extern f32 lbl_8029C900; /* 2.0f */
@@ -75,7 +75,7 @@ extern f32 lbl_8029C97C; /* 5.0f */
 /**
  * @note Address: 0x8000A10C
  * @note Size: 0xA00
- * @note Match: 85.11% (fuzzy)
+ * @note Match: 86.21% (fuzzy)
  *
  * `lbl_80164760+0x14`'s own state 3 - Champion mode's real "SWING" phase,
  * called through the same `LevelSubStateFn` shape as every sibling slot in

@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
+#include "game/SharedConstants.h"
 
 /**
  * @note Address: 0x8005B340
@@ -17,12 +18,11 @@ void MaybeClearActorExtraDataFlag0x2At0x22(Actor *actor) {
 
 #include "game/fn_8005B354.h"
 
-extern f32 kHitReactionTimerZero;
 
 /**
  * @note Address: 0x8005B354
  * @note Size: 0x68
- * @note Match: 78.23% (fuzzy)
+ * @note Match: 89.81% (fuzzy)
  *
  * NonMatching: register-allocation (extraData lands in r6 not r7) plus
  * a minor scheduling tiebreak on the zero-constant load - 14/34-

@@ -2,9 +2,9 @@
 #include "game/GameState.h"
 #include "game/fn_80006414.h"
 #include "game/SwitchAnimChannel.h"
+#include "game/SharedConstants.h"
 
 extern u8 lbl_80168990[0x258]; /* 15-entry, 0x28-byte-stride preset table (per "kind"), see this function's own use below */
-extern f32 lbl_8029C8C8;
 
 /* Register-tiebreak struct-copy helpers (see kero_register_tiebreak_playbook's
  * "field-to-field assignment can compile as interleaved load-store" lever) -

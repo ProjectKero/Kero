@@ -1,8 +1,7 @@
 #include <dolphin/types.h>
 #include "game/SwitchAnimChannel.h"
+#include "game/SharedConstants.h"
 
-extern const f32 lbl_8029CAE4;
-extern const f32 lbl_8029CAD4;
 
 /**
  * @note Address: 0x80022460

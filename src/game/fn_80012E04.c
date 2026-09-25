@@ -3,9 +3,9 @@
 #include "game/TestVerticalProbeVsCollisionNode.h"
 #include "game/fn_800B0384.h"
 #include "game/ActorManager.h"
+#include "game/SharedConstants.h"
 
 extern f32 lbl_8029CAE0;
-extern f32 lbl_8029CAE4;
 extern f32 lbl_8029CAE8;
 
 /* A reused named struct type forces a genuine 2-word block copy of

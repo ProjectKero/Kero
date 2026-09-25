@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/SinPoly.h"
 #include "game/QuatSlerp.h"
+#include "game/SharedConstants.h"
 
 extern f32 lbl_8029C898; /* .sbss float, always runtime-zero (never written anywhere in
                            * this project) - used here as the "dot < 0" shortest-arc-flip
@@ -10,7 +11,6 @@ extern f32 lbl_802A0098; /* .sdata2 float constant, real value 0.001 (confirmed 
                            * DOL read) - slerp epsilon: below this, sin(angle) would be too
                            * close to a divide-by-zero, so the lerp fallback is used instead. */
 #include "game/GetReflectionAngle.h"
-extern const f32 kFloatOne;
 
 /**
  * @note Address: 0x80142A94

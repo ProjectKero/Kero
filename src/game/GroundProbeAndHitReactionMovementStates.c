@@ -27,6 +27,7 @@
 #include "game/fn_800128F8.h"
 #include "game/fn_80018320.h"
 #include "game/fn_8003E43C.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -50,11 +51,9 @@
 #include "game/GetReflectionAngle.h"
 
 
-extern const f32 kHalf; /* 0.5f */
 extern f32 lbl_8029CAD0;
 
 
-extern f32 lbl_8029CAD4;
 
 
 extern f32 lbl_8029CADC;
@@ -66,7 +65,6 @@ extern f32 lbl_8029CAE8;
 extern f32 lbl_8029CB08;
 
 
-extern f32 lbl_8029CB0C;
 
 
 extern f32 lbl_8029CB10;
@@ -113,7 +111,6 @@ extern u8 lbl_80166450[0x28]; /* shared row-table blob, see game/UpdateYWindowMo
 extern void *g_levelData;
 
 
-extern f32 lbl_8029CAE4;
 
 
 extern f32 lbl_8029CAF0;
@@ -176,7 +173,7 @@ extern void *g_currentSaveSlot;
 /**
  * @note Address: 0x8001C7C8
  * @note Size: 0xB80
- * @note Match: 45.67% (fuzzy)
+ * @note Match: 46.34% (fuzzy)
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as

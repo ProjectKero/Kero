@@ -28,6 +28,7 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeColors.h"
 #include "game/Color4f.h"
+#include "game/SharedConstants.h"
 
 /* CONFIRMED via direct DOL byte read (.data:0x80167518, 7 consecutive
  * big-endian u32 words): {0x8014395c, 0x8014396c, 0x8014397c, 0x8014398c,
@@ -49,7 +50,6 @@
 extern s32 lbl_80167518[7];
 extern s32 g_textClearColor;
 extern s8 g_frameTimeNeedsReset;
-extern f32 lbl_8029C8C8;
 extern f32 lbl_8029C8DC;
 
 /**

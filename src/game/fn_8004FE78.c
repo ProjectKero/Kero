@@ -1,11 +1,7 @@
 #include <dolphin/types.h>
 #include "game/fn_8004FE78.h"
+#include "game/SharedConstants.h"
 
-extern f32 lbl_8029D858; /* real .sdata2 float constant - same symbol
-                           * game/fn_8004FA08.c's own body stores into
-                           * one of its own float fields; this function
-                           * operates on the same "sub-object" field
-                           * family (+0x44 float, +0x18 flags word). */
 
 /**
  * @note Address: 0x8004FE78

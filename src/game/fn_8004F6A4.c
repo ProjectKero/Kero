@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/fn_8004F678.h"
+#include "game/SharedConstants.h"
 
 extern void *g_levelData;
 
@@ -43,7 +44,6 @@ void fn_8004F678(void) {
  * sub-object is absent. Real struct/field names and function name
  * unconfirmed.
  */
-extern f32 lbl_8029D858;
 extern f32 lbl_8029D85C;
 
 /* Permuter-found register-allocation perturbations, needed to keep the

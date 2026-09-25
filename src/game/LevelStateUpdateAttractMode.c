@@ -40,6 +40,7 @@
 #include "game/fn_8013F894.h"
 #include "game/TickChannelApproachValues.h"
 #include "game/DolphinRuntimeState.h"
+#include "game/SharedConstants.h"
 
 extern PadSlot *g_padStatus;
 extern u8 lbl_8016E77C[0x28]; /* Attract Mode's own 10-entry per-state dispatch table, see typedef comment below */
@@ -53,7 +54,6 @@ extern f32 g_colorQuantizeScale255[2];
  * - confirmed via ground-truth disasm at this exact call site: only r3-r8
  * (6 GPRs) are set up before the `bl`. */
 
-extern f32 kRoundDataField0x3CZero;
 extern f32 lbl_8029E9F4;   /* 1.0f, matches LevelStateUpdate.c's own lbl_8029C8DC - hoisted into a local (kOne) at function entry below, matching retail's own real prologue float-preload (see this function's own doc comment) */
 extern f32 lbl_8029E9FC;   /* per-frame accumulator step for lbl_8029C158, loop-hoisted into a local (accumStep) below */
 extern f32 lbl_8029EA6C;   /* "state 6" countdown cap, matches LevelStateUpdate.c's own lbl_8029C90C */
@@ -153,7 +153,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
 /**
  * @note Address: 0x800977A8
  * @note Size: 0x664
- * @note Match: 78.54% (fuzzy)
+ * @note Match: 80.47% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - real sibling of
  * game/LevelStateUpdate.c's UpdateLevelState (same `g_levelData`

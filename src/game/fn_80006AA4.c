@@ -7,10 +7,9 @@
 #include "game/PoolNodeList.h"
 #include "game/ActorManager.h"
 #include "game/DolphinRuntimeState.h"
+#include "game/SharedConstants.h"
 
 extern f32 lbl_8016900C[8]; /* per-"unk67 countdown value" volume/pitch-style scale table */
-extern const f32 lbl_8029C8CC;
-extern const f32 lbl_8029C8D0;
 
 /* Register-tiebreak struct-index helper for the `g_actorManager+0x4C`
  * entry table this function's own trailing block reads - not a claim

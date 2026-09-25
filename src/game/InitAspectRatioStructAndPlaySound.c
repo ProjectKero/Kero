@@ -1,11 +1,9 @@
 #include <dolphin/types.h>
 #include "game/PlayUISound.h"
+#include "game/SharedConstants.h"
 
-extern const f32 lbl_8029CA20;
-extern const f32 lbl_8029C9AC;
 extern const f32 lbl_8029CA78;
 extern const f32 lbl_8029CA74;
-extern const f32 lbl_8029C9D8;
 extern const f32 lbl_8029CA7C;
 
 /**

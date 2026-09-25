@@ -3,14 +3,13 @@
 #include "game/CopyActorManagerSlotWidget.h"
 #include "game/ActivateActorManagerWidget.h"
 #include "game/MaybeSetUnlockFlag.h"
+#include "game/SharedConstants.h"
 
 
 extern void *g_currentSaveSlot;
 #include "game/LevelTransitionParams.h"
 #include "game/DolphinRuntimeState.h"
 
-extern f32 lbl_8029C8C8;
-extern f32 lbl_8029C8D8;
 
 
 /**

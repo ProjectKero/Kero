@@ -2,8 +2,8 @@
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
 #include "game/fn_800065CC.h"
+#include "game/SharedConstants.h"
 
-extern const f32 lbl_8029CFB4;
 
 /**
  * @note Address: 0x80026590

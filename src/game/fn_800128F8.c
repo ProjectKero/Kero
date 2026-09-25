@@ -3,14 +3,13 @@
 #include "game/fn_800224DC.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/PSMathAsm.h"
+#include "game/SharedConstants.h"
 
 extern void *g_levelData;
-extern f32 lbl_8029CAD4; /* 0.0f - the usual "reset direction" sentinel elsewhere in this cluster */
 extern f32 lbl_8029CAE8;
 extern f32 lbl_8029CB08;
 extern f32 lbl_8029CB10;
 extern f32 lbl_8029CB14;
-extern const f32 lbl_8029CB0C; /* 100.0f - marker callback radius/scale */
 extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant table - see game/UpdateSwingCorridorMovementState.c's own extern comment */
 
 #include "game/fn_8004F678.h" /* real canonical 0-arg signature - see that header's own doc comment */

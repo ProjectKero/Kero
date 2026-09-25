@@ -3,11 +3,11 @@
 #include "game/DrawText.h"
 #include "game/BindTextRenderState.h"
 #include "game/DrawFormattedLevelMessage.h"
+#include "game/SharedConstants.h"
 
 extern int sprintf(char *s, const char *format, ...);
 extern void *lbl_8016A0A0[18]; /* 6 languages x 3 fields (sprintf format, line-1 text, optional line-2 text) - see game/sweep_data/sweep_data_801696EC.c */
 extern s32 lbl_8029BCC0[2]; /* real type/meaning unconfirmed - a small per-`b` (0/1) sprintf argument table */
-extern f32 lbl_8029C9AC; /* DrawText scale, shared with many other draw call sites */
 extern f32 lbl_8029C9E4; /* DrawText centerX, shared */
 extern f32 lbl_8029C9E8; /* line-1 y */
 extern f32 lbl_8029C9EC; /* line-2 y */
