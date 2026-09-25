@@ -55,7 +55,7 @@ extern f32 lbl_8029C8DC;
 /**
  * @note Address: 0x8000D284
  * @note Size: 0x240
- * @note Match: 99.69% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Game state 2 (Champion mode)'s `init`: resets per-level state, allocates
  * and zeroes the 0x86B0-byte `g_levelData` blob, copies the course index
@@ -68,9 +68,6 @@ extern f32 lbl_8029C8DC;
  * OpStartChampionOrStrokePlayPreset); 0x1C's `g_stateAssetTable` slot is
  * NULL. Finishes by starting the worker thread and a fade-in from opaque
  * black on g_screenFadeOverlay.
- *
- * Remaining gap: the tail after SetScreenFadeOverlayThresholds picks
- * r3/r4/r5 in a different order around the `g_textClearColor` store.
  */
 void InitLevelState(void) {
     u8 *ctx;
@@ -140,7 +137,7 @@ void InitLevelState(void) {
     colorEnd.c = kFadeColorBlackTransparent;
     SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, lbl_8029C8DC, lbl_8029C8C8);
 
-    g_textClearColor = 0;
     g_screenFadeOverlay.flags |= 1;
+    g_textClearColor = 0;
     g_frameTimeNeedsReset = 1;
 }
