@@ -1675,6 +1675,7 @@ config.libs = [
             Object(Matching, "game/fn_80124914.c"),
             Object(Matching, "game/ReadSignedNibbleFromStream.c"),
             Object(Matching, "game/sweep/sweep_80127D20.c"),
+            Object(Matching, "game/fn_80140120.c"),  # fn_80140120 (0x80140120, size 0x54): scales a Mtx44's own first 3 rows in place by a per-axis scale vector (row0 *= scale.x, row1 *= scale.y, row2 *= scale.z) - confirmed via ground-truth disasm and hand-transcribed as a real paired-single asm island (TRUE 0 diff). Was previously unclaimed, called from game/BuildNodeWorldToLocalMtx.c's own 3 functions.
             Object(Matching, "game/BuildNodeWorldToLocalMtx.c"),
             Object(Matching, "game/AllocExtraBuffer.c"),
             Object(Matching, "game/PoolNodeList.c"),

@@ -3747,6 +3747,9 @@ game/SetScreenFadeOverlayEasingType.c:
 game/SetScreenFadeOverlayThresholds.c:
 	.text       start:0x801400A0 end:0x80140120
 
+game/fn_80140120.c:
+	.text       start:0x80140120 end:0x80140174
+
 game/MtxTranspose44.c:
 	.text       start:0x801401E0 end:0x80140244
 
