@@ -28,7 +28,7 @@
  * state 12. */
 
 #include "game/FindNearestNodeAndStoreResult.h"
-extern void fn_80134C74(s32 poolBase, s32 idx, void *arg1, s32 code);
+#include "game/fn_80134C74.h"
 
 extern void *g_currentSaveSlot;
 extern void *g_levelData;
@@ -121,7 +121,7 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
                     M2C_FIELD(rec, f32 *, 0x3C) = (f32) M2C_FIELD(st, f32 *, 0x2C);
                     M2C_FIELD(rec, f32 *, 0x40) = (f32) M2C_FIELD(st, f32 *, 0x30);
                     FindNearestNodeAndStoreResult(g_actorManager->field0x1C, (u8 *) rec + 0x38, (f32 *) ((u8 *) rec + 0x3C));
-                    fn_80134C74((s32) g_actorManager->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, 1);
+                    fn_80134C74(g_actorManager->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 1);
                 }
             }
             break;
@@ -135,7 +135,7 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
                 SwitchAnimChannel(NULL, 0);
                 *flags &= 0xBFFFFFFF;
                 M2C_FIELD(sub, u8 *, 0x1C) = 3U;
-                fn_80134C74((s32) g_actorManager->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, 2);
+                fn_80134C74(g_actorManager->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 2);
             }
             break;
         }
@@ -204,7 +204,7 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
                 flags = M2C_FIELD(rec, s32 **, 0x74);
                 *flags |= 0x40000000;
                 M2C_FIELD(sub, u8 *, 0x1C) = 4U;
-                fn_80134C74((s32) g_actorManager->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, 3);
+                fn_80134C74(g_actorManager->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 3);
             }
             break;
         }
@@ -280,7 +280,7 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
                 M2C_FIELD(st, u32 *, 0xC) = 0U;
                 M2C_FIELD(st, u8 *, 2) = 0U;
                 M2C_FIELD(sub, u8 *, 0x1C) = 5U;
-                fn_80134C74((s32) g_actorManager->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, 4);
+                fn_80134C74(g_actorManager->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 4);
             }
             break;
         }
@@ -298,7 +298,7 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
                 M2C_FIELD(st, u8 *, 4) = 0U;
                 SwitchAnimChannel(rec, 4);
                 M2C_FIELD(sub, u8 *, 0x1C) = 6U;
-                fn_80134C74((s32) g_actorManager->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, 5);
+                fn_80134C74(g_actorManager->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 5);
             }
             break;
         }
@@ -331,7 +331,7 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
                     }
                     SwitchAnimChannel(rec, 5);
                     M2C_FIELD(sub, u8 *, 0x1C) = 9U;
-                    fn_80134C74((s32) g_actorManager->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, 8);
+                    fn_80134C74(g_actorManager->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 8);
                 } else {
                     SwitchAnimChannel(rec, 4);
                 }
@@ -425,7 +425,7 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
             if (*M2C_FIELD(rec, s32 **, 0x74) & 0x80000000) {
                 SwitchAnimChannel(rec, 6);
                 M2C_FIELD(sub, u8 *, 0x1C) = 0xBU;
-                fn_80134C74((s32) g_actorManager->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, 9);
+                fn_80134C74(g_actorManager->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 9);
             }
             break;
         }

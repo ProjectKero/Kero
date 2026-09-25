@@ -105,7 +105,7 @@
  * freshly-computed real parameter; passed as 0 here (known non-byte-
  * exact residual). See game/MaybeUpdateWobbleSpring.c for this same
  * callee's other established 4-arg call shape. */
-extern void fn_80134C74(s32 a, s32 b, s32 c, s32 d);
+#include "game/fn_80134C74.h"
 
 
 
@@ -388,7 +388,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                 fn_80134D70((s32) actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, M2C_FIELD(arg0, u8 *, 0xF));
             }
             if (((s8) M2C_FIELD(slotRec, u8 *, 0x7D) == -1) && ((s32) M2C_FIELD(slotRec, s32 *, 0x88) != -1)) {
-                fn_80134C74((s32) actorManager->eventRecords, 0, M2C_FIELD(arg0, u8 *, 0xE), M2C_FIELD(slotRec, u8 *, 3));
+                fn_80134C74(actorManager->eventRecords, 0, (void *) (s32) M2C_FIELD(arg0, u8 *, 0xE), (void *) (s32) M2C_FIELD(slotRec, u8 *, 3));
             }
             if ((u16) M2C_FIELD(M2C_FIELD(slotRec, void **, 0x10), void **, 0x74) != 0 &&
                 (u16) M2C_FIELD(M2C_FIELD(M2C_FIELD(slotRec, void **, 0x10), void **, 0x74), u16 *, 0x78) == 0xC) {

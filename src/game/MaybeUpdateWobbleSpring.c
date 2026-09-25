@@ -3,7 +3,7 @@
 #include "m2c_macros.h"
 #include "game/SinCosPoly.h"
 
-extern void fn_80134C74(s32 a, s32 b, void *c, s32 d);
+#include "game/fn_80134C74.h"
 extern void *g_levelData;
 extern const f32 kWobblePhaseRateA;
 extern const f32 kWobblePhaseRateB;
@@ -99,5 +99,5 @@ void MaybeUpdateWobbleSpring(void *arg0, void *arg1, void *arg2) {
     M2C_FIELD(arg2, s16 *, 0x9E) = 0;
     M2C_FIELD(arg2, f32 *, 0xA4) = (f32) M2C_FIELD(arg2, f32 *, 0x54);
     M2C_FIELD(arg2, f32 *, 0xA8) = (f32) M2C_FIELD(arg2, f32 *, 0x58);
-    fn_80134C74((s32) g_actorManager->eventRecords, M2C_FIELD(arg2, s32 *, 0xF8), arg1, 2);
+    fn_80134C74(g_actorManager->eventRecords, M2C_FIELD(arg2, s32 *, 0xF8), arg1, (void *) 2);
 }

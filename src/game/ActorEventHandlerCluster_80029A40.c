@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/ResolveRelOffsetEntry.h"
+#include "game/fn_80134C74.h"
 #include "game/game.h"
 #include "game/GameSystem.h"
 #include "game/HistoryRingBuffer.h"
@@ -352,9 +353,7 @@ void OpCheckOwnerArrayElementFieldZero(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardThreeValuesWithSelf(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    extern s32 fn_80134C74(s32 a, s32 b, s32 c, s32 d);
-
-    dest->result = fn_80134C74((s32) dest->ownerPtr, stack[-3], stack[-2], stack[-1]);
+    dest->result = fn_80134C74(dest->ownerPtr, stack[-3], (void *) (s32) stack[-2], (void *) (s32) stack[-1]);
 }
 
 /**
