@@ -16,17 +16,17 @@ extern f32 g_menuHighlightScaleSpeed; /* shared highlight-scale animation speed 
 /* MaybePlayUISound's real 1-arg signature (a sound-id-keyed UI SFX trigger) is
  * already confirmed elsewhere in the project (game/OpForwardActorInitValue12.c).
  * MaybeSetSeVolume/MaybeSetBgmVolume (per-value SE/BGM volume setters, matching this
- * function's own bgmVolume/seVolume row handlers) and ForwardZeroArgToSetSoundModeByte (a
+ * function's own bgmVolume/seVolume row handlers) and ForwardOneArgToSetSoundModeByte (a
  * stereo/mono mode setter) are not yet independently landed - declared
  * locally here with the exact 1-arg shape retail's own disasm shows at
- * every call site in this function. ForwardZeroArgToSetSoundModeByte itself is already
+ * every call site in this function. ForwardOneArgToSetSoundModeByte itself is already
  * confirmed (game/StereoMonoModeThunk.c, byte-exact) to take NO real
  * argument - its callers' own r3 setup is dead, the same K&R-dead-argument
  * shape as GameBoot.c's FlushTextRingSegment1/2 calls (see that file's own
  * comment) - reproduced here as a real 1-arg call to match retail's bytes
- * (ForwardZeroArgToSetSoundModeByte itself is now landed, game/StereoMonoModeThunk.c)
+ * (ForwardOneArgToSetSoundModeByte itself is now landed, game/StereoMonoModeThunk.c)
  * at this call site instead of the header's real void(void) signature. */
-extern void ForwardZeroArgToSetSoundModeByte(s32 unused);
+#include "game/StereoMonoModeThunk.h"
 
 /**
  * @note Address: 0x80023A8C
@@ -88,7 +88,7 @@ s32 MaybeUpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 e
          * (discarding any in-progress row edits, which only ever touched
          * menuState's own copy), then leave - resuming Hole Preview
          * directly if that's genuinely where we came from. */
-        ForwardZeroArgToSetSoundModeByte((g_gameSettings.soundModeOffset & 1) ^ 1);
+        ForwardOneArgToSetSoundModeByte((g_gameSettings.soundModeOffset & 1) ^ 1);
         MaybeSetBgmVolume(g_gameSettings.bgmVolume);
         MaybeSetSeVolume(g_gameSettings.seVolume);
         MaybePlayUISound(0x17B);
@@ -149,12 +149,12 @@ s32 MaybeUpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 e
                 if (rowDelta < 0) {
                     if (menuState->stereoMono == 0) {
                         menuState->stereoMono = 1;
-                        ForwardZeroArgToSetSoundModeByte(0);
+                        ForwardOneArgToSetSoundModeByte(0);
                         playSound = 0x184;
                     }
                 } else if (menuState->stereoMono == 1) {
                     menuState->stereoMono = 0;
-                    ForwardZeroArgToSetSoundModeByte(1);
+                    ForwardOneArgToSetSoundModeByte(1);
                     playSound = 0x184;
                 }
                 break;

@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800CC608
  * @note Size: 0x20
- * @note Match: 100% (fuzzy)
+ * @note Match: TRUE 100%
  *
  * 1-arg thunk, not 0-arg - confirmed via ground-truth disasm
  * (0x800CC608-0x800CC627): a plain stwu/mflr/stw 0x10-frame around a
@@ -16,6 +16,6 @@
  * game/SaveSlotSelectState.c, game/HolePreviewStateCluster.c - each via
  * its own local 1-arg extern.
  */
-void ForwardZeroArgToSetSoundModeByte(s32 arg0) {
+void ForwardOneArgToSetSoundModeByte(s32 arg0) {
     SetSoundModeByte(arg0);
 }

@@ -44,7 +44,7 @@ extern s32 lbl_80169DA8[8];
 /**
  * @note Address: 0x800BFC14
  * @note Size: 0x680
- * @note Match: 81.04% (fuzzy)
+ * @note Match: 77.00% (fuzzy)
  *
  * Allocates a hub-transition hint/message-box widget via AllocPadTriggerPopupRecord (real
  * arg meaning unconfirmed - this function just forwards its own 3 args to

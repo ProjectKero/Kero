@@ -51,7 +51,7 @@ extern s16 g_nextGameStateIndex;
 extern s8 g_frameTimeNeedsReset;
 extern PadSlot *g_padStatus;
 extern SaveSlotSelectState *lbl_8029C168;
-extern void ForwardZeroArgToSetSoundModeByte(s32 unused);
+#include "game/StereoMonoModeThunk.h"
 
 /* .data:0x8016EFF0 - the 18-entry phase-handler dispatch table this file's
  * own MaybeUpdateSaveSlotSelectState indexes by `state->phase` (real 18
@@ -68,7 +68,7 @@ typedef s32 (*SaveSlotSelectPhaseHandler)(void *item, PadSlot *pad, f32 elapsedS
 /* Per-language message-pointer-table base array (6 entries: JP/EN/ES/FR/
  * DE/IT), already declared this exact way by every sibling table-entry
  * handler (game/sweep/sweep_8009B638.c and siblings). Indexed here by
- * `GetLanguage()`, then by `state->messageKind - 1` (1-based) to reach
+ * `GetLanguage(0)`, then by `state->messageKind - 1` (1-based) to reach
  * one localized message pointer - see include/game/SaveSlotSelectState.h's
  * own `messageKind` comment. */
 extern void *lbl_80169B4C[6];
@@ -84,7 +84,7 @@ extern void *lbl_80169B4C[6];
  * its own dead `unused` argument dropped) - same technique already used by
  * game/sweep/sweep_8009BF64.c for this exact fn_800BA768-then-GetLanguage
  * call pair. */
-extern s32 GetLanguage(void);
+#include "game/GetLanguage.h"
 
 /**
  * @note Address: 0x8009DA84
@@ -266,7 +266,7 @@ void MaybeInitSaveSlotSelectState(void) {
  * `handler(item, pad, delta) -> s32` shape/transition-on-changed-return
  * idiom as g_hubTransitionHandlers), refreshes the shared hint/message
  * widget whenever `messageKind` changes (fn_800BA768 + MaybeStoreDualSlotValue,
- * reading `lbl_80169B4C[GetLanguage()][messageKind-1]` - or hides it
+ * reading `lbl_80169B4C[GetLanguage(0)][messageKind-1]` - or hides it
  * via a flags-word bit when `messageKind` is 0), opens/closes a
  * SetupHubTransitionHintWidget-allocated help overlay gated on
  * `showHelpOverlay` (kind 1 if `mode==0` else kind 2 - the real evidence
@@ -318,7 +318,7 @@ void MaybeInitSaveSlotSelectState(void) {
  * instruction shape): (1) the `bgScrollPhase` increment-then-wrap sequence
  * reorders one reload relative to its own compare; (2) the language-index
  * computation (`lbl_80169B4C[lang]`) computes `lang*4` at the array-access
- * point instead of immediately after GetLanguage() returns, an extra
+ * point instead of immediately after GetLanguage(0) returns, an extra
  * `mr` register copy retail doesn't have; (3) the `kind = mode==0 ? 1 : 2`
  * ternary compiles to a compare+select rather than retail's real
  * cntlzw/extrwi/neg/addi bit-trick, shifting a couple of registers around
@@ -372,7 +372,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
         if (item->messageKind != item->prevMessageKind) {
             fn_800BA768(item->widget);
             if (item->messageKind > 0) {
-                s32 lang = GetLanguage();
+                s32 lang = GetLanguage(0);
 
                 MaybeStoreDualSlotValue(item->widget,
                                          ((u32 *) lbl_80169B4C[lang])[item->messageKind - 1]);
@@ -467,7 +467,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
  * ambient sound channel 0; otherwise pushes the active save slot's own
  * sound settings (+0x3E flags word / +0xB6 bgmVolume / +0xB7 seVolume /
  * +0xC8 controllerType - all real GameSettings-shaped fields, see include/
- * game/SaveSlotState.h) live via ForwardZeroArgToSetSoundModeByte/MaybeSetBgmVolume/
+ * game/SaveSlotState.h) live via ForwardOneArgToSetSoundModeByte/MaybeSetBgmVolume/
  * MaybeSetSeVolume and copies them into `g_gameSettings` (the SAME 4 fields
  * at the SAME 0x0/0x2/0x3/0x4 offsets GameSettings.h already models - a
  * direct confirmation of that struct's layout from an independent caller).
@@ -505,10 +505,10 @@ void MaybeExitSaveSlotSelectState(void) {
     } else if (M2C_FIELD(g_currentSaveSlot, u8 *, 0xB6) != 0) {
         /* Real disasm re-reads every one of these 4 fields fresh a 2nd time
          * below for the g_gameSettings copy, rather than reusing the values
-         * already loaded for ForwardZeroArgToSetSoundModeByte/MaybeSetBgmVolume/
+         * already loaded for ForwardOneArgToSetSoundModeByte/MaybeSetBgmVolume/
          * MaybeSetSeVolume - kept as literal re-reads (not cached locals)
          * to match. */
-        ForwardZeroArgToSetSoundModeByte((M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) & 1) ^ 1);
+        ForwardOneArgToSetSoundModeByte((M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) & 1) ^ 1);
         MaybeSetBgmVolume(M2C_FIELD(g_currentSaveSlot, u8 *, 0xB6));
         MaybeSetSeVolume(M2C_FIELD(g_currentSaveSlot, u8 *, 0xB7));
         SetAmbientSoundChannel(0, 3);

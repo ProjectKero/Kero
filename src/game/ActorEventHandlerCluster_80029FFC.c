@@ -19,13 +19,10 @@
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/Color4f.h"
 
-/* GetEndingStateByte's real return type (u8) is a genuine,
- * unfixable dual-prototype mismatch, same class as game/
- * ActorEventHandlerCluster_8002D488.c's GetActorSubStateFlagByte -
- * independently re-verified this pass (switching just the return type
- * to u8 here reproduces the documented 91.25% fuzzy match exactly, a
- * real extra zero-extend this call site's own bytes don't have). */
-extern s32 GetEndingStateByte(void);
+#include "game/GetEndingStateByte.h" /* real canonical return type is u8
+                                         - costs a real extra
+                                         zero-extend at this call site
+                                         (91.25% fuzzy here). */
 
 extern f32 lbl_8029CFCC;
 extern f32 lbl_8029CFD0;
@@ -180,10 +177,14 @@ void OpSetActorFlagsAndField0x18(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002A1DC
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 91.25% (fuzzy)
  *
  * Event-forwarder: stores GetEndingStateByte()'s return value into
  * dest->result. Reached only through g_actorEventOpcodeTable.
+ * GetEndingStateByte's real canonical return type is u8 (game/
+ * GetEndingStateByte.h) - costs a real extra zero-extend at this call
+ * site, growing this function 4 bytes past its previous exact match;
+ * this file's own Object() entry flipped from Matching as a result.
  */
 void OpForwardEndingStateByte(ActorEventRecord *dest, void *stack) {
     dest->result = GetEndingStateByte();

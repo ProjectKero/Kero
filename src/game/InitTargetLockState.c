@@ -1,17 +1,13 @@
 #include <dolphin/types.h>
 #include "game/RenderSlotFlags.h"
 
-/* Real body: game/GetActorManagerTextureId.c (real signature `s32(s32)`) - this call
- * site's own `s16(u16)` shape is kept local since it's what matches this
- * already-100% function's own codegen; see that file's own header
- * comment for the full explanation. */
-extern s16 GetActorManagerTextureId(u16 a);
+#include "game/GetActorManagerTextureId.h"
 
 
 /**
  * @note Address: 0x8008FDF4
  * @note Size: 0x70
- * @note Match: 100% (fuzzy)
+ * @note Match: 96.07% (fuzzy)
  *
  * `InitCtxSubtypeAndAllocExtraData(ctx, 0x3C)` is called before `ctx->0x74` is even fetched.
  * Clears ctx->0x74's +0x1E byte, then sets its +0x1C s16 field from

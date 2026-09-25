@@ -20,14 +20,12 @@ extern u8 lbl_8016F3C0[0x3800]; /* real .data object, size 0x3800 EXACTLY matche
                                   * past this 0x3800-byte copy's end at 0x801727C0 - no overlap). Used here
                                   * purely as a bulk byte-array copy source, real record-shape not needed. */
 
-extern s32 GetLanguage(void); /* real 0-arg signature - see game/MaybeUpdateSaveScreenState.c's own extern
-                                     * comment for why (fn_800BA768's own trailing store leaves this callee's
-                                     * real dead first arg unused, confirmed via disasm at every call site). */
+#include "game/GetLanguage.h"
 
 /**
  * @note Address: 0x8009E46C
  * @note Size: 0x25C
- * @note Match: 86.91% (fuzzy)
+ * @note Match: 86.25% (fuzzy)
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler - real caller:
  * MaybeUpdateSaveScreenState (game/MaybeUpdateSaveScreenState.c), entry 11 of its own
@@ -54,7 +52,7 @@ extern s32 GetLanguage(void); /* real 0-arg signature - see game/MaybeUpdateSave
  * `g_saveDataBuffer`'s own leading s32 field.
  *
  * Then does 3 real bulk copies: `state->unk2DF9E0` gets zeroed and refilled
- * from `lbl_801696EC[GetLanguage()]` (a per-language 0x40-byte block,
+ * from `lbl_801696EC[GetLanguage(0)]` (a per-language 0x40-byte block,
  * same table-of-pointers convention as `lbl_80169B4C`); `state->unk2DFA20`
  * gets a verbatim 0x3800-byte copy of `lbl_8016F3C0` (the start of the big
  * already-claimed sweep_data blob, used here as a flat default-data
@@ -129,7 +127,7 @@ s32 BuildOrRepairSaveRecord(void *state, PadSlot *pad, f32 dt) {
         *(s32 *) g_saveDataBuffer = fn_800A1200((u8 *) state + 0x8C, 0, g_saveDataBuffer + 4, 0x414);
 
         memset((u8 *) state + 0x2DF9E0, 0, *(s32 *) ((u8 *) state + 0x74));
-        memcpy((u8 *) state + 0x2DF9E0, lbl_801696EC[GetLanguage()], 0x40);
+        memcpy((u8 *) state + 0x2DF9E0, lbl_801696EC[GetLanguage(0)], 0x40);
         memcpy((u8 *) state + 0x2DFA20, lbl_8016F3C0, 0x3800);
         memcpy((u8 *) state + 0x2E3220, g_saveDataBuffer, 0x418);
 

@@ -1,18 +1,14 @@
 #include <dolphin/types.h>
 #include "game/fn_80069974.h"
 
-/* Real body: game/GetActorManagerTextureId.c (real signature `s32(s32)`) - this call
- * site's own `s16(u16)` shape is kept local since it's what matches this
- * already-100% function's own codegen; see that file's own header
- * comment for the full explanation. */
-extern s16 GetActorManagerTextureId(u16 a);
+#include "game/GetActorManagerTextureId.h"
 
 extern s32 g_renderSlotHandleTable[]; /* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
 
 /**
  * @note Address: 0x800511C8
  * @note Size: 0x98
- * @note Match: 100% (fuzzy)
+ * @note Match: TRUE 100%
  *
  * A 4-target variant of the already-landed game/InitTargetLockState.c's own
  * single-target `GetActorManagerTextureId(target->0x14)` pattern: for each of

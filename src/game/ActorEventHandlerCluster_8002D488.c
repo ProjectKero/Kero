@@ -6,21 +6,15 @@
 #include "game/Nop_8007D640.h"
 #include "game/GetActorExtraDataFloatField0x2C.h"
 
-/* GetActorSubStateFlagByte's param type CAN safely be the header's
- * real `void *ctx` here (verified: doesn't affect this function's own
- * match - pointer vs s32 is the same 32-bit register value either way).
- * Only the RETURN type is a genuine, unfixable dual-prototype
- * mismatch: pinned down precisely this pass (previously just blamed on
- * "the (void*) header type" broadly) - switching to the header's real
- * `s8` return here forces MWCC to insert an extra sign-extend at this
- * call site (91.9% fuzzy, matching the old documented number exactly),
- * while the callee's OWN body (game/GetActorSubStateFlagByte.c)
- * independently regresses to 97.5% if ITS OWN declared return type is
- * widened to s32 instead. Two real, separately-compiled retail
- * translation units each need a different return-type belief for this
- * one function - not reconcilable onto a single header without
- * diverging from retail on one side or the other. */
-extern s32 GetActorSubStateFlagByte(void *ctx);
+#include "game/GetActorSubStateFlagByte.h" /* real canonical return type
+                                         is s8 (matches this function's
+                                         own natural "flag byte" data,
+                                         confirmed correct on the
+                                         definition side) - costs a real
+                                         extra sign-extend at this call
+                                         site (91.9% fuzzy here, this
+                                         file already NonMatching
+                                         overall). */
 
 #include "game/GetActorExtraDataIntField0x28.h"
 #include "game/fn_8007764C.h"
@@ -170,7 +164,7 @@ void OpForwardTwoValues30(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002D5C8
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 91.92% (fuzzy)
  *
  * Calls GetActorSubStateFlagByte(stack[-1]) and stores the result
  * into dest->result (same "dest+0x10" result-buffer convention as

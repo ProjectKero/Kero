@@ -12,7 +12,7 @@
 /**
  * @note Address: 0x800CD3C8
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: TRUE 100%
  *
  * Retail-contiguous with game/ForwardToMaybeSafeCallFn80109248.c's
  * ForwardToMaybeSafeCallFn80109248 (ends exactly where this starts) -

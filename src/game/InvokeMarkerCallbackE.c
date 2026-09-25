@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x800CC594
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 84.00% (fuzzy)
  *
  * Same ForwardToSndFXStartEx(u16, u8, u8) target as
  * ForwardToInvokeSoundFnWithCriticalSectionCategory0x40/PlaySfxPanned,
