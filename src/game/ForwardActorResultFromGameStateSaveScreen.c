@@ -3,16 +3,12 @@
 #include "game/SetSoundSourceFieldSetters.h"
 #include "game/SetSoundSourceParams.h"
 
-/* Real signature is MaybeTestFlagBit1(u32 *ptr) (game/TestFlagBit1.c) -
- * see game/ForwardActorResultFromGameStateResults.c's own extern
- * declaration for why this call site's own s32 prototype is a real,
- * unfixable historical mismatch, not a bug. */
-extern s32 MaybeTestFlagBit1(u32 value);
+extern BOOL MaybeTestFlagBit1(u32 *ptr);
 
 /**
  * @note Address: 0x8009DB04
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Confirmed caller is OpSetActorResultFromGameStateThunk
  * (game/SetActorResultFromGameStateThunk.c), invoked for
@@ -21,7 +17,7 @@ extern s32 MaybeTestFlagBit1(u32 value);
  */
 s32 ForwardToMaybeTestFlagBit1ForGameStateSaveScreen(void) {
     extern void *lbl_8029C168;
-    return MaybeTestFlagBit1(*(u32 *) ((u8 *) lbl_8029C168 + 0x1C));
+    return MaybeTestFlagBit1(*(u32 **) ((u8 *) lbl_8029C168 + 0x1C));
 }
 
 
