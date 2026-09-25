@@ -15,8 +15,8 @@
 #include "game/GetTextureCacheSlot.h"
 #include "game/fn_8012D7E0.h"
 
-extern f32 fn_801409B0(f32 x);
-extern f32 fn_80140A30(f32 x);
+#include "game/fn_801409B0.h"
+#include "game/fn_80140A30.h"
 extern u8 lbl_8029A810[0x1420];
 
 /**
@@ -51,10 +51,10 @@ void DrawFadeState(FadeState *fadeState) {
         t = (3.0f - 2.0f * t) * (t * t);
         break;
     case 2:
-        t = fn_80140A30(3.1415927f * t * 0.5f);
+        t = fn_80140A30(3.1415927f * t * 0.5f, 0.0f);
         break;
     case 3:
-        t = 1.0f - fn_801409B0(3.1415927f * t * 0.5f);
+        t = 1.0f - fn_801409B0(3.1415927f * t * 0.5f, 0.0f, 0.0f);
         break;
     }
 
@@ -84,7 +84,7 @@ void DrawFadeState(FadeState *fadeState) {
         radius = fadeState->pathRate * FastSqrt(fadeState->posAccum) + fadeState->pathScale;
         break;
     case 7:
-        radius = fadeState->pathScale * FastSqrt(fn_801409B0(fadeState->pathRate * fadeState->posAccum));
+        radius = fadeState->pathScale * FastSqrt(fn_801409B0(fadeState->pathRate * fadeState->posAccum, 0.0f, 0.0f));
         break;
     }
 

@@ -35,8 +35,8 @@ extern f32 kScreenFadeOverlayZero; /* shared with game/SetScreenFadeOverlayThres
 /* Still-unclaimed sibling helpers, real f32(f32) trig-shaped easing curves
  * living directly after SinCosPoly (0x801409B0/0x80140A30) - not
  * independently decompiled, out of scope for this landing. */
-extern f32 fn_801409B0(f32 x);
-extern f32 fn_80140A30(f32 x);
+#include "game/fn_801409B0.h"
+#include "game/fn_80140A30.h"
 
 /**
  * @note Address: 0x8013FD1C
@@ -107,13 +107,13 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
     u8 quantColor[4];
 
     if (easingType == 2) {
-        t = fn_80140A30(t * kScreenFadeOverlayEasePi * kScreenFadeOverlayEaseHalfPhase);
+        t = fn_80140A30(t * kScreenFadeOverlayEasePi * kScreenFadeOverlayEaseHalfPhase, 0.0f);
     } else if (easingType < 2) {
         if (easingType != 0) {
             t = (kScreenFadeOverlayEaseSmoothstepThree - kScreenFadeOverlayEaseSmoothstepTwo * t) * (t * t);
         }
     } else if (easingType < 4) {
-        t = kScreenFadeOverlayEaseComplementOne - fn_801409B0(t * kScreenFadeOverlayEasePi * kScreenFadeOverlayEaseHalfPhase);
+        t = kScreenFadeOverlayEaseComplementOne - fn_801409B0(t * kScreenFadeOverlayEasePi * kScreenFadeOverlayEaseHalfPhase, 0.0f, 0.0f);
     }
 
     LerpScreenFadeOverlay(lerpedColor, (f32 *) &overlay->colorStart, (f32 *) &overlay->colorEnd, t);
