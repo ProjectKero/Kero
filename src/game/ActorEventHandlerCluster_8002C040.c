@@ -602,11 +602,13 @@ void OpForwardPoolFieldValueAndThreeFloats1(ActorEventRecord *record, void *stac
 /**
  * @note Address: 0x8002C5FC
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 91.54% (fuzzy)
  *
  * Reads g_actorManager's own +0x1C field and forwards it plus 2 argSlots
- * values (1 int, 1 float) to a 3-arg target, no result stored. Target not
- * independently landed.
+ * values (1 int, 1 float) to a 3-arg target, no result stored.
+ *
+ * NonMatching, 12/14 real word diffs, 4 bytes longer than retail (56 vs
+ * 52) - a real structural gap, not yet investigated.
  */
 void OpForwardPtrIntFloat1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;

@@ -486,11 +486,15 @@ void OpSetActorFieldBitsAndRegisterRenderSlotHandle(ActorEventRecord *record, vo
 /**
  * @note Address: 0x800299A4
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 99.09% (fuzzy)
  *
  * Reads g_actorManager's own +0x48 field (unused by the callee - see
  * game/ReleasePoolNode.c) and forwards it plus 1 argSlots value to the
  * already-named MaybeReleasePoolNode, no result stored.
+ *
+ * NonMatching, 2/11 insns: same confirmed `g_actorManager->actorPool`
+ * call-argument register tiebreak as game/FinishHitReaction.c's
+ * MaybeFinishHitReaction (see that file's own doc comment).
  */
 void OpForwardPoolFieldToReleaseNode(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;

@@ -39,7 +39,7 @@ void OpForwardValueToDestField0x10_17(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80026F34
  * @note Size: 0x104
- * @note Match: 100% (fuzzy)
+ * @note Match: 96.92% (fuzzy)
  *
  * Entry 506 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
@@ -90,7 +90,7 @@ void OpPlayUISoundAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, v
 /**
  * @note Address: 0x80027038
  * @note Size: 0x104
- * @note Match: 100% (fuzzy)
+ * @note Match: 96.92% (fuzzy)
  *
  * Entry 505 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
