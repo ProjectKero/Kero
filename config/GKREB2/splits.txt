@@ -1278,7 +1278,7 @@ game/SendQueueMessage2.c:
 	.text       start:0x80079E50 end:0x80079E78
 
 game/fn_8007A370.c:
-	.text       start:0x8007A370 end:0x8007A3A0
+	.text       start:0x8007A32C end:0x8007A3A0
 
 game/SendBlockingQueueMessage.c:
 	.text       start:0x8007A444 end:0x8007A46C

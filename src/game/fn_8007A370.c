@@ -1,6 +1,27 @@
 #include <dolphin/types.h>
 #include <dolphin/os/OSThread.h>
 #include "game/fn_8007A370.h"
+#include "game/fn_8007A32C.h"
+
+/**
+ * @note Address: 0x8007A32C
+ * @note Size: 0x44
+ * @note Match: 100.00% (fuzzy)
+ *
+ * If `a`'s own +0x2e84 word is nonzero, cancels the OSThread embedded
+ * at `a`'s own +0x2e88 via OSCancelThread, then clears +0x2e84 to 0 -
+ * the "stop/cancel" counterpart of this file's own fn_8007A370
+ * ("resume"), same struct/offsets, same shape as game/fn_80079D40.c's
+ * own fn_80079CFC/fn_80079D40 pair. Was previously unclaimed,
+ * address-contiguous right before that sibling; sole real caller at
+ * 0x8007b9c4, itself still fully unclaimed.
+ */
+void fn_8007A32C(void *a) {
+    if (*(s32 *) ((u8 *) a + 0x2e84) != 0) {
+        OSCancelThread((OSThread *) ((u8 *) a + 0x2e88));
+        *(s32 *) ((u8 *) a + 0x2e84) = 0;
+    }
+}
 
 /**
  * @note Address: 0x8007A370
