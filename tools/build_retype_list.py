@@ -89,6 +89,9 @@ def propose(name, decls, sym):
                 users[t] += len(w)
         specific = [t for t in users if strip_const(t.replace(' []', '')) not in BYTEISH]
         if len(specific) == 1:
+            if specific[0].endswith('*') and size not in ('', '4'):
+                return '?', 'investigate', \
+                    f'gap-filler u8[] definition is size-locked at 0x{size} ({section}); a 4-byte pointer retype would change the layout (see docs/retype_skip.txt)'
             return specific[0], 'high' if size in ('4', '8') or specific[0].endswith('*') else 'medium', \
                 'placeholder u8[] definition; the one specific type its users declare'
         if not specific and set(users) <= {'void *', 'u8 *'}:
