@@ -1514,7 +1514,7 @@ config.libs = [
             Object(Matching, "game/GetScaleRecordType.c"),
             Object(Matching, "game/ConditionalHeapFree2.c"),
             Object(Matching, "game/ForwardSimpleEvent1.c"),
-            Object(Matching, "game/CopyArrayElementField0x48.c"),
+            Object(NonMatching, "game/CopyArrayElementField0x48.c"),  # Also lands fn_800A60C0 (0x800A60C0, size 0x58, address-contiguous right after) - previously unclaimed: initializes a spawn-record element (same stride-0x60/base-0xC layout as MaybeCopyArrayElementField0x48 above), including a real GQR2 quantized paired-single fixed-point pack, hand-transcribed as asm. Some residual differs (15/0x58 instructions) - flipped this whole file to NonMatching for that one function; MaybeCopyArrayElementField0x48 itself individually re-verified TRUE 0 diff, unaffected.
             Object(Matching, "game/SetActorSpawnRecordFlagBit0x8000.c"),
             Object(Matching, "game/GetBoundsCheckedTableEntry.c"),
             Object(Matching, "game/AllocNextZeroedTableEntry.c"),
