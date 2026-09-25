@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x8013A4D4
  * @note Size: 0xE4
- * @note Match: 97.81% (fuzzy)
+ * @note Match: 95.53% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap - one of 2
  * `TrackedObj` setup functions (game/TrackedObj.h; see
@@ -32,11 +32,12 @@
  * Finishes by setting `a->unk24` to 1 and OR-ing bit `c` into
  * `a->unk50` (a per-slot "in use" bitmask).
  *
- * NonMatching, 12 real word diffs, all confined to the final 2
- * statements - every earlier structural element (branch targets, the
- * scratch-record field offsets/ordering, the GetTextureCacheSlot
- * double-indirection) is confirmed byte-for-byte correct. Retail
- * materializes the literal `1` into 2 separate registers (one reused
+ * NonMatching, 26 real word diffs (stale count from an earlier pass
+ * corrected), all confined to the final 2 statements - every earlier
+ * structural element (branch targets, the scratch-record field
+ * offsets/ordering, the GetTextureCacheSlot double-indirection) is
+ * confirmed byte-for-byte correct. Retail materializes the literal `1`
+ * into 2 separate registers (one reused
  * for both the shift and the `unk24` store, the other seemingly dead)
  * and computes `unk50 |= 1 << c` before storing `unk24 = 1` - a
  * decomp-permuter run (~90k genetic iterations across 3 rounds) closed

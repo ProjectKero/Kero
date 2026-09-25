@@ -9,7 +9,9 @@
 /**
  * @note Address: 0x800CBD38
  * @note Size: 0xA0 (4 functions)
- * @note Match: 80.00% (fuzzy)
+ * @note Match: 92.31% (fuzzy, whole-cluster average; ForwardToFn800CD028/
+ *   fn_800CBD58 are individually 100%, ForwardOffsetToThunk800CD5B4 80%,
+ *   ForwardToThunk800CD3A8 87.5%)
  *
  * Graduated out of game/sweep/sweep_800CBD38.c. 2 of these 4 functions have
  * confirmed real callers, already landed elsewhere in the project, that
