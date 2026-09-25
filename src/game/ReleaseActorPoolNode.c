@@ -4,20 +4,11 @@
 
 extern const f32 lbl_8029D010;
 extern const f32 lbl_8029D014;
-/* MaybeReleasePoolNode's confirmed minimal real signature (game/ReleasePoolNode.c)
- * is (s32 unused, void *node) - only the 2nd param is ever read. THIS
- * call site's own compiled bytes (`mr r4, r3; lwz r3, g_actorManager+0x48;
- * bl`) genuinely set up 3 registers, with `nodeRef` unmodified in r4 and
- * g_actorManager itself in r5 - both r3 (allocCtx) and r5 (pool) are as
- * dead here as they are inside the callee. This is a real, verified
- * (raw_bytes_match) consequence of separate compilation: this call
- * site's real historical prototype had more params than the callee's
- * actual minimal behavior needs, so it still sets all 3 up even though
- * only param 2 (renamed `node` in the canonical definition) is ever
- * read - not a bug, and not fixable by "correcting" this declaration
- * to 2 params (that would change how many registers THIS call sets up,
- * regressing the match). */
-extern void MaybeReleasePoolNode(s32 allocCtx, void **nodeRef, void *pool);
+#include "game/PoolNodeList.h" /* real canonical signature is 3-arg
+                                         (s32, void*, void*) - the 3rd
+                                         param is genuinely unread by
+                                         the callee, matching this real
+                                         historical call shape exactly. */
 
 /**
  * @note Address: 0x8002F588
@@ -51,7 +42,7 @@ void fn_8002F588(void *arg0) {
 /**
  * @note Address: 0x8002F5C0
  * @note Size: 0x68
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Per-actor pool-node teardown: `*nodeRef` is the actor object itself
  * (`+0x74` is the extra-data buffer pointer, `+0x10`'s bit

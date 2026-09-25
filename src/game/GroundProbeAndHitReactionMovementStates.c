@@ -2334,15 +2334,6 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
  * them.
  */
 void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
-    /* game/GetIndexedElementPtr.h's real u32 index param regresses this
-     * function's own codegen elsewhere (a register-allocation ripple, not
-     * a logic difference - re-verified this regresses when tried) despite
-     * both call sites below only ever passing a non-negative s32 loop
-     * index; kept local rather than including the shared header. Real
-     * cross-TU disagreement against UpdateCorridorFallbackSearchMovementState's
-     * own use of the real u32 header above - kept function-local rather
-     * than mismatching it. */
-    extern void *MaybeGetIndexedElementPtr(void *base, s32 index);
     u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
     void *cachedHit = *(void **) (obj + 4);

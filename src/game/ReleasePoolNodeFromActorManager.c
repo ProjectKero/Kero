@@ -1,23 +1,15 @@
 #include <dolphin/types.h>
 #include "game/ActorManager.h"
-
-/* MaybeReleasePoolNode's confirmed minimal real signature (game/ReleasePoolNode.c)
- * is (s32 unused, void *node) - only the 2nd param is ever read. THIS call
- * site's own compiled bytes set up all 3 registers, with `arg0` landing in
- * r4 - the real `node` argument - while param 1 (g_actorManager's own +0x48
- * field) and param 3 (g_actorManager itself) are as dead here as they are
- * inside the callee. Real historical prototype mismatch, not a bug - see
- * game/ReleaseActorPoolNode.c for the same pattern with full detail. */
-extern void MaybeReleasePoolNode(s32 allocCtx, s32 node, void *pool);
+#include "game/PoolNodeList.h"
 
 /**
  * @note Address: 0x8002F4A4
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Sole caller is OpForwardActorInitValue37, one of the per-actor-type
  * dispatch table's forwarding wrappers.
  */
 void ReleasePoolNodeFromActorManager(s32 arg0) {
-    MaybeReleasePoolNode((s32) g_actorManager->actorPool, arg0, g_actorManager);
+    MaybeReleasePoolNode((s32) g_actorManager->actorPool, (void *) arg0, g_actorManager);
 }

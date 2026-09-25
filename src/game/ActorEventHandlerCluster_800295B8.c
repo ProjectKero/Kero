@@ -494,7 +494,7 @@ void OpSetActorFieldBitsAndRegisterRenderSlotHandle(ActorEventRecord *record, vo
  */
 void OpForwardPoolFieldToReleaseNode(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MaybeReleasePoolNode((s32) g_actorManager->actorPool, (void *) stack[-1]);
+    MaybeReleasePoolNode((s32) g_actorManager->actorPool, (void *) stack[-1], g_actorManager);
 }
 
 /**

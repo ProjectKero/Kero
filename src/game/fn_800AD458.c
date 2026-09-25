@@ -204,7 +204,7 @@ void fn_800AD458(ActorManager *actorManager, void *arg1, s32 arg2, s32 arg3) {
                     fn_800A9E1C(owner, node);
                 } else {
                     fn_800A9E1C(owner, node);
-                    MaybeReleasePoolNode((s32) actorManager->actorPool, node);
+                    MaybeReleasePoolNode((s32) actorManager->actorPool, node, actorManager);
                 }
             }
             node = nextNode;

@@ -35,10 +35,12 @@ def load_fn_table(report_path='build/GKREB2/report.json'):
 
 
 def format_note(pct):
+    """Per the kero-verification-discipline skill's own strict format
+    rule: ALWAYS `N% (fuzzy)`, tag mandatory even at 100% - never the
+    free-text 'TRUE 100%'/'byte-identical'/etc phrasing the skill
+    explicitly forbids as non-greppable."""
     if pct is None:
         return None
-    if pct >= 99.995:
-        return 'TRUE 100%'
     return f'{pct:.2f}% (fuzzy)'
 
 

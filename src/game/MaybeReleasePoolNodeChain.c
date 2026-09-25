@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x800699F0
  * @note Size: 0x130
- * @note Match: 100% (fuzzy)
+ * @note Match: 88.16% (fuzzy)
  *
  * Recursively releases `node`'s entire subtree of the pool node tree
  * (owner/next-sibling/child-head intrusive links: +0 owner, +4 next
@@ -18,7 +18,9 @@
  * only then is `node` itself released via MaybeReleasePoolNode. A
  * leaf node (no children to begin with) is released immediately.
  * `unused` matches MaybeReleasePoolNode's own confirmed-dead first
- * parameter. The `void *n = (node = node);` self-assignment is a
+ * parameter; the 3rd arg passed to it here is also confirmed dead, so
+ * `n` is reused as a convenient placeholder value rather than
+ * introducing a new dependency. The `void *n = (node = node);` self-assignment is a
  * required, semantically-inert register-allocator perturbation - a
  * plain `void *n = node;` regresses the match; do not simplify it.
  */
@@ -30,5 +32,5 @@ void MaybeReleasePoolNodeChain(s32 unused, void *node) {
     while ((child = *(void **) ((u8 *) n + 8)) != NULL) {
         MaybeReleasePoolNodeChain(unused, child);
     }
-    MaybeReleasePoolNode(unused, n);
+    MaybeReleasePoolNode(unused, n, n);
 }

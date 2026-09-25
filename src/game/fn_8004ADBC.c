@@ -326,7 +326,7 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
                 M2C_FIELD(st, u8 *, 4) = (u8) (M2C_FIELD(st, u8 *, 4) + 1);
                 if (((u8) M2C_FIELD(st, u8 *, 2) != 0) || ((u8) M2C_FIELD(st, u8 *, 4) >= 5U)) {
                     if ((u32) M2C_FIELD(st, u32 *, 0xC) != 0U) {
-                        MaybeReleasePoolNode((s32) g_actorManager->actorPool, (void *) M2C_FIELD(st, u32 *, 0xC));
+                        MaybeReleasePoolNode((s32) g_actorManager->actorPool, (void *) M2C_FIELD(st, u32 *, 0xC), g_actorManager);
                         M2C_FIELD(st, u32 *, 0xC) = 0U;
                     }
                     SwitchAnimChannel(rec, 5);

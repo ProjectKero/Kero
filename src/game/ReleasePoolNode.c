@@ -10,7 +10,7 @@ extern void (*g_poolNodeReleaseHook)(void *node);
 /**
  * @note Address: 0x8012CAB0
  * @note Size: 0xA4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Real signature has 2 params - the first is never read (matches the
  * already-verified-Matching game/sweep/sweep_8002F4A4.c and
@@ -30,7 +30,7 @@ extern void (*g_poolNodeReleaseHook)(void *node);
  * - a locally-scoped declaration at its first use compiles with the two
  * swapped.
  */
-void MaybeReleasePoolNode(s32 unused, void *node) {
+void MaybeReleasePoolNode(s32 unused, void *node, void *unused2) {
     u8 *pool;
     u8 *n = (u8 *) node;
 

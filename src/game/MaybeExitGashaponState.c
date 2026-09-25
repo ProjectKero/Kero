@@ -14,7 +14,7 @@ extern void *lbl_8029C0E0; /* real Gashapon-state blob pointer, first of the 2 w
 /**
  * @note Address: 0x80072D08
  * @note Size: 0x74
- * @note Match: 100% (fuzzy)
+ * @note Match: 99.66% (fuzzy)
  *
  * GAME_STATE_GASHAPON (8)'s real exit handler: mutes the ambient sound
  * channel, clears pad slot 1's own flags, releases the state's own
@@ -30,7 +30,7 @@ void MaybeExitGashaponState(void) {
     ClearPadSlotFlags(1);
     child = *(void **) ((u8 *) lbl_8029C0E0 + 0x14);
     if (child != NULL) {
-        MaybeReleasePoolNode((s32) g_actorManager->actorPool, child);
+        MaybeReleasePoolNode((s32) g_actorManager->actorPool, child, g_actorManager);
     }
     MaybeReleaseObjectPoolNodes(g_actorManager, (u8 *) lbl_8029C0E0 + 0x400);
     MaybeResetActorManager(g_actorManager);

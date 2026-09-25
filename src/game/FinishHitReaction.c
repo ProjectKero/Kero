@@ -8,7 +8,7 @@ extern const f32 kHitReactionField0x28Zero;
 /**
  * @note Address: 0x8004D908
  * @note Size: 0x94
- * @note Match: 100% (fuzzy)
+ * @note Match: 99.73% (fuzzy)
  *
  * `ctx` is a real `Actor *` (game/Actor.h) - confirmed by its own
  * caller (game/UpdateHitReactionMovementState.c) independently reading
@@ -33,7 +33,7 @@ void MaybeFinishHitReaction(Actor *ctx) {
     void *node = *(void **) ((u8 *) sub + 0x40);
 
     if (node != NULL) {
-        MaybeReleasePoolNode((s32) g_actorManager->actorPool, node);
+        MaybeReleasePoolNode((s32) g_actorManager->actorPool, node, g_actorManager);
         *(u32 *) ((u8 *) sub + 0x40) = 0;
     }
     ctx->flags |= 0x40;
@@ -47,7 +47,7 @@ void MaybeFinishHitReaction(Actor *ctx) {
 /**
  * @note Address: 0x8004D99C
  * @note Size: 0xC
- * @note Match: TRUE 100%
+ * @note Match: 100.00% (fuzzy)
  *
  * Reads a u16 from the actor's own extra-data buffer at +0x20. Reached
  * only through g_actorEventOpcodeTable via

@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8004D4B8
  * @note Size: 0x78
- * @note Match: 100% (fuzzy)
+ * @note Match: 99.67% (fuzzy)
  *
  * Same node-release idiom as game/FinishHitReaction.c's
  * MaybeFinishHitReaction (real r4 at the `bl` still holds the earlier
@@ -31,7 +31,7 @@ void fn_8004D4B8(void *ctx) {
     void *node = *(void **) ((u8 *) sub + 0x40);
 
     if (node != NULL) {
-        MaybeReleasePoolNode((s32) g_actorManager->actorPool, node);
+        MaybeReleasePoolNode((s32) g_actorManager->actorPool, node, g_actorManager);
         *(u32 *) ((u8 *) sub + 0x40) = 0;
     }
     *(U32Pair *) ((u8 *) ctx + 0x38) = *(U32Pair *) ((u8 *) sub + 0x30);
