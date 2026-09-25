@@ -17,7 +17,7 @@ extern void MaybePlayUISound(s32 soundId, f32 volume);
 /**
  * @note Address: 0x800BAFC4
  * @note Size: 0xB0
- * @note Match: 94.09% (fuzzy)
+ * @note Match: 93.98% (fuzzy)
  *
  * Toggles a record's 0x20 flags-bit-0x20 state. If already set: clears a
  * bit in the shared lbl_8029C188 bitfield (index from the record's own
@@ -27,14 +27,13 @@ extern void MaybePlayUISound(s32 soundId, f32 volume);
  * confirmed via ground-truth disasm; struct/field semantics unconfirmed.
  *
  * NonMatching: raw_bytes_match confirms an honest 1-instruction-position
- * gap (2 relocation-order diffs, not a real logic difference) - retail
- * schedules the `lbl_8029EDBC` FPU load right after computing `newFlags`
- * but before storing it; our compile hoists that independent FPU load
- * even earlier, ahead of the `newFlags` computation itself. Tried
- * reordering every local declaration/assignment in this block (matching
- * retail's exact per-value evaluation order otherwise, which did close
- * 3 other diffs the same way) with no further effect - a pure MWCC
- * instruction-scheduling tie-break between independent GPR/FPU ops.
+ * gap (2 relocation-order diffs, down from the original 4 - closed half
+ * by block-scoping `volume`/`soundId`/`tone` together right after the
+ * `newFlags` store, matching retail's real per-value evaluation order) -
+ * retail's `li r3,0x183` (soundId) still schedules ahead of the
+ * `lbl_8029EDBC` FPU load where this compile keeps them in source order;
+ * a pure MWCC instruction-scheduling tie-break between independent
+ * GPR/FPU ops, not reachable via further reordering.
  */
 void ToggleRecordFlagAndTeardown(WidgetRecord *arg0) {
     u16 flags = *(u16 *)((u8 *)arg0 + 0x20);
@@ -52,16 +51,18 @@ void ToggleRecordFlagAndTeardown(WidgetRecord *arg0) {
             *(u32 *)((u8 *)arg0 + 0x70) = 0;
         }
     } else {
-        f32 volume = lbl_8029EDBC;
         u16 newFlags = flags | 0x1000;
         s32 soundId;
         f32 tone;
 
         *(u16 *)((u8 *)arg0 + 0x20) = newFlags;
-        soundId = 0x183;
-        tone = lbl_8029EDC8;
-        *(f32 *)((u8 *)arg0 + 0x60) = volume;
-        *(f32 *)((u8 *)arg0 + 0x64) = tone;
-        MaybePlayUISound(soundId, volume);
+        {
+            f32 volume = lbl_8029EDBC;
+            soundId = 0x183;
+            tone = lbl_8029EDC8;
+            *(f32 *)((u8 *)arg0 + 0x60) = volume;
+            *(f32 *)((u8 *)arg0 + 0x64) = tone;
+            MaybePlayUISound(soundId, volume);
+        }
     }
 }
