@@ -1402,7 +1402,7 @@ game/fn_8008A4CC.c:
 	.text       start:0x8008A4CC end:0x8008A4F8
 
 game/DispatchPlayerSubObjectsByKind.c:
-	.text       start:0x8008A620 end:0x8008A758
+	.text       start:0x8008A5BC end:0x8008A758
 
 game/CallPerEligiblePlayerSlot.c:
 	.text       start:0x8008A758 end:0x8008A7D0

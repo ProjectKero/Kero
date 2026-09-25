@@ -1,6 +1,48 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
 #include "game/DispatchPlayerSubObjectsByKind.h"
+#include "game/fn_8008A5BC.h"
+#include "game/ActorManager.h"
+#include "game/PoolNodeList.h"
+
+/* Real .sbss global holding a pointer to the level data blob - same
+ * symbol game/fn_8008A5BC.c's own real callers (game/ChampionLevelState.c/
+ * game/LevelStateExitAttractMode.c/game/StrokePlayLevelState.c) already
+ * pass in as `ctx`, but this function's own real body independently
+ * re-reads it via its own sda21 slot rather than through the incoming
+ * parameter (confirmed via ground-truth disasm - `ctx` is provably dead,
+ * overwritten before ever being read). */
+extern void *g_levelData;
+
+/**
+ * @note Address: 0x8008A5BC
+ * @note Size: 0x64
+ * @note Match: 96.00% (fuzzy)
+ *
+ * Releases up to 4 pool nodes cached in `g_levelData`'s own +0x2A8..
+ * +0x2B4 word array - the SAME per-player pointer array this file's
+ * own DispatchPlayerSubObjectsByKind reads (confirmed sibling): for
+ * each nonzero entry, calls
+ * MaybeReleasePoolNode(g_actorManager->actorPool, entry, <unused>).
+ * Neither of this function's own 2 formal parameters is actually read
+ * (both `ctx`/`actorManager` are dead - confirmed via ground-truth
+ * disasm, the body independently re-reads g_levelData/g_actorManager
+ * via their own sda21 slots) - kept per the header's own already-
+ * established signature, matching all 3 real callers' deliberate
+ * (if unread) argument setup. Was previously unclaimed, address-
+ * contiguous right before this file's own DispatchPlayerSubObjectsByKind.
+ */
+void fn_8008A5BC(void *ctx, s32 actorManager) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        void *node = *(void **) ((u8 *) g_levelData + 0x2A8 + i * 4);
+
+        if (node != NULL) {
+            MaybeReleasePoolNode((s32) g_actorManager->actorPool, node, NULL);
+        }
+    }
+}
 
 extern u8 lbl_8024FC50[0x50];
 
