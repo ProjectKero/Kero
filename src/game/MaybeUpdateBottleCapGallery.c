@@ -39,7 +39,7 @@ extern BottleCapEntry *g_activeBottleCapTable;
 /* game/MaybeDrawBottleCapGalleryPanel.c, the gallery's background/chrome draw pass */
 
 M2C_UNK fn_8012D0D8(void *actor); /* still-undecompiled, called once per hovered grid slot right after SetVec3 */
-M2C_UNK fn_80140174(void *dstMtx, void *vec); /* still-undecompiled orientation helper, sibling of fn_801402A8 (MtxRowConcat.h) */
+#include "game/fn_80140174.h"
 void ClearStreamBuffer(void *buffer); /* game/ClearStreamBuffer.c */
 void fn_8012DD0C(void *arg0, u32 *arg1); /* game/fn_8012DD0C.c */
 

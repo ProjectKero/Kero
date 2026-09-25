@@ -51,3 +51,54 @@ void fn_80140120(register void *outMtx, register void *scale) {
     }
 #endif // clang-format on
 }
+
+#include "game/fn_80140174.h"
+
+/**
+ * @note Address: 0x80140174
+ * @note Size: 0x6C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Scales every one of a Mtx44's own 4 rows, all 4 columns, element-wise
+ * by a shared per-axis vector (col0 *= v.x, col1 *= v.y, col2 *= v.z,
+ * col3 *= v[3]) - confirmed via ground-truth disasm (a real Gekko
+ * paired-single ps_mul sequence applied identically to all 4 rows, no
+ * branches). Was previously unclaimed, address-contiguous right after
+ * fn_80140120 above; called by game/BuildNodeWorldToLocalMtx.c (with an
+ * inverse-scale vector, to undo a CollisionNode's own per-axis scale
+ * when building its world-to-local transform) and game/
+ * MaybeUpdateBottleCapGallery.c. Hand-transcribed as a real asm island,
+ * same convention as fn_80140120 above.
+ */
+void fn_80140174(register void *outMtx, register void *scale) {
+#ifdef __MWERKS__ // clang-format off
+    ASM {
+        psq_l   f0, 0(scale), 0, 0
+        psq_l   f2, 0(outMtx), 0, 0
+        psq_l   f1, 8(scale), 1, 0
+        psq_l   f3, 8(outMtx), 0, 0
+        ps_mul  f2, f2, f0
+        ps_mul  f3, f3, f1
+        psq_st  f2, 0(outMtx), 0, 0
+        psq_st  f3, 8(outMtx), 0, 0
+        psq_l   f2, 0x10(outMtx), 0, 0
+        psq_l   f3, 0x18(outMtx), 0, 0
+        ps_mul  f2, f2, f0
+        ps_mul  f3, f3, f1
+        psq_st  f2, 0x10(outMtx), 0, 0
+        psq_st  f3, 0x18(outMtx), 0, 0
+        psq_l   f2, 0x20(outMtx), 0, 0
+        psq_l   f3, 0x28(outMtx), 0, 0
+        ps_mul  f2, f2, f0
+        ps_mul  f3, f3, f1
+        psq_st  f2, 0x20(outMtx), 0, 0
+        psq_st  f3, 0x28(outMtx), 0, 0
+        psq_l   f2, 0x30(outMtx), 0, 0
+        psq_l   f3, 0x38(outMtx), 0, 0
+        ps_mul  f2, f2, f0
+        ps_mul  f3, f3, f1
+        psq_st  f2, 0x30(outMtx), 0, 0
+        psq_st  f3, 0x38(outMtx), 0, 0
+    }
+#endif // clang-format on
+}
