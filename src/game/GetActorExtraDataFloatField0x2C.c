@@ -1,5 +1,38 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
+#include "game/fn_8007D2A0.h"
+
+/**
+ * @note Address: 0x8007D2A0
+ * @note Size: 0x54
+ * @note Match: 99.81% (fuzzy)
+ *
+ * If both `a` and `b` are non-NULL: reads `a`'s own +0x74 extraData
+ * substruct's own +0x34/+0x3c/+0x40 float fields, then writes into
+ * `b`'s own +0x38/+0x3c/+0x40 fields with a real component swap and
+ * offset: `b->0x38 = extraData->0x34`, `b->0x3c = extraData->0x40 + c`,
+ * `b->0x40 = extraData->0x3c` (confirmed via ground-truth disasm - a
+ * genuine y/z-style swap with `c` added to one component, not a plain
+ * copy). No-op if either `a` or `b` is NULL. Was previously unclaimed,
+ * address-contiguous right before this file's own function; confirmed
+ * 1 real caller (game/ActorEventHandlerCluster_8002D488.c's
+ * OpForwardParams3_4). Real struct/field names unconfirmed - kept as
+ * raw offsets.
+ */
+void fn_8007D2A0(void *a, void *b, f32 c) {
+    if (a != NULL && b != NULL) {
+        u8 *extraData = *(void **) ((u8 *) a + 0x74);
+        u8 *dst = (u8 *) b;
+
+        f32 v0x34 = *(f32 *) (extraData + 0x34);
+        f32 sum = *(f32 *) (extraData + 0x40) + c;
+        f32 v0x3c = *(f32 *) (extraData + 0x3c);
+
+        *(s32 *) (dst + 0x38) = *(s32 *) &v0x34;
+        *(s32 *) (dst + 0x3c) = *(s32 *) &sum;
+        *(s32 *) (dst + 0x40) = *(s32 *) &v0x3c;
+    }
+}
 
 /**
  * @note Address: 0x8007D2F4
