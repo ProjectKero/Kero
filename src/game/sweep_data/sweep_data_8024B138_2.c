@@ -1664,7 +1664,7 @@ extern void fn_80033378(void);
 extern void fn_800343F8(void);
 extern void fn_800343F0(void);
 extern void DrawWeightBlendedRenderSlot(void);
-extern void fn_800AA834(void);
+#include "game/fn_800AA834.h" /* real 3-arg signature - only ever address-taken here for dispatch-table storage */
 #include "game/Nop_800AA830.h"
 extern void fn_8008C654(void);
 extern void SetupHubTransitionHintWidget(void);
