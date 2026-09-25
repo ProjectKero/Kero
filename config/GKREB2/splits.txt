@@ -791,7 +791,7 @@ game/ActorCounterByte0x1D_2.c:
 	.text       start:0x80042558 end:0x80042580
 
 game/ResetLevelExitGlobals.c:
-	.text       start:0x80042700 end:0x80042794
+	.text       start:0x80042700 end:0x8004281C
 
 game/AllocActorWithBytes.c:
 	.text       start:0x80042A88 end:0x80042B18

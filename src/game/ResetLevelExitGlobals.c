@@ -2,6 +2,11 @@
 #include <dolphin/mtx.h>
 #include "game/ResetLevelExitGlobalsGroupA.h"
 #include "game/ResetLevelExitGlobalsGroupB.h"
+#include "game/fn_80042794.h"
+
+extern f32 fn_80140E6C(void *dir); /* real signature confirmed in
+                                     * game/Vec3MathUtils.c's own
+                                     * definition. */
 
 extern const f32 kMtxExpandZero;
 extern const f32 kMtxExpandOne;
@@ -48,4 +53,61 @@ void Mtx33ToMtx44(Mtx44 dst, Mtx33 src) {
     dst[3][1] = kMtxExpandZero;
     dst[3][0] = kMtxExpandZero;
     dst[3][3] = kMtxExpandOne;
+}
+
+/**
+ * @note Address: 0x80042794
+ * @note Size: 0x88
+ * @note Match: 98.71% (fuzzy)
+ *
+ * NonMatching: pure register-naming tiebreak on the load-pair
+ * registers (after closing 14->11->10 mismatches matching retail's
+ * own 2-ahead paired load/store shape and each pair's own load order)
+ * - 10/35-instruction residual, accepted as an honest tiebreak.
+ *
+ * Copies 3 Vec3s from `src` into `dst`: `dst[0..8]=src[0..8]`,
+ * `dst[0xc..0x14]=src[0x10..0x18]`, `dst[0x18..0x20]=src[0x20..0x28]`
+ * (each dest Vec3 packed with no padding at +0xc stride, but each
+ * source Vec3 has a 4-byte pad after it at +0x10 stride), then
+ * normalizes each of the 3 copied Vec3s in place via fn_80140E6C
+ * (game/Vec3MathUtils.c), discarding its own real magnitude return
+ * value each time. Returns `dst` - retail's own body always sets it
+ * (leftover r3), even though both real callers discard it. Was
+ * previously unclaimed; 2 real call sites confirmed (game/
+ * DispatchChampionBallMarker.c).
+ */
+void *fn_80042794(void *dst, void *src) {
+    u8 *d = (u8 *) dst;
+    u8 *s = (u8 *) src;
+    s32 w0, w1;
+
+    w0 = *(s32 *) (s + 0);
+    w1 = *(s32 *) (s + 4);
+    *(s32 *) (d + 0) = w0;
+    *(s32 *) (d + 4) = w1;
+
+    w1 = *(s32 *) (s + 8);
+    *(s32 *) (d + 8) = w1;
+
+    w0 = *(s32 *) (s + 0x14);
+    w1 = *(s32 *) (s + 0x10);
+    *(s32 *) (d + 0xc) = w1;
+    *(s32 *) (d + 0x10) = w0;
+
+    w1 = *(s32 *) (s + 0x18);
+    *(s32 *) (d + 0x14) = w1;
+
+    w0 = *(s32 *) (s + 0x24);
+    w1 = *(s32 *) (s + 0x20);
+    *(s32 *) (d + 0x18) = w1;
+    *(s32 *) (d + 0x1c) = w0;
+
+    w1 = *(s32 *) (s + 0x28);
+    *(s32 *) (d + 0x20) = w1;
+
+    fn_80140E6C(d);
+    fn_80140E6C(d + 0xc);
+    fn_80140E6C(d + 0x18);
+
+    return dst;
 }
