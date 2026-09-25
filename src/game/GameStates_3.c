@@ -295,7 +295,7 @@ u32 gap_05_80164984_data[1] = {
     0x00000000,
 };
 
-u32 lbl_80164988[396] = { // FIXME: this is the `widgetBase` struct of UI data from fn_8000E3A4. 
+u32 lbl_80164988[396] = { // 0x630-byte UI data blob read by game/fn_8000E3A4.c's `widgetBase` (0x00-0x47 header words + 0x18-stride quad data from +0x60); not a cleanly nameable struct - that function also reads up to +0x1A48, past this object, into adjacent .data (see its own comment there).
     0x42c00000, 0x43c80000, 0x440c0000, 0x43e00000, 0x00000000, 0x3a001800,
     0x42c00000, 0x43c80000, 0x440c0000, 0x43e00000, 0x00001800, 0x3a003000,
     0x42cc0000, 0x43c30000, 0x42fc0000, 0x43cf0000, 0x3a000c00, 0x3d001800,

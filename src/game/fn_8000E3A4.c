@@ -641,7 +641,12 @@ void fn_8000E3A4(void *ctx) {
      * project's established "materialize base pointer once" idiom
      * (game/RenderPipelineState.c's SetRenderOption, game/
      * DrawEngineFlush.c's fn_80130614). */
-    u8 *widgetBase; // FIXME: figure out the struct representation here, 
+    u8 *widgetBase; // No named struct possible here: the confirmed header is 0x00-0x47 (mixed
+                    // f32/s32 words), +0x60 starts a 0x18-stride quad-data region, and this
+                    // function additionally reads up to +0x1A48 - far past lbl_80164988's own
+                    // 0x630 bytes, aliasing adjacent .data symbols (the same past-the-end idiom
+                    // game/SoundOptionsMenuDraw.c uses on g_hubTransitionHandlers). Kept as an
+                    // opaque u8 * base until those adjacent symbols are independently named.
 
     widgetBase = (u8 *) lbl_80164988;
     temp_r4 = M2C_FIELD(ctx, u8 *, 0);
