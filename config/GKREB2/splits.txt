@@ -895,6 +895,9 @@ game/fn_8004F858.c:
 game/fn_8004F8B4.c:
 	.text       start:0x8004F8B4 end:0x8004F950
 
+game/fn_8004FA08.c:
+	.text       start:0x8004FA08 end:0x8004FA60
+
 game/fn_80050F90.c:
 	.text       start:0x80050F90 end:0x80051084
 

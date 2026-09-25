@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8004FA08(void *actor);
+s32 fn_8004FA08(void *actor);
 
 #endif
