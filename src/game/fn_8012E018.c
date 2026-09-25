@@ -1,0 +1,44 @@
+#include <dolphin/types.h>
+#include "game/fn_8012E018.h"
+
+/* Still fully unclaimed - a sorted-linked-list insert keyed by each
+ * node's own +8 float field (real signature inferred from this file's
+ * own call site: 2 pointer args, no return value read). */
+extern void fn_8012E0F8(void *head, void *newNode);
+
+/**
+ * @note Address: 0x8012E018
+ * @note Size: 0x70
+ * @note Match: 84.11% (fuzzy)
+ *
+ * Appends a new 0x18-byte record to a growable array (count at `arr->4`,
+ * records starting at `arr+8`), filling the new record's own +8/+0xc/
+ * +0x10/+0x14 fields from `e`/`b`/`c`/`d` and clearing its own +0/+4
+ * fields, then links it into a sorted list rooted at `arr->0` via
+ * fn_8012E0F8 (keyed by the record's own +8 float field, confirmed via
+ * that function's own disasm) if the list is already non-empty,
+ * otherwise makes the new record the list head directly. Was
+ * previously unclaimed; confirmed 2 real call sites (game/
+ * RenderSlotItems.c, both in the same function). Real struct/field
+ * names unconfirmed - kept as raw offsets.
+ */
+void fn_8012E018(s32 arr, void *b, void *c, s32 d, f32 e) {
+    u8 *a = (u8 *) arr;
+    s32 count = *(s32 *) (a + 4);
+    u8 *entry = a + 8 + count * 0x18;
+
+    *(s32 *) (a + 4) = count + 1;
+
+    *(f32 *) (entry + 8) = e;
+    *(void **) (entry + 0xc) = b;
+    *(void **) (entry + 0x10) = c;
+    *(s32 *) (entry + 0x14) = d;
+    *(s32 *) (entry + 4) = 0;
+    *(s32 *) (entry + 0) = 0;
+
+    if (*(void **) a != NULL) {
+        fn_8012E0F8(*(void **) a, entry);
+    } else {
+        *(void **) a = entry;
+    }
+}
