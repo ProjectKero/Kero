@@ -13,7 +13,7 @@
 #include "game/fn_800C06AC.h"
 #include "game/DrawScoreboardMessageText.h"
 
-extern u64 __shl2i(s32 hi, s32 lo, u16 shift);
+#include "Runtime.PPCEABI.H/shl2i.h"
 
 extern void *g_currentSaveSlot;
 extern s32 lbl_80169D30[]; /* real array shape unconfirmed */
