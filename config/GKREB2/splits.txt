@@ -1253,6 +1253,9 @@ game/ReceiveQueueMessage.c:
 game/SendQueueMessage.c:
 	.text       start:0x80079AE4 end:0x80079B0C
 
+game/fn_80079D40.c:
+	.text       start:0x80079D40 end:0x80079D70
+
 game/ReceiveQueueMessage2.c:
 	.text       start:0x80079E10 end:0x80079E50
 

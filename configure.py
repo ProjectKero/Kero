@@ -946,6 +946,7 @@ config.libs = [
             Object(NonMatching, "game/ScorecardStateInit.c"),
             Object(Matching, "game/SetActorExtraDataFlag0x2At0x21.c"),
             Object(Matching, "game/ReceiveQueueMessage.c"),
+            Object(Matching, "game/fn_80079D40.c"),  # fn_80079D40 (0x80079D40, size 0x30): if a's own +0x1b08 word is nonzero, resumes the OSThread embedded at a's own +0x1b10 via OSResumeThread. Was previously unclaimed - TRUE 0 diff confirmed, sole real caller (0x8007bd28) itself still fully unclaimed.
             Object(NonMatching, "game/SendQueueMessage.c"),  # MaybeSendQueueMessage (was fn_80079AE4): 2/10 words differ (instruction-scheduling plateau, see file's own comment) - OSSendMessage to the queue at ctx+0x2E2C with flags 0; real disasm never sets up a msg value (uninitialized local reproduces it). 3 bl callers found, none yet identified.
             Object(Matching, "game/ReceiveQueueMessage2.c"),
             Object(NonMatching, "game/SendQueueMessage2.c"),  # MaybeSendQueueMessage2 (was fn_80079E50): identical shape to MaybeSendQueueMessage at a different queue offset (ctx+0x41A4), same accepted instruction-scheduling gap. 2 bl callers found, neither yet identified.
