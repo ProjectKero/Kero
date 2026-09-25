@@ -3407,6 +3407,9 @@ game/GetArrayElementField0xC.c:
 game/AppendTableEntry8.c:
 	.text       start:0x8012A508 end:0x8012A53C
 
+game/fn_8012A53C.c:
+	.text       start:0x8012A53C end:0x8012A5C4
+
 game/AllocCountedWordArray.c:
 	.text       start:0x8012A5C4 end:0x8012A628
 

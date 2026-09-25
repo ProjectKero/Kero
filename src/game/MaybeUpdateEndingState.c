@@ -8,11 +8,9 @@
 
 #include "game/FadeState.h"
 #include "game/ActorManager.h"
+#include "game/SetTevPresetA.h"
 extern volatile BOOL g_frameUpdateSuspended;
 extern void fn_8009FC0C(void *blob, s32 elapsedFrames); /* still-undecompiled, real 0x3F8-byte "advance ending sub-state" body */
-extern void MaybeEnableBlendingB(s32 texId); /* still-undecompiled */
-extern void MaybeSetTevPresetB(s32 mode); /* still-undecompiled */
-extern void MaybeSetTevPresetA(s32 mode); /* still-undecompiled */
 extern u8 lbl_80172D20[0x338]; /* real per-variant name-banner uvRect/position table (2 variants, real record layout unconfirmed) */
 extern u8 g_renderSlotHandleTable[]; /* shared render-slot record array (see include/game/CourseSelectState.h's own confirmed writeup for a sibling field range) - only its own +0x10/+0x14 fields are read here, real full layout not independently confirmed */
 
@@ -66,7 +64,8 @@ void MaybeUpdateEndingState(s32 elapsedFrames) {
             u8 *table = (*(u8 *) blob == 0) ? (lbl_80172D20 + 0x8c) : (lbl_80172D20 + 0x1b8);
             u8 *posTable = (*(u8 *) blob == 0) ? (lbl_80172D20 + 0x17c) : (lbl_80172D20 + 0x2d8);
 
-            MaybeEnableBlendingB(*(u16 *) ((u8 *) texRecord + 0x2e));
+            MaybeEnableBlendingB();
+            BindTextTexture(*(u16 *) ((u8 *) texRecord + 0x2e));
             MaybeSetTevPresetB(1);
 
             /* Real fixed-point draw loop (0xe or 0x11 iterations depending on
@@ -87,7 +86,8 @@ void MaybeUpdateEndingState(s32 elapsedFrames) {
             void *texRecord = *(void **) (item + 8);
             u8 *table = (*(u8 *) blob == 0) ? (lbl_80172D20 + 0x8c + 0xe0) : (lbl_80172D20 + 0x1b8 + 0x110);
 
-            MaybeEnableBlendingB(*(u16 *) ((u8 *) texRecord + 0x2e));
+            MaybeEnableBlendingB();
+            BindTextTexture(*(u16 *) ((u8 *) texRecord + 0x2e));
             MaybeSetTevPresetA(1);
             DrawColoredQuadAtCorners((TexturedRect *) table, 1, 0xffffff00, 0, 0, 0, 0);
         }

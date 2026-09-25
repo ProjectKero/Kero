@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
 #include "game/sweep_data/fn_8006CAF4.h"
 #include "game/DrawQuad.h"
+#include "game/DrawOffsetQuad.h"
+#include "game/SetTevPresetA.h"
 
-extern void MaybeSetTevPresetB(s32 flush);
-extern void DrawQuadOffsetXY(TexturedRect *rect, s16 depth, s32 dx, s32 dy);
 extern TexturedRect lbl_8016BE88[2];
 
 /**

@@ -42,9 +42,6 @@ void DrawAlphaBlendedOffsetQuad(void *arg0, void *arg1) {
     }
 }
 
-extern void MaybeSetTevPresetB(s32 flush);
-extern void DrawQuadOffsetXY(TexturedRect *rect, s16 depth, s32 dx, s32 dy);
-
 /**
  * @note Address: 0x8006BD1C
  * @note Size: 0x7C
