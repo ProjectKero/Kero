@@ -9,6 +9,7 @@
 #include "game/DrawOffsetQuad.h"
 #include "game/DrawTextGlyphs.h"
 #include "game/DrawTiledScrollBackground.h"
+#include "game/HubTransitionHandlers.h"
 
 /* Real signature confirmed via game/DrawTiledScrollBackground.c's own
  * landed body - no header exists yet for it (this is its first real
@@ -32,7 +33,6 @@
  * MaybeDrawBootSplashBackground (entry 0), MaybeDrawSoundOptionsMenu
  * (this function, entries starting at +0x10), and presumably other
  * hub-phase draw routines not yet found. */
-extern u8 g_hubTransitionHandlers[0x1D0 + 0x3CC];
 
 /* Per-language 4-row help-text table, CONFIRMED via a direct read of the
  * actual retail DOL bytes (resolving each u32 as a .rodata string pointer,
@@ -239,7 +239,7 @@ static inline u8 *AtlasBase(u8 *hubBase) {
 }
 
 void MaybeDrawSoundOptionsMenu(OptionsMenuState *menuState) {
-    u8 *hubBase = g_hubTransitionHandlers;
+    u8 *hubBase = (u8 *) g_hubTransitionHandlers;
     s32 i;
     s32 offset;
     u32 helpLine0;

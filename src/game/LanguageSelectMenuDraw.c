@@ -10,6 +10,7 @@
 #include "game/DrawQuad.h"
 #include "game/DrawText.h"
 #include "game/RenderPipelineState.h"
+#include "game/HubTransitionHandlers.h"
 
 /* Fundamental UI quad primitive, see game/DrawQuad.c. */
 /* g_languagePreviewStrings: real EFIGS preview-sentence table, .data:0x8016A340
@@ -68,7 +69,6 @@ extern f32 g_menuCursorScaleMax;
  * the 11 entries is) still aren't independently confirmed beyond what the
  * call sites below already establish. Byte offsets from the blob's base
  * kept as the addressing scheme, matching real disasm. */
-extern u8 g_hubTransitionHandlers[0x1D0];
 
 extern f32 lbl_8029CBE8;
 extern f32 lbl_8029CBEC;

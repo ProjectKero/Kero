@@ -50,13 +50,13 @@ extern void *g_padStatus;
  * the same 0x1D0 bytes (+0x28/+0x38/+0xd8-0xf0/+0xf0/+0x100) for ITS OWN
  * draw dispatch below - the background/decoration quad rects for the
  * loading screen, title-screen prompt, and main menu. */
-extern u8 g_hubTransitionHandlers[0x1D0];
 
 typedef s32 (*HubPhaseHandler)(void *item, PadSlot *pad, f32 elapsedSeconds);
 
  /* not yet independently landed */
 #include "game/Message.h"
 #include "game/GameSystem.h"
+#include "game/HubTransitionHandlers.h"
 
 /* Real name/signature confirmed via game/DrawOffsetQuad.c's own landed
  * body - was previously declared as a 3rd "texOffsetY" argument, but the

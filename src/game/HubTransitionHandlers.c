@@ -32,6 +32,7 @@
 #include <dolphin/types.h>
 #include "game/HubTransition.h"
 #include "game/MaybeRunHubTransitionLoadSequence.h"
+#include "game/HubTransitionHandlers.h"
 
 extern void MaybeHubTransitionForwardToConfirm(void);
 extern void UpdateTitleScreenState(void);
