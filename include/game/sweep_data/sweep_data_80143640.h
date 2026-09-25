@@ -64,4 +64,44 @@ extern char lbl_801438BC[];
 
 extern char lbl_801438CC[];
 
+extern char lbl_801438DC[];
+
+extern char lbl_8014395C[];
+
+extern char lbl_8014396C[];
+
+extern char lbl_8014397C[];
+
+extern char lbl_8014398C[];
+
+extern char lbl_8014399C[];
+
+extern char lbl_801439AC[];
+
+extern char lbl_801439BC[];
+
+extern char lbl_801439CC[];
+
+extern char lbl_801439DC[];
+
+extern char lbl_801439EC[];
+
+extern char lbl_801439FC[];
+
+extern char lbl_80143A0C[];
+
+extern char lbl_80143A18[];
+
+extern char lbl_80143A24[];
+
+extern char lbl_80143A30[];
+
+extern char lbl_80143A3C[];
+
+extern char lbl_80143A48[];
+
+extern char lbl_80143A54[];
+
+extern char lbl_80143A60[];
+
 #endif /* _GAME_SWEEP_DATA_SWEEP_DATA_80143640 */
