@@ -131,6 +131,7 @@ extern void UpdateLevelStateStrokePlay(s32 elapsedFrames);
  * function reads them. */
 extern void MaybeCheckObjectTrigger(void);
 #include "game/fn_80006888.h" /* real 2-arg signature - only ever address-taken here for dispatch-table storage */
+#include "game/GameStates_3.h"
 extern void fn_80006AA4(void);
 extern void UpdateChampionCompletionPhase(void);
 extern void UpdateChampionResultsTransitionPhase(void);

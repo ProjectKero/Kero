@@ -19,6 +19,7 @@
 #include "game/GetScaleRecordType.h"
 #include "game/fn_800A5B20.h"
 #include "game/fn_800A5D30.h"
+#include "game/GameStates_3.h"
 
 /* real body TBD - shares this TU (`fn_8000E3A4` never calls it, but the
  * dispatch-table caller `fn_801212F4`-adjacent code and this whole
@@ -79,7 +80,6 @@ extern s16 g_gameStateIndex;
  * every one of those raw pointer expressions at once (M2C_FIELD's own
  * usages were already byte-safe via its internal `(s8*)` cast and are
  * unaffected). */
-extern u8 lbl_80164988[];
 
 extern f32 lbl_8029C9AC; /* per-frame dt, see game/LevelStateUpdate.c's own lbl_8029C9A0 sibling comment */
 extern f32 lbl_8029C9B8;
@@ -643,7 +643,7 @@ void fn_8000E3A4(void *ctx) {
      * DrawEngineFlush.c's fn_80130614). */
     u8 *widgetBase; // FIXME: figure out the struct representation here, 
 
-    widgetBase = lbl_80164988;
+    widgetBase = (u8 *) lbl_80164988;
     temp_r4 = M2C_FIELD(ctx, u8 *, 0);
     temp_r30 = (u8 *) ctx + ((M2C_FIELD(ctx, u8 *, 0xE) * 0xA0) + 0x14);
     if ((temp_r4 != 0xA) && (temp_r4 != 8)) {

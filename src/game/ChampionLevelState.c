@@ -107,6 +107,7 @@
  * exact residual). See game/MaybeUpdateWobbleSpring.c for this same
  * callee's other established 4-arg call shape. */
 #include "game/fn_80134C74.h"
+#include "game/GameStates_3.h"
 
 
 
@@ -119,7 +120,6 @@ extern s16 g_nextGameStateIndex;
 extern const f32 kRsqrtNRCoeffs;
 
 
-extern u8 lbl_80164830[]; /* real array shape/size unconfirmed */
 extern f32 lbl_8016900C[]; /* real array shape/size unconfirmed */
 
 
@@ -169,7 +169,6 @@ extern BOOL g_resetButtonPressed;
  * the real s32-arg signature it actually forwards; kept function-local
  * rather than mismatching the shared header. */
 
-extern u8 lbl_80164760[0x44]; /* real per-champion-state dispatch sub-table lives at +0x14, see below */
 
 /* g_renderSlotHandleTable (the .bss render-slot-handle array, 640 s32
  * entries, 0xA00 bytes, the SAME array ActorEventHandlerCluster_*.c/
@@ -464,7 +463,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                 }
                 var_r28 = 0;
                 {
-                    u8 *src = lbl_80164830 + (slot5 * 4);
+                    u8 *src = (u8 *) lbl_80164830 + (slot5 * 4);
                     while (var_r28 < (s32) M2C_FIELD(base, u16 *, 0xE)) {
                         void *slotTex = GetTextureCacheSlot(g_renderState.messageTexCacheBase, M2C_FIELD(var_r27, u16 *, 0xE));
                         var_r28 += 1;

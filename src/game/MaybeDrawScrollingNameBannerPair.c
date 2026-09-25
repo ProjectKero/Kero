@@ -13,10 +13,10 @@
 #include "game/fn_801397D0.h"
 #include "game/ScaleRecord.h"
 #include "game/fn_800A1BE0.h"
+#include "game/GameStates_3.h"
 
 extern u8 lbl_80173040[0x1F0]; /* real declaration, game/sweep_data/sweep_data_8016F3C0.c */
 extern u8 lbl_80173230[0x150]; /* real neighbor .data object immediately after lbl_80173040 (game/sweep_data/sweep_data_8016F3C0.c) - this function's own per-rank s16 whole/fraction pair lives at this object's own +0x108, see this file's own top comment */
-extern void *lbl_80166248; /* real u32[44], game/sweep_data/sweep_data_80164714.c - read here as a per-language/per-index BYTE table (5-byte stride), kept as an opaque base pointer to avoid a conflicting redeclaration */
 extern void *lbl_801661D0[30]; /* game/sweep_data/sweep_data_80164714.c, 5 entries per language x 6 languages */
 extern void *g_characterNameTable[6]; /* game/sweep_data/sweep_data_801696EC.c: one 20-entry per-language name-roster pointer per language */
 extern f32 lbl_8029BDA0; /* real base for fn_801397D0's own sda21-addressed table arg (passed as an SDA-relative literal, not a real address-of) */
@@ -28,7 +28,7 @@ extern f32 lbl_8029EC2C, lbl_8029EC30, lbl_8029EC34, lbl_8029EC38;
 /**
  * @note Address: 0x800A0318
  * @note Size: 0x444
- * @note Match: 65.35% (fuzzy)
+ * @note Match: 64.75% (fuzzy)
  *
  * Called from LevelStateUpdate.c's own `ctx[0] == 8` draw case. Per the
  * data-side investigation already recorded in game/sweep_data/

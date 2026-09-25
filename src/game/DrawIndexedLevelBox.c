@@ -7,10 +7,10 @@
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/GetIndirectArrayField0x8.h"
 #include "game/fn_800B9AEC.h"
+#include "game/GameStates_3.h"
 
 /* game/MaybeFlushActorMarkerQueue.c's own/* GetStride0xCArrayElementAddress */
 /* game/GetIndirectArrayField0x8.c's own extern */
-extern u8 lbl_801662F8[0x108]; /* array of 0x18-byte "box" records, same stride fn_8000E3A4.c's own DrawFloatUvRectQuad call sites use */
 extern f32 lbl_8029C9AC;
 
 /**
@@ -43,5 +43,5 @@ void DrawIndexedLevelBox(u32 a, s8 b, u8 c) {
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
     MaybeFlushChannelState();
 
-    DrawFloatUvRectQuad(lbl_801662F8 + a * 0x18, lbl_8029C9AC);
+    DrawFloatUvRectQuad((u8 *) lbl_801662F8 + a * 0x18, lbl_8029C9AC);
 }
