@@ -22,6 +22,11 @@ extern void *lbl_8029C0E0; /* real Gashapon-state blob pointer, first of the 2 w
  * the state's own +0x400 object-pool chain via
  * MaybeReleaseObjectPoolNodes, resets the actor manager, frees the
  * whole state blob via GameHeapFree, and clears the state pointer.
+ *
+ * NonMatching, 2/29 insns (raw_bytes_match): same confirmed
+ * `g_actorManager->actorPool`-into-r3-vs-r5 call-argument register
+ * tiebreak as game/FinishHitReaction.c's MaybeFinishHitReaction (see
+ * that file's own doc comment) - not reachable via source reordering.
  */
 void MaybeExitGashaponState(void) {
     void *child;
