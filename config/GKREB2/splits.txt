@@ -1331,6 +1331,9 @@ game/SetSharedFloatField0x8.c:
 game/Nop_80083CBC.c:
 	.text       start:0x80083CBC end:0x80083CC0
 
+game/fn_80083E58.c:
+	.text       start:0x80083E58 end:0x80083E94
+
 game/CharacterSelectState.c:
 	.text       start:0x80084260 end:0x80085054
 	.sdata      start:0x8029BD58 end:0x8029BD60
