@@ -1461,6 +1461,9 @@ game/SetSlotVec3Field.c:
 game/BindStateTexture.c:
 	.text       start:0x8008EBAC end:0x8008EBF0
 
+game/fn_8008F338.c:
+	.text       start:0x8008F338 end:0x8008F370
+
 game/fn_8008F994.c:
 	.text       start:0x8008F994 end:0x8008FA00
 

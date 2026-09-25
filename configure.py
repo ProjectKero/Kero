@@ -983,6 +983,7 @@ config.libs = [
             Object(NonMatching, "game/AppendToFieldArray.c"),  # fn_8008DD40 (0x8008DD40, size 0x20): first-time decompile of a previously fully-unclaimed gap. Appends b to a small array hanging off a->0x74. NonMatching - real logic 100% confirmed, same add+stw vs addi+stwx addressing-mode tie-break as game/fn_800583C0.c - see file's own top comment.
             Object(Matching, "game/SetSlotVec3Field.c"),
             Object(Matching, "game/BindStateTexture.c"),
+            Object(NonMatching, "game/fn_8008F338.c"),  # fn_8008F338 (0x8008F338, size 0x38): appends `pos` into a 0xc-byte-stride circular buffer inside a's own +0x74 extra-data substruct (same class as the already-landed MaybeAppendActorHistoryEntry.c, different sub-struct/counter). Was previously unclaimed, confirmed 1 real call site (game/ActorEventHandlerCluster_8002C040.c).
             Object(Matching, "game/fn_8008F994.c"),
             Object(NonMatching, "game/InitTargetLockState.c"),  # GetActorManagerTextureId's real canonical signature is s32(s32) - costs a real widening at this call site, growing this function by 4 bytes past its previous exact match; flipped from Matching.
             Object(Matching, "game/TryClaimFlaggedSlot.c"),
