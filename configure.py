@@ -1143,6 +1143,7 @@ config.libs = [
             Object(NonMatching, "game/ResetPadTriggerRecordManager.c"),  # releases/reallocates the lbl_8029C190 pad-trigger/popup-handle record manager, 97.5% fuzzy (pure register-swap residual) - see this file's own top comment
             Object(Matching, "game/MaybeInitActorVec6AndAngleFields.c"),
             Object(Matching, "game/fn_800BCBF8.c"),
+            Object(NonMatching, "game/fn_800BD6A8.c"),  # fn_800BD6A8 (0x800BD6A8, size 0x94): ballistic-style trajectory computation, X/Z use velDir*speedFactor+base, Y folds in -0.5*gravity*speedFactor^2. Was previously unclaimed; real caller confirmed. 2/37-instruction residual (pure register-allocation tiebreak on the final position-copy store order).
             Object(Matching, "game/AimTrailMarkerSetup.c"),
             Object(Matching, "game/sweep/sweep_800BEC50.c"),
             Object(Matching, "game/sweep/sweep_800BEC88.c"),
