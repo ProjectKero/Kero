@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_800BDF60(void);
+void fn_800BDF60(void *a);
 
 #endif

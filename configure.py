@@ -1624,6 +1624,7 @@ config.libs = [
             Object(Matching, "game/SetVec3.c"),
             Object(Matching, "game/SetupVec3AddPairedSingle.c"),
             Object(Matching, "game/RunTypeDispatchTableLoop.c"),
+            Object(NonMatching, "game/sweep_data/fn_800BDF60.c"),  # fn_800BDF60 (0x800BDF60, size 0x60): if a's own +0x300 pointer is NULL, does nothing; else recomputes a's own +0x304 Vec3 (same add as game/SetupVec3AddPairedSingle.c's own asm block) and forwards via fn_8012CEC0(a, a, a+0x304, &lbl_80166450[1]). Was previously unclaimed - the pre-existing header stub's void(void) signature was stale/wrong, fixed to its real 1-arg shape; no real caller found via static analysis.
             Object(Matching, "game/RunPerPlayerTypeDispatchLoop.c"),
             Object(Matching, "game/Nop_800BE6B8.c"),
             Object(Matching, "game/Nop_800BEB88.c"),

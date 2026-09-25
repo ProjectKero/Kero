@@ -2334,6 +2334,9 @@ game/RunTypeDispatchTableLoop.c:
 game/RunPerPlayerTypeDispatchLoop.c:
 	.text       start:0x800BDD28 end:0x800BDDA4
 
+game/sweep_data/fn_800BDF60.c:
+	.text       start:0x800BDF60 end:0x800BDFC0
+
 game/Nop_800BE6B8.c:
 	.text       start:0x800BE6B8 end:0x800BE6BC
 
