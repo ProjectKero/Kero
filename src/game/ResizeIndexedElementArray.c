@@ -2,6 +2,34 @@
 #include "game/GameHeap.h"
 #include "m2c_macros.h"
 #include "game/ResizeIndexedElementArray.h"
+#include "game/fn_8012F23C.h"
+
+/**
+ * @note Address: 0x8012F23C
+ * @note Size: 0x30
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Same "indexed array" struct family as MaybeShrinkIndexedElementArray/
+ * MaybeGetIndexedElementPtr/MaybeFreeIndexedElementArray (+0 stride,
+ * +8 count, +0x14 base ptr) - given an element pointer `ptr`, computes
+ * its index via `(ptr - ctx->0x14) / ctx->0` and returns it if within
+ * `[0, ctx->8)`, else returns -1 (the reverse operation of that
+ * family's own base+idx*stride addressing). Was previously unclaimed,
+ * address-contiguous right before this file's own
+ * MaybeShrinkIndexedElementArray; 2 real call sites confirmed
+ * (0x800a81b4/0x800a92fc), both themselves still fully unclaimed.
+ */
+s32 fn_8012F23C(void *ctx, void *ptr) {
+    u32 stride = M2C_FIELD(ctx, u32 *, 0);
+    u32 base = (u32) M2C_FIELD(ctx, u32 *, 0x14);
+    s32 index = ((u32) ptr - base) / stride;
+
+    if (index < 0 || (u32) index >= M2C_FIELD(ctx, u32 *, 8)) {
+        return -1;
+    }
+
+    return index;
+}
 
 /**
  * @note Address: 0x8012F26C
