@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
 #include "game/fn_8000716C.h"
+#include "game/fn_800071AC.h"
 
 /**
  * @note Address: 0x8000716C
@@ -39,6 +40,47 @@ u8 *fn_8000716C(void) {
             *((u8 *) g_levelData + 0x801) = (writeIdx + 1) & 0x3F;
             return result;
         }
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x800071AC
+ * @note Size: 0x50
+ * @note Match: 100.00% (fuzzy)
+ *
+ * If the ring buffer's own array pointer (`g_levelData+0x7B0`, same
+ * ring buffer as this file's own fn_8000716C) is NULL, returns 0.
+ * Otherwise clamps `a` to at most `g_levelData+0x802` (a maximum-
+ * distance threshold), computes `readIdx - a` (the ring buffer's own
+ * `+0x800` read cursor minus the clamped distance) wrapped into
+ * `[0, 0x40)`, and stores that back into the ring buffer's own write
+ * cursor (`+0x801`) - effectively rewinding the write cursor to
+ * reserve `a` slots behind the read cursor. Always returns 1 on the
+ * non-NULL path. Was previously unclaimed, address-contiguous right
+ * after fn_8000716C; sole real caller at 0x80011554, itself still
+ * fully unclaimed.
+ */
+s32 fn_800071AC(s32 a) {
+    if (LoadRingBufferArray() != NULL) {
+        u8 minDist = *((u8 *) g_levelData + 0x802);
+        s32 dist = a;
+
+        if (dist > minDist) {
+            dist = minDist;
+        }
+
+        dist = *((u8 *) g_levelData + 0x800) - dist;
+        if (dist < 0) {
+            dist += 0x40;
+        }
+        if (dist >= 0x40) {
+            dist -= 0x40;
+        }
+
+        *((u8 *) g_levelData + 0x801) = (u8) dist;
+
+        return 1;
     }
     return 0;
 }
