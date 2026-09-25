@@ -4,8 +4,8 @@
 #include "__os.h"
 
 // external functions
-extern void __RAS_OSDisableInterrupts_begin();
-extern void __RAS_OSDisableInterrupts_end();
+extern void __RAS_OSDisableInterrupts_begin(void);
+extern void __RAS_OSDisableInterrupts_end(void);
 extern void DBPrintf(char*, ...);
 
 #define HID2 920
