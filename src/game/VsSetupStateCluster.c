@@ -653,3 +653,33 @@ void MaybeInitVsSetupState(void) {
 
     g_frameTimeNeedsReset = 1;
 }
+
+#include "game/fn_80081D48.h"
+
+extern f32 lbl_8029E494; /* 1.0f */
+extern f32 lbl_8029E4AC; /* 0.0f */
+
+/**
+ * @note Address: 0x80081D48
+ * @note Size: 0x4C
+ * @note Match: 73.89% (fuzzy)
+ *
+ * For each of `wizard`'s own 17 sub-entries indexed `playerIndex*0x11 + i`
+ * (0x30-byte stride, `i` in [0,17)): if `wizard`'s own +0x48+i byte flag
+ * is nonzero, writes 1.0f, else 0.0f, into that sub-entry's own
+ * +0xb44 and +0xb48 float fields. Was previously unclaimed; confirmed
+ * 2 real call sites (game/MaybeUpdateVsSetupWizard.c). Real struct/
+ * field names unconfirmed - kept as raw offsets.
+ */
+void fn_80081D48(void *wizard, u8 playerIndex) {
+    u8 *w = (u8 *) wizard;
+    s32 i;
+
+    for (i = 0; i < 0x11; i++) {
+        f32 value = w[0x48 + i] != 0 ? lbl_8029E494 : lbl_8029E4AC;
+        u8 *entry = w + (playerIndex * 0x11 + i) * 0x30;
+
+        *(f32 *) (entry + 0xb48) = value;
+        *(f32 *) (entry + 0xb44) = value;
+    }
+}

@@ -1308,7 +1308,7 @@ game/MaybeUpdateVsSetupWizard.c:
 	.text       start:0x8007F544 end:0x800810F0
 
 game/VsSetupStateCluster.c:
-	.text       start:0x80081414 end:0x80081D48
+	.text       start:0x80081414 end:0x80081D94
 
 game/MaybeUpdateSlideshowState.c:
 	.text       start:0x80082AB4 end:0x80082CAC
