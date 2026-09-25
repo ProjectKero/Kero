@@ -13,7 +13,7 @@ extern f32 lbl_8029CC04;
 /**
  * @note Address: 0x80023958
  * @note Size: 0x134
- * @note Match: 99.48% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * HUB_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD of g_hubTransitionHandlers - see
  * game/HubTransition.c's own top comment for the full phases 1/4/5
@@ -35,8 +35,11 @@ extern f32 lbl_8029CC04;
  * the actual state change happens via MainLoop's own pending-transition
  * flag, not this phase's return value.
  *
- * Remaining gap: the two `g_nextGameStateIndex`/`g_gameStateFlags`
- * transition stores swap r0/r3.
+ * Was NonMatching (8/77 insns: r0/r3 swap on the two
+ * `g_nextGameStateIndex`/`g_gameStateFlags` transition stores) - fixed by
+ * writing `g_gameStateFlags` BEFORE `g_nextGameStateIndex` in source
+ * (retail loads the flags word first); statement order, not a register
+ * hint, closed the gap. rawdiff IDENTICAL.
  */
 s32 MaybeHubTransitionAwaitSaveSlotSelectLoad(void *item) {
     if (M2C_FIELD(item, u8 *, 2) == 0) {
@@ -54,12 +57,12 @@ s32 MaybeHubTransitionAwaitSaveSlotSelectLoad(void *item) {
     if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
         switch (M2C_FIELD(item, u8 *, 3)) {
         case 0:
-            g_nextGameStateIndex = GAME_STATE_SAVE_SLOT_SELECT;
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+            g_nextGameStateIndex = GAME_STATE_SAVE_SLOT_SELECT;
             break;
         case 1:
-            g_nextGameStateIndex = GAME_STATE_SAVE_SLOT_DELETE;
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+            g_nextGameStateIndex = GAME_STATE_SAVE_SLOT_DELETE;
             break;
         }
     }

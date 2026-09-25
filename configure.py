@@ -829,7 +829,7 @@ config.libs = [
             Object(Matching, "game/DrawBootSplashBackground.c"),
             Object(Matching, "game/SetGameLanguage.c"),
             Object(Matching, "game/GetLanguage.c"),
-            Object(NonMatching, "game/HubTransitionAwaitSaveSlotSelectLoad.c"),
+            Object(Matching, "game/HubTransitionAwaitSaveSlotSelectLoad.c"),
             Object(NonMatching, "game/OptionsMenu.c"),  # MaybeUpdateSoundOptionsMenu (was fn_80023A8C) - phase 4 of g_hubTransitionHandlers, the REAL interactive Options menu (Sound Stereo/Mono, BGM volume, SE volume, a 2nd on/off toggle, Controller Type A/B/C) - see game/OptionsMenu.h's own comment for the full identification writeup (confirmed via GameSettings field-shape match, not just structural guessing) and reachability (main menu back-button on "Options", or directly when resuming a paused Hole Preview). Ported from a clean m2c decompile with 2 dead-register call-arg bugs fixed (see file's own comment); not yet byte-diffed, a real logic/structure match only.
             Object(NonMatching, "game/OptionsLanguageSetting.c"),
             Object(Matching, "game/ForwardGameStateIndices.c"),
