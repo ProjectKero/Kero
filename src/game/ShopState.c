@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/StoreFontAtlasFieldGlobal.h"
 #include "game/ActorManager.h"
 #include "game/GameSystem.h"
 #include "game/DvdReadMode.h"
@@ -142,7 +143,7 @@ void MaybeInitShopState(void) {
     extern u8 lbl_8016B738[0x24]; /* .data, 3 x 0xC-byte per-tab camera-target records - see game/ShopMenuGrid.c's own comment */
 
 /* real 0-arg signature, TRUE 100% elsewhere - see game/DvdReadMode.c. This call site loads `lbl_8029DCD4` into f1 right before the `bl`, but the real function never reads it - same class of dead-argument m2c misattribution as elsewhere in this file. */
-    extern void *StoreFontAtlasFieldGlobal(void); /* game/StoreFontAtlasFieldGlobal.c's own C source declares this `void` (and its body is TRUE 100% as such) - but its real compiled body leaves r3 = &lbl_8016C378 at every return (the last value computed, never explicitly returned), which THIS caller genuinely relies on. Declared here with its real observed return type instead of touching the already-Matching original. */
+    /* real signature: game/StoreFontAtlasFieldGlobal.h */
 /* still-unclaimed (0x1D8 bytes) - out of scope this pass */
 /* TRUE 100% elsewhere, see game/SetScreenFadeOverlayEasingType.c */
 
