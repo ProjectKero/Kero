@@ -89,7 +89,7 @@ extern void *lbl_80169B4C[6];
 /**
  * @note Address: 0x8009DA84
  * @note Size: 0x80
- * @note Match: 96.88% (fuzzy)
+ * @note Match: 99.23% (fuzzy)
  *
  * Loads the save-slot-select screen's own small DVD sub-asset group via
  * LoadDvdAssetEntry(&lbl_8029BC68, &size) - a "LZ"-tagged blob whose own

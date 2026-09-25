@@ -1988,7 +1988,7 @@ DVDDiskID* DVDGetCurrentDiskID(void) {
 /**
  * @note Address: 0x800DAE90
  * @note Size: 0xF8
- * @note Match: 85.35% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Real verbatim port of pikmin2's own DVDCheckDisk (exact 0xF8-byte
  * size match, same jump-table dispatch on state+1 and the same

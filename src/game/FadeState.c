@@ -22,7 +22,7 @@ extern u8 lbl_8029A810[0x1420];
 /**
  * @note Address: 0x8013F0F0
  * @note Size: 0x528
- * @note Match: 98.08% (fuzzy)
+ * @note Match: 96.38% (fuzzy)
  *
  * Draws g_fadeState's textured wipe: a full-screen quad whose texture
  * coordinates are scaled, rotated by posAccum and offset along a circle,
