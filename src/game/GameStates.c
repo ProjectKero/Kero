@@ -52,6 +52,10 @@
 #include "game/MaybeInitVsArenaState.h"
 #include "game/MaybeInitVsSetupState.h"
 #include "game/MaybeUpdateLogoState.h"
+#include "game/CharacterSelectState.h"
+#include "game/CourseSelectState.h"
+#include "game/HolePreviewState.h"
+#include "game/MaybeUpdateLoadingScreenState.h"
 #include "game/Nop_80006238.h"
 #include "game/MaybeExitGashaponState.h"
 #include "game/ExitLoadingScreenState.h"
@@ -111,23 +115,15 @@
  * casts to the exact dispatch shape it issues at each call site), so they
  * document the real slot signature rather than being called through
  * directly. */
-extern void MaybeUpdateLoadingScreenState(s32 elapsedFrames);
 extern void UpdateLevelState(s32 elapsedFrames);
-extern void MaybeInitCourseSelectState(void);
-extern void MaybeUpdateCourseSelectState(s32 elapsedFrames);
-extern void ExitCourseSelectState(void);
 extern void UpdatePicwickState(s32 elapsedFrames);
 extern void MaybeUpdateShopState(s32 elapsedFrames);
 extern void MaybeUpdateResultsState(s32 elapsedFrames);
 extern void MaybeUpdateScorecardState(s32 elapsedFrames);
 extern void UpdateVsSetupState(s32 elapsedFrames);
-extern void InitCharacterSelectState(void);
-extern void UpdateCharacterSelectState(s32 elapsedFrames);
-extern void ExitCharacterSelectState(void);
 extern void UpdateBottleCapState(s32 elapsedFrames);
 extern void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames);
 extern void UpdateLevelStateStrokePlay(s32 elapsedFrames);
-extern void MaybeUpdateHolePreviewState(s32 elapsedFrames);
 
 /* (Formerly: "FIXME: the signatures of all these functions are chaotic. Look
  * at how they are called in MainLoop and fix. It appears that they each take

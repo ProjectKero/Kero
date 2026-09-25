@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include "game/fn_8006DE18.h"
 #include "game/fn_8006DD84.h"
+#include "game/fn_80066EA8.h"
 
-extern void fn_80066EA8(s32 a, s32 b);
 extern void *g_levelData;
 extern const f32 kExtraDataGroupZero;
 
