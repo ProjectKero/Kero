@@ -14,6 +14,6 @@
 
 void fn_800BEC88(void *arg0) {
 
-    M2C_FIELD(arg0, s32 *, 8) = fn_8007B4DC(M2C_FIELD(arg0, s32 *, 0xC), ((u8 *) &g_renderState) + 0x148, M2C_FIELD(arg0, s32 *, 0x1C), M2C_FIELD(arg0, s32 *, 0x20), M2C_FIELD(arg0, s32 *, 0x24), M2C_FIELD(arg0, s32 *, 0x28));
+    M2C_FIELD(arg0, s32 *, 8) = fn_8007B4DC(M2C_FIELD(arg0, s32 *, 0xC), &g_renderState.renderMode, M2C_FIELD(arg0, s32 *, 0x1C), M2C_FIELD(arg0, s32 *, 0x20), M2C_FIELD(arg0, s32 *, 0x24), M2C_FIELD(arg0, s32 *, 0x28));
 
 }

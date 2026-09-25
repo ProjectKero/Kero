@@ -563,7 +563,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
         }
     }
 
-    MaybeResetTextWindows();
+    ResetRenderState();
     fn_80083E94(state, actorManager, lbl_8029E564);
     SetTextRenderState();
 

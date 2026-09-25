@@ -160,7 +160,7 @@ void MaybeUpdateShopState(s32 arg) {
         void *item;
         void *itemField8;
 
-        MaybeResetTextWindows();
+        ResetRenderState();
         SetTextRenderState();
         MaybeDrawFullscreenGradientQuad(0x5DA4FFFF, 0x5DA4FFFF);
         fn_80065680(ctx);

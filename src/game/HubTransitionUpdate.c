@@ -746,7 +746,7 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
         }
     }
 
-    MaybeResetTextWindows();
+    ResetRenderState();
     SetTextRenderState();
 
     phase = item->phase;

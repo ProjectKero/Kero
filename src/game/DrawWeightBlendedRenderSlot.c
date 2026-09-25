@@ -91,7 +91,7 @@ void DrawWeightBlendedRenderSlot(void *ctx, void *widget) {
 
     if (cb == NULL || cb(ctx, widget) != 0) {
         if (*(s32 *) (slot + 4) == 1) {
-            ((u8 *) &g_renderState)[0x6EB] = ((u8 *) &g_renderState)[0x6EB] | 1;
+            g_renderState.unk6EB = g_renderState.unk6EB | 1;
             SetChannelMtx(6, (f32 (*)[4]) (slot + 0x50));
             DisableTexCoordGen(0, 0, 4, 0x1E);
             SetTevOrder(0, 0, 0, 4);

@@ -168,7 +168,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
         MaybeUpdateHolePreviewLogic(state, elapsedFrames);
 
         if (g_frameUpdateSuspended == 0) {
-            MaybeResetTextWindows();
+            ResetRenderState();
             SetTextRenderState();
             MaybeDrawFullscreenGradientQuad(0xA1D8E1FF, 0x33A5CBFF);
             DrawHolePreviewModeSelector(state);
@@ -231,7 +231,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
             AdvanceHolePreviewPendingAction(state, g_padStatus, lbl_8029EF70);
         }
 
-        MaybeResetTextWindows();
+        ResetRenderState();
         SetTextRenderState();
         if (state->frameCopyPendingPtr != 0) {
             fn_800BEC88(state->frameCopyPendingPtr);

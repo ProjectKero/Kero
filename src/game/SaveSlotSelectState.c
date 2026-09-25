@@ -438,7 +438,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
         }
     }
 
-    MaybeResetTextWindows();
+    ResetRenderState();
     SetTextRenderState();
     MaybeDrawSaveSlotSelectScreen(item);
     DrawActiveWidgetRecords();

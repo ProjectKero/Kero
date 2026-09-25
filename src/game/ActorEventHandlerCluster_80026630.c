@@ -166,7 +166,7 @@ void OpOrChainElementField(ActorEventRecord *record, void *stack) {
 void OpOrChainElementFieldAlt(ActorEventRecord *record, void *stack) {
     u8 *src = (u8 *) ((s32 *) stack)[-3];
     s32 idx2 = *(u16 *) (src + 0x14);
-    u8 *base = *(u8 **) (((u8 *) &g_renderState) + 0x1168);
+    u8 *base = g_renderState.messageTexCacheBase;
     u8 *elem = *(u8 **) (base + idx2 * 8 + 8);
     s32 n = *(u16 *) (elem + 0xE);
     s32 i;

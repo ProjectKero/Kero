@@ -378,7 +378,7 @@ void MaybeInitVsSetupState(void) {
         s32 elemOff = iconId * 8 + 8;
         void *elem = *(void **) (elemOff + renderTable);
         s32 texIndex = *(u16 *) ((u8 *) elem + 0x2E);
-        u8 *msgSlot = GetTextureCacheSlot(*(void **) (((u8 *) &g_renderState) + 0x1168), texIndex);
+        u8 *msgSlot = GetTextureCacheSlot(g_renderState.messageTexCacheBase, texIndex);
         u8 alpha;
 
         *(f32 *) (msgSlot + 0x14) = lbl_8029E4D0;

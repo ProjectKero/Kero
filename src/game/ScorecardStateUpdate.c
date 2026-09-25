@@ -113,7 +113,7 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
     fn_80075838(ctx, elapsedFrames, lbl_8016C9B0);
 
     if (g_frameUpdateSuspended == 0) {
-        MaybeResetTextWindows();
+        ResetRenderState();
         SetTextRenderState();
         MaybeDrawFullscreenGradientQuad(*(s32 *) (ctx + 0x28), *(s32 *) (ctx + 0x2C));
 

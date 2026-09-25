@@ -752,7 +752,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
  * field once the state has advanced past 0 (else 0), and - unless the
  * project-wide frame-update-suspend flag (`g_frameUpdateSuspended`, see
  * game/MainLoop.c's own comment) is set - runs the draw
- * path: `MaybeResetTextWindows`, then a 3-way dispatch on the state byte
+ * path: `ResetRenderState`, then a 3-way dispatch on the state byte
  * (8 -> `MaybeDrawScrollingNameBannerPair`; 9 -> `MaybeDrawBoundTextureQuad`; else -> the full
  * per-player draw loop plus an on-screen "trail" quantization block).
  *
@@ -1013,7 +1013,7 @@ void UpdateLevelState(s32 elapsedFrames) {
     fn_80062460();
 
     if (g_frameUpdateSuspended == 0) {
-        MaybeResetTextWindows();
+        ResetRenderState();
 
         if (ctx[0] == 8) {
             SetTextRenderState();

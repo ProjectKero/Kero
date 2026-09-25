@@ -45,7 +45,7 @@ s32 UpdateMessageTextureCacheFade(void *entry, s32 progress, s32 unused, s32 a, 
 
     *(s32 *) entry = progress;
     fn_8012D7E0(entry, a, b);
-    slot = GetTextureCacheSlot(*(void **) (((u8 *) &g_renderState) + 0x1168), *(s32 *) ((u8 *) entry + 8));
+    slot = GetTextureCacheSlot(g_renderState.messageTexCacheBase, *(s32 *) ((u8 *) entry + 8));
     if (slot != NULL && *(void **) ((u8 *) slot + 0x20) != NULL) {
         s8 byteVal;
         f32 delta;

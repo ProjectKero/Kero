@@ -107,7 +107,7 @@ void MaybeUpdateSlideshowState(s32 elapsedFrames) {
     }
 
     if (!g_frameUpdateSuspended) {
-        MaybeResetTextWindows();
+        ResetRenderState();
         SetTextRenderState();
 
         if (*(u8 *) blob == 2 || *(u8 *) blob == 3) {

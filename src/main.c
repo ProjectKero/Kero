@@ -82,7 +82,7 @@ void PollForResetOrDiscError(s32 dvdState)
     g_frameStartRetraceCount = g_retraceCount;
 
     SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, kDiscErrorTextClearDepthScale, 0);
-    MaybeResetTextWindows();
+    ResetRenderState();
     SetTextRenderState();
     SetFontAtlas(0);
 

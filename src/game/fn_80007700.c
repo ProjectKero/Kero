@@ -30,7 +30,7 @@ s32 fn_80007700(void) {
     mtx.m[2][0] = *(f32 *) ((u8 *) g_levelData + 0x860C);
     SetChannelMtx(6, mtx.m);
 
-    ((u8 *) &g_renderState)[0x6EB] = ((u8 *) &g_renderState)[0x6EB] | 1;
+    g_renderState.unk6EB = g_renderState.unk6EB | 1;
     SetTexCoordGenValue(0, 0x1E);
 
     return 1;

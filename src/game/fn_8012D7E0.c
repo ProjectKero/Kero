@@ -141,7 +141,7 @@ typedef struct TexSetupBuf {
  * can flip to Matching.
  */
 void fn_8012D7E0(void *entry, s32 a, s32 b) {
-    TexCacheHeader *cache = *(TexCacheHeader **) (((u8 *) &g_renderState) + 0x116C);
+    TexCacheHeader *cache = g_renderState.texCacheBase;
     SrcTexObj *src = *(SrcTexObj **) entry;
     u8 *data = (u8 *) src + 0x20;
     s32 result;
@@ -223,6 +223,6 @@ void fn_8012D7E0(void *entry, s32 a, s32 b) {
         buf.handle = (s16) result;
 
         *(s32 *) ((u8 *) entry + 8) = (s32) fn_8012D560(
-            *(void **) (((u8 *) &g_renderState) + 0x1168), &buf, (void *) -1);
+            g_renderState.messageTexCacheBase, &buf, (void *) -1);
     }
 }

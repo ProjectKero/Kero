@@ -173,10 +173,9 @@ void RenderEngine_init(void) {
         return;
     }
 
-    memset(((u8 *) &g_renderState), 0, 0x1420);
-    *(void **) (((u8 *) &g_renderState) + 0x140) = GameHeapAlloc(0x40000);
-    *(void **) (((u8 *) &g_renderState) + 0x144) =
-        GXInit(*(void **) (((u8 *) &g_renderState) + 0x140), 0x40000);
+    memset(&g_renderState, 0, sizeof(g_renderState));
+    g_renderState.gpFifoBuffer = GameHeapAlloc(0x40000);
+    g_renderState.gxFifo = GXInit(g_renderState.gpFifoBuffer, 0x40000);
 
     switch (VIGetTvFormat()) {
     case 0: /* VI_NTSC */
@@ -207,7 +206,7 @@ void RenderEngine_init(void) {
     rs->xfbIndex = 0;
     rs->curXfb = 0;
 
-    rm = (GXRenderModeObj *) (((u8 *) &g_renderState) + 0x148);
+    rm = &g_renderState.renderMode;
     GXAdjustForOverscan(srcMode, rm, 0, 0);
     rs->xfbCount = 2;
 
@@ -280,35 +279,35 @@ void RenderEngine_init(void) {
         VIWaitForRetrace();
     }
 
-    *(s8 *) (((u8 *) &g_renderState) + 0x6C5) = 1;
-    memset(((u8 *) &g_renderState) + 0x6F4, 0xFF, 0x400);
-    memset(((u8 *) &g_renderState) + 0xB14, 0xFF, 0x20);
+    g_renderState.blendType = 1;
+    memset(g_renderState.tevStages, 0xFF, sizeof(g_renderState.tevStages));
+    memset(g_renderState.texGens, 0xFF, sizeof(g_renderState.texGens));
     for (i = 0; i < 2; i++) {
-        u8 *rec = ((u8 *) &g_renderState) + i * 0x200;
-        rec[0x708] = 0;
-        rec[0x70C] = 0;
-        rec[0x70D] = 0;
-        rec[0x748] = 0;
-        rec[0x74C] = 0;
-        rec[0x74D] = 0;
-        rec[0x788] = 0;
-        rec[0x78C] = 0;
-        rec[0x78D] = 0;
-        rec[0x7C8] = 0;
-        rec[0x7CC] = 0;
-        rec[0x7CD] = 0;
-        rec[0x808] = 0;
-        rec[0x80C] = 0;
-        rec[0x80D] = 0;
-        rec[0x848] = 0;
-        rec[0x84C] = 0;
-        rec[0x84D] = 0;
-        rec[0x888] = 0;
-        rec[0x88C] = 0;
-        rec[0x88D] = 0;
-        rec[0x8C8] = 0;
-        rec[0x8CC] = 0;
-        rec[0x8CD] = 0;
+        TevStageRecord *rec = &g_renderState.tevStages[i * 8];
+        rec[0].dirty = 0;
+        rec[0].indMaskA = 0;
+        rec[0].indMaskB = 0;
+        rec[1].dirty = 0;
+        rec[1].indMaskA = 0;
+        rec[1].indMaskB = 0;
+        rec[2].dirty = 0;
+        rec[2].indMaskA = 0;
+        rec[2].indMaskB = 0;
+        rec[3].dirty = 0;
+        rec[3].indMaskA = 0;
+        rec[3].indMaskB = 0;
+        rec[4].dirty = 0;
+        rec[4].indMaskA = 0;
+        rec[4].indMaskB = 0;
+        rec[5].dirty = 0;
+        rec[5].indMaskA = 0;
+        rec[5].indMaskB = 0;
+        rec[6].dirty = 0;
+        rec[6].indMaskA = 0;
+        rec[6].indMaskB = 0;
+        rec[7].dirty = 0;
+        rec[7].indMaskA = 0;
+        rec[7].indMaskB = 0;
     }
 
     /* RESOLVED (was "copy-clear-color validation, real meaning

@@ -8,17 +8,14 @@
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Sets the active TexCoordGen count (`g_renderState+0x6E7`, the same field
- * game/DrawEngineFlush.c's own MaybeFlushChannelState comment already
- * documents as feeding `GXSetNumTexGens`), dirtying pendingRenderFlags bit
- * 0x100000 (the GXSetTexCoordGen2 loop + GXSetNumTexGens flush trigger) only
- * when the value actually changes. Called from game/DrawGradientQuad.c,
- * game/TevSlotPresets.c, and game/SetTexturedBlendState.c (all callers
- * confirmed unregressed).
+ * Sets the active TexCoordGen count (numTexGens, fed to GXSetNumTexGens by
+ * MaybeFlushChannelState), dirtying RENDER_DIRTY_TEX_COORD_GEN only when the
+ * value actually changes. Called from game/DrawGradientQuad.c,
+ * game/TevSlotPresets.c, and game/SetTexturedBlendState.c.
  */
 void SetTexCoordGenCount(s32 count) {
-    if (*(u8 *) (((u8 *) &g_renderState) + 0x6E7) != count) {
-        *(u8 *) (((u8 *) &g_renderState) + 0x6E7) = (u8) count;
+    if (g_renderState.numTexGens != count) {
+        g_renderState.numTexGens = (u8) count;
         g_renderState.pendingRenderFlags |= RENDER_DIRTY_TEX_COORD_GEN;
     }
 }
@@ -26,113 +23,111 @@ void SetTexCoordGenCount(s32 count) {
 /**
  * @note Address: 0x801324D4
  * @note Size: 0x3C
- * @note Match: 72.33% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * Sets one TexCoordGenRecord's `value` field (`g_renderState+0xB14`,
- * stride 4 - see game/DrawEngineFlush.c's own TexCoordGenRecord),
- * dirtying `unk6E9` bit `1<<slot` only when the value actually
- * changes.
+ * Sets one TexCoordGenRecord's `value` field, dirtying texGenDirtyMask bit
+ * `1<<slot` only when the value actually changes.
  */
 void SetTexCoordGenValue(s32 slot, s32 value) {
-    u8 *base = ((u8 *) &g_renderState);
-    u8 *rec = base + slot * 4 + 0xB14;
+    RenderState *rs = &g_renderState;
+    TexCoordGenRecord *rec = &rs->texGens[slot];
 
-    if (rec[2] != value) {
-        rec[2] = (u8) value;
-        base[0x6E9] |= 1 << slot;
+    if (rec->value != value) {
+        rec->value = (u8) value;
+        rs->texGenDirtyMask |= 1 << slot;
     }
 }
 
 /**
  * @note Address: 0x80132510
  * @note Size: 0x6C
- * @note Match: 86.11% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Sets a full TexCoordGenRecord (compCode/shapeCode/value, always
  * forcing `mode = 0xFF` - the struct's own documented "disabled"
- * sentinel), dirtying `unk6E9` bit `1<<slot` only when any field
+ * sentinel), dirtying texGenDirtyMask bit `1<<slot` only when any field
  * actually changes. Called from game/TevSlotPresets.c (twice, slots
  * 0/1) and game/SetTexturedBlendState.c.
  */
 void DisableTexCoordGen(s32 slot, s32 compCode, s32 shapeCode, s32 value) {
-    u8 *base = ((u8 *) &g_renderState);
-    u8 *rec = base + slot * 4 + 0xB14;
+    RenderState *rs = &g_renderState;
+    TexCoordGenRecord *rec = &rs->texGens[slot];
 
-    if (rec[0] != compCode || rec[1] != shapeCode || rec[2] != value || rec[3] != 0xFF) {
-        rec[0] = (u8) compCode;
-        rec[1] = (u8) shapeCode;
-        rec[2] = (u8) value;
-        rec[3] = 0xFF;
-        base[0x6E9] |= 1 << slot;
+    if (rec->compCode != compCode || rec->shapeCode != shapeCode || rec->value != value || rec->mode != 0xFF) {
+        rec->compCode = (u8) compCode;
+        rec->shapeCode = (u8) shapeCode;
+        rec->value = (u8) value;
+        rec->mode = 0xFF;
+        rs->texGenDirtyMask |= 1 << slot;
     }
 }
 
 /**
  * @note Address: 0x8013257C
  * @note Size: 0x58
- * @note Match: 81.14% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * Sets one TevStageRecord's `rasSwap`/`texSwap` fields (+0x1C/+0x1D -
- * matches the real GXSetTevSwapMode(stage, rasSwap, texSwap) API
- * shape exactly), dirtying `unk6E4` bit `1<<stage` plus the record's
+ * Sets one TevStageRecord's `rasSwap`/`texSwap` fields (matches the real
+ * GXSetTevSwapMode(stage, rasSwap, texSwap) API shape exactly), dirtying
+ * tevStageDirtyMask bit `1<<stage` plus the record's
  * own `dirty` bit 0x80 only when a field actually changes.
  */
 void SetTevSwapMode(s32 stage, s32 rasSwap, s32 texSwap) {
-    u8 *base = ((u8 *) &g_renderState);
-    u8 *rec = base + (stage << 6) + 0x6F4;
+    RenderState *rs = &g_renderState;
+    TevStageRecord *rec = &rs->tevStages[stage];
 
-    if (rec[0x1C] != rasSwap || rec[0x1D] != texSwap) {
-        rec[0x1C] = (u8) rasSwap;
-        rec[0x1D] = (u8) texSwap;
-        base[0x6E4] |= 1 << stage;
-        rec[0x14] |= 0x80;
+    if (rec->rasSwap != rasSwap || rec->texSwap != texSwap) {
+        rec->rasSwap = (u8) rasSwap;
+        rec->texSwap = (u8) texSwap;
+        rs->tevStageDirtyMask |= 1 << stage;
+        rec->dirty |= 0x80;
     }
 }
 
 /**
  * @note Address: 0x801325D4
  * @note Size: 0x48
- * @note Match: 76.94% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * Sets one TevStageRecord's `channel` field only (+0x17 - the same field
- * SetTevOrder's 4th argument writes), dirtying `unk6E4` bit `1<<stage` plus
+ * Sets one TevStageRecord's `channel` field only (the same field
+ * SetTevOrder's 4th argument writes), dirtying tevStageDirtyMask bit `1<<stage` plus
  * the record's own `dirty` bit 0x10 (same dirty bit as SetTevOrder) only when
  * the value actually changes. A single-field fast path, always called
  * immediately before MaybeFlushChannelState in its 3 real call sites.
  */
 void SetTevOrderChannel(s32 stage, s32 channel) {
-    u8 *base = ((u8 *) &g_renderState);
-    u8 *rec = base + (stage << 6) + 0x6F4;
+    RenderState *rs = &g_renderState;
+    TevStageRecord *rec = &rs->tevStages[stage];
 
-    if (rec[0x17] != channel) {
-        rec[0x17] = (u8) channel;
-        base[0x6E4] |= 1 << stage;
-        rec[0x14] |= 0x10;
+    if (rec->channel != channel) {
+        rec->channel = (u8) channel;
+        rs->tevStageDirtyMask |= 1 << stage;
+        rec->dirty |= 0x10;
     }
 }
 
 /**
  * @note Address: 0x8013261C
  * @note Size: 0x68
- * @note Match: 80.92% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Sets one TevStageRecord's `texCoord`/`texMap`/`channel` fields
- * (+0x15/+0x16/+0x17 - matches the real GXSetTevOrder(stage, texCoord,
- * texMap, channel) API shape exactly; `0xFF` for texMap is the SDK's real
- * GX_TEXMAP_NULL sentinel, confirming the match), dirtying `unk6E4` bit
+ * (matches the real GXSetTevOrder(stage, texCoord, texMap, channel) API
+ * shape exactly; `0xFF` for texMap is the SDK's real GX_TEXMAP_NULL
+ * sentinel, confirming the match), dirtying tevStageDirtyMask bit
  * `1<<stage` plus the record's own `dirty` bit 0x10 only when a field
  * actually changes. Called from game/DrawGradientQuad.c,
- * game/TevSlotPresets.c (4x), and game/SetTexturedBlendState.c (all confirmed
- * unregressed).
+ * game/TevSlotPresets.c (4x), and game/SetTexturedBlendState.c.
  */
 void SetTevOrder(s32 stage, s32 texCoord, s32 texMap, s32 channel) {
-    TevStageRecord *rec = &g_renderState.tevStages[stage];
+    RenderState *rs = &g_renderState;
+    TevStageRecord *rec = &rs->tevStages[stage];
 
     if (rec->texCoord != texCoord || rec->texMap != texMap || rec->channel != channel) {
         rec->texCoord = (u8) texCoord;
         rec->texMap = (u8) texMap;
         rec->channel = (u8) channel;
-        ((u8 *) &g_renderState)[0x6E4] |= 1 << stage;
+        rs->tevStageDirtyMask |= 1 << stage;
         rec->dirty |= 0x10;
     }
 }
@@ -140,105 +135,104 @@ void SetTevOrder(s32 stage, s32 texCoord, s32 texMap, s32 channel) {
 /**
  * @note Address: 0x80132684
  * @note Size: 0x78
- * @note Match: 86.17% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * Sets one TevStageRecord's `alphaInA/B/C/D` fields (+0x10-0x13 -
- * matches the real GXSetTevAlphaIn(stage, a, b, c, d) API shape
- * exactly), dirtying `unk6E4` bit `1<<stage` plus the record's own
+ * Sets one TevStageRecord's `alphaInA/B/C/D` fields (matches the real
+ * GXSetTevAlphaIn(stage, a, b, c, d) API shape exactly), dirtying
+ * tevStageDirtyMask bit `1<<stage` plus the record's own
  * `dirty` bit 8 only when a field actually changes.
  */
 void SetTevAlphaIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
-    u8 *base = ((u8 *) &g_renderState);
-    u8 *rec = base + (stage << 6) + 0x6F4;
+    RenderState *rs = &g_renderState;
+    TevStageRecord *rec = &rs->tevStages[stage];
 
-    if (rec[0x10] != a || rec[0x11] != b || rec[0x12] != c || rec[0x13] != d) {
-        rec[0x10] = (u8) a;
-        rec[0x11] = (u8) b;
-        rec[0x12] = (u8) c;
-        rec[0x13] = (u8) d;
-        base[0x6E4] |= 1 << stage;
-        rec[0x14] |= 8;
+    if (rec->alphaInA != a || rec->alphaInB != b || rec->alphaInC != c || rec->alphaInD != d) {
+        rec->alphaInA = (u8) a;
+        rec->alphaInB = (u8) b;
+        rec->alphaInC = (u8) c;
+        rec->alphaInD = (u8) d;
+        rs->tevStageDirtyMask |= 1 << stage;
+        rec->dirty |= 8;
     }
 }
 
 /**
  * @note Address: 0x801326FC
  * @note Size: 0x9C
- * @note Match: 89.08% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Sets one TevStageRecord's `alphaOp/alphaBias/alphaScale/
- * alphaClamp/alphaOutReg` fields (+0xB-0xF - matches the real
+ * alphaClamp/alphaOutReg` fields (matches the real
  * GXSetTevAlphaOp(stage, op, bias, scale, clamp, outReg) API shape exactly),
- * always forcing +0xA to 0 as part of the write (the struct's `pad0A` field
- * is NOT pure padding after all - it's read as a real "needs init" check here
- * and explicitly cleared, a correction to game/DrawEngineFlush.c's own
- * TevStageRecord comment). Dirties `unk6E4` bit `1<<stage` plus the record's
+ * always forcing `pad0A` to 0 as part of the write (not pure padding: it's
+ * read as a real "needs init" check here and explicitly cleared).
+ * Dirties tevStageDirtyMask bit `1<<stage` plus the record's
  * own `dirty` bit 4.
  */
 void SetTevAlphaOp(s32 stage, s32 op, s32 bias, s32 scale, s32 clamp, s32 outReg) {
-    u8 *base = ((u8 *) &g_renderState);
-    u8 *rec = base + (stage << 6) + 0x6F4;
+    RenderState *rs = &g_renderState;
+    TevStageRecord *rec = &rs->tevStages[stage];
 
-    if (rec[0xA] != 0 || rec[0xB] != op || rec[0xC] != bias || rec[0xD] != scale || rec[0xE] != clamp || rec[0xF] != outReg) {
-        rec[0xA] = 0;
-        rec[0xB] = (u8) op;
-        rec[0xC] = (u8) bias;
-        rec[0xD] = (u8) scale;
-        rec[0xE] = (u8) clamp;
-        rec[0xF] = (u8) outReg;
-        base[0x6E4] |= 1 << stage;
-        rec[0x14] |= 4;
+    if (rec->alphaPreset != 0 || rec->alphaOp != op || rec->alphaBias != bias || rec->alphaScale != scale || rec->alphaClamp != clamp || rec->alphaOutReg != outReg) {
+        rec->alphaPreset = 0;
+        rec->alphaOp = (u8) op;
+        rec->alphaBias = (u8) bias;
+        rec->alphaScale = (u8) scale;
+        rec->alphaClamp = (u8) clamp;
+        rec->alphaOutReg = (u8) outReg;
+        rs->tevStageDirtyMask |= 1 << stage;
+        rec->dirty |= 4;
     }
 }
 
 /**
  * @note Address: 0x80132798
  * @note Size: 0x78
- * @note Match: 86.17% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * Sets one TevStageRecord's `colorInA/B/C/D` fields (+0x6-0x9 -
- * matches the real GXSetTevColorIn(stage, a, b, c, d) API shape
- * exactly), dirtying `unk6E4` bit `1<<stage` plus the record's own
+ * Sets one TevStageRecord's `colorInA/B/C/D` fields (matches the real
+ * GXSetTevColorIn(stage, a, b, c, d) API shape exactly), dirtying
+ * tevStageDirtyMask bit `1<<stage` plus the record's own
  * `dirty` bit 2 only when a field actually changes.
  */
 void SetTevColorIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
-    u8 *base = ((u8 *) &g_renderState);
-    u8 *rec = base + (stage << 6) + 0x6F4;
+    RenderState *rs = &g_renderState;
+    TevStageRecord *rec = &rs->tevStages[stage];
 
-    if (rec[6] != a || rec[7] != b || rec[8] != c || rec[9] != d) {
-        rec[6] = (u8) a;
-        rec[7] = (u8) b;
-        rec[8] = (u8) c;
-        rec[9] = (u8) d;
-        base[0x6E4] |= 1 << stage;
-        rec[0x14] |= 2;
+    if (rec->colorInA != a || rec->colorInB != b || rec->colorInC != c || rec->colorInD != d) {
+        rec->colorInA = (u8) a;
+        rec->colorInB = (u8) b;
+        rec->colorInC = (u8) c;
+        rec->colorInD = (u8) d;
+        rs->tevStageDirtyMask |= 1 << stage;
+        rec->dirty |= 2;
     }
 }
 
 /**
  * @note Address: 0x80132810
  * @note Size: 0x9C
- * @note Match: 89.08% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Sets one TevStageRecord's `colorOp/colorBias/colorScale/
- * colorClamp/colorOutReg` fields (+0x1-0x5 - matches the real
+ * colorClamp/colorOutReg` fields (matches the real
  * GXSetTevColorOp(stage, op, bias, scale, clamp, outReg) API shape exactly),
- * always forcing +0x0 (`terminator`) to 0 as part of the write - i.e. this
- * call is what marks a TEV stage "active" in the flush loop's own terminator
- * scan. Dirties `unk6E4` bit `1<<stage` plus the record's own `dirty` bit 1.
+ * always forcing `terminator` to 0 as part of the write - i.e. this call is
+ * what marks a TEV stage "active" in the flush loop's own terminator scan.
+ * Dirties tevStageDirtyMask bit `1<<stage` plus the record's own `dirty` bit 1.
  */
 void SetTevColorOp(s32 stage, s32 op, s32 bias, s32 scale, s32 clamp, s32 outReg) {
-    u8 *base = ((u8 *) &g_renderState);
-    u8 *rec = base + (stage << 6) + 0x6F4;
+    RenderState *rs = &g_renderState;
+    TevStageRecord *rec = &rs->tevStages[stage];
 
-    if (rec[0] != 0 || rec[1] != op || rec[2] != bias || rec[3] != scale || rec[4] != clamp || rec[5] != outReg) {
-        rec[0] = 0;
-        rec[1] = (u8) op;
-        rec[2] = (u8) bias;
-        rec[3] = (u8) scale;
-        rec[4] = (u8) clamp;
-        rec[5] = (u8) outReg;
-        base[0x6E4] |= 1 << stage;
-        rec[0x14] |= 1;
+    if (rec->terminator != 0 || rec->colorOp != op || rec->colorBias != bias || rec->colorScale != scale || rec->colorClamp != clamp || rec->colorOutReg != outReg) {
+        rec->terminator = 0;
+        rec->colorOp = (u8) op;
+        rec->colorBias = (u8) bias;
+        rec->colorScale = (u8) scale;
+        rec->colorClamp = (u8) clamp;
+        rec->colorOutReg = (u8) outReg;
+        rs->tevStageDirtyMask |= 1 << stage;
+        rec->dirty |= 1;
     }
 }

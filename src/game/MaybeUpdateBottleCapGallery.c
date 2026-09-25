@@ -158,7 +158,7 @@ void MaybeUpdateBottleCapGallery(s32 a) {
     TexturedRect *base = lbl_8016DA20; /* kept live the whole function - real disasm holds this in one register (r31) from entry to return, same convention as game/MaybeDrawBottleCapGalleryPanel.c */
     s32 i;
 
-    MaybeResetTextWindows();
+    ResetRenderState();
     SetTextRenderState();
     MaybeDrawBottleCapGalleryPanel(ctx);
 

@@ -59,7 +59,7 @@ void DrawLevelTickQuad(void) {
 
     MaybeEnableBlendingB();
     BindTextTexture(-1);
-    fn_801305D8(0, (u32) GetTexCacheEntryPtr(*(void **) (((u8 *) &g_renderState) + 0x116C), *(s32 *) (entry + 4)));
+    fn_801305D8(0, (u32) GetTexCacheEntryPtr(g_renderState.texCacheBase, *(s32 *) (entry + 4)));
 
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);

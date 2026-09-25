@@ -87,7 +87,7 @@ extern void fn_80072974(void *state);
  * elfutil.py diff --full against ground-truth disasm: (1) the render-
  * slot texture lookup and the 4 draw calls preceding it were in the
  * WRONG order in the first hand-written pass (retail issues
- * MaybeResetTextWindows/SetTextRenderState/
+ * ResetRenderState/SetTextRenderState/
  * MaybeDrawFullscreenGradientQuad/SetRenderOption BEFORE computing the
  * texture handle, not after); (2) retail duplicates the
  * `fn_80072690(state)` call into 2 SEPARATE case bodies (case 5 AND
@@ -122,7 +122,7 @@ void MaybeUpdateGashaponState(s32 arg) {
         s32 row, col;
         u8 resultCode;
 
-        MaybeResetTextWindows();
+        ResetRenderState();
         SetTextRenderState();
         MaybeDrawFullscreenGradientQuad(0x95EA33FF, 0x6BE927FF);
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);

@@ -13,25 +13,6 @@
 #include "game/SetChannelMtx.h"
 #include "game/AlignedMtx44.h"
 
-/* RenderState/BoxDims struct definitions moved to
- * include/game/RenderPipelineState.h (they're referenced by name from several
- * other files - game/DrawEngineFlush.c, game/RenderEngine.c,
- * game/LanguageSelectMenuDraw.c, etc. - so belong in the shared header,
- * not a local typedef here). */
-
-/* g_renderState IS g_renderState - confirmed via ground-truth disasm
- * (build/GKREB2/asm/game/RenderPipelineState.s: SetRenderOption loads its
- * base pointer via `lis r5, g_renderState@ha` / `addi r31, r5,
- * g_renderState@l`), the SAME 0x1420-byte shared render/message-channel
- * state blob that SetChannelParams (game/MessageChannelParams.c),
- * RenderEngine_init (game/RenderEngine.c), and MaybeDrawLanguageSelectMenu
- * (game/LanguageSelectMenuDraw.c) all reach into via raw offsets from their
- * own `extern u8 g_renderState[0x1420]`. This RenderState struct only models
- * the low ~0x1164 bytes of that same blob (fields further out, like the
- * per-channel param records at +0x4D8 and the dirty mask at +0x6B0, are
- * accessed by those other files instead) - was previously a private static
- * that happened to compile and run but referenced the WRONG object; fixed
- * to alias the real global instead of duplicating it. */
 extern f32 lbl_8029FDF4; /* was wrongly modeled as a private `static` local (silently 0.0f) - same class of bug as lbl_8029FDC0/lbl_8029FDF0 above */
 /* C_MTXOrtho's near/far-clip values (0.0f/10000.0f, confirmed via the
  * retail DOL's own .sdata2 constant pool) - was previously modeled as
@@ -139,13 +120,9 @@ extern Mtx44 lbl_8025EC40;
  * 3. The whole dispatch was hand-written as nested if/else instead of the
  *    real `switch` - see this comment's own opening paragraph. */
 s32 SetRenderOption(RenderOptionCode code, u32 value) {
-    /* base materializes g_renderState's address exactly once, matching
-     * retail's own codegen (ground-truth disasm loads it into r31 at
-     * function entry via `lis/addi ... g_renderState@ha/@l` and keeps it
-     * live across every branch) - re-deriving `&g_renderState` at each
-     * access site instead caused MWCC to re-emit the lis/addi pair
-     * redundantly at every case block. */
-    u8 *base = (u8 *) &g_renderState;
+    /* Materialized once and kept live across every case, as retail does;
+     * re-deriving `&g_renderState` per access re-emits lis/addi per case. */
+    RenderState *rs = &g_renderState;
     /* sp8 is arg1's mutable working copy - only RENDER_OPTION_CULL_MODE
      * (which swaps it) and RENDER_OPTION_SCISSOR_OFFSET's high-16-bits store (see
      * that case's own comment) ever read a different value from arg1
@@ -163,44 +140,41 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
 
     switch (code) {
     case RENDER_OPTION_Z_COMPARE_ENABLE:
-        if (((RenderState*)base)->zCompareEnable != (u8) value) {
-            ((RenderState*)base)->zCompareEnable = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_Z_MODE;
+        if (rs->zCompareEnable != (u8) value) {
+            rs->zCompareEnable = (u8) value;
+            rs->pendingRenderFlags |= RENDER_DIRTY_Z_MODE;
         }
         break;
     case RENDER_OPTION_Z_UPDATE_ENABLE:
-        if (((RenderState*)base)->zUpdateEnable != (u8) value) {
-            ((RenderState*)base)->zUpdateEnable = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_Z_MODE;
+        if (rs->zUpdateEnable != (u8) value) {
+            rs->zUpdateEnable = (u8) value;
+            rs->pendingRenderFlags |= RENDER_DIRTY_Z_MODE;
         }
         break;
     case RENDER_OPTION_ALPHA_COMPARE_ENABLE:
-        if (((RenderState*)base)->alphaCompareEnable != (u8) value) {
-            ((RenderState*)base)->alphaCompareEnable = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE;
+        if (rs->alphaCompareEnable != (u8) value) {
+            rs->alphaCompareEnable = (u8) value;
+            rs->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE;
         }
         break;
     case RENDER_OPTION_BLEND_SRC_FACTOR:
-        if (((RenderState*)base)->blendSrcFactor != (u8) value) {
-            ((RenderState*)base)->blendSrcFactor = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_BLEND_MODE;
+        if (rs->blendSrcFactor != (u8) value) {
+            rs->blendSrcFactor = (u8) value;
+            rs->pendingRenderFlags |= RENDER_DIRTY_BLEND_MODE;
         }
         break;
     case RENDER_OPTION_BLEND_DST_FACTOR:
-        if (((RenderState*)base)->blendDstFactor != (u8) value) {
-            ((RenderState*)base)->blendDstFactor = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_BLEND_MODE;
+        if (rs->blendDstFactor != (u8) value) {
+            rs->blendDstFactor = (u8) value;
+            rs->pendingRenderFlags |= RENDER_DIRTY_BLEND_MODE;
         }
         break;
     case RENDER_OPTION_0x15:
         /* real, empty RenderOptionCode - no-op */
         break;
     case RENDER_OPTION_CULL_MODE:
-        /* byte read via cast: the field itself is a real s32 (MaybeResetTextWindows
-         * reads/clears the full word at +0x1164 - see RenderPipelineState.h's own
-         * comment), only this check looks at the low byte. A flipped winding
-         * swaps which GXCullMode literal means front vs back. */
-        if (*(u8*)&((RenderState*)base)->windingFlipped == 1) {
+        /* A flipped winding swaps which GXCullMode literal means front vs back. */
+        if (rs->windingFlipped == 1) {
             switch ((s32) value) {
             case GX_CULL_FRONT:
                 sp8 = GX_CULL_BACK;
@@ -210,169 +184,169 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
                 break;
             }
         }
-        if (((RenderState*)base)->cullModeValue != (u8) sp8) {
-            ((RenderState*)base)->cullModeValue = (u8) sp8;
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_CULL_MODE;
+        if (rs->cullModeValue != (u8) sp8) {
+            rs->cullModeValue = (u8) sp8;
+            rs->pendingRenderFlags |= RENDER_DIRTY_CULL_MODE;
         }
         break;
     case RENDER_OPTION_Z_COMPARE_FUNC:
-        if (((RenderState*)base)->zCompareFunc != (u8) value) {
-            ((RenderState*)base)->zCompareFunc = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_Z_MODE;
+        if (rs->zCompareFunc != (u8) value) {
+            rs->zCompareFunc = (u8) value;
+            rs->pendingRenderFlags |= RENDER_DIRTY_Z_MODE;
         }
         break;
     case RENDER_OPTION_ALPHA_COMPARE_REF0:
-        if (((RenderState*)base)->alphaCompareRef0 != (u8) value) {
-            ((RenderState*)base)->alphaCompareRef0 = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE;
+        if (rs->alphaCompareRef0 != (u8) value) {
+            rs->alphaCompareRef0 = (u8) value;
+            rs->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE;
         }
         break;
     case RENDER_OPTION_ALPHA_COMPARE_COMP0:
-        if (((RenderState*)base)->alphaCompareComp0 != (u8) value) {
-            ((RenderState*)base)->alphaCompareComp0 = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE;
+        if (rs->alphaCompareComp0 != (u8) value) {
+            rs->alphaCompareComp0 = (u8) value;
+            rs->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE;
         }
         break;
     case RENDER_OPTION_DITHER_ENABLE:
-        if (((RenderState*)base)->ditherEnable != (u8) value) {
+        if (rs->ditherEnable != (u8) value) {
             GXSetDither((u8) value);
-            ((RenderState*)base)->ditherEnable = (u8) sp8;
+            rs->ditherEnable = (u8) sp8;
         }
         break;
     case RENDER_OPTION_BLEND_ENABLE:
-        if (((RenderState*)base)->blendEnable != (u8) value) {
-            ((RenderState*)base)->blendEnable = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_BLEND_MODE;
+        if (rs->blendEnable != (u8) value) {
+            rs->blendEnable = (u8) value;
+            rs->pendingRenderFlags |= RENDER_DIRTY_BLEND_MODE;
         }
         break;
     case RENDER_OPTION_FOG_ENABLE_ALIAS:
-        if (((RenderState*)base)->fogEnable != (u8) sp8) {
-            ((RenderState*)base)->fogEnable = (u8) sp8;
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_FOG;
+        if (rs->fogEnable != (u8) sp8) {
+            rs->fogEnable = (u8) sp8;
+            rs->pendingRenderFlags |= RENDER_DIRTY_FOG;
         }
         break;
     case RENDER_OPTION_0x1D:
-        ((RenderState*)base)->unk6B7 = (s8) value;
+        rs->unk6B7 = (s8) value;
         break;
     case RENDER_OPTION_FOG_COLOR:
-        if (((RenderState*)base)->fogColor != value) {
-            ((RenderState*)base)->fogColor = value;
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_FOG;
+        if (rs->fogColor != value) {
+            rs->fogColor = value;
+            rs->pendingRenderFlags |= RENDER_DIRTY_FOG;
         }
         break;
     case RENDER_OPTION_FOG_TYPE:
-        if (((RenderState*)base)->fogType != (u8) sp8) {
-            ((RenderState*)base)->fogType = (u8) sp8;
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_FOG;
+        if (rs->fogType != (u8) sp8) {
+            rs->fogType = (u8) sp8;
+            rs->pendingRenderFlags |= RENDER_DIRTY_FOG;
         }
         break;
     case RENDER_OPTION_FOG_START_Z: {
         f32 float0x24 = *(f32*)&sp8;
-        if (((RenderState*)base)->fogStartZ != float0x24) {
-            ((RenderState*)base)->fogStartZ = float0x24;
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_FOG;
+        if (rs->fogStartZ != float0x24) {
+            rs->fogStartZ = float0x24;
+            rs->pendingRenderFlags |= RENDER_DIRTY_FOG;
         }
         break;
     }
     case RENDER_OPTION_FOG_END_Z: {
         f32 float0x25 = *(f32*)&sp8;
-        if (((RenderState*)base)->fogEndZ != float0x25) {
-            ((RenderState*)base)->fogEndZ = float0x25;
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_FOG;
+        if (rs->fogEndZ != float0x25) {
+            rs->fogEndZ = float0x25;
+            rs->pendingRenderFlags |= RENDER_DIRTY_FOG;
         }
         break;
     }
     case RENDER_OPTION_DEPTH_BIAS:
-        if (((RenderState*)base)->depthBiasRaw != (u8) value) {
+        if (rs->depthBiasRaw != (u8) value) {
             f32 depthBiasFloat = (f32) (u8) value;
-            ((RenderState*)base)->depthBiasRaw = (u8) value;
-            ((RenderState*)base)->dirtyChannelMask |= 4;
-            *(f32*)(base + 0xE8) = ((RenderState*)base)->unk1C4 + depthBiasFloat;
+            rs->depthBiasRaw = (u8) value;
+            rs->dirtyChannelMask |= 4;
+            rs->chanMtx[3][2][2] = rs->unk1C4 + depthBiasFloat;
         }
         break;
     case RENDER_OPTION_FOG_ENABLE:
-        if (((RenderState*)base)->fogEnable != (u8) sp8) {
-            ((RenderState*)base)->fogEnable = (u8) sp8;
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_FOG;
+        if (rs->fogEnable != (u8) sp8) {
+            rs->fogEnable = (u8) sp8;
+            rs->pendingRenderFlags |= RENDER_DIRTY_FOG;
         }
         break;
     case RENDER_OPTION_TEV_COLOR0_ALIAS:
-        if (((RenderState*)base)->tevColorCache[0] != value) {
-            ((RenderState*)base)->tevColorCache[0] = value;
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_TEV_COLOR0;
+        if (rs->tevColorCache[0] != value) {
+            rs->tevColorCache[0] = value;
+            rs->pendingRenderFlags |= RENDER_DIRTY_TEV_COLOR0;
         }
         break;
     case RENDER_OPTION_CLIP_MODE:
-        if (((RenderState*)base)->clipModeValue != (u8) value) {
-            ((RenderState*)base)->clipModeValue = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_CLIP_MODE;
+        if (rs->clipModeValue != (u8) value) {
+            rs->clipModeValue = (u8) value;
+            rs->pendingRenderFlags |= RENDER_DIRTY_CLIP_MODE;
         }
         break;
     case RENDER_OPTION_LIGHTING_ENABLED:
-        if (((RenderState*)base)->lightingEnabled != (u8) value) {
-            ((RenderState*)base)->lightingEnabled = (u8) value;
-            ((RenderState*)base)->lightMaskDirty = ((RenderState*)base)->lightRequestMask;
+        if (rs->lightingEnabled != (u8) value) {
+            rs->lightingEnabled = (u8) value;
+            rs->lightMaskDirty = rs->lightRequestMask;
         }
         break;
     case RENDER_OPTION_0x8B:
-        if (((RenderState*)base)->unk6AC != value) {
-            ((RenderState*)base)->unk6AC = value;
+        if (rs->unk6AC != value) {
+            rs->unk6AC = value;
         }
         break;
     case RENDER_OPTION_FOG_TYPE_ALIAS:
-        if (((RenderState*)base)->fogType != (u8) sp8) {
-            ((RenderState*)base)->fogType = (u8) sp8;
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_FOG;
+        if (rs->fogType != (u8) sp8) {
+            rs->fogType = (u8) sp8;
+            rs->pendingRenderFlags |= RENDER_DIRTY_FOG;
         }
         break;
     case RENDER_OPTION_NOP:
         /* real, empty RenderOptionCode - no-op */
         break;
     case RENDER_OPTION_COLOR_ALPHA_UPDATE:
-        if (((RenderState*)base)->colorAlphaUpdate != (u8) value) {
-            colorAlphaChanged = ((RenderState*)base)->colorAlphaUpdate ^ (u8) value;
+        if (rs->colorAlphaUpdate != (u8) value) {
+            colorAlphaChanged = rs->colorAlphaUpdate ^ (u8) value;
             if (colorAlphaChanged & 7) {
                 GXSetColorUpdate((value & 7) != 0);
             }
             if (colorAlphaChanged & 8) {
                 GXSetAlphaUpdate((sp8 >> 3) & 1);
             }
-            ((RenderState*)base)->colorAlphaUpdate = (u8) sp8;
+            rs->colorAlphaUpdate = (u8) sp8;
         }
         break;
     case RENDER_OPTION_BLEND_TYPE:
-        if (((RenderState*)base)->blendType != (u8) value) {
+        if (rs->blendType != (u8) value) {
             if ((u8) value == 2) {
-                ((RenderState*)base)->blendType = 2;
-                ((RenderState*)base)->blendLogicOp = (u8) (value >> 8);
+                rs->blendType = 2;
+                rs->blendLogicOp = (u8) (value >> 8);
             } else {
-                ((RenderState*)base)->blendType = (u8) value;
+                rs->blendType = (u8) value;
             }
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_BLEND_MODE;
+            rs->pendingRenderFlags |= RENDER_DIRTY_BLEND_MODE;
         }
         break;
     case RENDER_OPTION_ALPHA_COMPARE_OP:
-        if (((RenderState*)base)->alphaCompareOp != (u8) value) {
-            ((RenderState*)base)->alphaCompareOp = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE;
+        if (rs->alphaCompareOp != (u8) value) {
+            rs->alphaCompareOp = (u8) value;
+            rs->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE;
         }
         break;
     case RENDER_OPTION_ALPHA_COMPARE_REF1:
-        if (((RenderState*)base)->alphaCompareRef1 != (u8) value) {
-            ((RenderState*)base)->alphaCompareRef1 = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE;
+        if (rs->alphaCompareRef1 != (u8) value) {
+            rs->alphaCompareRef1 = (u8) value;
+            rs->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE;
         }
         break;
     case RENDER_OPTION_ALPHA_COMPARE_COMP1:
-        if (((RenderState*)base)->alphaCompareComp1 != (u8) value) {
-            ((RenderState*)base)->alphaCompareComp1 = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE;
+        if (rs->alphaCompareComp1 != (u8) value) {
+            rs->alphaCompareComp1 = (u8) value;
+            rs->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE;
         }
         break;
     case RENDER_OPTION_Z_COMP_LOC:
-        if (((RenderState*)base)->zCompLoc != (u8) value) {
-            ((RenderState*)base)->zCompLoc = (u8) value;
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_Z_COMP_LOC;
+        if (rs->zCompLoc != (u8) value) {
+            rs->zCompLoc = (u8) value;
+            rs->pendingRenderFlags |= RENDER_DIRTY_Z_COMP_LOC;
         }
         break;
     case RENDER_OPTION_TEV_COLOR0:
@@ -380,32 +354,32 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
     case RENDER_OPTION_TEV_COLOR2:
     case RENDER_OPTION_TEV_COLOR3:
         tevColorIndex = code - 0x104;
-        if (((RenderState*)base)->tevColorCache[tevColorIndex] != value) {
-            ((RenderState*)base)->tevColorCache[tevColorIndex] = value;
-            ((RenderState*)base)->pendingRenderFlags |= (RENDER_DIRTY_TEV_COLOR0 << tevColorIndex);
+        if (rs->tevColorCache[tevColorIndex] != value) {
+            rs->tevColorCache[tevColorIndex] = value;
+            rs->pendingRenderFlags |= (RENDER_DIRTY_TEV_COLOR0 << tevColorIndex);
         }
         break;
     case RENDER_OPTION_FOG_NEAR_Z: {
         f32 float0x108 = *(f32*)&sp8;
-        if (((RenderState*)base)->fogNearZ != float0x108) {
-            ((RenderState*)base)->fogNearZ = float0x108;
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_FOG;
+        if (rs->fogNearZ != float0x108) {
+            rs->fogNearZ = float0x108;
+            rs->pendingRenderFlags |= RENDER_DIRTY_FOG;
         }
         break;
     }
     case RENDER_OPTION_FOG_FAR_Z: {
         f32 fogFarZ = *(f32*)&sp8;
-        if (((RenderState*)base)->fogFarZ != fogFarZ) {
-            ((RenderState*)base)->fogFarZ = fogFarZ;
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_FOG;
+        if (rs->fogFarZ != fogFarZ) {
+            rs->fogFarZ = fogFarZ;
+            rs->pendingRenderFlags |= RENDER_DIRTY_FOG;
         }
         break;
     }
     case RENDER_OPTION_SCISSOR_OFFSET:
-        if (((RenderState*)base)->scissorOffsetX != (s16) value || ((RenderState*)base)->scissorOffsetY != (s16) ((s32) value >> 0x10)) {
-            ((RenderState*)base)->scissorOffsetX = (s16) value;
-            ((RenderState*)base)->scissorOffsetY = (s16) ((s32) sp8 >> 0x10);
-            ((RenderState*)base)->pendingRenderFlags |= RENDER_DIRTY_SCISSOR_OFFSET;
+        if (rs->scissorOffsetX != (s16) value || rs->scissorOffsetY != (s16) ((s32) value >> 0x10)) {
+            rs->scissorOffsetX = (s16) value;
+            rs->scissorOffsetY = (s16) ((s32) sp8 >> 0x10);
+            rs->pendingRenderFlags |= RENDER_DIRTY_SCISSOR_OFFSET;
         }
         break;
     case RENDER_OPTION_TEV_KCOLOR0:
@@ -413,9 +387,9 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
     case RENDER_OPTION_TEV_KCOLOR2:
     case RENDER_OPTION_TEV_KCOLOR3:
         tevKColorIndex = code - 0x10B;
-        if (((RenderState*)base)->tevKColorCache[tevKColorIndex] != value) {
-            ((RenderState*)base)->tevKColorCache[tevKColorIndex] = value;
-            ((RenderState*)base)->pendingRenderFlags |= (RENDER_DIRTY_TEV_KCOLOR0 << tevKColorIndex);
+        if (rs->tevKColorCache[tevKColorIndex] != value) {
+            rs->tevKColorCache[tevKColorIndex] = value;
+            rs->pendingRenderFlags |= (RENDER_DIRTY_TEV_KCOLOR0 << tevKColorIndex);
         }
         break;
     }
@@ -444,41 +418,37 @@ void SetCopyClearParams(u32 clearMode, f32 b, s32 c) {
 /**
  * @note Address: 0x80134124
  * @note Size: 0x318
- * @note Match: 90.87% (fuzzy)
+ * @note Match: 98.69% (fuzzy)
  *
- * Resets the shared render state's text-window-related fields to their
- * default values (dirty mask, light mask, cached texture ID, draw-item
- * list, several raw offset flags) and reapplies a fixed set of default
- * render options (Z compare/update, cull mode, blend/alpha-compare
- * disable) and per-channel params via SetRenderOption/
- * SetChannelParams. Also zero-fills 16 TEV-stage slots' color/alpha
- * presets and K-color/K-alpha selectors via MaybeSetSlotOption, and
- * resets each slot's own indirect-stage byte pair if set. If the winding
- * was flipped, restores the real cull mode and clears the flip flag.
- * Finally, if any indirect-channel-matrix bits are pending, reapplies
- * the identity channel matrix to those channels via SetChannelMtx.
+ * Resets g_renderState to the per-frame defaults every game state starts
+ * drawing from: Z compare/update on, back-face culling, blending and alpha
+ * compare off, all four channels cleared, all 16 TEV stages back to the
+ * pass-through presets, indirect stages and matrices cleared, and any
+ * texture matrix marked in unk6EB reset to identity. Clears a winding flip
+ * (reapplying the cull mode) and forces the next light and stage-count
+ * flushes. Always returns 1.
  */
-void MaybeResetTextWindows(void) { // FIXME: is this actually related to text windows, or just UI/2D interface?
-    u8* base = (u8*) &g_renderState;
+s32 ResetRenderState(void) {
+    RenderState *rs = &g_renderState;
     s32 i;
 
     if ((s8) lbl_8029C881 != 0) {
         GXSetDrawSync(0xFEEB);
         GXClearGPMetric();
     }
-    g_renderState.dirtyChannelMask |= 0x20;
-    g_renderState.lightMaskDirty = 0;
-    g_renderState.appliedLightMask = 0xFF;
-    g_renderState.orthoNear = lbl_8029FDC0;
-    *(u8*) (base + 0x6BB) = 0;
-    *(u8*) (base + 0x6E3) = 0;
-    *(u8*) (base + 0x6E6) = 0xFF;
-    *(u8*) (base + 0x6E5) = 0xFF;
-    g_renderState.cachedTextureId = 0xFFFF;
-    g_renderState.drawItemList = 0;
-    if (((RenderState*) base)->windingFlipped != 0) {
-        SetRenderOption(RENDER_OPTION_CULL_MODE, ((RenderState*) base)->cullModeValue);
-        ((RenderState*) base)->windingFlipped = 0;
+    rs->dirtyChannelMask |= 0x20;
+    rs->lightMaskDirty = 0;
+    rs->appliedLightMask = 0xFF;
+    rs->orthoNear = lbl_8029FDC0;
+    rs->depthBiasRaw = 0;
+    rs->vtxDescDirtyMask = 0;
+    rs->numIndStages = 0xFF;
+    rs->numTevStages = 0xFF;
+    rs->cachedTextureId = 0xFFFF;
+    rs->drawItemList = 0;
+    if (g_renderState.windingFlipped != 0) {
+        SetRenderOption(RENDER_OPTION_CULL_MODE, g_renderState.cullModeValue);
+        g_renderState.windingFlipped = 0;
     }
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
@@ -490,13 +460,13 @@ void MaybeResetTextWindows(void) { // FIXME: is this actually related to text wi
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP1, 7);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF1, 0);
     SetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
-    SetChannelParams(0, 0x7F, 0, 0, 0, 0, 0, 0);
-    SetChannelParams(1, 0x7F, 0, 0, 0, 0, 0, 0);
-    SetChannelParams(2, 0x7F, 0, 0, 0, 0, 0, 0);
-    SetChannelParams(3, 0x7F, 0, 0, 0, 0, 0, 0);
+    SetChannelParams(0, 0x7F, 0, 0, 0, 0, 0, 0, 0);
+    SetChannelParams(1, 0x7F, 0, 0, 0, 0, 0, 0, 0);
+    SetChannelParams(2, 0x7F, 0, 0, 0, 0, 0, 0, 0);
+    SetChannelParams(3, 0x7F, 0, 0, 0, 0, 0, 0, 0);
 
     for (i = 0; i < 0x10; i++) {
-        u8* slot = base + i * 0x40;
+        TevStageRecord *stage;
         u8 flag;
 
         MaybeSetSlotOption(i, SLOT_OPTION_COLOR_PRESET, 1);
@@ -504,32 +474,34 @@ void MaybeResetTextWindows(void) { // FIXME: is this actually related to text wi
         MaybeSetSlotOption(i, SLOT_OPTION_K_COLOR_SEL, 0xC);
         MaybeSetSlotOption(i, SLOT_OPTION_K_ALPHA_SEL, 0x1C);
 
-        flag = *(u8*) (slot + 0x70D);
+        stage = &g_renderState.tevStages[i];
+        flag = g_renderState.tevStages[i].indMaskB;
         if (flag != 0) {
-            *(u8*) (slot + 0x6F4 + 0x18) = flag;
-            *(u8*) (slot + 0x6F4 + 0x19) = 0;
+            stage->indMaskA = flag;
+            stage->indMaskB = 0;
         }
     }
 
-    *(u8*) (base + 0x1140) = 0xFF;
-    *(u8*) (base + 0x1144) = 0xFF;
-    *(u8*) (base + 0x1148) = 0xFF;
-    *(u8*) (base + 0x114C) = 0xFF;
-    *(u8*) (base + 0x1041) = 0;
-    *(u8*) (base + 0x1042) = 0;
-    memset(base + 0x1044, 0, 0xFC);
+    rs->indTexOrder[0].texCoord = 0xFF;
+    rs->indTexOrder[1].texCoord = 0xFF;
+    rs->indTexOrder[2].texCoord = 0xFF;
+    rs->indTexOrder[3].texCoord = 0xFF;
+    rs->appliedIndStageMask = 0;
+    rs->indMtxDirtyMask = 0;
+    memset(rs->indMtx, 0, sizeof(rs->indMtx));
 
-    if (*(u8*) (base + 0x6EB) != 0) {
+    if (rs->unk6EB != 0) {
         for (i = 0; i < 0x10; i++) {
-            if (*(u8*) (base + 0x6EB) & (1 << i)) {
+            if (rs->unk6EB & (1 << i)) {
                 SetChannelMtx(i + 6, lbl_8025EC40);
                 SetChannelMtx(i + 0x10, lbl_8025EC40);
             }
         }
-        *(u8*) (base + 0x6EB) = 0;
+        rs->unk6EB = 0;
     }
-    *(s32*) (base + 0x6EC) = 0;
+    rs->unk6EC = 0;
     GXSetNumChans(0);
+    return 1;
 }
 
 /**
@@ -637,7 +609,7 @@ void FinishFrameCopy(void) {
         g_renderState.pendingRenderFlags &= ~RENDER_DIRTY_Z_MODE;
     }
 
-    GXSetDispCopyYScale(GXGetYScaleFactor(g_renderState.efbHeight, g_renderState.xfbHeight));
+    GXSetDispCopyYScale(GXGetYScaleFactor(g_renderState.renderMode.efbHeight, g_renderState.renderMode.xfbHeight));
 
     box = (BoxDims*) g_renderState.texCopyBox;
     if (box != NULL) {

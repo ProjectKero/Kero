@@ -81,7 +81,7 @@ void OpSetMessageTexCacheSlotField0x8(ActorEventRecord *record, void *stack) {
     for (i = 0; i < n; i++) {
         if (i == listI[-2]) {
             s32 texId = *(u16 *) (cur + 0xE);
-            void *base = *(void **) (((u8 *) &g_renderState) + 0x1168);
+            void *base = g_renderState.messageTexCacheBase;
             void *slot = GetTextureCacheSlot(base, texId);
             u16 val = (u16) (listI[-1] + *(u16 *) (root + 0x58));
 

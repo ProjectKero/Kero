@@ -51,7 +51,7 @@ void MaybeUpdateEndingState(s32 elapsedFrames) {
     fn_8009FC0C(blob, elapsedFrames);
 
     if (!g_frameUpdateSuspended) {
-        MaybeResetTextWindows();
+        ResetRenderState();
         SetTextRenderState();
 
         if (*(f32 *) ((u8 *) blob + 8) >= 0.0f) {

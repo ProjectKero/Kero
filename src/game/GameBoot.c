@@ -467,7 +467,7 @@ void RunBootSequence(void) {
         }
 
         if (g_frameUpdateSuspended == 0) {
-            MaybeResetTextWindows();
+            ResetRenderState();
             SetTextRenderState();
             if (tableOffset == BOOT_STAGE_SPLASH) {
                 MaybeDrawBootSplashBackground(&splashTextureCache);

@@ -23,7 +23,7 @@
  * OR'd into the shared RenderState.pendingRenderFlags word (+0x6B0).
  */
 void SetChannelParams(s32 chan, u32 fieldMask, ...) {
-    u8* record = ((u8 *) &g_renderState) + 0x4D8 + chan * 0xD;
+    ChannelCtrlRecord *record = &g_renderState.channelCtrl[chan];
     u32 changed = 0;
     u32 chanBit = 0x10 << chan;
     va_list args;
@@ -32,50 +32,50 @@ void SetChannelParams(s32 chan, u32 fieldMask, ...) {
 
     if (fieldMask & 1) {
         u8 val = (u8) va_arg(args, s32);
-        if (val != record[0]) {
-            record[0] = val;
+        if (val != record->enable) {
+            record->enable = val;
             changed |= chanBit;
         }
     }
     if (fieldMask & 2) {
         u8 val = (u8) va_arg(args, s32);
-        if (val != record[1]) {
-            record[1] = val;
+        if (val != record->ambSrc) {
+            record->ambSrc = val;
             changed |= chanBit;
         }
     }
     if (fieldMask & 4) {
         u32 val = (u32) va_arg(args, s32);
-        if (val != *(u32*) (record + 5)) {
-            *(u32*) (record + 5) = val;
+        if (val != *(u32 *) &record->ambColor) {
+            *(u32 *) &record->ambColor = val;
             changed |= chanBit;
         }
     }
     if (fieldMask & 8) {
         u8 val = (u8) va_arg(args, s32);
-        if (val != record[2]) {
-            record[2] = val;
+        if (val != record->matSrc) {
+            record->matSrc = val;
             changed |= chanBit;
         }
     }
     if (fieldMask & 0x10) {
         u32 val = (u32) va_arg(args, s32);
-        if (val != *(u32*) (record + 9)) {
-            *(u32*) (record + 9) = val;
+        if (val != *(u32 *) &record->matColor) {
+            *(u32 *) &record->matColor = val;
             changed |= chanBit;
         }
     }
     if (fieldMask & 0x20) {
         u8 val = (u8) va_arg(args, s32);
-        if (val != record[3]) {
-            record[3] = val;
+        if (val != record->diffFn) {
+            record->diffFn = val;
             changed |= chanBit;
         }
     }
     if (fieldMask & 0x40) {
         u8 val = (u8) va_arg(args, s32);
-        if (val != record[4]) {
-            record[4] = val;
+        if (val != record->attnFn) {
+            record->attnFn = val;
             changed |= chanBit;
         }
     }

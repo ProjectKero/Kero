@@ -180,7 +180,7 @@ void MaybeDrawVsSetupWizard(s32 a) {
     u8 *w = (u8 *) a;
     s32 col, row;
 
-    MaybeResetTextWindows();
+    ResetRenderState();
     SetTextRenderState();
     BindSlotMessageTexture(4);
 

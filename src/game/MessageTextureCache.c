@@ -10,7 +10,7 @@
  * (+0x1CE/+0x1D0) are now modeled as RenderState.cachedTextureId/
  * drawItemList (include/game/RenderPipelineState.h) - CONFIRMED to be that
  * same struct's fields (not a separate, unrelated pair) via game/
- * RenderPipelineState.c's own MaybeResetTextWindows and game/
+ * RenderPipelineState.c's own ResetRenderState and game/
  * DrawEngineFlush.c's own fn_8013069C, both of which invalidate this
  * function's `cachedId` (0xFFFF) whenever the active draw-item-list
  * pointer changes. +0x1168 is likewise RenderState.messageTexCacheBase,
@@ -25,7 +25,7 @@
  * see SetChannelParams), +0x6B0 (u32 "changed" flags), +0x1040 (u8
  * indirect-stage bitmask, also read by DrawEngineFlush.c), +0x116C
  * (RenderState.texCacheBase, a SEPARATE pointer from messageTexCacheBase -
- * see game/SetMessageChannelField0x116C.c), +0x70C/+0x70D (a byte pair
+ * see game/SetTexCacheBase.c), +0x70C/+0x70D (a byte pair
  * shuffled the same way here and in DrawEngineFlush.c/
  * DrawItemListSetup.c - NOW RESOLVED: 0x70C/0x70D are exactly
  * 0x6F4+0x18/0x6F4+0x19, i.e. this is TevStageRecord[0].indMaskA/indMaskB
@@ -38,19 +38,10 @@
 /* real body at 0x8012D54C - see game/GetTextureCacheSlot.c (TRUE
  * 100% match): returns base + index*0x24 + 0x14. */
 
-/* real body at 0x80130930 (game/DrawItemListSetup.c) - already landed
- * there under this same real address/name with a confirmed 2-arg
- * signature (u8 *base, DrawItemList *list). This call site's own real
- * 2nd argument is the just-computed GetTextureCacheSlot result
- * (still live in r4, never overwritten before the call) - NOT a real
- * DrawItemList, just a dead-register-shaped reuse of whatever value
- * happened to be sitting there; reproduced verbatim since that's
- * genuinely what retail passes. */
-
 /**
  * @note Address: 0x801307D0
  * @note Size: 0x160
- * @note Match: 100% (fuzzy)
+ * @note Match: 92.89% (fuzzy)
  *
  * Text-message texture-ID cache: no-ops if texId already matches the
  * cached ID (+0x1CE of the shared RenderState blob, g_renderState). A
@@ -65,16 +56,13 @@
  * DrawItemListSetup.c draw-item-list binder) along with the cache blob.
  */
 void BindTextTexture(s32 texId) {
-    u8* blob = ((u8 *) &g_renderState);
-    u16* cachedId = (u16*) (blob + 0x1CE);
-
-    if (*cachedId == texId) {
+    if (g_renderState.cachedTextureId == texId) {
         return;
     }
 
     if (texId < 0) {
-        *cachedId = (u16) -1;
-        *(u32*) (blob + 0x1D0) = 0;
+        g_renderState.cachedTextureId = (u16) -1;
+        g_renderState.drawItemList = NULL;
 
         MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);
         MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
@@ -88,19 +76,19 @@ void BindTextTexture(s32 texId) {
         MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
         MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
 
-        if (((u8 *) &g_renderState)[0x70D] != 0) {
-            ((u8 *) &g_renderState)[0x70C] = ((u8 *) &g_renderState)[0x70D];
-            ((u8 *) &g_renderState)[0x70D] = 0;
+        if (g_renderState.tevStages[0].indMaskB != 0) {
+            g_renderState.tevStages[0].indMaskA = g_renderState.tevStages[0].indMaskB;
+            g_renderState.tevStages[0].indMaskB = 0;
         }
-        ((u8 *) &g_renderState)[0x1040] = 0;
+        g_renderState.indStageMask = 0;
     } else {
         void *slot;
 
-        *cachedId = (u16) texId;
-        slot = GetTextureCacheSlot(((RenderState *) blob)->messageTexCacheBase, texId);
-        *(void**) (blob + 0x1D0) = slot;
+        g_renderState.cachedTextureId = (u16) texId;
+        slot = GetTextureCacheSlot(g_renderState.messageTexCacheBase, texId);
+        g_renderState.drawItemList = slot;
         if (slot != NULL) {
-            fn_80130930(blob, slot);
+            fn_80130930(&g_renderState, slot);
         }
     }
 }

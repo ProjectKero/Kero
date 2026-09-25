@@ -12,14 +12,14 @@
  * front/back swap takes effect. Any other value is ignored.
  */
 void SetWindingFlipped(s32 flipped) {
-    if (((u8 *) &g_renderState)[0x1164] != flipped) {
+    if (g_renderState.windingFlipped != flipped) {
         switch (flipped) {
         case 0:
             SetRenderOption(RENDER_OPTION_CULL_MODE, g_renderState.cullModeValue);
-            ((u8 *) &g_renderState)[0x1164] = (u8) flipped;
+            g_renderState.windingFlipped = (u8) flipped;
             break;
         case 1:
-            ((u8 *) &g_renderState)[0x1164] = (u8) flipped;
+            g_renderState.windingFlipped = (u8) flipped;
             SetRenderOption(RENDER_OPTION_CULL_MODE, g_renderState.cullModeValue);
             break;
         }

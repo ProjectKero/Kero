@@ -146,7 +146,7 @@ void MaybeUpdateVsArenaState(s32 catchUpFrames) {
         u8 b;
         s32 dx, dy;
 
-        MaybeResetTextWindows();
+        ResetRenderState();
         SetTextRenderState();
         MaybeDrawFullscreenGradientQuad(0xA1D8E1FF, 0x33A5CBFF);
 

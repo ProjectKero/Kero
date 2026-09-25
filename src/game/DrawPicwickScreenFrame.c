@@ -75,7 +75,7 @@ extern f32 lbl_8029DBC8;
  * own top comment and game/MaybeDrawPicwickFrogsTab.c's own top comment,
  * both now confirmed correct by this function's own real body:
  *
- *  1. Resets the text-window/render state (MaybeResetTextWindows,
+ *  1. Resets the text-window/render state (ResetRenderState,
  *     SetTextRenderState) and paints a translucent fullscreen
  *     overlay quad (MaybeDrawFullscreenGradientQuad, the SAME color for
  *     both arguments as game/ShopStateUpdate.c's own identical "not
@@ -127,7 +127,7 @@ void DrawPicwickScreenFrame(void *state) {
     void *saveSlot = g_currentSaveSlot;
     s32 i;
 
-    MaybeResetTextWindows();
+    ResetRenderState();
     SetTextRenderState();
     MaybeDrawFullscreenGradientQuad((s32) 0xE8961DFF, (s32) 0xE8961DFF);
 

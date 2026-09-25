@@ -1782,7 +1782,7 @@ FrogRosterEntry g_frogRosterTableJapanese[15] = {
 /* Accessor search done: real callers found (disasm, across a large function
  * at 0x800749B0+) - BindTextTexture, DrawQuadOffsetXY, fn_800A4FA8
  * (DrawQuadAtCorners), fn_800A4CAC (DrawColoredQuadAtCorners),
- * MaybeDrawFullscreenGradientQuad, MaybeResetTextWindows,
+ * MaybeDrawFullscreenGradientQuad, ResetRenderState,
  * SetTextRenderState, SetFontAtlas, MaybeSetTevPresetA/B - this
  * object's own address is loaded once into a callee-saved register (r31)
  * and held live across the whole function, the same "persistent module
@@ -2039,7 +2039,7 @@ u8 gap_05_8016CF8C_data[0x4] = {
 };
 
 /* Accessor search done: real callers found (disasm) - BindTextTexture,
- * DrawQuadOffsetXY, fn_800A4FA8 (DrawQuadAtCorners), MaybeResetTextWindows,
+ * DrawQuadOffsetXY, fn_800A4FA8 (DrawQuadAtCorners), ResetRenderState,
  * SetTextRenderState - same text/window render family as this file's
  * lbl_8016C9B0 above, but no confirmed fixed-offset field pattern recovered
  * for this specific object. Left opaque. */

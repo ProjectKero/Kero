@@ -390,7 +390,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
     }
 
     fn_80062460();
-    MaybeResetTextWindows();
+    ResetRenderState();
     DrawChampionActorManagerFrame((s32) g_actorManager);
     DispatchPlayerSubObjectsByKind(ctx, (s32) g_actorManager);
     fn_80007B88(ctx, (s32) g_actorManager);

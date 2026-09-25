@@ -43,24 +43,24 @@ s32 SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored) {
 
     if (chan == 2) {
         g_renderState.unk1C4 = mtx[2][2];
-        dst = (f32 *) (((u8 *) &g_renderState) + 0xC0);
+        dst = &g_renderState.chanMtx[3][0][0];
     } else if (chan < 2) {
         if (chan == 0) {
             if (mirrored != 0) {
                 g_renderState.mirrorReflection = 1;
             }
-            dst = (f32 *) ((u8 *) &g_renderState);
+            dst = &g_renderState.chanMtx[0][0][0];
         } else if (chan >= 0) {
-            dst = (f32 *) (((u8 *) &g_renderState) + 0x40);
+            dst = &g_renderState.chanMtx[1][0][0];
         }
     } else if (chan < 4) {
-        dst = (f32 *) (((u8 *) &g_renderState) + 0x100);
+        dst = &g_renderState.chanMtx[4][0][0];
     } else if (chan >= 6 && chan <= 0xF) {
-        dst = (f32 *) (((u8 *) &g_renderState) + ((chan - 6) << 6) + 0x1190);
+        dst = &g_renderState.texMtx[chan - 6][0][0];
     } else if (chan >= 0x10 && chan <= 0x23) {
         s32 bit = chan - 0x10;
-        *(u32 *) (((u8 *) &g_renderState) + 0xB34) |= 1 << bit;
-        dst = (f32 *) (((u8 *) &g_renderState) + (bit << 6) + 0xB40);
+        g_renderState.dttMtxDirtyMask |= 1 << bit;
+        dst = &g_renderState.dttMtx[bit][0][0];
     }
 
     for (i = 0; i < 16; i++) {
@@ -151,22 +151,22 @@ s32 SetChannelMtx(s32 chan, Mtx44 mtx) {
 
     if (chan == 2) {
         g_renderState.unk1C4 = mtx[2][2];
-        dst = (f32 *) (((u8 *) &g_renderState) + 0xC0);
+        dst = &g_renderState.chanMtx[3][0][0];
     } else if (chan < 2) {
         if (chan == 0) {
-            dst = (f32 *) ((u8 *) &g_renderState);
+            dst = &g_renderState.chanMtx[0][0][0];
             g_renderState.mirrorReflection = 0;
         } else if (chan >= 0) {
-            dst = (f32 *) (((u8 *) &g_renderState) + 0x40);
+            dst = &g_renderState.chanMtx[1][0][0];
         }
     } else if (chan < 4) {
-        dst = (f32 *) (((u8 *) &g_renderState) + 0x100);
+        dst = &g_renderState.chanMtx[4][0][0];
     } else if (chan >= 6 && chan <= 0xF) {
-        dst = (f32 *) (((u8 *) &g_renderState) + ((chan - 6) << 6) + 0x1190);
+        dst = &g_renderState.texMtx[chan - 6][0][0];
     } else if (chan >= 0x10 && chan <= 0x23) {
         s32 bit = chan - 0x10;
-        *(u32 *) (((u8 *) &g_renderState) + 0xB34) |= 1 << bit;
-        dst = (f32 *) (((u8 *) &g_renderState) + (bit << 6) + 0xB40);
+        g_renderState.dttMtxDirtyMask |= 1 << bit;
+        dst = &g_renderState.dttMtx[bit][0][0];
     }
 
     for (i = 0; i < 16; i++) {

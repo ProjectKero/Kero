@@ -204,7 +204,7 @@ s32 MaybeUpdateCourseSelectPlanetTilt(CourseSelectState *state, PadSlot *pad, f3
         GetHermiteWeight01(state->orientationBlend));
 
     if (state->field0x4C >= 0 && state->orientationBlend >= lbl_8029D3C8) {
-        void *slot = GetTextureCacheSlot(*(void **) (((u8 *) &g_renderState) + 0x1168), state->field0x4C);
+        void *slot = GetTextureCacheSlot(g_renderState.messageTexCacheBase, state->field0x4C);
         f32 alpha = lbl_8029D3C8 * GetHermiteWeight01(lbl_8029D3D8 * (state->orientationBlend - lbl_8029D3C8)) + lbl_8029D3C8;
         s8 colorScale = (s8) (lbl_8029D3DC * (lbl_8029D384 - alpha));
 

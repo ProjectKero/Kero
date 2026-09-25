@@ -15,8 +15,8 @@
 #include "game/AllocCountedWordArray.h"
 #include "game/AllocStreamBuffer.h"
 #include "game/AllocTaskManager.h"
-#include "game/SetMessageChannelField0x1168.h"
-#include "game/SetMessageChannelField0x116C.h"
+#include "game/SetMessageTexCacheBase.h"
+#include "game/SetTexCacheBase.h"
 #include "game/SetPoolNodeListHead.h"
 #include "game/SetPoolNodeReleaseHook.h"
 #include "game/fn_8012C524.h"
@@ -133,7 +133,7 @@ extern f32 lbl_8029ED14;
  * and `g_actorManager+0x10` as the shared pool-node list head (the same
  * 2 globals game/PoolNodeList.c/ReleasePoolNode.c read), and forwards
  * the +0x50/+0x54 array pointers into the message-channel globals via
- * MaybeSetMessageChannelField0x1168/116C.
+ * SetMessageTexCacheBase/116C.
  *
  * Finally builds a default full-viewport render/UI widget sub-struct at
  * `g_actorManager+0x70` (identical call sequence to
@@ -224,8 +224,8 @@ ActorManager *InitActorManager(void) {
 
         SetPoolNodeReleaseHook((s32) PoolNodeReleaseHook);
         SetPoolNodeListHead((s32) &am->poolNodeListHead);
-        MaybeSetMessageChannelField0x1168((s32) am->field0x50);
-        MaybeSetMessageChannelField0x116C((s32) am->field0x54);
+        SetMessageTexCacheBase(am->field0x50);
+        SetTexCacheBase(am->field0x54);
 
         memset(&am->widgets[0], 0, 0x3A0);
         am->primaryWidget = &am->widgets[0];

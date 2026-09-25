@@ -142,8 +142,8 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
     s32 i;
 
     if (node != NULL) {
-    texCacheBase = *(void **) (((u8 *) &g_renderState) + 0x116C);
-    messageTexCacheBase = *(void **) (((u8 *) &g_renderState) + 0x1168);
+    texCacheBase = g_renderState.texCacheBase;
+    messageTexCacheBase = g_renderState.messageTexCacheBase;
 
     memset(node, 0, 0x60);
     memcpy((u8 *) node + 0x60, data, dataSize);

@@ -2,11 +2,82 @@
 #define _GAME_UIMESSAGEUPDATE
 
 #include <dolphin/types.h>
+#include <dolphin/gx.h>
+#include <dolphin/mtx.h>
 
 /* TEV-stage record (g_renderState+0x6F4, stride sizeof(this), 16 stages,
  * GX_MAX_TEVSTAGE) - field layout confirmed via MaybeFlushChannelState's
  * own GXSetTevColorOp/ColorIn/AlphaOp/AlphaIn/Order/KColorSel/KAlphaSel/
  * SwapMode/Indirect call sites. */
+/* Light slot (g_renderState.lights[8], 0x60 bytes): a 0x20-byte header
+ * DrawItemListSetup accumulates from, then the GXLightObj
+ * MaybeFlushChannelState passes to GXLoadLightObjImm. */
+typedef struct LightRecord {
+    u16 type;         /* +0x0 - 1/2/3 select different accumulation paths */
+    u16 flags;        /* +0x2 */
+    u8 pad4[0x18];
+    s32 unk1C;        /* +0x1C - accumulated into the lit-color mask total */
+    GXLightObj obj;   /* +0x20 */
+} LightRecord;
+
+/* Per-channel GXSetChanCtrl/AmbColor/MatColor parameters
+ * (g_renderState.channelCtrl[4], 0xD bytes, see MessageChannelParams.c). */
+typedef struct ChannelCtrlRecord {
+    u8 enable;        /* GXSetChanCtrl enable; also the light mask */
+    u8 ambSrc;        /* GXColorSrc */
+    u8 matSrc;        /* GXColorSrc */
+    u8 diffFn;        /* GXDiffuseFn */
+    u8 attnFn;        /* GXAttnFn */
+    GXColor ambColor; /* used when ambSrc == GX_SRC_REG */
+    GXColor matColor; /* used when matSrc == GX_SRC_REG */
+} ChannelCtrlRecord;
+
+/* Vertex attribute format (one per GX_VA_PTNMTXIDX..GX_VA_NBT). */
+typedef struct VtxAttrRecord {
+    u8 type;     /* GXAttrType - 0 disables this attr */
+    u8 compCnt;  /* GXCompCnt */
+    u8 compType; /* GXCompType */
+    u8 frac;     /* shift/frac, meaningful for fixed-point comp types */
+} VtxAttrRecord;
+
+/* Vertex-descriptor state for one vertex format (g_renderState.vtxDescs[8]). */
+typedef struct VtxDescRecord {
+    u16 dirtyMask;           /* bit (attr-9) set -> needs GXSetVtxDesc/AttrFmt reprogram */
+    u16 enableMask;          /* bit (attr-9) set -> attr currently enabled */
+    VtxAttrRecord attrs[12]; /* GX_VA_PTNMTXIDX(9) through GX_VA_NBT(20) */
+} VtxDescRecord;
+
+/* GXSetTexCoordGen2 parameters for one texgen (g_renderState.texGens[8]). */
+typedef struct TexCoordGenRecord {
+    u8 compCode;  /* GXTexGenType */
+    u8 shapeCode; /* GXTexGenSrc */
+    u8 value;     /* GXSetTexCoordGen2's mtx param */
+    u8 mode;      /* 0xFF = disabled default; else normalize (bit 7) / postMtx (low 7 bits) */
+} TexCoordGenRecord;
+
+/* GXSetIndTexMtx parameters (g_renderState.indMtx[9]). */
+typedef struct IndTexMtxRecord {
+    f32 mtx[2][3];
+    s8 scaleExp;
+    u8 pad19[3];
+} IndTexMtxRecord;
+
+/* GXSetIndTexOrder/GXSetIndTexCoordScale parameters for one indirect stage. */
+typedef struct IndTexOrderRecord {
+    u8 texCoord; /* GXTexCoordID */
+    u8 texMap;   /* GXTexMapID */
+    u8 sScale;   /* GXIndTexScale */
+    u8 tScale;   /* GXIndTexScale */
+} IndTexOrderRecord;
+
+/* GXSetTevSwapModeTable parameters for one swap table. */
+typedef struct TevSwapModeRecord {
+    u8 red;   /* GXTevColorChan */
+    u8 green;
+    u8 blue;
+    u8 alpha;
+} TevSwapModeRecord;
+
 typedef struct TevIndirectRecord {
     u8 format;    /* GXIndTexFormat */
     u8 bias;      /* GXIndTexBiasSel */
@@ -29,7 +100,7 @@ typedef struct TevStageRecord {
     u8 colorInB;      /* +0x7 */
     u8 colorInC;      /* +0x8 */
     u8 colorInD;      /* +0x9 */
-    u8 pad0A;         /* +0xA - real gap, confirmed via disasm (alphaOp starts at +0xB not +0xA) */
+    u8 alphaPreset;   /* +0xA - alpha preset index (low 7 bits, into lbl_8025ECEC); bit 7 = preset applied */
     u8 alphaOp;       /* +0xB GXTevOp */
     u8 alphaBias;     /* +0xC GXTevBias */
     u8 alphaScale;    /* +0xD GXTevScale */
@@ -82,24 +153,12 @@ enum {
  * confirmed via a real adjacent GXSetCullMode-shaped swap / GXSetDither /
  * GXSetColorUpdate+GXSetAlphaUpdate call in that same function). */
 typedef struct RenderState {
-    u8 pad000[0x14E];
-    /* GXGetYScaleFactor(efbHeight, xfbHeight)'s own 2 params exactly -
-     * CONFIRMED via FinishFrameCopy's own
-     * GXSetDispCopyYScale(GXGetYScaleFactor(efbHeight, xfbHeight)) call. */
-    u16 efbHeight;
-    u16 xfbHeight;
-    u8 pad152[0x160 - 0x152];
-    /* Progressive/interlaced viewport toggle - CONFIRMED via
-     * game/DrawEngineFlush.c's own MaybeFlushChannelState: when set,
-     * the viewport fields below (viewportX..viewportFar) are applied via
-     * GXSetViewportJitter(..., VIGetNextField()) instead of plain
-     * GXSetViewport - GXSetViewportJitter's whole purpose is a per-field
-     * vertical offset for correct interlaced-video scanline output, so a
-     * nonzero value here means "this VI mode is interlaced". Not written
-     * anywhere in this file (this file only ever reads/uses it via the
-     * struct pointer, not the byte itself) - real writer unconfirmed. */
-    u8 isInterlaced;
-    u8 pad161[0x184 - 0x161];
+    /* SetChannelMtxMirrored targets: chan 0 -> [0], chan 1 -> [1],
+     * chan 2 -> [3], chan 3 -> [4]; [2] is read by the camera helpers. */
+    Mtx44 chanMtx[5];
+    void *gpFifoBuffer;         /* +0x140: GameHeapAlloc(0x40000) in RenderEngine_init */
+    GXFifoObj *gxFifo;          /* +0x144: GXInit's return value */
+    GXRenderModeObj renderMode; /* +0x148 */
     /* Small XFB address table (4 entries) SwapFrameBuffer cycles
      * through via xfbIndex/xfbCount below - table living inside this
      * struct is itself unconfirmed to be message-box-owned data vs. just
@@ -146,7 +205,7 @@ typedef struct RenderState {
      * as `unk1C4 + (f32) depthBiasRaw` each time code 0x2F fires. */
     f32 unk1C4;
     s32 dirtyChannelMask;
-    u8 pad1CC[0x1CD - 0x1CC];
+    u8 unk1CC;           /* set to 1 when a draw list is bound (fn_80130930) */
     /* Packed clear-mode byte set by SetCopyClearParams: bit7 = a one-shot
      * "GXSetCopyClear needs reapplying" flag (cleared once consumed by
      * FinishFrameCopy), bit1 = the value RenderOptionCode 0xE
@@ -166,7 +225,7 @@ typedef struct RenderState {
      * "forces a text-window re-layout" reading in an earlier pass's
      * comment undersold it. */
     u16 cachedTextureId;
-    s32 drawItemList; /* really a DrawItemList* (game/DrawItemListSetup.c) per fn_8013069C's own real usage (game/DrawEngineFlush.c) - kept s32 here since this file only ever clears it to 0/NULL, never dereferences it */
+    struct DrawItemList *drawItemList; /* game/DrawItemListSetup.c */
     /* Lighting-flush cluster (mechanism CONFIRMED via
      * MaybeFlushChannelState/game/DrawEngineFlush.c): when lightingEnabled
      * is set, MaybeFlushChannelState computes
@@ -181,8 +240,10 @@ typedef struct RenderState {
      * this byte into lightMaskDirty whenever lightingEnabled changes. */
     u8 lightRequestMask;
     u8 lightMaskDirty; /* nonzero = "re-check lights this flush", cleared once MaybeFlushChannelState processes it */
-    u8 appliedLightMask; /* last mask actually GXLoadLightObjImm-flushed; reset to 0xFF in MaybeResetTextWindows to force a mismatch on the next flush */
-    u8 pad1D8[0x6AC - 0x1D8];
+    u8 appliedLightMask; /* last mask actually GXLoadLightObjImm-flushed; reset to 0xFF in ResetRenderState to force a mismatch on the next flush */
+    LightRecord lights[8];           /* +0x1D8 */
+    ChannelCtrlRecord channelCtrl[4]; /* +0x4D8 */
+    VtxDescRecord vtxDescs[8];       /* +0x50C */
     u32 unk6AC; /* RenderOptionCode 0x8B - written directly, no dirty-flag bit set (unlike most other codes) */
     /* dirty-flags word for FinishFrameCopy's pending GX state
      * changes - bit 0 gates the Z-mode fields below (0x6B9/0x6BA/0x6BC), set
@@ -254,12 +315,23 @@ typedef struct RenderState {
      * GXSetAlphaUpdate. */
     u8 colorAlphaUpdate;
     u8 ditherEnable; /* RenderOptionCode 26 (0x1A) - confirmed real via its own direct GXSetDither call */
-    u8 pad6E3[0x6EB - 0x6E3];
+    u8 vtxDescDirtyMask;   /* +0x6E3: bit n -> vtxDescs[n] needs reprogramming */
+    u8 tevStageDirtyMask;  /* +0x6E4 */
+    u8 numTevStages;       /* +0x6E5: last value passed to GXSetNumTevStages */
+    u8 numIndStages;       /* +0x6E6: last value passed to GXSetNumIndStages */
+    u8 numTexGens;         /* +0x6E7 */
+    u8 texObjDirtyMask;    /* +0x6E8: bit n -> texObjHandles[n] needs GXLoadTexObj */
+    u8 texGenDirtyMask;    /* +0x6E9: bit n -> texGens[n] needs GXSetTexCoordGen2 */
+    u8 drawListNumTexGens; /* +0x6EA: highest texgen index the bound draw list uses, plus 1 */
     /* per-slot pending 0x8025EC40-color-copy bitmask, consumed once by
-     * MaybeResetTextWindows then cleared - not itself a SetRenderOption
+     * ResetRenderState then cleared - not itself a SetRenderOption
      * target. */
     u8 unk6EB;
-    u8 pad6EC[0x6F4 - 0x6EC];
+    u8 unk6EC;             /* +0x6EC: cleared by ResetRenderState */
+    u8 zTexFmt;            /* +0x6ED: GXSetZTexture params */
+    u8 zTexOp;             /* +0x6EE */
+    u8 pad6EF;
+    u32 zTexBias;          /* +0x6F0 */
     TevStageRecord tevStages[16]; /* +0x6F4 */
     /* RenderOptionCode range [0x104,0x108) indexes this by (arg0-0x104);
      * RenderOptionCode 0x3C is a direct alias for index 0. CONFIRMED real
@@ -285,20 +357,26 @@ typedef struct RenderState {
      * of that is modeled here yet since SetRenderOption itself never
      * touches those ranges; see kero_maybeflushchannelstate memory for
      * the full field-by-field breakdown before modeling them. */
-    u8 pad_B14[0x1160 - 0xB14];
-    f32 orthoNear; /* copy of g_orthoNear, refreshed by MaybeResetTextWindows */
-    /* Cull winding-flip flag - gates RenderOptionCode 0x16's swap of
-     * arg1's 1/2 (GX_CULL_FRONT/BACK) before it reaches cullModeValue.
-     * SetRenderOption only ever reads its low byte (a plain `lbz`
-     * in the real disasm); MaybeResetTextWindows reads/clears the full
-     * word, so it's declared s32 (the wider, real access) and read as a
-     * byte via a pointer cast where only the low byte matters. */
-    s32 windingFlipped;
+    TexCoordGenRecord texGens[8];        /* +0xB14 */
+    u32 dttMtxDirtyMask;                 /* +0xB34: bit n -> dttMtx[n] needs GXLoadTexMtxImm */
+    u8 padB38[8];
+    Mtx44 dttMtx[20];                    /* +0xB40: GX_DTTMTX0-19 (SetChannelMtx chan 0x10-0x23) */
+    u8 indStageMask;                     /* +0x1040 */
+    u8 appliedIndStageMask;              /* +0x1041 */
+    u16 indMtxDirtyMask;                 /* +0x1042 */
+    IndTexMtxRecord indMtx[9];           /* +0x1044 */
+    IndTexOrderRecord indTexOrder[4];    /* +0x1140 */
+    TevSwapModeRecord tevSwapTables[4];  /* +0x1150 */
+    f32 orthoNear; /* copy of g_orthoNear, refreshed by ResetRenderState */
+    /* Cull winding-flip flag: when set, RenderOptionCode 0x16 swaps
+     * GX_CULL_FRONT/BACK before storing cullModeValue. */
+    u8 windingFlipped;
+    u8 pad1165[3];
     /* Message-texture-cache array base pointer (0x24-byte stride entries,
      * see game/GetTextureCacheSlot.c's own GetTextureCacheSlot
      * helper) - CONFIRMED via standalone setter
-     * MaybeSetMessageChannelField0x1168 (game/
-     * SetMessageChannelField0x1168.c) and read by game/
+     * SetMessageTexCacheBase (game/
+     * SetMessageTexCacheBase.c) and read by game/
      * MessageTextureCache.c's BindTextTexture, game/
      * BindTextRenderState.c's MaybeBindTextRenderState, and game/
      * FlushMessageTextureCacheEntry.c's MaybeFlushTextureCacheEntry
@@ -310,13 +388,16 @@ typedef struct RenderState {
     /* SEPARATE texture-cache array base pointer (0x40-byte stride entries,
      * see game/GetTexCacheEntryPtr.c's own GetTexCacheEntryPtr helper,
      * `base + index*0x40 + 8`) - CONFIRMED via standalone setter
-     * MaybeSetMessageChannelField0x116C (game/
-     * SetMessageChannelField0x116C.c) and read by game/DrawEngineFlush.c's
+     * SetTexCacheBase (game/
+     * SetTexCacheBase.c) and read by game/DrawEngineFlush.c's
      * fn_80130614 and game/DrawItemListSetup.c's fn_8013148C, both of
      * which pass this same field to GetTexCacheEntryPtr as `base`. Real
      * array contents unconfirmed beyond that. */
     void *texCacheBase;
-    u8 pad1170[0x1420 - 0x1170]; /* read at +0x1410/+0x1414/+0x1418, not yet modeled */
+    u32 texObjHandles[8];  /* +0x1170: loaded via GXLoadTexObj when texObjDirtyMask says so */
+    Mtx44 texMtx[10];      /* +0x1190: GX_TEXMTX0-9 (SetChannelMtx chan 6-15) */
+    Vec unk1410;           /* +0x1410: copied in by fn_8012F710; transformed by chanMtx[2] in DrawItemListSetup */
+    u8 pad141C[4];
 } RenderState;
 
 /* The one render-state object (.bss 0x8029A810, 0x1420 bytes). */
@@ -405,7 +486,7 @@ typedef enum ClearParamFlags {
 
 s32 SetRenderOption(RenderOptionCode code, u32 value);
 void SetCopyClearParams(u32 clearMode, f32 depthScale, s32 color);
-void MaybeResetTextWindows(void);
+s32 ResetRenderState(void);
 void SetTextRenderState(void);
 void SwapFrameBuffer(void);
 void RestoreRenderState(void);

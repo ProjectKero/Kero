@@ -27,7 +27,7 @@ extern u8 lbl_8029BF98;
  * values (7-10, 12-25) are real no-ops in retail. Every implemented case
  * follows the same dirty-check shape as game/TevStageSetters.c's own
  * setters (skip the write entirely if the value's already current) and,
- * when it does write, ORs `unk6E4`'s own `1<<stageIndex` bit afterward -
+ * when it does write, ORs tevStageDirtyMask's own `1<<stageIndex` bit afterward -
  * confirmed via disasm this is done by THIS function uniformly per case,
  * not by game/TevStagePresets.c's two preset installers it calls (cases
  * 1/4 call those directly, passing `param` through as `presetId`).
@@ -155,8 +155,8 @@ static inline BOOL IsZero(s32 val) {
 }
 
 s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
-    u8 *base = ((u8 *) &g_renderState);
-    TevStageRecord *stage = (TevStageRecord *) (base + 0x6F4) + stageIndex;
+    RenderState *rs = &g_renderState;
+    TevStageRecord *stage = &rs->tevStages[stageIndex];
     u8 chanMask = 1 << stageIndex;
     BOOL changed;
     s32 i;
@@ -167,7 +167,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
             stage->terminator = param;
             stage->dirty |= 0x13;
             MaybeApplyTevColorPreset(stage, param, stageIndex);
-            base[0x6E4] |= chanMask;
+            rs->tevStageDirtyMask |= chanMask;
         }
         break;
 
@@ -182,12 +182,12 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         for (i = 0; (i + 1) <= 4; i++) {
             if ((entry[i] & ~1) == 8) {
                 u8 newVal = entry[i] + lookup - 8;
-                if (((u8 *) stage)[6 + i] != newVal) {
-                    ((u8 *) stage)[6 + i] = newVal;
+                if ((&stage->colorInA)[i] != newVal) {
+                    (&stage->colorInA)[i] = newVal;
                     changed = TRUE;
                 }
             }
-            if ((((u8 *) stage)[6 + i] & ~1) == 0xA) rascMask |= 1;
+            if (((&stage->colorInA)[i] & ~1) == 0xA) rascMask |= 1;
             rascMask <<= 1;
         }
 
@@ -200,7 +200,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         if (changed) {
             stage->terminator |= 0x80;
             stage->dirty |= 2;
-            base[0x6E4] |= chanMask;
+            rs->tevStageDirtyMask |= chanMask;
         }
         break;
     }
@@ -216,12 +216,12 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         for (i = 0; i < 4; i++) {
             if (IsZero(entry[i] & ~1)) {
                 u8 newVal = entry[i] + lookup;
-                if (((u8 *) stage)[6 + i] != newVal) {
-                    ((u8 *) stage)[6 + i] = newVal;
+                if ((&stage->colorInA)[i] != newVal) {
+                    (&stage->colorInA)[i] = newVal;
                     changed = TRUE;
                 }
             }
-            if ((((u8 *) stage)[6 + i] & ~1) == 0xA) rascMask |= 1;
+            if (((&stage->colorInA)[i] & ~1) == 0xA) rascMask |= 1;
             rascMask <<= 1;
         }
 
@@ -234,22 +234,22 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         if (changed) {
             stage->terminator |= 0x80;
             stage->dirty |= 2;
-            base[0x6E4] |= chanMask;
+            rs->tevStageDirtyMask |= chanMask;
         }
         break;
     }
 
     case SLOT_OPTION_ALPHA_PRESET:
-        if (stage->pad0A != param) {
-            stage->pad0A = param;
+        if (stage->alphaPreset != param) {
+            stage->alphaPreset = param;
             stage->dirty |= 0xC;
             MaybeApplyTevAlphaPreset(stage, param, stageIndex);
-            base[0x6E4] |= chanMask;
+            rs->tevStageDirtyMask |= chanMask;
         }
         break;
 
     case SLOT_OPTION_REMAP_ALPHA_TEXA: {
-        u8 *entry = lbl_8025ECEC + (stage->pad0A & 0x7F) * 4;
+        u8 *entry = lbl_8025ECEC + (stage->alphaPreset & 0x7F) * 4;
         s32 lookup = (&lbl_8029BF98)[param & 0xF];
 
         changed = FALSE;
@@ -261,15 +261,15 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         if ((s8) entry[3] == 4 && stage->alphaInD != lookup) { stage->alphaInD = lookup; changed = TRUE; }
 
         if (changed) {
-            stage->pad0A |= 0x80;
+            stage->alphaPreset |= 0x80;
             stage->dirty |= 8;
-            base[0x6E4] |= chanMask;
+            rs->tevStageDirtyMask |= chanMask;
         }
         break;
     }
 
     case SLOT_OPTION_REMAP_ALPHA_APREV: {
-        u8 *entry = lbl_8025ECEC + (stage->pad0A & 0x7F) * 4;
+        u8 *entry = lbl_8025ECEC + (stage->alphaPreset & 0x7F) * 4;
         s32 lookup = (&lbl_8029BF98)[param & 0xF];
 
         changed = FALSE;
@@ -281,9 +281,9 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         if ((s8) entry[3] == 0 && stage->alphaInD != lookup) { stage->alphaInD = lookup; changed = TRUE; }
 
         if (changed) {
-            stage->pad0A |= 0x80;
+            stage->alphaPreset |= 0x80;
             stage->dirty |= 8;
-            base[0x6E4] |= chanMask;
+            rs->tevStageDirtyMask |= chanMask;
         }
         break;
     }
@@ -299,12 +299,12 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         for (i = 0; i < 4; i++) {
             if ((entry[i] & ~1) == 2) {
                 u8 newVal = entry[i] + lookup - 2;
-                if (((u8 *) stage)[6 + i] != newVal) {
-                    ((u8 *) stage)[6 + i] = newVal;
+                if ((&stage->colorInA)[i] != newVal) {
+                    (&stage->colorInA)[i] = newVal;
                     changed = TRUE;
                 }
             }
-            if ((((u8 *) stage)[6 + i] & ~1) == 0xA) rascMask |= 1;
+            if (((&stage->colorInA)[i] & ~1) == 0xA) rascMask |= 1;
             rascMask <<= 1;
         }
 
@@ -317,13 +317,13 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         if (changed) {
             stage->terminator |= 0x80;
             stage->dirty |= 2;
-            base[0x6E4] |= chanMask;
+            rs->tevStageDirtyMask |= chanMask;
         }
         break;
     }
 
     case SLOT_OPTION_REMAP_ALPHA_A0: {
-        u8 *entry = lbl_8025ECEC + (stage->pad0A & 0x7F) * 4;
+        u8 *entry = lbl_8025ECEC + (stage->alphaPreset & 0x7F) * 4;
         s32 lookup = (&lbl_8029BF98)[param & 0xF];
 
         changed = FALSE;
@@ -335,9 +335,9 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         if ((s8) entry[3] == 1 && stage->alphaInD != lookup) { stage->alphaInD = lookup; changed = TRUE; }
 
         if (changed) {
-            stage->pad0A |= 0x80;
+            stage->alphaPreset |= 0x80;
             stage->dirty |= 8;
-            base[0x6E4] |= chanMask;
+            rs->tevStageDirtyMask |= chanMask;
         }
         break;
     }
@@ -345,16 +345,16 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
     case SLOT_OPTION_RESET_OUTPUT_REGS:
         stage->alphaOutReg = (stage->colorOutReg = 2);
         stage->terminator |= 0x80;
-        stage->pad0A |= 0x80;
+        stage->alphaPreset |= 0x80;
         stage->dirty |= 5;
-        base[0x6E4] |= chanMask;
+        rs->tevStageDirtyMask |= chanMask;
         break;
 
     case SLOT_OPTION_TEX_COORD:
         if (stage->texCoord != (param & 0xFFFF)) {
             stage->texCoord = param;
             stage->dirty |= 0x10;
-            base[0x6E4] |= chanMask;
+            rs->tevStageDirtyMask |= chanMask;
         }
         break;
 
@@ -362,7 +362,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         if (stage->kColorSel != param) {
             stage->kColorSel = param;
             stage->dirty |= 0x20;
-            base[0x6E4] |= chanMask;
+            rs->tevStageDirtyMask |= chanMask;
         }
         break;
 
@@ -370,7 +370,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         if (stage->kAlphaSel != param) {
             stage->kAlphaSel = param;
             stage->dirty |= 0x40;
-            base[0x6E4] |= chanMask;
+            rs->tevStageDirtyMask |= chanMask;
         }
         break;
     }

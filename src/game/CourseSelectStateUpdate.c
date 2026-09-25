@@ -208,7 +208,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
     }
 
     if (!g_frameUpdateSuspended) {
-        MaybeResetTextWindows();
+        ResetRenderState();
 
         /* BUG FIX: retail's real disasm is 3 SEPARATE sequential
          * cmplwi/beq checks against the same target, in the literal order

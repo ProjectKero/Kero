@@ -64,7 +64,7 @@ extern f32 lbl_8029F10C;
  * game/MaybeUpdateSoundTestSelection.c) unconditionally, then - unless
  * frame updates are globally suspended (g_frameUpdateSuspended) - draws
  * the menu chrome
- * (MaybeResetTextWindows/SetTextRenderState/
+ * (ResetRenderState/SetTextRenderState/
  * MaybeDrawFullscreenGradientQuad with 2 packed ARGB constants) and, based
  * on soundTestState's own category byte (+0x18: 0=SFX tab, 1=VOX tab),
  * looks up a name string from one of 2 parallel tables (real
@@ -86,7 +86,7 @@ void MaybeUpdateSoundTestState(s32 elapsedFrames) {
     MaybeUpdateSoundTestSelection(soundTestState, elapsedFrames);
 
     if (!g_frameUpdateSuspended) {
-        MaybeResetTextWindows();
+        ResetRenderState();
         SetTextRenderState();
         MaybeDrawFullscreenGradientQuad(0x32645AFF, 0x1E5046FF);
 

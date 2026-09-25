@@ -103,7 +103,7 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
  * via AdvanceScreenFadeOverlay/UpdateFadeState when each is active.
  *
  * After the loop, if `g_frameUpdateSuspended` is 0: runs the shared
- * text-window/render-state reset (MaybeResetTextWindows/
+ * text-window/render-state reset (ResetRenderState/
  * SetTextRenderState), ticks `state->unk54`'s pending frame-copy
  * via fn_800BEC88(state->unk54) (gated on that same field), calls DrawSaveScreenTextCrawl(state) (real per-
  * frame movie UI work, not independently decompiled), conditionally
@@ -209,7 +209,7 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
     }
 
     if (g_frameUpdateSuspended == 0) {
-        MaybeResetTextWindows();
+        ResetRenderState();
         SetTextRenderState();
 
         if (*(s32 *) ((u8 *) state + 0x54) != 0) {

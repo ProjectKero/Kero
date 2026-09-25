@@ -28,7 +28,7 @@ extern Mtx44 lbl_80263D50; /* real Mtx44 - see game/DolphinRuntimeState.c
 s32 fn_80062300(void) {
     SetChannelMtx(6, lbl_80263D50);
 
-    ((u8 *) &g_renderState)[0x6EB] |= 1;
+    g_renderState.unk6EB |= 1;
 
     SetTexCoordGenValue(0, 0x1e);
 

@@ -89,5 +89,5 @@ void MaybeInitTevSlotPresets(void) {
  * caller at 0x8007b55c, itself still fully unclaimed.
  */
 void fn_8007ACA0(void) {
-    GXSetTevColor(GX_TEVREG0, *(GXColor *) (((u8 *) &g_renderState) + 0xAF4));
+    GXSetTevColor(GX_TEVREG0, *(GXColor *) &g_renderState.tevColorCache[0]);
 }

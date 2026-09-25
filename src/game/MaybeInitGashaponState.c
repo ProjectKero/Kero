@@ -176,7 +176,7 @@ void MaybeInitGashaponState(void) {
     if (g_renderSlotHandleTable[0] != 0) {
         void *slotRec = (void *) g_renderSlotHandleTable[0];
         u16 idx = *(u16 *) ((u8 *) slotRec + 0x14);
-        void *base = *(void **) (((u8 *) &g_renderState) + 0x1168);
+        void *base = g_renderState.messageTexCacheBase;
         void *nested = actorManager->shapeTable;
         void *entry = (u8 *) nested + (idx * 8);
         void *sub = *(void **) ((u8 *) entry + 8);
