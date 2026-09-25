@@ -24,6 +24,14 @@ extern void *lbl_8029C190;
  * +4 fn_800BC168 itself applies) with bit 0x10 set - fn_800BC168's own
  * "fully closed" signal - clears that record's bit back out of the
  * shared active-slot mask, retiring it.
+ *
+ * NonMatching, 14/40 insns (raw_bytes_match): retail allocates
+ * notBit/localMask as r29/r26 and cursor/base as r30/r28, this compile
+ * gets r26/r29 and r28/r30 (fully swapped pairs). Tried inlining
+ * `~bit` at both use sites (dropping the `notBit` local: regressed to
+ * 17/40) and reordering `cursor`/`localMask` declaration (regressed to
+ * 15/40) - both reverted. Confirmed register-alloc tiebreak, not
+ * reachable via source reordering.
  */
 void UpdateActivePadTriggerPopupRecords(s32 flags, f32 dt) {
     u8 *base = (u8 *) lbl_8029C190;
