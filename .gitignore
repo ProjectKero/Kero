@@ -43,3 +43,4 @@ debug_compiled_object.o
 tools/permuter_work/
 tools/permuter/
 tools/m2c/
+.pi-loop-log.jsonl

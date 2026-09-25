@@ -46,14 +46,7 @@ extern char *lbl_80250F88[];
  * value unconfirmed. */
 extern f32 lbl_8029F10C;
 
-/* PlaySfx's own real body (game/InvokeMarkerCallbackE.c) is void -
- * forwards to the still-unimplemented ForwardToSndFXStartEx(a, 0x7F, 0x40) and
- * returns nothing. THIS call site genuinely stores whatever value is left
- * in r3 afterward into the sound-test state's own sound-handle field, same
- * per-call-site divergence class game/InvokeMarkerCallbackD.c's own comment
- * documents for a sibling call - kept as a locally-typed extern rather than
- * changing the shared void declaration used everywhere else. */
-extern u32 PlaySfx(u16 a);
+#include "game/InvokeMarkerCallbackE.h"
 
 extern void SetScreenFadeOverlayEasingType(void *overlay, s32 easingType); /* no shared header exists project-wide for this one yet - see game/WaitAndFadeSaveScreenTransition.c's own copy of this same extern */
 
