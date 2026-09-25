@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void FindNearestNodeAndStoreResult(s32 courseId, void *dst, f32 *out, f32 baseValue);
+s32 FindNearestNodeAndStoreResult(void *ctx, void *point, f32 *outDist);
 
 #endif

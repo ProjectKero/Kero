@@ -27,16 +27,7 @@
 /* Not yet decompiled (still an auto blob) - real sub-state handler for
  * state 12. */
 
-/* Real courseId/dst/out 3-arg call shape confirmed at this function's own
- * case 0 (no float register live before the call); a 4th and 5th float
- * are genuinely live (and presumably real parameters) at this function's
- * own case 3 call site instead - the true FindNearestNodeAndStoreResult signature is not
- * independently confirmed (still an auto blob itself), so both shapes
- * are declared here as one 5-float-arg superset rather than picking a
- * single real arity; case 0's call passes 0.0f/0.0f placeholders for the
- * unused tail, a known non-byte-exact residual (retail leaves those 2
- * FP registers as whatever was already live, not a fresh 0.0f load). */
-extern s32 FindNearestNodeAndStoreResult(s32 courseId, void *dst, f32 *out, f32 arg4, f32 arg5);
+#include "game/FindNearestNodeAndStoreResult.h"
 extern void fn_80134C74(s32 poolBase, s32 idx, void *arg1, s32 code);
 
 extern void *g_currentSaveSlot;
@@ -105,7 +96,7 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
                 M2C_FIELD(rec, f32 *, 0x40) = (f32) M2C_FIELD(arg1, f32 *, 0x40);
                 {
                     f32 adjusted;
-                    if (FindNearestNodeAndStoreResult((s32) g_actorManager->field0x1C, (u8 *) rec + 0x38, &adjusted, 0.0f, 0.0f) != 0) {
+                    if (FindNearestNodeAndStoreResult(g_actorManager->field0x1C, (u8 *) rec + 0x38, &adjusted) != 0) {
                         M2C_FIELD(rec, f32 *, 0x3C) = adjusted;
                     }
                 }
@@ -129,7 +120,7 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
                     M2C_FIELD(rec, f32 *, 0x38) = (f32) M2C_FIELD(st, f32 *, 0x28);
                     M2C_FIELD(rec, f32 *, 0x3C) = (f32) M2C_FIELD(st, f32 *, 0x2C);
                     M2C_FIELD(rec, f32 *, 0x40) = (f32) M2C_FIELD(st, f32 *, 0x30);
-                    FindNearestNodeAndStoreResult((s32) g_actorManager->field0x1C, (u8 *) rec + 0x38, (f32 *) ((u8 *) rec + 0x3C), 0.0f, 0.0f);
+                    FindNearestNodeAndStoreResult(g_actorManager->field0x1C, (u8 *) rec + 0x38, (f32 *) ((u8 *) rec + 0x3C));
                     fn_80134C74((s32) g_actorManager->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, 1);
                 }
             }
@@ -160,7 +151,7 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
                 M2C_FIELD(rec, f32 *, 0x40) = (f32) ((vz * dt) + M2C_FIELD(rec, f32 *, 0x40));
                 {
                     f32 adjusted;
-                    if (FindNearestNodeAndStoreResult((s32) g_actorManager->field0x1C, (u8 *) rec + 0x38, &adjusted, vz, dt) != 0) {
+                    if (FindNearestNodeAndStoreResult(g_actorManager->field0x1C, (u8 *) rec + 0x38, &adjusted) != 0) {
                         M2C_FIELD(rec, f32 *, 0x3C) = adjusted;
                     }
                 }
@@ -444,7 +435,7 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
                 M2C_FIELD(rec, f32 *, 0x38) = (f32) M2C_FIELD(st, f32 *, 0x28);
                 M2C_FIELD(rec, f32 *, 0x3C) = (f32) M2C_FIELD(st, f32 *, 0x2C);
                 M2C_FIELD(rec, f32 *, 0x40) = (f32) M2C_FIELD(st, f32 *, 0x30);
-                FindNearestNodeAndStoreResult((s32) g_actorManager->field0x1C, (u8 *) rec + 0x38, (f32 *) ((u8 *) rec + 0x3C), 0.0f, 0.0f);
+                FindNearestNodeAndStoreResult(g_actorManager->field0x1C, (u8 *) rec + 0x38, (f32 *) ((u8 *) rec + 0x3C));
                 M2C_FIELD(rec, s32 *, 0x10) = (s32) (M2C_FIELD(rec, s32 *, 0x10) | 0x40);
                 M2C_FIELD(sub, u8 *, 0x1C) = 0U;
             }
@@ -459,7 +450,7 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
                 M2C_FIELD(rec, f32 *, 0x38) = (f32) M2C_FIELD(st, f32 *, 0x28);
                 M2C_FIELD(rec, f32 *, 0x3C) = (f32) M2C_FIELD(st, f32 *, 0x2C);
                 M2C_FIELD(rec, f32 *, 0x40) = (f32) M2C_FIELD(st, f32 *, 0x30);
-                FindNearestNodeAndStoreResult((s32) g_actorManager->field0x1C, (u8 *) rec + 0x38, (f32 *) ((u8 *) rec + 0x3C), 0.0f, 0.0f);
+                FindNearestNodeAndStoreResult(g_actorManager->field0x1C, (u8 *) rec + 0x38, (f32 *) ((u8 *) rec + 0x3C));
                 M2C_FIELD(rec, s32 *, 0x10) = (s32) (M2C_FIELD(rec, s32 *, 0x10) | 0x40);
                 M2C_FIELD(sub, u8 *, 0x1C) = 0U;
             } else if (*M2C_FIELD(rec, s32 **, 0x74) & 0x80000000) {
@@ -475,7 +466,7 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
                 M2C_FIELD(rec, f32 *, 0x38) = (f32) M2C_FIELD(st, f32 *, 0x28);
                 M2C_FIELD(rec, f32 *, 0x3C) = (f32) M2C_FIELD(st, f32 *, 0x2C);
                 M2C_FIELD(rec, f32 *, 0x40) = (f32) M2C_FIELD(st, f32 *, 0x30);
-                FindNearestNodeAndStoreResult((s32) g_actorManager->field0x1C, (u8 *) rec + 0x38, (f32 *) ((u8 *) rec + 0x3C), 0.0f, 0.0f);
+                FindNearestNodeAndStoreResult(g_actorManager->field0x1C, (u8 *) rec + 0x38, (f32 *) ((u8 *) rec + 0x3C));
                 M2C_FIELD(rec, s32 *, 0x10) = (s32) (M2C_FIELD(rec, s32 *, 0x10) | 0x40);
                 M2C_FIELD(sub, u8 *, 0x1C) = 0U;
             } else if (*M2C_FIELD(rec, s32 **, 0x74) & 0x80000000) {
@@ -493,14 +484,14 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
                 M2C_FIELD(rec, f32 *, 0x38) = (f32) M2C_FIELD(st, f32 *, 0x28);
                 M2C_FIELD(rec, f32 *, 0x3C) = (f32) M2C_FIELD(st, f32 *, 0x2C);
                 M2C_FIELD(rec, f32 *, 0x40) = (f32) M2C_FIELD(st, f32 *, 0x30);
-                FindNearestNodeAndStoreResult((s32) g_actorManager->field0x1C, (u8 *) rec + 0x38, (f32 *) ((u8 *) rec + 0x3C), 0.0f, 0.0f);
+                FindNearestNodeAndStoreResult(g_actorManager->field0x1C, (u8 *) rec + 0x38, (f32 *) ((u8 *) rec + 0x3C));
                 M2C_FIELD(rec, s32 *, 0x10) = (s32) (M2C_FIELD(rec, s32 *, 0x10) | 0x40);
                 M2C_FIELD(sub, u8 *, 0x1C) = 0U;
             } else {
                 f32 vz = lbl_8029D4E4 * M2C_FIELD(rec, f32 *, 0x64);
                 M2C_FIELD(rec, f32 *, 0x38) = (f32) ((lbl_8029D4E4 * M2C_FIELD(rec, f32 *, 0x5C) * dt) + M2C_FIELD(rec, f32 *, 0x38));
                 M2C_FIELD(rec, f32 *, 0x40) = (f32) ((vz * dt) + M2C_FIELD(rec, f32 *, 0x40));
-                FindNearestNodeAndStoreResult((s32) g_actorManager->field0x1C, (u8 *) rec + 0x38, (f32 *) ((u8 *) rec + 0x3C), vz, lbl_8029D4E4);
+                FindNearestNodeAndStoreResult(g_actorManager->field0x1C, (u8 *) rec + 0x38, (f32 *) ((u8 *) rec + 0x3C));
                 if (*flags & 0x80000000) {
                     u8 count;
                     *flags &= 0x7FFFFFFF;
@@ -522,7 +513,7 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
                 M2C_FIELD(rec, f32 *, 0x38) = (f32) M2C_FIELD(st, f32 *, 0x28);
                 M2C_FIELD(rec, f32 *, 0x3C) = (f32) M2C_FIELD(st, f32 *, 0x2C);
                 M2C_FIELD(rec, f32 *, 0x40) = (f32) M2C_FIELD(st, f32 *, 0x30);
-                FindNearestNodeAndStoreResult((s32) g_actorManager->field0x1C, (u8 *) rec + 0x38, (f32 *) ((u8 *) rec + 0x3C), 0.0f, 0.0f);
+                FindNearestNodeAndStoreResult(g_actorManager->field0x1C, (u8 *) rec + 0x38, (f32 *) ((u8 *) rec + 0x3C));
                 M2C_FIELD(rec, s32 *, 0x10) = (s32) (M2C_FIELD(rec, s32 *, 0x10) | 0x40);
                 M2C_FIELD(sub, u8 *, 0x1C) = 0U;
             } else if (*M2C_FIELD(rec, s32 **, 0x74) & 0x80000000) {

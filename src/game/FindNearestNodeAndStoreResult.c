@@ -1,15 +1,15 @@
 #include <dolphin/types.h>
 #include "game/FindNearestOctreeNode.h"
+#include "game/FindNearestNodeAndStoreResult.h"
 
 /* Real signature confirmed via ground-truth disasm - only reads r3/r4/r5
  * (ctx/point/outDist); no float-register reads at all beyond the
- * pre-set lbl_8029F13C sda21 constant. Several already-landed callers
- * (game/fn_8004ADBC.c, game/fn_80035650.c, game/SetupBallisticPowerTurnState.c,
- * game/LevelStateAttractMode.c, game/NewGameSetup.c) call this with 4
- * or 5 arguments via their own local externs, matching the K&R real
- * call sites this project already documents elsewhere (see
- * kero_fn_80119b10_missing_10th_arg memory) - those extra
- * trailing floats are genuinely dead here, not read by the real body. */
+ * pre-set lbl_8029F13C sda21 constant. This project's standing policy
+ * is exactly one canonical signature per function - every caller now
+ * uses this real 3-arg shape via the shared header (fixed 2026-09-24;
+ * several previously used their own wider local externs with dead
+ * trailing float args, matching the header's own former WRONG 4-arg
+ * declaration - both the header and those callers were bugs). */
 
 extern f32 lbl_8029F13C; /* in/out search-distance sentinel, see game/FindNearestNodeAndCacheResult.c's own extern comment */
 

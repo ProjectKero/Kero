@@ -251,7 +251,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
                 M2C_FIELD(arg0, f32 *, 0x354) = (f32) M2C_FIELD(cfg, f32 *, 0x14);
                 M2C_FIELD(arg0, f32 *, 0x35C) = M2C_FIELD(cfg, f32 *, 0x18);
                 M2C_FIELD(arg0, f32 *, 0x358) = (f32) kRoundDataField0x3CZero;
-                FindNearestNodeAndStoreResult((s32) g_actorManager->field0x1C, (u8 *) arg0 + 0x354, &adjusted, M2C_FIELD(cfg, f32 *, 0x18));
+                FindNearestNodeAndStoreResult(g_actorManager->field0x1C, (u8 *) arg0 + 0x354, &adjusted);
                 M2C_FIELD(arg0, f32 *, 0x358) = adjusted;
                 M2C_FIELD(arg0, f32 *, 0x30C) = (f32) M2C_FIELD(cfg, f32 *, 0x20);
                 M2C_FIELD(arg0, f32 *, 0x38C) = (f32) M2C_FIELD(cfg, f32 *, 0x24);

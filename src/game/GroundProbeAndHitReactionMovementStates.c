@@ -167,15 +167,7 @@ extern f32 lbl_8029CB74;
 extern s32 TestPointVsCollisionNode(void *self, void *node, void *outPos, f32 threshold);
 
 
-/* FindNearestNodeAndStoreResult: real header (game/FindNearestNodeAndStoreResult.h)
- * declares a totally different-shaped `void FindNearestNodeAndStoreResult(s32 courseId,
- * void *dst, f32 *out, f32 baseValue)` that matches neither this file's own
- * 3-arg call site below nor game/SwingAndYAxisMovementStates.c's own (also
- * 3-arg, s32-returning) call sites - a pre-existing header/call-site
- * disagreement, not something this fusion pass introduced or resolved; kept
- * as the pre-existing local declaration rather than guessing which side is
- * right (flagged for a future real-disasm pass, out of scope here). */
-extern s32 FindNearestNodeAndStoreResult(void *actorNode, s32 *pos, f32 *outDist);
+#include "game/FindNearestNodeAndStoreResult.h"
 
 
 extern void *g_currentSaveSlot;

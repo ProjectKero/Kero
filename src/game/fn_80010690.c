@@ -3,24 +3,25 @@
 #include "game/MaybeSetTargetIdAndFlag.h"
 
 extern void fn_80012E04(void *a, void *b, void *c, f32 d); /* still undecompiled */
-/* AdvanceAnimTimerAndEvaluate's real signature is f32(void *ctx, f32 delta);
- * delta is genuinely consumed there, not dead. This call site sets up
- * no argument register at all - delta (f1) is whatever fn_80010690's
- * OWN caller left there, and fn_80010690 has no known caller anywhere
- * in the project yet, so where that value really comes from - and
- * whether fn_80010690 itself is silently missing an f32 parameter - is
- * unresolved, not a settled forwarding idiom; revisit once a real
- * caller turns up. `b` is genuinely unread here. */
-extern f32 AdvanceAnimTimerAndEvaluate(void *ctx);
+#include "game/AdvanceAnimTimerAndEvaluate.h"
 
 /**
  * @note Address: 0x80010690
  * @note Size: 0x54
  * @note Match: 100% (fuzzy)
  *
- * `b`'s +0x7A byte is a state selector.
+ * `b`'s +0x7A byte is a state selector. The case-1 path calls
+ * AdvanceAnimTimerAndEvaluate's own real 2-arg canonical signature
+ * (f32(void *ctx, f32 delta)) - ground-truth disasm confirms no f1
+ * setup happens anywhere in THIS function before that call, meaning
+ * `delta` is whatever fn_80010690's OWN caller already left in f1 at
+ * entry. fn_80010690 itself has no known caller anywhere in the
+ * project yet, so its own 3rd (float) parameter added here to make
+ * that forwarding explicit is a best-effort placeholder name/position,
+ * not independently confirmed against a real caller - revisit once one
+ * turns up. `b` is genuinely unread in the case-1 path.
  */
-void fn_80010690(void *a, void *b) {
+void fn_80010690(void *a, void *b, f32 delta) {
     u8 *a1 = (u8 *) a;
     u8 *b1 = (u8 *) b;
 
@@ -30,7 +31,7 @@ void fn_80010690(void *a, void *b) {
         fn_80012E04(a1, b1, a1 + 0x38, *(f32 *) (b1 + 0x9C));
         break;
     case 1:
-        AdvanceAnimTimerAndEvaluate(a1);
+        AdvanceAnimTimerAndEvaluate(a1, delta);
         break;
     }
 }

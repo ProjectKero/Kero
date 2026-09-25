@@ -202,7 +202,7 @@ void MaybeInitLevelStateAttractMode(void) {
             *(f32 *) ((u8 *) actorObj + 0x38) = *(f32 *) &entry[4];
             *(f32 *) ((u8 *) actorObj + 0x40) = heightTarget;
             *(f32 *) ((u8 *) actorObj + 0x3C) = kRoundDataField0x3CZero;
-            FindNearestNodeAndStoreResult((s32) g_actorManager->field0x1C, (u8 *) actorObj + 0x38, &adjusted, heightTarget);
+            FindNearestNodeAndStoreResult(g_actorManager->field0x1C, (u8 *) actorObj + 0x38, &adjusted);
             *(f32 *) ((u8 *) actorObj + 0x3C) = adjusted;
         }
     }

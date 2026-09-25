@@ -16,11 +16,7 @@ typedef struct {
     u32 b;
 } U32Pair;
 
-/* Real 3-arg s32-return signature confirmed by src/game/FindNearestNodeAndStoreResult.c's
- * own definition - matches game/UpdateSwingCorridorMovementState.c's own extern, NOT
- * include/game/FindNearestNodeAndStoreResult.h's own stale 4-arg void guess
- * (unused even by that function's own .c file). */
-extern s32 FindNearestNodeAndStoreResult(void *tree, void *pos, f32 *out);
+#include "game/FindNearestNodeAndStoreResult.h"
 
 /* Still-undecompiled callee, out of this pass's scope - real disasm at
  * this call site passes only 1 argument: a local 0x3C-byte scratch

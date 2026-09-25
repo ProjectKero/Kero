@@ -26,7 +26,7 @@ extern void fn_8002F588(void *arg0); /* real 1-arg signature, game/ReleaseActorP
                                          register-resident right before both call sites, same bug class as
                                          this file's own already-fixed fn_80022108/PlaySfxAtPositionB
                                          calls. */
-extern s32 FindNearestNodeAndStoreResult(s32 courseId, void *dst, f32 *out, f32 arg4, f32 arg5); /* see game/fn_8004ADBC.c for the arity note */
+#include "game/FindNearestNodeAndStoreResult.h"
 extern void fn_80134C74(s32 a, s32 b, void *c, s32 d);
 extern void *g_levelData;
 
@@ -200,7 +200,7 @@ s32 fn_80035650(void *tick, void *actor) {
             M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(tick, f32 *, 4));
             if (M2C_FIELD(temp_r30, f32 *, 0x20) < 0.0f) {
                 M2C_FIELD(temp_r30, f32 *, 0x20) = 1.0f;
-                if (FindNearestNodeAndStoreResult((s32) g_actorManager->field0x1C, temp_r31 + 0x38, &sp14, 0.0f, 0.0f) != 0) {
+                if (FindNearestNodeAndStoreResult(g_actorManager->field0x1C, temp_r31 + 0x38, &sp14) != 0) {
                     M2C_FIELD(temp_r31, f32 *, 0x3C) = sp14;
                 }
                 fn_80022108(temp_r31, 0, 2.0f, -1.0f);
@@ -294,7 +294,7 @@ s32 fn_80035650(void *tick, void *actor) {
             M2C_FIELD(temp_r30, f32 *, 0x44) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x44) + sp10);
             M2C_FIELD(temp_r31_3, f32 *, 0x3C) = (f32) (M2C_FIELD(temp_r31_3, f32 *, 0x3C) - sp10);
             if (var_r0_2 != 0) {
-                if (FindNearestNodeAndStoreResult((s32) g_actorManager->field0x1C, temp_r31_3 + 0x38, &sp10, 0.0f, 0.0f) != 0) {
+                if (FindNearestNodeAndStoreResult(g_actorManager->field0x1C, temp_r31_3 + 0x38, &sp10) != 0) {
                     M2C_FIELD(temp_r31_3, f32 *, 0x3C) = sp10;
                 }
                 fn_80022108(temp_r31_3, 0, M2C_FIELD(temp_r30, f32 *, 0x5C), -1.0f);
