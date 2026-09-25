@@ -109,8 +109,7 @@ typedef struct TexSetupBuf {
 /**
  * @note Address: 0x8012D7E0
  * @note Size: 0x250
- * @note Match: NonMatching - faithful port, 0x230 vs 0x250 (register-alloc /
- *              instruction-scheduling tiebreak residual; see below).
+ * @note Match: 73.68% (fuzzy)
  *
  * Message/glyph texture-cache entry resolution: looks `entry->0`'s texture
  * descriptor up in the 0x40-byte-stride cache at lbl_8029A810+0x116C; if a
