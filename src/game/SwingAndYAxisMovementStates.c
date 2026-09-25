@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/fn_800AFFB4.h"
+#include "game/fn_8001C3B8.h"
 #include "game/ActorManager.h"
 #include <dolphin/mtx.h>
 #include "game/AdvanceAnimTimerAndEvaluate.h"
@@ -106,18 +107,10 @@ extern f32 lbl_8029CB78;
 extern f32 lbl_8029CB7C;
 extern f32 lbl_8029CB80;
 
-/* fn_800AFFB4/fn_8001C3B8 (both below): each of this cluster's 4
- * functions independently declared its own real per-call-site arity for
- * these 2 shared callees (a real cross-TU signature disagreement from
- * separate compilation, not a bug) - UpdateSwingCorridorMovementState and
- * UpdateSwingRotationMovementState both call fn_800AFFB4 with the same
- * real 3-arg (out, z, x) shape; UpdateYWindowMovementState's own call is
- * 2-arg (out, x); UpdateYBlendMovementState's own call is 2-arg (out, y).
- * fn_8001C3B8 is 3-arg from UpdateSwingRotationMovementState but a real
- * 4-arg shape from UpdateYBlendMovementState (see that function's own
- * local declaration comment for the full derivation). MWCC hard-errors on
- * a block-scope extern that redeclares a visible file-scope one with a
- * different type, so none of these stay at file scope here - each
+/* fn_800AFFB4/fn_8001C3B8: both now canonicalized to their real widest-
+ * evidence signatures (game/fn_800AFFB4.h/game/fn_8001C3B8.h). MWCC hard-
+ * errors on a block-scope extern that redeclares a visible file-scope one
+ * with a different type, so none of these stay at file scope here - each
  * function below carries its own function-local extern (same fix class
  * as this project's DebugMarkerEventUtils.c fusion). */
 
@@ -899,7 +892,6 @@ tail:
  * math hand-transcribed as inline asm (m2c cannot decode ps_* math).
  */
 void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
-    extern s32 fn_8001C3B8(void *actor, void *obj, f32 dt);
     u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
     s32 noRotate;
@@ -942,7 +934,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
     }
 
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
-    noRotate = fn_8001C3B8(arg0, arg1, farg0) == 0;
+    noRotate = fn_8001C3B8(arg0, arg1, farg0, 0) == 0;
 
     {
         f32 delta[3];
@@ -1735,23 +1727,8 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
      * param is genuinely unread by the callee, filled with 0 here since
      * no real 3rd register was confirmed live at these specific call
      * sites. */
-    /* fn_8001C3B8's real arity is genuinely ambiguous across this
-     * cluster's own call sites (UpdateSwingRotationMovementState calls it
-     * with just 3 args; here a 4th word is also live at the real `bl`) -
-     * kept as the richest confirmed shape for THIS file's own call, not
-     * reconciled against UpdateSwingRotationMovementState's simpler one.
-     * A prior version of this comment claimed that 4th value was "the
-     * pre-update Y position, resident in f2" - re-verified against real
-     * disasm and both halves were wrong: by the actual `bl`, the live
-     * register is r5 (a GPR, not f2/any FPR), and its value is the raw
-     * bits of the already-updated (post `posY += obj->0x9c`) NEW posY -
-     * the exact same word `self->0x3c` gets set to immediately before
-     * this call, reloaded from the same stack slot (`lwz r5, ...` right
-     * after `stfs f0, ...`), not a fresh subtraction back to the
-     * pre-blend value. Declared s32 (a raw-bits GPR forward, not a real
-     * float register argument), matching this cluster's established
-     * fn_800AFFB4 idiom. */
-    extern s32 fn_8001C3B8(void *actor, void *obj, f32 dt, s32 newPosYBits);
+    /* fn_8001C3B8's 4th arg here is the raw bits of the already-updated
+     * (post `posY += obj->0x9c`) new posY. */
     u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
 

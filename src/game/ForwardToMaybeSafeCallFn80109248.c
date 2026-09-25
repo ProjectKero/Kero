@@ -12,7 +12,7 @@
  * callee's arg0. Not fixable without changing this file's own
  * already-confirmed codegen, so the extern below deliberately keeps the
  * mismatched void(void) shape. */
-extern void sndFXKeyOff(void);
+extern void sndFXKeyOff(void); // FIXME: use a #include
 
 /**
  * @note Address: 0x800CD3A8
@@ -24,6 +24,6 @@ extern void sndFXKeyOff(void);
  * caller is game/LevelExitDebugFlagAndSoundThunks.c's
  * AlsoForwardToMaybeSafeCallFn80109248.
  */
-void ForwardToMaybeSafeCallFn80109248(void) {
+void ForwardToMaybeSafeCallFn80109248(void) { // FIXME: name is out of date with known dest
     sndFXKeyOff();
 }
