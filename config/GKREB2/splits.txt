@@ -1000,6 +1000,9 @@ game/fn_8005A364.c:
 game/GetActorManagerTextureId.c:
 	.text       start:0x8005A3B0 end:0x8005A3CC
 
+game/fn_8005A3CC.c:
+	.text       start:0x8005A3CC end:0x8005A46C
+
 game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.c:
 	.text       start:0x8005AC10 end:0x8005AC24
 
