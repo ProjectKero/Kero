@@ -52,6 +52,7 @@
 #include "game/fn_8003E43C.h"
 #include "game/LanguageStringTables.h"
 #include "game/MusicTrackTable.h"
+#include "game/sweep_data/sweep_data_80143640.h"
 
 #pragma force_active on
 
@@ -67,26 +68,6 @@ extern void MaybeUpdateCourseSelectHintMenu(void);
 extern void MaybeUpdateCourseSelectIdle(void);
 extern void fn_8004ADBC(void);
 extern void DispatchChampionBallMarker(void);
-extern u8 lbl_801436D0[];
-extern u8 lbl_801436DC[];
-extern u8 lbl_801436E8[];
-extern u8 lbl_801436F8[];
-extern u8 lbl_80143704[];
-extern u8 lbl_80143710[];
-extern u8 lbl_8014371C[];
-extern u8 lbl_80143728[];
-extern u8 lbl_80143734[];
-extern u8 lbl_80143740[];
-extern u8 lbl_8014374C[];
-extern u8 lbl_80143758[];
-extern u8 lbl_80143764[];
-extern u8 lbl_80143770[];
-extern u8 lbl_8014377C[];
-extern u8 lbl_80143788[];
-extern u8 lbl_80143794[];
-extern u8 lbl_801437A0[];
-extern u8 lbl_801437AC[];
-extern u8 lbl_801437B8[];
 extern u8 lbl_801437C4[];
 extern u8 lbl_801437D0[];
 extern u8 lbl_801437E0[];
