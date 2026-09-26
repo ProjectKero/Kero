@@ -3041,6 +3041,9 @@ TRK_MINNOW_DOLPHIN/ppc/Generic/targimpl.c:
 TRK_MINNOW_DOLPHIN/ppc/Export/targsupp.s:
 	.text       start:0x800F69E0 end:0x800F6A00
 
+TRK_MINNOW_DOLPHIN/ppc/Generic/__exception.s:
+	.init       start:0x800034AC end:0x800053E0
+
 TRK_MINNOW_DOLPHIN/Os/dolphin/dolphin_trk.c:
 	.init       start:0x800053E0 end:0x800054E4
 	.text       start:0x800F6A00 end:0x800F6B40
