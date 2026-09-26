@@ -47,7 +47,7 @@
  * array of 8 per-hardware-channel entries, not a single struct.
  *
  * Definitions are listed in REVERSE address order: MWCC emits .bss in
- * reverse declaration order, so g_osFatalState (declared first) lands
+ * reverse declaration order, so g_songBankState (declared first) lands
  * last and g_fadeState (declared last) lands at 0x802624E0. */
 
 SoundBankState g_songBankState; /* was u8 g_songBankState[0x480] - see include/game/SoundBankState.h */

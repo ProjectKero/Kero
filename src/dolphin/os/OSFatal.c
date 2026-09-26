@@ -17,7 +17,7 @@ static OSContext FatalContext;
 // prototypes
 static void Halt();
 
-static void ScreenClear(void* xfb, u16 xfbW, u16 xfbH, GXColor yuv) {
+static inline void ScreenClear(void* xfb, u16 xfbW, u16 xfbH, GXColor yuv) {
     int i;
     int j;
     u8* ptr;
@@ -138,7 +138,7 @@ static void ConfigureVideo(u16 xfbW, u16 xfbH) {
     VIConfigurePan(0, 0, 640, 480);
 }
 
-static GXColor RGB2YUV(GXColor rgb) {
+static inline GXColor RGB2YUV(GXColor rgb) {
     f32 Y;
     f32 Cb;
     f32 Cr;
@@ -218,23 +218,24 @@ void OSFatal(GXColor fg, GXColor bg, const char* msg) {
     OSSwitchFiber((u32)&Halt, (u32)OSGetArenaHi());
 }
 
-void Halt(void) {
-    
-    OSFontHeader *fontData;
-    u8 *xfb;
-    u32 len;
+static void Halt() {
     u32 count;
-    GXColor color;
+    OSFontHeader* fontData;
+    void* xfb;
+    u32 len;
+    OSFatalParam* fp;
 
     OSEnableInterrupts();
+    fp = &FatalParam;
+    len = strlen(fp->msg) + 1;
+    fp->msg = memmove(OSAllocFromArenaLo(len, DOLPHIN_ALIGNMENT), fp->msg, len);
 
-    len = strlen(FatalParam.msg) + 1;
-    FatalParam.msg = memmove(OSAllocFromArenaLo(len, 0x20), FatalParam.msg, len);
-
+#if SDK_REVISION < 0
     EXISetExiCallback(0, NULL);
     EXISetExiCallback(2, NULL);
     while (!EXILock(0, 1, NULL)) {
-        EXISync(0);
+        while ((__EXIRegs[3] & 1) == 1) {
+        }
         EXIDeselect(0);
         EXIUnlock(0);
     }
@@ -242,31 +243,34 @@ void Halt(void) {
     while ((__EXIRegs[3] & 1) == 1) {
     }
 
-    fontData = OSAllocFromArenaLo(OSGetFontEncode() == OS_FONT_ENCODE_SJIS ? 593636 : 65824, 0x20);
+    if (OSGetFontEncode() == OS_FONT_ENCODE_SJIS) {
+        fontData = OSAllocFromArenaLo(0x90EE4, DOLPHIN_ALIGNMENT);
+    } else {
+        fontData = OSAllocFromArenaLo(0x10120, DOLPHIN_ALIGNMENT);
+    }
+#else
+    fontData = OSAllocFromArenaLo(0xA1004, DOLPHIN_ALIGNMENT);
+#endif
     OSLoadFont(fontData, OSGetArenaLo());
 
-    xfb = OSAllocFromArenaLo(0x96000, 0x20);
-    color = RGB2YUV(FatalParam.bg);
-    ScreenClear(xfb, 640, 480, color);
+    xfb = OSAllocFromArenaLo(0x96000, DOLPHIN_ALIGNMENT);
+    ScreenClear(xfb, 640, 480, RGB2YUV(fp->bg));
     VISetNextFrameBuffer(xfb);
     ConfigureVideo(640, 480);
     VIFlush();
 
     count = VIGetRetraceCount();
-    while ((s32) (VIGetRetraceCount() - count) < 2) {
-    }
+    do {} while ((s32)(VIGetRetraceCount() - count) < 2);
 
-    color = RGB2YUV(FatalParam.fg);
-    ScreenReport(xfb, 640, 480, color, 0x30, 0x64, fontData->leading, FatalParam.msg);
+    ScreenReport(xfb, 640, 480, RGB2YUV(fp->fg), 48, 100, fontData->leading, fp->msg);
     DCFlushRange(xfb, 0x96000);
     VISetBlack(FALSE);
     VIFlush();
 
     count = VIGetRetraceCount();
-    while ((s32) (VIGetRetraceCount() - count) < 1) {
-    }
+    do {} while ((s32)(VIGetRetraceCount() - count) < 1);
 
     OSDisableInterrupts();
-    OSReport("%s\n", FatalParam.msg);
+    OSReport("%s\n", fp->msg);
     PPCHalt();
 }

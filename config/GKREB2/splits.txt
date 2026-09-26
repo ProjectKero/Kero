@@ -2693,7 +2693,7 @@ dolphin/os/OSFatal.c:
 	.text       start:0x800D1C08 end:0x800D28B8
 	.bss        start:0x80269F18 end:0x8026A200
 	.sdata      start:0x8029BE20 end:0x8029BE28
-	.sdata2     start:0x8029F758 end:0x8029F78C
+	.sdata2     start:0x8029F758 end:0x8029F798
 
 dolphin/os/OSFont.c:
 	.text       start:0x800D28B8 end:0x800D32E4

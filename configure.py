@@ -412,7 +412,7 @@ config.libs = [
     {
         "lib": "dolphin/os",
         "mw_version": "GC/1.2.5n",
-        "cflags": cflags_sdk,
+        "cflags": [*cflags_sdk, "-fp_contract off"],
         "progress_category": "sdk",
         "objects": [
             Object(Matching, "dolphin/os/init/__start.c"),
@@ -425,7 +425,7 @@ config.libs = [
             Object(Matching, "dolphin/os/OSError.c"),
             Object(Matching, "dolphin/os/OSContext.c"),
             Object(Matching, "dolphin/os/OSInterrupt.c"),
-            Object(NonMatching, "dolphin/os/OSFatal.c"),  # The full error-screen cluster, closed: MaybeDrawErrorScreenText (0x800D1C08)/ConfigureVideo (0x800D1FE4)/OSFatal (0x800D20E0, was MaybeShowErrorScreen) all TRUE 100%. Real SDK name/body, verbatim where confirmed (dolsdk2004's src/os/OSFatal.c, since pikmin2 never links OSFatal.c at all) - OSFatal's real signature/globals differ from that reference (see dolphin/os/OSFatal.h's own comment and dolphin/dvd/dvdFatal.c's real caller `fn_800DB564`, itself tww's real ShowMessage). MaybeDrawErrorScreenText (dolsdk2004's own `ScreenReport`) needed dolsdk2004's exact real parameter types (u16 width/height, s32 leading - guessing from the call site alone got these backwards) and its exact local-declaration order (k/l after image, not alongside i/j) - see that function's own doc comment. MaybeRenderErrorScreen (0x800D2234, dolsdk2004's own `Halt`): real logic 100% confirmed (every call target/argument, the 13 real RGB2YUV coefficients - confirmed via a direct retail-DOL float dump -, the EXI-lock sequence, and MaybeDrawErrorScreenText's own 8-arg call site all verified against ground-truth disasm), NonMatching - the real gap is concentrated in RGB2YUV's own float scheduling (MWCC's `-fp_contract on` fused-multiply-add selection doesn't reproduce retail's exact instruction grouping despite every formula matching verbatim - a notoriously fragile class, not chased to byte-parity) plus `g_osFatalState`'s address not materializing as early as retail's own prologue on a function this large - see that function's own doc comment. Calls VIConfigure (dolphin/vi/vi_5.c) and VIConfigurePan (real address 0x800DCFC8, landed in dolphin/vi/vi_5.c - NonMatching, 219 real word diffs, pure -O4 register-allocation tie-break with logic 100% confirmed correct; see that function's own doc comment). New .sdata claim 0x8029BE20-0x8029BE28 covers OSFatal's own pooled `"%s\n"` literal (`OSReport("%s\n", state->param.msg);`) plus its trailing 4-byte alignment pad, closing the OS.c->OSFont.c 44-byte .sdata gap.
+            Object(Matching, "dolphin/os/OSFatal.c"),
             Object(Matching, "dolphin/os/OSFont.c"),
             Object(Matching, "dolphin/os/OSMemory.c"),
             Object(Matching, "dolphin/os/OSLink.c"),
