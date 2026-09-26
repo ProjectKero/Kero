@@ -55,11 +55,11 @@ u32 __PADSpec;
 static void PADTypeAndStatusCallback(s32 chan, u32 type);
 static u16 GetWirelessID(s32 chan);
 static void SetWirelessID(s32 chan, u16 id);
-static void DoReset();
-static void PADEnable(s32 chan);
+static inline void DoReset(void);
+static inline void PADEnable(s32 chan);
 static void ProbeWireless(s32 chan);
 static void PADProbeCallback(s32 chan, u32 error, OSContext *context);
-static void PADDisable(s32 chan);
+static inline void PADDisable(s32 chan);
 static void UpdateOrigin(s32 chan);
 static void PADOriginCallback(s32 chan, u32 error, OSContext *context);
 static void PADFixCallback(s32 unused, u32 error, struct OSContext *context);
@@ -67,8 +67,8 @@ static void PADResetCallback(s32 unused, u32 error, struct OSContext *context);
 static void PADReceiveCheckCallback(s32 chan, u32 error);
 static void SPEC0_MakeStatus(s32 chan, PADStatus *status, u32 data[2]);
 static void SPEC1_MakeStatus(s32 chan, PADStatus *status, u32 data[2]);
-static s8 ClampS8(s8 var, s8 org);
-static u8 ClampU8(u8 var, u8 org);
+static inline s8 ClampS8(s8 var, s8 org);
+static inline u8 ClampU8(u8 var, u8 org);
 static void SPEC2_MakeStatus(s32 chan, PADStatus *status, u32 data[2]);
 static BOOL OnReset(BOOL f);
 void __PADDisableXPatch(void);
@@ -89,7 +89,7 @@ static OSResetFunctionInfo ResetFunctionInfo = {
     NULL,
 };
 
-static void PADEnable(s32 chan) {
+static inline void PADEnable(s32 chan) {
     u32 cmd;
     u32 chanBit;
     u32 data[2];
@@ -102,7 +102,7 @@ static void PADEnable(s32 chan) {
     SIEnablePolling(EnabledBits);
 }
 
-static void PADDisable(s32 chan) {
+static inline void PADDisable(s32 chan) {
     BOOL enabled;
     u32 chanBit;
 
@@ -118,7 +118,7 @@ static void PADDisable(s32 chan) {
     OSRestoreInterrupts(enabled);
 }
 
-static void DoReset() {
+static inline void DoReset(void) {
     u32 chanBit;
 
     ResettingChan = __cntlzw(ResettingBits);
@@ -621,7 +621,7 @@ static void SPEC1_MakeStatus(s32 chan, PADStatus* status, u32 data[2]) {
     status->substickY -= 128;
 }
 
-static s8 ClampS8(s8 var, s8 org) {
+static inline s8 ClampS8(s8 var, s8 org) {
     if (0 < org) {
         s8 min = (s8)(-128 + org);
         if (var < min)
@@ -634,7 +634,7 @@ static s8 ClampS8(s8 var, s8 org) {
     return var -= org;
 }
 
-static u8 ClampU8(u8 var, u8 org) {
+static inline u8 ClampU8(u8 var, u8 org) {
     if (var < org)
         var = org;
     return var -= org;

@@ -2820,7 +2820,8 @@ dolphin/pad/Padclamp.c:
 dolphin/pad/Pad.c:
 	.text       start:0x800DDC7C end:0x800DF690
 	.data       start:0x802597E0 end:0x80259838
-	.sdata      start:0x8029BE8C end:0x8029BEA8
+	.bss        start:0x8026AFB0 end:0x8026B000
+	.sdata      start:0x8029BE88 end:0x8029BEA8
 	.sbss       start:0x8029C3D0 end:0x8029C400
 
 dolphin/ai/ai.c:
