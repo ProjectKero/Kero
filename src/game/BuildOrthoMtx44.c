@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include <string.h>
+#include "game/BuildOrthoMtx44.h"
 
 extern const f32 lbl_8029FD80; /* 1.0f */
 extern const f32 lbl_8029FD84; /* 2.0f */
@@ -10,13 +11,13 @@ extern const f32 lbl_8029FD84; /* 2.0f */
  * @note Size: 0x10C
  * @note Match: 100% (fuzzy)
  *
- * NOT pikmin2-verbatim (pikmin2's own C_MTXOrtho is a different, much
- * smaller 0x98-byte SDK revision - see
- * C:\Dev\pikmin2\src\Dolphin\mtx\mtx44.c). Retail leads with a real
+ * The game's own orthographic projection builder (not SDK code: it shares
+ * one constant pool with the neighboring game functions, and no SDK
+ * revision's MTXOrtho clears the matrix with memset first). Retail leads with a real
  * memset(m, 0, sizeof(Mtx44)) clear (so the off-diagonal zero fields are
  * never separately stored), then computes each surviving field directly
  * into the register it's stored from - mathematically identical to
- * pikmin2's formula (confirmed field by field against the disassembly)
+ * the SDK formula (confirmed field by field against the disassembly)
  * but computes the z row via `1.0f / (n - f)` instead of
  * `-(1.0f) * (1.0f / (f - n))`, which produces the same value without an
  * explicit negate. Saves t/b/l/r/n/f into f26-f31 (full paired-single
@@ -33,7 +34,7 @@ extern const f32 lbl_8029FD84; /* 2.0f */
  * even though the real linked DOL byte (confirmed directly at
  * 0x8012CDCC) is r2 on both sides once actually linked.
  */
-asm void C_MTXOrtho(register Mtx44 m, register f32 t, register f32 b,
+asm void BuildOrthoMtx44(register Mtx44 m, register f32 t, register f32 b,
                      register f32 l, register f32 r, register f32 n,
                      register f32 f) {
     // clang-format off

@@ -48,7 +48,7 @@ extern const f32 kRsqrtNRCoeffs; /* .sdata {3.0f, 0.5f} pair - same shared Newto
  * prefers) - the single-use `lbl_802A0040`/`kHalfPi` sda21 constants are
  * each read directly via retail's own real `lfs fN, symbol(r0)` zero-
  * register addressing (same technique as dolphin/mtx/mtx44.c's own
- * `C_MTXOrtho`), which the embedded-`ASM{}`-block form cannot reach: an
+ * `BuildOrthoMtx44`), which the embedded-`ASM{}`-block form cannot reach: an
  * external symbol's `@sda21` relocation is only ever accepted by this
  * compiler as part of ordinary C-level codegen (a `register f32 *`
  * initializer), never as literal text inside an `ASM{}` block (confirmed

@@ -542,15 +542,6 @@ config.libs = [
         ],
     },
     {
-        "lib": "dolphin/mtx",
-        "mw_version": "GC/1.2.5n",
-        "cflags": cflags_sdk,
-        "progress_category": "sdk",
-        "objects": [
-            Object(Matching, "dolphin/mtx/mtx44.c"),
-        ],
-    },
-    {
         "lib": "dolphin/gx",
         "mw_version": "GC/1.2.5n",
         "cflags": [*cflags_sdk, "-fp_contract off"],
@@ -1717,6 +1708,7 @@ config.libs = [
             Object(NonMatching, "game/AllocActorSlot.c"),  # AllocActorSlot (was fn_8012CB5C) - the fixed-size actor pool's raw slot allocator (free-list or bump-allocate), inits a default identity 3x3 matrix + scale-1 vector. Improved to 2/54 (was 21/55) by fixing the bump-allocate scheduling order and the kOne/kZero register mapping - see file's own comment. Remaining gap is a pure instruction-scheduling tie (one float load hoisted one slot too early), not chased further.
             Object(Matching, "game/ReleaseAllPoolNodesInArray.c"),
             Object(Matching, "game/AllocCounted128ByteArray.c"),
+            Object(Matching, "game/BuildOrthoMtx44.c"),
             Object(Matching, "game/ComputePointPlaneOutcode.c"),
             Object(Matching, "game/SetVec3Fields.c"),
             Object(Matching, "game/fn_8012D284.c"),

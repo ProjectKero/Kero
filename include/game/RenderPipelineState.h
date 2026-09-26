@@ -186,7 +186,7 @@ typedef struct RenderState {
     /* Real GXSetViewport argument order (xOrig, yOrig, wd, ht, nearZ, farZ) -
      * confirmed via RenderEngine_init's own real call, which passes these 6
      * fields (in this exact order) directly as GXSetViewport's 6 params.
-     * Also fed to C_MTXOrtho as (top, top+height, left, left+width) for the
+     * Also fed to BuildOrthoMtx44 as (top, top+height, left, left+width) for the
      * first 4 - see SetTextRenderState. */
     f32 viewportX;
     f32 viewportY;

@@ -1,3 +1,4 @@
+#include "game/BuildOrthoMtx44.h"
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include <dolphin/vi.h>
@@ -14,7 +15,7 @@
 #include "game/AlignedMtx44.h"
 
 extern f32 lbl_8029FDF4; /* was wrongly modeled as a private `static` local (silently 0.0f) - same class of bug as lbl_8029FDC0/lbl_8029FDF0 above */
-/* C_MTXOrtho's near/far-clip values (0.0f/10000.0f, confirmed via the
+/* BuildOrthoMtx44's near/far-clip values (0.0f/10000.0f, confirmed via the
  * retail DOL's own .sdata2 constant pool) - was previously modeled as
  * private `static f32` locals (silently defaulting to 0.0f/0.0f, wrong
  * for the far value and only "working" for near by accident), when
@@ -524,7 +525,7 @@ void SetTextRenderState(void) {
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
     SetChannelParams(0, 0x1F, 0, 0, 0, 0, 0);
     SetChannelParams(2, 0x1F, 0, 0, 0, 0, 0);
-    C_MTXOrtho(box.m, g_renderState.viewportY, g_renderState.viewportY + g_renderState.viewportHeight,
+    BuildOrthoMtx44(box.m, g_renderState.viewportY, g_renderState.viewportY + g_renderState.viewportHeight,
                g_renderState.viewportX, g_renderState.viewportX + g_renderState.viewportWidth, lbl_8029FDC0, lbl_8029FDF0);
     SetChannelMtx(2, box.m);
 }
