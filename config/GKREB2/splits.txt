@@ -2811,9 +2811,9 @@ dolphin/dvd/fstload.c:
 
 dolphin/vi/vi.c:
 	.text       start:0x800DB8D0 end:0x800DDA38
-	.data       start:0x80259454 end:0x802597E0
+	.data       start:0x80259410 end:0x802597E0
 	.bss        start:0x8026AE68 end:0x8026AFB0
-	.sdata      start:0x8029BE78 end:0x8029BE7C
+	.sdata      start:0x8029BE78 end:0x8029BE88
 	.sbss       start:0x8029C370 end:0x8029C3D0
 
 dolphin/pad/Padclamp.c:

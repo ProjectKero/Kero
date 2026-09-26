@@ -274,13 +274,6 @@ cflags_runtime = [
     "-inline auto",
 ]
 
-# cflags_runtime for GC/1.2.5n, which lacks -gccinc.
-cflags_runtime_125n = [
-    *cflags_base,
-    "-str reuse,readonly",
-    "-common off",
-    "-inline auto",
-]
 
 # Dolphin SDK: dolsdk2004 sources include private headers as "__os.h" / "os/__os.h"
 cflags_sdk_inc = ["-D__GEKKO__", "-DDOLPHIN_SDK", "-DSDK_REVISION=-1", "-i src/dolphin"] + ["-i src/dolphin/" + d for d in ("os", "gx", "dvd", "card", "si", "vi", "dsp", "ar", "ax")]
@@ -467,10 +460,10 @@ config.libs = [
     {
         "lib": "dolphin/vi",
         "mw_version": "GC/1.2.5n",
-        "cflags": cflags_runtime_125n + cflags_sdk_inc,  # Promoted from cflags_base 2026-09-03: dolphin/vi/vi.c's getTiming had a switch compiling to a branch-chain instead of retail's real jump table despite byte-identical source to pikmin2 - the wrong compile flags, not source structure, caused the gap (pikmin2's own "vi" library block uses its equivalent cflags_runtime, not cflags_pikmin). Fixed getTiming (TRUE 100%) plus improved VIInit/__VIRetraceHandler with zero source changes. NOTE: this promotion was ORIGINALLY tried across ALL 11 "dolphin/*" SDK blocks at once, on the (reasonable but empirically wrong) assumption that the whole SDK subsystem shares one real build profile the way pikmin2's own Dolphin/* blocks visibly do - a full before/after diff of every dolphin/* function found ZERO improvements and 6 real regressions (SIBios.c/SISamplingRate.c/GXInit.c/OS.c) outside this one file, so the other 10 blocks were reverted back to cflags_base. dolphin/vi is the only block confirmed to actually want this profile - don't re-broaden without re-running that same full diff.
+        "cflags": cflags_sdk,
         "progress_category": "sdk",
         "objects": [
-            Object(NonMatching, "dolphin/vi/vi.c"),  # Fused 2026-09-12 from 9 numbered-suffix split files (vi.c, vi_3/4/5/6/7/8/9/10.c) back into the real single Dolphin SDK vi.c TU (pikmin2/tww/ac-decomp all confirm one file) - full address-contiguous run 0x800DB8D0-0x800DDA38, verified byte-identical per-function against the pre-fusion baseline. Real functions in address order: getTiming, __VIInit, cntlzd (static inline, shared by VISetRegs/VIFlush - inlined at both call sites, no out-of-line copy), VISetRegs (static inline - inlined, no out-of-line symbol), VIWaitForRetrace (merged from vi_2.c previously), VIInit, __VIRetraceHandler, VISetPostRetraceCallback (renamed from fn_800DBB44 this pass, global, declared in dolphin/vi.h), setVerticalRegs (static), setFbbRegs, VIConfigure (confirmed via a verbatim OSPanic string match to pikmin2's own OSErrorLine message), VIConfigurePan, VIFlush, VISetNextFrameBuffer, VIGetRetraceCount, VISetBlack, GetCurrentDisplayPosition, getCurrentFieldEvenOdd, VIGetCurrentLine, VIGetNextField, VIGetTvFormat, __VIDisplayPositionToXY, __VIGetCurrentPosition. Per-function match status lives in each function's own @note Match line in this file, not here. Fusion consolidated each file's own partial/offset-based VIPositionInfo/VITiming struct view into the one real full struct (all field names/offsets already agreed exactly, confirming the single-TU theory) and removed now-redundant per-file extern/typedef/register-index-macro duplication (hw_regs.h already defines every VI_* register index macro). getTiming/getCurrentFieldEvenOdd left non-static for now (each promoted from static purely for the old cross-TU split, no longer structurally needed post-fusion, but not yet independently re-verified safe to revert - a candidate follow-up, not required for this pass). Kept whole-file NonMatching per project convention (worst constituent function governs).
+            Object(Matching, "dolphin/vi/vi.c"),
         ],
     },
     {
