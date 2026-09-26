@@ -34,6 +34,9 @@ SDK_FLAGS = [
 ]
 
 
+MIN_UNMASKED = 12  # instructions that must compare exactly (see --min-unmasked)
+
+
 def load_dol(path):
     d = open(path, 'rb').read()
     offs = struct.unpack('>18I', d[0:72])
@@ -105,7 +108,9 @@ def search(dol, body, mask):
                 best = (i - run_start, run_start)
             run_start = None
     length, start = best
-    if length < 2:
+    # Short call-forwarding thunks (prologue, one bl, epilogue) match every
+    # function of the same shape once the call is masked; demand real content.
+    if length < 2 or words - len(mask) < MIN_UNMASKED:
         return []
     anchor = body[start * 4:(start + length) * 4]
     hits = []
@@ -130,7 +135,11 @@ def main():
     ap.add_argument('--flag', action='append', default=[], help='extra compiler flag (repeatable)')
     ap.add_argument('--min-size', type=int, default=0x20)
     ap.add_argument('--verbose', action='store_true', help='also list functions with no hit')
+    ap.add_argument('--min-unmasked', type=int, default=12,
+                    help='minimum exactly-compared instructions; lower it to see short functions')
     args = ap.parse_args()
+    global MIN_UNMASKED
+    MIN_UNMASKED = args.min_unmasked
 
     mwcc = os.path.join(ROOT, 'build', 'compilers', *args.mw.split('/'), 'mwcceppc.exe')
     dol = load_dol(os.path.join(ROOT, 'orig', 'GKREB2', 'sys', 'main.dol'))
