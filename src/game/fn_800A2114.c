@@ -4,7 +4,7 @@
  * @note Match: 96.67% (fuzzy)
  *
  * fn_800A2114: real accessor/initializer for the game's "44-byte curve/range
- * record family" (SweepCurveSample, see game/sweep_data/sweep_data_8017BC5C.c)
+ * record family" (CurveKey, see game/sweep_data/sweep_data_8017BC5C.c)
  * - the first CONFIRMED code consumer of that data found across this whole
  * project's standing cross-file investigation into who reads those records.
  *
@@ -13,27 +13,27 @@
  * variant (from GetLanguage()) plus a boolean-ish arg2 used by a few
  * record types to pick between two variant sub-tables. For most types it
  * zero-fills *arg0, seeds unk4/unk8 (both f32) with kScaleOne, then hands a
- * fixed, per-(type,language[,arg2]) list of SweepCurveSample-family array
+ * fixed, per-(type,language[,arg2]) list of CurveKey-family array
  * element addresses to MaybeAppendCurveSampleRef (was fn_800A20D8, now
  * landed TRUE 100% - see game/fn_800A20D8.c) one at a time - NOT a copy or
  * evaluation of each record's contents, but a bounds-checked append of the
  * raw record POINTER into *arg0's own capped (up to 25) pointer array, so
- * *arg0 ends up as a small reference list of SweepCurveSample-family
+ * *arg0 ends up as a small reference list of CurveKey-family
  * records for some still-unidentified later consumer to walk. Every one of
  * those addresses is computed here as
  * lbl_8017E218 + a large literal byte offset (up to ~0xD8000, far past
- * lbl_8017E218's own declared 0x134-byte SweepCurveSample[7] size) - this is
+ * lbl_8017E218's own declared 0x134-byte CurveKey[7] size) - this is
  * a genuine MWCC optimization (confirmed via ground-truth disasm): a single
  * `lis`/`addi` pair materializes lbl_8017E218's own address once, then many
  * `addis` off that SAME base register reach dozens of OTHER, much later
- * SweepCurveSample-family blobs (lbl_8018xxxx, lbl_8019xxxx, ... one roughly
+ * CurveKey-family blobs (lbl_8018xxxx, lbl_8019xxxx, ... one roughly
  * every 0x10000 bytes, i.e. per-course/version data groups), each addressed
  * by a further small immediate displacement - not real indexing "inside"
  * lbl_8017E218's own object. 687 distinct such addresses are referenced by
  * this one function; a sample of them (verified against config/GKREB2/
  * symbols.txt + orig/GKREB2/sys/main.dol) all land inside other already-
  * landed lbl_ blobs from the sibling game/sweep_data/sweep_data_*.c files
- * that share the exact same "FOLLOW-UP PASS 2" 44-byte SweepCurveSample
+ * that share the exact same "FOLLOW-UP PASS 2" 44-byte CurveKey
  * record shape - i.e. this really is a genuine consumer of that whole
  * project-wide record family, just reached via shared-base-register
  * addressing instead of by-name references, which is why no earlier grep
@@ -82,6 +82,7 @@
 #include "game/ScaleRecord.h"
 #include "game/fn_800A20D8.h"
 #include "game/fn_800A2114.h"
+#include "game/sweep_data/sweep_data_801733B0.h"
 
 extern const f32 kScaleOne;
 extern const f32 lbl_8029EC68;
@@ -97,7 +98,6 @@ extern const f32 lbl_8029EC8C;
 extern const f32 lbl_8029EC90;
 extern const f32 lbl_8029EC94;
 extern const f32 lbl_8029EC98;
-extern u8 lbl_8017E218[0x134];
 extern f32 lbl_8014C9A0[12];
 
 /* MaybeAppendCurveSampleRef (was fn_800A20D8): landed 2026-09-04, TRUE
@@ -141,18 +141,18 @@ void fn_800A2114(ScaleRecord *arg0, u16 arg1, s32 arg2) {
      * 12-word lbl_8014C9A0 copy below, then row9/row10 last - reusing the
      * same 2 registers that briefly held lbl_8014C9A0's own address and
      * the first loaded word, right after their last use. */
-    row0 = lbl_8017E218;
-    row1 = lbl_8017E218 + 0x10000;
-    row2 = lbl_8017E218 + 0x20000;
-    row3 = lbl_8017E218 + 0x30000;
-    row4 = lbl_8017E218 + 0x40000;
-    row5 = lbl_8017E218 + 0x50000;
-    row6 = lbl_8017E218 + 0x60000;
-    row7 = lbl_8017E218 + 0x70000;
-    row8 = lbl_8017E218 + 0x80000;
-    row11 = lbl_8017E218 + 0xB0000;
-    row12 = lbl_8017E218 + 0xC0000;
-    row13 = lbl_8017E218 + 0xD0000;
+    row0 = (u8 *) lbl_8017E218;
+    row1 = (u8 *) lbl_8017E218 + 0x10000;
+    row2 = (u8 *) lbl_8017E218 + 0x20000;
+    row3 = (u8 *) lbl_8017E218 + 0x30000;
+    row4 = (u8 *) lbl_8017E218 + 0x40000;
+    row5 = (u8 *) lbl_8017E218 + 0x50000;
+    row6 = (u8 *) lbl_8017E218 + 0x60000;
+    row7 = (u8 *) lbl_8017E218 + 0x70000;
+    row8 = (u8 *) lbl_8017E218 + 0x80000;
+    row11 = (u8 *) lbl_8017E218 + 0xB0000;
+    row12 = (u8 *) lbl_8017E218 + 0xC0000;
+    row13 = (u8 *) lbl_8017E218 + 0xD0000;
     local[0] = lbl_8014C9A0[0];
     local[1] = lbl_8014C9A0[1];
     local[2] = lbl_8014C9A0[2];
@@ -165,8 +165,8 @@ void fn_800A2114(ScaleRecord *arg0, u16 arg1, s32 arg2) {
     local[9] = lbl_8014C9A0[9];
     local[10] = lbl_8014C9A0[10];
     local[11] = lbl_8014C9A0[11];
-    row9 = lbl_8017E218 + 0x90000;
-    row10 = lbl_8017E218 + 0xA0000;
+    row9 = (u8 *) lbl_8017E218 + 0x90000;
+    row10 = (u8 *) lbl_8017E218 + 0xA0000;
     language = GetLanguage(0);
     switch (arg1) {                                 /* switch 1 */
     case 1:                                         /* switch 1 */

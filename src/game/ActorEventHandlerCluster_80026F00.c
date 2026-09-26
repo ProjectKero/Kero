@@ -6,11 +6,11 @@
 #include "game/ForwardActorResultFromGameStateSaveScreen.h"
 #include "game/PlayUISound.h"
 #include "game/fn_8006FB68.h"
-#include "game/SpawnResultsPodiumActor.h"
+#include "game/SpawnCharacterActor.h"
 #include "game/sweep_800CC44C.h"
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/OpGetSelectScreenPhase.h"
-#include "game/OpForwardValueToDestField0x10_10.h"
+#include "game/OpSpawnCharacterActor.h"
 #include "game/OpForwardValueToDestField0x10_17.h"
 #include "game/OpSetSelectScreenPhase1.h"
 
@@ -235,16 +235,12 @@ void OpRecordLevelTransitionValueSlot(ActorEventRecord *record, void *stack) {
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Calls SpawnResultsPodiumActor(stack[-1]) - which spawns a results-screen
- * podium/trophy actor group for the given rank/costume index and returns
- * a pointer to its primary record - and stores that pointer (as a raw
- * s32 bit pattern) into dest->result (same "dest+0x10" result-buffer
- * convention as game/GetActorExtraDataField.c). Reached only through
- * g_actorEventOpcodeTable.
+ * Spawns character `stack[-1]`'s model actors and stores the primary
+ * record pointer in dest->result.
  */
-void OpForwardValueToDestField0x10_10(ActorEventRecord *dest, void *stackRaw) {
+void OpSpawnCharacterActor(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) SpawnResultsPodiumActor(stack[-1]);
+    dest->result = (s32) SpawnCharacterActor(stack[-1]);
 }
 
 /**

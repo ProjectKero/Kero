@@ -56,8 +56,7 @@ extern void *lbl_8029C0D8;
  * same "claim a substate handler by a small state-index byte" family as
  * Champion/Attract Mode/Stroke Play's own per-mode dispatch tables
  * (`lbl_80164760+0x14`/`lbl_8016E4BC`/`lbl_8016E77C`), but scoped to the
- * results/ranking screen's own substates (title card, podium reveal,
- * "continue?" prompt, etc - not independently identified per-entry yet). */
+ * results/ranking screen's own substates (not identified per entry yet). */
 typedef s32 (*ResultsSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
 extern void *lbl_8016C46C[8]; /* real definition is a struct of 8 void* in
                                   game/sweep_data/sweep_data_8016A5F8.c - same
@@ -82,7 +81,7 @@ extern u8 *lbl_8029C040; /* "who just leveled up an unlock" descriptor, real sha
 #define SAVE ((u8 *) g_currentSaveSlot)
 #define CTX  ((u8 *) lbl_8029C0D8)
 
-extern struct { f32 a, b; } lbl_8016C3C0[0xA]; /* podium-slot position table, see game/sweep_data/sweep_data_8016A5F8.c */
+extern struct { f32 a, b; } lbl_8016C3C0[0xA]; /* per-player-count slot position table, see game/sweep_data/sweep_data_8016A5F8.c */
 extern u8 lbl_8016C458[0x14];  /* costume/state remap table, see that same file's own comment */
 #include "game/ScreenFadeOverlay.h"
 #include "game/ResolvedCourseHandle.h"
@@ -549,7 +548,7 @@ void MaybeExitResultsState(void) {
     lbl_8029C0D8 = NULL;
 }
 
-#include "game/SpawnResultsPodiumActor.h"
+#include "game/SpawnCharacterActor.h"
 #include "game/fn_800CCDE4.h"
 #include "game/AllocScaleRecord.h"
 #include "game/fn_8006E930.h"
@@ -580,20 +579,20 @@ void MaybeExitResultsState(void) {
  * Then, for each of the course's own scenery/entity templates at
  * `g_resolvedCourseHandle.templates` (bounded by its own `courseCount` field - the SAME
  * template array Attract Mode's/Stroke Play's own `init` spawn entities
- * from), spawns that template's own costume/trophy actor group via
- * `SpawnResultsPodiumActor` and, if the primary part was created, copies that
+ * from), spawns that template's character model actors via
+ * `SpawnCharacterActor` and, if the primary part was created, copies that
  * template's own position (`+0x8/+0xC/+0x10`) and a kind byte
  * (`+0x14`, fed through `fn_801420F8`) into the record's own transform
- * fields - i.e. this builds the results screen's own 3D podium/trophy
- * scene from the course's own scenery data, not a gameplay computation.
+ * fields - i.e. this builds the results screen's 3D character scene from
+ * the course's own scenery data, not a gameplay computation.
  *
- * Picks a podium-layout base index from the player count
+ * Picks a slot-layout base index from the player count
  * (`g_levelTransitionParams[2]`: 1 player -> 9, 2 -> 0, 3 -> 2, 4 -> 5)
  * into the 10-entry `lbl_8016C3C0` position table, then for each player
  * (bounded by that same count): if their ALREADY-COMPUTED rank byte
  * (`g_levelTransitionParams[0xA8+i]`) is non-negative, spawns that
- * rank's own costume/trophy actor group (`SpawnResultsPodiumActor`) and positions it via the podium
- * table - this state only ever READS the rank byte here, it never
+ * value's character model actors (`SpawnCharacterActor` - so this byte holds
+ * a character id) and positions them from that table - this state only ever READS the rank byte here, it never
  * computes it (see `game/LevelStateExit.c`'s own `field0x17` comment for
  * where that byte is copied FROM - its own original write site is still
  * not located). For exit reasons 4/5 specifically, also cross-references
@@ -630,7 +629,7 @@ void MaybeExitResultsState(void) {
  * ignores the extra register" class already documented at several other
  * call sites project-wide, e.g. `game/ForwardActorResultFromGameStateResults.c`),
  * not genuine arguments - each of those callees' OWN confirmed-matching
- * signature (cited via its real header) was used instead. `SpawnResultsPodiumActor`
+ * signature (cited via its real header) was used instead. `SpawnCharacterActor`
  * is now decompiled (see its own file); `fn_800CCDE4`/
  * `LoadAndPlayAmbientTrackFromDvd`/`fn_8006E930` are still undecompiled -
  * their signatures above are working guesses from this call site only.
@@ -639,7 +638,7 @@ void MaybeInitResultsState(void) {
     u8 *ctx;
     void *actorManager = g_actorManager;
     void *viewport = ((ActorManager *) actorManager)->primaryWidget;
-    s32 podiumBase;
+    s32 layoutBase;
     s32 i;
 
     lbl_8029C0D8 = GameHeapAlloc(0x14D8);
@@ -659,7 +658,7 @@ void MaybeInitResultsState(void) {
 
     for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++) {
         u8 *tmpl = (u8 *) &g_resolvedCourseHandle.templates[i];
-        void *rec = SpawnResultsPodiumActor(tmpl[0]);
+        void *rec = SpawnCharacterActor(tmpl[0]);
 
         if (rec != NULL) {
             *(f32 *) ((u8 *) rec + 0x44) = *(f32 *) (tmpl + 0x14);
@@ -670,22 +669,22 @@ void MaybeInitResultsState(void) {
     }
 
     switch ((s32) g_levelTransitionParams.playerCount) {
-    case 1: podiumBase = 9; break;
-    case 2: podiumBase = 0; break;
-    case 3: podiumBase = 2; break;
-    case 4: podiumBase = 5; break;
-    default: podiumBase = 0; break;
+    case 1: layoutBase = 9; break;
+    case 2: layoutBase = 0; break;
+    case 3: layoutBase = 2; break;
+    case 4: layoutBase = 5; break;
+    default: layoutBase = 0; break;
     }
 
     for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
         s8 rank = (s8) g_levelTransitionParams.rank[i];
 
         if (rank >= 0) {
-            void *rec = SpawnResultsPodiumActor((u8) rank);
+            void *rec = SpawnCharacterActor((u8) rank);
 
             if (rec != NULL) {
-                *(f32 *) ((u8 *) rec + 0x38) = lbl_8016C3C0[podiumBase + i].a;
-                *(f32 *) ((u8 *) rec + 0x40) = lbl_8016C3C0[podiumBase + i].b;
+                *(f32 *) ((u8 *) rec + 0x38) = lbl_8016C3C0[layoutBase + i].a;
+                *(f32 *) ((u8 *) rec + 0x40) = lbl_8016C3C0[layoutBase + i].b;
             }
 
             if (g_levelTransitionParams.exitReason == 4 || g_levelTransitionParams.exitReason == 5) {

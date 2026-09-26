@@ -310,7 +310,7 @@ void *lbl_80167590[46] = {
     (void*)lbl_8029CD30,
 };
 
-ModelAsset g_podiumPartModels[23] = {
+ModelAsset g_characterModels[23] = {
     {lbl_80143B68, lbl_8029CD38},
     {lbl_80143B74, lbl_8029CD40},
     {lbl_80143B80, lbl_8029CD48},

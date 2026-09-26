@@ -19,7 +19,7 @@ extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
  * zero, skips straight to the teardown below. Otherwise, for each of 4
  * holes (i = 0..3), copies real per-hole VS-Arena play-state fields
  * into g_levelTransitionParams' own stride-0x24 per-player record array
- * (base +4+i*0x24) - the results/podium screen's own input data - AND,
+ * (base +4+i*0x24) - the results screen's input data - AND,
  * duplicating the SAME "only the last iteration survives" overwrite
  * pattern game/MaybeExitVsSetupState.c already established, into
  * g_currentSaveSlot's own real "recently used key cache" (+6/+7/+8) and

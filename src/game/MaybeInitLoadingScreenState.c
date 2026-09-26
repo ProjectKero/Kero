@@ -29,7 +29,7 @@ extern f32 kHalf2; /* 0.5f - see game/HubTransitionUpdate.c's own extern comment
  *
  * GAME_STATE_LOADING (0)'s real init handler - see game/GameStates.c's
  * own dispatch table. Clears g_levelTransitionParams entirely (the
- * results/podium-screen input data written by several other states'
+ * results-screen input data written by several other states'
  * exit handlers - see game/MaybeExitVsArenaState.c/game/
  * MaybeExitVsSetupState.c's own comments), resets the actor manager,
  * calls the 2 still-unclaimed 0-arg siblings FreeAllWidgetRecords/ReleaseAllPadTriggerPopupRecords

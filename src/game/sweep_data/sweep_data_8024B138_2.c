@@ -191,7 +191,7 @@
 #include "game/DrawScoreboardMessageText.h"
 #include "game/fn_800AC740.h"
 #include "game/fn_800BCF70.h"
-#include "game/sweep_data/SweepRecords.h"
+#include "game/CurveKey.h"
 #include "game/sweep_data/sweep_data_80143640.h"
 
 #pragma force_active on
@@ -199,7 +199,7 @@
 /* PASS (record-shape promotion, this file): every one of this file's 114
    standalone opaque `u8[]` blobs (91 of 0xB0=176 bytes = 4 records, 23 of
    0x2C=44 bytes = 1 record) is exactly N*44 bytes and decodes record-by-
-   record (387 records total) against the SweepPairKeyEntry shape already
+   record (387 records total) against the CurveKey shape already
    confirmed, independently, in sibling files sweep_data_8021B318.c and
    sweep_data_802431C4.c (same two-float + 16-zero-byte + monotonic-key-u32 +
    flags-u32 + 12-zero-byte layout). Re-running that same exhaustive check
@@ -208,7 +208,7 @@
    decreases within any one blob.
 
    This directly CONTRADICTS/CORRECTS a claim in sweep_data_802431C4.c's own
-   top comment, which asserted the SweepPairKeyEntry family "stops" at this
+   top comment, which asserted the CurveKey family "stops" at this
    file's boundary (0x8024B138) based only on this file's EXTERN FUNCTION-
    POINTER declarations (DrawAlternatingQuadStream et al., used much
    further down by this file's dispatch tables) looking like a different
@@ -243,31 +243,31 @@
 
 
 /* Real element type, not a guess: every one of these 19 externs is defined
-   as `SweepPairKeyEntry name[N]` in sibling file sweep_data_802431C4.c
+   as `CurveKey name[N]` in sibling file sweep_data_802431C4.c
    (which owns the 0x8024A638-0x8024B088 range immediately preceding this
    file), using the exact same record shape confirmed independently in this
    file's own top comment. Declaring the real element type here (instead of
    plain `u8[]`) lets this file's own wrapper-table `ptr0` fields point at
-   them with a real `SweepPairKeyEntry*` type instead of `void*`. */
-extern SweepPairKeyEntry lbl_8024A638[];
-extern SweepPairKeyEntry lbl_8024A664[];
-extern SweepPairKeyEntry lbl_8024A714[];
-extern SweepPairKeyEntry lbl_8024A874[];
-extern SweepPairKeyEntry lbl_8024A7C4[];
-extern SweepPairKeyEntry lbl_8024A924[];
-extern SweepPairKeyEntry lbl_8024A950[];
-extern SweepPairKeyEntry lbl_8024AA00[];
-extern SweepPairKeyEntry lbl_8024AB60[];
-extern SweepPairKeyEntry lbl_8024AAB0[];
-extern SweepPairKeyEntry lbl_8024AC10[];
-extern SweepPairKeyEntry lbl_8024AC3C[];
-extern SweepPairKeyEntry lbl_8024ACEC[];
-extern SweepPairKeyEntry lbl_8024AE4C[];
-extern SweepPairKeyEntry lbl_8024AD9C[];
-extern SweepPairKeyEntry lbl_8024AEFC[];
-extern SweepPairKeyEntry lbl_8024AF28[];
-extern SweepPairKeyEntry lbl_8024AFD8[];
-extern SweepPairKeyEntry lbl_8024B088[];
+   them with a real `CurveKey*` type instead of `void*`. */
+extern CurveKey lbl_8024A638[];
+extern CurveKey lbl_8024A664[];
+extern CurveKey lbl_8024A714[];
+extern CurveKey lbl_8024A874[];
+extern CurveKey lbl_8024A7C4[];
+extern CurveKey lbl_8024A924[];
+extern CurveKey lbl_8024A950[];
+extern CurveKey lbl_8024AA00[];
+extern CurveKey lbl_8024AB60[];
+extern CurveKey lbl_8024AAB0[];
+extern CurveKey lbl_8024AC10[];
+extern CurveKey lbl_8024AC3C[];
+extern CurveKey lbl_8024ACEC[];
+extern CurveKey lbl_8024AE4C[];
+extern CurveKey lbl_8024AD9C[];
+extern CurveKey lbl_8024AEFC[];
+extern CurveKey lbl_8024AF28[];
+extern CurveKey lbl_8024AFD8[];
+extern CurveKey lbl_8024B088[];
 extern u8 lbl_8029EFA0[];
 extern u8 lbl_8029EFA8[];
 extern u8 lbl_8029EFB0[];

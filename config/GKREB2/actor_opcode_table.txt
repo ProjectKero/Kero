@@ -315,7 +315,7 @@
 300 OpForwardTwoValues22
 301 OpForwardActorInitValue8
 302 OpForwardValueToDestField0x10_9
-303 OpForwardValueToDestField0x10_10
+303 OpSpawnCharacterActor
 304 OpRecordLevelTransitionValueSlot
 305 OpForwardValueToDestField0x10_11
 306 OpForwardTwoLookupsWithOffsetAndResult1

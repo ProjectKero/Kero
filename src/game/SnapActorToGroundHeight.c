@@ -21,7 +21,7 @@ extern f32 lbl_8029ED50; /* real meaning/value unconfirmed - see game/fn_800B205
  *
  * Ground-snap step run as the last part of "finalize a freshly spawned
  * actor" (called by game/CourseSelectStateInit.c, game/LevelStateAttractMode.c,
- * game/LevelStateStrokePlay.c, game/SpawnResultsPodiumActor.c, always right
+ * game/LevelStateStrokePlay.c, game/SpawnCharacterActor.c, always right
  * after the actor's own position/scale fields are set up) - picks a
  * candidate ground Y for `entity` from up to 2 independent height sources
  * and, if it clears a sentinel floor, writes it into `entity`'s own

@@ -19,7 +19,7 @@
  * with NO case, see below) - `memset`s the WHOLE 0x88 bytes to 0 first
  * (confirmed via ground-truth disasm at every recognized case), then
  * reseeds `scaleX`/`scaleY`/`unk10`/`unk14`/`capacity` and hands a fixed,
- * per-(type,language[,arg2]) list of `SweepCurveSample`-family array
+ * per-(type,language[,arg2]) list of `CurveKey`-family array
  * element addresses to `MaybeAppendCurveSampleRef`
  * (game/fn_800A20D8.c) one at a time - a bounds-checked APPEND of the raw
  * record POINTER into `records` (never a copy/evaluation of the pointee),
@@ -87,13 +87,13 @@
  *    "no case" fallthrough); read back by `GetScaleRecordType` and by
  *    `IsScaleRecordActive` (`!= 0` check).
  *  - records: a capped (up to 25) array of raw pointers into the
- *    `SweepCurveSample`-family data (game/sweep_data/sweep_data_8017BC5C.c
+ *    `CurveKey`-family data (game/sweep_data/sweep_data_8017BC5C.c
  *    and siblings) - NOT a copy of each 44-byte record, just its address
  *    (`MaybeAppendCurveSampleRef` stores `src` itself). Walked by
  *    `IsScaleRecordFinished`, which dereferences each entry and checks 5 signed
  *    16-bit fields per referenced record as a timed-schedule gate - see
  *    that function's own doc comment for the still-open discrepancy
- *    against SweepCurveSample's own currently-declared field layout.
+ *    against CurveKey's own currently-declared field layout.
  *    Declared `void *` (not a richer pointer type) since no consumer
  *    anywhere dereferences an entry as anything but raw bytes at fixed
  *    offsets.

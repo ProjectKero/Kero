@@ -431,7 +431,7 @@
 #include "game/OpForwardTwoValuesResult2.h"
 #include "game/OpForwardUnlockByte0x156.h"
 #include "game/OpForwardValueToDestField0x10_1.h"
-#include "game/OpForwardValueToDestField0x10_10.h"
+#include "game/OpSpawnCharacterActor.h"
 #include "game/OpForwardValueToDestField0x10_11.h"
 #include "game/OpRollWeightedTable.h"
 #include "game/OpForwardValueToDestField0x10_13.h"
@@ -844,7 +844,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardTwoValues22, /* 300 */
     OpForwardActorInitValue8, /* 301 */
     OpForwardValueToDestField0x10_9, /* 302 */
-    OpForwardValueToDestField0x10_10, /* 303 */
+    OpSpawnCharacterActor, /* 303 */
     OpRecordLevelTransitionValueSlot, /* 304 */
     OpForwardValueToDestField0x10_11, /* 305 */
     OpForwardTwoLookupsWithOffsetAndResult1, /* 306 */

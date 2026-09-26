@@ -162,7 +162,7 @@ typedef struct {
  *    special-cased for 28/29). 0xFF is used as a sentinel by
  *    game/RequestCourseSelectTransitionOut.c.
  *  - playerCount: active player count (1-4), read by
- *    game/ScorecardStateInit.c/game/MaybeInitResultsState (podium layout)
+ *    game/ScorecardStateInit.c/game/MaybeInitResultsState (character slot layout)
  *    and OpSelectLevelTransitionCandidates as a copy-out bound; doubles as
  *    a small ring-buffer cursor (0-4) for
  *    OpRecordLevelTransitionValueSlot/OpSelectLevelTransitionCandidates
@@ -202,7 +202,7 @@ typedef struct {
  *    OpRecordLevelTransitionValueSlot/game/ActorEventHandlerCluster_80026630.c's
  *    own OpSelectLevelTransitionCandidates (pre-level candidate selection -
  *    same bytes, disjoint lifecycle phase from the post-level "rank" use);
- *    read by game/MaybeInitResultsState (podium positioning) and
+ *    read by game/MaybeInitResultsState (which spawns it as a character id) and
  *    game/ResultsStateExit.c (`== 0` "placed 1st" check for reward payout).
  *
  * NOTE: `time`/`rank` are logically indexed together with `players` (i.e.

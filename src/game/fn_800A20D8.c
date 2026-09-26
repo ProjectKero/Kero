@@ -4,7 +4,7 @@
  * @note Match: 100% (fuzzy)
  *
  * Bounds-checked, order-preserving "append a pointer" primitive for the
- * 44-byte curve/range record family (SweepCurveSample/SweepPairKeyEntry -
+ * 44-byte curve/range record family (CurveKey/CurveKey -
  * see game/sweep_data/sweep_data_8021B318.c). If dest's count (+0x1A) has
  * reached its capacity (+0x18), returns FALSE without touching dest;
  * otherwise stores the raw src pointer (not a copy of the record it

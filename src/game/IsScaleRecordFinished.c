@@ -61,14 +61,14 @@ s32 IsScaleRecordActive(ScaleRecord *arg0) {
  * referenced record's every one of its 5 checkpoints has elapsed does
  * this return TRUE.
  *
- * These 5 read offsets do NOT cleanly line up with SweepCurveSample's own
+ * These 5 read offsets do NOT cleanly line up with CurveKey's own
  * currently-declared field layout (game/sweep_data/sweep_data_8017BC5C.c:
  * `rangeStart`/`rangeEnd` f32 at +0/+4, `step` u8 at +27, `flag` u8 at
  * +31, everything else declared `reserved`) - e.g. +0x2 falls INSIDE
  * `rangeStart`'s own 4 bytes, and +0x1A(=26)/+0x1B(=27, `step`) straddle
  * the reserved0/step boundary. Every pointer fn_800A2114 collects lands
- * inside a real SweepCurveSample[] array, so this isn't a wrong-struct-
- * family read - it strongly suggests SweepCurveSample's "reserved" byte
+ * inside a real CurveKey[] array, so this isn't a wrong-struct-
+ * family read - it strongly suggests CurveKey's "reserved" byte
  * ranges actually hide 5 real, evenly (8-byte-)spaced s16 "checkpoint"
  * fields (at +2, +10, +18, +26, +34, i.e. the same +2 sub-offset repeated
  * every 8 bytes) that the struct's current field list doesn't yet name -

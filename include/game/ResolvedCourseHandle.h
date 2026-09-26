@@ -8,7 +8,7 @@
  * independent per-template spawn loops that all read the SAME 7 sub-fields
  * the SAME way (game/CourseSelectStateInit.c's carousel-planet spawn loop,
  * game/LevelStateAttractMode.c's/game/LevelStateStrokePlay.c's scene-entity
- * spawn loops, and game/ResultsState.c's podium-scene loop, which only
+ * spawn loops, and game/ResultsState.c's character-scene loop, which only
  * consumes the position/angle sub-fields):
  *  - kind: selects which per-course-kind descriptor row (g_courseSelectModels-style
  *    tables) to spawn from.
@@ -80,7 +80,7 @@ typedef struct CourseThemeRecord {
  * GAME_STATE_COURSE_SELECT's own init (game/CourseSelectStateInit.c) and
  * consumed throughout actual gameplay by every level-state family (Champion
  * Mode's game/DrawChampionActorManagerFrame.c/fn_800AD458.c, Attract Mode, Stroke Play, the
- * Results podium screen, and a wide swath of the aim/turn dispatch-table
+ * Results screen, and a wide swath of the aim/turn dispatch-table
  * cluster (game/UpdateChampionSwingPhase.c and 10 siblings) that all forward its own
  * `courseEventId` field straight through), not just the course-select
  * carousel screen itself. 18 consuming files total, confirmed via a full

@@ -144,7 +144,7 @@ typedef enum GameStateIndex {
                                        * NonMatching landings (71%/88%/67% fuzzy match).
                                        *
                                        * `init` allocates the results-screen context blob and builds the
-                                       * podium/trophy 3D scene from the course's own scenery data, positioning
+                                       * 3D character scene from the course's own scenery data, positioning
                                        * per-player UI records via ALREADY-COMPUTED rank/score bytes read
                                        * straight out of `g_levelTransitionParams` (`[0xA8+i]`/`+4+i*0x24`) -
                                        * it never computes a ranking itself, only displays one. `update` is a

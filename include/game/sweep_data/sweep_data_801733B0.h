@@ -2,6 +2,7 @@
 #define _GAME_SWEEP_DATA_SWEEP_DATA_801733B0
 
 #include <dolphin/types.h>
+#include "game/CurveKey.h"
 
 /* Real "LZ"-tagged compressed DVD-asset payload, embedded directly in
    .data rather than loaded from a separate DVD file (see
@@ -23,5 +24,10 @@ typedef struct {
 } LzAsset;
 
 extern LzAsset lbl_8017BC5C;
+
+extern CurveKey lbl_8017E218[7];
+extern CurveKey lbl_801838A0[8];
+extern CurveKey lbl_80183A00[5];
+extern CurveKey lbl_80183ADC[5];
 
 #endif /* _GAME_SWEEP_DATA_SWEEP_DATA_801733B0 */
