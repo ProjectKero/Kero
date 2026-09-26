@@ -36,7 +36,7 @@ extern Vec lbl_8014C9DC;
                                          call site sets up no argument either
                                          (r3 just happens to still hold
                                          scene as harmless leftover). */
-#include "game/SetSceneCameraLookAt.h"
+#include "game/SceneCamera.h"
 
 extern f32 lbl_8029ECE4;
 extern f32 lbl_8029ECF0;
@@ -104,7 +104,7 @@ extern f32 lbl_8029ED00;
 void MaybeResetScene(void *scene) {
     if (scene != NULL) {
         Scene *base = (Scene *) scene;
-        void *sub;
+        SceneView *sub;
         f32 rect[6];
 
         ForwardToFn800CD028();
@@ -165,9 +165,9 @@ void MaybeResetScene(void *scene) {
             Vec vC = lbl_8014C9D0;
             Vec vD = lbl_8014C9DC;
 
-            SetSceneCameraLookAt(sub, sub, &vC, &vD);
+            SetSceneCameraLookAt(&sub->camera, &sub->camera.eye, &vC, &vD);
         }
-        fn_8012D1A0(sub, (u8 *) sub + 0x90);
+        BuildCameraViewMtx(&sub->camera, sub->viewMtx);
         fn_800BDA6C(sub);
     }
 }

@@ -24,6 +24,7 @@
 #include "game/fn_8012C874.h"
 #include "game/fn_8012DD0C.h"
 #include "game/fn_8013A5B8.h"
+#include "game/SceneCamera.h"
 
 extern f32 lbl_8029ECE4; /* 0.0f */
 extern f32 lbl_8029ECE8; /* 1/8, averages the box's 8 corners */
@@ -44,9 +45,9 @@ void DrawChampionSceneFrame(Scene *scene) {
     CollisionNode *node;
 
     SetChannelMtx(2, view->projMtx);
-    fn_8012D1A0(view, view->viewMtx);
+    BuildCameraViewMtx(&view->camera, view->viewMtx);
     SetChannelMtx(1, view->viewMtx);
-    fn_8012D0D8(view);
+    UpdateSceneViewPlanes(view);
     if (scene->focusNode != NULL) {
         Vec corners[8];
         Mtx44 scratch;

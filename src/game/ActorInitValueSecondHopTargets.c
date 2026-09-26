@@ -44,7 +44,7 @@ void ForwardToFn800CD028(void) {
 void fn_800CBD58(Scene *scene) {
     SceneView *view = scene->activeView;
 
-    fn_800CD068(view, view, &view->camera.unk24, &view->camera.unk18, scene->frameDt);
+    fn_800CD068(view, view, &view->camera.forward, &view->camera.up, scene->frameDt);
 }
 
 void ForwardOffsetToThunk800CD5B4(s32 *arg0) {

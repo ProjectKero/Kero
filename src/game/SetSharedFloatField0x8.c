@@ -38,7 +38,7 @@ void Nop_80083198(void) {
 
 #include <dolphin/mtx.h>
 #include "game/fn_8008319C.h"
-#include "game/SetSceneCameraLookAt.h"
+#include "game/SceneCamera.h"
 #include "game/UnitAxes.h"
 
 /**

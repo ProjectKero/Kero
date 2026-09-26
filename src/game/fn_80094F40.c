@@ -4,7 +4,7 @@
 #include "game/CopySceneSlotView.h"
 #include "game/ActivateSceneView.h"
 #include "game/SetupVec3AddPairedSingle.h"
-#include "game/SetSceneCameraLookAt.h"
+#include "game/SceneCamera.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/SharedConstants.h"

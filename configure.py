@@ -1706,7 +1706,7 @@ config.libs = [
             Object(Matching, "game/AllocCounted128ByteArray.c"),
             Object(Matching, "game/BuildOrthoMtx44.c"),
             Object(Matching, "game/ComputePointPlaneOutcode.c"),
-            Object(NonMatching, "game/SetSceneCameraLookAt.c"),
+            Object(NonMatching, "game/SceneCamera.c"),
             Object(Matching, "game/SetVec3Fields.c"),
             Object(Matching, "game/fn_8012D284.c"),
             Object(NonMatching, "game/SetupActorFogCurveParams.c"),  # fn_8012D2B4: first-time decompile - caller MaybeInitPicwickState (game/PicwickState.c), passed its own scene's +0xC "player" sub-object. Per-actor fog/curve-parameter setup (SetRenderOption FOG_NEAR_Z/FOG_FAR_Z at the end). Fixed 2 real m2c argument-count bugs by hand (a 2nd SinCosPoly call's dropped 3rd argument, and fn_80140A30's call here over-guessed at 4 args instead of its own confirmed 2) plus a real float-to-int-conversion bug (SetRenderOption's 2nd arg is a raw word read, not a numeric cast) - logic fully confirmed; remaining gap is a register-allocation tie around one value's cross-call lifetime - see file's own comment.

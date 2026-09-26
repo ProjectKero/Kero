@@ -7,7 +7,7 @@
 #include "game/BuildRotationMatrices.h"
 #include "game/RotatePoint.h"
 #include "game/SetupVec3AddPairedSingle.h"
-#include "game/SetSceneCameraLookAt.h"
+#include "game/SceneCamera.h"
 #include "game/MTRandom.h"
 #include "game/CopySceneSlotView.h"
 #include "game/ActivateSceneView.h"

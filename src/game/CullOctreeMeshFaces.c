@@ -202,7 +202,7 @@ void MaybeAppendVisibleMeshFaces(void *node, s32 planeCount, Plane *planes, void
             s32 skip;
 
             if (planeCount == 6) {
-                f32 dot = face->normal[0] * planes[5].nx + face->normal[1] * planes[5].ny + face->normal[2] * planes[5].nz;
+                f32 dot = face->normal[0] * planes[5].normal.x + face->normal[1] * planes[5].normal.y + face->normal[2] * planes[5].normal.z;
                 skip = !(dot >= lbl_8029F128);
             } else {
                 skip = !(face->normal[1] > lbl_8029F120);
@@ -258,7 +258,7 @@ void MaybeAppendVisibleMeshFaces(void *node, s32 planeCount, Plane *planes, void
             s32 skip;
 
             if (planeCount == 6) {
-                f32 dot = face->normal[0] * planes[5].nx + face->normal[1] * planes[5].ny + face->normal[2] * planes[5].nz;
+                f32 dot = face->normal[0] * planes[5].normal.x + face->normal[1] * planes[5].normal.y + face->normal[2] * planes[5].normal.z;
                 skip = !(dot >= lbl_8029F128);
             } else {
                 skip = !(face->normal[1] > lbl_8029F120);
@@ -344,13 +344,13 @@ void MaybeAppendVisibleMeshFaces(void *node, s32 planeCount, Plane *planes, void
 s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex *out) {
     ClipVertex *prev = &in[count - 1];
     ClipVertex *cur = in;
-    f32 distPrev = prev->x * plane->nx + prev->y * plane->ny + prev->z * plane->nz;
+    f32 distPrev = prev->x * plane->normal.x + prev->y * plane->normal.y + prev->z * plane->normal.z;
     s32 sidePrev = (distPrev + plane->d) >= lbl_8029F120;
     s32 outCount = 0;
     s32 i;
 
     for (i = 0; i < count; i++, cur++) {
-        f32 distCur = cur->x * plane->nx + cur->y * plane->ny + cur->z * plane->nz;
+        f32 distCur = cur->x * plane->normal.x + cur->y * plane->normal.y + cur->z * plane->normal.z;
         s32 sideCur = (distCur + plane->d) >= lbl_8029F120;
 
         if (sidePrev) {

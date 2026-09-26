@@ -3518,8 +3518,8 @@ game/BuildOrthoMtx44.c:
 game/ComputePointPlaneOutcode.c:
 	.text       start:0x8012CE6C end:0x8012CEC0
 
-game/SetSceneCameraLookAt.c:
-	.text       start:0x8012CEC0 end:0x8012D0D8
+game/SceneCamera.c:
+	.text       start:0x8012CEC0 end:0x8012D274
 
 game/SetVec3Fields.c:
 	.text       start:0x8012D274 end:0x8012D284

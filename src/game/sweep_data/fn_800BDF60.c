@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/sweep_data/fn_800BDF60.h"
-#include "game/SetSceneCameraLookAt.h"
+#include "game/SceneCamera.h"
 #include "game/UnitAxes.h"
 #include "game/PsVec.h"
 #include "game/Actor.h"

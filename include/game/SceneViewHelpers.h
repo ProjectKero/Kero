@@ -12,7 +12,6 @@
 void fn_8012D4A0(void *dest, s32 width, s32 height, s32 scaledWidth, s32 scaledHeight, f32 e);
 void fn_8012D48C(void *dest, s32 a, s32 color, f32 c, f32 d);
 void fn_8012D284(void *dest);
-void fn_8012D1A0(void *a, void *b);
 void fn_800BDA6C(void *a);
 
 #endif

@@ -69,7 +69,7 @@
  * Stored at g_scene+0x64 below. Real struct/field names/meaning
  * of the small constants unconfirmed. */
 
-#include "game/SetSceneCameraLookAt.h"
+#include "game/SceneCamera.h"
 
 /* Real, confirmed shared (0,0,0)/(0,1,0) constants - see
  * game/MaybeResetScene.c's own comment for the ground-truth-disasm
@@ -200,7 +200,7 @@ extern f32 lbl_8029ED14;
  *    MaybeResetScene.c's own un-chased tail-section gap.
  */
 Scene *InitScene(void) {
-    void *sub;
+    SceneView *sub;
     Scene *am = (Scene *) GameHeapAlloc(0xEF0);
     f32 rect[6];
 
@@ -244,9 +244,9 @@ Scene *InitScene(void) {
             Vec vC = lbl_8014C9D0;
             Vec vD = lbl_8014C9DC;
 
-            SetSceneCameraLookAt(sub, sub, &vC, &vD);
+            SetSceneCameraLookAt(&sub->camera, &sub->camera.eye, &vC, &vD);
         }
-        fn_8012D1A0(sub, (u8 *) sub + 0x90);
+        BuildCameraViewMtx(&sub->camera, sub->viewMtx);
         fn_800BDA6C(sub);
 
         memcpy(&am->views[1], &am->views[0], 0x3A0);

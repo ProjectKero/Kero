@@ -135,7 +135,7 @@ extern f32 lbl_8029CB74;
  * platform (raw register copy either way) but fixed for correctness). */
 #include "game/fn_800C98EC.h"
 #include "game/fn_800CA24C.h"
-#include "game/SetSceneCameraLookAt.h"
+#include "game/SceneCamera.h"
 /* fn_80134D70.h - real header (confirmed via other real callers
  * FinishHitReaction.c/ObjectTriggerCheck.c). Ground-truth disasm at both
  * of this file's own call sites (0x80017178/0x800174d0) confirms retail

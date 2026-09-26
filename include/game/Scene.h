@@ -43,9 +43,9 @@
  * them around its draw. */
 typedef struct SceneCamera {
     Vec eye;     /* +0x00 */
-    Vec unk0C;
-    Vec unk18;
-    Vec unk24;
+    Vec right;   /* +0x0C: up x forward */
+    Vec up;      /* +0x18 */
+    Vec forward; /* +0x24 */
 } SceneCamera;
 
 typedef struct SceneView {
@@ -54,13 +54,13 @@ typedef struct SceneView {
      * are individually confirmed. */
     SceneCamera camera;      /* +0x000 */
     Plane planes[6];         /* +0x030: view clip planes */
-    Mtx viewMtx;             /* +0x090: built from `camera` */
-    u8 pad0C0[0xD0 - 0xC0];
+    Mtx44 viewMtx;           /* +0x090: built from `camera` (BuildCameraViewMtx) */
     AlignedMtx44 modelMtx;   /* +0x0D0: node matrices are built here before drawing */
     u8 pad110[0x150 - 0x110];
     struct CollisionNode *lastDrawnNode; /* +0x150: whose matrix is loaded in `modelMtx` */
     void *drawStream;        /* +0x154 */
-    u8 pad158[0x1E0 - 0x158];
+    u8 pad158[0x180 - 0x158];
+    Plane cameraPlanes[6];   /* +0x180: `planes` in camera space */
     s32 focusActive;         /* +0x1E0: set once the focus fields below are filled */
     u8 pad1E4[0x1F0 - 0x1E4];
     Vec focusDir;            /* +0x1F0: eye -> focus node's box centre, normalized */

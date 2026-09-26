@@ -28,6 +28,7 @@
 #include "game/fn_8012DD0C.h"
 #include "game/fn_8013A5B8.h"
 #include "game/BuildReflectionMtx.h"
+#include "game/SceneCamera.h"
 
 extern f32 lbl_8029ECE4;
 
@@ -271,7 +272,7 @@ void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
     SetChannelMtx(2, view->projMtx);
     BuildReflectionMtx(&reflect, plane);
     savedCamera = view->camera;
-    fn_8012D1A0(view, view->viewMtx);
+    BuildCameraViewMtx(&view->camera, view->viewMtx);
     fn_801402A8(view->viewMtx, &reflect, view->viewMtx);
     SetChannelMtx(1, view->viewMtx);
     SetWindingFlipped(1);

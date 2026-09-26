@@ -36,9 +36,9 @@ extern TexturedRect lbl_8016DA20[0x7C];
 
 /* game/MaybeDrawBottleCapGalleryPanel.c, the gallery's background/chrome draw pass */
 
-M2C_UNK fn_8012D0D8(void *actor); /* still-undecompiled, called once per hovered grid slot right after SetVec3 */
 #include "game/fn_80140174.h"
 #include "game/DolphinRuntimeState.h"
+#include "game/SceneCamera.h"
 void ClearStreamBuffer(void *buffer); /* game/ClearStreamBuffer.c */
 void fn_8012DD0C(void *arg0, u32 *arg1); /* game/fn_8012DD0C.c */
 
@@ -177,11 +177,11 @@ void MaybeUpdateBottleCapGallery(void *a) {
     SetRenderOption(RENDER_OPTION_0x8B, g_scene->field0x08);
 
     if (M2C_FIELD(ctx, f32 *, 0x38) > lbl_8029E760) {
-        void *focusActor = g_scene->activeView;
+        SceneView *view = g_scene->activeView;
         Mtx44 identA; /* built once, never mutated - passed as every fn_80129A10 call's constant 4th arg below */
 
-        SetVec3(focusActor, lbl_8029E734, lbl_8029E72C, lbl_8029E764);
-        fn_8012D0D8(focusActor);
+        SetVec3(&view->camera.eye.x, lbl_8029E734, lbl_8029E72C, lbl_8029E764);
+        UpdateSceneViewPlanes(view);
         ClearStreamBuffer(g_scene->streamBuffer);
         Mtx44Identity(identA);
 
@@ -193,8 +193,8 @@ void MaybeUpdateBottleCapGallery(void *a) {
                 Mtx44 identB;
                 Mtx44 rowMtx;
                 f32 axisVec[3];
-                f32 dx = M2C_FIELD(focusActor, f32 *, 0x0) - slotZ;
-                f32 dy = M2C_FIELD(focusActor, f32 *, 0x8) - lbl_8029E76C;
+                f32 dx = view->camera.eye.x - slotZ;
+                f32 dy = view->camera.eye.z - lbl_8029E76C;
                 f32 distSq = (dx * dx) + (dy * dy);
                 void *targetActor;
 
@@ -227,7 +227,7 @@ void MaybeUpdateBottleCapGallery(void *a) {
                     M2C_FIELD(targetActor, f32 *, 0x40) = lbl_8029E76C;
                     M2C_FIELD(targetActor, f32 *, 0x3C) = M2C_FIELD(ctx, f32 *, 0x38);
                     Mtx44ToMtx33(identB, (u8 *) targetActor + 0x44);
-                    fn_80129A10(focusActor, targetActor, g_scene->shapeTable, identA);
+                    fn_80129A10(view, targetActor, g_scene->shapeTable, identA);
                 }
 
                 {

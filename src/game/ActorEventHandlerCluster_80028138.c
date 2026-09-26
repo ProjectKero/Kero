@@ -5,7 +5,7 @@
 #include "game/MaybeInitActorVec6AndAngleFields.h"
 #include "game/fn_800BD57C.h"
 #include "game/SetupVec3AddPairedSingle.h"
-#include "game/SetSceneCameraLookAt.h"
+#include "game/SceneCamera.h"
 #include "game/SetupActorFogCurveParams.h"
 #include "game/SetVec3Fields.h"
 #include "game/BuildRotationMatrices.h"
