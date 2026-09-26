@@ -17,7 +17,7 @@
 
 extern u8 lbl_80173040[0x1F0]; /* real declaration, game/sweep_data/sweep_data_8016F3C0.c */
 extern u8 lbl_80173230[0x150]; /* real neighbor .data object immediately after lbl_80173040 (game/sweep_data/sweep_data_8016F3C0.c) - this function's own per-rank s16 whole/fraction pair lives at this object's own +0x108, see this file's own top comment */
-extern void *lbl_801661D0[30]; /* game/sweep_data/sweep_data_80164714.c, 5 entries per language x 6 languages */
+extern void *lbl_801661D0[30]; /* game/GameStates_3.c (rejoined out of the old sweep_data_80164714.c), 5 entries per language x 6 languages */
 extern void *g_characterNameTable[6]; /* game/sweep_data/sweep_data_801696EC.c: one 20-entry per-language name-roster pointer per language */
 extern f32 lbl_8029BDA0; /* real base for fn_801397D0's own sda21-addressed table arg (passed as an SDA-relative literal, not a real address-of) */
 extern f32 lbl_8029EC08, lbl_8029EC0C, lbl_8029EC10, lbl_8029EC14, lbl_8029EC18;
