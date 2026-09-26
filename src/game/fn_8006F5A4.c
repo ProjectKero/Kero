@@ -2,6 +2,7 @@
 #include "m2c_macros.h"
 #include "game/fn_8006F550.h"
 #include "game/WidgetRecord.h"
+#include "game/sweep_data/sweep_data_8016A5F8.h"
 
 extern void *lbl_8029C0D8; /* results-screen context blob, see game/
                              * FreeRecordHeapBuffers.c's own extern comment -
@@ -72,13 +73,11 @@ void fn_8006F550(s32 a, s32 b, s32 c) {
  * left as an honest, accepted gap rather than guessing further.
  */
 M2C_UNK BindTextTexture(s32);                       /* extern */
-M2C_UNK DrawQuad(void *, M2C_UNK);                  /* extern */
 M2C_UNK MaybeFlushChannelState();                   /* extern */
 M2C_UNK MaybeResetTevStage(M2C_UNK);                /* extern */
 M2C_UNK SetRenderOption(M2C_UNK, M2C_UNK);     /* extern */
 M2C_UNK MaybeSetTevStageParam(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
-extern u8 lbl_8016C4D8[0x130];
-extern void *lbl_8029C0D8;
+
 
 s32 fn_8006F5A4(void *arg0, s32 arg1) {
     if (arg1 == 3) {
@@ -89,7 +88,7 @@ s32 fn_8006F5A4(void *arg0, s32 arg1) {
         MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
         MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
         MaybeFlushChannelState();
-        DrawQuad(lbl_8016C4D8 + 0x50, 1);
+        DrawQuad(&lbl_8016C4D8[8], 1);
     } else if (arg1 > 3) {
     }
     return 0;
