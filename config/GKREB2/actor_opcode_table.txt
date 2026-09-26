@@ -358,10 +358,10 @@
 343 OpForwardTwoValues23
 344 RequestScorecardTransition
 345 OpRequestScorecardTransition
-346 ForwardToFn8007D69C
-347 OpForwardThreeValues2
+346 OpClearWeightedRollTables
+347 OpAddWeightedRollOutcome
 348 ForwardToNop8007D640
-349 OpForwardValueToDestField0x10_12
+349 OpRollWeightedTable
 350 OpForwardValueToDestField0x10_13
 351 OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter
 352 ForwardToFn8007D358

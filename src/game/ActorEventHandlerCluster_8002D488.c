@@ -31,9 +31,7 @@
 #include "game/fn_8007D358.h"
 #include "game/fn_8007D40C.h"
 #include "game/fn_8007D4F0.h"
-#include "game/fn_8007D5A8.h"
-#include "game/fn_8007D644.h"
-#include "game/fn_8007D69C.h"
+#include "game/WeightedRollTable.h"
 #include "game/fn_80083E58.h"
 #include "game/ActorManager.h"
 #include "game/OpForwardActorInitValue32.h"
@@ -43,17 +41,17 @@
 #include "game/OpForwardParams3_4.h"
 #include "game/OpForwardParams3_5.h"
 #include "game/OpForwardTableLookupByCode.h"
-#include "game/OpForwardThreeValues2.h"
+#include "game/OpAddWeightedRollOutcome.h"
 #include "game/OpForwardTwoValues17.h"
 #include "game/OpForwardTwoValues24.h"
 #include "game/OpForwardTwoValues30.h"
-#include "game/OpForwardValueToDestField0x10_12.h"
+#include "game/OpRollWeightedTable.h"
 #include "game/OpForwardValueToDestField0x10_14.h"
 #include "game/OpForwardValueToDestField0x10_4.h"
 #include "game/OpForwardValueToDestField0x10_5.h"
 #include "game/ForwardToFn8007D358.h"
 #include "game/ForwardToNop8007D640.h"
-#include "game/ForwardToFn8007D69C.h"
+#include "game/OpClearWeightedRollTables.h"
 #include "game/DolphinRuntimeState.h"
 
 extern f32 kOneThirtieth;
@@ -248,15 +246,11 @@ void ForwardToFn8007D358(ActorEventRecord *record, void *stack) {
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Part of the large MaybeForwardValueToDestField0x10_N cluster sharing one
- * exact shape: call a 1-arg getter with `stack[-1]`, store its return value
- * into dest->result - same "dest+0x10" result-buffer convention as
- * game/GetActorExtraDataField.c. This variant's getter (fn_8007D5A8) is still
- * unconfirmed.
+ * Rolls weighted table `stack[-1]` into dest->result.
  */
-void OpForwardValueToDestField0x10_12(ActorEventRecord *dest, void *stackRaw) {
+void OpRollWeightedTable(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = fn_8007D5A8(stack[-1]);
+    dest->result = RollWeightedTable(stack[-1]);
 }
 
 /**
@@ -276,12 +270,12 @@ void ForwardToNop8007D640(ActorEventRecord *record, void *stack) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Target not independently landed. Forwards 3 argSlots values (see
- * game/ActorEventRecord.h) to a 3-arg target.
+ * Adds outcome `stack[-2]` with weight `stack[-1]` to weighted table
+ * `stack[-3]`.
  */
-void OpForwardThreeValues2(ActorEventRecord *dest, void *stackRaw) {
+void OpAddWeightedRollOutcome(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_8007D644(stack[-3], stack[-2], stack[-1]);
+    AddWeightedRollOutcome(stack[-3], stack[-2], stack[-1]);
 }
 
 /**
@@ -289,12 +283,10 @@ void OpForwardThreeValues2(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Transparent void(void) forwarder to fn_8007D69C (game/fn_8007D69C.c
- * - clears the first 0x232 bytes of the shared lbl_80263F10 record
- * array).
+ * Clears every weighted roll table.
  */
-void ForwardToFn8007D69C(ActorEventRecord *record, void *stack) {
-    fn_8007D69C();
+void OpClearWeightedRollTables(ActorEventRecord *record, void *stack) {
+    ClearWeightedRollTables();
 }
 
 /**

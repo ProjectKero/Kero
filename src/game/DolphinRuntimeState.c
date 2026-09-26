@@ -15,6 +15,7 @@
 #include "game/ConfigState.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/fn_8004EA90.h"
+#include "game/WeightedRollTable.h"
 
 /* Real backing storage for a 0x7D20-byte .bss region (0x802624E0-
  * 0x8026A200), previously an unclaimed auto blob despite several of its
@@ -61,7 +62,7 @@ u8 g_saveDataBuffer[0x418];
 u8 lbl_802641D8[0xA8];
 u8 lbl_802641C0[0x18];
 u8 lbl_80264148[0x78];
-u8 lbl_80263F10[0x238];
+WeightedRollTables g_weightedRollTables;
 u32 lbl_80263EC8[18];
 u8 lbl_80263EA0[0x28];
 u8 lbl_80263E18[0x88];

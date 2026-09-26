@@ -385,7 +385,7 @@
 #include "game/OpForwardTableLookupThreeVectors.h"
 #include "game/OpForwardThreeFloats1.h"
 #include "game/OpForwardThreeValues1.h"
-#include "game/OpForwardThreeValues2.h"
+#include "game/OpAddWeightedRollOutcome.h"
 #include "game/OpForwardThreeValuesOneFloat1.h"
 #include "game/OpForwardThreeValuesResult1.h"
 #include "game/OpForwardThreeValuesWithSelf.h"
@@ -433,7 +433,7 @@
 #include "game/OpForwardValueToDestField0x10_1.h"
 #include "game/OpForwardValueToDestField0x10_10.h"
 #include "game/OpForwardValueToDestField0x10_11.h"
-#include "game/OpForwardValueToDestField0x10_12.h"
+#include "game/OpRollWeightedTable.h"
 #include "game/OpForwardValueToDestField0x10_13.h"
 #include "game/OpForwardValueToDestField0x10_14.h"
 #include "game/OpForwardValueToDestField0x10_15.h"
@@ -537,7 +537,7 @@
 #include "game/ForwardVoidCallToFn800CD028.h"
 #include "game/ForwardToFn8007D358.h"
 #include "game/ForwardToNop8007D640.h"
-#include "game/ForwardToFn8007D69C.h"
+#include "game/OpClearWeightedRollTables.h"
 
 
 void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
@@ -887,10 +887,10 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardTwoValues23, /* 343 */
     RequestScorecardTransition, /* 344 */
     OpRequestScorecardTransition, /* 345 */
-    ForwardToFn8007D69C, /* 346 */
-    OpForwardThreeValues2, /* 347 */
+    OpClearWeightedRollTables, /* 346 */
+    OpAddWeightedRollOutcome, /* 347 */
     ForwardToNop8007D640, /* 348 */
-    OpForwardValueToDestField0x10_12, /* 349 */
+    OpRollWeightedTable, /* 349 */
     OpForwardValueToDestField0x10_13, /* 350 */
     OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter, /* 351 */
     ForwardToFn8007D358, /* 352 */
