@@ -57,8 +57,8 @@ s32 MaybeGetConfigField0x44(void); /* real def src/game/GetConfigField0x44.c, no
  * runs a checksum check (`fn_800A1200(state+0x8C, 0, state+0x2E3224, 0x414)`
  * against the stored `state->0x2E3220` value) gated behind
  * `MaybeGetConfigField0x38()`/`MaybeGetConfigFieldRatio0x34Over0x3C()`
- * threshold checks, then cross-checks 3 more `state->0x2E32xx` fields
- * against `g_saveDataBuffer`'s own +4/+8/+0xC header fields (return 0xE on
+ * threshold checks, then cross-checks `state->0x2E3224..0x2E322C`
+ * against `g_saveDataBuffer`'s +4 word and +8 u64 header fields (return 0xE on
  * mismatch, 8 on match). If `state->unk74` does NOT match
  * `MaybeGetConfigField0x44()`, returns a real branchless
  * `(g_saveDataBuffer[0x13] != 0) ? 8 : 9` (the exact `neg|or,srawi,+9` bit
@@ -70,27 +70,9 @@ s32 MaybeGetConfigField0x44(void); /* real def src/game/GetConfigField0x44.c, no
  * comment and this cluster's own UpdateSaveCardMountPhase.c/UpdateSaveCardWritePhase.c - real struct
  * not decoded, offsets confirmed via direct disasm only.
  *
- * NonMatching: real logic 100% confirmed (every case's own switch target,
- * field write, and return value cross-checked instruction-for-instruction
- * against ground-truth disasm - no missing/extra logic; the switch's case
- * bodies were even reordered in source to reproduce retail's own real
- * compare-chain block layout exactly, which alone closed the diff from 102
- * down to 12 real word diffs).
- *
- * The matched record's `+0x5F60` field read's `add+lwz` vs `addi+lwzx`
- * register/instruction-selection tie (3 of those 12 diffs) is now CLOSED:
- * computing `rec` via two SEQUENTIAL statements instead of one combined
- * pointer-arithmetic expression - `rec = (u8 *) state; rec = rec +
- * index * 0x5B40;` rather than `rec = (u8 *) state + index * 0x5B40;` -
- * makes MWCC's -O4 pick retail's real `add+lwz` shape (confirmed via a
- * real project rebuild, same technique that also fixed the identical tie
- * in game/fn_8009E0C4.c). Remaining 9/584 real words are a single
- * confirmed pure register-selection tie: a 2-register swap (r0/r4 vs
- * r3/r5) in the g_saveDataBuffer+8/+0xC XOR-then-OR block. Tried multiple
- * XOR/OR operand orderings by hand plus 2 separate decomp-permuter genetic
- * runs (~4,450 combined tie-or-better candidates, ~100 minutes of search,
- * best score never beat 70/0 in either run) - a confirmed plateau, not
- * chased further.
+ * The buffer's +8..+0xF header is one u64, compared whole. `rec` is
+ * computed in two statements (base, then `+ index * 0x5B40`), which is
+ * what gives retail's add+lwz.
  */
 s32 ValidateSaveRecordMagicChecksum(void *state, PadSlot *pad, f32 dt) {
     s32 result;
@@ -138,8 +120,7 @@ s32 ValidateSaveRecordMagicChecksum(void *state, PadSlot *pad, f32 dt) {
                     return 0xC;
                 }
                 if (*(u32 *) (g_saveDataBuffer + 4) != *(u32 *) (cfg + 0x3224) ||
-                    ((*(u32 *) (g_saveDataBuffer + 8) ^ *(u32 *) (cfg + 0x3228)) |
-                     (*(u32 *) (g_saveDataBuffer + 0xC) ^ *(u32 *) (cfg + 0x322C))) != 0) {
+                    *(u64 *) (g_saveDataBuffer + 8) != *(u64 *) (cfg + 0x3228)) {
                     return 0xE;
                 }
                 return 8;
