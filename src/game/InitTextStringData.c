@@ -4,11 +4,11 @@
 #include "game/fn_80137D7C.h"
 #include "game/fn_80137D8C.h"
 #include "game/Message.h"
+#include "game/sweep_data/sweep_data_801733B0.h"
 
 /* Real DVD-asset handles: real address+size confirmed via disasm (see this
  * file's own top comment below). */
 extern u8 lbl_801733B0[];
-extern u8 lbl_8017BC5C[];
 extern s32 lbl_8029BDA8;
 extern s32 lbl_8029BDAC;
 
@@ -73,6 +73,6 @@ void InitTextStringData(void) {
     }
 
     if (lbl_8029C1BC == NULL) {
-        lbl_8029C1BC = (void *) fn_800A112C((u32) lbl_8017BC5C, lbl_8029BDAC, &size);
+        lbl_8029C1BC = (void *) fn_800A112C((u32) &lbl_8017BC5C, lbl_8029BDAC, &size);
     }
 }
