@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/CollisionNode.h"
 #include "game/TestSweepVsFacePlaneAndPolygon.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
@@ -12,9 +12,9 @@
 
  /* game/TestSweepVsFacePlaneAndPolygon.c, now decompiled */
 
-/* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a given
+/* 8-byte-stride table at g_scene->unk4c; reading `+8` off a given
  * index actually lands on the NEXT slot's own first field - same
- * struct-array-subscript trick as OpCopyActorManagerLookupFieldsToExtraData.c/TestPointWithinScaledRadiusOfAabb.c. */
+ * struct-array-subscript trick as OpCopySceneLookupFieldsToExtraData.c/TestPointWithinScaledRadiusOfAabb.c. */
 typedef struct {
     s32 field0;
     u8 pad[4];
@@ -52,7 +52,7 @@ static void MaybeAccumulateRecordOutput(register void *out, register void *recor
  * @note Size: 0x12C
  * @note Match: 86.51% (fuzzy)
  *
- * `a`'s own `+0x14` u16 indexes g_actorManager's `+0x4c` table (see
+ * `a`'s own `+0x14` u16 indexes g_scene's `+0x4c` table (see
  * TestPointWithinScaledRadiusOfAabb.c for the same table/indexing trick) to find an entry
  * whose own `+0x20`/`+0x22` u16 pair selects a sub-range of a variable-
  * length-record list at entry+0x30 (same node/entry co-iteration idiom,
@@ -84,7 +84,7 @@ s32 AccumulateSweepAgainstFaceRecordList(void *a, void *b, void *c, void *d, f32
     CollisionNode *a1 = (CollisionNode *) a;
     CollisionNode *b1 = (CollisionNode *) b;
     f32 *c1 = (f32 *) c;
-    ActorManager *mgr = g_actorManager;
+    Scene *mgr = g_scene;
     u8 record[0x160] __attribute__((aligned(8)));
     s32 found = 0;
     s32 i;

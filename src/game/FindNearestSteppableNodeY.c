@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/CollisionNode.h"
 #include "game/QueryCollisionTreeRange.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/SharedConstants.h"
 
 
@@ -28,8 +28,8 @@ static f32 PsAbs(register f32 x) {
  * Adjacent to the previously-unclaimed 33-function cluster. Queries
  * game/QueryCollisionTreeRange.c's octree AABB range search around `pos` (a `radius`-
  * sized box, with extra `lbl_8029ED84` padding on the Y axis only) against
- * `g_actorManager`'s own root node (`g_actorManager->poolNodeListHead`,
- * see include/game/ActorManager.h) with type
+ * `g_scene`'s own root node (`g_scene->poolNodeListHead`,
+ * see include/game/Scene.h) with type
  * mask 0x104, then walks the returned singly-linked node list (each via
  * its own `+0x1C` field) looking for the node whose Y-axis "value"
  * (`node->0x30 + node->0x3c`) is closest to `pos`'s own Y (`arg1[1]`) -
@@ -47,7 +47,7 @@ static f32 PsAbs(register f32 x) {
  *
  * `self` (r3) is a genuinely dead leading parameter - ground-truth disasm
  * confirms the real function never reads it (immediately overwrites r3
- * with `g_actorManager` before ever consulting it); the caller (fn_80010C58,
+ * with `g_scene` before ever consulting it); the caller (fn_80010C58,
  * @0x80010D48) passes its own first argument straight through. Confirmed
  * via the real caller's register setup (`mr r3,r26; mr r4,r31(pos);
  * mr r5,...outValue; mr r6,...outNode`) that the true signature has this
@@ -83,7 +83,7 @@ s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outN
     qMin[2] = pos[2] - radius;
     qMax[2] = pos[2] + radius;
 
-    list = QueryCollisionTreeRange(g_actorManager->poolNodeListHead, qMin, qMax, 0x104);
+    list = QueryCollisionTreeRange(g_scene->poolNodeListHead, qMin, qMax, 0x104);
     if (list == NULL) {
         return 0;
     }

@@ -4,7 +4,7 @@
 #include "game/fn_80030964.h"
 #include "game/SetActorSpawnRecordFlagBit0x8000.h"
 #include "game/AllocNextZeroedTableEntry.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/OpForwardPtrTwoValues1.h"
 #include "game/OpSetVec3FieldViaIndirectPtr0x30.h"
 #include "game/AlignedVec4.h"
@@ -164,7 +164,7 @@ void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *stack) {
  * ground-truth disasm.
  *
  * `res = ResolveRelOffsetEntry(record->ownerPtr, stack[-1])` resolves a
- * source record; `dest = AllocNextZeroedTableEntry(g_actorManager->unk58)` allocates
+ * source record; `dest = AllocNextZeroedTableEntry(g_scene->unk58)` allocates
  * (or fetches) the destination. If `dest` is non-NULL: copies
  * `res->unk4` (an integer "kind" selector) verbatim to `dest->unk0`,
  * then quantizes 3 separate float triples (`res+0x8`/`res+0x14`/
@@ -191,7 +191,7 @@ void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *stack) {
 void OpBuildQuantizedColorEntry(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     s32 res = ResolveRelOffsetEntry((s32) record->ownerPtr, argStack[-1]);
-    u8 *dest = (u8 *) AllocNextZeroedTableEntry((s32) g_actorManager->spawnRecordTable);
+    u8 *dest = (u8 *) AllocNextZeroedTableEntry((s32) g_scene->spawnRecordTable);
 
     if (dest != NULL) {
         u8 *r = (u8 *) res;
@@ -318,14 +318,14 @@ void OpBuildQuantizedColorEntry(ActorEventRecord *record, void *stack) {
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Reads g_actorManager's own +0x58 field (same field as
+ * Reads g_scene's own +0x58 field (same field as
  * game/ForwardPoolFieldToArrayCopy.c) and forwards it plus 2 argSlots values
  * to SetActorSpawnRecordFlagBit0x8000
  * (game/SetActorSpawnRecordFlagBit0x8000.c), no result stored.
  */
 void OpForwardPtrTwoValues1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetActorSpawnRecordFlagBit0x8000((s32) g_actorManager->spawnRecordTable, stack[-2], stack[-1]);
+    SetActorSpawnRecordFlagBit0x8000((s32) g_scene->spawnRecordTable, stack[-2], stack[-1]);
 }
 
 /**

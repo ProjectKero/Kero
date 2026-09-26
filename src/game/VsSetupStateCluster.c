@@ -3,12 +3,12 @@
 #include "game/MaybeInitVsSetupState.h"
 #include "game/MainLoop.h"
 #include "m2c_macros.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/GameSystem.h"
 #include "game/DvdReadMode.h"
 #include "game/MaybeExitVsSetupState.h"
 #include "game/MaybeReleaseObjectPoolNodes.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/MaybeResetScene.h"
 #include "game/GameHeap.h"
 #include <dolphin/mtx.h>
 #include <string.h>
@@ -154,8 +154,8 @@ void UpdateVsWizardCursorWidgetPos(void *wizard) {
  * structural lever (e.g. the shared-pointer-helper-function trick that
  * has closed wholesale register swaps elsewhere in this project).
  *
- * Then: ClearPadSlotFlags(1), MaybeReleaseObjectPoolNodes(g_actorManager,
- * state+0x1ce4), MaybeResetActorManager(g_actorManager), GameHeapFree(state),
+ * Then: ClearPadSlotFlags(1), MaybeReleaseObjectPoolNodes(g_scene,
+ * state+0x1ce4), MaybeResetScene(g_scene), GameHeapFree(state),
  * state = NULL - the identical teardown sequence game/MaybeExitGashaponState.c
  * already established (this state's own object-pool-chain offset is
  * +0x1ce4 here vs Gashapon's +0x400 - a real, much larger state blob).
@@ -191,8 +191,8 @@ void MaybeExitVsSetupState(void) {
     }
 
     ClearPadSlotFlags(1);
-    MaybeReleaseObjectPoolNodes(g_actorManager, (u8 *) g_vsSetupState + 0x1ce4);
-    MaybeResetActorManager(g_actorManager);
+    MaybeReleaseObjectPoolNodes(g_scene, (u8 *) g_vsSetupState + 0x1ce4);
+    MaybeResetScene(g_scene);
     GameHeapFree(g_vsSetupState);
     g_vsSetupState = NULL;
 }
@@ -229,8 +229,8 @@ void MaybeExitVsSetupState(void) {
  * 1) GameHeapAlloc(0x9170), stored into g_vsSetupState, zeroed, plus a
  *    separate zero of g_levelTransitionParams (0xAC bytes).
  * 2) Common state-transition housekeeping shared with several other
- *    Init*State functions (MaybeResetActorManager, ResetFontAtlases,
- *    SetDvdReadMode(1), fn_800AD458(g_actorManager, g_stateAssetTable+0x14,
+ *    Init*State functions (MaybeResetScene, ResetFontAtlases,
+ *    SetDvdReadMode(1), fn_800AD458(g_scene, g_stateAssetTable+0x14,
  *    0, 0)) plus one call to fn_80142330 building a rotation matrix
  *    (-0.2, pi, 0.0) into a local Mtx44 that's never read afterward -
  *    confirmed dead output via disasm (r3 is not read again before the
@@ -240,10 +240,10 @@ void MaybeExitVsSetupState(void) {
  *    (`clrlwi`/`subfic`/`stwux`) here, same established convention as
  *    game/LevelState.c's own aligned `colorStart`/`colorEnd` locals (see that
  *    file's own comment for the fuller evidence trail).
- * 3) InitObjectPoolNodes(g_actorManager, wizard+0x1CE4, 4).
+ * 3) InitObjectPoolNodes(g_scene, wizard+0x1CE4, 4).
  * 4) If g_renderSlotHandleTable[0] (a real render-slot handle) is non-NULL, looks
  *    up that slot's own +0x14 icon id against a SEPARATE 8-byte-stride
- *    table reached via g_actorManager's own +0x4C field (structurally
+ *    table reached via g_scene's own +0x4C field (structurally
  *    similar to, but a different table from, the g_renderState+0x1168
  *    chain seen in game/ActorEventHandlerCluster_80026630.c's own
  *    OpOrChainElementFieldAlt), then calls GetTextureCacheSlot and
@@ -267,7 +267,7 @@ void MaybeExitVsSetupState(void) {
  *    +0x10C sub-tables into 3 0x300-byte text-panel buffers at the
  *    wizard's own +0x84/+0x384/+0x684, each storing its own return byte
  *    at +0x81/+0x82/+0x83.
- * 8) Resets the actor manager's own viewport (g_actorManager+0xC, same
+ * 8) Resets the scene's own viewport (g_scene+0xC, same
  *    confirmed field as game/ScorecardStateInit.c's own "viewport"
  *    finding) via SetVec3(viewport, 0.0, 0.5, -1.4) then a 9-float
  *    identity-shaped basis write (+0xC..+0x2C). Retail preloads all 10
@@ -325,7 +325,7 @@ void MaybeExitVsSetupState(void) {
 void MaybeInitVsSetupState(void) {
     VsSetupStateRodata *table = &lbl_8014A740;
     void *saveSlot = g_currentSaveSlot;
-    ActorManager *actorManager = g_actorManager;
+    Scene *scene = g_scene;
     u8 *w;
     AlignedMtx44 unusedMtx;
     AlignedColor4f colorStart;
@@ -342,17 +342,17 @@ void MaybeInitVsSetupState(void) {
     memset(w, 0, 0x9170);
     memset(&g_levelTransitionParams, 0, 0xAC);
 
-    MaybeResetActorManager(actorManager);
+    MaybeResetScene(scene);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(actorManager, &g_stateAssetTable[5], 0, 0);
+    fn_800AD458(scene, &g_stateAssetTable[5], 0, 0);
     fn_80142330(unusedMtx.m, lbl_8029E4C8, lbl_8029E4CC, lbl_8029E4AC);
-    InitObjectPoolNodes(actorManager, w + 0x1CE4, 4);
+    InitObjectPoolNodes(scene, w + 0x1CE4, 4);
 
     if ((u32) g_renderSlotHandleTable[0] != 0) {
         void *slot = (void *) g_renderSlotHandleTable[0];
         s32 iconId = *(u16 *) ((u8 *) slot + 0x14);
-        u8 *renderTable = (u8 *) actorManager->shapeTable;
+        u8 *renderTable = (u8 *) scene->shapeTable;
         s32 elemOff = iconId * 8 + 8;
         void *elem = *(void **) (elemOff + renderTable);
         s32 texIndex = *(u16 *) ((u8 *) elem + 0x2E);
@@ -446,7 +446,7 @@ void MaybeInitVsSetupState(void) {
     M2C_FIELD(w, u8 *, 0x83) = fn_80063B10(w + 0x684, table->noHumanPlayerText, 0x80, 0x15F, 0x1A);
 
     {
-        void *viewport = actorManager->primaryWidget;
+        void *viewport = scene->activeView;
 
         *(u8 *) ((u8 *) viewport + 0x2F0) = 0;
 

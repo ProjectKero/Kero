@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/GameState.h"
 #include "game/DrawGradientQuad.h"
 #include "game/DrawOffsetQuad.h"
@@ -41,7 +41,7 @@ extern void *lbl_8029C0F0;     /* scorecard-screen context blob, see game/Scorec
  * below get filled in). Then, unless the game is frame-suspended: resets
  * text-window/render state, draws the fullscreen gradient background
  * (`ctx+0x28`/`+0x2C` colors), binds a render-slot handle
- * (`g_renderSlotHandleTable[6]`, the SAME "handle -> `+0x14` count -> `g_actorManager
+ * (`g_renderSlotHandleTable[6]`, the SAME "handle -> `+0x14` count -> `g_scene
  * +0x4C` array" indirection game/fn_80065680.c's own Shop-screen draw
  * helper already established) and draws a 9-row x 6-column grid of
  * `lbl_8016C9B0`-sourced quads (9 rows, 6 columns - the "9-column tile
@@ -129,7 +129,7 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
         if (ctx[0x18] != 0) {
             void *countHolder = (void *) g_renderSlotHandleTable[6];
             u16 count = *(u16 *) ((u8 *) countHolder + 0x14);
-            u8 *nested = (u8 *) g_actorManager->shapeTable;
+            u8 *nested = (u8 *) g_scene->shapeTable;
             void *item = nested + count * 8;
             void *itemField8 = *(void **) ((u8 *) item + 8);
             unsigned int packed = ctx[0x1E];
@@ -174,7 +174,7 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
         } else {
             void *countHolder = (void *) g_renderSlotHandleTable[6];
             u16 count = *(u16 *) ((u8 *) countHolder + 0x14);
-            u8 *nested = (u8 *) g_actorManager->shapeTable;
+            u8 *nested = (u8 *) g_scene->shapeTable;
             void *item = nested + count * 8;
             void *itemField8 = *(void **) ((u8 *) item + 8);
             u8 packed;

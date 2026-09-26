@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void CopyActorManagerSlotWidget(void *pool, s32 destSlot, s32 srcSlot);
+void CopySceneSlotView(void *pool, s32 destSlot, s32 srcSlot);
 
 #endif

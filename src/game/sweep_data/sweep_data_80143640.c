@@ -60,11 +60,11 @@
          * lbl_80144568/lbl_80144574 (Vec, game/ActorEventHandlerCluster_8002AE94.c)
            - CONFIRMED via direct DOL byte read to both be the zero vector
              {0,0,0}
-         * lbl_8014C9D0/lbl_8014C9DC (Vec, game/InitActorManager.c,
-           game/MaybeResetActorManager.c) - CONFIRMED via direct DOL byte
+         * lbl_8014C9D0/lbl_8014C9DC (Vec, game/InitScene.c,
+           game/MaybeResetScene.c) - CONFIRMED via direct DOL byte
            read: lbl_8014C9D0 = {0,1,0} ("up"), lbl_8014C9DC = {0,0,0}
            (zero) - the OPPOSITE assignment from what
-           game/MaybeResetActorManager.c's own existing comment claimed
+           game/MaybeResetScene.c's own existing comment claimed
            (fixed there in the same pass as this file, see that file's own
            updated comment)
 

@@ -7,7 +7,7 @@ extern const f32 kFltMax; /* FLT_MAX - AABB min-init constant */
 extern const f32 kNegFltMax; /* -FLT_MAX - AABB max-init constant */
 
 /* Not yet decompiled (real single-arg "allocate one pool element" helper,
- * already-confirmed real 1-arg shape via game/DrawChampionActorManagerFrame.c-class callers
+ * already-confirmed real 1-arg shape via game/DrawChampionSceneFrame.c-class callers
  * project-wide) - out of this claim's own scope. */
 
 /* Real sibling, immediately after this function in the same

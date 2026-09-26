@@ -62,7 +62,7 @@
 47 OpSpawnActorFromList
 48 OpSetActorExtraDataFloatField0xC
 49 OpSetActorExtraDataRotationMatrix3x3Fields
-50 OpCopyActorManagerLookupFieldsToExtraData
+50 OpCopySceneLookupFieldsToExtraData
 51 OpForwardExtraDataField0x6Bit
 52 OpForwardResolvedOffsetToHelper0x10
 53 OpForwardPtrTwoValues1
@@ -190,7 +190,7 @@
 175 OpSetChannelFloatField0x50Conditional
 176 OpForwardTwoValues14
 177 OpSetGameContextByte0x2F0
-178 OpForwardAxisAngleToActorManagerRotation
+178 OpForwardAxisAngleToSceneRotation
 179 OpForwardPtrThreeFloats1
 180 OpForwardActorPairWithBuiltVec3
 181 OpForwardActorPair
@@ -263,7 +263,7 @@
 248 OpForwardTableLookupScaledFloat7
 249 OpForwardTableLookupWithResult1
 250 OpForwardThreeValuesOneFloat1
-251 OpSetActorManagerPositionFromRotatedOffset
+251 OpSetScenePositionFromRotatedOffset
 252 OpForwardTableLookupThreeVectors
 253 OpForwardParams3_2
 254 RequestPicwickTransition
@@ -375,8 +375,8 @@
 360 OpForwardValueToDestField0x10_14
 361 OpForwardParams3_5
 362 Nop_8013615C
-363 OpForwardActorManagerFieldValueAndVec3_1
-364 OpGetActorManagerElementField0x70Component
+363 OpForwardSceneFieldValueAndVec3_1
+364 OpGetSceneElementField0x70Component
 365 OpForwardActorInitValue3
 366 OpForwardValueFloatAndTwoValues1
 367 OpForwardParams3_6
@@ -393,7 +393,7 @@
 378 OpForwardSpawnParams
 379 OpForwardActorSixFloatArray1
 380 OpSetLevelDataField0x85F8
-381 OpSetActorManagerSlotAndMaskField0x10
+381 OpSetSceneSlotAndMaskField0x10
 382 OpForwardTwoValues29
 383 OpForwardIntEvent6
 384 OpForwardIntEvent5
@@ -453,7 +453,7 @@
 438 OpForwardActorInitValueWithResolvedOffsetAlt
 439 OpForwardActorInitValueWithResolvedOffset
 440 OpInitSecondGrowState
-441 OpSetActorManagerRotationFromEulerAngles
+441 OpSetSceneRotationFromEulerAngles
 442 OpOrActorExtraDataFlagBits
 443 OpAndcActorExtraDataFlagBits
 444 OpSetGlobalStateFlagByte
@@ -497,7 +497,7 @@
 482 OpSelectLevelTransitionCandidates
 483 OpReadSoundEngineField
 484 OpCheckSoundEngineKeyCache
-485 OpSetActorManagerVec3Field
+485 OpSetSceneVec3Field
 486 OpForwardIntThreeFloats3
 487 OpForwardZeroTwoValues1
 488 OpApplyUnlockMask

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/DvdAssetPaths.h"
 #include "game/MainLoop.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
 #include "m2c_macros.h"
@@ -17,7 +17,7 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/GetStride0xCArrayElementAddress.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/MaybeResetScene.h"
 #include "game/MTRandom.h"
 #include "game/SetupHubTransitionHintWidget.h"
 #include "game/StoreDualSlotValue.h"
@@ -154,7 +154,7 @@ static void LoadSaveSlotSelectTextureAssets(char **path, void *ctx) {
  * this is far larger than the currently-modeled struct fields, most of it
  * almost certainly the trailing per-sub-asset TextureCacheEntry[]
  * run LoadSaveSlotSelectTextureAssets populates plus further decoded-texture scratch space not
- * named this pass), resets the actor manager and font atlases, opens a
+ * named this pass), resets the scene and font atlases, opens a
  * AllocWidgetRecord-allocated UI widget/"record" (real 4-arg `(6, 0xE0, 0x14, 8)`
  * shape, same allocator CharacterSelectState.widget uses) and configures it
  * via fn_800BAF34 (real 3-arg `(widget, 0xA, 0x16)` shape - m2c badly
@@ -185,7 +185,7 @@ void MaybeInitSaveSlotSelectState(void) {
     extern f32 lbl_8029EAF0; /* 1.0f */
     extern f32 lbl_8029EB04; /* 0.5f */
 
-    ActorManager *actorManager = g_actorManager;
+    Scene *scene = g_scene;
     SaveSlotSelectState *ctx;
 
     g_currentSaveSlot = NULL;
@@ -194,7 +194,7 @@ void MaybeInitSaveSlotSelectState(void) {
 
     if (ctx != NULL) {
         memset(ctx, 0, 0x2DF9E0);
-        MaybeResetActorManager(actorManager);
+        MaybeResetScene(scene);
         ResetFontAtlases();
         FreeAllWidgetRecords();
         ReleaseAllPadTriggerPopupRecords();

@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/MaybeInitGashaponState.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/MaybeUpdateGashaponState.h"
 #include "game/DrawQuad.h"
 #include "game/DrawOffsetQuad.h"
@@ -10,7 +10,7 @@
 #include "game/DrawGradientQuad.h"
 #include "game/ForwardSimpleEvent1.h"
 #include "game/LanguageStringTables.h"
-#include "game/DrawChampionActorManagerFrame.h"
+#include "game/DrawChampionSceneFrame.h"
 #include "game/FadeState.h"
 #include "game/ScreenFadeOverlay.h"
 
@@ -135,7 +135,7 @@ void MaybeUpdateGashaponState(s32 arg) {
              * load's own displacement instead of pre-adding it into the
              * index register, exactly like that file's own comment
              * documents). */
-            struct { s32 a, b; } *table = g_actorManager->shapeTable;
+            struct { s32 a, b; } *table = g_scene->shapeTable;
             void *slotRec = (void *) g_renderSlotHandleTable[4];
             u16 idx = *(u16 *) ((u8 *) slotRec + 0x14);
             sub = (void *) table[idx + 1].a;
@@ -186,7 +186,7 @@ void MaybeUpdateGashaponState(s32 arg) {
         }
 
         RestoreRenderState();
-        DrawChampionActorManagerFrame((s32) g_actorManager);
+        DrawChampionSceneFrame((s32) g_scene);
         SetTextRenderState();
 
         resultCode = *(u8 *) ((u8 *) state + 0x10);

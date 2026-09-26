@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/InitPadRumbleChannelTable.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/RenderPipelineState.h"
@@ -26,8 +26,8 @@
 #include "game/fn_8006E1CC.h"
 #include "game/DispatchPlayerSubObjectsByKind.h"
 #include "game/CallPerEligiblePlayerSlot.h"
-#include "game/DrawChampionActorManagerFrame.h"
-#include "game/TickChampionActorManagerFrame.h"
+#include "game/DrawChampionSceneFrame.h"
+#include "game/TickChampionSceneFrame.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BB594.h"
 #include "game/fn_800BC8B8.h"
@@ -156,7 +156,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - real sibling of
  * game/LevelStateUpdate.c's UpdateLevelState (same `g_levelData`
- * blob, same per-elapsed-frame pad-polling/actor-manager-tick/draw
+ * blob, same per-elapsed-frame pad-polling/scene-tick/draw
  * structure), but substantially SIMPLER and structurally different in 3
  * confirmed ways:
  *
@@ -192,7 +192,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  *    enum comment and game/HubTransition.c's own top comment for the full
  *    writeup this finding feeds into.
  *
- * The live-gameplay tick (actor-manager ticks, per-level timer, "state 6"
+ * The live-gameplay tick (scene ticks, per-level timer, "state 6"
  * countdown, shadow-quantization) is otherwise structurally identical to
  * Champion's own (see game/LevelStateUpdate.c's own top comment for the
  * shared mechanics) - `fn_800BB594`/`UpdateActivePadTriggerPopupRecords` are called with pad
@@ -206,7 +206,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  * `DrawChampionAimRibbon` calls, but Champion's entire "draw other players"
  * visibility loop and billboard-camera-invert-matrix block are both
  * ABSENT here - replaced by 2 different, Attract-Mode-only calls
- * (`fn_8000759C`/`fn_80007B88`, both real confirmed `(ctx, actorManager)`
+ * (`fn_8000759C`/`fn_80007B88`, both real confirmed `(ctx, scene)`
  * shape) and a conditional quad draw (binds a texture via
  * `MaybeEnableBlendingB`/`BindTextTexture` off a render-slot handle read from
  * `g_renderSlotHandleTable[0x256]` - the SAME 640-entry render-slot-handle array
@@ -313,7 +313,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
             }
         }
 
-        TickChampionActorManagerFrame((s32) g_actorManager, lbl_8029EA78);
+        TickChampionSceneFrame((s32) g_scene, lbl_8029EA78);
         TickChannelApproachValues(ctx + 0x808, lbl_8029EA78);
 
         {
@@ -327,7 +327,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029EA78);
         AccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), lbl_8029EA78);
-        CallPerEligiblePlayerSlot(ctx, (s32) g_actorManager);
+        CallPerEligiblePlayerSlot(ctx, (s32) g_scene);
         fn_8013F894(g_padRumbleChannels, lbl_8029EA78);
 
         lbl_8029C158 = lbl_8029C158 + accumStep;
@@ -358,7 +358,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
 
         {
             s32 intPart;
-            f32 shadow = g_actorManager->field0x00 * *(f32 *) (ctx + 0x2F4);
+            f32 shadow = g_scene->field0x00 * *(f32 *) (ctx + 0x2F4);
             *(f32 *) (ctx + 0x860C) = -MaybeSplitFloatToInt(&intPart, shadow);
         }
 
@@ -383,16 +383,16 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
 
     if (ctx[0] >= 1 && ctx[0] < 5) {
         PlayerRecord *player = (PlayerRecord *) (ctx + (s32) ctx[0xE] * 0xA0);
-        g_actorManager->field0x28 = (s32) player->field0x24;
+        g_scene->field0x28 = (s32) player->field0x24;
     } else {
-        g_actorManager->field0x28 = 0;
+        g_scene->field0x28 = 0;
     }
 
     fn_80062460();
     ResetRenderState();
-    DrawChampionActorManagerFrame((s32) g_actorManager);
-    DispatchPlayerSubObjectsByKind(ctx, (s32) g_actorManager);
-    fn_80007B88(ctx, (s32) g_actorManager);
+    DrawChampionSceneFrame((s32) g_scene);
+    DispatchPlayerSubObjectsByKind(ctx, (s32) g_scene);
+    fn_80007B88(ctx, (s32) g_scene);
 
     if (*(u32 *) (ctx + 4) & 0x40000000) {
         void *trail = *(void **) (ctx + 0x480);
@@ -474,7 +474,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
         DrawChampionAimRibbon(ctx + 0x300, (*(u32 *) (ctx + 4) >> 1) & 1);
     }
 
-    fn_8000759C(ctx, (s32) g_actorManager);
+    fn_8000759C(ctx, (s32) g_scene);
     SetTextRenderState();
     fn_8000E3A4(ctx);
     DrawLevelTickQuad();
@@ -491,9 +491,9 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
          * casts flagged honestly rather than guessed field names.
          *
          * NOTE the `entry` computation below takes the ADDRESS of
-         * g_actorManager's own shapeTable FIELD (`&...->shapeTable`, i.e.
-         * g_actorManager+0x4C itself), NOT that field's stored pointer
-         * VALUE - unlike every other g_actorManager->shapeTable consumer
+         * g_scene's own shapeTable FIELD (`&...->shapeTable`, i.e.
+         * g_scene+0x4C itself), NOT that field's stored pointer
+         * VALUE - unlike every other g_scene->shapeTable consumer
          * in the codebase (which all dereference it first). Preserved
          * exactly as originally written (same real address either way
          * this struct-field conversion produces) rather than "fixed" to
@@ -503,7 +503,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
         void *slotRec = (void *) g_renderSlotHandleTable[0x958 / 4];
 
         if (slotRec != NULL) {
-            u8 *entry = (u8 *) &g_actorManager->shapeTable + (*(s16 *) ((u8 *) slotRec + 0x14) * 8);
+            u8 *entry = (u8 *) &g_scene->shapeTable + (*(s16 *) ((u8 *) slotRec + 0x14) * 8);
             u8 *sub = *(u8 **) (entry + 8);
             f32 dx, dy;
 

@@ -1,13 +1,13 @@
 #include <dolphin/types.h>
 #include "game/SaveSlotSelectState.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/RenderPipelineState.h"
 #include "game/StoreDualSlotValue.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
-#include "game/TickChampionActorManagerFrame.h"
+#include "game/TickChampionSceneFrame.h"
 #include "game/fn_800BB594.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/DrawActiveWidgetRecords.h"
@@ -95,7 +95,7 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
  * when messageKind is 0 - runs the sound-source per-frame tick
  * (fn_8008ABF4(state->unk1C, dt)) and, if `state->unk54`
  * (frameCopyPendingPtr) is set, MaybeAdvanceViewportTextScrollStatus(state->unk54); ticks
- * `TickChampionActorManagerFrame(actorManager, dt)`/fn_800BB594/UpdateActivePadTriggerPopupRecords(g_padStatus->
+ * `TickChampionSceneFrame(scene, dt)`/fn_800BB594/UpdateActivePadTriggerPopupRecords(g_padStatus->
  * trg, dt) (generic per-tick actor/pad housekeeping, same calls
  * SaveSlotSelectState/CharacterSelectState/CourseSelectState's own
  * update loops make) and advances g_screenFadeOverlay/g_fadeState
@@ -120,7 +120,7 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
  * constants used throughout (the 0x4330000080000000 int-to-float magic
  * double, 1.0f/30.0f the fixed per-tick delta, 37.699112f/12*pi the
  * phase-wrap threshold) via a direct DOL byte dump. One real structural
- * fix landed: caching `g_actorManager` and computing `handlers` right
+ * fix landed: caching `g_scene` and computing `handlers` right
  * before the loop (not at function entry) to match retail's own real
  * instruction placement - same technique game/SaveSlotSelectState.c's
  * own comment documents for its near-identical shape. A 2nd real bug
@@ -139,7 +139,7 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
  */
 void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
     void *state = g_saveSlotSelectState;
-    s32 actorManager = (s32) g_actorManager;
+    s32 scene = (s32) g_scene;
     SaveScreenStateHandler *handlers;
     s32 i;
 
@@ -189,7 +189,7 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
             *(u8 *) ((u8 *) state + 0x6D) = (u8) *(s16 *) ((u8 *) state + 0x72);
         }
 
-        TickChampionActorManagerFrame(actorManager, 1.0f / 30.0f);
+        TickChampionSceneFrame(scene, 1.0f / 30.0f);
         fn_800BB594((s32) g_padStatus->trg, 1.0f / 30.0f);
         UpdateActivePadTriggerPopupRecords((s32) g_padStatus->trg, 1.0f / 30.0f);
 

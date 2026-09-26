@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include <dolphin/mtx.h>
 #include <dolphin/mtx.h>
 #include <game/ActorEventRecord.h>
@@ -9,8 +9,8 @@
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/fn_8012CEC0.h"
 #include "game/MTRandom.h"
-#include "game/CopyActorManagerSlotWidget.h"
-#include "game/ActivateActorManagerWidget.h"
+#include "game/CopySceneSlotView.h"
+#include "game/ActivateSceneView.h"
 #include "game/AlignedMtx44.h"
 
 #if defined(__MWERKS__)
@@ -39,7 +39,7 @@ extern Vec lbl_80166450[3]; /* real identity axis/basis table, see game/ActorEve
  * via ground-truth disasm: `obj1`/`obj2` are stack[-2]/stack[-1] pointers
  * (likely 2 actor/state structs with float fields at +0x38/+0x3C/+0x40/
  * +0x5C/+0x60/+0x64). If either is NULL, releases actor slot 0 via
- * ActivateActorManagerWidget and clears g_levelData's +0x4 flags bit 0x400. Otherwise
+ * ActivateSceneView and clears g_levelData's +0x4 flags bit 0x400. Otherwise
  * builds a horizontal direction vector from obj1's own +0x5C/+0x64
  * fields (with the Y component forced to a constant), and if
  * fn_80140E6C's leftover-register magnitude result exceeds a threshold,
@@ -61,11 +61,11 @@ extern Vec lbl_80166450[3]; /* real identity axis/basis table, see game/ActorEve
 void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
     u8 *obj1 = (u8 *) listI[-2];
-    ActorManager *pool = g_actorManager;
+    Scene *pool = g_scene;
     u8 *obj2 = (u8 *) listI[-1];
 
     if (obj1 == NULL || obj2 == NULL) {
-        ActivateActorManagerWidget(pool, 0);
+        ActivateSceneView(pool, 0);
         *(s32 *) ((u8 *) g_levelData + 4) &= ~0x400;
         return;
     }
@@ -89,8 +89,8 @@ void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *stack) {
             register void *pObj1_40 = obj1 + 0x40;
             register void *pDst;
 
-            CopyActorManagerSlotWidget(pool, 2, 0);
-            newActor = ActivateActorManagerWidget(pool, 2);
+            CopySceneSlotView(pool, 2, 0);
+            newActor = ActivateSceneView(pool, 2);
             *(s32 *) ((u8 *) g_levelData + 4) |= 0x400;
 
             randAngle = (MTRandomSmall() & 1) ? lbl_8029CFA0 : lbl_8029CFA4;

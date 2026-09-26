@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/SpawnCharacterActor.h"
 #include "game/ModelAsset.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/fn_800ABFE0.h"
 #include "game/SetAnimChannelNodeFlag.h"
 #include "game/SnapActorToGroundHeight.h"
@@ -59,7 +59,7 @@ extern const f32 lbl_8029E00C; /* .sdata2:0x8029E00C, real meaning unconfirmed *
  */
 void *SpawnCharacterActor(Character character) {
     u8 *partPtr = &g_characterModelParts[character * 3];
-    void *actorManager = g_actorManager;
+    void *scene = g_scene;
     void *rec;
     s32 j;
     s8 partId;
@@ -75,7 +75,7 @@ void *SpawnCharacterActor(Character character) {
 
         {
             ModelAsset *part = &g_characterModels[partId];
-            rec = fn_800ABFE0(actorManager, &part->msfPath, part->name);
+            rec = fn_800ABFE0(scene, &part->msfPath, part->name);
 
             /* Retail reloads the context pointer and characterCount at each
              * use below, so neither is cached in a local. */
@@ -173,7 +173,7 @@ extern s16 g_nextGameStateIndex;
  * correct via disasm. Accepted as an honest control-flow-shape
  * tiebreak, no fabricated percentage.
  *
- * If `g_actorManager->eventRecords`'s own +0x4d4 word is nonzero, OR
+ * If `g_scene->eventRecords`'s own +0x4d4 word is nonzero, OR
  * `a`'s own +4 word has bit 0x10 set: clears that same bit 0x10 on
  * `a`'s own +4 word and returns -1 (no-op path). Otherwise, if `b`'s
  * own +8 word does NOT have bit 0x100 set, also returns -1 without
@@ -192,7 +192,7 @@ extern s16 g_nextGameStateIndex;
 s32 fn_80071020(void *a, void *b) {
     u8 *aB = (u8 *) a;
 
-    if (*(s32 *) ((u8 *) g_actorManager->eventRecords + 0x4d4) != 0 ||
+    if (*(s32 *) ((u8 *) g_scene->eventRecords + 0x4d4) != 0 ||
         (*(s32 *) (aB + 4) & 0x10) != 0) {
         *(s32 *) (aB + 4) &= ~0x10;
         return -1;

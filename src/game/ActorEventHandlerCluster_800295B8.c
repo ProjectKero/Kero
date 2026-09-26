@@ -12,7 +12,7 @@
 #include "game/SwitchAnimChannel.h"
 
 #include "game/MergeAabbTreeRecursive.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/OpForwardActorField0x16.h"
 #include "game/OpForwardActorField0x17.h"
 #include "game/OpForwardActorField0x1ABits.h"
@@ -485,17 +485,17 @@ void OpSetActorFieldBitsAndRegisterRenderSlotHandle(ActorEventRecord *record, vo
  * @note Size: 0x2C
  * @note Match: 99.09% (fuzzy)
  *
- * Reads g_actorManager's own +0x48 field (unused by the callee - see
+ * Reads g_scene's own +0x48 field (unused by the callee - see
  * game/ReleasePoolNode.c) and forwards it plus 1 argSlots value to the
  * already-named MaybeReleasePoolNode, no result stored.
  *
- * NonMatching, 2/11 insns: same confirmed `g_actorManager->actorPool`
+ * NonMatching, 2/11 insns: same confirmed `g_scene->actorPool`
  * call-argument register tiebreak as game/FinishHitReaction.c's
  * MaybeFinishHitReaction (see that file's own doc comment).
  */
 void OpForwardPoolFieldToReleaseNode(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MaybeReleasePoolNode((s32) g_actorManager->actorPool, (void *) stack[-1], g_actorManager);
+    MaybeReleasePoolNode((s32) g_scene->actorPool, (void *) stack[-1], g_scene);
 }
 
 /**

@@ -8,7 +8,7 @@
 #include "game/GetIndirectArrayField0x8.h"
 #include "game/fn_800B9AAC.h"
 #include "game/fn_800B9AEC.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 
 extern f32 lbl_8029ED20;
 
@@ -25,9 +25,9 @@ extern f32 lbl_8029ED20;
  *
  * First-time decompile (m2c + hand-disasm). Address-contiguous gap
  * right after game/MaybeDrawActorMarkerGeometry.c, previously wrongly swept into
- * game/InitActorManager.c's own claimed range at 0% match.
+ * game/InitScene.c's own claimed range at 0% match.
  *
- * Takes `queue` = g_actorManager->0x64 (the fn_800AE208-allocated
+ * Takes `queue` = g_scene->0x64 (the fn_800AE208-allocated
  * descriptor block) - confirmed via field cross-reference: this
  * function's own `queue->unk8` lazy -1 sentinel and `queue->unk50`
  * reset-to-0 are the exact same fields game/ResetIndexedArraySlot.c's
@@ -60,7 +60,7 @@ extern f32 lbl_8029ED20;
  *    exactly) computing a per-node `scale` float:
  *    - kind==4: `node->unk74->unk80`.
  *    - kind==3 or 12, and `node->unk10 & 3` >= 2: an indexed lookup
- *      into g_actorManager->0x4C's word array
+ *      into g_scene->0x4C's word array
  *      (`((SomeType*)wordArray[node->unk14])->unk1c`).
  *    - kind==3 or 12, and `node->unk10 & 3` < 2: `max(p1.x-p0.x,
  *      p1.y-p0.y, w1-w0) * lbl_8029ED20` from the node's own +0x20/
@@ -97,7 +97,7 @@ extern f32 lbl_8029ED20;
  *    several `register f32 ps_N` declaration-order permutations - the
  *    82->75 fix above is the closest found; not chased further.
  * Left as accepted, documented residuals, same class as
- * game/InitActorManager.c's own.
+ * game/InitScene.c's own.
  */
 void MaybeFlushActorMarkerQueue(void *queue) {
     u8 *ctx = (u8 *) queue;
@@ -144,7 +144,7 @@ void MaybeFlushActorMarkerQueue(void *queue) {
                 }
                 if (mask >= 2) {
                     u16 idx2 = *(u16 *) (node + 0x14);
-                    void *elem = *(void **) ((u8 *) g_actorManager->shapeTable + idx2 * 8 + 8);
+                    void *elem = *(void **) ((u8 *) g_scene->shapeTable + idx2 * 8 + 8);
                     scale = *(f32 *) ((u8 *) elem + 0x1C);
                 } else {
 distanceCalc: {

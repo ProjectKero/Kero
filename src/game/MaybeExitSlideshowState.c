@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include "game/MaybeInitSlideshowState.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/MaybeExitSlideshowState.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/MaybeResetScene.h"
 #include "game/GameHeap.h"
 #include "game/ToggleRecordFlagAndTeardown.h"
 #include "game/FreeAllWidgetRecords.h"
@@ -27,7 +27,7 @@
  * GAME_STATE_SLIDESHOW (12)'s real exit handler: if the state's own
  * +0x10 field is non-NULL, releases it via ToggleRecordFlagAndTeardown and clears it;
  * unconditionally calls FreeAllWidgetRecords()/ReleaseAllPadTriggerPopupRecords() (both 0-arg);
- * resets the actor manager; frees the state's own +0x34 field via
+ * resets the scene; frees the state's own +0x34 field via
  * GameHeapFree if non-NULL (clearing it); frees the whole state blob
  * via GameHeapFree if non-NULL; clears the state pointer.
  */
@@ -38,7 +38,7 @@ void MaybeExitSlideshowState(void) {
     }
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
-    MaybeResetActorManager(g_actorManager);
+    MaybeResetScene(g_scene);
     if (*(void **) ((u8 *) g_slideshowState + 0x34) != NULL) {
         GameHeapFree(*(void **) ((u8 *) g_slideshowState + 0x34));
         *(void **) ((u8 *) g_slideshowState + 0x34) = NULL;

@@ -13,7 +13,7 @@
 #include "game/RenderSlotFlags.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/MtxRowConcat.h"
-#include "game/ReleasePoolNodeFromActorManager.h"
+#include "game/ReleasePoolNodeFromScene.h"
 #include "game/fn_80010C58.h"
 
 #include "game/GetActorExtraDataIntField0x24.h"
@@ -49,7 +49,7 @@
 #include "game/fn_800ABE98.h"
 #include "game/fn_800ABF1C.h"
 #include "game/fn_800BCBF8.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/OpForwardActorInitValue29.h"
 #include "game/OpForwardActorInitValue30.h"
 #include "game/OpForwardActorInitValue37.h"
@@ -104,7 +104,7 @@ typedef struct {
 } ManagerArrayEntry;
 
   /* real signature (see game/
-                           ReleasePoolNodeFromActorManager.c) differs, but this
+                           ReleasePoolNodeFromScene.c) differs, but this
                            generic wrapper still forwards a value the same way
                            as its unnamed-target siblings */
   /* real signature is
@@ -232,12 +232,12 @@ void OpSetChannelShortField0xC(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to ReleasePoolNodeFromActorManager (same shape as OpForwardActorInitValue,
+ * Forwards to ReleasePoolNodeFromScene (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue37(ActorEventRecord *unused, void *ctx) {
-    ReleasePoolNodeFromActorManager(*(s32 *) ((u8 *) ctx - 4));
+    ReleasePoolNodeFromScene(*(s32 *) ((u8 *) ctx - 4));
 }
 
 /**
@@ -570,7 +570,7 @@ void OpForwardValueToDestField0x10_11(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x2C
  * @note Match: 100% (fuzzy)
  *
- * Reads g_actorManager's own +0x58 field (a different field than the
+ * Reads g_scene's own +0x58 field (a different field than the
  * +0x48/+0x74 ones read by game/FinishHitReaction.c and
  * game/CheckAndMarkSlotFlag.c) as the array base, forwards it plus 1 argSlots
  * value to the already-named MaybeCopyArrayElementField0x48
@@ -578,7 +578,7 @@ void OpForwardValueToDestField0x10_11(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardPoolFieldToArrayCopy(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MaybeCopyArrayElementField0x48(g_actorManager->spawnRecordTable, stack[-1]);
+    MaybeCopyArrayElementField0x48(g_scene->spawnRecordTable, stack[-1]);
 }
 
 /**
@@ -588,14 +588,14 @@ void OpForwardPoolFieldToArrayCopy(ActorEventRecord *dest, void *stackRaw) {
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
- * Forwards g_actorManager's own +0x58 field, stack[-4], and
+ * Forwards g_scene's own +0x58 field, stack[-4], and
  * stack[-3..-1] (3 floats) to fn_800A60C0 (target not independently
  * landed - signature a working guess from this call site).
  */
 void OpForwardPoolFieldValueAndThreeFloats1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_800A60C0((s32) g_actorManager->spawnRecordTable, argStack[-4], *(f32 *) &argStack[-3], *(f32 *) &argStack[-2],
+    fn_800A60C0((s32) g_scene->spawnRecordTable, argStack[-4], *(f32 *) &argStack[-3], *(f32 *) &argStack[-2],
                 *(f32 *) &argStack[-1]);
 }
 
@@ -604,7 +604,7 @@ void OpForwardPoolFieldValueAndThreeFloats1(ActorEventRecord *record, void *stac
  * @note Size: 0x34
  * @note Match: 91.54% (fuzzy)
  *
- * Reads g_actorManager's own +0x1C field and forwards it plus 2 argSlots
+ * Reads g_scene's own +0x1C field and forwards it plus 2 argSlots
  * values (1 int, 1 float) to a 3-arg target, no result stored.
  *
  * NonMatching, 12/14 real word diffs, 4 bytes longer than retail (56 vs
@@ -612,7 +612,7 @@ void OpForwardPoolFieldValueAndThreeFloats1(ActorEventRecord *record, void *stac
  */
 void OpForwardPtrIntFloat1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MaybeSpawnMarkerDecalSlot((void *) g_actorManager->field0x1C, (void *) stack[-2], NULL, *(f32 *) &stack[-1]);
+    MaybeSpawnMarkerDecalSlot((void *) g_scene->field0x1C, (void *) stack[-2], NULL, *(f32 *) &stack[-1]);
 }
 
 /**
@@ -771,7 +771,7 @@ void OpSetChannelFloatField0x50Conditional(ActorEventRecord *dest, void *stackRa
  * stack[-2]), copies a run of its fields into the task at various
  * offsets (2 of them scaled by lbl_8029CFE8/lbl_8029CFEC), stores
  * `base` into the task's own +0x0, looks up a u16 via
- * g_actorManager's own +0x4C array (indexed by actor's own +0x14,
+ * g_scene's own +0x4C array (indexed by actor's own +0x14,
  * stride 8) into the task's own +0x8, and finally sets +0xC to a
  * fixed 0x10 constant.
  *
@@ -834,7 +834,7 @@ void OpAllocTaskAndApplyExtendedSpawnFields1(ActorEventRecord *record, void *sta
 
             {
                 u16 idx = *(u16 *) (actor + 0x14);
-                ManagerArrayEntry *arr = (ManagerArrayEntry *) g_actorManager->shapeTable;
+                ManagerArrayEntry *arr = (ManagerArrayEntry *) g_scene->shapeTable;
                 void *ptr = arr[idx + 1].ptr;
 
                 *(u16 *) (task + 8) = *(u16 *) ((u8 *) ptr + 0x2E);
@@ -939,7 +939,7 @@ void OpSetChannelBitField0x102(ActorEventRecord *dest, void *stackRaw) {
  * ResolveRelOffsetEntry(record->ownerPtr, stack[-2]), copies a run of
  * its fields into the task at various offsets (2 of them scaled by
  * lbl_8029CFE8/lbl_8029CFEC), stores `base` into the task's own +0x0,
- * looks up a u16 via g_actorManager's own +0x4C array (indexed by
+ * looks up a u16 via g_scene's own +0x4C array (indexed by
  * actor's own +0x14, stride 8) into the task's own +0x8, and finally
  * sets +0xC to a fixed 0x10 constant.
  *
@@ -1006,7 +1006,7 @@ void OpAllocTaskAndApplyExtendedSpawnFields2(ActorEventRecord *record, void *sta
 
             {
                 u16 idx = *(u16 *) (actor + 0x14);
-                ManagerArrayEntry *arr = (ManagerArrayEntry *) g_actorManager->shapeTable;
+                ManagerArrayEntry *arr = (ManagerArrayEntry *) g_scene->shapeTable;
                 void *ptr = arr[idx + 1].ptr;
 
                 *(u16 *) (task + 8) = *(u16 *) ((u8 *) ptr + 0x2E);
@@ -1031,7 +1031,7 @@ void OpAllocTaskAndApplyExtendedSpawnFields2(ActorEventRecord *record, void *sta
  * spawn template via ResolveRelOffsetEntry(record->ownerPtr,
  * stack[-2]), applies it (ApplySpawnTemplateToTask), stores `base`
  * into the task's own +0x0, and if the task's own +0xA field is still
- * zero, looks up a u16 via g_actorManager's own +0x4C array (indexed
+ * zero, looks up a u16 via g_scene's own +0x4C array (indexed
  * by actor's own +0x14, stride 8) into the task's own +0x8. Finally
  * sets +0xC to a fixed 0xF constant.
  */
@@ -1052,7 +1052,7 @@ void OpAllocTaskAndApplySpawnTemplate(ActorEventRecord *record, void *stack) {
 
             if (task->unk0A == 0) {
                 u16 idx = *(u16 *) (actor + 0x14);
-                ManagerArrayEntry *arr = (ManagerArrayEntry *) g_actorManager->shapeTable;
+                ManagerArrayEntry *arr = (ManagerArrayEntry *) g_scene->shapeTable;
                 void *ptr = arr[idx + 1].ptr;
 
                 task->unk08 = *(u16 *) ((u8 *) ptr + 0x2E);
@@ -1133,16 +1133,16 @@ void OpForwardSpawnParams7(ActorEventRecord *dest, void *stackRaw) {
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Indexes into
- * g_actorManager's own array (stride 0x3A0) at stack[-2], reading a
+ * g_scene's own array (stride 0x3A0) at stack[-2], reading a
  * 3-word block at that element's own +0x70, and selects one word by
  * stack[-1] (0/1/2) into record->result; any other selector value is a
  * no-op.
  */
-void OpGetActorManagerElementField0x70Component(ActorEventRecord *record, void *stack) {
+void OpGetSceneElementField0x70Component(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     s32 index = argStack[-2];
     s32 code = argStack[-1];
-    u8 *base = (u8 *) &g_actorManager->widgets[index];
+    u8 *base = (u8 *) &g_scene->widgets[index];
 
     switch (code) {
         case 0:
@@ -1211,12 +1211,12 @@ void OpForwardValueFloatAndTwoValues1(ActorEventRecord *record, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * Target not independently landed. If stack[-1] is non-zero, calls
- * fn_800BCBF8(g_actorManager's own +0xC field, stack[-1]).
+ * fn_800BCBF8(g_scene's own +0xC field, stack[-1]).
  */
 void OpForwardConditionalCall3(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     if (stack[-1] != 0) {
-        fn_800BCBF8((s32) g_actorManager->primaryWidget, stack[-1]);
+        fn_800BCBF8((s32) g_scene->activeView, stack[-1]);
     }
 }
 
@@ -1240,13 +1240,13 @@ void OpForwardValueToDestField0x10_19(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Forwards g_actorManager itself (the raw pointer, not a dereferenced field)
+ * Forwards g_scene itself (the raw pointer, not a dereferenced field)
  * plus 3 argSlots values to a 4-arg target, no result stored. Target not
  * independently landed.
  */
 void OpForwardGlobalThreeValues1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_800ABE98(g_actorManager, stack[-3], stack[-2], stack[-1]);
+    fn_800ABE98(g_scene, stack[-3], stack[-2], stack[-1]);
 }
 
 /**
@@ -1259,7 +1259,7 @@ void OpForwardGlobalThreeValues1(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardGlobalThreeValues2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_800ABF1C(g_actorManager, stack[-3], stack[-2], stack[-1]);
+    fn_800ABF1C(g_scene, stack[-3], stack[-2], stack[-1]);
 }
 
 /**
@@ -1289,7 +1289,7 @@ void OpForwardValueToDestField0x10_16(ActorEventRecord *dest, void *stackRaw) {
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
  * Builds 2 Vec3s (v1 from stack[-6..-4], v2 from stack[-3..-1]) and
- * forwards them plus g_actorManager's own +0xC field, stack[-8], and
+ * forwards them plus g_scene's own +0xC field, stack[-8], and
  * stack[-7] to fn_8008319C (target not independently landed - signature
  * a working guess from this call site).
  */
@@ -1304,7 +1304,7 @@ void OpForwardTwoVec3sAndTwoValues1(ActorEventRecord *record, void *stack) {
     v2.y = *(f32 *) &argStack[-2];
     v2.z = *(f32 *) &argStack[-1];
 
-    fn_8008319C((s32) g_actorManager->primaryWidget, argStack[-8], argStack[-7], &v1, &v2);
+    fn_8008319C((s32) g_scene->activeView, argStack[-8], argStack[-7], &v1, &v2);
 }
 
 /**
@@ -1329,7 +1329,7 @@ void OpForwardExtraDataFloatField0x2C(ActorEventRecord *dest, void *stackRaw) {
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
- * Forwards g_actorManager's own +0xC field, stack[-8], stack[-7],
+ * Forwards g_scene's own +0xC field, stack[-8], stack[-7],
  * stack[-6..-2] (5 floats), and stack[-1] to fn_80083540 (target not
  * independently landed - signature a working guess from this call
  * site).
@@ -1337,7 +1337,7 @@ void OpForwardExtraDataFloatField0x2C(ActorEventRecord *dest, void *stackRaw) {
 void OpForwardTwoValuesFiveFloatsAndValue1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_80083540((s32) g_actorManager->primaryWidget, argStack[-8], argStack[-7], *(f32 *) &argStack[-6],
+    fn_80083540((s32) g_scene->activeView, argStack[-8], argStack[-7], *(f32 *) &argStack[-6],
                 *(f32 *) &argStack[-5], *(f32 *) &argStack[-4], *(f32 *) &argStack[-3], *(f32 *) &argStack[-2], argStack[-1]);
 }
 
@@ -1348,14 +1348,14 @@ void OpForwardTwoValuesFiveFloatsAndValue1(ActorEventRecord *record, void *stack
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
- * Forwards g_actorManager's own +0xC field, stack[-5], stack[-4], and
+ * Forwards g_scene's own +0xC field, stack[-5], stack[-4], and
  * stack[-3..-1] (3 floats) to fn_80083B50 (target not independently
  * landed - signature a working guess from this call site).
  */
 void OpForwardTwoValuesAndThreeFloats1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_80083B50((s32) g_actorManager->primaryWidget, argStack[-5], argStack[-4], *(f32 *) &argStack[-3],
+    fn_80083B50((s32) g_scene->activeView, argStack[-5], argStack[-4], *(f32 *) &argStack[-3],
                 *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);
 }
 

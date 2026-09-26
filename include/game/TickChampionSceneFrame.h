@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void TickChampionActorManagerFrame(s32 actorManager, f32 dt);
+void TickChampionSceneFrame(s32 scene, f32 dt);
 
 #endif

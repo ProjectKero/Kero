@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpSetActorManagerVec3Field(ActorEventRecord *record, void *stack);
+void OpSetSceneVec3Field(ActorEventRecord *record, void *stack);
 
 #endif

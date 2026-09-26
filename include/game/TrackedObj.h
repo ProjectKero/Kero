@@ -3,12 +3,12 @@
 
 #include <dolphin/types.h>
 
-/* ActorManager.trackedObj's real pointee - a separate 0xC0-byte heap
+/* Scene.trackedObj's real pointee - a separate 0xC0-byte heap
  * object (GameHeapAlloc(0xC0), confirmed via game/fn_8013B24C.c's own
- * constructor disasm), NOT embedded in ActorManager itself. Real name
+ * constructor disasm), NOT embedded in Scene itself. Real name
  * still unconfirmed (working name only) - fields confirmed so far come
- * from game/fn_8013AFCC.c (+0x24), game/GetActorManagerVec3Field.c/
- * game/OpSetActorManagerVec3Field.c (+0x78/+0x7c/+0x80), and this
+ * from game/fn_8013AFCC.c (+0x24), game/GetSceneVec3Field.c/
+ * game/OpSetSceneVec3Field.c (+0x78/+0x7c/+0x80), and this
  * object's own destructor game/fn_8013AFD4.c (+0x27/+0x50/+0x54..+0x64/
  * +0x68/+0xB4/+0xB8). Everything else is unconfirmed and kept as
  * explicit pad. Working hypothesis (not confirmed): a shared
@@ -43,7 +43,7 @@ typedef struct TrackedObj {
     f32 posX;          /* 0x78 */
     f32 posY;          /* 0x7C */
     f32 posZ;          /* 0x80: Vec3, reset to 0,0,0 in the destructor - confirmed real
-                         * via game/GetActorManagerVec3Field.c/OpSetActorManagerVec3Field.c */
+                         * via game/GetSceneVec3Field.c/OpSetSceneVec3Field.c */
     u8 pad84[0x30];
     void *buffer0;     /* 0xB4: heap-allocated, freed in the destructor */
     void *buffer1;     /* 0xB8: heap-allocated, freed in the destructor */

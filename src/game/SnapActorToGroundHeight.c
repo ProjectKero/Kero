@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/fn_800B0384.h"
 
 /* Real 3-arg/s32-return signature confirmed via ground-truth disasm (only
@@ -27,7 +27,7 @@ extern f32 lbl_8029ED50; /* real meaning/value unconfirmed - see game/fn_800B205
  * and, if it clears a sentinel floor, writes it into `entity`'s own
  * position Y (`entity+0x3c`).
  *
- * Source 1: `g_actorManager->field0x1C` (a collision/ground-probe context,
+ * Source 1: `g_scene->field0x1C` (a collision/ground-probe context,
  * see that field's own struct comment) is queried via
  * `FindNearestNodeAndStoreResult(ctx, entity+0x38, &candidate)` using the
  * actor's own XYZ position as the query point. On failure (no context, or
@@ -70,7 +70,7 @@ extern f32 lbl_8029ED50; /* real meaning/value unconfirmed - see game/fn_800B205
  */
 BOOL SnapActorToGroundHeight(void *entity) {
     u8 *e = (u8 *) entity;
-    void *ctx = g_actorManager->field0x1C;
+    void *ctx = g_scene->field0x1C;
     f32 candidate;
     u8 probe[0x40];
     s32 bits;

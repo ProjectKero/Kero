@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "m2c_macros.h"
 #include "game/ShopMenuGrid.h"
 #include "game/Message.h"
@@ -7,7 +7,7 @@
 #include "game/DrawGradientQuad.h"
 #include "game/DrawQuad.h"
 #include "game/SinCosPoly.h"
-#include "game/DrawChampionActorManagerFrame.h"
+#include "game/DrawChampionSceneFrame.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/fn_80065680.h"
@@ -188,17 +188,17 @@ void MaybeUpdateShopState(s32 arg) {
                                   (void *) g_activeStockedItemTable[itemTabByte].desc,
                                   0x5757FF);
         RestoreRenderState();
-        DrawChampionActorManagerFrame((s32) g_actorManager);
+        DrawChampionSceneFrame((s32) g_scene);
         SetTextRenderState();
 
         /* Real access is a double indirection: g_renderSlotHandleTable[4] (0x10/4 -
          * a render-slot handle) is itself a pointer, and ITS +0x14 field
-         * (a u16 count) indexes g_actorManager's own +0x4C array. */
+         * (a u16 count) indexes g_scene's own +0x4C array. */
         {
             void *countHolder = (void *) g_renderSlotHandleTable[4];
             u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
 
-            item = (u8 *) g_actorManager->shapeTable + count * 8;
+            item = (u8 *) g_scene->shapeTable + count * 8;
         }
         itemField8 = M2C_FIELD(item, void **, 8);
         MaybeEnableBlendingB();

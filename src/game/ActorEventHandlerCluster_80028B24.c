@@ -15,7 +15,7 @@
 #include "game/fn_801396C0.h"
 #include "game/fn_80140DE4.h"
 #include "game/fn_80141890.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/OpForwardActorExtraDataPtrEvent.h"
 #include "game/OpForwardExtraDataField0x6Bit.h"
 #include "game/OpForwardIntTwoFloats3.h"
@@ -50,16 +50,16 @@ extern Vec lbl_80166450[3];
  *
  * Entry 381 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
- * Stores `stack[-1]` (an actor pointer) into `g_actorManager`'s own
+ * Stores `stack[-1]` (an actor pointer) into `g_scene`'s own
  * pointer array at `+0x2c`, indexed by `stack[-2]`, then masks that
  * same actor's `+0x10` flags word down to just 2 bits (0x20000040).
  * `stack[-1]` is re-read fresh from memory for the second use rather
  * than cached.
  */
-void OpSetActorManagerSlotAndMaskField0x10(ActorEventRecord *record, void *stack) {
+void OpSetSceneSlotAndMaskField0x10(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    g_actorManager->field0x2C[argStack[-2]] = (void *) argStack[-1];
+    g_scene->field0x2C[argStack[-2]] = (void *) argStack[-1];
     *(u32 *) ((u8 *) (void *) argStack[-1] + 0x10) &= 0x20000040;
 }
 
@@ -107,7 +107,7 @@ void OpSetActorExtraDataField0x1CPacked(ActorEventRecord *record, void *stack) {
  * Reached through g_actorEventOpcodeTable (see game/ActorEventRecord.h).
  * `stack[-2]` is a node pointer, `stack[-1]` is a relative offset
  * forwarded to ResolveRelOffsetEntry(dest->ownerPtr, ...). Pushes
- * `stack[-2]`'s node onto the front of g_actorManager's own list at
+ * `stack[-2]`'s node onto the front of g_scene's own list at
  * +0x24, after first unlinking it from wherever it currently lives.
  */
 void OpQueueActorSpawnA(ActorEventRecord *dest, void *stackRaw) {
@@ -116,8 +116,8 @@ void OpQueueActorSpawnA(ActorEventRecord *dest, void *stackRaw) {
 
     if (node != NULL) {
         UnlinkPoolNode(node);
-        *(void **) (node + 4) = g_actorManager->spawnQueueAHead;
-        g_actorManager->spawnQueueAHead = node;
+        *(void **) (node + 4) = g_scene->spawnQueueAHead;
+        g_scene->spawnQueueAHead = node;
         AllocSpawnRangesFromTemplate(node, (void *) (ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]) + 4));
     }
 }
@@ -128,7 +128,7 @@ void OpQueueActorSpawnA(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Identical to OpQueueActorSpawnA immediately above but pushes onto
- * g_actorManager's +0x20 list instead of +0x24.
+ * g_scene's +0x20 list instead of +0x24.
  */
 void OpQueueActorSpawnB(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -136,8 +136,8 @@ void OpQueueActorSpawnB(ActorEventRecord *dest, void *stackRaw) {
 
     if (node != NULL) {
         UnlinkPoolNode(node);
-        *(void **) (node + 4) = g_actorManager->spawnQueueBHead;
-        g_actorManager->spawnQueueBHead = node;
+        *(void **) (node + 4) = g_scene->spawnQueueBHead;
+        g_scene->spawnQueueBHead = node;
         AllocSpawnRangesFromTemplate(node, (void *) (ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]) + 4));
     }
 }
@@ -305,7 +305,7 @@ void OpForwardExtraDataField0x6Bit(ActorEventRecord *dest, void *stackRaw) {
     dest->result = (*(u16 *) ((u8 *) extraData + 6) >> 0xD) & 1;
 }
 
-/* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a
+/* 8-byte-stride table at g_scene->unk4c; reading `+8` off a
  * given index actually lands on the NEXT slot's own first field - same
  * struct-array-subscript trick as GetArrayElementField0xC.c, avoiding
  * the indexed_load_store_plateau codegen. */
@@ -321,14 +321,14 @@ typedef struct {
  *
  * Entry 50 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
- * `inner = ((void*)stack[-3])->unk74`. Looks up `g_actorManager->unk4c`'s
+ * `inner = ((void*)stack[-3])->unk74`. Looks up `g_scene->unk4c`'s
  * table by `stack[-2]->unk14` and `stack[-1]->unk14` (both u16 indices)
  * and stores each looked-up entry's field into
  * `inner->unk10`/`inner->unk14`.
  */
-void OpCopyActorManagerLookupFieldsToExtraData(ActorEventRecord *record, void *stack) {
+void OpCopySceneLookupFieldsToExtraData(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
+    TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
     u16 idx1 = *(u16 *) ((u8 *) (void *) argStack[-2] + 0x14);
     u8 *inner = (u8 *) *(void **) ((u8 *) (void *) argStack[-3] + 0x74);
 
@@ -354,7 +354,7 @@ void OpCopyActorManagerLookupFieldsToExtraData(ActorEventRecord *record, void *s
  * `(kPi * stack[-1]) / kHalfCircleDegrees` (the same ratio formula
  * used by ForwardLevelDataParams.c/OpSetActorExtraDataVec3AndAngleField0x1C.c), then scatters the
  * 3x3 rotation submatrix into `inner`'s own +0x24 nested struct -
- * identical flattening to ForwardAxisAngleToActorManagerRotation.c.
+ * identical flattening to ForwardAxisAngleToSceneRotation.c.
  *
  * NonMatching, extremely close (only 2 instructions swapped/6 bytes
  * differ out of 0xB4): retail schedules the `kPi` sda21 load
@@ -420,7 +420,7 @@ void OpSetActorExtraDataFloatField0xC(ActorEventRecord *dest, void *stackRaw) {
  * sub-struct (the SAME ctx+0x74 field AllocExtraBuffer.c manages - genuinely
  * polymorphic across actor types, not modeled as one shared struct here, see
  * AllocExtraBuffer.c/RenderSlotLink.c's own comments). Spawns via
- * GetBoundsCheckedTableEntry(g_actorManager+0x58, stack[-1], node), stores
+ * GetBoundsCheckedTableEntry(g_scene+0x58, stack[-1], node), stores
  * the result at slot+0, then sets bit 0x4000 (and clears bit 0x200) on a u16
  * at slot+6. `dest` (r3) is a real argument at the call site but is never
  * read here - `stack` (the useful argument) arrives in r4, not r3, exactly
@@ -431,7 +431,7 @@ void OpSpawnActorFromList(ActorEventRecord *dest, void *stackRaw) {
     u8 *node = (u8 *) stack[-2];
     u8 *slot = *(u8 **) (node + 0x74);
 
-    *(s32 *) slot = GetBoundsCheckedTableEntry((s32) g_actorManager->spawnRecordTable, stack[-1], node);
+    *(s32 *) slot = GetBoundsCheckedTableEntry((s32) g_scene->spawnRecordTable, stack[-1], node);
     *(u16 *) (slot + 6) = (*(u16 *) (slot + 6) & ~0x0200) | 0x4000;
 }
 

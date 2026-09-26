@@ -3,11 +3,11 @@
 #include "game/StateAssetTable.h"
 #include "game/SaveSlotSelectState.h"
 #include "game/MainLoop.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
 #include "game/GameHeap.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/MaybeResetScene.h"
 #include "game/Message.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/ReleaseAllPadTriggerPopupRecords.h"
@@ -59,7 +59,7 @@ extern void *lbl_80167B98[32];
  * save-record scratch area `BuildOrRepairSaveRecord.c`/`ValidateSaveRecordMagicChecksum.c` already
  * established, uninitialized on purpose), and stores it into the
  * shared `g_saveSlotSelectState` pointer. Runs the cluster's shared per-screen
- * setup (`MaybeResetActorManager`/`ResetFontAtlases`/2 confirmed-0-arg
+ * setup (`MaybeResetScene`/`ResetFontAtlases`/2 confirmed-0-arg
  * calls `FreeAllWidgetRecords`/`ReleaseAllPadTriggerPopupRecords`, also seen in
  * game/MaybeExitSaveScreenState.c), opens a sound-source handle into
  * `state->unk1C` via `AllocAndInitHeapRecordBlock(0x100)` (same allocator
@@ -95,7 +95,7 @@ extern void *lbl_80167B98[32];
  * 0x1E0)` and conditionally marks it via `fn_800BEDD8`/
  * `MarkSlotType2` (both gated the same way
  * game/MaybeUpdateSaveScreenState.c's own tail already documents for
- * this exact field). Finally clears `actorManager->unk44->unk14` (the
+ * this exact field). Finally clears `scene->unk44->unk14` (the
  * actor's own internal 21-way sub-phase index `UpdateSaveScreenActorState.c` already
  * established) back to 0.
  *
@@ -122,13 +122,13 @@ extern void *lbl_80167B98[32];
  * documented for game/MaybeExitSaveScreenState.c/
  * game/MaybeShowSaveScreenMessage.c). Remaining 125 real word diffs are
  * register-allocation/scheduling ties (register role swaps in the
- * sub-asset copy loop, `actorManager`/`state` register assignment, and
+ * sub-asset copy loop, `scene`/`state` register assignment, and
  * the fade-color array copy's own interleave order) - not chased
  * further given the size of this function, same bar as this cluster's
  * other NonMatching landings.
  */
 void MaybeInitSaveScreenState(void) {
-    ActorManager *actorManager = g_actorManager;
+    Scene *scene = g_scene;
     void *state;
     void *buffer;
     s32 sizeOut;
@@ -140,14 +140,14 @@ void MaybeInitSaveScreenState(void) {
         void *actor;
 
         memset(state, 0, 0x2DF9E0);
-        MaybeResetActorManager(actorManager);
+        MaybeResetScene(scene);
         ResetFontAtlases();
         FreeAllWidgetRecords();
         ReleaseAllPadTriggerPopupRecords();
         *(void **) ((u8 *) state + 0x1C) = AllocAndInitHeapRecordBlock(0x100);
 
         SetDvdReadMode(1);
-        fn_800AD458(actorManager, &g_stateAssetTable[7], 0, 0);
+        fn_800AD458(scene, &g_stateAssetTable[7], 0, 0);
 
         buffer = LoadDvdAssetEntry(&g_saveTexCatPath, &sizeOut);
         if (buffer != NULL) {
@@ -196,7 +196,7 @@ void MaybeInitSaveScreenState(void) {
             SetSyncDvdRead();
         }
 
-        actor = actorManager->eventRecords;
+        actor = scene->eventRecords;
         *(s32 *) ((u8 *) actor + 0x14) = 0;
     }
 

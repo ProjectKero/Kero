@@ -4,7 +4,7 @@
 #include "game/AllocActor.h"
 #include "game/AllocActorSlot.h"
 #include "game/GetActorType13ExtraDataSize.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/Actor.h"
 
 #include "game/CollisionTree.h"
@@ -113,7 +113,7 @@ void TranslateCollisionTree(CollisionNode *node, Vec *offset, BOOL withSiblings)
  * @note Match: 100% (fuzzy)
  *
  * The actor system's generic allocator (see game/ActorSpawnQueue.c for
- * the same g_actorManager "actor manager" global - this pulls from its
+ * the same g_scene "scene" global - this pulls from its
  * +0x48 pool via AllocActorSlot). `type` selects a jump table entry
  * (jumptable_8024FD40, its own claimed range in this file's splits.txt
  * entry - physically split out of game/sweep_data/sweep_data_8024B138.c,
@@ -161,7 +161,7 @@ Actor *AllocActor(s32 type, u32 initData, s32 param2) {
         return NULL;
     }
 
-    actor = AllocActorSlot(g_actorManager->actorPool);
+    actor = AllocActorSlot(g_scene->actorPool);
     if (actor != NULL) {
         actor->type = (u8) type;
         actor->param2 = (u16) param2;

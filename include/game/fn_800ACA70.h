@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_800ACA70(s32 actorManager, f32 *vec4);
+void fn_800ACA70(s32 scene, f32 *vec4);
 
 #endif

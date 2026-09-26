@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SelectScreenState.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/CourseSelectState.h"
 #include "game/GameSystem.h"
 #include "game/ScreenFadeOverlay.h"
@@ -15,8 +15,8 @@
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BC8B8.h"
 #include "game/DrawIndexedLevelBox.h"
-#include "game/ActivateActorManagerWidget.h"
-#include "game/DrawChampionActorManagerFrame.h"
+#include "game/ActivateSceneView.h"
+#include "game/DrawChampionSceneFrame.h"
 #include "game/fn_800BEC88.h"
 #include "game/MaybeInitTextRenderState.h"
 #include "game/sweep_800BEC50.h"
@@ -24,7 +24,7 @@
 #include "game/SetupHubTransitionHintWidget.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/fn_800BB594.h"
-#include "game/TickChampionActorManagerFrame.h"
+#include "game/TickChampionSceneFrame.h"
 #include "game/fn_80043A74.h"
 #include "game/fn_8004443C.h"
 #include "game/fn_8004484C.h"
@@ -43,7 +43,7 @@ extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/swe
 /* alternate per-tick update path taken instead of the normal substep dispatch when state->field0x228 != 0 - still-unclaimed neighbor, real 3-arg signature confirmed via this call site */
 /* phase-7 idle-draw step - still-unclaimed neighbor */
 /* phase-7 (field0x150==0) draw step - still-unclaimed neighbor */
-/* still-unclaimed neighbor, real 2-arg (actorManager, f32[4]) signature confirmed via this call site */
+/* still-unclaimed neighbor, real 2-arg (scene, f32[4]) signature confirmed via this call site */
 
 /**
  * @note Address: 0x80046A8C
@@ -129,7 +129,7 @@ extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/swe
  */
 void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
     CourseSelectState *state = g_selectScreenState.courseSelect;
-    s32 actorManager = (s32) g_actorManager;
+    s32 scene = (s32) g_scene;
     s32 tick;
     /* BUG FIX: retail computes this base pointer ONCE, early (r31, held
      * live for the whole function - confirmed via disasm), and reaches the
@@ -190,7 +190,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
                 state->helpOverlayHandle = 0;
             }
 
-            TickChampionActorManagerFrame(actorManager, lbl_8029D3F0);
+            TickChampionSceneFrame(scene, lbl_8029D3F0);
             fn_800BB594((s32) state->pads[0]->trg, lbl_8029D3F0);
         } else {
             fn_80043A74(state, state->pads[0], lbl_8029D3F0);
@@ -226,18 +226,18 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
             }
             goto afterDraw;
         } else if (state->phase == 7) {
-            fn_8004443C(state, actorManager, elapsedDt);
+            fn_8004443C(state, scene, elapsedDt);
         } else {
-            ActivateActorManagerWidget((void *) actorManager, 0);
+            ActivateSceneView((void *) scene, 0);
             {
                 f32 vec4[4];
                 vec4[0] = lbl_8029D390;
                 vec4[1] = lbl_8029D394;
                 vec4[2] = lbl_8029D390;
                 vec4[3] = lbl_8029D390;
-                fn_800ACA70(actorManager, vec4);
+                fn_800ACA70(scene, vec4);
             }
-            DrawChampionActorManagerFrame(actorManager);
+            DrawChampionSceneFrame(scene);
         }
         SetTextRenderState();
 

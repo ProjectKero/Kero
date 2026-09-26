@@ -29,7 +29,7 @@ extern void *lbl_8029C888;
  * yet. 4 `bl` callers: 0x8000D2BC inside game/LevelState.c's InitLevelState
  * (`MaybeSetTaskManagerSlot(0, fn_800B9B10(1))`), plus
  * 0x80047048/0x80094628/0x80098058, all 3 still-unclaimed raw blobs that
- * repeat the EXACT same idiom: MaybeResetActorManager, then
+ * repeat the EXACT same idiom: MaybeResetScene, then
  * `MaybeSetTaskManagerSlot(0, fn_800B9B10(1))`, then
  * ResetFontAtlases/FreeAllWidgetRecords/ReleaseAllPadTriggerPopupRecords - almost certainly 3 more
  * "top-level game state init" functions sharing this same generic per-state

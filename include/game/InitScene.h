@@ -2,8 +2,8 @@
 #define _GAME_INITACTORMANAGER
 
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 
-ActorManager *InitActorManager(void);
+Scene *InitScene(void);
 
 #endif

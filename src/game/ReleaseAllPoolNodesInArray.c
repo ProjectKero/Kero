@@ -20,9 +20,9 @@ extern void (*g_poolNodeReleaseHook)(void *node);
  * this bulk-releases every node in the array unconditionally rather than
  * removing one live node from a list. Finishes by zeroing ctx's own +8
  * (count) and +0xC fields. Found via a batch scan of gaps around the
- * AllocCounted*Array cluster. CONFIRMED (via game/InitActorManager.c/
- * MaybeResetActorManager.c) this `ctx` IS game/AllocCounted128ByteArray.c's
- * own returned buffer - specifically g_actorManager+0x48, the real actor pool
+ * AllocCounted*Array cluster. CONFIRMED (via game/InitScene.c/
+ * MaybeResetScene.c) this `ctx` IS game/AllocCounted128ByteArray.c's
+ * own returned buffer - specifically g_scene+0x48, the real actor pool
  * game/ActorTree.c pulls slots from - not a different struct: that
  * allocator's own `count` store at +4 is the array's fixed CAPACITY (0x400
  * here), while this function's own +8 is a separate, independently-tracked
@@ -32,7 +32,7 @@ extern void (*g_poolNodeReleaseHook)(void *node);
  * allocator's memset) is set by the already-landed
  * game/sweep/sweep_8012C524.c right after allocation to point at a companion
  * 0x200-entry word array (game/AllocCountedWordArray.c's own
- * g_actorManager+0x4C) - real purpose of that companion array still
+ * g_scene+0x4C) - real purpose of that companion array still
  * unconfirmed, but it is NOT unrelated padding.
  *
  * Register-allocation gotcha (3-way r29/r30/r31 tie, more involved than the

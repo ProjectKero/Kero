@@ -205,7 +205,7 @@ typedef struct VsArenaSetupState {
  * and GET READY for each of up to 4 players in turn (picking up to 5 items
  * from a shared-catalog "STOCKED" pool into a loadout), and finally ticks
  * every VsArenaWidget and 3 fixed cursor-highlight widgets before advancing
- * g_actorManager/g_screenFadeOverlay by one frame. */
+ * g_scene/g_screenFadeOverlay by one frame. */
 void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames);
 
 /* The VS arena setup state, allocated by MaybeInitVsArenaState and freed by MaybeExitVsArenaState; NULL otherwise. */

@@ -9,7 +9,7 @@
 #include "game/SinPoly.h"
 #include "game/ForwardSimpleEvent1.h"
 #include "game/LanguageStringTables.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/DolphinRuntimeState.h"
 
 extern void *g_currentSaveSlot;
@@ -40,10 +40,10 @@ extern f32 lbl_8029E794; /* 255.0f */
 
 /*
  * Binds the texture of the message-channel render-slot handle
- * `g_renderSlotHandleTable[slotIdx]` (a "count" index into `g_actorManager`'s own
+ * `g_renderSlotHandleTable[slotIdx]` (a "count" index into `g_scene`'s own
  * +0x4C array of 8-byte records, whose own +0x8 field is the textured
  * object bound below) - the SAME `g_renderSlotHandleTable[N]->0x14`-count-indexed
- * `g_actorManager->0x4C` lookup game/ShopGridBadgeDraw.c's own
+ * `g_scene->0x4C` lookup game/ShopGridBadgeDraw.c's own
  * MaybeDrawShopGridBadges already confirmed real. Factored into a helper
  * purely for readability (this exact 6-instruction sequence repeats 5
  * times in the real function with only the slot index changing) - not
@@ -52,7 +52,7 @@ extern f32 lbl_8029E794; /* 255.0f */
 static void BindMessageChannelTexture(s32 slotIdx) {
     void *countHolder = (void *) g_renderSlotHandleTable[slotIdx];
     u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
-    void *item = (u8 *) (u8 *) g_actorManager->shapeTable + count * 8;
+    void *item = (u8 *) (u8 *) g_scene->shapeTable + count * 8;
     MaybeEnableBlendingB();
     BindTextTexture((s32) M2C_FIELD(M2C_FIELD(item, void **, 8), u16 *, 0x2E));
 }

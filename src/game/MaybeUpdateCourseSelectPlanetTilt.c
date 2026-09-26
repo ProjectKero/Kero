@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include <dolphin/pad.h>
 #include "game/CourseSelectState.h"
 #include "game/GameSystem.h"
@@ -31,7 +31,7 @@ extern f32 lbl_8029D3DC;
 /* Still-unclaimed neighbors - real arities confirmed via this file's own
  * call sites only; none independently decompiled yet. */
 /* applies a slerped quaternion to a render-slot/actor rotation field - called here on the SAME +0x44 3x3-submatrix range game/BuildRotationMatrices.c's fn_801420F8 and game/MaybeUpdateCourseSelectSelection.c's own hand-rebuilt cos/sin matrix both already touch, strongly suggesting a real "QuatToMtx44-and-store" helper */
-/* called every frame with (g_actorManager+0x70, &lbl_80168500, &lbl_8016850C) - real purpose unconfirmed */
+/* called every frame with (g_scene+0x70, &lbl_80168500, &lbl_8016850C) - real purpose unconfirmed */
 
 /**
  * @note Address: 0x800459BC
@@ -50,7 +50,7 @@ extern f32 lbl_8029D3DC;
  * confirmed via `fn_80142CB4`/`fn_80143340`'s own call shapes, not yet
  * promoted to named struct fields since only this one function touches
  * them) and applies the result to 2 real transform targets via
- * `fn_80143168`: `g_actorManager+0x70+0xC` (an ambient/camera-adjacent
+ * `fn_80143168`: `g_scene+0x70+0xC` (an ambient/camera-adjacent
  * quat, tilted every frame regardless of phase) and, phase-5-only,
  * `g_renderSlotHandleTable[2]+0x44` (the SAME planet render-slot rotation range
  * game/MaybeUpdateCourseSelectSelection.c's own carousel rotation and
@@ -109,7 +109,7 @@ extern f32 lbl_8029D3DC;
  * arg, matching fn_80140B1C's own confirmed real signature.
  */
 s32 MaybeUpdateCourseSelectPlanetTilt(CourseSelectState *state, PadSlot *pad, f32 dt) {
-    void *actorAmbient = (void *) &g_actorManager->widgets[0];
+    void *actorAmbient = (void *) &g_scene->widgets[0];
     void *renderSlot2 = (void *) g_renderSlotHandleTable[2];
     s32 newPhase = -1;
     f32 quat[4];

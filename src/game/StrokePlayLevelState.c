@@ -4,7 +4,7 @@
 #include "game/StateAssetTable.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/MainLoop.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/DvdReadMode.h"
 #include "game/ForwardVoidCallToGetDebugStateFlagByte.h"
 #include <dolphin/pad.h>
@@ -17,7 +17,7 @@
 #include "game/AccumulateOptionalFloat.h"
 #include "game/FloatSplitUtil.h"
 #include "game/GetLanguage.h"
-#include "game/TickChampionActorManagerFrame.h"
+#include "game/TickChampionSceneFrame.h"
 #include "game/TickChannelApproachValues.h"
 #include "game/fn_800BB594.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
@@ -25,7 +25,7 @@
 #include "game/fn_8013F894.h"
 #include "game/DriveRumbleMotor.h"
 #include "game/fn_80062460.h"
-#include "game/DrawChampionActorManagerFrame.h"
+#include "game/DrawChampionSceneFrame.h"
 #include "game/DispatchPlayerSubObjectsByKind.h"
 #include "game/fn_80007B88.h"
 #include "game/fn_8012F588.h"
@@ -54,7 +54,7 @@
 #include "game/MaybeReleaseObjectPoolNodes.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/ResetLevelExitGlobals.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/MaybeResetScene.h"
 #include "game/fn_800101E4.h"
 #include "game/fn_8006D49C.h"
 #include "game/fn_8008A5BC.h"
@@ -95,7 +95,7 @@
 #include "game/StateByte8029C142Cluster.h"
 
 
-extern u8 lbl_8029C140; /* "use the shared per-actor-event tick instead of TickChampionActorManagerFrame" gate byte, see this function's own comment */
+extern u8 lbl_8029C140; /* "use the shared per-actor-event tick instead of TickChampionSceneFrame" gate byte, see this function's own comment */
 extern u8 lbl_8029C148; /* a 2nd, unrelated gate byte selecting the lbl_8029C144 ramp direction below */
 extern f32 lbl_8029C144; /* a ramp value, incremented toward 1.0 or decremented toward 0.0 depending on lbl_8029C148 */
 extern f32 g_colorQuantizeScale255[2];
@@ -241,9 +241,9 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  * 4) `lbl_8029C140`/`lbl_8029C148`/`lbl_8029C144` are 3 more of this
  *    state's own byte/float globals (parallel to Attract Mode's own
  *    `lbl_8029C158` accumulator): when `lbl_8029C140` is clear,
- *    `TickChampionActorManagerFrame` ticks the actor manager normally; when set, the SAME
+ *    `TickChampionSceneFrame` ticks the scene normally; when set, the SAME
  *    per-frame tick instead runs through `UpdateActorEventRecords()`
- *    (gated on `g_actorManager->0x44 != 0`, the SAME per-actor-manager
+ *    (gated on `g_scene->0x44 != 0`, the SAME per-scene
  *    sub-struct `fn_80134D70`/`WriteS16RecordFields` reference elsewhere in this
  *    mode) - a real, confirmed alternate actor-tick path not present in
  *    Attract Mode's or Champion's own update at all. `lbl_8029C148` gates
@@ -259,7 +259,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  * structurally identical to Champion's/Attract Mode's own equivalent block.
  *
  * The draw path is Champion's OWN full draw path, not Attract Mode's
- * reduced one: `DrawChampionActorManagerFrame`/`DispatchPlayerSubObjectsByKind`/`fn_80007B88`, the same trail-
+ * reduced one: `DrawChampionSceneFrame`/`DispatchPlayerSubObjectsByKind`/`fn_80007B88`, the same trail-
  * quantization block (hand-transcribed `ps_mul` asm island, see
  * `kero_ps_math_asm_blocks` memory), `SetRenderOption`
  * (`Z_COMPARE_ENABLE`/`Z_UPDATE_ENABLE` toggled off then back on around the
@@ -385,8 +385,8 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
             Nop_8000B678(*(PadSlot **) (ctx + 0x2C8));
 
             if (lbl_8029C140 == 0) {
-                TickChampionActorManagerFrame((s32) g_actorManager, lbl_8029E9D4);
-            } else if (g_actorManager->eventRecords != NULL) {
+                TickChampionSceneFrame((s32) g_scene, lbl_8029E9D4);
+            } else if (g_scene->eventRecords != NULL) {
                 UpdateActorEventRecords();
             }
 
@@ -402,7 +402,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029E9D4);
         AccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), lbl_8029E9D4);
-        CallPerEligiblePlayerSlot(ctx, (s32) g_actorManager);
+        CallPerEligiblePlayerSlot(ctx, (s32) g_scene);
         fn_8013F894(g_padRumbleChannels, lbl_8029E9D4);
 
         if (lbl_8029C148 != 0) {
@@ -421,7 +421,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
         {
             s32 intPart;
-            f32 shadow = g_actorManager->field0x00 * *(f32 *) (ctx + 0x2F4);
+            f32 shadow = g_scene->field0x00 * *(f32 *) (ctx + 0x2F4);
             *(f32 *) (ctx + 0x860C) = -MaybeSplitFloatToInt(&intPart, shadow);
         }
     }
@@ -430,16 +430,16 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
     if (ctx[0] >= 1 && ctx[0] < 5) {
         PlayerRecord *player = (PlayerRecord *) (ctx + (s32) ctx[0xE] * 0xA0);
-        g_actorManager->field0x28 = (s32) player->field0x24;
+        g_scene->field0x28 = (s32) player->field0x24;
     } else {
-        g_actorManager->field0x28 = 0;
+        g_scene->field0x28 = 0;
     }
 
     fn_80062460();
     ResetRenderState();
-    DrawChampionActorManagerFrame((s32) g_actorManager);
-    DispatchPlayerSubObjectsByKind(ctx, (s32) g_actorManager);
-    fn_80007B88(ctx, (s32) g_actorManager);
+    DrawChampionSceneFrame((s32) g_scene);
+    DispatchPlayerSubObjectsByKind(ctx, (s32) g_scene);
+    fn_80007B88(ctx, (s32) g_scene);
 
     if (*(u32 *) (ctx + 4) & 0x40000000) {
         void *trail = *(void **) (ctx + 0x480);
@@ -521,7 +521,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         DrawChampionAimRibbon(ctx + 0x300, (*(u32 *) (ctx + 4) >> 1) & 1);
     }
 
-    fn_8000759C(ctx, (s32) g_actorManager);
+    fn_8000759C(ctx, (s32) g_scene);
     SetTextRenderState();
     fn_8000E3A4(ctx);
     DrawLevelTickQuad();
@@ -574,7 +574,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
  * `g_levelData` - same teardown sequence (`ForwardToMaybeSetDebugFlagByte0x4`,
  * `MaybeConditionalHeapFree2`, `fn_8006D49C`, the 3 conditional frees,
  * `fn_800101E4`, `fn_8013FC1C`, `MaybeReleaseObjectPoolNodes`,
- * `MaybeResetActorManager`, the ambient-channel-7..4 sweep, `GameHeapFree`)
+ * `MaybeResetScene`, the ambient-channel-7..4 sweep, `GameHeapFree`)
  * as Champion's own `ExitLevelState` and Attract Mode's own
  * `MaybeExitLevelStateAttractMode`.
  *
@@ -629,7 +629,7 @@ void ExitLevelStateStrokePlay(void) {
     s32 j;
 
     fn_80042700();
-    fn_8008A5BC((u8 *) g_levelData, (s32) g_actorManager);
+    fn_8008A5BC((u8 *) g_levelData, (s32) g_scene);
 
     base = (u8 *) &g_levelTransitionParams;
     dst = base;
@@ -703,8 +703,8 @@ void ExitLevelStateStrokePlay(void) {
     fn_8013FC1C(g_padRumbleChannels);
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
-    MaybeReleaseObjectPoolNodes(g_actorManager, ctx + 0x1164);
-    MaybeResetActorManager(g_actorManager);
+    MaybeReleaseObjectPoolNodes(g_scene, ctx + 0x1164);
+    MaybeResetScene(g_scene);
 
     for (j = 7; j >= 4; j--) {
         StopAmbientTrack(j);
@@ -754,12 +754,12 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 
  * top comment for the shared baseline):
  *
  * 1) A UI-rect setup call with NO parallel anywhere else in the project:
- *    `WriteS16RecordFields(g_actorManager->0x44, 0, 0xDD, 0x2B, 0x13, 4)` - this is
+ *    `WriteS16RecordFields(g_scene->0x44, 0, 0xDD, 0x2B, 0x13, 4)` - this is
  *    `WriteS16RecordFields`'s ONLY call site in the entire retail binary (confirmed
  *    via a whole-.text `bl WriteS16RecordFields` search). `WriteS16RecordFields` itself
  *    (0x80134AC8, size 0x20) writes 4 s16 values into a stride-8 record at
- *    `base + index*8 + 0x4EC` - `g_actorManager->0x44` is the SAME
- *    per-actor-manager sub-struct `fn_80134D70`/`fn_80134C74`'s own dispatch
+ *    `base + index*8 + 0x4EC` - `g_scene->0x44` is the SAME
+ *    per-scene sub-struct `fn_80134D70`/`fn_80134C74`'s own dispatch
  *    shape already reads elsewhere (see game/FinishHitReaction.c/
  *    game/MaybeUpdateWobbleSpring.c), allocated via
  *    game/AllocCounted1068ByteArray.c's own 0x530-byte header + N*0x42C
@@ -799,16 +799,16 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 
  *    both states genuinely call it.
  *
  * Also confirmed IDENTICAL to Attract Mode's init: the `fn_80134D70`
- * dispatch call shape (`fn_80134D70(g_actorManager->0x44,
+ * dispatch call shape (`fn_80134D70(g_scene->0x44,
  * g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx->0xF)`, gated on that same u16 being
  * non-zero - m2c mis-renders this call by dropping the 2nd argument, the
  * SAME known "wrong call argument" class this project has hit before;
  * ground-truth disasm at 0x80094A0C-0x80094A1C confirms all 4 real
- * arguments), the `MaybeResetActorManager`/`AllocActor(3,0,-1)`/
+ * arguments), the `MaybeResetScene`/`AllocActor(3,0,-1)`/
  * `fn_80007C20`/`fn_8006D57C`/`SetupVec3AddPairedSingle`/`AllocScaleRecord`/
  * `SetScreenFadeOverlayThresholds` tail sequence, and the shared screen-fade overlay
  * (`g_screenFadeOverlay`) setup. One real ORDERING difference from Attract Mode:
- * `MaybeResetActorManager(g_actorManager)` runs AFTER the heap alloc/memset/
+ * `MaybeResetScene(g_scene)` runs AFTER the heap alloc/memset/
  * `ctx[0]=0` here (confirmed via disasm), whereas Attract Mode's own init
  * runs it BEFORE the alloc.
  *
@@ -854,14 +854,14 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 
  * - fix there too, not just here.
  *
  * Remaining gap after these 3 fixes is a real, chased-but-unresolved
- * register-allocation tie-break: retail caches `g_actorManager` into ONE
+ * register-allocation tie-break: retail caches `g_scene` into ONE
  * callee-saved register (r28) for the WHOLE function (reused at
- * MaybeResetActorManager/fn_800AD458/InitObjectPoolNodes/fn_800ABFE0/
+ * MaybeResetScene/fn_800AD458/InitObjectPoolNodes/fn_800ABFE0/
  * the 2 `->0xC` field reads), while re-reading the raw global fresh only at
  * the 2 `->0x44` field reads (WriteS16RecordFields/fn_80134D70's args) - reproduced
- * here via a local `actorManager` variable read at the same early point in
+ * here via a local `scene` variable read at the same early point in
  * the function (before `GameHeapAlloc`), used at the same call sites,
- * leaving the 2 `->0x44` reads as raw `g_actorManager` reads. This closed
+ * leaving the 2 `->0x44` reads as raw `g_scene` reads. This closed
  * the large majority of the gap, but our compile still uses 1 more
  * callee-saved register than retail (r23-r31 vs r24-r31) and a bigger stack
  * frame (0xe0 vs 0x90) - tried a bounded permuter run (~3500 iterations,
@@ -878,25 +878,25 @@ void InitLevelStateStrokePlay(void) {
     u8 *ctx;
     s32 i;
     s32 channel;
-    ActorManager *actorManager;
+    Scene *scene;
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
 
     lbl_8029C142 = 0;
-    actorManager = g_actorManager;
+    scene = g_scene;
 
     ctx = (u8 *) GameHeapAlloc(0x86B0);
     g_levelData = ctx;
     memset(ctx, 0, 0x86B0);
     ctx[0] = 0;
 
-    MaybeResetActorManager(actorManager);
+    MaybeResetScene(scene);
     MaybeSetTaskManagerSlot(0, fn_800B9B10(1));
     ResetFontAtlases();
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
 
-    WriteS16RecordFields((void *) g_actorManager->eventRecords, 0, 0xDD, 0x2B, 0x13, 4, 0);
+    WriteS16RecordFields((void *) g_scene->eventRecords, 0, 0xDD, 0x2B, 0x13, 4, 0);
 
     ctx[0x85F0] = g_levelTransitionParams.courseIndex;
     ctx[0x85F1] = g_levelTransitionParams.exitReason;
@@ -906,8 +906,8 @@ void InitLevelStateStrokePlay(void) {
     }
 
     SetDvdReadMode(1);
-    fn_800AD458(actorManager, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], 1, (s32) fn_800905C0);
-    InitObjectPoolNodes(actorManager, ctx + 0x1164, 0);
+    fn_800AD458(scene, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], 1, (s32) fn_800905C0);
+    InitObjectPoolNodes(scene, ctx + 0x1164, 0);
 
     {
         /* 2 environment "zone" descriptor copies (3 words each) picked by
@@ -946,7 +946,7 @@ void InitLevelStateStrokePlay(void) {
     for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++) {
         u8 *tmpl = (u8 *) &g_resolvedCourseHandle.templates[i];
         u8 kind = tmpl[0];
-        void *obj = fn_800ABFE0(actorManager, &g_courseEntityModels[kind - 1].msfPath, g_courseEntityModels[kind - 1].name);
+        void *obj = fn_800ABFE0(scene, &g_courseEntityModels[kind - 1].msfPath, g_courseEntityModels[kind - 1].name);
 
         if (obj != NULL) {
             void *sub = *(void **) ((u8 *) obj + 0x74);
@@ -1046,8 +1046,8 @@ void InitLevelStateStrokePlay(void) {
 
     *(s16 *) (ctx + 0x2CC) = 0x5DC;
     fn_8006D57C(ctx + 0x808);
-    *(s32 *) ((u8 *) actorManager->primaryWidget + 0x2F0) = 1;
-    SetupVec3AddPairedSingle(actorManager->primaryWidget, ctx + 0x18, kStateFieldC150Zero,
+    *(s32 *) ((u8 *) scene->activeView + 0x2F0) = 1;
+    SetupVec3AddPairedSingle(scene->activeView, ctx + 0x18, kStateFieldC150Zero,
         lbl_8029E8B4, kStateFieldC150Zero);
     *(f32 *) (ctx + 0x8600) = lbl_8029E8A0;
     fn_80066F10(ctx + 0x10000);
@@ -1055,7 +1055,7 @@ void InitLevelStateStrokePlay(void) {
     *(ScaleRecord **) (ctx + 0x85F4) = AllocScaleRecord();
 
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-        fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);
+        fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);
     }
 
     colorStart.c = kFadeColorBlackOpaqueStrokePlay;

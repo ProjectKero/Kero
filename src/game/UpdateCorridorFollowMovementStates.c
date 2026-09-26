@@ -2,7 +2,7 @@
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/fn_800AFFB4.h"
 #include "game/fn_80012E04.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/AdvanceAnimTimerAndEvaluate.h"
 #include "game/fn_800224DC.h"
 #include "game/RotatePoint.h"
@@ -138,7 +138,7 @@ extern f32 lbl_8029CB04;
  * cannot decode ps_* math); the "remaining magnitude" checks after each
  * fn_80140E6C call are re-derived algebraically from the pre-normalize
  * squared length rather than reading the post-call register state
- * directly, the same technique already used in game/DrawChampionActorManagerFrame.c.
+ * directly, the same technique already used in game/DrawChampionSceneFrame.c.
  */
 void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
@@ -309,7 +309,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
 
                 fn_800224DC(arg0, 0xB);
                 if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                    fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
+                    fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                 }
                 {
                     u8 *slot = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0);

@@ -15,7 +15,7 @@ typedef struct ActorSpawnRecord {
  * Sets or clears bit 0x8000 of entry `b`'s own `flags` word (offset +0x44)
  * in `a`'s own 0x60-byte-stride table (header: counter at +4,
  * `ActorSpawnRecord[]` entries starting at +0xC), based on whether `c` is
- * nonzero. `a` is `g_actorManager+0x58` at its only known call site.
+ * nonzero. `a` is `g_scene+0x58` at its only known call site.
  */
 void SetActorSpawnRecordFlagBit0x8000(s32 a, s32 b, s32 c) {
     if (c != 0) {

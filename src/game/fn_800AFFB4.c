@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/fn_800AFFB4.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/CollisionNode.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
@@ -30,9 +30,9 @@ extern f32 lbl_8029ED40; /* -FLT_MAX - "no floor found yet" sentinel */
  * @note Match: 66.75% (fuzzy)
  *
  * Real confirmed signature: only `out` is read - the incoming `x` (r4) is
- * overwritten with `g_actorManager` before ever being read, confirmed via
+ * overwritten with `g_scene` before ever being read, confirmed via
  * this function's own ground-truth disasm (the entry block's `mr r30,r3`
- * happens BEFORE `lwz r4, g_actorManager@sda21`, but r4's incoming value
+ * happens BEFORE `lwz r4, g_scene@sda21`, but r4's incoming value
  * is never otherwise touched). Re-verified independently (2026-09-18) by
  * disassembling real call sites in build/orig_main.dol: e.g.
  * UpdateSwingCorridorMovementState.c's own 0x80019368 call genuinely loads
@@ -61,9 +61,9 @@ extern f32 lbl_8029ED40; /* -FLT_MAX - "no floor found yet" sentinel */
  * but never actually called it - confirmed dead/unused and removed
  * entirely rather than reconciled.
  *
- * Walks the real `CollisionNode *` list rooted at `g_actorManager->field0x14`
+ * Walks the real `CollisionNode *` list rooted at `g_scene->field0x14`
  * (a THIRD, distinct list from `poolNodeListHead`/`field0x18` - see
- * include/game/ActorManager.h's own updated comment; every one of this
+ * include/game/Scene.h's own updated comment; every one of this
  * list's own node fields - `next`/`flags`/`shapeIndex`/`extentMin`/
  * `extentMax`/`pos` - matches the already-confirmed `CollisionNode` shape
  * exactly, cross-checked instruction-by-instruction). For each node,
@@ -76,7 +76,7 @@ extern f32 lbl_8029ED40; /* -FLT_MAX - "no floor found yet" sentinel */
  * tested here, unlike game/TestVerticalProbeVsCollisionNode.c's own AABB test).
  *
  * On an AABB hit, looks up the node's own shape-table entry (SAME
- * `g_actorManager->shapeTable[shapeIndex+1]`-derived pointer as
+ * `g_scene->shapeTable[shapeIndex+1]`-derived pointer as
  * game/TestPointInsideConvexFaceRegion.c's own `entry`) and, if its `+0xc` byte has
  * bit 0 set, walks its `+0x30`-based vertex/plane-normal/polygon-index
  * arrays (same 3-sub-array layout as that file: `arrBase` at `entry+0x30`,
@@ -145,7 +145,7 @@ extern f32 lbl_8029ED40; /* -FLT_MAX - "no floor found yet" sentinel */
  */
 s32 fn_800AFFB4(void *out, s32 unused, s32 x) {
     u8 *o = (u8 *) out;
-    CollisionNode *node = g_actorManager->field0x14;
+    CollisionNode *node = g_scene->field0x14;
     f32 floorHeight = lbl_8029ED40;
     f32 ceilHeight = lbl_8029ED38;
     s32 result;
@@ -175,7 +175,7 @@ s32 fn_800AFFB4(void *out, s32 unused, s32 x) {
 
         if (node->extentMin.x <= pt[0] && node->extentMax.x >= pt[0] &&
             node->extentMin.z <= pt[2] && node->extentMax.z >= pt[2]) {
-            u8 *entry = (u8 *) (void *) (s32) *(s32 *) ((u8 *) g_actorManager->shapeTable + (node->shapeIndex + 1) * 8);
+            u8 *entry = (u8 *) (void *) (s32) *(s32 *) ((u8 *) g_scene->shapeTable + (node->shapeIndex + 1) * 8);
 
             if (*(u8 *) (entry + 0xc) & 1) {
                 u8 *arrBase = entry + 0x30;

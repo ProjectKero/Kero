@@ -2,10 +2,10 @@
 #define _GAME_DRAWRENDERTREE
 
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 
-void DrawDeferredNodes(ActorManager *mgr, CollisionNode *node);
-void DrawTransformedSubtree(ActorManager *mgr, CollisionNode *parent, AlignedMtx44 *parentMtx);
-void DrawRenderTree(ActorManager *mgr, CollisionNode *node);
+void DrawDeferredNodes(Scene *mgr, CollisionNode *node);
+void DrawTransformedSubtree(Scene *mgr, CollisionNode *parent, AlignedMtx44 *parentMtx);
+void DrawRenderTree(Scene *mgr, CollisionNode *node);
 
 #endif

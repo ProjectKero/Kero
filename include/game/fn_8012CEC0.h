@@ -7,7 +7,7 @@
  * independent real call sites (game/ActorEventHandlerCluster_80028138.c,
  * game/OpSpawnActorFromDirectionVector.c) both pass real pointers there
  * (`(u8*)actor+0x304`/`vec`, `lbl_80166450+0xC`), not by-value structs.
- * game/MaybeResetActorManager.c/game/InitActorManager.c's own call site
+ * game/MaybeResetScene.c/game/InitScene.c's own call site
  * passes 2 real Vec globals (lbl_8014C9D0/lbl_8014C9DC) BY VALUE instead
  * (confirmed via disasm: retail copies them onto the call's own stack
  * argument area) - a genuine per-call-site ABI divergence, not

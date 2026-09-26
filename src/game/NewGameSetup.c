@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include <string.h>
 #include "m2c_macros.h"
 #include "game/GameState.h"
@@ -218,7 +218,7 @@ s32 StartNewGameSetup(void) {
                 M2C_FIELD(roundData, f32 *, 0x3C) = kRoundDataField0x3CZero;
                 {
                     f32 adjusted;
-                    FindNearestNodeAndStoreResult(g_actorManager->field0x1C, (u8 *) roundData + 0x38, &adjusted);
+                    FindNearestNodeAndStoreResult(g_scene->field0x1C, (u8 *) roundData + 0x38, &adjusted);
                     M2C_FIELD(roundData, f32 *, 0x3C) = adjusted;
                 }
             }

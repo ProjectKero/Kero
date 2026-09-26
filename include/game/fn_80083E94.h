@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/CharacterSelectState.h"
 
-void fn_80083E94(CharacterSelectState *state, s32 actorManager, f32 dt);
+void fn_80083E94(CharacterSelectState *state, s32 scene, f32 dt);
 
 #endif

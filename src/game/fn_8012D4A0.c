@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
-#include "game/ActorManagerViewportWidgetHelpers.h"
+#include "game/SceneViewHelpers.h"
 
 /**
  * @note Address: 0x8012D4A0
@@ -8,8 +8,8 @@
  * @note Match: 100.00% (fuzzy)
  *
  * Part of the viewport-progress-widget setup tail shared by
- * game/InitActorManager.c and game/MaybeResetActorManager.c - see
- * include/game/ActorManagerViewportWidgetHelpers.h's own doc comment.
+ * game/InitScene.c and game/MaybeResetScene.c - see
+ * include/game/SceneViewHelpers.h's own doc comment.
  * Stores `e` to +0x164, the aspect ratio `(f32) height / (f32) width`
  * to +0x160, and `width`/`height`/`scaledWidth`/`scaledHeight` verbatim
  * (truncated to s16) to +0x158/+0x15A/+0x15C/+0x15E.

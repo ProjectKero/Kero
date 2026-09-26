@@ -1,17 +1,17 @@
 #include <dolphin/types.h>
 #include "game/StateAssetTable.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
 #include "game/MaybeInitBottleCapState.h"
 #include "game/GameHeap.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/MaybeResetScene.h"
 #include "game/Message.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/fn_800AD458.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
-#include "game/ActivateActorManagerWidget.h"
+#include "game/ActivateSceneView.h"
 #include "game/SetVec3.h"
 #include "game/SetupActorFogCurveParams.h"
 #include "game/Mtx33ToMtx44Alt.h"
@@ -48,7 +48,7 @@ extern const f32 kBottleCapActorOne;       /* 0x8029E730, 1.0f - the 3x4 identit
  *
  * GAME_STATE_BOCAP (15)'s real init handler - see game/GameStates.c's
  * own dispatch table. Allocates+zeros a 0x1F90-byte state blob into
- * g_bottleCapState, resets the actor manager/font atlases, and runs the
+ * g_bottleCapState, resets the scene/font atlases, and runs the
  * same SetDvdReadMode(1)/fn_800AD458/SetSyncDvdRead sequence game/
  * MaybeInitVsArenaState.c's own comment already documents (here with
  * `g_stateAssetTable+0x18`, a different sub-field of that shared config
@@ -74,7 +74,7 @@ extern const f32 kBottleCapActorOne;       /* 0x8029E730, 1.0f - the 3x4 identit
  *
  * Tail: ConfigurePadRepeatState(1, 0xF, 8, 4) (same shared sound-channel-setup
  * call other MaybeInit*State siblings use, different literal args),
- * ActivateActorManagerWidget(g_actorManager, 0) to get a real actor pointer, several
+ * ActivateSceneView(g_scene, 0) to get a real actor pointer, several
  * fixed-constant field writes on it (+0x2F0 clear, SetVec3 3-float
  * setup, +0x164, SetupActorFogCurveParams, then a literal 3x4 identity-ish matrix
  * written to +0xC..+0x2C), a fade from opaque to transparent black on
@@ -86,7 +86,7 @@ extern const f32 kBottleCapActorOne;       /* 0x8029E730, 1.0f - the 3x4 identit
  * setup through the epilogue matches.
  */
 void MaybeInitBottleCapState(void) {
-    ActorManager *actorManager = g_actorManager;
+    Scene *scene = g_scene;
     void *saveSlot = g_currentSaveSlot;
     void *state;
     u8 unlockedCount;
@@ -100,10 +100,10 @@ void MaybeInitBottleCapState(void) {
     *(u8 *) ((u8 *) state + 0x18) = 1;
     *(u16 *) ((u8 *) state + 0x20) = 0xFF;
 
-    MaybeResetActorManager(actorManager);
+    MaybeResetScene(scene);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(actorManager, &g_stateAssetTable[6], 0, 0);
+    fn_800AD458(scene, &g_stateAssetTable[6], 0, 0);
     SetSyncDvdRead();
 
     unlockedCount = 0;
@@ -136,10 +136,10 @@ void MaybeInitBottleCapState(void) {
 
     ConfigurePadRepeatState(1, 0xF, 8, 4);
 
-    ActivateActorManagerWidget(actorManager, 0);
+    ActivateSceneView(scene, 0);
 
     {
-        void *actor = actorManager->primaryWidget;
+        void *actor = scene->activeView;
 
         *(u8 *) ((u8 *) actor + 0x2F0) = 0;
         SetVec3(actor, kBottleCapActorZero, kBottleCapActorHalf, kBottleCapActorNegZ);

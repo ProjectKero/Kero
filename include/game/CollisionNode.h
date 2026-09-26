@@ -46,7 +46,7 @@ typedef struct CollisionNode {
     /* +0x10 */ u32 flags; /* bit flags, see below; low 2 bits ALSO double as a per-node
                              * shape-kind selector (0/1 = box/quad-footprint, 2 = sphere,
                              * 3 = capsule) wherever a function masks flags&3 */
-    /* +0x14 */ u16 shapeIndex; /* index into g_actorManager->0x4c's 8-byte-stride shape table -
+    /* +0x14 */ u16 shapeIndex; /* index into g_scene->0x4c's 8-byte-stride shape table -
                                   * TestVerticalProbeVsCollisionNode/ResolveSweepVsCapsuleNode/TestPointWithinScaledRadiusOfAabb/TestSphereVsOrientedBoxNode/TestPointVsCollisionNode/
                                   * TestPointInsideConvexFaceRegion all confirm this same table/index convention */
     /* +0x16 */ u8 treeState; /* octree/BSP traversal state byte - QueryCollisionTreeRange tests

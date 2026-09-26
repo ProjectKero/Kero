@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 #include "game/RenderOctreeNode.h"
-#include "game/ViewFrustum.h"
+#include "game/Scene.h"
 
-u64 CollectOctreeLeavesInFrustum(ViewFrustum *view, RenderOctreeNode *node, RenderOctreeNode **listHead);
+u64 CollectOctreeLeavesInFrustum(SceneView *view, RenderOctreeNode *node, RenderOctreeNode **listHead);
 
 #endif

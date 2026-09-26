@@ -3,7 +3,7 @@
 #include "game/PoolNodeList.h"
 #include "game/fn_8012C428.h"
 #include "game/SwitchAnimChannel.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/GameHeap.h"
 #include "game/AllocActorSlot.h"
@@ -22,7 +22,7 @@ extern const f32 kRenderSlotDefaultScale;
  * @note Match: 100% (fuzzy)
  *
  * Initializes `ctx`'s own +0x14/+0x16 fields, registers it via
- * LinkPoolNode(g_actorManager->poolNodeListHead, ctx), then allocates a
+ * LinkPoolNode(g_scene->poolNodeListHead, ctx), then allocates a
  * RenderSlotExtraData (game/RenderSlotExtraData.h) via AllocExtraBuffer(ctx,
  * 0x180, 0) and fills in its 5 confirmed fields: a default scale
  * (kRenderSlotDefaultScale, cached in a local so retail's single load is
@@ -37,7 +37,7 @@ void InitRenderSlotFromTemplate(void *ctx, void *link) {
 
     *(s16 *) ((u8 *) ctx + 0x14) = 0;
     *(s8 *) ((u8 *) ctx + 0x16) = 4;
-    LinkPoolNode(g_actorManager->poolNodeListHead, ctx);
+    LinkPoolNode(g_scene->poolNodeListHead, ctx);
 
     extraData = (RenderSlotExtraData *) AllocExtraBuffer(ctx, 0x180, 0);
     scale = kRenderSlotDefaultScale;
@@ -98,7 +98,7 @@ typedef struct {
  * `link` is non-NULL, finishing with SwitchAnimChannel(actor, 0).
  */
 Actor *AllocRenderSlotFromKey(char **msfPath, char *key) {
-    ActorManager *mgr = g_actorManager;
+    Scene *mgr = g_scene;
     void *link;
     Actor *actor;
     RenderSlotExtraData *extraData;
@@ -135,7 +135,7 @@ Actor *AllocRenderSlotFromKey(char **msfPath, char *key) {
     actor->param2 = 0;
     actor->type = 4;
 
-    LinkPoolNode(g_actorManager->poolNodeListHead, actor);
+    LinkPoolNode(g_scene->poolNodeListHead, actor);
 
     extraData = (RenderSlotExtraData *) AllocExtraBuffer(actor, 0x180, 0);
     {

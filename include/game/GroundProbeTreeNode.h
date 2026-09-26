@@ -8,7 +8,7 @@
  * A node in the fixed 8-ary spatial partition tree CollectGroundProbeLeavesInBox
  * (0x800C9F34) walks to collect ground/ledge-probe candidates - the
  * `actorNode`/`tree` root every one of this cluster's callers reads from
- * `g_actorManager->field0x1C` (see game/UpdateGroundLedgeProbeMovementState.c's
+ * `g_scene->field0x1C` (see game/UpdateGroundLedgeProbeMovementState.c's
  * own `actorNode` and game/UpdateHoleCompletionMovementState.c's own
  * `tree`, both already-landed).
  *

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "m2c_macros.h"
 #include "game/Message.h"
 #include "game/RenderPipelineState.h"
@@ -1012,7 +1012,7 @@ loop_62:
             DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + ((temp_r4_18 + 0x17) * 0x18), lbl_8029C9AC);
         }
         if ((M2C_FIELD(ctx, s32 *, 4) & 0x80000200) && (var_f31 > lbl_8029CA20)) {
-            fn_8000D4C4(ctx, M2C_FIELD(((u8 *) ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0)), u8 *, 0x7B), g_actorManager->field0x00, lbl_8029CA50, var_f31);
+            fn_8000D4C4(ctx, M2C_FIELD(((u8 *) ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0)), u8 *, 0x7B), g_scene->field0x00, lbl_8029CA50, var_f31);
         }
         BindTextTexture(M2C_FIELD(ctx, s32 *, 0x4A8));
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
@@ -1251,7 +1251,7 @@ loop_90:
             }
         }
         if (M2C_FIELD(ctx, s32 *, 4) & 0x04000000) {
-            temp_r22 = (s32) (lbl_8029C9D8 * g_actorManager->field0x00);
+            temp_r22 = (s32) (lbl_8029C9D8 * g_scene->field0x00);
             BindTextTexture(M2C_FIELD(ctx, s32 *, 0x514));
             SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
             SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);

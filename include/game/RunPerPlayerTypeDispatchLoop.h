@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void RunPerPlayerTypeDispatchLoop(s32 actorManager);
+void RunPerPlayerTypeDispatchLoop(s32 scene);
 
 #endif

@@ -7,7 +7,7 @@
 #include "game/RotateVectors.h"
 #include "game/fn_80142CB4.h"
 #include "game/fn_80143340.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/OpForwardExtraDataField0x0.h"
 #include "game/OpInitActorExtraDataPositionFields.h"
 #include "game/OpRelinkActorPoolNode.h"
@@ -258,7 +258,7 @@ void OpRelinkActorPoolNode(ActorEventRecord *owner, void *stack) {
  *
  * Entry 32 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
- * `scale = g_actorManager->unkc->unk160`; `inner =
+ * `scale = g_scene->unkc->unk160`; `inner =
  * ((void*)stack[-5])->unk74`. Stores `stack[-4]` verbatim into
  * `inner->unk10`, `scale * stack[-3]` into `inner->unk14`, `stack[-2]`
  * verbatim into `inner->unk18`, `scale * stack[-1]` into `inner->unk1c`
@@ -266,7 +266,7 @@ void OpRelinkActorPoolNode(ActorEventRecord *owner, void *stack) {
  */
 void OpSetActorExtraDataScaledPositionFields0x10(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    u8 *renderState = (u8 *) g_actorManager->primaryWidget;
+    u8 *renderState = (u8 *) g_scene->activeView;
     u8 *inner = (u8 *) *(void **) ((u8 *) (void *) argStack[-5] + 0x74);
 
     *(s32 *) (inner + 0x10) = argStack[-4];

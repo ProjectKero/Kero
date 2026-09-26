@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "m2c_macros.h"
 #include "game/fn_80065680.h"
 #include "game/DrawQuad.h"
@@ -41,7 +41,7 @@ static u32 ShopHighlightGlowColor(u8 raw) {
  * since it bundles several distinct-looking UI pieces, in order:
  *
  *  1. Binds the currently-selected item's texture (the exact same
- *     `g_renderSlotHandleTable[4]->0x14`-count-indexed `g_actorManager->0x4C` lookup
+ *     `g_renderSlotHandleTable[4]->0x14`-count-indexed `g_scene->0x4C` lookup
  *     MaybeUpdateShopState's own draw path just did - real mechanism
  *     confirmed identical, not guessed) then draws a scrolling 10x6 grid
  *     of the SAME small atlas quad (`lbl_8016B75C[0]`), whose screen
@@ -119,7 +119,7 @@ void fn_80065680(void *ctx) {
     {
         void *countHolder = (void *) g_renderSlotHandleTable[4];
         u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
-        item = (u8 *) (u8 *) g_actorManager->shapeTable + count * 8;
+        item = (u8 *) (u8 *) g_scene->shapeTable + count * 8;
     }
     itemField8 = M2C_FIELD(item, void **, 8);
     MaybeEnableBlendingB();
@@ -141,7 +141,7 @@ void fn_80065680(void *ctx) {
     {
         void *countHolder = (void *) g_renderSlotHandleTable[5];
         u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
-        item = (u8 *) (u8 *) g_actorManager->shapeTable + count * 8;
+        item = (u8 *) (u8 *) g_scene->shapeTable + count * 8;
     }
     itemField8 = M2C_FIELD(item, void **, 8);
     MaybeEnableBlendingB();
@@ -181,7 +181,7 @@ void fn_80065680(void *ctx) {
     {
         void *countHolder = (void *) g_renderSlotHandleTable[4];
         u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
-        item = (u8 *) (u8 *) g_actorManager->shapeTable + count * 8;
+        item = (u8 *) (u8 *) g_scene->shapeTable + count * 8;
     }
     itemField8 = M2C_FIELD(item, void **, 8);
     MaybeEnableBlendingB();

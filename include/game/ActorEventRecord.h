@@ -48,7 +48,7 @@
  * codebase, including game/ObjectTriggerCheck.c's
  * `fn_80134D70(*(owner+0x44), trigger->0x18, trigger, 0)` and
  * game/FinishHitReaction.c's near-identical call) to be
- * `*(g_actorManager+0x44)` - i.e. every actor/trigger in the game shares
+ * `*(g_scene+0x44)` - i.e. every actor/trigger in the game shares
  * this SAME 4-slot record pool, and a placed actor/trigger's own
  * per-instance `+0x18` field is its assigned "event index" (level/course
  * placement data, not a hardcoded constant).

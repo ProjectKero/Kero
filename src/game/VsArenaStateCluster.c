@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/MaybeUpdateVsArenaState.h"
 #include "game/UpdateVsArenaSetupState.h"
 #include "game/RenderPipelineState.h"
@@ -14,7 +14,7 @@
 #include "game/GameSystem.h"
 #include "game/PlayUISound.h"
 #include "game/MTRandom.h"
-#include "game/TickChampionActorManagerFrame.h"
+#include "game/TickChampionSceneFrame.h"
 #include "game/FadeUpPicwickOverlay.h"
 #include "game/MTRandomFloat.h"
 #include "m2c_macros.h"
@@ -147,7 +147,7 @@ void MaybeUpdateVsArenaState(s32 catchUpFrames) {
         MaybeDrawFullscreenGradientQuad(0xA1D8E1FF, 0x33A5CBFF);
 
         {
-            struct { s32 a, b; } *table = g_actorManager->shapeTable;
+            struct { s32 a, b; } *table = g_scene->shapeTable;
             void *slotRec = (void *) g_renderSlotHandleTable[5];
             u16 idx = *(u16 *) ((u8 *) slotRec + 0x14);
             sub = (void *) table[idx + 1].a;
@@ -1123,7 +1123,7 @@ loop_316:
             FadeDownPicwickOverlay(&state->tabGlow[7].value, lbl_8029EEFC);
         }
         state->bgScrollCounter += 1;
-        TickChampionActorManagerFrame((s32) g_actorManager, lbl_8029EEC4);
+        TickChampionSceneFrame((s32) g_scene, lbl_8029EEC4);
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029EEC4);
         catchUpIndex += 1;
         goto loop_316;

@@ -17,7 +17,7 @@
 #include "m2c_macros.h"
 #include "game/ForwardSimpleEvent1.h"
 #include "game/LanguageStringTables.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 
 #include <string.h>
 #include "game/AmbientSoundChannel.h"
@@ -39,13 +39,13 @@
 #include "game/GameSystem.h"
 #include "game/PlayUISound.h"
 #include "game/MTRandom.h"
-#include "game/TickChampionActorManagerFrame.h"
+#include "game/TickChampionSceneFrame.h"
 #include "game/MTRandomFloat.h"
 #include "game/FadeUpPicwickOverlay.h"
 #include "game/SaveSlotState.h"
 #include "game/DrawQuad.h"
 #include "game/GameHeap.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/MaybeResetScene.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/fn_800AD458.h"
 #include "game/MaybeSetBgmVolume.h"
@@ -89,16 +89,16 @@ extern void *lbl_80167B98[32];
 #include "game/DolphinRuntimeState.h"
 
 /* permuter-found register-allocator perturbation (see this function's own
- * doc comment) - the bare `(u8 *) g_actorManager + 0x4C` expression forces
+ * doc comment) - the bare `(u8 *) g_scene + 0x4C` expression forces
  * a different addressing strategy through this indirection than an
  * inline addition does, even though the two are semantically identical.
  * DELIBERATELY kept as this raw offset-cast idiom (NOT converted to
- * `g_actorManager->shapeTable`, unlike every other g_actorManager+0x4C
- * consumer - see include/game/ActorManager.h) because this specific
+ * `g_scene->shapeTable`, unlike every other g_scene+0x4C
+ * consumer - see include/game/Scene.h) because this specific
  * source shape is a confirmed, permuter-verified fix for a real
  * register-allocation regression; rewriting it risks losing that fix
  * per this project's own caching-shape-preservation convention. */
-static inline u8 *ActorManagerPlus4C(u8 *arg0) {
+static inline u8 *ScenePlus4C(u8 *arg0) {
     return arg0 + 0x4C;
 }
 
@@ -110,7 +110,7 @@ static inline u8 *ActorManagerPlus4C(u8 *arg0) {
  * NonMatching, 97.5% -> 98.0% fuzzy (decomp-permuter found the win at
  * iteration 775: score 1170 -> 775, verified as a real object-code change
  * via a real rebuild + report regen, not the raw score alone). The fix
- * is the ActorManagerPlus4C() indirection above plus reordering the
+ * is the ScenePlus4C() indirection above plus reordering the
  * `state->xHeld` comparison operands - both semantically no-ops, but
  * they perturb MWCC's addressing-mode choice for the render-slot-entry
  * pointer computation below into retail's real form.
@@ -178,7 +178,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
                  * casts flagged honestly rather than guessed field names
                  * (same precedent as that file's own comment). */
                 u8 *slotRec = (u8 *) g_renderSlotHandleTable[7];
-                u8 *nested = *(u8 **) ActorManagerPlus4C((u8 *) g_actorManager);
+                u8 *nested = *(u8 **) ScenePlus4C((u8 *) g_scene);
                 u8 *entry = nested + (*(u16 *) (slotRec + 0x14) * 8);
                 u8 *sub = *(u8 **) (entry + 8);
 
@@ -530,7 +530,7 @@ void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
             }
         }
 
-        TickChampionActorManagerFrame((s32) g_actorManager, lbl_8029EF70);
+        TickChampionSceneFrame((s32) g_scene, lbl_8029EF70);
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029EF70);
     }
 }
@@ -548,7 +548,7 @@ void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
  * Draws (in order): the active player's own render-slot portrait texture
  * (same g_renderSlotHandleTable render-slot-handle array MaybeUpdateHolePreviewState's
  * own aerial-map block uses, but slot index 4 here rather than that
- * block's slot 7). g_actorManager itself is a plain s32 holding a
+ * block's slot 7). g_scene itself is a plain s32 holding a
  * pointer VALUE, not a pointer-typed global - its own +0x4C field holds
  * a SECOND, nested pointer (the real render-slot-entry array base),
  * confirmed via ground-truth disasm cross-check against this same
@@ -589,7 +589,7 @@ void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
  * next step, not further hand restructuring. */
 void DrawHolePreviewModeSelector(HolePreviewState *state) {
     u8 *slotRec = (u8 *) g_renderSlotHandleTable[4];
-    u8 *nested = (u8 *) g_actorManager->shapeTable;
+    u8 *nested = (u8 *) g_scene->shapeTable;
     u8 *entry = nested + (*(u16 *) (slotRec + 0x14) * 8);
     u8 *sub = *(u8 **) (entry + 8);
     s32 row, col;
@@ -639,9 +639,9 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
  *
  * Init handler for game state 19 (hole preview) - allocates+zeroes this
  * state's own 0x40-byte context (GameHeapAlloc, stored to g_holePreviewState,
- * freed by MaybeExitHolePreviewState below), resets actor manager/font
+ * freed by MaybeExitHolePreviewState below), resets scene/font
  * atlases, sets a computed float into its own +0x1c field, forces
- * synchronous DVD reads (SetDvdReadMode(1)/fn_800AD458(g_actorManager,
+ * synchronous DVD reads (SetDvdReadMode(1)/fn_800AD458(g_scene,
  * g_stateAssetTable+0xC8, 0, 0)/SetSyncDvdRead - same shared
  * per-state-entry DVD-load pattern game/MaybeInitVsArenaState.c's own
  * comment already documents), sets up the shared g_screenFadeOverlay
@@ -668,11 +668,11 @@ void MaybeInitHolePreviewState(void) {
     g_holePreviewState = ctx;
     *(f32 *) ((u8 *) ctx + 0x1c) = 4.0f;
 
-    MaybeResetActorManager(g_actorManager);
+    MaybeResetScene(g_scene);
     ResetFontAtlases();
 
     SetDvdReadMode(1);
-    fn_800AD458(g_actorManager, &g_stateAssetTable[50], 0, 0);
+    fn_800AD458(g_scene, &g_stateAssetTable[50], 0, 0);
     SetSyncDvdRead();
 
     {
@@ -700,13 +700,13 @@ void MaybeInitHolePreviewState(void) {
  * @note Match: 100% (fuzzy)
  *
  * Exit handler for game state 19 (hole preview): clears pad-slot 0x1F's
- * flags, resets the actor manager, then frees and clears this state's own
+ * flags, resets the scene, then frees and clears this state's own
  * context (g_holePreviewState, allocated by MaybeInitHolePreviewState above).
  */
 void MaybeExitHolePreviewState(void) {
     ClearPadSlotFlags(0x1FU);
 
-    MaybeResetActorManager(g_actorManager);
+    MaybeResetScene(g_scene);
 
     GameHeapFree(g_holePreviewState);
 

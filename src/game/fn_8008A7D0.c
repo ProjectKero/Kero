@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/GameState.h"
 #include "game/AllocActorSlot.h"
 
@@ -10,7 +10,7 @@
  * @note Match: 100% (fuzzy)
  *
  * A lazy get-or-create accessor: if `g_levelData->0x2A8`'s `idx`'th slot is
- * NULL, allocates a new actor slot from `g_actorManager->0x48`'s pool, stores
+ * NULL, allocates a new actor slot from `g_scene->0x48`'s pool, stores
  * it into that slot, sets the new actor's own +0x16 kind byte to 5, and
  * zeroes its own +0x68/+0x6C/+0x70/+0x74 fields. Either way, returns the (now
  * valid) slot value.
@@ -28,7 +28,7 @@ void *fn_8008A7D0(s32 idx) {
     u8 *base;
 
     if (actor == NULL) {
-        actor = AllocActorSlot(g_actorManager->actorPool);
+        actor = AllocActorSlot(g_scene->actorPool);
         base = (u8 *) g_levelData + idx * 4;
         *(void **) (base + 0x2A8) = actor;
         base = (u8 *) actor;

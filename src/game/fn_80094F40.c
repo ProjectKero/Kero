@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/ComputeNormalizedXZDelta.h"
-#include "game/CopyActorManagerSlotWidget.h"
-#include "game/ActivateActorManagerWidget.h"
+#include "game/CopySceneSlotView.h"
+#include "game/ActivateSceneView.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/fn_8012CEC0.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
@@ -33,7 +33,7 @@ extern f32 lbl_8029E9F8;
  * Real structure - a small sub-state machine on `ctx->2`:
  *  - State 0 (first entry): sets 2 flag bits on `ctx->4`
  *    (`0x10000000`/`0x800`), grabs a fresh render slot
- *    (`ActivateActorManagerWidget(actorManager, 1)`) and, if a fixed shared target slot
+ *    (`ActivateSceneView(scene, 1)`) and, if a fixed shared target slot
  *    (`g_renderSlotHandleTable[6]`) is populated, releases the active player's own
  *    "held" child actors' render-state bits (`0x20000000`/`0x40` OR'd
  *    onto each non-NULL child at `rec->4`/`8`/`0xC`/`0x10`, same 4-child
@@ -81,7 +81,7 @@ extern f32 lbl_8029E9F8;
  */
 s32 fn_80094F40(void *ctx_, void *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
-    void *actorManager = g_actorManager;
+    void *scene = g_scene;
     u8 state = ctx[2];
 
     switch (state) {
@@ -90,8 +90,8 @@ s32 fn_80094F40(void *ctx_, void *pad, f32 dt) {
         void *target;
 
         *(s32 *) (ctx + 4) |= 0x10000000 | 0x800;
-        CopyActorManagerSlotWidget(actorManager, 1, 0);
-        obj = ActivateActorManagerWidget(actorManager, 1);
+        CopySceneSlotView(scene, 1, 0);
+        obj = ActivateSceneView(scene, 1);
         target = (void *) g_renderSlotHandleTable[6];
 
         if (target != NULL) {

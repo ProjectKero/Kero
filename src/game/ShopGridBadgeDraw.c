@@ -6,7 +6,7 @@
 #include "game/DrawOffsetQuad.h"
 #include "game/Message.h"
 #include "game/SaveSlotState.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/DolphinRuntimeState.h"
 
 /**
@@ -22,7 +22,7 @@
  * (build/GKREB2/asm/auto_01_80065680_text.s, tail end) plus m2c:
  *
  *  1. Binds the currently-selected item's texture - the SAME
- *     `g_renderSlotHandleTable[4]->0x14`-count-indexed `g_actorManager->0x4C` lookup
+ *     `g_renderSlotHandleTable[4]->0x14`-count-indexed `g_scene->0x4C` lookup
  *     game/fn_80065680.c's own "bind #1/#3" and MaybeUpdateShopState's own
  *     draw path all already use (real mechanism confirmed identical, not
  *     guessed), then draws one quad at `lbl_8016B75C[ctx->0xA4 + 0x23]`,
@@ -65,7 +65,7 @@ void MaybeDrawShopGridBadges(void *ctx) {
     {
         void *countHolder = (void *) g_renderSlotHandleTable[4];
         u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
-        void *item = (u8 *) (u8 *) g_actorManager->shapeTable + count * 8;
+        void *item = (u8 *) (u8 *) g_scene->shapeTable + count * 8;
         void *itemField8 = M2C_FIELD(item, void **, 8);
         MaybeEnableBlendingB();
         BindTextTexture((s32) M2C_FIELD(itemField8, u16 *, 0x2E));

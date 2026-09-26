@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/game.h"
 #include "game/SetActorStateAndForward.h"
 #include "game/fn_80134D70.h"
@@ -29,8 +29,8 @@ s32 SetActorExtraDataByteAsTevColor0(void *actor) {
  *
  * `ctx` is a real `Actor *` (game/Actor.h). Plausible counterpart to
  * MaybeFinishHitReaction (game/FinishHitReaction.c): same extra-data
- * sub-struct, same g_actorManager->{0x44,0x48} access shape, and the same
- * fn_80134D70(g_actorManager->0x44, ctx->unk18, ctx, N) dispatch (N=1 here vs
+ * sub-struct, same g_scene->{0x44,0x48} access shape, and the same
+ * fn_80134D70(g_scene->0x44, ctx->unk18, ctx, N) dispatch (N=1 here vs
  * Finish's N=2), suggesting a Start/Finish event pair. Field offsets touched
  * here (0x1C/0x20/0x22/0x24/0x2C) do not overlap with the ones Finish touches
  * (0x26/0x28/0x40), consistent with a constructor initializing state a
@@ -54,7 +54,7 @@ void MaybeStartHitReaction(Actor *ctx, s32 kind) {
     *(f32 *) ((u8 *) sub + 0x24) = kHitReactionTimerZero;
     if (ctx->flags & 0x800000) {
         *(s32 *) ((u8 *) sub + 0x2C) = fn_80134D70(
-            (s32) g_actorManager->eventRecords,
+            (s32) g_scene->eventRecords,
             ctx->unk18,
             ctx, 1);
     }

@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
 #include "game/SaveSlotSelectState.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/MaybeExitSaveScreenState.h"
 #include "game/ConditionalHeapFree.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/MaybeResetScene.h"
 #include "game/GameHeap.h"
 #include "game/FreeRecordHeapBuffers.h"
 #include "game/AmbientSoundChannel.h"
@@ -39,7 +39,7 @@
  * via FreeRecordHeapBuffers and its +0x54 field via fn_800BEF70;
  * conditionally frees the state's own +0x50 field via GameHeapFree
  * (clearing it); calls ConditionalHeapFree(state->0x1c) then
- * FreeAllWidgetRecords()/ReleaseAllPadTriggerPopupRecords() (both 0-arg); resets the actor manager;
+ * FreeAllWidgetRecords()/ReleaseAllPadTriggerPopupRecords() (both 0-arg); resets the scene;
  * frees the whole state blob via GameHeapFree; clears the state
  * pointer.
  */
@@ -58,7 +58,7 @@ void MaybeExitSaveScreenState(void) {
     ConditionalHeapFree(*(void **) ((u8 *) g_saveSlotSelectState + 0x1c));
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
-    MaybeResetActorManager(g_actorManager);
+    MaybeResetScene(g_scene);
     GameHeapFree(g_saveSlotSelectState);
     g_saveSlotSelectState = NULL;
 }

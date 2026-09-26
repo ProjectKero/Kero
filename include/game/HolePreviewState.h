@@ -76,7 +76,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames);
  * period feeding the SAME AdvanceScreenFadeOverlay "grow state" ticker
  * Champion-mode gameplay uses on `g_screenFadeOverlay`, i.e. this screen keeps
  * background ambient animation running while the player decides), and
- * ticks the actor manager via TickChampionActorManagerFrame. */
+ * ticks the scene via TickChampionSceneFrame. */
 void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames);
 
 /* Real address 0x800C64B8, size 0x214 - GAME_STATE_HOLE_PREVIEW (19)'s

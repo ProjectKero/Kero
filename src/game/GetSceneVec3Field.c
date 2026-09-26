@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
-#include "game/GetActorManagerVec3Field.h"
+#include "game/Scene.h"
+#include "game/GetSceneVec3Field.h"
 
 
 /**
@@ -9,8 +9,8 @@
  * @note Match: 97% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. Getter
- * counterpart to game/OpSetActorManagerVec3Field.c's own setter: if
- * `g_actorManager`'s own +0x40 pointer field is non-NULL, copies that
+ * counterpart to game/OpSetSceneVec3Field.c's own setter: if
+ * `g_scene`'s own +0x40 pointer field is non-NULL, copies that
  * object's own +0x78/+0x7C/+0x80 Vec3 into `out`, returning 1;
  * otherwise leaves `out` untouched and returns 0. Copied via `s32`
  * (not `f32`) casts to match retail's own real `lwz`/`stw` instruction
@@ -18,13 +18,13 @@
  * compile to `lfs`/`stfs` instead.
  *
  * Residual (2 instructions): a pure register-choice/scheduling tie -
- * retail keeps `g_actorManager`'s own loaded value and `obj` in 2
+ * retail keeps `g_scene`'s own loaded value and `obj` in 2
  * separate registers where this compile reuses one, and swaps which of
  * the first 2 words loads first. No logic difference; unaffected by
  * swapping the 2 locals' declaration order.
  */
-s32 GetActorManagerVec3Field(void *out) {
-    ActorManager *mgr = g_actorManager;
+s32 GetSceneVec3Field(void *out) {
+    Scene *mgr = g_scene;
     u8 *obj = (u8 *) mgr->trackedObj;
 
     if (obj != NULL) {

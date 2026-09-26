@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpSetActorManagerSlotAndMaskField0x10(ActorEventRecord *record, void *stack);
+void OpSetSceneSlotAndMaskField0x10(ActorEventRecord *record, void *stack);
 
 #endif

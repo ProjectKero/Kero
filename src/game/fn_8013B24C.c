@@ -16,7 +16,7 @@ extern const f32 lbl_8029FEEC;
  * @note Match: 100% (fuzzy)
  *
  * The `TrackedObj` constructor (game/TrackedObj.h), stored into
- * `ActorManager.trackedObj` by game/InitActorManager.c (`fn_8013B24C(6,
+ * `Scene.trackedObj` by game/InitScene.c (`fn_8013B24C(6,
  * 8...)`). Allocates+zeroes a 0xC0-byte object, frees its own 2 heap buffers
  * if set (dead on a freshly-zeroed object - always NULL - but real retail
  * bytes have it, reproduced exactly), zeroes it AGAIN, sets 2 default floats

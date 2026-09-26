@@ -2,8 +2,8 @@
 #define _GAME_FN_800A7970
 
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 
-void fn_800A7970(void *mesh, ActorManagerWidget *view);
+void fn_800A7970(void *mesh, SceneView *view);
 
 #endif

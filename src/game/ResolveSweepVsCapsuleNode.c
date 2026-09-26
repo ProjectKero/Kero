@@ -3,7 +3,7 @@
 #include "game/FastSqrt.h"
 #include "game/CollisionNode.h"
 #include "game/ComputeDistanceHelpers.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/SweepQueryContext.h"
 
 #include "game/Vec3NormalizeH.h"
@@ -15,7 +15,7 @@ extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconf
 /* not independently landed - real signature/behavior unconfirmed. Called
  * here as (deltaInOut, shapeEntry): `deltaInOut` is pre-filled with the
  * XZ delta from `self`'s position to `other`'s position (Y left 0.0f) and
- * `shapeEntry` is a `g_actorManager->0x4c[self->0x14]` table entry; the
+ * `shapeEntry` is a `g_scene->0x4c[self->0x14]` table entry; the
  * real return value is some distance used against the shape's own radius
  * field (`shapeData->0x1c`). Same "unclear signature" situation already
  * documented for fn_8012C5C4/TestCollisionNodeAabbOverlap in game/QueryCollisionTreeRange.c. */
@@ -49,7 +49,7 @@ extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconf
  * 1. Early-out unless `other`'s current Y overlaps `self`'s
  *    [heightBot, heightTop] band (plus `farg1` padding) - same style of
  *    band test as ResolveCircleOverlapXZ.c's Y check.
- * 2. Looks up `self`'s shape entry (`g_actorManager->0x4c[self->
+ * 2. Looks up `self`'s shape entry (`g_scene->0x4c[self->
  *    shapeIndex]`, an 8-byte-stride table) and tests the ground-plane
  *    (Y=0) delta from `self` to `other`'s current position against it via
  *    the now-landed game/ComputeDistanceHelpers.c's ComputeXZDistance,
@@ -130,7 +130,7 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
      * (confirmed via disasm: `lwz r31, 0x8(r4)` happens before `bl
      * ComputeXZDistance`, but `lfs f0, 0x1c(r31)` - the actual radius
      * field read - happens after it). */
-    shapeEntry = (u8 *) ((u8 *) g_actorManager->shapeTable) +
+    shapeEntry = (u8 *) ((u8 *) g_scene->shapeTable) +
                  (nodeSelf->shapeIndex * 8);
     shapeData = *(void **) ((u8 *) shapeEntry + 8);
 

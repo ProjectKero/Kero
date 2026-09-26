@@ -25,8 +25,8 @@
  * 0x800140E0 inside UpdateGroundProbeMovementState): `farg0` (the "uniform margin" arg) is
  * NOT computed per-call - it's loaded straight from a fixed global
  * float constant, lbl_8029CAE4 (`lfs f1, lbl_8029CAE4@sda21(r0)`),
- * itself read from a nested struct 2 pointer-hops off g_actorManager
- * (`g_actorManager->+0x2C->+0x8`, both null-checked before the call).
+ * itself read from a nested struct 2 pointer-hops off g_scene
+ * (`g_scene->+0x2C->+0x8`, both null-checked before the call).
  * `arg0` = r29 at the call site (some per-actor/collision struct kept
  * live across a large chunk of UpdateGroundProbeMovementState, not yet identified), `arg1`
  * = a plain stack scratch buffer (`r1+0x78`, 6 floats). Reinforces the

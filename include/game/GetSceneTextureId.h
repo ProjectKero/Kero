@@ -11,7 +11,7 @@
  * codegen intact (same "declared type affects an unrelated caller's own
  * codegen" class this project documents elsewhere, e.g.
  * game/LevelStateUpdate.c's own AccumulateOptionalFloat note) - only
- * this function's own definition (game/GetActorManagerTextureId.c) uses this header. */
-s32 GetActorManagerTextureId(s32 a);
+ * this function's own definition (game/GetSceneTextureId.c) uses this header. */
+s32 GetSceneTextureId(s32 a);
 
 #endif

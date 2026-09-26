@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
@@ -48,7 +48,7 @@ extern f32 lbl_8029EB4C;
  * game/MaybeInitLoadingScreenState.c's own fade FROM black. `state`'s
  * own `+0x6C` byte gates an actual movie-playback wait
  * (GetCardWorkerResult polls completion); the final transition
- * branches on `g_actorManager->unk44->unk18` (0 vs 1) to pick
+ * branches on `g_scene->unk44->unk18` (0 vs 1) to pick
  * `g_prevGameStateIndex` vs a fixed `0` as the next state - real
  * meaning of that field not independently confirmed.
  *
@@ -61,7 +61,7 @@ extern f32 lbl_8029EB4C;
  * given the size of this cluster - see configure.py's own comment.
  */
 s32 WaitAndFadeSaveScreenTransition(void *state, PadSlot *pad, f32 dt) {
-    void *actor = g_actorManager->eventRecords;
+    void *actor = g_scene->eventRecords;
     ScreenFadeOverlay *overlay = &g_screenFadeOverlay;
 
     if (*(u8 *) ((u8 *) state + 2) == 0) {

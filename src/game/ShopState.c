@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/StateAssetTable.h"
 #include "game/StoreFontAtlasFieldGlobal.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/GameSystem.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
@@ -9,7 +9,7 @@
 #include "game/GameHeap.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/MaybeReleaseObjectPoolNodes.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/MaybeResetScene.h"
 #include "game/InitObjectPoolNodes.h"
 #include "game/SwitchAnimChannel.h"
 #include "game/ConfigurePadRepeatState.h"
@@ -45,7 +45,7 @@
  *
  * Allocates+zeroes the 0x77C0-byte shop state block (`lbl_8029C0D0`,
  * shared with game/ShopMenuGrid.c/game/ShopStateUpdate.c), resets the
- * actor manager and font atlases, switches to the async DVD-read+disc-
+ * scene and font atlases, switches to the async DVD-read+disc-
  * error-polling mode for its own asset load (`SetDvdReadMode(1)`/
  * `SetSyncDvdRead` - see game/DvdReadMode.c's own extern comment for the
  * confirmed polarity: this is NOT "sync mode", the old function names had
@@ -150,7 +150,7 @@ void MaybeInitShopState(void) {
     extern f32 lbl_8029DD34, lbl_8029DD40, lbl_8029DD60;
     extern f32 lbl_8029DDBC, lbl_8029DDC0, lbl_8029DDC4, lbl_8029DDC8, lbl_8029DDCC, lbl_8029DDD0;
 
-    ActorManager *actorManager = g_actorManager;
+    Scene *scene = g_scene;
     void *saveSlot = g_currentSaveSlot;
     void *ctx;
     void *renderCtx;
@@ -161,11 +161,11 @@ void MaybeInitShopState(void) {
     lbl_8029C0D0 = ctx;
     memset(ctx, 0, 0x77C0);
 
-    MaybeResetActorManager(actorManager);
+    MaybeResetScene(scene);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(actorManager, &g_stateAssetTable[2], 0, 0);
-    InitObjectPoolNodes(actorManager, (u8 *) ctx + 0x334, 2);
+    fn_800AD458(scene, &g_stateAssetTable[2], 0, 0);
+    InitObjectPoolNodes(scene, (u8 *) ctx + 0x334, 2);
 
     renderCtx = M2C_FIELD(ctx, void **, 0x700);
     {
@@ -186,7 +186,7 @@ void MaybeInitShopState(void) {
 
     if (g_renderSlotHandleTable[0] != 0) {
         u16 count = M2C_FIELD((void *) g_renderSlotHandleTable[0], u16 *, 0x14);
-        void *item = (u8 *) g_actorManager->shapeTable + count * 8;
+        void *item = (u8 *) g_scene->shapeTable + count * 8;
         void *texIdHolder = M2C_FIELD(item, void **, 8);
         void *messageTexCacheBase = g_renderState.messageTexCacheBase;
         void *texCacheEntry = GetTextureCacheSlot(messageTexCacheBase, M2C_FIELD(texIdHolder, u16 *, 0x2E));
@@ -323,7 +323,7 @@ void MaybeInitShopState(void) {
     }
 
     {
-        void *sub = g_actorManager->primaryWidget;
+        void *sub = g_scene->activeView;
 
         M2C_FIELD(sub, u8 *, 0x2F0) = 0;
         SetVec3(sub, lbl_8029DCE4, lbl_8029DD84, lbl_8029DDCC);
@@ -375,15 +375,15 @@ void MaybeInitShopState(void) {
  *
  * Exit handler for game state 5 (shop). Tears down the same pool node
  * (`ctx+0x334`) MaybeInitShopState's own InitObjectPoolNodes call
- * sets up, resets the actor manager, and frees the shared state block.
+ * sets up, resets the scene, and frees the shared state block.
  */
 void MaybeExitShopState(void) {
     extern void *lbl_8029C0D0;
 
     SetAmbientSoundChannel(0, 0);
     ClearPadSlotFlags(1U);
-    MaybeReleaseObjectPoolNodes(g_actorManager, (u8 *) lbl_8029C0D0 + 0x334);
-    MaybeResetActorManager(g_actorManager);
+    MaybeReleaseObjectPoolNodes(g_scene, (u8 *) lbl_8029C0D0 + 0x334);
+    MaybeResetScene(g_scene);
     GameHeapFree(lbl_8029C0D0);
     lbl_8029C0D0 = 0;
 }

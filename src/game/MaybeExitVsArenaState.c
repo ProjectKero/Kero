@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/GameSystem.h"
 #include "game/MaybeExitVsArenaState.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/MaybeResetScene.h"
 #include "game/GameHeap.h"
 #include "game/UpdateVsArenaSetupState.h"
 
@@ -32,7 +32,7 @@ extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
  * and g_levelTransitionParams[2] (state's own +0x66 byte, +1) once,
  * before the per-hole loop.
  *
- * Finishes with ClearPadSlotFlags(0x1f), MaybeResetActorManager,
+ * Finishes with ClearPadSlotFlags(0x1f), MaybeResetScene,
  * GameHeapFree(state), state = NULL - the same teardown shape as the 5
  * sibling state-exit handlers landed earlier this session, though this
  * one clears ALL pad slots (mask 0x1f) rather than just slot 1.
@@ -105,7 +105,7 @@ void MaybeExitVsArenaState(void) {
     }
 
     ClearPadSlotFlags(0x1f);
-    MaybeResetActorManager(g_actorManager);
+    MaybeResetScene(g_scene);
     GameHeapFree(state);
     g_vsArenaSetupState = NULL;
 }

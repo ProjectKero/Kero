@@ -2,7 +2,7 @@
 #include "game/fn_80012E04.h"
 #include "game/TestVerticalProbeVsCollisionNode.h"
 #include "game/fn_800B0384.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/SharedConstants.h"
 
 extern f32 lbl_8029CAE0;
@@ -46,7 +46,7 @@ typedef struct {
  * block used when no cached node exists at all.
  *
  * The re-search block calls FindNearestNodeAndStoreResult against
- * `g_actorManager->field0x1C`'s own collision tree, defaulting the found
+ * `g_scene->field0x1C`'s own collision tree, defaulting the found
  * distance to `lbl_8029CAE0` on a miss and OR-ing flag bit 0x10 in on a
  * hit. It copies `pos`'s own 3 words into a local scratch struct and
  * runs fn_800B0384 against it, OR-ing its own low 2 result bits into the
@@ -92,7 +92,7 @@ s32 fn_80012E04(void *actor, void *obj, f32 *pos, f32 weight) {
         s32 code;
         s32 found;
 
-        found = FindNearestNodeAndStoreResult(g_actorManager->field0x1C, pos, &outDist);
+        found = FindNearestNodeAndStoreResult(g_scene->field0x1C, pos, &outDist);
         if (found == 0) {
             outDist = lbl_8029CAE0;
         }

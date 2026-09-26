@@ -9,7 +9,7 @@
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/BuildNodeWorldAabbCorners.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/SweepQueryContext.h"
 #include "game/AlignedMtx44.h"
 #include "game/SharedConstants.h"
@@ -95,7 +95,7 @@ extern f32 lbl_8029ED88; /* octree AABB-query padding, unconfirmed real value */
  * Remaining nodes are dispatched 3 ways by their own flags (matching this
  * cluster's other flag/type conventions):
  *   - bit 0x80 set: a face/polygon candidate. Resolves its face-list via
- *     the same `g_actorManager->0x4c[node->0x14+1]` table-entry trick as
+ *     the same `g_scene->0x4c[node->0x14+1]` table-entry trick as
  *     game/fn_800B3C44.c, builds `node`'s orientation matrix
  *     (BuildNodeWorldToLocalMtx) and transforms `self`'s cached position through it
  *     (TransformPoints) into the record's posA field, then calls
@@ -170,7 +170,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
     qMax[1] = selfRec->pos.y + selfRec->extentMax.y + lbl_8029ED88;
     qMax[2] = selfRec->pos.z + selfRec->extentMax.z + lbl_8029ED88;
 
-    head = QueryCollisionTreeRange(g_actorManager->poolNodeListHead, qMin, qMax, 4);
+    head = QueryCollisionTreeRange(g_scene->poolNodeListHead, qMin, qMax, 4);
     if (head == NULL) {
         return 0;
     }
@@ -256,7 +256,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
 
         if (flags & 0x80) {
             /* face/polygon candidate */
-            u8 *table = (u8 *) g_actorManager->shapeTable;
+            u8 *table = (u8 *) g_scene->shapeTable;
             u16 shapeIdx = node->shapeIndex;
             u8 *entry = *(u8 **) (table + (shapeIdx + 1) * 8);
             u8 *arrBase = entry + 0x30;

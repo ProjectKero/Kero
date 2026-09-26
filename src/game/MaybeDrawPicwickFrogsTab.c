@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/LanguageStringTables.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/SaveSlotState.h"
 #include "game/DrawQuad.h"
 #include "game/DrawColoredQuadAtCorners.h"
@@ -22,7 +22,7 @@ extern const f32 kFrogGlowHalfHeight24;  /* 24.0f - per-frog owned-glow quad hal
 /* Shared 640-entry render-slot-handle array - see game/LevelStateUpdate.c's
  * own extern comment for the full identity writeup. */
 
-/* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a given
+/* 8-byte-stride table at g_scene->unk4c; reading `+8` off a given
  * index actually lands on the NEXT slot's own first field - same
  * struct-array-subscript trick used throughout this project (e.g.
  * game/TestPointWithinScaledRadiusOfAabb.c's own identically-named/shaped TableEntry8). */
@@ -99,7 +99,7 @@ extern TexturedRect lbl_8016AF8C[45];
  *     "BindSlotMessageTexture"-style idiom already established in
  *     game/MaybeDrawVsSetupWizard.c: resolve `g_renderSlotHandleTable[5]`/`[4]`'s own
  *     render-slot handle to a message-texture id via
- *     `g_actorManager->unk4c`'s 8-byte-stride table, then
+ *     `g_scene->unk4c`'s 8-byte-stride table, then
  *     `MaybeEnableBlendingB`/`BindTextTexture`/`MaybeSetTevPresetA`.
  *  2. A per-frog "owned" highlight-glow quad for each of the 13 FROGS-tab
  *     list slots whose own `g_currentSaveSlot[i+9]` byte is nonzero (the
@@ -130,7 +130,7 @@ extern TexturedRect lbl_8016AF8C[45];
  * own top comment) - found via `tools/elfutil.py`'s `find_sda_refs`
  * against `g_activeFrogRosterTable`'s own real address, then ground-truth disasm +
  * m2c (build/GKREB2/asm/auto_01_8005DD34_text.s) to confirm the full
- * body. `g_actorManager`'s own struct shape and the various small
+ * body. `g_scene`'s own struct shape and the various small
  * per-index tables above are NOT independently confirmed - kept as raw
  * offset casts, same convention as game/LevelStateUpdateAttractMode.c's
  * own top comment.
@@ -163,7 +163,7 @@ void MaybeDrawPicwickFrogsTab(void *state) {
     {
         u8 *slot = (u8 *) g_renderSlotHandleTable[5];
         u16 idx = *(u16 *) (slot + 0x14);
-        TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
+        TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
 
         u8 alpha = (u8) (s32) (kFrogGlowAlphaScale255 * *(f32 *) ((u8 *) state + 0x1C));
@@ -180,7 +180,7 @@ void MaybeDrawPicwickFrogsTab(void *state) {
     {
         u8 *slot = (u8 *) g_renderSlotHandleTable[4];
         u16 idx = *(u16 *) (slot + 0x14);
-        TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
+        TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
 
         MaybeEnableBlendingB();

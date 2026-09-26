@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/fn_8003B5FC.h"
 
 
-/* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a
+/* 8-byte-stride table at g_scene->unk4c; reading `+8` off a
  * given index actually lands on the NEXT slot's own first field - same
  * struct-array-subscript trick as GetArrayElementField0xC.c, avoiding
  * the indexed_load_store_plateau codegen. */
@@ -17,13 +17,13 @@ typedef struct {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Looks up `g_actorManager->unk4c`'s table by `record->0x14` (a u16
+ * Looks up `g_scene->unk4c`'s table by `record->0x14` (a u16
  * index) and returns the looked-up entry's own +0xE u16 field
  * multiplied by 0x1608. Real struct/field names and the meaning of
  * the 0x1608 scale factor are unconfirmed.
  */
 s32 fn_8003B5FC(void *record) {
-    TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
+    TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
     u16 idx = *(u16 *) ((u8 *) record + 0x14);
     u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
 

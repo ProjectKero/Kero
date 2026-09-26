@@ -33,7 +33,7 @@
 #include "game/fn_8007D4F0.h"
 #include "game/WeightedRollTable.h"
 #include "game/fn_80083E58.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/OpForwardActorInitValue32.h"
 #include "game/OpForwardActorInitValue33.h"
 #include "game/OpForwardActorInitValue34.h"
@@ -64,14 +64,14 @@ extern f32 kOneThirtieth;
  * Reached only through g_actorEventOpcodeTable, entry 363 of the
  * dispatch table (.data:0x80166C58, see game/ActorEventRecord.h) - no
  * direct `bl` callers found anywhere else in the project. `record`
- * unused. Forwards g_actorManager's own +0xC field, stack[-4], and
+ * unused. Forwards g_scene's own +0xC field, stack[-4], and
  * stack[-3..-1] (3 floats) to fn_80083E58 (target not independently
  * landed - signature a working guess from this call site).
  */
-void OpForwardActorManagerFieldValueAndVec3_1(ActorEventRecord *record, void *stack) {
+void OpForwardSceneFieldValueAndVec3_1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_80083E58((s32) g_actorManager->primaryWidget, argStack[-4], *(f32 *) &argStack[-3], *(f32 *) &argStack[-2],
+    fn_80083E58((s32) g_scene->activeView, argStack[-4], *(f32 *) &argStack[-3], *(f32 *) &argStack[-2],
                 *(f32 *) &argStack[-1]);
 }
 

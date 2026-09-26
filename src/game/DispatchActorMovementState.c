@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include <dolphin/mtx.h>
 #include "game/AdvanceAnimTimerAndEvaluate.h"
 #include "game/RotatePoint.h"
@@ -599,7 +599,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
                 } else {
                     idx = 1;
                 }
-                fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) idx, (s32) accum);
+                fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) idx, (s32) accum);
             }
             *(f32 *) (obj + 0x11c) = accum;
         }
@@ -659,9 +659,9 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
                         IncrementStickyErrorCounter();
                     }
                 } else if (diff < 0x14) {
-                    /* real disasm: goto's the SAME g_actorManager
+                    /* real disasm: goto's the SAME g_scene
                      * threshold check as the diff>=0x1D branch below. */
-                    if (*(f32 *) (self + 0x3c) < *(f32 *) ((u8 *) g_actorManager->field0x1C + 0x24) - lbl_8029CB30) {
+                    if (*(f32 *) (self + 0x3c) < *(f32 *) ((u8 *) g_scene->field0x1C + 0x24) - lbl_8029CB30) {
                         nudge = 1;
                     }
                 } else {
@@ -675,13 +675,13 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
                     nudge = 1;
                 }
             } else {
-                if (*(f32 *) (self + 0x3c) < *(f32 *) ((u8 *) g_actorManager->field0x1C + 0x24) - lbl_8029CB30) {
+                if (*(f32 *) (self + 0x3c) < *(f32 *) ((u8 *) g_scene->field0x1C + 0x24) - lbl_8029CB30) {
                     nudge = 1;
                 }
             }
 
             if (nudge) {
-                u8 *am = (u8 *) g_actorManager->primaryWidget;
+                u8 *am = (u8 *) g_scene->activeView;
                 *(u32 *) ((u8 *) g_levelData + 4) |= 0x420;
                 if (*(u8 *) (am + 0x2F0) != 4) {
                     *(u8 *) (am + 0x2F0) = 4;
@@ -695,7 +695,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
     if (*(void **) (obj + 0x120) != NULL) {
         u8 state = *(u8 *) (obj + 0x7a);
         if (state != 0x19 && state != 0x18) {
-            MaybeReleasePoolNode(*(s32 *) (self + 0xC), *(void **) (obj + 0x120), g_actorManager);
+            MaybeReleasePoolNode(*(s32 *) (self + 0xC), *(void **) (obj + 0x120), g_scene);
             *(void **) (obj + 0x120) = NULL;
         }
     }

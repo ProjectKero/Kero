@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "m2c_macros.h"
 #include "game/SinCosPoly.h"
 
@@ -43,8 +43,8 @@ extern const f32 kWobbleAngleScale;
  * involves an arg2->0xB0/0xB4 coefficient pair. Once the countdown expires,
  * resets the wobble state (0xB8/0xAC/0xC8 to 0, mode bytes 0/3 to 2, 3 u16
  * counters to 0, re-seeds 0xA4/0xA8 from 0x54/0x58) and dispatches
- * fn_80134C74(g_actorManager->0x44, arg2->0xF8, arg1, 2) - the same
- * g_actorManager->0x44 first-argument shape as fn_80134D70's dispatch calls
+ * fn_80134C74(g_scene->0x44, arg2->0xF8, arg1, 2) - the same
+ * g_scene->0x44 first-argument shape as fn_80134D70's dispatch calls
  * (see game/MaybeStartHitReaction.c), and exactly adjacent to it in.text
  * (0x80134C74..0x80134D70), suggesting a sibling dispatch function - not
  * independently identified. Real struct/field names and arg0/arg1/arg2's true
@@ -99,5 +99,5 @@ void MaybeUpdateWobbleSpring(void *arg0, void *arg1, void *arg2) {
     M2C_FIELD(arg2, s16 *, 0x9E) = 0;
     M2C_FIELD(arg2, f32 *, 0xA4) = (f32) M2C_FIELD(arg2, f32 *, 0x54);
     M2C_FIELD(arg2, f32 *, 0xA8) = (f32) M2C_FIELD(arg2, f32 *, 0x58);
-    fn_80134C74(g_actorManager->eventRecords, M2C_FIELD(arg2, s32 *, 0xF8), arg1, (void *) 2);
+    fn_80134C74(g_scene->eventRecords, M2C_FIELD(arg2, s32 *, 0xF8), arg1, (void *) 2);
 }

@@ -7,7 +7,7 @@
 #include "game/DrawColoredQuadAtCorners.h"
 
 #include "game/FadeState.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/SetTevPresetA.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/GetEndingStateByte.h"
@@ -27,7 +27,7 @@ extern u8 lbl_80172D20[0x338]; /* real per-variant name-banner uvRect/position t
  * (g_frameUpdateSuspended): resets text windows/render state, then draws
  * up to 3 scrolling "name banner" quads (2 via DrawQuadAtCorners with a
  * bound texture looked up through a shared render-slot record
- * [g_renderSlotHandleTable] indexed by an actor-manager list entry, 1 via
+ * [g_renderSlotHandleTable] indexed by a scene list entry, 1 via
  * DrawColoredQuadAtCorners with a fixed packed color) - each gated by the
  * blob's own +8/+0xc/+0x10 float fields being below a threshold, each
  * picking between 2 real per-variant uvRect/position tables
@@ -58,7 +58,7 @@ void MaybeUpdateEndingState(s32 elapsedFrames) {
             u8 *renderSlotBase = (u8 *) &g_renderSlotHandleTable[4];
             u8 *entry = *(u8 **) renderSlotBase;
             s32 index = *(u16 *) (entry + 0x14);
-            u8 *listBase = (u8 *) g_actorManager->shapeTable;
+            u8 *listBase = (u8 *) g_scene->shapeTable;
             u8 *item = listBase + index * 8;
             void *texRecord = *(void **) (item + 8);
             u8 *table = (*(u8 *) blob == 0) ? (lbl_80172D20 + 0x8c) : (lbl_80172D20 + 0x1b8);
@@ -81,7 +81,7 @@ void MaybeUpdateEndingState(s32 elapsedFrames) {
             u8 *renderSlotBase = (u8 *) &g_renderSlotHandleTable[5];
             u8 *entry = *(u8 **) renderSlotBase;
             s32 index = *(u16 *) (entry + 0x14);
-            u8 *listBase = (u8 *) g_actorManager->shapeTable;
+            u8 *listBase = (u8 *) g_scene->shapeTable;
             u8 *item = listBase + index * 8;
             void *texRecord = *(void **) (item + 8);
             u8 *table = (*(u8 *) blob == 0) ? (lbl_80172D20 + 0x8c + 0xe0) : (lbl_80172D20 + 0x1b8 + 0x110);

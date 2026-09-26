@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/ClipSegmentAgainstAabbPlanes.h"
 #include "game/CollisionNode.h"
@@ -49,7 +49,7 @@ typedef struct {
  * comment for this shared `record`/`sweep` layout) against `node`'s own
  * capsule shape (a vertical cylinder with 2 flat disk caps at local
  * Y=`extentMax.y` (top) and Y=`extentMin.y` (bottom), radius from the
- * same `g_actorManager->0x4c` shape table lookup used throughout this
+ * same `g_scene->0x4c` shape table lookup used throughout this
  * cluster). Dispatched from game/TestPointVsCollisionNode.c's own
  * type-3 (capsule) case.
  *
@@ -136,7 +136,7 @@ s32 TestSegmentVsCapsuleNode(void *record, void *node) {
     }
 
     {
-        u8 *table = (u8 *) g_actorManager->shapeTable;
+        u8 *table = (u8 *) g_scene->shapeTable;
         u8 *entry = table + n->shapeIndex * 8;
         void *shapeData = *(void **) (entry + 8);
         radiusPlusThresh = *(f32 *) ((u8 *) shapeData + 0x1c) + threshold;
@@ -283,7 +283,7 @@ s32 TestSegmentVsFaceNode(void *record, void *node, void *entry) {
     s32 i;
 
     if (tableEntry == NULL) {
-        TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
+        TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
         tableEntry = (u8 *) (void *) (s32) table[n->shapeIndex + 1].field0;
     }
 
@@ -404,7 +404,7 @@ s32 TestSegmentVsFaceNode(void *record, void *node, void *entry) {
  * - If `node` has flag bit 0x80 (face/polygon), dispatches straight to
  *   `TestSegmentVsFaceNode(record, node, NULL)`.
  * - Otherwise walks `node`'s array-table entries
- *   (`g_actorManager->0x4c[node->shapeIndex]`, each via its own `+0x2c`
+ *   (`g_scene->0x4c[node->shapeIndex]`, each via its own `+0x2c`
  *   "next" field), dispatching every entry with flag bit 0x20 to
  *   `TestSegmentVsFaceNode(record, node, entry)` - returning 1 immediately on the
  *   first hit. If the table exists but no entry hits, returns 0
@@ -498,7 +498,7 @@ s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
     }
 
     entry = (void *) (s32) GetArrayElementField0xC(
-        g_actorManager->shapeTable, n->shapeIndex);
+        g_scene->shapeTable, n->shapeIndex);
     if (entry != NULL) {
         for (; entry != NULL; entry = *(void **) ((u8 *) entry + 0x2c)) {
             if ((*(u8 *) ((u8 *) entry + 0xc) & 0x20) &&
@@ -551,7 +551,7 @@ s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
     case 3:
         return TestSegmentVsCapsuleNode(record, node);
     case 2: {
-        u8 *shapeEntry = (u8 *) ((u8 *) g_actorManager->shapeTable) +
+        u8 *shapeEntry = (u8 *) ((u8 *) g_scene->shapeTable) +
                           (n->shapeIndex * 8);
         void *shapeData = *(void **) (shapeEntry + 8);
         /* Real Gekko paired-single squared-distance idiom (same ps_sub/
@@ -611,7 +611,7 @@ s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
  *
  * Builds an axis-aligned query box from `actor`'s own `pos +/- extentMin/
  * extentMax`, padded by `threshold * lbl_8029ED74` on every axis, and
- * range-queries the world octree (`g_actorManager->poolNodeListHead`) via
+ * range-queries the world octree (`g_scene->poolNodeListHead`) via
  * the already-landed `QueryCollisionTreeRange` (mask `0x104`). Walks the
  * returned candidate chain (NOT the octree's own sibling `next` - the
  * `resultNext` field QueryCollisionTreeRange already spliced), skipping
@@ -627,7 +627,7 @@ s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
  *     node, NULL)` (self-derives its own table entry from `node`'s
  *     `shapeIndex`).
  *   - otherwise, looks up `node`'s own array-table entry chain via
- *     `GetArrayElementField0xC(g_actorManager->shapeTable, node->
+ *     `GetArrayElementField0xC(g_scene->shapeTable, node->
  *     shapeIndex)`; if one exists, walks it (`entry+0x2c` next pointer),
  *     testing each entry whose own `+0xc` flag byte has bit `0x20` set via
  *     `TestSegmentVsFaceNode(record, node, entry)`, stopping at the first
@@ -678,7 +678,7 @@ CollisionNode *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
     boxMax[2] = *(f32 *) (a + 0x40) + *(f32 *) (a + 0x34) + pad;
 
     node = QueryCollisionTreeRange(
-        g_actorManager->poolNodeListHead, boxMin, boxMax, 0x104);
+        g_scene->poolNodeListHead, boxMin, boxMax, 0x104);
     if (node == NULL) {
         return NULL;
     }
@@ -707,7 +707,7 @@ CollisionNode *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
                 hit = TestSegmentVsFaceNode(record, node, NULL);
             } else {
                 u8 *entry = (u8 *) (void *) (s32) GetArrayElementField0xC(
-                    (u8 *) g_actorManager->shapeTable, node->shapeIndex);
+                    (u8 *) g_scene->shapeTable, node->shapeIndex);
 
                 if (entry != NULL) {
                     while (entry != NULL) {
@@ -723,7 +723,7 @@ CollisionNode *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
                     s32 shapeType = flags & COLLISION_NODE_FLAG_SHAPE_KIND_MASK;
 
                     if (shapeType == 2) {
-                        u8 *shapeEntry = (u8 *) g_actorManager->shapeTable + node->shapeIndex * 8;
+                        u8 *shapeEntry = (u8 *) g_scene->shapeTable + node->shapeIndex * 8;
                         u8 *shapeData = *(u8 **) (shapeEntry + 8);
                         f32 radius = *(f32 *) (shapeData + 0x1c);
                         f32 paddedRadius = radius * node->scale.x + threshold;

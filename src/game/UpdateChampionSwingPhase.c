@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/AimReactionTable.h"
 #include "game/InitPadRumbleChannelTable.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include <math.h>
 #include "m2c_macros.h"
 #include "game/GameSystem.h"
@@ -171,7 +171,7 @@ extern f32 lbl_8029C97C; /* 5.0f */
  */
 s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
-    void *actor = g_actorManager->primaryWidget;
+    void *actor = g_scene->activeView;
     void *rec = ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0) + 0x14;
     void *anim = M2C_FIELD(rec, void **, 0x10);
     void *child1 = M2C_FIELD(rec, void **, 0x4);
@@ -307,7 +307,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
             M2C_FIELD(ctx, f32 *, 0x8608) = (f32) lbl_8029C8D8;
             MaybePlayUISound(0x13C);
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
+                fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
             }
         }
         if (((u8) M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u8 *, 0x7A) != 6) &&

@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
-#include "game/DrawChampionActorManagerFrame.h"
+#include "game/DrawChampionSceneFrame.h"
 #include "game/ClearStreamBuffer.h"
 #include "game/MaybeFlushActorMarkerQueue.h"
 #include "game/fn_8012DD0C.h"
 #include "game/SetChannelMtx.h"
-#include "game/ActorManagerViewportWidgetHelpers.h"
+#include "game/SceneViewHelpers.h"
 #include "game/BuildNodeWorldAabbCorners.h"
 #include "game/fn_8012C874.h"
 #include "game/RenderPipelineState.h"
@@ -14,7 +14,7 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/ZeroField0x50AndReturn.h"
 #include "game/DrawRenderTree.h"
-#include "game/TickChampionActorManagerFrame.h"
+#include "game/TickChampionSceneFrame.h"
 #include "game/UpdateActorEventRecords.h"
 #include "game/fn_800CBD58.h"
 #include "game/fn_800A6118.h"
@@ -33,12 +33,12 @@ extern f32 lbl_8029ECEC; /* scale used in the final radius-like scalar below: (l
  * @note Size: 0x3CC
  * @note Match: 74.13% (fuzzy)
  *
- * Champion mode's actor-manager per-frame DRAW helper (paired with the
- * "tick" sibling TickChampionActorManagerFrame - see LevelStateUpdate.c's own top comment).
+ * Champion mode's scene per-frame DRAW helper (paired with the
+ * "tick" sibling TickChampionSceneFrame - see LevelStateUpdate.c's own top comment).
  * Sets up 2 channel matrices (viewport widget helpers, slot 2 at
- * actorManager->0xC+0x270 and slot 1 at +0x90), then - if actorManager->
+ * scene->0xC+0x270 and slot 1 at +0x90), then - if scene->
  * 0x28 (a real node/scratch flag) is set - computes the 8-corner world
- * AABB of `actorManager->0x28`'s own node (`BuildNodeWorldAabbCorners`),
+ * AABB of `scene->0x28`'s own node (`BuildNodeWorldAabbCorners`),
  * looks up a representative corner via the still-undecompiled
  * `fn_8012C874`, and if found, computes that AABB's CENTROID (sum of all
  * 8 corners' x/y/z scaled by 1/8, a real Gekko paired-single SIMD
@@ -52,7 +52,7 @@ extern f32 lbl_8029ECEC; /* scale used in the final radius-like scalar below: (l
  * (+0x210/+0x214/+0x218), and a final `(lbl_8029ECEC+1) *
  * dot(delta,delta)` scalar (+0x21C, re-derived algebraically from
  * retail's real `ps_madds0`/`ps_mul`/`ps_madd`/`ps_sum0` chain) into
- * `actorManager->0xC`'s own fields.
+ * `scene->0xC`'s own fields.
  *
  * The rest of the function (post-AABB-block) ticks a DVD stream buffer
  * pointer, clears a stream buffer, flushes a marker-queue slot, applies a
@@ -66,7 +66,7 @@ extern f32 lbl_8029ECEC; /* scale used in the final radius-like scalar below: (l
  * calls `fn_8012DD0C`, and conditionally dispatches
  * `DrawDeferredNodes` if +0x3C is set.
  *
- * Real 3rd argument to `BuildNodeWorldAabbCorners` (`actorManager->0x28`)
+ * Real 3rd argument to `BuildNodeWorldAabbCorners` (`scene->0x28`)
  * and the real corner-array-pointer 1st argument to `fn_8012C874` were
  * both dropped by m2c's own first-cut translation - both are a "value
  * already in the right register" reuse from an earlier load, confirmed
@@ -80,8 +80,8 @@ extern f32 lbl_8029ECEC; /* scale used in the final radius-like scalar below: (l
  * given the surrounding C loop's own register allocation), the rest is
  * plain C confirmed field-for-field.
  */
-void DrawChampionActorManagerFrame(s32 actorManager) {
-    u8 *am = (u8 *) actorManager;
+void DrawChampionSceneFrame(s32 scene) {
+    u8 *am = (u8 *) scene;
     u8 *widget = *(u8 **) (am + 0xC);
     u8 *node28 = *(u8 **) (am + 0x28);
     u8 *n;
@@ -229,8 +229,8 @@ void DrawChampionActorManagerFrame(s32 actorManager) {
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0U);
     }
 
-    if (((ActorManager *) am)->poolNodeListHead != NULL) {
-        DrawRenderTree((ActorManager *) am, ((ActorManager *) am)->poolNodeListHead);
+    if (((Scene *) am)->poolNodeListHead != NULL) {
+        DrawRenderTree((Scene *) am, ((Scene *) am)->poolNodeListHead);
     }
 
     n = *(u8 **) (am + 0x24);
@@ -261,10 +261,10 @@ void DrawChampionActorManagerFrame(s32 actorManager) {
     }
 
     {
-        CollisionNode *nodeList = ((ActorManager *) am)->deferredNodes;
+        CollisionNode *nodeList = ((Scene *) am)->deferredNodes;
 
         if (nodeList != NULL) {
-            DrawDeferredNodes((ActorManager *) am, nodeList);
+            DrawDeferredNodes((Scene *) am, nodeList);
         }
     }
 
@@ -276,31 +276,31 @@ void DrawChampionActorManagerFrame(s32 actorManager) {
  * @note Size: 0x80
  * @note Match: 99.69% (fuzzy)
  *
- * Champion mode's actor-manager per-frame TICK helper (paired with the
- * "draw" sibling DrawChampionActorManagerFrame - both called back-to-back from
+ * Champion mode's scene per-frame TICK helper (paired with the
+ * "draw" sibling DrawChampionSceneFrame - both called back-to-back from
  * LevelStateUpdate.c's own per-frame update). Stores `dt` into
- * `actorManager+0x4`, accumulates it into a running total at
- * `actorManager+0x0`, clears `actorManager+0x28` (the same "node/scratch"
- * flag DrawChampionActorManagerFrame's own draw half reads), then - if `actorManager+0x44`
- * is set - forwards that field's own VALUE (not the actorManager pointer
+ * `scene+0x4`, accumulates it into a running total at
+ * `scene+0x0`, clears `scene+0x28` (the same "node/scratch"
+ * flag DrawChampionSceneFrame's own draw half reads), then - if `scene+0x44`
+ * is set - forwards that field's own VALUE (not the scene pointer
  * itself) to the already-landed `UpdateActorEventRecords` as its real
  * `owner` argument (confirmed via ground-truth disasm: r3 is never
  * reloaded between the null check and the call, so the value already in
- * r3 - `actorManager->0x44` - is what gets passed). Always ticks
+ * r3 - `scene->0x44` - is what gets passed). Always ticks
  * `fn_800CBD58` (real signature already landed, game/
  * ActorInitValueSecondHopTargets.c), conditionally `fn_80022718` if
- * `actorManager+0x10` is set, always `RunPerPlayerTypeDispatchLoop`, and finally
- * `fn_800A6118(actorManager->0x58, dt)`.
+ * `scene+0x10` is set, always `RunPerPlayerTypeDispatchLoop`, and finally
+ * `fn_800A6118(scene->0x58, dt)`.
  *
  * Confirmed via m2c + full ground-truth disasm cross-check
  * (build/GKREB2/asm/auto_01_800AD144_text.s) - every field offset/call arg
  * matches exactly. NonMatching, 99.69% fuzzy match (report.json) after
  * fixing 2 real gaps found via rawdiff: the `owner != 0` check needs to be
  * an unsigned compare (retail's `cmplwi`, not a signed `cmpwi` - fixed by
- * typing `owner` as `u32`) and the earlier `s32 actorManager` param type
+ * typing `owner` as `u32`) and the earlier `s32 scene` param type
  * for `owner`'s source field. Sole remaining residual (2 raw words, offsets
  * +0x44/+0x48) is a pure register tie-break: retail loads the
- * `actorManager+0x10` flag into r4 (`lwz r4, 0x10(r31)` / `cmplwi r4, 0`),
+ * `scene+0x10` flag into r4 (`lwz r4, 0x10(r31)` / `cmplwi r4, 0`),
  * our build loads it into r0 - every other instruction in the function is
  * byte-identical. Re-attempted 2026-09-10 with a real isolated permuter
  * scaffold (tools/permuter_new.py + tools/permuter_run.py, genetic/
@@ -312,8 +312,8 @@ void DrawChampionActorManagerFrame(s32 actorManager) {
  * against `owner`) - neither moved the allocator's choice. Confirmed
  * plateau; not chased further.
  */
-void TickChampionActorManagerFrame(s32 actorManager, f32 dt) {
-    u8 *am = (u8 *) actorManager;
+void TickChampionSceneFrame(s32 scene, f32 dt) {
+    u8 *am = (u8 *) scene;
     u32 owner;
 
     *(f32 *) (am + 4) = dt;
@@ -328,9 +328,9 @@ void TickChampionActorManagerFrame(s32 actorManager, f32 dt) {
     fn_800CBD58((void *) am);
 
     if (*(u32 *) (am + 0x10) != 0U) {
-        fn_80022718(actorManager);
+        fn_80022718(scene);
     }
 
-    RunPerPlayerTypeDispatchLoop(actorManager);
+    RunPerPlayerTypeDispatchLoop(scene);
     fn_800A6118(*(s32 *) (am + 0x58), *(f32 *) (am + 4));
 }

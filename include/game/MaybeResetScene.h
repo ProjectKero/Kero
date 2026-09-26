@@ -4,8 +4,8 @@
 #include <dolphin/types.h>
 
 /* Real signature confirmed by its own definition (src/game/
- * MaybeResetActorManager.c): void*, not s32 - this declaration was simply
+ * MaybeResetScene.c): void*, not s32 - this declaration was simply
  * stale. */
-void MaybeResetActorManager(void *actorManager);
+void MaybeResetScene(void *scene);
 
 #endif

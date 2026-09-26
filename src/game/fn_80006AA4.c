@@ -5,16 +5,16 @@
 #include "game/fn_80011418.h"
 #include "game/fn_800112CC.h"
 #include "game/PoolNodeList.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/SharedConstants.h"
 
 extern f32 lbl_8016900C[8]; /* per-"unk67 countdown value" volume/pitch-style scale table */
 
-/* Register-tiebreak struct-index helper for the `g_actorManager+0x4C`
+/* Register-tiebreak struct-index helper for the `g_scene+0x4C`
  * entry table this function's own trailing block reads - not a claim
  * about the real field semantics (see kero_register_tiebreak_playbook). */
-typedef struct { void *item; void *unused; } ActorManagerEntryPair;
+typedef struct { void *item; void *unused; } SceneEntryPair;
 
 /**
  * @note Address: 0x80006AA4
@@ -256,7 +256,7 @@ s32 fn_80006AA4(s32 kind) {
                  * array-index term, then a separate immediate-offset
                  * load for the struct's 2nd field, not one folded
                  * `idx*8+8` index). */
-                ActorManagerEntryPair *entries = (ActorManagerEntryPair *) g_actorManager->shapeTable;
+                SceneEntryPair *entries = (SceneEntryPair *) g_scene->shapeTable;
                 u8 *item = (u8 *) entries[idx + 1].item;
                 *(f32 *) ((u8 *) node + 0x20) = *(f32 *) (item + 0x0);
                 *(f32 *) ((u8 *) node + 0x24) = *(f32 *) (item + 0x4);

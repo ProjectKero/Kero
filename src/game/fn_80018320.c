@@ -2,7 +2,7 @@
 #include "game/InitPadRumbleChannelTable.h"
 #include <dolphin/mtx.h>
 #include "game/fn_800AFFB4.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/GroundProbeAsm.h"
 #include "game/fn_80041A14.h"
 #include "game/MTRandomFloat.h"
@@ -47,7 +47,7 @@ extern u8 lbl_80166450[0x28]; /* shared row-table blob, see game/UpdateYWindowMo
 
 /* fn_800AFFB4's own real body (0x800AFFB4-0x800B0380, still
  * undecompiled, out of this pass's scope) immediately overwrites its
- * incoming r4 with g_actorManager without ever reading it - confirmed
+ * incoming r4 with g_scene without ever reading it - confirmed
  * via this project's own ground-truth disasm of fn_800AFFB4 itself,
  * not just inferred from a call site. Real canonical signature is
  * 3-arg (game/fn_800AFFB4.h); this file's 2 call sites are 2-arg-only
@@ -281,7 +281,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
 
                     fn_800224DC((Actor *) self, 0xb);
                     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                        fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
+                        fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                     }
                     {
                         u8 *slot = (u8 *) g_levelData + *(u8 *) ((u8 *) g_levelData + 0xe) * 0xa0;

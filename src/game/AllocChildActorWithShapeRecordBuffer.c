@@ -1,13 +1,13 @@
 #include <dolphin/types.h>
 #include "game/AllocActor.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/GameHeap.h"
 #include "game/Actor.h"
 #include "game/ActorType8ExtraData.h"
 #include "game/SharedConstants.h"
 
 
-/* 8-byte-stride table at g_actorManager->shapeTable; reading `+8` off a
+/* 8-byte-stride table at g_scene->shapeTable; reading `+8` off a
  * given index lands on the NEXT slot's own first field - same
  * table[idx+1].field0 idiom as AccumulateSweepAgainstFaceRecordList.c/
  * TestPointWithinScaledRadiusOfAabb.c/fn_800B3C44.c. */
@@ -43,7 +43,7 @@ typedef struct {
  * value can't have changed, see fn_8002F4D0.c's own doc comment) to
  * stamp a second batch of fields (+5/+8/+0xc/+6/+0x28/+0x25/+0x24/+0x14).
  *
- * Looks up g_actorManager's own 8-byte-stride shape table at ctx's own
+ * Looks up g_scene's own 8-byte-stride shape table at ctx's own
  * +0x14 index (table[idx+1].field0 - same idiom as
  * AccumulateSweepAgainstFaceRecordList.c/TestPointWithinScaledRadiusOfAabb.c/
  * fn_800B3C44.c) to find a variable-length record list: a +0xE u16
@@ -146,7 +146,7 @@ Actor *AllocChildActorWithShapeRecordBuffer(s32 arg) {
         }
     }
 
-    table = (TableEntry8 *) g_actorManager->shapeTable;
+    table = (TableEntry8 *) g_scene->shapeTable;
     entry = (u8 *) (void *) (s32) table[*(u16 *) ((u8 *) arg + 0x14) + 1].field0;
     count = *(u16 *) (entry + 0xe);
     node = entry + 0x20;

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include <string.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/GameHeap.h"
 #include "game/SinCosPoly.h"
 #include "game/AppendTableEntry8.h"
@@ -139,7 +139,7 @@ typedef struct {
  *    both arguments - always +-(4/sqrt(2)) on X/Z, +-2/sqrt(2) on Y),
  *    duplicated into a second copy 0x20 bytes later in the record,
  *  - stores `scale` at +0x1c and `texId` at +0x2e (the SAME offset
- *    game/GetActorManagerTextureId.c's own TableEntry8 indirection reads
+ *    game/GetSceneTextureId.c's own TableEntry8 indirection reads
  *    back as the shape's texture id),
  *  - stamps a run of fixed constant fields (+0xc/0xd/0xe, +0x2c, +0x3c,
  *    +0x3e, +0x40, +0x44/0x48/0x4a, +0x4c/0x4d/0x4e, +0x50-0x58 (zero
@@ -161,7 +161,7 @@ typedef struct {
  *    semantic role (display-list connectivity for the ring fan, almost
  *    certainly) is not independently confirmed,
  *  - flushes the whole record from cache (DCFlushRange) and appends it
- *    to `g_actorManager->shapeTable` via game/AppendTableEntry8.c,
+ *    to `g_scene->shapeTable` via game/AppendTableEntry8.c,
  *    returning ITS return value (the new shape's own index)
  *    as this function's own result - this is the value
  *    game/MaybeInitActorCollisionShapeAndLevelExitCallback.c caches into
@@ -331,5 +331,5 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
     }
 
     DCFlushRange(raw, 0x45C);
-    return AppendTableEntry8(g_actorManager->shapeTable, raw);
+    return AppendTableEntry8(g_scene->shapeTable, raw);
 }

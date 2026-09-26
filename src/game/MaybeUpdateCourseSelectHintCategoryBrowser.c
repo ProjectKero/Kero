@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include <dolphin/pad.h>
 #include "game/CourseSelectState.h"
 #include "game/GameSystem.h"
@@ -73,7 +73,7 @@
  */
 s32 MaybeUpdateCourseSelectHintCategoryBrowser(CourseSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
-    s32 actorFieldC = (s32) g_actorManager->primaryWidget;
+    s32 actorFieldC = (s32) g_scene->activeView;
 
     fn_80010F90(state->field0x1C, 0, 0, actorFieldC);
 

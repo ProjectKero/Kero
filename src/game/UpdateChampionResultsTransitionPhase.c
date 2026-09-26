@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/CurveKey.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include <dolphin/mtx.h>
 #include "game/GameSystem.h"
 #include "game/BuildRotationMatrices.h"
@@ -36,8 +36,8 @@ extern f32 lbl_8029C91C;
  *
  * `lbl_80164760+0x14`'s own state 10 - Champion mode's real "round/course
  * results transition" state: a themed background-color fade-in followed
- * by a scripted keyframe move of the current actor manager's own active
- * actor (`*(g_actorManager+0xC)`, the same "active actor" field the
+ * by a scripted keyframe move of the current scene's own active
+ * actor (`*(g_scene+0xC)`, the same "active actor" field the
  * `ActorEventHandlerCluster_*` op handlers scatter position/rotation
  * into - see game/ActorEventHandlerCluster_80028138.c's own top comment
  * for the same scatter idiom, though this function's own scatter order
@@ -121,7 +121,7 @@ s32 UpdateChampionResultsTransitionPhase(void *ctx_, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     s32 count = ctx[0xC];
     u8 *player = ctx;
-    void *actor = g_actorManager->primaryWidget;
+    void *actor = g_scene->activeView;
     u32 mask = 0;
 
     for (; count > 0; count--) {
@@ -220,7 +220,7 @@ s32 UpdateChampionResultsTransitionPhase(void *ctx_, f32 dt) {
                 u8 sub = ctx[0x2CF];
                 u8 idx = ((u8 *) lbl_80164824)[group * 3 + sub];
                 void *entry = table[idx];
-                void *mgr44 = g_actorManager->eventRecords;
+                void *mgr44 = g_scene->eventRecords;
 
                 *(s32 **) (ctx + 0x85FC) =
                     (s32 *) ResolveRelOffsetEntry((s32) mgr44, (s32) entry);

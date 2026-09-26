@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <string.h>
-#include "game/CopyActorManagerSlotWidget.h"
+#include "game/CopySceneSlotView.h"
 #include "game/fn_800ABE98.h"
 #include "game/Actor.h"
 
@@ -13,12 +13,12 @@ extern void fn_800BEB8C(void *a, void *b); /* still fully unclaimed - real
  * @note Size: 0x40
  * @note Match: 100% (fuzzy)
  *
- * Copies one player slot's per-actor-manager widget sub-struct
+ * Copies one player slot's per-scene widget sub-struct
  * (`pool + slot*0x3A0 + 0x70`, the same 0x3A0-byte-stride, 4-slot layout
- * game/InitActorManager.c's own top comment establishes) from `srcSlot`
+ * game/InitScene.c's own top comment establishes) from `srcSlot`
  * into `destSlot`.
  */
-void CopyActorManagerSlotWidget(void *pool, s32 destSlot, s32 srcSlot) {
+void CopySceneSlotView(void *pool, s32 destSlot, s32 srcSlot) {
     memcpy((u8 *) pool + destSlot * 0x3A0 + 0x70, (u8 *) pool + srcSlot * 0x3A0 + 0x70, 0x3A0);
 }
 
@@ -27,8 +27,8 @@ void CopyActorManagerSlotWidget(void *pool, s32 destSlot, s32 srcSlot) {
  * @note Size: 0x84
  * @note Match: 100.00% (fuzzy)
  *
- * `a` is `g_actorManager` (a pool of the same 0x3A0-byte-stride, 4-slot
- * widget layout this file's own CopyActorManagerSlotWidget uses). `a`'s
+ * `a` is `g_scene` (a pool of the same 0x3A0-byte-stride, 4-slot
+ * widget layout this file's own CopySceneSlotView uses). `a`'s
  * own +0xc field caches a "current widget" pointer; this function
  * conditionally refreshes it. If `a->0xc`'s own +0x2f2 halfword is
  * 0xFFFF, or that value doesn't match `(b->renderSlotBits & 0xF) << 6`

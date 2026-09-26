@@ -14,7 +14,7 @@ void MaybeCopyArrayElementField0x48(void *base, s32 index) {
 }
 
 #include "game/fn_800A60C0.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 
 #if defined(__MWERKS__)
 #define ASM asm

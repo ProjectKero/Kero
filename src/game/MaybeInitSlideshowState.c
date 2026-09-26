@@ -2,11 +2,11 @@
 #include "game/DvdAssetPaths.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/MainLoop.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
 #include "game/MaybeInitSlideshowState.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/MaybeResetScene.h"
 #include "game/Message.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/LoadDvdAssetEntry.h"
@@ -32,7 +32,7 @@
  * Init handler for game state 12 (slideshow) - allocates+zeroes a
  * 0x38-byte context (GameHeapAlloc, stored to g_slideshowState, freed by
  * game/MaybeExitSlideshowState.c's own MaybeExitSlideshowState above),
- * resets the actor manager/font atlases, unconditionally calls the same
+ * resets the scene/font atlases, unconditionally calls the same
  * 0-arg FreeAllWidgetRecords/ReleaseAllPadTriggerPopupRecords pair that function's own exit path also
  * calls, forces synchronous DVD reads while loading the slideshow's own
  * asset via LoadDvdAssetEntry (registering up to 2 sub-images into the
@@ -59,7 +59,7 @@ void MaybeInitSlideshowState(void) {
 
     g_slideshowState = blob;
 
-    MaybeResetActorManager(g_actorManager);
+    MaybeResetScene(g_scene);
     ResetFontAtlases();
 
     FreeAllWidgetRecords();

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/GetBoundsCheckedTableEntry.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/OpForwardSpawnActorFromPool.h"
 #include "game/OpSetVec3FieldViaIndirectPtr0x10.h"
 #include "game/OpSetVec3FieldViaIndirectPtr0x1C.h"
@@ -12,15 +12,15 @@
  * @note Match: 100% (fuzzy)
  *
  * Reached only through g_actorEventOpcodeTable. Forwards
- * g_actorManager's own +0x58 field (a pool/type id) plus `stack[-1]`
+ * g_scene's own +0x58 field (a pool/type id) plus `stack[-1]`
  * to GetBoundsCheckedTableEntry (the same spawn helper used by
- * game/SpawnActorFromList.c), passing g_actorManager itself as the
+ * game/SpawnActorFromList.c), passing g_scene itself as the
  * 3rd arg; stores the returned actor pointer into dest->result.
  */
 void OpForwardSpawnActorFromPool(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
-    dest->result = GetBoundsCheckedTableEntry((s32) g_actorManager->spawnRecordTable, stack[-1], g_actorManager);
+    dest->result = GetBoundsCheckedTableEntry((s32) g_scene->spawnRecordTable, stack[-1], g_scene);
 }
 
 /**

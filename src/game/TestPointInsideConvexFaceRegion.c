@@ -2,7 +2,7 @@
 #include "game/CollisionNode.h"
 #include "game/TransformPoint.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/AlignedMtx44.h"
 
  /* was fn_801404E0, now landed - see game/TransformPoint.c */
@@ -22,7 +22,7 @@ typedef struct {
  * and strictly below `a->0x24 + a->0x3c` (returns 0 immediately if
  * either bound is violated). Builds a matrix from `a` via BuildNodeWorldToLocalMtx,
  * transforms `b+0x38` through it via the confirmed 3-arg TransformPoint
- * into a local point. `a`'s own `+0x14` u16 indexes g_actorManager's
+ * into a local point. `a`'s own `+0x14` u16 indexes g_scene's
  * `+0x4c` table (see TestPointWithinScaledRadiusOfAabb.c) to find an entry whose own
  * `+0x20`/`+0x22` u16 pair selects a sub-range of a variable-length-
  * record list at entry+0x30 (same node/entry co-iteration idiom as
@@ -51,7 +51,7 @@ typedef struct {
 s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
     CollisionNode *a1 = (CollisionNode *) a;
     CollisionNode *b1 = (CollisionNode *) b;
-    TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
+    TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
     u16 idx = a1->shapeIndex;
     u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
     f32 hiThresh = a1->extentMax.y;

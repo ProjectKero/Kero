@@ -1,11 +1,11 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "m2c_macros.h"
 #include "game/GameSystem.h"
 #include "game/GameState.h"
-#include "game/CopyActorManagerSlotWidget.h"
+#include "game/CopySceneSlotView.h"
 #include "game/PlayUISound.h"
-#include "game/ActivateActorManagerWidget.h"
+#include "game/ActivateSceneView.h"
 #include "game/fn_800224DC.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/fn_8003ED64.h"
@@ -18,7 +18,7 @@
 #include "game/MaybeSetSlotModeFlag.h"
 #include "game/fn_80009664.h"
 #include "game/fn_8006CCF0.h"
-#include "game/GetActorManagerVec3Field.h"
+#include "game/GetSceneVec3Field.h"
 #include "game/fn_800BD6A8.h"
 #include "game/fn_800BD73C.h"
 #include "game/SetupAimTrailMarker.h"
@@ -33,7 +33,7 @@
 /* SetupAimTrailMarker's real 4-arg (marker, refPos, dirVec, height) shape was
  * first independently re-derived at THIS call site (ground-truth disasm
  * showed a live r3 - the marker actor just returned by
- * `ActivateActorManagerWidget(actorManager, 1)` immediately above - as a genuine
+ * `ActivateSceneView(scene, 1)` immediately above - as a genuine
  * leading argument), later fully confirmed once SetupAimTrailMarker itself was
  * decompiled (game/SetupAimTrailMarker.c) - that file's own top comment has the
  * complete register-role writeup. game/SetupAimTurnState.c's own sibling
@@ -71,7 +71,7 @@ extern f32 lbl_8029C980;
  * shares (`PlaceAimTurnChildActors`/`MaybeSetTargetIdAndFlag`/`fn_800224DC`/
  * `SetAnimChannelNodeFlag` - matching game/SetupLevelStateTurn.c's own identical claim/
  * dismiss block, including its `rec->3 == 0xA` extra reticle-kind
- * toggle - and `ActivateActorManagerWidget`/`SetupVec3AddPairedSingle`/`fn_800BDAA8` for the aim
+ * toggle - and `ActivateSceneView`/`SetupVec3AddPairedSingle`/`fn_800BDAA8` for the aim
  * trail, matching game/SetupAimTurnState.c's own shape), THE REAL "RESET THE
  * METER" WRITE - `ctx->468 = 0.0f` (the same live 0.0-1.0 power-bar
  * position `UpdateSlotModeIntegrator`'s own `case 3` oscillates every frame,
@@ -107,7 +107,7 @@ extern f32 lbl_8029C980;
  * m2c cannot decode `ps_madds0`/`ps_add`/`ps_sub`) toward the marker's
  * own 0x18/0x20 and 0xC/0x14 waypoint fields, then adds the marker's
  * CURRENT position and - if a real hole/target reference point exists
- * (`GetActorManagerVec3Field`) - only commits the new position when its distance
+ * (`GetSceneVec3Field`) - only commits the new position when its distance
  * from that reference point stays under a threshold (`lbl_8029C948`);
  * with no reference point, the new position always commits. This
  * distance gate (clamping the steered position against the real
@@ -146,7 +146,7 @@ extern f32 lbl_8029C980;
  */
 s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
-    void *actorManager = g_actorManager;
+    void *scene = g_scene;
     void *rec = ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0) + 0x14;
     void *marker;
 
@@ -193,12 +193,12 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         MaybeSetSlotModeFlag(ctx + 0x460, 1);
 
         {
-            void *aimSlot = ActivateActorManagerWidget(actorManager, 0);
+            void *aimSlot = ActivateSceneView(scene, 0);
             void *fieldPtr = M2C_FIELD(ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0), void **, 0x24);
             SetupVec3AddPairedSingle(aimSlot, fieldPtr, lbl_8029C8D8, lbl_8029C8DC, lbl_8029C8D8);
             fn_800BDAA8(aimSlot, ctx + 0x324, 0);
         }
-        CopyActorManagerSlotWidget(actorManager, 2, 0);
+        CopySceneSlotView(scene, 2, 0);
 
         if ((u32) M2C_FIELD(ctx, u32 *, 0x378) == 0U) {
             M2C_FIELD(ctx, void **, 0x378) = fn_8012F588(0xC, 0x100, 0x40);
@@ -208,7 +208,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         }
 
         fn_80011418(channel, M2C_FIELD(channel, void **, 0x74));
-        CopyActorManagerSlotWidget(actorManager, 1, 0);
+        CopySceneSlotView(scene, 1, 0);
 
         M2C_FIELD(ctx, f32 *, 0x388) = (f32) lbl_8029C8D8;
         M2C_FIELD(ctx, f32 *, 0x70C) = (f32) lbl_8029C8D8;
@@ -231,7 +231,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         return -1;
     }
 
-    marker = ((ActorManager *) actorManager)->primaryWidget;
+    marker = ((Scene *) scene)->activeView;
 
     if ((g_levelTransitionParams.exitReason != 7) && (pad->trg & 0x1000)) {
         MaybePlayUISound(0x180);
@@ -252,20 +252,20 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         }
 
         if (mask & 0x200) {
-            if (marker != (u8 *) actorManager + 0x410) {
+            if (marker != (u8 *) scene + 0x410) {
                 MaybeSetSlotModeFlag(ctx + 0x460, 0);
                 return 0;
             }
             goto reset_marker;
         }
         if (mask & 0x800) {
-            if (marker != (u8 *) actorManager + 0x410) {
-                if (marker == (u8 *) actorManager + 0x70) {
-                    CopyActorManagerSlotWidget(actorManager, 2, 0);
-                    ActivateActorManagerWidget(actorManager, 2);
+            if (marker != (u8 *) scene + 0x410) {
+                if (marker == (u8 *) scene + 0x70) {
+                    CopySceneSlotView(scene, 2, 0);
+                    ActivateSceneView(scene, 2);
                     fn_800BD73C(ctx + 0x300, 0);
                 }
-                marker = ActivateActorManagerWidget(actorManager, 1);
+                marker = ActivateSceneView(scene, 1);
                 SetupAimTrailMarker(marker, ctx + 0x354, ctx + 0x324, M2C_FIELD(ctx, f32 *, 0x8600));
                 MaybePlayUISound(0x185);
                 M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) & 0x7FFFFFFF);
@@ -275,12 +275,12 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
             goto tilt_check;
         }
         if (mask & 0x100) {
-            if (marker != (u8 *) actorManager + 0x70) {
+            if (marker != (u8 *) scene + 0x70) {
             reset_marker : {
-                void *newMarker = ActivateActorManagerWidget(actorManager, 0);
+                void *newMarker = ActivateSceneView(scene, 0);
                 marker = newMarker;
                 fn_800BDAA8(newMarker, ctx + 0x324, 0);
-                memcpy((u8 *) actorManager + 0x7B0, marker, 0x3A0);
+                memcpy((u8 *) scene + 0x7B0, marker, 0x3A0);
                 MaybeSetSlotModeFlag(ctx + 0x460, 1);
                 M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) | 0x80000000);
                 goto tilt_check;
@@ -309,9 +309,9 @@ tilt_check : {
         tiltY = pad->prevSubstickY;
     }
 
-    if ((marker == (u8 *) actorManager + 0x70) && (((f32) tiltX != lbl_8029C8D8) || ((f32) tiltY != lbl_8029C8D8))) {
-        memcpy((u8 *) actorManager + 0x7B0, marker, 0x3A0);
-        marker = ActivateActorManagerWidget(actorManager, 2);
+    if ((marker == (u8 *) scene + 0x70) && (((f32) tiltX != lbl_8029C8D8) || ((f32) tiltY != lbl_8029C8D8))) {
+        memcpy((u8 *) scene + 0x7B0, marker, 0x3A0);
+        marker = ActivateSceneView(scene, 2);
         fn_800BD73C(ctx + 0x300, 0);
         fn_800BD6A8(marker, ctx + 0x300);
         MaybeSetSlotModeFlag(ctx + 0x460, 0);
@@ -435,7 +435,7 @@ tilt_check : {
 #endif // clang-format on
             }
 
-            if (GetActorManagerVec3Field(refPoint) != 0) {
+            if (GetSceneVec3Field(refPoint) != 0) {
                 f32 delta[3];
                 register f32 ps_a0, ps_a1, ps_b0, ps_b1;
                 register f32 *pA = candidate;

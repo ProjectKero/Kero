@@ -5,8 +5,8 @@
 #include "game/RenderEngine.h"
 #include "game/SetupActorFogCurveParams.h"
 #include "game/SetVec3Fields.h"
-#include "game/ActorManager.h"
-#include "game/ActorManagerViewportWidgetHelpers.h"
+#include "game/Scene.h"
+#include "game/SceneViewHelpers.h"
 #include "game/AllocCounted1068ByteArray.h"
 #include "game/AllocCounted128ByteArray.h"
 #include "game/AllocCounted48ByteArray.h"
@@ -26,7 +26,7 @@
 #include "game/fn_8013B24C.h"
 
 /* This function's own struct/field names are unconfirmed throughout, same
- * convention as game/MaybeResetActorManager.c (the g_actorManager teardown
+ * convention as game/MaybeResetScene.c (the g_scene teardown
  * counterpart this function's own alloc/setup pairs with 1:1 - see the
  * field-by-field cross-reference in this function's own comment below). */
 
@@ -47,7 +47,7 @@
  * one allocation - a `count`-element, 0x24-byte-stride array right after
  * the header, then a `count`-element, 0xA0-byte-stride array at the
  * pointer stored in +0x10 (0xC4 == 0x24+0xA0, confirmed by the total-size
- * formula). Stored at g_actorManager+0x50 below; its release counterpart
+ * formula). Stored at g_scene+0x50 below; its release counterpart
  * (already independently landed, see game/sweep/sweep_8012D744.c) only
  * clears its own +4/+0xC fields back to 0, never frees the backing
  * buffer itself - a reset-in-place, not a teardown. Real struct/field
@@ -66,13 +66,13 @@
  * NULL from the initial memset until first use), matching
  * MaybeResetIndexedArraySlot's job of being able to reset an
  * already-in-use slot back to this same freshly-allocated baseline.
- * Stored at g_actorManager+0x64 below. Real struct/field names/meaning
+ * Stored at g_scene+0x64 below. Real struct/field names/meaning
  * of the small constants unconfirmed. */
 
 #include "game/fn_8012CEC0.h"
 
 /* Real, confirmed shared (0,0,0)/(0,1,0) constants - see
- * game/MaybeResetActorManager.c's own comment for the ground-truth-disasm
+ * game/MaybeResetScene.c's own comment for the ground-truth-disasm
  * confirmation (this function's own fn_8012CEC0 call site is
  * byte-identical to that one, just operating on a freshly allocated
  * `sub` instead of a reset one). */
@@ -105,13 +105,13 @@ extern f32 lbl_8029ED14;
  * @note Size: 0x26C
  * @note Match: 73.19% (fuzzy)
  *
- * The actor manager's own constructor - sole caller is game/MainLoop.c
- * (`g_actorManager = fn_800AD8F8()`), and its every step is the exact
- * allocating counterpart of game/MaybeResetActorManager.c's own
+ * The scene's own constructor - sole caller is game/MainLoop.c
+ * (`g_scene = fn_800AD8F8()`), and its every step is the exact
+ * allocating counterpart of game/MaybeResetScene.c's own
  * releasing steps (confirmed field-by-field, both functions built from
  * the same ground-truth disasm read):
  *
- *   field   alloc (here)                          release (MaybeResetActorManager)
+ *   field   alloc (here)                          release (MaybeResetScene)
  *   +0x44   MaybeAllocCounted1068ByteArray(4)      fn_80135088
  *   +0x48   MaybeAllocCounted128ByteArray(0x400)   MaybeReleaseAllPoolNodesInArray
  *           (the actor pool itself - AllocActor/AllocActorSlot pull
@@ -126,18 +126,18 @@ extern f32 lbl_8029ED14;
  *   +0x64   fn_800AE208(0x40)                      MaybeResetIndexedArraySlot
  *
  * Also calls MaybeAllocTaskManager(0x50) (result not stored in
- * g_actorManager - it owns its own global state), links the pool array
+ * g_scene - it owns its own global state), links the pool array
  * to its companion word array via fn_8012C524(pool, words) (see that
  * extern's own comment - previously-undocumented role of the pool's own
  * +0 field), registers PoolNodeReleaseHook as the shared pool-node release hook
- * and `g_actorManager+0x10` as the shared pool-node list head (the same
+ * and `g_scene+0x10` as the shared pool-node list head (the same
  * 2 globals game/PoolNodeList.c/ReleasePoolNode.c read), and forwards
  * the +0x50/+0x54 array pointers into the message-channel globals via
  * SetMessageTexCacheBase/116C.
  *
  * Finally builds a default full-viewport render/UI widget sub-struct at
- * `g_actorManager+0x70` (identical call sequence to
- * MaybeResetActorManager's own tail section - see that file's comment
+ * `g_scene+0x70` (identical call sequence to
+ * MaybeResetScene's own tail section - see that file's comment
  * for the full breakdown) and copies it verbatim 3 more times, to
  * `+0x410`/`+0x7B0`/`+0xB50` (each 0x3A0 bytes further, filling the
  * whole 0xEF0-byte allocation exactly: 0x70 header + 4*0x3A0 = 0xEF0) -
@@ -148,7 +148,7 @@ extern f32 lbl_8029ED14;
  * NonMatching: was 85/174 instructions differing (elfutil.py diff_symbol).
  * Every call/global/field-offset present and in the right order (confirmed
  * via the field-by-field cross-reference above and by matching
- * MaybeResetActorManager's own already-validated tail section
+ * MaybeResetScene's own already-validated tail section
  * instruction-for-instruction). Two named residuals:
  *
  * 1. REGISTER TIE-BREAK (`am`/`sub` swap r30<->r31) - FIXED 2026-09-05.
@@ -178,7 +178,7 @@ extern f32 lbl_8029ED14;
  *      fn_8012CEC0 call (no textual move) compiled byte-identical to the
  *      bare-global form - confirms MWCC ties this specific load-and-stage
  *      sequence to the call site itself here, not to source position of a
- *      plain assignment statement. (Sibling MaybeResetActorManager.c hit
+ *      plain assignment statement. (Sibling MaybeResetScene.c hit
  *      the same family of issue from the opposite direction: hoisting its
  *      own zero/up locals to function-top made things worse, and
  *      scoping them back down to right-before-use is what fixed THAT
@@ -197,11 +197,11 @@ extern f32 lbl_8029ED14;
  *      correct via ground-truth disasm (see field-by-field table above).
  *    Genuine -O4 cross-call scheduling gap, not a source-shape bug -
  *    left as the accepted residual, same class as
- *    MaybeResetActorManager.c's own un-chased tail-section gap.
+ *    MaybeResetScene.c's own un-chased tail-section gap.
  */
-ActorManager *InitActorManager(void) {
+Scene *InitScene(void) {
     void *sub;
-    ActorManager *am = (ActorManager *) GameHeapAlloc(0xEF0);
+    Scene *am = (Scene *) GameHeapAlloc(0xEF0);
     f32 rect[6];
 
     if (am != NULL) {
@@ -228,8 +228,8 @@ ActorManager *InitActorManager(void) {
         SetTexCacheBase(am->field0x54);
 
         memset(&am->widgets[0], 0, 0x3A0);
-        am->primaryWidget = &am->widgets[0];
-        sub = am->primaryWidget;
+        am->activeView = &am->widgets[0];
+        sub = am->activeView;
         memset(sub, 0, 0x3A0);
 
         GetViewportRect(rect);
@@ -241,7 +241,7 @@ ActorManager *InitActorManager(void) {
         SetupActorFogCurveParams(sub);
         {
             /* fn_8012CEC0's 3rd/4th args are genuinely passed BY VALUE at
-             * this call site - see game/MaybeResetActorManager.c's own
+             * this call site - see game/MaybeResetScene.c's own
              * comment. Real canonical signature (game/fn_8012CEC0.h) is
              * plain pointers, matching this function's own confirmed
              * prologue. */

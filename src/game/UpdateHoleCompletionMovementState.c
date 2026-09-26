@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/InitPadRumbleChannelTable.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include <dolphin/mtx.h>
 #include <dolphin/mtx.h>
 #include "game/AdvanceAnimTimerAndEvaluate.h"
@@ -11,8 +11,8 @@
 #include "game/fn_80140DE4.h"
 #include "game/ComputeNormalizedXZDelta.h"
 #include "game/fn_8003ED64.h"
-#include "game/CopyActorManagerSlotWidget.h"
-#include "game/ActivateActorManagerWidget.h"
+#include "game/CopySceneSlotView.h"
+#include "game/ActivateSceneView.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/fn_800224DC.h"
 #include "game/FindNearestNodeAndCacheResult.h"
@@ -177,7 +177,7 @@ extern f32 lbl_8029CB74;
  * On entry, if `obj->0x0` bit 0x800 is set, resets the slide/velocity
  * fields (`obj->0x6C.../0x74`, `obj->0x2C.../0x34`) and, if the level
  * is in course-select mode (`g_levelData->0 == 3`), fires a UI-camera
- * pan effect (CopyActorManagerSlotWidget/ActivateActorManagerWidget/SetVec3/SetupVec3AddPairedSingle/
+ * pan effect (CopySceneSlotView/ActivateSceneView/SetVec3/SetupVec3AddPairedSingle/
  * fn_8012CEC0). If bit 0x80000000 is set (a "final hole" state), adopts
  * the cached or freshly-queried ground node's normal into `arg0->0x50/
  * 0x54/0x58` (via the shared ADOPT_HIT_AXES idiom), dispatches on the
@@ -199,7 +199,7 @@ extern f32 lbl_8029CB74;
  * or (bits 0x10/no-hit-node) calls fn_80012E04 and forwards to
  * fn_80018320 or adopts the resulting ground normal. Finally, if bit 2
  * isn't set, classifies the shot via fn_80011BA8 (0 = still short unless
- * `g_actorManager->0x1C->0x364` reads a fixed "hole sunk" marker value;
+ * `g_scene->0x1C->0x364` reads a fixed "hole sunk" marker value;
  * 3/4 = sunk, adopting the hit node on 3) and sets bit 2 once resolved.
  *
  * NonMatching first pass: control flow/field offsets/call arguments
@@ -232,7 +232,7 @@ extern f32 lbl_8029CB74;
  *  3) The `g_levelData->0 == 3` "final hole" branch (`arg0->0x80000000`)
  *     had an entirely unimplemented block - ground truth disasm shows a
  *     real straight-line 0x30-byte (Mtx44-sized) word copy from
- *     `g_actorManager->0xC` into `ActivateActorManagerWidget(g_actorManager, 0)`'s
+ *     `g_scene->0xC` into `ActivateSceneView(g_scene, 0)`'s
  *     return value (a per-slot UI course-clear stat copy), previously
  *     left as an empty `{}` with a "out of independent scope" comment
  *     that was simply wrong - it's very much in scope, just not
@@ -285,13 +285,13 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
             }
 
             {
-                ActorManager *actorManager = g_actorManager;
+                Scene *scene = g_scene;
 
-                CopyActorManagerSlotWidget(actorManager, 2, 0);
-                fx = ActivateActorManagerWidget(actorManager, 2);
+                CopySceneSlotView(scene, 2, 0);
+                fx = ActivateSceneView(scene, 2);
             }
             /* Real bug fixed via ground-truth disasm at 0x80016c50: retail
-             * passes (fx, arg0, ...) - r3 is ActivateActorManagerWidget's just-returned
+             * passes (fx, arg0, ...) - r3 is ActivateSceneView's just-returned
              * value (fx), NOT the original arg0, and r4 (arg0, still live
              * in the callee-saved r30 from this function's own prologue)
              * is a real 2nd `srcVec` pointer argument that was missing
@@ -309,8 +309,8 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
         s32 kind;
 
         if (*(s8 *) g_levelData == 3) {
-            u8 *src = (u8 *) g_actorManager->primaryWidget;
-            u8 *dst = (u8 *) ActivateActorManagerWidget(g_actorManager, 0);
+            u8 *src = (u8 *) g_scene->activeView;
+            u8 *dst = (u8 *) ActivateSceneView(g_scene, 0);
 
             *(s32 *) (dst + 0x0) = *(s32 *) (src + 0x0);
             *(s32 *) (dst + 0x4) = *(s32 *) (src + 0x4);
@@ -328,7 +328,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
 
         hit = *(u8 **) (obj + 8);
         if (hit == NULL) {
-            u8 *fresh = FindNearestNodeAndCacheResult(g_actorManager->field0x1C, self + 0x38);
+            u8 *fresh = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
             if (fresh != NULL) {
                 ADOPT_HIT_AXES(self, lbl_80166450 + 0xc);
                 kind = 1;
@@ -347,7 +347,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
         }
 
         if (kind == 1) {
-            *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_actorManager->field0x1C + 0x370);
+            *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_scene->field0x1C + 0x370);
             if (*(u16 *) (obj + 0x114) == 0x8000) {
                 if (!(*(u32 *) ((u8 *) g_levelData + 4) & 0x20)) {
                     PlaySfxAtPositionB(0x118, self + 0x38, 100.0f);
@@ -398,7 +398,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
         pos0[2] = *(f32 *) (node + 8);
 
         if (!atEnd) {
-            void *tree = g_actorManager->field0x1C;
+            void *tree = g_scene->field0x1C;
             GroundProbeTreeNode *list = fn_800CA24C(tree, (Vec *) (self + 0x38), (Vec *) pos0);
             if (list != NULL) {
                 f32 planeY;
@@ -415,7 +415,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
 
             if (!(*(u32 *) ((u8 *) g_levelData + 4) & 0x820)) {
                 if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                    fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
+                    fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
                 }
                 AddPlayerSlotCounterDelta(2, 1);
             }
@@ -537,7 +537,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 if (hitNode != NULL) {
                     if (!(*(u32 *) ((u8 *) g_levelData + 4) & 0x820)) {
                         if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                            fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
+                            fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
                         }
                         AddPlayerSlotCounterDelta(2, 1);
                     }
@@ -849,7 +849,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                     f32 out[3];
                     s32 r = fn_80012E04(arg0, arg1, out, *(f32 *) (obj + 0x9c));
                     if (r == 0x10) {
-                        *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_actorManager->field0x1C + 0x370);
+                        *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_scene->field0x1C + 0x370);
                     } else {
                         *(u16 *) (obj + 0x114) = 0;
                     }
@@ -858,7 +858,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                     } else {
                         u8 *hit = *(u8 **) (obj + 8);
                         if (hit == NULL) {
-                            u8 *fresh = FindNearestNodeAndCacheResult(g_actorManager->field0x1C, self + 0x38);
+                            u8 *fresh = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
                             if (fresh != NULL) {
                                 ADOPT_HIT_AXES(self, lbl_80166450 + 0xc);
                                 *(f32 *) (self + 0x50) = *(f32 *) (fresh + 0);
@@ -881,7 +881,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
             f32 out[3];
             s32 r = fn_80012E04(arg0, arg1, out, *(f32 *) (obj + 0x9c));
             if (r == 0x10) {
-                *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_actorManager->field0x1C + 0x370);
+                *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_scene->field0x1C + 0x370);
             } else {
                 *(u16 *) (obj + 0x114) = 0;
             }
@@ -890,7 +890,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
             } else {
                 u8 *hit = *(u8 **) (obj + 8);
                 if (hit == NULL) {
-                    u8 *fresh = FindNearestNodeAndCacheResult(g_actorManager->field0x1C, self + 0x38);
+                    u8 *fresh = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
                     if (fresh != NULL) {
                         ADOPT_HIT_AXES(self, lbl_80166450 + 0xc);
                         *(f32 *) (self + 0x50) = *(f32 *) (fresh + 0);
@@ -912,7 +912,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
         s32 kind = fn_80011BA8(arg0, arg1, &hitOut);
         switch (kind) {
         case 0:
-            if (*(f32 *) ((u8 *) g_actorManager->field0x1C + 0x364) == lbl_8029CB74) {
+            if (*(f32 *) ((u8 *) g_scene->field0x1C + 0x364) == lbl_8029CB74) {
                 *(u32 *) (obj + 0) |= 2;
                 return;
             }

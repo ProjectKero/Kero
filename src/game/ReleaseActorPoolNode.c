@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/Actor.h"
 #include "game/ReleaseActorPoolNode.h"
 
@@ -50,7 +50,7 @@ void fn_8002F588(void *arg0) {
  * type byte (`+0x16`, real `s8`) is exactly 0xC, only clears flag bit
  * 0x04000000; otherwise also clears `+0x74` to 0 (without freeing
  * whatever it pointed to) and clears both 0x04000000 and 0x80000000.
- * Always finishes by calling MaybeReleasePoolNode via g_actorManager's
+ * Always finishes by calling MaybeReleasePoolNode via g_scene's
  * own pool, passing its `+0x48` allocator context.
  */
 void MaybeReleaseActorPoolNode(void **nodeRef) {
@@ -63,5 +63,5 @@ void MaybeReleaseActorPoolNode(void **nodeRef) {
         actor->flags &= 0x7BFFFFFF;
     }
 
-    MaybeReleasePoolNode((s32) g_actorManager->actorPool, nodeRef, g_actorManager);
+    MaybeReleasePoolNode((s32) g_scene->actorPool, nodeRef, g_scene);
 }

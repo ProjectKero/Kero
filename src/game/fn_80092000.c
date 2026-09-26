@@ -1,23 +1,23 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include <string.h>
 #include "m2c_macros.h"
 #include "game/GameSystem.h"
 #include "game/GameState.h"
 #include "game/PlayUISound.h"
 #include "game/fn_80010C58.h"
-#include "game/CopyActorManagerSlotWidget.h"
+#include "game/CopySceneSlotView.h"
 #include "game/fn_800224DC.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/fn_8012F588.h"
 #include "game/fn_8003ED64.h"
 #include "game/fn_80040FEC.h"
 #include "game/ComputeDistanceHelpers.h"
-#include "game/ActivateActorManagerWidget.h"
+#include "game/ActivateSceneView.h"
 #include "game/MaybeSetSlotModeFlag.h"
 #include "game/fn_8006CCF0.h"
 #include "game/fn_800907C0.h"
-#include "game/GetActorManagerVec3Field.h"
+#include "game/GetSceneVec3Field.h"
 #include "game/fn_800BD6A8.h"
 #include "game/fn_800BD73C.h"
 #include "game/fn_800BDAA8.h"
@@ -116,7 +116,7 @@ extern f32 lbl_8029E958;
  */
 s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
-    void *actorManager = g_actorManager;
+    void *scene = g_scene;
     u8 *player = ctx + (ctx[0xE] * 0xA0);
     void *rec = player + 0x14; /* live for the whole function (kept in r30 by retail) */
 
@@ -153,11 +153,11 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
         MaybeSetSlotModeFlag(ctx + 0x460, 1);
 
         {
-            void *aimSlot = ActivateActorManagerWidget(actorManager, 0);
+            void *aimSlot = ActivateSceneView(scene, 0);
             SetupVec3AddPairedSingle(aimSlot, M2C_FIELD(rec, void **, 0x10), kStateFieldC150Zero, lbl_8029E8B4, kStateFieldC150Zero);
             fn_800BDAA8(aimSlot, ctx + 0x324, 0);
         }
-        CopyActorManagerSlotWidget(actorManager, 2, 0);
+        CopySceneSlotView(scene, 2, 0);
 
         if ((u32) M2C_FIELD(ctx, u32 *, 0x378) == 0U) {
             M2C_FIELD(ctx, void **, 0x378) = fn_8012F588(0xC, 0x100, 0x40);
@@ -165,7 +165,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
         if (fn_80040FEC(ctx + 0x300, ctx + 0x354, 1) != 0) {
             fn_8003ED64(ctx + 0x300);
         }
-        CopyActorManagerSlotWidget(actorManager, 1, 0);
+        CopySceneSlotView(scene, 1, 0);
 
         M2C_FIELD(ctx, f32 *, 0x388) = (f32) kStateFieldC150Zero;
         M2C_FIELD(ctx, f32 *, 0x70C) = (f32) kStateFieldC150Zero;
@@ -188,19 +188,19 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
         }
         /* fallthrough - pad != NULL joins the shared resolve tail below */
     default: {
-        void *actor = ((ActorManager *) actorManager)->primaryWidget;
+        void *actor = ((Scene *) scene)->activeView;
         u8 buf[0x34];
         BOOL didResolve = FALSE;
 
         switch ((s32) lbl_8029C142) {
         case 3:
-            if (actor != (u8 *) actorManager + 0x410) {
-                if (actor == (u8 *) actorManager + 0x70) {
-                    CopyActorManagerSlotWidget(actorManager, 2, 0);
-                    ActivateActorManagerWidget(actorManager, 2);
+            if (actor != (u8 *) scene + 0x410) {
+                if (actor == (u8 *) scene + 0x70) {
+                    CopySceneSlotView(scene, 2, 0);
+                    ActivateSceneView(scene, 2);
                     fn_800BD73C(ctx + 0x300, 0);
                 }
-                actor = ActivateActorManagerWidget(actorManager, 1);
+                actor = ActivateSceneView(scene, 1);
                 SetupAimTrailMarker(actor, ctx + 0x354, ctx + 0x324, M2C_FIELD(ctx, f32 *, 0x8600));
                 M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) & 0x7FFFFFFF);
             }
@@ -238,7 +238,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
             break;
 
         case 5:
-            actor = ActivateActorManagerWidget(actorManager, 2);
+            actor = ActivateSceneView(scene, 2);
             fn_800BD73C(ctx + 0x300, 1);
             fn_800BD6A8(actor, ctx + 0x300);
             lbl_8029C142 = 0;
@@ -416,17 +416,17 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
             }
 
             if (mask & 0x200) {
-                if (actor == (u8 *) actorManager + 0x410) {
+                if (actor == (u8 *) scene + 0x410) {
                     goto resolve_hover;
                 }
             } else if (mask & 0x800) {
-                if (actor != (u8 *) actorManager + 0x410) {
-                    if (actor == (u8 *) actorManager + 0x70) {
-                        CopyActorManagerSlotWidget(actorManager, 2, 0);
-                        ActivateActorManagerWidget(actorManager, 2);
+                if (actor != (u8 *) scene + 0x410) {
+                    if (actor == (u8 *) scene + 0x70) {
+                        CopySceneSlotView(scene, 2, 0);
+                        ActivateSceneView(scene, 2);
                         fn_800BD73C(ctx + 0x300, 0);
                     }
-                    actor = ActivateActorManagerWidget(actorManager, 1);
+                    actor = ActivateSceneView(scene, 1);
                     SetupAimTrailMarker(actor, ctx + 0x354, ctx + 0x324, M2C_FIELD(ctx, f32 *, 0x8600));
                     MaybePlayUISound(0x185);
                     M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) & 0x7FFFFFFF);
@@ -434,11 +434,11 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                     goto resolve_hover;
                 }
             } else if (mask & 0x100) {
-                if (actor != (u8 *) actorManager + 0x70) {
+                if (actor != (u8 *) scene + 0x70) {
                 resolve_hover:
-                    actor = ActivateActorManagerWidget(actorManager, 0);
+                    actor = ActivateSceneView(scene, 0);
                     fn_800BDAA8(ctx + 0x324, NULL, 0);
-                    memcpy((u8 *) actorManager + 0x7B0, actor, 0x3A0);
+                    memcpy((u8 *) scene + 0x7B0, actor, 0x3A0);
                     MaybeSetSlotModeFlag(ctx + 0x460, 1);
                     M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) | 0x80000000);
                     goto resolve_done;
@@ -449,9 +449,9 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
             }
         resolve_done:
 
-            if ((actor == (u8 *) actorManager + 0x70) && (dx != 0 || dy != 0)) {
-                memcpy((u8 *) actorManager + 0x7B0, actor, 0x3A0);
-                actor = ActivateActorManagerWidget(actorManager, 2);
+            if ((actor == (u8 *) scene + 0x70) && (dx != 0 || dy != 0)) {
+                memcpy((u8 *) scene + 0x7B0, actor, 0x3A0);
+                actor = ActivateSceneView(scene, 2);
                 fn_800BD73C(ctx + 0x300, 0);
                 fn_800BD6A8(actor, ctx + 0x300);
                 MaybeSetSlotModeFlag(ctx + 0x460, 0);
@@ -550,7 +550,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                 if (anyTilt) {
                     u8 out2[0xC];
 
-                    if (GetActorManagerVec3Field(out2) != 0) {
+                    if (GetSceneVec3Field(out2) != 0) {
                         f32 delta2[4];
                         register f32 ps_a0, ps_a1, ps_b0, ps_b1;
                         register f32 *pA = vec;

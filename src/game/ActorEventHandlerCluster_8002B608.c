@@ -15,7 +15,7 @@
 #include "game/fn_800529E4.h"
 #include "game/fn_80052ED0.h"
 #include "game/fn_8005517C.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/OpForwardActorInitValue13.h"
 #include "game/OpForwardActorInitValue14.h"
 #include "game/OpForwardActorInitValue15.h"
@@ -192,7 +192,7 @@ void OpForwardSpawnParams5(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardPoolFieldToReleaseNodeChain(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MaybeReleasePoolNodeChain((s32) g_actorManager->actorPool, (void *) stack[-1]);
+    MaybeReleasePoolNodeChain((s32) g_scene->actorPool, (void *) stack[-1]);
 }
 
 /**

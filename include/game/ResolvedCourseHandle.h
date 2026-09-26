@@ -79,7 +79,7 @@ typedef struct CourseThemeRecord {
  * course's resolved gameplay/scenery/fog parameters - populated by
  * GAME_STATE_COURSE_SELECT's own init (game/CourseSelectStateInit.c) and
  * consumed throughout actual gameplay by every level-state family (Champion
- * Mode's game/DrawChampionActorManagerFrame.c/fn_800AD458.c, Attract Mode, Stroke Play, the
+ * Mode's game/DrawChampionSceneFrame.c/fn_800AD458.c, Attract Mode, Stroke Play, the
  * Results screen, and a wide swath of the aim/turn dispatch-table
  * cluster (game/UpdateChampionSwingPhase.c and 10 siblings) that all forward its own
  * `courseEventId` field straight through), not just the course-select
@@ -115,7 +115,7 @@ typedef struct CourseThemeRecord {
  *    "hazard sound slot" name from DispatchActorMovementState.c's own analysis the better
  *    fit project-wide (per this project's own "use the richest confirmed
  *    usage" naming convention).
- *  - field6C: an `s32`, copied verbatim into `actorManager->0x8` by
+ *  - field6C: an `s32`, copied verbatim into `scene->0x8` by
  *    game/fn_800AD458.c only - pointer/handle-shaped, real identity
  *    unconfirmed.
  *  - themeRecords: see CourseThemeRecord above.
@@ -123,7 +123,7 @@ typedef struct CourseThemeRecord {
  *    the already-landed `fn_8012D48C` (game/sweep/sweep_8012D48C.c) by
  *    game/fn_800AD458.c only - real meaning unconfirmed.
  *  - fogStartZ/fogEndZ/fogColor: a global fog-zone descriptor applied once
- *    per Champion-mode draw frame (game/DrawChampionActorManagerFrame.c) via
+ *    per Champion-mode draw frame (game/DrawChampionSceneFrame.c) via
  *    SetRenderOption(RENDER_OPTION_FOG_START_Z/FOG_END_Z/FOG_COLOR) -
  *    fogEndZ doubles as the enable gate (fog is only turned on when
  *    `fogEndZ > 0.0f`).
@@ -141,7 +141,7 @@ typedef struct CourseThemeRecord {
  * +0x00-0x34 (formerly all of unconfirmed `pad0`): 5 confirmed
  * count/offset/size triples, found via game/ResolveCourseHandle.c (the real
  * per-course/state "resolve the raw DVD blob into this struct, then build
- * derived actorManager-side tables from it" step, invoked by the already-
+ * derived scene-side tables from it" step, invoked by the already-
  * landed game/fn_800AD458.c). Each triple describes one variable-length
  * trailing section of the SAME raw blob this struct's own first 0x3C0
  * bytes are bulk-copied from (self-describing container format, same
@@ -150,20 +150,20 @@ typedef struct CourseThemeRecord {
  * fn_8012D658/fn_8012DA44 - and per-record stride idioms):
  *  - poolNodeInitRecord{Count,Offset,Extra}: fed straight into the still-
  *    undecompiled fn_800A1878 (count/data-pointer/extra, plus a 4th,
- *    unrelated bias value from actorManager->shapeTable's own +4 field)
- *    to build actorManager->poolNodeListHead.
+ *    unrelated bias value from scene->shapeTable's own +4 field)
+ *    to build scene->poolNodeListHead.
  *  - shapeRecord{Count,Offset,Size}: a `u32 offsetTable[count+1]` (16-
  *    byte aligned) followed immediately by `count` variable-length shape
  *    records (per-record real size = offsetTable[i+1]-offsetTable[i]);
- *    each record is appended into actorManager->shapeTable via the
+ *    each record is appended into scene->shapeTable via the
  *    already-landed AppendTableEntry8, then either zeroed at its own
  *    +0x2A/+0x2C or (if a field0x50-derived bias is positive) has that
  *    bias added into each of its own variable-count +0x20 sub-array
- *    entries' +0xE u16 field - result cached at actorManager->field0x68.
+ *    entries' +0xE u16 field - result cached at scene->field0x68.
  *  - indexFixupRecord{Count,Offset}: `count` raw records, each resolved
- *    via the still-undecompiled fn_8012D658(actorManager->field0x50,
+ *    via the still-undecompiled fn_8012D658(scene->field0x50,
  *    record) into a result whose own +0x1E count gates adding a
- *    generation-like bias (actorManager->field0x54's own +4 field) into
+ *    generation-like bias (scene->field0x54's own +4 field) into
  *    every one of that many non-negative signed 16-bit slots in the
  *    result's own +0x20 sub-array (0x28-byte stride, +8 sub-offset) -
  *    the EXACT same idiom game/ParseResourceBlobAndComputeBounds.c's own
@@ -171,11 +171,11 @@ typedef struct CourseThemeRecord {
  *  - texCacheRecord{Count,Offset,Size}: `count` variable-size records
  *    (each one's own +8 field is its real byte size, +0x20-byte header),
  *    each registered via the still-undecompiled
- *    fn_8012DA44(actorManager->field0x54, record+0x20, record) - the
+ *    fn_8012DA44(scene->field0x54, record+0x20, record) - the
  *    SAME call shape game/ParseResourceBlobAndComputeBounds.c's own pass
- *    1 uses - result cached at actorManager->field0x6C.
+ *    1 uses - result cached at scene->field0x6C.
  *  - eventScriptBlob{Offset,Size}: passed whole (no per-record loop here)
- *    to the still-undecompiled fn_80134BC4(actorManager->eventRecords,
+ *    to the still-undecompiled fn_80134BC4(scene->eventRecords,
  *    blob) - per include/game/ActorEventRecord.h's own doc comment, THIS
  *    is the real actor-event bytecode container format
  *    (`u32 entryCount; u32 offsetTable[entryCount]; u32 codeWordCount;

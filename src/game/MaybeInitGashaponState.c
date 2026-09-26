@@ -1,12 +1,12 @@
 #include <dolphin/types.h>
 #include "game/DvdAssetPaths.h"
 #include "game/StateAssetTable.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
 #include "game/MaybeInitGashaponState.h"
 #include "game/GameHeap.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/MaybeResetScene.h"
 #include "game/Message.h"
 #include "game/game.h"
 #include "game/fn_800AD458.h"
@@ -56,17 +56,17 @@ extern f32 lbl_8029E0DC;
  * heap blob (`GameHeapAlloc`, zeroed via `memset`, stored to `g_gashaponState`
  * - see game/MaybeExitGashaponState.c's own extern comment for the shared
  * global), then runs the SAME generic per-level-entry setup sequence every
- * other Init*State function in this cluster uses (`MaybeResetActorManager`,
+ * other Init*State function in this cluster uses (`MaybeResetScene`,
  * `ResetFontAtlases`, `SetDvdReadMode(1)` - see game/MaybeInitVsArenaState.c/
  * game/MaybeInitVsSetupState.c's own top comments for the establishe
- * pattern), then `fn_800AD458(g_actorManager, &g_stateAssetTable[3], 0, 0)` -
+ * pattern), then `fn_800AD458(g_scene, &g_stateAssetTable[3], 0, 0)` -
  * the SAME shared "populate scene from template list" helper game/
  * PicwickState.c ([2]) and game/ShopState.c ([2]) call with their own
  * index into `g_stateAssetTable` (real name `g_stateAssetTable`) - Gashapon's
  * own real index here is 3 (`+0xC` == `[3]`, confirmed via direct disasm).
  *
  * `state->0x14` ("child", same field/name MaybeExitGashaponState.c's own
- * top comment already documents) is set from `fn_800ABFE0(g_actorManager,
+ * top comment already documents) is set from `fn_800ABFE0(g_scene,
  * &g_gashpongMsfPath, &lbl_8014A2C0[0x2C])`'s return; when non-NULL, a real
  * child-init block runs: clears bits 0x68000040 of `child->0x10`, writes
  * 6 real float fields (+0x38/+0x40/+0x44/+0x4C/+0x5C/+0x64 - from a fixed
@@ -78,8 +78,8 @@ extern f32 lbl_8029E0DC;
  * documentation, matching this project's established honest-first-cut
  * convention (see e.g. game/ShopState.c's own MaybeInitShopState).
  *
- * `InitObjectPoolNodes(g_actorManager, state + 0x400, 3)` pairs with
- * MaybeExitGashaponState's own `MaybeReleaseObjectPoolNodes(g_actorManager,
+ * `InitObjectPoolNodes(g_scene, state + 0x400, 3)` pairs with
+ * MaybeExitGashaponState's own `MaybeReleaseObjectPoolNodes(g_scene,
  * state + 0x400)` call - CONFIRMED exact +0x400 offset match, same
  * "Init pairs with Exit" convention game/ShopState.c's own comment
  * documents for its own +0x334 pool.
@@ -105,7 +105,7 @@ extern f32 lbl_8029E0DC;
  * unconfirmed.
  *
  * The remainder initializes the real "game context" pointer
- * (`*(void**)(g_actorManager + 0xC)`, the SAME base game/
+ * (`*(void**)(g_scene + 0xC)`, the SAME base game/
  * SetGameContextByte0x2F0.c's own `OpSetGameContextByte0x2F0` writes
  * through - confirmed via that file's own extern comment): clears its
  * own +0x2F0 byte, calls the established 4-arg `SetVec3(dst, x, y,
@@ -134,7 +134,7 @@ extern f32 lbl_8029E0DC;
  */
 void MaybeInitGashaponState(void) {
     GashaponStateRodata *tbl = &lbl_8014A2C0;
-    ActorManager *actorManager = g_actorManager;
+    Scene *scene = g_scene;
     u8 *state;
     void *child;
     void *gameContext;
@@ -146,12 +146,12 @@ void MaybeInitGashaponState(void) {
     g_gashaponState = state;
     memset(state, 0, 0x788C);
 
-    MaybeResetActorManager(actorManager);
+    MaybeResetScene(scene);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(actorManager, &g_stateAssetTable[3], 0, 0);
+    fn_800AD458(scene, &g_stateAssetTable[3], 0, 0);
 
-    *(void **) (state + 0x14) = fn_800ABFE0(actorManager, &g_gashpongMsfPath, tbl->name);
+    *(void **) (state + 0x14) = fn_800ABFE0(scene, &g_gashpongMsfPath, tbl->name);
     child = *(void **) (state + 0x14);
     if (child != NULL) {
         s32 mask = *(s32 *) ((u8 *) child + 0x10);
@@ -169,14 +169,14 @@ void MaybeInitGashaponState(void) {
         *flagsField |= 0xC0000000;
     }
 
-    InitObjectPoolNodes(actorManager, state + 0x400, 3);
+    InitObjectPoolNodes(scene, state + 0x400, 3);
     ConfigurePadRepeatState(1, 0xF, 8, 4);
 
     if (g_renderSlotHandleTable[0] != 0) {
         void *slotRec = (void *) g_renderSlotHandleTable[0];
         u16 idx = *(u16 *) ((u8 *) slotRec + 0x14);
         void *base = g_renderState.messageTexCacheBase;
-        void *nested = actorManager->shapeTable;
+        void *nested = scene->shapeTable;
         void *entry = (u8 *) nested + (idx * 8);
         void *sub = *(void **) ((u8 *) entry + 8);
         u16 texId = *(u16 *) ((u8 *) sub + 0x2E);
@@ -203,7 +203,7 @@ void MaybeInitGashaponState(void) {
     *(f32 *) (state + 0x20) = lbl_8029E0D4;
     *(f32 *) (state + 0x24) = lbl_8029E088;
 
-    gameContext = actorManager->primaryWidget;
+    gameContext = scene->activeView;
     *(u8 *) ((u8 *) gameContext + 0x2F0) = 0;
     SetVec3(gameContext, scrollPitch, lbl_8029E078, lbl_8029E0D8);
     *(f32 *) ((u8 *) gameContext + 0x164) = lbl_8029E0DC;

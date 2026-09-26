@@ -1,12 +1,12 @@
 #include <dolphin/types.h>
 #include "game/HubItem.h"
 #include "game/MainLoop.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include <string.h>
 #include "game/MaybeInitLoadingScreenState.h"
 #include "game/GameHeap.h"
 #include "game/HubTransition.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/MaybeResetScene.h"
 #include "game/Message.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
@@ -31,7 +31,7 @@ extern f32 kHalf2; /* 0.5f - see game/HubTransitionUpdate.c's own extern comment
  * own dispatch table. Clears g_levelTransitionParams entirely (the
  * results-screen input data written by several other states'
  * exit handlers - see game/MaybeExitVsArenaState.c/game/
- * MaybeExitVsSetupState.c's own comments), resets the actor manager,
+ * MaybeExitVsSetupState.c's own comments), resets the scene,
  * calls the 2 still-unclaimed 0-arg siblings FreeAllWidgetRecords/ReleaseAllPadTriggerPopupRecords
  * (same pair game/MaybeExitSaveScreenState.c/game/MaybeExitSlideshowState.c
  * call), then MaybeInitSoundEngineState/ResetFontAtlases - the same
@@ -63,7 +63,7 @@ void MaybeInitLoadingScreenState(void) {
     Color4f colorStart;
 
     memset(&g_levelTransitionParams, 0, 0xAC);
-    MaybeResetActorManager(g_actorManager);
+    MaybeResetScene(g_scene);
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
     MaybeInitSoundEngineState();

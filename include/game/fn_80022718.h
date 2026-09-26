@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_80022718(s32 actorManager);
+void fn_80022718(s32 scene);
 
 #endif

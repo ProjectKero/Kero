@@ -8,7 +8,7 @@
 /* 6 axis-aligned half-space planes, each {normal[3], dist}; normals are
  * fixed .data constants (+X, -Z, -X, +Z, -Y, +Y in that order), only
  * `dist` gets patched per-call below. Shared scratch, not owned by any
- * one file - see game/OpCopyActorManagerLookupFieldsToExtraData.c-style raw-cast convention for why
+ * one file - see game/OpCopySceneLookupFieldsToExtraData.c-style raw-cast convention for why
  * this stays untyped-extern rather than claiming an Object() for it. */
 typedef struct {
     f32 normal[3];

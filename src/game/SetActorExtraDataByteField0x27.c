@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/RenderSlotFlags.h"
 #include "game/SetActorExtraDataByteField0x27.h"
 #include "game/Actor.h"
@@ -41,5 +41,5 @@ void MaybeNotifyActorSoundEvent(Actor *ctx) {
     extraData = ctx->extraData;
     *(s8 *) ((u8 *) extraData + 0x24) = 4;
     *(s8 *) ((u8 *) extraData + 0x27) = 0;
-    MaybeSpawnMarkerDecalSlot((void *) g_actorManager->field0x1C, ctx, extraData, ctx->scaleX);
+    MaybeSpawnMarkerDecalSlot((void *) g_scene->field0x1C, ctx, extraData, ctx->scaleX);
 }

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void ReleasePoolNodeFromActorManager(s32 arg0);
+void ReleasePoolNodeFromScene(s32 arg0);
 
 #endif

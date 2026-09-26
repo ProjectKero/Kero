@@ -5,7 +5,7 @@
 #include "game/MTRandom.h"
 #include "game/RenderSlotFlags.h"
 #include "game/sweep/fn_80039CD0.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/Actor.h"
 
 
@@ -19,7 +19,7 @@ extern const f32 kMeshParticleJitterThirdScale;  /* 0.33333334f - averages 3 sum
 extern const f32 kMeshParticleJitterBaseOne;     /* 1.0f - jitter's multiplicative bias */
 extern const f32 kMeshParticleJitterRangeScale;  /* 0.0000061035157f - +-10% of a 15-bit random range */
 
-/* 8-byte-stride table at g_actorManager->unk4c - same idiom as
+/* 8-byte-stride table at g_scene->unk4c - same idiom as
  * game/fn_8003B5FC.c and its many siblings (fn_800B2058.c,
  * AccumulateSweepAgainstFaceRecordList.c, etc): reading `+8` off a given index actually lands on
  * the NEXT slot's own first field. */
@@ -34,7 +34,7 @@ typedef struct {
  * @note Match: 76.92% (fuzzy)
  *
  * Allocates a type-3 actor (AllocActor) whose "kind" is `arg0`'s own
- * +0x14 u16 field, looked up against g_actorManager's shared +0x4C
+ * +0x14 u16 field, looked up against g_scene's shared +0x4C
  * kind-template table (same TableEntry8 idiom as game/fn_8003B5FC.c and
  * its siblings) to find a per-kind template. Bails out returning 0 if
  * the template's own +0xE count field is 0.
@@ -280,7 +280,7 @@ Actor *MaybeSpawnMeshParticleBurstActor(s32 arg0, f32 farg0, f32 farg1, f32 farg
     u8 *new_var;
 
     {
-        TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
+        TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
         u16 kind = M2C_FIELD(arg0, u16 *, 0x14);
         temp_r20 = (void *) (s32) table[kind + 1].field0;
     }

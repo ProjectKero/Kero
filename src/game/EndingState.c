@@ -1,12 +1,12 @@
 #include <dolphin/types.h>
 #include "game/StateAssetTable.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/MaybeResetScene.h"
 #include "game/Message.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/fn_800AD458.h"
@@ -32,9 +32,9 @@ extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant
  * MaybeExitEndingState below), fills most of it with a fixed 480.0f
  * default value (offsets 0x10-0x6c) plus 2 exceptions (offset 4 = -2.0f,
  * offsets 8/0xc = 0.0f) and a variant-selector byte (from lbl_8029C174)
- * at offset 0, resets actor manager/font atlases, forces synchronous DVD
+ * at offset 0, resets scene/font atlases, forces synchronous DVD
  * reads while loading a per-variant g_stateAssetTable entry (index
- * `(blob[0]+0x26)*4`), sets up a g_actorManager+0xc substructure (same
+ * `(blob[0]+0x26)*4`), sets up a g_scene+0xc substructure (same
  * hand-inlined SetVec3 (now a real, landed Vec3 setter - see
  * game/SetVec3.c) call and hand-inlined 3x3-identity-matrix
  * float fill this project's newly-landed MaybeInitSoundTestState/
@@ -87,14 +87,14 @@ void MaybeInitEndingState(void) {
     *(f32 *) ((u8 *) blob + 0x68) = 480.0f;
     *(f32 *) ((u8 *) blob + 0x6c) = 480.0f;
 
-    MaybeResetActorManager(g_actorManager);
+    MaybeResetScene(g_scene);
     ResetFontAtlases();
 
     SetDvdReadMode(1);
-    fn_800AD458(g_actorManager, &g_stateAssetTable[*(u8 *) blob + 0x26], 0, 0);
+    fn_800AD458(g_scene, &g_stateAssetTable[*(u8 *) blob + 0x26], 0, 0);
     SetSyncDvdRead();
 
-    sub = g_actorManager->primaryWidget;
+    sub = g_scene->activeView;
     *(u8 *) ((u8 *) sub + 0x2f0) = 0;
     SetVec3((f32 *) sub, 0.0f, 0.5f, -1.4f);
     *(f32 *) ((u8 *) sub + 0x164) = 0.9599310755729675f;
@@ -129,14 +129,14 @@ void MaybeInitEndingState(void) {
  * @note Match: 100% (fuzzy)
  *
  * Exit handler for game state 18 (ending): resets the ambient sound
- * channel and actor manager, then frees and clears the state blob
+ * channel and scene, then frees and clears the state blob
  * MaybeInitEndingState above allocated (lbl_8029C170).
  */
 void MaybeExitEndingState(void) {
 
     SetAmbientSoundChannel(0, 0);
 
-    MaybeResetActorManager(g_actorManager);
+    MaybeResetScene(g_scene);
 
     GameHeapFree(lbl_8029C170);
 

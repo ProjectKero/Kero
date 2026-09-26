@@ -6,7 +6,7 @@
 #include "game/fn_800CBDD4.h"
 #include "game/PlayUISound.h"
 #include "game/fn_800CC540.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/SpawnActorMarker.h"
 #include "game/OpForwardActorInitValue12.h"
 #include "game/OpForwardActorInitValue36.h"
@@ -51,7 +51,7 @@ extern Vec lbl_80144568;
  * vector by `stack[-2]`, adds it to the base position (Y gets
  * `stack[-1]` added directly, unrotated), and writes the result via
  * fn_8012D274 (Vec3 setter, see game/SetVec3Fields.c) into the
- * pointer stored at g_actorManager's own +0xC field.
+ * pointer stored at g_scene's own +0xC field.
  *
  * NOT byte-matched (4/51 real instructions differ per raw_bytes_match,
  * 99.41% fuzzy - improved from 8/49 via an earlier decomp-permuter run,
@@ -79,9 +79,9 @@ extern Vec lbl_80144568;
  * diffs are pure f1/f3/f5 register-number rotation across the
  * rotZ(first assignment)/x/rotX chain, not chased further this pass.
  */
-void OpSetActorManagerPositionFromRotatedOffset(ActorEventRecord *record, void *stack) {
+void OpSetScenePositionFromRotatedOffset(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    f32 *dest = (f32 *) g_actorManager->primaryWidget;
+    f32 *dest = (f32 *) g_scene->activeView;
     u8 *base = (u8 *) argStack[-4];
     f32 angle = lbl_8029CFD8 * *(f32 *) &argStack[-3];
     f32 dx = *(f32 *) (base + 0x64);

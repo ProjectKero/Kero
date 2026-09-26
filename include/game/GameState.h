@@ -307,7 +307,7 @@ typedef enum GameStateIndex {
                                        * bar "confirm and transition to GAME_STATE_LOGO" gate,
                                        * 0x110 bytes - both landed 2026-09-05), not VS's
                                        * own inline cursor/exclusion-bitmask switch. `init`
-                                       * allocates/zeroes the blob, resets the actor manager/font
+                                       * allocates/zeroes the blob, resets the scene/font
                                        * atlases, loads this screen's own DVD asset
                                        * (`g_mapSelCatPath`) into 2 message-texture-cache slots, and
                                        * seeds the shared screen-fade overlay via SetScreenFadeOverlayThresholds. `update`
@@ -323,7 +323,7 @@ typedef enum GameStateIndex {
                                        * quad groups (a highlight-glow crossfade pair and a single
                                        * confirm-panel quad) each frame. `exit` tears the blob back
                                        * down (ambient sound channel reset, help-overlay/DVD-asset
-                                       * free, actor manager reset). See
+                                       * free, scene reset). See
                                        * include/game/CharacterSelectState.h for the full field-by-
                                        * field struct writeup and include/game/
                                        * MaybeUpdateVsSetupWizard.h for the full 13->14->19->20
@@ -508,7 +508,7 @@ typedef enum GameStateIndex {
                                        * player steer a real paired-single tilt-blended aim reticle (D-pad/stick
                                        * tilt -> a `ps_madds0` blend toward the marker's own waypoint fields,
                                        * clamped so the new position can't cross a real hole/target reference
-                                       * point via `GetActorManagerVec3Field` + a `ComputeDistance3D` threshold gate) before a
+                                       * point via `GetSceneVec3Field` + a `ComputeDistance3D` threshold gate) before a
                                        * confirm press advances to state 2. Also has a "pause requested" early-out
                                        * (any pad's `trg` bit 0x1000 while `g_levelTransitionParams[0] != 7`
                                        * advances to state 5) not present in any sibling state. State 2

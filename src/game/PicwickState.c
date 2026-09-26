@@ -3,7 +3,7 @@
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/SetIndirectWord.h"
 #include "game/PicwickState.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/GameSystem.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
@@ -15,7 +15,7 @@
 #include "game/game.h"
 #include "game/SetupActorFogCurveParams.h"
 #include "game/ConfigurePadRepeatState.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/MaybeResetScene.h"
 #include "game/fn_800AD458.h"
 #include "game/SetVec3.h"
 #include "game/FadeUpPicwickOverlay.h"
@@ -41,7 +41,7 @@ void ExitPicwickState(void) {
 
     ClearPadSlotFlags(1U);
 
-    MaybeResetActorManager(g_actorManager);
+    MaybeResetScene(g_scene);
 
     fn_8013FC14(g_padRumbleChannels, ((u16) M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) >> 2U) & 1);
 
@@ -69,12 +69,12 @@ void ExitPicwickState(void) {
  * per-slot float values pulled from a real course/item table
  * (lbl_8016A868, a real 0xC4-byte .data object - exact field layout not
  * independently confirmed) on top of parts of that same block. Finishes
- * by resetting the actor manager/font atlases, switching to the async
+ * by resetting the scene/font atlases, switching to the async
  * DVD-read+disc-error-polling mode for its own asset load (via
  * SetDvdReadMode(1)/SetSyncDvdRead - see game/DvdReadMode.c's own extern
  * comment for the confirmed polarity: this is NOT "force sync", the old
  * function names had it backwards), priming the first actor's
- * (`g_actorManager`'s own `+0xC` sub-object) render/sound parameters, and
+ * (`g_scene`'s own `+0xC` sub-object) render/sound parameters, and
  * driving the shared screen-fade overlay (g_screenFadeOverlay, see
  * game/SetScreenFadeOverlayEasingType.c) through SetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType into
  * its "Picwick loading" state.
@@ -161,7 +161,7 @@ void ExitPicwickState(void) {
  * lever) was not re-tried. fuzzy_match_percent 63.61% -> 65.86% this
  * pass (388 -> 367 real word diffs) from the redundant-constant fix
  * alone. All function calls (GameHeapAlloc/memset/FadeUpPicwickOverlay x3/
- * MaybeResetActorManager/ResetFontAtlases/SetDvdReadMode/fn_800AD458/
+ * MaybeResetScene/ResetFontAtlases/SetDvdReadMode/fn_800AD458/
  * SetSyncDvdRead/SetVec3/SetupActorFogCurveParams/ConfigurePadRepeatState/SetScreenFadeOverlayThresholds/
  * SetScreenFadeOverlayEasingType/SetAmbientSoundChannel) cross-checked call-count-exact
  * against retail - no missing/extra/duplicated calls. Same still-unexplained
@@ -294,7 +294,7 @@ void MaybeInitPicwickState(void) {
     extern const f32 lbl_8029DBE4;
     extern const f32 lbl_8029DBE8;
 
-    ActorManager *actorManager;
+    Scene *scene;
     void *state;
     void *saveSlot;
     void *player;
@@ -310,7 +310,7 @@ void MaybeInitPicwickState(void) {
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
 
-    actorManager = g_actorManager;
+    scene = g_scene;
     saveSlot = g_currentSaveSlot;
 
     state = GameHeapAlloc(0x7F4);
@@ -528,13 +528,13 @@ void MaybeInitPicwickState(void) {
     FadeUpPicwickOverlay((u8 *) state + 0x3C, lbl_8029DBA8);
     FadeUpPicwickOverlay((u8 *) state + 0x4C, lbl_8029DBA8);
 
-    MaybeResetActorManager(actorManager);
+    MaybeResetScene(scene);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(actorManager, &g_stateAssetTable[1], 0, 0);
+    fn_800AD458(scene, &g_stateAssetTable[1], 0, 0);
     SetSyncDvdRead();
 
-    player = actorManager->primaryWidget;
+    player = scene->activeView;
     M2C_FIELD(player, s8 *, 0x2F0) = 0;
     SetVec3(player, lbl_8029DBB0, lbl_8029DBE0, lbl_8029DBE4);
     M2C_FIELD(player, f32 *, 0x164) = lbl_8029DBE8;

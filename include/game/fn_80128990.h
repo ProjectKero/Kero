@@ -2,8 +2,8 @@
 #define _GAME_FN_80128990
 
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 
-void fn_80128990(ActorManagerWidget *view, CollisionNode *node, s32 arg);
+void fn_80128990(SceneView *view, CollisionNode *node, s32 arg);
 
 #endif

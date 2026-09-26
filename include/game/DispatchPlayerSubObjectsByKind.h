@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void DispatchPlayerSubObjectsByKind(void *ctx, s32 actorManager);
+void DispatchPlayerSubObjectsByKind(void *ctx, s32 scene);
 
 #endif

@@ -10,7 +10,7 @@
  * confirmed via disasm (`lwz r4, g_poolNodeListHead@sda21` followed by a
  * SEPARATE `lwz r4, 0x0(r4)`): the global itself holds the ADDRESS of a
  * location whose contents are the real list-head pointer. That location
- * is `g_actorManager+0x10` (see game/InitActorManager.c, which sets it
+ * is `g_scene+0x10` (see game/InitScene.c, which sets it
  * via SetPoolNodeListHead), making this the head of the intrusive
  * owner/next-sibling/child-head list (own fields at +0/+4/+8) of
  * currently-active, ownerless ("root") Actor objects - the same Actor

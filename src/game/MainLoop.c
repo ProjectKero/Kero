@@ -15,7 +15,7 @@
 #include "game/GameBoot.h"
 #include "game/InitTextStringData.h"
 #include "game/SeedRandomState.h"
-#include "game/InitActorManager.h"
+#include "game/InitScene.h"
 #include "game/StartDvdDriveStatusThread.h"
 #include "game/UpdateAmbientSoundChannelAndMusicStream.h"
 #include "game/InitSoundBankAndAmbientChannels.h"
@@ -147,7 +147,7 @@ void MainLoop(void) {
     SeedRandomState(0x12B9B0A1);
     InitTextStringData();
     StartDvdDriveStatusThread();
-    g_actorManager = InitActorManager();
+    g_scene = InitScene();
     RunBootSequence();
 
     g_retraceCount = 0;

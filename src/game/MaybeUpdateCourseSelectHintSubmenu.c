@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include <dolphin/pad.h>
 #include "game/CourseSelectState.h"
 #include "game/GameSystem.h"
@@ -27,7 +27,7 @@
  * hint table).
  *
  * On completion: line 0 -> substep 0 (idle/browse), first notifying
- * `fn_80134D70(g_actorManager->0x44, hazardSoundSlot, NULL, 3)` IF
+ * `fn_80134D70(g_scene->0x44, hazardSoundSlot, NULL, 3)` IF
  * `g_resolvedCourseHandle`'s own `hazardSoundSlot` field
  * (include/game/ResolvedCourseHandle.h) is nonzero (here `d`=3 is a REAL
  * confirmed literal argument, unlike the sibling substep's own
@@ -44,7 +44,7 @@
  */
 s32 MaybeUpdateCourseSelectHintSubmenu(CourseSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
-    s32 actorFieldC = (s32) g_actorManager->primaryWidget;
+    s32 actorFieldC = (s32) g_scene->activeView;
 
     if (state->phaseEntered == 0) {
         state->activePopupWidget = SetupHubTransitionHintWidget(8, 0, fn_800B9B10(9));
@@ -63,7 +63,7 @@ s32 MaybeUpdateCourseSelectHintSubmenu(CourseSelectState *state, PadSlot *pad, f
         case 0: {
             s16 hazardSoundSlot = g_resolvedCourseHandle.hazardSoundSlot;
             if (hazardSoundSlot != 0) {
-                fn_80134D70((s32) g_actorManager->eventRecords, hazardSoundSlot, NULL, 3);
+                fn_80134D70((s32) g_scene->eventRecords, hazardSoundSlot, NULL, 3);
             }
             return 0;
         }

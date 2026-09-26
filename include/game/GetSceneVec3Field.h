@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 GetActorManagerVec3Field(void *out);
+s32 GetSceneVec3Field(void *out);
 
 #endif

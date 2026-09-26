@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "m2c_macros.h"
 #include "game/SaveSlotState.h"
 #include "game/RenderPipelineState.h"
@@ -146,7 +146,7 @@ void DrawPicwickScreenFrame(void *state) {
     {
         u8 *slot = (u8 *) g_renderSlotHandleTable[5];
         u16 idx = *(u16 *) (slot + 0x14);
-        TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
+        TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
 
         MaybeEnableBlendingB();
@@ -167,7 +167,7 @@ void DrawPicwickScreenFrame(void *state) {
     {
         u8 *slot = (u8 *) g_renderSlotHandleTable[4];
         u16 idx = *(u16 *) (slot + 0x14);
-        TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
+        TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
 
         MaybeEnableBlendingB();
@@ -188,7 +188,7 @@ void DrawPicwickScreenFrame(void *state) {
     {
         u8 *slot = (u8 *) g_renderSlotHandleTable[5];
         u16 idx = *(u16 *) (slot + 0x14);
-        TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
+        TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
 
         MaybeEnableBlendingB();
@@ -215,7 +215,7 @@ void DrawPicwickScreenFrame(void *state) {
     {
         u8 *slot = (u8 *) g_renderSlotHandleTable[5];
         u16 idx = *(u16 *) (slot + 0x14);
-        TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
+        TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
 
         MaybeEnableBlendingB();

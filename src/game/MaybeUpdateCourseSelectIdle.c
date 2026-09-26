@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/CharacterSelectState.h"
 #include "game/GameState.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include <dolphin/pad.h>
 #include "game/CourseSelectState.h"
 #include "game/GameSystem.h"
@@ -38,7 +38,7 @@ extern f32 lbl_8029D3EC; /* 7.5 */
  * this cluster's 3 sibling substeps (game/MaybeUpdateCourseSelectHintMenu.c/
  * HintSubmenu.c/HintCategoryBrowser.c). Unlike those 3 (which call it
  * unconditionally every frame), THIS substep only calls it on its own
- * "actor manager is busy" early-return path and from its own
+ * "scene is busy" early-return path and from its own
  * UpdateCourseSelectPickerHighlight helper below - the HintMenu.c cluster
  * comment's blanket "runs across substeps 0-3 unconditionally" claim was a
  * pre-decompile assumption that doesn't quite hold for substep 0's real
@@ -92,7 +92,7 @@ extern f32 lbl_8029D3EC; /* 7.5 */
  * moves back to case 0, and sets `+0xC4` back to 1.0.
  *
  * Every path ends by forwarding the picker actor, the clamped stick
- * deltas, and the caller's own `g_actorManager->0xC` value to
+ * deltas, and the caller's own `g_scene->0xC` value to
  * `fn_80010F90` (see this file's own extern comment) - keeping the
  * picker-highlight actor ticking every frame regardless of which branch
  * fired.
@@ -286,8 +286,8 @@ static s32 TestPlanetPickerHit(register void *candidate, register void *center) 
  * nonzero sentinel - a real, deliberate difference from substep 7's own
  * phase-entry gate).
  *
- * EVERY FRAME: if `g_actorManager`'s own `+0x44` sub-struct's `+0x4D4`
- * field is nonzero (a real "actor manager busy" flag, checked project-wide
+ * EVERY FRAME: if `g_scene`'s own `+0x44` sub-struct's `+0x4D4`
+ * field is nonzero (a real "scene busy" flag, checked project-wide
  * as a plain `M2C_FIELD`/raw offset, no dedicated struct yet), ticks
  * `field0x1C`'s actor once via `fn_80010F90` and bails with -1 for this
  * frame - this substep's ONLY other real caller of that shared helper
@@ -327,7 +327,7 @@ static s32 TestPlanetPickerHit(register void *candidate, register void *center) 
  * reference actor `field0x1CC`. The FIRST candidate to pass wins (real
  * retail stops at the first hit, doesn't pick the closest/best); if it
  * also has bit `0x800000` set in its own `+0x10` flags word, calls
- * `fn_80134D70(g_actorManager->0x44, candidate->0x18, NULL, 0)` (see
+ * `fn_80134D70(g_scene->0x44, candidate->0x18, NULL, 0)` (see
  * game/fn_80134D70.h) - `candidate->0x18` is read as a signed halfword,
  * matching every other `fn_80134D70` call site project-wide. Regardless of
  * whether a candidate was found, pressing A also snaps `pickerPhase`'s and
@@ -344,7 +344,7 @@ static s32 TestPlanetPickerHit(register void *candidate, register void *center) 
  * bar as game/UpdateVsArenaSetupState.c).
  */
 s32 MaybeUpdateCourseSelectIdle(CourseSelectState *state, PadSlot *pad, f32 dt) {
-    s32 actorMgrField0xC = (s32) g_actorManager->primaryWidget;
+    s32 actorMgrField0xC = (s32) g_scene->activeView;
     void *blinkAnim;
 
     if (state->phaseEntered == 0) {
@@ -363,7 +363,7 @@ s32 MaybeUpdateCourseSelectIdle(CourseSelectState *state, PadSlot *pad, f32 dt) 
         state->phaseEntered += 1;
     }
 
-    if (*(s32 *) ((u8 *) g_actorManager->eventRecords + 0x4D4) != 0) {
+    if (*(s32 *) ((u8 *) g_scene->eventRecords + 0x4D4) != 0) {
         fn_80010F90(state->field0x1C, 0, 0, actorMgrField0xC);
         return -1;
     }
@@ -414,7 +414,7 @@ s32 MaybeUpdateCourseSelectIdle(CourseSelectState *state, PadSlot *pad, f32 dt) 
         }
 
         if (hit != NULL && (*(s32 *) ((u8 *) hit + 0x10) & 0x800000)) {
-            fn_80134D70((s32) g_actorManager->eventRecords, *(s16 *) ((u8 *) hit + 0x18), NULL, 0);
+            fn_80134D70((s32) g_scene->eventRecords, *(s16 *) ((u8 *) hit + 0x18), NULL, 0);
         }
         if (state->pickerPhase != 0) {
             fn_800482D4(state->field0x1CC, 0);

@@ -9,7 +9,7 @@
  * Bounded array-append: pushes `node` onto `queue`'s own +0x58
  * pointer array at index +0x50 (current count) if it's still below
  * the fixed capacity at +0x54, then increments +0x50. A no-op once
- * the queue is full. `queue` is g_actorManager->0x64. The append
+ * the queue is full. `queue` is g_scene->0x64. The append
  * indexes the original `void **` view of `queue` at `count + 0x16`
  * (0x16*4 == 0x58) rather than pointer-arithmetic-and-cast, since the
  * latter folds into an indexed `stwx` retail doesn't use - keep the

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/AppendTableEntry8.h"
 
-/* Same 8-byte-stride table convention as game/GetActorManagerTextureId.c/
+/* Same 8-byte-stride table convention as game/GetSceneTextureId.c/
  * game/GetArrayElementField0xC.c - `list[idx+1]` is the real data slot for
  * logical index `idx`, and `list[0]`'s own `field4` doubles as the
  * table's running count/next-free-index header. */
@@ -17,7 +17,7 @@ typedef struct {
  *
  * Appends `entry` onto the TableEntry8 array at `list` (the sole
  * confirmed caller, game/CreateActorRingShapeRecord.c, passes
- * `g_actorManager->shapeTable`): reads the running count out of
+ * `g_scene->shapeTable`): reads the running count out of
  * `list[0].field4`, stores `entry` into the new slot's `field0` and
  * zeroes its `field4` at `list[index + 1]`, bumps the header count to
  * `index + 1`, clears bit 0x80 of `entry`'s own byte at `+0xc`, and

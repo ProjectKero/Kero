@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/InitPadRumbleChannelTable.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/GameState.h"
 #include "game/GameHeap.h"
 #include "game/FreeIndexedElementArray.h"
@@ -10,7 +10,7 @@
 #include "game/fn_800101E4.h"
 #include "game/fn_8006D49C.h"
 #include "game/fn_8008A5BC.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/MaybeResetScene.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/fn_8013FC1C.h"
@@ -72,7 +72,7 @@ void MaybeExitLevelStateAttractMode(void) {
     s32 j;
 
     fn_80042700();
-    fn_8008A5BC((u8 *) g_levelData, (s32) g_actorManager);
+    fn_8008A5BC((u8 *) g_levelData, (s32) g_scene);
 
     *(s8 *) ((u8 *) &g_levelTransitionParams + 0xAB) = -1;
     *(s8 *) ((u8 *) &g_levelTransitionParams + 0xAA) = -1;
@@ -152,8 +152,8 @@ void MaybeExitLevelStateAttractMode(void) {
     fn_8013FC1C(g_padRumbleChannels);
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
-    MaybeReleaseObjectPoolNodes(g_actorManager, ctx + 0x1164);
-    MaybeResetActorManager(g_actorManager);
+    MaybeReleaseObjectPoolNodes(g_scene, ctx + 0x1164);
+    MaybeResetScene(g_scene);
 
     for (j = 7; j >= 4; j--) {
         StopAmbientTrack(j);

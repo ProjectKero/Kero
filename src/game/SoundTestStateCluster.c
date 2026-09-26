@@ -16,12 +16,12 @@
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/sweep_800CC44C.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include <string.h>
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/MaybeResetScene.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/MaybeInitSoundTestState.h"
 #include "game/SetVec3.h"
@@ -348,7 +348,7 @@ void MaybeUpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
  * "SFX %3d:%s"/"VOX %3d:%s" sprintf format strings): silences ambient
  * sound channel 0, calls ForwardToMaybeSetDebugFlagByte0x4 (already landed, game/
  * LevelExitDebugFlagAndSoundThunks.c), clears pad-slot 1's flags, resets
- * the actor manager, then frees and clears this state's own context
+ * the scene, then frees and clears this state's own context
  * (g_soundTestState, allocated by MaybeInitSoundTestState below).
  */
 void MaybeExitSoundTestState(void) {
@@ -358,7 +358,7 @@ void MaybeExitSoundTestState(void) {
 
     ClearPadSlotFlags(1U);
 
-    MaybeResetActorManager(g_actorManager);
+    MaybeResetScene(g_scene);
 
     GameHeapFree(g_soundTestState);
 
@@ -376,7 +376,7 @@ void MaybeExitSoundTestState(void) {
  * g_soundTestState, freed by MaybeExitSoundTestState above), resets the actor
  * manager/font atlases (same shared per-state-entry cleanup every other
  * landed Init*State function in this project does), then sets up a
- * substructure fetched from `g_actorManager+0xc` (real 0xC-0x2C field
+ * substructure fetched from `g_scene+0xc` (real 0xC-0x2C field
  * layout confirmed via disasm as a hand-inlined 3x3 identity-matrix-shaped
  * float fill, real struct/field names unconfirmed) via SetVec3 (now a
  * real, landed Vec3 setter - see game/SetVec3.c) and
@@ -399,10 +399,10 @@ void MaybeInitSoundTestState(void) {
     memset(ctx, 0, sizeof(SoundTestState));
     g_soundTestState = ctx;
 
-    MaybeResetActorManager(g_actorManager);
+    MaybeResetScene(g_scene);
     ResetFontAtlases();
 
-    sub = g_actorManager->primaryWidget;
+    sub = g_scene->activeView;
     *(u8 *) ((u8 *) sub + 0x2f0) = 0;
     SetVec3((f32 *) sub, 0.0f, -1.4f, 0.5f);
 

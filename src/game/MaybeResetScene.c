@@ -5,8 +5,8 @@
 #include "game/RenderEngine.h"
 #include "game/SetupActorFogCurveParams.h"
 #include "game/SetVec3Fields.h"
-#include "game/ActorManager.h"
-#include "game/ActorManagerViewportWidgetHelpers.h"
+#include "game/Scene.h"
+#include "game/SceneViewHelpers.h"
 #include "game/fn_800638D4.h"
 #include "game/fn_800B9B20.h"
 #include "game/fn_8012A53C.h"
@@ -21,7 +21,7 @@
 
 /* Real shared (0,0,0)/(0,1,0) constants, passed by value to fn_8012CEC0 -
  * confirmed via ground-truth disasm (build/GKREB2/asm/game/
- * MaybeResetActorManager.s): retail loads these two named globals and
+ * MaybeResetScene.s): retail loads these two named globals and
  * copies them onto the call's stack argument area right before the call,
  * not a locally-materialized zero/up literal. */
 extern Vec lbl_8014C9D0;
@@ -38,7 +38,7 @@ extern Vec lbl_8014C9DC;
                                          ground-truth disasm confirms this
                                          call site sets up no argument either
                                          (r3 just happens to still hold
-                                         actorManager as harmless leftover). */
+                                         scene as harmless leftover). */
 #include "game/fn_8012CEC0.h"
 
 extern f32 lbl_8029ECE4;
@@ -53,16 +53,16 @@ extern f32 lbl_8029ED00;
  * @note Size: 0x21C
  * @note Match: 66.49% (fuzzy)
  *
- * Called `fn_800AD6DC(g_actorManager)` from every top-level game state's
+ * Called `fn_800AD6DC(g_scene)` from every top-level game state's
  * own exit routine (LevelStateExit.c, LevelState.c, PicwickState.c,
  * ShopState.c, ScorecardState.c, BottleCapState.c, EndingState.c,
  * HolePreviewState.c, SoundTestState.c) - a shared "reset the actor
  * manager back to a clean baseline" teardown step, hence the descriptive
  * name (real retail name unconfirmed).
  *
- * No-ops if `actorManager` is NULL. Otherwise:
- * 1. Calls `ForwardToFn800CD028(actorManager)`.
- * 2. Releases `actorManager`'s own +0x24 and +0x20 sub-objects via
+ * No-ops if `scene` is NULL. Otherwise:
+ * 1. Calls `ForwardToFn800CD028(scene)`.
+ * 2. Releases `scene`'s own +0x24 and +0x20 sub-objects via
  *    `fn_800638D4` (each only if non-NULL), then zeroes both fields.
  * 3. Releases a batch of further owned sub-objects by field, each via its
  *    own dedicated releaser: +0x48 (MaybeReleaseAllPoolNodesInArray),
@@ -75,10 +75,10 @@ extern f32 lbl_8029ED00;
  *    then nulled - the standard "GameHeapFree(ptr); ptr = 0;" idiom from
  *    include/game/GameHeap.h).
  * 5. Re-initializes an embedded ~0x3A0-byte sub-struct at
- *    `actorManager+0x70`: clears 4 standalone flag/state bytes at +0x360/
- *    +0x700/+0xAA0/+0xE40, re-links `actorManager->0xC` to point at
- *    itself (`actorManager+0x70`) as a self-referencing list head, zeroes
- *    +0x8/+0x28, memsets the whole `actorManager+0x70` sub-struct to 0,
+ *    `scene+0x70`: clears 4 standalone flag/state bytes at +0x360/
+ *    +0x700/+0xAA0/+0xE40, re-links `scene->0xC` to point at
+ *    itself (`scene+0x70`) as a self-referencing list head, zeroes
+ *    +0x8/+0x28, memsets the whole `scene+0x70` sub-struct to 0,
  *    then rebuilds it as a default full-viewport render/UI widget: sizes
  *    it from `GetViewportRect`'s width/height (both raw and scaled
  *    by `lbl_8029ECF4`) via `fn_8012D4A0`, sets a default color
@@ -104,9 +104,9 @@ extern f32 lbl_8029ED00;
  * remaining gap is a register-choice/instruction-order residual in the
  * memset/reset block, not chased further this pass.
  */
-void MaybeResetActorManager(void *actorManager) {
-    if (actorManager != NULL) {
-        ActorManager *base = (ActorManager *) actorManager;
+void MaybeResetScene(void *scene) {
+    if (scene != NULL) {
+        Scene *base = (Scene *) scene;
         void *sub;
         f32 rect[6];
 
@@ -149,11 +149,11 @@ void MaybeResetActorManager(void *actorManager) {
         *(s8 *) ((u8 *) &base->widgets[1] + 0x2F0) = 0;
         *(s8 *) ((u8 *) &base->widgets[2] + 0x2F0) = 0;
         *(s8 *) ((u8 *) &base->widgets[3] + 0x2F0) = 0;
-        base->primaryWidget = &base->widgets[0];
+        base->activeView = &base->widgets[0];
         base->field0x08 = 0;
         base->field0x28 = 0;
 
-        sub = base->primaryWidget;
+        sub = base->activeView;
         memset(sub, 0, 0x3A0);
 
         GetViewportRect(rect);

@@ -40,7 +40,7 @@
 #include "game/OpApplyVec3AndFixedAxisToBaseFields1.h"
 #include "game/OpDispatchOneArgByFlag1.h"
 #include "game/OpForwardActorExtraDataAngle0x14FromDegrees.h"
-#include "game/OpForwardActorManagerFieldValueAndVec3_1.h"
+#include "game/OpForwardSceneFieldValueAndVec3_1.h"
 #include "game/OpForwardIndirectFieldTwoValuesAndFloat1.h"
 #include "game/OpForwardIntFloatPair1.h"
 #include "game/OpForwardResolvedOffsetToHelper0x10.h"
@@ -82,7 +82,7 @@
 #include "game/OpClearActorExtraDataFlagBit0x40000000.h"
 #include "game/OpClearBottleCapUnlocked.h"
 #include "game/OpConfigurePadRepeatOrClear.h"
-#include "game/OpCopyActorManagerLookupFieldsToExtraData.h"
+#include "game/OpCopySceneLookupFieldsToExtraData.h"
 #include "game/OpCopyArgsAndInvokeHandler.h"
 #include "game/OpDispatchActorExtraDataField0x1C.h"
 #include "game/OpForwardActorExtraDataFloatField0x68.h"
@@ -137,7 +137,7 @@
 #include "game/OpForwardVec3AndOneValue1.h"
 #include "game/OpForwardVec3AndTwoValues1.h"
 #include "game/OpForwardVec3FromLevelData.h"
-#include "game/OpGetActorManagerElementField0x70Component.h"
+#include "game/OpGetSceneElementField0x70Component.h"
 #include "game/OpGetMappedHeldButtonValue.h"
 #include "game/OpGetMappedPressedButtonValue.h"
 #include "game/OpGetRenderSlotHandle.h"
@@ -163,10 +163,10 @@
 #include "game/OpSetActorExtraDataRotationMatrix3x3Fields.h"
 #include "game/OpSetActorExtraDataVec3AndAngleField0x1C.h"
 #include "game/OpSetActorFieldBitsAndRegisterRenderSlotHandle.h"
-#include "game/OpSetActorManagerPositionFromRotatedOffset.h"
-#include "game/OpSetActorManagerRotationFromEulerAngles.h"
-#include "game/OpSetActorManagerSlotAndMaskField0x10.h"
-#include "game/OpSetActorManagerVec3Field.h"
+#include "game/OpSetScenePositionFromRotatedOffset.h"
+#include "game/OpSetSceneRotationFromEulerAngles.h"
+#include "game/OpSetSceneSlotAndMaskField0x10.h"
+#include "game/OpSetSceneVec3Field.h"
 #include "game/OpSetInnerRecordCallbacksAndClearField0x8.h"
 #include "game/OpSetLevelTransitionByte.h"
 #include "game/OpSetMessageTexCacheSlotField0x8.h"
@@ -271,7 +271,7 @@
 #include "game/OpForwardAmbientSoundChannelIfEnabled.h"
 #include "game/OpForwardArraySlotField0x94.h"
 #include "game/OpForwardAspectRatio.h"
-#include "game/OpForwardAxisAngleToActorManagerRotation.h"
+#include "game/OpForwardAxisAngleToSceneRotation.h"
 #include "game/OpForwardClearActorFlag0xC0Field0x16.h"
 #include "game/OpClearCollisionTreeFlags.h"
 #include "game/OpSetCollisionTreeFlags.h"
@@ -591,7 +591,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpSpawnActorFromList, /* 47 */
     OpSetActorExtraDataFloatField0xC, /* 48 */
     OpSetActorExtraDataRotationMatrix3x3Fields, /* 49 */
-    OpCopyActorManagerLookupFieldsToExtraData, /* 50 */
+    OpCopySceneLookupFieldsToExtraData, /* 50 */
     OpForwardExtraDataField0x6Bit, /* 51 */
     OpForwardResolvedOffsetToHelper0x10, /* 52 */
     OpForwardPtrTwoValues1, /* 53 */
@@ -719,7 +719,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpSetChannelFloatField0x50Conditional, /* 175 */
     OpForwardTwoValues14, /* 176 */
     OpSetGameContextByte0x2F0, /* 177 */
-    OpForwardAxisAngleToActorManagerRotation, /* 178 */
+    OpForwardAxisAngleToSceneRotation, /* 178 */
     OpForwardPtrThreeFloats1, /* 179 */
     OpForwardActorPairWithBuiltVec3, /* 180 */
     OpForwardActorPair, /* 181 */
@@ -792,7 +792,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardTableLookupScaledFloat7, /* 248 */
     OpForwardTableLookupWithResult1, /* 249 */
     OpForwardThreeValuesOneFloat1, /* 250 */
-    OpSetActorManagerPositionFromRotatedOffset, /* 251 */
+    OpSetScenePositionFromRotatedOffset, /* 251 */
     OpForwardTableLookupThreeVectors, /* 252 */
     OpForwardParams3_2, /* 253 */
     RequestPicwickTransition, /* 254 */
@@ -904,8 +904,8 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardValueToDestField0x10_14, /* 360 */
     OpForwardParams3_5, /* 361 */
     Nop_8013615C, /* 362 */
-    OpForwardActorManagerFieldValueAndVec3_1, /* 363 */
-    OpGetActorManagerElementField0x70Component, /* 364 */
+    OpForwardSceneFieldValueAndVec3_1, /* 363 */
+    OpGetSceneElementField0x70Component, /* 364 */
     OpForwardActorInitValue3, /* 365 */
     OpForwardValueFloatAndTwoValues1, /* 366 */
     OpForwardParams3_6, /* 367 */
@@ -922,7 +922,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardSpawnParams, /* 378 */
     OpForwardActorSixFloatArray1, /* 379 */
     OpSetLevelDataField0x85F8, /* 380 */
-    OpSetActorManagerSlotAndMaskField0x10, /* 381 */
+    OpSetSceneSlotAndMaskField0x10, /* 381 */
     OpForwardTwoValues29, /* 382 */
     OpForwardIntEvent6, /* 383 */
     OpForwardIntEvent5, /* 384 */
@@ -982,7 +982,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardActorInitValueWithResolvedOffsetAlt, /* 438 */
     OpForwardActorInitValueWithResolvedOffset, /* 439 */
     OpInitSecondGrowState, /* 440 */
-    OpSetActorManagerRotationFromEulerAngles, /* 441 */
+    OpSetSceneRotationFromEulerAngles, /* 441 */
     OpOrActorExtraDataFlagBits, /* 442 */
     OpAndcActorExtraDataFlagBits, /* 443 */
     OpSetGlobalStateFlagByte, /* 444 */
@@ -1026,7 +1026,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpSelectLevelTransitionCandidates, /* 482 */
     OpReadSoundEngineField, /* 483 */
     OpCheckSoundEngineKeyCache, /* 484 */
-    OpSetActorManagerVec3Field, /* 485 */
+    OpSetSceneVec3Field, /* 485 */
     OpForwardIntThreeFloats3, /* 486 */
     OpForwardZeroTwoValues1, /* 487 */
     OpApplyUnlockMask, /* 488 */

@@ -3,7 +3,7 @@
 #include "game/DvdAssetPaths.h"
 #include "game/StateAssetTable.h"
 #include "game/MainLoop.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/DvdReadMode.h"
 #include "game/GameSystem.h"
 #include "game/ScaleRecord.h"
@@ -18,7 +18,7 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/RenderPipelineState.h"
-#include "game/DrawChampionActorManagerFrame.h"
+#include "game/DrawChampionSceneFrame.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BC8B8.h"
 #include "game/sweep/IsScaleRecordActive.h"
@@ -28,7 +28,7 @@
 #include "game/GameState.h"
 #include "game/GameHeap.h"
 #include "game/ConditionalHeapFree2.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/MaybeResetScene.h"
 #include "game/StopAmbientTrack.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/ReleaseAllPadTriggerPopupRecords.h"
@@ -37,7 +37,7 @@
 #include "game/ConditionalHeapFree.h"
 #include "game/fn_8006FA00.h"
 #include <string.h>
-#include "game/ActorManagerViewportWidgetHelpers.h"
+#include "game/SceneViewHelpers.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/Message.h"
@@ -122,7 +122,7 @@ extern f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitFadeState's own rect
  * (`g_screenFadeOverlay`/`g_fadeState`).
  *
  * After the tick loop: resets/re-applies the shared text-window and
- * render-state machinery (`ResetRenderState`/`DrawChampionActorManagerFrame`/
+ * render-state machinery (`ResetRenderState`/`DrawChampionSceneFrame`/
  * `SetTextRenderState`), a further pair of per-context/per-sound-
  * source ticks (`fn_8006F0D4`/`fn_8008A920`), 2 more generic UI ticks
  * (`DrawActiveWidgetRecords`/`fn_800BC8B8`), and one-shot "finished" callbacks for the
@@ -205,7 +205,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
     }
 
     ResetRenderState();
-    DrawChampionActorManagerFrame((s32) g_actorManager);
+    DrawChampionSceneFrame((s32) g_scene);
     SetTextRenderState();
     fn_8006F0D4(ctx);
     fn_8008A920(ctx->soundSource);
@@ -306,7 +306,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
  * per-player `ScaleRecord*` widgets (`g_resultsScreenContext+0x13BC..0x13C8`) and its
  * sound-source handle (`+0x13CC`), tears down the focus-overlay widget if
  * still active (`+0x14`), resets the shared UI/text machinery
- * (`FreeAllWidgetRecords`/`ReleaseAllPadTriggerPopupRecords`), resets the actor manager, frees the DVD
+ * (`FreeAllWidgetRecords`/`ReleaseAllPadTriggerPopupRecords`), resets the scene, frees the DVD
  * asset descriptor at `+0x98` if present, then frees the whole context
  * blob and clears `g_resultsScreenContext`.
  *
@@ -531,7 +531,7 @@ void MaybeExitResultsState(void) {
 
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
-    MaybeResetActorManager(g_actorManager);
+    MaybeResetScene(g_scene);
 
     if (g_resultsScreenContext->awardTexBuffer != NULL) {
         GameHeapFree(g_resultsScreenContext->awardTexBuffer);
@@ -563,7 +563,7 @@ void MaybeExitResultsState(void) {
  * Game state 7 (GAME_STATE_RESULTS)'s `init`. Allocates and zeroes a
  * 0x14D8-byte context blob (`g_resultsScreenContext`, see `game/ResultsStateUpdate.c`/
  * `game/ResultsStateExit.c` for this same global's other confirmed
- * fields), resets the actor manager/font atlases/UI machinery, and opens
+ * fields), resets the scene/font atlases/UI machinery, and opens
  * this state's own sound-source handle (`ctx+0x13CC`, via `AllocAndInitHeapRecordBlock`)
  * before synchronously streaming the current course's own asset table
  * (`g_stateAssetTable[lbl_8029C070]`, the SAME per-course asset table Champion/
@@ -630,8 +630,8 @@ void MaybeExitResultsState(void) {
  */
 void MaybeInitResultsState(void) {
     ResultsScreenContext *ctx;
-    void *actorManager = g_actorManager;
-    void *viewport = ((ActorManager *) actorManager)->primaryWidget;
+    void *scene = g_scene;
+    void *viewport = ((Scene *) scene)->activeView;
     s32 layoutBase;
     s32 i;
 
@@ -641,14 +641,14 @@ void MaybeInitResultsState(void) {
     ctx->phase = 0;
     ctx->flags = 0x10;
 
-    MaybeResetActorManager(actorManager);
+    MaybeResetScene(scene);
     ResetFontAtlases();
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
 
     ctx->soundSource = AllocAndInitHeapRecordBlock(0x100);
     SetDvdReadMode(1);
-    fn_800AD458(actorManager, &g_stateAssetTable[lbl_8029C070], 1, 0);
+    fn_800AD458(scene, &g_stateAssetTable[lbl_8029C070], 1, 0);
 
     for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++) {
         u8 *tmpl = (u8 *) &g_resolvedCourseHandle.templates[i];

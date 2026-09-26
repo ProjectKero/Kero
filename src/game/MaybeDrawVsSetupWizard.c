@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/DrawQuad.h"
 #include "game/DrawOffsetQuad.h"
 #include "game/DrawQuadAtCorners.h"
@@ -83,7 +83,7 @@ extern f32 lbl_8029E44C;
 extern f32 lbl_8029E450;
 extern f32 lbl_8029E454;
 
-/* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a given
+/* 8-byte-stride table at g_scene->unk4c; reading `+8` off a given
  * index actually lands on the NEXT slot's own first field - same
  * struct-array-subscript trick used throughout this project (e.g.
  * game/TestPointWithinScaledRadiusOfAabb.c's own identically-named/shaped TableEntry8). */
@@ -100,7 +100,7 @@ typedef struct {
 static void BindSlotMessageTexture(s32 slotIndex) {
     u8 *slot = (u8 *) g_renderSlotHandleTable[slotIndex];
     u16 idx = *(u16 *) (slot + 0x14);
-    TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
+    TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
     u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
 
     BindTextTexture(*(u16 *) (entry + 0x2e));

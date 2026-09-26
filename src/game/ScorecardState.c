@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/MaybeResetScene.h"
 
 /**
  * @note Address: 0x80075F70
@@ -21,7 +21,7 @@ void MaybeExitScorecardState(void) {
 
     SetAmbientSoundChannel(0, 0);
 
-    MaybeResetActorManager(g_actorManager);
+    MaybeResetScene(g_scene);
 
     GameHeapFree(lbl_8029C0F0);
 

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/PoolNodeList.h"
 #include "game/fn_80134D70.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/Actor.h"
 extern const f32 kHitReactionField0x28Zero;
 
@@ -20,19 +20,19 @@ extern const f32 kHitReactionField0x28Zero;
  * itself IS the real 2nd argument (`node`), confirmed via
  * MaybeReleasePoolNode's own real 2-param signature (game/ReleasePoolNode.c).
  * If ctx's own extra-data +0x40 pool-node handle is set, releases it via
- * MaybeReleasePoolNode(g_actorManager->0x48, node) and clears it. Always
+ * MaybeReleasePoolNode(g_scene->0x48, node) and clears it. Always
  * ORs bit 0x40 into ctx's own flags, and if bit 0x800000 is also set,
- * dispatches via fn_80134D70(g_actorManager->0x44, ctx->unk18, ctx, 2)
+ * dispatches via fn_80134D70(g_scene->0x44, ctx->unk18, ctx, 2)
  * (same call shape as MaybeCheckObjectTrigger's own dispatch).
  * Finishes by resetting the extra-data +0x28 float to
  * kHitReactionField0x28Zero and +0x26 byte to 2. Real extra-data
  * struct/field names unconfirmed.
  *
  * NonMatching, 2/37 insns (raw_bytes_match): retail computes
- * `g_actorManager->actorPool` directly into r3, then separately loads
- * `g_actorManager` into r5 for the 3rd arg; this compile instead loads
- * `g_actorManager` into r5 first and reuses it as the base for the r3
- * load. Tried a local `s32 actorPool` and a local `ActorManager *am`
+ * `g_scene->actorPool` directly into r3, then separately loads
+ * `g_scene` into r5 for the 3rd arg; this compile instead loads
+ * `g_scene` into r5 first and reuses it as the base for the r3
+ * load. Tried a local `s32 actorPool` and a local `Scene *am`
  * alias for both uses - neither changed the allocation. Confirmed MWCC
  * call-argument register tiebreak, not reachable via source reordering.
  */
@@ -41,12 +41,12 @@ void MaybeFinishHitReaction(Actor *ctx) {
     void *node = *(void **) ((u8 *) sub + 0x40);
 
     if (node != NULL) {
-        MaybeReleasePoolNode((s32) g_actorManager->actorPool, node, g_actorManager);
+        MaybeReleasePoolNode((s32) g_scene->actorPool, node, g_scene);
         *(u32 *) ((u8 *) sub + 0x40) = 0;
     }
     ctx->flags |= 0x40;
     if (ctx->flags & 0x800000) {
-        fn_80134D70((s32) g_actorManager->eventRecords, ctx->unk18, ctx, 2);
+        fn_80134D70((s32) g_scene->eventRecords, ctx->unk18, ctx, 2);
     }
     *(f32 *) ((u8 *) sub + 0x28) = kHitReactionField0x28Zero;
     *(s8 *) ((u8 *) sub + 0x26) = 2;

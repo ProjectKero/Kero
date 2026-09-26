@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardAxisAngleToActorManagerRotation(ActorEventRecord *owner, void *stack);
+void OpForwardAxisAngleToSceneRotation(ActorEventRecord *owner, void *stack);
 
 #endif

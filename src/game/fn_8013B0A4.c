@@ -16,7 +16,7 @@ extern const f32 lbl_8029FEEC;
  * @note Match: 100% (fuzzy)
  *
  * The 2nd `TrackedObj` setup function (game/TrackedObj.h; see
- * game/fn_800AD458.c's own `fn_8013B0A4(actorManager->trackedObj, 6, 8...)`
+ * game/fn_800AD458.c's own `fn_8013B0A4(scene->trackedObj, 6, 8...)`
  * call). Genuinely near-identical reset+init logic to game/fn_8013B24C.c's
  * own constructor body (same field writes, same default constants, same dead
  * buffer-free-then-memset-again shape, same dead texCacheSlots scan loop),

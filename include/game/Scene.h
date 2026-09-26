@@ -8,14 +8,14 @@
 #include "game/PlaneOutcode.h"
 #include "game/TrackedObj.h"
 
-/* The global actor-manager singleton (`g_actorManager`, allocated once by
- * game/InitActorManager.c and torn down/reset by
- * game/MaybeResetActorManager.c - both files' own ground-truth-disasm
+/* The global scene singleton (`g_scene`, allocated once by
+ * game/InitScene.c and torn down/reset by
+ * game/MaybeResetScene.c - both files' own ground-truth-disasm
  * comments are this struct's primary evidence source, cross-checked
  * against every one of the 160+ other src/game/ files that touch this
  * global via a raw offset cast). Total size 0xEF0 bytes, confirmed
- * exactly by InitActorManager's own `GameHeapAlloc(0xEF0)` call AND by
- * the header (0x70 bytes) + 4*sizeof(ActorManagerWidget) (4*0x3A0 =
+ * exactly by InitScene's own `GameHeapAlloc(0xEF0)` call AND by
+ * the header (0x70 bytes) + 4*sizeof(SceneView) (4*0x3A0 =
  * 0xE80) arithmetic both landing on the same total.
  *
  * Field-by-field evidence (see each field's own comment for the specific
@@ -38,26 +38,26 @@
  * node shape at this offset, not because +0x10 is itself a distinct
  * collision-tree structure.
  */
-typedef struct ActorManagerWidget {
+typedef struct SceneView {
     /* 0x3A0-byte render/UI viewport widget, set up by the shared sequence
-     * in game/ActorManagerViewportWidgetHelpers.h; only the fields below
+     * in game/SceneViewHelpers.h; only the fields below
      * are individually confirmed. */
     u8 pad000[0x30];
     Plane planes[6];         /* +0x30: view clip planes */
     u8 pad090[0xD0 - 0x90];
     AlignedMtx44 viewMtx;    /* +0xD0: node matrices are built here before drawing */
     u8 pad110[0x2F0 - 0x110];
-    u8 status;       /* +0x2F0: cleared on every widget by MaybeResetActorManager */
+    u8 status;       /* +0x2F0: cleared on every widget by MaybeResetScene */
     u8 pad2F1;
-    u16 field0x2F2;  /* +0x2F2: set to 0xFFFF by ActivateActorManagerWidget when the widget is activated */
+    u16 field0x2F2;  /* +0x2F2: set to 0xFFFF by ActivateSceneView when the widget is activated */
     u8 pad2F4[0x3A0 - 0x2F4];
-} ActorManagerWidget;
+} SceneView;
 
-typedef struct ActorManager {
+typedef struct Scene {
     /* +0x00: confirmed real f32 field - src/game/fn_8000E3A4.c reads it via
-     * a bare `*g_actorManager` dereference (that file mis-declares
-     * `g_actorManager` itself as `f32 *` rather than using the shared
-     * ActorManager* type - fixed as part of this struct's own rollout).
+     * a bare `*g_scene` dereference (that file mis-declares
+     * `g_scene` itself as `f32 *` rather than using the shared
+     * Scene* type - fixed as part of this struct's own rollout).
      * No confirmed writer found; real purpose unconfirmed. */
     f32 field0x00;
     u8 pad04[4]; /* unconfirmed - no reader/writer found in any of the
@@ -67,23 +67,23 @@ typedef struct ActorManager {
      * g_resolvedCourseHandle's own field6C; game/MaybeUpdateBottleCapGallery.c
      * reads it back, passing it straight through as
      * SetRenderOption(RENDER_OPTION_0x8B, ...)'s value; zeroed by
-     * game/MaybeResetActorManager.c's own teardown. Real purpose beyond
+     * game/MaybeResetScene.c's own teardown. Real purpose beyond
      * that unconfirmed. */
     u32 field0x08;
     /* +0x0C: pointer to the "currently active" render/UI widget - both
-     * InitActorManager and MaybeResetActorManager point this at
+     * InitScene and MaybeResetScene point this at
      * `&widgets[0]` (self-referential, `am+0x70`) as part of setup/reset;
      * game/MaybeUpdateBottleCapGallery.c reads it back as its own
      * "focusActor" for camera-relative math. Same pointer, two different
      * callers' own naming - kept neutral here. */
-    ActorManagerWidget *primaryWidget;
+    SceneView *activeView;
     /* +0x10: root of the intrusive owner/next-sibling/child-head Actor
      * list (fields +0/+4/+8 on each linked Actor) - see this header's own
      * top comment for the resolved +0x10 naming conflict. Confirmed via
      * include/game/PoolNodeList.h (the authoritative source, double
-     * indirection via g_poolNodeListHead), game/InitActorManager.c
+     * indirection via g_poolNodeListHead), game/InitScene.c
      * (registers this field's ADDRESS as the pool-node list head via
-     * SetPoolNodeListHead), and every LinkPoolNode(g_actorManager->
+     * SetPoolNodeListHead), and every LinkPoolNode(g_scene->
      * poolNodeListHead, actor) call site (e.g.
      * game/AllocRenderSlotFromKey.c). */
     void *poolNodeListHead;
@@ -126,26 +126,26 @@ typedef struct ActorManager {
      * game/ActorEventHandlerCluster_80028B24.c's OpQueueActorSpawnB).
      * DISTINCT from spawnQueueAHead below (same push shape, different
      * offset/queue). Released (fn_800638D4) and zeroed by
-     * game/MaybeResetActorManager.c. */
+     * game/MaybeResetScene.c. */
     void *spawnQueueBHead;
     /* +0x24: singly-linked spawn-queue list head ("A") - see
      * OpQueueActorSpawnA in the same file as spawnQueueBHead above.
-     * Released (fn_800638D4) and zeroed by game/MaybeResetActorManager.c. */
+     * Released (fn_800638D4) and zeroed by game/MaybeResetScene.c. */
     void *spawnQueueAHead;
     /* +0x28: confirmed real s32 scalar - game/LevelStateUpdate.c (and its
      * AttractMode/StrokePlay siblings) mirror the current player's own
      * `field0x24` into it, then reset it back to 0; also zeroed by
-     * game/MaybeResetActorManager.c's own teardown. Real purpose beyond
+     * game/MaybeResetScene.c's own teardown. Real purpose beyond
      * "current player context mirror" unconfirmed. */
     s32 field0x28;
     /* +0x2C: base of an inline pointer array (NOT a separate allocation -
      * game/ActorEventHandlerCluster_80028B24.c's
-     * OpSetActorManagerSlotAndMaskField0x10 indexes this FIELD LOCATION
-     * itself as `((void**)(g_actorManager+0x2c))[slot] = actor`, storing
+     * OpSetSceneSlotAndMaskField0x10 indexes this FIELD LOCATION
+     * itself as `((void**)(g_scene+0x2c))[slot] = actor`, storing
      * directly into the struct rather than through a pointed-to array).
      * Only index [0] is independently confirmed read back (as "pool" in
      * game/UpdateGroundProbeMovementState.c, whose own +0x8 field is a real float constant
-     * per game/sweep/sweep_800B7C14.c's "g_actorManager->+0x2C->+0x8"
+     * per game/sweep/sweep_800B7C14.c's "g_scene->+0x2C->+0x8"
      * comment - i.e. 2 pointer-hops: this field's slot [0], then that
      * pointee's own +0x8). Real element count N unconfirmed - modeled
      * here as a single confirmed slot plus an explicit unconfirmed-length
@@ -161,7 +161,7 @@ typedef struct ActorManager {
      * destructor (game/fn_8013AFD4.c) is now decoded; the constructor
      * (game/fn_8013B24C.c) and 2 setup functions (game/fn_8013B0A4.c/
      * game/fn_8013A4D4.c) are not yet, so the struct's own unconfirmed
-     * fields may still be incomplete. game/InitActorManager.c stores
+     * fields may still be incomplete. game/InitScene.c stores
      * this SAME field via an `s32` cast (`fn_8013B24C(...)`'s return) -
      * same "s32 that's really a pointer" legacy convention documented
      * elsewhere in this project (e.g. game/DrawChampionTrailMarkerDecal.c's
@@ -170,87 +170,87 @@ typedef struct ActorManager {
     /* +0x44: the shared, global 4-slot ActorEventRecord pool - "every
      * actor/trigger in the game shares this SAME 4-slot record pool" per
      * include/game/ActorEventRecord.h's own top comment. Confirmed exact
-     * size via game/InitActorManager.c's own
+     * size via game/InitScene.c's own
      * `MaybeAllocCounted1068ByteArray(4)` call (4 * sizeof(ActorEventRecord)
      * == 4 * 0x42C == 0x10B0 bytes, released via fn_80135088 in
-     * game/MaybeResetActorManager.c). Read via
-     * `fn_80134D70(g_actorManager->eventRecords, trigger->0x18, ...)` at
+     * game/MaybeResetScene.c). Read via
+     * `fn_80134D70(g_scene->eventRecords, trigger->0x18, ...)` at
      * ~240 combined call sites (e.g. game/FinishHitReaction.c,
      * game/DispatchChampionBallMarker.c). */
     ActorEventRecord *eventRecords;
     /* +0x48: the global actor pool array - 0x400 slots, 0x80-byte stride
-     * (MaybeAllocCounted128ByteArray(0x400) in game/InitActorManager.c,
+     * (MaybeAllocCounted128ByteArray(0x400) in game/InitScene.c,
      * released via MaybeReleaseAllPoolNodesInArray in
-     * game/MaybeResetActorManager.c). game/ActorTree.c/
+     * game/MaybeResetScene.c). game/ActorTree.c/
      * game/AllocActorSlot.c pull slots from this exact array. */
     void *actorPool;
     /* +0x4C: base of the collision system's 8-byte-stride "shape" table -
      * see include/game/CollisionNode.h's own comment
-     * ("g_actorManager->0x4c's 8-byte-stride shape table", confirmed by
+     * ("g_scene->0x4c's 8-byte-stride shape table", confirmed by
      * TestVerticalProbeVsCollisionNode/ResolveSweepVsCapsuleNode/
      * TestPointWithinScaledRadiusOfAabb/TestSphereVsOrientedBoxNode/
      * TestPointVsCollisionNode/TestPointInsideConvexFaceRegion) and
      * game/MaybeUpdateBottleCapGallery.c's direct `base + count*8`
      * indexing. Allocated via MaybeAllocCountedWordArray(0x200) in
-     * game/InitActorManager.c, released via fn_8012A53C in
-     * game/MaybeResetActorManager.c. */
+     * game/InitScene.c, released via fn_8012A53C in
+     * game/MaybeResetScene.c. */
     void *shapeTable;
     /* +0x50: a `count*0xC4+0x14`-byte object (0x14-byte header + 2
      * back-to-back sub-arrays, `count`-element 0x24-byte-stride then
      * `count`-element 0xA0-byte-stride) allocated via
-     * fn_8012D754(0x200) in game/InitActorManager.c, reset-in-place via
-     * fn_8012D744 in game/MaybeResetActorManager.c. Real struct/field
+     * fn_8012D754(0x200) in game/InitScene.c, reset-in-place via
+     * fn_8012D744 in game/MaybeResetScene.c. Real struct/field
      * names/purpose of the 2 sub-arrays unconfirmed. */
     void *field0x50;
     /* +0x54: AllocCounted64ByteArray(0x200) result, released via
-     * fn_8012DC34 in game/MaybeResetActorManager.c. Real purpose
+     * fn_8012DC34 in game/MaybeResetScene.c. Real purpose
      * unconfirmed - no external (non-Init/Reset) reader found. */
     void *field0x54;
     /* +0x58: the global actor-spawn-record table - header (count at own
      * +4, `ActorSpawnRecord[]` entries starting at own +0xC, confirmed
      * via game/AllocNextZeroedTableEntry.c) allocated via MaybeAllocCountedArray(0x40)
-     * in game/InitActorManager.c, released via ZeroSubObjectField4 in
-     * game/MaybeResetActorManager.c. Forwarded to the shared spawn helper
+     * in game/InitScene.c, released via ZeroSubObjectField4 in
+     * game/MaybeResetScene.c. Forwarded to the shared spawn helper
      * GetBoundsCheckedTableEntry by game/SetActorSpawnRecordFlagBit0x8000.c and the
      * OpForwardSpawnActorFromPool actor-event opcode handler. */
     void *spawnRecordTable;
     /* +0x5C: the shared stream buffer - AllocStreamBuffer() in
-     * game/InitActorManager.c (no release counterpart found in
-     * MaybeResetActorManager). Read/cleared directly by
+     * game/InitScene.c (no release counterpart found in
+     * MaybeResetScene). Read/cleared directly by
      * game/MaybeUpdateBottleCapGallery.c (ClearStreamBuffer/
      * fn_8012DD0C). */
     void *streamBuffer;
     /* +0x60: the render-slot-by-key lookup table - MaybeAllocCounted48ByteArray(0x80)
-     * in game/InitActorManager.c, released via ResetRenderSlotLookupTable in
-     * game/MaybeResetActorManager.c. Looked up via LookupRenderSlotKeyRecordFast/
+     * in game/InitScene.c, released via ResetRenderSlotLookupTable in
+     * game/MaybeResetScene.c. Looked up via LookupRenderSlotKeyRecordFast/
      * LookupRenderSlotKeyRecordSlow/InsertRenderSlotKeyRecordFast/InsertRenderSlotKeyRecordSlow in game/AllocRenderSlotFromKey.c. */
     void *renderSlotLookupTable;
     /* +0x64: the per-slot descriptor/config block - fn_800AE208(0x40) in
-     * game/InitActorManager.c (a stamped-constants block, see that file's
+     * game/InitScene.c (a stamped-constants block, see that file's
      * own comment), reset via MaybeResetIndexedArraySlot in
-     * game/MaybeResetActorManager.c. No external (non-Init/Reset) reader
+     * game/MaybeResetScene.c. No external (non-Init/Reset) reader
      * found. */
     void *slotDescriptorBlock;
     /* +0x68 / +0x6C: both lazily-allocated pointers, freed via
      * GameHeapFree (each only if non-NULL, then nulled) by
-     * game/MaybeResetActorManager.c's own teardown step 4. No allocation
-     * site found in game/InitActorManager.c itself (both still NULL right
+     * game/MaybeResetScene.c's own teardown step 4. No allocation
+     * site found in game/InitScene.c itself (both still NULL right
      * after the initial memset) - genuinely set somewhere else,
      * unconfirmed. */
     void *field0x68;
     void *field0x6C;
     /* +0x70: 4 copies of the default full-viewport render/UI widget - one
-     * per player slot (see game/InitActorManager.c's own comment: "almost
+     * per player slot (see game/InitScene.c's own comment: "almost
      * certainly one such widget per player slot in this 4-player game").
-     * `primaryWidget` above normally points at `&widgets[0]`. */
-    ActorManagerWidget widgets[4];
-} ActorManager;
+     * `activeView` above normally points at `&widgets[0]`. */
+    SceneView widgets[4];
+} Scene;
 
 /* The global singleton itself - declared once here (same convention as
  * include/game/GameState.h's own inline global declarations) so every
  * .c file that includes this header gets it for free, rather than each
- * repeating its own local `extern ActorManager *g_actorManager;`. Set
- * once by game/MainLoop.c (`g_actorManager = InitActorManager();`). */
-extern ActorManager *g_actorManager;
+ * repeating its own local `extern Scene *g_scene;`. Set
+ * once by game/MainLoop.c (`g_scene = InitScene();`). */
+extern Scene *g_scene;
 
 #endif

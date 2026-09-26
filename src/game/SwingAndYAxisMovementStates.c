@@ -3,7 +3,7 @@
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/fn_800AFFB4.h"
 #include "game/fn_8001C3B8.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include <dolphin/mtx.h>
 #include "game/AdvanceAnimTimerAndEvaluate.h"
 #include "game/RotatePoint.h"
@@ -435,7 +435,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
             f32 candidate;
             s32 haveCandidate;
 
-            if (FindNearestNodeAndStoreResult(g_actorManager->field0x1C, self + 0x38, &fallbackY) == 0) {
+            if (FindNearestNodeAndStoreResult(g_scene->field0x1C, self + 0x38, &fallbackY) == 0) {
                 fallbackY = lbl_8029CAE0;
             }
 
@@ -527,7 +527,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
             f32 candidate;
             s32 haveCandidate;
 
-            if (FindNearestNodeAndStoreResult(g_actorManager->field0x1C, self + 0x38, &fallbackY) == 0) {
+            if (FindNearestNodeAndStoreResult(g_scene->field0x1C, self + 0x38, &fallbackY) == 0) {
                 fallbackY = lbl_8029CAE0;
             }
 
@@ -578,7 +578,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
             f32 candidate;
             s32 haveCandidate;
 
-            if (FindNearestNodeAndStoreResult(g_actorManager->field0x1C, self + 0x38, &fallbackY) == 0) {
+            if (FindNearestNodeAndStoreResult(g_scene->field0x1C, self + 0x38, &fallbackY) == 0) {
                 fallbackY = lbl_8029CAE0;
             }
 
@@ -626,7 +626,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
             u8 *hit = *(u8 **) (obj + 8);
 
             if (hit == NULL) {
-                hit = FindNearestNodeAndCacheResult(g_actorManager->field0x1C, self + 0x38);
+                hit = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
                 if (hit != NULL) {
                     ASM_CROSS(self + 0x44, lbl_80166450 + 0xc, self + 0x44);
                     fn_80140E6C(self + 0x44);
@@ -775,7 +775,7 @@ tail:
                                 u8 *hit = *(u8 **) (obj + 8);
 
                                 if (hit == NULL) {
-                                    hit = FindNearestNodeAndCacheResult(g_actorManager->field0x1C, self + 0x38);
+                                    hit = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
                                     if (hit != NULL) {
                                         ASM_CROSS(self + 0x44, lbl_80166450 + 0xc, self + 0x44);
                                         fn_80140E6C(self + 0x44);
@@ -1420,7 +1420,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
 
                 fn_800224DC(arg0, 0xB);
                 if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                    fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
+                    fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                 }
                 {
                     u8 *slot = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0);
@@ -1924,7 +1924,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
 
                                 fn_800224DC(arg0, 0xB);
                                 if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                                    fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
+                                    fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                                 }
                                 {
                                     u8 *slot = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0);

@@ -9,7 +9,7 @@
 #include "game/fn_800C4910.h"
 #include "game/LanguageStringTables.h"
 #include "game/DrawVsArenaItemShop.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/SharedConstants.h"
 
@@ -52,7 +52,7 @@ extern u8 lbl_802502B0[0x50];
  * at every site once inlined; a raw-pointer-arithmetic version of this
  * same expression compiles to a computed-index `lwzx` instead. */
 static void *GetRenderSlotIcon(void *renderSlot) {
-    struct { s32 a, b; } *table = g_actorManager->shapeTable;
+    struct { s32 a, b; } *table = g_scene->shapeTable;
     u16 slot = *(u16 *) ((u8 *) renderSlot + 0x14);
     return (void *) table[slot + 1].a;
 }
@@ -81,7 +81,7 @@ static void *GetRenderSlotIcon(void *renderSlot) {
  *    tabGlow[4+playerIndex].value (0-1 fade fraction) and unkFC (a 2nd
  *    generic flash timer), then draws the item-name text panel + its
  *    background quad using MessageTexCacheSlot-style icon lookups
- *    through g_actorManager+0x4C/g_renderSlotHandleTable (same chain already
+ *    through g_scene+0x4C/g_renderSlotHandleTable (same chain already
  *    established in game/MaybeInitVsSetupState.c).
  * 2) 4 more static background quads/corner-quads for the panel frame,
  *    2 of which use `state->widgets[12].current`-scaled corner offsets (a shared

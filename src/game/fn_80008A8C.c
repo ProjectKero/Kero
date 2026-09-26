@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
-#include "game/CopyActorManagerSlotWidget.h"
-#include "game/ActivateActorManagerWidget.h"
+#include "game/Scene.h"
+#include "game/CopySceneSlotView.h"
+#include "game/ActivateSceneView.h"
 #include "game/MaybeSetUnlockFlag.h"
 #include "game/SharedConstants.h"
 
@@ -44,14 +44,14 @@ extern void *g_currentSaveSlot;
  */
 s32 fn_80008A8C(void *ctx_, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
-    void *actorManager = g_actorManager;
+    void *scene = g_scene;
     u8 *playerBase;
 
     switch (ctx[2]) {
     case 0:
         *(s32 *) (ctx + 4) |= 0x10000000 | 0x800;
-        CopyActorManagerSlotWidget(actorManager, 1, 0);
-        ActivateActorManagerWidget(actorManager, 1);
+        CopySceneSlotView(scene, 1, 0);
+        ActivateSceneView(scene, 1);
 
         if (*(void **) &g_renderSlotHandleTable[6] != NULL) {
             u8 *rec = ctx + (ctx[0xE] * 0xA0) + 0x14;

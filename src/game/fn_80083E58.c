@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/fn_80083E58.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 
 extern f32 lbl_8029E50C; /* real .sdata2 float constant, real value/purpose
                            * unconfirmed. */
@@ -14,22 +14,22 @@ extern f32 lbl_8029E50C; /* real .sdata2 float constant, real value/purpose
  *   Reordering the C statements to match retail's own real instruction
  *   order (elfutil.py diff) closed 12/26 mismatches down to 7/26
  *   (register-allocation-only residual remains: retail keeps
- *   g_actorManager/primaryWidget in 2 separate registers, this compile
+ *   g_scene/activeView in 2 separate registers, this compile
  *   reuses 1) - no fabricated percentage written here since the normal
  *   tool path is unavailable for this specific function.
  *
  * Initializes a widget's own fields: stores `b` (masked to a byte) at
- * +0x35c, copies `g_actorManager->primaryWidget`'s own +0/+4/+8 words
+ * +0x35c, copies `g_scene->activeView`'s own +0/+4/+8 words
  * (a real Vec3-shaped sub-field) into `a`'s own +0x350/+0x354/+0x358,
  * then stores `c`/`d`/`e` at +0x364/+0x368/+0x36c and a fixed .sdata2
  * constant at +0x370. Was previously unclaimed; confirmed 1 real
  * caller (game/ActorEventHandlerCluster_8002D488.c's
- * OpForwardActorManagerFieldValueAndVec3_1, passing
- * `g_actorManager->primaryWidget` as `a` too - the copy source and
+ * OpForwardSceneFieldValueAndVec3_1, passing
+ * `g_scene->activeView` as `a` too - the copy source and
  * destination widget are the same real object at this call site, but
  * the function re-fetches the source independently rather than reading
  * `a` itself). Real struct/field names unconfirmed - kept as raw
- * offsets (`ActorManagerWidget` is an opaque struct project-wide).
+ * offsets (`SceneView` is an opaque struct project-wide).
  */
 void fn_80083E58(s32 a, s32 b, f32 c, f32 d, f32 e) {
     u8 *w = (u8 *) a;
@@ -39,7 +39,7 @@ void fn_80083E58(s32 a, s32 b, f32 c, f32 d, f32 e) {
     {
         u8 *src;
         f32 constVal = lbl_8029E50C;
-        src = (u8 *) g_actorManager->primaryWidget;
+        src = (u8 *) g_scene->activeView;
 
         *(s32 *) (w + 0x350) = *(s32 *) (src + 0);
         *(s32 *) (w + 0x354) = *(s32 *) (src + 4);

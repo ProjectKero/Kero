@@ -2,7 +2,7 @@
 #include "game/TransformPoints.h"
 #include "game/TestSweepVsFacePlaneAndPolygonAlt.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/SweepQueryContext.h"
 #include "game/AlignedMtx44.h"
 
@@ -16,7 +16,7 @@
  * the vertex-list header and face normal respectively, i.e. `cur`/`node`
  * play SWAPPED roles here versus AccumulateSweepAgainstFaceRecordList.c's call into TestSweepVsFacePlaneAndPolygon. */
 
-/* 8-byte-stride table at g_actorManager->unk4c; reading `+8` off a given
+/* 8-byte-stride table at g_scene->unk4c; reading `+8` off a given
  * index actually lands on the NEXT slot's own first field - same
  * struct-array-subscript trick as AccumulateSweepAgainstFaceRecordList.c/TestPointWithinScaledRadiusOfAabb.c. */
 typedef struct {
@@ -54,7 +54,7 @@ static void MaybeComputeDelta(register f32 *dst, register void *a, register void
  * calls the still-undecompiled TestSweepVsFacePlaneAndPolygonAlt per record instead of
  * TestSweepVsFacePlaneAndPolygon, and returns as soon as any record matches (no
  * accumulation pass). If `entryIn` is NULL, looks it up from `b`'s own
- * `+0x14` u16 index into g_actorManager's `+0x4c` table (same table/
+ * `+0x14` u16 index into g_scene's `+0x4c` table (same table/
  * indexing trick as AccumulateSweepAgainstFaceRecordList.c/TestPointWithinScaledRadiusOfAabb.c) - otherwise uses it
  * directly, so callers can either pass a resolved entry or let this
  * function resolve one from a record. Builds an orientation matrix from
@@ -98,7 +98,7 @@ s32 fn_800B3C44(SweepQueryContext *ctx, void *b, void *entryIn) {
     AlignedMtx44 mtx;
 
     if (entry == NULL) {
-        TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
+        TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
         u16 idx = *(u16 *) (b1 + 0x14);
         entry = (u8 *) (void *) (s32) table[idx + 1].field0;
     }

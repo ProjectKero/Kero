@@ -1,12 +1,12 @@
 #include <dolphin/types.h>
 #include "game/StateAssetTable.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
 #include "game/GameSystem.h"
 #include "game/UpdateVsArenaSetupState.h"
 #include "game/GameHeap.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/MaybeResetScene.h"
 #include "game/Message.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/fn_800AD458.h"
@@ -111,8 +111,8 @@ extern const f32 lbl_8029EF20; /* 10.0 */
  *    confirmed the SAME widget-index formulas game/DrawVsArenaItemShop.c reads
  *    at draw time.
  * 9) Common state-transition housekeeping shared with other Init*State
- *    functions (MaybeResetActorManager, ResetFontAtlases,
- *    SetDvdReadMode(1), fn_800AD458(g_actorManager, g_stateAssetTable+0xCC,
+ *    functions (MaybeResetScene, ResetFontAtlases,
+ *    SetDvdReadMode(1), fn_800AD458(g_scene, g_stateAssetTable+0xCC,
  *    0, 0), SetSyncDvdRead()) plus the same shared screen-fade overlay
  *    setup (SetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType on g_screenFadeOverlay) already established
  *    by game/LevelState.c/game/ScorecardStateInit.c/game/
@@ -150,7 +150,7 @@ extern const f32 lbl_8029EF20; /* 10.0 */
  * keeps live in that 8th register.
  */
 void MaybeInitVsArenaState(void) {
-    ActorManager *actorManager = g_actorManager;
+    Scene *scene = g_scene;
     void *saveSlot = g_currentSaveSlot;
     VsArenaSetupState *state;
     s32 saveFlags32;
@@ -305,10 +305,10 @@ void MaybeInitVsArenaState(void) {
         }
     }
 
-    MaybeResetActorManager(actorManager);
+    MaybeResetScene(scene);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(actorManager, &g_stateAssetTable[51], 0, 0);
+    fn_800AD458(scene, &g_stateAssetTable[51], 0, 0);
     SetSyncDvdRead();
 
     colorStart.c = kFadeColorBlackOpaqueVsArena;

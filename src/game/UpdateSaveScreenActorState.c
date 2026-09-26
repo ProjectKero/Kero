@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include <dolphin/pad.h>
 #include "game/GameState.h"
 #include "game/GameSystem.h"
@@ -57,7 +57,7 @@
  * from the retail DOL's raw bytes instead.
  */
 s32 UpdateSaveScreenActorState(void *state, PadSlot *pad, f32 dt) {
-    void *actor = g_actorManager->eventRecords;
+    void *actor = g_scene->eventRecords;
     s32 result;
     u32 bits;
 

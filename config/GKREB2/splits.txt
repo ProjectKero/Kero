@@ -298,7 +298,7 @@ game/SetResultToUnlockMask.c:
 game/ApplyUnlockMask.c:
 	.text       start:0x80025DC0 end:0x80025E44
 
-game/OpSetActorManagerVec3Field.c:
+game/OpSetSceneVec3Field.c:
 	.text       start:0x80025E44 end:0x80025E70
 
 game/ForwardLevelDataParams.c:
@@ -584,7 +584,7 @@ game/ActorEventForwarders2.c:
 game/ActorEventHandlerCluster_8002F1E8.c:
 	.text       start:0x8002F1E8 end:0x8002F2F0
 
-game/ReleasePoolNodeFromActorManager.c:
+game/ReleasePoolNodeFromScene.c:
 	.text       start:0x8002F4A4 end:0x8002F4D0
 
 game/fn_8002F4D0.c:
@@ -997,7 +997,7 @@ game/InvokeOptionalFieldCallback.c:
 game/fn_8005A364.c:
 	.text       start:0x8005A364 end:0x8005A3B0
 
-game/GetActorManagerTextureId.c:
+game/GetSceneTextureId.c:
 	.text       start:0x8005A3B0 end:0x8005A3CC
 
 game/fn_8005A3CC.c:
@@ -1857,19 +1857,19 @@ game/Nop_800AB218.c:
 game/SetActorTexturedBlendState.c:
 	.text       start:0x800ABC10 end:0x800ABDD4
 
-game/GetActorManagerVec3Field.c:
+game/GetSceneVec3Field.c:
 	.text       start:0x800ABDD4 end:0x800ABE0C
 
 game/ScanMaxActorHeight.c:
 	.text       start:0x800ABE0C end:0x800ABE58
 
-game/CopyActorManagerSlotWidget.c:
+game/CopySceneSlotView.c:
 	.text       start:0x800ABE58 end:0x800ABF1C
 
 game/fn_800ABF1C.c:
 	.text       start:0x800ABF1C end:0x800ABF8C
 
-game/ActivateActorManagerWidget.c:
+game/ActivateSceneView.c:
 	.text       start:0x800ABF8C end:0x800ABFE0
 
 game/fn_800ABFE0.c:
@@ -1882,16 +1882,16 @@ game/DrawRenderTree.c:
 game/sweep_data/sweep_data_8024FD18.c:
 	.data       start:0x8024FD18 end:0x8024FD40
 
-game/DrawAndTickChampionActorManagerFrame.c:
+game/DrawAndTickChampionSceneFrame.c:
 	.text       start:0x800ACD78 end:0x800AD1C4
 
 game/fn_800AD458.c:
 	.text       start:0x800AD458 end:0x800AD6DC
 
-game/MaybeResetActorManager.c:
+game/MaybeResetScene.c:
 	.text       start:0x800AD6DC end:0x800AD8F8
 
-game/InitActorManager.c:
+game/InitScene.c:
 	.text       start:0x800AD8F8 end:0x800ADB64
 
 game/MaybeDrawActorMarkerGeometry.c:

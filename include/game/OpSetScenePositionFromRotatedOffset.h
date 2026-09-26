@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpSetActorManagerPositionFromRotatedOffset(ActorEventRecord *record, void *stack);
+void OpSetScenePositionFromRotatedOffset(ActorEventRecord *record, void *stack);
 
 #endif

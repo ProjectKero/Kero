@@ -15,7 +15,7 @@
  * NonMatching: retail assigns allOutside and the corner pointer the other
  * way round.
  */
-u64 CollectOctreeLeavesInFrustum(ViewFrustum *view, RenderOctreeNode *node, RenderOctreeNode **listHead) {
+u64 CollectOctreeLeavesInFrustum(SceneView *view, RenderOctreeNode *node, RenderOctreeNode **listHead) {
     Vec corners[8];
     s32 anyOutside;
     s32 i;

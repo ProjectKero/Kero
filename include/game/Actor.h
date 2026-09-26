@@ -7,7 +7,7 @@
  * Real fixed-size actor slot (0x80 bytes, confirmed ground truth via
  * game/AllocActorSlot.c's own `memset(s, 0, 0x80)` and its `<<7`
  * pool-stride bump-allocation math). Every actor comes from one shared
- * fixed-size pool (`g_actorManager->actorPool`) - this struct is the
+ * fixed-size pool (`g_scene->actorPool`) - this struct is the
  * common part every actor type shares; per-type polymorphic data lives
  * behind the `extraData` pointer instead (see game/ActorTree.c's own
  * per-type `extraSize` dispatch - 0 for most types, a fixed 0x120 for

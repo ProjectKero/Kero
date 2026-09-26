@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/CollisionNode.h"
 #include "game/RenderSlotFlags.h"
 #include "game/CheckRenderSlotState.h"
@@ -23,10 +23,10 @@ extern const f32 lbl_8029E588; /* 0.25f */
 extern const f32 lbl_8029E5D0; /* pi */
 extern const f32 lbl_8029E5D4; /* 0.125f */
 
-/* Same 8-byte-stride table at g_actorManager->shapeTable documented in
+/* Same 8-byte-stride table at g_scene->shapeTable documented in
  * game/ActorEventHandlerCluster_80028B24.c's own TableEntry8 comment;
  * `entry+0x2e` is that entry's own texture id (see
- * game/GetActorManagerTextureId.c's identical idiom). */
+ * game/GetSceneTextureId.c's identical idiom). */
 typedef struct {
     s32 field0;
     u8 pad[4];
@@ -67,8 +67,8 @@ typedef struct {
  * Lazily computes and caches 2 values (lbl_8029BD60/lbl_8029BD64, reset to -1
  * by fn_80086624/ResetLevelExitGlobalsGroupA) from
  * `CreateActorRingShapeRecord(entry's own texture id, 1.0f)` - `entry` being
- * `g_actorManager->shapeTable[actor's own original shapeIndex + 1]`, the same
- * table/indexing trick as game/GetActorManagerTextureId.c. The cached
+ * `g_scene->shapeTable[actor's own original shapeIndex + 1]`, the same
+ * table/indexing trick as game/GetSceneTextureId.c. The cached
  * lbl_8029BD60 is then written back into `actor->shapeIndex` itself,
  * repurposing that field (same dual-role ambiguity game/CollisionNode.h's own
  * top comment already documents for this struct).
@@ -86,7 +86,7 @@ typedef struct {
  * game/CreateActorRingShapeRecord.c for its own full writeup (a 0x45C-byte
  * "shape" record holding a 4-ring/32-point circular fan + a fixed AABB-ish
  * box + this file's own `texId`/`scale` args, appended to
- * g_actorManager->shapeTable). Its (s32, f32) -> s32 calling convention,
+ * g_scene->shapeTable). Its (s32, f32) -> s32 calling convention,
  * confirmed independently here via its 2 real argument registers (r3/f1) and
  * its result register (r3), matches exactly.
  *
@@ -102,7 +102,7 @@ typedef struct {
  */
 void MaybeInitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c) {
     CollisionNode *node = (CollisionNode *) actor;
-    TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
+    TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
     u16 shapeIdx = node->shapeIndex;
     void *extra;
     u8 *entry = (u8 *) (void *) (s32) table[shapeIdx + 1].field0;

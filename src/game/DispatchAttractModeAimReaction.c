@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/AimReactionTable.h"
 #include "game/InitPadRumbleChannelTable.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include <math.h>
 #include "m2c_macros.h"
 #include "game/GameSystem.h"
@@ -184,8 +184,8 @@ extern f32 lbl_8029EA6C;
  * game/fn_80092000.c's own top comments).
  */
 s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
-    void *actorManager = g_actorManager;
-    void *actor = ((ActorManager *) actorManager)->primaryWidget;
+    void *scene = g_scene;
+    void *actor = ((Scene *) scene)->activeView;
     void *rec = (u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0) + 0x14;
     void *anim = M2C_FIELD(rec, void **, 0x10);
     void *child1 = M2C_FIELD(rec, void **, 0x4);
@@ -316,7 +316,7 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
             M2C_FIELD(arg0, f32 *, 0x8608) = (f32) kRoundDataField0x3CZero;
             MaybePlayUISound(0x13C);
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
+                fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
             }
         }
         if (((u8) M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u8 *, 0x7A) != 6) &&

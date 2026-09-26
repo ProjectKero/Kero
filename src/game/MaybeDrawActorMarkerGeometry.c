@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include <dolphin/gx.h>
 #include "game/Vec3NormalizeH.h"
 #include "game/SetChannelMtx.h"
@@ -35,7 +35,7 @@ extern f32 lbl_8029ED20;
  * @note Size: 0x460
  * @note Match: 100% (fuzzy)
  *
- * No-ops if g_actorManager->0x1c is NULL. Otherwise:
+ * No-ops if g_scene->0x1c is NULL. Otherwise:
  *
  * 1. Picks 2 unit-length 3D direction vectors A/B (both sharing a common
  *    Y component, `lbl_8029ED18`) from `node`'s own float fields:
@@ -49,7 +49,7 @@ extern f32 lbl_8029ED20;
  * 3. Resets `vertexBuf`'s own +8 (count) to 0, then hands the 5 corner
  *    records to fn_800C98C0 (see that extern's own comment - real
  *    argument count/types belong to still-undecompiled CullOctreeMeshFaces,
- *    which this transparently forwards to) along with `g_actorManager
+ *    which this transparently forwards to) along with `g_scene
  *    ->0x1c` and `vertexBuf` itself; tessellates the corners into
  *    concrete draw commands appended to `vertexBuf`'s own +0x14 list and
  *    `vertexBuf`'s own +8 count (in WORDS, not shape count).
@@ -85,7 +85,7 @@ ASM void MaybeDrawActorMarkerGeometry(void *vertexBuf, void *node, f32 scale)
     stfd     f30, -0x20(r12)
     psq_st   f30, -0x18(r12), 0, 0
     stmw     r27, -0x34(r12)
-    lwz      r5, g_actorManager(r0)
+    lwz      r5, g_scene(r0)
     fmr      f31, f1
     mr       r27, r3
     mr       r30, r4
@@ -204,7 +204,7 @@ after_ab:
     stfs     f2, 0xac(r1)
     stfs     f0, 0xcc(r1)
     stw      r0, 0x8(r27)
-    lwz      r3, g_actorManager(r0)
+    lwz      r3, g_scene(r0)
     lwz      r3, 0x1c(r3)
     bl       fn_800C98C0
     lwz      r28, 0x8(r27)

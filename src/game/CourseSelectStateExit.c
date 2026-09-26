@@ -1,13 +1,13 @@
 #include <dolphin/types.h>
 #include "game/SelectScreenState.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/CourseSelectState.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/StopAmbientTrack.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/MaybeResetScene.h"
 #include "game/GameHeap.h"
 
 
@@ -18,7 +18,7 @@
  *
  * GAME_STATE_COURSE_SELECT (3)'s real teardown: frees 5 heap-allocated
  * per-planet-icon handles (state->iconSlots, offset 0x1FC), then runs
- * the shared help-overlay/DVD-asset/actor-manager teardown.
+ * the shared help-overlay/DVD-asset/scene teardown.
  */
 void ExitCourseSelectState(void) {
     s32 i;
@@ -45,7 +45,7 @@ void ExitCourseSelectState(void) {
 
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
-    MaybeResetActorManager(g_actorManager);
+    MaybeResetScene(g_scene);
     GameHeapFree(g_selectScreenState.courseSelect);
     g_selectScreenState.courseSelect = NULL;
 }

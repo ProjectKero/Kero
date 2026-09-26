@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/GameState.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/ForwardVoidCallToGetDebugStateFlagByte.h"
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
@@ -13,7 +13,7 @@
 #include "game/fn_80041A14.h"
 #include "game/ScaleRecord.h"
 #include "game/fn_800A2114.h"
-#include "game/ActivateActorManagerWidget.h"
+#include "game/ActivateSceneView.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/SwitchAnimChannel.h"
 #include "game/SetAnimChannelNodeFlag.h"
@@ -22,7 +22,7 @@
 #include "game/MTRandomFloat.h"
 #include "game/FreeIndexedElementArray.h"
 #include "game/ComputeDistanceHelpers.h"
-#include "game/ActorManagerViewportWidgetHelpers.h"
+#include "game/SceneViewHelpers.h"
 #include "game/fn_80008FAC.h"
 #include "game/fn_80041610.h"
 #include "game/fn_800BDAA8.h"
@@ -69,8 +69,8 @@
 #include "game/DispatchPlayerSubObjectsByKind.h"
 #include "game/CallPerEligiblePlayerSlot.h"
 #include "game/MaybeDrawScrollingNameBannerPair.h"
-#include "game/DrawChampionActorManagerFrame.h"
-#include "game/TickChampionActorManagerFrame.h"
+#include "game/DrawChampionSceneFrame.h"
+#include "game/TickChampionSceneFrame.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BC8B8.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
@@ -88,7 +88,7 @@
 #include "game/fn_800101E4.h"
 #include "game/fn_8006D49C.h"
 #include "game/fn_8008A5BC.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/MaybeResetScene.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/fn_8013FC1C.h"
@@ -248,7 +248,7 @@ extern s32 g_textClearColor;
  * and, for the newly active slot, sets up a targeting reticle/marker
  * texture (`PlaceAimTurnChildActors`, `MaybeSetTargetIdAndFlag`, `fn_800224DC`,
  * `SetAnimChannelNodeFlag`/`SwitchAnimChannel`) and its own aim-preview trail render state
- * (`fn_80140E6C`/`ActivateActorManagerWidget`/`fn_800BDA6C`/`SetupVec3AddPairedSingle`/
+ * (`fn_80140E6C`/`ActivateSceneView`/`fn_800BDA6C`/`SetupVec3AddPairedSingle`/
  * `fn_800BDAA8` - same aim-preview subsystem as game/DrawChampionAimRibbon.c).
  * Finally computes a ballistic "power" value (`arg0->0x300`): base range
  * via `CalcProjectileRange`, refined against the real target distance
@@ -262,11 +262,11 @@ extern s32 g_textClearColor;
  *
  * Confirmed via m2c (build/GKREB2/asm/auto_01_8000B680_text.s) plus
  * ground-truth disasm of the 3 paired-single blocks m2c can't decode
- * (`ActivateActorManagerWidget`'s dead 2-vector paired-single scale/store, the
+ * (`ActivateSceneView`'s dead 2-vector paired-single scale/store, the
  * `ComputeXZDistance` delta-vector subtraction, and the final rsqrt
  * refine). Several already-established headers project-wide had a
  * mismatched arity for this function's own real call sites
- * (`ActivateActorManagerWidget`/`fn_80041A14`/`fn_80134D70`/`SetActorReactionKindAndSwitchAnim`/
+ * (`ActivateSceneView`/`fn_80041A14`/`fn_80134D70`/`SetActorReactionKindAndSwitchAnim`/
  * `SetAnimChannelNodeFlag`) - this file follows the REAL confirmed-shorter/longer
  * signature at each of those, not m2c's own per-call-site guess.
  * `PlaceAimTurnChildActors` (the function physically preceding this one in the same
@@ -287,7 +287,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
     u8 var_r5_2;
     void *var_r3, *var_r27;
 
-    ActorManager *actorManager = g_actorManager;
+    Scene *scene = g_scene;
 
     if ((u8) M2C_FIELD(arg0, u8 *, 2) == 0) {
         void *tmp = M2C_FIELD(arg0, void **, 0x7B0);
@@ -381,10 +381,10 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                 M2C_FIELD(slotRec, u8 *, 0x7E) = 0U;
             }
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                fn_80134D70((s32) actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, M2C_FIELD(arg0, u8 *, 0xF));
+                fn_80134D70((s32) scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, M2C_FIELD(arg0, u8 *, 0xF));
             }
             if (((s8) M2C_FIELD(slotRec, u8 *, 0x7D) == -1) && ((s32) M2C_FIELD(slotRec, s32 *, 0x88) != -1)) {
-                fn_80134C74(actorManager->eventRecords, 0, (void *) (s32) M2C_FIELD(arg0, u8 *, 0xE), (void *) (s32) M2C_FIELD(slotRec, u8 *, 3));
+                fn_80134C74(scene->eventRecords, 0, (void *) (s32) M2C_FIELD(arg0, u8 *, 0xE), (void *) (s32) M2C_FIELD(slotRec, u8 *, 3));
             }
             if ((u16) M2C_FIELD(M2C_FIELD(slotRec, void **, 0x10), void **, 0x74) != 0 &&
                 (u16) M2C_FIELD(M2C_FIELD(M2C_FIELD(slotRec, void **, 0x10), void **, 0x74), u16 *, 0x78) == 0xC) {
@@ -450,7 +450,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
             var_r5_2 = M2C_FIELD(arg0, u8 *, 0x803);
             if (M2C_FIELD(g_renderSlotHandleTable, void **, 0x18) != NULL) {
                 void *entry = M2C_FIELD(g_renderSlotHandleTable, void **, 0x18);
-                void *base = M2C_FIELD((u8 *) actorManager->shapeTable + (M2C_FIELD(entry, u16 *, 0x14) * 8), void **, 8);
+                void *base = M2C_FIELD((u8 *) scene->shapeTable + (M2C_FIELD(entry, u16 *, 0x14) * 8), void **, 8);
                 s32 slot5 = var_r5_2;
 
                 var_r27 = (u8 *) base + 0x20;
@@ -522,8 +522,8 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                  * (0x2E8/0x2EC, 0x2F0/0x2F4) by a scalar derived from
                  * `lbl_8029C8C8 * arg0->0x2F4`, storing to 0x330/0x338 -
                  * hand-transcribed from disasm (m2c cannot decode
-                 * ps_muls0). Confirmed via ActivateActorManagerWidget's own real 2-arg
-                 * signature (game/ActivateActorManagerWidget.h) that neither scaled
+                 * ps_muls0). Confirmed via ActivateSceneView's own real 2-arg
+                 * signature (game/ActivateSceneView.h) that neither scaled
                  * value is actually passed as a call argument - this
                  * store is a genuine side effect the caller relies on
                  * elsewhere, not dead code. */
@@ -550,7 +550,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
 #endif // clang-format on
                 }
                 {
-                    void *newActor = ActivateActorManagerWidget(actorManager, 0);
+                    void *newActor = ActivateSceneView(scene, 0);
                     M2C_FIELD(newActor, s8 *, 0x2F0) = 1;
                     fn_800BDA6C(newActor);
                     SetupVec3AddPairedSingle(newActor, M2C_FIELD(rec2, void **, 0x10), lbl_8029C8D8, lbl_8029C8DC, lbl_8029C8D8);
@@ -720,12 +720,12 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
  * (`ctx+0x384`, decremented by `lbl_8029C9A4` with a `>= 0` floor-then-
  * "add back a tick" idiom when a 0x40000000 flag is set), a "state 6"
  * countdown at `ctx+0x778`/`ctx+0x8604` capped by `lbl_8029C90C`,
- * `TickChampionActorManagerFrame`/`TickChannelApproachValues`/`CallPerEligiblePlayerSlot` (actor-manager per-frame
+ * `TickChampionSceneFrame`/`TickChannelApproachValues`/`CallPerEligiblePlayerSlot` (scene per-frame
  * ticks), a shadow-length-style computation via
  * `MaybeSplitFloatToInt` (real confirmed 2-arg signature - m2c's guessed
  * 3rd argument was a live-but-unused register from the preceding float
  * multiply, not a real parameter, the same "wrong call argument" class
- * this project has hit before) storing `-frac(actorManager[0]*ctx+0x2F4)`
+ * this project has hit before) storing `-frac(scene[0]*ctx+0x2F4)`
  * into `ctx+0x860C`, and finally an OR of every active player's pad `trg`
  * bits (falling back to slot 0's own `trg` if every player's slot came up
  * empty) masked down to just bits 8/9 before being passed to the
@@ -743,7 +743,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
  *
  * After the elapsed-frame loop: ticks `DriveRumbleMotor` with the sound
  * engine's own "sfx enabled" bit (`g_currentSaveSlot+0x3E` bit 2), sets
- * the actor manager's `+0x28` field to the active player's own `+0x24`
+ * the scene's `+0x28` field to the active player's own `+0x24`
  * field once the state has advanced past 0 (else 0), and - unless the
  * project-wide frame-update-suspend flag (`g_frameUpdateSuspended`, see
  * game/MainLoop.c's own comment) is set - runs the draw
@@ -778,7 +778,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
  * glue (`GetViewportRect`/`fn_80131F4C`/`fn_8014257C`/`TransformPoint`/
  * `DrawDebugHighlightRect`/`fn_80128568`/`SetViewportRect`) is real-call-order
  * confirmed but its exact geometric purpose (a camera-relative UI
- * billboard rect, going by the actor-manager `+0xC`/`+0x4C` fields it
+ * billboard rect, going by the scene `+0xC`/`+0x4C` fields it
  * reads) is not. Of that group, `fn_8014257C` is now confirmed (via real
  * retail disasm at this exact call site, not just the name) to be the
  * SAME already-landed Mtx44 affine-invert from `game/AxisAngleToMtx44.c`
@@ -912,13 +912,13 @@ void UpdateLevelState(s32 elapsedFrames) {
                         }
                     }
 
-                    TickChampionActorManagerFrame((s32) g_actorManager, lbl_8029C9A0);
+                    TickChampionSceneFrame((s32) g_scene, lbl_8029C9A0);
                     TickChannelApproachValues(ctx + 0x808, lbl_8029C9A0);
-                    CallPerEligiblePlayerSlot(ctx, (s32) g_actorManager);
+                    CallPerEligiblePlayerSlot(ctx, (s32) g_scene);
 
                     {
                         s32 intPart;
-                        f32 shadow = g_actorManager->field0x00 * *(f32 *) (ctx + 0x2F4);
+                        f32 shadow = g_scene->field0x00 * *(f32 *) (ctx + 0x2F4);
                         *(f32 *) (ctx + 0x860C) = -MaybeSplitFloatToInt(&intPart, shadow);
                     }
 
@@ -999,9 +999,9 @@ void UpdateLevelState(s32 elapsedFrames) {
 
     if (ctx[0] >= 1 && ctx[0] < 5) {
         PlayerRecord *player = (PlayerRecord *) (ctx + (s32) ctx[0xE] * 0xA0);
-        g_actorManager->field0x28 = (s32) player->field0x24;
+        g_scene->field0x28 = (s32) player->field0x24;
     } else {
-        g_actorManager->field0x28 = 0;
+        g_scene->field0x28 = 0;
     }
 
     fn_80062460();
@@ -1019,8 +1019,8 @@ void UpdateLevelState(s32 elapsedFrames) {
             PlayerRecord *player;
             s32 j;
 
-            DrawChampionActorManagerFrame((s32) g_actorManager);
-            DispatchPlayerSubObjectsByKind(ctx, (s32) g_actorManager);
+            DrawChampionSceneFrame((s32) g_scene);
+            DispatchPlayerSubObjectsByKind(ctx, (s32) g_scene);
 
             player = (PlayerRecord *) ctx;
             for (j = 0; j < (s32) ctx[0xC]; j++) {
@@ -1177,13 +1177,13 @@ void UpdateLevelState(s32 elapsedFrames) {
                     billboardViewport[4] = savedViewport[4];
                     billboardViewport[5] = savedViewport[5];
 
-                    actorObj = g_actorManager->primaryWidget;
+                    actorObj = g_scene->activeView;
                     DrawDebugHighlightRect(savedViewport, actorObj, savedViewport[3], savedViewport[2], lbl_8029C8F8, lbl_8029C8D8,
                         lbl_8029C8F8 + lbl_8029C8FC, lbl_8029C8D8 + lbl_8029C8FC,
                         *(f32 *) ((u8 *) actorObj + 0x16C));
                     SetViewportRect(billboardViewport, 0);
-                    fn_80128568(g_actorManager->primaryWidget, cameraTarget,
-                        (s32) g_actorManager->shapeTable, 0);
+                    fn_80128568(g_scene->activeView, cameraTarget,
+                        (s32) g_scene->shapeTable, 0);
                     SetViewportRect(savedViewport, 0);
                 }
             }
@@ -1273,8 +1273,8 @@ void UpdateLevelState(s32 elapsedFrames) {
  * direct disasm), `fn_800101E4(g_levelData)`, one more conditional
  * `GameHeapFree` (`+0x5F0`), `fn_8013FC1C(g_padRumbleChannels)`,
  * `FreeAllWidgetRecords`/`ReleaseAllPadTriggerPopupRecords` (the same pair `InitLevelState` calls
- * at entry), `MaybeReleaseObjectPoolNodes(g_actorManager,
- * g_levelData+0x1164)`, `MaybeResetActorManager(g_actorManager)` (also mirrors
+ * at entry), `MaybeReleaseObjectPoolNodes(g_scene,
+ * g_levelData+0x1164)`, `MaybeResetScene(g_scene)` (also mirrors
  * `InitLevelState`), a `StopAmbientTrack` sweep from channel 7 down to 2
  * (real 1-arg signature confirmed via direct disasm of `StopAmbientTrack`
  * itself - it indexes `g_ambientSoundChannelState` by that argument;
@@ -1312,7 +1312,7 @@ void ExitLevelState(void) {
     s32 j;
 
     fn_80042700();
-    fn_8008A5BC((u8 *) g_levelData, (s32) g_actorManager);
+    fn_8008A5BC((u8 *) g_levelData, (s32) g_scene);
 
     *(s8 *) ((u8 *) &g_levelTransitionParams + 0xAB) = -1;
     *(s8 *) ((u8 *) &g_levelTransitionParams + 0xAA) = -1;
@@ -1423,8 +1423,8 @@ void ExitLevelState(void) {
     fn_8013FC1C(g_padRumbleChannels);
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
-    MaybeReleaseObjectPoolNodes(g_actorManager, ctx + 0x1164);
-    MaybeResetActorManager(g_actorManager);
+    MaybeReleaseObjectPoolNodes(g_scene, ctx + 0x1164);
+    MaybeResetScene(g_scene);
 
     for (j = 7; j >= 2; j--) {
         StopAmbientTrack(j);

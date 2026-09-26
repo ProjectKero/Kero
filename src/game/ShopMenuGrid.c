@@ -1,11 +1,11 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "m2c_macros.h"
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/ShopMenuGrid.h"
-#include "game/TickChampionActorManagerFrame.h"
+#include "game/TickChampionSceneFrame.h"
 #include "game/fn_8006E3DC.h"
 #include "game/SwitchAnimChannel.h"
 #include "game/Mtx44ToMtx33.h"
@@ -114,7 +114,7 @@
  * different real function at a different address - see
  * game/Mtx44Mtx33Convert.c); `fn_80142330` is now decompiled alongside
  * its retail-contiguous twin `fn_801421E8` in game/BuildRotationMatrices.c;
- * `TickChampionActorManagerFrame`/`fn_8006E3DC`/`fn_80026D7C`/`SwitchAnimChannel` all have real,
+ * `TickChampionSceneFrame`/`fn_8006E3DC`/`fn_80026D7C`/`SwitchAnimChannel` all have real,
  * project-wide-confirmed signatures via their own shared headers.
  * `AdvanceAnimTimerAndEvaluate` remains only signature-confirmed (its own body depends on
  * 3 more still-unclaimed keyframe-table helpers, fn_8012AD28/fn_8012A8F0/
@@ -941,7 +941,7 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
             M2C_FIELD(arg0, f32 *, 0xB8) = M2C_FIELD(arg0, f32 *, 0xB8) - one;
         }
 
-        TickChampionActorManagerFrame((s32) g_actorManager, lbl_8029DCE8);
+        TickChampionSceneFrame((s32) g_scene, lbl_8029DCE8);
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029DCE8);
     }
 }

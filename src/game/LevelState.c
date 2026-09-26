@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/DvdAssetPaths.h"
 #include "game/MainLoop.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
 #include "game/game.h"
@@ -14,7 +14,7 @@
 #include "game/LoadDvdAssetEntry.h"
 #include "game/ScaleRecord.h"
 #include "game/AllocScaleRecord.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/MaybeResetScene.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/SetTaskManagerSlot.h"
@@ -77,7 +77,7 @@ void InitLevelState(void) {
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
 
-    MaybeResetActorManager(g_actorManager);
+    MaybeResetScene(g_scene);
     MaybeSetTaskManagerSlot(0, fn_800B9B10(1));
     ResetFontAtlases();
     FreeAllWidgetRecords();

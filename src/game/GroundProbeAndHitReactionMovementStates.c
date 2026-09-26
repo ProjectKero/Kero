@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/fn_800AFFB4.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include <dolphin/mtx.h>
 #include <dolphin/mtx.h>
 #include "game/UpdateGroundLedgeProbeMovementState.h"
@@ -317,7 +317,7 @@ f32 UpdateGroundLedgeProbeMovementState(void *arg0, void *arg1, f32 farg0) {
         }
     }
 
-    found = FindNearestNodeAndCacheResult(g_actorManager->field0x1C, &sp4C);
+    found = FindNearestNodeAndCacheResult(g_scene->field0x1C, &sp4C);
     *(f32 *) (obj + 0x6C) = lbl_8029CAD4;
     *(f32 *) (obj + 0x70) = lbl_8029CAD4;
     *(f32 *) (obj + 0x74) = lbl_8029CAD4;
@@ -335,7 +335,7 @@ f32 UpdateGroundLedgeProbeMovementState(void *arg0, void *arg1, f32 farg0) {
         band = fn_80012E04(arg0, arg1, &sp4C, *(f32 *) (obj + 0x9C));
 
         if (band == 0x10) {
-            *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_actorManager->field0x1C + 0x370);
+            *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_scene->field0x1C + 0x370);
         } else {
             *(u16 *) (obj + 0x114) = 0;
         }
@@ -556,7 +556,7 @@ block_19:
         }
 
         {
-            void *actorNode = g_actorManager->field0x1C;
+            void *actorNode = g_scene->field0x1C;
             GroundProbeTreeNode *boxList = fn_800CA24C(actorNode, (Vec *) sp64, (Vec *) sp70);
             if (boxList != NULL) {
                 f32 spC;
@@ -1129,7 +1129,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
         if (*(u32 *) (obj + 0xB8) >= 0x443U) {
             void *cached = *(void **) (obj + 8);
             if (cached == NULL) {
-                void *found = FindNearestNodeAndCacheResult(g_actorManager->field0x1C, self + 0x38);
+                void *found = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
                 if (found != NULL) {
                     register void *pSelf = self + 0x5C;
                     register void *pRow = found;
@@ -1198,7 +1198,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
         if (fn_80011BA8(arg0, arg1, 0) == 0) {
             u16 sel;
 
-            *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_actorManager->field0x1C + 0x370);
+            *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_scene->field0x1C + 0x370);
             sel = *(u16 *) (obj + 0x114) & 0xFF00;
             if (sel == 0x300 || sel == 0x700 || sel == 0x400) {
                 s32 evt;
@@ -1262,7 +1262,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
         } else {
             void *cached = *(void **) (obj + 8);
             if (cached == NULL) {
-                void *found = FindNearestNodeAndCacheResult(g_actorManager->field0x1C, self + 0x38);
+                void *found = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
                 if (found != NULL) {
                     register void *pSelf = self + 0x5C;
                     register void *pRow = found;
@@ -1385,7 +1385,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
 
                 if (sel2 == 0x500) {
                     register void *a = obj + 0xAC;
-                    register void *actorNode = g_actorManager->field0x1C;
+                    register void *actorNode = g_scene->field0x1C;
                     ASM {
                         psq_l f2, 0x0(a), 0, 0
                         psq_l f1, 0x8(a), 1, 0
@@ -1393,7 +1393,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                     *(f32 *) (obj + 0x6C) = lbl_8029CAD4;
                     *(f32 *) (obj + 0x70) = lbl_8029CAD4;
                     *(f32 *) (obj + 0x74) = lbl_8029CAD4;
-                    fn_800224DC(arg0, 0x1B); /* real disasm also forwards actorManager->0x1c's own 0x360/0x368 cache and the accel-scaled reflection here (6 extra register args) - not modeled, see file's own comment */
+                    fn_800224DC(arg0, 0x1B); /* real disasm also forwards scene->0x1c's own 0x360/0x368 cache and the accel-scaled reflection here (6 extra register args) - not modeled, see file's own comment */
                     (void) actorNode;
                 } else if (sel2 == 0x300 || sel2 == 0x700 || sel2 == 0x400 || (s8) (u8) flags114 >= 0) {
                     if (sel2 != 0x300 && sel2 != 0x700 && sel2 != 0x400) {
@@ -2139,7 +2139,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                     f32 threshold;
                     s32 band;
 
-                    if (FindNearestNodeAndStoreResult(g_actorManager->field0x1C, &sp64, &threshold) == 0) {
+                    if (FindNearestNodeAndStoreResult(g_scene->field0x1C, &sp64, &threshold) == 0) {
                         threshold = lbl_8029CAE0;
                     }
                     *(s32 *) (st + 4) = sp64;
@@ -2178,7 +2178,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                         }
 
                         if (!(haveBest && best < *(f32 *) (self + 0x3C))) {
-                            void *actorNode = g_actorManager->field0x1C;
+                            void *actorNode = g_scene->field0x1C;
                             void *found = NULL;
                             GroundProbeTreeNode *list = fn_800CA24C(actorNode, (Vec *) (self + 0x38), (Vec *) &sp64);
 

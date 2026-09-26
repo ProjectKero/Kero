@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include <dolphin/pad.h>
 #include "game/CourseSelectState.h"
 #include "game/GameSystem.h"
@@ -16,7 +16,7 @@
 /* Still-unclaimed neighbor - real 4-arg call shape confirmed here AND in
  * this same file's 2 siblings (game/MaybeUpdateCourseSelectHintSubmenu.c,
  * game/MaybeUpdateCourseSelectHintCategoryBrowser.c): called every frame
- * with (state->field0x1C, 0, 0, g_actorManager->0xC) regardless of
+ * with (state->field0x1C, 0, 0, g_scene->0xC) regardless of
  * phaseEntered/widget state - since this runs across substeps 0-3
  * unconditionally, field0x1C is likely a persistent "currently displayed
  * planet actor" handle kept ticking while any of this hint-menu family is
@@ -50,7 +50,7 @@
  * - line 3 -> substep 2 (game/MaybeUpdateCourseSelectHintSubmenu.c)
  * - line 2 -> substep 3 (game/MaybeUpdateCourseSelectHintCategoryBrowser.c)
  * - any other line -> substep 0 (back to the idle/browse phase), first
- *   notifying `fn_80134D70(g_actorManager->0x44, hazardSoundSlot, NULL, ...)`
+ *   notifying `fn_80134D70(g_scene->0x44, hazardSoundSlot, NULL, ...)`
  *   IF `g_resolvedCourseHandle`'s own `hazardSoundSlot` field (see
  *   include/game/ResolvedCourseHandle.h - a file-local guess of "hint seen
  *   flag" here was superseded by the richer name game/DispatchActorMovementState.c's own
@@ -58,7 +58,7 @@
  *   (real 4-arg signature per game/fn_80134D70.h - `a`/`b`/`c` are all
  *   confirmed real values at this call site; `d` is a genuinely
  *   coincidentally-live register here - retail never reloads r6 between
- *   this function's own entry-time `g_actorManager->0xC` load and this
+ *   this function's own entry-time `g_scene->0xC` load and this
  *   call, so reusing that same local is the most plausible real value,
  *   but it isn't source-visible - flagged simplification, same class as
  *   game/MaybeUpdateCourseSelectSelection.c's own documented `soundId`/
@@ -74,7 +74,7 @@
  */
 s32 MaybeUpdateCourseSelectHintMenu(CourseSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
-    s32 actorFieldC = (s32) g_actorManager->primaryWidget;
+    s32 actorFieldC = (s32) g_scene->activeView;
 
     if (state->phaseEntered == 0) {
         state->activePopupWidget = SetupHubTransitionHintWidget(7, 0, fn_800B9B10(9));
@@ -97,7 +97,7 @@ s32 MaybeUpdateCourseSelectHintMenu(CourseSelectState *state, PadSlot *pad, f32 
         default: {
             s16 hazardSoundSlot = g_resolvedCourseHandle.hazardSoundSlot;
             if (hazardSoundSlot != 0) {
-                fn_80134D70((s32) g_actorManager->eventRecords, hazardSoundSlot, NULL, actorFieldC);
+                fn_80134D70((s32) g_scene->eventRecords, hazardSoundSlot, NULL, actorFieldC);
             }
             return 0;
         }

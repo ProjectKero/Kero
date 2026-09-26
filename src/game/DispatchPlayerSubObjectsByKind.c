@@ -2,7 +2,7 @@
 #include "game/GameState.h"
 #include "game/DispatchPlayerSubObjectsByKind.h"
 #include "game/fn_8008A5BC.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/PoolNodeList.h"
 
 /* Real .sbss global holding a pointer to the level data blob - same
@@ -23,23 +23,23 @@ extern void *g_levelData;
  * +0x2B4 word array - the SAME per-player pointer array this file's
  * own DispatchPlayerSubObjectsByKind reads (confirmed sibling): for
  * each nonzero entry, calls
- * MaybeReleasePoolNode(g_actorManager->actorPool, entry, <unused>).
+ * MaybeReleasePoolNode(g_scene->actorPool, entry, <unused>).
  * Neither of this function's own 2 formal parameters is actually read
- * (both `ctx`/`actorManager` are dead - confirmed via ground-truth
- * disasm, the body independently re-reads g_levelData/g_actorManager
+ * (both `ctx`/`scene` are dead - confirmed via ground-truth
+ * disasm, the body independently re-reads g_levelData/g_scene
  * via their own sda21 slots) - kept per the header's own already-
  * established signature, matching all 3 real callers' deliberate
  * (if unread) argument setup. Was previously unclaimed, address-
  * contiguous right before this file's own DispatchPlayerSubObjectsByKind.
  */
-void fn_8008A5BC(void *ctx, s32 actorManager) {
+void fn_8008A5BC(void *ctx, s32 scene) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
         void *node = *(void **) ((u8 *) g_levelData + 0x2A8 + i * 4);
 
         if (node != NULL) {
-            MaybeReleasePoolNode((s32) g_actorManager->actorPool, node, NULL);
+            MaybeReleasePoolNode((s32) g_scene->actorPool, node, NULL);
         }
     }
 }
@@ -51,11 +51,11 @@ extern u8 lbl_8024FC50[0x50];
  * @note Size: 0x138
  * @note Match: 88.46% (fuzzy)
  *
- * Called from LevelStateUpdate.c as `DispatchPlayerSubObjectsByKind(ctx, g_actorManager)` -
+ * Called from LevelStateUpdate.c as `DispatchPlayerSubObjectsByKind(ctx, g_scene)` -
  * `ctx` is confirmed genuinely unused (never read in the disasm, only `r4`/
- * `actorManager` is saved in the prologue). `actorManager` is really a
+ * `scene` is saved in the prologue). `scene` is really a
  * pointer value (dereferenced with `+0xC`), but kept as the existing `s32`
- * per project convention - `g_actorManager` itself is scattered-extern
+ * per project convention - `g_scene` itself is scattered-extern
  * declared as `s32` across ~31 call sites project-wide (a real but
  * out-of-scope cleanup, see kero_header_consolidation memory), so a `void*`
  * parameter here would need an explicit cast at every one of those callers
@@ -68,7 +68,7 @@ extern u8 lbl_8024FC50[0x50];
  * sub-object and indirectly calls `lbl_8024FC50[kind]` (the same real
  * function-pointer dispatch table already reverse-engineered from THIS
  * exact call site's own disasm - see that table's own comment in
- * game/sweep_data/sweep_data_8024B138.c) as `handler(actorManager->0xC,
+ * game/sweep_data/sweep_data_8024B138.c) as `handler(scene->0xC,
  * subObject)`. Kept as an opaque byte array + raw indexed call (matching
  * the table's own existing declaration) rather than redeclaring a
  * conflicting struct type across translation units - none of the 20
@@ -81,11 +81,11 @@ extern u8 lbl_8024FC50[0x50];
  * identical dispatch blocks has the same small register-tiebreak (retail
  * keeps the sub-object pointer in r5 and the table base in r3 through the
  * indexed load, this compiles with them swapped) plus a scheduling
- * difference in when `actorManager->0xC` is loaded relative to the
+ * difference in when `scene->0xC` is loaded relative to the
  * indirect-call setup; tried both an inlined single-expression call and
  * reordering reads, neither improved it - not chased further.
  */
-void DispatchPlayerSubObjectsByKind(void *ctx, s32 actorManager) {
+void DispatchPlayerSubObjectsByKind(void *ctx, s32 scene) {
     s32 i;
     void *player;
     void *sub;
@@ -99,25 +99,25 @@ void DispatchPlayerSubObjectsByKind(void *ctx, s32 actorManager) {
             if (sub != NULL) {
                 kind = *(u16 *) ((u8 *) sub + 0xC);
                 handler = *(void (**)(s32, void *)) (lbl_8024FC50 + kind * 4);
-                handler(*(s32 *) ((u8 *) actorManager + 0xC), player);
+                handler(*(s32 *) ((u8 *) scene + 0xC), player);
             }
             sub = *(void **) ((u8 *) player + 0x6C);
             if (sub != NULL) {
                 kind = *(u16 *) ((u8 *) sub + 0xC);
                 handler = *(void (**)(s32, void *)) (lbl_8024FC50 + kind * 4);
-                handler(*(s32 *) ((u8 *) actorManager + 0xC), player);
+                handler(*(s32 *) ((u8 *) scene + 0xC), player);
             }
             sub = *(void **) ((u8 *) player + 0x70);
             if (sub != NULL) {
                 kind = *(u16 *) ((u8 *) sub + 0xC);
                 handler = *(void (**)(s32, void *)) (lbl_8024FC50 + kind * 4);
-                handler(*(s32 *) ((u8 *) actorManager + 0xC), player);
+                handler(*(s32 *) ((u8 *) scene + 0xC), player);
             }
             sub = *(void **) ((u8 *) player + 0x74);
             if (sub != NULL) {
                 kind = *(u16 *) ((u8 *) sub + 0xC);
                 handler = *(void (**)(s32, void *)) (lbl_8024FC50 + kind * 4);
-                handler(*(s32 *) ((u8 *) actorManager + 0xC), player);
+                handler(*(s32 *) ((u8 *) scene + 0xC), player);
             }
         }
     }

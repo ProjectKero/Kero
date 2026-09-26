@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/PoolNodeList.h"
 
 
@@ -13,7 +13,7 @@
  * `sub->0x40` load used for the `!= 0` check - that field value itself
  * IS MaybeReleasePoolNode's 2nd argument, not a separate 1-arg call):
  * if ctx->0x74's +0x40 pool-node handle is set, releases it via
- * MaybeReleasePoolNode(g_actorManager->0x48, node) and clears it. Then
+ * MaybeReleasePoolNode(g_scene->0x48, node) and clears it. Then
  * unconditionally copies sub's own +0x30/+0x34 field pair (adjacent, and
  * genuinely copied together as a single 8-byte struct - retail loads
  * both before storing either) into ctx's own +0x38/+0x3c fields, copies
@@ -25,7 +25,7 @@
  * mark-as-2 ending) not confirmed.
  *
  * NonMatching, 2/30 insns (raw_bytes_match): same confirmed
- * `g_actorManager->actorPool`-into-r3-vs-r5 call-argument register
+ * `g_scene->actorPool`-into-r3-vs-r5 call-argument register
  * tiebreak as game/FinishHitReaction.c's MaybeFinishHitReaction (see
  * that file's own doc comment) - not reachable via source reordering.
  */
@@ -36,7 +36,7 @@ void fn_8004D4B8(void *ctx) {
     void *node = *(void **) ((u8 *) sub + 0x40);
 
     if (node != NULL) {
-        MaybeReleasePoolNode((s32) g_actorManager->actorPool, node, g_actorManager);
+        MaybeReleasePoolNode((s32) g_scene->actorPool, node, g_scene);
         *(u32 *) ((u8 *) sub + 0x40) = 0;
     }
     *(U32Pair *) ((u8 *) ctx + 0x38) = *(U32Pair *) ((u8 *) sub + 0x30);

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/fn_80139C24.h"
 #include "game/UpdateSlotModeIntegrator.h"
 #include "game/SharedConstants.h"
@@ -60,7 +60,7 @@ void UpdateSlotModeIntegrator(void *ctx, f32 dt) {
 
         if (pendingId == 4 || (flags & 0x00200000)) {
             rate = (lbl_8029CA5C * rate)
-                + (rate * fn_80139C24(g_actorManager, g_actorManager->field0x00, lbl_8029CA20, lbl_8029CA5C, lbl_8029C9BC));
+                + (rate * fn_80139C24(g_scene, g_scene->field0x00, lbl_8029CA20, lbl_8029CA5C, lbl_8029C9BC));
         } else if (pendingId == 8) {
             rate *= lbl_8029CA70;
         }

@@ -5,7 +5,7 @@
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/PSMathAsm.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/AlignedMtx44.h"
 #include "game/SharedConstants.h"
 
@@ -86,7 +86,7 @@ extern const f32 kRsqrtNRCoeffs; /* real {3.0f, 0.5f} pair, see game/Vec3Normali
  *   success, writes the interpolated local-space hit point directly into
  *   `*out` via `ps_madds0`+`psq_st`, then:
  *   - type 3: accepts if the hit point's local XZ falls within `node`'s
- *     own shape radius (`g_actorManager->0x4c[node->shapeIndex]`'s
+ *     own shape radius (`g_scene->0x4c[node->shapeIndex]`'s
  *     `+8`-pointed-to shape data's `+0x1c` field) of the local origin - a
  *     circle-footprint containment test, same shape-data lookup idiom as
  *     game/ResolveSweepVsCapsuleNode.c's own `shapeData->0x1c` radius field.
@@ -377,7 +377,7 @@ type3:
         }
 
         if (hit) {
-            void *shapeEntry = (u8 *) ((u8 *) g_actorManager->shapeTable) +
+            void *shapeEntry = (u8 *) ((u8 *) g_scene->shapeTable) +
                                 (n->shapeIndex * 8);
             void *shapeData = *(void **) ((u8 *) shapeEntry + 8);
             f32 radius = *(f32 *) ((u8 *) shapeData + 0x1c);
@@ -404,7 +404,7 @@ type2:
         deltaC[1] = worldCenter[1] - probes[0][1];
         deltaC[2] = worldCenter[2] - probes[0][2];
 
-        shapeEntry = (u8 *) ((u8 *) g_actorManager->shapeTable) + (n->shapeIndex * 8);
+        shapeEntry = (u8 *) ((u8 *) g_scene->shapeTable) + (n->shapeIndex * 8);
         shapeData = *(void **) ((u8 *) shapeEntry + 8);
         radius = *(f32 *) ((u8 *) shapeData + 0x1c);
 

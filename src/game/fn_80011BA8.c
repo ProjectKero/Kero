@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/CollisionNode.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/fn_80011BA8.h"
 #include "game/fn_800CA24C.h"
 #include "game/fn_800C98EC.h"
@@ -19,12 +19,12 @@ extern f32 lbl_8029CAF0; /* 0.25f */
 /* fn_800B6FE0/fn_800B0384 are now landed in game/fn_800B6FE0.c/
  * game/fn_800B0384.c - see those files' own doc comments for their real
  * behavior. NOTE: an earlier pass's claim here that both take
- * `g_actorManager->field0x1C` as their first argument was WRONG -
+ * `g_scene->field0x1C` as their first argument was WRONG -
  * ground-truth disasm at both functions' own bodies confirms fn_800B6FE0's
  * first argument really is `actor` (this file's own first parameter, a
  * real struct sharing CollisionNode's own extentMin@0x20/extentMax@0x2c/
  * pos@0x38 layout) and fn_800B0384 takes only `outBuf` (it reads
- * g_actorManager directly itself); neither reads g_actorManager->
+ * g_scene directly itself); neither reads g_scene->
  * field0x1C at all. KNOWN BUG (not fixed here, see fn_800B0384.c's own
  * doc comment): this file's own `sp24` local passed to fn_800B0384 below
  * never initializes its `+4..+0x10` field (the query point fn_800B0384
@@ -40,7 +40,7 @@ extern f32 lbl_8029CAF0; /* 0.25f */
  * (game/UpdateHoleCompletionMovementState.c) - see include/game/fn_80011BA8.h's own comment.
  *
  * A ground/ledge-probe classifier: tries a handful of already-existing
- * (still-unclaimed) search helpers against `g_actorManager->field0x1C`'s
+ * (still-unclaimed) search helpers against `g_scene->field0x1C`'s
  * collision context, then walks the `CollisionNode` result list returned
  * by `fn_800B6FE0` looking for the highest-Y steppable node
  * (`TestVerticalProbeVsCollisionNode`'s own `out[1]`), then runs one more
@@ -67,9 +67,9 @@ s32 fn_80011BA8(void *actor, void *obj, void **hitOut) {
     u8 sp24[0x34];
     s32 bits;
 
-    candidate = fn_800CA24C(g_actorManager->field0x1C, (Vec *) ((u8 *) obj + 0xec), actorPos);
+    candidate = fn_800CA24C(g_scene->field0x1C, (Vec *) ((u8 *) obj + 0xec), actorPos);
     if (candidate != NULL) {
-        void *hit = fn_800C98EC(g_actorManager->field0x1C, candidate, actorPos, NULL);
+        void *hit = fn_800C98EC(g_scene->field0x1C, candidate, actorPos, NULL);
         if (hit != NULL && *(f32 *) ((u8 *) hit + 4) < lbl_8029CAD4) {
             code = 5;
         } else {
@@ -82,10 +82,10 @@ s32 fn_80011BA8(void *actor, void *obj, void **hitOut) {
              * into this pointer - see that file's own header comment. The
              * previous `f32 tmp` was undersized. */
             Vec tmp;
-            if (fn_800CAEE0(g_actorManager->field0x1C, candidate, (Vec *) ((u8 *) obj + 0xec), actorPos, &tmp) != 0) {
+            if (fn_800CAEE0(g_scene->field0x1C, candidate, (Vec *) ((u8 *) obj + 0xec), actorPos, &tmp) != 0) {
                 best = tmp.y;
                 code = 0;
-            } else if (fn_800CB750(g_actorManager->field0x1C, candidate, actorPos, &best) != 0) {
+            } else if (fn_800CB750(g_scene->field0x1C, candidate, actorPos, &best) != 0) {
                 code = 0;
             }
         }

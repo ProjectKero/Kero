@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/OpSetGameContextByte0x2F0.h"
 
 
@@ -10,10 +10,10 @@
  * @note Match: 100% (fuzzy)
  *
  * Real first arg (r3) is dead - truncates the s32 at `end`-4 into
- * g_actorManager->0xC's own +0x2F0 byte field. Same g_actorManager global as
+ * g_scene->0xC's own +0x2F0 byte field. Same g_scene global as
  * game/FinishHitReaction.c.
  */
 void OpSetGameContextByte0x2F0(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
-    *(u8 *) ((u8 *) g_actorManager->primaryWidget + 0x2F0) = *(s32 *) (end - 4);
+    *(u8 *) ((u8 *) g_scene->activeView + 0x2F0) = *(s32 *) (end - 4);
 }

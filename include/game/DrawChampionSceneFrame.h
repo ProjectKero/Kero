@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void DrawChampionActorManagerFrame(s32 actorManager);
+void DrawChampionSceneFrame(s32 scene);
 
 #endif

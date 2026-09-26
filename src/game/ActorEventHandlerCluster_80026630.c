@@ -3,7 +3,7 @@
 #include <game/GameState.h>
 #include "game/MaybeLinkPoolNodeToChain.h"
 #include "game/ResolveRelOffsetEntry.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/OpGetIndirectU16ArrayField0x46.h"
 #include "game/RenderPipelineState.h"
 
@@ -79,7 +79,7 @@ void OpGetIndirectU16ArrayField0x46(ActorEventRecord *dest, void *stackRaw) {
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: walks the linked list at `stack[-1]`'s own
  * +0x8 field (each node's own +0x4 is the next pointer), calling
- * MaybeLinkPoolNodeToChain(g_actorManager's own +0x4C field, `stack[-2]`'s own +0x14
+ * MaybeLinkPoolNodeToChain(g_scene's own +0x4C field, `stack[-2]`'s own +0x14
  * u16, node's own +0x14 u16) for each node (not independently landed -
  * a pool/link-table helper); if the node's own +0x10 bit 0x4 is set, ORs
  * 0x20 into the returned pointer's own +0xC byte. After the loop, ORs
@@ -93,7 +93,7 @@ void OpForwardFlagsToChain(ActorEventRecord *record, void *stack) {
     u8 *node = *(u8 **) (arg2 + 0x8);
 
     while (node != NULL) {
-        void *ret = MaybeLinkPoolNodeToChain(g_actorManager->shapeTable,
+        void *ret = MaybeLinkPoolNodeToChain(g_scene->shapeTable,
                                  *(u16 *) (arg1 + 0x14),
                                  *(u16 *) (node + 0x14));
 

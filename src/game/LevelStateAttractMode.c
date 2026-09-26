@@ -3,7 +3,7 @@
 #include "game/SfxBank.h"
 #include "game/StateAssetTable.h"
 #include "game/MainLoop.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/DvdReadMode.h"
 #include <dolphin/mtx.h>
 #include <string.h>
@@ -13,7 +13,7 @@
 #include "game/SaveSlotState.h"
 #include "game/ConditionalHeapFree2.h"
 #include "game/InitObjectPoolNodes.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/MaybeResetScene.h"
 #include "game/AllocActor.h"
 #include "game/fn_800AD458.h"
 #include "game/FindNearestNodeAndStoreResult.h"
@@ -123,27 +123,27 @@ extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStat
  *
  * Remaining gap: this compile keeps one more callee-saved register than
  * retail (r23-r31 vs r24-r31) and a 0x10-larger stack frame, shifting
- * register choices throughout; moving the `actorManager` local to the top
+ * register choices throughout; moving the `scene` local to the top
  * of the declarations had no effect.
  */
 void MaybeInitLevelStateAttractMode(void) {
     u8 *ctx;
     s32 i;
-    ActorManager *actorManager;
+    Scene *scene;
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
 
-    /* Cache g_actorManager into a local, matching retail's own register
+    /* Cache g_scene into a local, matching retail's own register
      * allocation: ground-truth disasm shows it read ONCE (into r28) right at
-     * function entry and reused across MaybeResetActorManager/fn_800AD458/
+     * function entry and reused across MaybeResetScene/fn_800AD458/
      * InitObjectPoolNodes/fn_800ABFE0/the 2 ->0xC field reads below,
      * while the 2 ->0x44 field reads (fn_80134D70's arg) and the
      * FindNearestNodeAndStoreResult call's own 1st arg re-read the raw global fresh - kept as
-     * literal g_actorManager reads at those 3 sites, same shape as the
+     * literal g_scene reads at those 3 sites, same shape as the
      * confirmed sibling fix in game/LevelStateStrokePlay.c. */
-    actorManager = g_actorManager;
+    scene = g_scene;
 
-    MaybeResetActorManager(actorManager);
+    MaybeResetScene(scene);
     lbl_8029C158 = kRoundDataField0x3CZero;
     MaybeSetTaskManagerSlot(0, fn_800B9B10(1));
     ResetFontAtlases();
@@ -159,8 +159,8 @@ void MaybeInitLevelStateAttractMode(void) {
     ctx[0x85F1] = g_levelTransitionParams.exitReason;
 
     SetDvdReadMode(1);
-    fn_800AD458(actorManager, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], 1, (s32) fn_80095334);
-    InitObjectPoolNodes(actorManager, ctx + 0x1164, 0);
+    fn_800AD458(scene, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], 1, (s32) fn_80095334);
+    InitObjectPoolNodes(scene, ctx + 0x1164, 0);
 
     {
         /* 2 environment "zone" descriptor copies (3 words each) picked by
@@ -203,7 +203,7 @@ void MaybeInitLevelStateAttractMode(void) {
             *(f32 *) ((u8 *) actorObj + 0x38) = *(f32 *) &entry[4];
             *(f32 *) ((u8 *) actorObj + 0x40) = heightTarget;
             *(f32 *) ((u8 *) actorObj + 0x3C) = kRoundDataField0x3CZero;
-            FindNearestNodeAndStoreResult(g_actorManager->field0x1C, (u8 *) actorObj + 0x38, &adjusted);
+            FindNearestNodeAndStoreResult(g_scene->field0x1C, (u8 *) actorObj + 0x38, &adjusted);
             *(f32 *) ((u8 *) actorObj + 0x3C) = adjusted;
         }
     }
@@ -216,7 +216,7 @@ void MaybeInitLevelStateAttractMode(void) {
     for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++) {
         u8 *tmpl = (u8 *) &g_resolvedCourseHandle.templates[i];
         u8 kind = tmpl[0];
-        void *obj = fn_800ABFE0(actorManager, &g_courseEntityModels[kind - 1].msfPath, g_courseEntityModels[kind - 1].name);
+        void *obj = fn_800ABFE0(scene, &g_courseEntityModels[kind - 1].msfPath, g_courseEntityModels[kind - 1].name);
 
         if (obj != NULL) {
             void *sub = *(void **) ((u8 *) obj + 0x74);
@@ -323,8 +323,8 @@ void MaybeInitLevelStateAttractMode(void) {
 
     *(s32 *) (ctx + 0x2CC) = 0x5DC;
     fn_8006D57C(ctx + 0x808);
-    *(s32 *) ((u8 *) actorManager->primaryWidget + 0x2F0) = 1;
-    SetupVec3AddPairedSingle(actorManager->primaryWidget, ctx + 0x18, kRoundDataField0x3CZero,
+    *(s32 *) ((u8 *) scene->activeView + 0x2F0) = 1;
+    SetupVec3AddPairedSingle(scene->activeView, ctx + 0x18, kRoundDataField0x3CZero,
         lbl_8029E9F4, kRoundDataField0x3CZero);
     *(f32 *) (ctx + 0x8600) = lbl_8029E9E0;
     fn_80066F10(ctx + 0x10000);
@@ -332,7 +332,7 @@ void MaybeInitLevelStateAttractMode(void) {
     *(ScaleRecord **) (ctx + 0x85F4) = AllocScaleRecord();
 
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-        fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);
+        fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);
     }
 
     colorStart.c = kFadeColorBlackOpaqueAttractMode;

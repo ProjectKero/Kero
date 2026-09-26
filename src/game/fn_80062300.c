@@ -37,7 +37,7 @@ s32 fn_80062300(void) {
 
 #include "game/fn_80062350.h"
 #include "game/fn_80134D70.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/Actor.h"
 #include "game/InvokeMarkerCallbackA.h"
 
@@ -64,7 +64,7 @@ extern const f32 kExtraDataField0x2CZero; /* 0.0f - see game/fn_80050F90.c's
  * (possibly updated) +0x1C halfword becomes the leftover value later
  * forwarded to fn_80134D70. Then: clears bit 0x4 of `a`'s own flags,
  * and if bit 0x800000 is set, dispatches via
- * fn_80134D70(g_actorManager->eventRecords, a->unk18, a, leftoverValue)
+ * fn_80134D70(g_scene->eventRecords, a->unk18, a, leftoverValue)
  * (same call shape as game/FinishHitReaction.c's own dispatch, but with
  * a computed 4th arg instead of a literal). Sets bit 0x40 on the
  * substruct's own +0x1F byte, plays sound 0x168 at `a`'s own +0x38
@@ -72,7 +72,7 @@ extern const f32 kExtraDataField0x2CZero; /* 0.0f - see game/fn_80050F90.c's
  * byte as 1, and resets its own +0x2C float to 0. Was previously
  * unclaimed, address-contiguous right after this file's own
  * fn_80062300; no real caller found via static analysis. Real
- * struct/field names past the confirmed Actor/ActorManager fields
+ * struct/field names past the confirmed Actor/Scene fields
  * unconfirmed - kept as raw offsets.
  */
 s32 fn_80062350(void *a) {
@@ -108,7 +108,7 @@ s32 fn_80062350(void *a) {
         actor->flags &= ~4;
 
         if (actor->flags & 0x800000) {
-            fn_80134D70((s32) g_actorManager->eventRecords, actor->unk18, actor, leftover);
+            fn_80134D70((s32) g_scene->eventRecords, actor->unk18, actor, leftover);
         }
 
         {

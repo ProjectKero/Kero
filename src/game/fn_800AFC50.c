@@ -2,7 +2,7 @@
 #include <dolphin/mtx.h>
 #include "game/fn_800AFC50.h"
 #include "game/CollisionNode.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/TransformPoint.h"
@@ -36,7 +36,7 @@ extern f32 lbl_8029ED3C; /* 8400.0f - per-edge outside tolerance for the point-i
  * (`extentMin`/`extentMax` X and Z only - no Y test, this is a vertical
  * probe).
  *
- * Otherwise looks up `node`'s shape record via `g_actorManager->
+ * Otherwise looks up `node`'s shape record via `g_scene->
  * shapeTable[node->shapeIndex * 8]`'s own `+8`-pointed-to shape data (same
  * lookup idiom as game/TestVerticalProbeVsCollisionNode.c's own
  * `shapeData->0x1c` radius field), bails if `shapeData->0xc & 1` is clear
@@ -114,7 +114,7 @@ s32 fn_800AFC50(void *buf) {
         return 0;
     }
 
-    shapeEntry = (u8 *) g_actorManager->shapeTable + (node->shapeIndex * 8);
+    shapeEntry = (u8 *) g_scene->shapeTable + (node->shapeIndex * 8);
     shapeData = *(u8 **) ((u8 *) shapeEntry + 8);
 
     if (!(*(u8 *) (shapeData + 0xc) & 1)) {

@@ -4,13 +4,13 @@
 #include "game/StateAssetTable.h"
 #include "game/SelectScreenState.h"
 #include "game/MainLoop.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/DvdReadMode.h"
 #include <dolphin/mtx.h>
 #include <string.h>
 #include "game/CourseSelectState.h"
 #include "game/LevelTransitionParams.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/MaybeResetScene.h"
 #include "game/SetTaskManagerSlot.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/GameHeap.h"
@@ -66,12 +66,12 @@ extern f32 lbl_8029D3FC; /* -4.5 */
  * @note Match: 76.82% (fuzzy)
  *
  * GAME_STATE_COURSE_SELECT (3)'s real init. Allocates+zeroes the 0x230-byte
- * CourseSelectState blob, resets the actor manager/font atlases (same
+ * CourseSelectState blob, resets the scene/font atlases (same
  * shell as game/CharacterSelectState.c's own Init), preloads this screen's
  * asset tables via fn_800AD458, then does the REAL 3D CAROUSEL SETUP:
  *
  * 1) Spawns/configures a PRIMARY planet actor via
- *    fn_800ABFE0(actorManager, g_courseSelectModels, g_courseSelectModels[1]) and builds
+ *    fn_800ABFE0(scene, g_courseSelectModels, g_courseSelectModels[1]) and builds
  *    its own Y-axis rotation submatrix by calling
  *    game/BuildRotationMatrices.c's own `fn_801420F8(mtx, pi)` - a REAL
  *    Mtx44 rotation-matrix build (Mtx44Identity + SinCosPoly), copying the
@@ -122,12 +122,12 @@ extern f32 lbl_8029D3FC; /* -4.5 */
  * same bar as game/UpdateVsArenaSetupState.c).
  */
 void MaybeInitCourseSelectState(void) {
-    ActorManager *actorManager = g_actorManager;
+    Scene *scene = g_scene;
     CourseSelectState *state;
     void *primaryActor;
     s32 i;
 
-    MaybeResetActorManager(actorManager);
+    MaybeResetScene(scene);
     MaybeSetTaskManagerSlot(0, fn_800B9B10(1));
     ResetFontAtlases();
     FreeAllWidgetRecords();
@@ -139,9 +139,9 @@ void MaybeInitCourseSelectState(void) {
     state->phase = 0;
     SetDvdReadMode(1);
 
-    fn_800AD458(actorManager, g_stateAssetTable, 0, 0);
+    fn_800AD458(scene, g_stateAssetTable, 0, 0);
 
-    primaryActor = fn_800ABFE0(actorManager, &g_courseSelectModels[0].msfPath, g_courseSelectModels[0].name);
+    primaryActor = fn_800ABFE0(scene, &g_courseSelectModels[0].msfPath, g_courseSelectModels[0].name);
     state->field0x1C = primaryActor;
     if (primaryActor != NULL) {
         u8 *a = (u8 *) primaryActor;
@@ -178,7 +178,7 @@ void MaybeInitCourseSelectState(void) {
     for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++) {
         u8 *tmpl = (u8 *) &g_resolvedCourseHandle.templates[i];
         ScaledModelAsset *kind = &g_courseSelectModels[tmpl[0]];
-        void *actor = fn_800ABFE0(actorManager, &kind->msfPath, kind->name);
+        void *actor = fn_800ABFE0(scene, &kind->msfPath, kind->name);
 
         state->planetActors[i] = actor;
         if (actor == NULL) {
@@ -293,22 +293,22 @@ void MaybeInitCourseSelectState(void) {
     }
     SetSyncDvdRead();
 
-    /* actorManager->0xC is the same real player/render sub-object
+    /* scene->0xC is the same real player/render sub-object
      * game/fn_800AD458.c's own comment already documents at that offset -
      * fed here to SetVec3/SetupVec3AddPairedSingle as an f32* / actor pointer, then
      * to fn_80043F9C alongside `state`. fn_80043F9C's real 5-arg signature
      * is already confirmed via game/CharacterSelectState.c's own direct
-     * call site (`fn_80043F9C(state, actorManager, slot, a, b)`); this
+     * call site (`fn_80043F9C(state, scene, slot, a, b)`); this
      * call site doesn't explicitly set the 3rd-5th arguments, so real
      * retail relies on whatever's coincidentally still live in
      * r5/f1/f2 - passing NULL/0.0f/1.0f here is a flagged, honest
      * simplification, not a byte-exact transcription. */
     {
-        u8 *playerObj = (u8 *) actorManager->primaryWidget;
+        u8 *playerObj = (u8 *) scene->activeView;
         playerObj[0x2f0] = 5;
         SetVec3((f32 *) playerObj, lbl_8029D390, lbl_8029D3F8, lbl_8029D3FC);
         SetupVec3AddPairedSingle(playerObj, state->field0x1C, lbl_8029D390, lbl_8029D384, lbl_8029D390);
-        fn_80043F9C(state, actorManager, NULL, lbl_8029D390, lbl_8029D384);
+        fn_80043F9C(state, scene, NULL, lbl_8029D390, lbl_8029D384);
     }
 
     /* per-world-unlock-flag scan: 0x22 (34) entries tested against a real

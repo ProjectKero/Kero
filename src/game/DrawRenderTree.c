@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/BuildAndFlushRenderSlotChildren.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ClassifyNodeWorldAabbCorners.h"
@@ -25,7 +25,7 @@
  * Draws the nodes DrawRenderTree deferred (the list starting at `node`,
  * linked through resultNext).
  */
-void DrawDeferredNodes(ActorManager *mgr, CollisionNode *node) {
+void DrawDeferredNodes(Scene *mgr, CollisionNode *node) {
     s32 state;
 
     do {
@@ -39,11 +39,11 @@ void DrawDeferredNodes(ActorManager *mgr, CollisionNode *node) {
                     u8 kind = node->unk17;
 
                     if (kind == 0x1C) {
-                        BuildAndFlushRenderSlotChildren(mgr->primaryWidget, node, mgr->shapeTable, 0);
+                        BuildAndFlushRenderSlotChildren(mgr->activeView, node, mgr->shapeTable, 0);
                         break;
                     }
                     if (kind == 0x1F && (node->unk18[3] & 0x3F) == 9U) {
-                        fn_80062174(mgr->primaryWidget, node, mgr->shapeTable);
+                        fn_80062174(mgr->activeView, node, mgr->shapeTable);
                         break;
                     }
                 }
@@ -51,9 +51,9 @@ void DrawDeferredNodes(ActorManager *mgr, CollisionNode *node) {
                     s32 drawn;
 
                     if (flags & 0x04000000) {
-                        drawn = fn_80128E40(mgr->primaryWidget, node, mgr->shapeTable, NULL);
+                        drawn = fn_80128E40(mgr->activeView, node, mgr->shapeTable, NULL);
                     } else {
-                        drawn = fn_80129A10(mgr->primaryWidget, node, mgr->shapeTable, NULL);
+                        drawn = fn_80129A10(mgr->activeView, node, mgr->shapeTable, NULL);
                     }
                     if (drawn > 0 && (node->flags & 0x20000)) {
                         QueueActorMarkerNode(mgr->slotDescriptorBlock, node);
@@ -61,15 +61,15 @@ void DrawDeferredNodes(ActorManager *mgr, CollisionNode *node) {
                 }
                 break;
             case 4:
-                if (fn_80129364(mgr->primaryWidget, node, node->unk17 == 6) > 0 && (node->flags & 0x20000)) {
+                if (fn_80129364(mgr->activeView, node, node->unk17 == 6) > 0 && (node->flags & 0x20000)) {
                     QueueActorMarkerNode(mgr->slotDescriptorBlock, node);
                 }
                 break;
             case 5:
-                fn_80128750(mgr->primaryWidget, node, 0);
+                fn_80128750(mgr->activeView, node, 0);
                 break;
             case 10:
-                fn_80051F3C(mgr->primaryWidget, node);
+                fn_80051F3C(mgr->activeView, node);
                 break;
             }
         }
@@ -85,7 +85,7 @@ void DrawDeferredNodes(ActorManager *mgr, CollisionNode *node) {
  * branch nodes with their matrices concatenated onto it. MWCC inlines the
  * recursion three levels deep.
  */
-void DrawTransformedSubtree(ActorManager *mgr, CollisionNode *parent, AlignedMtx44 *parentMtx) {
+void DrawTransformedSubtree(Scene *mgr, CollisionNode *parent, AlignedMtx44 *parentMtx) {
     AlignedMtx44 mtx = *parentMtx;
     CollisionNode *node;
 
@@ -98,18 +98,18 @@ void DrawTransformedSubtree(ActorManager *mgr, CollisionNode *parent, AlignedMtx
         case 12:
             if (!(node->flags & 0xC0)) {
                 if (!(node->flags & 0x04000000)) {
-                    fn_80129A10(mgr->primaryWidget, node, mgr->shapeTable, mtx.m);
+                    fn_80129A10(mgr->activeView, node, mgr->shapeTable, mtx.m);
                 } else {
-                    fn_80128E40(mgr->primaryWidget, node, mgr->shapeTable, mtx.m);
+                    fn_80128E40(mgr->activeView, node, mgr->shapeTable, mtx.m);
                 }
             }
             break;
         case 2:
             if (!(node->flags & 0xC0) && node->child != NULL &&
-                ClassifyNodeWorldAabbCorners(mgr->primaryWidget, node, 6, mgr->primaryWidget->planes) != -1) {
+                ClassifyNodeWorldAabbCorners(mgr->activeView, node, 6, mgr->activeView->planes) != -1) {
                 AlignedMtx44 childMtx;
 
-                fn_801402A8(&childMtx, &mgr->primaryWidget->viewMtx, &mtx);
+                fn_801402A8(&childMtx, &mgr->activeView->viewMtx, &mtx);
                 DrawTransformedSubtree(mgr, node, &childMtx);
             }
             break;
@@ -118,7 +118,7 @@ void DrawTransformedSubtree(ActorManager *mgr, CollisionNode *parent, AlignedMtx
 }
 
 /* Queues a type-5 node on the manager's deferred list. */
-static inline void DeferNode(ActorManager *mgr, CollisionNode *node) {
+static inline void DeferNode(Scene *mgr, CollisionNode *node) {
     if (!(node->flags & 0x40)) {
         node->resultNext = mgr->deferredNodes;
         mgr->deferredNodes = node;
@@ -134,7 +134,7 @@ static inline void DeferNode(ActorManager *mgr, CollisionNode *node) {
  * (the root never is), type-9 branches draw through
  * DrawTransformedSubtree, and type-5 nodes flagged 0x40000 are deferred.
  */
-void DrawRenderTree(ActorManager *mgr, CollisionNode *node) {
+void DrawRenderTree(Scene *mgr, CollisionNode *node) {
     s32 state;
 
     do {
@@ -149,15 +149,15 @@ void DrawRenderTree(ActorManager *mgr, CollisionNode *node) {
             case 2:
                 if (!(node->flags & 0x20000040) && node->child != NULL &&
                     (mgr->poolNodeListHead == node ||
-                     ClassifyNodeWorldAabbCorners(mgr->primaryWidget, node, 6, mgr->primaryWidget->planes) != -1)) {
+                     ClassifyNodeWorldAabbCorners(mgr->activeView, node, 6, mgr->activeView->planes) != -1)) {
                     DrawRenderTree(mgr, node->child);
                 }
                 break;
             case 9:
                 if (!(node->flags & 0x20000040) && node->child != NULL &&
                     (mgr->poolNodeListHead == node ||
-                     ClassifyNodeWorldAabbCorners(mgr->primaryWidget, node, 6, mgr->primaryWidget->planes) != -1)) {
-                    DrawTransformedSubtree(mgr, node, &mgr->primaryWidget->viewMtx);
+                     ClassifyNodeWorldAabbCorners(mgr->activeView, node, 6, mgr->activeView->planes) != -1)) {
+                    DrawTransformedSubtree(mgr, node, &mgr->activeView->viewMtx);
                 }
                 break;
             case 3:
@@ -167,11 +167,11 @@ void DrawRenderTree(ActorManager *mgr, CollisionNode *node) {
                         u8 kind = node->unk17;
 
                         if (kind == 0x1C) {
-                            BuildAndFlushRenderSlotChildren(mgr->primaryWidget, node, mgr->shapeTable, 0);
+                            BuildAndFlushRenderSlotChildren(mgr->activeView, node, mgr->shapeTable, 0);
                             goto drawn_special;
                         }
                         if ((kind == 0x1F || kind == 0x42) && (node->unk18[3] & 0x3F) == 9U) {
-                            fn_80062174(mgr->primaryWidget, node, mgr->shapeTable);
+                            fn_80062174(mgr->activeView, node, mgr->shapeTable);
                             goto drawn_special;
                         }
                     }
@@ -179,9 +179,9 @@ void DrawRenderTree(ActorManager *mgr, CollisionNode *node) {
                         s32 drawn;
 
                         if (node->flags & 0x04000000) {
-                            drawn = fn_80128E40(mgr->primaryWidget, node, mgr->shapeTable, NULL);
+                            drawn = fn_80128E40(mgr->activeView, node, mgr->shapeTable, NULL);
                         } else {
-                            drawn = fn_80129A10(mgr->primaryWidget, node, mgr->shapeTable, NULL);
+                            drawn = fn_80129A10(mgr->activeView, node, mgr->shapeTable, NULL);
                         }
                         if (drawn > 0 && (node->flags & 0x20000)) {
                             QueueActorMarkerNode(mgr->slotDescriptorBlock, node);
@@ -195,7 +195,7 @@ void DrawRenderTree(ActorManager *mgr, CollisionNode *node) {
                 break;
             case 7:
                 if (!(node->flags & 0x40)) {
-                    ActorManagerWidget *view = mgr->primaryWidget;
+                    SceneView *view = mgr->activeView;
 
                     BuildNodeLocalToWorldMtx(view->viewMtx.m, node);
                     SetChannelMtx(0, view->viewMtx.m);
@@ -204,7 +204,7 @@ void DrawRenderTree(ActorManager *mgr, CollisionNode *node) {
                 break;
             case 4:
                 if (!(node->flags & 0x40)) {
-                    if (fn_80129364(mgr->primaryWidget, node,
+                    if (fn_80129364(mgr->activeView, node,
                                     node->unk17 == 6 || node->unk17 == 0xE || node->unk17 == 0xF) > 0 &&
                         (node->flags & 0x20000)) {
                         QueueActorMarkerNode(mgr->slotDescriptorBlock, node);
@@ -219,7 +219,7 @@ void DrawRenderTree(ActorManager *mgr, CollisionNode *node) {
                     if (node->flags & 0x40000) {
                         DeferNode(mgr, node);
                     } else {
-                        fn_80128990(mgr->primaryWidget, node, 0);
+                        fn_80128990(mgr->activeView, node, 0);
                     }
                 }
                 if (node->child != NULL) {
@@ -228,7 +228,7 @@ void DrawRenderTree(ActorManager *mgr, CollisionNode *node) {
                 break;
             case 10:
                 if (!(node->flags & 0x40)) {
-                    fn_80051F3C(mgr->primaryWidget, node);
+                    fn_80051F3C(mgr->activeView, node);
                 }
                 if (node->child != NULL) {
                     DrawRenderTree(mgr, node->child);

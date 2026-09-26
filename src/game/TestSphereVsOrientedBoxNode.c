@@ -5,7 +5,7 @@
 #include "game/PSMathAsm.h"
 #include "game/ComputeTriangleNormal.h"
 #include "game/ComputeDistanceHelpers.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/AlignedMtx44.h"
 
 #if defined(__MWERKS__)
@@ -60,7 +60,7 @@ static void MaybeComputeVtxDeltaXZ(register f32 *dst, register void *a, register
  *
  * Sphere-vs-oriented-bounding-box collision test (query point = the
  * local-space origin after transforming `b`'s 8 corners into `a`'s own
- * frame; radius from the SAME `g_actorManager+0x4c` table lookup as
+ * frame; radius from the SAME `g_scene+0x4c` table lookup as
  * game/TestPointWithinScaledRadiusOfAabb.c: `idx=a->0x14`, `entry=table[idx+1].field0`,
  * `radiusSq=(entry->0x1c)^2`). Builds a matrix from `a` via
  * BuildNodeWorldToLocalMtx, transforms `b`'s 8 points through it via TransformPoints.
@@ -104,7 +104,7 @@ static void MaybeComputeVtxDeltaXZ(register f32 *dst, register void *a, register
  */
 s32 TestSphereVsOrientedBoxNode(void *a, void *b) {
     CollisionNode *a1 = (CollisionNode *) a;
-    TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
+    TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
     u16 idx = a1->shapeIndex;
     u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
     f32 radiusSq = *(f32 *) (entry + 0x1c) * *(f32 *) (entry + 0x1c);

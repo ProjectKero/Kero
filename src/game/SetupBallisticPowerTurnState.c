@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
 #include "game/CalcProjectileRange.h"
@@ -10,7 +10,7 @@
 #include "game/fn_80041A14.h"
 #include "game/ScaleRecord.h"
 #include "game/fn_800A2114.h"
-#include "game/ActivateActorManagerWidget.h"
+#include "game/ActivateSceneView.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/SwitchAnimChannel.h"
 #include "game/fn_8012F588.h"
@@ -18,7 +18,7 @@
 #include "game/FindNearestNodeAndStoreResult.h"
 #include "game/FreeIndexedElementArray.h"
 #include "game/ComputeDistanceHelpers.h"
-#include "game/ActorManagerViewportWidgetHelpers.h"
+#include "game/SceneViewHelpers.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/fn_80008FAC.h"
 #include "game/fn_80041610.h"
@@ -81,7 +81,7 @@ extern f32 lbl_8029EA08;
  * further.
  */
 s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
-    void *actorManager = g_actorManager;
+    void *scene = g_scene;
     void *cfg = NULL;
 
     if ((u8) M2C_FIELD(arg0, u8 *, 2) == 0) {
@@ -155,7 +155,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
                 }
             }
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                fn_80134D70((s32) g_actorManager->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, M2C_FIELD(arg0, u8 *, 0xF));
+                fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, M2C_FIELD(arg0, u8 *, 0xF));
             }
         }
 
@@ -205,7 +205,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
                 u8 slot8 = M2C_FIELD(arg0, u8 *, 0x803);
                 if (M2C_FIELD(g_renderSlotHandleTable, void **, 0x18) != NULL) {
                     void *entry = M2C_FIELD(g_renderSlotHandleTable, void **, 0x18);
-                    void *base = M2C_FIELD((u8 *) ((ActorManager *) actorManager)->shapeTable + (M2C_FIELD(entry, u16 *, 0x14) * 8), void **, 8);
+                    void *base = M2C_FIELD((u8 *) ((Scene *) scene)->shapeTable + (M2C_FIELD(entry, u16 *, 0x14) * 8), void **, 8);
                     s32 slot5 = slot8;
                     void *cursor = (u8 *) base + 0x20;
                     s32 j = 0;
@@ -236,7 +236,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
             fn_800224DC(anim, 0);
             M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) & 0xBFFFFFFC);
 
-            newActor = ActivateActorManagerWidget(actorManager, 0);
+            newActor = ActivateSceneView(scene, 0);
             M2C_FIELD(newActor, s8 *, 0x2F0) = 1;
             fn_800BDA6C(newActor);
             SetupVec3AddPairedSingle(newActor, M2C_FIELD(rec, void **, 4), kRoundDataField0x3CZero, lbl_8029E9F4, kRoundDataField0x3CZero);
@@ -251,7 +251,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
                 M2C_FIELD(arg0, f32 *, 0x354) = (f32) M2C_FIELD(cfg, f32 *, 0x14);
                 M2C_FIELD(arg0, f32 *, 0x35C) = M2C_FIELD(cfg, f32 *, 0x18);
                 M2C_FIELD(arg0, f32 *, 0x358) = (f32) kRoundDataField0x3CZero;
-                FindNearestNodeAndStoreResult(g_actorManager->field0x1C, (u8 *) arg0 + 0x354, &adjusted);
+                FindNearestNodeAndStoreResult(g_scene->field0x1C, (u8 *) arg0 + 0x354, &adjusted);
                 M2C_FIELD(arg0, f32 *, 0x358) = adjusted;
                 M2C_FIELD(arg0, f32 *, 0x30C) = (f32) M2C_FIELD(cfg, f32 *, 0x20);
                 M2C_FIELD(arg0, f32 *, 0x38C) = (f32) M2C_FIELD(cfg, f32 *, 0x24);
@@ -272,7 +272,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
 
             /* Real Gekko paired-single scale of 2 Vec2-shaped fields by
              * a scalar derived from `lbl_8029E9F8 * arg0->0x2F4` - same
-             * class as game/SetupLevelStateTurn.c's own ActivateActorManagerWidget-adjacent
+             * class as game/SetupLevelStateTurn.c's own ActivateSceneView-adjacent
              * block (dead store, confirmed via disasm no call consumes
              * these values as arguments here either). */
             {
@@ -435,7 +435,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
                 magY = -magY;
             }
         }
-        fn_80010F90(M2C_FIELD((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0), void **, 0x18), magX, magY, (s32) g_actorManager->primaryWidget);
+        fn_80010F90(M2C_FIELD((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0), void **, 0x18), magX, magY, (s32) g_scene->activeView);
     }
     return -1;
 }

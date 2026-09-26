@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
-#include "game/GetActorManagerTextureId.h"
-#include "game/ActorManager.h"
+#include "game/GetSceneTextureId.h"
+#include "game/Scene.h"
 
 
-/* Same 8-byte-stride table at g_actorManager+0x4c documented in
+/* Same 8-byte-stride table at g_scene+0x4c documented in
  * game/ActorEventHandlerCluster_80028B24.c's own TableEntry8 comment -
  * `table[a+1].field0` is a real pointer (stored as a plain s32, matching
  * this project's established "opaque s32 handle" convention for this
@@ -24,8 +24,8 @@ typedef struct {
  * comment for the shared table/field identification, already established by
  * several other landed consumers of the exact same table).
  */
-s32 GetActorManagerTextureId(s32 a) {
-    TableEntry8 *table = (TableEntry8 *) g_actorManager->shapeTable;
+s32 GetSceneTextureId(s32 a) {
+    TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
     u8 *entry = (u8 *) (void *) (s32) table[a + 1].field0;
 
     return *(u16 *) (entry + 0x2e);

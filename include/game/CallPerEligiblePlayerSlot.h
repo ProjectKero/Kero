@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 CallPerEligiblePlayerSlot(void *ctx, s32 actorManager);
+s32 CallPerEligiblePlayerSlot(void *ctx, s32 scene);
 
 #endif

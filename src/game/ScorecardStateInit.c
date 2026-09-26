@@ -2,12 +2,12 @@
 #include "game/Planet.h"
 #include "game/StateAssetTable.h"
 #include "game/MainLoop.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
 #include "game/GameState.h"
 #include "game/GameHeap.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/MaybeResetScene.h"
 #include "game/Message.h"
 #include "game/game.h"
 #include "game/fn_800AD458.h"
@@ -103,14 +103,14 @@ extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234,
  * ============================================================
  *
  * The rest of the function is course/UI setup, not gameplay logic:
- * resets the actor manager/font atlases, loads the planet's scorecard scene
+ * resets the scene/font atlases, loads the planet's scorecard scene
  * (`g_stateAssetTable[0x28 + planet]`, rk_<planet>%s.db, or the rm_ scene
  * five entries later when `ctx+0x18 != 0`; the rk/rm difference is not
  * known) and picks 2 background gradient colors (`ctx+0x28`/`+0x2C`) per
  * planet, then configures 3 identical-shaped 0x90-byte
  * UI panel records (`ctx+0x30`/`+0xC0`/`+0x150`) and a further block of
  * rect/scale floats (`ctx+0xF0..0x1D4`) from shared float constants, resets
- * the viewport (`g_actorManager+0xC`) via `SetVec3`, and configures the
+ * the viewport (`g_scene+0xC`) via `SetVec3`, and configures the
  * shared screen-fade overlay (`g_screenFadeOverlay`, via `SetScreenFadeOverlayThresholds`/
  * `SetScreenFadeOverlayEasingType`) plus an ambient sound channel (`SetAmbientSoundChannel`)
  * for the scorecard's own fade-in.
@@ -122,7 +122,7 @@ extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234,
  * unconfirmed.
  */
 void MaybeInitScorecardState(void) {
-    void *actorManager = g_actorManager;
+    void *scene = g_scene;
     u8 *ctx = (u8 *) GameHeapAlloc(0x204);
     s32 planet;
     f32 zeroFloat;
@@ -180,34 +180,34 @@ void MaybeInitScorecardState(void) {
         ctx[0x23] = (u8) (g_levelTransitionParams.players[0].holeResults[3] + 1); ctx[0x27] = (u8) (g_levelTransitionParams.players[1].holeResults[3] + 1);
     }
 
-    MaybeResetActorManager(actorManager);
+    MaybeResetScene(scene);
     ResetFontAtlases();
     SetDvdReadMode(1);
 
     planet = (g_levelTransitionParams.courseIndex - 8) >> 2;
     switch (planet) {
     case PLANET_LAVATRON:
-        fn_800AD458(actorManager, &g_stateAssetTable[ctx[0x18] == 0 ? 0x29 : 0x2E], 0, 0);
+        fn_800AD458(scene, &g_stateAssetTable[ctx[0x18] == 0 ? 0x29 : 0x2E], 0, 0);
         *(u32 *) (ctx + 0x28) = 0xDD7ACFFF;
         *(u32 *) (ctx + 0x2C) = 0x7841BEFF;
         break;
     case PLANET_TECHTRON:
-        fn_800AD458(actorManager, &g_stateAssetTable[ctx[0x18] == 0 ? 0x2A : 0x2F], 0, 0);
+        fn_800AD458(scene, &g_stateAssetTable[ctx[0x18] == 0 ? 0x2A : 0x2F], 0, 0);
         *(u32 *) (ctx + 0x28) = 0xEDC9D6FF;
         *(u32 *) (ctx + 0x2C) = 0xC1AEFFFF;
         break;
     case PLANET_FROSTICLE:
-        fn_800AD458(actorManager, &g_stateAssetTable[ctx[0x18] == 0 ? 0x2B : 0x30], 0, 0);
+        fn_800AD458(scene, &g_stateAssetTable[ctx[0x18] == 0 ? 0x2B : 0x30], 0, 0);
         *(u32 *) (ctx + 0x28) = 0xA9DDFFFF;
         *(u32 *) (ctx + 0x2C) = 0x54D5D9FF;
         break;
     case PLANET_HYPNOTRON:
-        fn_800AD458(actorManager, &g_stateAssetTable[ctx[0x18] == 0 ? 0x2C : 0x31], 0, 0);
+        fn_800AD458(scene, &g_stateAssetTable[ctx[0x18] == 0 ? 0x2C : 0x31], 0, 0);
         *(u32 *) (ctx + 0x28) = 0x8F26F5FF;
         *(u32 *) (ctx + 0x2C) = 0x2738AEFF;
         break;
     default: /* PLANET_RIBBETOPIA */
-        fn_800AD458(actorManager, &g_stateAssetTable[ctx[0x18] == 0 ? 0x28 : 0x2D], 0, 0);
+        fn_800AD458(scene, &g_stateAssetTable[ctx[0x18] == 0 ? 0x28 : 0x2D], 0, 0);
         *(u32 *) (ctx + 0x28) = 0x29E86FFF;
         *(u32 *) (ctx + 0x2C) = 0x29D9A1FF;
         break;
@@ -354,7 +354,7 @@ void MaybeInitScorecardState(void) {
     *(f32 *) (ctx + 0x1D0) = zeroFloat; *(f32 *) (ctx + 0x1D4) = zeroFloat;
 
     {
-        void *viewport = ((ActorManager *) actorManager)->primaryWidget;
+        void *viewport = ((Scene *) scene)->activeView;
 
         *(s32 *) ((u8 *) viewport + 0x2F0) = 0;
         /* SetVec3's real confirmed signature is 4 args (dst,x,y,z) -

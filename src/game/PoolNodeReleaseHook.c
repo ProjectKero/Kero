@@ -20,7 +20,7 @@
  * register tie-break below)
  *
  * The shared pool-node release hook: registered via
- * game/InitActorManager.c's `SetPoolNodeReleaseHook((s32) PoolNodeReleaseHook)`,
+ * game/InitScene.c's `SetPoolNodeReleaseHook((s32) PoolNodeReleaseHook)`,
  * and invoked as `g_poolNodeReleaseHook(n)` from
  * game/ReleasePoolNode.c's own `MaybeReleasePoolNode` right before it
  * frees `n`'s own generic +0x74 extra-data buffer - confirming the real

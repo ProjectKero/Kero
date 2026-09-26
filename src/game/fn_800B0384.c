@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/CollisionNode.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/TransformPoint.h"
@@ -24,8 +24,8 @@ extern f32 lbl_8029ED40; /* running-tracker init sentinel (f28/f30 roles) */
  *
  * Ground/ceiling classification search - part of the same cluster as
  * game/fn_800B6FE0.c/game/TestVerticalProbeVsCollisionNode.c. Walks BOTH
- * of `g_actorManager`'s own secondary `CollisionNode` list heads in turn
- * (`field0x18` first, then `field0x14` - see include/game/ActorManager.h's
+ * of `g_scene`'s own secondary `CollisionNode` list heads in turn
+ * (`field0x18` first, then `field0x14` - see include/game/Scene.h's
  * own comment on both fields, `field0x14` retyped from a stale `s32` to
  * `void *` while landing this function), each via the node's own `next`
  * field (+0x4, same as `CollisionNode::next`).
@@ -141,7 +141,7 @@ s32 fn_800B0384(void *outBuf) {
     f32 f29 = lbl_8029ED38;
     f32 f30 = lbl_8029ED40;
     s32 listPhase = 0;
-    CollisionNode *node = (CollisionNode *) g_actorManager->field0x18;
+    CollisionNode *node = (CollisionNode *) g_scene->field0x18;
     s32 bits;
 
     for (;;) {
@@ -164,7 +164,7 @@ s32 fn_800B0384(void *outBuf) {
 
             if (node->extentMin.x <= localX && node->extentMax.x >= localX &&
                 node->extentMin.z <= localZ && node->extentMax.z >= localZ) {
-                u8 *shapeEntry = (u8 *) g_actorManager->shapeTable + node->shapeIndex * 8;
+                u8 *shapeEntry = (u8 *) g_scene->shapeTable + node->shapeIndex * 8;
                 u8 *shapeData = *(u8 **) (shapeEntry + 8);
 
                 if (*(u8 *) (shapeData + 0xc) & 1) {
@@ -308,7 +308,7 @@ s32 fn_800B0384(void *outBuf) {
 
         if (listPhase == 0) {
             listPhase = 1;
-            node = (CollisionNode *) g_actorManager->field0x14;
+            node = (CollisionNode *) g_scene->field0x14;
             if (node != NULL) {
                 continue;
             }
@@ -346,7 +346,7 @@ s32 fn_800B0384(void *outBuf) {
  *
  * Looks up `ctx`'s own +0x14 field (a u16 "shapeIndex", same offset/
  * role as CollisionNode's own confirmed field - game/CollisionNode.h)
- * into `g_actorManager->shapeTable[shapeIndex + 1]`'s own +0 pointer
+ * into `g_scene->shapeTable[shapeIndex + 1]`'s own +0 pointer
  * field (the same "+1" shape-table indexing idiom game/fn_800AFFB4.c's
  * own doc comment documents) to find a list head. If that head exists,
  * walks up to `head->0xe` (u16 count) variable-stride elements starting
@@ -362,7 +362,7 @@ s32 fn_800B0384(void *outBuf) {
  */
 s32 fn_800B0888(void *ctx, s32 index) {
     u16 shapeIndex = *(u16 *) ((u8 *) ctx + 0x14);
-    u8 *entry = *(u8 **) ((u8 *) g_actorManager->shapeTable + (shapeIndex + 1) * 8);
+    u8 *entry = *(u8 **) ((u8 *) g_scene->shapeTable + (shapeIndex + 1) * 8);
     s32 i;
     u16 count;
 

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/PoolNodeList.h"
 
 /**
@@ -10,6 +10,6 @@
  * Sole caller is OpForwardActorInitValue37, one of the per-actor-type
  * dispatch table's forwarding wrappers.
  */
-void ReleasePoolNodeFromActorManager(s32 arg0) {
-    MaybeReleasePoolNode((s32) g_actorManager->actorPool, (void *) arg0, g_actorManager);
+void ReleasePoolNodeFromScene(s32 arg0) {
+    MaybeReleasePoolNode((s32) g_scene->actorPool, (void *) arg0, g_scene);
 }

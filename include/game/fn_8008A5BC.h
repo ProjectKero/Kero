@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8008A5BC(void *ctx, s32 actorManager);
+void fn_8008A5BC(void *ctx, s32 scene);
 
 #endif

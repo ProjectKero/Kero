@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "m2c_macros.h"
 #include "game/MaybeUpdateBottleCapGallery.h"
 #include "game/RenderPipelineState.h"
@@ -8,7 +8,7 @@
 #include "game/Mtx44Identity.h"
 #include "game/Mtx44ToMtx33.h"
 #include "game/MtxRowConcat.h"
-#include "game/DrawChampionActorManagerFrame.h"
+#include "game/DrawChampionSceneFrame.h"
 #include "game/SetVec3.h"
 #include "game/fn_80129A10.h"
 #include "game/ScreenFadeOverlay.h"
@@ -118,7 +118,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
  *  3. If `ctx->0x38 > -5.0f`, loops all 50 grid slots (`ctx+0x50`, stride
  *     0xA0): for every slot whose own +0x8 field lands within
  *     (-3.5, 3.5) of the camera's own dolly position, computes a 2D
- *     offset between the focus actor (`g_actorManager->0xC`) and the
+ *     offset between the focus actor (`g_scene->0xC`) and the
  *     slot, normalizes it with a 3x-refined reciprocal-sqrt (see
  *     `RsqrtNewtonRaphson3` above), builds a small orientation matrix
  *     from it (`Mtx44Identity`/fn_801402A8/fn_80140174/`Mtx44ToMtx33`),
@@ -173,16 +173,16 @@ void MaybeUpdateBottleCapGallery(void *a) {
     }
 
     RestoreRenderState();
-    DrawChampionActorManagerFrame((s32) g_actorManager);
-    SetRenderOption(RENDER_OPTION_0x8B, g_actorManager->field0x08);
+    DrawChampionSceneFrame((s32) g_scene);
+    SetRenderOption(RENDER_OPTION_0x8B, g_scene->field0x08);
 
     if (M2C_FIELD(ctx, f32 *, 0x38) > lbl_8029E760) {
-        void *focusActor = g_actorManager->primaryWidget;
+        void *focusActor = g_scene->activeView;
         Mtx44 identA; /* built once, never mutated - passed as every fn_80129A10 call's constant 4th arg below */
 
         SetVec3(focusActor, lbl_8029E734, lbl_8029E72C, lbl_8029E764);
         fn_8012D0D8(focusActor);
-        ClearStreamBuffer(g_actorManager->streamBuffer);
+        ClearStreamBuffer(g_scene->streamBuffer);
         Mtx44Identity(identA);
 
         for (i = 0; i < 0x32; i++) {
@@ -227,7 +227,7 @@ void MaybeUpdateBottleCapGallery(void *a) {
                     M2C_FIELD(targetActor, f32 *, 0x40) = lbl_8029E76C;
                     M2C_FIELD(targetActor, f32 *, 0x3C) = M2C_FIELD(ctx, f32 *, 0x38);
                     Mtx44ToMtx33(identB, (u8 *) targetActor + 0x44);
-                    fn_80129A10(focusActor, targetActor, g_actorManager->shapeTable, identA);
+                    fn_80129A10(focusActor, targetActor, g_scene->shapeTable, identA);
                 }
 
                 {
@@ -237,12 +237,12 @@ void MaybeUpdateBottleCapGallery(void *a) {
                     M2C_FIELD(spotlightActor, f32 *, 0x40) = lbl_8029E76C;
                     M2C_FIELD(spotlightActor, f32 *, 0x3C) = M2C_FIELD(ctx, f32 *, 0x38);
                     Mtx44ToMtx33(identB, (u8 *) spotlightActor + 0x44);
-                    fn_80129A10(g_actorManager->primaryWidget, spotlightActor, g_actorManager->shapeTable, identA);
+                    fn_80129A10(g_scene->activeView, spotlightActor, g_scene->shapeTable, identA);
                 }
             }
         }
 
-        fn_8012DD0C(g_actorManager->primaryWidget, (u32 *) g_actorManager->streamBuffer);
+        fn_8012DD0C(g_scene->activeView, (u32 *) g_scene->streamBuffer);
     }
 
     SetTextRenderState();
@@ -255,7 +255,7 @@ void MaybeUpdateBottleCapGallery(void *a) {
 
         countHolder = (void *) g_renderSlotHandleTable[5];
         count = M2C_FIELD(countHolder, u16 *, 0x14);
-        item = (u8 *) g_actorManager->shapeTable + count * 8;
+        item = (u8 *) g_scene->shapeTable + count * 8;
         MaybeEnableBlendingB();
         BindTextTexture((s32) M2C_FIELD(M2C_FIELD(item, void **, 8), u16 *, 0x2E));
         MaybeSetTevPresetA(1);
@@ -263,7 +263,7 @@ void MaybeUpdateBottleCapGallery(void *a) {
 
         countHolder = (void *) g_renderSlotHandleTable[6];
         count = M2C_FIELD(countHolder, u16 *, 0x14);
-        item = (u8 *) g_actorManager->shapeTable + count * 8;
+        item = (u8 *) g_scene->shapeTable + count * 8;
         MaybeEnableBlendingB();
         BindTextTexture((s32) M2C_FIELD(M2C_FIELD(item, void **, 8), u16 *, 0x2E));
         MaybeSetTevPresetA(1);

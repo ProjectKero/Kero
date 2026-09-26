@@ -11,7 +11,7 @@
  *
  * First-time decompile of a previously fully-unclaimed gap - one of 2
  * `TrackedObj` setup functions (game/TrackedObj.h; see
- * game/fn_800AD458.c's own `fn_8013A4D4(actorManager->trackedObj, ...)`
+ * game/fn_800AD458.c's own `fn_8013A4D4(scene->trackedObj, ...)`
  * loop). `c` selects one of `a`'s own 6 virtual cache slots: index 5
  * maps to `unk68`, indices 0-4 map to `texCacheSlots[c]` - the 2
  * fields are contiguous in memory but retail's own code explicitly

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include <dolphin/mtx.h>
 #include "game/AdvanceAnimTimerAndEvaluate.h"
 #include "game/RotatePoint.h"
@@ -64,7 +64,7 @@ extern void fn_801420F8(Mtx44 mtx, f32 angle, f32 pivot);
  * shares their exact collision-dispatch tail verbatim.
  *
  * On entry, if `obj->0x0` bit 0x800 is set, clears bits 0x4810 and
- * fires fn_800BCC38(g_actorManager->0xC, self, 0). Ticks the anim clock
+ * fires fn_800BCC38(g_scene->0xC, self, 0). Ticks the anim clock
  * (AdvanceAnimTimerAndEvaluate), then scales `obj->0x2C...` (a velocity-shaped vec3) by
  * `lbl_8029CAD0 * dt` into a scratch (`velAccum`, NOT written back to
  * `obj->0x2C` yet). If bit 0x2000 isn't set, computes the midpoint of
@@ -128,7 +128,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
 
     if (*(u32 *) (obj + 0) & 0x800) {
         *(u32 *) (obj + 0) &= ~0x4810;
-        fn_800BCC38(g_actorManager->primaryWidget, arg0, 0);
+        fn_800BCC38(g_scene->activeView, arg0, 0);
     }
 
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
@@ -198,7 +198,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
             }
         }
 
-        if (fn_800C7A3C(g_actorManager->field0x1C, posAccum, velAccum, normalOut,
+        if (fn_800C7A3C(g_scene->field0x1C, posAccum, velAccum, normalOut,
                          *(f32 *) (obj + 0x108), posAccum[1], posAccum[0]) != 0) {
             velAccum[0] += normalOut[0];
             velAccum[1] += normalOut[1];
@@ -206,7 +206,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
             velAccum[1] -= *(f32 *) (obj + 0x108);
         }
 
-        if (fn_800C7A3C(g_actorManager->field0x1C, posAccum, velAccum, normalOut,
+        if (fn_800C7A3C(g_scene->field0x1C, posAccum, velAccum, normalOut,
                          *(f32 *) (obj + 0x80), posAccum[1], posAccum[0]) != 0) {
             velAccum[0] += normalOut[0];
             velAccum[1] += normalOut[1];
@@ -265,7 +265,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
         normalOut[2] = lbl_8029CAD4;
 
         {
-            u8 *pool = (u8 *) g_actorManager->field0x2C[0];
+            u8 *pool = (u8 *) g_scene->field0x2C[0];
             CollisionNode *face = NULL;
 
             if (pool != NULL && *(u32 *) (pool + 8) != 0) {
@@ -301,7 +301,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
         }
 
         {
-            u8 *hit = FindNearestNodeAndCacheResult(g_actorManager->field0x1C, posAccum);
+            u8 *hit = FindNearestNodeAndCacheResult(g_scene->field0x1C, posAccum);
 
             *(u32 *) (obj + 0) &= ~0x100;
             *(f32 *) (obj + 0x6c) = lbl_8029CAD4;
@@ -319,7 +319,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
                              (*(f32 *) (hit + 8) * posAccum[2])) / *(f32 *) (hit + 4);
 
                 if (fn_80012E04(arg0, arg1, posAccum, *(f32 *) (obj + 0x9c)) == 0x10) {
-                    *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_actorManager->field0x1C + 0x370);
+                    *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_scene->field0x1C + 0x370);
                 } else {
                     *(u16 *) (obj + 0x114) = 0;
                 }

@@ -2,7 +2,7 @@
 #include "game/DvdAssetPaths.h"
 #include "game/StateAssetTable.h"
 #include "game/MainLoop.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
 #include "game/GameState.h"
@@ -11,8 +11,8 @@
 #include "game/PlayUISound.h"
 #include "game/MTRandom.h"
 #include "game/ScreenFadeOverlay.h"
-#include "game/TickChampionActorManagerFrame.h"
-#include "game/MaybeResetActorManager.h"
+#include "game/TickChampionSceneFrame.h"
+#include "game/MaybeResetScene.h"
 #include "game/Message.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/ReleaseAllPadTriggerPopupRecords.h"
@@ -406,7 +406,7 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
  * and the CharacterSelectState struct's own field-by-field evidence.
  */
 void InitCharacterSelectState(void) {
-    ActorManager *actorManager = g_actorManager;
+    Scene *scene = g_scene;
     CharacterSelectState *state;
     s32 sizeOut;
     void *asset;
@@ -416,12 +416,12 @@ void InitCharacterSelectState(void) {
     memset(state, 0, sizeof(CharacterSelectState));
     state->phase = 0;
 
-    MaybeResetActorManager(actorManager);
+    MaybeResetScene(scene);
     ResetFontAtlases();
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
     SetDvdReadMode(1);
-    fn_800AD458(actorManager, g_stateAssetTable, 0, 0);
+    fn_800AD458(scene, g_stateAssetTable, 0, 0);
 
     asset = LoadDvdAssetEntry(&g_mapSelCatPath, &sizeOut);
     if (asset != NULL) {
@@ -434,11 +434,11 @@ void InitCharacterSelectState(void) {
     }
     state->dvdAssetEntry = asset;
 
-    /* Real shape of actorManager->+0xC and g_renderSlotHandleTable[0]/[2]'s own
+    /* Real shape of scene->+0xC and g_renderSlotHandleTable[0]/[2]'s own
      * pointed-to records NOT independently confirmed - raw offset casts
      * flagged honestly rather than guessed field names (same precedent as
      * game/LevelStateUpdateAttractMode.c's own analogous slotRec block). */
-    *(u8 *) ((u8 *) actorManager->primaryWidget + 0x2F0) = 0;
+    *(u8 *) ((u8 *) scene->activeView + 0x2F0) = 0;
     {
         u8 *slot0 = (u8 *) g_renderSlotHandleTable[0];
         u8 *slot2 = (u8 *) g_renderSlotHandleTable[2];
@@ -452,7 +452,7 @@ void InitCharacterSelectState(void) {
         *(f32 *) (slot2 + 0x5C) = lbl_8029E55C;
         *(f32 *) (slot2 + 0x60) = lbl_8029E55C;
         *(f32 *) (slot2 + 0x64) = lbl_8029E560;
-        fn_80043F9C(state, actorManager, slot2, lbl_8029E55C, lbl_8029E560);
+        fn_80043F9C(state, scene, slot2, lbl_8029E55C, lbl_8029E560);
     }
 
     SetSyncDvdRead();
@@ -482,7 +482,7 @@ void InitCharacterSelectState(void) {
  */
 void UpdateCharacterSelectState(s32 elapsedFrames) {
     CharacterSelectState *state = g_selectScreenState.characterSelect;
-    s32 actorManager = (s32) g_actorManager;
+    s32 scene = (s32) g_scene;
     s32 tick;
     s32 newPhase;
 
@@ -549,7 +549,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
             state->helpOverlayHandle = 0;
         }
 
-        TickChampionActorManagerFrame(actorManager, lbl_8029E564);
+        TickChampionSceneFrame(scene, lbl_8029E564);
         fn_800BB594(input, lbl_8029E564);
         UpdateActivePadTriggerPopupRecords(input, lbl_8029E564);
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
@@ -561,7 +561,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
     }
 
     ResetRenderState();
-    fn_80083E94(state, actorManager, lbl_8029E564);
+    fn_80083E94(state, scene, lbl_8029E564);
     SetTextRenderState();
 
     {
@@ -639,7 +639,7 @@ void ExitCharacterSelectState(void) {
 
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
-    MaybeResetActorManager(g_actorManager);
+    MaybeResetScene(g_scene);
 
     GameHeapFree(g_selectScreenState.characterSelect);
     g_selectScreenState.characterSelect = NULL;

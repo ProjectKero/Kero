@@ -13,7 +13,7 @@
 #include "game/SaveSlotSelectState.h"
 #include "game/UpdateVsArenaSetupState.h"
 #include "game/SelectScreenState.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/Message.h"
 #include "game/SongBank.h"
 #include "game/HolePreviewState.h"
@@ -127,7 +127,7 @@ s8 g_frameTimeNeedsReset;
 u8 lbl_8029C07D;
 u8 lbl_8029C07C;
 u32 g_resetComboHoldCounter;  /* size 0x4 */
-ActorManager *g_actorManager;
+Scene *g_scene;
 u8 lbl_8029C070[0x2];
 BOOL g_use60HzUpdate;  /* size 0x4 */
 void *g_padRumbleChannels;

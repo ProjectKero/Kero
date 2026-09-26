@@ -14,7 +14,7 @@ static inline u8 *AllocFromGameHeap(s32 size) {
  * @note Match: 100% (fuzzy)
  *
  * Zeroes a sub-object's own +4/+0xC fields. One of several per-field
- * releasers MaybeResetActorManager.c calls (`fn_8012D744(base->field0x50)`)
+ * releasers MaybeResetScene.c calls (`fn_8012D744(base->field0x50)`)
  * - real sub-object type/field roles unconfirmed.
  */
 void fn_8012D744(s32 *arg0) {
@@ -34,8 +34,8 @@ void fn_8012D744(s32 *arg0) {
  * after a primary `count`-element (0x24-byte stride) array, at
  * `buf + count*0x24 + 0x14`, so the combined primary+secondary stride
  * per element is exactly 0xC4 bytes. Sole caller is
- * game/InitActorManager.c (`fn_8012D754(0x200)`, stored at
- * g_actorManager+0x50), same allocator shape/field-role convention as
+ * game/InitScene.c (`fn_8012D754(0x200)`, stored at
+ * g_scene+0x50), same allocator shape/field-role convention as
  * game/AllocCounted64ByteArray.c's own sibling allocators. Real
  * struct/field names unconfirmed.
  */

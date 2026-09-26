@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
-#include "game/ActorManager.h"
+#include "game/Scene.h"
 #include "game/OpSetGameContextByte0x38D.h"
 
 
@@ -16,5 +16,5 @@
  */
 void OpSetGameContextByte0x38D(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
-    *(u8 *) ((u8 *) g_actorManager->primaryWidget + 0x38D) = *(s32 *) (end - 4);
+    *(u8 *) ((u8 *) g_scene->activeView + 0x38D) = *(s32 *) (end - 4);
 }

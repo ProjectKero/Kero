@@ -153,7 +153,7 @@ void DrawDebugHighlightRect(f32 *rect6, void *actorObj, f32 a, f32 b, f32 c, f32
  * @note Size: 0x98
  * @note Match: 100.00% (fuzzy)
  *
- * `actorManager` is dead (never read - retail's own body only ever
+ * `scene` is dead (never read - retail's own body only ever
  * reads `ctx`). For each of `ctx`'s own `+0xc` count slots (0xA0-byte
  * stride, entry = ctx + i*0xA0): skips the slot if `ctx`'s own `+0xe`
  * byte equals `i` (the local player's own slot), if `entry->0x15` is
@@ -163,7 +163,7 @@ void DrawDebugHighlightRect(f32 *rect6, void *actorObj, f32 a, f32 b, f32 c, f32
  * game/StrokePlayLevelState.c) - real signature per the pre-existing
  * header's own confirmed disasm at those call sites.
  */
-void fn_80007B88(void *ctx, s32 actorManager) {
+void fn_80007B88(void *ctx, s32 scene) {
     s32 i;
     u8 *base = (u8 *) ctx;
 
