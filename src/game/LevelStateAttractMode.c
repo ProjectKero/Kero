@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/StateAssetTable.h"
 #include "game/MainLoop.h"
 #include "game/ActorManager.h"
 #include "game/DvdReadMode.h"
@@ -45,7 +46,6 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/SharedConstants.h"
 extern s32 g_textClearColor;
-extern void *g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's own extern comment */
 extern u8 lbl_8016E728[0x14]; /* per-player character/costume selection lookup, see this file's own comment */
 extern u8 lbl_801677F8[]; /* costume/character record table indexed by lbl_8016E728's own result * 8, real stride/shape unconfirmed */
 extern u8 g_levelTable[40 * 0x2C]; /* the SAME 40-entry course table game/NewGameSetup.c reads (stride 0x2C) */

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/StateAssetTable.h"
 #include "game/ActorManager.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
@@ -17,7 +18,6 @@
 #include "game/game.h"
 #include "game/SetupActorFogCurveParams.h"
 #include "game/Color4f.h"
-extern u8 g_stateAssetTable[0xD0];
 #include "game/SetScreenFadeOverlayEasingType.h"
 extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant selector flag, feeds MaybeInitEndingState's own g_stateAssetTable index computation */
 
@@ -91,7 +91,7 @@ void MaybeInitEndingState(void) {
     ResetFontAtlases();
 
     SetDvdReadMode(1);
-    fn_800AD458(g_actorManager, g_stateAssetTable + (*(u8 *) blob + 0x26) * 4, 0, 0);
+    fn_800AD458(g_actorManager, &g_stateAssetTable[*(u8 *) blob + 0x26], 0, 0);
     SetSyncDvdRead();
 
     sub = g_actorManager->primaryWidget;

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/StateAssetTable.h"
 #include "game/MainLoop.h"
 #include "game/ActorManager.h"
 #include "game/DvdReadMode.h"
@@ -66,7 +67,6 @@ typedef s32 (*CharacterSelectPhaseFn)(CharacterSelectState *state, s32 trgOr, s3
 extern CharacterSelectPhaseFn lbl_8029BD58[2]; /* real 2-entry phase-handler table: [0]=MaybeCharacterSelectPickPhase (main selection screen, 0x80084370, size 0x620), [1]=MaybeCharacterSelectConfirmPhase (the shared ScreenFadeOverlay "confirm and transition to GAME_STATE_LOGO" completion gate, 0x80084260, size 0x110) - both landed 2026-09-05, confirmed via a direct .sdata relocation read against retail (orig/GKREB2/sys/main.dol @0x8029BD58) AND via decompiling both targets. NOTE: an earlier pass called phase 0 "the main carousel" based on the wrapping highlightPulsePhase angle below - that inference does NOT hold up (see that field's own comment); phase 0's real behavior (now confirmed by decompiling MaybeCharacterSelectPickPhase) is a flat 2D cursor that eases between up to 5 discrete selection indices, never a rotation/transform. */
 /* still-unclaimed neighbor in the same auto blob (0x80083E94) - called unconditionally every Update; real 3-arg signature confirmed via this call site */
 extern void *lbl_8029BC60; /* CharacterSelectState's own DVD asset table entry (distinct from game/ResultsState.c's lbl_8029BC64 and game/LoadSongBank.c's lbl_8029BC7C, same neighborhood) */
-extern void *g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's own extern comment */
 extern TexturedRect lbl_8016D8E0[4]; /* highlight-pulse quad set for the selection screen (0x40 bytes / sizeof(TexturedRect) == 4) - a real 2D screen-space quad type, NOT evidence of a 3D rotating carousel */
 extern TexturedRect lbl_8016D920;    /* single confirm-panel quad */
 

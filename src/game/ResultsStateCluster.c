@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/StateAssetTable.h"
 #include "game/MainLoop.h"
 #include "game/ActorManager.h"
 #include "game/DvdReadMode.h"
@@ -79,7 +80,6 @@ extern u8 *lbl_8029C040; /* "who just leveled up an unlock" descriptor, real sha
 #define SAVE ((u8 *) g_currentSaveSlot)
 #define CTX  ((u8 *) lbl_8029C0D8)
 
-extern void *g_stateAssetTable[];   /* g_stateAssetTable, see game/LevelState.c's own extern comment */
 extern struct { f32 a, b; } lbl_8016C3C0[0xA]; /* podium-slot position table, see game/sweep_data/sweep_data_8016A5F8.c */
 extern u8 lbl_8016C458[0x14];  /* costume/state remap table, see that same file's own comment */
 extern u8 lbl_801677F8[];      /* costume/character record table indexed by lbl_8016C458's own result * 8 */
@@ -565,7 +565,7 @@ void MaybeExitResultsState(void) {
 /**
  * @note Address: 0x8007177C
  * @note Size: 0x418
- * @note Match: 72.05% (fuzzy)
+ * @note Match: 71.76% (fuzzy)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `init`. Allocates and zeroes a
  * 0x14D8-byte context blob (`lbl_8029C0D8`, see `game/ResultsStateUpdate.c`/
@@ -657,7 +657,7 @@ void MaybeInitResultsState(void) {
 
     *(void **) (ctx + 0x13CC) = AllocAndInitHeapRecordBlock(0x100);
     SetDvdReadMode(1);
-    fn_800AD458(actorManager, g_stateAssetTable[lbl_8029C070], 1, 0);
+    fn_800AD458(actorManager, &g_stateAssetTable[lbl_8029C070], 1, 0);
 
     for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++) {
         u8 *tmpl = (u8 *) &g_resolvedCourseHandle.templates[i];

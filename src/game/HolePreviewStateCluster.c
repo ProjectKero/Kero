@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/StateAssetTable.h"
 #include "game/GameState.h"
 #include "game/DvdReadMode.h"
 #include "game/HolePreviewState.h"
@@ -84,7 +85,6 @@ extern s32 g_gameStateFlags;
  * to file scope so both real callers can share the one true symbol). */
 extern void *lbl_80167B98[32];
 
-extern u8 g_stateAssetTable[0xD0];
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/StereoMonoModeThunk.h"
 #include "game/DolphinRuntimeState.h"
@@ -673,7 +673,7 @@ void MaybeInitHolePreviewState(void) {
     ResetFontAtlases();
 
     SetDvdReadMode(1);
-    fn_800AD458(g_actorManager, g_stateAssetTable + 0xc8, 0, 0);
+    fn_800AD458(g_actorManager, &g_stateAssetTable[50], 0, 0);
     SetSyncDvdRead();
 
     {

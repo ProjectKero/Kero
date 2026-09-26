@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/StateAssetTable.h"
 #include "game/MaybeInitVsSetupState.h"
 #include "game/MainLoop.h"
 #include "m2c_macros.h"
@@ -37,7 +38,6 @@
 
 extern const f32 lbl_8029E490;
 extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
-extern u8 g_stateAssetTable[0xD0]; /* .data, see game/PicwickState.c's own extern comment */
 
 
 /* Real {u16 x, y}[0x59] on-screen slot-position grid, immediately
@@ -345,7 +345,7 @@ void MaybeInitVsSetupState(void) {
     MaybeResetActorManager(actorManager);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(actorManager, g_stateAssetTable + 0x14, 0, 0);
+    fn_800AD458(actorManager, &g_stateAssetTable[5], 0, 0);
     fn_80142330(unusedMtx.m, lbl_8029E4C8, lbl_8029E4CC, lbl_8029E4AC);
     InitObjectPoolNodes(actorManager, w + 0x1CE4, 4);
 

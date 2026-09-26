@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/StateAssetTable.h"
 #include "game/ActorManager.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
@@ -24,7 +25,6 @@
 #include "game/RenderPipelineState.h"
 #include "game/DolphinRuntimeState.h"
 
-extern u8 g_stateAssetTable[0xD0]; /* g_stateAssetTable, see game/PicwickState.c's own extern comment */
 extern s32 lbl_8029BC74; /* .sdata, real 4-byte constant, address-taken and handed to fn_800ABFE0 - real meaning unconfirmed */
 
 extern f32 lbl_8029E034;
@@ -149,7 +149,7 @@ void MaybeInitGashaponState(void) {
     MaybeResetActorManager(actorManager);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(actorManager, g_stateAssetTable + 0xC, 0, 0);
+    fn_800AD458(actorManager, &g_stateAssetTable[3], 0, 0);
 
     *(void **) (state + 0x14) = fn_800ABFE0(actorManager, &lbl_8029BC74, tbl->name);
     child = *(void **) (state + 0x14);

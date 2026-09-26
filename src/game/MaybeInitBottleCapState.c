@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/StateAssetTable.h"
 #include "game/ActorManager.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
@@ -22,7 +23,6 @@
 
 extern void *g_currentSaveSlot;
 extern void *lbl_8029C138; /* the Bottle Cap gallery state's own private blob pointer, size 0x8 per symbols.txt, see game/ExitBottleCapState.c's own extern comment - this function's only write site */
-extern u8 g_stateAssetTable[0xD0]; /* .data, see game/PicwickState.c's own extern comment */
 
 
 /* Real pooled .sdata2 float constants (each a real named symbol retail
@@ -103,7 +103,7 @@ void MaybeInitBottleCapState(void) {
     MaybeResetActorManager(actorManager);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(actorManager, g_stateAssetTable + 0x18, 0, 0);
+    fn_800AD458(actorManager, &g_stateAssetTable[6], 0, 0);
     SetSyncDvdRead();
 
     unlockedCount = 0;

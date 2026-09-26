@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/StateAssetTable.h"
 #include "game/StoreFontAtlasFieldGlobal.h"
 #include "game/ActorManager.h"
 #include "game/GameSystem.h"
@@ -138,7 +139,6 @@
 void MaybeInitShopState(void) {
     extern void *g_currentSaveSlot;
     extern void *lbl_8029C0D0;
-    extern u8 g_stateAssetTable[0xD0]; /* .data, real g_stateAssetTable-style table - see game/PicwickState.c's own comment */
     extern u8 lbl_8016B738[0x24]; /* .data, 3 x 0xC-byte per-tab camera-target records - see game/ShopMenuGrid.c's own comment */
 
 /* real 0-arg signature, TRUE 100% elsewhere - see game/DvdReadMode.c. This call site loads `lbl_8029DCD4` into f1 right before the `bl`, but the real function never reads it - same class of dead-argument m2c misattribution as elsewhere in this file. */
@@ -164,7 +164,7 @@ void MaybeInitShopState(void) {
     MaybeResetActorManager(actorManager);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(actorManager, g_stateAssetTable + 8, 0, 0);
+    fn_800AD458(actorManager, &g_stateAssetTable[2], 0, 0);
     InitObjectPoolNodes(actorManager, (u8 *) ctx + 0x334, 2);
 
     renderCtx = M2C_FIELD(ctx, void **, 0x700);

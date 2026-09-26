@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/StateAssetTable.h"
 #include "game/SaveSlotSelectState.h"
 #include "game/MainLoop.h"
 #include "game/ActorManager.h"
@@ -29,7 +30,6 @@
 #include "game/FadeColors.h"
 #include "game/Color4f.h"
 
-extern void *g_stateAssetTable[]; /* see game/LevelState.c's own extern comment */
 extern char *g_saveTexCatPath; /* "savetex.cat" - slot 7 of the 12-slot .sdata:0x8029BC50 texture-catalog
                                  * table, see game/HubTransitionEntry.c's own extern comment for the full
                                  * slot list and game/HubTransitionEntry.c's own g_titleCatPath (slot 2) for

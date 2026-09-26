@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/StateAssetTable.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/SetIndirectWord.h"
 #include "game/PicwickState.h"
@@ -284,7 +285,6 @@ void ExitPicwickState(void) {
 void MaybeInitPicwickState(void) {
 
     extern u16 lbl_8016A868[0x62]; /* .data, size 0xC4 - real table layout unconfirmed */
-    extern u8 g_stateAssetTable[0xD0];  /* .data */
     extern const f32 lbl_8029DBA8;
     extern const f32 lbl_8029DBB0;
     extern const f32 lbl_8029DBD4;
@@ -531,7 +531,7 @@ void MaybeInitPicwickState(void) {
     MaybeResetActorManager(actorManager);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(actorManager, g_stateAssetTable + 4, 0, 0);
+    fn_800AD458(actorManager, &g_stateAssetTable[1], 0, 0);
     SetSyncDvdRead();
 
     player = actorManager->primaryWidget;

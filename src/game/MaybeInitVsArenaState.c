@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/StateAssetTable.h"
 #include "game/ActorManager.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
@@ -21,7 +22,6 @@
 #include "game/SharedConstants.h"
 
 extern void *g_currentSaveSlot;
-extern u8 g_stateAssetTable[0xD0];  /* .data, see game/PicwickState.c's own extern comment */
 
 
 /* Real {stocked[17]{x,y}; picked[5]{x,y};} on-screen slot-position grid
@@ -308,7 +308,7 @@ void MaybeInitVsArenaState(void) {
     MaybeResetActorManager(actorManager);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(actorManager, g_stateAssetTable + 0xCC, 0, 0);
+    fn_800AD458(actorManager, &g_stateAssetTable[51], 0, 0);
     SetSyncDvdRead();
 
     colorStart.c = kFadeColorBlackOpaqueVsArena;

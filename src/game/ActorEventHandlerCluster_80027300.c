@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/StateAssetTable.h"
 #include "game/SelectScreenState.h"
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
@@ -14,7 +15,6 @@
 #include "game/OpSetSlotByteField0x70.h"
 #include "game/ComboScoreTable.h"
 
-extern void *g_stateAssetTable[];
 extern u16 lbl_8029C070;
 
 /**

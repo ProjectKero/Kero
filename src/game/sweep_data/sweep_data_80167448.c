@@ -53,6 +53,7 @@
 #include "game/LanguageStringTables.h"
 #include "game/MusicTrackTable.h"
 #include "game/sweep_data/sweep_data_80143640.h"
+#include "game/StateAssetTable.h"
 
 #pragma force_active on
 
@@ -176,7 +177,7 @@ extern u8 lbl_8029CF60[];
 extern u8 lbl_8029CF68[];
 extern u8 lbl_8029CF70[];
 
-void *g_stateAssetTable[52] = {
+char *g_stateAssetTable[52] = {
     (void*)lbl_8029CC20,
     (void*)lbl_801436D0,
     (void*)lbl_801436DC,
