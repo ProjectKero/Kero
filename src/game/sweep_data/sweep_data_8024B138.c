@@ -143,9 +143,7 @@
 #include "game/sweep_data/fn_800BE398.h"
 #include "game/sweep_data/fn_800BE478.h"
 #include "game/sweep_data/fn_800BE6BC.h"
-#include "game/DispatchNodeListByKind.h"
 #include "game/DrawScoreboardMessageText.h"
-#include "game/fn_800AC740.h"
 #include "game/fn_800BCF70.h"
 #include "game/CurveKey.h"
 #include "game/sweep_data/sweep_data_80143640.h"
@@ -2667,91 +2665,3 @@ struct {
     (void*)((u8*)fn_8008C654),
     {0x00,0x00,0x00,0x00}
 };
-
-/* Real MWCC switch jump table (HIGH confidence): all 10 slots are internal
-   case-label addresses inside the already-decompiled DispatchNodeListByKind
-   (offsets 0x50-0x160, several duplicate targets - a real fall-through/
-   shared-case pattern, not a mistake), not separate whole functions -
-   `void*` is the correct/honest type here. */
-struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
-    void* p8;
-    void* p9;
-    void* p10;
-} jumptable_8024FCB8 = {
-    (void*)((u8*)DispatchNodeListByKind + 0x50),
-    (void*)((u8*)DispatchNodeListByKind + 0x100),
-    (void*)((u8*)DispatchNodeListByKind + 0x140),
-    (void*)((u8*)DispatchNodeListByKind + 0x160),
-    (void*)((u8*)DispatchNodeListByKind + 0x160),
-    (void*)((u8*)DispatchNodeListByKind + 0x160),
-    (void*)((u8*)DispatchNodeListByKind + 0x160),
-    (void*)((u8*)DispatchNodeListByKind + 0x154),
-    (void*)((u8*)DispatchNodeListByKind + 0x160),
-    (void*)((u8*)DispatchNodeListByKind + 0x50)
-};
-
-struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
-    void* p8;
-    void* p9;
-    void* p10;
-    void* p11;
-    void* p12;
-    void* p13;
-} jumptable_8024FCE0 = {
-    (void*)((u8*)fn_800AC740 + 0x308),
-    (void*)((u8*)fn_800AC740 + 0x50),
-    (void*)((u8*)fn_800AC740 + 0x68),
-    (void*)((u8*)fn_800AC740 + 0x118),
-    (void*)((u8*)fn_800AC740 + 0x220),
-    (void*)((u8*)fn_800AC740 + 0x290),
-    (void*)((u8*)fn_800AC740 + 0x308),
-    (void*)((u8*)fn_800AC740 + 0x1EC),
-    (void*)((u8*)fn_800AC740 + 0x50),
-    (void*)((u8*)fn_800AC740 + 0xBC),
-    (void*)((u8*)fn_800AC740 + 0x2E0),
-    (void*)((u8*)fn_800AC740 + 0x308),
-    (void*)((u8*)fn_800AC740 + 0x118)
-};
-
-u8 gap_05_8024FD14_data[0x4] = {
-    0x00,0x00,0x00,0x00,
-};
-
-struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
-    void* p8;
-    void* p9;
-    void* p10;
-} jumptable_8024FD18 = {
-    (void*)((u8*)MaybeCardWorkerThreadMain + 0x394),
-    (void*)((u8*)MaybeCardWorkerThreadMain + 0xA0),
-    (void*)((u8*)MaybeCardWorkerThreadMain + 0x174),
-    (void*)((u8*)MaybeCardWorkerThreadMain + 0x19C),
-    (void*)((u8*)MaybeCardWorkerThreadMain + 0x1E8),
-    (void*)((u8*)MaybeCardWorkerThreadMain + 0x1FC),
-    (void*)((u8*)MaybeCardWorkerThreadMain + 0x2C0),
-    (void*)((u8*)MaybeCardWorkerThreadMain + 0x328),
-    (void*)((u8*)MaybeCardWorkerThreadMain + 0x374),
-    (void*)((u8*)MaybeCardWorkerThreadMain + 0x38C)
-};
-

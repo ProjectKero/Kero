@@ -34,7 +34,7 @@ extern f32 lbl_8029ED20;
  * own MaybeResetIndexedArraySlot already resets on that object, and
  * both of this function's own 2 confirmed `bl` callers (elfutil.py
  * find_bl_callers) load `r3 = *(mgr + 0x64)` immediately before the
- * call, same as game/DispatchNodeListByKind.c's own `a->0x64` uses.
+ * call, same as game/DrawDeferredNodes.c's own `a->0x64` uses.
  *
  * If `queue->unk50` (current queued-node count) is nonzero:
  * 1. Lazily allocates an IndexedElementArray at +0x4C the first time

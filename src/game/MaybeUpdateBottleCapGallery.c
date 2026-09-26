@@ -227,8 +227,7 @@ void MaybeUpdateBottleCapGallery(void *a) {
                     M2C_FIELD(targetActor, f32 *, 0x40) = lbl_8029E76C;
                     M2C_FIELD(targetActor, f32 *, 0x3C) = M2C_FIELD(ctx, f32 *, 0x38);
                     Mtx44ToMtx33(identB, (u8 *) targetActor + 0x44);
-                    fn_80129A10((s32) focusActor, targetActor,
-                                (s32) g_actorManager->shapeTable, (s32) identA);
+                    fn_80129A10(focusActor, targetActor, g_actorManager->shapeTable, identA);
                 }
 
                 {
@@ -238,8 +237,7 @@ void MaybeUpdateBottleCapGallery(void *a) {
                     M2C_FIELD(spotlightActor, f32 *, 0x40) = lbl_8029E76C;
                     M2C_FIELD(spotlightActor, f32 *, 0x3C) = M2C_FIELD(ctx, f32 *, 0x38);
                     Mtx44ToMtx33(identB, (u8 *) spotlightActor + 0x44);
-                    fn_80129A10((s32) g_actorManager->primaryWidget, spotlightActor,
-                                (s32) g_actorManager->shapeTable, (s32) identA);
+                    fn_80129A10(g_actorManager->primaryWidget, spotlightActor, g_actorManager->shapeTable, identA);
                 }
             }
         }

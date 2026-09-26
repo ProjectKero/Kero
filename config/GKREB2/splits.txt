@@ -773,7 +773,7 @@ game/sweep_data/sweep_data_8023B1C8.c:
 	.data       start:0x8023B1C8 end:0x8024B138
 
 game/sweep_data/sweep_data_8024B138.c:
-	.data       start:0x8024B138 end:0x8024FD40
+	.data       start:0x8024B138 end:0x8024FCB8
 
 game/DrawChampionAimRibbon.c:
 	.text       start:0x8003E8FC end:0x8003ED64
@@ -1875,8 +1875,12 @@ game/ActivateActorManagerWidget.c:
 game/fn_800ABFE0.c:
 	.text       start:0x800ABFE0 end:0x800AC024
 
-game/DispatchNodeListByKind.c:
-	.text       start:0x800AC024 end:0x800AC1A8
+game/DrawRenderTree.c:
+	.text       start:0x800AC024 end:0x800ACA70
+	.data       start:0x8024FCB8 end:0x8024FD18
+
+game/sweep_data/sweep_data_8024FD18.c:
+	.data       start:0x8024FD18 end:0x8024FD40
 
 game/DrawAndTickChampionActorManagerFrame.c:
 	.text       start:0x800ACD78 end:0x800AD1C4

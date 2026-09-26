@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void QueueActorMarkerNode(s32 a, void *b);
+void QueueActorMarkerNode(void *queue, void *node);
 
 #endif

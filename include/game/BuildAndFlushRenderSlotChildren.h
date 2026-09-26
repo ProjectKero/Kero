@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void BuildAndFlushRenderSlotChildren(s32 a, void *b, s32 c, s32 d);
+void BuildAndFlushRenderSlotChildren(void *a, void *b, void *c, s32 d);
 
 #endif

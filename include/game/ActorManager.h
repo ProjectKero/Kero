@@ -3,7 +3,9 @@
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
+#include "game/AlignedMtx44.h"
 #include "game/CollisionNode.h"
+#include "game/PlaneOutcode.h"
 #include "game/TrackedObj.h"
 
 /* The global actor-manager singleton (`g_actorManager`, allocated once by
@@ -40,7 +42,11 @@ typedef struct ActorManagerWidget {
     /* 0x3A0-byte render/UI viewport widget, set up by the shared sequence
      * in game/ActorManagerViewportWidgetHelpers.h; only the fields below
      * are individually confirmed. */
-    u8 pad000[0x2F0];
+    u8 pad000[0x30];
+    Plane planes[6];         /* +0x30: view clip planes */
+    u8 pad090[0xD0 - 0x90];
+    AlignedMtx44 viewMtx;    /* +0xD0: node matrices are built here before drawing */
+    u8 pad110[0x2F0 - 0x110];
     u8 status;       /* +0x2F0: cleared on every widget by MaybeResetActorManager */
     u8 pad2F1;
     u16 field0x2F2;  /* +0x2F2: set to 0xFFFF by ActivateActorManagerWidget when the widget is activated */
@@ -145,8 +151,9 @@ typedef struct ActorManager {
      * here as a single confirmed slot plus an explicit unconfirmed-length
      * pad rather than guessing N. */
     void *field0x2C[1];
-    u8 pad30[0x10]; /* unconfirmed - covers the rest of field0x2C's real
-                      * (unknown) length up to the next confirmed field */
+    u8 pad30[0xC]; /* unconfirmed - covers the rest of field0x2C's real
+                     * (unknown) length up to the next confirmed field */
+    CollisionNode *deferredNodes; /* +0x3C: type-5 nodes DrawRenderTree defers, linked through resultNext */
     /* +0x40: pointer to a separate 0xC0-byte heap object (see
      * game/TrackedObj.h - real name still unconfirmed, working name
      * only) - more than just a Vec3 holder (renamed from

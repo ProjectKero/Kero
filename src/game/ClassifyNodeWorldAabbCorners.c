@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/BuildNodeWorldAabbCorners.h"
 #include "game/PlaneOutcode.h"
+#include "game/ClassifyNodeWorldAabbCorners.h"
 
 /**
  * @note Address: 0x8012C52C

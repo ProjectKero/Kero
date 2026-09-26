@@ -69,7 +69,7 @@ extern f32 lbl_8029DA74;
  * unconfirmed, and the large local-matrix stack frame is not expected to
  * land register/layout-exact on a first pass.
  */
-void BuildAndFlushRenderSlotChildren(s32 a, void *b, s32 c, s32 d) {
+void BuildAndFlushRenderSlotChildren(void *a, void *b, void *c, s32 d) {
     u8 *ctx = (u8 *) a;
     u8 *slot = *(u8 **) (ctx + 0x74);
     u8 *node1 = *(u8 **) (slot + 0x90);

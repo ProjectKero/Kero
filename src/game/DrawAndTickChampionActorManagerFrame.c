@@ -13,8 +13,7 @@
 #include "game/fn_8013A5B8.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/ZeroField0x50AndReturn.h"
-#include "game/fn_800AC740.h"
-#include "game/DispatchNodeListByKind.h"
+#include "game/DrawRenderTree.h"
 #include "game/TickChampionActorManagerFrame.h"
 #include "game/UpdateActorEventRecords.h"
 #include "game/fn_800CBD58.h"
@@ -60,12 +59,12 @@ extern f32 lbl_8029ECEC; /* scale used in the final radius-like scalar below: (l
  * fixed render option, conditionally calls `fn_8013A5B8`, applies a global
  * fog zone's render options from `g_resolvedCourseHandle` (gated on its own
  * `fogEndZ` field exceeding the same accumulator-seed constant), conditionally calls
- * `fn_800AC740` (a `static` sibling in the same auto-blob, not decompiled
+ * `DrawRenderTree` (a `static` sibling in the same auto-blob, not decompiled
  * here), then walks 2 SEPARATE singly-linked node lists (+0x24 and +0x20)
  * calling `fn_80063760` for each node whose own +0x16 byte is 3 and +0x10
  * bit mask 0xC0 is clear, and finally flushes the actor-marker queue,
  * calls `fn_8012DD0C`, and conditionally dispatches
- * `DispatchNodeListByKind` if +0x3C is set.
+ * `DrawDeferredNodes` if +0x3C is set.
  *
  * Real 3rd argument to `BuildNodeWorldAabbCorners` (`actorManager->0x28`)
  * and the real corner-array-pointer 1st argument to `fn_8012C874` were
@@ -230,8 +229,8 @@ void DrawChampionActorManagerFrame(s32 actorManager) {
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0U);
     }
 
-    if (*(u32 *) (am + 0x10) != 0U) {
-        fn_800AC740(actorManager);
+    if (((ActorManager *) am)->poolNodeListHead != NULL) {
+        DrawRenderTree((ActorManager *) am, ((ActorManager *) am)->poolNodeListHead);
     }
 
     n = *(u8 **) (am + 0x24);
@@ -262,10 +261,10 @@ void DrawChampionActorManagerFrame(s32 actorManager) {
     }
 
     {
-        void *nodeList = *(void **) (am + 0x3C);
+        CollisionNode *nodeList = ((ActorManager *) am)->deferredNodes;
 
         if (nodeList != NULL) {
-            DispatchNodeListByKind((void *) actorManager, nodeList);
+            DrawDeferredNodes((ActorManager *) am, nodeList);
         }
     }
 
