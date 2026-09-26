@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_800B9B10(s32 index);
+u8 *fn_800B9B10(s32 index);
 
 #endif

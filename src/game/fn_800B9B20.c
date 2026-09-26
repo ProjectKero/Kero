@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include "game/fn_800B9B20.h"
 #include "game/ResetResourceSlotToUnloaded.h"
+#include "game/GetIndirectArrayField0x8.h"
 
-extern u8 *lbl_8029C17C; /* base of the 0xC-byte-stride array, see game/GetIndirectArrayField0x8.c's own extern */
 extern s32 lbl_8029C180; /* cached slot count, see game/InitResourceSlotTable.c's own extern */
 
 /**

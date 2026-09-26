@@ -77,7 +77,7 @@ void *g_padTriggerPopupManager;
 u8 lbl_8029C18C[0x4];
 u8 *lbl_8029C188;
 u8 lbl_8029C180[0x8];
-u8 lbl_8029C17C[0x4];
+u8 *lbl_8029C17C;
 u8 lbl_8029C178[0x4];
 u8 lbl_8029C174;
 void *lbl_8029C170;

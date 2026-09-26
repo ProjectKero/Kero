@@ -34,7 +34,7 @@
  */
 void DrawIndexedLevelBox(u32 a, s8 b, u8 c) {
     if (fn_800B9AEC(8) == 0) {
-        fn_8012D7E0((void *) fn_800B9B10(8), 1, 0x430);
+        fn_8012D7E0(fn_800B9B10(8), 1, 0x430);
     }
 
     BindTextTexture(GetIndirectArrayField0x8(8));

@@ -145,7 +145,7 @@ void MaybeInitLevelStateAttractMode(void) {
 
     MaybeResetActorManager(actorManager);
     lbl_8029C158 = kRoundDataField0x3CZero;
-    MaybeSetTaskManagerSlot(0, (void *) fn_800B9B10(1));
+    MaybeSetTaskManagerSlot(0, fn_800B9B10(1));
     ResetFontAtlases();
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();

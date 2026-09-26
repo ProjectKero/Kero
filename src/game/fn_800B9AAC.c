@@ -1,8 +1,7 @@
 #include <dolphin/types.h>
 #include "game/fn_800B9AAC.h"
 #include "game/fn_8012D7E0.h"
-
-extern u8 *lbl_8029C17C; /* base of the 0xC-byte-stride array, see game/GetIndirectArrayField0x8.c's own extern */
+#include "game/GetIndirectArrayField0x8.h"
 
 /**
  * @note Address: 0x800B9AAC

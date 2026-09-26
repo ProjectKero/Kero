@@ -1,6 +1,5 @@
 #include <dolphin/types.h>
-
-extern u8 *lbl_8029C17C;
+#include "game/GetIndirectArrayField0x8.h"
 
 /**
  * @note Address: 0x800B9A98

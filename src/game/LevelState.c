@@ -78,7 +78,7 @@ void InitLevelState(void) {
     AlignedColor4f colorEnd;
 
     MaybeResetActorManager(g_actorManager);
-    MaybeSetTaskManagerSlot(0, (void *) fn_800B9B10(1));
+    MaybeSetTaskManagerSlot(0, fn_800B9B10(1));
     ResetFontAtlases();
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();

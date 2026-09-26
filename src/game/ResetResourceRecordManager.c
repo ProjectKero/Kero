@@ -82,7 +82,7 @@ void *ResetResourceRecordManager(s32 count) {
     if (result != NULL) {
         memset(result, 0, size);
         *(u8 *) result = (u8) count;
-        *(s32 *) ((u8 *) result + 4) = fn_800B9B10(0);
+        *(s32 *) ((u8 *) result + 4) = (s32) fn_800B9B10(0);
         lbl_8029C188 = result;
     }
 

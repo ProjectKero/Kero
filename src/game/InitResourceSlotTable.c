@@ -3,9 +3,9 @@
 #include "game/InitResourceSlotTable.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/GameHeap.h"
+#include "game/GetIndirectArrayField0x8.h"
 
 extern void *lbl_8029C178; /* the loaded resource-descriptor blob itself - kept alive (never freed here) since every lbl_8029C17C slot's own +0 pointer points INTO it */
-extern u8 *lbl_8029C17C; /* base of the 0xC-byte-stride array this function builds - see game/GetIndirectArrayField0x8.c's own extern */
 extern s32 lbl_8029C180; /* cached slot count, read by fn_800B9AAC/fn_800B9AEC's own callers elsewhere */
 
 /**

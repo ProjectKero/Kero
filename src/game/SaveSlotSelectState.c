@@ -384,7 +384,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
         if (item->showHelpOverlay != 0) {
             if (M2C_FIELD(item, void **, 0x18) == NULL) {
                 s32 kind = (item->mode == 0) ? 1 : 2;
-                s32 growAmount = fn_800B9B10(9);
+                u8 *growAmount = fn_800B9B10(9);
 
                 M2C_FIELD(item, void **, 0x18) = SetupHubTransitionHintWidget(kind, -1, (u32) growAmount);
             }

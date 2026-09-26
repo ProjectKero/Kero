@@ -92,7 +92,7 @@ void *AllocPadTriggerPopupRecord(void) {
                     *(u16 *) (cursor + 0x38) = 0x20;
                 }
                 *(u16 *) (cursor + 0x3A) = 0;
-                *(void **) (cursor + 0x44) = (void *) fn_800B9B10(0);
+                *(void **) (cursor + 0x44) = fn_800B9B10(0);
 
                 result = cursor + 4;
                 break;

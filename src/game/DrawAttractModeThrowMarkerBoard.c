@@ -194,12 +194,12 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
      * reused for the fn_8012D7E0 arg and the BindTextTexture arg) - not
      * 3 independent calls. */
     {
-        s32 slot4 = fn_800B9B10(4);
-        if (*(s32 *) ((u8 *) slot4 + 4) == -1) {
-            fn_8012D7E0((void *) slot4, 1, 0x430);
+        u8 *slot4 = fn_800B9B10(4);
+        if (*(s32 *) (slot4 + 4) == -1) {
+            fn_8012D7E0(slot4, 1, 0x430);
         }
         MaybeEnableBlendingA();
-        BindTextTexture(*(s32 *) ((u8 *) slot4 + 8));
+        BindTextTexture(*(s32 *) (slot4 + 8));
     }
     SetChannelParams(0, 0xF, 0, 0, 0, 1);
     SetChannelParams(2, 0xF, 0, 0, 0, 1);
@@ -226,12 +226,12 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
     }
 
     {
-        s32 slot3 = fn_800B9B10(3);
-        if (*(s32 *) ((u8 *) slot3 + 4) == -1) {
-            fn_8012D7E0((void *) slot3, 1, 0x430);
+        u8 *slot3 = fn_800B9B10(3);
+        if (*(s32 *) (slot3 + 4) == -1) {
+            fn_8012D7E0(slot3, 1, 0x430);
         }
         MaybeEnableBlendingA();
-        BindTextTexture(*(s32 *) ((u8 *) slot3 + 8));
+        BindTextTexture(*(s32 *) (slot3 + 8));
     }
     SetChannelParams(0, 0xF, 0, 0, 0, 1);
     SetChannelParams(2, 0xF, 0, 0, 0, 1);
@@ -257,9 +257,9 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
      * iteration - same single-cache pattern as the fn_800B9B10(4)/(3)
      * fix above, confirmed via ground-truth disasm. */
     {
-        s32 slot6 = fn_800B9B10(6);
-        if (*(s32 *) ((u8 *) slot6 + 4) == -1) {
-            fn_8012D7E0((void *) slot6, 1, 0x430);
+        u8 *slot6 = fn_800B9B10(6);
+        if (*(s32 *) (slot6 + 4) == -1) {
+            fn_8012D7E0(slot6, 1, 0x430);
         }
 
         /* Active player's own primary throw-outcome array (+0x71..+0x75). */
@@ -270,7 +270,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
                 s32 x, y;
 
                 MaybeEnableBlendingA();
-                BindTextTexture(*(s32 *) ((u8 *) slot6 + 8));
+                BindTextTexture(*(s32 *) (slot6 + 8));
                 x = (s32) *(f32 *) (c + 0x898) + i * 0x43;
                 y = (s32) *(f32 *) (c + 0x888);
                 MaybeSetTevPresetB(1);
@@ -408,7 +408,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
     }
     }
 
-    item = (u8 *) fn_800B9B10(3);
+    item = fn_800B9B10(3);
     MaybeEnableBlendingA();
     BindTextTexture(*(s32 *) (item + 8));
     SetChannelParams(0, 0xF, 0, 0, 0, 1);

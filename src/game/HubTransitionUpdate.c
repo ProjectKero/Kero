@@ -724,8 +724,8 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
             if (item->xHeld != 0) {
                 if (item->helpOverlayHandle == NULL) {
                     s32 mask = (phase == HUB_PHASE_OPTIONS_MENU) ? 6 : 0;
-                    s32 growAmount = fn_800B9B10(9);
-                    item->helpOverlayHandle = SetupHubTransitionHintWidget(mask, -1, growAmount);
+                    u8 *growAmount = fn_800B9B10(9);
+                    item->helpOverlayHandle = SetupHubTransitionHintWidget(mask, -1, (u32) growAmount);
                 }
             } else if (item->helpOverlayHandle != NULL) {
                 ReleasePadTriggerPopupRecord(item->helpOverlayHandle);
