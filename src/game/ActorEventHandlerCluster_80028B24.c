@@ -14,7 +14,7 @@
 #include "game/GetBoundsCheckedTableEntry.h"
 #include "game/fn_801396C0.h"
 #include "game/fn_80140DE4.h"
-#include "game/fn_80141890.h"
+#include "game/FloatSplitUtil.h"
 #include "game/Scene.h"
 #include "game/OpForwardActorExtraDataPtrEvent.h"
 #include "game/OpForwardExtraDataField0x6Bit.h"
@@ -463,25 +463,23 @@ void OpSetActorMessageTexCacheSlot(ActorEventRecord *owner, void *stack) {
  *
  * Entry 45 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
- * `inner = ((void*)stack[-1])->unk74`. Calls `fn_80141890` twice into
- * a stack Vec3 temp, once with `inner+0x10` and once with
- * `inner+0x20`, copying each result back into `inner+0x10..0x18` /
- * `inner+0x20..0x28` respectively.
+ * Converts the two RGBA colors in stack[-1]'s extraData (+0x10 and
+ * +0x20) to HSV in place, keeping their alpha.
  */
-void OpTransformActorExtraDataVec3Pair(ActorEventRecord *record, void *stack) {
+void OpConvertActorColorPairToHsv(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     u8 *inner = (u8 *) *(void **) ((u8 *) (void *) argStack[-1] + 0x74);
-    f32 vec[3] __attribute__((aligned(16)));
+    f32 hsva[4] __attribute__((aligned(16)));
 
-    fn_80141890(vec, inner + 0x10);
-    *(f32 *) (inner + 0x10) = vec[0];
-    *(f32 *) (inner + 0x14) = vec[1];
-    *(f32 *) (inner + 0x18) = vec[2];
+    RgbToHsv(hsva, (f32 *) (inner + 0x10));
+    *(f32 *) (inner + 0x10) = hsva[0];
+    *(f32 *) (inner + 0x14) = hsva[1];
+    *(f32 *) (inner + 0x18) = hsva[2];
 
-    fn_80141890(vec, inner + 0x20);
-    *(f32 *) (inner + 0x20) = vec[0];
-    *(f32 *) (inner + 0x24) = vec[1];
-    *(f32 *) (inner + 0x28) = vec[2];
+    RgbToHsv(hsva, (f32 *) (inner + 0x20));
+    *(f32 *) (inner + 0x20) = hsva[0];
+    *(f32 *) (inner + 0x24) = hsva[1];
+    *(f32 *) (inner + 0x28) = hsva[2];
 }
 
 /* Both functions below are reached through g_actorEventOpcodeTable.

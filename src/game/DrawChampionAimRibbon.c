@@ -11,7 +11,7 @@
 #include "game/TevStageSetters.h"
 #include "game/DrawEngineFlush.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/fn_80141740.h"
+#include "game/FloatSplitUtil.h"
 #include "game/AlignedVec4.h"
 #include "game/UnitAxes.h"
 
@@ -76,7 +76,7 @@ extern f32 lbl_8029D290; /* 0.005f - per-vertex scroll/phase decrement */
  * `MaybeSetTevStageParam`), then draws ONE `GX_TRIANGLESTRIP` of
  * `count * 2` vertices, walking the point array BACKWARD (from the newest
  * recorded point down to index 0). Per point: samples a gradient color via
- * the still-unnamed `fn_80141740` (real 4-float input `{t, 1.0f, 1.0f,
+ * the still-unnamed `HsvToRgb` (real 4-float input `{t, 1.0f, 1.0f,
  * 0.0f}`, only `t` varies - a scrolling phase that decrements by 0.005f
  * every vertex and wraps +1.0f below 0), quantizes it to RGB bytes via the
  * same `g_colorQuantizeScale255`+GQR2 idiom as
@@ -131,7 +131,7 @@ void DrawChampionAimRibbon(void *ctx, s32 flag) {
             Vec *points = *(Vec **) (rec + 0x14);
             Vec *cur = &points[count - 1];
             Mtx44 mtx;
-            AlignedVec4 params; /* real 2nd arg to fn_80141740 - only params.v[0] varies per vertex */
+            AlignedVec4 params; /* real 2nd arg to HsvToRgb - only params.v[0] varies per vertex */
             f32 fadeFrac;
             f32 fadeStep;
             Vec perp; /* deliberately left uninitialized across the LAST vertex - see top comment */
@@ -182,7 +182,7 @@ void DrawChampionAimRibbon(void *ctx, s32 flag) {
 
             /* These 4 constants are read on EVERY vertex but never change -
              * retail loads each ONCE here (persisting in a callee-saved FPR
-             * across the whole loop, safe across the fn_80141740/
+             * across the whole loop, safe across the HsvToRgb/
              * fn_80140E6C calls inside it) rather than reloading every
              * iteration; matched here via `register` locals declared
              * outside the loop and referenced (not reloaded) inside it. */
@@ -200,7 +200,7 @@ void DrawChampionAimRibbon(void *ctx, s32 flag) {
                 u8 rgba[4];
                 u8 finalColor[4];
 
-                fn_80141740(color4, params.v);
+                HsvToRgb(color4, params.v);
 
                 /* Quantize color4*{255,255} to bytes via GQR2 - same
                  * established idiom as

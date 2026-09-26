@@ -176,7 +176,7 @@
 #include "game/OpStoreQuantizedColorByFlag.h"
 #include "game/OpTestBitFlagInRecordArray1.h"
 #include "game/OpTestBottleCapUnlocked.h"
-#include "game/OpTransformActorExtraDataVec3Pair.h"
+#include "game/OpConvertActorColorPairToHsv.h"
 #include "game/OpTrySpendClampedCounterField0x13D8.h"
 #include "game/ForwardVoidCallToRecordPlayerTurn.h"
 #include "game/ForwardOwnerPtrToFn80134AE8.h"
@@ -586,7 +586,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardExtraDataClearFlags0x6, /* 42 */
     OpSetActorExtraDataFourFloatField0x10, /* 43 */
     OpSetActorExtraDataFourFloatField0x20, /* 44 */
-    OpTransformActorExtraDataVec3Pair, /* 45 */
+    OpConvertActorColorPairToHsv, /* 45 */
     OpSetActorMessageTexCacheSlot, /* 46 */
     OpSpawnActorFromList, /* 47 */
     OpSetActorExtraDataFloatField0xC, /* 48 */

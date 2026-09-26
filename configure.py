@@ -1775,6 +1775,7 @@ config.libs = [
             Object(Matching, "game/GetReflectionAngle.c"),
             Object(Matching, "game/ArcSinPoly.c"),
             Object(NonMatching, "game/RandomAndFloatSplitUtils.c"),  # Fused from MTRandom.c/FloatSplitUtil.c (address-contiguous 0x8014126C-0x80141740, general math utilities). Re-verified byte-identical pre/post fusion (MTSeed still TRUE 100%; MTRandom/MTRandomSmall keep their real register-scheduling residual; the 3 FloatSplitUtil functions keep their real unfixable-magic-constant relocation residual) - a neutral file-count consolidation, not a match-quality fix.
+            Object(Matching, "game/HsvConversion.c"),
         ],
     },
     {

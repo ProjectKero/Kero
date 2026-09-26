@@ -3951,6 +3951,10 @@ game/Vec3MathUtils.c:
 game/RandomAndFloatSplitUtils.c:
 	.text       start:0x80141024 end:0x80141740
 
+game/HsvConversion.c:
+	.text       start:0x80141740 end:0x801419A8
+	.sdata2     start:0x802A0070 end:0x802A0088
+
 game/BuildRotationMatrices.c:
 	.text       start:0x80141FA0 end:0x80142768
 

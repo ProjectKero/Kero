@@ -57,7 +57,7 @@
 42 OpForwardExtraDataClearFlags0x6
 43 OpSetActorExtraDataFourFloatField0x10
 44 OpSetActorExtraDataFourFloatField0x20
-45 OpTransformActorExtraDataVec3Pair
+45 OpConvertActorColorPairToHsv
 46 OpSetActorMessageTexCacheSlot
 47 OpSpawnActorFromList
 48 OpSetActorExtraDataFloatField0xC
