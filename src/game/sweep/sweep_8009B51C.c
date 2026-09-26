@@ -22,6 +22,7 @@
  * decoded yet. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/MemoryCardConfigContext.h"
 
 
 s32 GetCardWorkerResult(void);
@@ -29,36 +30,36 @@ M2C_UNK fn_8009E6C8(void *);
 #include "game/CardWorkerJobs.h"
 #include "main.h"
 
-s32 fn_8009B51C(void *arg0) {
+s32 fn_8009B51C(MemoryCardConfigContext *arg0) {
     s32 temp_r3_2;
     u8 temp_r3;
 
-    if (M2C_FIELD(arg0, u8 *, 2) == 0) {
-        M2C_FIELD(arg0, s32 *, 4) = M2C_FIELD(arg0, s32 *, 4) & ~0x26;
-        M2C_FIELD(arg0, s8 *, 0x6D) = 0;
-        if (M2C_FIELD(arg0, u8 *, 0x60) != 0) {
-            M2C_FIELD(arg0, s16 *, 0x72) = 0x13;
+    if (arg0->unk02 == 0) {
+        arg0->flags = arg0->flags & ~0x26;
+        arg0->unk6D = 0;
+        if (arg0->unk60 != 0) {
+            arg0->subState = 0x13;
         } else {
-            M2C_FIELD(arg0, s16 *, 0x72) = 0x10;
+            arg0->subState = 0x10;
         }
         fn_8009E6C8(arg0);
         g_resetHandled = TRUE;
         SubmitCardWriteByNameJob(0, (CARDStat *) ((s8 *) arg0 + 0x4A0), (s8 *) arg0 + 0x2DF9E0);
-        M2C_FIELD(arg0, u8 *, 2) = 1;
+        arg0->unk02 = 1;
     }
     temp_r3_2 = GetCardWorkerResult();
     switch (temp_r3_2) {
     case 0:
-        M2C_FIELD(arg0, s16 *, 0x72) = 0;
+        arg0->subState = 0;
         g_resetHandled = FALSE;
-        temp_r3 = M2C_FIELD(arg0, u8 *, 1);
+        temp_r3 = arg0->unk01;
         return (temp_r3 == 0xC) ? 0 : 2;
     case -3:
         g_resetHandled = FALSE;
-        M2C_FIELD(arg0, s16 *, 0x72) = 1;
+        arg0->subState = 1;
         return 0;
     default:
-        M2C_FIELD(arg0, s16 *, 0x72) = 0xB;
+        arg0->subState = 0xB;
         g_resetHandled = FALSE;
         return 0xA;
     case -1:

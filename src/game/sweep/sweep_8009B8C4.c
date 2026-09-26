@@ -72,6 +72,7 @@
  * register-allocator plateau, not chased further this pass. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/MemoryCardConfigContext.h"
 #include "game/fn_8009A02C.h"
 #include "game/CardWorkerJobs.h"
 #include "game/GameSettings.h"
@@ -105,7 +106,7 @@ extern void *lbl_80169B4C[6];
 extern s32 lbl_80169FF8[12];
 extern f32 lbl_8029EAF0;
 
-s32 fn_8009B8C4(void *arg0) {
+s32 fn_8009B8C4(MemoryCardConfigContext *arg0) {
     s32 sp10;
     s32 spC;
     s32 sp8;
@@ -127,27 +128,27 @@ s32 fn_8009B8C4(void *arg0) {
     s32 temp_r28;
 
     var_r31 = -1;
-    switch ((s32) M2C_FIELD(arg0, u8 *, 2)) {
+    switch ((s32) arg0->unk02) {
     case 0:
         for (var_r28 = (u8 *) arg0, var_r27 = 0;
-             var_r27 < (s32) M2C_FIELD(arg0, u8 *, 0x6B);
+             var_r27 < (s32) arg0->unk6B;
              var_r28 += 0x5B40, var_r27++) {
             if (strcmp((char *) (var_r28 + 0x5F64), lbl_8014C88C) == 0) {
                 break;
             }
         }
-        if (var_r27 >= (s32) M2C_FIELD(arg0, u8 *, 0x6B)) {
+        if (var_r27 >= (s32) arg0->unk6B) {
             return 0;
         }
-        fn_800BA768(M2C_FIELD(arg0, void **, 0x10));
-        MaybeStoreDualSlotValue(M2C_FIELD(arg0, void **, 0x10),
+        fn_800BA768(arg0->ptr10);
+        MaybeStoreDualSlotValue(arg0->ptr10,
                                  M2C_FIELD(lbl_80169B4C[GetLanguage()], s32 *, 8));
-        temp_r5 = M2C_FIELD(arg0, void **, 0x10);
+        temp_r5 = arg0->ptr10;
         temp_r4 = M2C_FIELD(temp_r5, u16 *, 0x20) & ~4;
         M2C_FIELD(temp_r5, u16 *, 0x20) = (u16) temp_r4;
-        M2C_FIELD(arg0, s8 *, 0x6D) = 0;
-        M2C_FIELD(arg0, s16 *, 0x72) = 0;
-        M2C_FIELD(arg0, s32 *, 4) = M2C_FIELD(arg0, s32 *, 4) & ~7;
+        arg0->unk6D = 0;
+        arg0->subState = 0;
+        arg0->flags = arg0->flags & ~7;
         gameSettings = &g_gameSettings;
         temp_r28 = M2C_FIELD(gameSettings, u8 *, 5);
         if ((temp_r3 = AllocPadTriggerPopupRecord(gameSettings, temp_r4, temp_r5)) != NULL) {
@@ -160,8 +161,8 @@ s32 fn_8009B8C4(void *arg0) {
             InitPadTriggerPopupRecord(temp_r3, &fn_8009A02C, 0x10, 0);
             M2C_FIELD(temp_r3, f32 *, 0x20) = lbl_8029EAF0;
         }
-        M2C_FIELD(arg0, void **, 0x14) = temp_r3;
-        M2C_FIELD(arg0, u8 *, 2) = 1;
+        arg0->ptr14 = temp_r3;
+        arg0->unk02 = 1;
     default:
         return var_r31;
     case 1:
@@ -179,8 +180,8 @@ s32 fn_8009B8C4(void *arg0) {
             break;
         case 0:
             var_r3 = 1;
-            M2C_FIELD(arg0, s32 *, 0x7C) = sp8;
-            M2C_FIELD(arg0, s32 *, 0x84) = spC;
+            arg0->unk7C = sp8;
+            arg0->unk84 = spC;
             break;
         default:
             var_r3 = 0;
@@ -189,47 +190,47 @@ s32 fn_8009B8C4(void *arg0) {
         if ((var_r3 >= 2) || (var_r3 < 0)) {
             var_r31 = 0;
         }
-        if ((var_r31 == -1) && (AccessBitfieldFlagRecord(M2C_FIELD(arg0, void **, 0x14), &sp10) != 0)) {
+        if ((var_r31 == -1) && (AccessBitfieldFlagRecord(arg0->ptr14, &sp10) != 0)) {
             if (sp10 == 0) {
-                M2C_FIELD(arg0, u8 *, 2) = M2C_FIELD(arg0, u8 *, 2) + 1;
+                arg0->unk02 = arg0->unk02 + 1;
             } else {
-                temp_r4_2 = M2C_FIELD(arg0, s32 *, 0x78);
+                temp_r4_2 = arg0->unk78;
                 var_r31 = 7;
-                M2C_FIELD(arg0, s8 *, 0x6A) = 1;
+                arg0->firstTouch = 1;
                 pageCount = (u32) (temp_r4_2 + 0x1FFF) >> 13;
-                M2C_FIELD(arg0, s8 *, 0x70) = 0;
+                arg0->unk70 = 0;
                 pagesLeft = 4 - pageCount;
                 if (MaybeGetConfigField0x38() >= 1) {
                     if (MaybeGetConfigFieldRatio0x34Over0x3C() >= pagesLeft) {
-                        M2C_FIELD(arg0, s16 *, 0x72) = 0;
+                        arg0->subState = 0;
                     } else {
-                        M2C_FIELD(arg0, s16 *, 0x72) = 7;
+                        arg0->subState = 7;
                     }
                 } else {
-                    M2C_FIELD(arg0, s16 *, 0x72) = 6;
+                    arg0->subState = 6;
                 }
             }
         }
-        if ((var_r31 != -1) || (M2C_FIELD(arg0, u8 *, 2) != 1)) {
-            temp_r3_4 = M2C_FIELD(arg0, void **, 0x10);
+        if ((var_r31 != -1) || (arg0->unk02 != 1)) {
+            temp_r3_4 = arg0->ptr10;
             M2C_FIELD(temp_r3_4, u16 *, 0x20) = M2C_FIELD(temp_r3_4, u16 *, 0x20) | 4;
-            ReleasePadTriggerPopupRecord(M2C_FIELD(arg0, void **, 0x14));
-            M2C_FIELD(arg0, void **, 0x14) = NULL;
+            ReleasePadTriggerPopupRecord(arg0->ptr14);
+            arg0->ptr14 = NULL;
         }
         return var_r31;
     case 2:
         for (var_r28 = (u8 *) arg0, var_r27 = 0;
-             var_r27 < (s32) M2C_FIELD(arg0, u8 *, 0x6B);
+             var_r27 < (s32) arg0->unk6B;
              var_r28 += 0x5B40, var_r27++) {
             if (strcmp((char *) (var_r28 + 0x5F64), lbl_8014C88C) == 0) {
                 break;
             }
         }
-        if (var_r27 >= (s32) M2C_FIELD(arg0, u8 *, 0x6B)) {
+        if (var_r27 >= (s32) arg0->unk6B) {
             var_r31 = 0;
         } else {
             SubmitCardDeleteJob(0, M2C_FIELD(((u8 *) arg0 + (var_r27 * 0x5B40)), s32 *, 0x5F60));
-            M2C_FIELD(arg0, u8 *, 2) = M2C_FIELD(arg0, u8 *, 2) + 1;
+            arg0->unk02 = arg0->unk02 + 1;
         }
         return var_r31;
     case 3:
@@ -238,13 +239,13 @@ s32 fn_8009B8C4(void *arg0) {
         case -1:
             break;
         case 0:
-            M2C_FIELD(arg0, s16 *, 0x72) = 0;
+            arg0->subState = 0;
         default:
             var_r31 = 0;
             break;
         case -5:
             var_r31 = 0xA;
-            M2C_FIELD(arg0, s16 *, 0x72) = 0xD;
+            arg0->subState = 0xD;
             break;
         }
         return var_r31;

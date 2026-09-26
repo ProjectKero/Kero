@@ -60,6 +60,7 @@
 #include <dolphin/types.h>
 #include <dolphin/card.h>
 #include "m2c_macros.h"
+#include "game/MemoryCardConfigContext.h"
 #include "game/fn_8009A02C.h"
 #include "game/InitPadTriggerPopupRecord.h"
 #include "game/GameSettings.h"
@@ -81,7 +82,7 @@ static inline void *fn_800BC6D0_wrapper(void *arg0, s32 arg1, void *arg2) {
     return AllocPadTriggerPopupRecord(arg0, arg1, arg2);
 }
 
-s32 fn_8009BF64(void *arg0) {
+s32 fn_8009BF64(MemoryCardConfigContext *arg0) {
     s32 sp10;
     s32 spC;
     s32 sp8;
@@ -97,16 +98,16 @@ s32 fn_8009BF64(void *arg0) {
     void *temp_r5;
 
     var_r31 = -1;
-    if (M2C_FIELD(arg0, u8 *, 2) == 0) {
-        fn_800BA768(M2C_FIELD(arg0, void **, 0x10));
-        MaybeStoreDualSlotValue(M2C_FIELD(arg0, void **, 0x10),
+    if (arg0->unk02 == 0) {
+        fn_800BA768(arg0->ptr10);
+        MaybeStoreDualSlotValue(arg0->ptr10,
                                  M2C_FIELD(lbl_80169B4C[GetLanguage()], s32 *, 0x20));
-        temp_r5 = M2C_FIELD(arg0, void **, 0x10);
+        temp_r5 = arg0->ptr10;
         temp_r4 = M2C_FIELD(temp_r5, u16 *, 0x20) & ~4;
         M2C_FIELD(temp_r5, u16 *, 0x20) = (u16) temp_r4;
-        M2C_FIELD(arg0, s8 *, 0x6D) = 0;
-        M2C_FIELD(arg0, s16 *, 0x72) = 0;
-        M2C_FIELD(arg0, s32 *, 4) = M2C_FIELD(arg0, s32 *, 4) & ~7;
+        arg0->unk6D = 0;
+        arg0->subState = 0;
+        arg0->flags = arg0->flags & ~7;
         gameSettings = &g_gameSettings;
         temp_r28 = M2C_FIELD(gameSettings, u8 *, 5);
         if ((temp_r3 = fn_800BC6D0_wrapper(gameSettings, temp_r4, temp_r5)) != NULL) {
@@ -119,8 +120,8 @@ s32 fn_8009BF64(void *arg0) {
             InitPadTriggerPopupRecord(temp_r3, &fn_8009A02C, 0x10, 0);
             M2C_FIELD(temp_r3, f32 *, 0x20) = lbl_8029EAF0;
         }
-        M2C_FIELD(arg0, void **, 0x14) = temp_r3;
-        M2C_FIELD(arg0, u8 *, 2) = 1;
+        arg0->ptr14 = temp_r3;
+        arg0->unk02 = 1;
     }
     temp_r3_2 = CARDProbeEx(0, &sp8, &spC);
     switch (temp_r3_2) {
@@ -136,17 +137,17 @@ s32 fn_8009BF64(void *arg0) {
         break;
     case 0:
         var_r3 = 1;
-        M2C_FIELD(arg0, s32 *, 0x7C) = sp8;
-        M2C_FIELD(arg0, s32 *, 0x84) = spC;
+        arg0->unk7C = sp8;
+        arg0->unk84 = spC;
         break;
     default:
         var_r3 = 0;
         break;
     }
-    if ((var_r3 != 0) && (M2C_FIELD(arg0, u8 *, 0x68) != var_r3)) {
+    if ((var_r3 != 0) && (arg0->mode != var_r3)) {
         var_r31 = 0;
     }
-    if ((var_r31 == -1) && (AccessBitfieldFlagRecord(M2C_FIELD(arg0, void **, 0x14), &sp10) != 0)) {
+    if ((var_r31 == -1) && (AccessBitfieldFlagRecord(arg0->ptr14, &sp10) != 0)) {
         if (sp10 == 0) {
             var_r31 = 2;
         } else {
@@ -154,10 +155,10 @@ s32 fn_8009BF64(void *arg0) {
         }
     }
     if (var_r31 != -1) {
-        temp_r3_3 = M2C_FIELD(arg0, void **, 0x10);
+        temp_r3_3 = arg0->ptr10;
         M2C_FIELD(temp_r3_3, u16 *, 0x20) = M2C_FIELD(temp_r3_3, u16 *, 0x20) | 4;
-        ReleasePadTriggerPopupRecord(M2C_FIELD(arg0, void **, 0x14));
-        M2C_FIELD(arg0, void **, 0x14) = NULL;
+        ReleasePadTriggerPopupRecord(arg0->ptr14);
+        arg0->ptr14 = NULL;
     }
     return var_r31;
 }

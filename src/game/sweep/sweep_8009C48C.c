@@ -81,6 +81,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "m2c_macros.h"
+#include "game/MemoryCardConfigContext.h"
 #include "game/GameSettings.h"
 #include "game/SaveSlotState.h"
 #include "game/MTRandom.h"
@@ -92,7 +93,7 @@ s64 __div2i(s64 a, s64 b);
 extern u8 g_saveDataBuffer[0x418];
 extern SaveSlotData *lbl_8029C03C;
 
-s32 fn_8009C48C(void *arg0, void *arg1) {
+s32 fn_8009C48C(MemoryCardConfigContext *arg0, void *arg1) {
     s32 spC;
     s32 sp8;
     s16 temp_r0;
@@ -104,36 +105,36 @@ s32 fn_8009C48C(void *arg0, void *arg1) {
     s64 temp_ret;
     u8 temp_r5_2;
 
-    if (M2C_FIELD(arg0, u8 *, 2) == 0) {
-        temp_r0 = M2C_FIELD(arg0, s16 *, 0x72);
+    if (arg0->unk02 == 0) {
+        temp_r0 = arg0->subState;
         switch (temp_r0) {
         case 4:
-            M2C_FIELD(arg0, s32 *, 4) = M2C_FIELD(arg0, s32 *, 4) | 0x10000;
-            M2C_FIELD(arg0, u8 *, 0x6A) = 1U;
+            arg0->flags = arg0->flags | 0x10000;
+            arg0->firstTouch = 1U;
             break;
         case 1:
-            M2C_FIELD(arg0, u8 *, 0x6A) = 1U;
-            M2C_FIELD(arg0, u8 *, 0x68) = 3U;
+            arg0->firstTouch = 1U;
+            arg0->mode = 3U;
             break;
         case 5:
-            M2C_FIELD(arg0, s32 *, 4) = M2C_FIELD(arg0, s32 *, 4) | 0x40000;
-            M2C_FIELD(arg0, u8 *, 0x68) = 2U;
-            M2C_FIELD(arg0, u8 *, 0x6A) = 1U;
+            arg0->flags = arg0->flags | 0x40000;
+            arg0->mode = 2U;
+            arg0->firstTouch = 1U;
             break;
         case 6:
-            M2C_FIELD(arg0, s32 *, 4) = M2C_FIELD(arg0, s32 *, 4) | 0x80000;
-            M2C_FIELD(arg0, u8 *, 0x68) = 1U;
+            arg0->flags = arg0->flags | 0x80000;
+            arg0->mode = 1U;
             break;
         case 7:
-            M2C_FIELD(arg0, s32 *, 4) = M2C_FIELD(arg0, s32 *, 4) | 0x100000;
-            M2C_FIELD(arg0, u8 *, 0x68) = 1U;
+            arg0->flags = arg0->flags | 0x100000;
+            arg0->mode = 1U;
             break;
         }
-        M2C_FIELD(arg0, s32 *, 4) = M2C_FIELD(arg0, s32 *, 4) | 0xB;
-        if ((M2C_FIELD(arg0, u8 *, 0x6A) == 0) && (M2C_FIELD(arg0, u8 *, 0x70) != 0)) {
-            M2C_FIELD(arg0, s32 *, 4) = M2C_FIELD(arg0, s32 *, 4) | 4;
+        arg0->flags = arg0->flags | 0xB;
+        if ((arg0->firstTouch == 0) && (arg0->unk70 != 0)) {
+            arg0->flags = arg0->flags | 4;
         }
-        M2C_FIELD(arg0, u8 *, 2) = M2C_FIELD(arg0, u8 *, 2) + 1;
+        arg0->unk02 = arg0->unk02 + 1;
     }
     temp_r5 = M2C_FIELD(arg1, s32 *, 8);
     var_r4 = 0;
@@ -144,13 +145,13 @@ s32 fn_8009C48C(void *arg0, void *arg1) {
         var_r4 = 1;
     }
     if (var_r4 != 0) {
-        var_r4 += M2C_FIELD(arg0, u8 *, 3);
+        var_r4 += arg0->selectedSlot;
         if (var_r4 < 0) {
             var_r4 = 3;
         } else if (var_r4 > 3) {
             var_r4 = 0;
         }
-        M2C_FIELD(arg0, u8 *, 3) = (u8) var_r4;
+        arg0->selectedSlot = (u8) var_r4;
         MaybePlayUISound(0x177);
     }
     temp_r3 = CARDProbeEx(0, &sp8, &spC);
@@ -167,21 +168,21 @@ s32 fn_8009C48C(void *arg0, void *arg1) {
         break;
     case 0:
         var_r3 = 1;
-        M2C_FIELD(arg0, s32 *, 0x7C) = sp8;
-        M2C_FIELD(arg0, s32 *, 0x84) = spC;
+        arg0->unk7C = sp8;
+        arg0->unk84 = spC;
         break;
     default:
         var_r3 = 0;
         break;
     }
-    if ((var_r3 != 0) && ((s32) M2C_FIELD(arg0, u8 *, 0x68) != var_r3)) {
+    if ((var_r3 != 0) && ((s32) arg0->mode != var_r3)) {
         return 0;
     }
     if (M2C_FIELD(arg1, s32 *, 4) & 0x400) {
-        M2C_FIELD(arg0, s8 *, 0x63) = 1;
+        arg0->unk63 = 1;
         return -1;
     }
-    M2C_FIELD(arg0, s8 *, 0x63) = 0;
+    arg0->unk63 = 0;
     temp_r3_2 = M2C_FIELD(arg1, s32 *, 8);
     if (temp_r3_2 & 0x200) {
         return 3;
@@ -189,20 +190,20 @@ s32 fn_8009C48C(void *arg0, void *arg1) {
     if (temp_r3_2 & 0x100) {
         s32 temp_r29;
 
-        temp_r29 = M2C_FIELD(arg0, u8 *, 3);
+        temp_r29 = arg0->selectedSlot;
         g_currentSaveSlot = g_saveDataBuffer + (temp_r29 << 8) + 0x18;
-        if (M2C_FIELD(arg0, u8 *, 0x68) != 1) {
-            M2C_FIELD(arg0, u8 *, 0x6A) = 1U;
+        if (arg0->mode != 1) {
+            arg0->firstTouch = 1U;
         }
-        if (M2C_FIELD(arg0, u8 *, 0x60) != 0) {
-            if ((M2C_FIELD(arg0, u8 *, 0x6A) == 0) && (M2C_FIELD(g_saveDataBuffer, u8 *, 0x11) & (1 << M2C_FIELD(arg0, u8 *, 3)))) {
+        if (arg0->unk60 != 0) {
+            if ((arg0->firstTouch == 0) && (M2C_FIELD(g_saveDataBuffer, u8 *, 0x11) & (1 << arg0->selectedSlot))) {
                 MaybePlayUISound(0x179);
                 return 0xC;
             }
             MaybePlayUISound(0x17C);
             return -1;
         }
-        if (M2C_FIELD(arg0, u8 *, 0x6A) != 0) {
+        if (arg0->firstTouch != 0) {
             memset(g_saveDataBuffer, 0, 0x418);
             temp_ret = __div2i(OSGetTime(), (s64) (*(u32 *) 0x800000F8 >> 2));
             M2C_FIELD(g_saveDataBuffer, u32 *, 0xC) = (u32) temp_ret;
@@ -222,9 +223,9 @@ s32 fn_8009C48C(void *arg0, void *arg1) {
             M2C_FIELD(g_currentSaveSlot, u8 *, 0xB7) = g_gameSettings.seVolume;
             M2C_FIELD(g_currentSaveSlot, u8 *, 0xC8) = g_gameSettings.controllerType;
             M2C_FIELD(g_currentSaveSlot, s32 *, 0x78) = 0;
-            M2C_FIELD(arg0, s8 *, 0x6E) = 1;
+            arg0->unk6E = 1;
         } else {
-            M2C_FIELD(arg0, u8 *, 0x6A) = 0U;
+            arg0->firstTouch = 0U;
         }
         MaybePlayUISound(0x179);
         if (OSGetSoundMode() != 0U) {
@@ -236,13 +237,13 @@ s32 fn_8009C48C(void *arg0, void *arg1) {
         M2C_FIELD(g_saveDataBuffer, u8 *, 0x12) = temp_r29;
         M2C_FIELD(g_saveDataBuffer, u8 *, 0x10) = g_gameSettings.language;
         lbl_8029C03C = g_currentSaveSlot;
-        temp_r5_2 = M2C_FIELD(arg0, u8 *, 0x6A);
-        if ((temp_r5_2 == 0) && (M2C_FIELD(arg0, u8 *, 0x68) == 1)) {
+        temp_r5_2 = arg0->firstTouch;
+        if ((temp_r5_2 == 0) && (arg0->mode == 1)) {
             M2C_FIELD(g_saveDataBuffer, u8 *, 0x13) = 0U;
             return 2;
         }
         M2C_FIELD(g_saveDataBuffer, u8 *, 0x13) = temp_r5_2;
-        if ((M2C_FIELD(arg0, s32 *, 4) & 0x1F0000) || (M2C_FIELD(arg0, u8 *, 0x68) != 1)) {
+        if ((arg0->flags & 0x1F0000) || (arg0->mode != 1)) {
             return 0xF;
         }
         return 0xE;
