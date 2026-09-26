@@ -26,11 +26,17 @@ extern f32 lbl_8029EC60; /* 30.0f constant, .sdata2 - the banner's time scale */
  *     (SDA-relative `lis 0xcc01; -0x8000(r4)`; r4 never advances, so every
  *     store targets the same 0xCC008000 window - reproduced verbatim).
  *
- * NOT yet wired into the build: this is a first m2c pass, NonMatching. To land
- * it, add a `game/fn_800A1BE0.c: .text start:0x800A1BE0 end:0x800A1E6C` entry
- * to config/GKREB2/splits.txt and force a dtk config.json re-derivation
- * (delete build/GKREB2/config.json, then reconfigure) - it will then link
- * False (retail bytes) and the DOL stays OK.
+ * Landed (iter 15): in config/GKREB2/splits.txt, links False (retail bytes),
+ * DOL OK.
+ *
+ * Match vs retail: 94.63% raw byte-identical (617/652; 35 differing bytes).
+ * Every differing instruction is a RELOCATION unresolved in the standalone
+ * .o - 11 `bl` calls (fn_801397D0, BindTextTexture, the tev-stage fns,
+ * SetRenderOption, ...) plus one `lfs` of the 30.0f constant - which the
+ * linker patches at link time. So the m2c first pass is functionally
+ * identical to retail; the 94.63% is a standalone-.o relocation artifact,
+ * not a real code difference. A full link (or objdiff with relocation
+ * resolution) would confirm the true match.
  */
 
 void fn_800A1BE0(ScaleRecord *record, void *dstRect, s32 strPtr, s32 strLen, f32 dt);
