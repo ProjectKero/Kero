@@ -333,12 +333,26 @@ the "Needs investigation" section.
 ## Rules
 
 - Do not reformat code, or fix other things you notice.
-- **Name what you can identify.** When your evidence says what an `lbl_`
-  object is (who allocates it, what it holds, which screen or subsystem
-  uses it), rename it in the same task with
+- **Name what you can identify - this is required, not optional.** If you
+  can write a comment saying what an `lbl_` object is (who allocates and
+  frees it, what it holds, which screen or subsystem uses it), you can name
+  it: rename it in the same task with
   `python tools/rename_symbols.py lbl_X=g_realName` (globals `g_`, read-only
-  tables `k`), then `rm build/GKREB2/config.json` before rebuilding. A name
-  must follow from evidence you can point to; when unsure, keep `lbl_`.
+  tables `k`), then `rm build/GKREB2/config.json` before rebuilding. For
+  example, a pointer allocated by MaybeInitBottleCapState and freed by
+  ExitBottleCapState is `g_bottleCapState`. Keep `lbl_` only when you
+  genuinely cannot say what it is.
+- **No partial structs.** Only give a global a struct type when every
+  access in every file becomes a field access (`p->field`,
+  `p->records[i].field`). If some users would still need
+  `(u8 *) global + offset`, either add the missing fields (sized and
+  placed from the real access widths) or keep the plain pointer type and
+  skip the struct. A struct that forces new `(u8 *)` casts is wrong.
+- **A Matching function that drops below 100% is a bug in your change**,
+  not an acceptable regression - usually a misplaced struct field or a
+  wrong type. Find it (`python tools/elfutil.py rawdiff` on that function)
+  before committing. Only NonMatching functions may regress.
+- Write commit messages and comments in plain, neutral language.
 - Worked example of the expected result: `g_renderState` (commits after
   fd9491d4) - every use is `g_renderState.field` or `rs->array[i].field`,
   with record types like `TevStageRecord` in the header.
