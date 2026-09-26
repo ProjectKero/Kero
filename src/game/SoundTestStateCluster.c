@@ -81,8 +81,7 @@ extern f32 lbl_8029F10C;
  * independently confirmed - not chased further.
  */
 void MaybeUpdateSoundTestState(s32 elapsedFrames) {
-    extern void *lbl_8029C1A8; /* the sound-test state's own context, see game/SoundTestState.c */
-    void *soundTestState = lbl_8029C1A8;
+    SoundTestState *soundTestState = g_soundTestState;
 
     MaybeUpdateSoundTestSelection(soundTestState, elapsedFrames);
 
@@ -351,11 +350,9 @@ void MaybeUpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
  * sound channel 0, calls ForwardToMaybeSetDebugFlagByte0x4 (already landed, game/
  * LevelExitDebugFlagAndSoundThunks.c), clears pad-slot 1's flags, resets
  * the actor manager, then frees and clears this state's own context
- * (lbl_8029C1A8, allocated by MaybeInitSoundTestState below).
+ * (g_soundTestState, allocated by MaybeInitSoundTestState below).
  */
 void MaybeExitSoundTestState(void) {
-    extern void *lbl_8029C1A8;
-
     SetAmbientSoundChannel(0, 0);
 
     ForwardToMaybeSetDebugFlagByte0x4();
@@ -364,9 +361,9 @@ void MaybeExitSoundTestState(void) {
 
     MaybeResetActorManager(g_actorManager);
 
-    GameHeapFree(lbl_8029C1A8);
+    GameHeapFree(g_soundTestState);
 
-    lbl_8029C1A8 = 0;
+    g_soundTestState = NULL;
 
 }
 
@@ -377,7 +374,7 @@ void MaybeExitSoundTestState(void) {
  *
  * Init handler for game state 6 (sound test debug menu) - allocates and
  * zeroes this state's own 0x24-byte context (GameHeapAlloc, stored to
- * lbl_8029C1A8, freed by MaybeExitSoundTestState above), resets the actor
+ * g_soundTestState, freed by MaybeExitSoundTestState above), resets the actor
  * manager/font atlases (same shared per-state-entry cleanup every other
  * landed Init*State function in this project does), then sets up a
  * substructure fetched from `g_actorManager+0xc` (real 0xC-0x2C field
@@ -397,12 +394,11 @@ void MaybeExitSoundTestState(void) {
  * render-setup clusters) - not chased further.
  */
 void MaybeInitSoundTestState(void) {
-    extern void *lbl_8029C1A8;
-    void *ctx = GameHeapAlloc(0x24);
+    SoundTestState *ctx = GameHeapAlloc(sizeof(SoundTestState));
     void *sub;
 
-    memset(ctx, 0, 0x24);
-    lbl_8029C1A8 = ctx;
+    memset(ctx, 0, sizeof(SoundTestState));
+    g_soundTestState = ctx;
 
     MaybeResetActorManager(g_actorManager);
     ResetFontAtlases();

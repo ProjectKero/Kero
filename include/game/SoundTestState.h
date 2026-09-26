@@ -4,13 +4,9 @@
 #include <dolphin/types.h>
 #include "game/GameSystem.h" /* PadSlot */
 
-/* Sound-test debug menu (game state 6) context, 0x24 bytes:
- * GameHeapAlloc(0x24)+memset in MaybeInitSoundTestState (game/SoundTestStateCluster.c),
- * stored in lbl_8029C1A8, freed in MaybeExitSoundTestState.
- * Every width confirmed against MaybeUpdateSoundTestSelection's disasm
- * (0x800C69D4): pads lwz/stw, accel counters lwz/stw, tab lbz/stb,
- * indices lhz/sth (real unsigned, per that function's header note),
- * handle lwz/stw. */
+/* Sound-test debug menu (game state 6) context: allocated by
+ * MaybeInitSoundTestState, freed by MaybeExitSoundTestState
+ * (game/SoundTestStateCluster.c). */
 typedef struct SoundTestState {
     PadSlot *pads[4];  /* 0x00: per-slot UpdatePadSystem cache; slot 0 re-read from g_padStatus on frame 0 only */
     s32 horizAccel;    /* 0x10: stick-X accelerating scroll counter (+-0x1F4 threshold) */
@@ -22,5 +18,8 @@ typedef struct SoundTestState {
     u8 pad1E[2];       /* 0x1E */
     u32 sfxHandle;     /* 0x20: PlaySfx return, closed via AlsoForwardToSndFXKeyOff */
 } SoundTestState;      /* 0x24 */
+
+/* The sound-test menu's context while game state 6 is active; NULL otherwise. */
+extern SoundTestState *g_soundTestState;
 
 #endif
