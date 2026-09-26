@@ -5,7 +5,9 @@
 
 #include "__dsp.h"
 
+#if SDK_REVISION >= 0
 static u32 t0, t1, t2;  // unused
+#endif
 
 DSPTaskInfo* __DSP_curr_task;
 DSPTaskInfo* __DSP_first_task;

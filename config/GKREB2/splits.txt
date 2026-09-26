@@ -2854,7 +2854,7 @@ dolphin/dsp/dsp_debug.c:
 
 dolphin/dsp/dsp_task.c:
 	.text       start:0x800E1F58 end:0x800E27DC
-	.data       start:0x80259990 end:0x80259AA0
+	.data       start:0x80259990 end:0x80259AD0
 	.sbss       start:0x8029C490 end:0x8029C4A8
 
 dolphin/card/CARDBios.c:

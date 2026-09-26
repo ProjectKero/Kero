@@ -638,7 +638,7 @@ config.libs = [
         "objects": [
             Object(Matching, "dolphin/dsp/dsp.c"),
             Object(Matching, "dolphin/dsp/dsp_debug.c"),
-            Object(NonMatching, "dolphin/dsp/dsp_task.c"),  # dolphin/dsp/dsp_task.c's own real Dolphin SDK cluster (pikmin2/tww dsp_task.c), landed via m2c_sweep.py + cross-reference. __DSP_debug_printf (was fn_800E1F08), __DSP_insert_task (was fn_800E26A8), DSPAddTask (was fn_800E1E98), __DSP_exec_task (was fn_800E237C), __DSP_boot_task (was fn_800E251C): all TRUE 100%, direct pikmin2/tww ports. __DSP_remove_task (was fn_800E2748, formerly landed as game/UnlinkActiveNode.c's MaybeUnlinkActiveNode with unconfirmed field names - real struct/global names now confirmed, moved here): still NonMatching, 2/37 instructions differ, the exact same pre-existing independent-instruction-scheduling tie documented at length in git log (confirmed genuinely unfixable via ~10 manual C variants + ~36000 decomp-permuter iterations back when this was MaybeUnlinkActiveNode). __DSPHandler (was fn_800E1F58, the real DSP interrupt-7 handler passed to __OSSetInterruptHandler(7, ...) from DSPInit): no C reference exists in pikmin2 or tww for this function specifically (both only declare its prototype) - transcribed from m2c + real disasm cross-check, logic believed correct but not independently source-verified against a reference; 2 of its own globals (lbl_8029C490/lbl_8029C494, an apparent "pending override task" pair) are still unconfirmed/unrenamed. See file's own per-function comments for full detail.
+            Object(Matching, "dolphin/dsp/dsp_task.c"),
         ],
     },
     {
