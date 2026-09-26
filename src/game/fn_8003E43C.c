@@ -31,7 +31,7 @@ extern s32 fn_8008EBF0(void *ctx);
 /**
  * @note Address: 0x8003E43C
  * @note Size: 0xDC
- * @note Match: 85.09% (fuzzy)
+ * @note Match: 92.36% (fuzzy)
  *
  * ~16 real call sites project-wide, always as `fn_8003E43C(ctx, aux)`.
  * `aux` is never read by THIS function's own dispatch logic, and no

@@ -13,7 +13,7 @@
  * (unused2/unused3 never read) via game/ForwardOneValue1.c's caller codegen -
  * a 1-param declaration compiles 8 bytes shorter than retail.
  */
-u8 MaybeCheckAndMarkSlotFlag(void *ctx, s32 unused2, s32 unused3) {
+s32 MaybeCheckAndMarkSlotFlag(void *ctx, s32 unused2, s32 unused3) {
     void *level = *(void **) ((u8 *) g_levelData + 0x294);
 
     if (level == NULL) {

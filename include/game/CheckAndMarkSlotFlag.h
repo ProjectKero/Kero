@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-u8 MaybeCheckAndMarkSlotFlag(void *ctx, s32 unused2, s32 unused3);
+s32 MaybeCheckAndMarkSlotFlag(void *ctx, s32 unused2, s32 unused3);
 
 #endif

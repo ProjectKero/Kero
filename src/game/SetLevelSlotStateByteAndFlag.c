@@ -34,7 +34,7 @@
  * other documented instances of the same class (SetSharedBlobFieldTriple,
  * StoreIndexedRingEntryAndField, UpdateActivePadTriggerPopupRecords).
  */
-u8 SetLevelSlotStateByteAndFlag(void *ctx, s32 unused1, s32 unused2) {
+s32 SetLevelSlotStateByteAndFlag(void *ctx, s32 unused1, s32 unused2) {
     u8 *ctxSub = *(u8 **) ((u8 *) ctx + 0x74);
     u8 *levelSub = *(u8 **) (*(u8 **) ((u8 *) g_levelData + 0x294) + 0x74);
 

@@ -6,6 +6,6 @@
 
 void MaybeDecrementActorCounterByte0x1E_2(Actor *actor);
 void MaybeIncrementActorCounterByte0x1E_2(Actor *actor);
-u8 MaybeResetActorCounterByte0x1EToOne_2(Actor *actor);
+s32 MaybeResetActorCounterByte0x1EToOne_2(Actor *actor);
 
 #endif
