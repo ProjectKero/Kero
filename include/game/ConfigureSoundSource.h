@@ -11,6 +11,7 @@ void ConfigureSoundSource(u32 enable);
 typedef struct ResultsScreenContext {
     u8 pad_00[0x13D8]; /* 0x00: unconfirmed */
     u32 moneyCounter;  /* 0x13D8: spendable amount - OpTrySpendClampedCounterField0x13D8 spends SaveSlotData's money against it */
+    u8 pad_13DC[4];    /* 0x13DC: unconfirmed */
     s32 moneyClamped;  /* 0x13E0: moneyCounter minus the spent amount, clamped at 999999 */
     u8 pad_13E4[0x14D8 - 0x13E4]; /* 0x13E4: unconfirmed */
 } ResultsScreenContext;

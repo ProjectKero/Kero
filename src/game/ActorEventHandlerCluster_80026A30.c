@@ -21,15 +21,14 @@
 /**
  * @note Address: 0x80026A30
  * @note Size: 0x5C
- * @note Match: 99.87% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry 446 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: if g_currentSaveSlot's own +0x70 field plus
- * lbl_8029C0D8's own +0x13D8 field is less than `stack[-1]`, dest->result
- * is 0. Otherwise stores `(lbl_8029C0D8's own +0x13D8) - stack[-1]` into
- * lbl_8029C0D8's own +0x13E0 field, clamps it to 999999 if it exceeds
- * that, and dest->result is 1. Real struct/field names unconfirmed.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). Attempts to spend the
+ * request against the results screen's spendable money: succeeds when the
+ * save slot's money plus the spendable counter covers it, in which case
+ * the counter minus the request is stored into the clamped field (clamped
+ * at 999999) and record->result is 1.
  */
 void OpTrySpendClampedCounterField0x13D8(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
