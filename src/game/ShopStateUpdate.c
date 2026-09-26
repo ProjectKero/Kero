@@ -156,7 +156,8 @@ void MaybeUpdateShopState(s32 arg) {
 
     if (g_frameUpdateSuspended == 0) {
         f32 cosRaw, sinRaw;
-        u8 tab, itemTabByte;
+        u8 tab;
+        s32 itemTabByte;
         void *item;
         void *itemField8;
 
