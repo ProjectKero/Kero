@@ -227,15 +227,14 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
     if (IsScaleRecordActive(*(ScaleRecord **) (c + 0x85F4)) != 0) {
         s32 idx = fn_800063B4();
         s32 lang1 = GetLanguage(idx);
-        /* lbl_80166248 is a per-language byte table read as [lang][5-byte row]:
-         * GetLanguage ignores its arg and returns g_gameSettings.language (0-5),
-         * and fn_800063B4() is a small column selector (0-4, from g_levelData's
-         * byte @+0x85f0). This picks the idx-th byte of the current language's
-         * 5-byte row. The u32[44] (176-byte) declaration is a m2c default - the
-         * 5-byte row stride is misaligned with the 4-byte u32 boundary, so only
-         * the first 30 bytes ([6][5]) are consumed here; the trailing float-like
-         * words are not read by this access. */
-        u8 byteVal = *((u8 *) &lbl_80166248 + lang1 * 5 + idx);
+        /* lbl_80166248 is a [6 languages][5-byte row] byte table read as
+         * [lang][5-byte row]: GetLanguage ignores its arg and returns
+         * g_gameSettings.language (0-5), and fn_800063B4() is a small column
+         * selector (0-4, from g_levelData's byte @+0x85f0). This picks the idx-th
+         * byte of the current language's 5-byte row. lbl_80166248 is now a clean
+         * u8[32] (the [6][5] table + 2 pad bytes); the trailing float-like words
+         * live in the separate u32 lbl_80166268 table (not read here). */
+        u8 byteVal = lbl_80166248[lang1 * 5 + idx];
         s32 lang2 = GetLanguage(0); /* real 2nd GetLanguage() call's arg is a leftover register value - the header confirms its own arg is genuinely unused, so this is semantically equivalent */
         fn_800A1BE0(*(ScaleRecord **) (c + 0x85F4), widget + 0x24,
                     (s32) lbl_801661D0[lang2 * 5 + idx], byteVal, lbl_8029EC10);
