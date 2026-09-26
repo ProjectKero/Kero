@@ -124,7 +124,7 @@ u8 g_retraceCount[0x4];  /* was lbl_8029C080 */
 u8 g_frameTimeNeedsReset;
 u8 lbl_8029C07D;
 u8 lbl_8029C07C;
-u8 g_resetComboHoldCounter[0x4];
+u32 g_resetComboHoldCounter;  /* size 0x4 */
 u8 g_actorManager[0x4];
 u8 lbl_8029C070[0x2];
 u8 g_use60HzUpdate[0x4];

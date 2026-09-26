@@ -6,5 +6,6 @@
 extern void *__OSSavedRegionEnd;
 extern void *__OSSavedRegionStart;
 extern u32 g_frameStartRetraceCount;
+extern u32 g_resetComboHoldCounter;
 
 #endif /* _GAME_OSINTERNALSTATEGAP1A_H */
