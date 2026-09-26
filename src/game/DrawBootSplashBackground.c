@@ -6,11 +6,11 @@
 #include "game/DrawEngineFlush.h"
 #include "game/DrawQuad.h"
 #include "game/DrawGradientQuad.h"
+#include "game/sweep_data/sweep_data_80166828.h"
 
 /* Real size 0x3CC (symbols.txt) - much bigger than one TexturedRect (16
  * bytes), so this is only the first entry of a larger table; the rest is
  * unconfirmed/unused by this function. */
-extern TexturedRect lbl_80166828;
 
 /**
  * @note Address: 0x800237E8
@@ -37,5 +37,5 @@ void MaybeDrawBootSplashBackground(TextureCacheEntry *cache) {
     MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
     MaybeFlushChannelState();
-    DrawQuad(&lbl_80166828, 0x64);
+    DrawQuad(&lbl_80166828[0], 0x64);
 }

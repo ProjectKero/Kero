@@ -30,6 +30,7 @@
 #include "game/DrawQuad.h"
 #include "game/MaybeRunHubTransitionLoadSequence.h"
 #include "game/MaybeUpdateLoadingScreenState.h"
+#include "game/sweep_data/sweep_data_80166828.h"
 
 #pragma force_active on
 
