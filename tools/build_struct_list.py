@@ -23,6 +23,7 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 from scan_mistypes import function_bodies, load_sources, iter_top_level_decls  # noqa: E402
 from build_param_type_list import accesses, norm, SCALARS  # noqa: E402
+from worklist_build_primer import BUILD_PRIMER  # noqa: E402
 
 SKIP_DIRS = ('src/musyx', 'src/zlib', 'src/MSL', 'src/TRK', 'src/dolphin', 'src/OdemuExi2')
 WIDTH = dict(SCALARS)
@@ -170,6 +171,7 @@ example is `RenderState`/`g_renderState` (include/game/RenderPipelineState.h
 and its git history): a complete, size-checked struct whose every use is a
 named field or array element.
 
+''' + BUILD_PRIMER + '''
 ## How to do one task
 
 Take **Task 1**. One task per commit.

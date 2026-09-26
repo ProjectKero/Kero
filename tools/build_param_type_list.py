@@ -27,6 +27,7 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(__file__))
 from scan_mistypes import strip_c, function_bodies, load_sources, iter_top_level_decls  # noqa: E402
+from worklist_build_primer import BUILD_PRIMER  # noqa: E402
 
 MWCC = os.path.abspath('build/compilers/GC/2.6/mwcceppc.exe')
 NM = os.path.abspath('build/binutils/powerpc-eabi-nm.exe')
@@ -281,6 +282,7 @@ matched every one of those offsets against the real struct layouts in
 Your job: give the parameter its real type and turn every raw offset into
 the field path listed in the task.
 
+''' + BUILD_PRIMER + '''
 ## How to do one task
 
 Always take **Task 1**. One task per commit.

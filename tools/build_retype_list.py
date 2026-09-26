@@ -18,6 +18,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from scan_mistypes import load_sources, iter_top_level_decls, norm  # noqa: E402
+from worklist_build_primer import BUILD_PRIMER  # noqa: E402
 
 WORD_TYPES = {'s32', 'u32', 'int', 'f32', 'BOOL'}
 BYTEISH = {'u8', 's8', 'char', 'void *', 'u8 *', 'const u8', 'const char'}
@@ -192,51 +193,7 @@ Your job is to make each one declared **once**, in a header, with the type
 in the **Declare as** column, and to make every file use that declaration.
 Finished entries disappear the next time the list is regenerated.
 
-## How the build fits together
-
-Read this once; everything below depends on it.
-
-- `orig/GKREB2/` is the retail game. Never modify it.
-- `config/GKREB2/splits.txt` says which address range of the retail DOL
-  each source file owns; `config/GKREB2/symbols.txt` names every symbol and
-  gives its address and size. When either changes, run
-  `rm build/GKREB2/config.json` so the next `ninja` re-splits.
-- The split produces `build/GKREB2/obj/<path>.o`: the **retail** code and
-  data for each file, cut out of the DOL. These are the targets we compare
-  against. Never edit or delete them.
-- `ninja all_source` compiles every `src/<path>.c` to
-  `build/GKREB2/src/<path>.o`: **our** object. Compiling does not link.
-- `configure.py` marks each file `Matching` or `NonMatching`. The linker
-  builds `build/GKREB2/main.elf` (then `main.dol`) from our
-  `build/GKREB2/src/<path>.o` for Matching files and from the retail
-  `build/GKREB2/obj/<path>.o` for NonMatching ones. So an edit to a
-  NonMatching file can never change the DOL; an edit to a Matching file
-  changes it unless the compiled bytes are identical.
-- `ninja build/GKREB2/ok` links and checks `main.dol` against
-  `config/GKREB2/build.sha1`. It passes only when it prints
-  `main.dol: OK`. "ninja: no work to do" is **not** a pass: the check did
-  not run. So always delete the outputs first to force a fresh link and
-  check: `rm -f build/GKREB2/main.elf build/GKREB2/main.dol build/GKREB2/ok`.
-- `ninja build/GKREB2/report.json` compares each of our objects with its
-  retail object and records per-function match percentages;
-  `tools/report_diff.py` compares two reports. These percentages are
-  about our objects only. For a NonMatching file they can go up or down
-  while `main.dol` stays identical (the link uses the retail object) -
-  that is expected, not a contradiction.
-- Nothing under `build/` is committed. Only `src/`, `include/`,
-  `config/`, `configure.py`, `tools/` and `docs/` are.
-- **Always pass a timeout** on every shell command (your bash tool has no
-  default and will wait forever): 900 seconds for `ninja` builds and
-  `python tools/build_retype_list.py`, 60 seconds for anything else. If a
-  command times out, it was the wrong command - narrow it, do not retry
-  it with a longer timeout.
-- **Never search the whole repo.** `orig/`, `build/`, `.git/` and
-  `.claude/` hold gigabytes; a recursive grep over them runs for an hour.
-  Search only `src/`, `include/`, `tools/`, `config/` and `configure.py`
-  (e.g. `grep -rn NAME src include`). To see how a ninja target is built,
-  read `build.ninja` (`grep -n "build/GKREB2/ok" build.ninja` style
-  lookups), not the tools' source.
-
+''' + BUILD_PRIMER + '''
 ## How to do one task
 
 Always take **Task 1** (the first task below). Do exactly one task per commit.
