@@ -81,7 +81,7 @@ extern f32 lbl_8029F10C;
  * independently confirmed - not chased further.
  */
 void MaybeUpdateSoundTestState(s32 elapsedFrames) {
-    SoundTestState *soundTestState = g_soundTestState.ptr;
+    SoundTestState *soundTestState = g_soundTestState;
 
     MaybeUpdateSoundTestSelection(soundTestState, elapsedFrames);
 
@@ -361,9 +361,9 @@ void MaybeExitSoundTestState(void) {
 
     MaybeResetActorManager(g_actorManager);
 
-    GameHeapFree(g_soundTestState.ptr);
+    GameHeapFree(g_soundTestState);
 
-    g_soundTestState.ptr = NULL;
+    g_soundTestState = NULL;
 
 }
 
@@ -398,7 +398,7 @@ void MaybeInitSoundTestState(void) {
     void *sub;
 
     memset(ctx, 0, sizeof(SoundTestState));
-    g_soundTestState.ptr = ctx;
+    g_soundTestState = ctx;
 
     MaybeResetActorManager(g_actorManager);
     ResetFontAtlases();
