@@ -50,6 +50,7 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include "game/sweep_data/SweepRecords.h"
+#include "game/sweep_data/sweep_data_8021B318.h"
 
 #pragma force_active on
 
