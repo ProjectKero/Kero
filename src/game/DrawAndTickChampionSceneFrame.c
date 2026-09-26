@@ -215,8 +215,8 @@ void DrawChampionSceneFrame(s32 scene) {
     *(u32 *) (am + 0x3C) = 0U;
     SetRenderOption(RENDER_OPTION_0x8B, *(u32 *) (am + 8));
 
-    if (*(u32 *) (am + 0x40) != 0U) {
-        fn_8013A5B8(widget);
+    if (((Scene *) am)->trackedObj != NULL) {
+        fn_8013A5B8((SceneView *) widget, ((Scene *) am)->trackedObj);
     }
 
     if (g_resolvedCourseHandle.fogEndZ > lbl_8029ECE4) {

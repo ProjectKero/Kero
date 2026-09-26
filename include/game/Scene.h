@@ -2,6 +2,7 @@
 #define GAME_ACTORMANAGER_H
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
 #include "game/ActorEventRecord.h"
 #include "game/AlignedMtx44.h"
 #include "game/CollisionNode.h"
@@ -38,15 +39,27 @@
  * node shape at this offset, not because +0x10 is itself a distinct
  * collision-tree structure.
  */
+/* A view's camera parameters; DrawReflectedSceneFrame saves and restores
+ * them around its draw. */
+typedef struct SceneCamera {
+    Vec eye;           /* +0x00 */
+    u8 unk0C[0x30 - 0xC];
+} SceneCamera;
+
 typedef struct SceneView {
     /* 0x3A0-byte render/UI viewport widget, set up by the shared sequence
      * in game/SceneViewHelpers.h; only the fields below
      * are individually confirmed. */
-    u8 pad000[0x30];
-    Plane planes[6];         /* +0x30: view clip planes */
-    u8 pad090[0xD0 - 0x90];
-    AlignedMtx44 viewMtx;    /* +0xD0: node matrices are built here before drawing */
-    u8 pad110[0x2F0 - 0x110];
+    SceneCamera camera;      /* +0x000 */
+    Plane planes[6];         /* +0x030: view clip planes */
+    Mtx viewMtx;             /* +0x090: built from `camera` */
+    u8 pad0C0[0xD0 - 0xC0];
+    AlignedMtx44 modelMtx;   /* +0x0D0: node matrices are built here before drawing */
+    u8 pad110[0x154 - 0x110];
+    void *drawStream;        /* +0x154 */
+    u8 pad158[0x270 - 0x158];
+    Mtx44 projMtx;           /* +0x270 */
+    u8 pad2B0[0x2F0 - 0x2B0];
     u8 status;       /* +0x2F0: cleared on every widget by MaybeResetScene */
     u8 pad2F1;
     u16 field0x2F2;  /* +0x2F2: set to 0xFFFF by ActivateSceneView when the widget is activated */

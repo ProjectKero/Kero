@@ -17,6 +17,19 @@
 #include "game/fn_80128E40.h"
 #include "game/fn_80129364.h"
 #include "game/fn_80129A10.h"
+#include "game/ClearStreamBuffer.h"
+#include "game/MaybeFlushActorMarkerQueue.h"
+#include "game/RenderPipelineState.h"
+#include "game/ResolvedCourseHandle.h"
+#include "game/SceneViewHelpers.h"
+#include "game/SetWindingFlipped.h"
+#include "game/ZeroField0x50AndReturn.h"
+#include "game/fn_80063760.h"
+#include "game/fn_8012DD0C.h"
+#include "game/fn_8013A5B8.h"
+#include "game/BuildReflectionMtx.h"
+
+extern f32 lbl_8029ECE4;
 
 /**
  * @note Address: 0x800AC024
@@ -109,7 +122,7 @@ void DrawTransformedSubtree(Scene *mgr, CollisionNode *parent, AlignedMtx44 *par
                 ClassifyNodeWorldAabbCorners(mgr->activeView, node, 6, mgr->activeView->planes) != -1) {
                 AlignedMtx44 childMtx;
 
-                fn_801402A8(&childMtx, &mgr->activeView->viewMtx, &mtx);
+                fn_801402A8(&childMtx, &mgr->activeView->modelMtx, &mtx);
                 DrawTransformedSubtree(mgr, node, &childMtx);
             }
             break;
@@ -157,7 +170,7 @@ void DrawRenderTree(Scene *mgr, CollisionNode *node) {
                 if (!(node->flags & 0x20000040) && node->child != NULL &&
                     (mgr->poolNodeListHead == node ||
                      ClassifyNodeWorldAabbCorners(mgr->activeView, node, 6, mgr->activeView->planes) != -1)) {
-                    DrawTransformedSubtree(mgr, node, &mgr->activeView->viewMtx);
+                    DrawTransformedSubtree(mgr, node, &mgr->activeView->modelMtx);
                 }
                 break;
             case 3:
@@ -197,8 +210,8 @@ void DrawRenderTree(Scene *mgr, CollisionNode *node) {
                 if (!(node->flags & 0x40)) {
                     SceneView *view = mgr->activeView;
 
-                    BuildNodeLocalToWorldMtx(view->viewMtx.m, node);
-                    SetChannelMtx(0, view->viewMtx.m);
+                    BuildNodeLocalToWorldMtx(view->modelMtx.m, node);
+                    SetChannelMtx(0, view->modelMtx.m);
                     fn_800A7970(((Actor *) node)->extraData, view);
                 }
                 break;
@@ -238,4 +251,78 @@ void DrawRenderTree(Scene *mgr, CollisionNode *node) {
         }
         node = node->next;
     } while (node != NULL);
+}
+
+/**
+ * @note Address: 0x800ACA70
+ * @note Size: 0x308
+ *
+ * Draws the scene as reflected in `plane`: loads the projection, rebuilds
+ * the view matrix with the reflection applied and flips the winding, draws
+ * the node tree, both sprite lists, the marker queue, the draw stream and
+ * the deferred nodes, then restores the view's camera.
+ */
+void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
+    SceneView *view = scene->activeView;
+    AlignedMtx44 reflect;
+    SceneCamera savedCamera;
+    CollisionNode *node;
+
+    SetChannelMtx(2, view->projMtx);
+    BuildReflectionMtx(&reflect, plane);
+    savedCamera = view->camera;
+    fn_8012D1A0(view, view->viewMtx);
+    fn_801402A8(view->viewMtx, &reflect, view->viewMtx);
+    SetChannelMtx(1, view->viewMtx);
+    SetWindingFlipped(1);
+    scene->activeView->drawStream = scene->streamBuffer;
+    ClearStreamBuffer(scene->streamBuffer);
+    ZeroField0x50AndReturn((s32) scene->slotDescriptorBlock);
+    scene->deferredNodes = NULL;
+    SetRenderOption(RENDER_OPTION_0x8B, scene->field0x08);
+    if (scene->trackedObj != NULL) {
+        fn_8013A5B8(scene->activeView, scene->trackedObj);
+    }
+    if (g_resolvedCourseHandle.fogEndZ > lbl_8029ECE4) {
+        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1U);
+        SetRenderOption(RENDER_OPTION_FOG_START_Z, *(u32 *) &g_resolvedCourseHandle.fogStartZ);
+        SetRenderOption(RENDER_OPTION_FOG_END_Z, *(u32 *) &g_resolvedCourseHandle.fogEndZ);
+        SetRenderOption(RENDER_OPTION_FOG_COLOR, g_resolvedCourseHandle.fogColor);
+        SetRenderOption(RENDER_OPTION_FOG_TYPE, 2U);
+    } else {
+        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0U);
+    }
+    if (scene->poolNodeListHead != NULL) {
+        DrawRenderTree(scene, scene->poolNodeListHead);
+    }
+    node = scene->spawnQueueAHead;
+    if (node != NULL) {
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
+        do {
+            if (node->treeState == 3 && !(node->flags & 0xC0)) {
+                fn_80063760(scene->activeView, node, (s32) scene->shapeTable, scene->field0x00);
+            }
+            node = node->next;
+        } while (node != NULL);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
+    }
+    MaybeFlushActorMarkerQueue(scene->slotDescriptorBlock);
+    fn_8012DD0C(scene->activeView, scene->streamBuffer);
+    node = scene->spawnQueueBHead;
+    if (node != NULL) {
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
+        do {
+            if (node->treeState == 3 && !(node->flags & 0xC0)) {
+                fn_80063760(scene->activeView, node, (s32) scene->shapeTable, scene->field0x00);
+            }
+            node = node->next;
+        } while (node != NULL);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
+    }
+    if (scene->deferredNodes != NULL) {
+        DrawDeferredNodes(scene, scene->deferredNodes);
+    }
+    SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0U);
+    SetWindingFlipped(0);
+    view->camera = savedCamera;
 }

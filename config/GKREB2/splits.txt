@@ -1876,7 +1876,7 @@ game/fn_800ABFE0.c:
 	.text       start:0x800ABFE0 end:0x800AC024
 
 game/DrawRenderTree.c:
-	.text       start:0x800AC024 end:0x800ACA70
+	.text       start:0x800AC024 end:0x800ACD78
 	.data       start:0x8024FCB8 end:0x8024FD18
 
 game/sweep_data/sweep_data_8024FD18.c:

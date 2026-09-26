@@ -28,7 +28,7 @@
 #include "game/fn_80043A74.h"
 #include "game/fn_8004443C.h"
 #include "game/fn_8004484C.h"
-#include "game/fn_800ACA70.h"
+#include "game/DrawRenderTree.h"
 
 extern s32 g_frameUpdateSuspended;
 extern f32 lbl_8029D3F0; /* 0.033333335 = 1/30 - fixed per-catch-up-tick dt, same convention as CharacterSelectState's own lbl_8029E564 */
@@ -235,7 +235,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
                 vec4[1] = lbl_8029D394;
                 vec4[2] = lbl_8029D390;
                 vec4[3] = lbl_8029D390;
-                fn_800ACA70(scene, vec4);
+                DrawReflectedSceneFrame(scene, vec4);
             }
             DrawChampionSceneFrame(scene);
         }
