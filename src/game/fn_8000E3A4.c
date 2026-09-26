@@ -557,9 +557,17 @@ void fn_8000E3A4(void *ctx) {
     u8 *widgetBase; // No named struct possible here: the confirmed header is 0x00-0x47 (mixed
                     // f32/s32 words), +0x60 starts a 0x18-stride quad-data region, and this
                     // function additionally reads up to +0x1A48 - far past lbl_80164988's own
-                    // 0x630 bytes, aliasing adjacent .data symbols (the same past-the-end idiom
-                    // game/SoundOptionsMenuDraw.c uses on g_hubTransitionHandlers). Kept as an
-                    // opaque u8 * base until those adjacent symbols are independently named.
+                    // 0x630 bytes, aliasing adjacent .data objects. Those objects ARE named
+                    // (all per-language s32-pair tables, defined in game/GameStates_3.c and
+                    // game/DrawIndexedLevelBox.c): +0x640->lbl_80164FB8+0x10,
+                    // +0x7C0->lbl_80165128+0x20, +0xA20->lbl_80165358+0x50,
+                    // +0xBB8->lbl_80165500+0x40, +0xD28->lbl_80165680+0x30,
+                    // +0xE40->lbl_801657A0+0x28, +0x1758->lbl_801660A0+0x40,
+                    // +0x19A0->lbl_801662F8+0x30. The reads are NOT split onto those
+                    // symbols because retail keeps the single r31 base (one `addi` per
+                    // access, confirmed in the disasm) - absolute symbols would emit
+                    // lis/addi and change codegen. Same past-the-end idiom as game/
+                    // SoundOptionsMenuDraw.c on g_hubTransitionHandlers.
 
     widgetBase = (u8 *) lbl_80164988;
     temp_r4 = M2C_FIELD(ctx, u8 *, 0);
