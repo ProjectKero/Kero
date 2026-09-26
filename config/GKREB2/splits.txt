@@ -3103,7 +3103,7 @@ MSL/alloc.c:
 	.bss        start:0x8026FB38 end:0x8026FB70
 	.sbss       start:0x8029C528 end:0x8029C530
 
-game/OSInternalStateGap6a.c:
+MSL/errno.c:
 	.sbss       start:0x8029C530 end:0x8029C538
 
 MSL/ansi_files.c:
