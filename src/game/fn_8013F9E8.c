@@ -2,6 +2,7 @@
 #include "m2c_macros.h"
 #include "game/fn_8013F9E8.h"
 #include "game/VibrationWaveformFlags.h"
+#include "game/VibrationWaveformChannel.h"
 
 extern const f32 lbl_8029FF28; /* 0.0f */
 
@@ -20,32 +21,32 @@ extern const f32 lbl_8029FF28; /* 0.0f */
  * value to the output byte (+0x3), with an explicit zero short-circuit when
  * it's at/below the +0x1C bound.
  */
-void fn_8013F9E8(void *arg0, f32 farg0) {
+void fn_8013F9E8(VibrationWaveformChannel *arg0, f32 farg0) {
     f32 temp_f0;
     f32 temp_f1;
 
-    temp_f0 = M2C_FIELD(arg0, f32 *, 4) - farg0;
-    M2C_FIELD(arg0, f32 *, 4) = temp_f0;
+    temp_f0 = arg0->level - farg0;
+    arg0->level = temp_f0;
     if (temp_f0 <= lbl_8029FF28) {
-        ((VibrationWaveformFlags *) arg0)->reserved = 0;
-        M2C_FIELD(arg0, f32 *, 0x10) = lbl_8029FF28;
-    } else if (M2C_FIELD(arg0, u8 *, 2) == 0) {
-        M2C_FIELD(arg0, f32 *, 0x10) = M2C_FIELD(arg0, f32 *, 0x14) * farg0 + M2C_FIELD(arg0, f32 *, 0x10);
-        if (M2C_FIELD(arg0, f32 *, 0x10) >= M2C_FIELD(arg0, f32 *, 0x20)) {
-            M2C_FIELD(arg0, u8 *, 2) = 1U;
-            M2C_FIELD(arg0, f32 *, 0x10) = M2C_FIELD(arg0, f32 *, 0x20);
+        arg0->flags.reserved = 0;
+        arg0->value = lbl_8029FF28;
+    } else if (arg0->direction == 0) {
+        arg0->value = arg0->rateUp * farg0 + arg0->value;
+        if (arg0->value >= arg0->max) {
+            arg0->direction = 1U;
+            arg0->value = arg0->max;
         }
     } else {
-        M2C_FIELD(arg0, f32 *, 0x10) = M2C_FIELD(arg0, f32 *, 0x10) - M2C_FIELD(arg0, f32 *, 0x18) * farg0;
-        if (M2C_FIELD(arg0, f32 *, 0x10) <= lbl_8029FF28) {
-            M2C_FIELD(arg0, u8 *, 2) = 0U;
-            M2C_FIELD(arg0, f32 *, 0x10) = lbl_8029FF28;
+        arg0->value = arg0->value - arg0->rateDown * farg0;
+        if (arg0->value <= lbl_8029FF28) {
+            arg0->direction = 0U;
+            arg0->value = lbl_8029FF28;
         }
     }
-    temp_f1 = M2C_FIELD(arg0, f32 *, 0x10);
-    if (temp_f1 <= M2C_FIELD(arg0, f32 *, 0x1C)) {
-        M2C_FIELD(arg0, s8 *, 3) = 0;
+    temp_f1 = arg0->value;
+    if (temp_f1 <= arg0->bound) {
+        arg0->output = 0;
         return;
     }
-    M2C_FIELD(arg0, s8 *, 3) = (s8) temp_f1;
+    arg0->output = (s8) temp_f1;
 }

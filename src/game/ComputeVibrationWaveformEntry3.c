@@ -3,6 +3,7 @@
 #include "game/ComputeVibrationWaveformEntry3.h"
 #include "game/VibrationWaveformFlags.h"
 #include "game/SinPoly.h"
+#include "game/VibrationWaveformChannel.h"
 
 extern const f32 lbl_8029FF28; /* 0.0f */
 extern const f32 lbl_8029FF2C; /* 0.5f */
@@ -33,23 +34,23 @@ extern const f32 lbl_8029FF30; /* 255.0f */
  * likely tied to how `lbl_8029FF2C` survives across the `SinPoly`
  * call - not root-caused.
  */
-void ComputeVibrationWaveformEntry3(void *arg0, f32 farg0) {
+void ComputeVibrationWaveformEntry3(VibrationWaveformChannel *arg0, f32 farg0) {
     f32 level;
     f32 result;
 
-    level = M2C_FIELD(arg0, f32 *, 4) + M2C_FIELD(arg0, f32 *, 0x14) * farg0;
-    M2C_FIELD(arg0, f32 *, 4) = level;
-    M2C_FIELD(arg0, f32 *, 0x10) = M2C_FIELD(arg0, f32 *, 0x10) - M2C_FIELD(arg0, f32 *, 0x18) * farg0;
-    if (M2C_FIELD(arg0, f32 *, 0x10) <= lbl_8029FF28) {
-        ((VibrationWaveformFlags *) arg0)->reserved = 0;
+    level = arg0->level + arg0->rateUp * farg0;
+    arg0->level = level;
+    arg0->value = arg0->value - arg0->rateDown * farg0;
+    if (arg0->value <= lbl_8029FF28) {
+        arg0->flags.reserved = 0;
     } else {
         result = lbl_8029FF2C * SinPoly(level) + lbl_8029FF2C;
-        if (result < M2C_FIELD(arg0, f32 *, 0x1C)) {
+        if (result < arg0->bound) {
             result = lbl_8029FF28;
-        } else if (result > M2C_FIELD(arg0, f32 *, 0x20)) {
-            result = M2C_FIELD(arg0, f32 *, 0x20);
+        } else if (result > arg0->max) {
+            result = arg0->max;
         }
-        result = lbl_8029FF30 * (result * M2C_FIELD(arg0, f32 *, 0x10));
+        result = lbl_8029FF30 * (result * arg0->value);
     }
-    M2C_FIELD(arg0, s8 *, 3) = (s8) result;
+    arg0->output = (s8) result;
 }

@@ -2,6 +2,7 @@
 #include "m2c_macros.h"
 #include "game/fn_8013FB74.h"
 #include "game/VibrationWaveformFlags.h"
+#include "game/VibrationWaveformChannel.h"
 
 extern const f32 lbl_8029FF28; /* 0.0f */
 
@@ -17,19 +18,19 @@ extern const f32 lbl_8029FF28; /* 0.0f */
  * "active" bit and pinning +0x10 to zero once reached. Quantizes the
  * final +0x10 value to the output byte (+0x3).
  */
-void fn_8013FB74(void *arg0, f32 farg0) {
-    if (M2C_FIELD(arg0, u8 *, 2) == 0) {
-        M2C_FIELD(arg0, f32 *, 0x10) = M2C_FIELD(arg0, f32 *, 0x14) * farg0 + M2C_FIELD(arg0, f32 *, 0x10);
-        if (M2C_FIELD(arg0, f32 *, 0x10) >= M2C_FIELD(arg0, f32 *, 0x20)) {
-            M2C_FIELD(arg0, u8 *, 2) = 1U;
-            M2C_FIELD(arg0, f32 *, 0x10) = M2C_FIELD(arg0, f32 *, 0x20);
+void fn_8013FB74(VibrationWaveformChannel *arg0, f32 farg0) {
+    if (arg0->direction == 0) {
+        arg0->value = arg0->rateUp * farg0 + arg0->value;
+        if (arg0->value >= arg0->max) {
+            arg0->direction = 1U;
+            arg0->value = arg0->max;
         }
     } else {
-        M2C_FIELD(arg0, f32 *, 0x10) = M2C_FIELD(arg0, f32 *, 0x10) - M2C_FIELD(arg0, f32 *, 0x18) * farg0;
-        if (M2C_FIELD(arg0, f32 *, 0x10) <= M2C_FIELD(arg0, f32 *, 0x1C)) {
-            ((VibrationWaveformFlags *) arg0)->reserved = 0;
-            M2C_FIELD(arg0, f32 *, 0x10) = lbl_8029FF28;
+        arg0->value = arg0->value - arg0->rateDown * farg0;
+        if (arg0->value <= arg0->bound) {
+            arg0->flags.reserved = 0;
+            arg0->value = lbl_8029FF28;
         }
     }
-    M2C_FIELD(arg0, s8 *, 3) = (s8) M2C_FIELD(arg0, f32 *, 0x10);
+    arg0->output = (s8) arg0->value;
 }

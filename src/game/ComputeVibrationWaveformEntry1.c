@@ -2,6 +2,7 @@
 #include "m2c_macros.h"
 #include "game/ComputeVibrationWaveformEntry1.h"
 #include "game/VibrationWaveformFlags.h"
+#include "game/VibrationWaveformChannel.h"
 
 extern const f32 lbl_8029FF28; /* 0.0f */
 
@@ -24,24 +25,26 @@ extern const f32 lbl_8029FF28; /* 0.0f */
  * addressing-mode difference on the toggle-indexed re-seed reads (a
  * struct-subscript rewrite of that access regressed further, reverted).
  */
-void ComputeVibrationWaveformEntry1(void *arg0, f32 farg0) {
+void ComputeVibrationWaveformEntry1(VibrationWaveformChannel *arg0, f32 farg0) {
     f32 temp_f0;
     f32 temp_f0_2;
 
-    temp_f0 = M2C_FIELD(arg0, f32 *, 0x10) - M2C_FIELD(arg0, f32 *, 0x18) * farg0;
-    M2C_FIELD(arg0, f32 *, 0x10) = temp_f0;
+    temp_f0 = arg0->value - arg0->rateDown * farg0;
+    arg0->value = temp_f0;
     if (temp_f0 <= lbl_8029FF28) {
-        M2C_FIELD(arg0, f32 *, 0x10) = lbl_8029FF28;
-        ((VibrationWaveformFlags *) arg0)->reserved = 0;
-        M2C_FIELD(arg0, f32 *, 0x14) = lbl_8029FF28;
+        arg0->value = lbl_8029FF28;
+        arg0->flags.reserved = 0;
+        arg0->rateUp = lbl_8029FF28;
     } else {
-        temp_f0_2 = M2C_FIELD(arg0, f32 *, 4) - farg0;
-        M2C_FIELD(arg0, f32 *, 4) = temp_f0_2;
+        temp_f0_2 = arg0->level - farg0;
+        arg0->level = temp_f0_2;
         if (temp_f0_2 <= lbl_8029FF28) {
-            M2C_FIELD(arg0, u8 *, 2) = (u8) (M2C_FIELD(arg0, u8 *, 2) == 0);
-            M2C_FIELD(arg0, f32 *, 4) = M2C_FIELD((u8 *) arg0 + M2C_FIELD(arg0, u8 *, 2) * 4, f32 *, 8);
-            M2C_FIELD(arg0, f32 *, 0x14) = M2C_FIELD((u8 *) arg0 + M2C_FIELD(arg0, u8 *, 2) * 4, f32 *, 0x1C);
+            arg0->direction = (u8) (arg0->direction == 0);
+            /* Variable-offset loads (arg0 + direction*4 + 8 / +0x1C) - not fixed
+             * fields, so they stay raw. */
+            arg0->level = M2C_FIELD((u8 *) arg0 + arg0->direction * 4, f32 *, 8);
+            arg0->rateUp = M2C_FIELD((u8 *) arg0 + arg0->direction * 4, f32 *, 0x1C);
         }
     }
-    M2C_FIELD(arg0, s8 *, 3) = (s8) M2C_FIELD(arg0, f32 *, 0x14);
+    arg0->output = (s8) arg0->rateUp;
 }
