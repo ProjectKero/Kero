@@ -6,4 +6,7 @@
 #define DBL_MANT_DIG 53
 #define FLT_EPSILON 1.1920928955078125e-07f
 
+extern unsigned long __float_nan[];
+extern unsigned long __float_huge[];
+
 #endif

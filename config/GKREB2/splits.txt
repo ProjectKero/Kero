@@ -3153,6 +3153,9 @@ MSL/printf.c:
 	.sdata      start:0x8029BF40 end:0x8029BF48
 	.sdata2     start:0x8029F8C0 end:0x8029F8C8
 
+MSL/float.c:
+	.sdata      start:0x8029BF48 end:0x8029BF50
+
 MSL/qsort.c:
 	.text       start:0x800FBF40 end:0x800FC0B0
 
@@ -3165,6 +3168,15 @@ MSL/uart_console_io.c:
 
 MSL/wchar_io.c:
 	.text       start:0x800FC424 end:0x800FC4AC
+
+MSL/e_fmod.c:
+	.text       start:0x800FC4AC end:0x800FC7E8
+	.rodata     start:0x80163B98 end:0x80163BA8
+
+MSL/e_pow.c:
+	.text       start:0x800FC7E8 end:0x800FD074
+	.rodata     start:0x80163BA8 end:0x80163BD8
+	.sdata2     start:0x8029F8C8 end:0x8029F9D8
 
 MSL/rem_pio2.c:
 	.text       start:0x800FD074 end:0x800FD414
@@ -3206,8 +3218,11 @@ MSL/ldexp.c:
 MSL/modf.c:
 	.text       start:0x800FE890 end:0x800FE98C
 
-game/sweep/sweep_800FE98C.c:
-	.text       start:0x800FE98C end:0x800FE9CC
+MSL/w_fmod.c:
+	.text       start:0x800FE98C end:0x800FE9AC
+
+MSL/w_pow.c:
+	.text       start:0x800FE9AC end:0x800FE9CC
 
 MSL/cosf.c:
 	.text       start:0x800FE9CC end:0x800FE9F0

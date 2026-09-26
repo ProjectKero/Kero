@@ -30,9 +30,20 @@ def symbols_txt():
     return out
 
 
+def current_auto_units():
+    """Auto units of the current split (stale auto_*.o files from earlier
+    splits linger in build/GKREB2/obj), taken from report.json."""
+    import json
+    rep = json.load(open(os.path.join(ROOT, 'build', 'GKREB2', 'report.json')))
+    return {u['name'][len('main/'):] for u in rep['units'] if u['name'].startswith('main/auto_')}
+
+
 def auto_ranges():
     ranges = []
+    current = current_auto_units()
     for path in glob.glob(os.path.join(ROOT, 'build', 'GKREB2', 'obj', 'auto_*.o')):
+        if os.path.basename(path)[:-2] not in current:
+            continue
         m = re.match(r'auto_\d+_([0-9A-F]{8})_(\w+)\.o$', os.path.basename(path))
         if not m or m.group(2) in ('text', 'init'):
             continue

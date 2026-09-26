@@ -276,7 +276,7 @@ cflags_runtime = [
 
 
 # Dolphin SDK: dolsdk2004 sources include private headers as "__os.h" / "os/__os.h"
-cflags_sdk_inc = ["-D__GEKKO__", "-DDOLPHIN_SDK", "-DSDK_REVISION=-1", "-i src/dolphin"] + ["-i src/dolphin/" + d for d in ("os", "gx", "dvd", "card", "si", "vi", "dsp", "ar", "ax")]
+cflags_sdk_inc = ["-D__GEKKO__", "-DDOLPHIN_SDK", "-DSDK_REVISION=-1", "-i src/dolphin"] + ["-i src/dolphin/" + d for d in ("os", "gx", "dvd", "card", "si", "vi", "dsp", "ar")]
 cflags_sdk = [*cflags_base, *cflags_sdk_inc]
 
 # MSL library flags (matches Metrowerks' own MSL build settings)
@@ -1181,9 +1181,6 @@ config.libs = [
             Object(Matching, "game/OSInternalStateGap1a.c", extra_cflags=["-sdata 12", "-sdata2 12"]),
             Object(Matching, "game/OSInternalStateGap1c.c"),
             Object(Matching, "game/OSInternalStateGap6b.c"),
-            Object(Matching, "game/sweep/sweep_800FE98C.c"),
-            Object(Matching, "MSL/cosf.c"),
-            Object(Matching, "OdemuExi2/DebuggerDriver.c", mw_version="GC/1.2.5n", extra_cflags=DEFERRED_INLINE_CFLAGS),
             Object(Matching, "game/fn_8012C5C4.c"),
             Object(Matching, "game/BuildAabbCorners.c"),
             Object(NonMatching, "game/fn_8012C874.c"),  # 14/32 real word diffs, register-allocation tie - see file's own doc comment for what was tried.
@@ -1839,6 +1836,15 @@ config.libs = [
         ],
     },
     {
+        "lib": "OdemuExi2",
+        "mw_version": "GC/1.2.5n",
+        "cflags": cflags_base + DEFERRED_INLINE_CFLAGS,
+        "progress_category": "sdk",
+        "objects": [
+            Object(Matching, "OdemuExi2/DebuggerDriver.c"),
+        ],
+    },
+    {
         "lib": "MSL",
         "mw_version": "GC/1.3",
         "cflags": cflags_msl,
@@ -1871,8 +1877,14 @@ config.libs = [
             Object(Matching, "MSL/qsort.c"),
             Object(Matching, "MSL/string.c"),
             Object(Matching, "MSL/printf.c"),
+            Object(Matching, "MSL/float.c"),
             Object(Matching, "MSL/uart_console_io.c"),
             Object(Matching, "MSL/wchar_io.c"),
+            Object(Matching, "MSL/e_fmod.c"),
+            Object(NonMatching, "MSL/e_pow.c"),
+            Object(Matching, "MSL/w_fmod.c"),
+            Object(Matching, "MSL/w_pow.c"),
+            Object(Matching, "MSL/cosf.c"),
         ],
     },
 ]

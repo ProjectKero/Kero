@@ -2,6 +2,10 @@
 #define _MATH_H_
 
 #include <dolphin/types.h>
+#include <float.h>
+
+#define NAN       (*(float*) __float_nan)
+#define HUGE_VALF (*(float*) __float_huge)
 
 // Trimmed down from pikmin2's stl/fdlibm.h + PowerPC_EABI_Support/MSL_C/MSL_Common/math_api.h.
 // Only what ansi_fp.c/printf.c actually need is declared here - GameCube/Broadway
@@ -85,5 +89,7 @@ double __kernel_cos(double x, double y);
 double __kernel_sin(double x, double y, int iy);
 int __kernel_rem_pio2(double *x, double *y, int e0, int nx, int prec, const int *ipio2);
 int __ieee754_rem_pio2(double x, double *y);
+double __ieee754_fmod(double x, double y);
+double __ieee754_pow(double x, double y);
 
 #endif
