@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/TextLinePair.h"
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/AccessBitfieldFlagRecord.h"
@@ -18,7 +19,6 @@
 
 extern s32 g_gameStateFlags;
 extern s16 g_nextGameStateIndex;
-extern u8 lbl_80169FC8[]; /* real per-language table, 8-byte stride (indexed by GetLanguage(0)*8) - same shape as game/UpdateAttractModeDialogPhase.c's own lbl_80169FF8, shape unconfirmed beyond the 2 s32 fields (+0/+4) this function reads */
 
 /**
  * @note Address: 0x80008C5C
@@ -84,10 +84,10 @@ s32 UpdateChampionDialogPhase(void *ctx_) {
         *(void **) (ctx + 0x708) = AllocPadTriggerPopupRecord();
 
         if (*(void **) (ctx + 0x708) != NULL) {
-            u8 *entry = lbl_80169FC8 + language * 8;
+            TextLinePair *entry = &lbl_80169FC8[language];
 
-            AppendWidgetEntry(NULL, 0, *(s32 *) (entry + 4), 0);
-            AppendWidgetEntry(*(void **) (ctx + 0x708), 1, *(s32 *) entry, 8);
+            AppendWidgetEntry(NULL, 0, entry->line1, 0);
+            AppendWidgetEntry(*(void **) (ctx + 0x708), 1, entry->line0, 8);
         }
 
         fn_800BC158(*(s16 **) (ctx + 0x708), 0xE0, 0xC4, 1);

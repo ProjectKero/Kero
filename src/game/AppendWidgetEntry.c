@@ -20,7 +20,7 @@
  * new entry's own index (the array's PRE-increment count), or -1 if the
  * array was already full (count >= 16, entry not written at all).
  */
-s32 AppendWidgetEntry(void *obj, s16 id, s32 value, u8 flags) {
+s32 AppendWidgetEntry(void *obj, s16 id, u8 *text, u8 flags) {
     u8 *base = (u8 *) obj;
     u32 count = base[0xC];
     u8 *entry;
@@ -30,7 +30,7 @@ s32 AppendWidgetEntry(void *obj, s16 id, s32 value, u8 flags) {
         base[0xC] = (u8) (count + 1);
 
         *(s16 *) (entry + 6) = id;
-        *(s32 *) (entry + 8) = value;
+        *(u8 **) (entry + 8) = text;
         entry[4] = flags;
         *(s32 *) (entry + 0) = 0;
 

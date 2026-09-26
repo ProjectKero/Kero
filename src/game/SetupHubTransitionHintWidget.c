@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SetupHubTransitionHintWidget.h"
 #include "game/InitPadTriggerPopupRecord.h"
 #include "game/fn_800BF0A8.h"
 #include "game/sweep_800BC148.h"
@@ -16,30 +17,6 @@
  * setter/callback-install call shape, confirmed via those files' own
  * disasm-checked comments). None has its own body reversed yet. */
 #include "game/AllocPadTriggerPopupRecord.h"
- /* address-only: passed as a callback function pointer, never called here */
-
-/* Per-language (6 languages) hint-line tables: each entry is itself a
- * pointer to a short array of raw address-valued words (icon/text hint
- * ids into .rodata, NOT null-terminated C strings) - one extra level of
- * indirection versus the flat tables below. */
-extern s32 *lbl_80169DC8[6];
-extern s32 *lbl_80169DE0[6];
-extern s32 *lbl_80169DF8[6];
-extern s32 *lbl_80169E10[6];
-extern s32 *lbl_80169E28[6];
-extern s32 *lbl_80169E40[6];
-extern s32 *lbl_80169E58[6];
-
-/* Flat hint-line tables (per-language for F98/FB0, fixed/sound-channel-
- * mask-indexed for the rest): walked directly, one raw address-valued
- * word per slot - no extra pointer indirection, unlike the tables above. */
-extern s32 lbl_80169F98[6];
-extern s32 lbl_80169FB0[6];
-extern s32 lbl_80169D30[4];
-extern s32 lbl_80169D40[10];
-extern s32 lbl_80169D68[10];
-extern s32 lbl_80169D90[6];
-extern s32 lbl_80169DA8[8];
 
 /**
  * @note Address: 0x800BFC14
@@ -122,7 +99,7 @@ void *SetupHubTransitionHintWidget(u32 flags, s32 focusIndex, u32 extra) {
     s32 lineCount;
     s32 recordCursor;
     u32 lineStateMask;
-    s32 *table;
+    u8 **table;
     s32 i;
 
     if (node != NULL) {

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/TextLinePair.h"
 #include "game/SaveSlotSelectState.h"
 #include "game/GameSettings.h"
 #include "game/Message.h"
@@ -11,10 +12,6 @@
 extern u8 lbl_80172BFC[0xD0]; /* real .data object, size 0xD0 - a table of pre-built TexturedRect-shaped
                                 * quad records (and other small fields) this function reads by raw offset;
                                 * real struct not decoded, each offset used here confirmed via disasm only. */
-extern u8 lbl_8016A028[0x30]; /* real .data object, size 0x30 = 6 languages * 8 bytes - a per-language table
-                                * of 2 text pointers each (indexed by g_gameSettings.language * 8), same
-                                * per-language-table convention as this cluster's other lbl_801696EC/
-                                * lbl_80169B4C tables. */
 
 /* Shared sda2 float-constant-pool entries (confirmed via direct DOL byte read: 1.0f/564.0f/349.0f/1.5f/
  * 384.0f respectively) - game/WaitAndFadeSaveScreenTransition.c's own extern comment already references 2 nearby siblings
@@ -29,7 +26,7 @@ extern f32 lbl_8029EB48;
 /**
  * @note Address: 0x8009DBB0
  * @note Size: 0x2C4
- * @note Match: 89.6% (fuzzy)
+ * @note Match: 90.34% (fuzzy)
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own per-frame UI/text-crawl draw helper -
  * called directly (NOT through the `g_saveScreenStateHandlers` dispatch table)
@@ -126,14 +123,14 @@ void DrawSaveScreenTextCrawl(void *state) {
         MaybeBindTextRenderState();
 
         if (*(u8 *) ((u8 *) state + 3) != 0) {
-            DrawText((u8 *) *(u32 *) (lbl_8016A028 + language * 8), 0xFFFF, lbl_8016A028,
+            DrawText(lbl_8016A028[language].line0, 0xFFFF, lbl_8016A028,
                      lbl_8029EB38, lbl_8029EB3C, lbl_8029EB40);
-            DrawText((u8 *) *(u32 *) (lbl_8016A028 + language * 8 + 4), 0xFFFF, lbl_8016A028 + language * 8,
+            DrawText(lbl_8016A028[language].line1, 0xFFFF, &lbl_8016A028[language],
                      lbl_8029EB44, lbl_8029EB3C, lbl_8029EB48);
         } else {
-            DrawText((u8 *) *(u32 *) (lbl_8016A028 + language * 8), 0xFFFF, lbl_8016A028,
+            DrawText(lbl_8016A028[language].line0, 0xFFFF, lbl_8016A028,
                      lbl_8029EB44, lbl_8029EB3C, lbl_8029EB40);
-            DrawText((u8 *) *(u32 *) (lbl_8016A028 + language * 8 + 4), 0xFFFF, lbl_8016A028 + language * 8,
+            DrawText(lbl_8016A028[language].line1, 0xFFFF, &lbl_8016A028[language],
                      lbl_8029EB38, lbl_8029EB3C, lbl_8029EB48);
         }
     }

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SetupHubTransitionHintWidget.h"
 #include "game/SelectScreenState.h"
 #include <dolphin/mtx.h>
 #include "m2c_macros.h"
@@ -17,8 +18,6 @@
 #include "Runtime.PPCEABI.H/shl2i.h"
 
 extern void *g_currentSaveSlot;
-extern s32 lbl_80169D30[]; /* real array shape unconfirmed */
-extern void *lbl_80169E40[]; /* per-language pointer table, real shape unconfirmed */
 extern s32 lbl_8016A328[]; /* per-language string table, real shape unconfirmed */
 extern void *lbl_8016A384[]; /* per-language pointer table, real shape unconfirmed */
 extern f32 lbl_8029EE88;
@@ -35,7 +34,7 @@ extern u8 lbl_80250130[];
 /**
  * @note Address: 0x800BF0FC
  * @note Size: 0x850
- * @note Match: 73.54% (fuzzy)
+ * @note Match: 74.72% (fuzzy)
  *
  * Real message/scoreboard text-and-quad draw helper, dispatching on
  * `arg0->0xE` (a "screen kind" selector, 0-11) to pick which per-kind
@@ -105,7 +104,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         fn_800C06AC(3, 0xB, 0x1A, 4, 0x10D, 0xB, 0xF0, 4);
         MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
         MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
-        DrawTextGlyphs(0x1E6173FF, (char *) M2C_FIELD(lbl_80169E40[GetLanguage(0)], s32 *, 0xC), 0x12, lbl_8029EE8C, lbl_8029EE90);
+        DrawTextGlyphs(0x1E6173FF, (char *) lbl_80169E40[GetLanguage(0)][3], 0x12, lbl_8029EE8C, lbl_8029EE90);
         var_r24_2 = 0x4D;
         var_r25 = 0x38;
         break;
@@ -113,7 +112,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         fn_800C06AC(0xF, 0xB, 0x26, 4, 0x120, 0xB, 0x103, 4);
         MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
         MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
-        DrawTextGlyphs(0x1E6173FF, (char *) M2C_FIELD(lbl_80169E40[GetLanguage(0)], s32 *, 0x10), lbl_8029EE94, lbl_8029EE8C, lbl_8029EE90);
+        DrawTextGlyphs(0x1E6173FF, (char *) lbl_80169E40[GetLanguage(0)][4], lbl_8029EE94, lbl_8029EE8C, lbl_8029EE90);
         var_r24_2 = 0x80;
         var_r25 = 0x38;
         break;
@@ -123,7 +122,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         fn_800C06AC(0x62, 0xB, 0x79, 4, 0x10E, 0xB, 0xF1, 4);
         MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
         MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
-        DrawTextGlyphs(0x1E6173FF, (char *) M2C_FIELD(&lbl_80169D30[arg0->screenKind], s32 *, -0x18), lbl_8029EE98, lbl_8029EE8C, lbl_8029EE90);
+        DrawTextGlyphs(0x1E6173FF, (char *) lbl_80169D30[arg0->screenKind - 6], lbl_8029EE98, lbl_8029EE8C, lbl_8029EE90);
         var_r24_2 = 0x64;
         var_r25 = 0x38;
         break;

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/TextLinePair.h"
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/StoreDualSlotValue.h"
@@ -27,14 +28,13 @@
 extern s32 g_gameStateFlags;
 extern s16 g_nextGameStateIndex;
 extern f32 lbl_8014C830[]; /* real shape unconfirmed - address passed directly as MaybeStoreDualSlotValue's own u32 "value" arg (reinterpreted, not dereferenced) */
-extern u8 lbl_80169FF8[];  /* real per-language table, 8-byte stride (indexed by GetLanguage(0)*8) - shape unconfirmed beyond the 2 s32 fields (+0/+4) this function reads */
 extern f32 lbl_8029E9F8;
 extern f32 lbl_8029E9FC;
 
 /**
  * @note Address: 0x80095194
  * @note Size: 0x1A0
- * @note Match: 92.97% (fuzzy)
+ * @note Match: 95.66% (fuzzy)
  *
  * `lbl_8016E77C[5]` - Attract Mode's own dispatch-table slot 5, called as
  * `(ctx, pad, dt)` like every sibling entry (only `ctx` actually read,
@@ -108,8 +108,8 @@ s32 UpdateAttractModeDialogPhase(void *ctx_, PadSlot *pad, f32 dt) {
         *(void **) (ctx + 0x708) = AllocPadTriggerPopupRecord();
 
         if (*(void **) (ctx + 0x708) != NULL) {
-            AppendWidgetEntry(NULL, 0, *(s32 *) (lbl_80169FF8 + language * 8 + 4), 8);
-            AppendWidgetEntry(*(void **) (ctx + 0x708), 1, *(s32 *) (lbl_80169FF8 + language * 8), 0);
+            AppendWidgetEntry(NULL, 0, lbl_80169FF8[language].line1, 8);
+            AppendWidgetEntry(*(void **) (ctx + 0x708), 1, lbl_80169FF8[language].line0, 0);
         }
 
         fn_800BC158(*(s16 **) (ctx + 0x708), 0xC4, 0xCC, 1);
