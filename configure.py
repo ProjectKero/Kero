@@ -1390,7 +1390,7 @@ config.libs = [
             Object(NonMatching, "game/fn_8005A3CC.c"),  # fn_8005A3CC (0x8005A3CC-0x8005A46C, size 0xA0): first-time decompile of a previously unclaimed function; no static caller found (likely indirect). See file's own comment.
             Object(Matching, "game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.c"),
             Object(NonMatching, "game/InitActorExtraDataDefaults.c"),  # MaybeInitActorExtraDataDefaults (was fn_8005AC24): 187/192 bytes identical (raw_bytes_match) - dispatches fn_8003E6B8(ctx,0x1E), then initializes ctx's extra-data sub-struct (ctx+0x74) with a mix of computed values (fn_8002F628 result, a parent back-pointer, position copied from ctx+0x38/0x3C/0x40) and fixed defaults, including the same +0x38/+0x3A/+0x50 fields game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.c sets from parameters (this one's own immediate neighbor, ending exactly where this starts). Remaining gap is a pure instruction-scheduling tie-break in the 3-field position copy, same class as game/UnlinkActiveNode.c - see file's own comment.
-            Object(NonMatching, "game/AppendTimedEventCluster_8005ACE4.c"),  # fn_8005ACE4/AD1C/AD54/AD8C (0x8005ACE4-0x8005ADB8): first-time decompile of a previously fully-unclaimed gap. Parallel "channel" to game/AppendTimedEventCluster_80060DE8.c's own 4-slot timed-event log, in lbl_80263B64. NonMatching: same documented register-allocation tie as that file - see its own top comment.
+            Object(Matching, "game/AppendTimedEventCluster_8005ACE4.c"),
             Object(Matching, "game/fn_8005ADB8.c"),
             Object(Matching, "game/fn_8005ADF4.c"),
             Object(Matching, "game/SetActorExtraDataByteAsTevColor0.c"),
@@ -1437,7 +1437,7 @@ config.libs = [
             Object(NonMatching, "game/ResultsStateCluster.c"),  # Fused from ResultsStateUpdate.c + ResultsStateExit.c + ResultsState.c: address-contiguous (0x800710A4-0x80071B94), the real update/exit/init lifecycle for GAME_STATE_RESULTS (7) - each function's own doc comment already cross-references the others (MaybeUpdateResultsState/MaybeExitResultsState/MaybeInitResultsState all read or write the same lbl_8029C0D8 context blob MaybeInitResultsState allocates). A 4th contiguous file, MaybeUpdateGashaponState.c, was deliberately excluded - confirmed a different subsystem, not part of this lifecycle. All 3 functions still NonMatching individually - see each function's own doc comment for its real residual.
             Object(Matching, "game/SetActorExtraDataByteField0x27.c"),
             Object(Matching, "game/sweep/sweep_80076B48.c"),
-            Object(NonMatching, "game/AppendPairedTimedEventCluster_8007764C.c"),  # fn_8007764C/fn_8007767C (0x8007764C-0x800776AC): first-time decompile of a previously fully-unclaimed gap. 2-slot paired-value ((a,b,c) not just (a,b)) timed-event log in lbl_80263E18, s16 (not u16) counter. NonMatching: pure register/addressing-mode ties - see file's own top comment.
+            Object(Matching, "game/AppendPairedTimedEventCluster_8007764C.c"),
             Object(Matching, "game/ResetTimedEventLog.c"),
             Object(Matching, "game/sweep/sweep_800776DC.c"),
             Object(Matching, "game/ClassifySlotHeight.c"),

@@ -15,6 +15,8 @@
 #include "game/ConfigState.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/TimedEventLogSet.h"
+#include "game/TimedEventPhaseLogs.h"
+#include "game/PairedTimedEventLogs.h"
 #include "game/fn_8004EA90.h"
 #include "game/WeightedRollTable.h"
 
@@ -66,7 +68,7 @@ u8 lbl_80264148[0x78];
 WeightedRollTables g_weightedRollTables;
 u32 lbl_80263EC8[18];
 u8 lbl_80263EA0[0x28];
-u8 lbl_80263E18[0x88];
+PairedTimedEventLogs g_pairedTimedEventLogs;
 u8 lbl_80263DEC[0x2C];
 u8 lbl_80263DC8[0x24];
 f32 lbl_80263DB8[4];  /* real type per symbols.txt's own data:float detection - see game/StoreIndexedRingEntryAndField.c's own top comment */
@@ -75,7 +77,7 @@ ConfigState lbl_80263D90; /* was u8 lbl_80263D90[0x18] - see include/game/Config
 u8 lbl_80263D50[0x40];
 TimedEventLogSet g_timedEventLogSet;
 TimedEventLog3C g_timedEventLog; /* was u8 g_timedEventLog[0x3C] - see include/game/TimedEventLog3C.h */
-u8 lbl_80263B64[0xD4];
+TimedEventPhaseLogs g_timedEventPhaseLogs;
 TimedEventLog3C lbl_80263B28; /* was u8 lbl_80263B28[0x3C] - see include/game/TimedEventLog3C.h. Real name/purpose unconfirmed; reset via game/fn_8005ADB8.c, appended to via game/fn_8005ADF4.c (the mirror of g_timedEventLog's own game/fn_80060EC8.c forwarder). */
 fn_8004EA90_Params lbl_80263AF0;
 MotionTrailBuffer g_motionTrailBuffer; /* was u8 lbl_802639C0[0x130] - see include/game/MotionTrailBuffer.h */
