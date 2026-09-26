@@ -16,7 +16,7 @@ extern FontAtlasContext g_fontAtlas0; /* real storage in game/DolphinRuntimeStat
 /**
  * @note Address: 0x800CE25C
  * @note Size: 0x1C4
- * @note Match: 58% (fuzzy)
+ * @note Match: 58.42% (fuzzy)
  *
  * NOT static despite the local-looking name - CONFIRMED called cross-TU
  * from game/MaybeInitTextRenderState.c's own real disasm (`bl

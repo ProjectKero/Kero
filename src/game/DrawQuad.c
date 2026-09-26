@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x800A5300
  * @note Size: 0x150
- * @note Match: 82.9% (fuzzy)
+ * @note Match: 82.86% (fuzzy)
  *
  * First-time decompile (m2c + hand-disasm, no confirmed real caller found
  * project-wide yet). DrawColoredQuad's own vertex shape (POS3s16 +
@@ -68,7 +68,7 @@ void DrawColoredQuadOffset(TexturedRect *rect, s16 depth, u32 color, s32 dx, s32
 /**
  * @note Address: 0x800A5450
  * @note Size: 0x114
- * @note Match: 97.2% (fuzzy)
+ * @note Match: 97.17% (fuzzy)
  *
  * First-time decompile (m2c + hand-disasm, no confirmed real caller found
  * project-wide yet). DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16,
@@ -147,7 +147,7 @@ void DrawQuadOffsetXY(TexturedRect *rect, s16 depth, s32 dx, s32 dy) {
 /**
  * @note Address: 0x800A5660
  * @note Size: 0xE4
- * @note Match: 96.6% (fuzzy)
+ * @note Match: 96.58% (fuzzy)
  *
  * DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16, no color), with
  * only the rect's y0/y1 shifted by dy (a Y POSITION offset) - x/u/v
@@ -221,7 +221,7 @@ void DrawQuadOffsetXU(TexturedRect *rect, s16 depth, s32 dx, s32 du) {
 /**
  * @note Address: 0x800A5840
  * @note Size: 0xE4
- * @note Match: 96.6% (fuzzy)
+ * @note Match: 96.58% (fuzzy)
  *
  * DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16, no color), with
  * only x0/x1 shifted by dx - y/u/v untouched. Same stack-copy-then-mutate

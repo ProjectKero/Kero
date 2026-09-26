@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x800BCA38
  * @note Size: 0x10C
- * @note Match: 97.537315% (fuzzy)
+ * @note Match: 97.54% (fuzzy)
  *
  * Releases the previous `g_padTriggerPopupManager` manager (if any) - for each
  * active record (its own manager active-slot bitmask bit set), clears

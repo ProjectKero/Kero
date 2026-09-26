@@ -166,7 +166,7 @@ s32 SubmitCardFormatJob(s32 channel) {
 /**
  * @note Address: 0x800AEFDC
  * @note Size: 0x9C
- * @note Match: 84% (fuzzy)
+ * @note Match: 84.36% (fuzzy)
  *
  * Submits opcode 4 to the card worker thread - delegates entirely to
  * MaybeScanCardFileRecords(channel, data) (game/CardFileRecordScan.c).

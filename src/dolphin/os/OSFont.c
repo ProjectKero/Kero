@@ -489,7 +489,7 @@ static BOOL IsSjisLeadByte(u8 letter) {
 /**
  * @note Address: 0x800D2FE0
  * @note Size: 0x304
- * @note Match: 74.75% (fuzzy)
+ * @note Match: 74.76% (fuzzy)
  *
  * Not from pikmin2 - this game's own routine, built out of the same
  * real pieces pikmin2's OSGetFontTexture/ExpandFontSheet use (lead-byte

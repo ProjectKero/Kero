@@ -35,7 +35,7 @@ s32 MaybeStartCardWorkerThread(u8 *stackBase, u32 stackSize, OSPriority priority
 /**
  * @note Address: 0x800AE8A4
  * @note Size: 0x3D0
- * @note Match: 82% (fuzzy)
+ * @note Match: 82.05% (fuzzy)
  *
  * The card-job worker thread's own entry point (started by
  * MaybeStartCardWorkerThread above, running until opcode 9 -

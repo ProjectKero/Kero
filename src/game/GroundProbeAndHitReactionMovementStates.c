@@ -841,7 +841,7 @@ block_56b:
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 79.32% (fuzzy)
+ * @note Match: 78.88% (fuzzy)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as game/UpdateGroundLedgeProbeMovementState.c. Unlike that

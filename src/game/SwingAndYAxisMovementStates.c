@@ -1677,7 +1677,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 71.89% (fuzzy)
+ * @note Match: 71.91% (fuzzy)
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/

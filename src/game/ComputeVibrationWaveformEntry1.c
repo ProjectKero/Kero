@@ -9,7 +9,7 @@ extern const f32 lbl_8029FF28; /* 0.0f */
 /**
  * @note Address: 0x8013FAC8
  * @note Size: 0xAC
- * @note Match: 93.4% (fuzzy)
+ * @note Match: 93.37% (fuzzy)
  *
  * Vibration-waveform table entry 1 of 4 (lbl_80261AE8[1]). Ramps +0x10
  * down by rate +0x18 each call; once it drops to/below zero, clears

@@ -278,7 +278,7 @@ void OpForwardTwoValues2(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C218
  * @note Size: 0x38
- * @note Match: 70% (fuzzy)
+ * @note Match: 70.36% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.

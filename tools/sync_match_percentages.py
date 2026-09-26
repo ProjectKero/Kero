@@ -6,8 +6,9 @@ This is the project-wide counterpart to update_match_note.py (which takes an
 explicit function-name list): scans every src/**/*.c file, finds every doc
 comment block of the form `@note Match: N% (fuzzy)` immediately followed by
 a function definition, looks up that function's real current percentage,
-and (with --apply) rewrites just the numeric literal in place if it's off
-by more than --threshold (default 0.5).
+and (with --apply) rewrites just the numeric literal in place whenever it
+differs at the 2-decimal precision the notes are written in (or by more
+than --threshold, if one is given).
 
 Deliberately conservative about what it touches:
   - Only `(fuzzy)`-tagged claims are compared against fuzzy_match_percent -
@@ -28,7 +29,7 @@ Run `ninja build/GKREB2/report.json` first so the report is fresh.
 Usage:
     python tools/sync_match_percentages.py              # dry run, prints diffs
     python tools/sync_match_percentages.py --apply       # writes changes
-    python tools/sync_match_percentages.py --apply --threshold 0.1
+    python tools/sync_match_percentages.py --apply --threshold 0.5   # ignore small moves
     python tools/sync_match_percentages.py --root src/game
 
 After --apply, `git diff` shows exactly which percentages moved and by how
@@ -77,7 +78,7 @@ def scan_file(path, actual, threshold):
         if len(set(round(v, 4) for v in vals)) != 1:
             continue
         real = vals[0]
-        if abs(real - claimed_val) > threshold:
+        if abs(round(real, 2) - claimed_val) > threshold:
             # locate the exact numeric literal's span for a minimal edit
             num_start = m.start(1)
             num_end = m.end(1)
@@ -97,7 +98,7 @@ def format_pct(v):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--apply', action='store_true', help='write changes (default: dry run)')
-    ap.add_argument('--threshold', type=float, default=0.5)
+    ap.add_argument('--threshold', type=float, default=0.0)
     ap.add_argument('--root', default='src', help='directory to scan (default: src)')
     ap.add_argument('--report', default='build/GKREB2/report.json')
     args = ap.parse_args()

@@ -44,7 +44,7 @@ extern Mtx44 lbl_8025EC40;
 /**
  * @note Address: 0x8013375C
  * @note Size: 0x6B8
- * @note Match: 48.71% (fuzzy)
+ * @note Match: 48.28% (fuzzy)
  *
  * Retail's real source IS a plain `switch (arg0)` over every value in the
  * RenderOptionCode enum below (found 2026-09-05: the full set of case

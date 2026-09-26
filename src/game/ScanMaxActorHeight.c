@@ -8,7 +8,7 @@ extern f32 lbl_8029ECE0; /* initial/floor value for the max computed below - rea
 /**
  * @note Address: 0x800ABE0C
  * @note Size: 0x4C
- * @note Match: 88.9% (fuzzy)
+ * @note Match: 88.95% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. Walks the
  * linked list at `g_actorManager->field0x18` (each node's own +4 is

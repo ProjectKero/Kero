@@ -43,7 +43,7 @@ void fn_8006F550(s32 a, s32 b, s32 c) {
 /**
  * @note Address: 0x8006F5A4
  * @note Size: 0xAC
- * @note Match: 95.12% (fuzzy)
+ * @note Match: 95.09% (fuzzy)
  *
  * NonMatching: fixed 2 real bugs from m2c's naive translation, one
  * residual instruction-count gap remains (accepted).

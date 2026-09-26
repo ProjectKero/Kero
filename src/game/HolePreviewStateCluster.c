@@ -106,7 +106,7 @@ static inline u8 *ActorManagerPlus4C(u8 *arg0) {
 /**
  * @note Address: 0x800C5ABC
  * @note Size: 0x3A0
- * @note Match: 98.94% (fuzzy)
+ * @note Match: 99.44% (fuzzy)
  *
  * NonMatching, 97.5% -> 98.0% fuzzy (decomp-permuter found the win at
  * iteration 775: score 1170 -> 775, verified as a real object-code change

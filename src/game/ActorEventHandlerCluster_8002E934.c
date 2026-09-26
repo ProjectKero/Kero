@@ -267,7 +267,7 @@ void OpForwardIntVec3Float2(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002EC60
  * @note Size: 0x5C
- * @note Match: 69% (fuzzy)
+ * @note Match: 68.91% (fuzzy)
  *
  * Forwards g_renderSlotHandleTable[stack[-2]-1] and g_renderSlotHandleTable[stack[-1]-1]+0x38
  * to fn_80074248, storing its return into record->result.
@@ -375,7 +375,7 @@ void OpForwardTwoLookupsWithResult1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002EDF4
  * @note Size: 0x130
- * @note Match: 66% (fuzzy)
+ * @note Match: 65.96% (fuzzy)
  *
  * Two independent, separately-gated blocks writing into
  * g_motionTrailBuffer (see include/game/MotionTrailBuffer.h):

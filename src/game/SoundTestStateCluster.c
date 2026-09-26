@@ -121,7 +121,7 @@ void MaybeUpdateSoundTestState(s32 elapsedFrames) {
 /**
  * @note Address: 0x800C69D4
  * @note Size: 0x3EC
- * @note Match: 92.27% (fuzzy)
+ * @note Match: 92.35% (fuzzy)
  *
  * The sound-test debug menu's own input/scroll handler - called once per
  * elapsed frame by MaybeUpdateSoundTestState (game/MaybeUpdateSoundTestState.c)

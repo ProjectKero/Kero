@@ -29,7 +29,7 @@ extern f32 lbl_8029E48C;
 /**
  * @note Address: 0x8007E94C
  * @note Size: 0xBF8
- * @note Match: 80.8% (fuzzy)
+ * @note Match: 81.06% (fuzzy)
  *
  * Real sibling of game/MaybeDrawVsSetupWizard.c's own MaybeDrawVsSetupWizard
  * (called there as `DrawVsSetupWizardItemTrackPanel(w)`, same wizard record `w` - see that

@@ -32,7 +32,7 @@ extern f32 lbl_8029ECEC; /* scale used in the final radius-like scalar below: (l
 /**
  * @note Address: 0x800ACD78
  * @note Size: 0x3CC
- * @note Match: 74.09% (fuzzy)
+ * @note Match: 74.13% (fuzzy)
  *
  * Champion mode's actor-manager per-frame DRAW helper (paired with the
  * "tick" sibling TickChampionActorManagerFrame - see LevelStateUpdate.c's own top comment).

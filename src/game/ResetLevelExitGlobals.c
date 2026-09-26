@@ -59,7 +59,7 @@ void Mtx33ToMtx44(Mtx44 dst, Mtx33 src) {
 /**
  * @note Address: 0x80042794
  * @note Size: 0x88
- * @note Match: 99.55% (fuzzy)
+ * @note Match: 99.06% (fuzzy)
  *
  * NonMatching: pure register-naming tiebreak on the load-pair
  * registers (after closing 14->11->10->8 mismatches matching retail's

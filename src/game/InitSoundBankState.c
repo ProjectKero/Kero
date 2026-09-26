@@ -37,7 +37,7 @@ extern void sndSetAuxProcessingCallbacks(u8 studio, SndAuxCallbackLocal auxA, vo
 /**
  * @note Address: 0x800CDEB8
  * @note Size: 0x238
- * @note Match: 84.9% (fuzzy)
+ * @note Match: 84.87% (fuzzy)
  *
  * Real sound-engine init, called once from game/InitSoundBankAndAmbientChannels.c with
  * (GameHeapAlloc, GameHeapFree) - straight-line, no branches. Zeroes

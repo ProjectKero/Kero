@@ -43,7 +43,7 @@ extern u32 g_soundBlockHalfwordTableBase; /* lbl_8029C7EC - a second
  *
  * @note Address: 0x80120B60
  * @note Size: 0x1E0
- * @note Match: 1% (fuzzy)
+ * @note Match: 1.23% (fuzzy)
  */
 s32 MaybeBuildSoundCommandBlockTable(void) {
     u8 *p;
