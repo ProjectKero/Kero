@@ -95,7 +95,11 @@ char *__DVDVersion = "<< Dolphin SDK - DVD\trelease build: Sep 16 2003 09:50:54 
 BOOL autoInvalidation = TRUE;
 static void defaultOptionalCommandChecker(DVDCommandBlock* block, DVDCommandCheckerCallback cb) {}
 static DVDCommandChecker checkOptionalCommand = defaultOptionalCommandChecker;
+#if SDK_REVISION < 0
+OSThreadQueue __DVDThreadQueue;
+#else
 extern OSThreadQueue __DVDThreadQueue;
+#endif
 
 #define OS_BOOTINFO_MAGIC_JTAG 0xE5207C22
 #define OS_BOOTINFO_MAGIC_BOOTROM 0x0D15EA5E
@@ -1785,8 +1789,6 @@ void DVDResume(void) {
     }
     OSRestoreInterrupts(enabled);
 }
-
-extern OSThreadQueue __DVDThreadQueue;
 
 /**
  * @note Address: 0x800DAB3C

@@ -15,7 +15,11 @@ static char* FstStringStart;
 static u32 MaxEntryNum;
 static u32 currentDirectory;
 
+#if SDK_REVISION < 0
+extern OSThreadQueue __DVDThreadQueue;
+#else
 OSThreadQueue __DVDThreadQueue;
+#endif
 u32 __DVDLongFileNameFlag;
 
 // prototypes
@@ -49,7 +53,11 @@ void __DVDFSInit(void) {
 
 static BOOL isSame(const char* path, const char* string) {
     while (*string != '\0') {
+#if SDK_REVISION < 0
+        if (toupper(*path++) != toupper(*string++)) {
+#else
         if (tolower(*path++) != tolower(*string++)) {
+#endif
             return FALSE;
         }
     }

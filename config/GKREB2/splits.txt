@@ -2770,7 +2770,7 @@ dolphin/dvd/dvdlow.c:
 
 dolphin/dvd/dvdfs.c:
 	.text       start:0x800D7EA4 end:0x800D8828
-	.data       start:0x80258A38 end:0x80258B9C
+	.data       start:0x80258A38 end:0x80258E28
 	.sdata      start:0x8029BE40 end:0x8029BE48
 	.sbss       start:0x8029C2F0 end:0x8029C308
 
