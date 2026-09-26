@@ -1687,18 +1687,8 @@ config.libs = [
         "cflags": cflags_base,
         "progress_category": "game",
         "objects": [
-            Object(NonMatching, "game/fn_801202C4.c"),  # MaybeParseSoundCommandStream (was fn_801202C4): a command-byte-stream opcode interpreter for the sound-effect/mixing subsystem, bump-allocating a 0x6BC-byte SoundCmdParseState (include/game/SoundCmdInterp.h) out of a caller-given scratch arena, then dispatching FF-sync-prefixed opcodes to the other files landed alongside this one. 40% fuzzy_match_percent - real switch-dispatch shape confirmed correct, residual is an arg-forwarding move-encoding tie-break at the tail call. See file's own doc comment.
-            Object(NonMatching, "game/fn_8012054C.c"),  # MaybeParseSoundStreamHeader (opcode 0xC0, 91% fuzzy) + MaybeParseSoundChannelRouting (opcode 0xDA, 85% fuzzy), both first-time decompiles of a previously fully-unclaimed gap. See each function's own doc comment.
             # fn_801207A4 (opcode 0xDB handler, 0x3BC bytes, float-table-scaling loops, no further undecompiled callees) intentionally left unclaimed for a future pass.
-            Object(NonMatching, "game/fn_80120B60.c"),  # MaybeBuildSoundCommandBlockTable (opcode 0xC4 handler): first-time decompile of a previously fully-unclaimed gap. Calls the still-undecompiled fn_80120D40/fn_80120E30/fn_80120E98 helper cluster (RLE/table-expansion routines, not reverse engineered this pass). Real size confirmed correct (both 0x1E0 bytes); low 1% fuzzy_match_percent from a cascading register-allocation/prologue-shape difference, not chased further. See file's own doc comment.
             # fn_80120D40/fn_80120E30/fn_80120E98/fn_801210A8 intentionally left unclaimed for a future pass - called only from this cluster's other functions, self-contained (no further undecompiled callees of their own).
-            Object(Matching, "game/fn_80121054.c"),
-            Object(NonMatching, "game/fn_801212F4.c"),  # MaybeRunSoundCommandStream: first-time decompile of a previously fully-unclaimed gap. The "finalize" call after MaybeParseSoundCommandStream's interpreter loop ends; programs GQR5/GQR6 and drives the already-landed fn_80121400/fn_80122E88/fn_80124914 paired-single mixing kernels. 80% fuzzy_match_percent. See file's own doc comment.
-            Object(Matching, "game/fn_80121400.c"),
-            Object(Matching, "game/fn_80122E88.c"),
-            Object(Matching, "game/fn_80124914.c"),
-            Object(Matching, "game/ReadSignedNibbleFromStream.c"),
-            Object(Matching, "game/sweep/sweep_80127D20.c"),
             Object(Matching, "game/fn_80140120.c"),  # fn_80140120 (0x80140120, size 0x54): scales a Mtx44's own first 3 rows in place by a per-axis scale vector (row0 *= scale.x, row1 *= scale.y, row2 *= scale.z) - confirmed via ground-truth disasm and hand-transcribed as a real paired-single asm island (TRUE 0 diff). Was previously unclaimed, called from game/BuildNodeWorldToLocalMtx.c's own 3 functions. Also lands fn_80140174 (0x80140174, size 0x6C, address-contiguous right after) - scales all 4 rows/cols of a Mtx44 element-wise by a shared per-axis vector, same asm-island approach, TRUE 0 diff. Was previously unclaimed, called from game/BuildNodeWorldToLocalMtx.c and game/MaybeUpdateBottleCapGallery.c.
             Object(Matching, "game/BuildNodeWorldToLocalMtx.c"),
             Object(Matching, "game/AllocExtraBuffer.c"),
@@ -1856,12 +1846,13 @@ config.libs = [
         ],
     },
     {
-        "lib": "dolphin/sweep",
+        "lib": "dolphin/thp",
         "mw_version": "GC/1.2.5n",
         "cflags": cflags_sdk,
         "progress_category": "sdk",
         "objects": [
-            Object(Matching, "dolphin/sweep/sweep_80120508.c"),
+            Object(Matching, "dolphin/thp/THPDec.c"),
+            Object(Matching, "dolphin/thp/THPAudio.c"),
         ],
     },
     {

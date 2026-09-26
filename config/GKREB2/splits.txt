@@ -3359,9 +3359,6 @@ musyx/runtime/hw_dolphin.c:
 	.bss        start:0x80295400 end:0x80297460 align:32
 	.sbss       start:0x8029C710 end:0x8029C738
 
-game/PersistentGameState.c:
-	.bss        start:0x80297460 end:0x8029BC30
-
 musyx/runtime/hw_memory.c:
 	.text       start:0x8011F198 end:0x8011F1EC
 
@@ -3378,38 +3375,20 @@ musyx/runtime/Chorus/chorus_fx.c:
 	.data       start:0x8025E3D0 end:0x8025EBD0
 	.sdata2     start:0x8029FD18 end:0x8029FD20
 
-game/fn_801202C4.c:
-	.text       start:0x801202C4 end:0x80120508
+dolphin/thp/THPDec.c:
+	.text       start:0x801202C4 end:0x8012782C
+	.rodata     start:0x80164018 end:0x801640A8
+	.data       start:0x8025EBD0 end:0x8025EC10
+	.bss        start:0x80297460 end:0x80297590
+	.sdata      start:0x8029BF88 end:0x8029BF90
+	.sbss       start:0x8029C740 end:0x8029C858
+	.sdata2     start:0x8029FD20 end:0x8029FD40
 
-dolphin/sweep/sweep_80120508.c:
-	.text       start:0x80120508 end:0x8012054C
+game/PersistentGameState.c:
+	.bss        start:0x80297590 end:0x8029BC30
 
-game/fn_8012054C.c:
-	.text       start:0x8012054C end:0x801207A4
-
-game/fn_80120B60.c:
-	.text       start:0x80120B60 end:0x80120D40
-
-game/fn_80121054.c:
-	.text       start:0x80121054 end:0x801210A8
-
-game/fn_801212F4.c:
-	.text       start:0x801212F4 end:0x80121400
-
-game/fn_80121400.c:
-	.text       start:0x80121400 end:0x80122E88
-
-game/fn_80122E88.c:
-	.text       start:0x80122E88 end:0x80124914
-
-game/fn_80124914.c:
-	.text       start:0x80124914 end:0x801263C0
-
-game/ReadSignedNibbleFromStream.c:
-	.text       start:0x80127C90 end:0x80127D20
-
-game/sweep/sweep_80127D20.c:
-	.text       start:0x80127D20 end:0x80127D5C
+dolphin/thp/THPAudio.c:
+	.text       start:0x8012782C end:0x80127D5C
 
 game/GameHeap.c:
 	.text       start:0x80127D5C end:0x801282E4
