@@ -13,5 +13,25 @@ typedef struct {
 } SweepRangeEntry; /* sizeof == 0x2C (44); every blob below is an exact multiple of this size (7, 8, 9, or 10 records), no leftover bytes, ever */
 
 extern SweepRangeEntry lbl_8019F298[];
+extern SweepRangeEntry lbl_8019F424[];
+extern SweepRangeEntry lbl_8019F584[];
+extern SweepRangeEntry lbl_8019F6E4[];
+extern SweepRangeEntry lbl_8019F844[];
+extern SweepRangeEntry lbl_8019F9A4[];
+extern SweepRangeEntry lbl_8019FB5C[];
+extern SweepRangeEntry lbl_8019FCE8[];
+extern SweepRangeEntry lbl_8019FE74[];
+extern SweepRangeEntry lbl_801A0000[];
+extern SweepRangeEntry lbl_801A018C[];
+extern SweepRangeEntry lbl_801A0344[];
+extern SweepRangeEntry lbl_801A04D0[];
+extern SweepRangeEntry lbl_801A065C[];
+extern SweepRangeEntry lbl_801A07E8[];
+extern SweepRangeEntry lbl_801A0974[];
+extern SweepRangeEntry lbl_801A0B2C[];
+extern SweepRangeEntry lbl_801A0CB8[];
+extern SweepRangeEntry lbl_801A0E44[];
+extern SweepRangeEntry lbl_801A0FD0[];
+extern SweepRangeEntry lbl_801A115C[];
 
 #endif /* _GAME_SWEEP_DATA_SWEEP_DATA_8019BA38 */
