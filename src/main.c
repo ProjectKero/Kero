@@ -34,7 +34,6 @@ static u32 unk_8029C05C;
  * local rather than moved to dvd.h. */
 extern u32 g_maybeDvdDriverState[];
 
-extern u32 g_retraceCount;
 extern f32 kDiscErrorTextClearDepthScale; /* CONFIRMED = 1.0 via build/orig_main.dol byte read (.sdata2:0x8029ED30) - see game/DiscErrorMessage.c's own comment */
 
 void PollForResetOrDiscError(s32 dvdState)

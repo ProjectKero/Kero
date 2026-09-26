@@ -15,7 +15,6 @@
 extern u32 g_maybeDvdDriverState[];
 
 extern f32 kDiscErrorTextClearDepthScale; /* CONFIRMED = 1.0 via build/orig_main.dol byte read (.sdata2:0x8029ED30) - the same "full/far-plane depth clear" value as kTextClearDepthScale (game/MainLoop.c), just a separate compile-time literal-pool copy used by this reset/disc-error text draw path instead */
-extern u32 g_retraceCount;
 
 /**
  * @note Address: 0x800AE5B4
