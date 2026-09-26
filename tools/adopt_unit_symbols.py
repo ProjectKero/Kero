@@ -1,4 +1,4 @@
-"""Usage: python tools/adopt_unit_symbols.py <unit> [<unit> ...] [--apply]
+"""Usage: python tools/adopt_unit_symbols.py <unit> [<unit> ...] [--apply] [--from-elf]
    e.g. python tools/adopt_unit_symbols.py zlib/inftrees zlib/inflate --apply
 
 For a unit that owns its data sections in splits.txt and whose compiled
@@ -14,6 +14,11 @@ Existing entries' annotations (data:, align:) are kept when an entry with
 the same address and size survives. Global names already used elsewhere in
 symbols.txt are refused. Delete build/GKREB2/config.json afterwards, then
 check `ninja build/GKREB2/ok` and rawdiff.
+
+When the linker dead-strips some of a section's objects, our compiled
+section is larger than retail's and is skipped; --from-elf instead takes
+that range's names from the freshly linked build/GKREB2/main.elf (the unit
+must be Matching and main.dol OK).
 """
 import re, struct, sys
 
@@ -66,6 +71,29 @@ def objsyms(obj, sec):
     return secs[idx[0]][3], sorted(out)
 
 
+_elf_cache = []
+
+
+def elfsyms(a, b):
+    """Object symbols of the linked main.elf inside [a, b), as (offset, size,
+    name, local, is_str). Used when the linker dead-stripped part of a
+    section, so our object's section no longer lines up with retail's."""
+    if not _elf_cache:
+        d = open('build/GKREB2/main.elf', 'rb').read()
+        secs, sh = read_elf_sections(d)
+        st = [s for s in secs if s[1] == 2][0]
+        stro = secs[st[4]][2]
+        for i in range(st[3] // 16):
+            no, val, sz, info, oth, shn = struct.unpack('>IIIBBH', d[st[2] + i * 16:st[2] + i * 16 + 16])
+            n = get_str(d, no, stro)
+            if info & 0xF == 1 and n and 0 < shn < len(secs):
+                s = secs[shn]
+                body = d[s[2] + val - s[5]:s[2] + val - s[5] + sz] if s[1] != 8 else b''
+                is_str = sz > 1 and body.endswith(b'\0') and all(32 <= c < 127 or c in (9, 10, 13) for c in body[:-1])
+                _elf_cache.append((val, sz, n, info >> 4 == 0, is_str))
+    return sorted((v - a, sz, n, loc, st) for v, sz, n, loc, st in _elf_cache if a <= v < b)
+
+
 globals_elsewhere = set()
 changes = []  # (sec, start, end, [(addr, newline)])
 for u in units:
@@ -81,8 +109,11 @@ for u in units:
             print('# %s %s: not in our object, skipped' % (u, sec))
             continue
         if size != b - a and (size + 7) & ~7 != b - a and (size + 3) & ~3 != b - a:
-            print('# %s %s: compiled %#x vs split %#x, skipped' % (u, sec, size, b - a))
-            continue
+            if '--from-elf' not in sys.argv:
+                print('# %s %s: compiled %#x vs split %#x, skipped (--from-elf uses the linked names)' % (u, sec, size, b - a))
+                continue
+            syms = elfsyms(a, b)
+            print('# %s %s: compiled %#x vs split %#x, using main.elf' % (u, sec, size, b - a))
         old = {}
         for ln in lines:
             p = parse(ln)
