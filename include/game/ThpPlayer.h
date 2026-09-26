@@ -2,6 +2,8 @@
 #define _GAME_THPPLAYER
 
 #include <dolphin/types.h>
+#include <dolphin/ai.h>
+#include <dolphin/os.h>
 
 /* The game's THP movie player: the Dolphin SDK THPPlayer sample adapted to
  * take the player as an argument. Its layout is the sample's with the
@@ -40,6 +42,25 @@ typedef struct THPAudioInfo {
     u32 sndNumTracks;
 } THPAudioInfo;
 
+typedef struct THPReadBuffer {
+    u8 *ptr;
+    s32 frameNumber;
+    BOOL isValid;
+} THPReadBuffer;
+
+typedef struct THPTextureSet {
+    u8 *yTexture;
+    u8 *uTexture;
+    u8 *vTexture;
+    s32 frameNumber;
+} THPTextureSet;
+
+typedef struct THPAudioBuffer {
+    s16 *buffer;
+    s16 *curPtr;
+    u32 validSample;
+} THPAudioBuffer;
+
 typedef struct ThpPlayer {
     u32 unk00;                  /* +0x00 */
     THPHeader header;           /* +0x04 */
@@ -63,8 +84,38 @@ typedef struct ThpPlayer {
     s64 retraceCount;           /* +0x90 */
     s32 prevCount;              /* +0x98 */
     s32 curCount;               /* +0x9C */
+    s32 videoDecodeCount;       /* +0xA0 */
+    f32 curVolume;              /* +0xA4 */
+    f32 targetVolume;           /* +0xA8 */
+    f32 deltaVolume;            /* +0xAC */
+    s32 rampCount;              /* +0xB0 */
+    s32 curAudioTrack;          /* +0xB4 */
+    s32 curVideoNumber;         /* +0xB8 */
+    s32 curAudioNumber;         /* +0xBC */
+    THPTextureSet *dispTextureSet;    /* +0xC0 */
+    THPAudioBuffer *playAudioBuffer;  /* +0xC4 */
+    THPReadBuffer readBuffer[10];     /* +0xC8 */
+    THPTextureSet textureSet[3];      /* +0x140 */
+    THPAudioBuffer audioBuffer[3];    /* +0x170 */
+    /* The sample's file-scope state: */
+    s32 audioSystem;            /* +0x194 */
+    s32 soundBufferIndex;       /* +0x198 */
+    s16 *lastAudioBuffer;       /* +0x19C */
+    s16 *curAudioBuffer;        /* +0x1A0 */
+    AIDCallback oldAIDCallback; /* +0x1A4 */
+    u8 pad1A8[0x1C0 - 0x1A8];
+    s16 soundBuffer[2][0x140];  /* +0x1C0 */
+    OSMessageQueue prepareReadyQueue;      /* +0x6C0 */
+    OSMessageQueue usedTextureSetQueue;    /* +0x6E0 */
+    void *prepareReadyMessage;             /* +0x700 */
+    OSMessage usedTextureSetMessage[3];    /* +0x704 */
+    u8 pad710[0x4200 - 0x710];
 } ThpPlayer;
 
+extern ThpPlayer *g_thpPlayer;
+
+void ThpPlayerQuit(ThpPlayer *player);
+ThpPlayer *ThpPlayerInit(s32 audioSystem);
 u32 ThpPlayerCalcNeedMemory(ThpPlayer *player);
 
 #endif

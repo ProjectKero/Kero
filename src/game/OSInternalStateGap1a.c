@@ -25,6 +25,7 @@
 #include "game/MaybeInitSlideshowState.h"
 #include "game/fn_80011944.h"
 #include "game/InitPadRumbleChannelTable.h"
+#include "game/ThpPlayer.h"
 
 /* Retail .sbss storage, including real unreferenced gaps. Definitions are in
  * reverse address order: MWCC emits unreferenced .bss/.sbss in reverse. */
@@ -96,7 +97,8 @@ u8 lbl_8029C10C[0x4];
 void *g_slideshowState;
 u8 lbl_8029C104[0x4];
 void *g_vsSetupState;
-u8 lbl_8029C0F8[0x8];
+u8 lbl_8029C0FC[0x4];
+ThpPlayer *g_thpPlayer;
 u8 lbl_8029C0F0[0x8];
 Actor *lbl_8029C0EC;
 void *lbl_8029C0E8;
