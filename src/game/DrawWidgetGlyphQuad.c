@@ -94,4 +94,5 @@ void DrawWidgetGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cursor, s16 u
     GXPosition3f32(cursor->x, cursor->y + cursor->rowStep, cursor->z);
     GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
     GXTexCoord2s16(u, (s16) (v + atlas->unk2A));
+    GXEnd();
 }

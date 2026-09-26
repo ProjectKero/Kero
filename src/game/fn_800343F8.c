@@ -170,6 +170,7 @@ s32 fn_800343F8(void *actor, void *widget) {
                         var_ctr -= 1;
                     } while (var_ctr != 0);
                 }
+                GXEnd();
             }
             if ((s32) temp_r31 > 0) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, (temp_r31 * 4) & 0xFFFC);
@@ -289,6 +290,7 @@ s32 fn_800343F8(void *actor, void *widget) {
                         var_ctr -= 1;
                     } while (var_ctr != 0);
                 }
+                GXEnd();
             }
         } else {
             temp_r31_2 = M2C_FIELD(temp_r30, u16 *, 0);
@@ -382,6 +384,7 @@ s32 fn_800343F8(void *actor, void *widget) {
                         var_ctr -= 1;
                     } while (var_ctr != 0);
                 }
+                GXEnd();
             }
             if ((s32) temp_r29_2 > 0) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, (temp_r29_2 * 4) & 0xFFFC);
@@ -497,6 +500,7 @@ s32 fn_800343F8(void *actor, void *widget) {
                         var_ctr -= 1;
                     } while (var_ctr != 0);
                 }
+                GXEnd();
             }
         }
     } else {
@@ -600,6 +604,7 @@ s32 fn_800343F8(void *actor, void *widget) {
                     var_ctr -= 1;
                 } while (var_ctr != 0);
             }
+            GXEnd();
         }
         if ((s32) temp_r31_3 > 0) {
             GXBegin(GX_QUADS, GX_VTXFMT0, (temp_r31_3 * 4) & 0xFFFC);
@@ -719,6 +724,7 @@ s32 fn_800343F8(void *actor, void *widget) {
                     var_ctr -= 1;
                 } while (var_ctr != 0);
             }
+            GXEnd();
         }
     }
     return 0;

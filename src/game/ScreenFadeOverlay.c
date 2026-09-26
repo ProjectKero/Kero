@@ -146,6 +146,7 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
 
     GXPosition3f32(kScreenFadeOverlayZero, viewportRect[3], overlay->z);
     GXColor4u8(color.r, color.g, color.b, color.a);
+    GXEnd();
 }
 
 /**

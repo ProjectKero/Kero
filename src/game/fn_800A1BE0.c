@@ -68,4 +68,5 @@ void fn_800A1BE0(ScaleRecord *record, void *texture, FloatUvUvCorners *uvRects, 
         quad += 8;
         uvRects++;
     }
+    GXEnd();
 }

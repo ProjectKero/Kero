@@ -206,4 +206,5 @@ void DrawWidgetBoxMesh(void *self) {
 
     y1 = y0 + lbl_8029EDC4;
     DRAW_BOX_MESH_ROW(&table[6], y0, y1, cols, z);
+    GXEnd();
 }

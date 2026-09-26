@@ -136,6 +136,7 @@ void DrawFadeState(FadeState *fadeState) {
     GXTexCoord2f32(uv[2][0], uv[2][1]);
     GXPosition3f32(0.0f, viewportRect[3], z);
     GXTexCoord2f32(uv[3][0], uv[3][1]);
+    GXEnd();
 }
 
 /**

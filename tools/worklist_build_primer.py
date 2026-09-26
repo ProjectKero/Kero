@@ -69,6 +69,12 @@ error and rebuild. A command that prints `FAILED:` or
 `subcommand failed` failed, whatever else it prints. Never commit a file
 that does not compile.
 
+### GX drawing code
+
+Close every `GXBegin(...)` with `GXEnd();` after its last vertex write.
+`GXEnd` compiles to nothing in the release build, so it never shows up
+in disasm or m2c output: you have to add it yourself.
+
 ### Adding a new source file
 
 A new `src/<path>.c` only builds when **both** of these exist:
