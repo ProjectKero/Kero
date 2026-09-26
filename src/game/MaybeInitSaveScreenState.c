@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SaveSlotSelectState.h"
 #include "game/MainLoop.h"
 #include "game/ActorManager.h"
 #include "game/DvdReadMode.h"
@@ -28,7 +29,6 @@
 #include "game/FadeColors.h"
 #include "game/Color4f.h"
 
-extern void *lbl_8029C168; /* the Save-screen state's own private blob pointer, see game/MaybeExitSaveScreenState.c's own extern comment */
 extern void *g_stateAssetTable[]; /* see game/LevelState.c's own extern comment */
 extern char *g_saveTexCatPath; /* "savetex.cat" - slot 7 of the 12-slot .sdata:0x8029BC50 texture-catalog
                                  * table, see game/HubTransitionEntry.c's own extern comment for the full
@@ -61,7 +61,7 @@ extern void *lbl_80167B98[32];
  * bytes via `memset` (leaving the trailing ~0x4A00 bytes, including the
  * save-record scratch area `BuildOrRepairSaveRecord.c`/`ValidateSaveRecordMagicChecksum.c` already
  * established, uninitialized on purpose), and stores it into the
- * shared `lbl_8029C168` pointer. Runs the cluster's shared per-screen
+ * shared `g_saveSlotSelectState` pointer. Runs the cluster's shared per-screen
  * setup (`MaybeResetActorManager`/`ResetFontAtlases`/2 confirmed-0-arg
  * calls `FreeAllWidgetRecords`/`ReleaseAllPadTriggerPopupRecords`, also seen in
  * game/MaybeExitSaveScreenState.c), opens a sound-source handle into
@@ -138,7 +138,7 @@ void MaybeInitSaveScreenState(void) {
 
     g_resetHandled = FALSE;
     state = GameHeapAlloc(0x2E39E0);
-    lbl_8029C168 = state;
+    g_saveSlotSelectState = state;
     if (state != NULL) {
         void *actor;
 

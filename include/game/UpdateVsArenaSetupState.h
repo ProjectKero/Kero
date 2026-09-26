@@ -208,4 +208,7 @@ typedef struct VsArenaSetupState {
  * g_actorManager/g_screenFadeOverlay by one frame. */
 void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames);
 
+/* The VS arena setup state, allocated by MaybeInitVsArenaState and freed by MaybeExitVsArenaState; NULL otherwise. */
+extern VsArenaSetupState *g_vsArenaSetupState;
+
 #endif

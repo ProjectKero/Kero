@@ -21,7 +21,6 @@
 #include "game/SharedConstants.h"
 
 extern void *g_currentSaveSlot;
-extern VsArenaSetupState *lbl_8029C198; /* VsArenaSetupState's own real backing storage global - this function's only write site */
 extern u8 g_stateAssetTable[0xD0];  /* .data, see game/PicwickState.c's own extern comment */
 
 
@@ -48,7 +47,7 @@ extern const f32 lbl_8029EF20; /* 10.0 */
  * Real init for GAME_STATE_VS_ARENA (state 20) - allocates the
  * 0xD6C-byte VsArenaSetupState record (GameHeapAlloc(0xD6C), matching
  * that struct's own confirmed size: 0x11C + 0xC5 widgets * 0x10) and
- * stores it into `lbl_8029C198`, the global UpdateVsArenaSetupState/
+ * stores it into `g_vsArenaSetupState`, the global UpdateVsArenaSetupState/
  * MaybeUpdateVsArenaState/MaybeExitVsArenaState/DrawVsArenaItemShop all
  * operate on (confirmed by this being the only real write site to that
  * global across the whole auto blob).
@@ -164,7 +163,7 @@ void MaybeInitVsArenaState(void) {
     s32 i;
 
     state = GameHeapAlloc(0xD6C);
-    lbl_8029C198 = state;
+    g_vsArenaSetupState = state;
     memset(state, 0, 0xD6C);
 
     state->unk98 = lbl_8029EED0 * MTRandomFloat() + lbl_8029EF58;

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SaveSlotSelectState.h"
 #include "game/GameSettings.h"
 #include "game/Message.h"
 #include "game/RenderPipelineState.h"
@@ -7,9 +8,6 @@
 #include "game/BindTextRenderState.h"
 #include "game/DrawText.h"
 
-extern void *lbl_8029C168; /* the Save-screen state's own private blob pointer, see game/MaybeExitSaveScreenState.c's
-                             * own extern comment - re-fetched directly here instead of going through this
-                             * function's own `state` argument, matching retail's real codegen. */
 extern u8 lbl_80172BFC[0xD0]; /* real .data object, size 0xD0 - a table of pre-built TexturedRect-shaped
                                 * quad records (and other small fields) this function reads by raw offset;
                                 * real struct not decoded, each offset used here confirmed via disasm only. */
@@ -44,7 +42,7 @@ extern f32 lbl_8029EB48;
  * shape game/BindTextRenderState.c's own MaybeBindTextRenderState uses, just
  * different literal Tev values), then draws a fixed sequence of quads from
  * `lbl_80172BFC`'s own raw offsets. `BindTextTexture` here is bound from
- * `lbl_8029C168`'s own dereferenced `+0x28` field (re-fetched directly from
+ * `g_saveSlotSelectState`'s own dereferenced `+0x28` field (re-fetched directly from
  * the global rather than through this function's own `state` argument -
  * confirmed via disasm, not a mistake).
  *
@@ -85,7 +83,7 @@ void DrawSaveScreenTextCrawl(void *state) {
     TexturedRect rect;
 
     SetFontAtlas(0);
-    BindTextTexture(*(s32 *) ((u8 *) lbl_8029C168 + 0x28));
+    BindTextTexture(*(s32 *) ((u8 *) g_saveSlotSelectState + 0x28));
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
     MaybeResetTevStage(0);
     MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);

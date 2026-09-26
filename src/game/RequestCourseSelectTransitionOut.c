@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
+#include "game/SelectScreenState.h"
 #include "game/GameState.h"
 #include "game/CourseSelectState.h"
 
 extern void *g_currentSaveSlot;
 extern s16 lbl_8029C070; /* real role/type unconfirmed */
-extern void *lbl_8029C0A8; /* the real CourseSelectState blob pointer, see game/CourseSelectStateInit.c's own comment */
 
 /**
  * @note Address: 0x80045D9C
@@ -42,8 +42,8 @@ void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId) {
         g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
         g_nextGameStateIndex = 0xA;
     }
-    ((CourseSelectState *) lbl_8029C0A8)->pendingTransitionKind = kind;
-    ((CourseSelectState *) lbl_8029C0A8)->prevPhase = ((CourseSelectState *) lbl_8029C0A8)->phase;
-    ((CourseSelectState *) lbl_8029C0A8)->phase = 4;
-    ((CourseSelectState *) lbl_8029C0A8)->phaseEntered = 0;
+    g_selectScreenState.courseSelect->pendingTransitionKind = kind;
+    g_selectScreenState.courseSelect->prevPhase = g_selectScreenState.courseSelect->phase;
+    g_selectScreenState.courseSelect->phase = 4;
+    g_selectScreenState.courseSelect->phaseEntered = 0;
 }

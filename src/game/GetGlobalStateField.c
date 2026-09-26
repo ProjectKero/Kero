@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
+#include "game/SelectScreenState.h"
 #include "m2c_macros.h"
 #include "game/CreateTextWindow.h"
 
-extern void *lbl_8029C0A8;
 
 /* Real .data symbol at 0x80167B98, size 0x80 (32 pointers) - genuinely
  * DEFINED in game/sweep_data/sweep_data_80167448.c (that file's own
@@ -22,14 +22,14 @@ extern M2C_UNK *lbl_80167B98[32];
  * @note Size: 0x1C
  * @note Match: 100% (fuzzy)
  *
- * Returns lbl_8029C0A8's own +0x1C field if lbl_8029C0A8 is non-NULL, else
+ * Returns g_selectScreenState's own +0x1C field if g_selectScreenState is non-NULL, else
  * NULL. Sole caller is MaybeCheckObjectTrigger (game/ObjectTriggerCheck.c),
  * which uses the result as a target object pointer when g_gameStateIndex is
  * GAME_STATE_COURSE_SELECT (3).
  */
 void *MaybeGetGlobalStateField(void) {
-    if (lbl_8029C0A8 != NULL) {
-        return *(void **) ((u8 *) lbl_8029C0A8 + 0x1C);
+    if (g_selectScreenState.courseSelect != NULL) {
+        return g_selectScreenState.courseSelect->field0x1C;
     }
     return NULL;
 }
@@ -37,13 +37,13 @@ void *MaybeGetGlobalStateField(void) {
 /**
  * @note Address: 0x80043D68
  * @note Size: 0x14C
- * @note Match: 100% (fuzzy)
+ * @note Match: 99.04% (fuzzy)
  *
  * Auto-integrated by tools/m2c_sweep.py: byte-exact match confirmed by
  * objdiff against the retail DOL, but NOT yet graduated/narrowed - names,
  * types, and locals below are m2c's raw guesses, treat every "fn_"/"lbl_"
  * as an unconfirmed placeholder. Address-contiguous with
- * MaybeGetGlobalStateField above and shares its lbl_8029C0A8 global,
+ * MaybeGetGlobalStateField above and shares its g_selectScreenState global,
  * moved here from game/sweep/sweep_80043D68.c on that basis.
  */
 void fn_80043D68(s32 arg0) {
@@ -81,7 +81,7 @@ void fn_80043D68(s32 arg0) {
 
 
 
-    temp_r31 = lbl_8029C0A8;
+    temp_r31 = g_selectScreenState.courseSelect;
 
     M2C_FIELD(temp_r31, s32 *, 0x1AC) = 0;
 

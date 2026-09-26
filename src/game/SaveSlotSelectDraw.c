@@ -40,7 +40,6 @@ typedef struct HubRect {
  * MaybeDrawSaveSlotBox below independently re-fetches it fresh rather than
  * receiving it as a parameter, the same "always re-fetch, don't cache a
  * typed pointer across calls" convention as g_currentSaveSlot). */
-extern SaveSlotSelectState *lbl_8029C168;
 
 /* .data:0x8016EFF0 - MaybeUpdateSaveSlotSelectState's OWN per-`phase`-byte
  * function-pointer dispatch table (18 real entries x 4 bytes = 0x48 bytes,
@@ -364,7 +363,7 @@ static void MaybeDrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
         tintColor = (s32) 0xE6E6FFFFU; /* dimmed light-gray tint */
     }
 
-    BindTextTexture(lbl_8029C168->bgTextureCacheIndex);
+    BindTextTexture(g_saveSlotSelectState->bgTextureCacheIndex);
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);

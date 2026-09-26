@@ -25,7 +25,6 @@
 #include "game/SharedConstants.h"
 
 
-extern VsArenaSetupState *lbl_8029C198; /* see game/MaybeInitVsArenaState.c's own extern comment */
 extern s32 g_frameUpdateSuspended; /* real, project-wide "suppress this frame's own draw" gate - see game/MaybeUpdateGashaponState.c's own comment */
 #include "game/DrawVsArenaItemShop.h"
 #include "game/DolphinRuntimeState.h"
@@ -134,7 +133,7 @@ extern f32 lbl_8029EF04; /* 0.116666675, ~7/60 */
  * chased further here.
  */
 void MaybeUpdateVsArenaState(s32 catchUpFrames) {
-    VsArenaSetupState *state = lbl_8029C198;
+    VsArenaSetupState *state = g_vsArenaSetupState;
 
     UpdateVsArenaSetupState(state, catchUpFrames);
 

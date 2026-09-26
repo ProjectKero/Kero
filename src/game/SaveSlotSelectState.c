@@ -50,7 +50,6 @@ extern void *g_currentSaveSlot;
 extern s16 g_gameStateIndex;
 extern s16 g_nextGameStateIndex;
 extern PadSlot *g_padStatus;
-extern SaveSlotSelectState *lbl_8029C168;
 #include "game/StereoMonoModeThunk.h"
 
 /* .data:0x8016EFF0 - the 18-entry phase-handler dispatch table this file's
@@ -150,7 +149,7 @@ static void LoadSaveSlotSelectTextureAssets(void *tableEntry, void *ctx) {
  * never reads r3/r4 before overwriting them), same convention as
  * MaybeInitShopState/InitLevelState.
  *
- * Allocates+zeroes a CONFIRMED 0x2E39E0-byte block (`lbl_8029C168`, the
+ * Allocates+zeroes a CONFIRMED 0x2E39E0-byte block (`g_saveSlotSelectState`, the
  * real symbol this whole file's own SaveSlotSelectState struct describes -
  * this is far larger than the currently-modeled struct fields, most of it
  * almost certainly the trailing per-sub-asset TextureCacheEntry[]
@@ -179,7 +178,7 @@ static void LoadSaveSlotSelectTextureAssets(void *tableEntry, void *ctx) {
  * field roles are kept as raw offset casts; their layout is unconfirmed.
  *
  * Remaining gap: retail stores the fresh GameHeapAlloc result to
- * `lbl_8029C168` straight from r3 where this compile stores from r31, and
+ * `g_saveSlotSelectState` straight from r3 where this compile stores from r31, and
  * this compile adds one extra `lwz r3,0x10(r31)` reload.
  */
 void MaybeInitSaveSlotSelectState(void) {
@@ -192,7 +191,7 @@ void MaybeInitSaveSlotSelectState(void) {
 
     g_currentSaveSlot = NULL;
     ctx = (SaveSlotSelectState *) GameHeapAlloc(0x2E39E0);
-    lbl_8029C168 = ctx;
+    g_saveSlotSelectState = ctx;
 
     if (ctx != NULL) {
         memset(ctx, 0, 0x2DF9E0);
@@ -332,7 +331,7 @@ void MaybeInitSaveSlotSelectState(void) {
  */
 void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
     SaveSlotSelectPhaseHandler *handlers;
-    SaveSlotSelectState *item = lbl_8029C168;
+    SaveSlotSelectState *item = g_saveSlotSelectState;
     s32 i;
 
     item->pulsePhase += (f32) elapsedFrames * (1.0f / 30.0f);
@@ -477,7 +476,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
  * `frameCopyPendingPtr` resource (+0x54, fn_800BEF70), `dvdAssetList`
  * (+0x50, plain GameHeapFree), the shared grow/fade-state cleanup pair
  * (FreeAllWidgetRecords/ReleaseAllPadTriggerPopupRecords - same pair MaybeInitSaveSlotSelectState opens
- * with), and finally the whole `lbl_8029C168` block itself.
+ * with), and finally the whole `g_saveSlotSelectState` block itself.
  *
  * NonMatching first-cut, ported via this project's m2c pipeline against
  * ground-truth disasm then hand-cleaned: fixed FreeRecordHeapBuffers'
@@ -487,18 +486,18 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
  *
  * Verified via tools/objdiff_check.py: 86.64% instruction match (73 real
  * instructions, 13 flagged). One real structural gap, not a logic bug:
- * retail caches `lbl_8029C168` into a saved register (an extra
+ * retail caches `g_saveSlotSelectState` into a saved register (an extra
  * `stw r31, 0xc(r1)` in its own prologue) and reuses that ONE register for
  * all 4 of the `widget`/help-overlay-handle/`frameCopyPendingPtr`/
  * `dvdAssetList` field accesses in the teardown block below; this compile
- * instead reloads `lbl_8029C168` fresh via SDA before each access (the same
+ * instead reloads `g_saveSlotSelectState` fresh via SDA before each access (the same
  * computed addresses/values either way - confirmed via full instruction-by-
  * instruction comparison, no DIFF_INSERT/DELETE beyond this one caching
  * choice). A genuine register-allocation-strategy residual, not chased
  * further this pass.
  */
 void MaybeExitSaveSlotSelectState(void) {
-    SaveSlotSelectState *item = lbl_8029C168;
+    SaveSlotSelectState *item = g_saveSlotSelectState;
 
     if (g_nextGameStateIndex == 0) {
         SetAmbientSoundChannel(0, 0);
@@ -534,6 +533,6 @@ void MaybeExitSaveSlotSelectState(void) {
 
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
-    GameHeapFree(lbl_8029C168);
-    lbl_8029C168 = NULL;
+    GameHeapFree(g_saveSlotSelectState);
+    g_saveSlotSelectState = NULL;
 }

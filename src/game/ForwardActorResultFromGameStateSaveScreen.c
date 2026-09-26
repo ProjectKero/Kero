@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SaveSlotSelectState.h"
 #include "game/SetSoundSourceEnableState.h"
 #include "game/SetSoundSourceFieldSetters.h"
 #include "game/SetSoundSourceParams.h"
@@ -13,11 +14,10 @@ extern BOOL MaybeTestFlagBit1(u32 *ptr);
  * Confirmed caller is OpSetActorResultFromGameStateThunk
  * (game/SetActorResultFromGameStateThunk.c), invoked for
  * GAME_STATE_SAVE_SCREEN. Tail-forwards MaybeTestFlagBit1's return
- * value, passing the s32 word at `lbl_8029C168+0x1C`.
+ * value, passing the s32 word at `g_saveSlotSelectState+0x1C`.
  */
 s32 ForwardToMaybeTestFlagBit1ForGameStateSaveScreen(void) {
-    extern void *lbl_8029C168;
-    return MaybeTestFlagBit1(*(u32 **) ((u8 *) lbl_8029C168 + 0x1C));
+    return MaybeTestFlagBit1(*(u32 **) ((u8 *) g_saveSlotSelectState + 0x1C));
 }
 
 
@@ -33,7 +33,7 @@ s32 ForwardToMaybeTestFlagBit1ForGameStateSaveScreen(void) {
  * there for SetSoundSourceField0x26, and this one reads its float
  * params from kSaveScreenSoundField8Default..kSaveScreenSoundField18Default
  * instead of kConfigureSoundField8Default..kConfigureSoundField18Default).
- * The handle here is `base+0x1C` where `base` (= lbl_8029C168, cached
+ * The handle here is `base+0x1C` where `base` (= g_saveSlotSelectState, cached
  * once into a local, matching retail) is the SAME global
  * ForwardToMaybeTestFlagBit1ForGameStateSaveScreen above reads (also at
  * +0x1C) to test a flag bit, and the same global
@@ -48,13 +48,12 @@ s32 ForwardToMaybeTestFlagBit1ForGameStateSaveScreen(void) {
  * against a screenshot/gameplay moment.
  */
 void MaybeInitSaveScreenSoundSource(s32 enable) {
-    extern void *lbl_8029C168;
     extern const f32 kSaveScreenSoundField8Default;
     extern const f32 kSaveScreenSoundFieldCDefault;
     extern const f32 kSaveScreenSoundField14Default;
     extern const f32 kSaveScreenSoundField18Default;
 
-    void *base = lbl_8029C168;
+    void *base = g_saveSlotSelectState;
 
     SetSoundSourceEnableState(*(s32 *) ((u8 *) base + 0x1C), enable);
     MaybeSetSoundSourceParams(*(void **) ((u8 *) base + 0x1C), kSaveScreenSoundField8Default, kSaveScreenSoundFieldCDefault);

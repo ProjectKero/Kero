@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SelectScreenState.h"
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
 #include "game/ConfigureSoundSource.h"
@@ -8,10 +9,10 @@
 #include "game/SpawnResultsPodiumActor.h"
 #include "game/sweep_800CC44C.h"
 #include "game/ResolveRelOffsetEntry.h"
-#include "game/OpForwardMessageChannelByte.h"
+#include "game/OpGetSelectScreenPhase.h"
 #include "game/OpForwardValueToDestField0x10_10.h"
 #include "game/OpForwardValueToDestField0x10_17.h"
-#include "game/OpShiftMessageChannelHistory.h"
+#include "game/OpSetSelectScreenPhase1.h"
 
 /* GetLanguage's real signature (s32 unused) - game/GetLanguage.h -
  * takes one parameter it's confirmed (True 100%) to ignore entirely,
@@ -19,7 +20,6 @@
  * compiled bytes call it with zero C-visible arguments; kept local. */
 #include "game/GetLanguage.h"
 extern s8 lbl_8029BC80[4];
-extern u8 *lbl_8029C0A8;
 
 /**
  * @note Address: 0x80026F00
@@ -252,11 +252,11 @@ void OpForwardValueToDestField0x10_10(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Reads the message-channel history byte at *lbl_8029C0A8 into
- * dest->result. Reached only through g_actorEventOpcodeTable.
+ * Stores the active select screen's phase in dest->result. Reached only
+ * through g_actorEventOpcodeTable.
  */
-void OpForwardMessageChannelByte(ActorEventRecord *dest, void *stack) {
-    dest->result = *lbl_8029C0A8;
+void OpGetSelectScreenPhase(ActorEventRecord *dest, void *stack) {
+    dest->result = g_selectScreenState.common->phase;
 }
 
 /**
@@ -264,14 +264,13 @@ void OpForwardMessageChannelByte(ActorEventRecord *dest, void *stack) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Shifts the message-channel history at lbl_8029C0A8: current byte moves to
- * [1] (the "previous" slot), [0] is reset to 1, and the third byte (a signed
- * flag) is cleared.
+ * Moves the active select screen to phase 1, latching the previous phase
+ * and clearing phaseEntered.
  */
-void OpShiftMessageChannelHistory(ActorEventRecord *record, void *stack) {
-    lbl_8029C0A8[1] = lbl_8029C0A8[0];
-    lbl_8029C0A8[0] = 1;
-    *(s8 *) (lbl_8029C0A8 + 2) = 0;
+void OpSetSelectScreenPhase1(ActorEventRecord *record, void *stack) {
+    g_selectScreenState.common->prevPhase = g_selectScreenState.common->phase;
+    g_selectScreenState.common->phase = 1;
+    g_selectScreenState.common->phaseEntered = 0;
 }
 
 /**

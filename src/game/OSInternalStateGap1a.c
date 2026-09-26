@@ -5,6 +5,10 @@
 #include "game/MainLoop.h"
 #include "game/PicwickState.h"
 #include "game/ResetLevelExitGlobalsGroupB.h"
+#include "game/HubItem.h"
+#include "game/SaveSlotSelectState.h"
+#include "game/UpdateVsArenaSetupState.h"
+#include "game/SelectScreenState.h"
 
 /* Retail .sbss storage, including real unreferenced gaps. Definitions are in
  * reverse address order: MWCC emits unreferenced .bss/.sbss in reverse. */
@@ -49,7 +53,8 @@ u8 g_ambientSoundFadeTimer;  /* was lbl_8029C1B0 */
 u8 lbl_8029C1AC[0x4];
 SoundTestState *g_soundTestState;
 u8 lbl_8029C1A0[0x8];
-u8 lbl_8029C198[0x8];
+u8 lbl_8029C19C[0x4];
+VsArenaSetupState *g_vsArenaSetupState;
 /* Real type of this 8-byte reservation: a pointer to a small pad-trigger/
  * popup-handle manager blob (a 4-byte header - active-slot bitmask byte at
  * +1 - followed by up to 8 fixed-stride 0x104-byte records) in its first
@@ -81,7 +86,8 @@ u8 lbl_8029C17C[0x4];
 u8 lbl_8029C178[0x4];
 u8 lbl_8029C174;
 u8 lbl_8029C170[0x4];
-u8 lbl_8029C168[0x8];
+u8 lbl_8029C16C[0x4];
+SaveSlotSelectState *g_saveSlotSelectState;
 u8 lbl_8029C15C[0xC];  /* real: 6-element s16 array, see game/NewGameSetup.c's own extern; needs -sdata/-sdata2 12 (see this Object's configure.py entry) to compile into .sbss like retail, since unclaimed passthrough code (MaybeInitLevelStateAttractMode etc.) references it via sda21 */
 u8 lbl_8029C158[0x4];
 u8 lbl_8029C156;
@@ -117,10 +123,12 @@ void *g_picwickState;
 u8 lbl_8029C0B8[0x8];
 s32 lbl_8029C0B4;
 s32 lbl_8029C0B0;  /* size 0x4 */
-u8 lbl_8029C0A8[0x8];
+u8 lbl_8029C0AC[0x4];
+SelectScreenState g_selectScreenState;
 u8 lbl_8029C0A4[0x4];
 u8 lbl_8029C0A0[0x4];
-u8 lbl_8029C098[0x8];
+u8 lbl_8029C09C[0x4];
+HubItem *g_hubState;
 u8 lbl_8029C090[0x8];
 u8 lbl_8029C088[0x8];
 u32 g_frameStartRetraceCount;  /* was lbl_8029C084, size 0x4 */

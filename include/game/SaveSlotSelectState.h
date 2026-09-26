@@ -6,7 +6,7 @@
 /* The persistent per-instance state for `g_gameStates[GAME_STATE_SAVE_SLOT_SELECT]`/
  * `g_gameStates[GAME_STATE_SAVE_SLOT_DELETE]` (see include/game/GameState.h) -
  * i.e. the block `MaybeInitSaveSlotSelectState` allocates and stores into the
- * global pointer variable `lbl_8029C168`, which `MaybeUpdateSaveSlotSelectState`
+ * global pointer variable `g_saveSlotSelectState`, which `MaybeUpdateSaveSlotSelectState`
  * and `MaybeExitSaveSlotSelectState` (all 3 still raw asm, not yet ported to C)
  * read back every frame, and which this file's own
  * `MaybeDrawSaveSlotSelectScreen`/`MaybeDrawSaveSlotBox` also re-fetch
@@ -163,5 +163,8 @@ typedef struct SaveSlotSelectState {
                     * table at `lbl_80169B4C[GetLanguage()]` (1-based -
                     * the stored text is `((s32 *) lbl_80169B4C[lang])[N-1]`). */
 } SaveSlotSelectState;
+
+/* The save screen / save slot select state (both allocate this struct); NULL otherwise. */
+extern SaveSlotSelectState *g_saveSlotSelectState;
 
 #endif

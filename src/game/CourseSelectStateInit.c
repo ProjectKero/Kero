@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SelectScreenState.h"
 #include "game/MainLoop.h"
 #include "game/ActorManager.h"
 #include "game/DvdReadMode.h"
@@ -35,7 +36,6 @@
 #include "game/fn_800B9AEC.h"
 #include "game/ResolvedCourseHandle.h"
 
-extern void *lbl_8029C0A8; /* the real CourseSelectState blob pointer - shared slot with CharacterSelectState's own lbl_8029C0A8 */
 extern u8 g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's own extern comment */
 extern u8 lbl_80167548[0x48]; /* shared per-course-kind descriptor table (0xC-byte stride: +0 kind id, +4 a word forwarded straight to fn_800ABFE0/AllocRenderSlotFromKey as its own 3rd arg, +8 a float used as a per-kind position/scale value) - see game/sweep_data/sweep_data_80167448.c */
 #include "game/ScreenFadeOverlay.h"
@@ -134,7 +134,7 @@ void MaybeInitCourseSelectState(void) {
     ReleaseAllPadTriggerPopupRecords();
 
     state = (CourseSelectState *) GameHeapAlloc(sizeof(CourseSelectState));
-    lbl_8029C0A8 = state;
+    g_selectScreenState.courseSelect = state;
     memset(state, 0, sizeof(CourseSelectState));
     state->phase = 0;
     SetDvdReadMode(1);

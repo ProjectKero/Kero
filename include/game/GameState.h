@@ -295,7 +295,7 @@ typedef enum GameStateIndex {
                                        * (game/UpdateVsArenaSetupState.c / GAME_STATE_VS_SETUP's
                                        * own MaybeUpdateVsSetupWizard). Real evidence for "separate,
                                        * not shared": a completely different struct (0x230-byte
-                                       * CharacterSelectState blob at global `lbl_8029C0A8`, vs
+                                       * CharacterSelectState blob at global `g_selectScreenState`, vs
                                        * VsArenaSetupState's own much larger/differently-shaped
                                        * blob) and a completely different state-machine mechanism -
                                        * this screen dispatches every per-catch-up-tick pad update

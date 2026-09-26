@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/CharacterSelectState.h"
 #include "game/GameState.h"
 #include "game/ActorManager.h"
 #include <dolphin/pad.h>
@@ -19,7 +20,6 @@
 
 extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
 extern s32 g_gameStateFlags;
-extern void *lbl_8029C0A8; /* the real CourseSelectState blob pointer - shared slot with CharacterSelectState's own lbl_8029C0A8 */
 
 /* All 9 pooled float constants below are confirmed via a direct read of
  * their real .sdata2 bytes (build/GKREB2/asm/auto_09_8029C8A0_sdata2.s). */

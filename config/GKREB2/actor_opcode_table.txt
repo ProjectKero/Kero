@@ -502,12 +502,12 @@
 487 OpForwardZeroTwoValues1
 488 OpApplyUnlockMask
 489 SetResultToUnlockMask
-490 OpShiftMessageChannelHistory
+490 OpSetSelectScreenPhase1
 491 OpForwardActorInitValue7
-492 OpForwardMessageChannelIsNine
+492 OpIsSelectScreenPhase9
 493 OpSetLevelDataFloatField0x8600
 494 OpForwardTwoValues35
-495 OpForwardMessageChannelByte
+495 OpGetSelectScreenPhase
 496 OpRequestEndingTransition
 497 SetResultToGameStateIndex
 498 OpForwardEndingStateByte

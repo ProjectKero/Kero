@@ -36,7 +36,6 @@ extern f32 lbl_8029CC10; /* 1/30 - per-tick delta seconds when g_use60HzUpdate==
 extern f32 lbl_8029CC14; /* 1/60 - per-tick delta seconds when g_use60HzUpdate!=0 (dead branch - g_use60HzUpdate is always 0, see game/MainLoop.c's own comment) */
 extern f32 lbl_8029CC18; /* 24*pi - promptScale's own wraparound period (24 whole periods of sin(2x)) */
 
-extern HubItem *lbl_8029C098; /* the single shared hub item pointer, see game/HubItem.h for the full struct writeup and game/HubTransitionEntry.c's own comment */
 
 extern void *g_padStatus;
 
@@ -363,7 +362,7 @@ static inline void DrawOptionsBackground(HubItem *item, u8 *base) {
  * sites, -1 and 2, no others): the complete set ever returned anywhere is
  * {-1, 0, 2, 3, 4, 5, 7} - 0xa is not among them, so neither `phase` nor
  * `prevPhase` can ever numerically become 10. A raw .text scan for every
- * reference to the shared hub item pointer (`lbl_8029C098`, 9 hits total:
+ * reference to the shared hub item pointer (`g_hubState`, 9 hits total:
  * 7 loads + the alloc-time seed store + the exit-time clear store) confirms
  * no other function anywhere in the DOL reads or writes these 2 fields, so
  * this isn't just "no write site found yet" - it's a closed, exhaustively-
@@ -681,7 +680,7 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
 void MaybeUpdateLoadingScreenState(s32 tickCount) {
     HubPhaseHandler *handlers = (HubPhaseHandler *) g_hubTransitionHandlers;
     f32 delta = (g_use60HzUpdate == 0) ? lbl_8029CC10 : lbl_8029CC14;
-    HubItem *item = lbl_8029C098;
+    HubItem *item = g_hubState;
     u8 *base = (u8 *) handlers;
     s32 i;
     u8 phase;

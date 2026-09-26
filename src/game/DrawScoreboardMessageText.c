@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SelectScreenState.h"
 #include <dolphin/mtx.h>
 #include "m2c_macros.h"
 #include "game/Message.h"
@@ -20,7 +21,6 @@ extern s32 lbl_80169D30[]; /* real array shape unconfirmed */
 extern void *lbl_80169E40[]; /* per-language pointer table, real shape unconfirmed */
 extern s32 lbl_8016A328[]; /* per-language string table, real shape unconfirmed */
 extern void *lbl_8016A384[]; /* per-language pointer table, real shape unconfirmed */
-extern void *lbl_8029C0A8;
 extern f32 lbl_8029EE88;
 extern f32 lbl_8029EE8C;
 extern f32 lbl_8029EE90;
@@ -176,8 +176,8 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
     temp_r0_2 = arg0->screenKind;
     if ((temp_r0_2 >= 3U) && (temp_r0_2 < 0xAU)) {
-        void *entry = (u8 *) lbl_8029C0A8 + 0x184;
-        if ((s32) M2C_FIELD(lbl_8029C0A8, s32 *, 0x188) == -1) {
+        void *entry = g_selectScreenState.courseSelect->texCacheEntry184;
+        if ((s32) M2C_FIELD(g_selectScreenState.courseSelect, s32 *, 0x188) == -1) {
             fn_8012D7E0(entry, 1, 0x430);
         }
         BindTextTexture(M2C_FIELD(entry, s32 *, 8));

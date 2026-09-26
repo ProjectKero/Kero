@@ -8,7 +8,7 @@
  * planet" world-select screen, confirmed via a real screenshot (a rotating
  * 3D "Ribbetopia" planet model with its name/description). Allocated
  * (GameHeapAlloc(0x230), zeroed) by MaybeInitCourseSelectState and pointed
- * to by the real global `lbl_8029C0A8` - the SAME global
+ * to by the real global `g_selectScreenState` - the SAME global
  * GAME_STATE_CHARACTER_SELECT's own CharacterSelectState uses (the 2
  * states are never live at once, so they share one allocation slot).
  *

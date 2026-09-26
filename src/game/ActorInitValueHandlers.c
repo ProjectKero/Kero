@@ -331,8 +331,8 @@
 #include "game/OpForwardLevelDataParams3.h"
 #include "game/OpForwardLevelTransitionFields0x94.h"
 #include "game/OpForwardLevelTransitionFlagBits0x96.h"
-#include "game/OpForwardMessageChannelByte.h"
-#include "game/OpForwardMessageChannelIsNine.h"
+#include "game/OpGetSelectScreenPhase.h"
+#include "game/OpIsSelectScreenPhase9.h"
 #include "game/OpForwardOneValue1.h"
 #include "game/OpForwardOneValue2.h"
 #include "game/OpForwardOwnerFieldConditionalCall1.h"
@@ -507,7 +507,7 @@
 #include "game/OpSetVec3FieldViaIndirectPtr0x1C.h"
 #include "game/OpSetVec3FieldViaIndirectPtr0x30.h"
 #include "game/OpSetVec3FieldViaIndirectPtr0x38.h"
-#include "game/OpShiftMessageChannelHistory.h"
+#include "game/OpSetSelectScreenPhase1.h"
 #include "game/OpSpawnActorFromList.h"
 #include "game/OpSpawnActorWithColor1.h"
 #include "game/OpSpawnTaskWithResolvedOffset.h"
@@ -1031,12 +1031,12 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardZeroTwoValues1, /* 487 */
     OpApplyUnlockMask, /* 488 */
     SetResultToUnlockMask, /* 489 */
-    OpShiftMessageChannelHistory, /* 490 */
+    OpSetSelectScreenPhase1, /* 490 */
     OpForwardActorInitValue7, /* 491 */
-    OpForwardMessageChannelIsNine, /* 492 */
+    OpIsSelectScreenPhase9, /* 492 */
     OpSetLevelDataFloatField0x8600, /* 493 */
     OpForwardTwoValues35, /* 494 */
-    OpForwardMessageChannelByte, /* 495 */
+    OpGetSelectScreenPhase, /* 495 */
     OpRequestEndingTransition, /* 496 */
     SetResultToGameStateIndex, /* 497 */
     OpForwardEndingStateByte, /* 498 */

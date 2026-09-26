@@ -5,7 +5,7 @@
 #include <string.h>
 #include "game/GameState.h"
 #include "game/GameSystem.h"
-#include "game/CharacterSelectState.h"
+#include "game/SelectScreenState.h"
 #include "game/PlayUISound.h"
 #include "game/MTRandom.h"
 #include "game/ScreenFadeOverlay.h"
@@ -65,7 +65,6 @@ typedef s32 (*CharacterSelectPhaseFn)(CharacterSelectState *state, s32 trgOr, s3
 
 extern CharacterSelectPhaseFn lbl_8029BD58[2]; /* real 2-entry phase-handler table: [0]=MaybeCharacterSelectPickPhase (main selection screen, 0x80084370, size 0x620), [1]=MaybeCharacterSelectConfirmPhase (the shared ScreenFadeOverlay "confirm and transition to GAME_STATE_LOGO" completion gate, 0x80084260, size 0x110) - both landed 2026-09-05, confirmed via a direct .sdata relocation read against retail (orig/GKREB2/sys/main.dol @0x8029BD58) AND via decompiling both targets. NOTE: an earlier pass called phase 0 "the main carousel" based on the wrapping highlightPulsePhase angle below - that inference does NOT hold up (see that field's own comment); phase 0's real behavior (now confirmed by decompiling MaybeCharacterSelectPickPhase) is a flat 2D cursor that eases between up to 5 discrete selection indices, never a rotation/transform. */
 /* still-unclaimed neighbor in the same auto blob (0x80083E94) - called unconditionally every Update; real 3-arg signature confirmed via this call site */
-extern void *lbl_8029C0A8; /* the real CharacterSelectState blob pointer - see game/OSInternalStateGap1a.c's own placeholder reservation */
 extern void *lbl_8029BC60; /* CharacterSelectState's own DVD asset table entry (distinct from game/ResultsState.c's lbl_8029BC64 and game/LoadSongBank.c's lbl_8029BC7C, same neighborhood) */
 extern void *g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's own extern comment */
 extern TexturedRect lbl_8016D8E0[4]; /* highlight-pulse quad set for the selection screen (0x40 bytes / sizeof(TexturedRect) == 4) - a real 2D screen-space quad type, NOT evidence of a 3D rotating carousel */
@@ -415,7 +414,7 @@ void InitCharacterSelectState(void) {
     void *asset;
 
     state = (CharacterSelectState *) GameHeapAlloc(sizeof(CharacterSelectState));
-    lbl_8029C0A8 = state;
+    g_selectScreenState.characterSelect = state;
     memset(state, 0, sizeof(CharacterSelectState));
     state->phase = 0;
 
@@ -479,12 +478,12 @@ void InitCharacterSelectState(void) {
 /**
  * @note Address: 0x80084990
  * @note Size: 0x424
- * @note Match: 64.06% (fuzzy)
+ * @note Match: 64.96% (fuzzy)
  *
  * See game/CharacterSelectState.h for the full writeup.
  */
 void UpdateCharacterSelectState(s32 elapsedFrames) {
-    CharacterSelectState *state = (CharacterSelectState *) lbl_8029C0A8;
+    CharacterSelectState *state = g_selectScreenState.characterSelect;
     s32 actorManager = (s32) g_actorManager;
     s32 tick;
     s32 newPhase;
@@ -615,7 +614,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
  * @note Match: 100% (fuzzy)
  *
  * See game/CharacterSelectState.h for the full writeup. Retail re-reads
- * `lbl_8029C0A8` fresh at each field access rather than caching it in a
+ * `g_selectScreenState` fresh at each field access rather than caching it in a
  * local - reproducing that (no `state` local at all) closed most of the
  * residual (86.39% -> 99.94%). The final 2-word gap turned out to be a
  * REAL struct bug, not a compiler quirk: `texId174`/`texId180` were
@@ -632,18 +631,18 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
 void ExitCharacterSelectState(void) {
     SetAmbientSoundChannel(0, 0);
 
-    if (((CharacterSelectState *) lbl_8029C0A8)->helpOverlayHandle != 0) {
-        ReleasePadTriggerPopupRecord((void *) ((CharacterSelectState *) lbl_8029C0A8)->helpOverlayHandle);
+    if ((g_selectScreenState.characterSelect)->helpOverlayHandle != 0) {
+        ReleasePadTriggerPopupRecord((void *) (g_selectScreenState.characterSelect)->helpOverlayHandle);
     }
-    if (((CharacterSelectState *) lbl_8029C0A8)->dvdAssetEntry != NULL) {
-        GameHeapFree(((CharacterSelectState *) lbl_8029C0A8)->dvdAssetEntry);
-        ((CharacterSelectState *) lbl_8029C0A8)->dvdAssetEntry = NULL;
+    if ((g_selectScreenState.characterSelect)->dvdAssetEntry != NULL) {
+        GameHeapFree((g_selectScreenState.characterSelect)->dvdAssetEntry);
+        (g_selectScreenState.characterSelect)->dvdAssetEntry = NULL;
     }
 
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
     MaybeResetActorManager(g_actorManager);
 
-    GameHeapFree((CharacterSelectState *) lbl_8029C0A8);
-    lbl_8029C0A8 = NULL;
+    GameHeapFree(g_selectScreenState.characterSelect);
+    g_selectScreenState.characterSelect = NULL;
 }

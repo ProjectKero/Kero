@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SelectScreenState.h"
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
 #include "game/PlayUISound.h"
@@ -7,12 +8,11 @@
 #include "game/sweep_80043D68.h"
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/OpForwardActorInitValue3.h"
-#include "game/OpForwardMessageChannelIsNine.h"
+#include "game/OpIsSelectScreenPhase9.h"
 #include "game/OpForwardTwoValues23.h"
 #include "game/OpSetLevelDataField0x85F8.h"
 #include "game/OpSetSlotByteField0x70.h"
 
-extern u8 *lbl_8029C0A8;
 extern void *g_stateAssetTable[];
 extern u16 lbl_8029C070;
 extern u8 lbl_8016902C[];
@@ -22,14 +22,11 @@ extern u8 lbl_8016902C[];
  * @note Size: 0x1C
  * @note Match: 100% (fuzzy)
  *
- * Event-forwarder into dest->result: true if the message-channel
- * state byte at *lbl_8029C0A8 equals 9, matching the same global
- * read/written by game/ActorEventHandlerCluster_80026F00.c's
- * OpForwardMessageChannelByte/OpShiftMessageChannelHistory
- * siblings. Reached only through g_actorEventOpcodeTable.
+ * Stores whether the active select screen is in phase 9 in dest->result.
+ * Reached only through g_actorEventOpcodeTable.
  */
-void OpForwardMessageChannelIsNine(ActorEventRecord *dest, void *stack) {
-    dest->result = (*lbl_8029C0A8 == 9);
+void OpIsSelectScreenPhase9(ActorEventRecord *dest, void *stack) {
+    dest->result = (g_selectScreenState.common->phase == 9);
 }
 
 /**
@@ -91,24 +88,20 @@ void OpForwardTwoValues23(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x44
  * @note Match: 100% (fuzzy)
  *
- * Entry 332 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: computes a new state (5 if `stack[-2]` is
- * non-zero, else 6); if that differs from lbl_8029C0A8's own +0x0 byte,
- * stores `stack[-1]` into its own +0x150 field, shifts the old state
- * byte into its own +0x1, writes the new state into +0x0, and clears
- * its own +0x2 byte. Real struct/field names unconfirmed.
+ * Course select: moves to phase 5 (stack[-2] nonzero) or 6, unless already
+ * there, storing stack[-1] in field0x150 and latching the previous phase.
+ * Entry 332 of g_actorEventOpcodeTable.
  */
 void OpAdvanceStateByteAndStorePayload0x150(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
-    u8 *obj = lbl_8029C0A8;
-    s32 newState = (listI[-2] != 0) ? 5 : 6;
+    CourseSelectState *state = g_selectScreenState.courseSelect;
+    s32 newPhase = (listI[-2] != 0) ? 5 : 6;
 
-    if (newState != obj[0]) {
-        *(s32 *) (obj + 0x150) = listI[-1];
-        obj[1] = obj[0];
-        obj[0] = (u8) newState;
-        obj[2] = 0;
+    if (newPhase != state->phase) {
+        state->field0x150 = listI[-1];
+        state->prevPhase = state->phase;
+        state->phase = (u8) newPhase;
+        state->phaseEntered = 0;
     }
 }
 
@@ -118,14 +111,14 @@ void OpAdvanceStateByteAndStorePayload0x150(ActorEventRecord *record, void *stac
  * @note Match: 100% (fuzzy)
  *
  * Same forwarding shape as game/fn_80025D38.c, but the target pointer comes
- * from `lbl_8029C0A8` treated as a pointer array, at index `stack[-3] + 7`
+ * from `g_selectScreenState` treated as a pointer array, at index `stack[-3] + 7`
  * (equivalent to the real disasm's `stack[-3]*4 + 0x1C` byte offset) instead
  * of `stack[-3]` directly: if non-NULL, forwards it plus
  * `stack[-2]`/`stack[-1]` to SetAnimChannelNodeFlag.
  */
 void OpForwardTableIndexedPointerAndTwoValues1(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
-    void **arr = (void **) lbl_8029C0A8;
+    void **arr = (void **) g_selectScreenState.courseSelect;
     void *a = arr[listI[-3] + 7];
 
     if (a != NULL) {

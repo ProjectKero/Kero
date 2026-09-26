@@ -25,8 +25,8 @@ typedef struct CharacterSelectSlot {
  * include/game/GameState.h's own enum comment for the full 13->14->19->20
  * VS-mode chain evidence. Allocated (GameHeapAlloc(0x230), zeroed) by
  * InitCharacterSelectState and pointed to by the real global
- * `lbl_8029C0A8` (see game/OSInternalStateGap1a.c's own placeholder `u8
- * lbl_8029C0A8[0x8]` reservation - like HolePreviewState's own
+ * `g_selectScreenState` (see game/OSInternalStateGap1a.c's own placeholder `u8
+ * g_selectScreenState[0x8]` reservation - like HolePreviewState's own
  * lbl_8029C1A0, that reservation only covers the leading bytes; the real
  * struct is 0x230 bytes total, confirmed by the Init allocation size).
  * Only fields touched by Init/Update/Exit are named here; most of the
@@ -79,5 +79,6 @@ void ExitCharacterSelectState(void);
  * dt) that game/CharacterSelectState.c's own typedef already documents. */
 s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt);
 s32 MaybeCharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt);
+
 
 #endif

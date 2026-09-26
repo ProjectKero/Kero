@@ -6,7 +6,6 @@
 #include "game/GameHeap.h"
 #include "game/UpdateVsArenaSetupState.h"
 
-extern VsArenaSetupState *lbl_8029C198; /* VsArenaSetupState's own real backing storage global, see game/MaybeInitVsArenaState.c's own extern comment. Retyped from void* to VsArenaSetupState* 2026-09-11 once game/MaybeUpdateVsArenaState.c confirmed the real struct type (include/game/UpdateVsArenaSetupState.h) - most of the fields THIS function reads (+0x65..0x80) still aren't individually named there yet, kept as raw offset casts below. */
 extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
 #include "game/LevelTransitionParams.h"
 
@@ -54,7 +53,7 @@ extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
  * simpler write-ordering hypothesis is worked out by hand.
  */
 void MaybeExitVsArenaState(void) {
-    void *state = lbl_8029C198;
+    void *state = g_vsArenaSetupState;
     u8 *slot = (u8 *) g_currentSaveSlot;
 
     if (*(u8 *) ((u8 *) state + 0x42) != 0) {
@@ -108,5 +107,5 @@ void MaybeExitVsArenaState(void) {
     ClearPadSlotFlags(0x1f);
     MaybeResetActorManager(g_actorManager);
     GameHeapFree(state);
-    lbl_8029C198 = NULL;
+    g_vsArenaSetupState = NULL;
 }

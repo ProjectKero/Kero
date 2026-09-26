@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SaveSlotSelectState.h"
 #include "game/ActorManager.h"
 #include "game/MaybeExitSaveScreenState.h"
 #include "game/ConditionalHeapFree.h"
@@ -9,7 +10,6 @@
 #include "game/FreeAllWidgetRecords.h"
 #include "game/ReleaseAllPadTriggerPopupRecords.h"
 
-extern void *lbl_8029C168; /* the Movie state's own private blob pointer, size 0x8 per symbols.txt (sibling of game/MaybeExitGashaponState.c's own lbl_8029C0E0 and similar) */
 
 /* Real 2-arg signature confirmed via this call site (called with (0,
  * 0)); not yet independently landed. */
@@ -45,20 +45,20 @@ extern void *lbl_8029C168; /* the Movie state's own private blob pointer, size 0
  */
 void MaybeExitSaveScreenState(void) {
     SetAmbientSoundChannel(0, 0);
-    if (*(void **) ((u8 *) lbl_8029C168 + 0x10) != NULL) {
-        FreeRecordHeapBuffers(*(void **) ((u8 *) lbl_8029C168 + 0x10));
+    if (*(void **) ((u8 *) g_saveSlotSelectState + 0x10) != NULL) {
+        FreeRecordHeapBuffers(*(void **) ((u8 *) g_saveSlotSelectState + 0x10));
     }
-    if (*(void **) ((u8 *) lbl_8029C168 + 0x54) != NULL) {
-        fn_800BEF70(*(s32 **) ((u8 *) lbl_8029C168 + 0x54));
+    if (*(void **) ((u8 *) g_saveSlotSelectState + 0x54) != NULL) {
+        fn_800BEF70(*(s32 **) ((u8 *) g_saveSlotSelectState + 0x54));
     }
-    if (*(void **) ((u8 *) lbl_8029C168 + 0x50) != NULL) {
-        GameHeapFree(*(void **) ((u8 *) lbl_8029C168 + 0x50));
-        *(void **) ((u8 *) lbl_8029C168 + 0x50) = NULL;
+    if (*(void **) ((u8 *) g_saveSlotSelectState + 0x50) != NULL) {
+        GameHeapFree(*(void **) ((u8 *) g_saveSlotSelectState + 0x50));
+        *(void **) ((u8 *) g_saveSlotSelectState + 0x50) = NULL;
     }
-    ConditionalHeapFree(*(void **) ((u8 *) lbl_8029C168 + 0x1c));
+    ConditionalHeapFree(*(void **) ((u8 *) g_saveSlotSelectState + 0x1c));
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
     MaybeResetActorManager(g_actorManager);
-    GameHeapFree(lbl_8029C168);
-    lbl_8029C168 = NULL;
+    GameHeapFree(g_saveSlotSelectState);
+    g_saveSlotSelectState = NULL;
 }

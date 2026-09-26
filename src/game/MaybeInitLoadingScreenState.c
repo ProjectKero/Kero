@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/HubItem.h"
 #include "game/MainLoop.h"
 #include "game/ActorManager.h"
 #include <string.h>
@@ -19,7 +20,6 @@
 #include "game/InitSoundEngineState.h"
 #include "game/FadeColors.h"
 
-extern void *lbl_8029C098; /* the Loading-screen state's own private blob pointer, size 0x8 per symbols.txt, see game/ExitLoadingScreenState.c's own extern comment - this function's only write site */
 extern f32 kHalf2; /* 0.5f - see game/HubTransitionUpdate.c's own extern comment */
 
 /**
@@ -43,7 +43,7 @@ extern f32 kHalf2; /* 0.5f - see game/HubTransitionUpdate.c's own extern comment
  * game/HubTransitionUpdate.c's own identical GameHeapAlloc(0x500) callee
  * - and seeds its own byte 0 (HubItem.phase) to HUB_PHASE_ENTRY, the hub
  * dispatcher's real first phase (see include/game/HubTransition.h), then
- * stores it into lbl_8029C098 (this screen's own private blob pointer,
+ * stores it into g_hubState (this screen's own private blob pointer,
  * read by game/ExitLoadingScreenState.c but with a completely
  * different real struct shape/size accessed there - only a handful of
  * its 0x500 bytes are used by either landed function so far).
@@ -81,7 +81,7 @@ void MaybeInitLoadingScreenState(void) {
     g_fadeState.phase = 0;
 
     *(u8 *) state = HUB_PHASE_ENTRY;
-    lbl_8029C098 = state;
+    g_hubState = state;
     ConfigurePadRepeatState(1, 0xF, 0xA, 5);
     g_frameTimeNeedsReset = 1;
 }

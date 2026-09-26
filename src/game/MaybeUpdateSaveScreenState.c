@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SaveSlotSelectState.h"
 #include "game/ActorManager.h"
 #include "game/GameState.h"
 #include "game/GameSystem.h"
@@ -20,7 +21,6 @@
 
 extern PadSlot *g_padStatus;
 extern s32 g_frameUpdateSuspended;
-extern void *lbl_8029C168; /* the Movie state's own private blob pointer, see game/MaybeExitSaveScreenState.c's own extern comment */
 #include "game/DrawSaveScreenTextCrawl.h"
 extern void *lbl_80169B4C[6]; /* per-language message-pointer-table base array, see game/SaveSlotSelectState.c's own extern comment */
 
@@ -59,7 +59,7 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
 /**
  * @note Address: 0x8009F32C
  * @note Size: 0x2A0
- * @note Match: 91.70% (fuzzy)
+ * @note Match: 90.98% (fuzzy)
  *
  * GAME_STATE_SAVE_SCREEN (10)'s real per-frame update handler - see
  * game/GameStates.c's own dispatch table. Real signature is
@@ -139,7 +139,7 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
  * MaybeUpdateSaveSlotSelectState's own documented residuals.
  */
 void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
-    void *state = lbl_8029C168;
+    void *state = g_saveSlotSelectState;
     s32 actorManager = (s32) g_actorManager;
     SaveScreenStateHandler *handlers;
     s32 i;

@@ -10,7 +10,7 @@
  * The REAL, complete type of the single shared hub/menu scratch block every
  * g_hubTransitionHandlers phase (game/HubTransition.c) reinterprets - what
  * every phase's own code just calls `item`. This is the type of the value
- * held in `lbl_8029C098` (a real 4-byte pointer slot; the storage
+ * held in `g_hubState` (a real 4-byte pointer slot; the storage
  * declaration in game/OSInternalStateGap1a.c still sizes it as an anonymous
  * `u8[0x8]` matching symbols.txt's own auto-detected 8-byte boundary,
  * intentionally left alone rather than renamed/resized - see that file's
@@ -22,7 +22,7 @@
  * calls `GameHeapAlloc(0x500)` (`li r3,0x500` / `bl GameHeapAlloc` at
  * 0x80025A70/0x80025A74), stores the result into r31, sets `phase = 7`
  * (`li r0,7` / `stb r0,0(r31)`), then stores the pointer itself into
- * `lbl_8029C098` (`stw r31,-0x7ba8(r13)`, i.e. r13-relative SDA addressing
+ * `g_hubState` (`stw r31,-0x7ba8(r13)`, i.e. r13-relative SDA addressing
  * for exactly that symbol's address 0x8029C098). So THE REAL TOTAL SIZE OF
  * THIS BLOCK IS 0x500 (1280) BYTES - not a guess, a direct disasm read of
  * the actual allocation call. The matching exit function
@@ -31,7 +31,7 @@
  * game/HubTransitionUpdate.c's own dispatcher uses for the identical field);
  * if `titleCatBuffer` (+0x9C) or `unkA0Buffer` (+0xA0) are non-NULL, each is
  * passed to `GameHeapFree` and cleared to NULL; finally the whole block
- * itself is `GameHeapFree`'d and `lbl_8029C098` is reset to NULL.
+ * itself is `GameHeapFree`'d and `g_hubState` is reset to NULL.
  *
  * REAL SHAPE - one linear struct, NOT a tagged union: every offset checked
  * below was cross-referenced against every file that touches the shared
@@ -222,5 +222,8 @@ typedef struct HubItem {
                             * this struct out to the CONFIRMED real
                             * 0x500-byte GameHeapAlloc size above. */
 } HubItem; /* 0x500 bytes total - confirmed via the real GameHeapAlloc(0x500) call site, not inferred from field layout alone. */
+
+/* The loading/hub screen state, allocated by MaybeInitLoadingScreenState and freed by ExitLoadingScreenState; NULL otherwise. */
+extern HubItem *g_hubState;
 
 #endif
