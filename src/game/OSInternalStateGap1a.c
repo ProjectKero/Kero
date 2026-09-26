@@ -19,6 +19,7 @@
 #include "game/fn_80062460.h"
 #include "game/MaybeInitVsSetupState.h"
 #include "game/MaybeInitSlideshowState.h"
+#include "game/fn_80011944.h"
 
 /* Retail .sbss storage, including real unreferenced gaps. Definitions are in
  * reverse address order: MWCC emits unreferenced .bss/.sbss in reverse. */
@@ -122,7 +123,8 @@ u8 lbl_8029C0A0[0x4];
 u8 lbl_8029C09C[0x4];
 HubItem *g_hubState;
 u8 lbl_8029C090[0x8];
-u8 lbl_8029C088[0x8];
+u8 lbl_8029C08C[0x4];
+Vec *lbl_8029C088;
 u32 g_frameStartRetraceCount;  /* was lbl_8029C084, size 0x4 */
 u32 g_retraceCount;  /* was lbl_8029C080, size 0x4 */
 s8 g_frameTimeNeedsReset;

@@ -51,7 +51,6 @@ extern f32 lbl_8029CB78;
 extern f32 lbl_8029CB7C;
 extern f32 lbl_8029CB80;
 extern f32 lbl_8029BC4C;
-extern void *lbl_8029C088; /* Vec3 constant (3 words copied verbatim) */
 extern f32 lbl_8029CAE0;
 extern f32 lbl_8029CB04;
 
