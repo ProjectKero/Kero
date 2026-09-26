@@ -24,7 +24,7 @@
  * Lazily kicks a resource load (`fn_800B9B10(8)` -> `fn_8012D7E0`) the
  * first time `fn_800B9AEC(8)` reports not-yet-loaded, then always sets
  * up a fixed TEV/texture render state and draws the `a`'th
- * `lbl_801662F8` box (stride `0x18`) via `DrawFloatUvRectQuad`.
+ * `lbl_801662F8` rect via `DrawFloatUvRectQuad`.
  *
  * `BindTextTexture`'s argument is `GetIndirectArrayField0x8(8)`'s
  * OWN return value (real retail never sets up a fresh `r3` between the
@@ -43,5 +43,5 @@ void DrawIndexedLevelBox(u32 a, s8 b, u8 c) {
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
     MaybeFlushChannelState();
 
-    DrawFloatUvRectQuad((FloatUvRect *) lbl_801662F8 + a, lbl_8029C9AC);
+    DrawFloatUvRectQuad(&lbl_801662F8[a], lbl_8029C9AC);
 }
