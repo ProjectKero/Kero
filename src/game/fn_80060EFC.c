@@ -1,10 +1,11 @@
 #include <dolphin/types.h>
+#include <stddef.h>
 #include <string.h>
 #include "game/fn_80060EFC.h"
 #include "game/TimedEventLog3C.h"
+#include "game/TimedEventLogSet.h"
 #include "game/fn_8006DE64.h"
 
-extern u8 lbl_80263C74[0xDC]; /* real backing storage - see game/AppendTimedEventCluster_80060DE8.c's own extern comment */
 extern TimedEventLog3C g_timedEventLog; /* real backing storage - see game/fn_80060EC8.c's own extern comment */
 
 /**
@@ -12,11 +13,9 @@ extern TimedEventLog3C g_timedEventLog; /* real backing storage - see game/fn_80
  * @note Size: 0x3C
  * @note Match: 100% (fuzzy)
  *
- * Resets the shared timed-event log (zeroes the first 0xD8 of
- * lbl_80263C74's 0xDC real bytes, leaving the last 4 untouched), then
- * calls fn_8006DE64(&g_timedEventLog).
+ * Clears g_timedEventLogSet (all but unkD8), then resets g_timedEventLog.
  */
 void fn_80060EFC(void) {
-    memset(lbl_80263C74, 0, 0xD8);
+    memset(&g_timedEventLogSet, 0, offsetof(TimedEventLogSet, unkD8));
     fn_8006DE64(&g_timedEventLog);
 }

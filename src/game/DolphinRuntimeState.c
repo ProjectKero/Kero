@@ -14,6 +14,7 @@
 #include "game/TimedEventLog3C.h"
 #include "game/ConfigState.h"
 #include "game/DolphinRuntimeState.h"
+#include "game/TimedEventLogSet.h"
 #include "game/fn_8004EA90.h"
 #include "game/WeightedRollTable.h"
 
@@ -72,7 +73,7 @@ f32 lbl_80263DB8[4];  /* real type per symbols.txt's own data:float detection - 
 u8 lbl_80263DA8[0x10];
 ConfigState lbl_80263D90; /* was u8 lbl_80263D90[0x18] - see include/game/ConfigState.h */
 u8 lbl_80263D50[0x40];
-u8 lbl_80263C74[0xDC];
+TimedEventLogSet g_timedEventLogSet;
 TimedEventLog3C g_timedEventLog; /* was u8 g_timedEventLog[0x3C] - see include/game/TimedEventLog3C.h */
 u8 lbl_80263B64[0xD4];
 TimedEventLog3C lbl_80263B28; /* was u8 lbl_80263B28[0x3C] - see include/game/TimedEventLog3C.h. Real name/purpose unconfirmed; reset via game/fn_8005ADB8.c, appended to via game/fn_8005ADF4.c (the mirror of g_timedEventLog's own game/fn_80060EC8.c forwarder). */

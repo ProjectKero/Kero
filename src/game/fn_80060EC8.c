@@ -2,7 +2,7 @@
 #include "game/fn_80060EC8.h"
 #include "game/fn_8006DE18.h"
 
-extern TimedEventLog3C g_timedEventLog; /* real backing storage: game/DolphinRuntimeState.c's own `TimedEventLog3C g_timedEventLog` - address-contiguous immediately before lbl_80263C74 (see game/AppendTimedEventCluster_80060DE8.c). */
+extern TimedEventLog3C g_timedEventLog; /* real backing storage: game/DolphinRuntimeState.c's own `TimedEventLog3C g_timedEventLog` - address-contiguous immediately before g_timedEventLogSet (see game/AppendTimedEventCluster_80060DE8.c). */
 
 /**
  * @note Address: 0x80060EC8

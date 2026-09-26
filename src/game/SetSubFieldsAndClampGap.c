@@ -2,10 +2,10 @@
 #include "m2c_macros.h"
 #include "game/sweep_80060BAC.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
+#include "game/TimedEventLogSet.h"
 
 extern const f32 kGapEpsilon;
 extern const f32 kMinGapValue;
-extern u8 lbl_80263C74[0xDC];
 
 /**
  * @note Address: 0x80060B64
@@ -51,17 +51,14 @@ void SetSubFieldsAndClampGap(void *a, u16 c, u16 d, f32 x, f32 y) {
  * @note Size: 0x18
  * @note Match: 100% (fuzzy)
  *
- * Struct/field name unconfirmed - lbl_80263C74 is treated as an opaque byte
- * blob elsewhere (game/DolphinRuntimeState.c). Stores a 3-float vector into
- * it at offset 0xCC. Only known caller (OpForwardThreeFloats1) reads its 3
- * floats from 0xC bytes before another pointer, consistent with caching the
- * tail Vec3 of some other struct. Address-contiguous with
- * SetSubFieldsAndClampGap above, fused into this file.
+ * Stores a vector into g_timedEventLogSet.vec. Only known caller
+ * (OpForwardThreeFloats1) reads its 3 floats from 0xC bytes before another
+ * pointer, consistent with caching the tail Vec3 of some other struct.
  */
 void MaybeSetVec3State0xCC(f32 x, f32 y, f32 z) {
-    *(f32 *) (lbl_80263C74 + 0xCC) = x;
-    *(f32 *) (lbl_80263C74 + 0xD0) = y;
-    *(f32 *) (lbl_80263C74 + 0xD4) = z;
+    g_timedEventLogSet.vec.x = x;
+    g_timedEventLogSet.vec.y = y;
+    g_timedEventLogSet.vec.z = z;
 }
 
 /**
