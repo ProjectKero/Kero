@@ -1,7 +1,110 @@
 #include <dolphin/types.h>
 #include "game/ClipGeometry.h"
+#include "game/CullOctreeMeshFaces.h"
+#include "game/OctreeNode.h"
+#include "game/PlaneOutcode.h"
 #include "game/ResizeIndexedElementArray.h"
 #include "game/SharedConstants.h"
+
+/**
+ * @note Address: 0x800C97C8
+ * @note Size: 0xF8
+ *
+ * Classifies `node`'s box against `planeCount` clip planes by outcode-
+ * testing its 8 corners: 1 if every corner is inside every plane, -1 if
+ * all corners are outside a common plane, 0 if the box straddles. The
+ * "outside" fold is seeded with 0xF, so only planes 0-3 can produce -1.
+ * Inline: CullOctreeMeshFaces inlines it at its top level and calls this
+ * out-of-line copy from its inlined recursion, but MWCC emits the copy
+ * right after CullOctreeMeshFaces, not after ClipPolygonAgainstPlane as
+ * in retail.
+ */
+inline s32 ClassifyBoxVsPlanes(OctreeNode *node, s32 planeCount, Plane *planes) {
+    f32 corners[8][3];
+    s32 i;
+    s32 anyOutside;
+    s32 allOutside;
+
+    allOutside = 0xF;
+    anyOutside = 0;
+    corners[0][0] = node->extentMin[0];
+    corners[0][1] = node->extentMax[1];
+    corners[0][2] = node->extentMax[2];
+    corners[1][0] = node->extentMax[0];
+    corners[1][1] = node->extentMax[1];
+    corners[1][2] = node->extentMax[2];
+    corners[2][0] = node->extentMax[0];
+    corners[2][1] = node->extentMax[1];
+    corners[2][2] = node->extentMin[2];
+    corners[3][0] = node->extentMin[0];
+    corners[3][1] = node->extentMax[1];
+    corners[3][2] = node->extentMin[2];
+    corners[4][0] = node->extentMin[0];
+    corners[4][1] = node->extentMin[1];
+    corners[4][2] = node->extentMax[2];
+    corners[5][0] = node->extentMax[0];
+    corners[5][1] = node->extentMin[1];
+    corners[5][2] = node->extentMax[2];
+    corners[6][0] = node->extentMax[0];
+    corners[6][1] = node->extentMin[1];
+    corners[6][2] = node->extentMin[2];
+    corners[7][0] = node->extentMin[0];
+    corners[7][1] = node->extentMin[1];
+    corners[7][2] = node->extentMin[2];
+    for (i = 0; i < 8; i++) {
+        s32 code = ComputePointPlaneOutcode(corners[i], planeCount, planes);
+
+        allOutside &= code;
+        anyOutside |= code;
+    }
+    if (anyOutside == 0) {
+        return 1;
+    }
+    if (allOutside != 0) {
+        return -1;
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x800C7AFC
+ * @note Size: 0x16F0
+ *
+ * Appends the visible faces of every leaf below `node` whose box is not
+ * fully outside the planes. MWCC inlines the recursion one level deep.
+ */
+void CullOctreeMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, void *out) {
+    OctreeNode *child;
+
+    if (OCTREE_IS_LEAF(node)) {
+        MaybeAppendVisibleMeshFaces(node, planeCount, planes, out);
+        return;
+    }
+    if ((child = node->children[0]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
+        CullOctreeMeshFaces(child, planeCount, planes, out);
+    }
+    if ((child = node->children[1]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
+        CullOctreeMeshFaces(child, planeCount, planes, out);
+    }
+    if ((child = node->children[2]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
+        CullOctreeMeshFaces(child, planeCount, planes, out);
+    }
+    if ((child = node->children[3]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
+        CullOctreeMeshFaces(child, planeCount, planes, out);
+    }
+    if ((child = node->children[4]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
+        CullOctreeMeshFaces(child, planeCount, planes, out);
+    }
+    if ((child = node->children[5]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
+        CullOctreeMeshFaces(child, planeCount, planes, out);
+    }
+    if ((child = node->children[6]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
+        CullOctreeMeshFaces(child, planeCount, planes, out);
+    }
+    if ((child = node->children[7]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
+        CullOctreeMeshFaces(child, planeCount, planes, out);
+    }
+}
 
 extern f32 lbl_8029F128; /* backface-cull dot-product threshold, real value unconfirmed */
 
@@ -68,7 +171,7 @@ typedef struct FaceRecord {
  * leftover live `f1`-adjacent value at one exit path (this function's
  * real prologue never touches `f1` as an incoming parameter) - checked
  * every one of the 9 real call sites (all inside still-undecompiled
- * fn_800C7AFC) and none ever uses r3/f1 after the `bl`, each instead
+ * CullOctreeMeshFaces) and none ever uses r3/f1 after the `bl`, each instead
  * immediately branching away. A real dropped-return-type bug avoided,
  * not a return value this function actually produces.
  *
@@ -200,4 +303,74 @@ void MaybeAppendVisibleMeshFaces(void *node, s32 planeCount, Plane *planes, void
             }
         }
     }
+}
+
+/**
+ * @note Address: 0x800C9674
+ * @note Size: 0x154
+ * @note Match: 33.09% (fuzzy)
+ *
+ * Sutherland-Hodgman polygon clip against a single plane: walks the
+ * `count`-vertex input polygon `in` (wrapping from the last vertex back to
+ * the first), classifying each vertex by the sign of
+ * `dot(vertex.xyz, plane->{nx,ny,nz}) + plane->d` against 0.0f
+ * (`lbl_8029F120`). Emits the previous vertex verbatim into `out` whenever
+ * it's on the accept side, and emits a lerped intersection vertex
+ * (`prev + (cur-prev)*t`, `t = distPrev / (distPrev - distCur)`, applied
+ * to all 5 fields) whenever consecutive vertices straddle the plane.
+ * Returns the number of vertices written to `out`.
+ *
+ * Confirmed real caller shape (game/fn_800C91EC.c, still undecompiled at
+ * doc-comment-writing time): repeatedly clips a triangle/quad mesh face
+ * against a plane list, ping-ponging 2 scratch `ClipVertex` buffers
+ * between successive calls - the classic multi-plane Sutherland-Hodgman
+ * clip loop, feeding a decal/marker vertex-record output list via
+ * AppendIndexedElementArray. This whole unclaimed cluster
+ * (0x800C6F68-0x800C97C8, right before game/ClassifyBoxVsPlanes.c) is a
+ * box/mesh-vs-planes clip+draw subsystem, NOT related to the neighboring
+ * sound-test menu cluster it happens to sit next to in address space -
+ * see game/ComputePointPlaneOutcode.c's own doc comment, which already
+ * (independently) identified this cluster's top-level orchestrator as
+ * CullOctreeMeshFaces, "a large recursive octree walk mixing box test with
+ * per-node geometry clipping/rendering".
+ *
+ * m2c can't decode the paired-single dot-product/lerp math (ps_mul/
+ * ps_madd/ps_sum0/ps_madds0) - hand-derived from disasm
+ * (build/GKREB2/asm/auto_01_800C6F68_text.s) instead. NonMatching -
+ * control flow and every field/global confirmed correct via disasm;
+ * exact paired-single register/instruction shape not reproduced (see
+ * kero_ps_math_asm_blocks memory class), not chased further.
+ */
+s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex *out) {
+    ClipVertex *prev = &in[count - 1];
+    ClipVertex *cur = in;
+    f32 distPrev = prev->x * plane->nx + prev->y * plane->ny + prev->z * plane->nz;
+    s32 sidePrev = (distPrev + plane->d) >= lbl_8029F120;
+    s32 outCount = 0;
+    s32 i;
+
+    for (i = 0; i < count; i++, cur++) {
+        f32 distCur = cur->x * plane->nx + cur->y * plane->ny + cur->z * plane->nz;
+        s32 sideCur = (distCur + plane->d) >= lbl_8029F120;
+
+        if (sidePrev) {
+            out[outCount++] = *prev;
+        }
+
+        if (sidePrev != sideCur) {
+            f32 t = (distPrev + plane->d) / (distPrev - distCur);
+            out[outCount].x = prev->x + (cur->x - prev->x) * t;
+            out[outCount].y = prev->y + (cur->y - prev->y) * t;
+            out[outCount].z = prev->z + (cur->z - prev->z) * t;
+            out[outCount].u = prev->u + (cur->u - prev->u) * t;
+            out[outCount].v = prev->v + (cur->v - prev->v) * t;
+            outCount++;
+        }
+
+        distPrev = distCur;
+        sidePrev = sideCur;
+        prev = cur;
+    }
+
+    return outCount;
 }

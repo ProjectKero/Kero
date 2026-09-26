@@ -30,6 +30,11 @@ typedef struct OctreeNode {
     /* +0x46 */ u16 isLeaf;
 } OctreeNode;
 
+/* Leaf test used by the octree walks (for OctreeNode and RenderOctreeNode).
+ * Retail materializes the flag as 0/1 and tests that value > 0, which is
+ * the shape of a macro like this one. */
+#define OCTREE_IS_LEAF(node) (((node)->isLeaf != 0) > 0)
+
 s32 fn_800C74C8(void *node, void *query); /* still undecompiled - real ray-vs-mesh
                                             * leaf test (Moller-Trumbore-style
                                             * barycentric triangle/quad intersection),

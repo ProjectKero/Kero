@@ -12,9 +12,8 @@
  * recurses into its children. Outside: nothing. Returns the OR of the
  * collected leaves' masks.
  *
- * NonMatching: retail materializes the isLeaf test as a 0/1 value before
- * branching (two extra instructions), and assigns allOutside and the corner
- * pointer the other way round.
+ * NonMatching: retail assigns allOutside and the corner pointer the other
+ * way round.
  */
 u64 CollectOctreeLeavesInFrustum(ViewFrustum *view, RenderOctreeNode *node, RenderOctreeNode **listHead) {
     Vec corners[8];
@@ -68,7 +67,7 @@ u64 CollectOctreeLeavesInFrustum(ViewFrustum *view, RenderOctreeNode *node, Rend
     case 1:
         return CollectLeafNodesRecursive(node, listHead);
     case 0:
-        if (node->isLeaf != 0) {
+        if (OCTREE_IS_LEAF(node)) {
             node->next = *listHead;
             *listHead = node;
             return node->mask;

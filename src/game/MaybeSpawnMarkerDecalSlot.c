@@ -141,7 +141,7 @@ s32 MaybeSpawnMarkerDecalSlot(void *arg0, void *arg1, void *unused, f32 farg0) {
             lbl_802510C0[15] = farg0 - dot3;
             lbl_802510C0[19] = farg0 - dot4;
 
-            fn_800C98C0((s32) arg0, 5, lbl_802510C0, list);
+            fn_800C98C0(arg0, 5, (Plane *) lbl_802510C0, list);
 
             if (*(s32 *) ((u8 *) list + 8) > 0) {
                 fn_8012F170(1);

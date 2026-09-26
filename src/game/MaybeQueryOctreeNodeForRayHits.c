@@ -58,7 +58,7 @@ static s32 QueryOverlapsNode(void *query, OctreeNode *node) {
  *
  * Called from game/fn_800C7A3C.c (still undecompiled, real 4th argument
  * ambiguous without decompiling ITS OWN caller - out of scope this
- * pass) and from still-undecompiled fn_800C7AFC. Part of the same
+ * pass) and from still-undecompiled CullOctreeMeshFaces. Part of the same
  * previously fully-unclaimed 0x800C6F68-0x800C97C8 gap as
  * game/ClipPolygonAgainstPlane.c/game/MaybeAppendVisibleMeshFaces.c -
  * see the former's own doc comment for the cluster-wide "not

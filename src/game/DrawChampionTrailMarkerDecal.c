@@ -239,7 +239,7 @@ void DrawChampionTrailMarkerDecal(void *widget, void *a, void *b, void *c, s32 p
         }
     }
 
-    fn_800C98C0((s32) g_actorManager->field0x1C, 6, billboard, widget);
+    fn_800C98C0(g_actorManager->field0x1C, 6, (Plane *) billboard, widget);
 
     count = *(s32 *) ((u8 *) widget + 8);
     if (count > 0) {

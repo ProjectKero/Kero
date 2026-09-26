@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/OctreeNode.h"
 
 /* A node of the octree that fn_800A7CF8 builds over a mesh and fn_800A7970
  * frustum-culls (via CollectOctreeLeavesInFrustum) before drawing. Each

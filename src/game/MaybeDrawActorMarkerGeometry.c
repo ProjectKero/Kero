@@ -23,7 +23,7 @@ extern f32 lbl_8029ED20;
  * already-independently-decompiled-elsewhere GQR6-setup-then-forward
  * wrapper that touches only r3/LR (see this file's own top comment) -
  * it transparently forwards every argument to still-undecompiled
- * fn_800C7AFC, so the REAL argument count/types belong to that
+ * CullOctreeMeshFaces, so the REAL argument count/types belong to that
  * function, not this one. Presumed to tessellate the 5 corner
  * records into `vertexBuf`'s own vertex-record list (it's the only
  * thing that could plausibly explain `vertexBuf->unk8`/`unk14` being
@@ -48,7 +48,7 @@ extern f32 lbl_8029ED20;
  *    `scale` (this function's own 3rd argument) as a radius.
  * 3. Resets `vertexBuf`'s own +8 (count) to 0, then hands the 5 corner
  *    records to fn_800C98C0 (see that extern's own comment - real
- *    argument count/types belong to still-undecompiled fn_800C7AFC,
+ *    argument count/types belong to still-undecompiled CullOctreeMeshFaces,
  *    which this transparently forwards to) along with `g_actorManager
  *    ->0x1c` and `vertexBuf` itself; tessellates the corners into
  *    concrete draw commands appended to `vertexBuf`'s own +0x14 list and

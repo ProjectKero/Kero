@@ -11,6 +11,5 @@ typedef struct Plane {
 } Plane;
 
 s32 ComputePointPlaneOutcode(f32 *point, s32 planeCount, Plane *planes);
-s32 ClassifyBoxVsPlanes(void *box, s32 planeCount, Plane *planes);
 
 #endif

@@ -2427,14 +2427,8 @@ game/MaybeSpawnMarkerDecalSlot.c:
 game/MaybeQueryOctreeNodeForRayHits.c:
 	.text       start:0x800C711C end:0x800C74C8
 
-game/MaybeAppendVisibleMeshFaces.c:
-	.text       start:0x800C91EC end:0x800C9674
-
-game/ClipPolygonAgainstPlane.c:
-	.text       start:0x800C9674 end:0x800C97C8
-
-game/ClassifyBoxVsPlanes.c:
-	.text       start:0x800C97C8 end:0x800C98C0
+game/CullOctreeMeshFaces.c:
+	.text       start:0x800C7AFC end:0x800C98C0
 
 game/sweep/sweep_800C98C0.c:
 	.text       start:0x800C98C0 end:0x800C98EC
