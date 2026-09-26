@@ -42,7 +42,7 @@ s32 fn_8009B51C(void *arg0) {
             M2C_FIELD(arg0, s16 *, 0x72) = 0x10;
         }
         fn_8009E6C8(arg0);
-        g_resetHandled = 1;
+        g_resetHandled = TRUE;
         SubmitCardWriteByNameJob(0, (CARDStat *) ((s8 *) arg0 + 0x4A0), (s8 *) arg0 + 0x2DF9E0);
         M2C_FIELD(arg0, u8 *, 2) = 1;
     }
@@ -50,16 +50,16 @@ s32 fn_8009B51C(void *arg0) {
     switch (temp_r3_2) {
     case 0:
         M2C_FIELD(arg0, s16 *, 0x72) = 0;
-        g_resetHandled = 0;
+        g_resetHandled = FALSE;
         temp_r3 = M2C_FIELD(arg0, u8 *, 1);
         return (temp_r3 == 0xC) ? 0 : 2;
     case -3:
-        g_resetHandled = 0;
+        g_resetHandled = FALSE;
         M2C_FIELD(arg0, s16 *, 0x72) = 1;
         return 0;
     default:
         M2C_FIELD(arg0, s16 *, 0x72) = 0xB;
-        g_resetHandled = 0;
+        g_resetHandled = FALSE;
         return 0xA;
     case -1:
         return -1;

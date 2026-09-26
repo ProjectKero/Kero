@@ -133,7 +133,7 @@ void MainLoop(void) {
 
     g_resetInProgress = 0;
     g_resetButtonPressed = 0;
-    g_resetHandled = 0;
+    g_resetHandled = FALSE;
 
     soundModeOffset = (OSGetSoundMode() != 0) + 4;
     g_gameSettings.bgmVolume = 3;

@@ -136,7 +136,7 @@ void MaybeInitSaveScreenState(void) {
     void *buffer;
     s32 sizeOut;
 
-    g_resetHandled = 0;
+    g_resetHandled = FALSE;
     state = GameHeapAlloc(0x2E39E0);
     lbl_8029C168 = state;
     if (state != NULL) {

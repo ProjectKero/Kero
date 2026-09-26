@@ -343,7 +343,7 @@ void RunBootSequence(void) {
     languageCode = g_bootLanguageConfirmMessageIds;
     g_retraceCount = 0;
     g_frameStartRetraceCount = 0;
-    g_resetHandled = 0;
+    g_resetHandled = FALSE;
 
     ResetFontAtlases();
     FlushTextRingSegment1(&languageMenuTextureCache);
