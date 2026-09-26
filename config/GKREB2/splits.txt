@@ -2356,6 +2356,9 @@ game/MaybeInitActorVec6AndAngleFields.c:
 game/fn_800BCBF8.c:
 	.text       start:0x800BCBF8 end:0x800BCC38
 
+game/StartSceneViewFollow.c:
+	.text       start:0x800BCC38 end:0x800BCD38
+
 game/fn_800BD6A8.c:
 	.text       start:0x800BD6A8 end:0x800BD73C
 

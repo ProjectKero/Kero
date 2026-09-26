@@ -78,7 +78,16 @@ typedef struct SceneView {
     Vec targetOffset;        /* +0x2F4: added to the followed actor's position */
     struct Actor *followTarget; /* +0x300 */
     Vec lookTarget;          /* +0x304: where the camera points */
-    u8 pad310[0x3A0 - 0x310];
+    Vec lookTargetStart;     /* +0x310: lookTarget when the follow began */
+    u8 pad31C[0x334 - 0x31C];
+    f32 unk334;              /* +0x334..+0x34C: reset by StartSceneViewFollow */
+    f32 unk338;
+    f32 unk33C;
+    f32 unk340;
+    f32 unk344;
+    f32 unk348;
+    f32 unk34C;
+    u8 pad350[0x3A0 - 0x350];
 } SceneView;
 
 typedef struct Scene {

@@ -33,7 +33,7 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/fn_800BCF70.h"
-#include "game/fn_800BCC38.h"
+#include "game/StartSceneViewFollow.h"
 #include "game/MaybeSetTargetIdAndFlag.h"
 #include "game/SharedConstants.h"
 
@@ -157,7 +157,7 @@ extern f32 lbl_8029EA6C;
  * transcribing, but the C written here is the literal instruction
  * sequence, not the derived formula) before calling
  * `AxisAngleToMtx44`/`RotatePoint` to swing `actor`'s own position around
- * `anim`'s origin. Cases 8/10/20/21/25 share one `fn_800BCC38` call;
+ * `anim`'s origin. Cases 8/10/20/21/25 share one `StartSceneViewFollow` call;
  * cases 14/15/16/17 share one `fn_800BCD38` call; case 13 ranks the
  * target's spline-cache position (`fn_8001149C`/`fn_800114F4`/
  * `fn_800BCF70` - the REAL 2-arg `fn_8001149C(anim, 0x14)` call, not
@@ -395,7 +395,7 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
 
                     case 6:
                         if ((u8) M2C_FIELD(actor, u8 *, 0x2F0) != 1) {
-                            fn_800BCC38(actor, anim, 1);
+                            StartSceneViewFollow(actor, anim, 1);
                         } else {
                             s32 flags3 = M2C_FIELD(arg0, s32 *, 4);
                             if (flags3 & 0x20) {
@@ -582,7 +582,7 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
                         s32 flags4 = M2C_FIELD(arg0, s32 *, 4);
                         if (!(flags4 & 4)) {
                             M2C_FIELD(arg0, s32 *, 4) = (s32) (flags4 | 4);
-                            fn_800BCC38(actor, anim, 1);
+                            StartSceneViewFollow(actor, anim, 1);
                         }
                         return -1;
                     }
@@ -619,7 +619,7 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
 
                     case 30:
                         if ((u8) M2C_FIELD(actor, u8 *, 0x2F0) != 1) {
-                            fn_800BCC38(actor, anim, 1);
+                            StartSceneViewFollow(actor, anim, 1);
                         }
                         {
                             s32 flags7 = M2C_FIELD(arg0, s32 *, 4);

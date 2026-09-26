@@ -31,7 +31,7 @@
 #include "game/fn_800BCD38.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/fn_800BCF70.h"
-#include "game/fn_800BCC38.h"
+#include "game/StartSceneViewFollow.h"
 #include "game/MaybeSetTargetIdAndFlag.h"
 #include "game/SharedConstants.h"
 
@@ -385,7 +385,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
 
                 case 6:
                     if ((u8) M2C_FIELD(actor, u8 *, 0x2F0) != 1) {
-                        fn_800BCC38(actor, anim, 1);
+                        StartSceneViewFollow(actor, anim, 1);
                     } else {
                         s32 flags3 = M2C_FIELD(ctx, s32 *, 4);
                         if (flags3 & 0x20) {
@@ -631,7 +631,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                     s32 flags4 = M2C_FIELD(ctx, s32 *, 4);
                     if (!(flags4 & 4)) {
                         M2C_FIELD(ctx, s32 *, 4) = (s32) (flags4 | 4);
-                        fn_800BCC38(actor, anim, 1);
+                        StartSceneViewFollow(actor, anim, 1);
                     }
                     return -1;
                 }
@@ -680,7 +680,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
 
                 case 30:
                     if ((u8) M2C_FIELD(actor, u8 *, 0x2F0) != 1) {
-                        fn_800BCC38(actor, anim, 1);
+                        StartSceneViewFollow(actor, anim, 1);
                     }
                     {
                         s32 flags7 = M2C_FIELD(ctx, s32 *, 4);

@@ -16,7 +16,7 @@
 #include "game/fn_800C7A3C.h"
 #include "game/fn_800224DC.h"
 #include "game/FindNearestNodeAndCacheResult.h"
-#include "game/fn_800BCC38.h"
+#include "game/StartSceneViewFollow.h"
 #include "game/fn_8003E43C.h"
 #include "game/fn_800128F8.h"
 #include "game/fn_80040FEC.h"
@@ -64,7 +64,7 @@ extern void fn_801420F8(Mtx44 mtx, f32 angle, f32 pivot);
  * shares their exact collision-dispatch tail verbatim.
  *
  * On entry, if `obj->0x0` bit 0x800 is set, clears bits 0x4810 and
- * fires fn_800BCC38(g_scene->0xC, self, 0). Ticks the anim clock
+ * fires StartSceneViewFollow(g_scene->0xC, self, 0). Ticks the anim clock
  * (AdvanceAnimTimerAndEvaluate), then scales `obj->0x2C...` (a velocity-shaped vec3) by
  * `lbl_8029CAD0 * dt` into a scratch (`velAccum`, NOT written back to
  * `obj->0x2C` yet). If bit 0x2000 isn't set, computes the midpoint of
@@ -128,7 +128,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
 
     if (*(u32 *) (obj + 0) & 0x800) {
         *(u32 *) (obj + 0) &= ~0x4810;
-        fn_800BCC38(g_scene->activeView, arg0, 0);
+        StartSceneViewFollow(g_scene->activeView, arg0, 0);
     }
 
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
