@@ -51,7 +51,7 @@ typedef struct CollisionNode {
                                   * TestPointInsideConvexFaceRegion all confirm this same table/index convention */
     /* +0x16 */ u8 treeState; /* octree/BSP traversal state byte - QueryCollisionTreeRange tests
                                 * `== 2` for "branch" (child list is valid); MergeAabbTreeRecursive
-                                * (out of scope) dispatches the fuller {2,3,8} set */
+                                * dispatches the fuller {2,3,8} set */
     /* +0x17 */ u8 unk17; /* unconfirmed pad */
     /* +0x18 */ u8 unk18[4]; /* unconfirmed */
     /* +0x1c */ struct CollisionNode *resultNext; /* result-list splice link, DISTINCT from `next` above -

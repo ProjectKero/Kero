@@ -1830,6 +1830,9 @@ game/DrawWeightBlendedColorAttributes.c:
 game/CollectLeafNodesRecursive.c:
 	.text       start:0x800A6F08 end:0x800A76FC
 
+game/CollectOctreeLeavesInFrustum.c:
+	.text       start:0x800A76FC end:0x800A7970
+
 game/PrecomputeWeightBlendSlots.c:
 	.text       start:0x800A8390 end:0x800A8E64
 

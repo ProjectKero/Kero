@@ -138,7 +138,7 @@ void fn_800B2058(void *a) {
         if (*(u8 *) (rec + 0x16) == 2 && *(void **) (rec + 0) == NULL &&
             *(void **) (rec + 8) != *(u8 *) (rec + 0x16) * 0) {
             newTarget = *(void **) (rec + 8);
-            MergeAabbTreeRecursive(rec, newTarget);
+            MergeAabbTreeRecursive((CollisionNode *) rec, newTarget);
         }
 
         rec += 0x80;

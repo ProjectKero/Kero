@@ -438,7 +438,7 @@ void OpSetActorFieldsIfType2(ActorEventRecord *dest, void *stackRaw) {
         *(f32 *) (obj + 0x2c) = bAlias1;
         *(f32 *) (obj + 0x30) = bAlias2;
         *(f32 *) (obj + 0x34) = b;
-        MergeAabbTreeRecursive(obj, *(void **) (obj + 0x8));
+        MergeAabbTreeRecursive((CollisionNode *) obj, *(CollisionNode **) (obj + 0x8));
     }
 }
 

@@ -2,7 +2,8 @@
 #define _GAME_MERGEAABBTREERECURSIVE
 
 #include <dolphin/types.h>
+#include "game/CollisionNode.h"
 
-void MergeAabbTreeRecursive(void *a, void *b);
+void MergeAabbTreeRecursive(CollisionNode *parent, CollisionNode *node);
 
 #endif
