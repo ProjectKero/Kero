@@ -91,7 +91,7 @@ void MaybeInitEndingState(void) {
     ResetFontAtlases();
 
     SetDvdReadMode(1);
-    fn_800AD458(g_scene, &g_stateAssetTable[*(u8 *) blob + 0x26], 0, 0);
+    fn_800AD458(g_scene, &g_stateAssetTable[*(u8 *) blob + 0x26], FALSE, NULL);
     SetSyncDvdRead();
 
     sub = g_scene->activeView;

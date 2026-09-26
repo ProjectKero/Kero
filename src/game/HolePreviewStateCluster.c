@@ -672,7 +672,7 @@ void MaybeInitHolePreviewState(void) {
     ResetFontAtlases();
 
     SetDvdReadMode(1);
-    fn_800AD458(g_scene, &g_stateAssetTable[50], 0, 0);
+    fn_800AD458(g_scene, &g_stateAssetTable[50], FALSE, NULL);
     SetSyncDvdRead();
 
     {

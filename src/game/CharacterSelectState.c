@@ -421,7 +421,7 @@ void InitCharacterSelectState(void) {
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
     SetDvdReadMode(1);
-    fn_800AD458(scene, g_stateAssetTable, 0, 0);
+    fn_800AD458(scene, g_stateAssetTable, FALSE, NULL);
 
     asset = LoadDvdAssetEntry(&g_mapSelCatPath, &sizeOut);
     if (asset != NULL) {

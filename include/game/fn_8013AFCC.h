@@ -2,7 +2,8 @@
 #define _GAME_FN_8013AFCC
 
 #include <dolphin/types.h>
+#include "game/TrackedObj.h"
 
-void fn_8013AFCC(void *arg0, s8 arg1);
+void fn_8013AFCC(TrackedObj *obj, BOOL flag);
 
 #endif

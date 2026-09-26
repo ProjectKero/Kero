@@ -68,8 +68,9 @@ typedef struct CourseZoneRecord {
 typedef struct CourseThemeRecord {
     u32 active;  /* +0x00 - nonzero => this entry is live; also the first
                   * 4 bytes of the 0x48-byte blob bulk-copied elsewhere */
-    u8 pad04[0x44]; /* +0x04 - unconfirmed; copied wholesale along with
+    u8 pad04[0x40]; /* +0x04 - unconfirmed; copied wholesale along with
                       * `active` but never independently accessed */
+    u32 flags;      /* +0x44 - fn_800AD458 sets bit 0x8000 on its copies */
 } CourseThemeRecord;
 
 /**

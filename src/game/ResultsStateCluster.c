@@ -648,7 +648,7 @@ void MaybeInitResultsState(void) {
 
     ctx->soundSource = AllocAndInitHeapRecordBlock(0x100);
     SetDvdReadMode(1);
-    fn_800AD458(scene, &g_stateAssetTable[lbl_8029C070], 1, 0);
+    fn_800AD458(scene, &g_stateAssetTable[lbl_8029C070], TRUE, NULL);
 
     for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++) {
         u8 *tmpl = (u8 *) &g_resolvedCourseHandle.templates[i];

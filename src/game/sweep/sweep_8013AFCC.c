@@ -6,9 +6,7 @@
 #include "m2c_macros.h"
 #include "game/fn_8013AFCC.h"
 
-void fn_8013AFCC(void *arg0, s8 arg1) {
-
-    ((s8 *) arg0)[36] = arg1;
-
+void fn_8013AFCC(TrackedObj *obj, BOOL flag) {
+    obj->unk24 = flag;
 }
 

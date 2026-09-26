@@ -159,7 +159,7 @@ void MaybeInitLevelStateAttractMode(void) {
     ctx[0x85F1] = g_levelTransitionParams.exitReason;
 
     SetDvdReadMode(1);
-    fn_800AD458(scene, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], 1, (s32) fn_80095334);
+    fn_800AD458(scene, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], TRUE, fn_80095334);
     InitObjectPoolNodes(scene, ctx + 0x1164, 0);
 
     {

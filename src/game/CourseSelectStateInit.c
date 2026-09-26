@@ -134,7 +134,7 @@ void MaybeInitCourseSelectState(void) {
     state->phase = 0;
     SetDvdReadMode(1);
 
-    fn_800AD458(scene, g_stateAssetTable, 0, 0);
+    fn_800AD458(scene, g_stateAssetTable, FALSE, NULL);
 
     primaryActor = fn_800ABFE0(scene, &g_courseSelectModels[0].msfPath, g_courseSelectModels[0].name);
     state->field0x1C = primaryActor;

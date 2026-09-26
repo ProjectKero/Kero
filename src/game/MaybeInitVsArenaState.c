@@ -308,7 +308,7 @@ void MaybeInitVsArenaState(void) {
     MaybeResetScene(scene);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(scene, &g_stateAssetTable[51], 0, 0);
+    fn_800AD458(scene, &g_stateAssetTable[51], FALSE, NULL);
     SetSyncDvdRead();
 
     colorStart.c = kFadeColorBlackOpaqueVsArena;

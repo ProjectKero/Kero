@@ -103,7 +103,7 @@ void MaybeInitBottleCapState(void) {
     MaybeResetScene(scene);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(scene, &g_stateAssetTable[6], 0, 0);
+    fn_800AD458(scene, &g_stateAssetTable[6], FALSE, NULL);
     SetSyncDvdRead();
 
     unlockedCount = 0;

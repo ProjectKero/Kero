@@ -906,7 +906,7 @@ void InitLevelStateStrokePlay(void) {
     }
 
     SetDvdReadMode(1);
-    fn_800AD458(scene, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], 1, (s32) fn_800905C0);
+    fn_800AD458(scene, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], TRUE, fn_800905C0);
     InitObjectPoolNodes(scene, ctx + 0x1164, 0);
 
     {

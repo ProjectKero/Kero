@@ -345,7 +345,7 @@ void MaybeInitVsSetupState(void) {
     MaybeResetScene(scene);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(scene, &g_stateAssetTable[5], 0, 0);
+    fn_800AD458(scene, &g_stateAssetTable[5], FALSE, NULL);
     fn_80142330(unusedMtx.m, lbl_8029E4C8, lbl_8029E4CC, lbl_8029E4AC);
     InitObjectPoolNodes(scene, w + 0x1CE4, 4);
 

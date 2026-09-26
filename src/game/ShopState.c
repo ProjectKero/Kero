@@ -164,7 +164,7 @@ void MaybeInitShopState(void) {
     MaybeResetScene(scene);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(scene, &g_stateAssetTable[2], 0, 0);
+    fn_800AD458(scene, &g_stateAssetTable[2], FALSE, NULL);
     InitObjectPoolNodes(scene, (u8 *) ctx + 0x334, 2);
 
     renderCtx = M2C_FIELD(ctx, void **, 0x700);

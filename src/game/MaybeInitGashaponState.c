@@ -149,7 +149,7 @@ void MaybeInitGashaponState(void) {
     MaybeResetScene(scene);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(scene, &g_stateAssetTable[3], 0, 0);
+    fn_800AD458(scene, &g_stateAssetTable[3], FALSE, NULL);
 
     *(void **) (state + 0x14) = fn_800ABFE0(scene, &g_gashpongMsfPath, tbl->name);
     child = *(void **) (state + 0x14);

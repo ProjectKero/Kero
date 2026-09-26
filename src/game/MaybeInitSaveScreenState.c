@@ -147,7 +147,7 @@ void MaybeInitSaveScreenState(void) {
         *(void **) ((u8 *) state + 0x1C) = AllocAndInitHeapRecordBlock(0x100);
 
         SetDvdReadMode(1);
-        fn_800AD458(scene, &g_stateAssetTable[7], 0, 0);
+        fn_800AD458(scene, &g_stateAssetTable[7], FALSE, NULL);
 
         buffer = LoadDvdAssetEntry(&g_saveTexCatPath, &sizeOut);
         if (buffer != NULL) {

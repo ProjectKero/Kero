@@ -187,27 +187,27 @@ void MaybeInitScorecardState(void) {
     planet = (g_levelTransitionParams.courseIndex - 8) >> 2;
     switch (planet) {
     case PLANET_LAVATRON:
-        fn_800AD458(scene, &g_stateAssetTable[ctx[0x18] == 0 ? 0x29 : 0x2E], 0, 0);
+        fn_800AD458(scene, &g_stateAssetTable[ctx[0x18] == 0 ? 0x29 : 0x2E], FALSE, NULL);
         *(u32 *) (ctx + 0x28) = 0xDD7ACFFF;
         *(u32 *) (ctx + 0x2C) = 0x7841BEFF;
         break;
     case PLANET_TECHTRON:
-        fn_800AD458(scene, &g_stateAssetTable[ctx[0x18] == 0 ? 0x2A : 0x2F], 0, 0);
+        fn_800AD458(scene, &g_stateAssetTable[ctx[0x18] == 0 ? 0x2A : 0x2F], FALSE, NULL);
         *(u32 *) (ctx + 0x28) = 0xEDC9D6FF;
         *(u32 *) (ctx + 0x2C) = 0xC1AEFFFF;
         break;
     case PLANET_FROSTICLE:
-        fn_800AD458(scene, &g_stateAssetTable[ctx[0x18] == 0 ? 0x2B : 0x30], 0, 0);
+        fn_800AD458(scene, &g_stateAssetTable[ctx[0x18] == 0 ? 0x2B : 0x30], FALSE, NULL);
         *(u32 *) (ctx + 0x28) = 0xA9DDFFFF;
         *(u32 *) (ctx + 0x2C) = 0x54D5D9FF;
         break;
     case PLANET_HYPNOTRON:
-        fn_800AD458(scene, &g_stateAssetTable[ctx[0x18] == 0 ? 0x2C : 0x31], 0, 0);
+        fn_800AD458(scene, &g_stateAssetTable[ctx[0x18] == 0 ? 0x2C : 0x31], FALSE, NULL);
         *(u32 *) (ctx + 0x28) = 0x8F26F5FF;
         *(u32 *) (ctx + 0x2C) = 0x2738AEFF;
         break;
     default: /* PLANET_RIBBETOPIA */
-        fn_800AD458(scene, &g_stateAssetTable[ctx[0x18] == 0 ? 0x28 : 0x2D], 0, 0);
+        fn_800AD458(scene, &g_stateAssetTable[ctx[0x18] == 0 ? 0x28 : 0x2D], FALSE, NULL);
         *(u32 *) (ctx + 0x28) = 0x29E86FFF;
         *(u32 *) (ctx + 0x2C) = 0x29D9A1FF;
         break;

@@ -531,7 +531,7 @@ void MaybeInitPicwickState(void) {
     MaybeResetScene(scene);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(scene, &g_stateAssetTable[1], 0, 0);
+    fn_800AD458(scene, &g_stateAssetTable[1], FALSE, NULL);
     SetSyncDvdRead();
 
     player = scene->activeView;
