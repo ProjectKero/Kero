@@ -19,15 +19,18 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 from scan_mistypes import load_sources, iter_top_level_decls, norm  # noqa: E402
 
+WORD_TYPES = {'s32', 'u32', 'int', 'f32', 'BOOL'}
 BYTEISH = {'u8', 's8', 'char', 'void *', 'u8 *', 'const u8', 'const char'}
 
 
 def load_symbols():
     syms = {}
     for line in open('config/GKREB2/symbols.txt', encoding='utf-8'):
-        m = re.match(r'(\S+) = (\.\w+):0x([0-9A-Fa-f]+);.*?(?:size:0x([0-9A-Fa-f]+))?(?:.*?data:(\S+))?\s*$', line)
+        m = re.match(r'(\S+) = (\.\w+):0x([0-9A-Fa-f]+);', line)
         if m:
-            syms[m.group(1)] = (m.group(2), m.group(4) or '', m.group(5) or '')
+            size = re.search(r'size:0x([0-9A-Fa-f]+)', line)
+            data = re.search(r'data:(\S+)', line)
+            syms[m.group(1)] = (m.group(2), size.group(1) if size else '', data.group(1) if data else '')
     return syms
 
 
@@ -89,12 +92,18 @@ def propose(name, decls, sym):
                 users[t] += len(w)
         specific = [t for t in users if strip_const(t.replace(' []', '')) not in BYTEISH]
         if len(specific) == 1:
-            if specific[0].endswith('*') and size not in ('', '4'):
+            t = specific[0]
+            four = t.endswith('*') or strip_const(t) in WORD_TYPES
+            if four and size == '8':
+                return t, 'medium', 'placeholder u8[8] gap slot holding one 4-byte value; split the slot (step 3)'
+            if four and size not in ('', '4'):
                 return '?', 'investigate', \
-                    f'gap-filler u8[] definition is size-locked at 0x{size} ({section}); a 4-byte pointer retype would change the layout (see docs/retype_skip.txt)'
-            return specific[0], 'high' if size in ('4', '8') or specific[0].endswith('*') else 'medium', \
+                    f'gap-filler u8[] definition is 0x{size} bytes ({section}) but users declare a 4-byte {t}'
+            return t, 'high' if size == '4' else 'medium', \
                 'placeholder u8[] definition; the one specific type its users declare'
         if not specific and set(users) <= {'void *', 'u8 *'}:
+            if size == '8':
+                return 'void *', 'medium', 'placeholder u8[8] gap slot; users only ever use it as a pointer; split the slot (step 3)'
             return 'void *', 'medium', 'placeholder u8[] definition; users only ever use it as a pointer'
     # R3: void* vs one typed pointer
     ptrs = [t for t in types if t.endswith('*') and strip_const(t) not in ('void *', 'u8 *')]
@@ -189,6 +198,16 @@ Always take **Task 1** (the first task below). Do exactly one task per commit.
      only the type in that line so it matches **Declare as** (drop `extern`,
      keep the size/initializer). If the initializer no longer compiles or
      would need different values, stop and skip the task (see below).
+   - **Gap files** (`src/game/OSInternalStateGap*.c`) hold storage only.
+     Never create or include a header named after one; each has a poison
+     header that fails the build. When the rule says **split the slot**,
+     the definition `u8 lbl_X[0x8];` becomes two lines, the higher address
+     first (the file is in reverse address order):
+     `u8 lbl_<X+4>[0x4];` then `<type> lbl_X;`. In
+     `config/GKREB2/symbols.txt`, change `lbl_X`'s `size:0x8` to
+     `size:0x4` and add a line under it:
+     `lbl_<X+4> = .sbss:0x<X+4>; // type:object size:0x4 data:4byte`.
+     Add `#include "<the header>"` to the gap file so the type is visible.
    - Remove casts that only existed to undo the old type, e.g.
      `(TexturedRect *) lbl_X` -> `lbl_X`, `(void *) lbl_Y` -> `lbl_Y`.
      Never change what an expression computes. If a use only makes sense

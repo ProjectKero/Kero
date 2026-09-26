@@ -215,9 +215,13 @@ Take **Task 1**. One task per commit.
    too: declare it exactly once, `extern <Struct> *<global>;`, in the
    struct's header, delete every local `extern` of it (including
    function-local ones), and type the locals copied from it. If its
-   definition is a byte placeholder in a gap-filler file (e.g.
-   `u8 lbl_X[0x8];` in OSInternalStateGap1a.c), leave that definition
-   exactly as it is - resizing it would shift the layout.
+   definition is a byte placeholder in a gap file (e.g.
+   `u8 lbl_X[0x8];` in OSInternalStateGap1a.c), replace it with two
+   lines, higher address first: `u8 lbl_<X+4>[0x4];` then
+   `<Struct> *<global>;`, include the struct's header there, and in
+   config/GKREB2/symbols.txt set the global's size to 0x4 and add
+   `lbl_<X+4> = .sbss:0x<X+4>; // type:object size:0x4 data:4byte`
+   under it. Never create or include a header named after a gap file.
 5. **Convert every access** listed in the table to the field path. Run
    `python tools/fieldify_offsets.py` where it applies; convert the rest by
    hand. No raw offset of this object may remain.
