@@ -827,7 +827,7 @@ game/MaybeUpdateCourseSelectTransitionOut.c:
 	.text       start:0x80045E18 end:0x80045F50
 
 game/MaybeUpdateCourseSelectHintCategoryBrowser.c:
-	.text       start:0x80046140 end:0x800462B0
+	.text       start:0x80045F50 end:0x800462B0
 
 game/MaybeUpdateCourseSelectHintSubmenu.c:
 	.text       start:0x800462B0 end:0x800463D4

@@ -14,10 +14,9 @@
 #include "game/fn_800C0294.h"
 #include "game/fn_800C06AC.h"
 #include "game/DrawScoreboardMessageText.h"
+#include "game/SaveSlotState.h"
 
-#include "Runtime.PPCEABI.H/shl2i.h"
 
-extern void *g_currentSaveSlot;
 extern s32 lbl_8016A328[]; /* per-language string table, real shape unconfirmed */
 extern void *lbl_8016A384[]; /* per-language pointer table, real shape unconfirmed */
 extern f32 lbl_8029EE88;
@@ -192,8 +191,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
             var_r25_2 = arg0->entries;
             var_r26_2 = 0;
             while (var_r27_2 < (s32) arg0->entryCount) {
-                u64 mask = __shl2i(0, 1, var_r25_2->bitIndex);
-                if ((((M2C_FIELD(g_currentSaveSlot, s32 *, 0xC4) & (s32) mask) ^ 0) | ((M2C_FIELD(g_currentSaveSlot, s32 *, 0xC0) & (s32) mask) ^ 0)) != 0) {
+                if (((SaveSlotData *) g_currentSaveSlot)->fuvObjectsShown & ((u64) 1 << var_r25_2->bitIndex)) {
                     DrawQuadOffsetY((TexturedRect *) (base + 0x30), 1, var_r26_2);
                 } else {
                     DrawQuadOffsetY((TexturedRect *) (base + 0x40), 1, var_r26_2);

@@ -59,6 +59,7 @@ extern f32 lbl_8029D3FC; /* -4.5 */
 #include "game/RenderPipelineState.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/CharacterSelectState.h"
+#include "game/Actor.h"
 
 /**
  * @note Address: 0x80047010
@@ -101,14 +102,8 @@ extern f32 lbl_8029D3FC; /* -4.5 */
  *    non-NULL) that reset/cache a couple of message-channel slot fields -
  *    real call shape confirmed via disasm, exact field semantics kept as
  *    raw offset casts (flagged, not guessed).
- * 4) A per-world-unlock-flag scan (0x22 = 34 entries, tested via a real
- *    64-bit-wide `g_currentSaveSlot+0xC0/+0xC4` bitmask pair) that clears
- *    a render slot's own "unlocked" bit (or, for a 3-entry sub-range,
- *    resets a message-channel slot's own cached id) when the matching
- *    world/course isn't yet unlocked - real bit-test/branch structure
- *    confirmed via disasm, the exact struct identity behind `g_renderSlotHandleTable
- *    + i*4 + 0xC8` (i.e. `g_renderSlotHandleTable[i+0x32]`) past its own confirmed
- *    640-s32-handle shape is unconfirmed here (raw offset cast, flagged).
+ * 4) Shows every FUV object the save slot has switched on (the same
+ *    per-object rule as ToggleFuvObject).
  * 5) The usual level-transition-params reset, ambient-sound-channel/BGM/SE
  *    volume restore, and grow/fade-state task registration tail shared
  *    with several other menu-screen Init functions in this project.
@@ -311,35 +306,20 @@ void MaybeInitCourseSelectState(void) {
         fn_80043F9C(state, scene, NULL, lbl_8029D390, lbl_8029D384);
     }
 
-    /* per-world-unlock-flag scan: 0x22 (34) entries tested against a real
-     * 64-bit-wide g_currentSaveSlot+0xC0/+0xC4 unlock bitmask pair -
-     * clears a render slot's own "unlocked" bits (+0x10, real mask
-     * unconfirmed beyond the 3 bits retail clears here) when NOT unlocked;
-     * a 3-entry sub-range (0x1A..0x1C) instead resets a message-channel
-     * slot's own cached id via the same fn_800B0888/GetTextureCacheSlot
-     * shape used above. Real identity of `g_renderSlotHandleTable[i+0x32]` past its
-     * own confirmed 640-s32-handle shape is unconfirmed (raw offset cast,
-     * flagged rather than guessed). */
-    for (i = 0; i < 0x22; i++) {
-        void *obj = (void *) g_renderSlotHandleTable[i + 0x32];
-        u32 lo = *(u32 *) ((u8 *) g_currentSaveSlot + 0xc0);
-        u32 hi = *(u32 *) ((u8 *) g_currentSaveSlot + 0xc4);
-        s32 unlocked = (i < 0x20) ? ((lo >> i) & 1) : ((hi >> (i - 0x20)) & 1);
+    for (i = 0; i < FUV_OBJECT_COUNT; i++) {
+        Actor *obj = (Actor *) g_renderSlotHandleTable[FUV_OBJECT_SLOT_BASE + i];
 
-        if (unlocked) {
-            continue;
-        }
-        if (i >= 0x1a && i < 0x1d) {
-            s32 idx = fn_800B0888((void *) &g_resolvedCourseHandle, i - 0x1a);
-            if (idx >= 0 && state->msgTexCacheSlot != NULL) {
-                u8 *slot = (u8 *) GetTextureCacheSlot(g_renderState.messageTexCacheBase, 0);
-                *(s16 *) (*(u8 **) ((u8 *) state->msgTexCacheSlot + 0x20) + 8) =
-                    *(s16 *) (*(u8 **) (slot + 0x20) + 8);
+        if (((SaveSlotData *) g_currentSaveSlot)->fuvObjectsShown & ((u64) 1 << i)) {
+            if (i >= 0x1A && i < 0x1D) {
+                s32 tex = fn_800B0888((void *) g_renderSlotHandleTable[0x4C], i - 0x1A);
+
+                if (tex >= 0 && state->msgTexCacheSlot != NULL) {
+                    *(s16 *) (*(u8 **) ((u8 *) state->msgTexCacheSlot + 0x20) + 8) =
+                        *(s16 *) (*(u8 **) ((u8 *) GetTextureCacheSlot(g_renderState.messageTexCacheBase, tex) + 0x20) + 8);
+                }
+            } else if (obj != NULL) {
+                obj->flags &= ~FUV_OBJECT_HIDDEN;
             }
-            continue;
-        }
-        if (obj != NULL) {
-            *(u32 *) ((u8 *) obj + 0x10) &= ~0x07000000;
         }
     }
 

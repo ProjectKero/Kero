@@ -215,7 +215,9 @@ typedef struct SaveSlotData {
     u32 hintSeenHi; /* +0xB8 - hi word of the 64-bit "hint/tutorial line
                       * already shown" bitmask; see game/SetupHubTransitionHintWidget.c. */
     u32 hintSeenLo; /* +0xBC - lo word of the same bitmask. */
-    u8 padC0[0xC8 - 0xC0];
+    u64 fuvObjectsShown; /* +0xC0 - one bit per FUV object; see
+                           * game/MaybeUpdateCourseSelectHintCategoryBrowser.c's
+                           * ToggleFuvObject. */
     u8 controllerType; /* +0xC8 - see include/game/GameSettings.h. */
     u8 padC9[0xF8 - 0xC9];
     u16 bottleCapMilestoneCount; /* +0xF8 - "how many Bottle Caps unlocked

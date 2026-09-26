@@ -8,13 +8,76 @@
 #include "game/AccessBitfieldFlagRecord.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/ConfigurePadRepeatState.h"
-#include "game/fn_80045F50.h"
 #include "game/fn_80010F90.h"
+#include "game/Actor.h"
+#include "game/DolphinRuntimeState.h"
+#include "game/GetTextureCacheSlot.h"
+#include "game/RenderPipelineState.h"
+#include "game/SaveSlotState.h"
+#include "game/fn_800B0888.h"
+
+/* Per FUV object, the render slots (1-based, 0 = none) of up to four
+ * objects that are switched off when it is switched on. */
+extern u8 lbl_80169F10[][4];
+
+/**
+ * @note Address: 0x80045F50
+ * @note Size: 0x1F0
+ *
+ * Toggles FUV object `id` in the save slot's shown-objects mask. Objects
+ * 0x1A-0x1C are textures swapped onto the state's cached message texture
+ * slot; every other object is a render slot (from
+ * g_renderSlotHandleTable[0x32]) whose hidden flag follows its bit.
+ * Switching an object on also switches off every object its
+ * lbl_80169F10 entry lists.
+ */
+void ToggleFuvObject(CourseSelectState *state, s32 id) {
+    u64 bit = (u64) 1 << id;
+    Actor *obj;
+    s32 i;
+    u8 *conflicts;
+
+    ((SaveSlotData *) g_currentSaveSlot)->fuvObjectsShown ^= bit;
+    obj = (Actor *) g_renderSlotHandleTable[FUV_OBJECT_SLOT_BASE + id];
+    if (((SaveSlotData *) g_currentSaveSlot)->fuvObjectsShown & bit) {
+        if (id >= 0x1A && id < 0x1D) {
+            s32 tex = fn_800B0888((void *) g_renderSlotHandleTable[0x4C], id - 0x1A);
+
+            if (tex >= 0 && state->msgTexCacheSlot != NULL) {
+                *(s16 *) (*(u8 **) ((u8 *) state->msgTexCacheSlot + 0x20) + 8) =
+                    *(s16 *) (*(u8 **) ((u8 *) GetTextureCacheSlot(g_renderState.messageTexCacheBase, tex) + 0x20) + 8);
+            }
+        } else if (obj != NULL) {
+            obj->flags &= ~FUV_OBJECT_HIDDEN;
+        }
+        conflicts = lbl_80169F10[id];
+        for (i = 0; i < 4; i++) {
+            s32 slot = conflicts[i];
+
+            if (slot > 0) {
+                if (id < 0x1A || id >= 0x1D) {
+                    Actor *other = (Actor *) g_renderSlotHandleTable[slot - 1];
+
+                    if (other != NULL) {
+                        other->flags |= FUV_OBJECT_HIDDEN;
+                    }
+                }
+                ((SaveSlotData *) g_currentSaveSlot)->fuvObjectsShown &= ~((u64) 1 << (slot - 1 - FUV_OBJECT_SLOT_BASE));
+            }
+        }
+    } else if (id >= 0x1A && id < 0x1D) {
+        if (state->msgTexCacheSlot != NULL) {
+            *(s16 *) (*(u8 **) ((u8 *) state->msgTexCacheSlot + 0x20) + 8) = state->field0x1BC;
+        }
+    } else if (obj != NULL) {
+        obj->flags |= FUV_OBJECT_HIDDEN;
+    }
+}
 
 /**
  * @note Address: 0x80046140
  * @note Size: 0x170
- * @note Match: 99.89% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * GAME_STATE_COURSE_SELECT (3)'s substep-3 handler (lbl_8016850C[3+3]) -
  * was fn_80046140. Reached from game/MaybeUpdateCourseSelectHintMenu.c's
@@ -37,39 +100,12 @@
  *   unconfirmed), and advances its own sub-state to 2.
  * - 2: polls the detail widget. Once finished: a result of exactly -1
  *   closes it and resets the sub-state to 0 (back to the category list);
- *   any other result instead calls `fn_80045F50(state)` (see this file's
- *   own extern comment) and clears bit 0x8000 of the widget's own +0x28
+ *   any other result instead toggles that FUV object via
+ *   ToggleFuvObject and clears bit 0x8000 of the widget's own +0x28
  *   flags halfword, staying on the detail widget.
  *
  * Every frame (regardless of sub-state), keeps `state->field0x1C`'s actor
  * ticking via `fn_80010F90`, same as this cluster's 2 sibling substeps.
- *
- * NonMatching, 99.89% fuzzy (2 raw byte diffs). Every field offset,
- * widget kind, sub-state value, and flag bit confirmed via full
- * ground-truth disasm cross-check. Retail's real switch control-flow
- * shape: case 1's body ends with 2 real `return -1;` statements back to
- * back (the 2nd otherwise unreachable dead code), while case 2's body
- * has no explicit trailing return at all, falling through into
- * `default`'s own `return -1;` - both cases return -1 either way, a
- * pure control-flow-shape match, not a logic change. Every case
- * `break;`s and the `return -1;` sits once, after the switch, matching
- * retail's single shared exit (`r3=-1` set exactly once at the
- * function's real tail) rather than a per-case local `li r3,-1`. Sole
- * remaining residual: a 2-word register tie-break (r4 vs r0) holding
- * the detail-widget's poll result across its `== -1` test in case 2 -
- * not chased further.
- *
- * RE-CHECKED 2026-09-10: retried the residual with 3 more angles (block-
- * scoping BOTH case 1's and case 2's `result` into their own case-local
- * declarations instead of just case 2's; swapping `result`/`actorFieldC`
- * declaration order; flipping the comparison to `-1 == result`) - the
- * block-scope-both variant regressed identically to the earlier fresh-
- * local attempt (2 -> 5 diffs), the other two were no-ops (still 2).
- *
- * RE-CHECKED 2026-09-24: a genetic-mode decomp-permuter run (~14,600
- * iterations, genuine multi-thousand-iteration attempt, not a casual
- * short one) found zero candidates tying or beating the base score -
- * confirmed plateau, not just unexplored search space.
  */
 s32 MaybeUpdateCourseSelectHintCategoryBrowser(CourseSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
@@ -104,7 +140,7 @@ s32 MaybeUpdateCourseSelectHintCategoryBrowser(CourseSelectState *state, PadSlot
                 ReleasePadTriggerPopupRecord(state->activePopupWidget);
                 state->phaseEntered = 0;
             } else {
-                fn_80045F50(state);
+                ToggleFuvObject(state, result);
                 *(u16 *) ((u8 *) state->activePopupWidget + 0x28) &= ~0x8000;
             }
         }

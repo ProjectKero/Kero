@@ -183,4 +183,10 @@ s32 MaybeUpdateCourseSelectTransitionOut(CourseSelectState *state, PadSlot *pad,
  * (+0x60/+0x70/+0x80/+0x90) it introduces. */
 s32 MaybeUpdateCourseSelectPlanetTilt(CourseSelectState *state, PadSlot *pad, f32 dt);
 
+/* The FUV's switchable objects: bit `id` of the save slot's
+ * fuvObjectsShown, render slot g_renderSlotHandleTable[0x32 + id]. */
+#define FUV_OBJECT_COUNT 0x22
+#define FUV_OBJECT_SLOT_BASE 0x32
+#define FUV_OBJECT_HIDDEN 0x40
+
 #endif
