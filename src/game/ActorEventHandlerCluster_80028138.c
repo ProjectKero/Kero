@@ -5,7 +5,7 @@
 #include "game/MaybeInitActorVec6AndAngleFields.h"
 #include "game/fn_800BD57C.h"
 #include "game/SetupVec3AddPairedSingle.h"
-#include "game/fn_8012CEC0.h"
+#include "game/SetSceneCameraLookAt.h"
 #include "game/SetupActorFogCurveParams.h"
 #include "game/SetVec3Fields.h"
 #include "game/BuildRotationMatrices.h"
@@ -26,12 +26,12 @@
 #include "game/OpForwardIntSub.h"
 #include "game/OpForwardPtrThreeFloats1.h"
 #include "game/AlignedMtx44.h"
+#include "game/UnitAxes.h"
 
 extern const f32 kPi;
 extern const f32 kHalfCircleDegrees;
 extern f32 lbl_8029CFC0;
 extern const f32 kActorEventFloatZero;
-extern Vec lbl_80166450[3]; /* real identity axis/basis table, see game/ActorEventHandlerCluster_80028B24.c's own extern comment */
 
 /**
  * @note Address: 0x80028138
@@ -296,13 +296,13 @@ void OpForwardActorVecAndFloatToField0x300Group(ActorEventRecord *record, void *
  * (classic dead-K&R-argument shape, cf. game/ForwardGlobalTwoValues1.c's
  * OpForwardActorPoolValue). Forwards g_scene's own +0xC actor
  * pointer (twice) plus that actor+0x304 and a fixed table entry
- * (lbl_80166450+0xC) to fn_8012CEC0 - same 4-arg call shape used in
+ * (the Y axis) to SetSceneCameraLookAt - same 4-arg call shape used in
  * game/OpSpawnActorFromDirectionVector.c's alloc path.
  */
 void OpForwardActorPair(ActorEventRecord *record, void *stack) {
-    void *actor = g_scene->activeView;
+    SceneView *view = g_scene->activeView;
 
-    fn_8012CEC0(actor, actor, (u8 *) actor + 0x304, &lbl_80166450[1]);
+    SetSceneCameraLookAt(&view->camera, &view->camera.eye, &view->lookTarget, &g_unitAxes[1]);
 }
 
 /**
@@ -315,18 +315,18 @@ void OpForwardActorPair(ActorEventRecord *record, void *stack) {
  * ground-truth disasm. Another g_scene->0xC cluster sibling
  * (see game/OpForwardActorTwoScaledFloatsOneFloat1.c/OpScaleActorField0x160IntoField0x164.c). Builds a local Vec3 from
  * `stack[-3..-1]` and forwards the actor pointer (twice), that vec, and
- * `lbl_80166450 + 0xC` to fn_8012CEC0 (same 4-pointer helper as
+ * `&g_unitAxes[1]` to SetSceneCameraLookAt (same 4-pointer helper as
  * game/OpSpawnActorFromDirectionVector.c's tail call, not independently landed).
  */
 void OpForwardActorPairWithBuiltVec3(ActorEventRecord *record, void *stack) {
     f32 *listF = (f32 *) stack;
-    f32 vec[3];
-    void *actor = g_scene->activeView;
+    Vec target;
+    SceneView *view = g_scene->activeView;
 
-    vec[0] = listF[-3];
-    vec[1] = listF[-2];
-    vec[2] = listF[-1];
-    fn_8012CEC0(actor, actor, vec, &lbl_80166450[1]);
+    target.x = listF[-3];
+    target.y = listF[-2];
+    target.z = listF[-1];
+    SetSceneCameraLookAt(&view->camera, &view->camera.eye, &target, &g_unitAxes[1]);
 }
 
 /**

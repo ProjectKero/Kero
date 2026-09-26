@@ -101,7 +101,6 @@
         fn_80140E6C((SELF) + 0x5c); \
     } while (0)
 
-extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant, row[1] (+0xC) used as a fixed cross-product axis - see game/DrawChampionAimRibbon.c's own doc comment */
 extern s16 lbl_80169554[]; /* per-hazard marker-callback-index table, indexed by fn_800063B4()'s own return - real element count/shape unconfirmed */
 extern void *g_levelData;
 extern f32 lbl_8029CAD0;
@@ -136,7 +135,7 @@ extern f32 lbl_8029CB74;
  * platform (raw register copy either way) but fixed for correctness). */
 #include "game/fn_800C98EC.h"
 #include "game/fn_800CA24C.h"
-#include "game/fn_8012CEC0.h"
+#include "game/SetSceneCameraLookAt.h"
 /* fn_80134D70.h - real header (confirmed via other real callers
  * FinishHitReaction.c/ObjectTriggerCheck.c). Ground-truth disasm at both
  * of this file's own call sites (0x80017178/0x800174d0) confirms retail
@@ -164,6 +163,7 @@ extern f32 lbl_8029CB74;
 #include "game/fn_800B7328.h"
 #include "game/fn_8003E43C.h"
 #include "game/fn_800128F8.h"
+#include "game/UnitAxes.h"
 
 /**
  * @note Address: 0x80016ADC
@@ -178,7 +178,7 @@ extern f32 lbl_8029CB74;
  * fields (`obj->0x6C.../0x74`, `obj->0x2C.../0x34`) and, if the level
  * is in course-select mode (`g_levelData->0 == 3`), fires a UI-camera
  * pan effect (CopySceneSlotView/ActivateSceneView/SetVec3/SetupVec3AddPairedSingle/
- * fn_8012CEC0). If bit 0x80000000 is set (a "final hole" state), adopts
+ * SetSceneCameraLookAt). If bit 0x80000000 is set (a "final hole" state), adopts
  * the cached or freshly-queried ground node's normal into `arg0->0x50/
  * 0x54/0x58` (via the shared ADOPT_HIT_AXES idiom), dispatches on the
  * resulting duration bucket (`arg1->0x114`) to either fire a hazard
@@ -275,7 +275,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
         if (*(s8 *) g_levelData == 3) {
             u8 *other = *(u8 **) (obj + 4);
             f32 delta[3];
-            void *fx;
+            SceneView *fx;
 
             if (other == NULL) {
                 ASM_MADDS0_ADD3(obj + 0x60, self + 0x38, delta);
@@ -298,8 +298,8 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
              * entirely - matches SetupVec3AddPairedSingle's real 5-arg header, used
              * identically at every OTHER call site in the project. */
             SetupVec3AddPairedSingle(fx, arg0, lbl_8029CAD4, lbl_8029CAD8, lbl_8029CAD4);
-            SetVec3(fx, delta[0], lbl_8029CADC + delta[1], delta[2]);
-            fn_8012CEC0(fx, fx, self + 0x38, lbl_80166450 + 0xc);
+            SetVec3(&fx->camera.eye.x, delta[0], lbl_8029CADC + delta[1], delta[2]);
+            SetSceneCameraLookAt(&fx->camera, &fx->camera.eye, (Vec *) (self + 0x38), &g_unitAxes[1]);
             *(u8 *) ((u8 *) fx + 0x2f0) = 4;
         }
     }
@@ -330,7 +330,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
         if (hit == NULL) {
             u8 *fresh = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
             if (fresh != NULL) {
-                ADOPT_HIT_AXES(self, lbl_80166450 + 0xc);
+                ADOPT_HIT_AXES(self, &g_unitAxes[1]);
                 kind = 1;
                 *(f32 *) (self + 0x50) = *(f32 *) (fresh + 0);
                 *(f32 *) (self + 0x54) = *(f32 *) (fresh + 4);
@@ -342,7 +342,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
             *(f32 *) (self + 0x50) = *(f32 *) (hit + 0x50);
             *(f32 *) (self + 0x54) = *(f32 *) (hit + 0x54);
             *(f32 *) (self + 0x58) = *(f32 *) (hit + 0x58);
-            ADOPT_HIT_AXES(self, lbl_80166450 + 0xc);
+            ADOPT_HIT_AXES(self, &g_unitAxes[1]);
             kind = 2;
         }
 
@@ -860,7 +860,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                         if (hit == NULL) {
                             u8 *fresh = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
                             if (fresh != NULL) {
-                                ADOPT_HIT_AXES(self, lbl_80166450 + 0xc);
+                                ADOPT_HIT_AXES(self, &g_unitAxes[1]);
                                 *(f32 *) (self + 0x50) = *(f32 *) (fresh + 0);
                                 *(f32 *) (self + 0x54) = *(f32 *) (fresh + 4);
                                 *(f32 *) (self + 0x58) = *(f32 *) (fresh + 8);
@@ -869,7 +869,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                             *(f32 *) (self + 0x50) = *(f32 *) (hit + 0x50);
                             *(f32 *) (self + 0x54) = *(f32 *) (hit + 0x54);
                             *(f32 *) (self + 0x58) = *(f32 *) (hit + 0x58);
-                            ADOPT_HIT_AXES(self, lbl_80166450 + 0xc);
+                            ADOPT_HIT_AXES(self, &g_unitAxes[1]);
                         }
                     }
                 }
@@ -892,7 +892,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 if (hit == NULL) {
                     u8 *fresh = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
                     if (fresh != NULL) {
-                        ADOPT_HIT_AXES(self, lbl_80166450 + 0xc);
+                        ADOPT_HIT_AXES(self, &g_unitAxes[1]);
                         *(f32 *) (self + 0x50) = *(f32 *) (fresh + 0);
                         *(f32 *) (self + 0x54) = *(f32 *) (fresh + 4);
                         *(f32 *) (self + 0x58) = *(f32 *) (fresh + 8);
@@ -901,7 +901,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                     *(f32 *) (self + 0x50) = *(f32 *) (hit + 0x50);
                     *(f32 *) (self + 0x54) = *(f32 *) (hit + 0x54);
                     *(f32 *) (self + 0x58) = *(f32 *) (hit + 0x58);
-                    ADOPT_HIT_AXES(self, lbl_80166450 + 0xc);
+                    ADOPT_HIT_AXES(self, &g_unitAxes[1]);
                 }
             }
         }

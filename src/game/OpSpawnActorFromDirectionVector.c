@@ -7,7 +7,7 @@
 #include "game/BuildRotationMatrices.h"
 #include "game/RotatePoint.h"
 #include "game/SetupVec3AddPairedSingle.h"
-#include "game/fn_8012CEC0.h"
+#include "game/SetSceneCameraLookAt.h"
 #include "game/MTRandom.h"
 #include "game/CopySceneSlotView.h"
 #include "game/ActivateSceneView.h"
@@ -20,6 +20,7 @@
 #endif
 
 #include "game/Vec3NormalizeH.h"
+#include "game/UnitAxes.h"
 
  /* was fn_8014052C, now landed - see game/RotatePoint.c */
 extern const f32 kActorEventFloatZero;
@@ -27,7 +28,6 @@ extern f32 lbl_8029CF9C;
 extern f32 lbl_8029CFA0;
 extern f32 lbl_8029CFA4;
 extern f32 lbl_8029CFA8;
-extern Vec lbl_80166450[3]; /* real identity axis/basis table, see game/ActorEventHandlerCluster_80028B24.c's own extern comment */
 
 /**
  * @note Address: 0x80025B9C
@@ -49,7 +49,7 @@ extern Vec lbl_80166450[3]; /* real identity axis/basis table, see game/ActorEve
  * combines the rotated direction with obj1's own +0x38/+0x3C/+0x40
  * fields (real Gekko paired-single math, ps_madds0) into the new actor's
  * own +0x0/+0x4/+0x8 fields, adds obj1/obj2's own +0x3C difference to
- * +0x4, and finally forwards the new actor via SetupVec3AddPairedSingle/fn_8012CEC0
+ * +0x4, and finally forwards the new actor via SetupVec3AddPairedSingle/SetSceneCameraLookAt
  * (same forwarding shape as game/ForwardActorPoolValue-style siblings,
  * e.g. OpForwardActorPair below). Field/struct names not independently
  * confirmed. NonMatching: correct control flow/calls (both branches'
@@ -79,7 +79,7 @@ void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *stack) {
         dir[1] = kActorEventFloatZero;
 
         if (fn_80140E6C(dir) > lbl_8029CF9C) {
-            void *newActor;
+            SceneView *newActor;
             f32 randAngle;
             AlignedMtx44 mtx;
             f32 diff;
@@ -118,7 +118,7 @@ void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *stack) {
             SetupVec3AddPairedSingle(newActor, obj2, kActorEventFloatZero, kActorEventFloatZero, kActorEventFloatZero);
 
             *(u8 *) ((u8 *) newActor + 0x2F0) = 0;
-            fn_8012CEC0(newActor, newActor, (u8 *) newActor + 0x304, &lbl_80166450[1]);
+            SetSceneCameraLookAt(&newActor->camera, &newActor->camera.eye, &newActor->lookTarget, &g_unitAxes[1]);
         }
     }
 }

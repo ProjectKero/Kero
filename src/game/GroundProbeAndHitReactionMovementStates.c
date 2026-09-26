@@ -97,7 +97,6 @@ extern f32 lbl_8029CB94;
 extern f32 lbl_8029CB98;
 
 
-extern u8 lbl_80166450[0x28]; /* shared row-table blob, see game/UpdateYWindowMovementState.c's own use */
 
 /* Still-undecompiled callees OUTSIDE this pass's assigned address range -
  * left as evidenced externs rather than chased transitively. Signatures
@@ -166,6 +165,7 @@ extern s32 TestPointVsCollisionNode(void *self, void *node, void *outPos, f32 th
 
 
 #include "game/FindNearestNodeAndStoreResult.h"
+#include "game/UnitAxes.h"
 
 
 extern void *g_currentSaveSlot;
@@ -421,7 +421,7 @@ f32 UpdateGroundLedgeProbeMovementState(void *arg0, void *arg1, f32 farg0) {
 
             {
                 register void *a = self + 0x50;
-                register void *b = lbl_80166450 + 0xC;
+                register void *b = &g_unitAxes[1];
                 register f32 dot;
                 ASM {
                     psq_l f3, 0x0(a), 0, 0
@@ -1431,7 +1431,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
  * `+0x110` track descriptor), but on reaching the LAST node instead
  * commits the position directly, re-derives the actor's own lean/normal
  * fields via the shared "rotate a tangent through a basis" idiom
- * (GroundProbeAsm.h) blended against `lbl_80166450`'s own row 1, and
+ * (GroundProbeAsm.h) blended against `g_unitAxes`'s own row 1, and
  * returns a state-transition event (0xF). Otherwise ticks a marker
  * record (fn_8012B7E4/ComputeNormalizedDelta), optionally re-orients the actor via
  * AxisAngleToMtx44/TransformAndNormalizeVectors when the delta to the
@@ -1574,7 +1574,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
         *(s32 *) (self + 0x40) = sp6C;
 
         {
-            register void *a = lbl_80166450 + 0xC;
+            register void *a = &g_unitAxes[1];
             register void *b = self + 0x5C;
             ASM {
                 psq_l f3, 0x0(a), 0, 0
@@ -1596,9 +1596,9 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
             *(f32 *) (self + 0x64) = *(f32 *) (self + 0x58);
         }
 
-        *(s32 *) (self + 0x50) = *(s32 *) (lbl_80166450 + 0xC);
-        *(s32 *) (self + 0x54) = *(s32 *) (lbl_80166450 + 0x10);
-        *(s32 *) (self + 0x58) = *(s32 *) (lbl_80166450 + 0x14);
+        *(s32 *) (self + 0x50) = *(s32 *) (&g_unitAxes[1]);
+        *(s32 *) (self + 0x54) = *(s32 *) &g_unitAxes[1].y;
+        *(s32 *) (self + 0x58) = *(s32 *) &g_unitAxes[1].z;
 
         {
             register void *pSelf = self + 0x5C;
@@ -2036,7 +2036,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
 
                     if (probeResult != 0) {
                         register f32 dot2;
-                        register void *a = lbl_80166450 + 0xC;
+                        register void *a = &g_unitAxes[1];
                         register void *b = self + 0x5C;
                         ASM {
                             psq_l f3, 0x0(a), 0, 0
@@ -2056,9 +2056,9 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                             *(f32 *) (self + 0x60) = *(f32 *) (self + 0x54);
                             *(f32 *) (self + 0x64) = *(f32 *) (self + 0x58);
                         }
-                        *(s32 *) (self + 0x50) = *(s32 *) (lbl_80166450 + 0xC);
-                        *(s32 *) (self + 0x54) = *(s32 *) (lbl_80166450 + 0x10);
-                        *(s32 *) (self + 0x58) = *(s32 *) (lbl_80166450 + 0x14);
+                        *(s32 *) (self + 0x50) = *(s32 *) (&g_unitAxes[1]);
+                        *(s32 *) (self + 0x54) = *(s32 *) &g_unitAxes[1].y;
+                        *(s32 *) (self + 0x58) = *(s32 *) &g_unitAxes[1].z;
                         {
                             register void *pSelf = self + 0x5C;
                             register void *pRow = self + 0x50;
@@ -2203,7 +2203,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
 
                             {
                                 register f32 dot3;
-                                register void *a = lbl_80166450 + 0xC;
+                                register void *a = &g_unitAxes[1];
                                 register void *b = self + 0x5C;
                                 ASM {
                                     psq_l f3, 0x0(a), 0, 0
@@ -2223,9 +2223,9 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                                     *(f32 *) (self + 0x60) = *(f32 *) (self + 0x54);
                                     *(f32 *) (self + 0x64) = *(f32 *) (self + 0x58);
                                 }
-                                *(s32 *) (self + 0x50) = *(s32 *) (lbl_80166450 + 0xC);
-                                *(s32 *) (self + 0x54) = *(s32 *) (lbl_80166450 + 0x10);
-                                *(s32 *) (self + 0x58) = *(s32 *) (lbl_80166450 + 0x14);
+                                *(s32 *) (self + 0x50) = *(s32 *) (&g_unitAxes[1]);
+                                *(s32 *) (self + 0x54) = *(s32 *) &g_unitAxes[1].y;
+                                *(s32 *) (self + 0x58) = *(s32 *) &g_unitAxes[1].z;
                                 {
                                     register void *pSelf = self + 0x5C;
                                     register void *pRow = self + 0x50;
@@ -2670,7 +2670,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
 
                         if (probeResult != 0) {
                             register f32 dot;
-                            register void *a = lbl_80166450 + 0xC;
+                            register void *a = &g_unitAxes[1];
                             register void *b = self + 0x5C;
                             ASM {
                                 psq_l f3, 0x0(a), 0, 0
@@ -2690,9 +2690,9 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                                 *(f32 *) (self + 0x60) = *(f32 *) (self + 0x54);
                                 *(f32 *) (self + 0x64) = *(f32 *) (self + 0x58);
                             }
-                            *(s32 *) (self + 0x50) = *(s32 *) (lbl_80166450 + 0xC);
-                            *(s32 *) (self + 0x54) = *(s32 *) (lbl_80166450 + 0x10);
-                            *(s32 *) (self + 0x58) = *(s32 *) (lbl_80166450 + 0x14);
+                            *(s32 *) (self + 0x50) = *(s32 *) (&g_unitAxes[1]);
+                            *(s32 *) (self + 0x54) = *(s32 *) &g_unitAxes[1].y;
+                            *(s32 *) (self + 0x58) = *(s32 *) &g_unitAxes[1].z;
                             {
                                 register void *pSelf = self + 0x5C;
                                 register void *pRow = self + 0x50;

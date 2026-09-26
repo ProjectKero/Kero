@@ -18,7 +18,7 @@ extern const f32 kNormalizeEpsilon;
  * @note Match: 100% (fuzzy)
  *
  * A "delta vector between 2 points, then normalize in place" helper -
- * `dst = normalize(b - a)`, the full 3-component (x,y,z) sibling of
+ * `dst = normalize(b - a)`, returning the delta's length (left in f1), the full 3-component (x,y,z) sibling of
  * game/ComputeNormalizedXZDelta.c (which forces the delta's Y component
  * to 0 for a ground-plane direction; this one keeps all 3 real
  * components). Runs the exact same homogeneous fast-inverse-sqrt
@@ -36,7 +36,7 @@ extern const f32 kNormalizeEpsilon;
  * game/UpdateHitReactionMovementState.c,
  * game/UpdateSwingCorridorMovementState.c - always as
  * `ComputeNormalizedDelta(out, a, b)` matching this file's own real
- * `void ComputeNormalizedDelta(f32 *out, f32 *a, f32 *b)` parameter order (confirmed
+ * `ComputeNormalizedDelta(f32 *out, f32 *a, f32 *b)` parameter order (confirmed
  * against ground-truth disasm at game/UpdateCorridorFollowVariantMovementState.c's
  * own call site, 0x80020a68-0x80020a80: `r3 = &vecA` (this function's own
  * write target), `r4 = &vecB` (fn_8012B7E4's own just-filled output,
@@ -51,7 +51,7 @@ extern const f32 kNormalizeEpsilon;
  * name, or a real latent m2c-inherited argument bug), out of this
  * function's own scope to resolve.
  */
-void ComputeNormalizedDelta(register f32 *out, register f32 *a, register f32 *b) {
+f32 ComputeNormalizedDelta(register f32 *out, register f32 *a, register f32 *b) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6;
     register const f32 *pNRCoef = &kRsqrtNRCoeffs;
     register f32 *pThresh1 = &lbl_8029C898;
@@ -112,4 +112,5 @@ skip_rsqrt:
         }
 #endif // clang-format on
     }
+    return ps_1;
 }

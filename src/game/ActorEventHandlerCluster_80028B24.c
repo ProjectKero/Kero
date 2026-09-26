@@ -30,6 +30,7 @@
 #include "game/OpSetActorSubStateVec2AndClearFlags.h"
 #include "game/OpSpawnActorFromList.h"
 #include "game/AlignedMtx44.h"
+#include "game/UnitAxes.h"
 
 typedef struct BitFlagByte0x1F {
     u8 rest : 7;
@@ -41,7 +42,6 @@ extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluste
 /* Real identity axis/basis table (X/Y/Z unit vectors) - confirmed via
  * direct DOL byte read at 0x80166450: {1,0,0},{0,1,0},{0,0,1}, followed
  * by a 4-byte zero pad before the next real symbol (jumptable_80166478). */
-extern Vec lbl_80166450[3];
 
 /**
  * @note Address: 0x80028B24
@@ -350,7 +350,7 @@ void OpCopySceneLookupFieldsToExtraData(ActorEventRecord *record, void *stack) {
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `record` is dead. `inner = ((void*)stack[-3])->
  * unk74`. Builds a rotation matrix via AxisAngleToMtx44 from a fixed
- * axis table (`lbl_80166450`, indexed by `stack[-2]`) and an angle
+ * axis table (`g_unitAxes`, indexed by `stack[-2]`) and an angle
  * `(kPi * stack[-1]) / kHalfCircleDegrees` (the same ratio formula
  * used by ForwardLevelDataParams.c/OpSetActorExtraDataVec3AndAngleField0x1C.c), then scatters the
  * 3x3 rotation submatrix into `inner`'s own +0x24 nested struct -
@@ -358,7 +358,7 @@ void OpCopySceneLookupFieldsToExtraData(ActorEventRecord *record, void *stack) {
  *
  * NonMatching, extremely close (only 2 instructions swapped/6 bytes
  * differ out of 0xB4): retail schedules the `kPi` sda21 load
- * before the `lbl_80166450` far-address materialization; MWCC schedules
+ * before the `g_unitAxes` far-address materialization; MWCC schedules
  * ours the other way regardless of source statement order tried (both
  * orderings of the local decls produced the identical output, as does
  * hoisting the `lbl_8029CFAC * x` multiply into its own statement
@@ -372,7 +372,7 @@ void OpCopySceneLookupFieldsToExtraData(ActorEventRecord *record, void *stack) {
  */
 void OpSetActorExtraDataRotationMatrix3x3Fields(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    f32 *axis = (f32 *) &lbl_80166450[argStack[-2]];
+    f32 *axis = &g_unitAxes[argStack[-2]].x;
     f32 angle = (kPi * *(f32 *) &argStack[-1]) / kHalfCircleDegrees;
     u8 *inner = (u8 *) *(void **) ((u8 *) (void *) argStack[-3] + 0x74);
     AlignedMtx44 mtx;

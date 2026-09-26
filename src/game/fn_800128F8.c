@@ -10,9 +10,9 @@ extern f32 lbl_8029CAE8;
 extern f32 lbl_8029CB08;
 extern f32 lbl_8029CB10;
 extern f32 lbl_8029CB14;
-extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant table - see game/UpdateSwingCorridorMovementState.c's own extern comment */
 
 #include "game/fn_8004F678.h" /* real canonical 0-arg signature - see that header's own doc comment */
+#include "game/UnitAxes.h"
 
 /**
  * @note Address: 0x800128F8
@@ -54,7 +54,7 @@ extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant table - see 
  * fires a UI marker callback once (guarded by g_levelData's own 0x20
  * bit) and always fires event 6. The true default case (no recognized
  * `sel2` value) runs a 2nd dot-product gate (`actor->rot[1] .
- * lbl_80166450[0xC,0x10,0x14]`) against `lbl_8029CB10` and, if it
+ * g_unitAxes[0xC,0x10,0x14]`) against `lbl_8029CB10` and, if it
  * passes, re-derives `obj`'s own lean fields (`+0x2C..+0x38`,
  * `+0x6C..+0x78`) from `actor`'s own basis via a hand-scheduled
  * paired-single blend before firing event 0x19.
@@ -199,7 +199,7 @@ sel2_no_ground:
 sel2_unrecognized: {
                 /* True default: no recognized sel2 value. */
                 register f32 *pa = (f32 *) actor->rot[1];
-                register f32 *ptable = (f32 *) (lbl_80166450 + 0xC);
+                register f32 *ptable = &g_unitAxes[1].x;
                 register f32 ps_0, ps_1, ps_2, ps_3;
                 f32 dot2;
                 register f32 zero;

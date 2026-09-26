@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/PSMathAsm.h"
+#include "game/UnitAxes.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -18,7 +19,6 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  * {Xaxis, Yaxis, Zaxis} = {1,0,0},{0,1,0},{0,0,1}. Confirmed via direct
  * byte read of orig/GKREB2/sys/main.dol @ 0x80166450:
  * 3f800000 00000000 00000000 | 00000000 3f800000 00000000 | 00000000 00000000 3f800000. */
-extern Vec lbl_80166450[3];
 extern const f32 kSweepCandidateOffsetScale; /* 1.53f, confirmed via direct DOL byte read @ 0x8029ED7C */
 
 /**
@@ -52,7 +52,7 @@ extern const f32 kSweepCandidateOffsetScale; /* 1.53f, confirmed via direct DOL 
  * about this): retail's real posB-side plane-distance test is genuinely a
  * DUAL-CANDIDATE check, not a same-value-twice redundancy. It evaluates
  * `dot(posB - vtx0, normal)` twice - once "plain", and once with
- * `lbl_80166450[1]` (the shared axis table's Y-axis unit vector, `{0,1,0}`
+ * `g_unitAxes[1]` (the shared axis table's Y-axis unit vector, `{0,1,0}`
  * - NOT the `{0,0,0}` this file previously claimed; re-verified via a
  * direct byte read of the real retail DOL, see the table's own comment
  * above) scaled by `kSweepCandidateOffsetScale` (1.53f, also independently
@@ -195,11 +195,11 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
         dotPlain = ps_0;
     }
 
-    /* Candidate 1: posB raised along lbl_80166450[1] (the shared axis
+    /* Candidate 1: posB raised along g_unitAxes[1] (the shared axis
      * table's Y-axis unit vector) by kSweepCandidateOffsetScale, plus the
      * confirmed leaked constant term - see doc comment above. */
     dotCorner = dotPlain
-              + lbl_80166450[1].y * kSweepCandidateOffsetScale * normal[1]
+              + g_unitAxes[1].y * kSweepCandidateOffsetScale * normal[1]
               + kSweepCandidateOffsetScale;
 
     mask = 0;
@@ -239,9 +239,9 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
     candPos[0][0] = posB[0];
     candPos[0][1] = posB[1];
     candPos[0][2] = posB[2];
-    candPos[1][0] = posB[0] + lbl_80166450[1].x * kSweepCandidateOffsetScale;
-    candPos[1][1] = posB[1] + lbl_80166450[1].y * kSweepCandidateOffsetScale;
-    candPos[1][2] = posB[2] + lbl_80166450[1].z * kSweepCandidateOffsetScale;
+    candPos[1][0] = posB[0] + g_unitAxes[1].x * kSweepCandidateOffsetScale;
+    candPos[1][1] = posB[1] + g_unitAxes[1].y * kSweepCandidateOffsetScale;
+    candPos[1][2] = posB[2] + g_unitAxes[1].z * kSweepCandidateOffsetScale;
 
     for (i = 0; i < 2; i++) {
         f32 lastB, lastA;

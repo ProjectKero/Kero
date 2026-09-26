@@ -30,6 +30,27 @@ inline void AddVecInPlace(register Vec *a, register Vec *b) {
 #endif // clang-format on
 }
 
+/* dst = a + b */
+inline void AddVec(register Vec *dst, register Vec *a, register Vec *b) {
+    register f32 axy;
+    register f32 az;
+    register f32 bxy;
+    register f32 bz;
+
+#ifdef __MWERKS__ // clang-format off
+    asm {
+        psq_l  axy, 0(a), 0, 0
+        psq_l  bxy, 0(b), 0, 0
+        psq_l  az, 8(a), 1, 0
+        psq_l  bz, 8(b), 1, 0
+        ps_add axy, axy, bxy
+        ps_add az, az, bz
+        psq_st axy, 0(dst), 0, 0
+        psq_st az, 8(dst), 1, 0
+    }
+#endif // clang-format on
+}
+
 /* dst = src * k */
 inline void ScaleVec(register Vec *dst, register Vec *src, register f32 k) {
     register f32 xy;
@@ -107,6 +128,34 @@ inline f32 DotVec(register Vec *a, register Vec *b) {
     }
 #endif // clang-format on
     return axy;
+}
+
+/* dst = a x b, PSVECCrossProduct's sequence */
+inline void CrossVec(register Vec *a, register Vec *b, register Vec *dst) {
+    register f32 axy;
+    register f32 az;
+    register f32 bxy;
+    register f32 bz;
+    register f32 byx;
+
+#ifdef __MWERKS__ // clang-format off
+    asm {
+        psq_l      bxy, 0(b), 0, 0
+        lfs        az, 8(a)
+        psq_l      axy, 0(a), 0, 0
+        ps_merge10 byx, bxy, bxy
+        lfs        bz, 8(b)
+        ps_mul     az, bxy, az
+        ps_muls0   bxy, bxy, axy
+        ps_msub    az, axy, bz, az
+        ps_msub    axy, axy, byx, bxy
+        ps_merge11 bxy, az, az
+        ps_merge01 axy, az, axy
+        psq_st     bxy, 0(dst), 1, 0
+        ps_neg     axy, axy
+        psq_st     axy, 4(dst), 0, 0
+    }
+#endif // clang-format on
 }
 
 #endif

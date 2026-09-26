@@ -14,6 +14,7 @@
 #include "game/OpSetActorExtraDataShortTriple0x10.h"
 #include "game/OpSetActorExtraDataVec3Field0x18.h"
 #include "game/AlignedMtx44.h"
+#include "game/UnitAxes.h"
 
 extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluster_8002772C.c */
 typedef struct {
@@ -22,7 +23,6 @@ typedef struct {
  /* was fn_8014048C, now landed - see game/RotateVectors.c */
 extern const f32 kPi; /* angle/scale ratio constant, see ForwardLevelDataParams.c */
 extern const f32 kHalfCircleDegrees;
-extern Vec lbl_80166450[3]; /* identity axis table, see ActorEventHandlerCluster_80028B24.c */
 
 /**
  * @note Address: 0x80029198
@@ -138,7 +138,7 @@ void OpSetActorExtraDataOrientationVectorFields(ActorEventRecord *record, void *
  * `base = stack[-4]`, `hdr = base->unk0`, `inner = base->unk74`. If
  * `hdr` is non-NULL: calls `fn_80142CB4(inner+0x30, hdr+0x44)`, copies
  * `inner+0x30/0x38` pairs to `inner+0x60/0x68`, builds a rotation matrix
- * via AxisAngleToMtx44 (axis table `lbl_80166450[stack[-2]]`, angle
+ * via AxisAngleToMtx44 (axis table `g_unitAxes[stack[-2]]`, angle
  * `(kPi * stack[-1]) / kHalfCircleDegrees`), passes that matrix plus
  * `hdr+0x44` and a constant `3` into `RotateVectors` (writing a 3-Vec3
  * buffer - `RotateVectors`' own `count` contract, not a full Mtx44),
@@ -162,7 +162,7 @@ void OpRotateAndSetActorExtraDataOrientationFields(ActorEventRecord *record, voi
         *(Pair8 *) (inner + 0x68) = *(Pair8 *) (inner + 0x38);
 
         angle = (kPi * *(f32 *) &argStack[-1]) / kHalfCircleDegrees;
-        AxisAngleToMtx44(mtx.m, (f32 *) &lbl_80166450[argStack[-2]], angle);
+        AxisAngleToMtx44(mtx.m, &g_unitAxes[argStack[-2]].x, angle);
 
         RotateVectors(mtx.m, buf2, hdr + 0x44, 3);
         fn_80142CB4(inner + 0x40, buf2);

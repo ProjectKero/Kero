@@ -30,11 +30,11 @@
 #include "game/AlignedMtx44.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/SharedConstants.h"
+#include "game/UnitAxes.h"
 
  /* was fn_801403E8, now landed - see game/TransformAndNormalizeVectors.c */
 extern const f32 kPi; /* angle/scale ratio constant, see ForwardLevelDataParams.c */
 extern const f32 kHalfCircleDegrees;
-extern Vec lbl_80166450[3]; /* identity axis table, see ActorEventHandlerCluster_80028B24.c */
 extern f32 lbl_8029CFC4;
 extern f32 lbl_8029CFC8;
 typedef struct {
@@ -85,7 +85,7 @@ void OpForwardActorField0x16(ActorEventRecord *dest, void *stackRaw) {
  * Entry 318 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. `record` is dead. `base = stack[-3]`. Builds a
- * rotation matrix via AxisAngleToMtx44 from `lbl_80166450[stack[-2]]`
+ * rotation matrix via AxisAngleToMtx44 from `g_unitAxes[stack[-2]]`
  * and angle `(kPi * stack[-1]) / kHalfCircleDegrees`, forwards it
  * plus `base+0x44` (as both the 2nd and 3rd args) and a constant `3` to
  * TransformAndNormalizeVectors, then sets bit 0x08000000 of `base->unk10`.
@@ -96,7 +96,7 @@ void MaybeRotateAndNormalizeBaseVectorsAndSetFlag1(ActorEventRecord *record, voi
     u8 *base = (u8 *) argStack[-3];
     AlignedMtx44 mtx;
 
-    AxisAngleToMtx44(mtx.m, (f32 *) &lbl_80166450[argStack[-2]], angle);
+    AxisAngleToMtx44(mtx.m, &g_unitAxes[argStack[-2]].x, angle);
 
     TransformAndNormalizeVectors(mtx.m, base + 0x44, base + 0x44, 3);
 
@@ -163,7 +163,7 @@ void OpSwapActorField0x17(ActorEventRecord *dest, void *stackRaw) {
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
  * `base = stack[-4]`. Forwards `{stack[-3],stack[-2],stack[-1]}` as a
  * Vec3 to `fn_80141AB8(base+0x44, base+0x38, vec3,
- * &lbl_80166450[1])` - the same fixed axis table used elsewhere in
+ * &g_unitAxes[1])` - the same fixed axis table used elsewhere in
  * this cluster, here at a constant index rather than one selected by
  * an argSlot.
  */
@@ -175,7 +175,7 @@ void OpApplyVec3AndFixedAxisToBaseFields1(ActorEventRecord *record, void *stack)
     vec3[0] = *(f32 *) &argStack[-3];
     vec3[1] = *(f32 *) &argStack[-2];
     vec3[2] = *(f32 *) &argStack[-1];
-    fn_80141AB8(base + 0x44, base + 0x38, vec3, (f32 *) &lbl_80166450[1]);
+    fn_80141AB8(base + 0x44, base + 0x38, vec3, &g_unitAxes[1].x);
 }
 
 /**

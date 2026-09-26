@@ -1252,7 +1252,7 @@ void OpForwardTwoVec3sAndTwoValues1(ActorEventRecord *record, void *stack) {
     v2.y = *(f32 *) &argStack[-2];
     v2.z = *(f32 *) &argStack[-1];
 
-    fn_8008319C((s32) g_scene->activeView, argStack[-8], argStack[-7], &v1, &v2);
+    fn_8008319C(g_scene->activeView, argStack[-8], argStack[-7], &v1, &v2);
 }
 
 /**

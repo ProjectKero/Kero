@@ -19,11 +19,8 @@
 #include "game/ReleaseAllPoolNodesInArray.h"
 #include "game/ResetIndexedArraySlot.h"
 
-/* Real shared (0,0,0)/(0,1,0) constants, passed by value to fn_8012CEC0 -
- * confirmed via ground-truth disasm (build/GKREB2/asm/game/
- * MaybeResetScene.s): retail loads these two named globals and
- * copies them onto the call's stack argument area right before the call,
- * not a locally-materialized zero/up literal. */
+/* The (0,0,0) look target and (0,1,0) up vector a reset view is aimed
+ * with; retail copies them to the stack before SetSceneCameraLookAt. */
 extern Vec lbl_8014C9D0;
 extern Vec lbl_8014C9DC;
 
@@ -39,7 +36,7 @@ extern Vec lbl_8014C9DC;
                                          call site sets up no argument either
                                          (r3 just happens to still hold
                                          scene as harmless leftover). */
-#include "game/fn_8012CEC0.h"
+#include "game/SetSceneCameraLookAt.h"
 
 extern f32 lbl_8029ECE4;
 extern f32 lbl_8029ECF0;
@@ -86,7 +83,7 @@ extern f32 lbl_8029ED00;
  *    `fn_8012D284`, sets another Vec3 field to
  *    `(lbl_8029ECE4, lbl_8029ECE4, lbl_8029ED00)` via `fn_8012D274`
  *    (the same generic Vec3 setter as game/SetVec3Fields.c), resets a
- *    third sub-field via `SetupActorFogCurveParams`, then calls `fn_8012CEC0` with the
+ *    third sub-field via `SetupActorFogCurveParams`, then calls `SetSceneCameraLookAt` with the
  *    real shared global constants `lbl_8014C9D0` ((0,1,0) "up" Vec) and
  *    `lbl_8014C9DC` (zero Vec), passed by value - confirmed via
  *    ground-truth disasm, not locally-constructed literals - then
@@ -164,17 +161,11 @@ void MaybeResetScene(void *scene) {
         fn_8012D274((f32 *) sub, lbl_8029ECE4, lbl_8029ECE4, lbl_8029ED00);
         SetupActorFogCurveParams(sub);
         {
-            /* fn_8012CEC0's 3rd/4th args are genuinely passed BY VALUE at
-             * this call site (confirmed via disasm: retail copies
-             * lbl_8014C9D0/lbl_8014C9DC onto the call's own stack argument
-             * area before the call) - real canonical signature
-             * (game/fn_8012CEC0.h) is plain pointers, matching this
-             * function's own confirmed prologue (a by-value struct pass
-             * compiles to exactly this: caller-side copy + address). */
+            /* Retail copies both constant vectors to the stack first. */
             Vec vC = lbl_8014C9D0;
             Vec vD = lbl_8014C9DC;
 
-            fn_8012CEC0(sub, sub, &vC, &vD);
+            SetSceneCameraLookAt(sub, sub, &vC, &vD);
         }
         fn_8012D1A0(sub, (u8 *) sub + 0x90);
         fn_800BDA6C(sub);

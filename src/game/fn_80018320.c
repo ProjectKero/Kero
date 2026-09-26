@@ -38,12 +38,9 @@ extern f32 lbl_8029CB6C;
 extern f32 lbl_8029CB78;
 extern f32 lbl_8029CB7C;
 extern f32 lbl_8029CB80;
-extern u8 lbl_80166450[0x28]; /* shared row-table blob, see game/UpdateYWindowMovementState.c's own use */
 
-/* game/Vec3NormalizeH.c's own real canonical body - normalizes a 3-float
- * vector in place (no-op if magnitude < kNormalizeEpsilon). Several
- * already-landed callers (game/MaybeUpdateCourseSelectIdle.c/
 #include "game/Vec3NormalizeH.h"
+#include "game/UnitAxes.h"
 
 /* fn_800AFFB4's own real body (0x800AFFB4-0x800B0380, still
  * undecompiled, out of this pass's scope) immediately overwrites its
@@ -72,7 +69,7 @@ extern u8 lbl_80166450[0x28]; /* shared row-table blob, see game/UpdateYWindowMo
  * (`self->0x5c/0x60/0x64`) via the shared GROUND_PROBE_TANGENT_ROTATE
  * idiom (game/GroundProbeAsm.h). If the self-to-obj heading's own
  * normalized magnitude (fn_80140E6C's leftover return) is large
- * enough, rebuilds the tangent fresh from a fixed `lbl_80166450` row;
+ * enough, rebuilds the tangent fresh from a fixed `g_unitAxes` row;
  * otherwise reuses (optionally negated, when `obj->0x7a==0x17` and
  * `obj->0` bit 0x10 are both set) `self`'s OWN pre-existing tangent
  * through 2 more chained rotate steps against that same fixed row.
@@ -149,9 +146,9 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
             *(s32 *) (self + 0x5c) = *(s32 *) (delta + 0);
             *(s32 *) (self + 0x60) = *(s32 *) (delta + 1);
             *(s32 *) (self + 0x64) = *(s32 *) (delta + 2);
-            *(s32 *) (self + 0x50) = *(s32 *) (lbl_80166450 + 0xc);
-            *(s32 *) (self + 0x54) = *(s32 *) (lbl_80166450 + 0x10);
-            *(s32 *) (self + 0x58) = *(s32 *) (lbl_80166450 + 0x14);
+            *(s32 *) (self + 0x50) = *(s32 *) &g_unitAxes[1].x;
+            *(s32 *) (self + 0x54) = *(s32 *) &g_unitAxes[1].y;
+            *(s32 *) (self + 0x58) = *(s32 *) &g_unitAxes[1].z;
             {
                 register void *pSelf = self + 0x5c;
                 register void *pRow = self + 0x50;
@@ -168,7 +165,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
             }
             {
                 register void *pSelf = self + 0x5c;
-                register void *pRow = lbl_80166450 + 0xc;
+                register void *pRow = &g_unitAxes[1];
                 register void *dst2 = self + 0x44;
                 ASM {
                     GROUND_PROBE_TANGENT_ROTATE(pSelf, pRow, dst2, f29, f30)
@@ -176,11 +173,11 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
             }
             fn_80140E6C(self + 0x44);
 
-            *(s32 *) (self + 0x50) = *(s32 *) (lbl_80166450 + 0xc);
-            *(s32 *) (self + 0x54) = *(s32 *) (lbl_80166450 + 0x10);
-            *(s32 *) (self + 0x58) = *(s32 *) (lbl_80166450 + 0x14);
+            *(s32 *) (self + 0x50) = *(s32 *) (&g_unitAxes[1]);
+            *(s32 *) (self + 0x54) = *(s32 *) &g_unitAxes[1].y;
+            *(s32 *) (self + 0x58) = *(s32 *) &g_unitAxes[1].z;
             {
-                register void *pSelf = lbl_80166450 + 0xc;
+                register void *pSelf = &g_unitAxes[1];
                 register void *pRow = self + 0x44;
                 register void *dst2 = self + 0x5c;
                 ASM {

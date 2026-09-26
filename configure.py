@@ -1604,7 +1604,7 @@ config.libs = [
             Object(Matching, "game/SetVec3.c"),
             Object(Matching, "game/SetupVec3AddPairedSingle.c"),
             Object(Matching, "game/RunTypeDispatchTableLoop.c"),
-            Object(NonMatching, "game/sweep_data/fn_800BDF60.c"),  # fn_800BDF60 (0x800BDF60, size 0x60): if a's own +0x300 pointer is NULL, does nothing; else recomputes a's own +0x304 Vec3 (same add as game/SetupVec3AddPairedSingle.c's own asm block) and forwards via fn_8012CEC0(a, a, a+0x304, &lbl_80166450[1]). Was previously unclaimed - the pre-existing header stub's void(void) signature was stale/wrong, fixed to its real 1-arg shape; no real caller found via static analysis.
+            Object(Matching, "game/sweep_data/fn_800BDF60.c"),
             Object(Matching, "game/RunPerPlayerTypeDispatchLoop.c"),
             Object(Matching, "game/Nop_800BE6B8.c"),
             Object(Matching, "game/Nop_800BEB88.c"),
@@ -1706,6 +1706,7 @@ config.libs = [
             Object(Matching, "game/AllocCounted128ByteArray.c"),
             Object(Matching, "game/BuildOrthoMtx44.c"),
             Object(Matching, "game/ComputePointPlaneOutcode.c"),
+            Object(NonMatching, "game/SetSceneCameraLookAt.c"),
             Object(Matching, "game/SetVec3Fields.c"),
             Object(Matching, "game/fn_8012D284.c"),
             Object(NonMatching, "game/SetupActorFogCurveParams.c"),  # fn_8012D2B4: first-time decompile - caller MaybeInitPicwickState (game/PicwickState.c), passed its own scene's +0xC "player" sub-object. Per-actor fog/curve-parameter setup (SetRenderOption FOG_NEAR_Z/FOG_FAR_Z at the end). Fixed 2 real m2c argument-count bugs by hand (a 2nd SinCosPoly call's dropped 3rd argument, and fn_80140A30's call here over-guessed at 4 args instead of its own confirmed 2) plus a real float-to-int-conversion bug (SetRenderOption's 2nd arg is a raw word read, not a numeric cast) - logic fully confirmed; remaining gap is a register-allocation tie around one value's cross-call lifetime - see file's own comment.

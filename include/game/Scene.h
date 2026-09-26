@@ -75,7 +75,10 @@ typedef struct SceneView {
     u8 status;       /* +0x2F0: cleared on every widget by MaybeResetScene */
     u8 pad2F1;
     u16 field0x2F2;  /* +0x2F2: set to 0xFFFF by ActivateSceneView when the widget is activated */
-    u8 pad2F4[0x3A0 - 0x2F4];
+    Vec targetOffset;        /* +0x2F4: added to the followed actor's position */
+    struct Actor *followTarget; /* +0x300 */
+    Vec lookTarget;          /* +0x304: where the camera points */
+    u8 pad310[0x3A0 - 0x310];
 } SceneView;
 
 typedef struct Scene {

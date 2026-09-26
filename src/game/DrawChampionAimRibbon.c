@@ -13,6 +13,7 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/fn_80141740.h"
 #include "game/AlignedVec4.h"
+#include "game/UnitAxes.h"
 
 extern f32 g_colorQuantizeScale255[2]; /* {255.0f, 255.0f} - see game/ActorEventHandlerCluster_8002866C.c's own copy of this same shared global */
 
@@ -34,7 +35,6 @@ extern f32 lbl_8029D290; /* 0.005f - per-vertex scroll/phase decrement */
  * (1,0,0)/(0,1,0)/(0,0,1), 1 trailing 0.0f pad float to round out the real
  * 0x28-byte object) - this function only ever reads row[1] (the Y axis) out
  * of it, for the cross(YAxis, delta) perpendicular calc below. */
-extern Vec lbl_80166450[3];
 
 /* Not yet decompiled elsewhere (real address 0x80141740, size 0x150) - real
  * 2-pointer-argument shape confirmed via direct disasm at its own entry
@@ -89,7 +89,7 @@ extern Vec lbl_80166450[3];
  * (array index 0, i.e. when only 1 point remains to process) computes a
  * fresh perpendicular-to-travel-direction vector (`perp`) via
  * `cross(YAxis, delta)` where `delta = point[i-1] - point[i]` and `YAxis`
- * is row[1] of the shared `lbl_80166450` identity-matrix constant - the
+ * is row[1] of the shared `g_unitAxes` identity-matrix constant - the
  * SAME real Gekko paired-single cross-product shuffle idiom as
  * game/ComputeTriangleNormal.c (`ps_merge10`/`ps_msub`/`ps_merge11`/
  * `ps_merge01`/`ps_neg`, hand-transcribed directly from disasm, m2c cannot
@@ -235,7 +235,7 @@ void DrawChampionAimRibbon(void *ctx, s32 flag) {
                      * decode it. */
                     Vec delta_scratch; /* real retail spill/reload-broadcast slot for delta.z */
                     register Vec *curv = cur;
-                    register Vec *axisY = &lbl_80166450[1];
+                    register Vec *axisY = &g_unitAxes[1];
                     register Vec *scratch = &delta_scratch;
                     register Vec *perpOut = &perp;
                     register f32 ps0, ps1, ps2, ps3, ps4, ps5;

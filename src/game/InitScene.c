@@ -69,11 +69,11 @@
  * Stored at g_scene+0x64 below. Real struct/field names/meaning
  * of the small constants unconfirmed. */
 
-#include "game/fn_8012CEC0.h"
+#include "game/SetSceneCameraLookAt.h"
 
 /* Real, confirmed shared (0,0,0)/(0,1,0) constants - see
  * game/MaybeResetScene.c's own comment for the ground-truth-disasm
- * confirmation (this function's own fn_8012CEC0 call site is
+ * confirmation (this function's own SetSceneCameraLookAt call site is
  * byte-identical to that one, just operating on a freshly allocated
  * `sub` instead of a reset one). */
 extern Vec lbl_8014C9D0;
@@ -159,23 +159,23 @@ extern f32 lbl_8029ED14;
  *    (92->62 raw diffs, all of the register-swap class gone).
  *
  * 2. -O4 INSTRUCTION SCHEDULING (remaining 49/174) - attempted, not closed.
- *    Retail hoists the ENTIRE fn_8012CEC0 Vec-by-value argument setup (load
+ *    Retail hoists the ENTIRE SetSceneCameraLookAt Vec-by-value argument setup (load
  *    lbl_8014C9D0/lbl_8014C9DC's 6 words, stage them at r1+0x8..0x1c) to
  *    run immediately after `sub` is computed (right after `*(am+0xC) =
  *    am+0x70`), BEFORE the `memset(sub, 0, 0x3A0)` and
  *    `GetViewportRect(rect)` calls that textually precede it in this
- *    source and in the real fn_8012CEC0 call's own position - a genuine
+ *    source and in the real SetSceneCameraLookAt call's own position - a genuine
  *    cross-call global list-scheduling hoist (the staged stack slots don't
  *    alias anything memset/GetViewportRect touch, so the scheduler is
  *    free to move the independent loads/stores earlier, without moving the
- *    actual `bl fn_8012CEC0` call itself). Two classes of attempt, neither
+ *    actual `bl SetSceneCameraLookAt` call itself). Two classes of attempt, neither
  *    reproduced it:
  *    - Manual: introducing local `Vec` temps (`zero = lbl_8014C9D0; up =
  *      lbl_8014C9DC;`) assigned right after computing `sub` (mirroring the
  *      textual-earlier hint) added a real extra by-value copy instead of
  *      hoisting the existing one - regressed to 97/172 (664 vs retail's
  *      620 bytes). The same temps assigned immediately before the
- *      fn_8012CEC0 call (no textual move) compiled byte-identical to the
+ *      SetSceneCameraLookAt call (no textual move) compiled byte-identical to the
  *      bare-global form - confirms MWCC ties this specific load-and-stage
  *      sequence to the call site itself here, not to source position of a
  *      plain assignment statement. (Sibling MaybeResetScene.c hit
@@ -186,7 +186,7 @@ extern f32 lbl_8029ED14;
  *    - decomp-permuter (single-function base.c, ~23,700 iterations across
  *      2 runs, 12-20 threads): the only candidates scoring below the 3535
  *      base (2400, 2520, 2975, 3390, 3400, 3405, 3530) all worked by
- *      relocating the actual `fn_8012CEC0(...)` CALL STATEMENT itself
+ *      relocating the actual `SetSceneCameraLookAt(...)` CALL STATEMENT itself
  *      earlier in the function (in the 2400/2520 cases, even before `sub`
  *      is assigned - reading it uninitialized) rather than just the
  *      independent load/stage sequence - a real call-order/UB change the
@@ -240,15 +240,11 @@ Scene *InitScene(void) {
         fn_8012D274((f32 *) sub, lbl_8029ECE4, lbl_8029ECE4, lbl_8029ED00);
         SetupActorFogCurveParams(sub);
         {
-            /* fn_8012CEC0's 3rd/4th args are genuinely passed BY VALUE at
-             * this call site - see game/MaybeResetScene.c's own
-             * comment. Real canonical signature (game/fn_8012CEC0.h) is
-             * plain pointers, matching this function's own confirmed
-             * prologue. */
+            /* Retail copies both constant vectors to the stack first. */
             Vec vC = lbl_8014C9D0;
             Vec vD = lbl_8014C9DC;
 
-            fn_8012CEC0(sub, sub, &vC, &vD);
+            SetSceneCameraLookAt(sub, sub, &vC, &vD);
         }
         fn_8012D1A0(sub, (u8 *) sub + 0x90);
         fn_800BDA6C(sub);

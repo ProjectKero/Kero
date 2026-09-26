@@ -11,6 +11,7 @@
 #include "game/ComputeDistanceHelpers.h"
 #include "game/PlaceAimTurnChildActors.h"
 #include "game/SharedConstants.h"
+#include "game/UnitAxes.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -20,7 +21,6 @@
 
 
 extern void *g_levelData;
-extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant, row[1] (+0xC) - see game/DrawChampionAimRibbon.c's own doc comment and this project's many other established callers of this same object */
 
 extern f32 lbl_8029E9E4;            /* see game/SetupAimTurnState.c's own extern comment */
 extern f32 lbl_8029E9F4;            /* see game/SetupAimTurnState.c's own extern comment */
@@ -279,7 +279,7 @@ void fn_80095534(void *ctx_, void *actor, void *padEvent, f32 dt) {
         *(f32 *) (snap + 0) += powerDelta;   /* snap->0x300-equivalent */
 
         if (stickDelta != kRoundDataField0x3CZero) {
-            AxisAngleToMtx44(mtx, (f32 *) (lbl_80166450 + 0xC), stickDelta);
+            AxisAngleToMtx44(mtx, &g_unitAxes[1].x, stickDelta);
             RotatePoint(snap + 0x24, snap + 0x24, mtx); /* snap->0x324-equivalent */
             fn_80140E6C(snap + 0x24);
         }

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void ComputeNormalizedDelta(f32 *out, f32 *a, f32 *b);
+f32 ComputeNormalizedDelta(f32 *out, f32 *a, f32 *b);
 
 #endif

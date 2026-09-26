@@ -52,7 +52,6 @@
 #include "game/UpdateSwingRotationMovementState.h"
 #include "game/fn_8004FA08.h"
 
-extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant, row[1] used as a fixed cross-product axis - see game/DrawChampionAimRibbon.c's own doc comment */
 extern void *g_levelData;
 
 
@@ -111,6 +110,7 @@ extern f32 lbl_8029CB80;
 
 #include "game/fn_80140DE4.h"
 #include "game/fn_8004F678.h"
+#include "game/UnitAxes.h"
 
 /* Repeated Gekko paired-single islands (subtract/normalize, cross-
  * product-shuffle) - shared as macros per game/kero_ps_math_asm_blocks
@@ -386,7 +386,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                                 f32 axis[3];
                                 f32 angle;
 
-                                ASM_CROSS(delta2, lbl_80166450 + 0xc, axis);
+                                ASM_CROSS(delta2, &g_unitAxes[1], axis);
                                 fn_80140E6C(axis);
                                 angle = GetReflectionAngle(vecA[0] * delta2[0] + vecA[1] * delta2[1] + vecA[2] * delta2[2]);
                                 {
@@ -628,13 +628,13 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
             if (hit == NULL) {
                 hit = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
                 if (hit != NULL) {
-                    ASM_CROSS(self + 0x44, lbl_80166450 + 0xc, self + 0x44);
+                    ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x44);
                     fn_80140E6C(self + 0x44);
                     if (*(f32 *) (self + 0x44) < lbl_8029CB08) {
-                        ASM_CROSS(self + 0x44, lbl_80166450 + 0xc, self + 0x44);
+                        ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x44);
                         fn_80140E6C(self + 0x44);
                     }
-                    ASM_CROSS(self + 0x44, lbl_80166450 + 0xc, self + 0x5c);
+                    ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x5c);
                     fn_80140E6C(self + 0x5c);
                     *(f32 *) (self + 0x50) = *(f32 *) (hit + 0);
                     *(f32 *) (self + 0x54) = *(f32 *) (hit + 4);
@@ -644,13 +644,13 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                 *(f32 *) (self + 0x50) = *(f32 *) (hit + 0x50);
                 *(f32 *) (self + 0x54) = *(f32 *) (hit + 0x54);
                 *(f32 *) (self + 0x58) = *(f32 *) (hit + 0x58);
-                ASM_CROSS(self + 0x44, lbl_80166450 + 0xc, self + 0x44);
+                ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x44);
                 fn_80140E6C(self + 0x44);
                 if (*(f32 *) (self + 0x44) < lbl_8029CB08) {
-                    ASM_CROSS(self + 0x44, lbl_80166450 + 0xc, self + 0x44);
+                    ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x44);
                     fn_80140E6C(self + 0x44);
                 }
-                ASM_CROSS(self + 0x44, lbl_80166450 + 0xc, self + 0x5c);
+                ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x5c);
                 fn_80140E6C(self + 0x5c);
             }
 
@@ -777,13 +777,13 @@ tail:
                                 if (hit == NULL) {
                                     hit = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
                                     if (hit != NULL) {
-                                        ASM_CROSS(self + 0x44, lbl_80166450 + 0xc, self + 0x44);
+                                        ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x44);
                                         fn_80140E6C(self + 0x44);
                                         if (*(f32 *) (self + 0x44) < lbl_8029CB08) {
-                                            ASM_CROSS(self + 0x44, lbl_80166450 + 0xc, self + 0x44);
+                                            ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x44);
                                             fn_80140E6C(self + 0x44);
                                         }
-                                        ASM_CROSS(self + 0x44, lbl_80166450 + 0xc, self + 0x5c);
+                                        ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x5c);
                                         fn_80140E6C(self + 0x5c);
                                         *(f32 *) (self + 0x50) = *(f32 *) (hit + 0);
                                         *(f32 *) (self + 0x54) = *(f32 *) (hit + 4);
@@ -793,13 +793,13 @@ tail:
                                     *(f32 *) (self + 0x50) = *(f32 *) (hit + 0x50);
                                     *(f32 *) (self + 0x54) = *(f32 *) (hit + 0x54);
                                     *(f32 *) (self + 0x58) = *(f32 *) (hit + 0x58);
-                                    ASM_CROSS(self + 0x44, lbl_80166450 + 0xc, self + 0x44);
+                                    ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x44);
                                     fn_80140E6C(self + 0x44);
                                     if (*(f32 *) (self + 0x44) < lbl_8029CB08) {
-                                        ASM_CROSS(self + 0x44, lbl_80166450 + 0xc, self + 0x44);
+                                        ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x44);
                                         fn_80140E6C(self + 0x44);
                                     }
-                                    ASM_CROSS(self + 0x44, lbl_80166450 + 0xc, self + 0x5c);
+                                    ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x5c);
                                     fn_80140E6C(self + 0x5c);
                                 }
                             }
@@ -827,7 +827,7 @@ tail:
                 f32 axis[3];
                 f32 angle;
 
-                ASM_CROSS(delta2, lbl_80166450 + 0xc, axis);
+                ASM_CROSS(delta2, &g_unitAxes[1], axis);
                 fn_80140E6C(axis);
                 angle = GetReflectionAngle(vecA[0] * delta2[0] + vecA[1] * delta2[1] + vecA[2] * delta2[2]);
                 {
@@ -876,7 +876,7 @@ tail:
  * counter is running, applies a scaled position nudge (segment
  * midpoint blended via fn_800AFFB4's band classification) then
  * fn_80050470. If fn_8001C3B8 returned 0, computes a fixed-axis
- * (`lbl_80166450` row) cross-product/rotation step identical in shape
+ * (`g_unitAxes` row) cross-product/rotation step identical in shape
  * to UpdateCorridorFollowVariantMovementState's own fn_8012B7E4-derived one, applied to `self->0x44`
  * when the dot product clears `lbl_8029CB18`.
  *
@@ -1046,14 +1046,14 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
          * same class of "+1 missing" ps_sum0 gotcha as
          * game/ComputeDistanceHelpers.c's own doc comment) - confirmed
          * via disasm, not a transcription bug. */
-        f32 dot = *(f32 *) (self + 0x54) * *(f32 *) (lbl_80166450 + 0x10) +
-                  *(f32 *) (self + 0x58) * *(f32 *) (lbl_80166450 + 0x14);
+        f32 dot = *(f32 *) (self + 0x54) * g_unitAxes[1].y +
+                  *(f32 *) (self + 0x58) * g_unitAxes[1].z;
         if (dot < lbl_8029CB18) {
             f32 axis[3];
 
             {
                 register void *pSelf = self + 0x50;
-                register void *pRow = lbl_80166450 + 0xc;
+                register void *pRow = &g_unitAxes[1];
                 register void *dst = axis;
                 ASM {
                     psq_l f2, 0x0(pSelf), 0, 0
@@ -1264,7 +1264,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
  *
  * On entry, if `arg1->0x0` bit 0x100000 is set, clears it and derives a
  * fixed local frame from `self->0x5c` (fn_80140DE4 + a Gekko paired-
- * single cross-product against `lbl_80166450`'s row) into `self->0x44/
+ * single cross-product against `g_unitAxes`'s row) into `self->0x44/
  * 0x48` and `self->0x50/0x54/0x58`. Ticks the anim clock, integrates
  * `self`'s own position by its cached velocity (`self->0xac...`
  * scaled by `dt`), then classifies the new Y against the movement band
@@ -1298,7 +1298,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
 
         {
             register void *pSelf = self + 0x5c;
-            register void *pRow = lbl_80166450 + 0xc;
+            register void *pRow = &g_unitAxes[1];
             register void *dst = self + 0x44;
             ASM {
                 psq_l f1, 0x0(pSelf), 0, 0
@@ -1317,9 +1317,9 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                 psq_st f2, 0x4(dst), 0, 0
             }
         }
-        *(s32 *) (self + 0x50) = *(s32 *) (lbl_80166450 + 0xc);
-        *(s32 *) (self + 0x54) = *(s32 *) (lbl_80166450 + 0x10);
-        *(s32 *) (self + 0x58) = *(s32 *) (lbl_80166450 + 0x14);
+        *(s32 *) (self + 0x50) = *(s32 *) (&g_unitAxes[1]);
+        *(s32 *) (self + 0x54) = *(s32 *) &g_unitAxes[1].y;
+        *(s32 *) (self + 0x58) = *(s32 *) &g_unitAxes[1].z;
     }
 
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
@@ -1469,14 +1469,14 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                  * real frD.ps0 = frA.ps0 + frB.ps1 semantics drop the X*X
                  * term here) - confirmed via disasm, same class of gotcha
                  * as UpdateSwingRotationMovementState's own equivalent block. */
-                f32 rowDot = *(f32 *) (self + 0x54) * *(f32 *) (lbl_80166450 + 0x10) +
-                             *(f32 *) (self + 0x58) * *(f32 *) (lbl_80166450 + 0x14);
+                f32 rowDot = *(f32 *) (self + 0x54) * g_unitAxes[1].y +
+                             *(f32 *) (self + 0x58) * g_unitAxes[1].z;
                 if (rowDot < lbl_8029CB18) {
                     f32 axis[3];
 
                     {
                         register void *pSelf = self + 0x50;
-                        register void *pRow = lbl_80166450 + 0xc;
+                        register void *pRow = &g_unitAxes[1];
                         register void *dst = axis;
                         ASM {
                             psq_l f2, 0x0(pSelf), 0, 0
@@ -1684,7 +1684,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
  * UpdateSwingRotationMovementState/UpdateYWindowMovementState). Shares UpdateSwingRotationMovementState's own entry dispatch
  * shape (bit 0x80000000 forwards to UpdateSwingCorridorMovementState or UpdateSwingRotationMovementState; bit
  * 0x800 clears and re-derives a fixed local frame from `self->0x5c` via
- * a Gekko cross-product against `lbl_80166450`'s row, then tries
+ * a Gekko cross-product against `g_unitAxes`'s row, then tries
  * fn_80011DD0/fn_8001211C against the shared `lbl_80168EE0` per-segment
  * table) and its own tail (fixed-axis cross-product/rotation, then the
  * standard collision-dispatch block).
@@ -1746,7 +1746,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
 
         {
             register void *pSelf = self + 0x5c;
-            register void *pRow = lbl_80166450 + 0xc;
+            register void *pRow = &g_unitAxes[1];
             register void *dst = self + 0x44;
             ASM {
                 psq_l f1, 0x0(pSelf), 0, 0
@@ -1765,9 +1765,9 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                 psq_st f2, 0x4(dst), 0, 0
             }
         }
-        *(s32 *) (self + 0x50) = *(s32 *) (lbl_80166450 + 0xc);
-        *(s32 *) (self + 0x54) = *(s32 *) (lbl_80166450 + 0x10);
-        *(s32 *) (self + 0x58) = *(s32 *) (lbl_80166450 + 0x14);
+        *(s32 *) (self + 0x50) = *(s32 *) (&g_unitAxes[1]);
+        *(s32 *) (self + 0x54) = *(s32 *) &g_unitAxes[1].y;
+        *(s32 *) (self + 0x58) = *(s32 *) &g_unitAxes[1].z;
 
         {
             MovementKindParams *seg = &lbl_80168EE0[*(u16 *) (obj + 0x78)];
@@ -2067,14 +2067,14 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                 }
 
                 if (noRotate) {
-                    f32 rowDot = *(f32 *) (self + 0x54) * *(f32 *) (lbl_80166450 + 0x10) +
-                                 *(f32 *) (self + 0x58) * *(f32 *) (lbl_80166450 + 0x14);
+                    f32 rowDot = *(f32 *) (self + 0x54) * g_unitAxes[1].y +
+                                 *(f32 *) (self + 0x58) * g_unitAxes[1].z;
                     if (rowDot < lbl_8029CB18) {
                         f32 axis[3];
 
                         {
                             register void *pSelf = self + 0x50;
-                            register void *pRow = lbl_80166450 + 0xc;
+                            register void *pRow = &g_unitAxes[1];
                             register void *dst = axis;
                             ASM {
                                 psq_l f2, 0x0(pSelf), 0, 0

@@ -65,7 +65,6 @@
               psq_st f1, 0x0(dst_), 1, 0 ; ps_neg f3, f3 ; psq_st f3, 0x4(dst_), 0, 0 } \
     } while (0)
 
-extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant, row[1] (+0xC) used as a fixed cross-product axis - see game/DrawChampionAimRibbon.c's own doc comment */
 extern void *g_levelData;
 #include "game/DispatchActorMovementState.h"
 extern f32 lbl_8029CAC8;
@@ -131,6 +130,7 @@ extern void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f3
 #include "game/ComputeNormalizedDelta.h"
 #include "game/fn_8003E43C.h"
 #include "game/GetReflectionAngle.h"
+#include "game/UnitAxes.h"
 extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
 
 /**
@@ -319,7 +319,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
             if (!(delta2[0] * delta2[0] + delta2[1] * delta2[1] + delta2[2] * delta2[2] + 1.0f < lbl_8029CB08)) {
                 f32 axis[3];
                 f32 angle = GetReflectionAngle(vecA[0] * delta2[0] + vecA[1] * delta2[1] + vecA[2] * delta2[2]);
-                ASM_CROSS(delta2, lbl_80166450 + 0xc, axis);
+                ASM_CROSS(delta2, &g_unitAxes[1], axis);
                 fn_80140E6C(axis);
                 {
                     Mtx44 rotMtx;
@@ -353,10 +353,10 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
                 }
 
                 fn_80140DE4(self + 0x5c, obj + 0xf8);
-                ASM_CROSS(obj + 0xf8, lbl_80166450 + 0xc, self + 0x44);
-                *(f32 *) (self + 0x50) = *(f32 *) (lbl_80166450 + 0xc);
-                *(f32 *) (self + 0x54) = *(f32 *) (lbl_80166450 + 0x10);
-                *(f32 *) (self + 0x58) = *(f32 *) (lbl_80166450 + 0x14);
+                ASM_CROSS(obj + 0xf8, &g_unitAxes[1], self + 0x44);
+                *(f32 *) (self + 0x50) = *(f32 *) (&g_unitAxes[1]);
+                *(f32 *) (self + 0x54) = g_unitAxes[1].y;
+                *(f32 *) (self + 0x58) = g_unitAxes[1].z;
             }
         }
         break;
@@ -438,7 +438,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
             if (!(delta2[0] * delta2[0] + delta2[1] * delta2[1] + delta2[2] * delta2[2] + 1.0f < lbl_8029CB08)) {
                 f32 axis[3];
                 f32 angle = GetReflectionAngle(vecA[0] * delta2[0] + vecA[1] * delta2[1] + vecA[2] * delta2[2]);
-                ASM_CROSS(delta2, lbl_80166450 + 0xc, axis);
+                ASM_CROSS(delta2, &g_unitAxes[1], axis);
                 fn_80140E6C(axis);
                 {
                     Mtx44 rotMtx;
