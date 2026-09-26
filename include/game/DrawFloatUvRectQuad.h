@@ -9,10 +9,10 @@
  * s16, including position). Real name unconfirmed.
  *
  * The trailing 8 bytes are genuinely polytypical across producers: the UV
- * halfwords here, but f32/s32 pairs in the widget records that fn_8000E3A4
- * copies onto the stack (real disasm reads them as f32+s32 or s32+s32 of
- * the same 8 bytes) and 2 f32s in HubRect-style records - hence the union
- * rather than 4 plain s16s. */
+ * halfwords here, but f32+s32 or s32+s32 pairs in the widget records that
+ * fn_8000E3A4 copies onto the stack (real disasm reads them as such) and
+ * 2 f32s in HubRect-style records (HubRect keeps its own typedef) - hence
+ * the union rather than 4 plain s16s. */
 typedef struct FloatUvUvCorners {
     s16 u0, v0, u1, v1;
 } FloatUvUvCorners;
@@ -21,7 +21,7 @@ typedef struct FloatUvRect {
     f32 x0, y0, x1, y1;
     union {
         FloatUvUvCorners corners;
-        f32 f0x10, f0x14;
+        f32 f0x10;
         s32 w0x10, w0x14;
     } uv;
 } FloatUvRect;
