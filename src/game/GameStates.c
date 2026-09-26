@@ -213,7 +213,6 @@ extern void fn_800224DC(void);
 extern void fn_80022848(void);
 extern void fn_80022850(void);
 extern void TeardownChampionMessageTextureCache(void);
-extern u8 lbl_8029BC40[];
 
 /* Real localized-asset-filename language-suffix table (found via this
  * file's own string scan - each entry is a real 4-byte, NUL-padded ASCII

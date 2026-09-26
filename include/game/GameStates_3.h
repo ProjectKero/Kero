@@ -4,6 +4,14 @@
 #include <dolphin/types.h>
 #include "game/DrawFloatUvRectQuad.h"
 
+/* A run of UV rects: `count` FloatUvUvCorners starting at `rects`. The UI
+ * layout blob fn_8000E3A4 reads (from lbl_80164988 on) holds arrays of these
+ * next to the rect tables they point into. */
+typedef struct UvRectList {
+    FloatUvUvCorners *rects;
+    s32 count;
+} UvRectList;
+
 extern void *lbl_80164760[];
 extern u32 lbl_80164830[];
 extern u32 lbl_80164988[];

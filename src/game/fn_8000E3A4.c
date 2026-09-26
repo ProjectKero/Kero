@@ -558,12 +558,10 @@ void fn_8000E3A4(void *ctx) {
                     // f32/s32 words), +0x60 starts a 0x18-stride quad-data region, and this
                     // function additionally reads up to +0x1A48 - far past lbl_80164988's own
                     // 0x630 bytes, aliasing adjacent .data objects. Those objects ARE named
-                    // (all per-language s32-pair tables, defined in game/GameStates_3.c and
-                    // game/DrawIndexedLevelBox.c): +0x640->lbl_80164FB8+0x10,
-                    // +0x7C0->lbl_80165128+0x20, +0xA20->lbl_80165358+0x50,
-                    // +0xBB8->lbl_80165500+0x40, +0xD28->lbl_80165680+0x30,
-                    // +0xE40->lbl_801657A0+0x28, +0x1758->lbl_801660A0+0x40,
-                    // +0x19A0->lbl_801662F8+0x30. The reads are NOT split onto those
+                    // (game/GameStates_3.c): UvRectList arrays at +0x640 (lbl_80164FC8),
+                    // +0x7C0 (lbl_80165148), +0xA20 (lbl_801653A8), +0xBB8 (lbl_80165540),
+                    // +0xD28 (lbl_801656B0), +0xE40 (lbl_801657C8); +0x1758->
+                    // lbl_801660A0+0x40; +0x19A0->lbl_801662F8[2]. The reads are NOT split onto those
                     // symbols because retail keeps the single r31 base (one `addi` per
                     // access, confirmed in the disasm) - absolute symbols would emit
                     // lis/addi and change codegen. Same past-the-end idiom as game/
