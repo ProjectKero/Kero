@@ -16,7 +16,7 @@
 #include "game/fn_80032C58.h"
 #include "game/fn_80042794.h"
 #include "game/fn_8004281C.h"
-#include "game/fn_8004298C.h"
+#include "game/EvaluateEasingCurve.h"
 #include "game/Scene.h"
 #include "game/MaybeAppendActorHistoryEntry.h"
 #include "game/MotionTrailBuffer.h"
@@ -266,7 +266,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
             }
             return arg0;
         }
-        result = fn_8004298C(1, (t - lbl_80168888[1]) / (lbl_80168888[2] - lbl_80168888[1]), lbl_8029D51C, lbl_80168888[1]);
+        result = EvaluateEasingCurve(1, (t - lbl_80168888[1]) / (lbl_80168888[2] - lbl_80168888[1]), lbl_8029D51C);
         M2C_FIELD(anim, f32 *, 0x18) = (f32) (result * M2C_FIELD(temp_r30, f32 *, 0x34));
         return (f32 *) M2C_BITWISE(s32, result);
     }
@@ -286,7 +286,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
             M2C_FIELD(temp_r30, u16 *, 0x20) = 4U;
             return result;
         }
-        M2C_FIELD(anim, f32 *, 0x18) = (f32) (fn_8004298C(1, lbl_8029D51C - ((t - lbl_80168888[2]) / (lbl_80168888[3] - lbl_80168888[2])), lbl_8029D51C, lbl_80168888[2]) * M2C_FIELD(temp_r30, f32 *, 0x34));
+        M2C_FIELD(anim, f32 *, 0x18) = (f32) (EvaluateEasingCurve(1, lbl_8029D51C - ((t - lbl_80168888[2]) / (lbl_80168888[3] - lbl_80168888[2])), lbl_8029D51C) * M2C_FIELD(temp_r30, f32 *, 0x34));
         return M2C_FIELD(temp_r30, f32 **, 0x1C);
     }
     case 4: {
