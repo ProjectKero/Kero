@@ -19,16 +19,21 @@ typedef struct Task {
     u16 unk0C;       /* +0x0C */
     u8  pad0E[2];    /* +0x0E - count (AllocTask) */
     u8  pad10[4];    /* +0x10 - tick callback (AllocTask) */
-    u8  pad14[0x20]; /* +0x14 - userData +0x14, stride +0x1A (AllocTask) */
+    u8  pad14[4];    /* +0x14 - userData (AllocTask) */
+    u16 flags;       /* +0x18 */
+    u8  pad1A[0x1A]; /* +0x1A - stride (AllocTask) */
     s32 unk34;       /* +0x34 */
     u8  pad38[4];    /* +0x38 */
     f32 unk3C;       /* +0x3C */
-    u8  pad40[0x10]; /* +0x40 */
+    f32 unk40;       /* +0x40 */
+    u8  pad44[4];    /* +0x44 */
+    f32 unk48;       /* +0x48 */
+    f32 unk4C;       /* +0x4C */
     f32 unk50[4];    /* +0x50 */
-    u8  pad60[4];    /* +0x60 */
+    f32 unk60;       /* +0x60 */
     f32 unk64;       /* +0x64 */
     f32 unk68;       /* +0x68 */
-    u8  pad6C[4];    /* +0x6C */
+    f32 unk6C;       /* +0x6C */
     f32 unk70;       /* +0x70 */
     u8  pad74[8];    /* +0x74 */
     u8  pad7C[8];    /* +0x7C - initVec dup f32 x3 at +0x7C/0x80/0x84 (AllocTask) */
@@ -38,9 +43,15 @@ typedef struct Task {
     u8  pad94[0xC];  /* +0x94 */
     u8  padA0[0x40]; /* +0xA0 - Mtx44 identity (Mtx44Identity(body + 0xA0)) */
     f32 unkE0[4];    /* +0xE0 - right after the matrix */
-    u8  padF0[0x10]; /* +0xF0 */
+    f32 unkF0[4];    /* +0xF0 */
     f32 unk100[4];   /* +0x100 */
 } Task; /* 0x110 */
+
+/* An object whose event script drives up to four tasks. */
+typedef struct TaskOwner {
+    u8 pad00[0x68];
+    Task *tasks[4]; /* +0x68 */
+} TaskOwner;
 
 void ApplySpawnTemplateToTask(Task *task, void *tmpl);
 

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ApplySpawnTemplateToTask.h"
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
 #include "game/AllocTask.h"
@@ -30,40 +31,11 @@
 extern const f32 kActorEventFloatZero;
 extern f32 lbl_8029BFFC[2];
 
-/* "channels" family shared shape, batch-mined from
- * g_actorEventOpcodeTable: `stack[-3]`'s own `+0x68`/`+0x6C` fields are
- * a "channel" pointer pair, and its `+8`-byte neighbor holds a second
- * such pair at the same relative offsets (so 4 channel pointers total:
- * `+0x68`, `+0x6C`, `+0x70`, `+0x74`). `stack[-2]` selects which channel
- * to touch: `-1` broadcasts the write to all 4 (each individually
- * NULL-checked, unrolled rather than looped in retail), any other value
- * indexes a single channel via `base[index*4 + 0x68]` (also
- * NULL-checked). Real struct/field names unconfirmed - "channel" is a
- * working label, not a confirmed concept. Shared by
- * OpSetChannelFloatField0x58/0x40/0x6C/0x60/0x4C,
- * OpSetChannelFourFloatField0xF0, OpClearChannelFlagAndResetFloat0x48,
- * and OpClearChannelBitField0x18/OpSetChannelBitField0x18 below.
- * More siblings live in game/SetChannelShortField0xC.c,
- * game/SetChannelFloatField0x50Conditional.c, and
- * game/SetChannelBitField0x102.c (non-contiguous, kept as separate
- * files/Objects).
- *
- * The `-1` broadcast path is NOT byte-matched on
- * OpClearChannelBitField0x18/OpSetChannelBitField0x18 (9 real
- * diffs each) or OpClearChannelFlagAndResetFloat0x48 (19) - all 3
- * residuals are confined to the 3rd/4th sub-block (after `pair = pair +
- * 8`), a register-allocation tie-break (see OpSetChannelBitField0x18's
- * own comment for the exact gap and what's been tried against it).
- * OpSetChannelFourFloatField0xF0 (2026-09-18: was a much larger ~700-byte
- * gap - fixed a real int-to-float conversion bug, now 97.94%, same 3rd/
- * 4th sub-block tie-break as the rest of this family) - see that
- * function's own comment. The indexed `else` branch matches retail
- * exactly on every variant.
- */
-typedef struct {
-    void *primary;
-    void *secondary;
-} ChannelPair;
+/* The "channel" ops act on the four Tasks an event-script owner keeps at
+ * +0x68 (TaskOwner.tasks): index -1 means all four, any other index one.
+ * Each is a plain loop over the tasks. More of them live in
+ * game/SetChannelShortField0xC.c, game/SetChannelFloatField0x50Conditional.c
+ * and game/SetChannelBitField0x102.c. */
 
 /**
  * @note Address: 0x8002772C
@@ -183,237 +155,105 @@ void OpForwardThreeValuesAndResolvedOffset1(ActorEventRecord *record, void *stac
 /**
  * @note Address: 0x8002788C
  * @note Size: 0x78
- * @note Match: 97.40% (fuzzy)
  *
- * Writes `stack[-1]` (as f32, loaded once and reused) into each
- * selected channel's own `+0x58` field.
- *
- * NonMatching, 13/30 insns: a pure register-choice tiebreak (retail keeps
- * the running `base+8`-incrementing pointer in the SAME register that
- * held the initial base; this compile allocates a separate register for
- * the derived `pair` pointer). Tried expressing the increment via
- * `base += 8` directly (no separate `pair` local) instead - regressed to
- * a 4-byte-shorter, worse-matching shape; reverted. Same residual class
- * on all 5 OpSetChannelFloatField0xNN siblings in this file.
+ * Sets the selected tasks' unk50[2] (+0x58) to argSlots[-1].
  */
 void OpSetChannelFloatField0x58(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    u8 *base = (u8 *) stack[-3];
+    TaskOwner *owner = (TaskOwner *) stack[-3];
     s32 index = stack[-2];
     f32 value = *(f32 *) &stack[-1];
-    void *target;
+    s32 i;
 
     if (index == -1) {
-        void **pair = (void **) (base + 0x68);
-
-        target = pair[0];
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0x58) = value;
+        for (i = 0; i < 4; i++) {
+            if (owner->tasks[i] != NULL) {
+                owner->tasks[i]->unk50[2] = value;
+            }
         }
-        target = pair[1];
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0x58) = value;
-        }
-        pair = (void **) ((u8 *) pair + 8);
-        target = pair[0];
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0x58) = value;
-        }
-        target = pair[1];
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0x58) = value;
-        }
-    } else {
-        void **channels = (void **) (base + 0x68);
-        target = channels[index];
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0x58) = value;
-        }
+    } else if (owner->tasks[index] != NULL) {
+        owner->tasks[index]->unk50[2] = value;
     }
 }
 
 /**
  * @note Address: 0x80027904
  * @note Size: 0x78
- * @note Match: 97.40% (fuzzy)
  *
- * Sibling of OpSetChannelFloatField0x58 (same shape): writes
- * `stack[-1]` into each selected channel's `+0x40` field.
- *
- * NonMatching, 97.40% fuzzy (13/30 words differ, length matches at
- * 0x78): retail keeps `base` in r3 throughout and re-derives the last
- * 2 channel pointers via `addi r3,r3,0x8` then reusing the SAME +0x68/
- * +0x6c immediate offsets, rather than materializing a separate `pair`
- * pointer already offset to `base+0x68`. Tried 2 structural rewrites -
- * (1) a flat `channels[0..3]` array-subscript form (matching the
- * `else` branch's own style): MWCC over-optimizes this into a shorter,
- * MORE different 116-byte body (25 diffs, length itself wrong); (2) an
- * explicit `base2 = base + 8` local mirroring retail's exact
- * computation shape: identical result to (1), byte-for-byte - MWCC
- * apparently canonicalizes both source shapes to the same output,
- * neither reproduces retail's real register/offset choice. Also tried
- * reordering the 3 top `stack[-N]` local declarations (14 diffs, worse).
- * Reverted to this file's original `pair`-pointer form since it's the
- * closest of everything tried. Same shape/residual almost certainly
- * present in siblings OpSetChannelFloatField0x4C/0x58/0x60/0x6C - not
- * independently re-verified, but don't re-attempt the same 3 rewrites
- * there without a new angle.
+ * Sets the selected tasks' unk40 to argSlots[-1].
  */
 void OpSetChannelFloatField0x40(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    u8 *base = (u8 *) stack[-3];
+    TaskOwner *owner = (TaskOwner *) stack[-3];
     s32 index = stack[-2];
     f32 value = *(f32 *) &stack[-1];
-    void *target;
+    s32 i;
 
     if (index == -1) {
-        void **pair = (void **) (base + 0x68);
-
-        target = pair[0];
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0x40) = value;
+        for (i = 0; i < 4; i++) {
+            if (owner->tasks[i] != NULL) {
+                owner->tasks[i]->unk40 = value;
+            }
         }
-        target = pair[1];
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0x40) = value;
-        }
-        pair = (void **) ((u8 *) pair + 8);
-        target = pair[0];
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0x40) = value;
-        }
-        target = pair[1];
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0x40) = value;
-        }
-    } else {
-        void **channels = (void **) (base + 0x68);
-        target = channels[index];
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0x40) = value;
-        }
+    } else if (owner->tasks[index] != NULL) {
+        owner->tasks[index]->unk40 = value;
     }
 }
 
 /**
  * @note Address: 0x8002797C
  * @note Size: 0x78
- * @note Match: 97.40% (fuzzy)
  *
- * Sibling of OpSetChannelFloatField0x58 (same shape): writes
- * `stack[-1]` into each selected channel's `+0x6C` field.
+ * Sets the selected tasks' unk6C to argSlots[-1].
  */
 void OpSetChannelFloatField0x6C(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    u8 *base = (u8 *) stack[-3];
+    TaskOwner *owner = (TaskOwner *) stack[-3];
     s32 index = stack[-2];
     f32 value = *(f32 *) &stack[-1];
-    void *target;
+    s32 i;
 
     if (index == -1) {
-        void **pair = (void **) (base + 0x68);
-
-        target = pair[0];
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0x6C) = value;
+        for (i = 0; i < 4; i++) {
+            if (owner->tasks[i] != NULL) {
+                owner->tasks[i]->unk6C = value;
+            }
         }
-        target = pair[1];
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0x6C) = value;
-        }
-        pair = (void **) ((u8 *) pair + 8);
-        target = pair[0];
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0x6C) = value;
-        }
-        target = pair[1];
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0x6C) = value;
-        }
-    } else {
-        void **channels = (void **) (base + 0x68);
-        target = channels[index];
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0x6C) = value;
-        }
+    } else if (owner->tasks[index] != NULL) {
+        owner->tasks[index]->unk6C = value;
     }
 }
 
 /**
  * @note Address: 0x800279F4
  * @note Size: 0x100
- * @note Match: 97.94% (fuzzy)
  *
- * Same family, but the channel-array base is `stack[-6]` (one more
- * argSlot back than the single-float siblings) and it writes 4
- * consecutive f32 fields (`+0xF0/+0xF4/+0xF8/+0xFC`, likely a Vec4 or
- * RGBA-shaped field) from `stack[-4]/stack[-3]/stack[-2]/stack[-1]`;
- * `stack[-5]` is the channel-select index (-1 = broadcast).
- *
- * NonMatching, 97.94% fuzzy (39/64 real word diffs, size now matches
- * retail's real 256 bytes - was ~700 bytes / unmeasurable before this
- * pass): the values were being implicitly int-to-float CONVERTED
- * instead of reinterpreted as already-float argSlot bits (same class
- * of bug documented at OpSetActorExtraDataVec3Field0x18/
- * OpInitActorExtraDataPositionFields) - fixed via `*(f32*)&stack[-N]`,
- * closing the ~500-byte magic-constant-conversion gap. Retail also
- * reloads each value fresh (`lfs f0, ...`) immediately before every
- * store rather than caching into named locals - matching that shape
- * closed the remaining gap down to just the channel-array's own 2nd
- * "pair" pointer computation, which retail derives via `addi r3,r3,0x8`
- * reuse of the same base register/immediate offsets rather than a
- * separately materialized pointer - this is the exact same documented
- * tie-break already accepted on sibling OpSetChannelFloatField0x40
- * (tried the same "base2 = base+8" rewrite here too; regressed 39->52,
- * reverted) - not chased further, same class of MWCC register/
- * addressing-mode tie-break as the sibling functions.
+ * Sets the selected tasks' unkF0[0..3] to argSlots[-4..-1].
  */
 void OpSetChannelFourFloatField0xF0(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    u8 *base = (u8 *) stack[-6];
+    TaskOwner *owner = (TaskOwner *) stack[-6];
     s32 index = stack[-5];
-    void *target;
+    Task *task;
+    s32 i;
 
     if (index == -1) {
-        ChannelPair *pair0 = (ChannelPair *) (base + 0x68);
-        ChannelPair *pair1 = (ChannelPair *) ((u8 *) stack[-6] + 8 + 0x68);
-
-        target = pair0->primary;
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0xF0) = *(f32 *) &stack[-4];
-            *(f32 *) ((u8 *) target + 0xF4) = *(f32 *) &stack[-3];
-            *(f32 *) ((u8 *) target + 0xF8) = *(f32 *) &stack[-2];
-            *(f32 *) ((u8 *) target + 0xFC) = *(f32 *) &stack[-1];
-        }
-        target = pair0->secondary;
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0xF0) = *(f32 *) &stack[-4];
-            *(f32 *) ((u8 *) target + 0xF4) = *(f32 *) &stack[-3];
-            *(f32 *) ((u8 *) target + 0xF8) = *(f32 *) &stack[-2];
-            *(f32 *) ((u8 *) target + 0xFC) = *(f32 *) &stack[-1];
-        }
-        target = pair1->primary;
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0xF0) = *(f32 *) &stack[-4];
-            *(f32 *) ((u8 *) target + 0xF4) = *(f32 *) &stack[-3];
-            *(f32 *) ((u8 *) target + 0xF8) = *(f32 *) &stack[-2];
-            *(f32 *) ((u8 *) target + 0xFC) = *(f32 *) &stack[-1];
-        }
-        target = pair1->secondary;
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0xF0) = *(f32 *) &stack[-4];
-            *(f32 *) ((u8 *) target + 0xF4) = *(f32 *) &stack[-3];
-            *(f32 *) ((u8 *) target + 0xF8) = *(f32 *) &stack[-2];
-            *(f32 *) ((u8 *) target + 0xFC) = *(f32 *) &stack[-1];
+        for (i = 0; i < 4; i++) {
+            task = owner->tasks[i];
+            if (task != NULL) {
+                task->unkF0[0] = *(f32 *) &stack[-4];
+                task->unkF0[1] = *(f32 *) &stack[-3];
+                task->unkF0[2] = *(f32 *) &stack[-2];
+                task->unkF0[3] = *(f32 *) &stack[-1];
+            }
         }
     } else {
-        void **channels = (void **) (base + 0x68);
-        target = channels[index];
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0xF0) = *(f32 *) &stack[-4];
-            *(f32 *) ((u8 *) target + 0xF4) = *(f32 *) &stack[-3];
-            *(f32 *) ((u8 *) target + 0xF8) = *(f32 *) &stack[-2];
-            *(f32 *) ((u8 *) target + 0xFC) = *(f32 *) &stack[-1];
+        task = owner->tasks[index];
+        if (task != NULL) {
+            task->unkF0[0] = *(f32 *) &stack[-4];
+            task->unkF0[1] = *(f32 *) &stack[-3];
+            task->unkF0[2] = *(f32 *) &stack[-2];
+            task->unkF0[3] = *(f32 *) &stack[-1];
         }
     }
 }
@@ -421,145 +261,79 @@ void OpSetChannelFourFloatField0xF0(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80027AF4
  * @note Size: 0x78
- * @note Match: 97.40% (fuzzy)
  *
- * Sibling of OpSetChannelFloatField0x58 (same shape): writes
- * `stack[-1]` into each selected channel's `+0x60` field.
+ * Sets the selected tasks' unk60 to argSlots[-1].
  */
 void OpSetChannelFloatField0x60(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    u8 *base = (u8 *) stack[-3];
+    TaskOwner *owner = (TaskOwner *) stack[-3];
     s32 index = stack[-2];
     f32 value = *(f32 *) &stack[-1];
-    void *target;
+    s32 i;
 
     if (index == -1) {
-        void **pair = (void **) (base + 0x68);
-
-        target = pair[0];
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0x60) = value;
+        for (i = 0; i < 4; i++) {
+            if (owner->tasks[i] != NULL) {
+                owner->tasks[i]->unk60 = value;
+            }
         }
-        target = pair[1];
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0x60) = value;
-        }
-        pair = (void **) ((u8 *) pair + 8);
-        target = pair[0];
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0x60) = value;
-        }
-        target = pair[1];
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0x60) = value;
-        }
-    } else {
-        void **channels = (void **) (base + 0x68);
-        target = channels[index];
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0x60) = value;
-        }
+    } else if (owner->tasks[index] != NULL) {
+        owner->tasks[index]->unk60 = value;
     }
 }
 
 /**
  * @note Address: 0x80027B6C
  * @note Size: 0x78
- * @note Match: 97.40% (fuzzy)
  *
- * Sibling of OpSetChannelFloatField0x58 (same shape): writes
- * `stack[-1]` into each selected channel's `+0x4C` field.
+ * Sets the selected tasks' unk4C to argSlots[-1].
  */
 void OpSetChannelFloatField0x4C(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    u8 *base = (u8 *) stack[-3];
+    TaskOwner *owner = (TaskOwner *) stack[-3];
     s32 index = stack[-2];
     f32 value = *(f32 *) &stack[-1];
-    void *target;
+    s32 i;
 
     if (index == -1) {
-        void **pair = (void **) (base + 0x68);
-
-        target = pair[0];
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0x4C) = value;
+        for (i = 0; i < 4; i++) {
+            if (owner->tasks[i] != NULL) {
+                owner->tasks[i]->unk4C = value;
+            }
         }
-        target = pair[1];
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0x4C) = value;
-        }
-        pair = (void **) ((u8 *) pair + 8);
-        target = pair[0];
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0x4C) = value;
-        }
-        target = pair[1];
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0x4C) = value;
-        }
-    } else {
-        void **channels = (void **) (base + 0x68);
-        target = channels[index];
-        if (target != NULL) {
-            *(f32 *) ((u8 *) target + 0x4C) = value;
-        }
+    } else if (owner->tasks[index] != NULL) {
+        owner->tasks[index]->unk4C = value;
     }
 }
 
 /**
  * @note Address: 0x80027BE4
  * @note Size: 0xB8
- * @note Match: 97.65% (fuzzy)
  *
- * Same "channels" family (see this file's top comment). Sibling of
- * OpClearChannelBitField0x18 below, but the mask is a fixed 0x4 (not
- * stack[-1]) and it also resets the target's own `+0x48` float to 0.0f.
- * Remaining residual is the same register-allocation tie-break
- * documented on OpClearChannelBitField0x18/OpSetChannelBitField0x18
- * below - the same direct-`stack[-3]`/direct-pair[N]-indexing fix that
- * closed the sibling bitfield functions' gap regresses this function
- * (26->29) instead, so not applied here.
+ * Clears flag 0x4 on the selected tasks and zeroes their unk48.
  */
 void OpClearChannelFlagAndResetFloat0x48(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    u8 *base = (u8 *) stack[-3];
+    TaskOwner *owner = (TaskOwner *) stack[-3];
     s32 index = stack[-2];
-    void *target;
+    Task *task;
+    s32 i;
 
     if (index == -1) {
-        void **pair = (void **) (base + 0x68);
         f32 zero = kActorEventFloatZero;
 
-        target = pair[0];
-        if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x18) &= ~4;
-            *(f32 *) ((u8 *) target + 0x48) = zero;
-        }
-        target = pair[1];
-        if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x18) &= ~4;
-            *(f32 *) ((u8 *) target + 0x48) = zero;
-        }
-        pair = (void **) ((u8 *) pair + 8);
-        target = pair[0];
-        if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x18) &= ~4;
-            *(f32 *) ((u8 *) target + 0x48) = zero;
-        }
-        target = pair[1];
-        if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x18) &= ~4;
-            *(f32 *) ((u8 *) target + 0x48) = zero;
+        for (i = 0; i < 4; i++) {
+            task = owner->tasks[i];
+            if (task != NULL) {
+                task->flags &= ~4;
+                task->unk48 = zero;
+            }
         }
     } else {
-        void **channels = (void **) (base + 0x68);
-
-        target = channels[index];
-        if (target != NULL) {
-            f32 zero = kActorEventFloatZero;
-
-            *(u16 *) ((u8 *) target + 0x18) &= ~4;
-            *(f32 *) ((u8 *) target + 0x48) = zero;
+        task = owner->tasks[index];
+        if (task != NULL) {
+            task->flags &= ~4;
+            task->unk48 = kActorEventFloatZero;
         }
     }
 }
@@ -567,106 +341,46 @@ void OpClearChannelFlagAndResetFloat0x48(ActorEventRecord *dest, void *stackRaw)
 /**
  * @note Address: 0x80027C9C
  * @note Size: 0xB0
- * @note Match: 98.80% (fuzzy)
  *
- * Same "channels" family (see this file's top comment). Bit-mask
- * variant targeting the `+0x18` u16 field.
- *
- * Remaining residual (9 diffs) is confined to the 3rd/4th sub-block
- * (after `pair = pair + 8`): retail reuses ONE register for the
- * incremented pointer across both remaining loads (`addi r3,r3,0x8`
- * then `lwz r4,0x68(r3)`/`lwz r4,0x6c(r3)`), while MWCC here always
- * materializes the incremented pointer into a fresh register AND
- * separately re-derives the first load's address from the
- * pre-increment base (`addi r6,r5,0x70`/`lwz r5,0x70(r5)`) - a real
- * register-allocation tie-break, not a missing/wrong statement. Tried:
- * a 2-iteration `for` loop over the pair pairs (wrong shape - MWCC
- * emitted a real `mtctr`/`bdnz` loop, 36 diffs); a `static inline`
- * OR-helper called at all 5 sites (diverged further, 36 diffs);
- * mutating `base` itself in place instead of a separate `pair` local
- * (lost the `addi` again via constant-folding, 36 diffs); re-deriving
- * the 2nd pair from `stack[-3]+0x70` directly instead of `pair+8` (10
- * diffs, worse); a `ChannelPair` struct-typed pointer instead of
- * `void**` (27 diffs, much worse). A decomp-permuter run against this
- * gap also plateaued with no improvement - see
- * OpSetChannelBitField0x18's own comment.
+ * Clears flag bits argSlots[-1] on the selected tasks.
  */
 void OpClearChannelBitField0x18(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    u8 *base = (u8 *) stack[-3];
+    TaskOwner *owner = (TaskOwner *) stack[-3];
     s32 index = stack[-2];
-    void *target;
+    s32 i;
 
     if (index == -1) {
-        void **pair = (void **) ((u8 *) stack[-3] + 0x68);
-
-        target = pair[0];
-        if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x18) &= ~stack[-1];
+        for (i = 0; i < 4; i++) {
+            if (owner->tasks[i] != NULL) {
+                owner->tasks[i]->flags &= ~stack[-1];
+            }
         }
-        target = pair[1];
-        if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x18) &= ~stack[-1];
-        }
-        pair = (void **) ((u8 *) pair + 8);
-        if (pair[0] != NULL) {
-            *(u16 *) ((u8 *) pair[0] + 0x18) &= ~stack[-1];
-        }
-        if (pair[1] != NULL) {
-            *(u16 *) ((u8 *) pair[1] + 0x18) &= ~stack[-1];
-        }
-    } else {
-        void **channels = (void **) (base + 0x68);
-        target = channels[index];
-        if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x18) &= ~stack[-1];
-        }
+    } else if (owner->tasks[index] != NULL) {
+        owner->tasks[index]->flags &= ~stack[-1];
     }
 }
 
 /**
  * @note Address: 0x80027D4C
  * @note Size: 0xB0
- * @note Match: 98.80% (fuzzy)
  *
- * Bit-set variant (sibling of OpClearChannelBitField0x18, `or`
- * instead of `andc`) - same gap, see that function's own comment for
- * the full residual writeup. A genetic decomp-permuter search from
- * this baseline found nothing better; its best candidates were
- * semantically-empty perturbations, including one that would actually
- * be WRONG (`pair + 8` computed via `void**` element arithmetic -
- * `+8*sizeof(void*)` instead of the real `+8` bytes).
+ * Sets flag bits argSlots[-1] on the selected tasks.
  */
 void OpSetChannelBitField0x18(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    u8 *base = (u8 *) stack[-3];
+    TaskOwner *owner = (TaskOwner *) stack[-3];
     s32 index = stack[-2];
-    void *target;
+    s32 i;
 
     if (index == -1) {
-        void **pair = (void **) ((u8 *) stack[-3] + 0x68);
-
-        target = pair[0];
-        if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x18) |= stack[-1];
+        for (i = 0; i < 4; i++) {
+            if (owner->tasks[i] != NULL) {
+                owner->tasks[i]->flags |= stack[-1];
+            }
         }
-        target = pair[1];
-        if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x18) |= stack[-1];
-        }
-        pair = (void **) ((u8 *) pair + 8);
-        if (pair[0] != NULL) {
-            *(u16 *) ((u8 *) pair[0] + 0x18) |= stack[-1];
-        }
-        if (pair[1] != NULL) {
-            *(u16 *) ((u8 *) pair[1] + 0x18) |= stack[-1];
-        }
-    } else {
-        void **channels = (void **) (base + 0x68);
-        target = channels[index];
-        if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0x18) |= stack[-1];
-        }
+    } else if (owner->tasks[index] != NULL) {
+        owner->tasks[index]->flags |= stack[-1];
     }
 }
 
