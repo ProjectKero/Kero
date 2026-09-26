@@ -208,6 +208,12 @@ Read this once; everything below depends on it.
   `tools/report_diff.py` compares two reports.
 - Nothing under `build/` is committed. Only `src/`, `include/`,
   `config/`, `configure.py`, `tools/` and `docs/` are.
+- **Never search the whole repo.** `orig/`, `build/`, `.git/` and
+  `.claude/` hold gigabytes; a recursive grep over them runs for an hour.
+  Search only `src/`, `include/`, `tools/`, `config/` and `configure.py`
+  (e.g. `grep -rn NAME src include`). To see how a ninja target is built,
+  read `build.ninja` (`grep -n "build/GKREB2/ok" build.ninja` style
+  lookups), not the tools' source.
 
 ## How to do one task
 
