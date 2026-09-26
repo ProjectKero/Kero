@@ -5,7 +5,7 @@
 #include <dolphin/mtx.h>
 
 /**
- * A node in the fixed 8-ary spatial partition tree fn_800C9F34
+ * A node in the fixed 8-ary spatial partition tree CollectGroundProbeLeavesInBox
  * (0x800C9F34) walks to collect ground/ledge-probe candidates - the
  * `actorNode`/`tree` root every one of this cluster's callers reads from
  * `g_actorManager->field0x1C` (see game/UpdateGroundLedgeProbeMovementState.c's
@@ -27,9 +27,9 @@ typedef struct GroundProbeTreeNode {
     /* +0x00 */ struct GroundProbeTreeNode *children[8]; /* only valid when !isLeaf */
     /* +0x20 */ Vec boxMin;
     /* +0x2C */ Vec boxMax;
-    /* +0x38 */ u8 unk38[8]; /* unconfirmed - never read by fn_800C9F34 */
+    /* +0x38 */ u8 unk38[8]; /* unconfirmed - never read by CollectGroundProbeLeavesInBox */
     /* +0x40 */ struct GroundProbeTreeNode *next; /* result-list link, pushed front-first */
-    /* +0x44 */ u16 unk44; /* unconfirmed - never read by fn_800C9F34 */
+    /* +0x44 */ u16 unk44; /* unconfirmed - never read by CollectGroundProbeLeavesInBox */
     /* +0x46 */ u16 isLeaf;
 } GroundProbeTreeNode;
 

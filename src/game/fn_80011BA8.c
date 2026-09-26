@@ -67,7 +67,7 @@ s32 fn_80011BA8(void *actor, void *obj, void **hitOut) {
     u8 sp24[0x34];
     s32 bits;
 
-    candidate = (void *) fn_800CA24C(g_actorManager->field0x1C, (Vec *) ((u8 *) obj + 0xec), actorPos);
+    candidate = fn_800CA24C(g_actorManager->field0x1C, (Vec *) ((u8 *) obj + 0xec), actorPos);
     if (candidate != NULL) {
         void *hit = fn_800C98EC(g_actorManager->field0x1C, candidate, actorPos, NULL);
         if (hit != NULL && *(f32 *) ((u8 *) hit + 4) < lbl_8029CAD4) {

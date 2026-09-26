@@ -399,10 +399,10 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
 
         if (!atEnd) {
             void *tree = g_actorManager->field0x1C;
-            s32 handle = fn_800CA24C(tree, (Vec *) (self + 0x38), (Vec *) pos0);
-            if (handle != 0) {
+            GroundProbeTreeNode *list = fn_800CA24C(tree, (Vec *) (self + 0x38), (Vec *) pos0);
+            if (list != NULL) {
                 f32 planeY;
-                if (fn_800C98EC(tree, (void *) handle, (void *) pos0, &planeY) != 0 && planeY < lbl_8029CAD4) {
+                if (fn_800C98EC(tree, list, pos0, &planeY) != 0 && planeY < lbl_8029CAD4) {
                     /* nudge pos0 toward the plane - not independently
                      * derived, transcribed structurally only. */
                 }

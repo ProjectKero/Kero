@@ -2445,11 +2445,8 @@ game/fn_800C98EC.c:
 game/fn_800C99F0.c:
 	.text       start:0x800C99F0 end:0x800C9F34
 
-game/fn_800C9F34.c:
-	.text       start:0x800C9F34 end:0x800CA1DC
-
-game/CheckAabbOverlap.c:
-	.text       start:0x800CA1DC end:0x800CA310
+game/CollectGroundProbeLeavesInBox.c:
+	.text       start:0x800C9F34 end:0x800CA310
 
 game/fn_800CA310.c:
 	.text       start:0x800CA310 end:0x800CAEE0

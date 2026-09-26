@@ -557,16 +557,10 @@ block_19:
 
         {
             void *actorNode = g_actorManager->field0x1C;
-            /* fn_800CA24C's return here is reused directly as fn_800C98EC's
-             * own list-to-walk argument (retail leaves it register-
-             * resident across the intervening `beq` check, never
-             * reloading r4) - it is genuinely a node-list pointer
-             * disguised as this function's own `s32` return type, not a
-             * separate lookup. */
-            s32 boxList = fn_800CA24C(actorNode, (Vec *) sp64, (Vec *) sp70);
-            if (boxList != 0) {
+            GroundProbeTreeNode *boxList = fn_800CA24C(actorNode, (Vec *) sp64, (Vec *) sp70);
+            if (boxList != NULL) {
                 f32 spC;
-                found = fn_800C98EC(actorNode, (void *) boxList, self + 0x38, &spC);
+                found = fn_800C98EC(actorNode, boxList, self + 0x38, &spC);
                 if (found != NULL
                     && *(f32 *) ((u8 *) found + 4) <= lbl_8029CB98
                     && spC < lbl_8029CAE8) {
@@ -2184,21 +2178,12 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                         }
 
                         if (!(haveBest && best < *(f32 *) (self + 0x3C))) {
-                            /* Real cross-TU type mismatch: fn_800CA24C's
-                             * shared header (game/fn_800CA24C.h) types its
-                             * 2nd/3rd params Vec* (matching
-                             * UpdateGroundLedgeProbeMovementState's own
-                             * call site above), but THIS call site passes
-                             * a u8*-typed pointer expression and a plain
-                             * s32* local - kept function-local with the
-                             * wider void* params instead, rather than
-                             * mismatching the header. */
-                            extern s32 fn_800CA24C(void *arg0, void *ptA, void *ptB);
                             void *actorNode = g_actorManager->field0x1C;
                             void *found = NULL;
+                            GroundProbeTreeNode *list = fn_800CA24C(actorNode, (Vec *) (self + 0x38), (Vec *) &sp64);
 
-                            if (fn_800CA24C(actorNode, self + 0x38, &sp64) != 0) {
-                                found = fn_800C98EC(actorNode, &sp64, NULL, NULL);
+                            if (list != NULL) {
+                                found = fn_800C98EC(actorNode, list, &sp64, NULL);
                             }
 
                             if (found != NULL) {
