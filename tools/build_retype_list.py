@@ -350,8 +350,8 @@ the "Needs investigation" section.
   skip the struct. A struct that forces new `(u8 *)` casts is wrong.
 - **A Matching function that drops below 100% is a bug in your change**,
   not an acceptable regression - usually a misplaced struct field or a
-  wrong type. Find it (`python tools/elfutil.py rawdiff` on that function)
-  before committing. Only NonMatching functions may regress.
+  wrong type. Find it before committing with
+  `python tools/elfutil.py diff build/GKREB2/obj/<path>.o build/GKREB2/src/<path>.o <function>`. Only NonMatching functions may regress.
 - Write commit messages and comments in plain, neutral language.
 - Worked example of the expected result: `g_renderState` (commits after
   fd9491d4) - every use is `g_renderState.field` or `rs->array[i].field`,
