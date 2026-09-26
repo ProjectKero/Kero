@@ -1,0 +1,8 @@
+#ifndef _GAME_NOISE2D
+#define _GAME_NOISE2D
+
+#include <dolphin/types.h>
+
+f32 Noise2D(f32 x, f32 y);
+
+#endif
