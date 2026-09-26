@@ -2941,6 +2941,7 @@ dolphin/gx/GXGeometry.c:
 dolphin/gx/GXFrameBuf.c:
 	.text       start:0x800EC648 end:0x800ED328
 	.data       start:0x8025A080 end:0x8025A170
+	.sdata2     start:0x8029F7D0 end:0x8029F7E0
 
 dolphin/gx/GXLight.c:
 	.text       start:0x800ED328 end:0x800EDA14
@@ -2951,6 +2952,7 @@ dolphin/gx/GXTexture.c:
 	.text       start:0x800EDA14 end:0x800EE888
 	.data       start:0x8025A190 end:0x8025A2C0
 	.sdata      start:0x8029BEF8 end:0x8029BF40
+	.sdata2     start:0x8029F828 end:0x8029F860
 
 dolphin/gx/GXBump.c:
 	.text       start:0x800EE888 end:0x800EED60
@@ -2967,6 +2969,7 @@ dolphin/gx/GXPixel.c:
 
 dolphin/gx/GXTransform.c:
 	.text       start:0x800EFB0C end:0x800F0058
+	.sdata2     start:0x8029F8A0 end:0x8029F8B0
 
 dolphin/gx/GXPerf.c:
 	.text       start:0x800F0058 end:0x800F08B0
