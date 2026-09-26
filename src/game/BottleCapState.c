@@ -6,8 +6,7 @@
 #include "game/MaybeResetActorManager.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/GameSystem.h"
-
-extern void *lbl_8029C138; /* the Bottle Cap gallery state's own private blob pointer, size 0x8 per symbols.txt, same sibling-global convention as game/ExitLoadingScreenState.c's own g_hubState - this function's only write site */
+#include "game/BottleCapState.h"
 
 /**
  * @note Address: 0x8008C378

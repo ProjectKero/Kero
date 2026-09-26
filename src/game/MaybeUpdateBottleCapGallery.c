@@ -153,8 +153,8 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
  * gallery's own `ctx` context and its 0xA0-byte grid slot record are
  * still largely unconfirmed beyond the offsets named above.
  */
-void MaybeUpdateBottleCapGallery(s32 a) {
-    void *ctx = (void *) a;
+void MaybeUpdateBottleCapGallery(void *a) {
+    void *ctx = a;
     TexturedRect *base = lbl_8016DA20; /* kept live the whole function - real disasm holds this in one register (r31) from entry to return, same convention as game/MaybeDrawBottleCapGalleryPanel.c */
     s32 i;
 

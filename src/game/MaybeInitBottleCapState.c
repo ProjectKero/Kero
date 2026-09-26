@@ -20,9 +20,9 @@
 #include "game/FadeColors.h"
 #include "game/Color4f.h"
 #include "game/DolphinRuntimeState.h"
+#include "game/BottleCapState.h"
 
 extern void *g_currentSaveSlot;
-extern void *lbl_8029C138; /* the Bottle Cap gallery state's own private blob pointer, size 0x8 per symbols.txt, see game/ExitBottleCapState.c's own extern comment - this function's only write site */
 
 
 /* Real pooled .sdata2 float constants (each a real named symbol retail

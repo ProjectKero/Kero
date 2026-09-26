@@ -6,6 +6,7 @@
 #include "game/PicwickState.h"
 #include "game/ResetLevelExitGlobalsGroupB.h"
 #include "game/AllocWidgetRecord.h"
+#include "game/BottleCapState.h"
 #include "game/HubItem.h"
 #include "game/SaveSlotSelectState.h"
 #include "game/UpdateVsArenaSetupState.h"
@@ -92,7 +93,8 @@ u8 lbl_8029C144[0x4];
 u8 lbl_8029C142;
 u8 lbl_8029C141;
 u8 lbl_8029C140;
-u8 lbl_8029C138[0x8];
+u8 lbl_8029C13C[0x4];
+void *lbl_8029C138;
 u8 lbl_8029C130[0x8];
 s32 lbl_8029C12C;
 u8 lbl_8029C124[0x8];

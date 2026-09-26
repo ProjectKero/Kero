@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
 #include "game/fn_8008AF9C.h"
 #include "game/MaybeUpdateBottleCapGallery.h"
+#include "game/BottleCapState.h"
 
 
 extern s32 g_frameUpdateSuspended;
-extern s32 lbl_8029C138;
 
 /**
  * @note Address: 0x8008AF50
@@ -16,10 +16,10 @@ extern s32 lbl_8029C138;
  * UpdatePicwickState/UpdateVsSetupState.
  */
 void UpdateBottleCapState(s32 arg) {
-    s32 stateId = lbl_8029C138;
+    void *state = lbl_8029C138;
 
     fn_8008AF9C(lbl_8029C138, arg);
     if (g_frameUpdateSuspended == 0) {
-        MaybeUpdateBottleCapGallery(stateId);
+        MaybeUpdateBottleCapGallery(state);
     }
 }

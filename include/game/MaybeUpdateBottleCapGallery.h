@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeUpdateBottleCapGallery(s32 a);
+void MaybeUpdateBottleCapGallery(void *a);
 
 #endif
