@@ -861,6 +861,9 @@ u32 lbl_80166058[18] = {
     0x30002400, 0x3c003000, 0x18002400, 0x24003000, 0x0c002400, 0x18003000,
 };
 
+/* Content table of the per-language 0x80165xxx cluster indexed by
+ * lbl_801661D0 (also read directly by game/fn_8000E3A4.c at widgetBase
+ * +0x1758). */
 void *lbl_801660A0[76] = {
     (void*)0x0c001800,
     (void*)0x18002400,
@@ -940,6 +943,14 @@ void *lbl_801660A0[76] = {
     (void*)0x00000008,
 };
 
+/* Per-language content-table index: 30 pointers = 5 per language x 6
+ * languages (read by game/MaybeDrawScrollingNameBannerPair.c as
+ * [lang*5+idx]; its 0x801660E0+ region is also aliased by game/
+ * fn_8000E3A4.c's widgetBase +0x1758). Targets the per-language content
+ * tables of the 0x80165xxx cluster, several shared between languages
+ * (e.g. lbl_80165820 x3) plus one self-reference. Stays lbl_ until
+ * fn_800A1BE0 (header-only, not decompiled) is landed - it is the one
+ * function that consumes the pointed-to records. */
 void *lbl_801661D0[30] = {
     (void*)lbl_801657F8,
     (void*)lbl_801658C0,
