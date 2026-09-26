@@ -77,7 +77,7 @@ loop_4:
         var_r26 = 0;
         do {
             /* retail: lwz r0, 0x20(r25) [r25=record+4k]; add r3, r0, r26 */
-            fn_801397D0((void *) ((u8 *) record->records[var_r29] + var_r26), 6, var_r27, temp_f31);
+            fn_801397D0((CurveChannel *) ((u8 *) record->records[var_r29] + var_r26), 6, var_r27, temp_f31);
             var_r30 += 1;
             var_r26 += 8;
             var_r27 += 0x18;

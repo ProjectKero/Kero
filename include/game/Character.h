@@ -16,8 +16,8 @@ typedef enum Character {
     CHARACTER_TIPPI_2 = 6,          /* "him2" */
     CHARACTER_LUNK_1 = 7,           /* Gorugonzora, "iwa1" */
     CHARACTER_LUNK_2 = 8,           /* "iwa2" */
-    CHARACTER_PEPE_PAPPY_PAPOO_1 = 9,  /* Gu-Choki-Pa, "tan1" */
-    CHARACTER_PEPE_PAPPY_PAPOO_2 = 10, /* the three frogs, "tany"/"tanb"/"tanr" */
+    CHARACTER_PAPPY = 9,            /* one seed alone, "tan1" */
+    CHARACTER_PEPE_PAPPY_PAPOO = 10, /* Gu-Choki-Pa: three seeds stacked, "tany"/"tanb"/"tanr" */
     CHARACTER_WADDLELOT_1 = 11,     /* Sir Waddlelot / Penginrobo, "pen1" */
     CHARACTER_WADDLELOT_2 = 12,     /* "pen2" */
     CHARACTER_SPARKY_WHOOSH_1 = 13, /* Pochi & Tama, "tam1" + "poch" */

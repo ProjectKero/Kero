@@ -1,5 +1,4 @@
 #include <dolphin/types.h>
-#include "m2c_macros.h"
 #include "game/ScaleRecord.h"
 
 extern f32 lbl_8029EC60; /* confirmed 30.0f constant, .sdata2:0x8029EC60 - reads
@@ -61,19 +60,8 @@ s32 IsScaleRecordActive(ScaleRecord *arg0) {
  * referenced record's every one of its 5 checkpoints has elapsed does
  * this return TRUE.
  *
- * These 5 read offsets do NOT cleanly line up with CurveKey's own
- * currently-declared field layout (game/sweep_data/sweep_data_8017BC5C.c:
- * `rangeStart`/`rangeEnd` f32 at +0/+4, `step` u8 at +27, `flag` u8 at
- * +31, everything else declared `reserved`) - e.g. +0x2 falls INSIDE
- * `rangeStart`'s own 4 bytes, and +0x1A(=26)/+0x1B(=27, `step`) straddle
- * the reserved0/step boundary. Every pointer fn_800A2114 collects lands
- * inside a real CurveKey[] array, so this isn't a wrong-struct-
- * family read - it strongly suggests CurveKey's "reserved" byte
- * ranges actually hide 5 real, evenly (8-byte-)spaced s16 "checkpoint"
- * fields (at +2, +10, +18, +26, +34, i.e. the same +2 sub-offset repeated
- * every 8 bytes) that the struct's current field list doesn't yet name -
- * left as raw offset casts here rather than forcing an unverified struct
- * correction. */
+ * Each record is a set of 5 CurveChannels; the check is each channel's
+ * lastFrame. */
 s32 IsScaleRecordFinished(ScaleRecord *arg0) {
     if (arg0 != NULL) {
         s32 count = arg0->count;
@@ -81,21 +69,19 @@ s32 IsScaleRecordFinished(ScaleRecord *arg0) {
         s32 i;
 
         for (i = 0; i < count; i++) {
-            u8 *rec = (u8 *) arg0->records[i];
-
-            if (M2C_FIELD(rec, s16 *, 0x2) > threshold) {
+            if (arg0->records[i][0].lastFrame > threshold) {
                 return FALSE;
             }
-            if (M2C_FIELD((u8 *) arg0->records[i], s16 *, 0xA) > threshold) {
+            if (arg0->records[i][1].lastFrame > threshold) {
                 return FALSE;
             }
-            if (M2C_FIELD((u8 *) arg0->records[i], s16 *, 0x12) > threshold) {
+            if (arg0->records[i][2].lastFrame > threshold) {
                 return FALSE;
             }
-            if (M2C_FIELD((u8 *) arg0->records[i], s16 *, 0x1A) > threshold) {
+            if (arg0->records[i][3].lastFrame > threshold) {
                 return FALSE;
             }
-            if (M2C_FIELD((u8 *) arg0->records[i], s16 *, 0x22) > threshold) {
+            if (arg0->records[i][4].lastFrame > threshold) {
                 return FALSE;
             }
         }

@@ -31,8 +31,8 @@ extern const f32 lbl_8029E00C; /* .sdata2:0x8029E00C, real meaning unconfirmed *
  * context blob `lbl_8029C0D8`'s growing per-slot record array.
  *
  * `g_characterModelParts[character*3 .. +2]` lists up to 3 model ids
- * (negative = stop): most characters are one model, Pepe/Pappy/Papoo are
- * three and Sparky & Whoosh two. Each id selects a `g_characterModels`
+ * (negative = stop): most characters are one model, Pepe, Pappy and Papoo
+ * (stacked) are three and Sparky & Whoosh two. Each id selects a `g_characterModels`
  * entry, spawned via `fn_800ABFE0`.
  *
  * Each spawned record is stored into
@@ -114,7 +114,7 @@ void *SpawnCharacterActor(Character character) {
                     SetAnimChannelNodeFlag(rec, animByte, 0);
                 }
 
-                if (character == CHARACTER_PEPE_PAPPY_PAPOO_1 || character == CHARACTER_PEPE_PAPPY_PAPOO_2) {
+                if (character == CHARACTER_PAPPY || character == CHARACTER_PEPE_PAPPY_PAPOO) {
                     SetAnimChannelNodeFlag(rec, 6, 0);
                 }
 

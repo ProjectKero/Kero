@@ -2,6 +2,7 @@
 #define GAME_SCALERECORD_H
 
 #include <dolphin/types.h>
+#include "game/CurveKey.h"
 
 /**
  * Heap-allocated (NOT global) 0x88-byte "curve/range reference descriptor"
@@ -117,7 +118,7 @@ typedef struct ScaleRecord {
     u16 count;        /* +0x1A */
     u16 type;         /* +0x1C */
     u8 pad1E[2];      /* +0x1E - unconfirmed */
-    void *records[25]; /* +0x20..+0x84 */
+    CurveChannel *records[25]; /* +0x20..+0x84: each points at a set of 5 channels */
     u8 pad84[4];      /* +0x84 - unconfirmed */
 } ScaleRecord; /* 0x88 bytes */
 
