@@ -20,7 +20,7 @@
 #include "game/fn_800BB594.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/MaybeUpdateLoadingScreenState.h"
-#include "game/fn_800BC8B8.h"
+#include "game/PadTriggerPopupManager.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/fn_800BEC88.h"
 #include "game/SetupHubTransitionHintWidget.h"
@@ -769,7 +769,7 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
     }
 
     DrawActiveWidgetRecords();
-    fn_800BC8B8();
+    DrawActivePadTriggerPopupRecords();
 
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
     if (item->frameCopyPendingPtr != NULL) {

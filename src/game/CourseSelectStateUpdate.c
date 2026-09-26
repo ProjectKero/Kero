@@ -13,7 +13,7 @@
 #include "game/DrawOffsetQuad.h"
 #include "game/MTRandom.h"
 #include "game/DrawActiveWidgetRecords.h"
-#include "game/fn_800BC8B8.h"
+#include "game/PadTriggerPopupManager.h"
 #include "game/DrawIndexedLevelBox.h"
 #include "game/ActivateSceneView.h"
 #include "game/DrawChampionSceneFrame.h"
@@ -279,7 +279,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
         }
 
         DrawActiveWidgetRecords();
-        fn_800BC8B8();
+        DrawActivePadTriggerPopupRecords();
 
         if (state->field0x228 != 0) {
             if (state->field0x229 == 0) {

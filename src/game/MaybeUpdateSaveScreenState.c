@@ -11,7 +11,7 @@
 #include "game/fn_800BB594.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/DrawActiveWidgetRecords.h"
-#include "game/fn_800BC8B8.h"
+#include "game/PadTriggerPopupManager.h"
 #include "game/MaybeAdvanceViewportTextScrollStatus.h"
 #include "game/fn_8008A920.h"
 #include "game/fn_8008ABF4.h"
@@ -108,7 +108,7 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
  * frame movie UI work, not independently decompiled), conditionally
  * ticks `fn_8008A920(state->unk1C)` when `state->unk0==0`, then runs the
  * exact same "flush render queue" tail every sibling hub-state update
- * shares: DrawActiveWidgetRecords(); fn_800BC8B8(); draw g_screenFadeOverlay/
+ * shares: DrawActiveWidgetRecords(); DrawActivePadTriggerPopupRecords(); draw g_screenFadeOverlay/
  * g_fadeState if active (DrawScreenFadeOverlay/DrawFadeState);
  * RestoreRenderState(); FinishFrameCopy(); and finally
  * ForwardToDrainMessageQueue(state->unk54) if set.
@@ -222,7 +222,7 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
         }
 
         DrawActiveWidgetRecords();
-        fn_800BC8B8();
+        DrawActivePadTriggerPopupRecords();
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             DrawScreenFadeOverlay(&g_screenFadeOverlay);
         }

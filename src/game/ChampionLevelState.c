@@ -70,7 +70,7 @@
 #include "game/DrawChampionSceneFrame.h"
 #include "game/TickChampionSceneFrame.h"
 #include "game/DrawActiveWidgetRecords.h"
-#include "game/fn_800BC8B8.h"
+#include "game/PadTriggerPopupManager.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/fn_80128568.h"
 #include "game/SetChannelMtx.h"
@@ -1199,7 +1199,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             DrawActiveWidgetRecords();
 
             if (ctx[0] == 5) {
-                fn_800BC8B8();
+                DrawActivePadTriggerPopupRecords();
             }
         }
 
@@ -1216,7 +1216,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             }
 
             if (ctx[0] != 9 && ctx[0] != 8) {
-                fn_800BC8B8();
+                DrawActivePadTriggerPopupRecords();
             }
         }
 

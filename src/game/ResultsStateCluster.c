@@ -20,7 +20,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/DrawChampionSceneFrame.h"
 #include "game/DrawActiveWidgetRecords.h"
-#include "game/fn_800BC8B8.h"
+#include "game/PadTriggerPopupManager.h"
 #include "game/sweep/IsScaleRecordActive.h"
 #include "game/fn_8006F0D4.h"
 #include "game/fn_8008A920.h"
@@ -125,7 +125,7 @@ extern f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitFadeState's own rect
  * render-state machinery (`ResetRenderState`/`DrawChampionSceneFrame`/
  * `SetTextRenderState`), a further pair of per-context/per-sound-
  * source ticks (`fn_8006F0D4`/`fn_8008A920`), 2 more generic UI ticks
- * (`DrawActiveWidgetRecords`/`fn_800BC8B8`), and one-shot "finished" callbacks for the
+ * (`DrawActiveWidgetRecords`/`DrawActivePadTriggerPopupRecords`), and one-shot "finished" callbacks for the
  * 2 shared fade structs (`DrawScreenFadeOverlay`/`DrawFadeState`) before restoring render
  * state and finishing the frame copy - the SAME closing sequence shape
  * every other top-level state's own `update` uses.
@@ -210,7 +210,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
     fn_8006F0D4(ctx);
     fn_8008A920(ctx->soundSource);
     DrawActiveWidgetRecords();
-    fn_800BC8B8();
+    DrawActivePadTriggerPopupRecords();
 
     if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);

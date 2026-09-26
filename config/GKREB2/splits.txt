@@ -2348,7 +2348,7 @@ game/ReleaseAllPadTriggerPopupRecords.c:
 	.text       start:0x800BC7EC end:0x800BC8B8
 
 game/UpdateActivePadTriggerPopupRecords.c:
-	.text       start:0x800BC998 end:0x800BCA38
+	.text       start:0x800BC8B8 end:0x800BCA38
 
 game/ResetPadTriggerRecordManager.c:
 	.text       start:0x800BCA38 end:0x800BCB44

@@ -21,7 +21,7 @@
 #include "game/fn_800BB594.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/DrawActiveWidgetRecords.h"
-#include "game/fn_800BC8B8.h"
+#include "game/PadTriggerPopupManager.h"
 #include "game/FadeState.h"
 #include "game/SinPoly.h"
 #include "game/fn_800AD458.h"
@@ -595,7 +595,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
     DrawQuad(&lbl_8016D920, 1);
 
     DrawActiveWidgetRecords();
-    fn_800BC8B8();
+    DrawActivePadTriggerPopupRecords();
     if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
     }

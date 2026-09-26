@@ -10,7 +10,7 @@
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 
 #include "game/DrawActiveWidgetRecords.h"
-#include "game/fn_800BC8B8.h"
+#include "game/PadTriggerPopupManager.h"
 #include "game/sweep_800BEC50.h"
 extern volatile BOOL g_frameUpdateSuspended;
 typedef s32 (*SlideshowSubStateFunc)(void *ctx, PadSlot *pad);
@@ -49,7 +49,7 @@ extern const f32 lbl_8029E500; /* 37.699112f - real named pooled constant for th
  * (g_frameUpdateSuspended): resets text windows/render state, dispatches
  * on the blob's own current state byte (2 or 3: conditionally call
  * fn_800BEC88 via the blob's own +0x18 field; default: fn_80081D94),
- * unconditionally calls DrawActiveWidgetRecords/fn_800BC8B8, draws the shared
+ * unconditionally calls DrawActiveWidgetRecords/DrawActivePadTriggerPopupRecords, draws the shared
  * g_screenFadeOverlay/g_fadeState overlays (same dirty-byte-gated
  * DrawScreenFadeOverlay pattern this project's own already-landed
  * functions establish), restores render state/finishes the frame copy,
@@ -63,7 +63,7 @@ extern const f32 lbl_8029E500; /* 37.699112f - real named pooled constant for th
  * via its own landed body, 83.73% -> 85.87%).
  *
  * NonMatching: every confirmed-named callee/global/branch matches disasm
- * exactly; fn_800BEC88/fn_80081D94/DrawActiveWidgetRecords/fn_800BC8B8
+ * exactly; fn_800BEC88/fn_80081D94/DrawActiveWidgetRecords/DrawActivePadTriggerPopupRecords
  * and the sub-state table's own callee bodies are still opaque externs
  * (same class of gap this project already accepts for adjacent
  * state-machine clusters) - not chased further.
@@ -118,7 +118,7 @@ void MaybeUpdateSlideshowState(s32 elapsedFrames) {
         }
 
         DrawActiveWidgetRecords();
-        fn_800BC8B8();
+        DrawActivePadTriggerPopupRecords();
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             DrawScreenFadeOverlay(&g_screenFadeOverlay);

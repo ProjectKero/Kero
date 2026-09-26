@@ -10,4 +10,6 @@
  * layout. */
 extern void *g_padTriggerPopupManager;
 
+void DrawActivePadTriggerPopupRecords(void);
+
 #endif

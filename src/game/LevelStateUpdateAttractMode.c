@@ -30,7 +30,7 @@
 #include "game/TickChampionSceneFrame.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BB594.h"
-#include "game/fn_800BC8B8.h"
+#include "game/PadTriggerPopupManager.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/DrawChampionAimRibbon.h"
 #include "game/DrawChampionTrailMarkerDecal.h"
@@ -521,7 +521,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
     }
 
     DrawActiveWidgetRecords();
-    fn_800BC8B8();
+    DrawActivePadTriggerPopupRecords();
 
     if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
