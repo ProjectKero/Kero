@@ -213,12 +213,16 @@ Read this once; everything below depends on it.
   NonMatching file can never change the DOL; an edit to a Matching file
   changes it unless the compiled bytes are identical.
 - `ninja build/GKREB2/ok` links and checks `main.dol` against
-  `config/GKREB2/build.sha1`. It must print `main.dol: OK`. Ninja sometimes
-  thinks the link is up to date when it is not, so always
-  `rm build/GKREB2/main.elf build/GKREB2/main.dol` first.
-- `ninja build/GKREB2/report.json` compares every our-object with its
+  `config/GKREB2/build.sha1`. It passes only when it prints
+  `main.dol: OK`. "ninja: no work to do" is **not** a pass: the check did
+  not run. So always delete the outputs first to force a fresh link and
+  check: `rm -f build/GKREB2/main.elf build/GKREB2/main.dol build/GKREB2/ok`.
+- `ninja build/GKREB2/report.json` compares each of our objects with its
   retail object and records per-function match percentages;
-  `tools/report_diff.py` compares two reports.
+  `tools/report_diff.py` compares two reports. These percentages are
+  about our objects only. For a NonMatching file they can go up or down
+  while `main.dol` stays identical (the link uses the retail object) -
+  that is expected, not a contradiction.
 - Nothing under `build/` is committed. Only `src/`, `include/`,
   `config/`, `configure.py`, `tools/` and `docs/` are.
 - **Always pass a timeout** on every shell command (your bash tool has no
@@ -288,7 +292,7 @@ Always take **Task 1** (the first task below). Do exactly one task per commit.
    ninja all_source
    ninja build/GKREB2/report.json
    python tools/report_diff.py <scratch>/baseline.json build/GKREB2/report.json
-   rm build/GKREB2/main.elf build/GKREB2/main.dol
+   rm -f build/GKREB2/main.elf build/GKREB2/main.dol build/GKREB2/ok
    ninja build/GKREB2/ok
    python tools/sync_match_percentages.py --apply
    ```
