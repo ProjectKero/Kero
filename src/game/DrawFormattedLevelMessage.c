@@ -6,7 +6,6 @@
 #include "game/SharedConstants.h"
 
 extern int sprintf(char *s, const char *format, ...);
-extern void *lbl_8016A0A0[18]; /* 6 languages x 3 fields (sprintf format, line-1 text, optional line-2 text) - see game/sweep_data/sweep_data_801696EC.c */
 extern s32 lbl_8029BCC0[2]; /* real type/meaning unconfirmed - a small per-`b` (0/1) sprintf argument table */
 extern f32 lbl_8029C9E4; /* DrawText centerX, shared */
 extern f32 lbl_8029C9E8; /* line-1 y */
@@ -45,10 +44,10 @@ void DrawFormattedLevelMessage(s32 a, s32 b) {
     lang = GetLanguage(a);
     MaybeBindTextRenderState();
 
-    sprintf(buf, (char *) lbl_8016A0A0[lang * 3 + 0], lbl_8029BCC0[b]);
-    DrawText((u8 *) buf, 0xF2F264FF, NULL, lbl_8029C9AC, lbl_8029C9E4, lbl_8029C9E8);
-    DrawText((u8 *) lbl_8016A0A0[lang * 3 + 1], 0xF2F264FF, NULL, lbl_8029C9AC, lbl_8029C9E4, lbl_8029C9EC);
-    if (*(s8 *) lbl_8016A0A0[lang * 3 + 2] != 0) {
-        DrawText((u8 *) lbl_8016A0A0[lang * 3 + 2], 0xF2F264FF, NULL, lbl_8029C9AC, lbl_8029C9E4, lbl_8029C9F0);
+    sprintf(buf, lbl_8016A0A0[lang * 3 + 0], lbl_8029BCC0[b]);
+    DrawText(buf, 0xF2F264FF, NULL, lbl_8029C9AC, lbl_8029C9E4, lbl_8029C9E8);
+    DrawText(lbl_8016A0A0[lang * 3 + 1], 0xF2F264FF, NULL, lbl_8029C9AC, lbl_8029C9E4, lbl_8029C9EC);
+    if (lbl_8016A0A0[lang * 3 + 2][0] != 0) {
+        DrawText(lbl_8016A0A0[lang * 3 + 2], 0xF2F264FF, NULL, lbl_8029C9AC, lbl_8029C9E4, lbl_8029C9F0);
     }
 }

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 AppendWidgetEntry(void *obj, s16 id, u8 *text, u8 flags);
+s32 AppendWidgetEntry(void *obj, s16 id, char *text, u8 flags);
 
 #endif

@@ -99,7 +99,7 @@ void *SetupHubTransitionHintWidget(u32 flags, s32 focusIndex, u32 extra) {
     s32 lineCount;
     s32 recordCursor;
     u32 lineStateMask;
-    u8 **table;
+    char **table;
     s32 i;
 
     if (node != NULL) {

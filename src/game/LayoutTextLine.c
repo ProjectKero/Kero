@@ -54,7 +54,7 @@ extern FontAtlasContext *g_activeFontAtlas;
  * differences and the object is 288 bytes vs retail's 292 (was 296
  * before this fix) - the loop-body register-allocation residual
  * described above is not fully closed, just smaller. */
-s32 LayoutTextLine(u8 *text, GlyphMetric *glyphs, DrawGlyphParams *params, s32 *widthOut) {
+s32 LayoutTextLine(char *text, GlyphMetric *glyphs, DrawGlyphParams *params, s32 *widthOut) {
     FontAtlasContext *atlas = g_activeFontAtlas;
     s32 c;
     s32 count;
@@ -74,7 +74,7 @@ s32 LayoutTextLine(u8 *text, GlyphMetric *glyphs, DrawGlyphParams *params, s32 *
     count = 0;
     width = 0;
 
-    while ((c = *text++) != 0) {
+    while ((c = (u8) *text++) != 0) {
         if ((c >= 0x20 && c < 0x7F) || (c >= 0xA0 && c < 0xFF)) {
             u8 *table = atlas->glyphTable;
             if (table != NULL) {

@@ -128,7 +128,7 @@ extern FontAtlasContext *g_activeFontAtlas;
  *      instruction interleaving, not hand-matched instruction-for-
  *      instruction here.
  */
-s32 DrawText(u8 *text, s32 colorArg, void *unused, f32 scale, f32 centerX, f32 y) {
+s32 DrawText(char *text, s32 colorArg, void *unused, f32 scale, f32 centerX, f32 y) {
     GlyphMetric glyphs[256];
     DrawGlyphParams params;
     union {

@@ -199,6 +199,6 @@ void MaybeDrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *me
     if (cursor != -1) {
         SetFontAtlas(0);
         MaybeBindTextRenderState();
-        DrawText((u8 *) g_languagePreviewStrings[cursor], 0xFFFF, g_languagePreviewStrings, g_menuCursorScaleMax, lbl_8029CBF4, lbl_8029CBF8);
+        DrawText(g_languagePreviewStrings[cursor], 0xFFFF, g_languagePreviewStrings, g_menuCursorScaleMax, lbl_8029CBF4, lbl_8029CBF8);
     }
 }

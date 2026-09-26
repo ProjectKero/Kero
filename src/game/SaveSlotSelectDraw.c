@@ -75,12 +75,10 @@ extern char lbl_8014C880[9]; /* "%3d:%02d" - HH:MM play-time sprintf format */
  * "runtime buffer"; a direct byte read done for this pass shows every
  * language's 2nd half is actually a real static "Money" string (English/
  * Spanish/French/German/Italian/Japanese), not a buffer - corrected here. */
-extern void *lbl_8016A058[12];
 /* Localized "NEW"/"start fresh" label for an empty save slot, one string
  * per language (JP/EN/ES/FR/DE/IT) - some are abbreviated to fit ("NUE",
  * "NOUV") but all 6 are real static strings (also correcting sweep_data_
  * 80143640.c's own entry #9 guess that only the JP slot was real text). */
-extern void *lbl_8016A088[6];
 
 /* Real signature confirmed via game/fn_8000E3A4.c's own extern declaration
  * (5 independent call sites there, all `fn_800A5D30(&rect, color, dt)`) -
@@ -414,19 +412,19 @@ static void MaybeDrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
     if (slot->kdMagic == 0x4B44) {
         s32 totalMinutes = slot->playSeconds / 60;
 
-        DrawText((u8 *) lbl_8016A058[language * 2], 0x7DFFFF, lbl_8016A058[language * 2],
+        DrawText(lbl_8016A058[language * 2], 0x7DFFFF, lbl_8016A058[language * 2],
                   scale, labelX, labelY);
         sprintf(buf, lbl_8014C880, totalMinutes / 60, totalMinutes % 60);
-        DrawText((u8 *) buf, 0x7DFFFF, buf, scale, labelX, lbl_8029EB10 + labelY);
+        DrawText(buf, 0x7DFFFF, buf, scale, labelX, lbl_8029EB10 + labelY);
 
         labelY = lbl_8029EB14 + rect1->y0;
-        DrawText((u8 *) lbl_8016A058[language * 2 + 1], 0x7DFFFF, lbl_8016A058[language * 2 + 1],
+        DrawText(lbl_8016A058[language * 2 + 1], 0x7DFFFF, lbl_8016A058[language * 2 + 1],
                   scale, labelX, labelY);
         sprintf(buf, lbl_8029EB18, slot->money);
-        DrawText((u8 *) buf, 0x7DFFFF, buf, scale, labelX, lbl_8029EB10 + labelY);
+        DrawText(buf, 0x7DFFFF, buf, scale, labelX, lbl_8029EB10 + labelY);
         return;
     }
 
-    DrawText((u8 *) lbl_8016A088[language], 0x7DFFFF, lbl_8016A088, scale, labelX, labelY);
+    DrawText(lbl_8016A088[language], 0x7DFFFF, lbl_8016A088, scale, labelX, labelY);
 }
 

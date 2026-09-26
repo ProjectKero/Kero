@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 LayoutTextLine(u8 *text, GlyphMetric *glyphs, DrawGlyphParams *params, s32 *widthOut);
+s32 LayoutTextLine(char *text, GlyphMetric *glyphs, DrawGlyphParams *params, s32 *widthOut);
 
 #endif

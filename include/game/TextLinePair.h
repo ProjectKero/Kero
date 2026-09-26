@@ -5,8 +5,8 @@
 
 /* A two-line message; tables of these are indexed by language. */
 typedef struct TextLinePair {
-    u8 *line0;
-    u8 *line1;
+    char *line0;
+    char *line1;
 } TextLinePair;
 
 /* Champion dialog prompt (UpdateChampionDialogPhase). */

@@ -23,8 +23,8 @@ extern FontAtlasContext *g_activeFontAtlas;
 typedef struct TextScrollEntry {
     u16 startTick;
     u16 endTick;
-    u8 *line1;
-    u8 *line2;
+    char *line1;
+    char *line2;
 } TextScrollEntry;
 
 /* Real 0x334-byte text-window state object - the SAME struct

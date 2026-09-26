@@ -275,10 +275,10 @@ void OpBuildCenteredResolvedArrayDisplayObject(ActorEventRecord *record, void *s
 
     for (i = 0; i < count; i++) {
         s32 val = *p;
-        u8 *text;
+        char *text;
 
         p++;
-        text = (u8 *) ResolveRelOffsetEntry((s32) record->ownerPtr, val);
+        text = (char *) ResolveRelOffsetEntry((s32) record->ownerPtr, val);
         AppendWidgetEntry(obj, i, text, 0);
     }
 

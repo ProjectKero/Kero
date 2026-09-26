@@ -104,7 +104,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         fn_800C06AC(3, 0xB, 0x1A, 4, 0x10D, 0xB, 0xF0, 4);
         MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
         MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
-        DrawTextGlyphs(0x1E6173FF, (char *) lbl_80169E40[GetLanguage(0)][3], 0x12, lbl_8029EE8C, lbl_8029EE90);
+        DrawTextGlyphs(0x1E6173FF, lbl_80169E40[GetLanguage(0)][3], 0x12, lbl_8029EE8C, lbl_8029EE90);
         var_r24_2 = 0x4D;
         var_r25 = 0x38;
         break;
@@ -112,7 +112,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         fn_800C06AC(0xF, 0xB, 0x26, 4, 0x120, 0xB, 0x103, 4);
         MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
         MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
-        DrawTextGlyphs(0x1E6173FF, (char *) lbl_80169E40[GetLanguage(0)][4], lbl_8029EE94, lbl_8029EE8C, lbl_8029EE90);
+        DrawTextGlyphs(0x1E6173FF, lbl_80169E40[GetLanguage(0)][4], lbl_8029EE94, lbl_8029EE8C, lbl_8029EE90);
         var_r24_2 = 0x80;
         var_r25 = 0x38;
         break;
@@ -122,7 +122,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         fn_800C06AC(0x62, 0xB, 0x79, 4, 0x10E, 0xB, 0xF1, 4);
         MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
         MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
-        DrawTextGlyphs(0x1E6173FF, (char *) lbl_80169D30[arg0->screenKind - 6], lbl_8029EE98, lbl_8029EE8C, lbl_8029EE90);
+        DrawTextGlyphs(0x1E6173FF, lbl_80169D30[arg0->screenKind - 6], lbl_8029EE98, lbl_8029EE8C, lbl_8029EE90);
         var_r24_2 = 0x64;
         var_r25 = 0x38;
         break;
@@ -130,7 +130,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         fn_800C06AC(0x59, 0xB, 0x70, 4, 0x117, 0xB, 0xFA, 4);
         MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
         MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
-        DrawTextGlyphs(0x1E6173FF, (char *) lbl_80169D30[3], lbl_8029EE9C, lbl_8029EE8C, lbl_8029EE90);
+        DrawTextGlyphs(0x1E6173FF, lbl_80169D30[3], lbl_8029EE9C, lbl_8029EE8C, lbl_8029EE90);
         var_r24_2 = 0x64;
         var_r25 = 0x38;
         break;
