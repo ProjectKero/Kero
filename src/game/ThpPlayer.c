@@ -18,6 +18,128 @@
 /* The THP audio DMA callback (game code at 0x8007B310). */
 extern void fn_8007B310(void);
 
+extern const f32 lbl_8029E368; /* 100.0f */
+
+static inline BOOL ProperTimingForStart(ThpPlayer *player) {
+    if (player->videoInfo.videoType & 1) {
+        if (VIGetNextField() != 0) {
+            return FALSE;
+        }
+    } else if (player->videoInfo.videoType & 2) {
+        if (VIGetNextField() != 1) {
+            return FALSE;
+        }
+    }
+    return TRUE;
+}
+
+static inline BOOL ProperTimingForGettingNextFrame(ThpPlayer *player) {
+    if (player->videoInfo.videoType & 1) {
+        if (VIGetNextField() == 0) {
+            return TRUE;
+        }
+    } else if (player->videoInfo.videoType & 2) {
+        if (VIGetNextField() == 1) {
+            return TRUE;
+        }
+    } else {
+        s32 rate = lbl_8029E368 * player->header.frameRate;
+
+        if (VIGetTvFormat() == VI_PAL) {
+            player->curCount = player->retraceCount * rate / 5000;
+        } else {
+            player->curCount = player->retraceCount * rate / 5994;
+        }
+        if (player->prevCount != player->curCount) {
+            player->prevCount = player->curCount;
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+/**
+ * @note Address: 0x8007B59C
+ * @note Size: 0x3C4
+ *
+ * PlayControl, the VI post-retrace callback: picks up the next decoded
+ * frame when it is due (keeping video no more than a frame ahead of
+ * audio) and ends playback at the last frame unless looping.
+ */
+void ThpPlayControl(u32 retraceCount) {
+    THPTextureSet *decodedTexture;
+    ThpPlayer *player = g_thpPlayer;
+
+    if (player->oldVIPostCallback != NULL) {
+        player->oldVIPostCallback(retraceCount);
+    }
+    decodedTexture = (THPTextureSet *) -1;
+    if (player != NULL && player->isOpen && player->state == 2) {
+        if (player->dvdError || player->videoError) {
+            player->internalState = 5;
+            player->state = 5;
+            return;
+        }
+        if (++player->retraceCount == 0) {
+            if (ProperTimingForStart(player)) {
+                if (player->audioExist) {
+                    if (player->curVideoNumber - player->curAudioNumber <= 1) {
+                        decodedTexture = PopDecodedTextureSet(player, OS_MESSAGE_NOBLOCK);
+                        player->videoDecodeCount--;
+                        player->curVideoNumber++;
+                    } else {
+                        player->internalState = 2;
+                    }
+                } else {
+                    decodedTexture = PopDecodedTextureSet(player, OS_MESSAGE_NOBLOCK);
+                }
+            } else {
+                player->retraceCount = -1;
+            }
+        } else {
+            if (player->retraceCount == 1) {
+                player->internalState = 2;
+            }
+            if (ProperTimingForGettingNextFrame(player)) {
+                if (player->audioExist) {
+                    if (player->curVideoNumber - player->curAudioNumber <= 1) {
+                        decodedTexture = PopDecodedTextureSet(player, OS_MESSAGE_NOBLOCK);
+                        player->videoDecodeCount--;
+                        player->curVideoNumber++;
+                    }
+                } else {
+                    decodedTexture = PopDecodedTextureSet(player, OS_MESSAGE_NOBLOCK);
+                }
+            }
+        }
+        if (decodedTexture != NULL && decodedTexture != (THPTextureSet *) -1) {
+            if (player->dispTextureSet != NULL) {
+                OSSendMessage(&player->usedTextureSetQueue, player->dispTextureSet, OS_MESSAGE_NOBLOCK);
+            }
+            player->dispTextureSet = decodedTexture;
+        }
+        if ((player->playFlag & 1) == 0) {
+            if (player->audioExist) {
+                u32 audioFrame = player->curAudioNumber + player->initReadFrame;
+
+                if (audioFrame == player->header.numFrames && player->playAudioBuffer == NULL) {
+                    player->internalState = 3;
+                    player->state = 3;
+                }
+            } else {
+                u32 curFrame = player->dispTextureSet != NULL
+                                   ? player->dispTextureSet->frameNumber + player->initReadFrame
+                                   : player->initReadFrame - 1;
+
+                if (curFrame == player->header.numFrames - 1 && decodedTexture == NULL) {
+                    player->internalState = 3;
+                    player->state = 3;
+                }
+            }
+        }
+    }
+}
+
 /**
  * @note Address: 0x8007B960
  * @note Size: 0xD4
@@ -167,7 +289,7 @@ BOOL ThpPlayerPrepare(ThpPlayer *player, s32 frame, u8 flag, s32 audioTrack) {
         player->playAudioBuffer = NULL;
         player->curVideoNumber = 0;
         player->curAudioNumber = 0;
-        player->oldVIPostCallback = VISetPostRetraceCallback(fn_8007B59C);
+        player->oldVIPostCallback = VISetPostRetraceCallback(ThpPlayControl);
         return TRUE;
     }
     return FALSE;

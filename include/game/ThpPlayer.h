@@ -120,10 +120,12 @@ typedef struct ThpPlayer {
     u8 pad1A90[0x2E2C - 0x1A90];
     /* THPAudioDecode.c: */
     OSMessageQueue freeAudioBufferQueue;   /* +0x2E2C */
-    u8 pad2E4C[0x41A4 - 0x2E4C];
+    OSMessageQueue decodedAudioBufferQueue; /* +0x2E4C */
+    u8 pad2E6C[0x41A4 - 0x2E6C];
     /* THPVideoDecode.c: */
     OSMessageQueue freeTextureSetQueue;    /* +0x41A4 */
-    u8 pad41C4[0x4200 - 0x41C4];
+    OSMessageQueue decodedTextureSetQueue; /* +0x41C4 */
+    u8 pad41E4[0x4200 - 0x41E4];
 } ThpPlayer;
 
 extern ThpPlayer *g_thpPlayer;
@@ -131,8 +133,9 @@ extern ThpPlayer *g_thpPlayer;
 /* Still undecompiled parts of the player: */
 BOOL fn_80079D70(ThpPlayer *player, s32 priority, void *data); /* CreateAudioDecodeThread */
 BOOL fn_8007A3A0(ThpPlayer *player, s32 priority, void *data); /* CreateVideoDecodeThread */
-void fn_8007B59C(u32 retraceCount);                            /* PlayControl */
 
+OSMessage PopDecodedAudioBuffer(ThpPlayer *player, s32 flags);
+OSMessage PopDecodedTextureSet(ThpPlayer *player, s32 flags);
 void PushFreeTextureSet(ThpPlayer *player, OSMessage textureSet);
 void PushFreeAudioBuffer(ThpPlayer *player, OSMessage audioBuffer);
 void PushReadedBuffer2(ThpPlayer *player, OSMessage readBuffer);
@@ -140,6 +143,7 @@ OSMessage PopReadedBuffer2(ThpPlayer *player);
 void PushFreeReadBuffer(ThpPlayer *player, OSMessage readBuffer);
 OSMessage PopReadedBuffer(ThpPlayer *player);
 void ThpPlayerDrawDone(ThpPlayer *player);
+void ThpPlayControl(u32 retraceCount);
 void ThpPlayerStop(ThpPlayer *player);
 BOOL ThpPlayerPlay(ThpPlayer *player);
 void PrepareReady(ThpPlayer *player, BOOL ready);

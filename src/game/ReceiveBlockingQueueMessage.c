@@ -10,7 +10,7 @@
  * Receive counterpart of the confirmed PushReadedBuffer2
  * (game/SendBlockingQueueMessage.c, its own byte-contiguous predecessor in
  * retail) - both operate on the SAME queue, ctx+0x1A70. Unlike the
- * MaybeReceiveQueueMessage/MaybeReceiveQueueMessage2 family (which take an
+ * PopDecodedAudioBuffer/PopDecodedTextureSet family (which take an
  * explicit `flags` param and return 0 on a non-1 OSReceiveMessage result),
  * this always blocks (hardcoded OS_MESSAGE_BLOCK) and returns whatever
  * OSReceiveMessage wrote, without checking its return code - consistent with

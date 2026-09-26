@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
+#include "game/ThpPlayer.h"
 
 /**
  * @note Address: 0x80079AA4
@@ -11,11 +12,11 @@
  * success (return code 1), else 0. The receive counterpart to
  * PushFreeAudioBuffer (game/SendQueueMessage.c, a different queue offset).
  */
-OSMessage MaybeReceiveQueueMessage(u8 *ctx, s32 flags) {
+OSMessage PopDecodedAudioBuffer(ThpPlayer *player, s32 flags) {
     OSMessage msg;
 
-    if (OSReceiveMessage((OSMessageQueue *) (ctx + 0x2E4C), &msg, flags) == 1) {
+    if (OSReceiveMessage(&player->decodedAudioBufferQueue, &msg, flags) == TRUE) {
         return msg;
     }
-    return 0;
+    return NULL;
 }
