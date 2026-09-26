@@ -10,8 +10,8 @@
 #include "game/sweep/fn_80032C34.h"
 
 
-extern f32 lbl_8029D5E4;
-extern f32 lbl_8029D5E8;
+extern const f32 kTwo2;
+extern const f32 kThree;
 
 /**
  * @note Address: 0x8004F478
@@ -83,16 +83,16 @@ s32 fn_8004F478(s32 a, s32 b, s32 c, f32 d) {
     fn_80032C34(newActor1);
     fn_80032B50(newActor1, lbl_80263AF0.actors[0]->param2, lbl_80263AF0.scale, 0);
     fn_80032B50(newActor1, lbl_80263AF0.actors[1]->param2,
-                lbl_8029D5E4 * lbl_80263AF0.scale, 0);
+                kTwo2 * lbl_80263AF0.scale, 0);
     *(void **) (extraData + 0x90) = newActor1;
 
     c = (s32) AllocActorWithBytes(c, 0x11, 0);
     fn_80032C34((void *) c);
     fn_80032B50((void *) c, lbl_80263AF0.actors[2]->param2, lbl_80263AF0.scale, 0);
     fn_80032B50((void *) c, lbl_80263AF0.actors[3]->param2,
-                lbl_8029D5E4 * lbl_80263AF0.scale, 0);
+                kTwo2 * lbl_80263AF0.scale, 0);
     fn_80032B50((void *) c, lbl_80263AF0.actors[4]->param2,
-                lbl_8029D5E8 * lbl_80263AF0.scale, 0);
+                kThree * lbl_80263AF0.scale, 0);
     *(void **) (extraData + 0x94) = (void *) c;
 
     fn_80032C58(*(void **) (extraData + 0x90), 1);

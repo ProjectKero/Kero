@@ -1,11 +1,11 @@
 #include <dolphin/types.h>
 #include "game/fn_8004EA90.h"
 
-extern f32 lbl_8029D5B0; /* 1.2f */
-extern f32 lbl_8029D5B4; /* 1.0f */
-extern f32 lbl_8029D5B8; /* 0.2f */
-extern f32 lbl_8029D5BC; /* 1.5f */
-extern f32 lbl_8029D5C0; /* pi/2 */
+extern const f32 kOnePointTwo;
+extern const f32 kOne2;
+extern const f32 kPointTwo2;
+extern const f32 kOnePointFive2;
+extern const f32 kHalfPi2;
 
 /**
  * @note Address: 0x8004EA90
@@ -18,11 +18,11 @@ extern f32 lbl_8029D5C0; /* pi/2 */
  * g_renderSlotHandleTable entries.
  */
 void fn_8004EA90(s32 a, s32 b, s32 c, s32 d, s32 e, f32 f, f32 g) {
-    lbl_80263AF0.unk00[3] = lbl_8029D5B0;
-    lbl_80263AF0.unk10 = lbl_8029D5B4;
-    lbl_80263AF0.unk14 = lbl_8029D5B8;
-    lbl_80263AF0.unk18 = lbl_8029D5BC;
-    lbl_80263AF0.unk00[2] = lbl_80263AF0.unk00[1] = lbl_80263AF0.unk00[0] = lbl_8029D5C0;
+    lbl_80263AF0.unk00[3] = kOnePointTwo;
+    lbl_80263AF0.unk10 = kOne2;
+    lbl_80263AF0.unk14 = kPointTwo2;
+    lbl_80263AF0.unk18 = kOnePointFive2;
+    lbl_80263AF0.unk00[2] = lbl_80263AF0.unk00[1] = lbl_80263AF0.unk00[0] = kHalfPi2;
     lbl_80263AF0.actors[0] = (Actor *) a;
     lbl_80263AF0.actors[1] = (Actor *) b;
     lbl_80263AF0.actors[2] = (Actor *) c;
