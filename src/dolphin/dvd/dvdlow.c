@@ -44,7 +44,7 @@ static DVDBuffer Prev;
 static DVDBuffer Curr;
 
 // prototypes
-static void Read(void* address, u32 length, u32 offset, DVDLowCallback callback);
+static void IssueRead(void* address, u32 length, u32 offset, DVDLowCallback callback);
 static void SetBreakAlarm(OSTime timeout);
 
 void __DVDInitWA(void) {
@@ -54,14 +54,14 @@ void __DVDInitWA(void) {
 	OSInitAlarm();
 }
 
-static BOOL ProcessNextCommand(void) {
+static inline BOOL ProcessNextCommand(void) {
 	s32 n = NextCommandNumber;
 
     ASSERTLINE(310, n < 3);
 
 	if (CommandList[n].command == 1) {
 		++NextCommandNumber;
-		Read(CommandList[n].address, CommandList[n].length, CommandList[n].offset, CommandList[n].callback);
+		IssueRead(CommandList[n].address, CommandList[n].length, CommandList[n].offset, CommandList[n].callback);
 		return TRUE;
 	} else if (CommandList[n].command == 2) {
 		++NextCommandNumber;
@@ -196,15 +196,15 @@ static void AlarmHandlerForTimeout(OSAlarm* alarm, OSContext* context) {
 	OSSetCurrentContext(context);
 }
 
-static void SetTimeoutAlarm(OSTime timeout) {
+static inline void SetTimeoutAlarm(OSTime timeout) {
 	OSCreateAlarm(&AlarmForTimeout);
 	OSSetAlarm(&AlarmForTimeout, timeout, AlarmHandlerForTimeout);
 }
 
-static void Read(void* address, u32 length, u32 offset, DVDLowCallback callback) {
-	Callback = callback;
+static void IssueRead(void* address, u32 length, u32 offset, DVDLowCallback callback) {
 	StopAtNextInt = FALSE;
 	LastCommandWasRead = TRUE;
+	Callback = callback;
 	LastReadIssued = __OSGetSystemTime();
 
 	__DIRegs[2] = 0xa8000000;
@@ -222,7 +222,7 @@ static void Read(void* address, u32 length, u32 offset, DVDLowCallback callback)
 	}
 }
 
-static BOOL AudioBufferOn(void) {
+static inline BOOL AudioBufferOn(void) {
 	DVDDiskID* id;
 
     id = DVDGetCurrentDiskID();
@@ -233,7 +233,7 @@ static BOOL AudioBufferOn(void) {
     return FALSE;
 }
 
-static BOOL HitCache(DVDBuffer* curr, DVDBuffer* prev) {
+static inline BOOL HitCache(DVDBuffer* curr, DVDBuffer* prev) {
 	u32 blockNumOfPrevEnd = (prev->offset + prev->length - 1) >> 15;
 	u32 blockNumOfCurrStart = (curr->offset >> 15);
 	u32 cacheBlockSize = AudioBufferOn() ? 5 : 15;
@@ -244,10 +244,10 @@ static BOOL HitCache(DVDBuffer* curr, DVDBuffer* prev) {
 	return FALSE;
 }
 
-static void DoJustRead(void* addr, u32 length, u32 offset, DVDLowCallback callback) {
+static inline void DoJustRead(void* addr, u32 length, u32 offset, DVDLowCallback callback) {
 	CommandList[0].command = -1;
 	NextCommandNumber = 0;
-	Read(addr, length, offset, callback);
+	IssueRead(addr, length, offset, callback);
 }
 
 static void SeekTwiceBeforeRead(void* addr, u32 length, u32 offset, DVDLowCallback callback) {
@@ -271,7 +271,7 @@ static void SeekTwiceBeforeRead(void* addr, u32 length, u32 offset, DVDLowCallba
 	DVDLowSeek(newOffset, callback);
 }
 
-static void WaitBeforeRead(void* addr, u32 length, u32 offset, DVDLowCallback callback, OSTime wait) {
+static inline void WaitBeforeRead(void* addr, u32 length, u32 offset, DVDLowCallback callback, OSTime wait) {
 	CommandList[0].command = 1;
 	CommandList[0].address = addr;
 	CommandList[0].length = length;
@@ -531,27 +531,4 @@ int __DVDLowTestAlarm(const OSAlarm* alarm) {
     }
 
     return 0;
-}
-
-void IssueRead(void *addr, u32 length, u32 offset, DVDLowCallback callback) {
-    StopAtNextInt = FALSE;
-    LastCommandWasRead = TRUE;
-    Callback = callback;
-    LastReadIssued = __OSGetSystemTime();
-
-    __DIRegs[2] = 0xa8000000;
-    __DIRegs[3] = offset / 4;
-    __DIRegs[4] = length;
-    __DIRegs[5] = (u32)addr;
-    __DIRegs[6] = length;
-    LastLength = length;
-    __DIRegs[7] = 3;
-
-    if (length > 0xa00000) {
-        OSCreateAlarm(&AlarmForTimeout);
-        OSSetAlarm(&AlarmForTimeout, OSSecondsToTicks(20), AlarmHandlerForTimeout);
-    } else {
-        OSCreateAlarm(&AlarmForTimeout);
-        OSSetAlarm(&AlarmForTimeout, OSSecondsToTicks(10), AlarmHandlerForTimeout);
-    }
 }
