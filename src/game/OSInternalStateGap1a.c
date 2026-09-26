@@ -2,6 +2,7 @@
 #include <dolphin/os.h>
 #include "game/GameSettings.h"
 #include "game/OSInternalStateGap1a.h"
+#include "game/SoundTestState.h"
 
 /* Retail .sbss storage, including real unreferenced gaps. Definitions are in
  * reverse address order: MWCC emits unreferenced .bss/.sbss in reverse. */
@@ -43,7 +44,7 @@ void* lbl_8029C1BC;  /* real type: cached RingBuffer* handle from fn_800A112C - 
 void* lbl_8029C1B8;  /* real type: cached RingBuffer* handle from fn_800A112C, decompressed g_fontAtlas0/g_fontAtlas1 glyph data - see game/InitTextStringData.c */
 u8 lbl_8029C1B4[0x4];
 u8 g_ambientSoundFadeTimer;  /* was lbl_8029C1B0 */
-u8 g_soundTestState[0x8];
+SoundTestStateRef g_soundTestState;
 u8 lbl_8029C1A0[0x8];
 u8 lbl_8029C198[0x8];
 /* Real type of this 8-byte reservation: a pointer to a small pad-trigger/

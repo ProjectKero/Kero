@@ -19,7 +19,16 @@ typedef struct SoundTestState {
     u32 sfxHandle;     /* 0x20: PlaySfx return, closed via AlsoForwardToSndFXKeyOff */
 } SoundTestState;      /* 0x24 */
 
-/* The sound-test menu's context while game state 6 is active; NULL otherwise. */
-extern SoundTestState *g_soundTestState;
+/* g_soundTestState is an 8-byte .sbss object (symbols.txt size:0x8): a
+ * SoundTestState* in the first 4 bytes + 4 reserved bytes. The sound-test
+ * cluster reads/writes only the pointer (offset 0). It must stay 8 bytes -
+ * shrinking to a bare 4-byte pointer shifts the adjacent .sbss symbols and
+ * breaks the DOL checksum. */
+typedef struct SoundTestStateRef {
+    SoundTestState *ptr;  /* 0x00: the context while game state 6 is active; NULL otherwise */
+    u8 pad[4];            /* 0x04: reserved (keeps the 8-byte .sbss slot) */
+} SoundTestStateRef;      /* 0x08 */
+
+extern SoundTestStateRef g_soundTestState;
 
 #endif
