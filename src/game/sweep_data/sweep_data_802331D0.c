@@ -50,6 +50,7 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include "game/sweep_data/sweep_data_8022B260.h"
+#include "game/sweep_data/sweep_data_802331D0.h"
 
 #pragma force_active on
 
@@ -101,15 +102,6 @@
    file's 3 wrappers lbl_802341CC/lbl_80236C1C/lbl_80239A20) - confirmed
    for all 3 wrappers, matching the analogous finding already documented
    in sweep_data_801E3664.c. */
-typedef struct {
-    f32 valueA;
-    f32 valueB;
-    f32 valueC; /* almost always 0.0f - see file header comment above */
-    u8 reserved0[12];
-    u32 key;
-    u32 flags; /* observed values in this file: 0, 1 */
-    u8 reserved1[12];
-} RangeTripleEntry; /* sizeof == 44, confirmed against every blob size in this file */
 
 typedef struct {
     u16 kind; /* observed values: 1, 4 - see file header comment above */
