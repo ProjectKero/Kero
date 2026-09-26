@@ -22,6 +22,6 @@ void MaybeSetCurrentActorExtraDataShortField0x1C(s32 value);
 
 /* The actor set by MaybeSetCurrentActorContext, and its extraData. */
 extern Actor *lbl_8029C0EC;
-extern s32 lbl_8029C0E8;
+extern void *lbl_8029C0E8;
 
 #endif

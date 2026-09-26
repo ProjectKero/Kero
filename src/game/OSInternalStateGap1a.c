@@ -104,7 +104,7 @@ void *g_vsSetupState;
 u8 lbl_8029C0F8[0x8];
 u8 lbl_8029C0F0[0x8];
 Actor *lbl_8029C0EC;
-s32 lbl_8029C0E8;
+void *lbl_8029C0E8;
 u8 lbl_8029C0E4[0x4];
 void *g_gashaponState;
 u8 lbl_8029C0D8[0x8];

@@ -73,6 +73,6 @@ void MaybeSetCurrentActorExtraDataShortField0x1C(s32 value) {
 void MaybeSetCurrentActorContext(Actor *actor) {
 
     lbl_8029C0EC = actor;
-    lbl_8029C0E8 = (s32) actor->extraData;
+    lbl_8029C0E8 = actor->extraData;
     actor->flags |= 0x40;
 }
