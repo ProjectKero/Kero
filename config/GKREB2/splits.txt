@@ -2920,7 +2920,7 @@ dolphin/card/CARDRename.c:
 
 dolphin/gx/GXInit.c:
 	.text       start:0x800E92D8 end:0x800EA658
-	.data       start:0x80259CE0 end:0x80259F1C
+	.data       start:0x80259CE0 end:0x80259F20
 	.bss        start:0x8026B240 end:0x8026B870
 	.sdata      start:0x8029BEE0 end:0x8029BEE8
 	.sbss       start:0x8029C4B0 end:0x8029C4D8
@@ -2932,7 +2932,7 @@ dolphin/gx/GXFifo.c:
 
 dolphin/gx/GXAttr.c:
 	.text       start:0x800EAD90 end:0x800EBAE4
-	.data       start:0x80259F1C end:0x8025A080
+	.data       start:0x80259F20 end:0x8025A080
 	.sdata      start:0x8029BEE8 end:0x8029BEF4
 
 dolphin/gx/GXMisc.c:
@@ -3075,7 +3075,7 @@ Runtime.PPCEABI.H/__va_arg.c:
 
 Runtime.PPCEABI.H/global_destructor_chain.c:
 	.text       start:0x800F76BC end:0x800F7704
-	.dtors      start:0x80143620 end:0x80143624 rename:.dtors$10
+	.dtors      start:0x80143620 end:0x80143624
 	.sbss       start:0x8029C510 end:0x8029C514
 
 Runtime.PPCEABI.H/runtime_1.c:
@@ -3236,7 +3236,7 @@ dolphin/exi/EXIBios.c:
 	.text       start:0x800FF470 end:0x80100E4C
 	.data       start:0x8025AC30 end:0x8025AD40
 	.bss        start:0x8026FE70 end:0x8026FF30
-	.sdata      start:0x8029BF58 end:0x8029BF5C
+	.sdata      start:0x8029BF58 end:0x8029BF60
 	.sbss       start:0x8029C558 end:0x8029C55C
 
 game/OSInternalStateGap6b.c:
@@ -3250,7 +3250,7 @@ dolphin/si/SIBios.c:
 	.text       start:0x80101420 end:0x80102B10
 	.data       start:0x8025AD40 end:0x8025AE58
 	.bss        start:0x8026FF30 end:0x80270130
-	.sdata      start:0x8029BF5C end:0x8029BF68
+	.sdata      start:0x8029BF60 end:0x8029BF68
 	.sbss       start:0x8029C570 end:0x8029C57C
 
 dolphin/si/SISamplingRate.c:
