@@ -1,31 +1,7 @@
-/* Honest mechanical claim, part of a systematic pass over the large
-   0x8016A5F8-0x80258A10 unclaimed .data span (see kero project notes for the
-   full investigation writeup). Every byte range and size below comes
-   directly from decomp-toolkit's own real relocation-based symbol inference
-   (dtk emits a genuine error, "ends within symbol 'lbl_ADDR'", when a
-   splits.txt boundary tries to cut through one of these - the same
-   authoritative signal used to derive every boundary here); every byte
-   value is extracted verbatim from the retail DOL (orig/GKREB2/sys/main.dol);
-   and every POINTER field below is a REAL cross-reference, confirmed by
-   reading the exact relocation entries (target symbol + addend) dtk itself
-   generates for this range - not a guessed address. Many of these point at
-   already-decompiled, real-named project functions (a genuine, high-
-   confidence "this table dispatches to X" finding); others point at
-   addresses inside this same still-mostly-unclaimed .data span, or into the
-   separately still-unclaimed .rodata/.sdata2 spans (referenced here via a
-   plain `extern u8 name[];` - the auto-generated blob object for whichever
-   span currently owns that address exports it under this exact name, the
-   same mechanism this project's own already-decompiled dolphin/os code
-   already relies on for not-yet-claimed cross-references).
-
-   What is NOT yet known for most symbols here is real field-level C
-   struct/semantics beyond "this byte range is a symbol, these specific
-   words are pointers to X" - each is claimed as an honest struct of opaque
-   byte-array spans plus real typed pointer fields, rather than guessed at.
-   A future pass should replace these with real named struct types as more
-   content is understood - see the parent investigation notes for known
-   clues (repeating strides, string/float content spotted during the
-   initial survey, the real function names already surfaced here). */
+/* Animation curve data: CurveKey arrays (game/CurveKey.h) and the tables
+ * that point at them. Structs whose entries read `{ keys, { count, last } }`
+ * are CurveChannel arrays ({ keyCount, lastFrame, keys }) parsed four bytes
+ * out of phase; they are not remodelled yet. */
 
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
