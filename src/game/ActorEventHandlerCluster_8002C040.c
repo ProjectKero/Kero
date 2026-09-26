@@ -183,47 +183,23 @@ void OpForwardFourIntsAndSevenShortFields1(ActorEventRecord *record, void *stack
 /**
  * @note Address: 0x8002C110
  * @note Size: 0x88
- * @note Match: 96.56% (fuzzy)
  *
- * Same "channels" family as game/ActorEventHandlerCluster_8002772C.c (see that
- * file's header comment for the shared shape and the documented
- * one-instruction `-1` broadcast-path plateau). Plain-store variant:
- * writes `stack[-1]` (truncated to u16) into each selected channel's
- * `+0xC` field. NOT byte-matched, same known gap (missing the 2nd
- * pair's real runtime `addi r3, r3, 8`).
+ * Sets the selected tasks' unk0C to argSlots[-1] (index -1: all four).
  */
 void OpSetChannelShortField0xC(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    u8 *base = (u8 *) stack[-3];
+    TaskOwner *owner = (TaskOwner *) stack[-3];
     s32 index = stack[-2];
-    void *target;
+    s32 i;
 
     if (index == -1) {
-        ChannelPair *pair0 = (ChannelPair *) (base + 0x68);
-        ChannelPair *pair1 = (ChannelPair *) ((u8 *) stack[-3] + 8 + 0x68);
-
-        target = pair0->primary;
-        if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0xC) = (u16) stack[-1];
+        for (i = 0; i < 4; i++) {
+            if (owner->tasks[i] != NULL) {
+                owner->tasks[i]->unk0C = stack[-1];
+            }
         }
-        target = pair0->secondary;
-        if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0xC) = (u16) stack[-1];
-        }
-        target = pair1->primary;
-        if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0xC) = (u16) stack[-1];
-        }
-        target = pair1->secondary;
-        if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0xC) = (u16) stack[-1];
-        }
-    } else {
-        void **channels = (void **) (base + 0x68);
-        target = channels[index];
-        if (target != NULL) {
-            *(u16 *) ((u8 *) target + 0xC) = (u16) stack[-1];
-        }
+    } else if (owner->tasks[index] != NULL) {
+        owner->tasks[index]->unk0C = stack[-1];
     }
 }
 
@@ -697,60 +673,32 @@ void OpAllocTaskWithRateBlockAndSpawnTemplate(ActorEventRecord *record, void *st
 /**
  * @note Address: 0x8002C76C
  * @note Size: 0xC0
- * @note Match: 91% (fuzzy)
  *
- * Same "channels" family as game/ActorEventHandlerCluster_8002772C.c (see that
- * file's header comment for the shared shape and the documented
- * one-instruction `-1` broadcast-path plateau). Conditional-float
- * variant: writes `stack[-1]` (as f32, loaded once and reused) into
- * each selected channel's `+0x50` field, but only when `stack[-4]`
- * (re-read fresh for every channel, not cached) is non-zero - an
- * extra gate beyond the channel-pointer NULL check. NOT byte-matched,
- * same known gap (missing the 2nd pair's real runtime
- * `addi r3, r3, 8`).
+ * Unless argSlots[-4] is set, sets the selected tasks' unk50[0] to
+ * argSlots[-1] (index -1: all four).
  */
 void OpSetChannelFloatField0x50Conditional(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    u8 *base = (u8 *) stack[-3];
+    TaskOwner *owner = (TaskOwner *) stack[-3];
     s32 index = stack[-2];
     f32 value = *(f32 *) &stack[-1];
-    void *target;
+    s32 i;
 
     if (index == -1) {
-        ChannelPair *pair0 = (ChannelPair *) (base + 0x68);
-        ChannelPair *pair1 = (ChannelPair *) ((u8 *) stack[-3] + 8 + 0x68);
-
-        target = pair0->primary;
-        if (target != NULL) {
-            if (stack[-4] != 0) {
-                *(f32 *) ((u8 *) target + 0x50) = value;
+        for (i = 0; i < 4; i++) {
+            if (owner->tasks[i] != NULL) {
+                switch (stack[-4]) {
+                case 0:
+                    owner->tasks[i]->unk50[0] = value;
+                    break;
+                }
             }
         }
-        target = pair0->secondary;
-        if (target != NULL) {
-            if (stack[-4] != 0) {
-                *(f32 *) ((u8 *) target + 0x50) = value;
-            }
-        }
-        target = pair1->primary;
-        if (target != NULL) {
-            if (stack[-4] != 0) {
-                *(f32 *) ((u8 *) target + 0x50) = value;
-            }
-        }
-        target = pair1->secondary;
-        if (target != NULL) {
-            if (stack[-4] != 0) {
-                *(f32 *) ((u8 *) target + 0x50) = value;
-            }
-        }
-    } else {
-        void **channels = (void **) (base + 0x68);
-        target = channels[index];
-        if (target != NULL) {
-            if (stack[-4] != 0) {
-                *(f32 *) ((u8 *) target + 0x50) = value;
-            }
+    } else if (owner->tasks[index] != NULL) {
+        switch (stack[-4]) {
+        case 0:
+            owner->tasks[index]->unk50[0] = value;
+            break;
         }
     }
 }
