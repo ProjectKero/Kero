@@ -23,7 +23,6 @@
 
 #include "game/AllocPadTriggerPopupRecord.h"
 #include "game/DolphinRuntimeState.h"
-extern PadSlot *g_padStatus;
 extern u16 lbl_80167C78[12];
 
 /**

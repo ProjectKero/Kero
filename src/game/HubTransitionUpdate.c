@@ -37,7 +37,6 @@ extern f32 lbl_8029CC14; /* 1/60 - per-tick delta seconds when g_use60HzUpdate!=
 extern f32 lbl_8029CC18; /* 24*pi - promptScale's own wraparound period (24 whole periods of sin(2x)) */
 
 
-extern void *g_padStatus;
 
 /* g_hubTransitionHandlers (.data:0x80166658, size 0x1D0) starts with the 10
  * real g_hubTransitionHandlers phase function pointers (see
@@ -707,7 +706,7 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
         }
 
         phase = item->phase;
-        result = handlers[phase](item, (PadSlot *) g_padStatus, delta);
+        result = handlers[phase](item, g_padStatus, delta);
 
         /* Real disasm re-reads `item->phase` fresh for both the comparison
          * AND the prevPhase store below, rather than reusing the `phase`
@@ -734,8 +733,8 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
             }
         }
 
-        fn_800BB594(((PadSlot *) g_padStatus)->trg, delta);
-        UpdateActivePadTriggerPopupRecords(((PadSlot *) g_padStatus)->trg, delta);
+        fn_800BB594(g_padStatus->trg, delta);
+        UpdateActivePadTriggerPopupRecords(g_padStatus->trg, delta);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, delta);

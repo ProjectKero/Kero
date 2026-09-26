@@ -14,7 +14,6 @@
 #include "game/fn_80081D48.h"
 #include "game/SharedConstants.h"
 
-extern PadSlot *g_padStatus;
 
 extern s16 g_nextGameStateIndex;
 extern s32 g_gameStateFlags;

@@ -21,7 +21,7 @@
 /**
  * @note Address: 0x80026A30
  * @note Size: 0x5C
- * @note Match: 100% (fuzzy)
+ * @note Match: 99.87% (fuzzy)
  *
  * Entry 446 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
@@ -33,14 +33,14 @@
  */
 void OpTrySpendClampedCounterField0x13D8(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
-    u32 total = (u32) ((SaveSlotData *) g_currentSaveSlot)->money + *(u32 *) (lbl_8029C0D8 + 0x13D8);
+    u32 total = (u32) ((SaveSlotData *) g_currentSaveSlot)->money + lbl_8029C0D8->moneyCounter;
     u32 arg = (u32) listI[-1];
 
     if (total >= arg) {
-        *(s32 *) (lbl_8029C0D8 + 0x13E0) = *(s32 *) (lbl_8029C0D8 + 0x13D8) - arg;
+        lbl_8029C0D8->moneyClamped = lbl_8029C0D8->moneyCounter - arg;
 
-        if (*(s32 *) (lbl_8029C0D8 + 0x13E0) > 999999) {
-            *(s32 *) (lbl_8029C0D8 + 0x13E0) = 999999;
+        if (lbl_8029C0D8->moneyClamped > 999999) {
+            lbl_8029C0D8->moneyClamped = 999999;
         }
         record->result = 1;
     } else {

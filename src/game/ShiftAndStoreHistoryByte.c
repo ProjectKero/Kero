@@ -12,7 +12,7 @@
  * resets +0x2 to 0 (a counter/timer, real purpose unconfirmed).
  */
 void ShiftAndStoreHistoryByte(s32 value) {
-    u8 *ctx = lbl_8029C0D8;
+    u8 *ctx = (u8 *) lbl_8029C0D8;
 
     ctx[1] = ctx[0];
     ctx[0] = (u8) value;

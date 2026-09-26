@@ -29,7 +29,6 @@
 #include "game/Color4f.h"
 
 extern volatile BOOL g_frameUpdateSuspended;
-extern PadSlot *g_padStatus;
 extern s16 g_nextGameStateIndex;
 extern s32 g_gameStateFlags;
 

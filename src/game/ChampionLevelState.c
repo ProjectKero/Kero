@@ -156,7 +156,6 @@ extern f32 lbl_8029C96C;
 extern f32 lbl_8029C99C;
 
 
-extern PadSlot *g_padStatus;
 
 
 extern BOOL g_resetButtonPressed;

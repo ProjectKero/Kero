@@ -52,6 +52,10 @@ typedef enum PadSynthDirBits {
 
 extern PadSlot PadSlotTable[4];
 
+/* The PadSlot most recently returned by UpdatePadSystem, cached by the
+ * main loop for handlers that need the current pad state. */
+extern PadSlot *g_padStatus;
+
 void InitPadSystem(int unused);
 void ClearPadSlotFlags(u32 mask);
 void UpdatePadSlot(PADStatus *status, PadSlot *slot);

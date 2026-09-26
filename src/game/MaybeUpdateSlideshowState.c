@@ -9,7 +9,6 @@
 #include "game/fn_800BB594.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 
-extern PadSlot *g_padStatus;
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BC8B8.h"
 #include "game/sweep_800BEC50.h"

@@ -40,7 +40,6 @@ extern void fn_800C3314(VsArenaSetupState *state);
 extern void fn_800C3668(VsArenaSetupState *state);
 extern void fn_800C3A08(VsArenaSetupState *state);
 
-extern PadSlot *g_padStatus;
 
 /* Real lookup tables for VS Mode's player-setup wizard: lbl_802502B0 (0x50
  * bytes) holds several small byte tables - a character->default-frog

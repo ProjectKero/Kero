@@ -114,7 +114,7 @@ void *lbl_8029C0E8;
 u8 lbl_8029C0E4[0x4];
 void *g_gashaponState;
 u8 lbl_8029C0DC[0x4];
-u8 *lbl_8029C0D8;
+ResultsScreenContext *lbl_8029C0D8;
 u8 lbl_8029C0D0[0x8];
 u8 lbl_8029C0CC[0x4];
 f32 lbl_8029C0C8;

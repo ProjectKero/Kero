@@ -94,7 +94,6 @@
 #include "game/Color4f.h"
 
 
-extern PadSlot *g_padStatus;
 extern u8 lbl_8029C140; /* "use the shared per-actor-event tick instead of TickChampionActorManagerFrame" gate byte, see this function's own comment */
 extern u8 lbl_8029C148; /* a 2nd, unrelated gate byte selecting the lbl_8029C144 ramp direction below */
 extern f32 lbl_8029C144; /* a ramp value, incremented toward 1.0 or decremented toward 0.0 depending on lbl_8029C148 */

@@ -10,7 +10,6 @@
 #include "game/FadeUpPicwickOverlay.h"
 #include "game/TickApproachIntegratorWidget.h"
 
-extern PadSlot *g_padStatus;
 
 /* Real 1-arg signature confirmed in game/UpdateVsArenaSetupState.c/
  * game/TickChannelApproachValues.c: `s32 TickApproachIntegratorWidget(f32 *approach)`

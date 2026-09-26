@@ -29,7 +29,6 @@ extern BOOL g_resetButtonPressed;
 /* real Mersenne Twister RNG, see game/MTRandom.c - ticked once per frame here (result discarded) to keep advancing regardless of whether anything explicitly requests a random value */
  /* self-contained delay/counter state machine, never reads its would-be argument register - see this file's own investigation */
 
-extern PadSlot* g_padStatus;
 /* real role still unconfirmed. InitSoundEngineState.c zeroes this alongside
  * g_currentSaveSlot at boot-time save-slot init; game/sweep/sweep_8009C48C.c's
  * own fn_8009C48C (the real Memory Card slot-picker handler) later

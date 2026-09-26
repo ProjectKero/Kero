@@ -243,7 +243,6 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
     extern s16 g_nextGameStateIndex;
     extern s8 lbl_8029C0C4;
     extern void *g_currentSaveSlot;
-    extern PadSlot *g_padStatus;
     /* .bss render-slot-handle array (640 s32 entries, 0xA00 bytes total) -
      * the SAME array ActorEventHandlerCluster_*.c already established as
      * `extern s32 g_renderSlotHandleTable[]` (see e.g. game/ActorEventHandlerCluster_8002DC24.c's

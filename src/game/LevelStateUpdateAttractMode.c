@@ -43,7 +43,6 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/SharedConstants.h"
 
-extern PadSlot *g_padStatus;
 extern u8 lbl_8016E77C[0x28]; /* Attract Mode's own 10-entry per-state dispatch table, see typedef comment below */
 extern f32 g_colorQuantizeScale255[2];
 

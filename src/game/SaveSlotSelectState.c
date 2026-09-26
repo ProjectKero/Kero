@@ -50,7 +50,6 @@
 extern void *g_currentSaveSlot;
 extern s16 g_gameStateIndex;
 extern s16 g_nextGameStateIndex;
-extern PadSlot *g_padStatus;
 #include "game/StereoMonoModeThunk.h"
 
 /* .data:0x8016EFF0 - the 18-entry phase-handler dispatch table this file's

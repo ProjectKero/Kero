@@ -37,7 +37,6 @@ extern BOOL g_resetButtonPressed;
 /* real global pad-state cache, mirrored right after every UpdatePadSystem
  * call - see game/MainLoop.c's own `g_padStatus = padStatus;` for the
  * confirmed twin pattern this one follows. */
-extern PadSlot* g_padStatus;
 
 /* Real interactive language-select menu (found via user recollection that
  * one exists right after the boot splash, before the main menu) - a 2-way

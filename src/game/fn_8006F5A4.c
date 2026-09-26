@@ -29,7 +29,7 @@ extern void fn_800BA818(WidgetRecord *record, s32 c);
  * purposes unconfirmed beyond the struct offsets.
  */
 void fn_8006F550(s32 a, s32 b, s32 c) {
-    WidgetRecord *record = *(WidgetRecord **) (lbl_8029C0D8 + 0xc);
+    WidgetRecord *record = *(WidgetRecord **) ((u8 *) lbl_8029C0D8 + 0xc);
 
     if (record != NULL) {
         *((u8 *) record + 0x12) = (u8) a;

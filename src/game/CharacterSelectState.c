@@ -52,7 +52,6 @@
 #include "game/CharacterSelectState.h"
 
 /* still-unclaimed neighbor - real 5-arg signature confirmed via this call site only */
-extern PadSlot *g_padStatus;
 extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
 extern f32 lbl_8029E540; /* 0.5 */
 extern f32 lbl_8029E544; /* 8.0 */

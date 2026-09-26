@@ -19,5 +19,5 @@ extern BOOL MaybeTestFlagBit1(u32 *ptr);
  * larger undertaking out of scope here.
  */
 s32 ForwardToMaybeTestFlagBit1ForGameStateResults(void) {
-    return MaybeTestFlagBit1(*(u32 **) (lbl_8029C0D8 + 0x13CC));
+    return MaybeTestFlagBit1(*(u32 **) ((u8 *) lbl_8029C0D8 + 0x13CC));
 }
