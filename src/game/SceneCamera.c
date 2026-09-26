@@ -21,19 +21,21 @@ extern const f32 lbl_8029FD94; /* shortest usable vector length */
  * `eye` and `target` coincide or no usable up vector is found. The eye
  * position itself is left for the caller.
  *
- * NonMatching: the up-vector projection allocates f0-f5 differently
- * (21 instructions).
+ * NonMatching: the two fallback projections load and allocate their
+ * operands differently (9 instructions).
  */
 BOOL SetSceneCameraLookAt(SceneCamera *camera, Vec *eye, Vec *target, Vec *up) {
     Vec forward;
     Vec side;
     Vec axis;
     f32 length;
+    f32 dot;
 
     if (ComputeNormalizedDelta(&forward.x, &eye->x, &target->x) < lbl_8029FD94) {
         return FALSE;
     }
-    ScaleAddVec(&side, &forward, -DotVec(up, &forward), up);
+    dot = DotVec(up, &forward);
+    ScaleAddVec(&side, &forward, -dot, up);
     if (lbl_8029FD94 > (length = ComputeDistance3D(&side.x))) {
         axis.x = lbl_8029FD90;
         axis.y = lbl_8029FD80;
