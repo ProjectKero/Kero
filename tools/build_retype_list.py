@@ -91,6 +91,19 @@ def propose(name, decls, sym):
             if t not in defs:
                 users[t] += len(w)
         specific = [t for t in users if strip_const(t.replace(' []', '')) not in BYTEISH]
+        # users split between pointers and integers: the object holds a
+        # pointer (integer declarations are pointers stored as ints)
+        ptr_users = [t for t in users if t.endswith('*')]
+        int_users = [t for t in users if strip_const(t) in WORD_TYPES]
+        if ptr_users and int_users:
+            typed = [t for t in ptr_users if strip_const(t) not in ('void *', 'u8 *')]
+            if len(set(typed)) > 1:
+                return '?', 'investigate', f'users declare several pointer types ({", ".join(sorted(set(typed)))}) and integers'
+            t = typed[0] if typed else ('u8 *' if 'u8 *' in users else 'void *')
+            split = '; split the slot (step 3)' if size == '8' else ''
+            return t, 'medium', (f'users split: {sum(users[x] for x in ptr_users)} pointer and '
+                                 f'{sum(users[x] for x in int_users)} integer ({", ".join(sorted(set(int_users)))}) '
+                                 f'declarations; it holds a pointer, so fix the integer users too{split}')
         if len(specific) == 1:
             t = specific[0]
             four = t.endswith('*') or strip_const(t) in WORD_TYPES
