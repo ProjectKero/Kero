@@ -13,7 +13,7 @@
  *
  * Same render-state Tev-preset shape as MaybeDrawLanguageSelectMenu's
  * own inline setup (game/LanguageSelectMenuDraw.c) and
- * MaybeInitTevSlotPresets (game/TevSlotPresets.c) - a 3-stage Tev
+ * ThpGXYuv2RgbSetup (game/TevSlotPresets.c) - a 3-stage Tev
  * config plus channel 0/2 params, only flushing if `flush` is nonzero.
  */
 void MaybeSetTevPresetA(s32 flush) {

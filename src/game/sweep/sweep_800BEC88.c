@@ -4,16 +4,15 @@
  * "fn_"/"lbl_" here as an unconfirmed placeholder. Needed real types for
  * m2c's 2 M2C_UNK guesses: g_renderState is the project's known
  * message/UI GX-state blob (see game/AttachMessageTextureCacheEntry.c and
- * others), fn_8007B4DC's signature is m2c's own call-site inference
- * (still undecompiled, not independently confirmed). */
+ * others). */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
-#include "game/sweep/fn_8007B4DC.h"
+#include "game/ThpPlayer.h"
 #include "game/RenderPipelineState.h"
 
 
 void fn_800BEC88(void *arg0) {
 
-    M2C_FIELD(arg0, s32 *, 8) = fn_8007B4DC(M2C_FIELD(arg0, s32 *, 0xC), &g_renderState.renderMode, M2C_FIELD(arg0, s32 *, 0x1C), M2C_FIELD(arg0, s32 *, 0x20), M2C_FIELD(arg0, s32 *, 0x24), M2C_FIELD(arg0, s32 *, 0x28));
+    M2C_FIELD(arg0, s32 *, 8) = ThpPlayerDrawCurrentFrame(M2C_FIELD(arg0, ThpPlayer **, 0xC), &g_renderState.renderMode, M2C_FIELD(arg0, s32 *, 0x1C), M2C_FIELD(arg0, s32 *, 0x20), M2C_FIELD(arg0, s32 *, 0x24), M2C_FIELD(arg0, s32 *, 0x28));
 
 }

@@ -31,8 +31,10 @@ def parse(spec_text):
         if not line.startswith('@@@ '):
             i += 1
             continue
-        parts = line[4:].split()
-        path, mode = parts[0], (parts[1] if len(parts) > 1 else '')
+        path, mode = line[4:].strip(), ''
+        head, _, last = path.rpartition(' ')
+        if head and last in ('all', 'create'):
+            path, mode = head, last
         i += 1
         if i >= len(lines) or lines[i] != '<<<':
             sys.exit('expected <<< after header for %s' % path)

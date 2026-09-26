@@ -15,8 +15,95 @@
 #include "game/fn_8007A674.h"
 #include <dolphin/thp.h>
 
-/* The THP audio DMA callback (game code at 0x8007B310). */
-extern void fn_8007B310(void);
+
+/**
+ * @note Address: 0x8007B310
+ * @note Size: 0x168
+ *
+ * THPAudioMixCallback, the AI DMA callback: queues the other half of the
+ * player's sound buffer and mixes the next movie audio into it, on top
+ * of the audio system's own output when there is one.
+ */
+void ThpAudioMixCallback(void) {
+    ThpPlayer *player = g_thpPlayer;
+    BOOL interrupt;
+
+    if (player == NULL) {
+        return;
+    }
+    if (player->audioSystem == 0) {
+        player->soundBufferIndex ^= 1;
+        AIInitDMA((u32) player->soundBuffer[player->soundBufferIndex], sizeof(player->soundBuffer[0]));
+        interrupt = OSEnableInterrupts();
+        fn_8007AE10(player, player->soundBuffer[player->soundBufferIndex], NULL, 160);
+    } else {
+        if (player->audioSystem == 1) {
+            if (player->lastAudioBuffer != NULL) {
+                player->curAudioBuffer = player->lastAudioBuffer;
+            }
+            player->oldAIDCallback();
+            player->lastAudioBuffer = OSPhysicalToCached(AIGetDMAStartAddr());
+        } else {
+            player->oldAIDCallback();
+            player->curAudioBuffer = OSPhysicalToCached(AIGetDMAStartAddr());
+        }
+        player->soundBufferIndex ^= 1;
+        AIInitDMA((u32) player->soundBuffer[player->soundBufferIndex], sizeof(player->soundBuffer[0]));
+        interrupt = OSEnableInterrupts();
+        if (player->curAudioBuffer != NULL) {
+            DCInvalidateRange(player->curAudioBuffer, sizeof(player->soundBuffer[0]));
+        }
+        fn_8007AE10(player, player->soundBuffer[player->soundBufferIndex], player->curAudioBuffer, 160);
+    }
+    DCFlushRange(player->soundBuffer[player->soundBufferIndex], sizeof(player->soundBuffer[0]));
+    OSRestoreInterrupts(interrupt);
+}
+
+/**
+ * @note Address: 0x8007B478
+ * @note Size: 0x64
+ * @note Match: 100.00% (fuzzy)
+ *
+ * THPPlayerDrawDone: returns every frame that has been drawn to the
+ * decoder's free list.
+ */
+void ThpPlayerDrawDone(ThpPlayer *player) {
+    OSMessage textureSet;
+
+    if (player != NULL) {
+        while (TRUE) {
+            textureSet = PopUsedTextureSet(player);
+            if (textureSet == NULL) {
+                break;
+            }
+            PushFreeTextureSet(player, textureSet);
+        }
+    }
+}
+
+/**
+ * @note Address: 0x8007B4DC
+ * @note Size: 0xC0
+ *
+ * THPPlayerDrawCurrentFrame: draws the displayed frame at (`x`, `y`) and
+ * returns its frame number, or -1 when there is nothing to show.
+ */
+s32 ThpPlayerDrawCurrentFrame(ThpPlayer *player, GXRenderModeObj *rmode, s32 x, s32 y, s32 polygonWidth,
+                              s32 polygonHeight) {
+    s32 frame;
+
+    if (player != NULL && player->isOpen && player->state != 0 && player->dispTextureSet != NULL) {
+        ThpGXYuv2RgbSetup(rmode);
+        fn_8007A70C(player->dispTextureSet->yTexture, player->dispTextureSet->uTexture,
+                    player->dispTextureSet->vTexture, x, y, player->videoInfo.xSize, player->videoInfo.ySize,
+                    polygonWidth, polygonHeight);
+        ThpGXRestore();
+        frame = (player->dispTextureSet->frameNumber + player->initReadFrame) % player->header.numFrames;
+    } else {
+        frame = -1;
+    }
+    return frame;
+}
 
 extern const f32 lbl_8029E368; /* 100.0f */
 
@@ -522,7 +609,7 @@ ThpPlayer *ThpPlayerInit(s32 audioSystem) {
     player->soundBufferIndex = 0;
     player->lastAudioBuffer = NULL;
     player->curAudioBuffer = NULL;
-    player->oldAIDCallback = AIRegisterDMACallback(fn_8007B310);
+    player->oldAIDCallback = AIRegisterDMACallback(ThpAudioMixCallback);
     if (player->oldAIDCallback == NULL && player->audioSystem != 0) {
         AIRegisterDMACallback(NULL);
         OSRestoreInterrupts(interrupt);

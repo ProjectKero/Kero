@@ -4,7 +4,7 @@
 #include "game/MaybeSetSlotOption.h"
 #include "game/TevStageSetters.h"
 #include "game/DrawEngineFlush.h"
-#include "game/fn_8007ACA0.h"
+#include "game/ThpPlayer.h"
 #include "game/RenderPipelineState.h"
 
 
@@ -21,7 +21,7 @@ extern s32 lbl_8029E354;
  * Resets render slots 0-4 to fixed TEV color/blend presets, sets render
  * options 0x10B-0x10D, and links slots 0-3 via SetTevSwapModeTable.
  */
-void MaybeInitTevSlotPresets(void) {
+void ThpGXYuv2RgbSetup(GXRenderModeObj *rmode) {
     SetTexCoordGenCount(2);
     DisableTexCoordGen(0, 1, 4, 0x3C);
     DisableTexCoordGen(1, 1, 4, 0x3C);
@@ -88,6 +88,6 @@ void MaybeInitTevSlotPresets(void) {
  * own `flags & 0x200` condition). Was previously unclaimed; sole real
  * caller at 0x8007b55c, itself still fully unclaimed.
  */
-void fn_8007ACA0(void) {
+void ThpGXRestore(void) {
     GXSetTevColor(GX_TEVREG0, *(GXColor *) &g_renderState.tevColorCache[0]);
 }

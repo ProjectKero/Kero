@@ -5,6 +5,7 @@
 #include <dolphin/ai.h>
 #include <dolphin/os.h>
 #include <dolphin/vi.h>
+#include <dolphin/gx.h>
 #include "game/StreamBuffer.h"
 
 /* The game's THP movie player: the Dolphin SDK THPPlayer sample adapted to
@@ -133,6 +134,15 @@ extern ThpPlayer *g_thpPlayer;
 /* Still undecompiled parts of the player: */
 BOOL fn_80079D70(ThpPlayer *player, s32 priority, void *data); /* CreateAudioDecodeThread */
 BOOL fn_8007A3A0(ThpPlayer *player, s32 priority, void *data); /* CreateVideoDecodeThread */
+void fn_8007A70C(u8 *yTexture, u8 *uTexture, u8 *vTexture, s32 x, s32 y, u32 textureWidth, u32 textureHeight,
+                 s32 polygonWidth, s32 polygonHeight); /* THPGXYuv2RgbDraw */
+void fn_8007AE10(ThpPlayer *player, s16 *destination, s16 *source, u32 sampleCount); /* MixAudio */
+
+void ThpGXYuv2RgbSetup(GXRenderModeObj *rmode);
+void ThpGXRestore(void);
+void ThpAudioMixCallback(void);
+s32 ThpPlayerDrawCurrentFrame(ThpPlayer *player, GXRenderModeObj *rmode, s32 x, s32 y, s32 polygonWidth,
+                              s32 polygonHeight);
 
 OSMessage PopDecodedAudioBuffer(ThpPlayer *player, s32 flags);
 OSMessage PopDecodedTextureSet(ThpPlayer *player, s32 flags);
