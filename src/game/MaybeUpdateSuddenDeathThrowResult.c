@@ -53,8 +53,8 @@ extern f32 lbl_8029DEEC, lbl_8029DEF0, lbl_8029DEF4, lbl_8029DEF8, lbl_8029DEFC;
  * counter (`sub->unkC`/`unkD`, incremented/decremented like a small
  * deque, capped at 4-5 entries) rather than by any per-character
  * selector, and is a completely different array (different base, index
- * source, and value domain) than the confirmed per-character costume
- * tables `lbl_8016E728`/`lbl_801677F8` (game/LevelStateAttractMode.c) -
+ * source, and value domain) than the per-character
+ * voice-bank tables `lbl_8016E728`/`g_sfxBanks` (game/LevelStateAttractMode.c) -
  * those are indexed by `g_levelTransitionParams` at level-SETUP time,
  * not by anything derived from this per-throw slot counter. No pointer
  * table referencing the project's trophy/name string blob

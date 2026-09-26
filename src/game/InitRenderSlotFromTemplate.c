@@ -97,7 +97,7 @@ typedef struct {
  * unconditionally, even when `link` is NULL), fn_8012C428(link) if
  * `link` is non-NULL, finishing with SwitchAnimChannel(actor, 0).
  */
-Actor *AllocRenderSlotFromKey(void *a, s32 key) {
+Actor *AllocRenderSlotFromKey(char **msfPath, char *key) {
     ActorManager *mgr = g_actorManager;
     void *link;
     Actor *actor;
@@ -105,23 +105,23 @@ Actor *AllocRenderSlotFromKey(void *a, s32 key) {
     RawWords3 vecA;
     RawWords3 vecB;
 
-    link = LookupRenderSlotKeyRecordFast(mgr->renderSlotLookupTable, (const char *) key, &vecA, &vecB);
+    link = LookupRenderSlotKeyRecordFast(mgr->renderSlotLookupTable, key, &vecA, &vecB);
     if (link != NULL) {
-        void *rec = LookupRenderSlotKeyRecordSlow(mgr->renderSlotLookupTable, (const char *) key, (u32 *) ((u8 *) link + 0x50));
+        void *rec = LookupRenderSlotKeyRecordSlow(mgr->renderSlotLookupTable, key, (u32 *) ((u8 *) link + 0x50));
         *(RawWords8 *) ((u8 *) link + 0x10) = *(RawWords8 *) rec;
     } else {
         s32 size;
-        u8 *blob = (u8 *) LoadDvdAssetEntry(a, &size);
+        u8 *blob = (u8 *) LoadDvdAssetEntry(msfPath, &size);
 
         if (blob != NULL) {
             s32 off1 = *(s32 *) (blob + 4);
             s32 off2 = *(s32 *) (blob + 8);
 
-            link = InsertRenderSlotKeyRecordFast(mgr->renderSlotLookupTable, (const char *) key, blob + off1, off2 - off1, &vecA, &vecB);
+            link = InsertRenderSlotKeyRecordFast(mgr->renderSlotLookupTable, key, blob + off1, off2 - off1, &vecA, &vecB);
             if (link != NULL) {
                 s32 off2b = *(s32 *) (blob + 8);
                 s32 off3 = *(s32 *) (blob + 0xc);
-                void *rec = InsertRenderSlotKeyRecordSlow(mgr->renderSlotLookupTable, (const char *) key, blob + off2b, off3 - off2b, (u32 *) ((u8 *) link + 0x50));
+                void *rec = InsertRenderSlotKeyRecordSlow(mgr->renderSlotLookupTable, key, blob + off2b, off3 - off2b, (u32 *) ((u8 *) link + 0x50));
                 *(RawWords8 *) ((u8 *) link + 0x10) = *(RawWords8 *) rec;
             }
 

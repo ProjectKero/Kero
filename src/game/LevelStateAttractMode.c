@@ -1,4 +1,6 @@
 #include <dolphin/types.h>
+#include "game/ModelAsset.h"
+#include "game/SfxBank.h"
 #include "game/StateAssetTable.h"
 #include "game/MainLoop.h"
 #include "game/ActorManager.h"
@@ -46,8 +48,7 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/SharedConstants.h"
 extern s32 g_textClearColor;
-extern u8 lbl_8016E728[0x14]; /* per-player character/costume selection lookup, see this file's own comment */
-extern u8 lbl_801677F8[]; /* costume/character record table indexed by lbl_8016E728's own result * 8, real stride/shape unconfirmed */
+extern u8 lbl_8016E728[0x14]; /* character -> g_sfxBanks voice bank index */
 extern u8 g_levelTable[40 * 0x2C]; /* the SAME 40-entry course table game/NewGameSetup.c reads (stride 0x2C) */
 extern u8 lbl_8029BD80; /* NewGameSetup.c's own multi-tick counter, -1 = idle */
 extern s16 lbl_8029C15C[6]; /* NewGameSetup.c's own pre-shuffled course-table index buffer */
@@ -94,17 +95,17 @@ extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStat
  *    list), just picking a themed background tint instead of streaming a
  *    whole new asset archive.
  *
- * 3) Per-player character/costume claiming: walks each participating
- *    player (bounded by `g_levelTransitionParams[2]`, the same "player
- *    count" field Champion's own init copies) and, for each one, looks up
- *    a costume/character index via `lbl_8016E728[g_levelTransitionParams[
- *    finisherIndex+4]]`, then claims it via `LoadAndPlayAmbientTrackFromDvd`/`fn_800CCDE4` if
- *    not already claimed - real per-player setup, not present in
- *    Champion's own init at all. CONFIRMED 2026-09-10: in this state's
+ * 3) Per-player voice banks: for each participating player (bounded by
+ *    `g_levelTransitionParams[2]`, the same "player count" field Champion's
+ *    own init copies), maps the player's character through
+ *    `lbl_8016E728[g_levelTransitionParams[finisherIndex+4]]` to a
+ *    `g_sfxBanks` entry and loads it via `LoadAndPlayAmbientTrackFromDvd`
+ *    unless `fn_800CCDE4` finds it loaded - not present in Champion's own
+ *    init at all. CONFIRMED 2026-09-10: in this state's
  *    only real caller chain (`StartNewGameSetup`, see game/NewGameSetup.c's
  *    own top comment), `g_levelTransitionParams[4]` was never set by a real
  *    character-select screen - it holds a randomly-seeded "starting hole"
- *    value reused as a costume index instead, explaining the "random-
+ *    value reused as a character index instead, explaining the "random-
  *    looking" attract-mode character the user remembers.
  *
  * Also allocates a "main actor" via `AllocActor(3, 0, -1)` and a handful
@@ -215,8 +216,7 @@ void MaybeInitLevelStateAttractMode(void) {
     for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++) {
         u8 *tmpl = (u8 *) &g_resolvedCourseHandle.templates[i];
         u8 kind = tmpl[0];
-        void *obj = fn_800ABFE0(actorManager, &lbl_801677F8[(kind - 1) * 8],
-            (void *) *(s32 *) (lbl_801677F8 + kind * 8 - 4));
+        void *obj = fn_800ABFE0(actorManager, &g_courseEntityModels[kind - 1].msfPath, g_courseEntityModels[kind - 1].name);
 
         if (obj != NULL) {
             void *sub = *(void **) ((u8 *) obj + 0x74);
@@ -285,11 +285,10 @@ void MaybeInitLevelStateAttractMode(void) {
     fn_80010238(ctx);
     SetSyncDvdRead();
 
-    /* Per-player character/costume claim - see this function's own top
-     * comment. */
+    /* Load each player's character voice bank unless it is already loaded. */
     for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
         u8 pick = lbl_8016E728[((u8 *) &g_levelTransitionParams)[4 + i]];
-        if (fn_800CCDE4(*(s32 *) (lbl_801677F8 + pick * 8)) == -1) {
+        if (fn_800CCDE4(g_sfxBanks[pick].id) == -1) {
             LoadAndPlayAmbientTrackFromDvd(i + 4, pick);
         }
     }

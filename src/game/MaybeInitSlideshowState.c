@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/DvdAssetPaths.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/MainLoop.h"
 #include "game/ActorManager.h"
@@ -22,7 +23,6 @@
 #include "game/Color4f.h"
 
 #include "game/SetScreenFadeOverlayEasingType.h"
-extern s32 lbl_8029BC5C; /* the slideshow's own DVD asset-table entry, forwarded to LoadDvdAssetEntry - sibling of lbl_8029BC60 used elsewhere */
 
 /**
  * @note Address: 0x80082D30
@@ -68,7 +68,7 @@ void MaybeInitSlideshowState(void) {
     memset(blob, 0, 0x38);
 
     SetDvdReadMode(1);
-    asset = (u8 *) LoadDvdAssetEntry(&lbl_8029BC5C, &assetSize);
+    asset = (u8 *) LoadDvdAssetEntry(&g_modeSelCatPath, &assetSize);
     SetSyncDvdRead();
 
     if (asset != NULL) {

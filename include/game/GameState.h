@@ -309,7 +309,7 @@ typedef enum GameStateIndex {
                                        * own inline cursor/exclusion-bitmask switch. `init`
                                        * allocates/zeroes the blob, resets the actor manager/font
                                        * atlases, loads this screen's own DVD asset
-                                       * (`lbl_8029BC60`) into 2 message-texture-cache slots, and
+                                       * (`g_mapSelCatPath`) into 2 message-texture-cache slots, and
                                        * seeds the shared screen-fade overlay via SetScreenFadeOverlayThresholds. `update`
                                        * advances a wrapping `highlightPulsePhase` float (a 2D
                                        * highlight-glow pulse, not a rotation angle) by real elapsed
@@ -665,13 +665,11 @@ typedef enum GameStateIndex {
                                        * better name here.
                                        *
                                        * Real behavior: `init` (game/LevelStateStrokePlay.c) is a near-verbatim
-                                       * sibling of Attract Mode's own init, with 6 confirmed real differences
+                                       * sibling of Attract Mode's own init, with 5 confirmed real differences
                                        * (a UI-rect setup call, `WriteS16RecordFields`, that is its ONLY call site in the
                                        * entire retail binary; an extra ambient-sound-channel 7..4 reset that runs
                                        * at INIT time, not just exit; a `g_currentSaveSlot->0xC8` propagation into
-                                       * 2 `g_levelTransitionParams` fields; a SEPARATE per-kind entity-template
-                                       * table, `lbl_80167778`, from the one used for per-player costume claiming,
-                                       * `lbl_801677F8` - Attract Mode's own init uses ONE table for both; no
+                                       * 2 `g_levelTransitionParams` fields; no
                                        * "already-shuffled round-data" special case; and a `MaybeCreateFadeTask()`
                                        * registration) - see that file's own top comment for the full writeup.
                                        *

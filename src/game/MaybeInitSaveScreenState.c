@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/DvdAssetPaths.h"
 #include "game/StateAssetTable.h"
 #include "game/SaveSlotSelectState.h"
 #include "game/MainLoop.h"
@@ -30,10 +31,6 @@
 #include "game/FadeColors.h"
 #include "game/Color4f.h"
 
-extern char *g_saveTexCatPath; /* "savetex.cat" - slot 7 of the 12-slot .sdata:0x8029BC50 texture-catalog
-                                 * table, see game/HubTransitionEntry.c's own extern comment for the full
-                                 * slot list and game/HubTransitionEntry.c's own g_titleCatPath (slot 2) for
-                                 * the established naming convention. */
 
 /* Real signature is the 4-register shape (entry/srcPtr/size/flags) - see
  * game/FlushMessageTextureCacheEntry.h's own comment and

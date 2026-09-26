@@ -16,6 +16,6 @@
  * load failed, if the loaded blob isn't "LZ"-magic-tagged, or if the
  * allocation/decompression failed.
  */
-void *LoadDvdAssetEntry(void *tableEntry, s32 *sizeOut);
+void *LoadDvdAssetEntry(char **path, s32 *sizeOut);
 
 #endif

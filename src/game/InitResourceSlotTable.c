@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
+#include "game/DvdAssetPaths.h"
 #include "game/InitResourceSlotTable.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/GameHeap.h"
 
-extern s32 lbl_8029BC50; /* a single DVD asset-table entry slot (a `char*` format-string address, forwarded verbatim to LoadDvdAssetEntry - see that header's own comment) - not otherwise referenced elsewhere yet */
 extern void *lbl_8029C178; /* the loaded resource-descriptor blob itself - kept alive (never freed here) since every lbl_8029C17C slot's own +0 pointer points INTO it */
 extern u8 *lbl_8029C17C; /* base of the 0xC-byte-stride array this function builds - see game/GetIndirectArrayField0x8.c's own extern */
 extern s32 lbl_8029C180; /* cached slot count, read by fn_800B9AAC/fn_800B9AEC's own callers elsewhere */
@@ -13,7 +13,7 @@ extern s32 lbl_8029C180; /* cached slot count, read by fn_800B9AAC/fn_800B9AEC's
  * @note Size: 0x9C
  * @note Match: 100% (fuzzy)
  *
- * Loads a resource-descriptor blob (LoadDvdAssetEntry(&lbl_8029BC50,
+ * Loads a resource-descriptor blob (LoadDvdAssetEntry(&g_commTexCatPath,
  * &size)) shaped as a leading `s32 count` followed by `count` relative
  * `s32` offsets, then builds the shared 0xC-byte-stride slot array
  * (`lbl_8029C17C`, see game/fn_800B9AAC.c/game/fn_800B9AEC.c/game/
@@ -26,7 +26,7 @@ extern s32 lbl_8029C180; /* cached slot count, read by fn_800B9AAC/fn_800B9AEC's
  */
 void InitResourceSlotTable(void) {
     s32 size;
-    void *blob = LoadDvdAssetEntry(&lbl_8029BC50, &size);
+    void *blob = LoadDvdAssetEntry(&g_commTexCatPath, &size);
     s32 count;
     u8 *slot;
     s32 i;

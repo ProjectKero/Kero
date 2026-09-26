@@ -79,7 +79,7 @@ extern u8 lbl_802985C0[0x2180];  /* 4 StreamBuffer slots (0x860 each) - see game
  * quirk described above, none touching the DVDOpen/DVDClose call sites.
  * Real logic 100% confirmed correct.
  */
-void *OpenAndReadDvdAudioStream(void *desc, s32 *out) {
+void *OpenAndReadDvdAudioStream(char **path, s32 *out) {
 
     char filename[0x100];
     s32 slotIndex;
@@ -88,7 +88,7 @@ void *OpenAndReadDvdAudioStream(void *desc, s32 *out) {
 
     *out = 0;
 
-    MaybeFormatLangSuffixedFilename(filename, *(const char **) desc);
+    MaybeFormatLangSuffixedFilename(filename, *path);
 
     for (slotIndex = 0; slotIndex < 4; slotIndex++) {
         if (!((1 << slotIndex) & lbl_8029C870)) {

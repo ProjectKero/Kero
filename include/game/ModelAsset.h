@@ -1,0 +1,26 @@
+#ifndef GAME_MODELASSET_H
+#define GAME_MODELASSET_H
+
+#include <dolphin/types.h>
+
+/* A model file and the render-slot key it is registered under;
+ * fn_800ABFE0(mgr, &asset->msfPath, asset->name) spawns it. */
+typedef struct ModelAsset {
+    char *msfPath;
+    char *name;
+} ModelAsset;
+
+typedef struct ScaledModelAsset {
+    char *msfPath;
+    char *name;
+    f32 scale;
+} ScaledModelAsset;
+
+/* Course select: the planet models, by course kind. */
+extern ScaledModelAsset g_courseSelectModels[6];
+/* Results podium parts. */
+extern ModelAsset g_podiumPartModels[23];
+/* Course entity models, by entity kind - 1. */
+extern ModelAsset g_courseEntityModels[16];
+
+#endif

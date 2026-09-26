@@ -12,6 +12,6 @@
  * r3 "for free" at the sole real call site, and `tableEntry` was a
  * genuine dropped argument, not dead - see game/fn_800AD458.c's own
  * corrected doc comment). */
-s32 ResolveCourseHandle(ActorManager *actorManager, void *tableEntry);
+s32 ResolveCourseHandle(ActorManager *actorManager, char **path);
 
 #endif

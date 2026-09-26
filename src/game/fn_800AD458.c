@@ -141,7 +141,7 @@ static inline void CopyBlob0x48(void *dst, void *src) {
  *    extern with a wider type here would hide the real callee signature
  *    and was rejected - the header stays honest, this stays open.
  */
-void fn_800AD458(ActorManager *actorManager, void *arg1, s32 arg2, s32 arg3) {
+void fn_800AD458(ActorManager *actorManager, char **path, s32 arg2, s32 arg3) {
     s32 i;
     u8 *rec;
     void *nextNode;
@@ -152,7 +152,7 @@ void fn_800AD458(ActorManager *actorManager, void *arg1, s32 arg2, s32 arg3) {
     actorManager->spawnQueueBHead = NULL;
     actorManager->field0x18 = NULL;
     actorManager->field0x14 = 0;
-    ResolveCourseHandle(actorManager, arg1);
+    ResolveCourseHandle(actorManager, path);
 
     for (i = 0; i < 3; i++) {
         rec = (u8 *) &g_resolvedCourseHandle.themeRecords[i];

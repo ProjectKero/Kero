@@ -1,4 +1,6 @@
 #include <dolphin/types.h>
+#include "game/ModelAsset.h"
+#include "game/SfxBank.h"
 #include "game/StateAssetTable.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/MainLoop.h"
@@ -713,9 +715,7 @@ void ExitLevelStateStrokePlay(void) {
 }
 
 extern s8 lbl_8029C142; /* StrokePlay's own per-mode state byte, see game/StateByte8029C142Cluster.c's own getter/setter cluster (reached via g_actorEventOpcodeTable) */
-extern void *lbl_80167778[32]; /* StrokePlay's OWN per-kind entity-template record table (alternating record/data-slot pointer pairs, see game/sweep_data/sweep_data_80167448.c) - a DIFFERENT table than lbl_801677F8 below, confirmed via disasm (this function's entity-spawn loop indexes lbl_80167778, its later per-player costume-claim loop indexes lbl_801677F8 - Attract Mode's own init uses lbl_801677F8 for BOTH) */
 extern u8 lbl_8016E4A8[0x14]; /* per-player character/costume selection lookup, see game/LevelStateAttractMode.c's own comment */
-extern u8 lbl_801677F8[]; /* costume/character record table indexed by lbl_8016E4A8's own result * 8, same table Attract Mode's init uses for its own per-player costume claim */
 extern f32 lbl_8029E8A0; /* initial gauge value, StrokePlay's own copy of Attract Mode's lbl_8029E9E0 */
 extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 */
 
@@ -750,7 +750,7 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 
  * the project that GAME_STATE_STROKE_PLAY is a real, intentionally
  * implemented alternate ruleset, not leftover/misassigned content.
  *
- * 6 confirmed real structural differences from Attract Mode's own init
+ * 5 confirmed real structural differences from Attract Mode's own init
  * (itself already a documented sibling of Champion's, see that file's own
  * top comment for the shared baseline):
  *
@@ -783,25 +783,14 @@ extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 
  *    `g_levelTransitionParams` byte fields (`+0xE` and `+0x32`) right after
  *    the zone-descriptor copy - not present in Attract Mode's init at all.
  *
- * 4) The entity-template spawn loop indexes a DIFFERENT table
- *    (`lbl_80167778`, this state's own 32-entry alternating
- *    record/data-slot pointer array) than the LATER per-player
- *    costume-claim loop (`lbl_801677F8`, the SAME table Attract Mode's own
- *    init uses for both purposes) - confirmed via disasm (2 separate
- *    `lis`/`addi` base materializations, 0x80 bytes apart). Every other
- *    field-level access shape inside the spawn loop itself (per-entity
- *    `obj->0x17/0x10/0x18/0x1A/0x74/0x38/0x3C/0x40`, the 8-float
- *    `memcpy`-shaped block from `tmpl+0x18`, `g_renderSlotHandleTable` render-slot
- *    registration) is otherwise byte-identical to Attract Mode's own loop.
- *
- * 5) No "already-shuffled round-data" special case: Attract Mode's own init
+ * 4) No "already-shuffled round-data" special case: Attract Mode's own init
  *    has an extra block (gated on `lbl_8029BD80`) that feeds a pre-shuffled
  *    `NewGameSetup.c` course-table entry into the newly spawned main actor's
  *    height/pitch fields when this level was entered via the "Start a game"
  *    flow. StrokePlay's init has NO such block anywhere - it goes straight
  *    from the per-player registration loop into the entity-spawn loop.
  *
- * 6) Also zeroes a field at `ctx+0x11C` (real semantic unconfirmed, kept as
+ * 5) Also zeroes a field at `ctx+0x11C` (real semantic unconfirmed, kept as
  *    a raw offset store), alongside the usual `ctx+0x7C` clear at the very
  *    end - Attract Mode's own init has no equivalent `ctx+0x11C` store.
  *    CORRECTED 2026-09-06: this bullet used to also claim
@@ -954,15 +943,11 @@ void InitLevelStateStrokePlay(void) {
         }
     }
 
-    /* Entity-template spawn loop - indexes THIS state's own lbl_80167778
-     * table (not lbl_801677F8, see this function's own top comment). Every
-     * per-entity field shape below is otherwise identical to Attract Mode's
-     * own equivalent loop. */
+    /* Course entity spawn loop, the same as Attract Mode's. */
     for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++) {
         u8 *tmpl = (u8 *) &g_resolvedCourseHandle.templates[i];
         u8 kind = tmpl[0];
-        void *obj = fn_800ABFE0(actorManager, (u8 *) lbl_80167778 + (kind - 1) * 8,
-            (void *) *(s32 *) ((u8 *) lbl_80167778 + kind * 8 - 4));
+        void *obj = fn_800ABFE0(actorManager, &g_courseEntityModels[kind - 1].msfPath, g_courseEntityModels[kind - 1].name);
 
         if (obj != NULL) {
             void *sub = *(void **) ((u8 *) obj + 0x74);
@@ -1033,12 +1018,10 @@ void InitLevelStateStrokePlay(void) {
     fn_80010238(ctx);
     SetSyncDvdRead();
 
-    /* Per-player character/costume claim - back to lbl_801677F8, the SAME
-     * table Attract Mode's own init uses (see this function's own top
-     * comment). */
+    /* Load each player's character voice bank unless it is already loaded. */
     for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
         u8 pick = lbl_8016E4A8[((u8 *) &g_levelTransitionParams)[4 + i]];
-        if (fn_800CCDE4(*(s32 *) (lbl_801677F8 + pick * 8)) == -1) {
+        if (fn_800CCDE4(g_sfxBanks[pick].id) == -1) {
             LoadAndPlayAmbientTrackFromDvd(i + 4, pick);
         }
     }

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SfxBank.h"
 #include "game/GameHeap.h"
 #include "game/AmbientSoundChannelState.h"
 #include "game/fn_800A112C.h"
@@ -12,11 +13,6 @@
  * with (not conflicting with) this file's per-channel `loadedTrackId`
  * at slot [N]'s offset 4. */
 
-/* Real ambient-track descriptor table (.data:0x801677F8, 0xC0 bytes = 24
- * entries of 8 bytes each) - real field layout beyond the offset-4 track
- * ID this function reads is unconfirmed. */
-extern u8 lbl_801677F8[0xC0];
-
 /* StopAmbientTrack's real body is not yet ported. */
 
 /**
@@ -24,7 +20,7 @@ extern u8 lbl_801677F8[0xC0];
  * @note Size: 0xE0
  * @note Match: 79%
  *
- * Loads and starts an ambient/music track (from lbl_801677F8[trackIndex])
+ * Loads sound bank g_sfxBanks[trackIndex]
  * on the given ambient sound channel slot, unless that slot is already
  * playing the same track. Called twice from game/GameBoot.c right after
  * the language-select confirm (channel 0 <- track 0x14, channel 1 <- track
@@ -44,17 +40,17 @@ extern u8 lbl_801677F8[0xC0];
  */
 s32 MaybePlayAmbientTrack(s32 channel, s32 trackIndex) {
     AmbientSoundChannelState *chanState = &g_ambientSoundChannelState[channel];
-    s32 *track = (s32 *) (lbl_801677F8 + trackIndex * 8);
+    SfxBankEntry *track = &g_sfxBanks[trackIndex];
     void *scratch;
     u32 handle;
     s32 loadedSize;
 
-    if (track[0] == chanState->loadedTrackId) {
+    if (track->id == chanState->loadedTrackId) {
         return -1;
     }
 
     StopAmbientTrack(channel);
-    chanState->loadedTrackId = track[0];
+    chanState->loadedTrackId = track->id;
 
     /* scratch is never passed into OpenAndReadDvdAudioStream or read again, but the free
      * happens AFTER the call, not before it - so this isn't a preflight
@@ -66,7 +62,7 @@ s32 MaybePlayAmbientTrack(s32 channel, s32 trackIndex) {
      * available, rather than receiving an explicit buffer arg. Not
      * confirmed - OpenAndReadDvdAudioStream's body isn't ported yet. */
     scratch = GameHeapAlloc(0x400000);
-    handle = (u32) OpenAndReadDvdAudioStream(track + 1, &loadedSize);
+    handle = (u32) OpenAndReadDvdAudioStream(&track->path, &loadedSize);
     GameHeapFree(scratch);
 
     if (handle != 0) {
@@ -76,7 +72,7 @@ s32 MaybePlayAmbientTrack(s32 channel, s32 trackIndex) {
     }
 
     if (handle != 0) {
-        return fn_800CD660(track[0], handle);
+        return fn_800CD660(track->id, handle);
     }
 
     return -1;

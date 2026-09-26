@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/DvdAssetPaths.h"
 #include "game/SongBank.h"
 #include "game/LoadDvdAssetEntry.h"
 
@@ -10,7 +11,6 @@
  * extern here for the same reason that file gives for its own slot 5
  * (awardtex%s.cat) etc.: every other slot is still independently
  * referenced only from still-unported code. */
-extern char *lbl_8029BC7C;
 
 /* 16 consecutive 8-byte metadata records read alongside songs.pack's own
  * offset table (1 per song) - real per-field meaning not confirmed, see
@@ -34,7 +34,7 @@ void LoadSongBank(void) {
 
     MaybeInitSongBankTable(0x10);
 
-    buf = (u8 *) LoadDvdAssetEntry(&lbl_8029BC7C, &size);
+    buf = (u8 *) LoadDvdAssetEntry(&g_songsPackPath, &size);
     if (buf != NULL) {
         u32 *offsets = (u32 *) buf;
 

@@ -54,6 +54,8 @@
 #include "game/MusicTrackTable.h"
 #include "game/sweep_data/sweep_data_80143640.h"
 #include "game/StateAssetTable.h"
+#include "game/ModelAsset.h"
+#include "game/SfxBank.h"
 
 #pragma force_active on
 
@@ -75,12 +77,12 @@ extern u8 lbl_8029CC30[];
 extern u8 lbl_8029CC38[];
 extern u8 lbl_8029CC40[];
 extern u8 lbl_8029CC48[];
-extern u8 lbl_8029CC50[];
-extern u8 lbl_8029CC58[];
-extern u8 lbl_8029CC60[];
-extern u8 lbl_8029CC68[];
-extern u8 lbl_8029CC70[];
-extern u8 lbl_8029CC78[];
+extern char lbl_8029CC50[];
+extern char lbl_8029CC58[];
+extern char lbl_8029CC60[];
+extern char lbl_8029CC68[];
+extern char lbl_8029CC70[];
+extern char lbl_8029CC78[];
 extern u8 lbl_8029CC80[];
 extern u8 lbl_8029CC88[];
 extern u8 lbl_8029CC90[];
@@ -104,29 +106,29 @@ extern u8 lbl_8029CD18[];
 extern u8 lbl_8029CD20[];
 extern u8 lbl_8029CD28[];
 extern u8 lbl_8029CD30[];
-extern u8 lbl_8029CD38[];
-extern u8 lbl_8029CD40[];
-extern u8 lbl_8029CD48[];
-extern u8 lbl_8029CD50[];
-extern u8 lbl_8029CD58[];
-extern u8 lbl_8029CD60[];
-extern u8 lbl_8029CD68[];
-extern u8 lbl_8029CD70[];
-extern u8 lbl_8029CD78[];
-extern u8 lbl_8029CD80[];
-extern u8 lbl_8029CD88[];
-extern u8 lbl_8029CD90[];
-extern u8 lbl_8029CD98[];
-extern u8 lbl_8029CDA0[];
-extern u8 lbl_8029CDA8[];
-extern u8 lbl_8029CDB0[];
-extern u8 lbl_8029CDB8[];
-extern u8 lbl_8029CDC0[];
-extern u8 lbl_8029CDC8[];
-extern u8 lbl_8029CDD0[];
-extern u8 lbl_8029CDD8[];
-extern u8 lbl_8029CDE0[];
-extern u8 lbl_8029CDE8[];
+extern char lbl_8029CD38[];
+extern char lbl_8029CD40[];
+extern char lbl_8029CD48[];
+extern char lbl_8029CD50[];
+extern char lbl_8029CD58[];
+extern char lbl_8029CD60[];
+extern char lbl_8029CD68[];
+extern char lbl_8029CD70[];
+extern char lbl_8029CD78[];
+extern char lbl_8029CD80[];
+extern char lbl_8029CD88[];
+extern char lbl_8029CD90[];
+extern char lbl_8029CD98[];
+extern char lbl_8029CDA0[];
+extern char lbl_8029CDA8[];
+extern char lbl_8029CDB0[];
+extern char lbl_8029CDB8[];
+extern char lbl_8029CDC0[];
+extern char lbl_8029CDC8[];
+extern char lbl_8029CDD0[];
+extern char lbl_8029CDD8[];
+extern char lbl_8029CDE0[];
+extern char lbl_8029CDE8[];
 extern u8 lbl_8029CDF0[];
 extern u8 lbl_8029CDF8[];
 extern u8 lbl_8029CE00[];
@@ -142,40 +144,40 @@ extern u8 lbl_8029CE48[];
 extern u8 lbl_8029CE50[];
 extern u8 lbl_8029CE58[];
 extern u8 lbl_8029CE60[];
-extern u8 lbl_8029CE68[];
-extern u8 lbl_8029CE70[];
-extern u8 lbl_8029CE78[];
-extern u8 lbl_8029CE80[];
-extern u8 lbl_8029CE88[];
-extern u8 lbl_8029CE90[];
-extern u8 lbl_8029CE98[];
-extern u8 lbl_8029CEA0[];
-extern u8 lbl_8029CEA8[];
-extern u8 lbl_8029CEB0[];
-extern u8 lbl_8029CEB8[];
-extern u8 lbl_8029CEC0[];
-extern u8 lbl_8029CEC8[];
-extern u8 lbl_8029CED0[];
-extern u8 lbl_8029CED8[];
-extern u8 lbl_8029CEE0[];
-extern u8 lbl_8029CEE8[];
-extern u8 lbl_8029CEF0[];
-extern u8 lbl_8029CEF8[];
-extern u8 lbl_8029CF00[];
-extern u8 lbl_8029CF08[];
-extern u8 lbl_8029CF10[];
-extern u8 lbl_8029CF18[];
-extern u8 lbl_8029CF20[];
-extern u8 lbl_8029CF28[];
-extern u8 lbl_8029CF30[];
-extern u8 lbl_8029CF38[];
-extern u8 lbl_8029CF40[];
-extern u8 lbl_8029CF48[];
-extern u8 lbl_8029CF50[];
-extern u8 lbl_8029CF58[];
-extern u8 lbl_8029CF60[];
-extern u8 lbl_8029CF68[];
-extern u8 lbl_8029CF70[];
+extern char lbl_8029CE68[];
+extern char lbl_8029CE70[];
+extern char lbl_8029CE78[];
+extern char lbl_8029CE80[];
+extern char lbl_8029CE88[];
+extern char lbl_8029CE90[];
+extern char lbl_8029CE98[];
+extern char lbl_8029CEA0[];
+extern char lbl_8029CEA8[];
+extern char lbl_8029CEB0[];
+extern char lbl_8029CEB8[];
+extern char lbl_8029CEC0[];
+extern char lbl_8029CEC8[];
+extern char lbl_8029CED0[];
+extern char lbl_8029CED8[];
+extern char lbl_8029CEE0[];
+extern char lbl_8029CEE8[];
+extern char lbl_8029CEF0[];
+extern char lbl_8029CEF8[];
+extern char lbl_8029CF00[];
+extern char lbl_8029CF08[];
+extern char lbl_8029CF10[];
+extern char lbl_8029CF18[];
+extern char lbl_8029CF20[];
+extern char lbl_8029CF28[];
+extern char lbl_8029CF30[];
+extern char lbl_8029CF38[];
+extern char lbl_8029CF40[];
+extern char lbl_8029CF48[];
+extern char lbl_8029CF50[];
+extern char lbl_8029CF58[];
+extern char lbl_8029CF60[];
+extern char lbl_8029CF68[];
+extern char lbl_8029CF70[];
 
 char *g_stateAssetTable[52] = {
     (void*)lbl_8029CC20,
@@ -232,7 +234,7 @@ char *g_stateAssetTable[52] = {
     (void*)lbl_801438DC,
 };
 
-void *lbl_80167518[7] = {
+char *lbl_80167518[7] = {
     (void*)lbl_8014395C,
     (void*)lbl_8014396C,
     (void*)lbl_8014397C,
@@ -250,25 +252,13 @@ void *lbl_80167534[5] = {
     (void*)lbl_801439FC,
 };
 
-void *lbl_80167548[18] = {
-    (void*)lbl_80143A0C,
-    (void*)lbl_8029CC50,
-    (void*)0x3e800000,
-    (void*)lbl_80143A18,
-    (void*)lbl_8029CC58,
-    (void*)0x3e6147ae,
-    (void*)lbl_80143A24,
-    (void*)lbl_8029CC60,
-    (void*)0x3eb33333,
-    (void*)lbl_80143A30,
-    (void*)lbl_8029CC68,
-    (void*)0x3eb33333,
-    (void*)lbl_80143A3C,
-    (void*)lbl_8029CC70,
-    (void*)0x3eb33333,
-    (void*)lbl_80143A48,
-    (void*)lbl_8029CC78,
-    (void*)0x3e6147ae,
+ScaledModelAsset g_courseSelectModels[6] = {
+    {lbl_80143A0C, lbl_8029CC50, 0.25f},
+    {lbl_80143A18, lbl_8029CC58, 0.22f},
+    {lbl_80143A24, lbl_8029CC60, 0.35f},
+    {lbl_80143A30, lbl_8029CC68, 0.35f},
+    {lbl_80143A3C, lbl_8029CC70, 0.35f},
+    {lbl_80143A48, lbl_8029CC78, 0.22f},
 };
 
 void *lbl_80167590[46] = {
@@ -320,53 +310,30 @@ void *lbl_80167590[46] = {
     (void*)lbl_8029CD30,
 };
 
-void *lbl_80167648[46] = {
-    (void*)lbl_80143B68,
-    (void*)lbl_8029CD38,
-    (void*)lbl_80143B74,
-    (void*)lbl_8029CD40,
-    (void*)lbl_80143B80,
-    (void*)lbl_8029CD48,
-    (void*)lbl_80143B8C,
-    (void*)lbl_8029CD50,
-    (void*)lbl_80143B98,
-    (void*)lbl_8029CD58,
-    (void*)lbl_80143BA4,
-    (void*)lbl_8029CD60,
-    (void*)lbl_80143BB0,
-    (void*)lbl_8029CD68,
-    (void*)lbl_80143BBC,
-    (void*)lbl_8029CD70,
-    (void*)lbl_80143BC8,
-    (void*)lbl_8029CD78,
-    (void*)lbl_80143BD4,
-    (void*)lbl_8029CD80,
-    (void*)lbl_80143BE0,
-    (void*)lbl_8029CD88,
-    (void*)lbl_80143BEC,
-    (void*)lbl_8029CD90,
-    (void*)lbl_80143BF8,
-    (void*)lbl_8029CD98,
-    (void*)lbl_80143C04,
-    (void*)lbl_8029CDA0,
-    (void*)lbl_80143C10,
-    (void*)lbl_8029CDA8,
-    (void*)lbl_80143C1C,
-    (void*)lbl_8029CDB0,
-    (void*)lbl_80143C28,
-    (void*)lbl_8029CDB8,
-    (void*)lbl_80143C34,
-    (void*)lbl_8029CDC0,
-    (void*)lbl_80143C40,
-    (void*)lbl_8029CDC8,
-    (void*)lbl_80143C4C,
-    (void*)lbl_8029CDD0,
-    (void*)lbl_80143C58,
-    (void*)lbl_8029CDD8,
-    (void*)lbl_80143C64,
-    (void*)lbl_8029CDE0,
-    (void*)lbl_80143C70,
-    (void*)lbl_8029CDE8,
+ModelAsset g_podiumPartModels[23] = {
+    {lbl_80143B68, lbl_8029CD38},
+    {lbl_80143B74, lbl_8029CD40},
+    {lbl_80143B80, lbl_8029CD48},
+    {lbl_80143B8C, lbl_8029CD50},
+    {lbl_80143B98, lbl_8029CD58},
+    {lbl_80143BA4, lbl_8029CD60},
+    {lbl_80143BB0, lbl_8029CD68},
+    {lbl_80143BBC, lbl_8029CD70},
+    {lbl_80143BC8, lbl_8029CD78},
+    {lbl_80143BD4, lbl_8029CD80},
+    {lbl_80143BE0, lbl_8029CD88},
+    {lbl_80143BEC, lbl_8029CD90},
+    {lbl_80143BF8, lbl_8029CD98},
+    {lbl_80143C04, lbl_8029CDA0},
+    {lbl_80143C10, lbl_8029CDA8},
+    {lbl_80143C1C, lbl_8029CDB0},
+    {lbl_80143C28, lbl_8029CDB8},
+    {lbl_80143C34, lbl_8029CDC0},
+    {lbl_80143C40, lbl_8029CDC8},
+    {lbl_80143C4C, lbl_8029CDD0},
+    {lbl_80143C58, lbl_8029CDD8},
+    {lbl_80143C64, lbl_8029CDE0},
+    {lbl_80143C70, lbl_8029CDE8},
 };
 
 void *lbl_80167700[30] = {
@@ -402,90 +369,50 @@ void *lbl_80167700[30] = {
     (void*)lbl_8029CE60,
 };
 
-void *lbl_80167778[32] = {
-    (void*)lbl_80143D30,
-    (void*)lbl_8029CE68,
-    (void*)lbl_80143D3C,
-    (void*)lbl_8029CE70,
-    (void*)lbl_80143D48,
-    (void*)lbl_8029CE78,
-    (void*)lbl_80143D54,
-    (void*)lbl_8029CE80,
-    (void*)lbl_80143D60,
-    (void*)lbl_8029CE88,
-    (void*)lbl_80143D6C,
-    (void*)lbl_8029CE90,
-    (void*)lbl_80143D60,
-    (void*)lbl_8029CE88,
-    (void*)lbl_80143D78,
-    (void*)lbl_8029CE98,
-    (void*)lbl_80143D84,
-    (void*)lbl_80143D94,
-    (void*)lbl_80143DA0,
-    (void*)lbl_80143DB0,
-    (void*)lbl_80143DBC,
-    (void*)lbl_8029CEA0,
-    (void*)lbl_80143DC8,
-    (void*)lbl_8029CEA8,
-    (void*)lbl_80143DD4,
-    (void*)lbl_80143DE4,
-    (void*)lbl_80143D3C,
-    (void*)lbl_8029CE70,
-    (void*)lbl_80143DF0,
-    (void*)lbl_8029CEB0,
-    (void*)lbl_80143DFC,
-    (void*)lbl_80143E0C,
+ModelAsset g_courseEntityModels[16] = {
+    {lbl_80143D30, lbl_8029CE68},
+    {lbl_80143D3C, lbl_8029CE70},
+    {lbl_80143D48, lbl_8029CE78},
+    {lbl_80143D54, lbl_8029CE80},
+    {lbl_80143D60, lbl_8029CE88},
+    {lbl_80143D6C, lbl_8029CE90},
+    {lbl_80143D60, lbl_8029CE88},
+    {lbl_80143D78, lbl_8029CE98},
+    {lbl_80143D84, lbl_80143D94},
+    {lbl_80143DA0, lbl_80143DB0},
+    {lbl_80143DBC, lbl_8029CEA0},
+    {lbl_80143DC8, lbl_8029CEA8},
+    {lbl_80143DD4, lbl_80143DE4},
+    {lbl_80143D3C, lbl_8029CE70},
+    {lbl_80143DF0, lbl_8029CEB0},
+    {lbl_80143DFC, lbl_80143E0C},
 };
 
-void *lbl_801677F8[48] = {
-    (void*)0x00000017,
-    (void*)lbl_8029CEB8,
-    (void*)0x00000016,
-    (void*)lbl_8029CEC0,
-    (void*)0x00000015,
-    (void*)lbl_8029CEC8,
-    (void*)0x00000012,
-    (void*)lbl_8029CED0,
-    (void*)0x00000013,
-    (void*)lbl_8029CED8,
-    (void*)0x00000011,
-    (void*)lbl_8029CEE0,
-    (void*)0x00000010,
-    (void*)lbl_8029CEE8,
-    (void*)0x00000003,
-    (void*)lbl_8029CEF0,
-    (void*)0x0000000f,
-    (void*)lbl_8029CEF8,
-    (void*)0x0000000e,
-    (void*)lbl_8029CF00,
-    (void*)0x0000000d,
-    (void*)lbl_8029CF08,
-    (void*)0x0000000c,
-    (void*)lbl_8029CF10,
-    (void*)0x0000000b,
-    (void*)lbl_8029CF18,
-    (void*)0x0000000a,
-    (void*)lbl_8029CF20,
-    (void*)0x00000009,
-    (void*)lbl_8029CF28,
-    (void*)0x00000008,
-    (void*)lbl_8029CF30,
-    (void*)0x00000007,
-    (void*)lbl_8029CF38,
-    (void*)0x00000006,
-    (void*)lbl_8029CF40,
-    (void*)0x00000005,
-    (void*)lbl_8029CF48,
-    (void*)0x00000004,
-    (void*)lbl_8029CF50,
-    (void*)0x00000014,
-    (void*)lbl_8029CF58,
-    (void*)0x00000002,
-    (void*)lbl_8029CF60,
-    (void*)0x00000001,
-    (void*)lbl_8029CF68,
-    (void*)0x00000000,
-    (void*)lbl_8029CF70,
+SfxBankEntry g_sfxBanks[24] = {
+    {23, lbl_8029CEB8},
+    {22, lbl_8029CEC0},
+    {21, lbl_8029CEC8},
+    {18, lbl_8029CED0},
+    {19, lbl_8029CED8},
+    {17, lbl_8029CEE0},
+    {16, lbl_8029CEE8},
+    {3, lbl_8029CEF0},
+    {15, lbl_8029CEF8},
+    {14, lbl_8029CF00},
+    {13, lbl_8029CF08},
+    {12, lbl_8029CF10},
+    {11, lbl_8029CF18},
+    {10, lbl_8029CF20},
+    {9, lbl_8029CF28},
+    {8, lbl_8029CF30},
+    {7, lbl_8029CF38},
+    {6, lbl_8029CF40},
+    {5, lbl_8029CF48},
+    {4, lbl_8029CF50},
+    {20, lbl_8029CF58},
+    {2, lbl_8029CF60},
+    {1, lbl_8029CF68},
+    {0, lbl_8029CF70},
 };
 
 /* Real SongBankSourceEntry[0x10] (see include/game/SongBank.h /

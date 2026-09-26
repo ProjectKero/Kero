@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/DvdAssetPaths.h"
 #include "game/StateAssetTable.h"
 #include "game/ActorManager.h"
 #include "game/DvdReadMode.h"
@@ -25,7 +26,6 @@
 #include "game/RenderPipelineState.h"
 #include "game/DolphinRuntimeState.h"
 
-extern s32 lbl_8029BC74; /* .sdata, real 4-byte constant, address-taken and handed to fn_800ABFE0 - real meaning unconfirmed */
 
 extern f32 lbl_8029E034;
 extern f32 lbl_8029E048;
@@ -67,7 +67,7 @@ extern f32 lbl_8029E0DC;
  *
  * `state->0x14` ("child", same field/name MaybeExitGashaponState.c's own
  * top comment already documents) is set from `fn_800ABFE0(g_actorManager,
- * &lbl_8029BC74, &lbl_8014A2C0[0x2C])`'s return; when non-NULL, a real
+ * &g_gashpongMsfPath, &lbl_8014A2C0[0x2C])`'s return; when non-NULL, a real
  * child-init block runs: clears bits 0x68000040 of `child->0x10`, writes
  * 6 real float fields (+0x38/+0x40/+0x44/+0x4C/+0x5C/+0x64 - from a fixed
  * set of .sdata2 constants, `lbl_8029E0B4` reused for both +0x44 and
@@ -151,7 +151,7 @@ void MaybeInitGashaponState(void) {
     SetDvdReadMode(1);
     fn_800AD458(actorManager, &g_stateAssetTable[3], 0, 0);
 
-    *(void **) (state + 0x14) = fn_800ABFE0(actorManager, &lbl_8029BC74, tbl->name);
+    *(void **) (state + 0x14) = fn_800ABFE0(actorManager, &g_gashpongMsfPath, tbl->name);
     child = *(void **) (state + 0x14);
     if (child != NULL) {
         s32 mask = *(s32 *) ((u8 *) child + 0x10);

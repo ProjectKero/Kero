@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-Actor *AllocRenderSlotFromKey(void *a, s32 key);
+Actor *AllocRenderSlotFromKey(char **msfPath, char *key);
 
 #endif

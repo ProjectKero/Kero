@@ -250,7 +250,7 @@
      - MaybeInitCourseSelectState (0x80047010, still undecompiled asm)
        references g_stateAssetTable/g_stateAssetTable directly at .text:0x80047088
        (two back-to-back asset-preload calls via fn_800AD458, second one
-       passing lbl_80167548 = g_stateAssetTable+0x100).
+       passing g_courseSelectModels = g_stateAssetTable+0x100).
      - MaybeUpdateCourseSelectState (0x80046A8C) dispatches per-frame via a
        function-pointer table lbl_8016850C[3..14] (sweep_data_80167448.c
        lines 1545-1561), indexed by a byte field at the state struct's

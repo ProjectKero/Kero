@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/DvdAssetPaths.h"
 #include "game/MainLoop.h"
 #include "game/ActorManager.h"
 #include "game/DvdReadMode.h"
@@ -48,7 +49,6 @@
  * build a filename - see game/LoadDvdAssetEntry.c and game/OpenAndReadDvdAudioStream.c),
  * so this table's own per-entry layout still isn't pinned down by this
  * call alone. */
-extern s32 lbl_80167518[7];
 extern s32 g_textClearColor;
 extern f32 lbl_8029C8DC;
 

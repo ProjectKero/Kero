@@ -1,4 +1,6 @@
 #include <dolphin/types.h>
+#include "game/SfxBank.h"
+#include "game/DvdAssetPaths.h"
 #include "game/StateAssetTable.h"
 #include "game/MainLoop.h"
 #include "game/ActorManager.h"
@@ -82,8 +84,6 @@ extern u8 *lbl_8029C040; /* "who just leveled up an unlock" descriptor, real sha
 
 extern struct { f32 a, b; } lbl_8016C3C0[0xA]; /* podium-slot position table, see game/sweep_data/sweep_data_8016A5F8.c */
 extern u8 lbl_8016C458[0x14];  /* costume/state remap table, see that same file's own comment */
-extern u8 lbl_801677F8[];      /* costume/character record table indexed by lbl_8016C458's own result * 8 */
-extern void *lbl_8029BC64;     /* DVD asset table entry for this state's own message/UI texture data */
 #include "game/ScreenFadeOverlay.h"
 #include "game/ResolvedCourseHandle.h"
 extern u16 lbl_8029C070;       /* course/table-index selector, see game/GameBoot.c's own use */
@@ -601,16 +601,14 @@ void MaybeExitResultsState(void) {
  * by matching rank byte and copies it into a local `+0x98` field on this
  * state's own per-player record array - display-only.
  *
- * Loads this state's own message/UI texture entry (`lbl_8029BC64`) via
+ * Loads this state's own message/UI texture entry (`g_awardTexCatPath`) via
  * `LoadDvdAssetEntry`, splits it into 2 message-texture-cache slots
  * (`ctx+0x80`/`ctx+0x8C`) via `MaybeFlushTextureCacheEntry`
  * (called here with the confirmed real 4-register shape - see that
  * function's own header comment), then for every player, remaps their
- * costume/state byte through `lbl_8016C458`/`lbl_801677F8` (the same
- * remap-table family Attract Mode/Stroke Play use for per-player costume
- * claiming) and calls `LoadAndPlayAmbientTrackFromDvd` if the resulting record lookup
- * (`fn_800CCDE4`) fails - a per-player "make sure this costume's assets
- * are resident" check, not a scoring step.
+ * character through `lbl_8016C458` to a voice bank in `g_sfxBanks` and
+ * loads it via `LoadAndPlayAmbientTrackFromDvd` unless `fn_800CCDE4` finds
+ * it already loaded.
  *
  * Finally allocates the 4 per-player `ScaleRecord*` widgets
  * (`ctx+0x13BC..0x13C8`, see `game/ConditionalHeapFree2.c`'s own
@@ -709,7 +707,7 @@ void MaybeInitResultsState(void) {
 
     {
         s32 entrySize;
-        s32 *entry = (s32 *) LoadDvdAssetEntry(&lbl_8029BC64, &entrySize);
+        s32 *entry = (s32 *) LoadDvdAssetEntry(&g_awardTexCatPath, &entrySize);
 
         if (entry != NULL) {
             s32 off0 = entry[1];
@@ -725,13 +723,7 @@ void MaybeInitResultsState(void) {
     for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
         u8 costume = lbl_8016C458[g_levelTransitionParams.players[i].id];
 
-        /* Real bug fixed: was passing the raw record address instead of
-         * dereferencing it - fn_800CCDE4's real signature takes a plain
-         * s32 value (see its own header), matching the SAME
-         * `*(s32 *)(lbl_801677F8 + idx * 8)` pattern already used by
-         * LevelStateAttractMode.c/LevelStateStrokePlay.c's own identical
-         * costume-claim loops against this same table. */
-        if (fn_800CCDE4(*(s32 *) (lbl_801677F8 + costume * 8)) == -1) {
+        if (fn_800CCDE4(g_sfxBanks[costume].id) == -1) {
             LoadAndPlayAmbientTrackFromDvd(i + 4, costume);
         }
     }

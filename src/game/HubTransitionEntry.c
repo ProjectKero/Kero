@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/DvdAssetPaths.h"
 #include "game/game.h"
 #include "game/DvdReadMode.h"
 #include "game/GameState.h"
@@ -16,19 +17,6 @@
  * Kept local rather than switching to the shared header. */
 #include "game/FlushMessageTextureCacheEntry.h"
 
-/* Real "title%s.cat" DVD-format-string slot (.sdata:0x8029BC58) - the 3rd
- * (index 2) of 12 consecutive 4-byte string-pointer slots at
- * .sdata:0x8029BC50-0x8029BC7C, confirmed via a raw pointer scan of the
- * retail DOL cross-checked against the real FST (orig/GKREB2/GKRE01.iso):
- * commtex%s.cat, gametex%s.cat, title%s.cat, modesel.cat, mapsel%s.cat,
- * awardtex%s.cat, loadtex%s.cat, savetex.cat, catapult.msf, gashpong.msf,
- * hand.msf, songs.pack (only this one slot renamed/claimed so far - the
- * other 11 are each independently referenced elsewhere in still-unported
- * code, left as lbl_8029BC5C.. for now). The retail disc's `title_en.cat`/
- * `title_sp.cat` (362KB/368KB) is the REAL missing title-screen asset this
- * project's title-screen investigation was looking for - see this
- * function's own comment below and kero_mainloop_exoskeleton memory. */
-extern char *g_titleCatPath;
 
 /* Real 4-argument call shape confirmed via THIS function's own disasm:
  * r3(entry)/r4(srcPtr)/r5(size)/r6(flags) are ALL populated at every one

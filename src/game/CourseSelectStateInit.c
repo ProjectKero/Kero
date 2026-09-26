@@ -1,4 +1,6 @@
 #include <dolphin/types.h>
+#include "game/ModelAsset.h"
+#include "game/DvdAssetPaths.h"
 #include "game/StateAssetTable.h"
 #include "game/SelectScreenState.h"
 #include "game/MainLoop.h"
@@ -37,7 +39,6 @@
 #include "game/fn_800B9AEC.h"
 #include "game/ResolvedCourseHandle.h"
 
-extern u8 lbl_80167548[0x48]; /* shared per-course-kind descriptor table (0xC-byte stride: +0 kind id, +4 a word forwarded straight to fn_800ABFE0/AllocRenderSlotFromKey as its own 3rd arg, +8 a float used as a per-kind position/scale value) - see game/sweep_data/sweep_data_80167448.c */
 #include "game/ScreenFadeOverlay.h"
 extern f32 lbl_8029D390; /* 0.0 */
 extern f32 lbl_8029D384; /* 1.0 */
@@ -57,7 +58,6 @@ extern f32 lbl_8029D3FC; /* -4.5 */
 #include "game/FlushMessageTextureCacheEntry.h"
 #include "game/RenderPipelineState.h"
 #include "game/DolphinRuntimeState.h"
-extern void *lbl_8029BC60; /* this screen's own DVD asset table entry - see this function's own comment about the shared address with CharacterSelectState.c */
 extern s32 lbl_8029C040; /* cleared to 0 right before the LoadDvdAssetEntry call below - real meaning unconfirmed */
 
 /**
@@ -71,7 +71,7 @@ extern s32 lbl_8029C040; /* cleared to 0 right before the LoadDvdAssetEntry call
  * asset tables via fn_800AD458, then does the REAL 3D CAROUSEL SETUP:
  *
  * 1) Spawns/configures a PRIMARY planet actor via
- *    fn_800ABFE0(actorManager, lbl_80167548, lbl_80167548[1]) and builds
+ *    fn_800ABFE0(actorManager, g_courseSelectModels, g_courseSelectModels[1]) and builds
  *    its own Y-axis rotation submatrix by calling
  *    game/BuildRotationMatrices.c's own `fn_801420F8(mtx, pi)` - a REAL
  *    Mtx44 rotation-matrix build (Mtx44Identity + SinCosPoly), copying the
@@ -141,8 +141,7 @@ void MaybeInitCourseSelectState(void) {
 
     fn_800AD458(actorManager, g_stateAssetTable, 0, 0);
 
-    primaryActor = fn_800ABFE0(actorManager, lbl_80167548,
-        (void *) *(s32 *) (lbl_80167548 + 4));
+    primaryActor = fn_800ABFE0(actorManager, &g_courseSelectModels[0].msfPath, g_courseSelectModels[0].name);
     state->field0x1C = primaryActor;
     if (primaryActor != NULL) {
         u8 *a = (u8 *) primaryActor;
@@ -168,7 +167,7 @@ void MaybeInitCourseSelectState(void) {
         a[0x17] = 8;
         sub = *(u8 **) (a + 0x74);
         *(f32 *) (sub + 0x18) = lbl_8029D390;
-        *(f32 *) (sub + 0x80) = *(f32 *) (lbl_80167548 + 8);
+        *(f32 *) (sub + 0x80) = g_courseSelectModels[0].scale;
         *(f32 *) (sub + 0x128) = *(f32 *) (a + 0x30) - *(f32 *) (a + 0x24);
 
         SnapActorToGroundHeight(a);
@@ -178,8 +177,8 @@ void MaybeInitCourseSelectState(void) {
 
     for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++) {
         u8 *tmpl = (u8 *) &g_resolvedCourseHandle.templates[i];
-        u8 *kindRow = lbl_80167548 + tmpl[0] * 0xc;
-        void *actor = fn_800ABFE0(actorManager, kindRow, (void *) *(s32 *) (kindRow + 4));
+        ScaledModelAsset *kind = &g_courseSelectModels[tmpl[0]];
+        void *actor = fn_800ABFE0(actorManager, &kind->msfPath, kind->name);
 
         state->planetActors[i] = actor;
         if (actor == NULL) {
@@ -210,7 +209,7 @@ void MaybeInitCourseSelectState(void) {
             sub = *(u8 **) (a + 0x74);
             *(f32 *) (sub + 0x18) = lbl_8029D384;
             *(u16 *) (sub + 0x78) = tmpl[0];
-            *(f32 *) (sub + 0x80) = *(f32 *) (kindRow + 8);
+            *(f32 *) (sub + 0x80) = kind->scale;
             *(f32 *) (sub + 0x128) = *(f32 *) (a + 0x30) - *(f32 *) (a + 0x24);
 
             fn_801420F8(rotMtx, *(f32 *) (tmpl + 0x14));
@@ -262,7 +261,7 @@ void MaybeInitCourseSelectState(void) {
     /* fresh course DVD asset entry, unpack 5 of the 6 message-texture-
      * cache slots (skipping texCacheEntry16C's own [off1,off2) byte range
      * entirely - real, not a bug, see that field's own struct comment) -
-     * same shell as game/CharacterSelectState.c's own Init. `lbl_8029BC60`
+     * same shell as game/CharacterSelectState.c's own Init. `g_mapSelCatPath`
      * is the SAME real address CharacterSelectState.c's own Init loads its
      * asset table entry from - either a genuinely shared "current menu
      * screen's own DVD asset slot" global reused across several one-
@@ -275,7 +274,7 @@ void MaybeInitCourseSelectState(void) {
         s32 off0, off1, off2, off3, off4, off5;
 
         lbl_8029C040 = 0;
-        asset = (u8 *) LoadDvdAssetEntry(&lbl_8029BC60, &sizeOut);
+        asset = (u8 *) LoadDvdAssetEntry(&g_mapSelCatPath, &sizeOut);
 
         if (asset != NULL) {
             off0 = *(s32 *) (asset + 4);

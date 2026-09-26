@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ModelAsset.h"
 #include "game/ActorManager.h"
 #include "game/fn_800ABFE0.h"
 #include "game/SetAnimChannelNodeFlag.h"
@@ -11,9 +12,6 @@ extern void *lbl_8029C0D8; /* results-screen context blob, see game/ResultsState
 extern u8 lbl_8016C48C[0x4C]; /* see game/sweep_data/sweep_data_8016A5F8.c's own comment - only the
                                  * first 0x3C bytes (20 rows of 3 signed part-id bytes, -1/0xFF
                                  * terminated) are used by this function */
-extern void *lbl_80167648[46]; /* see game/sweep_data/sweep_data_80167448.c's own comment - 23
-                                  * 2-pointer (8-byte) rows, same fn_800ABFE0(actorManager, &row,
-                                  * row[1]) shape as game/CourseSelectStateInit.c's own kindRow */
 extern u32 lbl_8016998C[6]; /* see game/sweep_data/sweep_data_801696EC.c - really a 24-byte table,
                                 byte-indexed here by part id; 0xFF is a per-part "no anim channel"
                                 sentinel */
@@ -34,7 +32,7 @@ extern const f32 lbl_8029E00C; /* .sdata2:0x8029E00C, real meaning unconfirmed *
  *
  * `lbl_8016C48C[rank*3 .. rank*3+2]` is a row of up to 3 signed part-id
  * bytes (negative = stop, most ranks only have 1 real part). Each part id
- * indexes an 8-byte row of `lbl_80167648` (a pointer pair, same
+ * indexes an 8-byte row of `g_podiumPartModels` (a pointer pair, same
  * `fn_800ABFE0(actorManager, &row, row[1])` template-spawn shape already
  * confirmed by `game/CourseSelectStateInit.c`'s own `kindRow` call sites)
  * to spawn one actor record via `fn_800ABFE0`.
@@ -92,8 +90,8 @@ void *SpawnResultsPodiumActor(s32 rank) {
         }
 
         {
-            u8 *kindRow = (u8 *) lbl_80167648 + partId * 8;
-            rec = fn_800ABFE0(actorManager, kindRow, (void *) *(s32 *) (kindRow + 4));
+            ModelAsset *part = &g_podiumPartModels[partId];
+            rec = fn_800ABFE0(actorManager, &part->msfPath, part->name);
 
             /* Every field access below through `lbl_8029C0D8` deliberately
              * re-derefs the global pointer + its own `+0x18` count field

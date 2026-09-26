@@ -10,7 +10,7 @@
  * game/LevelStateAttractMode.c's/game/LevelStateStrokePlay.c's scene-entity
  * spawn loops, and game/ResultsState.c's podium-scene loop, which only
  * consumes the position/angle sub-fields):
- *  - kind: selects which per-course-kind descriptor row (lbl_80167548-style
+ *  - kind: selects which per-course-kind descriptor row (g_courseSelectModels-style
  *    tables) to spawn from.
  *  - actorField0x17: copied verbatim into the spawned actor's own +0x17
  *    byte.

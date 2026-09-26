@@ -14,8 +14,8 @@
  * game/InitRenderSlotFromTemplate.c/SetTargetIdAndFlag.c. Own 1st argument is
  * dead (never read). Real struct/field names unconfirmed.
  */
-void *fn_800ABFE0(void *unused, void *b, void *c) {
-    void *result = AllocRenderSlotFromKey(b, (s32) c);
+void *fn_800ABFE0(void *unused, char **msfPath, char *name) {
+    void *result = AllocRenderSlotFromKey(msfPath, name);
 
     if (result != NULL) {
         SwitchAnimChannel(result, 0);

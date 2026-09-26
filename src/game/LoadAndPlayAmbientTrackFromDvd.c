@@ -1,11 +1,11 @@
 #include <dolphin/types.h>
+#include "game/SfxBank.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/AmbientSoundChannelState.h"
 #include "game/StopAmbientTrack.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/fn_800CD660.h"
 
-extern u8 lbl_801677F8[0xC0]; /* same real ambient-track descriptor table game/AmbientSoundChannel_2.c's own MaybePlayAmbientTrack indexes */
 
 /**
  * @note Address: 0x800CC770
@@ -14,7 +14,7 @@ extern u8 lbl_801677F8[0xC0]; /* same real ambient-track descriptor table game/A
  *
  * Sibling of game/AmbientSoundChannel_2.c's own MaybePlayAmbientTrack -
  * same dedup-check/cleanup shape against the same
- * `g_ambientSoundChannelState[a]`/`lbl_801677F8[b]` pair, but loading
+ * `g_ambientSoundChannelState[a]`/`g_sfxBanks[b]` pair, but loading
  * the track directly via LoadDvdAssetEntry. No-op (returns -1) if
  * channel `a` is already playing track `b`; otherwise releases the
  * channel via StopAmbientTrack(a), records the new track ID, loads it, and
@@ -26,21 +26,21 @@ extern u8 lbl_801677F8[0xC0]; /* same real ambient-track descriptor table game/A
  * documents as not independently expressible from C source.
  */
 s32 LoadAndPlayAmbientTrackFromDvd(s32 a, s32 b) {
-    s32 *track = (s32 *) (lbl_801677F8 + b * 8);
+    SfxBankEntry *track = &g_sfxBanks[b];
     AmbientSoundChannelState *chanState = &g_ambientSoundChannelState[a];
     s32 loadedSize;
     void *handle;
 
-    if (track[0] == chanState->loadedTrackId) {
+    if (track->id == chanState->loadedTrackId) {
         return -1;
     }
 
     StopAmbientTrack(a);
-    chanState->loadedTrackId = track[0];
+    chanState->loadedTrackId = track->id;
 
-    handle = LoadDvdAssetEntry(track + 1, &loadedSize);
+    handle = LoadDvdAssetEntry(&track->path, &loadedSize);
     if (handle != NULL) {
-        return fn_800CD660(track[0], (u32) handle);
+        return fn_800CD660(track->id, (u32) handle);
     }
     return -1;
 }

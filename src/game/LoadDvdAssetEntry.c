@@ -52,8 +52,8 @@
  * in the opposite pair of callee-saved registers (r30/r31 swapped) - a
  * plain register-role tie, not chased further.
  */
-void *LoadDvdAssetEntry(void *tableEntry, s32 *sizeOut) {
-    u8 *raw = (u8 *) OpenAndReadDvdAudioStream(tableEntry, sizeOut);
+void *LoadDvdAssetEntry(char **path, s32 *sizeOut) {
+    u8 *raw = (u8 *) OpenAndReadDvdAudioStream(path, sizeOut);
 
     if (raw != NULL) {
         void *decompressed = NULL;

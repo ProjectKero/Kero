@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/DvdAssetPaths.h"
 #include "game/MainLoop.h"
 #include "game/ActorManager.h"
 #include "game/DvdReadMode.h"
@@ -91,7 +92,7 @@ extern void *lbl_80169B4C[6];
  * @note Match: 99.23% (fuzzy)
  *
  * Loads the save-slot-select screen's own small DVD sub-asset group via
- * LoadDvdAssetEntry(&lbl_8029BC68, &size) - a "LZ"-tagged blob whose own
+ * LoadDvdAssetEntry(&g_loadTexCatPath, &size) - a "LZ"-tagged blob whose own
  * header word is a sub-asset count, followed by a cumulative byte-offset
  * table (confirmed via disasm: each loop iteration reads TWO consecutive
  * table words as [start,end), 4 bytes apart - not a stride-0xC struct
@@ -101,7 +102,7 @@ extern void *lbl_80169B4C[6];
  * byte range inside the loaded blob. Finally stores the raw loaded-blob
  * pointer into `ctx->dvdAssetList` (+0x50) so MaybeExitSaveSlotSelectState
  * can free it later. Sole caller: MaybeInitSaveSlotSelectState below,
- * passed `&lbl_8029BC68` (a real but still-unclaimed 4-byte .sdata symbol -
+ * passed `&g_loadTexCatPath` (a real but still-unclaimed 4-byte .sdata symbol -
  * likely a DVD asset-table id/format-string slot, same role
  * LoadDvdAssetEntry's own header documents for its `tableEntry` argument;
  * not independently confirmed here). `entry 0`'s own `boundIndex` (ctx+0x28)
@@ -114,9 +115,9 @@ extern void *lbl_80169B4C[6];
  * Remaining gap: register numbering only (r29 vs r31 through the loop).
  */
 #pragma dont_inline on
-static void LoadSaveSlotSelectTextureAssets(void *tableEntry, void *ctx) {
+static void LoadSaveSlotSelectTextureAssets(char **path, void *ctx) {
     s32 size;
-    s32 *list = (s32 *) LoadDvdAssetEntry(tableEntry, &size);
+    s32 *list = (s32 *) LoadDvdAssetEntry(path, &size);
 
     if (list != NULL) {
         s32 count = list[0];
@@ -182,7 +183,6 @@ static void LoadSaveSlotSelectTextureAssets(void *tableEntry, void *ctx) {
  * this compile adds one extra `lwz r3,0x10(r31)` reload.
  */
 void MaybeInitSaveSlotSelectState(void) {
-    extern u32 lbl_8029BC68;
     extern f32 lbl_8029EAF0; /* 1.0f */
     extern f32 lbl_8029EB04; /* 0.5f */
 
@@ -200,7 +200,7 @@ void MaybeInitSaveSlotSelectState(void) {
         FreeAllWidgetRecords();
         ReleaseAllPadTriggerPopupRecords();
         SetDvdReadMode(1);
-        LoadSaveSlotSelectTextureAssets(&lbl_8029BC68, ctx);
+        LoadSaveSlotSelectTextureAssets(&g_loadTexCatPath, ctx);
         SetSyncDvdRead();
 
         ctx->widget = (void *) AllocWidgetRecord(6, 0xE0, 0x14, 8);

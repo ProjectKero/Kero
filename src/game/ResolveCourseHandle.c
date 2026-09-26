@@ -169,7 +169,7 @@
  * and reverted. Not chased further given the size of the remaining
  * whole-function tie-break.
  */
-s32 ResolveCourseHandle(ActorManager *actorManager, void *tableEntry) {
+s32 ResolveCourseHandle(ActorManager *actorManager, char **path) {
     /* Kept live in a register across the whole function (same as retail's
      * own r31) - referencing the global directly at every use site instead
      * would make MWCC recompute the `lis/addi g_resolvedCourseHandle@ha/@l`
@@ -193,7 +193,7 @@ s32 ResolveCourseHandle(ActorManager *actorManager, void *tableEntry) {
 
     memset(g_renderSlotHandleTable, 0, 0xA00);
 
-    raw = LoadDvdAssetEntry(tableEntry, &rawSize);
+    raw = LoadDvdAssetEntry(path, &rawSize);
 
     indexBias = M2C_FIELD(actorManager->field0x54, u32 *, 4);
     field50Bias = M2C_FIELD(actorManager->field0x50, u32 *, 4);

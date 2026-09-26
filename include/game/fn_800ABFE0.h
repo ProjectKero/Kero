@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void *fn_800ABFE0(void *unused, void *b, void *c);
+void *fn_800ABFE0(void *unused, char **msfPath, char *name);
 
 #endif
