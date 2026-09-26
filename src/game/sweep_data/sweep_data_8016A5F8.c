@@ -110,6 +110,7 @@
 #include <dolphin/gx.h>
 #include "game/LanguageStringTables.h"
 #include "game/DrawQuad.h"
+#include "game/DrawFloatUvRectQuad.h"
 #include "game/ShopMenuGrid.h"
 #include "game/MaybeUpdateSuddenDeathThrowResult.h"
 #include "game/MaybeTryClaimFlaggedSlot.h"
@@ -2332,26 +2333,23 @@ TexturedRect lbl_8016D8E0[0x4] = {
 TexturedRect lbl_8016D920 = { 81, 59, 177, 91, 0, 12288, 12288, 16384 };
 
 
-/* struct { f32 a, b, c, d; u8 rest[8]; }[5]: real ARRAY SHAPE recovered via
+/* FloatUvRect[5]: real ARRAY SHAPE recovered via
  * a fresh full-.text accessor search at the CALLER, fn_80088198 (two sites,
  * 0x80088198+0x11C and +0x134): `mulli r4,r0,0x18` (24-byte stride,
  * confirmed - not guessed) computes `base + index*0x18` before calling the
- * still-undecompiled DrawFloatUvRectQuad(angle, recordPtr); 0x78/0x18 = 5 records
+ * landed DrawFloatUvRectQuad(record, depth); 0x78/0x18 = 5 records
  * exactly. The first 16 bytes of each record read as 4 consistent f32
- * fields (records 1-4 share IDENTICAL a/b/c/d values, only record 0
- * differs), so those are typed; the trailing 8 bytes read as implausible
- * denormal floats when tried as f32 (consistent with them NOT being a
- * float pair) and DrawFloatUvRectQuad itself isn't decompiled yet, so they're kept
- * as opaque bytes rather than guessed. */
-struct {
-    f32 a, b, c, d;
-    u8 rest[8];
-} lbl_8016D930[5] = {
-    { -0.5f, 1.0f, 0.5f, 0.0f, { 0x22, 0x00, 0x00, 0x00, 0x32, 0x00, 0x40, 0x00 } },
-    { -0.03125f, 0.71875f, 0.34375f, 0.34375f, { 0x32, 0x00, 0x00, 0x00, 0x38, 0x00, 0x18, 0x00 } },
-    { -0.03125f, 0.71875f, 0.34375f, 0.34375f, { 0x38, 0x00, 0x00, 0x00, 0x3E, 0x00, 0x18, 0x00 } },
-    { -0.03125f, 0.71875f, 0.34375f, 0.34375f, { 0x32, 0x00, 0x18, 0x00, 0x38, 0x00, 0x30, 0x00 } },
-    { -0.03125f, 0.71875f, 0.34375f, 0.34375f, { 0x38, 0x00, 0x18, 0x00, 0x3E, 0x00, 0x30, 0x00 } },
+ * screen-space corners (records 1-4 share IDENTICAL values, only record 0
+ * differs); the trailing 8 bytes are the 4 s16 texture-UV corners
+ * DrawFloatUvRectQuad feeds GXTexCoord2s16 (they read as implausible
+ * denormal floats as f32 - consistent with s16 halfwords, values 0x1800-0x4000.
+ * Same 0x18 shape as the caller's own extern (game/fn_80088198.c). */
+FloatUvRect lbl_8016D930[5] = {
+    { -0.5f, 1.0f, 0.5f, 0.0f, { 0x2200, 0x0000, 0x3200, 0x4000 } },
+    { -0.03125f, 0.71875f, 0.34375f, 0.34375f, { 0x3200, 0x0000, 0x3800, 0x1800 } },
+    { -0.03125f, 0.71875f, 0.34375f, 0.34375f, { 0x3800, 0x0000, 0x3E00, 0x1800 } },
+    { -0.03125f, 0.71875f, 0.34375f, 0.34375f, { 0x3200, 0x1800, 0x3800, 0x3000 } },
+    { -0.03125f, 0.71875f, 0.34375f, 0.34375f, { 0x3800, 0x1800, 0x3E00, 0x3000 } },
 };
 
 /* Real per-entry field meaning, confirmed via direct disasm at 0x80088300-
