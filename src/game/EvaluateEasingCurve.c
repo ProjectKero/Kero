@@ -20,9 +20,6 @@ extern f32 lbl_8029BFE8;   /* smallest usable duration */
  * 0 (and unknown types) linear, 1 smoothstep (3t^2 - 2t^3), 2 sine
  * ease-out, 3 cosine ease-in. Types 0 and 1 run there and back over two
  * durations; `t` wraps after that.
- *
- * NonMatching: the sine/cosine arguments load pi and 0.5 into each
- * other's registers (the same residual as DrawScreenFadeOverlay).
  */
 f32 EvaluateEasingCurve(s32 type, f32 t, f32 duration) {
     if (t > duration) {
@@ -50,12 +47,18 @@ f32 EvaluateEasingCurve(s32 type, f32 t, f32 duration) {
         }
         t = (lbl_8029D32C - lbl_8029D328 * t) * (t * t);
         break;
-    case 2:
-        t = SinPoly(lbl_8029D330 * t * lbl_8029D334);
+    case 2: {
+        f32 angle = lbl_8029D330 * t;
+
+        t = SinPoly(angle * lbl_8029D334);
         break;
-    case 3:
-        t = kMtxExpandOne - CosPoly(lbl_8029D330 * t * lbl_8029D334);
+    }
+    case 3: {
+        f32 angle = lbl_8029D330 * t;
+
+        t = kMtxExpandOne - CosPoly(angle * lbl_8029D334);
         break;
+    }
     }
     return t;
 }
