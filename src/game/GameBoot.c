@@ -30,9 +30,9 @@
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/TextureCacheEntry.h"
 #include "main.h"
+#include "game/OSInternalStateGap1a.h"
 
 extern u32 g_retraceCount;
-extern u32 g_frameStartRetraceCount;
 extern BOOL g_resetInProgress;
 extern BOOL g_resetButtonPressed;
 /* real global pad-state cache, mirrored right after every UpdatePadSystem

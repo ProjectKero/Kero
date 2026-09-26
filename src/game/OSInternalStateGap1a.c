@@ -119,7 +119,7 @@ u8 lbl_8029C0A0[0x4];
 u8 lbl_8029C098[0x8];
 u8 lbl_8029C090[0x8];
 u8 lbl_8029C088[0x8];
-u8 g_frameStartRetraceCount[0x4];  /* was lbl_8029C084 */
+u32 g_frameStartRetraceCount;  /* was lbl_8029C084, size 0x4 */
 u8 g_retraceCount[0x4];  /* was lbl_8029C080 */
 u8 g_frameTimeNeedsReset;
 u8 lbl_8029C07D;

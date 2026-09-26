@@ -6,6 +6,7 @@
 #include "game/GetLanguage.h"
 #include "game/Message.h"
 #include "game/RenderPipelineState.h"
+#include "game/OSInternalStateGap1a.h"
 
 /* actual object is a 0x4328-byte DVD driver state block; only index[1] is
  * touched here (the active DVD_STATE_* code, dolphin/dvd.h) - not a
@@ -15,7 +16,6 @@ extern u32 g_maybeDvdDriverState[];
 
 extern f32 kDiscErrorTextClearDepthScale; /* CONFIRMED = 1.0 via build/orig_main.dol byte read (.sdata2:0x8029ED30) - the same "full/far-plane depth clear" value as kTextClearDepthScale (game/MainLoop.c), just a separate compile-time literal-pool copy used by this reset/disc-error text draw path instead */
 extern u32 g_retraceCount;
-extern u32 g_frameStartRetraceCount;
 
 /**
  * @note Address: 0x800AE5B4

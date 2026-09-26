@@ -20,9 +20,9 @@
 #include "game/InitSoundBankAndAmbientChannels.h"
 #include "game/MTRandom.h"
 #include "main.h"
+#include "game/OSInternalStateGap1a.h"
 
 extern u32 g_retraceCount;
-extern u32 g_frameStartRetraceCount;
 extern BOOL g_resetInProgress;
 extern BOOL g_resetButtonPressed;
 
