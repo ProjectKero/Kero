@@ -49,11 +49,7 @@ void __DVDFSInit(void) {
 
 static BOOL isSame(const char* path, const char* string) {
     while (*string != '\0') {
-#if SDK_REVISION < 0
-        if (toupper(*path++) != toupper(*string++)) {
-#else
         if (tolower(*path++) != tolower(*string++)) {
-#endif
             return FALSE;
         }
     }
