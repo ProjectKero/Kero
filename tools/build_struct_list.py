@@ -242,7 +242,13 @@ proven and every converted access is correct - say what's left.
 - Access widths come from retail disasm, never from our C.
 - Real fields only; never leave `*(T *) ((u8 *) p + off)` for a field you
   modeled.
-- Don't rename functions, reformat, or fix unrelated things.
+- Don't reformat, or fix unrelated things.
+- **Name what you can identify.** When your evidence says what an `lbl_`
+  object is (who allocates it, what it holds, which screen or subsystem
+  uses it), rename it in the same task with
+  `python tools/rename_symbols.py lbl_X=g_realName` (globals `g_`, read-only
+  tables `k`), then `rm build/GKREB2/config.json` before rebuilding. A name
+  must follow from evidence you can point to; when unsure, keep `lbl_`.
 '''
 
 

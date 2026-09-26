@@ -236,7 +236,13 @@ the "Needs investigation" section.
 
 ## Rules
 
-- Do not rename anything, reformat code, or fix other things you notice.
+- Do not reformat code, or fix other things you notice.
+- **Name what you can identify.** When your evidence says what an `lbl_`
+  object is (who allocates it, what it holds, which screen or subsystem
+  uses it), rename it in the same task with
+  `python tools/rename_symbols.py lbl_X=g_realName` (globals `g_`, read-only
+  tables `k`), then `rm build/GKREB2/config.json` before rebuilding. A name
+  must follow from evidence you can point to; when unsure, keep `lbl_`.
 - Worked example of the expected result: `g_renderState` (commits after
   fd9491d4) - every use is `g_renderState.field` or `rs->array[i].field`,
   with record types like `TevStageRecord` in the header.
