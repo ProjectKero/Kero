@@ -1,6 +1,5 @@
 #include <MSL/ansi_files.h>
-
-extern int errno;
+#include <MSL/errno.h>
 
 int _fseek(FILE* file, unsigned long offset, int whence);
 long ftell(FILE* stream);
@@ -12,7 +11,7 @@ long ftell(FILE* stream)
 
     unsigned char tmp_kind = stream->mode.file_kind;
     if (!(tmp_kind == __disk_file || tmp_kind == __console_file) || stream->state.error) {
-        errno = 0x28;
+        errno = EFPOS;
         return -1;
     }
 
@@ -32,7 +31,7 @@ long ftell(FILE* stream)
 int _fseek(FILE* file, unsigned long offset, int whence)
 {
     if (file->mode.file_kind != 1 || file->state.error != 0) {
-        errno = 0x28;
+        errno = EFPOS;
         return -1;
     }
 
@@ -40,7 +39,7 @@ int _fseek(FILE* file, unsigned long offset, int whence)
         if (__flush_buffer(file, 0) != 0) {
             file->state.error = 1;
             file->buffer_len = 0;
-            errno = 0x28;
+            errno = EFPOS;
             return -1;
         }
     }
@@ -68,7 +67,7 @@ int _fseek(FILE* file, unsigned long offset, int whence)
             (int) file->position_proc(file->handle, &offset, whence, file->idle_proc)) {
             file->state.error = 1;
             file->buffer_len = 0;
-            errno = 0x28;
+            errno = EFPOS;
             return -1;
         } else {
             file->state.eof = 0;

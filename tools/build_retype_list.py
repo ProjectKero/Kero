@@ -207,7 +207,11 @@ Always take **Task 1** (the first task below). Do exactly one task per commit.
      `config/GKREB2/symbols.txt`, change `lbl_X`'s `size:0x8` to
      `size:0x4` and add a line under it:
      `lbl_<X+4> = .sbss:0x<X+4>; // type:object size:0x4 data:4byte`.
-     Add `#include "<the header>"` to the gap file so the type is visible.
+     Add `#include "<the header>"` to the gap file so the type is visible,
+     and `rm build/GKREB2/config.json` before rebuilding.
+   - **Text is `char`.** If the global holds strings (pointers to text, or
+     the text itself), declare it with `char *` / `char[]` even when the
+     task says `u8`; Shift-JIS game text stays `char` too.
    - Remove casts that only existed to undo the old type, e.g.
      `(TexturedRect *) lbl_X` -> `lbl_X`, `(void *) lbl_Y` -> `lbl_Y`.
      Never change what an expression computes. If a use only makes sense
@@ -242,7 +246,21 @@ Always take **Task 1** (the first task below). Do exactly one task per commit.
      `Object(NonMatching, "...")` (no comment), rebuild, and say so in the
      commit message. Never add a cast, a second declaration or `volatile`
      to avoid this.
-5. **Commit** only the files you touched, by path:
+5. **Check your own diff** (`git diff`) before committing. Every line you
+   touched must follow these rules:
+   - no cast left that only undid the old type;
+   - no second declaration, and no block-scope or `M2C_UNK` declaration, of
+     anything you declared in the header;
+   - every comment next to your change is still true. Delete comments that
+     only point at the old placeholder or describe how something was
+     found; keep facts about the program. Comments may use UTF-8 (e.g.
+     Japanese names); Shift-JIS game data in strings is written as `\\xNN`
+     escapes;
+   - a float constant you touch in `.sdata2`/`.rodata` is
+     `extern const f32 kName;`, named for its role, or for its value
+     (`kOnePointFive`) when the role is unknown, via
+     `python tools/rename_symbols.py`.
+6. **Commit** only the files you touched, by path:
    `git commit -m "Retype <globals>: <old> -> <new>" -- <files>`
    then `python tools/build_retype_list.py` and commit `docs/retype_list.md`.
 

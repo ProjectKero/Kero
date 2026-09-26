@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <MSL/errno.h>
 
 
 /* Real backing storage for the unclaimed .sbss sub-range 0x8029C514-0x8029C558,
@@ -14,4 +15,4 @@
  * matters. */
 
 u8 lbl_8029C538[0x8] __attribute__((aligned(8))); /* 8-aligned in retail - likely an s64/double */
-u8 errno[0x4];  /* was lbl_8029C530 */
+int errno;
