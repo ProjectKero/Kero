@@ -222,7 +222,7 @@ typedef struct CARDStat {
 
 extern u32 __CARDFreq;
 
-#if DEBUG
+#if DEBUG && SDK_REVISION >= 0
 #define CARDFreq __CARDFreq
 #else
 #define CARDFreq EXI_FREQ_16M

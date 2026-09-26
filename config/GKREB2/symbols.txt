@@ -12157,7 +12157,6 @@ __ARVersion = .sdata:0x8029BEB0; // type:object size:0x4 scope:global data:4byte
 __ARQVersion = .sdata:0x8029BEB8; // type:object size:0x4 scope:global data:4byte
 __DSPVersion = .sdata:0x8029BEC0; // type:object size:0x4 scope:global data:4byte
 __CARDVersion = .sdata:0x8029BEC8; // type:object size:0x4 scope:global data:4byte
-__CARDFreq = .sdata:0x8029BECC; // type:object size:0x4 scope:global
 next = .sdata:0x8029BED0; // type:object size:0x4 scope:local data:4byte
 __CARDVendorID = .sdata:0x8029BED8; // type:object size:0x2 scope:global data:2byte
 __CARDPermMask = .sdata:0x8029BEDA; // type:object size:0x1 scope:global data:byte

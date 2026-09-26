@@ -12,7 +12,9 @@ const char* __CARDVersion = "<< Dolphin SDK - CARD\trelease build: Apr  5 2004 0
 #endif
 #endif
 
+#if SDK_REVISION >= 0
 u32 __CARDFreq = EXI_FREQ_16M;
+#endif
 
 CARDControl __CARDBlock[2];
 
