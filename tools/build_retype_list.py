@@ -309,12 +309,20 @@ def type_home(typ, files):
     return '?'
 
 
-def header_for(d):
+AGGREGATE_FILES = re.compile(r'Cluster|/sweep/|/sweep_data/')
+
+
+def header_for(d, home=None, prop=None):
     """The one header that should own the declaration."""
     for w in d.values():
         for p, _ in w:
             if p.startswith('include/'):
                 return p
+    # a single pointer to a game struct (a state/manager instance) belongs
+    # with its type; data tables stay with the code that uses them
+    if (isinstance(home, str) and home.startswith('include/game/') and not AGGREGATE_FILES.search(home)
+            and prop is not None and prop.rstrip().endswith('*')):
+        return home
     users = collections.Counter()
     for w in d.values():
         for p, is_def in w:
@@ -325,8 +333,10 @@ def header_for(d):
     # Defined only in a gap-filler storage file (or not at all): the header
     # belongs to what the global is for, so use its main user's header -
     # never a header named after a placeholder file.
+    # prefer a real subsystem file over a fused handler cluster or sweep file
     if users:
-        return 'include/' + users.most_common(1)[0][0][len('src/'):-2] + '.h'
+        ranked = sorted(users.items(), key=lambda kv: (bool(AGGREGATE_FILES.search(kv[0])), -kv[1], kv[0]))
+        return 'include/' + ranked[0][0][len('src/'):-2] + '.h'
     return 'include/game/SharedConstants.h'
 
 
@@ -366,7 +376,7 @@ def write_markdown(rows, files):
         if home == '?':
             investigate.append((name, f'type {prop} not found in any header; {rule}', cur))
             continue
-        row = dict(name=name, prop=prop, rule=rule, mf=mf, d=d, header=header_for(d), home=home)
+        row = dict(name=name, prop=prop, rule=rule, mf=mf, d=d, header=header_for(d, home, prop), home=home)
         if conf == 'high' and not isinstance(home, tuple):
             by_header[row['header']].append(row)
         else:
