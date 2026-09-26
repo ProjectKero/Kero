@@ -13,6 +13,7 @@
 #include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/fn_800BB594.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
+#include "game/CharacterSelectState.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/RenderPipelineState.h"
@@ -66,7 +67,6 @@ extern void *lbl_8016C46C[8]; /* real definition is a struct of 8 void* in
 extern f32 lbl_8029E010; /* this state's own per-frame delta-time, same role as Champion's lbl_8029C9A0 */
 
 extern void *g_currentSaveSlot;
-extern u8 *lbl_8029C040; /* "who just leveled up an unlock" descriptor, real shape unconfirmed - see this function's own body */
 
 /* returns the locally-active player's index into g_levelTransitionParams' rank array */
 /* game/ConditionalHeapFree.c, no header yet */

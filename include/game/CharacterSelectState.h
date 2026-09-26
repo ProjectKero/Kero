@@ -77,5 +77,10 @@ void ExitCharacterSelectState(void);
 s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt);
 s32 MaybeCharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt);
 
+/* The "who just leveled up an unlock" descriptor pointer: pointed at the
+ * 0xC-byte lbl_802625C0 descriptor block by the character-select results,
+ * read back (and NULL-checked) by the results screen, and cleared to NULL
+ * on course-select init. */
+extern u8 *lbl_8029C040;
 
 #endif

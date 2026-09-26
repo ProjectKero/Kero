@@ -49,6 +49,7 @@
 #include "game/FlushMessageTextureCacheEntry.h"
 #include "game/FadeColors.h"
 #include "game/DolphinRuntimeState.h"
+#include "game/CharacterSelectState.h"
 
 /* still-unclaimed neighbor - real 5-arg signature confirmed via this call site only */
 extern PadSlot *g_padStatus;
@@ -138,7 +139,6 @@ s32 MaybeCharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32
 /* see game/StoreDualSlotValue.c */
 extern void *lbl_8016977C[6]; /* per-language table of per-index value arrays (`lbl_8016977C[lang][index]`), used by MaybeCharacterSelectPickPhase to fetch the selected index's own name/portrait-label payload - real element type/count beyond "at least 5 usable indices, 6 language slots (0x18/4)" unconfirmed */
 extern u8 lbl_802625C0[0xC]; /* see game/DolphinRuntimeState.c's own declaration - the SAME "who just leveled up an unlock" descriptor game/ResultsStateExit.c's own lbl_8029C040 reads back after the round (that file's own comment already documents +0/+3's real bitfield roles from the READ side; this function is the WRITE side) */
-extern u8 *lbl_8029C040; /* see game/ResultsStateExit.c's own declaration */
 extern s16 lbl_8029C070; /* see game/LogoState.c's own declaration - "pending state param", here set to the same per-opponent character value as g_levelTransitionParams[1] */
 
 /**

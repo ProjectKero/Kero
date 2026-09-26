@@ -58,7 +58,7 @@ extern f32 lbl_8029D3FC; /* -4.5 */
 #include "game/FlushMessageTextureCacheEntry.h"
 #include "game/RenderPipelineState.h"
 #include "game/DolphinRuntimeState.h"
-extern s32 lbl_8029C040; /* cleared to 0 right before the LoadDvdAssetEntry call below - real meaning unconfirmed */
+#include "game/CharacterSelectState.h"
 
 /**
  * @note Address: 0x80047010

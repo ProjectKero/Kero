@@ -2,9 +2,9 @@
 #include <stdlib.h>
 #include "game/GameState.h"
 #include "game/CompareLevelTransitionParamRecords.h"
+#include "game/CharacterSelectState.h"
 
 extern void *g_currentSaveSlot;
-extern u8 *lbl_8029C040; /* "who just leveled up an unlock" descriptor, real shape unconfirmed - see game/ResultsStateExit.c's own comment */
 
 /**
  * @note Address: 0x80085054
