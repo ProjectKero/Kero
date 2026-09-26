@@ -2,7 +2,8 @@
 #define _GAME_DRAWCHAMPIONACTORMANAGERFRAME
 
 #include <dolphin/types.h>
+#include "game/Scene.h"
 
-void DrawChampionSceneFrame(s32 scene);
+void DrawChampionSceneFrame(Scene *scene);
 
 #endif

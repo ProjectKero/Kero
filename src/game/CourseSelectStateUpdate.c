@@ -129,7 +129,7 @@ extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/swe
  */
 void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
     CourseSelectState *state = g_selectScreenState.courseSelect;
-    s32 scene = (s32) g_scene;
+    Scene *scene = g_scene;
     s32 tick;
     /* BUG FIX: retail computes this base pointer ONCE, early (r31, held
      * live for the whole function - confirmed via disasm), and reaches the
@@ -228,14 +228,14 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
         } else if (state->phase == 7) {
             fn_8004443C(state, scene, elapsedDt);
         } else {
-            ActivateSceneView((void *) scene, 0);
+            ActivateSceneView(scene, 0);
             {
                 f32 vec4[4];
                 vec4[0] = lbl_8029D390;
                 vec4[1] = lbl_8029D394;
                 vec4[2] = lbl_8029D390;
                 vec4[3] = lbl_8029D390;
-                DrawReflectedSceneFrame((Scene *) scene, vec4);
+                DrawReflectedSceneFrame(scene, vec4);
             }
             DrawChampionSceneFrame(scene);
         }

@@ -912,13 +912,13 @@ void UpdateLevelState(s32 elapsedFrames) {
                         }
                     }
 
-                    TickChampionSceneFrame((s32) g_scene, lbl_8029C9A0);
+                    TickChampionSceneFrame(g_scene, lbl_8029C9A0);
                     TickChannelApproachValues(ctx + 0x808, lbl_8029C9A0);
                     CallPerEligiblePlayerSlot(ctx, (s32) g_scene);
 
                     {
                         s32 intPart;
-                        f32 shadow = g_scene->field0x00 * *(f32 *) (ctx + 0x2F4);
+                        f32 shadow = g_scene->elapsedTime * *(f32 *) (ctx + 0x2F4);
                         *(f32 *) (ctx + 0x860C) = -MaybeSplitFloatToInt(&intPart, shadow);
                     }
 
@@ -999,9 +999,9 @@ void UpdateLevelState(s32 elapsedFrames) {
 
     if (ctx[0] >= 1 && ctx[0] < 5) {
         PlayerRecord *player = (PlayerRecord *) (ctx + (s32) ctx[0xE] * 0xA0);
-        g_scene->field0x28 = (s32) player->field0x24;
+        g_scene->focusNode = player->field0x24;
     } else {
-        g_scene->field0x28 = 0;
+        g_scene->focusNode = NULL;
     }
 
     fn_80062460();
@@ -1019,7 +1019,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             PlayerRecord *player;
             s32 j;
 
-            DrawChampionSceneFrame((s32) g_scene);
+            DrawChampionSceneFrame(g_scene);
             DispatchPlayerSubObjectsByKind(ctx, (s32) g_scene);
 
             player = (PlayerRecord *) ctx;

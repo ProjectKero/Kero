@@ -109,7 +109,7 @@ extern f32 lbl_8029D3DC;
  * arg, matching fn_80140B1C's own confirmed real signature.
  */
 s32 MaybeUpdateCourseSelectPlanetTilt(CourseSelectState *state, PadSlot *pad, f32 dt) {
-    void *actorAmbient = (void *) &g_scene->widgets[0];
+    void *actorAmbient = (void *) &g_scene->views[0];
     void *renderSlot2 = (void *) g_renderSlotHandleTable[2];
     s32 newPhase = -1;
     f32 quat[4];

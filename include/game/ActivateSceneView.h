@@ -2,8 +2,9 @@
 #define GAME_ACTIVATEACTORMANAGERWIDGET_H
 
 #include <dolphin/types.h>
+#include "game/Scene.h"
 
 /* `pool` is the Scene; returns &pool->widgets[index]. */
-void *ActivateSceneView(void *pool, s32 index);
+SceneView *ActivateSceneView(Scene *scene, s32 index);
 
 #endif

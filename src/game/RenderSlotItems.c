@@ -64,18 +64,11 @@
  * site instead (confirmed via disasm - two separate `addi rX,r22,0xd0`
  * at the two use sites, not one cached value) - a real, but not
  * source-controllable, MWCC -O4 CSE/LICM difference; not chased further.
- * `arg6` (still typed `s32` below, an unconfirmed placeholder guess -
- * not retyped since it's register-width-only and retyping risks
- * perturbing this file's own remaining gap) is really a pointer to a
- * 0x60-byte scratch buffer: `BuildAabbCorners` (game/BuildAabbCorners.c,
- * formerly fn_8012C780, graduated from sweep - confirmed via disasm
- * register tracing) writes the current item's 8 AABB corners into it and
- * forwards `ctx+0xD0` on as a 4th argument, almost certainly the same
- * matrix `SetChannelMtxMirrored` just filled `ctx+0xD0` with above -
- * confirming that field's reuse noted above is deliberate, not a
- * CSE-only artifact.
+ * `corners` is a 0x60-byte scratch buffer: BuildAabbCorners writes the
+ * current item's 8 AABB corners into it (transformed by `ctx+0xD0`, the
+ * matrix SetChannelMtxMirrored just filled) for fn_8012C874 to classify.
  */
-void MaybeFlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, void *arg4, void *record, s32 arg6, f32 farg0) {
+void MaybeFlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, void *arg4, void *record, f32 *corners, f32 farg0) {
     f32 posScale = *(f32 *) ((u8 *) record + 4);
     u8 *item = (u8 *) arg3 + 0x20;
     s32 arg28 = *(s32 *) ((u8 *) record + 0xC);
@@ -103,8 +96,8 @@ void MaybeFlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, vo
         if (*(u16 *) ((u8 *) arg3 + 0xE) == 1) {
             handle = 0;
         } else {
-            BuildAabbCorners((void *) arg6, (f32 *) item, (f32 *) (item + 0x10), (u8 *) ctx + 0xD0);
-            handle = fn_8012C874(arg6, 6, (u8 *) ctx + 0x30);
+            BuildAabbCorners(corners, (f32 *) item, (f32 *) (item + 0x10), (u8 *) ctx + 0xD0);
+            handle = fn_8012C874(corners, 6, (Plane *) ((u8 *) ctx + 0x30));
         }
 
         if (handle != -1) {

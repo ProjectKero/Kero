@@ -139,7 +139,7 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
  */
 void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
     void *state = g_saveSlotSelectState;
-    s32 scene = (s32) g_scene;
+    Scene *scene = g_scene;
     SaveScreenStateHandler *handlers;
     s32 i;
 

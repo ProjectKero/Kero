@@ -1123,7 +1123,7 @@ loop_316:
             FadeDownPicwickOverlay(&state->tabGlow[7].value, lbl_8029EEFC);
         }
         state->bgScrollCounter += 1;
-        TickChampionSceneFrame((s32) g_scene, lbl_8029EEC4);
+        TickChampionSceneFrame(g_scene, lbl_8029EEC4);
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029EEC4);
         catchUpIndex += 1;
         goto loop_316;

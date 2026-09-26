@@ -186,7 +186,7 @@ void MaybeUpdateGashaponState(s32 arg) {
         }
 
         RestoreRenderState();
-        DrawChampionSceneFrame((s32) g_scene);
+        DrawChampionSceneFrame(g_scene);
         SetTextRenderState();
 
         resultCode = *(u8 *) ((u8 *) state + 0x10);

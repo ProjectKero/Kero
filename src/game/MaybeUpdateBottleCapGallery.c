@@ -173,7 +173,7 @@ void MaybeUpdateBottleCapGallery(void *a) {
     }
 
     RestoreRenderState();
-    DrawChampionSceneFrame((s32) g_scene);
+    DrawChampionSceneFrame(g_scene);
     SetRenderOption(RENDER_OPTION_0x8B, g_scene->field0x08);
 
     if (M2C_FIELD(ctx, f32 *, 0x38) > lbl_8029E760) {

@@ -192,7 +192,7 @@ void BuildAndFlushRenderSlotChildren(void *a, void *b, void *c, s32 d) {
     *(f32 *) ((u8 *) b + 0x30) = lbl_8029DA74;
     *(f32 *) ((u8 *) b + 0x34) = lbl_8029DA74;
 
-    result = fn_8012C874((s32) aabbCorners, 6, ctx + 0x30);
+    result = fn_8012C874(aabbCorners, 6, (Plane *) (ctx + 0x30));
 
     if (result == 1) {
         MaybeFlushRenderSlotItemsStatic(ctx, b, node1, sub1a, sub1b, rec1, farg0);
@@ -298,7 +298,7 @@ void BuildAndFlushRenderSlotChildren(void *a, void *b, void *c, s32 d) {
         *(s32 *) (ctx + 0x110 + 0x38) = *(s32 *) ((u8 *) local1.m + 0x38);
         *(s32 *) (ctx + 0x110 + 0x3c) = *(s32 *) ((u8 *) local1.m + 0x3c);
     } else {
-        MaybeFlushRenderSlotItems(ctx, b, node1, sub1a, sub1b, rec1, (s32) aabbCorners, farg0);
+        MaybeFlushRenderSlotItems(ctx, b, node1, sub1a, sub1b, rec1, aabbCorners, farg0);
 
         *(s32 *) (ctx + 0xD0 + 0x0) = *(s32 *) ((u8 *) mtx2.m + 0x0);
         *(s32 *) (ctx + 0xD0 + 0x4) = *(s32 *) ((u8 *) mtx2.m + 0x4);
@@ -332,7 +332,7 @@ void BuildAndFlushRenderSlotChildren(void *a, void *b, void *c, s32 d) {
         *(s32 *) (ctx + 0x110 + 0x34) = *(s32 *) ((u8 *) local2.m + 0x34);
         *(s32 *) (ctx + 0x110 + 0x38) = *(s32 *) ((u8 *) local2.m + 0x38);
         *(s32 *) (ctx + 0x110 + 0x3c) = *(s32 *) ((u8 *) local2.m + 0x3c);
-        MaybeFlushRenderSlotItems(ctx, b, node2, sub2b, sub2a, rec2, (s32) aabbCorners, farg0);
+        MaybeFlushRenderSlotItems(ctx, b, node2, sub2b, sub2a, rec2, aabbCorners, farg0);
 
         *(s32 *) (ctx + 0xD0 + 0x0) = *(s32 *) ((u8 *) mtx3.m + 0x0);
         *(s32 *) (ctx + 0xD0 + 0x4) = *(s32 *) ((u8 *) mtx3.m + 0x4);
@@ -366,7 +366,7 @@ void BuildAndFlushRenderSlotChildren(void *a, void *b, void *c, s32 d) {
         *(s32 *) (ctx + 0x110 + 0x34) = *(s32 *) ((u8 *) local3.m + 0x34);
         *(s32 *) (ctx + 0x110 + 0x38) = *(s32 *) ((u8 *) local3.m + 0x38);
         *(s32 *) (ctx + 0x110 + 0x3c) = *(s32 *) ((u8 *) local3.m + 0x3c);
-        MaybeFlushRenderSlotItems(ctx, b, node3, sub3a, sub3b, rec3, (s32) aabbCorners, farg0);
+        MaybeFlushRenderSlotItems(ctx, b, node3, sub3a, sub3b, rec3, aabbCorners, farg0);
 
         *(s32 *) (ctx + 0xD0 + 0x0) = *(s32 *) ((u8 *) mtx1.m + 0x0);
         *(s32 *) (ctx + 0xD0 + 0x4) = *(s32 *) ((u8 *) mtx1.m + 0x4);

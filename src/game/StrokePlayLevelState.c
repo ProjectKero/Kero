@@ -385,7 +385,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
             Nop_8000B678(*(PadSlot **) (ctx + 0x2C8));
 
             if (lbl_8029C140 == 0) {
-                TickChampionSceneFrame((s32) g_scene, lbl_8029E9D4);
+                TickChampionSceneFrame(g_scene, lbl_8029E9D4);
             } else if (g_scene->eventRecords != NULL) {
                 UpdateActorEventRecords();
             }
@@ -421,7 +421,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
         {
             s32 intPart;
-            f32 shadow = g_scene->field0x00 * *(f32 *) (ctx + 0x2F4);
+            f32 shadow = g_scene->elapsedTime * *(f32 *) (ctx + 0x2F4);
             *(f32 *) (ctx + 0x860C) = -MaybeSplitFloatToInt(&intPart, shadow);
         }
     }
@@ -430,14 +430,14 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
     if (ctx[0] >= 1 && ctx[0] < 5) {
         PlayerRecord *player = (PlayerRecord *) (ctx + (s32) ctx[0xE] * 0xA0);
-        g_scene->field0x28 = (s32) player->field0x24;
+        g_scene->focusNode = player->field0x24;
     } else {
-        g_scene->field0x28 = 0;
+        g_scene->focusNode = NULL;
     }
 
     fn_80062460();
     ResetRenderState();
-    DrawChampionSceneFrame((s32) g_scene);
+    DrawChampionSceneFrame(g_scene);
     DispatchPlayerSubObjectsByKind(ctx, (s32) g_scene);
     fn_80007B88(ctx, (s32) g_scene);
 

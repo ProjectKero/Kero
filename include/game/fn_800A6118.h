@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_800A6118(s32 a, f32 dt);
+void fn_800A6118(void *spawnRecordTable, f32 dt);
 
 #endif

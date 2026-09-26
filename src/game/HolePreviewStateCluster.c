@@ -530,7 +530,7 @@ void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
             }
         }
 
-        TickChampionSceneFrame((s32) g_scene, lbl_8029EF70);
+        TickChampionSceneFrame(g_scene, lbl_8029EF70);
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029EF70);
     }
 }

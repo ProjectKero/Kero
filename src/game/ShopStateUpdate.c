@@ -188,7 +188,7 @@ void MaybeUpdateShopState(s32 arg) {
                                   (void *) g_activeStockedItemTable[itemTabByte].desc,
                                   0x5757FF);
         RestoreRenderState();
-        DrawChampionSceneFrame((s32) g_scene);
+        DrawChampionSceneFrame(g_scene);
         SetTextRenderState();
 
         /* Real access is a double indirection: g_renderSlotHandleTable[4] (0x10/4 -

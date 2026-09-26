@@ -941,7 +941,7 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
             M2C_FIELD(arg0, f32 *, 0xB8) = M2C_FIELD(arg0, f32 *, 0xB8) - one;
         }
 
-        TickChampionSceneFrame((s32) g_scene, lbl_8029DCE8);
+        TickChampionSceneFrame(g_scene, lbl_8029DCE8);
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029DCE8);
     }
 }

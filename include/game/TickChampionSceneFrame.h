@@ -2,7 +2,8 @@
 #define _GAME_TICKCHAMPIONACTORMANAGERFRAME
 
 #include <dolphin/types.h>
+#include "game/Scene.h"
 
-void TickChampionSceneFrame(s32 scene, f32 dt);
+void TickChampionSceneFrame(Scene *scene, f32 dt);
 
 #endif

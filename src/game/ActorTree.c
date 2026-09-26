@@ -8,6 +8,7 @@
 #include "game/Actor.h"
 
 #include "game/CollisionTree.h"
+#include "game/PsVec.h"
 #include "game/RotateVectors.h"
 
 extern f32 lbl_8029ED48;
@@ -60,34 +61,6 @@ void RotateCollisionTree(CollisionNode *node, Mtx rot, BOOL withSiblings) {
     if (withSiblings && node->next != NULL) {
         RotateCollisionTree(node->next, rot, TRUE);
     }
-}
-
-/**
- * @note Address: 0x800B19D8
- * @note Size: 0x24
- *
- * `*a += *b` with paired singles. Inline: TranslateCollisionTree inlines
- * it into all but its deepest recursion level, and MWCC emits this
- * out-of-line copy right after it.
- */
-inline void AddVecInPlace(register Vec *a, register Vec *b) {
-    register f32 axy;
-    register f32 az;
-    register f32 bxy;
-    register f32 bz;
-
-#ifdef __MWERKS__ // clang-format off
-    asm {
-        psq_l  axy, 0(a), 0, 0
-        psq_l  bxy, 0(b), 0, 0
-        psq_l  az, 8(a), 1, 0
-        psq_l  bz, 8(b), 1, 0
-        ps_add axy, axy, bxy
-        ps_add az, az, bz
-        psq_st axy, 0(a), 0, 0
-        psq_st az, 8(a), 1, 0
-    }
-#endif // clang-format on
 }
 
 /**

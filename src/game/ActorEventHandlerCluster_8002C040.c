@@ -1142,7 +1142,7 @@ void OpGetSceneElementField0x70Component(ActorEventRecord *record, void *stack) 
     s32 *argStack = (s32 *) stack;
     s32 index = argStack[-2];
     s32 code = argStack[-1];
-    u8 *base = (u8 *) &g_scene->widgets[index];
+    u8 *base = (u8 *) &g_scene->views[index];
 
     switch (code) {
         case 0:

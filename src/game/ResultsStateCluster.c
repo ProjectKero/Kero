@@ -205,7 +205,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
     }
 
     ResetRenderState();
-    DrawChampionSceneFrame((s32) g_scene);
+    DrawChampionSceneFrame(g_scene);
     SetTextRenderState();
     fn_8006F0D4(ctx);
     fn_8008A920(ctx->soundSource);

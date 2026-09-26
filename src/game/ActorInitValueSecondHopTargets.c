@@ -3,6 +3,7 @@
 #include "game/ForwardToSndFXKeyOff.h"
 #include "game/fn_800CD028.h"
 #include "game/fn_800CD068.h"
+#include "game/fn_800CBD58.h"
 
 #include "game/sweep_800CD5B4.h"
 
@@ -40,11 +41,10 @@ void ForwardToFn800CD028(void) {
     fn_800CD028();
 }
 
-void fn_800CBD58(void *arg0) {
-    s32 temp_r4;
+void fn_800CBD58(Scene *scene) {
+    SceneView *view = scene->activeView;
 
-    temp_r4 = M2C_FIELD(arg0, s32 *, 0xC);
-    fn_800CD068(temp_r4, temp_r4, temp_r4 + 0x24, temp_r4 + 0x18, M2C_FIELD(arg0, f32 *, 4));
+    fn_800CD068(view, view, &view->camera.unk24, &view->camera.unk18, scene->frameDt);
 }
 
 void ForwardOffsetToThunk800CD5B4(s32 *arg0) {

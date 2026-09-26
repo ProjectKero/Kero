@@ -300,7 +300,7 @@ void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
         do {
             if (node->treeState == 3 && !(node->flags & 0xC0)) {
-                fn_80063760(scene->activeView, node, (s32) scene->shapeTable, scene->field0x00);
+                fn_80063760(scene->activeView, node, scene->shapeTable, scene->elapsedTime);
             }
             node = node->next;
         } while (node != NULL);
@@ -313,7 +313,7 @@ void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
         do {
             if (node->treeState == 3 && !(node->flags & 0xC0)) {
-                fn_80063760(scene->activeView, node, (s32) scene->shapeTable, scene->field0x00);
+                fn_80063760(scene->activeView, node, scene->shapeTable, scene->elapsedTime);
             }
             node = node->next;
         } while (node != NULL);

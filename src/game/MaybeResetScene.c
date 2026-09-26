@@ -145,13 +145,13 @@ void MaybeResetScene(void *scene) {
             base->field0x6C = NULL;
         }
 
-        *(s8 *) ((u8 *) &base->widgets[0] + 0x2F0) = 0;
-        *(s8 *) ((u8 *) &base->widgets[1] + 0x2F0) = 0;
-        *(s8 *) ((u8 *) &base->widgets[2] + 0x2F0) = 0;
-        *(s8 *) ((u8 *) &base->widgets[3] + 0x2F0) = 0;
-        base->activeView = &base->widgets[0];
+        *(s8 *) ((u8 *) &base->views[0] + 0x2F0) = 0;
+        *(s8 *) ((u8 *) &base->views[1] + 0x2F0) = 0;
+        *(s8 *) ((u8 *) &base->views[2] + 0x2F0) = 0;
+        *(s8 *) ((u8 *) &base->views[3] + 0x2F0) = 0;
+        base->activeView = &base->views[0];
         base->field0x08 = 0;
-        base->field0x28 = 0;
+        base->focusNode = NULL;
 
         sub = base->activeView;
         memset(sub, 0, 0x3A0);

@@ -13,10 +13,8 @@
  * ForwardToFn800CD028 (removes the active song-bank sound listener), then
  * points `activeView` (+0xC) at that widget and returns it.
  */
-void *ActivateSceneView(void *pool, s32 index) {
-    Scene *am = (Scene *) pool;
-
-    am->widgets[index].field0x2F2 = 0xFFFF;
+SceneView *ActivateSceneView(Scene *scene, s32 index) {
+    scene->views[index].field0x2F2 = 0xFFFF;
     ForwardToFn800CD028();
-    return am->activeView = &am->widgets[index];
+    return scene->activeView = &scene->views[index];
 }

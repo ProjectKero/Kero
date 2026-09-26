@@ -227,8 +227,8 @@ Scene *InitScene(void) {
         SetMessageTexCacheBase(am->field0x50);
         SetTexCacheBase(am->field0x54);
 
-        memset(&am->widgets[0], 0, 0x3A0);
-        am->activeView = &am->widgets[0];
+        memset(&am->views[0], 0, 0x3A0);
+        am->activeView = &am->views[0];
         sub = am->activeView;
         memset(sub, 0, 0x3A0);
 
@@ -253,9 +253,9 @@ Scene *InitScene(void) {
         fn_8012D1A0(sub, (u8 *) sub + 0x90);
         fn_800BDA6C(sub);
 
-        memcpy(&am->widgets[1], &am->widgets[0], 0x3A0);
-        memcpy(&am->widgets[2], &am->widgets[0], 0x3A0);
-        memcpy(&am->widgets[3], &am->widgets[0], 0x3A0);
+        memcpy(&am->views[1], &am->views[0], 0x3A0);
+        memcpy(&am->views[2], &am->views[0], 0x3A0);
+        memcpy(&am->views[3], &am->views[0], 0x3A0);
     }
 
     return am;

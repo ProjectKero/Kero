@@ -2,7 +2,8 @@
 #define _GAME_FN_8012C874
 
 #include <dolphin/types.h>
+#include "game/PlaneOutcode.h"
 
-s32 fn_8012C874(s32 a, s32 b, void *c);
+s32 fn_8012C874(f32 *corners, s32 planeCount, Plane *planes);
 
 #endif

@@ -482,7 +482,7 @@ void InitCharacterSelectState(void) {
  */
 void UpdateCharacterSelectState(s32 elapsedFrames) {
     CharacterSelectState *state = g_selectScreenState.characterSelect;
-    s32 scene = (s32) g_scene;
+    Scene *scene = g_scene;
     s32 tick;
     s32 newPhase;
 

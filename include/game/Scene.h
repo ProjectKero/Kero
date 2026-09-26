@@ -42,8 +42,10 @@
 /* A view's camera parameters; DrawReflectedSceneFrame saves and restores
  * them around its draw. */
 typedef struct SceneCamera {
-    Vec eye;           /* +0x00 */
-    u8 unk0C[0x30 - 0xC];
+    Vec eye;     /* +0x00 */
+    Vec unk0C;
+    Vec unk18;
+    Vec unk24;
 } SceneCamera;
 
 typedef struct SceneView {
@@ -58,7 +60,16 @@ typedef struct SceneView {
     u8 pad110[0x150 - 0x110];
     struct CollisionNode *lastDrawnNode; /* +0x150: whose matrix is loaded in `modelMtx` */
     void *drawStream;        /* +0x154 */
-    u8 pad158[0x270 - 0x158];
+    u8 pad158[0x1E0 - 0x158];
+    s32 focusActive;         /* +0x1E0: set once the focus fields below are filled */
+    u8 pad1E4[0x1F0 - 0x1E4];
+    Vec focusDir;            /* +0x1F0: eye -> focus node's box centre, normalized */
+    u8 pad1FC[0x200 - 0x1FC];
+    Vec focusEye;            /* +0x200: the eye position focusDir was taken from */
+    u8 pad20C[0x210 - 0x20C];
+    Vec focusNormal;         /* +0x210: -focusDir */
+    f32 focusPlaneD;         /* +0x21C */
+    u8 pad220[0x270 - 0x220];
     Mtx44 projMtx;           /* +0x270 */
     u8 pad2B0[0x2F0 - 0x2B0];
     u8 status;       /* +0x2F0: cleared on every widget by MaybeResetScene */
@@ -68,14 +79,8 @@ typedef struct SceneView {
 } SceneView;
 
 typedef struct Scene {
-    /* +0x00: confirmed real f32 field - src/game/fn_8000E3A4.c reads it via
-     * a bare `*g_scene` dereference (that file mis-declares
-     * `g_scene` itself as `f32 *` rather than using the shared
-     * Scene* type - fixed as part of this struct's own rollout).
-     * No confirmed writer found; real purpose unconfirmed. */
-    f32 field0x00;
-    u8 pad04[4]; /* unconfirmed - no reader/writer found in any of the
-                  * 160+ files surveyed for this struct */
+    f32 elapsedTime;  /* +0x00: frame deltas accumulated by TickChampionSceneFrame */
+    f32 frameDt;      /* +0x04: this frame's delta, set by TickChampionSceneFrame */
     /* +0x08: confirmed real scalar (u32-width) - game/fn_800AD458.c (the
      * per-course/state actor-data loader) sets it from
      * g_resolvedCourseHandle's own field6C; game/MaybeUpdateBottleCapGallery.c
@@ -86,7 +91,7 @@ typedef struct Scene {
     u32 field0x08;
     /* +0x0C: pointer to the "currently active" render/UI widget - both
      * InitScene and MaybeResetScene point this at
-     * `&widgets[0]` (self-referential, `am+0x70`) as part of setup/reset;
+     * `&views[0]` (self-referential, `am+0x70`) as part of setup/reset;
      * game/MaybeUpdateBottleCapGallery.c reads it back as its own
      * "focusActor" for camera-relative math. Same pointer, two different
      * callers' own naming - kept neutral here. */
@@ -146,12 +151,10 @@ typedef struct Scene {
      * OpQueueActorSpawnA in the same file as spawnQueueBHead above.
      * Released (fn_800638D4) and zeroed by game/MaybeResetScene.c. */
     void *spawnQueueAHead;
-    /* +0x28: confirmed real s32 scalar - game/LevelStateUpdate.c (and its
-     * AttractMode/StrokePlay siblings) mirror the current player's own
-     * `field0x24` into it, then reset it back to 0; also zeroed by
-     * game/MaybeResetScene.c's own teardown. Real purpose beyond
-     * "current player context mirror" unconfirmed. */
-    s32 field0x28;
+    /* +0x28: the current player's actor while the player-state update runs
+     * (LevelStateUpdate and siblings set and clear it). DrawChampionSceneFrame
+     * aims the active view's focus data at its bounds. */
+    CollisionNode *focusNode;
     /* +0x2C: base of an inline pointer array (NOT a separate allocation -
      * game/ActorEventHandlerCluster_80028B24.c's
      * OpSetSceneSlotAndMaskField0x10 indexes this FIELD LOCATION
@@ -256,8 +259,8 @@ typedef struct Scene {
     /* +0x70: 4 copies of the default full-viewport render/UI widget - one
      * per player slot (see game/InitScene.c's own comment: "almost
      * certainly one such widget per player slot in this 4-player game").
-     * `activeView` above normally points at `&widgets[0]`. */
-    SceneView widgets[4];
+     * `activeView` above normally points at `&views[0]`. */
+    SceneView views[4];
 } Scene;
 
 /* The global singleton itself - declared once here (same convention as

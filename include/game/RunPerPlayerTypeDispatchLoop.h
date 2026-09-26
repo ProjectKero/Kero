@@ -2,7 +2,8 @@
 #define GAME_RUNPERPLAYERTYPEDISPATCHLOOP
 
 #include <dolphin/types.h>
+#include "game/Scene.h"
 
-void RunPerPlayerTypeDispatchLoop(s32 scene);
+void RunPerPlayerTypeDispatchLoop(Scene *scene);
 
 #endif

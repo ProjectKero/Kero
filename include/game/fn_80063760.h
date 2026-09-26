@@ -2,7 +2,8 @@
 #define GAME_FN_80063760
 
 #include <dolphin/types.h>
+#include "game/Scene.h"
 
-void fn_80063760(void *a, void *node, s32 b, f32 c);
+void fn_80063760(SceneView *view, CollisionNode *node, void *shapeTable, f32 time);
 
 #endif
