@@ -3,15 +3,6 @@
 #include "game/ThpPlayer.h"
 
 
-static inline OSMessage PopUsedTextureSet(ThpPlayer *player) {
-    OSMessage msg;
-
-    if (OSReceiveMessage(&player->usedTextureSetQueue, &msg, OS_MESSAGE_NOBLOCK) == TRUE) {
-        return msg;
-    }
-    return NULL;
-}
-
 /**
  * @note Address: 0x8007B478
  * @note Size: 0x64

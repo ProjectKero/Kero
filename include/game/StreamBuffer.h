@@ -31,5 +31,6 @@ typedef struct StreamBuffer {
 StreamBuffer *OpenDvdAudioStream(void *desc, char *mode);
 s32 SeekStreamBufferSlot(StreamBuffer *slot, s32 offset, s32 whence);
 void CloseStreamBufferSlot(StreamBuffer *slot);
+s32 fn_8012E55C(DVDCommandBlock *block);
 
 #endif

@@ -6,7 +6,10 @@
 #include "game/GameHeap.h"
 #include "game/ServiceLargeStreamBuffer.h"
 #include "game/ThpPlayer.h"
+#include "game/fn_80079CFC.h"
 #include "game/fn_80079D40.h"
+#include "game/fn_8007A32C.h"
+#include "game/fn_8007A600.h"
 #include "game/fn_8007A370.h"
 #include "game/fn_8007A644.h"
 #include "game/fn_8007A674.h"
@@ -14,6 +17,52 @@
 
 /* The THP audio DMA callback (game code at 0x8007B310). */
 extern void fn_8007B310(void);
+
+/**
+ * @note Address: 0x8007B960
+ * @note Size: 0xD4
+ *
+ * THPPlayerStop: stops playback, cancelling the stream read and the
+ * decode threads and dropping any frames waiting to be drawn.
+ */
+void ThpPlayerStop(ThpPlayer *player) {
+    if (player != NULL && player->isOpen && player->state != 0) {
+        player->internalState = 0;
+        player->state = 0;
+        VISetPostRetraceCallback(player->oldVIPostCallback);
+        if (!player->isOnMemory) {
+            fn_8012E55C(&player->stream->block);
+            fn_8007A600(player);
+        }
+        fn_8007A32C(player);
+        if (player->audioExist) {
+            fn_80079CFC(player);
+        }
+        while (PopUsedTextureSet(player) != NULL) {
+        }
+        player->curVolume = player->targetVolume;
+        player->rampCount = 0;
+        player->dvdError = 0;
+        player->videoError = 0;
+    }
+}
+
+/**
+ * @note Address: 0x8007BA34
+ * @note Size: 0x5C
+ *
+ * THPPlayerPlay: starts a prepared or paused player.
+ */
+BOOL ThpPlayerPlay(ThpPlayer *player) {
+    if (player != NULL && player->isOpen && (player->state == 1 || player->state == 4)) {
+        player->state = 2;
+        player->prevCount = 0;
+        player->curCount = 0;
+        player->retraceCount = -1;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 static inline void InitAllMessageQueue(ThpPlayer *player) {
     s32 i;

@@ -71,7 +71,7 @@ typedef struct ThpPlayer {
     THPAudioInfo audioInfo;     /* +0x54 */
     void *thpWorkArea;          /* +0x64 */
     BOOL isOpen;                /* +0x68 */
-    u8 state;                   /* +0x6C */
+    volatile u8 state;          /* +0x6C: also changed by PlayControl in the VI callback */
     u8 internalState;           /* +0x6D */
     u8 playFlag;                /* +0x6E */
     u8 audioExist;              /* +0x6F */
@@ -140,6 +140,8 @@ OSMessage PopReadedBuffer2(ThpPlayer *player);
 void PushFreeReadBuffer(ThpPlayer *player, OSMessage readBuffer);
 OSMessage PopReadedBuffer(ThpPlayer *player);
 void ThpPlayerDrawDone(ThpPlayer *player);
+void ThpPlayerStop(ThpPlayer *player);
+BOOL ThpPlayerPlay(ThpPlayer *player);
 void PrepareReady(ThpPlayer *player, BOOL ready);
 
 void ThpPlayerQuit(ThpPlayer *player);
@@ -149,5 +151,14 @@ BOOL ThpPlayerSetBuffer(ThpPlayer *player, u8 *data);
 u32 ThpPlayerCalcNeedMemory(ThpPlayer *player);
 BOOL ThpPlayerClose(ThpPlayer *player);
 BOOL ThpPlayerOpen(ThpPlayer *player, void *desc, BOOL onMemory);
+
+static inline OSMessage PopUsedTextureSet(ThpPlayer *player) {
+    OSMessage msg;
+
+    if (OSReceiveMessage(&player->usedTextureSetQueue, &msg, OS_MESSAGE_NOBLOCK) == TRUE) {
+        return msg;
+    }
+    return NULL;
+}
 
 #endif

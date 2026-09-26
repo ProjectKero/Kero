@@ -1343,11 +1343,8 @@ game/TevSlotPresets.c:
 game/DrainMessageQueue.c:
 	.text       start:0x8007B478 end:0x8007B4DC
 
-game/TryEnterState2AndResetFields.c:
-	.text       start:0x8007BA34 end:0x8007BA90
-
 game/ThpPlayer.c:
-	.text       start:0x8007BA90 end:0x8007C4D4
+	.text       start:0x8007B960 end:0x8007C4D4
 
 game/fn_8007CB70.c:
 	.text       start:0x8007CB70 end:0x8007CBF0

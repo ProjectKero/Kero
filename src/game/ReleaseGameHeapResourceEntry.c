@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/GameHeap.h"
-#include "game/fn_8007B960.h"
+#include "game/ThpPlayer.h"
 #include "game/ThpPlayer.h"
 
 
@@ -9,7 +9,7 @@
  * @note Size: 0x70
  * @note Match: 100% (fuzzy)
  *
- * If `a->0xc`'s own +0x6c byte is less than 6: calls fn_8007B960()
+ * If `a->0xc`'s own +0x6c byte is less than 6: calls ThpPlayerStop on it
  * unless that byte is exactly 0, then always calls
  * ThpPlayerClose(a->0xc). Frees `a->0x10` via GameHeapFree if set
  * (clearing the field), then clears `a->0x0`. The byte is read through
@@ -26,7 +26,7 @@ void ReleaseGameHeapResourceEntry(void *a) {
         if (val < 0 || val >= 6) {
             goto after;
         }
-        fn_8007B960();
+        ThpPlayerStop(*(ThpPlayer **) (base + 0xc));
     }
     ThpPlayerClose(*(ThpPlayer **) (base + 0xc));
 after:
