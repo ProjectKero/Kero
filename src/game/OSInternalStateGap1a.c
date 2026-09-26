@@ -29,7 +29,7 @@
 
 OSTime __OSStartTime;  /* was lbl_8029C1F8 */
 int __OSInIPL;  /* was lbl_8029C1F0 */
-u8 __OSSavedRegionStart[0x4];  /* was lbl_8029C1EC */
+void *__OSSavedRegionStart;  /* size 0x4 */
 void *__OSSavedRegionEnd;  /* was lbl_8029C1E8, size 0x4 */
 u8 OSExceptionTable[0x4];  /* was lbl_8029C1E4 */
 u8 AreWeInitialized[0x4];  /* was lbl_8029C1E0 */
