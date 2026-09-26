@@ -1715,6 +1715,7 @@ config.libs = [
             Object(NonMatching, "game/fn_8012DC34.c"),  # fn_8012DC34 (0x8012DC34, size 0x74): walks a's own 0x40-byte-stride element array (count at a->4), freeing each element's own +0x14 pointer via GameHeapFree when its own +0x13 byte has bit 0x80 set, then resets a->4 to 0. Was previously unclaimed, 3 real call sites confirmed (game/MaybeResetScene.c and 2 doc-comment references), the header's own real 1-arg signature already correct.
             Object(Matching, "game/GetTexCacheEntryPtr.c"),
             Object(Matching, "game/AllocCounted64ByteArray.c"),
+            Object(NonMatching, "game/DrawDepthSortedDraws.c"),  # handler-table index add order
             Object(Matching, "game/DepthSortedDrawList.c"),
             Object(Matching, "game/ClearStreamBuffer.c"),
             Object(Matching, "game/AllocStreamBuffer.c"),

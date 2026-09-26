@@ -34,13 +34,13 @@ s32 *AllocCounted64ByteArray(s32 count) {
  * @note Match: 100% (fuzzy)
  *
  * If *arg1 is non-zero, clears arg0+0x150 and forwards to
- * fn_8012DD44(arg0, *arg1).
+ * DrawDepthSortedDraws(arg0, *arg1).
  */
-M2C_UNK fn_8012DD44(void *, u32);
+M2C_UNK DrawDepthSortedDraws(void *, u32);
 
 void fn_8012DD0C(void *arg0, u32 *arg1) {
     if (*arg1 != 0U) {
         M2C_FIELD(arg0, s32 *, 0x150) = 0;
-        fn_8012DD44(arg0, *arg1);
+        DrawDepthSortedDraws(arg0, *arg1);
     }
 }

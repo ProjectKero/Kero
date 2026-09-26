@@ -2501,7 +2501,7 @@ u8 lbl_8024FAA0[0x130] = {
 };
 
 /* Real function-pointer dispatch table, confirmed via a genuine indirect
-   call in fn_8012DD44 (not yet independently landed/named, 0x8012DD44-
+   call in DrawDepthSortedDraws (not yet independently landed/named, 0x8012DD44-
    0x8012DFA8): at 0x8012DF48-0x8012DF6C it computes
    `index = ((typeByte<<1) & 0x7E) + flagBit` from a real object's
    `u8 @+0x1B` "type" field and one bit of a `u16 @+0xC` flags field on a
@@ -2595,7 +2595,7 @@ struct {
    time - a plain kind-indexed lookup), does
    `lwzx r12, &lbl_8024FC50, index` (0x8008A688), then `mtctr r12; bctrl`
    (0x8008A690-0x8008A694) with args from 2 other live objects. Also
-   referenced from fn_80128750 and fn_8012DD44 (both still un-landed) via
+   referenced from fn_80128750 and DrawDepthSortedDraws (both still un-landed) via
    the same shape. None of the callee functions are independently landed
    yet, so real per-slot names aren't available - kept generic. */
 struct {
@@ -2643,7 +2643,7 @@ struct {
 };
 
 /* The mode-flag-selected sibling of lbl_8024FBD0's dispatch table - see that
-   struct's own top comment for the full evidence (same fn_8012DD44 call
+   struct's own top comment for the full evidence (same DrawDepthSortedDraws call
    site, same `(typeByte<<1)+flagBit` index formula against `lwzx`+`bctrl`
    at 0x8012DF34-0x8012DF40, chosen instead of lbl_8024FBD0 when bit 26 of
    the object's `@+0x10` flags word is set). Only 6 slots (vs. FBD0's 32),

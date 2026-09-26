@@ -55,7 +55,8 @@ typedef struct SceneView {
     Mtx viewMtx;             /* +0x090: built from `camera` */
     u8 pad0C0[0xD0 - 0xC0];
     AlignedMtx44 modelMtx;   /* +0x0D0: node matrices are built here before drawing */
-    u8 pad110[0x154 - 0x110];
+    u8 pad110[0x150 - 0x110];
+    struct CollisionNode *lastDrawnNode; /* +0x150: whose matrix is loaded in `modelMtx` */
     void *drawStream;        /* +0x154 */
     u8 pad158[0x270 - 0x158];
     Mtx44 projMtx;           /* +0x270 */
