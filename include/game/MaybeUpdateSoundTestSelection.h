@@ -2,7 +2,8 @@
 #define GAME_MAYBEUPDATESOUNDTESTSELECTION
 
 #include <dolphin/types.h>
+#include "game/SoundTestState.h"
 
-void MaybeUpdateSoundTestSelection(void *soundTestState, s32 elapsedFrames);
+void MaybeUpdateSoundTestSelection(SoundTestState *soundTestState, s32 elapsedFrames);
 
 #endif

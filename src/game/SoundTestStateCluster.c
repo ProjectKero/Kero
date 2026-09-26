@@ -9,6 +9,7 @@
 
 #include "game/FadeState.h"
 #include "game/MaybeUpdateSoundTestSelection.h"
+#include "game/SoundTestState.h"
 #include <dolphin/pad.h>
 #include "game/GameSystem.h"
 #include "game/GameState.h"
@@ -179,7 +180,7 @@ void MaybeUpdateSoundTestState(s32 elapsedFrames) {
  * project-wide sweep of every remaining register-number swap wasn't
  * completed - not chased further.
  */
-void MaybeUpdateSoundTestSelection(void *state, s32 elapsedFrames) {
+void MaybeUpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
     s32 i;
 
     for (i = 0; i < elapsedFrames; i++) {
@@ -192,120 +193,120 @@ void MaybeUpdateSoundTestSelection(void *state, s32 elapsedFrames) {
 
         if (i > 0) {
             pad0 = UpdatePadSystem(0);
-            *(PadSlot **) ((u8 *) state + 0x0) = pad0;
+            state->pads[0] = pad0;
         } else {
             pad0 = g_padStatus;
-            *(PadSlot **) ((u8 *) state + 0x0) = pad0;
+            state->pads[0] = pad0;
         }
-        *(PadSlot **) ((u8 *) state + 0x4) = UpdatePadSystem(1);
-        *(PadSlot **) ((u8 *) state + 0x8) = UpdatePadSystem(2);
-        *(PadSlot **) ((u8 *) state + 0xC) = UpdatePadSystem(3);
+        state->pads[1] = UpdatePadSystem(1);
+        state->pads[2] = UpdatePadSystem(2);
+        state->pads[3] = UpdatePadSystem(3);
 
-        pad0 = *(PadSlot **) ((u8 *) state + 0x0);
+        pad0 = state->pads[0];
         flags = (s32) pad0->trg;
         held = pad0->held;
 
         if ((s8) pad0->prevStickX < -0x1E) {
-            if (*(s32 *) ((u8 *) state + 0x10) == 0) {
+            if (state->horizAccel == 0) {
                 flags |= 1;
             }
-            *(s32 *) ((u8 *) state + 0x10) =
-                (s8) pad0->prevStickX + *(s32 *) ((u8 *) state + 0x10) + 0x1E;
+            state->horizAccel =
+                (s8) pad0->prevStickX + state->horizAccel + 0x1E;
         } else if ((s8) pad0->prevStickX > 0x1E) {
-            if (*(s32 *) ((u8 *) state + 0x10) == 0) {
+            if (state->horizAccel == 0) {
                 flags |= 2;
             }
-            *(s32 *) ((u8 *) state + 0x10) =
-                ((s8) pad0->prevStickX + *(s32 *) ((u8 *) state + 0x10)) - 0x1E;
+            state->horizAccel =
+                ((s8) pad0->prevStickX + state->horizAccel) - 0x1E;
         } else {
-            *(s32 *) ((u8 *) state + 0x10) = 0;
+            state->horizAccel = 0;
         }
 
         if ((s8) pad0->prevStickY < -0x1E) {
-            if (*(s32 *) ((u8 *) state + 0x14) == 0) {
+            if (state->vertAccel == 0) {
                 flags |= 4;
             }
-            *(s32 *) ((u8 *) state + 0x14) =
-                (s8) pad0->prevStickY + *(s32 *) ((u8 *) state + 0x14) + 0x1E;
+            state->vertAccel =
+                (s8) pad0->prevStickY + state->vertAccel + 0x1E;
         } else if ((s8) pad0->prevStickY > 0x1E) {
-            if (*(s32 *) ((u8 *) state + 0x14) == 0) {
+            if (state->vertAccel == 0) {
                 flags |= 8;
             }
-            *(s32 *) ((u8 *) state + 0x14) =
-                ((s8) pad0->prevStickY + *(s32 *) ((u8 *) state + 0x14)) - 0x1E;
+            state->vertAccel =
+                ((s8) pad0->prevStickY + state->vertAccel) - 0x1E;
         } else {
-            *(s32 *) ((u8 *) state + 0x14) = 0;
+            state->vertAccel = 0;
         }
 
-        horizAccel = *(s32 *) ((u8 *) state + 0x10);
+        horizAccel = state->horizAccel;
         if (horizAccel < -0x1F4) {
             horizAccel += 0xC8;
             flags |= 1;
-            *(s32 *) ((u8 *) state + 0x10) = horizAccel;
+            state->horizAccel = horizAccel;
         } else if (horizAccel > 0x1F4) {
             horizAccel -= 0xC8;
             flags |= 2;
-            *(s32 *) ((u8 *) state + 0x10) = horizAccel;
+            state->horizAccel = horizAccel;
         }
 
-        vertAccel = *(s32 *) ((u8 *) state + 0x14);
+        vertAccel = state->vertAccel;
         if (vertAccel < -0x1F4) {
             vertAccel += 0xC8;
             flags |= 4;
-            *(s32 *) ((u8 *) state + 0x14) = vertAccel;
+            state->vertAccel = vertAccel;
         } else if (vertAccel > 0x1F4) {
             vertAccel -= 0xC8;
             flags |= 8;
-            *(s32 *) ((u8 *) state + 0x14) = vertAccel;
+            state->vertAccel = vertAccel;
         }
 
         if (flags & PAD_BUTTON_B) {
-            if (*(u32 *) ((u8 *) state + 0x20) != 0) {
-                AlsoForwardToSndFXKeyOff(*(u32 *) ((u8 *) state + 0x20));
-                *(u32 *) ((u8 *) state + 0x20) = 0;
+            if (state->sfxHandle != 0) {
+                AlsoForwardToSndFXKeyOff(state->sfxHandle);
+                state->sfxHandle = 0;
             }
-            *(u8 *) ((u8 *) state + 0x18) = 0xFF;
+            state->tab = 0xFF;
             g_nextGameStateIndex = GAME_STATE_COURSE_SELECT;
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
         } else {
-            if (!(held & PAD_BUTTON_A) && *(u32 *) ((u8 *) state + 0x20) != 0) {
-                AlsoForwardToSndFXKeyOff(*(u32 *) ((u8 *) state + 0x20));
-                *(u32 *) ((u8 *) state + 0x20) = 0;
+            if (!(held & PAD_BUTTON_A) && state->sfxHandle != 0) {
+                AlsoForwardToSndFXKeyOff(state->sfxHandle);
+                state->sfxHandle = 0;
             }
 
-            tab = *(u8 *) ((u8 *) state + 0x18);
+            tab = state->tab;
             switch (tab) {
             case 0:
                 if (flags & PAD_BUTTON_A) {
-                    u16 index = *(u16 *) ((u8 *) state + 0x1A);
+                    u16 index = state->sfxIndex;
                     u16 field0 = *(u16 *) (lbl_8029BDD8 + index * 8 + 0);
                     u16 field1 = *(u16 *) (lbl_8029BDD8 + index * 8 + 2);
 
                     LoadAndPlayAmbientTrackFromDvd((s32) (field1 >> 8), (s32) field0);
-                    index = *(u16 *) ((u8 *) state + 0x1A);
+                    index = state->sfxIndex;
                     field1 = *(u16 *) (lbl_8029BDD8 + index * 8 + 2);
-                    *(u32 *) ((u8 *) state + 0x20) = PlaySfx(field1);
+                    state->sfxHandle = PlaySfx(field1);
                 } else if (flags & PAD_TRIGGER_R) {
-                    *(u8 *) ((u8 *) state + 0x18) = 1;
+                    state->tab = 1;
                 } else {
                     if (flags & 1) {
-                        *(u16 *) ((u8 *) state + 0x1A) = 0;
+                        state->sfxIndex = 0;
                     }
                     if (flags & 2) {
-                        *(u16 *) ((u8 *) state + 0x1A) = 0;
+                        state->sfxIndex = 0;
                     }
                     if (flags & 8) {
-                        *(u16 *) ((u8 *) state + 0x1A) = 0;
+                        state->sfxIndex = 0;
                     }
                     if (flags & 4) {
-                        *(u16 *) ((u8 *) state + 0x1A) = 0;
+                        state->sfxIndex = 0;
                     }
                 }
                 break;
 
             case 1:
                 if (flags & PAD_BUTTON_A) {
-                    u16 index = *(u16 *) ((u8 *) state + 0x1C);
+                    u16 index = state->voxIndex;
 
                     if (index != 0) {
                         fn_800CC4C8(index - 1);
@@ -313,23 +314,23 @@ void MaybeUpdateSoundTestSelection(void *state, s32 elapsedFrames) {
                         ForwardToMaybeSetDebugFlagByte0x4();
                     }
                 } else if (flags & PAD_TRIGGER_R) {
-                    *(u8 *) ((u8 *) state + 0x18) = 0;
+                    state->tab = 0;
                 } else {
                     if (flags & 1) {
-                        u16 index = *(u16 *) ((u8 *) state + 0x1C);
-                        *(u16 *) ((u8 *) state + 0x1C) = (index + 0x4C) % 77;
+                        u16 index = state->voxIndex;
+                        state->voxIndex = (index + 0x4C) % 77;
                     }
                     if (flags & 2) {
-                        u16 index = *(u16 *) ((u8 *) state + 0x1C);
-                        *(u16 *) ((u8 *) state + 0x1C) = (index + 1) % 77;
+                        u16 index = state->voxIndex;
+                        state->voxIndex = (index + 1) % 77;
                     }
                     if (flags & 8) {
-                        u16 index = *(u16 *) ((u8 *) state + 0x1C);
-                        *(u16 *) ((u8 *) state + 0x1C) = (index + 0x43) % 77;
+                        u16 index = state->voxIndex;
+                        state->voxIndex = (index + 0x43) % 77;
                     }
                     if (flags & 4) {
-                        u16 index = *(u16 *) ((u8 *) state + 0x1C);
-                        *(u16 *) ((u8 *) state + 0x1C) = (index + 0xA) % 77;
+                        u16 index = state->voxIndex;
+                        state->voxIndex = (index + 0xA) % 77;
                     }
                 }
                 break;
