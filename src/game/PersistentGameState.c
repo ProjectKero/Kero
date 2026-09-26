@@ -26,5 +26,5 @@ u8 lbl_802985C0[0x2180];
 Mtx44 lbl_802975C0[64]; /* CONFIRMED via game/BlendVertexSkinningWeights.c's own boneIndex*0x40 stride (0x40 = sizeof(Mtx44)) - 64 bone matrices, same TransformPoints-style 8-psq_l/16-float row layout. 0x1000/0x40 = 64 entries exactly. */
 u8 lbl_802975A8[0x18];
 OSMutex g_gameHeapMutex;
-u8 lbl_80297578[0x18];
+s32 lbl_80297578[6];
 u8 lbl_80297460[0x118];

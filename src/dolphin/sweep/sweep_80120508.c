@@ -10,8 +10,8 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "dolphin/sweep/fn_80120508.h"
+#include "dolphin/sweep/sweep_80120508.h"
 
-extern s32 lbl_80297578[6];
 extern s32 g_soundCmdArenaCursor;
 
 void fn_80120508(void) {
