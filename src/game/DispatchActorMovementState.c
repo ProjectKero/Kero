@@ -652,32 +652,37 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
             }
 
             diff = *(u8 *) ((u8 *) g_levelData + 0x85F0);
-            if (diff < 0x18) {
-                if (diff == 0x14) {
-                    u8 state = *(u8 *) (obj + 0x7a);
-                    if (state != 8 && state != 7 && *(f32 *) (self + 0x3c) < lbl_8029CB24) {
-                        IncrementStickyErrorCounter();
-                    }
-                } else if (diff < 0x14) {
-                    /* real disasm: goto's the SAME g_scene
-                     * threshold check as the diff>=0x1D branch below. */
-                    if (*(f32 *) (self + 0x3c) < *(f32 *) ((u8 *) g_scene->field0x1C + 0x24) - lbl_8029CB30) {
-                        nudge = 1;
-                    }
-                } else {
-                    u8 state = *(u8 *) (obj + 0x7a);
-                    if (state != 8 && state != 7 && *(f32 *) (self + 0x3c) < lbl_8029CB28) {
-                        IncrementStickyErrorCounter();
-                    }
+            switch (diff) {
+            case 0x14: {
+                u8 state = *(u8 *) (obj + 0x7a);
+                if (state != 8 && state != 7 && *(f32 *) (self + 0x3c) < lbl_8029CB24) {
+                    IncrementStickyErrorCounter();
                 }
-            } else if (diff < 0x1D) {
+                break;
+            }
+            case 0x15:
+            case 0x16:
+            case 0x17: {
+                u8 state = *(u8 *) (obj + 0x7a);
+                if (state != 8 && state != 7 && *(f32 *) (self + 0x3c) < lbl_8029CB28) {
+                    IncrementStickyErrorCounter();
+                }
+                break;
+            }
+            case 0x18:
+            case 0x19:
+            case 0x1A:
+            case 0x1B:
+            case 0x1C:
                 if (*(f32 *) (self + 0x3c) < lbl_8029CB2C) {
                     nudge = 1;
                 }
-            } else {
+                break;
+            default:
                 if (*(f32 *) (self + 0x3c) < *(f32 *) ((u8 *) g_scene->field0x1C + 0x24) - lbl_8029CB30) {
                     nudge = 1;
                 }
+                break;
             }
 
             if (nudge) {
