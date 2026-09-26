@@ -69,6 +69,9 @@ game/fn_80007700.c:
 game/DrawDebugHighlightRect.c:
 	.text       start:0x80007774 end:0x80007C20
 
+game/SpawnAttachedGimmickModels.c:
+	.text       start:0x80007D50 end:0x80008058
+
 game/SetLevelSubState.c:
 	.text       start:0x800085AC end:0x800085E0
 

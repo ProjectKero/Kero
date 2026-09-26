@@ -18,6 +18,9 @@ typedef struct ScaledModelAsset {
 
 /* Course select: the planet models, by course kind. */
 extern ScaledModelAsset g_courseSelectModels[6];
+/* Course gimmick models ("g_<name>.msf"). */
+extern ModelAsset g_gimmickModels[23];
+
 /* Character models ("a_<code>.msf"), selected through g_characterModelParts. */
 extern ModelAsset g_characterModels[23];
 /* Course entity models, by entity kind - 1. */
