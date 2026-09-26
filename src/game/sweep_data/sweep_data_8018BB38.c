@@ -98,6 +98,7 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include "game/sweep_data/sweep_data_80183BB8.h"
+#include "game/sweep_data/sweep_data_8018BB38.h"
 
 #pragma force_active on
 
@@ -1307,14 +1308,6 @@ AnimCurveKeyF32 lbl_801938D8[9] = {
    are now typed `SweepRecord44*` instead of `void*` throughout both
    tables. */
 
-typedef struct {
-    f32 valueA;
-    f32 valueB;
-    u8 reserved0[16];
-    u32 key;
-    u32 flag;
-    u8 reserved1[12];
-} SweepRecord44; /* 44 bytes; see file header comment for the evidence */
 
 typedef struct {
     SweepRecord44 records[7];
