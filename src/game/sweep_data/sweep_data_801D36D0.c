@@ -63,6 +63,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
+#include "game/sweep_data/sweep_data_801D36D0.h"
 
 #pragma force_active on
 
@@ -107,14 +108,6 @@
    (lbl_801DB9E8 in sweep_data_801DB6D0.c - out of this file's scope, not
    modified here). This is real, evidenced structure (not a guess), just not
    yet tied to a real accessing FUNCTION - a future pass may find one. */
-struct SweepCurveRecord {
-    f32 value;
-    f32 weight;
-    u8 reserved0[16];
-    u32 key;
-    u32 flag;
-    u8 reserved1[12];
-};
 
 /* Per-entry metadata quad, used both by lbl_801D619C's real entries[] table
    and by the identically-shaped quad trailing its own leading 6-record
