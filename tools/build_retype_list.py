@@ -208,6 +208,11 @@ Read this once; everything below depends on it.
   `tools/report_diff.py` compares two reports.
 - Nothing under `build/` is committed. Only `src/`, `include/`,
   `config/`, `configure.py`, `tools/` and `docs/` are.
+- **Always pass a timeout** on every shell command (your bash tool has no
+  default and will wait forever): 900 seconds for `ninja` builds and
+  `python tools/build_retype_list.py`, 60 seconds for anything else. If a
+  command times out, it was the wrong command - narrow it, do not retry
+  it with a longer timeout.
 - **Never search the whole repo.** `orig/`, `build/`, `.git/` and
   `.claude/` hold gigabytes; a recursive grep over them runs for an hour.
   Search only `src/`, `include/`, `tools/`, `config/` and `configure.py`
