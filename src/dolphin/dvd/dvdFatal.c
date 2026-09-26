@@ -5,10 +5,12 @@
 
 static void (*FatalFunc)();
 
+/* "\n\n\nエラーが発生しました。\n\n本体のパワーボタンを押して電源をOFFにし、\n"
+ * "本体の取扱説明書の指示に従ってください。", in Shift-JIS. */
 const char* Japanese =
-    "\n\n\nエラーが発生しました。\n\n"
-    "本体のパワーボタンを押して電源をOFFにし、\n"
-    "本体の取扱説明書の指示に従ってください。";
+    "\n\n\n\x83G\x83\x89\x81[\x82\xAA\x94\xAD\x90\xB6\x82\xB5\x82\xDC\x82\xB5\x82\xBD\x81" "B\n\n"
+    "\x96{\x91\xCC\x82\xCC\x83p\x83\x8F\x81[\x83{\x83^\x83\x93\x82\xF0\x89\x9F\x82\xB5\x82\xC4\x93" "d\x8C\xB9\x82\xF0OFF\x82\xC9\x82\xB5\x81" "A\n"
+    "\x96{\x91\xCC\x82\xCC\x8E\xE6\x88\xB5\x90\xE0\x96\xBE\x8F\x91\x82\xCC\x8Ew\x8E\xA6\x82\xC9\x8F]\x82\xC1\x82\xC4\x82\xAD\x82\xBE\x82\xB3\x82\xA2\x81" "B";
 
 const char* English = 
     "\n\n\nAn error has occurred.\n"
@@ -16,7 +18,6 @@ const char* English =
     "Nintendo GameCube Instruction Booklet\n"
     "for further instructions.";
 
-// TODO: need solution to compile special characters in a cleaner way
 const char* const Europe[6] = {
     {
         "\n\n\nAn error has occurred.\n"

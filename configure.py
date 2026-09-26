@@ -462,7 +462,7 @@ config.libs = [
             Object(Matching, "dolphin/dvd/dvdqueue.c"),
             Object(Matching, "dolphin/dvd/dvderror.c"),
             Object(Matching, "dolphin/dvd/dvdidutils.c"),
-            Object(NonMatching, "dolphin/dvd/dvdFatal.c"),  # Fused 2026-09-12 from this file's own former content + dvdFatal_2.c (address-contiguous immediately after, 0x800DB5F0-0x800DB690) - both real fragments of the same tww src/dolphin/dvd/dvdFatal.c TU. fn_800DB564 (was ShowMessage in tww's real dvdFatal.c, pikmin2's own copy is a DEBUG-only stub): real logic/globals/callees confirmed via m2c+disasm, not a guess. Real remaining gap: retail materializes bg/fg into two extra stack temporaries before copying them into the actual call-arg slots (12-byte raw_bytes_match diff, a scheduling tie not chased further this pass); also depends on several still-unclaimed globals (the two localized message pointers, the bg/fg GXColor constants) so it couldn't reach Matching even if the scheduling gap were closed. SetDVDCallback (was DVDSetAutoFatalMessaging)/Maybe__DVDPrintFatalMessage (was __DVDPrintFatalMessage): both TRUE 100% (raw_bytes_match confirmed), unaffected by the merge. Their only real dependency, lbl_8029C358 (FatalFunc), already has real backing storage in game/OSInternalStateGap4a.c. dvdidutils.c (also address-contiguous, immediately before) is a genuinely separate real tww file, not merged here.
+            Object(Matching, "dolphin/dvd/dvdFatal.c"),
         ],
     },
     {

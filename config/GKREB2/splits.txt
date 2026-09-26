@@ -18,7 +18,7 @@ game/GameStates.c:
 	.data       start:0x80164600 end:0x8016472C
 
 game/sweep_data/sweep_data_80143640.c:
-	.rodata     start:0x80143640 end:0x801638C8
+	.rodata     start:0x80143640 end:0x801638B0
 
 game/MaybeFormatLangSuffixedFilename.c:
 	.text       start:0x800056C0 end:0x80005724
@@ -2779,7 +2779,7 @@ dolphin/dvd/dvd.c:
 	.data       start:0x80258E28 end:0x80258FA8
 	.bss        start:0x8026AD40 end:0x8026ADD8
 	.sdata      start:0x8029BE4C end:0x8029BE60
-	.sbss       start:0x8029C308 end:0x8029C360
+	.sbss       start:0x8029C308 end:0x8029C358
 
 dolphin/dvd/dvdqueue.c:
 	.text       start:0x800DB0DC end:0x800DB2D4
@@ -2794,8 +2794,11 @@ dolphin/dvd/dvdidutils.c:
 
 dolphin/dvd/dvdFatal.c:
 	.text       start:0x800DB564 end:0x800DB690
-	.data       start:0x80258FF0 end:0x802590E0
+	.rodata     start:0x801638B0 end:0x801638C8
+	.data       start:0x80258FF0 end:0x802593A0
 	.sdata      start:0x8029BE60 end:0x8029BE68
+	.sbss       start:0x8029C358 end:0x8029C360
+	.sdata2     start:0x8029F7A0 end:0x8029F7A8
 
 dolphin/dvd/fstload.c:
 	.text       start:0x800DB690 end:0x800DB8D0
