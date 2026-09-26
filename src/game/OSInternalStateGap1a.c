@@ -9,6 +9,7 @@
 #include "game/SaveSlotSelectState.h"
 #include "game/UpdateVsArenaSetupState.h"
 #include "game/SelectScreenState.h"
+#include "game/ActorManager.h"
 
 /* Retail .sbss storage, including real unreferenced gaps. Definitions are in
  * reverse address order: MWCC emits unreferenced .bss/.sbss in reverse. */
@@ -137,7 +138,7 @@ s8 g_frameTimeNeedsReset;
 u8 lbl_8029C07D;
 u8 lbl_8029C07C;
 u32 g_resetComboHoldCounter;  /* size 0x4 */
-u8 g_actorManager[0x4];
+ActorManager *g_actorManager;
 u8 lbl_8029C070[0x2];
 BOOL g_use60HzUpdate;  /* size 0x4 */
 u8 lbl_8029C068[0x4];

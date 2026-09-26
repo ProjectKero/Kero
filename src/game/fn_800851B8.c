@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include "game/fn_800851B8.h"
-
-extern void *g_actorManager;
+#include "game/ActorManager.h"
 
 /**
  * @note Address: 0x800851B8
@@ -24,7 +23,7 @@ extern void *g_actorManager;
 f32 fn_800851B8(void *a, s32 b) {
     s32 byteOffset = b * 0x18;
     u16 id = *(u16 *) ((u8 *) a + 0x14);
-    u8 *table = *(u8 **) ((u8 *) g_actorManager + 0x4c);
+    u8 *table = g_actorManager->shapeTable;
     u8 *entry = table + id * 8;
 
     return *(f32 *) (*(u8 **) (entry + 8) + byteOffset + 0x54);
