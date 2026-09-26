@@ -2,8 +2,6 @@
 #include "game/Actor.h"
 #include "game/OSInternalStateGap1a.h"
 
-extern s32 lbl_8029C0B4;
-
 /**
  * @note Address: 0x8004DB48
  * @note Size: 0x14
