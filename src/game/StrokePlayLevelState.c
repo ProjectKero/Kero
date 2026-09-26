@@ -92,6 +92,7 @@
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/WriteS16RecordFields.h"
 #include "game/Color4f.h"
+#include "game/StateByte8029C142Cluster.h"
 
 
 extern u8 lbl_8029C140; /* "use the shared per-actor-event tick instead of TickChampionActorManagerFrame" gate byte, see this function's own comment */
@@ -713,7 +714,6 @@ void ExitLevelStateStrokePlay(void) {
     g_levelData = NULL;
 }
 
-extern s8 lbl_8029C142; /* StrokePlay's own per-mode state byte, see game/StateByte8029C142Cluster.c's own getter/setter cluster (reached via g_actorEventOpcodeTable) */
 extern u8 lbl_8016E4A8[0x14]; /* per-player character/costume selection lookup, see game/LevelStateAttractMode.c's own comment */
 extern f32 lbl_8029E8A0; /* initial gauge value, StrokePlay's own copy of Attract Mode's lbl_8029E9E0 */
 extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 */

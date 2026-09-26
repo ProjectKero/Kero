@@ -1,8 +1,6 @@
 #include <dolphin/types.h>
 #include "game/StateByte8029C142Cluster.h"
 
-extern s8 lbl_8029C142;
-
 /**
  * @note Address: 0x80094BD0
  * @note Size: 0xC
@@ -14,7 +12,7 @@ extern s8 lbl_8029C142;
  * g_actorEventOpcodeTable. Real global meaning unconfirmed. True
  * 100%. Graduated out of the sweep pile.
  */
-u8 fn_80094BD0(void) {
+s32 fn_80094BD0(void) {
     return lbl_8029C142;
 }
 

@@ -26,6 +26,7 @@
 #include "game/PlaceAimTurnChildActors.h"
 #include "game/MaybeSetTargetIdAndFlag.h"
 #include "game/SetupAimTrailMarker.h"
+#include "game/StateByte8029C142Cluster.h"
 
 /* Not yet decompiled sibling function living in this same auto blob
  * (0x800907C0, between game/TryClaimFlaggedSlot.c and this file's own
@@ -39,7 +40,6 @@ extern f32 lbl_8029E8B4;              /* 1.0f, see game/LevelStateUpdateStrokePl
  * game/StateByte8029C142Cluster.c - independent of `ctx[0]`, the outer
  * per-frame `lbl_8016E4BC`-table dispatch selector read by
  * UpdateLevelStateStrokePlay. */
-extern u8 lbl_8029C142;
 extern f32 lbl_8029C150; /* running per-substate timer, reset to 0.0f on every substate entry */
 extern u8 lbl_8029C155;  /* rotating sub-index (0-3) selecting the case 4/10/11/12/13/18 angle/kind variant */
 extern f32 lbl_8029E8A4;

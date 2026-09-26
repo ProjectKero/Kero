@@ -25,10 +25,7 @@
 
 #include "game/SetActorExtraDataVec3Field0x54.h"
 
-#include "game/GetActorExtraDataShortField0x2E.h" /* real canonical
-                                         return type is u16, not s32 -
-                                         costs a real zero-extend at
-                                         this call site (91.9% fuzzy). */
+#include "game/GetActorExtraDataShortField0x2E.h"
 
 #include "game/SharedConstants.h"
 extern MotionTrailBuffer g_motionTrailBuffer;
@@ -568,7 +565,6 @@ void OpForwardRenderSlotMotionFromSlot(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002F16C
  * @note Size: 0x34
- * @note Match: 91.92% (fuzzy)
  *
  * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,

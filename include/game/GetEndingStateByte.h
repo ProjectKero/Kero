@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 void MaybeDrawBoundTextureQuad(void *ctx);
-u8 GetEndingStateByte(void);
+s32 GetEndingStateByte(void);
 
 /* The ending-state blob pointer: a 0x70-byte GameHeapAlloc'd blob zeroed
  * by MaybeInitEndingState, freed and NULLed by MaybeExitEndingState. */

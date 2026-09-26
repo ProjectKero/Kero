@@ -3,7 +3,9 @@
 
 #include <dolphin/types.h>
 
-u8 fn_80094BD0(void);
+extern u8 lbl_8029C142;
+
+s32 fn_80094BD0(void);
 
 /* arg0 is s32-wide here, not s8: the real body (game/
  * StateByte8029C142Cluster.c) only ever STORES this into an 8-bit

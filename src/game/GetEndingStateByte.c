@@ -13,7 +13,7 @@ extern TexturedRect lbl_80173380;
  *
  * Returns lbl_8029C170's own +1 byte field if non-NULL, else 0.
  */
-u8 GetEndingStateByte(void) {
+s32 GetEndingStateByte(void) {
     if (lbl_8029C170 != NULL) {
         return *((u8 *) lbl_8029C170 + 1);
     }

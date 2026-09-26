@@ -163,7 +163,6 @@ void OpForwardTwoValues30(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002D5C8
  * @note Size: 0x34
- * @note Match: 91.92% (fuzzy)
  *
  * Calls GetActorSubStateFlagByte(stack[-1]) and stores the result
  * into dest->result (same "dest+0x10" result-buffer convention as
@@ -172,7 +171,7 @@ void OpForwardTwoValues30(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardValueToDestField0x10_14(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = GetActorSubStateFlagByte((void *) stack[-1]);
+    dest->result = GetActorSubStateFlagByte((Actor *) stack[-1]);
 }
 
 /**

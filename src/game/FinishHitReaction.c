@@ -61,7 +61,7 @@ void MaybeFinishHitReaction(Actor *ctx) {
  * only through g_actorEventOpcodeTable via
  * game/ActorEventHandlerCluster_8002F1E8.c.
  */
-u16 MaybeGetActorExtraDataShortField0x20(Actor *actor) {
+s32 MaybeGetActorExtraDataShortField0x20(Actor *actor) {
     void *extraData = actor->extraData;
     return *(u16 *) ((u8 *) extraData + 0x20);
 }

@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-u16 MaybeGetActorExtraDataShortField0x2E(Actor *actor);
+s32 MaybeGetActorExtraDataShortField0x2E(Actor *actor);
 
 #endif

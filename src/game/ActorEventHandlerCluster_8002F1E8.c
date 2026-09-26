@@ -3,10 +3,7 @@
 #include "game/SetActorExtraDataAngle0x14FromDegrees.h"
 #include "game/fn_8004D9A8.h"
 
-#include "game/GetActorExtraDataShortField0x20.h" /* real canonical
-                                         return type is u16, not s32 -
-                                         costs a real zero-extend at
-                                         this call site (91.9% fuzzy). */
+#include "game/GetActorExtraDataShortField0x20.h"
 #include "game/fn_8008647C.h"
 #include "game/MaybeInitActorCollisionShapeAndLevelExitCallback.h"
 #include "game/OpForwardTwoValues29.h"
@@ -55,7 +52,6 @@ void OpForwardRenderSlotAndTwoFloats1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002F250
  * @note Size: 0x34
- * @note Match: 91.92% (fuzzy)
  *
  * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
@@ -64,10 +60,7 @@ void OpForwardRenderSlotAndTwoFloats1(ActorEventRecord *record, void *stack) {
  * only through g_actorEventOpcodeTable, no direct bl callers. This
  * variant's getter is now landed as
  * game/GetActorExtraDataShortField0x20.c's
- * MaybeGetActorExtraDataShortField0x20 (formerly fn_8004D99C), whose
- * real canonical return type is u16 - costs a real zero-extend at this
- * call site (accepted per this project's one-signature-per-function
- * policy; see the header's own include comment above).
+ * MaybeGetActorExtraDataShortField0x20 (formerly fn_8004D99C).
  */
 void OpForwardValueToDestField0x10_6(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
