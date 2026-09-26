@@ -2803,6 +2803,7 @@ dolphin/dvd/dvdFatal.c:
 dolphin/dvd/fstload.c:
 	.text       start:0x800DB690 end:0x800DB8D0
 	.data       start:0x802593A0 end:0x80259410
+	.bss        start:0x8026ADF8 end:0x8026AE68
 	.sdata      start:0x8029BE68 end:0x8029BE78
 	.sbss       start:0x8029C360 end:0x8029C370
 
