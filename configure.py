@@ -847,7 +847,7 @@ config.libs = [
             Object(Matching, "game/fn_80037204.c"),
             Object(Matching, "game/ActorCounterByte0x32.c"),
             Object(Matching, "game/SetMessageBlendState.c"),
-            Object(NonMatching, "game/CalcProjectileRange.c"),
+            Object(Matching, "game/CalcProjectileRange.c"),
             Object(Matching, "game/SetActorSubStateAnglesAt0x44.c"),
             Object(Matching, "game/fn_80041C40.c"),
             Object(Matching, "game/ActorCounterByte0x1D_2.c"),

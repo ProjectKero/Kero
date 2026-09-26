@@ -38,8 +38,6 @@ f32 CalcProjectileRange(f32 speed, f32 angle, f32 divisor) {
  * projectile `range` at `angle`, `sqrt(g * range * divisor / sin(2 * -angle))`.
  * Returns 1.0f for (near-)horizontal or vertical angles, where no speed
  * works.
- *
- * NonMatching: three multiplies take their operands in the other order.
  */
 f32 CalcProjectileSpeed(f32 range, f32 angle, f32 divisor) {
     f32 sinValue;
@@ -49,5 +47,10 @@ f32 CalcProjectileSpeed(f32 range, f32 angle, f32 divisor) {
     if (fabsf(sinValue * cosValue) < lbl_8029D2A8) {
         return lbl_8029D278;
     }
-    return FastSqrt((kGravity * range * divisor) / (kTwo * cosValue * sinValue));
+    {
+        f32 numerator = kGravity * range;
+        f32 twoSin = kTwo * sinValue;
+
+        return FastSqrt((numerator * divisor) / (twoSin * cosValue));
+    }
 }
