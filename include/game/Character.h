@@ -5,8 +5,9 @@
 
 /* A playable character, as indexed by g_characterModelParts, which lists the
  * one to three model files ("a_<code>.msf") spawned for it; the first is the
- * primary actor. Characters with two entries have two versions whose
- * difference is not known yet; the suffixes follow their model codes. */
+ * primary actor. Most opponents are fought twice, with a slightly different
+ * model for the second battle: _1 is the first, _2 the rematch (the
+ * suffixes follow their model codes). */
 typedef enum Character {
     CHARACTER_SCOOTER = 0,            /* プリプリ Puripuri, "puri" */
     CHARACTER_PICWICK = 1,            /* バスケットくん Basuketto-kun, "bask" */
