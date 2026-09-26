@@ -14,6 +14,7 @@
 #include "game/TimedEventLog3C.h"
 #include "game/ConfigState.h"
 #include "game/DolphinRuntimeState.h"
+#include "game/fn_8004EA90.h"
 
 /* Real backing storage for a 0x7D20-byte .bss region (0x802624E0-
  * 0x8026A200), previously an unclaimed auto blob despite several of its
@@ -74,7 +75,7 @@ u8 lbl_80263C74[0xDC];
 TimedEventLog3C g_timedEventLog; /* was u8 g_timedEventLog[0x3C] - see include/game/TimedEventLog3C.h */
 u8 lbl_80263B64[0xD4];
 TimedEventLog3C lbl_80263B28; /* was u8 lbl_80263B28[0x3C] - see include/game/TimedEventLog3C.h. Real name/purpose unconfirmed; reset via game/fn_8005ADB8.c, appended to via game/fn_8005ADF4.c (the mirror of g_timedEventLog's own game/fn_80060EC8.c forwarder). */
-u8 lbl_80263AF0[0x38];
+fn_8004EA90_Params lbl_80263AF0;
 MotionTrailBuffer g_motionTrailBuffer; /* was u8 lbl_802639C0[0x130] - see include/game/MotionTrailBuffer.h */
 u8 lbl_80263800[0x1C0];
 u8 lbl_80263500[0x300];

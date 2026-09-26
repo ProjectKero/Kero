@@ -3,13 +3,13 @@
 #include "game/fn_80032B50.h"
 #include "game/fn_80032C58.h"
 #include "game/fn_8004F478.h"
+#include "game/fn_8004EA90.h"
 #include "game/AllocActorWithBytes.h"
 #include "game/BindTextureFromNestedActorExtraDataField0x32_1.h"
 #include "game/MaybeBindTextureFromNestedActorExtraDataField0x32_2.h"
 #include "game/sweep/fn_80032C34.h"
 
 
-extern u8 lbl_80263AF0[0x38];
 extern f32 lbl_8029D5E4;
 extern f32 lbl_8029D5E8;
 
@@ -38,11 +38,9 @@ extern f32 lbl_8029D5E8;
  *    to `b`, one to `c`), runs each through fn_80032C34, and configures
  *    each via 2 (for the `b`-child) or 3 (for the `c`-child)
  *    fn_80032B50(actor, kind, scale, 0) calls whose `kind`/`scale` args
- *    are read out of the small scratch table `lbl_80263AF0` (5
- *    sub-object pointers at +0x1c/+0x20/+0x24/+0x28/+0x2c, each
- *    supplying a u16 "kind" from its own +0x14, paired with a shared
- *    base scale float at +0x34 - unscaled for the first of each pair,
- *    scaled by lbl_8029D5E4/lbl_8029D5E8 for the rest). The 2 new actor
+ *    come from lbl_80263AF0 (each actor's param2, with the shared
+ *    scale - unscaled for the first of each pair, times 2.0/3.0 for
+ *    the rest). The 2 new actor
  *    pointers are stored into `extraData`+0x90/+0x94, then each is
  *    re-read straight back out of those same fields and passed to
  *    fn_80032C58(actor, 1).
@@ -83,18 +81,18 @@ s32 fn_8004F478(s32 a, s32 b, s32 c, f32 d) {
 
     newActor1 = (void *) AllocActorWithBytes(b, 0x11, 0);
     fn_80032C34(newActor1);
-    fn_80032B50(newActor1, *(u16 *) (*(u8 **) (lbl_80263AF0 + 0x1c) + 0x14), *(f32 *) (lbl_80263AF0 + 0x34), 0);
-    fn_80032B50(newActor1, *(u16 *) (*(u8 **) (lbl_80263AF0 + 0x20) + 0x14),
-                lbl_8029D5E4 * *(f32 *) (lbl_80263AF0 + 0x34), 0);
+    fn_80032B50(newActor1, lbl_80263AF0.actors[0]->param2, lbl_80263AF0.scale, 0);
+    fn_80032B50(newActor1, lbl_80263AF0.actors[1]->param2,
+                lbl_8029D5E4 * lbl_80263AF0.scale, 0);
     *(void **) (extraData + 0x90) = newActor1;
 
     c = (s32) AllocActorWithBytes(c, 0x11, 0);
     fn_80032C34((void *) c);
-    fn_80032B50((void *) c, *(u16 *) (*(u8 **) (lbl_80263AF0 + 0x24) + 0x14), *(f32 *) (lbl_80263AF0 + 0x34), 0);
-    fn_80032B50((void *) c, *(u16 *) (*(u8 **) (lbl_80263AF0 + 0x28) + 0x14),
-                lbl_8029D5E4 * *(f32 *) (lbl_80263AF0 + 0x34), 0);
-    fn_80032B50((void *) c, *(u16 *) (*(u8 **) (lbl_80263AF0 + 0x2c) + 0x14),
-                lbl_8029D5E8 * *(f32 *) (lbl_80263AF0 + 0x34), 0);
+    fn_80032B50((void *) c, lbl_80263AF0.actors[2]->param2, lbl_80263AF0.scale, 0);
+    fn_80032B50((void *) c, lbl_80263AF0.actors[3]->param2,
+                lbl_8029D5E4 * lbl_80263AF0.scale, 0);
+    fn_80032B50((void *) c, lbl_80263AF0.actors[4]->param2,
+                lbl_8029D5E8 * lbl_80263AF0.scale, 0);
     *(void **) (extraData + 0x94) = (void *) c;
 
     fn_80032C58(*(void **) (extraData + 0x90), 1);
