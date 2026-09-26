@@ -49,26 +49,10 @@
 
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
+#include "game/sweep_data/sweep_data_8022B260.h"
 
 #pragma force_active on
 
-extern u8 lbl_80232830[];
-extern u8 lbl_8023285C[];
-extern u8 lbl_8023290C[];
-extern u8 lbl_80232A6C[];
-extern u8 lbl_802329BC[];
-extern u8 lbl_80232B1C[];
-extern u8 lbl_80232B48[];
-extern u8 lbl_80232BF8[];
-extern u8 lbl_80232D58[];
-extern u8 lbl_80232CA8[];
-extern u8 lbl_80232E08[];
-extern u8 lbl_80232E34[];
-extern u8 lbl_80232EE4[];
-extern u8 lbl_80233044[];
-extern u8 lbl_80232F94[];
-extern u8 lbl_802330F4[];
-extern u8 lbl_80233120[];
 
 /* THIRD FOLLOW-UP PASS (real 44-byte record + wrapper-meta typing): every
    flat byte blob in this file decodes EXACTLY into whole 44-byte records -
