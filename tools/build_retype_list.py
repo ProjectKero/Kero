@@ -179,6 +179,36 @@ Your job is to make each one declared **once**, in a header, with the type
 in the **Declare as** column, and to make every file use that declaration.
 Finished entries disappear the next time the list is regenerated.
 
+## How the build fits together
+
+Read this once; everything below depends on it.
+
+- `orig/GKREB2/` is the retail game. Never modify it.
+- `config/GKREB2/splits.txt` says which address range of the retail DOL
+  each source file owns; `config/GKREB2/symbols.txt` names every symbol and
+  gives its address and size. When either changes, run
+  `rm build/GKREB2/config.json` so the next `ninja` re-splits.
+- The split produces `build/GKREB2/obj/<path>.o`: the **retail** code and
+  data for each file, cut out of the DOL. These are the targets we compare
+  against. Never edit or delete them.
+- `ninja all_source` compiles every `src/<path>.c` to
+  `build/GKREB2/src/<path>.o`: **our** object. Compiling does not link.
+- `configure.py` marks each file `Matching` or `NonMatching`. The linker
+  builds `build/GKREB2/main.elf` (then `main.dol`) from our
+  `build/GKREB2/src/<path>.o` for Matching files and from the retail
+  `build/GKREB2/obj/<path>.o` for NonMatching ones. So an edit to a
+  NonMatching file can never change the DOL; an edit to a Matching file
+  changes it unless the compiled bytes are identical.
+- `ninja build/GKREB2/ok` links and checks `main.dol` against
+  `config/GKREB2/build.sha1`. It must print `main.dol: OK`. Ninja sometimes
+  thinks the link is up to date when it is not, so always
+  `rm build/GKREB2/main.elf build/GKREB2/main.dol` first.
+- `ninja build/GKREB2/report.json` compares every our-object with its
+  retail object and records per-function match percentages;
+  `tools/report_diff.py` compares two reports.
+- Nothing under `build/` is committed. Only `src/`, `include/`,
+  `config/`, `configure.py`, `tools/` and `docs/` are.
+
 ## How to do one task
 
 Always take **Task 1** (the first task below). Do exactly one task per commit.
@@ -234,6 +264,7 @@ Always take **Task 1** (the first task below). Do exactly one task per commit.
    ninja all_source
    ninja build/GKREB2/report.json
    python tools/report_diff.py <scratch>/baseline.json build/GKREB2/report.json
+   rm build/GKREB2/main.elf build/GKREB2/main.dol
    ninja build/GKREB2/ok
    python tools/sync_match_percentages.py --apply
    ```
