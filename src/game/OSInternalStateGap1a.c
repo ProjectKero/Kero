@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include "game/GameSettings.h"
+#include "game/OSInternalStateGap1a.h"
 
 /* Retail .sbss storage, including real unreferenced gaps. Definitions are in
  * reverse address order: MWCC emits unreferenced .bss/.sbss in reverse. */
@@ -29,7 +30,7 @@
 OSTime __OSStartTime;  /* was lbl_8029C1F8 */
 int __OSInIPL;  /* was lbl_8029C1F0 */
 u8 __OSSavedRegionStart[0x4];  /* was lbl_8029C1EC */
-u8 __OSSavedRegionEnd[0x4];  /* was lbl_8029C1E8 */
+void *__OSSavedRegionEnd;  /* was lbl_8029C1E8, size 0x4 */
 u8 OSExceptionTable[0x4];  /* was lbl_8029C1E4 */
 u8 AreWeInitialized[0x4];  /* was lbl_8029C1E0 */
 u8 ZeroPS[0x8];  /* was lbl_8029C1D8 */

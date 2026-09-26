@@ -5,6 +5,7 @@
 #include <dolphin/db.h>
 
 #include "__os.h"
+#include "game/OSInternalStateGap1a.h"
 
 #if SDK_REVISION < 0
 extern void* __OSSavedRegionStart;
