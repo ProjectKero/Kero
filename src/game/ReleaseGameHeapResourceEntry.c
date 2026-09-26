@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GameHeap.h"
 #include "game/fn_8007B960.h"
-#include "game/fn_8007C0A4.h"
+#include "game/ThpPlayer.h"
 
 
 /**
@@ -11,7 +11,7 @@
  *
  * If `a->0xc`'s own +0x6c byte is less than 6: calls fn_8007B960()
  * unless that byte is exactly 0, then always calls
- * fn_8007C0A4(a->0xc). Frees `a->0x10` via GameHeapFree if set
+ * ThpPlayerClose(a->0xc). Frees `a->0x10` via GameHeapFree if set
  * (clearing the field), then clears `a->0x0`. The byte is read through
  * a `u8 *` into a plain `s32 val` local (zero-extending) and range-
  * checked as `val < 0 || val >= 6` - the `< 0` half is dead (val is
@@ -28,7 +28,7 @@ void ReleaseGameHeapResourceEntry(void *a) {
         }
         fn_8007B960();
     }
-    fn_8007C0A4(*(void **) (base + 0xc));
+    ThpPlayerClose(*(ThpPlayer **) (base + 0xc));
 after:
     if (*(void **) (base + 0x10) != NULL) {
         GameHeapFree(*(void **) (base + 0x10));

@@ -4,11 +4,128 @@
 #include <dolphin/os/OSCache.h>
 #include <string.h>
 #include "game/GameHeap.h"
+#include "game/ServiceLargeStreamBuffer.h"
 #include "game/ThpPlayer.h"
 #include <dolphin/thp.h>
 
 /* The THP audio DMA callback (game code at 0x8007B310). */
 extern void fn_8007B310(void);
+
+#define THP_ROUND_UP_32(x) (((x) + 0x1F) & ~0x1F)
+
+/**
+ * @note Address: 0x8007C004
+ * @note Size: 0xA0
+ *
+ * The buffer memory an open `player` needs: its read buffers (or the whole
+ * movie when playing from memory), three YUV frame buffers, three audio
+ * buffers if it has audio, and 0x1000 bytes of work space. 0 if the player
+ * isn't open.
+ */
+u32 ThpPlayerCalcNeedMemory(ThpPlayer *player) {
+    u32 size;
+
+    if (player->isOpen) {
+        if (player->isOnMemory) {
+            size = THP_ROUND_UP_32(player->header.movieDataSize);
+        } else {
+            size = THP_ROUND_UP_32(player->header.bufSize) * 10;
+        }
+        size += THP_ROUND_UP_32(player->videoInfo.xSize * player->videoInfo.ySize) * 3;
+        size += THP_ROUND_UP_32(player->videoInfo.xSize * player->videoInfo.ySize / 4) * 3;
+        size += THP_ROUND_UP_32(player->videoInfo.xSize * player->videoInfo.ySize / 4) * 3;
+        if (player->audioExist) {
+            size += THP_ROUND_UP_32(player->header.audioMaxSamples * 4) * 3;
+        }
+        return size + 0x1000;
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x8007C0A4
+ * @note Size: 0x50
+ *
+ * THPPlayerClose: closes the movie file of an open, stopped player.
+ */
+BOOL ThpPlayerClose(ThpPlayer *player) {
+    if (player->isOpen && player->state == 0) {
+        player->isOpen = FALSE;
+        CloseStreamBufferSlot(player->stream);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/**
+ * @note Address: 0x8007C0F4
+ * @note Size: 0x22C
+ *
+ * THPPlayerOpen: opens the movie `desc` names and reads its header and
+ * video/audio info.
+ */
+BOOL ThpPlayerOpen(ThpPlayer *player, void *desc, BOOL onMemory) {
+    u32 i;
+
+    if (player == NULL) {
+        return FALSE;
+    }
+    if (player->isOpen) {
+        return FALSE;
+    }
+    memset(&player->videoInfo, 0, sizeof(THPVideoInfo));
+    memset(&player->audioInfo, 0, sizeof(THPAudioInfo));
+    player->stream = OpenDvdAudioStream(desc, "rb");
+    if (player->stream == NULL) {
+        return FALSE;
+    }
+    if (ServiceLargeStreamBuffer(&player->header, sizeof(THPHeader), 1, player->stream) != sizeof(THPHeader)) {
+        CloseStreamBufferSlot(player->stream);
+        return FALSE;
+    }
+    if (strcmp(player->header.magic, "THP") != 0) {
+        CloseStreamBufferSlot(player->stream);
+        return FALSE;
+    }
+    if (player->header.version != 0x11000) {
+        CloseStreamBufferSlot(player->stream);
+        return FALSE;
+    }
+    SeekStreamBufferSlot(player->stream, player->header.compInfoDataOffsets, 0);
+    if (ServiceLargeStreamBuffer(&player->compInfo, sizeof(THPFrameCompInfo), 1, player->stream) != sizeof(THPFrameCompInfo)) {
+        CloseStreamBufferSlot(player->stream);
+        return FALSE;
+    }
+    player->audioExist = FALSE;
+    for (i = 0; i < player->compInfo.numComponents; i++) {
+        switch (player->compInfo.frameComp[i]) {
+        case 0:
+            if (ServiceLargeStreamBuffer(&player->videoInfo, sizeof(THPVideoInfo), 1, player->stream) != sizeof(THPVideoInfo)) {
+                CloseStreamBufferSlot(player->stream);
+                return FALSE;
+            }
+            break;
+        case 1:
+            if (ServiceLargeStreamBuffer(&player->audioInfo, sizeof(THPAudioInfo), 1, player->stream) != sizeof(THPAudioInfo)) {
+                CloseStreamBufferSlot(player->stream);
+                return FALSE;
+            }
+            player->audioExist = TRUE;
+            break;
+        default:
+            return FALSE;
+        }
+    }
+    player->internalState = 0;
+    player->state = 0;
+    player->playFlag = 0;
+    player->isOnMemory = onMemory;
+    player->isOpen = TRUE;
+    player->curVolume = 127.0f;
+    player->targetVolume = player->curVolume;
+    player->rampCount = 0;
+    return TRUE;
+}
 
 /**
  * @note Address: 0x8007C320

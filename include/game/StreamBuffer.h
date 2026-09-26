@@ -28,4 +28,8 @@ typedef struct StreamBuffer {
     u8 data[0x800];         /* 0x60 */
 } StreamBuffer; /* size 0x860 */
 
+StreamBuffer *OpenDvdAudioStream(void *desc, char *mode);
+s32 SeekStreamBufferSlot(StreamBuffer *slot, s32 offset, s32 whence);
+void CloseStreamBufferSlot(StreamBuffer *slot);
+
 #endif

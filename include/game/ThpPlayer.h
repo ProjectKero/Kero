@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/ai.h>
 #include <dolphin/os.h>
+#include "game/StreamBuffer.h"
 
 /* The game's THP movie player: the Dolphin SDK THPPlayer sample adapted to
  * take the player as an argument. Its layout is the sample's with the
@@ -62,7 +63,7 @@ typedef struct THPAudioBuffer {
 } THPAudioBuffer;
 
 typedef struct ThpPlayer {
-    u32 unk00;                  /* +0x00 */
+    StreamBuffer *stream;       /* +0x00: the open movie file */
     THPHeader header;           /* +0x04 */
     THPFrameCompInfo compInfo;  /* +0x34 */
     THPVideoInfo videoInfo;     /* +0x48 */
@@ -117,5 +118,7 @@ extern ThpPlayer *g_thpPlayer;
 void ThpPlayerQuit(ThpPlayer *player);
 ThpPlayer *ThpPlayerInit(s32 audioSystem);
 u32 ThpPlayerCalcNeedMemory(ThpPlayer *player);
+BOOL ThpPlayerClose(ThpPlayer *player);
+BOOL ThpPlayerOpen(ThpPlayer *player, void *desc, BOOL onMemory);
 
 #endif
