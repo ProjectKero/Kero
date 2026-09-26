@@ -73,7 +73,7 @@ typedef struct SceneView {
     Mtx44 projMtx;           /* +0x270 */
     u8 pad2B0[0x2F0 - 0x2B0];
     u8 status;       /* +0x2F0: cleared on every widget by MaybeResetScene */
-    u8 pad2F1;
+    u8 unk2F1;       /* +0x2F1: cleared by OrbitSceneViewCamera */
     u16 field0x2F2;  /* +0x2F2: set to 0xFFFF by ActivateSceneView when the widget is activated */
     Vec targetOffset;        /* +0x2F4: added to the followed actor's position */
     struct Actor *followTarget; /* +0x300 */

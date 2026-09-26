@@ -17,7 +17,7 @@
 #include "game/fn_8006CCF0.h"
 #include "game/fn_800BD6A8.h"
 #include "game/fn_800BD73C.h"
-#include "game/fn_800BDAA8.h"
+#include "game/OrbitSceneViewCamera.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/PlaceAimTurnChildActors.h"
 #include "game/MaybeSetTargetIdAndFlag.h"
@@ -48,7 +48,7 @@ extern f32 lbl_8029EA40;
  * functions, all 3 share this same shape): on the first frame of a new
  * turn (`arg0->2 == 0`), sets up the active-slot targeting reticle
  * (`PlaceAimTurnChildActors`/`MaybeSetTargetIdAndFlag`/`fn_800224DC`) and aim
- * trail render state (`ActivateSceneView`/`SetupVec3AddPairedSingle`/`fn_800BDAA8`),
+ * trail render state (`ActivateSceneView`/`SetupVec3AddPairedSingle`/`OrbitSceneViewCamera`),
  * ensures a spline-cache buffer exists (`CreateIndexedElementArray`), and evaluates
  * one spline step (`fn_80040FEC`/`fn_8003ED64`). Then handles the
  * current pad-input event mask (`arg1->8`), an aim-camera state
@@ -106,7 +106,7 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
         MaybeSetSlotModeFlag((u8 *) arg0 + 0x460, 1);
         dst2 = ActivateSceneView(scene, 0);
         SetupVec3AddPairedSingle(dst2, M2C_FIELD((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0), void **, 0x24), kRoundDataField0x3CZero, lbl_8029E9F4, kRoundDataField0x3CZero);
-        fn_800BDAA8(dst2, (u8 *) arg0 + 0x324, 0);
+        OrbitSceneViewCamera(dst2, (Vec *) ((u8 *) arg0 + 0x324), 0);
         CopySceneSlotView(scene, 2, 0);
         if ((u32) M2C_FIELD(arg0, u32 *, 0x378) == 0U) {
             M2C_FIELD(arg0, void **, 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
@@ -164,7 +164,7 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
         if (mask & 0x100) {
             if (varR30 != (u8 *) scene + 0x70) {
                 varR30 = ActivateSceneView(scene, 0);
-                fn_800BDAA8((u8 *) arg0 + 0x324, NULL, 0);
+                OrbitSceneViewCamera((SceneView *) varR30, (Vec *) ((u8 *) arg0 + 0x324), 0);
                 memcpy((u8 *) scene + 0x7B0, varR30, 0x3A0);
                 MaybeSetSlotModeFlag((u8 *) arg0 + 0x460, 1);
                 M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) | 0x80000000);

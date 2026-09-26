@@ -23,7 +23,7 @@
 #include "game/SceneViewHelpers.h"
 #include "game/fn_80008FAC.h"
 #include "game/fn_80041610.h"
-#include "game/fn_800BDAA8.h"
+#include "game/OrbitSceneViewCamera.h"
 #include "game/RunTypeDispatchTableLoop.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
@@ -247,7 +247,7 @@ extern s32 g_textClearColor;
  * texture (`PlaceAimTurnChildActors`, `MaybeSetTargetIdAndFlag`, `fn_800224DC`,
  * `SetAnimChannelNodeFlag`/`SwitchAnimChannel`) and its own aim-preview trail render state
  * (`fn_80140E6C`/`ActivateSceneView`/`fn_800BDA6C`/`SetupVec3AddPairedSingle`/
- * `fn_800BDAA8` - same aim-preview subsystem as game/DrawChampionAimRibbon.c).
+ * `OrbitSceneViewCamera` - same aim-preview subsystem as game/DrawChampionAimRibbon.c).
  * Finally computes a ballistic "power" value (`arg0->0x300`): base range
  * via `CalcProjectileRange`, refined against the real target distance
  * (`ComputeXZDistance`) using `SinCosPoly` and a 3-iteration
@@ -552,7 +552,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                     M2C_FIELD(newActor, s8 *, 0x2F0) = 1;
                     fn_800BDA6C(newActor);
                     SetupVec3AddPairedSingle(newActor, M2C_FIELD(rec2, void **, 0x10), lbl_8029C8D8, lbl_8029C8DC, lbl_8029C8D8);
-                    fn_800BDAA8(newActor, (u8 *) arg0 + 0x324, 1);
+                    OrbitSceneViewCamera(newActor, (Vec *) ((u8 *) arg0 + 0x324), 1);
 
                     {
                         void *animLink = M2C_FIELD(anim, void **, 0x74);

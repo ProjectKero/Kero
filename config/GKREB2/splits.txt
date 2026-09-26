@@ -2371,6 +2371,9 @@ game/fn_800BD6A8.c:
 game/AimTrailMarkerSetup.c:
 	.text       start:0x800BD990 end:0x800BDAA8
 
+game/OrbitSceneViewCamera.c:
+	.text       start:0x800BDAA8 end:0x800BDC50
+
 game/SetVec3.c:
 	.text       start:0x800BDC50 end:0x800BDC60
 

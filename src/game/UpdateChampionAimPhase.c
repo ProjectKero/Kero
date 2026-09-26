@@ -71,7 +71,7 @@ extern f32 lbl_8029C980;
  * shares (`PlaceAimTurnChildActors`/`MaybeSetTargetIdAndFlag`/`fn_800224DC`/
  * `SetAnimChannelNodeFlag` - matching game/SetupLevelStateTurn.c's own identical claim/
  * dismiss block, including its `rec->3 == 0xA` extra reticle-kind
- * toggle - and `ActivateSceneView`/`SetupVec3AddPairedSingle`/`fn_800BDAA8` for the aim
+ * toggle - and `ActivateSceneView`/`SetupVec3AddPairedSingle`/`OrbitSceneViewCamera` for the aim
  * trail, matching game/SetupAimTurnState.c's own shape), THE REAL "RESET THE
  * METER" WRITE - `ctx->468 = 0.0f` (the same live 0.0-1.0 power-bar
  * position `UpdateSlotModeIntegrator`'s own `case 3` oscillates every frame,
@@ -196,7 +196,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
             void *aimSlot = ActivateSceneView(scene, 0);
             void *fieldPtr = M2C_FIELD(ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0), void **, 0x24);
             SetupVec3AddPairedSingle(aimSlot, fieldPtr, lbl_8029C8D8, lbl_8029C8DC, lbl_8029C8D8);
-            fn_800BDAA8(aimSlot, ctx + 0x324, 0);
+            OrbitSceneViewCamera(aimSlot, (Vec *) (ctx + 0x324), 0);
         }
         CopySceneSlotView(scene, 2, 0);
 
@@ -279,7 +279,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
             reset_marker : {
                 void *newMarker = ActivateSceneView(scene, 0);
                 marker = newMarker;
-                fn_800BDAA8(newMarker, ctx + 0x324, 0);
+                OrbitSceneViewCamera(newMarker, (Vec *) (ctx + 0x324), 0);
                 memcpy((u8 *) scene + 0x7B0, marker, 0x3A0);
                 MaybeSetSlotModeFlag(ctx + 0x460, 1);
                 M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) | 0x80000000);

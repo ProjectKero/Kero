@@ -20,7 +20,7 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/fn_80008FAC.h"
 #include "game/fn_80041610.h"
-#include "game/fn_800BDAA8.h"
+#include "game/OrbitSceneViewCamera.h"
 #include "game/RunTypeDispatchTableLoop.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
@@ -238,7 +238,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
             M2C_FIELD(newActor, s8 *, 0x2F0) = 1;
             fn_800BDA6C(newActor);
             SetupVec3AddPairedSingle(newActor, M2C_FIELD(rec, void **, 4), kRoundDataField0x3CZero, lbl_8029E9F4, kRoundDataField0x3CZero);
-            fn_800BDAA8(newActor, (u8 *) M2C_FIELD(rec, void **, 4) + 0x5C, 1);
+            OrbitSceneViewCamera(newActor, (Vec *) ((u8 *) M2C_FIELD(rec, void **, 4) + 0x5C), 1);
 
             M2C_FIELD(arg0, s32 *, 0x318) = M2C_FIELD(anim, s32 *, 0x38);
             M2C_FIELD(arg0, f32 *, 0x31C) = (f32) M2C_FIELD(anim, f32 *, 0x3C);

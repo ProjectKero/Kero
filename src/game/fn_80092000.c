@@ -20,7 +20,7 @@
 #include "game/GetSceneVec3Field.h"
 #include "game/fn_800BD6A8.h"
 #include "game/fn_800BD73C.h"
-#include "game/fn_800BDAA8.h"
+#include "game/OrbitSceneViewCamera.h"
 #include "game/SwitchAnimChannel.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/PlaceAimTurnChildActors.h"
@@ -155,7 +155,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
         {
             void *aimSlot = ActivateSceneView(scene, 0);
             SetupVec3AddPairedSingle(aimSlot, M2C_FIELD(rec, void **, 0x10), kStateFieldC150Zero, lbl_8029E8B4, kStateFieldC150Zero);
-            fn_800BDAA8(aimSlot, ctx + 0x324, 0);
+            OrbitSceneViewCamera(aimSlot, (Vec *) (ctx + 0x324), 0);
         }
         CopySceneSlotView(scene, 2, 0);
 
@@ -437,7 +437,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                 if (actor != (u8 *) scene + 0x70) {
                 resolve_hover:
                     actor = ActivateSceneView(scene, 0);
-                    fn_800BDAA8(ctx + 0x324, NULL, 0);
+                    OrbitSceneViewCamera((SceneView *) actor, (Vec *) (ctx + 0x324), 0);
                     memcpy((u8 *) scene + 0x7B0, actor, 0x3A0);
                     MaybeSetSlotModeFlag(ctx + 0x460, 1);
                     M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) | 0x80000000);
