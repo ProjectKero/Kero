@@ -15,11 +15,7 @@ static char* FstStringStart;
 static u32 MaxEntryNum;
 static u32 currentDirectory;
 
-#if SDK_REVISION < 0
-extern OSThreadQueue __DVDThreadQueue;
-#else
 OSThreadQueue __DVDThreadQueue;
-#endif
 u32 __DVDLongFileNameFlag;
 
 // prototypes
