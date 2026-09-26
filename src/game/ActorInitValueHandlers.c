@@ -273,8 +273,8 @@
 #include "game/OpForwardAspectRatio.h"
 #include "game/OpForwardAxisAngleToActorManagerRotation.h"
 #include "game/OpForwardClearActorFlag0xC0Field0x16.h"
-#include "game/OpForwardConditionalCall1.h"
-#include "game/OpForwardConditionalCall2.h"
+#include "game/OpClearCollisionTreeFlags.h"
+#include "game/OpSetCollisionTreeFlags.h"
 #include "game/OpForwardConditionalCall3.h"
 #include "game/OpForwardConditionalCall4.h"
 #include "game/OpForwardConditionalExtraDataField0x78.h"
@@ -748,8 +748,8 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardThreeValues1, /* 204 */
     OpSetIndexedChannelFloatField0x4C, /* 205 */
     OpSetActorExtraDataVec3AndAngleField0x1C, /* 206 */
-    OpForwardConditionalCall2, /* 207 */
-    OpForwardConditionalCall1, /* 208 */
+    OpSetCollisionTreeFlags, /* 207 */
+    OpClearCollisionTreeFlags, /* 208 */
     OpSetLevelSubState6, /* 209 */
     OpSetLevelSubState4, /* 210 */
     OpForwardPtrIntFloat1, /* 211 */

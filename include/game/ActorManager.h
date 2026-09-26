@@ -27,7 +27,7 @@
  * wrong - include/game/PoolNodeList.h's own disasm-confirmed comment
  * (double-indirection via the separate g_poolNodeListHead global) proves
  * +0x10 is really the intrusive owner/next-sibling/child-head Actor list
- * root (the same list game/AllocActor.c links new actors onto and
+ * root (the same list game/ActorTree.c links new actors onto and
  * game/ReleaseActorPoolNode.c unlinks them from) - PoolNodeList.h's
  * comment is the most disasm-grounded source and wins. Kept as
  * `poolNodeListHead` below; every call site that merely PASSES this
@@ -174,7 +174,7 @@ typedef struct ActorManager {
     /* +0x48: the global actor pool array - 0x400 slots, 0x80-byte stride
      * (MaybeAllocCounted128ByteArray(0x400) in game/InitActorManager.c,
      * released via MaybeReleaseAllPoolNodesInArray in
-     * game/MaybeResetActorManager.c). game/AllocActor.c/
+     * game/MaybeResetActorManager.c). game/ActorTree.c/
      * game/AllocActorSlot.c pull slots from this exact array. */
     void *actorPool;
     /* +0x4C: base of the collision system's 8-byte-stride "shape" table -

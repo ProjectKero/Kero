@@ -219,8 +219,8 @@
 204 OpForwardThreeValues1
 205 OpSetIndexedChannelFloatField0x4C
 206 OpSetActorExtraDataVec3AndAngleField0x1C
-207 OpForwardConditionalCall2
-208 OpForwardConditionalCall1
+207 OpSetCollisionTreeFlags
+208 OpClearCollisionTreeFlags
 209 OpSetLevelSubState6
 210 OpSetLevelSubState4
 211 OpForwardPtrIntFloat1

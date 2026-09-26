@@ -6,8 +6,7 @@
 #include <game/AllocActor.h>
 #include "game/BuildRotationMatrices.h"
 #include "game/TransformAndNormalizeVectors.h"
-#include "game/fn_800B0A70.h"
-#include "game/fn_800B0D84.h"
+#include "game/CollisionTree.h"
 #include "game/fn_80141AB8.h"
 #include "game/RenderSlotFlags.h"
 #include "game/SwitchAnimChannel.h"
@@ -18,8 +17,8 @@
 #include "game/OpForwardActorField0x17.h"
 #include "game/OpForwardActorField0x1ABits.h"
 #include "game/OpForwardAllocActor.h"
-#include "game/OpForwardConditionalCall1.h"
-#include "game/OpForwardConditionalCall2.h"
+#include "game/OpClearCollisionTreeFlags.h"
+#include "game/OpSetCollisionTreeFlags.h"
 #include "game/OpForwardExtraDataField0x8.h"
 #include "game/OpForwardPoolFieldToReleaseNode.h"
 #include "game/OpForwardTwoValues3.h"
@@ -113,14 +112,13 @@ void MaybeRotateAndNormalizeBaseVectorsAndSetFlag1(ActorEventRecord *record, voi
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Target not independently landed. If stack[-2] is non-zero, calls
- * fn_800B0A70(stack[-2], stack[-1], 0) - a conditional 3-arg call with a
- * hardcoded 0 third argument.
+ * If node stack[-2] is non-NULL, clears flags stack[-1] on it and its
+ * descendants.
  */
-void OpForwardConditionalCall1(ActorEventRecord *dest, void *stackRaw) {
+void OpClearCollisionTreeFlags(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     if (stack[-2] != 0) {
-        fn_800B0A70(stack[-2], stack[-1], 0);
+        ClearCollisionTreeFlags((CollisionNode *) stack[-2], stack[-1], FALSE);
     }
 }
 
@@ -129,14 +127,13 @@ void OpForwardConditionalCall1(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Target not independently landed. Same shape as OpForwardConditionalCall1
- * (game/ForwardConditionalCall1.c) - if stack[-2] is non-zero, calls
- * fn_800B0D84(stack[-2], stack[-1], 0).
+ * If node stack[-2] is non-NULL, sets flags stack[-1] on it and its
+ * descendants.
  */
-void OpForwardConditionalCall2(ActorEventRecord *dest, void *stackRaw) {
+void OpSetCollisionTreeFlags(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     if (stack[-2] != 0) {
-        fn_800B0D84(stack[-2], stack[-1], 0);
+        SetCollisionTreeFlags((CollisionNode *) stack[-2], stack[-1], FALSE);
     }
 }
 
@@ -507,7 +504,7 @@ void OpForwardPoolFieldToReleaseNode(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Reached only through g_actorEventOpcodeTable. Forwards 3 argSlots
- * values directly to AllocActor (game/AllocActor.c), storing the new
+ * values directly to AllocActor (game/ActorTree.c), storing the new
  * actor pointer into dest->result.
  */
 void OpForwardAllocActor(ActorEventRecord *dest, void *stackRaw) {

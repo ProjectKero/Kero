@@ -8,7 +8,7 @@
  * instructions between them) pair scan for this function's own address
  * (see tools/elfutil.py's new find_address_taken_refs). Real reference
  * site 0x80039FAC/0x80039FB0, inside a function that `bl 0x800B19FC`
- * (AllocActor, game/AllocActor.c) allocates an actor with just before -
+ * (AllocActor, game/ActorTree.c) allocates an actor with just before -
  * this function's address is stored directly into the new actor's own
  * +0x78 field right after allocation, i.e. it's a default/no-op
  * CALLBACK FIELD INITIALIZER on a freshly-allocated actor (some

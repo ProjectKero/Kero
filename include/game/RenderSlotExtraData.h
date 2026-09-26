@@ -6,7 +6,7 @@
 /* Actor.extraData's real shape for Actor.type == 4 ("render slot"),
  * allocated via AllocExtraBuffer(actor, 0x180, 0) in
  * game/AllocRenderSlotFromKey.c/game/InitRenderSlotFromTemplate.c (a
- * separate init path from AllocActor.c's own per-type dispatch). Only
+ * separate init path from ActorTree.c's own per-type dispatch). Only
  * the 5 fields below are independently confirmed (both source files
  * agree exactly); the rest of the 0x180 bytes are unconfirmed and kept
  * as explicit pad ranges rather than guessed at. */

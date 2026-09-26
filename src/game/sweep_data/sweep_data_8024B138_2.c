@@ -1410,7 +1410,7 @@ extern void UpdateVsArenaSetupState(void);
 
 
 /* Physically split out of game/sweep_data/sweep_data_8024B138.c
- * (2026-09-24) so game/AllocActor.c and game/PoolNodeReleaseHook.c
+ * (2026-09-24) so game/ActorTree.c and game/PoolNodeReleaseHook.c
  * could each claim their own jumptable_8024FD40/jumptable_8024FD6C
  * sub-range - see kero_switch_jumptable_ceiling_is_fixable memory
  * for the general recipe. Full preamble (#includes/externs)

@@ -23,7 +23,7 @@ extern void (*g_poolNodeReleaseHook)(void *node);
  * AllocCounted*Array cluster. CONFIRMED (via game/InitActorManager.c/
  * MaybeResetActorManager.c) this `ctx` IS game/AllocCounted128ByteArray.c's
  * own returned buffer - specifically g_actorManager+0x48, the real actor pool
- * game/AllocActor.c pulls slots from - not a different struct: that
+ * game/ActorTree.c pulls slots from - not a different struct: that
  * allocator's own `count` store at +4 is the array's fixed CAPACITY (0x400
  * here), while this function's own +8 is a separate, independently-tracked
  * live-count that starts at 0 and only grows as actors are allocated - the 2

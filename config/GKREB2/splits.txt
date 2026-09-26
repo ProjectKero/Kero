@@ -1957,8 +1957,8 @@ game/fn_800B0384.c:
 game/CheckRenderSlotState.c:
 	.text       start:0x800B09FC end:0x800B0A70
 
-game/AllocActor.c:
-	.text       start:0x800B19D8 end:0x800B1B38
+game/ActorTree.c:
+	.text       start:0x800B0A70 end:0x800B1B38
 	.data       start:0x8024FD40 end:0x8024FD6C
 
 game/SnapActorToGroundHeight.c:

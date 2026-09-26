@@ -7,34 +7,104 @@
 #include "game/ActorManager.h"
 #include "game/Actor.h"
 
-#include "game/fn_800B19D8.h"
+#include "game/CollisionTree.h"
+#include "game/RotateVectors.h"
 
 extern f32 lbl_8029ED48;
+
+/* Walks over a collision node, its descendants (child/next links) and, if
+ * withSiblings, its following siblings. MWCC inlines each walk into itself
+ * three levels deep. */
+
+/**
+ * @note Address: 0x800B0A70
+ * @note Size: 0x314
+ */
+void ClearCollisionTreeFlags(CollisionNode *node, u32 flags, BOOL withSiblings) {
+    node->flags &= ~flags;
+    if (node->child != NULL) {
+        ClearCollisionTreeFlags(node->child, flags, TRUE);
+    }
+    if (withSiblings && node->next != NULL) {
+        ClearCollisionTreeFlags(node->next, flags, TRUE);
+    }
+}
+
+/**
+ * @note Address: 0x800B0D84
+ * @note Size: 0x310
+ */
+void SetCollisionTreeFlags(CollisionNode *node, u32 flags, BOOL withSiblings) {
+    node->flags |= flags;
+    if (node->child != NULL) {
+        SetCollisionTreeFlags(node->child, flags, TRUE);
+    }
+    if (withSiblings && node->next != NULL) {
+        SetCollisionTreeFlags(node->next, flags, TRUE);
+    }
+}
+
+/**
+ * @note Address: 0x800B1094
+ * @note Size: 0x4F4
+ *
+ * Rotates each node's basis by `rot` and marks it rotated. Does not
+ * descend below nodes in tree state 9.
+ */
+void RotateCollisionTree(CollisionNode *node, Mtx rot, BOOL withSiblings) {
+    RotateVectors(rot, &node->basisRow0, &node->basisRow0, 3);
+    node->flags |= COLLISION_NODE_FLAG_ROTATED;
+    if (node->treeState != 9 && node->child != NULL) {
+        RotateCollisionTree(node->child, rot, TRUE);
+    }
+    if (withSiblings && node->next != NULL) {
+        RotateCollisionTree(node->next, rot, TRUE);
+    }
+}
 
 /**
  * @note Address: 0x800B19D8
  * @note Size: 0x24
- * @note Match: 100.00% (fuzzy)
  *
- * Adds `b` (a Vec3) into `a` in place (`a->x += b->x`, `a->y += b->y`,
- * `a->z += b->z`), via a real Gekko paired-single `ps_add`. Was
- * previously unclaimed, address-contiguous right before this file's
- * own generic actor allocator; 8 real call sites confirmed (all within
- * fn_800B1588, itself still fully unclaimed).
+ * `*a += *b` with paired singles. Inline: TranslateCollisionTree inlines
+ * it into all but its deepest recursion level, and MWCC emits this
+ * out-of-line copy right after it.
  */
-void fn_800B19D8(register Vec *a, register Vec *b) {
+inline void AddVecInPlace(register Vec *a, register Vec *b) {
+    register f32 axy;
+    register f32 az;
+    register f32 bxy;
+    register f32 bz;
+
 #ifdef __MWERKS__ // clang-format off
     asm {
-        psq_l  f0, 0(a), 0, 0
-        psq_l  f2, 0(b), 0, 0
-        psq_l  f1, 8(a), 1, 0
-        psq_l  f3, 8(b), 1, 0
-        ps_add f0, f0, f2
-        ps_add f1, f1, f3
-        psq_st f0, 0(a), 0, 0
-        psq_st f1, 8(a), 1, 0
+        psq_l  axy, 0(a), 0, 0
+        psq_l  bxy, 0(b), 0, 0
+        psq_l  az, 8(a), 1, 0
+        psq_l  bz, 8(b), 1, 0
+        ps_add axy, axy, bxy
+        ps_add az, az, bz
+        psq_st axy, 0(a), 0, 0
+        psq_st az, 8(a), 1, 0
     }
 #endif // clang-format on
+}
+
+/**
+ * @note Address: 0x800B1588
+ * @note Size: 0x450
+ *
+ * Moves each node's position by `offset`. Does not descend below nodes in
+ * tree state 9.
+ */
+void TranslateCollisionTree(CollisionNode *node, Vec *offset, BOOL withSiblings) {
+    AddVecInPlace(&node->pos, offset);
+    if (node->treeState != 9 && node->child != NULL) {
+        TranslateCollisionTree(node->child, offset, TRUE);
+    }
+    if (withSiblings && node->next != NULL) {
+        TranslateCollisionTree(node->next, offset, TRUE);
+    }
 }
 
 /**

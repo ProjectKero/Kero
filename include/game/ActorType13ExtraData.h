@@ -7,7 +7,7 @@
  * AllocActor(0xD, ...) -> AllocExtraBuffer(actor, fn_800CC688(), 0)
  * (fn_800CC688 always returns the constant 0x84 in this build). Only
  * game/SpawnActorMarker.c is a confirmed consumer so far - a "debug
- * marker" actor. AllocActor.c itself only zeroes this record's own
+ * marker" actor. ActorTree.c itself only zeroes this record's own
  * first s32 word at allocation time (`*(s32*)extra = 0;`), not the
  * whole buffer - every other byte's initial content comes from
  * whatever the pool slot previously held. Most of the record is

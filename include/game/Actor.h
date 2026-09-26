@@ -9,7 +9,7 @@
  * pool-stride bump-allocation math). Every actor comes from one shared
  * fixed-size pool (`g_actorManager->actorPool`) - this struct is the
  * common part every actor type shares; per-type polymorphic data lives
- * behind the `extraData` pointer instead (see game/AllocActor.c's own
+ * behind the `extraData` pointer instead (see game/ActorTree.c's own
  * per-type `extraSize` dispatch - 0 for most types, a fixed 0x120 for
  * type 8, a dynamic 0x84 for type 13 via GetActorType13ExtraDataSize.c -
  * confirming extraData is a genuinely per-type-sized, not fixed-layout,

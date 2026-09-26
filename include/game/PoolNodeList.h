@@ -14,8 +14,8 @@
  * via SetPoolNodeListHead), making this the head of the intrusive
  * owner/next-sibling/child-head list (own fields at +0/+4/+8) of
  * currently-active, ownerless ("root") Actor objects - the same Actor
- * struct game/AllocActor.c allocates and links via LinkPoolNode below,
- * and game/ReleaseActorPoolNode.c releases; confirmed by AllocActor.c's
+ * struct game/ActorTree.c allocates and links via LinkPoolNode below,
+ * and game/ReleaseActorPoolNode.c releases; confirmed by ActorTree.c's
  * own comment ("LinkPoolNode... treating initData as an optional owner
  * node") and ReleaseActorPoolNode.c's own comment ("*nodeRef is the
  * actor object itself"). */

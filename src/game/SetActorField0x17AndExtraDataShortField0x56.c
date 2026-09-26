@@ -11,7 +11,7 @@
  *
  * `b`/`c` feed MaybeInitActorCollisionShapeAndLevelExitCallback's real
  * collision-scale/polynomial logic there, not dead. `actor->subtype` is
- * the same byte game/AllocActor.c zero-initializes and
+ * the same byte game/ActorTree.c zero-initializes and
  * game/ForwardActorFields0x16And0x17.c/ForwardSwapActorField0x17.c
  * read/write; `extraData` is the actor's extra-data record.
  */

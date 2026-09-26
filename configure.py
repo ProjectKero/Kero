@@ -1552,7 +1552,7 @@ config.libs = [
             Object(Matching, "game/QueueActorMarkerNode.c"),
             Object(Matching, "game/ZeroField0x50AndReturn.c"),
             Object(Matching, "game/ResetIndexedArraySlot.c"),
-            Object(Matching, "game/AllocActor.c"),
+            Object(Matching, "game/ActorTree.c"),
             Object(NonMatching, "game/SnapActorToGroundHeight.c"),  # First-time decompile of a previously fully-unclaimed gap. SnapActorToGroundHeight (was fn_800B1B38) - called by 4 real callers (game/CourseSelectStateInit.c, game/LevelStateAttractMode.c, game/LevelStateStrokePlay.c, game/SpawnCharacterActor.c) right after a freshly spawned actor's position/scale is zeroed; see file's own comment.
             Object(NonMatching, "game/PoolNodeReleaseHook.c"),  # First-time decompile of a previously fully-unclaimed gap. Real signature is void(u8 *node), not the stale void(void) placeholder header - it's the shared pool-node release hook registered by game/InitActorManager.c via SetPoolNodeReleaseHook and invoked from game/ReleasePoolNode.c's MaybeReleasePoolNode; per-actor-type (+0x16) teardown dispatch via jumptable_8024FD6C, same proven switch pattern as game/AllocActor.c's own jumptable_8024FD40. See file's own comment.
             Object(Matching, "game/InitRenderSlotFromTemplate.c"),

@@ -34,7 +34,7 @@
 /* Real signature confirmed via this function's own call site: `*poolPtr =
  * wordArrayPtr` - links the 0x400-slot/0x80-byte-stride actor pool
  * (allocated as MaybeAllocCounted128ByteArray(0x400) a few lines below,
- * the same object game/AllocActor.c pulls slots from and
+ * the same object game/ActorTree.c pulls slots from and
  * game/ReleaseAllPoolNodesInArray.c bulk-releases) to a companion 0x200-
  * entry word array by storing the word array's own pointer into the
  * pool's own +0 field - previously undocumented (that field's role was
@@ -116,7 +116,7 @@ extern f32 lbl_8029ED14;
  *   +0x48   MaybeAllocCounted128ByteArray(0x400)   MaybeReleaseAllPoolNodesInArray
  *           (the actor pool itself - AllocActor/AllocActorSlot pull
  *           slots from this exact array, confirmed via its own +0x48
- *           extern in game/AllocActor.c)
+ *           extern in game/ActorTree.c)
  *   +0x4C   MaybeAllocCountedWordArray(0x200)      fn_8012A53C
  *   +0x50   fn_8012D754(0x200)                     fn_8012D744
  *   +0x54   AllocCounted64ByteArray(0x200)    fn_8012DC34

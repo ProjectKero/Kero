@@ -239,7 +239,7 @@ void OpInitActorExtraDataPositionFields(ActorEventRecord *dest, void *stackRaw) 
  * Event-forwarder shape: `stack[-2]` is the pool node (actor), `stack[-1]` is
  * the new owner. If the node is already linked (its own first word non-NULL),
  * unlinks it first via UnlinkPoolNode, then relinks it under the new owner
- * via LinkPoolNode - same two-call pattern as game/AllocActor.c's own re-link
+ * via LinkPoolNode - same two-call pattern as game/ActorTree.c's own re-link
  * path.
  */
 void OpRelinkActorPoolNode(ActorEventRecord *owner, void *stack) {

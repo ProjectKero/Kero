@@ -30,7 +30,7 @@
  * game/ReleaseActorPoolNode.c and game/ReleasePoolNode.c's own
  * MaybeReleasePoolNode already inspect) via a real
  * jumptable_8024FD6C-dispatching `switch` (same proven pattern as
- * game/AllocActor.c's own jumptable_8024FD40 switch - MWCC's own
+ * game/ActorTree.c's own jumptable_8024FD40 switch - MWCC's own
  * compiler-synthesized table, not a hand-claimed one; sweep_data's
  * already-landed `jumptable_8024FD6C` array, expressed as
  * `PoolNodeReleaseHook + offset` entries, is independent confirmation of every
