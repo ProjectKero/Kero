@@ -2,7 +2,41 @@
 #include <dolphin/mtx.h>
 #include "game/SetChannelMtx.h"
 #include "game/RenderPipelineState.h"
+#include "game/AlignedMtx44.h"
 
+
+/**
+ * @note Address: 0x80131F4C
+ * @note Size: 0x144
+ *
+ * Copies channel `chan`'s current matrix (see SetChannelMtx) into `out`.
+ */
+void GetChannelMtx(s32 chan, Mtx44 out) {
+    Mtx44 *src = NULL;
+
+    switch (chan) {
+    case 0:
+        src = &g_renderState.chanMtx[0];
+        break;
+    case 1:
+        src = &g_renderState.chanMtx[1];
+        break;
+    case 2:
+        src = &g_renderState.chanMtx[3];
+        break;
+    case 3:
+        src = &g_renderState.chanMtx[4];
+        break;
+    default:
+        if (chan >= 6 && chan <= 0xF) {
+            src = &g_renderState.texMtx[chan - 6];
+        } else if (chan >= 0x10 && chan <= 0x23) {
+            src = &g_renderState.dttMtx[chan - 0x10];
+        }
+        break;
+    }
+    *(AlignedMtx44 *) out = *(AlignedMtx44 *) src;
+}
 
 /**
  * @note Address: 0x80132090

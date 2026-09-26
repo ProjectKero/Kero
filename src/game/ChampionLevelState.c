@@ -74,7 +74,7 @@
 #include "game/fn_800BC8B8.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/fn_80128568.h"
-#include "game/fn_80131F4C.h"
+#include "game/SetChannelMtx.h"
 #include "game/DriveRumbleMotor.h"
 #include "game/fn_8013F894.h"
 #include "game/LerpScreenFadeOverlay.h"
@@ -774,14 +774,14 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
  * in this function, presumably preconfigured elsewhere) into 4 packed
  * bytes read back as one `s32` and passed to `DrawChampionTrailMarkerDecal` (else -1 is
  * passed when `ctx+0x450` isn't past 0). The viewport/camera-billboard
- * glue (`GetViewportRect`/`fn_80131F4C`/`fn_8014257C`/`TransformPoint`/
+ * glue (`GetViewportRect`/`GetChannelMtx`/`fn_8014257C`/`TransformPoint`/
  * `DrawDebugHighlightRect`/`fn_80128568`/`SetViewportRect`) is real-call-order
  * confirmed but its exact geometric purpose (a camera-relative UI
  * billboard rect, going by the scene `+0xC`/`+0x4C` fields it
  * reads) is not. Of that group, `fn_8014257C` is now confirmed (via real
  * retail disasm at this exact call site, not just the name) to be the
  * SAME already-landed Mtx44 affine-invert from `game/AxisAngleToMtx44.c`
- * - `fn_80131F4C` writes a camera Mtx44 (not a 6-float rect, see the
+ * - `GetChannelMtx` writes a camera Mtx44 (not a 6-float rect, see the
  * call site's own comment below), which this inverts before the result
  * feeds `TransformPoint`. `g_renderSlotHandleTable[7]` is read here and reinterpreted
  * as a cached pointer (RECONCILED 2026-09-04: same `s32[]` render-slot-handle
@@ -1138,19 +1138,19 @@ void UpdateLevelState(s32 elapsedFrames) {
                      * game/AxisAngleToMtx44.c. This is genuinely the same
                      * function, not a name collision - that file's "sole
                      * real caller" note was simply incomplete. Two more
-                     * facts confirm it: the stack gap between fn_80131F4C's
+                     * facts confirm it: the stack gap between GetChannelMtx's
                      * output buffer and this call's dst buffer is exactly
                      * 0x40 bytes (sizeof(Mtx44), not a 6-float/0x18-byte
                      * rect), and the very next call (TransformPoint, see
                      * that file's own comment - this file's stale 5-arg
                      * extern for the same symbol was never independently
                      * re-verified until now) reads this dst buffer as its
-                     * `mtx` argument. So: fn_80131F4C writes some kind of
+                     * `mtx` argument. So: GetChannelMtx writes some kind of
                      * camera Mtx44 (mode 1, itself still unnamed/unclaimed),
                      * fn_8014257C inverts it, and TransformPoint uses the
                      * inverse to move cameraOffset into camera space. */
                     f32 savedViewport[6];      /* full-screen viewport, saved here and restored at the end */
-                    Mtx44 cameraMtx;            /* fn_80131F4C's raw output camera matrix */
+                    Mtx44 cameraMtx;            /* GetChannelMtx's raw output camera matrix */
                     Mtx44 invCameraMtx;         /* cameraMtx after fn_8014257C's affine invert */
                     f32 cameraOffset[3];        /* billboard position offset applied to cameraTarget's +0x38/+0x3C/+0x40 (x/y/z) */
                     f32 billboardViewport[6];   /* a small corner sub-viewport for the billboard, reusing savedViewport's own near/far */
@@ -1158,7 +1158,7 @@ void UpdateLevelState(s32 elapsedFrames) {
 
                     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
                     GetViewportRect(savedViewport);
-                    fn_80131F4C(1, cameraMtx);
+                    GetChannelMtx(1, cameraMtx);
                     fn_8014257C(invCameraMtx, cameraMtx);
 
                     cameraOffset[0] = lbl_8029C8D8;

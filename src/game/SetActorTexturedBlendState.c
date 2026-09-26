@@ -72,7 +72,7 @@ s32 MaybeSetActorTexturedBlendState(void *ctx) {
  * @note Match: 100% (fuzzy)
  *
  * Resets a channel matrix (arg2) to identity, clears channel slot 0 via
- * SetChannelMtx, calls fn_80131F4C(1, arg2), then sets 3 consecutive f32
+ * SetChannelMtx, calls GetChannelMtx(1, arg2), then sets 3 consecutive f32
  * fields (+0x30/+0x34/+0x38) to the same constant (kChannelMtxFieldZero, real
  * value 0.0f) before calling fn_80140244(arg2). A single local `val`,
  * assigned once right after the 3 calls and reused for all 3 stores, matches
@@ -82,7 +82,7 @@ s32 MaybeSetActorTexturedBlendState(void *ctx) {
  */
 M2C_UNK Mtx44Identity(void *);                      /* extern */
 M2C_UNK SetChannelMtx(M2C_UNK, void *);             /* extern */
-M2C_UNK fn_80131F4C(M2C_UNK, void *);               /* extern */
+M2C_UNK GetChannelMtx(M2C_UNK, void *);               /* extern */
 M2C_UNK fn_80140244(void *);                        /* extern */
 extern const f32 kChannelMtxFieldZero;
 
@@ -91,7 +91,7 @@ void fn_800ABD74(void *arg0, void *arg1, void *arg2) {
 
     Mtx44Identity(arg2);
     SetChannelMtx(0, arg2);
-    fn_80131F4C(1, arg2);
+    GetChannelMtx(1, arg2);
     val = kChannelMtxFieldZero;
     M2C_FIELD(arg2, f32 *, 0x30) = val;
     M2C_FIELD(arg2, f32 *, 0x34) = val;

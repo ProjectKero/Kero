@@ -15,7 +15,6 @@
 #include "game/SetChannelMtx.h"
 #include "game/fn_80140244.h"
 #include "game/TransformPoints.h"
-#include "game/fn_80131F4C.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/AlignedMtx44.h"
 #include "game/SharedConstants.h"
@@ -32,12 +31,12 @@ extern f32 lbl_8029C904;
  *
  * Called from `UpdateLevelState`'s draw path as part of the camera-
  * relative UI billboard rect group (`GetViewportRect`/
- * `fn_80131F4C`/`fn_8014257C`/`TransformPoint`/`DrawDebugHighlightRect`/
+ * `GetChannelMtx`/`fn_8014257C`/`TransformPoint`/`DrawDebugHighlightRect`/
  * `fn_80128568`/`SetViewportRect`). `actorObj`, `f` and `g` are
  * dead - never read in real retail.
  *
- * Builds a camera-relative transform: `fn_80131F4C(2, camMtx)` /
- * `fn_80131F4C(1, viewMtx)` write 2 camera matrices, a fresh identity
+ * Builds a camera-relative transform: `GetChannelMtx(2, camMtx)` /
+ * `GetChannelMtx(1, viewMtx)` write 2 camera matrices, a fresh identity
  * channel matrix is bound via `SetChannelMtx`, `fn_80140244` post-
  * processes `camMtx`, then both `camMtx` and `viewMtx` are affine-
  * inverted (`fn_8014257C`) - `invCam`'s own 3rd column (row-wise +0x8/
@@ -69,8 +68,8 @@ void DrawDebugHighlightRect(f32 *rect6, void *actorObj, f32 a, f32 b, f32 c, f32
     s32 centerX, centerY;
     f32 left, right, top, bottom;
 
-    fn_80131F4C(2, camMtx.m);
-    fn_80131F4C(1, viewMtx.m);
+    GetChannelMtx(2, camMtx.m);
+    GetChannelMtx(1, viewMtx.m);
     Mtx44Identity(channelMtx.m);
     SetChannelMtx(0, channelMtx.m);
     fn_80140244(camMtx.m);

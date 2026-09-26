@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/fn_80088198.h"
-#include "game/fn_80131F4C.h"
 #include "game/fn_80140244.h"
 #include "game/SetChannelMtx.h"
 #include "game/game.h"
@@ -40,7 +39,7 @@ extern struct fn_80088300_TableEntry lbl_8016D9A8[];
  * active/visible player whose actor object has its own +0x10 bit 0x40
  * set.
  *
- * Builds a channel matrix (`fn_80131F4C(1, mtx)`/`fn_80140244(mtx)`):
+ * Builds a channel matrix (`GetChannelMtx(1, mtx)`/`fn_80140244(mtx)`):
  * row 3 (mtx[3][0..2]) is set to `lbl_8029E628` before `fn_80140244`,
  * then OVERWRITTEN with `actorObj`'s own +0x38/+0x3C/+0x40 float triple
  * (a Vec3, almost certainly that player's position) afterward - i.e.
@@ -60,7 +59,7 @@ void fn_80088198(void *ctx, void *actorObj, s32 playerIndex) {
     AlignedMtx44 mtx;
     u8 *a = (u8 *) actorObj;
 
-    fn_80131F4C(1, mtx.m);
+    GetChannelMtx(1, mtx.m);
     mtx.m[3][0] = lbl_8029E628;
     mtx.m[3][1] = lbl_8029E628;
     mtx.m[3][2] = lbl_8029E628;

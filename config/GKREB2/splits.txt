@@ -3631,7 +3631,7 @@ game/MessageChannelParams.c:
 	.text       start:0x80131940 end:0x80131B40
 
 game/SetChannelMtx.c:
-	.text       start:0x80132090 end:0x8013248C
+	.text       start:0x80131F4C end:0x8013248C
 
 game/SetTexCacheBase.c:
 	.text       start:0x8013248C end:0x8013249C
