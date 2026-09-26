@@ -77,13 +77,13 @@
    the same shape sibling file sweep_data_8021B318.c's lbl_8021CCE0 already
    established but left with generic field names) decode cleanly too:
    - `b1` is exactly 4 real SweepPairKeyEntry records (176 bytes) plus one
-     more 4-byte tag in the exact same 2×u16 shape used everywhere in
+     more 4-byte tag in the exact same 2Ã—u16 shape used everywhere in
      `entries[]` below (see next paragraph) - typed here as `records[4]`
      plus `selfTag`. Every one of the 3 wrappers' `selfTag` decodes to the
      identical {1, 0}; why a tag shaped like the "singleton" role (see
      below) is attached to `records` itself is not established - typed
      honestly, not guessed at.
-   - `entries[]`'s trailing `u8 data1[4]` is a clean 2×u16 pair in every
+   - `entries[]`'s trailing `u8 data1[4]` is a clean 2Ã—u16 pair in every
      one of the 192 total entries across all 3 wrappers, confirmed by an
      exhaustive positional scan: entries repeat in fixed runs of exactly
      5 with zero exceptions - 4 consecutive entries sharing one identical

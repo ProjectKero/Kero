@@ -112,7 +112,11 @@ def main():
     by_off = field_offsets(header, struct, struct_fields(header, struct))
     unmapped = set()
     for p in files:
-        s = open(p, encoding='utf-8').read()
+        try:
+            s = open(p, encoding='utf-8').read()
+        except UnicodeDecodeError as e:
+            print(f'{p}: skipped (not valid UTF-8: {e})')
+            continue
         if g not in s:
             continue
         n = rewrite(s, g, by_off, unmapped)
