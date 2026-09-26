@@ -15,10 +15,12 @@
 #include "game/fn_80088300.h"
 #include "game/AllocTask.h"
 
-extern struct {
-    f32 a, b, c, d;
-    u8 rest[8];
-} lbl_8016D930[5];
+/* Same 0x18 record shape as FloatUvRect: 4 f32 screen-space corners +
+ * 8 trailing bytes that DrawFloatUvRectQuad reads as s16 UV halfwords
+ * (the defining TU, game/sweep_data/sweep_data_8016A5F8.c, still keeps
+ * them opaque bytes - its initializer values are implausible as f32s,
+ * consistent with s16 UVs). */
+extern FloatUvRect lbl_8016D930[5];
 extern f32 lbl_8029E628;
 
 struct fn_80088300_TableEntry {
@@ -44,8 +46,8 @@ extern struct fn_80088300_TableEntry lbl_8016D9A8[];
  * (a Vec3, almost certainly that player's position) afterward - i.e.
  * the matrix's translation row ends up holding the target player's
  * real position. Binds a text-cache texture from `ctx+0x4CC`, sets up
- * a fixed additive-blend 1-stage TEV state, then calls the still-
- * undecompiled `DrawFloatUvRectQuad` twice against `lbl_8016D930`'s own
+ * a fixed additive-blend 1-stage TEV state, then calls the landed
+ * `DrawFloatUvRectQuad` twice against `lbl_8016D930`'s own
  * 5-entry, 0x18-stride record array - once at index 0 unconditionally,
  * once at index `playerIndex+1` (this function's own 3rd arg) - both
  * times passing the same `lbl_8029E628` value as the 2nd (f32)
@@ -80,8 +82,8 @@ void fn_80088198(void *ctx, void *actorObj, s32 playerIndex) {
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
     MaybeFlushChannelState();
 
-    DrawFloatUvRectQuad((FloatUvRect *) &lbl_8016D930[0], lbl_8029E628);
-    DrawFloatUvRectQuad((FloatUvRect *) &lbl_8016D930[playerIndex + 1], lbl_8029E628);
+    DrawFloatUvRectQuad(&lbl_8016D930[0], lbl_8029E628);
+    DrawFloatUvRectQuad(&lbl_8016D930[playerIndex + 1], lbl_8029E628);
 }
 
 /**
