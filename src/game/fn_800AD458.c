@@ -16,7 +16,7 @@
 #include "game/ResolveCourseHandle.h"
 #include "game/fn_800A9A04.h"
 #include "game/fn_800A9E1C.h"
-#include "game/fn_800AD1C4.h"
+#include "game/DetachFlaggedSceneNodes.h"
 #include "game/fn_8013A4D4.h"
 #include "game/fn_8013B0A4.h"
 #include "game/ResolvedCourseHandle.h"
@@ -103,7 +103,7 @@ static inline void CopyBlob0x48(void *dst, void *src) {
  *    NULL) into scene->0x1C. If `arg2` is 0, scene->0x1C
  *    is simply cleared instead.
  * 8) If scene->0x10 is non-NULL, calls the still-undecompiled
- *    fn_800AD1C4(scene).
+ *    DetachFlaggedSceneNodes(scene).
  * 9) Calls fn_800B2058(scene->0x48), then the already-landed
  *    fn_8012D48C (real 5-arg signature, game/sweep/sweep_8012D48C.c)
  *    with (scene->0xC, 0, 0xFFFFFF, g_resolvedCourseHandle's own
@@ -218,7 +218,7 @@ void fn_800AD458(Scene *scene, char **path, s32 arg2, s32 arg3) {
     }
 
     if (scene->poolNodeListHead != NULL) {
-        fn_800AD1C4(scene);
+        DetachFlaggedSceneNodes(scene, scene->poolNodeListHead);
     }
     fn_800B2058(scene->actorPool);
     fn_8012D48C(scene->activeView, 0, 0xFFFFFF, g_resolvedCourseHandle.field148,
