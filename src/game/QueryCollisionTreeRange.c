@@ -1,195 +1,85 @@
 #include <dolphin/types.h>
-#include "game/TestCollisionNodeAabbOverlap.h"
-#include "game/sweep_800B7B3C.h"
-#include "game/fn_8012C5C4.h"
+#include "game/CollisionNode.h"
+#include "game/QueryCollisionTreeRange.h"
 #include "game/SharedConstants.h"
+#include "game/fn_8012C5C4.h"
 
- /* game/sweep/sweep_800B7B3C.c */
-/* see game/TestCollisionNodeAabbOverlap.c's own comment - same unclear-signature extern. */
+/* Both helpers are inline: Query inlines them (and itself, two levels deep),
+ * and MWCC emits their out-of-line copies, which the deepest copy calls, after
+ * Query. MWCC emits TestCollisionNodeAabbOverlap before
+ * IsCollisionNodeEnabled, the reverse of retail's order. */
 
+/**
+ * @note Address: 0x800B7B3C
+ * @note Size: 0x10
+ */
+inline BOOL IsCollisionNodeEnabled(CollisionNode *node) {
+    return (node->flags & COLLISION_NODE_FLAG_DISABLED) == 0;
+}
+
+/**
+ * @note Address: 0x800B7B4C
+ * @note Size: 0xC8
+ *
+ * Whether `node`'s bounds, as resolved by fn_8012C5C4, overlap the box
+ * [boxMin, boxMax].
+ */
+inline BOOL TestCollisionNodeAabbOverlap(CollisionNode *node, f32 *boxMin, f32 *boxMax) {
+    f32 minSeed = lbl_8029ED5C;
+    f32 maxSeed = lbl_8029ED58;
+    Vec min;
+    Vec max;
+    BOOL result;
+
+    min.z = min.y = min.x = minSeed;
+    max.z = max.y = max.x = maxSeed;
+    fn_8012C5C4(node, &min, &max);
+    result = FALSE;
+    if (!(boxMax[0] < min.x) && !(boxMin[0] > max.x) && !(boxMax[1] < min.y) && !(boxMin[1] > max.y) &&
+        !(boxMax[2] < min.z) && !(boxMin[2] > max.z)) {
+        result = TRUE;
+    }
+    return result;
+}
 
 /**
  * @note Address: 0x800B7810
  * @note Size: 0x32C
- * @note Match: 96.73% (fuzzy)
  *
- * Adjacent to the previously-unclaimed 33-function cluster (just past its
- * originally-scoped end at 0x800B7B3C). A recursive octree/spatial-tree
- * AABB range query: `root` is a tree node (u8 type @+0x16, 2 = "branch"
- * with a child-list head @+0x8; anything else = "leaf"), each node also
- * carrying a sibling-chain pointer @+0x4, a flags word @+0x10 (bit
- * 0x20000000 = disabled, tested via fn_800B7B3C's own inverted check;
- * bit 0x00400000 gets cleared on any node this collects, presumably a
- * "visited" mark), and an output-chain pointer @+0x1C this function
- * reuses both to splice sibling matches together and to link the final
- * result list.
+ * Collects every enabled node at or below the sibling chain `node` whose
+ * flags share a bit with `mask` (0 = any) and whose bounds overlap the box.
+ * Branches (tree state 2) contribute their matching descendants, leaves
+ * themselves (with COLLISION_NODE_FLAG_HIT_MARK cleared). Returns the result
+ * list, linked through resultNext.
  *
- * For every sibling node whose flags are active and match `mask` (0 = no
- * filter), resolves its AABB via fn_8012C5C4 (now TRUE 100%) and tests it
- * against [queryMin, queryMax]. On overlap: if the node is a
- * branch, recurses into its own child list one level via a nested copy of
- * this exact same 2-argument test (again a further nested copy for a 3rd
- * level), and at the deepest explicit level, uses fn_800B7B3C/
- * TestCollisionNodeAabbOverlap.c directly against each grandchild - any grandchild that is
- * itself a branch is queried via a genuine recursive call into this same
- * function, gathering its own returned list; any leaf grandchild is
- * spliced onto the accumulating list directly. Non-branch nodes at any
- * level are collected directly the same way.
- *
- * This exact "2 levels manually unrolled, 3rd level via real recursion"
- * shape is confirmed via full instruction cross-check against ground-
- * truth disasm (matches m2c's own raw structural output, not a
- * simplification) - same class of retail hand-unrolling already
- * documented for game/MergeAabbTreeRecursive.c's recursive AABB-merge walk.
- *
- * The node1/node2 AABB overlap tests materialize their result into a
- * scratch register FIRST (`s32 overlapN = 0;` immediately after the
- * fn_8012C5C4 call, `overlapN = 1;` only inside the 6-condition if,
- * assigned at its real first-use point rather than the top of the
- * block), then gate the branch/leaf body behind a separate
- * `if (overlapN)` - matches retail's own transient `r0` usage instead
- * of promoting it to a persistent callee-saved register; a plain
- * short-circuit `if (A && B && ...)` chain compiles differently. Same
- * speculative-result-register shape as game/TestCollisionNodeAabbOverlap.c.
- *
- * NonMatching, 808 vs retail's 812 bytes, 113/203 instruction
- * mismatches. 2 residuals remain: the same
- * `lfs f0`/`lfs f1` minSeed/maxSeed register-swap-plus-hoist-timing
- * tie-break as TestCollisionNodeAabbOverlap.c (not fixable there either),
- * and one real asymmetry in the 6th (last) condition's branch shape -
- * retail's conditions 1-5 each branch directly to a shared `li r0,1`
- * (fail-setter) instruction on individual failure, then condition 6 is
- * inverted (branches PAST the fail-setter on success instead); this
- * compile has all 6 conditions branch to the same shared post-fail-setter
- * point uniformly (the natural short-circuit-AND shape), landing on
- * `li r0,1` only via condition 6's own fallthrough - logically equivalent,
- * but not byte-identical. Tried on node1's block only, not chased further
- * given time budget. Control flow and every field offset confirmed
- * correct via full instruction cross-check against ground-truth disasm.
+ * NonMatching: at the outermost level retail copies the nested result into
+ * r3 and walks its tail in r4; this compiles the walk in r3 directly.
  */
-void *QueryCollisionTreeRange(void *root, void *queryMin, void *queryMax, s32 mask) {
-    u8 *node1 = (u8 *) root;
-    void *result = NULL;
+CollisionNode *QueryCollisionTreeRange(CollisionNode *node, f32 *boxMin, f32 *boxMax, s32 mask) {
+    CollisionNode *result = NULL;
 
-    while (node1 != NULL) {
-        s32 flags1 = *(s32 *) (node1 + 0x10);
+    while (node != NULL) {
+        if (IsCollisionNodeEnabled(node) && (!mask || (node->flags & mask)) &&
+            TestCollisionNodeAabbOverlap(node, boxMin, boxMax)) {
+            if (node->treeState == 2) {
+                CollisionNode *sub = QueryCollisionTreeRange(node->child, boxMin, boxMax, mask);
 
-        if (!(flags1 & 0x20000000) && (mask == 0 || (flags1 & mask))) {
-            f32 min1[3], max1[3];
-            s32 overlap1;
+                if (sub != NULL) {
+                    CollisionNode *last = sub;
 
-            min1[0] = lbl_8029ED5C;
-            min1[1] = lbl_8029ED5C;
-            min1[2] = lbl_8029ED5C;
-            max1[0] = lbl_8029ED58;
-            max1[1] = lbl_8029ED58;
-            max1[2] = lbl_8029ED58;
-            fn_8012C5C4(node1, min1, max1);
-
-            overlap1 = 0;
-            if (!(*(f32 *) ((u8 *) queryMax + 0) < min1[0]) &&
-                !(*(f32 *) ((u8 *) queryMin + 0) > max1[0]) &&
-                !(*(f32 *) ((u8 *) queryMax + 4) < min1[1]) &&
-                !(*(f32 *) ((u8 *) queryMin + 4) > max1[1]) &&
-                !(*(f32 *) ((u8 *) queryMax + 8) < min1[2]) &&
-                !(*(f32 *) ((u8 *) queryMin + 8) > max1[2])) {
-                overlap1 = 1;
-            }
-
-            if (overlap1) {
-                if (node1[0x16] == 2) {
-                    u8 *node2 = *(u8 **) (node1 + 8);
-                    void *result2 = NULL;
-
-                    while (node2 != NULL) {
-                        s32 flags2 = *(s32 *) (node2 + 0x10);
-
-                        if (!(flags2 & 0x20000000) && (mask == 0 || (flags2 & mask))) {
-                            f32 min2[3], max2[3];
-                            s32 overlap2;
-
-                            min2[0] = lbl_8029ED5C;
-                            min2[1] = lbl_8029ED5C;
-                            min2[2] = lbl_8029ED5C;
-                            max2[0] = lbl_8029ED58;
-                            max2[1] = lbl_8029ED58;
-                            max2[2] = lbl_8029ED58;
-                            fn_8012C5C4(node2, min2, max2);
-
-                            overlap2 = 0;
-                            if (!(*(f32 *) ((u8 *) queryMax + 0) < min2[0]) &&
-                                !(*(f32 *) ((u8 *) queryMin + 0) > max2[0]) &&
-                                !(*(f32 *) ((u8 *) queryMax + 4) < min2[1]) &&
-                                !(*(f32 *) ((u8 *) queryMin + 4) > max2[1]) &&
-                                !(*(f32 *) ((u8 *) queryMax + 8) < min2[2]) &&
-                                !(*(f32 *) ((u8 *) queryMin + 8) > max2[2])) {
-                                overlap2 = 1;
-                            }
-
-                            if (overlap2) {
-                                if (node2[0x16] == 2) {
-                                    u8 *node3 = *(u8 **) (node2 + 8);
-                                    void *result3 = NULL;
-
-                                    while (node3 != NULL) {
-                                        if (fn_800B7B3C((u32 *) node3) &&
-                                            (mask == 0 || (*(s32 *) (node3 + 0x10) & mask)) &&
-                                            TestCollisionNodeAabbOverlap(node3, queryMin, queryMax)) {
-                                            if (node3[0x16] == 2) {
-                                                void *sub = QueryCollisionTreeRange(*(void **) (node3 + 8), queryMin, queryMax, mask);
-
-                                                if (sub != NULL) {
-                                                    void *last = sub;
-                                                    while (*(void **) ((u8 *) last + 0x1C) != NULL) {
-                                                        last = *(void **) ((u8 *) last + 0x1C);
-                                                    }
-                                                    *(void **) ((u8 *) last + 0x1C) = result3;
-                                                    result3 = sub;
-                                                }
-                                            } else {
-                                                *(void **) (node3 + 0x1C) = result3;
-                                                result3 = node3;
-                                                *(s32 *) (node3 + 0x10) &= ~0x00400000;
-                                            }
-                                        }
-                                        node3 = *(u8 **) (node3 + 4);
-                                    }
-
-                                    if (result3 != NULL) {
-                                        void *last = result3;
-                                        while (*(void **) ((u8 *) last + 0x1C) != NULL) {
-                                            last = *(void **) ((u8 *) last + 0x1C);
-                                        }
-                                        *(void **) ((u8 *) last + 0x1C) = result2;
-                                        result2 = result3;
-                                    }
-                                } else {
-                                    *(void **) (node2 + 0x1C) = result2;
-                                    result2 = node2;
-                                    *(s32 *) (node2 + 0x10) &= ~0x00400000;
-                                }
-                            }
-                        }
-                        node2 = *(u8 **) (node2 + 4);
+                    while (last->resultNext != NULL) {
+                        last = last->resultNext;
                     }
-
-                    if (result2 != NULL) {
-                        void *last = result2;
-                        while (*(void **) ((u8 *) last + 0x1C) != NULL) {
-                            last = *(void **) ((u8 *) last + 0x1C);
-                        }
-                        *(void **) ((u8 *) last + 0x1C) = result;
-                        result = result2;
-                    }
-                } else {
-                    *(void **) (node1 + 0x1C) = result;
-                    result = node1;
-                    *(s32 *) (node1 + 0x10) &= ~0x00400000;
+                    last->resultNext = result;
+                    result = sub;
                 }
+            } else {
+                node->resultNext = result;
+                result = node;
+                node->flags &= ~COLLISION_NODE_FLAG_HIT_MARK;
             }
         }
-        node1 = *(u8 **) (node1 + 4);
+        node = node->next;
     }
-
     return result;
 }

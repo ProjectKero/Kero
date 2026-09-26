@@ -20,11 +20,6 @@
  * margin/inflation term). Only 1 real bl caller found (0x800140E0,
  * inside UpdateGroundProbeMovementState, a large 0xAE4-byte still-undecompiled function),
  * not enough on its own to name the source struct's real fields.
- * Possibly related to sibling fn_800B7B3C (sweep_800B7B3C.c, a bit-29
- * flag test) given the close address proximity (both 0x800B7xxx) and
- * arg0 shape (word-array in both), but their sole callers
- * (UpdateGroundProbeMovementState/QueryCollisionTreeRange) are different functions - not confirmed
- * as the same struct.
  *
  * CONFIRMED 2026-09 (follow-up pass, via disasm of the real call site
  * 0x800140E0 inside UpdateGroundProbeMovementState): `farg0` (the "uniform margin" arg) is

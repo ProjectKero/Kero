@@ -2,7 +2,8 @@
 #define _GAME_QUERYCOLLISIONTREERANGE
 
 #include <dolphin/types.h>
+#include "game/CollisionNode.h"
 
-void *QueryCollisionTreeRange(void *root, void *queryMin, void *queryMax, s32 mask);
+CollisionNode *QueryCollisionTreeRange(CollisionNode *node, f32 *boxMin, f32 *boxMax, s32 mask);
 
 #endif

@@ -677,7 +677,7 @@ CollisionNode *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
     boxMax[1] = *(f32 *) (a + 0x3c) + *(f32 *) (a + 0x30) + pad;
     boxMax[2] = *(f32 *) (a + 0x40) + *(f32 *) (a + 0x34) + pad;
 
-    node = (CollisionNode *) QueryCollisionTreeRange(
+    node = QueryCollisionTreeRange(
         g_actorManager->poolNodeListHead, boxMin, boxMax, 0x104);
     if (node == NULL) {
         return NULL;
