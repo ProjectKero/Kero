@@ -1356,6 +1356,7 @@ config.libs = [
             Object(Matching, "game/CourseSelectStateExit.c"),
             Object(NonMatching, "game/CourseSelectStateInit.c"),  # MaybeInitCourseSelectState (real address 0x80047010, size 0x688) - GAME_STATE_COURSE_SELECT (3)'s real init: spawns the carousel's planet actors (one per game/fn_800AD458.c's own already-documented lbl_80262718+0x180 per-course template array) and builds each one's own REAL Y-axis rotation submatrix via game/BuildRotationMatrices.c's own fn_801420F8 (Mtx44Identity + SinCosPoly) - the concrete evidence this screen's rotating carousel is a genuine 3D Mtx transform, not a 2D sprite/color effect (see include/game/CourseSelectState.h's own struct-level writeup for the full evidence trail). First-time decompile via ground-truth disasm; several sub-object fields and the savedata-unlock scan's own array identity kept as flagged raw offset casts. Honest first-cut landing, same bar as game/UpdateVsArenaSetupState.c.
             Object(NonMatching, "game/fn_80047A00.c"),  # fn_80047A00 (0x80047A00, size 0x30): if b's own +0x7a byte is 0, calls fn_80047A30() (still fully unclaimed, real 0-arg call). Was previously unclaimed, sole real caller (0x80022c4c) itself still fully unclaimed.
+            Object(Matching, "game/fn_800482D4.c"),
             Object(Matching, "game/Nop_80047698.c"),
         ],
     },

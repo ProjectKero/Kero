@@ -2,6 +2,7 @@
 #include "game/SelectScreenState.h"
 #include "m2c_macros.h"
 #include "game/CreateTextWindow.h"
+#include "game/fn_800482D4.h"
 
 
 /* Real .data symbol at 0x80167B98, size 0x80 (32 pointers) - genuinely
@@ -59,7 +60,6 @@ void fn_80043D68(s32 arg0) {
 
     M2C_UNK fn_800478EC(s32, M2C_UNK);                  /* extern */
 
-    M2C_UNK fn_800482D4(s32, M2C_UNK, u8);              /* extern */
 
     M2C_UNK fn_8007ACD8(s32, M2C_UNK, M2C_UNK);         /* extern */
 
@@ -123,7 +123,7 @@ void fn_80043D68(s32 arg0) {
 
             M2C_FIELD(temp_r31, s8 *, 2) = 0;
 
-            fn_800482D4(M2C_FIELD(temp_r31, s32 *, 0x1CC), 0, temp_r5);
+            fn_800482D4(M2C_FIELD(temp_r31, Actor **, 0x1CC), 0);
 
             fn_800478EC(M2C_FIELD(temp_r31, s32 *, 0x1EC), 0);
 
