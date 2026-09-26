@@ -2921,6 +2921,7 @@ dolphin/gx/GXInit.c:
 	.bss        start:0x8026B240 end:0x8026B870
 	.sdata      start:0x8029BEE0 end:0x8029BEE8
 	.sbss       start:0x8029C4B0 end:0x8029C4D8
+	.sdata2     start:0x8029F7A8 end:0x8029F7D0
 
 dolphin/gx/GXFifo.c:
 	.text       start:0x800EA658 end:0x800EAD90

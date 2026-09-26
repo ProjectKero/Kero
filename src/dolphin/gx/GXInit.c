@@ -32,16 +32,10 @@ static GXFifoObj FifoObj;
 static GXData gxData;
 GXData* const __GXData = &gxData;
 
-// these are supposed to be in-function static, but it messed up sbss order
-u32 resetFuncRegistered;
-u32 calledOnce;
-OSTime time;
-u32 peCount;
-
-void* __memReg;
-void* __peReg;
-void* __cpReg;
-void* __piReg;
+void* __piReg = NULL;
+void* __cpReg = NULL;
+void* __peReg = NULL;
+void* __memReg = NULL;
 
 #if DEBUG
 GXBool __GXinBegin;
@@ -145,6 +139,9 @@ static void __GXDefaultVerifyCallback(GXWarningLevel level, u32 id, const char* 
 
 static int __GXShutdown(BOOL final) {
     u32 reg;
+    static u32 peCount;
+    static OSTime time;
+    static u32 calledOnce = 0;
     u32 peCountNew;
     OSTime timeNew;
 
