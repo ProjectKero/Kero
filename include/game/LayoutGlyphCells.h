@@ -1,0 +1,17 @@
+#ifndef _GAME_LAYOUTGLYPHCELLS
+#define _GAME_LAYOUTGLYPHCELLS
+
+#include <dolphin/types.h>
+
+/* One laid-out character: its font-atlas texture coordinates and its
+ * screen position. */
+typedef struct GlyphCell {
+    f32 u;
+    f32 v;
+    s16 x;
+    s16 y;
+} GlyphCell;
+
+s32 LayoutGlyphCells(GlyphCell *cells, u8 *text, s16 x, s16 y);
+
+#endif
