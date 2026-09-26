@@ -4,7 +4,6 @@
 #include "game/SwitchAnimChannel.h"
 #include "game/SharedConstants.h"
 
-extern u8 lbl_80168990[0x258]; /* 15-entry, 0x28-byte-stride preset table (per "kind"), see this function's own use below */
 
 /* Register-tiebreak struct-copy helpers (see kero_register_tiebreak_playbook's
  * "field-to-field assignment can compile as interleaved load-store" lever) -
@@ -44,7 +43,7 @@ void *fn_80006414(s32 kind, void *newChannel) {
      * register holding `kind` be freed for reuse by the multiply. */
     s32 isKindB = (kind == 0xB);
     u8 *ctx = (u8 *) g_levelData;
-    u8 *preset = lbl_80168990 + kind * 0x28;
+    PlayerKindPreset *preset = &lbl_80168990[kind];
     u8 *rec = ctx + (*(u8 *) (ctx + 0xE) * 0xA0) + 0x14;
     void *oldChannel = *(void **) (rec + 0x10);
     u8 *nc = (u8 *) newChannel;
@@ -73,7 +72,7 @@ void *fn_80006414(s32 kind, void *newChannel) {
      * pair for every one of the 5 groups, no interleaved singles. */
     {
         WordPair *d = (WordPair *) (rec + 0x40);
-        WordPair *s = (WordPair *) (preset + 0x0);
+        WordPair *s = (WordPair *) preset;
         d[0] = s[0];
         d[1] = s[1];
         d[2] = s[2];

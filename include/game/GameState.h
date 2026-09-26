@@ -819,6 +819,20 @@ extern s16 g_prevGameStateIndex;
 
 #define GAME_STATE_FLAG_TRANSITION_PENDING 0x1000
 
+/* One of 15 per-kind player presets (lbl_80168990). */
+typedef struct PlayerKindPreset {
+    f32 params[9]; /* 0x00: params[0] also seeds the actor target's +0x18 */
+    u8 unk24;
+    u8 unk25;
+    u8 unk26;
+    /* 0x27: 0 in the table; fn_80006414 sets the player's copy to 3 (kind
+     * 0xB keeps a byte from the record instead) and fn_80006AA4 counts it
+     * down, indexing the 8-entry lbl_8016900C scale table with it. */
+    u8 unk27;
+} PlayerKindPreset;
+
+extern PlayerKindPreset lbl_80168990[15];
+
 /* Level/gameplay session data (state 2's own state, InitLevelState /
  * UpdateLevelState / ExitLevelState in game/LevelState.c): a
  * GameHeapAlloc'd 0x86B0-byte blob holding per-player records (0xA0 bytes
@@ -1036,22 +1050,9 @@ typedef struct PlayerRecord {
      * confirmed call site; that function is not yet byte-matched. */
     f32 field0x3C; /* +0x3C..+0x3F */
     u8 pad_0x40[0x54 - 0x40]; /* +0x40..+0x53, no confirmed reader/writer found */
-    /* Per-player cache of the currently-active `lbl_80168990[kind]` preset
-     * entry (a file-local, 15-entry, 0x28-byte-stride table of per-"kind"
-     * float parameters - see game/fn_80006414.c's own top comment), copied
-     * in wholesale by fn_80006414 whenever the player's actor is swapped.
-     * Individual sub-field roles within the 0x27 bytes below are NOT
-     * identified (the preset table itself is still opaque float data) -
-     * see `field0x7B` for the one byte inside this range with its own,
-     * independently-confirmed, separate meaning. */
-    u8 field0x54[0x27]; /* +0x54..+0x7A */
-    /* Last byte of the `field0x54` preset-cache copy, but read/written
-     * completely independently of the rest of it: game/fn_80006AA4.c's
-     * case 1/2/3 decrement this as a countdown and use it to index an
-     * 8-entry `lbl_8016900C` fade-scale table; game/fn_80006414.c
-     * special-cases this exact byte (preserves it instead of resetting it
-     * to a fixed `3`) when `kind == 0xB`. */
-    u8 field0x7B; /* +0x7B */
+    /* The active player kind's preset, copied in by fn_80006414 when the
+     * player's actor is swapped. */
+    PlayerKindPreset preset; /* +0x54..+0x7B */
     s32 field0x7C;  /* score/time value copied to g_levelTransitionParams on exit, real meaning unconfirmed */
     u8 pad_0x80[0x85 - 0x80];
     /* Per-throw outcome/item code, one byte per throw this round (index =
