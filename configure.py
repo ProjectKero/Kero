@@ -446,7 +446,7 @@ config.libs = [
             Object(Matching, "dolphin/os/OSResetSW.c"),
             Object(Matching, "dolphin/os/OSSync.c"),
             Object(Matching, "dolphin/os/OSReboot.c"),
-            Object(NonMatching, "dolphin/os/__ppc_eabi_init.c"),  # Fused 2026-09-12 from 3 address-contiguous split files (sweep_800D6EA8.c, this file's own former content, sweep_800D6F1C.c) spanning 0x800D6EA8-0x800D6F3C - real MSL/runtime functions confirmed against pikmin2's own src/Dolphin/os/__ppc_eabi_init.cpp. __init_user/_ExitProcess: TRUE 100%, unaffected by the merge. __init_cpp: real MSL/runtime function, ported directly, now restored to `static` (matching pikmin2's real declaration) since its only caller __init_user is back in the same TU. NonMatching: logic 100% confirmed (real _ctors-walking loop, every relocation/branch matches), but retail has a real -O4 instruction-scheduling difference (early _ctors address computation) plus 2 extra redundant no-op branches at the loop entry (84 vs our 76 bytes) - see file's own comment.
+            Object(Matching, "dolphin/os/__ppc_eabi_init.c"),
         ],
     },
     {
