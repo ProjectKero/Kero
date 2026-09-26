@@ -35,7 +35,6 @@ extern f32 lbl_8029CC10; /* 1/30 - per-tick delta seconds when g_use60HzUpdate==
 extern f32 lbl_8029CC14; /* 1/60 - per-tick delta seconds when g_use60HzUpdate!=0 (dead branch - g_use60HzUpdate is always 0, see game/MainLoop.c's own comment) */
 extern f32 lbl_8029CC18; /* 24*pi - promptScale's own wraparound period (24 whole periods of sin(2x)) */
 
-extern s32 g_use60HzUpdate;
 extern HubItem *lbl_8029C098; /* the single shared hub item pointer, see game/HubItem.h for the full struct writeup and game/HubTransitionEntry.c's own comment */
 
 extern void *g_padStatus;
@@ -57,6 +56,7 @@ typedef s32 (*HubPhaseHandler)(void *item, PadSlot *pad, f32 elapsedSeconds);
 #include "game/Message.h"
 #include "game/GameSystem.h"
 #include "game/HubTransitionHandlers.h"
+#include "game/OSInternalStateGap1a.h"
 
 /* Real name/signature confirmed via game/DrawOffsetQuad.c's own landed
  * body - was previously declared as a 3rd "texOffsetY" argument, but the

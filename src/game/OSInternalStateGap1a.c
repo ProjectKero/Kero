@@ -127,6 +127,6 @@ u8 lbl_8029C07C;
 u32 g_resetComboHoldCounter;  /* size 0x4 */
 u8 g_actorManager[0x4];
 u8 lbl_8029C070[0x2];
-u8 g_use60HzUpdate[0x4];
+s32 g_use60HzUpdate;  /* size 0x4 */
 u8 lbl_8029C068[0x4];
 GameSettings g_gameSettings;  /* was lbl_8029C060, real: {soundModeOffset, soundConfigByte0/1/2, language, pad6[2]} - see include/game/GameSettings.h */
