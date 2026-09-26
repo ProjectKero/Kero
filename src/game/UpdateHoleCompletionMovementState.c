@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/InitPadRumbleChannelTable.h"
 #include "game/ActorManager.h"
 #include <dolphin/mtx.h>
 #include <dolphin/mtx.h>
@@ -103,7 +104,6 @@
 extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant, row[1] (+0xC) used as a fixed cross-product axis - see game/DrawChampionAimRibbon.c's own doc comment */
 extern s16 lbl_80169554[]; /* per-hazard marker-callback-index table, indexed by fn_800063B4()'s own return - real element count/shape unconfirmed */
 extern void *g_levelData;
-extern void *lbl_8029C068; /* real type is a pointer, see game/InitRumbleChannelPattern.h's own doc comment */
 extern f32 lbl_8029CAD0;
 extern f32 lbl_8029CAD8;
 extern f32 lbl_8029CADC;
@@ -431,7 +431,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 u8 *slot = (u8 *) g_levelData + *(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0;
                 s8 idx = (s8) *(u8 *) (slot + 0x91);
                 if (idx >= 0) {
-                    InitRumbleChannelPattern(lbl_8029C068, idx, lbl_8029CB64, lbl_8029CB68, lbl_8029CB6C, lbl_8029CAD4);
+                    InitRumbleChannelPattern(g_padRumbleChannels, idx, lbl_8029CB64, lbl_8029CB68, lbl_8029CB6C, lbl_8029CAD4);
                 }
             }
 
@@ -594,7 +594,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                         u8 *slot = (u8 *) g_levelData + *(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0;
                         s8 idx = (s8) *(u8 *) (slot + 0x91);
                         if (idx >= 0) {
-                            InitRumbleChannelPattern(lbl_8029C068, idx, lbl_8029CB64, lbl_8029CB68, lbl_8029CB6C, lbl_8029CAD4);
+                            InitRumbleChannelPattern(g_padRumbleChannels, idx, lbl_8029CB64, lbl_8029CB68, lbl_8029CB6C, lbl_8029CAD4);
                         }
                     }
                     *(u32 *) ((u8 *) g_levelData + 4) &= ~0x4000000;

@@ -22,7 +22,7 @@ void PADControlMotor(s32 chan, u32 command);
  * (2nd param) is loaded into a register at entry but never read again -
  * confirmed dead via disasm, not a bug. Called from
  * game/LevelStateUpdate.c/LevelStateUpdateAttractMode.c/
- * LevelStateUpdateStrokePlay.c with `a=lbl_8029C068`,
+ * LevelStateUpdateStrokePlay.c with `a=g_padRumbleChannels`,
  * `b=(save-slot flags bit 2)` - very likely the GameSettings
  * "Vibration On/Off" toggle (see include/game/GameSettings.h's own
  * note), though `b` being unused here means the actual gating for that

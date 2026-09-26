@@ -15,16 +15,15 @@ typedef struct RumbleChannelFlags {
  * @note Size: 0x84
  * @note Match: 100% (fuzzy)
  *
- * No-op if `a` is NULL. Otherwise walks the 4-entry, 0x24-byte-stride
- * pad-rumble "channel" array `a` (base cached project-wide as
- * `lbl_8029C068`) and, for each channel `i`: if the channel's own
+ * No-op if `channels` is NULL. Otherwise walks the 4-entry, 0x24-byte-stride
+ * pad-rumble channel array `channels` (g_padRumbleChannels) and, for each channel `i`: if the channel's own
  * `+0x4` byte has bit 0 set, clears just that bit and calls
  * `PADStopMotorHard(i)`; then unconditionally clears the channel's own
  * `+0x4` byte down to just bit 0.
  */
-void fn_8013FC1C(s32 a) {
-    if ((u32) a != 0) {
-        void *p = (void *) a;
+void fn_8013FC1C(void *channels) {
+    if (channels != NULL) {
+        void *p = channels;
         s32 i;
 
         for (i = 0; i < 4; i++, p = (u8 *) p + 0x24) {

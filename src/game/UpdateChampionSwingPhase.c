@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/InitPadRumbleChannelTable.h"
 #include "game/ActorManager.h"
 #include <math.h>
 #include "m2c_macros.h"
@@ -48,7 +49,6 @@ extern const f32 kHalfPi;
 extern void *g_levelData;
 extern u8 lbl_801693F4[];  /* per-"kind" row table, 0x10-byte stride indexed by rec->3 - same table game/DispatchAttractModeAimReaction.c already established */
 extern u16 lbl_801647A4[]; /* real array shape unconfirmed - halfword-indexed by anim->0x74->0x78, same table game/DispatchAttractModeAimReaction.c already established */
-extern void *lbl_8029C068; /* real type is a pointer, see game/InitRumbleChannelPattern.h's own doc comment */
 extern f32 lbl_8029C8C4; /* 0.1f */
 extern f32 lbl_8029C8DC; /* 1.0f, see game/LevelStateUpdate.c's own extern comment - also the meter's own confirmed max bound (lbl_8029C9AC per include/game/GameState.h) */
 extern f32 lbl_8029C8E0; /* 1e-7f, near-zero-magnitude epsilon */
@@ -363,7 +363,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                             fn_800224DC(anim, 3);
                             PlaySfxAtPositionB(0x144U, (u8 *) childB + 0x38, 100.0f);
                             if ((s8) M2C_FIELD(rec, s8 *, 0x7D) >= 0) {
-                                InitRumbleChannelPattern(lbl_8029C068, (s8) M2C_FIELD(rec, s8 *, 0x7D), lbl_8029C954, lbl_8029C958, lbl_8029C95C, lbl_8029C8D8);
+                                InitRumbleChannelPattern(g_padRumbleChannels, (s8) M2C_FIELD(rec, s8 *, 0x7D), lbl_8029C954, lbl_8029C958, lbl_8029C95C, lbl_8029C8D8);
                             }
                         } else {
                             fn_800224DC(anim, 2);
@@ -371,11 +371,11 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                             if ((s8) M2C_FIELD(rec, s8 *, 0x7D) >= 0) {
                                 s32 flags2 = M2C_FIELD(ctx, s32 *, 4);
                                 if (flags2 & 0x80) {
-                                    InitRumbleChannelPattern(lbl_8029C068, (s8) M2C_FIELD(rec, s8 *, 0x7D), lbl_8029C954, lbl_8029C958, lbl_8029C95C, lbl_8029C8D8);
+                                    InitRumbleChannelPattern(g_padRumbleChannels, (s8) M2C_FIELD(rec, s8 *, 0x7D), lbl_8029C954, lbl_8029C958, lbl_8029C95C, lbl_8029C8D8);
                                 } else if (flags2 & 0x100) {
-                                    InitRumbleChannelPattern(lbl_8029C068, (s8) M2C_FIELD(rec, s8 *, 0x7D), lbl_8029C954, lbl_8029C960, lbl_8029C95C, lbl_8029C8D8);
+                                    InitRumbleChannelPattern(g_padRumbleChannels, (s8) M2C_FIELD(rec, s8 *, 0x7D), lbl_8029C954, lbl_8029C960, lbl_8029C95C, lbl_8029C8D8);
                                 } else {
-                                    InitRumbleChannelPattern(lbl_8029C068, (s8) M2C_FIELD(rec, s8 *, 0x7D), lbl_8029C954, lbl_8029C964, lbl_8029C95C, lbl_8029C8D8);
+                                    InitRumbleChannelPattern(g_padRumbleChannels, (s8) M2C_FIELD(rec, s8 *, 0x7D), lbl_8029C954, lbl_8029C964, lbl_8029C95C, lbl_8029C8D8);
                                 }
                             }
                         }

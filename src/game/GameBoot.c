@@ -78,7 +78,7 @@ extern PadSlot* g_padStatus;
  * game/MainLoop.c's own comment for the full cross-file confirmation) -
  * same global game/MainLoop.c's own `if (g_frameUpdateSuspended == 0)`
  * checks (confirmed via relocation ground truth: this file's own 2 guard
- * checks resolve to g_frameUpdateSuspended, NOT lbl_8029C068 - a real bug,
+ * checks resolve to g_frameUpdateSuspended, NOT g_padRumbleChannels - a real bug,
  * conflating it with the unrelated global below, that raw_bytes_match's
  * relocation-aware diff caught after a naive mnemonic-only diff missed it
  * entirely). */
@@ -86,7 +86,6 @@ extern s32 g_frameUpdateSuspended;
 /* Real per-loading-stage-machine result cache for InitPadRumbleChannelTable - a genuinely
  * separate global from g_frameUpdateSuspended above, confirmed via the same
  * relocation ground truth (only case 8's store resolves here). */
-extern s32 lbl_8029C068;
 /* CONFIRMED via direct DOL byte read (.sdata2:0x8029C8A0, u16 = 0x0102):
  * a packed {1, 2} byte pair, the same "2 packed byte codes" shape as
  * g_languageSelectCodes (see UpdateLanguageSelectMenu's own comment) but a
@@ -207,7 +206,7 @@ extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sd
  * - The guard checks were conflated with an unrelated global: confirmed via
  *   relocation ground truth (raw_bytes_match, not the mnemonic-only diff
  *   that missed this) that they resolve to g_frameUpdateSuspended - the same global
- *   game/MainLoop.c's own identical guard uses - not lbl_8029C068, which is
+ *   game/MainLoop.c's own identical guard uses - not g_padRumbleChannels, which is
  *   a genuinely separate InitPadRumbleChannelTable result cache only case 8 touches.
  * - `cardState->languageMenu.cursor` is a real signed (s8) sentinel reset
  *   to -1, not an unsigned 0xFF - confirmed via retail's `li r0,-1`
@@ -449,7 +448,7 @@ void RunBootSequence(void) {
                 tableOffset++;
                 break;
             case BOOT_STAGE_PAD_RUMBLE_INIT:
-                lbl_8029C068 = (s32) InitPadRumbleChannelTable();
+                g_padRumbleChannels = InitPadRumbleChannelTable();
                 tableOffset++;
                 break;
             case BOOT_STAGE_FINAL_LOAD_FADE:

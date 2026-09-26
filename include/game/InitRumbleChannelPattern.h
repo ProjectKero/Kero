@@ -5,7 +5,7 @@
 
 /* Real 6-arg signature confirmed via ground-truth disasm at
  * game/InitRumbleChannelPattern.c's own definition: `a` is the pad-rumble channel
- * array base (`lbl_8029C068`), `b` the channel index (0-3), `c`/`d`/
+ * array base (`g_padRumbleChannels`), `b` the channel index (0-3), `c`/`d`/
  * `e`/`f` four floats stored into the selected channel's own rate/
  * bound fields. `a`'s real parameter type is a pointer (a plain
  * `!= 0` null check on it compiles to a signed `cmpwi`, matching a

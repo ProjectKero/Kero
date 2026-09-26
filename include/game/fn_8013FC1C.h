@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8013FC1C(s32 a);
+void fn_8013FC1C(void *channels);
 
 #endif

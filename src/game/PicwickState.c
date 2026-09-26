@@ -1,4 +1,6 @@
 #include <dolphin/types.h>
+#include "game/InitPadRumbleChannelTable.h"
+#include "game/SetIndirectWord.h"
 #include "game/PicwickState.h"
 #include "game/ActorManager.h"
 #include "game/GameSystem.h"
@@ -34,19 +36,13 @@
  * own corner), confirmed via a real screenshot of the menu.
  */
 void ExitPicwickState(void) {
-    M2C_UNK fn_8013FC14(s32, s32);                      /* extern */
-
-    extern s32 lbl_8029C068;
-
-
-
     M2C_FIELD(g_currentSaveSlot, s8 *, 4) = (s8) (M2C_FIELD(g_currentSaveSlot, u8 *, 6) - 1);
 
     ClearPadSlotFlags(1U);
 
     MaybeResetActorManager(g_actorManager);
 
-    fn_8013FC14(lbl_8029C068, ((u16) M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) >> 2U) & 1);
+    fn_8013FC14(g_padRumbleChannels, ((u16) M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) >> 2U) & 1);
 
     GameHeapFree(g_picwickState);
 

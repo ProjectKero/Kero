@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/InitPadRumbleChannelTable.h"
 #include "game/MainLoop.h"
 #include "game/ActorManager.h"
 #include "game/DvdReadMode.h"
@@ -26,7 +27,7 @@ extern s32 lbl_8029BC5C; /* the slideshow's own DVD asset-table entry, forwarded
 /**
  * @note Address: 0x80082D30
  * @note Size: 0x19C
- * @note Match: 89.42% (fuzzy)
+ * @note Match: 90.63% (fuzzy)
  *
  * Init handler for game state 12 (slideshow) - allocates+zeroes a
  * 0x38-byte context (GameHeapAlloc, stored to g_slideshowState, freed by
@@ -52,7 +53,6 @@ extern s32 lbl_8029BC5C; /* the slideshow's own DVD asset-table entry, forwarded
  */
 void MaybeInitSlideshowState(void) {
     extern void *g_currentSaveSlot;
-    extern s32 lbl_8029C068;
     void *blob = GameHeapAlloc(0x38);
     s32 assetSize;
     u8 *asset;
@@ -81,7 +81,7 @@ void MaybeInitSlideshowState(void) {
     }
     *(void **) ((u8 *) blob + 0x34) = asset;
 
-    fn_8013FC14(&lbl_8029C068, ((SaveSlotData *) g_currentSaveSlot)->flags >> 1 & 1);
+    fn_8013FC14(g_padRumbleChannels, ((SaveSlotData *) g_currentSaveSlot)->flags >> 1 & 1);
 
     {
         AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};

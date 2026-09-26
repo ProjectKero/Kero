@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/InitPadRumbleChannelTable.h"
 #include "game/ActorManager.h"
 #include "game/GameState.h"
 #include "game/GameHeap.h"
@@ -16,7 +17,6 @@
 #include "game/StopAmbientTrack.h"
 #include "game/ScaleRecord.h"
 
-extern s32 lbl_8029C068;
 extern s32 g_textClearColor;
 
 /**
@@ -149,7 +149,7 @@ void MaybeExitLevelStateAttractMode(void) {
 
     fn_800101E4(ctx);
 
-    fn_8013FC1C(lbl_8029C068);
+    fn_8013FC1C(g_padRumbleChannels);
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
     MaybeReleaseObjectPoolNodes(g_actorManager, ctx + 0x1164);

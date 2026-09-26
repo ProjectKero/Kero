@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/InitPadRumbleChannelTable.h"
 #include "game/fn_800AFFB4.h"
 #include "game/fn_8001C3B8.h"
 #include "game/ActorManager.h"
@@ -94,10 +95,6 @@ extern f32 lbl_8029CB18;
 /* fn_80011DD0/fn_8001211C/fn_8001C3B8/UpdateSwingCorridorMovementState sit inside this pass's
  * own 0x80011000-0x80021000 span but are not among its 11 assigned
  * targets - left as evidenced externs, not decompiled here. */
-/* Real type is a pointer (see game/InitRumbleChannelPattern.h's own doc
- * comment) - was wrongly `extern f32` here, which would pass it through
- * a float register instead of r3; fixed. */
-extern void *lbl_8029C068;
 extern f32 lbl_8029CAD0;
 extern f32 lbl_8029CB64;
 extern f32 lbl_8029CB6C;
@@ -1430,7 +1427,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                     u8 *slot = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0);
                     s8 idx = *(s8 *) (slot + 0x91);
                     if (idx >= 0) {
-                        InitRumbleChannelPattern(lbl_8029C068, idx, lbl_8029CB64, lbl_8029CB80, lbl_8029CB6C, lbl_8029CAD4);
+                        InitRumbleChannelPattern(g_padRumbleChannels, idx, lbl_8029CB64, lbl_8029CB80, lbl_8029CB6C, lbl_8029CAD4);
                     }
                 }
             }
@@ -1934,7 +1931,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                                     u8 *slot = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0);
                                     s8 idx = *(s8 *) (slot + 0x91);
                                     if (idx >= 0) {
-                                        InitRumbleChannelPattern(lbl_8029C068, idx, lbl_8029CB64, lbl_8029CB80, lbl_8029CB6C, lbl_8029CAD4);
+                                        InitRumbleChannelPattern(g_padRumbleChannels, idx, lbl_8029CB64, lbl_8029CB80, lbl_8029CB6C, lbl_8029CAD4);
                                     }
                                 }
                             }

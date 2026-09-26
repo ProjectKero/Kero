@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/InitPadRumbleChannelTable.h"
 #include "game/MainLoop.h"
 #include "game/ActorManager.h"
 #include "game/DvdReadMode.h"
@@ -91,7 +92,6 @@
 
 
 extern PadSlot *g_padStatus;
-extern s32 lbl_8029C068;
 extern u8 lbl_8029C140; /* "use the shared per-actor-event tick instead of TickChampionActorManagerFrame" gate byte, see this function's own comment */
 extern u8 lbl_8029C148; /* a 2nd, unrelated gate byte selecting the lbl_8029C144 ramp direction below */
 extern f32 lbl_8029C144; /* a ramp value, incremented toward 1.0 or decremented toward 0.0 depending on lbl_8029C148 */
@@ -400,7 +400,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029E9D4);
         AccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), lbl_8029E9D4);
         CallPerEligiblePlayerSlot(ctx, (s32) g_actorManager);
-        fn_8013F894((void *) lbl_8029C068, lbl_8029E9D4);
+        fn_8013F894(g_padRumbleChannels, lbl_8029E9D4);
 
         if (lbl_8029C148 != 0) {
             f32 t = lbl_8029C144 + lbl_8029E8BC;
@@ -423,7 +423,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         }
     }
 
-    DriveRumbleMotor((void *) lbl_8029C068, (((((SaveSlotData *) g_currentSaveSlot)->flags) >> 2) & 1));
+    DriveRumbleMotor(g_padRumbleChannels, (((((SaveSlotData *) g_currentSaveSlot)->flags) >> 2) & 1));
 
     if (ctx[0] >= 1 && ctx[0] < 5) {
         PlayerRecord *player = (PlayerRecord *) (ctx + (s32) ctx[0xE] * 0xA0);
@@ -697,7 +697,7 @@ void ExitLevelStateStrokePlay(void) {
 
     fn_800101E4(ctx);
 
-    fn_8013FC1C(lbl_8029C068);
+    fn_8013FC1C(g_padRumbleChannels);
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
     MaybeReleaseObjectPoolNodes(g_actorManager, ctx + 0x1164);

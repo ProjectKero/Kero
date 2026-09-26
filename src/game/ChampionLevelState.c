@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/InitPadRumbleChannelTable.h"
 #include "game/GameState.h"
 #include "game/ActorManager.h"
 #include "game/ForwardVoidCallToGetDebugStateFlagByte.h"
@@ -187,7 +188,6 @@ extern BOOL g_resetButtonPressed;
 extern s32 g_frameUpdateSuspended;
 
 
-extern s32 lbl_8029C068;
 
 
 /* CONFIRMED via direct DOL byte read (.sdata:0x8029BFF4, 2 big-endian f32
@@ -993,10 +993,10 @@ void UpdateLevelState(s32 elapsedFrames) {
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029C9A0);
         AccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), lbl_8029C9A0);
-        fn_8013F894((void *) lbl_8029C068, lbl_8029C9A0);
+        fn_8013F894(g_padRumbleChannels, lbl_8029C9A0);
     }
 
-    DriveRumbleMotor((void *) lbl_8029C068, (((((SaveSlotData *) g_currentSaveSlot)->flags) >> 2) & 1));
+    DriveRumbleMotor(g_padRumbleChannels, (((((SaveSlotData *) g_currentSaveSlot)->flags) >> 2) & 1));
 
     if (ctx[0] >= 1 && ctx[0] < 5) {
         PlayerRecord *player = (PlayerRecord *) (ctx + (s32) ctx[0xE] * 0xA0);
@@ -1272,7 +1272,7 @@ void UpdateLevelState(s32 elapsedFrames) {
  * once for the `cmplwi`/`beq` guard and stays live in r3 across the
  * branch, so it IS the real argument, not a dropped one - confirmed via
  * direct disasm), `fn_800101E4(g_levelData)`, one more conditional
- * `GameHeapFree` (`+0x5F0`), `fn_8013FC1C(lbl_8029C068)`,
+ * `GameHeapFree` (`+0x5F0`), `fn_8013FC1C(g_padRumbleChannels)`,
  * `FreeAllWidgetRecords`/`ReleaseAllPadTriggerPopupRecords` (the same pair `InitLevelState` calls
  * at entry), `MaybeReleaseObjectPoolNodes(g_actorManager,
  * g_levelData+0x1164)`, `MaybeResetActorManager(g_actorManager)` (also mirrors
@@ -1421,7 +1421,7 @@ void ExitLevelState(void) {
         GameHeapFree(*(void **) (ctx + 0x5F0));
     }
 
-    fn_8013FC1C(lbl_8029C068);
+    fn_8013FC1C(g_padRumbleChannels);
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
     MaybeReleaseObjectPoolNodes(g_actorManager, ctx + 0x1164);

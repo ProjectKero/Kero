@@ -20,6 +20,7 @@
 #include "game/MaybeInitVsSetupState.h"
 #include "game/MaybeInitSlideshowState.h"
 #include "game/fn_80011944.h"
+#include "game/InitPadRumbleChannelTable.h"
 
 /* Retail .sbss storage, including real unreferenced gaps. Definitions are in
  * reverse address order: MWCC emits unreferenced .bss/.sbss in reverse. */
@@ -134,5 +135,5 @@ u32 g_resetComboHoldCounter;  /* size 0x4 */
 ActorManager *g_actorManager;
 u8 lbl_8029C070[0x2];
 BOOL g_use60HzUpdate;  /* size 0x4 */
-u8 lbl_8029C068[0x4];
+void *g_padRumbleChannels;
 GameSettings g_gameSettings;  /* was lbl_8029C060, real: {soundModeOffset, soundConfigByte0/1/2, language, pad6[2]} - see include/game/GameSettings.h */

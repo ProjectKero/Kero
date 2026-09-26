@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/InitPadRumbleChannelTable.h"
 #include "game/ActorManager.h"
 #include "game/GameState.h"
 #include "game/GameSystem.h"
@@ -44,7 +45,6 @@
 
 extern PadSlot *g_padStatus;
 extern u8 lbl_8016E77C[0x28]; /* Attract Mode's own 10-entry per-state dispatch table, see typedef comment below */
-extern s32 lbl_8029C068;
 extern f32 g_colorQuantizeScale255[2];
 
 /* 0x800A4FA8 is the SAME already-landed DrawQuadAtCorners this call site's
@@ -329,7 +329,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029EA78);
         AccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), lbl_8029EA78);
         CallPerEligiblePlayerSlot(ctx, (s32) g_actorManager);
-        fn_8013F894((void *) lbl_8029C068, lbl_8029EA78);
+        fn_8013F894(g_padRumbleChannels, lbl_8029EA78);
 
         lbl_8029C158 = lbl_8029C158 + accumStep;
 
@@ -380,7 +380,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
         }
     }
 
-    DriveRumbleMotor((void *) lbl_8029C068, (((((SaveSlotData *) g_currentSaveSlot)->flags) >> 2) & 1));
+    DriveRumbleMotor(g_padRumbleChannels, (((((SaveSlotData *) g_currentSaveSlot)->flags) >> 2) & 1));
 
     if (ctx[0] >= 1 && ctx[0] < 5) {
         PlayerRecord *player = (PlayerRecord *) (ctx + (s32) ctx[0xE] * 0xA0);

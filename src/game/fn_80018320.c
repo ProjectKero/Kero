@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/InitPadRumbleChannelTable.h"
 #include <dolphin/mtx.h>
 #include "game/fn_800AFFB4.h"
 #include "game/ActorManager.h"
@@ -27,7 +28,6 @@
 #endif
 
 extern void *g_levelData;
-extern s32 lbl_8029C068;
 extern f32 lbl_8029CAD0;
 extern f32 lbl_8029CAE8;
 extern f32 lbl_8029CAF4;
@@ -287,7 +287,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
                         u8 *slot = (u8 *) g_levelData + *(u8 *) ((u8 *) g_levelData + 0xe) * 0xa0;
                         s8 rumbleIdx = *(s8 *) (slot + 0x91);
                         if (rumbleIdx >= 0) {
-                            InitRumbleChannelPattern((void *) lbl_8029C068, rumbleIdx, lbl_8029CB64, lbl_8029CB80, lbl_8029CB6C, lbl_8029CAD4);
+                            InitRumbleChannelPattern(g_padRumbleChannels, rumbleIdx, lbl_8029CB64, lbl_8029CB80, lbl_8029CB6C, lbl_8029CAD4);
                         }
                     }
                 }
