@@ -9,7 +9,7 @@
  * @note Match: 100% (fuzzy)
  *
  * Releases one record's runtime-owned resources: clears its bit in the
- * shared lbl_8029C188 bitfield (index from the record's own +0x15 byte,
+ * shared g_widgetRecordManager bitfield (index from the record's own +0x15 byte,
  * same idiom as game/ToggleRecordFlagAndTeardown.c's own true-branch) and frees its
  * +0x24/+0x70 heap buffers if set (the +0x70 buffer only if its own
  * +0x6C flags word has bit 0 set). This is the exact same body as
@@ -17,10 +17,10 @@
  * function here - not a call target of that function (both are real,
  * separately-compiled copies of the same source logic). Real struct/
  * field names unconfirmed. Caller: game/fn_8006F650.c, passing the
- * pointer stored at lbl_8029C0D8+0xC.
+ * pointer stored at g_resultsScreenContext+0xC.
  */
 void FreeRecordHeapBuffers(WidgetRecord *arg0) {
-    lbl_8029C188[1] &= ~(1 << *((u8 *)arg0 + 0x15));
+    g_widgetRecordManager[1] &= ~(1 << *((u8 *)arg0 + 0x15));
     if (*(u32 *)((u8 *)arg0 + 0x24) != 0) {
         GameHeapFree(*(void **)((u8 *)arg0 + 0x24));
         *(u32 *)((u8 *)arg0 + 0x24) = 0;

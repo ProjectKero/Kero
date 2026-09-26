@@ -18,7 +18,7 @@ extern void MaybePlayUISound(s32 soundId, f32 volume);
  * @note Match: 100.00% (fuzzy)
  *
  * Toggles a record's 0x20 flags-bit-0x20 state. If already set: clears a
- * bit in the shared lbl_8029C188 bitfield (index from the record's own
+ * bit in the shared g_widgetRecordManager bitfield (index from the record's own
  * +0x15 byte) and frees the record's +0x24/+0x70 heap buffers if set.
  * If not yet set: sets flags bit 0x1000, stores default +0x60/+0x64 f32
  * fields from 2 shared constants, and fires a UI sound. Real logic
@@ -37,7 +37,7 @@ void ToggleRecordFlagAndTeardown(WidgetRecord *arg0) {
     u16 flags = *(u16 *)((u8 *)arg0 + 0x20);
 
     if (flags & 0x20) {
-        lbl_8029C188[1] &= ~(1 << *((u8 *)arg0 + 0x15));
+        g_widgetRecordManager[1] &= ~(1 << *((u8 *)arg0 + 0x15));
         if (*(u32 *)((u8 *)arg0 + 0x24) != 0) {
             GameHeapFree(*(void **)((u8 *)arg0 + 0x24));
             *(u32 *)((u8 *)arg0 + 0x24) = 0;

@@ -22,6 +22,6 @@ void ExitBottleCapState(void) {
     SetAmbientSoundChannel(0, 0);
     ClearPadSlotFlags(1U);
     MaybeResetActorManager(g_actorManager);
-    GameHeapFree(lbl_8029C138);
-    lbl_8029C138 = NULL;
+    GameHeapFree(g_bottleCapState);
+    g_bottleCapState = NULL;
 }

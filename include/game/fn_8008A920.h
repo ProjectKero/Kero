@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_8008A920(s32 soundSourceHandle);
+s32 fn_8008A920(void *soundSource);
 
 #endif

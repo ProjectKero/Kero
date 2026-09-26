@@ -13,5 +13,5 @@
  * the -1 "not yet loaded" sentinel.
  */
 s32 fn_800B9AEC(s32 slot) {
-    return *(s32 *) (lbl_8029C17C + slot * 0xC + 4) != -1;
+    return *(s32 *) (g_resourceSlotTable + slot * 0xC + 4) != -1;
 }

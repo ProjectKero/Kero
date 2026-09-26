@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-/* The shared resource-load-record manager's own 0xD0-byte per-slot
+/* The shared widget record manager's own 0xD0-byte per-slot
  * record (see game/ResetResourceRecordManager.c's own extern comment for
  * the manager layout: `u8 count` header at +0, an active-record bitset
  * byte at +1, a cached resource-slot pointer at +4, `count` records

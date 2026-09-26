@@ -29,7 +29,7 @@ extern const f32 lbl_8029EDA0; /* 1.0f - real value confirmed via direct DOL flo
  * matching original). Not chased further.
  *
  * Allocates and initializes one "widget"/"record" from the shared
- * resource-load-record manager `lbl_8029C188` - the real callee behind every
+ * widget record manager `g_widgetRecordManager` - the real callee behind every
  * "AllocWidgetRecord-allocated UI widget" reference already documented
  * project-wide (game/CharacterSelectState.c, game/SaveSlotSelectState.c,
  * game/MaybeInitSaveScreenState.c, game/MaybeUpdateCourseSelectSelection.c,
@@ -91,7 +91,7 @@ extern const f32 lbl_8029EDA0; /* 1.0f - real value confirmed via direct DOL flo
  * the match; no real basis for it in retail's own source is claimed.
  */
 WidgetRecord *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
-    u8 *mgr = lbl_8029C188;
+    u8 *mgr = g_widgetRecordManager;
     s32 count = mgr[0];
     s32 i;
 

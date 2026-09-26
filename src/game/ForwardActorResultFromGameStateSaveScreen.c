@@ -55,7 +55,7 @@ void MaybeInitSaveScreenSoundSource(s32 enable) {
 
     void *base = g_saveSlotSelectState;
 
-    SetSoundSourceEnableState(*(s32 *) ((u8 *) base + 0x1C), enable);
+    SetSoundSourceEnableState(*(void **) ((u8 *) base + 0x1C), enable);
     MaybeSetSoundSourceParams(*(void **) ((u8 *) base + 0x1C), kSaveScreenSoundField8Default, kSaveScreenSoundFieldCDefault);
     SetSoundSourceFontAtlasFields(*(void **) ((u8 *) base + 0x1C), 0);
     SetSoundSourceField0x26(*(s8 **) ((u8 *) base + 0x1C), 0xA);

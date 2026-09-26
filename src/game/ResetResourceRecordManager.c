@@ -11,14 +11,14 @@
  * @note Size: 0x12C
  * @note Match: 85.39% (fuzzy)
  *
- * Releases the previous `lbl_8029C188` manager (if any) - walking its
+ * Releases the previous `g_widgetRecordManager` manager (if any) - walking its
  * own active-record bitset, freeing each active record's own +0x34
  * pointer (if set) and its own +0x80 pointer (if set AND its own +0x7C
  * bit 0 is set), then calling ResetResourceSlotToUnloaded(mgr's own +4 field) and
  * freeing the manager itself - then allocates a fresh manager sized for
  * `count` records (`count*0xD0+0x10` bytes, zeroed), stores `count` at
  * +0, `fn_800B9B10(0)` at +4, and installs it as the new
- * `lbl_8029C188`. Real callers (game/GameBoot.c, game/
+ * `g_widgetRecordManager`. Real callers (game/GameBoot.c, game/
  * OptionsLanguageSetting.c) both pass a fixed literal count (4 or 8) -
  * a real "reload the resource-record table for N slots" reset,
  * consistent with the language just having changed.
@@ -34,13 +34,13 @@
  * real register/scheduling tie-break (which of r28/r29/r30/r31 holds
  * `mgr` vs. the record-walk pointer vs. the loop index doesn't land the
  * same way retail's does); several declaration/loop-shape variants tried
- * (plain `while`, `if`-guarded `do`/`while`, re-reading `lbl_8029C188`
+ * (plain `while`, `if`-guarded `do`/`while`, re-reading `g_widgetRecordManager`
  * instead of the cached `mgr` local, an extra redundant `if (mgr != NULL)`
  * guard around the `ResetResourceSlotToUnloaded` call - regressed to
  * 82.72%, reverted); not chased further.
  */
 void *ResetResourceRecordManager(s32 count) {
-    void *mgr = lbl_8029C188;
+    void *mgr = g_widgetRecordManager;
     void *result;
     s32 size;
 
@@ -74,7 +74,7 @@ void *ResetResourceRecordManager(s32 count) {
 
         ResetResourceSlotToUnloaded(*(s32 **) ((u8 *) mgr + 4));
         GameHeapFree(mgr);
-        lbl_8029C188 = NULL;
+        g_widgetRecordManager = NULL;
     }
 
     size = count * 0xD0 + 0x10;
@@ -83,7 +83,7 @@ void *ResetResourceRecordManager(s32 count) {
         memset(result, 0, size);
         *(u8 *) result = (u8) count;
         *(s32 *) ((u8 *) result + 4) = (s32) fn_800B9B10(0);
-        lbl_8029C188 = result;
+        g_widgetRecordManager = result;
     }
 
     return result;

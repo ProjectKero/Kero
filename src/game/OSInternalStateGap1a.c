@@ -7,7 +7,7 @@
 #include "game/ResetLevelExitGlobalsGroupB.h"
 #include "game/AllocWidgetRecord.h"
 #include "game/BottleCapState.h"
-#include "game/ConfigureSoundSource.h"
+#include "game/ResultsScreenContext.h"
 #include "game/GetEndingStateByte.h"
 #include "game/HubItem.h"
 #include "game/SaveSlotSelectState.h"
@@ -75,9 +75,9 @@ VsArenaSetupState *g_vsArenaSetupState;
 u8 lbl_8029C194[0x4];
 void *g_padTriggerPopupManager;
 u8 lbl_8029C18C[0x4];
-u8 *lbl_8029C188;
+u8 *g_widgetRecordManager;
 u8 lbl_8029C180[0x8];
-u8 *lbl_8029C17C;
+u8 *g_resourceSlotTable;
 u8 lbl_8029C178[0x4];
 u8 lbl_8029C174;
 void *lbl_8029C170;
@@ -96,7 +96,7 @@ u8 lbl_8029C142;
 u8 lbl_8029C141;
 u8 lbl_8029C140;
 u8 lbl_8029C13C[0x4];
-void *lbl_8029C138;
+void *g_bottleCapState;
 u8 lbl_8029C130[0x8];
 s32 lbl_8029C12C;
 u8 lbl_8029C124[0x8];
@@ -115,7 +115,7 @@ void *lbl_8029C0E8;
 u8 lbl_8029C0E4[0x4];
 void *g_gashaponState;
 u8 lbl_8029C0DC[0x4];
-ResultsScreenContext *lbl_8029C0D8;
+ResultsScreenContext *g_resultsScreenContext;
 u8 lbl_8029C0D0[0x8];
 u8 lbl_8029C0CC[0x4];
 f32 lbl_8029C0C8;

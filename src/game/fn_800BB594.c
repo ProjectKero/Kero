@@ -19,7 +19,7 @@ extern const f32 lbl_8029EDA0; /* 1.0f - real value confirmed via direct DOL flo
  * @note Match: 84.2% (fuzzy)
  *
  * Per-frame driver for every currently-active record reachable via the
- * shared resource-load-record manager blob lbl_8029C188 (see
+ * shared widget record manager blob g_widgetRecordManager (see
  * game/ResetResourceRecordManager.c's own top comment for the manager
  * layout). Does nothing if the manager hasn't been allocated yet.
  *
@@ -76,7 +76,7 @@ extern const f32 lbl_8029EDA0; /* 1.0f - real value confirmed via direct DOL flo
  * further.
  */
 void fn_800BB594(s32 flags, f32 dt) {
-    u8 *record = lbl_8029C188;
+    u8 *record = g_widgetRecordManager;
 
     if (record != NULL) {
         s32 localMask = record[1];
@@ -123,7 +123,7 @@ void fn_800BB594(s32 flags, f32 dt) {
                     if (recordFlags & 0x1000) {
                         u8 slotIndex = *(record + 0x25);
 
-                        lbl_8029C188[1] &= ~(1 << slotIndex);
+                        g_widgetRecordManager[1] &= ~(1 << slotIndex);
 
                         if (*(void **) (record + 0x34) != NULL) {
                             GameHeapFree(*(void **) (record + 0x34));

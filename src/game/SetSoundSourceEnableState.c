@@ -18,8 +18,8 @@ extern const f32 kSoundSourceTimerZero;
  * MaybeSetSoundSourceParams call, both of which already name this parameter
  * "enable" - real struct/field names still otherwise unconfirmed.
  */
-void SetSoundSourceEnableState(s32 handle, u32 enable) {
-    void *ctx = (void *) handle;
+void SetSoundSourceEnableState(void *soundSource, u32 enable) {
+    void *ctx = soundSource;
 
     *(u32 *) ((u8 *) ctx + 0x20) = enable;
     *(s16 *) ((u8 *) ctx + 0x2E) = 0;

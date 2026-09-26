@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void SetSoundSourceEnableState(s32 handle, u32 enable);
+void SetSoundSourceEnableState(void *soundSource, u32 enable);
 
 #endif

@@ -10,16 +10,16 @@ extern s32 lbl_8029C180; /* cached slot count, see game/InitResourceSlotTable.c'
  * @note Size: 0x64
  * @note Match: 100% (fuzzy)
  *
- * If the lbl_8029C17C resource-slot table has been initialized
+ * If the g_resourceSlotTable resource-slot table has been initialized
  * (non-NULL), resets every one of its `lbl_8029C180` slots via
  * ResetResourceSlotToUnloaded.
  */
 void fn_800B9B20(void) {
     s32 i;
 
-    if (lbl_8029C17C != NULL) {
+    if (g_resourceSlotTable != NULL) {
         for (i = 0; i < lbl_8029C180; i++) {
-            ResetResourceSlotToUnloaded((s32 *) (lbl_8029C17C + i * 0xC));
+            ResetResourceSlotToUnloaded((s32 *) (g_resourceSlotTable + i * 0xC));
         }
     }
 }

@@ -18,7 +18,7 @@
  * game/DrawIndexedLevelBox.c's own call site already uses.
  */
 void fn_800B9AAC(s32 slot) {
-    void *entry = lbl_8029C17C + slot * 0xC;
+    void *entry = g_resourceSlotTable + slot * 0xC;
 
     if (*(s32 *) ((u8 *) entry + 4) == -1) {
         fn_8012D7E0(entry, 1, 0x430);

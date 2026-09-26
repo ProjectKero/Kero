@@ -14,7 +14,7 @@
 #include "game/fn_800BB594.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/CharacterSelectState.h"
-#include "game/ConfigureSoundSource.h"
+#include "game/ResultsScreenContext.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/RenderPipelineState.h"
@@ -58,7 +58,7 @@ typedef s32 (*ResultsSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
 extern void *lbl_8016C46C[8]; /* real definition is a struct of 8 void* in
                                   game/sweep_data/sweep_data_8016A5F8.c - same
                                   memory layout, declared here as an array so
-                                  it can be indexed by ctx[0] */
+                                  it can be indexed by ctx->phase */
 
 extern f32 lbl_8029E010; /* this state's own per-frame delta-time, same role as Champion's lbl_8029C9A0 */
 
@@ -67,7 +67,7 @@ extern void *g_currentSaveSlot;
 /* returns the locally-active player's index into g_levelTransitionParams' rank array */
 /* game/ConditionalHeapFree.c, no header yet */
 
-/* Retail's own disasm reloads BOTH g_currentSaveSlot and lbl_8029C0D8 fresh
+/* Retail's own disasm reloads BOTH g_currentSaveSlot and g_resultsScreenContext fresh
  * (a full re-derivation via their real SDA-relative symbol, never a stack
  * reload) at nearly every single use throughout this function - it never
  * caches either pointer into a local. These macros exist only so each call
@@ -75,7 +75,6 @@ extern void *g_currentSaveSlot;
  * expression retail's own compiler saw (see kero_dont_cache_pointer_fields
  * memory) - caching either one into a real local regresses the match. */
 #define SAVE ((u8 *) g_currentSaveSlot)
-#define CTX  ((u8 *) lbl_8029C0D8)
 
 extern struct { f32 a, b; } lbl_8016C3C0[0xA]; /* per-player-count slot position table, see game/sweep_data/sweep_data_8016A5F8.c */
 extern u8 lbl_8016C458[0x14];  /* costume/state remap table, see that same file's own comment */
@@ -95,7 +94,7 @@ extern f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitFadeState's own rect
  * screen's own GameHeapAlloc'd 0x14D8-byte context blob (see
  * game/ResultsState.c's own `MaybeInitResultsState` for the allocation and
  * most of this struct's other confirmed fields) - held in the file-scope
- * global `lbl_8029C0D8` (already referenced by name, as a raw `void*`, by
+ * global `g_resultsScreenContext` (already referenced by name, as a raw `void*`, by
  * 10+ other already-landed files in this project; e.g.
  * game/ForwardActorResultFromGameStateResults.c reads its own `+0x13CC`
  * sound-source-handle field).
@@ -145,7 +144,7 @@ extern f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitFadeState's own rect
  * `lbl_8016C46C` substate handlers themselves are still undecompiled.
  */
 void MaybeUpdateResultsState(s32 elapsedFrames) {
-    u8 *ctx = (u8 *) lbl_8029C0D8;
+    ResultsScreenContext *ctx = g_resultsScreenContext;
     s32 i;
 
     for (i = 0; i < elapsedFrames; i++) {
@@ -156,46 +155,46 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
         u32 trg;
 
         if (i > 0) {
-            *(PadSlot **) (ctx + 0x70) = UpdatePadSystem(0);
+            ctx->pads[0] = UpdatePadSystem(0);
         } else {
-            *(PadSlot **) (ctx + 0x70) = g_padStatus;
+            ctx->pads[0] = g_padStatus;
         }
-        *(PadSlot **) (ctx + 0x74) = UpdatePadSystem(1);
-        *(PadSlot **) (ctx + 0x78) = UpdatePadSystem(2);
-        *(PadSlot **) (ctx + 0x7C) = UpdatePadSystem(3);
+        ctx->pads[1] = UpdatePadSystem(1);
+        ctx->pads[2] = UpdatePadSystem(2);
+        ctx->pads[3] = UpdatePadSystem(3);
 
-        newState = ((ResultsSubStateFn) lbl_8016C46C[ctx[0]])(ctx, *(PadSlot **) (ctx + 0x70), lbl_8029E010);
+        newState = ((ResultsSubStateFn) lbl_8016C46C[ctx->phase])(ctx, ctx->pads[0], lbl_8029E010);
         if (newState >= 0) {
-            oldState = ctx[0];
+            oldState = ctx->phase;
             if (newState != (s32) oldState) {
-                ctx[1] = oldState;
-                ctx[0] = (u8) newState;
-                ctx[2] = 0;
-                *(u32 *) (ctx + 0x13E4) = 0;
+                ctx->prevPhase = oldState;
+                ctx->phase = (u8) newState;
+                ctx->phaseEntered = 0;
+                ctx->popupActive = FALSE;
             }
         }
 
-        if (ctx[0x13E4] != 0) {
-            if (*(u32 *) (ctx + 0x14) == 0) {
-                *(void **) (ctx + 0x14) = SetupHubTransitionHintWidget(5, -1, (void *) (ctx + 0x8C));
+        if (ctx->popupActive != 0) {
+            if (ctx->popupWidget == NULL) {
+                ctx->popupWidget = SetupHubTransitionHintWidget(5, -1, &ctx->texCache[1]);
             }
-        } else if (*(u32 *) (ctx + 0x14) != 0) {
-            ReleasePadTriggerPopupRecord(*(void **) (ctx + 0x14));
-            *(void **) (ctx + 0x14) = NULL;
+        } else if (ctx->popupWidget != NULL) {
+            ReleasePadTriggerPopupRecord(ctx->popupWidget);
+            ctx->popupWidget = NULL;
         }
 
-        scaleRecords = (ScaleRecord **) (ctx + 0x13BC);
+        scaleRecords = ctx->scaleRecords;
         for (j = 0; j < 4; j++) {
             if (IsScaleRecordActive(scaleRecords[j]) != 0 && IsScaleRecordFinished(scaleRecords[j]) == 0) {
                 AccumulateOptionalFloat((f32 *) scaleRecords[j], lbl_8029E010);
             }
         }
 
-        fn_8008ABF4(*(s32 *) (ctx + 0x13CC), lbl_8029E010);
+        fn_8008ABF4(ctx->soundSource, lbl_8029E010);
 
-        trg = (*(PadSlot **) (ctx + 0x70))->trg;
+        trg = ctx->pads[0]->trg;
         fn_800BB594(trg, lbl_8029E010);
-        UpdateActivePadTriggerPopupRecords(ctx[0x13E4] != 0 ? 0U : trg, lbl_8029E010);
+        UpdateActivePadTriggerPopupRecords(ctx->popupActive != 0 ? 0U : trg, lbl_8029E010);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029E010);
@@ -209,7 +208,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
     DrawChampionActorManagerFrame((s32) g_actorManager);
     SetTextRenderState();
     fn_8006F0D4(ctx);
-    fn_8008A920(*(s32 *) (ctx + 0x13CC));
+    fn_8008A920(ctx->soundSource);
     DrawActiveWidgetRecords();
     fn_800BC8B8();
 
@@ -229,7 +228,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
 /* returns the locally-active player's index into g_levelTransitionParams' rank array */
 /* game/ConditionalHeapFree.c, no header yet */
 
-/* Retail's own disasm reloads BOTH g_currentSaveSlot and lbl_8029C0D8 fresh
+/* Retail's own disasm reloads BOTH g_currentSaveSlot and g_resultsScreenContext fresh
  * (a full re-derivation via their real SDA-relative symbol, never a stack
  * reload) at nearly every single use throughout this function - it never
  * caches either pointer into a local. These macros exist only so each call
@@ -237,7 +236,6 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
  * expression retail's own compiler saw (see kero_dont_cache_pointer_fields
  * memory) - caching either one into a real local regresses the match. */
 #define SAVE ((u8 *) g_currentSaveSlot)
-#define CTX  ((u8 *) lbl_8029C0D8)
 
 /**
  * @note Address: 0x800712F0
@@ -262,7 +260,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
  *  - reasons 1 and 7 (share one body): if the locally-active player (index
  *    from `fn_8006FA00()`) has a stored rank of 0 (i.e. they placed 1st -
  *    `g_levelTransitionParams[0xA8+playerIdx]`), adds this round's earned-
- *    points delta (`lbl_8029C0D8+0x13E0` - see
+ *    points delta (`g_resultsScreenContext+0x13E0` - see
  *    `game/ActorEventHandlerCluster_80026A30.c`'s own comment for how that
  *    delta itself is computed) into the persistent points/money total at
  *    `g_currentSaveSlot+0x70`, clamped to 999999. If `lbl_8029C040` is
@@ -305,12 +303,12 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
  *
  * Then, unconditionally: ticks 4 ambient sound channels down
  * (`StopAmbientTrack(7)`..`StopAmbientTrack(4)`), frees the results screen's own 4
- * per-player `ScaleRecord*` widgets (`lbl_8029C0D8+0x13BC..0x13C8`) and its
+ * per-player `ScaleRecord*` widgets (`g_resultsScreenContext+0x13BC..0x13C8`) and its
  * sound-source handle (`+0x13CC`), tears down the focus-overlay widget if
  * still active (`+0x14`), resets the shared UI/text machinery
  * (`FreeAllWidgetRecords`/`ReleaseAllPadTriggerPopupRecords`), resets the actor manager, frees the DVD
  * asset descriptor at `+0x98` if present, then frees the whole context
- * blob and clears `lbl_8029C0D8`.
+ * blob and clears `g_resultsScreenContext`.
  *
  * No per-hole running score field, no "have we played N holes" check, and
  * no comparison of one player's total against another's anywhere in this
@@ -324,9 +322,9 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
  *
  * NonMatching, 99.88% fuzzy (up from an un-diffed first pass at 67.4%, then
  * 99.73%; object size byte-EXACT at 0x48C/1164). Real disasm confirmed this
- * function never caches `g_currentSaveSlot`/`lbl_8029C0D8` into a local at
+ * function never caches `g_currentSaveSlot`/`g_resultsScreenContext` into a local at
  * all - every single field access re-derives the pointer fresh from its
- * real SDA symbol (see the `SAVE`/`CTX` macros above); it also never caches
+ * real SDA symbol (see the `SAVE`/`g_resultsScreenContext` macros above); it also never caches
  * `g_levelTransitionParams[0]` (the exit reason byte), re-reading it fresh
  * at every comparison throughout the function, and the same "always
  * re-read, never cache" rule applies to the `u16` counter fields at
@@ -347,7 +345,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
  * (matches retail keeping the constant 7 live in a register across that
  * span) with the `bit` computation itself moved earlier (no data
  * dependency on `countState`/`seenMask`, safe reorder), and the final
- * `lbl_8029C0D8+0x14` non-NULL check dropped its explicit `!= 0` (retail
+ * `g_resultsScreenContext+0x14` non-NULL check dropped its explicit `!= 0` (retail
  * uses the raw truthiness test). A 2nd decomp-permuter pass (2026-09-10,
  * ~86k iterations across 2 focused runs, -j 8, genetic) closed the
  * reason-0 "rounds played" counter's register tie-break: masking the
@@ -361,7 +359,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
  * confirmed via rawdiff) after ~32.7k more iterations stalled with no new
  * candidate for 480s - residual confirmed still open, not chased further.
  *
- * Real struct/field names for `g_currentSaveSlot`/`lbl_8029C0D8`/
+ * Real struct/field names for `g_currentSaveSlot`/`g_resultsScreenContext`/
  * `lbl_8029C040` beyond the raw offsets cited above are unconfirmed;
  * `fn_8006FA00`/`lbl_8029C040`'s own real shape and 2 called-but-unresolved
  * achievement helpers (`MaybeSetUnlockFlag`/`fn_80026D7C`) are still
@@ -411,7 +409,7 @@ void MaybeExitResultsState(void) {
          * target (tried and reverted) changes which body compiles as the
          * near/far branch and regresses this part of the match. */
         if (playerIdx >= 0 && (s8) g_levelTransitionParams.rank[playerIdx] == 0) {
-            s32 total = *(s32 *) (SAVE + 0x70) + *(s32 *) (CTX + 0x13E0);
+            s32 total = *(s32 *) (SAVE + 0x70) + g_resultsScreenContext->moneyClamped;
 
             if (total < 0) {
                 total = 0;
@@ -521,27 +519,27 @@ void MaybeExitResultsState(void) {
         StopAmbientTrack(7 - j);
     }
 
-    MaybeConditionalHeapFree2(*(ScaleRecord **) (CTX + 0x13BC));
-    MaybeConditionalHeapFree2(*(ScaleRecord **) (CTX + 0x13C0));
-    MaybeConditionalHeapFree2(*(ScaleRecord **) (CTX + 0x13C4));
-    MaybeConditionalHeapFree2(*(ScaleRecord **) (CTX + 0x13C8));
-    ConditionalHeapFree(*(void **) (CTX + 0x13CC));
+    MaybeConditionalHeapFree2(g_resultsScreenContext->scaleRecords[0]);
+    MaybeConditionalHeapFree2(g_resultsScreenContext->scaleRecords[1]);
+    MaybeConditionalHeapFree2(g_resultsScreenContext->scaleRecords[2]);
+    MaybeConditionalHeapFree2(g_resultsScreenContext->scaleRecords[3]);
+    ConditionalHeapFree(g_resultsScreenContext->soundSource);
 
-    if (*(u32 *) (CTX + 0x14)) {
-        ReleasePadTriggerPopupRecord(*(void **) (CTX + 0x14));
+    if (g_resultsScreenContext->popupWidget != NULL) {
+        ReleasePadTriggerPopupRecord(g_resultsScreenContext->popupWidget);
     }
 
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
     MaybeResetActorManager(g_actorManager);
 
-    if (*(void **) (CTX + 0x98) != NULL) {
-        GameHeapFree(*(void **) (CTX + 0x98));
-        *(void **) (CTX + 0x98) = NULL;
+    if (g_resultsScreenContext->awardTexBuffer != NULL) {
+        GameHeapFree(g_resultsScreenContext->awardTexBuffer);
+        g_resultsScreenContext->awardTexBuffer = NULL;
     }
 
-    GameHeapFree(CTX);
-    lbl_8029C0D8 = NULL;
+    GameHeapFree(g_resultsScreenContext);
+    g_resultsScreenContext = NULL;
 }
 
 #include "game/SpawnCharacterActor.h"
@@ -560,10 +558,10 @@ void MaybeExitResultsState(void) {
 /**
  * @note Address: 0x8007177C
  * @note Size: 0x418
- * @note Match: 71.76% (fuzzy)
+ * @note Match: 74.19% (fuzzy)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `init`. Allocates and zeroes a
- * 0x14D8-byte context blob (`lbl_8029C0D8`, see `game/ResultsStateUpdate.c`/
+ * 0x14D8-byte context blob (`g_resultsScreenContext`, see `game/ResultsStateUpdate.c`/
  * `game/ResultsStateExit.c` for this same global's other confirmed
  * fields), resets the actor manager/font atlases/UI machinery, and opens
  * this state's own sound-source handle (`ctx+0x13CC`, via `AllocAndInitHeapRecordBlock`)
@@ -631,24 +629,24 @@ void MaybeExitResultsState(void) {
  * their signatures above are working guesses from this call site only.
  */
 void MaybeInitResultsState(void) {
-    u8 *ctx;
+    ResultsScreenContext *ctx;
     void *actorManager = g_actorManager;
     void *viewport = ((ActorManager *) actorManager)->primaryWidget;
     s32 layoutBase;
     s32 i;
 
-    lbl_8029C0D8 = GameHeapAlloc(0x14D8);
-    ctx = (u8 *) lbl_8029C0D8;
-    memset(ctx, 0, 0x14D8);
-    ctx[0] = 0;
-    ctx[4] = 0x10;
+    g_resultsScreenContext = GameHeapAlloc(0x14D8);
+    ctx = g_resultsScreenContext;
+    memset(ctx, 0, sizeof(ResultsScreenContext));
+    ctx->phase = 0;
+    ctx->flags = 0x10;
 
     MaybeResetActorManager(actorManager);
     ResetFontAtlases();
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
 
-    *(void **) (ctx + 0x13CC) = AllocAndInitHeapRecordBlock(0x100);
+    ctx->soundSource = AllocAndInitHeapRecordBlock(0x100);
     SetDvdReadMode(1);
     fn_800AD458(actorManager, &g_stateAssetTable[lbl_8029C070], 1, 0);
 
@@ -688,14 +686,14 @@ void MaybeInitResultsState(void) {
 
                 for (j = 0; j < (s32) g_levelTransitionParams.playerCount; j++) {
                     if (rank == (s8) g_levelTransitionParams.players[j].id) {
-                        *(s32 *) (ctx + 0x98 + i * 4) = g_levelTransitionParams.players[j].score;
+                        g_levelTransitionParams.time[i] = g_levelTransitionParams.players[j].score;
                     }
                 }
             }
         }
     }
 
-    ctx[3] = g_levelTransitionParams.field3;
+    ctx->unk03 = g_levelTransitionParams.field3;
     *(s32 *) ((u8 *) viewport + 0x2F0) = 0;
     SetVec3(viewport, kFloatZero, lbl_8029E014, lbl_8029E018);
     fn_8012D284(viewport);
@@ -708,10 +706,10 @@ void MaybeInitResultsState(void) {
             s32 off0 = entry[1];
             s32 off1 = entry[2];
 
-            MaybeFlushTextureCacheEntry(ctx + 0x80, (u8 *) entry + off0, entry[2] - off0, 0x530);
-            MaybeFlushTextureCacheEntry(ctx + 0x8C, (u8 *) entry + off1, entry[3] - off1, 0x530);
+            MaybeFlushTextureCacheEntry(&ctx->texCache[0], (u8 *) entry + off0, entry[2] - off0, 0x530);
+            MaybeFlushTextureCacheEntry(&ctx->texCache[1], (u8 *) entry + off1, entry[3] - off1, 0x530);
         }
-        *(void **) (ctx + 0x98) = entry;
+        ctx->awardTexBuffer = entry;
     }
     SetSyncDvdRead();
 
@@ -723,17 +721,17 @@ void MaybeInitResultsState(void) {
         }
     }
 
-    *(ScaleRecord **) (ctx + 0x13BC) = AllocScaleRecord();
-    *(ScaleRecord **) (ctx + 0x13C0) = AllocScaleRecord();
-    *(ScaleRecord **) (ctx + 0x13C4) = AllocScaleRecord();
-    *(ScaleRecord **) (ctx + 0x13C8) = AllocScaleRecord();
+    ctx->scaleRecords[0] = AllocScaleRecord();
+    ctx->scaleRecords[1] = AllocScaleRecord();
+    ctx->scaleRecords[2] = AllocScaleRecord();
+    ctx->scaleRecords[3] = AllocScaleRecord();
 
     AttachMessageTextureCacheEntry(&g_fadeState, (TextureCacheEntry *) fn_800B9B10(5));
     InitFadeState(&g_fadeState, 1, lbl_8029E000, lbl_8029E01C, kFloatZero, lbl_8029E008);
     SetFadeStateEasing(&g_fadeState, 1);
     g_screenFadeOverlay.kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
     g_fadeState.flags |= 1;
-    *(s32 *) (ctx + 0x13D4) = -1;
+    ctx->unk13D4 = -1;
     fn_8006E930(ctx, g_fadeState.flags, &g_fadeState);
 
     g_frameTimeNeedsReset = 1;

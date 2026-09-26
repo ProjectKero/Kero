@@ -6,6 +6,6 @@
 /* The Bottle Cap gallery state's own private blob pointer: a 0x1F90-byte
  * GameHeapAlloc'd blob, zeroed and filled by MaybeInitBottleCapState,
  * freed and NULLed by ExitBottleCapState. */
-extern void *lbl_8029C138;
+extern void *g_bottleCapState;
 
 #endif

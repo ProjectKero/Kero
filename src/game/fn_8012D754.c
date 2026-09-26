@@ -57,9 +57,9 @@ void *fn_8012D754(s32 count) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Resets a lbl_8029C17C-style resource slot's own +4/+8 fields back to
+ * Resets a g_resourceSlotTable-style resource slot's own +4/+8 fields back to
  * the -1 "not yet loaded" sentinel. Called from fn_800B9B20 (resets every
- * slot in the lbl_8029C17C table) and ResetResourceRecordManager (resets
+ * slot in the g_resourceSlotTable table) and ResetResourceRecordManager (resets
  * a released manager's own cached slot-0 pointer).
  */
 void ResetResourceSlotToUnloaded(s32 *arg0) {

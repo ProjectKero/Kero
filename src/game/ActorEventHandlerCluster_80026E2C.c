@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
-#include "game/ConfigureSoundSource.h"
+#include "game/ResultsScreenContext.h"
 #include <game/GameState.h>
 #include "game/ForwardActorResultFromGameStateSaveScreen.h"
 #include "game/ForwardActorResultFromGameStateResults.h"
@@ -40,9 +40,9 @@ void OpForwardConditionalExtraDataField0x78(ActorEventRecord *dest, void *stackR
  *
  * Entry 421 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: 2D-indexes a table at lbl_8029C0D8
+ * via ground-truth disasm: 2D-indexes a table at g_resultsScreenContext
  * (`stack[-2]*0xC + stack[-1]*4`) and copies its own +0x1C field into
- * dest->result. Real table/field layout unconfirmed. lbl_8029C0D8 is
+ * dest->result. Real table/field layout unconfirmed. g_resultsScreenContext is
  * declared `void *` here (matching the project-wide majority
  * declaration, e.g. game/fn_8006F690.c) and cast locally, rather than
  * the file-local `u8 *` this function used before merging - avoids a
@@ -50,10 +50,7 @@ void OpForwardConditionalExtraDataField0x78(ActorEventRecord *dest, void *stackR
  * `void *` declaration of the same global now that both are in one TU.
  */
 void OpReadTableField(ActorEventRecord *record, void *stack) {
-    u8 *elem = (u8 *) lbl_8029C0D8 + ((s32 *) stack)[-2] * 0xC;
-
-    elem += ((s32 *) stack)[-1] * 4;
-    record->result = *(s32 *) (elem + 0x1C);
+    record->result = (s32) g_resultsScreenContext->characterParts[((s32 *) stack)[-2]][((s32 *) stack)[-1]];
 }
 
 /**
@@ -92,11 +89,11 @@ void OpSetActorResultFromGameStateThunk(ActorEventRecord *dest, void *stackRaw) 
  * @note Match: 100% (fuzzy)
  *
  * Real first arg (r3) is dead - truncates the s32 at `end`-4 (a
- * stack-relative request block field) into lbl_8029C0D8's own +2 byte field.
+ * stack-relative request block field) into g_resultsScreenContext's own +2 byte field.
  */
 void OpSetGlobalStateFlagByte(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
-    *(s8 *) ((u8 *) lbl_8029C0D8 + 2) = (s8) *(s32 *) (end - 4);
+    g_resultsScreenContext->phaseEntered = (u8) *(s32 *) (end - 4);
 }
 
 /**

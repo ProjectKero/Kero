@@ -24,7 +24,7 @@ extern const char lbl_8029EDD8[5]; /* "%.3f" */
  * @note Match: 73.49% (fuzzy)
  *
  * The record's own per-frame "reveal one more character" typewriter step
- * for the resource-load-record manager's text/message job type (see
+ * for the widget record manager's text/message job type (see
  * game/fn_800BB594.c's own top comment for the shared manager layout -
  * this function is called as `AdvanceMessageTypewriter(record + 0x10,
  * flags, dt)` once that record's own countdown timer hits 0). `dt` is real per the

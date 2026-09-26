@@ -16,9 +16,9 @@ extern s32 g_frameUpdateSuspended;
  * UpdatePicwickState/UpdateVsSetupState.
  */
 void UpdateBottleCapState(s32 arg) {
-    void *state = lbl_8029C138;
+    void *state = g_bottleCapState;
 
-    fn_8008AF9C(lbl_8029C138, arg);
+    fn_8008AF9C(g_bottleCapState, arg);
     if (g_frameUpdateSuspended == 0) {
         MaybeUpdateBottleCapGallery(state);
     }

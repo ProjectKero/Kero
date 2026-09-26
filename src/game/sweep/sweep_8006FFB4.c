@@ -20,7 +20,7 @@
  * is snapped to state+0x13E0, otherwise state+0x13D8 is linearly
  * interpolated from state+0x13DC to state+0x13E0 by (accumulator*0.5f).
  * state+0x13D8/+0x13DC/+0x13E0 line up with the same offsets game's
- * ActorEventHandlerCluster_80026A30.c already names on lbl_8029C0D8
+ * ActorEventHandlerCluster_80026A30.c already names on g_resultsScreenContext
  * (OpTrySpendClampedCounterField0x13D8), suggesting this advances a
  * displayed-counter tween (e.g. a results-screen point/money tally) - not
  * confirmed the same struct instance though, so left as an opaque pointer.

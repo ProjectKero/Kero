@@ -5,7 +5,7 @@
 #include "game/GameHeap.h"
 #include "game/GetIndirectArrayField0x8.h"
 
-extern void *lbl_8029C178; /* the loaded resource-descriptor blob itself - kept alive (never freed here) since every lbl_8029C17C slot's own +0 pointer points INTO it */
+extern void *lbl_8029C178; /* the loaded resource-descriptor blob itself - kept alive (never freed here) since every g_resourceSlotTable slot's own +0 pointer points INTO it */
 extern s32 lbl_8029C180; /* cached slot count, read by fn_800B9AAC/fn_800B9AEC's own callers elsewhere */
 
 /**
@@ -16,7 +16,7 @@ extern s32 lbl_8029C180; /* cached slot count, read by fn_800B9AAC/fn_800B9AEC's
  * Loads a resource-descriptor blob (LoadDvdAssetEntry(&g_commTexCatPath,
  * &size)) shaped as a leading `s32 count` followed by `count` relative
  * `s32` offsets, then builds the shared 0xC-byte-stride slot array
- * (`lbl_8029C17C`, see game/fn_800B9AAC.c/game/fn_800B9AEC.c/game/
+ * (`g_resourceSlotTable`, see game/fn_800B9AAC.c/game/fn_800B9AEC.c/game/
  * GetIndirectArrayField0x8.c's own real per-slot field derivation):
  * each slot's own +0x0 becomes `blob + offset[i]` (an absolute pointer
  * into the blob), +0x4 and +0x8 both start at the -1 "not yet loaded"
@@ -45,7 +45,7 @@ void InitResourceSlotTable(void) {
     }
 
     lbl_8029C178 = blob;
-    lbl_8029C17C = slot;
+    g_resourceSlotTable = slot;
 
     for (i = 0; i < lbl_8029C180; i++) {
         *(u8 **) slot = (u8 *) blob + *(s32 *) ((u8 *) blob + 4 + i * 4);

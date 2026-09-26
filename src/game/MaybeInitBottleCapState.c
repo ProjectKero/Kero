@@ -48,7 +48,7 @@ extern const f32 kBottleCapActorOne;       /* 0x8029E730, 1.0f - the 3x4 identit
  *
  * GAME_STATE_BOCAP (15)'s real init handler - see game/GameStates.c's
  * own dispatch table. Allocates+zeros a 0x1F90-byte state blob into
- * lbl_8029C138, resets the actor manager/font atlases, and runs the
+ * g_bottleCapState, resets the actor manager/font atlases, and runs the
  * same SetDvdReadMode(1)/fn_800AD458/SetSyncDvdRead sequence game/
  * MaybeInitVsArenaState.c's own comment already documents (here with
  * `g_stateAssetTable+0x18`, a different sub-field of that shared config
@@ -95,7 +95,7 @@ void MaybeInitBottleCapState(void) {
     AlignedColor4f colorEnd;
 
     state = GameHeapAlloc(0x1F90);
-    lbl_8029C138 = state;
+    g_bottleCapState = state;
     memset(state, 0, 0x1F90);
     *(u8 *) ((u8 *) state + 0x18) = 1;
     *(u16 *) ((u8 *) state + 0x20) = 0xFF;

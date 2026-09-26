@@ -7,12 +7,12 @@
  * @note Size: 0x1C
  * @note Match: 100.00% (fuzzy)
  *
- * Returns lbl_8029C188's own +1 byte field if lbl_8029C188 is non-NULL, else
+ * Returns g_widgetRecordManager's own +1 byte field if g_widgetRecordManager is non-NULL, else
  * 0. Sole caller: game/StrokePlayLevelState.c's UpdateLevelStateStrokePlay.
  */
 s32 MaybeGetLevelStateByte(void) {
-    if (lbl_8029C188 != NULL) {
-        return *(lbl_8029C188 + 1);
+    if (g_widgetRecordManager != NULL) {
+        return *(g_widgetRecordManager + 1);
     }
     return 0;
 }

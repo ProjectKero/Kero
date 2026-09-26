@@ -204,7 +204,7 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
             MaybeAdvanceViewportTextScrollStatus((u32 *) *(void **) ((u8 *) state + 0x54));
         }
 
-        fn_8008ABF4(*(s32 *) ((u8 *) state + 0x1C), 1.0f / 30.0f);
+        fn_8008ABF4(*(void **) ((u8 *) state + 0x1C), 1.0f / 30.0f);
     }
 
     if (g_frameUpdateSuspended == 0) {
@@ -218,7 +218,7 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
         DrawSaveScreenTextCrawl(state);
 
         if (*(u8 *) ((u8 *) state + 0) == 0) {
-            fn_8008A920(*(s32 *) ((u8 *) state + 0x1C));
+            fn_8008A920(*(void **) ((u8 *) state + 0x1C));
         }
 
         DrawActiveWidgetRecords();

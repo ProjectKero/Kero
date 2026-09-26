@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ConfigureSoundSource.h"
+#include "game/ResultsScreenContext.h"
 
 
 /**
@@ -7,14 +7,14 @@
  * @note Size: 0x1C
  * @note Match: 100% (fuzzy)
  *
- * Shifts lbl_8029C0D8's own +0x0 byte into +0x1 (a 1-deep "previous
+ * Shifts g_resultsScreenContext's own +0x0 byte into +0x1 (a 1-deep "previous
  * value" history slot), stores the new value's low byte into +0x0, and
  * resets +0x2 to 0 (a counter/timer, real purpose unconfirmed).
  */
 void ShiftAndStoreHistoryByte(s32 value) {
-    u8 *ctx = (u8 *) lbl_8029C0D8;
+    ResultsScreenContext *ctx = g_resultsScreenContext;
 
-    ctx[1] = ctx[0];
-    ctx[0] = (u8) value;
-    ctx[2] = 0;
+    ctx->prevPhase = ctx->phase;
+    ctx->phase = (u8) value;
+    ctx->phaseEntered = 0;
 }

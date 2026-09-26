@@ -2,7 +2,7 @@
 #include "m2c_macros.h"
 #include "game/FreeRecordHeapBuffers.h"
 #include "game/AllocWidgetRecord.h"
-#include "game/ConfigureSoundSource.h"
+#include "game/ResultsScreenContext.h"
 
 /**
  * @note Address: 0x8006F690
@@ -48,26 +48,25 @@ s32 fn_8006F5A4(void *, s32);                       /* extern */
 extern const f32 kFloatHalf;
 
 void fn_8006F690(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    void *temp_r31;
-    void *temp_r6;
+    ResultsScreenContext *temp_r31;
+    WidgetRecord *temp_r6;
     f32 f1, f2;
 
-    temp_r31 = lbl_8029C0D8;
-    if ((u32) M2C_FIELD(temp_r31, u32 *, 0xC) != 0U) {
-        FreeRecordHeapBuffers(M2C_FIELD(temp_r31, void **, 0xC));
-        M2C_FIELD(temp_r31, void **, 0xC) = NULL;
+    temp_r31 = g_resultsScreenContext;
+    if (temp_r31->widget != NULL) {
+        FreeRecordHeapBuffers(temp_r31->widget);
+        temp_r31->widget = NULL;
     }
-    M2C_FIELD(temp_r31, void **, 0xC) = AllocWidgetRecord(arg0, arg1, arg2, arg3);
+    temp_r31->widget = AllocWidgetRecord(arg0, arg1, arg2, arg3);
     f1 = kFloatHalf;
     f2 = f1;
-    M2C_FIELD(M2C_FIELD(temp_r31, void **, 0xC), u16 *, 0x20) =
-        (u16) (M2C_FIELD(M2C_FIELD(temp_r31, void **, 0xC), u16 *, 0x20) | 0x400);
-    fn_800BAF1C(M2C_FIELD(temp_r31, void **, 0xC), f1, f2);
-    fn_800BAF78(M2C_FIELD(temp_r31, void **, 0xC), (M2C_UNK *) fn_8006F5A4, 0x10, 0);
-    M2C_FIELD(M2C_FIELD(temp_r31, void **, 0xC), s32 *, 0x38) = 0x80FF;
-    temp_r6 = M2C_FIELD(temp_r31, void **, 0xC);
-    M2C_FIELD(temp_r6, s8 *, 0x1C) = 0;
-    M2C_FIELD(temp_r6, s8 *, 0x1D) = 0xA;
-    M2C_FIELD(M2C_FIELD(temp_r31, void **, 0xC), s16 *, 4) = 0xC0;
-    M2C_FIELD(M2C_FIELD(temp_r31, void **, 0xC), s16 *, 6) = 0x50;
+    temp_r31->widget->flags |= 0x400;
+    fn_800BAF1C(temp_r31->widget, f1, f2);
+    fn_800BAF78(temp_r31->widget, (M2C_UNK *) fn_8006F5A4, 0x10, 0);
+    temp_r31->widget->textureIndex = 0x80FF;
+    temp_r6 = temp_r31->widget;
+    temp_r6->unk1C = 0;
+    temp_r6->unk1D = 0xA;
+    temp_r31->widget->boxWidth = 0xC0;
+    temp_r31->widget->boxHeight = 0x50;
 }

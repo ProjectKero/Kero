@@ -14,7 +14,7 @@
 #include "game/OpGetIndirectU16ArrayField0x94.h"
 #include "game/OpUnlockBottleCapAndAdvanceMilestone.h"
 #include "game/RenderPipelineState.h"
-#include "game/ConfigureSoundSource.h"
+#include "game/ResultsScreenContext.h"
  /* still undecompiled */
  /* still undecompiled */
 
@@ -32,14 +32,14 @@
  */
 void OpTrySpendClampedCounterField0x13D8(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
-    u32 total = (u32) ((SaveSlotData *) g_currentSaveSlot)->money + lbl_8029C0D8->moneyCounter;
+    u32 total = (u32) ((SaveSlotData *) g_currentSaveSlot)->money + g_resultsScreenContext->moneyCounter;
     u32 arg = (u32) listI[-1];
 
     if (total >= arg) {
-        lbl_8029C0D8->moneyClamped = lbl_8029C0D8->moneyCounter - arg;
+        g_resultsScreenContext->moneyClamped = g_resultsScreenContext->moneyCounter - arg;
 
-        if (lbl_8029C0D8->moneyClamped > 999999) {
-            lbl_8029C0D8->moneyClamped = 999999;
+        if (g_resultsScreenContext->moneyClamped > 999999) {
+            g_resultsScreenContext->moneyClamped = 999999;
         }
         record->result = 1;
     } else {

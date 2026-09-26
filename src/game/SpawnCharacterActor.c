@@ -7,7 +7,7 @@
 #include "game/SnapActorToGroundHeight.h"
 #include "game/PoolNodeList.h"
 #include "game/DolphinRuntimeState.h"
-#include "game/ConfigureSoundSource.h"
+#include "game/ResultsScreenContext.h"
 
 
 extern u8 g_characterModelParts[0x4C]; /* see game/sweep_data/sweep_data_8016A5F8.c's own comment - only the
@@ -25,22 +25,18 @@ extern const f32 lbl_8029E00C; /* .sdata2:0x8029E00C, real meaning unconfirmed *
 /**
  * @note Address: 0x80070E44
  * @note Size: 0x1DC
- * @note Match: 98.91% (fuzzy)
+ * @note Match: 99.44% (fuzzy)
  *
- * Spawns the model actors for `character` and registers them in the
- * context blob `lbl_8029C0D8`'s growing per-slot record array.
+ * Spawns the model actors for `character` into the next slot of the
+ * results context's `characterParts`.
  *
  * `g_characterModelParts[character*3 .. +2]` lists up to 3 model ids
  * (negative = stop): most characters are one model, Pepe, Pappy and Papoo
  * (stacked) are three and Sparky & Whoosh two. Each id selects a `g_characterModels`
  * entry, spawned via `fn_800ABFE0`.
  *
- * Each spawned record is stored into
- * `lbl_8029C0D8[0x1c + count*12 + j*4]` (`count` is this context's own
- * running "how many groups have been spawned so far" counter at
- * `lbl_8029C0D8+0x18`, `j` the 0..2 part index within this call) - a
- * 12-byte-stride array of up to 3 part-record pointers per group. The
- * first part additionally registers into `g_renderSlotHandleTable[count]`.
+ * Model actor `j` goes to `characterParts[characterCount][j]`; the first
+ * also registers into `g_renderSlotHandleTable[characterCount]`.
  *
  * Every spawned part gets the same field setup already confirmed by
  * `game/CourseSelectStateInit.c`'s own sibling spawn call (`+0x10`/`+0x18`
@@ -49,36 +45,26 @@ extern const f32 lbl_8029E00C; /* .sdata2:0x8029E00C, real meaning unconfirmed *
  * `SnapActorToGroundHeight` finalize) plus a `+0x17` byte (1 for the first/primary
  * part, 0xf for any secondary part) and an anim-channel flag via
  * `SetAnimChannelNodeFlag` (looked up per part id through
- * `lbl_8016998C`, skipped when that byte is 0xFF; ranks 9/10 additionally
- * always flag channel 6). Secondary parts (`j` > 0) are unlinked from the
+ * `lbl_8016998C`, skipped when that byte is 0xFF; Pappy and Pepe, Pappy and
+ * Papoo additionally always flag channel 6). Secondary parts (`j` > 0) are unlinked from the
  * global pool-node list and re-linked as children of the group's own
  * first part via `UnlinkPoolNode`/`LinkPoolNode`.
  *
- * Finally increments `lbl_8029C0D8+0x18`'s group counter and returns the
- * group's first/primary part record (`lbl_8029C0D8[0x1c + count*12]`) -
- * the SAME per-character "UI record" callers use.
+ * Finally increments `characterCount` and returns the character's first
+ * (primary) model actor.
  *
- * NonMatching at 98.91% fuzzy (4/119 words raw-differ, no relocation or
- * length mismatches - logic is confirmed correct). One small residual
- * cluster left after a decomp-permuter-assisted pass (increment-order
- * swap plus re-deriving the final slot pointer instead of reusing a
- * cached `count`, both real fixes): the loop-top `partId = (s8) *partPtr`
- * read+sign-extend still loads into a scratch register before moving into
- * `partId`'s own register, where retail loads directly into `partId`'s
- * register - a pure register-allocation tie, tried several declared-type/
- * cast variants (`s8 *partPtr` direct read regressed badly) with no
- * improvement.
+ * NonMatching: register allocation only. Retail keeps the parts pointer
+ * in r30 and the part offset in r29 (swapped here), and loads partId
+ * straight into its own register.
  */
 void *SpawnCharacterActor(Character character) {
     u8 *partPtr = &g_characterModelParts[character * 3];
-    s32 partOffset;
     void *actorManager = g_actorManager;
     void *rec;
     s32 j;
     s8 partId;
 
     j = 0;
-    partOffset = 0;
 
     for (;;) {
         partId = (s8) *partPtr;
@@ -91,22 +77,16 @@ void *SpawnCharacterActor(Character character) {
             ModelAsset *part = &g_characterModels[partId];
             rec = fn_800ABFE0(actorManager, &part->msfPath, part->name);
 
-            /* Every field access below through `lbl_8029C0D8` deliberately
-             * re-derefs the global pointer + its own `+0x18` count field
-             * fresh at each use, rather than caching either into a local -
-             * the real disasm reloads both twice more within this same
-             * `if`, matching this project's confirmed "don't cache a
-             * pointer field" convention (see kero_dont_cache_pointer_fields
-             * memory). */
+            /* Retail reloads the context pointer and characterCount at each
+             * use below, so neither is cached in a local. */
             if (rec != NULL) {
                 u8 *a = (u8 *) rec;
                 u8 animByte;
 
-                *(void **) ((u8 *) lbl_8029C0D8 + 0x1c +
-                    *(s32 *) ((u8 *) lbl_8029C0D8 + 0x18) * 0xc + partOffset) = rec;
+                g_resultsScreenContext->characterParts[g_resultsScreenContext->characterCount][j] = rec;
 
                 if (j == 0) {
-                    g_renderSlotHandleTable[*(s32 *) ((u8 *) lbl_8029C0D8 + 0x18)] = (s32) rec;
+                    g_renderSlotHandleTable[g_resultsScreenContext->characterCount] = (s32) rec;
                 }
 
                 animByte = ((u8 *) lbl_8016998C)[partId];
@@ -150,26 +130,24 @@ void *SpawnCharacterActor(Character character) {
 
                 if (j > 0) {
                     UnlinkPoolNode(rec);
-                    LinkPoolNode(*(void **) ((u8 *) lbl_8029C0D8 + 0x1c +
-                        *(s32 *) ((u8 *) lbl_8029C0D8 + 0x18) * 0xc), rec);
+                    LinkPoolNode(g_resultsScreenContext->characterParts[g_resultsScreenContext->characterCount][0], rec);
                 }
             }
         }
 
         j += 1;
         partPtr += 1;
-        partOffset += 4;
         if (j >= 3) {
             break;
         }
     }
 
     {
-        u8 *ctx = (u8 *) lbl_8029C0D8;
-        s32 count = *(s32 *) (ctx + 0x18);
-        void *result = *(void **) (ctx + *(s32 *) (ctx + 0x18) * 0xc + 0x1c);
+        ResultsScreenContext *ctx = g_resultsScreenContext;
+        s32 count = ctx->characterCount;
+        void *result = ctx->characterParts[ctx->characterCount][0];
 
-        *(s32 *) (ctx + 0x18) = count + 1;
+        ctx->characterCount = count + 1;
         return result;
     }
 }

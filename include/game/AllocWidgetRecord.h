@@ -10,10 +10,9 @@
  * field) - see game/AllocWidgetRecord.c's own doc comment. */
 WidgetRecord *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows);
 
-/* The shared resource-load-record manager: a `u8 count` header (own +0),
- * an active-record bitset byte at +1, a cached pointer at +4, and `count`
- * fixed-stride 0xD0-byte records starting at +0x10. Each record's own
- * +0x25 byte holds its bit index into the bitset. */
-extern u8 *lbl_8029C188;
+/* The widget record manager: a `u8 count` header (+0), an active-record
+ * bitset byte at +1, a cached pointer at +4, and `count` WidgetRecords
+ * (0xD0 bytes each) starting at +0x10. */
+extern u8 *g_widgetRecordManager;
 
 #endif

@@ -80,7 +80,7 @@ extern const f32 lbl_8029EDC4; /* 32.0f - real value confirmed via direct DOL fl
  *       bytes - see the NonMatching note below for why)
  *
  * The tiled 9-slice background-panel mesh draw step for the shared widget/
- * text-box resource-load-record manager (see game/AllocWidgetRecord.c's own
+ * text-box widget record manager (see game/AllocWidgetRecord.c's own
  * top comment for the record layout) - called as
  * `DrawWidgetBoxMesh(record + 0x10)` from game/DrawActiveWidgetRecords.c's own
  * per-frame draw loop, immediately after that function's own

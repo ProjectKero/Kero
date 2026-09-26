@@ -3,7 +3,7 @@
 #include "game/fn_8006F550.h"
 #include "game/WidgetRecord.h"
 #include "game/sweep_data/sweep_data_8016A5F8.h"
-#include "game/ConfigureSoundSource.h"
+#include "game/ResultsScreenContext.h"
 
 /* The results-screen context blob (game/ConfigureSoundSource.h) - this
  * function reads the WidgetRecord* stored at its own +0xc field. */
@@ -18,7 +18,7 @@ extern void fn_800BA818(WidgetRecord *record, s32 c);
  * @note Size: 0x54
  * @note Match: 86.43% (fuzzy)
  *
- * If the WidgetRecord* stored at lbl_8029C0D8+0xc exists, stores `a`
+ * If the WidgetRecord* stored at g_resultsScreenContext+0xc exists, stores `a`
  * at its own +0x12 byte, `b` at its own +0x13 byte, clears bit 0x200
  * of its own +0x20 flags word (a newly-confirmed bit beyond this
  * struct's own already-documented 0x20/0x1000/0x2000/0x3000/0x4000
@@ -29,7 +29,7 @@ extern void fn_800BA818(WidgetRecord *record, s32 c);
  * purposes unconfirmed beyond the struct offsets.
  */
 void fn_8006F550(s32 a, s32 b, s32 c) {
-    WidgetRecord *record = *(WidgetRecord **) ((u8 *) lbl_8029C0D8 + 0xc);
+    WidgetRecord *record = g_resultsScreenContext->widget;
 
     if (record != NULL) {
         *((u8 *) record + 0x12) = (u8) a;
@@ -81,7 +81,7 @@ M2C_UNK MaybeSetTevStageParam(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_U
 s32 fn_8006F5A4(void *arg0, s32 arg1) {
     if (arg1 == 3) {
         M2C_FIELD(arg0, u16 *, 0x20) = (u16) (M2C_FIELD(arg0, u16 *, 0x20) | 0x800);
-        BindTextTexture(M2C_FIELD(lbl_8029C0D8, s32 *, 0x88));
+        BindTextTexture(g_resultsScreenContext->texCache[0].boundIndex);
         SetRenderOption(0x18, 1);
         MaybeResetTevStage(0);
         MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);

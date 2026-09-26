@@ -9,7 +9,7 @@
  * @note Match: 98.63% (fuzzy)
  *
  * Tears down every currently-active record in the shared
- * `lbl_8029C188` widget/text-box resource-load-record manager, without
+ * `g_widgetRecordManager` widget/text-box widget record manager, without
  * freeing the manager object itself (unlike game/
  * ResetResourceRecordManager.c, which additionally frees and reallocates
  * the whole manager). For each active record (same walk/idiom as
@@ -46,7 +46,7 @@
  * score 45-70, no exact match) - not chased further.
  */
 void FreeAllWidgetRecords(void) {
-    u8 *mgr = lbl_8029C188;
+    u8 *mgr = g_widgetRecordManager;
 
     if (mgr != NULL) {
         u8 *record = mgr;
@@ -54,7 +54,7 @@ void FreeAllWidgetRecords(void) {
 
         while (mgr[1] != 0) {
             if (mgr[1] & (1 << i)) {
-                lbl_8029C188[1] &= ~(1 << record[0x25]);
+                g_widgetRecordManager[1] &= ~(1 << record[0x25]);
 
                 if (*(u32 *) (record + 0x34) != 0) {
                     GameHeapFree(*(void **) (record + 0x34));

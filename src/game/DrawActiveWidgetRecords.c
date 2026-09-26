@@ -45,7 +45,7 @@ extern WidgetGlyphDrawFn lbl_8024FFF0[4];
  *       raw_bytes_match)
  *
  * Per-frame DRAW step for every currently-active record reachable via the
- * shared resource-load-record manager blob lbl_8029C188 (see
+ * shared widget record manager blob g_widgetRecordManager (see
  * game/AllocWidgetRecord.c's own top comment for the manager layout) - the
  * render-side sibling of game/fn_800BB594.c's own per-frame TICK step
  * (both walk the exact same manager with the exact same 0-based framing;
@@ -150,7 +150,7 @@ void DrawActiveWidgetRecords(void) {
     }
 
     {
-        u8 *mgr = lbl_8029C188;
+        u8 *mgr = g_widgetRecordManager;
 
         if (mgr != NULL) {
             AlignedMtx44 mtx2;
