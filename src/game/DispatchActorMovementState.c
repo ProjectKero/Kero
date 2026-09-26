@@ -67,7 +67,7 @@
 
 extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant, row[1] (+0xC) used as a fixed cross-product axis - see game/DrawChampionAimRibbon.c's own doc comment */
 extern void *g_levelData;
-extern f32 lbl_8029BC4C;
+#include "game/DispatchActorMovementState.h"
 extern f32 lbl_8029CAC8;
 extern u16 lbl_8029CACC;
 extern f32 lbl_8029CB08;

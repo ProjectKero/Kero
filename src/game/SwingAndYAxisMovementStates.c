@@ -56,7 +56,7 @@ extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant, row[1] used
 extern void *g_levelData;
 
 
-extern f32 lbl_8029BC4C;
+#include "game/DispatchActorMovementState.h"
 
 
 

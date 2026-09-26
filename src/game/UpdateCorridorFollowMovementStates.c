@@ -46,7 +46,7 @@ extern f32 lbl_8029CB6C;
 extern f32 lbl_8029CB78;
 extern f32 lbl_8029CB7C;
 extern f32 lbl_8029CB80;
-extern f32 lbl_8029BC4C;
+#include "game/DispatchActorMovementState.h"
 extern f32 lbl_8029CAE0;
 extern f32 lbl_8029CB04;
 

@@ -138,7 +138,7 @@ extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA 
 #include "game/fn_8004F678.h"
 
 
-extern u8 lbl_8029BC4C; /* opaque record forwarded to fn_8012B7E4, not independently decoded */
+#include "game/DispatchActorMovementState.h"
 extern f32 lbl_8029CAE0;
 
 
