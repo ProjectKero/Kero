@@ -2,8 +2,7 @@
 #include "game/Message.h"
 #include "game/DrawEngineFlush.h"
 #include "game/DrawQuad.h"
-
-extern void *lbl_8029C170;
+#include "game/GetEndingStateByte.h"
 
 extern TexturedRect lbl_80173380;
 
@@ -16,7 +15,7 @@ extern TexturedRect lbl_80173380;
  */
 u8 GetEndingStateByte(void) {
     if (lbl_8029C170 != NULL) {
-        return *(u8 *) ((u8 *) lbl_8029C170 + 1);
+        return *((u8 *) lbl_8029C170 + 1);
     }
     return 0;
 }

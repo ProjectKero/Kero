@@ -10,6 +10,7 @@
 #include "game/Message.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/fn_800AD458.h"
+#include "game/GetEndingStateByte.h"
 #include "game/MaybeInitEndingState.h"
 #include "game/SetVec3.h"
 
@@ -50,7 +51,6 @@ extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant
  * Init*State functions) - not chased further.
  */
 void MaybeInitEndingState(void) {
-    extern void *lbl_8029C170;
     void *blob = GameHeapAlloc(0x70);
     void *sub;
 
@@ -133,8 +133,6 @@ void MaybeInitEndingState(void) {
  * MaybeInitEndingState above allocated (lbl_8029C170).
  */
 void MaybeExitEndingState(void) {
-
-    extern void *lbl_8029C170;
 
     SetAmbientSoundChannel(0, 0);
 

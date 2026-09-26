@@ -10,6 +10,7 @@
 #include "game/ActorManager.h"
 #include "game/SetTevPresetA.h"
 #include "game/DolphinRuntimeState.h"
+#include "game/GetEndingStateByte.h"
 extern volatile BOOL g_frameUpdateSuspended;
 extern void fn_8009FC0C(void *blob, s32 elapsedFrames); /* still-undecompiled, real 0x3F8-byte "advance ending sub-state" body */
 extern u8 lbl_80172D20[0x338]; /* real per-variant name-banner uvRect/position table (2 variants, real record layout unconfirmed) */
@@ -45,7 +46,6 @@ extern u8 lbl_80172D20[0x338]; /* real per-variant name-banner uvRect/position t
  * size of the 15-function batch this landed alongside.
  */
 void MaybeUpdateEndingState(s32 elapsedFrames) {
-    extern void *lbl_8029C170;
     void *blob = lbl_8029C170;
 
     fn_8009FC0C(blob, elapsedFrames);

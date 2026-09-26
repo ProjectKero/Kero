@@ -8,6 +8,7 @@
 #include "game/AllocWidgetRecord.h"
 #include "game/BottleCapState.h"
 #include "game/ConfigureSoundSource.h"
+#include "game/GetEndingStateByte.h"
 #include "game/HubItem.h"
 #include "game/SaveSlotSelectState.h"
 #include "game/UpdateVsArenaSetupState.h"
@@ -79,7 +80,7 @@ u8 lbl_8029C180[0x8];
 u8 lbl_8029C17C[0x4];
 u8 lbl_8029C178[0x4];
 u8 lbl_8029C174;
-u8 lbl_8029C170[0x4];
+void *lbl_8029C170;
 u8 lbl_8029C16C[0x4];
 SaveSlotSelectState *g_saveSlotSelectState;
 u8 lbl_8029C15C[0xC];  /* real: 6-element s16 array, see game/NewGameSetup.c's own extern; needs -sdata/-sdata2 12 (see this Object's configure.py entry) to compile into .sbss like retail, since unclaimed passthrough code (MaybeInitLevelStateAttractMode etc.) references it via sda21 */
