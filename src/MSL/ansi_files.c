@@ -1,6 +1,73 @@
 #include <MSL/ansi_files.h>
+#include <MSL/uart_console_io.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include "PowerPC_EABI_Support/MetroTRK/trk.h"
+
+char stdin_buff[0x100];
+char stdout_buff[0x100];
+char stderr_buff[0x100];
+
+/* The console read/close procs are MetroTRK's 4-argument versions. */
+files __files = {
+    {
+        0,
+        0, 1, 1, 2, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0,
+        { 0, 0 },
+        { 0, 0 },
+        0,
+        (unsigned char*) &stdin_buff,
+        0x100,
+        (unsigned char*) &stdin_buff,
+        0, 0, 0, 0,
+        NULL,
+        (__io_proc) __read_console,
+        __write_console,
+        (__close_proc) __close_console,
+        NULL,
+        &__files._stdout,
+    },
+    {
+        1,
+        0, 2, 1, 2, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0,
+        { 0, 0 },
+        { 0, 0 },
+        0,
+        (unsigned char*) &stdout_buff,
+        0x100,
+        (unsigned char*) &stdout_buff,
+        0, 0, 0, 0,
+        NULL,
+        (__io_proc) __read_console,
+        __write_console,
+        (__close_proc) __close_console,
+        NULL,
+        &__files._stderr,
+    },
+    {
+        2,
+        0, 2, 0, 2, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0,
+        { 0, 0 },
+        { 0, 0 },
+        0,
+        (unsigned char*) &stderr_buff,
+        0x100,
+        (unsigned char*) &stderr_buff,
+        0, 0, 0, 0,
+        NULL,
+        (__io_proc) __read_console,
+        __write_console,
+        (__close_proc) __close_console,
+        NULL,
+        &__files.empty,
+    },
+};
 
 void __close_all(void)
 {
