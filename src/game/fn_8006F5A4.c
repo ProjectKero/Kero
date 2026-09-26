@@ -3,11 +3,10 @@
 #include "game/fn_8006F550.h"
 #include "game/WidgetRecord.h"
 #include "game/sweep_data/sweep_data_8016A5F8.h"
+#include "game/ConfigureSoundSource.h"
 
-extern void *lbl_8029C0D8; /* results-screen context blob, see game/
-                             * FreeRecordHeapBuffers.c's own extern comment -
-                             * this function reads the WidgetRecord* stored
-                             * at its own +0xc field. */
+/* The results-screen context blob (game/ConfigureSoundSource.h) - this
+ * function reads the WidgetRecord* stored at its own +0xc field. */
 
 /* Still fully unclaimed - real signature inferred from this file's own
  * call site (2 args, 2nd forwarded unchanged from this function's own
@@ -30,7 +29,7 @@ extern void fn_800BA818(WidgetRecord *record, s32 c);
  * purposes unconfirmed beyond the struct offsets.
  */
 void fn_8006F550(s32 a, s32 b, s32 c) {
-    WidgetRecord *record = *(WidgetRecord **) ((u8 *) lbl_8029C0D8 + 0xc);
+    WidgetRecord *record = *(WidgetRecord **) (lbl_8029C0D8 + 0xc);
 
     if (record != NULL) {
         *((u8 *) record + 0x12) = (u8) a;

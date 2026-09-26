@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
+#include "game/ConfigureSoundSource.h"
 #include "game/SetSoundSourceEnableState.h"
 #include "game/SetSoundSourceFieldSetters.h"
 #include "game/SetSoundSourceParams.h"
 
 
-extern void *lbl_8029C0D8;
 extern const f32 kConfigureSoundField8Default;
 extern const f32 kConfigureSoundFieldCDefault;
 extern const f32 kConfigureSoundField14Default;

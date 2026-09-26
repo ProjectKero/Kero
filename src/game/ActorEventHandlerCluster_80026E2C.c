@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
+#include "game/ConfigureSoundSource.h"
 #include <game/GameState.h>
 #include "game/ForwardActorResultFromGameStateSaveScreen.h"
 #include "game/ForwardActorResultFromGameStateResults.h"
@@ -9,7 +10,6 @@
 #include "game/OpSetActorResultFromGameStateThunk.h"
 #include "game/OpSetGlobalStateFlagByte.h"
 
-extern void *lbl_8029C0D8;
 
 /**
  * @note Address: 0x80026E2C
@@ -50,7 +50,7 @@ void OpForwardConditionalExtraDataField0x78(ActorEventRecord *dest, void *stackR
  * `void *` declaration of the same global now that both are in one TU.
  */
 void OpReadTableField(ActorEventRecord *record, void *stack) {
-    u8 *elem = (u8 *) lbl_8029C0D8 + ((s32 *) stack)[-2] * 0xC;
+    u8 *elem = lbl_8029C0D8 + ((s32 *) stack)[-2] * 0xC;
 
     elem += ((s32 *) stack)[-1] * 4;
     record->result = *(s32 *) (elem + 0x1C);
@@ -96,7 +96,7 @@ void OpSetActorResultFromGameStateThunk(ActorEventRecord *dest, void *stackRaw) 
  */
 void OpSetGlobalStateFlagByte(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
-    *(s8 *) ((u8 *) lbl_8029C0D8 + 2) = (s8) *(s32 *) (end - 4);
+    *(s8 *) (lbl_8029C0D8 + 2) = (s8) *(s32 *) (end - 4);
 }
 
 /**

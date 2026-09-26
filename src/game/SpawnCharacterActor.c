@@ -7,8 +7,8 @@
 #include "game/SnapActorToGroundHeight.h"
 #include "game/PoolNodeList.h"
 #include "game/DolphinRuntimeState.h"
+#include "game/ConfigureSoundSource.h"
 
-extern void *lbl_8029C0D8; /* results-screen context blob, see game/ResultsState.c's own comment */
 
 extern u8 g_characterModelParts[0x4C]; /* see game/sweep_data/sweep_data_8016A5F8.c's own comment - only the
                                  * first 0x3C bytes (20 rows of 3 signed part-id bytes, -1/0xFF
@@ -25,7 +25,7 @@ extern const f32 lbl_8029E00C; /* .sdata2:0x8029E00C, real meaning unconfirmed *
 /**
  * @note Address: 0x80070E44
  * @note Size: 0x1DC
- * @note Match: 98.91% (fuzzy)
+ * @note Match: 98.66% (fuzzy)
  *
  * Spawns the model actors for `character` and registers them in the
  * context blob `lbl_8029C0D8`'s growing per-slot record array.
@@ -102,11 +102,11 @@ void *SpawnCharacterActor(Character character) {
                 u8 *a = (u8 *) rec;
                 u8 animByte;
 
-                *(void **) ((u8 *) lbl_8029C0D8 + 0x1c +
-                    *(s32 *) ((u8 *) lbl_8029C0D8 + 0x18) * 0xc + partOffset) = rec;
+                *(void **) (lbl_8029C0D8 + 0x1c +
+                    *(s32 *) (lbl_8029C0D8 + 0x18) * 0xc + partOffset) = rec;
 
                 if (j == 0) {
-                    g_renderSlotHandleTable[*(s32 *) ((u8 *) lbl_8029C0D8 + 0x18)] = (s32) rec;
+                    g_renderSlotHandleTable[*(s32 *) (lbl_8029C0D8 + 0x18)] = (s32) rec;
                 }
 
                 animByte = ((u8 *) lbl_8016998C)[partId];
@@ -150,8 +150,8 @@ void *SpawnCharacterActor(Character character) {
 
                 if (j > 0) {
                     UnlinkPoolNode(rec);
-                    LinkPoolNode(*(void **) ((u8 *) lbl_8029C0D8 + 0x1c +
-                        *(s32 *) ((u8 *) lbl_8029C0D8 + 0x18) * 0xc), rec);
+                    LinkPoolNode(*(void **) (lbl_8029C0D8 + 0x1c +
+                        *(s32 *) (lbl_8029C0D8 + 0x18) * 0xc), rec);
                 }
             }
         }
@@ -165,7 +165,7 @@ void *SpawnCharacterActor(Character character) {
     }
 
     {
-        u8 *ctx = (u8 *) lbl_8029C0D8;
+        u8 *ctx = lbl_8029C0D8;
         s32 count = *(s32 *) (ctx + 0x18);
         void *result = *(void **) (ctx + *(s32 *) (ctx + 0x18) * 0xc + 0x1c);
 

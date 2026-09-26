@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/FreeRecordHeapBuffers.h"
+#include "game/ConfigureSoundSource.h"
 
 /**
  * @note Address: 0x8006F650
@@ -20,7 +21,6 @@
  * fn_800BB074, confirmed true 100% - this is its only known caller)
  * and clears that field to NULL. Real struct/field names unconfirmed.
  */
-extern void *lbl_8029C0D8;
 
 void fn_8006F650(void) {
     void *temp_r31;

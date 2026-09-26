@@ -14,7 +14,7 @@
 #include "game/OpGetIndirectU16ArrayField0x94.h"
 #include "game/OpUnlockBottleCapAndAdvanceMilestone.h"
 #include "game/RenderPipelineState.h"
-extern u8 *lbl_8029C0D8;
+#include "game/ConfigureSoundSource.h"
  /* still undecompiled */
  /* still undecompiled */
 

@@ -7,6 +7,7 @@
 #include "game/ResetLevelExitGlobalsGroupB.h"
 #include "game/AllocWidgetRecord.h"
 #include "game/BottleCapState.h"
+#include "game/ConfigureSoundSource.h"
 #include "game/HubItem.h"
 #include "game/SaveSlotSelectState.h"
 #include "game/UpdateVsArenaSetupState.h"
@@ -112,7 +113,8 @@ Actor *lbl_8029C0EC;
 void *lbl_8029C0E8;
 u8 lbl_8029C0E4[0x4];
 void *g_gashaponState;
-u8 lbl_8029C0D8[0x8];
+u8 lbl_8029C0DC[0x4];
+u8 *lbl_8029C0D8;
 u8 lbl_8029C0D0[0x8];
 u8 lbl_8029C0CC[0x4];
 f32 lbl_8029C0C8;

@@ -1,8 +1,6 @@
 #include <dolphin/types.h>
+#include "game/ConfigureSoundSource.h"
 
-extern u8 *lbl_8029C0D8; /* large shared game-context blob (money/save-related fields at
-                           * +0x13D8/+0x13E0 per game/ActorEventHandlerCluster_80026A30.c) -
-                           * this function only touches its own +0x0/+0x1/+0x2 byte fields. */
 
 /**
  * @note Address: 0x8006FF98

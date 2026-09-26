@@ -14,6 +14,7 @@
 #include "game/fn_800BB594.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/CharacterSelectState.h"
+#include "game/ConfigureSoundSource.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/RenderPipelineState.h"
@@ -47,10 +48,6 @@
 
 
 extern PadSlot *g_padStatus;
-/* results-screen context blob, real allocation site is MaybeInitResultsState
- * below (game/ResultsState.c originally) - already referenced by name, as a
- * raw void*, by 10+ other already-landed files project-wide. */
-extern void *lbl_8029C0D8;
 
 /* The 8-entry per-substate dispatch table for GAME_STATE_RESULTS (see
  * game/sweep_data/sweep_data_8016A5F8.c's own `lbl_8016C46C` definition) -
@@ -79,7 +76,7 @@ extern void *g_currentSaveSlot;
  * expression retail's own compiler saw (see kero_dont_cache_pointer_fields
  * memory) - caching either one into a real local regresses the match. */
 #define SAVE ((u8 *) g_currentSaveSlot)
-#define CTX  ((u8 *) lbl_8029C0D8)
+#define CTX  (lbl_8029C0D8)
 
 extern struct { f32 a, b; } lbl_8016C3C0[0xA]; /* per-player-count slot position table, see game/sweep_data/sweep_data_8016A5F8.c */
 extern u8 lbl_8016C458[0x14];  /* costume/state remap table, see that same file's own comment */
@@ -149,7 +146,7 @@ extern f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitFadeState's own rect
  * `lbl_8016C46C` substate handlers themselves are still undecompiled.
  */
 void MaybeUpdateResultsState(s32 elapsedFrames) {
-    u8 *ctx = (u8 *) lbl_8029C0D8;
+    u8 *ctx = lbl_8029C0D8;
     s32 i;
 
     for (i = 0; i < elapsedFrames; i++) {
@@ -241,7 +238,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
  * expression retail's own compiler saw (see kero_dont_cache_pointer_fields
  * memory) - caching either one into a real local regresses the match. */
 #define SAVE ((u8 *) g_currentSaveSlot)
-#define CTX  ((u8 *) lbl_8029C0D8)
+#define CTX  (lbl_8029C0D8)
 
 /**
  * @note Address: 0x800712F0
@@ -564,7 +561,7 @@ void MaybeExitResultsState(void) {
 /**
  * @note Address: 0x8007177C
  * @note Size: 0x418
- * @note Match: 71.76% (fuzzy)
+ * @note Match: 71.38% (fuzzy)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `init`. Allocates and zeroes a
  * 0x14D8-byte context blob (`lbl_8029C0D8`, see `game/ResultsStateUpdate.c`/
@@ -642,7 +639,7 @@ void MaybeInitResultsState(void) {
     s32 i;
 
     lbl_8029C0D8 = GameHeapAlloc(0x14D8);
-    ctx = (u8 *) lbl_8029C0D8;
+    ctx = lbl_8029C0D8;
     memset(ctx, 0, 0x14D8);
     ctx[0] = 0;
     ctx[4] = 0x10;

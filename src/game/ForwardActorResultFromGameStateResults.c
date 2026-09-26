@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ConfigureSoundSource.h"
 
 extern BOOL MaybeTestFlagBit1(u32 *ptr);
 
@@ -18,6 +19,5 @@ extern BOOL MaybeTestFlagBit1(u32 *ptr);
  * larger undertaking out of scope here.
  */
 s32 ForwardToMaybeTestFlagBit1ForGameStateResults(void) {
-    extern void *lbl_8029C0D8;
-    return MaybeTestFlagBit1(*(u32 **) ((u8 *) lbl_8029C0D8 + 0x13CC));
+    return MaybeTestFlagBit1(*(u32 **) (lbl_8029C0D8 + 0x13CC));
 }
