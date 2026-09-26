@@ -1042,22 +1042,22 @@ void OpAllocTaskAndApplySpawnTemplate(ActorEventRecord *record, void *stack) {
     u8 *actor = (u8 *) argStack[-1];
 
     if (actor != NULL) {
-        u8 *task = (u8 *) AllocTask(argStack[-3], base + 0x38, NULL, 0, 0x70);
+        Task *task = AllocTask(argStack[-3], base + 0x38, NULL, 0, 0x70);
 
         *(void **) (base + 0x68 + index * 4) = task;
 
         if (task != NULL) {
             ApplySpawnTemplateToTask(task, (void *) ResolveRelOffsetEntry((s32) record->ownerPtr, argStack[-2]));
-            *(void **) task = base;
+            task->owner = base;
 
-            if (*(u16 *) (task + 0xA) == 0) {
+            if (task->unk0A == 0) {
                 u16 idx = *(u16 *) (actor + 0x14);
                 ManagerArrayEntry *arr = (ManagerArrayEntry *) g_actorManager->shapeTable;
                 void *ptr = arr[idx + 1].ptr;
 
-                *(u16 *) (task + 8) = *(u16 *) ((u8 *) ptr + 0x2E);
+                task->unk08 = *(u16 *) ((u8 *) ptr + 0x2E);
             }
-            *(u16 *) (task + 0xC) = 0xF;
+            task->unk0C = 0xF;
         }
     }
 }

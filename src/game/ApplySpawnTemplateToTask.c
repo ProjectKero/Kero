@@ -77,6 +77,6 @@ void ApplySpawnTemplateToTask(Task *task, void *tmpl) {
 
     task->unk100[3] = (f32) M2C_FIELD(tmpl, f32 *, 0x44);
 
-    task->unk0A = (s16) M2C_FIELD(tmpl, s32 *, 0x48);
+    task->unk0A = (u16) M2C_FIELD(tmpl, s32 *, 0x48);
 
 }

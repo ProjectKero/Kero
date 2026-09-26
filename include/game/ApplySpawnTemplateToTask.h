@@ -12,11 +12,11 @@
  * ApplySpawnTemplateToTask's retail disasm (100% match); roles unconfirmed,
  * names are offsets. */
 typedef struct Task {
-    u8  pad00[4];    /* +0x00 */
+    void *owner;     /* +0x00 - the object that spawned the task (set by its creator) */
     u8  pad04[4];    /* +0x04 - fresh-object -1 sentinel (AllocTask) */
-    u8  pad08[2];    /* +0x08 */
-    s16 unk0A;       /* +0x0A */
-    u8  pad0C[2];    /* +0x0C */
+    u16 unk08;       /* +0x08 */
+    u16 unk0A;       /* +0x0A */
+    u16 unk0C;       /* +0x0C */
     u8  pad0E[2];    /* +0x0E - count (AllocTask) */
     u8  pad10[4];    /* +0x10 - tick callback (AllocTask) */
     u8  pad14[0x20]; /* +0x14 - userData +0x14, stride +0x1A (AllocTask) */
