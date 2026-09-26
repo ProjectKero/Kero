@@ -1441,6 +1441,7 @@ config.libs = [
             Object(Matching, "game/ResetTimedEventLog.c"),
             Object(Matching, "game/sweep/sweep_800776DC.c"),
             Object(Matching, "game/ClassifySlotHeight.c"),
+            Object(Matching, "game/fn_80078628.c"),
         ],
     },
     {
@@ -1459,6 +1460,7 @@ config.libs = [
             Object(Matching, "game/DrainMessageQueue.c"),
             Object(Matching, "game/TryEnterState2AndResetFields.c"),
             Object(NonMatching, "game/SendBlockingQueueMessage0x6C0.c"),  # MaybeSendBlockingQueueMessage0x6C0 (was fn_8007BDC0): 2/10 words differ (instruction-scheduling plateau, see file's own comment) - OSSendMessage to the queue at ctx+0x6C0 with flags OS_MESSAGE_BLOCK. 7 bl callers found, none yet identified.
+            Object(Matching, "game/ThpPlayerCalcNeedMemory.c"),
             Object(NonMatching, "game/fn_8007CB70.c"),  # fn_8007CB70 (0x8007CB70, size 0x80): if value (an Actor*) is non-NULL, restores its own rotation matrix/position from a 12-word cached snapshot in its own extraData substruct, resets a timer float and a state byte. Was previously unclaimed, sole real caller (game/ActorEventHandlerCluster_8002D488.c) already used the pre-existing header's real signature.
             Object(Matching, "game/fn_8007C320.c"),  # fn_8007C320 (0x8007C320, size 0x6C): if a is non-NULL, disables locked cache/interrupts, unregisters a's own +0x1A4 AI DMA callback if set, restores interrupts, frees a, clears lbl_8029C0F8. Was previously unclaimed - TRUE 0 diff confirmed, sole real caller (0x800bf01c) itself still fully unclaimed.
             Object(Matching, "game/fn_8007C0A4.c"),

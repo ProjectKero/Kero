@@ -2,7 +2,8 @@
 #define _GAME_FN_80078628
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-s32 fn_80078628(s32 a, s32 b, f32 c);
+Actor *fn_80078628(Actor *actor, Actor *target, f32 value);
 
 #endif

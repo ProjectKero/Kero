@@ -404,7 +404,7 @@ void OpForwardTwoLookupsScaledFloatWithResult1(ActorEventRecord *record, void *s
 
     s32 *argStack = (s32 *) stack;
 
-    record->result = fn_80078628(g_renderSlotHandleTable[argStack[-2] - 1], g_renderSlotHandleTable[argStack[-3] - 1], *(f32 *) &argStack[-1]);
+    record->result = (s32) fn_80078628((Actor *) g_renderSlotHandleTable[argStack[-2] - 1], (Actor *) g_renderSlotHandleTable[argStack[-3] - 1], *(f32 *) &argStack[-1]);
 }
 
 /**
