@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/AimReactionTable.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/ActorManager.h"
 #include <math.h>
@@ -54,7 +55,6 @@
 #include "game/ArcSinPoly.h"
 extern const f32 kHalfPi;
 
-extern u8 lbl_801693F4[];  /* per-"kind" row table, 0x10-byte stride indexed by rec->3, real shape unconfirmed */
 extern u16 lbl_801647A4[]; /* real array shape unconfirmed - halfword-indexed by anim->0x74->0x78 */
 extern f32 lbl_8029E9FC;
 extern f32 lbl_8029E9D8;
@@ -275,9 +275,8 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
         }
 
         {
-            u8 *row = (u8 *) lbl_801693F4 + (M2C_FIELD(rec, u8 *, 3) * 0x10);
-            s32 kindOff = kind * 2;
-            MaybeSetActorExtraDataFields0x114And0x7E(child1, *(s16 *) (row + kindOff), (s8) * (s16 *) (row + kindOff + 2));
+            s16 *row = lbl_801693F4[M2C_FIELD(rec, u8 *, 3)];
+            MaybeSetActorExtraDataFields0x114And0x7E(child1, row[kind], (s8) row[kind + 1]);
         }
         PlaySfxAtPositionB(soundEvent, (u8 *) child1 + 0x38, 20.0f);
         M2C_FIELD(arg0, s32 *, 4) &= 0xFFFFFFE3;

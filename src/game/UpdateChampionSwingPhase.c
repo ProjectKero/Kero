@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/AimReactionTable.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/ActorManager.h"
 #include <math.h>
@@ -47,7 +48,6 @@ extern const f32 kHalfPi;
 #include "game/InitRumbleChannelPattern.h"
 
 extern void *g_levelData;
-extern u8 lbl_801693F4[];  /* per-"kind" row table, 0x10-byte stride indexed by rec->3 - same table game/DispatchAttractModeAimReaction.c already established */
 extern u16 lbl_801647A4[]; /* real array shape unconfirmed - halfword-indexed by anim->0x74->0x78, same table game/DispatchAttractModeAimReaction.c already established */
 extern f32 lbl_8029C8C4; /* 0.1f */
 extern f32 lbl_8029C8DC; /* 1.0f, see game/LevelStateUpdate.c's own extern comment - also the meter's own confirmed max bound (lbl_8029C9AC per include/game/GameState.h) */
@@ -75,7 +75,7 @@ extern f32 lbl_8029C97C; /* 5.0f */
 /**
  * @note Address: 0x8000A10C
  * @note Size: 0xA00
- * @note Match: 86.21% (fuzzy)
+ * @note Match: 86.84% (fuzzy)
  *
  * `lbl_80164760+0x14`'s own state 3 - Champion mode's real "SWING" phase,
  * called through the same `LevelSubStateFn` shape as every sibling slot in
@@ -267,9 +267,8 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         }
 
         {
-            u8 *row = (u8 *) lbl_801693F4 + (M2C_FIELD(rec, u8 *, 3) * 0x10);
-            s32 kindOff = kind * 2;
-            MaybeSetActorExtraDataFields0x114And0x7E(child1, *(s16 *) (row + kindOff), (s8) * (s16 *) (row + kindOff + 2));
+            s16 *row = lbl_801693F4[M2C_FIELD(rec, u8 *, 3)];
+            MaybeSetActorExtraDataFields0x114And0x7E(child1, row[kind], (s8) row[kind + 1]);
         }
         PlaySfxAtPositionB(soundEvent, (u8 *) child1 + 0x38, 100.0f);
         M2C_FIELD(ctx, s32 *, 4) &= 0xFFFFFFE3;
