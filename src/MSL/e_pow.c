@@ -112,12 +112,6 @@
  * to produce the hexadecimal values shown.
  */
 
-/* math.h provides a `static inline double sqrt(double)` for MWCC; shunt it aside so
- * the sqrt() call below binds to the external library sqrt (the form the original used). */
-#define sqrt _msl_unused_inline_sqrt
-#undef sqrt
-extern double sqrt(double);
-
 #ifndef _DOUBLE_IS_32BITS
 
 #ifdef __STDC__

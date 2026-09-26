@@ -1881,7 +1881,7 @@ config.libs = [
             Object(Matching, "MSL/uart_console_io.c"),
             Object(Matching, "MSL/wchar_io.c"),
             Object(Matching, "MSL/e_fmod.c"),
-            Object(NonMatching, "MSL/e_pow.c"),
+            Object(Matching, "MSL/e_pow.c"),
             Object(Matching, "MSL/w_fmod.c"),
             Object(Matching, "MSL/w_pow.c"),
             Object(Matching, "MSL/cosf.c"),

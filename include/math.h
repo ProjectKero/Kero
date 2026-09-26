@@ -69,6 +69,24 @@ static inline f32 sqrtf(f32 x) {
     return x;
 }
 
+/* MSL's inline sqrt: four Newton-Raphson refinements of __frsqrte. */
+static inline double sqrt(double x) {
+    if (x > 0.0) {
+        double guess = __frsqrte(x);
+        guess = .5 * guess * (3.0 - guess * guess * x);
+        guess = .5 * guess * (3.0 - guess * guess * x);
+        guess = .5 * guess * (3.0 - guess * guess * x);
+        guess = .5 * guess * (3.0 - guess * guess * x);
+        return x * guess;
+    } else if (x == 0) {
+        return 0;
+    } else if (x) {
+        return NAN;
+    }
+
+    return HUGE_VALF;
+}
+
 double pow(double x, double y);
 static inline float powf(float x, float y) { return pow(x, y); }
 double fmod(double x, double y);
