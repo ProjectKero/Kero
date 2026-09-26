@@ -351,7 +351,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         break;
 
     case SLOT_OPTION_TEX_COORD:
-        if (stage->texCoord != (param & 0xFFFF)) {
+        if (stage->texCoord != (u16) param) {
             stage->texCoord = param;
             stage->dirty |= 0x10;
             rs->tevStageDirtyMask |= chanMask;
