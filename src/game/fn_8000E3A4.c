@@ -109,7 +109,7 @@ extern f32 lbl_8029CA60;
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 58.43% (fuzzy)
+ * @note Match: 57.66% (fuzzy)
  *
  * Champion-mode's own HUD/overlay draw pass, called once per frame from
  * `UpdateLevelState`/`UpdateLevelStateStrokePlay`/`MaybeUpdateLevelStateAttractMode`
@@ -597,22 +597,22 @@ void fn_8000E3A4(void *ctx) {
                 temp_f2 = rec204.y0 + temp_f3;
                 rec204.x0 = M2C_FIELD(widgetBase, f32 *, 0);
                 rec204.x1 = M2C_FIELD(widgetBase, f32 *, 8);
-                rec204.uv.f0x10 = M2C_FIELD(widgetBase, f32 *, 0x10);
-                rec204.uv.w0x14 = M2C_FIELD(widgetBase, s32 *, 0x14);
+                rec204.uv.floats[0] = M2C_FIELD(widgetBase, f32 *, 0x10);
+                rec204.uv.words[1] = M2C_FIELD(widgetBase, s32 *, 0x14);
                 rec204.y0 = temp_f2;
                 rec204.y1 += temp_f3;
                 DrawFloatUvRectQuad(&rec204, temp_f3);
             }
             temp_f4 = M2C_FIELD(ctx, f32 *, 0x468);
             if (temp_f4 > lbl_8029CA20) {
-                rec234.uv.w0x10 = M2C_FIELD(widgetBase, s32 *, 0x28);
+                rec234.uv.words[0] = M2C_FIELD(widgetBase, s32 *, 0x28);
                 rec234.x0 = M2C_FIELD(widgetBase, f32 *, 0x18);
                 rec234.x1 = M2C_FIELD(widgetBase, f32 *, 0x20);
-                rec234.uv.w0x14 = M2C_FIELD(widgetBase, s32 *, 0x2C);
+                rec234.uv.words[1] = M2C_FIELD(widgetBase, s32 *, 0x2C);
                 rec234.y0 = M2C_FIELD(widgetBase, f32 *, 0x1C);
                 rec234.y1 = M2C_FIELD(widgetBase, f32 *, 0x24);
                 rec234.x1 = (lbl_8029CA24 * temp_f4) + rec234.x0;
-                rec234.uv.w0x14 = (s16) ((lbl_8029CA28 * (lbl_8029CA24 * temp_f4) * lbl_8029CA2C) + (f32) (s16) rec234.uv.w0x10);
+                rec234.uv.words[1] = (s16) ((lbl_8029CA28 * (lbl_8029CA24 * temp_f4) * lbl_8029CA2C) + (f32) (s16) rec234.uv.words[0]);
                 if (lbl_8029C9AC == var_f31) {
                     DrawFloatUvRectQuad(&rec234, lbl_8029C9AC);
                 } else {
@@ -622,8 +622,8 @@ void fn_8000E3A4(void *ctx) {
                     temp_f2_2 = rec1EC.y0 + temp_f3_2;
                     rec1EC.x0 = M2C_FIELD(widgetBase, f32 *, 0x18);
                     rec1EC.x1 = rec234.x1;
-                    rec1EC.uv.w0x10 = M2C_FIELD(widgetBase, s32 *, 0x28);
-                    rec1EC.uv.w0x14 = (s32) rec234.uv.w0x14;
+                    rec1EC.uv.words[0] = M2C_FIELD(widgetBase, s32 *, 0x28);
+                    rec1EC.uv.words[1] = (s32) rec234.uv.words[1];
                     rec1EC.y0 = temp_f2_2;
                     rec1EC.y1 += temp_f3_2;
                     DrawFloatUvRectQuad(&rec1EC, temp_f3_2);
@@ -633,8 +633,8 @@ void fn_8000E3A4(void *ctx) {
             rec234.x1 = M2C_FIELD(widgetBase, f32 *, 0x38);
             rec234.y0 = M2C_FIELD(widgetBase, f32 *, 0x34);
             rec234.y1 = M2C_FIELD(widgetBase, f32 *, 0x3C);
-            rec234.uv.w0x10 = M2C_FIELD(widgetBase, s32 *, 0x40);
-            rec234.uv.w0x14 = M2C_FIELD(widgetBase, s32 *, 0x44);
+            rec234.uv.words[0] = M2C_FIELD(widgetBase, s32 *, 0x40);
+            rec234.uv.words[1] = M2C_FIELD(widgetBase, s32 *, 0x44);
             temp_f3_3 = lbl_8029CA30 * M2C_FIELD(ctx, f32 *, 0x468);
             rec234.x0 += temp_f3_3;
             rec234.x1 += temp_f3_3;
@@ -647,8 +647,8 @@ void fn_8000E3A4(void *ctx) {
                 temp_f2_3 = rec1D4.y0 + temp_f3_4;
                 rec1D4.x0 = rec234.x0;
                 rec1D4.x1 = rec234.x1;
-                rec1D4.uv.w0x10 = M2C_FIELD(widgetBase, s32 *, 0x40);
-                rec1D4.uv.w0x14 = M2C_FIELD(widgetBase, s32 *, 0x44);
+                rec1D4.uv.words[0] = M2C_FIELD(widgetBase, s32 *, 0x40);
+                rec1D4.uv.words[1] = M2C_FIELD(widgetBase, s32 *, 0x44);
                 rec1D4.y0 = temp_f2_3;
                 rec1D4.y1 += temp_f3_4;
                 DrawFloatUvRectQuad(&rec1D4, temp_f3_4);
@@ -664,8 +664,8 @@ void fn_8000E3A4(void *ctx) {
                 temp_f2_4 = rec1BC.y0 + temp_f3_5;
                 rec1BC.x0 = M2C_FIELD(widgetBase, f32 *, 0x60);
                 rec1BC.x1 = M2C_FIELD(widgetBase, f32 *, 0x68);
-                rec1BC.uv.f0x10 = M2C_FIELD(widgetBase, f32 *, 0x70);
-                rec1BC.uv.w0x14 = M2C_FIELD(widgetBase, s32 *, 0x74);
+                rec1BC.uv.floats[0] = M2C_FIELD(widgetBase, f32 *, 0x70);
+                rec1BC.uv.words[1] = M2C_FIELD(widgetBase, s32 *, 0x74);
                 rec1BC.y0 = temp_f2_4;
                 rec1BC.y1 += temp_f3_5;
                 DrawFloatUvRectQuad(&rec1BC, temp_f3_5);
@@ -679,8 +679,8 @@ void fn_8000E3A4(void *ctx) {
                 temp_f28 = MaybeSplitFloatToInt(&sp8, var_f1);
                 if (sp8 >= 0xA) {
                     temp_r5 = (f32 *) (widgetBase + 0x60);
-                    rec234.uv.w0x10 = M2C_FIELD(temp_r5, s32 *, 0x190);
-                    rec234.uv.w0x14 = M2C_FIELD(temp_r5, s32 *, 0x194);
+                    rec234.uv.words[0] = M2C_FIELD(temp_r5, s32 *, 0x190);
+                    rec234.uv.words[1] = M2C_FIELD(temp_r5, s32 *, 0x194);
                     temp_r8 = M2C_FIELD(temp_r5, f32 *, 0x180);
                     temp_r7 = M2C_FIELD(temp_r5, f32 *, 0x184);
                     temp_r6 = M2C_FIELD(temp_r5, f32 *, 0x188);
@@ -690,8 +690,8 @@ void fn_8000E3A4(void *ctx) {
                     rec234.y0 = temp_r7;
                     rec234.x1 = temp_r6;
                     rec234.y1 = temp_r5_2;
-                    rec234.uv.w0x10 = (s16) rec234.uv.w0x10 + (s16) temp_r4_2;
-                    rec234.uv.w0x14 = (s16) rec234.uv.w0x14 + (s16) temp_r4_2;
+                    rec234.uv.words[0] = (s16) rec234.uv.words[0] + (s16) temp_r4_2;
+                    rec234.uv.words[1] = (s16) rec234.uv.words[1] + (s16) temp_r4_2;
                     if (lbl_8029C9AC == var_f31) {
                         DrawFloatUvRectQuad(&rec234, lbl_8029C9AC);
                     } else {
@@ -701,8 +701,8 @@ void fn_8000E3A4(void *ctx) {
                         temp_f2_5 = rec1A4.y0 + temp_f3_6;
                         rec1A4.x0 = temp_r8;
                         rec1A4.x1 = temp_r6;
-                        rec1A4.uv.f0x10 = M2C_BITWISE(f32, rec234.uv.w0x10);
-                        rec1A4.uv.w0x14 = (s32) rec234.uv.w0x14;
+                        rec1A4.uv.floats[0] = M2C_BITWISE(f32, rec234.uv.words[0]);
+                        rec1A4.uv.words[1] = (s32) rec234.uv.words[1];
                         rec1A4.y0 = temp_f2_5;
                         rec1A4.y1 += temp_f3_6;
                         DrawFloatUvRectQuad(&rec1A4, temp_f3_6);
@@ -710,9 +710,9 @@ void fn_8000E3A4(void *ctx) {
                     sp8 %= 0xA;
                 }
                 temp_r5_3 = (f32 *) (widgetBase + 0x60);
-                rec234.uv.w0x10 = M2C_FIELD(temp_r5_3, s32 *, 0x1A8);
+                rec234.uv.words[0] = M2C_FIELD(temp_r5_3, s32 *, 0x1A8);
                 temp_r0 = (s32) (sp8 << 0x12) / 256;
-                rec234.uv.w0x14 = M2C_FIELD(temp_r5_3, s32 *, 0x1AC);
+                rec234.uv.words[1] = M2C_FIELD(temp_r5_3, s32 *, 0x1AC);
                 temp_r7_2 = M2C_FIELD(temp_r5_3, f32 *, 0x198);
                 temp_r4_3 = M2C_FIELD(temp_r5_3, f32 *, 0x19C);
                 temp_r6_2 = M2C_FIELD(temp_r5_3, f32 *, 0x1A0);
@@ -721,8 +721,8 @@ void fn_8000E3A4(void *ctx) {
                 rec234.y0 = temp_r4_3;
                 rec234.x1 = temp_r6_2;
                 rec234.y1 = temp_r5_4;
-                rec234.uv.w0x10 = (s16) rec234.uv.w0x10 + (s16) temp_r0;
-                rec234.uv.w0x14 = (s16) rec234.uv.w0x14 + (s16) temp_r0;
+                rec234.uv.words[0] = (s16) rec234.uv.words[0] + (s16) temp_r0;
+                rec234.uv.words[1] = (s16) rec234.uv.words[1] + (s16) temp_r0;
                 if (lbl_8029C9AC == var_f31) {
                     DrawFloatUvRectQuad(&rec234, lbl_8029C9AC);
                 } else {
@@ -732,15 +732,15 @@ void fn_8000E3A4(void *ctx) {
                     temp_f2_6 = rec18C.y0 + temp_f3_7;
                     rec18C.x0 = temp_r7_2;
                     rec18C.x1 = temp_r6_2;
-                    rec18C.uv.f0x10 = M2C_BITWISE(f32, rec234.uv.w0x10);
-                    rec18C.uv.w0x14 = (s32) rec234.uv.w0x14;
+                    rec18C.uv.floats[0] = M2C_BITWISE(f32, rec234.uv.words[0]);
+                    rec18C.uv.words[1] = (s32) rec234.uv.words[1];
                     rec18C.y0 = temp_f2_6;
                     rec18C.y1 += temp_f3_7;
                     DrawFloatUvRectQuad(&rec18C, temp_f3_7);
                 }
                 temp_r4_4 = (f32 *) (widgetBase + 0x60);
-                rec234.uv.w0x10 = M2C_FIELD(temp_r4_4, s32 *, 0x1D8);
-                rec234.uv.w0x14 = M2C_FIELD(temp_r4_4, s32 *, 0x1DC);
+                rec234.uv.words[0] = M2C_FIELD(temp_r4_4, s32 *, 0x1D8);
+                rec234.uv.words[1] = M2C_FIELD(temp_r4_4, s32 *, 0x1DC);
                 temp_r8_2 = M2C_FIELD(temp_r4_4, f32 *, 0x1C8);
                 temp_r7_3 = M2C_FIELD(temp_r4_4, f32 *, 0x1CC);
                 temp_r6_3 = M2C_FIELD(temp_r4_4, f32 *, 0x1D0);
@@ -752,8 +752,8 @@ void fn_8000E3A4(void *ctx) {
                 rec234.y0 = temp_r7_3;
                 rec234.x1 = temp_r6_3;
                 rec234.y1 = temp_r5_5;
-                rec234.uv.w0x10 = (s16) rec234.uv.w0x10 + (s16) temp_r4_5;
-                rec234.uv.w0x14 = (s16) rec234.uv.w0x14 + (s16) temp_r4_5;
+                rec234.uv.words[0] = (s16) rec234.uv.words[0] + (s16) temp_r4_5;
+                rec234.uv.words[1] = (s16) rec234.uv.words[1] + (s16) temp_r4_5;
                 if (lbl_8029C9AC == var_f31) {
                     DrawFloatUvRectQuad(&rec234, lbl_8029C9AC);
                 } else {
@@ -763,8 +763,8 @@ void fn_8000E3A4(void *ctx) {
                     temp_f2_7 = rec174.y0 + temp_f3_8;
                     rec174.x0 = temp_r8_2;
                     rec174.x1 = temp_r6_3;
-                    rec174.uv.f0x10 = M2C_BITWISE(f32, rec234.uv.w0x10);
-                    rec174.uv.w0x14 = (s32) rec234.uv.w0x14;
+                    rec174.uv.floats[0] = M2C_BITWISE(f32, rec234.uv.words[0]);
+                    rec174.uv.words[1] = (s32) rec234.uv.words[1];
                     rec174.y0 = temp_f2_7;
                     rec174.y1 += temp_f3_8;
                     DrawFloatUvRectQuad(&rec174, temp_f3_8);
@@ -782,8 +782,8 @@ void fn_8000E3A4(void *ctx) {
                     temp_r4_6 = M2C_FIELD(temp_r7_4, f32 *, 0x1C0);
                     rec15C.x0 = temp_r6_4;
                     rec15C.x1 = temp_r5_6;
-                    rec15C.uv.f0x10 = temp_r4_6;
-                    rec15C.uv.w0x14 = M2C_FIELD(temp_r7_4, s32 *, 0x1C4);
+                    rec15C.uv.floats[0] = temp_r4_6;
+                    rec15C.uv.words[1] = M2C_FIELD(temp_r7_4, s32 *, 0x1C4);
                     rec15C.y0 = temp_f2_8;
                     rec15C.y1 += temp_f3_9;
                     DrawFloatUvRectQuad(&rec15C, temp_f3_9);
@@ -808,19 +808,19 @@ void fn_8000E3A4(void *ctx) {
         temp_f28_2 = MaybeSplitFloatToInt(&sp8, var_f1_2);
         if (sp8 >= 0x64) {
             temp_r4_7 = (f32 *) (widgetBase + 0x60);
-            rec144.uv.w0x10 = M2C_FIELD(temp_r4_7, s32 *, 0xB8);
-            rec144.uv.w0x14 = M2C_FIELD(temp_r4_7, s32 *, 0xBC);
+            rec144.uv.words[0] = M2C_FIELD(temp_r4_7, s32 *, 0xB8);
+            rec144.uv.words[1] = M2C_FIELD(temp_r4_7, s32 *, 0xBC);
             temp_r7_5 = M2C_FIELD(temp_r4_7, f32 *, 0xAC);
             temp_r6_5 = M2C_FIELD(temp_r4_7, f32 *, 0xB0);
             temp_r5_7 = M2C_FIELD(temp_r4_7, f32 *, 0xB4);
             temp_r9_2 = (s32) ((sp8 / 100) << 0x12) / 256;
             rec144.x0 = M2C_FIELD(temp_r4_7, f32 *, 0xA8);
-            temp_r4_8 = (s16) rec144.uv.w0x10 + (s16) temp_r9_2;
+            temp_r4_8 = (s16) rec144.uv.words[0] + (s16) temp_r9_2;
             rec144.y0 = temp_r7_5;
             rec144.x1 = temp_r6_5;
             rec144.y1 = temp_r5_7;
-            rec144.uv.w0x10 = temp_r4_8;
-            rec144.uv.w0x14 = (s16) rec144.uv.w0x14 + (s16) temp_r9_2;
+            rec144.uv.words[0] = temp_r4_8;
+            rec144.uv.words[1] = (s16) rec144.uv.words[1] + (s16) temp_r9_2;
             DrawFloatUvRectQuad(&rec144, lbl_8029C9AC);
             sp8 %= 0x64;
             goto block_45;
@@ -828,43 +828,43 @@ void fn_8000E3A4(void *ctx) {
         if (sp8 >= 0xA) {
 block_45:
             temp_r5_8 = (f32 *) (widgetBase + 0x60);
-            rec12C.uv.w0x10 = M2C_FIELD(temp_r5_8, s32 *, 0xD0);
+            rec12C.uv.words[0] = M2C_FIELD(temp_r5_8, s32 *, 0xD0);
             temp_r8_3 = M2C_FIELD(temp_r5_8, f32 *, 0xC0);
-            rec12C.uv.w0x14 = M2C_FIELD(temp_r5_8, s32 *, 0xD4);
+            rec12C.uv.words[1] = M2C_FIELD(temp_r5_8, s32 *, 0xD4);
             temp_r7_6 = M2C_FIELD(temp_r5_8, f32 *, 0xC4);
             temp_r6_6 = M2C_FIELD(temp_r5_8, f32 *, 0xC8);
             temp_r5_9 = M2C_FIELD(temp_r5_8, f32 *, 0xCC);
             temp_r9_3 = (s32) ((sp8 / 10) << 0x12) / 256;
             rec12C.x0 = temp_r8_3;
-            temp_r4_9 = (s16) rec12C.uv.w0x10 + (s16) temp_r9_3;
+            temp_r4_9 = (s16) rec12C.uv.words[0] + (s16) temp_r9_3;
             rec12C.y0 = temp_r7_6;
             rec12C.x1 = temp_r6_6;
             rec12C.y1 = temp_r5_9;
-            rec12C.uv.w0x10 = temp_r4_9;
-            rec12C.uv.w0x14 = (s16) rec12C.uv.w0x14 + (s16) temp_r9_3;
+            rec12C.uv.words[0] = temp_r4_9;
+            rec12C.uv.words[1] = (s16) rec12C.uv.words[1] + (s16) temp_r9_3;
             DrawFloatUvRectQuad(&rec12C, lbl_8029C9AC);
             sp8 %= 0xA;
         }
         temp_r5_10 = (f32 *) (widgetBase + 0x60);
-        rec114.uv.w0x10 = M2C_FIELD(temp_r5_10, s32 *, 0xE8);
+        rec114.uv.words[0] = M2C_FIELD(temp_r5_10, s32 *, 0xE8);
         temp_r4_10 = (s32) (sp8 << 0x12) / 256;
         temp_r8_4 = M2C_FIELD(temp_r5_10, f32 *, 0xD8);
-        rec114.uv.w0x14 = M2C_FIELD(temp_r5_10, s32 *, 0xEC);
+        rec114.uv.words[1] = M2C_FIELD(temp_r5_10, s32 *, 0xEC);
         temp_r7_7 = M2C_FIELD(temp_r5_10, f32 *, 0xDC);
-        temp_r4_11 = (s16) rec114.uv.w0x10 + (s16) temp_r4_10;
+        temp_r4_11 = (s16) rec114.uv.words[0] + (s16) temp_r4_10;
         temp_r6_7 = M2C_FIELD(temp_r5_10, f32 *, 0xE0);
         temp_r5_11 = M2C_FIELD(temp_r5_10, f32 *, 0xE4);
         rec114.x0 = temp_r8_4;
         rec114.y0 = temp_r7_7;
         rec114.x1 = temp_r6_7;
         rec114.y1 = temp_r5_11;
-        rec114.uv.w0x10 = temp_r4_11;
-        rec114.uv.w0x14 = (s16) rec114.uv.w0x14 + (s16) temp_r4_10;
+        rec114.uv.words[0] = temp_r4_11;
+        rec114.uv.words[1] = (s16) rec114.uv.words[1] + (s16) temp_r4_10;
         DrawFloatUvRectQuad(&rec114, lbl_8029C9AC);
         temp_r5_12 = (f32 *) (widgetBase + 0x60);
-        recFC.uv.w0x10 = M2C_FIELD(temp_r5_12, s32 *, 0x100);
+        recFC.uv.words[0] = M2C_FIELD(temp_r5_12, s32 *, 0x100);
         temp_r8_5 = M2C_FIELD(temp_r5_12, f32 *, 0xF0);
-        recFC.uv.w0x14 = M2C_FIELD(temp_r5_12, s32 *, 0x104);
+        recFC.uv.words[1] = M2C_FIELD(temp_r5_12, s32 *, 0x104);
         temp_r7_8 = M2C_FIELD(temp_r5_12, f32 *, 0xF4);
         temp_r6_8 = M2C_FIELD(temp_r5_12, f32 *, 0xF8);
         temp_r5_13 = M2C_FIELD(temp_r5_12, f32 *, 0xFC);
@@ -872,12 +872,12 @@ block_45:
         sp8 = temp_r10;
         temp_r9_4 = (s32) (temp_r10 << 0x12) / 256;
         recFC.x0 = temp_r8_5;
-        temp_r4_12 = (s16) recFC.uv.w0x10 + (s16) temp_r9_4;
+        temp_r4_12 = (s16) recFC.uv.words[0] + (s16) temp_r9_4;
         recFC.y0 = temp_r7_8;
         recFC.x1 = temp_r6_8;
         recFC.y1 = temp_r5_13;
-        recFC.uv.w0x10 = temp_r4_12;
-        recFC.uv.w0x14 = (s16) recFC.uv.w0x14 + (s16) temp_r9_4;
+        recFC.uv.words[0] = temp_r4_12;
+        recFC.uv.words[1] = (s16) recFC.uv.words[1] + (s16) temp_r9_4;
         DrawFloatUvRectQuad(&recFC, lbl_8029C9AC);
         DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x168, lbl_8029C9AC);
         temp_f1 = M2C_FIELD(ctx, f32 *, 0x2F4);
@@ -892,20 +892,20 @@ block_45:
         }
         if (sp8 < 0xA) {
             temp_r5_14 = (f32 *) (widgetBase + 0x60);
-            recE4.uv.w0x10 = M2C_FIELD(temp_r5_14, s32 *, 0x160);
+            recE4.uv.words[0] = M2C_FIELD(temp_r5_14, s32 *, 0x160);
             temp_r8_6 = M2C_FIELD(temp_r5_14, f32 *, 0x150);
-            recE4.uv.w0x14 = M2C_FIELD(temp_r5_14, s32 *, 0x164);
+            recE4.uv.words[1] = M2C_FIELD(temp_r5_14, s32 *, 0x164);
             temp_r0_3 = (s32) (sp8 * 0x60000) / 256;
             temp_r7_9 = M2C_FIELD(temp_r5_14, f32 *, 0x154);
             temp_r6_9 = M2C_FIELD(temp_r5_14, f32 *, 0x158);
             temp_r5_15 = M2C_FIELD(temp_r5_14, f32 *, 0x15C);
-            temp_r4_13 = (s16) recE4.uv.w0x10 + (s16) temp_r0_3;
+            temp_r4_13 = (s16) recE4.uv.words[0] + (s16) temp_r0_3;
             recE4.x0 = temp_r8_6;
             recE4.y0 = temp_r7_9;
             recE4.x1 = temp_r6_9;
             recE4.y1 = temp_r5_15;
-            recE4.uv.w0x10 = temp_r4_13;
-            recE4.uv.w0x14 = (s16) recE4.uv.w0x14 + (s16) temp_r0_3;
+            recE4.uv.words[0] = temp_r4_13;
+            recE4.uv.words[1] = (s16) recE4.uv.words[1] + (s16) temp_r0_3;
             DrawFloatUvRectQuad(&recE4, lbl_8029C9AC);
         }
         if ((u8) M2C_FIELD(ctx, u8 *, 0xC) == 2) {
@@ -925,17 +925,17 @@ loop_55:
                 recCC.x1 = M2C_FIELD(temp_r25, f32 *, 0x200);
                 recCC.y1 = M2C_FIELD(temp_r25, f32 *, 0x204);
                 temp_f4_2 = recCC.x0;
-                recCC.uv.w0x10 = M2C_FIELD(temp_r25, s32 *, 0x208);
+                recCC.uv.words[0] = M2C_FIELD(temp_r25, s32 *, 0x208);
                 temp_r4_14 = (s32) ((sp8 % 10) << 0x12) / 256;
-                recCC.uv.w0x14 = M2C_FIELD(temp_r25, s32 *, 0x20C);
+                recCC.uv.words[1] = M2C_FIELD(temp_r25, s32 *, 0x20C);
                 temp_f2_9 = recCC.x1;
-                temp_r4_15 = (s16) recCC.uv.w0x10 + (s16) temp_r4_14;
+                temp_r4_15 = (s16) recCC.uv.words[0] + (s16) temp_r4_14;
                 recCC.y0 += temp_f30;
                 recCC.y1 += temp_f30;
                 temp_f0 = temp_f29 * (f32) (5 - var_r23);
-                recCC.uv.w0x10 = temp_r4_15;
+                recCC.uv.words[0] = temp_r4_15;
                 temp_f3_10 = temp_f4_2 + temp_f0;
-                recCC.uv.w0x14 = (s16) recCC.uv.w0x14 + (s16) temp_r4_14;
+                recCC.uv.words[1] = (s16) recCC.uv.words[1] + (s16) temp_r4_14;
                 recCC.x0 = temp_f3_10;
                 recCC.x1 = temp_f2_9 + temp_f0;
                 DrawFloatUvRectQuad(&recCC, temp_f4_2);
@@ -967,17 +967,17 @@ loop_62:
                     recB4.x1 = M2C_FIELD(temp_r28, f32 *, 0x1E8);
                     recB4.y1 = M2C_FIELD(temp_r28, f32 *, 0x1EC);
                     temp_f4_3 = recB4.x0;
-                    recB4.uv.w0x10 = M2C_FIELD(temp_r28, s32 *, 0x1F0);
+                    recB4.uv.words[0] = M2C_FIELD(temp_r28, s32 *, 0x1F0);
                     temp_r4_16 = (s32) ((sp8 % 10) << 0x12) / 256;
-                    recB4.uv.w0x14 = M2C_FIELD(temp_r28, s32 *, 0x1F4);
+                    recB4.uv.words[1] = M2C_FIELD(temp_r28, s32 *, 0x1F4);
                     temp_f2_10 = recB4.x1;
-                    temp_r4_17 = (s16) recB4.uv.w0x10 + (s16) temp_r4_16;
+                    temp_r4_17 = (s16) recB4.uv.words[0] + (s16) temp_r4_16;
                     recB4.y0 += temp_f30_2;
                     recB4.y1 += temp_f30_2;
                     temp_f0_2 = temp_f29_2 * (f32) (5 - var_r23_2);
-                    recB4.uv.w0x10 = temp_r4_17;
+                    recB4.uv.words[0] = temp_r4_17;
                     temp_f3_11 = temp_f4_3 + temp_f0_2;
-                    recB4.uv.w0x14 = (s16) recB4.uv.w0x14 + (s16) temp_r4_16;
+                    recB4.uv.words[1] = (s16) recB4.uv.words[1] + (s16) temp_r4_16;
                     recB4.x0 = temp_f3_11;
                     recB4.x1 = temp_f2_10 + temp_f0_2;
                     DrawFloatUvRectQuad(&recB4, temp_f4_3);
@@ -1245,8 +1245,8 @@ loop_90:
                 temp_r4_24 = M2C_FIELD(temp_r7_13, f32 *, 0x10);
                 recC.x0 = temp_r6_14;
                 recC.x1 = temp_r5_20;
-                recC.uv.f0x10 = temp_r4_24;
-                recC.uv.w0x14 = M2C_FIELD(temp_r7_13, s32 *, 0x14);
+                recC.uv.floats[0] = temp_r4_24;
+                recC.uv.words[1] = M2C_FIELD(temp_r7_13, s32 *, 0x14);
                 recC.y0 = temp_f2_18;
                 recC.y1 += temp_f3_23;
                 DrawFloatUvRectQuad(&recC, temp_f3_23);
