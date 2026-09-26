@@ -113,4 +113,16 @@ volatile u32 __AIRegs[8]      AT_ADDRESS(0xCC006C00);
 
 #define DSP_DMA_START_FLAG (0x8000) // set to start DSP
 
+// offsets for __DIRegs[i]
+#define DI_STATUS       (0)
+#define DI_COVER_STATUS (1) // cover status - 0=normal, 1=interrupt/open
+#define DI_CMD_BUF_0    (2) // command buffer 0
+#define DI_CMD_BUF_1    (3) // command buffer 1
+#define DI_CMD_BUF_2    (4) // command buffer 2
+#define DI_DMA_MEM_ADDR (5) // DMA address
+#define DI_DMA_LENGTH   (6) // transfer length address
+#define DI_CONTROL      (7)
+#define DI_MM_BUF       (8) // Main memory buffer
+#define DI_CONFIG       (9)
+
 #endif

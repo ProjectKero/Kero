@@ -71,13 +71,8 @@ ASM static void Run(register u32 addr)
  * @note Address: 0x800D43B4
  * @note Size: 0xC
  * @note Match: 100% (fuzzy)
- *
- * Real pikmin2 name is just "Callback" - renamed RebootCallback here since
- * "Callback" already names an unrelated existing global (an sbss BOOL at
- * 0x8029C2B0) elsewhere in this project (same class of collision as
- * DVDLastState, see kero_pikmin2_sdk_match memory).
  */
-static void RebootCallback(void)
+static void Callback(void)
 {
     Prepared = TRUE;
 }
@@ -135,7 +130,7 @@ void __OSReboot(u32 resetCode, u32 bootDol)
     DVDResume();
 
     Prepared = FALSE;
-    __DVDPrepareResetAsync((DVDCBCallback)RebootCallback);
+    __DVDPrepareResetAsync((DVDCBCallback)Callback);
 
     __OSMaskInterrupts(0xffffffe0);
     __OSUnmaskInterrupts(0x400);

@@ -2780,7 +2780,7 @@ dolphin/dvd/dvd.c:
 	.text       start:0x800D8828 end:0x800DB0DC
 	.data       start:0x80258E28 end:0x80258FA8
 	.bss        start:0x8026AD40 end:0x8026ADD8
-	.sdata      start:0x8029BE4C end:0x8029BE60
+	.sdata      start:0x8029BE48 end:0x8029BE60
 	.sbss       start:0x8029C310 end:0x8029C358
 
 dolphin/dvd/dvdqueue.c:

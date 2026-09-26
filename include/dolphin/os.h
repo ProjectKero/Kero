@@ -130,6 +130,9 @@ typedef struct OSBootInfo_s {
     u32 FSTMaxLength;
 } OSBootInfo;
 
+#define OS_BOOTINFO_MAGIC      0x0D15EA5E
+#define OS_BOOTINFO_MAGIC_JTAG 0xE5207C22
+
 typedef struct OSStopwatch {
     char* name;
     u32 hits;
@@ -187,6 +190,7 @@ void OSSetSoundMode(u32 mode);
 __declspec(weak) void OSReport(const char* msg, ...);
 __declspec(weak) void OSVReport(const char* msg, va_list list);
 __declspec(weak) void OSPanic(const char* file, int line, const char* msg, ...);
+#define OSErrorLine(line, ...) OSPanic(__FILE__, line, __VA_ARGS__)
 void OSFatal(GXColor fg, GXColor bg, const char* msg);
 
 #define OSRoundUp32B(x)   (((u32)(x) + 32 - 1) & ~(32 - 1))
