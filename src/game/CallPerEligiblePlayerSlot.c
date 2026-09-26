@@ -20,7 +20,7 @@
  * For each of the 4 player slots, if non-NULL and that player's own +0x10
  * bit 0x20000000 is CLEAR, calls `fn_8002299C(actorManager)` (still
  * undecompiled - only a bare 0-arg jump-table placeholder extern exists
- * elsewhere, game/sweep_data/sweep_data_80164714.c, unrelated to this real
+ * elsewhere, game/GameStates_2.c, unrelated to this real
  * 1-arg call shape).
  *
  * Confirmed via m2c + full ground-truth disasm cross-check

@@ -4,7 +4,7 @@
 int sprintf(char *s, const char *format, ...);
 
 /* Real global table, confirmed at .data:0x80164714 - see
- * game/sweep_data/sweep_data_80164714.c (independently re-derived via
+ * game/GameStates.c (independently re-derived via
  * decomp-toolkit's own relocation-confirmed reference object for the
  * unclaimed span this address used to sit in, matching this function's
  * own m2c-derived content exactly). Was a `static` local copy of this

@@ -132,7 +132,7 @@ extern f32 lbl_8029C97C; /* 5.0f */
  * m2c can't decode, `ps_abs`).
  *
  * The 31-way switch on `anim->74->7A` (jump table `jumptable_80164908`,
- * game/sweep_data/sweep_data_80164714.c) is - case-grouping, target
+ * game/GameStates_3.c) is - case-grouping, target
  * offsets, and callees - a byte-for-byte structural TWIN of
  * game/DispatchAttractModeAimReaction.c's own internal switch (same 5-way group at
  * `0x858`/cases 8,10,20,21,25; same 4-way group at `0x8E0`/cases
@@ -155,7 +155,7 @@ extern f32 lbl_8029C97C; /* 5.0f */
  *
  * Confirmed via m2c (build/GKREB2/asm/auto_01_800086E4_text.s, run
  * together with the jump table's own object,
- * build/GKREB2/asm/game/sweep_data/sweep_data_80164714.s, to resolve the
+ * build/GKREB2/asm/game/GameStates_3.s, to resolve the
  * `bctr` jump-table cross-object reference) plus full ground-truth disasm
  * cross-check of every M2C_ERROR spot (both `cror` combines, 1 fabsf gate,
  * 3 paired-single delta/ComputeDistance3D-shaped islands, the dot-product

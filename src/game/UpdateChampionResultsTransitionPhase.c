@@ -21,7 +21,7 @@
 
 extern void *g_levelData;
 extern s32 g_textClearColor;
-extern u32 lbl_80164824[3]; /* see game/sweep_data/sweep_data_80164714.c's own declaration */
+extern u32 lbl_80164824[3]; /* see game/GameStates_3.c's own declaration */
 
 extern f32 lbl_8029C900;
 extern f32 lbl_8029C914;

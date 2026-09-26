@@ -176,7 +176,7 @@ extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
  * NonMatching first pass: control flow/field offsets/call arguments
  * cross-checked against ground-truth disasm
  * (build/GKREB2/asm/auto_01_800114F4_text.s) and the self-relative
- * `jumptable_80166498` (game/sweep_data/sweep_data_80164714.c). All
+ * `jumptable_80166498` (game/GameStates_2.c). All
  * Gekko paired-single math hand-transcribed as inline asm via the
  * ASM_ADD3/ASM_SUB3/ASM_CROSS macros above (m2c cannot decode ps_*
  * math) - register choice inside each macro is a fixed internal

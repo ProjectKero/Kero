@@ -139,8 +139,8 @@ extern f32 lbl_8029CA60;
  *  - Finally, `ctx+0x778`'s champion-mode sub-state switch (the SAME field
  *    `game/LevelStateUpdate.c` already tracks as a "state 6 countdown",
  *    dispatched here via `jumptable_80166420` -
- *    see `game/sweep_data/sweep_data_80164714.c`'s own `fn_8000E3A4+0xNNNN`
- *    entries, RECONCILED here as this function's own internal switch, not
+ *    see this file's own `fn_8000E3A4+0xNNNN` entries (rejoined from the
+ *    old sweep file), RECONCILED here as this function's own internal switch, not
  *    a separate dispatch table): states 1/2/3/4 (each a champion-mode "vs"
  *    banner sub-phase) restart/refresh a localized rank/name banner via
  *    `GetScaleRecordType`/`fn_800A2114`/`fn_800A1BE0`, state 6 forwards to
