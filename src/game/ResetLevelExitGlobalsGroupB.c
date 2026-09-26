@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
+#include "game/OSInternalStateGap1a.h"
 
-extern s32 lbl_8029C0B0;
 extern s32 lbl_8029C0B4;
 
 /**

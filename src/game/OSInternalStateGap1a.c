@@ -112,7 +112,7 @@ u8 lbl_8029C0C4;
 u8 lbl_8029C0C0[0x4];
 u8 lbl_8029C0B8[0x8];
 u8 lbl_8029C0B4[0x4];
-u8 lbl_8029C0B0[0x4];
+s32 lbl_8029C0B0;  /* size 0x4 */
 u8 lbl_8029C0A8[0x8];
 u8 lbl_8029C0A4[0x4];
 u8 lbl_8029C0A0[0x4];
