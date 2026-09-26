@@ -43,5 +43,5 @@ void DrawIndexedLevelBox(u32 a, s8 b, u8 c) {
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
     MaybeFlushChannelState();
 
-    DrawFloatUvRectQuad((u8 *) lbl_801662F8 + a * 0x18, lbl_8029C9AC);
+    DrawFloatUvRectQuad((FloatUvRect *) lbl_801662F8 + a, lbl_8029C9AC);
 }
