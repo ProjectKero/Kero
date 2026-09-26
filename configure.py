@@ -268,14 +268,13 @@ elif args.warn == "error":
 # Metrowerks library flags
 cflags_runtime = [
     *cflags_base,
-    "-str reuse,pool,readonly",
+    "-str reuse,readonly",
     "-gccinc",
     "-common off",
     "-inline auto",
 ]
 
-# cflags_runtime for GC/1.2.5n, which lacks -gccinc; "-str reuse,pool,readonly"
-# regresses dolphin/* functions there.
+# cflags_runtime for GC/1.2.5n, which lacks -gccinc.
 cflags_runtime_125n = [
     *cflags_base,
     "-str reuse,readonly",
@@ -405,7 +404,7 @@ config.libs = [
             Object(Matching, "Runtime.PPCEABI.H/__va_arg.c"),
             Object(Matching, "Runtime.PPCEABI.H/runtime.c"),
             Object(Matching, "Runtime.PPCEABI.H/runtime_1.c"),
-            Object(NonMatching, "dolphin/Runtime/GCN_mem_alloc.c"),  # __sys_free: 2nd OSReport string address takes 3 instructions (retail 2)
+            Object(Matching, "dolphin/Runtime/GCN_mem_alloc.c"),
         ],
     },
     {

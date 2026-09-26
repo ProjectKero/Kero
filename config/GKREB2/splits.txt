@@ -3089,6 +3089,7 @@ Runtime.PPCEABI.H/runtime.c:
 
 dolphin/Runtime/GCN_mem_alloc.c:
 	.text       start:0x800F7CD4 end:0x800F7D8C
+	.rodata     start:0x80163A00 end:0x80163A78
 
 MSL/abort_exit.c:
 	.text       start:0x800F7D8C end:0x800F7E58
