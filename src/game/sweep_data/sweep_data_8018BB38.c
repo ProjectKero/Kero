@@ -97,18 +97,10 @@
 
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
+#include "game/sweep_data/sweep_data_80183BB8.h"
 
 #pragma force_active on
 
-typedef struct {
-    f32 valueA;
-    f32 valueB;
-    f32 valueC;
-    u8 pad0[0xC];
-    s32 frame;
-    s32 flag;
-    u8 pad1[0xC];
-} AnimCurveKeyF32;
 
 /* The lookahead-descriptor tag itself - see AnimCurveKeyF32's own comment
  * above for the full cross-validation that makes `nextKeyCount`/
@@ -118,7 +110,6 @@ typedef struct {
     u16 nextFinalFrame;
 } AnimCurveNextTag;
 
-extern u8 lbl_8018AF88[];
 extern u8 lbl_8018B0E8[];
 extern u8 lbl_8018B1C4[];
 extern u8 lbl_8018B37C[];
@@ -207,7 +198,7 @@ struct {
     },
     { 8, 40 },
     {
-        { (AnimCurveKeyF32*)lbl_8018AF88, { 5, 23 } },
+        { lbl_8018AF88, { 5, 23 } },
         { (AnimCurveKeyF32*)lbl_8018B0E8, { 5, 23 } },
         { (AnimCurveKeyF32*)lbl_8018B1C4, { 5, 23 } },
         { (AnimCurveKeyF32*)lbl_8018B37C, { 5, 23 } },

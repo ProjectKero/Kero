@@ -93,18 +93,10 @@
 
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
+#include "game/sweep_data/sweep_data_80183BB8.h"
 
 #pragma force_active on
 
-typedef struct {
-    f32 valueA;
-    f32 valueB;
-    f32 valueC;
-    u8 pad0[0xC];
-    s32 frame;
-    s32 flag;
-    u8 pad1[0xC];
-} AnimCurveKeyF32;
 
 /* The lookahead-descriptor tag itself - see AnimCurveKeyF32's own comment
  * above for the full cross-validation that makes `nextKeyCount`/
