@@ -6,7 +6,7 @@
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/fn_80140DE4.h"
 #include "game/ComputeDistanceHelpers.h"
-#include "game/fn_80041A14.h"
+#include "game/CalcProjectileRange.h"
 #include "game/fn_8003ED64.h"
 #include "game/MTRandomFloat.h"
 #include "game/QueryCollisionTreeRange.h"
@@ -97,7 +97,7 @@ extern void fn_801420F8(Mtx44 mtx, f32 angle, f32 pivot);
  * ground found) and the leftover velocity is tiny (or the terminal
  * value 0x7F), or bit 0x100 was set and the accumulated slide distance
  * (ComputeDistance3D) exceeds threshold, fires fn_800128F8 or spawns a
- * hit-reaction node (fn_80041A14 duration, fn_80040FEC probe,
+ * hit-reaction node (CalcProjectileSpeed duration, fn_80040FEC probe,
  * fn_8003ED64 spawn, fn_800224DC event 0xA) exactly like
  * UpdateCorridorFollowMovementState's own corridor-advance block.
  *
@@ -402,7 +402,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
                 f32 dur = MTRandomFloat();
 
                 *(f32 *) (marker + 0xc) = lbl_8029CB38;
-                *(f32 *) (marker + 0) = fn_80041A14((lbl_8029CAD0 * dist3D * dur) + lbl_8029CAE4, lbl_8029CB38, *(f32 *) (obj + 0x18));
+                *(f32 *) (marker + 0) = CalcProjectileSpeed((lbl_8029CAD0 * dist3D * dur) + lbl_8029CAE4, lbl_8029CB38, *(f32 *) (obj + 0x18));
                 *(f32 *) (marker + 0x24) = *(f32 *) (obj + 0xf8);
                 *(f32 *) (marker + 0x28) = *(f32 *) (obj + 0xfc);
                 *(f32 *) (marker + 0x2c) = *(f32 *) (obj + 0x100);

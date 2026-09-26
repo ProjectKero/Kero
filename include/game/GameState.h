@@ -943,7 +943,7 @@ extern PlayerKindPreset lbl_80168990[15];
  *    restore block, plus game/SetupLevelStateTurn.c's own newly-active-slot setup
  *    - all 5 sites compute the IDENTICAL expression
  *    `lbl_8029C8CC * *(f32*)(rec+0x24)` and feed it as the first
- *    (`target`) argument to `fn_80041A14(target, durationA, durationB)`
+ *    (`target`) argument to `CalcProjectileSpeed(target, durationA, durationB)`
  *    (not yet decompiled), whose result is then scaled by the
  *    `lbl_8016900C[field0x7B]` fade-table and stored into
  *    `g_levelData+0x300` (SetupLevelStateTurn's own top comment independently

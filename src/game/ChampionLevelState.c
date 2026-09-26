@@ -10,7 +10,6 @@
 #include "game/GetTextureCacheSlot.h"
 #include "game/fn_80006AA4.h"
 #include "game/fn_800224DC.h"
-#include "game/fn_80041A14.h"
 #include "game/ScaleRecord.h"
 #include "game/fn_800A2114.h"
 #include "game/ActivateSceneView.h"
@@ -266,7 +265,7 @@ extern s32 g_textClearColor;
  * `ComputeXZDistance` delta-vector subtraction, and the final rsqrt
  * refine). Several already-established headers project-wide had a
  * mismatched arity for this function's own real call sites
- * (`ActivateSceneView`/`fn_80041A14`/`fn_80134D70`/`SetActorReactionKindAndSwitchAnim`/
+ * (`ActivateSceneView`/`CalcProjectileSpeed`/`fn_80134D70`/`SetActorReactionKindAndSwitchAnim`/
  * `SetAnimChannelNodeFlag`) - this file follows the REAL confirmed-shorter/longer
  * signature at each of those, not m2c's own per-call-site guess.
  * `PlaceAimTurnChildActors` (the function physically preceding this one in the same
@@ -562,7 +561,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
 
                         M2C_FIELD(arg0, f32 *, 0x310) = (f32) M2C_FIELD(animLink, f32 *, 0x18);
                         M2C_FIELD(arg0, f32 *, 0x30C) = (f32) lbl_8029C96C;
-                        M2C_FIELD(arg0, f32 *, 0x300) = fn_80041A14(lbl_8029C8CC * M2C_FIELD(rec2, f32 *, 0x24), M2C_FIELD(arg0, f32 *, 0x30C), M2C_FIELD(arg0, f32 *, 0x310));
+                        M2C_FIELD(arg0, f32 *, 0x300) = CalcProjectileSpeed(lbl_8029C8CC * M2C_FIELD(rec2, f32 *, 0x24), M2C_FIELD(arg0, f32 *, 0x30C), M2C_FIELD(arg0, f32 *, 0x310));
                         M2C_FIELD(arg0, f32 *, 0x300) = (f32) (M2C_FIELD(arg0, f32 *, 0x300) * lbl_8016900C[M2C_FIELD(rec2, u8 *, 0x67)]);
                         {
                             s32 mode = M2C_FIELD(arg0, s32 *, 0x29C);

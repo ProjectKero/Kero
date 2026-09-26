@@ -14,7 +14,7 @@
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/fn_8003ED64.h"
 #include "game/fn_80040FEC.h"
-#include "game/fn_80041A14.h"
+#include "game/CalcProjectileRange.h"
 #include "game/fn_80006F3C.h"
 #include "game/fn_8003E3D4.h"
 #include "game/fn_8004F6A4.h"
@@ -294,7 +294,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
             angle = MTRandomFloat();
             marker = *(void **) (obj + 0x110);
             *(f32 *) ((u8 *) marker + 0xc) = lbl_8029CB38;
-            *(f32 *) ((u8 *) marker + 0x0) = fn_80041A14(lbl_8029CAD0 + angle, lbl_8029CB38, *(f32 *) (obj + 0x18));
+            *(f32 *) ((u8 *) marker + 0x0) = CalcProjectileSpeed(lbl_8029CAD0 + angle, lbl_8029CB38, *(f32 *) (obj + 0x18));
             *(s32 *) ((u8 *) marker + 0x24) = *(s32 *) (obj + 0xf8);
             *(s32 *) ((u8 *) marker + 0x28) = *(s32 *) (obj + 0xfc);
             *(s32 *) ((u8 *) marker + 0x2c) = *(s32 *) (obj + 0x100);

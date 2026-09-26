@@ -5,7 +5,7 @@
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/TransformPoint.h"
 #include "game/fn_800224DC.h"
-#include "game/fn_80041A14.h"
+#include "game/CalcProjectileRange.h"
 #include "game/fn_80134D70.h"
 #include "game/MTRandomFloat.h"
 #include "game/ComputeDistanceHelpers.h"
@@ -419,7 +419,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
                  * game/SetupLevelStateTurn.c) means f1 carries a genuinely
                  * dead/unconfirmed leftover value here; 0.0f is a
                  * placeholder, a known non-byte-exact residual. */
-                f32 speed = fn_80041A14(0.0f, lbl_8029D530, M2C_FIELD(anim, f32 *, 0x18));
+                f32 speed = CalcProjectileSpeed(0.0f, lbl_8029D530, M2C_FIELD(anim, f32 *, 0x18));
                 f32 rand = (f32) fn_80042AE8();
                 (void) dist;
                 fn_80022108(slot1C, 0, (Fmodf(MTRandomFloat(), lbl_8029D534) * rand) + speed, lbl_8029D530);

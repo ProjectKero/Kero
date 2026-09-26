@@ -1,8 +1,13 @@
 #include <dolphin/types.h>
 #include "game/SinCosPoly.h"
+#include "game/CalcProjectileRange.h"
+#include "game/FastSqrt.h"
+#include "game/PsVec.h"
 
 extern f32 kTwo; /* 2.0 */
 extern f32 kGravity; /* 9.81 - real-world gravitational acceleration (m/s^2), confirmed not guessed */
+extern f32 lbl_8029D278; /* 1.0f */
+extern f32 lbl_8029D2A8; /* smallest usable sin * cos */
 
 /**
  * @note Address: 0x80041998
@@ -23,4 +28,26 @@ f32 CalcProjectileRange(f32 speed, f32 angle, f32 divisor) {
     SinCosPoly(&sinValue, &cosValue, -angle);
 
     return (cosValue * (sinValue * (kTwo * (speed * speed)))) / (kGravity * divisor);
+}
+
+/**
+ * @note Address: 0x80041A14
+ * @note Size: 0xF4
+ *
+ * The inverse of CalcProjectileRange: the launch speed that carries a
+ * projectile `range` at `angle`, `sqrt(g * range * divisor / sin(2 * -angle))`.
+ * Returns 1.0f for (near-)horizontal or vertical angles, where no speed
+ * works.
+ *
+ * NonMatching: three multiplies take their operands in the other order.
+ */
+f32 CalcProjectileSpeed(f32 range, f32 angle, f32 divisor) {
+    f32 sinValue;
+    f32 cosValue;
+
+    SinCosPoly(&sinValue, &cosValue, -angle);
+    if (PsAbs(sinValue * cosValue) < lbl_8029D2A8) {
+        return lbl_8029D278;
+    }
+    return FastSqrt((kGravity * range * divisor) / (kTwo * cosValue * sinValue));
 }

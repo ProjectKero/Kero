@@ -12,7 +12,6 @@
 #include "game/fn_8000942C.h"
 #include "game/fn_8003ED64.h"
 #include "game/fn_80040FEC.h"
-#include "game/fn_80041A14.h"
 #include "game/fn_8012F588.h"
 #include "game/MTRandomFloat.h"
 #include "game/SharedConstants.h"
@@ -338,7 +337,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
         }
         return;
     case 22:
-        *(f32 *) (ctx + 0) = fn_80041A14(((f32 *) stack)[-1], *(f32 *) (ctx + 0xC), *(f32 *) (ctx + 0x10));
+        *(f32 *) (ctx + 0) = CalcProjectileSpeed(((f32 *) stack)[-1], *(f32 *) (ctx + 0xC), *(f32 *) (ctx + 0x10));
         return;
     case 23: {
         /* Real elevation-angle computation - CORRECTED (an earlier pass's

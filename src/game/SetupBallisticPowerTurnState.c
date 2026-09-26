@@ -7,7 +7,6 @@
 #include "game/GetTextureCacheSlot.h"
 #include "game/fn_80006AA4.h"
 #include "game/fn_800224DC.h"
-#include "game/fn_80041A14.h"
 #include "game/ScaleRecord.h"
 #include "game/fn_800A2114.h"
 #include "game/ActivateSceneView.h"
@@ -299,7 +298,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
             }
 
             M2C_FIELD(arg0, f32 *, 0x310) = (f32) M2C_FIELD(M2C_FIELD(anim, void **, 0x74), f32 *, 0x18);
-            M2C_FIELD(arg0, f32 *, 0x300) = fn_80041A14(lbl_8029E9D8 * velY, M2C_FIELD(arg0, f32 *, 0x30C), M2C_FIELD(arg0, f32 *, 0x310));
+            M2C_FIELD(arg0, f32 *, 0x300) = CalcProjectileSpeed(lbl_8029E9D8 * velY, M2C_FIELD(arg0, f32 *, 0x30C), M2C_FIELD(arg0, f32 *, 0x310));
             M2C_FIELD(arg0, f32 *, 0x304) = (f32) M2C_FIELD(arg0, f32 *, 0x300);
             if (cfg != NULL) {
                 M2C_FIELD(arg0, f32 *, 0x300) = (f32) M2C_FIELD(cfg, f32 *, 0x1C);

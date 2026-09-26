@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
 #include "game/fn_80006AA4.h"
-#include "game/fn_80041A14.h"
+#include "game/CalcProjectileRange.h"
 #include "game/fn_80011418.h"
 #include "game/fn_800112CC.h"
 #include "game/PoolNodeList.h"
@@ -36,7 +36,7 @@ typedef struct { void *item; void *unused; } SceneEntryPair;
  * i.e. an earlier call installed a value there that hasn't been
  * "confirmed" yet) and `kind` isn't 1/2/3, this finalizes it first: kind
  * 5 restores a saved value, kinds 4/12 recompute a fade-speed value via
- * `fn_80041A14` scaled by `lbl_8016900C[unk67]` (and again by
+ * `CalcProjectileSpeed` scaled by `lbl_8016900C[unk67]` (and again by
  * `lbl_8029C8D0` under a couple of extra conditions), then always resets
  * the pending flag and un/re-links the caption actor's pool node.
  *
@@ -88,12 +88,12 @@ s32 fn_80006AA4(s32 kind) {
                 break;
             case 12:
             case 4:
-                *(f32 *) (ctx + 0x300) = fn_80041A14(lbl_8029C8CC * *(f32 *) (rec + 0x24), *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
+                *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(lbl_8029C8CC * *(f32 *) (rec + 0x24), *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
                 *(f32 *) (ctx + 0x300) *= lbl_8016900C[*(u8 *) (rec + 0x67)];
                 /* Re-read `*(ctx+0x29C)` fresh here rather than reusing
                  * `pending` - r0 (which holds `pending` across the
                  * switch dispatch above) is caller-saved and doesn't
-                 * survive the `fn_80041A14` call, so keeping this as
+                 * survive the `CalcProjectileSpeed` call, so keeping this as
                  * the SAME named local forces the compiler to spill it
                  * into an extra callee-saved register (confirmed via
                  * ground-truth disasm: retail reloads via a fresh `lwz`
@@ -143,7 +143,7 @@ s32 fn_80006AA4(s32 kind) {
             if (*(u8 *) (rec + 0x67) != 0) {
                 *(u8 *) (rec + 0x67) -= 1;
             }
-            *(f32 *) (ctx + 0x300) = fn_80041A14(lbl_8029C8CC * *(f32 *) (rec + 0x24), *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
+            *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(lbl_8029C8CC * *(f32 *) (rec + 0x24), *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
             *(f32 *) (ctx + 0x300) *= lbl_8016900C[*(u8 *) (rec + 0x67)];
             if ((*(s32 *) (ctx + 0x29C) == 0xC) || (*(s32 *) (ctx + 0x29C) == 4) || (*(u32 *) (ctx + 4) & 0x200000)) {
                 *(f32 *) (ctx + 0x300) *= lbl_8029C8D0;
@@ -168,7 +168,7 @@ s32 fn_80006AA4(s32 kind) {
                     }
                 }
             }
-            *(f32 *) (ctx + 0x300) = fn_80041A14(lbl_8029C8CC * *(f32 *) (rec + 0x24), *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
+            *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(lbl_8029C8CC * *(f32 *) (rec + 0x24), *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
             *(f32 *) (ctx + 0x300) *= lbl_8016900C[*(u8 *) (rec + 0x67)];
             if ((*(s32 *) (ctx + 0x29C) == 0xC) || (*(s32 *) (ctx + 0x29C) == 4) || (*(u32 *) (ctx + 4) & 0x200000)) {
                 *(f32 *) (ctx + 0x300) *= lbl_8029C8D0;
@@ -184,7 +184,7 @@ s32 fn_80006AA4(s32 kind) {
     case 3:
         if (*(u8 *) (rec + 0x67) >= 4U) {
             *(u8 *) (rec + 0x67) = 3;
-            *(f32 *) (ctx + 0x300) = fn_80041A14(lbl_8029C8CC * *(f32 *) (rec + 0x24), *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
+            *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(lbl_8029C8CC * *(f32 *) (rec + 0x24), *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
             *(f32 *) (ctx + 0x300) *= lbl_8016900C[*(u8 *) (rec + 0x67)];
             if ((*(s32 *) (ctx + 0x29C) == 0xC) || (*(s32 *) (ctx + 0x29C) == 4) || (*(u32 *) (ctx + 4) & 0x200000)) {
                 *(f32 *) (ctx + 0x300) *= lbl_8029C8D0;

@@ -6,7 +6,7 @@
 #include "game/UpdateGroundLedgeProbeMovementState.h"
 #include "game/AdvanceAnimTimerAndEvaluate.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/fn_80041A14.h"
+#include "game/CalcProjectileRange.h"
 #include "game/MTRandomFloat.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
@@ -575,7 +575,7 @@ block_19:
                     angle = MTRandomFloat();
                     marker = *(void **) (obj + 0x110);
                     *(f32 *) ((u8 *) marker + 0xC) = lbl_8029CAD4;
-                    *(f32 *) ((u8 *) marker + 0x0) = fn_80041A14((lbl_8029CAE8 * angle) + lbl_8029CAE8, lbl_8029CAD4, *(f32 *) (obj + 0x18));
+                    *(f32 *) ((u8 *) marker + 0x0) = CalcProjectileSpeed((lbl_8029CAE8 * angle) + lbl_8029CAE8, lbl_8029CAD4, *(f32 *) (obj + 0x18));
                     *(s32 *) ((u8 *) marker + 0x24) = *(s32 *) (obj + 0xF8);
                     *(s32 *) ((u8 *) marker + 0x28) = *(s32 *) (obj + 0xFC);
                     *(s32 *) ((u8 *) marker + 0x2C) = *(s32 *) (obj + 0x100);

@@ -30,6 +30,13 @@ inline void AddVecInPlace(register Vec *a, register Vec *b) {
 #endif // clang-format on
 }
 
+inline f32 PsAbs(register f32 x) {
+#ifdef __MWERKS__ // clang-format off
+    asm { ps_abs x, x }
+#endif // clang-format on
+    return x;
+}
+
 /* dst = a + b */
 inline void AddVec(register Vec *dst, register Vec *a, register Vec *b) {
     register f32 axy;

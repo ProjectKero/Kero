@@ -4,7 +4,7 @@
 #include "game/fn_800AFFB4.h"
 #include "game/Scene.h"
 #include "game/GroundProbeAsm.h"
-#include "game/fn_80041A14.h"
+#include "game/CalcProjectileRange.h"
 #include "game/MTRandomFloat.h"
 #include "game/RotatePoint.h"
 #include "game/BuildRotationMatrices.h"
@@ -85,7 +85,7 @@ extern f32 lbl_8029CB80;
  * re-deriving a swing-duration bound (fn_800AFFB4's 2nd, differently-
  * shaped call, same case-1/2/3/default bound select as
  * game/UpdateYWindowMovementState.c's own sibling block) and spawning
- * a splash/impact hit-reaction node into `obj->0x110` (fn_80041A14
+ * a splash/impact hit-reaction node into `obj->0x110` (CalcProjectileSpeed
  * duration, fn_80040FEC probe, fn_8003ED64 spawn, fn_800224DC event
  * 0xB, InitRumbleChannelPattern) - same shared shape as
  * game/UpdateGroundProbeMovementState.c's own sibling block. Returns 2.
@@ -260,7 +260,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
                     *(f32 *) (self + 0x3c) = bound;
                 }
 
-                dur = fn_80041A14(lbl_8029CAD0 + MTRandomFloat(), lbl_8029CB38, *(f32 *) (companion + 0x18));
+                dur = CalcProjectileSpeed(lbl_8029CAD0 + MTRandomFloat(), lbl_8029CB38, *(f32 *) (companion + 0x18));
                 marker = *(u8 **) (companion + 0x110);
                 *(f32 *) (marker + 0xc) = lbl_8029CB38;
                 *(f32 *) (marker + 0) = dur;

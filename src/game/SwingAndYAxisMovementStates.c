@@ -14,7 +14,7 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/SwitchAnimChannel.h"
-#include "game/fn_80041A14.h"
+#include "game/CalcProjectileRange.h"
 #include "game/fn_8003ED64.h"
 #include "game/SeekAnimChannel.h"
 #include "game/fn_8003E3D4.h"
@@ -165,7 +165,7 @@ extern f32 lbl_8029CB80;
  * - case 15: runs a swing-duration sub-state-machine (`obj->0x46/0x47`,
  *   same shape as UpdateSwingRotationMovementState.c's own), and once `obj->0xB8` clears the
  *   segment's own duration threshold, either finishes (spawns a
- *   hit-reaction node via fn_80041A14/fn_80040FEC/fn_8003ED64,
+ *   hit-reaction node via CalcProjectileSpeed/fn_80040FEC/fn_8003ED64,
  *   SwitchAnimChannel/SeekAnimChannel state transition, advances the corridor
  *   cursor) or blends toward the segment midpoint. Falls through into
  *   the shared collision-dispatch tail.
@@ -323,7 +323,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                 u8 *marker = *(u8 **) (obj + 0x110);
 
                 *(f32 *) (marker + 0xc) = dur;
-                *(f32 *) (marker + 0) = fn_80041A14(lbl_8029CAFC * *(f32 *) (seg + 4), dur, *(f32 *) (obj + 0x18));
+                *(f32 *) (marker + 0) = CalcProjectileSpeed(lbl_8029CAFC * *(f32 *) (seg + 4), dur, *(f32 *) (obj + 0x18));
                 *(f32 *) (marker + 0x24) = *(f32 *) (obj + 0xf8);
                 *(f32 *) (marker + 0x28) = *(f32 *) (obj + 0xfc);
                 *(f32 *) (marker + 0x2c) = *(f32 *) (obj + 0x100);
@@ -1405,7 +1405,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
             angle = MTRandomFloat();
             marker = *(void **) (obj + 0x110);
             *(f32 *) ((u8 *) marker + 0xc) = lbl_8029CB38;
-            *(f32 *) ((u8 *) marker + 0x0) = fn_80041A14(lbl_8029CAD0 + angle, lbl_8029CB38, *(f32 *) (obj + 0x18));
+            *(f32 *) ((u8 *) marker + 0x0) = CalcProjectileSpeed(lbl_8029CAD0 + angle, lbl_8029CB38, *(f32 *) (obj + 0x18));
             *(s32 *) ((u8 *) marker + 0x24) = *(s32 *) (obj + 0xf8);
             *(s32 *) ((u8 *) marker + 0x28) = *(s32 *) (obj + 0xfc);
             *(s32 *) ((u8 *) marker + 0x2c) = *(s32 *) (obj + 0x100);
@@ -1909,7 +1909,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                             angle = MTRandomFloat();
                             marker = *(void **) (obj + 0x110);
                             *(f32 *) ((u8 *) marker + 0xc) = lbl_8029CB38;
-                            *(f32 *) ((u8 *) marker + 0x0) = fn_80041A14(lbl_8029CAD0 + angle, lbl_8029CB38, *(f32 *) (obj + 0x18));
+                            *(f32 *) ((u8 *) marker + 0x0) = CalcProjectileSpeed(lbl_8029CAD0 + angle, lbl_8029CB38, *(f32 *) (obj + 0x18));
                             *(s32 *) ((u8 *) marker + 0x24) = *(s32 *) (obj + 0xf8);
                             *(s32 *) ((u8 *) marker + 0x28) = *(s32 *) (obj + 0xfc);
                             *(s32 *) ((u8 *) marker + 0x2c) = *(s32 *) (obj + 0x100);

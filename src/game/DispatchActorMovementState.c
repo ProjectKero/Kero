@@ -11,7 +11,7 @@
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/fn_8003ED64.h"
 #include "game/fn_80040FEC.h"
-#include "game/fn_80041A14.h"
+#include "game/CalcProjectileRange.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/UpdateHitReactionMovementState.h"
 #include "game/PoolNodeList.h"
