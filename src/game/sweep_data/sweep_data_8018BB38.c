@@ -110,17 +110,6 @@ typedef struct {
     u16 nextFinalFrame;
 } AnimCurveNextTag;
 
-extern u8 lbl_8018B0E8[];
-extern u8 lbl_8018B1C4[];
-extern u8 lbl_8018B37C[];
-extern u8 lbl_8018B2A0[];
-extern u8 lbl_8018B458[];
-extern u8 lbl_8018B5B8[];
-extern u8 lbl_8018B694[];
-extern u8 lbl_8018B84C[];
-extern u8 lbl_8018B770[];
-extern u8 lbl_8018B928[];
-extern u8 lbl_8018BA5C[];
 
 AnimCurveKeyF32 lbl_8018BB38[5] = {
     { 0.0f, 0.0f, 0.0f, {0}, 0, 0, {0} },
@@ -199,17 +188,17 @@ struct {
     { 8, 40 },
     {
         { lbl_8018AF88, { 5, 23 } },
-        { (AnimCurveKeyF32*)lbl_8018B0E8, { 5, 23 } },
-        { (AnimCurveKeyF32*)lbl_8018B1C4, { 5, 23 } },
-        { (AnimCurveKeyF32*)lbl_8018B37C, { 5, 23 } },
-        { (AnimCurveKeyF32*)lbl_8018B2A0, { 8, 40 } },
-        { (AnimCurveKeyF32*)lbl_8018B458, { 5, 23 } },
-        { (AnimCurveKeyF32*)lbl_8018B5B8, { 5, 23 } },
-        { (AnimCurveKeyF32*)lbl_8018B694, { 5, 23 } },
-        { (AnimCurveKeyF32*)lbl_8018B84C, { 5, 23 } },
-        { (AnimCurveKeyF32*)lbl_8018B770, { 7, 40 } },
-        { (AnimCurveKeyF32*)lbl_8018B928, { 5, 23 } },
-        { (AnimCurveKeyF32*)lbl_8018BA5C, { 5, 23 } },
+        { lbl_8018B0E8, { 5, 23 } },
+        { lbl_8018B1C4, { 5, 23 } },
+        { lbl_8018B37C, { 5, 23 } },
+        { lbl_8018B2A0, { 8, 40 } },
+        { lbl_8018B458, { 5, 23 } },
+        { lbl_8018B5B8, { 5, 23 } },
+        { lbl_8018B694, { 5, 23 } },
+        { lbl_8018B84C, { 5, 23 } },
+        { lbl_8018B770, { 7, 40 } },
+        { lbl_8018B928, { 5, 23 } },
+        { lbl_8018BA5C, { 5, 23 } },
         { (AnimCurveKeyF32*)lbl_8018BB38, { 5, 23 } },
         { (AnimCurveKeyF32*)lbl_8018BCF0, { 5, 23 } },
         { (AnimCurveKeyF32*)lbl_8018BC14, { 7, 40 } },
