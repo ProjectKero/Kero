@@ -50,6 +50,7 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include "game/sweep_data/SweepRecords.h"
+#include "game/sweep_data/sweep_data_802331D0.h"
 
 #pragma force_active on
 
@@ -106,26 +107,6 @@ typedef struct SweepChainStats {
     u16 nextLastKey;      /* last record's `key` of the NEXT chain link's target */
 } SweepChainStats;
 
-extern u8 lbl_80239D28[];
-extern u8 lbl_80239D54[];
-extern u8 lbl_80239E04[];
-extern u8 lbl_80239F64[];
-extern u8 lbl_80239EB4[];
-extern u8 lbl_8023A014[];
-extern u8 lbl_8023A040[];
-extern u8 lbl_8023A0F0[];
-extern u8 lbl_8023A250[];
-extern u8 lbl_8023A1A0[];
-extern u8 lbl_8023A300[];
-extern u8 lbl_8023A32C[];
-extern u8 lbl_8023A3DC[];
-extern u8 lbl_8023A53C[];
-extern u8 lbl_8023A48C[];
-extern u8 lbl_8023A5EC[];
-extern u8 lbl_8023A618[];
-extern u8 lbl_8023A6C8[];
-extern u8 lbl_8023A828[];
-extern u8 lbl_8023A778[];
 extern u8 lbl_8023A8D8[];
 extern u8 lbl_8023A904[];
 extern u8 lbl_8023A9B4[];
@@ -439,26 +420,26 @@ struct {
     },
     { 1, 0 },
     {
-        { (void*)((u8*)lbl_80239D28), { 4, 31 } },
-        { (void*)((u8*)lbl_80239D54), { 4, 31 } },
-        { (void*)((u8*)lbl_80239E04), { 4, 31 } },
-        { (void*)((u8*)lbl_80239F64), { 4, 31 } },
-        { (void*)((u8*)lbl_80239EB4), { 1, 0 } },
-        { (void*)((u8*)lbl_8023A014), { 4, 35 } },
-        { (void*)((u8*)lbl_8023A040), { 4, 35 } },
-        { (void*)((u8*)lbl_8023A0F0), { 4, 35 } },
-        { (void*)((u8*)lbl_8023A250), { 4, 35 } },
-        { (void*)((u8*)lbl_8023A1A0), { 1, 0 } },
-        { (void*)((u8*)lbl_8023A300), { 4, 39 } },
-        { (void*)((u8*)lbl_8023A32C), { 4, 39 } },
-        { (void*)((u8*)lbl_8023A3DC), { 4, 39 } },
-        { (void*)((u8*)lbl_8023A53C), { 4, 39 } },
-        { (void*)((u8*)lbl_8023A48C), { 1, 0 } },
-        { (void*)((u8*)lbl_8023A5EC), { 4, 43 } },
-        { (void*)((u8*)lbl_8023A618), { 4, 43 } },
-        { (void*)((u8*)lbl_8023A6C8), { 4, 43 } },
-        { (void*)((u8*)lbl_8023A828), { 4, 43 } },
-        { (void*)((u8*)lbl_8023A778), { 1, 0 } },
+        { (void*)lbl_80239D28, { 4, 31 } },
+        { (void*)lbl_80239D54, { 4, 31 } },
+        { (void*)lbl_80239E04, { 4, 31 } },
+        { (void*)lbl_80239F64, { 4, 31 } },
+        { (void*)lbl_80239EB4, { 1, 0 } },
+        { (void*)lbl_8023A014, { 4, 35 } },
+        { (void*)lbl_8023A040, { 4, 35 } },
+        { (void*)lbl_8023A0F0, { 4, 35 } },
+        { (void*)lbl_8023A250, { 4, 35 } },
+        { (void*)lbl_8023A1A0, { 1, 0 } },
+        { (void*)lbl_8023A300, { 4, 39 } },
+        { (void*)lbl_8023A32C, { 4, 39 } },
+        { (void*)lbl_8023A3DC, { 4, 39 } },
+        { (void*)lbl_8023A53C, { 4, 39 } },
+        { (void*)lbl_8023A48C, { 1, 0 } },
+        { (void*)lbl_8023A5EC, { 4, 43 } },
+        { (void*)lbl_8023A618, { 4, 43 } },
+        { (void*)lbl_8023A6C8, { 4, 43 } },
+        { (void*)lbl_8023A828, { 4, 43 } },
+        { (void*)lbl_8023A778, { 1, 0 } },
         { (void*)((u8*)lbl_8023A8D8), { 4, 47 } },
         { (void*)((u8*)lbl_8023A904), { 4, 47 } },
         { (void*)((u8*)lbl_8023A9B4), { 4, 47 } },

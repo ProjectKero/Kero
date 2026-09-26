@@ -14,5 +14,25 @@ typedef struct {
 } RangeTripleEntry; /* sizeof == 44, confirmed against every blob size in this file */
 
 extern RangeTripleEntry lbl_802379FC[];
+extern RangeTripleEntry lbl_80239D28[];
+extern RangeTripleEntry lbl_80239D54[];
+extern RangeTripleEntry lbl_80239E04[];
+extern RangeTripleEntry lbl_80239EB4[];
+extern RangeTripleEntry lbl_80239F64[];
+extern RangeTripleEntry lbl_8023A014[];
+extern RangeTripleEntry lbl_8023A040[];
+extern RangeTripleEntry lbl_8023A0F0[];
+extern RangeTripleEntry lbl_8023A1A0[];
+extern RangeTripleEntry lbl_8023A250[];
+extern RangeTripleEntry lbl_8023A300[];
+extern RangeTripleEntry lbl_8023A32C[];
+extern RangeTripleEntry lbl_8023A3DC[];
+extern RangeTripleEntry lbl_8023A48C[];
+extern RangeTripleEntry lbl_8023A53C[];
+extern RangeTripleEntry lbl_8023A5EC[];
+extern RangeTripleEntry lbl_8023A618[];
+extern RangeTripleEntry lbl_8023A6C8[];
+extern RangeTripleEntry lbl_8023A778[];
+extern RangeTripleEntry lbl_8023A828[];
 
 #endif /* _GAME_SWEEP_DATA_SWEEP_DATA_802331D0 */
