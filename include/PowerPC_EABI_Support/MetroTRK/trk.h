@@ -27,7 +27,6 @@ DSError TRKDoUnsupported(TRKBuffer*);
 DSError TRKDoCPUType(TRKBuffer*);
 DSError TRKDoFlushCache(TRKBuffer*);
 
-void __TRK_copy_vectors();
 
 void SetBufferPosition(TRKBuffer*, u32);
 void SetTRKConnected(int);
