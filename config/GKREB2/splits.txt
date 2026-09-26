@@ -3102,7 +3102,7 @@ MSL/alloc.c:
 	.sbss       start:0x8029C528 end:0x8029C530
 
 game/OSInternalStateGap6a.c:
-	.sbss       start:0x8029C530 end:0x8029C540
+	.sbss       start:0x8029C530 end:0x8029C538
 
 MSL/ansi_files.c:
 	.text       start:0x800F83C0 end:0x800F84C8
@@ -3155,6 +3155,7 @@ MSL/string.c:
 
 MSL/uart_console_io.c:
 	.text       start:0x800FC360 end:0x800FC424
+	.sbss       start:0x8029C538 end:0x8029C540
 
 MSL/wchar_io.c:
 	.text       start:0x800FC424 end:0x800FC4AC

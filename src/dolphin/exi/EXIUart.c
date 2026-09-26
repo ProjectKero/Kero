@@ -1,6 +1,7 @@
 #include <dolphin/exi.h>
 #include <dolphin/os.h>
 #include "__os.h"
+#include "PowerPC_EABI_Support/MetroTRK/trk.h"
 
 static s32 Chan;
 static u32 Dev;
@@ -8,9 +9,7 @@ static u32 Enabled;
 static u32 BarnacleEnabled;
 
 // prototypes
-int InitializeUART(void);
 int ReadUARTN(void);
-int WriteUARTN(void *buf, u32 len);
 void __OSEnableBarnacle(s32 chan, u32 dev);
 
 static BOOL ProbeBarnacle(s32 chan, u32 dev, u32* revision) {
@@ -92,7 +91,7 @@ void __OSEnableBarnacle(s32 chan, u32 dev) {
     }
 }
 
-int InitializeUART(void) {
+UARTError InitializeUART(UARTBaudRate baudRate) {
     if (BarnacleEnabled == 0xA5FF005A) {
         return 0;
     }
@@ -112,53 +111,50 @@ int ReadUARTN(void) {
     return 4;
 }
 
-static int QueueLength(void) {
+static inline int QueueLength(void) {
     u32 cmd;
 
-    if (EXISelect(Chan, Dev, 3) == 0) {
+    if (!EXISelect(Chan, Dev, EXI_FREQ_8M)) {
         return -1;
     }
 
     cmd = 0x20010000;
-    EXIImm(Chan, &cmd, sizeof(cmd), EXI_WRITE, 0);
+    EXIImm(Chan, &cmd, sizeof(cmd), EXI_WRITE, NULL);
     EXISync(Chan);
-    EXIImm(Chan, &cmd, 1, EXI_READ, 0);
+    EXIImm(Chan, &cmd, 1, EXI_READ, NULL);
     EXISync(Chan);
     EXIDeselect(Chan);
-    return 0x10 - (cmd >> 0x18);
+    return 16 - (int) ((cmd >> 24) & 0xFF);
 }
 
-int WriteUARTN(void *buf, u32 len) {
-    BOOL enabled;
-    char *ptr;
-    int locked;
-    int error;
-    s32 qLen;
-    s32 xLen;
+UARTError WriteUARTN(const void* buf, u32 len) {
     u32 cmd;
+    BOOL enabled;
+    int qLen;
+    s32 xLen;
+    char* ptr;
+    BOOL locked;
+    u32 error;
 
-    if (Enabled - 0xA5FF0000 != 0x5A) {
+    if (Enabled != 0xA5FF005A) {
         return 2;
     }
 
     enabled = OSDisableInterrupts();
-    locked = EXILock(Chan, Dev, 0);
-    if (locked == 0) {
+    locked = EXILock(Chan, Dev, NULL);
+    if (!locked) {
         OSRestoreInterrupts(enabled);
         return 0;
     }
 
-    ptr = (char *) buf;
-    while ((u32) ptr - (u32) buf < len) {
-        if (*(s8 *) ptr == 0xA) {
-            *ptr = 0xD;
+    for (ptr = (char*) buf; ptr - (char*) buf < len; ptr++) {
+        if (*ptr == '\n') {
+            *ptr = '\r';
         }
-        ptr++;
     }
 
     error = 0;
     cmd = 0xA0010000;
-
     while (len != 0) {
         qLen = QueueLength();
         if (qLen < 0) {
@@ -166,27 +162,30 @@ int WriteUARTN(void *buf, u32 len) {
             break;
         }
 
-        if (qLen >= 0xC || qLen >= len) {
-            if (EXISelect(Chan, Dev, 3) == 0) {
-                error = 3;
+        if (qLen < 12 && qLen < len) {
+            continue;
+        }
+
+        if (!EXISelect(Chan, Dev, EXI_FREQ_8M)) {
+            error = 3;
+            break;
+        }
+
+        EXIImm(Chan, &cmd, sizeof(cmd), EXI_WRITE, NULL);
+        EXISync(Chan);
+
+        while (qLen != 0 && len != 0) {
+            if (qLen < 4 && qLen < len) {
                 break;
             }
-            EXIImm(Chan, &cmd, sizeof(cmd), 1, 0);
+            xLen = (len < 4) ? (s32) len : 4;
+            EXIImm(Chan, (void*) buf, xLen, EXI_WRITE, NULL);
+            buf = (const u8*) buf + xLen;
+            len -= xLen;
+            qLen -= xLen;
             EXISync(Chan);
-
-            while (qLen != 0 && len != 0) {
-                if (qLen < 4 && qLen < len) {
-                    break;
-                }
-                xLen = (len < 4) ? len : 4;
-                EXIImm(Chan, buf, xLen, 1, 0);
-                buf = (char *) buf + xLen;
-                len -= xLen;
-                qLen -= xLen;
-                EXISync(Chan);
-            }
-            EXIDeselect(Chan);
         }
+        EXIDeselect(Chan);
     }
 
     EXIUnlock(Chan);

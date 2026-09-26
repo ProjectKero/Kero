@@ -14,5 +14,4 @@
  * for the final linked main.dol to be correct - only the byte layout
  * matters. */
 
-u8 lbl_8029C538[0x8] __attribute__((aligned(8))); /* 8-aligned in retail - likely an s64/double */
 int errno;

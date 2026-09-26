@@ -175,7 +175,9 @@ void TRKProcessInput(TRKBufferID bufID);
 
 ////////// OTHER FUNCTIONS /////////
 DSError TRK_main(void);
+DSIOResult __TRK_write_console(u32 handle, u8* buffer, size_t* count, void* ref_con);
 UARTError InitializeUART(UARTBaudRate baudRate);
+UARTError WriteUARTN(const void* buf, u32 len);
 DSError TRKInitializeIntDrivenUART(u32, u32, u32, volatile u8**);
 int TRKPollUART();
 UARTError TRKReadUARTN(void*, u32);
