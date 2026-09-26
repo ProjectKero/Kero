@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include "game/GetLevelStateByte.h"
-
-extern void *lbl_8029C188;
+#include "game/AllocWidgetRecord.h"
 
 /**
  * @note Address: 0x80098A5C
@@ -13,7 +12,7 @@ extern void *lbl_8029C188;
  */
 s32 MaybeGetLevelStateByte(void) {
     if (lbl_8029C188 != NULL) {
-        return *(u8 *) ((u8 *) lbl_8029C188 + 1);
+        return *(lbl_8029C188 + 1);
     }
     return 0;
 }

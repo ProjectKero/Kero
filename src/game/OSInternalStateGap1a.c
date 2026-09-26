@@ -5,6 +5,7 @@
 #include "game/MainLoop.h"
 #include "game/PicwickState.h"
 #include "game/ResetLevelExitGlobalsGroupB.h"
+#include "game/AllocWidgetRecord.h"
 #include "game/HubItem.h"
 #include "game/SaveSlotSelectState.h"
 #include "game/UpdateVsArenaSetupState.h"
@@ -70,7 +71,8 @@ u8 lbl_8029C19C[0x4];
 VsArenaSetupState *g_vsArenaSetupState;
 u8 lbl_8029C194[0x4];
 void *g_padTriggerPopupManager;
-u8 lbl_8029C188[0x8];
+u8 lbl_8029C18C[0x4];
+u8 *lbl_8029C188;
 u8 lbl_8029C180[0x8];
 u8 lbl_8029C17C[0x4];
 u8 lbl_8029C178[0x4];

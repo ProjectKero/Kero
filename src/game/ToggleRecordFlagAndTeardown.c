@@ -2,8 +2,7 @@
 #include <game/GameHeap.h>
 #include "game/WidgetRecord.h"
 #include "game/SharedConstants.h"
-
-extern u8 *lbl_8029C188;
+#include "game/AllocWidgetRecord.h"
 /* MaybePlayUISound (0x800CC5E0) is a param-discarding thunk - it always
  * calls ForwardToSndFXStartEx(0x7f, 0x40) regardless of its own incoming arguments,
  * so different call sites pass whatever they independently computed

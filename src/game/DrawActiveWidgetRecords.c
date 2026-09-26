@@ -10,18 +10,7 @@
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/AlignedMtx44.h"
 #include "game/SharedConstants.h"
-
-/* The shared resource-load-record manager - see game/AllocWidgetRecord.c's
- * own extern comment for the full allocation-time layout (a `u8 count`
- * header at +0, an active-record bitset byte at +1, a cached
- * texture-cache-entry pointer at +4, `count` fixed-stride 0xD0-byte records
- * starting at +0x10). This function (like game/FreeAllWidgetRecords.c and
- * game/fn_800BB594.c, both confirmed via the same ground-truth disasm
- * cross-check) walks records starting at the manager pointer itself with
- * 0-based stride 0xD0 - i.e. its own `record + 0xNN` field offsets read
- * 0x10 lower than game/AllocWidgetRecord.c's own `record + 0x10 + 0xNN`
- * framing for what is numerically the same byte. */
-extern u8 *lbl_8029C188;
+#include "game/AllocWidgetRecord.h"
 
 extern const f32 lbl_8029EDA0; /* 1.0f - real value confirmed via direct DOL float read; same pooled literal as game/AllocWidgetRecord.c/game/fn_800BB594.c's own use */
 

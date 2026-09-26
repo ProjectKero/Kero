@@ -2,6 +2,7 @@
 #include <string.h>
 #include "game/Message.h"
 #include "game/WidgetRecord.h"
+#include "game/AllocWidgetRecord.h"
 
 /* Local extern rather than game/GameHeap.h's own `u32`(=`unsigned long`)-
  * typed prototype - real disasm cross-check (decomp-permuter search)
@@ -11,13 +12,6 @@
  * memory). */
 #include "game/GameHeap.h"
 #include "game/SharedConstants.h"
-
-/* The shared resource-load-record manager - see
- * game/ResetResourceRecordManager.c's own extern comment for the full
- * allocation-time layout (`u8 count` header at +0, an active-record
- * bitset byte at +1, a cached resource-slot pointer at +4, `count`
- * fixed-stride 0xD0-byte records starting at +0x10). */
-extern u8 *lbl_8029C188;
 
 extern const f32 lbl_8029EDA0; /* 1.0f - real value confirmed via direct DOL float read */
 

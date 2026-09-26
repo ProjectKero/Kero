@@ -1,20 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GameHeap.h"
 #include "game/ResetResourceSlotToUnloaded.h"
-
-/* The shared resource-load-record manager - see
- * game/ResetResourceRecordManager.c's own extern comment for the full
- * allocation-time layout (`u8 count` header at +0, an active-record
- * bitset byte at +1, a cached resource-slot pointer at +4, `count`
- * fixed-stride 0xD0-byte records starting at +0x10). This function walks
- * it with the exact same 0-based framing as ResetResourceRecordManager.c's
- * own (bug-fixed) release loop - `record` starts at `mgr` itself, so its
- * own +0x25/+0x34/+0x7C/+0x80 field offsets are each +0x10 above the
- * "real", AllocWidgetRecord.c-numbered record-relative offsets (+0x15
- * bit index, +0x24 buffer pointer, +0x6C flags, +0x70 second buffer
- * pointer - the exact same fields game/FreeRecordHeapBuffers.c releases
- * for one record). */
-extern u8 *lbl_8029C188;
+#include "game/AllocWidgetRecord.h"
 
 /**
  * @note Address: 0x800BB260

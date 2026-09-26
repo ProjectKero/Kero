@@ -4,20 +4,7 @@
 #include "game/GameState.h"
 #include "game/AdvanceMessageTypewriter.h"
 #include "game/SharedConstants.h"
-
-/* The shared resource-load-record manager blob - see
- * game/ResetResourceRecordManager.c's own extern comment for the
- * allocation-time layout (a `u8 count` header at +0, an active-record
- * bitset byte at +1, a cached resource-slot pointer at +4, `count`
- * fixed-stride 0xD0-byte records nominally starting at +0x10). This
- * function (like game/ResetResourceRecordManager.c's own release loop and
- * game/FreeAllWidgetRecords.c, both confirmed via the same ground-truth disasm
- * cross-check) instead walks records starting at the manager pointer
- * itself with 0-based stride 0xD0 - i.e. its own `record + 0xNN` field
- * offsets read 0x10 lower than ResetResourceRecordManager.c's own
- * `record + 0x10 + 0xNN` framing for what is numerically the same byte.
- */
-extern u8 *lbl_8029C188;
+#include "game/AllocWidgetRecord.h"
 
 extern const f32 lbl_8029EDA0; /* 1.0f - real value confirmed via direct DOL float read; the "phase reached the end" threshold, also used to snap the phase back to a fixed reset value */
 

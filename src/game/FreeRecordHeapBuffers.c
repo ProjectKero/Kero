@@ -1,8 +1,7 @@
 #include <dolphin/types.h>
 #include <game/GameHeap.h>
 #include "game/WidgetRecord.h"
-
-extern u8 *lbl_8029C188;
+#include "game/AllocWidgetRecord.h"
 
 /**
  * @note Address: 0x800BB074
