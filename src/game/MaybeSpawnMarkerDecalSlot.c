@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include "game/MaybeSpawnMarkerDecalSlot.h"
-#include "game/fn_8012F588.h"
-#include "game/FreeIndexedElementArray.h"
+#include "game/IndexedElementArray.h"
 #include "game/fn_800C98C0.h"
 
 #if defined(__MWERKS__)
@@ -25,7 +24,7 @@ extern f32 lbl_802510C0[20]; /* 5 corner groups x 4 floats {x,y,z/pad,delta} - s
  * already full. Looks up `arg1->0x14` (an index, u16) into `arg0`'s
  * own +0x2d8 table (stride >= 0x10, only the +8 field is read here) to
  * find `entry`, whose own +0x2e (u16) seeds the new slot's +0x14. Lazily
- * allocates an IndexedElementArray via fn_8012F588(4, 0x200, 0x100) -
+ * allocates an IndexedElementArray via CreateIndexedElementArray(4, 0x200, 0x100) -
  * same allocator/args as game/MaybeFlushActorMarkerQueue.c's own
  * `trail` local - into the slot's +0x18.
  *
@@ -48,7 +47,7 @@ extern f32 lbl_802510C0[20]; /* 5 corner groups x 4 floats {x,y,z/pad,delta} - s
  * back-pointer to `arg1` plus `farg0` itself into the slot, marks
  * `arg1`'s own +0x10 flags bit 0x40 (a "marker already spawned" latch,
  * plausibly), increments the slot count, and returns 1. Otherwise frees
- * the just-allocated (but empty) list via MaybeFreeIndexedElementArray
+ * the just-allocated (but empty) list via FreeIndexedElementArray
  * and returns 0 (also the return value whenever the slot array is
  * already full).
  *
@@ -87,7 +86,7 @@ s32 MaybeSpawnMarkerDecalSlot(void *arg0, void *arg1, void *unused, f32 farg0) {
         void *list;
 
         *(u16 *) (ctx + 0x14) = *(u16 *) (entry + 0x2e);
-        *(void **) (ctx + 0x18) = fn_8012F588(4, 0x200, 0x100);
+        *(void **) (ctx + 0x18) = CreateIndexedElementArray(4, 0x200, 0x100);
         list = *(void **) (ctx + 0x18);
 
         if (list != NULL) {
@@ -155,7 +154,7 @@ s32 MaybeSpawnMarkerDecalSlot(void *arg0, void *arg1, void *unused, f32 farg0) {
                 return 1;
             }
 
-            MaybeFreeIndexedElementArray(list);
+            FreeIndexedElementArray(list);
             *(void **) (ctx + 0x18) = NULL;
         }
     }

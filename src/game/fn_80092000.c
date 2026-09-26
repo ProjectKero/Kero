@@ -9,7 +9,7 @@
 #include "game/CopySceneSlotView.h"
 #include "game/fn_800224DC.h"
 #include "game/SetupVec3AddPairedSingle.h"
-#include "game/fn_8012F588.h"
+#include "game/IndexedElementArray.h"
 #include "game/fn_8003ED64.h"
 #include "game/fn_80040FEC.h"
 #include "game/ComputeDistanceHelpers.h"
@@ -160,7 +160,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
         CopySceneSlotView(scene, 2, 0);
 
         if ((u32) M2C_FIELD(ctx, u32 *, 0x378) == 0U) {
-            M2C_FIELD(ctx, void **, 0x378) = fn_8012F588(0xC, 0x100, 0x40);
+            M2C_FIELD(ctx, void **, 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
         }
         if (fn_80040FEC(ctx + 0x300, ctx + 0x354, 1) != 0) {
             fn_8003ED64(ctx + 0x300);

@@ -2,7 +2,7 @@
 #include "game/Scene.h"
 #include "game/GameSystem.h"
 #include "game/ActivateSceneView.h"
-#include "game/FreeIndexedElementArray.h"
+#include "game/IndexedElementArray.h"
 #include "game/sweep/fn_80010130.h"
 #include "game/InitAspectRatioStructAndPlaySound.h"
 #include "game/fn_800BDAA8.h"
@@ -75,7 +75,7 @@ s32 UpdateChampionPowerPhase(void *ctx_, PadSlot *pad) {
         *(s32 *) (ctx + 4) = (*(s32 *) (ctx + 4) & 0xBFFFFFFF) | 0x80000000;
 
         if (*(void **) (ctx + 0x378) != NULL) {
-            MaybeFreeIndexedElementArray(*(void **) (ctx + 0x378));
+            FreeIndexedElementArray(*(void **) (ctx + 0x378));
             *(void **) (ctx + 0x378) = NULL;
         }
 

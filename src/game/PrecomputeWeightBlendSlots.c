@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/fn_800A8E64.h"
-#include "game/fn_8012F47C.h"
+#include "game/IndexedElementArray.h"
 
 extern const f32 kFltMax; /* FLT_MAX - AABB min-init constant */
 extern const f32 kNegFltMax; /* -FLT_MAX - AABB max-init constant */
@@ -36,7 +36,7 @@ extern const f32 kNegFltMax; /* -FLT_MAX - AABB max-init constant */
  * Compacts the use-count array in place into a dense 1-based slot index
  * (`weightSlotCount`), bails with 0 if it exceeds 255. Computes an AABB
  * (`arg1->0x20..0x34`) over every used source vertex (`arg0->0x380->0x14`,
- * 0x24-byte-stride records, copied via `fn_8012F47C(arg0->0x394)`-
+ * 0x24-byte-stride records, copied via `PushIndexedElement(arg0->0x394)`-
  * allocated pool elements). Then, for each of the 64 possible weight
  * slots actually in the mask: allocates+fills one triangle-weight record
  * per matching `arg3` entry (pool `arg0->0x38C`) into
@@ -129,7 +129,7 @@ s32 PrecomputeWeightBlendSlots(void *arg0, void *arg1, s16 arg2, void *arg3, s16
         u8 *src = (u8 *) vtxBase;
         for (i = 0; i < srcCount; i++) {
             if (useCounts[i] != 0) {
-                f32 *dst = (f32 *) fn_8012F47C(*(void **) (a0 + 0x394));
+                f32 *dst = (f32 *) PushIndexedElement(*(void **) (a0 + 0x394));
                 f32 x, y, z;
 
                 memcpy(dst, src, 0x24);
@@ -179,7 +179,7 @@ s32 PrecomputeWeightBlendSlots(void *arg0, void *arg1, s16 arg2, void *arg3, s16
             *(s32 *) (slotPtr + 0x94) = *(s32 *) (*(u8 **) (a0 + 0x38C) + 8);
             for (j = 0; j < (s32) arg2; j++) {
                 if (i == (s32) *(u16 *) (tri + 0xC)) {
-                    s8 *out = (s8 *) fn_8012F47C(*(void **) (a0 + 0x38C));
+                    s8 *out = (s8 *) PushIndexedElement(*(void **) (a0 + 0x38C));
                     triOut++;
                     out[0] = (s8) ((u8) useCounts[*(u16 *) (tri + 0)] - 1);
                     out[1] = (s8) ((u8) useCounts[*(u16 *) (tri + 2)] - 1);
@@ -193,7 +193,7 @@ s32 PrecomputeWeightBlendSlots(void *arg0, void *arg1, s16 arg2, void *arg3, s16
             *(s32 *) (slotPtr + 0x1D4) = *(s32 *) (*(u8 **) (a0 + 0x390) + 8);
             for (j = 0; j < (s32) arg4; j++) {
                 if (i == (s32) *(u16 *) (quad + 0x10)) {
-                    s8 *out = (s8 *) fn_8012F47C(*(void **) (a0 + 0x390));
+                    s8 *out = (s8 *) PushIndexedElement(*(void **) (a0 + 0x390));
                     quadOut++;
                     out[0] = (s8) ((u8) useCounts[*(u16 *) (quad + 0)] - 1);
                     out[1] = (s8) ((u8) useCounts[*(u16 *) (quad + 2)] - 1);

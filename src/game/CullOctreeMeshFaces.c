@@ -3,7 +3,7 @@
 #include "game/CullOctreeMeshFaces.h"
 #include "game/OctreeNode.h"
 #include "game/PlaneOutcode.h"
-#include "game/ResizeIndexedElementArray.h"
+#include "game/IndexedElementArray.h"
 #include "game/SharedConstants.h"
 
 /**

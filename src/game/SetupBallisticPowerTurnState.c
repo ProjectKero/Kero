@@ -12,10 +12,9 @@
 #include "game/ActivateSceneView.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/SwitchAnimChannel.h"
-#include "game/fn_8012F588.h"
+#include "game/IndexedElementArray.h"
 #include "game/fn_80134D70.h"
 #include "game/FindNearestNodeAndStoreResult.h"
-#include "game/FreeIndexedElementArray.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/SceneViewHelpers.h"
 #include "game/Vec3NormalizeH.h"
@@ -378,7 +377,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
                                     if (M2C_FIELD(arg0, f32 *, 0x30C) < lbl_8029EA04) {
                                         u16 rank;
                                         if ((u32) M2C_FIELD(arg0, u32 *, 0x378) == 0U) {
-                                            M2C_FIELD(arg0, void **, 0x378) = fn_8012F588(0xC, 0x100, 0x40);
+                                            M2C_FIELD(arg0, void **, 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
                                         }
                                         if ((fn_80041610((u8 *) arg0 + 0x300, (u8 *) arg0 + 0x354, &rank) > 0) && ((s32) rank < (s16) M2C_FIELD(arg0, s16 *, 0x37C))) {
                                             done = 0;
@@ -396,11 +395,11 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
             }
 
             if ((u32) M2C_FIELD(arg0, u32 *, 0x378) != 0U) {
-                /* real 1-arg call - was called as MaybeFreeIndexedElementArray()
+                /* real 1-arg call - was called as FreeIndexedElementArray()
                  * with zero args, silently working only because the field
                  * just tested above was still register-resident (see
                  * kero_header_consolidation extern-cleanup sweep). */
-                MaybeFreeIndexedElementArray((void *) M2C_FIELD(arg0, u32 *, 0x378));
+                FreeIndexedElementArray((void *) M2C_FIELD(arg0, u32 *, 0x378));
                 M2C_FIELD(arg0, u32 *, 0x378) = 0U;
             }
             M2C_FIELD(arg0, f32 *, 0x36C) = (f32) M2C_FIELD(arg0, f32 *, 0x2DC);

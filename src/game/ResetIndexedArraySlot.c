@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ResetIndexedArraySlot.h"
-#include "game/FreeIndexedElementArray.h"
+#include "game/IndexedElementArray.h"
 
 /**
  * @note Address: 0x800AE1B8
@@ -8,7 +8,7 @@
  * @note Match: 100% (fuzzy)
  *
  * Frees and clears the indexed-array pointer at ctx+0x4C (if non-NULL, via
- * MaybeFreeIndexedElementArray), then resets ctx's own +8 (s16) to -1 and
+ * FreeIndexedElementArray), then resets ctx's own +8 (s16) to -1 and
  * +0x50 (s32) to 0. Only one direct `bl` caller found (0x800AD760), not yet
  * identified. Real struct/field names for ctx unconfirmed.
  */
@@ -16,7 +16,7 @@ void MaybeResetIndexedArraySlot(void *ctx) {
     void *array = *(void **) ((u8 *) ctx + 0x4C);
 
     if (array != 0) {
-        MaybeFreeIndexedElementArray(array);
+        FreeIndexedElementArray(array);
         *(void **) ((u8 *) ctx + 0x4C) = 0;
     }
     *(s16 *) ((u8 *) ctx + 8) = -1;

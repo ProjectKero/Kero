@@ -152,7 +152,7 @@ extern f32 lbl_8029CB74;
 #include "game/fn_8001267C.h" /* real 5th arg is void **hitOut (see its own header); this file's 3 call sites always pass literal 0 (NULL), compiles identically to the previous local `s32 zero` typing */
 #include "game/fn_8012B7E4.h"
 #include "game/GetReflectionAngle.h"
-#include "game/GetIndexedElementPtr.h"
+#include "game/IndexedElementArray.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/fn_800C98EC.h"
@@ -1439,7 +1439,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
  * then runs the same BuildNodeLocalToWorldMtx/RotatePoint +
  * fn_800B7328/fn_800B32D0 collision-probe dance as this cluster's other
  * members (independent copy, per the established branch-duplication
- * pattern) before falling back to a `MaybeGetIndexedElementPtr` search
+ * pattern) before falling back to a `GetIndexedElement` search
  * over nearby track nodes (via TestPointVsCollisionNode then
  * TestVerticalProbeVsCollisionNode) and finally the ground/ledge search
  * helpers (fn_800CA24C/fn_800C98EC) as a last resort.
@@ -1469,7 +1469,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
  * matching the same real dot-product argument shape every other real
  * caller of `GetReflectionAngle` project-wide already uses.
  *
- * 2026-09-10 (extern-cleanup sweep): MaybeGetIndexedElementPtr now via
+ * 2026-09-10 (extern-cleanup sweep): GetIndexedElement now via
  * the real game/GetIndexedElementPtr.h (u32 index, was locally s32) -
  * 76.1% -> 76.45% fuzzy (a register-allocation shift elsewhere in this
  * function, not a logic difference; game/UpdateHitReactionMovementState.c's own sibling
@@ -1898,7 +1898,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                 }
 
                 for (; (s32) cursor <= last; cursor++) {
-                    void *candidate = MaybeGetIndexedElementPtr(*(void **) (track + 0x78), cursor);
+                    void *candidate = GetIndexedElement(*(void **) (track + 0x78), cursor);
 
                     {
                         s32 flags2 = *(s32 *) (obj + 0);
@@ -1978,7 +1978,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                     if (idx >= (s32) count) {
                         idx = count - 1;
                     }
-                    candidate = MaybeGetIndexedElementPtr(*(void **) (track + 0x78), idx);
+                    candidate = GetIndexedElement(*(void **) (track + 0x78), idx);
 
                     {
                         s32 flags2 = *(s32 *) (obj + 0);
@@ -2273,7 +2273,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
  * - 5 or 23: once `+0xB8` clears a threshold, advances the corridor
  *   cursor (same `+0x110` track descriptor as this cluster's other
  *   members) and either searches nearby track nodes for a hit reaction
- *   partner (`MaybeGetIndexedElementPtr` + `TestPointVsCollisionNode`/
+ *   partner (`GetIndexedElement` + `TestPointVsCollisionNode`/
  *   `TestVerticalProbeVsCollisionNode`, same shape as
  *   game/UpdateCorridorFallbackSearchMovementState.c's own fallback search) or, once no partner is
  *   found, ticks a marker record (fn_8012B7E4/ComputeNormalizedDelta) and - once
@@ -2538,7 +2538,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                 }
 
                 for (; (s32) cursor2 <= last; cursor2++) {
-                    void *candidate = MaybeGetIndexedElementPtr(*(void **) (track2 + 0x78), cursor2);
+                    void *candidate = GetIndexedElement(*(void **) (track2 + 0x78), cursor2);
 
                     {
                         s32 flags2 = *(s32 *) (obj + 0);
@@ -2614,7 +2614,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                         if (idx >= (s32) count3) {
                             idx = count3 - 1;
                         }
-                        candidate2 = MaybeGetIndexedElementPtr(*(void **) (track3 + 0x78), idx);
+                        candidate2 = GetIndexedElement(*(void **) (track3 + 0x78), idx);
 
                         {
                             s32 flags2 = *(s32 *) (obj + 0);

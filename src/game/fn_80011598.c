@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/fn_80011598.h"
-#include "game/GetIndexedElementPtr.h"
+#include "game/IndexedElementArray.h"
 
 /**
  * @note Address: 0x80011598
@@ -15,7 +15,7 @@
  * index 0 (unclamped indicator); otherwise clamps it to at most
  * `tr->0x80 - 1` (an unsigned halfword count), setting a "clamped"
  * flag if it had to reduce it. Looks up the (possibly clamped) index
- * via `MaybeGetIndexedElementPtr(tr->0x78, index)`, copies the
+ * via `GetIndexedElement(tr->0x78, index)`, copies the
  * returned 12-byte record into `dest`, and returns the "clamped" flag
  * (1 if the index had to be reduced, 0 otherwise). Was previously
  * unclaimed; no real caller found via static analysis - may be
@@ -41,7 +41,7 @@ s32 fn_80011598(s32 a, void *dest) {
         }
     }
 
-    record = MaybeGetIndexedElementPtr(*(void **) (tr + 0x78), idx);
+    record = GetIndexedElement(*(void **) (tr + 0x78), idx);
 
     w1 = *(s32 *) ((u8 *) record + 4);
     w0 = *(s32 *) record;

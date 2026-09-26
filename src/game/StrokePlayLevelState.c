@@ -28,7 +28,7 @@
 #include "game/DrawChampionSceneFrame.h"
 #include "game/DispatchPlayerSubObjectsByKind.h"
 #include "game/fn_80007B88.h"
-#include "game/fn_8012F588.h"
+#include "game/IndexedElementArray.h"
 #include "game/LerpScreenFadeOverlay.h"
 #include "game/DrawChampionTrailMarkerDecal.h"
 #include "game/DrawChampionAimRibbon.h"
@@ -49,7 +49,6 @@
 #include "game/DolphinRuntimeState.h"
 
 #include "game/GameHeap.h"
-#include "game/FreeIndexedElementArray.h"
 #include "game/ConditionalHeapFree2.h"
 #include "game/MaybeReleaseObjectPoolNodes.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
@@ -446,7 +445,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         f32 t;
 
         if (trail == NULL) {
-            trail = fn_8012F588(4, 0x200, 0x100);
+            trail = CreateIndexedElementArray(4, 0x200, 0x100);
             *(void **) (ctx + 0x480) = trail;
         } else {
             *(s32 *) ((u8 *) trail + 8) = 0;
@@ -692,10 +691,10 @@ void ExitLevelStateStrokePlay(void) {
         GameHeapFree(*(void **) (ctx + 0x7B0));
     }
     if (*(void **) (ctx + 0x480) != NULL) {
-        MaybeFreeIndexedElementArray(*(void **) (ctx + 0x480));
+        FreeIndexedElementArray(*(void **) (ctx + 0x480));
     }
     if (*(void **) (ctx + 0x378) != NULL) {
-        MaybeFreeIndexedElementArray(*(void **) (ctx + 0x378));
+        FreeIndexedElementArray(*(void **) (ctx + 0x378));
     }
 
     fn_800101E4(ctx);

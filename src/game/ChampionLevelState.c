@@ -16,10 +16,9 @@
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/SwitchAnimChannel.h"
 #include "game/SetAnimChannelNodeFlag.h"
-#include "game/fn_8012F588.h"
+#include "game/IndexedElementArray.h"
 #include "game/fn_80134D70.h"
 #include "game/MTRandomFloat.h"
-#include "game/FreeIndexedElementArray.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/SceneViewHelpers.h"
 #include "game/fn_80008FAC.h"
@@ -637,7 +636,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                                         } else {
                                             if (M2C_FIELD(arg0, f32 *, 0x30C) < lbl_8029C924) {
                                                 if ((u32) M2C_FIELD(arg0, u32 *, 0x378) == 0U) {
-                                                    M2C_FIELD(arg0, void **, 0x378) = fn_8012F588(0xC, 0x100, 0x40);
+                                                    M2C_FIELD(arg0, void **, 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
                                                 }
                                                 if ((fn_80041610((u8 *) arg0 + 0x300, (u8 *) arg0 + 0x354, &sp1C) > 0) && ((s32) sp1C < (s16) M2C_FIELD(arg0, s16 *, 0x37C))) {
                                                     var_r22 = 0;
@@ -659,11 +658,11 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                         }
 
                         if ((u32) M2C_FIELD(arg0, u32 *, 0x378) != 0U) {
-                            /* real 1-arg call - was called as MaybeFreeIndexedElementArray()
+                            /* real 1-arg call - was called as FreeIndexedElementArray()
                              * with zero args, silently working only because the
                              * field just tested above was still register-resident
                              * (see kero_header_consolidation extern-cleanup sweep). */
-                            MaybeFreeIndexedElementArray((void *) M2C_FIELD(arg0, u32 *, 0x378));
+                            FreeIndexedElementArray((void *) M2C_FIELD(arg0, u32 *, 0x378));
                             M2C_FIELD(arg0, u32 *, 0x378) = 0U;
                         }
                         M2C_FIELD(arg0, f32 *, 0x36C) = (f32) M2C_FIELD(arg0, f32 *, 0x2DC);
@@ -1035,7 +1034,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                 f32 t;
 
                 if (trail == NULL) {
-                    trail = fn_8012F588(4, 0x200, 0x100);
+                    trail = CreateIndexedElementArray(4, 0x200, 0x100);
                     *(void **) (ctx + 0x480) = trail;
                 } else {
                     *(s32 *) ((u8 *) trail + 8) = 0;
@@ -1264,7 +1263,7 @@ void UpdateLevelState(s32 elapsedFrames) {
  * confirmed 1-arg signature - `include/... ConditionalHeapFree2.c`),
  * `fn_8006D49C(g_levelData+0x808)`, then conditionally frees 3 more
  * sub-allocations (`+0x7B0`, `+0x480`, `+0x378`) via `GameHeapFree`/
- * `MaybeFreeIndexedElementArray` (only when each pointer is non-NULL -
+ * `FreeIndexedElementArray` (only when each pointer is non-NULL -
  * m2c mis-rendered these 3 calls as 0-arg due to the same "wrong call
  * argument" class this project has hit before: the pointer is loaded
  * once for the `cmplwi`/`beq` guard and stays live in r3 across the
@@ -1407,10 +1406,10 @@ void ExitLevelState(void) {
         GameHeapFree(*(void **) (ctx + 0x7B0));
     }
     if (*(void **) (ctx + 0x480) != NULL) {
-        MaybeFreeIndexedElementArray(*(void **) (ctx + 0x480));
+        FreeIndexedElementArray(*(void **) (ctx + 0x480));
     }
     if (*(void **) (ctx + 0x378) != NULL) {
-        MaybeFreeIndexedElementArray(*(void **) (ctx + 0x378));
+        FreeIndexedElementArray(*(void **) (ctx + 0x378));
     }
 
     fn_800101E4(ctx);

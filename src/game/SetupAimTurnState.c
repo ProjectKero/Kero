@@ -7,7 +7,7 @@
 #include "game/PlayUISound.h"
 #include "game/fn_800224DC.h"
 #include "game/SetupVec3AddPairedSingle.h"
-#include "game/fn_8012F588.h"
+#include "game/IndexedElementArray.h"
 #include "game/fn_8003ED64.h"
 #include "game/fn_80040FEC.h"
 #include "game/fn_80095534.h"
@@ -49,7 +49,7 @@ extern f32 lbl_8029EA40;
  * turn (`arg0->2 == 0`), sets up the active-slot targeting reticle
  * (`PlaceAimTurnChildActors`/`MaybeSetTargetIdAndFlag`/`fn_800224DC`) and aim
  * trail render state (`ActivateSceneView`/`SetupVec3AddPairedSingle`/`fn_800BDAA8`),
- * ensures a spline-cache buffer exists (`fn_8012F588`), and evaluates
+ * ensures a spline-cache buffer exists (`CreateIndexedElementArray`), and evaluates
  * one spline step (`fn_80040FEC`/`fn_8003ED64`). Then handles the
  * current pad-input event mask (`arg1->8`), an aim-camera state
  * transition (`ActivateSceneView`/`fn_800BD73C`/`fn_800BD6A8`/`SetupAimTrailMarker`),
@@ -109,7 +109,7 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
         fn_800BDAA8(dst2, (u8 *) arg0 + 0x324, 0);
         CopySceneSlotView(scene, 2, 0);
         if ((u32) M2C_FIELD(arg0, u32 *, 0x378) == 0U) {
-            M2C_FIELD(arg0, void **, 0x378) = fn_8012F588(0xC, 0x100, 0x40);
+            M2C_FIELD(arg0, void **, 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
         }
         if (fn_80040FEC((u8 *) arg0 + 0x300, (u8 *) arg0 + 0x354, 1) != 0) {
             fn_8003ED64((u8 *) arg0 + 0x300);

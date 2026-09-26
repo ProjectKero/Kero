@@ -34,7 +34,7 @@
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/DrawChampionAimRibbon.h"
 #include "game/DrawChampionTrailMarkerDecal.h"
-#include "game/fn_8012F588.h"
+#include "game/IndexedElementArray.h"
 #include "game/SinPoly.h"
 #include "game/LerpScreenFadeOverlay.h"
 #include "game/DriveRumbleMotor.h"
@@ -400,7 +400,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
         f32 t;
 
         if (trail == NULL) {
-            trail = fn_8012F588(4, 0x200, 0x100);
+            trail = CreateIndexedElementArray(4, 0x200, 0x100);
             *(void **) (ctx + 0x480) = trail;
         } else {
             *(s32 *) ((u8 *) trail + 8) = 0;

@@ -3,7 +3,7 @@
 #include "game/Scene.h"
 #include "game/GameState.h"
 #include "game/GameHeap.h"
-#include "game/FreeIndexedElementArray.h"
+#include "game/IndexedElementArray.h"
 #include "game/ConditionalHeapFree2.h"
 #include "game/MaybeReleaseObjectPoolNodes.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
@@ -141,10 +141,10 @@ void MaybeExitLevelStateAttractMode(void) {
         GameHeapFree(*(void **) (ctx + 0x7B0));
     }
     if (*(void **) (ctx + 0x480) != NULL) {
-        MaybeFreeIndexedElementArray(*(void **) (ctx + 0x480));
+        FreeIndexedElementArray(*(void **) (ctx + 0x480));
     }
     if (*(void **) (ctx + 0x378) != NULL) {
-        MaybeFreeIndexedElementArray(*(void **) (ctx + 0x378));
+        FreeIndexedElementArray(*(void **) (ctx + 0x378));
     }
 
     fn_800101E4(ctx);

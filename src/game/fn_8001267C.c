@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/fn_8001267C.h"
-#include "game/GetIndexedElementPtr.h"
+#include "game/IndexedElementArray.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/RotatePoint.h"
 #include "game/fn_800AFC50.h"
@@ -24,7 +24,7 @@ extern f32 lbl_8029CAF8; /* 0.75f */
  * Ground/ledge-probe search helper - see include/game/fn_8001267C.h's own
  * comment for the real signature derivation. `obj->0x110` owns the same
  * `track` descriptor documented across this cluster's siblings (`track->
- * 0x78` an indexed Vec3 array context passed to `MaybeGetIndexedElementPtr`,
+ * 0x78` an indexed Vec3 array context passed to `GetIndexedElement`,
  * `track->0x7e` the current cursor, `track->0x80` its count, `track->0x94`
  * a 2nd, distinct loop-iteration count).
  *
@@ -67,7 +67,7 @@ s32 fn_8001267C(void *actor, void *obj, s32 kind, s32 *pos, void **hitOut) {
 
     if (nextIdx >= (s32) count) {
         void *ctx = *(void **) (track + 0x78);
-        s32 *elem = (s32 *) MaybeGetIndexedElementPtr(ctx, (u32) (count - 1));
+        s32 *elem = (s32 *) GetIndexedElement(ctx, (u32) (count - 1));
         pos[0] = elem[0];
         pos[1] = elem[1];
         pos[2] = elem[2];
@@ -80,7 +80,7 @@ s32 fn_8001267C(void *actor, void *obj, s32 kind, s32 *pos, void **hitOut) {
 
     {
         void *ctx = *(void **) (track + 0x78);
-        s32 *elem = (s32 *) MaybeGetIndexedElementPtr(ctx, (u32) nextIdx);
+        s32 *elem = (s32 *) GetIndexedElement(ctx, (u32) nextIdx);
         pos[0] = elem[0];
         pos[1] = elem[1];
         pos[2] = elem[2];

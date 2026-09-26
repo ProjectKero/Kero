@@ -2,7 +2,7 @@
 #include "game/MaybeFlushActorMarkerQueue.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/RenderPipelineState.h"
-#include "game/fn_8012F588.h"
+#include "game/IndexedElementArray.h"
 #include "game/DrawEngineFlush.h"
 #include "game/MaybeDrawActorMarkerGeometry.h"
 #include "game/GetIndirectArrayField0x8.h"
@@ -38,9 +38,9 @@ extern f32 lbl_8029ED20;
  *
  * If `queue->unk50` (current queued-node count) is nonzero:
  * 1. Lazily allocates an IndexedElementArray at +0x4C the first time
- *    it's needed (`fn_8012F588(4, 0x200, 0x100)` - the same allocator
+ *    it's needed (`CreateIndexedElementArray(4, 0x200, 0x100)` - the same allocator
  *    game/LevelStateUpdate.c's own `trail` local already calls with
- *    identical args; freed via MaybeFreeIndexedElementArray inside
+ *    identical args; freed via FreeIndexedElementArray inside
  *    MaybeResetIndexedArraySlot).
  * 2. Ensures message-texture resource slot 7 is loaded
  *    (`fn_800B9AEC(7)`/`fn_800B9AAC(7)` - the same "is loaded / kick
@@ -108,7 +108,7 @@ void MaybeFlushActorMarkerQueue(void *queue) {
         u8 *walk;
 
         if (*(void **) (ctx + 0x4C) == NULL) {
-            *(void **) (ctx + 0x4C) = fn_8012F588(4, 0x200, 0x100);
+            *(void **) (ctx + 0x4C) = CreateIndexedElementArray(4, 0x200, 0x100);
         }
 
         if (fn_800B9AEC(7) == 0) {

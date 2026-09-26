@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/FreeRenderSlotWeightBlendData.h"
-#include "game/FreeIndexedElementArray.h"
+#include "game/IndexedElementArray.h"
 #include "game/GameHeap.h"
 
 extern const f32 kFltMax; /* FLT_MAX - AABB min-reset constant, see game/PrecomputeWeightBlendSlots.c's own comment */
@@ -30,33 +30,33 @@ void FreeRenderSlotWeightBlendData(void *actor) {
 
     if ((a = (u8 *) actor) != NULL) {
         if (*(void **) (a + 0x374) != NULL) {
-            MaybeFreeIndexedElementArray(*(void **) (a + 0x374));
+            FreeIndexedElementArray(*(void **) (a + 0x374));
         }
         if (*(void **) (a + 0x380) != NULL) {
-            MaybeFreeIndexedElementArray(*(void **) (a + 0x380));
+            FreeIndexedElementArray(*(void **) (a + 0x380));
         }
         if (*(void **) (a + 0x384) != NULL) {
-            MaybeFreeIndexedElementArray(*(void **) (a + 0x384));
+            FreeIndexedElementArray(*(void **) (a + 0x384));
         }
         if (*(void **) (a + 0x388) != NULL) {
-            MaybeFreeIndexedElementArray(*(void **) (a + 0x388));
+            FreeIndexedElementArray(*(void **) (a + 0x388));
         }
         if (*(void **) (a + 0x38C) != NULL) {
-            MaybeFreeIndexedElementArray(*(void **) (a + 0x38C));
+            FreeIndexedElementArray(*(void **) (a + 0x38C));
         }
         if (*(void **) (a + 0x390) != NULL) {
-            MaybeFreeIndexedElementArray(*(void **) (a + 0x390));
+            FreeIndexedElementArray(*(void **) (a + 0x390));
         }
         if (*(void **) (a + 0x394) != NULL) {
-            MaybeFreeIndexedElementArray(*(void **) (a + 0x394));
+            FreeIndexedElementArray(*(void **) (a + 0x394));
         }
         if (*(void **) (a + 0x398) != NULL) {
-            MaybeFreeIndexedElementArray(*(void **) (a + 0x398));
+            FreeIndexedElementArray(*(void **) (a + 0x398));
         }
 
         for (i = 0, elem = a; i < *(s32 *) (a + 0x39C); elem += 0x1C, i++) {
             if (*(void **) (elem + 0x3B8) != NULL) {
-                MaybeFreeIndexedElementArray(*(void **) (elem + 0x3B8));
+                FreeIndexedElementArray(*(void **) (elem + 0x3B8));
             }
         }
 
