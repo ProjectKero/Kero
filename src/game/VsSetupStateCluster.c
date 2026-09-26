@@ -26,7 +26,7 @@
 #include "game/ConfigurePadRepeatState.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/game.h"
-#include "game/fn_80063B10.h"
+#include "game/LayoutGlyphCells.h"
 #include "game/LevelTransitionParams.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
@@ -263,7 +263,7 @@ void MaybeExitVsSetupState(void) {
  * 6) Same shape for +0xB20 (base 0xF OR'd with 7 more two-bit-OR'd
  *    conditions - 11 bits total, matching that same file's "11 = the
  *    real frog count").
- * 7) 3 calls to fn_80063B10 copying lbl_8014A740's own +0x2C/+0x9C/
+ * 7) 3 calls to LayoutGlyphCellsLfLines copying lbl_8014A740's own +0x2C/+0x9C/
  *    +0x10C sub-tables into 3 0x300-byte text-panel buffers at the
  *    wizard's own +0x84/+0x384/+0x684, each storing its own return byte
  *    at +0x81/+0x82/+0x83.
@@ -441,9 +441,9 @@ void MaybeInitVsSetupState(void) {
         M2C_FIELD(w, s32 *, 0xB20) |= 0x400;
     }
 
-    M2C_FIELD(w, u8 *, 0x81) = fn_80063B10(w + 0x84, table->totalScoreModeText, 0x80, 0x14B, 0x1A);
-    M2C_FIELD(w, u8 *, 0x82) = fn_80063B10(w + 0x384, table->holeMatchModeText, 0x80, 0x14B, 0x1A);
-    M2C_FIELD(w, u8 *, 0x83) = fn_80063B10(w + 0x684, table->noHumanPlayerText, 0x80, 0x15F, 0x1A);
+    M2C_FIELD(w, u8 *, 0x81) = LayoutGlyphCellsLfLines((GlyphCell *) (w + 0x84), table->totalScoreModeText, 0x80, 0x14B, 0x1A);
+    M2C_FIELD(w, u8 *, 0x82) = LayoutGlyphCellsLfLines((GlyphCell *) (w + 0x384), table->holeMatchModeText, 0x80, 0x14B, 0x1A);
+    M2C_FIELD(w, u8 *, 0x83) = LayoutGlyphCellsLfLines((GlyphCell *) (w + 0x684), table->noHumanPlayerText, 0x80, 0x15F, 0x1A);
 
     {
         void *viewport = scene->activeView;

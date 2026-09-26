@@ -1083,7 +1083,7 @@ game/FreeType3ActorExtraDataResources.c:
 	.text       start:0x800638D4 end:0x80063A08
 
 game/LayoutGlyphCells.c:
-	.text       start:0x80063C18 end:0x80063D0C
+	.text       start:0x80063A08 end:0x80063D0C
 
 game/ShopStateUpdate.c:
 	.text       start:0x80063D0C end:0x80063F84
