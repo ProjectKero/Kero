@@ -13,7 +13,7 @@
  * undecompiled:
  *  - fn_8007A068 (0x8007A214, 1 site) - the same 0x2C4-byte dispatcher
  *    that also calls PopReadedBuffer2 twice.
- *  - fn_80079C28 (0x80079C40, 1 site) - the THP movie player's audio
+ *  - AudioDecoder (0x80079C40, 1 site) - the THP movie player's audio
  *    decode thread: receives a frame from THIS queue (0x1A50), resolves
  *    its component table, calls THPAudioDecode for each audio component
  *    (type 1), then sends the frame on via PushReadedBuffer2

@@ -6,8 +6,7 @@
 #include "game/GameHeap.h"
 #include "game/ServiceLargeStreamBuffer.h"
 #include "game/ThpPlayer.h"
-#include "game/fn_80079CFC.h"
-#include "game/fn_80079D40.h"
+
 #include "game/fn_8007A32C.h"
 #include "game/fn_8007A600.h"
 #include "game/fn_8007A370.h"
@@ -245,7 +244,7 @@ void ThpPlayerStop(ThpPlayer *player) {
         }
         fn_8007A32C(player);
         if (player->audioExist) {
-            fn_80079CFC(player);
+            AudioDecodeThreadCancel(player);
         }
         while (PopUsedTextureSet(player) != NULL) {
         }
@@ -362,7 +361,7 @@ BOOL ThpPlayerPrepare(ThpPlayer *player, s32 frame, u8 flag, s32 audioTrack) {
         InitAllMessageQueue(player);
         fn_8007A370(player);
         if (player->audioExist) {
-            fn_80079D40(player);
+            AudioDecodeThreadStart(player);
         }
         if (!player->isOnMemory) {
             fn_8007A644(player);

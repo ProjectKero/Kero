@@ -1304,17 +1304,8 @@ game/SetActorExtraDataIntField0x74.c:
 game/SetActorExtraDataFlag0x2At0x21.c:
 	.text       start:0x800798BC end:0x800798E0
 
-game/ReceiveQueueMessage.c:
-	.text       start:0x80079AA4 end:0x80079AE4
-
-game/SendQueueMessage.c:
-	.text       start:0x80079AE4 end:0x80079B0C
-
-game/fn_80079D40.c:
-	.text       start:0x80079CFC end:0x80079D70
-
 game/ThpAudioDecode.c:
-	.text       start:0x80079D70 end:0x80079E10
+	.text       start:0x80079AA4 end:0x80079E10
 
 game/ReceiveQueueMessage2.c:
 	.text       start:0x80079E10 end:0x80079E50

@@ -926,10 +926,7 @@ config.libs = [
             Object(Matching, "game/ScorecardState.c"),
             Object(NonMatching, "game/ScorecardStateInit.c"),
             Object(Matching, "game/SetActorExtraDataFlag0x2At0x21.c"),
-            Object(Matching, "game/ReceiveQueueMessage.c"),
-            Object(Matching, "game/fn_80079D40.c"),  # fn_80079D40 (0x80079D40, size 0x30): if a's own +0x1b08 word is nonzero, resumes the OSThread embedded at a's own +0x1b10 via OSResumeThread. Was previously unclaimed - TRUE 0 diff confirmed, sole real caller (0x8007bd28) itself still fully unclaimed.
             Object(Matching, "game/ThpAudioDecode.c"),
-            Object(NonMatching, "game/SendQueueMessage.c"),  # MaybeSendQueueMessage (was fn_80079AE4): 2/10 words differ (instruction-scheduling plateau, see file's own comment) - OSSendMessage to the queue at ctx+0x2E2C with flags 0; real disasm never sets up a msg value (uninitialized local reproduces it). 3 bl callers found, none yet identified.
             Object(Matching, "game/ReceiveQueueMessage2.c"),
             Object(Matching, "game/fn_8007A370.c"),  # fn_8007A370 (0x8007A370, size 0x30): if a's own +0x2e84 word is nonzero, resumes the OSThread embedded at a's own +0x2e88 via OSResumeThread. Same shape as game/fn_80079D40.c. Was previously unclaimed - TRUE 0 diff confirmed, sole real caller (0x8007bd14) itself still fully unclaimed.
             Object(Matching, "game/ThpVideoDecode.c"),

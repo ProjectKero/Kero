@@ -144,8 +144,10 @@ typedef struct ThpPlayer {
 extern ThpPlayer *g_thpPlayer;
 
 /* Still undecompiled parts of the player: */
-void *fn_80079B0C(void *param); /* AudioDecoderForOnMemory */
-void *fn_80079C28(void *param); /* AudioDecoder */
+void *AudioDecoderForOnMemory(ThpPlayer *player);
+void *AudioDecoder(ThpPlayer *player);
+void AudioDecodeThreadCancel(ThpPlayer *player);
+void AudioDecodeThreadStart(ThpPlayer *player);
 void *fn_80079E78(void *param); /* VideoDecoderForOnMemory */
 void *fn_8007A068(void *param); /* VideoDecoder */
 BOOL CreateAudioDecodeThread(ThpPlayer *player, OSPriority priority, void *task);
