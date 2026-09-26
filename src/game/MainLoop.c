@@ -19,12 +19,12 @@
 #include "game/UpdateAmbientSoundChannelAndMusicStream.h"
 #include "game/InitSoundBankAndAmbientChannels.h"
 #include "game/MTRandom.h"
+#include "main.h"
 
 extern u32 g_retraceCount;
 extern u32 g_frameStartRetraceCount;
 extern BOOL g_resetInProgress;
 extern BOOL g_resetButtonPressed;
-extern BOOL g_resetHandled;
 
 
 /* real Mersenne Twister RNG, see game/MTRandom.c - ticked once per frame here (result discarded) to keep advancing regardless of whether anything explicitly requests a random value */

@@ -29,12 +29,12 @@
 #include "game/ConfigurePadRepeatState.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/TextureCacheEntry.h"
+#include "main.h"
 
 extern u32 g_retraceCount;
 extern u32 g_frameStartRetraceCount;
 extern BOOL g_resetInProgress;
 extern BOOL g_resetButtonPressed;
-extern BOOL g_resetHandled;
 /* real global pad-state cache, mirrored right after every UpdatePadSystem
  * call - see game/MainLoop.c's own `g_padStatus = padStatus;` for the
  * confirmed twin pattern this one follows. */

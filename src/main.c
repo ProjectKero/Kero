@@ -9,6 +9,7 @@
 #include "game/GetLanguage.h"
 #include "game/Message.h"
 #include "game/RenderPipelineState.h"
+#include "main.h"
 
 void main(void)
 {

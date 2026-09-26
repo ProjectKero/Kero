@@ -23,11 +23,11 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-extern BOOL g_resetHandled;
 
 s32 GetCardWorkerResult(void);
 M2C_UNK fn_8009E6C8(void *);
 #include "game/CardWorkerJobs.h"
+#include "main.h"
 
 s32 fn_8009B51C(void *arg0) {
     s32 temp_r3_2;

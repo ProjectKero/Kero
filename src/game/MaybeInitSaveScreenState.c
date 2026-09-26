@@ -29,7 +29,6 @@
 
 extern void *lbl_8029C168; /* the Save-screen state's own private blob pointer, see game/MaybeExitSaveScreenState.c's own extern comment */
 extern s32 g_frameTimeNeedsReset;
-extern s32 g_resetHandled; /* .sbss:0x8029C058, real name confirmed via symbols.txt - see game/GameBoot.c/game/MainLoop.c's own use */
 extern void *g_stateAssetTable[]; /* see game/LevelState.c's own extern comment */
 extern char *g_saveTexCatPath; /* "savetex.cat" - slot 7 of the 12-slot .sdata:0x8029BC50 texture-catalog
                                  * table, see game/HubTransitionEntry.c's own extern comment for the full
@@ -41,6 +40,7 @@ extern char *g_saveTexCatPath; /* "savetex.cat" - slot 7 of the 12-slot .sdata:0
  * game/HubTransitionEntry.c's identical local shadow. */
 
 #include "game/SetScreenFadeOverlayEasingType.h"
+#include "main.h"
 extern f32 lbl_8029EB38; /* SetScreenFadeOverlayThresholds's own trailing e/f args - real role not confirmed, see game/WaitAndFadeSaveScreenTransition.c's own use of the same lbl_8029EB38 */
 extern f32 lbl_8029EB60;
 

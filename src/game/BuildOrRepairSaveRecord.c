@@ -7,7 +7,6 @@
 #include "game/CardWorkerJobs.h"
 #include "game/fn_800A1200.h"
 
-extern BOOL g_resetHandled;
 extern u8 g_saveDataBuffer[0x418]; /* see include/game/SaveSlotState.h */
 extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - see game/ValidateSaveRecordMagicChecksum.c's own top comment. */
 extern void *lbl_801696EC[6]; /* real .data object, size 0x18 = 6 pointers - a per-language table indexed by
@@ -21,6 +20,7 @@ extern u8 lbl_8016F3C0[0x3800]; /* real .data object, size 0x3800 EXACTLY matche
                                   * purely as a bulk byte-array copy source, real record-shape not needed. */
 
 #include "game/GetLanguage.h"
+#include "main.h"
 
 /**
  * @note Address: 0x8009E46C
