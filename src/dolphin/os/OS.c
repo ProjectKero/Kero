@@ -8,7 +8,6 @@
 #include "game/OSInternalStateGap1a.h"
 
 #if SDK_REVISION < 0
-extern void* __OSSavedRegionStart;
 extern void* __OSSavedRegionEnd;
 
 /* Disk header debug block (BI2) as the 2003 OSInit reads it. */
