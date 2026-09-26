@@ -390,10 +390,10 @@
 #include "game/OpForwardThreeValuesResult1.h"
 #include "game/OpForwardThreeValuesWithSelf.h"
 #include "game/OpForwardTwoValues1.h"
-#include "game/OpForwardTwoValues10.h"
-#include "game/OpForwardTwoValues11.h"
-#include "game/OpForwardTwoValues12.h"
-#include "game/OpForwardTwoValues13.h"
+#include "game/OpSetSfxPitchBend.h"
+#include "game/OpSetSfxModulation.h"
+#include "game/OpSetSfxReverb.h"
+#include "game/OpSetSfxChorus.h"
 #include "game/OpForwardTwoValues14.h"
 #include "game/OpForwardTwoValues15.h"
 #include "game/OpForwardTwoValues16.h"
@@ -423,9 +423,9 @@
 #include "game/OpForwardTwoValues4.h"
 #include "game/OpForwardTwoValues5.h"
 #include "game/OpForwardTwoValues6.h"
-#include "game/OpForwardTwoValues7.h"
-#include "game/OpForwardTwoValues8.h"
-#include "game/OpForwardTwoValues9.h"
+#include "game/OpSetSfxVolume.h"
+#include "game/OpSetSfxPanning.h"
+#include "game/OpSetSfxSurroundPanning.h"
 #include "game/OpForwardTwoValuesAndArrayPtr.h"
 #include "game/OpForwardTwoValuesResult1.h"
 #include "game/OpForwardTwoValuesResult2.h"
@@ -703,13 +703,13 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardTwoValues5, /* 159 */
     OpForwardTwoValues6, /* 160 */
     OpForwardSoundParams7, /* 161 */
-    OpForwardTwoValues7, /* 162 */
-    OpForwardTwoValues8, /* 163 */
-    OpForwardTwoValues9, /* 164 */
-    OpForwardTwoValues10, /* 165 */
-    OpForwardTwoValues11, /* 166 */
-    OpForwardTwoValues12, /* 167 */
-    OpForwardTwoValues13, /* 168 */
+    OpSetSfxVolume, /* 162 */
+    OpSetSfxPanning, /* 163 */
+    OpSetSfxSurroundPanning, /* 164 */
+    OpSetSfxPitchBend, /* 165 */
+    OpSetSfxModulation, /* 166 */
+    OpSetSfxReverb, /* 167 */
+    OpSetSfxChorus, /* 168 */
     OpForwardActorField0x17AndExtraDataShortField0x56, /* 169 */
     Nop_8013615C, /* 170 */
     OpAllocTaskAndApplyExtendedSpawnFields2, /* 171 */

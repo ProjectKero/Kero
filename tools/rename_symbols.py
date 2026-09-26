@@ -1,11 +1,13 @@
 """Usage: python tools/rename_symbols.py OLD=NEW [OLD=NEW ...]
 
-Renames symbols in config/GKREB2/symbols.txt and every whole-word use in
-src/ and include/ (skipping #include lines and the imported MusyX tree
-src/musyx, include/musyx, which already uses the real names). Delete
-build/GKREB2/config.json afterwards so dtk re-splits with the new names.
+Renames symbols in config/GKREB2/symbols.txt, config/GKREB2/actor_opcode_table.txt
+(regenerating include/game/ActorEventOpcode.h when it changes) and every
+whole-word use in src/ and include/ (skipping #include lines and the
+imported MusyX tree src/musyx, include/musyx, which already uses the real
+names). Delete build/GKREB2/config.json afterwards so dtk re-splits with
+the new names.
 """
-import os, re, sys
+import os, re, subprocess, sys
 
 ren = dict(a.split('=', 1) for a in sys.argv[1:])
 if not ren:
@@ -36,3 +38,11 @@ for top in ('src', 'include'):
             if t != s:
                 open(q, 'w', encoding='latin-1', newline='').write(t)
                 print('updated', q)
+
+p = 'config/GKREB2/actor_opcode_table.txt'
+s = open(p, encoding='utf-8', newline='').read()
+t = pat.sub(lambda m: ren[m.group(1)], s)
+if t != s:
+    open(p, 'w', encoding='utf-8', newline='').write(t)
+    print('updated', p)
+    subprocess.run([sys.executable, 'tools/gen_actor_opcode_enum.py'], check=True)

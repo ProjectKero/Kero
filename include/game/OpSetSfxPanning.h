@@ -1,9 +1,9 @@
-#ifndef GAME_OPFORWARDTWOVALUES8
-#define GAME_OPFORWARDTWOVALUES8
+#ifndef GAME_OPSETSFXPANNING
+#define GAME_OPSETSFXPANNING
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardTwoValues8(ActorEventRecord *dest, void *stackRaw);
+void OpSetSfxPanning(ActorEventRecord *dest, void *stackRaw);
 
 #endif

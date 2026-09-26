@@ -1,13 +1,9 @@
 #include <dolphin/types.h>
+#include <musyx/musyx.h>
 #include "game/LevelExitSoundCategoryThunks.h"
-#include "game/MaybeSafeCallFn80108FFC.h"
-#include "game/MaybeSafeCallFn801090E0.h"
 
-/* Real functions are game/SoundCriticalSectionWrapperTriple.c's
- * sndFXCtrl/sndFXCtrl14 - critical-section-guarded
- * forwarders to synthFXSetCtrl/synthFXSetCtrl14 (MusyX). Both of those
- * doc comments already name this exact cluster of thin per-category
- * wrappers as their (formerly still-undecompiled) sole call sites. */
+/* Function-call wrappers around MusyX's sndFXStartEx and sndFX* control
+ * macros. */
 
 /**
  * @note Address: 0x800CD3C8
@@ -30,7 +26,6 @@
  * caller: ForwardSwappedToInvokeSoundFnWithCriticalSection below.
  */
 s32 ForwardToSndFXStartEx(s32 arg0, s32 arg1, s32 arg2) {
-    s32 sndFXStartEx(u16, u8, u8, s32);
     return sndFXStartEx(arg0, arg1, arg2, 0);
 }
 
@@ -42,8 +37,8 @@ s32 ForwardToSndFXStartEx(s32 arg0, s32 arg1, s32 arg2) {
  * Forwards to sndFXCtrl with a hardcoded category id of
  * 0x5D.
  */
-s32 ForwardToMaybeSafeCallFn80108FFCCategory0x5D(s32 arg0, u8 arg1) {
-    return sndFXCtrl(arg0, 0x5D, arg1);
+bool ForwardToSndFXChorus(SND_VOICEID vid, s32 chorus) {
+    return sndFXChorus(vid, chorus);
 }
 
 /**
@@ -54,8 +49,8 @@ s32 ForwardToMaybeSafeCallFn80108FFCCategory0x5D(s32 arg0, u8 arg1) {
  * Forwards to sndFXCtrl with a hardcoded category id of
  * 0x5B.
  */
-s32 ForwardToMaybeSafeCallFn80108FFCCategory0x5B(s32 arg0, u8 arg1) {
-    return sndFXCtrl(arg0, 0x5B, arg1);
+bool ForwardToSndFXReverb(SND_VOICEID vid, s32 reverb) {
+    return sndFXReverb(vid, reverb);
 }
 
 /**
@@ -66,8 +61,8 @@ s32 ForwardToMaybeSafeCallFn80108FFCCategory0x5B(s32 arg0, u8 arg1) {
  * Forwards to sndFXCtrl14 with a hardcoded category id of
  * 0x1 and a 16-bit masked 2nd argument.
  */
-s32 ForwardToMaybeSafeCallFn801090E0Category0x1(s32 arg0, u16 arg1) {
-    return sndFXCtrl14(arg0, 0x1, arg1);
+bool ForwardToSndFXModulation(SND_VOICEID vid, s32 modulation) {
+    return sndFXModulation(vid, modulation);
 }
 
 /**
@@ -78,8 +73,8 @@ s32 ForwardToMaybeSafeCallFn801090E0Category0x1(s32 arg0, u16 arg1) {
  * Forwards to sndFXCtrl14 with a hardcoded category id of
  * 0x80 and a 16-bit masked 2nd argument.
  */
-s32 ForwardToMaybeSafeCallFn801090E0Category0x80(s32 arg0, u16 arg1) {
-    return sndFXCtrl14(arg0, 0x80, arg1);
+bool ForwardToSndFXPitchBend(SND_VOICEID vid, s32 pitchBend) {
+    return sndFXPitchBend(vid, pitchBend);
 }
 
 /**
@@ -90,8 +85,8 @@ s32 ForwardToMaybeSafeCallFn801090E0Category0x80(s32 arg0, u16 arg1) {
  * Forwards to sndFXCtrl with a hardcoded category id of
  * 0x83 and an 8-bit masked 2nd argument.
  */
-s32 ForwardToMaybeSafeCallFn80108FFCCategory0x83(s32 arg0, u8 arg1) {
-    return sndFXCtrl(arg0, 0x83, arg1);
+bool ForwardToSndFXSurroundPanning(SND_VOICEID vid, s32 surroundPanning) {
+    return sndFXSurroundPanning(vid, surroundPanning);
 }
 
 /**
@@ -102,8 +97,8 @@ s32 ForwardToMaybeSafeCallFn80108FFCCategory0x83(s32 arg0, u8 arg1) {
  * Forwards to sndFXCtrl with a hardcoded category id of
  * 0xA and an 8-bit masked 2nd argument.
  */
-s32 ForwardToMaybeSafeCallFn80108FFCCategory0xA(s32 arg0, u8 arg1) {
-    return sndFXCtrl(arg0, 0xA, arg1);
+bool ForwardToSndFXPanning(SND_VOICEID vid, s32 panning) {
+    return sndFXPanning(vid, panning);
 }
 
 /**
@@ -114,6 +109,6 @@ s32 ForwardToMaybeSafeCallFn80108FFCCategory0xA(s32 arg0, u8 arg1) {
  * Forwards to sndFXCtrl with a hardcoded category id of
  * 0x7 and an 8-bit masked 2nd argument.
  */
-s32 ForwardToMaybeSafeCallFn80108FFCCategory0x7(s32 arg0, u8 arg1) {
-    return sndFXCtrl(arg0, 0x7, arg1);
+bool ForwardToSndFXVolume(SND_VOICEID vid, s32 volume) {
+    return sndFXVolume(vid, volume);
 }

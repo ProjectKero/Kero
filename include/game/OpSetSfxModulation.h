@@ -1,9 +1,9 @@
-#ifndef GAME_OPFORWARDTWOVALUES11
-#define GAME_OPFORWARDTWOVALUES11
+#ifndef GAME_OPSETSFXMODULATION
+#define GAME_OPSETSFXMODULATION
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardTwoValues11(ActorEventRecord *dest, void *stackRaw);
+void OpSetSfxModulation(ActorEventRecord *dest, void *stackRaw);
 
 #endif

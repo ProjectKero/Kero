@@ -1,9 +1,9 @@
-#ifndef GAME_OPFORWARDTWOVALUES10
-#define GAME_OPFORWARDTWOVALUES10
+#ifndef GAME_OPSETSFXPITCHBEND
+#define GAME_OPSETSFXPITCHBEND
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardTwoValues10(ActorEventRecord *dest, void *stackRaw);
+void OpSetSfxPitchBend(ActorEventRecord *dest, void *stackRaw);
 
 #endif

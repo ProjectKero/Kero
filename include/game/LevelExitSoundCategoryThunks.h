@@ -2,14 +2,15 @@
 #define _GAME_LEVELEXITSOUNDCATEGORYTHUNKS
 
 #include <dolphin/types.h>
+#include <musyx/musyx.h>
 
 s32 ForwardToSndFXStartEx(s32 arg0, s32 arg1, s32 arg2);
-s32 ForwardToMaybeSafeCallFn80108FFCCategory0x5D(s32 arg0, u8 arg1);
-s32 ForwardToMaybeSafeCallFn80108FFCCategory0x5B(s32 arg0, u8 arg1);
-s32 ForwardToMaybeSafeCallFn801090E0Category0x1(s32 arg0, u16 arg1);
-s32 ForwardToMaybeSafeCallFn801090E0Category0x80(s32 arg0, u16 arg1);
-s32 ForwardToMaybeSafeCallFn80108FFCCategory0x83(s32 arg0, u8 arg1);
-s32 ForwardToMaybeSafeCallFn80108FFCCategory0xA(s32 arg0, u8 arg1);
-s32 ForwardToMaybeSafeCallFn80108FFCCategory0x7(s32 arg0, u8 arg1);
+bool ForwardToSndFXChorus(SND_VOICEID vid, s32 chorus);
+bool ForwardToSndFXReverb(SND_VOICEID vid, s32 reverb);
+bool ForwardToSndFXModulation(SND_VOICEID vid, s32 modulation);
+bool ForwardToSndFXPitchBend(SND_VOICEID vid, s32 pitchBend);
+bool ForwardToSndFXSurroundPanning(SND_VOICEID vid, s32 surroundPanning);
+bool ForwardToSndFXPanning(SND_VOICEID vid, s32 panning);
+bool ForwardToSndFXVolume(SND_VOICEID vid, s32 volume);
 
 #endif

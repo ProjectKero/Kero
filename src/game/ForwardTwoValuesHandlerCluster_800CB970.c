@@ -12,12 +12,12 @@
  * @note Size: 0x20
  * @note Match: 100.00% (fuzzy)
  *
- * Target of game/ForwardTwoValues13.c's OpForwardTwoValues13: forwards
+ * Target of game/ForwardTwoValues13.c's OpSetSfxChorus: forwards
  * both incoming argSlot values straight through to
- * ForwardToMaybeSafeCallFn80108FFCCategory0x5D's own real 2-arg signature.
+ * ForwardToSndFXChorus's own real 2-arg signature.
  */
-void ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0x5D(s32 a, u8 b) {
-    ForwardToMaybeSafeCallFn80108FFCCategory0x5D(a, b);
+void ForwardTwoArgsToSndFXChorus(SND_VOICEID vid, s32 value) {
+    ForwardToSndFXChorus(vid, value);
 }
 
 /**
@@ -25,12 +25,12 @@ void ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0x5D(s32 a, u8 b) {
  * @note Size: 0x20
  * @note Match: 100.00% (fuzzy)
  *
- * Target of game/ForwardTwoValues12.c's OpForwardTwoValues12: same
- * forward-both-args shape as ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0x5D above, target
- * ForwardToMaybeSafeCallFn80108FFCCategory0x5B.
+ * Target of game/ForwardTwoValues12.c's OpSetSfxReverb: same
+ * forward-both-args shape as ForwardTwoArgsToSndFXChorus above, target
+ * ForwardToSndFXReverb.
  */
-void ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0x5B(s32 a, u8 b) {
-    ForwardToMaybeSafeCallFn80108FFCCategory0x5B(a, b);
+void ForwardTwoArgsToSndFXReverb(SND_VOICEID vid, s32 value) {
+    ForwardToSndFXReverb(vid, value);
 }
 
 /**
@@ -38,11 +38,11 @@ void ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0x5B(s32 a, u8 b) {
  * @note Size: 0x20
  * @note Match: 100.00% (fuzzy)
  *
- * Target of game/ForwardTwoValues11.c's OpForwardTwoValues11: same
- * shape, target ForwardToMaybeSafeCallFn801090E0Category0x1.
+ * Target of game/ForwardTwoValues11.c's OpSetSfxModulation: same
+ * shape, target ForwardToSndFXModulation.
  */
-void ForwardTwoArgsToMaybeSafeCallFn801090E0Category0x1(s32 a, u16 b) {
-    ForwardToMaybeSafeCallFn801090E0Category0x1(a, b);
+void ForwardTwoArgsToSndFXModulation(SND_VOICEID vid, s32 value) {
+    ForwardToSndFXModulation(vid, value);
 }
 
 /**
@@ -50,11 +50,11 @@ void ForwardTwoArgsToMaybeSafeCallFn801090E0Category0x1(s32 a, u16 b) {
  * @note Size: 0x20
  * @note Match: 100.00% (fuzzy)
  *
- * Target of game/ForwardTwoValues10.c's OpForwardTwoValues10: same
- * shape, target ForwardToMaybeSafeCallFn801090E0Category0x80.
+ * Target of game/ForwardTwoValues10.c's OpSetSfxPitchBend: same
+ * shape, target ForwardToSndFXPitchBend.
  */
-void ForwardTwoArgsToMaybeSafeCallFn801090E0Category0x80(s32 a, u16 b) {
-    ForwardToMaybeSafeCallFn801090E0Category0x80(a, b);
+void ForwardTwoArgsToSndFXPitchBend(SND_VOICEID vid, s32 value) {
+    ForwardToSndFXPitchBend(vid, value);
 }
 
 /**
@@ -62,11 +62,11 @@ void ForwardTwoArgsToMaybeSafeCallFn801090E0Category0x80(s32 a, u16 b) {
  * @note Size: 0x20
  * @note Match: 100.00% (fuzzy)
  *
- * Target of game/ForwardTwoValues9.c's OpForwardTwoValues9: same
- * shape, target ForwardToMaybeSafeCallFn80108FFCCategory0x83.
+ * Target of game/ForwardTwoValues9.c's OpSetSfxSurroundPanning: same
+ * shape, target ForwardToSndFXSurroundPanning.
  */
-void ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0x83(s32 a, u8 b) {
-    ForwardToMaybeSafeCallFn80108FFCCategory0x83(a, b);
+void ForwardTwoArgsToSndFXSurroundPanning(SND_VOICEID vid, s32 value) {
+    ForwardToSndFXSurroundPanning(vid, value);
 }
 
 /**
@@ -74,11 +74,11 @@ void ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0x83(s32 a, u8 b) {
  * @note Size: 0x20
  * @note Match: 100.00% (fuzzy)
  *
- * Target of game/ForwardTwoValues8.c's OpForwardTwoValues8: same
- * shape, target ForwardToMaybeSafeCallFn80108FFCCategory0xA.
+ * Target of game/ForwardTwoValues8.c's OpSetSfxPanning: same
+ * shape, target ForwardToSndFXPanning.
  */
-void ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0xA(s32 a, u8 b) {
-    ForwardToMaybeSafeCallFn80108FFCCategory0xA(a, b);
+void ForwardTwoArgsToSndFXPanning(SND_VOICEID vid, s32 value) {
+    ForwardToSndFXPanning(vid, value);
 }
 
 /**
@@ -86,11 +86,11 @@ void ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0xA(s32 a, u8 b) {
  * @note Size: 0x20
  * @note Match: 100.00% (fuzzy)
  *
- * Target of game/ForwardTwoValues7.c's OpForwardTwoValues7: same
- * shape, target ForwardToMaybeSafeCallFn80108FFCCategory0x7.
+ * Target of game/ForwardTwoValues7.c's OpSetSfxVolume: same
+ * shape, target ForwardToSndFXVolume.
  */
-void ForwardTwoArgsToMaybeSafeCallFn80108FFCCategory0x7(s32 a, u8 b) {
-    ForwardToMaybeSafeCallFn80108FFCCategory0x7(a, b);
+void ForwardTwoArgsToSndFXVolume(SND_VOICEID vid, s32 value) {
+    ForwardToSndFXVolume(vid, value);
 }
 
 /**
