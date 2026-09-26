@@ -118,22 +118,38 @@ typedef struct ThpPlayer {
     OSMessageQueue freeReadBufferQueue;    /* +0x1A30 */
     OSMessageQueue readedBufferQueue;      /* +0x1A50 */
     OSMessageQueue readedBufferQueue2;     /* +0x1A70 */
-    u8 pad1A90[0x2E2C - 0x1A90];
+    u8 pad1A90[0x1B08 - 0x1A90];
     /* THPAudioDecode.c: */
+    BOOL audioDecodeThreadCreated;         /* +0x1B08 */
+    u8 pad1B0C[0x1B10 - 0x1B0C];
+    OSThread audioDecodeThread;            /* +0x1B10 */
+    void *audioDecodeTask;                 /* +0x1E28: movie data when playing from memory */
+    u8 audioDecodeThreadStack[0x1000];     /* +0x1E2C */
     OSMessageQueue freeAudioBufferQueue;   /* +0x2E2C */
     OSMessageQueue decodedAudioBufferQueue; /* +0x2E4C */
-    u8 pad2E6C[0x41A4 - 0x2E6C];
+    OSMessage freeAudioBufferMessage[3];   /* +0x2E6C */
+    OSMessage decodedAudioBufferMessage[3]; /* +0x2E78 */
     /* THPVideoDecode.c: */
+    BOOL videoDecodeThreadCreated;         /* +0x2E84 */
+    OSThread videoDecodeThread;            /* +0x2E88 */
+    void *videoDecodeTask;                 /* +0x31A0: movie data when playing from memory */
+    u8 videoDecodeThreadStack[0x1000];     /* +0x31A4 */
     OSMessageQueue freeTextureSetQueue;    /* +0x41A4 */
     OSMessageQueue decodedTextureSetQueue; /* +0x41C4 */
-    u8 pad41E4[0x4200 - 0x41E4];
+    OSMessage freeTextureSetMessage[3];    /* +0x41E4 */
+    OSMessage decodedTextureSetMessage[3]; /* +0x41F0 */
+    BOOL first;                            /* +0x41FC */
 } ThpPlayer;
 
 extern ThpPlayer *g_thpPlayer;
 
 /* Still undecompiled parts of the player: */
-BOOL fn_80079D70(ThpPlayer *player, s32 priority, void *data); /* CreateAudioDecodeThread */
-BOOL fn_8007A3A0(ThpPlayer *player, s32 priority, void *data); /* CreateVideoDecodeThread */
+void *fn_80079B0C(void *param); /* AudioDecoderForOnMemory */
+void *fn_80079C28(void *param); /* AudioDecoder */
+void *fn_80079E78(void *param); /* VideoDecoderForOnMemory */
+void *fn_8007A068(void *param); /* VideoDecoder */
+BOOL CreateAudioDecodeThread(ThpPlayer *player, OSPriority priority, void *task);
+BOOL CreateVideoDecodeThread(ThpPlayer *player, OSPriority priority, void *task);
 void fn_8007A70C(u8 *yTexture, u8 *uTexture, u8 *vTexture, s32 x, s32 y, u32 textureWidth, u32 textureHeight,
                  s32 polygonWidth, s32 polygonHeight); /* THPGXYuv2RgbDraw */
 void fn_8007AE10(ThpPlayer *player, s16 *destination, s16 *source, u32 sampleCount); /* MixAudio */

@@ -348,14 +348,14 @@ BOOL ThpPlayerPrepare(ThpPlayer *player, s32 frame, u8 flag, s32 audioTrack) {
                 return FALSE;
             }
             threadData = player->movieData + player->initOffset - player->header.movieDataOffsets;
-            fn_8007A3A0(player, 20, threadData);
+            CreateVideoDecodeThread(player, 20, threadData);
             if (player->audioExist) {
-                fn_80079D70(player, 12, threadData);
+                CreateAudioDecodeThread(player, 12, threadData);
             }
         } else {
-            fn_8007A3A0(player, 20, NULL);
+            CreateVideoDecodeThread(player, 20, NULL);
             if (player->audioExist) {
-                fn_80079D70(player, 12, NULL);
+                CreateAudioDecodeThread(player, 12, NULL);
             }
             fn_8007A674(player, 8);
         }
