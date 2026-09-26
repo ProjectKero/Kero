@@ -12,10 +12,10 @@
 #include "game/OpForwardTwoValues23.h"
 #include "game/OpSetLevelDataField0x85F8.h"
 #include "game/OpSetSlotByteField0x70.h"
+#include "game/ComboScoreTable.h"
 
 extern void *g_stateAssetTable[];
 extern u16 lbl_8029C070;
-extern u8 lbl_8016902C[];
 
 /**
  * @note Address: 0x80027300
@@ -148,23 +148,17 @@ void OpSetLevelDataField0x85F8(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x16C
  * @note Match: 100% (fuzzy)
  *
- * Indexes into lbl_8016902C (a large raw table, stride 0xE bytes per
- * `stack[-2]` entry) at `+stack[-1]*2+2` for an s16 value. If non-negative,
- * picks a UI sound id from g_levelData's own +0x77B byte counter (0/1/2/other
- * -> 0x133/0x134/0x135/0x136); otherwise substitutes g_levelData's
- * pending-event-id (+0x29C, unless the +0x4 0x08000000 flag is set, in which
- * case it's -1) - if that equals 0xF, the s16 value from the table is treated
- * as 0 instead; otherwise the sound id becomes 0x169. If a sound id was
- * picked (>=0), plays it. Sets record->result to `(g_levelData->0x77B + 1) *
- * <the s16 value, possibly zeroed above>`. Finally, using `1 << stack[-1]` as
- * a bit mask against the same table entry's own +1/+0 bytes: resets
- * g_levelData->0x77B to 0, or increments it (capped at 3).
+ * Scores event `stack[-2]`, variant `stack[-1]` (see ComboScoreEntry): for
+ * non-negative points, plays the combo sound for g_levelData's +0x77B combo
+ * counter (0x133-0x136); a penalty plays 0x169 instead, unless the level's
+ * mode (+0x29C, or -1 when flag 0x08000000 of +0x4 is set) is 0xF, where it
+ * scores 0 silently. Stores (combo + 1) * points in record->result, then
+ * resets or raises the combo per the entry's masks.
  */
 void OpUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
-    u8 *entry = lbl_8016902C + listI[-2] * 0xE;
-    s16 *row = (s16 *) entry;
-    s32 level = row[listI[-1] + 1];
+    ComboScoreEntry *entry = &g_comboScoreTable[listI[-2]];
+    s32 level = entry->points[listI[-1]];
     s32 soundId = -1;
 
     if (level >= 0) {
@@ -201,11 +195,11 @@ void OpUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *stack) {
         record->result = (counter + 1) * level;
     }
 
-    if (entry[1] & (1 << listI[-1])) {
+    if (entry->breakMask & (1 << listI[-1])) {
         *(u8 *) ((u8 *) g_levelData + 0x77B) = 0;
         return;
     }
-    if (entry[0] & (1 << listI[-1])) {
+    if (entry->comboMask & (1 << listI[-1])) {
         *(u8 *) ((u8 *) g_levelData + 0x77B) += 1;
         if (*(u8 *) ((u8 *) g_levelData + 0x77B) > 3) {
             *(u8 *) ((u8 *) g_levelData + 0x77B) = 3;
