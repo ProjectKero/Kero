@@ -3,7 +3,8 @@
 
 #include <dolphin/types.h>
 #include "game/ScaleRecord.h"
+#include "game/DrawFloatUvRectQuad.h"
 
-void fn_800A1BE0(ScaleRecord *record, void *dstRect, s32 strPtr, s32 strLen, f32 dt);
+void fn_800A1BE0(ScaleRecord *record, void *texture, FloatUvUvCorners *uvRects, s32 quadCount, f32 depth);
 
 #endif

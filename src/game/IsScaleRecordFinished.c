@@ -1,9 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ScaleRecord.h"
 
-extern f32 lbl_8029EC60; /* confirmed 30.0f constant, .sdata2:0x8029EC60 - reads
-                             like a frames-per-second scalar given its use below */
-
 /**
  * @note Address: 0x800A1E6C
  * @note Size: 0x30
@@ -46,7 +43,7 @@ s32 IsScaleRecordActive(ScaleRecord *arg0) {
  * same "resolved course handle" blob (see game/AccumulateOptionalFloat.c),
  * incremented by delta-time every frame independent of this curve/
  * descriptor subsystem. Multiplying that elapsed-seconds value by
- * `lbl_8029EC60` (30.0f) and truncating to an integer converts it to an
+ * `kScaleRecordFrameRate` (30.0f) and truncating to an integer converts it to an
  * elapsed FRAME COUNT - i.e. this is a timed-schedule gate, not a curve
  * evaluation.
  *
@@ -65,7 +62,7 @@ s32 IsScaleRecordActive(ScaleRecord *arg0) {
 s32 IsScaleRecordFinished(ScaleRecord *arg0) {
     if (arg0 != NULL) {
         s32 count = arg0->count;
-        s32 threshold = (s32) (lbl_8029EC60 * arg0->elapsed);
+        s32 threshold = (s32) (kScaleRecordFrameRate * arg0->elapsed);
         s32 i;
 
         for (i = 0; i < count; i++) {

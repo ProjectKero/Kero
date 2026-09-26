@@ -114,4 +114,7 @@ typedef struct ScaleRecord {
     u8 pad84[4];      /* +0x84 - unconfirmed */
 } ScaleRecord; /* 0x88 bytes */
 
+/* 30.0f: converts `elapsed` to a frame number. */
+extern f32 kScaleRecordFrameRate;
+
 #endif

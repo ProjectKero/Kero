@@ -237,6 +237,6 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
         u8 byteVal = lbl_80166248[lang1 * 5 + idx];
         s32 lang2 = GetLanguage(0); /* real 2nd GetLanguage() call's arg is a leftover register value - the header confirms its own arg is genuinely unused, so this is semantically equivalent */
         fn_800A1BE0(*(ScaleRecord **) (c + 0x85F4), widget + 0x24,
-                    (s32) lbl_801661D0[lang2 * 5 + idx], byteVal, lbl_8029EC10);
+                    lbl_801661D0[lang2 * 5 + idx], byteVal, lbl_8029EC10);
     }
 }
