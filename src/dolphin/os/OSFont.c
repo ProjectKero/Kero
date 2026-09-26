@@ -2,13 +2,7 @@
 #include <dolphin/hw_regs.h>
 #include <dolphin/os.h>
 #include <dolphin/vi.h>
-/* Graduated out of game/sweep_data/sweep_data_80257ED0.c (an "honest
- * mechanical claim" raw-byte sweep) once identified as pikmin2's own
- * dolphin/os/OSFont.c HankakuToCode/ZenkakuToCode tables - same exact
- * byte content (dtk's own auto-detected boundaries, 0x180/0x990 bytes,
- * already matched these 2 tables exactly; only the element type/real
- * names were missing). Real SJIS half-width/full-width code lookup
- * tables, indexed by GetFontCode below. */
+/* SJIS half-width/full-width code lookup tables, indexed by GetFontCode. */
 u16 HankakuToCode[192] = {
     0x020C, 0x020D, 0x020E, 0x020F, 0x0210, 0x0211, 0x0212, 0x0213, 0x0214, 0x0215, 0x0216, 0x0217,
     0x0218, 0x0219, 0x021A, 0x021B, 0x021C, 0x021D, 0x021E, 0x021F, 0x0220, 0x0221, 0x0222, 0x0223,
@@ -152,7 +146,7 @@ static BOOL IsSjisTrailByte(u8 letter) {
  * pikmin2's own source) - OSLoadFont/OSGetFontTexel
  * reference it by name too.
  */
-int GetFontCode(u16 code) {
+static int GetFontCode(u16 code) {
     int preCode;
     int lastByte;
 
@@ -213,7 +207,7 @@ int GetFontCode(u16 code) {
  * directly in each branch - required to match retail's register
  * choice.
  */
-void Decode(u8 *src, u8 *dst) {
+static void Decode(u8 *src, u8 *dst) {
     s32 j;
     s32 linkOfs;
     s32 chunkPos;
@@ -271,18 +265,8 @@ void Decode(u8 *src, u8 *dst) {
 
 
 
-/* real storage for pikmin2's own function-static `fontEncode` local -
- * NOT static here (unlike pikmin2's own source): 2 still-unclaimed
- * neighbor functions (OSLoadFont, OSGetFontTexel) reference
- * it by name too, so a static (internal-linkage) definition fails the
- * link the same way dolphin/exi/EXIUart.c's own `Chan` comment already
- * documents. Initialized to 0xFFFF (so the first real call always
- * recomputes), matching pikmin2's own local initializer and retail's
- * real .sdata bytes. Size 0x8 in symbols.txt (oversized vs the real u16
- * - boundary with a neighbor not independently investigated, matches
- * this project's own AlarmForBreak precedent, see dolphin/dvd/
- * DvdRuntimeState.c). */
-u16 g_fontEncode = 0xFFFF;
+/* pikmin2's function-static `fontEncode`. 0xFFFF means not yet computed. */
+static u16 g_fontEncode = 0xFFFF;
 
 /**
  * @note Address: 0x800D2BC8
@@ -330,12 +314,9 @@ u16 OSGetFontEncode(void) {
  * (same exact size) - reads `len` bytes from the font ROM at `offset`
  * into `string`, chunked to a max of 0x100 bytes per real
  * __OSReadROM call, retrying each chunk until it succeeds. TRUE 100%
- * (raw_bytes_match: IDENTICAL). NOT static (unlike pikmin2's own
- * source) - OSLoadFont, a still-unclaimed neighbor, references it by
- * name too; see g_fontEncode's own extern comment for the same real
- * link-order constraint.
+ * (raw_bytes_match: IDENTICAL).
  */
-void ReadROM(void *string, int len, int offset) {
+static void ReadROM(void *string, int len, int offset) {
     int inc;
 
     while (len > 0) {
@@ -348,18 +329,10 @@ void ReadROM(void *string, int len, int offset) {
     }
 }
 
-int GetFontCode(u16 code); /* dolphin/os/GetFontCode.c, no shared header - same local-extern convention as this project's other cross-file OS calls */
-void Decode(u8 *src, u8 *dst); /* dolphin/os/GetFontCode.c */
-
-/* real storage for pikmin2's own static FontData/SheetImage/WidthTable/
- * CharsInSheet globals - graduated out of game/OSInternalStateGap1c.c once
- * OSLoadFont below identified them. NOT static (unlike pikmin2's own
- * source): still-unclaimed neighbors OSInitFont/OSGetFontTexture reference
- * them by name too, same real link-order constraint as g_fontEncode above. */
-OSFontHeader *FontData;
-u8 *SheetImage;
-u8 *WidthTable;
-s32 CharsInSheet;
+static OSFontHeader *FontData;
+static u8 *SheetImage;
+static u8 *WidthTable;
+static s32 CharsInSheet;
 
 /**
  * @note Address: N/A
@@ -411,23 +384,13 @@ static u32 ReadFont(void *img, u16 encode, void *fontInfo) {
  * Real verbatim port of pikmin2's own dolphin/os/OSFont.c OSLoadFont
  * (same exact size). Reads the SJIS font ROM image into `temp` (via
  * the inlined ReadFont/GetFontSize helpers above), decompresses it
- * into `fontInfo` (Decode, dolphin/os/GetFontCode.c), then - SJIS only
+ * into `fontInfo` (Decode), then - SJIS only
  * - patches 4 texels of the 'T' glyph's texture sheet with a fixed
  * 0x2ABE/0x003D/0x003D/0x003D pattern. Real pikmin2 comment ("what is
  * this even doing") kept verbatim; not otherwise understood, but this
  * project's own established policy (comments_facts_not_process) is to
  * port real retail behavior even when its purpose is opaque, not to
  * paraphrase around it.
- *
- * Real logic 100% confirmed (raw_bytes_match: 203/205 real instructions
- * IDENTICAL). 2 documented residuals at +0x130/+0x138: the local `const
- * u16 codes[4]` initializer above compiles to one merged 8-byte
- * anonymous literal-pool blob here, vs 2 separate named 4-byte .sdata2
- * objects in retail (lbl_8029F798/lbl_8029F79C, still unclaimed) - the
- * standard named-pooled-constant fix was tried 2 ways and both made the
- * match strictly worse (see configure.py's own comment for this file),
- * consistent with kero_register_tiebreak_playbook's existing "multi-
- * element local-aggregate initializer" caveat on that technique.
  */
 u32 OSLoadFont(OSFontHeader *fontInfo, void *temp) {
     u8 *image;
@@ -489,93 +452,72 @@ static BOOL IsSjisLeadByte(u8 letter) {
 /**
  * @note Address: 0x800D2FE0
  * @note Size: 0x304
- * @note Match: 74.76% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * Not from pikmin2 - this game's own routine, built out of the same
- * real pieces pikmin2's OSGetFontTexture/ExpandFontSheet use (lead-byte
- * SJIS combining, GetFontCode, FontData's row/column/sheet math, and
- * ExpandFontSheet's own 2-bit-per-texel c0..c3 palette unpack), but
- * fused into one glyph-at-a-time blit straight into a caller-supplied
- * destination image instead of going through OSInitFont/OSGetFontTexture's
- * full sheet-expansion pipeline - consistent with neither OSInitFont nor
- * OSGetFontTexture/ExpandFontSheet appearing anywhere else in this
- * binary. `destWidth`'s exact real unit is unconfirmed (retail's own
- * real tile-stride expression is `(destWidth*4/8)<<5`, not the more
- * familiar `(width/8)*32` FontData->sheetWidth itself uses a few lines
- * below) - kept as the literal shape retail's disasm shows rather than
- * an algebraically-equivalent simplification, since the two are not
- * guaranteed to compile identically.
- *
- * Real logic 100% confirmed - every mismatched word in the nested-loop
- * body has an IDENTICAL mnemonic/operand shape to retail's own, just a
- * different physical register number (retail's real register footprint
- * spans 2 more callee-saved registers, r17-r18, than this compiles to;
- * tried hoisting the destWidth-derived row stride and the row-only
- * `row+cy` subexpressions out of the inner loop to match retail's own
- * real hoisting there, per kero_register_tiebreak_playbook, but each
- * attempt increased rather than decreased the diff count and was
- * reverted). NonMatching, 79/193 real words IDENTICAL.
+ * The SDK's OSGetFontTexel (dolsdk2004 src/os/OSFont.c) in its 2003 form:
+ * the character is read inline here, where dolsdk2004 calls ParseString.
+ * Blits one glyph from the font sheet into the I4 `image` at x=`pos`.
  */
-char *OSGetFontTexel(const char *string, void *image, s32 x, s32 destWidth, s32 *width) {
-    u8 *dest = image;
-    u16 firstChar = (u8) string[0];
-    s32 code;
-    s32 sheet, numChars, row, column;
-    const u8 *tmp;
-    u8 *sheetImage;
-    s32 cx, cy;
-    s32 dx;
-    u8 *destPtr;
-    u8 mask;
-    u8 destByte;
-    s32 srcOfs;
-    u8 srcByte;
-    u8 idx;
+char *OSGetFontTexel(const char *string, void *image, s32 pos, s32 stride, s32 *width) {
+    u16 code;
+    u8 *src;
+    u8 *dst;
+    int fontCode;
+    int sheet;
+    int numChars;
+    int row;
+    int column;
+    int x;
+    int y;
+    int offsetSrc;
+    int offsetDst;
+    u8 *colorIndex;
+    u8 *imageSrc;
 
-    if (firstChar == 0) {
+    code = (u8) *string;
+    if (code == 0) {
         return (char *) string;
     }
     string++;
-
-    if (OSGetFontEncode() == OS_FONT_ENCODE_SJIS) {
-        if (IsSjisLeadByte(firstChar) && string[0]) {
-            firstChar = (firstChar << 8) | (u8) *string++;
-        }
+    if (OSGetFontEncode() == OS_FONT_ENCODE_SJIS && IsSjisLeadByte(code) && *string) {
+        code = (code << 8) | (u8) *string++;
     }
 
-    tmp = &FontData->c0;
-    code = GetFontCode(firstChar);
-    sheet = code / CharsInSheet;
-    numChars = code - sheet * CharsInSheet;
+    colorIndex = &FontData->c0;
+    fontCode = GetFontCode(code);
+
+    sheet = fontCode / CharsInSheet;
+    numChars = fontCode - (sheet * CharsInSheet);
     row = numChars / FontData->sheetColumn;
-    column = numChars - row * FontData->sheetColumn;
+    column = numChars - (row * FontData->sheetColumn);
     row *= FontData->cellHeight;
     column *= FontData->cellWidth;
 
-    sheetImage = (u8 *) FontData + FontData->sheetImage;
-    sheetImage += sheet * FontData->sheetSize / 2;
+    imageSrc = (u8 *) FontData + FontData->sheetImage;
+    imageSrc += ((sheet * FontData->sheetSize) >> 1);
 
-    for (cy = 0; cy < FontData->cellHeight; cy++) {
-        for (cx = 0; cx < FontData->cellWidth; cx++) {
-            dx = x + cx;
-            destPtr = dest + ((cy / 8) * ((destWidth * 4 / 8) << 5)) + ((dx / 8) << 5) + ((cy % 8) * 4) + ((dx % 8) / 2);
-            mask = ((dx % 2) != 0) ? 0xF : 0xF0;
-            destByte = *destPtr;
-            srcOfs = (((FontData->sheetWidth / 8) * 32) / 2) * ((row + cy) / 8);
+    for (y = 0; y < FontData->cellHeight; y++) {
+        for (x = 0; x < FontData->cellWidth; x++) {
+            src = imageSrc + (((FontData->sheetWidth / 8) * 32) / 2) * ((row + y) / 8);
+            src += ((column + x) / 8) * 16;
+            src += ((row + y) % 8) * 2;
+            src += ((column + x) % 8) / 4;
 
-            srcOfs += 16 * ((column + cx) / 8);
-            srcOfs += 2 * ((row + cy) % 8);
-            srcOfs += ((column + cx) % 8) / 4;
+            offsetSrc = (column + x) % 4;
 
-            srcByte = sheetImage[srcOfs];
-            idx = (srcByte >> (6 - ((column + cx) % 4) * 2)) & 3;
+            dst = (u8 *) image + ((y / 8) * (((stride * 4) / 8) * 32));
+            dst += (((pos + x) / 8) * 32);
+            dst += ((y % 8) * 4);
+            dst += ((pos + x) % 8) / 2;
 
-            *destPtr = destByte | (tmp[idx] & mask);
+            offsetDst = (pos + x) % 2;
+
+            *dst |= colorIndex[*src >> (6 - (offsetSrc * 2)) & 3] & ((offsetDst != 0) ? 0x0F : 0xF0);
         }
     }
 
-    if (width) {
-        *width = WidthTable[code];
+    if (width != 0) {
+        *width = WidthTable[fontCode];
     }
 
     return (char *) string;

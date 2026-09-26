@@ -2700,6 +2700,7 @@ dolphin/os/OSFont.c:
 	.data       start:0x80257ED0 end:0x802589E0
 	.sdata      start:0x8029BE28 end:0x8029BE30
 	.sbss       start:0x8029C220 end:0x8029C230
+	.sdata2     start:0x8029F798 end:0x8029F7A0
 
 dolphin/os/OSInterrupt.c:
 	.text       start:0x800D32E4 end:0x800D3B50
