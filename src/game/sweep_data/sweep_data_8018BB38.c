@@ -1169,52 +1169,11 @@ CurveKey lbl_801938D8[9] = {
    SHAPE, not full field semantics. */
 
 
-/* REAL RECORD STRUCTURE PASS (2026-09-04): every one of this file's 91
-   opaque `u8 lbl_ADDR[SIZE]` blobs divides EXACTLY by 44 bytes with zero
-   remainder (91/91), the same repeating-record stride already confirmed in
-   5 sibling sweep_data files (sweep_data_8019BA38.c, 8018BB38.c, 801D36D0.c,
-   801F35C0.c, 801B3810.c). Unlike those siblings (which only confirmed the
-   STRIDE, still leaving record contents as opaque bytes), this pass fully
-   decoded the per-record field layout by exhaustively checking every single
-   record in every one of this file's 91 blobs (a script-driven byte
-   analysis, not eyeballed):
-     - offset 0x00/0x04: two big-endian f32 fields (`valueA`/`valueB`) -
-       real, varied float content (93 distinct values found file-wide, e.g.
-       -0.5/0.5, -1.5/1.5, 17.0/0.0, 7.6/3.3); named neutrally rather than
-       "rangeLo"/"rangeHi" because several blobs pair a nonzero valueA with
-       valueB==0.0 (not a min/max extent) - no confirmed shared semantic.
-     - offset 0x08: 16 bytes, confirmed ALL ZERO in every one of this file's
-       704 records (0 exceptions) - real reserved padding, not guessed.
-     - offset 0x18 (24): a big-endian u32 `key` field, confirmed STRICTLY
-       MONOTONIC INCREASING within every one of this file's 91 blobs (0
-       counterexamples) - a real sortable index/time-like key, not a random
-       value.
-     - offset 0x1C (28): a big-endian u32 `flag` field, confirmed to take
-       ONLY the values 0 or 1 across all 704 records (0 exceptions) - a real
-       boolean, not an arbitrary word.
-     - offset 0x20 (32): 12 bytes, confirmed ALL ZERO in every record (0
-       exceptions) - real reserved padding.
-   This exact 44-byte shape (2 floats, 16 zero bytes, u32 key, u32 bool
-   flag, 12 zero bytes) is `CurveKey` below.
-
-   DATA-TO-DATA cross-reference (the file's own 2 "chain table" globals,
-   `lbl_80194AB8`/`lbl_8019A390`): each table is a sequence of blob
-   descriptors - an inline 7-record head, 59 (or 64) `{ptr, u16, u16}`
-   entries, then one trailing bare pointer. The two u16 fields after each
-   pointer are NOT that entry's own target's shape - cross-checked
-   exhaustively (a Python script comparing every entry's u16 pair against
-   every candidate target's real `record_count`/`last_record.key`, both
-   shift 0 and shift +-1 through +-2) they are an EXACT (0 mismatches out of
-   58+63=121 checked pairs, both tables) match for the record_count and
-   last record's `key` of the FOLLOWING blob in the chain - including the
-   wrap-around cases (each table's own inline head's trailing u16 pair
-   predicts entries[0]'s target; each table's own self-referencing final
-   entry - whose pointer is literally `&`-of the table global itself -
-   correctly predicts the table's own trailing bare pointer's target).
-   Named `nextRecordCount`/`nextLastKey` accordingly - a real, evidence-
-   backed lookahead/prefetch shape, not a guessed name. Real pointer fields
-   are now typed `CurveKey*` instead of `void*` throughout both
-   tables. */
+/* lbl_80194AB8 and lbl_8019A390 are channel tables: an inline 7-key head,
+   then { keys, count, last } entries whose count/last describe the NEXT
+   entry's keys (CurveChannels, { keyCount, lastFrame, keys }, read four
+   bytes out of phase). Each table's final entry points back at the table
+   itself. */
 
 
 typedef struct {

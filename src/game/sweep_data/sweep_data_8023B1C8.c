@@ -1736,58 +1736,8 @@ CurveKey lbl_80243114[4] = {
 
 
 
-/* PASS (record-shape promotion, this file): every one of this file's 204
-   standalone opaque `u8[]` blobs (163 of 0xB0=176 bytes, 39 of 0x2C=44 bytes,
-   2 of 0x58=88 bytes) is exactly N*44 bytes and was decoded record-by-record
-   (695 records total) against the CurveKey shape already confirmed,
-   independently, in sibling file sweep_data_8021B318.c (same two-float +
-   16-zero-byte + monotonic-key-u32 + flags-u32 + 12-zero-byte layout,
-   established there via an exhaustive 713-record self-consistency check
-   plus a real wrapper-table key-cache cross-reference). Re-running that same
-   exhaustive check here, with zero exceptions across all 695 records: every
-   `reserved0`/`reserved1` byte is 0, every `flags` word is in {0, 1} (a
-   subset of the sibling's confirmed {0, 1, 3}), and `key` never decreases
-   within any one blob. This file's own three wrapper tables below
-   (lbl_80244798, lbl_802474D8, lbl_8024A330) reuse the exact same
-   (pointer, u8 data1[4]) `entries[]` pattern already established project-
-   wide, and their `data1[3]` byte matches the group's shared trailing `key`
-   value for every keyed (non-"default") entry that points at one of this
-   file's own now-typed blobs - the same wrapper-caches-key cross-reference
-   technique as the sibling, applied here as corroborating (not sole)
-   evidence. The wrapper structs' own `b1`/`entries`/`pNN` fields are left
-   exactly as already established (not renamed) - only the standalone record
-   arrays are promoted here, matching the convention already set by
-   sweep_data_8017BC5C.c (CurveKey) and sweep_data_8021B318.c
-   (CurveKey) for their own leaf blobs. This file's final blob,
-   lbl_8024B088[0xB0], ends at 0x8024B138 exactly where the next file
-   sweep_data_8024B138.c begins.
-
-   CORRECTION (later pass, see sweep_data_8024B138.c's own top comment for
-   the full writeup): the paragraph originally here claimed the
-   CurveKey family "stops" at that boundary, based only on that
-   file's extern FUNCTION-POINTER declarations (real callback targets used
-   much further down by its own dispatch tables) looking like a different
-   shape. That check never actually looked at sweep_data_8024B138.c's own
-   leaf `u8[]` blob BYTES. They do match this exact record shape, exactly
-   seam-free with this file's own lbl_8024B088 - the family continues for
-   114 more blobs (387 more records) through lbl_8024F6B4, confirmed the
-   same way (self-consistency + two of that file's own wrapper tables
-   caching each blob's trailing `key`).
-
-   A real accessor-CODE search was also run (not skipped): tools/elfutil.py's
-   find_address_taken_refs scanned the FULL retail .text section
-   (0x800056C0-0x8013E5E4) for any `lis`/`{addi,ori}` pair whose combined
-   value equals this file's start address, its three wrapper-table
-   addresses, or several individual blob addresses spread across the file;
-   zero hits, for every address tried (find_bl_callers was independently
-   sanity-checked against a real callee in the same DOL to confirm the
-   search machinery itself works). A plain-literal grep of every already-
-   decompiled src/*.c/*.h for these same addresses also found nothing. This
-   negative result matches the sibling files' own documented findings for
-   this same record family (see sweep_data_8017BC5C.c's CurveKey
-   comment) - real code that walks these wrapper tables has not been
-   decompiled yet, so this file's typing rests on the self-consistency +
-   wrapper-cross-reference evidence above, not a code accessor. */
+/* The wrapper tables' data1[3] byte (lbl_80244798, lbl_802474D8,
+   lbl_8024A330) is the last key frame of the group's keys. */
 
 CurveKey lbl_802431C4[4] = {
     {{0}, 0, 1},

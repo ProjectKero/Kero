@@ -660,15 +660,8 @@ CurveKey lbl_801B8548[12] = {
     {{-0.5f, 0.5f}, 55, 0},
 };
 
-/* CurveKey[12]; see typedef comment. This is the ONE reserved0
-   exception in the whole file: records 9, 10 and 11 (step 47, 51, 55) carry
-   3, 3 and 4 back-to-back copies respectively of the same 4-byte constant
-   (bit pattern 0x3B83126F, a float of ~0.0040) inside what is zero padding
-   in every other record of every other blob - record 11's run additionally
-   starts 4 bytes earlier than records 9/10's, i.e. it grows toward the
-   front of reserved0 as step approaches the shared final value 55. Meaning
-   not determined; kept as literal bytes rather than folded into
-   rangeStart/rangeEnd or explained away. */
+/* Keys 9-11 carry a small constant (0.004) in values[2..5]; its meaning is
+   not known. */
 CurveKey lbl_801B8758[12] = {
     {{0.5f, 0.5f}, 0, 0},
     {{0.4f, 0.6f}, 6, 0},
@@ -3198,70 +3191,13 @@ CurveKey lbl_801C3584[12] = {
    struct's own comment says otherwise - this pass only recovers the ARRAY
    SHAPE, not full field semantics. */
 
-/* SECOND FOLLOW-UP PASS (real 44-byte record family, this file's own
-   blobs): every single one of this file's 86 top-level `u8 lbl_X[SIZE]`
-   opaque blobs has SIZE exactly divisible by 44, with ZERO exceptions
-   (528/44=12, 484/44=11, 352/44=8, 308/44=7, 264/44=6, 220/44=5, 176/44=4 -
-   verified mechanically, not eyeballed). This is the SAME `CurveKey`
-   44-byte record already landed in 6 sibling sweep_data files
-   (8019BA38.c, 8018BB38.c, 801D36D0.c, 801F35C0.c, 801B3810.c, and
-   801B3810.c's own typedef comment is where this record's field names
-   come from - reused verbatim here for project-wide consistency rather
-   than inventing new names for the same real shape). A full per-offset
-   nonzero-byte census across all 713 records in this file (every blob,
-   every record) confirms the exact same field boundaries:
-   offsets 0-3/4-7 are rangeStart/rangeEnd (two f32 fields - in this file
-   they are usually equal within one record, a degenerate/flat value, but
-   a genuine lo/hi mirror pair in others, e.g. lbl_801C3AAC), offset 27 is
-   `step`, a small monotonically-increasing per-record byte (the SAME
-   schedule, e.g. [0,6,12,18,24,30,36,39,42,47,51,55], recurs verbatim
-   across many differently-valued 528-byte blobs, so it is a shared
-   position schedule, not blob-specific data - matching 801B3810.c's own
-   "shared master-sequence" finding for its `step` field), offset 31 is
-   `flag` (0 normally, seen 1 or 3 in a minority of records - meaning not
-   determined, same as every sibling file), and every other byte in the
-   44-byte span is zero in all but one record out of 713 (lbl_801C3EA0's
-   12th record, which uses offsets 8-23 for real nonzero content instead
-   of padding - preserved byte-for-byte via that record's own explicit
-   reserved-byte list rather than papered over, same policy as
-   801B3810.c's own lbl_801B8758 anomaly).
-
-   DATA-CROSS-REFERENCE CONFIRMATION (technique 2): this file's own two
-   wrapper/index tables (`lbl_801C7574` and `lbl_801C8E14`, below) already
-   point at EVERY one of these 86 symbols (plus 8 more still-external
-   ones) by real pointer, each paired with a 4-byte metadata quad whose
-   2nd and 4th bytes are, for the overwhelming majority of entries,
-   exactly this blob's own (record_count-ish) and its own LAST record's
-   `step` value respectively - i.e. the wrapper's own per-entry metadata is
-   itself derived from this exact record layout, not independent of it.
-   (A handful of entries - the "flat/equal-range" 528-byte blobs
-   lbl_801C3794/40B0/4AD4/54F8/5F1C/6940, and two identical duplicate
-   220-byte blobs lbl_801C857C/lbl_801C89C8 plus the wrapper's own self-
-   reference - deviate from that exact correlation; documented rather
-   than forced into an unproven exact formula.) The metadata quad's own
-   1st and 3rd bytes are ALSO real, confirmed evidence: mechanically
-   verified 0x00 in all 63 entries across both wrapper tables with zero
-   exceptions, so the quad is genuinely two u16 fields (count, lastStep),
-   not 4 independent bytes - each wrapper's `u8 data1[4]` was retyped to
-   `u16 count; u16 lastStep;` accordingly (same 4-byte layout either way),
-   and each `void* ptr0`/`p80`/`p50` was retyped to the real
-   `CurveKey *` target type now that every pointee in this file is
-   confirmed as that record array.
-
-   CODE ACCESSOR SEARCH (technique 1): `find_address_taken_refs` was run
-   across the ENTIRE retail `.text` section for lbl_801C7574, lbl_801C3794,
-   lbl_801C39A4, lbl_801C7364, lbl_801C7B00 and lbl_801C78C4 - zero
-   lis/addi address-taken hits for any of them. This wrapper/blob family is
-   therefore reached only through a pointer chain this project has not
-   yet resolved back to real code (or through small-data/indirect
-   addressing outside what that scanner covers) - exhausted for now, not
-   skipped; matches the SECOND FOLLOW-UP PASS finding in 801B3810.c that
-   no code accessor exists for this same record family either. */
-
-
-/* CurveKey: see the field-by-field description above and
-   game/sweep_data/sweep_data_801B3810.c's own typedef comment (the file
-   this record shape/name was first landed in) for the full derivation. */
+/* Frames follow shared schedules (e.g. 0,6,12,18,24,30,36,39,42,47,51,55),
+   flags is 0, 1 or 3, and lbl_801C3EA0[11] is the one key with nonzero
+   values[2..5]. The wrapper tables lbl_801C7574 and lbl_801C8E14 point at
+   every array here; their metadata quads give each array's key count and
+   last frame, except for the flat 528-byte arrays
+   lbl_801C3794/40B0/4AD4/54F8/5F1C/6940, the duplicate arrays
+   lbl_801C857C/lbl_801C89C8, and the self-reference. */
 
 
 CurveKey lbl_801C3794[12] = {

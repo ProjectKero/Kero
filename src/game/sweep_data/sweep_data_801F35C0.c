@@ -9,21 +9,7 @@
 
 #pragma force_active on
 
-/* 44-byte repeating record confirmed by exhaustive verification across all
-   110 opaque blobs in this file (every blob size is an exact multiple of
-   0x2C; every record has zero bytes at the same fixed offsets in every
-   record of every blob, no exception; threshold is monotonically ascending
-   within a blob and the final record's threshold is always 0x46/70). The
-   ascending-threshold/fixed-final-value pattern is independently confirmed
-   by the (now shape-corrected) directory table below (lbl_801F5BBC.entries[]),
-   whose own recordCount/kind metadata pair matches this blob layout exactly
-   for all 75 entries, including this file's own lbl_801F5BBC - real
-   data-to-data cross-reference evidence, not a guessed byte pattern. No
-   CODE accessor was found in .text for these addresses (checked via
-   elfutil.find_address_taken_refs across the full .text region of the
-   retail DOL, sanity-checked against a known-referenced symbol to confirm
-   the tool itself works) - valueA/valueB/flag semantics beyond "float
-   pair"/"ascending threshold"/"0 or 1" are not yet determined. */
+/* Key frames ascend within each array and always end at 70. */
 extern u8 lbl_801F06A8[];
 extern u8 lbl_801F0808[];
 extern u8 lbl_801F0968[];
@@ -408,7 +394,7 @@ CurveKey lbl_801F5AB4[6] = {
    self-referencing entries[73] (ptr = &lbl_801F5BBC) has recordCount=6,
    which matches records[6] exactly, confirming the fix end-to-end.
    `kind` is a constant 0x46 (70) across all 75 entries, matching the
-   fixed final `threshold` of every CurveKey array in this file -
+   fixed final key frame of every CurveKey array in this file -
    almost certainly a shared format/type tag rather than a per-target
    value. */
 struct {

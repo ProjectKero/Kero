@@ -152,50 +152,8 @@
 
 #pragma force_active on
 
-/* PASS (record-shape promotion, this file): every one of this file's 114
-   standalone opaque `u8[]` blobs (91 of 0xB0=176 bytes = 4 records, 23 of
-   0x2C=44 bytes = 1 record) is exactly N*44 bytes and decodes record-by-
-   record (387 records total) against the CurveKey shape already
-   confirmed, independently, in sibling files sweep_data_8021B318.c and
-   sweep_data_802431C4.c (same two-float + 16-zero-byte + monotonic-key-u32 +
-   flags-u32 + 12-zero-byte layout). Re-running that same exhaustive check
-   here, with zero exceptions across all 387 records: every `reserved0`/
-   `reserved1` byte is 0, every `flags` word is in {0, 1}, and `key` never
-   decreases within any one blob.
-
-   This directly CONTRADICTS/CORRECTS a claim in sweep_data_802431C4.c's own
-   top comment, which asserted the CurveKey family "stops" at this
-   file's boundary (0x8024B138) based only on this file's EXTERN FUNCTION-
-   POINTER declarations (DrawAlternatingQuadStream et al., used much
-   further down by this file's dispatch tables) looking like a different
-   shape - it never actually re-checked this file's own leaf `u8[]` blob
-   BYTES against the record shape. They do match, exactly, starting at this
-   file's very first byte (lbl_8024B138) and continuing through lbl_8024F6B4
-   (the last blob referenced by the second wrapper table below) - seam-free
-   with the sibling file's own final blob lbl_8024B088. See sweep_data_802431C4.c
-   for a corrected note.
-
-   Real accessor evidence for this specific promotion (code AND data-to-data,
-   not self-consistency alone): this file's own two already-confirmed
-   wrapper/index tables, lbl_8024DD0C (94 entries) and lbl_8024F764 (39
-   entries), reference every one of these 114 blobs by address via their
-   `entries[].ptr0` field, in a real `(pointer, groupCount, groupId)` per-
-   entry record already established by a prior pass. Exhaustively checked,
-   zero exceptions: for every entry whose blob has more than one internal
-   record (i.e. every 0xB0/176-byte, 4-record blob), `groupId` is EXACTLY
-   equal to that blob's OWN LAST internal record's `key` field - not a
-   guess, a real cached cross-reference matching the exact "wrapper caches
-   the referenced blob's own key" pattern already named and confirmed in
-   sweep_data_802431C4.c's wrapper tables (lbl_80244798/lbl_802474D8/
-   lbl_8024A330's `data1[3]`). The single-record (0x2C/44-byte, groupCount==4
-   member) blobs don't carry this trailing key internally (their own lone
-   record's key is always 0, a "default/base variant" placeholder) - only
-   the multi-record members of each 4-wide group carry the shared terminal
-   key, consistent with the "4 consecutive = localized variants, sharing one
-   group key" shape already documented on lbl_8024DD0C's own comment. This
-   confirms (rather than replaces) that theory and additionally pins down
-   the EXACT numeric meaning of `groupId`, previously left as "no accessor
-   found, exact role unclear". */
+/* In lbl_8024DD0C and lbl_8024F764, `groupId` is the last key frame of each
+   4-key array it points at; single-key arrays have frame 0. */
 
 
 /* Real element type, not a guess: every one of these 19 externs is defined

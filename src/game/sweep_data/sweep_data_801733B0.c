@@ -696,52 +696,8 @@ LzAsset lbl_8017BC5C = {
     },
 };
 
-/* FOLLOW-UP PASS 2 (real per-record struct shape inside the blob CONTENTS
-   themselves, exhaustively confirmed - not the earlier pass's pointer+blob
-   ARRAY-shape recovery, which only grouped whole opaque blobs together):
-   every `u8 lbl_X[SIZE]` blob in this file whose SIZE divides evenly by 44
-   (all 84 of them, aside from the single "LZ"-tagged zlib blob above)
-   decomposes into the SAME 44-byte record family already landed for sibling
-   file game/sweep_data/sweep_data_801B3810.c - reusing that file's own
-   `CurveKey` type/field names verbatim for project-wide consistency
-   rather than inventing new ones for the same real shape. Checked
-   byte-for-byte across all 486 records in all 84 blobs:
-     - rangeStart/rangeEnd (offset 0x00/0x04): two big-endian f32 values.
-       Unlike 801B3810's mostly-flat/mirrored families, THIS file's
-       rangeStart varies freely per record while rangeEnd is usually - not
-       always - constant across one blob's own records; named the same as
-       the sibling file's fields since the byte-level SHAPE is identical,
-       even though this file's own value pattern doesn't reduce to a single
-       flat/mirror rule.
-     - reserved0 (0x08-0x1A, 19 bytes): zero in 484/486 records; the only 2
-       exceptions (lbl_8017EEF4 record 2, lbl_80180B4C record 6) each carry
-       one extra nonzero f32 at their own offset 0x08-0x0B - kept verbatim
-       as raw bytes rather than guessed at, same policy as 801B3810's own
-       lbl_801B8758 anomaly.
-     - step (0x1B): PROVABLY monotonically non-decreasing record-to-record
-       within every one of the 84 blobs, zero exceptions (checked
-       exhaustively). Unlike 801B3810's ONE shared master sequence reused
-       identically across all of ITS blobs, this file's per-blob step
-       sequences are each their own independent run (e.g. lbl_8017E218:
-       {0,3,8,0xE,0x12,0x30,0x35}; lbl_8017E9D4: {0,5,0xB,0xD,0xF,0x11,0x14,
-       0x1F,0x24}) - a real, genuine difference from the sibling file worth
-       recording rather than papering over just because the field NAME
-       matches.
-     - reserved1 (0x1C-0x1E) and reserved2 (0x20-0x2B): zero in every one of
-       the 486 records, zero exceptions.
-     - flag (0x1F): zero in 456/486 records, 1 in the other 30 - real, but
-       (as in 801B3810) its specific meaning is not determined.
-   No real accessor CODE was found for this file's own address range (dtk
-   cross-reference + grep over already-decompiled project source), so the
-   record-shape claim rests entirely on the exhaustive self-consistency
-   above (technique already established for this project's own wrapper
-   entries[] arrays, just applied one level deeper here) plus reuse of the
-   sibling file's independently-confirmed identical byte layout. Every f32
-   literal below was round-trip verified (Python struct.pack) to re-encode
-   to the exact original big-endian bits, and the struct's own size/zero-
-   padding was independently confirmed via a real mwcceppc.exe compile test
-   (tools/elfutil.py compile_test + raw_symbol_bytes) before being applied
-   here. */
+/* Key frames are non-decreasing within every array here. Two keys carry a
+   nonzero values[2]: lbl_8017EEF4[2] and lbl_80180B4C[6]. */
 
 CurveKey lbl_8017E218[7] = {
     {{-4.0f}, 0, 0},

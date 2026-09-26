@@ -12,21 +12,9 @@
 #pragma force_active on
 
 
-/* FIELD-PROMOTION PASS (this file): every `u8 lbl_ADDR[0xB0]` / `[0x2C]`
-   array above turned out to be a clean multiple of 44 bytes, and decoding
-   each 44-byte slice the same way sibling file sweep_data_8021B318.c's
-   already-confirmed `CurveKey` record was decoded (a big-endian
-   float pair, 16 reserved bytes, a non-decreasing u32 `key`, a u32 `flags`,
-   12 more reserved bytes) worked with zero byte-level exceptions across
-   every record in this file but four. In those four single-record (0x2C)
-   blobs - lbl_8022D7B0, lbl_8022DD88, lbl_8022E074, lbl_8022E360 - the
-   first 4 bytes of what would otherwise be pure reserved padding hold a
-   real, plausible small float (-0.02, -0.01, -0.015, -0.03) every time,
-   always paired with key==0, flags==0 and valueB==0.6f exactly: a genuine
-   third tunable parameter, not filler, so this file's own copy of the
-   record type carves it out as `valueC` (0.0f everywhere else) instead of
-   folding it into reserved0. Same 44-byte size and offsets as the sibling
-   file's version; only local to this file per project convention.
+/* Four single-key arrays (lbl_8022D7B0, lbl_8022DD88, lbl_8022E074,
+   lbl_8022E360) have a small values[2] (-0.01 to -0.03) with values[1] = 0.6;
+   it is 0 in every other key.
 
    The three per-tier wrapper tables in this file (previously `struct {
    u8 b1[N]; struct { void* ptr0; u8 data1[4]; } entries[M]; void* pXXX; }`,

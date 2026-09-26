@@ -25,28 +25,8 @@ extern u8 lbl_8021B02C[];
 extern u8 lbl_8021B134[];
 extern u8 lbl_8021B210[];
 
-/* Confirmed via an exhaustive self-consistency check across all 107
-   standalone arrays below (0xB0/0xDC/0x108/0x134/0x160 bytes = 4/5/6/7/8
-   records of exactly 44 bytes each; verified programmatically, zero
-   byte-level exceptions out of 713 total records): every record is a
-   big-endian float pair, 16 bytes that are always zero, a u32 `key` that
-   never decreases within a blob (checked across every record in every
-   blob), a u32 `flags` word for which only the values {0, 1, 3} are ever
-   observed, and 12 more always-zero bytes. This exact 44-byte shape
-   matches the record family already confirmed in 5 sibling sweep_data
-   files via `blob_size % 44 == 0` (see project notes); here every one of
-   the 107 blobs' contents was decoded and checked directly, not just its
-   size.
-
-   The `key` field's role is corroborated by a real cross-reference: the
-   already-decompiled wrapper table `lbl_8021CCE0` below (part of a chained
-   run of similar per-file wrapper tables) caches each entry's pointed-to
-   blob's *last* record `key` value verbatim in its own per-entry trailing
-   u16 metadata field - confirmed an exact match for every wrapper entry
-   that points within this file. The two floats are NOT consistently
-   ordered (neither `valueA <= valueB` nor `valueA == -valueB` holds for
-   all records), so they are named neutrally rather than as e.g.
-   "rangeLo/rangeHi". */
+/* lbl_8021CCE0's entries cache the last key frame of the next entry's keys
+   (out-of-phase CurveChannels). */
 
 CurveKey lbl_8021B318[5] = {
     {{0.2f, -0.2f}, 0, 0},
@@ -1250,49 +1230,15 @@ CurveKey lbl_802231A8[7] = {
    SHAPE, not full field semantics. */
 
 
-/* NAMING PASS (this file): every one of the 186 standalone `u8 lbl_X[N]`
-   record blobs above (0x2C/0xB0/0xDC/0x108/0x134/0x160 bytes = 1/4/5/6/7/8
-   records of exactly 44 bytes each) was decoded and checked programmatically,
-   not just size-matched. 185 of the 186 decode with zero byte-level
-   exceptions into the SAME record shape already confirmed in 3 sibling
-   sweep_data files (a big-endian float pair, 16 always-zero bytes, a u32
-   `key` that never decreases within a blob, a u32 `flags` word restricted to
-   {0, 1, 3}, and 12 more always-zero bytes) - this is the established
-   `CurveKey` type, defined locally below per this project's
-   per-file-typedef convention. The lone exception, `lbl_8022461C`, has a
-   nonzero byte where every other blob's `reserved0` is always zero (its
-   first 12 bytes hold what looks like a 3rd float, not padding) - it is left
-   as a raw byte array with its own comment rather than guessed into the
-   record shape.
+/* Wrapper tables, in two families:
 
-   The wrapper "index" structs (each holding an embedded record array,
-   `entries[]` of (pointer, 4-byte metadata) pairs, and one trailing extra
-   pointer field) split into TWO real, evidence-backed families, not one:
+   - lbl_80223A40 (SweepPairKeyTableEntry): each entry's u16 pair is its OWN
+     target's key count and last key frame.
 
-   - lbl_80223A40 (SweepPairKeyTableEntry family): each entry's cached u16
-     pair is that SAME entry's own pointed-to blob's real record count and
-     last record's `key` - confirmed an exact match for every one of the 5
-     entries whose target lives in this file (4 exact matches, 1 off by 1 in
-     the count half only with the `key` half still exact); the remaining 33
-     entries point at blobs owned by sibling sweep_data_*.c files and can't
-     be checked in isolation, but follow the identical convention already
-     documented in sweep_data_8021B318.c's own wrapper table.
-
-   - The other 9 wrappers (SweepPairKeyChainStep family): here the SAME kind
-     of cached u16 pair does NOT describe the entry's own pointer target -
-     exhaustively checked and confirmed (0 exceptions across all 172 chain
-     steps in this file's 9 such wrappers) it instead caches the record
-     count/last key of the NEXT step in the sequence: entries[i]'s pair
-     matches entries[i+1]'s target blob, the final real entry (which points
-     back to the wrapper's own struct address) matches the wrapper's own
-     embedded record array, and the wrapper's own embedded array's trailing
-     pair in turn matches entries[0] - closing a real forward traversal
-     cache across the whole chain, continuing on past the entries[] array
-     through the struct's trailing extra pointer field exactly as the model
-     predicts. This is a genuinely different real design from the
-     self-descriptor family above, not a guess: every one of the 172
-     checkable (pointer, cached-next-descriptor) pairs across these 9
-     wrappers matches with zero exceptions. */
+   - The other 9 wrappers (SweepPairKeyChainStep): each entry's u16 pair
+     describes the NEXT entry's keys (CurveChannels read four bytes out of
+     phase); the final entry points back at the wrapper, and the embedded
+     array's trailing pair describes entries[0]. */
 
 
 
@@ -1580,16 +1526,10 @@ struct {
     (void*)((u8*)lbl_802244EC),
 };
 
-/* The lone exception to the CurveKey shape confirmed everywhere
-   else in this file: bytes 8-11 (part of what is `reserved0` in every other
-   blob) are BE 4C CC CD's neighbor BC 23 D7 0A here - nonzero, unlike every
-   other blob's always-zero reserved0. Two independent wrapper caches
-   elsewhere in this file (lbl_80224960's entries[0] metadata, and that same
-   wrapper's own embedded-block trailing tail) both independently agree this
-   blob's real (count, lastKey) is (1, 20), confirming it IS meant to be read
-   as a single record - but the `key` value 20 does not appear anywhere in
-   its raw bytes under the standard field layout, so its exact real shape is
-   still unconfirmed. Left as a raw byte array rather than guessed at. */
+/* The one array here that does not decode as CurveKeys: bytes 8-11
+   (values[2]) are nonzero, and the wrapper caches (lbl_80224960's
+   entries[0] and its embedded block's tail) describe it as (1 key, last
+   frame 20), but 20 appears nowhere in its bytes. Left as raw bytes. */
 u8 lbl_8022461C[0x2C] = {
     0x00,0x00,0x00,0x00,0xBE,0xCC,0xCC,0xCD,0xBC,0x23,0xD7,0x0A,0x00,0x00,0x00,0x00,
     0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,

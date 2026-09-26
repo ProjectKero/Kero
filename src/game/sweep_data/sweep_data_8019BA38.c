@@ -11,33 +11,8 @@
 #pragma force_active on
 
 
-/* SHAPE RECOVERY PASS (byte-level self-consistency, not accessor code -
-   grep across every .c file under src/, and a full find_address_taken_refs
-   scan of the ENTIRE retail .text section for every symbol below, found zero direct
-   `lis`/`addi` address-taken references anywhere in the currently-
-   decompiled code, so the real consumer function is still undecompiled).
-   Every one of the 87 blobs below - previously a raw opaque `u8[]` byte
-   array - decomposes, with ZERO exceptions across all ~700 individual
-   44-byte records in this file, into the single CurveKey record
-   defined below. This is not a guess from a single sample: every blob's
-   size is an exact multiple of 44 (record counts of 7, 8, 9 or 10, never
-   a partial leftover byte), the two padding spans are byte-for-byte zero
-   in literally every record checked, and `recordId` is always drawn from
-   the exact same 10-value set {0,5,10,18,22,30,35,40,60,65} in strictly
-   non-decreasing order within a table - a real shared sorted-key
-   signature, not noise. This also cross-checks against the ALREADY-REAL
-   `entries[54]` pointer+tag table below (`lbl_8019EFAC`, landed by an
-   earlier pass and independently confirmed against retail bytes): for
-   24 of the 39 locally-owned tables it points at, its own 2nd tag word
-   exactly equals recordId of record [tagCount-1] under this exact layout;
-   the other 15 are a real pre-existing discrepancy in that table's own
-   tag values (not evidence against the record shape - those same blobs
-   still decompose perfectly under this layout regardless of what tag is
-   associated with them elsewhere).
-   Field NAMES (rangeLo/rangeHi/recordId/enabled) are descriptive
-   placeholders only - no confirmed semantic meaning, since no real
-   accessor code has been found yet. A future pass that decompiles the
-   real consumer should replace them with true semantic names. */
+/* Every key frame here is one of {0,5,10,18,22,30,35,40,60,65},
+   non-decreasing within each array. */
 
 
 CurveKey lbl_8019BA38[8] = {

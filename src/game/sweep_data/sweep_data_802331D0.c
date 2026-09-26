@@ -11,39 +11,11 @@
 #pragma force_active on
 
 
-/* THIRD FOLLOW-UP PASS (real 44-byte record + wrapper-meta typing): every
-   flat byte blob in this file decodes EXACTLY into whole 44-byte records -
-   confirmed mechanically by parsing all 205 standalone blobs in this file
-   (163 0xB0 blobs = 4 records each, 42 0x2C blobs = 1 record each; zero
-   byte-level exceptions across all 694 records checked: the 16 bytes after
-   the float fields are always zero except for one genuine nonzero field
-   (see `valueC` below), the 12 trailing bytes are always zero, `key` never
-   decreases within a blob, and `flags` is always 0 or 1), plus the 3
-   wrapper structs' own inline `b1[180]` header blob (4 more such records
-   plus one trailing 4-byte field each - see below).
-   This is the SAME 44-byte record family already confirmed in sibling
-   files sweep_data_8021B318.c (`CurveKey`) and
-   sweep_data_801E3664.c (`CurveKey`): a float pair, fixed reserved
-   padding, a non-decreasing u32 `key`, a u32 `flags` word (restricted to
-   {0,1} in this file), and more reserved padding. This file's own variant
-   carries a genuine THIRD float field (`valueC`) between the usual float
-   pair and the reserved padding - zero in 690 of the 694 records checked,
-   but a real nonzero small value (-0.01 to -0.03) in exactly 4 standalone
-   single-record blobs (lbl_80234CA8, lbl_80235280, lbl_8023556C,
-   lbl_80235858) - a confirmed genuine data field, not stray padding,
-   hence `CurveKey` rather than reusing either sibling's two-float
-   type name.
+/* Four single-key arrays (lbl_80234CA8, lbl_80235280, lbl_8023556C,
+   lbl_80235858) have a small nonzero values[2] (-0.01 to -0.03); it is 0
+   in every other key.
 
-   CODE ACCESSOR SEARCH (technique 1): `find_address_taken_refs`
-   (tools/elfutil.py) run against the retail .text section (main.dol, text
-   at 0x800056C0 size 0x13DF24) for every top-level symbol address in this
-   file came back with zero lis/addi hits - the same result already
-   documented for the identical wrapper-struct shape in
-   sweep_data_801E3664.c. These blobs are reached only through the pointer
-   chains inside the wrapper structs below, never a hardcoded instruction
-   address.
-
-   WRAPPER-META (technique 2, DATA-TO-DATA cross reference): the 3 wrapper
+   The 3 wrapper
    structs' `entries[]`/`b1` trailing 4-byte field is, like the sibling
    file's `RangeNodeMeta`, really two big-endian u16s - byte0 and byte2 are
    0x00 in literally every one of the 44+69+74=187 entries plus all 3

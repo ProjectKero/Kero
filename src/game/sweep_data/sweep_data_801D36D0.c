@@ -51,19 +51,10 @@
    modified here). This is real, evidenced structure (not a guess), just not
    yet tied to a real accessing FUNCTION - a future pass may find one. */
 
-/* Per-entry metadata quad, used both by lbl_801D619C's real entries[] table
-   and by the identically-shaped quad trailing its own leading 6-record
-   block (see lbl_801D619C below). Exhaustively confirmed by chaining every
-   position's nextRecordCount against the REAL size (from dtk's own
-   size:0x... boundaries in config/GKREB2/symbols.txt) of the following
-   position's target, all the way from the leading block through every
-   entries[] slot to p140: 69 of the 70 positions in the chain match exactly
-   (the sole exception is entries[68], the table's own self-referential
-   terminator entry, which points back to lbl_801D619C itself rather than to
-   a plain SweepCurveRecord array, so "the next record count" isn't
-   meaningful there - a real, structurally-explained exception, not a
-   contradiction). keyDomainMax is always 0x46 (70), matching every
-   SweepCurveRecord array's own shared final `key` sentinel value exactly. */
+/* The { count, last } half of an out-of-phase CurveChannel: each entry's
+   pair describes the NEXT entry's keys (the table's final entry points back
+   at lbl_801D619C itself). keyDomainMax is always 70, the last key frame of
+   every array here. */
 struct SweepCurveMeta {
     u8 zero0;
     u8 nextRecordCount;
