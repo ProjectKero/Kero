@@ -100,8 +100,13 @@ def main():
 
     # which global does each (function, param index) receive?
     param_src = collections.defaultdict(collections.Counter)
+    # a global the object is stored in, seen only through a caller's local copy
+    # (`void *ctx = g_x; Update(ctx);`) - reported as a hint, not used as the key
+    stored_in = collections.defaultdict(collections.Counter)
     call_re = re.compile(r'\b([A-Za-z_]\w*)\s*\(')
     for p, fname, plist, body in funcs:
+        copies = {m.group(1): m.group(2) for m in
+                  re.finditer(r'\b(\w+)\s*=\s*(?:\((?:void|u8)\s*\*\)\s*)?(\w+)\s*;', body) if m.group(2) in untyped_globals}
         for m in call_re.finditer(body):
             callee = by_name.get(m.group(1))
             if not callee:
@@ -111,6 +116,8 @@ def main():
                 a = re.sub(r'^&\s*', '', a)
                 if k < len(callee[2]) and a in untyped_globals:
                     param_src[(callee[1], k)][a] += 1
+                elif k < len(callee[2]) and a in copies:
+                    stored_in[f'{callee[1]}({callee[2][k][1]})'][copies[a]] += 1
 
     objects = collections.defaultdict(lambda: collections.defaultdict(collections.Counter))
     sites = collections.defaultdict(dict)
@@ -150,7 +157,7 @@ def main():
         users = {s.split(':')[0] for s in sites[obj].values()}
         rows.append((n, obj, offs, users, tier(obj, offs)))
     rows.sort(key=lambda r: -r[0])
-    write_markdown(rows, sites, alloc, gtypes, relations(rows, files))
+    write_markdown(rows, sites, alloc, gtypes, relations(rows, files), stored_in)
 
 
 INSTRUCTIONS = '''# Struct modeling list
@@ -204,6 +211,13 @@ Take **Task 1**. One task per commit.
    with your struct, type and convert it in the same task (its accesses
    are in its own task section - it will disappear from the list after
    you commit). When they disagree, leave it alone.
+   If the task says **Stored in global**, that global holds this object
+   too: declare it exactly once, `extern <Struct> *<global>;`, in the
+   struct's header, delete every local `extern` of it (including
+   function-local ones), and type the locals copied from it. If its
+   definition is a byte placeholder in a gap-filler file (e.g.
+   `u8 lbl_X[0x8];` in OSInternalStateGap1a.c), leave that definition
+   exactly as it is - resizing it would shift the layout.
 5. **Convert every access** listed in the table to the field path. Run
    `python tools/fieldify_offsets.py` where it applies; convert the rest by
    hand. No raw offset of this object may remain.
@@ -260,7 +274,7 @@ def relations(rows, files):
     return out
 
 
-def write_markdown(rows, sites, alloc, gtypes, rel):
+def write_markdown(rows, sites, alloc, gtypes, rel, stored_in):
     skips = set()
     if os.path.exists('docs/struct_skip.txt'):
         skips = {l.split()[0] for l in open('docs/struct_skip.txt', encoding='utf-8') if l.strip()}
@@ -277,6 +291,9 @@ def write_markdown(rows, sites, alloc, gtypes, rel):
         if obj in alloc:
             out.append(f'- **Size:** 0x{alloc[obj]:X} (`GameHeapAlloc`)')
         best, score, total, sib = rel.get(obj, (None, 0, 0, []))
+        if stored_in.get(obj):
+            g = stored_in[obj].most_common(1)[0][0]
+            out.append(f'- **Stored in global:** `{g}` (currently `{gtypes.get(g, "?")}`) - type it too (step 4)')
         if best:
             out.append(f'- **Candidate existing struct:** `{best}` fits {score} of these {total} offsets by layout alone - use it only if its header comment describes the same kind of object as this function (see Rules)')
         if sib:
