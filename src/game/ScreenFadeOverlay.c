@@ -71,12 +71,18 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
     case SCREEN_FADE_EASE_SMOOTHSTEP:
         t = (kScreenFadeOverlayEaseSmoothstepThree - kScreenFadeOverlayEaseSmoothstepTwo * t) * (t * t);
         break;
-    case SCREEN_FADE_EASE_OUT_SINE:
-        t = SinPoly(kScreenFadeOverlayEasePi * t * kScreenFadeOverlayEaseHalfPhase);
+    case SCREEN_FADE_EASE_OUT_SINE: {
+        f32 angle = kScreenFadeOverlayEasePi * t;
+
+        t = SinPoly(angle * kScreenFadeOverlayEaseHalfPhase);
         break;
-    case SCREEN_FADE_EASE_IN_SINE:
-        t = kScreenFadeOverlayEaseComplementOne - CosPoly(kScreenFadeOverlayEasePi * t * kScreenFadeOverlayEaseHalfPhase);
+    }
+    case SCREEN_FADE_EASE_IN_SINE: {
+        f32 angle = kScreenFadeOverlayEasePi * t;
+
+        t = kScreenFadeOverlayEaseComplementOne - CosPoly(angle * kScreenFadeOverlayEaseHalfPhase);
         break;
+    }
     }
 
     LerpScreenFadeOverlay((f32 *) &lerpedColor, (f32 *) &overlay->colorStart, (f32 *) &overlay->colorEnd, t);
