@@ -2,7 +2,8 @@
 #define _GAME_SPAWNCHARACTERACTOR
 
 #include <dolphin/types.h>
+#include "game/Character.h"
 
-void *SpawnCharacterActor(s32 character);
+void *SpawnCharacterActor(Character character);
 
 #endif

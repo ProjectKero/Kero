@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/Planet.h"
 #include "game/StateAssetTable.h"
 #include "game/MainLoop.h"
 #include "game/ActorManager.h"
@@ -102,11 +103,11 @@ extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234,
  * ============================================================
  *
  * The rest of the function is course/UI setup, not gameplay logic:
- * resets the actor manager/font atlases, streams a course-group-specific
- * asset table (`g_stateAssetTable[0x28+group]`, offset by 5 entries when
- * `ctx+0x18 != 0` - a separate match-play variant of each group's asset
- * table) and picks 2 background gradient colors (`ctx+0x28`/`+0x2C`) from
- * a per-group literal table, then configures 3 identical-shaped 0x90-byte
+ * resets the actor manager/font atlases, loads the planet's scorecard scene
+ * (`g_stateAssetTable[0x28 + planet]`, rk_<planet>%s.db, or the rm_ scene
+ * five entries later when `ctx+0x18 != 0`; the rk/rm difference is not
+ * known) and picks 2 background gradient colors (`ctx+0x28`/`+0x2C`) per
+ * planet, then configures 3 identical-shaped 0x90-byte
  * UI panel records (`ctx+0x30`/`+0xC0`/`+0x150`) and a further block of
  * rect/scale floats (`ctx+0xF0..0x1D4`) from shared float constants, resets
  * the viewport (`g_actorManager+0xC`) via `SetVec3`, and configures the
@@ -114,46 +115,16 @@ extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234,
  * `SetScreenFadeOverlayEasingType`) plus an ambient sound channel (`SetAmbientSoundChannel`)
  * for the scorecard's own fade-in.
  *
- * NonMatching, 46.8% -> 72.6% fuzzy this pass, driven entirely by real
- * bug fixes found via ground-truth disasm cross-check (this function had
- * never actually been diffed against retail before this pass):
- *   - each 0x90-byte panel record is 36 floats, not 18 - half of every
- *     panel was left as uninitialized GameHeapAlloc garbage.
- *   - the win-condition compare wrote its 3-way result through cached
- *     `p0Hist`/`p1Hist` base pointers and a `for(i<4)` reset/copy loop;
- *     retail never caches those pointers (every access is a fresh
- *     `g_levelTransitionParams[snd[0x41]+fixedOffset]`, index re-read
- *     before EVERY store) and both small loops are hand-unrolled.
- *   - the course-group asset-table/gradient-color selection was
- *     collapsed into one shared call site fed by 2 small lookup tables;
- *     retail is a genuine `switch(group)` with 5 duplicated call sites
- *     (verified: every literal below matches what the tables held at
- *     the same index - functionally identical, structurally not).
- *   - `g_currentSaveSlot` was cached at function entry; retail defers
- *     the load to its first real use (costs 1 extra callee-saved
- *     register up front otherwise).
- *   - the ranking sort's `used[4]` marker array was a bare `{0,0,0,0}`
- *     literal (an anonymous MWCC pool constant); retail's real
- *     relocation points at the named `lbl_802A00C0` zero constant.
- * decomp-permuter (72.6% -> 78.6%, score 16340 -> 16290) found one more
- * real caching fact: `lbl_8029E1D8` (the `zeroFloat` local below) is
- * loaded into ONE hoisted float register ONCE at function scope and
- * reused at all ~25 of its uses across the panel loop and the
- * fixed-offset viewport block, rather than re-loaded from .sdata at
- * each site - real object-code change, verified via a `.o` byte-diff
- * and report.json fuzzy-match check. Remaining gap (~156 bytes, mostly
- * in the descending-rank selection sort's inner scan loop, plus this
- * function still needing one more callee-saved register than retail's
- * real 7) not fully chased this pass - real register/instruction-
- * selection residue, not re-verified against further structural
- * hypotheses. `ctx`'s own field names beyond the ones cited above, and
+ * NonMatching: the remaining gap is register allocation, mostly in the
+ * descending-rank selection sort's inner scan loop (this compile uses one
+ * more callee-saved register than retail's 7). `ctx`'s own field names beyond the ones cited above, and
  * the exact real-world meaning of each per-player `+4` id field, are
  * unconfirmed.
  */
 void MaybeInitScorecardState(void) {
     void *actorManager = g_actorManager;
     u8 *ctx = (u8 *) GameHeapAlloc(0x204);
-    s32 group;
+    s32 planet;
     f32 zeroFloat;
     s32 i;
 
@@ -213,39 +184,29 @@ void MaybeInitScorecardState(void) {
     ResetFontAtlases();
     SetDvdReadMode(1);
 
-    /* CORRECTED 2026-09-06: ground-truth disasm shows this is a genuine
-     * `switch (group)` with 5 duplicated case bodies (each re-reading
-     * ctx[0x18] fresh and using its own 2 literal ARGB colors), NOT a
-     * single formula + 2 small lookup tables - the previous pass's
-     * array-based rewrite was functionally equivalent (verified: every
-     * literal below matches what the old kColorTop/kColorBottom tables
-     * held at the same index) but structurally very different, so it
-     * never had a chance at byte-matching retail's real switch-dispatch
-     * shape (5 separate `bl fn_800AD458` sites, not one shared call
-     * site fed by a table index). */
-    group = (g_levelTransitionParams.courseIndex - 8) >> 2;
-    switch (group) {
-    case 1:
+    planet = (g_levelTransitionParams.courseIndex - 8) >> 2;
+    switch (planet) {
+    case PLANET_LAVATRON:
         fn_800AD458(actorManager, &g_stateAssetTable[ctx[0x18] == 0 ? 0x29 : 0x2E], 0, 0);
         *(u32 *) (ctx + 0x28) = 0xDD7ACFFF;
         *(u32 *) (ctx + 0x2C) = 0x7841BEFF;
         break;
-    case 2:
+    case PLANET_TECHTRON:
         fn_800AD458(actorManager, &g_stateAssetTable[ctx[0x18] == 0 ? 0x2A : 0x2F], 0, 0);
         *(u32 *) (ctx + 0x28) = 0xEDC9D6FF;
         *(u32 *) (ctx + 0x2C) = 0xC1AEFFFF;
         break;
-    case 3:
+    case PLANET_FROSTICLE:
         fn_800AD458(actorManager, &g_stateAssetTable[ctx[0x18] == 0 ? 0x2B : 0x30], 0, 0);
         *(u32 *) (ctx + 0x28) = 0xA9DDFFFF;
         *(u32 *) (ctx + 0x2C) = 0x54D5D9FF;
         break;
-    case 4:
+    case PLANET_HYPNOTRON:
         fn_800AD458(actorManager, &g_stateAssetTable[ctx[0x18] == 0 ? 0x2C : 0x31], 0, 0);
         *(u32 *) (ctx + 0x28) = 0x8F26F5FF;
         *(u32 *) (ctx + 0x2C) = 0x2738AEFF;
         break;
-    default:
+    default: /* PLANET_RIBBETOPIA */
         fn_800AD458(actorManager, &g_stateAssetTable[ctx[0x18] == 0 ? 0x28 : 0x2D], 0, 0);
         *(u32 *) (ctx + 0x28) = 0x29E86FFF;
         *(u32 *) (ctx + 0x2C) = 0x29D9A1FF;

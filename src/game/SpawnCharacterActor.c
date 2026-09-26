@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SpawnCharacterActor.h"
 #include "game/ModelAsset.h"
 #include "game/ActorManager.h"
 #include "game/fn_800ABFE0.h"
@@ -68,7 +69,7 @@ extern const f32 lbl_8029E00C; /* .sdata2:0x8029E00C, real meaning unconfirmed *
  * cast variants (`s8 *partPtr` direct read regressed badly) with no
  * improvement.
  */
-void *SpawnCharacterActor(s32 character) {
+void *SpawnCharacterActor(Character character) {
     u8 *partPtr = &g_characterModelParts[character * 3];
     s32 partOffset;
     void *actorManager = g_actorManager;
@@ -113,7 +114,7 @@ void *SpawnCharacterActor(s32 character) {
                     SetAnimChannelNodeFlag(rec, animByte, 0);
                 }
 
-                if (character == 9 || character == 10) {
+                if (character == CHARACTER_PEPE_PAPPY_PAPOO_1 || character == CHARACTER_PEPE_PAPPY_PAPOO_2) {
                     SetAnimChannelNodeFlag(rec, 6, 0);
                 }
 
