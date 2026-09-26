@@ -24,11 +24,8 @@ typedef struct CharacterSelectSlot {
 /* Real per-frame state for GAME_STATE_CHARACTER_SELECT (14) - see
  * include/game/GameState.h's own enum comment for the full 13->14->19->20
  * VS-mode chain evidence. Allocated (GameHeapAlloc(0x230), zeroed) by
- * InitCharacterSelectState and pointed to by the real global
- * `g_selectScreenState` (see game/OSInternalStateGap1a.c's own placeholder `u8
- * g_selectScreenState[0x8]` reservation - like HolePreviewState's own
- * lbl_8029C1A0, that reservation only covers the leading bytes; the real
- * struct is 0x230 bytes total, confirmed by the Init allocation size).
+ * InitCharacterSelectState and pointed to by `g_selectScreenState`
+ * (include/game/SelectScreenState.h).
  * Only fields touched by Init/Update/Exit are named here; most of the
  * 0x230 bytes remain unconfirmed padding. */
 typedef struct CharacterSelectState {

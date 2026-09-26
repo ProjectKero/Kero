@@ -12,12 +12,6 @@ extern u8 lbl_801733B0[];
 extern s32 lbl_8029BDA8;
 extern s32 lbl_8029BDAC;
 
-/* Real cached decompressed-buffer handles - storage in
- * game/OSInternalStateGap1a.c, also read by game/Message.c's
- * FlushTextRingSegment1/2 (lbl_8029C1BC only). */
-extern void *lbl_8029C1B8;
-extern void *lbl_8029C1BC;
-
 /* Real glyph-table spans, already claimed in
  * game/sweep_data/sweep_data_8024B138.c. */
 extern u8 lbl_80252260[];
@@ -40,7 +34,7 @@ extern FontAtlasContext g_fontAtlas0;
  *     g_fontAtlas0's and g_fontAtlas1's real glyph pixel data.
  *   - lbl_8017BC5C, size 9656 (lbl_8029BDAC) - decompresses into
  *     whatever game/Message.c's FlushTextRingSegment1/2 stream out via
- *     lbl_8029C1BC (a separate RingBuffer* consumer this function
+ *     g_textStringData (a separate RingBuffer* consumer this function
  *     fills in).
  *
  * Both blobs start with the same "LZ" + little-endian decompressed
@@ -55,15 +49,15 @@ extern FontAtlasContext g_fontAtlas0;
  * directory header (word0 unread here, unk4/unk8/unkC are byte
  * offsets from the header's own start carving out 2 sub-ranges) - the
  * same header shape game/Message.c's FlushTextRingSegment1/2 read out
- * of lbl_8029C1BC's buffer.
+ * of g_textStringData's buffer.
  */
 void InitTextStringData(void) {
     RingBuffer *buf;
     s32 size;
 
-    if (lbl_8029C1B8 == NULL) {
+    if (g_fontAtlasData == NULL) {
         buf = (RingBuffer *) fn_800A112C((u32) lbl_801733B0, lbl_8029BDA8, &size);
-        lbl_8029C1B8 = buf;
+        g_fontAtlasData = buf;
 
         fn_80137D8C(&g_fontAtlas0, (u8 *) buf + buf->unk4, buf->unk8 - buf->unk4, 0xa, 0x18, 0x8f);
         fn_80137D8C(&g_fontAtlas1, (u8 *) buf + buf->unk8, buf->unkC - buf->unk8, 0x14, 0x20, 0x9f);
@@ -72,7 +66,7 @@ void InitTextStringData(void) {
         fn_80137D7C((s32 *) &g_fontAtlas1, (s32) lbl_80252560, 0, 0);
     }
 
-    if (lbl_8029C1BC == NULL) {
-        lbl_8029C1BC = (void *) fn_800A112C((u32) &lbl_8017BC5C, lbl_8029BDAC, &size);
+    if (g_textStringData == NULL) {
+        g_textStringData = (RingBuffer *) fn_800A112C((u32) &lbl_8017BC5C, lbl_8029BDAC, &size);
     }
 }

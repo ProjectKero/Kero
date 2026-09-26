@@ -20,4 +20,8 @@ void MaybeSetCurrentActorContext(Actor *actor);
 void MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26(Actor *dest, s32 value);
 void MaybeSetCurrentActorExtraDataShortField0x1C(s32 value);
 
+/* The actor set by MaybeSetCurrentActorContext, and its extraData. */
+extern Actor *lbl_8029C0EC;
+extern s32 lbl_8029C0E8;
+
 #endif

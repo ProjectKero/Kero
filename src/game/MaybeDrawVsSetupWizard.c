@@ -176,8 +176,7 @@ static void BindSlotMessageTexture(s32 slotIndex) {
  * gap, not just a tie-break, and is now fixed regardless of its small
  * effect on the byte-diff count.
  */
-void MaybeDrawVsSetupWizard(s32 a) {
-    u8 *w = (u8 *) a;
+void MaybeDrawVsSetupWizard(u8 *w) {
     s32 col, row;
 
     ResetRenderState();
@@ -297,7 +296,7 @@ void MaybeDrawVsSetupWizard(s32 a) {
 
     /* Deferred entirely to the sibling draw function. */
     if (*(f32 *) (w + 0x9a4) < lbl_8029E3C8 && *(f32 *) (w + 0x9a4) > lbl_8029E3CC) {
-        DrawVsSetupWizardItemTrackPanel(a);
+        DrawVsSetupWizardItemTrackPanel(w);
     }
 
     /* ASSIGN PLAYERS: 4 per-player join icons. */

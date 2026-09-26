@@ -10,6 +10,15 @@
 #include "game/UpdateVsArenaSetupState.h"
 #include "game/SelectScreenState.h"
 #include "game/ActorManager.h"
+#include "game/Message.h"
+#include "game/SongBank.h"
+#include "game/HolePreviewState.h"
+#include "game/PadTriggerPopupManager.h"
+#include "game/MaybeInitGashaponState.h"
+#include "game/SetCurrentActorContext.h"
+#include "game/fn_80062460.h"
+#include "game/MaybeInitVsSetupState.h"
+#include "game/MaybeInitSlideshowState.h"
 
 /* Retail .sbss storage, including real unreferenced gaps. Definitions are in
  * reverse address order: MWCC emits unreferenced .bss/.sbss in reverse. */
@@ -47,40 +56,18 @@ int __OSIsGcam;  /* was lbl_8029C1CC */
 u8 BI2DebugFlagHolder[0x4];  /* was lbl_8029C1C8 */
 u8 BI2DebugFlag[0x4];  /* was lbl_8029C1C4 */
 u8 BootInfo_OS[0x4];  /* was lbl_8029C1C0 */
-void* lbl_8029C1BC;  /* real type: cached RingBuffer* handle from fn_800A112C - see game/Message.c's own FlushTextRingSegment1/2 (RingBuffer*) and game/InitTextStringData.c (the real initializer that fills it in) */
-void* lbl_8029C1B8;  /* real type: cached RingBuffer* handle from fn_800A112C, decompressed g_fontAtlas0/g_fontAtlas1 glyph data - see game/InitTextStringData.c */
-u8 lbl_8029C1B4[0x4];
+RingBuffer *g_textStringData;
+RingBuffer *g_fontAtlasData;
+void *g_songBankBuffer;
 u8 g_ambientSoundFadeTimer;  /* was lbl_8029C1B0 */
 u8 lbl_8029C1AC[0x4];
 SoundTestState *g_soundTestState;
-u8 lbl_8029C1A0[0x8];
+u8 lbl_8029C1A4[0x4];
+HolePreviewState *g_holePreviewState;
 u8 lbl_8029C19C[0x4];
 VsArenaSetupState *g_vsArenaSetupState;
-/* Real type of this 8-byte reservation: a pointer to a small pad-trigger/
- * popup-handle manager blob (a 4-byte header - active-slot bitmask byte at
- * +1 - followed by up to 8 fixed-stride 0x104-byte records) in its first
- * 4 bytes, plus 4 confirmed-untouched trailing bytes - see
- * game/fn_800BC168.c, game/ReleasePadTriggerPopupRecord.c and game/UpdateActivePadTriggerPopupRecords.c (all 3
- * dereference the first 4 bytes as a single pointer via
- * `lwz rX, -0x7ab0(r13)`). Sole writer is game/
- * ResetPadTriggerRecordManager.c (allocates/frees it) - MaybeInitActorVec6AndAngleFields
- * (still unclaimed, address-contiguous right after) was an earlier,
- * incorrect guess at this role. The trailing 4 bytes are confirmed
- * genuinely untouched by ANY code project-wide (elfutil.find_sda_refs
- * over the whole .text section returns zero hits for 0x8029C194).
- *
- * Deliberately kept as ONE struct rather than 2 separate `void*`/`u8[4]`
- * globals: with 2 separate tentative definitions, MWCC's default
- * `-common on` bss-merging reordered them (confirmed via objdump on the
- * compiled .o: the pointer landed AFTER the padding within this file's own
- * .sbss layout, dropping this unit's own report.json data-match score from
- * 100% to ~99% even though the underlying bytes are all-zero either way).
- * A single struct's members can never be reordered by any
- * standard-conforming compiler, so this is immune to that class of bug. */
-struct {
-    void *ptr;
-    u8 unused[0x4];
-} lbl_8029C190;
+u8 lbl_8029C194[0x4];
+void *g_padTriggerPopupManager;
 u8 lbl_8029C188[0x8];
 u8 lbl_8029C180[0x8];
 u8 lbl_8029C17C[0x4];
@@ -109,16 +96,20 @@ u8 lbl_8029C120[0x4];
 u8 lbl_8029C118[0x8];
 u8 lbl_8029C114[0x4];
 u8 lbl_8029C110[0x4];
-u8 lbl_8029C108[0x8];
-u8 lbl_8029C100[0x8];
+u8 lbl_8029C10C[0x4];
+void *g_slideshowState;
+u8 lbl_8029C104[0x4];
+void *g_vsSetupState;
 u8 lbl_8029C0F8[0x8];
 u8 lbl_8029C0F0[0x8];
-u8 lbl_8029C0EC[0x4];
-u8 lbl_8029C0E8[0x4];
-u8 lbl_8029C0E0[0x8];
+Actor *lbl_8029C0EC;
+s32 lbl_8029C0E8;
+u8 lbl_8029C0E4[0x4];
+void *g_gashaponState;
 u8 lbl_8029C0D8[0x8];
 u8 lbl_8029C0D0[0x8];
-u8 lbl_8029C0C8[0x8];
+u8 lbl_8029C0CC[0x4];
+f32 lbl_8029C0C8;
 u8 lbl_8029C0C4;
 void *g_picwickState;
 u8 lbl_8029C0B8[0x8];

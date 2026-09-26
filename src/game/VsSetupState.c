@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
+#include "game/MaybeInitVsSetupState.h"
 #include "game/MaybeDrawVsSetupWizard.h"
 #include "game/MaybeUpdateVsSetupWizard.h"
 
 
 extern s32 g_frameUpdateSuspended;
-extern s32 lbl_8029C100;
 
 /**
  * @note Address: 0x8007D6CC
@@ -29,20 +29,19 @@ extern s32 lbl_8029C100;
  * wizard keyed off a single state byte at +0x30.
  *
  * MaybeDrawVsSetupWizard (was fn_8007D718, size 0x1234, see its own file
- * game/MaybeDrawVsSetupWizard.c) is called right after with the PRE-update
- * state id - CONFIRMED to be this wizard's drawing half (same "per-mode
+ * game/MaybeDrawVsSetupWizard.c) is called right after with the same wizard
+ * record - CONFIRMED to be this wizard's drawing half (same "per-mode
  * function called only while frame update isn't suspended" shape as
- * UpdatePicwickState's own 2nd call). Its own body doesn't actually switch on
- * the passed-in state id though - every one of its ~8 screen panels is
+ * UpdatePicwickState's own 2nd call). Every one of its ~8 screen panels is
  * independently gated by its own fade-in/transition timer float read off the
  * SAME wizard record, so multiple panels can be mid-crossfade at once during
  * a state transition.
  */
 void UpdateVsSetupState(s32 arg) {
-    s32 stateId = lbl_8029C100;
+    u8 *w = g_vsSetupState;
 
-    MaybeUpdateVsSetupWizard(lbl_8029C100, arg);
+    MaybeUpdateVsSetupWizard(g_vsSetupState, arg);
     if (g_frameUpdateSuspended == 0) {
-        MaybeDrawVsSetupWizard(stateId);
+        MaybeDrawVsSetupWizard(w);
     }
 }

@@ -11,7 +11,6 @@ extern f32 lbl_8029F3E0;
 extern FontAtlasContext* g_activeFontAtlas;
 extern FontAtlasContext g_fontAtlas1; /* real storage in game/DolphinRuntimeState.c */
 extern FontAtlasContext g_fontAtlas0; /* real storage in game/DolphinRuntimeState.c */
-extern void* lbl_8029C1BC;
 
 
 /**
@@ -204,19 +203,19 @@ void ResetFontAtlases(void) {
  * @note Match: 100% (fuzzy)
  *
  * A near-identical pair: each flushes one half of the text ring buffer
- * (lbl_8029C1BC) - FlushTextRingSegment2 the [unk8,unkC) range,
+ * (g_textStringData) - FlushTextRingSegment2 the [unk8,unkC) range,
  * FlushTextRingSegment1 the [unk4,unk8) range - via
  * MaybeFlushTextureCacheEntry, forwarding their own `entry`
  * parameter through unmodified as its real 1st argument.
  */
 void FlushTextRingSegment2(void *entry) {
-    RingBuffer* buf = (RingBuffer*) lbl_8029C1BC;
+    RingBuffer* buf = g_textStringData;
     s32 start = buf->unk8;
     MaybeFlushTextureCacheEntry(entry, (u8*) buf + start, buf->unkC - start, 0);
 }
 
 void FlushTextRingSegment1(void *entry) {
-    RingBuffer* buf = (RingBuffer*) lbl_8029C1BC;
+    RingBuffer* buf = g_textStringData;
     s32 start = buf->unk4;
     MaybeFlushTextureCacheEntry(entry, (u8*) buf + start, buf->unk8 - start, 0);
 }

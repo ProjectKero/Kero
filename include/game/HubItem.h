@@ -10,12 +10,7 @@
  * The REAL, complete type of the single shared hub/menu scratch block every
  * g_hubTransitionHandlers phase (game/HubTransition.c) reinterprets - what
  * every phase's own code just calls `item`. This is the type of the value
- * held in `g_hubState` (a real 4-byte pointer slot; the storage
- * declaration in game/OSInternalStateGap1a.c still sizes it as an anonymous
- * `u8[0x8]` matching symbols.txt's own auto-detected 8-byte boundary,
- * intentionally left alone rather than renamed/resized - see that file's
- * own top comment for why touching a gap-filler file's byte counts is
- * dangerous).
+ * held in `g_hubState`.
  *
  * REAL ALLOCATION (ground truth, not inferred): game/HubTransition.c's
  * `MaybeInitLoadingScreenState` (.text:0x80025A30, not yet ported to C)

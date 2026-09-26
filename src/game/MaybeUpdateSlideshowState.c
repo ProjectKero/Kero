@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MaybeInitSlideshowState.h"
 #include "game/MaybeUpdateSlideshowState.h"
 #include "game/GameSystem.h"
 #include "game/Message.h"
@@ -8,7 +9,6 @@
 #include "game/fn_800BB594.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 
-extern void *lbl_8029C108; /* the Slideshow state's own blob - see game/MaybeExitSlideshowState.c's own extern comment */
 extern PadSlot *g_padStatus;
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/fn_800BC8B8.h"
@@ -70,7 +70,7 @@ extern const f32 lbl_8029E500; /* 37.699112f - real named pooled constant for th
  * state-machine clusters) - not chased further.
  */
 void MaybeUpdateSlideshowState(s32 elapsedFrames) {
-    void *blob = lbl_8029C108;
+    void *blob = g_slideshowState;
     f32 *timer = (f32 *) ((u8 *) blob + 0xc);
     s32 i;
 

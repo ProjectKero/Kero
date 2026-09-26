@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SetCurrentActorContext.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
 #include "game/Actor.h"
 
@@ -7,9 +8,7 @@
  * undecompiled), themselves confirmed g_actorEventOpcodeTable dispatch
  * table members (table indices 326/325 respectively, found via raw
  * table-bytes scan - see game/ActorEventHandlerCluster_80026A30.c's OpForwardActorInitValueWithResolvedOffset
- * for the same table/technique). lbl_8029C0EC/lbl_8029C0E8 (both
- * currently just raw `u8[4]` gap fillers in
- * game/OSInternalStateGap1a.c, not independently typed) are read back by
+ * for the same table/technique). lbl_8029C0EC/lbl_8029C0E8 are read back by
  * MaybeSetActorExtraDataShortField0x1C's own real signature
  * `(void *actor, s16 value)` after being set here - consistent with a
  * small "currently active actor" context the dispatch table keeps
@@ -40,7 +39,6 @@
  * game/ForwardActorResultFromGameStateResults.c's own comment).
  */
 void MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26(Actor *dest, s32 value) {
-    extern Actor *lbl_8029C0EC;
 
     void *extraData = dest->extraData;
 
@@ -57,7 +55,6 @@ void MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26(Actor *dest, s32 value) {
  * whichever actor MaybeSetCurrentActorContext below most recently set.
  */
 void MaybeSetCurrentActorExtraDataShortField0x1C(s32 value) {
-    extern Actor *lbl_8029C0EC;
 
     MaybeSetActorExtraDataShortField0x1C(lbl_8029C0EC, value);
 }
@@ -74,8 +71,6 @@ void MaybeSetCurrentActorExtraDataShortField0x1C(s32 value) {
  * bit 0x40 on the actor's own +0x10 flags word.
  */
 void MaybeSetCurrentActorContext(Actor *actor) {
-    extern s32 lbl_8029C0E8;
-    extern Actor *lbl_8029C0EC;
 
     lbl_8029C0EC = actor;
     lbl_8029C0E8 = (s32) actor->extraData;

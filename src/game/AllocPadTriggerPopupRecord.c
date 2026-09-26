@@ -1,16 +1,9 @@
 #include <dolphin/types.h>
+#include "game/PadTriggerPopupManager.h"
 #include <string.h>
 #include "game/AllocPadTriggerPopupRecord.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/GameState.h"
-
-/* Shared manager blob pointer - see game/OSInternalStateGap1a.c's own
- * comment. A 4-byte header (record count byte at +0, active-slot bitmask
- * byte at +1) followed by up to 8 fixed-stride (0x104-byte) records - see
- * game/fn_800BC168.c's own top comment for the full record layout and
- * game/PadTriggerPopupRecord.c/game/ReleaseAllPadTriggerPopupRecords.c
- * for the other functions sharing this same manager. */
-extern void *lbl_8029C190;
 
 /* Real .sdata2 float constants - referenced by name instead of as C
  * float literals so MWCC emits the SAME existing @sda2-relative loads
@@ -32,7 +25,7 @@ extern f32 lbl_8029EDFC; /* 2.0f */
  * real call site project-wide either already called it correctly or
  * passed 1-3 unused leftover-register arguments, a classic m2c artifact
  * fixed at 2 real call sites this pass). Allocates a free slot from the
- * shared pad-trigger/popup-handle manager at `lbl_8029C190` (same
+ * shared pad-trigger/popup-handle manager at `g_padTriggerPopupManager` (same
  * manager as game/PadTriggerPopupRecord.c/
  * game/ReleaseAllPadTriggerPopupRecords.c) - returns NULL if the
  * manager itself hasn't been allocated yet, or if every one of its
@@ -71,7 +64,7 @@ extern f32 lbl_8029EDFC; /* 2.0f */
  * further given the size.
  */
 void *AllocPadTriggerPopupRecord(void) {
-    u8 *manager = (u8 *) lbl_8029C190;
+    u8 *manager = (u8 *) g_padTriggerPopupManager;
     void *result;
 
     if (manager != NULL && manager[0] > 0) {

@@ -32,7 +32,7 @@ extern f32 lbl_8029E48C;
  * @note Match: 80.8% (fuzzy)
  *
  * Real sibling of game/MaybeDrawVsSetupWizard.c's own MaybeDrawVsSetupWizard
- * (called there as `DrawVsSetupWizardItemTrackPanel(a)`, same wizard record `a`/`w` - see that
+ * (called there as `DrawVsSetupWizardItemTrackPanel(w)`, same wizard record `w` - see that
  * file's own extern comment). Reads `w+0x9A4` as a transition-progress
  * float; if `w+0xB1B` is nonzero, draws 9 fixed atlas rects
  * (`lbl_8016D150[6..0xE]`) at corners built from that progress float plus
@@ -63,8 +63,7 @@ extern f32 lbl_8029E48C;
  * NonMatching: real field/struct names beyond the confirmed offsets are
  * unconfirmed.
  */
-void DrawVsSetupWizardItemTrackPanel(s32 a) {
-    u8 *w = (u8 *) a;
+void DrawVsSetupWizardItemTrackPanel(u8 *w) {
     f32 progress = *(f32 *) (w + 0x9A4);
     s32 i;
 

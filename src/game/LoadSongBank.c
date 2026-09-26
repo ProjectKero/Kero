@@ -17,14 +17,6 @@ extern char *lbl_8029BC7C;
  * game/SongBank.h's own top comment. */
 extern SongBankSourceEntry lbl_801678B8[0x10];
 
-/* Raw byte-array declaration lives in game/OSInternalStateGap1a.c
- * (u8[0x4]) - redeclared here with its real confirmed type (the
- * resident, never-freed songs.pack buffer pointer this function itself
- * stashes it in, matching this project's established convention of a
- * gap file's raw bytes being reinterpreted with a real type once
- * identified elsewhere, e.g. LevelState.c's own several such externs). */
-extern void *lbl_8029C1B4;
-
 /**
  * @note Address: 0x800CBB88
  * @note Size: 0x9C
@@ -51,5 +43,5 @@ void LoadSongBank(void) {
         }
     }
 
-    lbl_8029C1B4 = buf;
+    g_songBankBuffer = buf;
 }

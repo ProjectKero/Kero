@@ -55,9 +55,6 @@
 #include "game/LevelTransitionParams.h"
 #include "game/Color4f.h"
 
-
-
-extern void *lbl_8029C1A0; /* the real per-state blob pointer - see game/HolePreviewState.c's own MaybeExitHolePreviewState and game/OSInternalStateGap1a.c's own placeholder reservation */
 extern TexturedRect lbl_80250E68[18]; /* the real aerial-map UV-atlas this screen draws its "<World> / Hole N" quads from (0x120 bytes / sizeof(TexturedRect) == 18) */
 extern TexturedRect lbl_80250DA8[12]; /* the real "Course Select"/"VS Arena" mode-panel UV atlas this screen draws its scrolling background + 2 selectable panels from - 0xC0 bytes / sizeof(TexturedRect) == 12, see game/sweep_data/sweep_data_8024B138.c's own raw storage definition */
 extern s32 g_frameUpdateSuspended;
@@ -128,7 +125,7 @@ static inline u8 *ActorManagerPlus4C(u8 *arg0) {
  * `addic.`-on-a-pointer nonsense the bug compiled to). 928 vs retail's
  * 924 bytes; remaining 4-byte/25-instruction gap is the same
  * long-lived-pointer register-timing class as this function's already-
- * documented residual above (retail delays copying `lbl_8029C1A0`'s
+ * documented residual above (retail delays copying `g_holePreviewState`'s
  * loaded value into its long-lived register until after the first
  * field read; this compile assigns it directly) - not chased further.
  *
@@ -146,7 +143,7 @@ static inline u8 *ActorManagerPlus4C(u8 *arg0) {
  * shape's only argument (`&g_gameStates[19]` itself, the 2nd MainLoop
  * argument, is never read here).
  *
- * Gated on `lbl_8029C1A0->pendingAction` (see HolePreviewState.h): while
+ * Gated on `g_holePreviewState->pendingAction` (see HolePreviewState.h): while
  * clear, this runs the NORMAL per-frame path - ticks
  * MaybeUpdateHolePreviewLogic (the real pad/mode-dispatch driver, formerly
  * fn_800C6080) once per catch-up frame, then, when frame updates aren't
@@ -161,7 +158,7 @@ static inline u8 *ActorManagerPlus4C(u8 *arg0) {
  * teardown tail - presumably a one-shot "not ready yet" bounce/fade
  * before falling back to Course Select. */
 void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
-    HolePreviewState *state = (HolePreviewState *) lbl_8029C1A0;
+    HolePreviewState *state = g_holePreviewState;
     s32 tick;
 
     if (state->pendingAction == 0) {
@@ -642,7 +639,7 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
  * @note Match: 89.11% (fuzzy)
  *
  * Init handler for game state 19 (hole preview) - allocates+zeroes this
- * state's own 0x40-byte context (GameHeapAlloc, stored to lbl_8029C1A0,
+ * state's own 0x40-byte context (GameHeapAlloc, stored to g_holePreviewState,
  * freed by MaybeExitHolePreviewState below), resets actor manager/font
  * atlases, sets a computed float into its own +0x1c field, forces
  * synchronous DVD reads (SetDvdReadMode(1)/fn_800AD458(g_actorManager,
@@ -664,13 +661,12 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
  * MaybeInitSoundTestState) - not chased further.
  */
 void MaybeInitHolePreviewState(void) {
-    extern void *lbl_8029C1A0;
     extern void *g_currentSaveSlot;
     SaveSlotData *saveSlot;
     void *ctx = GameHeapAlloc(0x40);
 
     memset(ctx, 0, 0x40);
-    lbl_8029C1A0 = ctx;
+    g_holePreviewState = ctx;
     *(f32 *) ((u8 *) ctx + 0x1c) = 4.0f;
 
     MaybeResetActorManager(g_actorManager);
@@ -706,18 +702,15 @@ void MaybeInitHolePreviewState(void) {
  *
  * Exit handler for game state 19 (hole preview): clears pad-slot 0x1F's
  * flags, resets the actor manager, then frees and clears this state's own
- * context (lbl_8029C1A0, allocated by MaybeInitHolePreviewState above).
+ * context (g_holePreviewState, allocated by MaybeInitHolePreviewState above).
  */
 void MaybeExitHolePreviewState(void) {
-
-    extern void *lbl_8029C1A0;
-
     ClearPadSlotFlags(0x1FU);
 
     MaybeResetActorManager(g_actorManager);
 
-    GameHeapFree(lbl_8029C1A0);
+    GameHeapFree(g_holePreviewState);
 
-    lbl_8029C1A0 = 0;
+    g_holePreviewState = 0;
 
 }

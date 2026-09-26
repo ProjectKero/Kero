@@ -1,13 +1,6 @@
 #include <dolphin/types.h>
+#include "game/PadTriggerPopupManager.h"
 #include "game/GameHeap.h"
-
-/* Shared manager blob pointer - see game/OSInternalStateGap1a.c's own
- * comment. A 4-byte header (record count byte at +0, active-slot bitmask
- * byte at +1) followed by up to 8 fixed-stride (0x104-byte) records - see
- * game/fn_800BC168.c's own top comment for the full record layout and
- * game/PadTriggerPopupRecord.c's ReleasePadTriggerPopupRecord for the
- * single-record teardown this function's own per-record tail duplicates. */
-extern void *lbl_8029C190;
 
 /**
  * @note Address: 0x800BC7EC
@@ -15,7 +8,7 @@ extern void *lbl_8029C190;
  * @note Match: 100% (fuzzy)
  *
  * Bulk teardown for every currently-active record in the shared
- * pad-trigger/popup-handle manager at lbl_8029C190 - the "free everything"
+ * pad-trigger/popup-handle manager at g_padTriggerPopupManager - the "free everything"
  * counterpart to game/PadTriggerPopupRecord.c's own single-record
  * ReleasePadTriggerPopupRecord, always called paired with
  * FreeAllWidgetRecords at every level/state exit (~20 real call sites
@@ -34,7 +27,7 @@ extern void *lbl_8029C190;
  * yet (NULL pointer).
  */
 void ReleaseAllPadTriggerPopupRecords(void) {
-    u8 *base = (u8 *) lbl_8029C190;
+    u8 *base = (u8 *) g_padTriggerPopupManager;
     s32 i;
 
     if (base == NULL) {

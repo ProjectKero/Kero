@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MaybeInitGashaponState.h"
 #include "game/ActorManager.h"
 #include "game/GameSystem.h"
 #include "game/MaybeExitGashaponState.h"
@@ -8,8 +9,6 @@
 #include "game/GameHeap.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/game.h"
-
-extern void *lbl_8029C0E0; /* real Gashapon-state blob pointer, first of the 2 words game/OSInternalStateGap1a.c's own placeholder reservation (u8[0x8]) covers - only this first pointer word is used here */
 
 /**
  * @note Address: 0x80072D08
@@ -33,12 +32,12 @@ void MaybeExitGashaponState(void) {
 
     SetAmbientSoundChannel(0, 0);
     ClearPadSlotFlags(1);
-    child = *(void **) ((u8 *) lbl_8029C0E0 + 0x14);
+    child = *(void **) ((u8 *) g_gashaponState + 0x14);
     if (child != NULL) {
         MaybeReleasePoolNode((s32) g_actorManager->actorPool, child, g_actorManager);
     }
-    MaybeReleaseObjectPoolNodes(g_actorManager, (u8 *) lbl_8029C0E0 + 0x400);
+    MaybeReleaseObjectPoolNodes(g_actorManager, (u8 *) g_gashaponState + 0x400);
     MaybeResetActorManager(g_actorManager);
-    GameHeapFree(lbl_8029C0E0);
-    lbl_8029C0E0 = NULL;
+    GameHeapFree(g_gashaponState);
+    g_gashaponState = NULL;
 }

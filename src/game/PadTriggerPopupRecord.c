@@ -1,17 +1,11 @@
 #include <dolphin/types.h>
+#include "game/PadTriggerPopupManager.h"
 #include <string.h>
 
 #include "game/GameHeap.h"
 #include "game/InitPadTriggerPopupRecord.h"
 
 
-/* Shared manager blob pointer - see game/OSInternalStateGap1a.c's own
- * comment. A 4-byte header (active-slot bitmask byte at +1) followed by
- * up to 8 fixed-stride (0x104-byte) records; `handle` here points at one
- * such record (the same pointer game/fn_800BC168.c calls `record` and
- * game/AccessBitfieldFlagRecord.c's own arg0 - all 3 read/write the exact same
- * +0x28/+0x2A/+0x30/+0x38 fields at the same offsets). */
-extern void *lbl_8029C190;
 
 /**
  * @note Address: 0x800BC59C
@@ -72,7 +66,7 @@ void ReleasePadTriggerPopupRecord(void *handle) {
     u8 *h = (u8 *) handle;
 
     if (!(*(u16 *) (h + 0x28) & 2)) {
-        u8 *base = (u8 *) lbl_8029C190;
+        u8 *base = (u8 *) g_padTriggerPopupManager;
         s32 index = (s32) (h - (base + 4)) / 0x104;
 
         *(base + 1) &= ~(1 << index);

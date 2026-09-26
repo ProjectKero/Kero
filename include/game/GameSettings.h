@@ -3,8 +3,7 @@
 
 #include <dolphin/types.h>
 
-/* Small persistent settings blob (lbl_8029C060, real .sbss storage
- * defined in game/OSInternalStateGap1a.c). Field layout confirmed via
+/* Small persistent settings blob (g_gameSettings). Field layout confirmed via
  * every real reader/writer across the project:
  *  - soundModeOffset: MainLoop.c seeds it as `(OSGetSoundMode()!=0)+4`
  *    (so 4 or 5); game/InitSoundEngineState.c copies it verbatim into

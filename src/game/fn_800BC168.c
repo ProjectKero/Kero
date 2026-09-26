@@ -20,8 +20,7 @@ typedef s32 (*RecordValidateFn)(void *record, s32 op, s32 flags);
  * @note Match: 91.18% (fuzzy)
  *
  * Per-record update step for the "pad-trigger"/popup-handle record array
- * reachable via the shared manager blob at lbl_8029C190 (see
- * game/OSInternalStateGap1a.c) - called once per active record by
+ * reachable via g_padTriggerPopupManager - called once per active record by
  * game/UpdateActivePadTriggerPopupRecords.c, and shares `record`'s own offset layout with
  * game/ReleasePadTriggerPopupRecord.c's `handle` parameter (both read/write the exact same
  * +0x28/+0x2A/+0x30 fields at the same offsets, confirmed via disasm

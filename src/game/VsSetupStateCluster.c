@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MaybeInitVsSetupState.h"
 #include "game/MainLoop.h"
 #include "m2c_macros.h"
 #include "game/ActorManager.h"
@@ -36,18 +37,6 @@
 
 extern const f32 lbl_8029E490;
 extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
-/* lbl_8029C100 is a real 8-byte blob (u8[0x8], see
- * game/OSInternalStateGap1a.c's own definition) with a real cross-TU type
- * mismatch from separate compilation: MaybeInitVsSetupState (this file's
- * own sole real write site) and game/VsSetupState.c both view it as the
- * s32 "wizard record global" (see that file's own extern comment), while
- * MaybeExitVsSetupState views it as its own "VS-Setup state's own private
- * blob pointer" (only the pointer word confirmed used there). MWCC
- * refuses a block-scope extern that redeclares a visible file-scope one
- * with a different type (a hard error, not a warning), so this fusion
- * keeps NEITHER declaration at file scope here - each function declares
- * its own function-local extern with its own real type (same fix class
- * as this project's DebugMarkerEventUtils.c fusion). */
 extern u8 g_stateAssetTable[0xD0]; /* .data, see game/PicwickState.c's own extern comment */
 
 
@@ -172,11 +161,6 @@ void UpdateVsWizardCursorWidgetPos(void *wizard) {
  * +0x1ce4 here vs Gashapon's +0x400 - a real, much larger state blob).
  */
 void MaybeExitVsSetupState(void) {
-    /* Real cross-TU type mismatch (see this file's own top comment on
-     * lbl_8029C100): this function's own retail TU views the global as
-     * a pointer, not the s32 the rest of this cluster uses - kept
-     * function-local rather than mismatching the file-scope type. */
-    extern void *lbl_8029C100; /* the VS-Setup state's own private blob pointer, size 0x8 per symbols.txt (only the pointer word confirmed used here) - sibling of game/MaybeExitGashaponState.c's own lbl_8029C0E0 */
     u8 *slot;
     u8 *player = (u8 *) &g_levelTransitionParams + 4;
     u8 zero;
@@ -207,10 +191,10 @@ void MaybeExitVsSetupState(void) {
     }
 
     ClearPadSlotFlags(1);
-    MaybeReleaseObjectPoolNodes(g_actorManager, (u8 *) lbl_8029C100 + 0x1ce4);
+    MaybeReleaseObjectPoolNodes(g_actorManager, (u8 *) g_vsSetupState + 0x1ce4);
     MaybeResetActorManager(g_actorManager);
-    GameHeapFree(lbl_8029C100);
-    lbl_8029C100 = NULL;
+    GameHeapFree(g_vsSetupState);
+    g_vsSetupState = NULL;
 }
 
 /* Still-unclaimed sibling function living in the same auto blob as this
@@ -229,8 +213,8 @@ void MaybeExitVsSetupState(void) {
  * the 0x9170-byte wizard record read/written throughout
  * MaybeUpdateVsSetupWizard/MaybeDrawVsSetupWizard (game/
  * MaybeUpdateVsSetupWizard.c) and stores it into the shared global
- * `lbl_8029C100` those functions receive as their own `a`/`w`. Confirmed
- * by this function being the ONLY real write site to `lbl_8029C100`
+ * `g_vsSetupState` those functions receive as `w`. Confirmed
+ * by this function being the ONLY real write site to `g_vsSetupState`
  * found via a whole-.text scan, and by every wizard-record field this
  * function initializes (+0x30 state byte, +0xB1C/+0xB20 exclusion
  * bitmasks, +0xB24 generic widget array) matching offsets that function's
@@ -242,7 +226,7 @@ void MaybeExitVsSetupState(void) {
  * offset via M2C_FIELD, not yet promoted to named struct fields.
  *
  * Real logic, in order:
- * 1) GameHeapAlloc(0x9170), stored into lbl_8029C100, zeroed, plus a
+ * 1) GameHeapAlloc(0x9170), stored into g_vsSetupState, zeroed, plus a
  *    separate zero of g_levelTransitionParams (0xAC bytes).
  * 2) Common state-transition housekeeping shared with several other
  *    Init*State functions (MaybeResetActorManager, ResetFontAtlases,
@@ -339,12 +323,6 @@ void MaybeExitVsSetupState(void) {
  * together, or a permuter run scoped to just this block.
  */
 void MaybeInitVsSetupState(void) {
-    /* Real cross-TU type mismatch (see this file's own top comment on
-     * lbl_8029C100): this function's own retail TU views the global as
-     * s32, the same "wizard record global" game/VsSetupState.c uses -
-     * kept function-local rather than mismatching MaybeExitVsSetupState's
-     * own void * view in the same fused file. */
-    extern s32 lbl_8029C100; /* the wizard record global, see game/VsSetupState.c's own extern comment */
     VsSetupStateRodata *table = &lbl_8014A740;
     void *saveSlot = g_currentSaveSlot;
     ActorManager *actorManager = g_actorManager;
@@ -360,7 +338,7 @@ void MaybeInitVsSetupState(void) {
     f32 c494, c4AC, c3C8, c4D4, c4A8, c49C, c4DC, c4A4, c3F4, c4E0;
 
     w = GameHeapAlloc(0x9170);
-    lbl_8029C100 = (s32) w;
+    g_vsSetupState = w;
     memset(w, 0, 0x9170);
     memset(&g_levelTransitionParams, 0, 0xAC);
 

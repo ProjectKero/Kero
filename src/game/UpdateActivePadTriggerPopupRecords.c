@@ -1,10 +1,6 @@
 #include <dolphin/types.h>
+#include "game/PadTriggerPopupManager.h"
 #include <game/fn_800BC168.h>
-
-/* Shared manager blob pointer - see game/OSInternalStateGap1a.c's own
- * comment. A 4-byte header (active-slot bitmask byte at +1) followed by
- * up to 8 fixed-stride (0x104-byte) records. */
-extern void *lbl_8029C190;
 
 /**
  * @note Address: 0x800BC998
@@ -12,7 +8,7 @@ extern void *lbl_8029C190;
  * @note Match: 97.62% (fuzzy)
  *
  * Per-frame driver for every currently-active record reachable via the
- * shared manager blob at lbl_8029C190 (see game/fn_800BC168.c's own top
+ * shared manager blob at g_padTriggerPopupManager (see game/fn_800BC168.c's own top
  * comment for the record layout). Does nothing if the manager hasn't been
  * allocated yet (NULL pointer).
  *
@@ -34,7 +30,7 @@ extern void *lbl_8029C190;
  * reachable via source reordering.
  */
 void UpdateActivePadTriggerPopupRecords(s32 flags, f32 dt) {
-    u8 *base = (u8 *) lbl_8029C190;
+    u8 *base = (u8 *) g_padTriggerPopupManager;
 
     if (base != NULL) {
         s32 localMask = *(base + 1);

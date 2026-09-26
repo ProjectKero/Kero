@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MaybeInitSlideshowState.h"
 #include "game/ActorManager.h"
 #include "game/MaybeExitSlideshowState.h"
 #include "game/MaybeResetActorManager.h"
@@ -6,8 +7,6 @@
 #include "game/ToggleRecordFlagAndTeardown.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/ReleaseAllPadTriggerPopupRecords.h"
-
-extern void *lbl_8029C108; /* the Slideshow state's own private blob pointer, size 0x8 per symbols.txt (sibling of game/MaybeExitGashaponState.c's own lbl_8029C0E0 and game/MaybeExitVsSetupState.c's own lbl_8029C100) */
 
 /* Real 1-arg signature confirmed via this call site (called with the
  * state's own +0x10 field); not yet independently landed. */
@@ -33,19 +32,19 @@ extern void *lbl_8029C108; /* the Slideshow state's own private blob pointer, si
  * via GameHeapFree if non-NULL; clears the state pointer.
  */
 void MaybeExitSlideshowState(void) {
-    if (*(void **) ((u8 *) lbl_8029C108 + 0x10) != NULL) {
-        ToggleRecordFlagAndTeardown(*(void **) ((u8 *) lbl_8029C108 + 0x10));
-        *(void **) ((u8 *) lbl_8029C108 + 0x10) = NULL;
+    if (*(void **) ((u8 *) g_slideshowState + 0x10) != NULL) {
+        ToggleRecordFlagAndTeardown(*(void **) ((u8 *) g_slideshowState + 0x10));
+        *(void **) ((u8 *) g_slideshowState + 0x10) = NULL;
     }
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
     MaybeResetActorManager(g_actorManager);
-    if (*(void **) ((u8 *) lbl_8029C108 + 0x34) != NULL) {
-        GameHeapFree(*(void **) ((u8 *) lbl_8029C108 + 0x34));
-        *(void **) ((u8 *) lbl_8029C108 + 0x34) = NULL;
+    if (*(void **) ((u8 *) g_slideshowState + 0x34) != NULL) {
+        GameHeapFree(*(void **) ((u8 *) g_slideshowState + 0x34));
+        *(void **) ((u8 *) g_slideshowState + 0x34) = NULL;
     }
-    if (lbl_8029C108 != NULL) {
-        GameHeapFree(lbl_8029C108);
+    if (g_slideshowState != NULL) {
+        GameHeapFree(g_slideshowState);
     }
-    lbl_8029C108 = NULL;
+    g_slideshowState = NULL;
 }

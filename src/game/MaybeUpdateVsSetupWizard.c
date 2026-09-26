@@ -62,7 +62,7 @@ extern u8 lbl_8016CF90[0x5C];
 /**
  * @note Address: 0x8007F544
  * @note Size: 0x1BAC
- * @note Match: 78.26% (fuzzy)
+ * @note Match: 79.33% (fuzzy)
  *
  * Real per-frame update for the entire VS-mode setup flow reached from
  * GAME_STATE_VS_SETUP (state 13) - see include/game/MaybeUpdateVsSetupWizard.h
@@ -269,8 +269,7 @@ extern u8 lbl_8016CF90[0x5C];
  * reordering doesn't respond to source declaration order the way a
  * dependency chain would, so more hoisting is not automatically better.)
  */
-void MaybeUpdateVsSetupWizard(s32 a, s32 b) {
-    u8 *w = (u8 *) a;
+void MaybeUpdateVsSetupWizard(u8 *w, s32 b) {
     u8 *cf90 = lbl_8016CF90;
     f32 temp_f0;
     f32 temp_f0_2;

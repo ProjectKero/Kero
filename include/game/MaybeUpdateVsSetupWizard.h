@@ -164,6 +164,6 @@
  * course groups the round will draw its 4 (randomly order-shuffled)
  * courses from.
  */
-void MaybeUpdateVsSetupWizard(s32 a, s32 b);
+void MaybeUpdateVsSetupWizard(u8 *w, s32 b);
 
 #endif

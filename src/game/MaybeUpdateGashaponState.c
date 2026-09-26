@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MaybeInitGashaponState.h"
 #include "game/ActorManager.h"
 #include "game/MaybeUpdateGashaponState.h"
 #include "game/DrawQuad.h"
@@ -13,7 +14,6 @@
 #include "game/FadeState.h"
 #include "game/ScreenFadeOverlay.h"
 
-extern void *lbl_8029C0E0; /* Gashapon-state blob pointer, see game/MaybeExitGashaponState.c's own extern comment */
 extern s32 g_frameUpdateSuspended; /* real, project-wide "suppress this frame's own draw" gate - purpose beyond that unconfirmed */
 extern TexturedRect lbl_8016C688[0x27]; /* .data, real 39-entry TexturedRect atlas (0x270/sizeof(TexturedRect)==0x27), see game/sweep_data/sweep_data_8016A5F8.c's own storage definition */
 extern TexturedRect lbl_8016C8F8; /* .data, a single real TexturedRect, see game/sweep_data/sweep_data_8016A5F8.c's own storage definition */
@@ -111,7 +111,7 @@ extern void fn_80072974(void *state);
  * for this cluster.
  */
 void MaybeUpdateGashaponState(s32 arg) {
-    void *state = lbl_8029C0E0;
+    void *state = g_gashaponState;
 
     fn_80071E98(state, arg);
 

@@ -1,16 +1,15 @@
 #include <dolphin/types.h>
+#include "game/PadTriggerPopupManager.h"
 #include <string.h>
 #include "game/ResetPadTriggerRecordManager.h"
 #include "game/GameHeap.h"
-
-extern void *lbl_8029C190; /* the shared pad-trigger/popup-handle record manager - see game/OSInternalStateGap1a.c's own comment and game/fn_800BC168.c/ReleasePadTriggerPopupRecord.c/UpdateActivePadTriggerPopupRecords.c's own shared record-layout writeup. A 4-byte header (active-slot bitmask byte at +1) followed by `count` fixed-stride (0x104-byte) records, each starting at manager+4+i*0x104. */
 
 /**
  * @note Address: 0x800BCA38
  * @note Size: 0x10C
  * @note Match: 97.537315% (fuzzy)
  *
- * Releases the previous `lbl_8029C190` manager (if any) - for each
+ * Releases the previous `g_padTriggerPopupManager` manager (if any) - for each
  * active record (its own manager active-slot bitmask bit set), clears
  * that bit and runs the exact same per-record release sequence game/
  * ReleasePadTriggerPopupRecord.c's own ReleasePadTriggerPopupRecord does explicitly (optional "destroy"
@@ -21,7 +20,7 @@ extern void *lbl_8029C190; /* the shared pad-trigger/popup-handle record manager
  * calling ReleasePadTriggerPopupRecord itself, matching retail's own real bytes. Then
  * frees the manager itself and allocates a fresh one sized for `count`
  * records (`count*0x104+4` bytes, zeroed), stores `count` at +0 and
- * installs it as the new `lbl_8029C190`. Real callers (game/GameBoot.c,
+ * installs it as the new `g_padTriggerPopupManager`. Real callers (game/GameBoot.c,
  * game/OptionsLanguageSetting.c) both pass a fixed literal count (8) -
  * the same "reload after a language change" reset
  * game/ResetResourceRecordManager.c's own sibling performs for its own
@@ -35,7 +34,7 @@ extern void *lbl_8029C190; /* the shared pad-trigger/popup-handle record manager
  * diff is r27/r29 vs r28/r30 register-role swaps, not a logic gap.
  */
 void *ResetPadTriggerRecordManager(s32 count) {
-    void *mgr = lbl_8029C190;
+    void *mgr = g_padTriggerPopupManager;
     void *result;
     s32 size;
 
@@ -69,7 +68,7 @@ void *ResetPadTriggerRecordManager(s32 count) {
         }
 
         GameHeapFree(mgr);
-        lbl_8029C190 = NULL;
+        g_padTriggerPopupManager = NULL;
     }
 
     size = count * 0x104 + 4;
@@ -77,7 +76,7 @@ void *ResetPadTriggerRecordManager(s32 count) {
     if (result != NULL) {
         memset(result, 0, size);
         *(u8 *) result = (u8) count;
-        lbl_8029C190 = result;
+        g_padTriggerPopupManager = result;
     }
 
     return result;

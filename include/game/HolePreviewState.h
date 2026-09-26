@@ -8,14 +8,9 @@
  * Hole N" aerial course-layout map shown between holes (see
  * include/game/GameState.h's own enum comment for the real screenshot
  * evidence and the 13->14->19->20 VS-mode chain this state sits in).
- * Allocated/freed as a single GameHeapAlloc'd blob pointed to by the real
- * global `lbl_8029C1A0` (see game/OSInternalStateGap1a.c's own placeholder
- * `u8 lbl_8029C1A0[0x8]` reservation and game/HolePreviewState.c's already-
- * landed `MaybeExitHolePreviewState`, which frees it) - `MaybeInitHolePreviewState`
- * itself (0x800C6708, the function that actually allocates it and would
- * confirm its real total size) is NOT decompiled yet, so only the fields
- * touched by MaybeUpdateHolePreviewState/MaybeUpdateHolePreviewLogic below
- * are named; total struct size is unconfirmed. */
+ * Pointed to by `g_holePreviewState`. MaybeInitHolePreviewState allocates
+ * 0x40 bytes; only the fields MaybeUpdateHolePreviewState/
+ * MaybeUpdateHolePreviewLogic touch are named. */
 typedef struct HolePreviewState {
     PadSlot *pads[4];    /* 0x00: this catch-up-tick's 4 cached PadSlot pointers, refreshed every tick (same shape as VsArenaSetupState.pads/CharacterSelectState.pads) */
     u8 pad10[0x14 - 0x10]; /* 0x10: unconfirmed */
@@ -100,5 +95,9 @@ void DrawHolePreviewModeSelector(HolePreviewState *state);
  * `g_padStatus`/the fixed 1/30s tick constant) - real per-tick purpose
  * unconfirmed, flagged honestly rather than dropped from the signature. */
 s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 dt);
+
+/* The hole preview state, allocated by MaybeInitHolePreviewState and freed by
+ * MaybeExitHolePreviewState; NULL otherwise. */
+extern HolePreviewState *g_holePreviewState;
 
 #endif

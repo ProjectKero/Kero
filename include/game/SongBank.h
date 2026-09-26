@@ -17,7 +17,7 @@
  * game/HubTransitionEntry.c's own comment for the full slot list) via
  * game/LoadDvdAssetEntry.c, and - unlike every other known
  * LoadDvdAssetEntry caller - does NOT free the decompressed buffer
- * afterward (kept alive at `lbl_8029C1B4` indefinitely; audio sample data
+ * afterward (kept alive at `g_songBankBuffer` indefinitely; audio sample data
  * is presumably read/streamed directly out of this buffer by whatever
  * plays each song, unlike the texture .cat loaders which copy their
  * decoded sub-images out to VRAM/a texture cache and can free the source
@@ -76,5 +76,8 @@ void SetSongBankEntry(s32 index, s32 field0, s32 field1, void *data);
  * boot-sequence switch, case 6.
  */
 void LoadSongBank(void);
+
+/* The decompressed songs.pack buffer, loaded by LoadSongBank and never freed. */
+extern void *g_songBankBuffer;
 
 #endif

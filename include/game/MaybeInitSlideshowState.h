@@ -5,4 +5,8 @@
 
 void MaybeInitSlideshowState(void);
 
+/* The slideshow state, allocated by MaybeInitSlideshowState and freed by
+ * MaybeExitSlideshowState; NULL otherwise. */
+extern void *g_slideshowState;
+
 #endif

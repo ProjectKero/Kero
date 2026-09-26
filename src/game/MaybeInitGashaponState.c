@@ -24,7 +24,6 @@
 #include "game/RenderPipelineState.h"
 #include "game/DolphinRuntimeState.h"
 
-extern void *lbl_8029C0E0; /* real Gashapon-state blob pointer, see game/MaybeExitGashaponState.c's own extern comment */
 extern u8 g_stateAssetTable[0xD0]; /* g_stateAssetTable, see game/PicwickState.c's own extern comment */
 extern s32 lbl_8029BC74; /* .sdata, real 4-byte constant, address-taken and handed to fn_800ABFE0 - real meaning unconfirmed */
 
@@ -54,7 +53,7 @@ extern f32 lbl_8029E0DC;
  *
  * GAME_STATE_GASHAPON (8)'s real `init` handler - see game/GameStates.c's
  * own dispatch-table entry. Allocates the Gashapon state's own 0x788C-byte
- * heap blob (`GameHeapAlloc`, zeroed via `memset`, stored to `lbl_8029C0E0`
+ * heap blob (`GameHeapAlloc`, zeroed via `memset`, stored to `g_gashaponState`
  * - see game/MaybeExitGashaponState.c's own extern comment for the shared
  * global), then runs the SAME generic per-level-entry setup sequence every
  * other Init*State function in this cluster uses (`MaybeResetActorManager`,
@@ -144,7 +143,7 @@ void MaybeInitGashaponState(void) {
     AlignedColor4f colorEnd;
 
     state = (u8 *) GameHeapAlloc(0x788C);
-    lbl_8029C0E0 = state;
+    g_gashaponState = state;
     memset(state, 0, 0x788C);
 
     MaybeResetActorManager(actorManager);

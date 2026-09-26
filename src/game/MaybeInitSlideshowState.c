@@ -29,7 +29,7 @@ extern s32 lbl_8029BC5C; /* the slideshow's own DVD asset-table entry, forwarded
  * @note Match: 89.42% (fuzzy)
  *
  * Init handler for game state 12 (slideshow) - allocates+zeroes a
- * 0x38-byte context (GameHeapAlloc, stored to lbl_8029C108, freed by
+ * 0x38-byte context (GameHeapAlloc, stored to g_slideshowState, freed by
  * game/MaybeExitSlideshowState.c's own MaybeExitSlideshowState above),
  * resets the actor manager/font atlases, unconditionally calls the same
  * 0-arg FreeAllWidgetRecords/ReleaseAllPadTriggerPopupRecords pair that function's own exit path also
@@ -51,14 +51,13 @@ extern s32 lbl_8029BC5C; /* the slideshow's own DVD asset-table entry, forwarded
  * elsewhere) - not chased further.
  */
 void MaybeInitSlideshowState(void) {
-    extern void *lbl_8029C108;
     extern void *g_currentSaveSlot;
     extern s32 lbl_8029C068;
     void *blob = GameHeapAlloc(0x38);
     s32 assetSize;
     u8 *asset;
 
-    lbl_8029C108 = blob;
+    g_slideshowState = blob;
 
     MaybeResetActorManager(g_actorManager);
     ResetFontAtlases();

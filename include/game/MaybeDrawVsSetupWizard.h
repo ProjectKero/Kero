@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeDrawVsSetupWizard(s32 a);
+void MaybeDrawVsSetupWizard(u8 *w);
 
 #endif

@@ -105,8 +105,7 @@ void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
  * preset id (0-10 only pick Champion-vs-Stroke-Play and a couple of
  * per-player defaults - the course index itself never varies), THIS is
  * the game's real "start the tutorial" entry point: whatever actor
- * event triggers it (still not traced to a specific NPC/menu - see
- * game/OSInternalStateGap1a.c's own comment) always loads
+ * event triggers it (still not traced to a specific NPC/menu) always loads
  * `tutorial%s.db` as the course content through the completely normal
  * Champion/Stroke-Play game-state machine, not a separate tutorial game
  * state. `g_levelTransitionParams[0] = 7` (the exit-reason byte this

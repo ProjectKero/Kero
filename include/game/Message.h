@@ -73,6 +73,11 @@ typedef struct RingBuffer {
     u32 unkC;
 } RingBuffer;
 
+/* Decompressed buffers cached by InitTextStringData: the font atlas glyph
+ * data, and the text string data FlushTextRingSegment1/2 read. */
+extern RingBuffer *g_fontAtlasData;
+extern RingBuffer *g_textStringData;
+
 /* Localized disc-error message strings: [language][msgType][line], null =
  * no line at that slot. msgType has a 5th slot (a generic fatal-error
  * message) that PollForResetOrDiscError's switch never reaches. Confirmed

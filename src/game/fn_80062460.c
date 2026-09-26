@@ -6,7 +6,6 @@
 #include "game/fn_80062460.h"
 
 extern Mtx44 lbl_80263D50; /* real Mtx44 - see game/DolphinRuntimeState.c (declared u8[0x40] there) */
-extern f32 lbl_8029C0C8; /* see game/OSInternalStateGap1a.c (declared u8[0x8] there) */
 
 /**
  * @note Address: 0x80062460
