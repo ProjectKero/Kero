@@ -61,7 +61,7 @@ u8 lbl_802641D8[0xA8];
 u8 lbl_802641C0[0x18];
 u8 lbl_80264148[0x78];
 u8 lbl_80263F10[0x238];
-u8 lbl_80263EC8[0x48];
+u32 lbl_80263EC8[18];
 u8 lbl_80263EA0[0x28];
 u8 lbl_80263E18[0x88];
 u8 lbl_80263DEC[0x2C];
@@ -83,7 +83,7 @@ s32 g_renderSlotHandleTable[640]; /* was u8 g_renderSlotHandleTable[0xA00] - rea
 ResolvedCourseHandle g_resolvedCourseHandle; /* was u8 lbl_80262718[0x3C0] - see include/game/ResolvedCourseHandle.h */
 FontAtlasContext g_fontAtlas0; /* was lbl_802626E8[0x30] */
 FontAtlasContext g_fontAtlas1; /* was lbl_802626B8[0x30] - real type include/game/Message.h, see game/Message.c's own comment */
-u8 lbl_80262678[0x40];
+s32 lbl_80262678[16];
 LevelTransitionParams g_levelTransitionParams; /* was u8 g_levelTransitionParams[0xAC] - see include/game/LevelTransitionParams.h */
 u8 lbl_802625C0[0xC];
 ScreenFadeOverlay g_screenFadeOverlay;

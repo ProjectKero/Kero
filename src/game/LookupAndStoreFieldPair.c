@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include "game/LookupAndStoreFieldPair.h"
-
-extern u32 lbl_80263EC8[0x12]; /* real .bss object, size 0x48 - real per-element meaning unconfirmed, 1-indexed lookup (index b-1) confirmed via disasm */
+#include "game/DolphinRuntimeState.h"
 
 /**
  * @note Address: 0x8007D334

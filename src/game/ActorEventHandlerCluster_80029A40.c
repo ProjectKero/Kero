@@ -21,7 +21,6 @@
 #include "game/OpSetBitFlagOnIndirectPtr1.h"
 #include "game/OpSetVec3FieldViaIndirectPtr0x38.h"
 
-extern s32 lbl_80262678[];
 #include "game/AllocPadTriggerPopupRecord.h"
 #include "game/DolphinRuntimeState.h"
 extern PadSlot *g_padStatus;
