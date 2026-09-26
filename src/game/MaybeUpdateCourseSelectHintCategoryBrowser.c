@@ -79,7 +79,7 @@ s32 MaybeUpdateCourseSelectHintCategoryBrowser(CourseSelectState *state, PadSlot
 
     switch (state->phaseEntered) {
     case 0:
-        state->activePopupWidget = SetupHubTransitionHintWidget(9, 0, (u32) fn_800B9B10(9));
+        state->activePopupWidget = SetupHubTransitionHintWidget(9, 0, fn_800B9B10(9));
         ConfigurePadRepeatState(1, 0xF, 0xA, 5);
         state->phaseEntered = 1;
         break;
@@ -92,7 +92,7 @@ s32 MaybeUpdateCourseSelectHintCategoryBrowser(CourseSelectState *state, PadSlot
                 ClearPadSlotFlags(1);
                 return 1;
             }
-            state->activePopupWidget = SetupHubTransitionHintWidget(result + 0xA, 0, (u32) fn_800B9B10(9));
+            state->activePopupWidget = SetupHubTransitionHintWidget(result + 0xA, 0, fn_800B9B10(9));
             *(u16 *) ((u8 *) state->activePopupWidget + 0x28) &= ~0x4000;
             state->phaseEntered = 2;
         }

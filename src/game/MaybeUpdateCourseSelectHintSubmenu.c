@@ -47,7 +47,7 @@ s32 MaybeUpdateCourseSelectHintSubmenu(CourseSelectState *state, PadSlot *pad, f
     s32 actorFieldC = (s32) g_actorManager->primaryWidget;
 
     if (state->phaseEntered == 0) {
-        state->activePopupWidget = SetupHubTransitionHintWidget(8, 0, (u32) fn_800B9B10(9));
+        state->activePopupWidget = SetupHubTransitionHintWidget(8, 0, fn_800B9B10(9));
         ConfigurePadRepeatState(1, 0xF, 0xA, 5);
         state->phaseEntered = 1;
     }

@@ -93,7 +93,7 @@
  * `bl` caller other than game/HubTransitionUpdate.c's own
  * `SetupHubTransitionHintWidget(mask, -1, growAmount)` has been checked.
  */
-void *SetupHubTransitionHintWidget(u32 flags, s32 focusIndex, u32 extra) {
+void *SetupHubTransitionHintWidget(u32 flags, s32 focusIndex, void *extra) {
     void *node = AllocPadTriggerPopupRecord();
     s32 boxX, boxY;
     s32 lineCount;
@@ -330,8 +330,8 @@ tail:
     *(s32 *) ((u8 *) node + 0x14) = 0x9DBDC1FF;
     *(s32 *) ((u8 *) node + 0x18) = -1;
     *(s32 *) ((u8 *) node + 0x1C) = 0x1E6173FF;
-    if (extra != 0) {
-        *(u32 *) ((u8 *) node + 0x40) = extra;
+    if (extra != NULL) {
+        *(void **) ((u8 *) node + 0x40) = extra;
     }
     }
     return node;

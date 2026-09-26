@@ -177,7 +177,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
 
         if (ctx[0x13E4] != 0) {
             if (*(u32 *) (ctx + 0x14) == 0) {
-                *(void **) (ctx + 0x14) = SetupHubTransitionHintWidget(5, -1, *(u32 *) (ctx + 0x8C));
+                *(void **) (ctx + 0x14) = SetupHubTransitionHintWidget(5, -1, (void *) (ctx + 0x8C));
             }
         } else if (*(u32 *) (ctx + 0x14) != 0) {
             ReleasePadTriggerPopupRecord(*(void **) (ctx + 0x14));

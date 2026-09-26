@@ -183,7 +183,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
 
             if (state->helpOverlayWanted != 0) {
                 if (state->helpOverlayHandle == 0) {
-                    state->helpOverlayHandle = (u32) SetupHubTransitionHintWidget(3, -1, (u32) state->texCacheEntry178);
+                    state->helpOverlayHandle = (u32) SetupHubTransitionHintWidget(3, -1, &state->texCacheEntry178);
                 }
             } else if (state->helpOverlayHandle != 0) {
                 ReleasePadTriggerPopupRecord((void *) state->helpOverlayHandle);

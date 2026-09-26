@@ -476,7 +476,7 @@ void InitCharacterSelectState(void) {
 /**
  * @note Address: 0x80084990
  * @note Size: 0x424
- * @note Match: 64.96% (fuzzy)
+ * @note Match: 65.60% (fuzzy)
  *
  * See game/CharacterSelectState.h for the full writeup.
  */
@@ -542,7 +542,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
 
         if (state->unk154 != 0) {
             if (state->helpOverlayHandle == 0) {
-                state->helpOverlayHandle = (u32) SetupHubTransitionHintWidget(4, -1, (u32) &state->texCacheEntry178);
+                state->helpOverlayHandle = (u32) SetupHubTransitionHintWidget(4, -1, &state->texCacheEntry178);
             }
         } else if (state->helpOverlayHandle != 0) {
             ReleasePadTriggerPopupRecord((void *) state->helpOverlayHandle);
