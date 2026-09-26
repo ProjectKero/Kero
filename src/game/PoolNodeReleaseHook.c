@@ -22,13 +22,13 @@
  * The shared pool-node release hook: registered via
  * game/InitScene.c's `SetPoolNodeReleaseHook((s32) PoolNodeReleaseHook)`,
  * and invoked as `g_poolNodeReleaseHook(n)` from
- * game/ReleasePoolNode.c's own `MaybeReleasePoolNode` right before it
+ * game/ReleasePoolNode.c's own `ReleasePoolNode` right before it
  * frees `n`'s own generic +0x74 extra-data buffer - confirming the real
  * signature takes the released node itself (NOT `void(void)`, the stale
  * placeholder this file's header previously declared). Switches on the
  * node's own +0x16 "actor type" byte (the SAME byte
  * game/ReleaseActorPoolNode.c and game/ReleasePoolNode.c's own
- * MaybeReleasePoolNode already inspect) via a real
+ * ReleasePoolNode already inspect) via a real
  * jumptable_8024FD6C-dispatching `switch` (same proven pattern as
  * game/ActorTree.c's own jumptable_8024FD40 switch - MWCC's own
  * compiler-synthesized table, not a hand-claimed one; sweep_data's

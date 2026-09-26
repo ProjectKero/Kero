@@ -695,7 +695,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
     if (*(void **) (obj + 0x120) != NULL) {
         u8 state = *(u8 *) (obj + 0x7a);
         if (state != 0x19 && state != 0x18) {
-            MaybeReleasePoolNode(*(s32 *) (self + 0xC), *(void **) (obj + 0x120), g_scene);
+            ReleasePoolNode(*(void **) (self + 0xC), *(void **) (obj + 0x120));
             *(void **) (obj + 0x120) = NULL;
         }
     }

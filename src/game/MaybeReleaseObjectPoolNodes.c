@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
 #include "game/MaybeReleaseObjectPoolNodes.h"
-#include "game/MaybeReleasePoolNodeChain.h"
+#include "game/ReleasePoolNodeTree.h"
 #include "game/GameHeap.h"
 #include "game/InitObjectPoolNodes.h"
 #include "game/fn_8006E440.h"
@@ -13,7 +13,7 @@
  * @note Match: 100% (fuzzy)
  *
  * If `node`'s own +0x3C0 field (a pool node chain head) is non-NULL,
- * releases the whole chain via MaybeReleasePoolNodeChain(g_scene's
+ * releases the whole chain via ReleasePoolNodeTree(g_scene's
  * own +0x48 field, ...) and clears it. `node`'s own +0x3C4/+0x3C8
  * fields, if non-NULL, are each freed directly via GameHeapFree and
  * cleared. `scene` is a genuine dead argument - the real chain
@@ -23,7 +23,7 @@ void MaybeReleaseObjectPoolNodes(Scene *scene, void *node) {
     u8 *n = (u8 *) node;
 
     if (*(void **) (n + 0x3C0) != NULL) {
-        MaybeReleasePoolNodeChain((s32) g_scene->actorPool, *(void **) (n + 0x3C0));
+        ReleasePoolNodeTree(g_scene->actorPool, *(void **) (n + 0x3C0));
         *(void **) (n + 0x3C0) = NULL;
     }
     if (*(void **) (n + 0x3C4) != NULL) {

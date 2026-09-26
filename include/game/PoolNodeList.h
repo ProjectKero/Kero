@@ -23,6 +23,6 @@ extern void **g_poolNodeListHead;
 
 void UnlinkPoolNode(void *node);
 void LinkPoolNode(void *owner, void *node);
-void MaybeReleasePoolNode(s32 unused, void *node, void *unused2);
+void ReleasePoolNode(void *actorPool, void *node);
 
 #endif

@@ -1136,7 +1136,7 @@ game/fn_80069974.c:
 game/TickApproachIntegratorWidget.c:
 	.text       start:0x800699A8 end:0x800699F0
 
-game/MaybeReleasePoolNodeChain.c:
+game/ReleasePoolNodeTree.c:
 	.text       start:0x800699F0 end:0x80069B20
 
 game/Mtx44Mtx33Convert.c:

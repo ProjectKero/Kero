@@ -3,11 +3,7 @@
 #include "game/Actor.h"
 #include "game/ReleaseActorPoolNode.h"
 
-#include "game/PoolNodeList.h" /* real canonical signature is 3-arg
-                                         (s32, void*, void*) - the 3rd
-                                         param is genuinely unread by
-                                         the callee, matching this real
-                                         historical call shape exactly. */
+#include "game/PoolNodeList.h"
 
 #include "game/SharedConstants.h"
 /**
@@ -50,7 +46,7 @@ void fn_8002F588(void *arg0) {
  * type byte (`+0x16`, real `s8`) is exactly 0xC, only clears flag bit
  * 0x04000000; otherwise also clears `+0x74` to 0 (without freeing
  * whatever it pointed to) and clears both 0x04000000 and 0x80000000.
- * Always finishes by calling MaybeReleasePoolNode via g_scene's
+ * Always finishes by calling ReleasePoolNode via g_scene's
  * own pool, passing its `+0x48` allocator context.
  */
 void MaybeReleaseActorPoolNode(void **nodeRef) {
@@ -63,5 +59,5 @@ void MaybeReleaseActorPoolNode(void **nodeRef) {
         actor->flags &= 0x7BFFFFFF;
     }
 
-    MaybeReleasePoolNode((s32) g_scene->actorPool, nodeRef, g_scene);
+    ReleasePoolNode(g_scene->actorPool, nodeRef);
 }

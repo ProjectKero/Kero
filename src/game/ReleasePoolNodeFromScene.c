@@ -11,5 +11,5 @@
  * dispatch table's forwarding wrappers.
  */
 void ReleasePoolNodeFromScene(s32 arg0) {
-    MaybeReleasePoolNode((s32) g_scene->actorPool, (void *) arg0, g_scene);
+    ReleasePoolNode(g_scene->actorPool, (void *) arg0);
 }

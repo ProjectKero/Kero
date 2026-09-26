@@ -11,12 +11,12 @@ extern void (*g_poolNodeReleaseHook)(void *node);
  *
  * Iterates ctx's own fixed-stride (0x80-byte) node array (base at ctx+0x10,
  * count at ctx+8) and, for each node whose +0x16 "in use" flag is set, runs
- * the same release logic as MaybeReleasePoolNode's inner branch (see
+ * the same release logic as ReleasePoolNode's inner branch (see
  * game/ReleasePoolNode.c): calls the optional g_poolNodeReleaseHook, frees
  * the node's own +0x74 sub-object via GameHeapFree unless the node's +0x10
  * flags word has its top bit set, clears +0x16, pushes the node onto its own
  * +0xC pool's freelist - but WITHOUT UnlinkPoolNode's list-removal step and
- * WITHOUT MaybeReleasePoolNode's "node has children" (+8) skip-check, since
+ * WITHOUT ReleasePoolNode's "node has children" (+8) skip-check, since
  * this bulk-releases every node in the array unconditionally rather than
  * removing one live node from a list. Finishes by zeroing ctx's own +8
  * (count) and +0xC fields. Found via a batch scan of gaps around the

@@ -18,7 +18,7 @@ s32 MaybeGetConfigStateWord(s32 arg);
  * ActorEventHandlerCluster_8002AD5C.c, game/
  * ResetActorExtraDataGroup0x38.c) are disasm-confirmed to set up a
  * real r3 argument before the `bl` - the same "dead-but-real parameter"
- * pattern as Nop_80087868/MaybeReleasePoolNode/MaybeSpawnMarkerDecalSlot elsewhere in
+ * pattern as Nop_80087868/ReleasePoolNode/MaybeSpawnMarkerDecalSlot elsewhere in
  * this project. A trivial callee body gives zero evidence about its own
  * real arg count - only the caller's confirmed register setup does. */
 void ResetConfigStateByte(s32 value);

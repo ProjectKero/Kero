@@ -1,0 +1,112 @@
+#ifndef _GAME_PSVEC
+#define _GAME_PSVEC
+
+#include <dolphin/types.h>
+#include <dolphin/mtx.h>
+
+/* Paired-single Vec helpers. They are `inline` with asm bodies on register
+ * variables, so MWCC allocates their registers freely and schedules them
+ * together with the surrounding code. */
+
+/* 0x800B19D8: TranslateCollisionTree (game/ActorTree.c) needs the out-of-line
+ * copy, which MWCC emits right after it. */
+inline void AddVecInPlace(register Vec *a, register Vec *b) {
+    register f32 axy;
+    register f32 az;
+    register f32 bxy;
+    register f32 bz;
+
+#ifdef __MWERKS__ // clang-format off
+    asm {
+        psq_l  axy, 0(a), 0, 0
+        psq_l  bxy, 0(b), 0, 0
+        psq_l  az, 8(a), 1, 0
+        psq_l  bz, 8(b), 1, 0
+        ps_add axy, axy, bxy
+        ps_add az, az, bz
+        psq_st axy, 0(a), 0, 0
+        psq_st az, 8(a), 1, 0
+    }
+#endif // clang-format on
+}
+
+/* dst = src * k */
+inline void ScaleVec(register Vec *dst, register Vec *src, register f32 k) {
+    register f32 xy;
+    register f32 z;
+
+#ifdef __MWERKS__ // clang-format off
+    asm {
+        psq_l    xy, 0(src), 0, 0
+        psq_l    z, 8(src), 1, 0
+        ps_muls0 xy, xy, k
+        ps_muls0 z, z, k
+        psq_st   xy, 0(dst), 0, 0
+        psq_st   z, 8(dst), 1, 0
+    }
+#endif // clang-format on
+}
+
+/* dst = a - b */
+inline void SubVec(register Vec *dst, register Vec *a, register Vec *b) {
+    register f32 axy;
+    register f32 az;
+    register f32 bxy;
+    register f32 bz;
+
+#ifdef __MWERKS__ // clang-format off
+    asm {
+        psq_l  axy, 0(a), 0, 0
+        psq_l  bxy, 0(b), 0, 0
+        psq_l  az, 8(a), 1, 0
+        psq_l  bz, 8(b), 1, 0
+        ps_sub axy, axy, bxy
+        ps_sub az, az, bz
+        psq_st axy, 0(dst), 0, 0
+        psq_st az, 8(dst), 1, 0
+    }
+#endif // clang-format on
+}
+
+/* dst = a * k + b */
+inline void ScaleAddVec(register Vec *dst, register Vec *a, register f32 k, register Vec *b) {
+    register f32 axy;
+    register f32 az;
+    register f32 bxy;
+    register f32 bz;
+
+#ifdef __MWERKS__ // clang-format off
+    asm {
+        psq_l     bxy, 0(b), 0, 0
+        psq_l     bz, 8(b), 1, 0
+        psq_l     axy, 0(a), 0, 0
+        psq_l     az, 8(a), 1, 0
+        ps_madds0 axy, axy, k, bxy
+        ps_madds0 az, az, k, bz
+        psq_st    axy, 0(dst), 0, 0
+        psq_st    az, 8(dst), 1, 0
+    }
+#endif // clang-format on
+}
+
+inline f32 DotVec(register Vec *a, register Vec *b) {
+    register f32 axy;
+    register f32 az;
+    register f32 bxy;
+    register f32 bz;
+
+#ifdef __MWERKS__ // clang-format off
+    asm {
+        psq_l   axy, 0(a), 0, 0
+        psq_l   bxy, 0(b), 0, 0
+        psq_l   az, 8(a), 1, 0
+        psq_l   bz, 8(b), 1, 0
+        ps_mul  axy, axy, bxy
+        ps_madd az, az, bz, axy
+        ps_sum0 axy, az, axy, axy
+    }
+#endif // clang-format on
+    return axy;
+}
+
+#endif

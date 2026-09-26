@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeReleasePoolNodeChain(s32 unused, void *node);
+void ReleasePoolNodeTree(void *pool, void *node);
 
 #endif

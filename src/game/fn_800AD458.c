@@ -97,7 +97,7 @@ static inline void CopyBlob0x48(void *dst, void *src) {
  *    state to 7, then calls fn_800A9E1C(owner, node) - on subsequent
  *    matching nodes (owner already allocated), instead calls
  *    fn_800A9E1C(owner, node) followed by
- *    MaybeReleasePoolNode(scene->0x48, node) (real minimal
+ *    ReleasePoolNode(scene->0x48, node) (real minimal
  *    signature, game/ReleasePoolNode.c). After the walk, calls
  *    fn_800A9A04(owner) if one was ever allocated, and stores it (or
  *    NULL) into scene->0x1C. If `arg2` is 0, scene->0x1C
@@ -204,7 +204,7 @@ void fn_800AD458(Scene *scene, char **path, s32 arg2, s32 arg3) {
                     fn_800A9E1C(owner, node);
                 } else {
                     fn_800A9E1C(owner, node);
-                    MaybeReleasePoolNode((s32) scene->actorPool, node, scene);
+                    ReleasePoolNode(scene->actorPool, node);
                 }
             }
             node = nextNode;

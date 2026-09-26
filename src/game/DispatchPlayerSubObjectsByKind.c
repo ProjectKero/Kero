@@ -17,13 +17,12 @@ extern void *g_levelData;
 /**
  * @note Address: 0x8008A5BC
  * @note Size: 0x64
- * @note Match: 96.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Releases up to 4 pool nodes cached in `g_levelData`'s own +0x2A8..
  * +0x2B4 word array - the SAME per-player pointer array this file's
- * own DispatchPlayerSubObjectsByKind reads (confirmed sibling): for
- * each nonzero entry, calls
- * MaybeReleasePoolNode(g_scene->actorPool, entry, <unused>).
+ * own DispatchPlayerSubObjectsByKind reads (confirmed sibling): each
+ * non-NULL entry goes back to the scene's actor pool.
  * Neither of this function's own 2 formal parameters is actually read
  * (both `ctx`/`scene` are dead - confirmed via ground-truth
  * disasm, the body independently re-reads g_levelData/g_scene
@@ -39,7 +38,7 @@ void fn_8008A5BC(void *ctx, s32 scene) {
         void *node = *(void **) ((u8 *) g_levelData + 0x2A8 + i * 4);
 
         if (node != NULL) {
-            MaybeReleasePoolNode((s32) g_scene->actorPool, node, NULL);
+            ReleasePoolNode(g_scene->actorPool, node);
         }
     }
 }

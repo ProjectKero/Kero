@@ -89,10 +89,6 @@ void OpForwardActorField0x16(ActorEventRecord *dest, void *stackRaw) {
  * and angle `(kPi * stack[-1]) / kHalfCircleDegrees`, forwards it
  * plus `base+0x44` (as both the 2nd and 3rd args) and a constant `3` to
  * TransformAndNormalizeVectors, then sets bit 0x08000000 of `base->unk10`.
- *
- * NonMatching, extremely close (6/0x88 bytes) - same
- * kPi-vs-lbl_80166450 scheduler tie-break as OpSetActorExtraDataRotationMatrix3x3Fields.c,
- * not chased further.
  */
 void MaybeRotateAndNormalizeBaseVectorsAndSetFlag1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -312,11 +308,6 @@ void OpSetActorExtraDataIntFieldWithSignFlag0xC0(ActorEventRecord *dest, void *s
  * `SwitchAnimChannel(stack[-2], stack[-1])`, then sets `inner->unkc0` to -1,
  * `inner->unkc4` to `lbl_8029CFB4`, and sets bit 0x40000000 of
  * `inner->unk0`.
- *
- * NonMatching, extremely close (2/0x50 bytes: `li r0,-1` and the
- * `lbl_8029CFB4` float-constant load are swapped versus retail) - a
- * scheduler tie-break not resolved by any statement-order variant
- * tried, not chased further.
  */
 void OpSetActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -343,9 +334,6 @@ void OpSetActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *stack)
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. Identical to OpSetActorExtraDataFlagBit0x40000000.c except the final op
  * clears bit 0x40000000 of `inner->unk0` instead of setting it.
- *
- * NonMatching, extremely close (2/0x50 bytes) - same `li r0,-1` vs
- * `lbl_8029CFB4` scheduler tie-break as OpSetActorExtraDataFlagBit0x40000000.c.
  */
 void OpClearActorExtraDataFlagBit0x40000000(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -483,19 +471,13 @@ void OpSetActorFieldBitsAndRegisterRenderSlotHandle(ActorEventRecord *record, vo
 /**
  * @note Address: 0x800299A4
  * @note Size: 0x2C
- * @note Match: 99.09% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * Reads g_scene's own +0x48 field (unused by the callee - see
- * game/ReleasePoolNode.c) and forwards it plus 1 argSlots value to the
- * already-named MaybeReleasePoolNode, no result stored.
- *
- * NonMatching, 2/11 insns: same confirmed `g_scene->actorPool`
- * call-argument register tiebreak as game/FinishHitReaction.c's
- * MaybeFinishHitReaction (see that file's own doc comment).
+ * Releases the pool node in stack[-1] back to the scene's actor pool.
  */
 void OpForwardPoolFieldToReleaseNode(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MaybeReleasePoolNode((s32) g_scene->actorPool, (void *) stack[-1], g_scene);
+    ReleasePoolNode(g_scene->actorPool, (void *) stack[-1]);
 }
 
 /**

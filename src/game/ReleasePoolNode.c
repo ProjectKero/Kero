@@ -12,10 +12,8 @@ extern void (*g_poolNodeReleaseHook)(void *node);
  * @note Size: 0xA4
  * @note Match: 100.00% (fuzzy)
  *
- * Real signature has 2 params - the first is never read (matches the
- * already-verified-Matching game/sweep/sweep_8002F4A4.c and
- * game/ReleaseActorPoolNode.c call sites, both of which also pass extra dead
- * arguments this function ignores). Unlinks `node` via UnlinkPoolNode, and if
+ * Every caller passes the scene's actor pool as `actorPool`, which is
+ * never read: the node's own +0xC back-link names its pool. Unlinks `node` via UnlinkPoolNode, and if
  * its "in use" flag (+0x16) was set: calls the optional
  * g_poolNodeReleaseHook, frees `node`'s own +0x74 sub-object via GameHeapFree
  * unless `node`'s +0x10 flags word has its top bit set, clears the +0x16
@@ -30,7 +28,7 @@ extern void (*g_poolNodeReleaseHook)(void *node);
  * - a locally-scoped declaration at its first use compiles with the two
  * swapped.
  */
-void MaybeReleasePoolNode(s32 unused, void *node, void *unused2) {
+void ReleasePoolNode(void *actorPool, void *node) {
     u8 *pool;
     u8 *n = (u8 *) node;
 
