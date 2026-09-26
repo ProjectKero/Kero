@@ -50,6 +50,7 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include "game/sweep_data/sweep_data_801D36D0.h"
+#include "game/sweep_data/sweep_data_801DB6D0.h"
 
 #pragma force_active on
 
@@ -2768,14 +2769,6 @@ u8 lbl_801E35B4[0xB0] = {
    polymorphic: leaf blob or another wrapper), this pointer's target kind
    never varies, so it is typed directly as `RangeEntry*` instead of
    `void*` - real added precision the polymorphic field can't have. */
-typedef struct RangeEntry {
-    f32 rangeLo;
-    f32 rangeHi;
-    u8 reserved0[16];
-    u32 value;
-    u32 flag;
-    u8 reserved1[12];
-} RangeEntry; /* sizeof == 44, confirmed against every blob size in this file */
 
 typedef struct RangeNodeMeta {
     u16 kind; /* observed values: 3, 4, 5 - see file header comment */
