@@ -2,6 +2,7 @@
 #define GAME_OCTREENODE_H
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
 
 /**
  * A node in the octree walked by game/MaybeQueryOctreeNodeForRayHits.c
@@ -35,11 +36,16 @@ typedef struct OctreeNode {
  * the shape of a macro like this one. */
 #define OCTREE_IS_LEAF(node) (((node)->isLeaf != 0) > 0)
 
-s32 fn_800C74C8(void *node, void *query); /* still undecompiled - real ray-vs-mesh
-                                            * leaf test (Moller-Trumbore-style
-                                            * barycentric triangle/quad intersection),
-                                            * too large/complex for this pass */
+/* A query against the octree's mesh: a point (or segment) with a bounding
+ * radius. fn_800C74C8 also bounds its hit distance with `radius`. */
+typedef struct RayQuery {
+    u8 unk00[0xC];
+    Vec center;   /* +0x0C */
+    u8 unk18[0x30 - 0x18];
+    f32 radius;   /* +0x30 */
+} RayQuery;
 
-s32 MaybeQueryOctreeNodeForRayHits(void *node, void *query);
+s32 fn_800C74C8(OctreeNode *node, RayQuery *query);
+s32 MaybeQueryOctreeNodeForRayHits(OctreeNode *node, RayQuery *query);
 
 #endif
