@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/ApplySpawnTemplateToTask.h"
 
 /**
  * @note Address: 0x80028054
@@ -40,42 +41,42 @@
  * which was already a byte-exact auto-integrated match; this rename is a
  * pure identification, not a re-derivation).
  */
-void ApplySpawnTemplateToTask(void *task, void *tmpl) {
+void ApplySpawnTemplateToTask(Task *task, void *tmpl) {
 
-    M2C_FIELD(task, s32 *, 0x34) = (s32) M2C_FIELD(tmpl, s32 *, 4);
+    task->unk34 = (s32) M2C_FIELD(tmpl, s32 *, 4);
 
-    M2C_FIELD(task, f32 *, 0x54) = (f32) M2C_FIELD(tmpl, f32 *, 8);
+    task->unk50[1] = (f32) M2C_FIELD(tmpl, f32 *, 8);
 
-    M2C_FIELD(task, f32 *, 0x58) = (f32) M2C_FIELD(tmpl, f32 *, 0xC);
+    task->unk50[2] = (f32) M2C_FIELD(tmpl, f32 *, 0xC);
 
-    M2C_FIELD(task, f32 *, 0x50) = (f32) M2C_FIELD(tmpl, f32 *, 0x10);
+    task->unk50[0] = (f32) M2C_FIELD(tmpl, f32 *, 0x10);
 
-    M2C_FIELD(task, f32 *, 0x3C) = (f32) M2C_FIELD(tmpl, f32 *, 0x14);
+    task->unk3C = (f32) M2C_FIELD(tmpl, f32 *, 0x14);
 
-    M2C_FIELD(task, f32 *, 0x5C) = (f32) M2C_FIELD(tmpl, f32 *, 0x18);
+    task->unk50[3] = (f32) M2C_FIELD(tmpl, f32 *, 0x18);
 
-    M2C_FIELD(task, f32 *, 0x64) = (f32) M2C_FIELD(tmpl, f32 *, 0x1C);
+    task->unk64 = (f32) M2C_FIELD(tmpl, f32 *, 0x1C);
 
-    M2C_FIELD(task, f32 *, 0x68) = (f32) M2C_FIELD(tmpl, f32 *, 0x20);
+    task->unk68 = (f32) M2C_FIELD(tmpl, f32 *, 0x20);
 
-    M2C_FIELD(task, f32 *, 0x70) = (f32) M2C_FIELD(tmpl, f32 *, 0x24);
+    task->unk70 = (f32) M2C_FIELD(tmpl, f32 *, 0x24);
 
-    M2C_FIELD(task, f32 *, 0xE0) = (f32) M2C_FIELD(tmpl, f32 *, 0x28);
+    task->unkE0[0] = (f32) M2C_FIELD(tmpl, f32 *, 0x28);
 
-    M2C_FIELD(task, f32 *, 0xE4) = (f32) M2C_FIELD(tmpl, f32 *, 0x2C);
+    task->unkE0[1] = (f32) M2C_FIELD(tmpl, f32 *, 0x2C);
 
-    M2C_FIELD(task, f32 *, 0xE8) = (f32) M2C_FIELD(tmpl, f32 *, 0x30);
+    task->unkE0[2] = (f32) M2C_FIELD(tmpl, f32 *, 0x30);
 
-    M2C_FIELD(task, f32 *, 0xEC) = (f32) M2C_FIELD(tmpl, f32 *, 0x34);
+    task->unkE0[3] = (f32) M2C_FIELD(tmpl, f32 *, 0x34);
 
-    M2C_FIELD(task, f32 *, 0x100) = (f32) M2C_FIELD(tmpl, f32 *, 0x38);
+    task->unk100[0] = (f32) M2C_FIELD(tmpl, f32 *, 0x38);
 
-    M2C_FIELD(task, f32 *, 0x104) = (f32) M2C_FIELD(tmpl, f32 *, 0x3C);
+    task->unk100[1] = (f32) M2C_FIELD(tmpl, f32 *, 0x3C);
 
-    M2C_FIELD(task, f32 *, 0x108) = (f32) M2C_FIELD(tmpl, f32 *, 0x40);
+    task->unk100[2] = (f32) M2C_FIELD(tmpl, f32 *, 0x40);
 
-    M2C_FIELD(task, f32 *, 0x10C) = (f32) M2C_FIELD(tmpl, f32 *, 0x44);
+    task->unk100[3] = (f32) M2C_FIELD(tmpl, f32 *, 0x44);
 
-    M2C_FIELD(task, s16 *, 0xA) = (s16) M2C_FIELD(tmpl, s32 *, 0x48);
+    task->unk0A = (s16) M2C_FIELD(tmpl, s32 *, 0x48);
 
 }
