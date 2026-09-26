@@ -69,15 +69,21 @@ error and rebuild. A command that prints `FAILED:` or
 `subcommand failed` failed, whatever else it prints. Never commit a file
 that does not compile.
 
+### Masks that mean u16
+
+m2c output like `x & 0xFFFF`, `(n * 4) & 0xFFFC` or `(u16) (n * 3)` is a
+value being converted to 16 bits: the destination (a parameter, local,
+struct field or return value) is a `u16`. Type the destination `u16` and
+write plain `n * 4`; never keep the mask. For example `GXBegin`'s vertex
+count is a `u16` parameter, so it is `GXBegin(GX_QUADS, GX_VTXFMT0, n * 4)`.
+Likewise `& 0xFF` / `(u8)` means a `u8`, and `extsh` / `extsb` in the
+disasm mean `s16` / `s8`.
+
 ### GX drawing code
 
 Close every `GXBegin(...)` with `GXEnd();` after its last vertex write.
 `GXEnd` compiles to nothing in the release build, so it never shows up
 in disasm or m2c output: you have to add it yourself.
-
-`GXBegin`'s vertex count is a `u16` parameter, so the conversion is
-implicit. m2c writes it out as `(count * 4) & 0xFFFC` or
-`(u16) (count * 3)`; write just `count * 4`.
 
 ### Adding a new source file
 
