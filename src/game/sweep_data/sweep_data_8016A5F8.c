@@ -3350,7 +3350,7 @@ struct {
     (void*)((u8*)fn_8009B50C)
 };
 
-/* Accessor search done: sole real caller found (disasm) is fn_800A5D30, an
+/* Accessor search done: sole real caller found (disasm) is DrawColoredFloatUvRectQuad, an
  * undecompiled function - no further field-level evidence available until
  * that callee is decompiled.
  *
@@ -3368,7 +3368,7 @@ struct {
  * s16 y0/y1/u0/v0/u1/v1 with x0/x1 stepping by a fixed delta row to row -
  * the same fixed-cell/sliding-UV shape already established for every
  * confirmed TexturedRect table in this file - but no accessor was found
- * for that specific region (fn_800A5D30, the sole caller, is itself
+ * for that specific region (DrawColoredFloatUvRectQuad, the sole caller, is itself
  * undecompiled), so it's flagged here rather than guessed into a formal
  * TexturedRect[] without a confirming accessor. Left as one opaque u8[]
  * blob overall pending either callee decompilation or a stronger direct

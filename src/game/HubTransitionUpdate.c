@@ -70,15 +70,6 @@ typedef s32 (*HubPhaseHandler)(void *item, PadSlot *pad, f32 elapsedSeconds);
 /* Real, already-landed language-select draw routine (game/LanguageSelectMenuDraw.c),
  * declared the same generic way as MaybeDrawSoundOptionsMenu above. */
 
-/* A shared, generic {x0,y0,x1,y1,u,v} rect - CONFIRMED shape via the exact
- * paired-single load/store pattern game/HubTransitionUpdate.c's own draw
- * helpers below copy it with (u/v are copied but never read by any of the
- * 3 real call sites that use this specific box). */
-typedef struct HubRect {
-    f32 x0, y0;
-    f32 x1, y1;
-    f32 u, v;
-} HubRect;
 
 /**
  * Scales `srcBox` about its own center by `scale` (a copy - `srcBox` itself
@@ -113,7 +104,7 @@ typedef struct HubRect {
  * (matching each file's own real retail instruction order) rather than
  * risk a byte regression for the sake of tidiness.
  */
-static inline void ScaleBoxAboutCenterAndDraw(HubRect *box, f32 scale) {
+static inline void ScaleBoxAboutCenterAndDraw(FloatUvRect *box, f32 scale) {
     f32 centerX = kHalf2 * (box->x0 + box->x1);
     f32 centerY = kHalf2 * (box->y0 + box->y1);
     f32 center[2];
@@ -122,7 +113,7 @@ static inline void ScaleBoxAboutCenterAndDraw(HubRect *box, f32 scale) {
     center[1] = centerY;
 
     {
-        register HubRect *b = box;
+        register FloatUvRect *b = box;
         register f32 *c = center;
         register f32 s = scale;
         register f32 p0, p1, pc;
@@ -139,7 +130,7 @@ static inline void ScaleBoxAboutCenterAndDraw(HubRect *box, f32 scale) {
         }
     }
 
-    DrawFloatUvRectQuad((FloatUvRect *) box, g_menuCursorScaleMax); /* HubRect's trailing 8 bytes are 2 f32s, not s16 UVs */
+    DrawFloatUvRectQuad(box, g_menuCursorScaleMax);
 }
 
 /**
@@ -160,7 +151,7 @@ static inline void DrawPulsingTitleBox(HubItem *item, void *boxSrc) {
      * scale-and-draw math like a naive "copy where it's used" port would.
      * Hoisting the copy to this function's own top (instead of inside
      * ScaleBoxAboutCenterAndDraw) matches that real instruction order. */
-    HubRect box = *(HubRect *) boxSrc;
+    FloatUvRect box = *(FloatUvRect *) boxSrc;
     f32 angle = g_menuHighlightScaleSpeed * item->promptScale;
     f32 scale = lbl_8029CBFC * SinPoly(angle) + g_menuCursorScaleMax;
 
@@ -591,15 +582,15 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  *      *observable* behavioral effect (the "always menu list, box branch
  *      dead" conclusion was accidentally still correct) but was the wrong
  *      constant on its own terms - fixed to match retail exactly.
- *  11) `ScaleBoxAboutCenterAndDraw` copied its `HubRect` argument
- *      (`*(HubRect*)srcBox`) lazily, right where the copy was first used
+ *  11) `ScaleBoxAboutCenterAndDraw` copied its `FloatUvRect` argument
+ *      (`*(FloatUvRect*)srcBox`) lazily, right where the copy was first used
  *      inside the function - retail's real disasm performs this exact
  *      24-byte raw copy (6 plain `lwz`/`stw` word pairs, NOT paired-single)
  *      much EARLIER, immediately on entering `DrawPulsingTitleBox`, before
  *      even computing the pulse angle/scale. Restructured: the copy now
  *      happens at the top of `DrawPulsingTitleBox` itself, and
  *      `ScaleBoxAboutCenterAndDraw` takes an already-materialized
- *      `HubRect *` instead of copying internally. This one fix alone
+ *      `FloatUvRect *` instead of copying internally. This one fix alone
  *      closed the single largest remaining chunk of the gap (~8 points of
  *      fuzzy%) - every one of this box's 3 real inlined call sites had
  *      been affected.

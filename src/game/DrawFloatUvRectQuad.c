@@ -3,6 +3,38 @@
 #include "game/DrawFloatUvRectQuad.h"
 
 /**
+ * @note Address: 0x800A5D30
+ * @note Size: 0x134
+ *
+ * DrawFloatUvRectQuad with a per-vertex color (`color` is RGBA).
+ *
+ * NonMatching: retail keeps the FIFO address in r4 and the texcoord
+ * temporaries in r3, the same residual as DrawFloatUvRectQuad.
+ */
+void DrawColoredFloatUvRectQuad(FloatUvRect *rect, u32 color, f32 depth) {
+    u8 *c = (u8 *) &color;
+    u8 r = c[0];
+    u8 g = c[1];
+    u8 b = c[2];
+    u8 a = c[3];
+
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition3f32(rect->x0, rect->y0, depth);
+    GXColor4u8(r, g, b, a);
+    GXTexCoord2s16(rect->uv.corners.u0, rect->uv.corners.v0);
+    GXPosition3f32(rect->x1, rect->y0, depth);
+    GXColor4u8(r, g, b, a);
+    GXTexCoord2s16(rect->uv.corners.u1, rect->uv.corners.v0);
+    GXPosition3f32(rect->x1, rect->y1, depth);
+    GXColor4u8(r, g, b, a);
+    GXTexCoord2s16(rect->uv.corners.u1, rect->uv.corners.v1);
+    GXPosition3f32(rect->x0, rect->y1, depth);
+    GXColor4u8(r, g, b, a);
+    GXTexCoord2s16(rect->uv.corners.u0, rect->uv.corners.v1);
+    GXEnd();
+}
+
+/**
  * @note Address: 0x800A5E64
  * @note Size: 0xE0
  * @note Match: 97.41% (fuzzy)

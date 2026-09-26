@@ -24,6 +24,7 @@ typedef struct FloatUvRect {
     } uv;
 } FloatUvRect;
 
+void DrawColoredFloatUvRectQuad(FloatUvRect *rect, u32 color, f32 depth);
 void DrawFloatUvRectQuad(FloatUvRect *rect, f32 depth);
 
 #endif

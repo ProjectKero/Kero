@@ -14,24 +14,13 @@
 #include "game/game.h"
 #include "game/MaybeSetSlotOption.h"
 #include <dolphin/gx.h>
-#include "game/fn_800A5D30.h"
+#include "game/DrawFloatUvRectQuad.h"
 #include "game/SaveSlotSelectDraw.h"
 
 extern u8 g_saveDataBuffer[0x418]; /* see include/game/SaveSlotState.h */
 extern FontAtlasContext *g_activeFontAtlas;
 extern int sprintf(char *s, const char *format, ...);
 
-/* A shared, generic {x0,y0,x1,y1,u,v} f32 rect - the exact same shape as
- * game/HubTransitionUpdate.c's own file-local `HubRect` (redeclared here
- * rather than sharing a header, matching this project's existing precedent
- * of the identical anonymous rect shape appearing per-file until a later
- * consolidation pass - see game/DrawQuad.h's own comment on `TexturedRect`
- * for the same pattern). */
-typedef struct HubRect {
-    f32 x0, y0;
-    f32 x1, y1;
-    f32 u, v;
-} HubRect;
 
 /* Real global holding the SAME `SaveSlotSelectState *` both this file and
  * the not-yet-ported MaybeInitSaveSlotSelectState/MaybeUpdateSaveSlotSelectState/
@@ -47,7 +36,7 @@ typedef struct HubRect {
  * in game/sweep_data/sweep_data_8016A5F8.c - not redefined here, just
  * declared `extern` for the icon-atlas offset below, which lands just past
  * it). Immediately followed by a SEPARATE real symbol, `lbl_8016F038`
- * (0x328-byte TexturedRect/HubRect atlas, also already defined with real
+ * (0x328-byte TexturedRect/FloatUvRect atlas, also already defined with real
  * values in that same file) - both referenced here as plain byte arrays
  * since this file only ever needs raw offset arithmetic into them, matching
  * that file's own established real types/sizes rather than re-declaring a
@@ -81,7 +70,7 @@ extern char lbl_8014C880[9]; /* "%3d:%02d" - HH:MM play-time sprintf format */
  * 80143640.c's own entry #9 guess that only the JP slot was real text). */
 
 /* Real signature confirmed via game/fn_8000E3A4.c's own extern declaration
- * (5 independent call sites there, all `fn_800A5D30(&rect, color, dt)`) -
+ * (5 independent call sites there, all `DrawColoredFloatUvRectQuad(&rect, color, dt)`) -
  * a Gekko-paired-single scale-about-center-and-draw primitive, the same
  * family as game/HubTransitionUpdate.c's own ScaleBoxAboutCenterAndDraw/
  * DrawFloatUvRectQuad but with its own internal color+dt-driven pulse instead of a
@@ -99,7 +88,7 @@ extern char lbl_8014C880[9]; /* "%3d:%02d" - HH:MM play-time sprintf format */
  * copy-paste of the asm block itself. */
 #define SCALE_RECT_ABOUT_PIVOT(rectPtr, pivotPtr, scaleVal)                  \
     do {                                                                    \
-        register HubRect *_rp = (rectPtr);                                  \
+        register FloatUvRect *_rp = (rectPtr);                                  \
         register f32 *_pv = (pivotPtr);                                     \
         register f32 _sv = (scaleVal);                                      \
         register f32 p0, p1, pc;                                            \
@@ -309,7 +298,7 @@ void MaybeDrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
  * Draws one save-slot's info box: a shared backdrop rect (lbl_8016F038+0xC0,
  * repositioned to `box1`'s own origin every call), `box1` itself, and
  * `box2` (repositioned relative to `box1`'s origin) - all 3 via the shared
- * `fn_800A5D30` primitive, scaled about `box1`'s own center whenever
+ * `DrawColoredFloatUvRectQuad` primitive, scaled about `box1`'s own center whenever
  * `isSelected` is false (the highlighted/selected slot draws at its base
  * 1.0f scale with full-white tint; every other slot draws shrunk to
  * `lbl_8029EB08` with a dimmed `0xE6E6FFFF` tint - CONFIRMED via direct
@@ -336,11 +325,11 @@ void MaybeDrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
  */
 static void MaybeDrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
                                   s32 unused0, BOOL isSelected, SaveSlotData *slot) {
-    HubRect *rect1 = (HubRect *) box1;
-    HubRect *rect2 = (HubRect *) box2;
-    HubRect backdrop;
-    HubRect rect1Scaled;
-    HubRect rect2Scaled;
+    FloatUvRect *rect1 = (FloatUvRect *) box1;
+    FloatUvRect *rect2 = (FloatUvRect *) box2;
+    FloatUvRect backdrop;
+    FloatUvRect rect1Scaled;
+    FloatUvRect rect2Scaled;
     f32 pivot[2];
     f32 scale;
     s32 tintColor;
@@ -370,7 +359,7 @@ static void MaybeDrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
     MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
     MaybeFlushChannelState();
 
-    backdrop = *(HubRect *) (lbl_8016F038 + 0xC0);
+    backdrop = *(FloatUvRect *) (lbl_8016F038 + 0xC0);
     backdrop.x0 += rect1->x0;
     backdrop.x1 += rect1->x0;
     backdrop.y0 += rect1->y0;
@@ -378,14 +367,14 @@ static void MaybeDrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
     if (scale != lbl_8029EAF0) {
         SCALE_RECT_ABOUT_PIVOT(&backdrop, pivot, scale);
     }
-    fn_800A5D30(&backdrop, tintColor, lbl_8029EAF0 + pulsePhase);
+    DrawColoredFloatUvRectQuad(&backdrop, tintColor, lbl_8029EAF0 + pulsePhase);
 
     if (scale == lbl_8029EAF0) {
-        fn_800A5D30(rect1, tintColor, pulsePhase);
+        DrawColoredFloatUvRectQuad(rect1, tintColor, pulsePhase);
     } else {
         rect1Scaled = *rect1;
         SCALE_RECT_ABOUT_PIVOT(&rect1Scaled, pivot, scale);
-        fn_800A5D30(&rect1Scaled, tintColor, pulsePhase);
+        DrawColoredFloatUvRectQuad(&rect1Scaled, tintColor, pulsePhase);
     }
 
     rect2Scaled = *rect2;
@@ -396,7 +385,7 @@ static void MaybeDrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
     if (scale != lbl_8029EAF0) {
         SCALE_RECT_ABOUT_PIVOT(&rect2Scaled, pivot, scale);
     }
-    fn_800A5D30(&rect2Scaled, tintColor, pulsePhase);
+    DrawColoredFloatUvRectQuad(&rect2Scaled, tintColor, pulsePhase);
 
     *(s32 *) GetTextureCacheSlot(g_renderState.messageTexCacheBase,
                                     (s32) g_activeFontAtlas->textureId) = -1;

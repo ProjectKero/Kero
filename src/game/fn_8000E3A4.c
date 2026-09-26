@@ -18,7 +18,6 @@
 #include "game/fn_800A2114.h"
 #include "game/GetScaleRecordType.h"
 #include "game/fn_800A5B20.h"
-#include "game/fn_800A5D30.h"
 #include "game/GameStates_3.h"
 #include "game/SharedConstants.h"
 
@@ -121,7 +120,7 @@ extern f32 lbl_8029CA60;
  * Body is a long straight-line sequence of independent HUD widget draws,
  * each gated by its own dirty/active flag read from `ctx`:
  *  - `ctx+4` bit 0x80000000/0x200: an animated numeric counter (percentage
- *    or timer-style readout, digit-by-digit via `DrawFloatUvRectQuad`/`fn_800A5D30`
+ *    or timer-style readout, digit-by-digit via `DrawFloatUvRectQuad`/`DrawColoredFloatUvRectQuad`
  *    on the shared `lbl_80164988` widget-table blob), blended toward a
  *    target scale (`var_f31`) with the game's standard `dt`-scaled lerp
  *    idiom (`if (target == current) submit as-is; else submit
@@ -134,7 +133,7 @@ extern f32 lbl_8029CA60;
  *    mod-100 digit extraction feeding `DrawFloatUvRectQuad`, matching
  *    `game/LevelStateUpdate.c`'s own similar digit-extraction idiom) and,
  *    for 2-player matches specifically, a per-player rank/name-banner quad
- *    row via `fn_800A5D30` (3-way branch on which of 2 players is in 1st
+ *    row via `DrawColoredFloatUvRectQuad` (3-way branch on which of 2 players is in 1st
  *    vs. 2nd place, `ctx+0x47E`/`ctx+0x47F`).
  *  - Finally, `ctx+0x778`'s champion-mode sub-state switch (the SAME field
  *    `game/LevelStateUpdate.c` already tracks as a "state 6 countdown",
@@ -169,12 +168,12 @@ extern f32 lbl_8029CA60;
  * dozens of independent widget-draw blocks) - structurally verified
  * against `tools/elfutil.py rawdiff`/real disasm control flow (branch
  * targets, call order, the `DrawFloatUvRectQuad` arg-trim, and both `cror` fixes),
- * not chased to a byte match given the function's size. `fn_800A5D30`'s
+ * not chased to a byte match given the function's size. `DrawColoredFloatUvRectQuad`'s
  * own real per-call-site float-arg count still varies slightly from what's
  * declared above (this project's usual "local extern per real call shape"
  * situation) - not reconciled further this pass. Several callees
  * (`fn_8000D4C4`, `fn_8000DB20`, `fn_8000E18C`, `fn_800A1BE0`,
- * `fn_800A5B20`, `fn_800A5D30`) remain raw-asm `fn_` placeholders - real
+ * `fn_800A5B20`, `DrawColoredFloatUvRectQuad`) remain raw-asm `fn_` placeholders - real
  * signatures above are all confirmed via direct disasm at these exact
  * call sites, not guessed. `fn_800A2114` and `GetScaleRecordType` (was
  * `fn_800A210C`) are now real, landed functions with real headers.
@@ -1066,7 +1065,7 @@ loop_62:
                     sp9C = temp_f4_4;
                     spA4 = temp_f3_13;
                     spA8 = temp_f5_3 + temp_f7;
-                    fn_800A5D30(&sp9C, ((((temp_r4_20 << 0x10) & 0xFF0000 & ~0xFF000000) | (temp_r4_20 << 0x18)) & ~0xFF00) | ((temp_r4_20 << 8) & 0xFF00) | 0xFF, lbl_8029C9AC);
+                    DrawColoredFloatUvRectQuad((FloatUvRect *) &sp9C, ((((temp_r4_20 << 0x10) & 0xFF0000 & ~0xFF000000) | (temp_r4_20 << 0x18)) & ~0xFF00) | ((temp_r4_20 << 8) & 0xFF00) | 0xFF, lbl_8029C9AC);
                 } else if (var_r26_3 == (s32) M2C_FIELD(ctx, u8 *, 0x47F)) {
                     sp88 = temp_r5_16;
                     sp90 = temp_r8_7;
@@ -1094,7 +1093,7 @@ loop_62:
                     sp8C = temp_f3_15;
                     sp88 = temp_f2_12;
                     sp90 = temp_f0_3 + temp_f5_4;
-                    fn_800A5D30(&sp84, ((((temp_r4_21 << 0x10) & 0xFF0000 & ~0xFF000000) | (temp_r4_21 << 0x18)) & ~0xFF00) | ((temp_r4_21 << 8) & 0xFF00) | 0xFF, lbl_8029C9AC);
+                    DrawColoredFloatUvRectQuad((FloatUvRect *) &sp84, ((((temp_r4_21 << 0x10) & 0xFF0000 & ~0xFF000000) | (temp_r4_21 << 0x18)) & ~0xFF00) | ((temp_r4_21 << 8) & 0xFF00) | 0xFF, lbl_8029C9AC);
                 } else {
                     sp70 = temp_r5_16;
                     sp78 = temp_r8_7;
@@ -1118,7 +1117,7 @@ loop_62:
                     sp6C = temp_f4_6;
                     sp74 = temp_f3_17;
                     sp78 = temp_f5_6 + temp_f7_3;
-                    fn_800A5D30(&sp6C, 0xCCCCCCFF, lbl_8029C9AC);
+                    DrawColoredFloatUvRectQuad((FloatUvRect *) &sp6C, 0xCCCCCCFF, lbl_8029C9AC);
                 }
                 var_r26_3 += 1;
                 var_r25_2 += 0xA0;
@@ -1158,7 +1157,7 @@ loop_90:
                     sp54 = temp_f4_7;
                     sp5C = temp_f3_19;
                     sp60 = temp_f6_8 + temp_f9_3;
-                    fn_800A5D30(&sp54, ((((temp_r4_22 << 0x10) & 0xFF0000 & ~0xFF000000) | (temp_r4_22 << 0x18)) & ~0xFF00) | ((temp_r4_22 << 8) & 0xFF00) | 0xFF, lbl_8029C9AC);
+                    DrawColoredFloatUvRectQuad((FloatUvRect *) &sp54, ((((temp_r4_22 << 0x10) & 0xFF0000 & ~0xFF000000) | (temp_r4_22 << 0x18)) & ~0xFF00) | ((temp_r4_22 << 8) & 0xFF00) | 0xFF, lbl_8029C9AC);
                 } else if (var_r26_4 == (s32) M2C_FIELD(ctx, u8 *, 0x47F)) {
                     sp40 = M2C_FIELD(temp_r5_17, f32 *, 4);
                     sp48 = M2C_FIELD(temp_r5_17, f32 *, 0xC);
@@ -1188,7 +1187,7 @@ loop_90:
                     sp44 = temp_f3_21;
                     sp40 = temp_f2_15;
                     sp48 = temp_f0_4 + temp_f5_9;
-                    fn_800A5D30(&sp3C, ((((temp_r4_23 << 0x10) & 0xFF0000 & ~0xFF000000) | (temp_r4_23 << 0x18)) & ~0xFF00) | ((temp_r4_23 << 8) & 0xFF00) | 0xFF, lbl_8029C9AC);
+                    DrawColoredFloatUvRectQuad((FloatUvRect *) &sp3C, ((((temp_r4_23 << 0x10) & 0xFF0000 & ~0xFF000000) | (temp_r4_23 << 0x18)) & ~0xFF00) | ((temp_r4_23 << 8) & 0xFF00) | 0xFF, lbl_8029C9AC);
                 } else {
                     sp28 = M2C_FIELD(temp_r5_17, f32 *, 4);
                     sp30 = M2C_FIELD(temp_r5_17, f32 *, 0xC);
@@ -1213,7 +1212,7 @@ loop_90:
                     sp24 = temp_f3_22;
                     sp2C = temp_f2_17;
                     sp30 = temp_f7_7 + temp_f6_11;
-                    fn_800A5D30(&sp24, 0xCCCCCCFF, lbl_8029C9AC);
+                    DrawColoredFloatUvRectQuad((FloatUvRect *) &sp24, 0xCCCCCCFF, lbl_8029C9AC);
                 }
                 var_r25_3 += 0xA0;
                 var_r26_4 += 1;
