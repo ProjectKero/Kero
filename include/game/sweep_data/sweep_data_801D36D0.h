@@ -13,5 +13,25 @@ struct SweepCurveRecord {
 };
 
 extern struct SweepCurveRecord lbl_801D64D4[];
+extern struct SweepCurveRecord lbl_801D6634[];
+extern struct SweepCurveRecord lbl_801D6794[];
+extern struct SweepCurveRecord lbl_801D68C8[];
+extern struct SweepCurveRecord lbl_801D6A28[];
+extern struct SweepCurveRecord lbl_801D6B5C[];
+extern struct SweepCurveRecord lbl_801D6CBC[];
+extern struct SweepCurveRecord lbl_801D6E1C[];
+extern struct SweepCurveRecord lbl_801D6F50[];
+extern struct SweepCurveRecord lbl_801D70B0[];
+extern struct SweepCurveRecord lbl_801D71E4[];
+extern struct SweepCurveRecord lbl_801D7344[];
+extern struct SweepCurveRecord lbl_801D74A4[];
+extern struct SweepCurveRecord lbl_801D75D8[];
+extern struct SweepCurveRecord lbl_801D7738[];
+extern struct SweepCurveRecord lbl_801D786C[];
+extern struct SweepCurveRecord lbl_801D79A0[];
+extern struct SweepCurveRecord lbl_801D7AD4[];
+extern struct SweepCurveRecord lbl_801D7C08[];
+extern struct SweepCurveRecord lbl_801D7D3C[];
+extern struct SweepCurveRecord lbl_801D7E70[];
 
 #endif /* _GAME_SWEEP_DATA_SWEEP_DATA_801D36D0 */
