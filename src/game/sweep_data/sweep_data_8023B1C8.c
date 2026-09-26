@@ -107,22 +107,6 @@ typedef struct SweepChainStats {
     u16 nextLastKey;      /* last record's `key` of the NEXT chain link's target */
 } SweepChainStats;
 
-extern u8 lbl_8023A8D8[];
-extern u8 lbl_8023A904[];
-extern u8 lbl_8023A9B4[];
-extern u8 lbl_8023AB14[];
-extern u8 lbl_8023AA64[];
-extern u8 lbl_8023ABC4[];
-extern u8 lbl_8023ABF0[];
-extern u8 lbl_8023ACA0[];
-extern u8 lbl_8023AE00[];
-extern u8 lbl_8023AD50[];
-extern u8 lbl_8023AEB0[];
-extern u8 lbl_8023AEDC[];
-extern u8 lbl_8023AF8C[];
-extern u8 lbl_8023B0EC[];
-extern u8 lbl_8023B03C[];
-extern u8 lbl_8023B19C[];
 
 SweepPairKeyEntry lbl_8023B1C8[4] = {
     { 0.0f, 0.0f, 0.0f, {0}, 0, 1 },
@@ -440,22 +424,22 @@ struct {
         { (void*)lbl_8023A6C8, { 4, 43 } },
         { (void*)lbl_8023A828, { 4, 43 } },
         { (void*)lbl_8023A778, { 1, 0 } },
-        { (void*)((u8*)lbl_8023A8D8), { 4, 47 } },
-        { (void*)((u8*)lbl_8023A904), { 4, 47 } },
-        { (void*)((u8*)lbl_8023A9B4), { 4, 47 } },
-        { (void*)((u8*)lbl_8023AB14), { 4, 47 } },
-        { (void*)((u8*)lbl_8023AA64), { 1, 0 } },
-        { (void*)((u8*)lbl_8023ABC4), { 4, 51 } },
-        { (void*)((u8*)lbl_8023ABF0), { 4, 51 } },
-        { (void*)((u8*)lbl_8023ACA0), { 4, 51 } },
-        { (void*)((u8*)lbl_8023AE00), { 4, 51 } },
-        { (void*)((u8*)lbl_8023AD50), { 1, 0 } },
-        { (void*)((u8*)lbl_8023AEB0), { 4, 55 } },
-        { (void*)((u8*)lbl_8023AEDC), { 4, 55 } },
-        { (void*)((u8*)lbl_8023AF8C), { 4, 55 } },
-        { (void*)((u8*)lbl_8023B0EC), { 4, 55 } },
-        { (void*)((u8*)lbl_8023B03C), { 1, 0 } },
-        { (void*)((u8*)lbl_8023B19C), { 4, 59 } },
+        { (void*)lbl_8023A8D8, { 4, 47 } },
+        { (void*)lbl_8023A904, { 4, 47 } },
+        { (void*)lbl_8023A9B4, { 4, 47 } },
+        { (void*)lbl_8023AB14, { 4, 47 } },
+        { (void*)lbl_8023AA64, { 1, 0 } },
+        { (void*)lbl_8023ABC4, { 4, 51 } },
+        { (void*)lbl_8023ABF0, { 4, 51 } },
+        { (void*)lbl_8023ACA0, { 4, 51 } },
+        { (void*)lbl_8023AE00, { 4, 51 } },
+        { (void*)lbl_8023AD50, { 1, 0 } },
+        { (void*)lbl_8023AEB0, { 4, 55 } },
+        { (void*)lbl_8023AEDC, { 4, 55 } },
+        { (void*)lbl_8023AF8C, { 4, 55 } },
+        { (void*)lbl_8023B0EC, { 4, 55 } },
+        { (void*)lbl_8023B03C, { 1, 0 } },
+        { (void*)lbl_8023B19C, { 4, 59 } },
         { (void*)((u8*)lbl_8023B1C8), { 4, 59 } },
         { (void*)((u8*)lbl_8023B278), { 4, 59 } },
         { (void*)((u8*)lbl_8023B3D8), { 4, 59 } },
