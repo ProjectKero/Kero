@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/fn_800CB750.h"
+#include "game/fabsf.h"
 
 extern f32 lbl_8029F13C; /* -FLT_MAX - "no candidate yet" sentinel, same idiom as
                            * game/fn_800C98EC.c's own lbl_8029F12C (+FLT_MAX, opposite
@@ -28,17 +29,6 @@ struct fn_800CB750_Rec {
     u16 pad;
 };
 
-/* Same in-place-register-reuse ps_abs idiom as game/fn_800C98EC.c's own
- * PsAbs - kept as a separate per-file copy rather than shared, matching
- * that file's own precedent (both are file-local `static` helpers). */
-static f32 PsAbs(register f32 x) {
-#ifdef __MWERKS__ // clang-format off
-    asm {
-        ps_abs x, x
-    }
-#endif // clang-format on
-    return x;
-}
 
 /**
  * @note Address: 0x800CB750
@@ -67,7 +57,7 @@ s32 fn_800CB750(void *ctx, void *candidate, Vec *ptA, f32 *outVal) {
         struct fn_800CB750_Rec scratch;
 
         if (fn_800CB3FC(node, ptA, &scratch) != 0) {
-            if (PsAbs(scratch.val - ptA->y) < PsAbs(winner.val - ptA->y)) {
+            if (fabsf(scratch.val - ptA->y) < fabsf(winner.val - ptA->y)) {
                 found = 1;
                 winner = scratch;
             }

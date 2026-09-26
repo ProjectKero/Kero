@@ -2,6 +2,7 @@
 #include <math.h>
 #include "game/PlaceAimTurnChildActors.h"
 #include "game/fn_80010C58.h"
+#include "game/fabsf.h"
 
 /* Real .sdata2 float constants - referenced by name instead of as C float
  * literals so MWCC emits the SAME existing @sda2-relative loads retail

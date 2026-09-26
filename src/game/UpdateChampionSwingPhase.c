@@ -46,6 +46,7 @@
 #include "game/ArcSinPoly.h"
 extern const f32 kHalfPi;
 #include "game/InitRumbleChannelPattern.h"
+#include "game/fabsf.h"
 
 extern void *g_levelData;
 extern u16 lbl_801647A4[]; /* real array shape unconfirmed - halfword-indexed by anim->0x74->0x78, same table game/DispatchAttractModeAimReaction.c already established */

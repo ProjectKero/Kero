@@ -2,6 +2,7 @@
 #include "game/ComputeTriangleNormal.h"
 #include "game/PSMathAsm.h"
 #include "game/SweepQueryContext.h"
+#include "game/fabsf.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -17,19 +18,6 @@ extern f32 lbl_8029ED68;   /* small positive epsilon, front-face cull threshold 
 /* real signature/purpose unconfirmed - not independently landed. Computes a
  * face normal (cross product) from 3 vertex pointers into `outNormal`. */
 
-/* Real disasm uses `ps_abs` (not a ternary/`__fabsf`-as-scalar-`fabs`) for
- * the axis-selection abs() calls below - same MWCC-intrinsic-vs-real-
- * instruction gap and same fix as game/FindNearestSteppableNodeY.c/
- * game/MaybeDrawActorMarkerGeometry.c's own `PsAbs`. */
-static f32 PsAbs(register f32 x) {
-    register f32 result;
-#ifdef __MWERKS__ // clang-format off
-    asm {
-        ps_abs result, x
-    }
-#endif // clang-format on
-    return result;
-}
 
 /**
  * @note Address: 0x800B2AEC
@@ -184,9 +172,9 @@ s32 TestSweepVsFaceWithComputedNormal(void *a, void *cur, void *arrBase) {
 #endif // clang-format on
     }
 
-    ax = PsAbs(normal[0]);
-    ay = PsAbs(normal[1]);
-    az = PsAbs(normal[2]);
+    ax = fabsf(normal[0]);
+    ay = fabsf(normal[1]);
+    az = fabsf(normal[2]);
 
     if (ax > ay) {
         axis = (ax > az) ? 0 : 2;

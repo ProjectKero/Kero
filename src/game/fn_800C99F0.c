@@ -3,6 +3,7 @@
 #include "game/fn_800C99F0.h"
 #include "game/GroundProbeAsm.h"
 #include "game/SharedConstants.h"
+#include "game/fabsf.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -13,16 +14,6 @@
 extern const f32 lbl_8029F130; /* small epsilon - edge cross-product sign threshold below */
 extern const u8 lbl_8029BDE0[8]; /* per-dominant-axis "other 2 axes" index pairs (2 bytes/axis, indexed by axis*2) */
 
-/* Same in-place ps_abs idiom as game/fn_800C98EC.c's own PsAbs (see that
- * file's own comment) - file-local copy since that one is static. */
-static f32 PsAbs(register f32 x) {
-#ifdef __MWERKS__ // clang-format off
-    asm {
-        ps_abs x, x
-    }
-#endif // clang-format on
-    return x;
-}
 
 /* Real vertex-position lookup: `idx` indexes `vertexTable`'s own
  * 0x24-byte-stride entries; only each entry's leading 3 floats (a
@@ -47,7 +38,7 @@ static f32 *GetVertexPos(u8 *vertexTable, u8 idx) {
 static s32 TestPointInTriangle(GroundProbePlaneRecord *r, f32 *proj, u8 *self) {
     u8 *vertexTable;
     f32 nx = r->normal.x, ny = r->normal.y, nz = r->normal.z;
-    f32 anx = PsAbs(nx), any = PsAbs(ny), anz = PsAbs(nz);
+    f32 anx = fabsf(nx), any = fabsf(ny), anz = fabsf(nz);
     s32 axis;
     s32 axisA, axisB;
     f32 *v0, *v1, *v2;
@@ -112,7 +103,7 @@ static void SetupQuadAxisAndVerts(GroundProbePlaneRecord *r, u8 *self, s32 *axis
     s32 axis;
     s32 axisA, axisB;
     f32 nx = r->normal.x, ny = r->normal.y, nz = r->normal.z;
-    f32 anx = PsAbs(nx), any = PsAbs(ny), anz = PsAbs(nz);
+    f32 anx = fabsf(nx), any = fabsf(ny), anz = fabsf(nz);
 
     /* Vertex-address computation ordered BEFORE axis-selection here
      * (unlike TestPointInTriangle's own axis-first order) - matches
@@ -301,7 +292,7 @@ static s32 TestPointInQuad(f32 *proj, s32 axisA, s32 axisB, f32 *v0, f32 *v1, f3
  */
 void *fn_800C99F0(void *ctx, Vec *point, f32 *outDist) {
     u8 *self = (u8 *) ctx;
-    f32 absBest = PsAbs(*outDist);
+    f32 absBest = fabsf(*outDist);
     void *found = NULL;
     u8 *recA = *(u8 **) (self + 0x4c);
     u8 *recB;
@@ -323,7 +314,7 @@ void *fn_800C99F0(void *ctx, Vec *point, f32 *outDist) {
             dist = psDist;
         }
 
-        absDist = PsAbs(dist);
+        absDist = fabsf(dist);
         if (absBest > absDist) {
             f32 proj[3];
 
@@ -332,7 +323,7 @@ void *fn_800C99F0(void *ctx, Vec *point, f32 *outDist) {
             proj[2] = point->z - dist * r->normal.z;
 
             if (TestPointInTriangle(r, proj, self)) {
-                absBest = PsAbs(dist);
+                absBest = fabsf(dist);
                 *outDist = dist;
                 found = (void *) r;
             }
@@ -359,7 +350,7 @@ void *fn_800C99F0(void *ctx, Vec *point, f32 *outDist) {
             dist = psDist;
         }
 
-        absDist = PsAbs(dist);
+        absDist = fabsf(dist);
         if (absBest > absDist) {
             f32 proj[3];
             s32 axisA, axisB;
@@ -372,7 +363,7 @@ void *fn_800C99F0(void *ctx, Vec *point, f32 *outDist) {
             SetupQuadAxisAndVerts(r, self, &axisA, &axisB, &v0, &v1, &v2, &v3);
 
             if (TestPointInQuad(proj, axisA, axisB, v0, v1, v2, v3)) {
-                absBest = PsAbs(dist);
+                absBest = fabsf(dist);
                 *outDist = dist;
                 found = (void *) r;
             }

@@ -12,6 +12,7 @@
 #include "game/PlaceAimTurnChildActors.h"
 #include "game/SharedConstants.h"
 #include "game/UnitAxes.h"
+#include "game/fabsf.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -193,7 +194,7 @@ void fn_80095534(void *ctx_, void *actor, void *padEvent, f32 dt) {
 
             stickDelta = lbl_8029E9E4 * (lbl_8029EA14 * (scaledCharge * stick[0]) * lbl_8029EA18);
 
-            if (__fabsf(powerDelta) > lbl_8029BFE8 || __fabsf(stickDelta) > lbl_8029BFE8) {
+            if (fabsf(powerDelta) > lbl_8029BFE8 || fabsf(stickDelta) > lbl_8029BFE8) {
                 anyDelta = TRUE;
             }
         } else {
@@ -217,7 +218,7 @@ void fn_80095534(void *ctx_, void *actor, void *padEvent, f32 dt) {
             if (newAngle < lbl_8029EA04 || newAngle > lbl_8029EA20) {
                 angleDelta = kRoundDataField0x3CZero;
             }
-            if (__fabsf(angleDelta) > lbl_8029BFE8) {
+            if (fabsf(angleDelta) > lbl_8029BFE8) {
                 anyDelta = TRUE;
             }
         }
@@ -288,7 +289,7 @@ void fn_80095534(void *ctx_, void *actor, void *padEvent, f32 dt) {
             memcpy(ctx + 0x300, snap, 0x160);
             fn_8003ED64(ctx + 0x300);
 
-            if (__fabsf(stickDelta) > lbl_8029BFE8) {
+            if (fabsf(stickDelta) > lbl_8029BFE8) {
                 s32 playerIndex = M2C_FIELD(ctx, u8 *, 0xE);
                 u8 *rec = ctx + playerIndex * 0xA0 + 0x14;
                 void *sub = M2C_FIELD(rec, void **, 0x10);

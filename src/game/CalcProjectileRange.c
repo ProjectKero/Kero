@@ -2,7 +2,7 @@
 #include "game/SinCosPoly.h"
 #include "game/CalcProjectileRange.h"
 #include "game/FastSqrt.h"
-#include "game/PsVec.h"
+#include "game/fabsf.h"
 
 extern f32 kTwo; /* 2.0 */
 extern f32 kGravity; /* 9.81 - real-world gravitational acceleration (m/s^2), confirmed not guessed */
@@ -46,7 +46,7 @@ f32 CalcProjectileSpeed(f32 range, f32 angle, f32 divisor) {
     f32 cosValue;
 
     SinCosPoly(&sinValue, &cosValue, -angle);
-    if (PsAbs(sinValue * cosValue) < lbl_8029D2A8) {
+    if (fabsf(sinValue * cosValue) < lbl_8029D2A8) {
         return lbl_8029D278;
     }
     return FastSqrt((kGravity * range * divisor) / (kTwo * cosValue * sinValue));

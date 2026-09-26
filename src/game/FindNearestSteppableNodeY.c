@@ -3,22 +3,11 @@
 #include "game/QueryCollisionTreeRange.h"
 #include "game/Scene.h"
 #include "game/SharedConstants.h"
+#include "game/fabsf.h"
 
 
 extern f32 lbl_8029ED84; /* extra Y-axis query padding (step-height-ish) */
 
-/* Real disasm uses `ps_abs` (not a ternary/`__fabsf`-as-scalar-`fabs`) for
- * every abs() in this function - same MWCC-intrinsic-vs-real-instruction
- * gap and same fix as game/MaybeDrawActorMarkerGeometry.c's own `PsAbs`. */
-static f32 PsAbs(register f32 x) {
-    register f32 result;
-#ifdef __MWERKS__ // clang-format off
-    asm {
-        ps_abs result, x
-    }
-#endif // clang-format on
-    return result;
-}
 
 /**
  * @note Address: 0x800B504C
@@ -55,9 +44,7 @@ static f32 PsAbs(register f32 x) {
  * what an m2c-inferred 4-argument signature would guess - a live instance
  * of the "dead-first-register K&R shape" pattern.
  *
- * NonMatching, 103 real diffs. Every abs() is a real `PsAbs` (`ps_abs`)
- * call, not a ternary - MWCC's `__fabsf` intrinsic compiles to scalar
- * `fabs`, not `ps_abs`. Each sign test reads the float's raw bit
+ * NonMatching. Each sign test reads the float's raw bit
  * pattern as `s32` (`*(s32 *) &x < 0`) instead of a floating `>= 0.0f`
  * compare - retail uses a plain integer `cmpwi`, not `fcmpo`. `qMax`/
  * `qMin` locals are declared in that order (not `qMin`/`qMax`) to
@@ -120,9 +107,9 @@ s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outN
              * `s32` directly, matching the real cheaper-than-FPU idiom. */
             if ((*(s32 *) &value < 0 && *(s32 *) &pos[1] < 0) ||
                 (*(s32 *) &value >= 0 && *(s32 *) &pos[1] >= 0)) {
-                d = PsAbs(PsAbs(pos[1]) - PsAbs(value));
+                d = fabsf(fabsf(pos[1]) - fabsf(value));
             } else {
-                d = PsAbs(PsAbs(pos[1]) + PsAbs(value));
+                d = fabsf(fabsf(pos[1]) + fabsf(value));
             }
 
             if (d < best) {

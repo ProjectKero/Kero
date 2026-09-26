@@ -5,6 +5,7 @@
 #include "game/GroundProbeAsm.h"
 #include "game/ComputeTriangleNormal.h"
 #include "game/SharedConstants.h"
+#include "game/fabsf.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -17,16 +18,6 @@ extern const f32 lbl_8029F134; /* -1e-7f - segment parameter `t`'s own lower bou
 extern const f32 lbl_8029F138; /* ~1.0000001f - segment parameter `t`'s own upper bound (~1.0f with slack) */
 extern const u8 lbl_8029BDE0[8]; /* see game/fn_800C99F0.c's own extern comment */
 
-/* Same file-local ps_abs idiom as game/fn_800C99F0.c's own PsAbs - fresh
- * copy per that file's own established per-file convention. */
-static f32 PsAbs(register f32 x) {
-#ifdef __MWERKS__ // clang-format off
-    asm {
-        ps_abs x, x
-    }
-#endif // clang-format on
-    return x;
-}
 
 /* Same vertex-position lookup idiom as game/fn_800C99F0.c's own
  * (file-local) GetVertexPos. */
@@ -83,7 +74,7 @@ static f32 *GetVertexPos(u8 *vertexTable, u8 idx) {
  * fn_800C99F0.c's own much smaller single-call-site helpers), scoring only
  * 46.93% and a 0x83c-byte compiled size vs retail's real 0xbd0. Switching
  * to this fully-inlined-per-call-site version (keeping only the tiny
- * PsAbs/GetVertexPos as `static`, which DO clear the inline threshold)
+ * GetVertexPos as `static`, which DO clear the inline threshold)
  * raised that to 53.64% and 0xa0c bytes, and this port's own real
  * callee-save footprint (f21-f31, 11 FPRs) now matches retail's own real
  * prologue exactly - a strong signal the overall shape/register pressure
@@ -165,7 +156,7 @@ GroundProbePlaneRecord *fn_800CA310(void *node, Vec *ptA, Vec *delta, Vec *outHi
             }
             dnd = dotND;
 
-            if (PsAbs(dnd) < lbl_8029F130) {
+            if (fabsf(dnd) < lbl_8029F130) {
                 continue;
             }
             if (dnd > lbl_8029F120) {
@@ -199,9 +190,9 @@ GroundProbePlaneRecord *fn_800CA310(void *node, Vec *ptA, Vec *delta, Vec *outHi
         projVec.z = ptA->z + t * delta->z;
         proj = (f32 *) &projVec;
 
-        anx = PsAbs(r->normal.x);
-        any = PsAbs(r->normal.y);
-        anz = PsAbs(r->normal.z);
+        anx = fabsf(r->normal.x);
+        any = fabsf(r->normal.y);
+        anz = fabsf(r->normal.z);
         if (anx > any) {
             axis = (anx <= anz) ? 2 : 0;
         } else {
@@ -258,7 +249,7 @@ GroundProbePlaneRecord *fn_800CA310(void *node, Vec *ptA, Vec *delta, Vec *outHi
             }
             dnd = dotND;
 
-            if (PsAbs(dnd) < lbl_8029F130) {
+            if (fabsf(dnd) < lbl_8029F130) {
                 continue;
             }
             if (dnd > lbl_8029F120) {
@@ -293,9 +284,9 @@ GroundProbePlaneRecord *fn_800CA310(void *node, Vec *ptA, Vec *delta, Vec *outHi
         projVec.z = ptA->z + t * delta->z;
         proj = (f32 *) &projVec;
 
-        anx = PsAbs(r->normal.x);
-        any = PsAbs(r->normal.y);
-        anz = PsAbs(r->normal.z);
+        anx = fabsf(r->normal.x);
+        any = fabsf(r->normal.y);
+        anz = fabsf(r->normal.z);
         if (anx > any) {
             axis = (anx <= anz) ? 2 : 0;
         } else {
@@ -364,7 +355,7 @@ GroundProbePlaneRecord *fn_800CA310(void *node, Vec *ptA, Vec *delta, Vec *outHi
                 }
                 dnd = dotND;
 
-                if (!(PsAbs(dnd) < lbl_8029F130) && !(dnd > lbl_8029F120)) {
+                if (!(fabsf(dnd) < lbl_8029F130) && !(dnd > lbl_8029F120)) {
                     register void *pPtA = (void *) ptA;
                     register void *pV1 = (void *) v1;
                     register f32 tt, ra, rb, rc, rd;
@@ -378,9 +369,9 @@ GroundProbePlaneRecord *fn_800CA310(void *node, Vec *ptA, Vec *delta, Vec *outHi
                         projVec.y = ptA->y + tt * delta->y;
                         projVec.z = ptA->z + tt * delta->z;
 
-                        anx = PsAbs(bufN[0]);
-                        any = PsAbs(bufN[1]);
-                        anz = PsAbs(bufN[2]);
+                        anx = fabsf(bufN[0]);
+                        any = fabsf(bufN[1]);
+                        anz = fabsf(bufN[2]);
                         if (anx > any) {
                             axis = (anx <= anz) ? 2 : 0;
                         } else {
@@ -420,7 +411,7 @@ GroundProbePlaneRecord *fn_800CA310(void *node, Vec *ptA, Vec *delta, Vec *outHi
                     }
                     dnd = dotND;
 
-                    if (!(PsAbs(dnd) < lbl_8029F130) && !(dnd > lbl_8029F120)) {
+                    if (!(fabsf(dnd) < lbl_8029F130) && !(dnd > lbl_8029F120)) {
                         register void *pPtA = (void *) ptA;
                         register void *pV0 = (void *) v0;
                         register f32 tt, ra, rb, rc, rd;
@@ -434,9 +425,9 @@ GroundProbePlaneRecord *fn_800CA310(void *node, Vec *ptA, Vec *delta, Vec *outHi
                             projVec.y = ptA->y + tt * delta->y;
                             projVec.z = ptA->z + tt * delta->z;
 
-                            anx = PsAbs(bufN[0]);
-                            any = PsAbs(bufN[1]);
-                            anz = PsAbs(bufN[2]);
+                            anx = fabsf(bufN[0]);
+                            any = fabsf(bufN[1]);
+                            anz = fabsf(bufN[2]);
                             if (anx > any) {
                                 axis = (anx <= anz) ? 2 : 0;
                             } else {

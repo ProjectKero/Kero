@@ -42,6 +42,7 @@
 #include "game/TickChannelApproachValues.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/SharedConstants.h"
+#include "game/fabsf.h"
 
 extern u8 lbl_8016E77C[0x28]; /* Attract Mode's own 10-entry per-state dispatch table, see typedef comment below */
 extern f32 g_colorQuantizeScale255[2];
@@ -351,7 +352,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
          * DEMO-specific name pending texture-content confirmation. */
         {
             f32 result = SinPoly(lbl_8029C158);
-            f32 shake = kOne - shakeScale * __fabsf(result);
+            f32 shake = kOne - shakeScale * fabsf(result);
             lbl_8029BD88 = shake;
             lbl_8029BD84 = shake;
         }

@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/fn_800C98EC.h"
 #include "game/fn_800C99F0.h"
+#include "game/fabsf.h"
 
 /* fn_800C99F0: real signature confirmed via disasm (self-owned node ptr,
  * a caller-owned pointer forwarded through unchanged - real callers of
@@ -11,21 +12,6 @@
  * scope. */
 extern f32 lbl_8029F12C; /* "no candidate found yet" sentinel/reset value for the search below */
 
-/* Real disasm uses `ps_abs` (not a ternary/`__fabsf`-as-scalar-`fabs`) for
- * the magnitude compare below - same MWCC-intrinsic-vs-real-instruction
- * gap documented in game/FindNearestSteppableNodeY.c's own `PsAbs`.
- * Result is written back into the SAME register as the input (`ps_abs x,
- * x`, not a separate `result` local) - retail computes the magnitude
- * in-place, and a fresh destination register forces the caller's
- * `dist`/`best` locals onto different physical registers than retail. */
-static f32 PsAbs(register f32 x) {
-#ifdef __MWERKS__ // clang-format off
-    asm {
-        ps_abs x, x
-    }
-#endif // clang-format on
-    return x;
-}
 
 /**
  * @note Address: 0x800C98EC
@@ -47,8 +33,8 @@ static f32 PsAbs(register f32 x) {
  * found (`best` ends up less than the sentinel); otherwise returns NULL and
  * leaves `arg0`'s cached record untouched.
  *
- * `PsAbs`'s in-place `ps_abs x, x` register reuse (see its own comment above)
- * closes the last register-scheduling gap.
+ * fabsf's in-place `ps_abs x, x` register reuse closes the last
+ * register-scheduling gap.
  */
 void *fn_800C98EC(void *arg0, void *arg1, void *arg2, f32 *outDist) {
     u8 *self = (u8 *) arg0;
@@ -59,7 +45,7 @@ void *fn_800C98EC(void *arg0, void *arg1, void *arg2, f32 *outDist) {
         f32 dist = best;
         void *found = fn_800C99F0(node, arg2, &dist);
 
-        if (found != NULL && PsAbs(best) > PsAbs(dist)) {
+        if (found != NULL && fabsf(best) > fabsf(dist)) {
             u8 *rec = (u8 *) found;
             best = dist;
             *(f32 *) (self + 0x360) = *(f32 *) (rec + 0x10);

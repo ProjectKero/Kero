@@ -3,8 +3,14 @@
 
 #include <dolphin/types.h>
 
-/* Defined inline in game/FindNearestOctreeNode.c, whose out-of-line copy
- * these callers use. */
-f32 fabsf(f32 x);
+/* |x| as a single ps_abs. Inlined everywhere except the deepest recursion
+ * level of game/FindNearestOctreeNode.c's FindNearestOctreeNode, which calls
+ * the out-of-line copy (0x800CB3F4) MWCC emits in that file. */
+inline f32 fabsf(register f32 x) {
+#ifdef __MWERKS__ // clang-format off
+    asm { ps_abs x, x }
+#endif // clang-format on
+    return x;
+}
 
 #endif

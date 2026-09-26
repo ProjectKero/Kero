@@ -53,6 +53,7 @@
                                          here describing a "5-arg
                                          family" predated that fix. */
 #include "game/ArcSinPoly.h"
+#include "game/fabsf.h"
 extern const f32 kHalfPi;
 
 extern u16 lbl_801647A4[]; /* real array shape unconfirmed - halfword-indexed by anim->0x74->0x78 */

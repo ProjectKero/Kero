@@ -3,21 +3,7 @@
 #include "game/FindNearestOctreeNode.h"
 #include "game/OctreeNode.h"
 #include "game/fn_800CB3FC.h"
-
-/**
- * @note Address: 0x800CB3F4
- * @note Size: 0x8
- *
- * Inline: FindNearestOctreeNode inlines it into all but its deepest
- * recursion level, and MWCC emits this out-of-line copy (which other files
- * call) right after it.
- */
-inline f32 fabsf(register f32 x) {
-#ifdef __MWERKS__ // clang-format off
-    asm { ps_abs x, x }
-#endif // clang-format on
-    return x;
-}
+#include "game/fabsf.h"
 
 /**
  * @note Address: 0x800CAFAC

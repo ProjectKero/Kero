@@ -12,6 +12,7 @@
 #include "game/fn_800B6FE0.h"
 #include "game/AlignedMtx44.h"
 #include "game/SharedConstants.h"
+#include "game/fabsf.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -194,19 +195,6 @@ s32 TestSegmentVsCapsuleNode(void *record, void *node) {
  * mis-guesses 6 args at THIS call site since it can't decode the
  * caller's own paired-single delta computation feeding the call. */
 
-/* Real disasm uses `ps_abs` (not a ternary/`__fabsf`-as-scalar-`fabs`) for
- * the per-axis normal-component abs below - same MWCC-intrinsic-vs-real-
- * instruction gap and same fix as game/MaybeDrawActorMarkerGeometry.c/
- * game/FindNearestSteppableNodeY.c. */
-static f32 PsAbs(register f32 x) {
-    register f32 result;
-#ifdef __MWERKS__ // clang-format off
-    asm {
-        ps_abs result, x
-    }
-#endif // clang-format on
-    return result;
-}
 
 /**
  * @note Address: 0x800B6A0C
@@ -258,8 +246,7 @@ static f32 PsAbs(register f32 x) {
  * and the shared axis-select/cross-product idiom confirmed via full
  * instruction cross-check against ground-truth disasm. Two register-
  * tiebreak fixes applied: the per-axis normal-component abs (`ax`/`ay`/
- * `az`) is a real `PsAbs` (`ps_abs`) helper call, not a ternary - same
- * gap as game/FindNearestSteppableNodeY.c; and `posA`/`posB` are
+ * `az`) is a fabsf (`ps_abs`), not a ternary; and `posA`/`posB` are
  * declared where first genuinely needed (right after
  * `BuildNodeWorldToLocalMtx`/`TransformPoints` respectively), not
  * hoisted to function top - retail computes both addresses fresh at
@@ -316,9 +303,9 @@ s32 TestSegmentVsFaceNode(void *record, void *node, void *entry) {
             f32 dotB = (posB[0] - vtx0[0]) * normal[0] + (posB[1] - vtx0[1]) * normal[1] + (posB[2] - vtx0[2]) * normal[2];
 
             if (dotB <= threshold) {
-                f32 ax = PsAbs(normal[0]);
-                f32 ay = PsAbs(normal[1]);
-                f32 az = PsAbs(normal[2]);
+                f32 ax = fabsf(normal[0]);
+                f32 ay = fabsf(normal[1]);
+                f32 az = fabsf(normal[2]);
                 s32 axis, axisA, axisB;
                 f32 proj[3];
                 f32 lastA, lastB;
