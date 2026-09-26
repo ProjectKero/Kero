@@ -235,7 +235,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
                 vec4[1] = lbl_8029D394;
                 vec4[2] = lbl_8029D390;
                 vec4[3] = lbl_8029D390;
-                DrawReflectedSceneFrame(scene, vec4);
+                DrawReflectedSceneFrame((Scene *) scene, vec4);
             }
             DrawChampionSceneFrame(scene);
         }
