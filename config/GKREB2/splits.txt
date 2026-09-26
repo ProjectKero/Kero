@@ -3545,8 +3545,8 @@ game/fn_8012DC34.c:
 game/AllocCounted64ByteArray.c:
 	.text       start:0x8012DCA8 end:0x8012DD44
 
-game/fn_8012E018.c:
-	.text       start:0x8012DFA8 end:0x8012E0F8
+game/DepthSortedDrawList.c:
+	.text       start:0x8012DFA8 end:0x8012E4DC
 
 game/ClearStreamBuffer.c:
 	.text       start:0x8012E4DC end:0x8012E504

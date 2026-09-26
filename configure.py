@@ -1715,7 +1715,7 @@ config.libs = [
             Object(NonMatching, "game/fn_8012DC34.c"),  # fn_8012DC34 (0x8012DC34, size 0x74): walks a's own 0x40-byte-stride element array (count at a->4), freeing each element's own +0x14 pointer via GameHeapFree when its own +0x13 byte has bit 0x80 set, then resets a->4 to 0. Was previously unclaimed, 3 real call sites confirmed (game/MaybeResetActorManager.c and 2 doc-comment references), the header's own real 1-arg signature already correct.
             Object(Matching, "game/GetTexCacheEntryPtr.c"),
             Object(Matching, "game/AllocCounted64ByteArray.c"),
-            Object(NonMatching, "game/fn_8012E018.c"),  # fn_8012E018 (0x8012E018, size 0x70): appends a new 0x18-byte record to a growable array, filling it from its own args and linking it into a sorted list via fn_8012E0F8 (still fully unclaimed, kept opaque). Was previously unclaimed, confirmed 2 real call sites (game/RenderSlotItems.c).
+            Object(Matching, "game/DepthSortedDrawList.c"),
             Object(Matching, "game/ClearStreamBuffer.c"),
             Object(Matching, "game/AllocStreamBuffer.c"),
             Object(Matching, "game/sweep/sweep_8012E58C.c"),

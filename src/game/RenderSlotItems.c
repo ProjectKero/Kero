@@ -6,7 +6,7 @@
 #include "game/fn_8002F2F0.h"
 #include "game/fn_800AA834.h"
 #include "game/fn_8012C874.h"
-#include "game/fn_8012E018.h"
+#include "game/DepthSortedDrawList.h"
 
 /* Nop_800AA830's real signature is void(void) (game/Nop_800AA830.c) -
  * this file's own call forwards 3 dead args, the same historical
@@ -43,7 +43,7 @@
  * `(p1+p2)*0.5` average, hand-transcribed as asm to match retail's
  * paired-single instructions exactly) then a direction vector from that midpoint to
  * `ctx+0x110` via `TransformPoint` (3-arg, same fix as `SetChannelMtxMirrored`
- * above) before calling `fn_8012E018`; bit 3 -> `Nop_800AA830`; else ->
+ * above) before calling `AddDepthSortedDraw`; bit 3 -> `Nop_800AA830`; else ->
  * `fn_800AA834`. Every processed record's own min/max corners (fields
  * +0x0/+0x4/+0x8 vs +0x10/+0x14/+0x18) are folded into a running
  * axis-aligned bounding box at `arg1+0x20..+0x34`. Real logic/call-order/
@@ -139,7 +139,7 @@ void MaybeFlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, vo
                     }
                 }
                 TransformPoint(mid, mid, (u8 *) ctx + 0x110);
-                fn_8012E018(*(s32 *) ((u8 *) ctx + 0x154), arg2, item, drawHandle, farg0);
+                AddDepthSortedDraw(*(DepthSortedDrawList **) ((u8 *) ctx + 0x154), arg2, item, drawHandle, farg0);
             } else if (flags & 8) {
                 Nop_800AA830(arg2, item, drawHandle);
             } else {
@@ -237,7 +237,7 @@ void MaybeFlushRenderSlotItemsStatic(void *ctx, void *bbox, void *arg2, void *ar
                 }
             }
             TransformPoint(mid, mid, (u8 *) ctx + 0x110);
-            fn_8012E018(*(s32 *) ((u8 *) ctx + 0x154), arg2, item, drawHandle, farg0);
+            AddDepthSortedDraw(*(DepthSortedDrawList **) ((u8 *) ctx + 0x154), arg2, item, drawHandle, farg0);
         } else if (flags & 8) {
             Nop_800AA830(arg2, item, drawHandle);
         } else {
