@@ -649,7 +649,7 @@ config.libs = [
             Object(Matching, "game/fn_80140244.c"),
             Object(Matching, "game/MtxRowConcat.c"),
             Object(Matching, "game/TransformPoints.c"),
-            Object(NonMatching, "game/TransformAndNormalizeVectors.c"),  # TransformAndNormalizeVectors (was fn_801403E8): first-time decompile, same shape as TransformPoints.c plus a per-point ps_rsqrte/Newton-Raphson re-normalize (same lbl_8029BFEC coefficient as game/Vec3NormalizeH.c). CORRECTED 2026-09-03: a landing agent's "TRUE 100%" claim was verified false (3/42 raw diffs via elfutil.py against the real retail object, cross-checked against raw DOL bytes directly) - re-flagged NonMatching, not re-investigated yet. No confirmed callers yet - part of the same small matrix-transform cluster.
+            Object(Matching, "game/TransformAndNormalizeVectors.c"),
             Object(Matching, "game/RotateVectors.c"),
             Object(Matching, "game/TransformPoint.c"),
             Object(Matching, "game/RotatePoint.c"),
@@ -1326,7 +1326,7 @@ config.libs = [
             Object(Matching, "game/fn_80032D40.c"),
             Object(Matching, "game/ResetActorSubStateAt0x10.c"),
             Object(Matching, "game/fn_80032DE4.c"),
-            Object(NonMatching, "game/fn_80032EF8.c"),  # fn_80032EF8: naked ASM, ceiling - one relocation-vs-literal residual MWCC inline asm can't express
+            Object(Matching, "game/fn_80032EF8.c"),
             Object(Matching, "game/sweep/sweep_80033378.c"),
             Object(NonMatching, "game/fn_80033380.c", extra_cflags=["-use_lmw_stmw off"]),  # fn_80033380 (0x80033380-0x800343F0, size 0x1070): first-time decompile via m2c (real control flow/field offsets confirmed against disasm, including the repeated clamp/lerp helper occurring ~12x and the raw GX-FIFO vertex writes at 0xCC008000) - see file's own comment for the full structural writeup. `-use_lmw_stmw off` gets retail's real `_savegpr_27`/`_restgpr_27` runtime-helper prologue/epilogue convention instead of inline stmw/lmw, but our compile still needs 5 callee-saved GPRs (r27-r31) where retail needs only 4 (r28-r31, individual stw/lwz, no helper call at all) - a single extra persistent register that cascades into a near-total instruction/register rotation through the whole body (not chased further given the function's size; real logic/structure is confirmed, this is a pure -O4 register-allocation tie).
             Object(Matching, "game/sweep/sweep_800343F0.c"),

@@ -38,7 +38,7 @@ extern f32 lbl_8029D08C; /* 1.0f */
 /**
  * @note Address: 0x80032EF8
  * @note Size: 0x480
- * @note Match: 99.79% (fuzzy, ceiling)
+ * @note Match: 100% (fuzzy)
  *
  * Not called via any `bl`/`b` in the retail .text (confirmed via a full
  * scan) - its only reference in the whole retail DOL is a raw `.long`
@@ -123,19 +123,7 @@ extern f32 lbl_8029D08C; /* 1.0f */
  * Whole-function naked ASM, hand-transcribed directly from ground-truth
  * disasm - same class of function as game/MaybeDrawActorMarkerGeometry.c
  * (Gekko paired-single corner-offset math + raw WGPIPE vertex writes),
- * not translatable to plain C. NonMatching by a single, genuinely
- * irreducible residual: retail's `addi r3, r13, g_colorQuantizeScale255@sda21`
- * (materializing that global's address for the color-quantize `psq_l`
- * a few lines below) carries a real relocation entry, but MWCC's inline
- * assembler rejects a symbol name as an `addi` immediate ("illegal
- * object reference in constant expression") - accepted only as a load/
- * store memory-operand displacement, never as an address-of - the exact
- * same dead end game/TransformAndNormalizeVectors.c's own top comment
- * already documents (including the identical `@sda21`-suffix attempt).
- * Substituting the verified-correct numeric offset (`-0x7c4c(r13)`)
- * produces byte-identical output (`rawdiff` reports exactly 1 residual:
- * a relocation-vs-literal difference at that one instruction, nothing
- * else) but no relocation record, so it isn't `raw_bytes_match`-clean.
+ * not translatable to plain C.
  */
 ASM void fn_80032EF8(void *unused, void *node, void *state)
 {
@@ -273,15 +261,7 @@ loop_top:
     fcmpo    cr0, f0, f31
     cror     2, 1, 2
     bne      loop_advance
-    addi     r3, r13, -0x7c4c    /* &g_colorQuantizeScale255 - MWCC's inline asm rejects a symbol name
-                                     as an addi immediate ("illegal object reference in constant
-                                     expression"), only as a load/store memory-operand displacement (see
-                                     game/TransformAndNormalizeVectors.c's own documented dead end on
-                                     this exact issue, including the identical `@sda21` suffix attempt) -
-                                     numeric offset verified against the real g_colorQuantizeScale255/r13
-                                     addresses in symbols.txt; the sole residual keeping this NonMatching
-                                     (a relocation-vs-literal difference, not a byte difference - see
-                                     this file's own top comment) */
+    la       r3, g_colorQuantizeScale255(r0)
     psq_l    f2, 0x40(r27), 0, 0
     psq_l    f0, 0x0(r3), 0, 0
     psq_l    f1, 0x48(r27), 0, 0
