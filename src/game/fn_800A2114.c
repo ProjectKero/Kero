@@ -3,41 +3,18 @@
  * @note Size: 0x299C
  * @note Match: 96.67% (fuzzy)
  *
- * fn_800A2114: real accessor/initializer for the game's "44-byte curve/range
- * record family" (CurveKey, see game/sweep_data/sweep_data_8017BC5C.c)
- * - the first CONFIRMED code consumer of that data found across this whole
- * project's standing cross-file investigation into who reads those records.
+ * Rebuilds a ScaleRecord for animation `arg1` (0-25, jumptable_8024F954):
+ * for each recognized type it zero-fills the record, seeds its scale and
+ * offset pairs (per type, some per language via lbl_8014C9A0), and appends
+ * a fixed per-(type, language[, arg2]) list of channel sets (5 CurveChannels
+ * each) with MaybeAppendCurveSampleRef; fn_800A1BE0 evaluates them.
  *
- * Builds a small (0x88-byte) output record at *arg0 given a "record type"
- * selector (arg1, 0-25, dispatched via jumptable_8024F954) and a per-language
- * variant (from GetLanguage()) plus a boolean-ish arg2 used by a few
- * record types to pick between two variant sub-tables. For most types it
- * zero-fills *arg0, seeds unk4/unk8 (both f32) with kScaleOne, then hands a
- * fixed, per-(type,language[,arg2]) list of CurveKey-family array
- * element addresses to MaybeAppendCurveSampleRef (was fn_800A20D8, now
- * landed TRUE 100% - see game/fn_800A20D8.c) one at a time - NOT a copy or
- * evaluation of each record's contents, but a bounds-checked append of the
- * raw record POINTER into *arg0's own capped (up to 25) pointer array, so
- * *arg0 ends up as a small reference list of CurveKey-family
- * records for some still-unidentified later consumer to walk. Every one of
- * those addresses is computed here as
- * lbl_8017E218 + a large literal byte offset (up to ~0xD8000, far past
- * lbl_8017E218's own declared 0x134-byte CurveKey[7] size) - this is
- * a genuine MWCC optimization (confirmed via ground-truth disasm): a single
- * `lis`/`addi` pair materializes lbl_8017E218's own address once, then many
- * `addis` off that SAME base register reach dozens of OTHER, much later
- * CurveKey-family blobs (lbl_8018xxxx, lbl_8019xxxx, ... one roughly
- * every 0x10000 bytes, i.e. per-course/version data groups), each addressed
- * by a further small immediate displacement - not real indexing "inside"
- * lbl_8017E218's own object. 687 distinct such addresses are referenced by
- * this one function; a sample of them (verified against config/GKREB2/
- * symbols.txt + orig/GKREB2/sys/main.dol) all land inside other already-
- * landed lbl_ blobs from the sibling game/sweep_data/sweep_data_*.c files
- * that share the exact same "FOLLOW-UP PASS 2" 44-byte CurveKey
- * record shape - i.e. this really is a genuine consumer of that whole
- * project-wide record family, just reached via shared-base-register
- * addressing instead of by-name references, which is why no earlier grep
- * for "lbl_8017Exxxx" as an argument ever turned it up.
+ * The 687 channel-set addresses are all formed as `(u8 *) lbl_8017E218 +
+ * offset`: retail materializes lbl_8017E218 once and reaches every other
+ * set with `addis` plus a displacement off that register. MWCC only does
+ * that for data in the same translation unit, so the curve tables this
+ * function references were defined in its own original source file; until
+ * they are, the rows below reproduce the addressing.
  *
  * lbl_8014C9A0 (declared `f32[12]` in game/sweep_data/sweep_data_80143640.c)
  * is a flat array of 6 (x,y) f32 pairs - one per GetLanguage() value
@@ -100,15 +77,6 @@ extern const f32 lbl_8029EC94;
 extern const f32 lbl_8029EC98;
 extern f32 lbl_8014C9A0[12];
 
-/* MaybeAppendCurveSampleRef (was fn_800A20D8): landed 2026-09-04, TRUE
- * 100% - see game/fn_800A20D8.c's own header for the full disasm-confirmed
- * writeup. Bounds-checked, order-preserving "append a pointer": stores
- * `src` itself (not a copy of the 44-byte record it points at) into
- * dest's own capped pointer array at +0x20 if dest's count (+0x1A) is
- * still below its capacity (+0x18, always 0x19==25 here), returns
- * TRUE/FALSE accordingly. Every call site below discards the return
- * value - none of these per-(type,language) lists ever reach 25 entries.
- * Real declaration: game/fn_800A20D8.h. */
 
 void fn_800A2114(ScaleRecord *arg0, u16 arg1, s32 arg2) {
     /* real ground-truth disasm: one lis/addi pair materializes row0's
