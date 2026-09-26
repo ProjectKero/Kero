@@ -80,8 +80,8 @@ void fn_80088198(void *ctx, void *actorObj, s32 playerIndex) {
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
     MaybeFlushChannelState();
 
-    DrawFloatUvRectQuad(&lbl_8016D930[0], lbl_8029E628);
-    DrawFloatUvRectQuad(&lbl_8016D930[playerIndex + 1], lbl_8029E628);
+    DrawFloatUvRectQuad((FloatUvRect *) &lbl_8016D930[0], lbl_8029E628);
+    DrawFloatUvRectQuad((FloatUvRect *) &lbl_8016D930[playerIndex + 1], lbl_8029E628);
 }
 
 /**

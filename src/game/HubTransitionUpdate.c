@@ -141,7 +141,7 @@ static inline void ScaleBoxAboutCenterAndDraw(HubRect *box, f32 scale) {
         }
     }
 
-    DrawFloatUvRectQuad(box, g_menuCursorScaleMax);
+    DrawFloatUvRectQuad((FloatUvRect *) box, g_menuCursorScaleMax); /* HubRect's trailing 8 bytes are 2 f32s, not s16 UVs */
 }
 
 /**

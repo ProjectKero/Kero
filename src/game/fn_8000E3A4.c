@@ -109,7 +109,7 @@ extern f32 lbl_8029CA60;
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 49.29% (fuzzy)
+ * @note Match: 58.43% (fuzzy)
  *
  * Champion-mode's own HUD/overlay draw pass, called once per frame from
  * `UpdateLevelState`/`UpdateLevelStateStrokePlay`/`MaybeUpdateLevelStateAttractMode`
@@ -251,108 +251,28 @@ extern f32 lbl_8029CA60;
  * a legitimate future target, not a closed case.
  */
 void fn_8000E3A4(void *ctx) {
-    s32 sp248;                                      /* compiler-managed */
-    s32 sp244;                                      /* compiler-managed */
-    f32 sp240;
-    f32 sp23C;
-    f32 sp238;
-    f32 sp234;
+    FloatUvRect rec234;
     s32 sp230;
     s32 sp22C;
     f32 sp228;
     f32 sp224;
     f32 sp220;
     f32 sp21C;
-    s32 sp218;
-    f32 sp214;
-    f32 sp210;
-    f32 sp20C;
-    f32 sp208;
-    f32 sp204;
-    s32 sp200;
-    s32 sp1FC;
-    f32 sp1F8;
-    f32 sp1F4;
-    f32 sp1F0;
-    f32 sp1EC;
-    s32 sp1E8;
-    s32 sp1E4;
-    f32 sp1E0;
-    f32 sp1DC;
-    f32 sp1D8;
-    f32 sp1D4;
-    s32 sp1D0;
-    f32 sp1CC;
-    f32 sp1C8;
-    f32 sp1C4;
-    f32 sp1C0;
-    f32 sp1BC;
-    s32 sp1B8;
-    f32 sp1B4;
-    f32 sp1B0;
-    f32 sp1AC;
-    f32 sp1A8;
-    f32 sp1A4;
-    s32 sp1A0;
-    f32 sp19C;
-    f32 sp198;
-    f32 sp194;
-    f32 sp190;
-    f32 sp18C;
-    s32 sp188;
-    f32 sp184;
-    f32 sp180;
-    f32 sp17C;
-    f32 sp178;
-    f32 sp174;
-    s32 sp170;
-    f32 sp16C;
-    f32 sp168;
-    f32 sp164;
-    f32 sp160;
-    f32 sp15C;
-    s32 sp158;                                      /* compiler-managed */
-    s32 sp154;                                      /* compiler-managed */
-    f32 sp150;
-    f32 sp14C;
-    f32 sp148;
-    f32 sp144;
-    s32 sp140;                                      /* compiler-managed */
-    s32 sp13C;                                      /* compiler-managed */
-    f32 sp138;
-    f32 sp134;
-    f32 sp130;
-    f32 sp12C;
-    s32 sp128;                                      /* compiler-managed */
-    s32 sp124;                                      /* compiler-managed */
-    f32 sp120;
-    f32 sp11C;
-    f32 sp118;
-    f32 sp114;
-    s32 sp110;                                      /* compiler-managed */
-    s32 sp10C;                                      /* compiler-managed */
-    f32 sp108;
-    f32 sp104;
-    f32 sp100;
-    f32 spFC;
-    s32 spF8;                                       /* compiler-managed */
-    s32 spF4;                                       /* compiler-managed */
-    f32 spF0;
-    f32 spEC;
-    f32 spE8;
-    f32 spE4;
-    s32 spE0;                                       /* compiler-managed */
-    s32 spDC;                                       /* compiler-managed */
-    f32 spD8;
-    f32 spD4;
-    f32 spD0;
-    f32 spCC;
-    s32 spC8;                                       /* compiler-managed */
-    s32 spC4;                                       /* compiler-managed */
-    f32 spC0;
-    f32 spBC;
-    f32 spB8;
-    f32 spB4;
+    FloatUvRect rec204;
+    FloatUvRect rec1EC;
+    FloatUvRect rec1D4;
+    FloatUvRect rec1BC;
+    FloatUvRect rec1A4;
+    FloatUvRect rec18C;
+    FloatUvRect rec174;
+    FloatUvRect rec15C;
+    FloatUvRect rec144;
+    FloatUvRect rec12C;
+    FloatUvRect rec114;
+    FloatUvRect recFC;
+    FloatUvRect recE4;
+    FloatUvRect recCC;
+    FloatUvRect recB4;
     s32 spB0;
     s32 spAC;
     f32 spA8;
@@ -389,12 +309,7 @@ void fn_8000E3A4(void *ctx) {
     f32 sp2C;
     f32 sp28;
     f32 sp24;
-    s32 sp20;
-    f32 sp1C;
-    f32 sp18;
-    f32 sp14;
-    f32 sp10;
-    f32 spC;
+    FloatUvRect recC;
     s32 sp8;                                        /* compiler-managed */
     f32 *temp_r25;
     f32 *temp_r28;
@@ -666,86 +581,86 @@ void fn_8000E3A4(void *ctx) {
             MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
             MaybeFlushChannelState();
             if (lbl_8029C9AC == var_f31) {
-                DrawFloatUvRectQuad(widgetBase, lbl_8029C9AC);
+                DrawFloatUvRectQuad((FloatUvRect *) widgetBase, lbl_8029C9AC);
             } else {
-                sp208 = M2C_FIELD(widgetBase, f32 *, 4);
+                rec204.y0 = M2C_FIELD(widgetBase, f32 *, 4);
                 temp_f3 = lbl_8029C9B8 * (lbl_8029C9AC - var_f31);
-                sp210 = M2C_FIELD(widgetBase, f32 *, 0xC);
-                temp_f2 = sp208 + temp_f3;
-                sp204 = M2C_FIELD(widgetBase, f32 *, 0);
-                sp20C = M2C_FIELD(widgetBase, f32 *, 8);
-                sp214 = M2C_FIELD(widgetBase, f32 *, 0x10);
-                sp218 = M2C_FIELD(widgetBase, s32 *, 0x14);
-                sp208 = temp_f2;
-                sp210 += temp_f3;
-                DrawFloatUvRectQuad(&sp204, temp_f3);
+                rec204.y1 = M2C_FIELD(widgetBase, f32 *, 0xC);
+                temp_f2 = rec204.y0 + temp_f3;
+                rec204.x0 = M2C_FIELD(widgetBase, f32 *, 0);
+                rec204.x1 = M2C_FIELD(widgetBase, f32 *, 8);
+                rec204.uv.f0x10 = M2C_FIELD(widgetBase, f32 *, 0x10);
+                rec204.uv.w0x14 = M2C_FIELD(widgetBase, s32 *, 0x14);
+                rec204.y0 = temp_f2;
+                rec204.y1 += temp_f3;
+                DrawFloatUvRectQuad(&rec204, temp_f3);
             }
             temp_f4 = M2C_FIELD(ctx, f32 *, 0x468);
             if (temp_f4 > lbl_8029CA20) {
-                sp244 = M2C_FIELD(widgetBase, s32 *, 0x28);
-                sp234 = M2C_FIELD(widgetBase, f32 *, 0x18);
-                sp23C = M2C_FIELD(widgetBase, f32 *, 0x20);
-                sp248 = M2C_FIELD(widgetBase, s32 *, 0x2C);
-                sp238 = M2C_FIELD(widgetBase, f32 *, 0x1C);
-                sp240 = M2C_FIELD(widgetBase, f32 *, 0x24);
-                sp23C = (lbl_8029CA24 * temp_f4) + sp234;
-                sp248 = (s16) ((lbl_8029CA28 * (lbl_8029CA24 * temp_f4) * lbl_8029CA2C) + (f32) (s16) sp244);
+                rec234.uv.w0x10 = M2C_FIELD(widgetBase, s32 *, 0x28);
+                rec234.x0 = M2C_FIELD(widgetBase, f32 *, 0x18);
+                rec234.x1 = M2C_FIELD(widgetBase, f32 *, 0x20);
+                rec234.uv.w0x14 = M2C_FIELD(widgetBase, s32 *, 0x2C);
+                rec234.y0 = M2C_FIELD(widgetBase, f32 *, 0x1C);
+                rec234.y1 = M2C_FIELD(widgetBase, f32 *, 0x24);
+                rec234.x1 = (lbl_8029CA24 * temp_f4) + rec234.x0;
+                rec234.uv.w0x14 = (s16) ((lbl_8029CA28 * (lbl_8029CA24 * temp_f4) * lbl_8029CA2C) + (f32) (s16) rec234.uv.w0x10);
                 if (lbl_8029C9AC == var_f31) {
-                    DrawFloatUvRectQuad(&sp234, lbl_8029C9AC);
+                    DrawFloatUvRectQuad(&rec234, lbl_8029C9AC);
                 } else {
-                    sp1F0 = M2C_FIELD(widgetBase, f32 *, 0x1C);
+                    rec1EC.y0 = M2C_FIELD(widgetBase, f32 *, 0x1C);
                     temp_f3_2 = lbl_8029C9B8 * (lbl_8029C9AC - var_f31);
-                    sp1F8 = M2C_FIELD(widgetBase, f32 *, 0x24);
-                    temp_f2_2 = sp1F0 + temp_f3_2;
-                    sp1EC = M2C_FIELD(widgetBase, f32 *, 0x18);
-                    sp1F4 = sp23C;
-                    sp1FC = M2C_FIELD(widgetBase, s32 *, 0x28);
-                    sp200 = (s32) sp248;
-                    sp1F0 = temp_f2_2;
-                    sp1F8 += temp_f3_2;
-                    DrawFloatUvRectQuad(&sp1EC, temp_f3_2);
+                    rec1EC.y1 = M2C_FIELD(widgetBase, f32 *, 0x24);
+                    temp_f2_2 = rec1EC.y0 + temp_f3_2;
+                    rec1EC.x0 = M2C_FIELD(widgetBase, f32 *, 0x18);
+                    rec1EC.x1 = rec234.x1;
+                    rec1EC.uv.w0x10 = M2C_FIELD(widgetBase, s32 *, 0x28);
+                    rec1EC.uv.w0x14 = (s32) rec234.uv.w0x14;
+                    rec1EC.y0 = temp_f2_2;
+                    rec1EC.y1 += temp_f3_2;
+                    DrawFloatUvRectQuad(&rec1EC, temp_f3_2);
                 }
             }
-            sp234 = M2C_FIELD(widgetBase, f32 *, 0x30);
-            sp23C = M2C_FIELD(widgetBase, f32 *, 0x38);
-            sp238 = M2C_FIELD(widgetBase, f32 *, 0x34);
-            sp240 = M2C_FIELD(widgetBase, f32 *, 0x3C);
-            sp244 = M2C_FIELD(widgetBase, s32 *, 0x40);
-            sp248 = M2C_FIELD(widgetBase, s32 *, 0x44);
+            rec234.x0 = M2C_FIELD(widgetBase, f32 *, 0x30);
+            rec234.x1 = M2C_FIELD(widgetBase, f32 *, 0x38);
+            rec234.y0 = M2C_FIELD(widgetBase, f32 *, 0x34);
+            rec234.y1 = M2C_FIELD(widgetBase, f32 *, 0x3C);
+            rec234.uv.w0x10 = M2C_FIELD(widgetBase, s32 *, 0x40);
+            rec234.uv.w0x14 = M2C_FIELD(widgetBase, s32 *, 0x44);
             temp_f3_3 = lbl_8029CA30 * M2C_FIELD(ctx, f32 *, 0x468);
-            sp234 += temp_f3_3;
-            sp23C += temp_f3_3;
+            rec234.x0 += temp_f3_3;
+            rec234.x1 += temp_f3_3;
             if (lbl_8029C9AC == var_f31) {
-                DrawFloatUvRectQuad(&sp234, lbl_8029C9AC);
+                DrawFloatUvRectQuad(&rec234, lbl_8029C9AC);
             } else {
-                sp1D8 = M2C_FIELD(widgetBase, f32 *, 0x34);
-                sp1E0 = M2C_FIELD(widgetBase, f32 *, 0x3C);
+                rec1D4.y0 = M2C_FIELD(widgetBase, f32 *, 0x34);
+                rec1D4.y1 = M2C_FIELD(widgetBase, f32 *, 0x3C);
                 temp_f3_4 = lbl_8029C9B8 * (lbl_8029C9AC - var_f31);
-                temp_f2_3 = sp1D8 + temp_f3_4;
-                sp1D4 = sp234;
-                sp1DC = sp23C;
-                sp1E4 = M2C_FIELD(widgetBase, s32 *, 0x40);
-                sp1E8 = M2C_FIELD(widgetBase, s32 *, 0x44);
-                sp1D8 = temp_f2_3;
-                sp1E0 += temp_f3_4;
-                DrawFloatUvRectQuad(&sp1D4, temp_f3_4);
+                temp_f2_3 = rec1D4.y0 + temp_f3_4;
+                rec1D4.x0 = rec234.x0;
+                rec1D4.x1 = rec234.x1;
+                rec1D4.uv.w0x10 = M2C_FIELD(widgetBase, s32 *, 0x40);
+                rec1D4.uv.w0x14 = M2C_FIELD(widgetBase, s32 *, 0x44);
+                rec1D4.y0 = temp_f2_3;
+                rec1D4.y1 += temp_f3_4;
+                DrawFloatUvRectQuad(&rec1D4, temp_f3_4);
             }
             BindTextTexture(M2C_FIELD(ctx, s32 *, 0x49C));
             MaybeFlushChannelState();
             if (lbl_8029C9AC == var_f31) {
-                DrawFloatUvRectQuad(widgetBase + 0x60, lbl_8029C9AC);
+                DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60, lbl_8029C9AC);
             } else {
-                sp1C0 = M2C_FIELD(widgetBase, f32 *, 0x64);
+                rec1BC.y0 = M2C_FIELD(widgetBase, f32 *, 0x64);
                 temp_f3_5 = lbl_8029C9B8 * (lbl_8029C9AC - var_f31);
-                sp1C8 = M2C_FIELD(widgetBase, f32 *, 0x6C);
-                temp_f2_4 = sp1C0 + temp_f3_5;
-                sp1BC = M2C_FIELD(widgetBase, f32 *, 0x60);
-                sp1C4 = M2C_FIELD(widgetBase, f32 *, 0x68);
-                sp1CC = M2C_FIELD(widgetBase, f32 *, 0x70);
-                sp1D0 = M2C_FIELD(widgetBase, s32 *, 0x74);
-                sp1C0 = temp_f2_4;
-                sp1C8 += temp_f3_5;
-                DrawFloatUvRectQuad(&sp1BC, temp_f3_5);
+                rec1BC.y1 = M2C_FIELD(widgetBase, f32 *, 0x6C);
+                temp_f2_4 = rec1BC.y0 + temp_f3_5;
+                rec1BC.x0 = M2C_FIELD(widgetBase, f32 *, 0x60);
+                rec1BC.x1 = M2C_FIELD(widgetBase, f32 *, 0x68);
+                rec1BC.uv.f0x10 = M2C_FIELD(widgetBase, f32 *, 0x70);
+                rec1BC.uv.w0x14 = M2C_FIELD(widgetBase, s32 *, 0x74);
+                rec1BC.y0 = temp_f2_4;
+                rec1BC.y1 += temp_f3_5;
+                DrawFloatUvRectQuad(&rec1BC, temp_f3_5);
             }
             if (M2C_FIELD(ctx, s32 *, 4) & 0x40000000) {
                 var_f1 = lbl_8029CA34 + M2C_FIELD(ctx, f32 *, 0x484);
@@ -756,68 +671,68 @@ void fn_8000E3A4(void *ctx) {
                 temp_f28 = MaybeSplitFloatToInt(&sp8, var_f1);
                 if (sp8 >= 0xA) {
                     temp_r5 = (f32 *) (widgetBase + 0x60);
-                    sp244 = M2C_FIELD(temp_r5, s32 *, 0x190);
-                    sp248 = M2C_FIELD(temp_r5, s32 *, 0x194);
+                    rec234.uv.w0x10 = M2C_FIELD(temp_r5, s32 *, 0x190);
+                    rec234.uv.w0x14 = M2C_FIELD(temp_r5, s32 *, 0x194);
                     temp_r8 = M2C_FIELD(temp_r5, f32 *, 0x180);
                     temp_r7 = M2C_FIELD(temp_r5, f32 *, 0x184);
                     temp_r6 = M2C_FIELD(temp_r5, f32 *, 0x188);
                     temp_r5_2 = M2C_FIELD(temp_r5, f32 *, 0x18C);
                     temp_r4_2 = (s32) ((sp8 / 10) << 0x12) / 256;
-                    sp234 = temp_r8;
-                    sp238 = temp_r7;
-                    sp23C = temp_r6;
-                    sp240 = temp_r5_2;
-                    sp244 = (s16) sp244 + (s16) temp_r4_2;
-                    sp248 = (s16) sp248 + (s16) temp_r4_2;
+                    rec234.x0 = temp_r8;
+                    rec234.y0 = temp_r7;
+                    rec234.x1 = temp_r6;
+                    rec234.y1 = temp_r5_2;
+                    rec234.uv.w0x10 = (s16) rec234.uv.w0x10 + (s16) temp_r4_2;
+                    rec234.uv.w0x14 = (s16) rec234.uv.w0x14 + (s16) temp_r4_2;
                     if (lbl_8029C9AC == var_f31) {
-                        DrawFloatUvRectQuad(&sp234, lbl_8029C9AC);
+                        DrawFloatUvRectQuad(&rec234, lbl_8029C9AC);
                     } else {
-                        sp1A8 = temp_r7;
+                        rec1A4.y0 = temp_r7;
                         temp_f3_6 = lbl_8029C9B8 * (lbl_8029C9AC - var_f31);
-                        sp1B0 = temp_r5_2;
-                        temp_f2_5 = sp1A8 + temp_f3_6;
-                        sp1A4 = temp_r8;
-                        sp1AC = temp_r6;
-                        sp1B4 = M2C_BITWISE(f32, sp244);
-                        sp1B8 = (s32) sp248;
-                        sp1A8 = temp_f2_5;
-                        sp1B0 += temp_f3_6;
-                        DrawFloatUvRectQuad(&sp1A4, temp_f3_6);
+                        rec1A4.y1 = temp_r5_2;
+                        temp_f2_5 = rec1A4.y0 + temp_f3_6;
+                        rec1A4.x0 = temp_r8;
+                        rec1A4.x1 = temp_r6;
+                        rec1A4.uv.f0x10 = M2C_BITWISE(f32, rec234.uv.w0x10);
+                        rec1A4.uv.w0x14 = (s32) rec234.uv.w0x14;
+                        rec1A4.y0 = temp_f2_5;
+                        rec1A4.y1 += temp_f3_6;
+                        DrawFloatUvRectQuad(&rec1A4, temp_f3_6);
                     }
                     sp8 %= 0xA;
                 }
                 temp_r5_3 = (f32 *) (widgetBase + 0x60);
-                sp244 = M2C_FIELD(temp_r5_3, s32 *, 0x1A8);
+                rec234.uv.w0x10 = M2C_FIELD(temp_r5_3, s32 *, 0x1A8);
                 temp_r0 = (s32) (sp8 << 0x12) / 256;
-                sp248 = M2C_FIELD(temp_r5_3, s32 *, 0x1AC);
+                rec234.uv.w0x14 = M2C_FIELD(temp_r5_3, s32 *, 0x1AC);
                 temp_r7_2 = M2C_FIELD(temp_r5_3, f32 *, 0x198);
                 temp_r4_3 = M2C_FIELD(temp_r5_3, f32 *, 0x19C);
                 temp_r6_2 = M2C_FIELD(temp_r5_3, f32 *, 0x1A0);
                 temp_r5_4 = M2C_FIELD(temp_r5_3, f32 *, 0x1A4);
-                sp234 = temp_r7_2;
-                sp238 = temp_r4_3;
-                sp23C = temp_r6_2;
-                sp240 = temp_r5_4;
-                sp244 = (s16) sp244 + (s16) temp_r0;
-                sp248 = (s16) sp248 + (s16) temp_r0;
+                rec234.x0 = temp_r7_2;
+                rec234.y0 = temp_r4_3;
+                rec234.x1 = temp_r6_2;
+                rec234.y1 = temp_r5_4;
+                rec234.uv.w0x10 = (s16) rec234.uv.w0x10 + (s16) temp_r0;
+                rec234.uv.w0x14 = (s16) rec234.uv.w0x14 + (s16) temp_r0;
                 if (lbl_8029C9AC == var_f31) {
-                    DrawFloatUvRectQuad(&sp234, lbl_8029C9AC);
+                    DrawFloatUvRectQuad(&rec234, lbl_8029C9AC);
                 } else {
-                    sp190 = temp_r4_3;
+                    rec18C.y0 = temp_r4_3;
                     temp_f3_7 = lbl_8029C9B8 * (lbl_8029C9AC - var_f31);
-                    sp198 = temp_r5_4;
-                    temp_f2_6 = sp190 + temp_f3_7;
-                    sp18C = temp_r7_2;
-                    sp194 = temp_r6_2;
-                    sp19C = M2C_BITWISE(f32, sp244);
-                    sp1A0 = (s32) sp248;
-                    sp190 = temp_f2_6;
-                    sp198 += temp_f3_7;
-                    DrawFloatUvRectQuad(&sp18C, temp_f3_7);
+                    rec18C.y1 = temp_r5_4;
+                    temp_f2_6 = rec18C.y0 + temp_f3_7;
+                    rec18C.x0 = temp_r7_2;
+                    rec18C.x1 = temp_r6_2;
+                    rec18C.uv.f0x10 = M2C_BITWISE(f32, rec234.uv.w0x10);
+                    rec18C.uv.w0x14 = (s32) rec234.uv.w0x14;
+                    rec18C.y0 = temp_f2_6;
+                    rec18C.y1 += temp_f3_7;
+                    DrawFloatUvRectQuad(&rec18C, temp_f3_7);
                 }
                 temp_r4_4 = (f32 *) (widgetBase + 0x60);
-                sp244 = M2C_FIELD(temp_r4_4, s32 *, 0x1D8);
-                sp248 = M2C_FIELD(temp_r4_4, s32 *, 0x1DC);
+                rec234.uv.w0x10 = M2C_FIELD(temp_r4_4, s32 *, 0x1D8);
+                rec234.uv.w0x14 = M2C_FIELD(temp_r4_4, s32 *, 0x1DC);
                 temp_r8_2 = M2C_FIELD(temp_r4_4, f32 *, 0x1C8);
                 temp_r7_3 = M2C_FIELD(temp_r4_4, f32 *, 0x1CC);
                 temp_r6_3 = M2C_FIELD(temp_r4_4, f32 *, 0x1D0);
@@ -825,45 +740,45 @@ void fn_8000E3A4(void *ctx) {
                 temp_r5_5 = M2C_FIELD(temp_r4_4, f32 *, 0x1D4);
                 temp_r4_5 = (s32) (temp_r9 << 0x12) / 256;
                 sp8 = temp_r9;
-                sp234 = temp_r8_2;
-                sp238 = temp_r7_3;
-                sp23C = temp_r6_3;
-                sp240 = temp_r5_5;
-                sp244 = (s16) sp244 + (s16) temp_r4_5;
-                sp248 = (s16) sp248 + (s16) temp_r4_5;
+                rec234.x0 = temp_r8_2;
+                rec234.y0 = temp_r7_3;
+                rec234.x1 = temp_r6_3;
+                rec234.y1 = temp_r5_5;
+                rec234.uv.w0x10 = (s16) rec234.uv.w0x10 + (s16) temp_r4_5;
+                rec234.uv.w0x14 = (s16) rec234.uv.w0x14 + (s16) temp_r4_5;
                 if (lbl_8029C9AC == var_f31) {
-                    DrawFloatUvRectQuad(&sp234, lbl_8029C9AC);
+                    DrawFloatUvRectQuad(&rec234, lbl_8029C9AC);
                 } else {
-                    sp178 = temp_r7_3;
+                    rec174.y0 = temp_r7_3;
                     temp_f3_8 = lbl_8029C9B8 * (lbl_8029C9AC - var_f31);
-                    sp180 = temp_r5_5;
-                    temp_f2_7 = sp178 + temp_f3_8;
-                    sp174 = temp_r8_2;
-                    sp17C = temp_r6_3;
-                    sp184 = M2C_BITWISE(f32, sp244);
-                    sp188 = (s32) sp248;
-                    sp178 = temp_f2_7;
-                    sp180 += temp_f3_8;
-                    DrawFloatUvRectQuad(&sp174, temp_f3_8);
+                    rec174.y1 = temp_r5_5;
+                    temp_f2_7 = rec174.y0 + temp_f3_8;
+                    rec174.x0 = temp_r8_2;
+                    rec174.x1 = temp_r6_3;
+                    rec174.uv.f0x10 = M2C_BITWISE(f32, rec234.uv.w0x10);
+                    rec174.uv.w0x14 = (s32) rec234.uv.w0x14;
+                    rec174.y0 = temp_f2_7;
+                    rec174.y1 += temp_f3_8;
+                    DrawFloatUvRectQuad(&rec174, temp_f3_8);
                 }
                 if (lbl_8029C9AC == var_f31) {
-                    DrawFloatUvRectQuad(widgetBase + 0x60 + 0x1B0, lbl_8029C9AC);
+                    DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x1B0, lbl_8029C9AC);
                 } else {
                     temp_r7_4 = (f32 *) (widgetBase + 0x60);
-                    sp160 = M2C_FIELD(temp_r7_4, f32 *, 0x1B4);
+                    rec15C.y0 = M2C_FIELD(temp_r7_4, f32 *, 0x1B4);
                     temp_f3_9 = lbl_8029C9B8 * (lbl_8029C9AC - var_f31);
                     temp_r6_4 = M2C_FIELD(temp_r7_4, f32 *, 0x1B0);
-                    sp168 = M2C_FIELD(temp_r7_4, f32 *, 0x1BC);
-                    temp_f2_8 = sp160 + temp_f3_9;
+                    rec15C.y1 = M2C_FIELD(temp_r7_4, f32 *, 0x1BC);
+                    temp_f2_8 = rec15C.y0 + temp_f3_9;
                     temp_r5_6 = M2C_FIELD(temp_r7_4, f32 *, 0x1B8);
                     temp_r4_6 = M2C_FIELD(temp_r7_4, f32 *, 0x1C0);
-                    sp15C = temp_r6_4;
-                    sp164 = temp_r5_6;
-                    sp16C = temp_r4_6;
-                    sp170 = M2C_FIELD(temp_r7_4, s32 *, 0x1C4);
-                    sp160 = temp_f2_8;
-                    sp168 += temp_f3_9;
-                    DrawFloatUvRectQuad(&sp15C, temp_f3_9);
+                    rec15C.x0 = temp_r6_4;
+                    rec15C.x1 = temp_r5_6;
+                    rec15C.uv.f0x10 = temp_r4_6;
+                    rec15C.uv.w0x14 = M2C_FIELD(temp_r7_4, s32 *, 0x1C4);
+                    rec15C.y0 = temp_f2_8;
+                    rec15C.y1 += temp_f3_9;
+                    DrawFloatUvRectQuad(&rec15C, temp_f3_9);
                 }
             }
         } else {
@@ -874,9 +789,9 @@ void fn_8000E3A4(void *ctx) {
             MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
             MaybeFlushChannelState();
         }
-        DrawFloatUvRectQuad(widgetBase + 0x60 + 0x90, lbl_8029C9AC);
-        DrawFloatUvRectQuad(widgetBase + 0x60 + 0x120, lbl_8029C9AC);
-        DrawFloatUvRectQuad(widgetBase + 0x60 + 0x108, lbl_8029C9AC);
+        DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x90, lbl_8029C9AC);
+        DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x120, lbl_8029C9AC);
+        DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x108, lbl_8029C9AC);
         var_f1_2 = lbl_8029CA34 + M2C_FIELD(temp_r30, f32 *, 0x6C);
         /* fcmpo + `cror eq,gt,eq` merges gt into eq -> real test is >= */
         if (var_f1_2 >= lbl_8029CA44) {
@@ -885,78 +800,78 @@ void fn_8000E3A4(void *ctx) {
         temp_f28_2 = MaybeSplitFloatToInt(&sp8, var_f1_2);
         if (sp8 >= 0x64) {
             temp_r4_7 = (f32 *) (widgetBase + 0x60);
-            sp154 = M2C_FIELD(temp_r4_7, s32 *, 0xB8);
-            sp158 = M2C_FIELD(temp_r4_7, s32 *, 0xBC);
+            rec144.uv.w0x10 = M2C_FIELD(temp_r4_7, s32 *, 0xB8);
+            rec144.uv.w0x14 = M2C_FIELD(temp_r4_7, s32 *, 0xBC);
             temp_r7_5 = M2C_FIELD(temp_r4_7, f32 *, 0xAC);
             temp_r6_5 = M2C_FIELD(temp_r4_7, f32 *, 0xB0);
             temp_r5_7 = M2C_FIELD(temp_r4_7, f32 *, 0xB4);
             temp_r9_2 = (s32) ((sp8 / 100) << 0x12) / 256;
-            sp144 = M2C_FIELD(temp_r4_7, f32 *, 0xA8);
-            temp_r4_8 = (s16) sp154 + (s16) temp_r9_2;
-            sp148 = temp_r7_5;
-            sp14C = temp_r6_5;
-            sp150 = temp_r5_7;
-            sp154 = temp_r4_8;
-            sp158 = (s16) sp158 + (s16) temp_r9_2;
-            DrawFloatUvRectQuad(&sp144, lbl_8029C9AC);
+            rec144.x0 = M2C_FIELD(temp_r4_7, f32 *, 0xA8);
+            temp_r4_8 = (s16) rec144.uv.w0x10 + (s16) temp_r9_2;
+            rec144.y0 = temp_r7_5;
+            rec144.x1 = temp_r6_5;
+            rec144.y1 = temp_r5_7;
+            rec144.uv.w0x10 = temp_r4_8;
+            rec144.uv.w0x14 = (s16) rec144.uv.w0x14 + (s16) temp_r9_2;
+            DrawFloatUvRectQuad(&rec144, lbl_8029C9AC);
             sp8 %= 0x64;
             goto block_45;
         }
         if (sp8 >= 0xA) {
 block_45:
             temp_r5_8 = (f32 *) (widgetBase + 0x60);
-            sp13C = M2C_FIELD(temp_r5_8, s32 *, 0xD0);
+            rec12C.uv.w0x10 = M2C_FIELD(temp_r5_8, s32 *, 0xD0);
             temp_r8_3 = M2C_FIELD(temp_r5_8, f32 *, 0xC0);
-            sp140 = M2C_FIELD(temp_r5_8, s32 *, 0xD4);
+            rec12C.uv.w0x14 = M2C_FIELD(temp_r5_8, s32 *, 0xD4);
             temp_r7_6 = M2C_FIELD(temp_r5_8, f32 *, 0xC4);
             temp_r6_6 = M2C_FIELD(temp_r5_8, f32 *, 0xC8);
             temp_r5_9 = M2C_FIELD(temp_r5_8, f32 *, 0xCC);
             temp_r9_3 = (s32) ((sp8 / 10) << 0x12) / 256;
-            sp12C = temp_r8_3;
-            temp_r4_9 = (s16) sp13C + (s16) temp_r9_3;
-            sp130 = temp_r7_6;
-            sp134 = temp_r6_6;
-            sp138 = temp_r5_9;
-            sp13C = temp_r4_9;
-            sp140 = (s16) sp140 + (s16) temp_r9_3;
-            DrawFloatUvRectQuad(&sp12C, lbl_8029C9AC);
+            rec12C.x0 = temp_r8_3;
+            temp_r4_9 = (s16) rec12C.uv.w0x10 + (s16) temp_r9_3;
+            rec12C.y0 = temp_r7_6;
+            rec12C.x1 = temp_r6_6;
+            rec12C.y1 = temp_r5_9;
+            rec12C.uv.w0x10 = temp_r4_9;
+            rec12C.uv.w0x14 = (s16) rec12C.uv.w0x14 + (s16) temp_r9_3;
+            DrawFloatUvRectQuad(&rec12C, lbl_8029C9AC);
             sp8 %= 0xA;
         }
         temp_r5_10 = (f32 *) (widgetBase + 0x60);
-        sp124 = M2C_FIELD(temp_r5_10, s32 *, 0xE8);
+        rec114.uv.w0x10 = M2C_FIELD(temp_r5_10, s32 *, 0xE8);
         temp_r4_10 = (s32) (sp8 << 0x12) / 256;
         temp_r8_4 = M2C_FIELD(temp_r5_10, f32 *, 0xD8);
-        sp128 = M2C_FIELD(temp_r5_10, s32 *, 0xEC);
+        rec114.uv.w0x14 = M2C_FIELD(temp_r5_10, s32 *, 0xEC);
         temp_r7_7 = M2C_FIELD(temp_r5_10, f32 *, 0xDC);
-        temp_r4_11 = (s16) sp124 + (s16) temp_r4_10;
+        temp_r4_11 = (s16) rec114.uv.w0x10 + (s16) temp_r4_10;
         temp_r6_7 = M2C_FIELD(temp_r5_10, f32 *, 0xE0);
         temp_r5_11 = M2C_FIELD(temp_r5_10, f32 *, 0xE4);
-        sp114 = temp_r8_4;
-        sp118 = temp_r7_7;
-        sp11C = temp_r6_7;
-        sp120 = temp_r5_11;
-        sp124 = temp_r4_11;
-        sp128 = (s16) sp128 + (s16) temp_r4_10;
-        DrawFloatUvRectQuad(&sp114, lbl_8029C9AC);
+        rec114.x0 = temp_r8_4;
+        rec114.y0 = temp_r7_7;
+        rec114.x1 = temp_r6_7;
+        rec114.y1 = temp_r5_11;
+        rec114.uv.w0x10 = temp_r4_11;
+        rec114.uv.w0x14 = (s16) rec114.uv.w0x14 + (s16) temp_r4_10;
+        DrawFloatUvRectQuad(&rec114, lbl_8029C9AC);
         temp_r5_12 = (f32 *) (widgetBase + 0x60);
-        sp10C = M2C_FIELD(temp_r5_12, s32 *, 0x100);
+        recFC.uv.w0x10 = M2C_FIELD(temp_r5_12, s32 *, 0x100);
         temp_r8_5 = M2C_FIELD(temp_r5_12, f32 *, 0xF0);
-        sp110 = M2C_FIELD(temp_r5_12, s32 *, 0x104);
+        recFC.uv.w0x14 = M2C_FIELD(temp_r5_12, s32 *, 0x104);
         temp_r7_8 = M2C_FIELD(temp_r5_12, f32 *, 0xF4);
         temp_r6_8 = M2C_FIELD(temp_r5_12, f32 *, 0xF8);
         temp_r5_13 = M2C_FIELD(temp_r5_12, f32 *, 0xFC);
         temp_r10 = (s32) (lbl_8029CA3C * temp_f28_2);
         sp8 = temp_r10;
         temp_r9_4 = (s32) (temp_r10 << 0x12) / 256;
-        spFC = temp_r8_5;
-        temp_r4_12 = (s16) sp10C + (s16) temp_r9_4;
-        sp100 = temp_r7_8;
-        sp104 = temp_r6_8;
-        sp108 = temp_r5_13;
-        sp10C = temp_r4_12;
-        sp110 = (s16) sp110 + (s16) temp_r9_4;
-        DrawFloatUvRectQuad(&spFC, lbl_8029C9AC);
-        DrawFloatUvRectQuad(widgetBase + 0x60 + 0x168, lbl_8029C9AC);
+        recFC.x0 = temp_r8_5;
+        temp_r4_12 = (s16) recFC.uv.w0x10 + (s16) temp_r9_4;
+        recFC.y0 = temp_r7_8;
+        recFC.x1 = temp_r6_8;
+        recFC.y1 = temp_r5_13;
+        recFC.uv.w0x10 = temp_r4_12;
+        recFC.uv.w0x14 = (s16) recFC.uv.w0x14 + (s16) temp_r9_4;
+        DrawFloatUvRectQuad(&recFC, lbl_8029C9AC);
+        DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x168, lbl_8029C9AC);
         temp_f1 = M2C_FIELD(ctx, f32 *, 0x2F4);
         if (temp_f1 < lbl_8029CA48) {
             sp8 = 0;
@@ -969,21 +884,21 @@ block_45:
         }
         if (sp8 < 0xA) {
             temp_r5_14 = (f32 *) (widgetBase + 0x60);
-            spF4 = M2C_FIELD(temp_r5_14, s32 *, 0x160);
+            recE4.uv.w0x10 = M2C_FIELD(temp_r5_14, s32 *, 0x160);
             temp_r8_6 = M2C_FIELD(temp_r5_14, f32 *, 0x150);
-            spF8 = M2C_FIELD(temp_r5_14, s32 *, 0x164);
+            recE4.uv.w0x14 = M2C_FIELD(temp_r5_14, s32 *, 0x164);
             temp_r0_3 = (s32) (sp8 * 0x60000) / 256;
             temp_r7_9 = M2C_FIELD(temp_r5_14, f32 *, 0x154);
             temp_r6_9 = M2C_FIELD(temp_r5_14, f32 *, 0x158);
             temp_r5_15 = M2C_FIELD(temp_r5_14, f32 *, 0x15C);
-            temp_r4_13 = (s16) spF4 + (s16) temp_r0_3;
-            spE4 = temp_r8_6;
-            spE8 = temp_r7_9;
-            spEC = temp_r6_9;
-            spF0 = temp_r5_15;
-            spF4 = temp_r4_13;
-            spF8 = (s16) spF8 + (s16) temp_r0_3;
-            DrawFloatUvRectQuad(&spE4, lbl_8029C9AC);
+            temp_r4_13 = (s16) recE4.uv.w0x10 + (s16) temp_r0_3;
+            recE4.x0 = temp_r8_6;
+            recE4.y0 = temp_r7_9;
+            recE4.x1 = temp_r6_9;
+            recE4.y1 = temp_r5_15;
+            recE4.uv.w0x10 = temp_r4_13;
+            recE4.uv.w0x14 = (s16) recE4.uv.w0x14 + (s16) temp_r0_3;
+            DrawFloatUvRectQuad(&recE4, lbl_8029C9AC);
         }
         if ((u8) M2C_FIELD(ctx, u8 *, 0xC) == 2) {
             temp_f29 = lbl_8029CA4C;
@@ -996,26 +911,26 @@ block_45:
                 sp8 = M2C_FIELD(var_r26, s32 *, 0x7C);
                 temp_f30 = (f32) var_r28;
 loop_55:
-                spCC = M2C_FIELD(temp_r25, f32 *, 0x1F8);
-                spD0 = M2C_FIELD(temp_r25, f32 *, 0x1FC);
+                recCC.x0 = M2C_FIELD(temp_r25, f32 *, 0x1F8);
+                recCC.y0 = M2C_FIELD(temp_r25, f32 *, 0x1FC);
                 temp_r7_10 = sp8 / 10;
-                spD4 = M2C_FIELD(temp_r25, f32 *, 0x200);
-                spD8 = M2C_FIELD(temp_r25, f32 *, 0x204);
-                temp_f4_2 = spCC;
-                spDC = M2C_FIELD(temp_r25, s32 *, 0x208);
+                recCC.x1 = M2C_FIELD(temp_r25, f32 *, 0x200);
+                recCC.y1 = M2C_FIELD(temp_r25, f32 *, 0x204);
+                temp_f4_2 = recCC.x0;
+                recCC.uv.w0x10 = M2C_FIELD(temp_r25, s32 *, 0x208);
                 temp_r4_14 = (s32) ((sp8 % 10) << 0x12) / 256;
-                spE0 = M2C_FIELD(temp_r25, s32 *, 0x20C);
-                temp_f2_9 = spD4;
-                temp_r4_15 = (s16) spDC + (s16) temp_r4_14;
-                spD0 += temp_f30;
-                spD8 += temp_f30;
+                recCC.uv.w0x14 = M2C_FIELD(temp_r25, s32 *, 0x20C);
+                temp_f2_9 = recCC.x1;
+                temp_r4_15 = (s16) recCC.uv.w0x10 + (s16) temp_r4_14;
+                recCC.y0 += temp_f30;
+                recCC.y1 += temp_f30;
                 temp_f0 = temp_f29 * (f32) (5 - var_r23);
-                spDC = temp_r4_15;
+                recCC.uv.w0x10 = temp_r4_15;
                 temp_f3_10 = temp_f4_2 + temp_f0;
-                spE0 = (s16) spE0 + (s16) temp_r4_14;
-                spCC = temp_f3_10;
-                spD4 = temp_f2_9 + temp_f0;
-                DrawFloatUvRectQuad(&spCC, temp_f4_2);
+                recCC.uv.w0x14 = (s16) recCC.uv.w0x14 + (s16) temp_r4_14;
+                recCC.x0 = temp_f3_10;
+                recCC.x1 = temp_f2_9 + temp_f0;
+                DrawFloatUvRectQuad(&recCC, temp_f4_2);
                 var_r23 += 1;
                 temp_r0_4 = sp8 / 10;
                 sp8 = temp_r0_4;
@@ -1038,26 +953,26 @@ loop_62:
                 sp8 = M2C_FIELD(var_r26_2, s32 *, 0x7C);
                 temp_f30_2 = (f32) var_r25;
                 do {
-                    spB4 = M2C_FIELD(temp_r28, f32 *, 0x1E0);
-                    spB8 = M2C_FIELD(temp_r28, f32 *, 0x1E4);
+                    recB4.x0 = M2C_FIELD(temp_r28, f32 *, 0x1E0);
+                    recB4.y0 = M2C_FIELD(temp_r28, f32 *, 0x1E4);
                     temp_r7_11 = sp8 / 10;
-                    spBC = M2C_FIELD(temp_r28, f32 *, 0x1E8);
-                    spC0 = M2C_FIELD(temp_r28, f32 *, 0x1EC);
-                    temp_f4_3 = spB4;
-                    spC4 = M2C_FIELD(temp_r28, s32 *, 0x1F0);
+                    recB4.x1 = M2C_FIELD(temp_r28, f32 *, 0x1E8);
+                    recB4.y1 = M2C_FIELD(temp_r28, f32 *, 0x1EC);
+                    temp_f4_3 = recB4.x0;
+                    recB4.uv.w0x10 = M2C_FIELD(temp_r28, s32 *, 0x1F0);
                     temp_r4_16 = (s32) ((sp8 % 10) << 0x12) / 256;
-                    spC8 = M2C_FIELD(temp_r28, s32 *, 0x1F4);
-                    temp_f2_10 = spBC;
-                    temp_r4_17 = (s16) spC4 + (s16) temp_r4_16;
-                    spB8 += temp_f30_2;
-                    spC0 += temp_f30_2;
+                    recB4.uv.w0x14 = M2C_FIELD(temp_r28, s32 *, 0x1F4);
+                    temp_f2_10 = recB4.x1;
+                    temp_r4_17 = (s16) recB4.uv.w0x10 + (s16) temp_r4_16;
+                    recB4.y0 += temp_f30_2;
+                    recB4.y1 += temp_f30_2;
                     temp_f0_2 = temp_f29_2 * (f32) (5 - var_r23_2);
-                    spC4 = temp_r4_17;
+                    recB4.uv.w0x10 = temp_r4_17;
                     temp_f3_11 = temp_f4_3 + temp_f0_2;
-                    spC8 = (s16) spC8 + (s16) temp_r4_16;
-                    spB4 = temp_f3_11;
-                    spBC = temp_f2_10 + temp_f0_2;
-                    DrawFloatUvRectQuad(&spB4, temp_f4_3);
+                    recB4.uv.w0x14 = (s16) recB4.uv.w0x14 + (s16) temp_r4_16;
+                    recB4.x0 = temp_f3_11;
+                    recB4.x1 = temp_f2_10 + temp_f0_2;
+                    DrawFloatUvRectQuad(&recB4, temp_f4_3);
                     var_r23_2 += 1;
                     temp_r0_5 = sp8 / 10;
                     sp8 = temp_r0_5;
@@ -1074,21 +989,21 @@ loop_62:
         SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
         MaybeFlushChannelState();
         if ((s16) g_gameStateIndex != 0x11) {
-            DrawFloatUvRectQuad(widgetBase + 0x60 + 0x138, lbl_8029C9AC);
+            DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x138, lbl_8029C9AC);
             temp_r3_2 = M2C_FIELD(temp_r30, u8 *, 0);
             if ((s32) (temp_r3_2 + 1) < 8) {
-                DrawFloatUvRectQuad(widgetBase + 0x60 + ((temp_r3_2 + 0x1B) * 0x18), lbl_8029C9AC);
+                DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + ((temp_r3_2 + 0x1B) * 0x18), lbl_8029C9AC);
             } else {
-                DrawFloatUvRectQuad(widgetBase + 0x60 + 0x210, lbl_8029C9AC);
+                DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x210, lbl_8029C9AC);
             }
-            DrawFloatUvRectQuad(widgetBase + 0x60 + 0x18, lbl_8029C9AC);
+            DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x18, lbl_8029C9AC);
             if ((u8) M2C_FIELD(ctx, u8 *, 0x85F1) == 1) {
-                DrawFloatUvRectQuad(widgetBase + 0x60 + 0x30, lbl_8029C9AC);
+                DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x30, lbl_8029C9AC);
             } else {
-                DrawFloatUvRectQuad(widgetBase + 0x60 + 0x48, lbl_8029C9AC);
+                DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x48, lbl_8029C9AC);
             }
             temp_r4_18 = M2C_FIELD(g_currentSaveSlot, u8 *, 0x41);
-            DrawFloatUvRectQuad(widgetBase + 0x60 + ((temp_r4_18 + 0x17) * 0x18), lbl_8029C9AC);
+            DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + ((temp_r4_18 + 0x17) * 0x18), lbl_8029C9AC);
         }
         if ((M2C_FIELD(ctx, s32 *, 4) & 0x80000200) && (var_f31 > lbl_8029CA20)) {
             fn_8000D4C4(ctx, M2C_FIELD(((u8 *) ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0)), u8 *, 0x7B), g_actorManager->field0x00, lbl_8029CA50, var_f31);
@@ -1310,23 +1225,23 @@ loop_90:
             MaybeFlushChannelState();
             temp_r0_6 = M2C_FIELD(((u8 *) ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0)), u8 *, 0x7B);
             if (lbl_8029C9AC == var_f31) {
-                DrawFloatUvRectQuad(widgetBase + 0x570 + (temp_r0_6 * 0x18), lbl_8029C9AC);
+                DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x570 + (temp_r0_6 * 0x18), lbl_8029C9AC);
             } else {
                 temp_r7_13 = widgetBase + 0x570 + (temp_r0_6 * 0x18);
                 temp_f3_23 = lbl_8029C9B8 * (lbl_8029C9AC - var_f31);
-                sp10 = M2C_FIELD(temp_r7_13, f32 *, 4);
+                recC.y0 = M2C_FIELD(temp_r7_13, f32 *, 4);
                 temp_r6_14 = M2C_FIELD(temp_r7_13, f32 *, 0);
-                sp18 = M2C_FIELD(temp_r7_13, f32 *, 0xC);
-                temp_f2_18 = sp10 + temp_f3_23;
+                recC.y1 = M2C_FIELD(temp_r7_13, f32 *, 0xC);
+                temp_f2_18 = recC.y0 + temp_f3_23;
                 temp_r5_20 = M2C_FIELD(temp_r7_13, f32 *, 8);
                 temp_r4_24 = M2C_FIELD(temp_r7_13, f32 *, 0x10);
-                spC = temp_r6_14;
-                sp14 = temp_r5_20;
-                sp1C = temp_r4_24;
-                sp20 = M2C_FIELD(temp_r7_13, s32 *, 0x14);
-                sp10 = temp_f2_18;
-                sp18 += temp_f3_23;
-                DrawFloatUvRectQuad(&spC, temp_f3_23);
+                recC.x0 = temp_r6_14;
+                recC.x1 = temp_r5_20;
+                recC.uv.f0x10 = temp_r4_24;
+                recC.uv.w0x14 = M2C_FIELD(temp_r7_13, s32 *, 0x14);
+                recC.y0 = temp_f2_18;
+                recC.y1 += temp_f3_23;
+                DrawFloatUvRectQuad(&recC, temp_f3_23);
             }
         }
         if (M2C_FIELD(ctx, s32 *, 4) & 0x04000000) {

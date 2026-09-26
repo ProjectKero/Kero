@@ -14,11 +14,11 @@
  * corner order, `GXPosition3f32(x, y, depth)` + `GXTexCoord2s16(u, v)`
  * per vertex - real logic 100% confirmed via disasm; caller is expected
  * to have already configured the GX_VTXFMT0 vertex descriptor (no setup
- * call here, matching game/DrawQuadAtCorners.c's own sibling). `rect`
- * is kept as a raw `void *` (matching every real call site project-wide,
- * several of which pass an already-differently-typed struct pointer)
- * rather than the real `FloatUvRect *`, to avoid an unrelated ~44-call-
- * site type change.
+ * call here, matching game/DrawQuadAtCorners.c's own sibling). `rect` is
+ * the real `FloatUvRect *`; call sites whose 8 trailing bytes have a
+ * different producer shape (HubRect's 2 f32s, the widget u32[6] copies,
+ * byte-indexed table bases) cast explicitly - the union in the header is
+ * what makes every one of those shapes legal.
  *
  * NonMatching, 25/56 real instruction diffs (raw_bytes_match) - every
  * instruction's mnemonic/operand/order is identical to retail; the sole
@@ -31,17 +31,15 @@
  * self-test compile (not a real logic issue), not re-attempted given the
  * precedent.
  */
-void DrawFloatUvRectQuad(void *rectRaw, f32 depth) {
-    FloatUvRect *rect = (FloatUvRect *) rectRaw;
-
+void DrawFloatUvRectQuad(FloatUvRect *rect, f32 depth) {
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3f32(rect->x0, rect->y0, depth);
-    GXTexCoord2s16(rect->u0, rect->v0);
+    GXTexCoord2s16(rect->uv.corners.u0, rect->uv.corners.v0);
     GXPosition3f32(rect->x1, rect->y0, depth);
-    GXTexCoord2s16(rect->u1, rect->v0);
+    GXTexCoord2s16(rect->uv.corners.u1, rect->uv.corners.v0);
     GXPosition3f32(rect->x1, rect->y1, depth);
-    GXTexCoord2s16(rect->u1, rect->v1);
+    GXTexCoord2s16(rect->uv.corners.u1, rect->uv.corners.v1);
     GXPosition3f32(rect->x0, rect->y1, depth);
-    GXTexCoord2s16(rect->u0, rect->v1);
+    GXTexCoord2s16(rect->uv.corners.u0, rect->uv.corners.v1);
     GXEnd();
 }

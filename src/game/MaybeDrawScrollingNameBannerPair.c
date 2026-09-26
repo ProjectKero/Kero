@@ -134,8 +134,8 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
         fn_800A5C34(lbl_80173040 + 0x10 + (g_levelTransitionParams.players[0].id * 0x18), lbl_8029EC10, lbl_8029EC14 * ratio);
         fn_800A5C34(lbl_80173040 + 0x10 + (rank2 * 0x18), lbl_8029EC10, lbl_8029EC18 * ratio);
     } else {
-        DrawFloatUvRectQuad(lbl_80173040 + 0x10 + (g_levelTransitionParams.players[0].id * 0x18), lbl_8029EC10);
-        DrawFloatUvRectQuad(lbl_80173040 + 0x10 + (rank2 * 0x18), lbl_8029EC10);
+        DrawFloatUvRectQuad((FloatUvRect *) (lbl_80173040 + 0x10) + g_levelTransitionParams.players[0].id, lbl_8029EC10);
+        DrawFloatUvRectQuad((FloatUvRect *) (lbl_80173040 + 0x10) + rank2, lbl_8029EC10);
     }
 
     progress = lbl_8029EC08 * *(f32 *) (widget + 0x50);
@@ -179,7 +179,7 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
         if (!skip) {
             BindTextTexture(*(s32 *) (widget + 0x20));
             MaybeFlushChannelState();
-            DrawFloatUvRectQuad(box, lbl_8029EC10);
+            DrawFloatUvRectQuad((FloatUvRect *) box, lbl_8029EC10);
         }
     }
 
