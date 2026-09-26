@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build docs/retype_list.tsv: every global whose declarations disagree,
+"""Build docs/retype_list.md: every global whose declarations disagree,
 with a proposed correct type and the rule/evidence behind it.
 
 The list is a work queue for mechanical retyping (see docs/retype_list.md
