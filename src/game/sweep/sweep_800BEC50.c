@@ -4,6 +4,7 @@
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/ThpPlayer.h"
 
 void fn_800BEC50(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 
@@ -17,10 +18,7 @@ void fn_800BEC50(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 
 }
 
-void ForwardToDrainMessageQueue(s32 *arg0) {
-    M2C_UNK DrainMessageQueue(s32);                           /* extern */
-
-    DrainMessageQueue(arg0[3]);
-
+void ForwardToThpPlayerDrawDone(s32 *arg0) {
+    ThpPlayerDrawDone((ThpPlayer *) arg0[3]);
 }
 

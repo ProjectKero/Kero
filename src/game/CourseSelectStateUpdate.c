@@ -300,7 +300,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
         FinishFrameCopy();
 
         if (state->phase == 9) {
-            ForwardToDrainMessageQueue(state->frameCopyPendingPtr);
+            ForwardToThpPlayerDrawDone(state->frameCopyPendingPtr);
         }
     }
 }

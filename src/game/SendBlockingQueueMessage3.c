@@ -1,12 +1,13 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
+#include "game/ThpPlayer.h"
 
 /**
  * @note Address: 0x8007A49C
  * @note Size: 0x28
  * @note Match: 88% (fuzzy)
  *
- * Same shape/gap as MaybeSendQueueMessage (game/SendQueueMessage.c, see
+ * Same shape/gap as PushFreeAudioBuffer (game/SendQueueMessage.c, see
  * its own comment for the accepted instruction-scheduling gap): retail
  * schedules `li r5,0x1` before `addi r3,r3,0x1a30`, this compile does
  * the reverse - confirmed via direct disasm of both the retail DOL
@@ -21,14 +22,12 @@
  * msg value (r4 is left as whatever the caller already had there) - an
  * uninitialized local reproduces this exactly.
  *
- * Sits between the confirmed MaybeReceiveBlockingQueueMessage
- * (ctx+0x1A70) and MaybeReceiveBlockingQueueMessage2 (ctx+0x1A50) in
+ * Sits between the confirmed PopReadedBuffer2
+ * (ctx+0x1A70) and PopReadedBuffer (ctx+0x1A50) in
  * retail address order - ctx+0x1A30/0x1A50/0x1A70 read as 3 entries of
  * an OSMessageQueue array (0x20 bytes apart), so this is that array's
  * 3rd send-side member. No `bl` caller found yet.
  */
-void MaybeSendBlockingQueueMessage3(u8 *ctx) {
-    OSMessage msg;
-
-    OSSendMessage((OSMessageQueue *) (ctx + 0x1A30), msg, OS_MESSAGE_BLOCK);
+void PushFreeReadBuffer(ThpPlayer *player, OSMessage readBuffer) {
+    OSSendMessage(&player->freeReadBufferQueue, readBuffer, OS_MESSAGE_BLOCK);
 }

@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
+#include "game/ThpPlayer.h"
 
 /**
  * @note Address: 0x80079AE4
@@ -23,12 +24,10 @@
  * score 60, never improved) - a genuine scheduling choice tied to this
  * call shape, not something source-level restructuring can influence.
  * Accepted as a documented NonMatching plateau (same class/cause as
- * this file's 4 siblings: MaybeSendQueueMessage2,
- * MaybeSendBlockingQueueMessage, MaybeSendBlockingQueueMessage3,
- * MaybeSendBlockingQueueMessage0x6C0).
+ * this file's 4 siblings: PushFreeTextureSet,
+ * PushReadedBuffer2, PushFreeReadBuffer,
+ * PrepareReady).
  */
-void MaybeSendQueueMessage(u8 *ctx) {
-    OSMessage msg;
-
-    OSSendMessage((OSMessageQueue *) (ctx + 0x2E2C), msg, 0);
+void PushFreeAudioBuffer(ThpPlayer *player, OSMessage audioBuffer) {
+    OSSendMessage(&player->freeAudioBufferQueue, audioBuffer, OS_MESSAGE_NOBLOCK);
 }

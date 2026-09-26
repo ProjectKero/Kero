@@ -282,7 +282,7 @@ void MaybeInitSaveSlotSelectState(void) {
  * `lbzu`-style "load flag, use its own post-increment address" idiom, same
  * pattern already documented in include/game/ScreenFadeOverlay.h), restores GX
  * render state and finishes the frame copy, and finally forwards
- * `frameCopyPendingPtr` to ForwardToDrainMessageQueue when a copy is pending.
+ * `frameCopyPendingPtr` to ForwardToThpPlayerDrawDone when a copy is pending.
  *
  * NonMatching first-cut, ported via this project's m2c pipeline against
  * ground-truth disasm then hand-cleaned: fixed 3 real m2c call-arg
@@ -450,7 +450,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
     RestoreRenderState();
     FinishFrameCopy();
     if (item->frameCopyPendingPtr != NULL) {
-        ForwardToDrainMessageQueue(item->frameCopyPendingPtr);
+        ForwardToThpPlayerDrawDone(item->frameCopyPendingPtr);
     }
 }
 

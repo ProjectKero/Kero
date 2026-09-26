@@ -54,12 +54,12 @@ extern const f32 lbl_8029E500; /* 37.699112f - real named pooled constant for th
  * DrawScreenFadeOverlay pattern this project's own already-landed
  * functions establish), restores render state/finishes the frame copy,
  * and, gated by that same +0x18 field, calls the now-landed
- * ForwardToDrainMessageQueue passing that field's own pointer value as its real
+ * ForwardToThpPlayerDrawDone passing that field's own pointer value as its real
  * arg0 (confirmed via ground-truth disasm - retail leaves r3 resident
  * from the preceding `lwz`/`cmplwi` gate rather than reloading it; a
  * previous pass here dropped this argument entirely, calling
- * ForwardToDrainMessageQueue() with zero args against a stale local extern -
- * fixed now that ForwardToDrainMessageQueue's real 1-arg signature is confirmed
+ * ForwardToThpPlayerDrawDone() with zero args against a stale local extern -
+ * fixed now that ForwardToThpPlayerDrawDone's real 1-arg signature is confirmed
  * via its own landed body, 83.73% -> 85.87%).
  *
  * NonMatching: every confirmed-named callee/global/branch matches disasm
@@ -133,7 +133,7 @@ void MaybeUpdateSlideshowState(s32 elapsedFrames) {
         {
             s32 *extra = *(s32 **) ((u8 *) blob + 0x18);
             if (extra != NULL) {
-                ForwardToDrainMessageQueue(extra);
+                ForwardToThpPlayerDrawDone(extra);
             }
         }
     }

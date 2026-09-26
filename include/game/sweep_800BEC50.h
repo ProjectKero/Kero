@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void ForwardToDrainMessageQueue(s32 *arg0);
+void ForwardToThpPlayerDrawDone(s32 *arg0);
 
 #endif

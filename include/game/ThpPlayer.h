@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/ai.h>
 #include <dolphin/os.h>
+#include <dolphin/vi.h>
 #include "game/StreamBuffer.h"
 
 /* The game's THP movie player: the Dolphin SDK THPPlayer sample adapted to
@@ -104,19 +105,47 @@ typedef struct ThpPlayer {
     s16 *lastAudioBuffer;       /* +0x19C */
     s16 *curAudioBuffer;        /* +0x1A0 */
     AIDCallback oldAIDCallback; /* +0x1A4 */
-    u8 pad1A8[0x1C0 - 0x1A8];
+    VIRetraceCallback oldVIPostCallback; /* +0x1A8 */
+    u8 pad1AC[0x1C0 - 0x1AC];
     s16 soundBuffer[2][0x140];  /* +0x1C0 */
     OSMessageQueue prepareReadyQueue;      /* +0x6C0 */
     OSMessageQueue usedTextureSetQueue;    /* +0x6E0 */
     void *prepareReadyMessage;             /* +0x700 */
     OSMessage usedTextureSetMessage[3];    /* +0x704 */
-    u8 pad710[0x4200 - 0x710];
+    u8 pad710[0x1A30 - 0x710];
+    /* The sample's THPRead.c state: */
+    OSMessageQueue freeReadBufferQueue;    /* +0x1A30 */
+    OSMessageQueue readedBufferQueue;      /* +0x1A50 */
+    OSMessageQueue readedBufferQueue2;     /* +0x1A70 */
+    u8 pad1A90[0x2E2C - 0x1A90];
+    /* THPAudioDecode.c: */
+    OSMessageQueue freeAudioBufferQueue;   /* +0x2E2C */
+    u8 pad2E4C[0x41A4 - 0x2E4C];
+    /* THPVideoDecode.c: */
+    OSMessageQueue freeTextureSetQueue;    /* +0x41A4 */
+    u8 pad41C4[0x4200 - 0x41C4];
 } ThpPlayer;
 
 extern ThpPlayer *g_thpPlayer;
 
+/* Still undecompiled parts of the player: */
+BOOL fn_80079D70(ThpPlayer *player, s32 priority, void *data); /* CreateAudioDecodeThread */
+BOOL fn_8007A3A0(ThpPlayer *player, s32 priority, void *data); /* CreateVideoDecodeThread */
+void fn_8007B59C(u32 retraceCount);                            /* PlayControl */
+
+void PushFreeTextureSet(ThpPlayer *player, OSMessage textureSet);
+void PushFreeAudioBuffer(ThpPlayer *player, OSMessage audioBuffer);
+void PushReadedBuffer2(ThpPlayer *player, OSMessage readBuffer);
+OSMessage PopReadedBuffer2(ThpPlayer *player);
+void PushFreeReadBuffer(ThpPlayer *player, OSMessage readBuffer);
+OSMessage PopReadedBuffer(ThpPlayer *player);
+void ThpPlayerDrawDone(ThpPlayer *player);
+void PrepareReady(ThpPlayer *player, BOOL ready);
+
 void ThpPlayerQuit(ThpPlayer *player);
 ThpPlayer *ThpPlayerInit(s32 audioSystem);
+BOOL ThpPlayerPrepare(ThpPlayer *player, s32 frame, u8 flag, s32 audioTrack);
+BOOL ThpPlayerSetBuffer(ThpPlayer *player, u8 *data);
 u32 ThpPlayerCalcNeedMemory(ThpPlayer *player);
 BOOL ThpPlayerClose(ThpPlayer *player);
 BOOL ThpPlayerOpen(ThpPlayer *player, void *desc, BOOL onMemory);

@@ -9,7 +9,7 @@
  * Receives a message from the OSMessageQueue at ctx+0x2E4C with the given
  * flags, returning the received message value if OSReceiveMessage reports
  * success (return code 1), else 0. The receive counterpart to
- * MaybeSendQueueMessage (game/SendQueueMessage.c, a different queue offset).
+ * PushFreeAudioBuffer (game/SendQueueMessage.c, a different queue offset).
  */
 OSMessage MaybeReceiveQueueMessage(u8 *ctx, s32 flags) {
     OSMessage msg;

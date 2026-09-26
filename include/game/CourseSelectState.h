@@ -86,7 +86,7 @@ typedef struct CourseSelectState {
     u8 texCacheEntry190[0xC]; /* 0x190: slot #4 - its own +8 field is read back as `texId198` by Update's draw code */
     u8 texCacheEntry19C[0xC]; /* 0x19C: slot #5 - its own +8 field is read back as `texId1A4` by Update's draw code */
     void *dvdAssetEntry; /* 0x1A8: SAME offset/role as CharacterSelectState's own field - LoadDvdAssetEntry's returned decompressed-asset pointer, cached for teardown */
-    s32 *frameCopyPendingPtr; /* 0x1AC: nonzero -> Update calls fn_800BEC88(this) then later ForwardToDrainMessageQueue(this) - same "pending frame-copy" shape as HolePreviewState's own field of the same name */
+    s32 *frameCopyPendingPtr; /* 0x1AC: nonzero -> Update calls fn_800BEC88(this) then later ForwardToThpPlayerDrawDone(this) - same "pending frame-copy" shape as HolePreviewState's own field of the same name */
     u8 pad1B0[0x1B4 - 0x1B0]; /* 0x1B0: unconfirmed */
     s32 *textWindowPtr; /* 0x1B4: nonzero -> Update calls MaybeInitTextRenderState(textWindowPtr) */
     void *msgTexCacheSlot; /* 0x1B8: a GetTextureCacheSlot() result cached during Init, read back for its own +8 field into field0x1BC */

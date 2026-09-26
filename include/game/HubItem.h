@@ -96,11 +96,11 @@ typedef struct HubItem {
                             * OWN use of it). */
     s32 *frameCopyPendingPtr; /* 0x08 - dispatcher-owned (MaybeUpdateLoadingScreenState
                             * only): non-NULL gates a call to fn_800BEC88(this)
-                            * and, later, ForwardToDrainMessageQueue(this) - the SAME
+                            * and, later, ForwardToThpPlayerDrawDone(this) - the SAME
                             * pointer value forwarded to both, not its address
                             * (CORRECTS an earlier same-project claim that this
                             * field was a plain s32 flag passed by address to
-                            * ForwardToDrainMessageQueue - real ground-truth disasm at both
+                            * ForwardToThpPlayerDrawDone - real ground-truth disasm at both
                             * call sites shows a single `lwz` loading this
                             * field's own VALUE, immediately reused unclobbered
                             * for the following `bl`, never an `addi` address
@@ -108,7 +108,7 @@ typedef struct HubItem {
                             * CourseSelectState.h/HolePreviewState.h/
                             * SaveSlotSelectState.h's own frameCopyPendingPtr
                             * fields). Real purpose still not independently
-                            * understood (see fn_800BEC88/ForwardToDrainMessageQueue's own
+                            * understood (see fn_800BEC88/ForwardToThpPlayerDrawDone's own
                             * files). */
     s32 *textRenderPending; /* 0x0C - dispatcher-owned: non-zero (checked only
                              * when frameCopyPendingPtr is also non-NULL) gates a

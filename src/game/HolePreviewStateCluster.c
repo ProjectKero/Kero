@@ -238,7 +238,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
         RestoreRenderState();
         FinishFrameCopy();
         if (state->frameCopyPendingPtr != 0) {
-            ForwardToDrainMessageQueue(state->frameCopyPendingPtr);
+            ForwardToThpPlayerDrawDone(state->frameCopyPendingPtr);
         }
     }
 }

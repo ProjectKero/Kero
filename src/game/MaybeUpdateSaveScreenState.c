@@ -111,7 +111,7 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
  * shares: DrawActiveWidgetRecords(); DrawActivePadTriggerPopupRecords(); draw g_screenFadeOverlay/
  * g_fadeState if active (DrawScreenFadeOverlay/DrawFadeState);
  * RestoreRenderState(); FinishFrameCopy(); and finally
- * ForwardToDrainMessageQueue(state->unk54) if set.
+ * ForwardToThpPlayerDrawDone(state->unk54) if set.
  *
  * NonMatching: real logic 100% confirmed - every one of the 27 distinct
  * call/global targets this function references appears exactly once on
@@ -232,7 +232,7 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
         RestoreRenderState();
         FinishFrameCopy();
         if (*(s32 *) ((u8 *) state + 0x54) != 0) {
-            ForwardToDrainMessageQueue((s32 *) *(void **) ((u8 *) state + 0x54));
+            ForwardToThpPlayerDrawDone((s32 *) *(void **) ((u8 *) state + 0x54));
         }
     }
 }

@@ -6,12 +6,185 @@
 #include "game/GameHeap.h"
 #include "game/ServiceLargeStreamBuffer.h"
 #include "game/ThpPlayer.h"
+#include "game/fn_80079D40.h"
+#include "game/fn_8007A370.h"
+#include "game/fn_8007A644.h"
+#include "game/fn_8007A674.h"
 #include <dolphin/thp.h>
 
 /* The THP audio DMA callback (game code at 0x8007B310). */
 extern void fn_8007B310(void);
 
+static inline void InitAllMessageQueue(ThpPlayer *player) {
+    s32 i;
+
+    if (!player->isOnMemory) {
+        for (i = 0; i < 10; i++) {
+            PushFreeReadBuffer(player, &player->readBuffer[i]);
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        PushFreeTextureSet(player, &player->textureSet[i]);
+    }
+    if (player->audioExist) {
+        for (i = 0; i < 3; i++) {
+            PushFreeAudioBuffer(player, &player->audioBuffer[i]);
+        }
+    }
+    OSInitMessageQueue(&player->prepareReadyQueue, &player->prepareReadyMessage, 1);
+}
+
+static inline BOOL WaitUntilPrepare(ThpPlayer *player) {
+    OSMessage msg;
+
+    OSReceiveMessage(&player->prepareReadyQueue, &msg, OS_MESSAGE_BLOCK);
+    if ((BOOL) msg) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/**
+ * @note Address: 0x8007BA90
+ * @note Size: 0x330
+ *
+ * THPPlayerPrepare: positions the player at `frame`, starts its decode
+ * and read threads and waits until the first frame is ready.
+ */
+BOOL ThpPlayerPrepare(ThpPlayer *player, s32 frame, u8 flag, s32 audioTrack) {
+    u32 frameOffsets[2];
+    u8 *threadData;
+
+    if (player != NULL && player->isOpen && player->state == 0) {
+        if (frame > 0) {
+            if (player->header.offsetDataOffsets == 0) {
+                return FALSE;
+            }
+            if (player->header.numFrames > frame) {
+                SeekStreamBufferSlot(player->stream, player->header.offsetDataOffsets + (frame - 1) * 4, 0);
+                if (ServiceLargeStreamBuffer(frameOffsets, sizeof(frameOffsets), 1, player->stream) != sizeof(frameOffsets)) {
+                    return FALSE;
+                }
+                player->initOffset = player->header.movieDataOffsets + frameOffsets[0];
+                player->initReadFrame = frame;
+                player->initReadSize = frameOffsets[1] - frameOffsets[0];
+            } else {
+                return FALSE;
+            }
+        } else {
+            player->initOffset = player->header.movieDataOffsets;
+            player->initReadSize = player->header.firstFrameSize;
+            player->initReadFrame = frame;
+        }
+        if (player->audioExist) {
+            if (audioTrack < 0 || audioTrack >= player->audioInfo.sndNumTracks) {
+                return FALSE;
+            }
+            player->curAudioTrack = audioTrack;
+        }
+        player->playFlag = flag & 1;
+        player->videoDecodeCount = 0;
+        if (player->isOnMemory) {
+            SeekStreamBufferSlot(player->stream, player->header.movieDataOffsets, 0);
+            if (player->header.movieDataSize != ServiceLargeStreamBuffer(player->movieData, player->header.movieDataSize, 1, player->stream)) {
+                return FALSE;
+            }
+            threadData = player->movieData + player->initOffset - player->header.movieDataOffsets;
+            fn_8007A3A0(player, 20, threadData);
+            if (player->audioExist) {
+                fn_80079D70(player, 12, threadData);
+            }
+        } else {
+            fn_8007A3A0(player, 20, NULL);
+            if (player->audioExist) {
+                fn_80079D70(player, 12, NULL);
+            }
+            fn_8007A674(player, 8);
+        }
+        InitAllMessageQueue(player);
+        fn_8007A370(player);
+        if (player->audioExist) {
+            fn_80079D40(player);
+        }
+        if (!player->isOnMemory) {
+            fn_8007A644(player);
+        }
+        if (!WaitUntilPrepare(player)) {
+            return FALSE;
+        }
+        player->state = 1;
+        player->internalState = 0;
+        player->dispTextureSet = NULL;
+        player->playAudioBuffer = NULL;
+        player->curVideoNumber = 0;
+        player->curAudioNumber = 0;
+        player->oldVIPostCallback = VISetPostRetraceCallback(fn_8007B59C);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/**
+ * @note Address: 0x8007BDC0
+ * @note Size: 0x28
+ * @note Match: 100.00% (fuzzy)
+ */
+void PrepareReady(ThpPlayer *player, BOOL ready) {
+    OSSendMessage(&player->prepareReadyQueue, (OSMessage) ready, OS_MESSAGE_BLOCK);
+}
+
 #define THP_ROUND_UP_32(x) (((x) + 0x1F) & ~0x1F)
+
+/**
+ * @note Address: 0x8007BDE8
+ * @note Size: 0x21C
+ *
+ * THPPlayerSetBuffer: carves `data` (ThpPlayerCalcNeedMemory bytes) into
+ * the player's read, frame and audio buffers and its work area.
+ */
+BOOL ThpPlayerSetBuffer(ThpPlayer *player, u8 *data) {
+    u8 *workPtr;
+    u32 ySampleSize;
+    u32 uvSampleSize;
+    u32 i;
+
+    if (player != NULL && player->isOpen && player->state == 0) {
+        workPtr = data;
+        if (player->isOnMemory) {
+            player->movieData = data;
+            workPtr += player->header.movieDataSize;
+        } else {
+            for (i = 0; i < 10; i++) {
+                player->readBuffer[i].ptr = workPtr;
+                workPtr += THP_ROUND_UP_32(player->header.bufSize);
+            }
+        }
+        ySampleSize = THP_ROUND_UP_32(player->videoInfo.xSize * player->videoInfo.ySize);
+        uvSampleSize = THP_ROUND_UP_32(player->videoInfo.xSize * player->videoInfo.ySize / 4);
+        for (i = 0; i < 3; i++) {
+            player->textureSet[i].yTexture = workPtr;
+            DCInvalidateRange(workPtr, ySampleSize);
+            workPtr += ySampleSize;
+            player->textureSet[i].uTexture = workPtr;
+            DCInvalidateRange(workPtr, uvSampleSize);
+            workPtr += uvSampleSize;
+            player->textureSet[i].vTexture = workPtr;
+            DCInvalidateRange(workPtr, uvSampleSize);
+            workPtr += uvSampleSize;
+        }
+        if (player->audioExist) {
+            for (i = 0; i < 3; i++) {
+                player->audioBuffer[i].buffer = (s16 *) workPtr;
+                player->audioBuffer[i].curPtr = (s16 *) workPtr;
+                player->audioBuffer[i].validSample = 0;
+                workPtr += THP_ROUND_UP_32(player->header.audioMaxSamples * 4);
+            }
+        }
+        player->thpWorkArea = workPtr;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 /**
  * @note Address: 0x8007C004
