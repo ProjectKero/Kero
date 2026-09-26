@@ -328,7 +328,7 @@ void TickChampionSceneFrame(s32 scene, f32 dt) {
     fn_800CBD58((void *) am);
 
     if (*(u32 *) (am + 0x10) != 0U) {
-        fn_80022718(scene);
+        fn_80022718((void *) scene, ((Scene *) am)->poolNodeListHead);
     }
 
     RunPerPlayerTypeDispatchLoop(scene);
