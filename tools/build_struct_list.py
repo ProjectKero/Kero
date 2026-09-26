@@ -134,7 +134,7 @@ def main():
             obj = names.get(b)
             if obj:
                 objects[obj][off][ty] += 1
-                sites[obj].setdefault((off, ty), f'{p.replace("src/", "")}:{fname}')
+                sites[obj].setdefault((off, ty), f'{p}:{fname}')
 
     typed = set()
     if os.path.exists('docs/param_type_list.md'):

@@ -146,14 +146,14 @@ def bytearray_rows(files, decls, syms, mfiles):
         if k * 10 < 8 * tot:
             if tot >= 4:
                 d = decls[n]
-                cur = '; '.join(f'{t} x{len(w)} @{w[0][0].replace("src/", "")}' for t, w in d.items())
+                cur = '; '.join(f'{t} x{len(w)} @{w[0][0]}' for t, w in d.items())
                 sym = syms.get(n, ('?', '', ''))
                 rows.append((n, sym[0], sym[1], sym[2], '? (struct)', 'investigate',
                              f'declared u8[] but used as a struct: casts {dict(c.most_common(4))}', cur, '', d))
             continue
         elem = top[:-1].strip() if top.endswith('*') else top
         d = decls[n]
-        cur = '; '.join(f'{t} x{len(w)} @{w[0][0].replace("src/", "")}' for t, w in d.items())
+        cur = '; '.join(f'{t} x{len(w)} @{w[0][0]}' for t, w in d.items())
         users = {p for w in d.values() for p, _ in w}
         mf = ','.join(sorted(u.replace('src/', '') for u in users if u in mfiles))
         sym = syms.get(n, ('?', '', ''))
@@ -385,7 +385,7 @@ def main():
         ndefs = sum(1 for w in d.values() for _, is_def in w if is_def)
         if ndefs > 1:
             conf, rule = 'investigate', f'DEFINED {ndefs}x - decide which file owns it first; proposed {prop} ({rule})'
-        cur = '; '.join(f'{t} x{len(w)} @{w[0][0].replace("src/", "")}{" (def)" if any(x for _, x in w) else ""}'
+        cur = '; '.join(f'{t} x{len(w)} @{w[0][0]}{" (def)" if any(x for _, x in w) else ""}'
                         for t, w in sorted(d.items(), key=lambda kv: -len(kv[1])))
         users = {p for w in d.values() for p, _ in w}
         mf = ','.join(sorted(u.replace('src/', '') for u in users if u in mfiles))
