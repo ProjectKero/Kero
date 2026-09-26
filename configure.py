@@ -510,6 +510,7 @@ config.libs = [
             Object(Matching, "musyx/runtime/snd3d.c"),
             Object(Matching, "musyx/runtime/snd_init.c"),
             Object(Matching, "musyx/runtime/hardware.c"),
+            Object(Matching, "musyx/runtime/dsp_import.c"),
             Object(Matching, "musyx/runtime/hw_aramdma.c"),
             Object(Matching, "musyx/runtime/CheapReverb/creverb_fx.c"),
             Object(Matching, "musyx/runtime/CheapReverb/creverb.c"),
@@ -587,15 +588,6 @@ config.libs = [
         "objects": [
             Object(Matching, "dolphin/ar/ar.c"),
             Object(Matching, "dolphin/ar/arq.c"),
-        ],
-    },
-    {
-        "lib": "dolphin/ax",
-        "mw_version": "GC/1.2.5n",
-        "cflags": cflags_sdk,
-        "progress_category": "sdk",
-        "objects": [
-            Object(Matching, "dolphin/ax/DSPCode.c"),
         ],
     },
     {

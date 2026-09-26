@@ -3342,15 +3342,16 @@ musyx/runtime/snd_service.c:
 	.data       start:0x8025C1E0 end:0x8025C9E0
 	.sdata      start:0x8029BF68 end:0x8029BF70
 
-dolphin/ax/DSPCode.c:
-	.data       start:0x8025C9E0 end:0x8025E3C0
-
 musyx/runtime/hardware.c:
 	.text       start:0x8011D32C end:0x8011E29C
 	.rodata     start:0x80163F18 end:0x80164018
 	.sdata      start:0x8029BF70 end:0x8029BF80
 	.sbss       start:0x8029C6E0 end:0x8029C6F0
 	.sdata2     start:0x8029FCC0 end:0x8029FCD8
+
+musyx/runtime/dsp_import.c:
+	.data       start:0x8025C9E0 end:0x8025E3C0
+	.sdata      start:0x8029BF80 end:0x8029BF88
 
 musyx/runtime/hw_aramdma.c:
 	.text       start:0x8011E29C end:0x8011ED0C
