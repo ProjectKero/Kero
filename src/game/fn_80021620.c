@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MovementKindParams.h"
 #include "game/fn_80021620.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/RenderPipelineState.h"
@@ -9,8 +10,6 @@
 #include "game/SharedConstants.h"
 
 extern void *g_levelData;
-extern u8 lbl_80168EE0[]; /* per-course-segment metadata table, stride 0x14 - see
-                            * game/UpdateSwingRotationMovementState.c's own extern comment */
 
 extern f32 lbl_8029CADC; /* 0.8f */
 extern f32 lbl_8029CAE8; /* 0.5f */
@@ -172,7 +171,7 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
         f32 *last;
         f32 delta[3];
         f32 dist;
-        u8 *seg;
+        MovementKindParams *seg;
 
         arrBase = *(void **) ((u8 *) *(void **) (track + 0x78) + 0x14);
         first = (f32 *) arrBase;
@@ -181,8 +180,8 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
         delta[2] = last[2] - first[2];
         dist = ComputeXZDistance(delta);
 
-        seg = lbl_80168EE0 + *(u16 *) ((u8 *) obj + 0x78) * 0x14;
-        if (dist > *(f32 *) (seg + 8)) {
+        seg = &lbl_80168EE0[*(u16 *) ((u8 *) obj + 0x78)];
+        if (dist > seg->unk08) {
             return 0;
         }
 
@@ -203,8 +202,8 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
                     delta[2] = elemPos[2] - first[2];
                     dist = ComputeXZDistance(delta);
 
-                    seg = lbl_80168EE0 + *(u16 *) ((u8 *) obj + 0x78) * 0x14;
-                    if (dist > *(f32 *) (seg + 8)) {
+                    seg = &lbl_80168EE0[*(u16 *) ((u8 *) obj + 0x78)];
+                    if (dist > seg->unk08) {
                         return 0;
                     }
                 }

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MovementKindParams.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/fn_800AFFB4.h"
 #include "game/fn_8001C3B8.h"
@@ -51,7 +52,6 @@
 #include "game/UpdateSwingRotationMovementState.h"
 #include "game/fn_8004FA08.h"
 
-extern u8 lbl_80168EE0[]; /* per-course-segment metadata table, stride 0x14 - see game/UpdateSwingRotationMovementState.c's own extern comment */
 extern u8 lbl_80166450[]; /* shared identity-matrix-shaped constant, row[1] used as a fixed cross-product axis - see game/DrawChampionAimRibbon.c's own doc comment */
 extern void *g_levelData;
 
@@ -110,7 +110,6 @@ extern f32 lbl_8029CB80;
  * as this project's DebugMarkerEventUtils.c fusion). */
 
 #include "game/fn_80140DE4.h"
-extern u8 lbl_80168EE0[];
 #include "game/fn_8004F678.h"
 
 /* Repeated Gekko paired-single islands (subtract/normalize, cross-
@@ -241,11 +240,11 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
 
     switch (*(s32 *) (obj + 0xbc)) {
     case 15: {
-        u8 *seg = lbl_80168EE0 + *(u16 *) (obj + 0x78) * 0x14;
+        MovementKindParams *seg = &lbl_80168EE0[*(u16 *) (obj + 0x78)];
 
         AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
-        if (*(u8 *) (obj + 0x46) == 0 && (u32) *(u32 *) (obj + 0xb8) >= *(u16 *) (seg + 0x10)) {
+        if (*(u8 *) (obj + 0x46) == 0 && (u32) *(u32 *) (obj + 0xb8) >= seg->unk10) {
             *(u8 *) (obj + 0x46) = 1;
             *(u8 *) (obj + 0x47) = 3;
         }
@@ -307,7 +306,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
             fn_80050470(mid);
         }
 
-        if ((u32) *(u32 *) (obj + 0xb8) >= *(u16 *) (seg + 0x12)) {
+        if ((u32) *(u32 *) (obj + 0xb8) >= seg->unk12) {
             f32 dur;
 
             if (*(u32 *) (obj + 0) & 0x1000) {
@@ -902,18 +901,18 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
     }
 
     if (*(s32 *) (obj + 0) & 0x800) {
-        u8 *seg = lbl_80168EE0 + 4 + *(u16 *) (obj + 0x78) * 0x14;
+        f32 *radius = &lbl_80168EE0[*(u16 *) (obj + 0x78)].unk04;
 
         *(s32 *) (obj + 0) &= ~0x800;
 
-        if (fn_80011DD0(arg0, arg1, obj + 0x10, *(f32 *) seg) != 0) {
+        if (fn_80011DD0(arg0, arg1, obj + 0x10, *radius) != 0) {
             *(s32 *) (obj + 0) |= 0x1000;
             if (*(f32 *) (obj + 0x10) < lbl_8029CAE8) {
                 fn_800224DC(arg0, 0x14);
                 UpdateSwingCorridorMovementState(arg0, arg1, farg0);
                 return;
             }
-        } else if (fn_8001211C(arg0, *(f32 *) seg) != 0) {
+        } else if (fn_8001211C(arg0, *radius) != 0) {
             *(s32 *) (obj + 0) |= 0x1000;
             fn_800224DC(arg0, 0x14);
             UpdateSwingCorridorMovementState(arg0, arg1, farg0);
@@ -968,15 +967,15 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
 
     {
         u8 stage = *(u8 *) (obj + 0x46);
-        u8 *seg = lbl_80168EE0 + *(u16 *) (obj + 0x78) * 0x14;
+        MovementKindParams *seg = &lbl_80168EE0[*(u16 *) (obj + 0x78)];
 
         if (stage == 0) {
-            if ((u32) *(u32 *) (obj + 0xB8) >= *(u16 *) (seg + 0xC)) {
+            if ((u32) *(u32 *) (obj + 0xB8) >= seg->unk0C) {
                 *(u8 *) (obj + 0x46) = stage + 1;
                 *(u8 *) (obj + 0x47) = (u8) ((MTRandomSmall() & 7) + 4);
             }
         } else if (stage == 1) {
-            if ((u32) *(u32 *) (obj + 0xB8) >= *(u16 *) (seg + 0xE)) {
+            if ((u32) *(u32 *) (obj + 0xB8) >= seg->unk0E) {
                 *(u8 *) (obj + 0x46) = stage + 1;
                 *(u8 *) (obj + 0x47) = (u8) ((MTRandomSmall() & 7) + *(u8 *) (obj + 0x47) + 4);
             }
@@ -1771,9 +1770,9 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
         *(s32 *) (self + 0x58) = *(s32 *) (lbl_80166450 + 0x14);
 
         {
-            u8 *seg = lbl_80168EE0 + *(u16 *) (obj + 0x78) * 0x14;
-            if (fn_80011DD0(arg0, arg1, obj + 0x10, *(f32 *) seg) != 0 ||
-                fn_8001211C(arg0, *(f32 *) seg) != 0) {
+            MovementKindParams *seg = &lbl_80168EE0[*(u16 *) (obj + 0x78)];
+            if (fn_80011DD0(arg0, arg1, obj + 0x10, seg->unk00) != 0 ||
+                fn_8001211C(arg0, seg->unk00) != 0) {
                 *(s32 *) (obj + 0) |= 0x1000;
             }
         }
