@@ -3131,6 +3131,7 @@ MSL/FILE_POS.c:
 
 MSL/mbstring.c:
 	.text       start:0x800F99EC end:0x800F9B30
+	.sdata2     start:0x8029F8B8 end:0x8029F8C0
 
 MSL/mem.c:
 	.text       start:0x800F9B30 end:0x800F9CA0

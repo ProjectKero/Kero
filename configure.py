@@ -1895,7 +1895,7 @@ config.libs = [
             Object(Matching, "MSL/FILE_POS.c"),
             Object(Matching, "MSL/frexp.c"),
             Object(Matching, "MSL/ldexp.c"),
-            Object(NonMatching, "MSL/mbstring.c"),  # wcstombs: reshaped to doldecomp/smstrikers-decomp's real byte-exact source, closing the old "persists across merge/reorder/type changes" plateau down to 8 raw diffs, all the same r30/r31 chars_written/result register tie-break (not further closable). wctomb's old "100%" claim here was already stale - it has 1 pre-existing pooled-relocation-name diff, same accepted class as ansi_fp.c/frexp.c/ldexp.c/k_cos.c. See file's own comment.
+            Object(Matching, "MSL/mbstring.c"),
             Object(Matching, "MSL/mem.c"),
             Object(Matching, "MSL/mem_funcs.c"),
             Object(Matching, "MSL/misc_io.c"),

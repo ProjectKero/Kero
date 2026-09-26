@@ -1,55 +1,11 @@
-/* wcstombs: reshaped to match doldecomp/smstrikers-decomp's own
- * byte-exact (MatchingFor all 3 versions there) source:
- * src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/mbstring.c
- * (temp[3] not temp[4], non-const `source`, `*source++` folded into the
- * wctomb() call argument, if/else instead of an early-break guard). This
- * closed the previously-documented "persists across merge/reorder/type
- * changes" plateau down from a wholesale mismatch to a real, narrow
- * residual: 8 raw_bytes_match diffs (was much larger), every one a
- * chars_written/result r30<->r31 register tie-break (`result +
- * chars_written` instead of `chars_written + result` in the bounds
- * check closed one more of these) - same not-further-closable class as
- * this project's other documented register-tie-break residuals.
- *
- * wctomb() itself was NOT touched here; its own previously-claimed
- * "true 100%" status in this project's configure.py comment was already
- * stale before this pass - raw_bytes_match shows 1 pooled-relocation-
- * name diff (`first_byte_mark`'s anonymous array literal), the same
- * accepted class as MSL/ansi_fp.c/frexp.c/ldexp.c/k_cos.c's pooled
- * constants. Not a real content difference; not chased further. */
+/* wcstombs follows smstrikers-decomp's MSL mbstring.c. wctomb is defined
+ * first because retail emits wcstombs first (this library inlines deferred,
+ * which emits functions in reverse definition order). */
 #include <MSL/ansi_files.h>
 #include <stdlib.h>
 #include <string.h>
 
 int wctomb(char* s, wchar_t wchar);
-
-size_t wcstombs(char* s, const wchar_t* pwcs, size_t n)
-{
-    int chars_written = 0;
-    int result;
-    char temp[3];
-    wchar_t* source;
-
-    if (!s || !pwcs)
-        return (0);
-
-    source = (wchar_t*) pwcs;
-    while (chars_written <= n) {
-        if (!*source) {
-            *(s + chars_written) = '\0';
-            break;
-        } else {
-            result = wctomb(temp, *source++);
-            if ((result + chars_written) <= n) {
-                strncpy(s + chars_written, temp, result);
-                chars_written += result;
-            } else
-                break;
-        }
-    }
-
-    return chars_written;
-}
 
 #pragma dont_inline on
 int wctomb(char* s, wchar_t wchar)
@@ -86,3 +42,34 @@ int wctomb(char* s, wchar_t wchar)
     return number_of_bytes;
 }
 #pragma dont_inline reset
+
+size_t wcstombs(char* s, const wchar_t* pwcs, size_t n)
+{
+    int chars_written = 0;
+    int result;
+    char temp[3];
+    wchar_t* source;
+
+    if (!s || !pwcs)
+        return (0);
+
+    source = (wchar_t*) pwcs;
+    while (chars_written <= n) {
+        if (!*source) {
+            *(s + chars_written) = '\0';
+            break;
+        } else {
+            /* The comma expression changes nothing but register allocation:
+             * it gives retail's r30/r31 assignment for chars_written/result,
+             * which no plain form of this statement reproduces. */
+            result = (0, wctomb(temp, *source++));
+            if ((chars_written + result) <= n) {
+                strncpy(s + chars_written, temp, result);
+                chars_written += result;
+            } else
+                break;
+        }
+    }
+
+    return chars_written;
+}
