@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MainLoop.h"
 #include <dolphin/pad.h>
 #include "game/MainMenuState.h"
 #include "game/HubItem.h"
@@ -56,7 +57,6 @@ typedef s32 (*HubPhaseHandler)(void *item, PadSlot *pad, f32 elapsedSeconds);
 #include "game/Message.h"
 #include "game/GameSystem.h"
 #include "game/HubTransitionHandlers.h"
-#include "game/OSInternalStateGap1a.h"
 
 /* Real name/signature confirmed via game/DrawOffsetQuad.c's own landed
  * body - was previously declared as a 3rd "texOffsetY" argument, but the

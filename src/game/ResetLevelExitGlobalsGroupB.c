@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/ResetLevelExitGlobalsGroupB.h"
 #include "game/Actor.h"
-#include "game/OSInternalStateGap1a.h"
 
 /**
  * @note Address: 0x8004DB48

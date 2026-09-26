@@ -278,10 +278,18 @@ def header_for(d):
         for p, _ in w:
             if p.startswith('include/'):
                 return p
+    users = collections.Counter()
     for w in d.values():
         for p, is_def in w:
-            if is_def:
+            if is_def and not PLACEHOLDER_FILES.search(p):
                 return 'include/' + p[len('src/'):-2] + '.h'
+            if not is_def and p.startswith('src/'):
+                users[p] += 1
+    # Defined only in a gap-filler storage file (or not at all): the header
+    # belongs to what the global is for, so use its main user's header -
+    # never a header named after a placeholder file.
+    if users:
+        return 'include/' + users.most_common(1)[0][0][len('src/'):-2] + '.h'
     return 'include/game/SharedConstants.h'
 
 

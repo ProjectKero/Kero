@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MainLoop.h"
 #include <dolphin/os.h>
 #include <dolphin/pad.h>
 #include <dolphin/vi.h>
@@ -20,7 +21,6 @@
 #include "game/InitSoundBankAndAmbientChannels.h"
 #include "game/MTRandom.h"
 #include "main.h"
-#include "game/OSInternalStateGap1a.h"
 
 extern BOOL g_resetInProgress;
 extern BOOL g_resetButtonPressed;
@@ -49,7 +49,6 @@ extern s32 g_frameUpdateSuspended; /* CONFIRMED (relocation ground truth, see ga
 extern s32 g_useAsyncDvdRead; /* reset to 0 (plain-sync default) once at boot below, right before RunBootSequence - see game/DvdReadMode.c's own extern comment for the confirmed polarity/full evidence chain */
 extern s8 lbl_8029C07C; /* purpose unconfirmed - adjacent .sbss field to g_resetComboHoldCounter/g_frameTimeNeedsReset, zeroed alongside them at boot here, but never read or written anywhere else in decompiled code found so far */
 extern s8 lbl_8029C07D; /* purpose unconfirmed - see lbl_8029C07C's own comment; same situation */
-extern s8 g_frameTimeNeedsReset; /* "elapsed needs clamping" flag: set to 1 here at boot and by game/LevelState.c's own per-level init (right before the level actually starts running). Whenever set (or `elapsed` exceeds 10 VI ticks, e.g. after a load-time stall), MainLoop clears it and forces that frame's `elapsed` to exactly 1, re-baselining the frame timer after a boot/level-load gap. */
 extern f32 kTextClearDepthScale; /* CONFIRMED = 1.0 via DOL byte read (.sdata2:0x8029C8AC, see game/GameBoot.c's own comment). SetCopyClearParams's `b` arg: multiplied by lbl_8029FDF4 (an unnamed .sdata2 float, likely the max/far Z value) to produce g_renderState.clearZValue - i.e. a depth-clear scale fraction, always 1.0 (full/far) at every call site in this file and game/GameBoot.c. game/main.c/game/DiscErrorMessage.c use a different constant (kDiscErrorTextClearDepthScale) in this same argument slot for their own reset/disc-error text draws. */
 
 /**

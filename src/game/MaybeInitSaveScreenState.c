@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MainLoop.h"
 #include "game/ActorManager.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
@@ -28,7 +29,6 @@
 #include "game/Color4f.h"
 
 extern void *lbl_8029C168; /* the Save-screen state's own private blob pointer, see game/MaybeExitSaveScreenState.c's own extern comment */
-extern s32 g_frameTimeNeedsReset;
 extern void *g_stateAssetTable[]; /* see game/LevelState.c's own extern comment */
 extern char *g_saveTexCatPath; /* "savetex.cat" - slot 7 of the 12-slot .sdata:0x8029BC50 texture-catalog
                                  * table, see game/HubTransitionEntry.c's own extern comment for the full

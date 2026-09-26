@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MainLoop.h"
 #include <string.h>
 #include "game/AmbientSoundChannel.h"
 #include "game/GameHeap.h"
@@ -13,7 +14,6 @@
 /* real 0-arg, s32-returning signature, game/fn_800063B4.c - return value discarded in case 0's own call, used in case 3's own call */
 #include "game/FlushMessageTextureCacheEntry.h"
 
-extern s8 g_frameTimeNeedsReset;
 
 extern f32 lbl_8029EC08;
 extern f32 lbl_8029EC0C;

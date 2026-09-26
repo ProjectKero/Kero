@@ -5,10 +5,8 @@
 #include <dolphin/db.h>
 
 #include "__os.h"
-#include "game/OSInternalStateGap1a.h"
 
 #if SDK_REVISION < 0
-extern void* __OSSavedRegionEnd;
 
 /* Disk header debug block (BI2) as the 2003 OSInit reads it. */
 typedef struct BI2Debug {

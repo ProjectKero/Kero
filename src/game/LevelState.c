@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MainLoop.h"
 #include "game/ActorManager.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
@@ -49,7 +50,6 @@
  * call alone. */
 extern s32 lbl_80167518[7];
 extern s32 g_textClearColor;
-extern s8 g_frameTimeNeedsReset;
 extern f32 lbl_8029C8DC;
 
 /**

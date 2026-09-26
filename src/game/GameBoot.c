@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MainLoop.h"
 #include <dolphin/os.h>
 #include <dolphin/vi.h>
 #include <string.h>
@@ -30,7 +31,6 @@
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/TextureCacheEntry.h"
 #include "main.h"
-#include "game/OSInternalStateGap1a.h"
 
 extern BOOL g_resetInProgress;
 extern BOOL g_resetButtonPressed;

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MainLoop.h"
 #include <string.h>
 #include "game/GameHeap.h"
 #include "game/WorkerThread.h"
@@ -12,7 +13,6 @@
 #include "game/FlushMessageTextureCacheEntry.h"
 /* real 1-arg signature confirmed via this call site - not yet independently decompiled */
 
-extern s8 g_frameTimeNeedsReset;
 
 /**
  * @note Address: 0x800A075C

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/PicwickState.h"
 #include <dolphin/pad.h>
 #include "m2c_macros.h"
 #include "game/GameSystem.h"
@@ -47,8 +48,8 @@ extern f32 lbl_8029DB9C; /* SAME shared constant as game/PicwickMenuGrid.c's own
  * game/LevelStateUpdate.c/game/ResultsStateUpdate.c/game/
  * CourseSelectStateUpdate.c's own comments on the same convention).
  * Called once per frame from game/PicwickState_2.c's UpdatePicwickState
- * as `UpdatePicwickScreenFrame(lbl_8029C0C0, arg)` - `state` is therefore
- * `lbl_8029C0C0` (that file's own state-ID global, despite its local
+ * as `UpdatePicwickScreenFrame(g_picwickState, arg)` - `state` is therefore
+ * `g_picwickState` (that file's own state-ID global, despite its local
  * `s32` typing there - a pre-existing, out-of-scope mistyping elsewhere,
  * not fixed here) and `frames` is the incoming per-catch-up-frame count.
  *

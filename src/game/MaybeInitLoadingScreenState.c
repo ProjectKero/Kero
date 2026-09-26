@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MainLoop.h"
 #include "game/ActorManager.h"
 #include <string.h>
 #include "game/MaybeInitLoadingScreenState.h"
@@ -20,7 +21,6 @@
 
 extern void *lbl_8029C098; /* the Loading-screen state's own private blob pointer, size 0x8 per symbols.txt, see game/ExitLoadingScreenState.c's own extern comment - this function's only write site */
 extern f32 kHalf2; /* 0.5f - see game/HubTransitionUpdate.c's own extern comment */
-extern u8 g_frameTimeNeedsReset;
 
 /**
  * @note Address: 0x80025A30

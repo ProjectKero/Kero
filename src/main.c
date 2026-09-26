@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MainLoop.h"
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
 #include <dolphin/vi.h>
@@ -10,7 +11,6 @@
 #include "game/Message.h"
 #include "game/RenderPipelineState.h"
 #include "main.h"
-#include "game/OSInternalStateGap1a.h"
 
 void main(void)
 {

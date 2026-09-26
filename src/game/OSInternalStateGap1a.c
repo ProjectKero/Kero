@@ -1,8 +1,10 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include "game/GameSettings.h"
-#include "game/OSInternalStateGap1a.h"
 #include "game/SoundTestState.h"
+#include "game/MainLoop.h"
+#include "game/PicwickState.h"
+#include "game/ResetLevelExitGlobalsGroupB.h"
 
 /* Retail .sbss storage, including real unreferenced gaps. Definitions are in
  * reverse address order: MWCC emits unreferenced .bss/.sbss in reverse. */
@@ -111,7 +113,7 @@ u8 lbl_8029C0D8[0x8];
 u8 lbl_8029C0D0[0x8];
 u8 lbl_8029C0C8[0x8];
 u8 lbl_8029C0C4;
-s32 lbl_8029C0C0;
+void *g_picwickState;
 u8 lbl_8029C0B8[0x8];
 s32 lbl_8029C0B4;
 s32 lbl_8029C0B0;  /* size 0x4 */
@@ -123,7 +125,7 @@ u8 lbl_8029C090[0x8];
 u8 lbl_8029C088[0x8];
 u32 g_frameStartRetraceCount;  /* was lbl_8029C084, size 0x4 */
 u32 g_retraceCount;  /* was lbl_8029C080, size 0x4 */
-u8 g_frameTimeNeedsReset;
+s8 g_frameTimeNeedsReset;
 u8 lbl_8029C07D;
 u8 lbl_8029C07C;
 u32 g_resetComboHoldCounter;  /* size 0x4 */

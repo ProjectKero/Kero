@@ -127,4 +127,7 @@ int __to_gm_time(void);
 }
 #endif
 
+extern void *__OSSavedRegionStart;
+extern void *__OSSavedRegionEnd;
+
 #endif // _DOLPHIN_OS_INTERNAL_H_

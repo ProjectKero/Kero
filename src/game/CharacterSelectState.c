@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MainLoop.h"
 #include "game/ActorManager.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
@@ -69,7 +70,6 @@ extern void *lbl_8029BC60; /* CharacterSelectState's own DVD asset table entry (
 extern void *g_stateAssetTable[]; /* g_stateAssetTable, see game/LevelState.c's own extern comment */
 extern TexturedRect lbl_8016D8E0[4]; /* highlight-pulse quad set for the selection screen (0x40 bytes / sizeof(TexturedRect) == 4) - a real 2D screen-space quad type, NOT evidence of a 3D rotating carousel */
 extern TexturedRect lbl_8016D920;    /* single confirm-panel quad */
-extern s8 g_frameTimeNeedsReset;
 
 /* Real per-call-site 4-arg shape of MaybeFlushTextureCacheEntry, as
  * used by InitCharacterSelectState below - differs from

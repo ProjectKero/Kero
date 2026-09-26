@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MainLoop.h"
 #include "m2c_macros.h"
 #include "game/ActorManager.h"
 #include "game/GameSystem.h"
@@ -35,7 +36,6 @@
 
 extern const f32 lbl_8029E490;
 extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
-extern s8 g_frameTimeNeedsReset;
 /* lbl_8029C100 is a real 8-byte blob (u8[0x8], see
  * game/OSInternalStateGap1a.c's own definition) with a real cross-TU type
  * mismatch from separate compilation: MaybeInitVsSetupState (this file's

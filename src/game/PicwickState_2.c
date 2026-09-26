@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
+#include "game/PicwickState.h"
 #include "game/UpdatePicwickScreenFrame.h"
 #include "game/DrawPicwickScreenFrame.h"
-#include "game/OSInternalStateGap1a.h"
 
 
 extern s32 g_frameUpdateSuspended;
@@ -18,17 +18,17 @@ extern s32 g_frameUpdateSuspended;
  * (game/PicwickState.c), split into this file since the 2 real addresses
  * aren't contiguous. Same shape as UpdateVsSetupState/UpdateBottleCapState:
  * forwards to a real update function with the mode's own state-ID global
- * (lbl_8029C0C0) plus the caller's arg, then - only while
+ * (g_picwickState) plus the caller's arg, then - only while
  * g_frameUpdateSuspended (the project-wide frame-update-suspend flag, see
  * game/MainLoop.c's own comment for the cross-file confirmation of its
  * effect) is 0 - calls a 2nd per-mode function with the (pre-update) state-ID
  * value.
  */
 void UpdatePicwickState(s32 arg) {
-    s32 stateId = lbl_8029C0C0;
+    void *state = g_picwickState;
 
-    UpdatePicwickScreenFrame((void *) lbl_8029C0C0, arg);
+    UpdatePicwickScreenFrame(g_picwickState, arg);
     if (g_frameUpdateSuspended == 0) {
-        DrawPicwickScreenFrame((void *) stateId);
+        DrawPicwickScreenFrame(state);
     }
 }

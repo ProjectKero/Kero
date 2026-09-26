@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MainLoop.h"
 #include "game/ActorManager.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
@@ -48,7 +49,6 @@
 extern void *g_currentSaveSlot;
 extern s16 g_gameStateIndex;
 extern s16 g_nextGameStateIndex;
-extern s8 g_frameTimeNeedsReset;
 extern PadSlot *g_padStatus;
 extern SaveSlotSelectState *lbl_8029C168;
 #include "game/StereoMonoModeThunk.h"

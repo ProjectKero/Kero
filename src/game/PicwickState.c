@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/PicwickState.h"
 #include "game/ActorManager.h"
 #include "game/GameSystem.h"
 #include "game/DvdReadMode.h"
@@ -38,7 +39,6 @@ void ExitPicwickState(void) {
     extern s32 lbl_8029C068;
 
 
-    extern void *lbl_8029C0C0;
 
     M2C_FIELD(g_currentSaveSlot, s8 *, 4) = (s8) (M2C_FIELD(g_currentSaveSlot, u8 *, 6) - 1);
 
@@ -48,9 +48,9 @@ void ExitPicwickState(void) {
 
     fn_8013FC14(lbl_8029C068, ((u16) M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) >> 2U) & 1);
 
-    GameHeapFree(lbl_8029C0C0);
+    GameHeapFree(g_picwickState);
 
-    lbl_8029C0C0 = 0;
+    g_picwickState = 0;
 
 }
 
@@ -62,7 +62,7 @@ void ExitPicwickState(void) {
  * Real init handler for game state 4 (see ExitPicwickState above and
  * GAME_STATE_PICWICK in include/game/GameState.h) - allocates and
  * zero-fills a 0x7F4-byte UI/gameplay-parameter block (stashed in
- * lbl_8029C0C0, freed by ExitPicwickState), derives two small
+ * g_picwickState, freed by ExitPicwickState), derives two small
  * course/save-data-driven selector values from g_currentSaveSlot's own
  * save-data flag bytes (+0x19..+0x1D picks 0-5, +6..+8 picks 0-3 - real
  * meaning of either selector not independently confirmed) and stores them
@@ -289,7 +289,6 @@ void MaybeInitPicwickState(void) {
 
     extern u16 lbl_8016A868[0x62]; /* .data, size 0xC4 - real table layout unconfirmed */
     extern u8 g_stateAssetTable[0xD0];  /* .data */
-    extern void *lbl_8029C0C0;
     extern const f32 lbl_8029DBA8;
     extern const f32 lbl_8029DBB0;
     extern const f32 lbl_8029DBD4;
@@ -319,7 +318,7 @@ void MaybeInitPicwickState(void) {
     saveSlot = g_currentSaveSlot;
 
     state = GameHeapAlloc(0x7F4);
-    lbl_8029C0C0 = state;
+    g_picwickState = state;
     memset(state, 0, 0x7F4);
 
     M2C_FIELD(state, s8 *, 0x7DD) = 1;

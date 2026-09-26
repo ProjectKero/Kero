@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MainLoop.h"
 #include "game/ActorManager.h"
 #include "game/DvdReadMode.h"
 #include "game/GameSystem.h"
@@ -78,7 +79,6 @@ extern u8 *lbl_8029C040; /* "who just leveled up an unlock" descriptor, real sha
 #define SAVE ((u8 *) g_currentSaveSlot)
 #define CTX  ((u8 *) lbl_8029C0D8)
 
-extern s8 g_frameTimeNeedsReset;
 extern void *g_stateAssetTable[];   /* g_stateAssetTable, see game/LevelState.c's own extern comment */
 extern struct { f32 a, b; } lbl_8016C3C0[0xA]; /* podium-slot position table, see game/sweep_data/sweep_data_8016A5F8.c */
 extern u8 lbl_8016C458[0x14];  /* costume/state remap table, see that same file's own comment */

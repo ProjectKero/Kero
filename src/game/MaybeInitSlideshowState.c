@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MainLoop.h"
 #include "game/ActorManager.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
@@ -19,7 +20,6 @@
 #include "game/FlushMessageTextureCacheEntry.h"
 #include "game/Color4f.h"
 
-extern u8 g_frameTimeNeedsReset;
 #include "game/SetScreenFadeOverlayEasingType.h"
 extern s32 lbl_8029BC5C; /* the slideshow's own DVD asset-table entry, forwarded to LoadDvdAssetEntry - sibling of lbl_8029BC60 used elsewhere */
 

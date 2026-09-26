@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MainLoop.h"
 #include "game/ActorManager.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
@@ -17,7 +18,6 @@
 #include "game/FadeColors.h"
 #include "game/Color4f.h"
 
-extern s8 g_frameTimeNeedsReset;
 extern void *g_currentSaveSlot;
 extern void *lbl_8029C0F0; /* scorecard-screen context blob, see game/ScorecardState.c */
 

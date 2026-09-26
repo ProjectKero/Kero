@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/PicwickState.h"
 #include <dolphin/pad.h>
 #include "m2c_macros.h"
 #include "game/GameState.h"
@@ -69,7 +70,7 @@ extern const f64 lbl_8029DBB8;
  * large fn_8005B898/DrawPicwickScreenFrame-area 'Picwick' state functions") while
  * documenting a DIFFERENT table, and game/PicwickState_2.c's
  * `UpdatePicwickState` independently confirms the call chain: it
- * forwards to `UpdatePicwickScreenFrame(lbl_8029C0C0, arg)` (game/UpdatePicwickScreenFrame.c, now
+ * forwards to `UpdatePicwickScreenFrame(g_picwickState, arg)` (game/UpdatePicwickScreenFrame.c, now
  * decompiled - the real outer per-catch-up-frame pad-polling loop), which
  * in turn calls `fn_8005B898(ctx, ctx->pad0)` once per frame - this
  * function. `pad` is therefore always player 0's own cached PadSlot
