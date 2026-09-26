@@ -6,7 +6,7 @@
  * emits for `(x == 0xC) ? 0 : 2` - had to derive the real boolean sense
  * by hand-tracing the andc/nor/srawi sequence against retail's own
  * bytes). Also needed BOOL (not m2c's guessed u8/s8) for g_resetHandled,
- * matching its real declaration in src/main.c.
+ * matching its real declaration in game/main.c.
  *
  * This is table entry index 9 (0-based) of the 13-entry function-pointer
  * table at .data:0x8016F000-0x8016F034 documented in sweep_8009AA3C.c's

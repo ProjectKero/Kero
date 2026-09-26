@@ -1902,7 +1902,7 @@ game/ZeroField0x50AndReturn.c:
 game/ResetIndexedArraySlot.c:
 	.text       start:0x800AE1B8 end:0x800AE208
 
-main.c:
+game/main.c:
 	.text       start:0x800AE2D4 end:0x800AE4CC
 	.sbss       start:0x8029C04C end:0x8029C060
 
@@ -3755,13 +3755,13 @@ game/sweep/sweep_80137D7C.c:
 game/fn_80137E2C.c:
 	.text       start:0x80137E2C end:0x80138024
 
-dsp/fn_80138024.c:
+game/fn_80138024.c:
 	.text       start:0x80138024 end:0x80138B30
 
 game/fn_8013A4D4.c:
 	.text       start:0x8013A4D4 end:0x8013A5B8
 
-dsp/GenerateDomeConeMesh.c:
+game/GenerateDomeConeMesh.c:
 	.text       start:0x8013A8BC end:0x8013AFCC
 
 game/sweep/sweep_8013AFCC.c:

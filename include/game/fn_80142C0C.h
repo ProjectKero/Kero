@@ -1,5 +1,5 @@
-#ifndef DSP_FN_80142C0C
-#define DSP_FN_80142C0C
+#ifndef GAME_FN_80142C0C
+#define GAME_FN_80142C0C
 
 #include <dolphin/types.h>
 

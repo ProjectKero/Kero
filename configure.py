@@ -648,7 +648,7 @@ config.libs = [
         "cflags": cflags_base,
         "progress_category": "game",
         "objects": [
-            Object(NonMatching, "main.c"),  # main() is 100% (string-pool only); PollForResetOrDiscError 90.02%, remaining gap is compiler instruction-scheduling/register-reuse choices, not logic. (This file's .sbss triggers the benign "Alignment expected 8" SPLIT warning at g_resetInProgress - see file-top note.)
+            Object(NonMatching, "game/main.c"),  # main() is 100% (string-pool only); PollForResetOrDiscError 90.02%, remaining gap is compiler instruction-scheduling/register-reuse choices, not logic. (This file's .sbss triggers the benign "Alignment expected 8" SPLIT warning at g_resetInProgress - see file-top note.)
             Object(NonMatching, "game/sweep_data/sweep_data_80143640.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/GameStates.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/GameStates_3.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
@@ -1774,9 +1774,9 @@ config.libs = [
             Object(Matching, "game/ComputeTextLineWidth.c"),
             Object(NonMatching, "game/fn_80137E2C.c"),  # fn_80137E2C (0x80137E2C, size 0x78): given a tagged-variant record (index/kind/array), returns a pointer to the (index-1)th element of the array with a kind-dependent stride (1->0x10, 2->0x2c, 3->0x24). Was previously unclaimed, sole real caller (0x8002f994) itself still fully unclaimed.
             Object(Matching, "game/sweep/sweep_80137D7C.c"),
-            Object(NonMatching, "dsp/fn_80138024.c"),  # fn_80138024 (0x80138024-0x80138B30, size 0xB0C): first-time decompile - a 6-kind struct-repacking allocator. See file's own top comment.
+            Object(NonMatching, "game/fn_80138024.c"),  # fn_80138024 (0x80138024-0x80138B30, size 0xB0C): first-time decompile - a 6-kind struct-repacking allocator. See file's own top comment.
             Object(NonMatching, "game/fn_8013A4D4.c"),  # TrackedObj setup function (game/fn_800AD458.c's own fn_8013A4D4(actorManager->trackedObj, ...) loop) - first-time decompile of a previously fully-unclaimed gap. See file's own top comment.
-            Object(NonMatching, "dsp/GenerateDomeConeMesh.c"),  # fn_8013A8BC (0x8013A8BC-0x8013AFCC, size 0x710): first-time decompile - a procedural dome/cone mesh generator. See file's own top comment.
+            Object(NonMatching, "game/GenerateDomeConeMesh.c"),  # fn_8013A8BC (0x8013A8BC-0x8013AFCC, size 0x710): first-time decompile - a procedural dome/cone mesh generator. See file's own top comment.
             Object(Matching, "game/sweep/sweep_8013AFCC.c"),
             Object(Matching, "game/fn_8013AFD4.c"),
             Object(Matching, "game/fn_8013B0A4.c"),

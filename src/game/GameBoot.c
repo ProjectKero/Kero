@@ -195,7 +195,7 @@ extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sd
  *   game/RenderPipelineState.h) - this forced an unwanted float<->int
  *   conversion (fctiwz+stfd+lwz) that retail doesn't have; fixed to
  *   SetCopyClearParams(3, kTextClearDepthScale, 0), matching every other call site
- *   of this function project-wide (game/MainLoop.c, src/main.c,
+ *   of this function project-wide (game/MainLoop.c, game/main.c,
  *   game/DiscErrorMessage.c).
  * - This file's two `if (X == 0)` render-suppression guards, and the case-2
  *   `>=`-vs-`<` completion check's C shape (rewritten from an early

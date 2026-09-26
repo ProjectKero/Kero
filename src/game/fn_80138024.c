@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
-#include "dsp/fn_80138B30.h"
-#include "dsp/fn_80142C0C.h"
+#include "game/fn_80138B30.h"
+#include "game/fn_80142C0C.h"
 #include "game/fn_80140DE4.h"
 #include "game/fn_80143340.h"
 extern f32 lbl_8029FE60;
