@@ -61,7 +61,7 @@ void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s3
     SetTevOrderChannel(0, 4);
     MaybeFlushChannelState();
 
-    GXBegin(GX_QUADS, GX_VTXFMT0, (count * 4) & 0xFFFC);
+    GXBegin(GX_QUADS, GX_VTXFMT0, count * 4);
 
     curX = x;
     for (i = 0; i < count; i++, glyphs++) {

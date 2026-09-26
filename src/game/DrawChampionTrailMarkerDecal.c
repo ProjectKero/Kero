@@ -277,7 +277,7 @@ void DrawChampionTrailMarkerDecal(void *widget, void *a, void *b, void *c, s32 p
                 u8 *vert = list;
                 s32 n = kind;
 
-                GXBegin(kind == 3 ? GX_TRIANGLES : GX_QUADS, GX_VTXFMT7, (u16) kind);
+                GXBegin(kind == 3 ? GX_TRIANGLES : GX_QUADS, GX_VTXFMT7, kind);
 
                 do {
                     /* raw position + s16 uvw, real retail FIFO writes -

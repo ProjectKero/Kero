@@ -15,7 +15,7 @@
 void *MaybeDrawTripledTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;
 
-    GXBegin(GX_TRIANGLES, vtxfmt, (u16) (count * 3));
+    GXBegin(GX_TRIANGLES, vtxfmt, count * 3);
     for (i = 0; i < count; i++) {
         GXPosition1x16(*(u16 *) (data + 0));
         GXPosition1x16(*(u16 *) (data + 0));
@@ -56,7 +56,7 @@ void *MaybeDrawTripledTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
 void *MaybeDrawAlternatingTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;
 
-    GXBegin(GX_TRIANGLES, vtxfmt, (u16) (count * 3));
+    GXBegin(GX_TRIANGLES, vtxfmt, count * 3);
     for (i = 0; i < count; i++) {
         GXPosition1x16(*(u16 *) (data + 0));
         GXPosition1x16(*(u16 *) (data + 0));
@@ -93,7 +93,7 @@ void *MaybeDrawAlternatingTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
 void *MaybeDrawSparseTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;
 
-    GXBegin(GX_TRIANGLES, vtxfmt, (u16) (count * 3));
+    GXBegin(GX_TRIANGLES, vtxfmt, count * 3);
     for (i = 0; i < count; i++) {
         GXPosition1x16(*(u16 *) (data + 0));
         GXPosition1x16(*(u16 *) (data + 0));

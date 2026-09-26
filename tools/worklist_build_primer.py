@@ -75,6 +75,10 @@ Close every `GXBegin(...)` with `GXEnd();` after its last vertex write.
 `GXEnd` compiles to nothing in the release build, so it never shows up
 in disasm or m2c output: you have to add it yourself.
 
+`GXBegin`'s vertex count is a `u16` parameter, so the conversion is
+implicit. m2c writes it out as `(count * 4) & 0xFFFC` or
+`(u16) (count * 3)`; write just `count * 4`.
+
 ### Adding a new source file
 
 A new `src/<path>.c` only builds when **both** of these exist:

@@ -37,7 +37,7 @@ void MaybeDrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params
     s32 i;
 
     MaybeFlushChannelState();
-    GXBegin(GX_QUADS, GX_VTXFMT0, (count * 4) & 0xFFFC);
+    GXBegin(GX_QUADS, GX_VTXFMT0, count * 4);
 
     color.i = colorInt;
     r = color.b[0];

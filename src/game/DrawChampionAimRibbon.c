@@ -193,7 +193,7 @@ void DrawChampionAimRibbon(void *ctx, s32 flag) {
                 }
             }
 
-            GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (u16) (count * 2));
+            GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, count * 2);
 
             for (i = count; i > 0; i--) {
                 f32 color4[4];

@@ -19,7 +19,7 @@ void *DrawUnrolledDoubledQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     u8 *tmp;
     s32 i;
 
-    GXBegin(GX_QUADS, vtxfmt, (u16) (count * 4));
+    GXBegin(GX_QUADS, vtxfmt, count * 4);
     for (i = 0; i < count; i++) {
         GXPosition1x16(*(u16 *) (data + 0));
         GXPosition1x16(*(u16 *) (data + 0));

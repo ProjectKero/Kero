@@ -83,7 +83,7 @@ s32 fn_80033380(void *actor, void *widget) {
             temp_r31 = M2C_FIELD(temp_r29, u16 *, 2);
             var_r29 = temp_r29 + 4;
             if ((s32) temp_r30_2 > 0) {
-                GXBegin(GX_TRIANGLES, GX_VTXFMT0, (u16) (temp_r30_2 * 3));
+                GXBegin(GX_TRIANGLES, GX_VTXFMT0, temp_r30_2 * 3);
                 temp_f5 = 15.0f - temp_f28;
                 var_ctr = temp_r30_2;
                 if ((s32) temp_r30_2 > 0) {
@@ -171,7 +171,7 @@ s32 fn_80033380(void *actor, void *widget) {
                 GXEnd();
             }
             if ((s32) temp_r31 > 0) {
-                GXBegin(GX_QUADS, GX_VTXFMT0, (temp_r31 * 4) & 0xFFFC);
+                GXBegin(GX_QUADS, GX_VTXFMT0, temp_r31 * 4);
                 temp_f1 = 15.0f - temp_f28;
                 var_ctr = temp_r31;
                 if ((s32) temp_r31 > 0) {
@@ -288,7 +288,7 @@ s32 fn_80033380(void *actor, void *widget) {
             temp_r29_2 = M2C_FIELD(temp_r30, u16 *, 2);
             var_r30 = temp_r30 + 4;
             if ((s32) temp_r31 > 0) {
-                GXBegin(GX_TRIANGLES, GX_VTXFMT0, (u16) (temp_r31 * 3));
+                GXBegin(GX_TRIANGLES, GX_VTXFMT0, temp_r31 * 3);
                 temp_f5 = 15.0f - temp_f28;
                 var_ctr = temp_r31;
                 if ((s32) temp_r31 > 0) {
@@ -373,7 +373,7 @@ s32 fn_80033380(void *actor, void *widget) {
                 GXEnd();
             }
             if ((s32) temp_r29_2 > 0) {
-                GXBegin(GX_QUADS, GX_VTXFMT0, (temp_r29_2 * 4) & 0xFFFC);
+                GXBegin(GX_QUADS, GX_VTXFMT0, temp_r29_2 * 4);
                 temp_f1 = 15.0f - temp_f28;
                 var_ctr = temp_r29_2;
                 if ((s32) temp_r29_2 > 0) {
@@ -494,7 +494,7 @@ s32 fn_80033380(void *actor, void *widget) {
         temp_r31 = M2C_FIELD(temp_r30_3, u16 *, 2);
         var_r30 = temp_r30_3 + 4;
         if ((s32) temp_r29_3 > 0) {
-            GXBegin(GX_TRIANGLES, GX_VTXFMT0, (u16) (temp_r29_3 * 3));
+            GXBegin(GX_TRIANGLES, GX_VTXFMT0, temp_r29_3 * 3);
             temp_f5 = 15.0f - temp_f28;
             var_ctr = temp_r29_3;
             if ((s32) temp_r29_3 > 0) {
@@ -582,7 +582,7 @@ s32 fn_80033380(void *actor, void *widget) {
             GXEnd();
         }
         if ((s32) temp_r31 > 0) {
-            GXBegin(GX_QUADS, GX_VTXFMT0, (temp_r31 * 4) & 0xFFFC);
+            GXBegin(GX_QUADS, GX_VTXFMT0, temp_r31 * 4);
             temp_f1 = 15.0f - temp_f28;
             var_ctr = temp_r31;
             if ((s32) temp_r31 > 0) {

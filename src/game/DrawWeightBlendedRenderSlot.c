@@ -123,7 +123,7 @@ void DrawWeightBlendedRenderSlot(void *ctx, void *widget) {
             vtx = header + 4;
 
             if ((s32) triCount > 0) {
-                GXBegin(GX_TRIANGLES, GX_VTXFMT0, (u16) (triCount * 3));
+                GXBegin(GX_TRIANGLES, GX_VTXFMT0, triCount * 3);
                 for (i = 0; i < (s32) triCount; i++) {
                     WRITE_VTX_ATTR_PAIR(*(u16 *) (vtx + 0), *(u16 *) (vtx + 2), weightCount);
                     WRITE_VTX_ATTR_PAIR(*(u16 *) (vtx + 4), *(u16 *) (vtx + 6), weightCount);
@@ -134,7 +134,7 @@ void DrawWeightBlendedRenderSlot(void *ctx, void *widget) {
             }
 
             if ((s32) quadCount > 0) {
-                GXBegin(GX_QUADS, GX_VTXFMT0, (u16) ((quadCount * 4) & 0xFFFC));
+                GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
                 for (i = 0; i < (s32) quadCount; i++) {
                     WRITE_VTX_ATTR_PAIR(*(u16 *) (vtx + 0), *(u16 *) (vtx + 2), weightCount);
                     WRITE_VTX_ATTR_PAIR(*(u16 *) (vtx + 4), *(u16 *) (vtx + 6), weightCount);
@@ -166,7 +166,7 @@ void DrawWeightBlendedRenderSlot(void *ctx, void *widget) {
             vtx = header + 4;
 
             if ((s32) triCount > 0) {
-                GXBegin(GX_TRIANGLES, GX_VTXFMT0, (u16) (triCount * 3));
+                GXBegin(GX_TRIANGLES, GX_VTXFMT0, triCount * 3);
                 for (i = 0; i < (s32) triCount; i++) {
                     WRITE_VTX_ATTR_PAIR(*(u16 *) (vtx + 0), *(u16 *) (vtx + 0), weightCount);
                     WRITE_VTX_ATTR_PAIR(*(u16 *) (vtx + 2), *(u16 *) (vtx + 2), weightCount);
@@ -177,7 +177,7 @@ void DrawWeightBlendedRenderSlot(void *ctx, void *widget) {
             }
 
             if ((s32) quadCount > 0) {
-                GXBegin(GX_QUADS, GX_VTXFMT0, (u16) ((quadCount * 4) & 0xFFFC));
+                GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
                 for (i = 0; i < (s32) quadCount; i++) {
                     WRITE_VTX_ATTR_PAIR(*(u16 *) (vtx + 0), *(u16 *) (vtx + 0), weightCount);
                     WRITE_VTX_ATTR_PAIR(*(u16 *) (vtx + 2), *(u16 *) (vtx + 2), weightCount);

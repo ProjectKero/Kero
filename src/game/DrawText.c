@@ -161,7 +161,7 @@ s32 DrawText(char *text, s32 colorArg, void *unused, f32 scale, f32 centerX, f32
     b = color.b[2];
 
     MaybeFlushChannelState();
-    GXBegin(GX_QUADS, GX_VTXFMT0, (count * 4) & 0xFFFC);
+    GXBegin(GX_QUADS, GX_VTXFMT0, count * 4);
 
     if (lbl_8029EAF0 != scale) {
         for (i = 0; i < count; i++) {

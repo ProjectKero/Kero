@@ -16,7 +16,7 @@
 void *DrawTripledQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;
 
-    GXBegin(GX_QUADS, vtxfmt, (u16) (count * 4));
+    GXBegin(GX_QUADS, vtxfmt, count * 4);
     for (i = 0; i < count; i++) {
         GXPosition1x16(*(u16 *) (data + 0));
         GXPosition1x16(*(u16 *) (data + 0));
@@ -60,7 +60,7 @@ void *DrawTripledQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
 void *DrawAlternatingQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;
 
-    GXBegin(GX_QUADS, vtxfmt, (u16) (count * 4));
+    GXBegin(GX_QUADS, vtxfmt, count * 4);
     for (i = 0; i < count; i++) {
         GXPosition1x16(*(u16 *) (data + 0));
         GXPosition1x16(*(u16 *) (data + 0));
@@ -100,7 +100,7 @@ void *DrawAlternatingQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
 void *DrawSparseQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;
 
-    GXBegin(GX_QUADS, vtxfmt, (u16) (count * 4));
+    GXBegin(GX_QUADS, vtxfmt, count * 4);
     for (i = 0; i < count; i++) {
         GXPosition1x16(*(u16 *) (data + 0));
         GXPosition1x16(*(u16 *) (data + 0));

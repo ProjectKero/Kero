@@ -66,7 +66,7 @@ void DrawWeightBlendedColorAttributes(void *ctx, s32 node, s32 weightCount, s32 
     triCount = *(u8 *) (c + node + 0x54);
     if ((s32) triCount > 0) {
         vtx = *(u8 **) (c + node * 4 + 0x94);
-        GXBegin(GX_TRIANGLES, GX_VTXFMT0, (u16) (triCount * 3));
+        GXBegin(GX_TRIANGLES, GX_VTXFMT0, triCount * 3);
         if (extraColor != 0) {
             for (i = 0; i < (s32) triCount; i++) {
                 WRITE_VTX_BYTE(*(u8 *) (vtx + 0), 3, weightCount);
@@ -88,7 +88,7 @@ void DrawWeightBlendedColorAttributes(void *ctx, s32 node, s32 weightCount, s32 
     quadCount = *(u8 *) (c + node + 0x194);
     if ((s32) quadCount > 0) {
         vtx = *(u8 **) (c + node * 4 + 0x1D4);
-        GXBegin(GX_QUADS, GX_VTXFMT0, (u16) ((quadCount * 4) & 0xFFFC));
+        GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
         if (extraColor != 0) {
             for (i = 0; i < (s32) quadCount; i++) {
                 WRITE_VTX_BYTE(*(u8 *) (vtx + 0), 3, weightCount);
