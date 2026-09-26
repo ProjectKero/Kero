@@ -162,7 +162,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         } else {
             var_r3 = arg0->colorB;
         }
-        DrawTextGlyphs((u32) var_r3, (char *) var_r26->textPtr, (f32) var_r24_2, (f32) var_r25, lbl_8029EE90);
+        DrawTextGlyphs((u32) var_r3, var_r26->text, (f32) var_r24_2, (f32) var_r25, lbl_8029EE90);
         if (var_r26->flags & 8) {
             var_r30 = var_r24_3;
         }

@@ -13,7 +13,7 @@ typedef struct WidgetEntry {
     u8  flags;    /* +0x04 - bit 0: text-color select, bit 3: record row index */
     u8  kind;     /* +0x05 - 1-based row index; 0 = no quad row */
     u16 bitIndex; /* +0x06 - highlight-row bit (lhz) */
-    s32 textPtr;  /* +0x08 - text pointer passed to DrawTextGlyphs */
+    char *text;   /* +0x08 - passed to DrawTextGlyphs */
 } WidgetEntry; /* 0x0C */
 
 /* The pad-trigger popup record DrawScoreboardMessageText draws (fn_800BF0A8
@@ -26,7 +26,7 @@ typedef struct PadTriggerPopupRecord {
     s16 posY;                       /* +0x02 */
     u8  pad04[8];                   /* +0x04 */
     u8  entryCount;                 /* +0x0C - current entry count, max 16 */
-    u8  pad0D;                      /* +0x0D - flagged count (AppendWidgetEntry) */
+    u8  flaggedCount;               /* +0x0D - entries appended with a flag (AppendWidgetEntry) */
     u8  screenKind;                 /* +0x0E - 0-11 caption selector */
     u8  pad0F;                      /* +0x0F */
     u8  pad10[4];                   /* +0x10 - setup writes -1 here */
