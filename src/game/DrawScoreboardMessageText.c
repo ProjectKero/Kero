@@ -35,7 +35,7 @@ extern u8 lbl_80250130[];
 /**
  * @note Address: 0x800BF0FC
  * @note Size: 0x850
- * @note Match: 75.32% (fuzzy)
+ * @note Match: 73.54% (fuzzy)
  *
  * Real message/scoreboard text-and-quad draw helper, dispatching on
  * `arg0->0xE` (a "screen kind" selector, 0-11) to pick which per-kind
@@ -51,42 +51,42 @@ extern u8 lbl_80250130[];
  * paired-single content, zero M2C_ERROR spots. `DrawTextGlyphs`'s 3rd
  * `size` argument (always the literal 0x12 here) is a confirmed-dead
  * parameter per that function's own doc comment, dropped here to match
- * its real 5-arg signature. NonMatching first pass - real struct shapes
- * for `arg0`'s per-entry array and `lbl_80250130`'s own data blob kept
- * as raw offset casts, not independently confirmed.
+ * its real 5-arg signature. NonMatching first pass - `arg0` is the
+ * PadTriggerPopupRecord from the header (entry array modeled); `lbl_80250130`'
+ * own data blob kept as raw offset casts, not independently confirmed.
  */
-s32 DrawScoreboardMessageText(void *arg0, s32 arg1) {
+s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     Mtx44 mtx;
     s32 var_r24, var_r25, var_r26_2, var_r27_2, var_r28, var_r30;
     s32 var_r24_2, var_r24_3, var_r3;
-    void *var_r25_2, *var_r26, *var_r27;
+    WidgetEntry *var_r25_2, *var_r26, *var_r27;
     u8 temp_r0_2;
 
     Mtx44Identity(mtx);
-    mtx[3][0] = (f32) M2C_FIELD(arg0, s16 *, 0);
-    mtx[3][1] = (f32) M2C_FIELD(arg0, s16 *, 2);
+    mtx[3][0] = (f32) arg0->posX;
+    mtx[3][1] = (f32) arg0->posY;
     SetChannelMtx(0, mtx);
     BindTextTexture(arg1);
     MaybeResetTevStage(0);
     MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-    fn_800C0294(lbl_80250130 + ((M2C_FIELD(arg0, u8 *, 0xE) * 8) & 0x7F8), 2, 3, M2C_FIELD(arg0, u8 *, 0xE));
+    fn_800C0294(lbl_80250130 + ((arg0->screenKind * 8) & 0x7F8), 2, 3, arg0->screenKind);
 
-    var_r27 = arg0;
+    var_r27 = arg0->entries;
     var_r24 = 0;
     var_r28 = 0x33;
-    while (var_r24 < (s32) M2C_FIELD(arg0, u8 *, 0xC)) {
-        u8 entryKind = M2C_FIELD(var_r27, u8 *, 0x49);
+    while (var_r24 < (s32) arg0->entryCount) {
+        u8 entryKind = var_r27->kind;
         if ((s32) entryKind > 0) {
             DrawQuadOffsetXY((TexturedRect *) (lbl_80250130 + 0x60 + ((entryKind - 1) * 0x10)), 1, 0x2E, var_r28);
         }
-        var_r27 = (u8 *) var_r27 + 0xC;
+        var_r27 += 1;
         var_r28 += 0x18;
         var_r24 += 1;
     }
 
     SetFontAtlas(0);
-    switch ((u8) M2C_FIELD(arg0, u8 *, 0xE)) {
+    switch (arg0->screenKind) {
     case 2:
         MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
         MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
@@ -123,7 +123,7 @@ s32 DrawScoreboardMessageText(void *arg0, s32 arg1) {
         fn_800C06AC(0x62, 0xB, 0x79, 4, 0x10E, 0xB, 0xF1, 4);
         MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
         MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
-        DrawTextGlyphs(0x1E6173FF, (char *) M2C_FIELD(&lbl_80169D30[M2C_FIELD(arg0, u8 *, 0xE)], s32 *, -0x18), lbl_8029EE98, lbl_8029EE8C, lbl_8029EE90);
+        DrawTextGlyphs(0x1E6173FF, (char *) M2C_FIELD(&lbl_80169D30[arg0->screenKind], s32 *, -0x18), lbl_8029EE98, lbl_8029EE8C, lbl_8029EE90);
         var_r24_2 = 0x64;
         var_r25 = 0x38;
         break;
@@ -153,20 +153,20 @@ s32 DrawScoreboardMessageText(void *arg0, s32 arg1) {
         break;
     }
 
-    var_r26 = arg0;
+    var_r26 = arg0->entries;
     var_r30 = -1;
     var_r24_3 = 0;
-    while (var_r24_3 < (s32) M2C_FIELD(arg0, u8 *, 0xC)) {
-        if (M2C_FIELD(var_r26, u8 *, 0x48) & 1) {
-            var_r3 = M2C_FIELD(arg0, s32 *, 0x14);
+    while (var_r24_3 < (s32) arg0->entryCount) {
+        if (var_r26->flags & 1) {
+            var_r3 = arg0->colorA;
         } else {
-            var_r3 = M2C_FIELD(arg0, s32 *, 0x1C);
+            var_r3 = arg0->colorB;
         }
-        DrawTextGlyphs((u32) var_r3, (char *) M2C_FIELD(var_r26, s32 *, 0x4C), (f32) var_r24_2, (f32) var_r25, lbl_8029EE90);
-        if (M2C_FIELD(var_r26, u8 *, 0x48) & 8) {
+        DrawTextGlyphs((u32) var_r3, (char *) var_r26->textPtr, (f32) var_r24_2, (f32) var_r25, lbl_8029EE90);
+        if (var_r26->flags & 8) {
             var_r30 = var_r24_3;
         }
-        var_r26 = (u8 *) var_r26 + 0xC;
+        var_r26 += 1;
         var_r25 += 0x18;
         var_r24_3 += 1;
     }
@@ -174,7 +174,7 @@ s32 DrawScoreboardMessageText(void *arg0, s32 arg1) {
     MaybeResetTevStage(0);
     MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-    temp_r0_2 = M2C_FIELD(arg0, u8 *, 0xE);
+    temp_r0_2 = arg0->screenKind;
     if ((temp_r0_2 >= 3U) && (temp_r0_2 < 0xAU)) {
         void *entry = (u8 *) lbl_8029C0A8 + 0x184;
         if ((s32) M2C_FIELD(lbl_8029C0A8, s32 *, 0x188) == -1) {
@@ -182,24 +182,24 @@ s32 DrawScoreboardMessageText(void *arg0, s32 arg1) {
         }
         BindTextTexture(M2C_FIELD(entry, s32 *, 8));
         MaybeFlushChannelState();
-        if ((u8) M2C_FIELD(arg0, u8 *, 0xE) == 5) {
+        if (arg0->screenKind == 5) {
             DrawQuadOffsetXY((TexturedRect *) (lbl_80250130 + 0xB8), 1, 0x29, var_r30 * 0x18);
         } else {
             DrawQuadOffsetY((TexturedRect *) (lbl_80250130 + 0xB8), 1, var_r30 * 0x18);
         }
-        if ((u8) M2C_FIELD(arg0, u8 *, 0xE) >= 6U) {
+        if (arg0->screenKind >= 6U) {
             u8 *base = lbl_80250130 + 0xB8;
             var_r27_2 = 0;
-            var_r25_2 = arg0;
+            var_r25_2 = arg0->entries;
             var_r26_2 = 0;
-            while (var_r27_2 < (s32) M2C_FIELD(arg0, u8 *, 0xC)) {
-                u64 mask = __shl2i(0, 1, M2C_FIELD(var_r25_2, u16 *, 0x4A));
+            while (var_r27_2 < (s32) arg0->entryCount) {
+                u64 mask = __shl2i(0, 1, var_r25_2->bitIndex);
                 if ((((M2C_FIELD(g_currentSaveSlot, s32 *, 0xC4) & (s32) mask) ^ 0) | ((M2C_FIELD(g_currentSaveSlot, s32 *, 0xC0) & (s32) mask) ^ 0)) != 0) {
                     DrawQuadOffsetY((TexturedRect *) (base + 0x30), 1, var_r26_2);
                 } else {
                     DrawQuadOffsetY((TexturedRect *) (base + 0x40), 1, var_r26_2);
                 }
-                var_r25_2 = (u8 *) var_r25_2 + 0xC;
+                var_r25_2 += 1;
                 var_r26_2 += 0x18;
                 var_r27_2 += 1;
             }
