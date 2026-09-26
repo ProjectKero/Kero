@@ -233,4 +233,8 @@ typedef struct LevelTransitionParams {
 
 extern LevelTransitionParams g_levelTransitionParams;
 
+/* Every ordered pair of distinct values 0-2, for (mode0, mode1); picked by a
+ * random 0-5 roll in character select and by fn_80085054. */
+extern u8 lbl_80169560[6][2];
+
 #endif

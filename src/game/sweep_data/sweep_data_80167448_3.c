@@ -57,6 +57,7 @@
 #include "game/GameState.h"
 #include "game/MovementKindParams.h"
 #include "game/AimReactionTable.h"
+#include "game/LevelTransitionParams.h"
 
 #pragma force_active on
 
@@ -572,8 +573,8 @@ u32 lbl_80169554[3] = {
     0x01190100, 0x010800e3, 0x00db0000,
 };
 
-u32 lbl_80169560[3] = {
-    0x00010002, 0x01000102, 0x02000201,
+u8 lbl_80169560[6][2] = {
+    {0, 1}, {0, 2}, {1, 0}, {1, 2}, {2, 0}, {2, 1},
 };
 
 /* ---- formerly game/BannerLocalizedText.c (same retail translation unit) ---- */
