@@ -12,6 +12,15 @@ if ! ninja build/GKREB2/ok > /tmp/kero_check_ok.log 2>&1; then
 fi
 ninja build/GKREB2/report.json > /tmp/kero_check_report.log 2>&1 || { echo "BROKEN: report.json"; echo "SCORE: 0"; exit 2; }
 
+# Non-fatal source hygiene: cp1252-era bytes would otherwise surface as a
+# UnicodeDecodeError crash inside the list-building tools, not here.
+if UTF8=$(python tools/check_utf8.py 2>&1); then
+    echo "utf8_audit: $UTF8"
+else
+    echo "WARNING: non-UTF-8 source(s) found:"
+    echo "$UTF8" | sed 's/^/  /'
+fi
+
 DIS=$(python tools/scan_scattered_externs.py --disagreements-only 2>/dev/null \
       | sed -n 's/^signature disagreements.*: \([0-9]\+\).*/\1/p')
 DIS=${DIS:-999}
