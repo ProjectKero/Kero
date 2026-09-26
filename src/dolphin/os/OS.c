@@ -60,7 +60,9 @@ const char* __OSVersion = "<< Dolphin SDK - OS\trelease build: "BUILD_DATE" "RBU
 
 static DVDDriveInfo DriveInfo;
 static DVDCommandBlock DriveBlock;
+#if SDK_REVISION >= 0
 OSExecParams __OSRebootParams;
+#endif
 
 extern u32 __DVDLongFileNameFlag;
 extern u32 __PADSpec;
@@ -76,6 +78,8 @@ static u32 BI2DebugFlagHolder;
 
 OSTime __OSStartTime;
 BOOL __OSInIPL;
+void* __OSSavedRegionStart;
+void* __OSSavedRegionEnd;
 void (**OSExceptionTable)(u8, OSContext*);
 BOOL AreWeInitialized;
 f32 ZeroPS[2];
@@ -214,9 +218,6 @@ u32 OSGetConsoleType(void) {
 
 void ClearArena(void)
 {
-    void* end;
-    void* start;
-
     if (OSGetResetCode() != 0x80000000) {
         __OSSavedRegionStart = 0;
         __OSSavedRegionEnd = 0;
@@ -224,11 +225,9 @@ void ClearArena(void)
         return;
     }
 
-    start = ((*(void**) 0x812FDFF0));
-    end = ((*(void**) 0x812FDFEC));
-    __OSSavedRegionStart = start;
-    __OSSavedRegionEnd = end;
-    if (start == NULL) {
+    __OSSavedRegionStart = (void*) BOOT_REGION_START;
+    __OSSavedRegionEnd = (void*) BOOT_REGION_END;
+    if (BOOT_REGION_START == 0) {
         memset(OSGetArenaLo(), 0, (u32) OSGetArenaHi() - (u32) OSGetArenaLo());
         return;
     }

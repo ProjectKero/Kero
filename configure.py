@@ -424,7 +424,7 @@ config.libs = [
         "progress_category": "sdk",
         "objects": [
             Object(Matching, "dolphin/os/init/__start.c"),
-            Object(NonMatching, "dolphin/os/OS.c"),  # File-fusion of OS_1.c+OS.c. ClearArena: 5/74 instructions differ, a persistent r0/r3/r4 register-allocation swap - reconfirmed a genuine plateau via a 257k-iteration permuter run (2026-09-11), not closable. __OSGetDIConfig: needed a LOCAL AT_ADDRESS(0xCC006000) on the __DIRegs extern, not just `extern vu32 __DIRegs[16];`. OSInit: real gap is retail keeping a 3rd nonvolatile register resident for an unclaimed anonymous string-literal blob; not applied since the blob has no name/type to declare a caching local against. OSExceptionInit: TRUE 100% once __OSVersion got a real definition (every sibling SDK module defines its own banner string in-file). AreWeInitialized/BI2DebugFlag/BI2DebugFlagHolder need scope:global in symbols.txt (were scope:local, the _ADDRESS-suffix footgun). __ArenaLo/__ArenaHi are real linker-provided far symbols, not sda21. __OSFPRInit: TRUE 100% - retail's real asm encodes `lfd f0, ZeroF(r0)`, not `r13` (a genuine SDK asm quirk; the sda21 relocation patches correctly regardless). .sdata claim now extends to 0x8029BE04, covering the pooled `"%08x\n"` literal (OSInit's own console-type diagnostic) plus its 2-byte alignment pad.
+            Object(Matching, "dolphin/os/OS.c"),
             Object(Matching, "dolphin/os/OSAlarm.c"),
             Object(Matching, "dolphin/os/OSAlloc.c"),
             Object(Matching, "dolphin/os/OSRtc.c"),

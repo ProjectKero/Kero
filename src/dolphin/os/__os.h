@@ -16,6 +16,10 @@ void __OSPSInit(void);
 // OSAlloc
 extern volatile int __OSCurrHeap;
 
+/* Save-region bounds the IPL preserves across a reboot. */
+extern u32 BOOT_REGION_START AT_ADDRESS(0x812FDFF0);
+extern u32 BOOT_REGION_END AT_ADDRESS(0x812FDFEC);
+
 // OSAudioSystem
 void __OSInitAudioSystem(void);
 void __OSStopAudioSystem(void);

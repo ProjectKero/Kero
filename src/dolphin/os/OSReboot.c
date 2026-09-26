@@ -16,12 +16,9 @@
 /* real SDK value, verbatim (pikmin2 include/Dolphin/OS/OSBootInfo.h) */
 #define OS_BOOTROM_ADDR 0x81300000
 
-/* Boot-region markers the IPL reads to preserve the save-state window across
- * a reboot, and the OS-side "reboot in progress" latch - real SDK addresses,
+/* The OS-side "reboot in progress" latch - real SDK addresses,
  * verbatim (projectPiki/pikmin2 src/Dolphin/os/OSReboot.c). OS_REBOOT_BOOL is
  * a real u8 (confirmed via disasm - stb at 0x800d43fc, not a guess). */
-extern u32 BOOT_REGION_START AT_ADDRESS(0x812FDFF0);
-extern u32 BOOT_REGION_END AT_ADDRESS(0x812FDFEC);
 extern u32 OS_RESET_CODE AT_ADDRESS(0x800030F0);
 extern u8 OS_REBOOT_BOOL AT_ADDRESS(0x800030E2);
 

@@ -50,18 +50,6 @@
  * only sizes need to be correct. Real names are preserved in each
  * declaration's own comment for future reference. */
 
-OSTime __OSStartTime;  /* was lbl_8029C1F8 */
-int __OSInIPL;  /* was lbl_8029C1F0 */
-void *__OSSavedRegionStart;  /* size 0x4 */
-void *__OSSavedRegionEnd;  /* was lbl_8029C1E8, size 0x4 */
-u8 OSExceptionTable[0x4];  /* was lbl_8029C1E4 */
-u8 AreWeInitialized[0x4];  /* was lbl_8029C1E0 */
-u8 ZeroPS[0x8];  /* was lbl_8029C1D8 */
-u8 ZeroF[0x8];  /* was lbl_8029C1D0 */
-int __OSIsGcam;  /* was lbl_8029C1CC */
-u8 BI2DebugFlagHolder[0x4];  /* was lbl_8029C1C8 */
-u8 BI2DebugFlag[0x4];  /* was lbl_8029C1C4 */
-u8 BootInfo_OS[0x4];  /* was lbl_8029C1C0 */
 RingBuffer *g_textStringData;
 RingBuffer *g_fontAtlasData;
 void *g_songBankBuffer;

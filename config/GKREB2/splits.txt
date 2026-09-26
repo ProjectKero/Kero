@@ -1907,7 +1907,7 @@ main.c:
 	.sbss       start:0x8029C04C end:0x8029C060
 
 game/OSInternalStateGap1a.c:
-	.sbss       start:0x8029C060 end:0x8029C200
+	.sbss       start:0x8029C060 end:0x8029C1C0
 
 game/DvdDriveStatusThread.c:
 	.text       start:0x800AE4CC end:0x800AE5AC
@@ -2651,6 +2651,7 @@ dolphin/os/OS.c:
 	.data       start:0x80257520 end:0x80257718
 	.bss        start:0x80269E80 end:0x80269ED0
 	.sdata      start:0x8029BDF8 end:0x8029BE08
+	.sbss       start:0x8029C1C0 end:0x8029C200
 
 dolphin/os/OSAlarm.c:
 	.text       start:0x800CF9F4 end:0x800D0150

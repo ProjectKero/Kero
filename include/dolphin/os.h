@@ -211,7 +211,9 @@ void* OSUncachedToCached(void* ucaddr);
 // unsorted externs
 extern OSTime __OSGetSystemTime(void);
 __declspec(weak) extern int __OSIsGcam;
+#if SDK_REVISION >= 0
 extern OSExecParams __OSRebootParams;
+#endif
 extern OSTime __OSStartTime;
 extern int __OSInIPL;
 
