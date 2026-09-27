@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8003E3D4
  * @note Size: 0x68
- * @note Match: 88.46% (3 of 26 instructions differ)
+ * @note Match: 100.00% (fuzzy)
  *
  * Previously fully-unclaimed. ~16 real call sites project-wide, always
  * as `fn_8003E3D4(ctx, x)` where `x` is a real, confirmed DEAD argument
@@ -45,7 +45,8 @@ s32 fn_8003E3D4(void *ctx, void *unused) {
         return 0;
     }
 
-    if ((s8) node[0x17] == 0xA) {
+    switch ((s8) node[0x17]) {
+    case 0xA:
         return MaybeResetActorCounterByte0x1EToOne_1((Actor *) node);
     }
 

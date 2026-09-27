@@ -24,7 +24,7 @@ void fn_8004DB48(void) {
 /**
  * @note Address: 0x8004DB58
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Byte-for-byte identical shape to
  * game/ResetActorCounterByte0x1D.c's
@@ -33,7 +33,7 @@ void fn_8004DB48(void) {
  * operate on: sets the actor's own extra-data +0x1E byte counter to
  * 1, then returns the new value.
  */
-u8 MaybeResetActorCounterByte0x1EToOne_1(Actor *actor) {
+s32 MaybeResetActorCounterByte0x1EToOne_1(Actor *actor) {
     u8 *extraData = actor->extraData;
     extraData[0x1E] = 1;
     return extraData[0x1E];
