@@ -1059,6 +1059,9 @@ game/ScorecardState.c:
 game/ScorecardStateInit.c:
 	.text       start:0x80075FB0 end:0x800767B8
 
+game/fn_800767B8.c:
+	.text       start:0x800767B8 end:0x80076994
+
 game/sweep/sweep_80076B48.c:
 	.text       start:0x80076B48 end:0x80076B50
 
