@@ -62,23 +62,21 @@ void EvaluateCurveChannel(CurveChannel *channel, s32 valueCount, f32 *out, f32 f
             inScale = (f32) span / (next[1].frame - keyFrame);
         }
         for (i = 0; i < valueCount; i++) {
-            f32 p0 = key->values[i];
-            f32 p1 = next->values[i];
-            f32 delta = p1 - p0;
+            f32 delta = next->values[i] - key->values[i];
             f32 outTangent;
             f32 inTangent;
 
             if (key->frame == 0) {
                 outTangent = delta * (0.5f * (outA + outB));
             } else {
-                outTangent = outScale * (outA * (p0 - key[-1].values[i]) + outB * delta);
+                outTangent = outScale * (outA * (key->values[i] - key[-1].values[i]) + outB * delta);
             }
             if (next->frame == channel->lastFrame) {
                 inTangent = delta * (0.5f * (inA + inB));
             } else {
-                inTangent = inScale * (inA * delta + inB * (next[1].values[i] - p1));
+                inTangent = inScale * (inA * delta + inB * (next[1].values[i] - next->values[i]));
             }
-            out[i] = inTangent * basis[3] + (outTangent * basis[2] + (basis[0] * p0 + basis[1] * p1));
+            out[i] = inTangent * basis[3] + (outTangent * basis[2] + (basis[0] * key->values[i] + basis[1] * next->values[i]));
         }
     }
 }
