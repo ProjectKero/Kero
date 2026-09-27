@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_80081290(void *wizard, u8 slotByte);
+s32 fn_80081290(void *wizard, s32 slot);
 
 #endif
