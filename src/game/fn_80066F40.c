@@ -29,7 +29,7 @@ extern u8 lbl_8029BD30[8];      /* {1,2,3,0,0,0,0,0} - a "pick 1 of 3 real
 /**
  * @note Address: 0x80066F40
  * @note Size: 0x398
- * @note Match: 82.17% (fuzzy)
+ * @note Match: 83.04% (fuzzy)
  *
  * Per-frame state machine for the actor kind game/fn_80074248.c's own
  * sibling family spawns into (same `extra->0x74`/state-at-`+0x24`/
@@ -135,7 +135,7 @@ void fn_80066F40(void *a, Actor *self) {
             }
 
             if (result != 0) {
-                if (owner->flags & 0x800000) {
+                if ((*(Actor **) (extra + 0x50))->flags & 0x800000) {
                     fn_80134D70((s32) g_scene->eventRecords, owner->unk18, owner, 1);
                 }
                 SetActorStateAndForward((s32) target, -1, 1);
@@ -172,7 +172,7 @@ void fn_80066F40(void *a, Actor *self) {
         if (*(s32 *) (ownerExtra + 0xbc) == 4) {
             *(u32 *) ownerExtra |= 0x40000000;
             if (*(u32 *) ownerExtra & 0x80000000U) {
-                if (owner->flags & 0x800000) {
+                if ((*(Actor **) (extra + 0x50))->flags & 0x800000) {
                     fn_80134D70((s32) g_scene->eventRecords, owner->unk18, owner, 2);
                 }
                 *(u32 *) ownerExtra &= ~3U;
@@ -230,7 +230,7 @@ void fn_80066F40(void *a, Actor *self) {
 /**
  * @note Address: 0x800672D8
  * @note Size: 0x23C
- * @note Match: 77.66% (fuzzy)
+ * @note Match: 80.19% (fuzzy)
  *
  * Only caller is this file's own `fn_80066F40`'s state-3 case (tail
  * call, `fn_800672D8(a, self, extra)`); `a`/`self` (the first 2 params)
@@ -303,7 +303,7 @@ void fn_800672D8(void *a, Actor *self, void *extra) {
         fn_80022108(target, 0, speed, lbl_8029DDEC);
 
         *(s32 *) (rec + 0x1c) = 0;
-        if (owner->flags & 0x800000) {
+        if ((*(Actor **) (rec + 0x50))->flags & 0x800000) {
             fn_80134D70((s32) g_scene->eventRecords, owner->unk18, owner, 7);
         }
         owner->flags &= ~4;
@@ -324,7 +324,7 @@ void fn_800672D8(void *a, Actor *self, void *extra) {
             }
         }
 
-        if (owner->flags & 0x800000) {
+        if ((*(Actor **) (rec + 0x50))->flags & 0x800000) {
             fn_80134D70((s32) g_scene->eventRecords, owner->unk18, owner, 5);
         }
         MaybePlayUISound(0x160);
@@ -333,14 +333,14 @@ void fn_800672D8(void *a, Actor *self, void *extra) {
     }
 
     if (*(u32 *) (ownerExtra + 0xb8) >= 1000 && !(*(u16 *) (rec + 0x26) & 0x1)) {
-        if (owner->flags & 0x800000) {
+        if ((*(Actor **) (rec + 0x50))->flags & 0x800000) {
             fn_80134D70((s32) g_scene->eventRecords, owner->unk18, owner, 3);
         }
         *(u16 *) (rec + 0x26) |= 0x1;
     }
 
     if (*(u32 *) (ownerExtra + 0xb8) >= 2000 && !(*(u16 *) (rec + 0x26) & 0x2)) {
-        if (owner->flags & 0x800000) {
+        if ((*(Actor **) (rec + 0x50))->flags & 0x800000) {
             fn_80134D70((s32) g_scene->eventRecords, owner->unk18, owner, 4);
         }
         *(u16 *) (rec + 0x26) |= 0x2;
