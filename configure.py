@@ -1414,8 +1414,9 @@ config.libs = [
             Object(Matching, "game/DrawActorMarkerGeometry.c"),
             Object(NonMatching, "game/FlushActorMarkerQueue.c"),    # FlushActorMarkerQueue (was fn_800ADFC4): operates on g_scene->0x64 (confirmed via field cross-reference against ResetIndexedArraySlot's own reset of the same object's +8/+0x50 fields). Lazily allocates an IndexedElementArray at +0x4C (fn_8012F588(4,0x200,0x100), same allocator LevelStateUpdate.c's `trail` local uses), ensures message-texture resource slot 7 is loaded, resets an embedded render-pipeline sub-struct at +0x28 via fn_8013069C, walks the up-to-0x40-entry node queue at +0x58 (populated by QueueActorMarkerNode, drained but not shrunk - count at +0x50 isn't reset, matching retail) computing a per-node `scale` via a real switch on `kind` (reproduces retail's own dead-but-compiled `>=4` mask compare via `goto`), forwards `(arg0->0x4C, node, scale)` to DrawActorMarkerGeometry. NonMatching: 92.3% fuzzy, 75 real diffs - control flow/callees/field offsets confirmed correct; remaining gap is 2 accepted register-choice ties (queue's cached base/walk pointer in r29 vs retail's r30, and the "max of 3 deltas" asm island's dx/dw pair in opposite f-registers from retail), several declaration-order permutations tried with no improvement.
             Object(Matching, "game/QueueActorMarkerNode.c"),
-            Object(Matching, "game/ZeroField0x50AndReturn.c"),
-            Object(Matching, "game/ResetIndexedArraySlot.c"),
+            Object(Matching, "game/ClearActorMarkerQueue.c"),
+            Object(Matching, "game/ResetActorMarkerQueue.c"),
+            Object(NonMatching, "game/AllocActorMarkerQueue.c"),
             Object(Matching, "game/ActorTree.c"),
             Object(Matching, "game/SnapActorToGroundHeight.c"),
             Object(NonMatching, "game/PoolNodeReleaseHook.c"),  # First-time decompile of a previously fully-unclaimed gap. Real signature is void(u8 *node), not the stale void(void) placeholder header - it's the shared pool-node release hook registered by game/InitScene.c via SetPoolNodeReleaseHook and invoked from game/ReleasePoolNode.c's ReleasePoolNode; per-actor-type (+0x16) teardown dispatch via jumptable_8024FD6C, same proven switch pattern as game/AllocActor.c's own jumptable_8024FD40. See file's own comment.

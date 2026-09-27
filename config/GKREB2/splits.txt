@@ -1576,11 +1576,14 @@ game/FlushActorMarkerQueue.c:
 game/QueueActorMarkerNode.c:
 	.text       start:0x800AE184 end:0x800AE1AC
 
-game/ZeroField0x50AndReturn.c:
+game/ClearActorMarkerQueue.c:
 	.text       start:0x800AE1AC end:0x800AE1B8
 
-game/ResetIndexedArraySlot.c:
+game/ResetActorMarkerQueue.c:
 	.text       start:0x800AE1B8 end:0x800AE208
+
+game/AllocActorMarkerQueue.c:
+	.text       start:0x800AE208 end:0x800AE2D4
 
 game/main.c:
 	.text       start:0x800AE2D4 end:0x800AE6E0

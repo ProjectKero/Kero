@@ -17,7 +17,6 @@
 #include "game/ClassifyNodeWorldAabbCorners.h"
 #include "game/DrawRenderTree.h"
 #include "game/MtxRowConcat.h"
-#include "game/QueueActorMarkerNode.h"
 #include "game/SetChannelMtx.h"
 #include "game/fn_80051F3C.h"
 #include "game/fn_80062174.h"
@@ -28,12 +27,10 @@
 #include "game/fn_80129364.h"
 #include "game/fn_80129A10.h"
 #include "game/ClearStreamBuffer.h"
-#include "game/FlushActorMarkerQueue.h"
 #include "game/RenderPipelineState.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/SceneViewHelpers.h"
 #include "game/SetWindingFlipped.h"
-#include "game/ZeroField0x50AndReturn.h"
 #include "game/fn_80063760.h"
 #include "game/fn_8012DD0C.h"
 #include "game/fn_8013A5B8.h"
@@ -80,7 +77,6 @@
 #include "game/fn_8013AFD4.h"
 #include "game/RenderSlotKeyTable.h"
 #include "game/ReleaseAllPoolNodesInArray.h"
-#include "game/ResetIndexedArraySlot.h"
 #include "game/GameHeap.h"
 #include "game/AllocCounted1068ByteArray.h"
 #include "game/AllocCounted128ByteArray.h"
@@ -95,7 +91,7 @@
 #include "game/SetPoolNodeListHead.h"
 #include "game/SetPoolNodeReleaseHook.h"
 #include "game/fn_8012C524.h"
-#include "game/fn_800AE208.h"
+#include "game/ActorMarkerQueue.h"
 #include "game/PoolNodeReleaseHook.h"
 #include "game/fn_8012D754.h"
 #include "game/fn_8013B24C.h"
@@ -321,13 +317,13 @@ void DrawDeferredNodes(Scene *mgr, CollisionNode *node) {
                         drawn = fn_80129A10(mgr->activeView, node, mgr->shapeTable, NULL);
                     }
                     if (drawn > 0 && (node->flags & 0x20000)) {
-                        QueueActorMarkerNode(mgr->slotDescriptorBlock, node);
+                        QueueActorMarkerNode(mgr->markerQueue, node);
                     }
                 }
                 break;
             case 4:
                 if (fn_80129364(mgr->activeView, node, node->unk17 == 6) > 0 && (node->flags & 0x20000)) {
-                    QueueActorMarkerNode(mgr->slotDescriptorBlock, node);
+                    QueueActorMarkerNode(mgr->markerQueue, node);
                 }
                 break;
             case 5:
@@ -449,7 +445,7 @@ void DrawRenderTree(Scene *mgr, CollisionNode *node) {
                             drawn = fn_80129A10(mgr->activeView, node, mgr->shapeTable, NULL);
                         }
                         if (drawn > 0 && (node->flags & 0x20000)) {
-                            QueueActorMarkerNode(mgr->slotDescriptorBlock, node);
+                            QueueActorMarkerNode(mgr->markerQueue, node);
                         }
                     }
                 drawn_special:;
@@ -472,7 +468,7 @@ void DrawRenderTree(Scene *mgr, CollisionNode *node) {
                     if (fn_80129364(mgr->activeView, node,
                                     node->unk17 == 6 || node->unk17 == 0xE || node->unk17 == 0xF) > 0 &&
                         (node->flags & 0x20000)) {
-                        QueueActorMarkerNode(mgr->slotDescriptorBlock, node);
+                        QueueActorMarkerNode(mgr->markerQueue, node);
                     }
                 }
                 if (node->child != NULL) {
@@ -529,7 +525,7 @@ void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
     SetWindingFlipped(1);
     scene->activeView->drawStream = scene->streamBuffer;
     ClearStreamBuffer(scene->streamBuffer);
-    ZeroField0x50AndReturn((s32) scene->slotDescriptorBlock);
+    ClearActorMarkerQueue(scene->markerQueue);
     scene->deferredNodes = NULL;
     SetRenderOption(RENDER_OPTION_0x8B, scene->field0x08);
     if (scene->trackedObj != NULL) {
@@ -558,7 +554,7 @@ void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
         } while (node != NULL);
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
     }
-    FlushActorMarkerQueue(scene->slotDescriptorBlock);
+    FlushActorMarkerQueue(scene->markerQueue);
     fn_8012DD0C(scene->activeView, scene->streamBuffer);
     node = scene->spawnQueueBHead;
     if (node != NULL) {
@@ -636,7 +632,7 @@ void DrawChampionSceneFrame(Scene *scene) {
     fn_800A61D8(scene->spawnRecordTable, scene->activeView);
     scene->activeView->drawStream = scene->streamBuffer;
     ClearStreamBuffer(scene->streamBuffer);
-    ZeroField0x50AndReturn((s32) scene->slotDescriptorBlock);
+    ClearActorMarkerQueue(scene->markerQueue);
     scene->deferredNodes = NULL;
     SetRenderOption(RENDER_OPTION_0x8B, scene->field0x08);
     if (scene->trackedObj != NULL) {
@@ -665,7 +661,7 @@ void DrawChampionSceneFrame(Scene *scene) {
         } while (node != NULL);
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
     }
-    FlushActorMarkerQueue(scene->slotDescriptorBlock);
+    FlushActorMarkerQueue(scene->markerQueue);
     fn_8012DD0C(scene->activeView, scene->streamBuffer);
     node = scene->spawnQueueBHead;
     if (node != NULL) {
@@ -889,7 +885,7 @@ extern Vec lbl_8014C9DC;
  *    own dedicated releaser: +0x48 (ReleaseAllPoolNodesInArray),
  *    +0x50/+0x4C/+0x54/+0x58/+0x44/+0x60/+0x64 (fn_8012D744/fn_8012A53C/
  *    fn_8012DC34/ZeroSubObjectField4/fn_80135088/ResetRenderSlotLookupTable/
- *    ResetIndexedArraySlot respectively), then unconditionally
+ *    ResetActorMarkerQueue respectively), then unconditionally
  *    `fn_80136408()`, then +0x40 via `fn_8013AFD4` (only if non-NULL),
  *    then unconditionally `fn_800B9B20()`.
  * 4. Frees +0x68 and +0x6C via `GameHeapFree` (each only if non-NULL,
@@ -949,7 +945,7 @@ void ResetScene(void *scene) {
         ZeroSubObjectField4((s32) base->spawnRecordTable);
         fn_80135088((s32) base->eventRecords);
         ResetRenderSlotLookupTable(base->renderSlotLookupTable);
-        ResetIndexedArraySlot(base->slotDescriptorBlock);
+        ResetActorMarkerQueue(base->markerQueue);
         fn_80136408();
 
         if (base->trackedObj != NULL) {
@@ -1030,12 +1026,12 @@ void ResetScene(void *scene) {
  * +0x44 = 0x30, +0x46 = 1, +0x47 = 0x85) plus a self-pointer at +0x48
  * and `count` itself at +0x54 - a per-slot descriptor/config block, not
  * a plain counted array. The `+8 == -1` (s16) field matches
- * game/ResetIndexedArraySlot.c's own ResetIndexedArraySlot, which
+ * game/ResetActorMarkerQueue.c's own ResetActorMarkerQueue, which
  * resets that same object's +8 back to -1 and +0x50 to 0, and frees an
  * IndexedElementArray (game/GetIndexedElementPtr.c's struct family) held
  * at its own +0x4C if present - that array isn't allocated here (still
  * NULL from the initial memset until first use), matching
- * ResetIndexedArraySlot's job of being able to reset an
+ * ResetActorMarkerQueue's job of being able to reset an
  * already-in-use slot back to this same freshly-allocated baseline.
  * Stored at g_scene+0x64 below. Real struct/field names/meaning
  * of the small constants unconfirmed. */
@@ -1081,7 +1077,7 @@ void ResetScene(void *scene) {
  *   +0x58   AllocCountedArray(0x40)           ZeroSubObjectField4
  *   +0x5C   AllocStreamBuffer()                (no release counterpart found)
  *   +0x60   AllocCounted48ByteArray(0x80)     ResetRenderSlotLookupTable
- *   +0x64   fn_800AE208(0x40)                      ResetIndexedArraySlot
+ *   +0x64   AllocActorMarkerQueue(0x40)                      ResetActorMarkerQueue
  *
  * Also calls AllocTaskManager(0x50) (result not stored in
  * g_scene - it owns its own global state), links the pool array
@@ -1173,7 +1169,7 @@ Scene *InitScene(void) {
         am->streamBuffer = AllocStreamBuffer();
         am->eventRecords = (ActorEventRecord *) AllocCounted1068ByteArray(4);
         am->renderSlotLookupTable = (void *) AllocCounted48ByteArray(0x80);
-        am->slotDescriptorBlock = fn_800AE208(0x40);
+        am->markerQueue = AllocActorMarkerQueue(0x40);
         AllocTaskManager(0x50);
 
         am->trackedObj = fn_8013B24C(6, 8, 128.0f, 128.0f, -16.0f, -32.0f, 0.7853982f);

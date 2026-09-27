@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/FlushActorMarkerQueue.h"
+#include "game/ActorMarkerQueue.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/RenderPipelineState.h"
 #include "game/IndexedElementArray.h"
@@ -27,11 +27,11 @@ extern const f32 lbl_8029ED20;
  * right after game/DrawActorMarkerGeometry.c, previously wrongly swept into
  * game/InitScene.c's own claimed range at 0% match.
  *
- * Takes `queue` = g_scene->0x64 (the fn_800AE208-allocated
+ * Takes `queue` = g_scene->0x64 (the AllocActorMarkerQueue-allocated
  * descriptor block) - confirmed via field cross-reference: this
  * function's own `queue->unk8` lazy -1 sentinel and `queue->unk50`
- * reset-to-0 are the exact same fields game/ResetIndexedArraySlot.c's
- * own ResetIndexedArraySlot already resets on that object, and
+ * reset-to-0 are the exact same fields game/ResetActorMarkerQueue.c's
+ * own ResetActorMarkerQueue already resets on that object, and
  * both of this function's own 2 confirmed `bl` callers (elfutil.py
  * find_bl_callers) load `r3 = *(mgr + 0x64)` immediately before the
  * call, same as game/DrawDeferredNodes.c's own `a->0x64` uses.
@@ -41,14 +41,14 @@ extern const f32 lbl_8029ED20;
  *    it's needed (`CreateIndexedElementArray(4, 0x200, 0x100)` - the same allocator
  *    game/LevelStateUpdate.c's own `trail` local already calls with
  *    identical args; freed via FreeIndexedElementArray inside
- *    ResetIndexedArraySlot).
+ *    ResetActorMarkerQueue).
  * 2. Ensures message-texture resource slot 7 is loaded
  *    (`fn_800B9AEC(7)`/`fn_800B9AAC(7)` - the same "is loaded / kick
  *    off the load" pair already confirmed for that array's own +4
  *    field via game/GetIndirectArrayField0x8.c's own
  *    GetIndirectArrayField0x8).
  * 3. The first time `queue->unk8` (s16) is still negative (the
- *    fn_800AE208-stamped -1 sentinel), resolves and caches a
+ *    AllocActorMarkerQueue-stamped -1 sentinel), resolves and caches a
  *    message-texture-cache slot index into it via
  *    `GetTextureCacheSlot(RenderState.texBindingCache,
  *    GetIndirectArrayField0x8(7))`.
@@ -99,34 +99,34 @@ extern const f32 lbl_8029ED20;
  * Left as accepted, documented residuals, same class as
  * game/InitScene.c's own.
  */
-void FlushActorMarkerQueue(void *queue) {
+void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
     u8 *ctx = (u8 *) queue;
     f32 scale;
 
-    if (*(s32 *) (ctx + 0x50) != 0) {
+    if (queue->count != 0) {
         s32 i;
         u8 *walk;
 
-        if (*(void **) (ctx + 0x4C) == NULL) {
-            *(void **) (ctx + 0x4C) = CreateIndexedElementArray(4, 0x200, 0x100);
+        if (queue->vertexArray == NULL) {
+            queue->vertexArray = CreateIndexedElementArray(4, 0x200, 0x100);
         }
 
         if (fn_800B9AEC(7) == 0) {
             fn_800B9AAC(7);
         }
 
-        if (*(s16 *) (ctx + 8) < 0) {
+        if (queue->record.unk8 < 0) {
             void *base = g_renderState.texBindingCache;
             s32 idx = GetIndirectArrayField0x8(7);
-            u8 *slot = (u8 *) GetTextureCacheSlot(base, idx);
-            u8 *sub = *(u8 **) (slot + 0x20);
-            *(s16 *) (ctx + 8) = *(s16 *) (sub + 8);
+            DrawItemList *list = GetTextureCacheSlot(base, idx);
+
+            queue->record.unk8 = list->items->unk8;
         }
 
-        fn_8013069C(ctx + 0x28);
+        fn_8013069C(&queue->list);
 
         walk = ctx;
-        for (i = 0; i < *(s32 *) (ctx + 0x50); i++) {
+        for (i = 0; i < queue->count; i++) {
             u8 *node = *(u8 **) (walk + 0x58);
             u8 kind = node[0x16];
 
@@ -193,7 +193,7 @@ distanceCalc: {
                 break;
             }
 
-            DrawActorMarkerGeometry(*(void **) (ctx + 0x4C), node, scale);
+            DrawActorMarkerGeometry(queue->vertexArray, node, scale);
             walk += 4;
         }
     }

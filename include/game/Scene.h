@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/RenderSlotKeyTable.h"
+#include "game/ActorMarkerQueue.h"
 #include <dolphin/mtx.h>
 #include "game/ActorEventRecord.h"
 #include "game/AlignedMtx44.h"
@@ -274,12 +275,7 @@ typedef struct Scene {
      * game/ResetScene.c. Looked up via LookupRenderSlotKeyRecordFast/
      * LookupRenderSlotKeyRecordSlow/InsertRenderSlotKeyRecordFast/InsertRenderSlotKeyRecordSlow in game/AllocRenderSlotFromKey.c. */
     RenderSlotKeyTable *renderSlotLookupTable;
-    /* +0x64: the per-slot descriptor/config block - fn_800AE208(0x40) in
-     * game/InitScene.c (a stamped-constants block, see that file's
-     * own comment), reset via ResetIndexedArraySlot in
-     * game/ResetScene.c. No external (non-Init/Reset) reader
-     * found. */
-    void *slotDescriptorBlock;
+    ActorMarkerQueue *markerQueue;   /* +0x64 */
     /* +0x68 / +0x6C: both lazily-allocated pointers, freed via
      * GameHeapFree (each only if non-NULL, then nulled) by
      * game/ResetScene.c's own teardown step 4. No allocation

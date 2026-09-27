@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/QueueActorMarkerNode.h"
+#include "game/ActorMarkerQueue.h"
 
 /**
  * @note Address: 0x800AE184
@@ -15,12 +15,11 @@
  * latter folds into an indexed `stwx` retail doesn't use - keep the
  * index form.
  */
-void QueueActorMarkerNode(void *queue, void *node) {
-    s32 count = *(s32 *) ((u8 *) queue + 0x50);
+void QueueActorMarkerNode(ActorMarkerQueue *queue, void *node) {
+    s32 count = queue->count;
 
-    if (count < *(s32 *) ((u8 *) queue + 0x54)) {
-        void **elems = (void **) queue;
-        elems[count + 0x16] = node; /* 0x16*4 == 0x58 */
-        *(s32 *) ((u8 *) queue + 0x50) = count + 1;
+    if (count < queue->capacity) {
+        queue->nodes[count] = node;
+        queue->count = count + 1;
     }
 }
