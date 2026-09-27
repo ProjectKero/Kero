@@ -589,7 +589,7 @@ s32 UpdateAttractModeDialogPhase(void *ctx_, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80095334
  * @note Size: 0x200
- * @note Match: 99.84% (fuzzy)
+ * @note Match: 99.92% (fuzzy)
  *
  * Attract mode's scene-load callback (passed to fn_800AD458 by
  * MaybeInitLevelStateAttractMode). Picks the kind/sub-kind pair at
@@ -598,13 +598,22 @@ s32 UpdateAttractModeDialogPhase(void *ctx_, PadSlot *pad, f32 dt) {
  * when either is set (filling in the other so the two differ), otherwise
  * two distinct random values 0-2. Then sets flags 0x20000040 on render slot
  * 3 + sub-kind and on every slot 0-2 other than the sub-kind's.
+ *
+ * NonMatching, 1/128 real instruction differing (99.92%): materializing
+ * `mode1` into its own named local (read once, used for both the outer
+ * `||` and the inner `if`) closed the first `lbz` mismatch instruction-
+ * for-instruction; the same treatment for `mode0` regressed badly
+ * (14->30 mismatches, reverted). The sole remaining diff is an
+ * `extsb.` destination register (r0 vs r4) for the outer `mode1 >= 0`
+ * test alone - a register-numbering tie-break, not chased further.
  */
 void PickAttractModeKinds(void) {
     u8 *level = (u8 *) g_levelData;
     s32 i;
+    s8 mode1 = g_levelTransitionParams.mode1;
 
-    if ((s8) g_levelTransitionParams.mode1 >= 0 || (s8) g_levelTransitionParams.mode0 >= 0) {
-        if ((s8) g_levelTransitionParams.mode1 >= 0) {
+    if (mode1 >= 0 || (s8) g_levelTransitionParams.mode0 >= 0) {
+        if (mode1 >= 0) {
             level[0x2CF] = g_levelTransitionParams.mode1;
         } else {
             level[0x2CF] = ((s8) g_levelTransitionParams.mode0 + 1) % 3;
