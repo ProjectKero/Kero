@@ -13,6 +13,8 @@ extern f32 lbl_8029BD18;
 extern const f32 kActorExtraDataDefaultZero;
 extern const f32 kActorExtraDataDefaultTimeout;
 
+typedef struct { u32 a, b; } WordPair;
+
 /**
  * @note Address: 0x8005AC24
  * @note Size: 0xC0
@@ -34,16 +36,14 @@ extern const f32 kActorExtraDataDefaultTimeout;
  * ones already confirmed by the sibling files above are unconfirmed -
  * kept as raw offset casts.
  *
- * 187/192 bytes identical to retail (raw_bytes_match, 5 real diffs, all
- * within the 3-field position copy above): retail's own scheduler
- * hoists the 2nd field's load ahead of the 1st field's store (load x,
- * load y, store x, store y, load z, store z) while every C-level
- * statement order/temp-caching variant tried here reproduces either a
- * strict load-store-load-store-load-store or a load-load-load-store-
- * store-store grouping, never retail's asymmetric 2-then-1 split -
- * same class of pure instruction-scheduling tie-break as
- * game/UnlinkActiveNode.c's own documented 2-instruction gap. Not
- * chased further.
+ * @note Match: 100% (TRUE) - retail's own scheduler hoists the 2nd
+ * field's load ahead of the 1st field's store (load x, load y, store
+ * x, store y, load z, store z), an asymmetric 2-then-1 split that no
+ * plain statement-order/temp-caching variant reproduced. Fixed via
+ * the WordPair register-tiebreak lever (same as game/fn_8005B3BC.c/
+ * game/ClearActorExtraDataFlag0x2At0x22.c): a named 2-word struct-copy
+ * for just the x/y pair forces the load-load-store-store batching,
+ * leaving z as its own separate load-store.
  */
 void *MaybeInitActorExtraDataDefaults(void *ctx) {
     void *extraData;
@@ -54,8 +54,7 @@ void *MaybeInitActorExtraDataDefaults(void *ctx) {
     *(void **) ((u8 *) extraData + 0x30) = ctx;
     {
         void *parent = *(void **) ((u8 *) extraData + 0x30);
-        *(s32 *) ((u8 *) extraData + 0x3C) = *(s32 *) ((u8 *) parent + 0x38);
-        *(s32 *) ((u8 *) extraData + 0x40) = *(s32 *) ((u8 *) parent + 0x3C);
+        *(WordPair *) ((u8 *) extraData + 0x3C) = *(WordPair *) ((u8 *) parent + 0x38);
         *(s32 *) ((u8 *) extraData + 0x44) = *(s32 *) ((u8 *) parent + 0x40);
     }
     *(s16 *) ((u8 *) extraData + 0x2C) = 0;

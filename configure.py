@@ -1276,7 +1276,7 @@ config.libs = [
             Object(Matching, "game/GetSceneTextureId.c"),
             Object(NonMatching, "game/fn_8005A3CC.c"),  # fn_8005A3CC (0x8005A3CC-0x8005A46C, size 0xA0): first-time decompile of a previously unclaimed function; no static caller found (likely indirect). See file's own comment.
             Object(Matching, "game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.c"),
-            Object(NonMatching, "game/InitActorExtraDataDefaults.c"),  # MaybeInitActorExtraDataDefaults (was fn_8005AC24): 187/192 bytes identical (raw_bytes_match) - dispatches fn_8003E6B8(ctx,0x1E), then initializes ctx's extra-data sub-struct (ctx+0x74) with a mix of computed values (fn_8002F628 result, a parent back-pointer, position copied from ctx+0x38/0x3C/0x40) and fixed defaults, including the same +0x38/+0x3A/+0x50 fields game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.c sets from parameters (this one's own immediate neighbor, ending exactly where this starts). Remaining gap is a pure instruction-scheduling tie-break in the 3-field position copy, same class as game/UnlinkActiveNode.c - see file's own comment.
+            Object(Matching, "game/InitActorExtraDataDefaults.c"),  # MaybeInitActorExtraDataDefaults (was fn_8005AC24): TRUE 100% Matching - see file's own comment for the WordPair struct-copy fix that closed the final scheduling gap.
             Object(Matching, "game/AppendTimedEventCluster_8005ACE4.c"),
             Object(Matching, "game/fn_8005ADB8.c"),
             Object(Matching, "game/fn_8005ADF4.c"),
