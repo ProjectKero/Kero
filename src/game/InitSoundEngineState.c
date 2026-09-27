@@ -46,50 +46,19 @@ typedef struct SaveSlotInitFields {
 /**
  * @note Address: 0x8009A9A8
  * @note Size: 0x94
- * @note Match: 88.92% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * Confirmed via ground-truth disasm of the retail passthrough object
- * (build/GKREB2/obj/game/InitSoundEngineState.o). Boot-time save-slot
- * init (function name kept as-is; only the misnamed g_currentSaveSlot/
- * lbl_80264280 globals it sets up were renamed, see include/game/
- * SaveSlotState.h): zeroes the persistent g_saveDataBuffer block, resets a counter, points
- * g_currentSaveSlot at a sub-struct 0x18 bytes into that block, and seeds that
- * sub-struct's flags word (+0x3E) from g_gameSettings.soundModeOffset -
- * OR'ing in bit 0 if OSGetSoundMode() reports a non-default mode. Then
- * copies g_gameSettings.bgmVolume/seVolume/controllerType into 3 more
- * sub-struct fields (+0xB6/+0xB7/+0xC8) - see include/game/GameSettings.h
- * for how those 3 fields map to a real Options-screen screenshot. The
- * final 3-field-copy block is now TRUE 100% (raw_bytes_match) using plain
- * `g_gameSettings.field` reads and direct
- * `((SaveSlotInitFields*)g_currentSaveSlot)->field` stores (this
- * file's own local struct, see its own top comment) - no local re-caching
- * `g_currentSaveSlot` across statements, matching the "always re-fetch a
- * nested pointer field" convention documented on SaveSlotState.h/
- * game/LevelState.c; re-verified byte-for-byte identical via
- * raw_bytes_match after converting the raw offset casts to real
- * SaveSlotInitFields field accesses. Retyping
- * GameSettings.soundModeOffset from `s16` to `u16` (this function's own
- * read is the only load site; MainLoop.c's write always goes through an
- * explicit `*(s16*)&`/local-s16 cast so its store codegen is unaffected)
- * fixed a real `lha`-vs-`lhz` mismatch, dropping this function from 11
- * mismatched words down to 3. Residual gap (raw_bytes_match: 3/37 words):
- * retail schedules the `g_gameSettings.soundModeOffset` read AFTER the
- * `lbl_8029C03C = 0` store (word order zero-store, then read), while our
- * compile schedules the same read BEFORE that store regardless of the
- * two statements' source order - tried 4 reorderings (before/after each
- * other, with/without a separate `u16` temp) and all 4 produced the
- * identical 3-word diff, so this is treated as a genuine MWCC -O4
- * independent-store scheduling choice, not a source-shape bug; not
- * chased further.
+ * Boot-time save-slot init: clears g_saveDataBuffer, points
+ * g_currentSaveSlot at the slot 0x18 bytes into it, and seeds its flags
+ * from g_gameSettings.soundModeOffset (bit 0 set when OSGetSoundMode()
+ * returns nonzero), then copies the BGM/SE volumes and controller type
+ * from g_gameSettings.
  */
 void InitSoundEngineState(void) {
-    SaveSlotInitFields *state;
-
     memset(g_saveDataBuffer, 0, 0x418);
     lbl_8029C03C = 0;
-    state = (SaveSlotInitFields *) (g_saveDataBuffer + 0x18);
-    g_currentSaveSlot = state;
-    state->flags = g_gameSettings.soundModeOffset;
+    g_currentSaveSlot = (SaveSlotInitFields *) (g_saveDataBuffer + 0x18);
+    ((SaveSlotInitFields *) g_currentSaveSlot)->flags = g_gameSettings.soundModeOffset;
 
     if (OSGetSoundMode() != 0) {
         ((SaveSlotInitFields *) g_currentSaveSlot)->flags |= 1;
