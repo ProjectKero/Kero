@@ -7,64 +7,36 @@
 #include "game/fn_800CDD30.h"
 #include "game/SoundBankState.h"
 
+/* The music volume, from whichever of the BGM and SE levels the stream
+ * uses. */
+static inline u8 GetMusicStreamVolume(void) {
+    SoundBankState *bank = &g_songBankState;
+
+    return (g_musicStreamState.rateSelect != 0) ? bank->bgmVolume : bank->seVolume;
+}
+
 /**
  * @note Address: 0x800CDA74
  * @note Size: 0x294
- * @note Match: 88.62% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * Real per-frame music-stream (background audio) state machine, driven
- * by a real jump table (jumptable_80251110) over `g_musicStreamState`'s own
- * dispatch-case byte (+0). Only 1 real caller (0x800CBD20, unconditional,
- * 0-arg).
+ * One frame of the DVD music stream: ramps `current` toward `target` by
+ * `step`, then runs the stream's phase: 1 opens the requested file, 2
+ * prepares the stream (or aborts on a cancel or new request), 3 plays,
+ * setting the AI stream volume from `current` and the music volume each
+ * frame, 4 fades out over `pendingRetry` frames, 5 cancels the stream and
+ * 6 closes the file and returns to phase 1.
  *
- * Before dispatching, ramps `g_musicStreamState`'s own +0xe "current" field
- * toward its own +0x10 "target" field by its own +0x12 "step" field
- * (clamping at target, no-op once equal) - ticked unconditionally every
- * call regardless of dispatch case.
- *
- * The 7 dispatch cases (case 0 is a no-op): case 1 calls DVDOpen on the
- * state's own +8 filename pointer/+0x14 DVDFileInfo, and on success
- * clears +3, sets a 0x20 retry counter (+0xc), advances to case 2. Case
- * 2/3 share the same "+4 or +3 set means abort" guard (clearing +4 and
- * advancing to case 6/4 respectively); case 2's real path otherwise
- * calls DVDPrepareStreamAsync (advancing to case 2->2, effectively
- * retrying, only on success) and case 3's real path instead computes a
- * volume from +0xe times a per-rate-mode scale byte (`g_musicStreamState[2]`
- * selects `g_songBankState.bgmVolume` vs `.seVolume`) divided by 32512, applied via
- * AISetStreamVolLeft/Right every call (no case advance - stays in case
- * 3, a continuous per-frame volume tick while streaming). Case 4 only
- * proceeds while +0xc's retry counter is nonzero (advancing to case 5
- * once it hits 0), computing a similar but pending-counter-weighted
- * volume (times +0xc, divided by 0xFE000 = 32512*32) while decrementing
- * +0xc each call. Case 5 calls DVDCancelStreamAsync, advancing to case
- * 5 (unconditional +0=0 first, only overridden to 5 on failure - i.e.
- * stays at 0 while a cancel is genuinely pending). Case 6 finishes the
- * teardown: AISetStreamPlayState(0), DVDClose, advances to case 1
- * (ready to reopen a new stream).
- *
- * NonMatching, 58/175 real instruction diffs (elfutil.py diff_symbol),
- * our compile 12 bytes longer than retail (672 vs 660). 3 real bugs
- * found and fixed during landing: (1) no cached base-address local -
- * every raw `g_musicStreamState[...]` access recompiled its own `lis/addi`
- * instead of reusing one pointer the whole function, unlike retail's
- * real single r31-lifetime shape; fixed via a local `u8 *state`. (2)
- * `current`/`target`/`step` read via a SIGNED 16-bit cast produced an
- * extra `extsh` retail doesn't have - retail's real loads are `lhz`
- * (zero-extend); fixed by reading via `u16*` into wider `s32` locals.
- * (3) the DVDPrepareStreamAsync success check was INVERTED - ground
- * truth advances to case 2 only when the call returns FALSE/0 (an
- * immediate synchronous failure), not on success as first guessed.
- * Remaining gap: case 3/4's `g_musicStreamState[2]` rate-select read and the
- * `g_songBankState.bgmVolume`/`.seVolume` pick still schedule their 2 base-address
- * `lis` pairs in a different relative order than retail (both of
- * retail's `lis`es appear back-to-back before either `lbz`; multiple
- * reorderings tried, none reproduced it exactly) - a scheduling tie-
- * break, not chased further by hand.
+ * NonMatching only as a unit: the switch's jump table (jumptable_80251110)
+ * is still inside sweep_data_8024B138_2.c's .data range.
  */
 void UpdateMusicStreamState(void) {
     MusicStreamState *state = &g_musicStreamState;
-    s32 current = state->current;
-    s32 target = state->target;
+    s32 target;
+    s32 current;
+
+    current = state->current;
+    target = state->target;
 
     if (current < target) {
         s32 step = state->step;
@@ -115,9 +87,7 @@ void UpdateMusicStreamState(void) {
             state->cancelFlag = 0;
             state->phase = 4;
         } else {
-            s32 cur = state->current;
-            u8 rate = (g_musicStreamState.rateSelect != 0) ? g_songBankState.bgmVolume : g_songBankState.seVolume;
-            s32 vol = (cur * rate) / 32512;
+            s32 vol = (state->current * GetMusicStreamVolume()) / 32512;
             AISetStreamVolLeft(vol);
             AISetStreamVolRight(vol);
         }
@@ -127,13 +97,9 @@ void UpdateMusicStreamState(void) {
         if (state->pendingRetry == 0) {
             state->phase = 5;
         } else {
-            s32 cur = state->current;
-            u8 rate = (g_musicStreamState.rateSelect != 0) ? g_songBankState.bgmVolume : g_songBankState.seVolume;
-            u16 pending = state->pendingRetry;
-            s32 vol;
+            s32 vol = (state->pendingRetry * (state->current * GetMusicStreamVolume())) / 0xFE000;
 
-            state->pendingRetry = pending - 1;
-            vol = (pending * (cur * rate)) / 0xFE000;
+            state->pendingRetry--;
             AISetStreamVolLeft(vol);
             AISetStreamVolRight(vol);
         }

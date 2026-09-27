@@ -1498,7 +1498,7 @@ config.libs = [
             Object(Matching, "game/Nop_800CDA28.c"),
             Object(Matching, "game/RequestMusicStreamStart.c"),
             Object(Matching, "game/SetDebugFlagByte0x4.c"),
-            Object(NonMatching, "game/UpdateMusicStreamState.c"),  # UpdateMusicStreamState (0x800CDA74, size 0x294): previously-unclaimed gap, already real-named via symbols.txt but with an unimplemented header. Real per-frame music-stream (background DVD audio) state machine over lbl_80269990's own dispatch-case byte (real jump table, jumptable_80251110) - DVDOpen/DVDPrepareStreamAsync/DVDCancelStreamAsync/DVDClose plus AISetStreamVolLeft/Right volume ramping. Confirms +4 (already named by game/SetDebugFlagByte0x4.c's own comment as "set to 1" by another function) is a real cancel/abort-request flag, read here as exactly that. NonMatching, 58/175 real instruction diffs (elfutil.py diff_symbol) - remaining gap is a rate-select base-address scheduling tie-break, not chased further. Found+fixed 3 real bugs during landing (missing cached base pointer, signed-vs-unsigned 16-bit field read, inverted DVDPrepareStreamAsync success check). See file's own comment.
+            Object(NonMatching, "game/UpdateMusicStreamState.c"),  # jump table lives in sweep_data_8024B138_2.c
             Object(Matching, "game/HandleDvdCancelStreamCallback.c"),
             Object(Matching, "game/fn_800CDD30.c"),
             Object(Matching, "game/FadeSeMasterVolume.c"),
