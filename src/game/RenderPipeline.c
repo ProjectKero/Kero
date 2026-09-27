@@ -1544,12 +1544,13 @@ void SetChannelParams(s32 chan, u32 fieldMask, ...) {
 
 
 static inline void DisableLight(s32 index) {
+    RenderState *rs = &g_renderState;
     s32 bit = 1 << index;
 
-    if (g_renderState.lightEnableMask & bit) {
-        g_renderState.lightEnableMask &= ~bit;
-        g_renderState.lightRequestMask &= ~bit;
-        g_renderState.lightMaskDirty |= bit;
+    if (rs->lightEnableMask & bit) {
+        rs->lightEnableMask &= ~bit;
+        rs->lightRequestMask &= ~bit;
+        rs->lightMaskDirty |= bit;
     }
 }
 
@@ -1586,7 +1587,7 @@ done:
 /**
  * @note Address: 0x80131B40
  * @note Size: 0xBC
- * @note Match: 68.02% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Turns off all 8 hardware lights.
  */
