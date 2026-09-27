@@ -1751,9 +1751,7 @@ config.libs = [
             Object(Matching, "game/SetIndirectWord.c"),
             Object(Matching, "game/fn_8013FC1C.c"),
             Object(Matching, "game/InitPadRumbleChannelTable.c"),
-            Object(NonMatching, "game/ScreenFadeOverlay.c"),
-            Object(Matching, "game/SetScreenFadeOverlayEasingType.c"),
-            Object(NonMatching, "game/SetScreenFadeOverlayThresholds.c"),
+            Object(NonMatching, "game/ScreenFade.c"),  # one retail TU: the screen-fade overlay functions share one .sdata2 pool
             Object(Matching, "game/GetReflectionAngle.c"),
             Object(Matching, "game/ArcSinPoly.c"),
             Object(NonMatching, "game/RandomAndFloatSplitUtils.c"),  # Fused from MTRandom.c/FloatSplitUtil.c (address-contiguous 0x8014126C-0x80141740, general math utilities). Re-verified byte-identical pre/post fusion (MTSeed still TRUE 100%; MTRandom/MTRandomSmall keep their real register-scheduling residual; the 3 FloatSplitUtil functions keep their real unfixable-magic-constant relocation residual) - a neutral file-count consolidation, not a match-quality fix.

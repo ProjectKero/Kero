@@ -11,8 +11,13 @@
 #include "game/Message.h"
 #include "game/game.h"
 #include "game/MaybeSetSlotOption.h"
+#include "game/SetScreenFadeOverlayEasingType.h"
+#include "game/SetScreenFadeOverlayThresholds.h"
+
 
 extern f32 g_colorQuantizeScale255[2]; /* {255.0f, 255.0f} - same shared global as game/ActorEventHandlerCluster_8002866C.c's own copy */
+
+
 
 /* Real pooled easing-curve constants for the switch below - confirmed via
  * direct DOL float read at their real _SDA2_BASE_-relative addresses
@@ -21,17 +26,25 @@ extern f32 g_colorQuantizeScale255[2]; /* {255.0f, 255.0f} - same shared global 
  * easing switch, not their bare value, since plain names like "kTwo"/
  * "kPi" are already claimed by other, differently-addressed .sdata2
  * constants elsewhere in this project.
- * kScreenFadeOverlayEaseSmoothstepThree/Two feed the real
- * `t*t*(kScreenFadeOverlayEaseSmoothstepThree - kScreenFadeOverlayEaseSmoothstepTwo*t)` = `3t^2 - 2t^3` smoothstep curve
- * (case 1); kScreenFadeOverlayEasePi * kScreenFadeOverlayEaseHalfPhase = PI/2 feeds the case-2/case-3
- * helpers' shared phase scale; kScreenFadeOverlayEaseComplementOne (1.0f) is case 3's own
+ * 3.0f/Two feed the real
+ * `t*t*(3.0f - 2.0f*t)` = `3t^2 - 2t^3` smoothstep curve
+ * (case 1); 3.1415927f * 0.5f = PI/2 feeds the case-2/case-3
+ * helpers' shared phase scale; 1.0f (1.0f) is case 3's own
  * `1.0 - helper(...)` complement. */
-extern f32 kScreenFadeOverlayEaseSmoothstepThree;
-extern f32 kScreenFadeOverlayEaseSmoothstepTwo;
-extern f32 kScreenFadeOverlayEasePi;
-extern f32 kScreenFadeOverlayEaseHalfPhase;
-extern f32 kScreenFadeOverlayEaseComplementOne;
-extern f32 kScreenFadeOverlayZero; /* shared with game/SetScreenFadeOverlayThresholds.c; also this function's own vertex 0/3 X/Y origin */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* Still-unclaimed sibling helpers, real f32(f32) trig-shaped easing curves
  * living directly after SinCosPoly (0x801409B0/0x80140A30) - not
@@ -42,7 +55,7 @@ extern f32 kScreenFadeOverlayZero; /* shared with game/SetScreenFadeOverlayThres
 /**
  * @note Address: 0x8013FD1C
  * @note Size: 0x320
- * @note Match: 97.12% (fuzzy)
+ * @note Match: 98.65% (fuzzy)
  *
  * Draws a screen-fade overlay: eases t = elapsed/duration by the
  * overlay's ScreenFadeOverlayEasing curve, lerps colorStart->colorEnd by
@@ -51,9 +64,8 @@ extern f32 kScreenFadeOverlayZero; /* shared with game/SetScreenFadeOverlayThres
  * call it while the overlay is active.
  *
  * NonMatching: same instruction count as retail; the remaining diffs are
- * register choice in the two sine-easing multiplies, and retail re-reading
- * kScreenFadeOverlayZero after each GX FIFO write where this compile keeps
- * it in a register.
+ * the operand order in the two sine-easing multiplies (retail multiplies
+ * by pi first) and the register holding the GX FIFO address.
  */
 void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
     f32 elapsed = overlay->elapsed;
@@ -69,20 +81,14 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
     case SCREEN_FADE_EASE_LINEAR:
         break;
     case SCREEN_FADE_EASE_SMOOTHSTEP:
-        t = (kScreenFadeOverlayEaseSmoothstepThree - kScreenFadeOverlayEaseSmoothstepTwo * t) * (t * t);
+        t = (3.0f - 2.0f * t) * (t * t);
         break;
-    case SCREEN_FADE_EASE_OUT_SINE: {
-        f32 angle = kScreenFadeOverlayEasePi * t;
-
-        t = SinPoly(angle * kScreenFadeOverlayEaseHalfPhase);
+    case SCREEN_FADE_EASE_OUT_SINE:
+        t = SinPoly(3.1415927f * t * 0.5f);
         break;
-    }
-    case SCREEN_FADE_EASE_IN_SINE: {
-        f32 angle = kScreenFadeOverlayEasePi * t;
-
-        t = kScreenFadeOverlayEaseComplementOne - CosPoly(angle * kScreenFadeOverlayEaseHalfPhase);
+    case SCREEN_FADE_EASE_IN_SINE:
+        t = 1.0f - CosPoly(3.1415927f * t * 0.5f);
         break;
-    }
     }
 
     LerpScreenFadeOverlay((f32 *) &lerpedColor, (f32 *) &overlay->colorStart, (f32 *) &overlay->colorEnd, t);
@@ -141,16 +147,16 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
 
-    GXPosition3f32(kScreenFadeOverlayZero, kScreenFadeOverlayZero, overlay->z);
+    GXPosition3f32(0.0f, 0.0f, overlay->z);
     GXColor4u8(color.r, color.g, color.b, color.a);
 
-    GXPosition3f32(viewportRect[2], kScreenFadeOverlayZero, overlay->z);
+    GXPosition3f32(viewportRect[2], 0.0f, overlay->z);
     GXColor4u8(color.r, color.g, color.b, color.a);
 
     GXPosition3f32(viewportRect[2], viewportRect[3], overlay->z);
     GXColor4u8(color.r, color.g, color.b, color.a);
 
-    GXPosition3f32(kScreenFadeOverlayZero, viewportRect[3], overlay->z);
+    GXPosition3f32(0.0f, viewportRect[3], overlay->z);
     GXColor4u8(color.r, color.g, color.b, color.a);
     GXEnd();
 }
@@ -158,7 +164,7 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
 /**
  * @note Address: 0x8014003C
  * @note Size: 0x5C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Grows `overlay->elapsed` toward `overlay->duration` by `delta` while
  * `overlay->kind` is 1 or 2, clamping at the target; once it reaches the
@@ -182,4 +188,48 @@ void AdvanceScreenFadeOverlay(ScreenFadeOverlay *overlay, f32 delta) {
             overlay->kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
         }
     }
+}
+
+/**
+ * @note Address: 0x80140098
+ * @note Size: 0x8
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Sets the overlay's `easingType` byte, selecting which of the 4 easing
+ * curves DrawScreenFadeOverlay applies to the fade's `elapsed/duration`
+ * ratio before lerping between the overlay's start/end colors.
+ */
+void SetScreenFadeOverlayEasingType(ScreenFadeOverlay *overlay, s32 easingType) {
+    overlay->easingType = easingType;
+}
+
+/**
+ * @note Address: 0x801400A0
+ * @note Size: 0x80
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Arms the screen-fade overlay: stores `kind`, the start/end RGBA colors,
+ * the fade `duration`, and the quad depth `z` (clamped up to a small
+ * epsilon when <= 0), and resets elapsed/easingType/flags.
+ *
+ * Remaining 2-word gap: `lfs f0,minVal` and `li r0,0` (the easingType
+ * store's value) are scheduled in the opposite order from retail - an
+ * independent-instruction scheduling tie; every store-order variant tried
+ * kept or worsened it.
+ */
+void SetScreenFadeOverlayThresholds(ScreenFadeOverlay *overlay, s32 kind, Color4f *colorStart, Color4f *colorEnd, f32 duration, f32 z) {
+    overlay->kind = kind;
+    overlay->unk2 = 2;
+    overlay->easingType = 0;
+    overlay->duration = duration;
+    overlay->elapsed = 0.0f;
+
+    overlay->colorStart = *colorStart;
+    overlay->colorEnd = *colorEnd;
+
+    if (z <= 0.0f) {
+        z = 0.001f;
+    }
+    overlay->z = z;
+    overlay->flags = 0;
 }

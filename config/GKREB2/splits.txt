@@ -3836,14 +3836,9 @@ game/fn_8013FC1C.c:
 game/InitPadRumbleChannelTable.c:
 	.text       start:0x8013FCA0 end:0x8013FD1C
 
-game/ScreenFadeOverlay.c:
-	.text       start:0x8013FD1C end:0x80140098
-
-game/SetScreenFadeOverlayEasingType.c:
-	.text       start:0x80140098 end:0x801400A0
-
-game/SetScreenFadeOverlayThresholds.c:
-	.text       start:0x801400A0 end:0x80140120
+game/ScreenFade.c:
+	.text       start:0x8013FD1C end:0x80140120
+	.sdata2     start:0x8029FF38 end:0x8029FF58
 
 game/fn_80140120.c:
 	.text       start:0x80140120 end:0x801401E0
