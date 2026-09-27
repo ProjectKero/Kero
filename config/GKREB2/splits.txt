@@ -3893,7 +3893,7 @@ game/ArcSinPoly.c:
 	.text       start:0x801405CC end:0x80140690
 
 game/SinCosPoly.c:
-	.text       start:0x801408F4 end:0x801409B0
+	.text       start:0x801408F4 end:0x80140AC8
 
 game/fn_80140B1C.c:
 	.text       start:0x80140AC8 end:0x80140B4C

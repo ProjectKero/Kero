@@ -1,5 +1,7 @@
 #include <dolphin/types.h>
 #include "game/SinCosPoly.h"
+#include "game/SinPoly.h"
+#include "game/CosPoly.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -46,6 +48,13 @@ extern f32 g_sinCosRangeReduction;
  * @sda21 addressing - the established convention in this project for
  * any oversized sdata2 blob accessed via manual offsets. */
 extern f32 g_sinCosPolyTable;
+/* Single-function counterparts of g_sinCosPolyTable: five cos(x) and five
+ * sin(x)/x coefficients (x^10 down to x^2, the same values as
+ * g_sinCosPolyTable's lanes) followed by 1.0. Each is really f32[6];
+ * declaring only the first element keeps it small data, so the asm's
+ * `la rN, sym(r0)` assembles to retail's `li rN, sym@sda21`. */
+extern const f32 g_cosPolyCoeffs;
+extern const f32 g_sinPolyCoeffs;
 
 /**
  * @note Address: 0x801408F4
@@ -143,4 +152,104 @@ skip_reflect:
         }
 #endif // clang-format on
     }
+}
+
+/**
+ * @note Address: 0x801409B0
+ * @note Size: 0x80
+ *
+ * cos(a): the same range reduction and quadrant handling as SinCosPoly,
+ * with a single cos polynomial. Hand-written paired-single code, which
+ * MWCC for GameCube has no C spelling for.
+ */
+asm f32 CosPoly(register f32 a) {
+    // clang-format off
+    nofralloc
+    la         r3, g_sinCosRangeReduction(r0)
+    ps_abs     f1, f1
+    psq_l      f0, 0x0(r3), 0, 0
+    stwu       r1, -0x10(r1)
+    ps_muls1   f2, f1, f0
+    psq_st     f2, 0x8(r1), 1, 3
+    psq_l      f2, 0x8(r1), 1, 3
+    lha        r0, 0x8(r1)
+    fnmsubs    f2, f2, f0, f1
+    andi.      r3, r0, 1
+    beq        reduced
+    fsubs      f2, f0, f2
+reduced:
+    add        r0, r0, r3
+    la         r3, g_cosPolyCoeffs(r0)
+    fmuls      f0, f2, f2
+    psq_l      f4, 0x10(r3), 0, 0
+    psq_l      f2, 0x0(r3), 0, 0
+    andi.      r0, r0, 2
+    psq_l      f3, 0x8(r3), 0, 0
+    ps_merge01 f1, f0, f4
+    ps_mul     f0, f0, f0
+    ps_mul     f2, f2, f1
+    ps_mul     f3, f3, f1
+    ps_mul     f4, f4, f1
+    ps_mul     f2, f2, f0
+    ps_madd    f3, f3, f0, f4
+    ps_madd    f2, f2, f0, f3
+    ps_sum0    f1, f2, f2, f2
+    beq        done
+    ps_neg     f1, f1
+done:
+    addi       r1, r1, 0x10
+    blr
+    // clang-format on
+}
+
+/**
+ * @note Address: 0x80140A30
+ * @note Size: 0x98
+ *
+ * sin(a), the sin half of SinCosPoly; the result takes a's sign.
+ */
+asm f32 SinPoly(register f32 a) {
+    // clang-format off
+    nofralloc
+    fmr        f3, f1
+    la         r3, g_sinCosRangeReduction(r0)
+    psq_l      f0, 0x0(r3), 0, 0
+    stwu       r1, -0x10(r1)
+    ps_abs     f1, f3
+    ps_muls1   f2, f1, f0
+    psq_st     f2, 0x8(r1), 1, 3
+    psq_l      f2, 0x8(r1), 1, 3
+    lha        r0, 0x8(r1)
+    fnmsubs    f2, f2, f0, f1
+    andi.      r3, r0, 1
+    stfs       f3, 0x8(r1)
+    beq        reduced
+    fsubs      f2, f0, f2
+reduced:
+    fmuls      f0, f2, f2
+    lwz        r3, 0x8(r1)
+    srwi       r3, r3, 30
+    ps_mul     f1, f0, f2
+    andi.      r3, r3, 2
+    ps_mul     f0, f0, f0
+    xor        r0, r0, r3
+    la         r3, g_sinPolyCoeffs(r0)
+    ps_merge00 f1, f1, f2
+    psq_l      f2, 0x0(r3), 0, 0
+    psq_l      f3, 0x8(r3), 0, 0
+    andi.      r0, r0, 2
+    psq_l      f4, 0x10(r3), 0, 0
+    ps_mul     f2, f2, f1
+    ps_mul     f3, f3, f1
+    ps_mul     f4, f4, f1
+    ps_mul     f2, f2, f0
+    ps_madd    f3, f3, f0, f4
+    ps_madd    f2, f2, f0, f3
+    ps_sum0    f1, f2, f2, f2
+    beq        done
+    ps_neg     f1, f1
+done:
+    addi       r1, r1, 0x10
+    blr
+    // clang-format on
 }
