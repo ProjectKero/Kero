@@ -225,7 +225,7 @@ game/HubTransition.c:
 
 game/FrontEnd.c:
 	.text       start:0x80022DEC end:0x80025B60
-	.sdata2     start:0x8029CBD0 end:0x8029CC20
+	.sdata2     start:0x8029CBC8 end:0x8029CC20
 
 game/ForwardExtraDataStateByte0x7A.c:
 	.text       start:0x80025B60 end:0x80025B74

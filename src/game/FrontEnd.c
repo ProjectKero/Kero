@@ -1089,7 +1089,8 @@ s32 MaybeUpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 e
     return -1;
 }
 
-extern u16 g_optionsLanguageCodes;
+__declspec(section ".sdata2")
+u16 g_optionsLanguageCodes = 0x0102; /* confirmed via tools/elfutil.py dolval */
 /* CONFIRMED via direct DOL byte read - see game/HubTransitionAwaitSaveSlotSelectLoad.c's
  * own identical-call-site comment for the full byte dump/analysis: {0,0,0,0}. */
 /* CONFIRMED via direct DOL byte read - see game/HubTransitionAwaitSaveSlotSelectLoad.c's
@@ -1175,8 +1176,10 @@ s32 MaybeUpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSec
     return -1;
 }
 
-extern u16 g_languageSelectCodes;
-extern u8 lbl_8029CBCA; /* immediately follows g_languageSelectCodes in .sdata2 (0x8029CBC8+2) - read into a local here but never used again, confirmed via disasm (a real, if not fully understood, dead local - not a guess). Declaring it as a plain scalar local lets MWCC dead-store-eliminate it (unlike retail, which keeps the store) - tried modeling it as one struct-copy with `codes` instead, which changed codegen a different way without fully matching either; not resolved. */
+__declspec(section ".sdata2")
+u16 g_languageSelectCodes = 0xff00; /* confirmed via tools/elfutil.py dolval */
+__declspec(section ".sdata2")
+u8 lbl_8029CBCA = 0x01; /* confirmed via tools/elfutil.py dolval */ /* immediately follows g_languageSelectCodes in .sdata2 (0x8029CBC8+2) - read into a local here but never used again, confirmed via disasm (a real, if not fully understood, dead local - not a guess). Declaring it as a plain scalar local lets MWCC dead-store-eliminate it (unlike retail, which keeps the store) - tried modeling it as one struct-copy with `codes` instead, which changed codegen a different way without fully matching either; not resolved. */
 
 /**
  * @note Address: 0x800243EC
