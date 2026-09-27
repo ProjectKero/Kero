@@ -3738,6 +3738,9 @@ game/fn_80138024.c:
 game/CurveChannel.c:
 	.text       start:0x801397D0 end:0x80139C24
 
+game/SampleJitteredSquareWave.c:
+	.text       start:0x8013A270 end:0x8013A4D4
+
 game/fn_8013A4D4.c:
 	.text       start:0x8013A4D4 end:0x8013A5B8
 
