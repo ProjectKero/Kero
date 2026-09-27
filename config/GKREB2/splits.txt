@@ -491,14 +491,9 @@ game/RequestShopTransition.c:
 game/RequestPicwickTransition.c:
 	.text       start:0x8002AE74 end:0x8002AE94
 
-game/ActorEventHandlerCluster_8002AE94.c:
-	.text       start:0x8002AE94 end:0x8002B5E8
-
-game/ForwardVoidCallToFn800CD028.c:
-	.text       start:0x8002B5E8 end:0x8002B608
-
-game/ActorEventHandlerCluster_8002B608.c:
-	.text       start:0x8002B608 end:0x8002B98C
+game/ActorEventHandlers_8002AE94.c:
+	.text       start:0x8002AE94 end:0x8002B98C
+	.sdata2     start:0x8029CFD8 end:0x8029CFE0
 
 game/NopCluster_8002B98C.c:
 	.text       start:0x8002B98C end:0x8002B998
