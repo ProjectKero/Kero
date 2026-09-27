@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x8012D2B4
  * @note Size: 0x1D8
- * @note Match: 86.53% (fuzzy)
+ * @note Match: 88.36% (fuzzy)
  *
  * Confirmed caller: MaybeInitPicwickState (game/PicwickState.c), which
  * passes its own scene's `+0xC` sub-object (`player`) as `actor`
@@ -31,34 +31,16 @@
  * "fog near/far Z" are unconfirmed.
  *
  * Confirmed via m2c + ground-truth disasm cross-check
- * (build/GKREB2/asm/auto_01_8012D284_text.s): 2 real m2c argument-count
- * bugs fixed by hand, both the same "value already live in a register
- * from an earlier computation, so retail never reloads it right before
- * the call" pattern documented elsewhere in this project (see
- * game/PicwickState.c's own top comment) -
- *   1) the 2nd SinCosPoly call's real 3rd argument (`angle`, r/f1) is
- *      the SAME value just computed for ArcTanPoly's own 1st argument,
- *      never explicitly reloaded - m2c had silently dropped it to a
- *      2-arg call.
- *   2) SinPoly takes one argument - m2c had over-guessed 4, picking up
- *      float registers still live from earlier stores.
+ * (build/GKREB2/asm/auto_01_8012D284_text.s): SinPoly takes one
+ * argument - m2c had over-guessed 4, picking up float registers still
+ * live from earlier stores.
  *
- * NonMatching (raw_bytes_match: 108 real word differences, our compile
- * 532 bytes vs retail's 472): logic/every field offset/argument
- * confirmed correct via full instruction diff - fixing the
- * SetRenderOption calls' real raw-word (not float-to-int-converted)
- * 2nd argument and caching the shared `lbl_8029FD90` constant into a
- * local closed most of an initially much larger gap. The remaining
- * difference is retail's own register-allocation shape: it keeps the
- * `angle` value (passed to both ArcTanPoly and the following
- * SinCosPoly call) live in the SAME volatile float register (f1)
- * across the ArcTanPoly call without ever reloading it - relying on
- * that specific callee not clobbering f1 in practice - while every
- * variant tried here (a named local, an inlined expression, reordered
- * declarations) instead preserves it via a real callee-saved register
- * (needing a bigger stack frame + an extra saved FPR/GPR pair than
- * retail uses). Not chased further - a compiler-internals-level tie,
- * not a logic gap.
+ * ArcTanPoly's real 2nd parameter is fake (see game/ArcTanPoly.c's own
+ * doc comment) - the real source here is `angle = ArcTanPoly(angle);`,
+ * whose return value (still live in f1) feeds the following
+ * `SinCosPoly(&sinVal, &cosVal, angle)` call directly, matching
+ * retail's own register reuse exactly instead of the previous fake-
+ * 2nd-argument call plus a stale pre-call `angle` reload.
  */
 void SetupActorFogCurveParams(void *actor) {
 /* real return type/usage unconfirmed - this call's own result is unused */
@@ -94,7 +76,7 @@ void SetupActorFogCurveParams(void *actor) {
     M2C_FIELD(actor, f32 *, 0x1BC) = k90;
 
     angle = sinVal / (M2C_FIELD(actor, f32 *, 0x160) * cosVal);
-    ArcTanPoly(angle, sinVal);
+    angle = ArcTanPoly(angle);
 
     SinCosPoly(&sinVal, &cosVal, angle);
     M2C_FIELD(actor, f32 *, 0x180) = -cosVal;

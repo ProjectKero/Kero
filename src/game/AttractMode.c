@@ -3573,7 +3573,7 @@ extern u8 lbl_8016E758[0x14];   /* 20-entry byte lookup, indexed by lbl_8016E73C
 /**
  * @note Address: 0x800987B8
  * @note Size: 0xD4
- * @note Match: 96.21% (fuzzy)
+ * @note Match: 96.49% (fuzzy)
  *
  * Real Mersenne Twister rejection-sample shuffle: seeds `lbl_8029BD80` to
  * -1 (idle -> about to run `StartNewGameSetup`'s per-tick sequence)

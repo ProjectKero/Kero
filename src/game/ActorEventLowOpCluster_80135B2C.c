@@ -494,7 +494,7 @@ void OpBitwiseOr(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x80136008
  * @note Size: 0x60
- * @note Match: 97.71% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Binary modulo: pops the divisor (top) then reads the dividend
  * (new top); if the divisor is 0, pushes INT_MAX (0x7FFFFFFF) as a

@@ -27,7 +27,7 @@ extern const f32 lbl_8029ECAC; /* 0.0f */
 /**
  * @note Address: 0x800A60C0
  * @note Size: 0x58
- * @note Match: 96.59% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Initializes a spawn-record element (SAME stride-0x60/base-0xC layout
  * as MaybeCopyArrayElementField0x48 above): stores `c` (twice, at

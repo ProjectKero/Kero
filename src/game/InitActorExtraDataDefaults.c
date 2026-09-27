@@ -18,7 +18,7 @@ typedef struct { u32 a, b; } WordPair;
 /**
  * @note Address: 0x8005AC24
  * @note Size: 0xC0
- * @note Match: 95.31% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Dispatches InitCtxSubtypeAndAllocExtraData(ctx, 0x1E), then initializes several fields of
  * ctx's own extra-data sub-struct (ctx+0x74): +0x34 from

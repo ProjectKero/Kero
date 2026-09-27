@@ -9,7 +9,7 @@ extern const f32 kHalfPi;  /* .sdata float, PI/2 - same shared constant game/Get
 /**
  * @note Address: 0x80140690
  * @note Size: 0x100
- * @note Match: 68.30% (fuzzy)
+ * @note Match: 65.14% (fuzzy)
  *
  * A real 2-argument `atan2(y, x)` (confirmed: the sole non-fog-curve
  * caller, game/ActorEventHandlers_8002C040.c's own
@@ -60,7 +60,7 @@ f32 Atan2Poly(f32 y, f32 x) {
     } else {
         ratio = y / x;
     }
-    angle = ArcTanPoly(fabsf(ratio), ratio);
+    angle = ArcTanPoly(fabsf(ratio));
 
     switch (octant) {
     case 0:

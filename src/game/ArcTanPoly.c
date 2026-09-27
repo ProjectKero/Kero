@@ -30,13 +30,11 @@ const f32 g_arcTanPolyCoeffs[8] = { /* minimax polynomial coefficients for atan(
  * reads `x`'s own sign bit via the same float-bits-through-stack
  * reinterpret trick as ArcSinPoly/SinCosPoly.
  *
- * Second parameter is real but never read by this function's own body
- * (confirmed via disasm - only `f1` is ever touched) - both real call
- * sites (game/Atan2Poly.c's own `Atan2Poly`, game/
- * SetupActorFogCurveParams.c) pass it anyway, matching this project's
- * established "real but locally-dead" argument pattern (see game/
- * ResetLevelExitGlobals.c's own `fn_80042794` doc comment for the
- * same idiom).
+ * Only one real parameter: the disasm writes `f2` (`ps_abs f2, f3`)
+ * before ever reading it, so a would-be 2nd float parameter is never
+ * actually read - both real call sites (game/Atan2Poly.c's own
+ * `Atan2Poly`, game/SetupActorFogCurveParams.c) used to pass a 2nd
+ * argument anyway; both fixed to the real 1-argument call.
  *
  * Hand-transcribed as a full raw `asm` function, same technique and
  * same reason as ArcSinPoly/CosPoly/SinPoly: `kFloatOne`/`kHalfPi`
@@ -46,7 +44,7 @@ const f32 g_arcTanPolyCoeffs[8] = { /* minimax polynomial coefficients for atan(
  * time decompile; honest first cut, not yet compiled/diffed against
  * retail.
  */
-asm f32 ArcTanPoly(register f32 x, register f32 unused) {
+asm f32 ArcTanPoly(register f32 x) {
     // clang-format off
     nofralloc
     fmr        f3, f1
