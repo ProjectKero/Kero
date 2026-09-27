@@ -14,7 +14,15 @@ extern const f32 kNormalizeEpsilon;
 /**
  * @note Address: 0x80140B4C
  * @note Size: 0xEC
- * @note Match: 99.9% (fuzzy)
+ * @note Match: 99.9% (fuzzy) - 6/59 insns differ, pure stack-slot
+ * assignment for the 4 inline-asm scratch locals (edgeAxy/edgeAz/
+ * edgeBxy/edgeBz): retail interleaves the 2 scalar floats between the
+ * 2 paired arrays (offsets 0x8/0x10/0x14/0x1c), this compile always
+ * clusters the 2 scalars together and the 2 arrays together regardless
+ * of C declaration order (tried 3 permutations, offsets shifted but
+ * scalars/arrays never interleaved) - looks like the ASM-block operand
+ * allocator groups by referenced-pointer type, not textual declaration
+ * order. Confirmed plateau, do not re-attempt via declaration reorder.
  *
  * Computes the (unit, when non-degenerate) normal of the triangle
  * `p0,p1,p2`: cross-product of consecutive edges `edgeA = p1-p0` and

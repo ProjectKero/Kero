@@ -5,7 +5,11 @@
 /**
  * @note Address: 0x8007D2A0
  * @note Size: 0x54
- * @note Match: 99.81% (fuzzy)
+ * @note Match: 99.81% (fuzzy) - 4/21 insns differ, pure stack-slot
+ * swap for 2 of the 3 scratch locals (v0x34/v0x3c land at r1+0x8/+0x10
+ * in retail, this compile picks +0x10/+0x8); tried 3 declaration/
+ * store-order permutations, all regressed to 6-8 mismatches. Confirmed
+ * plateau, do not re-attempt via declaration reorder.
  *
  * If both `a` and `b` are non-NULL: reads `a`'s own +0x74 extraData
  * substruct's own +0x34/+0x3c/+0x40 float fields, then writes into
