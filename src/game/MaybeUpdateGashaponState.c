@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/MaybeInitGashaponState.h"
 #include "game/Scene.h"
+#include "game/Actor.h"
 #include "game/MaybeUpdateGashaponState.h"
 #include "game/DrawQuad.h"
 #include "game/DrawOffsetQuad.h"
@@ -128,17 +129,9 @@ void MaybeUpdateGashaponState(s32 arg) {
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
 
         {
-            /* Real per-render-slot handle lookup - same shape as game/
-             * DrawVsArenaItemShop.c's own GetRenderSlotIcon (`table[slot+1].a`,
-             * NOT raw `entry+8` pointer arithmetic - confirmed via
-             * elfutil.py diff --full to fold the constant into the
-             * load's own displacement instead of pre-adding it into the
-             * index register, exactly like that file's own comment
-             * documents). */
-            struct { s32 a, b; } *table = g_scene->shapeTable;
-            void *slotRec = (void *) g_renderSlotHandleTable[4];
-            u16 idx = *(u16 *) ((u8 *) slotRec + 0x14);
-            sub = (void *) table[idx + 1].a;
+            Actor *slot = (Actor *) g_renderSlotHandleTable[4];
+
+            sub = g_scene->shapeTable->entries[slot->param2].shape;
         }
 
         MaybeEnableBlendingB();

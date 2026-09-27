@@ -90,6 +90,32 @@ typedef struct SceneView {
     u8 pad350[0x3A0 - 0x350];
 } SceneView;
 
+/* g_scene->shapeTable: a counted array (MaybeAllocCountedWordArray,
+ * filled by AppendTableEntry8) of the shape records an actor's `param2`
+ * or a CollisionNode's `shapeIndex` selects. */
+typedef struct ShapeTableEntry {
+    void *shape;
+    s32 unk4;
+} ShapeTableEntry;
+
+typedef struct ShapeTable {
+    s32 capacity;
+    s32 count;
+    ShapeTableEntry entries[];
+} ShapeTable;
+
+/* The record a ShapeTableEntry points at; only its 0x18-byte element
+ * array (fn_800851B8) is mapped so far. */
+typedef struct ShapeElement {
+    f32 value;
+    u8 pad4[0x14];
+} ShapeElement;
+
+typedef struct ShapeRecord {
+    u8 pad0[0x54];
+    ShapeElement elements[];
+} ShapeRecord;
+
 typedef struct Scene {
     f32 elapsedTime;  /* +0x00: frame deltas accumulated by TickChampionSceneFrame */
     f32 frameDt;      /* +0x04: this frame's delta, set by TickChampionSceneFrame */
@@ -213,17 +239,10 @@ typedef struct Scene {
      * game/MaybeResetScene.c). game/ActorTree.c/
      * game/AllocActorSlot.c pull slots from this exact array. */
     void *actorPool;
-    /* +0x4C: base of the collision system's 8-byte-stride "shape" table -
-     * see include/game/CollisionNode.h's own comment
-     * ("g_scene->0x4c's 8-byte-stride shape table", confirmed by
-     * TestVerticalProbeVsCollisionNode/ResolveSweepVsCapsuleNode/
-     * TestPointWithinScaledRadiusOfAabb/TestSphereVsOrientedBoxNode/
-     * TestPointVsCollisionNode/TestPointInsideConvexFaceRegion) and
-     * game/MaybeUpdateBottleCapGallery.c's direct `base + count*8`
-     * indexing. Allocated via MaybeAllocCountedWordArray(0x200) in
+    /* +0x4C: allocated via MaybeAllocCountedWordArray(0x200) in
      * game/InitScene.c, released via fn_8012A53C in
      * game/MaybeResetScene.c. */
-    void *shapeTable;
+    ShapeTable *shapeTable;
     /* +0x50: a `count*0xC4+0x14`-byte object (0x14-byte header + 2
      * back-to-back sub-arrays, `count`-element 0x24-byte-stride then
      * `count`-element 0xA0-byte-stride) allocated via

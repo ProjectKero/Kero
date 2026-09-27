@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
+#include "game/Actor.h"
 #include "game/MaybeUpdateVsArenaState.h"
 #include "game/UpdateVsArenaSetupState.h"
 #include "game/RenderPipelineState.h"
@@ -147,10 +148,9 @@ void MaybeUpdateVsArenaState(s32 catchUpFrames) {
         MaybeDrawFullscreenGradientQuad(0xA1D8E1FF, 0x33A5CBFF);
 
         {
-            struct { s32 a, b; } *table = g_scene->shapeTable;
-            void *slotRec = (void *) g_renderSlotHandleTable[5];
-            u16 idx = *(u16 *) ((u8 *) slotRec + 0x14);
-            sub = (void *) table[idx + 1].a;
+            Actor *slot = (Actor *) g_renderSlotHandleTable[5];
+
+            sub = g_scene->shapeTable->entries[slot->param2].shape;
         }
 
         MaybeEnableBlendingB();

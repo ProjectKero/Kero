@@ -137,9 +137,7 @@ s32 TestSegmentVsCapsuleNode(void *record, void *node) {
     }
 
     {
-        u8 *table = (u8 *) g_scene->shapeTable;
-        u8 *entry = table + n->shapeIndex * 8;
-        void *shapeData = *(void **) (entry + 8);
+        void *shapeData = g_scene->shapeTable->entries[n->shapeIndex].shape;
         radiusPlusThresh = *(f32 *) ((u8 *) shapeData + 0x1c) + threshold;
     }
 
@@ -270,8 +268,7 @@ s32 TestSegmentVsFaceNode(void *record, void *node, void *entry) {
     s32 i;
 
     if (tableEntry == NULL) {
-        TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
-        tableEntry = (u8 *) (void *) (s32) table[n->shapeIndex + 1].field0;
+        tableEntry = g_scene->shapeTable->entries[n->shapeIndex].shape;
     }
 
     BuildNodeWorldToLocalMtx(mtx.m, node);
@@ -538,9 +535,7 @@ s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
     case 3:
         return TestSegmentVsCapsuleNode(record, node);
     case 2: {
-        u8 *shapeEntry = (u8 *) ((u8 *) g_scene->shapeTable) +
-                          (n->shapeIndex * 8);
-        void *shapeData = *(void **) (shapeEntry + 8);
+        void *shapeData = g_scene->shapeTable->entries[n->shapeIndex].shape;
         /* Real Gekko paired-single squared-distance idiom (same ps_sub/
          * ps_mul/ps_madd/ps_sum0 shape as game/ComputeDistanceHelpers.c/
          * game/ResolveCircleOverlapXZ.c) - `n->pos` vs `record`'s own copy of `pos`
@@ -694,7 +689,7 @@ CollisionNode *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
                 hit = TestSegmentVsFaceNode(record, node, NULL);
             } else {
                 u8 *entry = (u8 *) (void *) (s32) GetArrayElementField0xC(
-                    (u8 *) g_scene->shapeTable, node->shapeIndex);
+                    g_scene->shapeTable, node->shapeIndex);
 
                 if (entry != NULL) {
                     while (entry != NULL) {

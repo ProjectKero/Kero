@@ -1,19 +1,14 @@
 #include <dolphin/types.h>
-
-typedef struct {
-    u8 pad[4];
-    s32 field4;
-} Elem;
+#include "game/Scene.h"
+#include "game/GetArrayElementField0xC.h"
 
 /**
  * @note Address: 0x8012A4F8
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Returns the s32 at `(base + index * 8)`'s own +0xC field - an
- * accessor into an array of 8-byte-stride elements.
+ * Returns shape table entry `index`'s second word.
  */
-s32 GetArrayElementField0xC(u8 *base, s32 index) {
-    Elem *elems = (Elem *) base;
-    return elems[index + 1].field4;
+s32 GetArrayElementField0xC(ShapeTable *table, s32 index) {
+    return table->entries[index].unk4;
 }

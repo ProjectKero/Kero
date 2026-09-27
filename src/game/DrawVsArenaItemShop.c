@@ -10,6 +10,7 @@
 #include "game/LanguageStringTables.h"
 #include "game/DrawVsArenaItemShop.h"
 #include "game/Scene.h"
+#include "game/Actor.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/SharedConstants.h"
 
@@ -42,19 +43,11 @@ extern u8 lbl_802502B0[0x50];
 
 /* still-unclaimed sibling in the same auto blob, real confirmed 4-arg call site only, out of this function's own scope */
 
-/* Real per-render-slot texture-cache icon lookup (10 call sites in this
- * function, each preceding a MaybeEnableBlendingB/BindTextTexture/
- * MaybeSetTevPresetA sequence). Written with real array-indexed access
- * (not raw byte-pointer arithmetic) so MWCC folds `slot+1`'s constant
- * `+1` into the load's own displacement instead of pre-adding it into
- * the index register - CONFIRMED via elfutil.py diff --full to match
- * retail's real addressing mode (`slwi`+`add` then a fixed `lwz #8`)
- * at every site once inlined; a raw-pointer-arithmetic version of this
- * same expression compiles to a computed-index `lwzx` instead. */
+/* The shape record of a render slot's actor: the icon texture drawn at
+ * each of this function's 10 MaybeEnableBlendingB/BindTextTexture
+ * sites. */
 static void *GetRenderSlotIcon(void *renderSlot) {
-    struct { s32 a, b; } *table = g_scene->shapeTable;
-    u16 slot = *(u16 *) ((u8 *) renderSlot + 0x14);
-    return (void *) table[slot + 1].a;
+    return g_scene->shapeTable->entries[((Actor *) renderSlot)->param2].shape;
 }
 
 /**

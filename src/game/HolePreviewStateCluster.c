@@ -18,6 +18,7 @@
 #include "game/ForwardSimpleEvent1.h"
 #include "game/LanguageStringTables.h"
 #include "game/Scene.h"
+#include "game/Actor.h"
 
 #include <string.h>
 #include "game/AmbientSoundChannel.h"
@@ -88,53 +89,9 @@ extern void *lbl_80167B98[32];
 #include "game/StereoMonoModeThunk.h"
 #include "game/DolphinRuntimeState.h"
 
-/* permuter-found register-allocator perturbation (see this function's own
- * doc comment) - the bare `(u8 *) g_scene + 0x4C` expression forces
- * a different addressing strategy through this indirection than an
- * inline addition does, even though the two are semantically identical.
- * DELIBERATELY kept as this raw offset-cast idiom (NOT converted to
- * `g_scene->shapeTable`, unlike every other g_scene+0x4C
- * consumer - see include/game/Scene.h) because this specific
- * source shape is a confirmed, permuter-verified fix for a real
- * register-allocation regression; rewriting it risks losing that fix
- * per this project's own caching-shape-preservation convention. */
-static inline u8 *ScenePlus4C(u8 *arg0) {
-    return arg0 + 0x4C;
-}
-
 /**
  * @note Address: 0x800C5ABC
  * @note Size: 0x3A0
- * @note Match: 99.44% (fuzzy)
- *
- * NonMatching, 97.5% -> 98.0% fuzzy (decomp-permuter found the win at
- * iteration 775: score 1170 -> 775, verified as a real object-code change
- * via a real rebuild + report regen, not the raw score alone). The fix
- * is the ScenePlus4C() indirection above plus reordering the
- * `state->xHeld` comparison operands - both semantically no-ops, but
- * they perturb MWCC's addressing-mode choice for the render-slot-entry
- * pointer computation below into retail's real form.
- *
- * 2026-09-10: 98.17% -> 98.60% fuzzy, a real bug fixed (not a tie-break):
- * `if (g_fadeState != 0)` compared the ARRAY's own address (always
- * true - an array never decays to NULL) instead of dereferencing its
- * first byte, unlike the identical adjacent `g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE`
- * check right above it - fixed to `g_fadeState[0] != 0`, confirmed via
- * disasm (retail's real `lbzu`+`cmplwi` load-and-compare, not the
- * `addic.`-on-a-pointer nonsense the bug compiled to). 928 vs retail's
- * 924 bytes; remaining 4-byte/25-instruction gap is the same
- * long-lived-pointer register-timing class as this function's already-
- * documented residual above (retail delays copying `g_holePreviewState`'s
- * loaded value into its long-lived register until after the first
- * field read; this compile assigns it directly) - not chased further.
- *
- * 2026-09-18: 98.64% -> 98.69% fuzzy, another real dropped-argument bug:
- * `fn_800BEC88()` was called with zero arguments against a stale 0-arg
- * header - real ground-truth disasm shows retail leaves r3 resident from
- * the preceding `state->frameCopyPendingPtr` NULL-gate load rather than
- * reloading it; fixed now that fn_800BEC88's real 1-arg signature is
- * confirmed via its own landed body (game/sweep/sweep_800BEC88.c).
- *
  * GAME_STATE_HOLE_PREVIEW (19)'s real per-frame update - see
  * include/game/GameState.h's own enum comment and
  * include/game/HolePreviewState.h for the full evidence trail this pass
@@ -157,6 +114,7 @@ static inline u8 *ScenePlus4C(u8 *arg0) {
  * teardown tail - presumably a one-shot "not ready yet" bounce/fade
  * before falling back to Course Select. */
 void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
+    u8 *sub;
     HolePreviewState *state = g_holePreviewState;
     s32 tick;
 
@@ -169,18 +127,13 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
             MaybeDrawFullscreenGradientQuad(0xA1D8E1FF, 0x33A5CBFF);
             DrawHolePreviewModeSelector(state);
 
-            if (0 != state->xHeld) {
-                /* Active player's own render-slot portrait, same
-                 * g_renderSlotHandleTable[7] "camera target" slot Champion mode and
-                 * game/LevelStateUpdateAttractMode.c's own analogous
-                 * message-overlay block already use - real slotRec/entry
-                 * struct shapes not independently confirmed, raw offset
-                 * casts flagged honestly rather than guessed field names
-                 * (same precedent as that file's own comment). */
-                u8 *slotRec = (u8 *) g_renderSlotHandleTable[7];
-                u8 *nested = *(u8 **) ScenePlus4C((u8 *) g_scene);
-                u8 *entry = nested + (*(u16 *) (slotRec + 0x14) * 8);
-                u8 *sub = *(u8 **) (entry + 8);
+            if (state->xHeld != 0) {
+                /* The active player's portrait: render slot 7, the camera
+                 * target slot Champion mode and
+                 * game/LevelStateUpdateAttractMode.c also use. */
+                Actor *slot = (Actor *) g_renderSlotHandleTable[7];
+
+                sub = g_scene->shapeTable->entries[slot->param2].shape;
 
                 MaybeEnableBlendingB();
                 BindTextTexture(*(u16 *) (sub + 0x2E));
@@ -538,7 +491,6 @@ void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
 /**
  * @note Address: 0x800C64B8
  * @note Size: 0x214
- * @note Match: 98.83% (fuzzy)
  *
  * GAME_STATE_HOLE_PREVIEW (19)'s "mode panel" content draw - was
  * fn_800C64B8. Called every normal-path frame by
@@ -548,16 +500,7 @@ void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
  * Draws (in order): the active player's own render-slot portrait texture
  * (same g_renderSlotHandleTable render-slot-handle array MaybeUpdateHolePreviewState's
  * own aerial-map block uses, but slot index 4 here rather than that
- * block's slot 7). g_scene itself is a plain s32 holding a
- * pointer VALUE, not a pointer-typed global - its own +0x4C field holds
- * a SECOND, nested pointer (the real render-slot-entry array base),
- * confirmed via ground-truth disasm cross-check against this same
- * addressing idiom (double indirection, `*(g_actorManagerValue+0x4C)`,
- * NOT plain `g_actorManagerValue+0x4C` pointer arithmetic - see this
- * cluster's sibling MaybeUpdateHolePreviewState.c fix, landed alongside
- * this function, which had the same idiom missing exactly this
- * dereference). Real slotRec/entry struct field names beyond +0x14/+8
- * still unconfirmed. Then a
+ * block's slot 7). Then a
  * 9-row x 6-column scrolling tiled background (the SAME single source
  * quad, lbl_80250DA8[0], redrawn 54 times via DrawQuadOffsetXY at an
  * animated per-tile offset derived from state->frameCounter - a
@@ -581,32 +524,26 @@ void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
  * [[kero_exploded_struct_to_array_pattern]]), indexed as
  * `->modeDescription[state->mode]` - this is why that site matches; an
  * untyped hand-rolled offset there used to produce a real byte diff.
- *
- * Remaining 7 real word diffs are all the render-slot `entry` lookup
- * (an indexed-vs-immediate-offset `lwzx`-vs-`lwz` class - 4 variants
- * tried with no effect) plus one register-numbering tie-break in the
- * scrolling loop (r27/r29 swapped) - a permuter run is the reasonable
- * next step, not further hand restructuring. */
+ */
 void DrawHolePreviewModeSelector(HolePreviewState *state) {
-    u8 *slotRec = (u8 *) g_renderSlotHandleTable[4];
-    u8 *nested = (u8 *) g_scene->shapeTable;
-    u8 *entry = nested + (*(u16 *) (slotRec + 0x14) * 8);
-    u8 *sub = *(u8 **) (entry + 8);
-    s32 row, col;
+    u8 *sub;
     s32 dy;
+    s32 col;
+    Actor *slot;
+    s32 row;
 
+    slot = (Actor *) g_renderSlotHandleTable[4];
+    sub = g_scene->shapeTable->entries[slot->param2].shape;
     MaybeEnableBlendingB();
     BindTextTexture(*(u16 *) (sub + 0x2E));
     MaybeSetTevPresetB(1);
 
-    dy = 0;
-    for (row = 0; row < 9; row++) {
+    for (row = 0, dy = 0; row < 9; row++, dy += 0x40) {
         for (col = 0; col < 6; col++) {
             u8 scroll = state->frameCounter;
             s32 dx = (scroll & 0x7F) + ((col - 1) << 7);
             DrawQuadOffsetXY(&lbl_80250DA8[0], 1, dx, dy - (scroll & 0x3F));
         }
-        dy += 0x40;
     }
 
     DrawQuad(&lbl_80250DA8[1], 1);
