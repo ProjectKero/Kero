@@ -90,7 +90,7 @@ def main():
     have = set(l.strip() for l in plines)
     new_includes = [l for l in uc.splitlines() if l.strip().startswith('#include') and l.strip() not in have]
     body = snl.join(l for l in uc.splitlines()
-                    if not (l.strip().startswith('#include') or (l.startswith('extern ') and l.strip() in have)))
+                    if not (l.strip().startswith('#include') or (l.startswith('extern ') and l.rstrip().endswith(';') and l.strip() in have)))
     last_inc = max([i for i, l in enumerate(plines) if l.strip().startswith('#include')], default=-1)
     plines[last_inc + 1:last_inc + 1] = new_includes
     merged = snl.join(plines).rstrip() + snl + snl + re.sub(r'^(\s*\r?\n)+', '', body).rstrip() + snl
