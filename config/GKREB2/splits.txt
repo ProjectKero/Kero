@@ -3514,6 +3514,7 @@ game/Atan2Poly.c:
 
 game/ArcTanPoly.c:
 	.text       start:0x80140790 end:0x8014083C
+	.sdata2     start:0x8029FFF8 end:0x802A0018
 
 game/TanPoly.c:
 	.text       start:0x8014083C end:0x801408F4

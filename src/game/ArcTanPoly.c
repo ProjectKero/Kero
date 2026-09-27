@@ -4,12 +4,15 @@
 extern const f32 kFloatOne; /* .sdata float, 1.0f - same shared constant kHalfPi/kFloatPi sit next to */
 extern const f32 kHalfPi;   /* .sdata float, PI/2 */
 __declspec(section ".sdata2")
-extern const f32 g_arcTanPolyCoeffs[8]; /* minimax polynomial coefficients for atan(r), r in [0,1]:
+const f32 g_arcTanPolyCoeffs[8] = { /* minimax polynomial coefficients for atan(r), r in [0,1]:
                                  * an 8-lane Estrin-scheme table (2 paired-single lanes x 4 pairs),
                                  * same evaluation shape as game/ArcSinPoly.c's own
                                  * g_arcSinPolyCoeffs but without the extra folded-in kHalfPi/1.0f
                                  * copies (this function adds `+ r` and the `pi/2 -` reciprocal
                                  * correction as separate real instructions instead). */
+    0.0028662257827818394f, -0.016165737062692642f, 0.042909614741802216f, -0.07528963685035706f,
+    0.10656263679265976f, -0.14208899438381195f, 0.19993551075458527f, -0.33333146572113037f
+};
 
 /**
  * @note Address: 0x80140790
