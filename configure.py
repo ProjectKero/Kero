@@ -1748,10 +1748,7 @@ config.libs = [
             Object(NonMatching, "game/InitRumbleChannelPattern.c"),  # m2c_sweep gap scan: rumble-channel hardcoded-pattern init - see file's own top comment. CORRECTED 2026-09-10: the "TRUE 100%" claim was never actually rawdiff-verified and was false (18 real diffs) - same false-claim class as fn_8013F718.c, found via a report.json audit of the whole cluster.
             Object(NonMatching, "game/DriveRumbleMotor.c"),  # m2c_sweep gap scan: per-frame pad-rumble motor driver (calls PADControlMotor) - see file's own top comment. CORRECTED 2026-09-10: false "TRUE 100%" claim (40 real diffs) - see fn_8013F764.c's own comment for the audit that found this whole cluster.
             Object(Matching, "game/fn_8013F894.c"),
-            Object(NonMatching, "game/ComputeVibrationWaveformEntry3.c"),  # vibration-waveform table entry 3/4, 78.3% fuzzy - see file's own top comment.
-            Object(Matching, "game/fn_8013F9E8.c"),
-            Object(NonMatching, "game/ComputeVibrationWaveformEntry1.c"),  # vibration-waveform table entry 1/4, 93.4% fuzzy - see file's own top comment.
-            Object(Matching, "game/fn_8013FB74.c"),
+            Object(NonMatching, "game/RumbleWaveforms.c"),  # one retail TU: the controller-rumble waveforms share one .sdata2 pool
             Object(Matching, "game/SetIndirectWord.c"),
             Object(Matching, "game/fn_8013FC1C.c"),
             Object(Matching, "game/InitPadRumbleChannelTable.c"),
