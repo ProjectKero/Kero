@@ -3,9 +3,10 @@
 #include "game/StopAmbientTrack.h"
 #include "game/SoundGroupStack.h"
 
-/* This file was built with `-inline deferred`, which emits functions in
- * reverse definition order: they are defined here in reverse address
- * order. */
+/* Deferred code generation emits this file's functions in reverse
+ * definition order, so they are defined here in reverse address order. */
+#pragma defer_codegen on
+#pragma inline_depth(5)
 
 /**
  * @note Address: 0x800CCEAC

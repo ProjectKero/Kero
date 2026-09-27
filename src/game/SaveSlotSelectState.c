@@ -73,162 +73,7 @@ typedef s32 (*SaveSlotSelectPhaseHandler)(void *item, PadSlot *pad, f32 elapsedS
 extern void *lbl_80169B4C[6];
 
 #include "game/GetLanguage.h"
-
-/**
- * @note Address: 0x8009DA84
- * @note Size: 0x80
- * @note Match: 100.00% (fuzzy)
- *
- * Loads the save-slot-select screen's own small DVD sub-asset group via
- * LoadDvdAssetEntry(&g_loadTexCatPath, &size) - a "LZ"-tagged blob whose own
- * header word is a sub-asset count, followed by a cumulative byte-offset
- * table (confirmed via disasm: each loop iteration reads TWO consecutive
- * table words as [start,end), 4 bytes apart - not a stride-0xC struct
- * array). For each of the `count` sub-assets, evicts/(re)binds one
- * `TextureCacheEntry` at `ctx+0x20 + i*0xC` via
- * FlushTextureCacheEntry, pointing it at that sub-asset's own
- * byte range inside the loaded blob. Finally stores the raw loaded-blob
- * pointer into `ctx->dvdAssetList` (+0x50) so ExitSaveSlotSelectState
- * can free it later. Sole caller: InitSaveSlotSelectState below,
- * passed `&g_loadTexCatPath` (a real but still-unclaimed 4-byte .sdata symbol -
- * likely a DVD asset-table id/format-string slot, same role
- * LoadDvdAssetEntry's own header documents for its `tableEntry` argument;
- * not independently confirmed here). `entry 0`'s own `boundIndex` (ctx+0x28)
- * is `state->bgTextureCacheIndex` - see that field's own header comment.
- *
- * Kept a real out-of-line call (retail's `bl LoadSaveSlotSelectTextureAssets`) with
- * `#pragma dont_inline`, since MWCC's `-inline auto` would otherwise
- * inline this single-caller static helper.
- *
- * Remaining gap: register numbering only (r29 vs r31 through the loop).
- */
-#pragma dont_inline on
-static void LoadSaveSlotSelectTextureAssets(char **path, void *ctx) {
-    s32 size;
-    s32 *list = (s32 *) LoadDvdAssetEntry(path, &size);
-
-    if (list != NULL) {
-        s32 count = list[0];
-        s32 *cursor = list;
-        u8 *dst = (u8 *) ctx;
-        s32 i;
-
-        for (i = 0; i < count; i++) {
-            s32 start = cursor[1];
-            s32 end = cursor[2];
-
-            FlushTextureCacheEntry(dst + 0x20, (u8 *) list + start, end - start, 0x530);
-            cursor += 1;
-            dst += 0xC;
-        }
-    }
-    M2C_FIELD(ctx, s32 **, 0x50) = list;
-}
-#pragma dont_inline reset
-
-/**
- * @note Address: 0x8009D864
- * @note Size: 0x220
- * @note Match: 100.00% (fuzzy)
- *
- * `g_gameStates[GAME_STATE_SAVE_SLOT_SELECT/GAME_STATE_SAVE_SLOT_DELETE].init`
- * (include/game/GameState.h) - the real "PLAY WHICH GAME?"/"Delete a saved
- * game" 4-save-slot picker screen's init entry point. Takes NO real
- * arguments (confirmed via disasm: the dynamic-stack-alignment prologue
- * never reads r3/r4 before overwriting them), same convention as
- * InitShopState/InitLevelState.
- *
- * Allocates+zeroes a CONFIRMED 0x2E39E0-byte block (`g_saveSlotSelectState`, the
- * real symbol this whole file's own SaveSlotSelectState struct describes -
- * this is far larger than the currently-modeled struct fields, most of it
- * almost certainly the trailing per-sub-asset TextureCacheEntry[]
- * run LoadSaveSlotSelectTextureAssets populates plus further decoded-texture scratch space not
- * named this pass), resets the scene and font atlases, opens a
- * AllocWidgetRecord-allocated UI widget/"record" (real 4-arg `(6, 0xE0, 0x14, 8)`
- * shape, same allocator CharacterSelectState.widget uses) and configures it
- * via fn_800BAF34 (real 3-arg `(widget, 0xA, 0x16)` shape - m2c badly
- * over-guessed a 6-arg call here, picking up 3 unrelated leftover live
- * registers already consumed by earlier stores; the real header only takes
- * 2 s16 args besides the widget), switches to async DVD-read mode for its
- * own asset load (`SetDvdReadMode(1)`/`SetSyncDvdRead` - see game/
- * DvdReadMode.c's own extern comment for the confirmed polarity), loads the
- * screen's own small DVD sub-asset group via LoadSaveSlotSelectTextureAssets above, and
- * finally starts a fade from opaque to transparent black on
- * g_screenFadeOverlay before enabling ambient sound channel 3 and
- * requesting a frame-time reset.
- *
- * `state->mode` (+0x60) is set here to `(g_gameStateIndex ==
- * GAME_STATE_SAVE_SLOT_DELETE)` - the real, disasm-confirmed evidence
- * behind include/game/SaveSlotSelectState.h's own top-comment writeup on
- * how ONE shared init/update/exit triple serves both the "pick a slot to
- * play" and "pick a slot to delete" entry points.
- *
- * fn_800A132C/StartCardWorkerThread and the widget-setup block's
- * field roles are kept as raw offset casts; their layout is unconfirmed.
- */
-void InitSaveSlotSelectState(void) {
-    extern const f32 lbl_8029EAF0; /* 1.0f */
-    extern const f32 lbl_8029EB04; /* 0.5f */
-
-    Scene *scene = g_scene;
-    SaveSlotSelectState *ctx;
-
-    g_currentSaveSlot = NULL;
-    ctx = g_saveSlotSelectState = (SaveSlotSelectState *) GameHeapAlloc(0x2E39E0);
-
-    if (ctx != NULL) {
-        memset(ctx, 0, 0x2DF9E0);
-        ResetScene(scene);
-        ResetFontAtlases();
-        FreeAllWidgetRecords();
-        ReleaseAllPadTriggerPopupRecords();
-        SetDvdReadMode(1);
-        LoadSaveSlotSelectTextureAssets(&g_loadTexCatPath, ctx);
-        SetSyncDvdRead();
-
-        ctx->widget = (void *) AllocWidgetRecord(6, 0xE0, 0x14, 8);
-        if (ctx->widget != NULL) {
-            /* Real disasm re-reads `ctx->widget` (+0x10) fresh from memory
-             * before EACH of these field writes/the fn_800BAF34 call,
-             * rather than caching it in one register across the whole
-             * block - kept as repeated `ctx->widget` dereferences (not a
-             * local) to match. */
-            ctx->widget->flags &= ~0x2000;
-            ctx->widget->flags |= 0x8400;
-            {
-                WidgetRecord *widget = ctx->widget;
-
-                widget->unk1C = 0x14;
-                widget->unk1D = 0x10;
-            }
-            ctx->widget->color = 0xC8FF;
-            fn_800BAF34(ctx->widget, 0xA, 0x16);
-            ctx->widget->boxWidth += 0xA;
-            ctx->widget->flags |= 4;
-        }
-
-        M2C_FIELD(ctx, s32 *, 0x74) = 0x4000;
-        StartCardWorkerThread((u8 *) ctx + 0x2DF9E0, 0x1000, 0x12);
-        fn_800A132C((u8 *) ctx + 0x8C);
-        ctx->initialized = 1;
-        ctx->mode = (u8) (g_gameStateIndex == GAME_STATE_SAVE_SLOT_DELETE);
-    }
-
-    {
-        AlignedColor4f colorStart;
-        AlignedColor4f colorEnd;
-
-        colorStart.c = lbl_8014C840;
-        colorEnd.c = lbl_8014C850;
-
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, lbl_8029EAF0, lbl_8029EB04);
-    }
-    g_screenFadeOverlay.flags |= 1;
-    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-    g_fadeState.phase = 0;
-    SetAmbientSoundChannel(0, 3);
-    g_frameTimeNeedsReset = 1;
-}
+static void LoadSaveSlotSelectTextureAssets(char **path, void *ctx);
 
 /**
  * @note Address: 0x8009D3E4
@@ -532,3 +377,159 @@ void ExitSaveSlotSelectState(void) {
     GameHeapFree(g_saveSlotSelectState);
     g_saveSlotSelectState = NULL;
 }
+
+/**
+ * @note Address: 0x8009D864
+ * @note Size: 0x220
+ * @note Match: 100.00% (fuzzy)
+ *
+ * `g_gameStates[GAME_STATE_SAVE_SLOT_SELECT/GAME_STATE_SAVE_SLOT_DELETE].init`
+ * (include/game/GameState.h) - the real "PLAY WHICH GAME?"/"Delete a saved
+ * game" 4-save-slot picker screen's init entry point. Takes NO real
+ * arguments (confirmed via disasm: the dynamic-stack-alignment prologue
+ * never reads r3/r4 before overwriting them), same convention as
+ * InitShopState/InitLevelState.
+ *
+ * Allocates+zeroes a CONFIRMED 0x2E39E0-byte block (`g_saveSlotSelectState`, the
+ * real symbol this whole file's own SaveSlotSelectState struct describes -
+ * this is far larger than the currently-modeled struct fields, most of it
+ * almost certainly the trailing per-sub-asset TextureCacheEntry[]
+ * run LoadSaveSlotSelectTextureAssets populates plus further decoded-texture scratch space not
+ * named this pass), resets the scene and font atlases, opens a
+ * AllocWidgetRecord-allocated UI widget/"record" (real 4-arg `(6, 0xE0, 0x14, 8)`
+ * shape, same allocator CharacterSelectState.widget uses) and configures it
+ * via fn_800BAF34 (real 3-arg `(widget, 0xA, 0x16)` shape - m2c badly
+ * over-guessed a 6-arg call here, picking up 3 unrelated leftover live
+ * registers already consumed by earlier stores; the real header only takes
+ * 2 s16 args besides the widget), switches to async DVD-read mode for its
+ * own asset load (`SetDvdReadMode(1)`/`SetSyncDvdRead` - see game/
+ * DvdReadMode.c's own extern comment for the confirmed polarity), loads the
+ * screen's own small DVD sub-asset group via LoadSaveSlotSelectTextureAssets above, and
+ * finally starts a fade from opaque to transparent black on
+ * g_screenFadeOverlay before enabling ambient sound channel 3 and
+ * requesting a frame-time reset.
+ *
+ * `state->mode` (+0x60) is set here to `(g_gameStateIndex ==
+ * GAME_STATE_SAVE_SLOT_DELETE)` - the real, disasm-confirmed evidence
+ * behind include/game/SaveSlotSelectState.h's own top-comment writeup on
+ * how ONE shared init/update/exit triple serves both the "pick a slot to
+ * play" and "pick a slot to delete" entry points.
+ *
+ * fn_800A132C/StartCardWorkerThread and the widget-setup block's
+ * field roles are kept as raw offset casts; their layout is unconfirmed.
+ */
+void InitSaveSlotSelectState(void) {
+    extern const f32 lbl_8029EAF0; /* 1.0f */
+    extern const f32 lbl_8029EB04; /* 0.5f */
+
+    Scene *scene = g_scene;
+    SaveSlotSelectState *ctx;
+
+    g_currentSaveSlot = NULL;
+    ctx = g_saveSlotSelectState = (SaveSlotSelectState *) GameHeapAlloc(0x2E39E0);
+
+    if (ctx != NULL) {
+        memset(ctx, 0, 0x2DF9E0);
+        ResetScene(scene);
+        ResetFontAtlases();
+        FreeAllWidgetRecords();
+        ReleaseAllPadTriggerPopupRecords();
+        SetDvdReadMode(1);
+        LoadSaveSlotSelectTextureAssets(&g_loadTexCatPath, ctx);
+        SetSyncDvdRead();
+
+        ctx->widget = (void *) AllocWidgetRecord(6, 0xE0, 0x14, 8);
+        if (ctx->widget != NULL) {
+            /* Real disasm re-reads `ctx->widget` (+0x10) fresh from memory
+             * before EACH of these field writes/the fn_800BAF34 call,
+             * rather than caching it in one register across the whole
+             * block - kept as repeated `ctx->widget` dereferences (not a
+             * local) to match. */
+            ctx->widget->flags &= ~0x2000;
+            ctx->widget->flags |= 0x8400;
+            {
+                WidgetRecord *widget = ctx->widget;
+
+                widget->unk1C = 0x14;
+                widget->unk1D = 0x10;
+            }
+            ctx->widget->color = 0xC8FF;
+            fn_800BAF34(ctx->widget, 0xA, 0x16);
+            ctx->widget->boxWidth += 0xA;
+            ctx->widget->flags |= 4;
+        }
+
+        M2C_FIELD(ctx, s32 *, 0x74) = 0x4000;
+        StartCardWorkerThread((u8 *) ctx + 0x2DF9E0, 0x1000, 0x12);
+        fn_800A132C((u8 *) ctx + 0x8C);
+        ctx->initialized = 1;
+        ctx->mode = (u8) (g_gameStateIndex == GAME_STATE_SAVE_SLOT_DELETE);
+    }
+
+    {
+        AlignedColor4f colorStart;
+        AlignedColor4f colorEnd;
+
+        colorStart.c = lbl_8014C840;
+        colorEnd.c = lbl_8014C850;
+
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, lbl_8029EAF0, lbl_8029EB04);
+    }
+    g_screenFadeOverlay.flags |= 1;
+    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
+    g_fadeState.phase = 0;
+    SetAmbientSoundChannel(0, 3);
+    g_frameTimeNeedsReset = 1;
+}
+
+/**
+ * @note Address: 0x8009DA84
+ * @note Size: 0x80
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Loads the save-slot-select screen's own small DVD sub-asset group via
+ * LoadDvdAssetEntry(&g_loadTexCatPath, &size) - a "LZ"-tagged blob whose own
+ * header word is a sub-asset count, followed by a cumulative byte-offset
+ * table (confirmed via disasm: each loop iteration reads TWO consecutive
+ * table words as [start,end), 4 bytes apart - not a stride-0xC struct
+ * array). For each of the `count` sub-assets, evicts/(re)binds one
+ * `TextureCacheEntry` at `ctx+0x20 + i*0xC` via
+ * FlushTextureCacheEntry, pointing it at that sub-asset's own
+ * byte range inside the loaded blob. Finally stores the raw loaded-blob
+ * pointer into `ctx->dvdAssetList` (+0x50) so ExitSaveSlotSelectState
+ * can free it later. Sole caller: InitSaveSlotSelectState below,
+ * passed `&g_loadTexCatPath` (a real but still-unclaimed 4-byte .sdata symbol -
+ * likely a DVD asset-table id/format-string slot, same role
+ * LoadDvdAssetEntry's own header documents for its `tableEntry` argument;
+ * not independently confirmed here). `entry 0`'s own `boundIndex` (ctx+0x28)
+ * is `state->bgTextureCacheIndex` - see that field's own header comment.
+ *
+ * Kept a real out-of-line call (retail's `bl LoadSaveSlotSelectTextureAssets`) with
+ * `#pragma dont_inline`, since MWCC's `-inline auto` would otherwise
+ * inline this single-caller static helper.
+ *
+ * Remaining gap: register numbering only (r29 vs r31 through the loop).
+ */
+#pragma dont_inline on
+static void LoadSaveSlotSelectTextureAssets(char **path, void *ctx) {
+    s32 size;
+    s32 *list = (s32 *) LoadDvdAssetEntry(path, &size);
+
+    if (list != NULL) {
+        s32 count = list[0];
+        s32 *cursor = list;
+        u8 *dst = (u8 *) ctx;
+        s32 i;
+
+        for (i = 0; i < count; i++) {
+            s32 start = cursor[1];
+            s32 end = cursor[2];
+
+            FlushTextureCacheEntry(dst + 0x20, (u8 *) list + start, end - start, 0x530);
+            cursor += 1;
+            dst += 0xC;
+        }
+    }
+    M2C_FIELD(ctx, s32 **, 0x50) = list;
+}
+#pragma dont_inline reset
