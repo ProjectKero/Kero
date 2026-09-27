@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/PsVec.h"
 #include "game/fn_8004F950.h"
 #include "game/LerpVec3.h"
 #include "game/SharedConstants.h"
@@ -109,12 +110,7 @@ s32 fn_8004F8B4(void *pos, void *actor, f32 farg0) {
 /**
  * @note Address: 0x8004F950
  * @note Size: 0x4C
- * @note Match: 98.16% (fuzzy)
- *
- * NonMatching: pure register-naming tiebreak on the 3 paired-single
- * asm-block registers (scale/pair-value roles land on different
- * physical FPRs than retail) - 5/19-instruction residual, accepted as
- * an honest tiebreak.
+ * @note Match: 100% (fuzzy)
  *
  * Scales `a`'s own +0x28 Vec3 by the pooled constant lbl_8029D864 into
  * a local buffer, then calls LerpVec3 to lerp `a`'s own +0x28 Vec3
@@ -125,26 +121,11 @@ s32 fn_8004F8B4(void *pos, void *actor, f32 farg0) {
  * analysis - may be reached via a still-unidentified indirect call.
  */
 s32 fn_8004F950(void *unused, void *a, f32 t) {
-    register void *src = (u8 *) a + 0x28;
-    register f32 scale = lbl_8029D864;
-    f32 scaled[3];
+    Vec *pos = (Vec *) ((u8 *) a + 0x28);
+    Vec scaled;
 
-#ifdef __MWERKS__ // clang-format off
-    {
-        register void *dst = scaled;
-        register f32 pA, pB;
-        ASM {
-            psq_l  pA, 0(src), 0, 0
-            psq_l  pB, 8(src), 1, 0
-            ps_muls0 pA, pA, scale
-            ps_muls0 pB, pB, scale
-            psq_st pA, 0(dst), 0, 0
-            psq_st pB, 8(dst), 1, 0
-        }
-    }
-#endif // clang-format on
-
-    LerpVec3(src, src, scaled, t);
+    ScaleVec(&scaled, pos, lbl_8029D864);
+    LerpVec3(pos, pos, &scaled, t);
 
     return 1;
 }
