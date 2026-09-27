@@ -141,12 +141,21 @@ def main():
         if users:
             sys.exit('%s: %s also referenced by asm %s' % (unit, n, users[0]))
 
+    # A constant used by address/index or as an inline asm operand
+    # (`lfs f1, NAME(r0)`) can't be a literal. --keep-address-taken leaves it
+    # declared (the unit then can't link its own pool, so only for
+    # NonMatching units) and converts the rest.
+    keep = set()
     for _, n in decls:
+        why = None
         if re.search(r'&\s*%s\b|\b%s\s*\[' % (n, n), text):
-            sys.exit('%s: %s is used by address or index' % (unit, n))
-        # an inline asm operand like `lfs f1, NAME(r0)` can't take a literal
-        if re.search(r'\b%s\s*\(\s*r\d+\s*\)|\b%s@' % (n, n), text):
-            sys.exit('%s: %s is used as an asm operand' % (unit, n))
+            why = 'is used by address or index'
+        elif re.search(r'\b%s\s*\(\s*r\d+\s*\)|\b%s@' % (n, n), text):
+            why = 'is used as an asm operand'
+        if why and '--keep-address-taken' in sys.argv:
+            keep.add(n)
+        elif why:
+            sys.exit('%s: %s %s' % (unit, n, why))
 
     # the pool also holds constants this unit already writes as literals:
     # size the range from everything retail's object for the unit references
@@ -188,13 +197,20 @@ def main():
             sys.exit('%s: %#x already owned by %s' % (unit, a, o))
 
     def strip_decl(m):
-        rest = [n.strip() for n in m.group(3).split(',') if n.strip() not in names]
+        all_names = [n.strip() for n in m.group(3).split(',')]
+        rest = [n for n in all_names if n not in names - keep]
         if not rest:
             return ''
-        return '%sextern %s %s;%s' % (m.group(1), m.group(2), ', '.join(rest), nl)
+        if rest == all_names:
+            return m.group(0)
+        const = 'const ' if re.match(r'[ \t]*extern\s+const\b', m.group(0)) else ''
+        return '%sextern %s%s %s;%s' % (m.group(1), const, m.group(2), ', '.join(rest), nl)
     text = decl_re.sub(strip_decl, text)
 
     for t, n in decls:
+        if n in keep:
+            print('  %s kept as an extern' % n)
+            continue
         _, a, size = syms[n]
         raw = read(a, 4 if t in ('f32', 'float') else 8)
         if t in ('f32', 'float'):

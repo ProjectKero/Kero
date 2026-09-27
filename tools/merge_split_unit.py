@@ -96,6 +96,17 @@ def main():
     merged = snl.join(plines).rstrip() + snl + snl + re.sub(r'^(\s*\r?\n)+', '', body).rstrip() + snl
 
     cfg = read('configure.py')
+    # per-object compile flags must survive the merge: a unit compiled with
+    # its own extra_cflags was compiled that way as part of the whole TU
+    def flags_of(u):
+        m = re.search(r'Object\(\w+, "' + re.escape(u) + r'"(, extra_cflags=\[[^\]]*\])?', cfg)
+        return m.group(1) if m else None
+    uflags, pflags = flags_of(unit), flags_of(prev)
+    if uflags and uflags != pflags:
+        if pflags:
+            sys.exit('%s and %s have different extra_cflags; merge by hand' % (prev, unit))
+        cfg = re.sub(r'(Object\(\w+, "' + re.escape(prev) + r'")', lambda m: m.group(1) + uflags, cfg, count=1)
+        print('carried %s over from %s' % (uflags.lstrip(', '), unit))
     cfg2, n = re.subn(r'^[ \t]*Object\(\w+, "' + re.escape(unit) + r'"[^\r\n]*\r?\n', '', cfg, flags=re.M)
     if n != 1:
         sys.exit('expected exactly one configure.py Object line for %s, found %d' % (unit, n))
