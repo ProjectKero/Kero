@@ -1500,12 +1500,8 @@ config.libs = [
             Object(NonMatching, "game/UpdateMusicStreamState.c"),  # jump table lives in sweep_data_8024B138_2.c
             Object(Matching, "game/HandleDvdCancelStreamCallback.c"),
             Object(Matching, "game/fn_800CDD30.c"),
-            Object(Matching, "game/FadeSeMasterVolume.c"),
-            Object(Matching, "game/FadeBgmMasterVolume.c"),
-            Object(Matching, "game/InitMusicStreamState.c"),
-            Object(NonMatching, "game/InitSoundBankState.c"),  # fn_800CDEB8 (0x800CDEB8, size 0x238) - real sound-engine init, called once from game/fn_800CCF94.c. Straight-line, no branches; initializes AR/AI/audio-DMA-queue, the sound resample engine (game/SoundResample.c), and a batch of default fade/volume constants into g_songBankState. Several sub-callees (fn_8011AFD4/fn_8010A30C/fn_8011F248/fn_8010A3F8/fn_8011F1EC) remain fully unclaimed - see file's own comment.
+            Object(NonMatching, "game/SoundBankState.c"),  # InitSoundBankState: register assignment
             Object(Matching, "game/SetLanguageStringTables.c"),
-            Object(Matching, "game/SoundModeByte.c"),
         ],
     },
     {

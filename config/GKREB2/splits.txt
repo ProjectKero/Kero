@@ -2198,20 +2198,8 @@ game/HandleDvdCancelStreamCallback.c:
 game/fn_800CDD30.c:
 	.text       start:0x800CDD30 end:0x800CDDA4
 
-game/FadeSeMasterVolume.c:
-	.text       start:0x800CDDA4 end:0x800CDDE4
-
-game/FadeBgmMasterVolume.c:
-	.text       start:0x800CDDE4 end:0x800CDE24
-
-game/SoundModeByte.c:
-	.text       start:0x800CDE24 end:0x800CDE7C
-
-game/InitMusicStreamState.c:
-	.text       start:0x800CDE7C end:0x800CDEB8
-
-game/InitSoundBankState.c:
-	.text       start:0x800CDEB8 end:0x800CE0F0
+game/SoundBankState.c:
+	.text       start:0x800CDDA4 end:0x800CE0F0
 
 game/SetLanguageStringTables.c:
 	.text       start:0x800CE0F0 end:0x800CE25C

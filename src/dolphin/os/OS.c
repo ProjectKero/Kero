@@ -58,7 +58,7 @@ const char* __OSVersion = "<< Dolphin SDK - OS\tdebug build: "BUILD_DATE" "DBUIL
 const char* __OSVersion = "<< Dolphin SDK - OS\trelease build: "BUILD_DATE" "RBUILD_TIME" (0x2301) >>";
 #endif
 
-static DVDDriveInfo DriveInfo;
+static DVDDriveInfo DriveInfo __attribute__((aligned(32)));
 static DVDCommandBlock DriveBlock;
 #if SDK_REVISION >= 0
 OSExecParams __OSRebootParams;

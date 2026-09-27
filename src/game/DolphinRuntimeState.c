@@ -53,7 +53,7 @@
  * reverse declaration order, so g_songBankState (declared first) lands
  * last and g_fadeState (declared last) lands at 0x802624E0. */
 
-SoundBankState g_songBankState; /* was u8 g_songBankState[0x480] - see include/game/SoundBankState.h */
+SoundBankState g_songBankState;
 MusicStreamState g_musicStreamState; /* was u8 g_musicStreamState[0x70] - see include/game/MusicStreamState.h */
 AmbientSoundChannelState g_ambientSoundChannelState[8];
 u8 lbl_80269940[0x10];

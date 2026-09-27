@@ -46,8 +46,7 @@ typedef struct SoundBankState {
     u32 arStackIndices[8];             /* +0x404 - ARInit's own stack_index_addr, 8 entries */
     u8 pad424[0x464 - 0x424];
     SongBankEntry *songTable;           /* +0x464 - see include/game/SongBank.h */
-    u8 pad468[0x480 - 0x468];
-} SoundBankState;
+} SoundBankState; /* 0x468 bytes; the 0x18 after it pad the SDK's 32-byte-aligned DriveInfo */
 
 extern SoundBankState g_songBankState;
 
