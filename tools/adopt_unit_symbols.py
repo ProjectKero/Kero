@@ -71,6 +71,16 @@ def objsyms(obj, sec):
     return secs[idx[0]][3], sorted(out)
 
 
+def section_bytes(obj, sec):
+    """The raw contents of section `sec` in `obj`, or None (absent or bss)."""
+    d = open(obj, 'rb').read()
+    secs, sh = read_elf_sections(d)
+    for s in secs:
+        if get_str(d, s[0], sh) == sec and s[1] != 8:
+            return d[s[2]:s[2] + s[3]]
+    return None
+
+
 _elf_cache = []
 
 
@@ -114,6 +124,15 @@ for u in units:
                 continue
             syms = elfsyms(a, b)
             print('# %s %s: compiled %#x vs split %#x, using main.elf' % (u, sec, size, b - a))
+        else:
+            # same size isn't enough: names are adopted by offset, so the
+            # contents must be retail's too (a pool in a different order
+            # would give retail's constants the wrong names)
+            ours = section_bytes(obj, sec)
+            theirs = section_bytes('build/GKREB2/obj/%s.o' % u, sec)
+            if ours is not None and theirs is not None and ours[:len(theirs)] != theirs[:len(ours)]:
+                print('# %s %s: contents differ from retail, skipped' % (u, sec))
+                continue
         old = {}
         for ln in lines:
             p = parse(ln)
