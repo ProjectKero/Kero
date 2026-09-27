@@ -13,18 +13,10 @@
  * tiebreak documented across several sibling landings this session -
  * 5/11-instruction residual, accepted as an honest tiebreak.
  *
- * Reads a byte counter at `g_songBankState`'s own `+0xC8` (currently
- * modeled as unused padding in include/game/SoundBankState.h - this is
- * real evidence that byte is actually a live count field, not padding;
- * not renamed here since no other confirmed consumer/writer of it has
- * been found yet). If 0, returns -1. Otherwise returns the (zero-
- * extended) halfword at `g_songBankState + count*0x18 + 0x32C` - an
- * offset that falls inside/just past the struct's own `engine` field
- * (include/game/SoundResampleEngine.h), suggesting a real small array
- * embedded there whose exact shape is unconfirmed. Was previously
- * unclaimed; 6 real call sites, all within game/*.c functions
- * clustered around 0x800CC938-0x800CCCF8 that are themselves still
- * fully unclaimed. Kept as raw offsets pending that array's real shape.
+ * Returns the first halfword of the top entry of a stack of 0x18-byte
+ * records at g_songBankState+0x344 (just past the chorus), whose depth is
+ * the byte at +0xC8, or -1 when the stack is empty. The records' shape is
+ * not yet known, so this still uses raw offsets.
  */
 s32 fn_800CD5D4(void) {
     u8 *base = (u8 *) &g_songBankState;

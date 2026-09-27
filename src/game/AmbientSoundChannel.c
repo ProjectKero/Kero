@@ -46,7 +46,7 @@ void UpdateAmbientSoundChannel(void) {
         break;
     case 1:
         if (state->activeChannelPlus1 != state->requestedChannelPlus1) {
-            SetSoundChannelVolume(state->activeChannelPlus1 - 1, 0, 0x3E8);
+            SetSoundChannelVolume(state->activeChannelPlus1 - 1, 0, 1000);
             g_ambientSoundFadeTimer[0] = 0x1E;
             state->phase = 2;
         }
@@ -69,7 +69,7 @@ void UpdateAmbientSoundChannel(void) {
  * @note Match: 100% (fuzzy)
  *
  * RENAMED 2026-09-10: was GetAmbientSoundChannel, but this is not a
- * getter at all - it forwards (pan, volume) straight through to
+ * getter at all - it forwards (volume, fadeMs) straight through to
  * SetSoundChannelVolume for the ambient channel, discarding the
  * setter's return value at its only confirmed caller
  * (game/ActorEventHandlerCluster_80029FFC.c's OpForwardZeroTwoValues1, a
@@ -80,8 +80,8 @@ void UpdateAmbientSoundChannel(void) {
  * identical PPC bytes for THIS function's own body, so only the
  * explicit-forwarding form is used here.
  */
-s32 SetAmbientSoundChannelVolume(s32 unused, s32 pan, s32 volume) {
-    return SetSoundChannelVolume(g_ambientSoundChannelState[0].activeChannelPlus1 - 1, pan, volume);
+s32 SetAmbientSoundChannelVolume(s32 unused, s32 volume, s32 fadeMs) {
+    return SetSoundChannelVolume(g_ambientSoundChannelState[0].activeChannelPlus1 - 1, volume, fadeMs);
 }
 
 /**

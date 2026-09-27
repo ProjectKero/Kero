@@ -11,7 +11,7 @@
 #include "game/fn_8004B898.h"
 #include "game/fn_8004BEE4.h"
 #include "game/CompareConfigStateWords.h"
-#include "game/SpawnActorMarker.h"
+#include "game/SpawnSfxEmitterActor.h"
 #include "game/fn_80022108.h"
 #include "game/fn_8012B7E4.h"
 
@@ -294,7 +294,7 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
             M2C_FIELD(actor, f32 *, 0x3C) = pos[1];
             M2C_FIELD(actor, f32 *, 0x40) = pos[2];
             if (*M2C_FIELD(rec, s32 **, 0x74) & 0x80000000) {
-                M2C_FIELD(st, u32 *, 0xC) = (u32) SpawnActorMarker(0x171, rec, lbl_8029D4F0);
+                M2C_FIELD(st, u32 *, 0xC) = (u32) SpawnSfxEmitterActor(0x171, rec, lbl_8029D4F0);
                 M2C_FIELD(st, u8 *, 4) = 0U;
                 SwitchAnimChannel(rec, 4);
                 M2C_FIELD(sub, u8 *, 0x1C) = 6U;

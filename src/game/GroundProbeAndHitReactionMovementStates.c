@@ -18,7 +18,7 @@
 #include "game/FindNearestNodeAndCacheResult.h"
 #include "game/fn_800CA24C.h"
 #include "game/fn_800C98EC.h"
-#include "game/SpawnActorMarker.h"
+#include "game/SpawnSfxEmitterActor.h"
 #include "game/fn_8004F858.h"
 #include "game/fn_8004F884.h"
 #include "game/fn_8003E3D4.h"
@@ -181,7 +181,7 @@ extern void *g_currentSaveSlot;
  * cached position @0x38/0x3c/0x40, direction @0x2c/0x30/0x34, target
  * anchor @0xec/0xf0/0xf4, rotated offset @0x104/0x108/0x10c, spawned-
  * marker list head @0x110) - but this cluster ALSO probes the
- * fn_800C98EC/fn_800CA24C/FindNearestNodeAndCacheResult/SpawnActorMarker ground/ledge search
+ * fn_800C98EC/fn_800CA24C/FindNearestNodeAndCacheResult/SpawnSfxEmitterActor ground/ledge search
  * helpers and drives its own state entirely through a 2-byte `+0x114`
  * field (high byte a state code compared against 0x200/0x300/0x400/
  * 0x700/0x800/0xA00/0xB00/0x8000, low byte a signed blend selector fed
@@ -215,7 +215,7 @@ extern void *g_currentSaveSlot;
  * collision-probe tail already established in game/UpdateCorridorFollowMovementState.c (this
  * function keeps its own independent copy of that tail rather than
  * sharing one - see [[kero_branch_duplication_pattern]]). Finally lazily
- * spawns a "type 0x14F" companion actor via SpawnActorMarker the first time
+ * spawns a "type 0x14F" companion actor via SpawnSfxEmitterActor the first time
  * `+0x120` is still zero.
  *
  * NonMatching first pass, 45.7% fuzzy: every field offset, branch, and
@@ -822,7 +822,7 @@ block_56b:
         }
 
         if (*(u32 *) (obj + 0x120) == 0) {
-            *(u32 *) (obj + 0x120) = (u32) SpawnActorMarker(0x14F, arg0, lbl_8029CB0C);
+            *(u32 *) (obj + 0x120) = (u32) SpawnSfxEmitterActor(0x14F, arg0, lbl_8029CB0C);
         }
     }
 

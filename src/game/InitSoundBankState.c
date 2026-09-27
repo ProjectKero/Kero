@@ -3,57 +3,20 @@
 #include <dolphin/ai.h>
 #include <dolphin/os.h>
 #include <string.h>
+#include "musyx/musyx.h"
 #include "game/InitSoundBankState.h"
-#include "game/SoundResampleEngine.h"
 #include "game/SoundBankState.h"
-#include "game/fn_8010A30C.h"
-#include "game/StartDoubleVoiceFadeSafe.h"
-#include "game/InitSoundResampleEngine.h"
-#include "game/CacheTwoWordsFromCtx.h"
 #include "dolphin/ai/InitAudioDmaQueue.h"
-#include "game/StartVoiceFadeSafe.h"
-#include "game/sweep/fn_8011F248.h"
-
-
-extern void sndAuxCallbackChorus(u8 op, void *chunks, SoundResampleEngine *engine);
-
-
-/* sndAuxCallbackPrepareReverbSTD is still fully unclaimed - real
- * signature inferred from this call site's own register setup only.
- * sndInit/sndSetAuxProcessingCallbacks's real canonical signatures are
- * musyx/musyx.h's own (not included directly here - it also redeclares
- * sndSetHooks incompatibly with this file's own local extern). */
-extern s32 sndInit(u8 voices, u8 music, u8 sfx, u8 studios, u32 flags, u32 aramSize); /* real header (musyx/musyx.h) not #include-able here - redeclares sndSetHooks incompatibly with this file's own local extern, see comment above */
-extern void sndAuxCallbackReverbSTD(void);
-typedef u32 SndSeqIdLocal; /* == musyx/musyx.h's SND_SEQID - not #include-able here, see above */
-typedef void (*SndAuxCallbackLocal)(u8 reason, void *info, void *user); /* == musyx/musyx.h's SND_AUX_CALLBACK */
-extern void sndSetAuxProcessingCallbacks(u8 studio, SndAuxCallbackLocal auxA, void *userA, u8 midiA, SndSeqIdLocal seqIDA, SndAuxCallbackLocal auxB, void *userB, u8 midiB, SndSeqIdLocal seqIDB);
 
 /**
  * @note Address: 0x800CDEB8
  * @note Size: 0x238
  * @note Match: 85.04% (fuzzy)
  *
- * Real sound-engine init, called once from game/InitSoundBankAndAmbientChannels.c with
- * (GameHeapAlloc, GameHeapFree) - straight-line, no branches. Zeroes
- * g_songBankState's own leading 0x468 bytes, stores the alloc/free
- * callbacks at both allocFn/freeFn and allocFn2/freeFn2 (2 separate
- * purposes, unconfirmed which), inits AR (ARInit against
- * arStackIndices, 8 entries) and the AI DMA queue, resets AIInit,
- * caches 2 words from &allocFn2 via fn_800CDDA4/fn_800CDDE4's own
- * sndSetHooks, calls the still-unclaimed sndInit
- * with 6 literal setup args, toggles the current OSSoundMode and
- * records it at soundMode, starts 2 ambient-style double-voice fades
- * (bgmVolume/seVolume), writes a block of default fade/volume float
- * constants (0.1/0.5/0.8/3.0/70.0/80.0) into the fieldB4..fieldC4/
- * field294..field2A4 range, sets the SoundResampleEngine's own
- * unk90/94/98 fields to 15/0/500 (real confirmed values, meaning
- * still unknown), calls the still-unclaimed sndAuxCallbackPrepareReverbSTD(region154),
- * inits the sound resample engine (game/SoundResample.c), registers
- * it (together with the still-unclaimed sndAuxCallbackReverbSTD/region154) via
- * the still-unclaimed sndSetAuxProcessingCallbacks (a 9-arg call shaped like a generic
- * per-frame task/callback-pair registration), then starts 2 more
- * voice fades and clears the busy flag set at entry.
+ * Starts the sound system, called once at boot with (GameHeapAlloc,
+ * GameHeapFree): initializes AR/ARQ/AI and MusyX, applies the console's
+ * sound mode, silences then fades up both master volumes, and installs
+ * the standard reverb and chorus as studio 0's aux effects.
  *
  * NonMatching (138/142 words). Every call site's real callee/argument
  * confirmed correct (same instructions/operands throughout, verified via
@@ -101,13 +64,13 @@ void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *)) {
 
     g_songBankState.allocFn = alloc;
     g_songBankState.freeFn = free;
-    g_songBankState.allocFn2 = alloc;
-    g_songBankState.freeFn2 = free;
+    g_songBankState.hooks.malloc = alloc;
+    g_songBankState.hooks.free = free;
 
     ARInit(g_songBankState.arStackIndices, 8);
     ARQInit();
     AIInit(0);
-    sndSetHooks(&g_songBankState.allocFn2);
+    sndSetHooks(&g_songBankState.hooks);
 
     sndInit(0x3C, 0x28, 0x14, 1, 0, 0xC00000);
 
@@ -124,29 +87,29 @@ void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *)) {
     sndMasterVolume(0, 0, 0, 1);
 
     g_songBankState.flagA = 0;
-    g_songBankState.field290 = 0;
-    g_songBankState.field29C = 3.0f;
-    g_songBankState.field2A4 = 0.1f;
-    g_songBankState.field2A0 = 0.5f;
-    g_songBankState.field294 = 0.5f;
-    g_songBankState.field298 = 0.8f;
+    g_songBankState.reverb.tempDisableFX = FALSE;
+    g_songBankState.reverb.time = 3.0f;
+    g_songBankState.reverb.preDelay = 0.1f;
+    g_songBankState.reverb.damping = 0.5f;
+    g_songBankState.reverb.coloration = 0.5f;
+    g_songBankState.reverb.mix = 0.8f;
 
-    g_songBankState.engine.unk90 = 15;
-    g_songBankState.engine.unk94 = 0;
-    g_songBankState.engine.unk98 = 500;
+    g_songBankState.chorus.baseDelay = 15;
+    g_songBankState.chorus.variation = 0;
+    g_songBankState.chorus.period = 500;
 
-    g_songBankState.fieldA4 = 0;
+    g_songBankState.listenerActive = 0;
     g_songBankState.fieldB4 = 80.0f;
     g_songBankState.fieldB8 = 70.0f;
     g_songBankState.fieldBC = 3.0f;
-    g_songBankState.fieldC4 = 0.5f;
+    g_songBankState.emitterComp = 0.5f;
 
-    sndAuxCallbackPrepareReverbSTD(g_songBankState.region154);
+    sndAuxCallbackPrepareReverbSTD(&g_songBankState.reverb);
 
-    sndAuxCallbackPrepareChorus(&g_songBankState.engine);
+    sndAuxCallbackPrepareChorus(&g_songBankState.chorus);
 
-    sndSetAuxProcessingCallbacks(0, (SndAuxCallbackLocal) sndAuxCallbackReverbSTD, g_songBankState.region154, 0xFF, 0,
-                (SndAuxCallbackLocal) sndAuxCallbackChorus, &g_songBankState.engine, 0xFF, 0);
+    sndSetAuxProcessingCallbacks(0, sndAuxCallbackReverbSTD, &g_songBankState.reverb, 0xFF, 0,
+                                 sndAuxCallbackChorus, &g_songBankState.chorus, 0xFF, 0);
 
     sndVolume(0x7F, 0x64, 0xFF);
     g_songBankState.bgmVolume = 0x7F;

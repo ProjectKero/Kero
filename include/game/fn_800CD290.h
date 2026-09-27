@@ -2,7 +2,10 @@
 #define GAME_FN_800CD290
 
 #include <dolphin/types.h>
+#include "musyx/musyx.h"
 
-void StartSfxEmitter(s32 arg0, void *dst, f32 *vec, s32 flags, f32 farg0);
+extern SND_FVECTOR g_emitterSfxDir;
+
+void StartSfxEmitter(s32 fxId, SND_EMITTER *emitter, f32 *pos, s32 volume, f32 maxDistance);
 
 #endif

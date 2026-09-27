@@ -1055,14 +1055,14 @@ config.libs = [
             Object(NonMatching, "game/LoadAndPlayAmbientTrackFromDvd.c"),  # fn_800CC770 (0x800CC770, size 0x94): first-time decompile of a previously fully-unclaimed gap, address-contiguous sibling of PlayAmbientTrack above. Loads/starts a track via LoadDvdAssetEntry instead of that sibling's own streaming-decode path. See file's own top comment.
             Object(NonMatching, "game/StopAmbientTrack.c"),  # 85.21% - was falsely flagged Matching/"TRUE 100%" (found via periodic audit; a prior agent's own re-verification claim was also wrong - see file's own doc comment for the real 6-diff residual).
             Object(Matching, "game/ActorInitValueSecondHopTargets.c"),
-            Object(NonMatching, "game/SpawnActorMarker.c"),  # fn_800CC190: allocates a type-0xD actor and spawns a marker on it - `arg1` is a real but unused ABI parameter forwarded straight through as AllocActor's own initData argument. Marker position is the actor's own position optionally summed with a linked node's (actor->next) same fields. Sole residual is a whole-function f0-vs-f4 scalar-float register-class tie-break, not chased further - see file's own comment.
+            Object(NonMatching, "game/SpawnSfxEmitterActor.c"),  # fn_800CC190: allocates a type-0xD actor and spawns a marker on it - `arg1` is a real but unused ABI parameter forwarded straight through as AllocActor's own initData argument. Marker position is the actor's own position optionally summed with a linked node's (actor->next) same fields. Sole residual is a whole-function f0-vs-f4 scalar-float register-class tie-break, not chased further - see file's own comment.
             Object(Matching, "game/InvokeMarkerCallbackA.c"),
             Object(Matching, "game/LevelExitDebugFlagAndSoundThunks.c"),
             Object(Matching, "game/InvokeMarkerCallbackD.c"),  # PlaySfxPanned's real canonical params are (s32,s32), not (u16,u8) - the narrower types cost spurious masks at both this file's own ForwardToSndFXStartEx call AND its sole external caller (OpForwardTwoValues6). rawdiff IDENTICAL.
             Object(NonMatching, "game/InvokeMarkerCallbackE.c"),  # same reason as InvokeMarkerCallbackD.c above.
             Object(Matching, "game/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40.c"),  # same fix as InvokeMarkerCallbackD.c above: real canonical params are (s32,s32). rawdiff IDENTICAL.
             Object(Matching, "game/ForwardVoidCallToGetSoundModeByte.c"),
-            Object(Matching, "game/fn_800CD028.c"),
+            Object(Matching, "game/RemoveSoundListener.c"),
             Object(Matching, "game/fn_800CD290.c"),
             Object(Matching, "game/InvokeMarker.c"),
             Object(Matching, "game/SetTextWindowBuffer.c"),
@@ -1503,8 +1503,8 @@ config.libs = [
             Object(NonMatching, "game/UpdateMusicStreamState.c"),  # UpdateMusicStreamState (0x800CDA74, size 0x294): previously-unclaimed gap, already real-named via symbols.txt but with an unimplemented header. Real per-frame music-stream (background DVD audio) state machine over lbl_80269990's own dispatch-case byte (real jump table, jumptable_80251110) - DVDOpen/DVDPrepareStreamAsync/DVDCancelStreamAsync/DVDClose plus AISetStreamVolLeft/Right volume ramping. Confirms +4 (already named by game/SetDebugFlagByte0x4.c's own comment as "set to 1" by another function) is a real cancel/abort-request flag, read here as exactly that. NonMatching, 58/175 real instruction diffs (elfutil.py diff_symbol) - remaining gap is a rate-select base-address scheduling tie-break, not chased further. Found+fixed 3 real bugs during landing (missing cached base pointer, signed-vs-unsigned 16-bit field read, inverted DVDPrepareStreamAsync success check). See file's own comment.
             Object(Matching, "game/HandleDvdCancelStreamCallback.c"),
             Object(Matching, "game/fn_800CDD30.c"),
-            Object(Matching, "game/fn_800CDDA4.c"),
-            Object(Matching, "game/fn_800CDDE4.c"),
+            Object(Matching, "game/FadeSeMasterVolume.c"),
+            Object(Matching, "game/FadeBgmMasterVolume.c"),
             Object(Matching, "game/InitMusicStreamState.c"),
             Object(NonMatching, "game/InitSoundBankState.c"),  # fn_800CDEB8 (0x800CDEB8, size 0x238) - real sound-engine init, called once from game/fn_800CCF94.c. Straight-line, no branches; initializes AR/AI/audio-DMA-queue, the sound resample engine (game/SoundResample.c), and a batch of default fade/volume constants into g_songBankState. Several sub-callees (fn_8011AFD4/fn_8010A30C/fn_8011F248/fn_8010A3F8/fn_8011F1EC) remain fully unclaimed - see file's own comment.
             Object(Matching, "game/SetLanguageStringTables.c"),
@@ -1784,7 +1784,23 @@ config.progress_report_args = [
     # "--config functionRelocDiffs=data_value",
 ]
 
+def check_objects_have_splits() -> None:
+    # An Object with no splits.txt unit gets no build rule, so the DOL
+    # silently links retail's bytes for it instead of our source.
+    with open(Path("config") / config.version / "splits.txt", encoding="utf-8") as f:
+        units = {line[:-1] for line in f.read().splitlines() if line.endswith(".c:")}
+    missing = [
+        obj.name
+        for lib in config.libs
+        for obj in lib["objects"]
+        if obj.name.endswith(".c") and obj.name not in units
+    ]
+    if missing:
+        sys.exit("Objects with no splits.txt unit: " + ", ".join(missing))
+
+
 if args.mode == "configure":
+    check_objects_have_splits()
     # Write build.ninja and objdiff.json
     generate_build(config)
 elif args.mode == "progress":

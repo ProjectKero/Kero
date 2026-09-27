@@ -1,42 +1,13 @@
 #include <dolphin/types.h>
-#include "m2c_macros.h"
+#include "musyx/musyx.h"
 #include "game/AcquireSoundChannel.h"
 #include "game/ReleaseSoundChannel.h"
 #include "game/SetSoundChannelVolume.h"
-#include "game/SetSoundObjectVolumeSafe.h"
-#include "game/FindAndAllocateSoundObject.h"
 #include "game/SongBank.h"
-#include "game/SoundObjectSafeWrappers.h"
 #include "game/SoundBankState.h"
 
-
-/* RESOLVED 2026-09-11: despite the "SoundChannel" name, `channel` here is
- * really an index into the SAME SongBankEntry table (g_songBankState.songTable,
- * 0x2C-byte stride) game/SongBankTable.c already confirmed - the
- * `entry->handle == -1` sentinel check matches SongBankEntry.handle
- * exactly. These 3 functions are the song bank's own lazy sound-object
- * acquire/release/volume-set trio, each indexing the table fresh from the
- * cached g_songBankState.songTable pointer (same "reload every time, never cache
- * across a call" convention SongBankTable.c's own functions use) and
- * driving a per-song sound-object handle through
- * sndSeqPlayEx / sndSeqStop /
- * sndSeqVolume.
- *
- * RESOLVED 2026-09-11 (was open): AcquireSoundChannel writes 3 fields
- * into entry->pad (offsets 0xC/0x1A/0x1C relative to the entry, i.e. pad
- * offsets 0x0/0xE/0x10) before allocating. dsp/sndSeqPlayEx.c
- * (now landed) forwards its own arg3 - this same `&entry->pad[0]` pointer -
- * byte-identical (no offset added) into seqStartPlay's own
- * already-documented `arg4` parameter, confirming this request block really
- * IS that same arg4 struct (flags word at pad+0x0, with `flags & 4`'s own
- * field range covering pad+0xE/+0x10 too) - NOT the fully-typed
- * SoundEventExtraParams struct src/dsp/seqCrossFade.c
- * declares for a different, unrelated caller (that struct's own 4 fields
- * end 2 bytes short of this call's 0xE offset). Left as raw M2C_FIELD
- * offsets here rather than a named struct since seqStartPlay.c's
- * own field widths past pad+0x0 aren't independently re-verified.
- * SongBankEntry.pad's remaining bytes (past 0x1C) are still unconfirmed.
- */
+/* A song "channel" is an index into g_songBankState.songTable; these start,
+ * stop and fade that song's MusyX sequence. */
 
 /**
  * @note Address: 0x800CD71C
@@ -44,7 +15,7 @@
  * @note Match: 100% (fuzzy)
  *
  * Lazily allocates a sound object for SongBankEntry[channel] if it isn't
- * already allocated (entry->handle == -1), then returns the entry's
+ * already playing, then returns the entry's
  * current handle either way - the freshly acquired one, or the
  * already-allocated one if this call was a no-op.
  */
@@ -52,11 +23,11 @@ s32 AcquireSoundChannel(s32 channel) {
     SongBankEntry *entry = &g_songBankState.songTable[channel];
     u32 handle = entry->handle;
 
-    if (handle == -1) {
-        M2C_FIELD(entry, s32 *, 0xC) = 4;
-        M2C_FIELD(entry, u16 *, 0x1A) = 0;
-        M2C_FIELD(entry, u8 *, 0x1C) = 0x7F;
-        handle = sndSeqPlayEx(entry->field0, entry->field1, (s32) entry->data, &entry->pad[0], 0);
+    if (handle == SND_SEQ_ERROR_ID) {
+        entry->playPara.flags = SND_PLAYPARA_VOLUME;
+        entry->playPara.volume.time = 0;
+        entry->playPara.volume.target = 0x7F;
+        handle = sndSeqPlayEx(entry->groupId, entry->songId, entry->arrangement, &entry->playPara, 0);
         entry->handle = handle;
     }
     return handle;
@@ -73,44 +44,27 @@ s32 AcquireSoundChannel(s32 channel) {
 void ReleaseSoundChannel(s32 channel) {
     SongBankEntry *entry = &g_songBankState.songTable[channel];
 
-    if (entry->handle != -1) {
+    if (entry->handle != SND_SEQ_ERROR_ID) {
         sndSeqStop(entry->handle);
-        entry->handle = -1;
+        entry->handle = SND_SEQ_ERROR_ID;
     }
 }
 
 /**
  * @note Address: 0x800CD7EC
  * @note Size: 0x74
- * @note Match: 80.17% (fuzzy)
+ * @note Match: 97.41% (fuzzy)
  *
- * Sets SongBankEntry[channel]'s sound object volume/pan if currently
- * allocated. Real return type confirmed s32 by this file's own
- * SetSoundChannelVolume.h header comment (a caller elsewhere
- * meaningfully forwards the result); when the entry isn't allocated
- * (handle == -1) the function falls off the end with no explicit return,
- * matching retail's own real codegen for this path.
- *
- * NonMatching: 20/29 words differ, but every instruction, operand
- * immediate, and control-flow edge matches retail one-for-one - this is a
- * pure register-allocation tie-break. Retail evacuates `pan` (r4) into r8
- * before computing the table entry address, freeing r4/r3 for that
- * computation; this compile keeps `pan` in r4 throughout and computes the
- * address into r6/r7 instead, cascading into a few extra `mr` shuffles
- * before the final call. Tried and rejected: caching `table[channel].handle`
- * into a named local (matches AcquireSoundChannel's own fix, no
- * effect here), pre-copying `pan` into a local first (no effect), and
- * computing the entry pointer via explicit byte-offset arithmetic instead
- * of array indexing (regressed to a 4th-word length mismatch, an `lwzx`
- * fused-index load instead of retail's separate add+lwz). Not chased
- * further with a permuter given this file's scope.
+ * Fades song `channel` to `volume` (0-256) over `fadeMs` milliseconds, if
+ * it is playing; fading to 0 pauses it. Retail falls off the end without
+ * a return value.
  */
-s32 SetSoundChannelVolume(s32 channel, s32 pan, s32 volume) {
+s32 SetSoundChannelVolume(s32 channel, s32 volume, s32 fadeMs) {
     SongBankEntry *table = g_songBankState.songTable;
 
-    if (table[channel].handle != -1) {
-        u8 pab = (pan * 0x7F) >> 8;
-        u8 mode = (pan != 0) ? 0 : 2;
-        sndSeqVolume(pab, (u16) volume, table[channel].handle, mode);
+    if (table[channel].handle != SND_SEQ_ERROR_ID) {
+        u8 seqVolume = (volume * 0x7F) >> 8;
+        u8 mode = (volume != 0) ? SND_SEQVOL_CONTINUE : SND_SEQVOL_PAUSE;
+        sndSeqVolume(seqVolume, fadeMs, table[channel].handle, mode);
     }
 }

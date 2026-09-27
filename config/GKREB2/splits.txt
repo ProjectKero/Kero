@@ -209,7 +209,7 @@ game/ObjectTriggerCheck.c:
 game/LogoState.c:
 	.text       start:0x80022CBC end:0x80022DB0
 
-game/HubTransition.c:
+game/FrontEndPhases.c:
 	.text       start:0x80022DB0 end:0x80022DEC
 
 game/FrontEnd.c:
@@ -2021,7 +2021,7 @@ game/fn_800BF0A8.c:
 game/DrawScoreboardMessageText.c:
 	.text       start:0x800BF0FC end:0x800BF94C
 
-game/SetupHubTransitionHintWidget.c:
+game/SetupHelpPopupWidget.c:
 	.text       start:0x800BFC14 end:0x800C0294
 
 game/VsArenaStateCluster.c:
@@ -2109,7 +2109,7 @@ game/UpdateAmbientSoundChannelAndMusicStream.c:
 game/ActorInitValueSecondHopTargets.c:
 	.text       start:0x800CBD38 end:0x800CBDD4
 
-game/SpawnActorMarker.c:
+game/SpawnSfxEmitterActor.c:
 	.text       start:0x800CC190 end:0x800CC28C
 
 game/InvokeMarkerCallbackA.c:
@@ -2163,7 +2163,7 @@ game/InitSoundBankAndAmbientChannels.c:
 game/ForwardVoidCallToGetSoundModeByte.c:
 	.text       start:0x800CD004 end:0x800CD028
 
-game/fn_800CD028.c:
+game/RemoveSoundListener.c:
 	.text       start:0x800CD028 end:0x800CD068
 
 game/fn_800CD290.c:
@@ -2220,10 +2220,10 @@ game/HandleDvdCancelStreamCallback.c:
 game/fn_800CDD30.c:
 	.text       start:0x800CDD30 end:0x800CDDA4
 
-game/fn_800CDDA4.c:
+game/FadeSeMasterVolume.c:
 	.text       start:0x800CDDA4 end:0x800CDDE4
 
-game/fn_800CDDE4.c:
+game/FadeBgmMasterVolume.c:
 	.text       start:0x800CDDE4 end:0x800CDE24
 
 game/SoundModeByte.c:

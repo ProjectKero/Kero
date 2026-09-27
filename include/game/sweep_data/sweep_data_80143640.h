@@ -2356,7 +2356,6 @@ extern char lbl_8014CBFC[];
 
 extern char lbl_8014CC07[];
 
-extern char lbl_8014CC14[];
 
 extern char lbl_8014CC20[];
 

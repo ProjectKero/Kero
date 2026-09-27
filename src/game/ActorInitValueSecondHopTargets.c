@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/ForwardToSndFXKeyOff.h"
-#include "game/fn_800CD028.h"
+#include "game/RemoveSoundListener.h"
 #include "game/fn_800CD068.h"
 #include "game/fn_800CBD58.h"
 
@@ -33,11 +33,11 @@
  * contiguously between the confirmed ones in retail's own address layout
  * with no gap, so is kept together in this file rather than split
  * further. All 4 forward onward to still-undecompiled functions
- * (fn_800CD028, fn_800CD068, ForwardToSndRemoveEmitter, ForwardToSndFXKeyOff) - none of
+ * (RemoveSoundListener, fn_800CD068, ForwardToSndRemoveEmitter, ForwardToSndFXKeyOff) - none of
  * those give back any additional field/name context yet.
  */
 void ForwardToFn800CD028(void) {
-    fn_800CD028();
+    RemoveSoundListener();
 }
 
 void fn_800CBD58(Scene *scene) {

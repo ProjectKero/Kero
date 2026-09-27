@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 void UpdateAmbientSoundChannel(void);
-s32 SetAmbientSoundChannelVolume(s32 unused, s32 pan, s32 volume);
+s32 SetAmbientSoundChannelVolume(s32 unused, s32 volume, s32 fadeMs);
 void SetAmbientSoundChannel(s32 unused, s32 channelPlusOne);
 
 #endif

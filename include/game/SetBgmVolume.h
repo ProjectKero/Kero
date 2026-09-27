@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void SetBgmVolume(s32 bgmVolume);
+void SetBgmVolume(s32 level);
 
 #endif

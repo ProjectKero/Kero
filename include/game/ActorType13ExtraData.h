@@ -2,24 +2,15 @@
 #define GAME_ACTORTYPE13EXTRADATA_H
 
 #include <dolphin/types.h>
+#include "musyx/musyx.h"
 
-/* Actor.extraData's real shape for Actor.type == 13, allocated via
- * AllocActor(0xD, ...) -> AllocExtraBuffer(actor, fn_800CC688(), 0)
- * (fn_800CC688 always returns the constant 0x84 in this build). Only
- * game/SpawnActorMarker.c is a confirmed consumer so far - a "debug
- * marker" actor. ActorTree.c itself only zeroes this record's own
- * first s32 word at allocation time (`*(s32*)extra = 0;`), not the
- * whole buffer - every other byte's initial content comes from
- * whatever the pool slot previously held. Most of the record is
- * forwarded untouched as an opaque scratch handle (marker+4) all the
- * way through game/StartSfxEmitter.c into sndAddEmitter and the
- * still-undecompiled AddEmitter - none of them dereference it, so only
- * the 2 fields SpawnActorMarker.c itself writes are named here - the
- * rest is kept as explicit pad, not guessed at. */
+/* Actor.extraData for a type-13 actor: a positioned sound effect's MusyX
+ * emitter (see SpawnSfxEmitterActor). */
 typedef struct ActorType13ExtraData {
-    s32 unk0;      /* 0x0: zeroed at alloc time; game/SpawnActorMarker.c overwrites with (s32)(lbl_8029F140 * farg0) before spawning */
-    u8 pad4[0x5C];
-    u8 priority;   /* 0x60: game/SpawnActorMarker.c always sets this to 0x7F just before forwarding to StartSfxEmitter */
+    s32 unk0;             /* 0x00 */
+    SND_EMITTER emitter;  /* 0x04 */
+    u8 pad54[0xC];
+    u8 volume;            /* 0x60 - the volume the emitter was started with */
     u8 pad61[0x23];
 } ActorType13ExtraData; /* size 0x84 */
 

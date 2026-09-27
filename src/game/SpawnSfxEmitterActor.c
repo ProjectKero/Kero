@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/AllocActor.h"
-#include "game/SpawnActorMarker.h"
+#include "game/SpawnSfxEmitterActor.h"
 #include "game/fn_800CD290.h"
 #include "game/Actor.h"
 #include "game/ActorType13ExtraData.h"
@@ -16,25 +16,22 @@ extern const f32 lbl_8029F140;
 /**
  * @note Address: 0x800CC190
  * @note Size: 0xFC
- * @note Match: 99.05% (fuzzy) - 10/63 insns, a pure f0-vs-f4 scratch-
+ * @note Match: None
  * register tiebreak appearing independently at 2 sites (the
  * lbl_8029F140*farg0 truncation and the actor->posX/Y/Z fallback
  * copy). Tried operand-order swap, a register-qualified named temp,
  * and a materialized-scaled-value block - none changed the outcome.
  * Confirmed permuter territory, not chased further this pass.
  *
- * Allocates a type-0xD actor and spawns a marker on it. `arg1` is a real
+ * Allocates a type-0xD actor and starts sound effect `arg0` on its emitter. `arg1` is a real
  * parameter at this call's own ABI slot but is never read directly here -
  * it is only ever forwarded straight through as `AllocActor`'s own
  * `initData` argument. Stores `lbl_8029F140 * farg0` (truncated to s32)
  * into the new actor's `extraData` (`ActorType13ExtraData::unk0`). If the
  * actor has a "linked" node (`actor->next`), the marker's position is
  * that node's own `posX/posY/posZ` position ADDED to the actor's own;
- * otherwise it's just the actor's own position directly. Finally marks
- * the marker record's own `priority` byte (0x7F) and forwards it (plus
- * the computed position and `farg0`, itself threaded through
- * StartSfxEmitter into sndAddEmitter's own extraFloat argument) to
- * StartSfxEmitter.
+ * otherwise it's just the actor's own position directly. Finally starts
+ * the emitter at full volume (0x7F) with `farg0` as its maximum distance.
  *
  * NonMatching, 10 real byte diffs (5 instructions): retail keeps every
  * scalar float scratch value in f0, this compile uses f4 for the same
@@ -42,7 +39,7 @@ extern const f32 lbl_8029F140;
  * logic or field-offset gap (every branch, offset, and the inline-asm
  * paired-single add block are byte-identical). Every field offset and
  * branch confirmed correct via ground-truth disasm cross-check
- * (build/GKREB2/asm/game/SpawnActorMarker.s), including the odd-looking
+ * (build/GKREB2/asm/game/SpawnSfxEmitterActor.s), including the odd-looking
  * redundant `temp != NULL` double-check on the allocation result, which
  * is real retail control flow, not an invented artifact.
  *
@@ -64,7 +61,7 @@ extern const f32 lbl_8029F140;
  * without moving the PS-add off asm entirely, which this project has
  * already confirmed elsewhere doesn't reproduce retail's output either.
  */
-Actor *SpawnActorMarker(s32 arg0, void *arg1, f32 farg0) {
+Actor *SpawnSfxEmitterActor(s32 arg0, void *arg1, f32 farg0) {
     Actor *temp = AllocActor(0xD, (s32) arg1, -1);
     Actor *actor;
     Actor *node;
@@ -104,8 +101,8 @@ Actor *SpawnActorMarker(s32 arg0, void *arg1, f32 farg0) {
         vec[2] = actor->pos.z;
     }
 
-    marker->priority = 0x7F;
-    StartSfxEmitter(arg0, (u8 *) marker + 4, vec, 0x7F, farg0);
+    marker->volume = 0x7F;
+    StartSfxEmitter(arg0, &marker->emitter, vec, 0x7F, farg0);
 
     return actor;
 }

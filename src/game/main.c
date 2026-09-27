@@ -65,7 +65,7 @@ void PollForResetOrDiscError(s32 dvdState)
         }
     } else {
         if (OSGetResetButtonState()) {
-            g_resetButtonPressed = 1;
+            g_resetButtonPressed = TRUE;
         }
     }
 

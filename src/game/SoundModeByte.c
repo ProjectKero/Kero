@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include "game/SoundModeByte.h"
-#include "game/fn_8010A30C.h"
+#include "musyx/musyx.h"
 #include "game/SoundBankState.h"
 
 /* g_songBankState.soundMode is the game's own runtime sound-mode mirror byte -
@@ -12,8 +12,8 @@
  * was always an unconfirmed guess; the setter's own OSSetSoundMode
  * call plus its sole confirmed caller chain (game/StereoMonoModeThunk.c
  * <- game/OptionsMenu.c's real Options-menu Stereo/Mono row) prove
- * this is a real sound-mode byte (1 = stereo, 0 = mono, matching
- * OptionsMenu.c's own `stereoMono` field polarity), not a debug flag. */
+ * this is a real sound-mode byte (0 = stereo, 1 = mono: both the
+ * OSSetSoundMode and sndOutputMode calls invert it), not a debug flag. */
 
 /**
  * @note Address: 0x800CDE24

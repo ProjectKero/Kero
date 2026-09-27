@@ -14,7 +14,7 @@
  * GetConfigField0x30.c/GetConfigField0x44.c). No direct bl callers found
  * - likely function-pointer-table referenced.
  */
-s32 GetConfigField0x38(void) { // FIXME: misnamed
+s32 GetConfigField0x38(void) {
     return g_cardWorkerState.freeBlockCount;
 }
 
@@ -32,7 +32,7 @@ s32 GetConfigField0x38(void) { // FIXME: misnamed
  * returning 0 instead of dividing by zero. No direct bl callers found -
  * likely function-pointer-table referenced, same as its siblings.
  */
-u32 GetConfigFieldRatio0x34Over0x3C(void) { // FIXME: misnamed
+u32 GetConfigFieldRatio0x34Over0x3C(void) {
     u32 divisor = g_cardWorkerState.sectorSize;
     if (divisor != 0) {
         return (u32) g_cardWorkerState.freeBytes / divisor;
@@ -53,6 +53,6 @@ u32 GetConfigFieldRatio0x34Over0x3C(void) { // FIXME: misnamed
  * this file's siblings GetConfigField0x30.c/GetConfigField0x44.c). No
  * direct bl callers found - likely function-pointer-table referenced.
  */
-s32 GetConfigField0x64(void) { // FIXME: misnamed
+s32 GetConfigField0x64(void) {
     return g_cardWorkerState.recordCount;
 }

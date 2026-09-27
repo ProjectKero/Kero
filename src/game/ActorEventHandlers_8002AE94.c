@@ -7,7 +7,7 @@
 #include "game/PlayUISound.h"
 #include "game/fn_800CC540.h"
 #include "game/Scene.h"
-#include "game/SpawnActorMarker.h"
+#include "game/SpawnSfxEmitterActor.h"
 #include "game/OpForwardActorInitValue12.h"
 #include "game/OpForwardActorInitValue36.h"
 #include "game/OpForwardSoundParams1.h"
@@ -214,7 +214,7 @@ void OpSpawnActorWithColor1(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x54
  * @note Match: 100.00% (fuzzy)
  *
- * Event-forwarder: unpacks 3 argSlots values into SpawnActorMarker, then
+ * Event-forwarder: unpacks 3 argSlots values into SpawnSfxEmitterActor, then
  * passes its result and a 4th float argSlot to the no-op-bodied
  * Nop_800CBA50, storing the result in dest->result. Sibling of
  * game/ForwardSoundParams4.c and game/ForwardSoundParams1.c (same
@@ -224,7 +224,7 @@ void OpSpawnActorWithColor1(ActorEventRecord *dest, void *stackRaw) {
 void OpForwardSoundParams3(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
-    s32 result = (s32) SpawnActorMarker(stack[-4], (void *) stack[-3], *(f32 *) &stack[-2]);
+    s32 result = (s32) SpawnSfxEmitterActor(stack[-4], (void *) stack[-3], *(f32 *) &stack[-2]);
     Nop_800CBA50((void *) result, *(f32 *) &stack[-1]);
     dest->result = result;
 }
@@ -283,13 +283,13 @@ void OpSpawnActorWithColor2(ActorEventRecord *record, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * Event-forwarder: unpacks 2 int argSlots and 1 float argSlot into
- * SpawnActorMarker (same callee as game/ForwardSoundParams3.c, different
+ * SpawnSfxEmitterActor (same callee as game/ForwardSoundParams3.c, different
  * arg shape), storing its return in dest->result. Reached only through
  * g_actorEventOpcodeTable.
  */
 void OpForwardSoundParams1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) SpawnActorMarker(stack[-3], (void *) stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) SpawnSfxEmitterActor(stack[-3], (void *) stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

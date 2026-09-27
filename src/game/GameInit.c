@@ -9,7 +9,6 @@
 #include "game/GameHeap.h"
 #include "game/RenderEngine.h"
 
-// FIXME: stale comments below (detached from the functions they reference)
 
 /* CARDInit: real Dolphin SDK function (dolphin/card/CARDBios.c), confirmed
  * via disasm cross-check against pikmin2's real CARDInit (structurally

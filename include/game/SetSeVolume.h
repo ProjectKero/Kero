@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void SetSeVolume(s32 seVolume);
+void SetSeVolume(s32 level);
 
 #endif

@@ -41,7 +41,7 @@ void UpdateAmbientSoundChannelAndMusicStream(s32 elapsed) {
         break;
     case 1:
         if (state->activeChannelPlus1 != state->requestedChannelPlus1) {
-            SetSoundChannelVolume(state->activeChannelPlus1 - 1, 0, 0x3E8);
+            SetSoundChannelVolume(state->activeChannelPlus1 - 1, 0, 1000);
             g_ambientSoundFadeTimer[0] = 0x1E;
             state->phase = 2;
         }

@@ -43,7 +43,6 @@
 #include "game/InitSoundBankAndAmbientChannels.h"
 #include "game/MTRandom.h"
 
-// FIXME: stale comments below (presumably the code moved and the comments did not)
 
 /* real global pad-state cache, mirrored right after every UpdatePadSystem
  * call - see game/MainLoop.c's own `g_padStatus = padStatus;` for the
@@ -181,7 +180,7 @@ void RunBootSequence(void) {
     BOOL done;
     BootCardState* cardState;
     PadSlot* pad;
-    TextureCacheEntry languageMenuTextureCache; /* real type confirmed via include/game/TextureCacheEntry.h's own cross-reference to game/LanguageSelectMenuDraw.c - passed here uninitialized (never memset, and FlushTextRingSegment1/2 below ignore their own dead argument), so its own +8 boundIndex is genuinely garbage the very first time DrawBootSplashBackground/DrawLanguageSelectMenu read it */
+    TextureCacheEntry languageMenuTextureCache;
     TextureCacheEntry splashTextureCache;
     LanguageCodePair languageCode;
     f32 elapsedSeconds;
@@ -192,7 +191,7 @@ void RunBootSequence(void) {
     g_resetInProgress = 0;
     elapsedAccum = 0.0f;
     done = FALSE;
-    g_resetButtonPressed = 0;
+    g_resetButtonPressed = FALSE;
     languageCode = sLanguageCodes;
     g_retraceCount = 0;
     g_frameStartRetraceCount = 0;
@@ -203,7 +202,7 @@ void RunBootSequence(void) {
     FlushTextRingSegment2(&splashTextureCache);
 
     saveBlob = GameHeapAlloc(0x800000);
-    cardState = GameHeapAlloc(sizeof(BootCardState)); /* == 0x2E39A0, confirmed via a real compile-time check */
+    cardState = GameHeapAlloc(sizeof(BootCardState));
     GameHeapFree(saveBlob);
     memset(cardState, 0, sizeof(BootCardState));
     ConfigurePadRepeatState(1, 0xF, 0x14, 0xF);
@@ -225,7 +224,7 @@ void RunBootSequence(void) {
                 }
             }
         } else if (OSGetResetButtonState()) {
-            g_resetButtonPressed = 1;
+            g_resetButtonPressed = TRUE;
         }
 
         if (g_frameUpdateSuspended == 0) {
@@ -349,22 +348,6 @@ void RunBootSequence(void) {
     GameHeapFree(cardState);
 }
 
-/* real Mersenne Twister RNG, see game/MTRandom.c - ticked once per frame here (result discarded) to keep advancing regardless of whether anything explicitly requests a random value */
- /* self-contained delay/counter state machine, never reads its would-be argument register - see this file's own investigation */
-
-/* real role still unconfirmed. InitSoundEngineState.c zeroes this alongside
- * g_currentSaveSlot at boot-time save-slot init; game/sweep/sweep_8009C48C.c's
- * own fn_8009C48C (the real Memory Card slot-picker handler) later
- * publishes it as `lbl_8029C03C = g_currentSaveSlot;` - i.e. it's a second,
- * conditionally-set alias of the live g_currentSaveSlot pointer, NULL until
- * a save slot has actually been picked/created. Here it gates a real
- * per-frame tick: while non-NULL, accumulates `elapsed` VI-retrace ticks and,
- * once >= 1 second's worth have built up, increments the active save slot's
- * own `playSeconds` field (SaveSlotState.h's real, confirmed +0x78 "seconds
- * played" counter - see that header's own comment) once per elapsed real
- * second (an 8-at-a-time unrolled loop) - the exact reason for a separate
- * alias (instead of just checking g_currentSaveSlot directly) remains
- * unconfirmed. */
 extern SaveSlotData* lbl_8029C03C;
 extern s32 g_textClearColor;   /* CONFIRMED via game/RenderPipelineState.c's own SetCopyClearParams(u32 clearMode, f32 b, s32 c): this is the `c` arg, stored verbatim into g_renderState.clearColor. Every confirmed write site (here, game/LevelState.c's per-level init, game/LevelStateExit.c's per-level exit) sets it to 0 (black); never observed non-zero. */
 extern s32 g_frameUpdateSuspended; /* CONFIRMED (relocation ground truth, see game/GameBoot.c's own comment) as the same global gating every "if (X == 0)" per-frame draw/update guard project-wide (game/GameBoot.c, game/BocapState_2.c, game/PicwickState_2.c, game/VsSetupState.c, game/ShopStateUpdate.c, game/LevelStateUpdate.c). Here specifically: while non-zero, MainLoop skips the text-target set, the entire per-state update+transition dispatch, and the normal VI-wait/frame-swap - instead just polling ShowDiscErrorMessage(-1) every "frame" (which itself no-ops unless the DVD driver is actually in an error state). CONFIRMED specifically disc-error-driven, not a broader "system suspended" condition: the real setter is game/DvdDriveStatusThread.c's DvdDriveStatusThreadMain, a background thread (started below via StartDvdDriveStatusThread) that polls DVDGetDriveStatus() and sets this to 1 on a real drive-attention status (no disk/cover open/wrong disk/retry/fatal error), clearing it back to 0 once the drive reports normal again. */
@@ -449,7 +432,7 @@ void MainLoop(void) {
     PadSlot* padStatus;
 
     g_resetInProgress = 0;
-    g_resetButtonPressed = 0;
+    g_resetButtonPressed = FALSE;
     g_resetHandled = FALSE;
 
     soundModeOffset = (OSGetSoundMode() != 0) + 4;
@@ -493,7 +476,7 @@ void MainLoop(void) {
                 OSResetSystem(0, 0, 0);
             }
         } else if (OSGetResetButtonState()) {
-            g_resetButtonPressed = 1;
+            g_resetButtonPressed = TRUE;
         }
 
         if (g_frameUpdateSuspended == 0) {
@@ -531,7 +514,7 @@ void MainLoop(void) {
             if (g_gameStateIndex != GAME_STATE_FRONT_END && g_gameStateIndex != GAME_STATE_CHAMPION) {
                 g_resetComboHoldCounter += elapsed;
                 if (g_resetComboHoldCounter >= 0x1E) {
-                    g_resetButtonPressed = 1;
+                    g_resetButtonPressed = TRUE;
                 }
             }
         } else {

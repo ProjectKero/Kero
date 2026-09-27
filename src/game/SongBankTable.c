@@ -10,13 +10,13 @@
  *
  * The music/song-bank table. See game/SongBank.h for the full writeup.
  */
-void SetSongBankEntry(s32 index, s32 field0, s32 field1, void *data) {
+void SetSongBankEntry(s32 index, s32 groupId, s32 songId, void *arrangement) {
     SongBankEntry *table = g_songBankState.songTable;
     SongBankEntry *entry = &table[index];
 
-    entry->data = data;
-    entry->field0 = field0;
-    entry->field1 = field1;
+    entry->arrangement = arrangement;
+    entry->groupId = groupId;
+    entry->songId = songId;
 }
 
 /**
@@ -86,7 +86,7 @@ void InitSongBankTable(s32 count) {
         memset(*tablePtr, 0, size);
 
         for (i = 0; i < count; i++) {
-            (*tablePtr)[i].handle = -1;
+            (*tablePtr)[i].handle = SND_SEQ_ERROR_ID;
         }
     }
 }

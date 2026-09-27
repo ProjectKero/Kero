@@ -56,7 +56,7 @@
            - the literal save-file marker string; a SECOND, unrelated copy of
            the same literal also happens to be pooled separately at this
            span's very start, offset 0x0)
-         * lbl_8014CC08 (s32[3] zero vector, game/InvokeMarker.c)
+         * g_positionSfxDir (game/InvokeMarker.c)
          * lbl_80144568/lbl_80144574 (Vec, game/ActorEventHandlerCluster_8002AE94.c)
            - CONFIRMED via direct DOL byte read to both be the zero vector
              {0,0,0}
@@ -284,6 +284,7 @@
      (phases 8-11 still just an `extern` name, not independently
      decompiled). */
 
+#include "musyx/musyx.h"
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/FadeColors.h"
@@ -5644,10 +5645,9 @@ char lbl_8014CBFC[11] =
 char lbl_8014CC07[1] = 
     "\000";
 
-s32 lbl_8014CC08[3] = {0, 0, 0};
+SND_FVECTOR g_positionSfxDir = {0.0f, 0.0f, 0.0f};
 
-char lbl_8014CC14[12] = 
-    "\000\000\000\000\000\000\000\000\000\000\000\000";
+SND_FVECTOR g_emitterSfxDir = {0.0f, 0.0f, 0.0f};
 
 char lbl_8014CC20[16] = 
     "\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
@@ -18654,4 +18654,3 @@ char lbl_80163878[28] =
 
 char lbl_80163894[28] = 
     "Credevi che avrei imparato.\000";
-

@@ -2,7 +2,10 @@
 #define GAME_INVOKEMARKER_H
 
 #include <dolphin/types.h>
+#include "musyx/musyx.h"
 
-void PlaySfxAtPosition(s32 flags16, void *pos, s32 flags8, f32 extraFloat);
+extern SND_FVECTOR g_positionSfxDir;
+
+void PlaySfxAtPosition(s32 fxId, f32 *pos, s32 volume, f32 maxDistance);
 
 #endif
