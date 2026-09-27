@@ -134,7 +134,7 @@ void FlushChannelState(void) {
             s32 mtxId = 0x1E; /* GX_TEXMTX0 */
 
             dirty ^= flags;
-            for (i = 0; i < 0xA && flags != 0; i++) {
+            for (i = 0; flags != 0 && i < 0xA; i++) {
                 u32 bit = 1 << (i + 6);
 
                 if (flags & bit) {
@@ -151,7 +151,7 @@ void FlushChannelState(void) {
 
             dirty &= ~0x10000;
             rs->dttMtxDirtyMask = 0;
-            for (i = 0; i < 0x14 && dttFlags != 0; i++) {
+            for (i = 0; dttFlags != 0 && i < 0x14; i++) {
                 if (dttFlags & 1) {
                     fn_801401E0(mtx.m, rs->dttMtx[i]);
                     GXLoadTexMtxImm(mtx.m, mtxId, 0);
@@ -174,7 +174,7 @@ void FlushChannelState(void) {
     }
 
     {
-        u16 indMtxFlags = rs->indMtxDirtyMask;
+        u32 indMtxFlags = rs->indMtxDirtyMask;
 
         if (indMtxFlags != 0) {
             IndTexMtxRecord *indMtx = rs->indMtx;
@@ -187,7 +187,7 @@ void FlushChannelState(void) {
                 if (mtxIdx & 3) {
                     indMtx += 1;
                 }
-                indMtxFlags = (u16) (indMtxFlags >> 1U);
+                indMtxFlags >>= 1;
                 mtxIdx += 1;
             }
             rs->indMtxDirtyMask = 0;
@@ -195,7 +195,7 @@ void FlushChannelState(void) {
     }
 
     if (rs->lightMaskDirty != 0) {
-        u8 appliedMask;
+        u32 appliedMask;
 
         if (rs->lightingEnabled != 0) {
             appliedMask = rs->lightEnableMask & rs->lightRequestMask;
@@ -207,7 +207,7 @@ void FlushChannelState(void) {
             if (appliedMask != 0) {
                 u32 bit = 1;
 
-                for (i = 0; i < 8 && appliedMask != 0; i++) {
+                for (i = 0; appliedMask != 0 && i < 8; i++) {
                     if (appliedMask & bit) {
                         GXLoadLightObjImm(&rs->lights[i].obj, (GXLightID) bit);
                         appliedMask &= ~bit;
@@ -312,7 +312,7 @@ void FlushChannelState(void) {
         if (flags != 0) {
             TevSwapModeRecord *p = rs->tevSwapTables;
 
-            for (i = 0; i < 4 && flags != 0; i++) {
+            for (i = 0; flags != 0 && i < 4; i++) {
                 u32 bit = RENDER_DIRTY_TEV_SWAP0 << i;
 
                 if (flags & bit) {
@@ -326,7 +326,7 @@ void FlushChannelState(void) {
         if (flags != 0) {
             IndTexOrderRecord *p = rs->indTexOrder;
 
-            for (i = 0; i < 4 && flags != 0; i++) {
+            for (i = 0; flags != 0 && i < 4; i++) {
                 if (flags & 1) {
                     GXSetIndTexOrder(i, p->texCoord, p->texMap);
                     GXSetIndTexCoordScale(i, p->sScale, p->tScale);
@@ -342,13 +342,13 @@ void FlushChannelState(void) {
      * RENDER_DIRTY_TEX_COORD_GEN full reload above, driven by its own
      * persistent texGenDirtyMask rather than a one-shot dirty bit. */
     {
-        u8 texGenMask = rs->texGenDirtyMask;
+        u32 texGenMask = rs->texGenDirtyMask;
 
         if (texGenMask != 0) {
             TexCoordGenRecord *p = rs->texGens;
             s32 count = rs->numTexGens;
 
-            for (i = 0; i < count && texGenMask != 0; i++) {
+            for (i = 0; texGenMask != 0 && i < count; i++) {
                 u32 bit = 1 << i;
 
                 if (texGenMask & bit) {
@@ -366,7 +366,7 @@ void FlushChannelState(void) {
     }
 
     {
-        u8 indStageMask = rs->indStageMask;
+        u32 indStageMask = rs->indStageMask;
 
         if (indStageMask != rs->appliedIndStageMask) {
             u8 count = 0;
@@ -384,9 +384,9 @@ void FlushChannelState(void) {
     }
 
     {
-        u8 texObjMask = rs->texObjDirtyMask;
+        u32 texObjMask = rs->texObjDirtyMask;
 
-        for (i = 0; i < 8 && texObjMask != 0; i++) {
+        for (i = 0; texObjMask != 0 && i < 8; i++) {
             if (texObjMask & 1) {
                 TexObjCacheEntry *texObj = rs->texObjs[i];
 
@@ -399,7 +399,7 @@ void FlushChannelState(void) {
     }
 
     {
-        u8 stageMask = rs->tevStageDirtyMask;
+        u32 stageMask = rs->tevStageDirtyMask;
         TevStageRecord *stage = rs->tevStages;
         u32 chanTypeMask = 0;
         s32 stageCount = 0;
@@ -438,10 +438,10 @@ void FlushChannelState(void) {
                 stage->dirty = 0;
             }
             if (rs->numIndStages != 0) {
-                u8 indMask = stage->indMaskA & stage->indMaskB;
+                u32 indMask = stage->indMaskA & stage->indMaskB;
 
                 if (indMask != 0) {
-                    for (i = 0; i < 4 && indMask != 0; i++) {
+                    for (i = 0; indMask != 0 && i < 4; i++) {
                         if (indMask & 1) {
                             TevIndirectRecord *ind = &stage->indirects[i];
 
@@ -530,16 +530,16 @@ void FlushChannelState(void) {
     }
 
     if (rs->vtxDescDirtyMask != 0) {
-        u8 slotMask = rs->vtxDescDirtyMask;
+        u32 slotMask = rs->vtxDescDirtyMask;
         VtxDescRecord *rec = rs->vtxDescs;
 
-        for (i = 0; i < 8 && slotMask != 0; i++) {
+        for (i = 0; slotMask != 0 && i < 8; i++) {
             if ((slotMask & 1) && rec->dirtyMask != 0) {
-                u16 attrMask = rec->enableMask;
+                u32 attrMask = rec->enableMask;
                 s32 va;
 
                 GXClearVtxDesc();
-                for (va = 9; va <= 0x14 && attrMask != 0; va++) {
+                for (va = 9; attrMask != 0 && va <= 0x14; va++) {
                     VtxAttrRecord *attr = &rec->attrs[va - 9];
 
                     if (attrMask & 1) {
