@@ -3424,6 +3424,7 @@ game/LookupRenderSlotKeyRecordFast.c:
 
 game/ParseResourceBlobAndComputeBounds.c:
 	.text       start:0x8013B5C4 end:0x8013B860
+	.sdata2     start:0x8029FEF0 end:0x8029FEF8
 
 game/InsertRenderSlotKeyRecordSlow.c:
 	.text       start:0x8013B860 end:0x8013B968

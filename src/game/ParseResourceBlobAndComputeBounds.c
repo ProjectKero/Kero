@@ -19,7 +19,12 @@
 /* FLT_MAX / -FLT_MAX - identity elements for the elementwise min/max
  * (bounding-box) accumulation loop below. Confirmed by reading these two
  * raw words directly from the retail DOL's own .sdata2 (0x7F7FFFFF /
- * 0xFF7FFFFF, i.e. +FLT_MAX / -FLT_MAX). */
+ * 0xFF7FFFFF, i.e. +FLT_MAX / -FLT_MAX). This file's own local copies,
+ * separate addresses from the shared kFltMax/kNegFltMax pair used
+ * elsewhere (out of this TU's SDA reach) - same pattern as
+ * game/BuildAndFlushRenderSlotChildren.c's own kAabbResetPlusFltMax. */
+const f32 kBoundsResetPlusFltMax = 3.4028235e+38f;
+const f32 kBoundsResetNegFltMax = -3.4028235e+38f;
 
 /* Still-undecompiled callees, both immediate text-cache-cluster neighbors
  * of already-confirmed helpers: fn_8012DA44 starts exactly where
@@ -193,8 +198,8 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
         Vec *min = (Vec *) outVecA;
         Vec *max = (Vec *) outVecB;
 
-        min->x = min->y = min->z = 3.4028235e+38f;
-        max->x = max->y = max->z = -3.4028235e+38f;
+        min->x = min->y = min->z = kBoundsResetPlusFltMax;
+        max->x = max->y = max->z = kBoundsResetNegFltMax;
     }
 
     /* Fixed-up-in-place absolute pointer table, computed once up front and
