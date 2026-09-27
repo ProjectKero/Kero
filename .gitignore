@@ -47,3 +47,4 @@ tools/m2c/
 
 # symlink to .claude (for other agent tools); tracked only via .claude/
 .agents/
+tmp/
