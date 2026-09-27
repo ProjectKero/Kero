@@ -12,8 +12,6 @@
 #include "game/SinPoly.h"
 #include "game/fabsf.h"
 
-extern const f32 lbl_8029D330; /* pi */
-extern const f32 lbl_8029D334; /* 0.5f */
 
 /* fn_80140E6C's real signature confirmed in
                                      * game/Vec3MathUtils.c's own
@@ -190,18 +188,12 @@ f32 EvaluateEasingCurve(s32 type, f32 t, f32 duration) {
         }
         t = (3.0f - 2.0f * t) * (t * t);
         break;
-    case 2: {
-        f32 angle = lbl_8029D330 * t;
-
-        t = SinPoly(angle * lbl_8029D334);
+    case 2:
+        t = SinPoly(3.1415927f * t / 2.0f);
         break;
-    }
-    case 3: {
-        f32 angle = lbl_8029D330 * t;
-
-        t = 1.0f - CosPoly(angle * lbl_8029D334);
+    case 3:
+        t = 1.0f - CosPoly(3.1415927f * t / 2.0f);
         break;
-    }
     }
     return t;
 }

@@ -50,10 +50,10 @@ void DrawFadeState(FadeState *fadeState) {
         t = (3.0f - 2.0f * t) * (t * t);
         break;
     case 2:
-        t = SinPoly(3.1415927f * t * 0.5f);
+        t = SinPoly(3.1415927f * t / 2.0f);
         break;
     case 3:
-        t = 1.0f - CosPoly(3.1415927f * t * 0.5f);
+        t = 1.0f - CosPoly(3.1415927f * t / 2.0f);
         break;
     }
 

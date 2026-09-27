@@ -84,10 +84,10 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
         t = (3.0f - 2.0f * t) * (t * t);
         break;
     case SCREEN_FADE_EASE_OUT_SINE:
-        t = SinPoly(3.1415927f * t * 0.5f);
+        t = SinPoly(3.1415927f * t / 2.0f);
         break;
     case SCREEN_FADE_EASE_IN_SINE:
-        t = 1.0f - CosPoly(3.1415927f * t * 0.5f);
+        t = 1.0f - CosPoly(3.1415927f * t / 2.0f);
         break;
     }
 
