@@ -17,7 +17,7 @@
 #include "game/FadeState.h"
 #include "game/game.h"
 #include "game/FreeAllWidgetRecords.h"
-#include "game/ReleaseAllPadTriggerPopupRecords.h"
+#include "game/PadTriggerPopup.h"
 #include "game/SetIndirectWord.h"
 #include "game/FlushMessageTextureCacheEntry.h"
 #include "game/Color4f.h"

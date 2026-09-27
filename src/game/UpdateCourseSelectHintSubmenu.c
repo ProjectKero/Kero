@@ -5,8 +5,7 @@
 #include "game/GameSystem.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/SetupHelpPopupWidget.h"
-#include "game/AccessBitfieldFlagRecord.h"
-#include "game/ReleasePadTriggerPopupRecord.h"
+#include "game/PadTriggerPopup.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/fn_80134D70.h"
 #include "game/ResolvedCourseHandle.h"
@@ -54,7 +53,7 @@ s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
 
     fn_80010F90(state->field0x1C, 0, 0, actorFieldC);
 
-    if (AccessBitfieldFlagRecord(state->activePopupWidget, &result) != 0) {
+    if (GetPadTriggerPopupResult(state->activePopupWidget, &result) != 0) {
         ReleasePadTriggerPopupRecord(state->activePopupWidget);
         state->activePopupWidget = NULL;
         ClearPadSlotFlags(1);

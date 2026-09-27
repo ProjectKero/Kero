@@ -1938,35 +1938,8 @@ game/Nop_800BB8B4.c:
 game/DrawTextGlyphs.c:
 	.text       start:0x800BBE74 end:0x800BC10C
 
-game/AccessBitfieldFlagRecord.c:
-	.text       start:0x800BC10C end:0x800BC148
-
-game/sweep/sweep_800BC148.c:
-	.text       start:0x800BC148 end:0x800BC168
-
-game/UpdatePadTriggerPopupRecord.c:
-	.text       start:0x800BC168 end:0x800BC450
-
-game/SetWidgetEntryFlags.c:
-	.text       start:0x800BC450 end:0x800BC53C
-
-game/AppendWidgetEntry.c:
-	.text       start:0x800BC53C end:0x800BC59C
-
-game/PadTriggerPopupRecord.c:
-	.text       start:0x800BC59C end:0x800BC6D0
-
-game/AllocPadTriggerPopupRecord.c:
-	.text       start:0x800BC6D0 end:0x800BC7EC
-
-game/ReleaseAllPadTriggerPopupRecords.c:
-	.text       start:0x800BC7EC end:0x800BC8B8
-
-game/UpdateActivePadTriggerPopupRecords.c:
-	.text       start:0x800BC8B8 end:0x800BCA38
-
-game/ResetPadTriggerRecordManager.c:
-	.text       start:0x800BCA38 end:0x800BCB44
+game/PadTriggerPopup.c:
+	.text       start:0x800BC10C end:0x800BCB44
 
 game/InitActorVec6AndAngleFields.c:
 	.text       start:0x800BCB44 end:0x800BCBF8

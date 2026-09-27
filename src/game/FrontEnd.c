@@ -37,7 +37,7 @@
 #include "game/FrontEndState.h"
 #include "game/InitResourceSlotTable.h"
 #include "game/ResetResourceRecordManager.h"
-#include "game/ResetPadTriggerRecordManager.h"
+#include "game/PadTriggerPopup.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/MainMenuState.h"
 #include "game/AmbientSoundChannel.h"
@@ -56,10 +56,7 @@
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/UpdateActiveWidgetRecords.h"
-#include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/UpdateFrontEndState.h"
-#include "game/PadTriggerPopupManager.h"
-#include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/fn_800BEC88.h"
 #include "game/SetupHelpPopupWidget.h"
 #include "game/sweep_800BEC50.h"
@@ -74,7 +71,6 @@
 #include "game/ResetScene.h"
 #include "game/LevelTransitionParams.h"
 #include "game/FreeAllWidgetRecords.h"
-#include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/InitSoundEngineState.h"
 
 void *g_frontEndPhaseHandlers[10] = {

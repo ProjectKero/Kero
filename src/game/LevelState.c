@@ -16,7 +16,7 @@
 #include "game/AllocScaleRecord.h"
 #include "game/ResetScene.h"
 #include "game/FreeAllWidgetRecords.h"
-#include "game/ReleaseAllPadTriggerPopupRecords.h"
+#include "game/PadTriggerPopup.h"
 #include "game/SetTaskManagerSlot.h"
 
 /* fn_800A0C2C/fn_800A0BF0 are now IDENTIFIED (game/WorkerThread.c:

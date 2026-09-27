@@ -2,7 +2,8 @@
 #define _GAME_FN_8009A02C
 
 #include <dolphin/types.h>
+#include "game/PadTriggerPopup.h"
 
-void fn_8009A02C(void);
+s32 fn_8009A02C(PadTriggerPopupRecord *record, s32 op, s32 arg);
 
 #endif

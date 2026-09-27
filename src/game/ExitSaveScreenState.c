@@ -8,7 +8,7 @@
 #include "game/FreeRecordHeapBuffers.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/FreeAllWidgetRecords.h"
-#include "game/ReleaseAllPadTriggerPopupRecords.h"
+#include "game/PadTriggerPopup.h"
 
 
 /* Real 2-arg signature confirmed via this call site (called with (0,

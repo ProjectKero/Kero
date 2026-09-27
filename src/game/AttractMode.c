@@ -21,12 +21,8 @@
 #include "game/GameState.h"
 #include "game/StoreDualSlotValue.h"
 #include "game/ToggleRecordFlagAndTeardown.h"
-#include "game/AccessBitfieldFlagRecord.h"
-#include "game/AppendWidgetEntry.h"
-#include "game/ReleasePadTriggerPopupRecord.h"
+#include "game/PadTriggerPopup.h"
 #include "game/ConfigurePadRepeatState.h"
-#include "game/sweep_800BC148.h"
-#include "game/AllocPadTriggerPopupRecord.h"
 #include "game/fn_800BAF1C.h"
 #include "game/fn_800BAF28.h"
 #include "game/AllocWidgetRecord.h"
@@ -121,8 +117,6 @@
 #include "game/TickChampionSceneFrame.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/UpdateActiveWidgetRecords.h"
-#include "game/PadTriggerPopupManager.h"
-#include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/DrawChampionAimRibbon.h"
 #include "game/DrawChampionTrailMarkerDecal.h"
 #include "game/SinPoly.h"
@@ -138,7 +132,6 @@
 #include "game/fn_8008A5BC.h"
 #include "game/ResetScene.h"
 #include "game/FreeAllWidgetRecords.h"
-#include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/fn_8013FC1C.h"
 #include "game/StopAmbientTrack.h"
 #include "game/ModelAsset.h"
@@ -506,16 +499,16 @@ extern f32 lbl_8014C830[]; /* real shape unconfirmed - address passed directly a
  * raw `u32` "value" argument, not dereferenced - a real pointer-as-value
  * store, same class as this callee's own already-documented "can't
  * distinguish pointer vs integer at the codegen level" caveat on
- * `AppendWidgetEntry`), then allocates a 2nd widget (`AllocPadTriggerPopupRecord`, stored at
+ * `AddPadTriggerPopupItem`), then allocates a 2nd widget (`AllocPadTriggerPopupRecord`, stored at
  * `ctx->708`) and - if that succeeded - feeds it 2 fields (offsets +0/+4)
  * out of a per-language table (`lbl_80169FF8`, indexed by
- * `GetLanguage() * 8`) via 2 `AppendWidgetEntry` calls. Finishes the
+ * `GetLanguage() * 8`) via 2 `AddPadTriggerPopupItem` calls. Finishes the
  * first-frame setup with 2 more widget-position calls
- * (`fn_800BC158`/`fn_800BC148`), a pad-repeat config
- * (`ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA)`), and an OR'd flag bit on the
- * 2nd widget's own `+0x28` halfword field.
+ * (`SetPadTriggerPopupPos`/`SetPadTriggerPopupSlidePos`), a pad-repeat config
+ * (`ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA)`), and starts the popup
+ * sliding open (flags |= 5).
  *
- * Every call thereafter: polls `AccessBitfieldFlagRecord(ctx->708, &result)` (the same
+ * Every call thereafter: polls `GetPadTriggerPopupResult(ctx->708, &result)` (the same
  * "has this UI widget been dismissed, and how" pattern this project's own
  * already-confirmed header documents). While still pending, returns -1
  * (stay). Once it resolves, tears down both widgets
@@ -528,8 +521,8 @@ extern f32 lbl_8014C830[]; /* real shape unconfirmed - address passed directly a
  *
  * Confirmed via m2c + full ground-truth disasm cross-check: every callee
  * here already has a real, independently-confirmed header elsewhere in
- * this project (`fn_800BAF1C`/`fn_800BAF28`/`ToggleRecordFlagAndTeardown`/`AccessBitfieldFlagRecord`/
- * `fn_800BC148`/`fn_800BC158`/`AppendWidgetEntry`/`ReleasePadTriggerPopupRecord`/`ConfigurePadRepeatState`/
+ * this project (`fn_800BAF1C`/`fn_800BAF28`/`ToggleRecordFlagAndTeardown`/`GetPadTriggerPopupResult`/
+ * `SetPadTriggerPopupSlidePos`/`SetPadTriggerPopupPos`/`AddPadTriggerPopupItem`/`ReleasePadTriggerPopupRecord`/`ConfigurePadRepeatState`/
  * `StoreDualSlotValue`/`ClearPadSlotFlags`), so every argument count/
  * type above is a real cross-check against those, not an m2c guess -
  * only `AllocPadTriggerPopupRecord`'s own real arg count needed resolving (0, not m2c's
@@ -549,29 +542,29 @@ s32 UpdateAttractModeDialogPhase(void *ctx_, PadSlot *pad, f32 dt) {
         fn_800BAF28(*(s16 **) (ctx + 0x704), 0x140, 0x140);
         StoreDualSlotValue(*(void **) (ctx + 0x704), (u32) lbl_8014C830);
 
-        *(void **) (ctx + 0x708) = AllocPadTriggerPopupRecord();
+        *(PadTriggerPopupRecord **) (ctx + 0x708) = AllocPadTriggerPopupRecord();
 
-        if (*(void **) (ctx + 0x708) != NULL) {
-            AppendWidgetEntry(*(void **) (ctx + 0x708), 0, lbl_80169FF8[language].line1, 8);
-            AppendWidgetEntry(*(void **) (ctx + 0x708), 1, lbl_80169FF8[language].line0, 0);
+        if (*(PadTriggerPopupRecord **) (ctx + 0x708) != NULL) {
+            AddPadTriggerPopupItem(*(PadTriggerPopupRecord **) (ctx + 0x708), 0, lbl_80169FF8[language].line1, 8);
+            AddPadTriggerPopupItem(*(PadTriggerPopupRecord **) (ctx + 0x708), 1, lbl_80169FF8[language].line0, 0);
         }
 
-        fn_800BC158(*(s16 **) (ctx + 0x708), 0xC4, 0xCC, 1);
-        fn_800BC148(*(s16 **) (ctx + 0x708), -0xC8, 0x14, 1);
+        SetPadTriggerPopupPos(*(PadTriggerPopupRecord **) (ctx + 0x708), 0xC4, 0xCC, 1);
+        SetPadTriggerPopupSlidePos(*(PadTriggerPopupRecord **) (ctx + 0x708), -0xC8, 0x14, 1);
         ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
 
-        *(u16 *) (*(u8 **) (ctx + 0x708) + 0x28) |= 5;
+        (*(PadTriggerPopupRecord **) (ctx + 0x708))->flags |= 5;
         ctx[2] = (u8) (ctx[2] + 1);
     }
 
     {
         s32 result;
 
-        if (AccessBitfieldFlagRecord(*(void **) (ctx + 0x708), &result) != 0) {
+        if (GetPadTriggerPopupResult(*(PadTriggerPopupRecord **) (ctx + 0x708), &result) != 0) {
             ToggleRecordFlagAndTeardown(*(void **) (ctx + 0x704));
             *(void **) (ctx + 0x704) = NULL;
-            ReleasePadTriggerPopupRecord(*(void **) (ctx + 0x708));
-            *(void **) (ctx + 0x708) = NULL;
+            ReleasePadTriggerPopupRecord(*(PadTriggerPopupRecord **) (ctx + 0x708));
+            *(PadTriggerPopupRecord **) (ctx + 0x708) = NULL;
             ClearPadSlotFlags(1);
 
             if (result == 1) {

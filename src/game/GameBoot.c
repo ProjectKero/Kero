@@ -25,7 +25,7 @@
 #include "game/StopCardWorkerThread.h"
 #include "game/CardWorkerJobs.h"
 #include "game/ResetResourceRecordManager.h"
-#include "game/ResetPadTriggerRecordManager.h"
+#include "game/PadTriggerPopup.h"
 #include "game/SongBank.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/InitPadRumbleChannelTable.h"

@@ -1,8 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/ToggleRecordFlagAndTeardown.h"
-#include "game/AccessBitfieldFlagRecord.h"
-#include "game/ReleasePadTriggerPopupRecord.h"
+#include "game/PadTriggerPopup.h"
 
 extern void (*g_actorEventLowOpcodeTable[])(ActorEventRecord *record, void *stack);
 extern void (*g_actorEventOpcodeTable[])(ActorEventRecord *record, void *stack);
@@ -40,7 +39,7 @@ extern void (*g_actorEventOpcodeTable[])(ActorEventRecord *record, void *stack);
  * from an initial 109/138 raw diffs via 3 real fixes: re-reading
  * owner->recordCount fresh each loop iteration instead of caching it
  * (matches retail's own real memory-load pattern), a genuine dropped-arg
- * bug in the AccessBitfieldFlagRecord call (retail writes its out-param to a local
+ * bug in the GetPadTriggerPopupResult call (retail writes its out-param to a local
  * stack temp, not directly into record->result), and an unsigned vs
  * signed compare on the pending-message's +0x30 field - plus a permuter-
  * discovered win (caching `(u8 *) owner` into one local instead of
@@ -81,9 +80,9 @@ s32 UpdateActorEventRecords(void *owner) {
         }
         if (record->flags1 & 0xC) {
             s32 result;
-            if (AccessBitfieldFlagRecord(record->ptr0x24, &result)) {
+            if (GetPadTriggerPopupResult(record->popup, &result)) {
                 record->result = result;
-                ReleasePadTriggerPopupRecord(record->ptr0x24);
+                ReleasePadTriggerPopupRecord(record->popup);
                 record->flags1 &= ~0xC;
             }
         }

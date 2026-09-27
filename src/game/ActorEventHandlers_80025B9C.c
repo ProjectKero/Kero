@@ -226,12 +226,10 @@
 #include "game/game.h"
 #include "game/GameSystem.h"
 #include "game/HistoryRingBuffer.h"
-#include "game/SetWidgetEntryFlags.h"
+#include "game/PadTriggerPopup.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/fn_80134B2C.h"
 #include "game/sweep_800BA7E8.h"
-#include "game/sweep_800BC148.h"
-#include "game/AppendWidgetEntry.h"
 #include "game/OpCheckOwnerArrayElementFieldZero.h"
 #include "game/OpClearBitFlagOnIndirectPtr1.h"
 #include "game/OpCopyIndirectFieldOrZero1.h"
@@ -241,7 +239,6 @@
 #include "game/OpForwardThreeValuesWithSelf.h"
 #include "game/OpSetBitFlagOnIndirectPtr1.h"
 #include "game/OpSetVec3FieldViaIndirectPtr0x38.h"
-#include "game/AllocPadTriggerPopupRecord.h"
 #include "game/fn_80134AE8.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/GetStride0xCArrayElementAddress.h"
@@ -5374,11 +5371,11 @@ void OpCopyArgsAndInvokeHandler(ActorEventRecord *record, void *stack) {
  * m2c leftover-register guess). `res`'s
  * first word is a count; for each of `res`'s following words, resolves
  * it via `ResolveRelOffsetEntry(record->ownerPtr, res[i+1])` and calls
- * `AppendWidgetEntry(obj, i, resolvedElem, 0)`. Then `SetWidgetEntryFlags(obj,
- * stack[-2], 8)`, stashes `obj` into `record->ptr0x24`, computes `half =
- * (0x1E0 - ptr0x24->unkd * ptr0x24->unk34) / 2` (byte * halfword,
- * signed division), calls `fn_800BC158(ptr0x24, 0xC0, half, 1)` then
- * `fn_800BC148(ptr0x24, 0xC0, half, 1)` (ptr0x24 re-read fresh for the
+ * `AddPadTriggerPopupItem(obj, i, resolvedElem, 0)`. Then `SetPadTriggerPopupItemFlags(obj,
+ * stack[-2], 8)`, stashes `obj` into `record->popup`, computes `half =
+ * (0x1E0 - popup->visibleCount * popup->lineHeight) / 2` (byte * halfword,
+ * signed division), calls `SetPadTriggerPopupPos(popup, 0xC0, half, 1)` then
+ * `SetPadTriggerPopupSlidePos(popup, 0xC0, half, 1)` (popup re-read fresh for the
  * second call), zeroes `record->field0x18`, and sets bit 8 of
  * `record->flags1`.
  *
@@ -5394,7 +5391,7 @@ void OpBuildCenteredResolvedArrayDisplayObject(ActorEventRecord *record, void *s
     s32 *argStack = (s32 *) stack;
     s32 arg2 = argStack[-2];
     u8 *res = ResolveRelOffsetEntry(record->ownerPtr, argStack[-1]);
-    void *obj = AllocPadTriggerPopupRecord();
+    PadTriggerPopupRecord *obj = AllocPadTriggerPopupRecord();
     s32 *resArr = (s32 *) res;
     s32 count = resArr[0];
     s32 *p = &resArr[1];
@@ -5407,20 +5404,15 @@ void OpBuildCenteredResolvedArrayDisplayObject(ActorEventRecord *record, void *s
 
         p++;
         text = ResolveRelOffsetEntry(record->ownerPtr, val);
-        AppendWidgetEntry(obj, i, text, 0);
+        AddPadTriggerPopupItem(obj, i, text, 0);
     }
 
-    SetWidgetEntryFlags(obj, arg2, 8);
-    record->ptr0x24 = obj;
+    SetPadTriggerPopupItemFlags(obj, arg2, 8);
+    record->popup = obj;
 
-    {
-        u8 b = *(u8 *) ((u8 *) record->ptr0x24 + 0xd);
-        u16 h = *(u16 *) ((u8 *) record->ptr0x24 + 0x34);
-
-        half = (0x1e0 - b * h) / 2;
-    }
-    fn_800BC158((s16 *) record->ptr0x24, 0xc0, half, 1);
-    fn_800BC148((s16 *) record->ptr0x24, 0xc0, half, 1);
+    half = (0x1e0 - record->popup->visibleCount * record->popup->lineHeight) / 2;
+    SetPadTriggerPopupPos(record->popup, 0xc0, half, 1);
+    SetPadTriggerPopupSlidePos(record->popup, 0xc0, half, 1);
 
     record->field0x18 = 0;
     record->flags1 |= 8;

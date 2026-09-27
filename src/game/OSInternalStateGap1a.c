@@ -17,7 +17,7 @@
 #include "game/Message.h"
 #include "game/SongBank.h"
 #include "game/HolePreviewState.h"
-#include "game/PadTriggerPopupManager.h"
+#include "game/PadTriggerPopup.h"
 #include "game/InitGashaponState.h"
 #include "game/SetCurrentActorContext.h"
 #include "game/UpdateRotatingTexMatrix.h"

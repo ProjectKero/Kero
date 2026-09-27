@@ -8,10 +8,9 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/UpdateActiveWidgetRecords.h"
-#include "game/UpdateActivePadTriggerPopupRecords.h"
+#include "game/PadTriggerPopup.h"
 
 #include "game/DrawActiveWidgetRecords.h"
-#include "game/PadTriggerPopupManager.h"
 #include "game/sweep_800BEC50.h"
 typedef s32 (*SlideshowSubStateFunc)(void *ctx, PadSlot *pad);
 extern SlideshowSubStateFunc lbl_8016D680[6]; /* real sub-state dispatch table, indexed by the state blob's own +0 byte */

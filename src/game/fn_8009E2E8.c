@@ -1,11 +1,10 @@
 #include <dolphin/types.h>
 #include "game/ShowSaveScreenMessage.h"
 #include "game/CardWorkerJobs.h"
+#include "game/PadTriggerPopup.h"
 
 s32 fn_80099F2C(s32 a, s32 b, s32 c);               /* extern */
 s32 fn_8009D334(void *ctx, s32 code);               /* extern */
-s32 AccessBitfieldFlagRecord(void *handle, s32 *outResult);      /* extern */
-void ReleasePadTriggerPopupRecord(void *handle);                     /* extern */
 s32 GetCardWorkerResult(void);                  /* extern */
 
 /**
@@ -20,7 +19,7 @@ s32 GetCardWorkerResult(void);                  /* extern */
  *    +0x14, advances to state 1.
  *  - state 1: polls fn_8009D334(arg0, 0) (same family as the already-
  *    landed game/fn_8009ED88.c/game/fn_8009E03C.c) - a result outside
- *    [0,2) requests an early return of 1. Also polls AccessBitfieldFlagRecord(handle,
+ *    [0,2) requests an early return of 1. Also polls GetPadTriggerPopupResult(handle,
  *    &result): a 0 result advances the state byte, a nonzero result sets
  *    the return value to 0 and clears arg0's own +0x71 byte. Once either
  *    poll signals done (return value no longer -1) or the state byte has
@@ -54,7 +53,7 @@ s32 fn_8009E2E8(void *arg0) {
         if (state >= 2 || state < 0) {
             result = 1;
         }
-        if (result == -1 && AccessBitfieldFlagRecord(*(void **) ((u8 *) arg0 + 0x14), &outResult) != 0) {
+        if (result == -1 && GetPadTriggerPopupResult(*(void **) ((u8 *) arg0 + 0x14), &outResult) != 0) {
             if (outResult == 0) {
                 *(u8 *) ((u8 *) arg0 + 2) += 1;
             } else {

@@ -1009,17 +1009,8 @@ config.libs = [
             Object(Matching, "game/NopCluster_800B9C20.c"),
             Object(NonMatching, "game/WidgetRecords.c"),  # one retail TU: the widget-record functions share one .sdata2 pool
             Object(NonMatching, "game/ResetResourceRecordManager.c"),  # releases/reallocates the lbl_8029C188 resource-record manager, 85.39% fuzzy (up from 80.9% - fixed a real +0x10 record-offset bug in the release loop found while landing game/fn_800BB594.c) - see this file's own top comment
-            Object(Matching, "game/AccessBitfieldFlagRecord.c"),
-            Object(Matching, "game/sweep/sweep_800BC148.c"),
-            Object(Matching, "game/SetWidgetEntryFlags.c"),
-            Object(Matching, "game/AppendWidgetEntry.c"),
-            Object(NonMatching, "game/UpdatePadTriggerPopupRecord.c"),
-            Object(Matching, "game/PadTriggerPopupRecord.c"),
-            Object(Matching, "game/AllocPadTriggerPopupRecord.c"),
+            Object(NonMatching, "game/PadTriggerPopup.c"),
             Object(Matching, "game/StartSceneViewFollow.c"),
-            Object(Matching, "game/ReleaseAllPadTriggerPopupRecords.c"),
-            Object(NonMatching, "game/UpdateActivePadTriggerPopupRecords.c"),  # fn_800BC998 (0x800BC998, size 0xA0): previously fully-unclaimed, first-time decompile - see file's own top comment. Real per-frame driver for every active record in the shared manager blob at lbl_8029C190 - calls fn_800BC168 on each active record and retires it (clears its slot bit) once fn_800BC168 reports "fully closed" (record's own +0x28 flags bit 0x10). NonMatching - real compiled size is byte-exact 0xA0, and the ONLY diff against retail (verified via `build/GKREB2/src/game/fn_800BC998.o`) is a pure 4-register swap tie-break (base/cursor/mask/notBit each land in a different one of r26/r28/r29/r30 than retail) - every instruction/operand/branch-target otherwise identical. Logic TRUE, byte-match blocked purely on register allocation.
-            Object(NonMatching, "game/ResetPadTriggerRecordManager.c"),  # releases/reallocates the lbl_8029C190 pad-trigger/popup-handle record manager, 97.5% fuzzy (pure register-swap residual) - see this file's own top comment
             Object(Matching, "game/InitActorVec6AndAngleFields.c"),
             Object(Matching, "game/fn_800BCBF8.c"),
             Object(NonMatching, "game/fn_800BD6A8.c"),  # fn_800BD6A8 (0x800BD6A8, size 0x94): ballistic-style trajectory computation, X/Z use velDir*speedFactor+base, Y folds in -0.5*gravity*speedFactor^2. Was previously unclaimed; real caller confirmed. 2/37-instruction residual (pure register-allocation tiebreak on the final position-copy store order).

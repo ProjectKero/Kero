@@ -2,8 +2,7 @@
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/fn_8009D334.h"
-#include "game/AccessBitfieldFlagRecord.h"
-#include "game/ReleasePadTriggerPopupRecord.h"
+#include "game/PadTriggerPopup.h"
 #include "game/ShowSaveScreenMessage.h"
 #include "game/fn_80099F2C.h"
 
@@ -25,7 +24,7 @@
  * Every tick: polls `fn_8009D334(state, 0)` - result 3 also sets
  * `state->unk72` to 1; results 2/3/anything>=4/negative all set the
  * return value to 1, results 0/1 leave it at -1. If still -1,
- * additionally polls `AccessBitfieldFlagRecord(state->unk14, &result)`: a nonzero
+ * additionally polls `GetPadTriggerPopupResult(state->unk14, &result)`: a nonzero
  * poll result with a zero `result` sets the return value to 0xB, a
  * nonzero `result` sets it to 0 and clears `state->unk71`. Once the
  * return value is no longer -1, sets bit 0x4 on `state->unk10`'s own
@@ -57,7 +56,7 @@ s32 fn_8009E868(void *state, PadSlot *pad, f32 dt) {
         break;
     }
 
-    if (result == -1 && AccessBitfieldFlagRecord(*(void **) ((u8 *) state + 0x14), &pollResult) != 0) {
+    if (result == -1 && GetPadTriggerPopupResult(*(void **) ((u8 *) state + 0x14), &pollResult) != 0) {
         if (pollResult == 0) {
             result = 0xB;
         } else {

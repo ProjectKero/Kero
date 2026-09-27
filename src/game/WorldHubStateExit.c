@@ -5,8 +5,7 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/StopAmbientTrack.h"
 #include "game/FreeAllWidgetRecords.h"
-#include "game/ReleaseAllPadTriggerPopupRecords.h"
-#include "game/ReleasePadTriggerPopupRecord.h"
+#include "game/PadTriggerPopup.h"
 #include "game/ResetScene.h"
 #include "game/GameHeap.h"
 

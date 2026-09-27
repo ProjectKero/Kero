@@ -1,26 +1,22 @@
 #include <dolphin/types.h>
-#include "m2c_macros.h"
+#include "game/fn_800BF0A8.h"
 #include "game/DrawScoreboardMessageText.h"
-
-extern s32 fn_800BF94C(void *arg0, s32 arg1);
 
 /**
  * @note Address: 0x800BF0A8
  * @note Size: 0x54
  * @note Match: 100% (fuzzy)
  *
- * A small message-kind dispatcher: kind 3 always forwards to
- * DrawScoreboardMessageText, kind 2 forwards to fn_800BF94C only if `arg0`'s
- * own +0x28 u16 field has both of bits 0x1800 clear, and every other kind (or
- * a failed bit check) returns 0. Real struct/field names and function names
- * unconfirmed.
+ * The help popup's callback: op 3 draws it with DrawScoreboardMessageText,
+ * and op 2 forwards the pad buttons to fn_800BF94C unless flags bits
+ * 0x1800 are set. Every other op returns 0.
  */
-s32 fn_800BF0A8(void *arg0, s32 arg1, s32 arg2) {
-    if (arg1 == 3) {
-        return DrawScoreboardMessageText(arg0, arg2);
+s32 fn_800BF0A8(PadTriggerPopupRecord *record, s32 op, s32 arg) {
+    if (op == 3) {
+        return DrawScoreboardMessageText(record, arg);
     }
-    if (arg1 == 2 && (M2C_FIELD(arg0, u16 *, 0x28) & 0x1800) == 0) {
-        return fn_800BF94C(arg0, arg2);
+    if (op == 2 && (record->flags & 0x1800) == 0) {
+        return fn_800BF94C(record, arg);
     }
     return 0;
 }

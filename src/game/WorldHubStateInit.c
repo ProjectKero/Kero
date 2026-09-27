@@ -25,7 +25,7 @@
 #include "game/SetSeVolume.h"
 #include "game/GameSystem.h"
 #include "game/FreeAllWidgetRecords.h"
-#include "game/ReleaseAllPadTriggerPopupRecords.h"
+#include "game/PadTriggerPopup.h"
 #include "game/SaveSlotState.h"
 #include "game/SetVec3.h"
 #include "game/SetupVec3AddPairedSingle.h"

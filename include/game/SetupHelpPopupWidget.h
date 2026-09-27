@@ -2,8 +2,9 @@
 #define _GAME_SETUPHELPPOPUPWIDGET
 
 #include <dolphin/types.h>
+#include "game/PadTriggerPopup.h"
 
-void *SetupHelpPopupWidget(u32 flags, s32 focusIndex, void *extra);
+PadTriggerPopupRecord *SetupHelpPopupWidget(u32 flags, s32 focusIndex, void *extra);
 
 /* Hint text: per-language tables of line arrays, and flat line arrays. */
 extern char **lbl_80169DC8[6];

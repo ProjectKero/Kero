@@ -6,7 +6,7 @@
 #include "game/GameHeap.h"
 #include "game/ToggleRecordFlagAndTeardown.h"
 #include "game/FreeAllWidgetRecords.h"
-#include "game/ReleaseAllPadTriggerPopupRecords.h"
+#include "game/PadTriggerPopup.h"
 
 /* Real 1-arg signature confirmed via this call site (called with the
  * state's own +0x10 field); not yet independently landed. */

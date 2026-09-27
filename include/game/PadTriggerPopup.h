@@ -1,0 +1,86 @@
+#ifndef GAME_PADTRIGGERPOPUP_H
+#define GAME_PADTRIGGERPOPUP_H
+
+#include <dolphin/types.h>
+#include <dolphin/mtx.h>
+
+/* PadTriggerPopupItem.flags */
+#define PAD_TRIGGER_POPUP_ITEM_DISABLED    0x1 /* drawn in disabledColor, skipped by the cursor */
+#define PAD_TRIGGER_POPUP_ITEM_HIDDEN      0x4 /* not drawn or counted in visibleCount, skipped by the cursor */
+#define PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED 0x8 /* the cursor's item */
+
+/* One selectable item of a popup. */
+typedef struct PadTriggerPopupItem {
+    s32 unk0;           /* 0x0: zeroed when added */
+    u8 flags;           /* 0x4: PAD_TRIGGER_POPUP_ITEM_* */
+    u8 icon;            /* 0x5: 1-based icon drawn beside the row by the help popup, 0 for none */
+    u16 id;             /* 0x6: reported in `result` when confirmed */
+    char *text;         /* 0x8 */
+} PadTriggerPopupItem; /* size 0xC */
+
+struct PadTriggerPopupRecord;
+
+/* A popup's owner hook. op 1: the popup is being released (flags2 0x4).
+ * op 2: before it handles `arg` (pad buttons); nonzero skips the input
+ * (flags2 0x8). op 3: instead of the kind's draw function, `arg` being the
+ * texture from resourceSlot; nonzero means drawn (flags2 0x10). */
+typedef s32 (*PadTriggerPopupCallback)(struct PadTriggerPopupRecord *record, s32 op, s32 arg);
+
+/* One pad-trigger popup: a small menu that opens, lets the pad move a
+ * highlight over its items, and reports the confirmed item's id. */
+typedef struct PadTriggerPopupRecord {
+    S16Vec pos;         /* 0x00: where it is drawn */
+    S16Vec slidePos;    /* 0x06: during a sliding open/close (flags 0x4/0x8) it is
+                         * drawn at pos + (slidePos - pos) * openness */
+    u8 itemCount;       /* 0x0C */
+    u8 visibleCount;    /* 0x0D: items without PAD_TRIGGER_POPUP_ITEM_HIDDEN */
+    u8 style;           /* 0x0E: frame layout index */
+    u8 kind;            /* 0x0F: index into the popup draw-function table */
+    u32 itemColor;      /* 0x10: packed RGBA */
+    u32 disabledColor;  /* 0x14 */
+    u32 highlightColor; /* 0x18 */
+    u32 textColor;      /* 0x1C */
+    f32 openness;       /* 0x20: 0 closed .. 1 fully open */
+    f32 openRate;       /* 0x24: openness change per second, applied doubled */
+    u16 flags;          /* 0x28: 0x1/0x4 opening (0x4 sliding), 0x2/0x8 closing
+                         * (0x8 sliding), 0x10 closed, 0x2000 cancellable,
+                         * 0x4000 closes once answered, 0x8000 answered */
+    u16 flags2;         /* 0x2A: 0x1 owns `data`, 0x2 allocate `data`; 0x4/0x8/0x10
+                         * call `callback` with op 1/2/3 */
+    void *data;         /* 0x2C: the callback's data */
+    PadTriggerPopupCallback callback; /* 0x30 */
+    u16 lineHeight;     /* 0x34: 0x28 in Stroke Play, else 0x20 */
+    u16 font;           /* 0x36: font atlas */
+    s16 result;         /* 0x38: the confirmed item's id, -1 if cancelled */
+    u8 unk3A[2];
+    f32 elapsed;        /* 0x3C: seconds since allocation */
+    u8 *resourceSlot;   /* 0x40: fn_800B9B10(0)'s slot */
+    PadTriggerPopupItem items[16]; /* 0x44: `itemCount` used */
+} PadTriggerPopupRecord; /* size 0x104 */
+
+/* The popup record manager, allocated and replaced by
+ * ResetPadTriggerRecordManager. */
+typedef struct PadTriggerPopupManager {
+    u8 count;                           /* 0x00 */
+    u8 activeMask;                      /* 0x01: bit i set while records[i] is in use */
+    u8 pad02[2];
+    PadTriggerPopupRecord records[1];   /* 0x04: really `count` records */
+} PadTriggerPopupManager;
+
+extern PadTriggerPopupManager *g_padTriggerPopupManager;
+
+BOOL GetPadTriggerPopupResult(PadTriggerPopupRecord *record, s32 *result);
+void SetPadTriggerPopupSlidePos(PadTriggerPopupRecord *record, s16 x, s16 y, s16 z);
+void SetPadTriggerPopupPos(PadTriggerPopupRecord *record, s16 x, s16 y, s16 z);
+void UpdatePadTriggerPopupRecord(PadTriggerPopupRecord *record, s32 buttons, f32 dt);
+BOOL SetPadTriggerPopupItemFlags(PadTriggerPopupRecord *record, s32 index, u32 flagBits);
+s32 AddPadTriggerPopupItem(PadTriggerPopupRecord *record, s16 id, char *text, u8 flags);
+void InitPadTriggerPopupRecord(PadTriggerPopupRecord *record, PadTriggerPopupCallback callback, s32 flags2, s32 dataSize);
+void ReleasePadTriggerPopupRecord(PadTriggerPopupRecord *record);
+PadTriggerPopupRecord *AllocPadTriggerPopupRecord(void);
+void ReleaseAllPadTriggerPopupRecords(void);
+void DrawActivePadTriggerPopupRecords(void);
+void UpdateActivePadTriggerPopupRecords(s32 buttons, f32 dt);
+PadTriggerPopupManager *ResetPadTriggerRecordManager(s32 count);
+
+#endif

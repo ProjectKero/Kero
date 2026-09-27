@@ -5,8 +5,7 @@
 #include "game/GameSystem.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/SetupHelpPopupWidget.h"
-#include "game/AccessBitfieldFlagRecord.h"
-#include "game/ReleasePadTriggerPopupRecord.h"
+#include "game/PadTriggerPopup.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/fn_80134D70.h"
 #include "game/ResolvedCourseHandle.h"
@@ -44,7 +43,7 @@
  *
  * Every frame, keeps `state->field0x1C`'s actor ticking via `fn_80010F90`
  * (see this file's own extern comment), then polls the popup widget via
- * `AccessBitfieldFlagRecord` for a chosen line index. Once chosen: closes the widget,
+ * `GetPadTriggerPopupResult` for a chosen line index. Once chosen: closes the widget,
  * clears the pointer, releases the pad lock (`ClearPadSlotFlags(1)`), and
  * dispatches by the chosen line:
  * - line 3 -> substep 2 (game/UpdateCourseSelectHintSubmenu.c)
@@ -84,7 +83,7 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
 
     fn_80010F90(state->field0x1C, 0, 0, actorFieldC);
 
-    if (AccessBitfieldFlagRecord(state->activePopupWidget, &result) != 0) {
+    if (GetPadTriggerPopupResult(state->activePopupWidget, &result) != 0) {
         ReleasePadTriggerPopupRecord(state->activePopupWidget);
         state->activePopupWidget = NULL;
         ClearPadSlotFlags(1);

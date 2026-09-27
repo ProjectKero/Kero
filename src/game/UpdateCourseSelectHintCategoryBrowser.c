@@ -5,8 +5,7 @@
 #include "game/GameSystem.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/SetupHelpPopupWidget.h"
-#include "game/AccessBitfieldFlagRecord.h"
-#include "game/ReleasePadTriggerPopupRecord.h"
+#include "game/PadTriggerPopup.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/fn_80010F90.h"
 #include "game/Actor.h"
@@ -121,7 +120,7 @@ s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f3
         break;
 
     case 1:
-        if (AccessBitfieldFlagRecord(state->activePopupWidget, &result) != 0) {
+        if (GetPadTriggerPopupResult(state->activePopupWidget, &result) != 0) {
             ReleasePadTriggerPopupRecord(state->activePopupWidget);
             if (result < 0) {
                 state->activePopupWidget = NULL;
@@ -135,7 +134,7 @@ s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f3
         break;
 
     case 2:
-        if (AccessBitfieldFlagRecord(state->activePopupWidget, &result) != 0) {
+        if (GetPadTriggerPopupResult(state->activePopupWidget, &result) != 0) {
             if (result == -1) {
                 ReleasePadTriggerPopupRecord(state->activePopupWidget);
                 state->phaseEntered = 0;

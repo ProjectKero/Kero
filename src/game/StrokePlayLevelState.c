@@ -21,7 +21,7 @@
 #include "game/TickChampionSceneFrame.h"
 #include "game/TickChannelApproachValues.h"
 #include "game/UpdateActiveWidgetRecords.h"
-#include "game/UpdateActivePadTriggerPopupRecords.h"
+#include "game/PadTriggerPopup.h"
 #include "game/CallPerEligiblePlayerSlot.h"
 #include "game/fn_8013F894.h"
 #include "game/DriveRumbleMotor.h"
@@ -58,7 +58,6 @@
 #include "game/fn_8006D49C.h"
 #include "game/fn_8008A5BC.h"
 #include "game/FreeAllWidgetRecords.h"
-#include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/fn_8013FC1C.h"
 #include "game/StopAmbientTrack.h"
 #include <dolphin/mtx.h>

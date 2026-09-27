@@ -4,7 +4,7 @@
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/SaveSlotState.h"
-#include "game/ReleasePadTriggerPopupRecord.h"
+#include "game/PadTriggerPopup.h"
 #include "game/PlayUISound.h"
 #include "game/fn_80026D7C.h"
 #include "game/CardWorkerJobs.h"

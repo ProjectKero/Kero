@@ -1,38 +1,29 @@
 #include <dolphin/types.h>
 #include "game/SetupHelpPopupWidget.h"
-#include "game/InitPadTriggerPopupRecord.h"
+#include "game/PadTriggerPopup.h"
 #include "game/fn_800BF0A8.h"
-#include "game/sweep_800BC148.h"
-#include "game/AppendWidgetEntry.h"
 
 #include "game/GetLanguage.h"
 #include "game/SaveSlotState.h"
-
-/* Real callees, all shared with the sibling `AllocPadTriggerPopupRecord`-based UI-widget
- * cluster in src/game/sweep/sweep_8009B*.c (same allocator/positioner/line-
- * setter/callback-install call shape, confirmed via those files' own
- * disasm-checked comments). None has its own body reversed yet. */
-#include "game/AllocPadTriggerPopupRecord.h"
 
 /**
  * @note Address: 0x800BFC14
  * @note Size: 0x680
  * @note Match: 79.03% (fuzzy)
  *
- * Allocates a help popup widget via AllocPadTriggerPopupRecord (real
- * arg meaning unconfirmed - this function just forwards its own 3 args to
- * it unchanged) and, if that succeeds, configures it per `kind` (0-16):
- * each case picks a screen position (`boxX`/`boxY`), a "box style" byte
- * stored at the widget's own +0xE, a line count, and a per-language (or,
+ * Allocates a help popup via AllocPadTriggerPopupRecord and, if that
+ * succeeds, configures it per `kind` (0-16):
+ * each case picks a screen position (`boxX`/`boxY`), the popup's
+ * `style`, a line count, and a per-language (or,
  * for the sound-channel-mask cases 10-13, a fixed) table of hint-line
- * content words fed to AppendWidgetEntry one line at a time. Cases 7/9 gate a
+ * content words fed to AddPadTriggerPopupItem one line at a time. Cases 7/9 gate a
  * `lineStateMask` bit from `g_currentSaveSlot`'s own +0xB8/+0xBC 64-bit
  * field (read as one `(hi:lo)` pair spanning both words - same convention
  * as every other raw-cast struct access in this project, re-read fresh,
  * never cached); cases 10-13 instead loop over consecutive bit positions
  * of that same 64-bit field via 3 differently-offset/sized sub-tables,
  * each populating one hint line per set bit and flagging the FIRST such
- * line found (an inlined variant of the same AppendWidgetEntry-per-line loop,
+ * line found (an inlined variant of the same AddPadTriggerPopupItem-per-line loop,
  * not routed through the shared `lineCount` loop below).
  *
  * Falls through from `kind` 0/5 directly into the shared per-line loop
@@ -40,21 +31,17 @@
  * [0, lineCount), computes a per-line highlight byte (8 if `i` is the
  * caller's `focusIndex`, 1 if `lineStateMask` has bit `i` set - which
  * also advances `focusIndex` past a masked-out line, 0 otherwise), calls
- * AppendWidgetEntry(widget, i, table[i], highlightByte), and - only when
- * `recordCursor` is set (kinds 0-6) - stamps a running line index into a
- * 0xC-byte-strided per-line sub-struct at +0x49 (exact sub-struct layout
- * unconfirmed).
+ * AddPadTriggerPopupItem(widget, i, table[i], highlightByte), and - only when
+ * `recordCursor` is set (kinds 0-6) - sets each item's 1-based `icon`.
  *
  * After the switch (all 17 `kind`s converge here, whether via the shared
- * loop or their own inline one): sets widget+0x28 bit 0x800 if
- * `focusIndex` went negative, installs fn_800BF0A8 as the widget's
- * per-frame callback via InitPadTriggerPopupRecord(widget, fn_800BF0A8, 0x18, 0), sets
- * +0x34 to 0x18, positions the widget at (boxX, boxY) via the standard
- * fn_800BC158/fn_800BC148 position+target pair (both called with the
- * IDENTICAL (boxX, boxY, 1) triple - "no pending movement" init, same
- * convention documented in game/sweep/sweep_800BC148.c), writes 2 fixed
- * ARGB border/text colors to +0x10/+0x14/+0x18/+0x1C, and - only if
- * `extra` is nonzero - stores it to +0x40.
+ * loop or their own inline one): sets flags bit 0x800 if `focusIndex`
+ * went negative, installs fn_800BF0A8 as the popup's callback via
+ * InitPadTriggerPopupRecord(node, fn_800BF0A8, 0x18, 0), sets
+ * `lineHeight` to 0x18, places the popup at (boxX, boxY) with both
+ * SetPadTriggerPopupPos and SetPadTriggerPopupSlidePos (so it doesn't
+ * slide), sets its four colors, and - only if `extra` is nonzero -
+ * stores it as its `resourceSlot`.
  *
  * `kind` values outside [0, 16] skip the switch (and its `boxX`/`boxY`/
  * `lineCount` initialization) entirely and fall straight into the common
@@ -89,8 +76,8 @@
  * `bl` caller other than game/FrontEnd.c's own
  * `SetupHelpPopupWidget(mask, -1, growAmount)` has been checked.
  */
-void *SetupHelpPopupWidget(u32 flags, s32 focusIndex, void *extra) {
-    void *node = AllocPadTriggerPopupRecord();
+PadTriggerPopupRecord *SetupHelpPopupWidget(u32 flags, s32 focusIndex, void *extra) {
+    PadTriggerPopupRecord *node = AllocPadTriggerPopupRecord();
     s32 boxX, boxY;
     s32 lineCount;
     s32 recordCursor;
@@ -109,7 +96,7 @@ void *SetupHelpPopupWidget(u32 flags, s32 focusIndex, void *extra) {
         boxY = 0xB4;
         table = lbl_80169DC8[GetLanguage()];
         lineCount = 2;
-        *(s8 *) ((u8 *) node + 0xE) = 0;
+        node->style = 0;
         goto shared_loop;
     case 1:
         table = lbl_80169DE0[GetLanguage()];
@@ -121,7 +108,7 @@ void *SetupHelpPopupWidget(u32 flags, s32 focusIndex, void *extra) {
         table = lbl_80169DC8[GetLanguage()];
 shared_b:
         boxX = 0xCC;
-        *(s8 *) ((u8 *) node + 0xE) = 1;
+        node->style = 1;
         boxY = 0xA8;
         lineCount = 3;
         goto shared_loop;
@@ -130,7 +117,7 @@ shared_b:
         boxY = 0xB4;
         table = lbl_80169E10[GetLanguage()];
         lineCount = 2;
-        *(s8 *) ((u8 *) node + 0xE) = 2;
+        node->style = 2;
         goto shared_loop;
     case 6:
         table = lbl_80169E28[GetLanguage()];
@@ -140,7 +127,7 @@ shared_b:
         boxY = 0x7C;
         table = lbl_80169E40[GetLanguage()];
         lineCount = 4;
-        *(s8 *) ((u8 *) node + 0xE) = 3;
+        node->style = 3;
         recordCursor = 0;
         {
             u32 hi = ((SaveSlotData *) g_currentSaveSlot)->hintSeenHi;
@@ -158,14 +145,14 @@ shared_b:
         table = lbl_80169E58[GetLanguage()];
         lineCount = 3;
         recordCursor = 0;
-        *(s8 *) ((u8 *) node + 0xE) = 4;
+        node->style = 4;
         goto shared_loop;
     case 9: {
         u32 hi = ((SaveSlotData *) g_currentSaveSlot)->hintSeenHi;
         u32 lo = ((SaveSlotData *) g_currentSaveSlot)->hintSeenLo;
         u64 mask64 = ((u64) hi << 32) | lo;
 
-        *(s8 *) ((u8 *) node + 0xE) = 5;
+        node->style = 5;
         table = lbl_80169D30;
         boxX = 0x9C;
         boxY = 0x98;
@@ -196,12 +183,12 @@ shared_b:
             u32 lo = ((SaveSlotData *) g_currentSaveSlot)->hintSeenLo;
 
             if ((((u64) 1 << i) & (((u64) hi << 32) | lo)) != 0) {
-                AppendWidgetEntry(node, i, *table, 8 & -((matched == 0) & 1));
+                AddPadTriggerPopupItem(node, i, *table, 8 & -((matched == 0) & 1));
                 matched += 1;
             }
             table += 1;
         }
-        *(s8 *) ((u8 *) node + 0xE) = 6;
+        node->style = 6;
         goto tail;
     }
     case 11: {
@@ -216,12 +203,12 @@ shared_b:
             u32 lo = ((SaveSlotData *) g_currentSaveSlot)->hintSeenLo;
 
             if ((((u64) 1 << bit) & (((u64) hi << 32) | lo)) != 0) {
-                AppendWidgetEntry(node, bit, *table, 8 & -((matched == 0) & 1));
+                AddPadTriggerPopupItem(node, bit, *table, 8 & -((matched == 0) & 1));
                 matched += 1;
             }
             table += 1;
         }
-        *(s8 *) ((u8 *) node + 0xE) = 7;
+        node->style = 7;
         goto tail;
     }
     case 12: {
@@ -236,12 +223,12 @@ shared_b:
             u32 lo = ((SaveSlotData *) g_currentSaveSlot)->hintSeenLo;
 
             if ((((u64) 1 << bit) & (((u64) hi << 32) | lo)) != 0) {
-                AppendWidgetEntry(node, bit, *table, 8 & -((matched == 0) & 1));
+                AddPadTriggerPopupItem(node, bit, *table, 8 & -((matched == 0) & 1));
                 matched += 1;
             }
             table += 1;
         }
-        *(s8 *) ((u8 *) node + 0xE) = 8;
+        node->style = 8;
         goto tail;
     }
     case 13: {
@@ -256,24 +243,24 @@ shared_b:
             u32 lo = ((SaveSlotData *) g_currentSaveSlot)->hintSeenLo;
 
             if ((((u64) 1 << bit) & (((u64) hi << 32) | lo)) != 0) {
-                AppendWidgetEntry(node, bit, *table, 8 & -((matched == 0) & 1));
+                AddPadTriggerPopupItem(node, bit, *table, 8 & -((matched == 0) & 1));
                 matched += 1;
             }
             table += 1;
         }
-        *(s8 *) ((u8 *) node + 0xE) = 9;
+        node->style = 9;
         goto tail;
     }
     case 14:
         boxX = 0x9C;
         boxY = 0xD0;
-        *(s8 *) ((u8 *) node + 0xE) = 0xA;
+        node->style = 0xA;
         lineCount = 1;
         table = &lbl_80169F98[GetLanguage()];
         recordCursor = 0;
         goto shared_loop;
     case 15:
-        *(s8 *) ((u8 *) node + 0xE) = 0xB;
+        node->style = 0xB;
         table = &lbl_80169F98[1];
         boxX = 0x9C;
         boxY = 0xD0;
@@ -283,14 +270,13 @@ shared_b:
     case 16:
         boxX = 0x9C;
         boxY = 0xD0;
-        *(s8 *) ((u8 *) node + 0xE) = 0xB;
+        node->style = 0xB;
         lineCount = 1;
         table = &lbl_80169FB0[GetLanguage()];
         recordCursor = 0;
         goto shared_loop;
     default:
 shared_loop: {
-        u8 *cursor = (u8 *) node;
 
         for (i = 0; i < lineCount; i++) {
             s32 lineFlag = 0;
@@ -303,12 +289,11 @@ shared_loop: {
             } else if (i == focusIndex) {
                 lineFlag = 8;
             }
-            AppendWidgetEntry(node, i, *table, lineFlag);
+            AddPadTriggerPopupItem(node, i, *table, lineFlag);
             if (recordCursor != 0) {
-                *(cursor + 0x49) = (u8) (i + 1);
+                node->items[i].icon = i + 1;
             }
             table += 1;
-            cursor += 0xC;
         }
         break;
     }
@@ -316,18 +301,18 @@ shared_loop: {
 
 tail:
     if (focusIndex < 0) {
-        *(u16 *) ((u8 *) node + 0x28) |= 0x800;
+        node->flags |= 0x800;
     }
     InitPadTriggerPopupRecord(node, fn_800BF0A8, 0x18, 0);
-    *(s16 *) ((u8 *) node + 0x34) = 0x18;
-    fn_800BC158((s16 *) node, (s16) boxX, (s16) boxY, 1);
-    fn_800BC148((s16 *) node, (s16) boxX, (s16) boxY, 1);
-    *(s32 *) ((u8 *) node + 0x10) = -1;
-    *(s32 *) ((u8 *) node + 0x14) = 0x9DBDC1FF;
-    *(s32 *) ((u8 *) node + 0x18) = -1;
-    *(s32 *) ((u8 *) node + 0x1C) = 0x1E6173FF;
+    node->lineHeight = 0x18;
+    SetPadTriggerPopupPos(node, boxX, boxY, 1);
+    SetPadTriggerPopupSlidePos(node, boxX, boxY, 1);
+    node->itemColor = 0xFFFFFFFF;
+    node->disabledColor = 0x9DBDC1FF;
+    node->highlightColor = 0xFFFFFFFF;
+    node->textColor = 0x1E6173FF;
     if (extra != NULL) {
-        *(void **) ((u8 *) node + 0x40) = extra;
+        node->resourceSlot = extra;
     }
     }
     return node;

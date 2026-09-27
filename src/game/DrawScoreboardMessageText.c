@@ -36,45 +36,44 @@ extern u8 lbl_80250130[];
  * @note Match: 76.01% (fuzzy)
  *
  * Real message/scoreboard text-and-quad draw helper, dispatching on
- * `arg0->0xE` (a "screen kind" selector, 0-11) to pick which per-kind
+ * `arg0->style` (0-11) to pick which per-style
  * caption text/glyph-position table entry (from `lbl_80250130`'s own
  * data blob) and localized string (`lbl_8016A328`/`lbl_80169E40`/
  * `lbl_8016A384`/`lbl_80169D30`, indexed by `GetLanguage`) to draw,
- * then walks `arg0->0xC` player-name entries drawing each one's own
- * glyph text (`DrawTextGlyphs`) and, for kinds 3-9, an extra highlight
+ * then walks `arg0->items` drawing each one's own
+ * glyph text (`DrawTextGlyphs`) and, for styles 3-9, an extra highlight
  * quad row gated by `g_currentSaveSlot`'s own +0xC0/+0xC4 bitmask
- * (`arg0`'s own per-entry +0x4A field selects which bit). Confirmed via
+ * (each item's id selects which bit). Confirmed via
  * m2c (build/GKREB2/asm/auto_01_800BF0A8_text.s +
  * game/sweep_data/sweep_data_8024B138.c's own jump-table data) - no
  * paired-single content, zero M2C_ERROR spots. `DrawTextGlyphs`'s 3rd
  * `size` argument (always the literal 0x12 here) is a confirmed-dead
  * parameter per that function's own doc comment, dropped here to match
- * its real 5-arg signature. NonMatching first pass - `arg0` is the
- * PadTriggerPopupRecord from the header (entry array modeled); `lbl_80250130`'
+ * its real 5-arg signature. NonMatching first pass - `lbl_80250130`'s
  * own data blob kept as raw offset casts, not independently confirmed.
  */
 s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     Mtx44 mtx;
     s32 var_r24, var_r25, var_r26_2, var_r27_2, var_r28, var_r30;
     s32 var_r24_2, var_r24_3, var_r3;
-    WidgetEntry *var_r25_2, *var_r26, *var_r27;
+    PadTriggerPopupItem *var_r25_2, *var_r26, *var_r27;
     u8 temp_r0_2;
 
     Mtx44Identity(mtx);
-    mtx[3][0] = (f32) arg0->posX;
-    mtx[3][1] = (f32) arg0->posY;
+    mtx[3][0] = (f32) arg0->pos.x;
+    mtx[3][1] = (f32) arg0->pos.y;
     SetChannelMtx(0, mtx);
     BindTextTexture(arg1);
     ClearVtxDesc(0);
     SetVtxAttr(0, 9, 1, 1, 3, 0);
     SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
-    fn_800C0294(lbl_80250130 + ((arg0->screenKind * 8) & 0x7F8), 2, 3, arg0->screenKind);
+    fn_800C0294(lbl_80250130 + ((arg0->style * 8) & 0x7F8), 2, 3, arg0->style);
 
-    var_r27 = arg0->entries;
+    var_r27 = arg0->items;
     var_r24 = 0;
     var_r28 = 0x33;
-    while (var_r24 < (s32) arg0->entryCount) {
-        u8 entryKind = var_r27->kind;
+    while (var_r24 < (s32) arg0->itemCount) {
+        u8 entryKind = var_r27->icon;
         if ((s32) entryKind > 0) {
             DrawQuadOffsetXY((TexturedRect *) (lbl_80250130 + 0x60 + ((entryKind - 1) * 0x10)), 1, 0x2E, var_r28);
         }
@@ -84,7 +83,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     }
 
     SetFontAtlas(0);
-    switch (arg0->screenKind) {
+    switch (arg0->style) {
     case 2:
         SetVtxAttr(0, 9, 1, 1, 4, 0);
         SetVtxAttr(0, 0xB, 1, 1, 5, 0);
@@ -121,7 +120,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         fn_800C06AC(0x62, 0xB, 0x79, 4, 0x10E, 0xB, 0xF1, 4);
         SetVtxAttr(0, 9, 1, 1, 4, 0);
         SetVtxAttr(0, 0xB, 1, 1, 5, 0);
-        DrawTextGlyphs(0x1E6173FF, lbl_80169D30[arg0->screenKind - 6], lbl_8029EE98, lbl_8029EE8C, lbl_8029EE90);
+        DrawTextGlyphs(0x1E6173FF, lbl_80169D30[arg0->style - 6], lbl_8029EE98, lbl_8029EE8C, lbl_8029EE90);
         var_r24_2 = 0x64;
         var_r25 = 0x38;
         break;
@@ -151,14 +150,14 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         break;
     }
 
-    var_r26 = arg0->entries;
+    var_r26 = arg0->items;
     var_r30 = -1;
     var_r24_3 = 0;
-    while (var_r24_3 < (s32) arg0->entryCount) {
+    while (var_r24_3 < (s32) arg0->itemCount) {
         if (var_r26->flags & 1) {
-            var_r3 = arg0->colorA;
+            var_r3 = arg0->disabledColor;
         } else {
-            var_r3 = arg0->colorB;
+            var_r3 = arg0->textColor;
         }
         DrawTextGlyphs((u32) var_r3, var_r26->text, (f32) var_r24_2, (f32) var_r25, lbl_8029EE90);
         if (var_r26->flags & 8) {
@@ -172,7 +171,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     ClearVtxDesc(0);
     SetVtxAttr(0, 9, 1, 1, 3, 0);
     SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
-    temp_r0_2 = arg0->screenKind;
+    temp_r0_2 = arg0->style;
     if ((temp_r0_2 >= 3U) && (temp_r0_2 < 0xAU)) {
         void *entry = g_selectScreenState.courseSelect->texCacheEntry184;
         if ((s32) M2C_FIELD(g_selectScreenState.courseSelect, s32 *, 0x188) == -1) {
@@ -180,18 +179,18 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         }
         BindTextTexture(M2C_FIELD(entry, s32 *, 8));
         FlushChannelState();
-        if (arg0->screenKind == 5) {
+        if (arg0->style == 5) {
             DrawQuadOffsetXY((TexturedRect *) (lbl_80250130 + 0xB8), 1, 0x29, var_r30 * 0x18);
         } else {
             DrawQuadOffsetY((TexturedRect *) (lbl_80250130 + 0xB8), 1, var_r30 * 0x18);
         }
-        if (arg0->screenKind >= 6U) {
+        if (arg0->style >= 6U) {
             u8 *base = lbl_80250130 + 0xB8;
             var_r27_2 = 0;
-            var_r25_2 = arg0->entries;
+            var_r25_2 = arg0->items;
             var_r26_2 = 0;
-            while (var_r27_2 < (s32) arg0->entryCount) {
-                if (((SaveSlotData *) g_currentSaveSlot)->fuvObjectsShown & ((u64) 1 << var_r25_2->bitIndex)) {
+            while (var_r27_2 < (s32) arg0->itemCount) {
+                if (((SaveSlotData *) g_currentSaveSlot)->fuvObjectsShown & ((u64) 1 << var_r25_2->id)) {
                     DrawQuadOffsetY((TexturedRect *) (base + 0x30), 1, var_r26_2);
                 } else {
                     DrawQuadOffsetY((TexturedRect *) (base + 0x40), 1, var_r26_2);

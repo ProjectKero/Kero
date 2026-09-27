@@ -2,14 +2,9 @@
 #include "game/TextLinePair.h"
 #include "game/GameState.h"
 #include "game/GameSystem.h"
-#include "game/AccessBitfieldFlagRecord.h"
-#include "game/AppendWidgetEntry.h"
-#include "game/ReleasePadTriggerPopupRecord.h"
-#include "game/InitPadTriggerPopupRecord.h"
+#include "game/PadTriggerPopup.h"
 #include "game/ConfigurePadRepeatState.h"
-#include "game/sweep_800BC148.h"
 #include "game/fn_80008E08.h"
-#include "game/AllocPadTriggerPopupRecord.h"
 
 #include "game/GetLanguage.h"
 
@@ -29,16 +24,16 @@ extern s16 g_nextGameStateIndex;
  * On the first call for this state (`ctx->2 == 0`): allocates a widget
  * (`AllocPadTriggerPopupRecord`, stored at `ctx->708`) and, if it succeeded, feeds it 2
  * fields from a per-language table (`lbl_80169FC8`, indexed by
- * `GetLanguage() * 8`) via 2 `AppendWidgetEntry` calls (flags `0`/`8` -
+ * `GetLanguage() * 8`) via 2 `AddPadTriggerPopupItem` calls (flags `0`/`8` -
  * NOTE the opposite flags order from game/UpdateAttractModeDialogPhase.c's own identical-
  * looking pair, confirmed via disasm, not a transcription slip).
- * Positions it via `fn_800BC158`/`fn_800BC148`, clears 2 bits on its own
- * `+0x28` halfword (`~0x4005`), registers a callback
+ * Positions it via `SetPadTriggerPopupPos`/`SetPadTriggerPopupSlidePos`, clears 3 bits of its
+ * flags (`~0x4005`), registers a callback
  * (`InitPadTriggerPopupRecord(widget, fn_80008E08, 0x10, 0)`), configures pad-repeat
- * (`ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA)`), then sets 1 bit back on
- * `+0x28` (`|= 5`) and advances to state 1.
+ * (`ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA)`), then sets bits 0x5 of
+ * its flags (`|= 5`) and advances to state 1.
  *
- * Every call thereafter: polls `AccessBitfieldFlagRecord(ctx->708, &result)`. While
+ * Every call thereafter: polls `GetPadTriggerPopupResult(ctx->708, &result)`. While
  * pending, stays (-1). Once resolved, tears the widget down
  * (`ReleasePadTriggerPopupRecord`, clears `ctx->708`), clears pad-repeat state
  * (`ClearPadSlotFlags(1)`), and - only if the result was exactly 0 -
@@ -55,7 +50,7 @@ extern s16 g_nextGameStateIndex;
  * leftover-live register, r7, reloaded fresh from ctx->708 right before
  * the real call but not actually read by it).
  *
- * The `+0x28` flags-clear stays a wide `s32` computation truncated back to
+ * The flags-clear stays a wide `s32` computation truncated back to
  * `u16` (a plain `&=` on the `u16` lvalue emits a 16-bit `andi.` where
  * retail has `li`+`and`), and each `mode` branch requests its own
  * transition rather than sharing it after the `if`/`else`, as retail does.
@@ -66,33 +61,33 @@ s32 UpdateChampionDialogPhase(void *ctx_) {
     if (ctx[2] == 0) {
         s32 language = GetLanguage();
 
-        *(void **) (ctx + 0x708) = AllocPadTriggerPopupRecord();
+        *(PadTriggerPopupRecord **) (ctx + 0x708) = AllocPadTriggerPopupRecord();
 
-        if (*(void **) (ctx + 0x708) != NULL) {
-            AppendWidgetEntry(*(void **) (ctx + 0x708), 0, lbl_80169FC8[language].line1, 0);
-            AppendWidgetEntry(*(void **) (ctx + 0x708), 1, lbl_80169FC8[language].line0, 8);
+        if (*(PadTriggerPopupRecord **) (ctx + 0x708) != NULL) {
+            AddPadTriggerPopupItem(*(PadTriggerPopupRecord **) (ctx + 0x708), 0, lbl_80169FC8[language].line1, 0);
+            AddPadTriggerPopupItem(*(PadTriggerPopupRecord **) (ctx + 0x708), 1, lbl_80169FC8[language].line0, 8);
         }
 
-        fn_800BC158(*(s16 **) (ctx + 0x708), 0xE0, 0xC4, 1);
-        fn_800BC148(*(s16 **) (ctx + 0x708), 0xDE, 0xC4, 1);
+        SetPadTriggerPopupPos(*(PadTriggerPopupRecord **) (ctx + 0x708), 0xE0, 0xC4, 1);
+        SetPadTriggerPopupSlidePos(*(PadTriggerPopupRecord **) (ctx + 0x708), 0xDE, 0xC4, 1);
 
         {
-            u16 *flags = (u16 *) (*(u8 **) (ctx + 0x708) + 0x28);
+            u16 *flags = &(*(PadTriggerPopupRecord **) (ctx + 0x708))->flags;
             *flags = (u16) (*flags & ~0x4005);
         }
-        InitPadTriggerPopupRecord(*(void **) (ctx + 0x708), fn_80008E08, 0x10, 0);
+        InitPadTriggerPopupRecord(*(PadTriggerPopupRecord **) (ctx + 0x708), fn_80008E08, 0x10, 0);
         ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
 
-        *(u16 *) (*(u8 **) (ctx + 0x708) + 0x28) |= 5;
+        (*(PadTriggerPopupRecord **) (ctx + 0x708))->flags |= 5;
         ctx[2] = (u8) (ctx[2] + 1);
     }
 
     {
         s32 result;
 
-        if (AccessBitfieldFlagRecord(*(void **) (ctx + 0x708), &result) != 0) {
-            ReleasePadTriggerPopupRecord(*(void **) (ctx + 0x708));
-            *(void **) (ctx + 0x708) = NULL;
+        if (GetPadTriggerPopupResult(*(PadTriggerPopupRecord **) (ctx + 0x708), &result) != 0) {
+            ReleasePadTriggerPopupRecord(*(PadTriggerPopupRecord **) (ctx + 0x708));
+            *(PadTriggerPopupRecord **) (ctx + 0x708) = NULL;
             ClearPadSlotFlags(1);
 
             if (result == 0) {

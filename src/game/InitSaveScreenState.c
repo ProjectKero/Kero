@@ -10,7 +10,7 @@
 #include "game/ResetScene.h"
 #include "game/Message.h"
 #include "game/FreeAllWidgetRecords.h"
-#include "game/ReleaseAllPadTriggerPopupRecords.h"
+#include "game/PadTriggerPopup.h"
 #include "game/TypewriterText.h"
 #include "game/fn_800AD458.h"
 #include "game/LoadDvdAssetEntry.h"

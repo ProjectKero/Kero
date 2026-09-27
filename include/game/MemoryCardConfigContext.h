@@ -17,6 +17,7 @@
 #define GAME_MEMORYCARD_CONFIG_CONTEXT_H
 
 #include <dolphin/types.h>
+#include "game/PadTriggerPopup.h"
 
 typedef struct MemoryCardConfigContext {
     u8  pad0;              /* +0x00 */
@@ -26,7 +27,7 @@ typedef struct MemoryCardConfigContext {
     s32 flags;             /* +0x04 - bit flags (0xB/4/0x10000/0x40000/0x80000/0x100000) */
     u8  pad08[8];          /* +0x08..0x0F */
     void *ptr10;           /* +0x10 */
-    void *ptr14;           /* +0x14 */
+    PadTriggerPopupRecord *popup; /* +0x14 */
     u8  pad18[0x48];       /* +0x18..0x5F */
     u8  unk60;             /* +0x60 - "slot already initialized" guard */
     u8  pad61[2];          /* +0x61..0x62 */

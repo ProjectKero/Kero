@@ -2,8 +2,7 @@
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/fn_8009D334.h"
-#include "game/AccessBitfieldFlagRecord.h"
-#include "game/ReleasePadTriggerPopupRecord.h"
+#include "game/PadTriggerPopup.h"
 #include "game/ShowSaveScreenMessage.h"
 #include "game/fn_80099F2C.h"
 
@@ -19,7 +18,7 @@
  * `(state, pad, dt)` - `pad`/`dt` unused here). One-time init calling
  * `ShowSaveScreenMessage(state, 0xF)` / `fn_80099F2C(0x1B3, 0x154, 0)`,
  * then polls `fn_8009D334(state, 0)` (case 3 additionally sets +0x72),
- * then `AccessBitfieldFlagRecord` (translating its poll result to 0xB/0/-1), and on
+ * then `GetPadTriggerPopupResult` (translating its poll result to 0xB/0/-1), and on
  * completion sets bit 4 of `state->0x10`'s own +0x20 field and closes
  * via `ReleasePadTriggerPopupRecord`.
  */
@@ -48,7 +47,7 @@ s32 fn_8009DE74(void *state, PadSlot *pad, f32 dt) {
         break;
     }
 
-    if (result == -1 && AccessBitfieldFlagRecord(*(void **) ((u8 *) state + 0x14), &pollResult) != 0) {
+    if (result == -1 && GetPadTriggerPopupResult(*(void **) ((u8 *) state + 0x14), &pollResult) != 0) {
         if (pollResult == 0) {
             result = 0xB;
         } else {

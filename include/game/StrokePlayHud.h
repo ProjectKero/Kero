@@ -6,7 +6,7 @@
 #include "game/Message.h"
 #include "game/WidgetRecord.h"
 #include "game/DrawWidgetGlyphQuad.h"
-#include "game/PadTriggerPopupManager.h"
+#include "game/PadTriggerPopup.h"
 
 /* Stroke Play's HUD layout on the HUD texture: [0]-[3] the message panel
  * (portrait, left cap, right cap, and the middle strip stretched between
