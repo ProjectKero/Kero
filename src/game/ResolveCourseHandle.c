@@ -64,7 +64,7 @@
  *    call, same "real but locally-dead" shape as this function's own
  *    `tableEntry` was from fn_800AD458's side before this fix).
  * 4) Reads 3 "generation"/bias words, one each from scene's own
- *    texObjCache/field0x50/shapeTable sub-objects' own +4 field (all 3
+ *    texObjCache/texBindingCache/shapeTable sub-objects' own +4 field (all 3
  *    "Counted*Array"-style allocations per include/game/Scene.h) -
  *    used later as fix-up biases.
  * 5) Bulk-copies the raw blob's first 0x3C0 bytes into g_resolvedCourseHandle
@@ -81,7 +81,7 @@
  *       fn_800A1878 to build scene->poolNodeListHead (or NULL if
  *       the count is 0).
  *    b) indexFixupRecord{Count,Offset}: walks `count` raw records via the
- *       still-undecompiled AppendTextureCacheEntry(scene->field0x50, record) -
+ *       AppendTextureCacheEntry(scene->texBindingCache, record) -
  *       the EXACT same call shape game/ParseResourceBlobAndComputeBounds.c's
  *       own pass 2 already documents for a near-identical record type -
  *       and, for each resolved result whose own +0x1E count is nonzero,
@@ -95,7 +95,7 @@
  *       scene->shapeTable via the already-landed AppendTableEntry8
  *       (TRUE 100%, see that file), then either zeroed at its own
  *       +0x2A/+0x2C (bit 0 of its own +0xC flags byte set) or, if the
- *       field0x50-derived bias is positive, has that bias added into
+ *       texBindingCache-derived bias is positive, has that bias added into
  *       every one of its own variable-count +0x20 sub-array entries' own
  *       +0xE u16 field. Result cached at scene->field0x68.
  *    d) texCacheRecord{Count,Offset,Size}: allocates+copies `count`
@@ -156,7 +156,7 @@
  * local, reused everywhere instead of the bare global name, to stop MWCC
  * recomputing the `lis/addi g_resolvedCourseHandle@ha/@l` address pair
  * fresh at every one of its ~14 use sites; (2) hoisting
- * `scene->field0x50`/`texObjCache` into per-block locals declared
+ * `scene->texBindingCache`/`texObjCache` into per-block locals declared
  * right before their own loops (matching retail's own real "load once,
  * reuse across every iteration" shape) instead of re-reading the struct
  * field inline inside each loop body. A real decomp-permuter run
@@ -184,7 +184,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
     s32 rawSize;
     void *raw;
     u32 indexBias;
-    u32 field50Bias;
+    u32 bindingIndexBias;
     u32 shapeTableGeneration;
     s32 i;
 
@@ -202,7 +202,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
     raw = LoadDvdAssetEntry(path, &rawSize);
 
     indexBias = scene->texObjCache->count;
-    field50Bias = M2C_FIELD(scene->field0x50, u32 *, 4);
+    bindingIndexBias = scene->texBindingCache->count;
     shapeTableGeneration = scene->shapeTable->count;
 
     memcpy(ch, raw, 0x3C0);
@@ -219,7 +219,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
     if (ch->indexFixupRecordCount != 0) {
         u32 count = ch->indexFixupRecordCount;
         DrawItemListDesc *desc = (DrawItemListDesc *) ((u8 *) raw + ch->indexFixupRecordOffset);
-        TexBindingCache *texBindingCache = scene->field0x50;
+        TexBindingCache *texBindingCache = scene->texBindingCache;
 
         for (i = 0; i < (s32) count; i++) {
             DrawItemList *list = AppendTextureCacheEntry(texBindingCache, desc);
@@ -255,12 +255,12 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
             if (M2C_FIELD(record, u8 *, 0xC) & 1) {
                 M2C_FIELD(record, u32 *, 0x2C) = 0;
                 M2C_FIELD(record, u16 *, 0x2A) = 0;
-            } else if ((s32) field50Bias > 0) {
+            } else if ((s32) bindingIndexBias > 0) {
                 u8 *sub = record + 0x20;
                 s32 j;
 
                 for (j = 0; j < (s32) M2C_FIELD(record, u16 *, 0xE); j++) {
-                    M2C_FIELD(sub, u16 *, 0xE) = (u16) (M2C_FIELD(sub, u16 *, 0xE) + field50Bias);
+                    M2C_FIELD(sub, u16 *, 0xE) = (u16) (M2C_FIELD(sub, u16 *, 0xE) + bindingIndexBias);
                     sub += M2C_FIELD(sub, u32 *, 0x20);
                 }
             }

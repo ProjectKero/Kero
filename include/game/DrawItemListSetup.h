@@ -90,7 +90,7 @@ extern DrawItemListDesc g_fontBindingDesc;
 typedef struct TexBindingCache {
     s32 capacity;             /* 0x00 */
     s32 count;                /* 0x04 */
-    s32 unk8;                 /* 0x08 */
+    s32 recordCapacity;       /* 0x08 - four records per entry */
     s32 recordCount;          /* 0x0C - pool records handed out */
     DrawItemRecord *records;  /* 0x10 */
     DrawItemList entries[1];  /* 0x14 - really `capacity` entries */
@@ -98,6 +98,8 @@ typedef struct TexBindingCache {
 
 s32 AppendTextureCacheEntryIndex(TexBindingCache *cache, DrawItemListDesc *desc);
 DrawItemList *AppendTextureCacheEntry(TexBindingCache *cache, DrawItemListDesc *desc);
+void ClearTexBindingCache(TexBindingCache *cache);
+TexBindingCache *AllocTexBindingCache(s32 capacity);
 
 
 

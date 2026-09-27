@@ -158,11 +158,11 @@ typedef struct CourseThemeRecord {
  *    records (per-record real size = offsetTable[i+1]-offsetTable[i]);
  *    each record is appended into scene->shapeTable via the
  *    already-landed AppendTableEntry8, then either zeroed at its own
- *    +0x2A/+0x2C or (if a field0x50-derived bias is positive) has that
+ *    +0x2A/+0x2C or (if a texBindingCache-derived bias is positive) has that
  *    bias added into each of its own variable-count +0x20 sub-array
  *    entries' +0xE u16 field - result cached at scene->field0x68.
  *  - indexFixupRecord{Count,Offset}: `count` raw records, each resolved
- *    via the still-undecompiled AppendTextureCacheEntry(scene->field0x50,
+ *    via AppendTextureCacheEntry(scene->texBindingCache,
  *    record) into a result whose own +0x1E count gates adding a
  *    generation-like bias (scene->texObjCache->count) into
  *    every one of that many non-negative signed 16-bit slots in the

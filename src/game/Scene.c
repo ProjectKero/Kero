@@ -90,7 +90,7 @@
 #include "game/fn_8012C524.h"
 #include "game/ActorMarkerQueue.h"
 #include "game/PoolNodeReleaseHook.h"
-#include "game/fn_8012D754.h"
+#include "game/DrawItemListSetup.h"
 #include "game/fn_8013B24C.h"
 
 
@@ -794,7 +794,7 @@ void fn_800AD458(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoad
                     -32.0f, 0.7853982f);
 
         for (i = 0; i < 5 && i < g_resolvedCourseHandle.slotCount; i++) {
-            fn_8013A4D4(scene->trackedObj, scene->field0x50, i,
+            fn_8013A4D4(scene->trackedObj, scene->texBindingCache, i,
                         g_resolvedCourseHandle.slotIds[i]);
         }
         fn_8013AFCC(scene->trackedObj, g_resolvedCourseHandle.slotCount != 0);
@@ -880,7 +880,7 @@ extern Vec lbl_8014C9DC;
  *    `fn_800638D4` (each only if non-NULL), then zeroes both fields.
  * 3. Releases a batch of further owned sub-objects by field, each via its
  *    own dedicated releaser: +0x48 (ReleaseAllPoolNodesInArray),
- *    +0x50/+0x4C/+0x54/+0x58/+0x44/+0x60/+0x64 (fn_8012D744/fn_8012A53C/
+ *    +0x50/+0x4C/+0x54/+0x58/+0x44/+0x60/+0x64 (ClearTexBindingCache/fn_8012A53C/
  *    ClearTexObjCache/ZeroSubObjectField4/ResetActorEventRecords/ResetRenderSlotLookupTable/
  *    ResetActorMarkerQueue respectively), then unconditionally
  *    `fn_80136408()`, then +0x40 via `fn_8013AFD4` (only if non-NULL),
@@ -936,7 +936,7 @@ void ResetScene(void *scene) {
         base->spawnQueueAHead = NULL;
 
         ReleaseAllPoolNodesInArray(base->actorPool);
-        fn_8012D744((s32 *) base->field0x50);
+        ClearTexBindingCache(base->texBindingCache);
         fn_8012A53C((s32) base->shapeTable);
         ClearTexObjCache(base->texObjCache);
         ZeroSubObjectField4((s32) base->spawnRecordTable);
@@ -1069,7 +1069,7 @@ void ResetScene(void *scene) {
  *           slots from this exact array, confirmed via its own +0x48
  *           extern in game/ActorTree.c)
  *   +0x4C   AllocCountedWordArray(0x200)      fn_8012A53C
- *   +0x50   fn_8012D754(0x200)                     fn_8012D744
+ *   +0x50   AllocTexBindingCache(0x200)       ClearTexBindingCache
  *   +0x54   AllocTexObjCache(0x200)           ClearTexObjCache
  *   +0x58   AllocCountedArray(0x40)           ZeroSubObjectField4
  *   +0x5C   AllocStreamBuffer()                (no release counterpart found)
@@ -1160,7 +1160,7 @@ Scene *InitScene(void) {
 
         am->actorPool = AllocCounted128ByteArray(0x400);
         am->shapeTable = (void *) AllocCountedWordArray(0x200);
-        am->field0x50 = fn_8012D754(0x200);
+        am->texBindingCache = AllocTexBindingCache(0x200);
         am->spawnRecordTable = AllocCountedArray(0x40);
         am->texObjCache = AllocTexObjCache(0x200);
         am->streamBuffer = AllocStreamBuffer();
@@ -1175,7 +1175,7 @@ Scene *InitScene(void) {
 
         SetPoolNodeReleaseHook((s32) PoolNodeReleaseHook);
         SetPoolNodeListHead((s32) &am->poolNodeListHead);
-        SetTexBindingCacheBase(am->field0x50);
+        SetTexBindingCacheBase(am->texBindingCache);
         SetTexObjCache(am->texObjCache);
 
         memset(&am->views[0], 0, 0x3A0);

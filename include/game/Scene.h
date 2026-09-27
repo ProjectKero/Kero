@@ -250,13 +250,8 @@ typedef struct Scene {
      * game/InitScene.c, released via fn_8012A53C in
      * game/ResetScene.c. */
     ShapeTable *shapeTable;
-    /* +0x50: a `count*0xC4+0x14`-byte object (0x14-byte header + 2
-     * back-to-back sub-arrays, `count`-element 0x24-byte-stride then
-     * `count`-element 0xA0-byte-stride) allocated via
-     * fn_8012D754(0x200) in game/InitScene.c, reset-in-place via
-     * fn_8012D744 in game/ResetScene.c. Real struct/field
-     * names/purpose of the 2 sub-arrays unconfirmed. */
-    void *field0x50;
+    /* +0x50: the scene's texture bindings (see SetTexBindingCacheBase) */
+    struct TexBindingCache *texBindingCache;
     /* +0x54: the scene's loaded textures (g_renderState.texObjCache while
      * it is active) */
     TexObjCache *texObjCache;

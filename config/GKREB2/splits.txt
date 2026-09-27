@@ -3160,7 +3160,7 @@ game/AppendTextureCacheEntryIndex.c:
 	.text       start:0x8012D560 end:0x8012D744
 	.sdata2     start:0x8029FDA0 end:0x8029FDA8
 
-game/fn_8012D754.c:
+game/TexBindingCacheAlloc.c:
 	.text       start:0x8012D744 end:0x8012D7E0
 
 game/TexObjCache.c:
