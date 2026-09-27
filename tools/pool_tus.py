@@ -12,6 +12,9 @@ constant into one unit core, and classifies each core:
   FUSE        its functions span several address-contiguous src units -
               fuse them (`python tools/elfutil.py fuse ...`), then literalize
   DECOMPILE   some of its functions are still auto-split asm - land them first
+  OWN         already written as literals; only the pool range is unclaimed
+  WIDER       its units also use a constant another src unit uses - the
+              real unit is bigger; fuse that one in too
   SPLIT       its functions span different libraries - a bad join to check
 
 A unit's .text is contiguous, so a FUSE list includes src units sitting
@@ -125,6 +128,21 @@ def main():
     owned = [(a, b, u) for u, s, a, b in split_list if s == ".sdata2"]
     text_units = sorted((a, b, u) for u, s, a, b in split_list if s == ".text")
 
+    # constants our source still names (as externs); the rest are literals
+    named = set()
+    for path in glob.glob("src/**/*.[ch]", recursive=True) + glob.glob("include/**/*.h", recursive=True):
+        try:
+            text = open(path, encoding="latin-1").read()
+        except OSError:
+            continue
+        text = re.sub(r"/\*.*?\*/|//[^\n]*", "", text, flags=re.S)
+        named.update(re.findall(r"\b(?:lbl_802[9A][0-9A-F]{4}|k[A-Z]\w*)\b", text))
+
+    unit_consts = defaultdict(set)
+    for const, users in refs.items():
+        for u, f in users:
+            unit_consts[u].add(const)
+
     rows = []
     for core in cores.values():
         units = sorted({u for u, f in core["funcs"]})
@@ -152,11 +170,23 @@ def main():
                 kind = "SPLIT"  # spans libraries: a bad join, not one unit
             else:
                 kind = "DECOMPILE" if gaps else "FUSE"
+        if kind in ("LITERALIZE", "FUSE"):
+            # every constant these units touch must be theirs alone; one also
+            # used by asm or by another src unit means the unit is bigger
+            outside = {u for c in set().union(*(unit_consts[u] for u in units))
+                       for u, f in refs[c] if u not in units}
+            if any(u.startswith("auto_") for u in outside):
+                kind = "DECOMPILE"
+            elif outside:
+                kind = "WIDER"
+        pending = len([c for c in core["consts"] if c in named])
+        if kind in ("LITERALIZE", "FUSE") and not pending:
+            kind = "OWN"
         if done:
             kind = "DONE"
-        rows.append((kind, len(core["consts"]), units, addrs))
+        rows.append((kind, pending, units, addrs))
 
-    order = {"LITERALIZE": 0, "FUSE": 1, "DECOMPILE": 2, "SPLIT": 3, "DONE": 4}
+    order = {"LITERALIZE": 0, "FUSE": 1, "WIDER": 2, "DECOMPILE": 3, "SPLIT": 4, "OWN": 5, "DONE": 6}
     rows.sort(key=lambda r: (order[r[0]], -r[1]))
     totals = defaultdict(lambda: [0, 0])
     for kind, n, units, addrs in rows:
@@ -164,10 +194,10 @@ def main():
         totals[kind][1] += n
         if (args.kind and kind != args.kind) or (kind == "DONE" and not args.all):
             continue
-        print("%-10s %3d consts @%08X  %s" % (kind, n, addrs[0], " ".join(units)))
+        print("%-10s %3d named @%08X  %s" % (kind, n, addrs[0], " ".join(units)))
     print()
     for kind in sorted(totals, key=order.get):
-        print("%-10s %4d cores %5d constants" % (kind, totals[kind][0], totals[kind][1]))
+        print("%-10s %4d cores %5d named constants" % (kind, totals[kind][0], totals[kind][1]))
 
 
 if __name__ == "__main__":
