@@ -2,10 +2,10 @@
 #include "game/PsVec.h"
 #include "game/SharedConstants.h"
 
-#if defined(__MWERKS__)
+#ifdef __MWERKS__
 #define ASM asm
 #else
-#define ASM
+#include <math.h>
 #endif
 #include "game/ComputeDistanceHelpers.h"
 #include "game/MulVec4InPlace.h"
@@ -69,10 +69,10 @@ f32 NormalizeVec3(void *v) {
  * Gekko paired-single SIMD, hand-transcribed directly from disasm.
  */
 f32 ComputeXZInverseDistance(register f32 *delta) {
+#ifdef __MWERKS__ // clang-format off
     register f32 ps_0, ps_1, ps_2, ps_3;
     register const f32 *pNRCoef = &kRsqrtNRCoeffs;
 
-#ifdef __MWERKS__ // clang-format off
     ASM {
         lfs      ps_1, 0(delta)
         psq_l    ps_3, 0(pNRCoef), 0, 0
@@ -80,10 +80,8 @@ f32 ComputeXZInverseDistance(register f32 *delta) {
         fmuls    ps_1, ps_1, ps_1
         fmadds   ps_1, ps_0, ps_0, ps_1
     }
-#endif // clang-format on
     {
         register f32 *pZero = &lbl_8029C898;
-#ifdef __MWERKS__ // clang-format off
         ASM {
             lfs      ps_0, 0(pZero)
             ps_cmpo0 cr0, ps_0, ps_1
@@ -94,9 +92,13 @@ f32 ComputeXZInverseDistance(register f32 *delta) {
             ps_muls1 ps_0, ps_0, ps_3
             fmuls    ps_1, ps_0, ps_2
         }
-#endif // clang-format on
     }
     return ps_1;
+#else // clang-format on
+    f32 sq = delta[0] * delta[0] + delta[2] * delta[2];
+
+    return sq == lbl_8029C898 ? sq : 1.0f / sqrtf(sq);
+#endif
 }
 
 /**
@@ -127,10 +129,10 @@ f32 ComputeXZInverseDistance(register f32 *delta) {
  * this pass supplies the real body for the correctly-identified callee.
  */
 f32 ComputeXZDistance(register f32 *delta) {
+#ifdef __MWERKS__ // clang-format off
     register f32 ps_0, ps_1, ps_2, ps_3;
     register const f32 *pNRCoef = &kRsqrtNRCoeffs;
 
-#ifdef __MWERKS__ // clang-format off
     ASM {
         lfs      ps_1, 0(delta)
         psq_l    ps_3, 0(pNRCoef), 0, 0
@@ -138,10 +140,8 @@ f32 ComputeXZDistance(register f32 *delta) {
         fmuls    ps_1, ps_1, ps_1
         fmadds   ps_1, ps_0, ps_0, ps_1
     }
-#endif // clang-format on
     {
         register f32 *pZero = &lbl_8029C898;
-#ifdef __MWERKS__ // clang-format off
         ASM {
             lfs      ps_0, 0(pZero)
             ps_cmpo0 cr0, ps_0, ps_1
@@ -153,9 +153,13 @@ f32 ComputeXZDistance(register f32 *delta) {
             fmuls    ps_0, ps_0, ps_2
             fmuls    ps_1, ps_1, ps_0
         }
-#endif // clang-format on
     }
     return ps_1;
+#else // clang-format on
+    f32 sq = delta[0] * delta[0] + delta[2] * delta[2];
+
+    return sq == lbl_8029C898 ? sq : sqrtf(sq);
+#endif
 }
 
 /**
@@ -176,10 +180,10 @@ f32 ComputeXZDistance(register f32 *delta) {
  * project-wide).
  */
 f32 ComputeDistance3D(register f32 *delta) {
+#ifdef __MWERKS__ // clang-format off
     register f32 ps_0, ps_1, ps_2, ps_3;
     register const f32 *pNRCoef = &kRsqrtNRCoeffs;
 
-#ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l    ps_1, 0(delta), 0, 0
         psq_l    ps_0, 8(delta), 1, 0
@@ -188,10 +192,8 @@ f32 ComputeDistance3D(register f32 *delta) {
         ps_madd  ps_0, ps_0, ps_0, ps_1
         ps_sum0. ps_1, ps_0, ps_1, ps_1
     }
-#endif // clang-format on
     {
         register f32 *pZero = &lbl_8029C898;
-#ifdef __MWERKS__ // clang-format off
         ASM {
             lfs      ps_0, 0(pZero)
             ps_cmpo0 cr0, ps_0, ps_1
@@ -203,9 +205,13 @@ f32 ComputeDistance3D(register f32 *delta) {
             fmuls    ps_0, ps_0, ps_2
             fmuls    ps_1, ps_1, ps_0
         }
-#endif // clang-format on
     }
     return ps_1;
+#else // clang-format on
+    f32 sq = delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2];
+
+    return sq == lbl_8029C898 ? sq : sqrtf(sq);
+#endif
 }
 
 /**
@@ -218,9 +224,9 @@ f32 ComputeDistance3D(register f32 *delta) {
  * paired-single SIMD, hand-transcribed directly from disasm.
  */
 void MulVec4InPlace(register f32 *dst, register const f32 *other) {
+#ifdef __MWERKS__ // clang-format off
     register f32 ps_0, ps_1, ps_2, ps_3;
 
-#ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l    ps_0, 0(other), 0, 0
         psq_l    ps_2, 0(dst), 0, 0
@@ -231,7 +237,12 @@ void MulVec4InPlace(register f32 *dst, register const f32 *other) {
         psq_st   ps_0, 0(dst), 0, 0
         psq_st   ps_1, 8(dst), 0, 0
     }
-#endif // clang-format on
+#else // clang-format on
+    dst[0] *= other[0];
+    dst[1] *= other[1];
+    dst[2] *= other[2];
+    dst[3] *= other[3];
+#endif
 }
 
 /**
@@ -244,6 +255,7 @@ void MulVec4InPlace(register f32 *dst, register const f32 *other) {
  * floats, 4 floats total). `t` is a genuine 4th argument passed in `f1`.
  */
 void LerpScreenFadeOverlay(register f32 *out4, register f32 *in4, register f32 *end4, register f32 t) {
+#ifdef __MWERKS__ // clang-format off
     register f32 ps0, ps1, ps2, ps3, ps4;
     asm {
         psq_l ps0, 0(in4), 0, 0
@@ -258,6 +270,13 @@ void LerpScreenFadeOverlay(register f32 *out4, register f32 *in4, register f32 *
         psq_st ps2, 0(out4), 0, 0
         psq_st ps3, 8(out4), 0, 0
     }
+#else // clang-format on
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        out4[i] = (end4[i] - in4[i]) * t + in4[i];
+    }
+#endif
 }
 
 #include "game/fn_80140FF4.h"
@@ -276,6 +295,7 @@ void LerpScreenFadeOverlay(register f32 *out4, register f32 *in4, register f32 *
  * independently confirmed.
  */
 void fn_80140FF4(register f32 *dest4, register f32 *src4, register f32 scale) {
+#ifdef __MWERKS__ // clang-format off
     register f32 ps0, ps1, ps2, ps3, ps4;
     asm {
         fmr ps4, scale
@@ -290,4 +310,11 @@ void fn_80140FF4(register f32 *dest4, register f32 *src4, register f32 scale) {
         psq_st ps2, 0(dest4), 0, 0
         psq_st ps3, 8(dest4), 0, 0
     }
+#else // clang-format on
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        dest4[i] += src4[i] * scale;
+    }
+#endif
 }
