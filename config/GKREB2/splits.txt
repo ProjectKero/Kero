@@ -3626,11 +3626,8 @@ game/TevStagePresets.c:
 game/SetTevSwapModeTable.c:
 	.text       start:0x8013331C end:0x8013338C
 
-game/SetWindingFlipped.c:
-	.text       start:0x8013338C end:0x8013340C
-
 game/RenderPipelineState.c:
-	.text       start:0x8013375C end:0x801344C0
+	.text       start:0x8013338C end:0x801344C0
 
 game/RenderEngine.c:
 	.text       start:0x801344C0 end:0x80134AC8

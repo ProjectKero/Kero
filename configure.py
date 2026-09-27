@@ -706,7 +706,6 @@ config.libs = [
             Object(Matching, "game/SetTexCacheBase.c"),
             Object(Matching, "game/SetMessageTexCacheBase.c"),
             Object(Matching, "game/SetTevSwapModeTable.c"),
-            Object(Matching, "game/SetWindingFlipped.c"),
             Object(NonMatching, "game/UpdateActorEventRecords.c"),  # was fn_80134E70. THE real dispatcher for both g_actorEventOpcodeTable tables - the function include/game/ActorEventRecord.h's whole mechanism writeup was reverse-engineered from. raw_bytes_match 9/130 (down from 109/138) - real logic 100% confirmed, honest register-rotation tie-break in one branch, see file's own comment for the full fix history.
             Object(Matching, "game/ResolveRelOffsetEntry.c"),
             Object(Matching, "game/AllocCounted1068ByteArray.c"),

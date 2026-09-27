@@ -5,8 +5,8 @@
 #include "game/MessageChannelParams.h"
 #include "game/TevStageSetters.h"
 #include "game/DrawEngineFlush.h"
-#include "game/fn_8013340C.h"
 #include "game/fn_8013689C.h"
+#include "game/RenderPipelineState.h"
 
 
 /**
@@ -16,7 +16,7 @@
  *
  * This function shares MaybeSetActorTexturedBlendState's
  * (game/SetActorTexturedBlendState.c) exact opening
- * (fn_8013340C/SetRenderOption(0x89,0)) and closing (SetRenderOption
+ * (GetRenderOption/SetRenderOption(0x89,0)) and closing (SetRenderOption
  * 0x1B/0x13/0x14/0xE/0xF/0x19/0x18) shape - using the same real
  * SetChannelParams/MaybeSetSlotOption/SetRenderOption signatures - but
  * branches on ctx+0xA between 2 bodies instead of always taking the
@@ -29,7 +29,7 @@
 s32 MaybeSetMessageBlendState(void *ctx) {
     s32 tmp;
 
-    fn_8013340C(0x1C, &tmp);
+    GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &tmp);
     if (tmp != 0) {
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     }

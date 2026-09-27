@@ -9,7 +9,6 @@
 #include "game/SinCosPoly.h"
 #include "game/TransformPoint.h"
 #include "game/TransformPoints.h"
-#include "game/fn_8013340C.h"
 #include "game/fn_800ABD74.h"
 
 extern f32 g_colorQuantizeScale255[2]; /* {255.0f, 255.0f} - see game/ActorEventHandlerCluster_8002866C.c's own copy of this same shared global */
@@ -63,11 +62,11 @@ extern f32 lbl_8029D08C; /* 1.0f */
  * Otherwise: calls the still-undecompiled `fn_800ABD74(state, node,
  * &mtx)` to fetch a base Mtx44 into a stack scratch slot (read again much
  * later, unmodified apart from its own translation row - see below), then
- * `fn_8013340C(0x1c, &tmp)` (already known, game/fn_8013340C.h) and
+ * `GetRenderOption(0x1c, &tmp)` (already known, game/GetRenderOption.h) and
  * conditionally `SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0)` if
  * that returned 0, then unconditionally
  * `SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0)` - the same
- * `fn_8013340C`/`SetRenderOption(0x89, ...)` blend-state-setup idiom
+ * `GetRenderOption`/`SetRenderOption(0x89, ...)` blend-state-setup idiom
  * already named in game/SetActorTexturedBlendState.c/
  * game/SetMessageBlendState.c. `r30` (used again at the very end to decide
  * whether to restore `RENDER_OPTION_FOG_ENABLE_ALIAS`) is
@@ -153,7 +152,7 @@ ASM void fn_80032EF8(void *unused, void *node, void *state)
     li       r3, 0x1c
     lwz      r5, 0x0(r5)
     lwz      r30, 0x74(r5)
-    bl       fn_8013340C
+    bl       GetRenderOption
     lwz      r0, 0x14(r1)
     cmpwi    r0, 0x0
     beq      after_default_reset

@@ -6,9 +6,9 @@
 #include "game/MessageChannelParams.h"
 #include "game/TevStageSetters.h"
 #include "game/DrawEngineFlush.h"
-#include "game/fn_8013340C.h"
 #include "game/fn_8013689C.h"
 #include "game/fn_800ABD74.h"
+#include "game/RenderPipelineState.h"
 
 
 /**
@@ -30,14 +30,14 @@
  * MaybeSetTexturedBlendState's own tail, then 3 SetRenderOption/
  * MaybeSetSlotOption preset installs and a run of further SetRenderOption
  * calls (codes 0x1B/0x13/0x14/0xE/0xF/0x19/0x18 - the 0xE case reads a bit
- * out of ctx's own +0x18 field). `fn_8013340C(0x1C, &tmp)` at the top
+ * out of ctx's own +0x18 field). `GetRenderOption(0x1C, &tmp)` at the top
  * looks like a "read the current value of RenderOptionCode 0x1C" query
  * (conditionally resets it to 0 if nonzero) - not independently confirmed.
  */
 s32 MaybeSetActorTexturedBlendState(void *ctx) {
     s32 tmp;
 
-    fn_8013340C(0x1C, &tmp);
+    GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &tmp);
     if (tmp != 0) {
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     }

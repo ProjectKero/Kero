@@ -10,6 +10,7 @@
 #include "game/game.h"
 #include "game/MaybeSetSlotOption.h"
 #include "game/RenderPipelineState.h"
+#include "game/SetWindingFlipped.h"
 #include "game/MessageChannelParams.h"
 #include "game/SetChannelMtx.h"
 #include "game/AlignedMtx44.h"
@@ -41,6 +42,172 @@ extern Mtx44 lbl_8025EC40;
 
 /* real body at 0x80132290 - see game/SetChannelMtx.c: `colorPtr` is
  * actually a full Mtx44, not a color. Declared in game/SetChannelMtx.h. */
+
+/**
+ * @note Address: 0x8013338C
+ * @note Size: 0x80
+ *
+ * Sets the render state's windingFlipped byte to 0 or 1 and, when it
+ * changes, re-applies the cull mode so the front/back swap takes effect.
+ * Any other value is ignored.
+ */
+void SetWindingFlipped(s32 flipped) {
+    if (g_renderState.windingFlipped != flipped) {
+        switch (flipped) {
+        case 0:
+            SetRenderOption(RENDER_OPTION_CULL_MODE, g_renderState.cullModeValue);
+            g_renderState.windingFlipped = (u8) flipped;
+            break;
+        case 1:
+            g_renderState.windingFlipped = (u8) flipped;
+            SetRenderOption(RENDER_OPTION_CULL_MODE, g_renderState.cullModeValue);
+            break;
+        }
+    }
+}
+
+/**
+ * @note Address: 0x8013340C
+ * @note Size: 0x350
+ *
+ * Reads back the value SetRenderOption last stored for `code` into
+ * `value`. Returns TRUE for a code SetRenderOption accepts (some of
+ * which have nothing to read back), FALSE otherwise.
+ */
+BOOL GetRenderOption(RenderOptionCode code, s32 *value) {
+    RenderState *rs = &g_renderState;
+    s32 tevColorIndex;
+    s32 tevKColorIndex;
+
+    switch (code) {
+    case RENDER_OPTION_Z_COMPARE_ENABLE:
+        *value = rs->zCompareEnable;
+        break;
+    case RENDER_OPTION_Z_UPDATE_ENABLE:
+        *value = rs->zUpdateEnable;
+        break;
+    case RENDER_OPTION_Z_COMPARE_FUNC:
+        *value = rs->zCompareFunc;
+        break;
+    case RENDER_OPTION_ALPHA_COMPARE_ENABLE:
+        *value = rs->alphaCompareEnable;
+        break;
+    case RENDER_OPTION_ALPHA_COMPARE_REF0:
+        *value = rs->alphaCompareRef0;
+        break;
+    case RENDER_OPTION_ALPHA_COMPARE_REF1:
+        *value = rs->alphaCompareRef1;
+        break;
+    case RENDER_OPTION_ALPHA_COMPARE_COMP0:
+        *value = rs->alphaCompareComp0;
+        break;
+    case RENDER_OPTION_ALPHA_COMPARE_COMP1:
+        *value = rs->alphaCompareComp1;
+        break;
+    case RENDER_OPTION_ALPHA_COMPARE_OP:
+        *value = rs->alphaCompareOp;
+        break;
+    case RENDER_OPTION_Z_COMP_LOC:
+        *value = rs->zCompLoc;
+        break;
+    case RENDER_OPTION_CULL_MODE:
+        *value = rs->cullModeValue;
+        break;
+    case RENDER_OPTION_BLEND_ENABLE:
+        *value = rs->blendEnable;
+        break;
+    case RENDER_OPTION_BLEND_TYPE:
+        if (rs->blendType == 2) {
+            *value = (rs->blendLogicOp << 8) | 2;
+        } else {
+            *value = rs->blendType;
+        }
+        break;
+    case RENDER_OPTION_BLEND_SRC_FACTOR:
+        *value = rs->blendSrcFactor;
+        break;
+    case RENDER_OPTION_BLEND_DST_FACTOR:
+        *value = rs->blendDstFactor;
+        break;
+    case RENDER_OPTION_LIGHTING_ENABLED:
+        *value = rs->lightingEnabled;
+        break;
+    case RENDER_OPTION_DITHER_ENABLE:
+        *value = rs->ditherEnable;
+        break;
+    case RENDER_OPTION_0x1D:
+        *value = rs->unk6B7;
+        break;
+    case RENDER_OPTION_FOG_ENABLE_ALIAS:
+    case RENDER_OPTION_FOG_ENABLE:
+        *value = rs->fogEnable;
+        break;
+    case RENDER_OPTION_FOG_COLOR:
+        *value = rs->fogColor;
+        break;
+    case RENDER_OPTION_FOG_TYPE:
+    case RENDER_OPTION_FOG_TYPE_ALIAS:
+        *value = rs->fogType;
+        break;
+    case RENDER_OPTION_FOG_START_Z:
+        *value = *(s32 *) &rs->fogStartZ;
+        break;
+    case RENDER_OPTION_FOG_END_Z:
+        *value = *(s32 *) &rs->fogEndZ;
+        break;
+    case RENDER_OPTION_FOG_NEAR_Z:
+        *value = *(s32 *) &rs->fogNearZ;
+        break;
+    case RENDER_OPTION_FOG_FAR_Z:
+        *value = *(s32 *) &rs->fogFarZ;
+        break;
+    case RENDER_OPTION_DEPTH_BIAS:
+        *value = rs->depthBiasRaw;
+        break;
+    case RENDER_OPTION_0x8B:
+        *value = rs->unk6AC;
+        break;
+    case RENDER_OPTION_COLOR_ALPHA_UPDATE:
+        *value = rs->colorAlphaUpdate;
+        break;
+    case RENDER_OPTION_TEV_COLOR0_ALIAS:
+        *value = rs->tevColorCache[0];
+        break;
+    case RENDER_OPTION_TEV_COLOR0:
+    case RENDER_OPTION_TEV_COLOR1:
+    case RENDER_OPTION_TEV_COLOR2:
+    case RENDER_OPTION_TEV_COLOR3:
+        tevColorIndex = code - RENDER_OPTION_TEV_COLOR0;
+        *value = rs->tevColorCache[tevColorIndex];
+        break;
+    case RENDER_OPTION_TEV_KCOLOR0:
+    case RENDER_OPTION_TEV_KCOLOR1:
+    case RENDER_OPTION_TEV_KCOLOR2:
+    case RENDER_OPTION_TEV_KCOLOR3:
+        tevKColorIndex = code - RENDER_OPTION_TEV_KCOLOR0;
+        *value = rs->tevKColorCache[tevKColorIndex];
+        break;
+    case RENDER_OPTION_SCISSOR_OFFSET:
+        *value = (rs->scissorOffsetY << 16) | (rs->scissorOffsetX & 0xFFFF);
+        break;
+    case 0x80:
+    case 0x81:
+    case 0x82:
+    case 0x83:
+    case 0x84:
+    case 0x85:
+    case 0x86:
+    case 0x87:
+    case RENDER_OPTION_CLIP_MODE:
+    case RENDER_OPTION_NOP:
+    case 0xA1:
+    case 0xA2:
+        break;
+    default:
+        return FALSE;
+    }
+    return TRUE;
+}
 
 /**
  * @note Address: 0x8013375C
@@ -447,10 +614,7 @@ s32 ResetRenderState(void) {
     rs->numTevStages = 0xFF;
     rs->cachedTextureId = 0xFFFF;
     rs->drawItemList = 0;
-    if (g_renderState.windingFlipped != 0) {
-        SetRenderOption(RENDER_OPTION_CULL_MODE, g_renderState.cullModeValue);
-        g_renderState.windingFlipped = 0;
-    }
+    SetWindingFlipped(0);
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_Z_COMPARE_FUNC, 3);
