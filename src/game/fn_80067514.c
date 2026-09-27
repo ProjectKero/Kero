@@ -6,7 +6,13 @@
 #include "game/RenderSlotFlags.h"
 #include "game/SnapActorToGroundHeight.h"
 
-extern const f32 lbl_8029DDF0; /* 2.0f */
+__declspec(section ".sdata2")
+const f32 lbl_8029DDF0[2] = {2.0f, 0.0f}; /* only [0]=2.0f is read anywhere;
+                                            * [1] is unused padding within
+                                            * this symbol's own declared
+                                            * 0x8-byte size (confirmed via
+                                            * tools/elfutil.py dolval - no
+                                            * other caller found). */
 
 /**
  * @note Address: 0x80067514
@@ -117,7 +123,14 @@ s32 fn_800675CC(s32 a) {
     {
         register void *pExtra = extra;
         register void *pOwner = owner;
-        register f32 scale = lbl_8029DDF0;
+        volatile const f32 *pScale = lbl_8029DDF0; /* volatile-through-pointer
+                                                      * read defeats MWCC's own
+                                                      * compile-time constant-
+                                                      * folding of this same-TU
+                                                      * visible initializer, same
+                                                      * idiom as game/
+                                                      * Mtx44Mtx33Convert.c. */
+        register f32 scale = *pScale;
         asm {
             psq_l f3, 0x5c(pOwner), 0, 0
             psq_l f1, 0x38(pOwner), 0, 0
