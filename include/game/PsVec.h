@@ -174,6 +174,31 @@ PSVEC_INLINE f32 DotVec(register Vec *a, register Vec *b) {
 #endif
 }
 
+/* |a - b|^2 */
+PSVEC_INLINE f32 SquareDistVec(register Vec *a, register Vec *b) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 axy;
+    register f32 az;
+    register f32 bxy;
+    register f32 bz;
+
+    asm {
+        psq_l   axy, 0(a), 0, 0
+        psq_l   bxy, 0(b), 0, 0
+        ps_sub  axy, axy, bxy
+        psq_l   az, 8(a), 1, 0
+        psq_l   bz, 8(b), 1, 0
+        ps_sub  az, az, bz
+        ps_mul  axy, axy, axy
+        ps_madd az, az, az, axy
+        ps_sum0 axy, az, axy, axy
+    }
+    return axy;
+#else // clang-format on
+    return C_VECSquareDistance(a, b);
+#endif
+}
+
 /* |v|: rsqrte plus one Newton-Raphson step, times the squared length
  * (a zero vector gives 0). `w` holds z, then the zero gate, then the
  * reciprocal root, as retail's register does. */
