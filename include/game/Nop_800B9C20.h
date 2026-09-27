@@ -3,6 +3,6 @@
 
 #include "game/WidgetRecord.h"
 
-void Nop_800B9C20(WidgetRecord *record, FontAtlasContext *atlas, void *drawFns);
+void Nop_800B9C20(WidgetRecord *record, FontAtlasContext *atlas);
 
 #endif

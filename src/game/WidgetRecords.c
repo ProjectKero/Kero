@@ -58,7 +58,7 @@ extern f32 g_colorQuantizeScale255[2]; /* {255, 255}: GQR2 u8 quantize scale */
  * @note Match: 99.60% (fuzzy)
  *
  * Draws `record`'s glyph grid with font `atlas` (slot 0 of
- * g_widgetGlyphDrawFns; `drawFns` is unused).
+ * g_widgetGlyphDrawFns).
  * The text color is `color`, multiplied by `tint` when flags bit 0x80 is
  * set, and is fed to TEV_COLOR2. Glyphs start at (textOffsetX,
  * textOffsetY) and step by the previous glyph's advance (an empty cell
@@ -69,7 +69,7 @@ extern f32 g_colorQuantizeScale255[2]; /* {255, 255}: GQR2 u8 quantize scale */
  * NonMatching: the scratch registers of the glyph's advance/u/v
  * computation differ (r0/r3/r4 assignment).
  */
-void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas, void *drawFns) {
+void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas) {
     GlyphQuadCursor cursor;
     GlyphTableEntry **glyphs = record->glyphs;
     s32 col;
@@ -985,13 +985,13 @@ static inline void DrawWidgetRecord(WidgetRecord *record, s32 texId) {
         BindTextTexture(texId);
         DrawWidgetBoxMesh(record);
     }
-    g_widgetGlyphDrawFns[(record->flags >> 3) & 3](record, SetFontAtlas(record->fontId), g_widgetGlyphDrawFns);
+    g_widgetGlyphDrawFns[(record->flags >> 3) & 3](record, SetFontAtlas(record->fontId));
 }
 
 /**
  * @note Address: 0x800BB32C
  * @note Size: 0x268
- * @note Match: 98.70% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Draws every active widget record (DrawWidgetRecord); called once per frame after
  * UpdateActiveWidgetRecords by most state update functions. In Stroke
@@ -1009,9 +1009,6 @@ static inline void DrawWidgetRecord(WidgetRecord *record, s32 texId) {
  *   - draws the glyphs through g_widgetGlyphDrawFns[(flags >> 3) & 3] with font
  *     `fontId`.
  * Resets channel matrix 0 afterwards if any record was active.
- *
- * NonMatching: the glyph-draw call forms the table address after its
- * index rather than before.
  */
 void DrawActiveWidgetRecords(void) {
     if (g_gameStateIndex == GAME_STATE_STROKE_PLAY) {

@@ -74,9 +74,8 @@ typedef struct WidgetRecordManager {
 } WidgetRecordManager;
 
 /* Draws a record's glyphs; DrawActiveWidgetRecords picks one of
- * g_widgetGlyphDrawFns by flags bits 3-4 and passes the table itself as
- * `drawFns`. */
-typedef void (*WidgetGlyphDrawFn)(WidgetRecord *record, FontAtlasContext *atlas, void *drawFns);
+ * g_widgetGlyphDrawFns by flags bits 3-4. */
+typedef void (*WidgetGlyphDrawFn)(WidgetRecord *record, FontAtlasContext *atlas);
 
 extern WidgetGlyphDrawFn g_widgetGlyphDrawFns[4];
 

@@ -3,6 +3,6 @@
 
 #include "game/WidgetRecord.h"
 
-void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas, void *drawFns);
+void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas);
 
 #endif

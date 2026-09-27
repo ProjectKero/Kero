@@ -176,6 +176,19 @@ void UpdatePadTriggerPopupRecord(PadTriggerPopupRecord *record, s32 buttons, f32
     }
 }
 
+/* Counts the items without PAD_TRIGGER_POPUP_ITEM_HIDDEN. */
+static inline s32 CountVisibleItems(PadTriggerPopupRecord *record) {
+    s32 visibleCount = 0;
+    s32 i;
+
+    for (i = 0; i < record->itemCount; i++) {
+        if (!(record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIDDEN)) {
+            visibleCount++;
+        }
+    }
+    return visibleCount;
+}
+
 /**
  * @note Address: 0x800BC450
  * @note Size: 0xEC
@@ -184,17 +197,12 @@ void UpdatePadTriggerPopupRecord(PadTriggerPopupRecord *record, s32 buttons, f32
  * 0x80000000 clears 0x2, 0x40000000 clears highlighted, and the low bits
  * 0x1/0x2/0x4/0x8 set the same item flags. Recounts visibleCount. Returns
  * FALSE if `index` is out of range.
- *
- * NonMatching: the recount loop's cursor and counter swap r4/r5.
  */
 BOOL SetPadTriggerPopupItemFlags(PadTriggerPopupRecord *record, s32 index, u32 flagBits) {
     s32 count = record->itemCount;
     PadTriggerPopupItem *item;
 
     if (index < count) {
-        s32 i;
-        s32 visibleCount;
-
         item = &record->items[index];
 
         if (flagBits & 0x20000000) {
@@ -219,13 +227,7 @@ BOOL SetPadTriggerPopupItemFlags(PadTriggerPopupRecord *record, s32 index, u32 f
             item->flags &= ~PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
         }
 
-        visibleCount = 0;
-        for (i = 0; i < record->itemCount; i++) {
-            if (!(record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIDDEN)) {
-                visibleCount++;
-            }
-        }
-        record->visibleCount = visibleCount;
+        record->visibleCount = CountVisibleItems(record);
 
         return TRUE;
     }
@@ -461,13 +463,14 @@ void UpdateActivePadTriggerPopupRecords(s32 buttons, f32 dt) {
 /* Releases every active record's slot and data. */
 static inline void ReleasePopupManagerRecords(PadTriggerPopupManager *mgr) {
     if (mgr != NULL) {
+        PadTriggerPopupRecord *record;
         s32 i;
 
         for (i = 0; i < mgr->count; i++) {
             u32 bit = 1 << i;
 
             if (mgr->activeMask & bit) {
-                PadTriggerPopupRecord *record = &mgr->records[i];
+                record = &mgr->records[i];
 
                 mgr->activeMask &= ~bit;
 
@@ -486,10 +489,10 @@ static inline void ReleasePopupManagerRecords(PadTriggerPopupManager *mgr) {
     }
 }
 
-/* Releases the manager and its records. */
+/* Releases the manager and its records; the release re-reads the global. */
 static inline void FreePopupManager(PadTriggerPopupManager *mgr) {
     if (mgr != NULL) {
-        ReleasePopupManagerRecords(mgr);
+        ReleasePopupManagerRecords(g_padTriggerPopupManager);
         GameHeapFree(mgr);
         g_padTriggerPopupManager = NULL;
     }
@@ -502,13 +505,10 @@ static inline void FreePopupManager(PadTriggerPopupManager *mgr) {
  * Releases every popup and the old manager, then allocates a zeroed
  * manager for `count` records. Retail tests the old manager three times,
  * once per nesting level of the two inlined helpers.
- *
- * NonMatching: the old manager and the record cursor trade callee-saved
- * registers with the loop index.
  */
 PadTriggerPopupManager *ResetPadTriggerRecordManager(s32 count) {
     PadTriggerPopupManager *mgr = g_padTriggerPopupManager;
-    s32 size;
+    u32 size;
 
     if (mgr != NULL) {
         FreePopupManager(mgr);

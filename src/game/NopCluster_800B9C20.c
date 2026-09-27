@@ -9,7 +9,7 @@
  *
  * Real no-op stub, not an unclaimed function.
  */
-void Nop_800B9C20(WidgetRecord *record, FontAtlasContext *atlas, void *drawFns) {
+void Nop_800B9C20(WidgetRecord *record, FontAtlasContext *atlas) {
 }
 
 /**
@@ -20,7 +20,7 @@ void Nop_800B9C20(WidgetRecord *record, FontAtlasContext *atlas, void *drawFns) 
  * Sibling of Nop_800B9C20 above (retail-contiguous, immediately
  * following it): another real no-op stub.
  */
-void Nop_800B9C24(WidgetRecord *record, FontAtlasContext *atlas, void *drawFns) {
+void Nop_800B9C24(WidgetRecord *record, FontAtlasContext *atlas) {
 }
 
 /**
@@ -31,5 +31,5 @@ void Nop_800B9C24(WidgetRecord *record, FontAtlasContext *atlas, void *drawFns) 
  * Sibling of Nop_800B9C24 above (retail-contiguous, immediately
  * following it): another real no-op stub.
  */
-void Nop_800B9C28(WidgetRecord *record, FontAtlasContext *atlas, void *drawFns) {
+void Nop_800B9C28(WidgetRecord *record, FontAtlasContext *atlas) {
 }
