@@ -46,17 +46,19 @@ void fn_8006F550(s32 a, s32 b, s32 c) {
 /**
  * @note Address: 0x8006F5A4
  * @note Size: 0xAC
- * @note Match: 97.67% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * For mode 3 only: sets bit 0x800 of the record's +0x20 flags and draws
  * the results screen's quad 5 with the first cached text texture.
  *
- * NonMatching: retail's dispatch is `beq case; bge end; b end`, a switch
- * with some empty case above 3; every spelling tried either drops the
- * `bge` or adds a separate epilogue.
+ * Phase 2 has an explicit empty case: retail's compare tree
+ * (`beq case; bge end; b end`) has the leftover `bge` of a lower case
+ * label whose body was empty. Which phase it was is inferred, not seen.
  */
 s32 fn_8006F5A4(void *arg0, s32 arg1) {
     switch (arg1) {
+    case 2:
+        break;
     case 3:
         M2C_FIELD(arg0, u16 *, 0x20) = (u16) (M2C_FIELD(arg0, u16 *, 0x20) | 0x800);
         BindTextTexture(g_resultsScreenContext->texCache[0].boundIndex);
