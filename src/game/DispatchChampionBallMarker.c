@@ -54,7 +54,7 @@ static f32 lbl_80168888[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
- * @note Match: 82.74% (fuzzy)
+ * @note Match: 83.51% (fuzzy)
  *
  * Real Champion mode ball/marker sub-state dispatcher (`temp_r30 =
  * arg1->0x74`, dispatching on `temp_r30->0x20`, a 0-8 "phase" byte
@@ -210,7 +210,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
 #endif // clang-format on
             }
 
-            BuildBasisFromDirection(dst, outMtx, src2);
+            BuildBasisFromDirection(dst, outMtx);
             fn_80042794((u8 *) src2 + 0x44, outMtx);
             slot44 = src2;
             M2C_FIELD(slot44, s32 *, 0x10) = (s32) (M2C_FIELD(slot44, s32 *, 0x10) | 0x08000000);
@@ -376,7 +376,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
             M2C_FIELD(markerRec, f32 *, 0x24) = dirNorm;
             M2C_FIELD(markerRec, f32 *, 0x28) = (f32) lbl_8029D504;
             M2C_FIELD(markerRec, f32 *, 0x2C) = dirBuf[2];
-            BuildBasisFromDirection((u8 *) markerRec + 0x24, xzBuf, (void *) (s32) dirNorm);
+            BuildBasisFromDirection((u8 *) markerRec + 0x24, xzBuf);
             fn_80042794((u8 *) slot1C + 0x44, xzBuf);
 
             /* Same delta pattern feeding ComputeXZDistance instead of

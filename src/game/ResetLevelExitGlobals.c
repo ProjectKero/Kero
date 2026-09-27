@@ -104,8 +104,10 @@ void *fn_80042794(void *dst, void *src) {
  * Builds an orthonormal basis looking along `dir` into the 4x4 matrix
  * `out`: row 2 is the normalized direction, row 0 is the up axis crossed
  * with it, row 1 is the direction crossed with row 0, each row's w is 0
- * and m[3][3] is 1 (row 3's xyz are left alone). Returns `out`. The third
- * argument is passed by every caller but not read.
+ * and m[3][3] is 1 (row 3's xyz are left alone). Returns `out`. Real
+ * signature confirmed via tools/audit_call_signatures.py: a would-be
+ * 3rd argument is never live-in at any of the 5 real call sites nor
+ * read by the body - fixed to the real 2-argument signature.
  *
  * NonMatching: 9/92 insns, a pure f1/f2 register-rotation tiebreak
  * confined to the SECOND CrossVec(&forward, &side, &up) inline-asm
@@ -115,7 +117,7 @@ void *fn_80042794(void *dst, void *src) {
  * m[4..7] store groups (9->23) - all regressed. Confirmed permuter
  * territory, not chased further this pass.
  */
-void *BuildBasisFromDirection(void *dir, void *out, void *unused) {
+void *BuildBasisFromDirection(void *dir, void *out) {
     f32 *m = (f32 *) out;
     Vec side;
     Vec up;

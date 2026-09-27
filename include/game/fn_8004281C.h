@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void *BuildBasisFromDirection(void *dir, void *out, void *unused);
+void *BuildBasisFromDirection(void *dir, void *out);
 
 #endif
