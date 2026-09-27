@@ -18,9 +18,6 @@
 #include "game/CosPoly.h"
 #include "game/SinPoly.h"
 
-extern const f32 lbl_8029FF08; /* 3.0f - this file's own pooled constant, shares its shape with game/ScreenFade.c's own DrawScreenFadeOverlay easing switch */
-extern const f32 lbl_8029FF0C; /* 2.0f */
-
 /**
  * @note Address: 0x8013F0F0
  * @note Size: 0x528
@@ -50,7 +47,7 @@ void DrawFadeState(FadeState *fadeState) {
     case 0:
         break;
     case 1:
-        t = (lbl_8029FF08 - lbl_8029FF0C * t) * (t * t);
+        t = (3.0f - 2.0f * t) * (t * t);
         break;
     case 2:
         t = SinPoly(3.1415927f * t * 0.5f);

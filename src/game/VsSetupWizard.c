@@ -2247,13 +2247,6 @@ void MaybeExitVsSetupState(void) {
  * per-group scopes to discourage MWCC from batching all 10 loads
  * together, or a permuter run scoped to just this block.
  */
-extern const f32 lbl_8029E4C8; /* -0.2f */
-extern const f32 lbl_8029E4CC; /* pi */
-extern const f32 lbl_8029E4AC; /* 0.0f */
-extern const f32 lbl_8029E4D0; /* 0.1f */
-extern const f32 lbl_8029E494; /* 1.0f */
-extern const f32 lbl_8029E4A4; /* 255.0f */
-
 void MaybeInitVsSetupState(void) {
     VsSetupStateRodata *table = &lbl_8014A740;
     void *saveSlot = g_currentSaveSlot;
@@ -2278,7 +2271,7 @@ void MaybeInitVsSetupState(void) {
     ResetFontAtlases();
     SetDvdReadMode(1);
     fn_800AD458(scene, &g_stateAssetTable[5], FALSE, NULL);
-    fn_80142330(unusedMtx.m, lbl_8029E4C8, lbl_8029E4CC, lbl_8029E4AC);
+    fn_80142330(unusedMtx.m, -0.2f, 3.1415927f, 0.0f);
     InitObjectPoolNodes(scene, w + 0x1CE4, 4);
 
     if ((u32) g_renderSlotHandleTable[0] != 0) {
@@ -2289,8 +2282,8 @@ void MaybeInitVsSetupState(void) {
         u8 *msgSlot = GetTextureCacheSlot(g_renderState.texBindingCache, texIndex);
         u8 alpha;
 
-        *(f32 *) (msgSlot + 0x14) = lbl_8029E4D0;
-        alpha = (u8) ((lbl_8029E494 - *(f32 *) (msgSlot + 0x14)) * lbl_8029E4A4);
+        *(f32 *) (msgSlot + 0x14) = 0.1f;
+        alpha = (u8) ((1.0f - *(f32 *) (msgSlot + 0x14)) * 255.0f);
         *(u8 *) (msgSlot + 3) = alpha;
         *(u8 *) (msgSlot + 0xF) = alpha;
         *(u16 *) (msgSlot + 0x1C) = (u16) (*(u16 *) (msgSlot + 0x1C) | 0x10);
