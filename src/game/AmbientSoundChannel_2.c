@@ -13,8 +13,6 @@
  * with (not conflicting with) this file's per-channel `loadedTrackId`
  * at slot [N]'s offset 4. */
 
-/* StopAmbientTrack's real body is not yet ported. */
-
 /**
  * @note Address: 0x800CC690
  * @note Size: 0xE0
