@@ -1827,42 +1827,13 @@ game/SetActorTexturedBlendState.c:
 game/GetSceneVec3Field.c:
 	.text       start:0x800ABDD4 end:0x800ABE0C
 
-game/ScanMaxActorHeight.c:
-	.text       start:0x800ABE0C end:0x800ABE58
-
-game/CopySceneSlotView.c:
-	.text       start:0x800ABE58 end:0x800ABF1C
-
-game/fn_800ABF1C.c:
-	.text       start:0x800ABF1C end:0x800ABF8C
-
-game/ActivateSceneView.c:
-	.text       start:0x800ABF8C end:0x800ABFE0
-
-game/fn_800ABFE0.c:
-	.text       start:0x800ABFE0 end:0x800AC024
-
-game/DrawRenderTree.c:
-	.text       start:0x800AC024 end:0x800ACD78
+game/Scene.c:
+	.text       start:0x800ABE0C end:0x800ADB64
 	.data       start:0x8024FCB8 end:0x8024FD18
+	.sdata2     start:0x8029ECE0 end:0x8029ED18
 
 game/sweep_data/sweep_data_8024FD18.c:
 	.data       start:0x8024FD18 end:0x8024FD40
-
-game/DrawAndTickChampionSceneFrame.c:
-	.text       start:0x800ACD78 end:0x800AD1C4
-
-game/DetachFlaggedSceneNodes.c:
-	.text       start:0x800AD1C4 end:0x800AD458
-
-game/fn_800AD458.c:
-	.text       start:0x800AD458 end:0x800AD6DC
-
-game/MaybeResetScene.c:
-	.text       start:0x800AD6DC end:0x800AD8F8
-
-game/InitScene.c:
-	.text       start:0x800AD8F8 end:0x800ADB64
 
 game/MaybeDrawActorMarkerGeometry.c:
 	.text       start:0x800ADB64 end:0x800ADFC4
