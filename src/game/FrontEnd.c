@@ -17,7 +17,6 @@
 #include "game/BindTextRenderState.h"
 #include "game/DrawText.h"
 #include "game/LanguagePreviewStrings.h"
-#include "game/sweep_data/sweep_data_80166828.h"
 #include "game/GetLanguage.h"
 #include "m2c_macros.h"
 #include "game/GameState.h"
@@ -75,6 +74,106 @@
 #include "game/FreeAllWidgetRecords.h"
 #include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/InitSoundEngineState.h"
+
+/* The hub's phase handlers (HubPhase order), followed by the front end's
+ * screen/UV rectangle layout that the draw functions index by offset. */
+void *g_hubTransitionHandlers[116] = {
+    (void*) RunHubTransitionLoadSequence,        /* HUB_PHASE_LOAD_SEQUENCE */
+    (void*) HubTransitionForwardToConfirm,       /* HUB_PHASE_FORWARD_TO_CONFIRM */
+    (void*) UpdateTitleScreenState,                   /* HUB_PHASE_TITLE_SCREEN */
+    (void*) UpdateMainMenuState,                      /* HUB_PHASE_MAIN_MENU */
+    (void*) UpdateSoundOptionsMenu,              /* HUB_PHASE_OPTIONS_MENU */
+    (void*) HubTransitionAwaitSaveSlotSelectLoad,/* HUB_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD */
+    (void*) HubTransitionFirstBoot,              /* HUB_PHASE_FIRST_BOOT */
+    (void*) HubTransitionEntry,                  /* HUB_PHASE_ENTRY */
+    (void*) UpdateLanguageSettingScreen,         /* HUB_PHASE_LANGUAGE_SETTING */
+    (void*) HubTransitionIdle,                   /* HUB_PHASE_IDLE */
+    (void*) 0x00000000, (void*) 0x020001e0, (void*) 0x00000000, (void*) 0x40003c00, (void*) 0x02000000, (void*) 0x028001e0,
+    (void*) 0x00000000, (void*) 0x10003c00, (void*) 0x020301a4, (void*) 0x026301c4, (void*) 0x34000000, (void*) 0x40000400,
+    (void*) 0x0016015f, (void*) 0x01360187, (void*) 0x10000000, (void*) 0x34000500, (void*) 0x0016015f, (void*) 0x01360187,
+    (void*) 0x10000500, (void*) 0x34000a00, (void*) 0x00230163, (void*) 0x012b0183, (void*) 0x10000a00, (void*) 0x31000e00,
+    (void*) 0x00230163, (void*) 0x012b0183, (void*) 0x10000e00, (void*) 0x31001200, (void*) 0x00230183, (void*) 0x012b01a3,
+    (void*) 0x10001200, (void*) 0x31001600, (void*) 0x00230183, (void*) 0x012b01a3, (void*) 0x10001600, (void*) 0x31001a00,
+    (void*) 0x002301a3, (void*) 0x012b01c3, (void*) 0x10001a00, (void*) 0x31001e00, (void*) 0x002301a3, (void*) 0x012b01c3,
+    (void*) 0x10001e00, (void*) 0x31002200, (void*) 0x41d80000, (void*) 0x43bd0000, (void*) 0x43998000, (void*) 0x43d10000,
+    (void*) 0x10002200, (void*) 0x33002700, (void*) 0x00c00090, (void*) 0x01c00150, (void*) 0x00000000, (void*) 0x40004000,
+    (void*) 0x00c00070, (void*) 0x01c00170, (void*) 0x00000000, (void*) 0x40004000, (void*) 0x00ca002e, (void*) 0x01ba005e,
+    (void*) 0x00000000, (void*) 0x1e000c00, (void*) 0x00ca002e, (void*) 0x01ba005e, (void*) 0x1e000c00, (void*) 0x3c001800,
+    (void*) 0x00fa00b4, (void*) 0x019a00dc, (void*) 0x00001800, (void*) 0x14002200, (void*) 0x00fa00b4, (void*) 0x019a00dc,
+    (void*) 0x00002200, (void*) 0x14002c00, (void*) 0x00f40102, (void*) 0x0194012a, (void*) 0x14002c00, (void*) 0x28003600,
+    (void*) 0x00f40102, (void*) 0x0194012a, (void*) 0x14003600, (void*) 0x28004000, (void*) 0xff35ff50, (void*) 0xff75ff78,
+    (void*) 0x38003600, (void*) 0x40004000, (void*) 0xff35fef6, (void*) 0xff75ff1e, (void*) 0x30003600, (void*) 0x38004000,
+    (void*) 0x00400181, (void*) 0x005801c1, (void*) 0x3c000000, (void*) 0x3f001000, (void*) 0x02280181, (void*) 0x024001c1,
+    (void*) 0x3c001000, (void*) 0x3f002000, (void*) 0x00580181, (void*) 0x022901c1, (void*) 0x3f000000, (void*) 0x40001000,
+    (void*) 0x000a000a, (void*) 0x004a0032, (void*) 0x3f000000, (void*) 0x40001000,
+};
+
+/* The front end's shared UI rectangle atlas. */
+TexturedRect lbl_80166828[60] = {
+    {192, 208, 448, 272, 0, 0, 16384, 16384},
+    {0, 0, 128, 64, 12288, 11520, 16384, 13568},
+    {180, 28, 460, 76, 768, 11264, 9728, 12800},
+    {27, 346, 91, 482, 14336, 2816, 16384, 7168},
+    {91, 346, 603, 434, 0, 0, 16384, 2816},
+    {78, 99, 262, 139, 0, 4608, 5888, 5888},
+    {78, 147, 262, 187, 5888, 4608, 11776, 5888},
+    {78, 195, 262, 235, 0, 5888, 5888, 7168},
+    {78, 243, 262, 283, 5888, 5888, 11776, 7168},
+    {78, 291, 262, 331, 7168, 8448, 13056, 9728},
+    {317, 142, 573, 190, 8192, 0, 16384, 1536},
+    {317, 142, 573, 190, 0, 0, 8192, 1536},
+    {317, 190, 573, 238, 8192, 0, 16384, 1536},
+    {317, 190, 573, 238, 0, 0, 8192, 1536},
+    {325, 99, 437, 139, 11776, 4608, 15360, 5888},
+    {325, 99, 437, 139, 11776, 5888, 15360, 7168},
+    {453, 99, 565, 139, 0, 7168, 3584, 8448},
+    {453, 99, 565, 139, 3584, 7168, 7168, 8448},
+    {330, 148, 362, 180, 15360, 4608, 16384, 5632},
+    {330, 148, 362, 180, 15360, 5632, 16384, 6656},
+    {330, 196, 362, 228, 15360, 4608, 16384, 5632},
+    {330, 196, 362, 228, 15360, 5632, 16384, 6656},
+    {325, 243, 437, 283, 7168, 7168, 10752, 8448},
+    {325, 243, 437, 283, 10752, 7168, 14336, 8448},
+    {453, 243, 565, 283, 0, 8448, 3584, 9728},
+    {453, 243, 565, 283, 3584, 8448, 7168, 9728},
+    {340, 289, 380, 329, 14336, 7168, 15616, 8448},
+    {340, 289, 380, 329, 12544, 9728, 13824, 11008},
+    {426, 289, 466, 329, 13056, 8448, 14336, 9728},
+    {426, 289, 466, 329, 13824, 9728, 15104, 11008},
+    {512, 289, 552, 329, 14336, 8448, 15616, 9728},
+    {512, 289, 552, 329, 15104, 9728, 16384, 11008},
+    {108, 363, 244, 411, 4608, 13312, 8960, 14848},
+    {288, 363, 436, 411, 0, 14848, 4736, 16384},
+    {467, 362, 571, 410, 8960, 12288, 12288, 13824},
+    {166, 422, 326, 454, 6912, 12800, 12032, 13824},
+    {381, 422, 477, 454, 3840, 12800, 6912, 13824},
+    {62, 94, 278, 142, 0, 1536, 6912, 3072},
+    {62, 94, 278, 142, 6912, 1536, 13824, 3072},
+    {317, 94, 445, 142, 0, 3072, 4096, 4608},
+    {317, 94, 445, 142, 4096, 3072, 8192, 4608},
+    {317, 238, 445, 286, 0, 3072, 4096, 4608},
+    {317, 238, 445, 286, 4096, 3072, 8192, 4608},
+    {317, 286, 405, 334, 8192, 3072, 11008, 4608},
+    {317, 286, 405, 334, 11008, 3072, 13824, 4608},
+    {52, 341, 564, 421, 0, 13824, 16384, 16384},
+    {564, 341, 588, 421, 0, 11264, 768, 13824},
+    {102, 358, 238, 406, 0, 9728, 4352, 11264},
+    {282, 358, 426, 406, 4352, 9728, 8960, 11264},
+    {462, 358, 574, 406, 8960, 9728, 12544, 11264},
+    {0, 0, 32, 24, 13824, 1536, 14848, 2304},
+    {0, 0, 32, 24, 13824, 2304, 14848, 3072},
+    {0, 0, 32, 24, 13824, 3072, 14848, 3840},
+    {0, 0, 32, 24, 13824, 3840, 14848, 4608},
+    {0, 0, 32, 24, 14848, 1536, 15872, 2304},
+    {0, 0, 32, 24, 14848, 2304, 15872, 3072},
+    {0, 0, 32, 24, 14848, 3072, 15872, 3840},
+    {0, 0, 32, 24, 14848, 3840, 15872, 4608},
+    {768, 1282, 260, 512, 1283, 260, 774, 1282},
+    {1796, 0, 70, 358, 250, 358, 430, 358},
+};
+s16 lbl_80166828_tail[6] = {
+    70, 380, 250, 380, 430, 380,
+};
 
 /* Real signature confirmed via game/DrawTiledScrollBackground.c's own
  * landed body - no header exists yet for it (this is its first real

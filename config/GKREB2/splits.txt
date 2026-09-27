@@ -146,18 +146,6 @@ game/SetActorReactionKindAndSwitchAnim.c:
 game/GameStates_2.c:
 	.data       start:0x80166494 end:0x80166658
 
-game/HubTransitionHandlers.c:
-	.data       start:0x80166658 end:0x80166828
-
-game/sweep_data/sweep_data_80166828.c:
-	.data       start:0x80166828 end:0x80166C58
-
-game/ActorInitValueHandlers.c:
-	.data       start:0x80166C58 end:0x80167448
-
-game/sweep_data/sweep_data_80167448.c:
-	.data       start:0x80167448 end:0x80167D18
-
 game/fn_80011418.c:
 	.text       start:0x80011418 end:0x8001149C
 
@@ -226,7 +214,14 @@ game/HubTransition.c:
 
 game/FrontEnd.c:
 	.text       start:0x80022DEC end:0x80025B60
+	.data       start:0x80166658 end:0x80166C58
 	.sdata2     start:0x8029CBC8 end:0x8029CC20
+
+game/ActorInitValueHandlers.c:
+	.data       start:0x80166C58 end:0x80167448
+
+game/sweep_data/sweep_data_80167448.c:
+	.data       start:0x80167448 end:0x80167D18
 
 game/ForwardExtraDataStateByte0x7A.c:
 	.text       start:0x80025B60 end:0x80025B74
