@@ -3614,12 +3614,25 @@ extern u8 lbl_8016E758[0x14];   /* 20-entry byte lookup, indexed by lbl_8016E73C
  * (set once before the loop). (2) the `discard` bit-extraction was a
  * hand-derived (and wrong-shaped) expression splitting `time` into a
  * separate `timeLo`; retail's real disasm (`rotlwi`+`rlwimi`) is a
- * genuine 64-bit rotate-left-by-0x1B of the whole `s64 time` value,
- * masked to 6 bits - now written as a literal 64-bit rotate idiom
- * (`(time << 0x1B) | (time >> (64 - 0x1B))`), which MWCC recognizes and
- * compiles back to the same rotlwi/rlwimi pair. (3) the `used[0x28]`
- * zero-init was a hand-written byte loop; retail's real call is
- * `memset(used, 0, 0x28)`. */
+ * genuine 64-bit rotate of the whole `s64 time` value, masked to 6
+ * bits - now written as a literal 64-bit rotate idiom, which MWCC
+ * recognizes and compiles back to the same rotrwi/rlwimi pair. (3) the
+ * `used[0x28]` zero-init was a hand-written byte loop; retail's real
+ * call is `memset(used, 0, 0x28)`.
+ *
+ * CORRECTED 2026-09-27: the rotate above was still wrong-directioned -
+ * retail's own `rotrwi rHi, rHi, 5` + `rlwimi ..., 27, 0, 4` is a
+ * rotate RIGHT by 5, not the previously-written rotate LEFT by 0x1B
+ * (27) - mathematically a rotate-left-by-59, not the same operation.
+ * Fixed to `(time >> 5) | (time << 59)`; raw_bytes_match confirmed the
+ * rotate instruction pair now matches exactly (was a genuine, silently
+ * wrong runtime-behavior bug, not just a cosmetic gap - this reseeds
+ * MTRandom by discarding a `time`-derived count of draws, so the wrong
+ * rotate would desync the whole subsequent random sequence from
+ * retail). Remaining 13/53-insn residual is a register-naming tie plus
+ * one extra `li r0,0x3f`-vs-`andi.` instruction-form choice for the
+ * final 6-bit mask - tried a named/volatile mask local, no effect; not
+ * chased further this pass. */
 void SeedNewGameRandomOrder(void) {
     u16 seed;
     s64 time;
@@ -3633,7 +3646,7 @@ void SeedNewGameRandomOrder(void) {
     worldOffset = ((u32) seed % 5) * 8;
 
     time = OSGetTime();
-    discard = (s32) (((u64) time << 0x1B) | ((u64) time >> (64 - 0x1B))) & 0x3F;
+    discard = (s32) (((u64) time >> 5) | ((u64) time << (64 - 5))) & 0x3F;
     for (; discard != 0; discard--) {
         MTRandom();
     }
