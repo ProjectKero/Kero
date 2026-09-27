@@ -6,12 +6,6 @@
 #include "game/CardWorkerThread.h"
 #include "game/CardFileRecordScan.h"
 
-/* Real callees (game/CardFileRecordScan.c) that opcodes 4/8 below
- * delegate to entirely - outside this cluster's own former
- * 0x800AE764-0x800AF1C4 gap, but part of the same cluster (see
- * include/game/CardWorkerState.h). See game/CardWorkerJobs.c's own top
- * comment for their submit-side wrappers. */
-
 /**
  * @note Address: 0x800AE804
  * @note Size: 0xA0
@@ -32,65 +26,140 @@ s32 StartCardWorkerThread(u8 *stackBase, u32 stackSize, OSPriority priority) {
     return OSResumeThread(&g_cardWorkerThread);
 }
 
+static inline s32 MountCard(s32 channel, void *workArea) {
+    s32 result;
+
+    OSLockMutex(&g_cardWorkerState.recordMutex);
+    g_cardWorkerState.recordCount = 0;
+    OSUnlockMutex(&g_cardWorkerState.recordMutex);
+    g_cardWorkerState.freeBlockCount = 0;
+    g_cardWorkerState.freeBytes = 0;
+    g_cardWorkerState.jobSize = CARD_WORKAREA_SIZE;
+    result = CARDMount(channel, workArea, NULL);
+    switch (result) {
+        case CARD_RESULT_READY:
+        case CARD_RESULT_BROKEN: {
+            s32 status = CARDGetSectorSize(channel, &g_cardWorkerState.sectorSize);
+            if (status < 0) {
+                return status;
+            }
+            result = CARDCheck(channel);
+            break;
+        }
+        case CARD_RESULT_ENCODING: {
+            s32 status = CARDGetSectorSize(channel, &g_cardWorkerState.sectorSize);
+            if (status < 0) {
+                return status;
+            }
+            break;
+        }
+    }
+    if (result == CARD_RESULT_READY) {
+        result = CARDFreeBlocks(channel, &g_cardWorkerState.freeBytes, &g_cardWorkerState.freeBlockCount);
+    }
+    return result;
+}
+
+static inline s32 UnmountCard(s32 channel) {
+    OSLockMutex(&g_cardWorkerState.recordMutex);
+    g_cardWorkerState.recordCount = 0;
+    OSUnlockMutex(&g_cardWorkerState.recordMutex);
+    return CARDUnmount(channel);
+}
+
+static inline s32 FormatCard(s32 channel) {
+    s32 result;
+
+    OSLockMutex(&g_cardWorkerState.recordMutex);
+    g_cardWorkerState.recordCount = 0;
+    OSUnlockMutex(&g_cardWorkerState.recordMutex);
+    g_cardWorkerState.jobSize = CARD_WORKAREA_SIZE;
+    result = CARDFormat(channel);
+    if (result == CARD_RESULT_READY) {
+        result = CARDFreeBlocks(channel, &g_cardWorkerState.freeBytes, &g_cardWorkerState.freeBlockCount);
+    }
+    return result;
+}
+
+static inline s32 DeleteCardFile(s32 channel, s32 fileNo) {
+    CardFileRecord *record;
+    s32 result;
+
+    g_cardWorkerState.jobSize = 0x4000;
+    result = CARDFastDelete(channel, fileNo);
+    if (result < 0) {
+        return result;
+    }
+    record = g_cardWorkerState.records;
+    if (record != NULL) {
+        for (; record < g_cardWorkerState.records + g_cardWorkerState.recordCount; record++) {
+            if (record->fileNo == fileNo) {
+                OSLockMutex(&g_cardWorkerState.recordMutex);
+                memmove(record, record + 1,
+                        (u8 *) (g_cardWorkerState.records + g_cardWorkerState.recordCount) - (u8 *) (record + 1));
+                g_cardWorkerState.recordCount--;
+                DCStoreRange(record, (u8 *) (g_cardWorkerState.records + g_cardWorkerState.recordCount) - (u8 *) record);
+                OSUnlockMutex(&g_cardWorkerState.recordMutex);
+            }
+        }
+    }
+    return CARDFreeBlocks(channel, &g_cardWorkerState.freeBytes, &g_cardWorkerState.freeBlockCount);
+}
+
+static inline s32 ReadCardFileById(s32 channel, s32 fileNo, void *buffer) {
+    CARDStat stat;
+    CARDFileInfo fileInfo;
+    s32 result;
+
+    result = CARDGetStatus(channel, fileNo, &stat);
+    if (result < 0) {
+        return result;
+    }
+    result = CARDFastOpen(channel, fileNo, &fileInfo);
+    if (result < 0) {
+        return result;
+    }
+    g_cardWorkerState.jobSize = stat.length;
+    result = CARDRead(&fileInfo, buffer, stat.length, 0);
+    CARDClose(&fileInfo);
+    return result;
+}
+
+static inline s32 ReadCardFileByName(s32 channel, CARDStat *fileStat, void *buffer) {
+    CARDFileInfo fileInfo;
+    s32 result;
+
+    result = CARDOpen(channel, fileStat->fileName, &fileInfo);
+    if (result < 0) {
+        return result;
+    }
+    g_cardWorkerState.jobSize = fileStat->length;
+    result = CARDRead(&fileInfo, buffer, fileStat->length, 0);
+    CARDClose(&fileInfo);
+    return result;
+}
+
 /**
  * @note Address: 0x800AE8A4
  * @note Size: 0x3D0
- * @note Match: 82.05% (fuzzy)
+ * @note Match: 99.69% (fuzzy)
  *
- * The card-job worker thread's own entry point (started by
- * StartCardWorkerThread above, running until opcode 9 -
- * StopCardWorkerThread.c - sets its exit flag). Loops forever:
- * waits on g_cardWorkerState.cond until a job is submitted (`channel`
- * != -1, by any game/CardWorkerJobs.c wrapper or
- * StopCardWorkerThread), snapshots the job's own
- * channel/opcode/arg1/arg2 fields, unlocks, then dispatches on `opcode`
- * via the real retail jumptable_8024FD18 (10 entries, opcodes 0-9) to do
- * the actual dolphin/card.h CARD call. Once the dispatched case
- * completes, re-locks, caches its result into `g_cardWorkerState.result`
- * and resets `g_cardWorkerState.channel` back to -1 (idle) before
- * looping back to wait for the next job.
+ * The card worker thread: waits until a job is submitted (`channel` != -1),
+ * copies its channel/opcode/args, runs it, then stores its result and marks
+ * the queue idle again. Job 0 does nothing and reports the previous job's
+ * result again; job 9 (StopCardWorkerThread) ends the thread. Jobs 1-3 also
+ * clear the directory cache.
  *
- * Opcode 0 is a genuine no-op (falls straight through to the
- * result-store/reset tail without assigning a fresh result - retail
- * reuses whatever the PREVIOUS iteration's result register happened to
- * hold; reproduced here as `result` never being reset at the top of the
- * loop either, matching that same stale-value-on-opcode-0 behavior).
- * Opcodes 4 and 8 delegate entirely to 2 near-identically-sized
- * (0x51C/0x518) worker functions (ScanCardFileRecords/
- * WriteCardFileByName, game/CardFileRecordScan.c) outside this
- * cluster's own address range - a directory-scan/rebuild job and a
- * write-via-temp-file-then-rename job, respectively (opcode 4's own
- * SubmitCardScanRecordsJob wrapper - was SubmitCardWriteJob -
- * and SubmitCardWriteByNameJob are the only 2 submit-side wrappers
- * that don't pre-cache GetCardXferred(), consistent with neither
- * being a simple single-shot CARD read/write). `records`/`recordCount`
- * (the 0x5B40-stride save-record array touched by opcode 5's DELETE
- * case) are written by both of those 2 functions - see
- * include/game/CardWorkerState.h's own top comment and
- * game/CardFileRecordScan.c's own CardFileRecord writeup.
- *
- * Real logic and every CARD call/argument independently
- * cross-checked against this file's own real callers (dozens of
- * game/fn_8009*.c and game/sweep/*.c save-screen sub-state handlers,
- * see game/CardWorkerJobs.c for the per-opcode wrapper argument shapes
- * those confirm) and against dolphin/card.h's real prototypes. Every
- * one of the 10 opcode cases lines up address-for-address with retail's
- * own per-case boundaries (cross-checked case by case against direct
- * disasm of the retail object) except cases 5/6/7, each 1-3 instructions
- * short: retail keeps an early-failure branch as 2 instructions
- * (`bf <cond>,+8; b <tail>`) where this compiles to 1 (`b<cond> <tail>`
- * directly) - a genuine branch-shape tie on the early-exit checks inside
- * CARDFastDelete's post-check (case 5) and the CARDGetStatus/CARDFastOpen
- * chains (case 6) and CARDOpen chain (case 7), not a logic gap. 936/976
- * bytes present; not chased instruction-by-instruction the way the small
- * submit wrappers in game/CardWorkerJobs.c were, given this function's
- * size (~244 instructions).
+ * Residual: callee-saved register assignment only (arg1 and the hoisted
+ * &sectorSize trade registers).
  */
 void *CardWorkerThreadMain(void *arg) {
-    BOOL exit;
+    s32 arg1;
+    s32 arg2;
+    int channel;
+    s32 opcode;
     s32 result;
-    s32 channel, opcode, arg1, arg2;
-    u8 *record;
+    BOOL exit;
 
     exit = FALSE;
     while (!exit) {
@@ -107,124 +176,31 @@ void *CardWorkerThreadMain(void *arg) {
         switch (opcode) {
             case 0:
                 break;
-
-            case 1: { /* MOUNT */
-                s32 mountResult;
-
-                OSLockMutex(&g_cardWorkerState.recordMutex);
-                g_cardWorkerState.recordCount = 0;
-                OSUnlockMutex(&g_cardWorkerState.recordMutex);
-                g_cardWorkerState.jobSize = CARD_WORKAREA_SIZE;
-                mountResult = CARDMount(channel, (void *) arg2, NULL);
-                if (mountResult == CARD_RESULT_BROKEN) {
-                    result = CARDGetSectorSize(channel, &g_cardWorkerState.sectorSize);
-                    if (result < 0) {
-                        break;
-                    }
-                    mountResult = CARDCheck(channel);
-                } else if (mountResult >= CARD_RESULT_BROKEN) {
-                    if (mountResult == 0) {
-                        result = CARDGetSectorSize(channel, &g_cardWorkerState.sectorSize);
-                        if (result < 0) {
-                            break;
-                        }
-                        mountResult = CARDCheck(channel);
-                    }
-                } else if (mountResult == CARD_RESULT_ENCODING) {
-                    result = CARDGetSectorSize(channel, &g_cardWorkerState.sectorSize);
-                    if (result < 0) {
-                        break;
-                    }
-                }
-                if (mountResult == 0) {
-                    mountResult = CARDFreeBlocks(channel, &g_cardWorkerState.freeBytes, &g_cardWorkerState.freeBlockCount);
-                }
-                result = mountResult;
+            case 1:
+                result = MountCard(channel, (void *) arg2);
                 break;
-            }
-
-            case 2: /* UNMOUNT */
-                OSLockMutex(&g_cardWorkerState.recordMutex);
-                g_cardWorkerState.recordCount = 0;
-                OSUnlockMutex(&g_cardWorkerState.recordMutex);
-                result = CARDUnmount(channel);
+            case 2:
+                result = UnmountCard(channel);
                 break;
-
-            case 3: /* FORMAT */
-                g_cardWorkerState.jobSize = CARD_WORKAREA_SIZE;
-                result = CARDFormat(channel);
-                if (result == 0) {
-                    result = CARDFreeBlocks(channel, &g_cardWorkerState.freeBytes, &g_cardWorkerState.freeBlockCount);
-                }
+            case 3:
+                result = FormatCard(channel);
                 break;
-
-            case 4: /* delegates to ScanCardFileRecords - see this file's own top comment */
-                result = ScanCardFileRecords(channel, (void *) arg2);
+            case 4:
+                result = ScanCardFileRecords(channel, (CardFileRecord *) arg2);
                 break;
-
-            case 5: /* DELETE */
-                g_cardWorkerState.jobSize = 0x4000;
-                {
-                    s32 status = CARDFastDelete(channel, arg1);
-                    if (status >= 0) {
-                        record = (u8 *) g_cardWorkerState.records;
-                        if (record != NULL) {
-                            while (record < (u8 *) g_cardWorkerState.records + g_cardWorkerState.recordCount * 0x5B40) {
-                                if (*(s32 *) (record + 0x5A40) == channel) {
-                                    OSLockMutex(&g_cardWorkerState.recordMutex);
-                                    memmove(record, record + 0x5B40,
-                                            (u8 *) g_cardWorkerState.records + g_cardWorkerState.recordCount * 0x5B40 - (record + 0x5B40));
-                                    g_cardWorkerState.recordCount -= 1;
-                                    DCStoreRange(record, (u8 *) g_cardWorkerState.records + g_cardWorkerState.recordCount * 0x5B40 - record);
-                                    OSUnlockMutex(&g_cardWorkerState.recordMutex);
-                                }
-                                record += 0x5B40;
-                            }
-                        }
-                        status = CARDFreeBlocks(channel, &g_cardWorkerState.freeBytes, &g_cardWorkerState.freeBlockCount);
-                    }
-                    result = status;
-                }
+            case 5:
+                result = DeleteCardFile(channel, arg1);
                 break;
-
-            case 6: { /* READ by index */
-                CARDStat stat;
-                CARDFileInfo fileInfo;
-                s32 status;
-
-                status = CARDGetStatus(channel, arg1, &stat);
-                if (status >= 0) {
-                    status = CARDFastOpen(channel, arg1, &fileInfo);
-                    if (status >= 0) {
-                        g_cardWorkerState.jobSize = stat.length;
-                        status = CARDRead(&fileInfo, (void *) arg2, stat.length, 0);
-                        CARDClose(&fileInfo);
-                    }
-                }
-                result = status;
+            case 6:
+                result = ReadCardFileById(channel, arg1, (void *) arg2);
                 break;
-            }
-
-            case 7: { /* READ by name - arg1 is the caller's own CARDStat (see include/game/CardWorkerJobs.h) */
-                CARDFileInfo fileInfo;
-                CARDStat *fileStat = (CARDStat *) arg1;
-                s32 status;
-
-                status = CARDOpen(channel, fileStat->fileName, &fileInfo);
-                if (status >= 0) {
-                    g_cardWorkerState.jobSize = fileStat->length;
-                    status = CARDRead(&fileInfo, (void *) arg2, fileStat->length, 0);
-                    CARDClose(&fileInfo);
-                }
-                result = status;
+            case 7:
+                result = ReadCardFileByName(channel, (CARDStat *) arg1, (void *) arg2);
                 break;
-            }
-
-            case 8: /* delegates to WriteCardFileByName - see this file's own top comment */
+            case 8:
                 result = WriteCardFileByName(channel, (CARDStat *) arg1, (void *) arg2);
                 break;
-
-            case 9: /* stop - see game/StopCardWorkerThread.c */
+            case 9:
                 result = 0;
                 exit = TRUE;
                 break;

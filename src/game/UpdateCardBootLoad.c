@@ -37,7 +37,7 @@ extern char kRibbitKingSaveMagic2[11]; /* "RibbitKing\0" - a 3rd copy of the sam
  * check - see game/GameBoot.c's own GameHeapAlloc call): `records`
  * (CardFileRecord[CARD_MAX_FILE] at +0xC0) - the scanned directory
  * (game/CardFileRecordScan.c). Case 4's own
- * `cardState->records[i].fileNo`/`.statBytes` access is what closed this
+ * `cardState->records[i].fileNo`/`.stat` access is what closed this
  * function's last register-allocation tie: the struct's own array field lets
  * MWCC materialize the same loop-invariant `raw+0xC0` base pointer retail's
  * real source used, which a manually cast-and-indexed
@@ -137,7 +137,7 @@ void UpdateCardBootLoad(BootCardState *cardState) {
 
     case 4:
         for (i = 0; i < cardState->recordCount; i++) {
-            if (strcmp((char *) cardState->records[i].statBytes, kRibbitKingSaveMagic2) == 0) {
+            if (strcmp(cardState->records[i].stat.fileName, kRibbitKingSaveMagic2) == 0) {
                 break;
             }
         }

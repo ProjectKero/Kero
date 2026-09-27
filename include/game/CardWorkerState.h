@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/os.h>
+#include "game/CardFileRecordScan.h"
 
 /* Real struct backing the whole previously-unclaimed 0x800AE764-0x800AF1C4
  * .text gap - see game/StopCardWorkerThread.c, game/CardWorkerThread.c
@@ -12,7 +13,7 @@
  * (game/CardWorkerJobs.c, game/StopCardWorkerThread.c) hand a
  * (channel, opcode, arg1, arg2) tuple to a single background OSThread
  * (g_cardWorkerThread, started by StartCardWorkerThread) that
- * dispatches on `opcode` via jumptable_8024FD18 and does the actual
+ * dispatches on `opcode` and does the actual
  * dolphin/card.h CARD* call (CARDMount/CARDUnmount/CARDFormat/
  * CARDFastDelete/CARDGetStatus+CARDFastOpen+CARDRead/CARDOpen+CARDRead,
  * see game/CardWorkerThread.c's own CardWorkerThreadMain). Opcode 9
@@ -27,16 +28,9 @@
  * current names across the save-screen state-handler cluster - but
  * their doc comments now point back here.
  *
- * `records`/`recordCount` are read (never written) by the DELETE job
- * (game/CardWorkerJobs.c's SubmitCardDeleteJob's worker-side case) to
- * shift the game's own 0x5B40-stride save-record array down over a
- * deleted slot - the same record stride game/fn_8009E0C4.c/
- * game/ValidateSaveRecordMagicChecksum.c's own save-magic-scan loops already established, and
- * the same stride game/CardFileRecordScan.c's own CardFileRecord struct
- * confirms field-by-field. Both fields are WRITTEN by that file's 2
- * functions (ScanCardFileRecords/WriteCardFileByName,
- * opcodes 4/8's own callees - see game/CardWorkerThread.c's own
- * comment). */
+ * `records`/`recordCount` are the directory cache: rebuilt by job 4
+ * (ScanCardFileRecords), updated by job 8 (WriteCardFileByName), compacted
+ * by job 5 (delete) and cleared by jobs 1-3. */
 typedef struct CardWorkerState {
     OSMutex mutex;      /* +0x00: guards every field below except recordMutex's own group */
     OSCond cond;         /* +0x18: signaled by every SubmitCardJob call, waited on by the worker thread */
@@ -55,8 +49,7 @@ typedef struct CardWorkerState {
                                       * a READ job. Exact unifying meaning (a scratch-buffer-size hint vs. a
                                       * progress-bar denominator) not confirmed. */
     OSMutex recordMutex;             /* +0x48: guards `records`/`recordCount` below (separate from `mutex`) */
-    void *records;                    /* +0x60: base pointer to the 0x5B40-stride save-record array; writer
-                                        * not yet found (see top comment) */
+    CardFileRecord *records;          /* +0x60: scanned directory cache (see ScanCardFileRecords) */
     s32 recordCount;                  /* +0x64: number of valid entries in `records` */
 } CardWorkerState;
 

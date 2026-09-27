@@ -166,31 +166,13 @@ s32 SubmitCardFormatJob(s32 channel) {
 /**
  * @note Address: 0x800AEFDC
  * @note Size: 0x9C
- * @note Match: 84.36% (fuzzy)
+ * @note Match: 99.69% (fuzzy)
  *
- * Submits opcode 4 to the card worker thread - delegates entirely to
- * ScanCardFileRecords(channel, data) (game/CardFileRecordScan.c).
- * Despite this wrapper's former name (SubmitCardWriteJob) - a guess
- * made before ScanCardFileRecords's own real body was recovered -
- * opcode 4 does not write a card file at all: it (re)scans the whole
- * CARD directory into `data` (the caller's own CARD_MAX_FILE-sized
- * record-cache buffer) and rebuilds g_cardWorkerState.records from
- * scratch. Unlike every other wrapper in this file, this one does NOT
- * cache GetCardXferred() before signaling - consistent with a
- * directory scan having no single in-flight byte-transfer count to
- * snapshot, unlike an actual read/write job.
+ * Submits job 4: ScanCardFileRecords(channel, data), rebuilding the
+ * directory cache into `data` (CARD_MAX_FILE CardFileRecords). Unlike the
+ * read/write jobs it doesn't snapshot GetCardXferred().
  *
- * Real logic 100% confirmed - a genuine register-count tie, not a
- * logic gap (152/156 bytes present, 3 words differ). Retail keeps
- * `channel`, `data` and the local "submitted" result in 3
- * separate registers (r29/r30/r31) for the whole function; every other
- * wrapper in this file has a GetCardXferred() call between storing
- * its 2nd argument and setting the result to 0, and MWCC coalesces the
- * 2nd argument's now-dead register into the result there - this is the
- * one wrapper with no such call, and no C shape tried (separate
- * `result` local, declared with/without an initializer, assigned at
- * different points in the block) reproduces retail's non-coalesced
- * 3-register allocation instead of collapsing to 2.
+ * Residual: the `li` for 0 is scheduled after the one for the opcode.
  */
 s32 SubmitCardScanRecordsJob(s32 channel, void *data) {
     s32 result;
@@ -201,10 +183,9 @@ s32 SubmitCardScanRecordsJob(s32 channel, void *data) {
     } else {
         g_cardWorkerState.channel = channel;
         g_cardWorkerState.opcode = 4;
-        g_cardWorkerState.arg1 = 0;
+        g_cardWorkerState.arg1 = result = 0;
         g_cardWorkerState.arg2 = (s32) data;
         g_cardWorkerState.result = -1;
-        result = 0;
         OSSignalCond(&g_cardWorkerState.cond);
     }
     OSUnlockMutex(&g_cardWorkerState.mutex);

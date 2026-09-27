@@ -6,135 +6,56 @@
 #include "game/CardWorkerState.h"
 #include "game/CardFileRecordScan.h"
 
-/* CardFileRecord is now declared in this file's own header
- * (include/game/CardFileRecordScan.h) - game/UpdateCardBootLoad.c's own
- * boot-time RibbitKing-save search is a 2nd real consumer. See that
- * header for the full field-by-field derivation this comment used to
- * carry.
- *
- * `iconFrameStartTick`/`iconFrameImageIndex` are a real 14-entry (not
- * 8-entry - CARD_ICON_MAX is the SDK's own per-image limit, not the
- * animation's total displayed-frame count) parallel-array icon
- * animation table: up to CARD_ICON_MAX (8) forward frames from
- * CARDGetIconSpeed()/CARDGetIconFormat(), plus up to CARD_ICON_MAX - 2
- * (6) more mirrored frames appended when CARDGetIconAnim() is
- * CARD_STAT_ANIM_BOUNCE (see the icon-table-building comment above
- * WriteCardFileByName below) -
- * 8 + 6 = 14, matching this field's real confirmed size (0x5AEC-0x5AB4
- * and 0x5B24-0x5AEC both equal 0x38 = 14 s32 entries). `iconCursor`
- * accumulates by `CARDGetIconSpeed(...) * 4` per forward frame (a
- * duration-tick accumulator, not a byte offset - no icon pixel data is
- * ever read back out of this table) - each entry's "start tick" doubles
- * as that frame's cumulative duration marker for whatever's driving the
- * save-select icon animation, and `iconFrameImageIndex` says which of
- * the CARDGetIconFormat()-described unique decoded images to show for
- * that frame (multiple consecutive display frames can share one
- * underlying image - a genuine SDK-level animation compression, not a
- * Kero invention). This exact interpretation of "tick accumulator" vs.
- * "byte offset" is inferred from the *4 stride and the SPEED_FAST/
- * MIDDLE/SLOW value semantics, not independently verified against
- * hardware. Bytes 0x5B24-0x5B40 are never written by either function
- * below.
- */
+#define TRUNC(n, a) (((u32) (n)) & ~((a) - 1))
 
-/* Both functions below build the same icon animation table
- * (`iconCursor`/`iconFrameStartTick`/`iconFrameImageIndex`) from a
- * CARDStat's own CARDGetIconSpeed()/CARDGetIconFormat()/CARDGetIconAnim()
- * fields, each with its OWN inlined copy in retail (a confirmed real
- * retail duplication, not a compiler inlining artifact - see
- * kero_branch_duplication_pattern memory), so it's duplicated here too
- * rather than factored into a shared call (a real call would drop
- * register pressure across the call boundary retail doesn't have,
- * regressing the match further).
- *
- * Forward pass: walks display frames 0..CARD_ICON_MAX-1, stopping at the
- * first CARD_STAT_SPEED_END (0) speed code. Each forward frame records
- * the current `iconCursor` tick and its unique-image index (frame N's
- * image index only advances past the previous frame's when
- * CARDGetIconFormat() at that index is non-NONE - consecutive frames
- * with a NONE format share the prior frame's already-decoded image).
- *
- * Bounce pass (CARDGetIconAnim() == CARD_STAT_ANIM_BOUNCE, needs more
- * than 2 forward frames): appends `frameCount - 2` more entries mirroring
- * frames `frameCount - 2` down to `1` (excluding both endpoints so the
- * turnaround doesn't hold a frame for 2 consecutive ticks), continuing
- * the SAME `iconCursor` tick accumulation. */
+/* Both functions build the record's icon animation table: one entry per
+ * displayed frame, holding the frame's start tick (`iconCursor` advances by
+ * 4 * the frame's CARDGetIconSpeed()) and which icon image it shows. A
+ * CARD_STAT_ANIM_BOUNCE icon appends frames count-2 down to 1 in reverse,
+ * so a full table is 8 + 6 = 14 entries. */
 
 /**
  * @note Address: 0x800AF1D4
  * @note Size: 0x518
- * @note Match: 53.96% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * Worker-thread callee for job opcode 8 (game/CardWorkerThread.c's own
- * CardWorkerThreadMain, submitted by
- * SubmitCardWriteByNameJob) - writes `data` to the CARD file named
- * `fileStat->fileName`, using a "write to a temp backup name, then
- * delete-and-rename" scheme so a card pull mid-write can never leave the
- * real file truncated: any existing file with the target name is looked
- * up (but not deleted yet), the new data is written to a '~'-prefixed
- * temp file, the OLD file is only deleted once the new one is confirmed
- * written and stat'd, and finally the temp file is renamed to the real
- * name. ScanCardFileRecords (fn_800AF6EC, opcode 4's own callee) is
- * this scheme's recovery half - it looks for leftover '~' files left
- * behind by an interrupted write and either finishes the rename or
- * deletes them.
- *
- * On success (and once g_cardWorkerState.records has been populated by a
- * prior ScanCardFileRecords call), also updates - or appends - this
- * file's own in-memory CardFileRecord: copies the comment out of `data`,
- * copies `fileStat` itself (see CardFileRecord's own top comment for why
- * only 0x6C of its 0x70 bytes), rebuilds the icon animation table (see
- * the inline comment above that block) when `fileStat` describes a
- * banner or icon, and records the new CARDStat's own real fileNo.
- *
- * Real logic and every CARD call/struct offset independently confirmed
- * (CARDStat/CARDFileInfo field offsets against dolphin/card.h's own real
- * struct layout, CARD_RESULT_NAMETOOLONG/CARD_RESULT_FATAL_ERROR against
- * dolphin/card.h's own real result codes) - see this file's own m2c-fed
- * first pass and CardFileRecord's top comment for the reasoning chain.
- *
- * NonMatching, ~54% fuzzy match. Control flow, every branch condition and
- * every CARD call/argument line up with retail one-for-one (cross-checked
- * against the retail disasm instruction-by-instruction, not just m2c's
- * guess) - the residual is register allocation and instruction selection
- * (retail keeps noticeably more values live across this function - a
- * 16-register stmw prologue vs this port's 7 - most visible in the
- * existing-record search loop and the icon-table block), not a logic
- * gap. Not chased further given the size (~330 real instructions across
- * this pair) - a genuine target for a future permuter/register-tiebreak
- * pass.
+ * Card worker job 8: writes `data` to the file named `fileStat->fileName`
+ * without ever leaving a truncated file behind. The data goes to a
+ * '~'-prefixed temp file first; only once that is written and its status
+ * set is the old file deleted and the temp file renamed into place (see
+ * ScanCardFileRecords for the recovery side). When a directory cache is
+ * loaded, the file's CardFileRecord is updated, or appended if new.
  */
-s32 WriteCardFileByName(s32 channel, CARDStat *fileStat, void *data) {
+s32 WriteCardFileByName(int channel, CARDStat *fileStat, void *data) {
     char realName[CARD_FILENAME_MAX + 1];
     char tempName[CARD_FILENAME_MAX + 1];
-    s32 oldFileNo;
     CARDFileInfo fileInfo;
+    s32 fileNo;
+    s32 oldFileNo;
     s32 result;
     CardFileRecord *record;
     CardFileRecord *end;
-    s32 frameCount;
-    s32 uniqueIndex;
-    s32 speed;
-    s32 reverseCount;
-    s32 srcIndex;
-    s32 destIndex;
+    s32 image;
+    s32 n;
     s32 i;
+    s32 j;
+    s32 speed;
 
     strncpy(realName, fileStat->fileName, CARD_FILENAME_MAX);
-    realName[CARD_FILENAME_MAX] = 0;
+    realName[CARD_FILENAME_MAX] = '\0';
     if (strlen(realName) >= CARD_FILENAME_MAX) {
         return CARD_RESULT_NAMETOOLONG;
     }
-    if ((u8) realName[0] == '~') {
+    if (realName[0] == '~') {
         return CARD_RESULT_FATAL_ERROR;
     }
 
     tempName[0] = '~';
     strncpy(tempName + 1, fileStat->fileName, CARD_FILENAME_MAX - 1);
-    tempName[CARD_FILENAME_MAX] = 0;
+    tempName[CARD_FILENAME_MAX] = '\0';
 
     oldFileNo = -1;
-    if (CARDOpen(channel, realName, &fileInfo) == 0) {
+    if (CARDOpen(channel, realName, &fileInfo) == CARD_RESULT_READY) {
         oldFileNo = fileInfo.fileNo;
         CARDClose(&fileInfo);
     }
@@ -148,14 +69,10 @@ s32 WriteCardFileByName(s32 channel, CARDStat *fileStat, void *data) {
     if (result < 0) {
         return result;
     }
-
-    result = CARDWrite(&fileInfo, data, (s32) fileStat->length, 0);
+    fileNo = fileInfo.fileNo;
+    result = CARDWrite(&fileInfo, data, fileStat->length, 0);
     CARDClose(&fileInfo);
-    if (result < 0) {
-        return result;
-    }
-    result = CARDSetStatus(channel, fileInfo.fileNo, fileStat);
-    if (result < 0) {
+    if (result < 0 || (result = CARDSetStatus(channel, fileNo, fileStat)) < 0) {
         return result;
     }
 
@@ -177,21 +94,22 @@ s32 WriteCardFileByName(s32 channel, CARDStat *fileStat, void *data) {
 
     OSLockMutex(&g_cardWorkerState.recordMutex);
     if (oldFileNo == -1) {
-        record = (CardFileRecord *) g_cardWorkerState.records + g_cardWorkerState.recordCount;
-        g_cardWorkerState.recordCount += 1;
+        record = g_cardWorkerState.records + g_cardWorkerState.recordCount;
+        g_cardWorkerState.recordCount++;
     } else {
-        end = (CardFileRecord *) g_cardWorkerState.records + g_cardWorkerState.recordCount;
-        record = (CardFileRecord *) g_cardWorkerState.records;
-        while (record < end && record->fileNo != oldFileNo) {
-            record += 1;
+        end = g_cardWorkerState.records + g_cardWorkerState.recordCount;
+        for (record = g_cardWorkerState.records; record < end; record++) {
+            if (record->fileNo == oldFileNo) {
+                break;
+            }
         }
         if (record == end) {
-            g_cardWorkerState.recordCount += 1;
+            g_cardWorkerState.recordCount++;
         }
     }
 
     memset(record->comment, 0, sizeof(record->comment));
-    if (fileStat->commentAddr <= fileStat->length - 0x40) {
+    if (fileStat->commentAddr <= fileStat->length - sizeof(record->comment)) {
         memmove(record->comment, (u8 *) data + fileStat->commentAddr, sizeof(record->comment));
     }
 
@@ -200,36 +118,33 @@ s32 WriteCardFileByName(s32 channel, CARDStat *fileStat, void *data) {
         memmove(record->iconData, (u8 *) data + fileStat->iconAddr, fileStat->offsetData - fileStat->iconAddr);
         DCFlushRange(record->iconData, fileStat->offsetData - fileStat->iconAddr);
 
-        uniqueIndex = 0;
-        for (frameCount = 0; frameCount < CARD_ICON_MAX; frameCount++) {
-            speed = CARDGetIconSpeed(fileStat, frameCount);
+        n = 0;
+        for (i = 0, image = 0; i < CARD_ICON_MAX; i++, n++) {
+            speed = CARDGetIconSpeed(fileStat, i);
             if (speed == CARD_STAT_SPEED_END) {
                 break;
             }
-            record->iconFrameStartTick[frameCount] = record->iconCursor;
-            record->iconFrameImageIndex[frameCount] = uniqueIndex;
+            record->iconFrameStartTick[n] = record->iconCursor;
+            record->iconFrameImageIndex[n] = image;
             record->iconCursor += speed * 4;
-            if (CARDGetIconFormat(fileStat, uniqueIndex) != CARD_STAT_ICON_NONE) {
-                uniqueIndex += 1;
+            if (CARDGetIconFormat(fileStat, image) != CARD_STAT_ICON_NONE) {
+                image++;
             }
         }
 
-        if (CARDGetIconAnim(fileStat) == CARD_STAT_ANIM_BOUNCE && frameCount > 2) {
-            reverseCount = frameCount - 2;
-            destIndex = frameCount;
-            srcIndex = frameCount - 2;
-            for (i = 0; i < reverseCount; i++) {
-                record->iconFrameStartTick[destIndex] = record->iconCursor;
-                record->iconFrameImageIndex[destIndex] = record->iconFrameImageIndex[srcIndex];
-                record->iconCursor += CARDGetIconSpeed(fileStat, srcIndex) * 4;
-                destIndex += 1;
-                srcIndex -= 1;
+        if (CARDGetIconAnim(fileStat) == CARD_STAT_ANIM_BOUNCE && i > 2) {
+            for (j = i - 2; j > 0; j--) {
+                speed = CARDGetIconSpeed(fileStat, j);
+                record->iconFrameStartTick[n] = record->iconCursor;
+                record->iconFrameImageIndex[n] = record->iconFrameImageIndex[j];
+                record->iconCursor += speed * 4;
+                n++;
             }
         }
     }
 
-    memcpy(record->statBytes, fileStat, sizeof(record->statBytes));
-    record->fileNo = fileInfo.fileNo;
+    memcpy(&record->stat, fileStat, sizeof(CARDStat));
+    record->fileNo = fileNo;
     OSUnlockMutex(&g_cardWorkerState.recordMutex);
     return CARDFreeBlocks(channel, &g_cardWorkerState.freeBytes, &g_cardWorkerState.freeBlockCount);
 }
@@ -237,175 +152,145 @@ s32 WriteCardFileByName(s32 channel, CARDStat *fileStat, void *data) {
 /**
  * @note Address: 0x800AF6EC
  * @note Size: 0x51C
- * @note Match: 37.12% (fuzzy)
+ * @note Match: 98.65% (fuzzy)
  *
- * Worker-thread callee for job opcode 4 - despite its submit-side
- * wrapper's former name (SubmitCardWriteJob, see
- * game/CardWorkerJobs.c), this does NOT write a card file at all: it
- * (re)builds the WHOLE g_cardWorkerState.records cache from scratch by
- * scanning every one of the CARD_MAX_FILE (127) directory slots on
- * `channel`, keeping only entries that match the current disc's own
- * DVDGetCurrentDiskID() game/company ID. `data` becomes the new
- * g_cardWorkerState.records backing buffer directly (real callers -
- * game/UpdateSaveCardWritePhase.c, game/sweep/sweep_8009CCE8.c - pass their own
- * embedded CARD_MAX_FILE-sized array, `state+0x520`); passing NULL just
- * clears the cache without scanning.
+ * Card worker job 4: rebuilds the directory cache in `records` (which
+ * becomes g_cardWorkerState.records; NULL just clears the cache) from every
+ * file on the card whose game and company codes match the current disc.
+ * A leftover '~' temp file from an interrupted WriteCardFileByName is
+ * renamed into place and its slot rescanned, or deleted if the rename
+ * fails. Unlike WriteCardFileByName, a frame whose icon format is NONE
+ * shows the image of the next frame that has one (image 0 if none does).
  *
- * Also doubles as WriteCardFileByName's own recovery half: a file
- * whose name still starts with '~' is a leftover temp file from an
- * interrupted write (see that function's own top comment) - if its
- * would-be real name (the same name with the '~' stripped) round-trips
- * through a CARDRename, the write is completed retroactively and this
- * same slot is rescanned (the loop index is stepped back one); otherwise
- * the orphaned temp file is deleted outright via CARDFastDelete.
- *
- * Every kept entry gets the same comment/CARDStat/icon-table population
- * WriteCardFileByName performs (its own inlined copy - see the
- * comment above that function's own icon-table block), except
- * the comment and icon source bytes are read fresh off the card
- * (CARDRead into this record's own `iconData` scratch space) rather than
- * out of an in-memory write buffer, since there's no in-flight `data`
- * argument to read from here.
- *
- * Real logic and every CARD call/struct offset independently confirmed
- * the same way as WriteCardFileByName (see that function's own
- * comment).
- *
- * NonMatching, ~37% fuzzy match - same register-allocation-residual
- * class as WriteCardFileByName (see that function's own comment),
- * compounded by this function's own extra loop (up to CARD_MAX_FILE
- * directory slots) giving retail even more live state to keep across a
- * bigger span. Real logic, every branch condition and every CARD call/
- * argument confirmed instruction-by-instruction against the retail
- * disasm; not chased for byte-level residual given the size.
+ * Residual: callee-saved register assignment only (the loop's hoisted
+ * addresses and fileNo/diskId/record trade registers).
  */
-s32 ScanCardFileRecords(s32 channel, void *data) {
-    DVDDiskID *diskId;
-    CardFileRecord *record;
-    CardFileRecord *records;
+s32 ScanCardFileRecords(int channel, CardFileRecord *records) {
     CARDFileInfo fileInfo;
-    CARDStat *stat;
     char realName[CARD_FILENAME_MAX + 1];
     char tempName[CARD_FILENAME_MAX + 1];
+    DVDDiskID *diskId;
     s32 fileNo;
+    CardFileRecord *record;
     s32 result;
-    s32 frameCount;
-    s32 uniqueIndex;
-    s32 speed;
-    s32 reverseCount;
-    s32 srcIndex;
-    s32 destIndex;
+    s32 n;
     s32 i;
+    s32 j;
+    s32 speed;
 
-    result = 0;
     diskId = DVDGetCurrentDiskID();
+    result = 0;
 
     OSLockMutex(&g_cardWorkerState.recordMutex);
-    g_cardWorkerState.records = data;
+    g_cardWorkerState.records = records;
     g_cardWorkerState.recordCount = 0;
     OSUnlockMutex(&g_cardWorkerState.recordMutex);
 
-    if (data == NULL) {
+    if (records == NULL) {
         return 0;
     }
-    memset(data, 0, CARD_MAX_FILE * sizeof(CardFileRecord));
-    records = (CardFileRecord *) data;
+    memset(records, 0, CARD_MAX_FILE * sizeof(CardFileRecord));
 
     for (fileNo = 0; fileNo < CARD_MAX_FILE; fileNo++) {
-        record = records + g_cardWorkerState.recordCount;
-        stat = (CARDStat *) record->statBytes;
+        record = &records[g_cardWorkerState.recordCount];
 
-        if (CARDGetStatus(channel, fileNo, stat) < 0 || memcmp(stat->gameName, diskId->gameName, 4) != 0 ||
-            memcmp(stat->company, diskId->company, 2) != 0) {
+        if (CARDGetStatus(channel, fileNo, &record->stat) < 0) {
+            continue;
+        }
+        if (memcmp(record->stat.gameName, diskId->gameName, sizeof(record->stat.gameName)) != 0) {
+            continue;
+        }
+        if (memcmp(record->stat.company, diskId->company, sizeof(record->stat.company)) != 0) {
             continue;
         }
 
-        if ((u8) stat->fileName[0] == '~') {
-            strncpy(tempName, stat->fileName, CARD_FILENAME_MAX);
-            tempName[CARD_FILENAME_MAX] = 0;
+        if (record->stat.fileName[0] == '~') {
+            strncpy(tempName, record->stat.fileName, CARD_FILENAME_MAX);
+            tempName[CARD_FILENAME_MAX] = '\0';
             strncpy(realName, tempName + 1, CARD_FILENAME_MAX);
-            realName[CARD_FILENAME_MAX] = 0;
-            if (stat->commentAddr <= stat->length - 0x40 && CARDRename(channel, tempName, realName) == 0) {
-                fileNo -= 1;
+            realName[CARD_FILENAME_MAX] = '\0';
+            if (record->stat.commentAddr <= record->stat.length - sizeof(record->comment) &&
+                CARDRename(channel, tempName, realName) == CARD_RESULT_READY) {
+                fileNo--;
                 continue;
             }
             result = CARDFastDelete(channel, fileNo);
-            if (result < 0) {
-                return result;
-            }
-            result = CARDFreeBlocks(channel, &g_cardWorkerState.freeBytes, &g_cardWorkerState.freeBlockCount);
-            if (result < 0) {
+            if (result < 0 ||
+                (result = CARDFreeBlocks(channel, &g_cardWorkerState.freeBytes, &g_cardWorkerState.freeBlockCount)) < 0) {
                 return result;
             }
             continue;
         }
 
         memset(record->comment, 0, sizeof(record->comment));
-        if (stat->commentAddr <= stat->length - 0x40) {
-            u32 sectorBase = stat->commentAddr & ~0x1FF;
-            u32 sectorLen = (stat->commentAddr + 0x40 - sectorBase + 0x1FF) & ~0x1FF;
-
+        if (record->stat.commentAddr <= record->stat.length - sizeof(record->comment)) {
             result = CARDFastOpen(channel, fileNo, &fileInfo);
             if (result < 0) {
                 return result;
             }
-            result = CARDRead(&fileInfo, record->iconData, sectorLen, sectorBase);
+            result = CARDRead(&fileInfo, record->iconData,
+                              ROUND(record->stat.commentAddr + sizeof(record->comment) - TRUNC(record->stat.commentAddr, CARD_READ_SIZE),
+                                    CARD_READ_SIZE),
+                              TRUNC(record->stat.commentAddr, CARD_READ_SIZE));
             CARDClose(&fileInfo);
             if (result < 0) {
                 return result;
             }
-            memmove(record->comment, record->iconData + (stat->commentAddr & 0x1FF), sizeof(record->comment));
+            memmove(record->comment, record->iconData + OFFSET(record->stat.commentAddr, CARD_READ_SIZE), sizeof(record->comment));
         }
 
-        if ((stat->bannerFormat != 0 || stat->iconFormat != 0) && stat->offsetData <= (u32) stat->length &&
-            stat->iconAddr < stat->offsetData) {
-            u32 sectorBase = stat->iconAddr & ~0x1FF;
-            u32 sectorLen = (stat->offsetData - sectorBase + 0x1FF) & ~0x1FF;
-
+        if ((record->stat.bannerFormat != 0 || record->stat.iconFormat != 0) && record->stat.offsetData <= record->stat.length &&
+            record->stat.iconAddr < record->stat.offsetData) {
             result = CARDFastOpen(channel, fileNo, &fileInfo);
             if (result < 0) {
                 return result;
             }
-            result = CARDRead(&fileInfo, record->iconData, sectorLen, sectorBase);
+            result = CARDRead(&fileInfo, record->iconData,
+                              ROUND(record->stat.offsetData - TRUNC(record->stat.iconAddr, CARD_READ_SIZE), CARD_READ_SIZE),
+                              TRUNC(record->stat.iconAddr, CARD_READ_SIZE));
             CARDClose(&fileInfo);
             if (result < 0) {
                 return result;
             }
-            memmove(record->iconData, record->iconData + (stat->iconAddr & 0x1FF), stat->offsetData - stat->iconAddr);
-            DCFlushRange(record->iconData, stat->offsetData - stat->iconAddr);
+            memmove(record->iconData, record->iconData + OFFSET(record->stat.iconAddr, CARD_READ_SIZE), record->stat.offsetData - record->stat.iconAddr);
+            DCFlushRange(record->iconData, record->stat.offsetData - record->stat.iconAddr);
 
             record->iconCursor = 0;
-            uniqueIndex = 0;
-            for (frameCount = 0; frameCount < CARD_ICON_MAX; frameCount++) {
-                speed = CARDGetIconSpeed(stat, frameCount);
+            n = 0;
+            for (i = 0; i < CARD_ICON_MAX; i++, n++) {
+                speed = CARDGetIconSpeed(&record->stat, i);
                 if (speed == CARD_STAT_SPEED_END) {
                     break;
                 }
-                record->iconFrameStartTick[frameCount] = record->iconCursor;
-                record->iconFrameImageIndex[frameCount] = uniqueIndex;
+                record->iconFrameStartTick[n] = record->iconCursor;
                 record->iconCursor += speed * 4;
-                if (CARDGetIconFormat(stat, uniqueIndex) != CARD_STAT_ICON_NONE) {
-                    uniqueIndex += 1;
+                if (CARDGetIconFormat(&record->stat, i) != CARD_STAT_ICON_NONE) {
+                    record->iconFrameImageIndex[n] = i;
+                } else {
+                    record->iconFrameImageIndex[n] = 0;
+                    for (j = i; j < CARD_ICON_MAX; j++) {
+                        if (CARDGetIconFormat(&record->stat, j) != CARD_STAT_ICON_NONE) {
+                            record->iconFrameImageIndex[n] = j;
+                            break;
+                        }
+                    }
                 }
             }
 
-            if (CARDGetIconAnim(stat) == CARD_STAT_ANIM_BOUNCE && frameCount > 2) {
-                reverseCount = frameCount - 2;
-                destIndex = frameCount;
-                srcIndex = frameCount - 2;
-                for (i = 0; i < reverseCount; i++) {
-                    record->iconFrameStartTick[destIndex] = record->iconCursor;
-                    record->iconFrameImageIndex[destIndex] = record->iconFrameImageIndex[srcIndex];
-                    record->iconCursor += CARDGetIconSpeed(stat, srcIndex) * 4;
-                    destIndex += 1;
-                    srcIndex -= 1;
+            if (CARDGetIconAnim(&record->stat) == CARD_STAT_ANIM_BOUNCE && i > 2) {
+                for (j = i - 2; j > 0; j--) {
+                    speed = CARDGetIconSpeed(&record->stat, j);
+                    record->iconFrameStartTick[n] = record->iconCursor;
+                    record->iconFrameImageIndex[n] = record->iconFrameImageIndex[j];
+                    record->iconCursor += speed * 4;
+                    n++;
                 }
             }
         }
 
         record->fileNo = fileNo;
         OSLockMutex(&g_cardWorkerState.recordMutex);
-        g_cardWorkerState.recordCount += 1;
+        g_cardWorkerState.recordCount++;
         OSUnlockMutex(&g_cardWorkerState.recordMutex);
     }
 
