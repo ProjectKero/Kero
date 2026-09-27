@@ -1,10 +1,9 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/RenderSlotFlags.h"
+#include "game/SetActorExtraDataByteAsTevColor0.h"
 #include "game/SharedConstants.h"
 #include "game/fn_8005B3BC.h"
-
-extern s32 SetActorExtraDataByteAsTevColor0(void *actor);
 
 typedef struct { u32 a, b; } WordPair;
 

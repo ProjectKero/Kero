@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
 #include "game/game.h"
+#include "game/SetActorExtraDataByteAsTevColor0.h"
 #include "game/SetActorStateAndForward.h"
 #include "game/fn_80134D70.h"
 #include "game/Actor.h"
