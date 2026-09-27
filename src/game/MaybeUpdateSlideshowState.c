@@ -6,7 +6,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
-#include "game/fn_800BB594.h"
+#include "game/UpdateActiveWidgetRecords.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 
 #include "game/DrawActiveWidgetRecords.h"
@@ -32,13 +32,13 @@ extern void fn_80081D94(void *ctx); /* still-undecompiled */
  * iteration only, and dispatches through a real 6-entry function-pointer
  * table (lbl_8016D680, indexed by the blob's own +0 sub-state byte) -
  * on a real state change, updates +0/+1/+2 (new/old state + a reset
- * byte) and calls fn_800BB594/UpdateActivePadTriggerPopupRecords with
+ * byte) and calls UpdateActiveWidgetRecords/UpdateActivePadTriggerPopupRecords with
  * `(g_padStatus->trg, 0.033333335f)` - the same real named 1/30 pooled
  * constant and fixed-dt convention every other real caller of these 2
  * functions uses (confirmed via ground-truth disasm; this call site
  * previously had a stale wrong 1-arg prototype passing
  * `&g_padStatus->trg` instead of its value and dropping `dt` entirely -
- * fixed now that fn_800BB594's real 2-arg signature is confirmed).
+ * fixed now that UpdateActiveWidgetRecords's real 2-arg signature is confirmed).
  * Advances the shared g_screenFadeOverlay/g_fadeState fade timers
  * (AdvanceScreenFadeOverlay/UpdateFadeState, both already-landed)
  * once per iteration - same 0.033333335f constant.
@@ -92,7 +92,7 @@ void MaybeUpdateSlideshowState(s32 elapsedFrames) {
             *(u8 *) blob = (u8) newState;
         }
 
-        fn_800BB594((s32) g_padStatus->trg, 0.033333335f);
+        UpdateActiveWidgetRecords((s32) g_padStatus->trg, 0.033333335f);
         UpdateActivePadTriggerPopupRecords((s32) g_padStatus->trg, 0.033333335f);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {

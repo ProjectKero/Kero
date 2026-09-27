@@ -54,7 +54,7 @@
 #include "game/SinPoly.h"
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/DrawActiveWidgetRecords.h"
-#include "game/fn_800BB594.h"
+#include "game/UpdateActiveWidgetRecords.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/MaybeUpdateLoadingScreenState.h"
 #include "game/PadTriggerPopupManager.h"
@@ -2159,7 +2159,7 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  * `ReleasePadTriggerPopupRecord` once X is released (independently confirmed real: the
  * hub's own not-yet-ported exit function, .text:0x8002599C, frees the
  * exact same field via the same `ReleasePadTriggerPopupRecord` call on teardown). The
- * separate `fn_800BB594`/`UpdateActivePadTriggerPopupRecords`/`AdvanceScreenFadeOverlay`/
+ * separate `UpdateActiveWidgetRecords`/`UpdateActivePadTriggerPopupRecords`/`AdvanceScreenFadeOverlay`/
  * `UpdateFadeState` calls right after it are a DIFFERENT,
  * still-unidentified generic growth/fade-widget update - structurally
  * confirmed via disasm but not independently understood beyond that.
@@ -2451,7 +2451,7 @@ void MaybeUpdateLoadingScreenState(s32 tickCount) {
             }
         }
 
-        fn_800BB594(g_padStatus->trg, delta);
+        UpdateActiveWidgetRecords(g_padStatus->trg, delta);
         UpdateActivePadTriggerPopupRecords(g_padStatus->trg, delta);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {

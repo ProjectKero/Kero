@@ -120,7 +120,7 @@
 #include "game/DrawChampionSceneFrame.h"
 #include "game/TickChampionSceneFrame.h"
 #include "game/DrawActiveWidgetRecords.h"
-#include "game/fn_800BB594.h"
+#include "game/UpdateActiveWidgetRecords.h"
 #include "game/PadTriggerPopupManager.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/DrawChampionAimRibbon.h"
@@ -2753,7 +2753,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  * The live-gameplay tick (scene ticks, per-level timer, "state 6"
  * countdown, shadow-quantization) is otherwise structurally identical to
  * Champion's own (see game/LevelStateUpdate.c's own top comment for the
- * shared mechanics) - `fn_800BB594`/`UpdateActivePadTriggerPopupRecords` are called with pad
+ * shared mechanics) - `UpdateActiveWidgetRecords`/`UpdateActivePadTriggerPopupRecords` are called with pad
  * slot 0's own `trg` directly (confirmed via disasm - NOT an OR across
  * all active players' pads like Champion's own equivalent block).
  *
@@ -2877,7 +2877,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
              * directly - NOT an OR across every active player's pad like
              * game/LevelStateUpdate.c's own equivalent block. */
             s32 trg0 = (*(PadSlot **) (ctx + 0x2BC))->trg;
-            fn_800BB594(trg0, 0.033333335f);
+            UpdateActiveWidgetRecords(trg0, 0.033333335f);
             UpdateActivePadTriggerPopupRecords(trg0, 0.033333335f);
         }
 

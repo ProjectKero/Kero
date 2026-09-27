@@ -8,7 +8,7 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/TickChampionSceneFrame.h"
-#include "game/fn_800BB594.h"
+#include "game/UpdateActiveWidgetRecords.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/PadTriggerPopupManager.h"
@@ -83,7 +83,7 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
  * when messageKind is 0 - runs the message box per-frame tick
  * (UpdateTypewriterText(state->unk1C, dt)) and, if `state->unk54`
  * (frameCopyPendingPtr) is set, MaybeAdvanceViewportTextScrollStatus(state->unk54); ticks
- * `TickChampionSceneFrame(scene, dt)`/fn_800BB594/UpdateActivePadTriggerPopupRecords(g_padStatus->
+ * `TickChampionSceneFrame(scene, dt)`/UpdateActiveWidgetRecords/UpdateActivePadTriggerPopupRecords(g_padStatus->
  * trg, dt) (generic per-tick actor/pad housekeeping, same calls
  * SaveSlotSelectState/CharacterSelectState/CourseSelectState's own
  * update loops make) and advances g_screenFadeOverlay/g_fadeState
@@ -178,7 +178,7 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
         }
 
         TickChampionSceneFrame(scene, 1.0f / 30.0f);
-        fn_800BB594((s32) g_padStatus->trg, 1.0f / 30.0f);
+        UpdateActiveWidgetRecords((s32) g_padStatus->trg, 1.0f / 30.0f);
         UpdateActivePadTriggerPopupRecords((s32) g_padStatus->trg, 1.0f / 30.0f);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/GetLevelStateByte.h"
+#include "game/GetActiveWidgetRecordMask.h"
 #include "game/AllocWidgetRecord.h"
 
 /**
@@ -10,9 +10,9 @@
  * Returns g_widgetRecordManager's own +1 byte field if g_widgetRecordManager is non-NULL, else
  * 0. Sole caller: game/StrokePlayLevelState.c's UpdateLevelStateStrokePlay.
  */
-s32 MaybeGetLevelStateByte(void) {
+s32 GetActiveWidgetRecordMask(void) {
     if (g_widgetRecordManager != NULL) {
-        return *(g_widgetRecordManager + 1);
+        return g_widgetRecordManager->activeMask;
     }
     return 0;
 }

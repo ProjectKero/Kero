@@ -35,7 +35,7 @@
 #include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/PadTriggerPopupManager.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
-#include "game/fn_800BB594.h"
+#include "game/UpdateActiveWidgetRecords.h"
 #include "game/fn_800BEF70.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
@@ -261,7 +261,7 @@ void MaybeInitSaveSlotSelectState(void) {
  * `randTimerB`, each reloading to `180 + MTRandomSmall()%240` and a fresh
  * mod-3/mod-2 phase value on reaching 0), feeds the real pad trigger state
  * into 2 shared per-frame input-forwarding helpers
- * (fn_800BB594/UpdateActivePadTriggerPopupRecords), and advances the shared grow/fade-state
+ * (UpdateActiveWidgetRecords/UpdateActivePadTriggerPopupRecords), and advances the shared grow/fade-state
  * structs (`g_screenFadeOverlay`/`g_fadeState`) when active. After the loop:
  * resets/reconfigures shared text render state, draws the whole screen
  * (`MaybeDrawSaveSlotSelectScreen`, game/SaveSlotSelectDraw.c), flushes their
@@ -422,7 +422,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
             item->randTimerB -= 1;
         }
 
-        fn_800BB594(g_padStatus->trg, 1.0f / 30.0f);
+        UpdateActiveWidgetRecords(g_padStatus->trg, 1.0f / 30.0f);
         UpdateActivePadTriggerPopupRecords((s32) g_padStatus->trg, 1.0f / 30.0f);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {

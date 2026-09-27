@@ -11,7 +11,7 @@
 #include "game/IsScaleRecordFinished.h"
 #include "game/SetupHubTransitionHintWidget.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
-#include "game/fn_800BB594.h"
+#include "game/UpdateActiveWidgetRecords.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/CharacterSelectState.h"
 #include "game/ResultsScreenContext.h"
@@ -111,7 +111,7 @@ extern const f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitFadeState's ow
  * `IsScaleRecordActive`/`IsScaleRecordFinished` say that widget is both active and not yet
  * finished, then ticks the results screen's typewriter message box
  * (`ctx+0x13CC`) and its port-0 "newly pressed" input handlers
- * (`fn_800BB594`/`UpdateActivePadTriggerPopupRecords`, passed 0 instead of the real `trg` bits
+ * (`UpdateActiveWidgetRecords`/`UpdateActivePadTriggerPopupRecords`, passed 0 instead of the real `trg` bits
  * while `ctx+0x13E4` is set - i.e. input is swallowed while the substate
  * transition/overlay flag is active) plus the 2 shared fade structs
  * (`g_screenFadeOverlay`/`g_fadeState`).
@@ -188,7 +188,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
         UpdateTypewriterText(ctx->messageText, 0.033333335f);
 
         trg = ctx->pads[0]->trg;
-        fn_800BB594(trg, 0.033333335f);
+        UpdateActiveWidgetRecords(trg, 0.033333335f);
         UpdateActivePadTriggerPopupRecords(ctx->popupActive != 0 ? 0U : trg, 0.033333335f);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {

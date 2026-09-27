@@ -18,7 +18,7 @@
 #include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/SetupHubTransitionHintWidget.h"
-#include "game/fn_800BB594.h"
+#include "game/UpdateActiveWidgetRecords.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/PadTriggerPopupManager.h"
@@ -543,7 +543,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
         }
 
         TickChampionSceneFrame(scene, 0.033333335f);
-        fn_800BB594(input, 0.033333335f);
+        UpdateActiveWidgetRecords(input, 0.033333335f);
         UpdateActivePadTriggerPopupRecords(input, 0.033333335f);
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);

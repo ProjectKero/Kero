@@ -23,7 +23,7 @@
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/SetupHubTransitionHintWidget.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
-#include "game/fn_800BB594.h"
+#include "game/UpdateActiveWidgetRecords.h"
 #include "game/TickChampionSceneFrame.h"
 #include "game/fn_80043A74.h"
 #include "game/fn_8004443C.h"
@@ -189,7 +189,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
             }
 
             TickChampionSceneFrame(scene, 0.033333335f);
-            fn_800BB594((s32) state->pads[0]->trg, 0.033333335f);
+            UpdateActiveWidgetRecords((s32) state->pads[0]->trg, 0.033333335f);
         } else {
             fn_80043A74(state, state->pads[0], 0.033333335f);
         }

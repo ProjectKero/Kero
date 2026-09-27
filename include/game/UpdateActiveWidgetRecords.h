@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_800BB594(s32 flags, f32 dt);
+void UpdateActiveWidgetRecords(s32 flags, f32 dt);
 
 #endif

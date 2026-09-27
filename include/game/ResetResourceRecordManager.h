@@ -2,7 +2,8 @@
 #define _GAME_RESETRESOURCERECORDMANAGER
 
 #include <dolphin/types.h>
+#include "game/WidgetRecord.h"
 
-void *ResetResourceRecordManager(s32 count);
+WidgetRecordManager *ResetResourceRecordManager(s32 count);
 
 #endif

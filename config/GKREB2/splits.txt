@@ -1325,7 +1325,7 @@ game/sweep/sweep_8009888C.c:
 game/fn_800988C4.c:
 	.text       start:0x800988C4 end:0x800988F8
 
-game/GetLevelStateByte.c:
+game/GetActiveWidgetRecordMask.c:
 	.text       start:0x80098A5C end:0x80098A78
 
 game/Nop_8009916C.c:

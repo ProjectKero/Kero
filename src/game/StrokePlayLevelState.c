@@ -19,7 +19,7 @@
 #include "game/GetLanguage.h"
 #include "game/TickChampionSceneFrame.h"
 #include "game/TickChannelApproachValues.h"
-#include "game/fn_800BB594.h"
+#include "game/UpdateActiveWidgetRecords.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/CallPerEligiblePlayerSlot.h"
 #include "game/fn_8013F894.h"
@@ -190,7 +190,7 @@ void MaybeDismissLevelMessageOnStart(void *ctx_, PadSlot *activePad) {
  * own update dispatches through THIS table directly (ctx[0] indexes
  * `lbl_8016E4BC[ctx[0]]`, ALWAYS called with the SAME 3-arg
  * `(ctx, activePad, dt)` shape - confirmed via ground-truth disasm across
- * all 3 branches below, including the `MaybeGetLevelStateByte()!=0` one,
+ * all 3 branches below, including the `GetActiveWidgetRecordMask()!=0` one,
  * which m2c's own raw output mis-renders as a different 4/5-arg call by
  * confusing the table-address computation for an extra argument register)
  * - NOT through its own separate table the way Attract Mode is, and NOT
@@ -227,7 +227,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  *    of (see the typedef comment above) - ALWAYS the same 3-arg
  *    `(ctx, activePad, dt)` `bctrl` shape (confirmed via disasm across all
  *    3 branches). `activeSlot==-1` passes `NULL` for `activePad`.
- *    `MaybeGetLevelStateByte()!=0` temporarily zeroes the active pad's own
+ *    `GetActiveWidgetRecordMask()!=0` temporarily zeroes the active pad's own
  *    `held`/`trg` fields for the DURATION of the call only (saved before,
  *    restored immediately after - confirmed via disasm, not a 4th/5th
  *    argument the way m2c's own raw output mis-renders it), suppressing
@@ -252,7 +252,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  *
  * The live-gameplay tick (per-level timer at `ctx+0x384`, "state 6"
  * countdown at `ctx+0x778`/`ctx+0x8604`, `TickChannelApproachValues`,
- * `fn_800BB594`/`UpdateActivePadTriggerPopupRecords` fed pad slot 0's own `trg` directly - NOT an
+ * `UpdateActiveWidgetRecords`/`UpdateActivePadTriggerPopupRecords` fed pad slot 0's own `trg` directly - NOT an
  * OR across every active player like Champion's own equivalent block -,
  * and the shadow-quantization `MaybeSplitFloatToInt` call) is otherwise
  * structurally identical to Champion's/Attract Mode's own equivalent block.
@@ -287,11 +287,11 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  * right at the function's very end, not a missing/wrong call.
  */
 void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
-    /* MaybeGetLevelStateByte's own real canonical return type is s32,
-     * not u8 (game/GetLevelStateByte.h) - fixed on the definition side
+    /* GetActiveWidgetRecordMask's own real canonical return type is s32,
+     * not u8 (game/GetActiveWidgetRecordMask.h) - fixed on the definition side
      * to match this, its one real caller, with zero cost (the
      * definition's own body already computes a clean value). */
-    #include "game/GetLevelStateByte.h"
+    #include "game/GetActiveWidgetRecordMask.h"
     /* Nop_8000B67C/Nop_8000B678's own real confirmed definitions
      * (game/NopCluster_8000B678.c) are TRUE 100% 4-byte `blr` no-op stubs
      * taking NO arguments - these call sites' own local externs still
@@ -333,7 +333,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
                 if (activeSlot == -1) {
                     newState = table[ctx[0]](ctx, NULL, lbl_8029E9D4);
-                } else if (MaybeGetLevelStateByte() != 0) {
+                } else if (GetActiveWidgetRecordMask() != 0) {
                     /* Temporarily zero the active pad's own held/trg fields
                      * for the duration of this ONE call only (saved before,
                      * restored immediately after) - confirmed via disasm;
@@ -391,7 +391,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
             TickChannelApproachValues(ctx + 0x808, lbl_8029E9D4);
             {
                 s32 trg0 = (*(PadSlot **) (ctx + 0x2BC))->trg;
-                fn_800BB594(trg0, lbl_8029E9D4);
+                UpdateActiveWidgetRecords(trg0, lbl_8029E9D4);
                 UpdateActivePadTriggerPopupRecords(trg0, lbl_8029E9D4);
             }
         } else {

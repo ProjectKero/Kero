@@ -31,7 +31,7 @@
 #include "game/fn_8012D7E0.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/AlignedMtx44.h"
-#include "game/fn_800BB594.h"
+#include "game/UpdateActiveWidgetRecords.h"
 #include "game/AdvanceMessageTypewriter.h"
 
 #if defined(__MWERKS__)
@@ -687,7 +687,7 @@ extern const char lbl_8029EDD8[5]; /* "%.3f" */
  *
  * The record's own per-frame "reveal one more character" typewriter step
  * for the widget record manager's text/message job type (see
- * game/fn_800BB594.c's own top comment for the shared manager layout -
+ * game/UpdateActiveWidgetRecords.c's own top comment for the shared manager layout -
  * this function is called as `AdvanceMessageTypewriter(record + 0x10,
  * flags, dt)` once that record's own countdown timer hits 0). `dt` is real per the
  * caller's own confirmed signature but is never actually read anywhere in
@@ -1275,81 +1275,55 @@ void fn_800BAF78(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
  * @note Size: 0xB0
  * @note Match: 100.00% (fuzzy)
  *
- * Toggles a record's 0x20 flags-bit-0x20 state. If already set: clears a
- * bit in the shared g_widgetRecordManager bitfield (index from the record's own
- * +0x15 byte) and frees the record's +0x24/+0x70 heap buffers if set.
- * If not yet set: sets flags bit 0x1000, stores default +0x60/+0x64 f32
- * fields from 2 shared constants, and fires a UI sound. Real logic
- * confirmed via ground-truth disasm; struct/field semantics unconfirmed.
- *
- * NonMatching: raw_bytes_match confirms an honest 1-instruction-position
- * gap (2 relocation-order diffs, down from the original 4 - closed half
- * by block-scoping `volume`/`soundId`/`tone` together right after the
- * `newFlags` store, matching retail's real per-value evaluation order) -
- * retail's `li r3,0x183` (soundId) still schedules ahead of the
- * `0.0f` FPU load where this compile keeps them in source order;
- * a pure MWCC instruction-scheduling tie-break between independent
- * GPR/FPU ops, not reachable via further reordering.
+ * With flags bit 0x20 set, releases the record like
+ * FreeRecordHeapBuffers. Otherwise starts its closing animation: sets
+ * flags bit 0x1000, resets `phase` to 0 and `rate` to 2.0, and plays UI
+ * sound 0x183.
  */
 void ToggleRecordFlagAndTeardown(WidgetRecord *arg0) {
-    u16 flags = *(u16 *)((u8 *)arg0 + 0x20);
+    u16 flags = arg0->flags;
 
     if (flags & 0x20) {
-        g_widgetRecordManager[1] &= ~(1 << *((u8 *)arg0 + 0x15));
-        if (*(u32 *)((u8 *)arg0 + 0x24) != 0) {
-            GameHeapFree(*(void **)((u8 *)arg0 + 0x24));
-            *(u32 *)((u8 *)arg0 + 0x24) = 0;
+        g_widgetRecordManager->activeMask &= ~(1 << arg0->slotIndex);
+        if (arg0->buffer1 != NULL) {
+            GameHeapFree(arg0->buffer1);
+            arg0->buffer1 = NULL;
         }
-        if (*(u32 *)((u8 *)arg0 + 0x70) != 0) {
-            if (*(s32 *)((u8 *)arg0 + 0x6C) & 1) {
-                GameHeapFree(*(void **)((u8 *)arg0 + 0x70));
+        if (arg0->buffer2 != NULL) {
+            if (arg0->flags2 & 1) {
+                GameHeapFree(arg0->buffer2);
             }
-            *(u32 *)((u8 *)arg0 + 0x70) = 0;
+            arg0->buffer2 = NULL;
         }
     } else {
-        u16 newFlags = flags | 0x1000;
-        s32 soundId;
-        f32 tone;
-
-        *(u16 *)((u8 *)arg0 + 0x20) = newFlags;
-        {
-            f32 volume = 0.0f;
-            soundId = 0x183;
-            tone = 2.0f;
-            *(f32 *)((u8 *)arg0 + 0x60) = volume;
-            *(f32 *)((u8 *)arg0 + 0x64) = tone;
-            MaybePlayUISound(soundId);
-        }
+        arg0->flags = flags | 0x1000;
+        arg0->phase = 0.0f;
+        arg0->rate = 2.0f;
+        MaybePlayUISound(0x183);
     }
 }
 
 /**
  * @note Address: 0x800BB074
  * @note Size: 0x80
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * Releases one record's runtime-owned resources: clears its bit in the
- * shared g_widgetRecordManager bitfield (index from the record's own +0x15 byte,
- * same idiom as game/ToggleRecordFlagAndTeardown.c's own true-branch) and frees its
- * +0x24/+0x70 heap buffers if set (the +0x70 buffer only if its own
- * +0x6C flags word has bit 0 set). This is the exact same body as
- * ToggleRecordFlagAndTeardown.c's "flags & 0x20" branch, standing alone as its own
- * function here - not a call target of that function (both are real,
- * separately-compiled copies of the same source logic). Real struct/
- * field names unconfirmed. Caller: game/fn_8006F650.c, passing the
- * pointer stored at g_resultsScreenContext+0xC.
+ * Releases one record: clears its bit in the manager's activeMask and
+ * frees buffer1, and buffer2 when flags2 bit 0 says the record owns it.
+ * Same body as ToggleRecordFlagAndTeardown's closing branch. Caller:
+ * game/fn_8006F650.c.
  */
 void FreeRecordHeapBuffers(WidgetRecord *arg0) {
-    g_widgetRecordManager[1] &= ~(1 << *((u8 *)arg0 + 0x15));
-    if (*(u32 *)((u8 *)arg0 + 0x24) != 0) {
-        GameHeapFree(*(void **)((u8 *)arg0 + 0x24));
-        *(u32 *)((u8 *)arg0 + 0x24) = 0;
+    g_widgetRecordManager->activeMask &= ~(1 << arg0->slotIndex);
+    if (arg0->buffer1 != NULL) {
+        GameHeapFree(arg0->buffer1);
+        arg0->buffer1 = NULL;
     }
-    if (*(u32 *)((u8 *)arg0 + 0x70) != 0) {
-        if (*(s32 *)((u8 *)arg0 + 0x6C) & 1) {
-            GameHeapFree(*(void **)((u8 *)arg0 + 0x70));
+    if (arg0->buffer2 != NULL) {
+        if (arg0->flags2 & 1) {
+            GameHeapFree(arg0->buffer2);
         }
-        *(u32 *)((u8 *)arg0 + 0x70) = 0;
+        arg0->buffer2 = NULL;
     }
 }
 
@@ -1383,67 +1357,26 @@ void FreeRecordHeapBuffers(WidgetRecord *arg0) {
  * table-driven actor-event callers game/ActorEventHandlerCluster_80135220.c /
  * game/ActorEventLowOpCluster_80135394.c).
  *
- * Scans the manager's own `count` (+0) capacity against its own
- * active-record bitset (+1) for the first unset bit; if every slot is
- * already in use, returns NULL. Otherwise marks that slot's bit used,
- * zeroes the whole 0xD0-byte record, and initializes it as a text/
- * message-capable widget:
- *   - +0x0/+0x2: the caller's own `x`/`y` screen position, truncated to
- *     s16
- *   - +0x10: `((cols & 0x7f) << 1)` truncated to u8 - a doubled column
- *     count (glyph-grid width for the message typewriter - see
- *     game/AdvanceMessageTypewriter.c's own self+0x0/self+0x10 doc, since
- *     that function's own `arg0` is this exact record pointer, confirmed
- *     via game/fn_800BB594.c's `AdvanceMessageTypewriter(record+0x10, ...)`
- *     call using ITS OWN 0-based record-walk framing, i.e. numerically
- *     the same record this function returns)
- *   - +0x11: `rows` truncated to u8
- *   - +0x18/+0x1a: the shared `GetFontAtlas(0)` context's own
- *     `measureCellWidth`/`measureCellHeight` fields, copied in verbatim
- *   - +0x4/+0x6: a rounded-up-to-16 pixel box width/height, computed
- *     from those same cell metrics times `cols<<1`/`rows` respectively,
- *     plus a fixed 0x20 byte header/padding allowance
- *   - +0x8/+0xc: 0.0f (`0.0f`)
- *   - +0x1c/+0x1d: a default 0x10/0x10 (later overwritten per-widget by
- *     every real caller - see e.g. game/CharacterSelectState.c's own
- *     "+0x1C/+0x1D/+0x20/+0x38" comment)
- *   - +0x15: this record's own bit index into the manager's bitset
- *     (consumed by game/FreeRecordHeapBuffers.c/game/
- *     ToggleRecordFlagAndTeardown.c to clear that same bit on release)
- *   - +0x68: 1.0f (`1.0f`)
- *   - +0x24: a fresh `GameHeapAlloc(cols*rows*8)` glyph-pointer-grid
- *     buffer (`cols*rows` slots, 8 bytes each), zeroed - the same buffer
- *     game/AdvanceMessageTypewriter.c's own self+0x24 doc describes as
- *     "row-major array of resolved glyph-table-entry pointers", and the
- *     same one game/FreeRecordHeapBuffers.c/game/
- *     ToggleRecordFlagAndTeardown.c free back via their own +0x24 field
- *   - +0x7a: `cols*rows` (the glyph-grid's own cell count)
- *   - +0x20: a default 0x2000 flags value
- *   - +0x38: -1 (sentinel - "no texture/index allocated yet")
- *   - +0x64: 2.0f (`2.0f`) - the same pooled literal
- *     game/fn_800BB594.c's own +0x74 "rate" field default uses (this
- *     record's +0x64 is numerically that same +0x74 field once viewed
- *     through fn_800BB594.c's own 0x10-lower 0-based record framing)
- *   - +0x1e: 2
- *
- * Returns the new record pointer, or NULL if the manager has no free slot.
- * Real struct/field names beyond what's cross-confirmed above are still
- * unconfirmed - kept as raw offset casts, matching every other file in this
- * same record cluster (game/FreeRecordHeapBuffers.c,
- * game/ToggleRecordFlagAndTeardown.c, game/fn_800BB594.c).
+ * Claims the first free record in the manager (NULL if all `count` are
+ * in use), zeroes it and sets it up as a `cols` x `rows` glyph grid at
+ * (`x`, `y`): box size rounded up to 16 pixels from font 0's cell size
+ * plus a 0x20 border, a zeroed `cols*rows*8`-byte glyph-pointer buffer
+ * (buffer1, filled by AdvanceMessageTypewriter), draw depth 1.0, reveal
+ * rate 2.0 and default flags 0x2000. Callers overwrite several defaults
+ * (e.g. game/CharacterSelectState.c sets unk1C/unk1D/flags/textureIndex).
  *
  * The `if (!maskedCols && !maskedCols) {}` below is a confirmed-necessary but
  * semantically-empty register-allocation perturbation - removing it regresses
  * the match; no real basis for it in retail's own source is claimed.
  */
 WidgetRecord *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
-    u8 *mgr = g_widgetRecordManager;
-    s32 count = mgr[0];
+    WidgetRecordManager *mgr = g_widgetRecordManager;
+    s32 count = mgr->count;
     s32 i;
 
     for (i = 0; i < count; i++) {
-        if (!(mgr[1] & (1 << i))) {
-            u8 *record = mgr + 0x10 + i * 0xD0;
+        if (!(mgr->activeMask & (1 << i))) {
+            WidgetRecord *record = &mgr->records[i];
             FontAtlasContext *atlas;
             s32 cols2;
             s32 maskedCols;
@@ -1451,52 +1384,52 @@ WidgetRecord *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
             s32 bufSize;
             s32 tmp;
 
-            mgr[1] |= (1 << i);
-            memset(record, 0, 0xD0);
+            mgr->activeMask |= (1 << i);
+            memset(record, 0, sizeof(WidgetRecord));
 
-            *(s16 *) (record + 0x0) = (s16) x;
+            record->x = x;
             maskedCols = (cols & 0x7f) << 1;
             cols2 = cols << 1;
-            *(s16 *) (record + 0x2) = (s16) y;
-            record[0x10] = (u8) maskedCols;
-            record[0x11] = (u8) rows;
+            record->y = y;
+            record->cols = maskedCols;
+            record->rows = rows;
             if (!maskedCols && !maskedCols) {
                 /* empty - see file's own top comment */
             }
-            record[0x1f] = 0;
+            record->fontId = 0;
 
             atlas = (FontAtlasContext *) GetFontAtlas(0);
             cellCount = cols * rows;
-            *(u16 *) (record + 0x18) = atlas->measureCellWidth;
-            *(u16 *) (record + 0x1a) = atlas->measureCellHeight;
+            record->measureCellWidth = atlas->measureCellWidth;
+            record->measureCellHeight = atlas->measureCellHeight;
 
             bufSize = cellCount << 3;
 
-            tmp = (*(s16 *) (record + 0x18) * cols2 + 0xf) & ~0xf;
+            tmp = (record->measureCellWidth * cols2 + 0xf) & ~0xf;
             tmp += 0x20;
-            *(u16 *) (record + 0x4) = (u16) tmp;
+            record->boxWidth = tmp;
 
-            tmp = (rows * *(s16 *) (record + 0x1a) + 0xf) & ~0xf;
+            tmp = (rows * record->measureCellHeight + 0xf) & ~0xf;
             tmp += 0x20;
-            *(u16 *) (record + 0x6) = (u16) tmp;
+            record->boxHeight = tmp;
 
-            *(f32 *) (record + 0x8) = 0.0f;
-            *(f32 *) (record + 0xc) = 0.0f;
-            record[0x1d] = 0x10;
-            record[0x1c] = 0x10;
-            record[0x15] = (u8) i;
-            *(f32 *) (record + 0x68) = 1.0f;
+            record->pivotX = 0.0f;
+            record->pivotY = 0.0f;
+            record->unk1D = 0x10;
+            record->unk1C = 0x10;
+            record->slotIndex = i;
+            record->z = 1.0f;
 
-            *(void **) (record + 0x24) = GameHeapAlloc(bufSize);
-            memset(*(void **) (record + 0x24), 0, bufSize);
+            record->buffer1 = GameHeapAlloc(bufSize);
+            memset(record->buffer1, 0, bufSize);
 
-            *(u16 *) (record + 0x7a) = (u16) cellCount;
-            *(u16 *) (record + 0x20) = 0x2000;
-            *(s32 *) (record + 0x38) = -1;
-            *(f32 *) (record + 0x64) = 2.0f;
-            record[0x1e] = 2;
+            record->cellCount = cellCount;
+            record->flags = 0x2000;
+            record->textureIndex = -1;
+            record->rate = 2.0f;
+            record->unk1E = 2;
 
-            return (WidgetRecord *) record;
+            return record;
         }
     }
 
@@ -1506,73 +1439,41 @@ WidgetRecord *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
 /**
  * @note Address: 0x800BB260
  * @note Size: 0xCC
- * @note Match: 98.63% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * Tears down every currently-active record in the shared
- * `g_widgetRecordManager` widget/text-box widget record manager, without
- * freeing the manager object itself (unlike game/
- * ResetResourceRecordManager.c, which additionally frees and reallocates
- * the whole manager). For each active record (same walk/idiom as
- * ResetResourceRecordManager.c's own release loop): clears its bit in the
- * manager's own bitset (index from the record's own +0x25 byte), frees
- * its own +0x34 buffer if set, and frees its own +0x80 buffer if set AND
- * its own +0x7C flags word has bit 0 set - the exact same per-record
- * teardown as game/FreeRecordHeapBuffers.c, just inlined here across
- * every active record instead of a single caller-supplied one. Finally
- * resets the manager's own cached resource slot (+4) back to "unloaded"
- * via ResetResourceSlotToUnloaded.
- *
- * Called with zero arguments from many state init/teardown handlers
- * project-wide (game/CharacterSelectState.c, game/LevelStateExit.c,
- * game/SaveSlotSelectState.c, game/CourseSelectStateExit.c/Init.c, game/
- * LevelStateExitAttractMode.c, game/LevelStateExitStrokePlay.c, game/
- * MaybeExitSaveScreenState.c/MaybeInitSaveScreenState.c, game/
- * MaybeExitSlideshowState.c/MaybeInitSlideshowState.c, game/
- * MaybeInitLoadingScreenState.c, game/ResultsStateExit.c, and several
- * others) - a real "release every UI widget/text box ever allocated"
- * cleanup, called on both entering and leaving a state, leaving the
- * manager itself alive and ready for the next state's own
- * AllocWidgetRecord calls.
- *
- * NonMatching: raw_bytes_match confirms every instruction/operand matches
- * retail except which of r30/r31 holds `mgr` vs. `record` - a pure
- * register-allocation swap (retail: mgr=r30/record=r31; ours: reversed),
- * 12 words differ, byte length identical (204/204). Real logic 100%
- * confirmed (same instruction sequence, same branch targets, same
- * relocations). Tried: declaration-order swap of `mgr`/`record`/`i`
- * (regressed to 15 diffs), hoisting `record`'s declaration to function
- * scope (no change), a `for` loop instead of `while` (no change), and a
- * decomp-permuter run (7400+ iterations, genetic mode, plateaued at
- * score 45-70, no exact match) - not chased further.
+ * Releases every active widget record (as FreeRecordHeapBuffers does
+ * for one) and unloads the manager's resource slot, keeping the manager
+ * itself for the next state's AllocWidgetRecord calls. Called when
+ * entering and leaving most game states.
  */
 void FreeAllWidgetRecords(void) {
-    u8 *mgr = g_widgetRecordManager;
+    WidgetRecordManager *mgr = g_widgetRecordManager;
 
     if (mgr != NULL) {
-        u8 *record = mgr;
         s32 i = 0;
 
-        while (mgr[1] != 0) {
-            if (mgr[1] & (1 << i)) {
-                g_widgetRecordManager[1] &= ~(1 << record[0x25]);
+        while (mgr->activeMask != 0) {
+            if (mgr->activeMask & (1 << i)) {
+                WidgetRecord *record = &mgr->records[i];
 
-                if (*(u32 *) (record + 0x34) != 0) {
-                    GameHeapFree(*(void **) (record + 0x34));
-                    *(u32 *) (record + 0x34) = 0;
+                g_widgetRecordManager->activeMask &= ~(1 << record->slotIndex);
+
+                if (record->buffer1 != NULL) {
+                    GameHeapFree(record->buffer1);
+                    record->buffer1 = NULL;
                 }
 
-                if (*(u32 *) (record + 0x80) != 0) {
-                    if (*(s32 *) (record + 0x7C) & 1) {
-                        GameHeapFree(*(void **) (record + 0x80));
+                if (record->buffer2 != NULL) {
+                    if (record->flags2 & 1) {
+                        GameHeapFree(record->buffer2);
                     }
-                    *(u32 *) (record + 0x80) = 0;
+                    record->buffer2 = NULL;
                 }
             }
-            record += 0xD0;
             i++;
         }
 
-        ResetResourceSlotToUnloaded(*(s32 **) (mgr + 4));
+        ResetResourceSlotToUnloaded(mgr->resourceSlot);
     }
 }
 
@@ -1603,106 +1504,27 @@ extern WidgetGlyphDrawFn lbl_8024FFF0[4];
 /**
  * @note Address: 0x800BB32C
  * @note Size: 0x268
- * @note Match: 95.26% (fuzzy)
+ * @note Match: 95.84% (fuzzy)
  *
- * Per-frame DRAW step for every currently-active record reachable via the
- * shared widget record manager blob g_widgetRecordManager (see
- * game/AllocWidgetRecord.c's own top comment for the manager layout) - the
- * render-side sibling of game/fn_800BB594.c's own per-frame TICK step
- * (both walk the exact same manager with the exact same 0-based framing;
- * this function even reads the same `+0x70` phase float that
- * game/fn_800BB594.c's own tick step writes). Called with zero arguments
- * once per frame from many *StateUpdate.c handlers project-wide
- * (game/CharacterSelectState.c, game/LevelStateUpdate.c,
- * game/SaveSlotSelectState.c, game/CourseSelectStateUpdate.c,
- * game/HubTransitionUpdate.c, game/LevelStateUpdateAttractMode.c,
- * game/LevelStateUpdateStrokePlay.c, game/MaybeUpdateSaveScreenState.c,
- * game/MaybeUpdateSlideshowState.c, game/ResultsStateUpdate.c) - always
- * AFTER that same state's own game/fn_800BB594.c call and interleaved with
- * other real GX draw calls in the same function, confirming this really
- * does issue draw commands (SetChannelMtx/BindTextTexture/a glyph-draw
- * dispatch), not just bookkeeping, despite living in an "Update" file (an
- * established project pattern - see e.g. game/DrawChampionAimRibbon.c's
- * own call sites).
+ * Draws every active widget record; called once per frame after
+ * UpdateActiveWidgetRecords by most state update functions. In game
+ * state 0x11 it calls fn_80098A78 instead. Kicks the manager's resource
+ * slot load if it isn't loaded yet, then for each active record with a
+ * glyph buffer and without flags bit 0x4:
+ *   - while opening/closing (flags 0x2000/0x1000), scales it about
+ *     (boxWidth * pivotX, boxHeight * pivotY) by `phase` (1 - phase when
+ *     closing), skipping it at scale 0;
+ *   - translates it to (x, y, z) and loads that as channel matrix 0;
+ *   - with flags2 bit 0x10, lets `tickFn(record, 3, 0)` draw it instead
+ *     (a nonzero return skips the default draw);
+ *   - unless flags bit 0x800 is set, draws the 9-slice box
+ *     (DrawWidgetBoxMesh) with the manager's texture;
+ *   - draws the glyphs through lbl_8024FFF0[(flags >> 3) & 3] with font
+ *     `fontId`.
+ * Resets channel matrix 0 afterwards if any record was active.
  *
- * If the current game state is 0x11, calls fn_80098A78() instead of
- * drawing anything and returns.
- *
- * Otherwise, if the manager hasn't been allocated yet, does nothing.
- * Otherwise, lazily kicks a resource load for the manager's own cached
- * texture-cache entry (+4) if its own +4 handle is still the -1 sentinel
- * (`fn_8012D7E0(entry, 1, 0x430)` - the exact same "kick the load the
- * moment it's about to be drawn" idiom as game/DrawIndexedLevelBox.c's own
- * fn_8012D7E0 call and game/AttachMessageTextureCacheEntry.c's own +4
- * sentinel check), then for each bit set in the manager's own
- * active-record bitmask byte (+1), for that record:
- *   - skip (but still count) if the record has no +0x34 glyph buffer
- *     allocated yet, or if its own +0x30 flags word has bit 0x4 set (a
- *     real confirmed "don't draw this record" gate - meaning beyond that
- *     unconfirmed);
- *   - build a scale/pivot matrix: identity by default, but if the +0x30
- *     flags word has bit 0x1000 or 0x2000 set (the SAME "currently
- *     opening/closing" bits game/fn_800BB594.c's own +0x70 phase advance
- *     tests), reads that same +0x70 phase (inverted, `1.0f - phase`, when
- *     bit 0x1000 is set) as a uniform scale factor; if that scale is
- *     exactly 0.0f the record is fully collapsed and this record is
- *     skipped entirely (still counted); otherwise sets the matrix's own
- *     [0][0]/[1][1] diagonal to the scale and its own [3][0]/[3][1]
- *     translation to `pivot * (1.0f - scale)` (the standard "scale around
- *     a fixed pivot" transform), where `pivot = (boxWidth * pivotFracX,
- *     boxHeight * pivotFracY)` - `boxWidth`/`boxHeight` are the record's
- *     own +0x14/+0x16 fields (game/AllocWidgetRecord.c's own "rounded-up
- *     box width/height" fields) and `pivotFracX`/`pivotFracY` are its own
- *     +0x18/+0x1c fields (game/AllocWidgetRecord.c's own "0.0f" default
- *     float fields - real per-widget anchor fractions, unconfirmed beyond
- *     that default);
- *   - concats that scale/pivot matrix with a translate-only matrix built
- *     from the record's own +0x10/+0x12 screen position
- *     (game/AllocWidgetRecord.c's own `x`/`y` fields) and +0x78 Z
- *     (game/AllocWidgetRecord.c's own "1.0f default" field) via
- *     fn_801402A8, then applies the combined matrix via
- *     `SetChannelMtx(0, ...)`;
- *   - if the record's own +0x7c flags word has bit 0x10 set, calls the
- *     SAME per-record function-pointer field game/fn_800BB594.c's own
- *     tick step calls (+0x84), here with mode `3` and a raw `0` 3rd
- *     argument instead of that function's own mode `2`+dt - i.e. this one
- *     field/signature is reused for both a per-frame "tick" invocation and
- *     a per-frame "draw" invocation, gated by 2 different bits of the same
- *     +0x7c word; if that call returns non-zero, this record is done for
- *     this pass;
- *   - otherwise, unless the +0x30 flags word has bit 0x800 set, binds the
- *     manager's own cached texture-cache entry's own +8 texture id via
- *     BindTextTexture and calls DrawWidgetBoxMesh(record + 0x10) - a real
- *     9-slice tiled background-panel mesh draw for the record's own box
- *     (now landed, see that file's own top comment for the full algorithm);
- *   - either way, dispatches through the real 4-entry lbl_8024FFF0 table
- *     (see its own comment above) as
- *     `lbl_8024FFF0[(flags >> 3) & 3](record + 0x10, SetFontAtlas(record's
- *     own +0x2f font-atlas-index byte - game/AdvanceMessageTypewriter.c's
- *     own `self[0x1f]` field, same real byte through that function's own
- *     0x10-lower "self" framing), lbl_8024FFF0)`.
- *
- * Finally, if any record was active this pass, resets the channel matrix
- * back to identity via one more `Mtx44Identity`/`SetChannelMtx(0, ...)`
- * pair - real cleanup, only needed when this function actually touched the
- * channel matrix during the loop.
- *
- * Struct/field semantics beyond what's cross-confirmed above are left as
- * raw offset casts, same as game/FreeAllWidgetRecords.c/game/fn_800BB594.c/
- * game/ResetResourceRecordManager.c.
- *
- * NonMatching: raw_bytes_match confirms every instruction/operand/branch
- * target/relocation matches retail except one spot in the scale/pivot
- * matrix computation - retail rounds the (already-single-precision) phase
- * value into a second register via a redundant `frsp` before reusing it in
- * both `fmadds` calls; this compiles the same 2 `fneg`+2 `fmadds` shape but
- * reuses the one register directly, 1 instruction (4 bytes) short (612/616
- * real bytes). Tried: `pivot*(1.0f-phase)` (CSE'd to a shared `fsubs`+2
- * `fmuls`, 2 short), `pivot - pivot*phase` (fused to `fnmsubs`x2, 4 short),
- * a separate named copy of `phase` before the fmadds pair (no change), and
- * a genetic decomp-permuter run (~50 evaluated candidates, best found no
- * improvement over this shape) - a real MWCC register-scheduling tie-break,
- * not chased further.
+ * NonMatching: retail rounds `phase` through a redundant `frsp` before
+ * the two pivot `fmadds`; this reuses the register directly.
  */
 void DrawActiveWidgetRecords(void) {
     if (g_gameStateIndex == 0x11) {
@@ -1711,26 +1533,24 @@ void DrawActiveWidgetRecords(void) {
     }
 
     {
-        u8 *mgr = g_widgetRecordManager;
+        WidgetRecordManager *mgr = g_widgetRecordManager;
 
         if (mgr != NULL) {
             AlignedMtx44 mtx2;
             AlignedMtx44 mtx1;
             AlignedMtx44 mtx0;
-            void *entry = *(void **) (mgr + 4);
-            s32 localMask = mgr[1];
-            u8 *record = mgr;
+            s32 *entry = mgr->resourceSlot;
+            s32 localMask = mgr->activeMask;
             s32 i;
             s32 activeCount;
 
-            if (*(s32 *) ((u8 *) entry + 4) == -1) {
+            if (entry[1] == -1) {
                 fn_8012D7E0(entry, 1, 0x430);
             }
 
             activeCount = 0;
-            for (i = 0; localMask != 0; record += 0xD0, i++) {
+            for (i = 0; localMask != 0; i++) {
                 s32 bit = 1 << i;
-                void *loopEntry;
                 s32 texId;
                 u16 recordFlags;
 
@@ -1739,27 +1559,26 @@ void DrawActiveWidgetRecords(void) {
                 }
                 localMask &= ~bit;
 
-                loopEntry = *(void **) (mgr + 4);
-                texId = *(s32 *) ((u8 *) loopEntry + 8);
+                texId = mgr->resourceSlot[2];
 
-                if (*(void **) (record + 0x34) == NULL) {
+                if (mgr->records[i].buffer1 == NULL) {
                     goto count_record;
                 }
-                if (*(u16 *) (record + 0x30) & 4) {
+                if (mgr->records[i].flags & 4) {
                     goto count_record;
                 }
 
                 Mtx44Identity(mtx0.m);
-                recordFlags = *(u16 *) (record + 0x30);
+                recordFlags = mgr->records[i].flags;
 
                 if (recordFlags & 0x3000) {
-                    f32 boxWidth = (f32) *(s16 *) (record + 0x14);
-                    f32 boxHeight = (f32) *(s16 *) (record + 0x16);
-                    f32 pivotFracX = *(f32 *) (record + 0x18);
-                    f32 pivotFracY = *(f32 *) (record + 0x1c);
+                    f32 boxWidth = (f32) mgr->records[i].boxWidth;
+                    f32 boxHeight = (f32) mgr->records[i].boxHeight;
+                    f32 pivotFracX = mgr->records[i].pivotX;
+                    f32 pivotFracY = mgr->records[i].pivotY;
                     f32 pivotOffsetX = boxWidth * pivotFracX;
                     f32 pivotOffsetY = boxHeight * pivotFracY;
-                    f32 phase = *(f32 *) (record + 0x70);
+                    f32 phase = mgr->records[i].phase;
 
                     if (recordFlags & 0x1000) {
                         phase = 1.0f - phase;
@@ -1781,27 +1600,25 @@ void DrawActiveWidgetRecords(void) {
                 }
 
                 Mtx44Identity(mtx1.m);
-                mtx1.m[3][0] = (f32) *(s16 *) (record + 0x10);
-                mtx1.m[3][1] = (f32) *(s16 *) (record + 0x12);
-                mtx1.m[3][2] = *(f32 *) (record + 0x78);
+                mtx1.m[3][0] = (f32) mgr->records[i].x;
+                mtx1.m[3][1] = (f32) mgr->records[i].y;
+                mtx1.m[3][2] = mgr->records[i].z;
 
                 fn_801402A8(mtx0.m, mtx0.m, mtx1.m);
                 SetChannelMtx(0, mtx0.m);
 
-                if (*(u32 *) (record + 0x7c) & 0x10) {
-                    s32 (*tickFn)(void *, s32, u32) = *(void **) (record + 0x84);
-
-                    if (tickFn(record + 0x10, 3, 0) != 0) {
+                if (mgr->records[i].flags2 & 0x10) {
+                    if (mgr->records[i].tickFn(&mgr->records[i], 3, 0) != 0) {
                         goto count_record;
                     }
                 }
 
-                if (!(*(u16 *) (record + 0x30) & 0x800)) {
+                if (!(mgr->records[i].flags & 0x800)) {
                     BindTextTexture(texId);
-                    DrawWidgetBoxMesh(record + 0x10);
+                    DrawWidgetBoxMesh(&mgr->records[i]);
                 }
-                lbl_8024FFF0[(*(u16 *) (record + 0x30) >> 3) & 3](
-                    record + 0x10, SetFontAtlas(record[0x2f]), lbl_8024FFF0);
+                lbl_8024FFF0[(mgr->records[i].flags >> 3) & 3](
+                    &mgr->records[i], SetFontAtlas(mgr->records[i].fontId), lbl_8024FFF0);
 
 count_record:
                 activeCount++;
@@ -1824,74 +1641,29 @@ count_record:
 /**
  * @note Address: 0x800BB594
  * @note Size: 0x1F4
- * @note Match: 84.28% (fuzzy)
+ * @note Match: 86.08% (fuzzy)
  *
- * Per-frame driver for every currently-active record reachable via the
- * shared widget record manager blob g_widgetRecordManager (see
- * game/ResetResourceRecordManager.c's own top comment for the manager
- * layout). Does nothing if the manager hasn't been allocated yet.
- *
- * Otherwise, for each bit set in the manager's own active-record bitmask
- * byte (+1), for that record:
- *   - if the record's own +0x7C flags word has bit 0x8 set, calls a
- *     per-record function pointer at +0x84 with (record+0x10, 2, the
- *     caller's own `dt` reinterpreted as a raw u32 bit pattern rather than
- *     passed as a real float - confirmed via ground-truth disasm, the
- *     callback's own real 3rd-parameter type is an integer, not f32); if
- *     that call returns non-zero, this record is done for this pass;
- *   - otherwise, if the record has no +0x34 buffer allocated yet, this
- *     record is also done for this pass;
- *   - otherwise, if the record's own +0x30 flags word has either of bits
- *     0x1000/0x2000 set: advances a 0..1 "phase" float at +0x70 by
- *     `2.0f * (record's own +0x74 rate) * dt` per call (snapping straight
- *     to 1.0f instead whenever the current game state is 0x11); once
- *     phase reaches >= 1.0f:
- *       - if +0x30 bit 0x1000 is also set, retires the record entirely -
- *         clears its bit (indexed by its own +0x25 byte) out of the
- *         manager's own bitmask and frees its +0x34/+0x80 heap buffers
- *         (+0x80 only when its own +0x7C bit 0 is set) - the exact same
- *         teardown idiom as game/ResetResourceRecordManager.c's own
- *         release loop;
- *       - otherwise just clears +0x30 bits 0x1000/0x2000;
- *       - either way (except the retire case, which skips straight to the
- *         next record), resets a +0x32 countdown counter back to 0;
- *   - otherwise (neither 0x1000 nor 0x2000 set in +0x30): counts the same
- *     +0x32 countdown counter down by 1 per call (clamped at 0, signed
- *     16-bit) while it's still positive; once it reaches 0, and only once
- *     +0x40 or +0x44 is non-NULL: sets +0x30 bit 0x2 (only when +0x30 bit
- *     0x4000 is clear AND the caller's own `flags & 0x240` is non-zero),
- *     then unconditionally calls AdvanceMessageTypewriter(record+0x10, flags, dt).
- *
- * Struct/field semantics unconfirmed beyond what
- * game/ResetResourceRecordManager.c already established (+0x25 slot
- * index, +0x34/+0x80 heap buffers, +0x7C flags) - left as raw offset
- * casts, same as that file and game/FreeRecordHeapBuffers.c/
- * game/ToggleRecordFlagAndTeardown.c.
- *
- * NonMatching (496/500 bytes; every branch target/callee/relocation
- * confirmed correct via ground-truth disasm and raw_bytes_match, register
- * allocation matches retail's exactly): the only remaining diff is the
- * `+0x32` countdown counter's own initial zero-check - retail emits a
- * plain `lha`+`cmpwi` pair there, this compiles to `lha`+`extsh.`
- * instead (semantically identical - both just test the same freshly
- * loaded signed 16-bit value against 0), one instruction (4 bytes)
- * short. Tried both branch directions (`== 0`/`!= 0`), a named local vs.
- * a direct pointer-dereference comparison, and re-deriving the
- * decremented value via a fresh load instead of reusing the same local -
- * MWCC picks `extsh.` every time for this exact shape. A genetic
- * decomp-permuter run (500+ evaluated candidates) also plateaued without
- * closing it - a real MWCC instruction-selection tie-break, not chased
- * further.
+ * Ticks every active widget record by `dt`:
+ *   - with flags2 bit 0x8, `tickFn(record, 2, dt bits)` may take over
+ *     (nonzero return skips the rest);
+ *   - records without a glyph buffer are skipped;
+ *   - while opening/closing (flags 0x2000/0x1000), advances `phase` by
+ *     2 * rate * dt (straight to 1.0 in game state 0x11); at 1.0 a
+ *     closing record is released, an opening one clears both bits;
+ *   - otherwise counts `typewriterDelay` down, and once it's 0 and the
+ *     record has text (ptr1/ptr2), advances the typewriter
+ *     (AdvanceMessageTypewriter), first setting flags bit 0x2 when
+ *     `flags & 0x240` is set and flags bit 0x4000 is clear.
  */
-void fn_800BB594(s32 flags, f32 dt) {
-    u8 *record = g_widgetRecordManager;
+void UpdateActiveWidgetRecords(s32 flags, f32 dt) {
+    WidgetRecordManager *mgr = g_widgetRecordManager;
 
-    if (record != NULL) {
-        s32 localMask = record[1];
+    if (mgr != NULL) {
+        s32 localMask = mgr->activeMask;
         s32 i;
         s32 flagsGate = flags & 0x240;
 
-        for (i = 0; localMask != 0; record += 0xD0, i++) {
+        for (i = 0; localMask != 0; i++) {
             s32 bit = 1 << i;
             f32 localDt;
             u16 recordFlags;
@@ -1902,66 +1674,60 @@ void fn_800BB594(s32 flags, f32 dt) {
             localMask &= ~bit;
             localDt = dt;
 
-            if (*(u32 *) (record + 0x7c) & 0x8) {
-                s32 (*tickFn)(void *, s32, u32) = *(void **) (record + 0x84);
-                if (tickFn(record + 0x10, 2, *(u32 *) &localDt) != 0) {
+            if (mgr->records[i].flags2 & 0x8) {
+                if (mgr->records[i].tickFn(&mgr->records[i], 2, *(u32 *) &localDt) != 0) {
                     continue;
                 }
             }
 
-            if (*(void **) (record + 0x34) == NULL) {
+            if (mgr->records[i].buffer1 == NULL) {
                 continue;
             }
 
-            recordFlags = *(u16 *) (record + 0x30);
+            recordFlags = mgr->records[i].flags;
 
             if (recordFlags & 0x3000) {
-                f32 rate = *(f32 *) (record + 0x74);
-                f32 rateDt = rate * localDt;
-                f32 phase = *(f32 *) (record + 0x70);
-
-                phase = 2.0f * rateDt + phase;
-                *(f32 *) (record + 0x70) = phase;
+                mgr->records[i].phase = 2.0f * (mgr->records[i].rate * localDt) + mgr->records[i].phase;
 
                 if (g_gameStateIndex == 0x11) {
-                    *(f32 *) (record + 0x70) = 1.0f;
+                    mgr->records[i].phase = 1.0f;
                 }
 
-                if (*(f32 *) (record + 0x70) >= 1.0f) {
+                if (mgr->records[i].phase >= 1.0f) {
                     if (recordFlags & 0x1000) {
-                        u8 slotIndex = *(record + 0x25);
+                        u8 slotIndex = mgr->records[i].slotIndex;
 
-                        g_widgetRecordManager[1] &= ~(1 << slotIndex);
+                        g_widgetRecordManager->activeMask &= ~(1 << slotIndex);
 
-                        if (*(void **) (record + 0x34) != NULL) {
-                            GameHeapFree(*(void **) (record + 0x34));
-                            *(void **) (record + 0x34) = NULL;
+                        if (mgr->records[i].buffer1 != NULL) {
+                            GameHeapFree(mgr->records[i].buffer1);
+                            mgr->records[i].buffer1 = NULL;
                         }
-                        if (*(void **) (record + 0x80) != NULL) {
-                            if (*(s32 *) (record + 0x7c) & 1) {
-                                GameHeapFree(*(void **) (record + 0x80));
+                        if (mgr->records[i].buffer2 != NULL) {
+                            if (mgr->records[i].flags2 & 1) {
+                                GameHeapFree(mgr->records[i].buffer2);
                             }
-                            *(void **) (record + 0x80) = NULL;
+                            mgr->records[i].buffer2 = NULL;
                         }
                         continue;
                     }
-                    *(u16 *) (record + 0x30) = recordFlags & ~0x3000;
+                    mgr->records[i].flags = recordFlags & ~0x3000;
                 }
-                *(u16 *) (record + 0x32) = 0;
+                mgr->records[i].typewriterDelay = 0;
             } else {
-                if (*(s16 *) (record + 0x32) == 0) {
-                    if (*(void **) (record + 0x40) != NULL || *(void **) (record + 0x44) != NULL) {
+                if (mgr->records[i].typewriterDelay == 0) {
+                    if (mgr->records[i].ptr1 != NULL || mgr->records[i].ptr2 != NULL) {
                         if (!(recordFlags & 0x4000) && flagsGate != 0) {
-                            *(u16 *) (record + 0x30) |= 0x2;
+                            mgr->records[i].flags |= 0x2;
                         }
-                        AdvanceMessageTypewriter(record + 0x10, flags, localDt);
+                        AdvanceMessageTypewriter(&mgr->records[i], flags, localDt);
                     }
                 } else {
-                    s16 counter = *(s16 *) (record + 0x32) - 1;
+                    s16 counter = mgr->records[i].typewriterDelay - 1;
 
-                    *(s16 *) (record + 0x32) = counter;
+                    mgr->records[i].typewriterDelay = counter;
                     if (counter < 0) {
-                        *(s16 *) (record + 0x32) = 0;
+                        mgr->records[i].typewriterDelay = 0;
                     }
                 }
             }
