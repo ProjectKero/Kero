@@ -1212,6 +1212,7 @@ game/ForwardActorResultFromGameStateResults.c:
 
 game/ConfigureSoundSource.c:
 	.text       start:0x8006FEE4 end:0x8006FF98
+	.sdata2     start:0x8029DFD8 end:0x8029DFE8
 
 game/ShiftAndStoreHistoryByte.c:
 	.text       start:0x8006FF98 end:0x8006FFB4
@@ -1648,6 +1649,7 @@ game/SaveSlotSelectState.c:
 
 game/ForwardActorResultFromGameStateSaveScreen.c:
 	.text       start:0x8009DB04 end:0x8009DBB0
+	.sdata2     start:0x8029EB28 end:0x8029EB38
 
 game/DrawSaveScreenTextCrawl.c:
 	.text       start:0x8009DBB0 end:0x8009DE74

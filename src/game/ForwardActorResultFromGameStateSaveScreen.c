@@ -31,7 +31,7 @@ s32 ForwardToMaybeTestFlagBit1ForGameStateSaveScreen(void) {
  * SetSoundSourceFontAtlasFields/MaybeSetSoundSourceParams/fn_8008AE90
  * sequence, same call order, different constants: 0xA here vs 0x12
  * there for SetSoundSourceField0x26, and this one reads its float
- * params from kSaveScreenSoundField8Default..kSaveScreenSoundField18Default
+ * params from 73.0f..4.0f
  * instead of kConfigureSoundField8Default..kConfigureSoundField18Default).
  * The handle here is `base+0x1C` where `base` (= g_saveSlotSelectState, cached
  * once into a local, matching retail) is the SAME global
@@ -48,18 +48,14 @@ s32 ForwardToMaybeTestFlagBit1ForGameStateSaveScreen(void) {
  * against a screenshot/gameplay moment.
  */
 void MaybeInitSaveScreenSoundSource(s32 enable) {
-    extern const f32 kSaveScreenSoundField8Default;
-    extern const f32 kSaveScreenSoundFieldCDefault;
-    extern const f32 kSaveScreenSoundField14Default;
-    extern const f32 kSaveScreenSoundField18Default;
 
     void *base = g_saveSlotSelectState;
 
     SetSoundSourceEnableState(*(void **) ((u8 *) base + 0x1C), enable);
-    MaybeSetSoundSourceParams(*(void **) ((u8 *) base + 0x1C), kSaveScreenSoundField8Default, kSaveScreenSoundFieldCDefault);
+    MaybeSetSoundSourceParams(*(void **) ((u8 *) base + 0x1C), 73.0f, 410.0f);
     SetSoundSourceFontAtlasFields(*(void **) ((u8 *) base + 0x1C), 0);
     SetSoundSourceField0x26(*(s8 **) ((u8 *) base + 0x1C), 0xA);
     SetSoundSourceField0x10(*(s32 **) ((u8 *) base + 0x1C), 0xC800);
-    SetSoundSourceField0x14(*(f32 **) ((u8 *) base + 0x1C), kSaveScreenSoundField14Default);
-    SetSoundSourceField0x18(*(f32 **) ((u8 *) base + 0x1C), kSaveScreenSoundField18Default);
+    SetSoundSourceField0x14(*(f32 **) ((u8 *) base + 0x1C), 0.05f);
+    SetSoundSourceField0x18(*(f32 **) ((u8 *) base + 0x1C), 4.0f);
 }
