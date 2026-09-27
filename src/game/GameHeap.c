@@ -92,7 +92,7 @@ static inline void ZFree(void *ptr) {
 /**
  * @note Address: 0x80127D5C
  * @note Size: 0x2CC
- * @note Match: 81.53% (fuzzy)
+ * @note Match: 88.76% (fuzzy)
  *
  * Resizes an allocation. A big enough shrink splits the tail off in place
  * (merging it with a free successor); a small shrink changes nothing;
@@ -100,8 +100,10 @@ static inline void ZFree(void *ptr) {
  * old block (ZMalloc/ZFree inlined). If the heap is full it reports
  * "can't reallocate" and returns NULL, still holding the heap's lock.
  *
- * NonMatching: retail keeps the unaligned size for the inlined ZMalloc
- * (five saved registers), where ours reuses `newAligned`.
+ * The inlined ZMalloc gets the already-aligned size and aligns it again.
+ *
+ * NonMatching: the block pointer and ZMalloc's rover trade registers
+ * (r30/r31), as do its size and sentinel (r4/r5).
  */
 void *Z_Realloc(void *ptr, s32 newSize) {
     GameHeapBlock *block = (GameHeapBlock *) ((u8 *) ptr - 0x20);
@@ -114,7 +116,7 @@ void *Z_Realloc(void *ptr, s32 newSize) {
             return ptr;
         }
 
-        result = ZMalloc(newSize);
+        result = ZMalloc(newAligned);
         if (result == NULL) {
             OSReport("Z_Realloc: can't reallocate %dbytes to %dbytes\n", block->size, newAligned);
             return NULL;
