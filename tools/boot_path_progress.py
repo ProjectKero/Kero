@@ -84,11 +84,20 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     reports = args or ['build/GKREB2/report.json']
     addresses = boot_path_addresses()
+    first = None
     for path in reports:
         total, matched, fuzzy, n100, n, rows = score(path, addresses)
         print('%s: %d functions, %d bytes' % (path, n, total))
         print('  matched %6.2f%%  (%d/%d functions at 100%%)' % (100 * matched / total, n100, n))
         print('  fuzzy   %6.2f%%' % (100 * fuzzy / total))
+        if first is None:
+            first = (matched, n100)
+        elif first != (matched, n100):
+            # How much of what the first (baseline) report left unmatched is now done.
+            base_matched, base_n100 = first
+            print('  gap closed since %s: %.1f%% of bytes, %d of %d functions (%.1f%%)' % (
+                reports[0], 100 * (matched - base_matched) / (total - base_matched),
+                n100 - base_n100, n - base_n100, 100 * (n100 - base_n100) / (n - base_n100)))
         if '--list' in sys.argv:
             for pct, size, name in sorted(rows):
                 if pct < 100:
