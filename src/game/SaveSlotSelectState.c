@@ -223,9 +223,9 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
         if (item->showHelpOverlay != 0) {
             if (M2C_FIELD(item, void **, 0x18) == NULL) {
                 s32 kind = (item->mode == 0) ? 1 : 2;
-                u8 *growAmount = fn_800B9B10(9);
+                TextureCacheEntry *resourceSlot = fn_800B9B10(9);
 
-                M2C_FIELD(item, void **, 0x18) = SetupHelpPopupWidget(kind, -1, growAmount);
+                M2C_FIELD(item, void **, 0x18) = SetupHelpPopupWidget(kind, -1, resourceSlot);
             }
         } else if (M2C_FIELD(item, void **, 0x18) != NULL) {
             ReleasePadTriggerPopupRecord(M2C_FIELD(item, void **, 0x18));

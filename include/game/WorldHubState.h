@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include "game/TextWindow.h"
 #include "game/GameSystem.h"
+#include "game/TextureCacheEntry.h"
 
 /* Real per-frame state for GAME_STATE_WORLD_HUB (3) - the "pick a
  * planet" world-select screen, confirmed via a real screenshot (a rotating
@@ -80,12 +81,7 @@ typedef struct WorldHubState {
     s32 field0x150; /* 0x150: nonzero -> Update's phase-7 draw step (fn_8004484C) is SKIPPED */
     s32 helpOverlayWanted; /* 0x154: SAME offset/role as CharacterSelectState's own unk154 - nonzero while PAD_BUTTON_X is held (gates the help overlay), reset every substep-7 phase entry */
     u8 pad158[0x160 - 0x158]; /* 0x158: unconfirmed */
-    u8 texCacheEntry160[0xC]; /* 0x160: FlushTextureCacheEntry destination slot #0 (of 6) */
-    u8 texCacheEntry16C[0xC]; /* 0x16C: slot #1 - part of the same 6-slot array, but never targeted by Init's own unpack calls */
-    u8 texCacheEntry178[0xC]; /* 0x178: slot #2 */
-    u8 texCacheEntry184[0xC]; /* 0x184: slot #3 */
-    u8 texCacheEntry190[0xC]; /* 0x190: slot #4 - its own +8 field is read back as `texId198` by Update's draw code */
-    u8 texCacheEntry19C[0xC]; /* 0x19C: slot #5 - its own +8 field is read back as `texId1A4` by Update's draw code */
+    TextureCacheEntry texCache[6]; /* 0x160: filled from the map-select asset by Init, except [1] */
     void *dvdAssetEntry; /* 0x1A8: SAME offset/role as CharacterSelectState's own field - LoadDvdAssetEntry's returned decompressed-asset pointer, cached for teardown */
     s32 *frameCopyPendingPtr; /* 0x1AC: nonzero -> Update calls fn_800BEC88(this) then later ForwardToThpPlayerDrawDone(this) - same "pending frame-copy" shape as HolePreviewState's own field of the same name */
     u8 pad1B0[0x1B4 - 0x1B0]; /* 0x1B0: unconfirmed */

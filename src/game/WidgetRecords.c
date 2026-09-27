@@ -12,6 +12,7 @@
 #include "game/DrawWidgetBoxMesh.h"
 #include "game/SharedConstants.h"
 #include <string.h>
+#include <stddef.h>
 #include "m2c_macros.h"
 #include <stdio.h>
 #include "game/PlayUISound.h"
@@ -38,6 +39,9 @@
 #include "game/ToggleRecordFlagAndTeardown.h"
 #include "game/StrokePlayHud.h"
 #include "game/SetSlotOption.h"
+#include "game/FreeAllWidgetRecords.h"
+#include "game/GetStride0xCArrayElementAddress.h"
+#include "game/ResetResourceRecordManager.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -1022,7 +1026,7 @@ void DrawActiveWidgetRecords(void) {
         s32 activeCount;
         s32 mask = mgr->activeMask;
 
-        if (mgr->resourceSlot[1] == -1) {
+        if (mgr->resourceSlot->handle == -1) {
             LoadTextureCacheEntry(mgr->resourceSlot, 1, 0x430);
         }
 
@@ -1031,7 +1035,7 @@ void DrawActiveWidgetRecords(void) {
 
             if (mask & bit) {
                 mask &= ~bit;
-                DrawWidgetRecord(&mgr->records[i], mgr->resourceSlot[2]);
+                DrawWidgetRecord(&mgr->records[i], mgr->resourceSlot->boundIndex);
                 activeCount++;
             }
         }
@@ -1123,4 +1127,44 @@ void UpdateActiveWidgetRecords(s32 flags, f32 dt) {
             }
         }
     }
+}
+
+/* Releases every record, then frees the manager itself. */
+static inline void FreeWidgetRecordManager(void) {
+    WidgetRecordManager *mgr = g_widgetRecordManager;
+
+    if (mgr != NULL) {
+        FreeAllWidgetRecords();
+        GameHeapFree(mgr);
+        g_widgetRecordManager = NULL;
+    }
+}
+
+/**
+ * @note Address: 0x800BB788
+ * @note Size: 0x12C
+ * @note Match: 100% (fuzzy)
+ *
+ * Frees the current widget record manager, if any (FreeWidgetRecordManager),
+ * then allocates a zeroed manager with room for `count` records, gives it
+ * resource slot 0 and installs it as g_widgetRecordManager. Called with 4
+ * from GameBoot and FrontEnd.
+ */
+WidgetRecordManager *ResetResourceRecordManager(s32 count) {
+    WidgetRecordManager *result;
+    s32 size;
+
+    if (g_widgetRecordManager != NULL) {
+        FreeWidgetRecordManager();
+    }
+
+    result = GameHeapAlloc(size = count * sizeof(WidgetRecord) + offsetof(WidgetRecordManager, records));
+    if (result != NULL) {
+        memset(result, 0, size);
+        result->count = count;
+        result->resourceSlot = fn_800B9B10(0);
+        g_widgetRecordManager = result;
+    }
+
+    return result;
 }

@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/TextureCacheEntry.h"
 
 /* PadTriggerPopupItem.flags */
 #define PAD_TRIGGER_POPUP_ITEM_DISABLED    0x1 /* drawn in disabledColor, skipped by the cursor */
@@ -54,7 +55,7 @@ typedef struct PadTriggerPopupRecord {
     s16 result;         /* 0x38: the confirmed item's id, -1 if cancelled */
     u8 unk3A[2];
     f32 elapsed;        /* 0x3C: seconds since allocation */
-    u8 *resourceSlot;   /* 0x40: fn_800B9B10(0)'s slot */
+    TextureCacheEntry *resourceSlot; /* 0x40: its texture, resource slot 0 by default */
     PadTriggerPopupItem items[16]; /* 0x44: `itemCount` used */
 } PadTriggerPopupRecord; /* size 0x104 */
 

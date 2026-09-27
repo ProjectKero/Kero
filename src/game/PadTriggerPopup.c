@@ -409,14 +409,14 @@ void DrawActivePadTriggerPopupRecords(void) {
             s32 bit = 1 << i;
 
             if (localMask & bit) {
-                u8 *slot = mgr->records[i].resourceSlot;
+                TextureCacheEntry *slot = mgr->records[i].resourceSlot;
                 s32 texture;
 
-                if (slot != NULL && *(s32 *) (slot + 4) == -1) {
+                if (slot != NULL && slot->handle == -1) {
                     LoadTextureCacheEntry(slot, 1, 0x430);
                 }
                 localMask &= ~bit;
-                texture = *(s32 *) (slot + 8);
+                texture = slot->boundIndex;
                 if (!(mgr->records[i].flags2 & 0x10)
                     || mgr->records[i].callback(&mgr->records[i], 3, texture) == 0) {
                     lbl_8029BDC0[mgr->records[i].kind](&mgr->records[i], texture, mgr->records[i].openness);

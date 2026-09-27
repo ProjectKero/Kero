@@ -40,8 +40,8 @@
  * InitPadTriggerPopupRecord(node, fn_800BF0A8, 0x18, 0), sets
  * `lineHeight` to 0x18, places the popup at (boxX, boxY) with both
  * SetPadTriggerPopupPos and SetPadTriggerPopupSlidePos (so it doesn't
- * slide), sets its four colors, and - only if `extra` is nonzero -
- * stores it as its `resourceSlot`.
+ * slide), sets its four colors, and - only if `resourceSlot` is non-NULL -
+ * stores it as the popup's `resourceSlot`.
  *
  * `kind` values outside [0, 16] skip the switch (and its `boxX`/`boxY`/
  * `lineCount` initialization) entirely and fall straight into the common
@@ -58,7 +58,7 @@
  * the comparison into two 32-bit halves by hand compiles to a shorter,
  * DIFFERENT sequence). The remaining gap is a single top-of-function
  * register-allocation tie-break (retail assigns r31/r30/r29/r28/r27 to
- * node/boxX/boxY/extra/focusIndex; this compile assigns r27/r26/r25/r31/
+ * node/boxX/boxY/resourceSlot/focusIndex; this compile assigns r27/r26/r25/r31/
  * r30 to the same 5 locals) that cascades into most later instructions
  * showing as "different" while being byte-for-byte the same operation on
  * a renamed register - tried reordering every local declaration and an
@@ -76,7 +76,7 @@
  * `bl` caller other than game/FrontEnd.c's own
  * `SetupHelpPopupWidget(mask, -1, growAmount)` has been checked.
  */
-PadTriggerPopupRecord *SetupHelpPopupWidget(u32 flags, s32 focusIndex, void *extra) {
+PadTriggerPopupRecord *SetupHelpPopupWidget(u32 flags, s32 focusIndex, TextureCacheEntry *resourceSlot) {
     PadTriggerPopupRecord *node = AllocPadTriggerPopupRecord();
     s32 boxX, boxY;
     s32 lineCount;
@@ -311,8 +311,8 @@ tail:
     node->disabledColor = 0x9DBDC1FF;
     node->highlightColor = 0xFFFFFFFF;
     node->textColor = 0x1E6173FF;
-    if (extra != NULL) {
-        node->resourceSlot = extra;
+    if (resourceSlot != NULL) {
+        node->resourceSlot = resourceSlot;
     }
     }
     return node;

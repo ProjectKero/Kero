@@ -2,8 +2,9 @@
 #define _GAME_SETTASKMANAGERSLOT
 
 #include <dolphin/types.h>
+#include "game/TextureCacheEntry.h"
 
-void SetTaskManagerSlot(s32 slot, void *task);
+void SetTaskManagerSlot(s32 slot, TextureCacheEntry *texture);
 s32 GetTaskManagerSlotId(s32 slot);
 BOOL FreeTaskFromPool(void *task);
 

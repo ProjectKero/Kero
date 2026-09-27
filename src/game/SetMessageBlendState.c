@@ -5,7 +5,7 @@
 #include "game/MessageChannelParams.h"
 #include "game/TevStageSetters.h"
 #include "game/DrawEngineFlush.h"
-#include "game/fn_8013689C.h"
+#include "game/ResolveTaskManagerTexture.h"
 #include "game/RenderPipelineState.h"
 
 
@@ -42,7 +42,7 @@ s32 SetMessageBlendState(void *ctx) {
         BindTextTexture(-1);
 
         if ((u32) (*(s32 *) ((u8 *) ctx + 4) + 0x10000) == 0xFFFF) {
-            fn_8013689C(ctx, *(u16 *) ((u8 *) ctx + 8));
+            ResolveTaskManagerTexture(ctx, *(u16 *) ((u8 *) ctx + 8));
         }
 
         SetTexObjByIndex(0, *(s32 *) ((u8 *) ctx + 4));

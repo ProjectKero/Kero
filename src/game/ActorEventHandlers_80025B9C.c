@@ -5621,7 +5621,7 @@ void OpInitSecondGrowState(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     g_screenFadeOverlay.kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
-    AttachMessageTextureCacheEntry(&g_fadeState, (TextureCacheEntry *) fn_800B9B10(5));
+    AttachMessageTextureCacheEntry(&g_fadeState, fn_800B9B10(5));
     InitFadeState(&g_fadeState, argStack[-1], 1.5f, 0.01f, 0.0f, 2.5f);
     SetFadeStateEasing(&g_fadeState, 1);
 

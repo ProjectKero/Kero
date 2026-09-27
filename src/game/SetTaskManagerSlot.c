@@ -1,47 +1,23 @@
 #include <dolphin/types.h>
 #include "game/GameHeap.h"
 #include "game/TextureCacheEntry.h"
-
-/* The task-manager singleton - see game/AllocTaskManager.c/game/AllocTask.c.
- * This file's 3 functions confirm the real meaning of the manager's own
- * +0x20..+0x3C fields (previously flagged "unconfirmed" in
- * AllocTaskManager.c's own comment): 8 fixed "current task" slots,
- * indexed 0-7, set by SetTaskManagerSlot and read by
- * GetTaskManagerSlotId - a completely separate mechanism from the
- * manager's own variable-length pooled task array at +0x40 (count)/
- * +0x44+ (pointers), which FreeTaskFromPool below searches.
- * Modeled as an `s32[]` (word-indexed) rather than raw byte-offset
- * casts - the exact word indices below (+8, +16, +17) are +0x20/+0x40/
- * +0x44 divided by 4, chosen because it's what let MWCC's -O4 reproduce
- * retail's real constant-offset addressing/shared-exit-block codegen
- * exactly (a byte-offset-cast version of the same logic round-tripped
- * to different, still-correct, instruction selection - see git history
- * for the byte-cast draft this replaced). */
-extern void *lbl_8029C888;
+#include "game/SetTaskManagerSlot.h"
+#include "game/AllocTaskManager.h"
 
 /**
  * @note Address: 0x80136160
  * @note Size: 0x1C
  * @note Match: 100% (fuzzy)
  *
- * Stores `task` into the task manager's fixed slot `slot` (one of 8 - see
- * this file's own top comment). A no-op if the manager hasn't been allocated
- * yet. 4 `bl` callers: 0x8000D2BC inside game/LevelState.c's InitLevelState
- * (`SetTaskManagerSlot(0, fn_800B9B10(1))`), plus
- * 0x80047048/0x80094628/0x80098058, all 3 still-unclaimed raw blobs that
- * repeat the EXACT same idiom: ResetScene, then
- * `SetTaskManagerSlot(0, fn_800B9B10(1))`, then
- * ResetFontAtlases/FreeAllWidgetRecords/ReleaseAllPadTriggerPopupRecords - almost certainly 3 more
- * "top-level game state init" functions sharing this same generic per-state
- * setup sequence. Every known caller passes a constant slot of 0 and the SAME
- * fn_800B9B10(1) value, suggesting slot 0 holds one shared "current
- * level/gameplay task" handle, not a per-state-specific one.
+ * Stores `texture` in the task manager's texture slot `slot`. A no-op if
+ * the manager hasn't been allocated yet. Every game state's init passes
+ * slot 0 and resource slot 1.
  */
-void SetTaskManagerSlot(s32 slot, void *task) {
-    s32 *manager = (s32 *) lbl_8029C888;
+void SetTaskManagerSlot(s32 slot, TextureCacheEntry *texture) {
+    TaskManager *manager = g_taskManager;
 
     if (manager != NULL) {
-        manager[slot + 8] = (s32) task;
+        manager->textures[slot] = texture;
     }
 }
 
@@ -50,34 +26,21 @@ void SetTaskManagerSlot(s32 slot, void *task) {
  * @note Size: 0x6C
  * @note Match: 100% (fuzzy)
  *
- * Reads the task manager's fixed slot `slot` (see SetTaskManagerSlot
- * above) and returns that task's own +0x4 field - a fresh AllocTask object's
- * +0x4 starts at the sentinel -1 (see game/AllocTask.c's own comment), and
- * this function lazily resolves that sentinel the first time it's queried by
- * calling the still-undecompiled `LoadTextureCacheEntry` (real 3-arg `(entry, a, b)`
- * signature independently confirmed by game/FlushMessageTextureCacheEntry.c)
- * with `(task, 0, 0)`. Returns -1 if the manager isn't allocated yet or the
- * slot's task pointer is NULL. Retail re-reads the slot's task pointer a
- * SECOND time after the LoadTextureCacheEntry call rather than reusing the value
- * already in hand (the "don't cache a pointer field across a call" pattern
- * seen elsewhere in this project), re-indexing `manager[slot + 8]` again in
- * the final expression instead of reusing `task`. Its `bl` caller at
- * 0x8000D640, a still-unclaimed function right after game/LevelState.c's own
- * object, calls `GetTaskManagerSlotId(0)` and feeds the result into
- * SetTexObjByIndex, part of the game/RenderPipeline.c draw-resource-lookup
- * cluster - likely that same still-unclaimed function is game state 2's own
- * per-frame draw.
+ * Returns the texture-cache handle of the task manager's texture slot
+ * `slot`, loading the texture (unbound) first if needed. Returns -1 if the
+ * manager isn't allocated yet or the slot is empty. Retail re-reads the
+ * slot after the load instead of reusing `texture`.
  */
 s32 GetTaskManagerSlotId(s32 slot) {
-    s32 *manager = (s32 *) lbl_8029C888;
-    s32 *task;
+    TaskManager *manager = g_taskManager;
+    TextureCacheEntry *texture;
     s32 result;
 
-    if (manager != NULL && (task = (s32 *) manager[slot + 8]) != NULL) {
-        if (task[1] == -1) {
-            LoadTextureCacheEntry(task, 0, 0);
+    if (manager != NULL && (texture = manager->textures[slot]) != NULL) {
+        if (texture->handle == -1) {
+            LoadTextureCacheEntry(texture, 0, 0);
         }
-        result = ((s32 *) manager[slot + 8])[1];
+        result = manager->textures[slot]->handle;
     } else {
         result = -1;
     }
@@ -89,27 +52,21 @@ s32 GetTaskManagerSlotId(s32 slot) {
  * @note Size: 0x88
  * @note Match: 100% (fuzzy)
  *
- * The release counterpart to game/AllocTask.c's `AllocTask`: searches the
- * task manager's own pooled task-slot array (`count` at +0x40, pointers
- * starting at +0x44 - the SAME array AllocTask scans for a free NULL entry)
- * for an exact match to `task`, and if found, frees it via GameHeapFree,
- * clears that array slot to NULL, and returns TRUE. Returns FALSE if the
- * manager isn't allocated yet or `task` isn't present in the pool - retail
- * shares one exit block between the "manager NULL" and "pool empty/not found"
- * cases. Its `bl` caller at 0x800B1D28 is a still-unclaimed gap right before
- * game/InitRenderSlotFromTemplate.c's own object.
+ * The release counterpart to AllocTask: finds `task` in the task
+ * manager's pool, frees it and clears its entry, returning TRUE. Returns
+ * FALSE if the manager isn't allocated yet or `task` isn't in the pool.
  */
 BOOL FreeTaskFromPool(void *task) {
-    s32 *manager = (s32 *) lbl_8029C888;
+    TaskManager *manager = g_taskManager;
     s32 count;
     s32 i;
 
     if (manager != NULL) {
-        count = manager[16];
+        count = manager->taskCount;
         for (i = 0; i < count; i++) {
-            if (task == (void *) manager[17 + i]) {
+            if (task == manager->tasks[i]) {
                 GameHeapFree(task);
-                manager[17 + i] = 0;
+                manager->tasks[i] = NULL;
                 return TRUE;
             }
         }

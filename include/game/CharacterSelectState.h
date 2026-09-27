@@ -48,8 +48,8 @@ typedef struct CharacterSelectState {
     u8 pad150[0x154 - 0x150]; /* 0x150: unconfirmed 4-byte gap before unk154 */
     s32 unk154;   /* 0x154: nonzero -> ensure helpOverlayHandle is allocated; zero -> ensure it's freed. Reset to 0 on a phase change */
     u8 pad158[0x16C - 0x158]; /* 0x158: unconfirmed */
-    TextureCacheEntry texCacheEntry16C; /* 0x16C: a FlushTextureCacheEntry destination slot; its own +0x8 `boundIndex` (real absolute offset 0x174) is the BindTextTexture id for the main selection-screen draw - CONFIRMED: this field, not a separate scalar, was the real struct-layout bug that made the file's `texId174`/`texId180` fields declared out-of-sequence-order, corrupting every later field's offset (dvdAssetEntry compiled 8 bytes too high) until this fix. */
-    TextureCacheEntry texCacheEntry178; /* 0x178: the OTHER of the same pair - ALSO reused as SetupHelpPopupWidget's own 3rd (out-buffer) argument in Update, a real per-call-site-confirmed pointer use (not the u32 scalar include/game/SetupHelpPopupWidget.h's header type implies at its OTHER call sites). Its own +0x8 `boundIndex` (absolute 0x180) is the 2nd (confirm-panel) BindTextTexture id. */
+    TextureCacheEntry texCacheEntry16C; /* 0x16C: the main selection-screen texture */
+    TextureCacheEntry texCacheEntry178; /* 0x178: the confirm-panel texture, also the help popup's resourceSlot */
     u8 pad184[0x1A8 - 0x184]; /* 0x184: unconfirmed */
     void *dvdAssetEntry; /* 0x1A8: LoadDvdAssetEntry's own returned decompressed-asset pointer, cached for later use/teardown */
     u8 pad1AC[0x230 - 0x1AC]; /* 0x1AC: unconfirmed - real struct is confirmed 0x230 bytes total via InitCharacterSelectState's own GameHeapAlloc(0x230) call */

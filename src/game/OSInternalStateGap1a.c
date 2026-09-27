@@ -66,7 +66,7 @@ PadTriggerPopupManager *g_padTriggerPopupManager;
 u8 lbl_8029C18C[0x4];
 WidgetRecordManager *g_widgetRecordManager;
 u8 lbl_8029C180[0x8];
-u8 *g_resourceSlotTable;
+TextureCacheEntry *g_resourceSlotTable;
 u8 lbl_8029C178[0x4];
 u8 lbl_8029C174;
 void *lbl_8029C170;

@@ -19,7 +19,7 @@ void fn_800B9B20(void) {
 
     if (g_resourceSlotTable != NULL) {
         for (i = 0; i < lbl_8029C180; i++) {
-            ResetResourceSlotToUnloaded((s32 *) (g_resourceSlotTable + i * 0xC));
+            ResetResourceSlotToUnloaded(&g_resourceSlotTable[i]);
         }
     }
 }

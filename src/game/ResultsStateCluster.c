@@ -716,7 +716,7 @@ void InitResultsState(void) {
     ctx->scaleRecords[2] = AllocScaleRecord();
     ctx->scaleRecords[3] = AllocScaleRecord();
 
-    AttachMessageTextureCacheEntry(&g_fadeState, (TextureCacheEntry *) fn_800B9B10(5));
+    AttachMessageTextureCacheEntry(&g_fadeState, fn_800B9B10(5));
     InitFadeState(&g_fadeState, 1, lbl_8029E000, lbl_8029E01C, kFloatZero, lbl_8029E008);
     SetFadeStateEasing(&g_fadeState, 1);
     g_screenFadeOverlay.kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;

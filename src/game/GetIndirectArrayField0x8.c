@@ -6,9 +6,10 @@
  * @note Size: 0x14
  * @note Match: 100% (fuzzy)
  *
- * Returns `index`'th element (stride 0xC) of the array pointed to by
- * g_resourceSlotTable, own +8 s32 field.
+ * Returns resource slot `index`'s text-texture binding.
  */
 s32 GetIndirectArrayField0x8(s32 index) {
-    return *(s32 *) (g_resourceSlotTable + index * 0xC + 8);
+    TextureCacheEntry *slot = &g_resourceSlotTable[index];
+
+    return slot->boundIndex;
 }

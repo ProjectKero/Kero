@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/Message.h"
+#include "game/TextureCacheEntry.h"
 
 /* One argument for a %-code in a widget's text. */
 typedef union WidgetFormatArg {
@@ -67,7 +68,7 @@ typedef struct WidgetRecordManager {
     u8 count;                /* 0x00 */
     u8 activeMask;           /* 0x01 - bit i set while records[i] is in use */
     u8 pad02[2];             /* 0x02 */
-    s32 *resourceSlot;       /* 0x04 - fn_800B9B10(0)'s 0xC-byte slot; +4 is -1 until loaded */
+    TextureCacheEntry *resourceSlot; /* 0x04 - resource slot 0, the widget box texture */
     u8 pad08[8];             /* 0x08 */
     WidgetRecord records[1]; /* 0x10 - really `count` records */
 } WidgetRecordManager;

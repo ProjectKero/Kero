@@ -1924,11 +1924,8 @@ game/NopCluster_800B9C20.c:
 	.text       start:0x800B9C20 end:0x800B9C2C
 
 game/WidgetRecords.c:
-	.text       start:0x800B9C2C end:0x800BB788
+	.text       start:0x800B9C2C end:0x800BB8B4
 	.sdata2     start:0x8029EDA0 end:0x8029EDE0
-
-game/ResetResourceRecordManager.c:
-	.text       start:0x800BB788 end:0x800BB8B4
 
 game/Nop_800BB8B4.c:
 	.text       start:0x800BB8B4 end:0x800BB8B8
@@ -3257,8 +3254,9 @@ game/AllocTask.c:
 
 game/AllocTaskManager.c:
 	.text       start:0x801364B8 end:0x80136544
+	.sbss       start:0x8029C888 end:0x8029C890
 
-game/fn_8013689C.c:
+game/ResolveTaskManagerTexture.c:
 	.text       start:0x8013689C end:0x80136918
 
 game/IntegrateClampedValue.c:

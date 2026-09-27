@@ -2,7 +2,8 @@
 #define _GAME_GETSTRIDE0XCARRAYELEMENTADDRESS
 
 #include <dolphin/types.h>
+#include "game/TextureCacheEntry.h"
 
-u8 *fn_800B9B10(s32 index);
+TextureCacheEntry *fn_800B9B10(s32 index);
 
 #endif

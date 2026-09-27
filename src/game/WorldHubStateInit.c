@@ -254,8 +254,8 @@ void InitWorldHubState(void) {
     }
 
     /* fresh course DVD asset entry, unpack 5 of the 6 message-texture-
-     * cache slots (skipping texCacheEntry16C's own [off1,off2) byte range
-     * entirely - real, not a bug, see that field's own struct comment) -
+     * cache slots (skipping texCache[1]'s own [off1,off2) byte range
+     * entirely - real, not a bug) -
      * same shell as game/CharacterSelectState.c's own Init. `g_mapSelCatPath`
      * is the SAME real address CharacterSelectState.c's own Init loads its
      * asset table entry from - either a genuinely shared "current menu
@@ -278,11 +278,11 @@ void InitWorldHubState(void) {
             off3 = *(s32 *) (asset + 0x10);
             off4 = *(s32 *) (asset + 0x14);
             off5 = *(s32 *) (asset + 0x18);
-            FlushTextureCacheEntry(state->texCacheEntry160, asset + off0, off1 - off0, 0x530);
-            FlushTextureCacheEntry(state->texCacheEntry178, asset + off2, off3 - off2, 0x530);
-            FlushTextureCacheEntry(state->texCacheEntry184, asset + off3, off4 - off3, 0x530);
-            FlushTextureCacheEntry(state->texCacheEntry190, asset + off4, off5 - off4, 0x530);
-            FlushTextureCacheEntry(state->texCacheEntry19C, asset + off5, *(s32 *) (asset + 0x1c) - off5, 0x530);
+            FlushTextureCacheEntry(&state->texCache[0], asset + off0, off1 - off0, 0x530);
+            FlushTextureCacheEntry(&state->texCache[2], asset + off2, off3 - off2, 0x530);
+            FlushTextureCacheEntry(&state->texCache[3], asset + off3, off4 - off3, 0x530);
+            FlushTextureCacheEntry(&state->texCache[4], asset + off4, off5 - off4, 0x530);
+            FlushTextureCacheEntry(&state->texCache[5], asset + off5, *(s32 *) (asset + 0x1c) - off5, 0x530);
         }
         state->dvdAssetEntry = asset;
     }
@@ -334,7 +334,7 @@ void InitWorldHubState(void) {
     SetBgmVolume(((SaveSlotData *) g_currentSaveSlot)->bgmVolume);
     SetSeVolume(((SaveSlotData *) g_currentSaveSlot)->seVolume);
 
-    AttachMessageTextureCacheEntry(&g_fadeState, (TextureCacheEntry *) fn_800B9B10(5));
+    AttachMessageTextureCacheEntry(&g_fadeState, fn_800B9B10(5));
     InitFadeState(&g_fadeState, 1, lbl_8029D380, lbl_8029D400, lbl_8029D390, lbl_8029D3E0);
     SetFadeStateEasing(&g_fadeState, 1);
     g_frameTimeNeedsReset = 1;

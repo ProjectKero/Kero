@@ -6,7 +6,7 @@
 #include "game/MessageChannelParams.h"
 #include "game/TevStageSetters.h"
 #include "game/DrawEngineFlush.h"
-#include "game/fn_8013689C.h"
+#include "game/ResolveTaskManagerTexture.h"
 #include "game/fn_800ABD74.h"
 #include "game/RenderPipelineState.h"
 
@@ -22,7 +22,7 @@
  * render-option/TEV-preset shape, different call sites and an extra
  * per-object texture-id fixup this one doesn't have). `ctx+4` is a
  * texture-id-like field: if it's exactly -1 (unbound), calls
- * fn_8013689C(ctx, ctx's own +8 field) first, presumably to resolve/assign
+ * ResolveTaskManagerTexture(ctx, ctx's own +8 field) first, presumably to resolve/assign
  * a real texture ID before binding. Always then calls BindTextTexture(-1)
  * (unbinds any previously-bound message texture), SetTexObjByIndex(0, ctx+4)
  * (purpose not confirmed - takes the same texture-id field), 2
@@ -44,7 +44,7 @@ s32 SetActorTexturedBlendState(void *ctx) {
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
 
     if ((u32) (*(s32 *) ((u8 *) ctx + 4) + 0x10000) == 0xFFFF) {
-        fn_8013689C(ctx, *(u16 *) ((u8 *) ctx + 8));
+        ResolveTaskManagerTexture(ctx, *(u16 *) ((u8 *) ctx + 8));
     }
 
     BindTextTexture(-1);

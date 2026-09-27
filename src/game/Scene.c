@@ -72,7 +72,7 @@
 #include "game/fn_8012A53C.h"
 #include "game/ZeroSubObjectField4.h"
 #include "game/ActorEventRecord.h"
-#include "game/fn_80136408.h"
+#include "game/AllocTask.h"
 #include "game/fn_8013AFD4.h"
 #include "game/RenderSlotKeyTable.h"
 #include "game/ReleaseAllPoolNodesInArray.h"
@@ -916,7 +916,7 @@ void ResetScene(void *scene) {
         ResetActorEventRecords(base->eventRecords);
         ResetRenderSlotLookupTable(base->renderSlotLookupTable);
         ResetActorMarkerQueue(base->markerQueue);
-        fn_80136408();
+        ResetTaskManager();
 
         if (base->trackedObj != NULL) {
             fn_8013AFD4(base->trackedObj);

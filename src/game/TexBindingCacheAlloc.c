@@ -46,12 +46,9 @@ TexBindingCache *AllocTexBindingCache(s32 capacity) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Resets a g_resourceSlotTable-style resource slot's own +4/+8 fields back to
- * the -1 "not yet loaded" sentinel. Called from fn_800B9B20 (resets every
- * slot in the g_resourceSlotTable table) and ResetResourceRecordManager (resets
- * a released manager's own cached slot-0 pointer).
+ * Marks `slot` as not loaded and not bound, so the next use reloads it.
  */
-void ResetResourceSlotToUnloaded(s32 *arg0) {
-    arg0[1] = -1;
-    arg0[2] = -1;
+void ResetResourceSlotToUnloaded(TextureCacheEntry *slot) {
+    slot->handle = -1;
+    slot->boundIndex = -1;
 }

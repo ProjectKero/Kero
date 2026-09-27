@@ -173,11 +173,11 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
     temp_r0_2 = arg0->style;
     if ((temp_r0_2 >= 3U) && (temp_r0_2 < 0xAU)) {
-        void *entry = g_selectScreenState.courseSelect->texCacheEntry184;
-        if ((s32) M2C_FIELD(g_selectScreenState.courseSelect, s32 *, 0x188) == -1) {
+        TextureCacheEntry *entry = &g_selectScreenState.courseSelect->texCache[3];
+        if (entry->handle == -1) {
             LoadTextureCacheEntry(entry, 1, 0x430);
         }
-        BindTextTexture(M2C_FIELD(entry, s32 *, 8));
+        BindTextTexture(entry->boundIndex);
         FlushChannelState();
         if (arg0->style == 5) {
             DrawQuadOffsetXY((TexturedRect *) (lbl_80250130 + 0xB8), 1, 0x29, var_r30 * 0x18);

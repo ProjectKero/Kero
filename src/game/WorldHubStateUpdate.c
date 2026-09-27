@@ -179,7 +179,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
 
             if (state->helpOverlayWanted != 0) {
                 if (state->helpOverlayHandle == 0) {
-                    state->helpOverlayHandle = (u32) SetupHelpPopupWidget(3, -1, &state->texCacheEntry178);
+                    state->helpOverlayHandle = (u32) SetupHelpPopupWidget(3, -1, &state->texCache[2]);
                 }
             } else if (state->helpOverlayHandle != 0) {
                 ReleasePadTriggerPopupRecord((void *) state->helpOverlayHandle);
@@ -248,7 +248,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
                 s32 i;
                 s32 dx;
 
-                BindTextTexture((s32) *(u16 *) (state->texCacheEntry190 + 8));
+                BindTextTexture(state->texCache[4].boundIndex);
                 FlushChannelState();
                 DrawQuad(rect, 1);
 
@@ -265,7 +265,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
             if (state->phaseEntered == 2 && state->field0x224 != 0) {
                 TexturedRect *rect = (TexturedRect *) (table + 0xe4);
 
-                BindTextTexture((s32) *(u16 *) (state->texCacheEntry19C + 8));
+                BindTextTexture(state->texCache[5].boundIndex);
                 ClearVtxDesc(0);
                 SetVtxAttr(0, 9, 1, 1, 3, 0);
                 SetVtxAttr(0, 0xd, 1, 1, 3, 0xe);
