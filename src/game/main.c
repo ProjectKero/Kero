@@ -39,6 +39,7 @@ extern u32 g_maybeDvdDriverState[];
 void PollForResetOrDiscError(s32 dvdState)
 {
     int msgType;
+    s32 state;
     int i, id, counter;
     char* row;
 
@@ -46,8 +47,8 @@ void PollForResetOrDiscError(s32 dvdState)
         if (!OSGetResetButtonState()) {
             g_resetInProgress = 1;
             if (!g_resetHandled) {
-                StopControllerMotors(1);
-                FlushControllerFlags();
+                VISetBlack(TRUE);
+                VIFlush();
                 VIWaitForRetrace();
                 OSResetSystem(0, 0, 0);
             }
@@ -62,7 +63,11 @@ void PollForResetOrDiscError(s32 dvdState)
         return;
     }
 
-    switch (dvdState == -1 ? g_maybeDvdDriverState[1] : dvdState) {
+    state = dvdState;
+    if (state == -1) {
+        state = g_maybeDvdDriverState[1];
+    }
+    switch (state) {
     case DVD_STATE_COVER_OPEN:
         msgType = 0;
         break;
@@ -88,9 +93,7 @@ void PollForResetOrDiscError(s32 dvdState)
 
     row = (char*) &g_sysMessageStringTable + msgType * 0x14;
 
-    id = 0xd2;
-    counter = 0;
-    for (i = 0; i < 5; i++) {
+    for (i = 0, counter = 0, id = 0xd2; i < 5; i++) {
         int language = GetLanguage();
         char* line = *(char**) (row + language * 0x64 + counter);
         if (line) {
@@ -202,7 +205,7 @@ void Nop_800AE5B0(void) {
 /**
  * @note Address: 0x800AE5B4
  * @note Size: 0x12C
- * @note Match: 98.75% (fuzzy)
+ * @note Match: 98.84% (fuzzy)
  *
  * Real logic near-identical to PollForResetOrDiscError's own disc-error-
  * message drawing block (same -1 sentinel reload, same DVD_STATE_* ->
@@ -248,9 +251,7 @@ void ShowDiscErrorMessage(s32 code) {
 
     row = (char*) &g_sysMessageStringTable + msgType * 0x14;
 
-    id = 0xd2;
-    counter = 0;
-    for (i = 0; i < 5; i++) {
+    for (i = 0, counter = 0, id = 0xd2; i < 5; i++) {
         int language = GetLanguage();
         char* line = *(char**) (row + language * 0x64 + counter);
         if (line) {
