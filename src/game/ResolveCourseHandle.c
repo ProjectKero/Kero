@@ -7,7 +7,7 @@
 #include "game/LoadDvdAssetEntry.h"
 #include "game/GameHeap.h"
 #include "game/AppendTableEntry8.h"
-#include "game/AppendTextureCacheEntry.h"
+#include "game/DrawItemListSetup.h"
 #include "game/TexObjCache.h"
 #include "game/fn_800A1878.h"
 #include "game/fn_80134BC4.h"
@@ -219,26 +219,22 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
 
     if (ch->indexFixupRecordCount != 0) {
         u32 count = ch->indexFixupRecordCount;
-        u8 *rec = (u8 *) raw + ch->indexFixupRecordOffset;
-        void *field50 = scene->field0x50;
+        DrawItemListDesc *desc = (DrawItemListDesc *) ((u8 *) raw + ch->indexFixupRecordOffset);
+        TexBindingCache *texBindingCache = scene->field0x50;
 
         for (i = 0; i < (s32) count; i++) {
-            void *result = AppendTextureCacheEntry(field50, rec);
+            DrawItemList *list = AppendTextureCacheEntry(texBindingCache, desc);
 
-            if (M2C_FIELD(result, u8 *, 0x1E) != 0) {
+            if (list->itemCount != 0) {
                 s32 j;
-                s32 off;
 
-                for (j = 0, off = 0; j < (s32) M2C_FIELD(result, u8 *, 0x1E); j++, off += 0x28) {
-                    u8 *base = M2C_FIELD(result, u8 **, 0x20);
-                    s16 *slot = (s16 *) (base + off + 8);
-
-                    if (*slot >= 0) {
-                        *slot += indexBias;
+                for (j = 0; j < (s32) list->itemCount; j++) {
+                    if (list->items[j].unk8 >= 0) {
+                        list->items[j].unk8 += indexBias;
                     }
                 }
             }
-            rec += M2C_FIELD(result, u8 *, 0x1E) * 0x28 + 0x20;
+            desc = (DrawItemListDesc *) ((u8 *) desc + (list->itemCount * sizeof(DrawItemRecord) + DRAW_ITEM_LIST_HEADER_SIZE));
         }
     }
 

@@ -9,7 +9,7 @@
 #include "game/LayoutGlyphCells.h"
 #include "game/Message.h"
 #include "game/RenderPipelineState.h"
-#include "game/AppendTextureCacheEntryIndex.h"
+#include "game/DrawItemListSetup.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/DvdAssetPaths.h"
 #include "game/AllocNextZeroedTableEntry.h"
@@ -20,10 +20,6 @@ extern void *g_activeStockedItemTable[];
 extern const s32 lbl_8014A2B0[4]; /* .rodata, real purpose unconfirmed - its first 3 words
                                     * are copied to a stack scratch buffer that's never
                                     * read again (genuinely dead in retail's own body too). */
-extern u8 lbl_8016C378[0x48]; /* .data, shared UI record used here both as a texture-
-                                * cache-entry template (its own leading 0x20 bytes) and
-                                * to stash the current font atlas's own +0x18 field into
-                                * its own +0x28 halfword. */
 
 /**
  * @note Address: 0x8006E440
@@ -55,7 +51,7 @@ extern u8 lbl_8016C378[0x48]; /* .data, shared UI record used here both as a tex
  *    flag byte) - the laid-out cell count is stashed into the
  *    record's own +0x4/+0x5 bytes.
  * 3) Reads the current font atlas's own +0x18 field into a shared
- *    UI record (`lbl_8016C378+0x28`), then registers `g_renderState`'s
+ *    UI record (`g_fontBindingDesc+0x28`), then registers `g_renderState`'s
  *    own +0x1168 message-texture-cache base via
  *    `AppendTextureCacheEntryIndex`, storing the new slot's index into
  *    `ctx+0x3e0`.
@@ -151,9 +147,8 @@ void fn_8006E440(void *node, s32 mode) {
         }
     }
 
-    *(u16 *) (lbl_8016C378 + 0x28) = *(u16 *) ((u8 *) GetFontAtlas(0) + 0x18);
-    *(u16 *) (ctx + 0x3e0) = (u16) (s32) AppendTextureCacheEntryIndex(
-        (u8 *) g_renderState.texBindingCache, lbl_8016C378);
+    g_fontBindingDesc.item.unk8 = GetFontAtlas(0)->fontTexIndex;
+    *(u16 *) (ctx + 0x3e0) = AppendTextureCacheEntryIndex(g_renderState.texBindingCache, &g_fontBindingDesc);
 
     for (i = 0; i < 20; i++) {
         u8 *rec = ctx + 0x342c + i * 0x338;

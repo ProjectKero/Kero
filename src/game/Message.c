@@ -102,7 +102,7 @@ void DrawTextLine(s32 x, s32 y, s32 size, const char *line, s32 colorInt) {
 
     count = LayoutText(line, glyphs, &params);
     if (count > 0) {
-        BindTextTexture((s32) g_activeFontAtlas->textureId);
+        BindTextTexture(g_activeFontAtlas->textureId);
         SetChannelParams(0, 8, 1);
         SetChannelParams(2, 8, 1);
         ClearVtxDesc(0);
@@ -135,7 +135,7 @@ void DrawTextLineById(s32 x, s32 y, void* textId, s32 colorInt) {
 
     count = LayoutText(textId, glyphs, &params);
     if (count > 0) {
-        BindTextTexture((s32) g_activeFontAtlas->textureId);
+        BindTextTexture(g_activeFontAtlas->textureId);
         SetChannelParams(0, 8, 1);
         SetChannelParams(2, 8, 1);
         ClearVtxDesc(0);
@@ -154,7 +154,7 @@ void DrawTextLineById(s32 x, s32 y, void* textId, s32 colorInt) {
  * Returns &g_fontAtlas0 for index 0, &g_fontAtlas1 for index 1, NULL
  * otherwise.
  */
-void* GetFontAtlas(s32 a) {
+FontAtlasContext *GetFontAtlas(s32 a) {
     switch (a) {
     case 0:
         return &g_fontAtlas0;
@@ -174,7 +174,7 @@ void* GetFontAtlas(s32 a) {
  * respectively (returning that same pointer); leaves g_activeFontAtlas
  * untouched and returns NULL for any other index.
  */
-void* SetFontAtlas(s32 a) {
+FontAtlasContext *SetFontAtlas(s32 a) {
     switch (a) {
     case 0:
         return g_activeFontAtlas = &g_fontAtlas0;

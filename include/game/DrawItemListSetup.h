@@ -11,11 +11,11 @@ typedef struct DrawItemRecord {
     u8 type;   /* +0x0 - 0x16 selects the indirect-texture-matrix path below; 0 vs nonzero also branches the slot color setup */
     u8 unk1;   /* +0x1 - src blend-ish factor slot A when type != 0 */
     u8 unk2;   /* +0x2 - dst blend-ish factor slot A when type != 0 */
-    u8 pad3;
+    u8 unk3;
     u8 unk4;   /* +0x4 - second mode byte, same shape as type/unk1/unk2 for a 2nd slot pair */
     u8 unk5;   /* +0x5 */
     u8 unk6;   /* +0x6 */
-    u8 pad7;
+    u8 unk7;
     s16 unk8;  /* +0x8 - signed, >=0 selects an active-texgen path; ALSO the real 2nd param to GetTexCacheEntryPtr's texture lookup */
     u8 padA;
     u8 texGenMode; /* +0xB - hi-nibble dispatch (0x20 no-op / 0 static / 0x10,0x30 reflection), confirmed via fn_8013148C */
@@ -40,21 +40,66 @@ typedef struct DrawItemRecord {
     f32 unk24;
 } DrawItemRecord; /* 0x28 bytes */
 
+/* A GXColor that code also moves around as one packed word. */
+typedef union PackedColor {
+    u32 packed;
+    GXColor rgba;
+} PackedColor;
+
+/* A texture's draw setup: how to configure the TEV and channels, then a
+ * list of per-texture-map items (a text-texture binding). */
+typedef struct DrawItemList {
+    PackedColor defaultChanColor; /* 0x00 - SetChannelParams' material color default */
+    u8 pad04[8];
+    PackedColor color0C;          /* 0x0C */
+    u8 pad10[4];
+    f32 transparency;             /* 0x14 - 0 opaque; sets both colors' alpha */
+    u32 unk18;                    /* 0x18 - fed to SetRenderOption(0x3C, ...) (tevColorCache[0]) when any item's slot 2/6 field == 3 */
+    u16 unk1C;                    /* 0x1C - flags, tested against 0x10/0x20/0x400/0x800/0x1000/0x1800 */
+    u8 itemCount;                 /* 0x1E */
+    u8 blendFactors;              /* 0x1F - packed nibbles: >>4 = blendSrcFactor default, &0xF = blendDstFactor default */
+    DrawItemRecord *items;        /* 0x20 */
+} DrawItemList;
+
+/* A DrawItemList without its items pointer: the part a DrawItemListDesc
+ * shares with it. */
+#define DRAW_ITEM_LIST_HEADER_SIZE 0x20
+
 /* The flattened form of a one-item DrawItemList that callers build and
- * AppendTextureCacheEntryIndex stores as a binding: the list header with
- * its record inline instead of behind the `items` pointer. */
+ * AppendTextureCacheEntryIndex stores: the list header with its record
+ * inline instead of behind the `items` pointer. */
 typedef struct DrawItemListDesc {
-    u32 defaultChanColor;  /* 0x00 */
-    u8 pad04[0x18];
-    u16 flags;             /* 0x1C - DrawItemList.unk1C */
-    u8 itemCount;          /* 0x1E */
-    u8 blendFactors;       /* 0x1F */
-    DrawItemRecord item;   /* 0x20 */
+    PackedColor defaultChanColor;  /* 0x00 */
+    u8 pad04[8];
+    PackedColor color0C;           /* 0x0C */
+    u8 pad10[4];
+    f32 transparency;              /* 0x14 */
+    u32 unk18;                     /* 0x18 */
+    u16 flags;                     /* 0x1C - DrawItemList.unk1C */
+    u8 itemCount;                  /* 0x1E */
+    u8 blendFactors;               /* 0x1F */
+    DrawItemRecord item;           /* 0x20 */
 } DrawItemListDesc;
 
-/* Opaque forward declaration - real definition is game/DrawItemListSetup.c's
- * own local DrawItemList (only a pointer to it is needed here). */
-typedef struct DrawItemList DrawItemList;
+/* The binding the text renderer draws the font with; its item's texture
+ * is set to font atlas 0's texture. */
+extern DrawItemListDesc g_fontBindingDesc;
+
+/* The text-texture binding table (g_renderState.texBindingCache): the
+ * DrawItemLists plus a shared pool their items are allocated from. */
+typedef struct TexBindingCache {
+    s32 capacity;             /* 0x00 */
+    s32 count;                /* 0x04 */
+    s32 unk8;                 /* 0x08 */
+    s32 recordCount;          /* 0x0C - pool records handed out */
+    DrawItemRecord *records;  /* 0x10 */
+    DrawItemList entries[1];  /* 0x14 - really `capacity` entries */
+} TexBindingCache;
+
+s32 AppendTextureCacheEntryIndex(TexBindingCache *cache, DrawItemListDesc *desc);
+DrawItemList *AppendTextureCacheEntry(TexBindingCache *cache, DrawItemListDesc *desc);
+
+
 
 void InitDrawItemRecord(DrawItemRecord *record);
 void fn_80130930(RenderState *rs, DrawItemList *list);

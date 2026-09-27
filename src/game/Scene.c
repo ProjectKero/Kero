@@ -801,7 +801,7 @@ void fn_800AD458(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoad
                     -32.0f, 0.7853982f);
 
         for (i = 0; i < 5 && i < g_resolvedCourseHandle.slotCount; i++) {
-            fn_8013A4D4(scene->trackedObj, (s32) scene->field0x50, i,
+            fn_8013A4D4(scene->trackedObj, scene->field0x50, i,
                         g_resolvedCourseHandle.slotIds[i]);
         }
         fn_8013AFCC(scene->trackedObj, g_resolvedCourseHandle.slotCount != 0);

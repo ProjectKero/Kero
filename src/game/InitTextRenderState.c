@@ -89,7 +89,7 @@ void InitTextRenderState(s32 *textWindowArg) {
 
     BindTextTexture(-1);
     g_activeFontAtlas = textWindow->atlas;
-    BindTextTexture((s32) textWindow->atlas->textureId);
+    BindTextTexture(textWindow->atlas->textureId);
 
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);

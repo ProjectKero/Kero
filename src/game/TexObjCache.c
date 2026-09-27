@@ -3,7 +3,6 @@
 #include <dolphin/os.h>
 #include <string.h>
 #include "game/TexObjCache.h"
-#include "game/AppendTextureCacheEntryIndex.h"
 #include "game/DrawItemListSetup.h"
 #include "game/RenderPipelineState.h"
 #include "game/TextureCacheEntry.h"
@@ -84,7 +83,7 @@ void LoadTextureCacheEntry(void *entry, s32 bind, s32 bindFlags) {
         memset(&desc, 0, sizeof(DrawItemListDesc));
         InitDrawItemRecord(&desc.item);
         desc.flags |= bindFlags | 0x142;
-        desc.defaultChanColor = 0xFFFFFFFF;
+        desc.defaultChanColor.packed = 0xFFFFFFFF;
         desc.itemCount = 1;
         desc.item.unk8 = tex->handle;
 

@@ -4,7 +4,6 @@
 #include "game/ResetFontAtlas.h"
 #include "game/RenderPipelineState.h"
 #include "game/TexObjCache.h"
-#include "game/AppendTextureCacheEntryIndex.h"
 #include "game/DrawItemListSetup.h"
 
 
@@ -24,7 +23,7 @@ BOOL ResetFontAtlas(void *a) {
 
     memset(&desc, 0, sizeof(DrawItemListDesc));
     desc.flags |= 0x472;
-    desc.defaultChanColor = 0xFFFFFFFF;
+    desc.defaultChanColor.packed = 0xFFFFFFFF;
 
     atlas->fontTexIndex = AddTexObjCacheEntry(renderState->texObjCache, atlas->image + 1, atlas->image);
 

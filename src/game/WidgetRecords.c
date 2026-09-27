@@ -1398,7 +1398,7 @@ WidgetRecord *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
             }
             record->fontId = 0;
 
-            atlas = (FontAtlasContext *) GetFontAtlas(0);
+            atlas = GetFontAtlas(0);
             cellCount = cols * rows;
             record->measureCellWidth = atlas->measureCellWidth;
             record->measureCellHeight = atlas->measureCellHeight;

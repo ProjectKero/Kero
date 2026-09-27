@@ -54,7 +54,7 @@ void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s3
     b = color.b[2];
     a = color.b[3];
 
-    BindTextTexture((s32) atlas->textureId);
+    BindTextTexture(atlas->textureId);
     SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
     SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
     SetChannelParams(0, 8, 1);

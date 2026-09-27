@@ -4,7 +4,7 @@
 #include <game/GameHeap.h>
 #include <game/RenderPipelineState.h>
 #include "game/fn_8012C4F0.h"
-#include "game/AppendTextureCacheEntry.h"
+#include "game/DrawItemListSetup.h"
 #include "game/TexObjCache.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/RenderPipelineState.h"
@@ -137,7 +137,7 @@ const f32 kBoundsResetNegFltMax = -3.4028235e+38f;
  */
 ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, void *outVecA, void *outVecB) {
     TexObjCache *texObjCache;
-    void *texBindingCache;
+    TexBindingCache *texBindingCache;
     ParsedBlobHeader *node = (ParsedBlobHeader *) GameHeapAlloc((dataSize + 0x6F) & ~0xF);
     u8 *blob;
     s32 count;
@@ -152,7 +152,7 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
     memcpy((u8 *) node + 0x60, data, dataSize);
     node->firstTexIndex = texObjCache->count;
     blob = (u8 *) node + 0x60;
-    node->firstTexBindingIndex = (u16) *(s32 *) ((u8 *) texBindingCache + 4);
+    node->firstTexBindingIndex = texBindingCache->count;
 
     count = *(s32 *) ((u8 *) node + 0x60);
     if (count != 0) {
@@ -166,31 +166,22 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
 
     count = *(s32 *) (blob + 0xC);
     if (count != 0) {
-        u8 *entry = blob + *(s32 *) (blob + 0x10);
+        DrawItemListDesc *desc = (DrawItemListDesc *) (blob + *(s32 *) (blob + 0x10));
         u16 firstTexIndex = node->firstTexIndex;
 
         for (i = 0; i < count; i++) {
-            u8 *result = (u8 *) AppendTextureCacheEntry(texBindingCache, entry);
+            DrawItemList *list = AppendTextureCacheEntry(texBindingCache, desc);
 
-            /* `result`'s own +0x1E count is re-read fresh from memory for
-             * the initial zero-check, the loop bound, AND the entry-
-             * stepping below (3 separate loads in retail's own disasm,
-             * never cached into a local) - same "re-read, don't cache a
-             * struct field" convention as every other raw-cast access in
-             * this project. */
-            if (*(u8 *) (result + 0x1E) != 0) {
+            if (list->itemCount != 0) {
                 s32 j;
-                s32 off;
 
-                for (j = 0, off = 0; j < *(u8 *) (result + 0x1E); j++, off += 0x28) {
-                    u8 *base = *(u8 **) (result + 0x20);
-                    s16 *slot = (s16 *) (base + off + 8);
-                    if (*slot >= 0) {
-                        *slot += firstTexIndex;
+                for (j = 0; j < list->itemCount; j++) {
+                    if (list->items[j].unk8 >= 0) {
+                        list->items[j].unk8 += firstTexIndex;
                     }
                 }
             }
-            entry += *(u8 *) (result + 0x1E) * 0x28 + 0x20;
+            desc = (DrawItemListDesc *) ((u8 *) desc + (list->itemCount * sizeof(DrawItemRecord) + DRAW_ITEM_LIST_HEADER_SIZE));
         }
     }
 

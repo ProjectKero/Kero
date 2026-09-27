@@ -812,34 +812,6 @@ static void ComputeReflectionVectors(register f32 *dir, register f32 *mtxRow, re
 }
 
 
-/* The list descriptor itself - real field layout only partially
- * confirmed; offset 4 through 0x18 unconfirmed/unused here. */
-typedef struct DrawItemList {
-    /* CONFIRMED via fn_80130930's own real disasm (3 separate real call
-     * sites: 2 SetChannelParams(..., 0x7F, ...) calls' `lwz r9/r6,
-     * 0(r30)` va_arg reads, and 2 SetChannelParams(..., 0x18, ...)
-     * calls' own `lwz r6, 0(r30)`) - a packed GXColor default fed to
-     * SetChannelParams's own matColor-default vararg slot (bit
-     * 0x10, record+9) whenever a channel gets (re)configured. An
-     * earlier draft had wrongly substituted `unk18` (a genuinely
-     * DIFFERENT field, see below) at all 4 of these call sites - a real
-     * missing/wrong-field bug, not a register-allocation residual. */
-    u32 defaultChanColor;
-    u8 pad4[0x18 - 4];
-    /* CONFIRMED real u32 (packed GXColor), NOT f32 - retail's own
-     * SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, ...) call site
-     * loads this via a plain `lwz`, never `lfs`/any float-conversion
-     * instruction (ground-truth disasm at 0x8013135c). An earlier draft
-     * had this typed `f32` and cast the read with `(u32)`, which
-     * compiles to a real (and wrong) float-to-int numeric conversion
-     * instead of retail's simple integer load. */
-    u32 unk18;              /* +0x18 - fed to SetRenderOption(0x3C, ...) (tevColorCache[0]) when any item's slot 2/6 field == 3 */
-    u16 unk1C;              /* +0x1C - flags, tested against 0x10/0x20/0x400/0x800/0x1000/0x1800 */
-    u8 itemCount;           /* +0x1E */
-    u8 blendFactors;        /* +0x1F - packed nibbles: >>4 = blendSrcFactor default, &0xF = blendDstFactor default */
-    DrawItemRecord *items;  /* +0x20 */
-} DrawItemList;
-
 /**
  * @note Address: 0x80130930
  * @note Size: 0xB5C
@@ -948,14 +920,14 @@ void fn_80130930(RenderState *rs, DrawItemList *list) {
     }
     if (var_r5 != 0) {
         sp8 = var_r8;
-        SetChannelParams(0, 0x7F, var_r5, 0U, var_r16, temp_r17, list->defaultChanColor, 2U, sp8);
+        SetChannelParams(0, 0x7F, var_r5, 0U, var_r16, temp_r17, list->defaultChanColor.packed, 2U, sp8);
         if (var_r15 != 0) {
             sp8 = 1;
-            SetChannelParams(1, 0x7F, var_r15, 0U, var_r16, temp_r17, list->defaultChanColor, 1, sp8);
+            SetChannelParams(1, 0x7F, var_r15, 0U, var_r16, temp_r17, list->defaultChanColor.packed, 1, sp8);
         }
     } else if (var_r15 != 0) {
         sp8 = 1;
-        SetChannelParams(0, 0x7F, var_r15, 0U, var_r16, temp_r17, list->defaultChanColor, 1, sp8);
+        SetChannelParams(0, 0x7F, var_r15, 0U, var_r16, temp_r17, list->defaultChanColor.packed, 1, sp8);
     } else {
         SetChannelParams(0, 1, 0);
         SetChannelParams(2, 1, 0);
@@ -1222,10 +1194,10 @@ handle_item:
         SetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
     }
     if (var_r31 & 1) {
-        SetChannelParams(0, 0x18, 0, list->defaultChanColor);
+        SetChannelParams(0, 0x18, 0, list->defaultChanColor.packed);
     }
     if (var_r31 & 2) {
-        SetChannelParams(2, 0x18, 0, list->defaultChanColor);
+        SetChannelParams(2, 0x18, 0, list->defaultChanColor.packed);
     }
 }
 

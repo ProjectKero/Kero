@@ -46,7 +46,7 @@ typedef struct FontAtlasContext {
     u8 *glyphTable;         /* +0xC: per-glyph {u,v,advance}-packed lookup table, indexed by (charCode-base)*4, base = 0x20 or 0x40 depending on range */
     u8 pad10[0x18 - 0x10];  /* +0x10: unconfirmed */
     s32 fontTexIndex;       /* +0x18: the font texture's AddTexObjCacheEntry index, -1 if the cache was full */
-    void *textureId;        /* +0x1C: its text-texture binding (AppendTextureCacheEntryIndex); passed to BindTextTexture */
+    s32 textureId;          /* +0x1C: its text-texture binding (AppendTextureCacheEntryIndex); passed to BindTextTexture */
     TexImageDesc *image;    /* +0x20: the font texture, a TexImageDesc followed by its pixels */
     u16 textureWidth;        /* +0x24: ResetFontAtlas's own atlasCellWidth-ratio denominator (measureCellWidth<<14)/textureWidth, or a fixed 0x4000/textureWidth default */
     u16 textureHeight;       /* +0x26: same as textureWidth but for atlasCellHeight/unk2A */
@@ -97,8 +97,8 @@ typedef struct MessageStringTable {
 
 extern MessageStringTable g_sysMessageStringTable;
 
-void* GetFontAtlas(s32 a);
-void* SetFontAtlas(s32 a);
+FontAtlasContext *GetFontAtlas(s32 a);
+FontAtlasContext *SetFontAtlas(s32 a);
 void BindTextTexture(s32 texId);
 void ResetFontAtlases(void);
 void FlushTextRingSegment1(void *entry);

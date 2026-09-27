@@ -1550,7 +1550,7 @@ void DrawShopGridBadges(void *ctx) {
  * (`ConfigurePadRepeatState(1, 0xF, 8, 4)`), optionally preps a per-item text-cache
  * fade-in entry if `g_renderSlotHandleTable` (see game/ShopMenuGrid.c) is non-NULL,
  * copies a shared font-atlas 3x3-ish matrix block
- * (`StoreFontAtlasFieldGlobal`'s own real return value, `&lbl_8016C378`
+ * (`StoreFontAtlasFieldGlobal`'s own real return value, `&g_fontBindingDesc`
  * - NOT void despite that file's own C-level `void` signature; see this
  * file's own local extern comment) into TWO places in the state block
  * (`ctx+0x2A8.. `/`ctx+0x2CC..`), copies a 20-byte block of `saveSlot`
@@ -1672,7 +1672,7 @@ void InitShopState(void) {
     }
 
     {
-        /* real return value = &lbl_8016C378 - NOT void despite that
+        /* real return value = &g_fontBindingDesc - NOT void despite that
          * file's own C-level `void` signature, see this file's own
          * local extern comment on StoreFontAtlasFieldGlobal. */
         void *fontGlobal = StoreFontAtlasFieldGlobal();

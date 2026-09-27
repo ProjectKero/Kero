@@ -2,7 +2,7 @@
 #include <string.h>
 #include "game/fn_8013A4D4.h"
 #include "game/GetTextureCacheSlot.h"
-#include "game/AppendTextureCacheEntryIndex.h"
+#include "game/DrawItemListSetup.h"
 
 /**
  * @note Address: 0x8013A4D4
@@ -46,11 +46,9 @@
  * unused local) didn't reproduce it either. Likely a genuine -O4
  * scheduling artifact not reachable via source-level permutation.
  */
-void fn_8013A4D4(TrackedObj *a, s32 b, s32 c, u16 d) {
-    u8 *rec31;
+void fn_8013A4D4(TrackedObj *a, TexBindingCache *cache, s32 c, u16 d) {
     s32 *slot;
     s32 val;
-    s16 flags2;
 
     if (c == 5) {
         slot = &a->unk68;
@@ -60,30 +58,25 @@ void fn_8013A4D4(TrackedObj *a, s32 b, s32 c, u16 d) {
 
     val = *slot;
     if (val < 0) {
-        u8 rec[0x48];
-        u16 flags;
+        DrawItemListDesc desc;
 
-        memset(rec, 0, 0x48);
-        *(s32 *) (rec + 0) = -1;
-        flags = *(u16 *) (rec + 0x1C);
-        flags2 = flags | 0x14a;
-        *(u16 *) (rec + 0x1C) = flags2;
-        *(u8 *) (rec + 0x1E) = 1;
-        *(u16 *) (rec + 0x28) = d;
-        *(u8 *) (rec + 0x2E) = 0;
-        rec31 = (u8 *) (rec + 0x31);
-        *(u8 *) (rec + 0x2D) = 0;
-        *(u8 *) (rec + 0x30) = 1;
-        *(u8 *) (rec + 0x2F) = 1;
-        *rec31 = 0;
+        memset(&desc, 0, sizeof(DrawItemListDesc));
+        desc.defaultChanColor.packed = 0xFFFFFFFF;
+        desc.flags |= 0x14A;
+        desc.itemCount = 1;
+        desc.item.unk8 = d;
+        desc.item.wrapT = GX_CLAMP;
+        desc.item.wrapS = GX_CLAMP;
+        desc.item.minFilt = GX_LINEAR;
+        desc.item.magFilt = GX_LINEAR;
+        desc.item.unk11 = 0;
 
-        *slot = (s32) AppendTextureCacheEntryIndex((void *) b, rec);
+        *slot = AppendTextureCacheEntryIndex(cache, &desc);
     } else {
-        u8 *entry = (u8 *) GetTextureCacheSlot((void *) b, val);
-        u8 *inner = *(u8 **) (entry + 0x20);
-        *(u16 *) (inner + 8) = d;
-    }
+        DrawItemList *list = GetTextureCacheSlot(cache, val);
 
+        list->items->unk8 = d;
+    }
     a->unk50 |= 1 << c;
     a->unk24 = 1;
 }
