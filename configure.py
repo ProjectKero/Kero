@@ -266,6 +266,13 @@ elif args.warn == "error":
     cflags_base.append("-W error")
 
 # Metrowerks library flags
+# Game code: retail pools string literals read-only (short ones in .sdata2,
+# longer ones in .rodata), e.g. main.c's "main.c" and SoundTest's formats.
+cflags_game = [
+    *cflags_base,
+    "-str reuse,readonly",
+]
+
 cflags_runtime = [
     *cflags_base,
     "-str reuse,readonly",
@@ -629,7 +636,7 @@ config.libs = [
     {
         "lib": "game",
         "mw_version": config.linker_version,
-        "cflags": cflags_base,
+        "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
             Object(NonMatching, "game/main.c"),  # one retail TU: main, the DVD drive-status thread and the disc-error message share one .sdata2 pool
@@ -731,7 +738,7 @@ config.libs = [
     {
         "lib": "game/sweep",
         "mw_version": config.linker_version,
-        "cflags": cflags_base,
+        "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/NopCluster_8000B678.c"),
@@ -1089,7 +1096,7 @@ config.libs = [
     {
         "lib": "game/sweep",
         "mw_version": config.linker_version,
-        "cflags": cflags_base,
+        "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/NopGameStateSentinel.c"),
@@ -1140,7 +1147,7 @@ config.libs = [
     {
         "lib": "game/sweep",
         "mw_version": config.linker_version,
-        "cflags": cflags_base,
+        "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/RequestBottleCapTransition.c"),
@@ -1161,7 +1168,7 @@ config.libs = [
     {
         "lib": "game/sweep",
         "mw_version": config.linker_version,
-        "cflags": cflags_base,
+        "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
         ],
@@ -1169,7 +1176,7 @@ config.libs = [
     {
         "lib": "game/sweep",
         "mw_version": config.linker_version,
-        "cflags": cflags_base,
+        "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/ActorEventForwarders2.c"),
@@ -1232,7 +1239,7 @@ config.libs = [
     {
         "lib": "game/sweep",
         "mw_version": config.linker_version,
-        "cflags": cflags_base,
+        "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
             Object(NonMatching, "game/AppendActorExtraDataFields.c"),  # Also lands fn_80049DC0 (0x80049DC0, size 0x88, address-contiguous right after) - previously unclaimed: appends b into a 0xc-stride Vec3 array and c into a 4-stride float array (accumulate-or-set based on a flag byte), then increments the shared counter. 7/34-instruction residual (D-form-vs-indexed-addressing tiebreak) - flipped this whole file to NonMatching for that one function; the other 2 functions individually re-verified TRUE 0 diff, unaffected.
@@ -1320,7 +1327,7 @@ config.libs = [
     {
         "lib": "game/sweep",
         "mw_version": config.linker_version,
-        "cflags": cflags_base,
+        "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/RefreshDrawItemListField0x18.c"),
@@ -1396,7 +1403,7 @@ config.libs = [
     {
         "lib": "game/sweep",
         "mw_version": config.linker_version,
-        "cflags": cflags_base,
+        "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/Nop_800AA830.c"),
@@ -1480,7 +1487,7 @@ config.libs = [
     {
         "lib": "game/sweep",
         "mw_version": config.linker_version,
-        "cflags": cflags_base,
+        "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/ForwardToSndFXKeyOff.c"),
@@ -1510,7 +1517,7 @@ config.libs = [
     {
         "lib": "game/sweep",
         "mw_version": config.linker_version,
-        "cflags": cflags_base,
+        "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/GetCardXferred.c"),
@@ -1519,7 +1526,7 @@ config.libs = [
     {
         "lib": "game/sweep",
         "mw_version": config.linker_version,
-        "cflags": cflags_base,
+        "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
             # fn_801207A4 (opcode 0xDB handler, 0x3BC bytes, float-table-scaling loops, no further undecompiled callees) intentionally left unclaimed for a future pass.
@@ -1552,7 +1559,7 @@ config.libs = [
     {
         "lib": "game/sweep",
         "mw_version": config.linker_version,
-        "cflags": cflags_base,
+        "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/sweep/sweep_8012C524.c"),
@@ -1668,7 +1675,7 @@ config.libs = [
     {
         "lib": "game/sweep",
         "mw_version": config.linker_version,
-        "cflags": cflags_base,
+        "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
         ],
@@ -1676,7 +1683,7 @@ config.libs = [
     {
         "lib": "game/sweep",
         "mw_version": config.linker_version,
-        "cflags": cflags_base,
+        "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/sweep/sweep_800CC44C.c"),  # fn_800CC418 (0x800CC418, size 0x34) was misidentified as reading a separate lbl_8016D930 table - it's really lbl_80167938 (the 76-track MusicTrackTable, already claimed/typed), reading each entry's own `filename` field. Fixing the table reference (not a register tiebreak) closed the gap to rawdiff IDENTICAL.
