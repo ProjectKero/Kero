@@ -40,16 +40,13 @@ inline BOOL TestCollisionNodeAabbOverlap(CollisionNode *node, f32 *boxMin, f32 *
 /**
  * @note Address: 0x800B7810
  * @note Size: 0x32C
- * @note Match: 99.38% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Collects every enabled node at or below the sibling chain `node` whose
  * flags share a bit with `mask` (0 = any) and whose bounds overlap the box.
  * Branches (tree state 2) contribute their matching descendants, leaves
  * themselves (with COLLISION_NODE_FLAG_HIT_MARK cleared). Returns the result
  * list, linked through resultNext.
- *
- * NonMatching: at the outermost level retail copies the nested result into
- * r3 and walks its tail in r4; this compiles the walk in r3 directly.
  */
 CollisionNode *QueryCollisionTreeRange(CollisionNode *node, f32 *boxMin, f32 *boxMax, s32 mask) {
     CollisionNode *result = NULL;
@@ -59,15 +56,21 @@ CollisionNode *QueryCollisionTreeRange(CollisionNode *node, f32 *boxMin, f32 *bo
             TestCollisionNodeAabbOverlap(node, boxMin, boxMax)) {
             if (node->treeState == 2) {
                 CollisionNode *sub = QueryCollisionTreeRange(node->child, boxMin, boxMax, mask);
+                CollisionNode *head;
+                CollisionNode *tail;
 
+                /* Permuter-found: the head/tail copies only steer register
+                 * allocation (retail keeps the head in its own register and
+                 * walks the tail in another); no confirmed basis in source. */
+                tail = head = sub;
                 if (sub != NULL) {
-                    CollisionNode *last = sub;
+                    CollisionNode *last = tail;
 
                     while (last->resultNext != NULL) {
                         last = last->resultNext;
                     }
                     last->resultNext = result;
-                    result = sub;
+                    result = head;
                 }
             } else {
                 node->resultNext = result;
