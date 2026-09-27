@@ -42,12 +42,20 @@ void *MaybeGetGlobalStateField(void) {
  * @note Size: 0x14C
  * @note Match: 99.04% (fuzzy)
  *
- * Auto-integrated by tools/m2c_sweep.py: byte-exact match confirmed by
- * objdiff against the retail DOL, but NOT yet graduated/narrowed - names,
- * types, and locals below are m2c's raw guesses, treat every "fn_"/"lbl_"
- * as an unconfirmed placeholder. Address-contiguous with
- * MaybeGetGlobalStateField above and shares its g_selectScreenState global,
- * moved here from game/sweep/sweep_80043D68.c on that basis.
+ * Auto-integrated by tools/m2c_sweep.py, NOT yet graduated/narrowed -
+ * names, types, and locals below are m2c's raw guesses, treat every
+ * "fn_"/"lbl_" as an unconfirmed placeholder. Address-contiguous with
+ * MaybeGetGlobalStateField above and shares its g_selectScreenState
+ * global, moved here from game/sweep/sweep_80043D68.c on that basis.
+ *
+ * @note Match: 99.04% (fuzzy) - NOT byte-exact (a stale doc claim
+ * corrected here): 16/83 insns, a pure r30-vs-r31 register-allocation
+ * tiebreak on the `temp_r31` (g_selectScreenState.courseSelect)
+ * pointer, likely introduced by the lbl_80167B98 extern/static fix
+ * documented above (which necessarily perturbed register pressure in
+ * this m2c-raw, ungraduated body). Tried swapping the temp_r30/
+ * temp_r31 initializer statement order (16->20, reverted). Confirmed
+ * plateau, not chased further this pass.
  */
 void fn_80043D68(s32 arg0) {
     void *MaybeAllocViewportState();                    /* extern */

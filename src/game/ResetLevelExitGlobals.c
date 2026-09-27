@@ -106,6 +106,14 @@ void *fn_80042794(void *dst, void *src) {
  * with it, row 1 is the direction crossed with row 0, each row's w is 0
  * and m[3][3] is 1 (row 3's xyz are left alone). Returns `out`. The third
  * argument is passed by every caller but not read.
+ *
+ * NonMatching: 9/92 insns, a pure f1/f2 register-rotation tiebreak
+ * confined to the SECOND CrossVec(&forward, &side, &up) inline-asm
+ * call site (the first CrossVec call matches exactly). Tried swapping
+ * the fn_80140E6C(&side)/fn_80140E6C(&up) call order (9->14), swapping
+ * `up`/`side` declaration order (9->19), and reordering the m[0..3]/
+ * m[4..7] store groups (9->23) - all regressed. Confirmed permuter
+ * territory, not chased further this pass.
  */
 void *BuildBasisFromDirection(void *dir, void *out, void *unused) {
     f32 *m = (f32 *) out;
