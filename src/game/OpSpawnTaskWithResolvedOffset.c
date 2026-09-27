@@ -18,7 +18,7 @@
  * stores the result into *(stack[-4]+stack[-3]*4+0x68), and if
  * non-NULL resolves an owner-relative offset via
  * ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]) inlined directly
- * as fn_8002E708's 2nd argument (not a named local - avoids a
+ * as InitTaskFromSpawnTemplate's 2nd argument (not a named local - avoids a
  * register-conflict extra move), then stores stack[-4] into the
  * task's own first field.
  */
@@ -32,7 +32,7 @@ void OpSpawnTaskWithResolvedOffset(ActorEventRecord *dest, void *stackRaw) {
     *(void **) (owner + idx3 * 4 + 0x68) = task;
 
     if (task != NULL) {
-        fn_8002E708(task, ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]));
+        InitTaskFromSpawnTemplate(task, ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]));
         *(void **) task = owner;
     }
 }

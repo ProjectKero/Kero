@@ -1184,6 +1184,7 @@ config.libs = [
             Object(Matching, "game/ForwardVoidCallToFn80060EFC.c"),
             Object(Matching, "game/ForwardVoidCallToFn8005ADB8.c"),
             Object(Matching, "game/Nop_8002E668.c"),
+            Object(NonMatching, "game/InitTaskFromSpawnTemplate.c"),
             Object(Matching, "game/OpFindNthActorByTypeField0x16.c"),
             Object(Matching, "game/fn_8002E8FC.c"),
         ],
