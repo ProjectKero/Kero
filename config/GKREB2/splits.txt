@@ -1085,20 +1085,9 @@ game/FreeType3ActorExtraDataResources.c:
 game/LayoutGlyphCells.c:
 	.text       start:0x80063A08 end:0x80063D0C
 
-game/ShopStateUpdate.c:
-	.text       start:0x80063D0C end:0x80063F84
-
-game/ShopMenuGrid.c:
-	.text       start:0x80063F84 end:0x80065680
-
-game/fn_80065680.c:
-	.text       start:0x80065680 end:0x8006631C
-
-game/ShopGridBadgeDraw.c:
-	.text       start:0x8006631C end:0x800664E8
-
-game/ShopState.c:
-	.text       start:0x800664E8 end:0x80066AFC
+game/Shop.c:
+	.text       start:0x80063D0C end:0x80066AFC
+	.sdata2     start:0x8029DCD0 end:0x8029DDD8
 
 game/DrawLevelTickQuad.c:
 	.text       start:0x80066AFC end:0x80066D40
