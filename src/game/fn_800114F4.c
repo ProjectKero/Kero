@@ -1,0 +1,51 @@
+#include <dolphin/types.h>
+#include "game/GameState.h"
+#include "game/fn_800071AC.h"
+#include "game/fn_8000716C.h"
+#include "game/fn_800071FC.h"
+#include "game/fn_800114F4.h"
+
+extern void fn_80007310(void *a, void *self, void *obj);
+
+/**
+ * @note Address: 0x800114F4
+ * @note Size: 0xA4
+ *
+ * Clamps `rank` to at most `anim`'s own extraData->0x110 sub-object's
+ * own +0x7E u16 field divided by 8, minus 1 (floored at 0), then calls
+ * fn_80007310(g_levelData+0x7C0, anim, extraData), fn_800071AC(clamped
+ * rank + 1), and fn_8000716C() to pop a ring-buffer slot - if a slot
+ * was available, forwards it to fn_800071FC(slot, anim, extraData) and
+ * ORs flag bit 0x80 into extraData's own +0x0 flags word.
+ *
+ * Confirmed callers: game/AttractMode.c and
+ * game/UpdateChampionSwingPhase.c (both `fn_800114F4(anim, rank)`).
+ *
+ * @note Match: 100% (TRUE) - widening the +0x7E field's local from u16
+ * to u32 at load time (keeping the `>>3` fully in the unsigned domain)
+ * was needed to get retail's own `srwi` instead of a sign-extending
+ * `srawi` for that shift.
+ */
+void fn_800114F4(void *anim, s32 rank) {
+    u8 *extraData = *(u8 **) ((u8 *) anim + 0x74);
+    u8 *sub = *(u8 **) (extraData + 0x110);
+    u32 raw = *(u16 *) (sub + 0x7E);
+    s32 maxRank = (s32) (raw >> 3) - 1;
+    void *slot;
+
+    if (maxRank < 0) {
+        maxRank = 0;
+    }
+    if (maxRank < rank) {
+        rank = maxRank;
+    }
+
+    fn_80007310((u8 *) g_levelData + 0x7C0, anim, extraData);
+    fn_800071AC(rank + 1);
+
+    slot = fn_8000716C();
+    if (slot != NULL) {
+        fn_800071FC(slot, anim, extraData);
+        *(u32 *) extraData |= 0x80;
+    }
+}
