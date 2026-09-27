@@ -65,16 +65,20 @@ static inline s32 AddTexImage(TexObjCache *cache, void *data, TexImageDesc *desc
     return -1;
 }
 
+/* Adds an image to the render state's texObjCache. */
+static inline s32 AddRenderTexImage(void *data, TexImageDesc *desc) {
+    return AddTexImage(g_renderState.texObjCache, data, desc);
+}
+
 /**
  * @note Address: 0x8012D7E0
  * @note Size: 0x250
- * @note Match: 95.57% (fuzzy)
  *
  * Loads `tex`'s image into the loaded-texture table and, if `bind` is set,
  * also creates a text-texture binding for it with the given flags.
  */
 void LoadTextureCacheEntry(TextureCacheEntry *tex, s32 bind, s32 bindFlags) {
-    tex->handle = AddTexImage(g_renderState.texObjCache, tex->image + 1, tex->image);
+    tex->handle = AddRenderTexImage(tex->image + 1, tex->image);
 
     if (bind != 0) {
         DrawItemListDesc desc;
