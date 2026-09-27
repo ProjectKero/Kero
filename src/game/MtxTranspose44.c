@@ -18,7 +18,7 @@
  * paired-single 4x4 transpose idiom (2x2 block transpose applied to
  * each of the 4 row-pairs). Real dst buffer is a full 4x4 (0x40 bytes,
  * Mtx44), NOT a 3x4 Mtx (0x30 bytes) - confirmed via disasm (writes 16
- * floats at offsets 0x0/0x8/../0x38). Called from game/DrawEngineFlush.c
+ * floats at offsets 0x0/0x8/../0x38). Called from game/RenderPipeline.c
  * as `fn_801401E0(dst, src)` to build camera/texture matrices from
  * g_renderState+0x80/+0x1190/+0xB40-relative source data (itself not yet
  * modeled). Hand-transcribed directly from disasm (real Gekko

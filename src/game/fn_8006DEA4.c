@@ -30,7 +30,7 @@ extern TexturedRect lbl_8016C348[3];
  *
  * Binds a text-cache texture (via the message-channel-params texCacheBase
  * pointer, `((RenderState *) g_renderState)->texCacheBase`, the same base
- * game/DrawEngineFlush.c's fn_80130614/game/DrawItemListSetup.c's
+ * game/RenderPipeline.c's fn_80130614/game/DrawItemListSetup.c's
  * fn_8013148C read) keyed on `g_levelData + 0x4F4`'s own +0x4 handle,
  * lazily materializing it via fn_8012D7E0 the first time that handle is -1.
  * Sets up a fixed additive-blend/no-depth-test/no-alpha-test TEV state

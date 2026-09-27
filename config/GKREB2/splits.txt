@@ -3242,48 +3242,13 @@ game/GameInit.c:
 	.text       start:0x8012F68C end:0x8012F710
 	.sdata2     start:0x8029FDB8 end:0x8029FDC0
 
-game/DrawEngineFlush.c:
-	.text       start:0x8012F710 end:0x801307D0
-
-game/BindTextTexture.c:
-	.text       start:0x801307D0 end:0x80130930
-
-game/DrawItemListSetup.c:
-	.text       start:0x80130930 end:0x80131940
-
-game/MessageChannelParams.c:
-	.text       start:0x80131940 end:0x80131B40
-
-game/SetChannelMtx.c:
-	.text       start:0x80131B40 end:0x8013248C
-
-game/SetTexCacheBase.c:
-	.text       start:0x8013248C end:0x8013249C
-
-game/SetTexBindingCacheBase.c:
-	.text       start:0x8013249C end:0x801324AC
-
-game/TevStageSetters.c:
-	.text       start:0x801324AC end:0x801328AC
-
-game/MaybeSetSlotOption.c:
-	.text       start:0x801328AC end:0x80133018
+game/RenderPipeline.c:
+	.text       start:0x8012F710 end:0x80134AC8
 	.data       start:0x8025ED58 end:0x8025EDD8
+	.sdata2     start:0x8029FDC0 end:0x8029FDF8
 
 game/UpdateActorEventRecordsLowTable.c:
 	.data       start:0x8025EDD8 end:0x8025EEB8
-
-game/TevStagePresets.c:
-	.text       start:0x80133018 end:0x8013331C
-
-game/SetTevSwapModeTable.c:
-	.text       start:0x8013331C end:0x8013338C
-
-game/RenderPipelineState.c:
-	.text       start:0x8013338C end:0x801344C0
-
-game/RenderEngine.c:
-	.text       start:0x801344C0 end:0x80134AC8
 
 game/WriteS16RecordFields.c:
 	.text       start:0x80134AC8 end:0x80134AE8

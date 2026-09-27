@@ -55,7 +55,7 @@ extern f32 g_colorQuantizeScale255[2]; /* {255.0f, 255.0f} - same shared global 
 /**
  * @note Address: 0x8013FD1C
  * @note Size: 0x320
- * @note Match: 98.65% (fuzzy)
+ * @note Match: 98.90% (fuzzy)
  *
  * Draws a screen-fade overlay: eases t = elapsed/duration by the
  * overlay's ScreenFadeOverlayEasing curve, lerps colorStart->colorEnd by

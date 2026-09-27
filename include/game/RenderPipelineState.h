@@ -142,7 +142,7 @@ typedef struct TevStageRecord {
 } TevStageRecord;
 
 /* pendingRenderFlags bits: which GX state MaybeFlushChannelState
- * (game/DrawEngineFlush.c) re-sends on the next flush. */
+ * (game/RenderPipeline.c) re-sends on the next flush. */
 enum {
     RENDER_DIRTY_Z_MODE = 0x1,            /* GXSetZMode */
     RENDER_DIRTY_ALPHA_COMPARE = 0x2,     /* GXSetAlphaCompare */
@@ -195,7 +195,7 @@ typedef struct RenderState {
     /* CONFIRMED via game/SetChannelMtx.c's own SetChannelMtx/
      * SetChannelMtxMirrored (cleared to 0 for every chan==0 position-matrix
      * write, or set to 1 by SetChannelMtxMirrored when its own `mirrored`
-     * arg is set) cross-referenced against game/DrawEngineFlush.c's own
+     * arg is set) cross-referenced against game/RenderPipeline.c's own
      * MaybeFlushChannelState comment ("a conditional mirror-reflection
      * variant gated by +0x1A7") - the position-matrix reload path's own
      * mirror-image flag. */
@@ -244,7 +244,7 @@ typedef struct RenderState {
     u16 cachedTextureId;
     struct DrawItemList *drawItemList; /* game/DrawItemListSetup.c */
     /* Lighting-flush cluster (mechanism CONFIRMED via
-     * MaybeFlushChannelState/game/DrawEngineFlush.c): when lightingEnabled
+     * MaybeFlushChannelState/game/RenderPipeline.c): when lightingEnabled
      * is set, MaybeFlushChannelState computes
      * `lightEnableMask & lightRequestMask` and, only if that differs from
      * appliedLightMask, GXLoadLightObjImm-flushes each changed light bit
@@ -406,7 +406,7 @@ typedef struct RenderState {
      * see game/GetTexCacheEntryPtr.c's own GetTexCacheEntryPtr helper,
      * `base + index*0x40 + 8`) - CONFIRMED via standalone setter
      * SetTexCacheBase (game/
-     * SetTexCacheBase.c) and read by game/DrawEngineFlush.c's
+     * SetTexCacheBase.c) and read by game/RenderPipeline.c's
      * fn_80130614 and game/DrawItemListSetup.c's fn_8013148C, both of
      * which pass this same field to GetTexCacheEntryPtr as `base`. Real
      * array contents unconfirmed beyond that. */

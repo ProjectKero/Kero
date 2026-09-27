@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/RenderPipelineState.h"
 
-/* See src/game/DrawEngineFlush.c's own top comment for the full
+/* See src/game/RenderPipeline.c's own top comment for the full
  * pending-render-state field-by-field breakdown. */
 
 

@@ -350,7 +350,7 @@ void MaybeUpdateShopState(s32 arg) {
  * call arguments cross-checked against direct disasm
  * (build/GKREB2/asm/auto_01_80063A08_text.s) and 2 established real
  * signatures already confirmed elsewhere in this codebase
- * (fn_801402A8/Mtx44Identity - see game/DrawEngineFlush.c/game/AllocTask.c),
+ * (fn_801402A8/Mtx44Identity - see game/RenderPipeline.c/game/AllocTask.c),
  * PLUS several more m2c argument-count misattributions found and fixed by
  * hand: fn_8006E3DC's 2 single-arg-looking call sites are both missing
  * their real 1st arg, `g_currentSaveSlot`, silently reused from far

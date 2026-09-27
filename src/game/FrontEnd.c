@@ -485,7 +485,7 @@ void MaybeDrawSoundOptionsMenu(OptionsMenuState *menuState) {
  * fn_8013069C. */
 /* real 1-arg signature CONFIRMED via ground-truth disasm of both this
  * function's own 2 call sites (0x80023574/0x8002357C) and the callee's own
- * body (game/DrawEngineFlush.c's landed fn_8013069C, real address
+ * body (game/RenderPipeline.c's landed fn_8013069C, real address
  * 0x8013069C): the callee only ever reads r3 (`list`) - internally doing
  * `mr r4,r3` itself for its own use - and neither real call site here
  * loads r4 with anything meaningful before the `bl`; the first call's r4
@@ -811,7 +811,7 @@ s32 MaybeHubTransitionAwaitSaveSlotSelectLoad(void *item) {
  * arg at the 0x179 call site and dropped the argument entirely at the
  * switch's own trailing call site - both from the same dead/leftover-
  * register class of bug this project has hit before, e.g.
- * game/DrawEngineFlush.c's fn_8013069C).
+ * game/RenderPipeline.c's fn_8013069C).
  */
 s32 MaybeUpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 elapsedSeconds) {
     s32 rowDelta;

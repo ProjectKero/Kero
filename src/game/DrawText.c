@@ -17,7 +17,7 @@ extern FontAtlasContext *g_activeFontAtlas;
  * measures `text` via LayoutTextLine (game/LayoutTextLine.c), centers it
  * horizontally around `centerX` (matching the same round-toward-zero
  * `width/2` idiom used throughout this project for "s32 >> 31 then shift"
- * halving), calls MaybeFlushChannelState (game/DrawEngineFlush.c) - a real
+ * halving), calls MaybeFlushChannelState (game/RenderPipeline.c) - a real
  * call previously missing from this port entirely - then emits one
  * GX_QUADS textured+colored quad per glyph (TL/TR/BR/BL vertex order,
  * POS3f32 + COLOR3u8 (only 3 color bytes are read from `colorArg` - the low

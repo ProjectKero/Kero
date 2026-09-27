@@ -64,7 +64,7 @@ void MaybeSetTaskManagerSlot(s32 slot, void *task) {
  * the final expression instead of reusing `task`. Its `bl` caller at
  * 0x8000D640, a still-unclaimed function right after game/LevelState.c's own
  * object, calls `MaybeGetTaskManagerSlotId(0)` and feeds the result into
- * fn_80130614, part of the game/DrawEngineFlush.c draw-resource-lookup
+ * fn_80130614, part of the game/RenderPipeline.c draw-resource-lookup
  * cluster - likely that same still-unclaimed function is game state 2's own
  * per-frame draw.
  */

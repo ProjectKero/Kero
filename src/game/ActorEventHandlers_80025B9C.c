@@ -1142,7 +1142,7 @@ void OpOrChainElementField(ActorEventRecord *record, void *stack) {
  * shape as OpOrChainElementField above (no dedicated bounds check here,
  * only "count <= 0 -> return"): looks up `stack[-3]`'s own +0x14 u16 in
  * an 8-byte-stride table reached via g_renderState's own +0x1168 pointer
- * (same shared blob used elsewhere, e.g. game/DrawEngineFlush.c), then
+ * (same shared blob used elsewhere, e.g. game/RenderPipeline.c), then
  * walks that entry's own linked chain looking for the `stack[-2]`'th
  * element and ORing `stack[-1]` into its own +0xC u16 field.
  */
