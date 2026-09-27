@@ -103,11 +103,7 @@ extern s32 g_frameUpdateSuspended;
  * `*((u8*)&languageCode + cursor)` pointer-cast reinterpretation. */
 typedef struct { u8 codes[2]; } LanguageConfirmMessageIdPair;
 extern LanguageConfirmMessageIdPair g_bootLanguageConfirmMessageIds;
-extern f32 kBootProgressAccumInit;    /* CONFIRMED = 0.0 via DOL byte read (.sdata2:0x8029C8A4) - initial value for elapsedAccum, the stage-0 splash hold-timer accumulator */
-extern f32 kVsyncTicksPerSecond;      /* CONFIRMED = 60.0 via DOL byte read (.sdata2:0x8029C8A8) - divides a VI-retrace-tick delta into elapsedSeconds (NTSC 60Hz), matching this project's own g_lastRetraceCount frame-pacing model */
 extern f32 kTextClearDepthScale;              /* CONFIRMED = 1.0 via DOL byte read (.sdata2:0x8029C8AC) - passed as SetCopyClearParams's 2nd (f32 b) argument, confirmed via game/RenderPipelineState.c's own SetCopyClearParams body to be a depth-clear scale (multiplied by lbl_8029FDF4 to produce g_renderState.clearZValue); 1.0 = full/far-plane depth clear at every call site in this file and game/MainLoop.c */
-extern f32 kBootSplashHoldSeconds;    /* CONFIRMED = 1.5 via DOL byte read (.sdata2:0x8029C8B0) - stage-0's own completion threshold (elapsedAccum accumulates real elapsedSeconds each frame; stage 0 ends once it exceeds this) */
-extern f32 kBootFadeInDurationSeconds; /* CONFIRMED = 3.0 via DOL byte read (.sdata2:0x8029C8B4) - divides elapsedSeconds before feeding AdvanceScreenFadeOverlay/g_screenFadeOverlay's own elapsed/duration timer in stage 2 - the SAME fade-in overlay StartBootSplashExitFade started in stage 1, so this is that fade's own 3-second duration, not an independent progress bar */
 
 /**
  * @note Address: 0x800059C0
@@ -328,13 +324,13 @@ void RunBootSequence(void) {
     TextureCacheEntry languageMenuTextureCache; /* real type confirmed via include/game/TextureCacheEntry.h's own cross-reference to game/LanguageSelectMenuDraw.c - passed here uninitialized (never memset, and FlushTextRingSegment1/2 below ignore their own dead argument), so its own +8 boundIndex is genuinely garbage the very first time MaybeDrawBootSplashBackground/MaybeDrawLanguageSelectMenu read it */
     TextureCacheEntry splashTextureCache;
     LanguageConfirmMessageIdPair languageCode;
-    f32 targetSeconds;
     f32 elapsedSeconds;
     f32 elapsedAccum;
+    f32 targetSeconds;
 
     tableOffset = BOOT_STAGE_SPLASH;
     g_resetInProgress = 0;
-    elapsedAccum = kBootProgressAccumInit;
+    elapsedAccum = 0.0f;
     done = FALSE;
     g_resetButtonPressed = 0;
     languageCode = g_bootLanguageConfirmMessageIds;
@@ -352,7 +348,7 @@ void RunBootSequence(void) {
     memset(cardState, 0, sizeof(BootCardState));
     ConfigurePadRepeatState(1, 0xF, 0x14, 0xF);
     cardState->languageMenu.cursor = -1;
-    targetSeconds = kVsyncTicksPerSecond;
+    targetSeconds = 60.0f;
 
     while (!done) {
         elapsedSeconds = (f32) (s32) (g_retraceCount - g_frameStartRetraceCount) / targetSeconds;
@@ -382,7 +378,7 @@ void RunBootSequence(void) {
         switch (tableOffset) {
             case BOOT_STAGE_SPLASH:
                 elapsedAccum += elapsedSeconds;
-                if (elapsedAccum <= kBootSplashHoldSeconds) {
+                if (elapsedAccum <= 1.5f) {
                     break;
                 }
                 tableOffset++;
@@ -393,7 +389,7 @@ void RunBootSequence(void) {
                 break;
             case BOOT_STAGE_CARD_LOAD:
                 UpdateCardBootLoad(cardState);
-                AdvanceScreenFadeOverlay(&g_screenFadeOverlay, elapsedSeconds / kBootFadeInDurationSeconds);
+                AdvanceScreenFadeOverlay(&g_screenFadeOverlay, elapsedSeconds / 3.0f);
                 if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
                     if (cardState->cardMounted != 0) {
                         SubmitCardUnmountJob(0);

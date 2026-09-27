@@ -50,7 +50,7 @@ typedef struct BootCardState {
  * the top-level `GameStateIndex`/`g_gameStates` one, entirely finished
  * and torn down before MainLoop's own per-frame loop ever starts. */
 typedef enum BootStage {
-    BOOT_STAGE_SPLASH = 0,           /* boot splash screen, held for kBootSplashHoldSeconds */
+    BOOT_STAGE_SPLASH = 0,           /* boot splash screen, held for 1.5 seconds */
     BOOT_STAGE_SPLASH_EXIT = 1,      /* single-frame transition out of the splash (calls StartBootSplashExitFade once) */
     BOOT_STAGE_CARD_LOAD = 2,        /* memory-card bring-up (UpdateCardBootLoad): mounts the card, scans for a "RibbitKing" save, reads it if found - see game/UpdateCardBootLoad.c. Gated on the SAME fade-in timer StartBootSplashExitFade started in stage 1 (revealing the language-select background as it completes), not an independent progress bar. Switches DVD to async read mode on completion */
     BOOT_STAGE_LANGUAGE_SELECT = 3,  /* CONFIRMED: the real interactive language-select menu, first-boot only - see UpdateLanguageSelectMenu */

@@ -21,12 +21,26 @@ def run(args, **kw):
     return subprocess.run(args, capture_output=True, text=True, **kw)
 
 
+SYMBOL_OPERAND = re.compile(r'[\w@$.]+@(sda21|ha|l)\b|@\d+')
+
+
 def mismatches(target, obj, fn):
-    d = run([sys.executable, 'tools/elfutil.py', 'diff', target, obj, fn]).stdout
+    """Mismatching instructions, not counting ones that differ only in the
+    name of a relocation target (a pool literal's @N versus retail's
+    symbol name for the same constant)."""
+    d = run([sys.executable, 'tools/elfutil.py', 'diff', target, obj, fn, '--full']).stdout
     if 'IS identical' in d:
         return 0
-    m = re.search(r'(\d+) mismatches', d)
-    return int(m.group(1)) if m else None
+    if not re.search(r'(\d+) mismatches', d):
+        return None
+    count = 0
+    for line in d.splitlines():
+        if '<>' not in line:
+            continue
+        left, right = line.split('<>', 1)
+        if SYMBOL_OPERAND.sub('SYM', left).strip() != SYMBOL_OPERAND.sub('SYM', right).strip():
+            count += 1
+    return count
 
 
 def functions(target):
