@@ -360,13 +360,13 @@ typedef struct RenderState {
      * reg 1 (GX_TEVREG0), 1->reg 2 (GX_TEVREG1), 2->reg 3 (GX_TEVREG2),
      * 3->reg 0 (GX_TEVPREV) - a rotated mapping, confirmed from the real
      * call sites, not guessed. */
-    u32 tevColorCache[4];
+    GXColor tevColorCache[4];
     /* RenderOptionCode range [0x10B,0x10F) indexes this by (arg0-0x10B).
      * CONFIRMED real TEV KColor cache via FlushChannelState's own
      * GXSetTevKColor calls (pendingRenderFlags bits 0x2000/0x4000/0x8000/
      * 0x10000) - here index DOES match the GX_KCOLOR0-3 register id
      * directly, no rotation. */
-    u32 tevKColorCache[4];
+    GXColor tevKColorCache[4];
     /* Still-opaque padding - FlushChannelState proves real structured
      * data lives in here too (per-TEV-stage records at +0x6F4 stride
      * 0x40 x16, a vertex-descriptor table at +0x50C stride 0x34 x8, an
@@ -461,7 +461,6 @@ typedef enum RenderOptionCode {
     RENDER_OPTION_0x8B = 0x8B,              /* the only code besides 0x1D that sets no pendingRenderFlags dirty bit */
     RENDER_OPTION_FOG_TYPE_ALIAS = 0x8C,    /* direct shorthand for RENDER_OPTION_FOG_TYPE - writes fogType; confirmed identical body to 0x23's case in SetRenderOption's own switch */
     RENDER_OPTION_NOP = 0x98,              /* real, but genuinely empty - a no-op retail still distinguishes from default */
-    RENDER_OPTION_0xA0 = 0xA0,             /* empty like RENDER_OPTION_NOP; its case label shapes the switch tree retail compiled */
     RENDER_OPTION_COLOR_ALPHA_UPDATE = 0xA8, /* changed bits 0-2 call GXSetColorUpdate, bit 3 calls GXSetAlphaUpdate */
     RENDER_OPTION_BLEND_TYPE = 0xAB,        /* GXSetBlendMode's type param (primary byte); when set to 2, also writes blendLogicOp from arg1's high byte */
     RENDER_OPTION_ALPHA_COMPARE_OP = 0x100,   /* GXSetAlphaCompare's op param */

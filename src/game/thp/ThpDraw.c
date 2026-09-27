@@ -121,5 +121,5 @@ void ThpGXYuv2RgbSetup(GXRenderModeObj *rmode) {
  * Puts back the TEV color register ThpGXYuv2RgbSetup overwrote.
  */
 void ThpGXRestore(void) {
-    GXSetTevColor(GX_TEVREG0, *(GXColor *) &g_renderState.tevColorCache[0]);
+    GXSetTevColor(GX_TEVREG0, g_renderState.tevColorCache[0]);
 }
