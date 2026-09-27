@@ -10,6 +10,7 @@ build/GKREB2/src) of each unit.
 """
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -39,6 +40,10 @@ def main():
     units = sys.argv[1:]
     if not units:
         sys.exit(__doc__)
+    # Start clean: a header overlay left from an earlier run would shadow
+    # the current HEAD's version.
+    shutil.rmtree(OUT, ignore_errors=True)
+    os.makedirs(OUT)
     headers = run(['git', 'diff', '--name-only', 'HEAD', '--', 'include']).stdout.split()
     for h in headers:
         dst = os.path.join(OUT, h)
