@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_800CD660(s32 trackId, u32 handle);
+s32 fn_800CD660(s32 trackId, void *data);
 
 #endif

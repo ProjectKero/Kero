@@ -1471,7 +1471,7 @@ game/WorkerThread.c:
 	.text       start:0x800A0B44 end:0x800A0CBC
 
 game/LoadDvdAssetEntry.c:
-	.text       start:0x800A1044 end:0x800A112C
+	.text       start:0x800A1044 end:0x800A1200
 
 game/ReleaseObjectPoolNodes.c:
 	.text       start:0x800A145C end:0x800A150C

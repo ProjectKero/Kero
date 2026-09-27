@@ -2,7 +2,7 @@
 #include "game/SfxBank.h"
 #include "game/GameHeap.h"
 #include "game/AmbientSoundChannelState.h"
-#include "game/fn_800A112C.h"
+#include "game/LoadDvdAssetEntry.h"
 #include "game/fn_800CD660.h"
 #include "game/OpenAndReadDvdAudioStream.h"
 #include "game/StopAmbientTrack.h"
@@ -35,14 +35,14 @@
  * own local; swapping chanState/track declaration order; rewriting
  * chanState as `s32 *` + `chanState[1]` array-subscript form; swapping
  * the dedup comparison's operand order - all zero effect or regressed.
- * Several sub-calls (OpenAndReadDvdAudioStream/fn_800A112C/fn_800CD660/
+ * Several sub-calls (OpenAndReadDvdAudioStream/DecompressLzBuffer/fn_800CD660/
  * StopAmbientTrack) aren't landed themselves yet.
  */
 s32 PlayAmbientTrack(s32 channel, s32 trackIndex) {
     AmbientSoundChannelState *chanState = &g_ambientSoundChannelState[channel];
     SfxBankEntry *track = &g_sfxBanks[trackIndex];
     void *scratch;
-    u32 handle;
+    u8 *data;
     s32 loadedSize;
 
     if (track->id == chanState->loadedTrackId) {
@@ -62,17 +62,18 @@ s32 PlayAmbientTrack(s32 channel, s32 trackIndex) {
      * available, rather than receiving an explicit buffer arg. Not
      * confirmed - OpenAndReadDvdAudioStream's body isn't ported yet. */
     scratch = GameHeapAlloc(0x400000);
-    handle = (u32) OpenAndReadDvdAudioStream(&track->path, &loadedSize);
+    data = OpenAndReadDvdAudioStream(&track->path, &loadedSize);
     GameHeapFree(scratch);
 
-    if (handle != 0) {
-        u32 oldHandle = handle;
-        handle = fn_800A112C(handle, loadedSize, &loadedSize);
-        GameHeapFree((void *) oldHandle);
+    if (data != NULL) {
+        u8 *compressed = data;
+
+        data = DecompressLzBuffer(compressed, loadedSize, &loadedSize);
+        GameHeapFree(compressed);
     }
 
-    if (handle != 0) {
-        return fn_800CD660(track->id, handle);
+    if (data != NULL) {
+        return fn_800CD660(track->id, data);
     }
 
     return -1;

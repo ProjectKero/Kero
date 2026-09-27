@@ -40,7 +40,7 @@ s32 LoadAndPlayAmbientTrackFromDvd(s32 a, s32 b) {
 
     handle = LoadDvdAssetEntry(&track->path, &loadedSize);
     if (handle != NULL) {
-        return fn_800CD660(track->id, (u32) handle);
+        return fn_800CD660(track->id, handle);
     }
     return -1;
 }

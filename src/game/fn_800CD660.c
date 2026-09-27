@@ -43,13 +43,13 @@
  * compile always folds that into one direct move regardless of
  * source ordering tried. Not chased further this pass.
  */
-s32 fn_800CD660(s32 trackId, u32 handle) {
+s32 fn_800CD660(s32 trackId, void *data) {
     u16 gid = (u16) trackId;
     u8 *base = (u8 *) &g_songBankState;
     u8 *entry2;
     u8 count = base[0xC8];
     u8 *entry = base + count * 0x18;
-    u8 *h = (u8 *) handle;
+    u8 *h = data;
     void *prjData;
     void *samples;
 
@@ -68,7 +68,7 @@ s32 fn_800CD660(s32 trackId, u32 handle) {
     sndPushGroup(prjData, gid, samples,
                  *(void **) (entry2 + 0xC), *(void **) (entry2 + 0x10));
 
-    *(void **) (entry2 + 0x4) = Z_Realloc((void *) handle, *(u32 *) (h + 0x10));
+    *(void **) (entry2 + 0x4) = Z_Realloc(data, *(u32 *) (h + 0x10));
 
     return count;
 }

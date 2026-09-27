@@ -4,10 +4,33 @@
 #include "game/OpenAndReadDvdAudioStream.h"
 #include "game/InflateBuffer.h"
 
+/* Decompresses an "LZ"-tagged buffer (`src`, `srcSize` bytes) into a new
+ * heap buffer, storing the decompressed size to `sizeOut` if given.
+ * Returns NULL if it isn't compressed or the allocation or inflate fails. */
+static inline void *DecompressLz(u8 *src, s32 srcSize, s32 *sizeOut) {
+    void *decompressed = NULL;
+
+    if (src[0] == 'L' && src[1] == 'Z') {
+        s32 size = src[2] + (src[3] << 8) + (src[4] << 16) + (src[5] << 24);
+
+        decompressed = GameHeapAlloc(size);
+        if (decompressed != NULL) {
+            if (InflateBuffer(decompressed, &size, src + 6, srcSize - 6) != 0) {
+                GameHeapFree(decompressed);
+                decompressed = NULL;
+            }
+            if (sizeOut != NULL) {
+                *sizeOut = size;
+            }
+        }
+    }
+    return decompressed;
+}
+
 /**
  * @note Address: 0x800A1044
  * @note Size: 0xE8
- * @note Match: 95.34% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * First-time decompile (was a bare `extern` in every caller, no Object()
  * of its own - a real, previously-unexamined gap: the generic "load a DVD
@@ -42,41 +65,27 @@
  * itself then failed) - matches retail's own real, slightly redundant
  * `sizeOut != NULL` guard on that final write, kept faithfully rather than
  * simplified away.
- *
- * NonMatching, 95.34% fuzzy (16/59 instruction mismatches, correct
- * 232-byte size). The little-endian byte combine is written with `+`
- * rather than `|` - bitwise-OR and add are equivalent here since the
- * shifted bytes never overlap, but `+` reproduces retail's real
- * `slwi`+`add` sequence where `|` compiles to `rlwimi` bit-merge
- * instructions instead. Sole remaining residual: `raw`/`sizeOut` land
- * in the opposite pair of callee-saved registers (r30/r31 swapped) - a
- * plain register-role tie, not chased further.
  */
 void *LoadDvdAssetEntry(char **path, s32 *sizeOut) {
     u8 *raw = (u8 *) OpenAndReadDvdAudioStream(path, sizeOut);
 
     if (raw != NULL) {
-        void *decompressed = NULL;
-        s32 rawSize = *sizeOut;
-
-        if (raw[0] == 'L' && raw[1] == 'Z') {
-            s32 size = raw[2] + (raw[3] << 8) + (raw[4] << 16) + (raw[5] << 24);
-
-            decompressed = GameHeapAlloc(size);
-            if (decompressed != NULL) {
-                if (InflateBuffer(decompressed, &size, raw + 6, rawSize - 6) != 0) {
-                    GameHeapFree(decompressed);
-                    decompressed = NULL;
-                }
-                if (sizeOut != NULL) {
-                    *sizeOut = size;
-                }
-            }
-        }
+        void *decompressed = DecompressLz(raw, *sizeOut, sizeOut);
 
         GameHeapFree(raw);
         raw = (u8 *) decompressed;
     }
 
     return raw;
+}
+
+/**
+ * @note Address: 0x800A112C
+ * @note Size: 0xD4
+ * @note Match: 100.00% (fuzzy)
+ *
+ * See DecompressLz.
+ */
+void *DecompressLzBuffer(void *src, s32 srcSize, s32 *sizeOut) {
+    return DecompressLz(src, srcSize, sizeOut);
 }

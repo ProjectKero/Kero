@@ -18,4 +18,8 @@
  */
 void *LoadDvdAssetEntry(char **path, s32 *sizeOut);
 
+/* Decompresses an "LZ"-tagged buffer into a new heap buffer; NULL if it
+ * isn't compressed or decompression fails. */
+void *DecompressLzBuffer(void *src, s32 srcSize, s32 *sizeOut);
+
 #endif

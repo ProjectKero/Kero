@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/InitTextStringData.h"
-#include "game/fn_800A112C.h"
+#include "game/LoadDvdAssetEntry.h"
 #include "game/fn_80137D7C.h"
 #include "game/fn_80137D8C.h"
 #include "game/Message.h"
@@ -40,7 +40,7 @@ extern FontAtlasContext g_fontAtlas0;
  * Both blobs start with the same "LZ" + little-endian decompressed
  * size + zlib stream header as other embedded DVD assets in this
  * project (see game/LoadDvdAssetEntry.c / game/InflateBuffer.c) -
- * fn_800A112C is the real decompressor: it takes a handle+size,
+ * DecompressLzBuffer is the real decompressor: it takes a handle+size,
  * decompresses into a freshly-allocated buffer, and writes the real
  * decompressed size to *out (the "old handle" here is static DOL
  * storage, never freed).
@@ -56,7 +56,7 @@ void InitTextStringData(void) {
     s32 size;
 
     if (g_fontAtlasData == NULL) {
-        buf = (RingBuffer *) fn_800A112C((u32) lbl_801733B0, lbl_8029BDA8, &size);
+        buf = DecompressLzBuffer(lbl_801733B0, lbl_8029BDA8, &size);
         g_fontAtlasData = buf;
 
         fn_80137D8C(&g_fontAtlas0, (u8 *) buf + buf->unk4, buf->unk8 - buf->unk4, 0xa, 0x18, 0x8f);
@@ -67,6 +67,6 @@ void InitTextStringData(void) {
     }
 
     if (g_textStringData == NULL) {
-        g_textStringData = (RingBuffer *) fn_800A112C((u32) &lbl_8017BC5C, lbl_8029BDAC, &size);
+        g_textStringData = DecompressLzBuffer(&lbl_8017BC5C, lbl_8029BDAC, &size);
     }
 }
