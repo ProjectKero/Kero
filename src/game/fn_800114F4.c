@@ -1,11 +1,10 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
+#include "game/fn_80007310.h"
 #include "game/fn_800071AC.h"
 #include "game/fn_8000716C.h"
 #include "game/fn_800071FC.h"
 #include "game/fn_800114F4.h"
-
-extern void fn_80007310(void *a, void *self, void *obj);
 
 /**
  * @note Address: 0x800114F4

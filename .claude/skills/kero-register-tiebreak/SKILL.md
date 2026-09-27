@@ -97,7 +97,17 @@ description: Use when a Kero decomp function is "logic correct, only register al
 - **Load-both-then-store-both copies**: two field-to-field assignments that
   compile interleaved can be forced into a block move with one named
   struct typedef: `*(PairType *)&dst->a = *(PairType *)src;`. An anonymous
-  struct at each cast is rejected.
+  struct at each cast is rejected. Confirmed project-wide convention:
+  `typedef struct { u32 a, b; } WordPair;` declared locally in the file,
+  used for exactly 2 adjacent 4-byte fields (works either direction -
+  struct-to-struct or raw-offset-cast-to-raw-offset-cast). Confirmed
+  fixes: game/fn_8005B3BC.c (r5-vs-r6, 14/41->0),
+  game/ClearActorExtraDataFlag0x2At0x22.c's fn_8005B354 (r6-vs-r7,
+  14/34->0), game/InitActorExtraDataDefaults.c's
+  MaybeInitActorExtraDataDefaults (asymmetric 2-then-1 scheduling gap,
+  5/192 bytes->0). Try this FIRST whenever a diff shows the same 2
+  fields' loads/stores reordered or split differently than retail,
+  before other statement-order guessing - 100% hit rate so far.
 
 ## Types and instruction form
 
