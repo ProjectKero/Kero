@@ -798,6 +798,7 @@ config.libs = [
             Object(Matching, "game/BindTextureFromNestedActorExtraDataField0x32.c"),
             Object(Matching, "game/fn_8004F478.c"),
             Object(Matching, "game/fn_8004F6A4.c"),
+            Object(NonMatching, "game/fn_8004F73C.c"),
             Object(Matching, "game/fn_8004F7E4.c"),
             Object(Matching, "game/fn_8004F858.c"),
             Object(NonMatching, "game/fn_8004FA08.c"),  # fn_8004FA08 (0x8004FA08, size 0x58): if g_levelData->0x2A0 is NULL, returns 0. Otherwise copies actor's own +0x38/+0x3c/+0x40 into its own +0x6c sub-object's +0x88/+0x8c/+0x90, stores 2 pooled float constants, clears a flag bit, returns 1. Was previously unclaimed, confirmed 1 real call site (game/SwingAndYAxisMovementStates.c).
