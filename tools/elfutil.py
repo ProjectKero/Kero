@@ -1062,8 +1062,18 @@ def split_c_top_level(text: str):
                 continue
             if c == ";":
                 kind = "directive" if is_directive_start(top_start) else "decl"
-                emit(i + 1, kind)
-                i += 1
+                # a comment that starts on the same line belongs to this
+                # declaration, even if it wraps onto further lines
+                end = i + 1
+                j = end
+                while j < n and text[j] in " \t":
+                    j += 1
+                if text.startswith("/*", j) and text.find("*/", j + 2) != -1:
+                    end = text.find("*/", j + 2) + 2
+                elif text.startswith("//", j):
+                    end = text.find("\n", j) if text.find("\n", j) != -1 else n
+                emit(end, kind)
+                i = end
                 continue
             if c == "\n" and is_directive_start(top_start):
                 stripped = text[top_start:i]
