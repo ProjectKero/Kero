@@ -12,7 +12,7 @@
  * comment), so that shared header isn't safe to include here either. */
 #include "game/FindNearestNodeAndStoreResult.h"
 
-extern f32 lbl_8029ED50; /* real meaning/value unconfirmed - see game/fn_800B2058.c's own extern */
+extern const f32 lbl_8029ED50; /* real meaning/value unconfirmed - see game/fn_800B2058.c's own extern */
 
 /**
  * @note Address: 0x800B1B38
@@ -55,18 +55,6 @@ extern f32 lbl_8029ED50; /* real meaning/value unconfirmed - see game/fn_800B205
  * into `entity+0x3c` (position Y); otherwise the actor's existing Y (0,
  * already zeroed by every known caller before this call) is left alone.
  * Always returns TRUE - every known caller discards the result.
- *
- * NonMatching at 97.15% fuzzy (3/72 words raw-differ, same length as
- * retail (0x120/0x120) - logic is confirmed correct). Sole remaining
- * residual: the 3-word `entity->0x38/0x3c/0x40` -> `probe` XYZ copy
- * (already confirmed to be a raw 32-bit word copy, not a float one, per
- * retail's own `lwz`/`stw` vs this function's initial wrong `lfs`/`stfs`
- * draft) schedules its 2 loads/2 stores sequentially through a single
- * scratch register here, where retail keeps the X word alive in its own
- * register across the Y load before storing both together - a pure
- * register-allocation/instruction-scheduling tie, tried several
- * declaration-order/temp-variable variants (all either no better or
- * worse) with no improvement.
  */
 BOOL SnapActorToGroundHeight(void *entity) {
     u8 *e = (u8 *) entity;

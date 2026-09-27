@@ -24,10 +24,10 @@
 
 /* Fog-off defaults, confirmed via MaybeFlushChannelState's own real
  * GXSetFog fallback call. */
-extern f32 lbl_8029FDC0;
-extern f32 lbl_8029FDC4;
-extern f32 lbl_8029FDC8;
-extern f32 lbl_8029FDCC;
+extern const f32 lbl_8029FDC0;
+extern const f32 lbl_8029FDC4;
+extern const f32 lbl_8029FDC8;
+extern const f32 lbl_8029FDCC;
 
 /**
  * @note Address: 0x8012F710

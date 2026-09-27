@@ -22,7 +22,7 @@ void MaybeCopyArrayElementField0x48(void *base, s32 index) {
 #define ASM
 #endif
 
-extern f32 lbl_8029ECAC; /* 0.0f */
+extern const f32 lbl_8029ECAC; /* 0.0f */
 
 /**
  * @note Address: 0x800A60C0

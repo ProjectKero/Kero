@@ -46,13 +46,13 @@ extern struct {
 } lbl_8016CFEC[0x59];
 extern TexturedRect lbl_8016D150[0x51];
 
-extern f32 lbl_8029E3C8;
-extern f32 lbl_8029E3CC;
-extern f32 lbl_8029E3F4;
-extern f32 lbl_8029E3F8;
-extern f32 lbl_8029E3FC;
-extern f32 lbl_8029E400;
-extern f32 lbl_8029E44C;
+extern const f32 lbl_8029E3C8;
+extern const f32 lbl_8029E3CC;
+extern const f32 lbl_8029E3F4;
+extern const f32 lbl_8029E3F8;
+extern const f32 lbl_8029E3FC;
+extern const f32 lbl_8029E400;
+extern const f32 lbl_8029E44C;
 
 /* Same "resolve a render-slot handle's own message/font texture id, then
  * BindTextTexture it" idiom as game/fn_80006AA4.c's own documented

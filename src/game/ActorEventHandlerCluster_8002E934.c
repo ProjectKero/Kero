@@ -29,9 +29,9 @@
 
 #include "game/SharedConstants.h"
 extern MotionTrailBuffer g_motionTrailBuffer;
-extern f32 kOneThirtieth;
-extern f32 lbl_8029D004;
-extern f32 lbl_8029D008;
+extern const f32 kOneThirtieth;
+extern const f32 lbl_8029D004;
+extern const f32 lbl_8029D008;
 #include "game/SinPoly.h"
 #include "game/OpForwardTableLookupScaledFloat9.h"
 #include "game/OpForwardIntIntFloatInt1.h"
@@ -47,8 +47,8 @@ extern f32 lbl_8029D008;
 /* Unconfirmed scale-factor pair (.sdata2, likely a unit-conversion ratio
  * applied to one of the forwarded motion floats) - not independently
  * identified yet. */
-extern f32 lbl_8029CFE8;
-extern f32 lbl_8029CFEC;
+extern const f32 lbl_8029CFE8;
+extern const f32 lbl_8029CFEC;
 
 /**
  * @note Address: 0x8002E934
@@ -429,7 +429,7 @@ void OpAppendMotionTrailHistoryEntries(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002EF24
  * @note Size: 0x60
- * @note Match: 91.67% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c
@@ -547,7 +547,7 @@ void OpForwardLookupPairResultToActorExtraDataVec3Field0x54(ActorEventRecord *re
 /**
  * @note Address: 0x8002F114
  * @note Size: 0x58
- * @note Match: 88.18% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Real logic 100% confirmed via ground-truth disasm. Looks up
  * g_renderSlotHandleTable[stack[-5] - 1] (same render-slot-handle array

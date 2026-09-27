@@ -24,13 +24,13 @@
 extern s32 g_gameStateFlags;
 extern s16 g_nextGameStateIndex;
 extern f32 lbl_8014C830[]; /* real shape unconfirmed - address passed directly as MaybeStoreDualSlotValue's own u32 "value" arg (reinterpreted, not dereferenced) */
-extern f32 lbl_8029E9F8;
-extern f32 lbl_8029E9FC;
+extern const f32 lbl_8029E9F8;
+extern const f32 lbl_8029E9FC;
 
 /**
  * @note Address: 0x80095194
  * @note Size: 0x1A0
- * @note Match: 98.08% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * `lbl_8016E77C[5]` - Attract Mode's own dispatch-table slot 5, called as
  * `(ctx, pad, dt)` like every sibling entry (only `ctx` actually read,
@@ -75,9 +75,6 @@ extern f32 lbl_8029E9FC;
  *
  * Retail re-reads `ctx->704`/`ctx->708` at every use; caching them in
  * locals costs an extra callee-saved register.
- *
- * NonMatching: retail loads `lbl_8029E9F8` for fn_800BAF1C before
- * re-reading `ctx->704`; this compile loads it after.
  */
 s32 UpdateAttractModeDialogPhase(void *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;

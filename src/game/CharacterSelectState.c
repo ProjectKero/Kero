@@ -53,8 +53,8 @@
 
 /* still-unclaimed neighbor - real 5-arg signature confirmed via this call site only */
 extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
-extern f32 lbl_8029E540; /* 0.5 */
-extern f32 lbl_8029E54C; /* 1.0 */
+extern const f32 lbl_8029E540; /* 0.5 */
+extern const f32 lbl_8029E54C; /* 1.0 */
 
 typedef s32 (*CharacterSelectPhaseFn)(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt);
 
@@ -136,7 +136,7 @@ extern s16 lbl_8029C070; /* see game/LogoState.c's own declaration - "pending st
 /**
  * @note Address: 0x80084370
  * @note Size: 0x620
- * @note Match: 81.15% (fuzzy)
+ * @note Match: 82.46% (fuzzy)
  *
  * lbl_8029BD58 phase-handler table entry 0 - the real main character-select
  * screen: a flat 5-entry (0-4, wraps both directions) selection cursor, NOT
@@ -393,7 +393,7 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
 /**
  * @note Address: 0x80084E30
  * @note Size: 0x224
- * @note Match: 74.26% (fuzzy)
+ * @note Match: 75.21% (fuzzy)
  *
  * See game/CharacterSelectState.h for the real Init/Update/Exit writeup
  * and the CharacterSelectState struct's own field-by-field evidence.

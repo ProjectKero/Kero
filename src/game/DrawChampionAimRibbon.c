@@ -23,8 +23,8 @@ extern f32 g_colorQuantizeScale255[2]; /* {255.0f, 255.0f} - see game/ActorEvent
  * SEPARATE per-translation-unit .sdata2 slot per real MWCC literal-pooling
  * behavior, confirmed by reading the raw bytes at each of these addresses
  * directly out of the retail DOL). */
-extern f32 lbl_8029D278; /* 1.0f */
-extern f32 lbl_8029D27C; /* 0.0f */
+extern const f32 lbl_8029D278; /* 1.0f */
+extern const f32 lbl_8029D27C; /* 0.0f */
 
 /* Real 3x3 identity matrix (confirmed via raw retail .data bytes: rows
  * (1,0,0)/(0,1,0)/(0,0,1), 1 trailing 0.0f pad float to round out the real

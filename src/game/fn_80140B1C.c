@@ -4,7 +4,7 @@
 #include "game/SharedConstants.h"
 
 extern const f32 kRsqrtNRCoeffs;
-extern f32 lbl_802A0048; /* real .sdata2 constant, size 0x8 - a per-use-case
+extern const f32 lbl_802A0048; /* real .sdata2 constant, size 0x8 - a per-use-case
                           * "too small to normalize" threshold, distinct
                           * from kNormalizeEpsilon (a different .sdata2
                           * address) despite the identical compare/branch
@@ -35,8 +35,8 @@ extern f32 lbl_802A0048; /* real .sdata2 constant, size 0x8 - a per-use-case
 void fn_80140AC8(register f32 *v) {
     register f32 ps0, ps1, ps2, ps3, ps4, ps5;
     register const f32 *pNRCoef = &kRsqrtNRCoeffs;
-    register f32 *pThresh = &lbl_802A0048;
-    register f32 *pOne = &kFloatOne;
+    register const f32 *pThresh = &lbl_802A0048;
+    register const f32 *pOne = &kFloatOne;
 
     ASM {
         psq_l     ps1, 0(v), 0, 0

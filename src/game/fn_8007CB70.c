@@ -2,7 +2,7 @@
 #include "game/fn_8007CB70.h"
 #include "game/Actor.h"
 
-extern f32 lbl_8029E378; /* real .sdata2 float constant, real value/purpose
+extern const f32 lbl_8029E378; /* real .sdata2 float constant, real value/purpose
                            * unconfirmed. */
 
 /**

@@ -36,9 +36,9 @@ extern u16 lbl_8016A868[0x62];
 /* Widget-highlight animation rate/position constants - same shared-constant
  * idiom as game/PicwickState.c/game/UpdateVsArenaSetupState.c (a small pool
  * of f32 statics reused across many widgets' rate/threshold fields). */
-extern f32 lbl_8029DB9C;  /* highlight-move animation rate */
-extern f32 lbl_8029DBA8;  /* "reset to origin" target (single-field arrays) */
-extern f32 lbl_8029DBB0;  /* idle timer reset value */
+extern const f32 lbl_8029DB9C;  /* highlight-move animation rate */
+extern const f32 lbl_8029DBA8;  /* "reset to origin" target (single-field arrays) */
+extern const f32 lbl_8029DBB0;  /* idle timer reset value */
 /* NOT confirmed to be a "timer reset value" (an earlier pass's guess) -
  * real disasm shows this loaded via `lfd` immediately before an
  * `xoris rX, rX, 0x8000` + `fsubs` sequence, the standard PPC unsigned-
@@ -50,7 +50,7 @@ extern const f64 lbl_8029DBB8;
 /**
  * @note Address: 0x8005B898
  * @note Size: 0x249C
- * @note Match: 75.45% (fuzzy)
+ * @note Match: 79.91% (fuzzy)
  *
  * The Picwick screen's (game state 4, see GAME_STATE_PICWICK in
  * include/game/GameState.h - the hub-world companion character

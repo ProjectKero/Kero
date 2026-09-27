@@ -60,46 +60,46 @@ extern void *g_levelData;
 
 
 
-extern f32 lbl_8029CAE0;
+extern const f32 lbl_8029CAE0;
 
 
 
 
-extern f32 lbl_8029CAE8;
+extern const f32 lbl_8029CAE8;
 
 
-extern f32 lbl_8029CAF0;
+extern const f32 lbl_8029CAF0;
 
 
-extern f32 lbl_8029CAF4;
+extern const f32 lbl_8029CAF4;
 
 
-extern f32 lbl_8029CAFC;
+extern const f32 lbl_8029CAFC;
 
 
-extern f32 lbl_8029CB08;
+extern const f32 lbl_8029CB08;
 
 
-extern f32 lbl_8029CB38;
+extern const f32 lbl_8029CB38;
 
 
-extern f32 lbl_8029CB84;
+extern const f32 lbl_8029CB84;
 
 
 
 #include "game/fn_80012E04.h" /* real confirmed 4-arg signature (see that header's own doc comment) - was a stale local void-return/void*-param extern here, harmless since this call site's own result was always discarded, but now uses the real header instead */
 #include "game/FindNearestNodeAndStoreResult.h"
-extern f32 lbl_8029CADC;
-extern f32 lbl_8029CB18;
+extern const f32 lbl_8029CADC;
+extern const f32 lbl_8029CB18;
 /* fn_80011DD0/fn_8001211C/fn_8001C3B8/UpdateSwingCorridorMovementState sit inside this pass's
  * own 0x80011000-0x80021000 span but are not among its 11 assigned
  * targets - left as evidenced externs, not decompiled here. */
-extern f32 lbl_8029CAD0;
-extern f32 lbl_8029CB64;
-extern f32 lbl_8029CB6C;
-extern f32 lbl_8029CB78;
-extern f32 lbl_8029CB7C;
-extern f32 lbl_8029CB80;
+extern const f32 lbl_8029CAD0;
+extern const f32 lbl_8029CB64;
+extern const f32 lbl_8029CB6C;
+extern const f32 lbl_8029CB78;
+extern const f32 lbl_8029CB7C;
+extern const f32 lbl_8029CB80;
 
 /* fn_800AFFB4/fn_8001C3B8: both now canonicalized to their real widest-
  * evidence signatures (game/fn_800AFFB4.h/game/fn_8001C3B8.h). MWCC hard-
@@ -154,7 +154,7 @@ extern f32 lbl_8029CB80;
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 55.79% (fuzzy)
+ * @note Match: 55.93% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState (same
  * actor movement/collision cluster) - shares their exact collision-
@@ -837,7 +837,7 @@ tail:
 /**
  * @note Address: 0x8001A7B8
  * @note Size: 0x758
- * @note Match: 70.54% (fuzzy)
+ * @note Match: 71.84% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState (same "actor movement/collision"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares their
@@ -1238,7 +1238,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x8001AF10
  * @note Size: 0x808
- * @note Match: 71.85% (fuzzy)
+ * @note Match: 72.16% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
@@ -1661,7 +1661,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 71.94% (fuzzy)
+ * @note Match: 71.61% (fuzzy)
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/

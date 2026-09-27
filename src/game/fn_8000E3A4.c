@@ -81,11 +81,11 @@ extern s16 g_gameStateIndex;
  * usages were already byte-safe via its internal `(s8*)` cast and are
  * unaffected). */
 
-extern f32 lbl_8029C9B8;
-extern f32 lbl_8029C9C0;
-extern f32 lbl_8029C9CC;
-extern f32 lbl_8029CA1C;
-extern f32 lbl_8029CA5C;
+extern const f32 lbl_8029C9B8;
+extern const f32 lbl_8029C9C0;
+extern const f32 lbl_8029C9CC;
+extern const f32 lbl_8029CA1C;
+extern const f32 lbl_8029CA5C;
 
 /**
  * @note Address: 0x8000E3A4

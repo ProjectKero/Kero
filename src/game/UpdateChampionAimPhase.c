@@ -45,18 +45,18 @@
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/PlaceAimTurnChildActors.h"
 #include "game/MaybeSetTargetIdAndFlag.h"
-extern f32 lbl_8029C8D4;
-extern f32 lbl_8029C8DC;
-extern f32 lbl_8029C900;
-extern f32 lbl_8029C91C;
-extern f32 lbl_8029C948;
-extern f32 lbl_8029C94C;
-extern f32 lbl_8029C980;
+extern const f32 lbl_8029C8D4;
+extern const f32 lbl_8029C8DC;
+extern const f32 lbl_8029C900;
+extern const f32 lbl_8029C91C;
+extern const f32 lbl_8029C948;
+extern const f32 lbl_8029C94C;
+extern const f32 lbl_8029C980;
 
 /**
  * @note Address: 0x8000AC44
  * @note Size: 0xA34
- * @note Match: 80.09% (fuzzy)
+ * @note Match: 80.31% (fuzzy)
  *
  * `lbl_80164760+0x14`'s own state 1 - Champion mode's real "AIM" phase:
  * the state that resets the throw-power meter and lets the active
@@ -347,9 +347,9 @@ tilt_check : {
          * `lbl_8029E9E4`/`lbl_8029EA0C`). */
         if ((f32) tiltY != lbl_8029C8D8) {
             register f32 ps_k, ps_tmp1, ps_tmp2, ps_c1, ps_c2, ps_c3;
-            register f32 *pC1 = &lbl_8029C91C;
-            register f32 *pC2 = &lbl_8029C900;
-            register f32 *pC3 = &lbl_8029C8D4;
+            register const f32 *pC1 = &lbl_8029C91C;
+            register const f32 *pC2 = &lbl_8029C900;
+            register const f32 *pC3 = &lbl_8029C8D4;
             register f32 tiltF = (f32) tiltY;
             register f32 dtF = dt;
             register f32 *p18 = (f32 *) ((u8 *) marker + 0x18);
@@ -379,9 +379,9 @@ tilt_check : {
         }
         if ((f32) tiltX != lbl_8029C8D8) {
             register f32 ps_k, ps_tmp1, ps_tmp2, ps_c1, ps_c2, ps_c3;
-            register f32 *pC1 = &lbl_8029C91C;
-            register f32 *pC2 = &lbl_8029C900;
-            register f32 *pC3 = &lbl_8029C8D4;
+            register const f32 *pC1 = &lbl_8029C91C;
+            register const f32 *pC2 = &lbl_8029C900;
+            register const f32 *pC3 = &lbl_8029C8D4;
             register f32 tiltF = (f32) tiltX;
             register f32 dtF = dt;
             register f32 *pC = (f32 *) ((u8 *) marker + 0xC);

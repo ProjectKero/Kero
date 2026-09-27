@@ -23,12 +23,12 @@
 /* Shared f32 constant pool - same "small pool of statics reused across
  * many widgets' rate/threshold fields" idiom game/PicwickMenuGrid.c's own
  * top comment already documents for this exact state block. */
-extern f32 lbl_8029DB9C; /* SAME shared constant as game/PicwickMenuGrid.c's own "highlight-move animation rate" - here reused as the row-change flash's state 2->0 threshold */
+extern const f32 lbl_8029DB9C; /* SAME shared constant as game/PicwickMenuGrid.c's own "highlight-move animation rate" - here reused as the row-change flash's state 2->0 threshold */
 
 /**
  * @note Address: 0x8005B4A8
  * @note Size: 0x3F0
- * @note Match: 81.65% (fuzzy)
+ * @note Match: 82.52% (fuzzy)
  *
  * The Picwick screen's (game state 4, see game/PicwickMenuGrid.c's own
  * top comment for the full screen writeup) real outer per-catch-up-frame

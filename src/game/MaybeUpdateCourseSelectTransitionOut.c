@@ -5,14 +5,14 @@
 #include "game/GameState.h"
 #include "game/FadeState.h"
 
-extern f32 lbl_8029D380; /* fade rate/duration constant, real value TBD - passed to InitFadeState */
-extern f32 lbl_8029D390; /* 0.0 */
-extern f32 lbl_8029D3E0; /* fade target constant, real value TBD - passed to InitFadeState */
+extern const f32 lbl_8029D380; /* fade rate/duration constant, real value TBD - passed to InitFadeState */
+extern const f32 lbl_8029D390; /* 0.0 */
+extern const f32 lbl_8029D3E0; /* fade target constant, real value TBD - passed to InitFadeState */
 
 /**
  * @note Address: 0x80045E18
  * @note Size: 0x138
- * @note Match: 94.87% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * GAME_STATE_COURSE_SELECT (3)'s substep-4 handler (lbl_8016850C[3+4]) -
  * was fn_80045E18. THE REAL TRANSITION-OUT STEP for this screen's own
@@ -44,8 +44,7 @@ extern f32 lbl_8029D3E0; /* fade target constant, real value TBD - passed to Ini
  * mechanism MainLoop itself consumes, same as every other GAME_STATE_*'s
  * own exit path.
  *
- * NonMatching, 94.87% fuzzy (4/80 instruction mismatches, correct
- * 312-byte size). `g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;`
+ * `g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;`
  * is read/written BEFORE `g_nextGameStateIndex = X;` in every case -
  * retail's real source order is flags-then-index, not index-then-flags.
  * `state->pendingTransitionKind` value 4 is its own explicit `case 4:`,
@@ -56,12 +55,7 @@ extern f32 lbl_8029D3E0; /* fade target constant, real value TBD - passed to Ini
  * to reproduce retail's exact balanced binary comparison-tree shape.
  * The twice-used `lbl_8029D390` argument is hoisted into an explicit
  * `f32 zero` local declared BEFORE `state->phaseEntered = 1` to
- * reproduce retail's real early `lfs` scheduling for it. Sole remaining
- * residual: the InitFadeState call's `ctx` pointer
- * materialization and `mode` load happen LAST (immediately before the
- * call) in retail, but earlier here (interleaved with the
- * `phaseEntered` store) - a pure call-argument scheduling tie, not
- * chased further.
+ * reproduce retail's real early `lfs` scheduling for it.
  */
 s32 MaybeUpdateCourseSelectTransitionOut(CourseSelectState *state, PadSlot *pad, f32 dt) {
     if (state->phaseEntered == 0) {

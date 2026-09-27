@@ -7,17 +7,17 @@
 /* Real .sdata2 float constants - referenced by name instead of as C float
  * literals so MWCC emits the SAME existing @sda2-relative loads retail
  * uses. Values confirmed via direct retail DOL float read. */
-extern f32 lbl_8029C984; /* 0.334f - childB "near" blend distance along child's own rot row 2 */
-extern f32 lbl_8029C988; /* 0.636f - "far-from-childB" blend distance along child's own rot row 2 */
-extern f32 lbl_8029C98C; /* -0.6f  - "near" candidate blend distance along child's own rot row 0 */
-extern f32 lbl_8029C998; /* 0.6f   - "far" candidate blend distance along child's own rot row 0 */
-extern f32 lbl_8029C8C0; /* 0.2f   - kind 7/8 extra adjustment blend along child's own rot row 2 */
-extern f64 lbl_8029C990; /* 0.25  - ground-height-match acceptance threshold; a real retail DOUBLE constant (loaded via lfd, not lfs) */
+extern const f32 lbl_8029C984; /* 0.334f - childB "near" blend distance along child's own rot row 2 */
+extern const f32 lbl_8029C988; /* 0.636f - "far-from-childB" blend distance along child's own rot row 2 */
+extern const f32 lbl_8029C98C; /* -0.6f  - "near" candidate blend distance along child's own rot row 0 */
+extern const f32 lbl_8029C998; /* 0.6f   - "far" candidate blend distance along child's own rot row 0 */
+extern const f32 lbl_8029C8C0; /* 0.2f   - kind 7/8 extra adjustment blend along child's own rot row 2 */
+extern const f64 lbl_8029C990; /* 0.25  - ground-height-match acceptance threshold; a real retail DOUBLE constant (loaded via lfd, not lfs) */
 
 /**
  * @note Address: 0x8000B680
  * @note Size: 0x47C
- * @note Match: 44.70% (fuzzy)
+ * @note Match: 38.61% (fuzzy)
  *
  * Champion aim/turn-state child-actor placement helper - ~29 real call
  * sites project-wide, always as `PlaceAimTurnChildActors(rec, childA, childB)` where

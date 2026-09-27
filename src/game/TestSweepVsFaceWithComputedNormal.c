@@ -13,7 +13,7 @@
 extern u8 lbl_8029BDB8[8]; /* per-dominant-axis "other two axes" index table - see game/TestSweepVsFacePlaneAndPolygon.c's own comment */
 extern const f32 kSegmentIntersectEpsilon;   /* small positive epsilon, 1e-7f */
 extern const f32 kSegmentIntersectZero;   /* 0.0f */
-extern f32 lbl_8029ED68;   /* small positive epsilon, front-face cull threshold */
+extern const f32 lbl_8029ED68;   /* small positive epsilon, front-face cull threshold */
 
 /* real signature/purpose unconfirmed - not independently landed. Computes a
  * face normal (cross product) from 3 vertex pointers into `outNormal`. */

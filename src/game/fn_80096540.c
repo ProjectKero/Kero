@@ -18,10 +18,10 @@ extern u8 lbl_8029BD80;    /* tick counter for NewGameSetup's own multi-tick seq
 extern s16 lbl_8029C15C[6]; /* pre-shuffled course-table index buffer - see game/NewGameSetup.c's own extern comment */
 extern u8 g_levelTable[40 * 0x2C]; /* the SAME 40-entry course table game/NewGameSetup.c reads - see that file's own extern comment */
 
-extern f32 lbl_8029E9F4; /* 1.0f, see game/SetupAimTurnState.c's own extern comment */
-extern f32 lbl_8029EA44;
-extern f32 lbl_8029EA70;
-extern f32 lbl_8029EA74;
+extern const f32 lbl_8029E9F4; /* 1.0f, see game/SetupAimTurnState.c's own extern comment */
+extern const f32 lbl_8029EA44;
+extern const f32 lbl_8029EA70;
+extern const f32 lbl_8029EA74;
 
 /**
  * @note Address: 0x80096540

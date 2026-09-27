@@ -103,7 +103,7 @@ extern s32 g_frameUpdateSuspended;
  * `*((u8*)&languageCode + cursor)` pointer-cast reinterpretation. */
 typedef struct { u8 codes[2]; } LanguageConfirmMessageIdPair;
 extern LanguageConfirmMessageIdPair g_bootLanguageConfirmMessageIds;
-extern f32 kTextClearDepthScale;              /* CONFIRMED = 1.0 via DOL byte read (.sdata2:0x8029C8AC) - passed as SetCopyClearParams's 2nd (f32 b) argument, confirmed via game/RenderPipelineState.c's own SetCopyClearParams body to be a depth-clear scale (multiplied by lbl_8029FDF4 to produce g_renderState.clearZValue); 1.0 = full/far-plane depth clear at every call site in this file and game/MainLoop.c */
+extern const f32 kTextClearDepthScale;              /* CONFIRMED = 1.0 via DOL byte read (.sdata2:0x8029C8AC) - passed as SetCopyClearParams's 2nd (f32 b) argument, confirmed via game/RenderPipelineState.c's own SetCopyClearParams body to be a depth-clear scale (multiplied by lbl_8029FDF4 to produce g_renderState.clearZValue); 1.0 = full/far-plane depth clear at every call site in this file and game/MainLoop.c */
 
 /**
  * @note Address: 0x800059C0

@@ -10,7 +10,7 @@
 #include "game/fn_800B9AEC.h"
 #include "game/Scene.h"
 
-extern f32 lbl_8029ED20;
+extern const f32 lbl_8029ED20;
 
 /* Real signatures unconfirmed - each one's arg count/type is derived
  * directly from this function's own call sites, same convention as

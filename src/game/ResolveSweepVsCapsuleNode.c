@@ -9,8 +9,8 @@
 #include "game/Vec3NormalizeH.h"
 
 extern const f32 kSegmentIntersectZero; /* 0.0f */
-extern f32 lbl_8029ED70; /* Y-band padding constant, unconfirmed real value */
-extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconfirmed real value */
+extern const f32 lbl_8029ED70; /* Y-band padding constant, unconfirmed real value */
+extern const f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconfirmed real value */
 
 /* not independently landed - real signature/behavior unconfirmed. Called
  * here as (deltaInOut, shapeEntry): `deltaInOut` is pre-filled with the

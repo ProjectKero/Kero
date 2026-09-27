@@ -2,13 +2,13 @@
 #include "game/fn_80083E58.h"
 #include "game/Scene.h"
 
-extern f32 lbl_8029E50C; /* real .sdata2 float constant, real value/purpose
+extern const f32 lbl_8029E50C; /* real .sdata2 float constant, real value/purpose
                            * unconfirmed. */
 
 /**
  * @note Address: 0x80083E58
  * @note Size: 0x3C
- * @note Match: 81.53% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Initializes a widget's own fields: stores `b` (masked to a byte) at
  * +0x35c, copies `g_scene->activeView`'s own +0/+4/+8 words

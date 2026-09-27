@@ -16,7 +16,7 @@
 #include "game/AlignedVec4.h"
 
 extern void *g_levelData;
-extern f32 lbl_8029D5A8; /* 0.5f - real value confirmed via retail .sdata2 bytes, this TU's own literal-pool copy */
+extern const f32 lbl_8029D5A8; /* 0.5f - real value confirmed via retail .sdata2 bytes, this TU's own literal-pool copy */
 
 /* Not yet decompiled elsewhere (real address 0x800C98C0) - real 4-argument
  * shape confirmed via direct disasm at this exact call site (only r3/r4/r5/r6

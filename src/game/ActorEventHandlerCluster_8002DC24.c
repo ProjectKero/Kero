@@ -54,9 +54,9 @@ typedef struct {
     u8 bit0 : 1;
 } FlagByte;
 
-extern f32 lbl_8029CFE8;
-extern f32 lbl_8029CFEC;
-extern f32 kOneThirtieth;
+extern const f32 lbl_8029CFE8;
+extern const f32 lbl_8029CFEC;
+extern const f32 kOneThirtieth;
 
 /**
  * @note Address: 0x8002DC24
@@ -269,7 +269,7 @@ void OpForwardOneLookupWithResult1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002DE6C
  * @note Size: 0x4C
- * @note Match: 85.74% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * `record` is unused (dead K&R first param, never referenced). Forwards
  * (lbl_8029CFE8*stack[-5])/lbl_8029CFEC, stack[-4] raw, (lbl_8029CFE8*
@@ -400,7 +400,7 @@ void OpForwardTwoLookupsWithResult2(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002E10C
  * @note Size: 0x60
- * @note Match: 91.67% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Real logic 100% correct, confirmed via ground-truth disasm. Looks up
  * g_renderSlotHandleTable[stack[-2] - 1] (a real .bss array, 0xA00 bytes = 640
@@ -438,7 +438,7 @@ void OpForwardTableLookupScaledFloat1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E16C
  * @note Size: 0x60
- * @note Match: 91.67% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c
@@ -453,7 +453,7 @@ void OpForwardTableLookupScaledFloat2(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E1CC
  * @note Size: 0x60
- * @note Match: 91.67% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c
@@ -468,7 +468,7 @@ void OpForwardTableLookupScaledFloat3(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E22C
  * @note Size: 0x60
- * @note Match: 91.67% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c

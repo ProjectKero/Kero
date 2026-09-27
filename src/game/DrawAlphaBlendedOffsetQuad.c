@@ -4,12 +4,12 @@
 #include "game/sweep_data/fn_8006BD1C.h"
 
 extern TexturedRect lbl_8016C148;
-extern f32 lbl_8029DEE8; /* 255.0f - same shared sdata2 constant as game/DrawAttractModeThrowMarkerBoard.c/ResetThrowResultLayoutPhase2.c/ResetThrowResultLayoutPhase1.c */
+extern const f32 lbl_8029DEE8; /* 255.0f - same shared sdata2 constant as game/DrawAttractModeThrowMarkerBoard.c/ResetThrowResultLayoutPhase2.c/ResetThrowResultLayoutPhase1.c */
 
 /**
  * @note Address: 0x8006BC50
  * @note Size: 0xCC
- * @note Match: 87.63% (fuzzy)
+ * @note Match: 92.94% (fuzzy)
  *
  * If `arg0`'s own +0x93C alpha field (converted to a 0-255 byte via
  * `(u8)(255.0f*alpha)`) is nonzero, sets the TEV preset then draws a

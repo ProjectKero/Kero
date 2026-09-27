@@ -67,14 +67,14 @@
 
 extern void *g_levelData;
 #include "game/DispatchActorMovementState.h"
-extern f32 lbl_8029CAC8;
+extern const f32 lbl_8029CAC8;
 extern u16 lbl_8029CACC;
-extern f32 lbl_8029CB08;
-extern f32 lbl_8029CB18;
-extern f32 lbl_8029CB24;
-extern f32 lbl_8029CB28;
-extern f32 lbl_8029CB2C;
-extern f32 lbl_8029CB30;
+extern const f32 lbl_8029CB08;
+extern const f32 lbl_8029CB18;
+extern const f32 lbl_8029CB24;
+extern const f32 lbl_8029CB28;
+extern const f32 lbl_8029CB2C;
+extern const f32 lbl_8029CB30;
 
 
 /* Still-undecompiled siblings in this dispatch table, OUTSIDE this

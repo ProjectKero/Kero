@@ -23,24 +23,24 @@
 
 extern void *g_levelData;
 
-extern f32 lbl_8029E9E4;            /* see game/SetupAimTurnState.c's own extern comment */
-extern f32 lbl_8029E9F4;            /* see game/SetupAimTurnState.c's own extern comment */
-extern f32 lbl_8029EA0C;            /* see game/SetupAimTurnState.c's own extern comment - stick-byte normalize divisor */
-extern f32 lbl_8029E9F8;
-extern f32 lbl_8029EA04;
-extern f32 lbl_8029EA10;
-extern f32 lbl_8029EA14;
-extern f32 lbl_8029EA18;
-extern f32 lbl_8029EA1C;
-extern f32 lbl_8029EA20;
-extern f32 lbl_8029EA24;
-extern f32 lbl_8029EA28;
+extern const f32 lbl_8029E9E4;            /* see game/SetupAimTurnState.c's own extern comment */
+extern const f32 lbl_8029E9F4;            /* see game/SetupAimTurnState.c's own extern comment */
+extern const f32 lbl_8029EA0C;            /* see game/SetupAimTurnState.c's own extern comment - stick-byte normalize divisor */
+extern const f32 lbl_8029E9F8;
+extern const f32 lbl_8029EA04;
+extern const f32 lbl_8029EA10;
+extern const f32 lbl_8029EA14;
+extern const f32 lbl_8029EA18;
+extern const f32 lbl_8029EA1C;
+extern const f32 lbl_8029EA20;
+extern const f32 lbl_8029EA24;
+extern const f32 lbl_8029EA28;
 extern f32 lbl_8029BFE8; /* real "did this actually change" epsilon, tested via fabsf against 3 separate deltas below */
 
 /**
  * @note Address: 0x80095534
  * @note Size: 0x660
- * @note Match: 77.55% (fuzzy)
+ * @note Match: 77.70% (fuzzy)
  *
  * Real "aim/power refine + throw-direction resolve" delegate for the
  * Attract Mode aim/turn subsystem - called as `(ctx, actor, padEvent, dt)`

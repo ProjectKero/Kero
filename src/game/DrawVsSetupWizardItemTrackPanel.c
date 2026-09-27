@@ -8,28 +8,28 @@
  * entirely to the sibling DrawVsSetupWizardItemTrackPanel") and extern declaration. */
 extern TexturedRect lbl_8016D150[0x51];
 
-extern f32 lbl_8029E3F4;
-extern f32 lbl_8029E3F8;
-extern f32 lbl_8029E3FC;
-extern f32 lbl_8029E400;
-extern f32 lbl_8029E44C;
-extern f32 lbl_8029E460;
-extern f32 lbl_8029E464;
-extern f32 lbl_8029E468;
-extern f32 lbl_8029E46C;
-extern f32 lbl_8029E470;
-extern f32 lbl_8029E474;
-extern f32 lbl_8029E478;
-extern f32 lbl_8029E47C;
-extern f32 lbl_8029E480;
-extern f32 lbl_8029E484;
-extern f32 lbl_8029E488;
-extern f32 lbl_8029E48C;
+extern const f32 lbl_8029E3F4;
+extern const f32 lbl_8029E3F8;
+extern const f32 lbl_8029E3FC;
+extern const f32 lbl_8029E400;
+extern const f32 lbl_8029E44C;
+extern const f32 lbl_8029E460;
+extern const f32 lbl_8029E464;
+extern const f32 lbl_8029E468;
+extern const f32 lbl_8029E46C;
+extern const f32 lbl_8029E470;
+extern const f32 lbl_8029E474;
+extern const f32 lbl_8029E478;
+extern const f32 lbl_8029E47C;
+extern const f32 lbl_8029E480;
+extern const f32 lbl_8029E484;
+extern const f32 lbl_8029E488;
+extern const f32 lbl_8029E48C;
 
 /**
  * @note Address: 0x8007E94C
  * @note Size: 0xBF8
- * @note Match: 81.06% (fuzzy)
+ * @note Match: 82.99% (fuzzy)
  *
  * Real sibling of game/MaybeDrawVsSetupWizard.c's own MaybeDrawVsSetupWizard
  * (called there as `DrawVsSetupWizardItemTrackPanel(w)`, same wizard record `w` - see that

@@ -18,7 +18,7 @@
 extern s32 g_frameUpdateSuspended; /* real, project-wide "suppress this frame's own draw" gate - purpose beyond that unconfirmed */
 extern TexturedRect lbl_8016C688[0x27]; /* .data, real 39-entry TexturedRect atlas (0x270/sizeof(TexturedRect)==0x27), see game/sweep_data/sweep_data_8016A5F8.c's own storage definition */
 extern TexturedRect lbl_8016C8F8; /* .data, a single real TexturedRect, see game/sweep_data/sweep_data_8016A5F8.c's own storage definition */
-extern f32 lbl_8029E024;
+extern const f32 lbl_8029E024;
 
 /* Real 2-arg still-unclaimed sibling, address-contiguous right after this
  * function (0x80071E98, size 0x7F8) - forwards `state`/this function's own

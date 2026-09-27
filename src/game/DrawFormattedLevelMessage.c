@@ -7,10 +7,10 @@
 
 extern int sprintf(char *s, const char *format, ...);
 extern s32 lbl_8029BCC0[2]; /* real type/meaning unconfirmed - a small per-`b` (0/1) sprintf argument table */
-extern f32 lbl_8029C9E4; /* DrawText centerX, shared */
-extern f32 lbl_8029C9E8; /* line-1 y */
-extern f32 lbl_8029C9EC; /* line-2 y */
-extern f32 lbl_8029C9F0; /* line-3 y */
+extern const f32 lbl_8029C9E4; /* DrawText centerX, shared */
+extern const f32 lbl_8029C9E8; /* line-1 y */
+extern const f32 lbl_8029C9EC; /* line-2 y */
+extern const f32 lbl_8029C9F0; /* line-3 y */
 
 /**
  * @note Address: 0x8000D988

@@ -16,7 +16,7 @@
  * count, multiply the rounded count by PI/2 and subtract to reduce the
  * angle into [-PI/4, PI/4]). Corrects an earlier wrong guess ("2*pi-ish
  * range unit") that was never checked against the real ROM bytes. */
-extern f32 g_sinCosRangeReduction;
+extern const f32 g_sinCosRangeReduction;
 /* CONFIRMED (same direct-DOL-read method as g_sinCosRangeReduction) to be
  * 2 interleaved minimax polynomials plus a quadrant sign table, laid out
  * as 18 f32s (indices 0-17, byte offset = index*4):
@@ -47,7 +47,7 @@ extern f32 g_sinCosRangeReduction;
  * this TU, not the real linked object) still picks single-instruction
  * @sda21 addressing - the established convention in this project for
  * any oversized sdata2 blob accessed via manual offsets. */
-extern f32 g_sinCosPolyTable;
+extern const f32 g_sinCosPolyTable;
 /* Single-function counterparts of g_sinCosPolyTable: five cos(x) and five
  * sin(x)/x coefficients (x^10 down to x^2, the same values as
  * g_sinCosPolyTable's lanes) followed by 1.0. Declared in .sdata2 so the
@@ -59,7 +59,7 @@ __declspec(section ".sdata2") extern const f32 g_sinPolyCoeffs[6];
 /**
  * @note Address: 0x801408F4
  * @note Size: 0xBC
- * @note Match: 91.38% (fuzzy)
+ * @note Match: 99.68% (fuzzy)
  *
  * A combined sin+cos computation: range-reduces `angle` into a small
  * interval via a quantized round-to-nearest trick (a paired-single
@@ -91,9 +91,9 @@ __declspec(section ".sdata2") extern const f32 g_sinPolyCoeffs[6];
  */
 void SinCosPoly(register f32 *outA, register f32 *outB, register f32 angle) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7;
-    register f32 *pRange = &g_sinCosRangeReduction;
+    register const f32 *pRange = &g_sinCosRangeReduction;
     f32 slot;
-    register f32 *pSlot = &slot;
+    register const f32 *pSlot = &slot;
     register s32 gA, gB;
 
 #ifdef __MWERKS__ // clang-format off
@@ -115,7 +115,7 @@ skip_reflect:
 #endif // clang-format on
 
     {
-        register f32 *pTable = &g_sinCosPolyTable;
+        register const f32 *pTable = &g_sinCosPolyTable;
 
 #ifdef __MWERKS__ // clang-format off
         ASM {

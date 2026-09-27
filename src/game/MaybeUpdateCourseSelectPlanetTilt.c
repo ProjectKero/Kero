@@ -20,13 +20,13 @@
 
 extern u32 lbl_80168500[3]; /* see game/CourseSelectStateUpdate.c's own extern comment - passed here only as a base pointer to fn_80140B1C, byte contents not otherwise used in this file */
 extern void *lbl_8016850C[15]; /* see game/CourseSelectStateUpdate.c's own extern comment (real backing storage/typedef there) - passed here only as a base pointer to fn_80140B1C */
-extern f32 lbl_8029D384; /* the real "orientationBlend reached its target" duration constant - SAME pooled value used as a target/limit in several sibling fields across this cluster */
-extern f32 lbl_8029D390; /* 0.0 */
-extern f32 lbl_8029D39C;
-extern f32 lbl_8029D3AC;
-extern f32 lbl_8029D3C8;
-extern f32 lbl_8029D3D8;
-extern f32 lbl_8029D3DC;
+extern const f32 lbl_8029D384; /* the real "orientationBlend reached its target" duration constant - SAME pooled value used as a target/limit in several sibling fields across this cluster */
+extern const f32 lbl_8029D390; /* 0.0 */
+extern const f32 lbl_8029D39C;
+extern const f32 lbl_8029D3AC;
+extern const f32 lbl_8029D3C8;
+extern const f32 lbl_8029D3D8;
+extern const f32 lbl_8029D3DC;
 
 /* Still-unclaimed neighbors - real arities confirmed via this file's own
  * call sites only; none independently decompiled yet. */
@@ -36,7 +36,7 @@ extern f32 lbl_8029D3DC;
 /**
  * @note Address: 0x800459BC
  * @note Size: 0x3E0
- * @note Match: 71.48% (fuzzy)
+ * @note Match: 75.00% (fuzzy)
  *
  * GAME_STATE_COURSE_SELECT (3)'s substep 5 AND 6 handler (lbl_8016850C[3+5]
  * AND [3+6] both point here) - was fn_800459BC. Distinguishes its own 2

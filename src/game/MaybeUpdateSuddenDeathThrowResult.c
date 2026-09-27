@@ -10,17 +10,17 @@
 #include "game/fn_80006414.h"
 #include "game/fn_80006AA4.h"
 
-extern f32 lbl_8029DE88, lbl_8029DE8C, lbl_8029DE90, lbl_8029DE94, lbl_8029DE98;
-extern f32 lbl_8029DE9C, lbl_8029DEA0, lbl_8029DEA4, lbl_8029DEA8, lbl_8029DEAC;
-extern f32 lbl_8029DEB0, lbl_8029DEB4, lbl_8029DEB8, lbl_8029DEBC, lbl_8029DEC0;
-extern f32 lbl_8029DEC4, lbl_8029DEC8, lbl_8029DECC, lbl_8029DED0, lbl_8029DED4;
-extern f32 lbl_8029DED8, lbl_8029DEDC, lbl_8029DEE0, lbl_8029DEE4, lbl_8029DEE8;
-extern f32 lbl_8029DEEC, lbl_8029DEF0, lbl_8029DEF4, lbl_8029DEF8, lbl_8029DEFC;
+extern const f32 lbl_8029DE88, lbl_8029DE8C, lbl_8029DE90, lbl_8029DE94, lbl_8029DE98;
+extern const f32 lbl_8029DE9C, lbl_8029DEA0, lbl_8029DEA4, lbl_8029DEA8, lbl_8029DEAC;
+extern const f32 lbl_8029DEB0, lbl_8029DEB4, lbl_8029DEB8, lbl_8029DEBC, lbl_8029DEC0;
+extern const f32 lbl_8029DEC4, lbl_8029DEC8, lbl_8029DECC, lbl_8029DED0, lbl_8029DED4;
+extern const f32 lbl_8029DED8, lbl_8029DEDC, lbl_8029DEE0, lbl_8029DEE4, lbl_8029DEE8;
+extern const f32 lbl_8029DEEC, lbl_8029DEF0, lbl_8029DEF4, lbl_8029DEF8, lbl_8029DEFC;
 
 /**
  * @note Address: 0x80069BE0
  * @note Size: 0x1494
- * @note Match: 74.23% (fuzzy)
+ * @note Match: 82.52% (fuzzy)
  *
  * Attract Mode's slot-7 per-"kind" sub-state handler (see
  * game/sweep_data/sweep_data_8016A5F8.c's own `lbl_8016E77C` table

@@ -5,7 +5,7 @@
 #include "game/GameHeap.h"
 #include "game/SharedConstants.h"
 
-extern f32 lbl_8029FEBC;
+extern const f32 lbl_8029FEBC;
 
 /**
  * @note Address: 0x8013A8BC

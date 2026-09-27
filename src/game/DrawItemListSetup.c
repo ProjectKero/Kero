@@ -25,12 +25,12 @@
 
 /* real body at 0x80132290 - see game/SetChannelMtx.c: `colorPtr` is
  * actually a full Mtx44, not a color. Declared in game/SetChannelMtx.h. */
-extern f32 lbl_8029FDC0;
+extern const f32 lbl_8029FDC0;
 extern Mtx44 lbl_8025EC40;
 
-extern f32 lbl_8029FDC8;
-extern f32 lbl_8029FDD8;
-extern f32 lbl_8029FDDC;
+extern const f32 lbl_8029FDC8;
+extern const f32 lbl_8029FDD8;
+extern const f32 lbl_8029FDDC;
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -306,7 +306,7 @@ s32 fn_8013148C(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s16 texGen
 /**
  * @note Address: 0x80130930
  * @note Size: 0xB5C
- * @note Match: 83.36% (fuzzy)
+ * @note Match: 83.58% (fuzzy)
  *
  * A per-frame "configure the draw-item list's render/channel/slot state"
  * pass - called from game/DrawEngineFlush.c's fn_8013069C and game/

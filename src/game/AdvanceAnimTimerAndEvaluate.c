@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x8012BF64
  * @note Size: 0x21C
- * @note Match: 61.46% (fuzzy)
+ * @note Match: 63.35% (fuzzy)
  *
  * `ctx`'s own +0x74 "anim" substruct fields confirmed this pass (all
  * struct/field names below are this pass's own naming, not retail's):
@@ -57,7 +57,7 @@
  * return; reproduced loosely as the just-computed delta's X component.
  */
 f32 AdvanceAnimTimerAndEvaluate(void *ctx, f32 delta) {
-    extern f32 lbl_8029FD74; /* .sdata2 float constant - shared frame-timing scale, same lbl_8029xxxx family as game/ShopMenuGrid.c's own constants */
+    extern const f32 lbl_8029FD74; /* .sdata2 float constant - shared frame-timing scale, same lbl_8029xxxx family as game/ShopMenuGrid.c's own constants */
 
     void *anim = M2C_FIELD(ctx, void **, 0x74);
     u32 timer;

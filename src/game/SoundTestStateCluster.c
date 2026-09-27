@@ -44,7 +44,7 @@ extern char *lbl_80250F88[];
 /* per-tick delta fed to AdvanceScreenFadeOverlay, same role as every other
  * landed *State's own copy of this constant (game/GameBoot.c etc) - real
  * value unconfirmed. */
-extern f32 lbl_8029F10C;
+extern const f32 lbl_8029F10C;
 
 #include "game/InvokeMarkerCallbackE.h"
 

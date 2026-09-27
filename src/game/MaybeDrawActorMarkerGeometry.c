@@ -7,9 +7,9 @@
 #include "game/DrawEngineFlush.h"
 #include "game/fn_800C98C0.h"
 
-extern f32 lbl_8029ED18;
-extern f32 lbl_8029ED1C;
-extern f32 lbl_8029ED20;
+extern const f32 lbl_8029ED18;
+extern const f32 lbl_8029ED1C;
+extern const f32 lbl_8029ED20;
 
 #if defined(__MWERKS__)
 #define ASM asm

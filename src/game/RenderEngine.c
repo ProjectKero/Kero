@@ -43,8 +43,8 @@
 extern s8 g_videoInitialized;
 extern u8 g_pendingUnblack;
 
-extern f32 lbl_8029FDC0; /* 0.0f */
-extern f32 lbl_8029FDC8; /* 1.0f */
+extern const f32 lbl_8029FDC0; /* 0.0f */
+extern const f32 lbl_8029FDC8; /* 1.0f */
 
 /* Both viewport-rect copies below are raw 32-bit word copies (6 contiguous
  * f32 fields = 24 bytes), not per-field f32 assignments and not a real

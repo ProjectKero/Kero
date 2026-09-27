@@ -8,7 +8,7 @@
 #define ASM
 #endif
 
-extern f32 lbl_8029E818; /* real .sdata2 float constant - the 3rd/extraFloat
+extern const f32 lbl_8029E818; /* real .sdata2 float constant - the 3rd/extraFloat
                            * arg to PlaySfxAtPositionB, real value/purpose
                            * unconfirmed. */
 

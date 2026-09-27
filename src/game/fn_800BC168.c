@@ -6,9 +6,9 @@
  * existing @sda2-relative loads retail uses, rather than allocating brand
  * new literal-pool constants (which would grow .sdata2 and shift every
  * address after it). */
-extern f32 lbl_8029EDE0; /* 1.0f - "openness" grow-clamp ceiling */
-extern f32 lbl_8029EDE4; /* 0.0f - "openness" shrink-clamp floor */
-extern f32 lbl_8029EDFC; /* 2.0f - grow/shrink rate multiplier */
+extern const f32 lbl_8029EDE0; /* 1.0f - "openness" grow-clamp ceiling */
+extern const f32 lbl_8029EDE4; /* 0.0f - "openness" shrink-clamp floor */
+extern const f32 lbl_8029EDFC; /* 2.0f - grow/shrink rate multiplier */
 
 /* "Is this record still valid" callback signature - see the +0x30 field
  * comment below. */
@@ -17,7 +17,7 @@ typedef s32 (*RecordValidateFn)(void *record, s32 op, s32 flags);
 /**
  * @note Address: 0x800BC168
  * @note Size: 0x2E8
- * @note Match: 91.18% (fuzzy)
+ * @note Match: 95.13% (fuzzy)
  *
  * Per-record update step for the "pad-trigger"/popup-handle record array
  * reachable via g_padTriggerPopupManager - called once per active record by

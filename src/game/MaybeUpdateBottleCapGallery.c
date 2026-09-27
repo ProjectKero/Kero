@@ -47,21 +47,21 @@ extern const f32 kRsqrtNRCoeffs; /* real {3.0f, 0.5f} pair, see game/Vec3Normali
 /* Real values confirmed via direct retail .sdata2 byte reads (see this
  * file's own landing notes) - left as anonymous pooled constants, same
  * convention as every other undedicated float literal in this project. */
-extern f32 lbl_8029E760; /* -5.0f: ctx->0x38 must exceed this for the hover-rotation loop below to run at all */
+extern const f32 lbl_8029E760; /* -5.0f: ctx->0x38 must exceed this for the hover-rotation loop below to run at all */
 extern f32 lbl_8029E764; /* -1.4f: SetVec3's z arg */
-extern f32 lbl_8029E768; /* -3.5f: per-slot lower depth gate */
+extern const f32 lbl_8029E768; /* -3.5f: per-slot lower depth gate */
 extern f32 lbl_8029E72C; /*  0.5f: SetVec3's y arg */
 extern f32 lbl_8029E730; /*  1.0f */
 extern f32 lbl_8029E734; /*  0.0f: SetVec3's x arg, also the "already at zero distance" rsqrt skip constant */
-extern f32 lbl_8029E73C; /*  3.5f: per-slot upper depth gate */
-extern f32 lbl_8029E76C; /*  2.5f: fixed vertical offset combined with the focus actor's own +0x8 field */
-extern f32 lbl_8029E770; /*  480.0f: ctx->0x3c reveal-progress gate for the sparkle-event loop */
-extern f32 lbl_8029E774; /* -640.0f: per-slot growth lower gate for the sparkle-event loop */
-extern f32 lbl_8029E778; /*  640.0f: per-slot growth upper gate */
-extern f32 lbl_8029E77C; /*  85.0f */
-extern f32 lbl_8029E780; /*  426.0f */
-extern f32 lbl_8029E784; /*  80.0f */
-extern f32 lbl_8029E788; /*  380.0f */
+extern const f32 lbl_8029E73C; /*  3.5f: per-slot upper depth gate */
+extern const f32 lbl_8029E76C; /*  2.5f: fixed vertical offset combined with the focus actor's own +0x8 field */
+extern const f32 lbl_8029E770; /*  480.0f: ctx->0x3c reveal-progress gate for the sparkle-event loop */
+extern const f32 lbl_8029E774; /* -640.0f: per-slot growth lower gate for the sparkle-event loop */
+extern const f32 lbl_8029E778; /*  640.0f: per-slot growth upper gate */
+extern const f32 lbl_8029E77C; /*  85.0f */
+extern const f32 lbl_8029E780; /*  426.0f */
+extern const f32 lbl_8029E784; /*  80.0f */
+extern const f32 lbl_8029E788; /*  380.0f */
 
 /*
  * 3-iteration Newton-Raphson refined reciprocal square root - the same
@@ -101,7 +101,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
 /**
  * @note Address: 0x8008BA30
  * @note Size: 0x4CC
- * @note Match: 76.65%
+ * @note Match: 76.74% (fuzzy)
  *
  * The Bottle Cap gallery screen's (game state 15, see game/BottleCapState.c)
  * top-level per-frame update+draw routine - called from

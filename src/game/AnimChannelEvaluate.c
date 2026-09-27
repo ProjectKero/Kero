@@ -10,7 +10,7 @@
 #endif
 
 
-extern f32 lbl_8029FD50; /* .sdata2 float constant - default/identity fallback value used when a channel has no keyframe data at all */
+extern const f32 lbl_8029FD50; /* .sdata2 float constant - default/identity fallback value used when a channel has no keyframe data at all */
 
 /* Real backing storage for this global is game/PersistentGameState.c's own
  * `u8 lbl_802975A8[0x18]` (a generic, structurally-unconfirmed .bss scratch

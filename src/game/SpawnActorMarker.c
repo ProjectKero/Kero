@@ -11,7 +11,7 @@
 #define ASM
 #endif
 
-extern f32 lbl_8029F140;
+extern const f32 lbl_8029F140;
 
 /**
  * @note Address: 0x800CC190

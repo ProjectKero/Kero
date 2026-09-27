@@ -54,7 +54,7 @@
 #include "game/OpClearWeightedRollTables.h"
 #include "game/DolphinRuntimeState.h"
 
-extern f32 kOneThirtieth;
+extern const f32 kOneThirtieth;
 
 /**
  * @note Address: 0x8002D488
@@ -410,7 +410,7 @@ void OpForwardTwoLookupsScaledFloatWithResult1(ActorEventRecord *record, void *s
 /**
  * @note Address: 0x8002D8DC
  * @note Size: 0x6C
- * @note Match: 38.30% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Looks up g_renderSlotHandleTable[stack[-3]-1] and g_renderSlotHandleTable[stack[-2]-1] and
  * forwards them plus kOneThirtieth * (f32) stack[-1] (same frames-to-
@@ -434,7 +434,7 @@ void OpForwardTwoLookupsScaledFloat2(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002D948
  * @note Size: 0x6C
- * @note Match: 38.30% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Byte-for-byte identical shape to game/ActorEventHandlerCluster_8002D488.c, forwarding to
  * fn_8007767C instead. Same NOT-byte-matched scheduling residual as

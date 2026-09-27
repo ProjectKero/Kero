@@ -24,14 +24,14 @@ extern s32 g_gameStateFlags;
  * function's own panel-transition widget array; exact per-constant meaning
  * (which is target vs rate for which of the 8 panels) not yet resolved into
  * named constants pending a future full-cluster pass over this table. */
-extern f32 lbl_8029E3C8;
-extern f32 lbl_8029E3CC;
-extern f32 lbl_8029E3F4;
-extern f32 lbl_8029E494;
-extern f32 lbl_8029E49C;
-extern f32 lbl_8029E4A4;
-extern f32 lbl_8029E4A8;
-extern f32 lbl_8029E4AC;
+extern const f32 lbl_8029E3C8;
+extern const f32 lbl_8029E3CC;
+extern const f32 lbl_8029E3F4;
+extern const f32 lbl_8029E494;
+extern const f32 lbl_8029E49C;
+extern const f32 lbl_8029E4A4;
+extern const f32 lbl_8029E4A8;
+extern const f32 lbl_8029E4AC;
 
 /* Real opaque widget-layout blob (u8[0x5C]) shared with this wizard's own
  * "drawing half" - see game/MaybeDrawVsSetupWizard.c's own comment for the
@@ -56,7 +56,7 @@ extern u8 lbl_8016CF90[0x5C];
 /**
  * @note Address: 0x8007F544
  * @note Size: 0x1BAC
- * @note Match: 80.93% (fuzzy)
+ * @note Match: 87.39% (fuzzy)
  *
  * Real per-frame update for the entire VS-mode setup flow reached from
  * GAME_STATE_VS_SETUP (state 13) - see include/game/MaybeUpdateVsSetupWizard.h

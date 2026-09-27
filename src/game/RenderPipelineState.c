@@ -28,7 +28,7 @@
  * OpForwardAxisAngleToSceneRotation's `Mtx44`/`color[16]`
  * locals elsewhere in this project), closed SetTextRenderState from
  * 53 raw diffs to TRUE 100%. */
-extern f32 lbl_8029FDC0;
+extern const f32 lbl_8029FDC0;
 static u8 lbl_8029C881;
 /* one-shot "screen un-black is pending" flag - real setter is
  * RenderEngine_init (src/game/RenderEngine.c), which sets it to 1 at boot

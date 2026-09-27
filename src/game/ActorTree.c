@@ -11,7 +11,7 @@
 #include "game/PsVec.h"
 #include "game/RotateVectors.h"
 
-extern f32 lbl_8029ED48;
+extern const f32 lbl_8029ED48;
 
 /* Walks over a collision node, its descendants (child/next links) and, if
  * withSiblings, its following siblings. MWCC inlines each walk into itself

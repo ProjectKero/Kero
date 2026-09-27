@@ -109,8 +109,8 @@ typedef struct {
                            this generic wrapper forwards a raw value the same
                            way as its unnamed-target siblings */
 #include "game/MaybeSpawnMarkerDecalSlot.h"
-extern f32 lbl_8029CFE8;
-extern f32 lbl_8029CFEC;
+extern const f32 lbl_8029CFE8;
+extern const f32 lbl_8029CFEC;
 
 /**
  * @note Address: 0x8002C040
@@ -690,7 +690,7 @@ void OpSetChannelFloatField0x50Conditional(ActorEventRecord *dest, void *stackRa
 /**
  * @note Address: 0x8002C82C
  * @note Size: 0x164
- * @note Match: 97.75% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same overall family
@@ -856,7 +856,7 @@ void OpSetChannelBitField0x102(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002CA48
  * @note Size: 0x154
- * @note Match: 97.65% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as

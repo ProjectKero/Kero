@@ -10,7 +10,7 @@
  * re-reads through &sp8 each iteration). Still-undecompiled (0x800C99F0,
  * size 0x544) - left as an evidenced extern, outside this pass's own
  * scope. */
-extern f32 lbl_8029F12C; /* "no candidate found yet" sentinel/reset value for the search below */
+extern const f32 lbl_8029F12C; /* "no candidate found yet" sentinel/reset value for the search below */
 
 
 /**

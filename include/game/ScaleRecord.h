@@ -115,6 +115,6 @@ typedef struct ScaleRecord {
 } ScaleRecord; /* 0x88 bytes */
 
 /* 30.0f: converts `elapsed` to a frame number. */
-extern f32 kScaleRecordFrameRate;
+extern const f32 kScaleRecordFrameRate;
 
 #endif

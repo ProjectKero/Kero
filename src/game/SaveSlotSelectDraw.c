@@ -44,13 +44,13 @@ extern int sprintf(char *s, const char *format, ...);
 extern u8 lbl_8016EFF0[0x48];
 extern u8 lbl_8016F038[0x328];
 
-extern f32 lbl_8029EAF0; /* 1.0f - the "no highlight scale" sentinel, same constant as game/DrawText.c's own */
-extern f32 lbl_8029EB00; /* shared pulse-phase float fed to every MaybeDrawSaveSlotBox call this frame */
-extern f32 lbl_8029EB04; /* 0.5f - halves a coordinate sum into a midpoint */
-extern f32 lbl_8029EB08; /* dimmed/unselected slot's highlight scale (smaller than 1.0f) */
-extern f32 lbl_8029EB0C; /* "Play Time" row's Y offset from the slot box's own y0 */
-extern f32 lbl_8029EB10; /* vertical offset from a label row down to its value row */
-extern f32 lbl_8029EB14; /* "Money" row's Y offset from the slot box's own y0 */
+extern const f32 lbl_8029EAF0; /* 1.0f - the "no highlight scale" sentinel, same constant as game/DrawText.c's own */
+extern const f32 lbl_8029EB00; /* shared pulse-phase float fed to every MaybeDrawSaveSlotBox call this frame */
+extern const f32 lbl_8029EB04; /* 0.5f - halves a coordinate sum into a midpoint */
+extern const f32 lbl_8029EB08; /* dimmed/unselected slot's highlight scale (smaller than 1.0f) */
+extern const f32 lbl_8029EB0C; /* "Play Time" row's Y offset from the slot box's own y0 */
+extern const f32 lbl_8029EB10; /* vertical offset from a label row down to its value row */
+extern const f32 lbl_8029EB14; /* "Money" row's Y offset from the slot box's own y0 */
 extern char lbl_8029EB18[4]; /* "%6d" - money sprintf format */
 extern char lbl_8014C880[9]; /* "%3d:%02d" - HH:MM play-time sprintf format */
 

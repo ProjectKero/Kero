@@ -8,17 +8,13 @@
 extern ScreenFadeOverlay g_screenFadeOverlay;
 extern Color4f lbl_80164850;
 extern Color4f lbl_80164860;
-extern f32 lbl_8029C8C0;
-extern f32 lbl_8029C8C4;
+extern const f32 lbl_8029C8C0;
+extern const f32 lbl_8029C8C4;
 
 /**
  * @note Address: 0x80006360
  * @note Size: 0x54
- * @note Match: 71.43% (fuzzy)
- *
- * NonMatching: independent-instruction scheduling tie (the lis/lfs
- * argument-setup loads land in a different order than retail) - 6/24-
- * instruction residual, accepted as an honest tiebreak.
+ * @note Match: 100.00% (fuzzy)
  *
  * Fades `g_screenFadeOverlay` from `lbl_80164850` to `lbl_80164860`
  * (Champion mode's fade colors, same pair game/StrokePlayLevelState.c's

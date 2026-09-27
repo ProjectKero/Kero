@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SinPoly.h"
-extern f32 lbl_8029E6D8;
+extern const f32 lbl_8029E6D8;
 
 /**
  * @note Address: 0x8008A840

@@ -21,7 +21,7 @@
 #include "game/OpForwardTwoValues25.h"
 #include "game/DolphinRuntimeState.h"
 
-extern f32 kOneThirtieth;
+extern const f32 kOneThirtieth;
 
 /**
  * @note Address: 0x8002E2AC
@@ -139,7 +139,7 @@ void OpForwardTableLookupWithResult1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002E448
  * @note Size: 0x60
- * @note Match: 91.67% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c
@@ -154,7 +154,7 @@ void OpForwardTableLookupScaledFloat5(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E4A8
  * @note Size: 0x60
- * @note Match: 91.67% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c
@@ -169,7 +169,7 @@ void OpForwardTableLookupScaledFloat6(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E508
  * @note Size: 0x60
- * @note Match: 91.67% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c
@@ -184,7 +184,7 @@ void OpForwardTableLookupScaledFloat7(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E568
  * @note Size: 0x60
- * @note Match: 91.67% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c

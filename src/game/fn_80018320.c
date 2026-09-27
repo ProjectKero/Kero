@@ -28,16 +28,16 @@
 #endif
 
 extern void *g_levelData;
-extern f32 lbl_8029CAD0;
-extern f32 lbl_8029CAE8;
-extern f32 lbl_8029CAF4;
-extern f32 lbl_8029CB08;
-extern f32 lbl_8029CB38;
-extern f32 lbl_8029CB64;
-extern f32 lbl_8029CB6C;
-extern f32 lbl_8029CB78;
-extern f32 lbl_8029CB7C;
-extern f32 lbl_8029CB80;
+extern const f32 lbl_8029CAD0;
+extern const f32 lbl_8029CAE8;
+extern const f32 lbl_8029CAF4;
+extern const f32 lbl_8029CB08;
+extern const f32 lbl_8029CB38;
+extern const f32 lbl_8029CB64;
+extern const f32 lbl_8029CB6C;
+extern const f32 lbl_8029CB78;
+extern const f32 lbl_8029CB7C;
+extern const f32 lbl_8029CB80;
 
 #include "game/Vec3NormalizeH.h"
 #include "game/UnitAxes.h"
@@ -54,7 +54,7 @@ extern f32 lbl_8029CB80;
 /**
  * @note Address: 0x80018320
  * @note Size: 0x52C
- * @note Match: 85.56% (fuzzy)
+ * @note Match: 86.17% (fuzzy)
  *
  * Swing-corridor cluster's shared "commit a hit reaction, maybe spawn a
  * swing-trail marker or hand off to UpdateSwingRotationMovementState"

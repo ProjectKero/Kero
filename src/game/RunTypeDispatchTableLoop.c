@@ -2,7 +2,7 @@
 #include "game/RunTypeDispatchTableLoop.h"
 
 extern void (*lbl_802500C0[19])(void *, f32); /* real 19-entry function-pointer dispatch table, confirmed via game/sweep_data/sweep_data_8024B138.c's own top comment (found via this exact function's disasm before this function itself was landed) - same table game/RunPerPlayerTypeDispatchLoop.c's own dispatch loop uses. Callee signature's own 2nd (float) argument is inferred from this caller always loading `lbl_8029EE64` into f1 right before every call - not independently confirmed against any landed callee body yet. */
-extern f32 lbl_8029EE64; /* real backing storage - a shared sdata2 constant reloaded fresh each loop iteration below, unconfirmed real meaning. */
+extern const f32 lbl_8029EE64; /* real backing storage - a shared sdata2 constant reloaded fresh each loop iteration below, unconfirmed real meaning. */
 
 /**
  * @note Address: 0x800BDCAC

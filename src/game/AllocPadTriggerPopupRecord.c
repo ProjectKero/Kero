@@ -13,13 +13,13 @@
  * `cursor`+0x24/+0x28, since `cursor` here is 4 bytes BEHIND the real
  * record/"handle" pointer every other function in this cluster uses -
  * see this function's own top comment). */
-extern f32 lbl_8029EDE4; /* 0.0f */
-extern f32 lbl_8029EDFC; /* 2.0f */
+extern const f32 lbl_8029EDE4; /* 0.0f */
+extern const f32 lbl_8029EDFC; /* 2.0f */
 
 /**
  * @note Address: 0x800BC6D0
  * @note Size: 0x11C
- * @note Match: 67.31% (fuzzy)
+ * @note Match: 71.46% (fuzzy)
  *
  * Real signature `void *AllocPadTriggerPopupRecord(void)` - genuinely 0-argument (every
  * real call site project-wide either already called it correctly or

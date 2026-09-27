@@ -51,20 +51,20 @@ extern struct {
 
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/
  * auto_09_8029C8A0_sdata2.s */
-extern f32 lbl_8029E3C8; /* 640.0 */
-extern f32 lbl_8029E3F4; /* 128.0 */
-extern f32 lbl_8029E494; /* 1.0 */
-extern f32 lbl_8029E49C; /* 1.25 */
-extern f32 lbl_8029E4A4; /* 255.0 */
-extern f32 lbl_8029E4A8; /* 0.2 */
-extern f32 lbl_8029E4AC; /* 0.0 */
-extern f32 lbl_8029E4C8; /* -0.2 */
-extern f32 lbl_8029E4CC; /* 3.1415927 (pi) */
-extern f32 lbl_8029E4D0; /* 0.1 */
-extern f32 lbl_8029E4D4; /* 0.5 */
-extern f32 lbl_8029E4D8; /* -1.4 */
-extern f32 lbl_8029E4DC; /* 0.00078125 */
-extern f32 lbl_8029E4E0; /* 0.015625 */
+extern const f32 lbl_8029E3C8; /* 640.0 */
+extern const f32 lbl_8029E3F4; /* 128.0 */
+extern const f32 lbl_8029E494; /* 1.0 */
+extern const f32 lbl_8029E49C; /* 1.25 */
+extern const f32 lbl_8029E4A4; /* 255.0 */
+extern const f32 lbl_8029E4A8; /* 0.2 */
+extern const f32 lbl_8029E4AC; /* 0.0 */
+extern const f32 lbl_8029E4C8; /* -0.2 */
+extern const f32 lbl_8029E4CC; /* 3.1415927 (pi) */
+extern const f32 lbl_8029E4D0; /* 0.1 */
+extern const f32 lbl_8029E4D4; /* 0.5 */
+extern const f32 lbl_8029E4D8; /* -1.4 */
+extern const f32 lbl_8029E4DC; /* 0.00078125 */
+extern const f32 lbl_8029E4E0; /* 0.015625 */
 
 /**
  * @note Address: 0x80081414
@@ -207,7 +207,7 @@ void MaybeExitVsSetupState(void) {
 /**
  * @note Address: 0x800815F4
  * @note Size: 0x754
- * @note Match: 91.02% (fuzzy)
+ * @note Match: 95.06% (fuzzy)
  *
  * Real init for GAME_STATE_VS_SETUP (state 13, "VS SETTINGS") - allocates
  * the 0x9170-byte wizard record read/written throughout
@@ -632,8 +632,8 @@ void MaybeInitVsSetupState(void) {
 #include "game/fn_80081D48.h"
 #include "game/RenderPipelineState.h"
 
-extern f32 lbl_8029E494; /* 1.0f */
-extern f32 lbl_8029E4AC; /* 0.0f */
+extern const f32 lbl_8029E494; /* 1.0f */
+extern const f32 lbl_8029E4AC; /* 0.0f */
 
 /**
  * @note Address: 0x80081D48

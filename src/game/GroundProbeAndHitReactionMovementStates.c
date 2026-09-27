@@ -51,50 +51,50 @@
 #include "game/GetReflectionAngle.h"
 
 
-extern f32 lbl_8029CAD0;
+extern const f32 lbl_8029CAD0;
 
 
 
 
-extern f32 lbl_8029CADC;
+extern const f32 lbl_8029CADC;
 
 
-extern f32 lbl_8029CAE8;
+extern const f32 lbl_8029CAE8;
 
 
-extern f32 lbl_8029CB08;
+extern const f32 lbl_8029CB08;
 
 
 
 
-extern f32 lbl_8029CB10;
+extern const f32 lbl_8029CB10;
 
 
-extern f32 lbl_8029CB14;
+extern const f32 lbl_8029CB14;
 
 
-extern f32 lbl_8029CB1C;
+extern const f32 lbl_8029CB1C;
 
 
-extern f32 lbl_8029CB38;
+extern const f32 lbl_8029CB38;
 
 
-extern f32 lbl_8029CB40;
+extern const f32 lbl_8029CB40;
 
 
-extern f32 lbl_8029CB44;
+extern const f32 lbl_8029CB44;
 
 
-extern f32 lbl_8029CB4C;
+extern const f32 lbl_8029CB4C;
 
 
-extern f32 lbl_8029CB90;
+extern const f32 lbl_8029CB90;
 
 
-extern f32 lbl_8029CB94;
+extern const f32 lbl_8029CB94;
 
 
-extern f32 lbl_8029CB98;
+extern const f32 lbl_8029CB98;
 
 
 
@@ -112,10 +112,10 @@ extern void *g_levelData;
 
 
 
-extern f32 lbl_8029CAF0;
+extern const f32 lbl_8029CAF0;
 
 
-extern f32 lbl_8029CB78;
+extern const f32 lbl_8029CB78;
 
 
 extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA + fn_800063B4()*2] below */
@@ -138,13 +138,13 @@ extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA 
 
 
 #include "game/DispatchActorMovementState.h"
-extern f32 lbl_8029CAE0;
+extern const f32 lbl_8029CAE0;
 
 
-extern f32 lbl_8029CB20;
+extern const f32 lbl_8029CB20;
 
 
-extern f32 lbl_8029CB74;
+extern const f32 lbl_8029CB74;
 
 /* Still-undecompiled callees outside this pass's own scope - signatures
  * inferred from THIS function's own real disasm at each call site. */
@@ -1424,7 +1424,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 78.25% (fuzzy)
+ * @note Match: 78.31% (fuzzy)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the corridor-node walk with game/UpdateCorridorGroundNormalMovementState.c (same

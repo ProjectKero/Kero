@@ -13,8 +13,8 @@
 #define ASM
 #endif
 
-extern f32 lbl_8029CAE8; /* 0.5f */
-extern f32 lbl_8029CAF8; /* 0.75f */
+extern const f32 lbl_8029CAE8; /* 0.5f */
+extern const f32 lbl_8029CAF8; /* 0.75f */
 
 /**
  * @note Address: 0x8001267C

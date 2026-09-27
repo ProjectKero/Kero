@@ -103,8 +103,8 @@ s32 fn_8004F6A4(void *arg0, s32 arg1, f32 farg0) {
  * as `(field4 - field0) / (kPointTwo * field4)`. Always
  * returns 1. Real struct/field names are unconfirmed.
  */
-extern f32 kPointEight;
-extern f32 kPointTwo;
+extern const f32 kPointEight;
+extern const f32 kPointTwo;
 
 s32 fn_8004F704(void *self, void *data) {
     f32 *f = (f32 *) data;

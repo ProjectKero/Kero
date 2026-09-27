@@ -36,19 +36,19 @@
 
 
 extern void *g_levelData;
-extern f32 lbl_8029CAD0;
-extern f32 lbl_8029CAE8;
-extern f32 lbl_8029CAF4;
-extern f32 lbl_8029CB08;
-extern f32 lbl_8029CB38;
-extern f32 lbl_8029CB64;
-extern f32 lbl_8029CB6C;
-extern f32 lbl_8029CB78;
-extern f32 lbl_8029CB7C;
-extern f32 lbl_8029CB80;
+extern const f32 lbl_8029CAD0;
+extern const f32 lbl_8029CAE8;
+extern const f32 lbl_8029CAF4;
+extern const f32 lbl_8029CB08;
+extern const f32 lbl_8029CB38;
+extern const f32 lbl_8029CB64;
+extern const f32 lbl_8029CB6C;
+extern const f32 lbl_8029CB78;
+extern const f32 lbl_8029CB7C;
+extern const f32 lbl_8029CB80;
 #include "game/DispatchActorMovementState.h"
-extern f32 lbl_8029CAE0;
-extern f32 lbl_8029CB04;
+extern const f32 lbl_8029CAE0;
+extern const f32 lbl_8029CB04;
 
 /* Still-undecompiled callees OUTSIDE this pass's assigned address range
  * (all well below 0x80011000) - left as evidenced externs rather than
@@ -90,7 +90,7 @@ extern f32 lbl_8029CB04;
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 70.50% (fuzzy)
+ * @note Match: 70.85% (fuzzy)
  *
  * One of a cluster of near-identical per-actor "follow a corridor of
  * waypoint nodes" movement-state handlers occupying this whole
@@ -493,7 +493,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
- * @note Match: 64.82% (fuzzy)
+ * @note Match: 65.04% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState (same "follow a corridor of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its

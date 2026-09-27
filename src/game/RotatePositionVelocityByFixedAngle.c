@@ -2,13 +2,13 @@
 #include "m2c_macros.h"
 #include "game/RotatePositionVelocityByFixedAngle.h"
 
-extern f32 lbl_8029DA7C; /* cos of some shared rotation angle - real owner/updater not found yet */
-extern f32 lbl_8029DA80; /* sin of the same angle */
+extern const f32 lbl_8029DA7C; /* cos of some shared rotation angle - real owner/updater not found yet */
+extern const f32 lbl_8029DA80; /* sin of the same angle */
 
 /**
  * @note Address: 0x800583DC
  * @note Size: 0x64
- * @note Match: 94.12% (fuzzy)
+ * @note Match: 93.72% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. Registered
  * as a callback-pointer via game/SetPositionVelocityRotateCallbackField.c (that file's own +0x14

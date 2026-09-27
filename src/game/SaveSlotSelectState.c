@@ -167,8 +167,8 @@ static void LoadSaveSlotSelectTextureAssets(char **path, void *ctx) {
  * field roles are kept as raw offset casts; their layout is unconfirmed.
  */
 void MaybeInitSaveSlotSelectState(void) {
-    extern f32 lbl_8029EAF0; /* 1.0f */
-    extern f32 lbl_8029EB04; /* 0.5f */
+    extern const f32 lbl_8029EAF0; /* 1.0f */
+    extern const f32 lbl_8029EB04; /* 0.5f */
 
     Scene *scene = g_scene;
     SaveSlotSelectState *ctx;

@@ -27,10 +27,10 @@
 #include "game/DolphinRuntimeState.h"
 
 
-extern f32 lbl_8029E034;
-extern f32 lbl_8029E048;
-extern f32 lbl_8029E078;
-extern f32 lbl_8029E088;
+extern const f32 lbl_8029E034;
+extern const f32 lbl_8029E048;
+extern const f32 lbl_8029E078;
+extern const f32 lbl_8029E088;
 
 /* Real 2-arg signature confirmed via game/MaybeExitGashaponState.c's own
  * call site (called with (0, 0)); not yet independently landed. */
@@ -38,7 +38,7 @@ extern f32 lbl_8029E088;
 /**
  * @note Address: 0x80072D7C
  * @note Size: 0x2F4
- * @note Match: 91.40% (fuzzy)
+ * @note Match: 97.04% (fuzzy)
  *
  * GAME_STATE_GASHAPON (8)'s real `init` handler - see game/GameStates.c's
  * own dispatch-table entry. Allocates the Gashapon state's own 0x788C-byte

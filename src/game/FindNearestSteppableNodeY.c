@@ -6,7 +6,7 @@
 #include "game/fabsf.h"
 
 
-extern f32 lbl_8029ED84; /* extra Y-axis query padding (step-height-ish) */
+extern const f32 lbl_8029ED84; /* extra Y-axis query padding (step-height-ish) */
 
 
 /**

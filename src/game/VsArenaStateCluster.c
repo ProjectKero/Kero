@@ -58,10 +58,10 @@ extern u8 lbl_802502B0[0x50];
 
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/
  * auto_09_8029C8A0_sdata2.s */
-extern f32 lbl_8029EEB8; /* 1.2 */
-extern f32 lbl_8029EEC8; /* 0.0 */
-extern f32 lbl_8029EEE0; /* 0.5 */
-extern f32 lbl_8029EEE4; /* 2.0 */
+extern const f32 lbl_8029EEB8; /* 1.2 */
+extern const f32 lbl_8029EEC8; /* 0.0 */
+extern const f32 lbl_8029EEE0; /* 0.5 */
+extern const f32 lbl_8029EEE4; /* 2.0 */
 
 /**
  * @note Address: 0x800C07FC
@@ -203,7 +203,7 @@ void MaybeUpdateVsArenaState(s32 catchUpFrames) {
 /**
  * @note Address: 0x800C09CC
  * @note Size: 0x24B4
- * @note Match: 80.16% (fuzzy)
+ * @note Match: 81.21% (fuzzy)
  *
  * Real body behind GAME_STATE_VS_ARENA's MaybeUpdateVsArenaState (game/
  * GameStates.c, still undecompiled - presumably just forwards here with a

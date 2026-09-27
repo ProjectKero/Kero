@@ -131,23 +131,23 @@ extern f32 lbl_8016900C[]; /* real array shape/size unconfirmed */
 
 
 
-extern f32 lbl_8029C8DC; /* 1.0f */
+extern const f32 lbl_8029C8DC; /* 1.0f */
 
 
-extern f32 lbl_8029C900;
-
-
-
-
-extern f32 lbl_8029C924;
+extern const f32 lbl_8029C900;
 
 
 
 
-extern f32 lbl_8029C950;
+extern const f32 lbl_8029C924;
 
 
-extern f32 lbl_8029C96C;
+
+
+extern const f32 lbl_8029C950;
+
+
+extern const f32 lbl_8029C96C;
 
 
 
@@ -197,13 +197,13 @@ extern s32 g_frameUpdateSuspended;
 extern f32 g_colorQuantizeScale255[2];
 
 
-extern f32 lbl_8029C8C0;
-extern f32 lbl_8029C8C4;
-extern f32 lbl_8029C8F0;
-extern f32 lbl_8029C8F4;
-extern f32 lbl_8029C8F8;
-extern f32 lbl_8029C8FC;
-extern f32 lbl_8029C90C;
+extern const f32 lbl_8029C8C0;
+extern const f32 lbl_8029C8C4;
+extern const f32 lbl_8029C8F0;
+extern const f32 lbl_8029C8F4;
+extern const f32 lbl_8029C8F8;
+extern const f32 lbl_8029C8FC;
+extern const f32 lbl_8029C90C;
 
 
 
@@ -223,7 +223,7 @@ extern s32 g_textClearColor;
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 78.02% (fuzzy)
+ * @note Match: 79.07% (fuzzy)
  *
  * Real level-state-machine helper - only runs its large body while
  * `arg0->2 == 0` (a "state just changed" gate); the trailing check
@@ -683,7 +683,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
 /**
  * @note Address: 0x8000C508
  * @note Size: 0x8A0
- * @note Match: 78.66% (fuzzy)
+ * @note Match: 81.04% (fuzzy)
  *
  * Game state 2 (Champion mode)'s `update` - the update slot's real
  * signature is (s32 elapsedFrames) (see the resolved note in

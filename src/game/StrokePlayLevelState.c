@@ -99,12 +99,12 @@ extern u8 lbl_8029C148; /* a 2nd, unrelated gate byte selecting the lbl_8029C144
 extern f32 lbl_8029C144; /* a ramp value, incremented toward 1.0 or decremented toward 0.0 depending on lbl_8029C148 */
 extern f32 g_colorQuantizeScale255[2];
 extern const f32 kStateFieldC150Zero; /* 0.0f, this mode's own zero constant (parallels Attract Mode's kRoundDataField0x3CZero) */
-extern f32 lbl_8029E8B4; /* 1.0f, this mode's own copy of Champion/Attract-Mode's own 1.0f constant */
-extern f32 lbl_8029E8BC; /* per-frame ramp-up step for lbl_8029C144 */
-extern f32 lbl_8029E904; /* per-frame ramp-down step for lbl_8029C144 */
-extern f32 lbl_8029E934; /* "state 6" countdown cap, matches game/LevelStateUpdate.c's own lbl_8029C90C */
-extern f32 lbl_8029E948; /* per-level-timer decrement, matches game/LevelStateUpdate.c's own lbl_8029C9A4 */
-extern f32 lbl_8029E9D4; /* fixed per-frame delta-time, matches game/LevelStateUpdate.c's own lbl_8029C9A0 */
+extern const f32 lbl_8029E8B4; /* 1.0f, this mode's own copy of Champion/Attract-Mode's own 1.0f constant */
+extern const f32 lbl_8029E8BC; /* per-frame ramp-up step for lbl_8029C144 */
+extern const f32 lbl_8029E904; /* per-frame ramp-down step for lbl_8029C144 */
+extern const f32 lbl_8029E934; /* "state 6" countdown cap, matches game/LevelStateUpdate.c's own lbl_8029C90C */
+extern const f32 lbl_8029E948; /* per-level-timer decrement, matches game/LevelStateUpdate.c's own lbl_8029C9A4 */
+extern const f32 lbl_8029E9D4; /* fixed per-frame delta-time, matches game/LevelStateUpdate.c's own lbl_8029C9A0 */
 
 extern u8 lbl_8016E4BC[]; /* the SAME shared "per-kind claim/aim/resolve" 10-entry dispatch table game/LevelStateUpdateAttractMode.c's own lbl_8016E77C is a sibling of - see this function's own top comment */
 
@@ -163,8 +163,8 @@ s32 fn_800062DC(void *ctx_, PadSlot *pad, f32 dt) {
  * out of its auto_ blob, so it has no match score.
  */
 void MaybeDismissLevelMessageOnStart(void *ctx_, PadSlot *activePad) {
-    extern f32 lbl_8029C8C0;
-    extern f32 lbl_8029C8C4;
+    extern const f32 lbl_8029C8C0;
+    extern const f32 lbl_8029C8C4;
 
     u8 *ctx = (u8 *) ctx_;
 
@@ -205,7 +205,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
 /**
  * @note Address: 0x80093D60
  * @note Size: 0x690
- * @note Match: 81.34% (fuzzy)
+ * @note Match: 83.06% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `update` - structurally the
  * CLOSEST match anywhere in the project to Champion mode's own real
@@ -713,13 +713,13 @@ void ExitLevelStateStrokePlay(void) {
 }
 
 extern u8 lbl_8016E4A8[0x14]; /* per-player character/costume selection lookup, see game/LevelStateAttractMode.c's own comment */
-extern f32 lbl_8029E8A0; /* initial gauge value, StrokePlay's own copy of Attract Mode's lbl_8029E9E0 */
-extern f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 */
+extern const f32 lbl_8029E8A0; /* initial gauge value, StrokePlay's own copy of Attract Mode's lbl_8029E9E0 */
+extern const f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_8029E9F8 */
 
 /**
  * @note Address: 0x800945BC
  * @note Size: 0x514
- * @note Match: 82.53% (fuzzy)
+ * @note Match: 83.16% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `init` - a near-verbatim
  * sibling of game/LevelStateAttractMode.c's own MaybeInitLevelStateAttractMode

@@ -13,8 +13,8 @@
 #include "game/Actor.h"
 #include "game/SharedConstants.h"
 
-extern f32 lbl_8029CAE0; /* -FLT_MAX, "no candidate yet" sentinel */
-extern f32 lbl_8029CAF0; /* 0.25f */
+extern const f32 lbl_8029CAE0; /* -FLT_MAX, "no candidate yet" sentinel */
+extern const f32 lbl_8029CAF0; /* 0.25f */
 
 /* fn_800B6FE0/fn_800B0384 are now landed in game/fn_800B6FE0.c/
  * game/fn_800B0384.c - see those files' own doc comments for their real
@@ -34,7 +34,7 @@ extern f32 lbl_8029CAF0; /* 0.25f */
 /**
  * @note Address: 0x80011BA8
  * @note Size: 0x228
- * @note Match: 85.12% (fuzzy)
+ * @note Match: 89.25% (fuzzy)
  *
  * Real signature derived from its own richest caller
  * (game/UpdateHoleCompletionMovementState.c) - see include/game/fn_80011BA8.h's own comment.

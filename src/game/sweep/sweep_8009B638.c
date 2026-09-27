@@ -24,7 +24,7 @@ M2C_UNK ReleasePadTriggerPopupRecord(void *);
 void *AllocPadTriggerPopupRecord(void *, s32, void *);
 extern void *lbl_80169B4C[6];
 extern u8 g_saveDataBuffer[0x418];
-extern f32 lbl_8029EAF0;
+extern const f32 lbl_8029EAF0;
 
 s32 fn_8009B638(MemoryCardConfigContext *arg0) {
     s32 sp10;

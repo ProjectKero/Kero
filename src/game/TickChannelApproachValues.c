@@ -8,10 +8,10 @@
  * returns TRUE; otherwise snaps current to target and returns FALSE.
  * Independently landed, TRUE 100%, at game/TickApproachIntegratorWidget.c. */
 
-extern f32 lbl_8029DEB4; /* 0.0f - the fixed-timestep loop threshold */
-extern f32 lbl_8029DEE8; /* 255.0f - UNORM8 color-channel scale, matches
+extern const f32 lbl_8029DEB4; /* 0.0f - the fixed-timestep loop threshold */
+extern const f32 lbl_8029DEE8; /* 255.0f - UNORM8 color-channel scale, matches
                            * g_colorQuantizeScale255 in LevelStateUpdate.c */
-extern f32 lbl_8029DF44; /* ~0.033333f (1/30) - the fixed timestep size */
+extern const f32 lbl_8029DF44; /* ~0.033333f (1/30) - the fixed timestep size */
 
 /**
  * @note Address: 0x8006CB7C

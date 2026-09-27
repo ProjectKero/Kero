@@ -23,16 +23,16 @@ extern s32 g_gameStateFlags;
 
 /* All 9 pooled float constants below are confirmed via a direct read of
  * their real .sdata2 bytes (build/GKREB2/asm/auto_09_8029C8A0_sdata2.s). */
-extern f32 lbl_8029D380; /* 1.5 - max normalized "distance" (see fn_80140E6C's own homogeneous +1 quirk) a candidate planet may be from the reference actor before its facing dot product is even tested */
-extern f32 lbl_8029D384; /* 1.0 */
-extern f32 lbl_8029D390; /* 0.0 */
-extern f32 lbl_8029D398; /* 0.8660254 (cos 30 degrees) - minimum facing-dot-product to count as "pointed at" */
-extern f32 lbl_8029D3B4; /* 15.0 */
-extern f32 lbl_8029D3B8; /* 5.0 */
-extern f32 lbl_8029D3E0; /* 2.5 */
-extern f32 lbl_8029D3E4; /* 20.0 */
-extern f32 lbl_8029D3E8; /* 10.0 */
-extern f32 lbl_8029D3EC; /* 7.5 */
+extern const f32 lbl_8029D380; /* 1.5 - max normalized "distance" (see fn_80140E6C's own homogeneous +1 quirk) a candidate planet may be from the reference actor before its facing dot product is even tested */
+extern const f32 lbl_8029D384; /* 1.0 */
+extern const f32 lbl_8029D390; /* 0.0 */
+extern const f32 lbl_8029D398; /* 0.8660254 (cos 30 degrees) - minimum facing-dot-product to count as "pointed at" */
+extern const f32 lbl_8029D3B4; /* 15.0 */
+extern const f32 lbl_8029D3B8; /* 5.0 */
+extern const f32 lbl_8029D3E0; /* 2.5 */
+extern const f32 lbl_8029D3E4; /* 20.0 */
+extern const f32 lbl_8029D3E8; /* 10.0 */
+extern const f32 lbl_8029D3EC; /* 7.5 */
 
 /* Still-unclaimed neighbor - real 4-arg call shape confirmed here AND in
  * this cluster's 3 sibling substeps (game/MaybeUpdateCourseSelectHintMenu.c/
@@ -51,7 +51,7 @@ extern f32 lbl_8029D3EC; /* 7.5 */
 /**
  * @note Address: 0x800467F4
  * @note Size: 0x298
- * @note Match: 80.52% (fuzzy)
+ * @note Match: 82.96% (fuzzy)
  *
  * Static helper for MaybeUpdateCourseSelectIdle below - was fn_800467F4,
  * called once per frame on `state`'s own pickerPhase/pickerTimer/
@@ -265,7 +265,7 @@ static s32 TestPlanetPickerHit(register void *candidate, register void *center) 
 /**
  * @note Address: 0x800464E8
  * @note Size: 0x30C
- * @note Match: 82.01% (fuzzy)
+ * @note Match: 83.16% (fuzzy)
  *
  * GAME_STATE_COURSE_SELECT (3)'s substep-0 handler (lbl_8016850C[3]) - was
  * fn_800464E8. Confirmed real "idle/browse" phase (see game/

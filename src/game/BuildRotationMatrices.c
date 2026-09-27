@@ -14,8 +14,8 @@
 /* Shared pooled 0.0f/1.0f constants (same real .sdata2 address, confirmed
  * via disasm's own kMtxZero@sda21/kMtxOne@sda21 symbol names) - used by
  * fn_801421E8/fn_80142330 above and AxisAngleToMtx44/fn_8014257C below. */
-extern f32 kMtxOne;
-extern f32 kMtxZero;
+extern const f32 kMtxOne;
+extern const f32 kMtxZero;
 
 /**
  * @note Address: 0x80141FA0
@@ -126,7 +126,7 @@ void *fn_80142170(Mtx44 dst, f32 farg0) {
 /**
  * @note Address: 0x801421E8
  * @note Size: 0x148
- * @note Match: 90.72% (fuzzy)
+ * @note Match: 95.35% (fuzzy)
  *
  * A full 3-angle combined-rotation matrix builder: computes sin/cos of
  * all 3 angles via SinCosPoly, then fills all 9 cells of the rotation
@@ -203,7 +203,7 @@ void *fn_801421E8(Mtx44 dst, f32 angle1, f32 angle2, f32 angle3) {
 /**
  * @note Address: 0x80142330
  * @note Size: 0x144
- * @note Match: 93.01% (fuzzy)
+ * @note Match: 95.42% (fuzzy)
  *
  * Sibling of fn_801421E8 above (retail-contiguous, immediately
  * following it): the same 3-angle combined-rotation matrix shape, but
@@ -265,7 +265,7 @@ void *fn_80142330(Mtx44 dst, f32 angle1, f32 angle2, f32 angle3) {
 /**
  * @note Address: 0x80142474
  * @note Size: 0x108
- * @note Match: 76.77% (fuzzy)
+ * @note Match: 77.38% (fuzzy)
  *
  * Builds a 4x4 pure-rotation matrix from a 3-float axis (`src`, NOT
  * normalized by this function - caller's responsibility) and an

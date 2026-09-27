@@ -29,13 +29,13 @@
 #endif
 
 extern f32 lbl_8029BC48;
-extern f32 lbl_8029CAD0;
-extern f32 lbl_8029CAE8;
-extern f32 lbl_8029CB08;
-extern f32 lbl_8029CB14;
-extern f32 lbl_8029CB34;
-extern f32 lbl_8029CB38;
-extern f32 lbl_8029CB3C;
+extern const f32 lbl_8029CAD0;
+extern const f32 lbl_8029CAE8;
+extern const f32 lbl_8029CB08;
+extern const f32 lbl_8029CB14;
+extern const f32 lbl_8029CB34;
+extern const f32 lbl_8029CB38;
+extern const f32 lbl_8029CB3C;
 
 /* Still-undecompiled callees OUTSIDE this pass's own scope - signatures
  * inferred strictly from THIS function's own real disasm at each call
@@ -57,7 +57,7 @@ extern void fn_801420F8(Mtx44 mtx, f32 angle, f32 pivot);
 /**
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
- * @note Match: 37.99% (fuzzy)
+ * @note Match: 36.92% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -

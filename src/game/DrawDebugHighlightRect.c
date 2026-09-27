@@ -21,8 +21,8 @@
 
 /* writes a camera Mtx44 */
 /* Mtx44 affine-invert, game/AxisAngleToMtx44.c */
-extern f32 lbl_8029C900;
-extern f32 lbl_8029C904;
+extern const f32 lbl_8029C900;
+extern const f32 lbl_8029C904;
 
 /**
  * @note Address: 0x80007774

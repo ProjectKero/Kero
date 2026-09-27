@@ -5,12 +5,12 @@
 #include "game/fn_80142C0C.h"
 #include "game/fn_80140DE4.h"
 #include "game/fn_80143340.h"
-extern f32 lbl_8029FE60;
+extern const f32 lbl_8029FE60;
 
 /**
  * @note Address: 0x80138024
  * @note Size: 0xB0C
- * @note Match: 70.8% (fuzzy)
+ * @note Match: 72.20% (fuzzy)
  *
  * First-time decompile via m2c + ground-truth disasm cross-check. A
  * struct-repacking allocator: given a source array `arg2` of `arg0`

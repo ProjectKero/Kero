@@ -3,7 +3,7 @@
 #include "game/fn_800CB750.h"
 #include "game/fabsf.h"
 
-extern f32 lbl_8029F13C; /* -FLT_MAX - "no candidate yet" sentinel, same idiom as
+extern const f32 lbl_8029F13C; /* -FLT_MAX - "no candidate yet" sentinel, same idiom as
                            * game/fn_800C98EC.c's own lbl_8029F12C (+FLT_MAX, opposite
                            * sign since this search keeps the CLOSEST-TO-ptA->y candidate
                            * rather than the smallest magnitude). */

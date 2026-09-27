@@ -19,12 +19,12 @@
 
 extern s32 lbl_8016A328[]; /* per-language string table, real shape unconfirmed */
 extern void *lbl_8016A384[]; /* per-language pointer table, real shape unconfirmed */
-extern f32 lbl_8029EE88;
-extern f32 lbl_8029EE8C;
-extern f32 lbl_8029EE90;
-extern f32 lbl_8029EE94;
-extern f32 lbl_8029EE98;
-extern f32 lbl_8029EE9C;
+extern const f32 lbl_8029EE88;
+extern const f32 lbl_8029EE8C;
+extern const f32 lbl_8029EE90;
+extern const f32 lbl_8029EE94;
+extern const f32 lbl_8029EE98;
+extern const f32 lbl_8029EE9C;
 /* Real .data blob (font-atlas glyph/quad layout table) - shape not
  * independently confirmed, kept as raw offset casts from its own base
  * address like the rest of this function. */

@@ -20,8 +20,8 @@
 #define ASM
 #endif
 
-extern f32 lbl_8029ED70; /* Y-band padding constant - see game/ResolveSweepVsCapsuleNode.c/game/ResolveSweepVsQuadFootprint.c */
-extern f32 lbl_8029ED78; /* likely -1.0f - real disasm uses it as a sign-flip multiplier making the bottom-cap plane test algebraically symmetric to the top-cap test (see this file's own comment); not independently confirmed */
+extern const f32 lbl_8029ED70; /* Y-band padding constant - see game/ResolveSweepVsCapsuleNode.c/game/ResolveSweepVsQuadFootprint.c */
+extern const f32 lbl_8029ED78; /* likely -1.0f - real disasm uses it as a sign-flip multiplier making the bottom-cap plane test algebraically symmetric to the top-cap test (see this file's own comment); not independently confirmed */
 extern const f32 kSegmentIntersectZero; /* 0.0f */
 extern const f32 kSegmentIntersectOne;
 extern const f32 kSegmentIntersectEpsilon;
@@ -33,7 +33,7 @@ extern u8 lbl_8029BDB8[8]; /* per-dominant-axis "other two axes" index table - s
  * writes into its own record's +0xc field; unread by fn_800B6FE0's own body
  * but kept for parity with the shared "record" scratch layout this whole
  * cluster reuses) - same global, both real uses. */
-extern f32 lbl_8029ED74; /* half-width scale factor multiplied against `threshold` to pad the octree range query box on every axis - unconfirmed real value. */
+extern const f32 lbl_8029ED74; /* half-width scale factor multiplied against `threshold` to pad the octree range query box on every axis - unconfirmed real value. */
 
 typedef struct {
     s32 field0;

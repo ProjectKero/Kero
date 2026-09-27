@@ -55,10 +55,10 @@ extern f32 g_colorQuantizeScale255[2];
  * - confirmed via ground-truth disasm at this exact call site: only r3-r8
  * (6 GPRs) are set up before the `bl`. */
 
-extern f32 lbl_8029E9F4;   /* 1.0f, matches LevelStateUpdate.c's own lbl_8029C8DC - hoisted into a local (kOne) at function entry below, matching retail's own real prologue float-preload (see this function's own doc comment) */
-extern f32 lbl_8029E9FC;   /* per-frame accumulator step for lbl_8029C158, loop-hoisted into a local (accumStep) below */
-extern f32 lbl_8029EA6C;   /* "state 6" countdown cap, matches LevelStateUpdate.c's own lbl_8029C90C */
-extern f32 lbl_8029EA74;   /* per-level-timer decrement, matches LevelStateUpdate.c's own lbl_8029C9A4 */
+extern const f32 lbl_8029E9F4;   /* 1.0f, matches LevelStateUpdate.c's own lbl_8029C8DC - hoisted into a local (kOne) at function entry below, matching retail's own real prologue float-preload (see this function's own doc comment) */
+extern const f32 lbl_8029E9FC;   /* per-frame accumulator step for lbl_8029C158, loop-hoisted into a local (accumStep) below */
+extern const f32 lbl_8029EA6C;   /* "state 6" countdown cap, matches LevelStateUpdate.c's own lbl_8029C90C */
+extern const f32 lbl_8029EA74;   /* per-level-timer decrement, matches LevelStateUpdate.c's own lbl_8029C9A4 */
 extern f32 lbl_8029C158;   /* running elapsed-time accumulator, fed to SinPoly every elapsed frame */
 extern f32 lbl_8029BD84;   /* a 2nd copy of the same value stored into lbl_8029BD88 below - real purpose (2 mirrored globals) unconfirmed */
 extern f32 lbl_8029BD88;
@@ -148,7 +148,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
 /**
  * @note Address: 0x800977A8
  * @note Size: 0x664
- * @note Match: 82.40% (fuzzy)
+ * @note Match: 83.06% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - real sibling of
  * game/LevelStateUpdate.c's UpdateLevelState (same `g_levelData`

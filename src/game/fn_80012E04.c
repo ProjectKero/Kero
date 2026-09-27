@@ -5,8 +5,8 @@
 #include "game/Scene.h"
 #include "game/SharedConstants.h"
 
-extern f32 lbl_8029CAE0;
-extern f32 lbl_8029CAE8;
+extern const f32 lbl_8029CAE0;
+extern const f32 lbl_8029CAE8;
 
 /* A reused named struct type forces a genuine 2-word block copy of
  * pos[0]/pos[1] into dst; an anonymous struct at the cast site is

@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x8012D2B4
  * @note Size: 0x1D8
- * @note Match: 78.07% (fuzzy)
+ * @note Match: 86.53% (fuzzy)
  *
  * Confirmed caller: MaybeInitPicwickState (game/PicwickState.c), which
  * passes its own scene's `+0xC` sub-object (`player`) as `actor`
@@ -64,10 +64,10 @@ void SetupActorFogCurveParams(void *actor) {
 /* real return type/usage unconfirmed - this call's own result is unused */
 /* still auto-blob passthrough, not independently landed */
 
-    extern f32 lbl_8029FD80;
-    extern f32 lbl_8029FD88;
-    extern f32 lbl_8029FD8C;
-    extern f32 lbl_8029FD90;
+    extern const f32 lbl_8029FD80;
+    extern const f32 lbl_8029FD88;
+    extern const f32 lbl_8029FD8C;
+    extern const f32 lbl_8029FD90;
 
     f32 sinVal;
     f32 cosVal;

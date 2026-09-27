@@ -5,7 +5,7 @@
 
 extern const f32 kSegmentIntersectZero; /* 0.0f */
 extern const f32 kSegmentIntersectOne; /* small corner-push-scale constant, unconfirmed real value */
-extern f32 lbl_8029ED70; /* Y-band padding constant, unconfirmed real value */
+extern const f32 lbl_8029ED70; /* Y-band padding constant, unconfirmed real value */
 
 /* not independently landed - real signature/behavior unconfirmed. Fills
  * `quad` (4 XZ corners of a footprint, one float3 each, plus a trailing

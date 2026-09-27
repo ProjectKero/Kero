@@ -34,16 +34,16 @@ extern void *g_currentSaveSlot;
 extern void *g_levelData;
 extern const f32 kRsqrtNRCoeffs; /* real {3.0f, 0.5f} pair, see game/Vec3NormalizeH.c */
 extern u8 lbl_8029BD28;
-extern f32 lbl_8029D4B4;
-extern f32 lbl_8029D4C4; /* 0.0f */
-extern f32 lbl_8029D4E4;
-extern f32 lbl_8029D4F0;
-extern f32 lbl_8029D4F4;
+extern const f32 lbl_8029D4B4;
+extern const f32 lbl_8029D4C4; /* 0.0f */
+extern const f32 lbl_8029D4E4;
+extern const f32 lbl_8029D4F0;
+extern const f32 lbl_8029D4F4;
 
 /**
  * @note Address: 0x8004ADBC
  * @note Size: 0xADC
- * @note Match: 85.44%
+ * @note Match: 87.82% (fuzzy)
  *
  * Real 18-state sub-state dispatcher, driven by `arg1->unk74` (referred
  * to below as `sub`, real struct shape not independently confirmed):

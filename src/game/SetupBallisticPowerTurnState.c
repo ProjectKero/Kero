@@ -41,18 +41,18 @@ extern u8 lbl_8016E7B0[]; /* real array shape unconfirmed */
 extern u8 g_levelTable[]; /* per-entry 0x2C-byte record table, real shape unconfirmed */
 extern u8 lbl_8029BD80; /* signed slot index, -1..3 */
 extern u8 lbl_8029C15C[]; /* per-slot index-remap table, real shape unconfirmed */
-extern f32 lbl_8029E9D8;
-extern f32 lbl_8029E9E4;
-extern f32 lbl_8029E9F4;
-extern f32 lbl_8029E9F8;
-extern f32 lbl_8029EA00;
-extern f32 lbl_8029EA04;
-extern f32 lbl_8029EA08;
+extern const f32 lbl_8029E9D8;
+extern const f32 lbl_8029E9E4;
+extern const f32 lbl_8029E9F4;
+extern const f32 lbl_8029E9F8;
+extern const f32 lbl_8029EA00;
+extern const f32 lbl_8029EA04;
+extern const f32 lbl_8029EA08;
 
 /**
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
- * @note Match: 74.43% (fuzzy)
+ * @note Match: 75.89% (fuzzy)
  *
  * Level-state per-turn setup helper, sibling of game/SetupLevelStateTurn.c/
  * game/SetupAimTurnState.c (same aim/turn subsystem shape). Differs from
@@ -275,7 +275,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
              * these values as arguments here either). */
             {
                 register f32 ps_scale, ps_a, ps_b;
-                register f32 *pScale = &lbl_8029E9F8;
+                register const f32 *pScale = &lbl_8029E9F8;
                 register f32 *pF2F4 = (f32 *) ((u8 *) arg0 + 0x2F4);
                 register f32 *pPair1 = (f32 *) ((u8 *) arg0 + 0x2E8);
                 register f32 *pPair2 = (f32 *) ((u8 *) arg0 + 0x2F0);

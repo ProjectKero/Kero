@@ -6,10 +6,10 @@
 #include "game/SharedConstants.h"
 
 extern void *g_levelData;
-extern f32 lbl_8029CAE8;
-extern f32 lbl_8029CB08;
-extern f32 lbl_8029CB10;
-extern f32 lbl_8029CB14;
+extern const f32 lbl_8029CAE8;
+extern const f32 lbl_8029CB08;
+extern const f32 lbl_8029CB10;
+extern const f32 lbl_8029CB14;
 
 #include "game/fn_8004F678.h" /* real canonical 0-arg signature - see that header's own doc comment */
 #include "game/UnitAxes.h"

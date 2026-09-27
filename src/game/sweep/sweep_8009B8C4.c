@@ -41,7 +41,7 @@ void *AllocPadTriggerPopupRecord(void *, s32, void *);
 int strcmp(const char *s1, const char *s2);
 extern char lbl_8014C88C[0xB];
 extern void *lbl_80169B4C[6];
-extern f32 lbl_8029EAF0;
+extern const f32 lbl_8029EAF0;
 
 s32 fn_8009B8C4(MemoryCardConfigContext *arg0) {
     s32 sp10;

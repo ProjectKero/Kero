@@ -11,8 +11,8 @@
 #include "game/Color4f.h"
 
 
-extern f32 lbl_8029EB38; /* SetScreenFadeOverlayThresholds's own trailing e/f args - real role not confirmed */
-extern f32 lbl_8029EB4C;
+extern const f32 lbl_8029EB38; /* SetScreenFadeOverlayThresholds's own trailing e/f args - real role not confirmed */
+extern const f32 lbl_8029EB4C;
 
 #include "game/SetScreenFadeOverlayEasingType.h"
 /* SubmitCardUnmountJob(0)/StopCardWorkerThread(0) (was

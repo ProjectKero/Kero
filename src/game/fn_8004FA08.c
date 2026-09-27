@@ -3,13 +3,13 @@
 #include "game/SharedConstants.h"
 
 extern void *g_levelData;
-extern f32 lbl_8029D8B4; /* real .sdata2 float constant, real value/purpose
+extern const f32 lbl_8029D8B4; /* real .sdata2 float constant, real value/purpose
                            * unconfirmed. */
 
 /**
  * @note Address: 0x8004FA08
  * @note Size: 0x58
- * @note Match: 92.00% (fuzzy)
+ * @note Match: 87.73% (fuzzy)
  *
  * If `g_levelData->0x2A0` (the same "maybe absent" pointer game/
  * fn_8004F678.c's own doc comment documents) is NULL, returns 0.

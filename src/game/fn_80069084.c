@@ -2,7 +2,7 @@
 #include "game/fn_80069084.h"
 
 extern void *g_levelData;
-extern f32 lbl_8029DE60; /* real .sdata2 float constant, real value/purpose
+extern const f32 lbl_8029DE60; /* real .sdata2 float constant, real value/purpose
                            * unconfirmed. */
 
 /**

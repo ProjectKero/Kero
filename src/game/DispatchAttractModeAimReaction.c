@@ -57,31 +57,31 @@
 extern const f32 kHalfPi;
 
 extern u16 lbl_801647A4[]; /* real array shape unconfirmed - halfword-indexed by anim->0x74->0x78 */
-extern f32 lbl_8029E9FC;
-extern f32 lbl_8029E9D8;
-extern f32 lbl_8029E9F4;
-extern f32 lbl_8029E9E4;
-extern f32 lbl_8029EA10;
-extern f32 lbl_8029EA18;
-extern f32 lbl_8029EA38;
-extern f32 lbl_8029EA3C;
-extern f32 lbl_8029EA40;
-extern f32 lbl_8029EA44;
-extern f32 lbl_8029EA48;
-extern f32 lbl_8029EA4C;
-extern f32 lbl_8029EA50;
-extern f32 lbl_8029EA54;
-extern f32 lbl_8029EA58;
-extern f32 lbl_8029EA5C;
-extern f32 lbl_8029EA60;
-extern f32 lbl_8029EA64;
-extern f32 lbl_8029EA68;
-extern f32 lbl_8029EA6C;
+extern const f32 lbl_8029E9FC;
+extern const f32 lbl_8029E9D8;
+extern const f32 lbl_8029E9F4;
+extern const f32 lbl_8029E9E4;
+extern const f32 lbl_8029EA10;
+extern const f32 lbl_8029EA18;
+extern const f32 lbl_8029EA38;
+extern const f32 lbl_8029EA3C;
+extern const f32 lbl_8029EA40;
+extern const f32 lbl_8029EA44;
+extern const f32 lbl_8029EA48;
+extern const f32 lbl_8029EA4C;
+extern const f32 lbl_8029EA50;
+extern const f32 lbl_8029EA54;
+extern const f32 lbl_8029EA58;
+extern const f32 lbl_8029EA5C;
+extern const f32 lbl_8029EA60;
+extern const f32 lbl_8029EA64;
+extern const f32 lbl_8029EA68;
+extern const f32 lbl_8029EA6C;
 
 /**
  * @note Address: 0x80095BFC
  * @note Size: 0x944
- * @note Match: 86.89% (fuzzy)
+ * @note Match: 87.93% (fuzzy)
  *
  * `lbl_8016E77C[3]` - Attract Mode's own dispatch-table slot 3, called as
  * `(ctx, pad, dt)` like every sibling entry (`pad` unused, matching

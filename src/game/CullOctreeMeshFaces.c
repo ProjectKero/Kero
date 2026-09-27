@@ -106,7 +106,7 @@ void CullOctreeMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, void *
     }
 }
 
-extern f32 lbl_8029F128; /* backface-cull dot-product threshold, real value unconfirmed */
+extern const f32 lbl_8029F128; /* backface-cull dot-product threshold, real value unconfirmed */
 
 
 /* Shared triangle/quad face record - both `node`'s +0x4c (triangle) and

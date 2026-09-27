@@ -17,8 +17,8 @@ extern f32 g_colorQuantizeScale255[2]; /* {255.0f, 255.0f} - see game/ActorEvent
  * game/DrawChampionAimRibbon.c's own top comment for why retail keeps a
  * SEPARATE per-translation-unit .sdata2 slot per real MWCC literal-pooling
  * behavior even for an identically-valued constant declared elsewhere). */
-extern f32 lbl_8029D088; /* 0.0f */
-extern f32 lbl_8029D08C; /* 1.0f */
+extern const f32 lbl_8029D088; /* 0.0f */
+extern const f32 lbl_8029D08C; /* 1.0f */
 
 /* Not yet decompiled elsewhere (real address 0x800ABD74, size 0x60). Real
  * 3-argument shape confirmed via this function's own call site (r3=state,

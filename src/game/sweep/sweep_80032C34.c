@@ -7,7 +7,7 @@
 #include "game/sweep/fn_80032C34.h"
 
 void fn_80032C34(void *arg0) {
-    extern f32 kZeroDuration;
+    extern const f32 kZeroDuration;
 
     void *temp_r3;
 

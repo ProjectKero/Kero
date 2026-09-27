@@ -40,16 +40,16 @@
 #include "game/ResolvedCourseHandle.h"
 
 #include "game/ScreenFadeOverlay.h"
-extern f32 lbl_8029D390; /* 0.0 */
-extern f32 lbl_8029D384; /* 1.0 */
-extern f32 lbl_8029D3AC; /* 3.14159274 = pi - fixed initial Y-axis rotation angle for the primary spawned planet actor (the SAME angle as lbl_80168548[0], carousel slot 0's own position - see game/MaybeUpdateCourseSelectSelection.c's own struct-level writeup) */
-extern f32 lbl_8029D3A0;
-extern f32 lbl_8029D3DC;
-extern f32 lbl_8029D380; /* 1.5 */
-extern f32 lbl_8029D400; /* 0.01 */
-extern f32 lbl_8029D3E0; /* 2.5 */
-extern f32 lbl_8029D3F8; /* 1.2 */
-extern f32 lbl_8029D3FC; /* -4.5 */
+extern const f32 lbl_8029D390; /* 0.0 */
+extern const f32 lbl_8029D384; /* 1.0 */
+extern const f32 lbl_8029D3AC; /* 3.14159274 = pi - fixed initial Y-axis rotation angle for the primary spawned planet actor (the SAME angle as lbl_80168548[0], carousel slot 0's own position - see game/MaybeUpdateCourseSelectSelection.c's own struct-level writeup) */
+extern const f32 lbl_8029D3A0;
+extern const f32 lbl_8029D3DC;
+extern const f32 lbl_8029D380; /* 1.5 */
+extern const f32 lbl_8029D400; /* 0.01 */
+extern const f32 lbl_8029D3E0; /* 2.5 */
+extern const f32 lbl_8029D3F8; /* 1.2 */
+extern const f32 lbl_8029D3FC; /* -4.5 */
 
 /* real 5-arg signature confirmed via game/CharacterSelectState.c's own direct call site */
 /* game/LevelStateStrokePlay.c/game/LevelStateAttractMode.c's own local/* real signature, game/fn_800ABFE0.c (no shared header) - forwards (b,c) to AllocRenderSlotFromKey, finishes via SwitchAnimChannel on success */
@@ -64,7 +64,7 @@ extern f32 lbl_8029D3FC; /* -4.5 */
 /**
  * @note Address: 0x80047010
  * @note Size: 0x688
- * @note Match: 79.94% (fuzzy)
+ * @note Match: 80.35% (fuzzy)
  *
  * GAME_STATE_COURSE_SELECT (3)'s real init. Allocates+zeroes the 0x230-byte
  * CourseSelectState blob, resets the scene/font atlases (same

@@ -81,8 +81,8 @@ extern u8 lbl_8016C458[0x14];  /* costume/state remap table, see that same file'
 #include "game/ResolvedCourseHandle.h"
 extern u16 lbl_8029C070;       /* course/table-index selector, see game/GameBoot.c's own use */
 extern const f32 kFloatZero; /* .sdata2:0x8029DFC8 */
-extern f32 lbl_8029E014, lbl_8029E018; /* 3 position/rotation floats, same shape as PicwickState.c/ShopState.c's own SetVec3 callers */
-extern f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitFadeState's own rect/duration floats */
+extern const f32 lbl_8029E014, lbl_8029E018; /* 3 position/rotation floats, same shape as PicwickState.c/ShopState.c's own SetVec3 callers */
+extern const f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitFadeState's own rect/duration floats */
 
 /**
  * @note Address: 0x800710A4
@@ -557,7 +557,7 @@ void MaybeExitResultsState(void) {
 /**
  * @note Address: 0x8007177C
  * @note Size: 0x418
- * @note Match: 74.19% (fuzzy)
+ * @note Match: 74.17% (fuzzy)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `init`. Allocates and zeroes a
  * 0x14D8-byte context blob (`g_resultsScreenContext`, see `game/ResultsStateUpdate.c`/

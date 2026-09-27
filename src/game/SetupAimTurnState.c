@@ -31,17 +31,17 @@
 #define ASM
 #endif
 
-extern f32 lbl_8029E9E4;
-extern f32 lbl_8029E9EC;
-extern f32 lbl_8029E9F0;
-extern f32 lbl_8029E9F4;
-extern f32 lbl_8029EA0C;
-extern f32 lbl_8029EA40;
+extern const f32 lbl_8029E9E4;
+extern const f32 lbl_8029E9EC;
+extern const f32 lbl_8029E9F0;
+extern const f32 lbl_8029E9F4;
+extern const f32 lbl_8029EA0C;
+extern const f32 lbl_8029EA40;
 
 /**
  * @note Address: 0x800966BC
  * @note Size: 0x828
- * @note Match: 86.73% (fuzzy)
+ * @note Match: 86.57% (fuzzy)
  *
  * Real level-state per-turn setup helper for the same "aim/turn"
  * subsystem as game/SetupLevelStateTurn.c/game/UpdateChampionAimPhase.c (sibling
@@ -214,9 +214,9 @@ block_40:
          * own output). */
         if ((s8) M2C_FIELD(arg1, u8 *, 0xD) != 0) {
             register f32 ps_k, ps_tmp1, ps_tmp2, ps_c1, ps_c2, ps_c3;
-            register f32 *pC1 = &lbl_8029E9EC;
-            register f32 *pC2 = &lbl_8029E9E4;
-            register f32 *pC3 = &lbl_8029EA0C;
+            register const f32 *pC1 = &lbl_8029E9EC;
+            register const f32 *pC2 = &lbl_8029E9E4;
+            register const f32 *pC3 = &lbl_8029EA0C;
             register f32 tiltF = (f32) (s8) M2C_FIELD(arg1, s8 *, 0xD);
             register f32 dt = farg0;
             register f32 *p18 = (f32 *) ((u8 *) varR30 + 0x18);
@@ -245,9 +245,9 @@ block_40:
         }
         if ((s8) M2C_FIELD(arg1, u8 *, 0xC) != 0) {
             register f32 ps_k, ps_tmp1, ps_tmp2, ps_c1, ps_c2, ps_c3;
-            register f32 *pC1 = &lbl_8029E9EC;
-            register f32 *pC2 = &lbl_8029E9E4;
-            register f32 *pC3 = &lbl_8029EA0C;
+            register const f32 *pC1 = &lbl_8029E9EC;
+            register const f32 *pC2 = &lbl_8029E9E4;
+            register const f32 *pC3 = &lbl_8029EA0C;
             register f32 tiltF = (f32) (s8) M2C_FIELD(arg1, s8 *, 0xC);
             register f32 dt = farg0;
             register f32 *pC = (f32 *) ((u8 *) varR30 + 0xC);

@@ -34,7 +34,7 @@
  * via both of this function's own call sites. */
 
 extern const f32 kStateFieldC150Zero; /* 0.0f, see game/LevelStateStrokePlay.c's own extern comment */
-extern f32 lbl_8029E8B4;              /* 1.0f, see game/LevelStateUpdateStrokePlay.c's own extern comment */
+extern const f32 lbl_8029E8B4;              /* 1.0f, see game/LevelStateUpdateStrokePlay.c's own extern comment */
 
 /* Shared per-throw aim/resolve micro-state byte, see
  * game/StateByte8029C142Cluster.c - independent of `ctx[0]`, the outer
@@ -42,15 +42,15 @@ extern f32 lbl_8029E8B4;              /* 1.0f, see game/LevelStateUpdateStrokePl
  * UpdateLevelStateStrokePlay. */
 extern f32 lbl_8029C150; /* running per-substate timer, reset to 0.0f on every substate entry */
 extern u8 lbl_8029C155;  /* rotating sub-index (0-3) selecting the case 4/10/11/12/13/18 angle/kind variant */
-extern f32 lbl_8029E8A4;
-extern f32 lbl_8029E8B0;
-extern f32 lbl_8029E8D0;
-extern f32 lbl_8029E8F0; /* D-pad tilt-blend scale constant, sibling of SetupAimTurnState's own lbl_8029E9EC */
-extern f32 lbl_8029E900;
-extern f32 lbl_8029E94C;
-extern f32 lbl_8029E950;
-extern f32 lbl_8029E954;
-extern f32 lbl_8029E958;
+extern const f32 lbl_8029E8A4;
+extern const f32 lbl_8029E8B0;
+extern const f32 lbl_8029E8D0;
+extern const f32 lbl_8029E8F0; /* D-pad tilt-blend scale constant, sibling of SetupAimTurnState's own lbl_8029E9EC */
+extern const f32 lbl_8029E900;
+extern const f32 lbl_8029E94C;
+extern const f32 lbl_8029E950;
+extern const f32 lbl_8029E954;
+extern const f32 lbl_8029E958;
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -61,7 +61,7 @@ extern f32 lbl_8029E958;
 /**
  * @note Address: 0x80092000
  * @note Size: 0xEF0
- * @note Match: 75.40% (fuzzy)
+ * @note Match: 75.63% (fuzzy)
  *
  * `lbl_8016E4BC[1]` - one of StrokePlay's 10 per-"kind" claim/aim/resolve
  * dispatch entries (see game/LevelStateUpdateStrokePlay.c's own
@@ -484,9 +484,9 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                  * stick/substick delta byte, dt, and 3 shared constants. */
                 if (dy != 0) {
                     register f32 ps_k, ps_tmp1, ps_tmp2, ps_c1, ps_c2, ps_c3;
-                    register f32 *pC1 = &lbl_8029E8F0;
-                    register f32 *pC2 = &lbl_8029E8A4;
-                    register f32 *pC3 = &lbl_8029E8D0;
+                    register const f32 *pC1 = &lbl_8029E8F0;
+                    register const f32 *pC2 = &lbl_8029E8A4;
+                    register const f32 *pC3 = &lbl_8029E8D0;
                     register f32 tiltF = (f32) dy;
                     register f32 dtF = dt;
                     register f32 *p18 = (f32 *) ((u8 *) actor + 0x18);
@@ -516,9 +516,9 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                 }
                 if (dx != 0) {
                     register f32 ps_k, ps_tmp1, ps_tmp2, ps_c1, ps_c2, ps_c3;
-                    register f32 *pC1 = &lbl_8029E8F0;
-                    register f32 *pC2 = &lbl_8029E8A4;
-                    register f32 *pC3 = &lbl_8029E8D0;
+                    register const f32 *pC1 = &lbl_8029E8F0;
+                    register const f32 *pC2 = &lbl_8029E8A4;
+                    register const f32 *pC3 = &lbl_8029E8D0;
                     register f32 tiltF = (f32) dx;
                     register f32 dtF = dt;
                     register f32 *pC = (f32 *) ((u8 *) actor + 0xC);

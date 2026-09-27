@@ -5,17 +5,17 @@
 #include "game/ResetThrowResultLayoutPhase1.h"
 
 
-extern f32 lbl_8029DE8C, lbl_8029DE94, lbl_8029DE98, lbl_8029DE9C, lbl_8029DEA4;
-extern f32 lbl_8029DEA8, lbl_8029DEAC, lbl_8029DEB4, lbl_8029DEB8, lbl_8029DEC4;
-extern f32 lbl_8029DEC8, lbl_8029DECC, lbl_8029DED0, lbl_8029DEE8, lbl_8029DEEC;
-extern f32 lbl_8029DEFC, lbl_8029DF48, lbl_8029DF4C, lbl_8029DF50, lbl_8029DF54;
-extern f32 lbl_8029DF58, lbl_8029DF5C, lbl_8029DF60, lbl_8029DF64, lbl_8029DF68;
-extern f32 lbl_8029DEF0, lbl_8029DF6C;
+extern const f32 lbl_8029DE8C, lbl_8029DE94, lbl_8029DE98, lbl_8029DE9C, lbl_8029DEA4;
+extern const f32 lbl_8029DEA8, lbl_8029DEAC, lbl_8029DEB4, lbl_8029DEB8, lbl_8029DEC4;
+extern const f32 lbl_8029DEC8, lbl_8029DECC, lbl_8029DED0, lbl_8029DEE8, lbl_8029DEEC;
+extern const f32 lbl_8029DEFC, lbl_8029DF48, lbl_8029DF4C, lbl_8029DF50, lbl_8029DF54;
+extern const f32 lbl_8029DF58, lbl_8029DF5C, lbl_8029DF60, lbl_8029DF64, lbl_8029DF68;
+extern const f32 lbl_8029DEF0, lbl_8029DF6C;
 
 /**
  * @note Address: 0x8006CE34
  * @note Size: 0x328
- * @note Match: 74.72% (fuzzy)
+ * @note Match: 96.44% (fuzzy)
  *
  * NonMatching: retail batches several `.sdata2` float loads together
  * near the top of the function; this compile interleaves the same loads
@@ -168,7 +168,7 @@ void ResetThrowResultLayoutPhase2(void *sub) {
 /**
  * @note Address: 0x8006D15C
  * @note Size: 0x340
- * @note Match: 78.5% (fuzzy)
+ * @note Match: 92.94% (fuzzy)
  *
  * NonMatching: same reordered-loads-vs-stores shape as the sibling
  * ResetThrowResultLayoutPhase2 above (confirmed via a truly standalone

@@ -48,13 +48,13 @@ extern void *fn_8002F588(void *ctx);
 
 extern void *g_levelData;
 extern MotionTrailBuffer g_motionTrailBuffer;
-extern f32 lbl_8029D504; /* 0.0f */
+extern const f32 lbl_8029D504; /* 0.0f */
 static f32 lbl_80168888[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066667f, 4.8f };
 
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
- * @note Match: 82.15% (fuzzy)
+ * @note Match: 82.74% (fuzzy)
  *
  * Real Champion mode ball/marker sub-state dispatcher (`temp_r30 =
  * arg1->0x74`, dispatching on `temp_r30->0x20`, a 0-8 "phase" byte

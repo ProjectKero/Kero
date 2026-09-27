@@ -17,14 +17,14 @@
 #endif
 
 
-extern f32 lbl_8029E9F0;
-extern f32 lbl_8029E9F4;
-extern f32 lbl_8029E9F8;
+extern const f32 lbl_8029E9F0;
+extern const f32 lbl_8029E9F4;
+extern const f32 lbl_8029E9F8;
 
 /**
  * @note Address: 0x80094F40
  * @note Size: 0x254
- * @note Match: 81.64% (fuzzy)
+ * @note Match: 83.95% (fuzzy)
  *
  * `lbl_8016E77C[6]` - Attract Mode's own dispatch-table slot 6, called as
  * `(ctx, pad, dt)` like every sibling entry (only `ctx`/`dt` actually

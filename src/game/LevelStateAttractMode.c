@@ -52,15 +52,15 @@ extern u8 lbl_8016E728[0x14]; /* character -> g_sfxBanks voice bank index */
 extern u8 g_levelTable[40 * 0x2C]; /* the SAME 40-entry course table game/NewGameSetup.c reads (stride 0x2C) */
 extern u8 lbl_8029BD80; /* NewGameSetup.c's own multi-tick counter, -1 = idle */
 extern s16 lbl_8029C15C[6]; /* NewGameSetup.c's own pre-shuffled course-table index buffer */
-extern f32 lbl_8029E9E0;
-extern f32 lbl_8029E9F4; /* 1.0f, matches game/LevelState.c's own lbl_8029C8DC */
-extern f32 lbl_8029E9F8; /* matches game/LevelState.c's own lbl_8029C8C8 */
+extern const f32 lbl_8029E9E0;
+extern const f32 lbl_8029E9F4; /* 1.0f, matches game/LevelState.c's own lbl_8029C8DC */
+extern const f32 lbl_8029E9F8; /* matches game/LevelState.c's own lbl_8029C8C8 */
 extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStateUpdateAttractMode.c's own use */
 
 /**
  * @note Address: 0x80098018
  * @note Size: 0x5B4
- * @note Match: 81.51% (fuzzy)
+ * @note Match: 82.07% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `init` - a real sibling of
  * game/LevelState.c's InitLevelState: allocates and zeroes the SAME

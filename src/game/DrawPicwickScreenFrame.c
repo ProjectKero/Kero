@@ -45,7 +45,7 @@ extern TexturedRect lbl_8016AF8C[45];
  * "full scale minus accumulator" inverse-alpha (`rate - accumulator`) -
  * confirmed via disasm to be the exact same constant at both sites, not
  * two different unnamed values. */
-extern f32 lbl_8029DBA8;
+extern const f32 lbl_8029DBA8;
 extern f32 lbl_8029DBC8;
 
 

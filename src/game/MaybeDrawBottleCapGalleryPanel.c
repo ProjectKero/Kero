@@ -35,9 +35,9 @@ extern TexturedRect lbl_8016DA20[0x7C];
 
 
 /* -5.0f threshold shared with MaybeUpdateBottleCapGallery */
-extern f32 lbl_8029E790; /* 0.35f */
-extern f32 lbl_8029E78C; /* 0.65f */
-extern f32 lbl_8029E794; /* 255.0f */
+extern const f32 lbl_8029E790; /* 0.35f */
+extern const f32 lbl_8029E78C; /* 0.65f */
+extern const f32 lbl_8029E794; /* 255.0f */
 
 /*
  * Binds the texture of the message-channel render-slot handle

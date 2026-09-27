@@ -2,7 +2,7 @@
 #include "game/MergeAabbTreeRecursive.h"
 
  /* still undecompiled, biggest function in this cluster (0x618 bytes) */
-extern f32 lbl_8029ED50;
+extern const f32 lbl_8029ED50;
 
 typedef struct {
     s32 field0;
@@ -12,7 +12,7 @@ typedef struct {
 /**
  * @note Address: 0x800B2058
  * @note Size: 0x15C
- * @note Match: 97.89% (fuzzy)
+ * @note Match: 97.77% (fuzzy)
  *
  * `a` is `{void *table; u8 pad[4]; s32 count; u8 pad2[4]; Record records[count];}`
  * (records start at a+0x10, each 0x80 bytes - stride confirmed via both

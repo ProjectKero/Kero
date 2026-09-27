@@ -4,12 +4,12 @@
 #include "game/SinPoly.h"
 #include "game/fabsf.h"
 
-extern f32 kMtxExpandZero; /* 0.0f */
-extern f32 kMtxExpandOne;  /* 1.0f */
-extern f32 lbl_8029D328;   /* 2.0f */
-extern f32 lbl_8029D32C;   /* 3.0f */
-extern f32 lbl_8029D330;   /* pi */
-extern f32 lbl_8029D334;   /* 0.5f */
+extern const f32 kMtxExpandZero; /* 0.0f */
+extern const f32 kMtxExpandOne;  /* 1.0f */
+extern const f32 lbl_8029D328;   /* 2.0f */
+extern const f32 lbl_8029D32C;   /* 3.0f */
+extern const f32 lbl_8029D330;   /* pi */
+extern const f32 lbl_8029D334;   /* 0.5f */
 extern f32 lbl_8029BFE8;   /* smallest usable duration */
 
 /**

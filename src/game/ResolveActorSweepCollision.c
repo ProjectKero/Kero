@@ -14,8 +14,8 @@
 #include "game/AlignedMtx44.h"
 #include "game/SharedConstants.h"
 
-extern f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold - see game/ResolveSweepVsCapsuleNode.c */
-extern f32 lbl_8029ED88; /* octree AABB-query padding, unconfirmed real value */
+extern const f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold - see game/ResolveSweepVsCapsuleNode.c */
+extern const f32 lbl_8029ED88; /* octree AABB-query padding, unconfirmed real value */
 
 #if defined(__MWERKS__)
 #define ASM asm

@@ -103,16 +103,16 @@
 
 extern s16 lbl_80169554[]; /* per-hazard marker-callback-index table, indexed by fn_800063B4()'s own return - real element count/shape unconfirmed */
 extern void *g_levelData;
-extern f32 lbl_8029CAD0;
-extern f32 lbl_8029CAD8;
-extern f32 lbl_8029CADC;
-extern f32 lbl_8029CB08;
-extern f32 lbl_8029CB14;
-extern f32 lbl_8029CB64;
-extern f32 lbl_8029CB68;
-extern f32 lbl_8029CB6C;
-extern f32 lbl_8029CB70;
-extern f32 lbl_8029CB74;
+extern const f32 lbl_8029CAD0;
+extern const f32 lbl_8029CAD8;
+extern const f32 lbl_8029CADC;
+extern const f32 lbl_8029CB08;
+extern const f32 lbl_8029CB14;
+extern const f32 lbl_8029CB64;
+extern const f32 lbl_8029CB68;
+extern const f32 lbl_8029CB6C;
+extern const f32 lbl_8029CB70;
+extern const f32 lbl_8029CB74;
 
 /* Still-undecompiled callees OUTSIDE this pass's own scope - signatures
  * inferred strictly from THIS function's own real disasm at each call
@@ -168,7 +168,7 @@ extern f32 lbl_8029CB74;
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 71.41% (fuzzy)
+ * @note Match: 71.57% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState/
  * UpdateSwingCorridorMovementState (same actor movement/collision cluster) - shares their

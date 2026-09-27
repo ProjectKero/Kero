@@ -50,7 +50,7 @@
  * so this table's own per-entry layout still isn't pinned down by this
  * call alone. */
 extern s32 g_textClearColor;
-extern f32 lbl_8029C8DC;
+extern const f32 lbl_8029C8DC;
 
 /**
  * @note Address: 0x8000D284

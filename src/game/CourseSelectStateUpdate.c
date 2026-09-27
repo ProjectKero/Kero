@@ -31,8 +31,8 @@
 #include "game/DrawRenderTree.h"
 
 extern s32 g_frameUpdateSuspended;
-extern f32 lbl_8029D390; /* 0.0 */
-extern f32 lbl_8029D394; /* -1.0 */
+extern const f32 lbl_8029D390; /* 0.0 */
+extern const f32 lbl_8029D394; /* -1.0 */
 extern u32 lbl_80168500[3]; /* real backing storage: game/sweep_data/sweep_data_80167448.c's own `u32 lbl_80168500[3]` (3 pooled floats, unrelated to the substep table which lives right after it at lbl_8016850C) - used here only as a byte-arithmetic base to reach 2 embedded TexturedRect literals inside the neighboring still-opaque `lbl_80168594[0x1D4]` data blob, matching retail's own real (unusual) addressing exactly. */
 
 typedef s32 (*CourseSelectSubstepFn)(CourseSelectState *state, PadSlot *pad, f32 dt);
