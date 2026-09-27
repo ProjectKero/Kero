@@ -35,8 +35,9 @@ void EvaluateCurveChannel(CurveChannel *channel, s32 valueCount, f32 *out, f32 f
         key++;
     }
     next = key + 1;
+    t = frame - key->frame;
     span = next->frame - key->frame;
-    t = (frame - key->frame) / span;
+    t /= span;
 
     if (next->flags != 0) {
         for (i = 0; i < valueCount; i++) {
