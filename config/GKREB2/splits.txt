@@ -329,62 +329,9 @@ game/ActorEventHandlerCluster_8002BE8C.c:
 game/ForwardSpawnEffectParams2.c:
 	.text       start:0x8002C00C end:0x8002C040
 
-game/ActorEventHandlerCluster_8002C040.c:
-	.text       start:0x8002C040 end:0x8002D420
-
-game/ForwardVoidCallToFn800869F8.c:
-	.text       start:0x8002D420 end:0x8002D440
-
-game/ActorEventHandlerCluster_8002D440.c:
-	.text       start:0x8002D440 end:0x8002D474
-
-game/SetGameContextByte0x38D.c:
-	.text       start:0x8002D474 end:0x8002D488
-
-game/ActorEventHandlerCluster_8002D488.c:
-	.text       start:0x8002D488 end:0x8002D9B4
-
-game/ForwardVoidCallToResetTimedEventLog.c:
-	.text       start:0x8002D9B4 end:0x8002D9D4
-
-game/ActorEventHandlerCluster_8002D9D4.c:
-	.text       start:0x8002D9D4 end:0x8002DC04
-
-game/ForwardVoidCallToResetSpawnParamRecordCluster.c:
-	.text       start:0x8002DC04 end:0x8002DC24
-
-game/ActorEventHandlerCluster_8002DC24.c:
-	.text       start:0x8002DC24 end:0x8002E28C
-
-game/ForwardVoidCallToFn80060EFC.c:
-	.text       start:0x8002E28C end:0x8002E2AC
-
-game/ActorEventHandlerCluster_8002E2AC.c:
-	.text       start:0x8002E2AC end:0x8002E5C8
-
-game/ForwardVoidCallToFn8005ADB8.c:
-	.text       start:0x8002E5C8 end:0x8002E5E8
-
-game/ActorEventHandlerCluster_8002E5E8.c:
-	.text       start:0x8002E5E8 end:0x8002E668
-
-game/Nop_8002E668.c:
-	.text       start:0x8002E668 end:0x8002E66C
-
-game/OpSpawnTaskWithResolvedOffset.c:
-	.text       start:0x8002E66C end:0x8002E708
-
-game/InitTaskFromSpawnTemplate.c:
-	.text       start:0x8002E708 end:0x8002E8B0
-
-game/OpFindNthActorByTypeField0x16.c:
-	.text       start:0x8002E8B0 end:0x8002E8FC
-
-game/fn_8002E8FC.c:
-	.text       start:0x8002E8FC end:0x8002E934
-
-game/ActorEventHandlerCluster_8002E934.c:
-	.text       start:0x8002E934 end:0x8002F1A0
+game/ActorEventHandlers_8002C040.c:
+	.text       start:0x8002C040 end:0x8002F1A0
+	.sdata2     start:0x8029CFE0 end:0x8029D010
 
 game/ActorEventForwarders2.c:
 	.text       start:0x8002F1A0 end:0x8002F1E8

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_80140690(f32 a);
+f32 fn_80140690(f32 y, f32 x);
 
 #endif
