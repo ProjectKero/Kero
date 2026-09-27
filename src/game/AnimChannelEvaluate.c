@@ -158,7 +158,7 @@ void EvaluateAnimChannel(void *channelSet, s32 channelIndex, u32 time) {
 /**
  * @note Address: 0x8012AB2C
  * @note Size: 0x74
- * @note Match: 91.72% (fuzzy)
+ * @note Match: 98.62% (fuzzy)
  *
  * Scans channel `channelIndex`'s own keyframe array (same track layout as
  * EvaluateAnimChannel, fn_8012A8F0 - `*(channelSet+4)` is the shared
@@ -209,17 +209,15 @@ f32 *CacheAnimChannelOrigin(void *channelSet, s32 channelIndex) {
     u8 *track = tracksBase + channelIndex * 0x50;
     s32 count = *(s32 *) (track + 0x40);
     u8 *found;
-    s32 tripCount = count - 1;
-    s32 byteOffset = tripCount * 0x10;
-    s32 n;
+    s32 i;
 
-    for (n = tripCount + 1; n > 0; n--) {
-        u8 *kf = *(u8 **) (track + 0x44) + byteOffset;
+    for (i = count - 1; i >= 0; i--) {
+        u8 *kf = *(u8 **) (track + 0x44) + i * 0x10;
+
         if (*(u16 *) (kf + 6) == 0) {
             found = kf;
             goto haveFound;
         }
-        byteOffset -= 0x10;
     }
     found = *(u8 **) (track + 0x44);
 haveFound:
