@@ -493,7 +493,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
- * @note Match: 65.04% (fuzzy)
+ * @note Match: 71.47% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState (same "follow a corridor of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
@@ -529,6 +529,19 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
  * the fn_8012B7E4/ComputeNormalizedDelta cross-product block is transcribed
  * register-for-register without an independently-derived higher-level
  * meaning, same class of gap as game/Vec3NormalizeH.c's own asm blocks.
+ *
+ * Was missing a whole branch (found via disasm re-check): once
+ * `obj->0xb8 >= 0x580` (a THIRD threshold above the `>= 0x50c` one
+ * already handled), calls `fn_800224DC(self, 0xc)` then
+ * `fn_80011944(self, obj, &localVec, 0)` - if it returns 5, copies
+ * the hit position `*lbl_8029C088` into `obj->0x60`, clears
+ * `obj->0x4`, and dispatches event 0x17; if it returns >=0 (but not
+ * 5), sets `self->0x3c = localVec[0] + obj->0x9c`. Retail falls
+ * through from this block straight into the SAME blend code the
+ * `< 0x50c` case uses (not a separate branch) - restructured the
+ * `if/else` into 2 independent `if`s (`>= 0x50c` for the existing
+ * content, `< 0x580` for the blend) to reproduce that fallthrough.
+ * 65.04%->71.47% fuzzy.
  */
 void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0) {
     /* fn_80012E04's real confirmed canonical signature (game/fn_80012E04.h)
@@ -728,7 +741,24 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
                 }
             }
         }
-    } else {
+
+        if (*(u32 *) (obj + 0xB8) >= 0x580U) {
+            f32 hit[3];
+            s32 result;
+
+            fn_800224DC((Actor *) self, 0xc);
+            result = fn_80011944(self, obj, hit, 0);
+
+            if (result == 5) {
+                *(Vec *) (obj + 0x60) = *lbl_8029C088;
+                *(s32 *) (obj + 4) = 0;
+                fn_800224DC((Actor *) self, 0x17);
+            } else if (result >= 0) {
+                *(f32 *) (self + 0x3c) = hit[0] + *(f32 *) (obj + 0x9c);
+            }
+        }
+    }
+    if (*(u32 *) (obj + 0xB8) < 0x580U) {
         register void *pPos = self + 0x38;
         register f32 wA = *(f32 *) (obj + 0xa4);
         register void *vA = self + 0x5c;
