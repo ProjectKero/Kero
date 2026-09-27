@@ -770,8 +770,18 @@ void DetachFlaggedSceneNodes(Scene *scene, CollisionNode *node) {
  *    parameters from the course data and invalidates the GX caches.
  *
  * NonMatching: the fn_8012D48C call builds 0xFFFFFF in r4 instead of r5
- * (a register tiebreak, 5 instructions).
+ * (a register tiebreak, 5 instructions). The trackedObj fn_8013B0A4
+ * call's 128.0f/-8.0f/-32.0f/pi-4 literals now reference their real
+ * pooled constants (lbl_8029ED04/08/0C/10, confirmed via
+ * tools/elfutil.py dolval; no magic-double neighbor) - fuzzy % stays
+ * flat since the metric doesn't score relocation targets, but the
+ * anonymous-vs-named gap is closed.
  */
+extern const f32 lbl_8029ED04; /* 128.0f */
+extern const f32 lbl_8029ED08; /* -8.0f */
+extern const f32 lbl_8029ED0C; /* -32.0f */
+extern const f32 lbl_8029ED10; /* pi/4 */
+
 void fn_800AD458(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoaded)(void)) {
     s32 i;
     void *nextNode;
@@ -797,8 +807,8 @@ void fn_800AD458(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoad
     scene->field0x08 = g_resolvedCourseHandle.field6C;
 
     if (scene->trackedObj != NULL) {
-        fn_8013B0A4(scene->trackedObj, 6, 8, 128.0f, 128.0f, -8.0f,
-                    -32.0f, 0.7853982f);
+        fn_8013B0A4(scene->trackedObj, 6, 8, lbl_8029ED04, lbl_8029ED04, lbl_8029ED08,
+                    lbl_8029ED0C, lbl_8029ED10);
 
         for (i = 0; i < 5 && i < g_resolvedCourseHandle.slotCount; i++) {
             fn_8013A4D4(scene->trackedObj, (s32) scene->field0x50, i,
