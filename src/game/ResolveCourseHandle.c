@@ -20,7 +20,15 @@
 /**
  * @note Address: 0x800A150C
  * @note Size: 0x36C
- * @note Match: 95.58% (fuzzy)
+ * @note Match: 96.50% (fuzzy)
+ *
+ * NonMatching: hoisting `shapeTable`'s own declaration above its
+ * sibling `GameHeapAlloc` call (matching retail's real load-before-
+ * call scheduling for that one field) closed 1 real diff (95.58%->
+ * 96.50%). The remaining ~110-instruction gap is a pervasive register-
+ * rotation tiebreak across the whole function (same locals, different
+ * physical GPRs throughout) - not a quick declaration-order fix,
+ * permuter candidate.
  *
  * First-time decompile of a previously fully-unclaimed gap - the real
  * per-course/state "resolve the raw DVD asset blob into g_resolvedCourseHandle,
@@ -238,10 +246,10 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
         u32 count = ch->shapeRecordCount;
         u32 size = ch->shapeRecordSize;
         u8 *shapeBlobRaw = (u8 *) raw + ch->shapeRecordOffset;
+        ShapeTable *shapeTable = scene->shapeTable;
         u8 *shapeBlob = (u8 *) GameHeapAlloc(size);
         u32 *offsetTable = (u32 *) shapeBlob;
         u8 *record;
-        ShapeTable *shapeTable = scene->shapeTable;
 
         memcpy(shapeBlob, shapeBlobRaw, size);
 
