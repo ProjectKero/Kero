@@ -1529,26 +1529,9 @@ game/MaybeReleaseObjectPoolNodes.c:
 game/ResolveCourseHandle.c:
 	.text       start:0x800A150C end:0x800A1878
 
-game/fn_800A1BE0.c:
-	.text       start:0x800A1BE0 end:0x800A1E6C
-
-game/IsScaleRecordFinished.c:
-	.text       start:0x800A1E6C end:0x800A1F4C
-
-game/AccumulateOptionalFloat.c:
-	.text       start:0x800A20B4 end:0x800A20D8
-
-game/fn_800A20D8.c:
-	.text       start:0x800A20D8 end:0x800A210C
-
-game/GetScaleRecordType.c:
-	.text       start:0x800A210C end:0x800A2114
-
-game/fn_800A2114.c:
-	.text       start:0x800A2114 end:0x800A4AB0
-
-game/ConditionalHeapFree2.c:
-	.text       start:0x800A4AB0 end:0x800A4B30
+game/ScaleRecord.c:
+	.text       start:0x800A1BE0 end:0x800A4B30
+	.sdata2     start:0x8029EC60 end:0x8029ECA0
 
 game/EvaluatePackedCurve.c:
 	.text       start:0x800A4B30 end:0x800A4CAC

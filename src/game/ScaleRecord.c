@@ -1,3 +1,279 @@
+#include <dolphin/types.h>
+#include <dolphin/gx.h>
+#include "game/fn_800A1BE0.h"
+#include "game/Message.h"            /* BindTextTexture */
+#include "game/DrawEngineFlush.h"     /* MaybeResetTevStage/MaybeSetTevStageParam/MaybeFlushChannelState */
+#include "game/CurveKey.h"
+#include "game/RenderPipelineState.h" /* SetRenderOption + RENDER_OPTION_* */
+#include "game/ScaleRecord.h"
+#include "game/fn_800A20D8.h"
+#include "game/GetScaleRecordType.h"
+#include "m2c_macros.h"
+#include "game/GetLanguage.h"
+#include "game/fn_800A2114.h"
+#include "game/sweep_data/sweep_data_801733B0.h"
+#include <string.h>
+#include "game/GameHeap.h"
+
+/*
+ * Draws a ScaleRecord's animated banner as `quadCount` textured quads.
+ *
+ * For each of the record's `count` channel sets, samples its 5 channels at
+ * the record's current frame: sample 0 is the quad's position, samples 1-4
+ * are its 4 corner offsets. The position is scaled by scaleX and offset by
+ * (unk10, unk14) with y flipped; each corner is scaled by scaleY. Then
+ * binds the texture named at `texture`+8 and draws one quad per UV rect.
+ */
+void fn_800A1BE0(ScaleRecord *record, void *texture, FloatUvUvCorners *uvRects, s32 quadCount, f32 depth)
+{
+    f32 samples[5][6];
+    f32 corners[50][8];
+    f32 frame = 30.0f * record->elapsed;
+    f32 *quad = corners[0];
+    f32 x, y, scale;
+    s32 i, j;
+
+    for (i = 0; i < record->count; i++) {
+        for (j = 0; j < 5; j++) {
+            EvaluateCurveChannel(&record->records[i][j], 6, samples[j], frame);
+        }
+        x = samples[0][0] * record->scaleX + record->unk10;
+        samples[0][0] = x;
+        y = -samples[0][1] * record->scaleX + record->unk14;
+        samples[0][1] = y;
+        scale = record->scaleY;
+        quad[0] = scale * samples[1][0] + x;
+        quad[1] = y - scale * samples[1][1];
+        quad[2] = scale * samples[2][0] + x;
+        quad[3] = y - scale * samples[2][1];
+        quad[4] = scale * samples[3][0] + x;
+        quad[5] = y - scale * samples[3][1];
+        quad[6] = scale * samples[4][0] + x;
+        quad[7] = y - scale * samples[4][1];
+        quad += 8;
+    }
+
+    BindTextTexture(((s32 *) texture)[2]);
+    MaybeResetTevStage(0);
+    MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
+    MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4U);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5U);
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0U);
+    MaybeFlushChannelState();
+
+    GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
+    quad = corners[0];
+    for (i = 0; i < quadCount; i++) {
+        GXPosition3f32(quad[0], quad[1], depth);
+        GXTexCoord2s16(uvRects->u0, uvRects->v0);
+        GXPosition3f32(quad[2], quad[3], depth);
+        GXTexCoord2s16(uvRects->u1, uvRects->v0);
+        GXPosition3f32(quad[4], quad[5], depth);
+        GXTexCoord2s16(uvRects->u1, uvRects->v1);
+        GXPosition3f32(quad[6], quad[7], depth);
+        GXTexCoord2s16(uvRects->u0, uvRects->v1);
+        quad += 8;
+        uvRects++;
+    }
+    GXEnd();
+}
+
+/**
+ * @note Address: 0x800A1E6C
+ * @note Size: 0x30
+ * @note Match: 100% (fuzzy)
+ *
+ * Returns TRUE if `arg0` is a live/in-use ScaleRecord: non-NULL, with a
+ * nonzero `type` and a nonzero `count`. Used alongside
+ * IsScaleRecordFinished below by callers such as ResultsStateUpdate.c's
+ * per-player widget tick loop to gate "still animating" work on an
+ * active-but-not-yet-finished record.
+ */
+s32 IsScaleRecordActive(ScaleRecord *arg0) {
+    if ((arg0 != NULL) && (arg0->type != 0) && (arg0->count != 0)) {
+        return 1;
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x800A1E9C
+ * @note Size: 0xB0
+ * @note Match: 100% (fuzzy)
+ *
+ * Retail never keeps `rec` live across all 5 checkpoint checks below:
+ * it re-derives `arg0[i]->+0x20` from scratch for checks 2-5 instead
+ * of reusing the pointer from check 1 - do not hoist that read.
+ *
+ * The "has this fn_800A2114/MaybeAppendCurveSampleRef descriptor's
+ * pointer-list schedule finished?" check - the only consumer that reads
+ * the contents of the records that descriptor family points at (both
+ * fn_800A2114 and MaybeAppendCurveSampleRef only ever collect/store the
+ * raw pointers, never dereference them). Called from 6 sites project-wide
+ * (game/UpdateChampionCompletionPhase.c among them), all passing the same
+ * kind of "resolved course handle" pointer fn_800A2114 fills.
+ *
+ * `arg0` NULL is treated as an automatic pass (returns TRUE). Otherwise:
+ * reads the descriptor's own u16 "count" field (+0x1A, the same field
+ * MaybeAppendCurveSampleRef increments) and a single f32 at +0x0 - a
+ * plain per-frame elapsed-time accumulator living at the START of this
+ * same "resolved course handle" blob (see game/AccumulateOptionalFloat.c),
+ * incremented by delta-time every frame independent of this curve/
+ * descriptor subsystem. Multiplying that elapsed-seconds value by
+ * `30.0f` (30.0f) and truncating to an integer converts it to an
+ * elapsed FRAME COUNT - i.e. this is a timed-schedule gate, not a curve
+ * evaluation.
+ *
+ * If count <= 0, automatic pass. Otherwise walks the descriptor's own
+ * capped pointer array (+0x20, one raw record pointer per entry, exactly
+ * `count` of them) and, for EACH referenced record, checks 5 different
+ * SIGNED 16-BIT fields at a fixed arithmetic offset sequence (+0x2, +0xA,
+ * +0x12, +0x1A, +0x22 - each exactly 8 bytes past the last) against the
+ * elapsed-frame-count threshold: if ANY of the 5 exceeds it, returns
+ * FALSE immediately (schedule not yet complete). Only once every
+ * referenced record's every one of its 5 checkpoints has elapsed does
+ * this return TRUE.
+ *
+ * Each record is a set of 5 CurveChannels; the check is each channel's
+ * lastFrame. */
+s32 IsScaleRecordFinished(ScaleRecord *arg0) {
+    if (arg0 != NULL) {
+        s32 count = arg0->count;
+        s32 threshold = (s32) (30.0f * arg0->elapsed);
+        s32 i;
+
+        for (i = 0; i < count; i++) {
+            if (arg0->records[i][0].lastFrame > threshold) {
+                return FALSE;
+            }
+            if (arg0->records[i][1].lastFrame > threshold) {
+                return FALSE;
+            }
+            if (arg0->records[i][2].lastFrame > threshold) {
+                return FALSE;
+            }
+            if (arg0->records[i][3].lastFrame > threshold) {
+                return FALSE;
+            }
+            if (arg0->records[i][4].lastFrame > threshold) {
+                return FALSE;
+            }
+        }
+    }
+    return TRUE;
+}
+
+
+/**
+ * @note Address: 0x800A1F4C
+ * @note Size: 0x168
+ * @note Match: 100.00% (fuzzy)
+ *
+ * For each of `record`'s entries, evaluates its five curve channels at the
+ * record's current frame and writes four (x, y) corners to `out` (eight
+ * floats per entry). Channel 0 is the origin, scaled by `scaleX` and moved
+ * by (`unk10`, `unk14`); channels 1-4 are the corners' offsets from it,
+ * scaled by `scaleY`. Y is negated (curve space is Y-up).
+ */
+void EvaluateScaleRecordCorners(ScaleRecord *record, f32 *out) {
+    f32 frame = 30.0f * record->elapsed;
+    s32 i;
+
+    for (i = 0; i < record->count; i++) {
+        f32 values[5][6];
+        s32 c;
+
+        for (c = 0; c < 5; c++) {
+            EvaluateCurveChannel(&record->records[i][c], 6, values[c], frame);
+        }
+        values[0][0] = values[0][0] * record->scaleX + record->unk10;
+        values[0][1] = -values[0][1] * record->scaleX + record->unk14;
+
+        out[0] = record->scaleY * values[1][0] + values[0][0];
+        out[1] = -(record->scaleY * values[1][1] - values[0][1]);
+        out[2] = record->scaleY * values[2][0] + values[0][0];
+        out[3] = -(record->scaleY * values[2][1] - values[0][1]);
+        out[4] = record->scaleY * values[3][0] + values[0][0];
+        out[5] = -(record->scaleY * values[3][1] - values[0][1]);
+        out[6] = record->scaleY * values[4][0] + values[0][0];
+        out[7] = -(record->scaleY * values[4][1] - values[0][1]);
+        out += 8;
+    }
+}
+
+/**
+ * @note Address: 0x800A20B4
+ * @note Size: 0x18
+ * @note Match: 100% (fuzzy)
+ *
+ * Adds `farg0` into `*arg0`, but only if `arg0` is non-NULL - a
+ * null-safe float accumulator. Confirmed caller is
+ * game/LevelStateUpdate.c, which passes a pointer read from
+ * `ctx+0x85F4` and the per-frame delta time (lbl_8029C9A0).
+ */
+void AccumulateOptionalFloat(f32 *arg0, f32 farg0) {
+    if (arg0 != NULL) {
+        *arg0 += farg0;
+    }
+}
+
+/**
+ * @note Address: 0x800A20CC
+ * @note Size: 0x10
+ * @note Match: 100% (fuzzy)
+ *
+ * Stores farg0/farg1 into arg0[4] and arg0[5].
+ */
+void fn_800A20CC(f32 *arg0, f32 farg0, f32 farg1) {
+    arg0[4] = farg0;
+    arg0[5] = farg1;
+}
+
+/**
+ * @note Address: 0x800A20D8
+ * @note Size: 0x34
+ * @note Match: 100% (fuzzy)
+ *
+ * Appends a channel set (5 CurveChannels) to a ScaleRecord's list: returns
+ * FALSE if the list is full (count == capacity), otherwise stores the
+ * pointer, increments count and returns TRUE. fn_800A2114 is the only
+ * caller and ignores the result.
+ */
+
+BOOL MaybeAppendCurveSampleRef(ScaleRecord *dest, void *src) {
+    u16 count = dest->count;
+    u16 capacity = dest->capacity;
+
+    if (count < capacity) {
+        dest->count = count + 1;
+        dest->records[count] = src;
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/**
+ * @note Address: 0x800A210C
+ * @note Size: 0x8
+ * @note Match: 100% (fuzzy)
+ *
+ * Reads back the `type` tag fn_800A2114 stores after (re)building a
+ * ScaleRecord's curve-sample-reference list (see fn_800A2114.c's own header
+ * for the full writeup, and game/ScaleRecord.h for the real struct) - lets
+ * callers cheaply check "is this ScaleRecord already built as type N" before
+ * paying to rebuild it (see the 4 real call sites in game/fn_8000E3A4.c, all
+ * `GetScaleRecordType(record) != <type>` guards immediately followed by
+ * `fn_800A2114(record, <type>...)` on failure). `record` is the pointer this
+ * project already calls a "ScaleRecord" (see game/ConditionalHeapFree2.c's
+ * AllocScaleRecord) - NOT a plain integer id, correcting a stale caller-side
+ * declaration that had mis-typed this same pointer as `s32 bannerId`.
+ */
+u16 GetScaleRecordType(ScaleRecord *record) {
+    return record->type;
+}
+
 /**
  * @note Address: 0x800A2114
  * @note Size: 0x299C
@@ -53,28 +329,7 @@
  * byte-identical. MaybeAppendCurveSampleRef (called 687 times here) is a
  * separate, smaller function - landed TRUE 100%, see game/fn_800A20D8.c's
  * own header for the full writeup. */
-#include <dolphin/types.h>
-#include "m2c_macros.h"
-#include "game/GetLanguage.h"
-#include "game/ScaleRecord.h"
-#include "game/fn_800A20D8.h"
-#include "game/fn_800A2114.h"
-#include "game/sweep_data/sweep_data_801733B0.h"
 
-extern const f32 kScaleOne;
-extern const f32 lbl_8029EC68;
-extern const f32 lbl_8029EC6C;
-extern const f32 lbl_8029EC70;
-extern const f32 lbl_8029EC74;
-extern const f32 lbl_8029EC78;
-extern const f32 lbl_8029EC7C;
-extern const f32 lbl_8029EC80;
-extern const f32 lbl_8029EC84;
-extern const f32 lbl_8029EC88;
-extern const f32 lbl_8029EC8C;
-extern const f32 lbl_8029EC90;
-extern const f32 lbl_8029EC94;
-extern const f32 lbl_8029EC98;
 extern f32 lbl_8014C9A0[12];
 
 
@@ -140,8 +395,8 @@ void fn_800A2114(ScaleRecord *arg0, u16 arg1, s32 arg2) {
     case 1:                                         /* switch 1 */
         memset(arg0, 0, sizeof(ScaleRecord));
         arg0->capacity = 0x19;
-        arg0->scaleY = kScaleOne;
-        arg0->scaleX = kScaleOne;
+        arg0->scaleY = 1.0f;
+        arg0->scaleX = 1.0f;
         switch (language) {                         /* switch 2; irregular */
         case 0:                                     /* switch 2 */
             MaybeAppendCurveSampleRef(arg0, row0 + 0x2e50);
@@ -200,14 +455,14 @@ void fn_800A2114(ScaleRecord *arg0, u16 arg1, s32 arg2) {
         }
         arg0->scaleX = local[language * 2];
         arg0->scaleY = local[language * 2 + 1];
-        arg0->unk10 = lbl_8029EC68;
-        arg0->unk14 = lbl_8029EC6C;
+        arg0->unk10 = 320.0f;
+        arg0->unk14 = 240.0f;
         break;
     case 2:                                         /* switch 1 */
         memset(arg0, 0, sizeof(ScaleRecord));
         arg0->capacity = 0x19;
-        arg0->scaleY = kScaleOne;
-        arg0->scaleX = kScaleOne;
+        arg0->scaleY = 1.0f;
+        arg0->scaleX = 1.0f;
         switch (language) {                         /* switch 3; irregular */
         case 0:                                     /* switch 3 */
             MaybeAppendCurveSampleRef(arg0, row1 + 0x189c);
@@ -294,14 +549,14 @@ void fn_800A2114(ScaleRecord *arg0, u16 arg1, s32 arg2) {
         }
         arg0->scaleX = local[language * 2];
         arg0->scaleY = local[language * 2 + 1];
-        arg0->unk10 = lbl_8029EC68;
-        arg0->unk14 = lbl_8029EC6C;
+        arg0->unk10 = 320.0f;
+        arg0->unk14 = 240.0f;
         break;
     case 4:                                         /* switch 1 */
         memset(arg0, 0, sizeof(ScaleRecord));
         arg0->capacity = 0x19;
-        arg0->scaleY = kScaleOne;
-        arg0->scaleX = kScaleOne;
+        arg0->scaleY = 1.0f;
+        arg0->scaleX = 1.0f;
         switch (language) {                         /* switch 4; irregular */
         case 0:                                     /* switch 4 */
             MaybeAppendCurveSampleRef(arg0, row3 - 0xd4);
@@ -309,10 +564,10 @@ void fn_800A2114(ScaleRecord *arg0, u16 arg1, s32 arg2) {
             MaybeAppendCurveSampleRef(arg0, row3 - 0x84);
             MaybeAppendCurveSampleRef(arg0, row3 - 0x5c);
             MaybeAppendCurveSampleRef(arg0, row3 - 0x34);
-            arg0->scaleX = lbl_8029EC70;
-            arg0->scaleY = lbl_8029EC70;
-            arg0->unk10 = lbl_8029EC68;
-            arg0->unk14 = lbl_8029EC6C;
+            arg0->scaleX = 72.0f;
+            arg0->scaleY = 72.0f;
+            arg0->unk10 = 320.0f;
+            arg0->unk14 = 240.0f;
             break;
         case 1:                                     /* switch 4 */
             MaybeAppendCurveSampleRef(arg0, row3 + 0x3bc4);
@@ -321,10 +576,10 @@ void fn_800A2114(ScaleRecord *arg0, u16 arg1, s32 arg2) {
             MaybeAppendCurveSampleRef(arg0, row3 + 0x3c3c);
             MaybeAppendCurveSampleRef(arg0, row3 + 0x3c64);
             MaybeAppendCurveSampleRef(arg0, row3 + 0x3c8c);
-            arg0->scaleX = lbl_8029EC70;
-            arg0->scaleY = lbl_8029EC70;
-            arg0->unk10 = lbl_8029EC68;
-            arg0->unk14 = lbl_8029EC6C;
+            arg0->scaleX = 72.0f;
+            arg0->scaleY = 72.0f;
+            arg0->unk10 = 320.0f;
+            arg0->unk14 = 240.0f;
             break;
         case 2:                                     /* switch 4 */
             MaybeAppendCurveSampleRef(arg0, row4 - 0x7334);
@@ -335,10 +590,10 @@ void fn_800A2114(ScaleRecord *arg0, u16 arg1, s32 arg2) {
             MaybeAppendCurveSampleRef(arg0, row4 - 0x726c);
             MaybeAppendCurveSampleRef(arg0, row4 - 0x7244);
             MaybeAppendCurveSampleRef(arg0, row4 - 0x721c);
-            arg0->scaleX = lbl_8029EC70;
-            arg0->scaleY = lbl_8029EC70;
-            arg0->unk10 = lbl_8029EC68;
-            arg0->unk14 = lbl_8029EC6C;
+            arg0->scaleX = 72.0f;
+            arg0->scaleY = 72.0f;
+            arg0->unk10 = 320.0f;
+            arg0->unk14 = 240.0f;
             break;
         case 3:                                     /* switch 4 */
             MaybeAppendCurveSampleRef(arg0, row4 - 0xd94);
@@ -353,8 +608,8 @@ void fn_800A2114(ScaleRecord *arg0, u16 arg1, s32 arg2) {
             MaybeAppendCurveSampleRef(arg0, row4 - 0xc2c);
             arg0->scaleX = local[language * 2];
             arg0->scaleY = local[language * 2 + 1];
-            arg0->unk10 = lbl_8029EC68;
-            arg0->unk14 = lbl_8029EC6C;
+            arg0->unk10 = 320.0f;
+            arg0->unk14 = 240.0f;
             break;
         case 4:                                     /* switch 4 */
             MaybeAppendCurveSampleRef(arg0, row4 + 0x4414);
@@ -367,8 +622,8 @@ void fn_800A2114(ScaleRecord *arg0, u16 arg1, s32 arg2) {
             MaybeAppendCurveSampleRef(arg0, row4 + 0x452c);
             arg0->scaleX = local[language * 2];
             arg0->scaleY = local[language * 2 + 1];
-            arg0->unk10 = lbl_8029EC68;
-            arg0->unk14 = lbl_8029EC6C;
+            arg0->unk10 = 320.0f;
+            arg0->unk14 = 240.0f;
             break;
         case 5:                                     /* switch 4 */
             MaybeAppendCurveSampleRef(arg0, row5 - 0x6a94);
@@ -381,8 +636,8 @@ void fn_800A2114(ScaleRecord *arg0, u16 arg1, s32 arg2) {
             MaybeAppendCurveSampleRef(arg0, row5 - 0x697c);
             arg0->scaleX = local[language * 2];
             arg0->scaleY = local[language * 2 + 1];
-            arg0->unk10 = lbl_8029EC68;
-            arg0->unk14 = lbl_8029EC6C;
+            arg0->unk10 = 320.0f;
+            arg0->unk14 = 240.0f;
             break;
         }
         break;
@@ -398,25 +653,25 @@ void fn_800A2114(ScaleRecord *arg0, u16 arg1, s32 arg2) {
 block_54:
                 memset(arg0, 0, sizeof(ScaleRecord));
                 arg0->capacity = 0x19;
-                arg0->scaleY = kScaleOne;
-                arg0->scaleX = kScaleOne;
+                arg0->scaleY = 1.0f;
+                arg0->scaleX = 1.0f;
                 MaybeAppendCurveSampleRef(arg0, row0 + 0xb2c);
                 MaybeAppendCurveSampleRef(arg0, row0 + 0xb54);
-                arg0->scaleX = lbl_8029EC74;
-                arg0->scaleY = lbl_8029EC78;
-                arg0->unk10 = lbl_8029EC68;
-                arg0->unk14 = lbl_8029EC6C;
+                arg0->scaleX = 128.0f;
+                arg0->scaleY = 112.0f;
+                arg0->unk10 = 320.0f;
+                arg0->unk14 = 240.0f;
             }
         } else {
             memset(arg0, 0, sizeof(ScaleRecord));
             arg0->capacity = 0x19;
-            arg0->scaleY = kScaleOne;
-            arg0->scaleX = kScaleOne;
+            arg0->scaleY = 1.0f;
+            arg0->scaleX = 1.0f;
             MaybeAppendCurveSampleRef(arg0, row0 + 0x1128);
-            arg0->scaleX = lbl_8029EC74;
-            arg0->scaleY = lbl_8029EC78;
-            arg0->unk10 = lbl_8029EC68;
-            arg0->unk14 = lbl_8029EC7C;
+            arg0->scaleX = 128.0f;
+            arg0->scaleY = 112.0f;
+            arg0->unk10 = 320.0f;
+            arg0->unk14 = 290.0f;
         }
         break;
     case 10:                                        /* switch 1 */
@@ -426,8 +681,8 @@ block_54:
     case 14:                                        /* switch 1 */
         memset(arg0, 0, sizeof(ScaleRecord));
         arg0->capacity = 0x19;
-        arg0->scaleY = kScaleOne;
-        arg0->scaleX = kScaleOne;
+        arg0->scaleY = 1.0f;
+        arg0->scaleX = 1.0f;
         switch (language) {                         /* switch 5; irregular */
         case 0:                                     /* switch 5 */
             MaybeAppendCurveSampleRef(arg0, row5 + 0x2e5c);
@@ -807,76 +1062,76 @@ block_54:
             }
             break;
         }
-        arg0->scaleX = lbl_8029EC80;
-        arg0->scaleY = lbl_8029EC80;
-        arg0->unk10 = lbl_8029EC68;
-        arg0->unk14 = lbl_8029EC6C;
+        arg0->scaleX = 160.0f;
+        arg0->scaleY = 160.0f;
+        arg0->unk10 = 320.0f;
+        arg0->unk14 = 240.0f;
         break;
     case 15:                                        /* switch 1 */
         memset(arg0, 0, sizeof(ScaleRecord));
         arg0->capacity = 0x19;
-        arg0->scaleY = kScaleOne;
-        arg0->scaleX = kScaleOne;
+        arg0->scaleY = 1.0f;
+        arg0->scaleX = 1.0f;
         MaybeAppendCurveSampleRef(arg0, row10 + 0x5d30);
-        arg0->scaleX = lbl_8029EC84;
-        arg0->scaleY = lbl_8029EC70;
-        arg0->unk10 = lbl_8029EC88;
-        arg0->unk14 = lbl_8029EC88;
+        arg0->scaleX = 168.0f;
+        arg0->scaleY = 72.0f;
+        arg0->unk10 = 0.0f;
+        arg0->unk14 = 0.0f;
         break;
     case 16:                                        /* switch 1 */
         memset(arg0, 0, sizeof(ScaleRecord));
         arg0->capacity = 0x19;
-        arg0->scaleY = kScaleOne;
-        arg0->scaleX = kScaleOne;
+        arg0->scaleY = 1.0f;
+        arg0->scaleX = 1.0f;
         MaybeAppendCurveSampleRef(arg0, row10 + 0x6070);
-        arg0->scaleX = lbl_8029EC8C;
-        arg0->scaleY = lbl_8029EC70;
-        arg0->unk10 = lbl_8029EC88;
-        arg0->unk14 = lbl_8029EC88;
+        arg0->scaleX = 216.0f;
+        arg0->scaleY = 72.0f;
+        arg0->unk10 = 0.0f;
+        arg0->unk14 = 0.0f;
         break;
     case 17:                                        /* switch 1 */
         memset(arg0, 0, sizeof(ScaleRecord));
         arg0->capacity = 0x19;
-        arg0->scaleY = kScaleOne;
-        arg0->scaleX = kScaleOne;
+        arg0->scaleY = 1.0f;
+        arg0->scaleX = 1.0f;
         MaybeAppendCurveSampleRef(arg0, row10 + 0x63dc);
-        arg0->scaleX = lbl_8029EC90;
-        arg0->scaleY = lbl_8029EC70;
-        arg0->unk10 = lbl_8029EC88;
-        arg0->unk14 = lbl_8029EC88;
+        arg0->scaleX = 120.0f;
+        arg0->scaleY = 72.0f;
+        arg0->unk10 = 0.0f;
+        arg0->unk14 = 0.0f;
         break;
     case 18:                                        /* switch 1 */
         memset(arg0, 0, sizeof(ScaleRecord));
         arg0->capacity = 0x19;
-        arg0->scaleY = kScaleOne;
-        arg0->scaleX = kScaleOne;
+        arg0->scaleY = 1.0f;
+        arg0->scaleX = 1.0f;
         MaybeAppendCurveSampleRef(arg0, row10 + 0x63dc);
-        arg0->scaleX = lbl_8029EC94;
-        arg0->scaleY = lbl_8029EC70;
-        arg0->unk10 = lbl_8029EC88;
-        arg0->unk14 = lbl_8029EC88;
+        arg0->scaleX = 150.0f;
+        arg0->scaleY = 72.0f;
+        arg0->unk10 = 0.0f;
+        arg0->unk14 = 0.0f;
         break;
     case 19:                                        /* switch 1 */
         memset(arg0, 0, sizeof(ScaleRecord));
         arg0->capacity = 0x19;
-        arg0->scaleY = kScaleOne;
-        arg0->scaleX = kScaleOne;
+        arg0->scaleY = 1.0f;
+        arg0->scaleX = 1.0f;
         MaybeAppendCurveSampleRef(arg0, row10 + 0x63dc);
-        arg0->scaleX = lbl_8029EC98;
-        arg0->scaleY = lbl_8029EC70;
-        arg0->unk10 = lbl_8029EC88;
-        arg0->unk14 = lbl_8029EC88;
+        arg0->scaleX = 136.0f;
+        arg0->scaleY = 72.0f;
+        arg0->unk10 = 0.0f;
+        arg0->unk14 = 0.0f;
         break;
     case 20:                                        /* switch 1 */
         memset(arg0, 0, sizeof(ScaleRecord));
         arg0->capacity = 0x19;
-        arg0->scaleY = kScaleOne;
-        arg0->scaleX = kScaleOne;
+        arg0->scaleY = 1.0f;
+        arg0->scaleX = 1.0f;
         MaybeAppendCurveSampleRef(arg0, row10 + 0x63dc);
-        arg0->scaleX = lbl_8029EC98;
-        arg0->scaleY = lbl_8029EC70;
-        arg0->unk10 = lbl_8029EC88;
-        arg0->unk14 = lbl_8029EC88;
+        arg0->scaleX = 136.0f;
+        arg0->scaleY = 72.0f;
+        arg0->unk10 = 0.0f;
+        arg0->unk14 = 0.0f;
         break;
     case 21:                                        /* switch 1 */
     case 22:                                        /* switch 1 */
@@ -885,8 +1140,8 @@ block_54:
     case 25:                                        /* switch 1 */
         memset(arg0, 0, sizeof(ScaleRecord));
         arg0->capacity = 0x19;
-        arg0->scaleY = kScaleOne;
-        arg0->scaleX = kScaleOne;
+        arg0->scaleY = 1.0f;
+        arg0->scaleX = 1.0f;
         switch ((s32) arg1) {                       /* switch 11; irregular */
         case 21:                                    /* switch 11 */
             switch (language) {                     /* switch 12; irregular */
@@ -1187,11 +1442,50 @@ block_54:
             }
             break;
         }
-        arg0->scaleX = lbl_8029EC80;
-        arg0->scaleY = lbl_8029EC80;
-        arg0->unk10 = lbl_8029EC68;
-        arg0->unk14 = lbl_8029EC6C;
+        arg0->scaleX = 160.0f;
+        arg0->scaleY = 160.0f;
+        arg0->unk10 = 320.0f;
+        arg0->unk14 = 240.0f;
         break;
     }
     arg0->type = arg1;
+}
+
+/**
+ * @note Address: 0x800A4AB0
+ * @note Size: 0x28
+ * @note Match: 100% (fuzzy)
+ *
+ * Byte-for-byte identical shape to ConditionalHeapFree
+ * (game/ConditionalHeapFree.c), just at a different address.
+ */
+void MaybeConditionalHeapFree2(void *ptr) {
+    if (ptr != 0) {
+        GameHeapFree(ptr);
+    }
+}
+
+/**
+ * @note Address: 0x800A4AD8
+ * @note Size: 0x58
+ * @note Match: 100% (fuzzy)
+ *
+ * Allocates and zero-initializes a real `ScaleRecord` (0x88 bytes, see
+ * game/ScaleRecord.h for the full confirmed field layout and lifecycle
+ * writeup), then sets its `capacity` to 0x19 (25) and its `scaleX`/ `scaleY`
+ * to 1.0f each. Real logic:s, auto_01_800901FC_text.s,
+ * auto_01_80094F40_text.s) in addition to the many already-landed
+ * `ScaleRecord *ctx->...` allocation sites project-wide
+ * (game/LevelStateAttractMode.c/LevelStateStrokePlay.c/ResultsState.c).
+ */
+ScaleRecord *AllocScaleRecord(void) {
+    ScaleRecord *record = (ScaleRecord *) GameHeapAlloc(sizeof(ScaleRecord));
+
+    if (record != NULL) {
+        memset(record, 0, sizeof(ScaleRecord));
+        record->capacity = 0x19;
+        record->scaleY = 1.0f;
+        record->scaleX = 1.0f;
+    }
+    return record;
 }
