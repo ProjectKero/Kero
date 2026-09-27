@@ -3,12 +3,10 @@
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
+#include "musyx/musyx.h"
+#include "game/sweep_800CD5B4.h"
 
-void ForwardToSndRemoveEmitter(void) {
-    M2C_UNK sndRemoveEmitter();                              /* extern */
-
-    sndRemoveEmitter();
-
+void ForwardToSndRemoveEmitter(SND_EMITTER *emitter) {
+    sndRemoveEmitter(emitter);
 }
 

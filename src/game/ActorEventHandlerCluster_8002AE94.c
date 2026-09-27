@@ -579,27 +579,13 @@ void OpForwardActorInitValue12(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002B5C4
  * @note Size: 0x24
- * @note Match: 88.9% (1 of 9 instructions differ)
+ * @note Match: 100.00% (fuzzy)
  *
- * Forwards to ForwardToThunk800CD3A8 (real signature confirmed 0-arg,
- * same shape as OpForwardActorInitValue, game/ForwardActorInitValue.c).
- * Reached through the g_actorEventOpcodeTable dispatch table
- * (0x80166C58, 508 entries).
- *
- * Retail still computes `*(ctx-4)` right before the call even though
- * it's never passed anywhere/read - a genuine dead load, not a hidden
- * argument (ForwardToThunk800CD3A8's own real signature is confirmed
- * 0-arg via its own body). `volatile` forces MWCC to keep the load
- * instead of eliminating it - this file is a merged multi-function
- * split with a fixed total size, so silently DROPPING the instruction
- * (shrinking this function by 4 bytes) shifts every later function's
- * address within the file and corrupts the whole rest of the linked
- * DOL, confirmed via a full from-scratch rebuild - not just a
- * per-function match-quality question. Remaining 1-instruction residual
- * is a register choice (r3 vs r0) for the now-dead loaded value - a
- * pure tiebreak, not chased further.
+ * Forwards the top argument-stack value (a sound voice ID) to
+ * ForwardToThunk800CD3A8, which keys that voice off. Reached through the
+ * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue36(ActorEventRecord *unused, void *ctx) {
-    (void) *(volatile s32 *) ((u8 *) ctx - 4);
-    ForwardToThunk800CD3A8();
+    s32 *stack = (s32 *) ctx;
+    ForwardToThunk800CD3A8(stack[-1]);
 }

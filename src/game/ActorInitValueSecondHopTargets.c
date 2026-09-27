@@ -5,14 +5,13 @@
 #include "game/fn_800CD068.h"
 #include "game/fn_800CBD58.h"
 
+#include "game/ActorInitValueSecondHopTargets.h"
 #include "game/sweep_800CD5B4.h"
 
 /**
  * @note Address: 0x800CBD38
  * @note Size: 0xA0 (4 functions)
- * @note Match: 92.31% (fuzzy, whole-cluster average; ForwardToFn800CD028/
- *   fn_800CBD58 are individually 100%, ForwardOffsetToThunk800CD5B4 80%,
- *   ForwardToThunk800CD3A8 87.5%)
+ * @note Match: 100.00% (fuzzy)
  *
  * Graduated out of game/sweep/sweep_800CBD38.c. 2 of these 4 functions have
  * confirmed real callers, already landed elsewhere in the project, that
@@ -47,22 +46,10 @@ void fn_800CBD58(Scene *scene) {
     fn_800CD068(view, view, &view->camera.forward, &view->camera.up, scene->frameDt);
 }
 
-void ForwardOffsetToThunk800CD5B4(s32 *arg0) {
-    /* Real callee is confirmed 0-arg - this offset is a genuine dead
-     * computation retail's own compiled bytes still perform before the
-     * call (same shape as game/ActorEventHandlerCluster_8002AE94.c's
-     * own OpForwardActorInitValue36); `volatile` keeps the load instead
-     * of letting the optimizer eliminate it, preserving this Matching
-     * file's exact compiled size. */
-    ForwardToSndRemoveEmitter();
+void ForwardOffsetToThunk800CD5B4(Actor *actor) {
+    ForwardToSndRemoveEmitter((SND_EMITTER *) ((u8 *) actor->extraData + 4));
 }
 
-void ForwardToThunk800CD3A8(void) {
-    /* ForwardToSndFXKeyOff is genuinely 1-arg
-     * (SND_VOICEID) - see its own header - but this thunk's own real
-     * signature is confirmed 0-arg (its sole caller,
-     * OpForwardActorInitValue36, never sets up r3), so whatever it
-     * forwards is undefined leftover garbage either way; 0 is as valid
-     * as anything else here. */
-    ForwardToSndFXKeyOff(0);
+void ForwardToThunk800CD3A8(SND_VOICEID vid) {
+    ForwardToSndFXKeyOff(vid);
 }

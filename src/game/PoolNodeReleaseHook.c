@@ -110,7 +110,7 @@ void PoolNodeReleaseHook(u8 *node) {
         actor->extraData = NULL;
         break;
     case 0xD:
-        ForwardOffsetToThunk800CD5B4((s32 *) node);
+        ForwardOffsetToThunk800CD5B4(actor);
         break;
     case 5:
     case 6: {
