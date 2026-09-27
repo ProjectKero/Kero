@@ -130,51 +130,51 @@ void OpSpawnActorExtended1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002AFC8
  * @note Size: 0x60
- * @note Match: 91.67% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Event-forwarder: unpacks 6 argSlots values (2 ints, 4 floats) into
- * fn_800CC04C, then forwards a 7th float argSlot into the no-op-
- * bodied Nop_800CBA50, storing fn_800CC04C's return in dest->result.
+ * fn_800CC04C, then passes its result and a 7th float argSlot to the
+ * no-op-bodied Nop_800CBA50, storing the result in dest->result.
  * Sibling of game/ForwardSoundParams3.c (same fn_800CC04C callee,
  * fewer args). Reached only through g_actorEventOpcodeTable.
  */
 void OpForwardSoundParams4(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
-    s32 result = fn_800CC04C(stack[-7], stack[-6], NULL, *(f32 *) &stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2]);
-    Nop_800CBA50(dest, *(f32 *) &stack[-1]);
+    s32 result = fn_800CC04C(stack[-7], stack[-6], *(f32 *) &stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2]);
+    Nop_800CBA50((void *) result, *(f32 *) &stack[-1]);
     dest->result = result;
 }
 
 /**
  * @note Address: 0x8002B028
  * @note Size: 0x5C
- * @note Match: 95.65% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * `dest`/`stack` are the real record/argSlots pair, not independent
  * pointers. Spawns via fn_800CBF34 (2 int, 1 float, 2 int args; target
  * not independently landed - signature shared with the confirmed call
  * shape in game/OpSpawnActorWithColor2.c), then calls the confirmed
- * no-op Nop_800CBA50 with another float argSlot. Stores the spawn
- * result into dest->result.
+ * no-op Nop_800CBA50 with the spawn result and another float argSlot.
+ * Stores the spawn result into dest->result.
  */
 void OpSpawnActorWithColor1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
     s32 result = fn_800CBF34(stack[-6], stack[-5], *(f32 *) &stack[-4], stack[-3], stack[-2]);
 
-    Nop_800CBA50(dest, *(f32 *) &stack[-1]);
+    Nop_800CBA50((void *) result, *(f32 *) &stack[-1]);
     dest->result = result;
 }
 
 /**
  * @note Address: 0x8002B084
  * @note Size: 0x54
- * @note Match: 95.24% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Event-forwarder: unpacks 3 argSlots values into SpawnActorMarker, then
- * forwards a 4th float argSlot into the no-op-bodied Nop_800CBA50,
- * storing SpawnActorMarker's return in dest->result. Sibling of
+ * passes its result and a 4th float argSlot to the no-op-bodied
+ * Nop_800CBA50, storing the result in dest->result. Sibling of
  * game/ForwardSoundParams4.c and game/ForwardSoundParams1.c (same
  * Nop_800CBA50 tail call). Reached only through
  * g_actorEventOpcodeTable.
@@ -183,7 +183,7 @@ void OpForwardSoundParams3(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
     s32 result = (s32) SpawnActorMarker(stack[-4], (void *) stack[-3], *(f32 *) &stack[-2]);
-    Nop_800CBA50(dest, *(f32 *) &stack[-1]);
+    Nop_800CBA50((void *) result, *(f32 *) &stack[-1]);
     dest->result = result;
 }
 
@@ -217,7 +217,7 @@ void OpSpawnActorExtended2(ActorEventRecord *record, void *stack) {
 void OpForwardSoundParams2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
-    dest->result = fn_800CC04C(stack[-6], stack[-5], (void *) stack, *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    dest->result = fn_800CC04C(stack[-6], stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

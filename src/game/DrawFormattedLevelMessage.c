@@ -15,7 +15,7 @@ extern f32 lbl_8029C9F0; /* line-3 y */
 /**
  * @note Address: 0x8000D988
  * @note Size: 0xE4
- * @note Match: 85.70% (fuzzy)
+ * @note Match: 90.96% (fuzzy)
  *
  * Real params are `s32 a, s32 b` (not `u8 a, s8 b`): retail's `b < 0`
  * check reads the raw incoming register with no `extsb`, and its
@@ -45,9 +45,9 @@ void DrawFormattedLevelMessage(s32 a, s32 b) {
     MaybeBindTextRenderState();
 
     sprintf(buf, lbl_8016A0A0[lang * 3 + 0], lbl_8029BCC0[b]);
-    DrawText(buf, 0xF2F264FF, NULL, lbl_8029C9AC, lbl_8029C9E4, lbl_8029C9E8);
-    DrawText(lbl_8016A0A0[lang * 3 + 1], 0xF2F264FF, NULL, lbl_8029C9AC, lbl_8029C9E4, lbl_8029C9EC);
+    DrawText(buf, 0xF2F264FF, lbl_8029C9AC, lbl_8029C9E4, lbl_8029C9E8);
+    DrawText(lbl_8016A0A0[lang * 3 + 1], 0xF2F264FF, lbl_8029C9AC, lbl_8029C9E4, lbl_8029C9EC);
     if (lbl_8016A0A0[lang * 3 + 2][0] != 0) {
-        DrawText(lbl_8016A0A0[lang * 3 + 2], 0xF2F264FF, NULL, lbl_8029C9AC, lbl_8029C9E4, lbl_8029C9F0);
+        DrawText(lbl_8016A0A0[lang * 3 + 2], 0xF2F264FF, lbl_8029C9AC, lbl_8029C9E4, lbl_8029C9F0);
     }
 }

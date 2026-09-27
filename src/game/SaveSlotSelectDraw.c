@@ -293,7 +293,7 @@ void MaybeDrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
 /**
  * @note Address: 0x8009AFFC
  * @note Size: 0x510
- * @note Match: 71.04% (fuzzy)
+ * @note Match: 70.60% (fuzzy)
  *
  * Draws one save-slot's info box: a shared backdrop rect (lbl_8016F038+0xC0,
  * repositioned to `box1`'s own origin every call), `box1` itself, and
@@ -401,19 +401,19 @@ static void MaybeDrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
     if (slot->kdMagic == 0x4B44) {
         s32 totalMinutes = slot->playSeconds / 60;
 
-        DrawText(lbl_8016A058[language * 2], 0x7DFFFF, lbl_8016A058[language * 2],
+        DrawText(lbl_8016A058[language * 2], 0x7DFFFF,
                   scale, labelX, labelY);
         sprintf(buf, lbl_8014C880, totalMinutes / 60, totalMinutes % 60);
-        DrawText(buf, 0x7DFFFF, buf, scale, labelX, lbl_8029EB10 + labelY);
+        DrawText(buf, 0x7DFFFF, scale, labelX, lbl_8029EB10 + labelY);
 
         labelY = lbl_8029EB14 + rect1->y0;
-        DrawText(lbl_8016A058[language * 2 + 1], 0x7DFFFF, lbl_8016A058[language * 2 + 1],
+        DrawText(lbl_8016A058[language * 2 + 1], 0x7DFFFF,
                   scale, labelX, labelY);
         sprintf(buf, lbl_8029EB18, slot->money);
-        DrawText(buf, 0x7DFFFF, buf, scale, labelX, lbl_8029EB10 + labelY);
+        DrawText(buf, 0x7DFFFF, scale, labelX, lbl_8029EB10 + labelY);
         return;
     }
 
-    DrawText(lbl_8016A088[language], 0x7DFFFF, lbl_8016A088, scale, labelX, labelY);
+    DrawText(lbl_8016A088[language], 0x7DFFFF, scale, labelX, labelY);
 }
 

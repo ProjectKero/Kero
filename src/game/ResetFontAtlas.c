@@ -11,7 +11,7 @@
 /**
  * @note Address: 0x80137C70
  * @note Size: 0x10C
- * @note Match: 83.93% (fuzzy)
+ * @note Match: 83.85% (fuzzy)
  *
  * Registers one font atlas's glyph texture into the message texture cache
  * and recomputes its 3 UV-scale fields (atlasCellWidth/unk2A/
@@ -53,7 +53,7 @@ BOOL ResetFontAtlas(void *a) {
     texSetupCtx[0x22] = 1;
     *(u16 *) (texSetupCtx + 0x28) = (u16) (u32) atlas->fontTexHandle;
 
-    atlas->textureId = fn_8012D560(renderState->messageTexCacheBase, texSetupCtx, atlas->fontTexHandle);
+    atlas->textureId = fn_8012D560(renderState->messageTexCacheBase, texSetupCtx);
 
     if (atlas->sizingMode & 0x80) {
         atlas->atlasCellWidth = (s16) (((s32) atlas->measureCellWidth << 14) / atlas->textureWidth);

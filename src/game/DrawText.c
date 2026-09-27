@@ -22,13 +22,7 @@ extern FontAtlasContext *g_activeFontAtlas;
  * GX_QUADS textured+colored quad per glyph (TL/TR/BR/BL vertex order,
  * POS3f32 + COLOR3u8 (only 3 color bytes are read from `colorArg` - the low
  * byte is dead, never read by retail) + TEXCOORD2s16, matching
- * DrawColoredQuad's own established vertex order). `unused` is a real
- * argument at the retail call site (game/HubTransition.c passes
- * `&g_languagePreviewStrings` there) but is never read anywhere in this
- * function's own body - a harmless extra argument, not a bug (the
- * dangerous direction, a callee reading MORE than the caller supplies, is
- * what's actually unsafe - see the [[kero_no_kr_functions]] standing
- * rule).
+ * DrawColoredQuad's own established vertex order).
  *
  * `scale` does NOT widen each glyph's own UV rectangle (a previous,
  * incorrect port of this function assumed that) - the U-right texture
@@ -128,7 +122,7 @@ extern FontAtlasContext *g_activeFontAtlas;
  *      instruction interleaving, not hand-matched instruction-for-
  *      instruction here.
  */
-s32 DrawText(char *text, s32 colorArg, void *unused, f32 scale, f32 centerX, f32 y) {
+s32 DrawText(char *text, s32 colorArg, f32 scale, f32 centerX, f32 y) {
     GlyphMetric glyphs[256];
     DrawGlyphParams params;
     union {

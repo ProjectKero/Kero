@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x8013A4D4
  * @note Size: 0xE4
- * @note Match: 95.53% (fuzzy)
+ * @note Match: 97.81% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap - one of 2
  * `TrackedObj` setup functions (game/TrackedObj.h; see
@@ -25,10 +25,7 @@
  * unconfirmed - same struct game/ResetFontAtlas.c's own
  * fn_8012D560(messageTexCacheBase, texSetupCtx) call takes) with a
  * handful of fixed default fields plus `d` at its own +0x30, calls
- * fn_8012D560(b, &record, (void*)1) (3-arg canonical - see
- * include/game/fn_8012D560.h; the retail site's r5=1 is a stale value
- * from its own byte stores, reproduced here to keep the call well-formed),
- * and stores the result into the slot.
+ * fn_8012D560(b, &record), and stores the result into the slot.
  * Finishes by setting `a->unk24` to 1 and OR-ing bit `c` into
  * `a->unk50` (a per-slot "in use" bitmask).
  *
@@ -80,7 +77,7 @@ void fn_8013A4D4(TrackedObj *a, s32 b, s32 c, u16 d) {
         *(u8 *) (rec + 0x2F) = 1;
         *rec31 = 0;
 
-        *slot = (s32) fn_8012D560((void *) b, rec, (void *) 1);
+        *slot = (s32) fn_8012D560((void *) b, rec);
     } else {
         u8 *entry = (u8 *) GetTextureCacheSlot((void *) b, val);
         u8 *inner = *(u8 **) (entry + 0x20);

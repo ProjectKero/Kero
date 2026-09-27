@@ -109,7 +109,7 @@ typedef struct TexSetupBuf {
 /**
  * @note Address: 0x8012D7E0
  * @note Size: 0x250
- * @note Match: 73.68% (fuzzy)
+ * @note Match: 73.41% (fuzzy)
  *
  * Message/glyph texture-cache entry resolution: looks `entry->0`'s texture
  * descriptor up in the 0x40-byte-stride cache at g_renderState+0x116C; if a
@@ -119,7 +119,7 @@ typedef struct TexSetupBuf {
  * multi-mip) re-biases the LOD floats, bumping insertIdx and storing the
  * slot index into entry->handle; otherwise entry->handle = -1. If `a` is
  * set it additionally builds the 0x48-byte setup buffer and forwards it to
- * fn_8012D560 (3-arg canonical, see include/game/fn_8012D560.h), storing
+ * fn_8012D560, storing
  * the result into entry->boundIndex. Called from ~21 real sites (all the
  * Draw-family/message-UI render pass, typically `fn_8012D7E0(entry, 1, 0x430)`).
  *
@@ -222,7 +222,6 @@ void fn_8012D7E0(void *entry, s32 a, s32 b) {
         buf.flag2 = 1;
         buf.handle = (s16) result;
 
-        *(s32 *) ((u8 *) entry + 8) = (s32) fn_8012D560(
-            g_renderState.messageTexCacheBase, &buf, (void *) -1);
+        *(s32 *) ((u8 *) entry + 8) = (s32) fn_8012D560(g_renderState.messageTexCacheBase, &buf);
     }
 }

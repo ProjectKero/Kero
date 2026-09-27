@@ -26,7 +26,7 @@ extern f32 lbl_8029EB48;
 /**
  * @note Address: 0x8009DBB0
  * @note Size: 0x2C4
- * @note Match: 90.34% (fuzzy)
+ * @note Match: 90.51% (fuzzy)
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own per-frame UI/text-crawl draw helper -
  * called directly (NOT through the `g_saveScreenStateHandlers` dispatch table)
@@ -123,14 +123,14 @@ void DrawSaveScreenTextCrawl(void *state) {
         MaybeBindTextRenderState();
 
         if (*(u8 *) ((u8 *) state + 3) != 0) {
-            DrawText(lbl_8016A028[language].line0, 0xFFFF, lbl_8016A028,
+            DrawText(lbl_8016A028[language].line0, 0xFFFF,
                      lbl_8029EB38, lbl_8029EB3C, lbl_8029EB40);
-            DrawText(lbl_8016A028[language].line1, 0xFFFF, &lbl_8016A028[language],
+            DrawText(lbl_8016A028[language].line1, 0xFFFF,
                      lbl_8029EB44, lbl_8029EB3C, lbl_8029EB48);
         } else {
-            DrawText(lbl_8016A028[language].line0, 0xFFFF, lbl_8016A028,
+            DrawText(lbl_8016A028[language].line0, 0xFFFF,
                      lbl_8029EB44, lbl_8029EB3C, lbl_8029EB40);
-            DrawText(lbl_8016A028[language].line1, 0xFFFF, &lbl_8016A028[language],
+            DrawText(lbl_8016A028[language].line1, 0xFFFF,
                      lbl_8029EB38, lbl_8029EB3C, lbl_8029EB48);
         }
     }

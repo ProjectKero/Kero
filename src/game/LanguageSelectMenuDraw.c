@@ -74,7 +74,7 @@ extern f32 g_menuCursorScaleMax;
 /**
  * @note Address: 0x80023504
  * @note Size: 0x2E4
- * @note Match: 65.24% (fuzzy)
+ * @note Match: 65.91% (fuzzy)
  *
  * Real GX draw routine for the boot sequence's 2-way highlight-toggle menu
  * widget (see game/LanguageSelectMenu.c's UpdateLanguageSelectMenu, which
@@ -194,6 +194,6 @@ void MaybeDrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *me
     if (cursor != -1) {
         SetFontAtlas(0);
         MaybeBindTextRenderState();
-        DrawText(g_languagePreviewStrings[cursor], 0xFFFF, g_languagePreviewStrings, g_menuCursorScaleMax, 320.0f, 400.0f);
+        DrawText(g_languagePreviewStrings[cursor], 0xFFFF, g_menuCursorScaleMax, 320.0f, 400.0f);
     }
 }
