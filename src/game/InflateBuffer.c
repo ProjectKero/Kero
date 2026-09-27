@@ -5,7 +5,8 @@
 /* Real retail data: the literal 6-byte C string "1.1.3" - zlib 1.1.3's own
  * ZLIB_VERSION string, passed to inflateInit_ exactly the way zlib's real
  * `inflateInit(strm)` macro passes ZLIB_VERSION to inflateInit_(). */
-extern const char lbl_8029FF00[6];
+__declspec(section ".sdata2")
+const char lbl_8029FF00[6] = "1.1.3"; /* ZLIB_VERSION, confirmed via tools/elfutil.py dolval */
 
 /**
  * @note Address: 0x8013EF9C

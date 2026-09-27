@@ -3461,6 +3461,7 @@ zlib/adler32.c:
 
 game/InflateBuffer.c:
 	.text       start:0x8013EF9C end:0x8013F06C
+	.sdata2     start:0x8029FF00 end:0x8029FF08
 
 zlib/zcfree.c:
 	.text       start:0x8013F06C end:0x8013F0A0
