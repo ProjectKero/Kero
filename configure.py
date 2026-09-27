@@ -1444,7 +1444,7 @@ config.libs = [
             Object(NonMatching, "game/CollectAabbNodesAlongClippedSegment.c"),  # part of the same unclaimed cluster, right after fn_800B5268.c's driver - walks a node list, builds each node's world AABB (BuildAabbCorners for rotation-aware nodes, inlined equivalent math otherwise), overlap-tests against outList's own query box, then clips a segment against it (4-pass plane clip, confirmed to only ever read back ONE fixed plane's data despite stashing 4 - see file's own comment) before prepending survivors onto outList. No byte-match attempted given the unlanded BuildNodeLocalToWorldMtx dependency and this cluster's usual scalar rewrite gap.
             Object(Matching, "game/SegmentIntersect2D.c"),
             Object(NonMatching, "game/TestPointWithinScaledRadiusOfAabb.c"),  # 2nd function landed from the same unclaimed cluster - point-to-AABB clamped squared-distance-vs-radius test.
-            Object(NonMatching, "game/fn_80140C38.c"),  # 13/31 real word diffs, same stack-slot-allocation residual as game/ComputeTriangleNormal.c - see that file's own doc comment.
+            Object(Matching, "game/ComputeTriangleCross.c"),
             Object(Matching, "game/ComputeTriangleNormal.c"),
             Object(NonMatching, "game/TestSphereVsOrientedBoxNode.c"),  # sphere-vs-OBB collision test (edge test + face test), the biggest/most intricate function in the cluster, previously deferred as too complex - m2c gave the control flow, 2 paired-single chunks hand-transcribed. 190/912 bytes, 2 real bugs found+fixed, residual is pure scheduling noise.
             Object(Matching, "game/TestAabbAgainstFrustum.c"),

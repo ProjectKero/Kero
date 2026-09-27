@@ -3486,7 +3486,7 @@ game/NormalizeVec2InPlace.c:
 game/ComputeTriangleNormal.c:
 	.text       start:0x80140B4C end:0x80140C38
 
-game/fn_80140C38.c:
+game/ComputeTriangleCross.c:
 	.text       start:0x80140C38 end:0x80140CB4
 
 game/ComputeNormalizedXZDelta.c:
