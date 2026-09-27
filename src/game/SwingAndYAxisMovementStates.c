@@ -30,11 +30,7 @@
 #include "game/fn_80040FEC.h"
 #include "game/SharedConstants.h"
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
+#include "game/PsVec.h"
 
 #include "game/fn_8012B7E4.h"
 #include "game/GetReflectionAngle.h"
@@ -112,49 +108,10 @@ extern const f32 lbl_8029CB80;
 #include "game/fn_8004F678.h"
 #include "game/UnitAxes.h"
 
-/* Repeated Gekko paired-single islands (subtract/normalize, cross-
- * product-shuffle) - shared as macros per game/kero_ps_math_asm_blocks
- * convention, not functions; register choice (f0-f3) is a fixed
- * internal scratch set for each self-contained expansion, not
- * independently confirmed against retail's own per-site allocation. */
-#define ASM_SUB3(A, B, DST) \
-    do { \
-        register void *a_ = (A); \
-        register void *b_ = (B); \
-        register void *dst_ = (DST); \
-        ASM { psq_l f3, 0x0(a_), 0, 0 ; psq_l f1, 0x0(b_), 0, 0 ; psq_l f2, 0x8(a_), 1, 0 ; psq_l f0, 0x8(b_), 1, 0 ; \
-              ps_sub f3, f3, f1 ; ps_sub f2, f2, f0 ; \
-              psq_st f3, 0x0(dst_), 0, 0 ; psq_st f2, 0x8(dst_), 1, 0 } \
-    } while (0)
-
-#define ASM_ADD3(A, B, DST) \
-    do { \
-        register void *a_ = (A); \
-        register void *b_ = (B); \
-        register void *dst_ = (DST); \
-        ASM { psq_l f3, 0x0(a_), 0, 0 ; psq_l f1, 0x0(b_), 0, 0 ; psq_l f2, 0x8(a_), 1, 0 ; psq_l f0, 0x8(b_), 1, 0 ; \
-              ps_add f3, f3, f1 ; ps_add f2, f2, f0 ; \
-              psq_st f3, 0x0(dst_), 0, 0 ; psq_st f2, 0x8(dst_), 1, 0 } \
-    } while (0)
-
-/* dst = cross-like shuffle of vecA against fixed row `row` (same idiom
- * as game/UpdateSwingRotationMovementState.c's own tail rotation step). */
-#define ASM_CROSS(VECA, ROW, DST) \
-    do { \
-        register void *a_ = (VECA); \
-        register void *row_ = (ROW); \
-        register void *dst_ = (DST); \
-        ASM { psq_l f2, 0x0(a_), 0, 0 ; lfs f30, 0x8(row_) ; psq_l f3, 0x0(row_), 0, 0 ; \
-              ps_merge10 f0, f2, f2 ; ps_mul f30, f2, f30 ; lfs f31, 0x8(a_) ; \
-              ps_muls0 f1, f2, f3 ; ps_msub f30, f3, f31, f30 ; ps_msub f3, f3, f0, f1 ; \
-              ps_merge11 f1, f30, f30 ; ps_merge01 f3, f30, f3 ; \
-              psq_st f1, 0x0(dst_), 1, 0 ; ps_neg f3, f3 ; psq_st f3, 0x4(dst_), 0, 0 } \
-    } while (0)
-
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 55.93% (fuzzy)
+ * @note Match: 63.20% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState (same
  * actor movement/collision cluster) - shares their exact collision-
@@ -179,12 +136,7 @@ extern const f32 lbl_8029CB80;
  *
  * NonMatching first pass: control flow/field offsets/call arguments
  * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_80014928_text.s). All Gekko paired-single
- * math hand-transcribed as inline asm via the ASM_SUB3/ASM_ADD3/
- * ASM_CROSS macros above (m2c cannot decode ps_* math) - register
- * choice inside each macro is a fixed internal scratch set, not
- * independently confirmed against retail's own per-site allocation, so
- * this is a known source of residual register-tiebreak-class gaps.
+ * (build/GKREB2/asm/auto_01_80014928_text.s).
  *
  * REAL BUG found and fixed 2026-09-10 (re-verified via fresh rawdiff -
  * the "first pass" comment above had never actually been checked
@@ -251,40 +203,23 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
 
         if (*(u8 *) (obj + 0x47) != 0) {
             u8 *p2 = *(u8 **) (*(u8 **) (obj + 0xd0) + 4);
-            f32 mid[3];
+            Vec mid;
             f32 bound;
             s32 band;
             u8 st[0x30];
 
             *(u8 *) (obj + 0x47) -= 1;
 
-            {
-                register void *p = p2;
-                register void *out = mid;
-                register const f32 *pHalf = &kHalf;
-                ASM {
-                    psq_l f4, 0x0(p), 0, 0
-                    psq_l f2, 0x10(p), 0, 0
-                    psq_l f3, 0x8(p), 1, 0
-                    psq_l f1, 0x18(p), 1, 0
-                    ps_add f4, f4, f2
-                    lfs f2, 0(pHalf)
-                    ps_add f3, f3, f1
-                    ps_mul f4, f4, f2
-                    ps_mul f3, f3, f2
-                    psq_st f4, 0x0(out), 0, 0
-                    psq_st f3, 0x8(out), 1, 0
-                }
-            }
-            mid[2] = (mid[2] + *(f32 *) (p2 + 0x18)) * lbl_8029CAE8;
+            MidpointVec(&mid, (Vec *) p2, (Vec *) (p2 + 0x10));
+            mid.z = (mid.z + *(f32 *) (p2 + 0x18)) * lbl_8029CAE8;
 
             {
                 Mtx44 mtx;
                 BuildNodeLocalToWorldMtx(mtx, arg0);
-                TransformPoint(mid, mid, mtx);
+                TransformPoint(&mid, &mid, mtx);
             }
 
-            band = fn_800AFFB4(st, *(s32 *) &mid[1], *(s32 *) &mid[0]);
+            band = fn_800AFFB4(st, *(s32 *) &mid.y, *(s32 *) &mid.x);
             switch (band) {
             case 1:
                 bound = *(f32 *) (st + 0x24);
@@ -294,16 +229,16 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                 break;
             case 3:
                 bound = *(f32 *) (st + 0x1c);
-                if (!((bound - mid[1]) < lbl_8029CAF4)) {
+                if (!((bound - mid.y) < lbl_8029CAF4)) {
                     bound = *(f32 *) (st + 0x24);
                 }
                 break;
             default:
-                bound = mid[1];
+                bound = mid.y;
                 break;
             }
-            mid[1] = bound;
-            fn_80050470(mid);
+            mid.y = bound;
+            fn_80050470(&mid.x);
         }
 
         if ((u32) *(u32 *) (obj + 0xb8) >= seg->unk12) {
@@ -353,13 +288,12 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                             }
 
                             {
-                                f32 delta[3];
-                                ASM_SUB3(node, self + 0x38, delta);
-                                NormalizeVec3(delta);
-                                if (delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2] + 1.0f > lbl_8029CB08) {
-                                    *(f32 *) (obj + 0xf8) = delta[0];
-                                    *(f32 *) (obj + 0xfc) = delta[1];
-                                    *(f32 *) (obj + 0x100) = delta[2];
+                                Vec delta;
+                                SubVec(&delta, (Vec *) node, (Vec *) (self + 0x38));
+                                if (NormalizeVec3(&delta) > lbl_8029CB08) {
+                                    *(f32 *) (obj + 0xf8) = delta.x;
+                                    *(f32 *) (obj + 0xfc) = delta.y;
+                                    *(f32 *) (obj + 0x100) = delta.z;
                                 }
                             }
                         }
@@ -367,25 +301,24 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                         *(Vec *) (self + 0x38) = *(Vec *) (node + 0);
 
                         {
-                            f32 vecA[3];
+                            Vec vecA;
                             f32 vecB[3];
-                            f32 delta2[3];
+                            Vec delta2;
 
                             fn_8012B7E4(arg0, 2, &lbl_8029BC4C, vecB, 0);
-                            ComputeNormalizedDelta(vecA, vecB, delta2);
+                            ComputeNormalizedDelta(&vecA.x, vecB, &delta2.x);
 
-                            ASM_SUB3(vecA, delta2, delta2);
-                            NormalizeVec3(delta2);
-                            if (!(delta2[0] * delta2[0] + delta2[1] * delta2[1] + delta2[2] * delta2[2] + 1.0f < lbl_8029CB08)) {
-                                f32 axis[3];
+                            SubVec(&delta2, &vecA, &delta2);
+                            if (!(NormalizeVec3(&delta2) < lbl_8029CB08)) {
+                                Vec axis;
                                 f32 angle;
 
-                                ASM_CROSS(delta2, &g_unitAxes[1], axis);
-                                NormalizeVec3(axis);
-                                angle = GetReflectionAngle(vecA[0] * delta2[0] + vecA[1] * delta2[1] + vecA[2] * delta2[2]);
+                                CrossVec(&vecA, &delta2, &axis);
+                                NormalizeVec3(&axis);
+                                angle = GetReflectionAngle(DotVec(&vecA, &delta2));
                                 {
                                     Mtx44 rotMtx;
-                                    AxisAngleToMtx44(rotMtx, axis, angle);
+                                    AxisAngleToMtx44(rotMtx, &axis.x, angle);
                                     TransformAndNormalizeVectors(rotMtx, self + 0x44, self + 0x44, 3);
                                 }
                             }
@@ -399,24 +332,23 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                 }
             }
         } else {
-            f32 delta[3];
+            Vec delta;
 
             /* Position blend toward obj->0xF8.../0x100 scaled by farg0,
              * mirrored if the swing state's own dot test fails -
              * control flow matches UpdateCorridorFollowMovementState's own corridor-advance
              * shape (out of independent scope here). */
-            ASM_ADD3(self + 0x38, obj + 0xf8, delta);
-            NormalizeVec3(delta);
-            if (delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2] + 1.0f > lbl_8029CB08) {
-                f32 dot = delta[0] * *(f32 *) (self + 0x5c) + delta[2] * *(f32 *) (self + 0x64);
+            AddVec(&delta, (Vec *) (self + 0x38), (Vec *) (obj + 0xf8));
+            if (NormalizeVec3(&delta) > lbl_8029CB08) {
+                f32 dot = delta.x * *(f32 *) (self + 0x5c) + delta.z * *(f32 *) (self + 0x64);
                 if (dot < lbl_8029CAD4 && *(f32 *) (obj + 0xA4) < lbl_8029CAD4) {
-                    *(f32 *) (obj + 0xF8) = -delta[0];
-                    *(f32 *) (obj + 0xFC) = -delta[1];
-                    *(f32 *) (obj + 0x100) = -delta[2];
+                    *(f32 *) (obj + 0xF8) = -delta.x;
+                    *(f32 *) (obj + 0xFC) = -delta.y;
+                    *(f32 *) (obj + 0x100) = -delta.z;
                 } else {
-                    *(f32 *) (obj + 0xF8) = delta[0];
-                    *(f32 *) (obj + 0xFC) = delta[1];
-                    *(f32 *) (obj + 0x100) = delta[2];
+                    *(f32 *) (obj + 0xF8) = delta.x;
+                    *(f32 *) (obj + 0xFC) = delta.y;
+                    *(f32 *) (obj + 0x100) = delta.z;
                 }
             }
         }
@@ -495,17 +427,16 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
             }
 
             {
-                f32 delta[3];
-                ASM_SUB3(node, self + 0x38, delta);
-                NormalizeVec3(delta);
-                if (delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2] + 1.0f > lbl_8029CB08) {
-                    *(f32 *) (obj + 0xf8) = delta[0];
-                    *(f32 *) (obj + 0xfc) = delta[1];
-                    *(f32 *) (obj + 0x100) = delta[2];
+                Vec delta;
+                SubVec(&delta, (Vec *) node, (Vec *) (self + 0x38));
+                if (NormalizeVec3(&delta) > lbl_8029CB08) {
+                    *(f32 *) (obj + 0xf8) = delta.x;
+                    *(f32 *) (obj + 0xfc) = delta.y;
+                    *(f32 *) (obj + 0x100) = delta.z;
                 }
-                delta[0] *= *(f32 *) (self + 0x9c);
-                delta[1] *= *(f32 *) (self + 0x9c);
-                delta[2] *= *(f32 *) (self + 0x9c);
+                delta.x *= *(f32 *) (self + 0x9c);
+                delta.y *= *(f32 *) (self + 0x9c);
+                delta.z *= *(f32 *) (self + 0x9c);
             }
         }
 
@@ -622,25 +553,23 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
             if (hit == NULL) {
                 hit = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
                 if (hit != NULL) {
-                    ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x44);
-                    NormalizeVec3(self + 0x44);
-                    if (*(f32 *) (self + 0x44) < lbl_8029CB08) {
-                        ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x44);
+                    CrossVec(&g_unitAxes[1], (Vec *) (self + 0x44), (Vec *) (self + 0x44));
+                    if (NormalizeVec3(self + 0x44) < lbl_8029CB08) {
+                        CrossVec(&g_unitAxes[1], (Vec *) (self + 0x44), (Vec *) (self + 0x44));
                         NormalizeVec3(self + 0x44);
                     }
-                    ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x5c);
+                    CrossVec(&g_unitAxes[1], (Vec *) (self + 0x44), (Vec *) (self + 0x5c));
                     NormalizeVec3(self + 0x5c);
                     *(Vec *) (self + 0x50) = *(Vec *) (hit + 0);
                 }
             } else {
                 *(Vec *) (self + 0x50) = *(Vec *) (hit + 0x50);
-                ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x44);
-                NormalizeVec3(self + 0x44);
-                if (*(f32 *) (self + 0x44) < lbl_8029CB08) {
-                    ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x44);
+                CrossVec(&g_unitAxes[1], (Vec *) (self + 0x44), (Vec *) (self + 0x44));
+                if (NormalizeVec3(self + 0x44) < lbl_8029CB08) {
+                    CrossVec(&g_unitAxes[1], (Vec *) (self + 0x44), (Vec *) (self + 0x44));
                     NormalizeVec3(self + 0x44);
                 }
-                ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x5c);
+                CrossVec(&g_unitAxes[1], (Vec *) (self + 0x44), (Vec *) (self + 0x5c));
                 NormalizeVec3(self + 0x5c);
             }
 
@@ -687,24 +616,7 @@ tail:
 
         *(u32 *) (obj + 0) |= 0x2000;
 
-        {
-            register void *p = node;
-            register void *out = obj + 0x104;
-            register const f32 *pHalf = &kHalf;
-            ASM {
-                psq_l f3, 0x0(p), 0, 0
-                psq_l f1, 0x10(p), 0, 0
-                psq_l f2, 0x8(p), 1, 0
-                ps_add f3, f3, f1
-                psq_l f0, 0x18(p), 1, 0
-                lfs f1, 0(pHalf)
-                ps_add f2, f2, f0
-                ps_mul f3, f3, f1
-                ps_mul f2, f2, f1
-                psq_st f3, 0x0(out), 0, 0
-                psq_st f2, 0x8(out), 1, 0
-            }
-        }
+        MidpointVec((Vec *) (obj + 0x104), (Vec *) node, (Vec *) (node + 0x10));
         {
             Mtx44 mtx;
             BuildNodeLocalToWorldMtx(mtx, arg0);
@@ -717,8 +629,8 @@ tail:
         f32 vecB[3];
         u8 st[0x30];
 
-        ASM_ADD3(obj + 0x104, self + 0x38, st + 0x10);
-        ASM_ADD3(obj + 0xec, obj + 0x104, st + 0x1c);
+        AddVec((Vec *) (st + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+        AddVec((Vec *) (st + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
         vecB[0] = *(f32 *) (st + 0x1c);
         vecB[1] = *(f32 *) (st + 0x20);
         vecB[2] = *(f32 *) (st + 0x24);
@@ -767,25 +679,23 @@ tail:
                                 if (hit == NULL) {
                                     hit = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
                                     if (hit != NULL) {
-                                        ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x44);
-                                        NormalizeVec3(self + 0x44);
-                                        if (*(f32 *) (self + 0x44) < lbl_8029CB08) {
-                                            ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x44);
+                                        CrossVec(&g_unitAxes[1], (Vec *) (self + 0x44), (Vec *) (self + 0x44));
+                                        if (NormalizeVec3(self + 0x44) < lbl_8029CB08) {
+                                            CrossVec(&g_unitAxes[1], (Vec *) (self + 0x44), (Vec *) (self + 0x44));
                                             NormalizeVec3(self + 0x44);
                                         }
-                                        ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x5c);
+                                        CrossVec(&g_unitAxes[1], (Vec *) (self + 0x44), (Vec *) (self + 0x5c));
                                         NormalizeVec3(self + 0x5c);
                                         *(Vec *) (self + 0x50) = *(Vec *) (hit + 0);
                                     }
                                 } else {
                                     *(Vec *) (self + 0x50) = *(Vec *) (hit + 0x50);
-                                    ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x44);
-                                    NormalizeVec3(self + 0x44);
-                                    if (*(f32 *) (self + 0x44) < lbl_8029CB08) {
-                                        ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x44);
+                                    CrossVec(&g_unitAxes[1], (Vec *) (self + 0x44), (Vec *) (self + 0x44));
+                                    if (NormalizeVec3(self + 0x44) < lbl_8029CB08) {
+                                        CrossVec(&g_unitAxes[1], (Vec *) (self + 0x44), (Vec *) (self + 0x44));
                                         NormalizeVec3(self + 0x44);
                                     }
-                                    ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x5c);
+                                    CrossVec(&g_unitAxes[1], (Vec *) (self + 0x44), (Vec *) (self + 0x5c));
                                     NormalizeVec3(self + 0x5c);
                                 }
                             }
@@ -800,25 +710,24 @@ tail:
                 }
             }
         } else {
-            f32 vecA[3];
+            Vec vecA;
             f32 vecB2[3];
-            f32 delta2[3];
+            Vec delta2;
 
             fn_8012B7E4(arg0, 2, &lbl_8029BC4C, vecB2, 0);
-            ComputeNormalizedDelta(vecA, vecB2, delta2);
+            ComputeNormalizedDelta(&vecA.x, vecB2, &delta2.x);
 
-            ASM_SUB3(vecA, delta2, delta2);
-            NormalizeVec3(delta2);
-            if (!(delta2[0] * delta2[0] + delta2[1] * delta2[1] + delta2[2] * delta2[2] + 1.0f < lbl_8029CB08)) {
-                f32 axis[3];
+            SubVec(&delta2, &vecA, &delta2);
+            if (!(NormalizeVec3(&delta2) < lbl_8029CB08)) {
+                Vec axis;
                 f32 angle;
 
-                ASM_CROSS(delta2, &g_unitAxes[1], axis);
-                NormalizeVec3(axis);
-                angle = GetReflectionAngle(vecA[0] * delta2[0] + vecA[1] * delta2[1] + vecA[2] * delta2[2]);
+                CrossVec(&vecA, &delta2, &axis);
+                NormalizeVec3(&axis);
+                angle = GetReflectionAngle(DotVec(&vecA, &delta2));
                 {
                     Mtx44 rotMtx;
-                    AxisAngleToMtx44(rotMtx, axis, angle);
+                    AxisAngleToMtx44(rotMtx, &axis.x, angle);
                     TransformAndNormalizeVectors(rotMtx, self + 0x44, self + 0x44, 3);
                 }
             }
@@ -837,7 +746,7 @@ tail:
 /**
  * @note Address: 0x8001A7B8
  * @note Size: 0x758
- * @note Match: 71.84% (fuzzy)
+ * @note Match: 78.07% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState (same "actor movement/collision"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares their
@@ -868,8 +777,7 @@ tail:
  *
  * NonMatching first pass: control flow/field offsets/call arguments
  * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_800114F4_text.s). All Gekko paired-single
- * math hand-transcribed as inline asm (m2c cannot decode ps_* math).
+ * (build/GKREB2/asm/auto_01_800114F4_text.s).
  */
 void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
@@ -917,36 +825,19 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
     noRotate = fn_8001C3B8(arg0, arg1, farg0, 0) == 0;
 
     {
-        f32 delta[3];
-        f32 magSq;
+        Vec delta;
 
-        {
-            register void *a = self + 0x38;
-            register void *b = obj + 0xec;
-            register void *dst = delta;
-            ASM {
-                psq_l f3, 0x0(a), 1, 0
-                psq_l f1, 0x0(b), 1, 0
-                psq_l f2, 0x8(a), 1, 0
-                psq_l f0, 0x8(b), 1, 0
-                ps_sub f3, f3, f1
-                ps_sub f2, f2, f0
-                psq_st f3, 0x0(dst), 0, 0
-                psq_st f2, 0x8(dst), 1, 0
-            }
-        }
-        magSq = delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2] + 1.0f;
-        NormalizeVec3(delta);
-        if (magSq > lbl_8029CB08) {
-            f32 dot = delta[0] * *(f32 *) (self + 0x5c) + delta[2] * *(f32 *) (self + 0x64);
+        SubVecXZ(&delta, (Vec *) (self + 0x38), (Vec *) (obj + 0xec));
+        if (NormalizeVec3(&delta) > lbl_8029CB08) {
+            f32 dot = delta.x * *(f32 *) (self + 0x5c) + delta.z * *(f32 *) (self + 0x64);
             if (dot < lbl_8029CAD4 && *(f32 *) (obj + 0xA4) < lbl_8029CAD4) {
-                *(f32 *) (obj + 0xF8) = -delta[0];
-                *(f32 *) (obj + 0xFC) = -delta[1];
-                *(f32 *) (obj + 0x100) = -delta[2];
+                *(f32 *) (obj + 0xF8) = -delta.x;
+                *(f32 *) (obj + 0xFC) = -delta.y;
+                *(f32 *) (obj + 0x100) = -delta.z;
             } else {
-                *(s32 *) (obj + 0xF8) = *(s32 *) &delta[0];
-                *(s32 *) (obj + 0xFC) = *(s32 *) &delta[1];
-                *(s32 *) (obj + 0x100) = *(s32 *) &delta[2];
+                *(s32 *) (obj + 0xF8) = *(s32 *) &delta.x;
+                *(s32 *) (obj + 0xFC) = *(s32 *) &delta.y;
+                *(s32 *) (obj + 0x100) = *(s32 *) &delta.z;
             }
         }
     }
@@ -970,7 +861,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
 
     if (*(u8 *) (obj + 0x47) != 0) {
         u8 *p2;
-        f32 mid[3];
+        Vec mid;
         f32 bound;
         s32 band;
         u8 st[0x30];
@@ -978,33 +869,16 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
         *(u8 *) (obj + 0x47) -= 1;
 
         p2 = *(u8 **) (*(u8 **) (obj + 0xd0) + 4);
-        {
-            register void *p = p2;
-            register void *out = mid;
-            register const f32 *pHalf = &kHalf;
-            ASM {
-                psq_l f4, 0x0(p), 0, 0
-                psq_l f2, 0x10(p), 0, 0
-                psq_l f3, 0x8(p), 1, 0
-                psq_l f1, 0x18(p), 1, 0
-                ps_add f4, f4, f2
-                lfs f2, 0(pHalf)
-                ps_add f3, f3, f1
-                ps_mul f4, f4, f2
-                ps_mul f3, f3, f2
-                psq_st f4, 0x0(out), 0, 0
-                psq_st f3, 0x8(out), 1, 0
-            }
-        }
-        mid[2] = (mid[2] + *(f32 *) (p2 + 0x18)) * kHalf;
+        MidpointVec(&mid, (Vec *) p2, (Vec *) (p2 + 0x10));
+        mid.z = (mid.z + *(f32 *) (p2 + 0x18)) * kHalf;
 
         {
             Mtx44 mtx;
             BuildNodeLocalToWorldMtx(mtx, arg0);
-            TransformPoint(mid, mid, mtx);
+            TransformPoint(&mid, &mid, mtx);
         }
 
-        band = fn_800AFFB4(st, *(s32 *) &mid[1], *(s32 *) &mid[0]);
+        band = fn_800AFFB4(st, *(s32 *) &mid.y, *(s32 *) &mid.x);
         switch (band) {
         case 1:
             bound = *(f32 *) (st + 0x24);
@@ -1014,55 +888,29 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
             break;
         case 3:
             bound = *(f32 *) (st + 0x1c);
-            if (!((bound - mid[1]) < lbl_8029CAF4)) {
+            if (!((bound - mid.y) < lbl_8029CAF4)) {
                 bound = *(f32 *) (st + 0x24);
             }
             break;
         default:
-            bound = mid[1];
+            bound = mid.y;
             break;
         }
-        mid[1] = bound;
-        fn_80050470(mid);
+        mid.y = bound;
+        fn_80050470(&mid.x);
     }
 
     if (noRotate) {
-        /* Real reduction only combines the Y/Z terms (`ps_sum0`'s real
-         * frD.ps0 = frA.ps0 + frB.ps1 semantics drop the X*X term here,
-         * same class of "+1 missing" ps_sum0 gotcha as
-         * game/ComputeDistanceHelpers.c's own doc comment) - confirmed
-         * via disasm, not a transcription bug. */
-        f32 dot = *(f32 *) (self + 0x54) * g_unitAxes[1].y +
-                  *(f32 *) (self + 0x58) * g_unitAxes[1].z;
+        f32 dot = DotVec(&g_unitAxes[1], (Vec *) (self + 0x50));
         if (dot < lbl_8029CB18) {
-            f32 axis[3];
+            Vec axis;
 
-            {
-                register void *pSelf = self + 0x50;
-                register void *pRow = &g_unitAxes[1];
-                register void *dst = axis;
-                ASM {
-                    psq_l f2, 0x0(pSelf), 0, 0
-                    lfs f30, 0x8(pRow)
-                    psq_l f3, 0x0(pRow), 0, 0
-                    ps_merge10 f0, f2, f2
-                    ps_mul f30, f2, f30
-                    lfs f31, 0x8(pSelf)
-                    ps_muls0 f1, f2, f3
-                    ps_msub f30, f3, f31, f30
-                    ps_msub f3, f3, f0, f1
-                    ps_merge11 f1, f30, f30
-                    ps_merge01 f3, f30, f3
-                    psq_st f1, 0x0(dst), 1, 0
-                    ps_neg f3, f3
-                    psq_st f3, 0x4(dst), 0, 0
-                }
-            }
-            NormalizeVec3(axis);
-            if (axis[1] > lbl_8029CB08) {
+            CrossVec(&g_unitAxes[1], (Vec *) (self + 0x50), &axis);
+            NormalizeVec3(&axis);
+            if (axis.y > lbl_8029CB08) {
                 Mtx44 rotMtx;
                 f32 angle = -GetReflectionAngle(dot) * lbl_8029CAF0;
-                AxisAngleToMtx44(rotMtx, axis, angle);
+                AxisAngleToMtx44(rotMtx, &axis.x, angle);
                 TransformAndNormalizeVectors(rotMtx, self + 0x44, self + 0x44, 3);
             }
         }
@@ -1073,24 +921,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
 
         *(s32 *) (obj + 0) |= 0x2000;
 
-        {
-            register void *p = p2;
-            register void *out = obj + 0x104;
-            register const f32 *pHalf = &kHalf;
-            ASM {
-                psq_l f3, 0x0(p), 0, 0
-                psq_l f1, 0x10(p), 0, 0
-                psq_l f2, 0x8(p), 1, 0
-                ps_add f3, f3, f1
-                psq_l f0, 0x18(p), 1, 0
-                lfs f1, 0(pHalf)
-                ps_add f2, f2, f0
-                ps_mul f3, f3, f1
-                ps_mul f2, f2, f1
-                psq_st f3, 0x0(out), 0, 0
-                psq_st f2, 0x8(out), 1, 0
-            }
-        }
+        MidpointVec((Vec *) (obj + 0x104), (Vec *) p2, (Vec *) (p2 + 0x10));
         {
             Mtx44 selfMtx;
             BuildNodeLocalToWorldMtx(selfMtx, arg0);
@@ -1103,36 +934,8 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
         f32 vecB[3];
         u8 st[0x30];
 
-        {
-            register void *a = obj + 0x104;
-            register void *b = self + 0x38;
-            register void *dst = st + 0x10;
-            ASM {
-                psq_l f3, 0x0(a), 0, 0
-                psq_l f1, 0x0(b), 0, 0
-                psq_l f2, 0x8(a), 1, 0
-                psq_l f0, 0x8(b), 1, 0
-                ps_add f3, f3, f1
-                ps_add f2, f2, f0
-                psq_st f3, 0x0(dst), 0, 0
-                psq_st f2, 0x8(dst), 1, 0
-            }
-        }
-        {
-            register void *a = obj + 0xec;
-            register void *b = obj + 0x104;
-            register void *dst = st + 0x1c;
-            ASM {
-                psq_l f3, 0x0(a), 0, 0
-                psq_l f1, 0x0(b), 0, 0
-                psq_l f2, 0x8(a), 1, 0
-                psq_l f0, 0x8(b), 1, 0
-                ps_add f3, f3, f1
-                ps_add f2, f2, f0
-                psq_st f3, 0x0(dst), 0, 0
-                psq_st f2, 0x8(dst), 1, 0
-            }
-        }
+        AddVec((Vec *) (st + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+        AddVec((Vec *) (st + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
         vecB[0] = *(f32 *) (st + 0x1c);
         vecB[1] = *(f32 *) (st + 0x20);
         vecB[2] = *(f32 *) (st + 0x24);
@@ -1171,24 +974,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
 
                     *(s32 *) (obj + 0) |= 0x2000;
 
-                    {
-                        register void *p = p2b;
-                        register void *out = obj + 0x104;
-                        register const f32 *pHalf = &kHalf;
-                        ASM {
-                            psq_l f3, 0x0(p), 0, 0
-                            psq_l f1, 0x10(p), 0, 0
-                            psq_l f2, 0x8(p), 1, 0
-                            ps_add f3, f3, f1
-                            psq_l f0, 0x18(p), 1, 0
-                            lfs f1, 0(pHalf)
-                            ps_add f2, f2, f0
-                            ps_mul f3, f3, f1
-                            ps_mul f2, f2, f1
-                            psq_st f3, 0x0(out), 0, 0
-                            psq_st f2, 0x8(out), 1, 0
-                        }
-                    }
+                    MidpointVec((Vec *) (obj + 0x104), (Vec *) p2b, (Vec *) (p2b + 0x10));
                     {
                         Mtx44 selfMtx2;
                         BuildNodeLocalToWorldMtx(selfMtx2, arg0);
@@ -1196,37 +982,11 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
                     }
                 }
 
+                AddVec((Vec *) (st + 0x28), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
                 {
-                    register void *a = obj + 0x104;
-                    register void *b = self + 0x38;
-                    register void *dst = st + 0x28;
-                    ASM {
-                        psq_l f3, 0x0(a), 0, 0
-                        psq_l f1, 0x0(b), 0, 0
-                        psq_l f2, 0x8(a), 1, 0
-                        psq_l f0, 0x8(b), 1, 0
-                        ps_add f3, f3, f1
-                        ps_add f2, f2, f0
-                        psq_st f3, 0x0(dst), 0, 0
-                        psq_st f2, 0x8(dst), 1, 0
-                    }
-                }
-                {
-                    f32 vecC[3];
-                    register void *a = obj + 0xec;
-                    register void *b = obj + 0x104;
-                    register void *dst = &vecC[0];
-                    ASM {
-                        psq_l f3, 0x0(a), 0, 0
-                        psq_l f1, 0x0(b), 0, 0
-                        psq_l f2, 0x8(a), 1, 0
-                        psq_l f0, 0x8(b), 1, 0
-                        ps_add f3, f3, f1
-                        ps_add f2, f2, f0
-                        psq_st f3, 0x0(dst), 0, 0
-                        psq_st f2, 0x8(dst), 1, 0
-                    }
-                    fn_800B32D0(hitNode, arg0, vecC, st + 0x28, *(f32 *) (obj + 0x80), vecC[2], vecC[0]);
+                    Vec vecC;
+                    AddVec(&vecC, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
+                    fn_800B32D0(hitNode, arg0, &vecC, st + 0x28, *(f32 *) (obj + 0x80), vecC.z, vecC.x);
                 }
 
                 fn_800224DC(arg0, 0x17);
@@ -1238,7 +998,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x8001AF10
  * @note Size: 0x808
- * @note Match: 72.16% (fuzzy)
+ * @note Match: 77.42% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
@@ -1264,8 +1024,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
  *
  * NonMatching first pass: control flow/field offsets/call arguments
  * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_8001AF10_text.s). All Gekko paired-single
- * math hand-transcribed as inline asm (m2c cannot decode ps_* math).
+ * (build/GKREB2/asm/auto_01_8001AF10_text.s).
  *
  * Match improved 69.42% -> 70.98% (byte length 1936 -> 1908, closer to
  * retail's real 2056) purely from being fused into the same TU as its 3
@@ -1282,27 +1041,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
         *(s32 *) (obj + 0) &= ~0x800;
         NormalizeVec3Into(self + 0x5c, (f32 *) (obj + 0xf8));
 
-        {
-            register void *pSelf = self + 0x5c;
-            register void *pRow = &g_unitAxes[1];
-            register void *dst = self + 0x44;
-            ASM {
-                psq_l f1, 0x0(pSelf), 0, 0
-                lfs f29, 0x8(pSelf)
-                lfs f28, 0x8(pRow)
-                ps_merge10 f0, f1, f1
-                psq_l f2, 0x0(pRow), 0, 0
-                ps_mul f28, f1, f28
-                ps_muls0 f1, f1, f2
-                ps_msub f28, f2, f29, f28
-                ps_msub f2, f2, f0, f1
-                ps_merge11 f1, f28, f28
-                ps_merge01 f2, f28, f2
-                psq_st f1, 0x0(dst), 1, 0
-                ps_neg f2, f2
-                psq_st f2, 0x4(dst), 0, 0
-            }
-        }
+        CrossVec(&g_unitAxes[1], (Vec *) (self + 0x5c), (Vec *) (self + 0x44));
         *(s32 *) (self + 0x50) = *(s32 *) (&g_unitAxes[1]);
         *(s32 *) (self + 0x54) = *(s32 *) &g_unitAxes[1].y;
         *(s32 *) (self + 0x58) = *(s32 *) &g_unitAxes[1].z;
@@ -1310,21 +1049,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
 
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
-    {
-        register void *pPos = self + 0x38;
-        register f32 dt = farg0;
-        register void *pVel = self + 0xac;
-        ASM {
-            psq_l f3, 0x0(pVel), 0, 0
-            psq_l f1, 0x0(pPos), 0, 0
-            psq_l f2, 0x8(pVel), 1, 0
-            psq_l f0, 0x8(pPos), 1, 0
-            ps_madds0 f3, f3, dt, f1
-            ps_madds0 f2, f2, dt, f0
-            psq_st f3, 0x0(pPos), 0, 0
-            psq_st f2, 0x8(pPos), 1, 0
-        }
-    }
+    ScaleAddVec((Vec *) (self + 0x38), (Vec *) (self + 0xac), farg0, (Vec *) (self + 0x38));
 
     {
         s32 band;
@@ -1415,75 +1140,33 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                 }
             }
         } else {
-            f32 delta[3];
-            f32 magSq;
+            Vec delta;
 
-            {
-                register void *a = self + 0x38;
-                register void *b = obj + 0xec;
-                register void *dst = delta;
-                ASM {
-                    psq_l f3, 0x0(a), 1, 0
-                    psq_l f1, 0x0(b), 1, 0
-                    psq_l f2, 0x8(a), 1, 0
-                    psq_l f0, 0x8(b), 1, 0
-                    ps_sub f3, f3, f1
-                    ps_sub f2, f2, f0
-                    psq_st f3, 0x0(dst), 0, 0
-                    psq_st f2, 0x8(dst), 1, 0
-                }
-            }
-            magSq = delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2] + 1.0f;
-            NormalizeVec3(delta);
-            if (magSq > lbl_8029CB08) {
-                f32 dot = delta[0] * *(f32 *) (self + 0x5c) + delta[2] * *(f32 *) (self + 0x64);
+            SubVecXZ(&delta, (Vec *) (self + 0x38), (Vec *) (obj + 0xec));
+            if (NormalizeVec3(&delta) > lbl_8029CB08) {
+                f32 dot = delta.x * *(f32 *) (self + 0x5c) + delta.z * *(f32 *) (self + 0x64);
                 if (dot < lbl_8029CAD4 && *(f32 *) (obj + 0xA4) < lbl_8029CAD4) {
-                    *(f32 *) (obj + 0xF8) = -delta[0];
-                    *(f32 *) (obj + 0xFC) = -delta[1];
-                    *(f32 *) (obj + 0x100) = -delta[2];
+                    *(f32 *) (obj + 0xF8) = -delta.x;
+                    *(f32 *) (obj + 0xFC) = -delta.y;
+                    *(f32 *) (obj + 0x100) = -delta.z;
                 } else {
-                    *(s32 *) (obj + 0xF8) = *(s32 *) &delta[0];
-                    *(s32 *) (obj + 0xFC) = *(s32 *) &delta[1];
-                    *(s32 *) (obj + 0x100) = *(s32 *) &delta[2];
+                    *(s32 *) (obj + 0xF8) = *(s32 *) &delta.x;
+                    *(s32 *) (obj + 0xFC) = *(s32 *) &delta.y;
+                    *(s32 *) (obj + 0x100) = *(s32 *) &delta.z;
                 }
             }
 
             {
-                /* Real reduction only combines the Y/Z terms (`ps_sum0`'s
-                 * real frD.ps0 = frA.ps0 + frB.ps1 semantics drop the X*X
-                 * term here) - confirmed via disasm, same class of gotcha
-                 * as UpdateSwingRotationMovementState's own equivalent block. */
-                f32 rowDot = *(f32 *) (self + 0x54) * g_unitAxes[1].y +
-                             *(f32 *) (self + 0x58) * g_unitAxes[1].z;
+                f32 rowDot = DotVec(&g_unitAxes[1], (Vec *) (self + 0x50));
                 if (rowDot < lbl_8029CB18) {
-                    f32 axis[3];
+                    Vec axis;
 
-                    {
-                        register void *pSelf = self + 0x50;
-                        register void *pRow = &g_unitAxes[1];
-                        register void *dst = axis;
-                        ASM {
-                            psq_l f2, 0x0(pSelf), 0, 0
-                            lfs f30, 0x8(pRow)
-                            psq_l f3, 0x0(pRow), 0, 0
-                            ps_merge10 f0, f2, f2
-                            ps_mul f30, f2, f30
-                            lfs f31, 0x8(pSelf)
-                            ps_muls0 f1, f2, f3
-                            ps_msub f30, f3, f31, f30
-                            ps_msub f3, f3, f0, f1
-                            ps_merge11 f1, f30, f30
-                            ps_merge01 f3, f30, f3
-                            psq_st f1, 0x0(dst), 1, 0
-                            ps_neg f3, f3
-                            psq_st f3, 0x4(dst), 0, 0
-                        }
-                    }
-                    NormalizeVec3(axis);
-                    if (axis[1] > lbl_8029CB08) {
+                    CrossVec(&g_unitAxes[1], (Vec *) (self + 0x50), &axis);
+                    NormalizeVec3(&axis);
+                    if (axis.y > lbl_8029CB08) {
                         Mtx44 rotMtx;
                         f32 angle = -GetReflectionAngle(rowDot) * lbl_8029CAF0;
-                        AxisAngleToMtx44(rotMtx, axis, angle);
+                        AxisAngleToMtx44(rotMtx, &axis.x, angle);
                         TransformAndNormalizeVectors(rotMtx, self + 0x44, self + 0x44, 3);
                     }
                 }
@@ -1494,24 +1177,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
 
                 *(s32 *) (obj + 0) |= 0x2000;
 
-                {
-                    register void *p = p2;
-                    register void *out = obj + 0x104;
-                    register const f32 *pHalf = &kHalf;
-                    ASM {
-                        psq_l f3, 0x0(p), 0, 0
-                        psq_l f1, 0x10(p), 0, 0
-                        psq_l f2, 0x8(p), 1, 0
-                        ps_add f3, f3, f1
-                        psq_l f0, 0x18(p), 1, 0
-                        lfs f1, 0(pHalf)
-                        ps_add f2, f2, f0
-                        ps_mul f3, f3, f1
-                        ps_mul f2, f2, f1
-                        psq_st f3, 0x0(out), 0, 0
-                        psq_st f2, 0x8(out), 1, 0
-                    }
-                }
+                MidpointVec((Vec *) (obj + 0x104), (Vec *) p2, (Vec *) (p2 + 0x10));
                 {
                     Mtx44 selfMtx;
                     BuildNodeLocalToWorldMtx(selfMtx, arg0);
@@ -1524,36 +1190,8 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                 f32 vecB[3];
                 u8 st2[0x30];
 
-                {
-                    register void *a = obj + 0x104;
-                    register void *b = self + 0x38;
-                    register void *dst = st2 + 0x10;
-                    ASM {
-                        psq_l f3, 0x0(a), 0, 0
-                        psq_l f1, 0x0(b), 0, 0
-                        psq_l f2, 0x8(a), 1, 0
-                        psq_l f0, 0x8(b), 1, 0
-                        ps_add f3, f3, f1
-                        ps_add f2, f2, f0
-                        psq_st f3, 0x0(dst), 0, 0
-                        psq_st f2, 0x8(dst), 1, 0
-                    }
-                }
-                {
-                    register void *a = obj + 0xec;
-                    register void *b = obj + 0x104;
-                    register void *dst = st2 + 0x1c;
-                    ASM {
-                        psq_l f3, 0x0(a), 0, 0
-                        psq_l f1, 0x0(b), 0, 0
-                        psq_l f2, 0x8(a), 1, 0
-                        psq_l f0, 0x8(b), 1, 0
-                        ps_add f3, f3, f1
-                        ps_add f2, f2, f0
-                        psq_st f3, 0x0(dst), 0, 0
-                        psq_st f2, 0x8(dst), 1, 0
-                    }
-                }
+                AddVec((Vec *) (st2 + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+                AddVec((Vec *) (st2 + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
                 vecB[0] = *(f32 *) (st2 + 0x1c);
                 vecB[1] = *(f32 *) (st2 + 0x20);
                 vecB[2] = *(f32 *) (st2 + 0x24);
@@ -1592,24 +1230,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
 
                             *(s32 *) (obj + 0) |= 0x2000;
 
-                            {
-                                register void *p = p2b;
-                                register void *out = obj + 0x104;
-                                register const f32 *pHalf = &kHalf;
-                                ASM {
-                                    psq_l f3, 0x0(p), 0, 0
-                                    psq_l f1, 0x10(p), 0, 0
-                                    psq_l f2, 0x8(p), 1, 0
-                                    ps_add f3, f3, f1
-                                    psq_l f0, 0x18(p), 1, 0
-                                    lfs f1, 0(pHalf)
-                                    ps_add f2, f2, f0
-                                    ps_mul f3, f3, f1
-                                    ps_mul f2, f2, f1
-                                    psq_st f3, 0x0(out), 0, 0
-                                    psq_st f2, 0x8(out), 1, 0
-                                }
-                            }
+                            MidpointVec((Vec *) (obj + 0x104), (Vec *) p2b, (Vec *) (p2b + 0x10));
                             {
                                 Mtx44 selfMtx2;
                                 BuildNodeLocalToWorldMtx(selfMtx2, arg0);
@@ -1617,37 +1238,11 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                             }
                         }
 
+                        AddVec((Vec *) (st2 + 0x28), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
                         {
-                            register void *a = obj + 0x104;
-                            register void *b = self + 0x38;
-                            register void *dst = st2 + 0x28;
-                            ASM {
-                                psq_l f3, 0x0(a), 0, 0
-                                psq_l f1, 0x0(b), 0, 0
-                                psq_l f2, 0x8(a), 1, 0
-                                psq_l f0, 0x8(b), 1, 0
-                                ps_add f3, f3, f1
-                                ps_add f2, f2, f0
-                                psq_st f3, 0x0(dst), 0, 0
-                                psq_st f2, 0x8(dst), 1, 0
-                            }
-                        }
-                        {
-                            f32 vecC[3];
-                            register void *a = obj + 0xec;
-                            register void *b = obj + 0x104;
-                            register void *dst = &vecC[0];
-                            ASM {
-                                psq_l f3, 0x0(a), 0, 0
-                                psq_l f1, 0x0(b), 0, 0
-                                psq_l f2, 0x8(a), 1, 0
-                                psq_l f0, 0x8(b), 1, 0
-                                ps_add f3, f3, f1
-                                ps_add f2, f2, f0
-                                psq_st f3, 0x0(dst), 0, 0
-                                psq_st f2, 0x8(dst), 1, 0
-                            }
-                            fn_800B32D0(hitNode, arg0, vecC, st2 + 0x28, *(f32 *) (obj + 0x80), vecC[2], vecC[0]);
+                            Vec vecC;
+                            AddVec(&vecC, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
+                            fn_800B32D0(hitNode, arg0, &vecC, st2 + 0x28, *(f32 *) (obj + 0x80), vecC.z, vecC.x);
                         }
 
                         fn_800224DC(arg0, 0x17);
@@ -1661,7 +1256,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 71.61% (fuzzy)
+ * @note Match: 74.54% (fuzzy)
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/
@@ -1687,8 +1282,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
  *
  * NonMatching first pass: control flow/field offsets/call arguments
  * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_8001B718_text.s). All Gekko paired-single
- * math hand-transcribed as inline asm (m2c cannot decode ps_* math).
+ * (build/GKREB2/asm/auto_01_8001B718_text.s).
  *
  * Match improved 70.05% -> 71.76% (byte length 3028 -> 3000, closer to
  * retail's real 3232) purely from being fused into the same TU as its 3
@@ -1728,27 +1322,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
         *(s32 *) (obj + 0) &= ~0x811;
         NormalizeVec3Into(self + 0x5c, (f32 *) (obj + 0xf8));
 
-        {
-            register void *pSelf = self + 0x5c;
-            register void *pRow = &g_unitAxes[1];
-            register void *dst = self + 0x44;
-            ASM {
-                psq_l f1, 0x0(pSelf), 0, 0
-                lfs f25, 0x8(pRow)
-                psq_l f2, 0x0(pRow), 0, 0
-                ps_merge10 f0, f1, f1
-                ps_mul f25, f1, f25
-                lfs f26, 0x8(pSelf)
-                ps_muls0 f1, f1, f2
-                ps_msub f25, f2, f26, f25
-                ps_msub f2, f2, f0, f1
-                ps_merge11 f1, f25, f25
-                ps_merge01 f2, f25, f2
-                psq_st f1, 0x0(dst), 1, 0
-                ps_neg f2, f2
-                psq_st f2, 0x4(dst), 0, 0
-            }
-        }
+        CrossVec(&g_unitAxes[1], (Vec *) (self + 0x5c), (Vec *) (self + 0x44));
         *(s32 *) (self + 0x50) = *(s32 *) (&g_unitAxes[1]);
         *(s32 *) (self + 0x54) = *(s32 *) &g_unitAxes[1].y;
         *(s32 *) (self + 0x58) = *(s32 *) &g_unitAxes[1].z;
@@ -1781,30 +1355,16 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
             f32 rate = *(f32 *) (obj + 0xa4);
             f32 absRate = rate < 0.0f ? -rate : rate;
             if (absRate > lbl_8029CB08) {
-                register void *pPos;
-                register f32 scale = rate * *(f32 *) (obj + 0x10);
-                f32 tmp[3];
+                f32 scale = rate * *(f32 *) (obj + 0x10);
+                Vec tmp;
 
-                tmp[0] = posX;
-                tmp[1] = posY;
-                *(s32 *) &tmp[2] = posZ;
-                pPos = tmp;
-                {
-                    register void *pVel = self + 0x5c;
-                    ASM {
-                        psq_l f3, 0x0(pVel), 0, 0
-                        psq_l f1, 0x0(pPos), 0, 0
-                        psq_l f2, 0x8(pVel), 1, 0
-                        psq_l f0, 0x8(pPos), 1, 0
-                        ps_madds0 f3, f3, scale, f1
-                        ps_madds0 f2, f2, scale, f0
-                        psq_st f3, 0x0(pPos), 0, 0
-                        psq_st f2, 0x8(pPos), 1, 0
-                    }
-                }
-                posX = tmp[0];
-                posY = tmp[1];
-                posZ = *(s32 *) &tmp[2];
+                tmp.x = posX;
+                tmp.y = posY;
+                *(s32 *) &tmp.z = posZ;
+                ScaleAddVec(&tmp, (Vec *) (self + 0x5c), scale, &tmp);
+                posX = tmp.x;
+                posY = tmp.y;
+                posZ = *(s32 *) &tmp.z;
             }
         }
 
@@ -1960,75 +1520,41 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
 
             {
                 s32 noRotate = fn_8001C3B8(arg0, arg1, farg0, *(s32 *) &posY) == 0;
-                f32 delta[3];
-                f32 magSq;
+                Vec delta;
 
-                {
-                    register void *a = self + 0x38;
-                    register void *b = obj + 0xec;
-                    register void *dst = delta;
-                    ASM {
-                        psq_l f3, 0x0(a), 1, 0
-                        psq_l f1, 0x0(b), 1, 0
-                        psq_l f2, 0x8(a), 1, 0
-                        psq_l f0, 0x8(b), 1, 0
-                        ps_sub f3, f3, f1
-                        ps_sub f2, f2, f0
-                        psq_st f3, 0x0(dst), 0, 0
-                        psq_st f2, 0x8(dst), 1, 0
-                    }
-                }
-                magSq = delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2] + 1.0f;
-                NormalizeVec3(delta);
-                if (magSq > lbl_8029CB08) {
-                    f32 dot = delta[0] * *(f32 *) (self + 0x5c) + delta[2] * *(f32 *) (self + 0x64);
+                SubVecXZ(&delta, (Vec *) (self + 0x38), (Vec *) (obj + 0xec));
+                if (NormalizeVec3(&delta) > lbl_8029CB08) {
+                    f32 dot = delta.x * *(f32 *) (self + 0x5c) + delta.z * *(f32 *) (self + 0x64);
                     if (dot < lbl_8029CAD4 && *(f32 *) (obj + 0xA4) < lbl_8029CAD4) {
-                        *(f32 *) (obj + 0xF8) = -delta[0];
-                        *(f32 *) (obj + 0xFC) = -delta[1];
-                        *(f32 *) (obj + 0x100) = -delta[2];
+                        *(f32 *) (obj + 0xF8) = -delta.x;
+                        *(f32 *) (obj + 0xFC) = -delta.y;
+                        *(f32 *) (obj + 0x100) = -delta.z;
                     } else {
-                        *(s32 *) (obj + 0xF8) = *(s32 *) &delta[0];
-                        *(s32 *) (obj + 0xFC) = *(s32 *) &delta[1];
-                        *(s32 *) (obj + 0x100) = *(s32 *) &delta[2];
+                        *(s32 *) (obj + 0xF8) = *(s32 *) &delta.x;
+                        *(s32 *) (obj + 0xFC) = *(s32 *) &delta.y;
+                        *(s32 *) (obj + 0x100) = *(s32 *) &delta.z;
                     }
                 }
 
                 if (*(u8 *) (obj + 0x47) != 0) {
                     u8 *p2;
-                    f32 mid[3];
+                    Vec mid;
                     f32 bound2;
                     s32 band4;
 
                     *(u8 *) (obj + 0x47) -= 1;
 
                     p2 = *(u8 **) (*(u8 **) (obj + 0xd0) + 4);
-                    {
-                        register void *p = p2;
-                        register void *out = mid;
-                        register const f32 *pHalf = &kHalf;
-                        ASM {
-                            psq_l f4, 0x0(p), 0, 0
-                            psq_l f2, 0x10(p), 0, 0
-                            psq_l f3, 0x8(p), 1, 0
-                            psq_l f1, 0x18(p), 1, 0
-                            ps_add f4, f4, f2
-                            lfs f2, 0(pHalf)
-                            ps_add f3, f3, f1
-                            ps_mul f4, f4, f2
-                            ps_mul f3, f3, f2
-                            psq_st f4, 0x0(out), 0, 0
-                            psq_st f3, 0x8(out), 1, 0
-                        }
-                    }
-                    mid[2] = (mid[2] + *(f32 *) (p2 + 0x18)) * kHalf;
+                    MidpointVec(&mid, (Vec *) p2, (Vec *) (p2 + 0x10));
+                    mid.z = (mid.z + *(f32 *) (p2 + 0x18)) * kHalf;
 
                     {
                         Mtx44 mtx;
                         BuildNodeLocalToWorldMtx(mtx, arg0);
-                        TransformPoint(mid, mid, mtx);
+                        TransformPoint(&mid, &mid, mtx);
                     }
 
-                    band4 = fn_800AFFB4(st, 0, *(s32 *) &mid[1]);
+                    band4 = fn_800AFFB4(st, 0, *(s32 *) &mid.y);
                     switch (band4) {
                     case 1:
                         bound2 = *(f32 *) (st + 0x24);
@@ -2038,50 +1564,29 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                         break;
                     case 3:
                         bound2 = *(f32 *) (st + 0x1c);
-                        if (!((bound2 - mid[1]) < lbl_8029CAF4)) {
+                        if (!((bound2 - mid.y) < lbl_8029CAF4)) {
                             bound2 = *(f32 *) (st + 0x24);
                         }
                         break;
                     default:
-                        bound2 = mid[1];
+                        bound2 = mid.y;
                         break;
                     }
-                    mid[1] = bound2;
-                    fn_80050470(mid);
+                    mid.y = bound2;
+                    fn_80050470(&mid.x);
                 }
 
                 if (noRotate) {
-                    f32 rowDot = *(f32 *) (self + 0x54) * g_unitAxes[1].y +
-                                 *(f32 *) (self + 0x58) * g_unitAxes[1].z;
+                    f32 rowDot = DotVec(&g_unitAxes[1], (Vec *) (self + 0x50));
                     if (rowDot < lbl_8029CB18) {
-                        f32 axis[3];
+                        Vec axis;
 
-                        {
-                            register void *pSelf = self + 0x50;
-                            register void *pRow = &g_unitAxes[1];
-                            register void *dst = axis;
-                            ASM {
-                                psq_l f2, 0x0(pSelf), 0, 0
-                                lfs f30, 0x8(pRow)
-                                psq_l f3, 0x0(pRow), 0, 0
-                                ps_merge10 f0, f2, f2
-                                ps_mul f30, f2, f30
-                                lfs f31, 0x8(pSelf)
-                                ps_muls0 f1, f2, f3
-                                ps_msub f30, f3, f31, f30
-                                ps_msub f3, f3, f0, f1
-                                ps_merge11 f1, f30, f30
-                                ps_merge01 f3, f30, f3
-                                psq_st f1, 0x0(dst), 1, 0
-                                ps_neg f3, f3
-                                psq_st f3, 0x4(dst), 0, 0
-                            }
-                        }
-                        NormalizeVec3(axis);
-                        if (axis[1] > lbl_8029CB08) {
+                        CrossVec(&g_unitAxes[1], (Vec *) (self + 0x50), &axis);
+                        NormalizeVec3(&axis);
+                        if (axis.y > lbl_8029CB08) {
                             Mtx44 rotMtx;
                             f32 angle = -GetReflectionAngle(rowDot) * lbl_8029CAF0;
-                            AxisAngleToMtx44(rotMtx, axis, angle);
+                            AxisAngleToMtx44(rotMtx, &axis.x, angle);
                             TransformAndNormalizeVectors(rotMtx, self + 0x44, self + 0x44, 3);
                         }
                     }
@@ -2101,24 +1606,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
 
                 *(s32 *) (obj + 0) |= 0x2000;
 
-                {
-                    register void *p = p2;
-                    register void *out = obj + 0x104;
-                    register const f32 *pHalf = &kHalf;
-                    ASM {
-                        psq_l f3, 0x0(p), 0, 0
-                        psq_l f1, 0x10(p), 0, 0
-                        psq_l f2, 0x8(p), 1, 0
-                        ps_add f3, f3, f1
-                        psq_l f0, 0x18(p), 1, 0
-                        lfs f1, 0(pHalf)
-                        ps_add f2, f2, f0
-                        ps_mul f3, f3, f1
-                        ps_mul f2, f2, f1
-                        psq_st f3, 0x0(out), 0, 0
-                        psq_st f2, 0x8(out), 1, 0
-                    }
-                }
+                MidpointVec((Vec *) (obj + 0x104), (Vec *) p2, (Vec *) (p2 + 0x10));
                 {
                     Mtx44 selfMtx;
                     BuildNodeLocalToWorldMtx(selfMtx, arg0);
@@ -2130,36 +1618,8 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                 u8 *hitNode = NULL;
                 f32 vecB[3];
 
-                {
-                    register void *a = obj + 0x104;
-                    register void *b = self + 0x38;
-                    register void *dst = st + 0x10;
-                    ASM {
-                        psq_l f3, 0x0(a), 0, 0
-                        psq_l f1, 0x0(b), 0, 0
-                        psq_l f2, 0x8(a), 1, 0
-                        psq_l f0, 0x8(b), 1, 0
-                        ps_add f3, f3, f1
-                        ps_add f2, f2, f0
-                        psq_st f3, 0x0(dst), 0, 0
-                        psq_st f2, 0x8(dst), 1, 0
-                    }
-                }
-                {
-                    register void *a = obj + 0xec;
-                    register void *b = obj + 0x104;
-                    register void *dst = st + 0x1c;
-                    ASM {
-                        psq_l f3, 0x0(a), 0, 0
-                        psq_l f1, 0x0(b), 0, 0
-                        psq_l f2, 0x8(a), 1, 0
-                        psq_l f0, 0x8(b), 1, 0
-                        ps_add f3, f3, f1
-                        ps_add f2, f2, f0
-                        psq_st f3, 0x0(dst), 0, 0
-                        psq_st f2, 0x8(dst), 1, 0
-                    }
-                }
+                AddVec((Vec *) (st + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+                AddVec((Vec *) (st + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
                 vecB[0] = *(f32 *) (st + 0x1c);
                 vecB[1] = *(f32 *) (st + 0x20);
                 vecB[2] = *(f32 *) (st + 0x24);
@@ -2198,24 +1658,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
 
                             *(s32 *) (obj + 0) |= 0x2000;
 
-                            {
-                                register void *p = p2b;
-                                register void *out = obj + 0x104;
-                                register const f32 *pHalf = &kHalf;
-                                ASM {
-                                    psq_l f3, 0x0(p), 0, 0
-                                    psq_l f1, 0x10(p), 0, 0
-                                    psq_l f2, 0x8(p), 1, 0
-                                    ps_add f3, f3, f1
-                                    psq_l f0, 0x18(p), 1, 0
-                                    lfs f1, 0(pHalf)
-                                    ps_add f2, f2, f0
-                                    ps_mul f3, f3, f1
-                                    ps_mul f2, f2, f1
-                                    psq_st f3, 0x0(out), 0, 0
-                                    psq_st f2, 0x8(out), 1, 0
-                                }
-                            }
+                            MidpointVec((Vec *) (obj + 0x104), (Vec *) p2b, (Vec *) (p2b + 0x10));
                             {
                                 Mtx44 selfMtx2;
                                 BuildNodeLocalToWorldMtx(selfMtx2, arg0);
@@ -2223,37 +1666,11 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                             }
                         }
 
+                        AddVec((Vec *) (st + 0x28), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
                         {
-                            register void *a = obj + 0x104;
-                            register void *b = self + 0x38;
-                            register void *dst = st + 0x28;
-                            ASM {
-                                psq_l f3, 0x0(a), 0, 0
-                                psq_l f1, 0x0(b), 0, 0
-                                psq_l f2, 0x8(a), 1, 0
-                                psq_l f0, 0x8(b), 1, 0
-                                ps_add f3, f3, f1
-                                ps_add f2, f2, f0
-                                psq_st f3, 0x0(dst), 0, 0
-                                psq_st f2, 0x8(dst), 1, 0
-                            }
-                        }
-                        {
-                            f32 vecC[3];
-                            register void *a = obj + 0xec;
-                            register void *b = obj + 0x104;
-                            register void *dst = &vecC[0];
-                            ASM {
-                                psq_l f3, 0x0(a), 0, 0
-                                psq_l f1, 0x0(b), 0, 0
-                                psq_l f2, 0x8(a), 1, 0
-                                psq_l f0, 0x8(b), 1, 0
-                                ps_add f3, f3, f1
-                                ps_add f2, f2, f0
-                                psq_st f3, 0x0(dst), 0, 0
-                                psq_st f2, 0x8(dst), 1, 0
-                            }
-                            fn_800B32D0(hitNode, arg0, vecC, st + 0x28, *(f32 *) (obj + 0x80), vecC[2], vecC[0]);
+                            Vec vecC;
+                            AddVec(&vecC, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
+                            fn_800B32D0(hitNode, arg0, &vecC, st + 0x28, *(f32 *) (obj + 0x80), vecC.z, vecC.x);
                         }
 
                         fn_800224DC(arg0, 0x17);

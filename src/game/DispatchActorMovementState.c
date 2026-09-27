@@ -17,53 +17,7 @@
 #include "game/PoolNodeList.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/SharedConstants.h"
-
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
-
-/* Repeated Gekko paired-single islands - shared as macros per
- * game/kero_ps_math_asm_blocks convention (semicolon-separated
- * statements: MWCC's inline asm needs real newlines between mnemonics
- * that a backslash-continued macro body collapses away otherwise).
- * Register choice (f0-f3) is a fixed internal scratch set for each
- * self-contained expansion, not independently confirmed against
- * retail's own per-site allocation. */
-#define ASM_ADD3(A, B, DST) \
-    do { \
-        register void *a_ = (A); \
-        register void *b_ = (B); \
-        register void *dst_ = (DST); \
-        ASM { psq_l f3, 0x0(a_), 0, 0 ; psq_l f1, 0x0(b_), 0, 0 ; psq_l f2, 0x8(a_), 1, 0 ; psq_l f0, 0x8(b_), 1, 0 ; \
-              ps_add f3, f3, f1 ; ps_add f2, f2, f0 ; \
-              psq_st f3, 0x0(dst_), 0, 0 ; psq_st f2, 0x8(dst_), 1, 0 } \
-    } while (0)
-
-#define ASM_SUB3(A, B, DST) \
-    do { \
-        register void *a_ = (A); \
-        register void *b_ = (B); \
-        register void *dst_ = (DST); \
-        ASM { psq_l f3, 0x0(a_), 0, 0 ; psq_l f1, 0x0(b_), 0, 0 ; psq_l f2, 0x8(a_), 1, 0 ; psq_l f0, 0x8(b_), 1, 0 ; \
-              ps_sub f3, f3, f1 ; ps_sub f2, f2, f0 ; \
-              psq_st f3, 0x0(dst_), 0, 0 ; psq_st f2, 0x8(dst_), 1, 0 } \
-    } while (0)
-
-/* dst = cross-like shuffle of vecA against `row` (same idiom as
- * game/UpdateSwingRotationMovementState.c's own tail rotation step). */
-#define ASM_CROSS(VECA, ROW, DST) \
-    do { \
-        register void *a_ = (VECA); \
-        register void *row_ = (ROW); \
-        register void *dst_ = (DST); \
-        ASM { psq_l f2, 0x0(a_), 0, 0 ; lfs f30, 0x8(row_) ; psq_l f3, 0x0(row_), 0, 0 ; \
-              ps_merge10 f0, f2, f2 ; ps_mul f30, f2, f30 ; lfs f31, 0x8(a_) ; \
-              ps_muls0 f1, f2, f3 ; ps_msub f30, f3, f31, f30 ; ps_msub f3, f3, f0, f1 ; \
-              ps_merge11 f1, f30, f30 ; ps_merge01 f3, f30, f3 ; \
-              psq_st f1, 0x0(dst_), 1, 0 ; ps_neg f3, f3 ; psq_st f3, 0x4(dst_), 0, 0 } \
-    } while (0)
+#include "game/PsVec.h"
 
 extern void *g_levelData;
 #include "game/DispatchActorMovementState.h"
@@ -136,7 +90,7 @@ extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 62.18% (fuzzy)
+ * @note Match: 74.31% (fuzzy)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
@@ -176,12 +130,7 @@ extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
  * NonMatching first pass: control flow/field offsets/call arguments
  * cross-checked against ground-truth disasm
  * (build/GKREB2/asm/auto_01_800114F4_text.s) and the self-relative
- * `jumptable_80166498` (game/GameStates_2.c). All
- * Gekko paired-single math hand-transcribed as inline asm via the
- * ASM_ADD3/ASM_SUB3/ASM_CROSS macros above (m2c cannot decode ps_*
- * math) - register choice inside each macro is a fixed internal
- * scratch set, not independently confirmed against retail's own
- * per-site allocation.
+ * `jumptable_80166498` (game/GameStates_2.c).
  */
 void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
@@ -218,8 +167,8 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
                     *(f32 *) (courseState + 0x3C) = out[1];
                     *(f32 *) (courseState + 0x40) = out[2];
                     ComputeNormalizedDelta((f32 *) (courseState + 0x5c), a, b);
-                    ASM_CROSS(self + 0x44, courseState + 0x5c, courseState + 0x50);
-                    ASM_CROSS(courseState + 0x5c, courseState + 0x50, courseState + 0x44);
+                    CrossVec((Vec *) (courseState + 0x5c), (Vec *) (self + 0x44), (Vec *) (courseState + 0x50));
+                    CrossVec((Vec *) (courseState + 0x50), (Vec *) (courseState + 0x5c), (Vec *) (courseState + 0x44));
                 }
             }
         }
@@ -289,13 +238,12 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
             }
 
             {
-                f32 delta[3];
-                ASM_SUB3(node, self + 0x38, delta);
-                NormalizeVec3(delta);
-                if (delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2] + 1.0f > lbl_8029CB08) {
-                    *(f32 *) (obj + 0xf8) = delta[0];
-                    *(f32 *) (obj + 0xfc) = delta[1];
-                    *(f32 *) (obj + 0x100) = delta[2];
+                Vec delta;
+                SubVec(&delta, (Vec *) node, (Vec *) (self + 0x38));
+                if (NormalizeVec3(&delta) > lbl_8029CB08) {
+                    *(f32 *) (obj + 0xf8) = delta.x;
+                    *(f32 *) (obj + 0xfc) = delta.y;
+                    *(f32 *) (obj + 0x100) = delta.z;
                 }
             }
         }
@@ -305,23 +253,24 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
         *(s32 *) (self + 0x40) = *(s32 *) (node + 8);
 
         {
-            f32 vecA[3];
-            f32 vecB[3];
-            f32 delta2[3];
+            Vec vecA;
+            Vec vecB;
+            Vec delta2;
 
-            fn_8012B7E4(arg0, 2, &lbl_8029BC4C, vecB, 0);
-            ComputeNormalizedDelta(vecA, vecB, delta2);
+            fn_8012B7E4(arg0, 2, &lbl_8029BC4C, &vecB, 0);
+            ComputeNormalizedDelta(&vecA.x, &vecB.x, &delta2.x);
 
-            ASM_SUB3(vecA, delta2, delta2);
-            NormalizeVec3(delta2);
-            if (!(delta2[0] * delta2[0] + delta2[1] * delta2[1] + delta2[2] * delta2[2] + 1.0f < lbl_8029CB08)) {
-                f32 axis[3];
-                f32 angle = GetReflectionAngle(vecA[0] * delta2[0] + vecA[1] * delta2[1] + vecA[2] * delta2[2]);
-                ASM_CROSS(delta2, &g_unitAxes[1], axis);
-                NormalizeVec3(axis);
+            SubVec(&delta2, &vecA, &delta2);
+            if (!(NormalizeVec3(&delta2) < lbl_8029CB08)) {
+                Vec axis;
+                f32 angle;
+
+                CrossVec(&vecA, &delta2, &axis);
+                NormalizeVec3(&axis);
+                angle = GetReflectionAngle(DotVec(&vecA, &delta2));
                 {
                     Mtx44 rotMtx;
-                    AxisAngleToMtx44(rotMtx, axis, angle);
+                    AxisAngleToMtx44(rotMtx, &axis.x, angle);
                     TransformAndNormalizeVectors(rotMtx, self + 0x44, self + 0x44, 3);
                 }
             }
@@ -351,7 +300,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
                 }
 
                 NormalizeVec3Into(self + 0x5c, obj + 0xf8);
-                ASM_CROSS(obj + 0xf8, &g_unitAxes[1], self + 0x44);
+                CrossVec(&g_unitAxes[1], (Vec *) (obj + 0xf8), (Vec *) (self + 0x44));
                 *(f32 *) (self + 0x50) = *(f32 *) (&g_unitAxes[1]);
                 *(f32 *) (self + 0x54) = g_unitAxes[1].y;
                 *(f32 *) (self + 0x58) = g_unitAxes[1].z;
@@ -408,13 +357,12 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
             }
 
             {
-                f32 delta[3];
-                ASM_SUB3(node, self + 0x38, delta);
-                NormalizeVec3(delta);
-                if (delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2] + 1.0f > lbl_8029CB08) {
-                    *(f32 *) (obj + 0xf8) = delta[0];
-                    *(f32 *) (obj + 0xfc) = delta[1];
-                    *(f32 *) (obj + 0x100) = delta[2];
+                Vec delta;
+                SubVec(&delta, (Vec *) node, (Vec *) (self + 0x38));
+                if (NormalizeVec3(&delta) > lbl_8029CB08) {
+                    *(f32 *) (obj + 0xf8) = delta.x;
+                    *(f32 *) (obj + 0xfc) = delta.y;
+                    *(f32 *) (obj + 0x100) = delta.z;
                 }
             }
         }
@@ -424,23 +372,24 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
         *(s32 *) (self + 0x40) = *(s32 *) (node + 8);
 
         {
-            f32 vecA[3];
-            f32 vecB[3];
-            f32 delta2[3];
+            Vec vecA;
+            Vec vecB;
+            Vec delta2;
 
-            fn_8012B7E4(arg0, 2, &lbl_8029BC4C, vecB, 0);
-            ComputeNormalizedDelta(vecA, vecB, delta2);
+            fn_8012B7E4(arg0, 2, &lbl_8029BC4C, &vecB, 0);
+            ComputeNormalizedDelta(&vecA.x, &vecB.x, &delta2.x);
 
-            ASM_SUB3(vecA, delta2, delta2);
-            NormalizeVec3(delta2);
-            if (!(delta2[0] * delta2[0] + delta2[1] * delta2[1] + delta2[2] * delta2[2] + 1.0f < lbl_8029CB08)) {
-                f32 axis[3];
-                f32 angle = GetReflectionAngle(vecA[0] * delta2[0] + vecA[1] * delta2[1] + vecA[2] * delta2[2]);
-                ASM_CROSS(delta2, &g_unitAxes[1], axis);
-                NormalizeVec3(axis);
+            SubVec(&delta2, &vecA, &delta2);
+            if (!(NormalizeVec3(&delta2) < lbl_8029CB08)) {
+                Vec axis;
+                f32 angle;
+
+                CrossVec(&vecA, &delta2, &axis);
+                NormalizeVec3(&axis);
+                angle = GetReflectionAngle(DotVec(&vecA, &delta2));
                 {
                     Mtx44 rotMtx;
-                    AxisAngleToMtx44(rotMtx, axis, angle);
+                    AxisAngleToMtx44(rotMtx, &axis.x, angle);
                     TransformAndNormalizeVectors(rotMtx, self + 0x44, self + 0x44, 3);
                 }
             }
@@ -486,15 +435,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
 
             *(u32 *) (obj + 0) |= 0x2000;
 
-            {
-                register void *p = node;
-                register void *out = obj + 0x104;
-                register const f32 *pHalf = &kHalf;
-                ASM { psq_l f3, 0x0(p), 0, 0 ; psq_l f1, 0x10(p), 0, 0 ; psq_l f2, 0x8(p), 1, 0 ; ps_add f3, f3, f1 ; \
-                      psq_l f0, 0x18(p), 1, 0 ; lfs f1, 0(pHalf) ; ps_add f2, f2, f0 ; \
-                      ps_mul f3, f3, f1 ; ps_mul f2, f2, f1 ; \
-                      psq_st f3, 0x0(out), 0, 0 ; psq_st f2, 0x8(out), 1, 0 }
-            }
+            MidpointVec((Vec *) (obj + 0x104), (Vec *) node, (Vec *) (node + 0x10));
             {
                 Mtx44 mtx;
                 BuildNodeLocalToWorldMtx(mtx, arg0);
@@ -507,8 +448,8 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
             f32 vecB[3];
             u8 st[0x30];
 
-            ASM_ADD3(obj + 0x104, self + 0x38, st + 0x10);
-            ASM_ADD3(obj + 0xec, obj + 0x104, st + 0x1c);
+            AddVec((Vec *) (st + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+            AddVec((Vec *) (st + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
             vecB[0] = *(f32 *) (st + 0x1c);
             vecB[1] = *(f32 *) (st + 0x20);
             vecB[2] = *(f32 *) (st + 0x24);
@@ -547,15 +488,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
 
                         *(u32 *) (obj + 0) |= 0x2000;
 
-                        {
-                            register void *p = node2;
-                            register void *out = obj + 0x104;
-                            register const f32 *pHalf = &kHalf;
-                            ASM { psq_l f3, 0x0(p), 0, 0 ; psq_l f1, 0x10(p), 0, 0 ; psq_l f2, 0x8(p), 1, 0 ; ps_add f3, f3, f1 ; \
-                                  psq_l f0, 0x18(p), 1, 0 ; lfs f1, 0(pHalf) ; ps_add f2, f2, f0 ; \
-                                  ps_mul f3, f3, f1 ; ps_mul f2, f2, f1 ; \
-                                  psq_st f3, 0x0(out), 0, 0 ; psq_st f2, 0x8(out), 1, 0 }
-                        }
+                        MidpointVec((Vec *) (obj + 0x104), (Vec *) node2, (Vec *) (node2 + 0x10));
                         {
                             Mtx44 mtx2;
                             BuildNodeLocalToWorldMtx(mtx2, arg0);
@@ -566,8 +499,8 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
                     {
                         f32 vecC[3];
                         u8 st2[0x30];
-                        ASM_ADD3(obj + 0x104, self + 0x38, st2 + 0x10);
-                        ASM_ADD3(obj + 0xec, obj + 0x104, st2 + 0x1c);
+                        AddVec((Vec *) (st2 + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+                        AddVec((Vec *) (st2 + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
                         vecC[0] = *(f32 *) (st2 + 0x1c);
                         vecC[1] = *(f32 *) (st2 + 0x20);
                         vecC[2] = *(f32 *) (st2 + 0x24);
@@ -604,11 +537,11 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
     }
 
     if ((u8) *(u8 *) (obj + 0x7a) >= 7U) {
-        f32 delta[3];
+        Vec delta;
         f32 dist;
 
-        ASM_SUB3(self + 0x38, obj + 0xec, delta);
-        dist = ComputeXZDistance(delta);
+        SubVecXZ(&delta, (Vec *) (self + 0x38), (Vec *) (obj + 0xec));
+        dist = ComputeXZDistance(&delta.x);
 
         if (dist > lbl_8029CB08) {
             AddPlayerSlotFloatDelta(0, dist);
@@ -644,8 +577,8 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
                     *(f32 *) (courseState + 0x3C) = out[1];
                     *(f32 *) (courseState + 0x40) = out[2];
                     ComputeNormalizedDelta((f32 *) (courseState + 0x5c), a, b);
-                    ASM_CROSS(self + 0x44, courseState + 0x5c, courseState + 0x50);
-                    ASM_CROSS(courseState + 0x5c, courseState + 0x50, courseState + 0x44);
+                    CrossVec((Vec *) (courseState + 0x5c), (Vec *) (self + 0x44), (Vec *) (courseState + 0x50));
+                    CrossVec((Vec *) (courseState + 0x50), (Vec *) (courseState + 0x5c), (Vec *) (courseState + 0x44));
                 }
             }
 

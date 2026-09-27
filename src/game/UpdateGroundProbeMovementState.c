@@ -21,12 +21,7 @@
 #include "game/fn_800128F8.h"
 #include "game/fn_80040FEC.h"
 #include "game/SharedConstants.h"
-
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
+#include "game/PsVec.h"
 
 extern f32 lbl_8029BC48;
 extern const f32 lbl_8029CAD0;
@@ -57,7 +52,7 @@ extern void fn_801420F8(Mtx44 mtx, f32 angle, f32 pivot);
 /**
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
- * @note Match: 36.92% (fuzzy)
+ * @note Match: 38.40% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -
@@ -87,10 +82,9 @@ extern void fn_801420F8(Mtx44 mtx, f32 angle, f32 pivot);
  * node via FindNearestNodeAndCacheResult: if found, adopts `posAccum` as `self`'s new
  * position, computes a plane-intersection duration from the node's own
  * plane equation, and (if it beats `self->0x3C`) adopts the node as
- * `self`'s new ground normal (`self->0x50...`) and computes a weighted
- * dot (`{0,lbl_8029CB14*obj->0x18,0}` against the normal, same "missing
- * X term" `ps_sum0` idiom as game/UpdateSwingRotationMovementState.c's own tail) whose
- * magnitude clearing `lbl_8029CB08` projects a purely-vertical
+ * `self`'s new ground normal (`self->0x50...`) and dots
+ * `{0,lbl_8029CB14*obj->0x18,0}` against the normal; a dot whose
+ * magnitude clears `lbl_8029CB08` projects a purely-vertical
  * reference vector onto the ground plane into `obj->0x6C.../0x74`,
  * scaling `obj->0x70` by `lbl_8029CAE8` if still positive, and sets
  * `obj->0x0` bit 0x100. If `obj->0x114`'s high byte reads 0x400 (no
@@ -103,12 +97,10 @@ extern void fn_801420F8(Mtx44 mtx, f32 angle, f32 pivot);
  *
  * NonMatching first pass: control flow/field offsets/call arguments
  * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_800114F4_text.s). All Gekko paired-single
- * math hand-transcribed as inline asm (m2c cannot decode ps_* math).
- * The final reflection-vector magnitude test (abs+compare against
- * `lbl_8029CB08`) is done in plain C rather than a literal `ps_abs`
- * transcription - logically equivalent, not independently confirmed
- * byte-exact.
+ * (build/GKREB2/asm/auto_01_800114F4_text.s). The final reflection-vector
+ * magnitude test (abs+compare against `lbl_8029CB08`) is done in plain
+ * C rather than a literal `ps_abs` transcription - logically equivalent,
+ * not independently confirmed byte-exact.
  *
  * REAL BUG found and fixed (scattered-extern disagreement audit): the
  * hit-reaction fn_80040FEC call had a spurious 4th argument
@@ -123,7 +115,7 @@ extern void fn_801420F8(Mtx44 mtx, f32 angle, f32 pivot);
 void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
-    f32 velAccum[3];
+    Vec velAccum;
     f32 scale;
 
     if (*(u32 *) (obj + 0) & 0x800) {
@@ -134,43 +126,14 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
     scale = lbl_8029CAD0 * farg0;
 
-    {
-        register void *v = obj + 0x2c;
-        register f32 s = scale;
-        register void *dst = velAccum;
-        ASM {
-            psq_l f1, 0x0(v), 0, 0
-            psq_l f0, 0x8(v), 1, 0
-            ps_muls0 f1, f1, s
-            ps_muls0 f0, f0, s
-            psq_st f1, 0x0(dst), 0, 0
-            psq_st f0, 0x8(dst), 1, 0
-        }
-    }
+    ScaleVec(&velAccum, (Vec *) (obj + 0x2c), scale);
 
     if (!(*(u32 *) (obj + 0) & 0x2000)) {
         u8 *node = *(u8 **) (*(u8 **) (obj + 0xd0) + 4);
 
         *(u32 *) (obj + 0) |= 0x2000;
 
-        {
-            register void *p = node;
-            register void *out = obj + 0x104;
-            register const f32 *pHalf = &kHalf;
-            ASM {
-                psq_l f3, 0x0(p), 0, 0
-                psq_l f1, 0x10(p), 0, 0
-                psq_l f2, 0x8(p), 1, 0
-                ps_add f3, f3, f1
-                psq_l f0, 0x18(p), 1, 0
-                lfs f1, 0(pHalf)
-                ps_add f2, f2, f0
-                ps_mul f3, f3, f1
-                ps_mul f2, f2, f1
-                psq_st f3, 0x0(out), 0, 0
-                psq_st f2, 0x8(out), 1, 0
-            }
-        }
+        MidpointVec((Vec *) (obj + 0x104), (Vec *) node, (Vec *) (node + 0x10));
         {
             Mtx44 mtx;
             BuildNodeLocalToWorldMtx(mtx, arg0);
@@ -179,85 +142,33 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
     }
 
     {
-        f32 posAccum[3];
+        Vec posAccum;
         f32 normalOut[3];
 
-        {
-            register void *a = obj + 0x104;
-            register void *b = self + 0x38;
-            register void *dst = posAccum;
-            ASM {
-                psq_l f3, 0x0(a), 0, 0
-                psq_l f1, 0x0(b), 0, 0
-                psq_l f2, 0x8(a), 1, 0
-                psq_l f0, 0x8(b), 1, 0
-                ps_add f3, f3, f1
-                ps_add f2, f2, f0
-                psq_st f3, 0x0(dst), 0, 0
-                psq_st f2, 0x8(dst), 1, 0
-            }
+        AddVec(&posAccum, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+
+        if (fn_800C7A3C(g_scene->field0x1C, &posAccum.x, &velAccum.x, normalOut,
+                         *(f32 *) (obj + 0x108), posAccum.y, posAccum.x) != 0) {
+            velAccum.x += normalOut[0];
+            velAccum.y += normalOut[1];
+            velAccum.z += normalOut[2];
+            velAccum.y -= *(f32 *) (obj + 0x108);
         }
 
-        if (fn_800C7A3C(g_scene->field0x1C, posAccum, velAccum, normalOut,
-                         *(f32 *) (obj + 0x108), posAccum[1], posAccum[0]) != 0) {
-            velAccum[0] += normalOut[0];
-            velAccum[1] += normalOut[1];
-            velAccum[2] += normalOut[2];
-            velAccum[1] -= *(f32 *) (obj + 0x108);
+        if (fn_800C7A3C(g_scene->field0x1C, &posAccum.x, &velAccum.x, normalOut,
+                         *(f32 *) (obj + 0x80), posAccum.y, posAccum.x) != 0) {
+            velAccum.x += normalOut[0];
+            velAccum.y += normalOut[1];
+            velAccum.z += normalOut[2];
+            velAccum.y -= *(f32 *) (obj + 0x80);
         }
 
-        if (fn_800C7A3C(g_scene->field0x1C, posAccum, velAccum, normalOut,
-                         *(f32 *) (obj + 0x80), posAccum[1], posAccum[0]) != 0) {
-            velAccum[0] += normalOut[0];
-            velAccum[1] += normalOut[1];
-            velAccum[2] += normalOut[2];
-            velAccum[1] -= *(f32 *) (obj + 0x80);
-        }
+        AddVec(&posAccum, (Vec *) (self + 0x38), &velAccum);
 
-        {
-            register void *a = self + 0x38;
-            register void *b = velAccum;
-            register void *dst = posAccum;
-            ASM {
-                psq_l f3, 0x0(a), 0, 0
-                psq_l f1, 0x0(b), 0, 0
-                psq_l f2, 0x8(a), 1, 0
-                psq_l f0, 0x8(b), 1, 0
-                ps_add f3, f3, f1
-                ps_add f2, f2, f0
-                psq_st f3, 0x0(dst), 0, 0
-                psq_st f2, 0x8(dst), 1, 0
-            }
-        }
-
-        {
-            f32 invDt = scale / *(f32 *) (obj + 0x18);
-            register void *v = obj + 0x2c;
-            register f32 mul = invDt;
-            register void *addend = velAccum;
-            ASM {
-                psq_l f3, 0x0(v), 0, 0
-                psq_l f1, 0x0(addend), 0, 0
-                psq_l f2, 0x8(v), 1, 0
-                psq_l f0, 0x8(addend), 1, 0
-                ps_madds0 f3, f3, mul, f1
-                ps_madds0 f2, f2, mul, f0
-                psq_st f3, 0x0(v), 0, 0
-                psq_st f2, 0x8(v), 1, 0
-            }
-        }
+        ScaleAddVec((Vec *) (obj + 0x2c), (Vec *) (obj + 0x2c), scale / *(f32 *) (obj + 0x18), &velAccum);
 
         if (*(u32 *) (obj + 0) & 0x100) {
-            register void *v = obj + 0x2c;
-            register f32 damp = lbl_8029BC48;
-            ASM {
-                psq_l f1, 0x0(v), 0, 0
-                psq_l f0, 0x8(v), 1, 0
-                ps_muls0 f1, f1, damp
-                ps_muls0 f0, f0, damp
-                psq_st f1, 0x0(v), 0, 0
-                psq_st f0, 0x8(v), 1, 0
-            }
+            ScaleVec((Vec *) (obj + 0x2c), (Vec *) (obj + 0x2c), lbl_8029BC48);
         }
 
         normalOut[0] = lbl_8029CAD4;
@@ -287,13 +198,13 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
                 while (face != NULL) {
                     f32 hitPos[3];
 
-                    if (AccumulateSweepAgainstFaceRecordList(face, arg0, posAccum, hitPos, *(f32 *) (obj + 0x80)) != 0) {
-                        normalOut[0] += hitPos[0] - posAccum[0];
-                        normalOut[1] += hitPos[1] - posAccum[1];
-                        normalOut[2] += hitPos[2] - posAccum[2];
-                        posAccum[0] = hitPos[0];
-                        posAccum[1] = hitPos[1];
-                        posAccum[2] = hitPos[2];
+                    if (AccumulateSweepAgainstFaceRecordList(face, arg0, &posAccum.x, hitPos, *(f32 *) (obj + 0x80)) != 0) {
+                        normalOut[0] += hitPos[0] - posAccum.x;
+                        normalOut[1] += hitPos[1] - posAccum.y;
+                        normalOut[2] += hitPos[2] - posAccum.z;
+                        posAccum.x = hitPos[0];
+                        posAccum.y = hitPos[1];
+                        posAccum.z = hitPos[2];
                     }
                     face = face->resultNext;
                 }
@@ -301,7 +212,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
         }
 
         {
-            u8 *hit = FindNearestNodeAndCacheResult(g_scene->field0x1C, posAccum);
+            u8 *hit = FindNearestNodeAndCacheResult(g_scene->field0x1C, &posAccum);
 
             *(u32 *) (obj + 0) &= ~0x100;
             *(f32 *) (obj + 0x6c) = lbl_8029CAD4;
@@ -311,52 +222,38 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
             if (hit != NULL) {
                 f32 duration;
 
-                *(f32 *) (self + 0x38) = posAccum[0];
-                *(f32 *) (self + 0x3c) = posAccum[1];
-                *(f32 *) (self + 0x40) = posAccum[2];
+                *(f32 *) (self + 0x38) = posAccum.x;
+                *(f32 *) (self + 0x3c) = posAccum.y;
+                *(f32 *) (self + 0x40) = posAccum.z;
 
-                duration = -(*(f32 *) (hit + 0xC) + (*(f32 *) (hit + 0) * posAccum[0]) +
-                             (*(f32 *) (hit + 8) * posAccum[2])) / *(f32 *) (hit + 4);
+                duration = -(*(f32 *) (hit + 0xC) + (*(f32 *) (hit + 0) * posAccum.x) +
+                             (*(f32 *) (hit + 8) * posAccum.z)) / *(f32 *) (hit + 4);
 
-                if (fn_80012E04(arg0, arg1, posAccum, *(f32 *) (obj + 0x9c)) == 0x10) {
+                if (fn_80012E04(arg0, arg1, &posAccum.x, *(f32 *) (obj + 0x9c)) == 0x10) {
                     *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_scene->field0x1C + 0x370);
                 } else {
                     *(u16 *) (obj + 0x114) = 0;
                 }
 
                 if (duration > *(f32 *) (self + 0x3c)) {
-                    f32 k[3];
+                    Vec k;
                     f32 dot;
 
-                    *(f32 *) (self + 0x38) = posAccum[0];
+                    *(f32 *) (self + 0x38) = posAccum.x;
                     *(f32 *) (self + 0x3c) = duration;
-                    *(f32 *) (self + 0x40) = posAccum[2];
+                    *(f32 *) (self + 0x40) = posAccum.z;
                     *(Vec *) (self + 0x50) = *(Vec *) (hit + 0);
 
-                    k[0] = lbl_8029CAD4;
-                    k[1] = lbl_8029CB14 * *(f32 *) (obj + 0x18);
-                    k[2] = lbl_8029CAD4;
+                    k.x = lbl_8029CAD4;
+                    k.y = lbl_8029CB14 * *(f32 *) (obj + 0x18);
+                    k.z = lbl_8029CAD4;
 
-                    {
-                        register void *pK = k;
-                        register void *pN = self + 0x50;
-                        register f32 *pDot = &dot;
-                        ASM {
-                            lfs f3, 0x8(pK)
-                            psq_l f5, 0x0(pK), 0, 0
-                            lfs f1, 0x8(pN)
-                            psq_l f2, 0x0(pN), 0, 0
-                            ps_mul f5, f5, f2
-                            ps_madd f4, f3, f1, f5
-                            ps_sum0 f5, f4, f5, f5
-                            stfs f5, 0(pDot)
-                        }
-                    }
+                    dot = DotVec(&k, (Vec *) (self + 0x50));
 
                     if ((dot < 0.0f ? -dot : dot) > lbl_8029CB08) {
-                        *(f32 *) (obj + 0x6c) = k[0] - *(f32 *) (self + 0x50) * dot;
-                        *(f32 *) (obj + 0x70) = k[1] - *(f32 *) (self + 0x54) * dot;
-                        *(f32 *) (obj + 0x74) = k[2] - *(f32 *) (self + 0x58) * dot;
+                        *(f32 *) (obj + 0x6c) = k.x - *(f32 *) (self + 0x50) * dot;
+                        *(f32 *) (obj + 0x70) = k.y - *(f32 *) (self + 0x54) * dot;
+                        *(f32 *) (obj + 0x74) = k.z - *(f32 *) (self + 0x58) * dot;
 
                         if (*(f32 *) (obj + 0x70) > lbl_8029CAD4) {
                             *(f32 *) (obj + 0x70) *= lbl_8029CAE8;
@@ -425,24 +322,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
 
         *(u32 *) (obj + 0) |= 0x2000;
 
-        {
-            register void *p = node;
-            register void *out = obj + 0x104;
-            register const f32 *pHalf = &kHalf;
-            ASM {
-                psq_l f3, 0x0(p), 0, 0
-                psq_l f1, 0x10(p), 0, 0
-                psq_l f2, 0x8(p), 1, 0
-                ps_add f3, f3, f1
-                psq_l f0, 0x18(p), 1, 0
-                lfs f1, 0(pHalf)
-                ps_add f2, f2, f0
-                ps_mul f3, f3, f1
-                ps_mul f2, f2, f1
-                psq_st f3, 0x0(out), 0, 0
-                psq_st f2, 0x8(out), 1, 0
-            }
-        }
+        MidpointVec((Vec *) (obj + 0x104), (Vec *) node, (Vec *) (node + 0x10));
         {
             Mtx44 mtx;
             BuildNodeLocalToWorldMtx(mtx, arg0);
@@ -455,36 +335,8 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
         f32 vecB[3];
         u8 st[0x30];
 
-        {
-            register void *a = obj + 0x104;
-            register void *b = self + 0x38;
-            register void *dst = st + 0x10;
-            ASM {
-                psq_l f3, 0x0(a), 0, 0
-                psq_l f1, 0x0(b), 0, 0
-                psq_l f2, 0x8(a), 1, 0
-                psq_l f0, 0x8(b), 1, 0
-                ps_add f3, f3, f1
-                ps_add f2, f2, f0
-                psq_st f3, 0x0(dst), 0, 0
-                psq_st f2, 0x8(dst), 1, 0
-            }
-        }
-        {
-            register void *a = obj + 0xec;
-            register void *b = obj + 0x104;
-            register void *dst = st + 0x1c;
-            ASM {
-                psq_l f3, 0x0(a), 0, 0
-                psq_l f1, 0x0(b), 0, 0
-                psq_l f2, 0x8(a), 1, 0
-                psq_l f0, 0x8(b), 1, 0
-                ps_add f3, f3, f1
-                ps_add f2, f2, f0
-                psq_st f3, 0x0(dst), 0, 0
-                psq_st f2, 0x8(dst), 1, 0
-            }
-        }
+        AddVec((Vec *) (st + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+        AddVec((Vec *) (st + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
         vecB[0] = *(f32 *) (st + 0x1c);
         vecB[1] = *(f32 *) (st + 0x20);
         vecB[2] = *(f32 *) (st + 0x24);
@@ -523,24 +375,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
 
                     *(u32 *) (obj + 0) |= 0x2000;
 
-                    {
-                        register void *p = node2;
-                        register void *out = obj + 0x104;
-                        register const f32 *pHalf = &kHalf;
-                        ASM {
-                            psq_l f3, 0x0(p), 0, 0
-                            psq_l f1, 0x10(p), 0, 0
-                            psq_l f2, 0x8(p), 1, 0
-                            ps_add f3, f3, f1
-                            psq_l f0, 0x18(p), 1, 0
-                            lfs f1, 0(pHalf)
-                            ps_add f2, f2, f0
-                            ps_mul f3, f3, f1
-                            ps_mul f2, f2, f1
-                            psq_st f3, 0x0(out), 0, 0
-                            psq_st f2, 0x8(out), 1, 0
-                        }
-                    }
+                    MidpointVec((Vec *) (obj + 0x104), (Vec *) node2, (Vec *) (node2 + 0x10));
                     {
                         Mtx44 mtx2;
                         BuildNodeLocalToWorldMtx(mtx2, arg0);
@@ -548,37 +383,12 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
                     }
                 }
 
+                AddVec((Vec *) (st + 0x28), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
                 {
-                    register void *a = obj + 0x104;
-                    register void *b = self + 0x38;
-                    register void *dst = st + 0x28;
-                    ASM {
-                        psq_l f3, 0x0(a), 0, 0
-                        psq_l f1, 0x0(b), 0, 0
-                        psq_l f2, 0x8(a), 1, 0
-                        psq_l f0, 0x8(b), 1, 0
-                        ps_add f3, f3, f1
-                        ps_add f2, f2, f0
-                        psq_st f3, 0x0(dst), 0, 0
-                        psq_st f2, 0x8(dst), 1, 0
-                    }
-                }
-                {
-                    f32 vecC[3];
-                    register void *a = obj + 0xec;
-                    register void *b = obj + 0x104;
-                    register void *dst = &vecC[0];
-                    ASM {
-                        psq_l f3, 0x0(a), 0, 0
-                        psq_l f1, 0x0(b), 0, 0
-                        psq_l f2, 0x8(a), 1, 0
-                        psq_l f0, 0x8(b), 1, 0
-                        ps_add f3, f3, f1
-                        ps_add f2, f2, f0
-                        psq_st f3, 0x0(dst), 0, 0
-                        psq_st f2, 0x8(dst), 1, 0
-                    }
-                    fn_800B32D0(hitNode, arg0, vecC, st + 0x28, *(f32 *) (obj + 0x80), vecC[2], vecC[0]);
+                    Vec vecC;
+
+                    AddVec(&vecC, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
+                    fn_800B32D0(hitNode, arg0, &vecC, st + 0x28, *(f32 *) (obj + 0x80), vecC.z, vecC.x);
                 }
 
                 fn_800224DC(arg0, 0x17);

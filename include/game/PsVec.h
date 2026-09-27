@@ -108,6 +108,86 @@ PSVEC_INLINE void SubVec(register Vec *dst, register Vec *a, register Vec *b) {
 #endif
 }
 
+/* dst = (a - b) * k */
+PSVEC_INLINE void SubScaleVec(register Vec *dst, register Vec *a, register Vec *b, register f32 k) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 axy;
+    register f32 az;
+    register f32 bxy;
+    register f32 bz;
+
+    asm {
+        psq_l    axy, 0(a), 0, 0
+        psq_l    bxy, 0(b), 0, 0
+        psq_l    az, 8(a), 1, 0
+        psq_l    bz, 8(b), 1, 0
+        ps_sub   axy, axy, bxy
+        ps_sub   az, az, bz
+        ps_muls0 axy, axy, k
+        ps_muls0 az, az, k
+        psq_st   axy, 0(dst), 0, 0
+        psq_st   az, 8(dst), 1, 0
+    }
+#else // clang-format on
+    C_VECSubtract(a, b, dst);
+    C_VECScale(dst, dst, k);
+#endif
+}
+
+/* dst = {a.x - b.x, 0, a.z - b.z}: single-element loads fill y with 1.0
+ * on both sides, so y subtracts to zero. */
+PSVEC_INLINE void SubVecXZ(register Vec *dst, register Vec *a, register Vec *b) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 ax;
+    register f32 az;
+    register f32 bx;
+    register f32 bz;
+
+    asm {
+        psq_l  ax, 0(a), 1, 0
+        psq_l  bx, 0(b), 1, 0
+        psq_l  az, 8(a), 1, 0
+        psq_l  bz, 8(b), 1, 0
+        ps_sub ax, ax, bx
+        ps_sub az, az, bz
+        psq_st ax, 0(dst), 0, 0
+        psq_st az, 8(dst), 1, 0
+    }
+#else // clang-format on
+    dst->x = a->x - b->x;
+    dst->y = 0.0f;
+    dst->z = a->z - b->z;
+#endif
+}
+
+/* dst = (a + b) * 0.5; `bxy` is reused for the 0.5, as retail's register is */
+PSVEC_INLINE void MidpointVec(register Vec *dst, register Vec *a, register Vec *b) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 axy;
+    register f32 az;
+    register f32 bxy;
+    register f32 bz;
+    register f32 *pHalf = &kHalf;
+
+    asm {
+        psq_l  axy, 0(a), 0, 0
+        psq_l  bxy, 0(b), 0, 0
+        psq_l  az, 8(a), 1, 0
+        ps_add axy, axy, bxy
+        psq_l  bz, 8(b), 1, 0
+        lfs    bxy, 0(pHalf)
+        ps_add az, az, bz
+        ps_mul axy, axy, bxy
+        ps_mul az, az, bxy
+        psq_st axy, 0(dst), 0, 0
+        psq_st az, 8(dst), 1, 0
+    }
+#else // clang-format on
+    C_VECAdd(a, b, dst);
+    C_VECScale(dst, dst, 0.5f);
+#endif
+}
+
 /* dst = a * k + b */
 PSVEC_INLINE void ScaleAddVec(register Vec *dst, register Vec *a, register f32 k, register Vec *b) {
 #ifdef __MWERKS__ // clang-format off
@@ -171,6 +251,76 @@ PSVEC_INLINE f32 DotVec(register Vec *a, register Vec *b) {
     return axy;
 #else // clang-format on
     return C_VECDotProduct(a, b);
+#endif
+}
+
+/* proj = n * (v . n); dst = v - proj */
+PSVEC_INLINE void RejectVec(register Vec *dst, register Vec *proj, register Vec *v, register Vec *n) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 t;
+    register f32 nxy;
+    register f32 vz;
+    register f32 nz;
+    register f32 rz;
+    register f32 vxy;
+
+    asm {
+        psq_l    t, 0(v), 0, 0
+        psq_l    nxy, 0(n), 0, 0
+        psq_l    vz, 8(v), 1, 0
+        ps_mul   t, t, nxy
+        psq_l    nz, 8(n), 1, 0
+        ps_mr    rz, vz
+        psq_l    vxy, 0(v), 0, 0
+        ps_madd  vz, vz, nz, t
+        ps_sum0  t, vz, t, t
+        ps_muls0 nxy, nxy, t
+        ps_muls0 nz, nz, t
+        ps_sub   vxy, vxy, nxy
+        psq_st   nxy, 0(proj), 0, 0
+        ps_sub   rz, rz, nz
+        psq_st   nz, 8(proj), 1, 0
+        psq_st   vxy, 0(dst), 0, 0
+        psq_st   rz, 8(dst), 1, 0
+    }
+#else // clang-format on
+    C_VECScale(n, proj, C_VECDotProduct(v, n));
+    C_VECSubtract(v, proj, dst);
+#endif
+}
+
+/* dst = v - n * (v . n), with -(v . n) as the madd scale */
+PSVEC_INLINE void ProjectToPlaneVec(register Vec *dst, register Vec *v, register Vec *n) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 nxy;
+    register f32 rz;
+    register f32 t;
+    register f32 nz;
+    register f32 vxy;
+    register f32 vz;
+    register f32 k;
+
+    asm {
+        psq_l     vxy, 0(v), 0, 0
+        psq_l     vz, 8(v), 1, 0
+        psq_l     t, 0(n), 0, 0
+        psq_l     nz, 8(n), 1, 0
+        ps_mul    t, t, vxy
+        psq_l     nxy, 0(n), 0, 0
+        ps_mr     rz, nz
+        ps_madd   nz, nz, vz, t
+        ps_sum0   t, nz, t, t
+        fneg      k, t
+        ps_madds0 nxy, nxy, k, vxy
+        ps_madds0 rz, rz, k, vz
+        psq_st    nxy, 0(dst), 0, 0
+        psq_st    rz, 8(dst), 1, 0
+    }
+#else // clang-format on
+    Vec proj;
+
+    C_VECScale(n, &proj, C_VECDotProduct(v, n));
+    C_VECSubtract(v, &proj, dst);
 #endif
 }
 

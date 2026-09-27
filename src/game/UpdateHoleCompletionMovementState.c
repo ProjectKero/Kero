@@ -18,69 +18,7 @@
 #include "game/FindNearestNodeAndCacheResult.h"
 #include "game/fn_80040FEC.h"
 #include "game/SharedConstants.h"
-
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
-
-/* Repeated Gekko paired-single islands - shared as macros per
- * game/kero_ps_math_asm_blocks convention, not functions; register
- * choice (f0-f3) is a fixed internal scratch set for each self-
- * contained expansion, not independently confirmed against retail's
- * own per-site allocation. Semicolon-separated statements inside the
- * asm block: MWCC's inline asm needs real newlines between mnemonics
- * that a backslash-continued macro body collapses away otherwise. */
-#define ASM_ADD3(A, B, DST) \
-    do { \
-        register void *a_ = (A); \
-        register void *b_ = (B); \
-        register void *dst_ = (DST); \
-        ASM { psq_l f3, 0x0(a_), 0, 0 ; psq_l f1, 0x0(b_), 0, 0 ; psq_l f2, 0x8(a_), 1, 0 ; psq_l f0, 0x8(b_), 1, 0 ; \
-              ps_add f3, f3, f1 ; ps_add f2, f2, f0 ; \
-              psq_st f3, 0x0(dst_), 0, 0 ; psq_st f2, 0x8(dst_), 1, 0 } \
-    } while (0)
-
-#define ASM_SUB3(A, B, DST) \
-    do { \
-        register void *a_ = (A); \
-        register void *b_ = (B); \
-        register void *dst_ = (DST); \
-        ASM { psq_l f3, 0x0(a_), 0, 0 ; psq_l f1, 0x0(b_), 0, 0 ; psq_l f2, 0x8(a_), 1, 0 ; psq_l f0, 0x8(b_), 1, 0 ; \
-              ps_sub f3, f3, f1 ; ps_sub f2, f2, f0 ; \
-              psq_st f3, 0x0(dst_), 0, 0 ; psq_st f2, 0x8(dst_), 1, 0 } \
-    } while (0)
-
-/* dst = A * lbl_8029CAD0(scalar, broadcast) + B - the "no impact partner"
- * fallback blend in the g_levelData==3 course-clear block below (single
- * call site, not a reusable idiom elsewhere - kept as its own macro only
- * to match this file's other ASM_* islands' style). */
-#define ASM_MADDS0_ADD3(A, B, DST) \
-    do { \
-        register void *a_ = (A); \
-        register void *b_ = (B); \
-        register void *dst_ = (DST); \
-        register f32 c_ = lbl_8029CAD0; \
-        ASM { psq_l f2, 0x0(a_), 0, 0 ; psq_l f0, 0x0(b_), 0, 0 ; \
-              psq_l f1, 0x8(a_), 1, 0 ; psq_l f4, 0x8(b_), 1, 0 ; \
-              ps_madds0 f2, f2, c_, f0 ; ps_madds0 f1, f1, c_, f4 ; \
-              psq_st f2, 0x0(dst_), 0, 0 ; psq_st f1, 0x8(dst_), 1, 0 } \
-    } while (0)
-
-/* dst = cross-like shuffle of vecA against `row` (same idiom as
- * game/UpdateSwingRotationMovementState.c's own tail rotation step). */
-#define ASM_CROSS(VECA, ROW, DST) \
-    do { \
-        register void *a_ = (VECA); \
-        register void *row_ = (ROW); \
-        register void *dst_ = (DST); \
-        ASM { psq_l f2, 0x0(a_), 0, 0 ; lfs f30, 0x8(row_) ; psq_l f3, 0x0(row_), 0, 0 ; \
-              ps_merge10 f0, f2, f2 ; ps_mul f30, f2, f30 ; lfs f31, 0x8(a_) ; \
-              ps_muls0 f1, f2, f3 ; ps_msub f30, f3, f31, f30 ; ps_msub f3, f3, f0, f1 ; \
-              ps_merge11 f1, f30, f30 ; ps_merge01 f3, f30, f3 ; \
-              psq_st f1, 0x0(dst_), 1, 0 ; ps_neg f3, f3 ; psq_st f3, 0x4(dst_), 0, 0 } \
-    } while (0)
+#include "game/PsVec.h"
 
 /* Recurring "adopt a hit node's normal" idiom: cross self->0x44 against
  * a fixed row in place, normalize, and if still below threshold repeat
@@ -91,13 +29,12 @@
  * a secondary axis into self->0x5C. */
 #define ADOPT_HIT_AXES(SELF, ROW) \
     do { \
-        ASM_CROSS((SELF) + 0x44, (ROW), (SELF) + 0x44); \
-        NormalizeVec3((SELF) + 0x44); \
-        if (*(f32 *) ((SELF) + 0x44) < lbl_8029CB08) { \
-            ASM_CROSS((SELF) + 0x44, (ROW), (SELF) + 0x44); \
+        CrossVec((ROW), (Vec *) ((SELF) + 0x44), (Vec *) ((SELF) + 0x44)); \
+        if (NormalizeVec3((SELF) + 0x44) < lbl_8029CB08) { \
+            CrossVec((ROW), (Vec *) ((SELF) + 0x44), (Vec *) ((SELF) + 0x44)); \
             NormalizeVec3((SELF) + 0x44); \
         } \
-        ASM_CROSS((SELF) + 0x44, (ROW), (SELF) + 0x5c); \
+        CrossVec((ROW), (Vec *) ((SELF) + 0x44), (Vec *) ((SELF) + 0x5c)); \
         NormalizeVec3((SELF) + 0x5c); \
     } while (0)
 
@@ -168,7 +105,7 @@ extern const f32 lbl_8029CB74;
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 71.57% (fuzzy)
+ * @note Match: 73.89% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState/
  * UpdateSwingCorridorMovementState (same actor movement/collision cluster) - shares their
@@ -204,15 +141,10 @@ extern const f32 lbl_8029CB74;
  *
  * NonMatching first pass: control flow/field offsets/call arguments
  * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_80014928_text.s). All Gekko paired-single
- * math hand-transcribed as inline asm via the ASM_ADD3/ASM_SUB3/
- * ASM_CROSS/ADOPT_HIT_AXES macros above (m2c cannot decode ps_* math) -
- * register choice inside each macro is a fixed internal scratch set,
- * not independently confirmed against retail's own per-site
- * allocation, and the "cached hit" branches' own retry shuffle (a
- * self-vs-self reapplication in real disasm) is approximated as a
- * plain repeat rather than transcribed separately - both known sources
- * of residual register/structure-tiebreak-class gaps.
+ * (build/GKREB2/asm/auto_01_80014928_text.s). The "cached hit"
+ * branches' own retry shuffle (a self-vs-self reapplication in real
+ * disasm) is approximated by ADOPT_HIT_AXES as a plain repeat rather
+ * than transcribed separately.
  *
  * REAL BUGS found and fixed 2026-09-10 (fresh rawdiff - "first pass"
  * had never actually been checked against retail bytes): 64.12% ->
@@ -223,12 +155,12 @@ extern const f32 lbl_8029CB74;
  *     narrow-field conventions.
  *  2) The `other == NULL` "no impact partner" fallback wrongly zeroed
  *     `delta`; ground truth shows a real blend (`obj->0x60 * lbl_8029CAD0
- *     + self->0x38`, hand-transcribed as the new ASM_MADDS0_ADD3 macro)
+ *     + self->0x38`, via ScaleAddVec)
  *     - and the `other != NULL` branch was ALSO missing a 2nd pass of
  *     the exact same blend applied to `ComputeNormalizedXZDelta`'s own
  *     result (`delta = delta * lbl_8029CAD0 + self->0x38` again, not a
  *     one-shot normalize). `SetVec3`'s 3rd argument was also
- *     missing a `lbl_8029CADC +` bias on `delta[1]`.
+ *     missing a `lbl_8029CADC +` bias on `delta.y`.
  *  3) The `g_levelData->0 == 3` "final hole" branch (`arg0->0x80000000`)
  *     had an entirely unimplemented block - ground truth disasm shows a
  *     real straight-line 0x30-byte (Mtx44-sized) word copy from
@@ -274,14 +206,14 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
 
         if (*(s8 *) g_levelData == 3) {
             u8 *other = *(u8 **) (obj + 4);
-            f32 delta[3];
+            Vec delta;
             SceneView *fx;
 
             if (other == NULL) {
-                ASM_MADDS0_ADD3(obj + 0x60, self + 0x38, delta);
+                ScaleAddVec(&delta, (Vec *) (obj + 0x60), lbl_8029CAD0, (Vec *) (self + 0x38));
             } else {
-                ComputeNormalizedXZDelta(delta, other + 0x38, self + 0x38);
-                ASM_MADDS0_ADD3(delta, self + 0x38, delta);
+                ComputeNormalizedXZDelta(&delta.x, other + 0x38, self + 0x38);
+                ScaleAddVec(&delta, &delta, lbl_8029CAD0, (Vec *) (self + 0x38));
             }
 
             {
@@ -298,7 +230,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
              * entirely - matches SetupVec3AddPairedSingle's real 5-arg header, used
              * identically at every OTHER call site in the project. */
             SetupVec3AddPairedSingle(fx, arg0, lbl_8029CAD4, lbl_8029CAD8, lbl_8029CAD4);
-            SetVec3(&fx->camera.eye.x, delta[0], lbl_8029CADC + delta[1], delta[2]);
+            SetVec3(&fx->camera.eye.x, delta.x, lbl_8029CADC + delta.y, delta.z);
             SetSceneCameraLookAt(&fx->camera, &fx->camera.eye, (Vec *) (self + 0x38), &g_unitAxes[1]);
             *(u8 *) ((u8 *) fx + 0x2f0) = 4;
         }
@@ -376,13 +308,12 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
             }
 
             {
-                f32 delta[3];
-                ASM_SUB3(node, self + 0x38, delta);
-                NormalizeVec3(delta);
-                if (delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2] + 1.0f > lbl_8029CB08) {
-                    *(f32 *) (obj + 0xf8) = delta[0];
-                    *(f32 *) (obj + 0xfc) = delta[1];
-                    *(f32 *) (obj + 0x100) = delta[2];
+                Vec delta;
+                SubVec(&delta, (Vec *) node, (Vec *) (self + 0x38));
+                if (NormalizeVec3(&delta) > lbl_8029CB08) {
+                    *(f32 *) (obj + 0xf8) = delta.x;
+                    *(f32 *) (obj + 0xfc) = delta.y;
+                    *(f32 *) (obj + 0x100) = delta.z;
                 }
             }
         }
@@ -435,15 +366,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
             if (!(*(u32 *) (obj + 0) & 0x2000)) {
                 u8 *n2 = *(u8 **) (*(u8 **) (obj + 0xd0) + 4);
                 *(u32 *) (obj + 0) |= 0x2000;
-                {
-                    register void *p = n2;
-                    register void *out = obj + 0x104;
-                    register const f32 *pHalf = &kHalf;
-                    ASM { psq_l f3, 0x0(p), 0, 0 ; psq_l f1, 0x10(p), 0, 0 ; psq_l f2, 0x8(p), 1, 0 ; ps_add f3, f3, f1 ; \
-                          psq_l f0, 0x18(p), 1, 0 ; lfs f1, 0(pHalf) ; ps_add f2, f2, f0 ; \
-                          ps_mul f3, f3, f1 ; ps_mul f2, f2, f1 ; \
-                          psq_st f3, 0x0(out), 0, 0 ; psq_st f2, 0x8(out), 1, 0 }
-                }
+                MidpointVec((Vec *) (obj + 0x104), (Vec *) n2, (Vec *) (n2 + 0x10));
                 {
                     Mtx44 mtx;
                     BuildNodeLocalToWorldMtx(mtx, arg0);
@@ -453,8 +376,8 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
             {
                 f32 vecB[3];
                 u8 st[0x30];
-                ASM_ADD3(obj + 0x104, self + 0x38, st + 0x10);
-                ASM_ADD3(obj + 0xec, obj + 0x104, st + 0x1c);
+                AddVec((Vec *) (st + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+                AddVec((Vec *) (st + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
                 vecB[0] = *(f32 *) (st + 0x1c);
                 vecB[1] = *(f32 *) (st + 0x20);
                 vecB[2] = *(f32 *) (st + 0x24);
@@ -486,15 +409,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
             if (!(*(u32 *) (obj + 0) & 0x2000)) {
                 u8 *n2 = *(u8 **) (*(u8 **) (obj + 0xd0) + 4);
                 *(u32 *) (obj + 0) |= 0x2000;
-                {
-                    register void *p = n2;
-                    register void *out = obj + 0x104;
-                    register const f32 *pHalf = &kHalf;
-                    ASM { psq_l f3, 0x0(p), 0, 0 ; psq_l f1, 0x10(p), 0, 0 ; psq_l f2, 0x8(p), 1, 0 ; ps_add f3, f3, f1 ; \
-                          psq_l f0, 0x18(p), 1, 0 ; lfs f1, 0(pHalf) ; ps_add f2, f2, f0 ; \
-                          ps_mul f3, f3, f1 ; ps_mul f2, f2, f1 ; \
-                          psq_st f3, 0x0(out), 0, 0 ; psq_st f2, 0x8(out), 1, 0 }
-                }
+                MidpointVec((Vec *) (obj + 0x104), (Vec *) n2, (Vec *) (n2 + 0x10));
                 {
                     Mtx44 mtx;
                     BuildNodeLocalToWorldMtx(mtx, arg0);
@@ -506,8 +421,8 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 u8 *hitNode = NULL;
                 f32 vecB[3];
                 u8 st[0x30];
-                ASM_ADD3(obj + 0x104, self + 0x38, st + 0x10);
-                ASM_ADD3(obj + 0xec, obj + 0x104, st + 0x1c);
+                AddVec((Vec *) (st + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+                AddVec((Vec *) (st + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
                 vecB[0] = *(f32 *) (st + 0x1c);
                 vecB[1] = *(f32 *) (st + 0x20);
                 vecB[2] = *(f32 *) (st + 0x24);
@@ -557,15 +472,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                     if (!(*(u32 *) (obj + 0) & 0x2000)) {
                         u8 *n3 = *(u8 **) (*(u8 **) (obj + 0xd0) + 4);
                         *(u32 *) (obj + 0) |= 0x2000;
-                        {
-                            register void *p = n3;
-                            register void *out = obj + 0x104;
-                            register const f32 *pHalf = &kHalf;
-                            ASM { psq_l f3, 0x0(p), 0, 0 ; psq_l f1, 0x10(p), 0, 0 ; psq_l f2, 0x8(p), 1, 0 ; ps_add f3, f3, f1 ; \
-                                  psq_l f0, 0x18(p), 1, 0 ; lfs f1, 0(pHalf) ; ps_add f2, f2, f0 ; \
-                                  ps_mul f3, f3, f1 ; ps_mul f2, f2, f1 ; \
-                                  psq_st f3, 0x0(out), 0, 0 ; psq_st f2, 0x8(out), 1, 0 }
-                        }
+                        MidpointVec((Vec *) (obj + 0x104), (Vec *) n3, (Vec *) (n3 + 0x10));
                         {
                             Mtx44 mtx2;
                             BuildNodeLocalToWorldMtx(mtx2, arg0);
@@ -576,8 +483,8 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                     {
                         f32 vecC[3];
                         u8 st2[0x30];
-                        ASM_ADD3(obj + 0x104, self + 0x38, st2 + 0x10);
-                        ASM_ADD3(obj + 0xec, obj + 0x104, st2 + 0x1c);
+                        AddVec((Vec *) (st2 + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+                        AddVec((Vec *) (st2 + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
                         vecC[0] = *(f32 *) (st2 + 0x1c);
                         vecC[1] = *(f32 *) (st2 + 0x20);
                         vecC[2] = *(f32 *) (st2 + 0x24);
@@ -614,15 +521,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
         if (!(*(u32 *) (obj + 0) & 0x2000)) {
             u8 *n2 = *(u8 **) (*(u8 **) (obj + 0xd0) + 4);
             *(u32 *) (obj + 0) |= 0x2000;
-            {
-                register void *p = n2;
-                register void *out = obj + 0x104;
-                register const f32 *pHalf = &kHalf;
-                ASM { psq_l f3, 0x0(p), 0, 0 ; psq_l f1, 0x10(p), 0, 0 ; psq_l f2, 0x8(p), 1, 0 ; ps_add f3, f3, f1 ; \
-                      psq_l f0, 0x18(p), 1, 0 ; lfs f1, 0(pHalf) ; ps_add f2, f2, f0 ; \
-                      ps_mul f3, f3, f1 ; ps_mul f2, f2, f1 ; \
-                      psq_st f3, 0x0(out), 0, 0 ; psq_st f2, 0x8(out), 1, 0 }
-            }
+            MidpointVec((Vec *) (obj + 0x104), (Vec *) n2, (Vec *) (n2 + 0x10));
             {
                 Mtx44 mtx;
                 BuildNodeLocalToWorldMtx(mtx, arg0);
@@ -633,8 +532,8 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
         {
             f32 vecB[3];
             u8 st[0x30];
-            ASM_ADD3(obj + 0x104, self + 0x38, st + 0x10);
-            ASM_ADD3(obj + 0xec, obj + 0x104, st + 0x1c);
+            AddVec((Vec *) (st + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+            AddVec((Vec *) (st + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
             vecB[0] = *(f32 *) (st + 0x1c);
             vecB[1] = *(f32 *) (st + 0x20);
             vecB[2] = *(f32 *) (st + 0x24);
@@ -720,13 +619,12 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 }
 
                 {
-                    f32 delta[3];
-                    ASM_SUB3(node, self + 0x38, delta);
-                    NormalizeVec3(delta);
-                    if (delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2] + 1.0f > lbl_8029CB08) {
-                        *(f32 *) (obj + 0xf8) = delta[0];
-                        *(f32 *) (obj + 0xfc) = delta[1];
-                        *(f32 *) (obj + 0x100) = delta[2];
+                    Vec delta;
+                    SubVec(&delta, (Vec *) node, (Vec *) (self + 0x38));
+                    if (NormalizeVec3(&delta) > lbl_8029CB08) {
+                        *(f32 *) (obj + 0xf8) = delta.x;
+                        *(f32 *) (obj + 0xfc) = delta.y;
+                        *(f32 *) (obj + 0x100) = delta.z;
                     }
                 }
             }
@@ -746,15 +644,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 if (!(*(u32 *) (obj + 0) & 0x2000)) {
                     u8 *n2 = *(u8 **) (*(u8 **) (obj + 0xd0) + 4);
                     *(u32 *) (obj + 0) |= 0x2000;
-                    {
-                        register void *p = n2;
-                        register void *out = obj + 0x104;
-                        register const f32 *pHalf = &kHalf;
-                        ASM { psq_l f3, 0x0(p), 0, 0 ; psq_l f1, 0x10(p), 0, 0 ; psq_l f2, 0x8(p), 1, 0 ; ps_add f3, f3, f1 ; \
-                              psq_l f0, 0x18(p), 1, 0 ; lfs f1, 0(pHalf) ; ps_add f2, f2, f0 ; \
-                              ps_mul f3, f3, f1 ; ps_mul f2, f2, f1 ; \
-                              psq_st f3, 0x0(out), 0, 0 ; psq_st f2, 0x8(out), 1, 0 }
-                    }
+                    MidpointVec((Vec *) (obj + 0x104), (Vec *) n2, (Vec *) (n2 + 0x10));
                     {
                         Mtx44 mtx;
                         BuildNodeLocalToWorldMtx(mtx, arg0);
@@ -766,8 +656,8 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                     u8 *hitNode = NULL;
                     f32 vecB[3];
                     u8 st[0x30];
-                    ASM_ADD3(obj + 0x104, self + 0x38, st + 0x10);
-                    ASM_ADD3(obj + 0xec, obj + 0x104, st + 0x1c);
+                    AddVec((Vec *) (st + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+                    AddVec((Vec *) (st + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
                     vecB[0] = *(f32 *) (st + 0x1c);
                     vecB[1] = *(f32 *) (st + 0x20);
                     vecB[2] = *(f32 *) (st + 0x24);
@@ -800,15 +690,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                         if (!(*(u32 *) (obj + 0) & 0x2000)) {
                             u8 *n3 = *(u8 **) (*(u8 **) (obj + 0xd0) + 4);
                             *(u32 *) (obj + 0) |= 0x2000;
-                            {
-                                register void *p = n3;
-                                register void *out = obj + 0x104;
-                                register const f32 *pHalf = &kHalf;
-                                ASM { psq_l f3, 0x0(p), 0, 0 ; psq_l f1, 0x10(p), 0, 0 ; psq_l f2, 0x8(p), 1, 0 ; ps_add f3, f3, f1 ; \
-                                      psq_l f0, 0x18(p), 1, 0 ; lfs f1, 0(pHalf) ; ps_add f2, f2, f0 ; \
-                                      ps_mul f3, f3, f1 ; ps_mul f2, f2, f1 ; \
-                                      psq_st f3, 0x0(out), 0, 0 ; psq_st f2, 0x8(out), 1, 0 }
-                            }
+                            MidpointVec((Vec *) (obj + 0x104), (Vec *) n3, (Vec *) (n3 + 0x10));
                             {
                                 Mtx44 mtx2;
                                 BuildNodeLocalToWorldMtx(mtx2, arg0);
@@ -818,8 +700,8 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                         {
                             f32 vecC[3];
                             u8 st2[0x30];
-                            ASM_ADD3(obj + 0x104, self + 0x38, st2 + 0x10);
-                            ASM_ADD3(obj + 0xec, obj + 0x104, st2 + 0x1c);
+                            AddVec((Vec *) (st2 + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+                            AddVec((Vec *) (st2 + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
                             vecC[0] = *(f32 *) (st2 + 0x1c);
                             vecC[1] = *(f32 *) (st2 + 0x20);
                             vecC[2] = *(f32 *) (st2 + 0x24);

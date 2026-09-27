@@ -22,12 +22,7 @@
 #include "game/fn_800B7328.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/SharedConstants.h"
-
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
+#include "game/PsVec.h"
 #include <dolphin/mtx.h>
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/fn_80011944.h"
@@ -90,7 +85,7 @@ extern const f32 lbl_8029CB04;
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 70.85% (fuzzy)
+ * @note Match: 73.89% (fuzzy)
  *
  * One of a cluster of near-identical per-actor "follow a corridor of
  * waypoint nodes" movement-state handlers occupying this whole
@@ -133,12 +128,7 @@ extern const f32 lbl_8029CB04;
  * NonMatching first pass: every field offset, branch, and call argument
  * (including the register-resident float args to fn_800B7328/
  * fn_800B32D0) cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_800114F4_text.s). The 2 real Gekko
- * paired-single delta blocks are hand-transcribed as inline asm (m2c
- * cannot decode ps_* math); the "remaining magnitude" checks after each
- * NormalizeVec3 call are re-derived algebraically from the pre-normalize
- * squared length rather than reading the post-call register state
- * directly, the same technique already used in game/DrawChampionSceneFrame.c.
+ * (build/GKREB2/asm/auto_01_800114F4_text.s).
  */
 void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
@@ -202,51 +192,17 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
             }
 
             {
-                f32 delta[3];
-                f32 magSq;
+                Vec delta;
 
-                {
-                    register void *a = node;
-                    register void *b = obj;
-                    register void *dst = delta;
-                    ASM {
-                        psq_l f3, 0x0(a), 1, 0
-                        psq_l f1, 0xec(b), 1, 0
-                        psq_l f2, 0x8(a), 1, 0
-                        psq_l f0, 0xf4(b), 1, 0
-                        ps_sub f3, f3, f1
-                        ps_sub f2, f2, f0
-                        psq_st f3, 0x0(dst), 0, 0
-                        psq_st f2, 0x8(dst), 1, 0
-                    }
-                }
-                magSq = delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2] + 1.0f;
-                NormalizeVec3(delta);
-                if (magSq > lbl_8029CB08) {
-                    *(s32 *) (obj + 0xf8) = *(s32 *) &delta[0];
-                    *(s32 *) (obj + 0xfc) = *(s32 *) &delta[1];
-                    *(s32 *) (obj + 0x100) = *(s32 *) &delta[2];
+                SubVecXZ(&delta, (Vec *) node, (Vec *) (obj + 0xec));
+                if (NormalizeVec3(&delta) > lbl_8029CB08) {
+                    *(s32 *) (obj + 0xf8) = *(s32 *) &delta.x;
+                    *(s32 *) (obj + 0xfc) = *(s32 *) &delta.y;
+                    *(s32 *) (obj + 0x100) = *(s32 *) &delta.z;
                 }
             }
 
-            {
-                register void *a = node;
-                register void *b = obj;
-                register f32 scale = lbl_8029CAE4 / farg0;
-                register void *dst = obj + 0xac;
-                ASM {
-                    psq_l f3, 0x0(a), 0, 0
-                    psq_l f1, 0xec(b), 0, 0
-                    psq_l f2, 0x8(a), 1, 0
-                    psq_l f0, 0xf4(b), 1, 0
-                    ps_sub f3, f3, f1
-                    ps_sub f2, f2, f0
-                    ps_muls0 f3, f3, scale
-                    ps_muls0 f2, f2, scale
-                    psq_st f3, 0x0(dst), 0, 0
-                    psq_st f2, 0x8(dst), 1, 0
-                }
-            }
+            SubScaleVec((Vec *) (obj + 0xac), (Vec *) node, (Vec *) (obj + 0xec), lbl_8029CAE4 / farg0);
         }
 
         *(Vec *) (self + 0x38) = *(Vec *) (node + 0);
@@ -314,66 +270,21 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
                 }
             }
         } else if (!(*(s32 *) (obj + 0) & 0x2000)) {
-            void *p2 = *(void **) ((u8 *) *(void **) (obj + 0xd0) + 4);
+            u8 *p2 = *(u8 **) (*(u8 **) (obj + 0xd0) + 4);
             void *hitNode;
             f32 vecB[3];
 
             *(s32 *) (obj + 0) |= 0x2000;
 
-            {
-                register void *p = p2;
-                register void *out = obj + 0x104;
-                register const f32 *pHalf = &kHalf;
-                ASM {
-                    psq_l f3, 0x0(p), 0, 0
-                    psq_l f1, 0x10(p), 0, 0
-                    psq_l f2, 0x8(p), 1, 0
-                    ps_add f3, f3, f1
-                    psq_l f0, 0x18(p), 1, 0
-                    lfs f1, 0(pHalf)
-                    ps_add f2, f2, f0
-                    ps_mul f3, f3, f1
-                    ps_mul f2, f2, f1
-                    psq_st f3, 0x0(out), 0, 0
-                    psq_st f2, 0x8(out), 1, 0
-                }
-            }
+            MidpointVec((Vec *) (obj + 0x104), (Vec *) p2, (Vec *) (p2 + 0x10));
             {
                 Mtx44 selfMtx;
                 BuildNodeLocalToWorldMtx(selfMtx, arg0);
                 RotatePoint(obj + 0x104, obj + 0x104, selfMtx);
             }
 
-            {
-                register void *a = obj + 0x104;
-                register void *b = self + 0x38;
-                register void *dst = st + 0xc;
-                ASM {
-                    psq_l f3, 0x0(a), 0, 0
-                    psq_l f1, 0x0(b), 0, 0
-                    psq_l f2, 0x8(a), 1, 0
-                    psq_l f0, 0x8(b), 1, 0
-                    ps_add f3, f3, f1
-                    ps_add f2, f2, f0
-                    psq_st f3, 0x0(dst), 0, 0
-                    psq_st f2, 0x8(dst), 1, 0
-                }
-            }
-            {
-                register void *a = obj + 0xec;
-                register void *b = obj + 0x104;
-                register void *dst = st + 0x18;
-                ASM {
-                    psq_l f3, 0x0(a), 0, 0
-                    psq_l f1, 0x0(b), 0, 0
-                    psq_l f2, 0x8(a), 1, 0
-                    psq_l f0, 0x8(b), 1, 0
-                    ps_add f3, f3, f1
-                    ps_add f2, f2, f0
-                    psq_st f3, 0x0(dst), 0, 0
-                    psq_st f2, 0x8(dst), 1, 0
-                }
-            }
+            AddVec((Vec *) (st + 0xc), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+            AddVec((Vec *) (st + 0x18), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
             vecB[0] = *(f32 *) (st + 0x18);
             vecB[1] = *(f32 *) (st + 0x1c);
             vecB[2] = *(f32 *) (st + 0x20);
@@ -409,28 +320,11 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
                     *(void **) (obj + 4) = hitNode;
 
                     if (!(*(s32 *) (obj + 0) & 0x2000)) {
-                        void *p2b = *(void **) ((u8 *) *(void **) (obj + 0xd0) + 4);
+                        u8 *p2b = *(u8 **) (*(u8 **) (obj + 0xd0) + 4);
 
                         *(s32 *) (obj + 0) |= 0x2000;
 
-                        {
-                            register void *p = p2b;
-                            register void *out = obj + 0x104;
-                            register const f32 *pHalf = &kHalf;
-                            ASM {
-                                psq_l f3, 0x0(p), 0, 0
-                                psq_l f1, 0x10(p), 0, 0
-                                psq_l f2, 0x8(p), 1, 0
-                                ps_add f3, f3, f1
-                                psq_l f0, 0x18(p), 1, 0
-                                lfs f1, 0(pHalf)
-                                ps_add f2, f2, f0
-                                ps_mul f3, f3, f1
-                                ps_mul f2, f2, f1
-                                psq_st f3, 0x0(out), 0, 0
-                                psq_st f2, 0x8(out), 1, 0
-                            }
-                        }
+                        MidpointVec((Vec *) (obj + 0x104), (Vec *) p2b, (Vec *) (p2b + 0x10));
                         {
                             Mtx44 selfMtx2;
                             BuildNodeLocalToWorldMtx(selfMtx2, arg0);
@@ -438,36 +332,8 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
                         }
                     }
 
-                    {
-                        register void *a = obj + 0x104;
-                        register void *b = self + 0x38;
-                        register void *dst = st + 0x24;
-                        ASM {
-                            psq_l f3, 0x0(a), 0, 0
-                            psq_l f1, 0x0(b), 0, 0
-                            psq_l f2, 0x8(a), 1, 0
-                            psq_l f0, 0x8(b), 1, 0
-                            ps_add f3, f3, f1
-                            ps_add f2, f2, f0
-                            psq_st f3, 0x0(dst), 0, 0
-                            psq_st f2, 0x8(dst), 1, 0
-                        }
-                    }
-                    {
-                        register void *a = obj + 0xec;
-                        register void *b = obj + 0x104;
-                        register void *dst = st + 0x30;
-                        ASM {
-                            psq_l f3, 0x0(a), 0, 0
-                            psq_l f1, 0x0(b), 0, 0
-                            psq_l f2, 0x8(a), 1, 0
-                            psq_l f0, 0x8(b), 1, 0
-                            ps_add f3, f3, f1
-                            ps_add f2, f2, f0
-                            psq_st f3, 0x0(dst), 0, 0
-                            psq_st f2, 0x8(dst), 1, 0
-                        }
-                    }
+                    AddVec((Vec *) (st + 0x24), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+                    AddVec((Vec *) (st + 0x30), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
                     {
                         f32 vecC[3];
                         vecC[0] = *(f32 *) (st + 0x30);
@@ -485,15 +351,15 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
 }
 
 /* fn_8012B7E4: real output-struct shape unconfirmed (out of this pass's
- * scope) - `vecA`/`vecB` below are opaque 3-float scratch buffers matching
- * the exact stack offsets retail uses, not independently-typed structs. */
+ * scope) - `vecA`/`vecB` below are the Vec slots retail's cross/dot
+ * math reads. */
 #include "game/fn_8012B7E4.h"
 #include "game/GetReflectionAngle.h"
 
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
- * @note Match: 71.47% (fuzzy)
+ * @note Match: 78.36% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState (same "follow a corridor of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
@@ -514,9 +380,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
  * normalize the remaining delta, scale by `lbl_8029CAE4/dt`" step as
  * UpdateCorridorFollowMovementState's own corridor-advance block. Also computes (via
  * fn_8012B7E4/ComputeNormalizedDelta, both out of this pass's scope) a
- * perpendicular-ish vector via a Gekko paired-single cross-product
- * shuffle (`ps_merge10`/`ps_msub`/`ps_merge11`/`ps_merge01`/`ps_neg` -
- * same idiom as game/DrawChampionAimRibbon.c) between 2 opaque outputs, and if
+ * rotation axis as the cross product of 2 opaque outputs, and if
  * its dot with the corridor delta clears `lbl_8029CB08`, builds a
  * rotation matrix from that axis (AxisAngleToMtx44) and applies it to
  * `self->0x44` (TransformAndNormalizeVectors) - real purpose of this
@@ -524,11 +388,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
  *
  * NonMatching first pass: control flow/field offsets/call arguments
  * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_80020874_text.s). All Gekko paired-single
- * math hand-transcribed as inline asm (m2c cannot decode ps_* math);
- * the fn_8012B7E4/ComputeNormalizedDelta cross-product block is transcribed
- * register-for-register without an independently-derived higher-level
- * meaning, same class of gap as game/Vec3NormalizeH.c's own asm blocks.
+ * (build/GKREB2/asm/auto_01_80020874_text.s).
  *
  * Was missing a whole branch (found via disasm re-check): once
  * `obj->0xb8 >= 0x580` (a THIRD threshold above the `>= 0x50c` one
@@ -606,51 +466,17 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
                 }
 
                 {
-                    f32 delta[3];
-                    f32 magSq;
+                    Vec delta;
 
-                    {
-                        register void *a = node;
-                        register void *b = obj;
-                        register void *dst = delta;
-                        ASM {
-                            psq_l f3, 0x0(a), 1, 0
-                            psq_l f1, 0xec(b), 1, 0
-                            psq_l f2, 0x8(a), 1, 0
-                            psq_l f0, 0xf4(b), 1, 0
-                            ps_sub f3, f3, f1
-                            ps_sub f2, f2, f0
-                            psq_st f3, 0x0(dst), 0, 0
-                            psq_st f2, 0x8(dst), 1, 0
-                        }
-                    }
-                    magSq = delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2] + 1.0f;
-                    NormalizeVec3(delta);
-                    if (magSq > lbl_8029CB08) {
-                        *(s32 *) (obj + 0xf8) = *(s32 *) &delta[0];
-                        *(s32 *) (obj + 0xfc) = *(s32 *) &delta[1];
-                        *(s32 *) (obj + 0x100) = *(s32 *) &delta[2];
+                    SubVecXZ(&delta, (Vec *) node, (Vec *) (obj + 0xec));
+                    if (NormalizeVec3(&delta) > lbl_8029CB08) {
+                        *(s32 *) (obj + 0xf8) = *(s32 *) &delta.x;
+                        *(s32 *) (obj + 0xfc) = *(s32 *) &delta.y;
+                        *(s32 *) (obj + 0x100) = *(s32 *) &delta.z;
                     }
                 }
 
-                {
-                    register void *a = node;
-                    register void *b = obj;
-                    register f32 scale = lbl_8029CAE4 / farg0;
-                    register void *dst = obj + 0xac;
-                    ASM {
-                        psq_l f3, 0x0(a), 0, 0
-                        psq_l f1, 0xec(b), 0, 0
-                        psq_l f2, 0x8(a), 1, 0
-                        psq_l f0, 0xf4(b), 1, 0
-                        ps_sub f3, f3, f1
-                        ps_sub f2, f2, f0
-                        ps_muls0 f3, f3, scale
-                        ps_muls0 f2, f2, scale
-                        psq_st f3, 0x0(dst), 0, 0
-                        psq_st f2, 0x8(dst), 1, 0
-                    }
-                }
+                SubScaleVec((Vec *) (obj + 0xac), (Vec *) node, (Vec *) (obj + 0xec), lbl_8029CAE4 / farg0);
             }
 
             *(Vec *) (self + 0x38) = *(Vec *) (node + 0);
@@ -660,83 +486,28 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
                 u8 *arr2 = *(u8 **) (track2 + 0x78);
                 u8 *arrBase2 = *(u8 **) (arr2 + 0x14);
                 u16 cursor2 = *(u16 *) (track2 + 0x7e);
-                f32 vecA[3]; /* fn_8012B7E4's own opaque output */
-                f32 vecB[3]; /* ComputeNormalizedDelta's own opaque output, ALSO reused as the cross-product/axis scratch below */
-                f32 delta2[3];
+                Vec vecA; /* fn_8012B7E4's own opaque output */
+                Vec vecB; /* ComputeNormalizedDelta's own opaque output, ALSO reused as the cross-product/axis scratch below */
+                Vec delta2;
 
-                fn_8012B7E4(arg0, 2, &lbl_8029BC4C, vecB, 0);
-                ComputeNormalizedDelta(vecA, vecB, delta2);
+                fn_8012B7E4(arg0, 2, &lbl_8029BC4C, &vecB, 0);
+                ComputeNormalizedDelta(&vecA.x, &vecB.x, &delta2.x);
 
                 if (cursor2 == 0) {
-                    register void *a = arrBase2 + 0xC;
-                    register void *b = arrBase2;
-                    register void *dst = delta2;
-                    ASM {
-                        psq_l f3, 0x0(a), 0, 0
-                        psq_l f1, 0x0(b), 0, 0
-                        psq_l f2, 0x8(a), 1, 0
-                        psq_l f0, 0x8(b), 1, 0
-                        ps_sub f3, f3, f1
-                        ps_sub f2, f2, f0
-                        psq_st f3, 0x0(dst), 0, 0
-                        psq_st f2, 0x8(dst), 1, 0
-                    }
+                    SubVec(&delta2, (Vec *) (arrBase2 + 0xC), (Vec *) arrBase2);
                 } else {
-                    register void *a = arrBase2 + cursor2 * 0xC;
-                    register void *b = arrBase2 + (cursor2 - 1) * 0xC;
-                    register void *dst = delta2;
-                    ASM {
-                        psq_l f1, 0x0(b), 0, 0
-                        psq_l f0, 0x8(b), 1, 0
-                        psq_l f3, 0x0(a), 0, 0
-                        psq_l f2, 0x8(a), 1, 0
-                        ps_sub f3, f3, f1
-                        ps_sub f2, f2, f0
-                        psq_st f3, 0x0(dst), 0, 0
-                        psq_st f2, 0x8(dst), 1, 0
-                    }
+                    SubVec(&delta2, (Vec *) (arrBase2 + cursor2 * 0xC), (Vec *) (arrBase2 + (cursor2 - 1) * 0xC));
                 }
 
-                NormalizeVec3(delta2);
-                if (!(delta2[0] * delta2[0] + delta2[1] * delta2[1] + delta2[2] * delta2[2] + 1.0f < lbl_8029CB08)) {
-                    /* NOTE: this pre-normalize/post-normalize threshold
-                     * check reads the value AFTER NormalizeVec3's own
-                     * in-place normalize this time (retail's real f1 read
-                     * happens right after the call with no intervening
-                     * recompute) - kept as the literal post-call vector's
-                     * own magnitude rather than the UpdateCorridorFollowMovementState-style
-                     * pre-call cache, since delta2 is not otherwise read
-                     * again before this check. */
+                if (!(NormalizeVec3(&delta2) < lbl_8029CB08)) {
                     Mtx44 axisMtx;
-                    f32 dot;
                     f32 angle;
 
-                    {
-                        register void *pDelta = delta2;
-                        register void *pVecA = vecA;
-                        register void *pOut = vecB;
-                        ASM {
-                            psq_l f1, 0x0(pDelta), 0, 0
-                            lfs f29, 0x8(pVecA)
-                            psq_l f2, 0x0(pVecA), 0, 0
-                            ps_merge10 f0, f1, f1
-                            ps_mul f29, f1, f29
-                            lfs f30, 0x8(pDelta)
-                            ps_muls0 f1, f1, f2
-                            ps_msub f29, f2, f30, f29
-                            ps_msub f2, f2, f0, f1
-                            ps_merge11 f1, f29, f29
-                            ps_merge01 f2, f29, f2
-                            psq_st f1, 0x0(pOut), 1, 0
-                            ps_neg f2, f2
-                            psq_st f2, 0x4(pOut), 0, 0
-                        }
-                    }
-                    NormalizeVec3(vecB);
+                    CrossVec(&vecA, &delta2, &vecB);
+                    NormalizeVec3(&vecB);
 
-                    dot = vecA[0] * delta2[0] + vecA[1] * delta2[1] + vecA[2] * delta2[2];
-                    angle = GetReflectionAngle(dot);
-                    AxisAngleToMtx44(axisMtx, vecB, angle);
+                    angle = GetReflectionAngle(DotVec(&vecA, &delta2));
+                    AxisAngleToMtx44(axisMtx, &vecB.x, angle);
                     TransformAndNormalizeVectors(axisMtx, self + 0x44, self + 0x44, 3);
                 }
             }
@@ -759,33 +530,8 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
         }
     }
     if (*(u32 *) (obj + 0xB8) < 0x580U) {
-        register void *pPos = self + 0x38;
-        register f32 wA = *(f32 *) (obj + 0xa4);
-        register void *vA = self + 0x5c;
-        ASM {
-            psq_l f3, 0x0(vA), 0, 0
-            psq_l f1, 0x0(pPos), 0, 0
-            psq_l f2, 0x8(vA), 1, 0
-            psq_l f0, 0x8(pPos), 1, 0
-            ps_madds0 f3, f3, wA, f1
-            ps_madds0 f2, f2, wA, f0
-            psq_st f3, 0x0(pPos), 0, 0
-            psq_st f2, 0x8(pPos), 1, 0
-        }
-        {
-            register f32 wB = *(f32 *) (obj + 0xa8);
-            register void *vB = self + 0x50;
-            ASM {
-                psq_l f3, 0x0(vB), 0, 0
-                psq_l f1, 0x0(pPos), 0, 0
-                psq_l f2, 0x8(vB), 1, 0
-                psq_l f0, 0x8(pPos), 1, 0
-                ps_madds0 f3, f3, wB, f1
-                ps_madds0 f2, f2, wB, f0
-                psq_st f3, 0x0(pPos), 0, 0
-                psq_st f2, 0x8(pPos), 1, 0
-            }
-        }
+        ScaleAddVec((Vec *) (self + 0x38), (Vec *) (self + 0x5c), *(f32 *) (obj + 0xa4), (Vec *) (self + 0x38));
+        ScaleAddVec((Vec *) (self + 0x38), (Vec *) (self + 0x50), *(f32 *) (obj + 0xa8), (Vec *) (self + 0x38));
         fn_80012E04(arg0, arg1, (f32 *) (self + 0x38), *(f32 *) (obj + 0x9c));
     }
 
@@ -833,24 +579,7 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
 
         *(s32 *) (obj + 0) |= 0x2000;
 
-        {
-            register void *p = p2;
-            register void *out = obj + 0x104;
-            register const f32 *pHalf = &kHalf;
-            ASM {
-                psq_l f3, 0x0(p), 0, 0
-                psq_l f1, 0x10(p), 0, 0
-                psq_l f2, 0x8(p), 1, 0
-                ps_add f3, f3, f1
-                psq_l f0, 0x18(p), 1, 0
-                lfs f1, 0(pHalf)
-                ps_add f2, f2, f0
-                ps_mul f3, f3, f1
-                ps_mul f2, f2, f1
-                psq_st f3, 0x0(out), 0, 0
-                psq_st f2, 0x8(out), 1, 0
-            }
-        }
+        MidpointVec((Vec *) (obj + 0x104), (Vec *) p2, (Vec *) (p2 + 0x10));
         {
             Mtx44 selfMtx;
             BuildNodeLocalToWorldMtx(selfMtx, arg0);
@@ -863,36 +592,8 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
         f32 vecB[3];
         u8 st[0x30];
 
-        {
-            register void *a = obj + 0x104;
-            register void *b = self + 0x38;
-            register void *dst = st + 0x10;
-            ASM {
-                psq_l f3, 0x0(a), 0, 0
-                psq_l f1, 0x0(b), 0, 0
-                psq_l f2, 0x8(a), 1, 0
-                psq_l f0, 0x8(b), 1, 0
-                ps_add f3, f3, f1
-                ps_add f2, f2, f0
-                psq_st f3, 0x0(dst), 0, 0
-                psq_st f2, 0x8(dst), 1, 0
-            }
-        }
-        {
-            register void *a = obj + 0xec;
-            register void *b = obj + 0x104;
-            register void *dst = st + 0x1c;
-            ASM {
-                psq_l f3, 0x0(a), 0, 0
-                psq_l f1, 0x0(b), 0, 0
-                psq_l f2, 0x8(a), 1, 0
-                psq_l f0, 0x8(b), 1, 0
-                ps_add f3, f3, f1
-                ps_add f2, f2, f0
-                psq_st f3, 0x0(dst), 0, 0
-                psq_st f2, 0x8(dst), 1, 0
-            }
-        }
+        AddVec((Vec *) (st + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
+        AddVec((Vec *) (st + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
         vecB[0] = *(f32 *) (st + 0x1c);
         vecB[1] = *(f32 *) (st + 0x20);
         vecB[2] = *(f32 *) (st + 0x24);
@@ -931,24 +632,7 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
 
                     *(s32 *) (obj + 0) |= 0x2000;
 
-                    {
-                        register void *p = p2b;
-                        register void *out = obj + 0x104;
-                        register const f32 *pHalf = &kHalf;
-                        ASM {
-                            psq_l f3, 0x0(p), 0, 0
-                            psq_l f1, 0x10(p), 0, 0
-                            psq_l f2, 0x8(p), 1, 0
-                            ps_add f3, f3, f1
-                            psq_l f0, 0x18(p), 1, 0
-                            lfs f1, 0(pHalf)
-                            ps_add f2, f2, f0
-                            ps_mul f3, f3, f1
-                            ps_mul f2, f2, f1
-                            psq_st f3, 0x0(out), 0, 0
-                            psq_st f2, 0x8(out), 1, 0
-                        }
-                    }
+                    MidpointVec((Vec *) (obj + 0x104), (Vec *) p2b, (Vec *) (p2b + 0x10));
                     {
                         Mtx44 selfMtx2;
                         BuildNodeLocalToWorldMtx(selfMtx2, arg0);
@@ -956,37 +640,12 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
                     }
                 }
 
+                AddVec((Vec *) (st + 0x28), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
                 {
-                    register void *a = obj + 0x104;
-                    register void *b = self + 0x38;
-                    register void *dst = st + 0x28;
-                    ASM {
-                        psq_l f3, 0x0(a), 0, 0
-                        psq_l f1, 0x0(b), 0, 0
-                        psq_l f2, 0x8(a), 1, 0
-                        psq_l f0, 0x8(b), 1, 0
-                        ps_add f3, f3, f1
-                        ps_add f2, f2, f0
-                        psq_st f3, 0x0(dst), 0, 0
-                        psq_st f2, 0x8(dst), 1, 0
-                    }
-                }
-                {
-                    f32 vecC[3];
-                    register void *a = obj + 0xec;
-                    register void *b = obj + 0x104;
-                    register void *dst = &vecC[0];
-                    ASM {
-                        psq_l f3, 0x0(a), 0, 0
-                        psq_l f1, 0x0(b), 0, 0
-                        psq_l f2, 0x8(a), 1, 0
-                        psq_l f0, 0x8(b), 1, 0
-                        ps_add f3, f3, f1
-                        ps_add f2, f2, f0
-                        psq_st f3, 0x0(dst), 0, 0
-                        psq_st f2, 0x8(dst), 1, 0
-                    }
-                    fn_800B32D0(hitNode, arg0, vecC, st + 0x28, *(f32 *) (obj + 0x80), vecC[2], vecC[0]);
+                    Vec vecC;
+
+                    AddVec(&vecC, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
+                    fn_800B32D0(hitNode, arg0, &vecC, st + 0x28, *(f32 *) (obj + 0x80), vecC.z, vecC.x);
                 }
 
                 fn_800224DC(arg0, 0x17);
