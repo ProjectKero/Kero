@@ -12,6 +12,7 @@
 #include "game/CalcProjectileRange.h"
 #include "game/fn_80022108.h"
 #include "game/InvokeMarkerCallbackA.h"
+#include "game/fn_800851E0.h"
 
 extern const f32 lbl_8029D994; /* 0.0f */
 extern const f32 lbl_8029D998; /* 2.0f */
@@ -21,8 +22,6 @@ extern const f32 lbl_8029D9B4; /* ~0.0f epsilon */
 extern const f32 lbl_8029D9B8; /* -1.047f (-pi/3, fallback launch angle) */
 extern const f32 lbl_8029D9BC; /* -1.309f (min launch angle clamp) */
 extern const f32 lbl_8029D9C0; /* 60.0f */
-
-extern void fn_800851E0(void *record, void *tableEntry, f32 value);
 
 /**
  * @note Address: 0x80053310

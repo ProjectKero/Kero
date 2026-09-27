@@ -3,8 +3,7 @@
 #include "game/SetSoundSourceEnableState.h"
 #include "game/SetSoundSourceFieldSetters.h"
 #include "game/SetSoundSourceParams.h"
-
-extern BOOL MaybeTestFlagBit1(u32 *ptr);
+#include "game/TestFlagBit1.h"
 
 /**
  * @note Address: 0x8009DB04

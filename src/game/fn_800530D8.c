@@ -9,6 +9,7 @@
 #include "game/fn_80134D70.h"
 #include "game/JitteredWaves.h"
 #include "game/InvokeMarkerCallbackA.h"
+#include "game/fn_800851E0.h"
 
 extern const f32 lbl_8029D994;  /* 0.0f */
 extern const f32 lbl_8029D998;  /* 2.0f */
@@ -16,12 +17,6 @@ extern const f32 lbl_8029D9A4;  /* 0.8f */
 extern const f32 lbl_8029D9A8;  /* 0.2f */
 extern const f32 lbl_8029D9AC;  /* 1.0f */
 extern const u16 lbl_8029BD60;  /* 0xFFFF sentinel */
-
-/* Still-undecompiled - real signature inferred from this call site
- * only: reads r3 (the record itself), r4 (a table-entry pointer from
- * g_scene's own +0x4c array indexed by b->0x14*8), f1 (a plain
- * float); return value unused. */
-extern void fn_800851E0(void *record, void *tableEntry, f32 value);
 
 /**
  * @note Address: 0x800530D8

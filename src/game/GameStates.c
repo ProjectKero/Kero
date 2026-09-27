@@ -84,6 +84,11 @@
 #include "game/MaybeUpdateSlideshowState.h"
 #include "game/MaybeUpdateSoundTestState.h"
 #include "game/MaybeUpdateVsArenaState.h"
+#include "game/UpdateBottleCapState.h"
+#include "game/UpdateLevelState.h"
+#include "game/UpdateLevelStateStrokePlay.h"
+#include "game/UpdatePicwickState.h"
+#include "game/UpdateVsSetupState.h"
 #include "game/FadeColors.h"
 #include "game/GameBoot.h"
 #include "game/MaybeUpdateSuddenDeathThrowResult.h"
@@ -119,12 +124,6 @@
  * casts to the exact dispatch shape it issues at each call site), so they
  * document the real slot signature rather than being called through
  * directly. */
-extern void UpdateLevelState(s32 elapsedFrames);
-extern void UpdatePicwickState(s32 elapsedFrames);
-extern void UpdateVsSetupState(s32 elapsedFrames);
-extern void UpdateBottleCapState(s32 elapsedFrames);
-extern void UpdateLevelStateStrokePlay(s32 elapsedFrames);
-
 /* Every state uses the same slot signatures: init void(void), update
  * void(s32 elapsedFrames), exit void(void). The extra values MainLoop
  * appears to pass are leftovers of its own indirect-call setup; no state

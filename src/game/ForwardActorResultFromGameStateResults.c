@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ResultsScreenContext.h"
-
-extern BOOL MaybeTestFlagBit1(u32 *ptr);
+#include "game/TestFlagBit1.h"
 
 /**
  * @note Address: 0x8006F76C
