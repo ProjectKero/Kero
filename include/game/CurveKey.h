@@ -23,6 +23,12 @@ typedef struct CurveChannel {
     CurveKey *keys; /* 0x4 */
 } CurveChannel;
 
+/* A channel as stored in resource data: its key count, then the keys. */
+typedef struct CurveResource {
+    s32 keyCount;
+    CurveKey keys[];
+} CurveResource;
+
 /* A single-value key in the packed form EvaluatePackedCurve expands. */
 typedef struct PackedCurveKey {
     f32 value;      /* 0x00 */
@@ -33,6 +39,7 @@ typedef struct PackedCurveKey {
     f32 bias;       /* 0x10 */
 } PackedCurveKey;
 
+void LoadCurveChannel(CurveChannel *channel, CurveResource *resource);
 void EvaluateCurveChannel(CurveChannel *channel, s32 valueCount, f32 *out, f32 frame);
 f32 EvaluatePackedCurve(PackedCurveKey *keys, s32 keyCount, f32 seconds);
 

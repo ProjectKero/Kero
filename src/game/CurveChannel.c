@@ -2,6 +2,51 @@
 #include <string.h>
 #include "game/CurveKey.h"
 #include "game/HermiteBasis.h"
+#include "game/GameHeap.h"
+
+/**
+ * @note Address: 0x801396C0
+ * @note Size: 0x110
+ *
+ * Replaces `channel`'s keys with a heap copy of `resource`'s, or empties
+ * the channel for a NULL resource (or a failed allocation).
+ */
+void LoadCurveChannel(CurveChannel *channel, CurveResource *resource) {
+    CurveKey *src;
+    s32 i;
+    CurveKey *dst;
+
+    if (channel->keys != NULL) {
+        GameHeapFree(channel->keys);
+    }
+    if (resource == NULL) {
+    empty:
+        channel->lastFrame = 0;
+        channel->keyCount = 0;
+        channel->keys = NULL;
+        return;
+    }
+    channel->keyCount = resource->keyCount;
+    channel->lastFrame = 0;
+    dst = GameHeapAlloc(channel->keyCount * sizeof(CurveKey));
+    channel->keys = dst;
+    if (dst == NULL) {
+        goto empty;
+    }
+    src = resource->keys;
+    for (i = 0; i < channel->keyCount; i++, dst++) {
+        memcpy(dst->values, src->values, sizeof(dst->values));
+        dst->frame = (s16) src->frame;
+        dst->flags = (s16) src->flags;
+        dst->tension = src->tension;
+        dst->continuity = src->continuity;
+        dst->bias = src->bias;
+        if (channel->lastFrame < dst->frame) {
+            channel->lastFrame = dst->frame;
+        }
+        src++;
+    }
+}
 
 /**
  * @note Address: 0x801397D0

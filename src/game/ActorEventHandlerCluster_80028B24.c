@@ -12,7 +12,7 @@
 #include "game/fn_80031980.h"
 #include "game/fn_80032148.h"
 #include "game/GetBoundsCheckedTableEntry.h"
-#include "game/fn_801396C0.h"
+#include "game/CurveKey.h"
 #include "game/fn_80140DE4.h"
 #include "game/FloatSplitUtil.h"
 #include "game/Scene.h"
@@ -267,7 +267,7 @@ void OpSetActorExtraDataVec3AndAngleField0x1C(ActorEventRecord *record, void *st
  * (.data:0x80166C58, see game/ActorEventRecord.h). `inner =
  * ((void*)stack[-2])->unk74`. If `stack[-1] > 0`, resolves
  * `ResolveRelOffsetEntry(record->ownerPtr, stack[-1]) + 4` as the
- * second argument to `fn_801396C0(inner+0x10, arg2)`, else passes
+ * second argument to `LoadCurveChannel(inner+0x10, arg2)`, else passes
  * NULL. Finally zeroes `inner->unk8`.
  */
 void OpForwardResolvedOffsetToHelper0x10(ActorEventRecord *record, void *stack) {
@@ -282,7 +282,7 @@ void OpForwardResolvedOffsetToHelper0x10(ActorEventRecord *record, void *stack) 
         arg2 = NULL;
     }
 
-    fn_801396C0(inner + 0x10, arg2);
+    LoadCurveChannel((CurveChannel *) (inner + 0x10), arg2);
     *(f32 *) (inner + 0x8) = kActorEventFloatZero;
 }
 

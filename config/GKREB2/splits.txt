@@ -3738,7 +3738,7 @@ game/fn_80138024.c:
 	.text       start:0x80138024 end:0x80138B30
 
 game/CurveChannel.c:
-	.text       start:0x801397D0 end:0x80139C24
+	.text       start:0x801396C0 end:0x80139C24
 	.sdata2     start:0x8029FE88 end:0x8029FE98
 
 game/JitteredWaves.c:
