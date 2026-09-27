@@ -60,11 +60,11 @@
 #include <string.h>
 #include "m2c_macros.h"
 #include "game/CardWorkerJobs.h"
+#include "game/GetConfigFields0x38To0x64.h"
 
 s32 GetCardWorkerResult(void);
 s32 MaybeGetConfigField0x38(void);
 s32 MaybeGetConfigField0x44(void);
-s32 fn_800AFC18(void);
 u32 fn_800A1200(void *table, u32 seed, void *data, u32 length);
 int strcmp(const char *s1, const char *s2);
 char *strcpy(char *dst, const char *src);
@@ -92,7 +92,7 @@ s32 fn_8009C960(void *arg0) {
             M2C_FIELD(arg0, u32 *, 0x4C0) = M2C_FIELD(arg0, u32 *, 0x74);
             SubmitCardReadByNameJob(0, (CARDStat *) ((u8 *) arg0 + 0x4A0), (u8 *) arg0 + 0x2DF9E0);
         } else {
-            SubmitCardReadByIdJob(0, M2C_FIELD(((u8 *) arg0 + (var_r28 * 0x5B40)), s32 *, 0x5F60), (u8 *) arg0 + 0x2DF9E0);
+            SubmitCardReadByIdJob(0, M2C_FIELD(arg0, s32 *, var_r28 * 0x5B40 + 0x5F60), (u8 *) arg0 + 0x2DF9E0);
         }
         M2C_FIELD(arg0, u8 *, 2) = 1U;
     }
@@ -117,7 +117,7 @@ s32 fn_8009C960(void *arg0) {
             }
             M2C_FIELD(arg0, s8 *, 0x6A) = 0;
             if (MaybeGetConfigField0x38() >= 1) {
-                if (fn_800AFC18() >= 2) {
+                if ((s32) MaybeGetConfigFieldRatio0x34Over0x3C() >= 2) {
                     M2C_FIELD(arg0, s16 *, 0x72) = 0;
                     return 7;
                 }
@@ -133,7 +133,7 @@ s32 fn_8009C960(void *arg0) {
     case -10:
         M2C_FIELD(arg0, s8 *, 0x6A) = 1;
         if (MaybeGetConfigField0x38() >= 2) {
-            if (fn_800AFC18() >= 4) {
+            if ((s32) MaybeGetConfigFieldRatio0x34Over0x3C() >= 4) {
                 M2C_FIELD(arg0, s16 *, 0x72) = 0;
                 return 7;
             }
