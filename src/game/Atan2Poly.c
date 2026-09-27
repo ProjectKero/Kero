@@ -9,7 +9,7 @@ extern const f32 kHalfPi;  /* .sdata float, PI/2 - same shared constant game/Get
 /**
  * @note Address: 0x80140690
  * @note Size: 0x100
- * @note Match: 72.42% (fuzzy)
+ * @note Match: 68.30% (fuzzy)
  *
  * A real 2-argument `atan2(y, x)` (confirmed: the sole non-fog-curve
  * caller, game/ActorEventHandlers_8002C040.c's own
@@ -26,27 +26,31 @@ extern const f32 kHalfPi;  /* .sdata float, PI/2 - same shared constant game/Get
  * `pi-angle`, `angle-pi`, `pi/2-angle`, `angle-pi/2`, `pi/2+angle`,
  * `-pi/2-angle`).
  *
- * NonMatching first cut: retail extracts the 2 sign bits and merges
- * them with the swap flag via raw `rlwinm`/`rlwimi` bit tricks into a
- * single index, then dispatches through a jump table
- * (`jumptable_8029BFA8`) - a `scope:local` symbol belonging to
- * retail's own original translation unit that this project's per-
- * function file split can't address from a different compiland (the
- * embedded-`ASM{}`/raw-`asm`-function forms this project otherwise
- * uses for paired-single math, see ArcSinPoly/SinCosPoly, can't
- * reference it either - confirmed via the compiler's own "illegal use
- * of label, can only use label difference" error). Written instead as
- * a plain `switch` on the same octant value; logic and every constant/
- * callee confirmed via disasm, but the codegen shape (a real MWCC-
- * generated jump table with its own address, not retail's) won't
- * byte-match. Real struct/parameter names beyond the confirmed y/x
- * order are as-is; first-time decompile, not yet diffed against
- * retail.
+ * NonMatching: retail's own jump table (`jumptable_8029BFA8`) is
+ * `scope:local` to its original translation unit - the embedded-
+ * `ASM{}`/raw-`asm`-function forms this project otherwise uses for
+ * paired-single math (ArcSinPoly/SinCosPoly) can't reference it
+ * either (compiler rejects it: "illegal use of label, can only use
+ * label difference"), so the dispatch is a plain C `switch` instead.
+ * Per kero_switch_jumptable_ceiling_is_fixable, an unsigned (`u32`)
+ * controlling expression plus an explicit dense `case 7:` (not
+ * `default:`) got every case body byte-identical to retail and the
+ * bounds check itself matching (`cmplwi r31, 0x7`) - down from 49/70
+ * to 37/73 raw instruction mismatches. The entire remaining gap is
+ * the jump table's own address form: retail's compiled table lives
+ * in `.sdata` (1-instruction `li ...@sda21`), ours in `.data`
+ * (2-instruction `lis`/`addi`) even though dtk auto-claimed the
+ * matching `.sdata` range in splits.txt for this file; an explicit
+ * `-sdata 32` override (matching the table's real 0x20-byte size)
+ * made no difference, so MWCC's switch-table placement isn't driven
+ * by the same threshold as scalar/array data - not yet resolved.
+ * Real struct/parameter names beyond the confirmed y/x order are as-
+ * is; first-time decompile.
  */
 f32 Atan2Poly(f32 y, f32 x) {
     f32 absY = fabsf(y);
     f32 absX = fabsf(x);
-    s32 octant = (*(s32 *) &y < 0 ? 1 : 0) | (*(s32 *) &x < 0 ? 2 : 0);
+    u32 octant = (*(s32 *) &y < 0 ? 1 : 0) | (*(s32 *) &x < 0 ? 2 : 0);
     f32 ratio;
     f32 angle;
 
@@ -73,7 +77,8 @@ f32 Atan2Poly(f32 y, f32 x) {
         return angle - kHalfPi;
     case 6:
         return kHalfPi + angle;
-    default:
+    case 7:
         return -kHalfPi - angle;
     }
+    return angle;
 }
