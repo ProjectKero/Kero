@@ -1717,14 +1717,9 @@ game/EndingState.c:
 game/GetEndingStateByte.c:
 	.text       start:0x800A0280 end:0x800A0318
 
-game/MaybeDrawScrollingNameBannerPair.c:
-	.text       start:0x800A0318 end:0x800A075C
-
-game/TeardownChampionMessageTextureCache.c:
-	.text       start:0x800A075C end:0x800A0870
-
-game/UpdateChampionResultsBannerSequencer.c:
-	.text       start:0x800A0870 end:0x800A0B44
+game/ChampionResultsBanner.c:
+	.text       start:0x800A0318 end:0x800A0B44
+	.sdata2     start:0x8029EC08 end:0x8029EC40
 
 game/WorkerThread.c:
 	.text       start:0x800A0B44 end:0x800A0CBC
