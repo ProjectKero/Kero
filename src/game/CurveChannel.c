@@ -3,6 +3,148 @@
 #include "game/CurveKey.h"
 #include "game/HermiteBasis.h"
 #include "game/GameHeap.h"
+#include "game/fn_80140B1C.h"
+
+/**
+ * @note Address: 0x8013935C
+ * @note Size: 0x364
+ *
+ * Writes `track`'s value at `frame` to `out`: a lerp between the keys
+ * either side of `frame`, holding the first and last keys outside their
+ * range, or zero for an empty track.
+ */
+Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame) {
+    switch (track->type) {
+    case 1: {
+        s32 i;
+        VecKey1 *key = track->keys;
+        VecKey1 *next;
+        VecKey1 *prev;
+        VecKey1 *from;
+        VecKey1 *to;
+        f32 t = 0.0f;
+
+        next = prev = NULL;
+        for (i = 0; i < track->keyCount; key++, i++) {
+            if (key->frame <= frame || i == 0) {
+                prev = key;
+            }
+            if (key->frame >= frame) {
+                next = key;
+                break;
+            }
+        }
+        if (next == NULL) {
+            next = prev;
+        }
+        if (prev == NULL) {
+            to = NULL;
+            from = NULL;
+        } else {
+            if (prev == next) {
+                t = 1.0f;
+            } else if ((u32) next->frame == (u32) prev->frame) {
+                t = 1.0f;
+            } else {
+                t = (f32) (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
+            }
+            from = prev;
+            to = next;
+        }
+        if (from == NULL) {
+            out->x = 0.0f;
+            out->y = 0.0f;
+            out->z = 0.0f;
+        } else {
+            fn_80140B1C(out, &from->value, &to->value, t);
+        }
+        break;
+    }
+    case 2: {
+        s32 i;
+        VecKey2 *key = track->keys;
+        VecKey2 *next;
+        VecKey2 *prev;
+        f32 t = 0.0f;
+
+        next = prev = NULL;
+        for (i = 0; i < track->keyCount; key++, i++) {
+            if (key->frame <= frame || i == 0) {
+                prev = key;
+            }
+            if (key->frame >= frame) {
+                next = key;
+                break;
+            }
+        }
+        if (next == NULL) {
+            next = prev;
+        }
+        if (prev == NULL) {
+            next = NULL;
+            prev = NULL;
+        } else {
+            if (prev == next) {
+                t = 1.0f;
+            } else if ((u32) next->frame == (u32) prev->frame) {
+                t = 1.0f;
+            } else {
+                t = (f32) (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
+            }
+        }
+        if (prev == NULL) {
+            out->x = 0.0f;
+            out->y = 0.0f;
+            out->z = 0.0f;
+        } else {
+            fn_80140B1C(out, &prev->value, &next->value, t);
+        }
+        break;
+    }
+    case 3: {
+        s32 i;
+        VecKey3 *key = track->keys;
+        VecKey3 *next;
+        VecKey3 *prev;
+        f32 t = 0.0f;
+
+        next = prev = NULL;
+        for (i = 0; i < track->keyCount; key++, i++) {
+            if (key->frame <= frame || i == 0) {
+                prev = key;
+            }
+            if (key->frame >= frame) {
+                next = key;
+                break;
+            }
+        }
+        if (next == NULL) {
+            next = prev;
+        }
+        if (prev == NULL) {
+            next = NULL;
+            prev = NULL;
+        } else {
+            if (prev == next) {
+                t = 1.0f;
+            } else if ((u32) next->frame == (u32) prev->frame) {
+                t = 1.0f;
+            } else {
+                t = (f32) (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
+            }
+        }
+        if (prev == NULL) {
+            out->x = 0.0f;
+            out->y = 0.0f;
+            out->z = 0.0f;
+        } else {
+            fn_80140B1C(out, &prev->value, &next->value, t);
+        }
+        break;
+    }
+    }
+    return out;
+}
 
 /**
  * @note Address: 0x801396C0

@@ -2,6 +2,7 @@
 #define GAME_CURVEKEY_H
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
 
 /* One keyframe of an animation curve. EvaluateCurveChannel interpolates up
  * to six values between the keys around the current frame, along a
@@ -39,6 +40,34 @@ typedef struct PackedCurveKey {
     f32 bias;       /* 0x10 */
 } PackedCurveKey;
 
+/* A track of Vec keys. `type` selects the key layout (1-3 below); each
+ * key starts with its frame. */
+typedef struct VecTrack {
+    u16 keyCount;
+    u16 type;
+    void *keys;
+} VecTrack;
+
+typedef struct VecKey1 {
+    s32 frame;
+    Vec value;
+} VecKey1; /* size 0x10 */
+
+typedef struct VecKey2 {
+    s32 frame;
+    u8 pad4[4];
+    Vec value;
+    u8 pad14[0x18];
+} VecKey2; /* size 0x2C */
+
+typedef struct VecKey3 {
+    s32 frame;
+    u8 pad4[0xC];
+    Vec value;
+    u8 pad1C[8];
+} VecKey3; /* size 0x24 */
+
+Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame);
 void LoadCurveChannel(CurveChannel *channel, CurveResource *resource);
 void EvaluateCurveChannel(CurveChannel *channel, s32 valueCount, f32 *out, f32 frame);
 f32 EvaluatePackedCurve(PackedCurveKey *keys, s32 keyCount, f32 seconds);
