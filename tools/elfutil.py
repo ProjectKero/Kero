@@ -903,8 +903,18 @@ def diff_symbol(target_path: str, base_path: str, symbol: str, full: bool = Fals
                 return sym.get("instructions", [])
         return []
 
+    def present(side):
+        return any(sym["name"] == symbol for sym in data[side]["symbols"])
+
+    for side, path in (("left", target_path), ("right", base_path)):
+        if not present(side):
+            print(f"{symbol} not found in {path}")
+            return None, 0
+
     left, right = instrs("left"), instrs("right")
-    mismatches = 0
+    # zip() below stops at the shorter side; the extra instructions are
+    # mismatches too.
+    mismatches = abs(len(left) - len(right))
     print(f"{'REAL GAME (target)':<40}{'OUR SOURCE (base)'}")
     print("-" * 80)
     for a, b in zip(left, right):
