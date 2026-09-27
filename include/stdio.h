@@ -5,6 +5,7 @@
 #include <MSL/ansi_files.h>
 
 int vprintf(const char* format, va_list arg);
+int sprintf(char* s, const char* format, ...);
 int fclose(FILE* file);
 int fflush(FILE* file);
 long ftell(FILE* stream);

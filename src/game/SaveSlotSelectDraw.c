@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <stdio.h>
 #include "game/SaveSlotSelectState.h"
 #include "game/SaveSlotState.h"
 #include "game/GameSettings.h"
@@ -19,7 +20,6 @@
 
 extern u8 g_saveDataBuffer[0x418]; /* see include/game/SaveSlotState.h */
 extern FontAtlasContext *g_activeFontAtlas;
-extern int sprintf(char *s, const char *format, ...);
 
 
 /* Real global holding the SAME `SaveSlotSelectState *` both this file and

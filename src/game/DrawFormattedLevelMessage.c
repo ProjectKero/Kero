@@ -1,11 +1,10 @@
 #include <dolphin/types.h>
+#include <stdio.h>
 #include "game/GetLanguage.h"
 #include "game/DrawText.h"
 #include "game/BindTextRenderState.h"
 #include "game/DrawFormattedLevelMessage.h"
 #include "game/SharedConstants.h"
-
-extern int sprintf(char *s, const char *format, ...);
 extern s32 lbl_8029BCC0[2]; /* real type/meaning unconfirmed - a small per-`b` (0/1) sprintf argument table */
 extern const f32 lbl_8029C9E4; /* DrawText centerX, shared */
 extern const f32 lbl_8029C9E8; /* line-1 y */
