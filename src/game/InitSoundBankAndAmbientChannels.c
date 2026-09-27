@@ -2,8 +2,7 @@
 #include <string.h>
 #include "game/AmbientSoundChannelState.h"
 #include "game/GameHeap.h"
-
-extern void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *));
+#include "game/InitSoundBankState.h"
 
 /**
  * @note Address: 0x800CCF94

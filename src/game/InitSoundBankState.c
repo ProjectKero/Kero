@@ -3,6 +3,7 @@
 #include <dolphin/ai.h>
 #include <dolphin/os.h>
 #include <string.h>
+#include "game/InitSoundBankState.h"
 #include "game/SoundResampleEngine.h"
 #include "game/SoundBankState.h"
 #include "game/fn_8010A30C.h"
