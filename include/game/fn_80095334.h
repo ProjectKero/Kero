@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_80095334(void);
+void PickAttractModeKinds(void);
 
 #endif

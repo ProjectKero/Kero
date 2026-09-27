@@ -823,7 +823,7 @@ extern const f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_802
  * 3 real bugs found+fixed 2026-09-06 (64.5% -> 72.1% fuzzy), confirmed via
  * ground-truth disasm + relocation cross-check, NOT register tie-breaks:
  * 1) `fn_800AD458`'s 4th arg (asset-load completion callback) was the WRONG
- *    function - `fn_80095334` (Attract Mode's own distinct callback,
+ *    function - `PickAttractModeKinds` (Attract Mode's own distinct callback,
  *    copy-pasted from that sibling file) instead of the real
  *    `fn_800905C0` (confirmed via the real relocation at this call site's
  *    own `lis`/`addi` pair).

@@ -1335,6 +1335,9 @@ game/fn_80094F40.c:
 game/UpdateAttractModeDialogPhase.c:
 	.text       start:0x80095194 end:0x80095334
 
+game/PickAttractModeKinds.c:
+	.text       start:0x80095334 end:0x80095534
+
 game/fn_80095534.c:
 	.text       start:0x80095534 end:0x80095B94
 
