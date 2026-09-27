@@ -12,6 +12,10 @@
 #include "game/AlignedMtx44.h"
 #include "game/SharedConstants.h"
 
+/* +FLT_MAX, this file's own local pooled copy (a separate address from
+ * the shared kFltMax/kNegFltMax pair - out of this TU's SDA reach) used
+ * to reset an AABB accumulator's min/max triple below. */
+const f32 kAabbResetPlusFltMax = 3.4028235e+38f;
 
 /* Real siblings, see game/RenderSlotItems.c's own doc comment - no shared
  * header exists yet for either (this is their first real caller). */
@@ -183,12 +187,12 @@ void BuildAndFlushRenderSlotChildren(void *a, void *b, void *c, s32 d) {
     }
     TransformPoint(mid, mid, ctx + 0x110);
 
-    *(f32 *) ((u8 *) b + 0x20) = 3.4028235e+38f;
-    *(f32 *) ((u8 *) b + 0x24) = 3.4028235e+38f;
-    *(f32 *) ((u8 *) b + 0x28) = 3.4028235e+38f;
-    *(f32 *) ((u8 *) b + 0x2C) = -3.4028235e+38f;
-    *(f32 *) ((u8 *) b + 0x30) = -3.4028235e+38f;
-    *(f32 *) ((u8 *) b + 0x34) = -3.4028235e+38f;
+    *(f32 *) ((u8 *) b + 0x20) = kAabbResetPlusFltMax;
+    *(f32 *) ((u8 *) b + 0x24) = kAabbResetPlusFltMax;
+    *(f32 *) ((u8 *) b + 0x28) = kAabbResetPlusFltMax;
+    *(f32 *) ((u8 *) b + 0x2C) = -kAabbResetPlusFltMax;
+    *(f32 *) ((u8 *) b + 0x30) = -kAabbResetPlusFltMax;
+    *(f32 *) ((u8 *) b + 0x34) = -kAabbResetPlusFltMax;
 
     result = fn_8012C874(aabbCorners, 6, (Plane *) (ctx + 0x30));
 
