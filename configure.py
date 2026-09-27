@@ -655,7 +655,7 @@ config.libs = [
             Object(Matching, "game/sweep_data/sweep_data_80167448_3.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/LanguagePreviewStrings.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/MtxTranspose44.c"),
-            Object(NonMatching, "game/Vec3MathUtils.c"),
+            Object(Matching, "game/Vec3MathUtils.c"),
             Object(Matching, "game/fn_80140244.c"),
             Object(Matching, "game/MtxRowConcat.c"),
             Object(Matching, "game/TransformPoints.c"),

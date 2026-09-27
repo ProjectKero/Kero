@@ -8,7 +8,7 @@
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/InvokeMarkerCallbackA.h"
-#include "game/fn_80140DE4.h"
+#include "game/NormalizeVec3Into.h"
 #include "game/ComputeNormalizedXZDelta.h"
 #include "game/fn_8003ED64.h"
 #include "game/CopySceneSlotView.h"
@@ -680,7 +680,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 marker = *(u8 **) (obj + 0x110);
                 *(f32 *) (marker + 0xc) = lbl_8029CAD4;
                 *(f32 *) (marker + 0x8c) = lbl_8029CAD4;
-                fn_80140DE4(marker + 0x24, nudge);
+                NormalizeVec3Into(marker + 0x24, nudge);
                 *(Vec *) (marker + 0x18) = *(Vec *) (self + 0x38);
                 *(f32 *) (marker + 0) = lbl_8029CAE4;
                 *(Vec *) (obj + 0xf8) = *(Vec *) (marker + 0x24);

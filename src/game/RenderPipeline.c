@@ -24,7 +24,7 @@
 #include <stdarg.h>
 #include "game/AlignedMtx44.h"
 #include "game/PsVec.h"
-#include "game/fn_80140DE4.h"
+#include "game/NormalizeVec3Into.h"
 #include "game/RotatePoint.h"
 #include "game/SetTexObjCache.h"
 #include "game/SetTexBindingCacheBase.h"
@@ -1506,14 +1506,14 @@ void SetLight(s32 index, LightDesc *desc) {
         if (desc->flags & 1) {
             rec->unk1C = desc->unk0C;
         }
-        fn_80140DE4(&rec->dir, (f32 *) &desc->dir);
+        NormalizeVec3Into(&rec->dir, (f32 *) &desc->dir);
         GXInitLightAttnA(&rec->obj, 0.0f, 0.0f, 1.0f);
         GXInitLightDistAttn(&rec->obj, desc->range / 2.0f, 0.25f, GX_DA_STEEP);
         rec->type = 1;
         break;
     case 2:
         rec->pos = desc->pos;
-        fn_80140DE4(&rec->dir, (f32 *) &desc->dir);
+        NormalizeVec3Into(&rec->dir, (f32 *) &desc->dir);
         if (desc->flags & 1) {
             rec->unk1C = desc->unk0C;
         }
@@ -1523,7 +1523,7 @@ void SetLight(s32 index, LightDesc *desc) {
         rec->type = 2;
         break;
     case 3:
-        fn_80140DE4(&rec->dir, (f32 *) &desc->dir);
+        NormalizeVec3Into(&rec->dir, (f32 *) &desc->dir);
         if (desc->flags & 1) {
             rec->unk1C = desc->unk0C;
         }

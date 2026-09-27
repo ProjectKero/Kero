@@ -77,7 +77,7 @@ extern const f32 lbl_8029C91C;
  *    register, not a real argument" (this cluster's own
  *    `InitPadTriggerPopupRecord`/`fn_80134C74` pattern) before `SetupAimTrailMarker` itself
  *    had been decompiled; its real body forwards this exact vector into
- *    `fn_80140DE4` as a genuine normalize input, producing a live result
+ *    `NormalizeVec3Into` as a genuine normalize input, producing a live result
  *    written into the actor's own struct.
  *    Sets `ctx->778 = 0xA` (a "phase" byte shared with SetupLevelStateTurn/
  *    fn_80008A8C's own use of the same field) and advances to state 1.
@@ -171,7 +171,7 @@ s32 UpdateChampionResultsTransitionPhase(void *ctx_, f32 dt) {
 
         /* Real 4th argument to SetupAimTrailMarker below (its own `dirVec`
          * param, r5) - NOT dead: SetupAimTrailMarker forwards this exact stack
-         * vector whole into fn_80140DE4 as a real normalize input,
+         * vector whole into NormalizeVec3Into as a real normalize input,
          * writing a live result into `actor+0x18` that later feeds its
          * own perpendicular-vector computation at `actor+0xc` - see
          * game/SetupAimTrailMarker.c's own top comment for the full ground-truth

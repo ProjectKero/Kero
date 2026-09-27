@@ -108,7 +108,7 @@ extern const f32 lbl_8029CB80;
  * function below carries its own function-local extern (same fix class
  * as this project's DebugMarkerEventUtils.c fusion). */
 
-#include "game/fn_80140DE4.h"
+#include "game/NormalizeVec3Into.h"
 #include "game/fn_8004F678.h"
 #include "game/UnitAxes.h"
 
@@ -1249,7 +1249,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
  * corridor-array cursor - this variant has no corridor array at all.
  *
  * On entry, if `arg1->0x0` bit 0x100000 is set, clears it and derives a
- * fixed local frame from `self->0x5c` (fn_80140DE4 + a Gekko paired-
+ * fixed local frame from `self->0x5c` (NormalizeVec3Into + a Gekko paired-
  * single cross-product against `g_unitAxes`'s row) into `self->0x44/
  * 0x48` and `self->0x50/0x54/0x58`. Ticks the anim clock, integrates
  * `self`'s own position by its cached velocity (`self->0xac...`
@@ -1280,7 +1280,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
 
     if (*(s32 *) (obj + 0) & 0x800) {
         *(s32 *) (obj + 0) &= ~0x800;
-        fn_80140DE4(self + 0x5c, (f32 *) (obj + 0xf8));
+        NormalizeVec3Into(self + 0x5c, (f32 *) (obj + 0xf8));
 
         {
             register void *pSelf = self + 0x5c;
@@ -1726,7 +1726,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
 
     if (*(s32 *) (obj + 0) & 0x800) {
         *(s32 *) (obj + 0) &= ~0x811;
-        fn_80140DE4(self + 0x5c, (f32 *) (obj + 0xf8));
+        NormalizeVec3Into(self + 0x5c, (f32 *) (obj + 0xf8));
 
         {
             register void *pSelf = self + 0x5c;
