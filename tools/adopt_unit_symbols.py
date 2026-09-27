@@ -132,6 +132,12 @@ for u in units:
             theirs = section_bytes('build/GKREB2/obj/%s.o' % u, sec)
             if ours is not None and theirs is not None and ours[:len(theirs)] != theirs[:len(ours)]:
                 print('# %s %s: contents differ from retail, skipped' % (u, sec))
+                n = min(len(ours), len(theirs)) // 4
+                for k in range(n):
+                    ow, tw = ours[k * 4:k * 4 + 4], theirs[k * 4:k * 4 + 4]
+                    of, tf = struct.unpack('>f', ow)[0], struct.unpack('>f', tw)[0]
+                    print('#   %08X  ours %s (%.7g)  retail %s (%.7g)%s' % (
+                        a + k * 4, ow.hex(), of, tw.hex(), tf, '' if ow == tw else '   <-- differs'))
                 continue
         old = {}
         for ln in lines:
