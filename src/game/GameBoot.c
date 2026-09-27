@@ -328,9 +328,9 @@ void RunBootSequence(void) {
     TextureCacheEntry languageMenuTextureCache; /* real type confirmed via include/game/TextureCacheEntry.h's own cross-reference to game/LanguageSelectMenuDraw.c - passed here uninitialized (never memset, and FlushTextRingSegment1/2 below ignore their own dead argument), so its own +8 boundIndex is genuinely garbage the very first time MaybeDrawBootSplashBackground/MaybeDrawLanguageSelectMenu read it */
     TextureCacheEntry splashTextureCache;
     LanguageConfirmMessageIdPair languageCode;
-    f32 elapsedAccum;
     f32 targetSeconds;
     f32 elapsedSeconds;
+    f32 elapsedAccum;
 
     tableOffset = BOOT_STAGE_SPLASH;
     g_resetInProgress = 0;
