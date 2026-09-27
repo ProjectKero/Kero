@@ -2203,11 +2203,9 @@ game/ReturnThirdArg40.c:
 game/QuintupledTriStream2.c:
 	.text       start:0x800B94C8 end:0x800B98D8
 
-game/FlushMessageTextureCacheEntry.c:
-	.text       start:0x800B98D8 end:0x800B99C4
-
-game/UpdateMessageTextureCacheFade.c:
-	.text       start:0x800B99C4 end:0x800B9A98
+game/TextureCacheFade.c:
+	.text       start:0x800B98D8 end:0x800B9A98
+	.sdata2     start:0x8029ED90 end:0x8029EDA0
 
 game/GetIndirectArrayField0x8.c:
 	.text       start:0x800B9A98 end:0x800B9AAC

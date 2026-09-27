@@ -3,19 +3,25 @@
 #include "game/RenderPipelineState.h"
 #include "game/fn_8012D7E0.h"
 
+
 /* real 4-arg signature confirmed via disasm - r3 (this function's own
  * `entry` param) is never overwritten before this call, so it's still
  * live as the real 1st argument; m2c's own guess of a 2-arg
  * fn_8012D7E0(1, flags|0x100) missed it (the classic K&R dead-register
  * trap, see kero_no_kr_functions memory). */
-extern f32 lbl_8029ED90;
-extern f32 lbl_8029ED94;
-extern f32 lbl_8029ED98;
+
+
+
+
+
+
+
+
 
 /**
  * @note Address: 0x800B98D8
  * @note Size: 0xEC
- * @note Match: 91.80%
+ * @note Match: 100.00% (fuzzy)
  *
  * Real behavior partially understood - named/landed via disasm+m2c
  * without full confidence in every field's exact role, hence "Maybe".
@@ -27,9 +33,9 @@ extern f32 lbl_8029ED98;
  * up front (real purpose unconfirmed - a mode/state setter of some
  * kind, not yet independently landed). If the texture-cache slot exists and
  * its own +0x20 sub-pointer is non-NULL: resets a "fade progress"
- * float at slot+0x14 to lbl_8029ED90, clears 2 bytes at
+ * float at slot+0x14 to 0.0f, clears 2 bytes at
  * subPtr+0xD/+0xE, computes an alpha-ish byte via
- * `(s8)(lbl_8029ED94 * (lbl_8029ED98 - progress))` and stores it at
+ * `(s8)(255.0f * (1.0f - progress))` and stores it at
  * both slot+0x3 and slot+0xF, and sets slot+0x4 = -1 (an "active"
  * sentinel, matching the fade-lerp shape seen in
  * game/CreateFadeTask.c's own countdown - looks like this starts a
@@ -65,10 +71,7 @@ extern f32 lbl_8029ED98;
  * re-fetch fresh before each store instead of caching in a local
  * (matches the SAME re-fetch convention this file's first usage block
  * already followed) - closed a length mismatch this signature fix
- * exposed. Real residual: 8 words, a load-order swap between
- * lbl_8029ED94/lbl_8029ED98 in the alpha computation - tried computing
- * the subtraction into a named temp first (the usual relative-order
- * lever), no effect; not chased further.
+ * exposed.
  */
 void MaybeFlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags) {
     RenderState *rs;
@@ -90,10 +93,10 @@ void MaybeFlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags)
     if (slot != NULL && *(void **) ((u8 *) slot + 0x20) != NULL) {
         s8 alpha;
 
-        *(f32 *) ((u8 *) slot + 0x14) = lbl_8029ED90;
+        *(f32 *) ((u8 *) slot + 0x14) = 0.0f;
         (*(u8 **) ((u8 *) slot + 0x20))[0xD] = 0;
         (*(u8 **) ((u8 *) slot + 0x20))[0xE] = 0;
-        alpha = (s8) (lbl_8029ED94 * (lbl_8029ED98 - *(f32 *) ((u8 *) slot + 0x14)));
+        alpha = (s8) (255.0f * (1.0f - *(f32 *) ((u8 *) slot + 0x14)));
         *(s8 *) ((u8 *) slot + 0x3) = alpha;
         *(s8 *) ((u8 *) slot + 0xF) = alpha;
         *(s32 *) ((u8 *) slot + 0x4) = -1;
@@ -106,4 +109,52 @@ void MaybeFlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags)
         (*(u8 **) ((u8 *) slot + 0x20))[5] = 2;
         (*(u8 **) ((u8 *) slot + 0x20))[1] = 2;
     }
+}
+
+/**
+ * @note Address: 0x800B99C4
+ * @note Size: 0xD4
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Stores `progress` into `entry`'s own +0 field, then calls
+ * fn_8012D7E0(entry, a, b) (m2c's own first-cut guess had dropped this
+ * call's leading `entry` argument entirely - a real 3-arg call, confirmed
+ * via disasm: r3/`entry` is simply never re-set between function entry and
+ * the `bl`, so it's still live from the caller). Looks up the shared
+ * message-texture-cache slot for `entry`'s own +8 index (same
+ * g_renderState+0x1168 base as game/CourseSelectStateInit.c) and, if the
+ * slot exists and its own +0x20 pointer is non-NULL, stores `alpha` into
+ * the slot's own +0x14 field, writes `r`/`g` into the +0x20 target's own
+ * +0xD/+0xE bytes, converts `alpha` to a byte via the same
+ * `(s8)(255.0f*(1.0f-alpha))` shape as game/FlushMessageTextureCacheEntry.c,
+ * and stores that byte into both the slot's own +3 and +0xF fields plus
+ * resets its own +4 field to -1. Always returns 1. Real struct/field
+ * names and function name unconfirmed; no caller found yet.
+ *
+ * `unused` (r5) is a genuine dead 3rd parameter - never referenced in the
+ * body, but its register slot must still exist in the signature or every
+ * downstream parameter shifts down one register and stops matching;
+ * confirmed by the disasm's own r8/r9 source registers for `r`/`g`
+ * (which only line up if r5 is consumed by something, here nothing).
+ */
+s32 UpdateMessageTextureCacheFade(void *entry, s32 progress, s32 unused, s32 a, s32 b, s8 r, s8 g, f32 alpha) {
+    void *slot;
+
+    *(s32 *) entry = progress;
+    fn_8012D7E0(entry, a, b);
+    slot = GetTextureCacheSlot(g_renderState.messageTexCacheBase, *(s32 *) ((u8 *) entry + 8));
+    if (slot != NULL && *(void **) ((u8 *) slot + 0x20) != NULL) {
+        s8 byteVal;
+        f32 delta;
+
+        *(f32 *) ((u8 *) slot + 0x14) = alpha;
+        *(s8 *) ((u8 *) *(void **) ((u8 *) slot + 0x20) + 0xD) = r;
+        *(s8 *) ((u8 *) *(void **) ((u8 *) slot + 0x20) + 0xE) = g;
+        delta = 1.0f - *(f32 *) ((u8 *) slot + 0x14);
+        byteVal = (s8) (255.0f * delta);
+        *(s8 *) ((u8 *) slot + 3) = byteVal;
+        *(s8 *) ((u8 *) slot + 0xF) = byteVal;
+        *(s32 *) ((u8 *) slot + 4) = -1;
+    }
+    return 1;
 }
