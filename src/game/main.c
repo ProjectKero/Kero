@@ -34,6 +34,7 @@ static u32 unk_8029C05C;
  * confirmed real SDK global (no match in pikmin2/tww/ac-decomp), so left
  * local rather than moved to dvd.h. */
 extern u32 g_maybeDvdDriverState[];
+extern const f32 kDiscErrorTextClearDepthScale; /* 1.0f, shared with MaybeShowDiscErrorMessage's own identical call below */
 
 
 void PollForResetOrDiscError(s32 dvdState)
@@ -81,7 +82,7 @@ void PollForResetOrDiscError(s32 dvdState)
 
     g_frameStartRetraceCount = g_retraceCount;
 
-    SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, 1.0f, 0);
+    SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, kDiscErrorTextClearDepthScale, 0);
     ResetRenderState();
     SetTextRenderState();
     SetFontAtlas(0);
@@ -241,7 +242,7 @@ void MaybeShowDiscErrorMessage(s32 code) {
 
     g_frameStartRetraceCount = g_retraceCount;
 
-    SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, 1.0f, 0);
+    SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, kDiscErrorTextClearDepthScale, 0);
     ResetRenderState();
     SetTextRenderState();
     SetFontAtlas(0);
