@@ -3,6 +3,8 @@
 #include <string.h>
 #include "game/GameHeap.h"
 #include "game/Mtx44Identity.h"
+#include "game/ResetResourceSlotToUnloaded.h"
+#include "game/fn_80136408.h"
 
 extern void *lbl_8029C888;
 extern const f32 lbl_8029FDF8;
@@ -143,4 +145,48 @@ void *AllocTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 userData
     }
 
     return NULL;
+}
+
+/**
+ * @note Address: 0x80136408
+ * @note Size: 0xB0
+ * @note Match: 95.68% (fuzzy)
+ *
+ * Task-manager teardown counterpart to AllocTask above: for each of
+ * the manager's own `maxSlots` task-object slots (the same +0x44
+ * pointer array AllocTask allocates into), frees any non-NULL slot via
+ * GameHeapFree and clears it to NULL. Then, for each of the manager's
+ * own 8 fixed "current task" fields at +0x20..+0x3C (see
+ * game/AllocTaskManager.c's own doc comment) - confirmed here to
+ * genuinely be resource-slot pointers, not plain IDs, since they're
+ * passed directly to ResetResourceSlotToUnloaded - resets any non-NULL
+ * one and clears it to NULL. No-op if the manager (lbl_8029C888) is
+ * NULL.
+ *
+ * Only confirmed caller: game/Scene.c (scene teardown sequence).
+ */
+void fn_80136408(void) {
+    void *manager = lbl_8029C888;
+
+    if (manager != NULL) {
+        s32 i;
+
+        for (i = 0; i < *(s32 *) ((u8 *) manager + 0x40); i++) {
+            void **slot = (void **) ((u8 *) manager + 0x44 + i * 4);
+
+            if (*slot != NULL) {
+                GameHeapFree(*slot);
+                *slot = NULL;
+            }
+        }
+
+        for (i = 0; i < 8; i++) {
+            void **slot = (void **) ((u8 *) manager + 0x20 + i * 4);
+
+            if (*slot != NULL) {
+                ResetResourceSlotToUnloaded((s32 *) *slot);
+                *slot = NULL;
+            }
+        }
+    }
 }
