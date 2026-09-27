@@ -154,7 +154,7 @@ extern f32 lbl_8029CB80;
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 52.65% (fuzzy)
+ * @note Match: 55.89% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState (same
  * actor movement/collision cluster) - shares their exact collision-
@@ -324,12 +324,8 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
 
                 *(f32 *) (marker + 0xc) = dur;
                 *(f32 *) (marker + 0) = CalcProjectileSpeed(lbl_8029CAFC * *(f32 *) (seg + 4), dur, *(f32 *) (obj + 0x18));
-                *(f32 *) (marker + 0x24) = *(f32 *) (obj + 0xf8);
-                *(f32 *) (marker + 0x28) = *(f32 *) (obj + 0xfc);
-                *(f32 *) (marker + 0x2c) = *(f32 *) (obj + 0x100);
-                *(f32 *) (marker + 0x18) = *(f32 *) (self + 0x38);
-                *(f32 *) (marker + 0x1c) = *(f32 *) (self + 0x3c);
-                *(f32 *) (marker + 0x20) = *(f32 *) (self + 0x40);
+                *(Vec *) (marker + 0x24) = *(Vec *) (obj + 0xf8);
+                *(Vec *) (marker + 0x18) = *(Vec *) (self + 0x38);
                 *(f32 *) (marker + 0x8c) = lbl_8029CAD4;
 
                 if (fn_80040FEC(marker, marker + 0x54, 0) != 0) {
@@ -368,9 +364,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                             }
                         }
 
-                        *(s32 *) (self + 0x38) = *(s32 *) (node + 0);
-                        *(s32 *) (self + 0x3c) = *(s32 *) (node + 4);
-                        *(s32 *) (self + 0x40) = *(s32 *) (node + 8);
+                        *(Vec *) (self + 0x38) = *(Vec *) (node + 0);
 
                         {
                             f32 vecA[3];
@@ -636,14 +630,10 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                     }
                     ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x5c);
                     fn_80140E6C(self + 0x5c);
-                    *(f32 *) (self + 0x50) = *(f32 *) (hit + 0);
-                    *(f32 *) (self + 0x54) = *(f32 *) (hit + 4);
-                    *(f32 *) (self + 0x58) = *(f32 *) (hit + 8);
+                    *(Vec *) (self + 0x50) = *(Vec *) (hit + 0);
                 }
             } else {
-                *(f32 *) (self + 0x50) = *(f32 *) (hit + 0x50);
-                *(f32 *) (self + 0x54) = *(f32 *) (hit + 0x54);
-                *(f32 *) (self + 0x58) = *(f32 *) (hit + 0x58);
+                *(Vec *) (self + 0x50) = *(Vec *) (hit + 0x50);
                 ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x44);
                 fn_80140E6C(self + 0x44);
                 if (*(f32 *) (self + 0x44) < lbl_8029CB08) {
@@ -785,14 +775,10 @@ tail:
                                         }
                                         ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x5c);
                                         fn_80140E6C(self + 0x5c);
-                                        *(f32 *) (self + 0x50) = *(f32 *) (hit + 0);
-                                        *(f32 *) (self + 0x54) = *(f32 *) (hit + 4);
-                                        *(f32 *) (self + 0x58) = *(f32 *) (hit + 8);
+                                        *(Vec *) (self + 0x50) = *(Vec *) (hit + 0);
                                     }
                                 } else {
-                                    *(f32 *) (self + 0x50) = *(f32 *) (hit + 0x50);
-                                    *(f32 *) (self + 0x54) = *(f32 *) (hit + 0x54);
-                                    *(f32 *) (self + 0x58) = *(f32 *) (hit + 0x58);
+                                    *(Vec *) (self + 0x50) = *(Vec *) (hit + 0x50);
                                     ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x44);
                                     fn_80140E6C(self + 0x44);
                                     if (*(f32 *) (self + 0x44) < lbl_8029CB08) {
@@ -1252,7 +1238,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x8001AF10
  * @note Size: 0x808
- * @note Match: 71.42% (fuzzy)
+ * @note Match: 71.82% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
@@ -1409,9 +1395,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
             *(s32 *) ((u8 *) marker + 0x24) = *(s32 *) (obj + 0xf8);
             *(s32 *) ((u8 *) marker + 0x28) = *(s32 *) (obj + 0xfc);
             *(s32 *) ((u8 *) marker + 0x2c) = *(s32 *) (obj + 0x100);
-            *(s32 *) ((u8 *) marker + 0x18) = *(s32 *) (self + 0x38);
-            *(s32 *) ((u8 *) marker + 0x1c) = *(s32 *) (self + 0x3c);
-            *(s32 *) ((u8 *) marker + 0x20) = *(s32 *) (self + 0x40);
+            *(Vec *) ((u8 *) marker + 0x18) = *(Vec *) (self + 0x38);
             *(f32 *) ((u8 *) marker + 0x8c) = lbl_8029CAD4;
 
             if (fn_80040FEC(marker, (u8 *) marker + 0x54, 0) != 0) {

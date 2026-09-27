@@ -8,7 +8,7 @@ extern f32 lbl_8029E50C; /* real .sdata2 float constant, real value/purpose
 /**
  * @note Address: 0x80083E58
  * @note Size: 0x3C
- * @note Match: report.json's fuzzy_match_percent is null for this unit (a
+ * @note Match: 81.53% (fuzzy)
  *   report-generation quirk, not a DOL-correctness issue - confirmed via a
  *   full clean dol_first_diff.py showing 0 differing words either way).
  *   Reordering the C statements to match retail's own real instruction
@@ -41,9 +41,7 @@ void fn_80083E58(s32 a, s32 b, f32 c, f32 d, f32 e) {
         f32 constVal = lbl_8029E50C;
         src = (u8 *) g_scene->activeView;
 
-        *(s32 *) (w + 0x350) = *(s32 *) (src + 0);
-        *(s32 *) (w + 0x354) = *(s32 *) (src + 4);
-        *(s32 *) (w + 0x358) = *(s32 *) (src + 8);
+        *(Vec *) (w + 0x350) = *(Vec *) (src + 0);
 
         *(f32 *) (w + 0x364) = c;
         *(f32 *) (w + 0x368) = d;

@@ -168,7 +168,7 @@ extern f32 lbl_8029CB74;
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 68.66% (fuzzy)
+ * @note Match: 71.60% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState/
  * UpdateSwingCorridorMovementState (same actor movement/collision cluster) - shares their
@@ -312,9 +312,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
             u8 *src = (u8 *) g_scene->activeView;
             u8 *dst = (u8 *) ActivateSceneView(g_scene, 0);
 
-            *(s32 *) (dst + 0x0) = *(s32 *) (src + 0x0);
-            *(s32 *) (dst + 0x4) = *(s32 *) (src + 0x4);
-            *(s32 *) (dst + 0x8) = *(s32 *) (src + 0x8);
+            *(Vec *) (dst + 0x0) = *(Vec *) (src + 0x0);
             *(s32 *) (dst + 0xc) = *(s32 *) (src + 0xc);
             *(s32 *) (dst + 0x10) = *(s32 *) (src + 0x10);
             *(s32 *) (dst + 0x14) = *(s32 *) (src + 0x14);
@@ -332,16 +330,12 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
             if (fresh != NULL) {
                 ADOPT_HIT_AXES(self, &g_unitAxes[1]);
                 kind = 1;
-                *(f32 *) (self + 0x50) = *(f32 *) (fresh + 0);
-                *(f32 *) (self + 0x54) = *(f32 *) (fresh + 4);
-                *(f32 *) (self + 0x58) = *(f32 *) (fresh + 8);
+                *(Vec *) (self + 0x50) = *(Vec *) (fresh + 0);
             } else {
                 kind = 0;
             }
         } else {
-            *(f32 *) (self + 0x50) = *(f32 *) (hit + 0x50);
-            *(f32 *) (self + 0x54) = *(f32 *) (hit + 0x54);
-            *(f32 *) (self + 0x58) = *(f32 *) (hit + 0x58);
+            *(Vec *) (self + 0x50) = *(Vec *) (hit + 0x50);
             ADOPT_HIT_AXES(self, &g_unitAxes[1]);
             kind = 2;
         }
@@ -687,16 +681,10 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 *(f32 *) (marker + 0xc) = lbl_8029CAD4;
                 *(f32 *) (marker + 0x8c) = lbl_8029CAD4;
                 fn_80140DE4(marker + 0x24, nudge);
-                *(f32 *) (marker + 0x18) = *(f32 *) (self + 0x38);
-                *(f32 *) (marker + 0x1c) = *(f32 *) (self + 0x3c);
-                *(f32 *) (marker + 0x20) = *(f32 *) (self + 0x40);
+                *(Vec *) (marker + 0x18) = *(Vec *) (self + 0x38);
                 *(f32 *) (marker + 0) = lbl_8029CAE4;
-                *(f32 *) (obj + 0xf8) = *(f32 *) (marker + 0x24);
-                *(f32 *) (obj + 0xfc) = *(f32 *) (marker + 0x28);
-                *(f32 *) (obj + 0x100) = *(f32 *) (marker + 0x2c);
-                *(f32 *) (obj + 0xec) = *(f32 *) (self + 0x38);
-                *(f32 *) (obj + 0xf0) = *(f32 *) (self + 0x3c);
-                *(f32 *) (obj + 0xf4) = *(f32 *) (self + 0x40);
+                *(Vec *) (obj + 0xf8) = *(Vec *) (marker + 0x24);
+                *(Vec *) (obj + 0xec) = *(Vec *) (self + 0x38);
 
                 if (fn_80040FEC(marker, marker + 0x54, 1) != 0) {
                     fn_8003ED64(marker);
@@ -861,9 +849,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                             u8 *fresh = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
                             if (fresh != NULL) {
                                 ADOPT_HIT_AXES(self, &g_unitAxes[1]);
-                                *(f32 *) (self + 0x50) = *(f32 *) (fresh + 0);
-                                *(f32 *) (self + 0x54) = *(f32 *) (fresh + 4);
-                                *(f32 *) (self + 0x58) = *(f32 *) (fresh + 8);
+                                *(Vec *) (self + 0x50) = *(Vec *) (fresh + 0);
                             }
                         } else {
                             *(f32 *) (self + 0x50) = *(f32 *) (hit + 0x50);
@@ -893,14 +879,10 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                     u8 *fresh = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
                     if (fresh != NULL) {
                         ADOPT_HIT_AXES(self, &g_unitAxes[1]);
-                        *(f32 *) (self + 0x50) = *(f32 *) (fresh + 0);
-                        *(f32 *) (self + 0x54) = *(f32 *) (fresh + 4);
-                        *(f32 *) (self + 0x58) = *(f32 *) (fresh + 8);
+                        *(Vec *) (self + 0x50) = *(Vec *) (fresh + 0);
                     }
                 } else {
-                    *(f32 *) (self + 0x50) = *(f32 *) (hit + 0x50);
-                    *(f32 *) (self + 0x54) = *(f32 *) (hit + 0x54);
-                    *(f32 *) (self + 0x58) = *(f32 *) (hit + 0x58);
+                    *(Vec *) (self + 0x50) = *(Vec *) (hit + 0x50);
                     ADOPT_HIT_AXES(self, &g_unitAxes[1]);
                 }
             }

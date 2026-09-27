@@ -22,7 +22,7 @@ extern f32 lbl_8029CB1C; /* 0.9f */
 /**
  * @note Address: 0x80021620
  * @note Size: 0x3F8
- * @note Match: 67.37% (fuzzy)
+ * @note Match: 68.44% (fuzzy)
  *
  * Called from game/UpdateCorridorGroundNormalMovementState.c as
  * `fn_80021620(arg0, arg1, *(u16 *) (obj + 0x114))`. `obj->0x110` owns the
@@ -143,9 +143,7 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
         break;
     }
 
-    *(s32 *) (track + 0x18) = *(s32 *) ((u8 *) actor + 0x38);
-    *(s32 *) (track + 0x1c) = *(s32 *) ((u8 *) actor + 0x3c);
-    *(s32 *) (track + 0x20) = *(s32 *) ((u8 *) actor + 0x40);
+    *(Vec *) (track + 0x18) = *(Vec *) ((u8 *) actor + 0x38);
 
     if (*(u32 *) ((u8 *) g_levelData + 4) & 1) {
         *(f32 *) track = *(f32 *) track * lbl_8029CB1C;
@@ -160,9 +158,7 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
 
     *(u16 *) (track + 0x7e) = 0;
     *(f32 *) (track + 0x8c) = lbl_8029CAD4;
-    *(s32 *) (track + 0x24) = *(s32 *) ((u8 *) obj + 0xf8);
-    *(s32 *) (track + 0x28) = *(s32 *) ((u8 *) obj + 0xfc);
-    *(s32 *) (track + 0x2c) = *(s32 *) ((u8 *) obj + 0x100);
+    *(Vec *) (track + 0x24) = *(Vec *) ((u8 *) obj + 0xf8);
 
     if (fn_80040FEC(track, track + 0x54, 0) != 0) {
         u16 count = *(u16 *) (track + 0x80);

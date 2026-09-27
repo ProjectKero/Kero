@@ -90,7 +90,7 @@ extern f32 lbl_8029CB04;
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 69.16% (fuzzy)
+ * @note Match: 70.47% (fuzzy)
  *
  * One of a cluster of near-identical per-actor "follow a corridor of
  * waypoint nodes" movement-state handlers occupying this whole
@@ -249,9 +249,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
             }
         }
 
-        *(s32 *) (self + 0x38) = *(s32 *) (node + 0);
-        *(s32 *) (self + 0x3c) = *(s32 *) (node + 4);
-        *(s32 *) (self + 0x40) = *(s32 *) (node + 8);
+        *(Vec *) (self + 0x38) = *(Vec *) (node + 0);
 
         if (atEnd) {
             /* Both sub-paths below fall through into the SAME "build and
@@ -295,12 +293,8 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
             marker = *(void **) (obj + 0x110);
             *(f32 *) ((u8 *) marker + 0xc) = lbl_8029CB38;
             *(f32 *) ((u8 *) marker + 0x0) = CalcProjectileSpeed(lbl_8029CAD0 + angle, lbl_8029CB38, *(f32 *) (obj + 0x18));
-            *(s32 *) ((u8 *) marker + 0x24) = *(s32 *) (obj + 0xf8);
-            *(s32 *) ((u8 *) marker + 0x28) = *(s32 *) (obj + 0xfc);
-            *(s32 *) ((u8 *) marker + 0x2c) = *(s32 *) (obj + 0x100);
-            *(s32 *) ((u8 *) marker + 0x18) = *(s32 *) (self + 0x38);
-            *(s32 *) ((u8 *) marker + 0x1c) = *(s32 *) (self + 0x3c);
-            *(s32 *) ((u8 *) marker + 0x20) = *(s32 *) (self + 0x40);
+            *(Vec *) ((u8 *) marker + 0x24) = *(Vec *) (obj + 0xf8);
+            *(Vec *) ((u8 *) marker + 0x18) = *(Vec *) (self + 0x38);
             *(f32 *) ((u8 *) marker + 0x8c) = lbl_8029CAD4;
 
             if (fn_80040FEC(marker, (u8 *) marker + 0x54, 0) != 0) {
@@ -499,7 +493,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
- * @note Match: 63.71% (fuzzy)
+ * @note Match: 64.78% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState (same "follow a corridor of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
@@ -646,9 +640,7 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
                 }
             }
 
-            *(s32 *) (self + 0x38) = *(s32 *) (node + 0);
-            *(s32 *) (self + 0x3c) = *(s32 *) (node + 4);
-            *(s32 *) (self + 0x40) = *(s32 *) (node + 8);
+            *(Vec *) (self + 0x38) = *(Vec *) (node + 0);
 
             {
                 u8 *track2 = *(u8 **) (obj + 0x110);

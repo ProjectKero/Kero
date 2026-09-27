@@ -375,7 +375,7 @@ s32 TestSegmentVsFaceNode(void *record, void *node, void *entry) {
 /**
  * @note Address: 0x800B6D94
  * @note Size: 0x24C
- * @note Match: 88.52% (fuzzy)
+ * @note Match: 90.09% (fuzzy)
  *
  * A point-vs-node shape test, same family as game/TestVerticalProbeVsCollisionNode.c/
  * game/ResolveActorSweepCollision.c (`node`'s own flags @0x10, shapeIndex @0x14,
@@ -465,9 +465,7 @@ s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
      * relocated bytes, not floating-point loads. Statement order matters
      * too: retail populates this segment BEFORE the +0x08..+0x18
      * zero/sentinel fields below, not after. */
-    *(u32 *) (record + 0x28) = *(u32 *) ((u8 *) self + 0x38);
-    *(u32 *) (record + 0x2c) = *(u32 *) ((u8 *) self + 0x3c);
-    *(u32 *) (record + 0x30) = *(u32 *) ((u8 *) self + 0x40);
+    *(Vec *) (record + 0x28) = *(Vec *) ((u8 *) self + 0x38);
     *(u32 *) (record + 0x34) = *(u32 *) (pos + 0);
     *(u32 *) (record + 0x38) = *(u32 *) (pos + 1);
     *(u32 *) (record + 0x3c) = *(u32 *) (pos + 2);
@@ -576,7 +574,7 @@ s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
 /**
  * @note Address: 0x800B6FE0
  * @note Size: 0x348
- * @note Match: 23.86% (fuzzy)
+ * @note Match: 27.30% (fuzzy)
  *
  * NonMatching (unchanged by this file's own fusion): prologue shape
  * itself differs (retail uses a plain fixed `stwu` frame, this compile
@@ -669,9 +667,7 @@ CollisionNode *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
     *(f32 *) (record + 0x04) = threshold;
     *(void **) (record + 0x08) = NULL;
     *(f32 *) (record + 0x0c) = lbl_8029ED5C;
-    *(f32 *) (record + 0x28) = *(f32 *) (a + 0x38);
-    *(f32 *) (record + 0x2c) = *(f32 *) (a + 0x3c);
-    *(f32 *) (record + 0x30) = *(f32 *) (a + 0x40);
+    *(Vec *) (record + 0x28) = *(Vec *) (a + 0x38);
     *(f32 *) (record + 0x34) = pos->x;
     *(f32 *) (record + 0x38) = pos->y;
     *(f32 *) (record + 0x3c) = pos->z;

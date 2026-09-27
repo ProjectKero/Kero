@@ -57,7 +57,7 @@ extern void fn_801420F8(Mtx44 mtx, f32 angle, f32 pivot);
 /**
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
- * @note Match: 40.08% (fuzzy)
+ * @note Match: 40.37% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -
@@ -331,9 +331,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
                     *(f32 *) (self + 0x38) = posAccum[0];
                     *(f32 *) (self + 0x3c) = duration;
                     *(f32 *) (self + 0x40) = posAccum[2];
-                    *(f32 *) (self + 0x50) = *(f32 *) (hit + 0);
-                    *(f32 *) (self + 0x54) = *(f32 *) (hit + 4);
-                    *(f32 *) (self + 0x58) = *(f32 *) (hit + 8);
+                    *(Vec *) (self + 0x50) = *(Vec *) (hit + 0);
 
                     k[0] = lbl_8029CAD4;
                     k[1] = lbl_8029CB14 * *(f32 *) (obj + 0x18);

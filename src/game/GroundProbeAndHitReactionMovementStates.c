@@ -1424,7 +1424,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 75.31% (fuzzy)
+ * @note Match: 78.02% (fuzzy)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the corridor-node walk with game/UpdateCorridorGroundNormalMovementState.c (same
@@ -1591,9 +1591,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
             *(f32 *) (self + 0x60) = -*(f32 *) (self + 0x54);
             *(f32 *) (self + 0x64) = -*(f32 *) (self + 0x58);
         } else if (dot < lbl_8029CB20) {
-            *(f32 *) (self + 0x5C) = *(f32 *) (self + 0x50);
-            *(f32 *) (self + 0x60) = *(f32 *) (self + 0x54);
-            *(f32 *) (self + 0x64) = *(f32 *) (self + 0x58);
+            *(Vec *) (self + 0x5C) = *(Vec *) (self + 0x50);
         }
 
         *(s32 *) (self + 0x50) = *(s32 *) (&g_unitAxes[1]);
@@ -2052,9 +2050,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                             *(f32 *) (self + 0x60) = -*(f32 *) (self + 0x54);
                             *(f32 *) (self + 0x64) = -*(f32 *) (self + 0x58);
                         } else if (dot2 < lbl_8029CB20) {
-                            *(f32 *) (self + 0x5C) = *(f32 *) (self + 0x50);
-                            *(f32 *) (self + 0x60) = *(f32 *) (self + 0x54);
-                            *(f32 *) (self + 0x64) = *(f32 *) (self + 0x58);
+                            *(Vec *) (self + 0x5C) = *(Vec *) (self + 0x50);
                         }
                         *(s32 *) (self + 0x50) = *(s32 *) (&g_unitAxes[1]);
                         *(s32 *) (self + 0x54) = *(s32 *) &g_unitAxes[1].y;
@@ -2219,9 +2215,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                                     *(f32 *) (self + 0x60) = -*(f32 *) (self + 0x54);
                                     *(f32 *) (self + 0x64) = -*(f32 *) (self + 0x58);
                                 } else if (dot3 < lbl_8029CB20) {
-                                    *(f32 *) (self + 0x5C) = *(f32 *) (self + 0x50);
-                                    *(f32 *) (self + 0x60) = *(f32 *) (self + 0x54);
-                                    *(f32 *) (self + 0x64) = *(f32 *) (self + 0x58);
+                                    *(Vec *) (self + 0x5C) = *(Vec *) (self + 0x50);
                                 }
                                 *(s32 *) (self + 0x50) = *(s32 *) (&g_unitAxes[1]);
                                 *(s32 *) (self + 0x54) = *(s32 *) &g_unitAxes[1].y;
@@ -2259,7 +2253,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 74.16% (fuzzy)
+ * @note Match: 75.04% (fuzzy)
  *
  * "Hit reaction" state handler for this cluster - unlike its siblings
  * (game/UpdateGroundLedgeProbeMovementState.c/UpdateCorridorGroundNormalMovementState.c/UpdateCorridorFallbackSearchMovementState.c), this one never
@@ -2686,9 +2680,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                                 *(f32 *) (self + 0x60) = -*(f32 *) (self + 0x54);
                                 *(f32 *) (self + 0x64) = -*(f32 *) (self + 0x58);
                             } else if (dot < lbl_8029CB20) {
-                                *(f32 *) (self + 0x5C) = *(f32 *) (self + 0x50);
-                                *(f32 *) (self + 0x60) = *(f32 *) (self + 0x54);
-                                *(f32 *) (self + 0x64) = *(f32 *) (self + 0x58);
+                                *(Vec *) (self + 0x5C) = *(Vec *) (self + 0x50);
                             }
                             *(s32 *) (self + 0x50) = *(s32 *) (&g_unitAxes[1]);
                             *(s32 *) (self + 0x54) = *(s32 *) &g_unitAxes[1].y;

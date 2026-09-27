@@ -54,7 +54,7 @@ extern f32 lbl_8029CB80;
 /**
  * @note Address: 0x80018320
  * @note Size: 0x52C
- * @note Match: 83.89% (fuzzy)
+ * @note Match: 85.56% (fuzzy)
  *
  * Swing-corridor cluster's shared "commit a hit reaction, maybe spawn a
  * swing-trail marker or hand off to UpdateSwingRotationMovementState"
@@ -232,9 +232,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
 
                 {
                     u8 hp2[0x44];
-                    *(s32 *) (hp2 + 4) = *(s32 *) (self + 0x38);
-                    *(s32 *) (hp2 + 8) = *(s32 *) (self + 0x3c);
-                    *(s32 *) (hp2 + 0xc) = *(s32 *) (self + 0x40);
+                    *(Vec *) (hp2 + 4) = *(Vec *) (self + 0x38);
                     band = fn_800AFFB4(hp2, 0, *(s32 *) (self + 0x38));
 
                     switch (band) {
@@ -267,9 +265,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
                 *(s32 *) (marker + 0x24) = *(s32 *) (companion + 0xf8);
                 *(s32 *) (marker + 0x28) = *(s32 *) (companion + 0xfc);
                 *(s32 *) (marker + 0x2c) = *(s32 *) (companion + 0x100);
-                *(s32 *) (marker + 0x18) = *(s32 *) (self + 0x38);
-                *(s32 *) (marker + 0x1c) = *(s32 *) (self + 0x3c);
-                *(s32 *) (marker + 0x20) = *(s32 *) (self + 0x40);
+                *(Vec *) (marker + 0x18) = *(Vec *) (self + 0x38);
                 *(f32 *) (marker + 0x8c) = lbl_8029CAD4;
 
                 if (fn_80040FEC(marker, marker + 0x54, 0) != 0) {

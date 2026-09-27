@@ -136,7 +136,7 @@ extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 59.57%
+ * @note Match: 62.85% (fuzzy)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
@@ -226,9 +226,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
         return;
     }
 
-    *(s32 *) (obj + 0xec) = *(s32 *) (self + 0x38);
-    *(f32 *) (obj + 0xf0) = *(f32 *) (self + 0x3c);
-    *(s32 *) (obj + 0xf4) = *(s32 *) (self + 0x40);
+    *(Vec *) (obj + 0xec) = *(Vec *) (self + 0x38);
     *(u32 *) (obj + 0) &= ~0x2000;
 
     switch (*(u8 *) (obj + 0x7a)) {

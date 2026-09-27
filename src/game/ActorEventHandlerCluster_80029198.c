@@ -179,7 +179,7 @@ void OpRotateAndSetActorExtraDataOrientationFields(ActorEventRecord *record, voi
 /**
  * @note Address: 0x80029390
  * @note Size: 0x70
- * @note Match: 87.5% (25/0x70 bytes, register-allocation tie-break;
+ * @note Match: 77.96% (fuzzy)
  * logic/size confirmed correct)
  *
  * `dest` is never read. `stack[-5]`'s own `+0x0` pointer ("source")
@@ -221,9 +221,7 @@ void OpInitActorExtraDataPositionFields(ActorEventRecord *dest, void *stackRaw) 
     *(s32 *) ((u8 *) extraData + 0x50) = rawX;
     *(s32 *) ((u8 *) extraData + 0x54) = rawY;
     *(s32 *) ((u8 *) extraData + 0x58) = *(s32 *) ((u8 *) source + 0x40);
-    *(f32 *) ((u8 *) extraData + 0x10) = *(f32 *) ((u8 *) source + 0x38);
-    *(f32 *) ((u8 *) extraData + 0x14) = *(f32 *) ((u8 *) source + 0x3C);
-    *(f32 *) ((u8 *) extraData + 0x18) = *(f32 *) ((u8 *) source + 0x40);
+    *(Vec *) ((u8 *) extraData + 0x10) = *(Vec *) ((u8 *) source + 0x38);
     *(f32 *) ((u8 *) extraData + 0x20) = *(f32 *) &stack[-3];
     *(f32 *) ((u8 *) extraData + 0x24) = *(f32 *) &stack[-2];
     *(f32 *) ((u8 *) extraData + 0x28) = *(f32 *) &stack[-1];
