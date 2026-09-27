@@ -24,7 +24,7 @@
 #include "game/CallPerEligiblePlayerSlot.h"
 #include "game/fn_8013F894.h"
 #include "game/DriveRumbleMotor.h"
-#include "game/fn_80062460.h"
+#include "game/UpdateRotatingTexMatrix.h"
 #include "game/DrawChampionSceneFrame.h"
 #include "game/DispatchPlayerSubObjectsByKind.h"
 #include "game/fn_80007B88.h"
@@ -433,7 +433,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         g_scene->focusNode = NULL;
     }
 
-    fn_80062460();
+    UpdateRotatingTexMatrix();
     ResetRenderState();
     DrawChampionSceneFrame(g_scene);
     DispatchPlayerSubObjectsByKind(ctx, (s32) g_scene);

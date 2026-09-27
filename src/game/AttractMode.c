@@ -109,7 +109,7 @@
 #include "game/fn_8000759C.h"
 #include "game/fn_80007B88.h"
 #include "game/fn_8000E3A4.h"
-#include "game/fn_80062460.h"
+#include "game/UpdateRotatingTexMatrix.h"
 #include "game/DrawLevelTickQuad.h"
 #include "game/AccumulateLevelTickAndCStickDelta.h"
 #include "game/DrawAttractModeThrowMarkerBoard.h"
@@ -2935,7 +2935,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
         g_scene->focusNode = NULL;
     }
 
-    fn_80062460();
+    UpdateRotatingTexMatrix();
     ResetRenderState();
     DrawChampionSceneFrame(g_scene);
     DispatchPlayerSubObjectsByKind(ctx, (s32) g_scene);

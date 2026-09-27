@@ -7,7 +7,7 @@
 
 extern Mtx44 lbl_80263D50; /* real Mtx44 - see game/DolphinRuntimeState.c
                              * (declared u8[0x40] there); game/
-                             * fn_80062460.c's own function rebuilds it
+                             * UpdateRotatingTexMatrix.c's own function rebuilds it
                              * every frame. */
 
 /**
@@ -21,7 +21,7 @@ extern Mtx44 lbl_80263D50; /* real Mtx44 - see game/DolphinRuntimeState.c
  * RenderPipelineState.h's own documented field), and calls
  * SetTexCoordGenValue(0, 0x1e). Always returns 1. Was previously
  * unclaimed; no real caller found via static analysis. New dedicated
- * file - NOT address-contiguous with game/fn_80062460.c despite being
+ * file - NOT address-contiguous with game/UpdateRotatingTexMatrix.c despite being
  * nearby: a real, still-unclaimed function (fn_80062350, size 0x110)
  * occupies the gap between them.
  */

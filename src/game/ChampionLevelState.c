@@ -55,7 +55,7 @@
 #include "game/UpdateSlotModeIntegrator.h"
 #include "game/DrawChampionAimRibbon.h"
 #include "game/DrawChampionTrailMarkerDecal.h"
-#include "game/fn_80062460.h"
+#include "game/UpdateRotatingTexMatrix.h"
 #include "game/DrawLevelTickQuad.h"
 #include "game/TickChannelApproachValues.h"
 #include "game/AccumulateLevelTickAndCStickDelta.h"
@@ -993,7 +993,7 @@ void UpdateLevelState(s32 elapsedFrames) {
         g_scene->focusNode = NULL;
     }
 
-    fn_80062460();
+    UpdateRotatingTexMatrix();
 
     if (g_frameUpdateSuspended == 0) {
         ResetRenderState();

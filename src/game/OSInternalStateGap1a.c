@@ -20,7 +20,7 @@
 #include "game/PadTriggerPopupManager.h"
 #include "game/MaybeInitGashaponState.h"
 #include "game/SetCurrentActorContext.h"
-#include "game/fn_80062460.h"
+#include "game/UpdateRotatingTexMatrix.h"
 #include "game/MaybeInitVsSetupState.h"
 #include "game/MaybeInitSlideshowState.h"
 #include "game/fn_80011944.h"

@@ -828,8 +828,8 @@ config.libs = [
             Object(Matching, "game/AppendTimedEventCluster_80060DE8.c"),
             Object(Matching, "game/fn_80060EC8.c"),
             Object(Matching, "game/fn_80060EFC.c"),
-            Object(NonMatching, "game/fn_80062300.c"),  # fn_80062300 (0x80062300, size 0x50): calls SetChannelMtx(6, lbl_80263D50), marks bit 0 of the shared render-state global's own unk6EB pending-copy bitmask, calls SetTexCoordGenValue(0, 0x1e), always returns 1. Was previously unclaimed - TRUE 0 diff confirmed, no real caller found via static analysis. NOT contiguous with game/fn_80062460.c. Also lands fn_80062350 (0x80062350, size 0x110, address-contiguous right after) - previously unclaimed, called from game/CompareAndTriggerHeight.c and game/fn_8003E43C.c (both fixed from a stale void(void) header to the real void*-arg s32-returning signature): a real, complex actor "height trigger" state-transition function involving g_levelData->0x77b, g_scene->eventRecords/fn_80134D70 dispatch, and PlaySfxAtPositionB. 17/69-instruction, 4-byte-size residual - flipped this whole file to NonMatching for that one function; fn_80062300 itself individually re-verified TRUE 0 diff, unaffected.
-            Object(Matching, "game/fn_80062460.c"),
+            Object(NonMatching, "game/fn_80062300.c"),  # fn_80062300 (0x80062300, size 0x50): calls SetChannelMtx(6, lbl_80263D50), marks bit 0 of the shared render-state global's own unk6EB pending-copy bitmask, calls SetTexCoordGenValue(0, 0x1e), always returns 1. Was previously unclaimed - TRUE 0 diff confirmed, no real caller found via static analysis. NOT contiguous with game/UpdateRotatingTexMatrix.c. Also lands fn_80062350 (0x80062350, size 0x110, address-contiguous right after) - previously unclaimed, called from game/CompareAndTriggerHeight.c and game/fn_8003E43C.c (both fixed from a stale void(void) header to the real void*-arg s32-returning signature): a real, complex actor "height trigger" state-transition function involving g_levelData->0x77b, g_scene->eventRecords/fn_80134D70 dispatch, and PlaySfxAtPositionB. 17/69-instruction, 4-byte-size residual - flipped this whole file to NonMatching for that one function; fn_80062300 itself individually re-verified TRUE 0 diff, unaffected.
+            Object(Matching, "game/UpdateRotatingTexMatrix.c"),
             Object(Matching, "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c"),
             Object(Matching, "game/SetActorExtraDataByteField0x25.c"),
             Object(Matching, "game/FreeType3ActorExtraDataResources.c"),
@@ -1260,7 +1260,7 @@ config.libs = [
             Object(Matching, "game/MaybeUpdateWobbleSpring.c"),
             Object(Matching, "game/Nop_80059F54.c"),
             Object(NonMatching, "game/InvokeOptionalFieldCallback.c"),  # fn_8005A32C: invokes b+0x10's own +0x24 function pointer (if set) with *a. 12/56 raw diffs, all one MWCC constant-offset-folding artifact - see file's own comment.
-            Object(Matching, "game/fn_8005A364.c"),
+            Object(Matching, "game/CopyTexBindingCacheEntry.c"),
             Object(Matching, "game/GetSceneTextureId.c"),
             Object(NonMatching, "game/fn_8005A3CC.c"),  # fn_8005A3CC (0x8005A3CC-0x8005A46C, size 0xA0): first-time decompile of a previously unclaimed function; no static caller found (likely indirect). See file's own comment.
             Object(Matching, "game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.c"),
