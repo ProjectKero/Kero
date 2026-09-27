@@ -59,8 +59,11 @@ def dol_reader():
 def float_literal(v):
     for p in range(1, 18):
         s = '%.*g' % (p, v)
-        if struct.unpack('>f', struct.pack('>f', float(s)))[0] == v:
-            break
+        try:
+            if struct.unpack('>f', struct.pack('>f', float(s)))[0] == v:
+                break
+        except OverflowError:  # rounded past FLT_MAX at this precision
+            continue
     if 'e' not in s and '.' not in s and 'inf' not in s and 'nan' not in s:
         s += '.0'
     return s + 'f'
@@ -84,7 +87,9 @@ def main():
     read = dol_reader()
 
     decls = re.findall(r'^extern\s+(?:const\s+)?(f32|f64|float|double)\s+(\w+);[^\r\n]*\r?\n', text, re.M)
-    decls = [(t, n) for t, n in decls if n in syms and syms[n][0] == '.sdata2']
+    # a fused file can repeat one extern; dtk may size a unit's last pool
+    # constant to include the section's 8-byte alignment padding
+    decls = list(dict.fromkeys((t, n) for t, n in decls if n in syms and syms[n][0] == '.sdata2'))
     if not decls:
         sys.exit('%s: no extern .sdata2 float constants' % unit)
 
@@ -102,10 +107,15 @@ def main():
 
     # retail asm still linked from obj/ (auto splits, NonMatching units) can reference them too
     matching = set(re.findall(r'Object\(Matching, "([^"]+)\.c"', open('configure.py', encoding='utf-8').read()))
+    # asm dumps of units that no longer exist (fused or renamed since the
+    # last full asm regeneration) are stale; auto_ splits have no .c entry
+    current = {u[:-2] for _, _, _, u in splits if u.endswith('.c')}
     for root, _, files in os.walk('build/GKREB2/asm'):
         for f in files:
             asm_unit = os.path.relpath(os.path.join(root, f), 'build/GKREB2/asm').replace('\\', '/')[:-2]
             if not f.endswith('.s') or asm_unit == unit or asm_unit in matching:
+                continue
+            if not asm_unit.startswith('auto_') and asm_unit not in current:
                 continue
             t = open(os.path.join(root, f), encoding='latin-1').read()
             shared = [n for n in names if re.search(r'\b%s@' % n, t)]
@@ -134,12 +144,15 @@ def main():
 
     for t, n in decls:
         _, a, size = syms[n]
-        raw = read(a, size)
+        raw = read(a, 4 if t in ('f32', 'float') else 8)
         if t in ('f32', 'float'):
             lit = float_literal(struct.unpack('>f', raw)[0])
         else:
             lit = double_literal(struct.unpack('>d', raw)[0])
-        text = re.sub(r'^extern\s+(?:const\s+)?\w+\s+%s;[^\r\n]*\r?\n' % n, '', text, flags=re.M)
+        # drop the declaration with its trailing comment, even one that wraps
+        # onto further lines
+        text = re.sub(r'^extern\s+(?:const\s+)?\w+\s+%s;[ \t]*(?:/\*.*?\*/)?[^\r\n]*\r?\n' % n, '', text,
+                      flags=re.M | re.S)
         text = re.sub(r'\b%s\b' % n, lit, text)
         print('  %s = %s' % (n, lit))
 
