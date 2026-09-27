@@ -1851,20 +1851,12 @@ game/ResetIndexedArraySlot.c:
 	.text       start:0x800AE1B8 end:0x800AE208
 
 game/main.c:
-	.text       start:0x800AE2D4 end:0x800AE4CC
+	.text       start:0x800AE2D4 end:0x800AE6E0
 	.sbss       start:0x8029C04C end:0x8029C060
+	.sdata2     start:0x8029ED28 end:0x8029ED38
 
 game/OSInternalStateGap1a.c:
 	.sbss       start:0x8029C060 end:0x8029C1C0
-
-game/DvdDriveStatusThread.c:
-	.text       start:0x800AE4CC end:0x800AE5AC
-
-game/NopCluster_800AE5AC.c:
-	.text       start:0x800AE5AC end:0x800AE5B4
-
-game/DiscErrorMessage.c:
-	.text       start:0x800AE5B4 end:0x800AE6E0
 
 game/StartDvdDriveStatusThread.c:
 	.text       start:0x800AE6E0 end:0x800AE754
