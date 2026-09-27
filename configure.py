@@ -1596,7 +1596,6 @@ config.libs = [
             Object(Matching, "game/AllocTaskManager.c"),
             Object(Matching, "game/IntegrateClampedValue.c"),
             Object(NonMatching, "game/Noise2D.c"),
-            Object(Matching, "game/SeedRandomState.c"),
             Object(Matching, "game/GetGlyphTableEntry.c"),
             Object(NonMatching, "game/LayoutText.c"),  # first-time decompile (0x80137938, size 0x118), previously-unclaimed real-named function - the message-box text pipeline's own glyph-layout pass (LayoutTextLine's own richer sibling - see that file's own comment). Real logic/field-offsets 100% confirmed via disasm, including 2 real differences from LayoutTextLine: a genuine NULL check on `outParams` (confirmed present, unlike LayoutTextLine's own confirmed-absent check on `widthOut`), and a real skip-if-zero-advance glyph gate LayoutTextLine's own body doesn't have. NonMatching - not chased to byte-exact, given LayoutTextLine.c's own comment already documents this exact loop shape as having a real, only-partially-closable FontAtlasContext-pointee-completeness register-allocation sensitivity.
             Object(Matching, "game/ResetFontAtlas.c"),

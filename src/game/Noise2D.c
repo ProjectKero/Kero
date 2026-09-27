@@ -1,11 +1,29 @@
 #include <dolphin/types.h>
 #include "game/Noise2D.h"
+#include "game/MTRandom.h"
+#include "game/MTRandomFloat.h"
+#include "game/NormalizeVec2InPlace.h"
+#include "game/Vec3NormalizeH.h"
 
-extern u16 lbl_8025EED0[0x108];    /* Perlin permutation, repeated past 0xFF */
-extern f32 lbl_802600F0[0x101][2]; /* Perlin gradients */
-extern f32 lbl_8025F0E0[0x101][4]; /* Perlin 1D-noise table - only column [3]
-                                     * is read below; other 3 columns' role
-                                     * unconfirmed (unused by this function). */
+typedef struct NoiseGradient2 {
+    f32 x;
+    f32 y;
+} NoiseGradient2;
+
+/* A 3D unit gradient, plus Noise1D's gradient in `w`. */
+typedef struct NoiseGradient3 {
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 w;
+} NoiseGradient3;
+
+/* Entry 0x100 of each table repeats entry 0 so lookups can wrap. */
+#pragma explicit_zero_data on
+u16 g_noisePermutation[0x108] = {0};
+NoiseGradient3 g_noiseGradient3[0x101] = {0};
+NoiseGradient2 g_noiseGradient2[0x101] = {0};
+#pragma explicit_zero_data reset
 
 extern const f32 lbl_8029FE40; /* 4096.0f: keeps the lattice coordinates positive */
 extern const f32 lbl_8029FE44; /* 3.0f */
@@ -14,7 +32,7 @@ extern const f32 lbl_8029FE4C; /* 1.0f */
 
 #define NOISE_CURVE(t) ((t) * (t) * (lbl_8029FE44 - lbl_8029FE48 * (t)))
 #define NOISE_LERP(t, a, b) ((a) + (t) * ((b) - (a)))
-#define NOISE_AT(q, rx, ry) ((rx) * (q)[0] + (ry) * (q)[1])
+#define NOISE_AT(q, rx, ry) ((rx) * (q)->x + (ry) * (q)->y)
 
 /**
  * @note Address: 0x801373C4
@@ -31,7 +49,7 @@ f32 Noise2D(f32 x, f32 y) {
     f32 ty = lbl_8029FE40 + y;
     s32 ix = (s32) tx;
     s32 iy = (s32) ty;
-    u16 *p = lbl_8025EED0;
+    u16 *p = g_noisePermutation;
     s32 bx0 = ix & 0xFF;
     s32 i = p[bx0];
     s32 j = p[bx0 + 1];
@@ -39,10 +57,10 @@ f32 Noise2D(f32 x, f32 y) {
     s32 b1 = (iy + j) & 0xFF;
     f32 ry0 = ty - (f32) iy;
     f32 rx0 = tx - (f32) ix;
-    f32 *q00 = lbl_802600F0[p[b0]];
-    f32 *q10 = lbl_802600F0[p[b1]];
-    f32 *q01 = lbl_802600F0[p[b0 + 1]];
-    f32 *q11 = lbl_802600F0[p[b1 + 1]];
+    NoiseGradient2 *q00 = &g_noiseGradient2[p[b0]];
+    NoiseGradient2 *q10 = &g_noiseGradient2[p[b1]];
+    NoiseGradient2 *q01 = &g_noiseGradient2[p[b0 + 1]];
+    NoiseGradient2 *q11 = &g_noiseGradient2[p[b1 + 1]];
     f32 ry1 = ry0 - lbl_8029FE4C;
     f32 rx1 = rx0 - lbl_8029FE4C;
     f32 sx = NOISE_CURVE(rx0);
@@ -59,7 +77,7 @@ f32 Noise2D(f32 x, f32 y) {
  *
  * 1D sibling of Noise2D above: Ken Perlin noise1 over the same
  * permutation table, but its own separate per-lattice-point gradient
- * table (lbl_8025F0E0, only the 4th of its 4 float columns read here).
+ * table (g_noiseGradient3, only the 4th of its 4 float columns read here).
  *
  * @note Match: 100% (fuzzy) - byte-identical but for one relocation
  * (retail's own lbl_8029FE50 vs this compile's own anonymous local
@@ -71,18 +89,79 @@ f32 Noise2D(f32 x, f32 y) {
 f32 Noise1D(f32 x) {
     f32 tx = x + lbl_8029FE40;
     s32 ix = (s32) tx;
-    u16 *p = lbl_8025EED0;
+    u16 *p = g_noisePermutation;
     s32 bx0 = ix & 0xFF;
     s32 i = p[bx0];
     s32 j = p[bx0 + 1];
     f32 rx0 = tx - (f32) ix;
     f32 rx1 = rx0 - lbl_8029FE4C;
-    f32 gi = lbl_8025F0E0[i][3];
-    f32 gj = lbl_8025F0E0[j][3];
+    f32 gi = g_noiseGradient3[i].w;
+    f32 gj = g_noiseGradient3[j].w;
     f32 curveLinear = lbl_8029FE44 - lbl_8029FE48 * rx0;
     f32 a = rx0 * gi;
     f32 b = rx1 * gj;
     f32 sx = rx0 * rx0 * curveLinear;
 
     return NOISE_LERP(sx, a, b);
+}
+
+/**
+ * @note Address: 0x801375C0
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Real signature fix (was a K&R-style `void fn_801375C0(void)` that silently
+ * dropped its own real argument, papered over only because MWCC's register
+ * liveness happened to carry `seed` through in r3 untouched to the first call
+ * - the exact class of bug this project's standing no-K&R rule exists to
+ * catch). Called once from MainLoop.c with a hardcoded literal seed
+ * (0x12B9B0A1) to seed the game's real MT19937 PRNG (see game/MTRandom.c) -
+ * `InitNoiseTables` is a separate, unrelated subsystem init not yet investigated.
+ */
+void SeedRandomState(u32 seed) {
+
+    MTSeed(seed);
+
+    InitNoiseTables();
+}
+
+/**
+ * @note Address: 0x801375E4
+ * @note Size: 0x150
+ * @note Match: 99.82% (fuzzy)
+ *
+ * Fills the noise tables: a shuffled permutation of 0-255 and random unit
+ * gradients, with entry 256 repeating entry 0 so lookups can wrap.
+ */
+void InitNoiseTables(void) {
+    s32 i;
+    u16 *perm = g_noisePermutation;
+    NoiseGradient2 *g2 = g_noiseGradient2;
+    NoiseGradient3 *g3 = g_noiseGradient3;
+
+    for (i = 0; i < 0x100; i++) {
+        *perm++ = i;
+        g2->x = lbl_8029FE48 * MTRandomFloat() - lbl_8029FE4C;
+        g2->y = lbl_8029FE48 * MTRandomFloat() - lbl_8029FE4C;
+        NormalizeVec2InPlace(&g2->x);
+        g2++;
+        g3->x = lbl_8029FE48 * MTRandomFloat() - lbl_8029FE4C;
+        g3->y = lbl_8029FE48 * MTRandomFloat() - lbl_8029FE4C;
+        g3->z = lbl_8029FE48 * MTRandomFloat() - lbl_8029FE4C;
+        fn_80140E6C(g3);
+        g3->w = lbl_8029FE48 * MTRandomFloat() - lbl_8029FE4C;
+        g3++;
+    }
+
+    for (i = 0; i < 0x100; i++) {
+        s32 j = MTRandomSmall() & 0xFF;
+        u16 swap = g_noisePermutation[i];
+
+        g_noisePermutation[i] = g_noisePermutation[j];
+        g_noisePermutation[j] = swap;
+    }
+
+    g_noisePermutation[0x100] = g_noisePermutation[0];
+    g_noiseGradient2[0x100] = g_noiseGradient2[0];
+    g_noiseGradient3[0x100] = g_noiseGradient3[0];
 }
