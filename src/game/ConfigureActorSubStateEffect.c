@@ -1,9 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ConfigureActorSubStateEffect.h"
 #include "game/SharedConstants.h"
-
-extern void fn_8003268C(void); /* still-undecompiled - real signature unconfirmed, referenced
-                                 * here only by address as a sentinel/default-callback value. */
+#include "game/fn_8003268C.h"
 
 /**
  * @note Address: 0x80032A60

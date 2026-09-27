@@ -46,9 +46,10 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/SharedConstants.h"
+#include "game/fn_8003268C.h"
+#include "game/fn_80032930.h"
 
 f32 fn_8003254C(void *, f32);
-s32 fn_8003268C(void *);
 extern const f32 lbl_8029D070;
 extern const f32 lbl_8029D078;
 
