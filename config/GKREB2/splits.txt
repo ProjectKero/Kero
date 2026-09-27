@@ -885,6 +885,9 @@ game/fn_80066EA8.c:
 game/fn_80066F10.c:
 	.text       start:0x80066F10 end:0x80066F40
 
+game/fn_80067514.c:
+	.text       start:0x80067514 end:0x8006766C
+
 game/CompareAndTriggerHeight.c:
 	.text       start:0x8006766C end:0x800676A8
 
