@@ -114,15 +114,11 @@ TexturedRect g_languageSelectBgRects[2] = {
     {202, 46, 442, 94, 7680, 3072, 15360, 6144},
 };
 
-TexturedRect g_languageSelectCursorRects[2][2] = {
-    {
-        {250, 180, 410, 220, 0, 6144, 5120, 8704},
-        {250, 180, 410, 220, 0, 8704, 5120, 11264},
-    },
-    {
-        {244, 258, 404, 298, 5120, 11264, 10240, 13824},
-        {244, 258, 404, 298, 5120, 13824, 10240, 16384},
-    },
+TexturedRect g_languageSelectCursorRects[4] = {
+    {250, 180, 410, 220, 0, 6144, 5120, 8704},
+    {250, 180, 410, 220, 0, 8704, 5120, 11264},
+    {244, 258, 404, 298, 5120, 11264, 10240, 13824},
+    {244, 258, 404, 298, 5120, 13824, 10240, 16384},
 };
 
 TexturedRect g_languageSelectChoiceRects[2] = {
@@ -631,65 +627,17 @@ void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
 /**
  * @note Address: 0x80023504
  * @note Size: 0x2E4
- * @note Match: 85.86% (fuzzy)
+ * @note Match: 97.27% (fuzzy)
  *
- * Real GX draw routine for the boot sequence's 2-way highlight-toggle menu
- * widget (see game/LanguageSelectMenu.c's UpdateLanguageSelectMenu, which
- * shares this same struct shape) - draws 2 background boxes with an
- * animated highlight color driven by the menu state's per-choice scale
- * values (offsets 4/8), a 3rd "selection indicator" quad (all-white while
- * `cursor` is the -1 not-yet-set sentinel, otherwise white with an
- * animated alpha on the selected side), 3 decoration quads, and - once a
- * choice is highlighted - a live preview of that language's sample string
- * via g_languagePreviewStrings[cursor]. Named by analogy to the
- * immediately-preceding, similarly-shaped DrawSoundOptionsMenu (real
- * address 0x80022DEC, ends exactly where this one starts - not yet landed
- * itself). `menuState`'s offset-4/8/0x18/1 fields match
- * UpdateLanguageSelectMenu's own struct exactly (this is very likely the
- * SAME 2-choice-highlight widget shared by other boot-sequence screens
- * too, not language-select-exclusive - not independently confirmed).
+ * Draws the language-select menu (see UpdateLanguageSelectMenu): each
+ * choice's panel and label faded in by its highlight scale, each choice's
+ * label graphic (the highlighted one pulsing with highlightScale, both
+ * plain while `cursor` is the -1 "not yet set" sentinel), three decoration
+ * quads and, once a choice is highlighted, that language's preview
+ * sentence from g_languagePreviewStrings.
  *
- * NOT YET BYTE-MATCHED: fn_8013069C and the exact g_renderState sub-layouts are reconstructed from m2c's inference rather
- * than independent disasm confirmation - DrawColoredQuad's own real
- * signature is CONFIRMED as (rect, depth, u32 color) - a single packed
- * color word, not 4 separate byte args (verified directly: every real call
- * site here only ever sets up 3 argument registers - r3/r4/r5 - before its
- * own `bl DrawColoredQuad`, matching this project's already-landed 3-arg
- * declaration; the color word is built via a real bitwise OR against a
- * 0xFFFFFF00-shaped mask, not 4 independent byte writes). DrawFullscreen
- * GradientQuad and BindTextRenderState (both called below) ARE
- * independently disasm-confirmed - see their own files.
- *
- * UPDATED (this pass): went from 60.6% to 67.1% fuzzy via 2 real structural
- * fixes, both confirmed via fresh tools/elfutil.py diff against
- * build/GKREB2/asm/game/LanguageSelectMenuDraw.s, not just register
- * tie-breaks:
- * 1) The 3 constants used inside the 2-iteration highlight loop
- *    (255.0f/127.0f/128.0f) were re-loaded from their
- *    `.sdata2` addresses fresh on every use - retail loads each ONCE before
- *    the loop and keeps them alive in 3 callee-saved FP registers (f29/f30/
- *    f31, confirmed via the prologue's own stfd/psq_st triple) for the
- *    whole loop. Hoisting them into 3 locals declared just before the loop
- *    (matching retail's real live range) reproduced this exactly.
- * 2) Conversely, `scale = menuState->choiceScales[i]` WAS being cached in a
- *    local and reused for both DrawColoredQuad calls per iteration - retail
- *    re-reads this field FRESH for the 2nd call instead of reusing the
- *    value from the 1st (confirmed: `lfs f0, 0x4(r30)` appears twice in
- *    retail's disasm for the same offset, once per call, with no
- *    intervening store - the classic "retail re-reads a field fresh at each
- *    use site rather than caching" shape this project's register-tiebreak
- *    playbook already documents elsewhere). This was costing a whole extra
- *    saved FP register (f28) to keep the cached value alive across the
- *    intervening `bl DrawColoredQuad`; removing the cache and re-reading
- *    the field at each use site fixed it.
- * Also tried swapping the color-mask OR's operand order (`byte | 0xFFFFFF00u`
- * vs `0xFFFFFF00u | byte`) to chase the remaining `clrlwi+oris+ori` vs
- * `li+rlwimi` mask-construction shape difference - confirmed via rawdiff to
- * make ZERO byte difference either way; reverted to the more readable
- * constant-first form. That specific residual (and a handful of remaining
- * register-role swaps r23/r25/r26 plus a 1-GPR-narrower stack frame, same
- * class as game/DrawText.c's own accepted residual) is not yet chased
- * further this pass.
+ * NonMatching: `cursor` and `i` take each other's registers, and retail's
+ * frame is 0x10 bytes larger.
  */
 void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuState) {
     s32 cursor = menuState->cursor;
@@ -731,13 +679,13 @@ void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuSta
             u32 highlight;
 
             DrawColoredQuad(&bgRects[i], 0x64, (u8) (s32) (kBgAlphaScale * menuState->choiceScales[i]) | 0xFFFFFF00u);
-            DrawColoredQuad(&choiceRects[i], 0x64, (u8) (s32) ((kChoiceAlphaScale * menuState->choiceScales[i]) + kChoiceAlphaBias) | 0xFFFFFF00u);
+            DrawColoredQuad(&choiceRects[i], 0x64, (u8) (s32) (kChoiceAlphaScale * menuState->choiceScales[i] + kChoiceAlphaBias) | 0xFFFFFF00u);
 
             highlight = (u8) (s32) (kBgAlphaScale * menuState->highlightScale) | 0xFFFFFF00u;
             if (cursor == -1) {
-                DrawColoredQuad(&g_languageSelectCursorRects[i][0], 1, 0xFFFFFFFFu);
+                DrawColoredQuad(&g_languageSelectCursorRects[i * 2 + 1], 1, 0xFFFFFFFFu);
             } else {
-                DrawColoredQuad(&g_languageSelectCursorRects[i][i != cursor], 1, i == cursor ? highlight : 0xFFFFFFFFu);
+                DrawColoredQuad(&g_languageSelectCursorRects[i * 2 + (i != cursor)], 1, i == cursor ? highlight : 0xFFFFFFFFu);
             }
         }
     }

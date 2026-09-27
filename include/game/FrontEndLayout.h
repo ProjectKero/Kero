@@ -22,7 +22,7 @@ extern FloatUvRect g_frontEndTitleBox;           /* DrawPulsingTitleBox's box */
 extern TexturedRect g_frontEndLoadingRectEarly;  /* loading screen, steps 0-4 */
 extern TexturedRect g_frontEndLoadingRectLate;   /* loading screen, steps 5 on */
 extern TexturedRect g_languageSelectBgRects[2];         /* each choice's panel */
-extern TexturedRect g_languageSelectCursorRects[2][2];  /* per choice: [0] selected or no cursor, [1] another choice selected */
+extern TexturedRect g_languageSelectCursorRects[4];     /* [2 * choice] its highlighted label, +1 its plain one */
 extern TexturedRect g_languageSelectChoiceRects[2];     /* each choice's label */
 extern TexturedRect g_languageSelectDecorRects[4];
 

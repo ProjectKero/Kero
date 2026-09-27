@@ -15,7 +15,7 @@ direction.
 
 | Code | `mw_version` |
 |---|---|
-| `game/*` (incl. every `game/sweep` block) | `GC/2.6` - via `config.linker_version`, the default for any lib block that sets no `mw_version` |
+| `game/*` (incl. every `game/sweep` block) | `GC/1.3.2` (MWCC 2.4.2 build 81) - via `game_compiler_version`. The linker stays `GC/2.6` (`config.linker_version`) |
 | `dolphin/*`, `MSL/*`, `OdemuExi2/*` | `GC/1.2.5n` |
 | `TRK_MINNOW_DOLPHIN/*` | `GC/1.3`, with ac-decomp's TRK flags (`-sdata 0 -sdata2 0 -inline auto,deferred -str readonly -char signed`) |
 
@@ -49,7 +49,7 @@ for lib in configure.config.libs:
     lib_ver = lib.get('mw_version')
     for obj in lib.get('objects', []):
         ver = obj.options.get('mw_version') or lib_ver
-        if ver == 'GC/2.6' and obj.name.startswith('dolphin/'):
+        if ver != 'GC/1.2.5n' and obj.name.startswith('dolphin/'):
             wrong.append(obj.name)
 ```
 

@@ -324,6 +324,11 @@ cflags_rel = [
 
 config.linker_version = "GC/2.6"
 
+# Game code and zlib: MWCC 2.4.2 build 81 (the GC/1.3.2 folder). Retail never forms
+# the rlwimi byte-insert merges 2.4.7 (GC/2.6) does, and every Matching game
+# object compiles to identical .text under both.
+game_compiler_version = "GC/1.3.2"
+
 
 # Helper function for Dolphin libraries
 def DolphinLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
@@ -635,7 +640,7 @@ config.libs = [
     },
     {
         "lib": "game",
-        "mw_version": config.linker_version,
+        "mw_version": game_compiler_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -736,7 +741,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": config.linker_version,
+        "mw_version": game_compiler_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -1094,7 +1099,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": config.linker_version,
+        "mw_version": game_compiler_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -1145,7 +1150,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": config.linker_version,
+        "mw_version": game_compiler_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -1166,7 +1171,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": config.linker_version,
+        "mw_version": game_compiler_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -1174,7 +1179,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": config.linker_version,
+        "mw_version": game_compiler_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -1237,7 +1242,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": config.linker_version,
+        "mw_version": game_compiler_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -1289,7 +1294,7 @@ config.libs = [
             Object(Matching, "game/sweep_data/fn_8006C68C.c"),  # fn_8006C68C (0x8006C68C, size 0x90): byte-shape twin of fn_8006C4F0, draws lbl_8016BF88[0]/[1] via DrawQuadAtCorners/DrawQuadOffsetXY with slightly different corner offsets. Was previously unclaimed; header stub's void(void) signature was stale, fixed to its real 2-arg shape.  # fn_8006C4F0 (0x8006C4F0, size 0x90): a (dead) - SetTevPresetB(1), draws lbl_8016C008[0] via DrawQuadAtCorners with corner offsets, then lbl_8016C008[1] via DrawQuadOffsetXY. Was previously unclaimed; header stub's void(void) signature was stale, fixed to its real 2-arg shape.
             Object(Matching, "game/sweep_data/fn_8006CA88.c"),  # fn_8006CA88 (0x8006CA88, size 0x6C): a (dead) - calls SetTevPresetB(1), draws lbl_8016BEA8 via DrawQuadOffsetXY(&lbl_8016BEA8, 1, (s32)b[0], (s32)b[4]). Was previously unclaimed - TRUE 0 diff confirmed, the pre-existing header stub's void(void) signature was stale/wrong, fixed to its real 2-arg shape; no other file needed updating.
             Object(Matching, "game/sweep_data/fn_8006CAF4.c"),  # fn_8006CAF4 (0x8006CAF4, size 0x88): sibling, draws both rects of lbl_8016BE88 (2-elem array) via DrawQuadOffsetXY. Was previously unclaimed; header stub's void(void) signature was stale, fixed to its real 2-arg shape.
-            Object(NonMatching, "game/DrawAlphaBlendedOffsetQuad.c"),  # fn_8006BC50 (m2c_sweep gap scan, address-contiguous with game/fn_8006B074.c): draws a fixed alpha-blended white quad offset by 2 positions when arg0's own +0x93C alpha field is nonzero. Real args confirmed via disasm - m2c's own first-cut guess had wrongly added a bogus 6th `255.0f` argument to DrawColoredQuadOffset (real header only takes 5, no float register is ever loaded for this call). NonMatching residual: retail's `byte | 0xFFFF0000 | 0xFF00` color merge compiles to 3 instructions (clrlwi+oris+ori) but MWCC optimizes every source variation tried here into a shorter 2-instruction rlwimi merge instead - an accepted codegen-optimization tiebreak, see file's own comment.
+            Object(Matching, "game/DrawAlphaBlendedOffsetQuad.c"),
             Object(Matching, "game/TickChannelApproachValues.c"),
             Object(NonMatching, "game/ResetThrowResultLayoutPhases.c"),  # Fused from ResetThrowResultLayoutPhase2.c + ResetThrowResultLayoutPhase1.c: address-contiguous (0x8006CE34-0x8006D49C), explicit siblings - each function's own doc comment already names the other as the sibling "reset visual layout" helper for Attract Mode throw-result sub-states 1/2, dispatched from the same fn_80069BE0 switch on the same working record. Both still NonMatching individually - see each function's own doc comment for its real residual.
             Object(Matching, "game/ResetActorExtraDataGroup0x38.c"),
@@ -1325,7 +1330,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": config.linker_version,
+        "mw_version": game_compiler_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -1401,7 +1406,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": config.linker_version,
+        "mw_version": game_compiler_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -1486,7 +1491,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": config.linker_version,
+        "mw_version": game_compiler_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -1515,7 +1520,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": config.linker_version,
+        "mw_version": game_compiler_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -1524,7 +1529,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": config.linker_version,
+        "mw_version": game_compiler_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -1557,7 +1562,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": config.linker_version,
+        "mw_version": game_compiler_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -1649,7 +1654,7 @@ config.libs = [
         # by this game's own call graph, so almost certainly dead-stripped
         # from the retail binary entirely - kept for real-file completeness).
         "lib": "zlib",
-        "mw_version": config.linker_version,
+        "mw_version": game_compiler_version,
         # `-inline deferred` emits each file's functions in reverse definition
         # order, which is how retail lays out every zlib file.
         "cflags": cflags_base + ["-str reuse,readonly", "-inline deferred,auto", "-DSTDC=1", "-DNO_ERRNO_H=1"],
@@ -1666,7 +1671,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": config.linker_version,
+        "mw_version": game_compiler_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -1674,7 +1679,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": config.linker_version,
+        "mw_version": game_compiler_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
