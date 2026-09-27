@@ -3825,7 +3825,7 @@ game/fn_8013F894.c:
 
 game/RumbleWaveforms.c:
 	.text       start:0x8013F924 end:0x8013FC14
-	.sdata2     start:0x8029FF28 end:0x8029FF30
+	.sdata2     start:0x8029FF28 end:0x8029FF38
 
 game/SetIndirectWord.c:
 	.text       start:0x8013FC14 end:0x8013FC1C
@@ -3899,7 +3899,7 @@ game/Vec3MathUtils.c:
 
 game/RandomAndFloatSplitUtils.c:
 	.text       start:0x80141024 end:0x80141740
-	.sdata2     start:0x802A0058 end:0x802A0068
+	.sdata2     start:0x802A0058 end:0x802A0070
 
 game/HsvConversion.c:
 	.text       start:0x80141740 end:0x801419A8
