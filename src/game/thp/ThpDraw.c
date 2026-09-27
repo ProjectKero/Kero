@@ -7,19 +7,53 @@
 #include "game/thp/ThpPlayer.h"
 #include "game/RenderPipelineState.h"
 
+/* The THP player's drawing: the sample's THPDraw.c on the game's render
+ * state. */
 
+static const GXColorS10 yuvToRgbColor = {-90, 0, -114, 135};
 
-/* One GXColorS10 literal that dtk splits into two words. */
-extern s32 lbl_8029E350;
-extern s32 lbl_8029E354;
+/**
+ * @note Address: 0x8007A70C
+ * @note Size: 0x1D0
+ *
+ * Draws a decoded frame's Y, U and V textures as one quad.
+ */
+void ThpGXYuv2RgbDraw(u8 *yTexture, u8 *uTexture, u8 *vTexture, s32 x, s32 y, s32 textureWidth,
+                      s32 textureHeight, s32 polygonWidth, s32 polygonHeight) {
+    GXTexObj yTexObj;
+    GXTexObj uTexObj;
+    GXTexObj vTexObj;
+
+    MaybeFlushChannelState();
+    GXInitTexObj(&yTexObj, yTexture, textureWidth, textureHeight, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+    GXInitTexObjLOD(&yTexObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    GXLoadTexObj(&yTexObj, GX_TEXMAP0);
+    GXInitTexObj(&uTexObj, uTexture, textureWidth >> 1, textureHeight >> 1, GX_TF_I8, GX_CLAMP, GX_CLAMP,
+                 GX_FALSE);
+    GXInitTexObjLOD(&uTexObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    GXLoadTexObj(&uTexObj, GX_TEXMAP1);
+    GXInitTexObj(&vTexObj, vTexture, textureWidth >> 1, textureHeight >> 1, GX_TF_I8, GX_CLAMP, GX_CLAMP,
+                 GX_FALSE);
+    GXInitTexObjLOD(&vTexObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    GXLoadTexObj(&vTexObj, GX_TEXMAP2);
+
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition3s16(x, y, 0);
+    GXTexCoord2u16(0, 0);
+    GXPosition3s16(x + polygonWidth, y, 0);
+    GXTexCoord2u16(1, 0);
+    GXPosition3s16(x + polygonWidth, y + polygonHeight, 0);
+    GXTexCoord2u16(1, 1);
+    GXPosition3s16(x, y + polygonHeight, 0);
+    GXTexCoord2u16(0, 1);
+    GXEnd();
+}
 
 /**
  * @note Address: 0x8007A8DC
  * @note Size: 0x3C4
- * @note Match: 100% (fuzzy)
  *
- * Resets render slots 0-4 to fixed TEV color/blend presets, sets render
- * options 0x10B-0x10D, and links slots 0-3 via SetTevSwapModeTable.
+ * Sets up the TEV to combine the Y, U and V textures into RGB.
  */
 void ThpGXYuv2RgbSetup(GXRenderModeObj *rmode) {
     SetTexCoordGenCount(2);
@@ -65,7 +99,7 @@ void ThpGXYuv2RgbSetup(GXRenderModeObj *rmode) {
     MaybeSetSlotOption(4, SLOT_OPTION_COLOR_PRESET, 1);
     MaybeSetSlotOption(4, SLOT_OPTION_ALPHA_PRESET, 1);
 
-    GXSetTevColorS10(GX_TEVREG0, *(GXColorS10 *) &lbl_8029E350);
+    GXSetTevColorS10(GX_TEVREG0, yuvToRgbColor);
 
     SetRenderOption(RENDER_OPTION_TEV_KCOLOR0, 0xE258);
     SetRenderOption(RENDER_OPTION_TEV_KCOLOR1, 0xB30000B6);
@@ -80,13 +114,8 @@ void ThpGXYuv2RgbSetup(GXRenderModeObj *rmode) {
 /**
  * @note Address: 0x8007ACA0
  * @note Size: 0x38
- * @note Match: 100.00% (fuzzy)
  *
- * Calls GXSetTevColor(GX_TEVREG0, ...) with the current cached color at
- * the shared render-state global's own +0xAF4 field (the same field
- * game/DrawEngineFlush.c's own flush routine forwards from, under its
- * own `flags & 0x200` condition). Was previously unclaimed; sole real
- * caller at 0x8007b55c, itself still fully unclaimed.
+ * Puts back the TEV color register ThpGXYuv2RgbSetup overwrote.
  */
 void ThpGXRestore(void) {
     GXSetTevColor(GX_TEVREG0, *(GXColor *) &g_renderState.tevColorCache[0]);

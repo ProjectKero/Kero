@@ -157,10 +157,10 @@ BOOL CreateAudioDecodeThread(ThpPlayer *player, OSPriority priority, void *task)
 BOOL CreateVideoDecodeThread(ThpPlayer *player, OSPriority priority, void *task);
 
 /* Still undecompiled parts of the player: */
-void fn_8007A70C(u8 *yTexture, u8 *uTexture, u8 *vTexture, s32 x, s32 y, u32 textureWidth, u32 textureHeight,
-                 s32 polygonWidth, s32 polygonHeight); /* THPGXYuv2RgbDraw */
 void fn_8007AE10(ThpPlayer *player, s16 *destination, s16 *source, u32 sampleCount); /* MixAudio */
 
+void ThpGXYuv2RgbDraw(u8 *yTexture, u8 *uTexture, u8 *vTexture, s32 x, s32 y, s32 textureWidth,
+                      s32 textureHeight, s32 polygonWidth, s32 polygonHeight);
 void ThpGXYuv2RgbSetup(GXRenderModeObj *rmode);
 void ThpGXRestore(void);
 void ThpAudioMixCallback(void);

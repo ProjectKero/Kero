@@ -14,7 +14,7 @@
  * over 4 slots), matches GXSetTevSwapModeTable(index, red, green, blue,
  * alpha)'s own argument shape exactly, dirtying pendingRenderFlags bit
  * `0x4000000 << index` (one of the 4 bits in the documented 0x3C000000 range)
- * only when a field actually changes. Called from game/TevSlotPresets.c.
+ * only when a field actually changes. Called from game/thp/ThpDraw.c.
  */
 void SetTevSwapModeTable(s32 index, s32 red, s32 green, s32 blue, s32 alpha) {
     TevSwapModeRecord *p = &g_renderState.tevSwapTables[index];

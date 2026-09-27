@@ -1448,7 +1448,7 @@ config.libs = [
         "objects": [
             Object(Matching, "game/RefreshDrawItemListField0x18.c"),
             Object(Matching, "game/SetActorExtraDataIntField0x74.c"),
-            Object(Matching, "game/TevSlotPresets.c"),
+            Object(Matching, "game/thp/ThpDraw.c"),
             Object(NonMatching, "game/fn_8007CB70.c"),  # fn_8007CB70 (0x8007CB70, size 0x80): if value (an Actor*) is non-NULL, restores its own rotation matrix/position from a 12-word cached snapshot in its own extraData substruct, resets a timer float and a state byte. Was previously unclaimed, sole real caller (game/ActorEventHandlerCluster_8002D488.c) already used the pre-existing header's real signature.
             Object(NonMatching, "game/thp/ThpPlayer.c"),
             Object(NonMatching, "game/GetActorExtraDataFloatField0x2C.c"),  # Also lands fn_8007D2A0 (0x8007D2A0, size 0x54, address-contiguous right before) - previously unclaimed: if a/b both non-NULL, copies+swaps 3 float fields from a->0x74's extraData into b (with c added to one), via a real float-to-int-bitpattern stack roundtrip (destination fields are s32-typed, not f32). Close but not exact (4/21 instructions, stack-slot-allocation tiebreak) - flipped this whole file to NonMatching for that one function; MaybeGetActorExtraDataFloatField0x2C itself individually re-verified TRUE 0 diff, unaffected.

@@ -90,9 +90,9 @@ s32 ThpPlayerDrawCurrentFrame(ThpPlayer *player, GXRenderModeObj *rmode, s32 x, 
 
     if (player != NULL && player->isOpen && player->state != 0 && player->dispTextureSet != NULL) {
         ThpGXYuv2RgbSetup(rmode);
-        fn_8007A70C(player->dispTextureSet->yTexture, player->dispTextureSet->uTexture,
-                    player->dispTextureSet->vTexture, x, y, player->videoInfo.xSize, player->videoInfo.ySize,
-                    polygonWidth, polygonHeight);
+        ThpGXYuv2RgbDraw(player->dispTextureSet->yTexture, player->dispTextureSet->uTexture,
+                         player->dispTextureSet->vTexture, x, y, player->videoInfo.xSize, player->videoInfo.ySize,
+                         polygonWidth, polygonHeight);
         ThpGXRestore();
         frame = (player->dispTextureSet->frameNumber + player->initReadFrame) % player->header.numFrames;
     } else {

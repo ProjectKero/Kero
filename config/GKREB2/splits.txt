@@ -1313,8 +1313,9 @@ game/thp/ThpVideoDecode.c:
 game/thp/ThpRead.c:
 	.text       start:0x8007A444 end:0x8007A70C
 
-game/TevSlotPresets.c:
-	.text       start:0x8007A8DC end:0x8007ACD8
+game/thp/ThpDraw.c:
+	.text       start:0x8007A70C end:0x8007ACD8
+	.sdata2     start:0x8029E350 end:0x8029E360
 
 game/thp/ThpPlayer.c:
 	.text       start:0x8007B310 end:0x8007C4D4
