@@ -169,7 +169,7 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
      * game/DrawGradientQuad.c's DrawFullscreenGradientQuad - every one
      * of its sub-calls (BindTextTexture/SetRenderOption x2/SetSlotOption
      * x4/SetChannelParams x2/SetTexCoordGenCount/SetTevOrder/
-     * ResetTevStage/SetTevStageParam x2/FlushChannelState) is
+     * ClearVtxDesc/SetVtxAttr x2/FlushChannelState) is
      * its own separate real `bl` here, plus its own raw GX vertex pokes for
      * the quad itself - i.e. retail's real source for this file has its own
      * literal copy of that whole sequence, the same per-TU-duplicate pattern
@@ -189,9 +189,9 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     SetChannelParams(2, 9, 0, 1);
     SetTexCoordGenCount(0);
     SetTevOrder(0, 0xFF, 0xFF, 4);
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 3, 0);
-    SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 3, 0);
+    SetVtxAttr(0, 0xB, 1, 1, 5, 0);
     FlushChannelState();
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
@@ -210,9 +210,9 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 3, 0);
-    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 3, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
     FlushChannelState();
 
     /* Scrolling background tile grid - a rotate-based (not plain modulo)
@@ -245,9 +245,9 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     }
 
     BindTextTexture(state->bgTextureCacheIndex);
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 3, 0);
-    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 3, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
     FlushChannelState();
 
     DrawQuad((TexturedRect *) (lbl_8016F038 + 0x188), 0x708);
@@ -354,9 +354,9 @@ static void DrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-    SetTevStageParam(0, 9, 1, 1, 4, 0);
-    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-    SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+    SetVtxAttr(0, 9, 1, 1, 4, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+    SetVtxAttr(0, 0xB, 1, 1, 5, 0);
     FlushChannelState();
 
     backdrop = *(FloatUvRect *) (lbl_8016F038 + 0xC0);
@@ -389,9 +389,9 @@ static void DrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
 
     *(s32 *) GetTextureCacheSlot(g_renderState.texBindingCache,
                                     (s32) g_activeFontAtlas->textureId) = -1;
-    SetTevStageParam(0, 9, 1, 1, 4, 0);
-    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-    SetTevStageParam(0, 0xB, 1, 0, 1, 0);
+    SetVtxAttr(0, 9, 1, 1, 4, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+    SetVtxAttr(0, 0xB, 1, 0, 1, 0);
     BindTextTexture((s32) g_activeFontAtlas->textureId);
     SetChannelParams(0, 9, 0, 1);
     SetChannelParams(2, 9, 0, 1);

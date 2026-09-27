@@ -212,10 +212,10 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
     FlushChannelState();
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 4, 0);
-    SetTevStageParam(0, 0xB, 1, 1, 5, 0);
-    SetTevStageParam(0, 0xD, 1, 1, 4, 0);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 4, 0);
+    SetVtxAttr(0, 0xB, 1, 1, 5, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 4, 0);
 
     table = (ThrowMarkerEntry *) (atlas + 0x420);
     for (i = 0; i < 8; i++) {

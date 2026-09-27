@@ -142,16 +142,16 @@ void DrawScrollingNameBannerPair(void *ctx) {
     }
 
     BindTextTexture(*(s32 *) (widget + 8));
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 3, 0);
-    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 3, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
     FlushChannelState();
     DrawQuad((TexturedRect *) lbl_80173040, 1);
 
     BindTextTexture(*(s32 *) (widget + 0x14));
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 4, 0);
-    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 4, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
     FlushChannelState();
 
     /* BUG FIX: retail defers this read to right here (confirmed via

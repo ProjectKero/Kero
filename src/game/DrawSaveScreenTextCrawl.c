@@ -34,8 +34,8 @@ extern const f32 lbl_8029EB48;
  * tick as `DrawSaveScreenTextCrawl(state)` - see that file's own extern comment.
  *
  * Sets up the text render state (SetFontAtlas/BindTextTexture/
- * SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0,1)/ResetTevStage/
- * 2x SetTevStageParam/FlushChannelState - the same Tev-stage prep
+ * SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0,1)/ClearVtxDesc/
+ * 2x SetVtxAttr/FlushChannelState - the same Tev-stage prep
  * shape game/BindTextRenderState.c's own BindTextRenderState uses, just
  * different literal Tev values), then draws a fixed sequence of quads from
  * `lbl_80172BFC`'s own raw offsets. `BindTextTexture` here is bound from
@@ -82,9 +82,9 @@ void DrawSaveScreenTextCrawl(void *state) {
     SetFontAtlas(0);
     BindTextTexture(*(s32 *) ((u8 *) g_saveSlotSelectState + 0x28));
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 3, 0);
-    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 3, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
     FlushChannelState();
 
     DrawQuad((TexturedRect *) (lbl_80172BFC + 0x00), 1);

@@ -18,10 +18,10 @@
  */
 void SetTevPresetA(s32 flush) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 3, 0);
-    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-    SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 3, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+    SetVtxAttr(0, 0xB, 1, 1, 5, 0);
     SetChannelParams(0, 8, 1);
     SetChannelParams(2, 8, 1);
     if (flush != 0) {
@@ -39,9 +39,9 @@ void SetTevPresetA(s32 flush) {
  */
 void SetTevPresetB(s32 flush) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 3, 0);
-    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 3, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
     SetChannelParams(0, 8, 0);
     SetChannelParams(2, 8, 0);
     if (flush != 0) {

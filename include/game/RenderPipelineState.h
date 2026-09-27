@@ -49,7 +49,7 @@ typedef struct ChannelCtrlRecord {
     GXColor matColor; /* used when matSrc == GX_SRC_REG */
 } ChannelCtrlRecord;
 
-/* Vertex attribute format (one per GX_VA_PTNMTXIDX..GX_VA_NBT). */
+/* One vertex attribute's cached GXSetVtxDesc type and GXSetVtxAttrFmt format. */
 typedef struct VtxAttrRecord {
     u8 type;     /* GXAttrType - 0 disables this attr */
     u8 compCnt;  /* GXCompCnt */
@@ -61,7 +61,7 @@ typedef struct VtxAttrRecord {
 typedef struct VtxDescRecord {
     u16 dirtyMask;           /* bit (attr-9) set -> needs GXSetVtxDesc/AttrFmt reprogram */
     u16 enableMask;          /* bit (attr-9) set -> attr currently enabled */
-    VtxAttrRecord attrs[12]; /* GX_VA_PTNMTXIDX(9) through GX_VA_NBT(20) */
+    VtxAttrRecord attrs[12]; /* GX_VA_POS (9) through GX_VA_TEX7 (20) */
 } VtxDescRecord;
 
 /* GXSetTexCoordGen2 parameters for one texgen (g_renderState.texGens[8]). */

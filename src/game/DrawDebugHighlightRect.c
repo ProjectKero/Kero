@@ -124,9 +124,9 @@ void DrawDebugHighlightRect(f32 *rect6, void *actorObj, f32 a, f32 b, f32 c, f32
     SetChannelParams(2, 8, 1);
     SetTevOrder(0, 0xFF, 0xFF, 4);
     SetTexCoordGenCount(0);
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 4, 0);
-    SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 4, 0);
+    SetVtxAttr(0, 0xB, 1, 1, 5, 0);
     FlushChannelState();
 
     GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 4);

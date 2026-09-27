@@ -38,9 +38,9 @@ void DrawBoundTextureQuad(void *ctx) {
     void *sub = *(void **) ((u8 *) ctx + 0x5EC);
 
     BindTextTexture(*(s32 *) ((u8 *) sub + 8));
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 3, 0);
-    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 3, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
     FlushChannelState();
     DrawQuad(&lbl_80173380, 1);
 }

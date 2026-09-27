@@ -38,9 +38,9 @@ void DrawIndexedLevelBox(u32 a, s8 b, u8 c) {
     }
 
     BindTextTexture(GetIndirectArrayField0x8(8));
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 4, 0);
-    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 4, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
     FlushChannelState();
 
     DrawFloatUvRectQuad(&lbl_801662F8[a], lbl_8029C9AC);

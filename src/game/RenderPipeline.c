@@ -37,7 +37,7 @@
 /* FlushChannelState (the real "apply everything SetRenderOption
  * queued up" pass, called right before real GX draw calls throughout the
  * message/UI rendering path - see its own top comment) plus its setters:
- * ResetTevStage/SetTevStageParam (vtxDescs), fn_801305D8/
+ * ClearVtxDesc/SetVtxAttr (vtxDescs), fn_801305D8/
  * fn_80130614 (texObjHandles) and fn_8013069C (drawItemList). */
 
 /* Fog-off defaults, confirmed via FlushChannelState's own real
@@ -63,7 +63,7 @@ void fn_8012F710(Vec *src) {
  * The real "apply every pending GX state change" pass - called right
  * before actual draw calls throughout the message/UI rendering path.
  * Walks every dirty mask SetRenderOption/SetChannelParams/
- * SetTevStageParam/ResetTevStage queue up and issues the
+ * SetVtxAttr/ClearVtxDesc queue up and issues the
  * matching real GX call, clearing each dirty bit as it's consumed:
  *
  *  - dirtyChannelMask: bits 1-2 -> position/normal matrix reload (with a
@@ -569,49 +569,43 @@ void FlushChannelState(void) {
  * @note Address: 0x8013048C
  * @note Match: 100% (fuzzy)
  *
- * Clears one vertex-descriptor slot record (the table
- * SetTevStageParam writes into, consumed by FlushChannelState's
- * own vtx-desc flush loop) and marks the slot dirty so that flush
- * re-runs GXClearVtxDesc for it.
+ * The cached GXClearVtxDesc: disables every attribute of vertex format
+ * `fmt` and marks it dirty for FlushChannelState.
  */
-void ResetTevStage(s32 slot) {
-    VtxDescRecord *record = &g_renderState.vtxDescs[slot];
+void ClearVtxDesc(s32 fmt) {
+    VtxDescRecord *record = &g_renderState.vtxDescs[fmt];
 
     record->enableMask = 0;
     record->dirtyMask = 0xFFF;
     memset(record->attrs, 0, sizeof(record->attrs));
-    g_renderState.vtxDescDirtyMask |= (1 << slot);
+    g_renderState.vtxDescDirtyMask |= (1 << fmt);
 }
 
 /**
  * @note Address: 0x80130504
- * @note Match: 94.06% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * Sets one vertex attribute's real GXSetVtxDesc/GXSetVtxAttrFmt
- * parameters for the given slot (real attr id range 9-20, i.e.
- * GX_VA_PTNMTXIDX..GX_VA_NBT - the 12-entry attr sub-table
- * ResetTevStage's memset clears) - deduped like every
- * SetRenderOption case, only marks the slot dirty (bit `slot` of
- * vtxDescDirtyMask) if any of the 4 values actually changed. Remaining
- * gap is register allocation in the dirtyMask/enableMask half.
+ * The cached GXSetVtxDesc + GXSetVtxAttrFmt: records vertex format
+ * `fmt`'s type and format for `attr`, and marks the format dirty for
+ * FlushChannelState if anything changed. GX_NONE disables the attribute.
  */
-void SetTevStageParam(s32 slot, s32 attr, u8 type, u8 compCnt, u8 compType, u8 frac) {
-    VtxAttrRecord *attrRecord = &g_renderState.vtxDescs[slot].attrs[attr - 9];
+void SetVtxAttr(s32 fmt, GXAttr attr, GXAttrType type, GXCompCnt compCnt, GXCompType compType, u8 frac) {
+    VtxAttrRecord *attrRecord = &g_renderState.vtxDescs[fmt].attrs[attr - GX_VA_POS];
 
-    if (attrRecord->type != type || attrRecord->compCnt != compCnt || attrRecord->compType != compType || attrRecord->frac != frac) {
-        s32 bit = 1 << (attr - 9);
+    if (attrRecord->type != (u8) type || attrRecord->compCnt != (u8) compCnt || attrRecord->compType != (u8) compType || attrRecord->frac != frac) {
+        s32 bit = 1 << (attr - GX_VA_POS);
 
-        g_renderState.vtxDescs[slot].dirtyMask |= bit;
-        if (type == 0) {
-            g_renderState.vtxDescs[slot].enableMask &= ~bit;
+        g_renderState.vtxDescs[fmt].dirtyMask |= bit;
+        if (type == GX_NONE) {
+            g_renderState.vtxDescs[fmt].enableMask &= ~bit;
         } else {
-            g_renderState.vtxDescs[slot].enableMask |= bit;
+            g_renderState.vtxDescs[fmt].enableMask |= bit;
         }
         attrRecord->type = type;
         attrRecord->compCnt = compCnt;
         attrRecord->compType = compType;
         attrRecord->frac = frac;
-        g_renderState.vtxDescDirtyMask |= (1 << slot);
+        g_renderState.vtxDescDirtyMask |= (1 << fmt);
     }
 }
 

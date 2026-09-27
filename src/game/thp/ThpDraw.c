@@ -62,9 +62,9 @@ void ThpGXYuv2RgbSetup(GXRenderModeObj *rmode) {
     DisableTexCoordGen(0, 1, 4, 0x3C);
     DisableTexCoordGen(1, 1, 4, 0x3C);
     GXInvalidateTexAll();
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 3, 0);
-    SetTevStageParam(0, 0xD, 1, 1, 2, 0);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 3, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 2, 0);
     SetTevOrder(0, 1, 1, 0xFF);
     SetTevColorIn(0, 0xF, 8, 0xE, 2);
     SetTevColorOp(0, 0, 0, 0, 0, 0);

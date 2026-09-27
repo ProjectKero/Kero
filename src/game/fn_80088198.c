@@ -75,9 +75,9 @@ void fn_80088198(void *ctx, void *actorObj, s32 playerIndex) {
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4U);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5U);
     SetTevOrder(0, 0, 0, 0xFF);
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 4, 0);
-    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 4, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
     FlushChannelState();
 
     DrawFloatUvRectQuad(&lbl_8016D930[0], 0.0f);

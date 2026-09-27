@@ -99,9 +99,9 @@ void DrawFullscreenGradientQuad(s32 colorTop, s32 colorBottom) {
     SetChannelParams(2, 9, 0, 1);
     SetTexCoordGenCount(0);
     SetTevOrder(0, 0xFF, 0xFF, 4);
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 3, 0);
-    SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 3, 0);
+    SetVtxAttr(0, 0xB, 1, 1, 5, 0);
     FlushChannelState();
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);

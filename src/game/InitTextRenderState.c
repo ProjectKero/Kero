@@ -100,10 +100,10 @@ void InitTextRenderState(s32 *textWindowArg) {
     SetChannelParams(0, 8, 1);
     SetChannelParams(2, 8, 1);
     SetTevOrder(0, 0, 0, 4);
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 4, 0);
-    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-    SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 4, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+    SetVtxAttr(0, 0xB, 1, 1, 5, 0);
 
     if (textWindow->line1GlyphCount > 0) {
         DrawGlyphQuads(textWindow->line1GlyphCount, textWindow->line1Glyphs, &textWindow->line1Params, -1,

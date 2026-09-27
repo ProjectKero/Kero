@@ -68,7 +68,7 @@ extern const f32 lbl_8029D27C; /* 0.0f */
  * If the point-history record exists and has count > 0 points: sets a
  * fixed additive-blend, no-cull, unlit render state (`Mtx44Identity`/
  * `SetChannelMtx(0, ...)`, `BindTextTexture(-1)`, a 1-stage TEV preset via
- * `SetTevStageParam`), then draws ONE `GX_TRIANGLESTRIP` of
+ * `SetVtxAttr`), then draws ONE `GX_TRIANGLESTRIP` of
  * `count * 2` vertices, walking the point array BACKWARD (from the newest
  * recorded point down to index 0). Per point: samples a gradient color via
  * the still-unnamed `HsvToRgb` (real 4-float input `{t, 1.0f, 1.0f,
@@ -158,9 +158,9 @@ void DrawChampionAimRibbon(void *ctx, s32 flag) {
             SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 3);
             SetChannelParams(0, 0xF, 0, 0, 0, 1);
             SetChannelParams(2, 0xF, 0, 0, 0, 1);
-            ResetTevStage(0);
-            SetTevStageParam(0, 9, 1, 1, 4, 0);
-            SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+            ClearVtxDesc(0);
+            SetVtxAttr(0, 9, 1, 1, 4, 0);
+            SetVtxAttr(0, 0xB, 1, 1, 5, 0);
             SetTexCoordGenCount(0);
             SetTevOrder(0, 0xFF, 0xFF, 4);
             FlushChannelState();

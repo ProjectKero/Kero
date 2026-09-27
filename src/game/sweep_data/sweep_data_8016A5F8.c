@@ -857,8 +857,8 @@ u8 gap_05_8016B3D0_data[0x10] = {
 };
 
 /* Accessor search done: real callers found (disasm) - BindTextTexture,
- * GXBegin, GXSetArray, FlushChannelState, ResetTevStage,
- * SetSlotOption, SetTevStageParam, SetRenderOption, SetTevOrder -
+ * GXBegin, GXSetArray, FlushChannelState, ClearVtxDesc,
+ * SetSlotOption, SetVtxAttr, SetRenderOption, SetTevOrder -
  * the exact same render-state/TEV-stage setup call cluster as this
  * project's already-landed RenderState/TevStageSetters clusters (see
  * kero_renderstate_field_names/kero_tevstage_setters memories), but no

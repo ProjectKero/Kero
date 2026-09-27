@@ -63,9 +63,9 @@ s32 fn_8006F5A4(void *arg0, s32 arg1) {
         M2C_FIELD(arg0, u16 *, 0x20) = (u16) (M2C_FIELD(arg0, u16 *, 0x20) | 0x800);
         BindTextTexture(g_resultsScreenContext->texCache[0].boundIndex);
         SetRenderOption(0x18, 1);
-        ResetTevStage(0);
-        SetTevStageParam(0, 9, 1, 1, 3, 0);
-        SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+        ClearVtxDesc(0);
+        SetVtxAttr(0, 9, 1, 1, 3, 0);
+        SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
         FlushChannelState();
         DrawQuad(&lbl_8016C4D8[5], 1);
         break;

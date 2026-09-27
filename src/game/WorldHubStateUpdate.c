@@ -268,9 +268,9 @@ void UpdateWorldHubState(s32 elapsedFrames) {
                 TexturedRect *rect = (TexturedRect *) (table + 0xe4);
 
                 BindTextTexture((s32) *(u16 *) (state->texCacheEntry19C + 8));
-                ResetTevStage(0);
-                SetTevStageParam(0, 9, 1, 1, 3, 0);
-                SetTevStageParam(0, 0xd, 1, 1, 3, 0xe);
+                ClearVtxDesc(0);
+                SetVtxAttr(0, 9, 1, 1, 3, 0);
+                SetVtxAttr(0, 0xd, 1, 1, 3, 0xe);
                 FlushChannelState();
                 DrawTiledScrollBackground(rect, 1, MTRandomSmall() & 0x7f, 0x80, 0x80);
             }

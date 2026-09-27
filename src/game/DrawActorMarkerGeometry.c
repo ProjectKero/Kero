@@ -218,28 +218,28 @@ after_ab:
     li       r3, 0x0
     bl       SetChannelMtx
     li       r3, 0x7
-    bl       ResetTevStage
+    bl       ClearVtxDesc
     li       r3, 0x7
     li       r4, 0x9
     li       r5, 0x1
     li       r6, 0x1
     li       r7, 0x4
     li       r8, 0x0
-    bl       SetTevStageParam
+    bl       SetVtxAttr
     li       r3, 0x7
     li       r4, 0xa
     li       r5, 0x1
     li       r6, 0x0
     li       r7, 0x3
     li       r8, 0x0
-    bl       SetTevStageParam
+    bl       SetVtxAttr
     li       r3, 0x7
     li       r4, 0xd
     li       r5, 0x1
     li       r6, 0x1
     li       r7, 0x4
     li       r8, 0x0
-    bl       SetTevStageParam
+    bl       SetVtxAttr
     bl       FlushChannelState
     lfs      f0, lbl_8029ED20(r0)
     li       r31, 0x0

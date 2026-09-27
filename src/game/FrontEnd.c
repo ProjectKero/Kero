@@ -434,9 +434,9 @@ void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
     DrawFullscreenGradientQuad(0xA1D8E1FF, 0x33A5CBFF);
     BindTextTexture(menuState->bgTextureCacheIndex);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 3, 0);
-    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 3, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
     FlushChannelState();
 
     DrawTiledScrollBackground((TexturedRect *) (AtlasBase(layoutBase)), 1, menuState->scrollPhase, 0x80, 0x40);
@@ -468,7 +468,7 @@ void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
     DrawQuad((TexturedRect *) (AtlasBase(layoutBase) + ((((s32) (-(s32) menuState->stereoMono | menuState->stereoMono)) >> 0x1F) + 0xE) * 0x10), 0x640);
     DrawQuad((TexturedRect *) (AtlasBase(layoutBase) + (-((menuState->stereoMono == 0) & 1) + 0x10) * 0x10), 0x640);
 
-    SetTevStageParam(0, 9, 1, 1, 3, 0);
+    SetVtxAttr(0, 9, 1, 1, 3, 0);
     FlushChannelState();
 
     {
@@ -571,10 +571,10 @@ void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
         break;
     }
 
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 4, 0);
-    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-    SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 4, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+    SetVtxAttr(0, 0xB, 1, 1, 5, 0);
 
     /* Retail's own compiled call sites here still load a dead 6th "styleId"
      * literal (always 0x12) into r5 before calling, even though
@@ -739,10 +739,10 @@ void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuSta
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
     SetChannelParams(0, 9, 0, 1);
     SetChannelParams(2, 9, 0, 1);
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 3, 0);
-    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-    SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 3, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+    SetVtxAttr(0, 0xB, 1, 1, 5, 0);
     FlushChannelState();
 
     bgRects = layout->languageBg;
@@ -804,9 +804,9 @@ void DrawBootSplashBackground(TextureCacheEntry *cache) {
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
     SetChannelParams(0, 9, 0, 1);
     SetChannelParams(2, 9, 0, 1);
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 3, 0);
-    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 3, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
     FlushChannelState();
     DrawQuad(&lbl_80166828[0], 0x64);
 }
@@ -1983,9 +1983,9 @@ static inline void DrawPulsingTitleBox(FrontEndState *item, void *boxSrc) {
     f32 angle = 2.0f * item->promptScale;
     f32 scale = 0.05f * SinPoly(angle) + 1.0f;
 
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 4, 0); /* blend mode 4 - alpha-blended, unlike the opaque backgrounds below (always mode 3) */
-    SetTevStageParam(0, 0xd, 1, 1, 3, 0xe);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 4, 0); /* blend mode 4 - alpha-blended, unlike the opaque backgrounds below (always mode 3) */
+    SetVtxAttr(0, 0xd, 1, 1, 3, 0xe);
     FlushChannelState();
     ScaleBoxAboutCenterAndDraw(&box, scale);
 }
@@ -2001,9 +2001,9 @@ static inline void DrawPulsingTitleBox(FrontEndState *item, void *boxSrc) {
  * exclusive to any one of them. */
 static inline void DrawFrontEndBackground(FrontEndState *item, u8 *base) {
     BindTextTexture(item->entries[2].boundIndex);
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 3, 0);
-    SetTevStageParam(0, 0xd, 1, 1, 3, 0xe);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 3, 0);
+    SetVtxAttr(0, 0xd, 1, 1, 3, 0xe);
     FlushChannelState();
     DrawQuad((TexturedRect *) (base + 0x28), 0x64);
 
@@ -2084,9 +2084,9 @@ static inline void DrawLoadingScreenBackground(FrontEndState *item, u8 *base) {
         BindTextTexture(item->entries[1].boundIndex);
     }
 
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 3, 0);
-    SetTevStageParam(0, 0xd, 1, 1, 3, 0xe);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 3, 0);
+    SetVtxAttr(0, 0xd, 1, 1, 3, 0xe);
     FlushChannelState();
 
     if (item->initialized < 5) {

@@ -65,9 +65,9 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     mtx[3][1] = (f32) arg0->posY;
     SetChannelMtx(0, mtx);
     BindTextTexture(arg1);
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 3, 0);
-    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 3, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
     fn_800C0294(lbl_80250130 + ((arg0->screenKind * 8) & 0x7F8), 2, 3, arg0->screenKind);
 
     var_r27 = arg0->entries;
@@ -86,31 +86,31 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     SetFontAtlas(0);
     switch (arg0->screenKind) {
     case 2:
-        SetTevStageParam(0, 9, 1, 1, 4, 0);
-        SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+        SetVtxAttr(0, 9, 1, 1, 4, 0);
+        SetVtxAttr(0, 0xB, 1, 1, 5, 0);
         var_r24_2 = 0x48;
         var_r25 = 0x35;
         break;
     case 3:
         fn_800C06AC(0x7C, 0xB, 0x93, 4, 0x128, 0xB, 0x10B, 4);
-        SetTevStageParam(0, 9, 1, 1, 4, 0);
-        SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+        SetVtxAttr(0, 9, 1, 1, 4, 0);
+        SetVtxAttr(0, 0xB, 1, 1, 5, 0);
         DrawTextGlyphs(0x1E6173FF, (char *) lbl_8016A328[GetLanguage()], lbl_8029EE88, lbl_8029EE8C, lbl_8029EE90);
         var_r24_2 = 0x4D;
         var_r25 = 0x38;
         break;
     case 4:
         fn_800C06AC(3, 0xB, 0x1A, 4, 0x10D, 0xB, 0xF0, 4);
-        SetTevStageParam(0, 9, 1, 1, 4, 0);
-        SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+        SetVtxAttr(0, 9, 1, 1, 4, 0);
+        SetVtxAttr(0, 0xB, 1, 1, 5, 0);
         DrawTextGlyphs(0x1E6173FF, lbl_80169E40[GetLanguage()][3], 0x12, lbl_8029EE8C, lbl_8029EE90);
         var_r24_2 = 0x4D;
         var_r25 = 0x38;
         break;
     case 5:
         fn_800C06AC(0xF, 0xB, 0x26, 4, 0x120, 0xB, 0x103, 4);
-        SetTevStageParam(0, 9, 1, 1, 4, 0);
-        SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+        SetVtxAttr(0, 9, 1, 1, 4, 0);
+        SetVtxAttr(0, 0xB, 1, 1, 5, 0);
         DrawTextGlyphs(0x1E6173FF, lbl_80169E40[GetLanguage()][4], lbl_8029EE94, lbl_8029EE8C, lbl_8029EE90);
         var_r24_2 = 0x80;
         var_r25 = 0x38;
@@ -119,16 +119,16 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     case 7:
     case 8:
         fn_800C06AC(0x62, 0xB, 0x79, 4, 0x10E, 0xB, 0xF1, 4);
-        SetTevStageParam(0, 9, 1, 1, 4, 0);
-        SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+        SetVtxAttr(0, 9, 1, 1, 4, 0);
+        SetVtxAttr(0, 0xB, 1, 1, 5, 0);
         DrawTextGlyphs(0x1E6173FF, lbl_80169D30[arg0->screenKind - 6], lbl_8029EE98, lbl_8029EE8C, lbl_8029EE90);
         var_r24_2 = 0x64;
         var_r25 = 0x38;
         break;
     case 9:
         fn_800C06AC(0x59, 0xB, 0x70, 4, 0x117, 0xB, 0xFA, 4);
-        SetTevStageParam(0, 9, 1, 1, 4, 0);
-        SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+        SetVtxAttr(0, 9, 1, 1, 4, 0);
+        SetVtxAttr(0, 0xB, 1, 1, 5, 0);
         DrawTextGlyphs(0x1E6173FF, lbl_80169D30[3], lbl_8029EE9C, lbl_8029EE8C, lbl_8029EE90);
         var_r24_2 = 0x64;
         var_r25 = 0x38;
@@ -137,8 +137,8 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     case 11:
         fn_800C06AC(0x19, 0xB, 0x30, 4, 0x118, 0xB, 0xFA, 4);
         DrawQuadOffsetXY((TexturedRect *) (lbl_80250130 + 0x60 + 0x10), 1, 0x116, 0x2E);
-        SetTevStageParam(0, 9, 1, 1, 4, 0);
-        SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+        SetVtxAttr(0, 9, 1, 1, 4, 0);
+        SetVtxAttr(0, 0xB, 1, 1, 5, 0);
         DrawTextGlyphs(0x1E6173FF, (char *) lbl_8016A384[GetLanguage()], (f32) (*(s16 *) (lbl_80250130 + 0xAC + (GetLanguage() * 2)) + 0x80), lbl_8029EE8C, lbl_8029EE90);
         var_r24_2 = 0x1F;
         var_r25 = 0x30;
@@ -146,8 +146,8 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     default:
         var_r24_2 = 0x61;
         var_r25 = 0x35;
-        SetTevStageParam(0, 9, 1, 1, 4, 0);
-        SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+        SetVtxAttr(0, 9, 1, 1, 4, 0);
+        SetVtxAttr(0, 0xB, 1, 1, 5, 0);
         break;
     }
 
@@ -169,9 +169,9 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         var_r24_3 += 1;
     }
 
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 3, 0);
-    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 3, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
     temp_r0_2 = arg0->screenKind;
     if ((temp_r0_2 >= 3U) && (temp_r0_2 < 0xAU)) {
         void *entry = g_selectScreenState.courseSelect->texCacheEntry184;

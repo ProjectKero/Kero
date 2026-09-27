@@ -101,9 +101,9 @@ extern f32 g_colorQuantizeScale255[2]; /* {255, 255} - the SAME shared GQR2 byte
  * for a textured, vertex-color-blended glyph draw (BindTextTexture(atlas's
  * own textureId), 2x SetChannelParams, SetTevOrderChannel, 5x
  * SetSlotOption, SetRenderOption(RENDER_OPTION_TEV_COLOR2, the
- * blended color above), SetTevColorIn, ResetTevStage, 3x
- * SetTevStageParam, FlushChannelState - real args confirmed via
- * disasm; the extra 3rd SetTevStageParam call and SetTevColorIn's own
+ * blended color above), SetTevColorIn, ClearVtxDesc, 3x
+ * SetVtxAttr, FlushChannelState - real args confirmed via
+ * disasm; the extra 3rd SetVtxAttr call and SetTevColorIn's own
  * channel-6 rasterized-color input, both absent from
  * game/DrawWidgetBoxMesh.c's own near-identical setup, are what wire the
  * TEV_COLOR2 blend above into the actual glyph draw).
@@ -232,10 +232,10 @@ void DrawWidgetGlyphGrid(void *self, void *fontAtlasArg, void *table) {
     SetSlotOption(2, 4, 1);
     SetRenderOption(RENDER_OPTION_TEV_COLOR2, color);
     SetTevColorIn(1, 0xf, 0, 6, 0xf);
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 4, 0);
-    SetTevStageParam(0, 0xd, 1, 1, 3, 0xe);
-    SetTevStageParam(0, 0xb, 1, 1, 5, 0);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 4, 0);
+    SetVtxAttr(0, 0xd, 1, 1, 3, 0xe);
+    SetVtxAttr(0, 0xb, 1, 1, 5, 0);
     FlushChannelState();
 
     local[3] = (f32) *(s16 *) (rec + 0x18);
@@ -477,7 +477,7 @@ extern u8 lbl_80250000[0x24];
  *     no stronger claim made).
  *
  * Sets up TEV stage 0 for a textured, vertex-colorless quad draw
- * (ResetTevStage(0), 2x SetTevStageParam, FlushChannelState -
+ * (ClearVtxDesc(0), 2x SetVtxAttr, FlushChannelState -
  * real args confirmed via disasm), then issues ONE
  * `GXBegin(GX_QUADS, GX_VTXFMT0, nverts)` for the WHOLE mesh, where
  * `nverts = ((rows+1)/2) * ((cols+1)/2) * 4` (real formula confirmed via
@@ -514,7 +514,7 @@ extern u8 lbl_80250000[0x24];
  * genuine, behaviorally-exact structured C (real `for` loops + one shared
  * macro instead of 4 hand-copied unrolled blocks) rather than a literal
  * transliteration of retail's own instruction-for-instruction unrolling.
- * raw_bytes_match confirms the ENTIRE prologue, both SetTevStageParam
+ * raw_bytes_match confirms the ENTIRE prologue, both SetVtxAttr
  * calls, FlushChannelState, the real nverts formula, and the GXBegin
  * call itself are byte-identical to retail (every relocation/callee up
  * through +0xb4 matches) - real behavior (vertex count, position/texcoord
@@ -543,9 +543,9 @@ void DrawWidgetBoxMesh(void *self) {
     s32 rowLimit;
     s32 row;
 
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 4, 0);
-    SetTevStageParam(0, 0xd, 1, 1, 3, 0xe);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 4, 0);
+    SetVtxAttr(0, 0xd, 1, 1, 3, 0xe);
     FlushChannelState();
 
     GXBegin(GX_QUADS, GX_VTXFMT0, nverts);
@@ -1210,9 +1210,9 @@ void AdvanceHistoryRing(void *ctx) {
  * texture id and calls `BindTextTexture(texId)` (game/
  * MessageTextureCache.c - the project's own real, already-landed message/
  * glyph-texture binder), sets `SetRenderOption(RENDER_OPTION_..=0x18,
- * 1)`, resets tev stage 0 (`ResetTevStage(0)`), configures 2 tev
- * stages (`SetTevStageParam(0,9,1,1,3,0)` /
- * `SetTevStageParam(0,0xd,1,1,3,0xe)`), calls
+ * 1)`, resets tev stage 0 (`ClearVtxDesc(0)`), configures 2 tev
+ * stages (`SetVtxAttr(0,9,1,1,3,0)` /
+ * `SetVtxAttr(0,0xd,1,1,3,0xe)`), calls
  * `FlushChannelState()`, then `DrawQuad(&literalTexturedRect, 1)`
  * (game/DrawQuad.h's real 2-arg (TexturedRect*, s16 depth) signature,
  * matched exactly by the call's own register setup) against a hardcoded

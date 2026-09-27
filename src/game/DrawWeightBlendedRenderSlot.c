@@ -52,7 +52,7 @@
  * 0x14-byte vertex stride, registers 2 GXSetArray weight-index arrays
  * (GX_ARRAY 9/0xA) plus one more per weight (0xD..0xD+count-1, each a
  * `count`-byte-stride array over the SAME weight-index column),
- * configuring a TEV stage per weight via SetTevStageParam. Reads a
+ * configuring a TEV stage per weight via SetVtxAttr. Reads a
  * `{u16 triCount; u16 quadCount;}` record immediately after the arrays,
  * then walks `triCount` 0xC-byte vertex records (3 attribute pairs -
  * fields 0/2, 4/6, 8/A, each written as WRITE_VTX_ATTR_PAIR) inside a
@@ -99,9 +99,9 @@ void DrawWeightBlendedRenderSlot(CollisionNode *node, void *item) {
             SetTexCoordGenCount(1);
         }
 
-        ResetTevStage(0);
-        SetTevStageParam(0, 9, 3, 1, 4, 0);
-        SetTevStageParam(0, 0xA, 3, 0, 3, 0);
+        ClearVtxDesc(0);
+        SetVtxAttr(0, 9, 3, 1, 4, 0);
+        SetVtxAttr(0, 0xA, 3, 0, 3, 0);
 
         weightCount = *(u8 *) (w + 0x2D);
         if (weightCount > 0 && (*(u16 *) (w + 0xC) & 0x80)) {
@@ -114,7 +114,7 @@ void DrawWeightBlendedRenderSlot(CollisionNode *node, void *item) {
             GXSetArray(9, arrays, 0x14);
             GXSetArray(0xA, arrays + 0xC, 0x14);
             for (i = 0; i < weightCount; i++) {
-                SetTevStageParam(0, i + 0xD, 3, 1, 3, 0xA);
+                SetVtxAttr(0, i + 0xD, 3, 1, 3, 0xA);
                 GXSetArray(i + 0xD, arrays + i * 4, (u8) (weightCount * 4));
             }
 
@@ -156,7 +156,7 @@ void DrawWeightBlendedRenderSlot(CollisionNode *node, void *item) {
             GXSetArray(9, arrays, stride);
             GXSetArray(0xA, arrays + 0xC, stride);
             for (i = 0; i < weightCount; i++) {
-                SetTevStageParam(0, i + 0xD, 3, 1, 3, 0xA);
+                SetVtxAttr(0, i + 0xD, 3, 1, 3, 0xA);
                 GXSetArray(i + 0xD, arrays + 0x14 + i * 4, stride);
             }
 

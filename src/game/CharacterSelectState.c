@@ -562,10 +562,10 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
         u32 tint = ((u32) (s32) (255.0f * blend) & 0xFF) | 0xFFFF0000;
 
         BindTextTexture((s32) state->texCacheEntry16C.boundIndex);
-        ResetTevStage(0);
-        SetTevStageParam(0, 9, 1, 1, 3, 0);
-        SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-        SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+        ClearVtxDesc(0);
+        SetVtxAttr(0, 9, 1, 1, 3, 0);
+        SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+        SetVtxAttr(0, 0xB, 1, 1, 5, 0);
         SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
         SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
         SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 0);
@@ -581,9 +581,9 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
     }
 
     BindTextTexture((s32) state->texCacheEntry178.boundIndex);
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 3, 0);
-    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 3, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
     FlushChannelState();
     DrawQuad(&lbl_8016D920, 1);
 

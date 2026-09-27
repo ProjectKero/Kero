@@ -563,9 +563,9 @@ void fn_8000E3A4(void *ctx) {
         if ((M2C_FIELD(ctx, s32 *, 4) & 0x80000000) && (var_f31 > lbl_8029CA20)) {
             BindTextTexture(M2C_FIELD(ctx, s32 *, 0x490));
             SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-            ResetTevStage(0);
-            SetTevStageParam(0, 9, 1, 1, 4, 0);
-            SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+            ClearVtxDesc(0);
+            SetVtxAttr(0, 9, 1, 1, 4, 0);
+            SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
             FlushChannelState();
             if (lbl_8029C9AC == var_f31) {
                 DrawFloatUvRectQuad((FloatUvRect *) widgetBase, lbl_8029C9AC);
@@ -771,9 +771,9 @@ void fn_8000E3A4(void *ctx) {
         } else {
             BindTextTexture(M2C_FIELD(ctx, s32 *, 0x49C));
             SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-            ResetTevStage(0);
-            SetTevStageParam(0, 9, 1, 1, 4, 0);
-            SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+            ClearVtxDesc(0);
+            SetVtxAttr(0, 9, 1, 1, 4, 0);
+            SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
             FlushChannelState();
         }
         DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x90, lbl_8029C9AC);
@@ -999,7 +999,7 @@ loop_62:
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
         SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
         SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-        SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+        SetVtxAttr(0, 0xB, 1, 1, 5, 0);
         FlushChannelState();
         if ((u8) M2C_FIELD(ctx, u8 *, 0xC) == 2) {
             temp_f28_3 = 88.0f;
@@ -1206,9 +1206,9 @@ loop_90:
             SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
             SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
             SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-            ResetTevStage(0);
-            SetTevStageParam(0, 9, 1, 1, 4, 0);
-            SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+            ClearVtxDesc(0);
+            SetVtxAttr(0, 9, 1, 1, 4, 0);
+            SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
             FlushChannelState();
             temp_r0_6 = M2C_FIELD(((u8 *) ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0)), u8 *, 0x7B);
             if (lbl_8029C9AC == var_f31) {
@@ -1239,9 +1239,9 @@ loop_90:
             SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
             SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
             SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
-            ResetTevStage(0);
-            SetTevStageParam(0, 9, 1, 1, 4, 0);
-            SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+            ClearVtxDesc(0);
+            SetVtxAttr(0, 9, 1, 1, 4, 0);
+            SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
             FlushChannelState();
             fn_800A5B20(widgetBase + 0x19A0, lbl_8029C9AC, 522.0f, 185.0f);
             fn_800A5B20(widgetBase + 0x19A0 + 0x18, lbl_8029C9AC, 522.0f, 185.0f);

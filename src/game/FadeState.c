@@ -121,9 +121,9 @@ void DrawFadeState(FadeState *fadeState) {
     BindTextTexture(fadeState->texEntry->boundIndex);
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-    ResetTevStage(0);
-    SetTevStageParam(0, 9, 1, 1, 4, 0);
-    SetTevStageParam(0, 0xd, 1, 1, 4, 0);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 4, 0);
+    SetVtxAttr(0, 0xd, 1, 1, 4, 0);
     FlushChannelState();
 
     z = fadeState->level;

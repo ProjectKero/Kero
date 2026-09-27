@@ -105,10 +105,10 @@ void DrawTextLine(s32 x, s32 y, s32 size, const char *line, s32 colorInt) {
         BindTextTexture((s32) g_activeFontAtlas->textureId);
         SetChannelParams(0, 8, 1);
         SetChannelParams(2, 8, 1);
-        ResetTevStage(0);
-        SetTevStageParam(0, 9, 1, 1, 4, 0);
-        SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-        SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+        ClearVtxDesc(0);
+        SetVtxAttr(0, 9, 1, 1, 4, 0);
+        SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+        SetVtxAttr(0, 0xB, 1, 1, 5, 0);
         DrawGlyphQuads(count, glyphs, &params, colorInt, (f32) x, (f32) y, (f32) size);
     }
 }
@@ -138,10 +138,10 @@ void DrawTextLineById(s32 x, s32 y, void* textId, s32 colorInt) {
         BindTextTexture((s32) g_activeFontAtlas->textureId);
         SetChannelParams(0, 8, 1);
         SetChannelParams(2, 8, 1);
-        ResetTevStage(0);
-        SetTevStageParam(0, 9, 1, 1, 4, 0);
-        SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-        SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+        ClearVtxDesc(0);
+        SetVtxAttr(0, 9, 1, 1, 4, 0);
+        SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+        SetVtxAttr(0, 0xB, 1, 1, 5, 0);
         DrawGlyphQuads(count, glyphs, &params, colorInt, (f32) x, (f32) y, params.unk0);
     }
 }

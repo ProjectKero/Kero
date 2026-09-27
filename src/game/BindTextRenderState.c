@@ -43,9 +43,9 @@ void BindTextRenderState(void) {
 
     *slot = -1;
 
-    SetTevStageParam(0, 9, 1, 1, 4, 0);
-    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-    SetTevStageParam(0, 0xB, 1, 0, 1, 0);
+    SetVtxAttr(0, 9, 1, 1, 4, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+    SetVtxAttr(0, 0xB, 1, 0, 1, 0);
 
     BindTextTexture((s32) ctx->textureId);
 

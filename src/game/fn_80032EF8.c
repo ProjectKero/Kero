@@ -84,8 +84,8 @@ extern const f32 lbl_8029D08C; /* 1.0f */
  * retail quirk reproduced byte-exact here, not fixed)/
  * ALPHA_COMPARE_ENABLE/ALPHA_COMPARE_COMP0/ALPHA_COMPARE_REF0), then
  * conditionally `BuildNodeLocalToWorldMtx(&mtx2, node)` if `state->+0x18`
- * bit 0x20 is set, then a 3-stage TEV setup (`ResetTevStage(0)` +
- * 3x `SetTevStageParam`) and `FlushChannelState()`.
+ * bit 0x20 is set, then a 3-stage TEV setup (`ClearVtxDesc(0)` +
+ * 3x `SetVtxAttr`) and `FlushChannelState()`.
  *
  * Main loop, once per entry in `state->+0x110[0..entryCount)` (each entry
  * 0x70 bytes: `+0x0` a gate float - entry skipped unless `>= 0.0`; `+0x8`
@@ -226,28 +226,28 @@ after_default_reset:
 
 after_matrix_setup:
     li       r3, 0x0
-    bl       ResetTevStage
+    bl       ClearVtxDesc
     li       r3, 0x0
     li       r4, 0x9
     li       r5, 0x1
     li       r6, 0x1
     li       r7, 0x4
     li       r8, 0x0
-    bl       SetTevStageParam
+    bl       SetVtxAttr
     li       r3, 0x0
     li       r4, 0xb
     li       r5, 0x1
     li       r6, 0x1
     li       r7, 0x5
     li       r8, 0x0
-    bl       SetTevStageParam
+    bl       SetVtxAttr
     li       r3, 0x0
     li       r4, 0xd
     li       r5, 0x1
     li       r6, 0x1
     li       r7, 0x4
     li       r8, 0x0
-    bl       SetTevStageParam
+    bl       SetVtxAttr
     bl       FlushChannelState
     lfs      f31, lbl_8029D088(r0)
     addi     r27, r31, 0x110
