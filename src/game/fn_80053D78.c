@@ -114,7 +114,7 @@ s32 fn_80053D78(void *a, Actor *self, void *extra) {
                        * (lbl_8029DA04 * (s2 - lbl_8029DA04))
                        * (lbl_8029D9F8 - progress);
 
-        AxisAngleToMtx44(axisMtx.m, (f32 *) (rec + 0x28), rotAngle);
+        AxisAngleToMtx44(axisMtx.m, (Vec *) (rec + 0x28), rotAngle);
         RotateVectors(axisMtx.m, (u8 *) self + 0x44, rec + 0x6c, 3);
         self->flags |= 0x800;
 

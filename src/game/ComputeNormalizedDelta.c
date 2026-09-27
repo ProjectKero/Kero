@@ -8,15 +8,14 @@
  * @note Size: 0x94
  * @note Match: 100% (fuzzy)
  *
- * Writes the direction from `a` to `b` into `out` and returns the
- * distance; `out` is normalized unless the distance is below
+ * Writes the direction from `a` to `b` into `dir` and returns the
+ * distance; `dir` is normalized unless the distance is below
  * kNormalizeEpsilon.
  */
-f32 ComputeNormalizedDelta(f32 *out, f32 *a, f32 *b) {
-    Vec *dir = (Vec *) out;
+f32 ComputeNormalizedDelta(Vec *dir, Vec *a, Vec *b) {
     f32 mag;
 
-    SubVec(dir, (Vec *) b, (Vec *) a);
+    SubVec(dir, b, a);
     mag = MagVec(dir);
     if (mag >= kNormalizeEpsilon) {
         ScaleVec(dir, dir, kFloatOne / mag);

@@ -491,7 +491,7 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
                 Vec delta2;
 
                 fn_8012B7E4(arg0, 2, &lbl_8029BC4C, &vecB, 0);
-                ComputeNormalizedDelta(&vecA.x, &vecB.x, &delta2.x);
+                ComputeNormalizedDelta(&vecA, &vecB, &delta2);
 
                 if (cursor2 == 0) {
                     SubVec(&delta2, (Vec *) (arrBase2 + 0xC), (Vec *) arrBase2);
@@ -507,7 +507,7 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
                     NormalizeVec3(&vecB);
 
                     angle = GetReflectionAngle(DotVec(&vecA, &delta2));
-                    AxisAngleToMtx44(axisMtx, &vecB.x, angle);
+                    AxisAngleToMtx44(axisMtx, &vecB, angle);
                     TransformAndNormalizeVectors(axisMtx, self + 0x44, self + 0x44, 3);
                 }
             }

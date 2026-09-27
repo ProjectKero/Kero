@@ -1530,11 +1530,11 @@ void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack) 
                 u8 *task = *(u8 **) (iter + 0x68);
 
                 if (task != NULL) {
-                    AxisAngleToMtx44(mtx.m, (f32 *) (axisBase + 0x44), 3.1415927f * *(f32 *) &argStack[-3] / 180.0f);
+                    AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x44), 3.1415927f * *(f32 *) &argStack[-3] / 180.0f);
                     fn_801402A8(task + 0xA0, task + 0xA0, mtx.m);
-                    AxisAngleToMtx44(mtx.m, (f32 *) (axisBase + 0x50), 3.1415927f * *(f32 *) &argStack[-2] / 180.0f);
+                    AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x50), 3.1415927f * *(f32 *) &argStack[-2] / 180.0f);
                     fn_801402A8(task + 0xA0, task + 0xA0, mtx.m);
-                    AxisAngleToMtx44(mtx.m, (f32 *) (axisBase + 0x5C), 3.1415927f * *(f32 *) &argStack[-1] / 180.0f);
+                    AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x5C), 3.1415927f * *(f32 *) &argStack[-1] / 180.0f);
                     fn_801402A8(task + 0xA0, task + 0xA0, mtx.m);
                     *(u16 *) (task + 0x18) |= 0x10;
                 }
@@ -1546,11 +1546,11 @@ void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack) 
                 u8 *task = *(u8 **) (iter + 0x68);
 
                 if (task != NULL) {
-                    AxisAngleToMtx44(mtx.m, (f32 *) (axisBase + 0x44), 3.1415927f * *(f32 *) &argStack[-3] / 180.0f);
+                    AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x44), 3.1415927f * *(f32 *) &argStack[-3] / 180.0f);
                     fn_801402A8(task + 0xA0, task + 0xA0, mtx.m);
-                    AxisAngleToMtx44(mtx.m, (f32 *) (axisBase + 0x50), 3.1415927f * *(f32 *) &argStack[-2] / 180.0f);
+                    AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x50), 3.1415927f * *(f32 *) &argStack[-2] / 180.0f);
                     fn_801402A8(task + 0xA0, task + 0xA0, mtx.m);
-                    AxisAngleToMtx44(mtx.m, (f32 *) (axisBase + 0x5C), 3.1415927f * *(f32 *) &argStack[-1] / 180.0f);
+                    AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x5C), 3.1415927f * *(f32 *) &argStack[-1] / 180.0f);
                     fn_801402A8(task + 0xA0, task + 0xA0, mtx.m);
                     *(u16 *) (task + 0x18) |= 0x10;
                 }

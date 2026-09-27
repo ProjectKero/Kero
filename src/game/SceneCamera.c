@@ -142,7 +142,7 @@ BOOL SetSceneCameraLookAt(SceneCamera *camera, Vec *eye, Vec *target, Vec *up) {
     f32 length;
     f32 dot;
 
-    if (ComputeNormalizedDelta(&forward.x, &eye->x, &target->x) < 1e-06f) {
+    if (ComputeNormalizedDelta(&forward, eye, target) < 1e-06f) {
         return FALSE;
     }
     dot = DotVec(up, &forward);

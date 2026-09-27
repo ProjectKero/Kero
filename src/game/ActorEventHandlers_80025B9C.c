@@ -539,15 +539,6 @@ void OpForwardLevelDataParams1(ActorEventRecord *dest, void *stackRaw) {
 #define ASM
 #endif
 
-extern f32 kHalfPi;
-
-/* GetReflectionAngle (game/GetReflectionAngle.c) is `kHalfPi - ArcSinPoly(x)`, i.e.
- * a real arccos(x) - see game/QuatSlerp.c's own confirmed writeup. Ground
- * truth disasm at THIS file's own 2 angle-from-dot call sites (cases 0 and
- * 23) confirmed retail calls GetReflectionAngle/ArcSinPoly here too (an earlier
- * pass's m2c-guessed `fn_801406e8` was simply the wrong callee - a real
- * bug, not a tie-break). Calls ArcSinPoly directly with an explicit `dot`
- * argument, matching its own real full signature. */
 
 /* ComputeXZDistance/ComputeDistance3D (game/ComputeDistanceHelpers.c,
  * 0x80140F1C/0x80140F5C, 0x40/0x44 bytes) are a real sibling pair of small
@@ -710,39 +701,25 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
         *(f32 *) &record->result = (180.0f * *(f32 *) (ctx + 0xC)) / 3.1415927f;
         return;
     case 0: {
-        /* Real callee is ComputeNormalizedXZDelta (was misidentified as the
-         * raw, non-normalizing fn_80140df8 - a genuine logic bug, not a
-         * cosmetic gap: ground-truth disasm at this exact call site
-         * confirmed retail normalizes BOTH delta vectors before the dot/
-         * cross-product angle test below, see that function's own header
-         * comment). */
-        AlignedVec4 delta1;
-        AlignedVec4 delta2;
+        /* The signed angle between the XZ directions from ctx+0x18 to
+         * ctx+0x54 and to ctx+0x6C; the cross product's y picks the side. */
+        Vec delta1;
+        Vec delta2;
         f32 dot, mag;
         s32 sign = 1;
 
-        ComputeNormalizedXZDelta(delta1.v, ctx + 0x18, ctx + 0x54);
-        ComputeNormalizedXZDelta(delta2.v, ctx + 0x18, ctx + 0x6C);
-        dot = delta1.v[0] * delta2.v[0] + delta1.v[1] * delta2.v[1] + delta1.v[2] * delta2.v[2];
+        ComputeNormalizedXZDelta(&delta1, (Vec *) (ctx + 0x18), (Vec *) (ctx + 0x54));
+        ComputeNormalizedXZDelta(&delta2, (Vec *) (ctx + 0x18), (Vec *) (ctx + 0x6C));
+        dot = DotVec(&delta1, &delta2);
         if (dot < lbl_8029CFB4) {
-            /* CORRECTED a real logic bug (operands swapped, not a
-             * cosmetic tie-break): this is the Y component of the full
-             * 3D cross product `delta1.v x delta2.v` (cross.y = A.z*B.x -
-             * A.x*B.z), which determines which side of pointA's facing
-             * line pointB2 falls on - NOT the X-Y-plane cross term the
-             * previous `delta1.v[0]*delta2.v[2] - delta1.v[2]*delta2.v[0]` form
-             * computed (that's the exact NEGATION of this, confirmed via
-             * full instruction-by-instruction ground-truth disasm trace
-             * of retail's real ps_merge10/ps_muls0/ps_msub/ps_merge01/
-             * ps_neg sequence) - the old form silently inverted every
-             * facing-side decision this case makes. Transcribed as
-             * scalar math, not retail's exact paired-single sequence. */
-            f32 cross = delta1.v[2] * delta2.v[0] - delta1.v[0] * delta2.v[2];
-            if (cross < 0.0f) {
+            Vec cross;
+
+            CrossVec(&delta1, &delta2, &cross);
+            if (cross.y < 0.0f) {
                 sign = -1;
             }
         }
-        mag = kHalfPi - ArcSinPoly(dot);
+        mag = GetReflectionAngle(dot);
         *(f32 *) &record->result = (f32) sign * ((180.0f * mag) / 3.1415927f);
         return;
     }
@@ -882,7 +859,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
         NormalizeVec3(delta.v);
         NormalizeVec3(deltaXZ.v);
         dot = delta.v[0] * deltaXZ.v[0] + delta.v[2] * deltaXZ.v[2];
-        angle = kHalfPi - ArcSinPoly(dot);
+        angle = GetReflectionAngle(dot);
         ratio = (180.0f * angle) / 3.1415927f;
         if (rawDeltaY > 0.0f) {
             ratio = -ratio;
@@ -3271,14 +3248,14 @@ void OpForwardPtrThreeFloats1(ActorEventRecord *dest, void *stackRaw) {
  * +0x24/+0x28/+0x2C
  */
 void OpForwardAxisAngleToSceneRotation(ActorEventRecord *owner, void *stack) {
-    f32 axis[3];
+    Vec axis;
     AlignedMtx44 mtx;
     u8 *rot = (u8 *) g_scene->activeView;
 
-    axis[0] = ((f32 *) stack)[-4];
-    axis[1] = ((f32 *) stack)[-3];
-    axis[2] = ((f32 *) stack)[-2];
-    AxisAngleToMtx44(mtx.m, axis, ((f32 *) stack)[-1]);
+    axis.x = ((f32 *) stack)[-4];
+    axis.y = ((f32 *) stack)[-3];
+    axis.z = ((f32 *) stack)[-2];
+    AxisAngleToMtx44(mtx.m, &axis, ((f32 *) stack)[-1]);
 
     *(f32 *) (rot + 0xC) = mtx.m[0][0];
     *(f32 *) (rot + 0x10) = mtx.m[1][0];
@@ -4086,7 +4063,7 @@ void OpCopySceneLookupFieldsToExtraData(ActorEventRecord *record, void *stack) {
  */
 void OpSetActorExtraDataRotationMatrix3x3Fields(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    f32 *axis = &g_unitAxes[argStack[-2]].x;
+    Vec *axis = &g_unitAxes[argStack[-2]];
     f32 angle = (3.1415927f * *(f32 *) &argStack[-1]) / 180.0f;
     u8 *inner = (u8 *) *(void **) ((u8 *) (void *) argStack[-3] + 0x74);
     AlignedMtx44 mtx;
@@ -4446,7 +4423,7 @@ void OpRotateAndSetActorExtraDataOrientationFields(ActorEventRecord *record, voi
         *(Pair8 *) (inner + 0x68) = *(Pair8 *) (inner + 0x38);
 
         angle = (3.1415927f * *(f32 *) &argStack[-1]) / 180.0f;
-        AxisAngleToMtx44(mtx.m, &g_unitAxes[argStack[-2]].x, angle);
+        AxisAngleToMtx44(mtx.m, &g_unitAxes[argStack[-2]], angle);
 
         RotateVectors(mtx.m, buf2, hdr + 0x44, 3);
         fn_80142CB4(inner + 0x40, buf2);
@@ -4692,7 +4669,7 @@ void RotateAndNormalizeBaseVectorsAndSetFlag1(ActorEventRecord *record, void *st
     u8 *base = (u8 *) argStack[-3];
     AlignedMtx44 mtx;
 
-    AxisAngleToMtx44(mtx.m, &g_unitAxes[argStack[-2]].x, angle);
+    AxisAngleToMtx44(mtx.m, &g_unitAxes[argStack[-2]], angle);
 
     TransformAndNormalizeVectors(mtx.m, base + 0x44, base + 0x44, 3);
 

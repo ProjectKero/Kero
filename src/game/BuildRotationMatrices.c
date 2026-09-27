@@ -273,32 +273,32 @@ void *fn_80142330(Mtx44 dst, f32 angle1, f32 angle2, f32 angle3) {
  * NonMatching: the axis components and sine land in different float
  * registers than retail's.
  */
-Mtx44Ptr AxisAngleToMtx44(Mtx44 dst, f32 *axis, f32 angle) {
+Mtx44Ptr AxisAngleToMtx44(Mtx44 dst, Vec *axis, f32 angle) {
     f32 c, s, t;
     f32 xx, xy, zx, zs, ys, yz, xs;
     f32 txy, tzx, tyz;
 
     SinCosPoly(&s, &c, angle);
-    xx = axis[0] * axis[0];
-    xy = axis[0] * axis[1];
-    zx = axis[2] * axis[0];
-    zs = axis[2] * s;
+    xx = axis->x * axis->x;
+    xy = axis->x * axis->y;
+    zx = axis->z * axis->x;
+    zs = axis->z * s;
     t = kMtxOne - c;
-    ys = axis[1] * s;
-    yz = axis[1] * axis[2];
+    ys = axis->y * s;
+    yz = axis->y * axis->z;
     txy = t * xy;
     tyz = t * yz;
-    xs = axis[0] * s;
+    xs = axis->x * s;
     tzx = t * zx;
     dst[0][0] = t * xx + c;
     dst[0][1] = txy + zs;
     dst[0][2] = tzx - ys;
     dst[1][0] = txy - zs;
-    dst[1][1] = t * (axis[1] * axis[1]) + c;
+    dst[1][1] = t * (axis->y * axis->y) + c;
     dst[1][2] = tyz + xs;
     dst[2][0] = tzx + ys;
     dst[2][1] = tyz - xs;
-    dst[2][2] = t * (axis[2] * axis[2]) + c;
+    dst[2][2] = t * (axis->z * axis->z) + c;
     dst[3][2] = kMtxZero;
     dst[3][1] = kMtxZero;
     dst[3][0] = kMtxZero;

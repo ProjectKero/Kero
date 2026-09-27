@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void ComputeNormalizedXZDelta(f32 *dst, void *a, void *b);
+f32 ComputeNormalizedXZDelta(Vec *dst, Vec *a, Vec *b);
 
 #endif

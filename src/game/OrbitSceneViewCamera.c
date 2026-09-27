@@ -29,7 +29,7 @@ void OrbitSceneViewCamera(SceneView *view, Vec *direction, BOOL zoomed) {
 
     NormalizeVec3Into(&dir, &direction->x);
     CrossVec(&g_unitAxes[1], &dir, &target);
-    AxisAngleToMtx44(rot.m, &target.x, -view->unk334);
+    AxisAngleToMtx44(rot.m, &target, -view->unk334);
     RotatePoint(&dir, &dir, rot.m);
     AddVec(&target, &view->followTarget->pos, &view->targetOffset);
     if (zoomed) {

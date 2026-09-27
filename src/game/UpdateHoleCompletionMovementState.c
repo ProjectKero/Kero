@@ -212,7 +212,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
             if (other == NULL) {
                 ScaleAddVec(&delta, (Vec *) (obj + 0x60), lbl_8029CAD0, (Vec *) (self + 0x38));
             } else {
-                ComputeNormalizedXZDelta(&delta.x, other + 0x38, self + 0x38);
+                ComputeNormalizedXZDelta(&delta, (Vec *) (other + 0x38), (Vec *) (self + 0x38));
                 ScaleAddVec(&delta, &delta, lbl_8029CAD0, (Vec *) (self + 0x38));
             }
 

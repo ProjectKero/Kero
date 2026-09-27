@@ -21,8 +21,6 @@
 
 extern void *g_levelData;
 #include "game/DispatchActorMovementState.h"
-extern const f32 lbl_8029CAC8;
-extern u16 lbl_8029CACC;
 extern const f32 lbl_8029CB08;
 extern const f32 lbl_8029CB18;
 extern const f32 lbl_8029CB24;
@@ -150,23 +148,12 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
             u8 *courseState = *(u8 **) ((u8 *) g_levelData + 0x298);
 
             if (!(*(u32 *) (courseState + 0x10) & 0x20000000)) {
-                struct {
-                    f32 val;
-                    u16 idx;
-                } ref;
-                f32 out[3];
+                s16 nodes[3] = {0, 1, 2};
+                Vec out[3];
 
-                ref.val = lbl_8029CAC8;
-                ref.idx = lbl_8029CACC;
-
-                if (fn_8012B7E4(arg0, 3, &ref, out, 0) != 0) {
-                    f32 a[3];
-                    f32 b[3];
-
-                    *(f32 *) (courseState + 0x38) = out[0];
-                    *(f32 *) (courseState + 0x3C) = out[1];
-                    *(f32 *) (courseState + 0x40) = out[2];
-                    ComputeNormalizedDelta((f32 *) (courseState + 0x5c), a, b);
+                if (fn_8012B7E4(arg0, 3, nodes, out, 0) != 0) {
+                    *(Vec *) (courseState + 0x38) = out[0];
+                    ComputeNormalizedDelta((Vec *) (courseState + 0x5c), &out[1], &out[2]);
                     CrossVec((Vec *) (courseState + 0x5c), (Vec *) (self + 0x44), (Vec *) (courseState + 0x50));
                     CrossVec((Vec *) (courseState + 0x50), (Vec *) (courseState + 0x5c), (Vec *) (courseState + 0x44));
                 }
@@ -258,7 +245,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
             Vec delta2;
 
             fn_8012B7E4(arg0, 2, &lbl_8029BC4C, &vecB, 0);
-            ComputeNormalizedDelta(&vecA.x, &vecB.x, &delta2.x);
+            ComputeNormalizedDelta(&vecA, &vecB, &delta2);
 
             SubVec(&delta2, &vecA, &delta2);
             if (!(NormalizeVec3(&delta2) < lbl_8029CB08)) {
@@ -270,7 +257,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
                 angle = GetReflectionAngle(DotVec(&vecA, &delta2));
                 {
                     Mtx44 rotMtx;
-                    AxisAngleToMtx44(rotMtx, &axis.x, angle);
+                    AxisAngleToMtx44(rotMtx, &axis, angle);
                     TransformAndNormalizeVectors(rotMtx, self + 0x44, self + 0x44, 3);
                 }
             }
@@ -377,7 +364,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
             Vec delta2;
 
             fn_8012B7E4(arg0, 2, &lbl_8029BC4C, &vecB, 0);
-            ComputeNormalizedDelta(&vecA.x, &vecB.x, &delta2.x);
+            ComputeNormalizedDelta(&vecA, &vecB, &delta2);
 
             SubVec(&delta2, &vecA, &delta2);
             if (!(NormalizeVec3(&delta2) < lbl_8029CB08)) {
@@ -389,7 +376,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
                 angle = GetReflectionAngle(DotVec(&vecA, &delta2));
                 {
                     Mtx44 rotMtx;
-                    AxisAngleToMtx44(rotMtx, &axis.x, angle);
+                    AxisAngleToMtx44(rotMtx, &axis, angle);
                     TransformAndNormalizeVectors(rotMtx, self + 0x44, self + 0x44, 3);
                 }
             }
@@ -560,23 +547,12 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
             u8 diff;
 
             if (!(*(u32 *) (courseState + 0x10) & 0x20000000)) {
-                struct {
-                    f32 val;
-                    u16 idx;
-                } ref;
-                f32 out[3];
+                s16 nodes[3] = {0, 1, 2};
+                Vec out[3];
 
-                ref.val = lbl_8029CAC8;
-                ref.idx = lbl_8029CACC;
-
-                if (fn_8012B7E4(arg0, 3, &ref, out, 0) != 0) {
-                    f32 a[3];
-                    f32 b[3];
-
-                    *(f32 *) (courseState + 0x38) = out[0];
-                    *(f32 *) (courseState + 0x3C) = out[1];
-                    *(f32 *) (courseState + 0x40) = out[2];
-                    ComputeNormalizedDelta((f32 *) (courseState + 0x5c), a, b);
+                if (fn_8012B7E4(arg0, 3, nodes, out, 0) != 0) {
+                    *(Vec *) (courseState + 0x38) = out[0];
+                    ComputeNormalizedDelta((Vec *) (courseState + 0x5c), &out[1], &out[2]);
                     CrossVec((Vec *) (courseState + 0x5c), (Vec *) (self + 0x44), (Vec *) (courseState + 0x50));
                     CrossVec((Vec *) (courseState + 0x50), (Vec *) (courseState + 0x5c), (Vec *) (courseState + 0x44));
                 }

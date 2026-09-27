@@ -1240,7 +1240,7 @@ s32 fn_8013148C(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s16 texGen
 
                 CrossVec(&dir, (Vec *) lbl_8025EC40[2], &axis);
                 angle = GetReflectionAngle(gate);
-                AxisAngleToMtx44(reflected, &axis.x, angle);
+                AxisAngleToMtx44(reflected, &axis, angle);
                 fn_801402A8(color, color, reflected);
             }
         }

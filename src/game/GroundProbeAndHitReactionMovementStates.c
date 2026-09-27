@@ -1131,7 +1131,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
         Vec delta; /* sp17c */
 
         fn_8012B7E4(arg0, 2, &lbl_8029BC4C, &sp170, 0);
-        ComputeNormalizedDelta(&basis.x, &sp170.x, &delta.x);
+        ComputeNormalizedDelta(&basis, &sp170, &delta);
 
         SubVec(&delta, (Vec *) (self + 0x38), (Vec *) (obj + 0xEC));
         if (!(NormalizeVec3(&delta) < lbl_8029CB08)) {
@@ -1142,7 +1142,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
             {
                 f32 dot = DotVec(&basis, &delta);
                 f32 angle = GetReflectionAngle(dot);
-                AxisAngleToMtx44(mtx, &sp170.x, angle);
+                AxisAngleToMtx44(mtx, &sp170, angle);
             }
             TransformAndNormalizeVectors(mtx, self + 0x44, self + 0x44, 3);
         }
@@ -1819,7 +1819,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                     Vec delta;
 
                     fn_8012B7E4(arg0, 2, &lbl_8029BC4C, &sp190, 0);
-                    ComputeNormalizedDelta(&basis.x, &sp190.x, &delta.x);
+                    ComputeNormalizedDelta(&basis, &sp190, &delta);
 
                     SubVec(&delta, (Vec *) (self + 0x38), (Vec *) (obj + 0xEC));
                     if (!(NormalizeVec3(&delta) < lbl_8029CB08)) {
@@ -1829,7 +1829,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                         {
                             f32 dot = DotVec(&basis, &delta);
                             f32 angle = GetReflectionAngle(dot);
-                            AxisAngleToMtx44(mtx4, &sp190.x, angle);
+                            AxisAngleToMtx44(mtx4, &sp190, angle);
                         }
                         TransformAndNormalizeVectors(mtx4, self + 0x44, self + 0x44, 3);
                     }
@@ -1912,7 +1912,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                 Vec delta;
 
                 fn_8012B7E4(arg0, 2, &lbl_8029BC4C, &sp190b, 0);
-                ComputeNormalizedDelta(&basis.x, &sp190b.x, &delta.x);
+                ComputeNormalizedDelta(&basis, &sp190b, &delta);
 
                 SubVec(&delta, (Vec *) (self + 0x38), (Vec *) (obj + 0xEC));
                 if (!(NormalizeVec3(&delta) < lbl_8029CB08)) {
@@ -1922,7 +1922,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                     {
                         f32 dot = DotVec(&basis, &delta);
                         f32 angle = GetReflectionAngle(dot);
-                        AxisAngleToMtx44(mtx5, &sp190b.x, angle);
+                        AxisAngleToMtx44(mtx5, &sp190b, angle);
                     }
                     TransformAndNormalizeVectors(mtx5, self + 0x44, self + 0x44, 3);
                 }

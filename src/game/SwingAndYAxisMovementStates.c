@@ -302,11 +302,11 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
 
                         {
                             Vec vecA;
-                            f32 vecB[3];
+                            Vec vecB;
                             Vec delta2;
 
-                            fn_8012B7E4(arg0, 2, &lbl_8029BC4C, vecB, 0);
-                            ComputeNormalizedDelta(&vecA.x, vecB, &delta2.x);
+                            fn_8012B7E4(arg0, 2, &lbl_8029BC4C, &vecB, 0);
+                            ComputeNormalizedDelta(&vecA, &vecB, &delta2);
 
                             SubVec(&delta2, &vecA, &delta2);
                             if (!(NormalizeVec3(&delta2) < lbl_8029CB08)) {
@@ -318,7 +318,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                                 angle = GetReflectionAngle(DotVec(&vecA, &delta2));
                                 {
                                     Mtx44 rotMtx;
-                                    AxisAngleToMtx44(rotMtx, &axis.x, angle);
+                                    AxisAngleToMtx44(rotMtx, &axis, angle);
                                     TransformAndNormalizeVectors(rotMtx, self + 0x44, self + 0x44, 3);
                                 }
                             }
@@ -711,11 +711,11 @@ tail:
             }
         } else {
             Vec vecA;
-            f32 vecB2[3];
+            Vec vecB2;
             Vec delta2;
 
-            fn_8012B7E4(arg0, 2, &lbl_8029BC4C, vecB2, 0);
-            ComputeNormalizedDelta(&vecA.x, vecB2, &delta2.x);
+            fn_8012B7E4(arg0, 2, &lbl_8029BC4C, &vecB2, 0);
+            ComputeNormalizedDelta(&vecA, &vecB2, &delta2);
 
             SubVec(&delta2, &vecA, &delta2);
             if (!(NormalizeVec3(&delta2) < lbl_8029CB08)) {
@@ -727,7 +727,7 @@ tail:
                 angle = GetReflectionAngle(DotVec(&vecA, &delta2));
                 {
                     Mtx44 rotMtx;
-                    AxisAngleToMtx44(rotMtx, &axis.x, angle);
+                    AxisAngleToMtx44(rotMtx, &axis, angle);
                     TransformAndNormalizeVectors(rotMtx, self + 0x44, self + 0x44, 3);
                 }
             }
@@ -910,7 +910,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
             if (axis.y > lbl_8029CB08) {
                 Mtx44 rotMtx;
                 f32 angle = -GetReflectionAngle(dot) * lbl_8029CAF0;
-                AxisAngleToMtx44(rotMtx, &axis.x, angle);
+                AxisAngleToMtx44(rotMtx, &axis, angle);
                 TransformAndNormalizeVectors(rotMtx, self + 0x44, self + 0x44, 3);
             }
         }
@@ -1166,7 +1166,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                     if (axis.y > lbl_8029CB08) {
                         Mtx44 rotMtx;
                         f32 angle = -GetReflectionAngle(rowDot) * lbl_8029CAF0;
-                        AxisAngleToMtx44(rotMtx, &axis.x, angle);
+                        AxisAngleToMtx44(rotMtx, &axis, angle);
                         TransformAndNormalizeVectors(rotMtx, self + 0x44, self + 0x44, 3);
                     }
                 }
@@ -1586,7 +1586,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                         if (axis.y > lbl_8029CB08) {
                             Mtx44 rotMtx;
                             f32 angle = -GetReflectionAngle(rowDot) * lbl_8029CAF0;
-                            AxisAngleToMtx44(rotMtx, &axis.x, angle);
+                            AxisAngleToMtx44(rotMtx, &axis, angle);
                             TransformAndNormalizeVectors(rotMtx, self + 0x44, self + 0x44, 3);
                         }
                     }

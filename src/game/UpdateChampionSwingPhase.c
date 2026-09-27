@@ -44,9 +44,10 @@
 
 #include "game/fn_8004F678.h" /* real canonical 0-arg signature - see that header's own doc comment */
 #include "game/ArcSinPoly.h"
-extern const f32 kHalfPi;
 #include "game/InitRumbleChannelPattern.h"
 #include "game/fabsf.h"
+#include "game/PsVec.h"
+#include "game/GetReflectionAngle.h"
 
 extern void *g_levelData;
 extern u16 lbl_801647A4[]; /* real array shape unconfirmed - halfword-indexed by anim->0x74->0x78, same table game/DispatchAttractModeAimReaction.c already established */
@@ -439,176 +440,32 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                             }
 
                             {
-                                /* Real 3D delta/normalize (dot-product
-                                 * gate) then, if still within a rotation-
-                                 * worthy angle, a real axis-angle rotation
-                                 * of `actor` around `anim`'s own origin -
-                                 * the SAME shape as game/DispatchAttractModeAimReaction.c's
-                                 * own analogous block, but gated FIRST by
-                                 * a near-zero-delta-magnitude check not
-                                 * present there (see this file's own top
-                                 * comment). Hand-transcribed from disasm
-                                 * (m2c cannot decode any of the ps_*
-                                 * instructions below). */
-                                f32 delta[3];
-                                f32 dir[3];
-                                register f32 mag;
+                                /* Turns `actor` about `anim`'s origin toward `anim`'s facing,
+                                * or snaps it one facing-step ahead when it is already at the
+                                * origin (a check DispatchAttractModeAimReaction lacks). */
+                                Vec delta;
+                                Vec dir;
 
-                                dir[0] = M2C_FIELD(anim, f32 *, 0x5C);
-                                dir[1] = lbl_8029C8D8;
-                                dir[2] = M2C_FIELD(anim, f32 *, 0x64);
-                                NormalizeVec3(dir);
+                                dir.x = M2C_FIELD(anim, f32 *, 0x5C);
+                                dir.y = lbl_8029C8D8;
+                                dir.z = M2C_FIELD(anim, f32 *, 0x64);
+                                NormalizeVec3(&dir);
 
-                                /* ComputeNormalizedXZDelta is genuinely
-                                 * `void`-returning (see its own header/
-                                 * body), but retail's caller here reads
-                                 * its last-computed magnitude straight out
-                                 * of f1 immediately afterward - a real ABI
-                                 * side-channel, not an m2c artifact
-                                 * (confirmed at 0x8000A840-0x8000A848).
-                                 * Captured via a targeted 2-instruction asm
-                                 * island rather than a fabricated non-void
-                                 * return type. */
-                                ComputeNormalizedXZDelta(delta, (u8 *) anim + 0x38, actor);
-#ifdef __MWERKS__ // clang-format off
-                                ASM {
-                                    fmr mag, f1
-                                }
-#endif // clang-format on
-
-                                if (mag <= lbl_8029C8E0) {
-                                    /* Near-zero delta magnitude (actor
-                                     * already essentially coincident with
-                                     * anim's own position) - snap actor
-                                     * forward along anim's own normalized
-                                     * facing direction instead of
-                                     * attempting a degenerate rotation. */
-                                    register f32 ps_c0, ps_c1, ps_d0, ps_d1;
-                                    register f32 *pC = dir;
-                                    register f32 *pD = (f32 *) ((u8 *) anim + 0x38);
-                                    register f32 *pOut = (f32 *) actor;
-#ifdef __MWERKS__ // clang-format off
-                                    ASM {
-                                        psq_l    ps_c0, 0(pC), 0, 0
-                                        psq_l    ps_d0, 0(pD), 0, 0
-                                        psq_l    ps_c1, 8(pC), 1, 0
-                                        psq_l    ps_d1, 8(pD), 1, 0
-                                        ps_add   ps_c0, ps_c0, ps_d0
-                                        ps_add   ps_c1, ps_c1, ps_d1
-                                        psq_st   ps_c0, 0(pOut), 0, 0
-                                        psq_st   ps_c1, 8(pOut), 1, 0
-                                    }
-#endif // clang-format on
+                                if (ComputeNormalizedXZDelta(&delta, (Vec *) ((u8 *) anim + 0x38), (Vec *) actor) <= lbl_8029C8E0) {
+                                    AddVec((Vec *) actor, &dir, (Vec *) ((u8 *) anim + 0x38));
                                 } else {
-                                    register f32 ps_dot, ps_madd, ps_mulXY, ps_single;
-                                    register f32 *pDir = dir;
-                                    register f32 *pDelta = delta;
-                                    f32 dot;
-
-                                    /* Real 3D dot product via the shared
-                                     * paired-single "horizontal dot-fold"
-                                     * idiom (see include/game/PSMathAsm.h)
-                                     * - not using the shared macro directly
-                                     * since retail interleaves an unrelated
-                                     * load between the mul and madd here,
-                                     * the same documented class as that
-                                     * header's other non-adjacent call
-                                     * sites. */
-#ifdef __MWERKS__ // clang-format off
-                                    ASM {
-                                        psq_l    ps_mulXY, 0(pDir), 0, 0
-                                        psq_l    ps_dot, 0(pDelta), 0, 0
-                                        psq_l    ps_madd, 0x8(pDelta), 1, 0
-                                        ps_mul   ps_dot, ps_dot, ps_mulXY
-                                        psq_l    ps_single, 0x8(pDir), 1, 0
-                                        ps_madd  ps_madd, ps_madd, ps_single, ps_dot
-                                        ps_sum0  ps_dot, ps_madd, ps_dot, ps_dot
-                                    }
-#endif // clang-format on
-                                    dot = ps_dot;
+                                    f32 dot = DotVec(&delta, &dir);
 
                                     if (dot < lbl_8029C974) {
-                                        /* Real 3D cross product `axis =
-                                         * cross(delta, dir)`, stored back
-                                         * into `delta`, hand-transcribed
-                                         * VERBATIM as inline asm - the SAME
-                                         * swizzle chain as
-                                         * game/DispatchAttractModeAimReaction.c's own
-                                         * identical cross-product block. */
-                                        register f32 ps_dirXY, ps_dirSwap, ps_deltaXY, ps_deltaZ, ps_dirZ, ps_mA, ps_mB, ps_axisX, ps_axisYZ;
-#ifdef __MWERKS__ // clang-format off
-                                        ASM {
-                                            psq_l      ps_dirXY, 0(pDir), 0, 0
-                                            lfs        ps_deltaZ, 0x8(pDelta)
-                                            ps_merge10 ps_dirSwap, ps_dirXY, ps_dirXY
-                                            psq_l      ps_deltaXY, 0(pDelta), 0, 0
-                                            ps_mul     ps_mA, ps_dirXY, ps_deltaZ
-                                            lfs        ps_dirZ, 0x8(pDir)
-                                            ps_muls0   ps_mB, ps_dirXY, ps_deltaXY
-                                            ps_msub    ps_mA, ps_deltaXY, ps_dirZ, ps_mA
-                                            ps_msub    ps_axisYZ, ps_deltaXY, ps_dirSwap, ps_mB
-                                            ps_merge11 ps_axisX, ps_mA, ps_mA
-                                            ps_merge01 ps_axisYZ, ps_mA, ps_axisYZ
-                                            psq_st     ps_axisX, 0(pDelta), 1, 0
-                                            ps_neg     ps_axisYZ, ps_axisYZ
-                                            psq_st     ps_axisYZ, 0x4(pDelta), 0, 0
-                                        }
-#endif // clang-format on
+                                        Mtx44 rotMtx;
+                                        Vec offset;
 
-                                        NormalizeVec3(delta);
-                                        {
-                                            Mtx44 rotMtx;
-                                            AxisAngleToMtx44(rotMtx, delta, (kHalfPi - ArcSinPoly(dot)) * lbl_8029C978);
-
-                                            {
-                                                /* Real Gekko paired-single
-                                                 * delta subtract feeding
-                                                 * RotatePoint, then a
-                                                 * matching add writing the
-                                                 * rotated offset back onto
-                                                 * `actor`'s own position -
-                                                 * same 4-float delta idiom
-                                                 * as this file's own
-                                                 * ComputeDistance3D block
-                                                 * above. */
-                                                f32 rotDelta[4];
-                                                register f32 ps_e0, ps_e1, ps_f0, ps_f1;
-                                                register f32 *pE = (f32 *) actor;
-                                                register f32 *pF = (f32 *) ((u8 *) anim + 0x38);
-                                                register f32 *pOut = rotDelta;
-#ifdef __MWERKS__ // clang-format off
-                                                ASM {
-                                                    psq_l    ps_e0, 0(pE), 0, 0
-                                                    psq_l    ps_f0, 0(pF), 0, 0
-                                                    psq_l    ps_e1, 8(pE), 1, 0
-                                                    psq_l    ps_f1, 8(pF), 1, 0
-                                                    ps_sub   ps_e0, ps_e0, ps_f0
-                                                    ps_sub   ps_e1, ps_e1, ps_f1
-                                                    psq_st   ps_e0, 0(pOut), 0, 0
-                                                    psq_st   ps_e1, 8(pOut), 1, 0
-                                                }
-#endif // clang-format on
-                                                RotatePoint(rotDelta, rotDelta, rotMtx);
-                                                {
-                                                    register f32 ps_g0, ps_g1, ps_h0, ps_h1;
-                                                    register f32 *pG = (f32 *) ((u8 *) anim + 0x38);
-                                                    register f32 *pH = rotDelta;
-                                                    register f32 *pOut2 = (f32 *) actor;
-#ifdef __MWERKS__ // clang-format off
-                                                    ASM {
-                                                        psq_l    ps_g0, 0(pG), 0, 0
-                                                        psq_l    ps_h0, 0(pH), 0, 0
-                                                        psq_l    ps_g1, 8(pG), 1, 0
-                                                        psq_l    ps_h1, 8(pH), 1, 0
-                                                        ps_add   ps_g0, ps_g0, ps_h0
-                                                        ps_add   ps_g1, ps_g1, ps_h1
-                                                        psq_st   ps_g0, 0(pOut2), 0, 0
-                                                        psq_st   ps_g1, 8(pOut2), 1, 0
-                                                    }
-#endif // clang-format on
-                                                }
-                                            }
-                                        }
+                                        CrossVec(&delta, &dir, &delta);
+                                        NormalizeVec3(&delta);
+                                        AxisAngleToMtx44(rotMtx, &delta, GetReflectionAngle(dot) * lbl_8029C978);
+                                        SubVec(&offset, (Vec *) actor, (Vec *) ((u8 *) anim + 0x38));
+                                        RotatePoint(&offset, &offset, rotMtx);
+                                        AddVec((Vec *) actor, (Vec *) ((u8 *) anim + 0x38), &offset);
                                     }
                                 }
                             }

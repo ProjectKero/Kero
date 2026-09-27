@@ -9,13 +9,11 @@ extern const f32 kDeltaVectorYZero; /* 0.0f: the direction's Y */
  * @note Size: 0x9C
  * @note Match: 100% (fuzzy)
  *
- * Writes the horizontal (XZ-plane) direction from `a` to `b` into `dst`,
- * with Y zeroed, normalized unless shorter than kNormalizeEpsilon.
+ * Writes the horizontal (XZ-plane) direction from `from` to `to` into
+ * `dir`, with Y zeroed, normalized unless shorter than kNormalizeEpsilon,
+ * and returns its length.
  */
-void ComputeNormalizedXZDelta(f32 *dst, void *a, void *b) {
-    Vec *dir = (Vec *) dst;
-    Vec *from = a;
-    Vec *to = b;
+f32 ComputeNormalizedXZDelta(Vec *dir, Vec *from, Vec *to) {
     f32 mag;
 
     dir->x = to->x - from->x;
@@ -25,4 +23,5 @@ void ComputeNormalizedXZDelta(f32 *dst, void *a, void *b) {
     if (mag >= kNormalizeEpsilon) {
         ScaleVec(dir, dir, kFloatOne / mag);
     }
+    return mag;
 }

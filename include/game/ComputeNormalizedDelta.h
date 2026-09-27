@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 
-f32 ComputeNormalizedDelta(f32 *out, f32 *a, f32 *b);
+f32 ComputeNormalizedDelta(Vec *out, Vec *a, Vec *b);
 
 #endif
