@@ -35,7 +35,17 @@ static u32 unk_8029C05C;
  * local rather than moved to dvd.h. */
 extern u32 g_maybeDvdDriverState[];
 
-
+/**
+ * @note Address: 0x800AE32C
+ * @note Size: 0x1A0
+ * @note Match: 97.34% (fuzzy)
+ *
+ * Per-frame reset and disc check: on a released reset button (after it was
+ * seen pressed) blanks the screen and resets the console unless a reset is
+ * already being handled. Unless `dvdState` is 1, shows the disc-error
+ * message for the current DVD state (the driver's own when `dvdState` is
+ * -1): cover open, no disc, wrong disc or retry.
+ */
 void PollForResetOrDiscError(s32 dvdState)
 {
     int msgType;
