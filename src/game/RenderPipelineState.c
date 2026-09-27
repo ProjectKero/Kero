@@ -640,7 +640,7 @@ s32 ResetRenderState(void) {
         MaybeSetSlotOption(i, SLOT_OPTION_K_ALPHA_SEL, 0x1C);
 
         stage = &g_renderState.tevStages[i];
-        flag = g_renderState.tevStages[i].indMaskB;
+        flag = stage->indMaskB;
         if (flag != 0) {
             stage->indMaskA = flag;
             stage->indMaskB = 0;
