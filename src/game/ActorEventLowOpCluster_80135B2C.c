@@ -499,10 +499,13 @@ void OpBitwiseOr(ActorEventRecord *dest, void *stack) {
  * Binary modulo: pops the divisor (top) then reads the dividend
  * (new top); if the divisor is 0, pushes INT_MAX (0x7FFFFFFF) as a
  * div-by-zero sentinel instead of trapping; otherwise computes
- * `dividend - (dividend/divisor)*divisor` (real modulo, not a single
- * `%` instruction - PowerPC has no integer-remainder opcode).
- * NonMatching: 8 raw bytes differ, a pure r4/r5 register-tiebreak in
- * the division/modulo/store sequence - real logic 100% confirmed.
+ * a real modulo (PowerPC has no integer-remainder opcode - MWCC
+ * expands `%` into its own divw/mullw/subf sequence).
+ *
+ * @note Match: 100% (TRUE) - writing the real `%` operator (instead of
+ * a manual `a - (a/b)*b` expansion, which left a r4/r5 register-
+ * tiebreak) let MWCC pick its own natural instruction sequence,
+ * matching retail exactly.
  */
 void OpModulo(ActorEventRecord *dest, void *stack) {
     s32 old = dest->argSlotIndex;
@@ -514,7 +517,7 @@ void OpModulo(ActorEventRecord *dest, void *stack) {
     if (divisor != 0) {
         s32 dividend = dest->argSlots[dest->argSlotIndex];
 
-        dest->argSlots[dest->argSlotIndex] = dividend - (dividend / divisor) * divisor;
+        dest->argSlots[dest->argSlotIndex] = dividend % divisor;
     } else {
         dest->argSlots[dest->argSlotIndex] = 0x7FFFFFFF;
     }
