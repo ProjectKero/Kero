@@ -64,6 +64,13 @@ def float_literal(v):
                 break
         except OverflowError:  # rounded past FLT_MAX at this precision
             continue
+    # everyday magnitudes read better in plain decimals (500.0f, not 5e+02f)
+    if 'e' in s and 1e-4 <= abs(v) < 1e9:
+        for d in range(0, 12):
+            t = '%.*f' % (d, v)
+            if struct.unpack('>f', struct.pack('>f', float(t)))[0] == v:
+                s = t
+                break
     if 'e' not in s and '.' not in s and 'inf' not in s and 'nan' not in s:
         s += '.0'
     return s + 'f'
@@ -140,7 +147,20 @@ def main():
         if re.search(r'\b%s\s*\(\s*r\d+\s*\)|\b%s@' % (n, n), text):
             sys.exit('%s: %s is used as an asm operand' % (unit, n))
 
-    addrs = sorted((syms[n][1], syms[n][2], n) for _, n in decls)
+    # the pool also holds constants this unit already writes as literals:
+    # size the range from everything retail's object for the unit references
+    sys.path.insert(0, 'tools')
+    import elfutil
+    retail_obj = 'build/GKREB2/obj/%s.o' % unit
+    referenced = set(n for _, n in decls)
+    if os.path.exists(retail_obj):
+        for name, value, size, info, shndx, secname in elfutil.list_symbols(retail_obj):
+            if secname.startswith('.text'):
+                for sym, _, _ in elfutil.read_relocations(retail_obj, shndx).values():
+                    if sym in syms and syms[sym][0] == '.sdata2':
+                        referenced.add(sym)
+                break
+    addrs = sorted((syms[n][1], syms[n][2], n) for n in referenced)
     start = addrs[0][0]
     end = max(a + s for a, s, _ in addrs)
     end = (end + 7) & ~7
