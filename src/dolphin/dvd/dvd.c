@@ -44,8 +44,8 @@ DVDCommandBlock* __DVDPopWaitingQueue();
 typedef void (*stateFunc)(DVDCommandBlock* block);
 stateFunc LastState;
 
-static DVDBB2 BB2 ATTRIBUTE_ALIGN(32);
-static DVDDiskID CurrDiskID ATTRIBUTE_ALIGN(32);
+static DVDBB2 BB2 __attribute__((aligned(32)));
+static DVDDiskID CurrDiskID __attribute__((aligned(32)));
 static DVDCommandBlock* executing;
 static DVDDiskID* IDShouldBe;
 static OSBootInfo* bootInfo;

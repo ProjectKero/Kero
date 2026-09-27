@@ -37,7 +37,7 @@ static u32 dbgActiveVoicesMax = 0;
 
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 3)
-u16 compressorTable[3360] ATTRIBUTE_ALIGN(32) = {
+u16 compressorTable[3360] __attribute__((aligned(32))) = {
 #else
 u16 compressorTable[3360] = {
 #endif

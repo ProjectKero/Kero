@@ -11,7 +11,6 @@
 #define ASM
 #endif
 
-#define ATTRIBUTE_ALIGN(num) __attribute__((aligned(num)))
 
 /* real SDK value, verbatim (pikmin2 include/Dolphin/OS/OSBootInfo.h) */
 #define OS_BOOTROM_ADDR 0x81300000
@@ -48,7 +47,7 @@ typedef struct ApploaderHeader {
     u32 reserved2;  /* _1C */
 } ApploaderHeader;
 
-static ApploaderHeader Header ATTRIBUTE_ALIGN(32);
+static ApploaderHeader Header __attribute__((aligned(32)));
 
 /**
  * @note Address: 0x800D43A4
