@@ -6,6 +6,7 @@
 #include "game/DrawItemListSetup.h"
 #include "game/RenderPipelineState.h"
 #include "game/TextureCacheEntry.h"
+#include "game/GameHeap.h"
 
 /* The LOD state GXGetTexObjLODAll reports for a texture object. */
 typedef struct TexLodParams {
@@ -109,4 +110,45 @@ TexObjCacheEntry *GetTexCacheEntryPtr(TexObjCache *cache, s32 index) {
  */
 s32 AddTexObjCacheEntry(TexObjCache *cache, void *data, TexImageDesc *desc) {
     return AddTexImage(cache, data, desc);
+}
+
+/**
+ * @note Address: 0x8012DC34
+ * @note Size: 0x74
+ * @note Match: 100% (fuzzy)
+ *
+ * Empties `cache`, freeing the image data of every entry that owns it
+ * (flags bit 0x80).
+ */
+void ClearTexObjCache(TexObjCache *cache) {
+    s32 i;
+
+    for (i = 0; i < cache->count; i++) {
+        if (cache->entries[i].flags & 0x80) {
+            GameHeapFree(cache->entries[i].data);
+        }
+    }
+    cache->count = 0;
+}
+
+static inline TexObjCache *HeapAllocTexObjCache(s32 size) {
+    return GameHeapAlloc(size);
+}
+
+/**
+ * @note Address: 0x8012DCA8
+ * @note Size: 0x64
+ * @note Match: 100% (fuzzy)
+ *
+ * Allocates an empty, zeroed cache with room for `capacity` entries.
+ */
+TexObjCache *AllocTexObjCache(s32 capacity) {
+    s32 size = (capacity << 6) + 8;
+    TexObjCache *cache = HeapAllocTexObjCache(size);
+
+    if (cache != NULL) {
+        memset(cache, 0, size);
+        cache->capacity = capacity;
+    }
+    return cache;
 }

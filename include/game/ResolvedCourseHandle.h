@@ -164,15 +164,15 @@ typedef struct CourseThemeRecord {
  *  - indexFixupRecord{Count,Offset}: `count` raw records, each resolved
  *    via the still-undecompiled AppendTextureCacheEntry(scene->field0x50,
  *    record) into a result whose own +0x1E count gates adding a
- *    generation-like bias (scene->field0x54's own +4 field) into
+ *    generation-like bias (scene->texObjCache->count) into
  *    every one of that many non-negative signed 16-bit slots in the
  *    result's own +0x20 sub-array (0x28-byte stride, +8 sub-offset) -
  *    the EXACT same idiom game/ParseResourceBlobAndComputeBounds.c's own
  *    pass 2 already documents for an near-identical record shape.
  *  - texCacheRecord{Count,Offset,Size}: `count` variable-size records
  *    (each one's own +8 field is its real byte size, +0x20-byte header),
- *    each registered via the still-undecompiled
- *    AddTexObjCacheEntry(scene->field0x54, record+0x20, record) - the
+ *    each registered via
+ *    AddTexObjCacheEntry(scene->texObjCache, record+0x20, record) - the
  *    SAME call shape game/ParseResourceBlobAndComputeBounds.c's own pass
  *    1 uses - result cached at scene->field0x6C.
  *  - eventScriptBlob{Offset,Size}: passed whole (no per-record loop here)

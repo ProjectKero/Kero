@@ -70,7 +70,6 @@
 #include "game/fn_800638D4.h"
 #include "game/fn_800B9B20.h"
 #include "game/fn_8012A53C.h"
-#include "game/fn_8012DC34.h"
 #include "game/ZeroSubObjectField4.h"
 #include "game/ActorEventRecord.h"
 #include "game/fn_80136408.h"
@@ -80,7 +79,6 @@
 #include "game/GameHeap.h"
 #include "game/AllocCounted128ByteArray.h"
 #include "game/AllocCounted48ByteArray.h"
-#include "game/AllocCounted64ByteArray.h"
 #include "game/AllocCountedArray.h"
 #include "game/AllocCountedWordArray.h"
 #include "game/AllocStreamBuffer.h"
@@ -883,7 +881,7 @@ extern Vec lbl_8014C9DC;
  * 3. Releases a batch of further owned sub-objects by field, each via its
  *    own dedicated releaser: +0x48 (ReleaseAllPoolNodesInArray),
  *    +0x50/+0x4C/+0x54/+0x58/+0x44/+0x60/+0x64 (fn_8012D744/fn_8012A53C/
- *    fn_8012DC34/ZeroSubObjectField4/ResetActorEventRecords/ResetRenderSlotLookupTable/
+ *    ClearTexObjCache/ZeroSubObjectField4/ResetActorEventRecords/ResetRenderSlotLookupTable/
  *    ResetActorMarkerQueue respectively), then unconditionally
  *    `fn_80136408()`, then +0x40 via `fn_8013AFD4` (only if non-NULL),
  *    then unconditionally `fn_800B9B20()`.
@@ -940,7 +938,7 @@ void ResetScene(void *scene) {
         ReleaseAllPoolNodesInArray(base->actorPool);
         fn_8012D744((s32 *) base->field0x50);
         fn_8012A53C((s32) base->shapeTable);
-        fn_8012DC34((s32) base->field0x54);
+        ClearTexObjCache(base->texObjCache);
         ZeroSubObjectField4((s32) base->spawnRecordTable);
         ResetActorEventRecords(base->eventRecords);
         ResetRenderSlotLookupTable(base->renderSlotLookupTable);
@@ -1072,7 +1070,7 @@ void ResetScene(void *scene) {
  *           extern in game/ActorTree.c)
  *   +0x4C   AllocCountedWordArray(0x200)      fn_8012A53C
  *   +0x50   fn_8012D754(0x200)                     fn_8012D744
- *   +0x54   AllocCounted64ByteArray(0x200)    fn_8012DC34
+ *   +0x54   AllocTexObjCache(0x200)           ClearTexObjCache
  *   +0x58   AllocCountedArray(0x40)           ZeroSubObjectField4
  *   +0x5C   AllocStreamBuffer()                (no release counterpart found)
  *   +0x60   AllocCounted48ByteArray(0x80)     ResetRenderSlotLookupTable
@@ -1164,7 +1162,7 @@ Scene *InitScene(void) {
         am->shapeTable = (void *) AllocCountedWordArray(0x200);
         am->field0x50 = fn_8012D754(0x200);
         am->spawnRecordTable = AllocCountedArray(0x40);
-        am->field0x54 = (void *) AllocCounted64ByteArray(0x200);
+        am->texObjCache = AllocTexObjCache(0x200);
         am->streamBuffer = AllocStreamBuffer();
         am->eventRecords = AllocActorEventRecords(4);
         am->renderSlotLookupTable = (void *) AllocCounted48ByteArray(0x80);
@@ -1178,7 +1176,7 @@ Scene *InitScene(void) {
         SetPoolNodeReleaseHook((s32) PoolNodeReleaseHook);
         SetPoolNodeListHead((s32) &am->poolNodeListHead);
         SetTexBindingCacheBase(am->field0x50);
-        SetTexObjCache(am->field0x54);
+        SetTexObjCache(am->texObjCache);
 
         memset(&am->views[0], 0, 0x3A0);
         am->activeView = &am->views[0];

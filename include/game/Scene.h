@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/RenderSlotKeyTable.h"
+#include "game/TexObjCache.h"
 #include "game/ActorMarkerQueue.h"
 #include <dolphin/mtx.h>
 #include "game/ActorEventRecord.h"
@@ -256,10 +257,9 @@ typedef struct Scene {
      * fn_8012D744 in game/ResetScene.c. Real struct/field
      * names/purpose of the 2 sub-arrays unconfirmed. */
     void *field0x50;
-    /* +0x54: AllocCounted64ByteArray(0x200) result, released via
-     * fn_8012DC34 in game/ResetScene.c. Real purpose
-     * unconfirmed - no external (non-Init/Reset) reader found. */
-    void *field0x54;
+    /* +0x54: the scene's loaded textures (g_renderState.texObjCache while
+     * it is active) */
+    TexObjCache *texObjCache;
     /* +0x58: the global actor-spawn-record table - header (count at own
      * +4, `ActorSpawnRecord[]` entries starting at own +0xC, confirmed
      * via game/AllocNextZeroedTableEntry.c) allocated via AllocCountedArray(0x40)

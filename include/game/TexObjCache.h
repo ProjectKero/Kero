@@ -47,5 +47,7 @@ typedef struct TexObjCache {
 
 TexObjCacheEntry *GetTexCacheEntryPtr(TexObjCache *cache, s32 index);
 s32 AddTexObjCacheEntry(TexObjCache *cache, void *data, TexImageDesc *desc);
+void ClearTexObjCache(TexObjCache *cache);
+TexObjCache *AllocTexObjCache(s32 capacity);
 
 #endif

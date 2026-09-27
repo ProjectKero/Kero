@@ -36,7 +36,7 @@ void fn_8012D744(s32 *arg0) {
  * per element is exactly 0xC4 bytes. Sole caller is
  * game/InitScene.c (`fn_8012D754(0x200)`, stored at
  * g_scene+0x50), same allocator shape/field-role convention as
- * game/AllocCounted64ByteArray.c's own sibling allocators. Real
+ * game/TexObjCache.c's own sibling allocators. Real
  * struct/field names unconfirmed.
  */
 void *fn_8012D754(s32 count) {

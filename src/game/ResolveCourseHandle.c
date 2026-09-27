@@ -64,10 +64,9 @@
  *    call, same "real but locally-dead" shape as this function's own
  *    `tableEntry` was from fn_800AD458's side before this fix).
  * 4) Reads 3 "generation"/bias words, one each from scene's own
- *    field0x54/field0x50/shapeTable sub-objects' own +4 field (all 3
+ *    texObjCache/field0x50/shapeTable sub-objects' own +4 field (all 3
  *    "Counted*Array"-style allocations per include/game/Scene.h) -
- *    used later as fix-up biases. This is the first confirmed external
- *    (non-Init/Reset) reader of scene->field0x54's own bytes.
+ *    used later as fix-up biases.
  * 5) Bulk-copies the raw blob's first 0x3C0 bytes into g_resolvedCourseHandle
  *    (the struct's own OLD backing name was a bare `lbl_80262718[0x3C0]`
  *    byte array - see include/game/ResolvedCourseHandle.h). The struct's
@@ -86,7 +85,7 @@
  *       the EXACT same call shape game/ParseResourceBlobAndComputeBounds.c's
  *       own pass 2 already documents for a near-identical record type -
  *       and, for each resolved result whose own +0x1E count is nonzero,
- *       adds the field0x54-derived bias into every one of that many
+ *       adds the texObjCache-derived bias into every one of that many
  *       non-negative signed 16-bit slots in the result's own +0x20
  *       sub-array (0x28-byte stride, +8 sub-offset).
  *    c) shapeRecord{Count,Offset,Size}: allocates+copies a
@@ -101,8 +100,8 @@
  *       +0xE u16 field. Result cached at scene->field0x68.
  *    d) texCacheRecord{Count,Offset,Size}: allocates+copies `count`
  *       variable-size records (each one's own +8 field is its real byte
- *       size, +0x20-byte header), each registered via the still-
- *       undecompiled AddTexObjCacheEntry(scene->field0x54, record+0x20,
+ *       size, +0x20-byte header), each registered via
+ *       AddTexObjCacheEntry(scene->texObjCache, record+0x20,
  *       record) - the SAME call shape game/ParseResourceBlobAndComputeBounds.c's
  *       own pass 1 uses. Result cached at scene->field0x6C.
  *    e) eventScriptBlob{Offset,Size}: allocates+copies the whole blob
@@ -113,7 +112,7 @@
  *       tracing that function's only real writer), THIS is the real
  *       actor-event bytecode container format.
  * 6) Frees the raw blob (GameHeapFree).
- * 7) Adds the field0x54-derived bias into every one of
+ * 7) Adds the texObjCache-derived bias into every one of
  *    g_resolvedCourseHandle's own `slotCount` `slotIds` entries - the
  *    SAME bias value used in step 5b above, confirmed via the same
  *    register staying live the whole function.
@@ -157,7 +156,7 @@
  * local, reused everywhere instead of the bare global name, to stop MWCC
  * recomputing the `lis/addi g_resolvedCourseHandle@ha/@l` address pair
  * fresh at every one of its ~14 use sites; (2) hoisting
- * `scene->field0x50`/`field0x54` into per-block locals declared
+ * `scene->field0x50`/`texObjCache` into per-block locals declared
  * right before their own loops (matching retail's own real "load once,
  * reuse across every iteration" shape) instead of re-reading the struct
  * field inline inside each loop body. A real decomp-permuter run
@@ -202,7 +201,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
 
     raw = LoadDvdAssetEntry(path, &rawSize);
 
-    indexBias = M2C_FIELD(scene->field0x54, u32 *, 4);
+    indexBias = scene->texObjCache->count;
     field50Bias = M2C_FIELD(scene->field0x50, u32 *, 4);
     shapeTableGeneration = scene->shapeTable->count;
 
@@ -273,7 +272,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
     if (ch->texCacheRecordCount != 0) {
         u32 count = ch->texCacheRecordCount;
         u32 size = ch->texCacheRecordSize;
-        void *field54 = scene->field0x54;
+        TexObjCache *texObjCache = scene->texObjCache;
         u8 *texCacheBlobRaw = (u8 *) raw + ch->texCacheRecordOffset;
         u8 *texCacheBlob = (u8 *) GameHeapAlloc(size);
         TexImageDesc *image;
@@ -282,7 +281,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
         image = (TexImageDesc *) texCacheBlob;
 
         for (i = 0; i < (s32) count; i++) {
-            AddTexObjCacheEntry(field54, image + 1, image);
+            AddTexObjCacheEntry(texObjCache, image + 1, image);
             image = (TexImageDesc *) ((u8 *) image + image->size) + 1;
         }
         scene->field0x6C = texCacheBlob;
