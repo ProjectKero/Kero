@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "main.h"
 #include "game/SaveSlotSelectState.h"
 #include "game/Scene.h"
 #include "game/GameState.h"
@@ -18,7 +19,6 @@
 #include "game/sweep/fn_800BA768.h"
 #include "game/sweep_800BEC50.h"
 
-extern s32 g_frameUpdateSuspended;
 #include "game/DrawSaveScreenTextCrawl.h"
 extern void *lbl_80169B4C[6]; /* per-language message-pointer-table base array, see game/SaveSlotSelectState.c's own extern comment */
 

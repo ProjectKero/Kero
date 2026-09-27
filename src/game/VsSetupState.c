@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
+#include "main.h"
 #include "game/InitVsSetupState.h"
 #include "game/DrawVsSetupWizard.h"
 #include "game/UpdateVsSetupWizard.h"
 
 
-extern s32 g_frameUpdateSuspended;
 
 /**
  * @note Address: 0x8007D6CC

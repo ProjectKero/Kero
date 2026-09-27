@@ -81,19 +81,8 @@
 /* Real shared fade-overlay struct - see include/game/ScreenFadeOverlay.h
  * for the full confirmed field map (kind/easingType/elapsed/duration/etc). */
 
-/* Real "suppress in-game text/pad rendering, per-state update, and normal
- * VI frame-swap" guard flag (named g_frameUpdateSuspended - see
- * game/MainLoop.c's own comment for the full cross-file confirmation) -
- * same global game/MainLoop.c's own `if (g_frameUpdateSuspended == 0)`
- * checks (confirmed via relocation ground truth: this file's own 2 guard
- * checks resolve to g_frameUpdateSuspended, NOT g_padRumbleChannels - a real bug,
- * conflating it with the unrelated global below, that raw_bytes_match's
- * relocation-aware diff caught after a naive mnemonic-only diff missed it
- * entirely). */
-extern s32 g_frameUpdateSuspended;
-/* Real per-loading-stage-machine result cache for InitPadRumbleChannelTable - a genuinely
- * separate global from g_frameUpdateSuspended above, confirmed via the same
- * relocation ground truth (only case 8's store resolves here). */
+/* Result cache for InitPadRumbleChannelTable (a separate global from
+ * g_frameUpdateSuspended). */
 
 /* The language each boot language-select choice sets (cursor 0 -> 1,
  * cursor 1 -> 2). Wrapped in a struct so the local copy is one
@@ -348,8 +337,6 @@ void RunBootSequence(void) {
 
 extern SaveSlotData* lbl_8029C03C;
 extern s32 g_textClearColor;   /* CONFIRMED via game/RenderPipelineState.c's own SetCopyClearParams(u32 clearMode, f32 b, s32 c): this is the `c` arg, stored verbatim into g_renderState.clearColor. Every confirmed write site (here, game/LevelState.c's per-level init, game/LevelStateExit.c's per-level exit) sets it to 0 (black); never observed non-zero. */
-extern s32 g_frameUpdateSuspended; /* CONFIRMED (relocation ground truth, see game/GameBoot.c's own comment) as the same global gating every "if (X == 0)" per-frame draw/update guard project-wide (game/GameBoot.c, game/BocapState_2.c, game/PicwickState_2.c, game/VsSetupState.c, game/ShopStateUpdate.c, game/LevelStateUpdate.c). Here specifically: while non-zero, MainLoop skips the text-target set, the entire per-state update+transition dispatch, and the normal VI-wait/frame-swap - instead just polling ShowDiscErrorMessage(-1) every "frame" (which itself no-ops unless the DVD driver is actually in an error state). CONFIRMED specifically disc-error-driven, not a broader "system suspended" condition: the real setter is game/DvdDriveStatusThread.c's DvdDriveStatusThreadMain, a background thread (started below via StartDvdDriveStatusThread) that polls DVDGetDriveStatus() and sets this to 1 on a real drive-attention status (no disk/cover open/wrong disk/retry/fatal error), clearing it back to 0 once the drive reports normal again. */
-extern s32 g_useAsyncDvdRead; /* reset to 0 (plain-sync default) once at boot below, right before RunBootSequence - see game/DvdReadMode.c's own extern comment for the confirmed polarity/full evidence chain */
 extern s8 lbl_8029C07C; /* purpose unconfirmed - adjacent .sbss field to g_resetComboHoldCounter/g_frameTimeNeedsReset, zeroed alongside them at boot here, but never read or written anywhere else in decompiled code found so far */
 extern s8 lbl_8029C07D; /* purpose unconfirmed - see lbl_8029C07C's own comment; same situation */
 

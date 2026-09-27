@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "main.h"
 #include "game/Scene.h"
 #include "m2c_macros.h"
 #include "game/ShopMenuGrid.h"
@@ -181,7 +182,6 @@
  */
 void UpdateShopState(s32 arg) {
     extern void *lbl_8029C0D0; /* shop state block, see game/ShopState.c */
-    extern s32 g_frameUpdateSuspended;   /* real, project-wide "suppress this frame's draw" gate - purpose beyond that unconfirmed */
     extern TexturedRect lbl_8016B75C[0x35]; /* .data, a real 0x35-entry TexturedRect atlas table (0x10-byte stride == sizeof(TexturedRect) exactly) - confirmed while landing game/fn_80065680.c/game/ShopGridBadgeDraw.c, which both index this same table; per-entry real meaning still otherwise unconfirmed */
 
 

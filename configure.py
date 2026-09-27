@@ -639,8 +639,9 @@ config.libs = [
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
-            Object(NonMatching, "game/main.c"),  # one retail TU: main, the DVD drive-status thread and the disc-error message share one .sdata2 pool
+            Object(Matching, "game/main.c"),
             Object(NonMatching, "game/sweep_data/sweep_data_80143640.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
+            Object(NonMatching, "game/sweep_data/sweep_data_8014CA00.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/GameStates.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/GameStates_3.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/GameStates_2.c", extra_cflags=["-sdata 0", "-sdata2 0"]),

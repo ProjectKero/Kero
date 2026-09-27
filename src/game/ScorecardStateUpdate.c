@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "main.h"
 #include "game/Scene.h"
 #include "game/GameState.h"
 #include "game/DrawGradientQuad.h"
@@ -15,7 +16,6 @@
 #include "game/LanguageStringTables.h"
 #include "game/fn_80075838.h"
 
-extern s32 g_frameUpdateSuspended;
 extern u8 lbl_8016C9B0[0x320]; /* claimed data table, see game/sweep_data/sweep_data_8016A5F8.c - real field layout not recovered, used here purely as a TexturedRect-shaped quad source */
 #include "game/ScreenFadeOverlay.h"
 #include "game/DolphinRuntimeState.h"

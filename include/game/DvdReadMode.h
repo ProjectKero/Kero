@@ -16,6 +16,8 @@
  * the duration of its own DVD asset-loading phase, then calls
  * SetSyncDvdRead() afterward to restore the default. See
  * game/DvdReadMode.c's own extern comment for the full resolved evidence. */
+extern BOOL g_useAsyncDvdRead;
+
 void SetSyncDvdRead(void);
 void SetDvdReadMode(s32 useAsync);
 

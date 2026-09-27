@@ -180,7 +180,6 @@ extern const f32 lbl_8029C96C;
  * file-scope one with a different type, so neither declaration is kept at
  * file scope here - each function below carries its own function-local
  * extern with its own real type. */
-extern s32 g_frameUpdateSuspended;
 
 
 

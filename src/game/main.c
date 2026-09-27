@@ -23,11 +23,13 @@ void main(void)
     OSPanic("main.c", 46, "End of KeroKeroKingDX");
 }
 
-volatile BOOL g_resetInProgress;
-BOOL g_resetButtonPressed;
-static u32 unk_8029C054;
+/* Defined in reverse address order: MWCC lays out .sbss backwards. */
+BOOL g_bootSaveLoaded;
 volatile BOOL g_resetHandled;
-static u32 unk_8029C05C;
+BOOL g_useAsyncDvdRead;
+BOOL g_resetButtonPressed;
+volatile BOOL g_resetInProgress;
+volatile BOOL g_frameUpdateSuspended;
 
 /* actual object is a 0x4328-byte DVD driver state block; only index[1] is
  * touched here (the active DVD_STATE_* code, dolphin/dvd.h) - not a
@@ -35,10 +37,55 @@ static u32 unk_8029C05C;
  * local rather than moved to dvd.h. */
 extern u32 g_maybeDvdDriverState[];
 
+/* Draws the disc-error screen for DVD state `code` (the driver's own when
+ * -1): cover open, no disc, wrong disc or retry. Other states draw nothing. */
+static inline void DrawDiscErrorScreen(s32 code) {
+    int i;
+    int msgType;
+
+    if (code == -1) {
+        code = g_maybeDvdDriverState[1];
+    }
+    switch (code) {
+    case DVD_STATE_COVER_OPEN:
+        msgType = 0;
+        break;
+    case DVD_STATE_NO_DISK:
+        msgType = 1;
+        break;
+    case DVD_STATE_WRONG_DISK:
+        msgType = 2;
+        break;
+    case DVD_STATE_RETRY:
+        msgType = 3;
+        break;
+    default:
+        return;
+    }
+
+    g_frameStartRetraceCount = g_retraceCount;
+
+    SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, 1.0f, 0);
+    ResetRenderState();
+    SetTextRenderState();
+    SetFontAtlas(0);
+
+    for (i = 0; i < 5; i++) {
+        char *line = g_sysMessageStringTable.rows[GetLanguage()][msgType][i];
+        if (line) {
+            DrawTextLine(0xb0, 0xd2 + i * 0x18, 0x12, line, -1);
+        }
+    }
+
+    RestoreRenderState();
+    FinishFrameCopy();
+    SwapFrameBuffer();
+}
+
 /**
  * @note Address: 0x800AE32C
  * @note Size: 0x1A0
- * @note Match: 97.34% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Per-frame reset and disc check: on a released reset button (after it was
  * seen pressed) blanks the screen and resets the console unless a reset is
@@ -48,11 +95,6 @@ extern u32 g_maybeDvdDriverState[];
  */
 void PollForResetOrDiscError(s32 dvdState)
 {
-    int msgType;
-    s32 state;
-    int i, id, counter;
-    char* row;
-
     if (g_resetButtonPressed) {
         if (!OSGetResetButtonState()) {
             g_resetInProgress = 1;
@@ -73,55 +115,10 @@ void PollForResetOrDiscError(s32 dvdState)
         return;
     }
 
-    state = dvdState;
-    if (state == -1) {
-        state = g_maybeDvdDriverState[1];
-    }
-    switch (state) {
-    case DVD_STATE_COVER_OPEN:
-        msgType = 0;
-        break;
-    case DVD_STATE_NO_DISK:
-        msgType = 1;
-        break;
-    case DVD_STATE_WRONG_DISK:
-        msgType = 2;
-        break;
-    case DVD_STATE_RETRY:
-        msgType = 3;
-        break;
-    default:
-        goto skip_update;
-    }
-
-    g_frameStartRetraceCount = g_retraceCount;
-
-    SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, 1.0f, 0);
-    ResetRenderState();
-    SetTextRenderState();
-    SetFontAtlas(0);
-
-    row = (char*) &g_sysMessageStringTable + msgType * 0x14;
-
-    for (i = 0, counter = 0, id = 0xd2; i < 5; i++) {
-        int language = GetLanguage();
-        char* line = *(char**) (row + language * 0x64 + counter);
-        if (line) {
-            DrawTextLine(0xb0, id, 0x12, line, -1);
-        }
-        id += 0x18;
-        counter += 4;
-    }
-
-    RestoreRenderState();
-    FinishFrameCopy();
-    SwapFrameBuffer();
-
-skip_update:
+    DrawDiscErrorScreen(dvdState);
     g_retraceCount = VIGetRetraceCount();
 }
 
-extern s32 g_frameUpdateSuspended;
 
 /**
  * @note Address: 0x800AE4CC
@@ -215,25 +212,17 @@ void Nop_800AE5B0(void) {
 /**
  * @note Address: 0x800AE5B4
  * @note Size: 0x12C
- * @note Match: 98.84% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * Real logic near-identical to PollForResetOrDiscError's own disc-error-
- * message drawing block (same -1 sentinel reload, same DVD_STATE_* ->
- * msgType mapping, same 5-line draw loop) but a real standalone function
- * called directly from MainLoop/GameBoot's reset-in-progress path, not via
- * the SetDvdStreamStatusCallback hook - confirmed via disasm, not just
- * size/shape similarity. Real name unconfirmed.
- *
- * Was missing the `g_frameStartRetraceCount = g_retraceCount;` line
- * PollForResetOrDiscError's own copy of this block has (a real bug, not
- * a scheduling tie - confirmed via retail's relocation table showing a
- * g_frameStartRetraceCount store right after the g_retraceCount load,
- * absent from this compile entirely); adding it dropped the gap from
- * 119 to 91 raw_bytes_match diffs. */
+ * Draws the disc-error screen for DVD state `code` (the driver's own when
+ * -1), for MainLoop and the boot sequence while the drive needs attention.
+ * The same logic as DrawDiscErrorScreen, which PollForResetOrDiscError
+ * inlines; retail has the two as separate copies (routing this through the
+ * helper changes its branch layout).
+ */
 void ShowDiscErrorMessage(s32 code) {
+    int i;
     int msgType;
-    int i, id, counter;
-    char* row;
 
     switch (code == -1 ? g_maybeDvdDriverState[1] : code) {
     case DVD_STATE_COVER_OPEN:
@@ -259,16 +248,11 @@ void ShowDiscErrorMessage(s32 code) {
     SetTextRenderState();
     SetFontAtlas(0);
 
-    row = (char*) &g_sysMessageStringTable + msgType * 0x14;
-
-    for (i = 0, counter = 0, id = 0xd2; i < 5; i++) {
-        int language = GetLanguage();
-        char* line = *(char**) (row + language * 0x64 + counter);
+    for (i = 0; i < 5; i++) {
+        char *line = g_sysMessageStringTable.rows[GetLanguage()][msgType][i];
         if (line) {
-            DrawTextLine(0xb0, id, 0x12, line, -1);
+            DrawTextLine(0xb0, 0xd2 + i * 0x18, 0x12, line, -1);
         }
-        id += 0x18;
-        counter += 4;
     }
 
     RestoreRenderState();

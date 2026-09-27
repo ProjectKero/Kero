@@ -5,11 +5,8 @@
 #include "game/game.h"
 #include "game/GameSystem.h"
 #include "game/StreamBuffer.h"
+#include "game/DvdReadMode.h"
 
-/* See game/StreamBuffer.c's own extern comment for the full resolved
- * evidence chain - confirmed at both this file's own real call sites too:
- * retail takes the ASYNC path when nonzero, SYNC when zero. */
-extern BOOL g_useAsyncDvdRead;
 extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
 
 /**

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "main.h"
 #include "game/GameSettings.h"
 #include "game/OptionsMenu.h"
 #include "game/Message.h"
@@ -1666,7 +1667,6 @@ s32 FrontEndForwardToTitleScreen(void) {
     return FRONT_END_PHASE_TITLE_SCREEN;
 }
 
-extern void *lbl_8029C05C; /* real meaning unconfirmed - gates the PAD_BUTTON_START "skip this wait step" shortcut below */
 
 /**
  * @note Address: 0x80024858
@@ -1703,7 +1703,7 @@ extern void *lbl_8029C05C; /* real meaning unconfirmed - gates the PAD_BUTTON_ST
  * for item->promptScale (advanced by a fixed rate each call) to reach a
  * per-cursor threshold (waits[item->cursor], all 5.0f) OR for the
  * player to hold PAD_BUTTON_START (a real "hold Start to skip" shortcut,
- * gated by the still-unconfirmed lbl_8029C05C); 2/7/12 = a SECOND widget
+ * gated by the still-unconfirmed g_bootSaveLoaded); 2/7/12 = a SECOND widget
  * setup, this time fading to black;
  * 3/8/13 = wait for g_screenFadeOverlay's own elapsed>=duration, then reset
  * promptScale; 4/9/14 = advance promptScale toward a fixed 1.0f
@@ -1751,7 +1751,7 @@ s32 RunFrontEndLoadSequence(FrontEndState *item, PadSlot *pad, f32 elapsedSecond
         if (item->promptScale > waits[item->cursor]) {
             goto advance_substep;
         }
-        if (lbl_8029C05C != NULL && (pad->held & PAD_BUTTON_START)) {
+        if (g_bootSaveLoaded && (pad->held & PAD_BUTTON_START)) {
             goto advance_substep;
         }
         return -1;

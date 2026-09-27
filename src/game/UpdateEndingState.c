@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "main.h"
 #include "game/UpdateEndingState.h"
 #include "game/Message.h"
 #include "game/RenderPipelineState.h"
@@ -11,7 +12,6 @@
 #include "game/SetTevPresetA.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/GetEndingStateByte.h"
-extern volatile BOOL g_frameUpdateSuspended;
 extern void fn_8009FC0C(void *blob, s32 elapsedFrames); /* still-undecompiled, real 0x3F8-byte "advance ending sub-state" body */
 extern u8 lbl_80172D20[0x338]; /* real per-variant name-banner uvRect/position table (2 variants, real record layout unconfirmed) */
 

@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
+#include "main.h"
 #include "game/fn_8008AF9C.h"
 #include "game/UpdateBottleCapGallery.h"
 #include "game/BottleCapState.h"
 
 
-extern s32 g_frameUpdateSuspended;
 
 /**
  * @note Address: 0x8008AF50

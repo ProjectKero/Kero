@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "main.h"
 #include <stdio.h>
 #include "game/UpdateSoundTestState.h"
 #include "game/Message.h"
@@ -28,7 +29,6 @@
 #include "game/ConfigurePadRepeatState.h"
 #include "game/Color4f.h"
 
-extern volatile BOOL g_frameUpdateSuspended;
 extern s16 g_nextGameStateIndex;
 extern s32 g_gameStateFlags;
 

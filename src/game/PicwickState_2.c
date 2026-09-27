@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
+#include "main.h"
 #include "game/PicwickState.h"
 #include "game/UpdatePicwickScreenFrame.h"
 #include "game/DrawPicwickScreenFrame.h"
 
 
-extern s32 g_frameUpdateSuspended;
 
 /**
  * @note Address: 0x8005B45C

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "main.h"
 #include "game/InitSlideshowState.h"
 #include "game/UpdateSlideshowState.h"
 #include "game/GameSystem.h"
@@ -12,7 +13,6 @@
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/PadTriggerPopupManager.h"
 #include "game/sweep_800BEC50.h"
-extern volatile BOOL g_frameUpdateSuspended;
 typedef s32 (*SlideshowSubStateFunc)(void *ctx, PadSlot *pad);
 extern SlideshowSubStateFunc lbl_8016D680[6]; /* real sub-state dispatch table, indexed by the state blob's own +0 byte */
 #include "game/fn_800BEC88.h"

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "main.h"
 #include "game/Scene.h"
 #include "game/Actor.h"
 #include "game/UpdateVsArenaState.h"
@@ -26,7 +27,6 @@
 #include "game/SharedConstants.h"
 
 
-extern s32 g_frameUpdateSuspended; /* real, project-wide "suppress this frame's own draw" gate - see game/UpdateGashaponState.c's own comment */
 #include "game/DrawVsArenaItemShop.h"
 #include "game/DolphinRuntimeState.h"
 extern TexturedRect lbl_802509C8[0x3B]; /* real backing storage: game/sweep_data/sweep_data_8024B138.c's own `u8 lbl_802509C8[0x3B0]` (0x3B0/sizeof(TexturedRect)==0x3B) - this function only ever reads index 0, the scrolling background's single source tile (same idiom as game/UpdateGashaponState.c's own lbl_8016C688[0x12]) */

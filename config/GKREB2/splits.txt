@@ -18,7 +18,7 @@ game/GameStates.c:
 	.data       start:0x80164600 end:0x8016472C
 
 game/sweep_data/sweep_data_80143640.c:
-	.rodata     start:0x80143640 end:0x801638B0
+	.rodata     start:0x80143640 end:0x8014C9E8
 
 game/FormatLangSuffixedFilename.c:
 	.text       start:0x800056C0 end:0x80005724
@@ -1584,11 +1584,15 @@ game/ResetIndexedArraySlot.c:
 
 game/main.c:
 	.text       start:0x800AE2D4 end:0x800AE6E0
-	.sbss       start:0x8029C04C end:0x8029C060
+	.rodata     start:0x8014C9E8 end:0x8014CA00
+	.sbss       start:0x8029C048 end:0x8029C060
 	.sdata2     start:0x8029ED28 end:0x8029ED38
 
 game/OSInternalStateGap1a.c:
 	.sbss       start:0x8029C060 end:0x8029C1C0
+
+game/sweep_data/sweep_data_8014CA00.c:
+	.rodata     start:0x8014CA00 end:0x801638B0
 
 game/StartDvdDriveStatusThread.c:
 	.text       start:0x800AE6E0 end:0x800AE754

@@ -33,21 +33,6 @@ void ResetStreamBufferCache(StreamBuffer *self) {
     self->cachedReadPtr = NULL;
 }
 
-/* Selects between ServiceStreamBuffer's sync (DVDReadPrio) and async
- * (DVDReadAsyncPrio) DVD read path: confirmed via direct disasm of all 3
- * real call sites (this file + 2 in game/ServiceLargeStreamBuffer.c) that retail takes
- * the ASYNC path when this flag is NONZERO and the SYNC path when it's
- * zero - hence the name (was g_useSyncDvdRead, backwards from this
- * confirmed polarity, renamed 2026-09-05). RESOLVED: game/DvdReadMode.c's
- * SetSyncDvdRead/SetDvdReadMode (formerly SetAsyncDvdRead/SetDvdReadMode)
- * were cross-checked against this disasm and are consistent, not
- * conflicting - see that file's own extern comment for the full evidence
- * chain (every real caller of SetDvdReadMode(1) wants the async+polling
- * path specifically because the polling loop below services
- * g_dvdStreamStatusCallback, letting a lengthy loading-screen read detect a
- * disc error while it waits; SetSyncDvdRead() restores the plain-sync
- * default afterward). */
-extern BOOL g_useAsyncDvdRead;
 extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
 
 /* TRUE 100% (raw_bytes_match: IDENTICAL). Landed via 3 stacked real fixes
