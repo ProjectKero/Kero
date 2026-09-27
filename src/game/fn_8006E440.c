@@ -28,7 +28,7 @@ extern u8 lbl_8016C378[0x48]; /* .data, shared UI record used here both as a tex
 /**
  * @note Address: 0x8006E440
  * @note Size: 0x4BC
- * @note Match: 66.72% (fuzzy)
+ * @note Match: 66.70% (fuzzy)
  *
  * Real 2-argument signature confirmed via its sole real caller,
  * game/MaybeReleaseObjectPoolNodes.c's own `InitObjectPoolNodes`
@@ -50,10 +50,10 @@ extern u8 lbl_8016C378[0x48]; /* .data, shared UI record used here both as a tex
  *    `LayoutGlyphCellsLfLines`/`LayoutGlyphCellsCrLines`, own fixed
  *    x/y/lineHeight per variant) from `g_activeFrogRosterTable[i]`'s
  *    string into the record's own +0x8/+0x188 glyph-cell buffers,
- *    selected by `mode` (0/1/3/4 each a distinct layout, 2 and
- *    anything else zeroing both records' own leading flag byte
- *    instead) - the laid-out cell count is stashed into the record's
- *    own +0x4/+0x5 bytes.
+ *    selected by `mode` (0/1/3/4 each a distinct layout; `mode==2`
+ *    and anything outside 0-4 instead zero both records' own leading
+ *    flag byte) - the laid-out cell count is stashed into the
+ *    record's own +0x4/+0x5 bytes.
  * 3) Reads the current font atlas's own +0x18 field into a shared
  *    UI record (`lbl_8016C378+0x28`), then registers `g_renderState`'s
  *    own +0x1168 message-texture-cache base via
@@ -66,8 +66,12 @@ extern u8 lbl_8016C378[0x48]; /* .data, shared UI record used here both as a tex
  *    a Mtx33 into the record's own +0x308 field, copies its own
  *    +0x38/+0x3c/+0x40 words into the record's own +0x32c/+0x330/
  *    +0x334, and ORs 2 flag bits into its own +0x10 word. Then lays
- *    out the SAME 5 `mode`-selected text variants as step 2, this
- *    time from `g_activeStockedItemTable[i]`.
+ *    out the same 5 layout variants as step 2 from
+ *    `g_activeStockedItemTable[i]`, but with a DIFFERENT `mode`
+ *    mapping (confirmed independently against disasm): `mode==2`
+ *    gets a real layout here (step 2 zeroes instead), and the
+ *    layout bodies `mode==1`/`mode==2` select are swapped relative
+ *    to step 2's own `mode==1`/implicit-zero mapping.
  * 5) Loads the "hand" MSF DVD asset (`fn_800ABFE0(g_scene,
  *    &g_handMsfPath, "hand")`) into `ctx+0x3cc`, sets 2 flag words on
  *    the result and 3 float fields on `ctx` itself to fixed values,
@@ -80,13 +84,19 @@ extern u8 lbl_8016C378[0x48]; /* .data, shared UI record used here both as a tex
  * callee/branch/offset confirmed against disasm, but the real struct
  * layout of `ctx`'s own records and the 2 allocated sub-objects is
  * not independently understood - kept as raw offsets, same bar as
- * game/DrawItemListSetup.c's own sibling cluster. 66.72% fuzzy,
+ * game/DrawItemListSetup.c's own sibling cluster. 66.70% fuzzy,
  * NonMatching: written as a real per-mode `switch` (dense 0-4),
  * which MWCC compiles via a jump table - retail's own dispatch is a
- * cmp-chain (no jump table at all), so the codegen shape diverges
- * substantially downstream of each dispatch point; a faithful
- * if/else-if rewrite matching retail's exact chain shape is the next
- * step, not attempted this pass given the function's size.
+ * cmp-chain (no jump table at all). Tried a literal if/else-if
+ * rewrite matching retail's exact chain shape; it made codegen
+ * WORSE (53.0% fuzzy, more mismatches) - MWCC's own optimizer
+ * restructures the if-chain differently from both the switch and
+ * retail's real shape, so this isn't a source-level lever with this
+ * compiler; reverted to the switch. Real, confirmed logic fix
+ * landed instead: the 2nd loop's `mode`-to-layout mapping had 3
+ * bodies cross-swapped relative to retail (re-derived from the exact
+ * branch targets, not guessed) - a genuine behavior bug now fixed,
+ * independent of the match-percent residual.
  */
 void fn_8006E440(void *node, s32 mode) {
     u8 *ctx = (u8 *) node;
@@ -172,18 +182,18 @@ void fn_8006E440(void *node, s32 mode) {
             rec[0x5] = (u8) LayoutGlyphCellsLfLines(cellsB, text, 0x25, 0x4b, 0x15);
             break;
         case 1:
+            rec[0x4] = (u8) LayoutGlyphCells(cellsA, text, 0x3e, 0x18a);
+            rec[0x5] = (u8) LayoutGlyphCells(cellsB, text, 0x40, 0x19f);
+            break;
+        case 2:
             rec[0x4] = (u8) LayoutGlyphCells(cellsA, text, 0x36, 0x170);
             rec[0x5] = (u8) LayoutGlyphCellsLfLines(cellsB, text, 0x36, 0x185, 0x15);
             break;
         case 3:
-            rec[0x4] = (u8) LayoutGlyphCells(cellsA, text, 0x3e, 0x18a);
-            rec[0x5] = (u8) LayoutGlyphCells(cellsB, text, 0x40, 0x19f);
-            break;
-        case 4:
             rec[0x4] = (u8) LayoutGlyphCells(cellsA, text, -0x45, -0x11);
             rec[0x5] = (u8) LayoutGlyphCellsCrLines(cellsB, text, -0x45, 0xb, 0x18);
             break;
-        case 2:
+        case 4:
             rec[0x4] = 0;
             rec[0x5] = (u8) LayoutGlyphCells(cellsB, text, 0x40, 0x17c);
             break;
