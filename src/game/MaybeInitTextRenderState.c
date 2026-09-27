@@ -60,7 +60,7 @@ typedef struct TextWindowState {
     DrawGlyphParams line2Params;     /* 0x328, ends 0x334 */
 } TextWindowState;
 
-extern const f32 lbl_8029F744; /* real z-depth-like constant this cluster passes as MaybeDrawGlyphQuads's own `fc` arg - same role as Message.c's own internal lbl_8029F3E0, different value */
+const f32 lbl_8029F744 = 10.0f; /* real z-depth-like constant this cluster passes as MaybeDrawGlyphQuads's own `fc` arg - same role as Message.c's own internal lbl_8029F3E0, different value */
 
 /**
  * @note Address: 0x800CE8A0
