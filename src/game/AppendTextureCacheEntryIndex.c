@@ -3,8 +3,6 @@
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/AppendTextureCacheEntry.h"
 
-extern const f32 lbl_8029FDA0; /* 255.0f */
-extern const f32 lbl_8029FDA4; /* 1.0f */
 
 /**
  * @note Address: 0x8012D560
@@ -67,7 +65,7 @@ void *AppendTextureCacheEntryIndex(void *base, void *src) {
         }
 
         {
-            u8 byte = (u8) (s32) ((lbl_8029FDA4 - *(f32 *) (slot + 0x14)) * lbl_8029FDA0);
+            u8 byte = (u8) (s32) ((1.0f - *(f32 *) (slot + 0x14)) * 255.0f);
             slot[0x3] = byte;
             slot[0xf] = byte;
         }
@@ -115,7 +113,7 @@ void *AppendTextureCacheEntry(void *base, void *src) {
         }
 
         {
-            u8 byte = (u8) (s32) ((lbl_8029FDA4 - *(f32 *) (slot + 0x14)) * lbl_8029FDA0);
+            u8 byte = (u8) (s32) ((1.0f - *(f32 *) (slot + 0x14)) * 255.0f);
             slot[0x3] = byte;
             slot[0xf] = byte;
         }
