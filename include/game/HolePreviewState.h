@@ -59,7 +59,7 @@ void UpdateHolePreviewState(s32 elapsedFrames);
  *     else world-mapped to try yet); else if the "rounds played" counter
  *     at +0x3A has hit 15 AND the tutorial-completed bit (+0x42 & 0x40)
  *     is still clear, sets state->pendingAction = 2 (nudge the tutorial);
- *     otherwise requests GAME_STATE_COURSE_SELECT (3).
+ *     otherwise requests GAME_STATE_FUV (3).
  *   mode 1 (VS Arena) - confirm unconditionally requests GAME_STATE_VS_ARENA
  *     (20) - THE confirmed 19->20 edge.
  *   A fresh B press unconditionally requests nextState 11

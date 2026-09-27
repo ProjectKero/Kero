@@ -66,7 +66,7 @@ extern const f32 lbl_8029D3FC; /* -4.5 */
  * @note Size: 0x688
  * @note Match: 80.35% (fuzzy)
  *
- * GAME_STATE_COURSE_SELECT (3)'s real init. Allocates+zeroes the 0x230-byte
+ * GAME_STATE_FUV (3)'s real init. Allocates+zeroes the 0x230-byte
  * CourseSelectState blob, resets the scene/font atlases (same
  * shell as game/CharacterSelectState.c's own Init), preloads this screen's
  * asset tables via fn_800AD458, then does the REAL 3D CAROUSEL SETUP:
@@ -116,7 +116,7 @@ extern const f32 lbl_8029D3FC; /* -4.5 */
  * than guessed. Not byte-tuned against retail (honest first-cut landing,
  * same bar as game/UpdateVsArenaSetupState.c).
  */
-void InitCourseSelectState(void) {
+void InitFuvState(void) {
     Scene *scene = g_scene;
     CourseSelectState *state;
     void *primaryActor;

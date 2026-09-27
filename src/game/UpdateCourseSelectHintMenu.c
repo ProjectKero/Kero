@@ -29,7 +29,7 @@
  * @note Size: 0x114
  * @note Match: 84.99% (fuzzy)
  *
- * GAME_STATE_COURSE_SELECT (3)'s substep-1 handler (lbl_8016850C[3+1]) -
+ * GAME_STATE_FUV (3)'s substep-1 handler (lbl_8016850C[3+1]) -
  * was fn_800463D4. One-time phase-entry setup opens a 4-line hint/message
  * box widget via `SetupHubTransitionHintWidget(7, 0, fn_800B9B10(9))` (kind 7: see
  * game/SetupHubTransitionHintWidget.c's own already-decompiled kind switch - box position
@@ -38,7 +38,7 @@
  * (game/UpdateCourseSelectHintSubmenu.c uses kind 8,
  * game/UpdateCourseSelectHintCategoryBrowser.c uses kind 9/dynamic) -
  * together these 3 substeps form one hint/tutorial menu tree reachable
- * from GAME_STATE_COURSE_SELECT (exact real trigger/entry point and
+ * from GAME_STATE_FUV (exact real trigger/entry point and
  * on-screen text not identified - only the widget plumbing is confirmed
  * via ground-truth disasm).
  *

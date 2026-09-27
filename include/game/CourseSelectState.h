@@ -4,10 +4,10 @@
 #include <dolphin/types.h>
 #include "game/GameSystem.h"
 
-/* Real per-frame state for GAME_STATE_COURSE_SELECT (3) - the "pick a
+/* Real per-frame state for GAME_STATE_FUV (3) - the "pick a
  * planet" world-select screen, confirmed via a real screenshot (a rotating
  * 3D "Ribbetopia" planet model with its name/description). Allocated
- * (GameHeapAlloc(0x230), zeroed) by InitCourseSelectState and pointed
+ * (GameHeapAlloc(0x230), zeroed) by InitFuvState and pointed
  * to by the real global `g_selectScreenState` - the SAME global
  * GAME_STATE_CHARACTER_SELECT's own CharacterSelectState uses (the 2
  * states are never live at once, so they share one allocation slot).
@@ -21,11 +21,11 @@
  * Init/Update/Exit/UpdateCourseSelectSelection are named here; most of
  * the 0x230 bytes remain unconfirmed padding.
  *
- * THE REAL 3D ROTATION MECHANISM (see InitCourseSelectState.c and
+ * THE REAL 3D ROTATION MECHANISM (see InitFuvState.c and
  * UpdateCourseSelectSelection.c for the full writeup): unlike
  * CharacterSelectState's own "carousel" field (highlightPulsePhase, later
  * found to only feed a 2D color-tint blend), this screen's rotation is a
- * REAL Mtx44-based transform - InitCourseSelectState calls
+ * REAL Mtx44-based transform - InitFuvState calls
  * game/BuildRotationMatrices.c's own `fn_801420F8` (a real Y-axis
  * rotation-matrix builder: Mtx44Identity + SinCosPoly) once per spawned
  * planet actor and copies the resulting 3x3 rotation submatrix into that
@@ -126,15 +126,15 @@ typedef struct CourseSelectState {
     u8 pad22A[0x230 - 0x22A]; /* 0x22A: unconfirmed */
 } CourseSelectState;
 
-/* GAME_STATE_COURSE_SELECT (3)'s real init/update/exit - see this header's
+/* GAME_STATE_FUV (3)'s real init/update/exit - see this header's
  * own struct writeup and include/game/GameState.h's enum entry. The slot
  * signatures are the uniform per-slot convention resolved in
  * game/GameStates.c (init: void, update: (s32), exit: void); MainLoop's
  * boot/transition dispatch leaves the table base in r3 as an indirect-call
  * pointer-load artifact that no init function reads. */
-void InitCourseSelectState(void);
-void UpdateCourseSelectState(s32 elapsedFrames);
-void ExitCourseSelectState(void);
+void InitFuvState(void);
+void UpdateFuvState(s32 elapsedFrames);
+void ExitFuvState(void);
 
 /* Real substep-0 handler (lbl_8016850C[3+0], was fn_800464E8) - the
  * confirmed "idle/browse" phase (see game/UpdateCourseSelectHintMenu.c's

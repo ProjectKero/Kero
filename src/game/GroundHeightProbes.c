@@ -862,7 +862,7 @@ s32 fn_800B0384(void *outBuf) {
  * not a fixed stride), looking for the `index`-th element (0-based);
  * returns that element's own +0xe field (u16) on a match, -1 if `index`
  * is out of range or the head/list is empty. Was previously unclaimed;
- * confirmed 2 real callers (game/CourseSelectStateInit.c, 3 call
+ * confirmed 2 real callers (game/FuvStateInit.c, 3 call
  * sites) pass a render-slot-handle-table entry or `&g_resolvedCourseHandle`
  * as `ctx`. Real struct/field names beyond the confirmed shapeIndex
  * offset are unconfirmed - kept as raw offsets.

@@ -601,13 +601,13 @@ game/UpdateCourseSelectHintMenu.c:
 game/UpdateCourseSelectIdle.c:
 	.text       start:0x800464E8 end:0x80046A8C
 
-game/CourseSelectStateUpdate.c:
+game/FuvStateUpdate.c:
 	.text       start:0x80046A8C end:0x80046F3C
 
-game/CourseSelectStateExit.c:
+game/FuvStateExit.c:
 	.text       start:0x80046F3C end:0x80047010
 
-game/CourseSelectStateInit.c:
+game/FuvStateInit.c:
 	.text       start:0x80047010 end:0x80047698
 
 game/Nop_80047698.c:

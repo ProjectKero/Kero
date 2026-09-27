@@ -48,7 +48,7 @@ extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/swe
  * @note Size: 0x4B0
  * @note Match: 56.43% (fuzzy)
  *
- * GAME_STATE_COURSE_SELECT (3)'s real per-frame update. Structurally a
+ * GAME_STATE_FUV (3)'s real per-frame update. Structurally a
  * close sibling of game/CharacterSelectState.c's own
  * UpdateCharacterSelectState: same pulsePhase-wrap-at-12*pi shape,
  * same tick>0-gated pad refresh, same shared g_screenFadeOverlay/g_fadeState
@@ -125,7 +125,7 @@ extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/swe
  * UB-dependent, not reproducible via portable C) - not chased further this
  * session.
  */
-void UpdateCourseSelectState(s32 elapsedFrames) {
+void UpdateFuvState(s32 elapsedFrames) {
     CourseSelectState *state = g_selectScreenState.courseSelect;
     Scene *scene = g_scene;
     s32 tick;

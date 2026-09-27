@@ -39,7 +39,7 @@ extern const f32 lbl_8029E00C; /* .sdata2:0x8029E00C, real meaning unconfirmed *
  * also registers into `g_renderSlotHandleTable[characterCount]`.
  *
  * Every spawned part gets the same field setup already confirmed by
- * `game/CourseSelectStateInit.c`'s own sibling spawn call (`+0x10`/`+0x18`
+ * `game/FuvStateInit.c`'s own sibling spawn call (`+0x10`/`+0x18`
  * flags reset, `+0x74`-sub-record `+0x18`/`+0x80`/`+0x128` init, `+0x38`/
  * `+0x3c`/`+0x40` position zeroed, `+0x44..0x64` scale-diagonal floats,
  * `SnapActorToGroundHeight` finalize) plus a `+0x17` byte (1 for the first/primary

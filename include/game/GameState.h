@@ -57,72 +57,16 @@ typedef enum GameStateIndex {
     GAME_STATE_LOADING = 0,           /* loading screen / boot screen-fade overlay, shared with GameBoot.c */
     GAME_STATE_LOGO = 1,              /* logo/splash router (game/LogoState.c) - NOT a menu */
     GAME_STATE_CHAMPION = 2,          /* Champion mode / single-player - InitLevelState, UpdateLevelState, ExitLevelState */
-    GAME_STATE_COURSE_SELECT = 3,     /* RESOLVED 2026-09-05: the "pick a planet" world-select screen -
-                                       * CONFIRMED via a real screenshot (a rotating 3D "Ribbetopia"
-                                       * planet model with its name/description) and now backed by a
-                                       * real decompile of all 4 of its own functions
-                                       * (Init/Update/ExitCourseSelectState + the real substep-7
-                                       * handler UpdateCourseSelectSelection, was fn_800451D4 - see
-                                       * include/game/CourseSelectState.h for the full struct writeup).
-                                       *
-                                       * THE REAL 3D CAROUSEL ROTATION MECHANISM IS CONFIRMED, with
-                                       * concrete evidence (unlike GAME_STATE_CHARACTER_SELECT's own
-                                       * ruled-out "carousel" field, which only ever fed a 2D color-tint
-                                       * blend): InitCourseSelectState spawns one planet actor per
-                                       * course-template entry and builds each one's own Y-axis rotation
-                                       * SUBMATRIX by calling the already-landed
-                                       * game/BuildRotationMatrices.c's own `fn_801420F8` (a real
-                                       * Mtx44Identity + SinCosPoly rotation-matrix builder), copying the
-                                       * 9-float 3x3 result into the actor's own render-transform fields
-                                       * (+0x44..+0x64). UpdateCourseSelectSelection then re-builds
-                                       * that SAME field range on ONE specific render slot
-                                       * (`g_renderSlotHandleTable[2]`, the current-selection highlight slot) every
-                                       * frame during a world-switch transition, blending the Y-axis
-                                       * angle between 2 of `lbl_80168548`'s 5 real carousel-slot angles
-                                       * ({pi, 1.885, 0.6283, -0.6283, -1.885, -pi} radians = {180, 108,
-                                       * 36, -36, -108, -180} degrees - 5 positions exactly 72 degrees
-                                       * apart around a full circle, the +-180 entries being the same
-                                       * physical spot mod 2*pi) via `GetHermiteWeight01` for the ease
-                                       * curve. This is a real, disasm-confirmed Mtx-based 3D transform
-                                       * driving the carousel, not a 2D sprite/color effect.
-                                       *
-                                       * Also confirmed: the previously-flagged "pick a planet" name
-                                       * lookup chain (GetLanguage() -> lbl_8016977C[lang][idx] ->
-                                       * StoreDualSlotValue, `lbl_8016977C` a real
-                                       * `PlanetNameRow[6]` i.e. 6 languages x 5 worlds) lives in
-                                       * UpdateCourseSelectSelection's own one-time phase-entry
-                                       * setup, exactly where this session's earlier investigation had
-                                       * already traced it (see
-                                       * game/sweep_data/sweep_data_80143640.c's own "COURSE-SELECT"
-                                       * writeup). Landed match quality: ExitCourseSelectState TRUE
-                                       * 100%, InitCourseSelectState 76.8% fuzzy,
-                                       * UpdateCourseSelectSelection 50.5% fuzzy,
-                                       * UpdateCourseSelectState 44.3% fuzzy (all honest
-                                       * NonMatching first-cuts except Exit).
-                                       *
-                                       * UPDATE 2026-09-05: `lbl_8016850C` is really a 12-entry
-                                       * (phase 0-11) table, not 10 as first assumed - substep 0's
-                                       * own ground-truth-confirmed `return 0xb` path proves it.
-                                       * 5 of its remaining substep handlers are now also
-                                       * decompiled: UpdateCourseSelectHintMenu (substep 1,
-                                       * 84.6% fuzzy), UpdateCourseSelectHintSubmenu (substep
-                                       * 2, 97.8%), UpdateCourseSelectHintCategoryBrowser
-                                       * (substep 3, 95.3%), UpdateCourseSelectTransitionOut
-                                       * (substep 4, 83.3%), and UpdateCourseSelectPlanetTilt
-                                       * (substeps 5 AND 6 share one function, 71.5% - its
-                                       * psq_l/psq_st prologue turned out to be a plain register
-                                       * spill, not real paired-single math). UPDATE 2026-09-05:
-                                       * substep 0 (game/UpdateCourseSelectIdle.c, was
-                                       * fn_800464E8 82.0% fuzzy + static helper
-                                       * UpdateCourseSelectPickerHighlight, was fn_800467F4, 80.5%
-                                       * fuzzy) also landed - the "idle/browse" phase: a stick-driven
-                                       * picker-highlight pulse, a separate blink-clip pulse, and the
-                                       * real genuine inlined paired-single dot-product/distance math
-                                       * (a stick-direction planet-picking hit test), hand-
-                                       * transcribed as asm after confirming plain C compiles to
-                                       * scalar code instead. All 8
-                                       * of substeps 0-7 are now decompiled; phases 8-11 remain
-                                       * unclaimed. */
+    GAME_STATE_FUV = 3,               /* The FUV (Frolf Utility Vehicle, user-confirmed): the small
+                                       * room where Scooter walks around and uses three objects (the
+                                       * gashapon, the shop and planet select). UpdateFuvState draws
+                                       * its mirrored floor (DrawReflectedSceneFrame). Its substep 7,
+                                       * UpdateCourseSelectSelection, turns a 5-planet carousel (planet
+                                       * actors spun to 72-degree slot angles, per-language planet
+                                       * names), so planet selection appears to run inside this state;
+                                       * reconciling that with the separate carousel screen is an open
+                                       * lead. Phase table and substep handlers: include/game/
+                                       * CourseSelectState.h. */
     GAME_STATE_PICWICK = 4,         /* 3-tab FROGS/ITEMS/OPTIONS management screen, shown by the hub-world companion character "Basket-kun" (English localization: Picwick, whose avatar appears in the screen's own corner) - loads basket%s.db. NOT a minigame - CORRECTED, was misidentified as "Basketball" from the asset filename alone; confirmed via the user's own game knowledge plus a real screenshot of the menu. */
     GAME_STATE_SHOP = 5,              /* item Shop (loads shop%s.db) - "Shop" is OUR name inferred from the
                                        * DVD filename, per this project's usual convention. A real screenshot
@@ -751,7 +695,7 @@ typedef enum GameStateIndex {
                                        * ENTRY screen returns here on cancel). The same "mode" byte is a simple
                                        * 2-choice (0/1) cursor toggled by D-pad/stick up-down: mode 0 is a "Course
                                        * Select" choice (confirm inspects the active save slot's own world-cleared
-                                       * bitmask/tutorial-gate fields before requesting GAME_STATE_COURSE_SELECT,
+                                       * bitmask/tutorial-gate fields before requesting GAME_STATE_FUV,
                                        * or setting an internal one-shot "not ready yet" flag when no world is
                                        * cleared yet or the tutorial still needs nudging), mode 1 is the "VS Arena"
                                        * choice (confirms straight to state 20) - i.e. THIS is the real "which mode

@@ -132,7 +132,7 @@ GameStateEntry g_gameStates[23] = {
     {InitLoadingScreenState, UpdateLoadingScreenState, ExitLoadingScreenState}, /* 0 GAME_STATE_LOADING */
     {InitLogoState, UpdateLogoState, ExitLogoState}, /* 1 GAME_STATE_LOGO */
     {InitLevelState, UpdateLevelState, ExitLevelState}, /* 2 GAME_STATE_CHAMPION */
-    {InitCourseSelectState, UpdateCourseSelectState, ExitCourseSelectState}, /* 3 GAME_STATE_COURSE_SELECT */
+    {InitFuvState, UpdateFuvState, ExitFuvState}, /* 3 GAME_STATE_FUV */
     {InitPicwickState, UpdatePicwickState, ExitPicwickState}, /* 4 GAME_STATE_PICWICK */
     {InitShopState, UpdateShopState, ExitShopState}, /* 5 GAME_STATE_SHOP */
     {InitSoundTestState, UpdateSoundTestState, ExitSoundTestState}, /* 6 GAME_STATE_SOUND_TEST */

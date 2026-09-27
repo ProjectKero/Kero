@@ -142,7 +142,7 @@
       (lbl_8029D5F8..lbl_8029D640, 8 bytes apart - almost certainly
       human-player-entered name slots for local multiplayer). REAL
       CONNECTING CODE found (both still undecompiled asm, not yet ported):
-      `fn_80043EB4` (0x80043EB4, one of UpdateCourseSelectState's own
+      `fn_80043EB4` (0x80043EB4, one of UpdateFuvState's own
       per-frame substep handlers, `lbl_8016850C[12]` - see this file's own
       "COURSE-SELECT" writeup below) reads `g_characterNameTable[GetLanguage()]
       [charIndex]` per roster row to build on-screen tournament-bracket
@@ -244,14 +244,14 @@
        this span itself.
 
    COURSE-SELECT "PICK A PLANET" LOOKUP CODE - FOUND (follow-up on an
-   earlier-flagged open thread; GAME_STATE_COURSE_SELECT's own
+   earlier-flagged open thread; GAME_STATE_FUV's own
    Maybe{Init,Update,Exit}CourseSelectState bodies in src/game/GameStates.c
    don't touch lbl_8016977C directly, but one indirect-call hop deeper does):
-     - InitCourseSelectState (0x80047010, still undecompiled asm)
+     - InitFuvState (0x80047010, still undecompiled asm)
        references g_stateAssetTable/g_stateAssetTable directly at .text:0x80047088
        (two back-to-back asset-preload calls via fn_800AD458, second one
        passing g_courseSelectModels = g_stateAssetTable+0x100).
-     - UpdateCourseSelectState (0x80046A8C) dispatches per-frame via a
+     - UpdateFuvState (0x80046A8C) dispatches per-frame via a
        function-pointer table lbl_8016850C[3..14] (sweep_data_80167448.c
        lines 1545-1561), indexed by a byte field at the state struct's
        offset 0.
@@ -270,8 +270,8 @@
        course-select lbl_8016850C table - not one of the sweep files'
        not-yet-typed dispatch tables as originally guessed here).
      UPDATE 2026-09-05: all of these now have real C source - Init/
-     Update/ExitCourseSelectState + UpdateCourseSelectSelection landed
-     in game/CourseSelectStateInit.c/Update.c/Exit.c/UpdateCourseSelectSelection.c,
+     Update/ExitFuvState + UpdateCourseSelectSelection landed
+     in game/FuvStateInit.c/Update.c/Exit.c/UpdateCourseSelectSelection.c,
      and CharacterSelectPickPhase/CharacterSelectConfirmPhase
      landed in game/CharacterSelectState.c - none raw asm any more. 5 of
      this screen's own remaining lbl_8016850C substep handlers (indices

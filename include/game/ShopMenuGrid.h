@@ -29,7 +29,7 @@ void UpdateShopMenuGrid(void *ctx, s32 playerCount);
  * an enum like this is for naming compared/switched literal values, not
  * for retyping the storage itself). */
 typedef enum ShopMenuGridMode {
-    SHOP_GRID_MODE_IDLE = 0,      /* awaiting input: PAD_BUTTON_B->GAME_STATE_COURSE_SELECT, X->GAME_STATE_PICWICK, A->buy the selected item (-> UNKNOWN_2), else d-pad/stick moves the grid cursor */
+    SHOP_GRID_MODE_IDLE = 0,      /* awaiting input: PAD_BUTTON_B->GAME_STATE_FUV, X->GAME_STATE_PICWICK, A->buy the selected item (-> UNKNOWN_2), else d-pad/stick moves the grid cursor */
     SHOP_GRID_MODE_UNKNOWN_1 = 1, /* real purpose not confirmed - reconciles ctx->4 against g_currentSaveSlot->0x70 (the real money/points total), ticking down with a sound cue (0x42) each frame it's still short; returns to IDLE once caught up */
     SHOP_GRID_MODE_UNKNOWN_2 = 2, /* real purpose not confirmed - closes the purchased-item highlight, then eases the shared per-tab camera-target anchor (lbl_8016B738[tab]+0x3C) toward the item; on arrival seeds display fields 0x2F0-0x314/0xAC/0xB4/0xB0 and the item-id cache (ctx->0xA5), advances to UNKNOWN_3 */
     SHOP_GRID_MODE_UNKNOWN_3 = 3, /* real purpose not confirmed - continues easing the camera-target anchor; plays sound 0x46 on arrival, advances to UNKNOWN_4 */

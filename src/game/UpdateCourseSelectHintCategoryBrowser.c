@@ -79,7 +79,7 @@ void ToggleFuvObject(CourseSelectState *state, s32 id) {
  * @note Size: 0x170
  * @note Match: 100.00% (fuzzy)
  *
- * GAME_STATE_COURSE_SELECT (3)'s substep-3 handler (lbl_8016850C[3+3]) -
+ * GAME_STATE_FUV (3)'s substep-3 handler (lbl_8016850C[3+3]) -
  * was fn_80046140. Reached from game/UpdateCourseSelectHintMenu.c's
  * (substep 1) own "line 2" choice; the 3rd and deepest tier of this
  * hint-menu family. Has its OWN internal `phaseEntered` sub-state machine

@@ -18,8 +18,8 @@
 #include "game/RenderPipelineState.h"
 #include "game/DolphinRuntimeState.h"
 
-extern u32 lbl_80168500[3]; /* see game/CourseSelectStateUpdate.c's own extern comment - passed here only as a base pointer to LerpVec3, byte contents not otherwise used in this file */
-extern void *lbl_8016850C[15]; /* see game/CourseSelectStateUpdate.c's own extern comment (real backing storage/typedef there) - passed here only as a base pointer to LerpVec3 */
+extern u32 lbl_80168500[3]; /* see game/FuvStateUpdate.c's own extern comment - passed here only as a base pointer to LerpVec3, byte contents not otherwise used in this file */
+extern void *lbl_8016850C[15]; /* see game/FuvStateUpdate.c's own extern comment (real backing storage/typedef there) - passed here only as a base pointer to LerpVec3 */
 extern const f32 lbl_8029D384; /* the real "orientationBlend reached its target" duration constant - SAME pooled value used as a target/limit in several sibling fields across this cluster */
 extern const f32 lbl_8029D390; /* 0.0 */
 extern const f32 lbl_8029D39C;
@@ -38,7 +38,7 @@ extern const f32 lbl_8029D3DC;
  * @note Size: 0x3E0
  * @note Match: 75.00% (fuzzy)
  *
- * GAME_STATE_COURSE_SELECT (3)'s substep 5 AND 6 handler (lbl_8016850C[3+5]
+ * GAME_STATE_FUV (3)'s substep 5 AND 6 handler (lbl_8016850C[3+5]
  * AND [3+6] both point here) - was fn_800459BC. Distinguishes its own 2
  * roles by reading `state->phase` directly (not `state->phaseEntered`,
  * which instead drives a LOCAL 0/1/2 sub-state machine within the
@@ -87,7 +87,7 @@ extern const f32 lbl_8029D3DC;
  *
  * After either branch, if `state->field0x4C >= 0` (an index into the
  * shared message-texture-cache base `g_renderState+0x1168`, same
- * `GetTextureCacheSlot` pattern game/CourseSelectStateInit.c already
+ * `GetTextureCacheSlot` pattern game/FuvStateInit.c already
  * uses) AND `orientationBlend` has reached `lbl_8029D3C8`, computes a
  * fade-in alpha/color-scale pair for that texture slot's own +0x14/+3/+0xF
  * fields via a second, independent `GetHermiteWeight01` ease - a

@@ -16,11 +16,11 @@
  * @note Size: 0xD4
  * @note Match: 100% (fuzzy)
  *
- * GAME_STATE_COURSE_SELECT (3)'s real teardown: frees 5 heap-allocated
+ * GAME_STATE_FUV (3)'s real teardown: frees 5 heap-allocated
  * per-planet-icon handles (state->iconSlots, offset 0x1FC), then runs
  * the shared help-overlay/DVD-asset/scene teardown.
  */
-void ExitCourseSelectState(void) {
+void ExitFuvState(void) {
     s32 i;
     CourseSelectState *state = g_selectScreenState.courseSelect;
 

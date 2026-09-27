@@ -122,7 +122,7 @@ void FlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags) {
  * via disasm: r3/`entry` is simply never re-set between function entry and
  * the `bl`, so it's still live from the caller). Looks up the shared
  * message-texture-cache slot for `entry`'s own +8 index (same
- * g_renderState+0x1168 base as game/CourseSelectStateInit.c) and, if the
+ * g_renderState+0x1168 base as game/FuvStateInit.c) and, if the
  * slot exists and its own +0x20 pointer is non-NULL, stores `alpha` into
  * the slot's own +0x14 field, writes `r`/`g` into the +0x20 target's own
  * +0xD/+0xE bytes, converts `alpha` to a byte via the same

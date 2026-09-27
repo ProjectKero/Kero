@@ -226,7 +226,7 @@ void UpdateHolePreviewState(s32 elapsedFrames) {
  *     sets the save slot's tutorial-completed bit (g_currentSaveSlot's
  *     own +0x42 & 0x40 - see include/game/SaveSlotState.h/
  *     game/UpdateHolePreviewLogic.c's own comment) and requests
- *     GAME_STATE_COURSE_SELECT (3). Advances to phase 3 (done) only once
+ *     GAME_STATE_FUV (3). Advances to phase 3 (done) only once
  *     this teardown actually runs (still 2 -> stays at phase 2 forever,
  *     i.e. genuinely waits for the viewport to finish).
  *   phase 3+: no-op (falls through as an empty switch case - the state
@@ -402,7 +402,7 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
                         state->pendingAction = 2;
                     } else {
                         g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
-                        g_nextGameStateIndex = GAME_STATE_COURSE_SELECT;
+                        g_nextGameStateIndex = GAME_STATE_FUV;
                     }
                     break;
                 case 1: /* VS Arena choice - the confirmed 19->20 edge */
