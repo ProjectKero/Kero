@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x800BFC14
  * @note Size: 0x680
- * @note Match: 79.03% (fuzzy)
+ * @note Match: 82.60% (fuzzy)
  *
  * Allocates a help popup via AllocPadTriggerPopupRecord and, if that
  * succeeds, configures it per `kind` (0-16):
@@ -103,15 +103,15 @@ PadTriggerPopupRecord *SetupHelpPopupWidget(u32 flags, s32 focusIndex, void *ext
         goto shared_b;
     case 2:
         table = lbl_80169DF8[GetLanguage()];
-        goto shared_b;
-    case 3:
-        table = lbl_80169DC8[GetLanguage()];
 shared_b:
         boxX = 0xCC;
         node->style = 1;
         boxY = 0xA8;
         lineCount = 3;
         goto shared_loop;
+    case 3:
+        table = lbl_80169DC8[GetLanguage()];
+        goto shared_b;
     case 4:
         boxX = 0x98;
         boxY = 0xB4;
