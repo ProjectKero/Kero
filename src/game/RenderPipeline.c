@@ -56,101 +56,9 @@ void fn_8012F710(Vec *src) {
 }
 
 /**
- * @note Address: 0x8013048C
- * @note Match: 100% (fuzzy)
- *
- * Clears one vertex-descriptor slot record (the table
- * SetTevStageParam writes into, consumed by FlushChannelState's
- * own vtx-desc flush loop) and marks the slot dirty so that flush
- * re-runs GXClearVtxDesc for it.
- */
-void ResetTevStage(s32 slot) {
-    VtxDescRecord *record = &g_renderState.vtxDescs[slot];
-
-    record->enableMask = 0;
-    record->dirtyMask = 0xFFF;
-    memset(record->attrs, 0, sizeof(record->attrs));
-    g_renderState.vtxDescDirtyMask |= (1 << slot);
-}
-
-/**
- * @note Address: 0x80130504
- * @note Match: 94.06% (fuzzy)
- *
- * Sets one vertex attribute's real GXSetVtxDesc/GXSetVtxAttrFmt
- * parameters for the given slot (real attr id range 9-20, i.e.
- * GX_VA_PTNMTXIDX..GX_VA_NBT - the 12-entry attr sub-table
- * ResetTevStage's memset clears) - deduped like every
- * SetRenderOption case, only marks the slot dirty (bit `slot` of
- * vtxDescDirtyMask) if any of the 4 values actually changed. Remaining
- * gap is register allocation in the dirtyMask/enableMask half.
- */
-void SetTevStageParam(s32 slot, s32 attr, u8 type, u8 compCnt, u8 compType, u8 frac) {
-    VtxAttrRecord *attrRecord = &g_renderState.vtxDescs[slot].attrs[attr - 9];
-
-    if (attrRecord->type != type || attrRecord->compCnt != compCnt || attrRecord->compType != compType || attrRecord->frac != frac) {
-        s32 bit = 1 << (attr - 9);
-
-        g_renderState.vtxDescs[slot].dirtyMask |= bit;
-        if (type == 0) {
-            g_renderState.vtxDescs[slot].enableMask &= ~bit;
-        } else {
-            g_renderState.vtxDescs[slot].enableMask |= bit;
-        }
-        attrRecord->type = type;
-        attrRecord->compCnt = compCnt;
-        attrRecord->compType = compType;
-        attrRecord->frac = frac;
-        g_renderState.vtxDescDirtyMask |= (1 << slot);
-    }
-}
-
-/**
- * @note Address: 0x801305D8
- * @note Match: 100% (fuzzy)
- *
- * Sets texObjHandles[slot] directly (the table FlushChannelState's
- * own GXLoadTexObj loop reads), marking it dirty (texObjDirtyMask bit
- * `slot`) only if it actually changed.
- */
-u32 fn_801305D8(s32 slot, u32 handle) {
-    if (g_renderState.texObjHandles[slot] != handle) {
-        u32 *handles = g_renderState.texObjHandles;
-
-        handles[slot] = handle;
-        g_renderState.texObjDirtyMask |= 1 << slot;
-    }
-    return handle;
-}
-
-/**
- * @note Address: 0x80130614
- * @note Match: 100% (fuzzy)
- *
- * Same texture-object-handle table as fn_801305D8, but resolves the
- * handle indirectly via GetTexCacheEntryPtr when `texCacheIndex >= 0`,
- * or clears the slot to 0 otherwise. Declared as returning `u16` but
- * never actually returns a value - callers should ignore the result.
- */
-u16 fn_80130614(s32 slot, s32 texCacheIndex) {
-    RenderState *rs = &g_renderState;
-
-    if (texCacheIndex >= 0) {
-        u32 handle = (u32) GetTexCacheEntryPtr(g_renderState.texCacheBase, texCacheIndex);
-
-        if (rs->texObjHandles[slot] != handle) {
-            rs->texObjHandles[slot] = handle;
-            rs->texObjDirtyMask |= (1 << slot);
-        }
-    } else {
-        g_renderState.texObjHandles[slot] = 0;
-    }
-}
-
-/**
  * @note Address: 0x8012F734
  * @note Size: 0xD58 (real ~975-instruction function)
- * @note Match: 88.00% (fuzzy)
+ * @note Match: 88.72% (fuzzy)
  *
  * The real "apply every pending GX state change" pass - called right
  * before actual draw calls throughout the message/UI rendering path.
@@ -204,24 +112,12 @@ void FlushChannelState(void) {
             viewMtx[2][3] = -viewMtx[2][3];
             GXLoadPosMtxImm(viewMtx, 0);
             if (rs->mirrorReflection != 0) {
-                /* viewMtxPad is a real separate stack local (set to the
-                 * fog-default constant 0.0f) - fn_8014257C fully
-                 * overwrites all 0x40 bytes of viewMtx itself (it writes
-                 * a complete Mtx44), discarding the transpose+mirror
-                 * result computed just above and replacing it with the
-                 * real inverse of chanMtx[2]. viewMtxPad's own consumer
-                 * is unconfirmed - not read anywhere in this function. */
-                f32 viewMtxPad[4];
-
                 fn_8014257C(viewMtx, rs->chanMtx[2]);
                 viewMtx[2][0] = -viewMtx[2][0];
                 viewMtx[2][1] = -viewMtx[2][1];
                 viewMtx[2][2] = -viewMtx[2][2];
                 viewMtx[2][3] = -viewMtx[2][3];
-                viewMtxPad[0] = 0.0f;
-                viewMtxPad[1] = 0.0f;
-                viewMtxPad[2] = 0.0f;
-                viewMtxPad[3] = 0.0f;
+                viewMtx[3][0] = viewMtx[3][1] = viewMtx[3][2] = viewMtx[3][3] = 0.0f;
             }
             GXLoadNrmMtxImm(viewMtx, 0);
             GXSetCurrentMtx(0);
@@ -670,6 +566,103 @@ void FlushChannelState(void) {
 }
 
 /**
+ * @note Address: 0x8013048C
+ * @note Match: 100% (fuzzy)
+ *
+ * Clears one vertex-descriptor slot record (the table
+ * SetTevStageParam writes into, consumed by FlushChannelState's
+ * own vtx-desc flush loop) and marks the slot dirty so that flush
+ * re-runs GXClearVtxDesc for it.
+ */
+void ResetTevStage(s32 slot) {
+    VtxDescRecord *record = &g_renderState.vtxDescs[slot];
+
+    record->enableMask = 0;
+    record->dirtyMask = 0xFFF;
+    memset(record->attrs, 0, sizeof(record->attrs));
+    g_renderState.vtxDescDirtyMask |= (1 << slot);
+}
+
+/**
+ * @note Address: 0x80130504
+ * @note Match: 94.06% (fuzzy)
+ *
+ * Sets one vertex attribute's real GXSetVtxDesc/GXSetVtxAttrFmt
+ * parameters for the given slot (real attr id range 9-20, i.e.
+ * GX_VA_PTNMTXIDX..GX_VA_NBT - the 12-entry attr sub-table
+ * ResetTevStage's memset clears) - deduped like every
+ * SetRenderOption case, only marks the slot dirty (bit `slot` of
+ * vtxDescDirtyMask) if any of the 4 values actually changed. Remaining
+ * gap is register allocation in the dirtyMask/enableMask half.
+ */
+void SetTevStageParam(s32 slot, s32 attr, u8 type, u8 compCnt, u8 compType, u8 frac) {
+    VtxAttrRecord *attrRecord = &g_renderState.vtxDescs[slot].attrs[attr - 9];
+
+    if (attrRecord->type != type || attrRecord->compCnt != compCnt || attrRecord->compType != compType || attrRecord->frac != frac) {
+        s32 bit = 1 << (attr - 9);
+
+        g_renderState.vtxDescs[slot].dirtyMask |= bit;
+        if (type == 0) {
+            g_renderState.vtxDescs[slot].enableMask &= ~bit;
+        } else {
+            g_renderState.vtxDescs[slot].enableMask |= bit;
+        }
+        attrRecord->type = type;
+        attrRecord->compCnt = compCnt;
+        attrRecord->compType = compType;
+        attrRecord->frac = frac;
+        g_renderState.vtxDescDirtyMask |= (1 << slot);
+    }
+}
+
+/**
+ * @note Address: 0x801305D8
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets texObjHandles[slot] directly (the table FlushChannelState's
+ * own GXLoadTexObj loop reads), marking it dirty (texObjDirtyMask bit
+ * `slot`) only if it actually changed.
+ */
+u32 fn_801305D8(s32 slot, u32 handle) {
+    if (g_renderState.texObjHandles[slot] != handle) {
+        u32 *handles = g_renderState.texObjHandles;
+
+        handles[slot] = handle;
+        g_renderState.texObjDirtyMask |= 1 << slot;
+    }
+    return handle;
+}
+
+/**
+ * @note Address: 0x80130614
+ * @note Match: 100% (fuzzy)
+ *
+ * Same texture-object-handle table as fn_801305D8, but resolves the
+ * handle indirectly via GetTexCacheEntryPtr when `texCacheIndex >= 0`,
+ * or clears the slot to 0 otherwise. Declared as returning `u16` but
+ * never actually returns a value - callers should ignore the result.
+ */
+u16 fn_80130614(s32 slot, s32 texCacheIndex) {
+    RenderState *rs = &g_renderState;
+
+    if (texCacheIndex >= 0) {
+        u32 handle = (u32) GetTexCacheEntryPtr(g_renderState.texCacheBase, texCacheIndex);
+
+        if (rs->texObjHandles[slot] != handle) {
+            rs->texObjHandles[slot] = handle;
+            rs->texObjDirtyMask |= (1 << slot);
+        }
+    } else {
+        g_renderState.texObjHandles[slot] = 0;
+    }
+}
+
+/* Re-applies the depth bias to the projection matrix's z-scale. */
+static void ApplyDepthBias(void) {
+    g_renderState.chanMtx[3][2][2] = g_renderState.unk1C4 + g_renderState.depthBiasRaw;
+}
+
+/**
  * @note Address: 0x8013069C
  * @note Match: 100% (fuzzy)
  *
@@ -939,145 +932,6 @@ typedef struct DrawItemList {
     u8 blendFactors;        /* +0x1F - packed nibbles: >>4 = blendSrcFactor default, &0xF = blendDstFactor default */
     DrawItemRecord *items;  /* +0x20 */
 } DrawItemList;
-
-/**
- * @note Address: 0x8013148C
- * @note Size: 0x4B4
- * @note Match: 76.25% (fuzzy)
- *
- * Per-item texture-object setup (GXInitTexObjWrapMode/GXInitTexObjLOD,
- * then texObjHandles[itemIndex] + its texObjDirtyMask bit when either
- * changed - the table FlushChannelState's own GXLoadTexObj loop
- * reads) plus a texGen-mode dispatch on item->texGenMode's high nibble:
- * 0x20 is a real no-op; 0 writes a static texGens[] entry (value=0x3C,
- * mode=0xFF disabled, shapeCode=lo-nibble+4) and clears the item's
- * unk6EB pending bit; 0x10/0x30 compute a reflection-based texture
- * matrix (real Gekko paired-single math, hand-transcribed from disasm -
- * see ComputeReflectionGate/ComputeReflectionVectors's own comments) and
- * a dynamic texGens[] entry (shapeCode=1, value/mode packed from
- * itemIndex). Called from fn_80130930 once per draw-item.
- *
- * Retail addresses texCacheBase and texGens/texGenDirtyMask through
- * g_renderState directly, but everything else through the `rs` param.
- * The `color[16]` local in the 0x10/0x30 case needs real 16-byte
- * alignment, which is what makes MWCC emit retail's dynamic realignment
- * prologue (`clrlwi/subfic/stwux`). Known remaining gap: retail keeps
- * `itemIndex` live across the GetTexCacheEntryPtr call with one fewer
- * callee-saved register (its `stmw` starts at r27, ours at r26).
- */
-s32 fn_8013148C(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s16 texGenId, DrawItemList *list) {
-    void *texObj = GetTexCacheEntryPtr(g_renderState.texCacheBase, item->unk8);
-    u8 *tex = (u8 *) texObj;
-    u8 wrapS = item->wrapS;
-    u8 wrapT = item->wrapT;
-    s32 changed = 0;
-    u8 mode;
-    s32 hiNibble, loNibble;
-
-    (void) list;
-    if (((tex[6] >> 4) & 0xF) != wrapS || (tex[6] & 0xF) != wrapT) {
-        tex[6] = (u8) ((tex[6] & ~0xF0) | ((wrapS << 4) & 0xF0));
-        tex[6] = (u8) ((tex[6] & ~0xF) | (wrapT & 0xF));
-        GXInitTexObjWrapMode((GXTexObj *) (tex + 0x20), wrapS, wrapT);
-        changed = 1;
-    }
-    if (tex[0x10] != item->minFilt || tex[0x11] != item->magFilt || *(f32 *) (tex + 0x1C) != item->lodBias || tex[0x12] != item->maxAniso) {
-        u8 *lodBiasAddr = tex + 0x1C;
-
-        tex[0x10] = item->minFilt;
-        tex[0x11] = item->magFilt;
-        *(f32 *) lodBiasAddr = item->lodBias;
-        tex[0x12] = item->maxAniso;
-        GXInitTexObjLOD((GXTexObj *) (tex + 0x20), item->minFilt, item->magFilt, *(f32 *) (tex + 0x14), *(f32 *) (tex + 0x18), item->lodBias, tex[0x13], tex[7], item->maxAniso);
-        changed = 1;
-    }
-    if (changed != 0 || rs->texObjHandles[itemIndex] != (u32) texObj) {
-        rs->texObjDirtyMask |= (u8) (1 << itemIndex);
-        rs->texObjHandles[itemIndex] = (u32) texObj;
-    }
-
-    mode = item->texGenMode;
-    hiNibble = mode & 0xF0;
-    loNibble = mode & 0xF;
-    switch (hiNibble) {
-    case 0x20:
-        break;
-    case 0: {
-        u8 pendingMask = rs->unk6EB;
-        s32 bit = 1 << itemIndex;
-        TexCoordGenRecord *texGen;
-
-        if (pendingMask & bit) {
-            rs->unk6EB = (u8) (pendingMask & ~bit);
-        }
-        texGen = &g_renderState.texGens[itemIndex];
-        if (texGen->compCode != 0 || texGen->shapeCode != loNibble + 4 || texGen->value != 0x3C || texGen->mode != 0xFF) {
-            texGen->compCode = 0;
-            texGen->shapeCode = (u8) (loNibble + 4);
-            texGen->value = 0x3C;
-            texGen->mode = 0xFF;
-            g_renderState.texGenDirtyMask |= (u8) bit;
-        }
-        break;
-    }
-    case 0x30:
-    case 0x10: {
-        s32 bit = 1 << itemIndex;
-        f32 color[16] __attribute__((aligned(16)));
-        TexCoordGenRecord *texGen;
-        s32 texGenBase;
-
-        rs->unk6EB |= (u8) bit;
-        if (rs->dirtyChannelMask & 3) {
-            fn_801402A8(rs->chanMtx[2], rs->chanMtx[0], rs->chanMtx[1]);
-        }
-        memcpy(color, rs->chanMtx[2], sizeof(Mtx44));
-        color[12] = 0.0f;
-        color[13] = 0.0f;
-        color[14] = 0.0f;
-        if (list->unk1C & 0x2000) {
-            f32 dir[3];
-            f32 gate;
-
-            TransformPoint(dir, &rs->unk1410, rs->chanMtx[2]);
-            fn_80140E6C(dir);
-            gate = ComputeReflectionGate(dir, lbl_8025EC40[2]);
-            if (gate < 1.0f) {
-                f32 reflectRaw[3];
-                Mtx44 reflected;
-                f32 angle;
-
-                ComputeReflectionVectors(dir, lbl_8025EC40[2], reflectRaw);
-                angle = GetReflectionAngle(gate);
-                AxisAngleToMtx44(reflected, reflectRaw, angle);
-                fn_801402A8(color, color, reflected);
-            }
-        }
-        SetChannelMtx(itemIndex + 6, (f32 (*)[4]) color);
-
-        memset(color, 0, 0x40);
-        color[0] = 0.5f;
-        color[5] = -0.5f;
-        color[12] = 0.5f;
-        color[13] = 0.5f;
-        color[14] = 1.0f;
-        color[15] = 1.0f;
-        SetChannelMtx(itemIndex + 0x10, (f32 (*)[4]) color);
-
-        texGen = &g_renderState.texGens[itemIndex];
-        texGenBase = itemIndex * 3;
-        if (texGen->compCode != 0 || texGen->shapeCode != 1 || texGen->value != texGenBase + 0x1E || (texGen->mode & 0x7F) != texGenBase + 0x40 || ((texGen->mode >> 7) & 1) != 1) {
-            texGen->compCode = 0;
-            texGen->shapeCode = 1;
-            texGen->value = (u8) (texGenBase + 0x1E);
-            texGen->mode = (u8) ((texGenBase + 0x40) | 0x80);
-            g_renderState.texGenDirtyMask |= (u8) bit;
-        }
-        break;
-    }
-    }
-    return itemIndex;
-}
 
 /**
  * @note Address: 0x80130930
@@ -1468,6 +1322,145 @@ handle_item:
     }
 }
 
+/**
+ * @note Address: 0x8013148C
+ * @note Size: 0x4B4
+ * @note Match: 76.25% (fuzzy)
+ *
+ * Per-item texture-object setup (GXInitTexObjWrapMode/GXInitTexObjLOD,
+ * then texObjHandles[itemIndex] + its texObjDirtyMask bit when either
+ * changed - the table FlushChannelState's own GXLoadTexObj loop
+ * reads) plus a texGen-mode dispatch on item->texGenMode's high nibble:
+ * 0x20 is a real no-op; 0 writes a static texGens[] entry (value=0x3C,
+ * mode=0xFF disabled, shapeCode=lo-nibble+4) and clears the item's
+ * unk6EB pending bit; 0x10/0x30 compute a reflection-based texture
+ * matrix (real Gekko paired-single math, hand-transcribed from disasm -
+ * see ComputeReflectionGate/ComputeReflectionVectors's own comments) and
+ * a dynamic texGens[] entry (shapeCode=1, value/mode packed from
+ * itemIndex). Called from fn_80130930 once per draw-item.
+ *
+ * Retail addresses texCacheBase and texGens/texGenDirtyMask through
+ * g_renderState directly, but everything else through the `rs` param.
+ * The `color[16]` local in the 0x10/0x30 case needs real 16-byte
+ * alignment, which is what makes MWCC emit retail's dynamic realignment
+ * prologue (`clrlwi/subfic/stwux`). Known remaining gap: retail keeps
+ * `itemIndex` live across the GetTexCacheEntryPtr call with one fewer
+ * callee-saved register (its `stmw` starts at r27, ours at r26).
+ */
+s32 fn_8013148C(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s16 texGenId, DrawItemList *list) {
+    void *texObj = GetTexCacheEntryPtr(g_renderState.texCacheBase, item->unk8);
+    u8 *tex = (u8 *) texObj;
+    u8 wrapS = item->wrapS;
+    u8 wrapT = item->wrapT;
+    s32 changed = 0;
+    u8 mode;
+    s32 hiNibble, loNibble;
+
+    (void) list;
+    if (((tex[6] >> 4) & 0xF) != wrapS || (tex[6] & 0xF) != wrapT) {
+        tex[6] = (u8) ((tex[6] & ~0xF0) | ((wrapS << 4) & 0xF0));
+        tex[6] = (u8) ((tex[6] & ~0xF) | (wrapT & 0xF));
+        GXInitTexObjWrapMode((GXTexObj *) (tex + 0x20), wrapS, wrapT);
+        changed = 1;
+    }
+    if (tex[0x10] != item->minFilt || tex[0x11] != item->magFilt || *(f32 *) (tex + 0x1C) != item->lodBias || tex[0x12] != item->maxAniso) {
+        u8 *lodBiasAddr = tex + 0x1C;
+
+        tex[0x10] = item->minFilt;
+        tex[0x11] = item->magFilt;
+        *(f32 *) lodBiasAddr = item->lodBias;
+        tex[0x12] = item->maxAniso;
+        GXInitTexObjLOD((GXTexObj *) (tex + 0x20), item->minFilt, item->magFilt, *(f32 *) (tex + 0x14), *(f32 *) (tex + 0x18), item->lodBias, tex[0x13], tex[7], item->maxAniso);
+        changed = 1;
+    }
+    if (changed != 0 || rs->texObjHandles[itemIndex] != (u32) texObj) {
+        rs->texObjDirtyMask |= (u8) (1 << itemIndex);
+        rs->texObjHandles[itemIndex] = (u32) texObj;
+    }
+
+    mode = item->texGenMode;
+    hiNibble = mode & 0xF0;
+    loNibble = mode & 0xF;
+    switch (hiNibble) {
+    case 0x20:
+        break;
+    case 0: {
+        u8 pendingMask = rs->unk6EB;
+        s32 bit = 1 << itemIndex;
+        TexCoordGenRecord *texGen;
+
+        if (pendingMask & bit) {
+            rs->unk6EB = (u8) (pendingMask & ~bit);
+        }
+        texGen = &g_renderState.texGens[itemIndex];
+        if (texGen->compCode != 0 || texGen->shapeCode != loNibble + 4 || texGen->value != 0x3C || texGen->mode != 0xFF) {
+            texGen->compCode = 0;
+            texGen->shapeCode = (u8) (loNibble + 4);
+            texGen->value = 0x3C;
+            texGen->mode = 0xFF;
+            g_renderState.texGenDirtyMask |= (u8) bit;
+        }
+        break;
+    }
+    case 0x30:
+    case 0x10: {
+        s32 bit = 1 << itemIndex;
+        f32 color[16] __attribute__((aligned(16)));
+        TexCoordGenRecord *texGen;
+        s32 texGenBase;
+
+        rs->unk6EB |= (u8) bit;
+        if (rs->dirtyChannelMask & 3) {
+            fn_801402A8(rs->chanMtx[2], rs->chanMtx[0], rs->chanMtx[1]);
+        }
+        memcpy(color, rs->chanMtx[2], sizeof(Mtx44));
+        color[12] = 0.0f;
+        color[13] = 0.0f;
+        color[14] = 0.0f;
+        if (list->unk1C & 0x2000) {
+            f32 dir[3];
+            f32 gate;
+
+            TransformPoint(dir, &rs->unk1410, rs->chanMtx[2]);
+            fn_80140E6C(dir);
+            gate = ComputeReflectionGate(dir, lbl_8025EC40[2]);
+            if (gate < 1.0f) {
+                f32 reflectRaw[3];
+                Mtx44 reflected;
+                f32 angle;
+
+                ComputeReflectionVectors(dir, lbl_8025EC40[2], reflectRaw);
+                angle = GetReflectionAngle(gate);
+                AxisAngleToMtx44(reflected, reflectRaw, angle);
+                fn_801402A8(color, color, reflected);
+            }
+        }
+        SetChannelMtx(itemIndex + 6, (f32 (*)[4]) color);
+
+        memset(color, 0, 0x40);
+        color[0] = 0.5f;
+        color[5] = -0.5f;
+        color[12] = 0.5f;
+        color[13] = 0.5f;
+        color[14] = 1.0f;
+        color[15] = 1.0f;
+        SetChannelMtx(itemIndex + 0x10, (f32 (*)[4]) color);
+
+        texGen = &g_renderState.texGens[itemIndex];
+        texGenBase = itemIndex * 3;
+        if (texGen->compCode != 0 || texGen->shapeCode != 1 || texGen->value != texGenBase + 0x1E || (texGen->mode & 0x7F) != texGenBase + 0x40 || ((texGen->mode >> 7) & 1) != 1) {
+            texGen->compCode = 0;
+            texGen->shapeCode = 1;
+            texGen->value = (u8) (texGenBase + 0x1E);
+            texGen->mode = (u8) ((texGenBase + 0x40) | 0x80);
+            g_renderState.texGenDirtyMask |= (u8) bit;
+        }
+        break;
+    }
+    }
+    return itemIndex;
+}
+
 #define _var_arg_typeof(e) 1
 
 /* real global, size 0x1420, confirmed via disasm (g_renderState) - shared by
@@ -1752,7 +1745,7 @@ s32 SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored) {
             *(AlignedMtx44 *) dst = *(AlignedMtx44 *) mtx;
             g_renderState.dirtyChannelMask |= 1 << chan;
             if (chan == 2 && g_renderState.depthBiasRaw != 0) {
-                *(f32 *) (((u8 *) &g_renderState) + 0xE8) = g_renderState.unk1C4 + g_renderState.depthBiasRaw;
+                ApplyDepthBias();
             }
             return 1;
         }
@@ -1808,7 +1801,7 @@ s32 SetChannelMtx(s32 chan, Mtx44 mtx) {
             *(AlignedMtx44 *) dst = *(AlignedMtx44 *) mtx;
             g_renderState.dirtyChannelMask |= 1 << chan;
             if (chan == 2 && g_renderState.depthBiasRaw != 0) {
-                *(f32 *) (((u8 *) &g_renderState) + 0xE8) = g_renderState.unk1C4 + g_renderState.depthBiasRaw;
+                ApplyDepthBias();
             }
             return 1;
         }
@@ -3230,22 +3223,121 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
 }
 
 /**
- * @note Address: 0x8013443C
- * @note Size: 0x84
+ * @note Address: 0x80133E14
+ * @note Size: 0x94
  * @note Match: 100.00% (fuzzy)
  *
- * Updates g_renderState's clearMode/clearColor/clearZValue fields
- * (clearMode gets bit 0x80 OR'd in) if any of the 3 computed values
- * differ from what's already cached - `clearZValue` is `16777215.0f * b`
- * truncated to u32.
+ * A generic frame-buffer swap + vsync wait, not message-box specific.
+ * Called once per real frame from MainLoop/RunBootSequence, cycling
+ * xfbList[]/xfbCount/xfbIndex/curXfb (see their own struct comments).
  */
-void SetCopyClearParams(u32 clearMode, f32 b, s32 c) {
-    u32 scaled = (u32) (16777215.0f * b);
-    if (g_renderState.clearMode != clearMode || g_renderState.clearColor != (u32) c || g_renderState.clearZValue != scaled) {
-        g_renderState.clearMode = (u8) (clearMode | CLEAR_PARAM_DIRTY);
-        g_renderState.clearColor = (u32) c;
-        g_renderState.clearZValue = scaled;
+void SwapFrameBuffer(void) {
+    VISetNextFrameBuffer((void*) g_renderState.curXfb);
+    if ((s8) g_pendingUnblack != 0) {
+        VISetBlack(FALSE);
+        g_pendingUnblack = 0;
     }
+    VIFlush();
+    VIWaitForRetrace();
+
+    {
+        s32 *xfbList;
+        s32 next = g_renderState.xfbIndex + 1;
+        if (next >= (s32) g_renderState.xfbCount) {
+            next = 0;
+        }
+        xfbList = g_renderState.xfbList;
+        g_renderState.curXfb = xfbList[next];
+        g_renderState.xfbIndex = (u8) next;
+    }
+}
+
+/**
+ * @note Address: 0x80133EA8
+ * @note Size: 0x34
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Re-enables Z compare and lighting via SetRenderOption.
+ */
+void RestoreRenderState(void) {
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
+}
+
+/**
+ * @note Address: 0x80133EDC
+ * @note Size: 0xE8
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Pure render-state setup (lighting channels, blend/Z render options, and
+ * the orthographic projection matrix for the message box's viewport)
+ * called right before the real per-line drawing (DrawTextLine) in
+ * main.c - issues zero GX draw calls itself (no GXBegin/End, no vertex
+ * writes).
+ */
+void SetTextRenderState(void) {
+    AlignedMtx44 box;
+
+    SetChannelMtx(0, lbl_8025EC40);
+    SetChannelMtx(1, lbl_8025EC40);
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
+    SetChannelParams(0, 0x1F, 0, 0, 0, 0, 0);
+    SetChannelParams(2, 0x1F, 0, 0, 0, 0, 0);
+    BuildOrthoMtx44(box.m, g_renderState.viewportY, g_renderState.viewportY + g_renderState.viewportHeight,
+               g_renderState.viewportX, g_renderState.viewportX + g_renderState.viewportWidth, 0.0f, 10000.0f);
+    SetChannelMtx(2, box.m);
+}
+
+/**
+ * @note Address: 0x80133FC4
+ * @note Size: 0x160
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Finishes a frame's copy-to-XFB: if the pending "clear" bit is set,
+ * clears it and applies the cached clear color/depth via
+ * GXSetCopyClear. Re-applies Z compare/update render options, and if the
+ * render-flags dirty bit for Z state is set, sets the real GX Z mode
+ * (GXSetZMode) accordingly. Sets the disp-copy Y-scale factor from the
+ * EFB/XFB height ratio. If a texture-copy box (texCopyBox) is set, copies
+ * to that texture via GXSetTexCopySrc/GXSetTexCopyDst/GXCopyTex instead
+ * of the framebuffer; otherwise copies to the display framebuffer via
+ * GXCopyDisp and calls GXDrawDone.
+ */
+void FinishFrameCopy(void) {
+    BoxDims* box;
+
+    if ((s8) lbl_8029C881 != 0) {
+        return;
+    }
+
+    if (g_renderState.clearMode & 0x80) {
+        g_renderState.clearMode &= 0x7F;
+        GXSetCopyClear(*(GXColor*)&g_renderState.clearColor, g_renderState.clearZValue);
+    }
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (g_renderState.clearMode >> 1) & 1);
+
+    if (g_renderState.pendingRenderFlags & RENDER_DIRTY_Z_MODE) {
+        if (g_renderState.zCompareEnable == 0) {
+            GXSetZMode(GX_FALSE, GX_ALWAYS, g_renderState.zUpdateEnable);
+        } else {
+            GXSetZMode(GX_TRUE, g_renderState.zCompareFunc, g_renderState.zUpdateEnable);
+        }
+        g_renderState.pendingRenderFlags &= ~RENDER_DIRTY_Z_MODE;
+    }
+
+    GXSetDispCopyYScale(GXGetYScaleFactor(g_renderState.renderMode.efbHeight, g_renderState.renderMode.xfbHeight));
+
+    box = (BoxDims*) g_renderState.texCopyBox;
+    if (box != NULL) {
+        GXSetTexCopySrc(0, 0, box->width, box->height);
+        GXSetTexCopyDst(box->width, box->height, box->format, 0);
+        GXCopyTex((void *)box->texturePtr, g_renderState.clearMode != 0);
+        return;
+    }
+    GXCopyDisp((void *)g_renderState.curXfb, g_renderState.clearMode != 0);
+    GXDrawDone();
 }
 
 /**
@@ -3335,121 +3427,22 @@ s32 ResetRenderState(void) {
 }
 
 /**
- * @note Address: 0x80133EDC
- * @note Size: 0xE8
+ * @note Address: 0x8013443C
+ * @note Size: 0x84
  * @note Match: 100.00% (fuzzy)
  *
- * Pure render-state setup (lighting channels, blend/Z render options, and
- * the orthographic projection matrix for the message box's viewport)
- * called right before the real per-line drawing (DrawTextLine) in
- * main.c - issues zero GX draw calls itself (no GXBegin/End, no vertex
- * writes).
+ * Updates g_renderState's clearMode/clearColor/clearZValue fields
+ * (clearMode gets bit 0x80 OR'd in) if any of the 3 computed values
+ * differ from what's already cached - `clearZValue` is `16777215.0f * b`
+ * truncated to u32.
  */
-void SetTextRenderState(void) {
-    AlignedMtx44 box;
-
-    SetChannelMtx(0, lbl_8025EC40);
-    SetChannelMtx(1, lbl_8025EC40);
-    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
-    SetChannelParams(0, 0x1F, 0, 0, 0, 0, 0);
-    SetChannelParams(2, 0x1F, 0, 0, 0, 0, 0);
-    BuildOrthoMtx44(box.m, g_renderState.viewportY, g_renderState.viewportY + g_renderState.viewportHeight,
-               g_renderState.viewportX, g_renderState.viewportX + g_renderState.viewportWidth, 0.0f, 10000.0f);
-    SetChannelMtx(2, box.m);
-}
-
-/**
- * @note Address: 0x80133E14
- * @note Size: 0x94
- * @note Match: 100.00% (fuzzy)
- *
- * A generic frame-buffer swap + vsync wait, not message-box specific.
- * Called once per real frame from MainLoop/RunBootSequence, cycling
- * xfbList[]/xfbCount/xfbIndex/curXfb (see their own struct comments).
- */
-void SwapFrameBuffer(void) {
-    VISetNextFrameBuffer((void*) g_renderState.curXfb);
-    if ((s8) g_pendingUnblack != 0) {
-        VISetBlack(FALSE);
-        g_pendingUnblack = 0;
+void SetCopyClearParams(u32 clearMode, f32 b, s32 c) {
+    u32 scaled = (u32) (16777215.0f * b);
+    if (g_renderState.clearMode != clearMode || g_renderState.clearColor != (u32) c || g_renderState.clearZValue != scaled) {
+        g_renderState.clearMode = (u8) (clearMode | CLEAR_PARAM_DIRTY);
+        g_renderState.clearColor = (u32) c;
+        g_renderState.clearZValue = scaled;
     }
-    VIFlush();
-    VIWaitForRetrace();
-
-    {
-        s32 *xfbList;
-        s32 next = g_renderState.xfbIndex + 1;
-        if (next >= (s32) g_renderState.xfbCount) {
-            next = 0;
-        }
-        xfbList = g_renderState.xfbList;
-        g_renderState.curXfb = xfbList[next];
-        g_renderState.xfbIndex = (u8) next;
-    }
-}
-
-/**
- * @note Address: 0x80133EA8
- * @note Size: 0x34
- * @note Match: 100.00% (fuzzy)
- *
- * Re-enables Z compare and lighting via SetRenderOption.
- */
-void RestoreRenderState(void) {
-    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
-}
-
-/**
- * @note Address: 0x80133FC4
- * @note Size: 0x160
- * @note Match: 100.00% (fuzzy)
- *
- * Finishes a frame's copy-to-XFB: if the pending "clear" bit is set,
- * clears it and applies the cached clear color/depth via
- * GXSetCopyClear. Re-applies Z compare/update render options, and if the
- * render-flags dirty bit for Z state is set, sets the real GX Z mode
- * (GXSetZMode) accordingly. Sets the disp-copy Y-scale factor from the
- * EFB/XFB height ratio. If a texture-copy box (texCopyBox) is set, copies
- * to that texture via GXSetTexCopySrc/GXSetTexCopyDst/GXCopyTex instead
- * of the framebuffer; otherwise copies to the display framebuffer via
- * GXCopyDisp and calls GXDrawDone.
- */
-void FinishFrameCopy(void) {
-    BoxDims* box;
-
-    if ((s8) lbl_8029C881 != 0) {
-        return;
-    }
-
-    if (g_renderState.clearMode & 0x80) {
-        g_renderState.clearMode &= 0x7F;
-        GXSetCopyClear(*(GXColor*)&g_renderState.clearColor, g_renderState.clearZValue);
-    }
-    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (g_renderState.clearMode >> 1) & 1);
-
-    if (g_renderState.pendingRenderFlags & RENDER_DIRTY_Z_MODE) {
-        if (g_renderState.zCompareEnable == 0) {
-            GXSetZMode(GX_FALSE, GX_ALWAYS, g_renderState.zUpdateEnable);
-        } else {
-            GXSetZMode(GX_TRUE, g_renderState.zCompareFunc, g_renderState.zUpdateEnable);
-        }
-        g_renderState.pendingRenderFlags &= ~RENDER_DIRTY_Z_MODE;
-    }
-
-    GXSetDispCopyYScale(GXGetYScaleFactor(g_renderState.renderMode.efbHeight, g_renderState.renderMode.xfbHeight));
-
-    box = (BoxDims*) g_renderState.texCopyBox;
-    if (box != NULL) {
-        GXSetTexCopySrc(0, 0, box->width, box->height);
-        GXSetTexCopyDst(box->width, box->height, box->format, 0);
-        GXCopyTex((void *)box->texturePtr, g_renderState.clearMode != 0);
-        return;
-    }
-    GXCopyDisp((void *)g_renderState.curXfb, g_renderState.clearMode != 0);
-    GXDrawDone();
 }
 
 /* real global, size 0x1420 - shared render/message-channel state blob (see
