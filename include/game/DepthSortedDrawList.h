@@ -32,4 +32,14 @@ typedef struct DrawItemHeader {
     u16 kind; /* +0x0C */
 } DrawItemHeader;
 
+/* Per-render-kind draw handlers, indexed by (render kind * 2 + item
+ * flag bit 3); see DrawDepthSortedDraws. */
+typedef void (*NodeItemDrawFn)(CollisionNode *node, void *item);
+typedef void (*NodeHandleDrawFn)(CollisionNode *node, void *item, u32 drawHandle);
+typedef void (*ExtraDrawFn)(void *extra, void *item, u32 drawHandle);
+
+extern NodeItemDrawFn lbl_8024FBD0[32];
+extern NodeHandleDrawFn lbl_8024FCA0[6];
+extern ExtraDrawFn lbl_8029BDB0[];
+
 #endif

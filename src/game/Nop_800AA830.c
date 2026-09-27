@@ -11,5 +11,5 @@
  * bit 3 is set, instead of the sibling fn_800AA834 handler used
  * otherwise.
  */
-void Nop_800AA830(void *a, void *b, s32 c) {
+void Nop_800AA830(CollisionNode *node, void *item, u32 drawHandle) {
 }

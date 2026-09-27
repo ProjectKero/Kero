@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/DrawWeightBlendedRenderSlot.h"
 #include <dolphin/gx.h>
 #include <dolphin/gx.h>
 #include "game/RenderSlotFlags.h"
@@ -72,10 +73,10 @@
  * many spill/reload round-trips through this many inlined vertex writes
  * are not expected to land register-exact on a first pass.
  */
-void DrawWeightBlendedRenderSlot(void *ctx, void *widget) {
-    u8 *slot = *(u8 **) ((u8 *) ctx + 0x74);
-    u8 *w = (u8 *) widget;
-    s32 (*cb)(void *, void *) = *(s32 (**)(void *, void *)) ((u8 *) ctx + 0x78);
+void DrawWeightBlendedRenderSlot(CollisionNode *node, void *item) {
+    u8 *slot = *(u8 **) ((u8 *) node + 0x74);
+    u8 *w = (u8 *) item;
+    s32 (*cb)(void *, void *) = *(s32 (**)(void *, void *)) ((u8 *) node + 0x78);
     s32 weightCount;
 
     if (*(s32 *) (slot + 4) != 1) {
@@ -89,7 +90,7 @@ void DrawWeightBlendedRenderSlot(void *ctx, void *widget) {
         }
     }
 
-    if (cb == NULL || cb(ctx, widget) != 0) {
+    if (cb == NULL || cb(node, item) != 0) {
         if (*(s32 *) (slot + 4) == 1) {
             g_renderState.unk6EB = g_renderState.unk6EB | 1;
             SetChannelMtx(6, (f32 (*)[4]) (slot + 0x50));

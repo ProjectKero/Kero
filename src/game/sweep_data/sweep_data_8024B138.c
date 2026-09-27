@@ -1351,14 +1351,15 @@ extern u8 lbl_8029F48C[];
 extern u8 lbl_8029F494[];
 extern u8 lbl_8029F49C[];
 extern void fn_800A2114(void);
-extern void fn_80033380(void);
-extern void fn_80033378(void);
-extern void fn_800343F8(void);
-extern void fn_800343F0(void);
-extern void DrawWeightBlendedRenderSlot(void);
-#include "game/fn_800AA834.h" /* real 3-arg signature - only ever address-taken here for dispatch-table storage */
+#include "game/fn_80033380.h"
+#include "game/fn_80033378.h"
+#include "game/fn_800343F8.h"
+#include "game/fn_800343F0.h"
+#include "game/DrawWeightBlendedRenderSlot.h"
+#include "game/fn_800AA834.h"
 #include "game/Nop_800AA830.h"
-extern void fn_8008C654(void);
+#include "game/fn_8008C654.h"
+#include "game/DepthSortedDrawList.h"
 extern void SetupHubTransitionHintWidget(void);
 extern void UpdateVsArenaSetupState(void);
 
@@ -2500,90 +2501,28 @@ u8 lbl_8024FAA0[0x130] = {
     0x00,0x00,0x30,0x00,0x00,0x00,0x40,0x00,0x08,0x00,0x30,0x00,0x08,0x00,0x40,0x00,
 };
 
-/* Real function-pointer dispatch table, confirmed via a genuine indirect
-   call in DrawDepthSortedDraws (not yet independently landed/named, 0x8012DD44-
-   0x8012DFA8): at 0x8012DF48-0x8012DF6C it computes
-   `index = ((typeByte<<1) & 0x7E) + flagBit` from a real object's
-   `u8 @+0x1B` "type" field and one bit of a `u16 @+0xC` flags field on a
-   second object, does `lwzx r12, &lbl_8024FBD0, index*4` (0x8012DF6C), then
-   `mtctr r12; bctrl` - a real indirect call. This is exactly a 2-variant-
-   per-type callback table (consecutive pairs = the two `flagBit` choices
-   for one type index); real pairs like (fn_800AAB1C, Nop_800AAB18) or
-   (fn_80033380, fn_80033378) confirm 2 genuinely different callbacks per
-   type, while the `u8 b_[4]` zero-filled slots are types whose 2nd variant
-   is simply unused/never selected (real, not a guess: the raw bytes are
-   zero and the calling code's condition never reaches those types with
-   flagBit set, per the same index formula). A sibling table at
-   `lbl_8024FCA0` (this file, right below) is consulted instead of this one
-   when a real mode flag - bit 26 of a flags word at the same object's
-   `@+0x10` (tested at 0x8012DF08) - is set, i.e. these are two alternate
-   per-type dispatch tables selected by a real run-time mode bit, not two
-   unrelated tables. None of the individual callee functions are
-   independently landed yet, so exact per-slot type indices/semantics
-   aren't pinned down beyond "type-indexed callback pair" - kept as generic
-   p/b fields rather than guessing specific names. */
-struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
-    u8 b8[4];
-    void* p9;
-    u8 b10[4];
-    void* p11;
-    u8 b12[4];
-    void* p13;
-    u8 b14[4];
-    void* p15;
-    void* p16;
-    void* p17;
-    void* p18;
-    void* p19;
-    u8 b20[4];
-    void* p21;
-    u8 b22[12];
-    void* p23;
-    u8 b24[4];
-    void* p25;
-    u8 b26[4];
-    void* p27;
-    u8 b28[4];
-    void* p29;
-    u8 b30[4];
-} lbl_8024FBD0 = {
-    (void*)((u8*)fn_800AAB1C),
-    (void*)((u8*)Nop_800AAB18),
-    (void*)((u8*)fn_80033380),
-    (void*)((u8*)fn_80033378),
-    (void*)((u8*)fn_800343F8),
-    (void*)((u8*)fn_800343F0),
-    (void*)((u8*)fn_8004D2A0),
-    {0x00,0x00,0x00,0x00},
-    (void*)((u8*)DrawWeightBlendedRenderSlot),
-    {0x00,0x00,0x00,0x00},
-    (void*)((u8*)fn_800561B0),
-    {0x00,0x00,0x00,0x00},
-    (void*)((u8*)fn_800566CC),
-    {0x00,0x00,0x00,0x00},
-    (void*)((u8*)fn_80059F58),
-    (void*)((u8*)Nop_80059F54),
-    (void*)((u8*)fn_80042B18),
-    (void*)((u8*)fn_80042B18),
-    (void*)((u8*)fn_80062008),
-    {0x00,0x00,0x00,0x00},
-    (void*)((u8*)fn_800619FC),
-    {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00},
-    (void*)((u8*)fn_8004A6A4),
-    {0x00,0x00,0x00,0x00},
-    (void*)((u8*)fn_8007C4D4),
-    {0x00,0x00,0x00,0x00},
-    (void*)((u8*)fn_800786C8),
-    {0x00,0x00,0x00,0x00},
-    (void*)((u8*)fn_80077818),
-    {0x00,0x00,0x00,0x00}
+/* DrawDepthSortedDraws' default handlers for render-kind nodes (kind in
+ * the node's unk18[3]): [kind * 2 + 0] draws an item, [kind * 2 + 1]
+ * draws it with item flag bit 3 set; NULL means the kind has no flagged
+ * variant. Kinds 1 and 2's handlers return 0 (retail mixed return types
+ * in this table), hence their casts. */
+NodeItemDrawFn lbl_8024FBD0[32] = {
+    fn_800AAB1C, Nop_800AAB18,
+    (NodeItemDrawFn) fn_80033380, (NodeItemDrawFn) fn_80033378,
+    (NodeItemDrawFn) fn_800343F8, (NodeItemDrawFn) fn_800343F0,
+    fn_8004D2A0, NULL,
+    DrawWeightBlendedRenderSlot, NULL,
+    fn_800561B0, NULL,
+    fn_800566CC, NULL,
+    fn_80059F58, Nop_80059F54,
+    fn_80042B18, fn_80042B18,
+    fn_80062008, NULL,
+    fn_800619FC, NULL,
+    NULL, NULL,
+    fn_8004A6A4, NULL,
+    fn_8007C4D4, NULL,
+    fn_800786C8, NULL,
+    fn_80077818, NULL,
 };
 
 /* Real function-pointer dispatch table, confirmed via 4 genuine indirect
@@ -2642,26 +2581,10 @@ struct {
     (void*)((u8*)fn_80055290)
 };
 
-/* The mode-flag-selected sibling of lbl_8024FBD0's dispatch table - see that
-   struct's own top comment for the full evidence (same DrawDepthSortedDraws call
-   site, same `(typeByte<<1)+flagBit` index formula against `lwzx`+`bctrl`
-   at 0x8012DF34-0x8012DF40, chosen instead of lbl_8024FBD0 when bit 26 of
-   the object's `@+0x10` flags word is set). Only 6 slots (vs. FBD0's 32),
-   so this alternate table only covers a small type-index range - real
-   callees (fn_800AB21C/fn_80083794/fn_80083CC0/fn_8008F4C8/fn_8003BC88/
-   fn_80055290) aren't independently landed yet. */
-struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    u8 b4[4];
-    void* p5;
-    u8 b6[4];
-} lbl_8024FCA0 = {
-    (void*)((u8*)fn_800AA834),
-    (void*)((u8*)Nop_800AA830),
-    (void*)((u8*)fn_8005FBEC),
-    {0x00,0x00,0x00,0x00},
-    (void*)((u8*)fn_8008C654),
-    {0x00,0x00,0x00,0x00}
+/* lbl_8024FBD0's counterpart for nodes with flags bit 0x04000000, which
+ * also pass the draw handle. */
+NodeHandleDrawFn lbl_8024FCA0[6] = {
+    fn_800AA834, Nop_800AA830,
+    fn_8005FBEC, NULL,
+    fn_8008C654, NULL,
 };

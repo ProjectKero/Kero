@@ -1,21 +1,19 @@
-/* Auto-integrated by tools/m2c_sweep.py: every function below is a
- * byte-exact match confirmed by objdiff against the retail DOL. Names,
- * types, and locals are m2c's raw guesses, not verified - treat every
- * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
 #include "game/game.h"
+#include "game/fn_8008C654.h"
+#include "game/fn_800AA834.h"
 
-void fn_8008C654(s32 arg0, s32 arg1, s32 arg2) {
-    M2C_UNK fn_800AA834(s32, s32, s32);                 /* static */
-
+/**
+ * @note Address: 0x8008C654
+ * @note Size: 0x74
+ * @note Match: 100% (fuzzy)
+ *
+ * Draws `item` through fn_800AA834 with depth writes off and blending
+ * on, then turns depth writes back on.
+ */
+void fn_8008C654(CollisionNode *node, void *item, u32 drawHandle) {
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
-
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-
-    fn_800AA834(arg0, arg1, arg2);
-
+    fn_800AA834(node, item, drawHandle);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-
 }
-

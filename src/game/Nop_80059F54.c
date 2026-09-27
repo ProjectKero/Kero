@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/Nop_80059F54.h"
 
 /**
  * @note Address: 0x80059F54
@@ -7,5 +8,5 @@
  *
  * Real no-op stub, not an unclaimed function.
  */
-void Nop_80059F54(void) {
+void Nop_80059F54(CollisionNode *node, void *item) {
 }

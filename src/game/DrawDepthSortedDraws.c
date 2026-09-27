@@ -12,16 +12,9 @@
 
 typedef void (*TypedDrawFn)(SceneView *view, CollisionNode *node, void *item);
 typedef void (*CallbackDrawFn)(SceneView *view, CollisionNode *node);
-typedef void (*ExtraDrawFn)(void *extra, void *item, u32 drawHandle);
-typedef void (*HandleDrawFn)(CollisionNode *node, void *item, u32 drawHandle);
-typedef void (*ItemDrawFn)(CollisionNode *node, void *item);
 
-/* Per-kind draw handlers; the last three are indexed by
- * (render kind * 2 + item flag bit 3). */
+/* Per-item-kind draw handlers for particle nodes (type 5). */
 extern TypedDrawFn lbl_8024FC50[];
-extern ExtraDrawFn lbl_8029BDB0[];
-extern HandleDrawFn lbl_8024FCA0[];
-extern ItemDrawFn lbl_8024FBD0[];
 
 void fn_8012A190(void *outMtx, CollisionNode *node);
 

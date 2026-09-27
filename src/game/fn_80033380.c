@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/fn_80033380.h"
 #include "m2c_macros.h"
 #include <dolphin/gx.h>
 #include <dolphin/gx.h>
@@ -29,7 +30,7 @@
  * unconfirmed - m2c-derived control flow and field offsets are verified
  * against the real disassembly, but local names are still raw placeholders.
  */
-s32 fn_80033380(void *actor, void *widget) {
+s32 fn_80033380(CollisionNode *node, void *item) {
     f32 temp_f1;
     f32 temp_f28;
     f32 temp_f29;
@@ -59,23 +60,23 @@ s32 fn_80033380(void *actor, void *widget) {
     u8 *var_r29;
     u8 *var_r30;
 
-    temp_r5 = M2C_FIELD(actor, void **, 0x74);
+    temp_r5 = M2C_FIELD(node, void **, 0x74);
     temp_f31 = M2C_FIELD(temp_r5, f32 *, 0x60);
     temp_f30 = M2C_FIELD(temp_r5, f32 *, 0x48);
     temp_f29 = M2C_FIELD(temp_r5, f32 *, 0x4C);
     temp_f28 = M2C_FIELD(temp_r5, f32 *, 0x58);
-    BindTextTexture((s32) M2C_FIELD(widget, u16 *, 0xE));
+    BindTextTexture((s32) M2C_FIELD(item, u16 *, 0xE));
     MaybeResetTevStage(0);
     MaybeSetTevStageParam(0, 9, 1U, 1U, 4U, 0U);
     MaybeSetTevStageParam(0, 0xA, 3U, 0U, 3U, 0U);
-    temp_r3 = M2C_FIELD(widget, u16 *, 0xC);
+    temp_r3 = M2C_FIELD(item, u16 *, 0xC);
     if (!(temp_r3 & 1) || (temp_r3 & 0x80)) {
-        temp_r28 = (u8 *) widget + 0x30;
-        temp_r30 = temp_r28 + (M2C_FIELD(widget, u16 *, 0x1C) * 0x14);
+        temp_r28 = (u8 *) item + 0x30;
+        temp_r30 = temp_r28 + (M2C_FIELD(item, u16 *, 0x1C) * 0x14);
         MaybeFlushChannelState();
         GXSetArray(GX_VA_NRM, temp_r28 + 0xC, 0x14U);
-        if (M2C_FIELD(widget, u16 *, 0xC) & 1) {
-            temp_r29 = temp_r30 + (M2C_FIELD(widget, u16 *, 0x28) * 4);
+        if (M2C_FIELD(item, u16 *, 0xC) & 1) {
+            temp_r29 = temp_r30 + (M2C_FIELD(item, u16 *, 0x28) * 4);
             GXSetVtxDesc(GX_VA_TEX0, GX_INDEX16);
             GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_RGBA4, 0xAU);
             GXSetArray(GX_VA_TEX0, temp_r30, 4U);
@@ -483,8 +484,8 @@ s32 fn_80033380(void *actor, void *widget) {
             }
         }
     } else {
-        temp_r28 = (u8 *) widget + 0x30;
-        temp_r30_3 = temp_r28 + (M2C_FIELD(widget, u16 *, 0x1C) * 0x18);
+        temp_r28 = (u8 *) item + 0x30;
+        temp_r30_3 = temp_r28 + (M2C_FIELD(item, u16 *, 0x1C) * 0x18);
         MaybeSetTevStageParam(0, 0xD, 3U, 1U, 3U, 0xAU);
         MaybeFlushChannelState();
         GXSetArray(GX_VA_POS, temp_r28, 0x14U);

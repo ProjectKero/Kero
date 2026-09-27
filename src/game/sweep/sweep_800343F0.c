@@ -3,9 +3,10 @@
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
+#include "game/fn_800343F0.h"
 #include "m2c_macros.h"
 
-s32 fn_800343F0(void) {
+s32 fn_800343F0(CollisionNode *node, void *item) {
 
     return 0;
 
