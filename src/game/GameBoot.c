@@ -104,7 +104,7 @@ static const LanguageCodePair sLanguageCodes = {{1, 2}};
 /**
  * @note Address: 0x800059C0
  * @note Size: 0x43C
- * @note Match: 99.87% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Real game boot/loading state machine, called once from MainLoop before its
  * own real per-frame loop starts. Allocates the game heap (8MB) and a second
@@ -170,9 +170,6 @@ static const LanguageCodePair sLanguageCodes = {{1, 2}};
  * All bytes not listed above (including most of the space between
  * +0x28 and +0xC0, and after +0x2E31F1) are never read or written by
  * this file and remain unconfirmed.
- *
- * Remaining gap: which of r29/r30 holds `&g_screenFadeOverlay` versus
- * `cardState + 0x2E0000` (a register tie).
  */
 void RunBootSequence(void) {
     BootStage tableOffset;
@@ -261,7 +258,8 @@ void RunBootSequence(void) {
                     if (cardState->saveLoaded == 0) {
                         ResetLanguageToDefault();
                     } else {
-                        SetGameLanguage(*((u8*) cardState + 0x2E31F0));
+                        u8 *saveFile = cardState->save.data;
+                        SetGameLanguage(saveFile[0x3850]);
                     }
                     /* switches to the async DVD-read+disc-error-polling
                      * mode (see game/DvdReadMode.c's own extern comment)
