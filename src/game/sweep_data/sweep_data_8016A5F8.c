@@ -87,8 +87,8 @@
    confirmed via fn_80052168); kGadgetPointTable is s16[2][4] (read by
    SetGadgetPointTier, game/SetSubFieldsAndClampGap.c);
    lbl_8016C3C0/lbl_8016C410 are struct{f32 a,b;}[] coordinate-pair tables
-   (via MaybeInitResultsState/fn_8006FC38); lbl_8016CD78 is a real s16[0x80]
-   Q1.15 fixed-point ease-curve table (via fn_8007AE10, 4 call sites);
+   (via MaybeInitResultsState/fn_8006FC38); ThpVolumeTable is the THP
+   player's u16[0x80] volume curve;
    lbl_8016CFEC is struct{u16 x,y;}[0x59], a real VS-setup slot-position
    grid (via MaybeInitVsSetupState, loop-bound-confirmed); lbl_8016D930 got
    its real 5x0x18-byte record-array SHAPE confirmed (fields inside still
@@ -1948,20 +1948,9 @@ u8 gap_05_8016CD74_data[0x4] = {
     0x00,0x00,0x00,0x00,
 };
 
-/* s16[0x80]: RE-DERIVED via a fresh full-.text accessor search - fn_8007AE10
- * hits this object at FOUR separate call sites (0x8007af10, 0x8007afac,
- * 0x8007b190, 0x8007b214), all with the identical real pattern: an f32
- * phase accumulator is `fctiwz`-rounded to an integer, round-tripped
- * through a stack slot, then used as `lhzx rX, r4, (idx << 1)` - a genuine
- * 2-byte stride, confirming this is s16[0x80] (0x100/2 = 128 entries), not
- * a lone offset-0 scalar. The looked-up s16 is then used as a Q1.15
- * fixed-point multiplier (`mullw` against another value, `srawi ...,0xf`
- * to divide back down by 0x8000). The table's own values climb
- * monotonically from 0x0000 to exactly 0x8000 (0.0 to 1.0 in that same
- * Q1.15 scale) across all 128 entries - a real fixed-point ease/quarter-
- * curve ramp table indexed by an animated phase, not a sine/cosine table
- * (those oscillate; this one is one-directional end to end). */
-s16 lbl_8016CD78[0x80] = {
+/* The THP player's volume curve: the attenuation (Q1.15) for each of
+ * the 128 volume levels. */
+u16 ThpVolumeTable[0x80] = {
     0x0000, 0x0002, 0x0008, 0x0012, 0x0020, 0x0032, 0x0049, 0x0063,
     0x0082, 0x00A4, 0x00CB, 0x00F5, 0x0124, 0x0157, 0x018E, 0x01C9,
     0x0208, 0x024B, 0x0292, 0x02DD, 0x032C, 0x037F, 0x03D7, 0x0432,

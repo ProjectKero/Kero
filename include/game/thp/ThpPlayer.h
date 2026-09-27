@@ -64,6 +64,16 @@ typedef struct THPAudioBuffer {
     u32 validSample;
 } THPAudioBuffer;
 
+/* ThpPlayer.state and internalState */
+typedef enum ThpPlayerState {
+    THP_PLAYER_STOP,
+    THP_PLAYER_PREPARE,
+    THP_PLAYER_PLAY,
+    THP_PLAYER_PLAYED,
+    THP_PLAYER_PAUSE,
+    THP_PLAYER_ERROR,
+} ThpPlayerState;
+
 typedef struct ThpPlayer {
     StreamBuffer *stream;       /* +0x00: the open movie file */
     THPHeader header;           /* +0x04 */
@@ -145,6 +155,7 @@ typedef struct ThpPlayer {
 } ThpPlayer;
 
 extern ThpPlayer *g_thpPlayer;
+extern u16 ThpVolumeTable[0x80];
 
 void ReadThreadCancel(ThpPlayer *player);
 void ReadThreadStart(ThpPlayer *player);
@@ -156,13 +167,12 @@ void VideoDecodeThreadStart(ThpPlayer *player);
 BOOL CreateAudioDecodeThread(ThpPlayer *player, OSPriority priority, void *task);
 BOOL CreateVideoDecodeThread(ThpPlayer *player, OSPriority priority, void *task);
 
-/* Still undecompiled parts of the player: */
-void fn_8007AE10(ThpPlayer *player, s16 *destination, s16 *source, u32 sampleCount); /* MixAudio */
-
 void ThpGXYuv2RgbDraw(u8 *yTexture, u8 *uTexture, u8 *vTexture, s32 x, s32 y, s32 textureWidth,
                       s32 textureHeight, s32 polygonWidth, s32 polygonHeight);
 void ThpGXYuv2RgbSetup(GXRenderModeObj *rmode);
 void ThpGXRestore(void);
+BOOL ThpPlayerSetVolume(ThpPlayer *player, s32 volume, s32 time);
+void ThpMixAudio(ThpPlayer *player, s16 *destination, s16 *source, u32 sampleCount);
 void ThpAudioMixCallback(void);
 s32 ThpPlayerDrawCurrentFrame(ThpPlayer *player, GXRenderModeObj *rmode, s32 x, s32 y, s32 polygonWidth,
                               s32 polygonHeight);

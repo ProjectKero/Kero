@@ -6,11 +6,254 @@
 #include "game/GameHeap.h"
 #include "game/ServiceLargeStreamBuffer.h"
 #include "game/thp/ThpPlayer.h"
-
-
-
 #include <dolphin/thp.h>
 
+/**
+ * @note Address: 0x8007ACD8
+ * @note Size: 0x138
+ *
+ * THPPlayerSetVolume: ramps the movie's volume (0-127) to `volume` over
+ * `time` milliseconds (at most a minute), or sets it at once for 0.
+ */
+BOOL ThpPlayerSetVolume(ThpPlayer *player, s32 volume, s32 time) {
+    BOOL interrupt;
+    s32 samplesPerMs;
+
+    if (player->isOpen && player->audioExist) {
+        if (AIGetDSPSampleRate() == AI_SAMPLERATE_32KHZ) {
+            samplesPerMs = 32;
+        } else {
+            samplesPerMs = 48;
+        }
+        if (volume > 127) {
+            volume = 127;
+        } else if (volume < 0) {
+            volume = 0;
+        }
+        if (time > 60000) {
+            time = 60000;
+        } else if (time < 0) {
+            time = 0;
+        }
+        interrupt = OSDisableInterrupts();
+        player->targetVolume = volume;
+        if (time != 0) {
+            player->rampCount = samplesPerMs * time;
+            player->deltaVolume = (player->targetVolume - player->curVolume) / player->rampCount;
+        } else {
+            player->rampCount = 0;
+            player->curVolume = player->targetVolume;
+        }
+        OSRestoreInterrupts(interrupt);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/**
+ * @note Address: 0x8007AE10
+ * @note Size: 0x500
+ *
+ * MixAudio: fills `destination` with `sampleCount` stereo samples of the
+ * movie's audio at the current volume, added onto `source` (the audio
+ * system's own output) when there is one. Without movie audio to play,
+ * `source` is copied through, or silence written.
+ */
+void ThpMixAudio(ThpPlayer *player, s16 *destination, s16 *source, u32 sampleCount) {
+    u32 requestSample;
+
+    if (source != NULL) {
+        if (player->isOpen && player->internalState == THP_PLAYER_PLAY && player->audioExist) {
+            u32 sampleNum;
+            u32 i;
+            s16 *thpsrc;
+            s32 mix;
+            s16 *dst;
+            s16 *libsrc;
+            s32 attenuation;
+
+            requestSample = sampleCount;
+            dst = destination;
+            libsrc = source;
+            while (TRUE) {
+                if (player->playAudioBuffer == NULL) {
+                    if ((player->playAudioBuffer = PopDecodedAudioBuffer(player, OS_MESSAGE_NOBLOCK)) == NULL) {
+                        memcpy(dst, libsrc, requestSample << 2);
+                        return;
+                    }
+                    player->curAudioNumber++;
+                }
+                if (player->playAudioBuffer->validSample == 0) {
+                    continue;
+                }
+                if (player->playAudioBuffer->validSample >= requestSample) {
+                    sampleNum = requestSample;
+                } else {
+                    sampleNum = player->playAudioBuffer->validSample;
+                }
+                thpsrc = player->playAudioBuffer->curPtr;
+                if (player->rampCount != 0) {
+                    for (i = 0; i < sampleNum; i++) {
+                        if (player->rampCount != 0) {
+                            if (--player->rampCount == 0) {
+                                player->curVolume = player->targetVolume;
+                            } else {
+                                player->curVolume += player->deltaVolume;
+                            }
+                            attenuation = ThpVolumeTable[(s32) player->curVolume];
+                        }
+                        mix = *libsrc + ((attenuation * *thpsrc) >> 15);
+                        if (mix < -32768) {
+                            mix = -32768;
+                        } else if (mix > 32767) {
+                            mix = 32767;
+                        }
+                        *dst = mix;
+                        mix = libsrc[1] + ((attenuation * thpsrc[1]) >> 15);
+                        if (mix < -32768) {
+                            mix = -32768;
+                        } else if (mix > 32767) {
+                            mix = 32767;
+                        }
+                        dst[1] = mix;
+                        dst += 2;
+                        thpsrc += 2;
+                        libsrc += 2;
+                    }
+                } else {
+                    s32 fixedAttenuation;
+
+                    player->curVolume = player->targetVolume;
+                    fixedAttenuation = ThpVolumeTable[(s32) player->curVolume];
+                    for (i = 0; i < sampleNum; i++) {
+                        mix = *libsrc + ((fixedAttenuation * *thpsrc) >> 15);
+                        if (mix < -32768) {
+                            mix = -32768;
+                        } else if (mix > 32767) {
+                            mix = 32767;
+                        }
+                        *dst = mix;
+                        mix = libsrc[1] + ((fixedAttenuation * thpsrc[1]) >> 15);
+                        if (mix < -32768) {
+                            mix = -32768;
+                        } else if (mix > 32767) {
+                            mix = 32767;
+                        }
+                        dst[1] = mix;
+                        dst += 2;
+                        thpsrc += 2;
+                        libsrc += 2;
+                    }
+                }
+                requestSample -= sampleNum;
+                player->playAudioBuffer->validSample -= sampleNum;
+                player->playAudioBuffer->curPtr = thpsrc;
+                if (player->playAudioBuffer->validSample == 0) {
+                    PushFreeAudioBuffer(player, player->playAudioBuffer);
+                    player->playAudioBuffer = NULL;
+                }
+                if (requestSample == 0) {
+                    break;
+                }
+            }
+        } else {
+            memcpy(destination, source, sampleCount << 2);
+        }
+    } else {
+        if (player->isOpen && player->internalState == THP_PLAYER_PLAY && player->audioExist) {
+            u32 sampleNum;
+            u32 i;
+            s16 *thpsrc;
+            s32 mix;
+            s16 *dst;
+            s32 attenuation;
+
+            requestSample = sampleCount;
+            dst = destination;
+            while (TRUE) {
+                if (player->playAudioBuffer == NULL) {
+                    if ((player->playAudioBuffer = PopDecodedAudioBuffer(player, OS_MESSAGE_NOBLOCK)) == NULL) {
+                        memset(dst, 0, requestSample << 2);
+                        return;
+                    }
+                    player->curAudioNumber++;
+                }
+                if (player->playAudioBuffer->validSample == 0) {
+                    continue;
+                }
+                if (player->playAudioBuffer->validSample >= requestSample) {
+                    sampleNum = requestSample;
+                } else {
+                    sampleNum = player->playAudioBuffer->validSample;
+                }
+                thpsrc = player->playAudioBuffer->curPtr;
+                if (player->rampCount != 0) {
+                    for (i = 0; i < sampleNum; i++) {
+                        if (player->rampCount != 0) {
+                            if (--player->rampCount == 0) {
+                                player->curVolume = player->targetVolume;
+                            } else {
+                                player->curVolume += player->deltaVolume;
+                            }
+                            attenuation = ThpVolumeTable[(s32) player->curVolume];
+                        }
+                        mix = (attenuation * *thpsrc) >> 15;
+                        if (mix < -32768) {
+                            mix = -32768;
+                        } else if (mix > 32767) {
+                            mix = 32767;
+                        }
+                        *dst = mix;
+                        mix = (attenuation * thpsrc[1]) >> 15;
+                        if (mix < -32768) {
+                            mix = -32768;
+                        }
+                        if (mix > 32767) {
+                            mix = 32767;
+                        }
+                        dst[1] = mix;
+                        dst += 2;
+                        thpsrc += 2;
+                    }
+                } else {
+                    player->curVolume = player->targetVolume;
+                    attenuation = ThpVolumeTable[(s32) player->curVolume];
+                    for (i = 0; i < sampleNum; i++) {
+                        mix = (attenuation * *thpsrc) >> 15;
+                        if (mix < -32768) {
+                            mix = -32768;
+                        } else if (mix > 32767) {
+                            mix = 32767;
+                        }
+                        *dst = mix;
+                        mix = (attenuation * thpsrc[1]) >> 15;
+                        if (mix < -32768) {
+                            mix = -32768;
+                        }
+                        if (mix > 32767) {
+                            mix = 32767;
+                        }
+                        dst[1] = mix;
+                        dst += 2;
+                        thpsrc += 2;
+                    }
+                }
+                requestSample -= sampleNum;
+                player->playAudioBuffer->validSample -= sampleNum;
+                player->playAudioBuffer->curPtr = thpsrc;
+                if (player->playAudioBuffer->validSample == 0) {
+                    PushFreeAudioBuffer(player, player->playAudioBuffer);
+                    player->playAudioBuffer = NULL;
+                }
+                if (requestSample == 0) {
+                    break;
+                }
+            }
+        } else {
+            memset(destination, 0, sampleCount << 2);
+        }
+    }
+}
 
 /**
  * @note Address: 0x8007B310
@@ -31,7 +274,7 @@ void ThpAudioMixCallback(void) {
         player->soundBufferIndex ^= 1;
         AIInitDMA((u32) player->soundBuffer[player->soundBufferIndex], sizeof(player->soundBuffer[0]));
         interrupt = OSEnableInterrupts();
-        fn_8007AE10(player, player->soundBuffer[player->soundBufferIndex], NULL, 160);
+        ThpMixAudio(player, player->soundBuffer[player->soundBufferIndex], NULL, 160);
     } else {
         if (player->audioSystem == 1) {
             if (player->lastAudioBuffer != NULL) {
@@ -49,7 +292,7 @@ void ThpAudioMixCallback(void) {
         if (player->curAudioBuffer != NULL) {
             DCInvalidateRange(player->curAudioBuffer, sizeof(player->soundBuffer[0]));
         }
-        fn_8007AE10(player, player->soundBuffer[player->soundBufferIndex], player->curAudioBuffer, 160);
+        ThpMixAudio(player, player->soundBuffer[player->soundBufferIndex], player->curAudioBuffer, 160);
     }
     DCFlushRange(player->soundBuffer[player->soundBufferIndex], sizeof(player->soundBuffer[0]));
     OSRestoreInterrupts(interrupt);
@@ -88,7 +331,7 @@ s32 ThpPlayerDrawCurrentFrame(ThpPlayer *player, GXRenderModeObj *rmode, s32 x, 
                               s32 polygonHeight) {
     s32 frame;
 
-    if (player != NULL && player->isOpen && player->state != 0 && player->dispTextureSet != NULL) {
+    if (player != NULL && player->isOpen && player->state != THP_PLAYER_STOP && player->dispTextureSet != NULL) {
         ThpGXYuv2RgbSetup(rmode);
         ThpGXYuv2RgbDraw(player->dispTextureSet->yTexture, player->dispTextureSet->uTexture,
                          player->dispTextureSet->vTexture, x, y, player->videoInfo.xSize, player->videoInfo.ySize,
@@ -157,10 +400,10 @@ void ThpPlayControl(u32 retraceCount) {
         player->oldVIPostCallback(retraceCount);
     }
     decodedTexture = (THPTextureSet *) -1;
-    if (player != NULL && player->isOpen && player->state == 2) {
+    if (player != NULL && player->isOpen && player->state == THP_PLAYER_PLAY) {
         if (player->dvdError || player->videoError) {
-            player->internalState = 5;
-            player->state = 5;
+            player->internalState = THP_PLAYER_ERROR;
+            player->state = THP_PLAYER_ERROR;
             return;
         }
         if (++player->retraceCount == 0) {
@@ -171,7 +414,7 @@ void ThpPlayControl(u32 retraceCount) {
                         player->videoDecodeCount--;
                         player->curVideoNumber++;
                     } else {
-                        player->internalState = 2;
+                        player->internalState = THP_PLAYER_PLAY;
                     }
                 } else {
                     decodedTexture = PopDecodedTextureSet(player, OS_MESSAGE_NOBLOCK);
@@ -181,7 +424,7 @@ void ThpPlayControl(u32 retraceCount) {
             }
         } else {
             if (player->retraceCount == 1) {
-                player->internalState = 2;
+                player->internalState = THP_PLAYER_PLAY;
             }
             if (ProperTimingForGettingNextFrame(player)) {
                 if (player->audioExist) {
@@ -206,8 +449,8 @@ void ThpPlayControl(u32 retraceCount) {
                 u32 audioFrame = player->curAudioNumber + player->initReadFrame;
 
                 if (audioFrame == player->header.numFrames && player->playAudioBuffer == NULL) {
-                    player->internalState = 3;
-                    player->state = 3;
+                    player->internalState = THP_PLAYER_PLAYED;
+                    player->state = THP_PLAYER_PLAYED;
                 }
             } else {
                 u32 curFrame = player->dispTextureSet != NULL
@@ -215,8 +458,8 @@ void ThpPlayControl(u32 retraceCount) {
                                    : player->initReadFrame - 1;
 
                 if (curFrame == player->header.numFrames - 1 && decodedTexture == NULL) {
-                    player->internalState = 3;
-                    player->state = 3;
+                    player->internalState = THP_PLAYER_PLAYED;
+                    player->state = THP_PLAYER_PLAYED;
                 }
             }
         }
@@ -231,9 +474,9 @@ void ThpPlayControl(u32 retraceCount) {
  * decode threads and dropping any frames waiting to be drawn.
  */
 void ThpPlayerStop(ThpPlayer *player) {
-    if (player != NULL && player->isOpen && player->state != 0) {
-        player->internalState = 0;
-        player->state = 0;
+    if (player != NULL && player->isOpen && player->state != THP_PLAYER_STOP) {
+        player->internalState = THP_PLAYER_STOP;
+        player->state = THP_PLAYER_STOP;
         VISetPostRetraceCallback(player->oldVIPostCallback);
         if (!player->isOnMemory) {
             CancelStreamBufferRead(&player->stream->block);
@@ -259,8 +502,8 @@ void ThpPlayerStop(ThpPlayer *player) {
  * THPPlayerPlay: starts a prepared or paused player.
  */
 BOOL ThpPlayerPlay(ThpPlayer *player) {
-    if (player != NULL && player->isOpen && (player->state == 1 || player->state == 4)) {
-        player->state = 2;
+    if (player != NULL && player->isOpen && (player->state == THP_PLAYER_PREPARE || player->state == THP_PLAYER_PAUSE)) {
+        player->state = THP_PLAYER_PLAY;
         player->prevCount = 0;
         player->curCount = 0;
         player->retraceCount = -1;
@@ -309,7 +552,7 @@ BOOL ThpPlayerPrepare(ThpPlayer *player, s32 frame, u8 flag, s32 audioTrack) {
     u32 frameOffsets[2];
     u8 *threadData;
 
-    if (player != NULL && player->isOpen && player->state == 0) {
+    if (player != NULL && player->isOpen && player->state == THP_PLAYER_STOP) {
         if (frame > 0) {
             if (player->header.offsetDataOffsets == 0) {
                 return FALSE;
@@ -366,8 +609,8 @@ BOOL ThpPlayerPrepare(ThpPlayer *player, s32 frame, u8 flag, s32 audioTrack) {
         if (!WaitUntilPrepare(player)) {
             return FALSE;
         }
-        player->state = 1;
-        player->internalState = 0;
+        player->state = THP_PLAYER_PREPARE;
+        player->internalState = THP_PLAYER_STOP;
         player->dispTextureSet = NULL;
         player->playAudioBuffer = NULL;
         player->curVideoNumber = 0;
@@ -402,7 +645,7 @@ BOOL ThpPlayerSetBuffer(ThpPlayer *player, u8 *data) {
     u32 uvSampleSize;
     u32 i;
 
-    if (player != NULL && player->isOpen && player->state == 0) {
+    if (player != NULL && player->isOpen && player->state == THP_PLAYER_STOP) {
         workPtr = data;
         if (player->isOnMemory) {
             player->movieData = data;
@@ -476,7 +719,7 @@ u32 ThpPlayerCalcNeedMemory(ThpPlayer *player) {
  * THPPlayerClose: closes the movie file of an open, stopped player.
  */
 BOOL ThpPlayerClose(ThpPlayer *player) {
-    if (player->isOpen && player->state == 0) {
+    if (player->isOpen && player->state == THP_PLAYER_STOP) {
         player->isOpen = FALSE;
         CloseStreamBufferSlot(player->stream);
         return TRUE;
@@ -543,8 +786,8 @@ BOOL ThpPlayerOpen(ThpPlayer *player, void *desc, BOOL onMemory) {
             return FALSE;
         }
     }
-    player->internalState = 0;
-    player->state = 0;
+    player->internalState = THP_PLAYER_STOP;
+    player->state = THP_PLAYER_STOP;
     player->playFlag = 0;
     player->isOnMemory = onMemory;
     player->isOpen = TRUE;

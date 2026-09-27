@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/thp/ThpPlayer.h"
 #include "game/SelectScreenState.h"
 #include "m2c_macros.h"
 #include "game/CreateTextWindow.h"
@@ -61,8 +62,6 @@ void fn_80043D68(s32 arg0) {
     M2C_UNK fn_800478EC(s32, M2C_UNK);                  /* extern */
 
 
-    M2C_UNK fn_8007ACD8(s32, M2C_UNK, M2C_UNK);         /* extern */
-
     M2C_UNK fn_800BEC50(void *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 
     s32 fn_800BEDD8(void *, M2C_UNK **, M2C_UNK, M2C_UNK); /* extern */
@@ -97,7 +96,7 @@ void fn_80043D68(s32 arg0) {
 
         if (fn_800BEDD8(temp_r3, temp_r30, 0, 0) != 0) {
 
-            fn_8007ACD8(M2C_FIELD(temp_r3, s32 *, 0xC), 0x64, 0);
+            ThpPlayerSetVolume(M2C_FIELD(temp_r3, ThpPlayer **, 0xC), 100, 0);
 
             MarkSlotType2(temp_r3);
 

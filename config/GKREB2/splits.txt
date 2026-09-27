@@ -1318,7 +1318,7 @@ game/thp/ThpDraw.c:
 	.sdata2     start:0x8029E350 end:0x8029E360
 
 game/thp/ThpPlayer.c:
-	.text       start:0x8007B310 end:0x8007C4D4
+	.text       start:0x8007ACD8 end:0x8007C4D4
 
 game/fn_8007CB70.c:
 	.text       start:0x8007CB70 end:0x8007CBF0
