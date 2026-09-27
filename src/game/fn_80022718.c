@@ -35,11 +35,11 @@ extern const CollisionNodeCallback lbl_801665A8[13]; /* owned by this TU's real 
 /**
  * @note Address: 0x80022718
  * @note Size: 0x130
- * @note Match: 97.76% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Walks a collision-tree sibling chain (`node`, then `node->next`),
- * dispatching each node's own callback (indexed by `treeState` into
- * `lbl_801665A8` above, gated on `unk17 != 0xff` and the
+ * dispatching each node's own callback (`lbl_801665A8[treeState - 1]`;
+ * type 0 has no entry, gated on `unk17 != 0xff` and the
  * `COLLISION_NODE_FLAG_DISABLED` bit), then recurses into `node->child`
  * (skipped for a disabled `treeState == 2` node), then - for a
  * `treeState == 2` node with an unconfirmed flag bit 0x01000000 set -
@@ -61,30 +61,10 @@ extern const CollisionNodeCallback lbl_801665A8[13]; /* owned by this TU's real 
  * `treeState > 0xD` node skips the jump table and enters directly at
  * the "check unk17" block.
  *
- * NonMatching, 97.76% fuzzy (15/76 real instruction mismatches):
- * control flow/field offsets/callee table cross-checked against
- * ground-truth disasm (build/GKREB2/asm/auto_01_80022718_text.s) and
- * the raw `jumptable_801665DC`/`lbl_801665A8` .data bytes (via
- * tools/elfutil.py dolval) - every branch target and instruction
- * BESIDES the 2 residuals below matches exactly, confirming the
- * goto-based transcription's shape is correct. Getting here from an
- * initial 21/78-mismatch first cut needed: a `do {} while` loop (not
- * `while {}` - retail's prologue has no leading branch), a plain
- * switch with an explicit `default: goto dispatchCallback;` covering
- * both `treeState > 0xD` and any other unhandled value (not a
- * separate wrapping `if (treeState <= 0xD)`, which produced a
- * redundant duplicate bounds check), and `type` declared `s32` (not
- * `u8` - the `treeState == 2` re-checks want a signed `cmpwi`).
+ * The switch has to be a plain `switch` with `default: goto
+ * dispatchCallback;` inside a `do {} while` loop, with `type` an `s32`
+ * (the `treeState == 2` re-checks are signed compares).
  *
- * Remaining residual (both instances of the class this project's own
- * kero_switch_jumptable_ceiling_is_fixable memory documents a fix
- * for, not attempted this pass - `jumptable_801665DC`/`lbl_801665A8`
- * both currently sit inside game/GameStates_3.c's own pre-existing
- * catch-all `.data` claim, requiring a physical split + symbol
- * adoption to resolve): the switch's own generated jump table
- * resolves to an anonymous `@N` instead of the real
- * `jumptable_801665DC`, and `lbl_801665A8[type]`'s indexed-load
- * addressing mode doesn't match retail's own base+immediate form.
  * Bit flags 0x200 and 0x01000000 are not yet in game/CollisionNode.h's
  * own confirmed-flags list - kept as raw hex pending a confirming
  * caller elsewhere.
@@ -128,7 +108,7 @@ void fn_80022718(Scene *scene, CollisionNode *node) {
 
     checkDisabled:
         if (!(node->flags & COLLISION_NODE_FLAG_DISABLED)) {
-            CollisionNodeCallback callback = lbl_801665A8[type];
+            CollisionNodeCallback callback = lbl_801665A8[type - 1];
 
             if (callback != NULL) {
                 callback(scene, node);
