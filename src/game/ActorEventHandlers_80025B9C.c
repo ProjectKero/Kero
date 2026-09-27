@@ -5586,15 +5586,15 @@ void OpForwardSetActorFlag0x40Field0x16(ActorEventRecord *dest, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * Uses `dest` directly (not `stack`): if dest->ownerPtr's own +0x4D8 field is
- * non-NULL, calls the already-named AdvanceHistoryRing
- * (game/HistoryRingBuffer.c) with it. Same owner struct as
+ * non-NULL, calls NewWidgetTextLine
+ * (game/WidgetRecords.c) with it. Same owner struct as
  * ActorEventRecord.h's documented +0x4D4 field, a different offset on it.
  */
 void OpForwardOwnerFieldConditionalCall1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     void *field = *(void **) ((u8 *) dest->ownerPtr + 0x4D8);
     if (field != NULL) {
-        AdvanceHistoryRing(field);
+        NewWidgetTextLine(field);
     }
 }
 

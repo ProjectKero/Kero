@@ -1,8 +1,8 @@
 #ifndef GAME_CREATETEXTWINDOW
 #define GAME_CREATETEXTWINDOW
 
-#include <dolphin/types.h>
+#include "game/TextWindow.h"
 
-u32 CreateTextWindow(s32 msgSet, s32 language, s32 a, s32 b, s32 c, s32 d);
+TextWindowState *CreateTextWindow(s32 msgSet, s32 language, s32 line1Y, s32 line1Width, s32 line2Y, s32 line2Width);
 
 #endif

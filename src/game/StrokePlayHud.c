@@ -58,7 +58,7 @@ void DrawStrokePlayWidgetRecords(void) {
             }
             mask &= ~bit;
 
-            if (mgr->records[i].buffer1 == NULL || (mgr->records[i].flags & 4)) {
+            if (mgr->records[i].glyphs == NULL || (mgr->records[i].flags & 4)) {
                 continue;
             }
 
@@ -92,7 +92,7 @@ void DrawStrokePlayWidgetRecords(void) {
  */
 void DrawStrokePlayWidgetText(WidgetRecord *record, FontAtlasContext *atlas) {
     GlyphQuadCursor cursor;
-    GlyphTableEntry **glyphGrid = record->buffer1;
+    GlyphTableEntry **glyphGrid = record->glyphs;
     s32 col;
     s32 row;
 

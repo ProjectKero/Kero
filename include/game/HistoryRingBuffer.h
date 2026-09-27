@@ -1,8 +1,8 @@
 #ifndef _GAME_HISTORYRINGBUFFER
 #define _GAME_HISTORYRINGBUFFER
 
-#include <dolphin/types.h>
+#include "game/WidgetRecord.h"
 
-void AdvanceHistoryRing(void *ctx);
+void NewWidgetTextLine(WidgetRecord *record);
 
 #endif

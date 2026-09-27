@@ -178,8 +178,8 @@ void UpdateHolePreviewState(s32 elapsedFrames) {
         if (state->frameCopyPendingPtr != 0) {
             fn_800BEC88(state->frameCopyPendingPtr);
         }
-        if (state->needsInitTextRenderState != 0) {
-            InitTextRenderState((s32 *) state->needsInitTextRenderState);
+        if (state->textWindow != NULL) {
+            InitTextRenderState(state->textWindow);
         }
         RestoreRenderState();
         FinishFrameCopy();
@@ -261,26 +261,26 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
         }
 
         if (state->frameCopyPendingPtr != NULL) {
-            u32 textWindow = CreateTextWindow(msgSet, GetLanguage(), 0x18B, 0x280, 0x1A4, 0x280);
-            state->needsInitTextRenderState = textWindow;
-            if (textWindow != 0) {
-                SetTextWindowBuffer((s32 *) state->needsInitTextRenderState, 1);
+            TextWindowState *textWindow = CreateTextWindow(msgSet, GetLanguage(), 0x18B, 0x280, 0x1A4, 0x280);
+            state->textWindow = textWindow;
+            if (textWindow != NULL) {
+                SetTextWindowBuffer(state->textWindow, 1);
             }
         }
         state->promptPhase += 1;
         break;
     case 2:
         AdvanceViewportTextScrollStatus((u32 *) state->frameCopyPendingPtr);
-        if (state->needsInitTextRenderState != 0) {
-            UpdateTextScrollTimer((s32 *) state->needsInitTextRenderState, state->frameCopyPendingPtr);
+        if (state->textWindow != NULL) {
+            UpdateTextScrollTimer(state->textWindow, state->frameCopyPendingPtr);
         }
 
         if (*state->frameCopyPendingPtr != 2) {
             ReleaseGameHeapResourceEntry(state->frameCopyPendingPtr);
             fn_800BEF70(state->frameCopyPendingPtr);
-            if (state->needsInitTextRenderState != 0) {
-                HeapFreeThunk((void *) state->needsInitTextRenderState);
-                state->needsInitTextRenderState = 0;
+            if (state->textWindow != NULL) {
+                HeapFreeThunk(state->textWindow);
+                state->textWindow = NULL;
             }
             state->frameCopyPendingPtr = NULL;
             *((u8 *) g_currentSaveSlot + 0x41) = 0;

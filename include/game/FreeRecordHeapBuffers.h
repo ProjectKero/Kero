@@ -1,8 +1,8 @@
 #ifndef _GAME_FREERECORDHEAPBUFFERS
 #define _GAME_FREERECORDHEAPBUFFERS
 
-#include <dolphin/types.h>
+#include "game/WidgetRecord.h"
 
-void FreeRecordHeapBuffers(void *arg0);
+void FreeRecordHeapBuffers(WidgetRecord *record);
 
 #endif

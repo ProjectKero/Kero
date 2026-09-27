@@ -1,8 +1,8 @@
 #ifndef GAME_SETTEXTWINDOWBUFFER
 #define GAME_SETTEXTWINDOWBUFFER
 
-#include <dolphin/types.h>
+#include "game/TextWindow.h"
 
-void SetTextWindowBuffer(s32 *arg0, s32 arg1);
+void SetTextWindowBuffer(TextWindowState *window, s32 fontId);
 
 #endif

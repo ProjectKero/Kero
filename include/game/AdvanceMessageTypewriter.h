@@ -1,8 +1,8 @@
 #ifndef GAME_ADVANCEMESSAGETYPEWRITER
 #define GAME_ADVANCEMESSAGETYPEWRITER
 
-#include <dolphin/types.h>
+#include "game/WidgetRecord.h"
 
-void AdvanceMessageTypewriter(void *arg0, s32 flags, f32 dt);
+void AdvanceMessageTypewriter(WidgetRecord *record, s32 flags, f32 dt);
 
 #endif

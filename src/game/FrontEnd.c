@@ -2148,8 +2148,8 @@ void UpdateFrontEndState(s32 tickCount) {
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
     if (item->frameCopyPendingPtr != NULL) {
         fn_800BEC88(item->frameCopyPendingPtr);
-        if (item->textRenderPending != 0) {
-            InitTextRenderState(item->textRenderPending);
+        if (item->textWindow != NULL) {
+            InitTextRenderState(item->textWindow);
         }
     }
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);

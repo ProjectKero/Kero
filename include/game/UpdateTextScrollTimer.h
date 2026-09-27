@@ -1,8 +1,8 @@
 #ifndef GAME_UPDATETEXTSCROLLTIMER
 #define GAME_UPDATETEXTSCROLLTIMER
 
-#include <dolphin/types.h>
+#include "game/TextWindow.h"
 
-void UpdateTextScrollTimer(s32 *textWindow, s32 *frameCopyPendingPtr);
+void UpdateTextScrollTimer(TextWindowState *window, s32 *frameCopyPending);
 
 #endif

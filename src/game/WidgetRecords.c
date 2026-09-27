@@ -33,7 +33,11 @@
 #include "game/AlignedMtx44.h"
 #include "game/UpdateActiveWidgetRecords.h"
 #include "game/AdvanceMessageTypewriter.h"
+#include "game/HistoryRingBuffer.h"
+#include "game/FreeRecordHeapBuffers.h"
+#include "game/ToggleRecordFlagAndTeardown.h"
 #include "game/StrokePlayHud.h"
+#include "game/SetSlotOption.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -41,238 +45,134 @@
 #define ASM
 #endif
 
-/* Real GQR2 byte-dequantize/requantize scale pair - same pooled constants
- * game/ActorEventHandlerCluster_8002772C.c's own OpAllocTaskAndApplySpawnTemplateInlineQuantized1
- * and game/ActorEventHandlerCluster_80029FFC.c already use for the exact
- * same "unpack a GQR2-quantized u8 vec4 to floats, do float math, repack"
- * idiom (see kero_ps_math_asm_blocks memory) - confirmed identical pooled
- * addresses via ground-truth DOL read here. */
-extern f32 lbl_8029BFFC[2]; /* {1/255, 1/255} - GQR2 byte-dequantize scale */
-extern f32 g_colorQuantizeScale255[2]; /* {255, 255} - the SAME shared GQR2 byte-requantize global game/ActorEventHandlerCluster_8002866C.c/game/DrawChampionAimRibbon.c/game/LevelStateUpdate.c etc. already declare - real symbols.txt name at .sdata:0x8029BFF4, not a lbl_ placeholder */
-
-/* Real Gekko paired-single component-wise `dst[0..3] *= other[0..3]`,
- * already landed (game/MulVec4InPlace.c). */
-
-/* Real per-glyph single-quad GX emission callee (immediately-following
- * DrawWidgetGlyphQuad, 0x800B9FA8-0x800BA164 - now landed, see
- * game/DrawWidgetGlyphQuad.c/include/game/DrawWidgetGlyphQuad.h). Real
- * 4-arg signature confirmed via its own ground-truth disasm prologue
- * (exactly 4 GPR args saved, r3/r4/r5/r6): `atlas` (this function's own
- * `atlas` argument, forwarded whole), `cursor` (a pointer into THIS
- * function's own stack frame - `local[5]` immediately followed by
- * `color`, together read as one real GlyphQuadCursor - passed BY
- * REFERENCE, confirmed via `addi r4,r1,0x20` at both call sites here),
- * and the glyph's own scaled `u`/`v` atlas-cell coordinates (s16,
- * computed below). */
+extern f32 lbl_8029BFFC[2];           /* {1/255, 1/255}: GQR2 u8 dequantize scale */
+extern f32 g_colorQuantizeScale255[2]; /* {255, 255}: GQR2 u8 quantize scale */
 
 /**
  * @note Address: 0x800B9C2C
  * @note Size: 0x37C
- * @note Match: 89.19% (fuzzy)
+ * @note Match: 99.60% (fuzzy)
  *
- * Entry 0 of the real 4-entry `lbl_8024FFF0` glyph-draw dispatch table
- * (see game/DrawActiveWidgetRecords.c's own top comment for the table and
- * calling convention - the other 3 entries are confirmed no-ops). This is
- * the REAL per-cell glyph-quad draw step for one widget/text-box record's
- * whole typewriter grid: called once per frame as
- * `DrawWidgetGlyphGrid(record + 0x10, SetFontAtlas(record[0x2f]),
- * lbl_8024FFF0)` from game/DrawActiveWidgetRecords.c's own draw loop,
- * immediately after that function's own BindTextTexture/DrawWidgetBoxMesh
- * calls - i.e. this draws the glyphs ON TOP of the box background that
- * function already issued. `self` is the exact same `record + 0x10`
- * sub-pointer game/AdvanceMessageTypewriter.c/game/DrawWidgetBoxMesh.c's
- * own `self` arguments use (same field numbering as
- * game/AllocWidgetRecord.c's own doc comment). `table` (the 3rd argument,
- * this function's own dispatch table) is genuinely unused - confirmed via
- * disasm (no instruction ever saves/reads r5 past the prologue).
+ * Draws `record`'s glyph grid with font `atlas` (slot 0 of
+ * g_widgetGlyphDrawFns; `drawFns` is unused).
+ * The text color is `color`, multiplied by `tint` when flags bit 0x80 is
+ * set, and is fed to TEV_COLOR2. Glyphs start at (textOffsetX,
+ * textOffsetY) and step by the previous glyph's advance (an empty cell
+ * reuses the last one seen, measureCellWidth before the first) and by
+ * measureCellHeight per row. With flags bit 0x1 each glyph first gets a
+ * `shadowColor` copy one pixel down and right.
  *
- * First computes the TEV_COLOR2 render-option color used for the whole
- * grid: if self's own +0x20 flags word has bit 0x80 set, dequantizes
- * self's own +0x38 packed-RGBA8 color (default opaque white) to 4
- * normalized [0,1] floats via the project's established GQR2
- * byte-dequantize idiom, multiplies it component-wise by self's own +0x50
- * Vec4 field (a second, separate per-widget color/tint - real meaning
- * beyond "RGBA multiplier" unconfirmed) via MulVec4InPlace, then
- * requantizes back to packed RGBA8 via the paired GQR2 byte-requantize
- * scale - i.e. a real "base color x tint" blend. If bit 0x80 is clear,
- * uses self's own +0x38 color directly, unblended. Sets up TEV stage 0/1
- * for a textured, vertex-color-blended glyph draw (BindTextTexture(atlas's
- * own textureId), 2x SetChannelParams, SetTevOrderChannel, 5x
- * SetSlotOption, SetRenderOption(RENDER_OPTION_TEV_COLOR2, the
- * blended color above), SetTevColorIn, ClearVtxDesc, 3x
- * SetVtxAttr, FlushChannelState - real args confirmed via
- * disasm; the extra 3rd SetVtxAttr call and SetTevColorIn's own
- * channel-6 rasterized-color input, both absent from
- * game/DrawWidgetBoxMesh.c's own near-identical setup, are what wire the
- * TEV_COLOR2 blend above into the actual glyph draw).
- *
- * Then walks self's own +0x24 glyph-pointer grid (row-major, `rows`
- * (self+0x11) x `maskedCols` (self+0x10, an already-doubled column count -
- * see game/AllocWidgetRecord.c's own doc) pointer-sized entries - confirmed
- * via disasm: `rows * maskedCols` pointers consumed at 4 bytes/entry
- * exactly matches that file's own `GameHeapAlloc(cols*rows*8)` buffer
- * size). For each row, the draw cursor's X resets to self's own +0x1c
- * (s8, per-widget left margin) and Y only resets ONCE for the whole grid
- * (self's own +0x1d, s8, top margin) before the first row; each column
- * step advances X by the PREVIOUS glyph's own advance width (self's own
- * +0x18 measureCellWidth copy is only the very-first-glyph fallback,
- * confirmed via disasm: the step variable is never reset once inside the
- * grid, so a run of empty/NULL cells keeps advancing by whichever real
- * glyph's advance was last seen - a real, confirmed-faithful quirk, not
- * fixed here); each row step advances Y by self's own +0x1a
- * measureCellHeight copy.
- *
- * For each non-NULL grid cell (a `u8*` pointer to a real 4-byte-stride
- * glyph-table entry - see game/GetGlyphTableEntry.c's own comment), decodes
- * a real, clean, non-overlapping 32-bit-wide packed bitfield (confirmed via
- * disasm's exact shift/mask sequence): bits 0-7 (byte 3) = the glyph's own
- * pixel advance width, bits 8-19 = a 12-bit atlas V-cell index (scaled by
- * `atlas->atlasCellHeight`), bits 20-31 = a 12-bit atlas U-cell index
- * (scaled by `atlas->atlasCellWidth`) - then calls
- * `DrawWidgetGlyphQuad(atlas, cursor, u, v)` to emit that one glyph's quad at the
- * current cursor position. If self's own +0x20 flags word has bit 0x1 set,
- * draws that SAME glyph TWICE per cell: once at `(x+1, y+1)` first, then
- * again at the normal `(x, y)` - a real, disasm-confirmed 1-pixel diagonal
- * double-draw (plausibly a drop-shadow effect; no stronger claim made).
- * `pos[2]` (Z) is self's own +0x68 field (the SAME "1.0f default" field
- * game/DrawActiveWidgetRecords.c's own SetChannelMtx matrix and
- * game/DrawWidgetBoxMesh.c's own vertex Z both already use), set once and
- * never changed.
- *
- * Finally calls `SetSlotOption(1, 1, 1)` once, unconditionally, after
- * the whole grid.
- *
- * NonMatching: first-time decompile of a large (0x37C-byte), GX-state-heavy
- * function with a genuine Gekko paired-single GQR2 quantize/dequantize
- * island (see kero_ps_math_asm_blocks memory - hand-transcribed as inline
- * asm rather than chased as portable C, same as the cluster's own
- * precedent). Real control flow, every callee/argument, the packed-color
- * blend, the packed-glyph-entry bitfield layout, and the shadow double-draw
- * are all confirmed via ground-truth disasm cross-check (not m2c-only
- * guesses - m2c's own cold read mis-inferred DrawWidgetGlyphQuad's own position
- * argument as 2 float register args rather than a by-reference pointer,
- * corrected above). objdiff-cli's own side-by-side diff confirms every
- * instruction from the first real call (BindTextTexture) onward is the
- * SAME shape/order as retail (identical opcodes, identical immediate
- * args, identical callees) - the entire residual is retail using ONE more
- * non-volatile GPR (`stmw r23,...` vs this compile's `stmw r24,...`) and a
- * correspondingly larger (0x90 vs 0x80) stack frame, i.e. a real -O4
- * register-pressure tie-break, not a logic difference. Tried: merging the
- * separate x/y/z/colStep/rowStep locals into one contiguous 5-float array
- * matching retail's own confirmed contiguous stack layout (real
- * improvement, 78.67% -> 86.68%), re-adding self's own +0x7c dead-store
- * word from the shadow-draw branch as an explicit local (no effect - MWCC
- * dead-code-eliminates it regardless), and a spare unused 6th array slot
- * (no effect). Not chased further given the function's size, same
- * judgment call as game/DrawWidgetBoxMesh.c's own 49.67% landing.
+ * NonMatching: the scratch registers of the glyph's advance/u/v
+ * computation differ (r0/r3/r4 assignment).
  */
-void DrawWidgetGlyphGrid(void *self, void *fontAtlasArg, void *table) {
-    u8 *rec = (u8 *) self;
-    FontAtlasContext *atlas = (FontAtlasContext *) fontAtlasArg;
-    u32 color;
-    /* {x, y, z, colStep, rowStep} - matches retail's own confirmed
-     * contiguous sp0x20-sp0x30 stack layout (ground-truth disasm). */
-    f32 local[5];
-    GlyphTableEntry **glyphGrid = *(void **) (rec + 0x24);
+void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas, void *drawFns) {
+    GlyphQuadCursor cursor;
+    GlyphTableEntry **glyphs = record->glyphs;
+    s32 col;
     s32 row;
+    u32 color;
 
-    if (*(u16 *) (rec + 0x20) & 0x80) {
-        f32 tint[4];
-        u32 packedColor = *(u32 *) (rec + 0x38);
+    if (record->flags & 0x80) {
+        f32 rgba[4];
+        u32 packedColor = record->color;
+        u32 blendedColor;
 
         {
+            register f32 scale, ba, rg;
             register void *pIn = &packedColor;
-            register f32 *pOut = tint;
-            register f32 *pConst = lbl_8029BFFC;
+            register f32 *pOut = rgba;
+            register f32 *pConst;
 #ifdef __MWERKS__ // clang-format off
             ASM {
-                psq_l  f2, 0(pIn), 0, 2
-                psq_l  f1, 2(pIn), 0, 2
-                psq_l  f0, 0(pConst), 0, 0
-                ps_mul f2, f2, f0
-                ps_mul f1, f1, f0
-                psq_st f2, 0(pOut), 0, 0
-                psq_st f1, 8(pOut), 0, 0
+                psq_l  rg, 0(pIn), 0, 2
+                psq_l  ba, 2(pIn), 0, 2
+                la     pConst, lbl_8029BFFC(r0)
+                psq_l  scale, 0(pConst), 0, 0
+                ps_mul rg, rg, scale
+                ps_mul ba, ba, scale
+                psq_st rg, 0(pOut), 0, 0
+                psq_st ba, 8(pOut), 0, 0
             }
 #endif // clang-format on
         }
 
-        MulVec4InPlace(tint, (f32 *) (rec + 0x50));
+        MulVec4InPlace(rgba, record->tint);
 
         {
-            register f32 *pIn = tint;
+            register f32 scale, ba, rg;
+            register f32 *pIn = rgba;
             register f32 *pConst = g_colorQuantizeScale255;
-            register void *pOut = &color;
+            register void *pOut = &blendedColor;
 #ifdef __MWERKS__ // clang-format off
             ASM {
-                psq_l  f2, 0(pIn), 0, 0
-                psq_l  f0, 0(pConst), 0, 0
-                psq_l  f1, 8(pIn), 0, 0
-                ps_mul f2, f2, f0
-                ps_mul f1, f1, f0
-                psq_st f2, 0(pOut), 0, 2
-                psq_st f1, 2(pOut), 0, 2
+                psq_l  rg, 0(pIn), 0, 0
+                psq_l  scale, 0(pConst), 0, 0
+                psq_l  ba, 8(pIn), 0, 0
+                ps_mul rg, rg, scale
+                ps_mul ba, ba, scale
+                psq_st rg, 0(pOut), 0, 2
+                psq_st ba, 2(pOut), 0, 2
             }
 #endif // clang-format on
         }
+        color = blendedColor;
     } else {
-        color = *(u32 *) (rec + 0x38);
+        color = record->color;
     }
 
-    BindTextTexture((s32) atlas->textureId);
+    cursor.color = color;
+    BindTextTexture(atlas->textureId);
     SetChannelParams(0, 8, 1);
     SetChannelParams(2, 8, 1);
     SetTevOrderChannel(0, 4);
-    SetSlotOption(1, 1, 4);
-    SetSlotOption(1, 4, 3);
-    SetSlotOption(1, 6, 1);
-    SetSlotOption(2, 1, 1);
-    SetSlotOption(2, 4, 1);
-    SetRenderOption(RENDER_OPTION_TEV_COLOR2, color);
-    SetTevColorIn(1, 0xf, 0, 6, 0xf);
+    SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 4);
+    SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 3);
+    SetSlotOption(1, SLOT_OPTION_REMAP_ALPHA_APREV, 1);
+    SetSlotOption(2, SLOT_OPTION_COLOR_PRESET, 1);
+    SetSlotOption(2, SLOT_OPTION_ALPHA_PRESET, 1);
+    SetRenderOption(RENDER_OPTION_TEV_COLOR2, cursor.color);
+    SetTevColorIn(1, 0xF, 0, 6, 0xF);
     ClearVtxDesc(0);
-    SetVtxAttr(0, 9, 1, 1, 4, 0);
-    SetVtxAttr(0, 0xd, 1, 1, 3, 0xe);
-    SetVtxAttr(0, 0xb, 1, 1, 5, 0);
+    SetVtxAttr(0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetVtxAttr(0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
     FlushChannelState();
 
-    local[3] = (f32) *(s16 *) (rec + 0x18);
-    local[1] = (f32) (s8) rec[0x1d];
-    local[2] = *(f32 *) (rec + 0x68);
-    local[4] = (f32) *(s16 *) (rec + 0x1a);
+    cursor.y = record->textOffsetY;
+    cursor.z = record->z;
+    cursor.advance = record->measureCellWidth;
+    cursor.rowStep = record->measureCellHeight;
+    for (row = 0; row < record->rows; row++) {
+        cursor.x = record->textOffsetX;
+        for (col = 0; col < record->cols; col++) {
+            GlyphTableEntry *glyph = *glyphs++;
 
-    for (row = 0; row < *(u8 *) (rec + 0x11); row++) {
-        s32 col;
+            if (glyph != NULL) {
+                f32 advance = glyph->advance;
+                s16 u;
+                s16 v;
 
-        local[0] = (f32) (s8) rec[0x1c];
-
-        for (col = 0; col < *(u8 *) (rec + 0x10); col++) {
-            GlyphTableEntry *glyphEntry = *glyphGrid;
-            glyphGrid++;
-
-            if (glyphEntry != NULL) {
-                s16 v = glyphEntry->v * atlas->atlasCellHeight;
-                s16 u = glyphEntry->u * atlas->atlasCellWidth;
-
-                local[3] = glyphEntry->advance;
-
-                if (*(u16 *) (rec + 0x20) & 1) {
-                    local[0] += 1.0f;
-                    local[1] += 1.0f;
-                    DrawWidgetGlyphQuad(atlas, (GlyphQuadCursor *) local, u, v);
-                    local[0] -= 1.0f;
-                    local[1] -= 1.0f;
+                v = glyph->v * atlas->atlasCellHeight;
+                u = glyph->u * atlas->atlasCellWidth;
+                cursor.color = color;
+                cursor.advance = advance;
+                if (record->flags & 1) {
+                    cursor.color = record->shadowColor;
+                    cursor.x += 1.0f;
+                    cursor.y += 1.0f;
+                    DrawWidgetGlyphQuad(atlas, &cursor, u, v);
+                    cursor.color = color;
+                    cursor.x -= 1.0f;
+                    cursor.y -= 1.0f;
                 }
-                DrawWidgetGlyphQuad(atlas, (GlyphQuadCursor *) local, u, v);
+                DrawWidgetGlyphQuad(atlas, &cursor, u, v);
             }
-
-            local[0] += local[3];
+            cursor.x += cursor.advance;
         }
-
-        local[1] += local[4];
+        cursor.y += cursor.rowStep;
     }
 
-    SetSlotOption(1, 1, 1);
+    SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
 }
 
 /**
@@ -280,11 +180,8 @@ void DrawWidgetGlyphGrid(void *self, void *fontAtlasArg, void *table) {
  * @note Size: 0x1BC
  * @note Match: 100% (fuzzy)
  *
- * Emits one glyph quad for the widget text box's glyph grid; called as
- * `DrawWidgetGlyphQuad(atlas, cursor, u, v)` from DrawWidgetGlyphGrid's
- * per-cell loop (twice per cell, offset by 1px, for the shadow). `cursor`
- * points into the caller's stack frame (see GlyphQuadCursor in
- * include/game/DrawWidgetGlyphQuad.h). `duU`, the glyph's texture-space
+ * Emits one glyph quad of DrawWidgetGlyphGrid's grid (twice per cell
+ * with the shadow). `duU`, the glyph's texture-space
  * width, is `(s16) (cursor->advance * atlasCellWidth)`; one GX_QUADS quad
  * is then streamed TL/TR/BR/BL with POS3f32 + COLOR4u8 + TEXCOORD2s16 per
  * vertex, re-reading `cursor->color`'s bytes at every GXColor4u8:
@@ -319,204 +216,98 @@ void DrawWidgetGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cursor, s16 u
     GXEnd();
 }
 
-/* A row of 3 (u,v) atlas cell-origins - real byte layout confirmed via
- * direct DOL read at .data:0x80250000 (already declared `u8[0x24]`
- * elsewhere - see game/sweep_data/sweep_data_8024B138.c's own comment):
- * 9 total {s16 u, s16 v} pairs forming a 3x3 grid at u={0,8,0x10},
- * v={0,0x10,0x20} - a classic 3-column x 3-row "cap/repeat/cap" texture-
- * atlas lookup table for a 9-slice-scaled UI panel (left/middle/right
- * column styles x top/middle/bottom row styles). */
-typedef struct BoxMeshTileUV {
-    s16 u;
-    s16 v;
-} BoxMeshTileUV;
+/* One `width` x (y1 - y0) quad of the box mesh at `x`, textured from
+ * `tile` (`du` x `dv` texels). */
+static inline void DrawBoxMeshQuad(f32 x, f32 y0, f32 y1, f32 z, f32 width, const BoxMeshTileUV *tile, s16 du,
+                                   s16 dv) {
+    s16 v = tile->v;
+    s16 u = tile->u;
+    f32 x1 = width + x;
 
-extern u8 lbl_80250000[0x24];
+    GXPosition3f32(x, y0, z);
+    GXTexCoord2s16(u, v);
+    GXPosition3f32(x1, y0, z);
+    GXTexCoord2s16(u + du, v);
+    GXPosition3f32(x1, y1, z);
+    GXTexCoord2s16(u + du, v + dv);
+    GXPosition3f32(x, y1, z);
+    GXTexCoord2s16(u, v + dv);
+}
 
-
-/* One row-band's worth of quads (up to `cols` 16-unit grid columns, drawn 2
- * at a time as 32-unit-wide quads except a genuine odd-leftover last column
- * which is drawn 16-unit-wide) - written as a macro (not a shared static
- * function) because ground-truth disasm confirms retail really did fully
- * duplicate this same ~20-instruction quad-emission body inline at each of
- * its 4 real call sites below (no shared `bl` target anywhere in this
- * function besides the TEV-setup calls at the very top) - a genuine
- * project-precedented "branch duplication" case (see
- * kero_branch_duplication_pattern memory), not an oversight. Each quad's 4
- * vertices are emitted bottom-left/top-left-equivalent order (X0,y0),
- * (X1,y0),(X1,y1),(X0,y1) with GXPosition3f32 (world X/Y/`z`) +
- * GXTexCoord2s16 (the table's own u/v, offset by +0x400/+0x800 for the far
- * X edge and +0x1000 for the far Y edge - real confirmed per-vertex
- * offsets, exact atlas-texel meaning beyond that unconfirmed). Which of the
- * table's 3 {u,v} entries is used advances left->middle->right exactly
- * twice per row (on the first column and again on the last-or-second-to-
- * last column), regardless of the real column count - real confirmed
- * control flow via ground-truth disasm/rawdiff cross-check. */
-#define DRAW_BOX_MESH_ROW(tileRowBase, y0Init, y1Init, colsVal, zVal)        \
-    do {                                                                     \
-        const BoxMeshTileUV *tile__ = (tileRowBase);                         \
-        f32 x__ = 0.0f;                                              \
-        f32 y0__ = (y0Init);                                                 \
-        f32 y1__ = (y1Init);                                                 \
-        s32 col__;                                                           \
-        for (col__ = 0; col__ < (colsVal); col__ += 2) {                     \
-            s32 remaining__ = (colsVal) -col__;                              \
-            s32 lastCol__ = (remaining__ == 3);                              \
-            f32 step__ = lastCol__ ? 16.0f : 32.0f;            \
-            s16 u0__ = tile__->u;                                            \
-            s16 v0__ = tile__->v;                                            \
-            s16 u1__ = (s16) (u0__ + (lastCol__ ? 0x400 : 0x800));           \
-            s16 v1__ = (s16) (v0__ + 0x1000);                                \
-            f32 x1__ = x__ + step__;                                         \
-                                                                               \
-            GXPosition3f32(x__, y0__, (zVal));                               \
-            GXTexCoord2s16(u0__, v0__);                                      \
-            GXPosition3f32(x1__, y0__, (zVal));                              \
-            GXTexCoord2s16(u1__, v0__);                                      \
-            GXPosition3f32(x1__, y1__, (zVal));                              \
-            GXTexCoord2s16(u1__, v1__);                                      \
-            GXPosition3f32(x__, y1__, (zVal));                               \
-            GXTexCoord2s16(u0__, v1__);                                      \
-                                                                               \
-            if (col__ == 0 || remaining__ == 4 || remaining__ == 3) {        \
-                tile__++;                                                    \
-            }                                                                \
-            x__ = x1__;                                                      \
-        }                                                                    \
+/* One row band of the box mesh: 32-pixel columns, the last one 16 wide
+ * when `cols` is odd, using `tile`'s left cell for the first column, its
+ * right cell for the last and its middle cell in between. Leaves `tile`
+ * past the cells it used. */
+#define DRAW_BOX_MESH_ROW(tile, cols, y0, y1, z, dv)                             \
+    do {                                                                         \
+        f32 x = 0.0f;                                                            \
+        s32 col;                                                                 \
+                                                                                 \
+        for (col = 0; col < (cols); col += 2) {                                  \
+            if ((cols) - col == 3) {                                             \
+                DrawBoxMeshQuad(x, (y0), (y1), (z), 16.0f, (tile), 0x400, (dv)); \
+                x += 16.0f;                                                      \
+            } else {                                                             \
+                DrawBoxMeshQuad(x, (y0), (y1), (z), 32.0f, (tile), 0x800, (dv)); \
+                x += 32.0f;                                                      \
+            }                                                                    \
+            if (col == 0 || (cols) - col == 4 || (cols) - col == 3) {            \
+                (tile)++;                                                        \
+            }                                                                    \
+        }                                                                        \
     } while (0)
 
 /**
  * @note Address: 0x800BA164
  * @note Size: 0x604
- * @note Match: 48.23% (fuzzy)
+ * @note Match: 97.55% (fuzzy)
  *
- * The tiled 9-slice background-panel mesh draw step for the shared widget/
- * text-box widget record manager (see game/AllocWidgetRecord.c's own
- * top comment for the record layout) - called as
- * `DrawWidgetBoxMesh(record + 0x10)` from game/DrawActiveWidgetRecords.c's own
- * per-frame draw loop, immediately after that function's own
- * `BindTextTexture(texId)` call and immediately before it dispatches
- * through the per-record glyph-draw function-pointer table (lbl_8024FFF0) -
- * i.e. this draws the panel/box BACKGROUND that the typewriter's glyphs are
- * then drawn on top of, using the SAME already-bound texture atlas. Real
- * 1-arg `void` signature confirmed via ground-truth disasm (only `r3` is
- * live into the very first real instruction).
+ * Draws `record`'s box background as a 9-slice mesh of 32x32 quads
+ * covering boxWidth x boxHeight (rounded up to 16-pixel cells, so an odd
+ * last column or row is a 16-pixel half quad), at depth `z + 0.1`: a top
+ * row band, middle bands, an optional half-height middle band and a
+ * bottom band. Called by DrawActiveWidgetRecords with the box texture
+ * bound.
  *
- * `self` is the exact same `record + 0x10` sub-pointer
- * game/AdvanceMessageTypewriter.c's own `self` argument uses. Only 2 of its
- * fields are read here (both already-documented `record`-relative fields,
- * confirmed via this function's own disasm to be numerically the same
- * bytes game/DrawActiveWidgetRecords.c already documents):
- *   - self+4/self+6 (= record's own +0x14/+0x16 "rounded-up box width/
- *     height" fields, per game/AllocWidgetRecord.c's own doc): converted to
- *     a 16-unit cell grid via `(size + 15) / 16` (real ceiling-divide
- *     idiom, confirmed via disasm) - `cols`/`rows` below
- *   - self+0x68 (= record's own +0x78 "1.0f default" field, per
- *     game/DrawActiveWidgetRecords.c's own doc - that function uses this
- *     SAME field as a world-space Z position for its own SetChannelMtx
- *     matrix): here it's added to the pooled constant 0.1f
- *     (`0.1f`) to form the Z coordinate of every emitted vertex
- *     below - a second, real, disasm-confirmed use of that same field
- *     (plausibly still "Z position", just biased by a small constant
- *     offset to avoid z-fighting with whatever this box is drawn against;
- *     no stronger claim made).
- *
- * Sets up TEV stage 0 for a textured, vertex-colorless quad draw
- * (ClearVtxDesc(0), 2x SetVtxAttr, FlushChannelState -
- * real args confirmed via disasm), then issues ONE
- * `GXBegin(GX_QUADS, GX_VTXFMT0, nverts)` for the WHOLE mesh, where
- * `nverts = ((rows+1)/2) * ((cols+1)/2) * 4` (real formula confirmed via
- * disasm - `rows`/`cols` grid cells are drawn 2-at-a-time as 32-unit-wide/
- * tall "super-cell" quads, so the real quad count is
- * `ceil(rows/2) * ceil(cols/2)`, times 4 vertices each).
- *
- * Draws the grid as 4 real row-bands, top to bottom, using the shared
- * DRAW_BOX_MESH_ROW column-loop (see its own comment above) with the
- * lbl_80250000 atlas table's own row 0 (top)/row 1 (middle)/row 2 (bottom)
- * 3-entry groups:
- *   - one top-cap row-band (32 units tall, table row 0);
- *   - a real loop of full 32-unit-tall middle row-bands (table row 1,
- *     "repeat" style) while there are at least 3 more grid-rows left
- *     to account for (mirrors the column loop's own "process 2 at a time"
- *     idiom on the row axis);
- *   - if that loop's own row-counter lands EXACTLY 3 grid-rows short (i.e.
- *     `rows` was odd), one extra HALF-height (16-unit-tall) leftover
- *     middle-style row-band (same table row 1) - the row-axis mirror of
- *     the column loop's own single-leftover-column case;
- *   - one final bottom-cap row-band (32 units tall, table row 2).
- * All real control flow (the `remaining==3`/`remaining==4`/`col==0` table-
- * advance conditions, the exact `+0x400`/`+0x800`/`+0x1000` texcoord
- * offsets, the top/middle-loop/leftover/bottom row-band structure and which
- * table row each uses) is confirmed via ground-truth disasm and m2c's own
- * structural read of build/GKREB2/asm/auto_01_800B9C2C_text.s.
- *
- * NonMatching (49.67% fuzzy; real compiled size 1204 bytes vs retail's
- * 1540): this is a first-time decompile of a very large (0x604-byte),
- * heavily hand-unrolled direct-GX-FIFO vertex-streaming function - m2c
- * could read its structure (confirming the algorithm above) but, as
- * expected for a function this size/shape, produced an unrecognizable
- * temp-soup rather than anything portable directly. Written here as
- * genuine, behaviorally-exact structured C (real `for` loops + one shared
- * macro instead of 4 hand-copied unrolled blocks) rather than a literal
- * transliteration of retail's own instruction-for-instruction unrolling.
- * raw_bytes_match confirms the ENTIRE prologue, both SetVtxAttr
- * calls, FlushChannelState, the real nverts formula, and the GXBegin
- * call itself are byte-identical to retail (every relocation/callee up
- * through +0xb4 matches) - real behavior (vertex count, position/texcoord
- * values, draw order, which atlas table row each row-band uses) is fully
- * confirmed correct via the disasm cross-check above. The divergence
- * starts exactly where the per-row/per-column quad emission begins
- * (+0xb8): MWCC's own -O4 loop unrolling does not reproduce retail's exact
- * fully-unrolled/scheduled shape byte-for-byte from a plain `for` loop,
- * and literally re-duplicating all 4 row-band blocks by hand to chase a
- * byte match was judged not worth it for a function this size - see
- * kero_no_stopping_points / this project's own precedent for landing large
- * hand-derived functions with an honest partial/behavioral match (e.g.
- * game/AdvanceMessageTypewriter.c's own 73.5%).
+ * NonMatching: float register assignment differs (retail keeps y in f0,
+ * x in f5 and z in f6).
  */
-void DrawWidgetBoxMesh(void *self) {
-    u8 *rec = (u8 *) self;
-    s32 boxWidth = *(s16 *) (rec + 4);
-    s32 boxHeight = *(s16 *) (rec + 6);
-    s32 cols = (boxWidth + 15) / 16;
-    s32 rows = (boxHeight + 15) / 16;
-    s32 nverts = ((rows + 1) / 2) * ((cols + 1) / 2) * 4;
+void DrawWidgetBoxMesh(WidgetRecord *record) {
+    s32 cols = (record->boxWidth + 15) / 16;
+    s32 rows = (record->boxHeight + 15) / 16;
+    const BoxMeshTileUV *tile;
+    const BoxMeshTileUV *rowTile;
     f32 z;
-    const BoxMeshTileUV *table;
-    f32 y0;
-    f32 y1;
-    s32 rowLimit;
+    f32 y;
     s32 row;
 
     ClearVtxDesc(0);
-    SetVtxAttr(0, 9, 1, 1, 4, 0);
-    SetVtxAttr(0, 0xd, 1, 1, 3, 0xe);
+    SetVtxAttr(0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     FlushChannelState();
 
-    GXBegin(GX_QUADS, GX_VTXFMT0, nverts);
+    GXBegin(GX_QUADS, GX_VTXFMT0, ((rows + 1) / 2) * ((cols + 1) / 2) * 4);
 
-    y0 = 0.0f;
-    table = (const BoxMeshTileUV *) lbl_80250000;
-    z = 0.1f + *(f32 *) (rec + 0x68);
-    y1 = y0 + 32.0f;
-    DRAW_BOX_MESH_ROW(&table[0], y0, y1, cols, z);
-    y0 = y1;
+    y = 0.0f;
+    tile = g_widgetBoxMeshTiles;
+    z = 0.1f + record->z;
+    DRAW_BOX_MESH_ROW(tile, cols, y, y + 32.0f, z, 0x1000);
+    y += 32.0f;
 
-    rowLimit = rows - 3;
-    for (row = 2; row < rowLimit; row += 2) {
-        y1 = y0 + 32.0f;
-        DRAW_BOX_MESH_ROW(&table[3], y0, y1, cols, z);
-        y0 = y1;
+    for (row = 2; row < rows - 3; row += 2) {
+        rowTile = tile + 1;
+        DRAW_BOX_MESH_ROW(rowTile, cols, y, 32.0f + y, z, 0x1000);
+        y += 32.0f;
     }
 
-    if (row == rowLimit) {
-        y1 = y0 + 16.0f;
-        DRAW_BOX_MESH_ROW(&table[3], y0, y1, cols, z);
-        y0 = y1;
+    if (row == rows - 3) {
+        rowTile = tile + 1;
+        DRAW_BOX_MESH_ROW(rowTile, cols, y, 16.0f + y, z, 0x800);
+        y += 16.0f;
     }
 
-    y1 = y0 + 32.0f;
-    DRAW_BOX_MESH_ROW(&table[6], y0, y1, cols, z);
+    tile += 4;
+    DRAW_BOX_MESH_ROW(tile, cols, y, 32.0f + y, z, 0x1000);
     GXEnd();
 }
 
@@ -614,476 +405,235 @@ void StoreDualSlotValue(void *ctx, u32 value) {
     *(s16 *) ((u8 *) ctx + 0x2C) = 0;
 }
 
-/* Pooled sprintf format-string cluster - real bytes confirmed via direct
- * retail DOL read at .sdata2:0x8029EDCC/D0/D4/D8 ("%d\0\0" / "%u\0\0" /
- * "%c\0\0" / "%.3f\0", sizes 3/3/3/5 matching symbols.txt exactly). */
-extern const char lbl_8029EDCC[3]; /* "%d" */
-extern const char lbl_8029EDD0[3]; /* "%u" */
-extern const char lbl_8029EDD4[3]; /* "%c" */
-extern const char lbl_8029EDD8[5]; /* "%.3f" */
+/* Starts a new line of `record`'s glyph grid at its indent column,
+ * scrolling the grid up a row once the cursor runs off the bottom. */
+static inline void StartNewTextLine(WidgetRecord *record) {
+    u8 row;
 
-/* game/GetGlyphTableEntry.c - no dedicated header yet, only local extern
- * declarations exist at each of its (still few) call sites. */
+    record->col = record->indentCol;
+    record->lineWidth = record->indentCol * record->measureCellWidth;
+    row = record->row + 1;
+    record->row = row;
+    if (row >= record->rows) {
+        record->row = record->rows - 1;
+        memcpy(record->glyphs, record->glyphs + record->cols, record->cols * (record->rows - 1) * 4);
+        memset(record->glyphs + (record->rows - 1) * record->cols, 0, record->cols * 4);
+    }
+    record->flags &= ~0x200;
+}
+
+/* Continues reading `savedText` once the substituted `text` ends. */
+static inline BOOL ResumeSavedText(WidgetRecord *record) {
+    if (record->savedText != NULL) {
+        record->text = record->savedText;
+        record->textPos = record->savedTextPos;
+        record->savedText = NULL;
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/* Reads `str` next, resuming the current text after it. */
+static inline void InsertText(WidgetRecord *record, char *str) {
+    record->savedTextPos = record->textPos;
+    record->savedText = record->text;
+    record->textPos = 0;
+    record->text = str;
+}
+
+/* Control code 0x0F and its sub-code: 0 n stores n in typewriterDelay
+ * (which the ending step then reloads from charDelay), 1 waits for
+ * `skipWaits`, 2 clears the glyph grid and 3 skips two bytes. Returns
+ * TRUE to keep revealing this step, FALSE to end it. */
+static inline BOOL RunTextCommand(WidgetRecord *record, u32 skipWaits) {
+    switch ((s8) record->text[record->textPos++]) {
+    case 0:
+        record->typewriterDelay = (s8) record->text[record->textPos++];
+        break;
+    case 1:
+        if (skipWaits != 0) {
+            return TRUE;
+        }
+        record->textPos -= 2;
+        break;
+    case 2:
+        memset(record->glyphs, 0, record->cols * record->rows * 4);
+        record->col = record->indentCol;
+        record->lineWidth = record->indentCol * record->measureCellWidth;
+        record->row = 0;
+        record->flags &= ~0x200;
+        break;
+    case 3:
+        record->textPos += 2;
+        break;
+    }
+    return FALSE;
+}
+
+/* A %-code after '%': substitutes the next format argument. Returns FALSE
+ * for an unknown code. */
+static inline BOOL InsertFormatArg(WidgetRecord *record) {
+    switch ((s8) record->text[record->textPos++]) {
+    case 'd':
+        sprintf(record->formatBuf, "%d", record->formatArgs++->i);
+        InsertText(record, record->formatBuf);
+        return TRUE;
+    case 'u':
+        sprintf(record->formatBuf, "%u", record->formatArgs++->u);
+        InsertText(record, record->formatBuf);
+        return TRUE;
+    case 'c':
+        sprintf(record->formatBuf, "%c", record->formatArgs++->i);
+        InsertText(record, record->formatBuf);
+        return TRUE;
+    case 'f': {
+        f32 value = record->formatArgs->f;
+
+        record->formatArgs++;
+        sprintf(record->formatBuf, "%.3f", value);
+        InsertText(record, record->formatBuf);
+        return TRUE;
+    }
+    case 's':
+        InsertText(record, ResolveRelOffsetEntry(g_scene->eventRecords, record->formatArgs++->i));
+        return TRUE;
+    case 'S':
+        InsertText(record, record->formatArgs++->str);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 /**
  * @note Address: 0x800BA844
  * @note Size: 0x61C
- * @note Match: 74.41% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * The record's own per-frame "reveal one more character" typewriter step
- * for the widget record manager's text/message job type (see
- * game/UpdateActiveWidgetRecords.c's own top comment for the shared manager layout -
- * this function is called as `AdvanceMessageTypewriter(record + 0x10,
- * flags, dt)` once that record's own countdown timer hits 0). `dt` is real per the
- * caller's own confirmed signature but is never actually read anywhere in
- * this function's body - confirmed via full ground-truth disasm (no `f1`
- * use anywhere except a local vararg's OWN `%f`-case float, unrelated to
- * the parameter).
+ * One typewriter step for `record`: reveals up to `charsPerTick`
+ * characters of `text` into the glyph grid (UpdateActiveWidgetRecords
+ * calls it once `typewriterDelay` runs out). `flags & 0xF70` skips the
+ * waits at the end of the text and at control code 0x0F 0x01,
+ * `flags & 0x340` passes the 0x0B page-break wait, and `flags & 0x240`
+ * (or record flags 0x402) reveals the rest without pacing. `dt` is
+ * unused.
  *
- * `arg0` points at a private, previously-unidentified typewriter/text-box
- * state block (distinct from the outer manager record's own fields the
- * caller reads - none of ITS offsets below are related to that record's
- * +0x30/+0x34/+0x40/etc fields the caller already documents):
- *   +0x10/+0x11: glyph-layout grid width/height (columns/rows)
- *   +0x12/+0x13: current column/row cursor into that grid
- *   +0x14: current row's character capacity (0 means "unset"; a control
- *     code can freeze/toggle it to the current column)
- *   +0x18: per-glyph pixel advance used for row pixel-width accounting
- *   +0x1e: max characters revealed per call (the "processed" budget)
- *   +0x1f: font atlas index, passed to SetFontAtlas every call
- *   +0x20: persistent bitfield flags (bits 0x2/0x200/0x400/0x4000/0x8000
- *     confirmed read/written here; real per-bit meaning beyond the
- *     control-code effects below unconfirmed)
- *   +0x22: mirrors +0x78 on every return (also used as transient control-
- *     code scratch mid-call)
- *   +0x24: row-major array of resolved glyph-table-entry pointers
- *     (rows*cols slots, 4 bytes each - the actual typewriter "reveal
- *     buffer" GetGlyphTableEntry's own results are stored into)
- *   +0x28: a raw, manually-advanced 4-byte-stride vararg cursor consumed
- *     by the %d/%u/%c/%f/%s/%S format codes below (not initialized here)
- *   +0x2c/+0x2e: current/saved read cursor into the active text buffer
- *   +0x30/+0x34: current/saved (one level of nesting) text buffer pointer
- *     - a %-format substitution pushes the current buffer here and swaps
- *     in either +0x84 (an internal sprintf scratch buffer) or a resolved
- *     string pointer; hitting that sub-buffer's own NUL pops back
- *   +0x82: accumulated row pixel width, checked against
- *     (+0x10 columns * +0x18 advance) for line-wrap
- *   +0x84: internal sprintf() scratch destination for the numeric/char
- *     format codes
- *
- * Reads one byte at a time from the active buffer (+0x30) at cursor
- * (+0x2c), advancing it, and dispatches on the byte value:
- *   - 0x00 (NUL): if a saved parent buffer (+0x34) exists, pops back to
- *     it (restoring +0x30/+0x2c from +0x34/+0x2e) and keeps going;
- *     otherwise this is real end-of-message - sets +0x20 bit 0x4000 and
- *     rewinds the cursor by 1 (so it re-hits this same NUL forever) the
- *     first time, or (once already marked, or once the caller's own
- *     `flags & 0xf70` is set) also handles a row/column overflow check
- *     (playing UI sound 0x181 via PlayUISound if +0x12 > +0x14) and
- *     NULLs out +0x30.
- *   - 0x0b: a "wait for the caller's own `flags & 0x340`" gate control
- *     code - stalls (rewinds 1 byte and returns immediately) until that
- *     flag is set, then clears +0x20 bit 0x4000, optionally sets bit 0x2
- *     (if `flags & 0x200`), and does the same +0x12/+0x14 overflow check.
- *   - 0x0d: sets +0x20 bit 0x200, then falls through to the normal glyph
- *     render path below (still rendered as a visible character).
- *   - 0x0e: toggles the row-capacity freeze - if +0x14 is 0, sets it to
- *     the current column (+0x12); otherwise clears it back to 0.
- *   - 0x0f: reads one more control byte and dispatches: 0 stores it
- *     (sign-extended) into +0x22; 1 either continues (if `flags & 0xf70`)
- *     or un-reads both control bytes and stops; 2 clears the whole
- *     +0x24 glyph grid and resets column/row/+0x82 (clearing +0x20 bit
- *     0x200) then stops; 3 skips 2 more bytes then stops; anything else
- *     stops without side effects. "Stops" here means finishing this call
- *     without falling into the normal per-iteration budget accounting
- *     (goes straight to the shared +0x78->+0x22 sync-and-return tail).
- *   - 0x25 ('%'): a printf-style format-code prefix. A second '%' is a
- *     literal escaped percent (rendered as a glyph). Otherwise the next
- *     byte selects one of a real 35-entry (`'S'..'u'`) function-pointer
- *     jump table (jumptable_80250024): 'S' substitutes a raw `char*`
- *     vararg directly as the new active buffer (no formatting); 'd'/'u'/
- *     'c'/'f' sprintf() the next vararg into the +0x84 scratch buffer via
- *     the pooled "%d"/"%u"/"%c"/"%.3f" format strings above and swap it
- *     in; 's' resolves the next vararg through
- *     `ResolveRelOffsetEntry(g_scene->eventRecords, arg)`
- *     and swaps in ITS return value directly as the new buffer (some
- *     kind of actor-name/label substitution); any other letter is
- *     unrecognized - the '%' itself is rendered as a literal glyph and
- *     the letter byte is un-read so the next call processes it fresh.
- *   - anything else (0x01-0x0a, 0x0c, and every unrecognized %-letter):
- *     falls into the shared glyph-render path - GetGlyphTableEntry(atlas,
- *     charCode); if it resolves, stores the entry pointer into the
- *     +0x24 grid at [row*cols+col], advances column, and accumulates the
- *     entry's own advance byte (`entry[3]`) into +0x82.
- *
- * After rendering (or skipping) a glyph, checks for line-wrap: unless
- * +0x20 bit 0x200 forces it, wraps only once +0x82 reaches (+0x10 *
- * +0x18); wrapping resets column to +0x14, resets +0x82 to
- * (+0x14 * +0x18), advances the row, and - once the row count overflows
- * +0x11 - shifts the whole +0x24 grid up by one row (memcpy) and clears
- * the new last row (memset). Whether or not a wrap happened, the
- * per-call "processed" iteration budget (bounded by +0x1e) either
- * increments normally, or resets to 0 (effectively granting another full
- * budget) whenever +0x20 bit 0x402 is set or the caller's own
- * `flags & 0x240` is nonzero - i.e. those conditions make this call
- * reveal characters continuously instead of pacing one (or +0x1e) at a
- * time. Every return path syncs +0x22 from +0x78 first, except the two
- * "stop early" exits noted above (real end-of-message, and the 0x0b
- * stall gate), which return directly without that sync.
- *
- * NonMatching (73.5% fuzzy per report.json): a large, mechanical
- * block-for-block transliteration of every branch in the real disasm
- * (including the exact rlwinm bit-clear masks and the real
- * jumptable_80250024 case set) - m2c could not decompile this function at
- * all (its own `bctr` jump-table decode fails without a matching context
- * entry for jumptable_80250024's cross-TU home in sweep_data_8024B138.c),
- * so this was hand-derived directly from ground-truth disasm. Every
- * branch target/callee/relocation is confirmed correct via raw_bytes_match
- * cross-checking against the real disasm; the residual is register
- * allocation (a systematic register-class shift throughout, e.g. self in
- * r24 vs r25) plus a handful of remaining instruction-selection/argument-
- * evaluation-order tie-breaks (e.g. the glyph-grid store uses a plain
- * `add`+`stw` here where retail folds it into one `stwx`) - not chased
- * further given the function's size and this project's own precedent for
- * accepting an honest partial match on a first-cut landing this large.
+ * Text bytes:
+ *   - 0x00: end of the text - resumes `savedText` if there is one;
+ *     otherwise waits (flags 0x4000) until skipped, then clears `text`;
+ *   - 0x0B: waits (flags 0x4000) for the page-break input;
+ *   - 0x0D: forces a line break after the next glyph;
+ *   - 0x0E: toggles `indentCol` between 0 and the cursor column;
+ *   - 0x0F: RunTextCommand;
+ *   - '%': InsertFormatArg ("%%" is a literal '%');
+ *   - anything else is drawn as a glyph, wrapping at the grid width.
+ * Every step that doesn't end waiting reloads `typewriterDelay` from
+ * `charDelay`.
  */
-void AdvanceMessageTypewriter(void *arg0, s32 flags, f32 dt) {
-    u8 *self = (u8 *) arg0;
-    void *atlas = SetFontAtlas(self[0x1f]);
-    s32 flags340 = flags & 0x340;
-    s32 flagsF70 = flags & 0xf70;
-    s32 flags240 = flags & 0x240;
-    s32 flags200 = flags & 0x200;
-    s32 processed = 0;
-    s32 curChar;
+void AdvanceMessageTypewriter(WidgetRecord *record, s32 flags, f32 dt) {
+    u32 pageBreakInput;
+    u32 holdInput;
+    u32 revealAll;
+    u32 skipWaits;
+    s32 count;
+    s32 c;
+    FontAtlasContext *atlas;
 
-    goto L_800BAE38;
+    atlas = SetFontAtlas(record->fontId);
+    pageBreakInput = flags & 0x340;
+    skipWaits = flags & 0xF70;
+    revealAll = flags & 0x240;
+    holdInput = flags & 0x200;
 
-L_800BA880:
-    {
-        u16 cursor = *(u16 *) (self + 0x2c);
-        u8 *buf = *(u8 **) (self + 0x30);
-        *(u16 *) (self + 0x2c) = cursor + 1;
-        curChar = buf[cursor];
-    }
-    switch (curChar) {
-    case 0xd:
-        goto L_800BA9EC;
-    case 0xb:
-        goto L_800BA97C;
-    case 0:
-        goto L_800BA8D8;
-    case 0x25:
-        goto L_800BAB08;
-    case 0xf:
-        goto L_800BAA20;
-    case 0xe:
-        goto L_800BA9FC;
-    default:
-        goto L_800BAD0C;
-    }
+    for (count = 0; count < record->charsPerTick; count++) {
+        c = (u8) record->text[record->textPos++];
 
-L_800BA8D8:
-    {
-        u8 *pending = *(u8 **) (self + 0x34);
-        u16 f;
-
-        if (pending != NULL) {
-            *(u8 **) (self + 0x30) = pending;
-            *(u16 *) (self + 0x2c) = *(u16 *) (self + 0x2e);
-            *(u8 **) (self + 0x34) = NULL;
-            goto L_800BAE34;
-        }
-
-        f = *(u16 *) (self + 0x20);
-        if (f & 0x8000) {
-            goto L_800BA964;
-        }
-        if (flagsF70 == 0) {
-            *(u16 *) (self + 0x20) = f | 0x4000;
-            *(u16 *) (self + 0x2c) -= 1;
-            return;
-        } else {
-            f &= ~0x4000;
-            *(u16 *) (self + 0x20) = f;
-            if (self[0x12] > self[0x14]) {
-                *(u16 *) (self + 0x20) |= 0x200;
-            }
-            PlayUISound(0x181);
-            goto L_800BA964;
-        }
-    }
-
-L_800BA964:
-    *(u16 *) (self + 0x20) &= ~0x2;
-    *(void **) (self + 0x30) = NULL;
-    return;
-
-L_800BA97C:
-    {
-        u16 f = *(u16 *) (self + 0x20);
-        f &= ~0x2;
-        *(u16 *) (self + 0x20) = f;
-
-        if (flags340 == 0) {
-            f = *(u16 *) (self + 0x20);
-            *(u16 *) (self + 0x20) = f | 0x4000;
-            *(u16 *) (self + 0x2c) -= 1;
-            return;
-        }
-
-        f = *(u16 *) (self + 0x20);
-        f &= ~0x4000;
-        *(u16 *) (self + 0x20) = f;
-        if (flags200 != 0) {
-            *(u16 *) (self + 0x20) |= 0x2;
-        }
-    }
-    if (self[0x12] > self[0x14]) {
-        *(u16 *) (self + 0x20) |= 0x200;
-    }
-    goto L_800BAE34;
-
-L_800BA9EC:
-    *(u16 *) (self + 0x20) |= 0x200;
-    goto L_800BAD0C;
-
-L_800BA9FC:
-    if (self[0x14] != 0) {
-        self[0x14] = 0;
-    } else {
-        self[0x14] = self[0x12];
-    }
-    goto L_800BAE34;
-
-L_800BAA20:
-    {
-        u16 cursor = *(u16 *) (self + 0x2c);
-        u8 *buf = *(u8 **) (self + 0x30);
-        s8 subOp;
-
-        *(u16 *) (self + 0x2c) = cursor + 1;
-        subOp = (s8) buf[cursor];
-
-        switch (subOp) {
+        switch (c) {
         case 0:
-            goto L_800BAA60;
-        case 1:
-            goto L_800BAA80;
-        case 2:
-            goto L_800BAAA0;
-        case 3:
-            goto L_800BAAEC;
-        default:
-            goto L_800BAE44;
+            if (ResumeSavedText(record)) {
+                continue;
+            }
+            if (!(record->flags & 0x8000)) {
+                if (skipWaits == 0) {
+                    record->flags |= 0x4000;
+                    record->textPos--;
+                    return;
+                }
+                record->flags &= ~0x4000;
+                if (record->col > record->indentCol) {
+                    record->flags |= 0x200;
+                }
+                PlayUISound(0x181);
+            }
+            record->flags &= ~0x2;
+            record->text = NULL;
+            return;
+        case 0xB:
+            record->flags &= ~0x2;
+            if (pageBreakInput == 0) {
+                record->flags |= 0x4000;
+                record->textPos--;
+                return;
+            }
+            record->flags &= ~0x4000;
+            if (holdInput != 0) {
+                record->flags |= 0x2;
+            }
+            if (record->col > record->indentCol) {
+                record->flags |= 0x200;
+            }
+            continue;
+        case 0xD:
+            record->flags |= 0x200;
+            break;
+        case 0xE:
+            if (record->indentCol != 0) {
+                record->indentCol = 0;
+            } else {
+                record->indentCol = record->col;
+            }
+            continue;
+        case 0xF:
+            if (RunTextCommand(record, skipWaits)) {
+                continue;
+            }
+            goto done;
+        case '%':
+            if (record->text[record->textPos] != '%') {
+                if (InsertFormatArg(record)) {
+                    continue;
+                }
+                record->textPos--;
+            } else {
+                record->textPos++;
+            }
+            break;
         }
-    }
 
-L_800BAA60:
-    {
-        u16 cursor = *(u16 *) (self + 0x2c);
-        u8 *buf = *(u8 **) (self + 0x30);
-        *(u16 *) (self + 0x2c) = cursor + 1;
-        *(s16 *) (self + 0x22) = (s8) buf[cursor];
-    }
-    goto L_800BAE44;
-
-L_800BAA80:
-    if (flagsF70 == 0) {
-        *(u16 *) (self + 0x2c) -= 2;
-        goto L_800BAE44;
-    } else {
-        goto L_800BAE34;
-    }
-
-L_800BAAA0:
-    memset(self + 0x24, 0, (s32) self[0x10] * self[0x11] * 4);
-    self[0x12] = self[0x14];
-    self[0x13] = 0;
-    *(u16 *) (self + 0x82) = (u16) (self[0x14] * *(s16 *) (self + 0x18));
-    *(u16 *) (self + 0x20) &= ~0x200;
-    goto L_800BAE44;
-
-L_800BAAEC:
-    *(u16 *) (self + 0x2c) += 2;
-    goto L_800BAE44;
-
-L_800BAB08:
-    {
-        u16 cursor = *(u16 *) (self + 0x2c);
-        u8 *buf = *(u8 **) (self + 0x30);
-        s8 letter = (s8) buf[cursor];
-        s32 letterIndex;
-
-        *(u16 *) (self + 0x2c) = cursor + 1;
-
-        if (letter == 0x25) {
-            goto L_800BAD0C;
-        }
-
-        letterIndex = letter - 0x53;
-
-        if ((u32) letterIndex > 0x22) {
-            goto L_800BACE8;
-        }
-
-        switch (letterIndex) {
-        case 0: /* 'S': raw string-pointer substitution */
         {
-            u8 *argp = *(u8 **) (self + 0x28);
-            char *arg = *(char **) argp;
+            GlyphTableEntry *glyph = GetGlyphTableEntry(atlas, c);
 
-            *(u8 **) (self + 0x28) = argp + 4;
-            *(u16 *) (self + 0x2e) = *(u16 *) (self + 0x2c);
-            *(u8 **) (self + 0x34) = *(u8 **) (self + 0x30);
-            *(u16 *) (self + 0x2c) = 0;
-            *(u8 **) (self + 0x30) = (u8 *) arg;
-            goto L_800BAE34;
-        }
-        case 0x10: /* 'c' */
-        {
-            u8 *argp = *(u8 **) (self + 0x28);
-            s32 arg = *(s32 *) argp;
+            if (glyph != NULL) {
+                GlyphTableEntry **glyphs = record->glyphs;
+                u8 col = record->col++;
 
-            *(u8 **) (self + 0x28) = argp + 4;
-            sprintf((char *) (self + 0x84), lbl_8029EDD4, arg);
-            *(u16 *) (self + 0x2e) = *(u16 *) (self + 0x2c);
-            *(u8 **) (self + 0x34) = *(u8 **) (self + 0x30);
-            *(u16 *) (self + 0x2c) = 0;
-            *(u8 **) (self + 0x30) = self + 0x84;
-            goto L_800BAE34;
+                glyphs[record->row * record->cols + col] = glyph;
+                record->lineWidth += glyph->advance;
+            }
         }
-        case 0x11: /* 'd' */
-        {
-            u8 *argp = *(u8 **) (self + 0x28);
-            s32 arg = *(s32 *) argp;
 
-            *(u8 **) (self + 0x28) = argp + 4;
-            sprintf((char *) (self + 0x84), lbl_8029EDCC, arg);
-            *(u16 *) (self + 0x2e) = *(u16 *) (self + 0x2c);
-            *(u8 **) (self + 0x34) = *(u8 **) (self + 0x30);
-            *(u16 *) (self + 0x2c) = 0;
-            *(u8 **) (self + 0x30) = self + 0x84;
-            goto L_800BAE34;
+        if ((record->flags & 0x200) || record->lineWidth >= record->cols * record->measureCellWidth) {
+            StartNewTextLine(record);
+            if (!(record->flags & 0x402)) {
+                goto done;
+            }
         }
-        case 0x13: /* 'f' */
-        {
-            u8 *argp = *(u8 **) (self + 0x28);
-            f32 arg = *(f32 *) argp;
-
-            *(u8 **) (self + 0x28) = argp + 4;
-            sprintf((char *) (self + 0x84), lbl_8029EDD8, arg);
-            *(u16 *) (self + 0x2e) = *(u16 *) (self + 0x2c);
-            *(u8 **) (self + 0x34) = *(u8 **) (self + 0x30);
-            *(u16 *) (self + 0x2c) = 0;
-            *(u8 **) (self + 0x30) = self + 0x84;
-            goto L_800BAE34;
-        }
-        case 0x20: /* 's' */
-        {
-            u8 *argp = *(u8 **) (self + 0x28);
-            s32 arg = *(s32 *) argp;
-            u8 *resolved;
-
-            *(u8 **) (self + 0x28) = argp + 4;
-            resolved = ResolveRelOffsetEntry(g_scene->eventRecords, arg);
-            *(u16 *) (self + 0x2e) = *(u16 *) (self + 0x2c);
-            *(u8 **) (self + 0x34) = *(u8 **) (self + 0x30);
-            *(u16 *) (self + 0x2c) = 0;
-            *(u8 **) (self + 0x30) = resolved;
-            goto L_800BAE34;
-        }
-        case 0x22: /* 'u' */
-        {
-            u8 *argp = *(u8 **) (self + 0x28);
-            s32 arg = *(s32 *) argp;
-
-            *(u8 **) (self + 0x28) = argp + 4;
-            sprintf((char *) (self + 0x84), lbl_8029EDD0, arg);
-            *(u16 *) (self + 0x2e) = *(u16 *) (self + 0x2c);
-            *(u8 **) (self + 0x34) = *(u8 **) (self + 0x30);
-            *(u16 *) (self + 0x2c) = 0;
-            *(u8 **) (self + 0x30) = self + 0x84;
-            goto L_800BAE34;
-        }
-        default:
-            goto L_800BACE8;
+        if ((record->flags & 0x402) || revealAll != 0) {
+            count = 0;
         }
     }
 
-L_800BACE8:
-    goto L_800BAD0C;
-
-L_800BAD0C:
-    {
-        GlyphTableEntry *entry = GetGlyphTableEntry((FontAtlasContext *) atlas, curChar);
-
-        if (entry != NULL) {
-            u8 col = self[0x12];
-            u8 row = self[0x13];
-            u8 cols = self[0x10];
-            void **grid = (void **) (self + 0x24);
-
-            self[0x12] = col + 1;
-            grid[row * cols + col] = entry;
-            *(u16 *) (self + 0x82) += entry->advance;
-        }
-    }
-
-L_800BAD58:
-    if (!(*(u16 *) (self + 0x20) & 0x200)) {
-        u8 cols = self[0x10];
-        s16 advance = *(s16 *) (self + 0x18);
-        u16 accumWidth = *(u16 *) (self + 0x82);
-
-        if (accumWidth < cols * advance) {
-            goto L_800BAE1C;
-        }
-    }
-
-    /* line-wrap */
-    {
-        u8 rowCap = self[0x14];
-        u8 maxRows = self[0x11];
-        u8 cols = self[0x10];
-        s16 advance = *(s16 *) (self + 0x18);
-        u8 row;
-
-        self[0x12] = rowCap;
-        *(u16 *) (self + 0x82) = (u16) (rowCap * advance);
-        row = self[0x13] + 1;
-        self[0x13] = row;
-
-        if (row >= maxRows) {
-            self[0x13] = maxRows - 1;
-            memcpy(self + 0x24, self + 0x24 + cols * 4, (maxRows - 1) * cols * 4);
-            memset(self + 0x24 + (maxRows - 1) * cols * 4, 0, cols * 4);
-        }
-    }
-
-    *(u16 *) (self + 0x20) &= ~0x200;
-    if (!(*(u16 *) (self + 0x20) & 0x402)) {
-        goto L_800BAE44;
-    }
-
-L_800BAE1C:
-    if (*(u16 *) (self + 0x20) & 0x402) {
-        goto L_800BAE30;
-    }
-    if (flags240 == 0) {
-        goto L_800BAE34;
-    }
-L_800BAE30:
-    processed = 0;
-L_800BAE34:
-    processed++;
-L_800BAE38:
-    if (processed < self[0x1e]) {
-        goto L_800BA880;
-    }
-
-L_800BAE44:
-    *(u16 *) (self + 0x22) = *(u16 *) (self + 0x78);
+done:
+    record->typewriterDelay = record->charDelay;
 }
 
 /**
@@ -1091,35 +641,11 @@ L_800BAE44:
  * @note Size: 0xBC
  * @note Match: 100% (fuzzy)
  *
- * Advances a small ring-buffer-like history log inside `ctx`: copies ctx+0x14
- * into ctx+0x12, recomputes a s16 field (+0x82) as ctx[0x14] * ctx's own s16
- * at +0x18, then increments an entry counter (+0x13). Once the counter
- * reaches capacity (+0x11), it's clamped back down by 1 and the record array
- * at ctx+0x24 (raw bytes, record size ctx[0x10]) is shifted down by one
- * record via memcpy, with the freed last record zeroed via memset - a classic
- * "drop oldest, shift the rest down" ring buffer advance. Clears flag bit
- * 0x200 on a u16 at +0x20 unconditionally at the end.
+ * Moves `record`'s typewriter cursor to the start of a new line (see
+ * StartNewTextLine).
  */
-void AdvanceHistoryRing(void *ctx) {
-    u8 *base = (u8 *) ctx;
-    u8 itemSize;
-    u8 count;
-    u8 *records;
-
-    base[0x12] = base[0x14];
-    *(s16 *) (base + 0x82) = (s16) (base[0x14] * *(s16 *) (base + 0x18));
-
-    count = base[0x13] + 1;
-    base[0x13] = count;
-    if (count >= base[0x11]) {
-        base[0x13] = base[0x11] - 1;
-        itemSize = base[0x10];
-        records = *(u8 **) (base + 0x24);
-        memcpy(records, records + ((itemSize * 4) & 0x3FC), itemSize * (base[0x11] - 1) * 4);
-        count = base[0x10];
-        memset(*(u8 **) (base + 0x24) + ((base[0x11] - 1) * count * 4), 0, count * 4);
-    }
-    *(u16 *) (base + 0x20) &= ~0x0200;
+void NewWidgetTextLine(WidgetRecord *record) {
+    StartNewTextLine(record);
 }
 
 /**
@@ -1215,6 +741,21 @@ void fn_800BAF78(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 
+/* Frees `record`'s buffers and returns its slot to the manager. */
+static inline void ReleaseWidgetRecord(WidgetRecord *record) {
+    g_widgetRecordManager->activeMask &= ~(1 << record->slotIndex);
+    if (record->glyphs != NULL) {
+        GameHeapFree(record->glyphs);
+        record->glyphs = NULL;
+    }
+    if (record->buffer2 != NULL) {
+        if (record->flags2 & 1) {
+            GameHeapFree(record->buffer2);
+        }
+        record->buffer2 = NULL;
+    }
+}
+
 /**
  * @note Address: 0x800BAFC4
  * @note Size: 0xB0
@@ -1225,25 +766,15 @@ void fn_800BAF78(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
  * flags bit 0x1000, resets `phase` to 0 and `rate` to 2.0, and plays UI
  * sound 0x183.
  */
-void ToggleRecordFlagAndTeardown(WidgetRecord *arg0) {
-    u16 flags = arg0->flags;
+void ToggleRecordFlagAndTeardown(WidgetRecord *record) {
+    u16 flags = record->flags;
 
     if (flags & 0x20) {
-        g_widgetRecordManager->activeMask &= ~(1 << arg0->slotIndex);
-        if (arg0->buffer1 != NULL) {
-            GameHeapFree(arg0->buffer1);
-            arg0->buffer1 = NULL;
-        }
-        if (arg0->buffer2 != NULL) {
-            if (arg0->flags2 & 1) {
-                GameHeapFree(arg0->buffer2);
-            }
-            arg0->buffer2 = NULL;
-        }
+        ReleaseWidgetRecord(record);
     } else {
-        arg0->flags = flags | 0x1000;
-        arg0->phase = 0.0f;
-        arg0->rate = 2.0f;
+        record->flags = flags | 0x1000;
+        record->phase = 0.0f;
+        record->rate = 2.0f;
         PlayUISound(0x183);
     }
 }
@@ -1253,23 +784,10 @@ void ToggleRecordFlagAndTeardown(WidgetRecord *arg0) {
  * @note Size: 0x80
  * @note Match: 100.00% (fuzzy)
  *
- * Releases one record: clears its bit in the manager's activeMask and
- * frees buffer1, and buffer2 when flags2 bit 0 says the record owns it.
- * Same body as ToggleRecordFlagAndTeardown's closing branch. Caller:
- * game/fn_8006F650.c.
+ * Releases one record (ReleaseWidgetRecord).
  */
-void FreeRecordHeapBuffers(WidgetRecord *arg0) {
-    g_widgetRecordManager->activeMask &= ~(1 << arg0->slotIndex);
-    if (arg0->buffer1 != NULL) {
-        GameHeapFree(arg0->buffer1);
-        arg0->buffer1 = NULL;
-    }
-    if (arg0->buffer2 != NULL) {
-        if (arg0->flags2 & 1) {
-            GameHeapFree(arg0->buffer2);
-        }
-        arg0->buffer2 = NULL;
-    }
+void FreeRecordHeapBuffers(WidgetRecord *record) {
+    ReleaseWidgetRecord(record);
 }
 
 /* Local extern rather than game/GameHeap.h's own `u32`(=`unsigned long`)-
@@ -1306,9 +824,9 @@ void FreeRecordHeapBuffers(WidgetRecord *arg0) {
  * in use), zeroes it and sets it up as a `cols` x `rows` glyph grid at
  * (`x`, `y`): box size rounded up to 16 pixels from font 0's cell size
  * plus a 0x20 border, a zeroed `cols*rows*8`-byte glyph-pointer buffer
- * (buffer1, filled by AdvanceMessageTypewriter), draw depth 1.0, reveal
+ * (`glyphs`, filled by AdvanceMessageTypewriter), draw depth 1.0, reveal
  * rate 2.0 and default flags 0x2000. Callers overwrite several defaults
- * (e.g. game/CharacterSelectState.c sets unk1C/unk1D/flags/color).
+ * (e.g. game/CharacterSelectState.c sets textOffsetX/textOffsetY/flags/color).
  *
  * The `if (!maskedCols && !maskedCols) {}` below is a confirmed-necessary but
  * semantically-empty register-allocation perturbation - removing it regresses
@@ -1360,19 +878,19 @@ WidgetRecord *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
 
             record->pivotX = 0.0f;
             record->pivotY = 0.0f;
-            record->unk1D = 0x10;
-            record->unk1C = 0x10;
+            record->textOffsetY = 0x10;
+            record->textOffsetX = 0x10;
             record->slotIndex = i;
             record->z = 1.0f;
 
-            record->buffer1 = GameHeapAlloc(bufSize);
-            memset(record->buffer1, 0, bufSize);
+            record->glyphs = GameHeapAlloc(bufSize);
+            memset(record->glyphs, 0, bufSize);
 
             record->cellCount = cellCount;
             record->flags = 0x2000;
             record->color = 0xFFFFFFFF;
             record->rate = 2.0f;
-            record->unk1E = 2;
+            record->charsPerTick = 2;
 
             return record;
         }
@@ -1399,21 +917,7 @@ void FreeAllWidgetRecords(void) {
 
         while (mgr->activeMask != 0) {
             if (mgr->activeMask & (1 << i)) {
-                WidgetRecord *record = &mgr->records[i];
-
-                g_widgetRecordManager->activeMask &= ~(1 << record->slotIndex);
-
-                if (record->buffer1 != NULL) {
-                    GameHeapFree(record->buffer1);
-                    record->buffer1 = NULL;
-                }
-
-                if (record->buffer2 != NULL) {
-                    if (record->flags2 & 1) {
-                        GameHeapFree(record->buffer2);
-                    }
-                    record->buffer2 = NULL;
-                }
+                ReleaseWidgetRecord(&mgr->records[i]);
             }
             i++;
         }
@@ -1423,28 +927,69 @@ void FreeAllWidgetRecords(void) {
 }
 
 
-/* Real 4-entry function-pointer table at this exact call site - also
- * referenced by game/sweep_data/sweep_data_8024B138.c's own comment there,
- * though that comment's own index formula (`((flags>>1)&3)*4`, i.e. flag
- * bits 1-2) doesn't hold up against ground-truth disasm/rawdiff at THIS
- * call site: `rlwinm r0,r0,0x1f,0x1c,0x1d` (SH=31, a rotate-RIGHT-by-1, not
- * left) resolves to `(flags >> 3) & 3` - flag bits 3-4, one position
- * higher. Only slot 0 (DrawWidgetGlyphGrid, landed - see its own top
- * comment for the real per-cell glyph-quad draw algorithm) is a real,
- * non-trivial function - the other 3 are genuine confirmed no-ops
- * (Nop_800B9C28/24/20). Declared
- * locally as a typed array (rather than reusing that file's own untyped
- * 4-void*-member struct definition) to match this call site's own real
- * (self, fontAtlas, table) argument shape. */
-typedef void (*WidgetGlyphDrawFn)(void *self, void *fontAtlas, void *table);
-extern WidgetGlyphDrawFn lbl_8024FFF0[4];
+/* Scales `m` by `scale` in x and y about the point (x, y). */
+static inline void ScaleMtxAboutPoint(Mtx44 m, f32 scale, f32 x, f32 y) {
+    m[0][0] = m[1][1] = scale;
+    m[3][0] = -x * m[0][0] + x;
+    m[3][1] = -y * m[0][0] + y;
+}
+
+/* Draws one widget record (see DrawActiveWidgetRecords). */
+static inline void DrawWidgetRecord(WidgetRecord *record, s32 texId) {
+    AlignedMtx44 mtx;
+    AlignedMtx44 translation;
+    u16 recordFlags;
+
+    if (record->glyphs == NULL) {
+        return;
+    }
+    if (record->flags & 4) {
+        return;
+    }
+
+    Mtx44Identity(mtx.m);
+    recordFlags = record->flags;
+
+    if (recordFlags & 0x3000) {
+        f32 scale = record->phase;
+        f32 pivotX = record->boxWidth * record->pivotX;
+        f32 pivotY = record->boxHeight * record->pivotY;
+
+        if (recordFlags & 0x1000) {
+            scale = 1.0f - scale;
+        }
+        if (scale == 0.0f) {
+            return;
+        }
+        ScaleMtxAboutPoint(mtx.m, scale, pivotX, pivotY);
+    }
+
+    Mtx44Identity(translation.m);
+    translation.m[3][0] = record->x;
+    translation.m[3][1] = record->y;
+    translation.m[3][2] = record->z;
+    fn_801402A8(mtx.m, mtx.m, translation.m);
+    SetChannelMtx(0, mtx.m);
+
+    if (record->flags2 & 0x10) {
+        if (record->tickFn(record, 3, 0) != 0) {
+            return;
+        }
+    }
+
+    if (!(record->flags & 0x800)) {
+        BindTextTexture(texId);
+        DrawWidgetBoxMesh(record);
+    }
+    g_widgetGlyphDrawFns[(record->flags >> 3) & 3](record, SetFontAtlas(record->fontId), g_widgetGlyphDrawFns);
+}
 
 /**
  * @note Address: 0x800BB32C
  * @note Size: 0x268
- * @note Match: 95.84% (fuzzy)
+ * @note Match: 98.70% (fuzzy)
  *
- * Draws every active widget record; called once per frame after
+ * Draws every active widget record (DrawWidgetRecord); called once per frame after
  * UpdateActiveWidgetRecords by most state update functions. In Stroke
  * Play it calls DrawStrokePlayWidgetRecords instead. Kicks the manager's
  * resource slot load if it isn't loaded yet, then for each active record with a
@@ -1457,12 +1002,12 @@ extern WidgetGlyphDrawFn lbl_8024FFF0[4];
  *     (a nonzero return skips the default draw);
  *   - unless flags bit 0x800 is set, draws the 9-slice box
  *     (DrawWidgetBoxMesh) with the manager's texture;
- *   - draws the glyphs through lbl_8024FFF0[(flags >> 3) & 3] with font
+ *   - draws the glyphs through g_widgetGlyphDrawFns[(flags >> 3) & 3] with font
  *     `fontId`.
  * Resets channel matrix 0 afterwards if any record was active.
  *
- * NonMatching: retail rounds `phase` through a redundant `frsp` before
- * the two pivot `fmadds`; this reuses the register directly.
+ * NonMatching: the glyph-draw call forms the table address after its
+ * index rather than before.
  */
 void DrawActiveWidgetRecords(void) {
     if (g_gameStateIndex == GAME_STATE_STROKE_PLAY) {
@@ -1470,204 +1015,111 @@ void DrawActiveWidgetRecords(void) {
         return;
     }
 
-    {
+    if (g_widgetRecordManager != NULL) {
         WidgetRecordManager *mgr = g_widgetRecordManager;
+        AlignedMtx44 identity;
+        s32 i;
+        s32 activeCount;
+        s32 mask = mgr->activeMask;
 
-        if (mgr != NULL) {
-            AlignedMtx44 mtx2;
-            AlignedMtx44 mtx1;
-            AlignedMtx44 mtx0;
-            s32 *entry = mgr->resourceSlot;
-            s32 localMask = mgr->activeMask;
-            s32 i;
-            s32 activeCount;
+        if (mgr->resourceSlot[1] == -1) {
+            LoadTextureCacheEntry(mgr->resourceSlot, 1, 0x430);
+        }
 
-            if (entry[1] == -1) {
-                LoadTextureCacheEntry(entry, 1, 0x430);
-            }
+        for (i = 0, activeCount = 0; mask != 0; i++) {
+            s32 bit = 1 << i;
 
-            activeCount = 0;
-            for (i = 0; localMask != 0; i++) {
-                s32 bit = 1 << i;
-                s32 texId;
-                u16 recordFlags;
-
-                if (!(localMask & bit)) {
-                    continue;
-                }
-                localMask &= ~bit;
-
-                texId = mgr->resourceSlot[2];
-
-                if (mgr->records[i].buffer1 == NULL) {
-                    goto count_record;
-                }
-                if (mgr->records[i].flags & 4) {
-                    goto count_record;
-                }
-
-                Mtx44Identity(mtx0.m);
-                recordFlags = mgr->records[i].flags;
-
-                if (recordFlags & 0x3000) {
-                    f32 boxWidth = (f32) mgr->records[i].boxWidth;
-                    f32 boxHeight = (f32) mgr->records[i].boxHeight;
-                    f32 pivotFracX = mgr->records[i].pivotX;
-                    f32 pivotFracY = mgr->records[i].pivotY;
-                    f32 pivotOffsetX = boxWidth * pivotFracX;
-                    f32 pivotOffsetY = boxHeight * pivotFracY;
-                    f32 phase = mgr->records[i].phase;
-
-                    if (recordFlags & 0x1000) {
-                        phase = 1.0f - phase;
-                    }
-
-                    if (phase == 0.0f) {
-                        goto count_record;
-                    }
-
-                    {
-                        f32 negPivotOffsetX = -pivotOffsetX;
-                        f32 negPivotOffsetY = -pivotOffsetY;
-
-                        mtx0.m[1][1] = phase;
-                        mtx0.m[0][0] = phase;
-                        mtx0.m[3][0] = negPivotOffsetX * phase + pivotOffsetX;
-                        mtx0.m[3][1] = negPivotOffsetY * phase + pivotOffsetY;
-                    }
-                }
-
-                Mtx44Identity(mtx1.m);
-                mtx1.m[3][0] = (f32) mgr->records[i].x;
-                mtx1.m[3][1] = (f32) mgr->records[i].y;
-                mtx1.m[3][2] = mgr->records[i].z;
-
-                fn_801402A8(mtx0.m, mtx0.m, mtx1.m);
-                SetChannelMtx(0, mtx0.m);
-
-                if (mgr->records[i].flags2 & 0x10) {
-                    if (mgr->records[i].tickFn(&mgr->records[i], 3, 0) != 0) {
-                        goto count_record;
-                    }
-                }
-
-                if (!(mgr->records[i].flags & 0x800)) {
-                    BindTextTexture(texId);
-                    DrawWidgetBoxMesh(&mgr->records[i]);
-                }
-                lbl_8024FFF0[(mgr->records[i].flags >> 3) & 3](
-                    &mgr->records[i], SetFontAtlas(mgr->records[i].fontId), lbl_8024FFF0);
-
-count_record:
+            if (mask & bit) {
+                mask &= ~bit;
+                DrawWidgetRecord(&mgr->records[i], mgr->resourceSlot[2]);
                 activeCount++;
             }
+        }
 
-            if (activeCount > 0) {
-                Mtx44Identity(mtx2.m);
-                SetChannelMtx(0, mtx2.m);
-            }
+        if (activeCount > 0) {
+            Mtx44Identity(identity.m);
+            SetChannelMtx(0, identity.m);
         }
     }
 }
 
+/* Ticks one widget record (see UpdateActiveWidgetRecords). */
+static inline void UpdateWidgetRecord(WidgetRecord *record, s32 flags, f32 dt, u32 revealAll) {
+    u16 recordFlags;
 
-/* Per-record "apply flags/dt" step, called on the record's own +0x10
- * sub-struct - see game/AdvanceMessageTypewriter.c's own doc comment for
- * the full writeup (a message/text-box "reveal one more character"
- * typewriter step). */
+    if (record->flags2 & 0x8) {
+        if (record->tickFn(record, 2, *(u32 *) &dt) != 0) {
+            return;
+        }
+    }
+
+    if (record->glyphs == NULL) {
+        return;
+    }
+
+    recordFlags = record->flags;
+
+    if (recordFlags & 0x3000) {
+        record->phase = 2.0f * (record->rate * dt) + record->phase;
+
+        if (g_gameStateIndex == GAME_STATE_STROKE_PLAY) {
+            record->phase = 1.0f;
+        }
+
+        if (record->phase >= 1.0f) {
+            if (record->flags & 0x1000) {
+                ReleaseWidgetRecord(record);
+                return;
+            }
+            record->flags &= ~0x3000;
+        }
+        record->typewriterDelay = 0;
+    } else if (record->typewriterDelay != 0) {
+        if (--record->typewriterDelay < 0) {
+            record->typewriterDelay = 0;
+        }
+    } else if (record->text != NULL || record->savedText != NULL) {
+        if (!(recordFlags & 0x4000) && revealAll != 0) {
+            record->flags |= 0x2;
+        }
+        AdvanceMessageTypewriter(record, flags, dt);
+    }
+}
 
 /**
  * @note Address: 0x800BB594
  * @note Size: 0x1F4
- * @note Match: 86.08% (fuzzy)
+ * @note Match: 99.08% (fuzzy)
  *
  * Ticks every active widget record by `dt`:
  *   - with flags2 bit 0x8, `tickFn(record, 2, dt bits)` may take over
  *     (nonzero return skips the rest);
  *   - records without a glyph buffer are skipped;
  *   - while opening/closing (flags 0x2000/0x1000), advances `phase` by
- *     2 * rate * dt (straight to 1.0 in game state 0x11); at 1.0 a
- *     closing record is released, an opening one clears both bits;
+ *     2 * rate * dt (straight to 1.0 in Stroke Play); at 1.0 a closing
+ *     record is released, an opening one clears both bits;
  *   - otherwise counts `typewriterDelay` down, and once it's 0 and the
- *     record has text (ptr1/ptr2), advances the typewriter
- *     (AdvanceMessageTypewriter), first setting flags bit 0x2 when
- *     `flags & 0x240` is set and flags bit 0x4000 is clear.
+ *     record has text, advances the typewriter (AdvanceMessageTypewriter),
+ *     first setting flags bit 0x2 when `flags & 0x240` is set and flags
+ *     bit 0x4000 is clear.
+ *
+ * NonMatching: retail walks the records with a copy of `mgr` (`mr`)
+ * instead of `mgr`'s own register.
  */
 void UpdateActiveWidgetRecords(s32 flags, f32 dt) {
     WidgetRecordManager *mgr = g_widgetRecordManager;
 
     if (mgr != NULL) {
-        s32 localMask = mgr->activeMask;
+        u32 revealAll = flags & 0x240;
         s32 i;
-        s32 flagsGate = flags & 0x240;
+        s32 mask = mgr->activeMask;
 
-        for (i = 0; localMask != 0; i++) {
+        for (i = 0; mask != 0; i++) {
             s32 bit = 1 << i;
-            f32 localDt;
-            u16 recordFlags;
 
-            if (!(localMask & bit)) {
-                continue;
-            }
-            localMask &= ~bit;
-            localDt = dt;
-
-            if (mgr->records[i].flags2 & 0x8) {
-                if (mgr->records[i].tickFn(&mgr->records[i], 2, *(u32 *) &localDt) != 0) {
-                    continue;
-                }
-            }
-
-            if (mgr->records[i].buffer1 == NULL) {
-                continue;
-            }
-
-            recordFlags = mgr->records[i].flags;
-
-            if (recordFlags & 0x3000) {
-                mgr->records[i].phase = 2.0f * (mgr->records[i].rate * localDt) + mgr->records[i].phase;
-
-                if (g_gameStateIndex == GAME_STATE_STROKE_PLAY) {
-                    mgr->records[i].phase = 1.0f;
-                }
-
-                if (mgr->records[i].phase >= 1.0f) {
-                    if (recordFlags & 0x1000) {
-                        u8 slotIndex = mgr->records[i].slotIndex;
-
-                        g_widgetRecordManager->activeMask &= ~(1 << slotIndex);
-
-                        if (mgr->records[i].buffer1 != NULL) {
-                            GameHeapFree(mgr->records[i].buffer1);
-                            mgr->records[i].buffer1 = NULL;
-                        }
-                        if (mgr->records[i].buffer2 != NULL) {
-                            if (mgr->records[i].flags2 & 1) {
-                                GameHeapFree(mgr->records[i].buffer2);
-                            }
-                            mgr->records[i].buffer2 = NULL;
-                        }
-                        continue;
-                    }
-                    mgr->records[i].flags = recordFlags & ~0x3000;
-                }
-                mgr->records[i].typewriterDelay = 0;
-            } else {
-                if (mgr->records[i].typewriterDelay == 0) {
-                    if (mgr->records[i].ptr1 != NULL || mgr->records[i].ptr2 != NULL) {
-                        if (!(recordFlags & 0x4000) && flagsGate != 0) {
-                            mgr->records[i].flags |= 0x2;
-                        }
-                        AdvanceMessageTypewriter(&mgr->records[i], flags, localDt);
-                    }
-                } else {
-                    s16 counter = mgr->records[i].typewriterDelay - 1;
-
-                    mgr->records[i].typewriterDelay = counter;
-                    if (counter < 0) {
-                        mgr->records[i].typewriterDelay = 0;
-                    }
-                }
+            if (mask & bit) {
+                mask &= ~bit;
+                UpdateWidgetRecord(&mgr->records[i], flags, dt, revealAll);
             }
         }
     }

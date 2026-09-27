@@ -34,9 +34,9 @@ WidgetRecordManager *ResetResourceRecordManager(s32 count) {
 
                 g_widgetRecordManager->activeMask &= ~(1 << record->slotIndex);
 
-                if (record->buffer1 != NULL) {
-                    GameHeapFree(record->buffer1);
-                    record->buffer1 = NULL;
+                if (record->glyphs != NULL) {
+                    GameHeapFree(record->glyphs);
+                    record->glyphs = NULL;
                 }
 
                 if (record->buffer2 != NULL) {

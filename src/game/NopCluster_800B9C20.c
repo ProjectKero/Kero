@@ -1,4 +1,6 @@
-#include <dolphin/types.h>
+#include "game/Nop_800B9C20.h"
+#include "game/Nop_800B9C24.h"
+#include "game/Nop_800B9C28.h"
 
 /**
  * @note Address: 0x800B9C20
@@ -7,7 +9,7 @@
  *
  * Real no-op stub, not an unclaimed function.
  */
-void Nop_800B9C20(void) {
+void Nop_800B9C20(WidgetRecord *record, FontAtlasContext *atlas, void *drawFns) {
 }
 
 /**
@@ -18,7 +20,7 @@ void Nop_800B9C20(void) {
  * Sibling of Nop_800B9C20 above (retail-contiguous, immediately
  * following it): another real no-op stub.
  */
-void Nop_800B9C24(void) {
+void Nop_800B9C24(WidgetRecord *record, FontAtlasContext *atlas, void *drawFns) {
 }
 
 /**
@@ -29,5 +31,5 @@ void Nop_800B9C24(void) {
  * Sibling of Nop_800B9C24 above (retail-contiguous, immediately
  * following it): another real no-op stub.
  */
-void Nop_800B9C28(void) {
+void Nop_800B9C28(WidgetRecord *record, FontAtlasContext *atlas, void *drawFns) {
 }

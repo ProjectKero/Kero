@@ -1,8 +1,8 @@
 #ifndef _GAME_TOGGLERECORDFLAGANDTEARDOWN
 #define _GAME_TOGGLERECORDFLAGANDTEARDOWN
 
-#include <dolphin/types.h>
+#include "game/WidgetRecord.h"
 
-void ToggleRecordFlagAndTeardown(void *arg0);
+void ToggleRecordFlagAndTeardown(WidgetRecord *record);
 
 #endif

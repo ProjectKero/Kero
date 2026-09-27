@@ -3,6 +3,7 @@
 #include "game/SelectScreenState.h"
 #include "m2c_macros.h"
 #include "game/CreateTextWindow.h"
+#include "game/SetTextWindowBuffer.h"
 #include "game/fn_800482D4.h"
 #include "game/GetLanguage.h"
 
@@ -64,8 +65,6 @@ void fn_80043D68(s32 arg0) {
 
     M2C_UNK SetAmbientSoundChannel(M2C_UNK, M2C_UNK); /* extern */
 
-    M2C_UNK SetTextWindowBuffer(u32, M2C_UNK);     /* extern */
-
     M2C_UNK fn_800478EC(s32, M2C_UNK);                  /* extern */
 
 
@@ -77,7 +76,7 @@ void fn_80043D68(s32 arg0) {
 
     M2C_UNK **temp_r30;
 
-    u32 temp_r3_2;
+    TextWindowState *temp_r3_2;
 
     u8 temp_r5;
 
@@ -109,11 +108,11 @@ void fn_80043D68(s32 arg0) {
 
             temp_r3_2 = CreateTextWindow(arg0, GetLanguage(), 0x18B, 0x280, 0x1A4, 0x280);
 
-            M2C_FIELD(temp_r31, u32 *, 0x1B4) = temp_r3_2;
+            M2C_FIELD(temp_r31, TextWindowState **, 0x1B4) = temp_r3_2;
 
-            if (temp_r3_2 != 0U) {
+            if (temp_r3_2 != NULL) {
 
-                SetTextWindowBuffer(M2C_FIELD(temp_r31, u32 *, 0x1B4), 1);
+                SetTextWindowBuffer(M2C_FIELD(temp_r31, TextWindowState **, 0x1B4), 1);
 
             }
 

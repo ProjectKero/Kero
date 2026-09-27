@@ -217,8 +217,8 @@ void UpdateWorldHubState(s32 elapsedFrames) {
             if (state->frameCopyPendingPtr != NULL) {
                 fn_800BEC88(state->frameCopyPendingPtr);
             }
-            if (state->textWindowPtr != NULL) {
-                InitTextRenderState(state->textWindowPtr);
+            if (state->textWindow != NULL) {
+                InitTextRenderState(state->textWindow);
             }
             goto afterDraw;
         } else if (state->phase == 7) {

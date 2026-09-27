@@ -124,6 +124,7 @@
 #include "game/Nop_80083CBC.h"
 #include "game/Nop_800AAB18.h"
 #include "game/Nop_800AB218.h"
+#include "game/WidgetRecord.h"
 #include "game/Nop_800B9C20.h"
 #include "game/Nop_800B9C24.h"
 #include "game/Nop_800B9C28.h"
@@ -1584,36 +1585,18 @@ QuadStreamDispatchFn lbl_8024FF60[36] = {
     (QuadStreamDispatchFn)&ReturnThirdArg
 };
 
-/* Real function-pointer dispatch table, confirmed via a genuine indirect
-   call in game/DrawActiveWidgetRecords.c (landed): at 0x800BB528-0x800BB53C
-   it reads a `u16 @+0x30` flags field, extracts bits 3-4 via
-   `rlwinm r0,r0,0x1f,0x1c,0x1d` (SH=31, a rotate-RIGHT-by-1 - resolves to
-   `(flags>>3)&3` scaled by 4 for the table lookup, NOT bits 1-2/`(flags>>1)&3`
-   as an earlier draft of this comment claimed - ground-truth
-   disasm/rawdiff at that call site confirms `(flags>>3)&3`), a real 2-bit
-   mode selecting one of these 4 slots, does `lwzx r12, &lbl_8024FFF0, index`
-   (0x800BB540), then
-   `mtctr r12; bctrl` (0x800BB544-0x800BB548). Only slot 0
-   (DrawWidgetGlyphGrid, landed - the real per-cell glyph-quad draw step)
-   is a real, non-trivial function - the other 3 modes are genuine
-   confirmed no-ops (Nop_800B9C28/24/20, already following this project's
-   Nop_ naming convention), not placeholders. */
-struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-} lbl_8024FFF0 = {
-    (void*)((u8*)DrawWidgetGlyphGrid),
-    (void*)((u8*)Nop_800B9C28),
-    (void*)((u8*)Nop_800B9C24),
-    (void*)((u8*)Nop_800B9C20)
+/* game/WidgetRecords.c's glyph draw modes and 9-slice box cells. */
+WidgetGlyphDrawFn g_widgetGlyphDrawFns[4] = {
+    DrawWidgetGlyphGrid,
+    Nop_800B9C28,
+    Nop_800B9C24,
+    Nop_800B9C20,
 };
 
-u8 lbl_80250000[0x24] = {
-    0x00,0x00,0x00,0x00,0x08,0x00,0x00,0x00,0x10,0x00,0x00,0x00,0x00,0x00,0x10,0x00,
-    0x08,0x00,0x10,0x00,0x10,0x00,0x10,0x00,0x00,0x00,0x20,0x00,0x08,0x00,0x20,0x00,
-    0x10,0x00,0x20,0x00,
+BoxMeshTileUV g_widgetBoxMeshTiles[9] = {
+    { 0x0000, 0x0000 }, { 0x0800, 0x0000 }, { 0x1000, 0x0000 },
+    { 0x0000, 0x1000 }, { 0x0800, 0x1000 }, { 0x1000, 0x1000 },
+    { 0x0000, 0x2000 }, { 0x0800, 0x2000 }, { 0x1000, 0x2000 },
 };
 
 struct {

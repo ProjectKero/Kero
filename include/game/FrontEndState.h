@@ -2,6 +2,7 @@
 #define _GAME_FRONTENDSTATE
 
 #include <dolphin/types.h>
+#include "game/TextWindow.h"
 #include "game/LanguageMenu.h"
 #include "game/TextureCacheEntry.h"
 #include "game/FrontEndPhase.h"
@@ -110,11 +111,7 @@ typedef struct FrontEndState {
                             * fields). Real purpose still not independently
                             * understood (see fn_800BEC88/ForwardToThpPlayerDrawDone's own
                             * files). */
-    s32 *textRenderPending; /* 0x0C - dispatcher-owned: non-zero (checked only
-                             * when frameCopyPendingPtr is also non-NULL) gates a
-                             * call to InitTextRenderState(textRenderPending) -
-                             * really a TextWindowState* (game/
-                             * InitTextRenderState.c), stored generically. */
+    TextWindowState *textWindow; /* 0x0C - the video's subtitles, drawn while frameCopyPendingPtr is set */
     u8 pad10[0x14];       /* 0x10-0x23 - per-phase highlight-scale scratch;
                             * see MainMenuState.cursorScale[3] (phase 3) /
                             * OptionsMenuState.rowScale[5] (phase 4) - same

@@ -65,8 +65,8 @@ void fn_8006F690(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     fn_800BAF78(temp_r31->widget, (M2C_UNK *) fn_8006F5A4, 0x10, 0);
     temp_r31->widget->color = 0x80FF;
     temp_r6 = temp_r31->widget;
-    temp_r6->unk1C = 0;
-    temp_r6->unk1D = 0xA;
+    temp_r6->textOffsetX = 0;
+    temp_r6->textOffsetY = 0xA;
     temp_r31->widget->boxWidth = 0xC0;
     temp_r31->widget->boxHeight = 0x50;
 }

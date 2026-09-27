@@ -24,46 +24,25 @@ typedef struct MessageBankTable {
 
 extern MessageBankTable lbl_802572A0;
 
-/* Real struct/field names unconfirmed beyond the shape below - every
- * confirmed field is set exactly once here and the rest of the block is
- * always zeroed via memset, consistent with a freshly-constructed UI
- * state object. Both known real callers (game/AdvanceHolePreviewPendingAction.c,
- * game/GetGlobalStateField.c) always pass the same literal box
- * (0x18B, 0x280, 0x1A4, 0x280) for a/b/c/d. */
-typedef struct TextWindowState {
-    u8 unk0[8];
-    void *msgTablePtr; /* 0x8: lbl_802572A0.entries[msgSet].langSlotPtr[language - 2] */
-    u16 a; /* 0xC */
-    u16 c; /* 0xE */
-    u16 b; /* 0x10 */
-    u16 d; /* 0x12 */
-    u8 unk14[0x334 - 0x14];
-} TextWindowState;
-
 /**
  * @note Address: 0x800CEC48
  * @note Size: 0x8C
  * @note Match: 100% (fuzzy)
  *
- * Allocates and zero-initializes a 0x334-byte text-window state object.
- * On successful allocation, stores the 4 caller-supplied box parameters
- * at +0xC/+0xE/+0x10/+0x12 and a per-(msgSet, language) resource pointer
- * from lbl_802572A0 at +0x8. Returns NULL untouched on allocation
- * failure. Real caller not yet found beyond the 2 already-known bare
- * `extern` references (game/AdvanceHolePreviewPendingAction.c,
- * game/GetGlobalStateField.c); a 3rd real call site at 0x800C5F58 is
- * documented (but not yet decompiled) in lbl_802572A0's own comment.
+ * Allocates a zeroed subtitle window with the given line positions and
+ * widths, playing subtitle script `msgSet` in `language` (NULL if the
+ * allocation fails).
  */
-u32 CreateTextWindow(s32 msgSet, s32 language, s32 a, s32 b, s32 c, s32 d) {
-    TextWindowState *state = GameHeapAlloc(sizeof(TextWindowState));
+TextWindowState *CreateTextWindow(s32 msgSet, s32 language, s32 line1Y, s32 line1Width, s32 line2Y, s32 line2Width) {
+    TextWindowState *window = GameHeapAlloc(sizeof(TextWindowState));
 
-    if (state != NULL) {
-        memset(state, 0, sizeof(TextWindowState));
-        state->a = (u16) a;
-        state->b = (u16) b;
-        state->c = (u16) c;
-        state->d = (u16) d;
-        state->msgTablePtr = lbl_802572A0.entries[msgSet].langSlotPtr[language - 2];
+    if (window != NULL) {
+        memset(window, 0, sizeof(TextWindowState));
+        window->line1Y = line1Y;
+        window->line1Width = line1Width;
+        window->line2Y = line2Y;
+        window->line2Width = line2Width;
+        window->script = lbl_802572A0.entries[msgSet].langSlotPtr[language - 2];
     }
-    return (u32) state;
+    return window;
 }

@@ -1,8 +1,8 @@
 #ifndef GAME_NOP_800B9C20
 #define GAME_NOP_800B9C20
 
-#include <dolphin/types.h>
+#include "game/WidgetRecord.h"
 
-void Nop_800B9C20(void);
+void Nop_800B9C20(WidgetRecord *record, FontAtlasContext *atlas, void *drawFns);
 
 #endif
