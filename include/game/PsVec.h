@@ -10,14 +10,14 @@
 #ifdef __MWERKS__
 #define PSVEC_INLINE inline
 #else
-#include <math.h>
 #define PSVEC_INLINE static inline
 #endif
 
 /* Paired-single Vec helpers. Under MWCC they are `inline` with asm bodies
  * on register variables, so MWCC allocates their registers freely and
- * schedules them together with the surrounding code; elsewhere they are
- * plain C. */
+ * schedules them together with the surrounding code, as retail's inlined
+ * math is. Elsewhere they call the SDK's portable C_VEC* functions (e.g.
+ * libPorpoise's), or plain C where the SDK has no equivalent. */
 
 /* 0x800B19D8: TranslateCollisionTree (game/ActorTree.c) needs the out-of-line
  * copy, which MWCC emits right after it. */
@@ -39,9 +39,7 @@ PSVEC_INLINE void AddVecInPlace(register Vec *a, register Vec *b) {
         psq_st az, 8(a), 1, 0
     }
 #else // clang-format on
-    a->x += b->x;
-    a->y += b->y;
-    a->z += b->z;
+    C_VECAdd(a, b, a);
 #endif
 }
 
@@ -64,9 +62,7 @@ PSVEC_INLINE void AddVec(register Vec *dst, register Vec *a, register Vec *b) {
         psq_st az, 8(dst), 1, 0
     }
 #else // clang-format on
-    dst->x = a->x + b->x;
-    dst->y = a->y + b->y;
-    dst->z = a->z + b->z;
+    C_VECAdd(a, b, dst);
 #endif
 }
 
@@ -85,9 +81,7 @@ PSVEC_INLINE void ScaleVec(register Vec *dst, register Vec *src, register f32 k)
         psq_st   z, 8(dst), 1, 0
     }
 #else // clang-format on
-    dst->x = src->x * k;
-    dst->y = src->y * k;
-    dst->z = src->z * k;
+    C_VECScale(src, dst, k);
 #endif
 }
 
@@ -110,9 +104,7 @@ PSVEC_INLINE void SubVec(register Vec *dst, register Vec *a, register Vec *b) {
         psq_st az, 8(dst), 1, 0
     }
 #else // clang-format on
-    dst->x = a->x - b->x;
-    dst->y = a->y - b->y;
-    dst->z = a->z - b->z;
+    C_VECSubtract(a, b, dst);
 #endif
 }
 
@@ -178,7 +170,7 @@ PSVEC_INLINE f32 DotVec(register Vec *a, register Vec *b) {
     }
     return axy;
 #else // clang-format on
-    return a->x * b->x + a->y * b->y + a->z * b->z;
+    return C_VECDotProduct(a, b);
 #endif
 }
 
@@ -214,9 +206,7 @@ PSVEC_INLINE f32 MagVec(register Vec *v) {
     }
     return xy;
 #else // clang-format on
-    f32 sq = v->x * v->x + v->y * v->y + v->z * v->z;
-
-    return sq == lbl_8029C898 ? sq : sqrtf(sq);
+    return C_VECMag(v);
 #endif
 }
 
@@ -246,13 +236,7 @@ PSVEC_INLINE void CrossVec(register Vec *a, register Vec *b, register Vec *dst) 
         psq_st     axy, 4(dst), 0, 0
     }
 #else // clang-format on
-    f32 x = a->y * b->z - a->z * b->y;
-    f32 y = a->z * b->x - a->x * b->z;
-    f32 z = a->x * b->y - a->y * b->x;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
+    C_VECCrossProduct(a, b, dst);
 #endif
 }
 
