@@ -233,7 +233,7 @@ void MaybeInitSaveSlotSelectState(void) {
 /**
  * @note Address: 0x8009D3E4
  * @note Size: 0x368
- * @note Match: 94.75% (fuzzy)
+ * @note Match: 96.12% (fuzzy)
  *
  * `g_gameStates[GAME_STATE_SAVE_SLOT_SELECT/GAME_STATE_SAVE_SLOT_DELETE].update`
  * - the save-slot-select screen's real per-frame update. Real 1-arg
@@ -311,7 +311,12 @@ void MaybeInitSaveSlotSelectState(void) {
  * the fn_800B9B10 call; (4) the tail `g_fadeState[0] != 0` check compiles
  * as a plain `lbz` here vs retail's `lbzu` (address-post-increment) form -
  * same documented addressing-mode class already flagged in include/game/
- * DrawScreenFadeOverlay.h. None chased further this pass. `lbl_8016EFF0`'s own 18
+ * DrawScreenFadeOverlay.h. None chased further this pass. Closed one
+ * real gap since: `bgScrollPhase`'s own increment/wrap now computes
+ * once into a local, stores unconditionally, THEN conditionally
+ * re-stores 0 - matching retail's real compare-before-store order
+ * (was reloading after the store to compare) - 94.75%->96.12%.
+ * `lbl_8016EFF0`'s own 18
  * callees and the shared hint-widget's exact field roles remain
  * undecompiled/raw-offset, same honest-first-cut bar as game/
  * UpdateVsArenaSetupState.c.
@@ -337,9 +342,13 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
         s32 result;
         u8 phase;
 
-        item->bgScrollPhase += 1U;
-        if (item->bgScrollPhase >= 0x780U) {
-            item->bgScrollPhase = 0U;
+        {
+            u32 newPhase = item->bgScrollPhase + 1U;
+
+            item->bgScrollPhase = newPhase;
+            if (newPhase >= 0x780U) {
+                item->bgScrollPhase = 0U;
+            }
         }
 
         if (i > 0) {
