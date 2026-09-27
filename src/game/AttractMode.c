@@ -1759,11 +1759,23 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
  * actually used for the immediately-preceding `->0x58` field read just
  * above this call, not passed to it). */
 
-extern u8 lbl_8029BD80;    /* tick counter for NewGameSetup's own multi-tick sequence, -1 = idle - see game/NewGameSetup.c's own extern comment */
-/* The pre-shuffled course-table indices StartNewGameSetup fills (4 of 6
- * slots used). Read with lhz, so unsigned. */
+/* The attract-mode course sequence: the step StartNewGameSetup is on
+ * (-1 before the first) and the shuffled g_levelTable indices it plays. */
+extern u8 lbl_8029BD80;
 extern u16 lbl_8029C15C[6];
-extern u8 g_levelTable[40 * 0x2C]; /* the SAME 40-entry course table game/NewGameSetup.c reads - see that file's own extern comment */
+/* The 40-entry course table, 0x2C bytes per course. */
+extern u8 g_levelTable[40 * 0x2C];
+
+/* The course for attract-mode step `step`, or NULL outside steps 0-3. */
+static inline u8 *GetAttractCourseEntry(u8 step) {
+    if ((s8) step < 0) {
+        return NULL;
+    }
+    if ((s8) step >= 4) {
+        return NULL;
+    }
+    return &g_levelTable[lbl_8029C15C[(s8) step] * 0x2C];
+}
 
 
 /**
@@ -2218,8 +2230,6 @@ block_40:
 extern const f32 kRsqrtNRCoeffs;
 
 extern u8 lbl_8016E7B0[]; /* real array shape unconfirmed */
-extern u8 g_levelTable[]; /* per-entry 0x2C-byte record table, real shape unconfirmed */
-extern u8 lbl_8029BD80; /* signed slot index, -1..3 */
 
 /**
  * @note Address: 0x80096EE4
@@ -3232,8 +3242,6 @@ void ExitLevelStateAttractMode(void) {
 }
 
 extern u8 lbl_8016E728[0x14]; /* character -> g_sfxBanks voice bank index */
-extern u8 g_levelTable[40 * 0x2C]; /* the SAME 40-entry course table game/NewGameSetup.c reads (stride 0x2C) */
-extern u8 lbl_8029BD80; /* NewGameSetup.c's own multi-tick counter, -1 = idle */
 extern const f32 lbl_8029E9F8; /* matches game/LevelState.c's own lbl_8029C8C8 */
 extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStateUpdateAttractMode.c's own use */
 
@@ -3540,7 +3548,6 @@ void InitLevelStateAttractMode(void) {
     g_frameTimeNeedsReset = 1;
 }
 
-extern u8 lbl_8029BD80;            /* tick counter for this multi-frame setup, -1 = idle */
 extern s16 lbl_8029C070;           /* shared "pending state param" - see LogoState.c */
 extern s8 lbl_8029C090;            /* shared "pending state param" - see LogoState.c */
 
@@ -3667,83 +3674,33 @@ void SeedNewGameRandomOrder(void) {
 /**
  * @note Address: 0x800985CC
  * @note Size: 0x1EC
- * @note Match: 81.29% (fuzzy)
+ * @note Match: 91.01% (fuzzy)
  *
- * Real multi-tick "start a new game" setup, ticked once per frame via
- * `lbl_8029BD80` (see game/FrontEndPhases.c's own comment): the FIRST tick
- * (lbl_8029BD80 going from -1 to 0) picks the first pre-shuffled random
- * course-table entry, fills g_levelTransitionParams (player count HARDCODED
- * to 1, course index, a random "starting hole" derived from `MTRandomSmall`
- * (this file's earlier comment calling it a "day of year" source was
- * wrong - it's just the same shared MT19937 RNG, see game/MTRandom.c)),
- * and transitions to state 1 (the router in
- * game/LogoState.c) via g_nextGameStateIndex/g_gameStateFlags. The next 3
- * ticks instead apply a picked entry's fields into g_levelData's own
- * per-round sub-object (already-loaded level state, not a transition).
- * Returns 0 once all 4 ticks are done (nothing left to do), 1 otherwise.
+ * Starts attract mode, one step per call; returns 0 once all four steps
+ * are done. Step 0 sets up g_levelTransitionParams for a one-player game
+ * on the first shuffled course, with a random character (the "starting
+ * hole" byte, lbl_8016E73C[MTRandomSmall() % 27]), and requests the
+ * logo/router state. Steps 1-3 aim the current round at the next course's
+ * target and snap its height to the ground.
  *
- * ATTRACT MODE MECHANISM (2026-09-10): this is the exclusive entry point
- * for `GAME_STATE_ATTRACT_MODE` (see include/game/GameState.h's own
- * updated enum comment) - only ever called from `UpdateTitleScreenState`'s
- * 30-second idle timeout or the main menu's PAD_BUTTON_B shortcut, never
- * from a real "Start a game" confirm. 2 of its own field writes below
- * directly explain 2 user-reported attract-mode symptoms that looked
- * mysterious from gameplay alone:
- *   - `g_levelTransitionParams[4] = startHole` is a genuine "starting
- *     hole" field for Champion's own flow, but `InitLevelStateAttractMode`
- *     (game/LevelStateAttractMode.c) re-reads this SAME byte as a
- *     per-player costume/character lookup index instead (there is no real
- *     character-select step anywhere in this auto-start chain) - so the
- *     "randomized" attract-mode character the user remembers is just this
- *     reused, randomly-seeded starting-hole byte, not a deliberate demo
- *     character picker.
- *   - `g_levelTransitionParams[0x96] = 1` was originally documented (WRONGLY -
- *     see CORRECTED note below) as a byte store. It is actually a plain
- *     `u16` assignment, matching every other site's own convention.
- *
- * CORRECTED 2026-09-10 (ground-truth disasm cross-check of
- * `build/GKREB2/obj/game/NewGameSetup.o`, not a guess): retail's real
- * instruction at this site is `sth r8, 0x96(r7)` with `r8 = 1` - a
- * HALFWORD store, not a byte store. The earlier "distinct flag bit 0x100,
- * plausibly an auto-started/demo marker" theory was flatly wrong - this is
- * the exact same big-endian `u16` flags word every other site (game/
- * CharacterSelectState.c, game/ForwardLevelTransitionFlagBits.c) already
- * treats offset 0x96 as, just written as a plain `= 1` assignment here
- * instead of those sites' own `|=`. Fixed to `g_levelTransitionParams.flags = 1;`
- * Also found and fixed while re-deriving this function from scratch: the
- * "clear g_levelTransitionParams[4..0x94)" step is a real `bl memset`
- * call in retail (`memset(&g_levelTransitionParams[4], 0, 0x90)`), not a
- * hand-written byte loop; and the function's real branch layout checks
- * `tick != 0` FIRST (the per-round `roundData` update is retail's
- * fall-through/primary path, with the one-time `tick == 0` setup placed
- * out-of-line after it) - the opposite order from this function's
- * previous `if (tick == 0) {...} else-shaped` source, which was
- * logically correct but compiled to a structurally different branch
- * layout. */
+ * NonMatching: retail re-extends the step byte at each use and allocates
+ * the -1 fills and the params base to other registers.
+ */
 s32 StartNewGameSetup(void) {
-
-    u8 tick;
+    u8 step;
     u8 *entry;
-    void *roundData;
 
     if ((s8) lbl_8029BD80 + 1 >= 4) {
         return 0;
     }
-    tick = lbl_8029BD80 + 1;
-    lbl_8029BD80 = tick;
+    step = lbl_8029BD80 + 1;
+    lbl_8029BD80 = step;
 
-    if (tick != 0) {
+    if ((s8) step != 0) {
         void *levelData = g_levelData;
+        void *roundData;
 
-        if ((s8) tick >= 0) {
-            if ((s8) tick < 4) {
-                entry = &g_levelTable[lbl_8029C15C[tick] * 0x2C];
-            } else {
-                entry = NULL;
-            }
-        } else {
-            entry = NULL;
-        }
+        entry = GetAttractCourseEntry(step);
         if (entry != NULL) {
             roundData = M2C_FIELD(levelData, void **, 0x24);
             if (roundData != NULL) {
@@ -3762,10 +3719,9 @@ s32 StartNewGameSetup(void) {
         }
     } else {
         u8 startHole;
-        u8 startHoleIndex;
         u32 randomValue;
 
-        entry = &g_levelTable[lbl_8029C15C[0] * 0x2C];
+        entry = &g_levelTable[lbl_8029C15C[(s8) step] * 0x2C];
 
         g_levelTransitionParams.flags = 1;
         g_levelTransitionParams.mode1 = entry[1];
@@ -3774,8 +3730,7 @@ s32 StartNewGameSetup(void) {
         memset(g_levelTransitionParams.players, 0, sizeof(g_levelTransitionParams.players));
 
         randomValue = MTRandomSmall();
-        startHoleIndex = (u8) (randomValue % 0x1B);
-        startHole = lbl_8016E73C[startHoleIndex];
+        startHole = lbl_8016E73C[randomValue % 0x1B];
 
         g_levelTransitionParams.players[0].field8 = -1;
         g_levelTransitionParams.players[0].unk1 = 0;
