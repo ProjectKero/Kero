@@ -61,7 +61,9 @@ typedef struct SceneView {
     u8 pad110[0x150 - 0x110];
     struct CollisionNode *lastDrawnNode; /* +0x150: whose matrix is loaded in `modelMtx` */
     void *drawStream;        /* +0x154 */
-    u8 pad158[0x180 - 0x158];
+    u16 viewportWidth;       /* +0x158: set by fn_8012D4A0 */
+    u16 viewportHeight;      /* +0x15A */
+    u8 pad15C[0x180 - 0x15C];
     Plane cameraPlanes[6];   /* +0x180: `planes` in camera space */
     s32 focusActive;         /* +0x1E0: set once the focus fields below are filled */
     u8 pad1E4[0x1F0 - 0x1E4];
@@ -106,15 +108,17 @@ typedef struct ShapeTable {
     ShapeTableEntry entries[];
 } ShapeTable;
 
-/* The record a ShapeTableEntry points at; only its 0x18-byte element
- * array (fn_800851B8) is mapped so far. */
+/* The record a ShapeTableEntry points at; only its texture id and its
+ * 0x18-byte element array (fn_800851B8) are mapped so far. */
 typedef struct ShapeElement {
     f32 value;
     u8 pad4[0x14];
 } ShapeElement;
 
 typedef struct ShapeRecord {
-    u8 pad0[0x54];
+    u8 pad0[0x2E];
+    u16 textureId;           /* +0x2E: its BindTextTexture id */
+    u8 pad30[0x54 - 0x30];
     ShapeElement elements[];
 } ShapeRecord;
 

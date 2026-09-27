@@ -63,7 +63,7 @@ void fn_8006F690(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     temp_r31->widget->flags |= 0x400;
     fn_800BAF1C(temp_r31->widget, f1, f2);
     fn_800BAF78(temp_r31->widget, (M2C_UNK *) fn_8006F5A4, 0x10, 0);
-    temp_r31->widget->textureIndex = 0x80FF;
+    temp_r31->widget->color = 0x80FF;
     temp_r6 = temp_r31->widget;
     temp_r6->unk1C = 0;
     temp_r6->unk1D = 0xA;

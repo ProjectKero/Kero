@@ -908,6 +908,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8009888C.c"),
             Object(Matching, "game/fn_800988C4.c"),
             Object(Matching, "game/GetActiveWidgetRecordMask.c"),
+            Object(NonMatching, "game/StrokePlayHud.c"),  # two register ties; its .sdata2 pool is shared with the still-asm fn_80099170
             Object(Matching, "game/sweep/sweep_8009B50C.c"),
             Object(Matching, "game/sweep/sweep_8009B8AC.c"),
             Object(Matching, "game/fn_8009D238.c"),

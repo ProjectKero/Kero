@@ -31,7 +31,7 @@ typedef struct WidgetRecord {
     u8 unk28[8];
     void *ptr1;                                                     /* 0x30 - gates whether game/UpdateActiveWidgetRecords.c invokes AdvanceMessageTypewriter at all (non-NULL check, together with ptr2) */
     void *ptr2;                                                       /* 0x34 */
-    s32 textureIndex;                                                   /* 0x38 - -1 sentinel ("no texture/index allocated yet") */
+    u32 color;                                                          /* 0x38 - packed RGBA8 text color, fed to TEV_COLOR2 by the glyph draws (0xFFFFFFFF default) */
     u8 unk3C[0x60 - 0x3C];
     f32 phase;                                                            /* 0x60 - 0..1 typewriter-reveal phase, advanced by UpdateActiveWidgetRecords's own `rate * dt` accumulation */
     f32 rate;                                                               /* 0x64 - 2.0f default; per-frame phase-accumulation rate multiplier */

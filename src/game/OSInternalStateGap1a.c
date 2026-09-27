@@ -62,7 +62,7 @@ HolePreviewState *g_holePreviewState;
 u8 lbl_8029C19C[0x4];
 VsArenaSetupState *g_vsArenaSetupState;
 u8 lbl_8029C194[0x4];
-void *g_padTriggerPopupManager;
+PadTriggerPopupManager *g_padTriggerPopupManager;
 u8 lbl_8029C18C[0x4];
 WidgetRecordManager *g_widgetRecordManager;
 u8 lbl_8029C180[0x8];

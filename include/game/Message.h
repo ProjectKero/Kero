@@ -4,6 +4,15 @@
 #include <dolphin/types.h>
 #include "game/TexObjCache.h"
 
+/* One 4-byte entry of a font's glyph table (FontAtlasContext.glyphTable):
+ * the glyph's atlas cell column/row and its pixel advance width. A widget
+ * record's glyph grid holds pointers to these. */
+typedef struct GlyphTableEntry {
+    u32 u : 12;
+    u32 v : 12;
+    u32 advance : 8;
+} GlyphTableEntry;
+
 /* Real per-glyph metrics: {u,v} texture-atlas cell origin (already scaled
  * by cell width/height) plus the glyph's own screen-space advance width.
  * Shared by every LayoutText-family function and their DrawGlyphParams

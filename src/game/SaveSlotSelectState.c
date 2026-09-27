@@ -201,7 +201,7 @@ void InitSaveSlotSelectState(void) {
                 widget->unk1C = 0x14;
                 widget->unk1D = 0x10;
             }
-            ctx->widget->textureIndex = 0xC8FF;
+            ctx->widget->color = 0xC8FF;
             fn_800BAF34(ctx->widget, 0xA, 0x16);
             ctx->widget->boxWidth += 0xA;
             ctx->widget->flags |= 4;

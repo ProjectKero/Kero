@@ -33,6 +33,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/UpdateActiveWidgetRecords.h"
 #include "game/AdvanceMessageTypewriter.h"
+#include "game/StrokePlayHud.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -67,8 +68,7 @@ extern f32 g_colorQuantizeScale255[2]; /* {255, 255} - the SAME shared GQR2 byte
 /**
  * @note Address: 0x800B9C2C
  * @note Size: 0x37C
- * @note Match: 86.68% (fuzzy) (real compiled size 868 vs retail's 892 bytes;
- *       201/223 raw words differ - see residual note below)
+ * @note Match: 89.19% (fuzzy)
  *
  * Entry 0 of the real 4-entry `lbl_8024FFF0` glyph-draw dispatch table
  * (see game/DrawActiveWidgetRecords.c's own top comment for the table and
@@ -88,10 +88,8 @@ extern f32 g_colorQuantizeScale255[2]; /* {255, 255} - the SAME shared GQR2 byte
  *
  * First computes the TEV_COLOR2 render-option color used for the whole
  * grid: if self's own +0x20 flags word has bit 0x80 set, dequantizes
- * self's own +0x38 packed-RGBA8 color (the SAME field
- * game/AllocWidgetRecord.c's own doc calls a "-1 sentinel" - this disasm
- * confirms it's really a plain packed color, defaulting to opaque white)
- * to 4 normalized [0,1] floats via the project's established GQR2
+ * self's own +0x38 packed-RGBA8 color (default opaque white) to 4
+ * normalized [0,1] floats via the project's established GQR2
  * byte-dequantize idiom, multiplies it component-wise by self's own +0x50
  * Vec4 field (a second, separate per-widget color/tint - real meaning
  * beyond "RGBA multiplier" unconfirmed) via MulVec4InPlace, then
@@ -175,7 +173,7 @@ void DrawWidgetGlyphGrid(void *self, void *fontAtlasArg, void *table) {
     /* {x, y, z, colStep, rowStep} - matches retail's own confirmed
      * contiguous sp0x20-sp0x30 stack layout (ground-truth disasm). */
     f32 local[5];
-    u8 **glyphGrid = (u8 **) *(void **) (rec + 0x24);
+    GlyphTableEntry **glyphGrid = *(void **) (rec + 0x24);
     s32 row;
 
     if (*(u16 *) (rec + 0x20) & 0x80) {
@@ -249,16 +247,14 @@ void DrawWidgetGlyphGrid(void *self, void *fontAtlasArg, void *table) {
         local[0] = (f32) (s8) rec[0x1c];
 
         for (col = 0; col < *(u8 *) (rec + 0x10); col++) {
-            u8 *glyphEntry = *glyphGrid;
+            GlyphTableEntry *glyphEntry = *glyphGrid;
             glyphGrid++;
 
             if (glyphEntry != NULL) {
-                u32 packed = *(u32 *) glyphEntry;
-                u8 advance = glyphEntry[3];
-                s16 v = (s16) (((packed >> 8) & 0xfff) * atlas->atlasCellHeight);
-                s16 u = (s16) (((packed >> 20) & 0xfff) * atlas->atlasCellWidth);
+                s16 v = glyphEntry->v * atlas->atlasCellHeight;
+                s16 u = glyphEntry->u * atlas->atlasCellWidth;
 
-                local[3] = (f32) advance;
+                local[3] = glyphEntry->advance;
 
                 if (*(u16 *) (rec + 0x20) & 1) {
                     local[0] += 1.0f;
@@ -1363,7 +1359,7 @@ void FreeRecordHeapBuffers(WidgetRecord *arg0) {
  * plus a 0x20 border, a zeroed `cols*rows*8`-byte glyph-pointer buffer
  * (buffer1, filled by AdvanceMessageTypewriter), draw depth 1.0, reveal
  * rate 2.0 and default flags 0x2000. Callers overwrite several defaults
- * (e.g. game/CharacterSelectState.c sets unk1C/unk1D/flags/textureIndex).
+ * (e.g. game/CharacterSelectState.c sets unk1C/unk1D/flags/color).
  *
  * The `if (!maskedCols && !maskedCols) {}` below is a confirmed-necessary but
  * semantically-empty register-allocation perturbation - removing it regresses
@@ -1425,7 +1421,7 @@ WidgetRecord *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
 
             record->cellCount = cellCount;
             record->flags = 0x2000;
-            record->textureIndex = -1;
+            record->color = 0xFFFFFFFF;
             record->rate = 2.0f;
             record->unk1E = 2;
 
@@ -1478,13 +1474,6 @@ void FreeAllWidgetRecords(void) {
 }
 
 
-/* Called instead of drawing whenever the current game state is 0x11 - real
- * behavior/signature unconfirmed elsewhere (genuinely unreferenced project-
- * wide beyond this one call site), 0-arg per ground-truth disasm (no
- * argument-setup instructions before the `bl`). */
-extern void fn_80098A78(void);
-
-
 /* Real 4-entry function-pointer table at this exact call site - also
  * referenced by game/sweep_data/sweep_data_8024B138.c's own comment there,
  * though that comment's own index formula (`((flags>>1)&3)*4`, i.e. flag
@@ -1507,9 +1496,9 @@ extern WidgetGlyphDrawFn lbl_8024FFF0[4];
  * @note Match: 95.84% (fuzzy)
  *
  * Draws every active widget record; called once per frame after
- * UpdateActiveWidgetRecords by most state update functions. In game
- * state 0x11 it calls fn_80098A78 instead. Kicks the manager's resource
- * slot load if it isn't loaded yet, then for each active record with a
+ * UpdateActiveWidgetRecords by most state update functions. In Stroke
+ * Play it calls DrawStrokePlayWidgetRecords instead. Kicks the manager's
+ * resource slot load if it isn't loaded yet, then for each active record with a
  * glyph buffer and without flags bit 0x4:
  *   - while opening/closing (flags 0x2000/0x1000), scales it about
  *     (boxWidth * pivotX, boxHeight * pivotY) by `phase` (1 - phase when
@@ -1527,8 +1516,8 @@ extern WidgetGlyphDrawFn lbl_8024FFF0[4];
  * the two pivot `fmadds`; this reuses the register directly.
  */
 void DrawActiveWidgetRecords(void) {
-    if (g_gameStateIndex == 0x11) {
-        fn_80098A78();
+    if (g_gameStateIndex == GAME_STATE_STROKE_PLAY) {
+        DrawStrokePlayWidgetRecords();
         return;
     }
 
@@ -1689,7 +1678,7 @@ void UpdateActiveWidgetRecords(s32 flags, f32 dt) {
             if (recordFlags & 0x3000) {
                 mgr->records[i].phase = 2.0f * (mgr->records[i].rate * localDt) + mgr->records[i].phase;
 
-                if (g_gameStateIndex == 0x11) {
+                if (g_gameStateIndex == GAME_STATE_STROKE_PLAY) {
                     mgr->records[i].phase = 1.0f;
                 }
 

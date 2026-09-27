@@ -44,8 +44,7 @@
 #include "game/AccumulateLevelTickAndCStickDelta.h"
 #include "game/fn_8006E1CC.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
-#include "game/fn_80098FBC.h"
-#include "game/fn_80099064.h"
+#include "game/StrokePlayHud.h"
 #include "game/FadeColors.h"
 #include "game/DolphinRuntimeState.h"
 
@@ -204,7 +203,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
 /**
  * @note Address: 0x80093D60
  * @note Size: 0x690
- * @note Match: 83.06% (fuzzy)
+ * @note Match: 83.04% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `update` - structurally the
  * CLOSEST match anywhere in the project to Champion mode's own real
@@ -262,15 +261,14 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  * `kero_ps_math_asm_blocks` memory), `SetRenderOption`
  * (`Z_COMPARE_ENABLE`/`Z_UPDATE_ENABLE` toggled off then back on around the
  * draw, exactly bracketing `DrawActiveWidgetRecords`/the `lbl_8029C144`-gated
- * `fn_80098FBC` call - NOT present in Champion's own update at this exact
+ * `DrawStrokePlayOverlayPanel` call - NOT present in Champion's own update at this exact
  * position, a real StrokePlay-specific bracket), `fn_8000759C`,
  * `fn_8000E3A4`, `DrawLevelTickQuad`, `fn_8006DEA4`, and the same
  * `DrawFormattedLevelMessage`/`DrawIndexedLevelBox` pending-message formatting tail gated on
  * `ctx[0x8618]`.
  *
  * NOT YET raw_bytes_match-verified byte-exact (large function, several
- * still-unnamed `fn_` callees, `fn_80099064`/`fn_80098FBC` in particular
- * not independently decompiled) - real control flow/field offsets/call
+ * still-unnamed `fn_` callees) - real control flow/field offsets/call
  * shapes above are all confirmed via ground-truth disasm
  * (build/GKREB2/asm/auto_01_800901FC_text.s), not guessed.
  *
@@ -533,9 +531,9 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     }
 
     DrawActiveWidgetRecords();
-    fn_80099064();
+    DrawStrokePlayPopupRecords();
     if (lbl_8029C144 > kStateFieldC150Zero) {
-        fn_80098FBC();
+        DrawStrokePlayOverlayPanel(lbl_8029C144);
     }
 
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, TRUE);

@@ -3274,13 +3274,7 @@ struct {
 };
 
 
-/* TexturedRect[0xC]: disasm at 0x80098ABC-0x800992D8 confirms entry 5
- * (offset 0x50) passed to DrawColoredQuad/DrawQuad; SetFontAtlas and
- * fn_800A4FA8 (DrawQuadAtCorners) calls nearby confirm the same
- * icon/glyph-panel drawing convention as this file's other TexturedRect
- * tables.
- */
-TexturedRect lbl_8016EF30[0xc] = {
+TexturedRect g_strokePlayHudRects[0xc] = {
     { 41, 20, 169, 148, 0, 10752, 4096, 14848 },
     { 169, 28, 225, 140, 4096, 10752, 5888, 14336 },
     { 561, 28, 593, 140, 6144, 10752, 7168, 14336 },
