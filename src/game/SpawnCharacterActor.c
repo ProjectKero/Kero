@@ -58,15 +58,15 @@ extern const f32 lbl_8029E00C; /* .sdata2:0x8029E00C, real meaning unconfirmed *
  * straight into its own register.
  */
 void *SpawnCharacterActor(Character character) {
-    u8 *partPtr = &g_characterModelParts[character * 3];
+    u8 *partPtr;
     void *scene = g_scene;
     void *rec;
     s32 j;
     s8 partId;
 
-    j = 0;
+    partPtr = &g_characterModelParts[character * 3];
 
-    for (;;) {
+    for (j = 0; j < 3; j++, partPtr++) {
         partId = (s8) *partPtr;
 
         if (partId < 0) {
@@ -135,11 +135,6 @@ void *SpawnCharacterActor(Character character) {
             }
         }
 
-        j += 1;
-        partPtr += 1;
-        if (j >= 3) {
-            break;
-        }
     }
 
     {
