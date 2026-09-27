@@ -730,6 +730,9 @@ game/fn_80053310.c:
 game/SetActorField0x17AndExtraDataShortField0x56.c:
 	.text       start:0x80053624 end:0x80053664
 
+game/fn_80053664.c:
+	.text       start:0x80053664 end:0x80053970
+
 game/RenderSlotMotion.c:
 	.text       start:0x8005426C end:0x8005435C
 
