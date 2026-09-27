@@ -339,6 +339,9 @@ game/ActorEventForwarders2.c:
 game/ActorEventHandlerCluster_8002F1E8.c:
 	.text       start:0x8002F1E8 end:0x8002F2F0
 
+game/fn_8002F2F0.c:
+	.text       start:0x8002F2F0 end:0x8002F4A4
+
 game/ReleasePoolNodeFromScene.c:
 	.text       start:0x8002F4A4 end:0x8002F4D0
 

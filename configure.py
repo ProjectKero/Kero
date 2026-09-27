@@ -1182,6 +1182,7 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/ActorEventForwarders2.c"),
+            Object(NonMatching, "game/fn_8002F2F0.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x1B4). Vertex position+quantized-normal blend/lerp between 2 parallel arrays with a running AABB fold; see file's own doc comment.
             Object(Matching, "game/ReleasePoolNodeFromScene.c"),
             Object(NonMatching, "game/fn_8002F4D0.c"),  # 14/26 real word diffs, register-allocation tie on the +0x74 re-fetch - see file's own doc comment for what was tried.
             Object(Matching, "game/SetActorExtraDataShortField0x28.c"),
