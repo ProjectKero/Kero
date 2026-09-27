@@ -5,19 +5,29 @@
 #include <dolphin/mtx.h>
 #include "game/SharedConstants.h"
 
-/* Paired-single Vec helpers. They are `inline` with asm bodies on register
- * variables, so MWCC allocates their registers freely and schedules them
- * together with the surrounding code. */
+/* MWCC's plain `inline` emits an out-of-line copy where one is needed (see
+ * ScaleVec); other compilers need `static inline` to link. */
+#ifdef __MWERKS__
+#define PSVEC_INLINE inline
+#else
+#include <math.h>
+#define PSVEC_INLINE static inline
+#endif
+
+/* Paired-single Vec helpers. Under MWCC they are `inline` with asm bodies
+ * on register variables, so MWCC allocates their registers freely and
+ * schedules them together with the surrounding code; elsewhere they are
+ * plain C. */
 
 /* 0x800B19D8: TranslateCollisionTree (game/ActorTree.c) needs the out-of-line
  * copy, which MWCC emits right after it. */
-inline void AddVecInPlace(register Vec *a, register Vec *b) {
+PSVEC_INLINE void AddVecInPlace(register Vec *a, register Vec *b) {
+#ifdef __MWERKS__ // clang-format off
     register f32 axy;
     register f32 az;
     register f32 bxy;
     register f32 bz;
 
-#ifdef __MWERKS__ // clang-format off
     asm {
         psq_l  axy, 0(a), 0, 0
         psq_l  bxy, 0(b), 0, 0
@@ -28,17 +38,21 @@ inline void AddVecInPlace(register Vec *a, register Vec *b) {
         psq_st axy, 0(a), 0, 0
         psq_st az, 8(a), 1, 0
     }
-#endif // clang-format on
+#else // clang-format on
+    a->x += b->x;
+    a->y += b->y;
+    a->z += b->z;
+#endif
 }
 
 /* dst = a + b */
-inline void AddVec(register Vec *dst, register Vec *a, register Vec *b) {
+PSVEC_INLINE void AddVec(register Vec *dst, register Vec *a, register Vec *b) {
+#ifdef __MWERKS__ // clang-format off
     register f32 axy;
     register f32 az;
     register f32 bxy;
     register f32 bz;
 
-#ifdef __MWERKS__ // clang-format off
     asm {
         psq_l  axy, 0(a), 0, 0
         psq_l  bxy, 0(b), 0, 0
@@ -49,15 +63,19 @@ inline void AddVec(register Vec *dst, register Vec *a, register Vec *b) {
         psq_st axy, 0(dst), 0, 0
         psq_st az, 8(dst), 1, 0
     }
-#endif // clang-format on
+#else // clang-format on
+    dst->x = a->x + b->x;
+    dst->y = a->y + b->y;
+    dst->z = a->z + b->z;
+#endif
 }
 
 /* dst = src * k */
-inline void ScaleVec(register Vec *dst, register Vec *src, register f32 k) {
+PSVEC_INLINE void ScaleVec(register Vec *dst, register Vec *src, register f32 k) {
+#ifdef __MWERKS__ // clang-format off
     register f32 xy;
     register f32 z;
 
-#ifdef __MWERKS__ // clang-format off
     asm {
         psq_l    xy, 0(src), 0, 0
         psq_l    z, 8(src), 1, 0
@@ -66,17 +84,21 @@ inline void ScaleVec(register Vec *dst, register Vec *src, register f32 k) {
         psq_st   xy, 0(dst), 0, 0
         psq_st   z, 8(dst), 1, 0
     }
-#endif // clang-format on
+#else // clang-format on
+    dst->x = src->x * k;
+    dst->y = src->y * k;
+    dst->z = src->z * k;
+#endif
 }
 
 /* dst = a - b */
-inline void SubVec(register Vec *dst, register Vec *a, register Vec *b) {
+PSVEC_INLINE void SubVec(register Vec *dst, register Vec *a, register Vec *b) {
+#ifdef __MWERKS__ // clang-format off
     register f32 axy;
     register f32 az;
     register f32 bxy;
     register f32 bz;
 
-#ifdef __MWERKS__ // clang-format off
     asm {
         psq_l  axy, 0(a), 0, 0
         psq_l  bxy, 0(b), 0, 0
@@ -87,17 +109,21 @@ inline void SubVec(register Vec *dst, register Vec *a, register Vec *b) {
         psq_st axy, 0(dst), 0, 0
         psq_st az, 8(dst), 1, 0
     }
-#endif // clang-format on
+#else // clang-format on
+    dst->x = a->x - b->x;
+    dst->y = a->y - b->y;
+    dst->z = a->z - b->z;
+#endif
 }
 
 /* dst = a * k + b */
-inline void ScaleAddVec(register Vec *dst, register Vec *a, register f32 k, register Vec *b) {
+PSVEC_INLINE void ScaleAddVec(register Vec *dst, register Vec *a, register f32 k, register Vec *b) {
+#ifdef __MWERKS__ // clang-format off
     register f32 axy;
     register f32 az;
     register f32 bxy;
     register f32 bz;
 
-#ifdef __MWERKS__ // clang-format off
     asm {
         psq_l     axy, 0(a), 0, 0
         psq_l     bxy, 0(b), 0, 0
@@ -108,15 +134,19 @@ inline void ScaleAddVec(register Vec *dst, register Vec *a, register f32 k, regi
         psq_st    axy, 0(dst), 0, 0
         psq_st    az, 8(dst), 1, 0
     }
-#endif // clang-format on
+#else // clang-format on
+    dst->x = a->x * k + b->x;
+    dst->y = a->y * k + b->y;
+    dst->z = a->z * k + b->z;
+#endif
 }
 
 /* p = (p - pivot) * k + pivot, for one {x, y} pair */
-inline void ScalePointAboutPivot(register f32 *p, register f32 *pivot, register f32 k) {
+PSVEC_INLINE void ScalePointAboutPivot(register f32 *p, register f32 *pivot, register f32 k) {
+#ifdef __MWERKS__ // clang-format off
     register f32 xy;
     register f32 pivotXY;
 
-#ifdef __MWERKS__ // clang-format off
     asm {
         psq_l     xy, 0(p), 0, 0
         psq_l     pivotXY, 0(pivot), 0, 0
@@ -124,16 +154,19 @@ inline void ScalePointAboutPivot(register f32 *p, register f32 *pivot, register 
         ps_madds0 xy, xy, k, pivotXY
         psq_st    xy, 0(p), 0, 0
     }
-#endif // clang-format on
+#else // clang-format on
+    p[0] = (p[0] - pivot[0]) * k + pivot[0];
+    p[1] = (p[1] - pivot[1]) * k + pivot[1];
+#endif
 }
 
-inline f32 DotVec(register Vec *a, register Vec *b) {
+PSVEC_INLINE f32 DotVec(register Vec *a, register Vec *b) {
+#ifdef __MWERKS__ // clang-format off
     register f32 axy;
     register f32 az;
     register f32 bxy;
     register f32 bz;
 
-#ifdef __MWERKS__ // clang-format off
     asm {
         psq_l   axy, 0(a), 0, 0
         psq_l   bxy, 0(b), 0, 0
@@ -143,14 +176,17 @@ inline f32 DotVec(register Vec *a, register Vec *b) {
         ps_madd az, az, bz, axy
         ps_sum0 axy, az, axy, axy
     }
-#endif // clang-format on
     return axy;
+#else // clang-format on
+    return a->x * b->x + a->y * b->y + a->z * b->z;
+#endif
 }
 
 /* |v|: rsqrte plus one Newton-Raphson step, times the squared length
  * (a zero vector gives 0). `w` holds z, then the zero gate, then the
  * reciprocal root, as retail's register does. */
-inline f32 MagVec(register Vec *v) {
+PSVEC_INLINE f32 MagVec(register Vec *v) {
+#ifdef __MWERKS__ // clang-format off
     register f32 xy;
     register f32 w;
     register f32 t;
@@ -158,7 +194,6 @@ inline f32 MagVec(register Vec *v) {
     register f32 *pZero = &lbl_8029C898;
     register const f32 *pCoef = &kRsqrtNRCoeffs;
 
-#ifdef __MWERKS__ // clang-format off
     asm {
         psq_l     xy, 0(v), 0, 0
         psq_l     w, 8(v), 1, 0
@@ -177,19 +212,23 @@ inline f32 MagVec(register Vec *v) {
         fmuls     xy, xy, w
     done:
     }
-#endif // clang-format on
     return xy;
+#else // clang-format on
+    f32 sq = v->x * v->x + v->y * v->y + v->z * v->z;
+
+    return sq == lbl_8029C898 ? sq : sqrtf(sq);
+#endif
 }
 
 /* dst = a x b, PSVECCrossProduct's sequence */
-inline void CrossVec(register Vec *a, register Vec *b, register Vec *dst) {
+PSVEC_INLINE void CrossVec(register Vec *a, register Vec *b, register Vec *dst) {
+#ifdef __MWERKS__ // clang-format off
     register f32 axy;
     register f32 az;
     register f32 bxy;
     register f32 bz;
     register f32 byx;
 
-#ifdef __MWERKS__ // clang-format off
     asm {
         psq_l      bxy, 0(b), 0, 0
         lfs        az, 8(a)
@@ -206,7 +245,15 @@ inline void CrossVec(register Vec *a, register Vec *b, register Vec *dst) {
         ps_neg     axy, axy
         psq_st     axy, 4(dst), 0, 0
     }
-#endif // clang-format on
+#else // clang-format on
+    f32 x = a->y * b->z - a->z * b->y;
+    f32 y = a->z * b->x - a->x * b->z;
+    f32 z = a->x * b->y - a->y * b->x;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+#endif
 }
 
 #endif
