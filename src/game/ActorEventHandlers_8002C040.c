@@ -260,7 +260,7 @@ typedef struct {
 #include "game/fn_800741E8.h"
 #include "game/fn_80074248.h"
 #include "game/AppendToFieldArray.h"
-#include "game/fn_80140690.h"
+#include "game/Atan2Poly.h"
 #include "game/MotionTrailBuffer.h"
 #include "game/SetActorExtraDataVec3Field0x54.h"
 #include "game/GetActorExtraDataShortField0x2E.h"
@@ -3674,13 +3674,13 @@ void OpAppendTrailBufferEntry(ActorEventRecord *record, void *stack) {
  * Neither `record` nor `stack` is read. Zeroes the whole
  * g_motionTrailBuffer (see include/game/MotionTrailBuffer.h - this is
  * the "start of a new cycle" reset every counter in that struct relies
- * on) and sets its `distanceScale` to 0.4575 / sin(fn_80140690(0.4575,
- * 3.2)), i.e. the length of the (3.2, 0.4575) vector if fn_80140690 is
+ * on) and sets its `distanceScale` to 0.4575 / sin(Atan2Poly(0.4575,
+ * 3.2)), i.e. the length of the (3.2, 0.4575) vector if Atan2Poly is
  * an atan2.
  */
 void OpResetTrailBufferAndComputeScale(ActorEventRecord *record, void *stack) {
     memset(&g_motionTrailBuffer, 0, sizeof(g_motionTrailBuffer));
-    g_motionTrailBuffer.distanceScale = 0.4575f / SinPoly(fn_80140690(0.4575f, 3.2f));
+    g_motionTrailBuffer.distanceScale = 0.4575f / SinPoly(Atan2Poly(0.4575f, 3.2f));
 }
 
 /**

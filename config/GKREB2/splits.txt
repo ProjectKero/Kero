@@ -3488,6 +3488,16 @@ game/GetReflectionAngle.c:
 game/ArcSinPoly.c:
 	.text       start:0x801405CC end:0x80140690
 
+game/Atan2Poly.c:
+	.text       start:0x80140690 end:0x80140790
+	.sdata      start:0x8029BFA8 end:0x8029BFC8
+
+game/ArcTanPoly.c:
+	.text       start:0x80140790 end:0x8014083C
+
+game/TanPoly.c:
+	.text       start:0x8014083C end:0x801408F4
+
 game/SinCosPoly.c:
 	.text       start:0x801408F4 end:0x80140AC8
 

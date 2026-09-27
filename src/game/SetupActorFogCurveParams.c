@@ -4,8 +4,8 @@
 #include "game/SinCosPoly.h"
 #include "game/SinPoly.h"
 #include "game/RenderPipelineState.h"
-#include "game/fn_80140790.h"
-#include "game/fn_8014083C.h"
+#include "game/ArcTanPoly.h"
+#include "game/TanPoly.h"
 
 /**
  * @note Address: 0x8012D2B4
@@ -25,7 +25,7 @@
  * camera/fog cone's basis vectors, exact meaning unconfirmed), zeroes a
  * 0x40-byte block at +0x270, then fills 5 more floats at +0x270/+0x284/
  * +0x298/+0x29C/+0x2A8 from `actor`'s own +0x160/+0x168/+0x16C fields
- * via fn_8014083C (unconfirmed helper, likely another trig/curve
+ * via TanPoly (unconfirmed helper, likely another trig/curve
  * function given the surrounding shape) and the already-landed
  * SinPoly. Real struct/field names beyond
  * "fog near/far Z" are unconfirmed.
@@ -37,7 +37,7 @@
  * the call" pattern documented elsewhere in this project (see
  * game/PicwickState.c's own top comment) -
  *   1) the 2nd SinCosPoly call's real 3rd argument (`angle`, r/f1) is
- *      the SAME value just computed for fn_80140790's own 1st argument,
+ *      the SAME value just computed for ArcTanPoly's own 1st argument,
  *      never explicitly reloaded - m2c had silently dropped it to a
  *      2-arg call.
  *   2) SinPoly takes one argument - m2c had over-guessed 4, picking up
@@ -50,9 +50,9 @@
  * 2nd argument and caching the shared `lbl_8029FD90` constant into a
  * local closed most of an initially much larger gap. The remaining
  * difference is retail's own register-allocation shape: it keeps the
- * `angle` value (passed to both fn_80140790 and the following
+ * `angle` value (passed to both ArcTanPoly and the following
  * SinCosPoly call) live in the SAME volatile float register (f1)
- * across the fn_80140790 call without ever reloading it - relying on
+ * across the ArcTanPoly call without ever reloading it - relying on
  * that specific callee not clobbering f1 in practice - while every
  * variant tried here (a named local, an inlined expression, reordered
  * declarations) instead preserves it via a real callee-saved register
@@ -94,7 +94,7 @@ void SetupActorFogCurveParams(void *actor) {
     M2C_FIELD(actor, f32 *, 0x1BC) = k90;
 
     angle = sinVal / (M2C_FIELD(actor, f32 *, 0x160) * cosVal);
-    fn_80140790(angle, sinVal);
+    ArcTanPoly(angle, sinVal);
 
     SinCosPoly(&sinVal, &cosVal, angle);
     M2C_FIELD(actor, f32 *, 0x180) = -cosVal;
@@ -124,7 +124,7 @@ void SetupActorFogCurveParams(void *actor) {
     SinPoly(freq);
     memset((u8 *) actor + 0x270, 0, 0x40);
 
-    invFreq = lbl_8029FD80 / fn_8014083C(freq);
+    invFreq = lbl_8029FD80 / TanPoly(freq);
     t = nearZ / (nearZ - farZ);
     M2C_FIELD(actor, f32 *, 0x270) = scale * invFreq;
     M2C_FIELD(actor, f32 *, 0x284) = invFreq;
