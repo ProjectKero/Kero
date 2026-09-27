@@ -9,11 +9,10 @@
  * Returns 0 if g_levelData's own +0x294 sub-struct pointer is NULL, or if
  * that sub-struct's own +0x74 sub-struct has a state byte (+0x7A) other than
  * 6; otherwise sets ctx's own +0x74 sub-struct's byte at +0x1F to 1 and
- * returns it (always 1). Real signature confirmed to take 3 params
- * (unused2/unused3 never read) via game/ForwardOneValue1.c's caller codegen -
- * a 1-param declaration compiles 8 bytes shorter than retail.
+ * returns it (always 1). Takes fn_8003E43C's handler shape (target, mover,
+ * moverPos) and reads only the target.
  */
-s32 MaybeCheckAndMarkSlotFlag(void *ctx, s32 unused2, s32 unused3) {
+s32 MaybeCheckAndMarkSlotFlag(void *ctx, void *mover, void *moverPos) {
     void *level = *(void **) ((u8 *) g_levelData + 0x294);
 
     if (level == NULL) {

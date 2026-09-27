@@ -136,7 +136,7 @@ extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 62.85% (fuzzy)
+ * @note Match: 62.18% (fuzzy)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
@@ -518,7 +518,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
 
                 switch (kind) {
                 case 12: {
-                    s32 r = fn_8003E43C(arg0, self + 0x38);
+                    s32 r = fn_8003E43C(*(void **) (st + 0x8), self, self + 0x38);
                     u8 sub = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x17);
                     if (!((sub == 2 || sub == 0x13) && r == 2)) {
                         hitNode = *(u8 **) (st + 0x8);
@@ -526,7 +526,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
                     break;
                 }
                 case 4:
-                    fn_8003E3D4(arg0, self + 0x38);
+                    fn_8003E3D4(*(void **) (st + 0x8), self, self + 0x38);
                     hitNode = *(u8 **) (st + 0x8);
                     break;
                 default:

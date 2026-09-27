@@ -10,137 +10,86 @@
 #include "game/SetLevelSlotStateByteAndFlag.h"
 #include "game/ActorCounterByte0x1E_2.h"
 
-/* Not yet decompiled elsewhere - each declared with the same real
- * 1-argument shape confirmed via this function's own jump-table call
- * sites (r3 still holds `ctx`, untouched since the preceding subtype
- * load; none of these `bl` targets are set up with any other
- * register). */
-extern s32 fn_80085AD4(void *ctx);
-extern s32 fn_80053664(void *ctx);
-extern s32 fn_8004ED54(void *ctx);
-extern s32 fn_8004EAE8(void *ctx);
-extern s32 fn_80052F14(void *ctx);
-extern s32 fn_800676A8(void *ctx);
-extern s32 fn_80078C4C(void *ctx);
-extern s32 fn_80076B48(void *ctx);
-extern s32 fn_80076994(void *ctx);
-extern s32 fn_800867B0(void *ctx);
-extern s32 fn_80087B0C(void *ctx);
-extern s32 fn_8008EBF0(void *ctx);
+/* Not yet decompiled elsewhere. Each is a hit handler taking the same
+ * (target, mover, moverPos) that fn_8003E43C forwards to it untouched. */
+extern s32 fn_80085AD4(void *target, void *mover, void *moverPos);
+extern s32 fn_80053664(void *target, void *mover, void *moverPos);
+extern s32 fn_8004ED54(void *target, void *mover, void *moverPos);
+extern s32 fn_8004EAE8(void *target, void *mover, void *moverPos);
+extern s32 fn_80052F14(void *target, void *mover, void *moverPos);
+extern s32 fn_800676A8(void *target, void *mover, void *moverPos);
+extern s32 fn_80078C4C(void *target, void *mover, void *moverPos);
+extern s32 fn_80076B48(void);
+extern s32 fn_80076994(void *target, void *mover, void *moverPos);
+extern s32 fn_800867B0(void *target, void *mover, void *moverPos);
+extern s32 fn_80087B0C(void *target, void *mover, void *moverPos);
+extern s32 fn_8008EBF0(void *target, void *mover, void *moverPos);
 
 /**
  * @note Address: 0x8003E43C
  * @note Size: 0xDC
- * @note Match: 92.36% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * ~16 real call sites project-wide, always as `fn_8003E43C(ctx, aux)`.
- * `aux` is never read by THIS function's own dispatch logic, and no
- * instruction anywhere in this function's own prologue/dispatch touches
- * r4 - but that alone can't PROVE the value is meaningfully unused
- * further down the call chain (arg-count/liveness on PPC is never fully
- * provable without tracing the whole real data flow). The best
- * available evidence points AWAY from "dead": both fn_80037204/
- * CompareAndTriggerHeight genuinely dereference their own 2nd parameter
- * in their own already-landed bodies, and every one of fn_8003E43C's
- * own real callers passes a real, non-null-looking pointer for their
- * own 2nd argument (`self + 0x38`, `node`, `&sp3C`) - so `aux` is
- * forwarded to those 2 specific callees, not dropped.
+ * Runs the hit handler for `target`, a node a moving actor (`mover`) ran
+ * into; `moverPos` is the mover's position (its +0x38) or a probe
+ * position. Every movement state calls this as
+ * `fn_8003E43C(hitNode, self, self + 0x38)`.
  *
- * Every call in this dispatcher uses each callee's own single canonical
- * header (game/CheckAndMarkSlotFlag.h/game/SetLevelSlotStateByteAndFlag.h's
- * real 3-arg shape, game/fn_80037204.h/game/CompareAndTriggerHeight.h's
- * real 2-arg shape) - this project's standing policy is exactly one
- * signature per non-variadic function, declared in its one header, used
- * unmodified at every call site, with no per-callsite local prototype
- * exceptions regardless of what any single call site's own compiled
- * bytes look like.
+ * Dispatches on `target->subtype` through a 67-slot jump table (most
+ * slots return 0) and tail-calls the mapped handler with the same three
+ * arguments, which pass through in r3-r5 without being touched. Two case
+ * groups share a handler: 0x1F/0x42 call fn_80062350 and 0x28/0x2C call
+ * fn_80078C4C.
  *
- * Subtype (`ctx+0x17`) dispatch table with 0x43 (67) real jump-table
- * slots, most of them falling through to "return 0" - real jump table
- * recovered from ground-truth disasm at 0x80167EC0. On a match, tail-
- * calls the mapped handler and returns its result directly (`ctx` alone
- * for most handlers, `ctx, aux` for fn_80037204/CompareAndTriggerHeight);
- * unmapped subtypes return 0. Two case GROUPS share a single handler
- * each: 0x1F/0x42 both call fn_80062350 (real return type s32, not
- * void - see that function's own updated header), and 0x28/0x2C both
- * call fn_80078C4C.
+ * Case bodies are declared in the order of their code addresses in
+ * retail, not in case-value order, to reproduce retail's layout.
  *
- * Case bodies declared in the SAME order as their real per-case code
- * address in retail (not ascending case-value order) to reproduce
- * retail's real code layout - same technique as this session's own
- * game/InitCtxSubtypeAndAllocExtraData.c landing.
- *
- * This file physically claims the full .data range from its own
- * compiler-generated jump table (0x80167EC0) through the START of the
- * NEXT function's jump table (0x80167FCC-0x801680D8, fn_8003E518's own
- * jumptable_80167FCC, kept here verbatim rather than in
- * game/sweep_data/sweep_data_80167448_2.c to avoid a real dtk
- * link-order cycle from interleaving 2 files' .data claims around a
- * 3rd file's own range in between) - verified via a fully clean
- * from-scratch rebuild (`rm -rf build/GKREB2/{obj,src}` first) that
- * this split introduces ZERO net DOL difference project-wide.
- *
- * Remaining residual: the jump table's own base-register choice (r6 in
- * retail vs r5 here, same class of pure register-allocation tiebreak as
- * before) PLUS - now that every callee uses its own real, already-
- * landed header rather than a per-callsite mismatched local prototype -
- * a real, larger gap on the 4 callees whose real headers declare more
- * arguments/a narrower return type than THIS specific call site's own
- * retail bytes show being set up (no r4/r5 argument-register writes, no
- * return-value byte-mask). This project's own standing policy is to
- * never paper over that kind of gap with a silently-reintroduced
- * per-callsite mismatched extern - even though that would numerically
- * improve this function's own match percentage - since a caller-side
- * signature guess can't be soundly verified without full end-to-end
- * dataflow (register liveness at one call site proves nothing about
- * the real parameter count on its own). Left as an honest, larger
- * NonMatching gap rather than a fabricated fix; `tools/
- * adopt_unit_symbols.py` was deliberately NOT run on this unit for the
- * same reason (would silently launder the jump-table relocation gap
- * too). Not chased further given the size.
+ * This file claims the .data range from its own jump table (0x80167EC0)
+ * through fn_8003E518's jump table (0x80167FCC-0x801680D8), kept here to
+ * avoid a dtk link-order cycle with game/sweep_data/sweep_data_80167448_2.c.
  */
-s32 fn_8003E43C(Actor *ctx, void *aux) {
-    switch (ctx->subtype) {
+s32 fn_8003E43C(Actor *target, void *mover, void *moverPos) {
+    switch (target->subtype) {
     case 2:
-        return fn_80085AD4(ctx);
+        return fn_80085AD4(target, mover, moverPos);
     case 4:
-        return fn_80053664(ctx);
+        return fn_80053664(target, mover, moverPos);
     case 0x11:
-        return fn_8004ED54(ctx);
+        return fn_8004ED54(target, mover, moverPos);
     case 0x16:
-        return fn_8004EAE8(ctx);
+        return fn_8004EAE8(target, mover, moverPos);
     case 0x13:
-        return fn_80052F14(ctx);
+        return fn_80052F14(target, mover, moverPos);
     case 7:
-        return fn_80037204(ctx, aux);
+        return fn_80037204(target, mover);
     case 9:
-        return MaybeResetActorCounterByte0x1DToOne(ctx);
+        return MaybeResetActorCounterByte0x1DToOne(target);
     case 0xC:
-        return MaybeCheckAndMarkSlotFlag(ctx, 0, 0);
+        return MaybeCheckAndMarkSlotFlag(target, mover, moverPos);
     case 0x12:
-        return SetLevelSlotStateByteAndFlag(ctx, 0, 0);
+        return SetLevelSlotStateByteAndFlag(target, mover, moverPos);
     case 0x1C:
-        return MaybeResetActorCounterByte0x1EToOne_2(ctx);
+        return MaybeResetActorCounterByte0x1EToOne_2(target);
     case 0x1F:
     case 0x42:
-        return fn_80062350(ctx);
+        return fn_80062350(target);
     case 0x24:
-        return fn_800676A8(ctx);
+        return fn_800676A8(target, mover, moverPos);
     case 0x25:
-        return CompareAndTriggerHeight(ctx, aux);
+        return CompareAndTriggerHeight(target, mover);
     case 0x28:
     case 0x2C:
-        return fn_80078C4C(ctx);
+        return fn_80078C4C(target, mover, moverPos);
     case 0x2E:
-        return fn_80076B48(ctx);
+        return fn_80076B48();
     case 0x2F:
-        return fn_80076994(ctx);
+        return fn_80076994(target, mover, moverPos);
     case 0x35:
-        return fn_800867B0(ctx);
+        return fn_800867B0(target, mover, moverPos);
     case 0x37:
-        return fn_80087B0C(ctx);
+        return fn_80087B0C(target, mover, moverPos);
     case 0x3A:
-        return fn_8008EBF0(ctx);
+        return fn_8008EBF0(target, mover, moverPos);
     default:
         return 0;
     }

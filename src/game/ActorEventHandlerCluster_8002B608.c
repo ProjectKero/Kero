@@ -55,14 +55,11 @@ void OpForwardTwoValuesResult2(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100.00% (fuzzy)
  *
  * Forwards 1 argSlots value to MaybeCheckAndMarkSlotFlag, discarding
- * its return value. Retail passes 2 extra always-zero arguments the
- * callee doesn't read - MaybeCheckAndMarkSlotFlag's real signature
- * has 3 params, not the 1 its own file currently declares (that
- * extern needs updating to match).
+ * its return value, with no mover.
  */
 void OpForwardOneValue1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MaybeCheckAndMarkSlotFlag((void *) stack[-1], 0, 0);
+    MaybeCheckAndMarkSlotFlag((void *) stack[-1], NULL, NULL);
 }
 
 /**
@@ -97,13 +94,12 @@ void OpForwardIntThreeFloats1(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x2C
  * @note Match: 100.00% (fuzzy)
  *
- * Byte-for-byte identical shape to game/ForwardOneValue1.c (including
- * the 2 always-zero unused trailing args), forwarding to SetLevelSlotStateByteAndFlag
- * instead.
+ * Same shape as OpForwardOneValue1, forwarding to
+ * SetLevelSlotStateByteAndFlag instead.
  */
 void OpForwardOneValue2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetLevelSlotStateByteAndFlag((void *) stack[-1], 0, 0);
+    SetLevelSlotStateByteAndFlag((void *) stack[-1], NULL, NULL);
 }
 
 /**

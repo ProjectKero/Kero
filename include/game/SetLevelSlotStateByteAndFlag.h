@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 SetLevelSlotStateByteAndFlag(void *ctx, s32 unused1, s32 unused2);
+s32 SetLevelSlotStateByteAndFlag(void *ctx, void *mover, void *moverPos);
 
 #endif

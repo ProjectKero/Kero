@@ -57,7 +57,7 @@ extern void fn_801420F8(Mtx44 mtx, f32 angle, f32 pivot);
 /**
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
- * @note Match: 40.37% (fuzzy)
+ * @note Match: 37.99% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -
@@ -494,7 +494,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
 
             switch (kind) {
             case 12: {
-                s32 r = fn_8003E43C(arg0, self + 0x38);
+                s32 r = fn_8003E43C(*(void **) (st + 0x8), self, self + 0x38);
                 u8 sub = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x17);
                 if (!((sub == 2 || sub == 0x13) && r == 2)) {
                     hitNode = *(u8 **) (st + 0x8);
@@ -502,7 +502,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
                 break;
             }
             case 4:
-                fn_8003E3D4(arg0, self + 0x38);
+                fn_8003E3D4(*(void **) (st + 0x8), self, self + 0x38);
                 hitNode = *(u8 **) (st + 0x8);
                 break;
             default:

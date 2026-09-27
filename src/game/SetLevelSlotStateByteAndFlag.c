@@ -15,10 +15,9 @@
  * its own ctx substruct's `+0x1F` flag, this one unconditionally WRITES
  * `+0x7A` to 7 (no NULL check on the level substruct) and sets a
  * different ctx substruct byte, `+0x1D`, likely advancing the same
- * state machine to its next step. Sole caller (game/ActorEventHandlerCluster_8002B608.c's
- * own OpForwardOneValue2) discards the return value, byte-for-byte
- * identical call shape to OpForwardOneValue1's own call into
- * MaybeCheckAndMarkSlotFlag (2 always-zero unused trailing args).
+ * state machine to its next step. Also a fn_8003E43C hit handler, so it
+ * takes (target, mover, moverPos) and reads only the target;
+ * OpForwardOneValue2 calls it with no mover.
  *
  * NonMatching: logic and structure fully confirmed (0 raw byte-length
  * difference, identical instruction count/types), but retail allocates
@@ -34,7 +33,7 @@
  * other documented instances of the same class (SetSharedBlobFieldTriple,
  * StoreIndexedRingEntryAndField, UpdateActivePadTriggerPopupRecords).
  */
-s32 SetLevelSlotStateByteAndFlag(void *ctx, s32 unused1, s32 unused2) {
+s32 SetLevelSlotStateByteAndFlag(void *ctx, void *mover, void *moverPos) {
     u8 *ctxSub = *(u8 **) ((u8 *) ctx + 0x74);
     u8 *levelSub = *(u8 **) (*(u8 **) ((u8 *) g_levelData + 0x294) + 0x74);
 

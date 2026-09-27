@@ -168,7 +168,7 @@ extern f32 lbl_8029CB74;
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 71.60% (fuzzy)
+ * @note Match: 71.41% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState/
  * UpdateSwingCorridorMovementState (same actor movement/collision cluster) - shares their
@@ -462,9 +462,9 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 if (fn_800B7328(arg0, st + 0x8, st + 0x1c, st + 0x10, *(f32 *) (obj + 0x80), vecB[2], vecB[0]) != 0) {
                     u8 hkind = *(u8 *) (*(u8 **) (st + 8) + 0x16);
                     if (hkind == 12) {
-                        fn_8003E43C(*(void **) (st + 8), arg0);
+                        fn_8003E43C(*(void **) (st + 0x8), self, st + 0x10);
                     } else if (hkind == 4) {
-                        fn_8003E3D4(*(void **) (st + 8), arg0);
+                        fn_8003E3D4(*(void **) (st + 0x8), self, st + 0x10);
                     }
                 }
 
@@ -515,13 +515,13 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 if (fn_800B7328(arg0, st + 0x8, st + 0x1c, st + 0x10, *(f32 *) (obj + 0x80), vecB[2], vecB[0]) != 0) {
                     u8 hkind = *(u8 *) (*(u8 **) (st + 8) + 0x16);
                     if (hkind == 12) {
-                        s32 r = fn_8003E43C(*(void **) (st + 8), arg0);
+                        s32 r = fn_8003E43C(*(void **) (st + 0x8), self, st + 0x10);
                         u8 sub = *(u8 *) (*(u8 **) (st + 8) + 0x17);
                         if (!((sub == 2 || sub == 0x13) && r == 2)) {
                             hitNode = *(u8 **) (st + 8);
                         }
                     } else if (hkind == 4) {
-                        fn_8003E3D4(*(void **) (st + 8), arg0);
+                        fn_8003E3D4(*(void **) (st + 0x8), self, st + 0x10);
                         hitNode = *(u8 **) (st + 8);
                     } else {
                         hitNode = *(u8 **) (st + 8);
@@ -643,13 +643,13 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 u8 hkind = *(u8 *) (*(u8 **) (st + 8) + 0x16);
                 s32 skip = 0;
                 if (hkind == 12) {
-                    s32 r = fn_8003E43C(*(void **) (st + 8), arg0);
+                    s32 r = fn_8003E43C(*(void **) (st + 0x8), self, self + 0x38);
                     u8 sub = *(u8 *) (*(u8 **) (st + 8) + 0x17);
                     if ((sub == 2 || sub == 0x13) && r == 2) {
                         skip = 1;
                     }
                 } else if (hkind == 4) {
-                    fn_8003E3D4(*(void **) (st + 8), arg0);
+                    fn_8003E3D4(*(void **) (st + 0x8), self, self + 0x38);
                 }
                 if (!skip) {
                     u8 state = *(u8 *) (obj + 0x7a);
@@ -775,13 +775,13 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                     if (fn_800B7328(arg0, st + 0x8, st + 0x1c, st + 0x10, *(f32 *) (obj + 0x80), vecB[2], vecB[0]) != 0) {
                         u8 hkind = *(u8 *) (*(u8 **) (st + 8) + 0x16);
                         if (hkind == 12) {
-                            s32 r = fn_8003E43C(*(void **) (st + 8), arg0);
+                            s32 r = fn_8003E43C(*(void **) (st + 0x8), self, st + 0x10);
                             u8 sub = *(u8 *) (*(u8 **) (st + 8) + 0x17);
                             if (!((sub == 2 || sub == 0x13) && r == 2)) {
                                 hitNode = *(u8 **) (st + 8);
                             }
                         } else if (hkind == 4) {
-                            fn_8003E3D4(*(void **) (st + 8), arg0);
+                            fn_8003E3D4(*(void **) (st + 0x8), self, st + 0x10);
                             hitNode = *(u8 **) (st + 8);
                         } else {
                             hitNode = *(u8 **) (st + 8);

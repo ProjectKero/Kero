@@ -8,10 +8,8 @@
  * @note Size: 0x68
  * @note Match: 100.00% (fuzzy)
  *
- * Previously fully-unclaimed. ~16 real call sites project-wide, always
- * as `fn_8003E3D4(ctx, x)` where `x` is a real, confirmed DEAD argument
- * (ground-truth disasm shows the real body never reads it at all - see
- * this file's own header). Walks `ctx`'s own intrusive child list
+ * Called like fn_8003E43C, with the node a mover hit, the mover, and the
+ * mover's position; only the node is read. Walks the node's intrusive child list
  * (rooted at `ctx+8`, next-sibling at each node's own +4 - the exact
  * same owner/next-sibling/child-head shape game/PoolNodeList.c's own
  * LinkPoolNode/UnlinkPoolNode already confirm) looking for the first
@@ -25,14 +23,9 @@
  * `MaybeResetActorCounterByte0x1EToOne_1(node)` when the node's own
  * `subtype` (+0x17) is `0xA` (10), otherwise returns 0 without calling
  * it.
- *
- * Remaining 3-instruction residual is a real branch-order tiebreak on
- * the final subtype dispatch (retail branches TO the call on a match;
- * every equivalent if/ternary/early-return C shape tried here instead
- * branches AROUND it) - not chased further given the size.
  */
-s32 fn_8003E3D4(void *ctx, void *unused) {
-    u8 *node = *(u8 **) ((u8 *) ctx + 8);
+s32 fn_8003E3D4(void *target, void *mover, void *moverPos) {
+    u8 *node = *(u8 **) ((u8 *) target + 8);
 
     while (node != NULL) {
         if (node[0x16] == 0xC) {

@@ -154,7 +154,7 @@ extern f32 lbl_8029CB80;
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 55.89% (fuzzy)
+ * @note Match: 55.79% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState (same
  * actor movement/collision cluster) - shares their exact collision-
@@ -728,7 +728,7 @@ tail:
 
             switch (kind) {
             case 12: {
-                s32 r = fn_8003E43C(*(void **) (st + 8), arg0);
+                s32 r = fn_8003E43C(*(void **) (st + 0x8), self, st + 0x10);
                 u8 sub = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x17);
                 if (!((sub == 2 || sub == 0x13) && r == 2)) {
                     hitNode = *(u8 **) (st + 0x8);
@@ -736,7 +736,7 @@ tail:
                 break;
             }
             case 4:
-                fn_8003E3D4(*(void **) (st + 8), arg0);
+                fn_8003E3D4(*(void **) (st + 0x8), self, st + 0x10);
                 hitNode = *(u8 **) (st + 0x8);
                 break;
             default:
@@ -837,7 +837,7 @@ tail:
 /**
  * @note Address: 0x8001A7B8
  * @note Size: 0x758
- * @note Match: 71.41% (fuzzy)
+ * @note Match: 70.54% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState (same "actor movement/collision"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares their
@@ -1142,7 +1142,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
 
             switch (kind) {
             case 12: {
-                s32 r = fn_8003E43C(arg0, self + 0x38);
+                s32 r = fn_8003E43C(*(void **) (st + 0x8), self, self + 0x38);
                 u8 sub = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x17);
                 if (!((sub == 2 || sub == 0x13) && r == 2)) {
                     hitNode = *(u8 **) (st + 0x8);
@@ -1150,7 +1150,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
                 break;
             }
             case 4:
-                fn_8003E3D4(arg0, self + 0x38);
+                fn_8003E3D4(*(void **) (st + 0x8), self, self + 0x38);
                 hitNode = *(u8 **) (st + 0x8);
                 break;
             default:
@@ -1238,7 +1238,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x8001AF10
  * @note Size: 0x808
- * @note Match: 71.82% (fuzzy)
+ * @note Match: 71.85% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
@@ -1563,7 +1563,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
 
                     switch (kind) {
                     case 12: {
-                        s32 r = fn_8003E43C(arg0, self + 0x38);
+                        s32 r = fn_8003E43C(*(void **) (st2 + 0x8), self, self + 0x38);
                         u8 sub = *(u8 *) ((u8 *) *(void **) (st2 + 0x8) + 0x17);
                         if (!((sub == 2 || sub == 0x13) && r == 2)) {
                             hitNode = *(u8 **) (st2 + 0x8);
@@ -1571,7 +1571,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                         break;
                     }
                     case 4:
-                        fn_8003E3D4(arg0, self + 0x38);
+                        fn_8003E3D4(*(void **) (st2 + 0x8), self, self + 0x38);
                         hitNode = *(u8 **) (st2 + 0x8);
                         break;
                     default:
@@ -1661,7 +1661,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 71.91% (fuzzy)
+ * @note Match: 71.94% (fuzzy)
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/
@@ -2169,7 +2169,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
 
                     switch (kind) {
                     case 12: {
-                        s32 r = fn_8003E43C(arg0, self + 0x38);
+                        s32 r = fn_8003E43C(*(void **) (st + 0x8), self, self + 0x38);
                         u8 sub = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x17);
                         if (!((sub == 2 || sub == 0x13) && r == 2)) {
                             hitNode = *(u8 **) (st + 0x8);
@@ -2177,7 +2177,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                         break;
                     }
                     case 4:
-                        fn_8003E3D4(arg0, self + 0x38);
+                        fn_8003E3D4(*(void **) (st + 0x8), self, self + 0x38);
                         hitNode = *(u8 **) (st + 0x8);
                         break;
                     default:

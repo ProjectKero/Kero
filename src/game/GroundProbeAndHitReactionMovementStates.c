@@ -173,7 +173,7 @@ extern void *g_currentSaveSlot;
 /**
  * @note Address: 0x8001C7C8
  * @note Size: 0xB80
- * @note Match: 46.34% (fuzzy)
+ * @note Match: 45.48% (fuzzy)
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as
@@ -711,7 +711,7 @@ block_56b:
 
                 switch (kind) {
                 case 12: {
-                    s32 r = fn_8003E43C(arg0, self + 0x38);
+                    s32 r = fn_8003E43C(hit, self, self + 0x38);
                     u8 sub = *(u8 *) ((u8 *) hit + 0x17);
                     if (!((sub == 2 || sub == 0x13) && r == 2)) {
                         hitNode = hit;
@@ -719,7 +719,7 @@ block_56b:
                     break;
                 }
                 case 4:
-                    fn_8003E3D4(arg0, self + 0x38);
+                    fn_8003E3D4(hit, self, self + 0x38);
                     hitNode = hit;
                     break;
                 default:
@@ -835,7 +835,7 @@ block_56b:
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 78.88% (fuzzy)
+ * @note Match: 78.63% (fuzzy)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as game/UpdateGroundLedgeProbeMovementState.c. Unlike that
@@ -1030,7 +1030,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
 
                         switch (kind) {
                         case 12: {
-                            s32 r = fn_8003E43C(arg0, &sp3C);
+                            s32 r = fn_8003E43C(hit, self, &sp3C);
                             u8 sub = *(u8 *) ((u8 *) hit + 0x17);
                             if (!((sub == 2 || sub == 0x13) && r == 2)) {
                                 hitNode = hit;
@@ -1038,7 +1038,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                             break;
                         }
                         case 4:
-                            fn_8003E3D4(arg0, &sp3C);
+                            fn_8003E3D4(hit, self, &sp3C);
                             hitNode = hit;
                             break;
                         default:
@@ -1424,7 +1424,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 78.02% (fuzzy)
+ * @note Match: 78.25% (fuzzy)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the corridor-node walk with game/UpdateCorridorGroundNormalMovementState.c (same
@@ -1770,7 +1770,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
 
                     switch (kind) {
                     case 12: {
-                        s32 r = fn_8003E43C(arg0, self + 0x38);
+                        s32 r = fn_8003E43C(hit, self, self + 0x38);
                         u8 sub = *(u8 *) ((u8 *) hit + 0x17);
                         if (!((sub == 2 || sub == 0x13) && r == 2)) {
                             hitNode = hit;
@@ -1778,7 +1778,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                         break;
                     }
                     case 4:
-                        fn_8003E3D4(arg0, self + 0x38);
+                        fn_8003E3D4(hit, self, self + 0x38);
                         hitNode = hit;
                         break;
                     default:
@@ -2253,7 +2253,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 75.04% (fuzzy)
+ * @note Match: 75.18% (fuzzy)
  *
  * "Hit reaction" state handler for this cluster - unlike its siblings
  * (game/UpdateGroundLedgeProbeMovementState.c/UpdateCorridorGroundNormalMovementState.c/UpdateCorridorFallbackSearchMovementState.c), this one never
@@ -2493,7 +2493,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
 
                     switch (kind) {
                     case 12: {
-                        s32 r = fn_8003E43C(arg0, node);
+                        s32 r = fn_8003E43C(hit, self, node);
                         u8 sub = *(u8 *) ((u8 *) hit + 0x17);
                         if (!((sub == 2 || sub == 0x13) && r == 2)) {
                             hitNode = hit;
@@ -2501,7 +2501,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                         break;
                     }
                     case 4:
-                        fn_8003E3D4(arg0, node);
+                        fn_8003E3D4(hit, self, node);
                         hitNode = hit;
                         break;
                     default:

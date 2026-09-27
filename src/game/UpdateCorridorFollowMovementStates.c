@@ -90,7 +90,7 @@ extern f32 lbl_8029CB04;
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 70.47% (fuzzy)
+ * @note Match: 70.50% (fuzzy)
  *
  * One of a cluster of near-identical per-actor "follow a corridor of
  * waypoint nodes" movement-state handlers occupying this whole
@@ -384,7 +384,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
 
                 switch (kind) {
                 case 12: {
-                    s32 r = fn_8003E43C(arg0, self + 0x38);
+                    s32 r = fn_8003E43C(*(void **) (st + 0x8), self, self + 0x38);
                     u8 sub = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x17);
                     if (!((sub == 2 || sub == 0x13) && r == 2)) {
                         hitNode = *(void **) (st + 0x8);
@@ -392,7 +392,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
                     break;
                 }
                 case 4:
-                    fn_8003E3D4(arg0, self + 0x38);
+                    fn_8003E3D4(*(void **) (st + 0x8), self, self + 0x38);
                     hitNode = *(void **) (st + 0x8);
                     break;
                 default:
@@ -493,7 +493,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
- * @note Match: 64.78% (fuzzy)
+ * @note Match: 64.82% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState (same "follow a corridor of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
@@ -872,7 +872,7 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
 
             switch (kind) {
             case 12: {
-                s32 r = fn_8003E43C(arg0, self + 0x38);
+                s32 r = fn_8003E43C(*(void **) (st + 0x8), self, self + 0x38);
                 u8 sub = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x17);
                 if (!((sub == 2 || sub == 0x13) && r == 2)) {
                     hitNode = *(u8 **) (st + 0x8);
@@ -880,7 +880,7 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
                 break;
             }
             case 4:
-                fn_8003E3D4(arg0, self + 0x38);
+                fn_8003E3D4(*(void **) (st + 0x8), self, self + 0x38);
                 hitNode = *(u8 **) (st + 0x8);
                 break;
             default:
