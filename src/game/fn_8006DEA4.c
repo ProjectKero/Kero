@@ -50,17 +50,17 @@ extern TexturedRect lbl_8016C348[3];
  * separately at each site.
  */
 void fn_8006DEA4(void) {
-    u8 *ctx = (u8 *) g_levelData + 0x4F4;
+    TextureCacheEntry *tex = (TextureCacheEntry *) ((u8 *) g_levelData + 0x4F4);
     u8 *state = lbl_80263DA8;
     s32 quadCount;
 
     if (state[0] != 0) {
-        if (*(s32 *) (ctx + 4) == -1) {
-            LoadTextureCacheEntry(ctx, 0, 0);
+        if (tex->handle == -1) {
+            LoadTextureCacheEntry(tex, 0, 0);
         }
         EnableBlendingB();
         BindTextTexture(-1);
-        SetTexObj(0, GetTexCacheEntryPtr(g_renderState.texObjCache, *(s32 *) (ctx + 4)));
+        SetTexObj(0, GetTexCacheEntryPtr(g_renderState.texObjCache, tex->handle));
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0U);
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0U);
         SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);

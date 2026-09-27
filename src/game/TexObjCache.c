@@ -73,9 +73,7 @@ static inline s32 AddTexImage(TexObjCache *cache, void *data, TexImageDesc *desc
  * Loads `tex`'s image into the loaded-texture table and, if `bind` is set,
  * also creates a text-texture binding for it with the given flags.
  */
-void LoadTextureCacheEntry(void *entry, s32 bind, s32 bindFlags) {
-    TextureCacheEntry *tex = entry;
-
+void LoadTextureCacheEntry(TextureCacheEntry *tex, s32 bind, s32 bindFlags) {
     tex->handle = AddTexImage(g_renderState.texObjCache, tex->image + 1, tex->image);
 
     if (bind != 0) {

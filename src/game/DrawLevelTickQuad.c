@@ -38,11 +38,11 @@ extern TexturedRect lbl_8016BBF0[3]; /* see game/sweep_data/sweep_data_8016A5F8.
  * a logic difference) - do not move it after the check.
  */
 void DrawLevelTickQuad(void) {
-    u8 *entry;
+    TextureCacheEntry *entry;
     s32 preset;
     ConfigState *cfg;
 
-    entry = (u8 *) g_levelData + 0x500;
+    entry = (TextureCacheEntry *) ((u8 *) g_levelData + 0x500);
 
     if (g_levelData == NULL) {
         return;
@@ -53,13 +53,13 @@ void DrawLevelTickQuad(void) {
         return;
     }
 
-    if (*(s32 *) (entry + 4) == -1) {
+    if (entry->handle == -1) {
         LoadTextureCacheEntry(entry, 0, 0);
     }
 
     EnableBlendingB();
     BindTextTexture(-1);
-    SetTexObj(0, GetTexCacheEntryPtr(g_renderState.texObjCache, *(s32 *) (entry + 4)));
+    SetTexObj(0, GetTexCacheEntryPtr(g_renderState.texObjCache, entry->handle));
 
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
