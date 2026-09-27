@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/SharedConstants.h"
 
 /* Paired-single Vec helpers. They are `inline` with asm bodies on register
  * variables, so MWCC allocates their registers freely and schedules them
@@ -144,6 +145,40 @@ inline f32 DotVec(register Vec *a, register Vec *b) {
     }
 #endif // clang-format on
     return axy;
+}
+
+/* |v|: rsqrte plus one Newton-Raphson step, times the squared length
+ * (a zero vector gives 0). `w` holds z, then the zero gate, then the
+ * reciprocal root, as retail's register does. */
+inline f32 MagVec(register Vec *v) {
+    register f32 xy;
+    register f32 w;
+    register f32 t;
+    register f32 coef;
+    register f32 *pZero = &lbl_8029C898;
+    register const f32 *pCoef = &kRsqrtNRCoeffs;
+
+#ifdef __MWERKS__ // clang-format off
+    asm {
+        psq_l     xy, 0(v), 0, 0
+        psq_l     w, 8(v), 1, 0
+        ps_mul    xy, xy, xy
+        psq_l     coef, 0(pCoef), 0, 0
+        ps_madd   w, w, w, xy
+        ps_sum0.  xy, w, xy, xy
+        lfs       w, 0(pZero)
+        ps_cmpo0  cr0, w, xy
+        beq       done
+        ps_rsqrte w, xy
+        fmuls     t, w, xy
+        ps_nmsub  t, t, w, coef
+        ps_muls1  w, w, coef
+        fmuls     w, w, t
+        fmuls     xy, xy, w
+    done:
+    }
+#endif // clang-format on
+    return xy;
 }
 
 /* dst = a x b, PSVECCrossProduct's sequence */

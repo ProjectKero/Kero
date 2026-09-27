@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/PsVec.h"
 #include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
@@ -98,60 +99,13 @@ skip_rsqrt:
  * lbl_8029C898); vectors shorter than kNormalizeEpsilon (1e-7) are left
  * as they are.
  */
-f32 NormalizeVec3(register void *dir) {
-    register f32 ps_0, ps_1, ps_2, ps_3, ps_4;
-    register const f32 *pNRCoef = &kRsqrtNRCoeffs;
-    register f32 *pThresh1 = &lbl_8029C898;
+f32 NormalizeVec3(void *v) {
+    f32 mag = MagVec(v);
 
-#ifdef __MWERKS__ // clang-format off
-    ASM {
-        psq_l     ps_1, 0(dir), 0, 0
-        psq_l     ps_3, 8(dir), 1, 0
-        ps_mul    ps_1, ps_1, ps_1
-        psq_l     ps_0, 0(pNRCoef), 0, 0
-        ps_madd   ps_3, ps_3, ps_3, ps_1
-        ps_sum0.  ps_1, ps_3, ps_1, ps_1
-        lfs       ps_3, 0(pThresh1)
-        ps_cmpo0  cr0, ps_3, ps_1
-        beq       skip_rsqrt
-        ps_rsqrte ps_3, ps_1
-        fmuls     ps_2, ps_3, ps_1
-        ps_nmsub  ps_2, ps_2, ps_3, ps_0
-        ps_muls1  ps_3, ps_3, ps_0
-        fmuls     ps_3, ps_3, ps_2
-        fmuls     ps_1, ps_1, ps_3
-skip_rsqrt:
+    if (mag >= kNormalizeEpsilon) {
+        ScaleVec(v, v, kFloatOne / mag);
     }
-#endif // clang-format on
-
-    {
-        register const f32 *pThresh2 = &kNormalizeEpsilon;
-#ifdef __MWERKS__ // clang-format off
-        ASM {
-            lfs      ps_0, 0(pThresh2)
-            fcmpo    cr0, ps_1, ps_0
-            cror     2, 1, 2
-            bnelr
-        }
-#endif // clang-format on
-    }
-
-    {
-        register const f32 *pOne = &kFloatOne;
-#ifdef __MWERKS__ // clang-format off
-        ASM {
-            lfs       ps_0, 0(pOne)
-            psq_l     ps_2, 0(dir), 0, 0
-            fdivs     ps_4, ps_0, ps_1
-            psq_l     ps_0, 8(dir), 1, 0
-            ps_muls0  ps_2, ps_2, ps_4
-            ps_muls0  ps_0, ps_0, ps_4
-            psq_st    ps_2, 0(dir), 0, 0
-            psq_st    ps_0, 8(dir), 1, 0
-        }
-#endif // clang-format on
-    }
-    return ps_1;
+    return mag;
 }
 
 /**
