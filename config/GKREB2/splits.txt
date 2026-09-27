@@ -715,6 +715,12 @@ game/fn_80052ED0.c:
 game/fn_80052F14.c:
 	.text       start:0x80052F14 end:0x800530D8
 
+game/fn_800530D8.c:
+	.text       start:0x800530D8 end:0x80053310
+
+game/fn_80053310.c:
+	.text       start:0x80053310 end:0x80053624
+
 game/SetActorField0x17AndExtraDataShortField0x56.c:
 	.text       start:0x80053624 end:0x80053664
 

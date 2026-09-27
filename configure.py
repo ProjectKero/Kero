@@ -1257,6 +1257,8 @@ config.libs = [
             Object(NonMatching, "game/SetLevelSlotStateByteAndFlag.c"),  # fn_800512A8 (0x800512A8, size 0x28): first-time decompile of a previously fully-unclaimed gap. Same ctx/g_levelData substruct shape as MaybeCheckAndMarkSlotFlag - sets a level-slot state byte to 7 and a ctx flag byte. NonMatching: pure -O4 register-allocation tie (ctxSub in r6 vs retail's r3) - see file's own top comment.
             Object(Matching, "game/fn_80052ED0.c"),
             Object(NonMatching, "game/fn_80052F14.c"),
+            Object(NonMatching, "game/fn_800530D8.c"),
+            Object(NonMatching, "game/fn_80053310.c"),
             Object(Matching, "game/ResetActorCounterByte0x1E_2.c"),
             Object(Matching, "game/MaybeUpdateWobbleSpring.c"),
             Object(Matching, "game/Nop_80059F54.c"),

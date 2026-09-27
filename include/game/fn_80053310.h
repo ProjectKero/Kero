@@ -1,0 +1,9 @@
+#ifndef GAME_FN_80053310
+#define GAME_FN_80053310
+
+#include <dolphin/types.h>
+#include "game/Actor.h"
+
+s32 fn_80053310(void *a, Actor *b, void *sub);
+
+#endif
