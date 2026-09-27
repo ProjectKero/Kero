@@ -468,6 +468,7 @@ typedef enum RenderOptionCode {
     RENDER_OPTION_0x8B = 0x8B,              /* the only code besides 0x1D that sets no pendingRenderFlags dirty bit */
     RENDER_OPTION_FOG_TYPE_ALIAS = 0x8C,    /* direct shorthand for RENDER_OPTION_FOG_TYPE - writes fogType; confirmed identical body to 0x23's case in SetRenderOption's own switch */
     RENDER_OPTION_NOP = 0x98,              /* real, but genuinely empty - a no-op retail still distinguishes from default */
+    RENDER_OPTION_0xA0 = 0xA0,             /* empty like RENDER_OPTION_NOP; its case label shapes the switch tree retail compiled */
     RENDER_OPTION_COLOR_ALPHA_UPDATE = 0xA8, /* changed bits 0-2 call GXSetColorUpdate, bit 3 calls GXSetAlphaUpdate */
     RENDER_OPTION_BLEND_TYPE = 0xAB,        /* GXSetBlendMode's type param (primary byte); when set to 2, also writes blendLogicOp from arg1's high byte */
     RENDER_OPTION_ALPHA_COMPARE_OP = 0x100,   /* GXSetAlphaCompare's op param */
