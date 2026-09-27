@@ -134,8 +134,14 @@ def main():
         else:
             spans = [(a, b, u) for a, b, u in text_units if u in units]
             lo, hi = min(a for a, b, u in spans), max(b for a, b, u in spans)
-            between = sorted({u for a, b, u in text_units if lo <= a < hi and u not in units and not u.startswith("auto_")})
-            gaps = any(u.startswith("auto_") for a, b, u in text_units if lo <= a < hi)
+            inside = sorted((a, b, u) for a, b, u in text_units if lo <= a < hi)
+            between = sorted({u for a, b, u in inside if u not in units})
+            # auto-split asm isn't listed in splits.txt: find it as uncovered space
+            covered = lo
+            gaps = False
+            for a, b, u in inside:
+                gaps |= a > covered
+                covered = max(covered, b)
             kind = "SPLIT" if between else ("DECOMPILE" if gaps else "FUSE")
         if done:
             kind = "DONE"

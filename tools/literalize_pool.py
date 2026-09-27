@@ -86,7 +86,11 @@ def main():
     splits = load_splits()
     read = dol_reader()
 
-    decls = re.findall(r'^extern\s+(?:const\s+)?(f32|f64|float|double)\s+(\w+);[^\r\n]*\r?\n', text, re.M)
+    # top-level or block-scope, one name or several (`extern f32 a, b;`),
+    # with any trailing comment (even one that wraps onto further lines)
+    decl_re = re.compile(r'^([ \t]*)extern\s+(?:const\s+)?(f32|f64|float|double)\s+(\w+(?:\s*,\s*\w+)*)\s*;'
+                         r'[ \t]*(?:/\*.*?\*/)?[^\r\n]*\r?\n', re.M | re.S)
+    decls = [(m.group(2), n.strip()) for m in decl_re.finditer(text) for n in m.group(3).split(',')]
     # a fused file can repeat one extern; dtk may size a unit's last pool
     # constant to include the section's 8-byte alignment padding
     decls = list(dict.fromkeys((t, n) for t, n in decls if n in syms and syms[n][0] == '.sdata2'))
@@ -101,6 +105,7 @@ def main():
             if p == path or not f.endswith(('.c', '.h')):
                 continue
             t = open(p, encoding='latin-1').read()
+            t = re.sub(r'/\*.*?\*/|//[^\n]*', '', t, flags=re.S)  # a mention in a comment isn't a use
             shared = [n for n in names if re.search(r'\b%s\b' % n, t)]
             if shared:
                 sys.exit('%s: %s also referenced by %s' % (unit, shared, p))
@@ -134,13 +139,22 @@ def main():
         sys.exit('%s: pool starts at %#x, not 8-aligned (mid-TU)' % (unit, start))
     # every symbol inside [start, end) must be one of ours
     inside = [n for n, (sec, a, s) in syms.items() if sec == '.sdata2' and start <= a < end]
-    extra = sorted(set(inside) - names)
+    # MWCC emits the int-to-float conversion bias doubles into the pool itself
+    conversion_bias = (b'\x43\x30\x00\x00\x80\x00\x00\x00', b'\x43\x30\x00\x00\x00\x00\x00\x00')
+    extra = sorted(n for n in set(inside) - names if read(syms[n][1], 8) not in conversion_bias)
     if extra:
         sys.exit('%s: range %#x-%#x also holds %s' % (unit, start, end, extra))
     for a in range(start, end, 4):
         o = owner(splits, '.sdata2', a)
         if o:
             sys.exit('%s: %#x already owned by %s' % (unit, a, o))
+
+    def strip_decl(m):
+        rest = [n.strip() for n in m.group(3).split(',') if n.strip() not in names]
+        if not rest:
+            return ''
+        return '%sextern %s %s;%s' % (m.group(1), m.group(2), ', '.join(rest), nl)
+    text = decl_re.sub(strip_decl, text)
 
     for t, n in decls:
         _, a, size = syms[n]
@@ -149,10 +163,6 @@ def main():
             lit = float_literal(struct.unpack('>f', raw)[0])
         else:
             lit = double_literal(struct.unpack('>d', raw)[0])
-        # drop the declaration with its trailing comment, even one that wraps
-        # onto further lines
-        text = re.sub(r'^extern\s+(?:const\s+)?\w+\s+%s;[ \t]*(?:/\*.*?\*/)?[^\r\n]*\r?\n' % n, '', text,
-                      flags=re.M | re.S)
         text = re.sub(r'\b%s\b' % n, lit, text)
         print('  %s = %s' % (n, lit))
 
