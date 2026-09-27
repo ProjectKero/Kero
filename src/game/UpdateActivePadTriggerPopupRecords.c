@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/PadTriggerPopupManager.h"
-#include <game/fn_800BC168.h>
+#include "game/UpdatePadTriggerPopupRecord.h"
 #include "game/TextureCacheEntry.h"
 
 /* The popup draw functions, indexed by a record's +0xF kind byte:
@@ -54,50 +54,31 @@ void DrawActivePadTriggerPopupRecords(void) {
 /**
  * @note Address: 0x800BC998
  * @note Size: 0xA0
- * @note Match: 97.62% (fuzzy)
+ * @note Match: 97.75% (fuzzy)
  *
- * Per-frame driver for every currently-active record reachable via the
- * shared manager blob at g_padTriggerPopupManager (see game/fn_800BC168.c's own top
- * comment for the record layout). Does nothing if the manager hasn't been
- * allocated yet (NULL pointer).
+ * Runs one frame of every active popup and retires each one that has
+ * finished closing (flags bit 0x10).
  *
- * Otherwise, for each bit set in the manager's own active-slot bitmask
- * byte (+1), calls fn_800BC168 on the corresponding record (base index i,
- * record stride 0x104, callee gets `record + 4`) with the caller's own
- * `flags`/`dt`; if that call leaves the record's own +0x28 flags word
- * (read as +0x2C from the record's un-offset base, i.e. before the same
- * +4 fn_800BC168 itself applies) with bit 0x10 set - fn_800BC168's own
- * "fully closed" signal - clears that record's bit back out of the
- * shared active-slot mask, retiring it.
- *
- * NonMatching, 14/40 insns (raw_bytes_match): retail allocates
- * notBit/localMask as r29/r26 and cursor/base as r30/r28, this compile
- * gets r26/r29 and r28/r30 (fully swapped pairs). Tried inlining
- * `~bit` at both use sites (dropping the `notBit` local: regressed to
- * 17/40) and reordering `cursor`/`localMask` declaration (regressed to
- * 15/40) - both reverted. Confirmed register-alloc tiebreak, not
- * reachable via source reordering.
+ * NonMatching: the mask, bit and record pointers land in different
+ * callee-saved registers than retail's.
  */
-void UpdateActivePadTriggerPopupRecords(s32 flags, f32 dt) {
-    u8 *base = (u8 *) g_padTriggerPopupManager;
+void UpdateActivePadTriggerPopupRecords(s32 buttons, f32 dt) {
+    PadTriggerPopupManager *mgr = g_padTriggerPopupManager;
 
-    if (base != NULL) {
-        s32 localMask = *(base + 1);
-        u8 *cursor = base;
-        s32 i = 0;
+    if (mgr != NULL) {
+        s32 mask = mgr->activeMask;
+        s32 i;
 
-        while (localMask != 0) {
+        for (i = 0; mask != 0; i++) {
             s32 bit = 1 << i;
-            if (localMask & bit) {
-                s32 notBit = ~bit;
-                localMask = localMask & notBit;
-                fn_800BC168(cursor + 4, flags, dt);
-                if (*(u16 *) (cursor + 0x2C) & 0x10) {
-                    *(base + 1) &= notBit;
+
+            if (mask & bit) {
+                mask &= ~bit;
+                UpdatePadTriggerPopupRecord(&mgr->records[i], buttons, dt);
+                if (mgr->records[i].flags & 0x10) {
+                    mgr->activeMask &= ~bit;
                 }
             }
-            cursor += 0x104;
-            i++;
         }
     }
 }

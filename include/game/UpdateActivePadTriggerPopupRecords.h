@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void UpdateActivePadTriggerPopupRecords(s32 flags, f32 dt);
+void UpdateActivePadTriggerPopupRecords(s32 buttons, f32 dt);
 
 #endif

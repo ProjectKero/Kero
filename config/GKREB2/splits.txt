@@ -1944,7 +1944,7 @@ game/AccessBitfieldFlagRecord.c:
 game/sweep/sweep_800BC148.c:
 	.text       start:0x800BC148 end:0x800BC168
 
-game/fn_800BC168.c:
+game/UpdatePadTriggerPopupRecord.c:
 	.text       start:0x800BC168 end:0x800BC450
 
 game/SetWidgetEntryFlags.c:

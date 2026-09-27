@@ -14,7 +14,7 @@
  *
  * Installs the `+0x2A`/`+0x2C`/`+0x30` fields of a pad-trigger/popup
  * record (see ReleasePadTriggerPopupRecord below for the teardown
- * counterpart and game/fn_800BC168.c for the per-frame update). Stores
+ * counterpart and game/UpdatePadTriggerPopupRecord.c for the per-frame update). Stores
  * `callback` at `+0x30` and `a` (as a `u16`) at `+0x2A` unconditionally.
  * If `a` bit 0x2 is set, allocates a fresh `b`-byte zeroed buffer and
  * stores it at `+0x2C`, additionally setting bit 0x1 on `+0x2A` (the
@@ -44,7 +44,7 @@ void InitPadTriggerPopupRecord(void *node, void *callback, s32 a, s32 b) {
  * @note Size: 0xB8
  * @note Match: 100% (fuzzy)
  *
- * Releases a pad-trigger/popup-handle record (see game/fn_800BC168.c's own
+ * Releases a pad-trigger/popup-handle record (see game/UpdatePadTriggerPopupRecord.c's own
  * top comment for the shared record layout) - real signature/purpose
  * confirmed via ~20 real call sites project-wide (helpOverlayHandle/
  * activePopupWidget-style callers).
