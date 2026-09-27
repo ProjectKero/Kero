@@ -77,35 +77,61 @@
 
 /* The hub's phase handlers (HubPhase order), followed by the front end's
  * screen/UV rectangle layout that the draw functions index by offset. */
-void *g_hubTransitionHandlers[116] = {
-    (void*) RunHubTransitionLoadSequence,        /* HUB_PHASE_LOAD_SEQUENCE */
-    (void*) HubTransitionForwardToConfirm,       /* HUB_PHASE_FORWARD_TO_CONFIRM */
-    (void*) UpdateTitleScreenState,                   /* HUB_PHASE_TITLE_SCREEN */
-    (void*) UpdateMainMenuState,                      /* HUB_PHASE_MAIN_MENU */
-    (void*) UpdateSoundOptionsMenu,              /* HUB_PHASE_OPTIONS_MENU */
-    (void*) HubTransitionAwaitSaveSlotSelectLoad,/* HUB_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD */
-    (void*) HubTransitionFirstBoot,              /* HUB_PHASE_FIRST_BOOT */
-    (void*) HubTransitionEntry,                  /* HUB_PHASE_ENTRY */
-    (void*) UpdateLanguageSettingScreen,         /* HUB_PHASE_LANGUAGE_SETTING */
-    (void*) HubTransitionIdle,                   /* HUB_PHASE_IDLE */
-    (void*) 0x00000000, (void*) 0x020001e0, (void*) 0x00000000, (void*) 0x40003c00, (void*) 0x02000000, (void*) 0x028001e0,
-    (void*) 0x00000000, (void*) 0x10003c00, (void*) 0x020301a4, (void*) 0x026301c4, (void*) 0x34000000, (void*) 0x40000400,
-    (void*) 0x0016015f, (void*) 0x01360187, (void*) 0x10000000, (void*) 0x34000500, (void*) 0x0016015f, (void*) 0x01360187,
-    (void*) 0x10000500, (void*) 0x34000a00, (void*) 0x00230163, (void*) 0x012b0183, (void*) 0x10000a00, (void*) 0x31000e00,
-    (void*) 0x00230163, (void*) 0x012b0183, (void*) 0x10000e00, (void*) 0x31001200, (void*) 0x00230183, (void*) 0x012b01a3,
-    (void*) 0x10001200, (void*) 0x31001600, (void*) 0x00230183, (void*) 0x012b01a3, (void*) 0x10001600, (void*) 0x31001a00,
-    (void*) 0x002301a3, (void*) 0x012b01c3, (void*) 0x10001a00, (void*) 0x31001e00, (void*) 0x002301a3, (void*) 0x012b01c3,
-    (void*) 0x10001e00, (void*) 0x31002200, (void*) 0x41d80000, (void*) 0x43bd0000, (void*) 0x43998000, (void*) 0x43d10000,
-    (void*) 0x10002200, (void*) 0x33002700, (void*) 0x00c00090, (void*) 0x01c00150, (void*) 0x00000000, (void*) 0x40004000,
-    (void*) 0x00c00070, (void*) 0x01c00170, (void*) 0x00000000, (void*) 0x40004000, (void*) 0x00ca002e, (void*) 0x01ba005e,
-    (void*) 0x00000000, (void*) 0x1e000c00, (void*) 0x00ca002e, (void*) 0x01ba005e, (void*) 0x1e000c00, (void*) 0x3c001800,
-    (void*) 0x00fa00b4, (void*) 0x019a00dc, (void*) 0x00001800, (void*) 0x14002200, (void*) 0x00fa00b4, (void*) 0x019a00dc,
-    (void*) 0x00002200, (void*) 0x14002c00, (void*) 0x00f40102, (void*) 0x0194012a, (void*) 0x14002c00, (void*) 0x28003600,
-    (void*) 0x00f40102, (void*) 0x0194012a, (void*) 0x14003600, (void*) 0x28004000, (void*) 0xff35ff50, (void*) 0xff75ff78,
-    (void*) 0x38003600, (void*) 0x40004000, (void*) 0xff35fef6, (void*) 0xff75ff1e, (void*) 0x30003600, (void*) 0x38004000,
-    (void*) 0x00400181, (void*) 0x005801c1, (void*) 0x3c000000, (void*) 0x3f001000, (void*) 0x02280181, (void*) 0x024001c1,
-    (void*) 0x3c001000, (void*) 0x3f002000, (void*) 0x00580181, (void*) 0x022901c1, (void*) 0x3f000000, (void*) 0x40001000,
-    (void*) 0x000a000a, (void*) 0x004a0032, (void*) 0x3f000000, (void*) 0x40001000,
+HubLayout g_hubTransitionHandlers = {
+    {
+        (void *) RunHubTransitionLoadSequence, /* HUB_PHASE_LOAD_SEQUENCE */
+        (void *) HubTransitionForwardToConfirm, /* HUB_PHASE_FORWARD_TO_CONFIRM */
+        (void *) UpdateTitleScreenState, /* HUB_PHASE_TITLE_SCREEN */
+        (void *) UpdateMainMenuState, /* HUB_PHASE_MAIN_MENU */
+        (void *) UpdateSoundOptionsMenu, /* HUB_PHASE_OPTIONS_MENU */
+        (void *) HubTransitionAwaitSaveSlotSelectLoad, /* HUB_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD */
+        (void *) HubTransitionFirstBoot, /* HUB_PHASE_FIRST_BOOT */
+        (void *) HubTransitionEntry, /* HUB_PHASE_ENTRY */
+        (void *) UpdateLanguageSettingScreen, /* HUB_PHASE_LANGUAGE_SETTING */
+        (void *) HubTransitionIdle, /* HUB_PHASE_IDLE */
+    },
+    {
+        {0, 0, 512, 480, 0, 0, 16384, 15360},
+        {512, 0, 640, 480, 0, 0, 4096, 15360},
+        {515, 420, 611, 452, 13312, 0, 16384, 1024},
+        {22, 351, 310, 391, 4096, 0, 13312, 1280},
+        {22, 351, 310, 391, 4096, 1280, 13312, 2560},
+        {35, 355, 299, 387, 4096, 2560, 12544, 3584},
+        {35, 355, 299, 387, 4096, 3584, 12544, 4608},
+        {35, 387, 299, 419, 4096, 4608, 12544, 5632},
+        {35, 387, 299, 419, 4096, 5632, 12544, 6656},
+        {35, 419, 299, 451, 4096, 6656, 12544, 7680},
+        {35, 419, 299, 451, 4096, 7680, 12544, 8704},
+    },
+    {27.0f, 378.0f, 307.0f, 418.0f, {{0x1000, 0x2200, 0x3300, 0x2700}}},
+    {
+        {192, 144, 448, 336, 0, 0, 16384, 16384},
+        {192, 112, 448, 368, 0, 0, 16384, 16384},
+    },
+    {
+        {202, 46, 442, 94, 0, 0, 7680, 3072},
+        {202, 46, 442, 94, 7680, 3072, 15360, 6144},
+    },
+    {
+        {
+            {250, 180, 410, 220, 0, 6144, 5120, 8704},
+            {250, 180, 410, 220, 0, 8704, 5120, 11264},
+        },
+        {
+            {244, 258, 404, 298, 5120, 11264, 10240, 13824},
+            {244, 258, 404, 298, 5120, 13824, 10240, 16384},
+        },
+    },
+    {
+        {-203, -176, -139, -136, 14336, 13824, 16384, 16384},
+        {-203, -266, -139, -226, 12288, 13824, 14336, 16384},
+    },
+    {
+        {64, 385, 88, 449, 15360, 0, 16128, 4096},
+        {552, 385, 576, 449, 15360, 4096, 16128, 8192},
+        {88, 385, 553, 449, 16128, 0, 16384, 4096},
+        {10, 10, 74, 50, 16128, 0, 16384, 4096},
+    },
 };
 
 /* The front end's shared UI rectangle atlas. */
@@ -399,7 +425,7 @@ static inline u8 *AtlasBase(u8 *hubBase) {
 }
 
 void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
-    u8 *hubBase = (u8 *) g_hubTransitionHandlers;
+    u8 *hubBase = (u8 *) &g_hubTransitionHandlers;
     s32 i;
     s32 offset;
     u32 helpLine0;
@@ -691,7 +717,8 @@ void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
  * further this pass.
  */
 void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuState) {
-    s8 cursor = menuState->cursor;
+    HubLayout *layout = &g_hubTransitionHandlers;
+    s32 cursor = menuState->cursor;
     u8 *blobPtr;
     u8 *sub;
     TexturedRect *bgRects;
@@ -718,8 +745,8 @@ void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuSta
     SetTevStageParam(0, 0xB, 1, 1, 5, 0);
     FlushChannelState();
 
-    bgRects = (TexturedRect *) (g_hubTransitionHandlers + 0x110);
-    choiceRects = (TexturedRect *) (g_hubTransitionHandlers + 0x170);
+    bgRects = layout->languageBg;
+    choiceRects = layout->languageChoice;
 
     {
         f32 kBgAlphaScale = 255.0f;
@@ -727,24 +754,23 @@ void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuSta
         f32 kChoiceAlphaBias = 128.0f;
 
         for (i = 0; i < 2; i++) {
-            DrawColoredQuad(&bgRects[i], 0x64, 0xFFFFFF00u | (u8) (s32) (kBgAlphaScale * (&menuState->scale0)[i]));
-            DrawColoredQuad(&choiceRects[i], 0x64, 0xFFFFFF00u | (u8) (s32) ((kChoiceAlphaScale * (&menuState->scale0)[i]) + kChoiceAlphaBias));
+            u32 highlight;
 
+            DrawColoredQuad(&bgRects[i], 0x64, (u8) (s32) (kBgAlphaScale * (&menuState->scale0)[i]) | 0xFFFFFF00u);
+            DrawColoredQuad(&choiceRects[i], 0x64, (u8) (s32) ((kChoiceAlphaScale * (&menuState->scale0)[i]) + kChoiceAlphaBias) | 0xFFFFFF00u);
+
+            highlight = (u8) (s32) (kBgAlphaScale * menuState->highlightScale) | 0xFFFFFF00u;
             if (cursor == -1) {
-                DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x130 + i * 0x20), 1, 0xFFFFFFFFu);
+                DrawColoredQuad(&layout->languageCursor[i][0], 1, 0xFFFFFFFFu);
             } else {
-                u8 alpha = 0xFF;
-                if (i == cursor) {
-                    alpha = (u8) (s32) (kBgAlphaScale * menuState->highlightScale);
-                }
-                DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x130 + ((2 * i + (i != cursor)) * 0x10)), 1, 0xFFFFFF00u | alpha);
+                DrawColoredQuad(&layout->languageCursor[i][i != cursor], 1, i == cursor ? highlight : 0xFFFFFFFFu);
             }
         }
     }
 
-    DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x190), 0x64, 0xFFFFFFFFu);
-    DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x1A0), 0x64, 0xFFFFFFFFu);
-    DrawColoredQuad((TexturedRect *) (g_hubTransitionHandlers + 0x1B0), 0x64, 0xFFFFFFFFu);
+    DrawColoredQuad(&layout->languageDecor[0], 0x64, 0xFFFFFFFFu);
+    DrawColoredQuad(&layout->languageDecor[1], 0x64, 0xFFFFFFFFu);
+    DrawColoredQuad(&layout->languageDecor[2], 0x64, 0xFFFFFFFFu);
 
     if (cursor != -1) {
         SetFontAtlas(0);
@@ -2470,7 +2496,7 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  * kero_permuter_inline_asm_limitation memory).
  */
 void UpdateLoadingScreenState(s32 tickCount) {
-    HubPhaseHandler *handlers = (HubPhaseHandler *) g_hubTransitionHandlers;
+    HubPhaseHandler *handlers = (HubPhaseHandler *) g_hubTransitionHandlers.handlers;
     f32 delta = (g_use60HzUpdate == 0) ? 0.033333335f : 0.016666668f;
     HubItem *item = g_hubState;
     u8 *base = (u8 *) handlers;
