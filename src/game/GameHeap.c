@@ -7,10 +7,11 @@
 /* Doom's Z_Malloc: a first-fit search from the start of the block list
  * that splits off any usable remainder. Fails without unlocking. */
 static inline void *ZMalloc(u32 size) {
+    s32 extra;
+    GameHeapBlock *start;
     GameHeapBlock *rover;
     GameHeapBlock *newblock;
     GameHeapBlock *base;
-    s32 extra;
 
     size = (size + 0x1F) & ~0x1F;
     OSLockMutex(&g_gameHeapMutex);
@@ -18,8 +19,9 @@ static inline void *ZMalloc(u32 size) {
 
     base = g_gameHeap->sentinel.next;
     rover = base;
+    start = &g_gameHeap->sentinel;
     do {
-        if (rover == &g_gameHeap->sentinel) {
+        if (rover == start) {
             return NULL;
         }
         if (rover->flag) {
@@ -52,7 +54,10 @@ static inline void *ZMalloc(u32 size) {
 /* Doom's Z_Free: returns the block to the zone, merging it with free
  * neighbours. */
 static inline void ZFree(void *ptr) {
-    GameHeapBlock *block = (GameHeapBlock *) ((u8 *) ptr - 0x20);
+    GameHeapBlock *block;
+    GameHeapBlock *other;
+
+    block = (GameHeapBlock *) ((u8 *) ptr - 0x20);
 
     if (block->magic != 0x3A94) {
         OSReport("Z_Free: freed a pointer (%08X) without ZONEID\n", (u32) block);
@@ -62,27 +67,24 @@ static inline void ZFree(void *ptr) {
     OSLockMutex(&g_gameHeapMutex);
     block->flag = 0;
 
-    {
-        GameHeapBlock *prev = block->prev;
-        if (prev->flag == 0) {
-            prev->size += block->size;
-            prev->next = block->next;
-            prev->next->prev = prev;
-            if (block == g_gameHeap->firstFreeBlock) {
-                g_gameHeap->firstFreeBlock = prev;
-            }
-            block = prev;
+    other = block->prev;
+    if (other->flag == 0) {
+        other->size += block->size;
+        other->next = block->next;
+        other->next->prev = other;
+        if (block == g_gameHeap->firstFreeBlock) {
+            g_gameHeap->firstFreeBlock = other;
         }
+        block = other;
     }
-    {
-        GameHeapBlock *next = block->next;
-        if (next->flag == 0) {
-            block->size += next->size;
-            block->next = next->next;
-            block->next->prev = block;
-            if (next == g_gameHeap->firstFreeBlock) {
-                g_gameHeap->firstFreeBlock = block;
-            }
+
+    other = block->next;
+    if (other->flag == 0) {
+        block->size += other->size;
+        block->next = other->next;
+        block->next->prev = block;
+        if (other == g_gameHeap->firstFreeBlock) {
+            g_gameHeap->firstFreeBlock = block;
         }
     }
 
@@ -168,10 +170,11 @@ void *Z_Realloc(void *ptr, s32 newSize) {
  * Z_Realloc inlines, it returns NULL without unlocking the heap when full.
  */
 void *GameHeapAlloc(u32 size) {
+    s32 extra;
+    GameHeapBlock *start;
     GameHeapBlock *rover;
     GameHeapBlock *newblock;
     GameHeapBlock *base;
-    s32 extra;
 
     size = (size + 0x1F) & ~0x1F;
     OSLockMutex(&g_gameHeapMutex);
@@ -179,8 +182,9 @@ void *GameHeapAlloc(u32 size) {
 
     base = g_gameHeap->sentinel.next;
     rover = base;
+    start = &g_gameHeap->sentinel;
     do {
-        if (rover == &g_gameHeap->sentinel) {
+        if (rover == start) {
             return NULL;
         }
         if (rover->flag) {
