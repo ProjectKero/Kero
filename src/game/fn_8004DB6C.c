@@ -11,13 +11,6 @@
 #include "game/SharedConstants.h"
 #include "game/FastSqrt.h"
 
-extern const f32 lbl_8029D588; /* 6.0f - trigger distance threshold */
-extern const f32 lbl_8029D58C; /* 50.0f */
-extern const f32 lbl_8029D590; /* 0.5f */
-extern const f32 lbl_8029D594; /* 0.0f */
-extern const f32 lbl_8029D598; /* 4.5f */
-extern const f32 lbl_8029D59C; /* -1.3f */
-extern const f32 lbl_8029D5A0; /* 2.0f */
 
 /* Common "wait until the active target is within 6.0 units of this
  * state's own +0x2c compare-actor, then flag the owner and advance"
@@ -45,7 +38,7 @@ static s32 MaybeTriggerOnApproach(u8 *sub) {
         dz = target->posZ - cmp->posZ;
         dx = target->posX - cmp->posX;
         distSq = dz * dz + dx * dx;
-        return FastSqrt(distSq) < lbl_8029D588;
+        return FastSqrt(distSq) < 6.0f;
     }
 }
 
@@ -131,7 +124,7 @@ void fn_8004DB6C(void *a, Actor *self) {
         break;
     case 2:
         sub[0x1c] = 3;
-        PlaySfxAtPositionB(0x126, &self->posX, lbl_8029D58C);
+        PlaySfxAtPositionB(0x126, &self->posX, 50.0f);
         fn_80134C74(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 2);
         break;
     case 3: {
@@ -151,7 +144,7 @@ void fn_8004DB6C(void *a, Actor *self) {
 
         if (sub[0x1f] == 0 && *(u32 *) (ownerExtra + 0xb8) > 0x14a) {
             sub[0x1f] = 1;
-            PlaySfxAtPositionB(0x127, &self->posX, lbl_8029D58C);
+            PlaySfxAtPositionB(0x127, &self->posX, 50.0f);
         }
         if (*(u32 *) (ownerExtra + 0xb8) >= 0x3e8) {
             sub[0x1c] = 5;
@@ -174,8 +167,8 @@ void fn_8004DB6C(void *a, Actor *self) {
         u8 *ownerExtra = (u8 *) owner->extraData;
 
         if (*(u32 *) (ownerExtra + 0xb8) >= 0xbb8) {
-            PlaySfxAtPositionB(0x160, &self->posX, lbl_8029D58C);
-            *(f32 *) (sub + 0x24) = lbl_8029D590;
+            PlaySfxAtPositionB(0x160, &self->posX, 50.0f);
+            *(f32 *) (sub + 0x24) = 0.5f;
             sub[0x1c] = 7;
             fn_80134C74(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 6);
         }
@@ -185,7 +178,7 @@ void fn_8004DB6C(void *a, Actor *self) {
         f32 remaining = *(f32 *) (sub + 0x24) - delta;
 
         *(f32 *) (sub + 0x24) = remaining;
-        if (remaining <= lbl_8029D594) {
+        if (remaining <= 0.0f) {
             sub[0x1c] = 8;
             fn_80134C74(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 8);
         }
@@ -200,16 +193,16 @@ void fn_8004DB6C(void *a, Actor *self) {
         f32 dx = target->posX - owner->posX;
         f32 distSq = dz * dz + dx * dx;
 
-        if (distSq != lbl_8029D594) {
+        if (distSq != 0.0f) {
             f32 dist = FastSqrt(distSq);
 
             *(f32 *) ((u8 *) ctx + 0x24) = dx / dist;
-            *(f32 *) ((u8 *) ctx + 0x28) = lbl_8029D594;
+            *(f32 *) ((u8 *) ctx + 0x28) = 0.0f;
             *(f32 *) ((u8 *) ctx + 0x2c) = dz / dist;
         }
-        fn_80022108(ctx, 0, lbl_8029D598, lbl_8029D59C);
+        fn_80022108(ctx, 0, 4.5f, -1.3f);
         sub[0x1c] = 0;
-        *(f32 *) (sub + 0x34) = lbl_8029D594;
+        *(f32 *) (sub + 0x34) = 0.0f;
         sub[0x20] = 0;
         *(u32 *) ((u8 *) owner + 0x10) &= ~0x18;
         break;
@@ -229,7 +222,7 @@ void fn_8004DB6C(void *a, Actor *self) {
             SwitchAnimChannel(owner, 0);
         }
         *(f32 *) (sub + 0x34) += delta;
-        if (ownerExtra[0x7a] == 0 && *(f32 *) (sub + 0x34) > lbl_8029D5A0) {
+        if (ownerExtra[0x7a] == 0 && *(f32 *) (sub + 0x34) > 2.0f) {
             owner->flags |= 4;
             sub[0x1c] = 0;
             fn_80134C74(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 7);
