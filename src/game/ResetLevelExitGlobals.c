@@ -4,13 +4,21 @@
 #include "game/ResetLevelExitGlobalsGroupB.h"
 #include "game/fn_80042794.h"
 #include "game/Vec3NormalizeH.h"
+#include "game/PsVec.h"
+#include "game/UnitAxes.h"
+#include "game/fn_8004281C.h"
+#include "game/CosPoly.h"
+#include "game/EvaluateEasingCurve.h"
+#include "game/SinPoly.h"
+#include "game/fabsf.h"
+
+extern const f32 lbl_8029D330; /* pi */
+extern const f32 lbl_8029D334; /* 0.5f */
 
 /* fn_80140E6C's real signature confirmed in
                                      * game/Vec3MathUtils.c's own
                                      * definition. */
 
-extern const f32 kMtxExpandZero;
-extern const f32 kMtxExpandOne;
 
 /**
  * @note Address: 0x80042700
@@ -41,19 +49,19 @@ void Mtx33ToMtx44(Mtx44 dst, Mtx33 src) {
     dst[0][0] = src[0][0];
     dst[0][1] = src[0][1];
     dst[0][2] = src[0][2];
-    dst[0][3] = kMtxExpandZero;
+    dst[0][3] = 0.0f;
     dst[1][0] = src[1][0];
     dst[1][1] = src[1][1];
     dst[1][2] = src[1][2];
-    dst[1][3] = kMtxExpandZero;
+    dst[1][3] = 0.0f;
     dst[2][0] = src[2][0];
     dst[2][1] = src[2][1];
     dst[2][2] = src[2][2];
-    dst[2][3] = kMtxExpandZero;
-    dst[3][2] = kMtxExpandZero;
-    dst[3][1] = kMtxExpandZero;
-    dst[3][0] = kMtxExpandZero;
-    dst[3][3] = kMtxExpandOne;
+    dst[2][3] = 0.0f;
+    dst[3][2] = 0.0f;
+    dst[3][1] = 0.0f;
+    dst[3][0] = 0.0f;
+    dst[3][3] = 1.0f;
 }
 
 /**
@@ -86,4 +94,104 @@ void *fn_80042794(void *dst, void *src) {
     fn_80140E6C(d + 0x18);
 
     return dst;
+}
+
+/**
+ * @note Address: 0x8004281C
+ * @note Size: 0x170
+ * @note Match: 99.18% (fuzzy)
+ *
+ * Builds an orthonormal basis looking along `dir` into the 4x4 matrix
+ * `out`: row 2 is the normalized direction, row 0 is the up axis crossed
+ * with it, row 1 is the direction crossed with row 0, each row's w is 0
+ * and m[3][3] is 1 (row 3's xyz are left alone). Returns `out`. The third
+ * argument is passed by every caller but not read.
+ */
+void *BuildBasisFromDirection(void *dir, void *out, void *unused) {
+    f32 *m = (f32 *) out;
+    Vec side;
+    Vec up;
+    Vec forward;
+
+    forward.x = ((Vec *) dir)->x;
+    forward.y = ((Vec *) dir)->y;
+    forward.z = ((Vec *) dir)->z;
+    fn_80140E6C(&forward);
+    m[8] = forward.x;
+    m[9] = forward.y;
+    m[10] = forward.z;
+    m[11] = 0.0f;
+
+    CrossVec(&g_unitAxes[1], &forward, &side);
+    CrossVec(&forward, &side, &up);
+    fn_80140E6C(&side);
+    fn_80140E6C(&up);
+
+    m[0] = side.x;
+    m[1] = side.y;
+    m[2] = side.z;
+    m[3] = 0.0f;
+    m[4] = up.x;
+    m[5] = up.y;
+    m[6] = up.z;
+    m[7] = 0.0f;
+    m[11] = 0.0f;
+    m[7] = 0.0f;
+    m[3] = 0.0f;
+    m[15] = 1.0f;
+    return out;
+}
+
+extern f32 lbl_8029BFE8;   /* smallest usable duration */
+
+/**
+ * @note Address: 0x8004298C
+ * @note Size: 0xFC
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Maps time `t` in a `duration`-long ease onto 0..1 with curve `type`:
+ * 0 (and unknown types) linear, 1 smoothstep (3t^2 - 2t^3), 2 sine
+ * ease-out, 3 cosine ease-in. Types 0 and 1 run there and back over two
+ * durations; `t` wraps after that.
+ */
+f32 EvaluateEasingCurve(s32 type, f32 t, f32 duration) {
+    if (t > duration) {
+        f32 period = 2.0f * duration;
+
+        if (t >= period) {
+            t -= period;
+        }
+    }
+    if (fabsf(duration) > lbl_8029BFE8) {
+        t = t / duration;
+    } else {
+        t = 0.0f;
+    }
+    switch (type) {
+    default:
+    case 0:
+        if (t > 1.0f) {
+            t = 2.0f - t;
+        }
+        break;
+    case 1:
+        if (t > 1.0f) {
+            t = 2.0f - t;
+        }
+        t = (3.0f - 2.0f * t) * (t * t);
+        break;
+    case 2: {
+        f32 angle = lbl_8029D330 * t;
+
+        t = SinPoly(angle * lbl_8029D334);
+        break;
+    }
+    case 3: {
+        f32 angle = lbl_8029D330 * t;
+
+        t = 1.0f - CosPoly(angle * lbl_8029D334);
+        break;
+    }
+    }
+    return t;
 }
