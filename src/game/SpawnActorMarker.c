@@ -16,7 +16,12 @@ extern const f32 lbl_8029F140;
 /**
  * @note Address: 0x800CC190
  * @note Size: 0xFC
- * @note Match: 99.05% (fuzzy)
+ * @note Match: 99.05% (fuzzy) - 10/63 insns, a pure f0-vs-f4 scratch-
+ * register tiebreak appearing independently at 2 sites (the
+ * lbl_8029F140*farg0 truncation and the actor->posX/Y/Z fallback
+ * copy). Tried operand-order swap, a register-qualified named temp,
+ * and a materialized-scaled-value block - none changed the outcome.
+ * Confirmed permuter territory, not chased further this pass.
  *
  * Allocates a type-0xD actor and spawns a marker on it. `arg1` is a real
  * parameter at this call's own ABI slot but is never read directly here -

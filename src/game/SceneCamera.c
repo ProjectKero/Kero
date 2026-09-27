@@ -22,7 +22,11 @@ extern const f32 lbl_8029FD94; /* shortest usable vector length */
  * position itself is left for the caller.
  *
  * NonMatching: the two fallback projections load and allocate their
- * operands differently (9 instructions).
+ * operands differently (9 instructions). Tried 3 register-tiebreak
+ * levers (axis field-assignment reorder, tightest-scope rescoping of
+ * `axis` per nested if, and combinations) - all no-op or regressed
+ * (rescoping alone: 9->31 mismatches). Confirmed permuter territory,
+ * not chased further this pass.
  */
 BOOL SetSceneCameraLookAt(SceneCamera *camera, Vec *eye, Vec *target, Vec *up) {
     Vec forward;
