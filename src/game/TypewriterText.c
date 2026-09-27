@@ -1,0 +1,302 @@
+#include <dolphin/types.h>
+#include <dolphin/gx.h>
+#include <string.h>
+#include "game/TypewriterText.h"
+#include "game/InterpolateEasedValue.h"
+#include "game/fn_8008A8B4.h"
+#include "game/SinPoly.h"
+#include "game/CosPoly.h"
+#include "game/GetGlyphTableEntry.h"
+#include "game/MessageChannelParams.h"
+#include "game/DrawEngineFlush.h"
+#include "game/GameHeap.h"
+#include "game/game.h"
+
+/**
+ * @note Address: 0x8008A840
+ * @note Size: 0x74
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Eased interpolation: t = SinPoly(pi/2 * out[1] / out[0]), then writes
+ * ctx+0x68 + (ctx+0x70 - ctx+0x68) * t into out[2]. Always returns 1.
+ * Reached only through a task's callback slot.
+ */
+s32 MaybeInterpolateEasedValue(void *ctx, f32 *out) {
+    f32 start = *(f32 *) ((u8 *) ctx + 0x68);
+    f32 eased = SinPoly(1.5707964f * (out[1] / out[0]));
+    f32 end = *(f32 *) ((u8 *) ctx + 0x70);
+
+    f32 delta = end - start;
+    out[2] = delta * eased + start;
+    return 1;
+}
+
+/**
+ * @note Address: 0x8008A8B4
+ * @note Size: 0x6C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Accumulates `dt` times the cosine-eased rate pi/3 * cos(pi/2 * t) into
+ * `channel[26]`, where t = channel[0] / channel[1]: the derivative of
+ * MaybeInterpolateEasedValue's sine ease. Always returns 1. Installed
+ * into a task's callback slot by OpSetTaskAngleField0x78AndCallbackField0x14.
+ */
+s32 fn_8008A8B4(void *owner, f32 *channel, f32 dt) {
+    channel[26] += dt * (1.0471976f * CosPoly(1.5707964f * (channel[0] / channel[1])));
+    return 1;
+}
+
+/**
+ * @note Address: 0x8008A920
+ * @note Size: 0x2D4
+ * @note Match: 97.04% (fuzzy)
+ *
+ * Draws every revealed glyph as one quad, left to right from (x, y).
+ * Each quad's left edge takes its own glyph's color and its right edge
+ * the next glyph's, so a glyph that is still fading in blends into its
+ * neighbour.
+ */
+void DrawTypewriterText(TypewriterText *tw) {
+    TypewriterGlyph *glyph;
+    f32 x;
+    f32 y;
+    s32 count;
+    s32 i;
+
+    if (tw->glyphCount != 0) {
+        BindTextTexture((s32) tw->font->textureId);
+        MaybeSetSlotOption(0, 4, 4);
+        MaybeSetSlotOption(0, 5, 2);
+        MaybeSetSlotOption(0, 6, 1);
+        SetChannelParams(0, 8, 1);
+        SetChannelParams(2, 8, 1);
+        MaybeResetTevStage(0);
+        MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
+        MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+        MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
+        MaybeFlushChannelState();
+
+        x = tw->x;
+        y = tw->y;
+        GXBegin(GX_QUADS, GX_VTXFMT0, tw->glyphCount * 4);
+        count = tw->glyphCount;
+        glyph = tw->glyphs;
+        for (i = 0; i < count; i++) {
+            GXPosition3f32(x, y, 1.0f);
+            GXColor4u8(glyph->color.r, glyph->color.g, glyph->color.b, glyph->color.a);
+            GXTexCoord2s16(glyph->u0, glyph->v0);
+
+            GXPosition3f32(x + glyph->advance, y, 1.0f);
+            GXColor4u8(glyph[1].color.r, glyph[1].color.g, glyph[1].color.b, glyph[1].color.a);
+            GXTexCoord2s16(glyph->u1, glyph->v0);
+
+            GXPosition3f32(x + glyph->advance, y + tw->cellHeight, 1.0f);
+            GXColor4u8(glyph[1].color.r, glyph[1].color.g, glyph[1].color.b, glyph[1].color.a);
+            GXTexCoord2s16(glyph->u1, glyph->v1);
+
+            GXPosition3f32(x, y + tw->cellHeight, 1.0f);
+            GXColor4u8(glyph->color.r, glyph->color.g, glyph->color.b, glyph->color.a);
+            GXTexCoord2s16(glyph->u0, glyph->v1);
+
+            x += glyph->advance;
+            glyph++;
+        }
+        GXEnd();
+    }
+}
+
+/**
+ * @note Address: 0x8008ABF4
+ * @note Size: 0x208
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Advances the reveal by `dt` seconds: every `charInterval` it appends
+ * the next character's glyph (its atlas UVs and advance from the font's
+ * glyph table) until the text's terminator sets TYPEWRITER_FINISHED.
+ * After a batch it seeds the pending glyph past the last one with the
+ * box color at alpha 0, the right edge the draw fades toward. Then it
+ * raises every glyph's alpha by `fadeSpeed * dt`, capped at full.
+ *
+ * If a batch adds no glyph (every character missing from the atlas),
+ * retail still writes the pending glyph through the uninitialized
+ * `glyph` pointer.
+ */
+void UpdateTypewriterText(TypewriterText *tw, f32 dt) {
+    FontAtlasContext *font;
+    u32 startAlpha;
+    s32 i;
+    TypewriterGlyph *glyph;
+
+    if (tw->text != NULL && (tw->flags & (TYPEWRITER_ACTIVE | TYPEWRITER_FINISHED)) == TYPEWRITER_ACTIVE) {
+        font = tw->font;
+        startAlpha = tw->color.a << 8;
+
+        tw->timer += dt;
+        if (tw->timer >= tw->charInterval) {
+            do {
+                s32 c;
+                u8 *entry;
+
+                tw->timer -= tw->charInterval;
+                c = (u8) tw->text[tw->textIndex++];
+                if (c == 0) {
+                    tw->flags |= TYPEWRITER_FINISHED;
+                    goto fade;
+                }
+
+                entry = GetGlyphTableEntry(font, c);
+                if (entry != NULL) {
+                    s16 u;
+                    s16 v;
+
+                    glyph = &tw->glyphs[tw->glyphCount++];
+                    u = ((*(u16 *) entry >> 4) & 0xFFF) * font->atlasCellWidth;
+                    v = ((*(u32 *) entry >> 8) & 0xFFF) * font->atlasCellHeight;
+                    glyph->u0 = u;
+                    glyph->v0 = v;
+                    glyph->u1 = u + entry[3] * font->atlasCellWidth;
+                    glyph->v1 = v + font->unk2A;
+                    glyph->advance = entry[3];
+                    glyph->color = tw->color;
+                    glyph->alpha = startAlpha;
+                }
+            } while (tw->timer >= tw->charInterval);
+
+            glyph[1].color = tw->color;
+            glyph[1].alpha = 0;
+        }
+    }
+
+fade:
+    if (tw->glyphCount != 0) {
+        TypewriterGlyph *fading = tw->glyphs;
+
+        for (i = 0; i < tw->glyphCount + 1; i++, fading++) {
+            if (fading->alpha < 0xFF00) {
+                fading->alpha += (u32) (65536.0f * (tw->fadeSpeed * dt));
+                if (fading->alpha > 0xFFFF) {
+                    fading->alpha = 0xFFFF;
+                }
+                fading->color.a = fading->alpha >> 8;
+            }
+        }
+    }
+}
+
+/**
+ * @note Address: 0x8008ADFC
+ * @note Size: 0xC
+ * @note Match: 100% (fuzzy)
+ */
+BOOL IsTypewriterTextFinished(TypewriterText *tw) {
+    return (tw->flags >> 1) & 1;
+}
+
+/**
+ * @note Address: 0x8008AE08
+ * @note Size: 0x8
+ * @note Match: 100% (fuzzy)
+ */
+void SetTypewriterTextFadeSpeed(TypewriterText *tw, f32 fadeSpeed) {
+    tw->fadeSpeed = fadeSpeed;
+}
+
+/**
+ * @note Address: 0x8008AE10
+ * @note Size: 0x8
+ * @note Match: 100% (fuzzy)
+ */
+void SetTypewriterTextCharInterval(TypewriterText *tw, f32 charInterval) {
+    tw->charInterval = charInterval;
+}
+
+/**
+ * @note Address: 0x8008AE18
+ * @note Size: 0x8
+ * @note Match: 100% (fuzzy)
+ */
+void SetTypewriterTextColor(TypewriterText *tw, u32 rgba) {
+    *(u32 *) &tw->color = rgba;
+}
+
+/**
+ * @note Address: 0x8008AE20
+ * @note Size: 0x8
+ * @note Match: 100% (fuzzy)
+ */
+void SetTypewriterTextUnk26(TypewriterText *tw, u8 value) {
+    tw->unk26 = value;
+}
+
+/**
+ * @note Address: 0x8008AE28
+ * @note Size: 0x54
+ * @note Match: 100% (fuzzy)
+ *
+ * Selects font `fontId` and caches its cell size.
+ */
+void SetTypewriterTextFont(TypewriterText *tw, s32 fontId) {
+    tw->font = GetFontAtlas(fontId);
+    tw->cellWidth = tw->font->measureCellWidth;
+    tw->cellHeight = tw->font->measureCellHeight;
+    tw->unk26 = tw->cellWidth;
+}
+
+/**
+ * @note Address: 0x8008AE7C
+ * @note Size: 0x14
+ * @note Match: 100% (fuzzy)
+ */
+void SetTypewriterTextPosition(TypewriterText *tw, f32 x, f32 y) {
+    tw->x = x;
+    tw->y = y - 2.0f;
+}
+
+/**
+ * @note Address: 0x8008AE90
+ * @note Size: 0x2C
+ * @note Match: 100% (fuzzy)
+ *
+ * Starts revealing `text` from its first character; NULL clears the box.
+ */
+void SetTypewriterTextString(TypewriterText *tw, const char *text) {
+    tw->text = text;
+    tw->glyphCount = 0;
+    tw->textIndex = 0;
+    tw->timer = 0.0f;
+    tw->flags = (tw->flags & ~TYPEWRITER_FINISHED) | TYPEWRITER_ACTIVE;
+}
+
+/**
+ * @note Address: 0x8008AEBC
+ * @note Size: 0x28
+ * @note Match: 100% (fuzzy)
+ */
+void DestroyTypewriterText(TypewriterText *tw) {
+    if (tw != NULL) {
+        GameHeapFree(tw);
+    }
+}
+
+/**
+ * @note Address: 0x8008AEE4
+ * @note Size: 0x6C
+ * @note Match: 100% (fuzzy)
+ *
+ * Allocates a zeroed box with room for `maxGlyphs` glyphs: white text
+ * fading in from alpha 0, one character per 1/30 s, fading at 1.0/s.
+ */
+TypewriterText *CreateTypewriterText(s32 maxGlyphs) {
+    s32 size;
+    TypewriterText *tw;
+
+    size = maxGlyphs * 0x14 + 0x30;
+    tw = GameHeapAlloc(size);
+    if (tw != NULL) {
+        memset(tw, 0, size);
+        *(u32 *) &tw->color = 0xFFFFFF00;
+        tw->charInterval = 0.033333335f;
+        tw->fadeSpeed = 1.0f;
+    }
+    return tw;
+}

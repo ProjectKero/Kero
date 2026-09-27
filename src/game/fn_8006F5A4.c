@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/fn_800BA818.h"
 #include "m2c_macros.h"
 #include "game/fn_8006F550.h"
 #include "game/WidgetRecord.h"
@@ -9,13 +10,12 @@
 #include "game/Message.h"
 #include "game/RenderPipelineState.h"
 
-/* The results-screen context blob (game/ConfigureSoundSource.h) - this
+/* The results-screen context blob (game/SetResultsMessageText.h) - this
  * function reads the WidgetRecord* stored at its own +0xc field. */
 
 /* Still fully unclaimed - real signature inferred from this file's own
  * call site (2 args, 2nd forwarded unchanged from this function's own
  * 3rd param). */
-extern void fn_800BA818(WidgetRecord *record, s32 c);
 
 /**
  * @note Address: 0x8006F550
@@ -32,7 +32,7 @@ extern void fn_800BA818(WidgetRecord *record, s32 c);
  * OpForwardActorInitValueWithResolvedOffset). Real field/parameter
  * purposes unconfirmed beyond the struct offsets.
  */
-void fn_8006F550(s32 a, s32 b, s32 c) {
+void fn_8006F550(s32 a, s32 b, void *c) {
     WidgetRecord *record = g_resultsScreenContext->widget;
 
     if (record != NULL) {

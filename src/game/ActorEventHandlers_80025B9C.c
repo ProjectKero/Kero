@@ -77,7 +77,7 @@
 #include "game/OpSetActorResultFromGameStateThunk.h"
 #include "game/OpSetGlobalStateFlagByte.h"
 #include "game/SelectScreenState.h"
-#include "game/ConfigureSoundSource.h"
+#include "game/SetResultsMessageText.h"
 #include "game/PlayUISound.h"
 #include "game/fn_8006FB68.h"
 #include "game/SpawnCharacterActor.h"
@@ -530,7 +530,7 @@ void OpForwardLevelDataParams1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
     dest->result = fn_800988F8((s32) g_levelData,
-        ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-4]),
+        ResolveRelOffsetEntry(dest->ownerPtr, stack[-4]),
         stack[-3],
         (3.1415927f * *(f32 *) &stack[-2]) / 180.0f,
         *(f32 *) &stack[-1]);
@@ -1195,7 +1195,7 @@ void OpOrChainElementFieldAlt(ActorEventRecord *record, void *stack) {
  */
 void OpSelectLevelTransitionCandidates(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
-    u8 *src = (u8 *) ResolveRelOffsetEntry((s32) record->ownerPtr, listI[-1]);
+    u8 *src = ResolveRelOffsetEntry(record->ownerPtr, listI[-1]);
     u8 *base = (u8 *) &g_levelTransitionParams;
     u8 *cur = src;
     u8 *entry = base;
@@ -1366,7 +1366,7 @@ void OpSetMessageTexCacheSlotField0x8(ActorEventRecord *record, void *stack) {
  */
 void OpForwardActorInitValueWithResolvedOffset(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_8006F550(stack[-3], stack[-2], ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]));
+    fn_8006F550(stack[-3], stack[-2], ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]));
 }
 
 /**
@@ -1683,13 +1683,13 @@ void OpReadTableField(ActorEventRecord *record, void *stack) {
  *
  * Only uses `dest` (writes its own `result` field), never touches
  * `stack`. Dispatches on the current g_gameStateIndex: state 7 stores
- * ForwardToMaybeTestFlagBit1ForGameStateResults()'s return value into
+ * IsResultsMessageFinished()'s return value into
  * `dest->result`, state 10 stores
- * ForwardToMaybeTestFlagBit1ForGameStateSaveScreen()'s instead; any
+ * IsSaveScreenMessageFinished()'s instead; any
  * other state leaves `dest->result` untouched. Both thunks are now
  * landed (game/ForwardActorResultFromGameStateResults.c,
  * game/ForwardActorResultFromGameStateSaveScreen.c) - each is a genuine
- * tail call forwarding MaybeTestFlagBit1's (game/TestFlagBit1.c) real
+ * tail call forwarding IsTypewriterTextFinished's (game/TypewriterText.c) real
  * s32 return value. Both were previously mis-declared `void` in their
  * auto-integrated m2c-sweep files even though each really returns a
  * value - fixed both to `s32`/`return` (byte-identical either way, but
@@ -1700,9 +1700,9 @@ void OpReadTableField(ActorEventRecord *record, void *stack) {
 void OpSetActorResultFromGameStateThunk(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     if (g_gameStateIndex == GAME_STATE_RESULTS) {
-        dest->result = ForwardToMaybeTestFlagBit1ForGameStateResults();
+        dest->result = IsResultsMessageFinished();
     } else if (g_gameStateIndex == GAME_STATE_SAVE_SCREEN) {
-        dest->result = ForwardToMaybeTestFlagBit1ForGameStateSaveScreen();
+        dest->result = IsSaveScreenMessageFinished();
     }
 }
 
@@ -1763,11 +1763,11 @@ void OpForwardValueToDestField0x10_17(ActorEventRecord *dest, void *stackRaw) {
  * - 1]` and forwards it (0 directly, or resolved via
  * ResolveRelOffsetEntry(record->ownerPtr, val) - same helper
  * game/ActorEventHandlerCluster_8002B998.c uses, but without the `+4`) to
- * ConfigureSoundSource. If instead g_gameStateIndex==GAME_STATE_SAVE_SCREEN, same
- * lookup/resolve shape but forwards to MaybeInitSaveScreenSoundSource.
+ * SetResultsMessageText. If instead g_gameStateIndex==GAME_STATE_SAVE_SCREEN, same
+ * lookup/resolve shape but forwards to SetSaveScreenMessageText.
  * g_gameStateIndex is re-read fresh at each check (never cached).
  */
-void OpPlayUISoundAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, void *stack) {
+void OpPlayUISoundAndShowLocalizedMessage(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
     s32 language = GetLanguage();
 
@@ -1785,17 +1785,17 @@ void OpPlayUISoundAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, v
         s32 val = listI[lbl_8029BC80[language] - 1];
 
         if (val == 0) {
-            ConfigureSoundSource(0);
+            SetResultsMessageText(0);
         } else {
-            ConfigureSoundSource(ResolveRelOffsetEntry((s32) record->ownerPtr, val));
+            SetResultsMessageText(ResolveRelOffsetEntry(record->ownerPtr, val));
         }
     } else if (g_gameStateIndex == GAME_STATE_SAVE_SCREEN) {
         s32 val = listI[lbl_8029BC80[language] - 1];
 
         if (val == 0) {
-            MaybeInitSaveScreenSoundSource(0);
+            SetSaveScreenMessageText(0);
         } else {
-            MaybeInitSaveScreenSoundSource(ResolveRelOffsetEntry((s32) record->ownerPtr, val));
+            SetSaveScreenMessageText(ResolveRelOffsetEntry(record->ownerPtr, val));
         }
     }
 }
@@ -1807,10 +1807,10 @@ void OpPlayUISoundAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, v
  *
  * Entry 505 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
- * OpPlayUISoundAndRouteLanguageIndexedSoundSource above, but forwards
+ * OpPlayUISoundAndShowLocalizedMessage above, but forwards
  * `stack[-6]` to fn_800CC4C8 instead of MaybePlayUISound.
  */
-void OpForwardValueAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, void *stack) {
+void OpForwardValueAndShowLocalizedMessage(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
     s32 language = GetLanguage();
 
@@ -1828,17 +1828,17 @@ void OpForwardValueAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, 
         s32 val = listI[lbl_8029BC80[language] - 1];
 
         if (val == 0) {
-            ConfigureSoundSource(0);
+            SetResultsMessageText(0);
         } else {
-            ConfigureSoundSource(ResolveRelOffsetEntry((s32) record->ownerPtr, val));
+            SetResultsMessageText(ResolveRelOffsetEntry(record->ownerPtr, val));
         }
     } else if (g_gameStateIndex == GAME_STATE_SAVE_SCREEN) {
         s32 val = listI[lbl_8029BC80[language] - 1];
 
         if (val == 0) {
-            MaybeInitSaveScreenSoundSource(0);
+            SetSaveScreenMessageText(0);
         } else {
-            MaybeInitSaveScreenSoundSource(ResolveRelOffsetEntry((s32) record->ownerPtr, val));
+            SetSaveScreenMessageText(ResolveRelOffsetEntry(record->ownerPtr, val));
         }
     }
 }
@@ -1850,15 +1850,15 @@ void OpForwardValueAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, 
  *
  * Entry 414 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Simplified sibling of
- * OpPlayUISoundAndRouteLanguageIndexedSoundSource/
- * OpForwardValueAndRouteLanguageIndexedSoundSource above (no
+ * OpPlayUISoundAndShowLocalizedMessage/
+ * OpForwardValueAndShowLocalizedMessage above (no
  * language-table lookup): if `stack[-2] > 0`, forwards it to fn_800CC4C8.
  * Then, if g_gameStateIndex is GAME_STATE_RESULTS or GAME_STATE_SAVE_SCREEN,
  * forwards `stack[-1]` (0 directly, or resolved via
  * ResolveRelOffsetEntry(record->ownerPtr, val)) to
- * ConfigureSoundSource / MaybeInitSaveScreenSoundSource respectively.
+ * SetResultsMessageText / SetSaveScreenMessageText respectively.
  */
-void OpForwardValueAndRouteResolvedSoundSource(ActorEventRecord *record, void *stack) {
+void OpForwardValueAndShowMessage(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
 
     if (listI[-2] > 0) {
@@ -1869,17 +1869,17 @@ void OpForwardValueAndRouteResolvedSoundSource(ActorEventRecord *record, void *s
         s32 val = listI[-1];
 
         if (val == 0) {
-            ConfigureSoundSource(0);
+            SetResultsMessageText(0);
         } else {
-            ConfigureSoundSource(ResolveRelOffsetEntry((s32) record->ownerPtr, val));
+            SetResultsMessageText(ResolveRelOffsetEntry(record->ownerPtr, val));
         }
     } else if (g_gameStateIndex == GAME_STATE_SAVE_SCREEN) {
         s32 val = listI[-1];
 
         if (val == 0) {
-            MaybeInitSaveScreenSoundSource(0);
+            SetSaveScreenMessageText(0);
         } else {
-            MaybeInitSaveScreenSoundSource(ResolveRelOffsetEntry((s32) record->ownerPtr, val));
+            SetSaveScreenMessageText(ResolveRelOffsetEntry(record->ownerPtr, val));
         }
     }
 }
@@ -2139,7 +2139,7 @@ void OpForwardTableIndexedPointerAndTwoValues1(ActorEventRecord *record, void *s
 void OpSetLevelDataField0x85F8(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
-    *(s32 *) ((u8 *) g_levelData + 0x85F8) = ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]) + 4;
+    *(void **) ((u8 *) g_levelData + 0x85F8) = (u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]) + 4;
 }
 
 /**
@@ -2474,16 +2474,16 @@ void OpForwardThreeValues1(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Real logic: forwards `stack[-4]`/`stack[-3]`/`stack[-2]` plus
- * ResolveRelOffsetEntry(record->ownerPtr, stack[-1]) + 4 to fn_8003B620 (not
+ * (u8 *) ResolveRelOffsetEntry(record->ownerPtr, stack[-1]) + 4 to fn_8003B620 (not
  * independently landed).
  */
 void OpForwardThreeValuesAndResolvedOffset1(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
     void *a = (void *) listI[-4];
     void *b = (void *) listI[-3];
-    s32 resolved = ResolveRelOffsetEntry((s32) record->ownerPtr, listI[-1]);
+    u8 *resolved = ResolveRelOffsetEntry(record->ownerPtr, listI[-1]);
 
-    fn_8003B620(a, b, (void *) listI[-2], (void *) (resolved + 4));
+    fn_8003B620(a, b, (void *) listI[-2], resolved + 4);
 }
 
 /**
@@ -2754,7 +2754,7 @@ void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(ActorEventRecord *record, 
     *(void **) (owner + slotIdx * 4 + 0x68) = task;
 
     if (task != NULL) {
-        u8 *tmpl = (u8 *) ResolveRelOffsetEntry((s32) record->ownerPtr, listI[-2]);
+        u8 *tmpl = ResolveRelOffsetEntry(record->ownerPtr, listI[-2]);
 
         *(s32 *) ((u8 *) task + 0x34) = *(s32 *) (tmpl + 0x4);
         *(f32 *) ((u8 *) task + 0x54) = *(f32 *) (tmpl + 0x8);
@@ -2845,7 +2845,7 @@ void OpAllocTaskAndApplySpawnTemplateInline1(ActorEventRecord *record, void *sta
     *(void **) (owner + slotIdx * 4 + 0x68) = task;
 
     if (task != NULL) {
-        u8 *tmpl = (u8 *) ResolveRelOffsetEntry((s32) record->ownerPtr, listI[-1]);
+        u8 *tmpl = ResolveRelOffsetEntry(record->ownerPtr, listI[-1]);
 
         *(s32 *) ((u8 *) task + 0x34) = *(s32 *) (tmpl + 0x4);
         *(f32 *) ((u8 *) task + 0x54) = *(f32 *) (tmpl + 0x8);
@@ -3599,7 +3599,7 @@ void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *stack) {
  */
 void OpBuildQuantizedColorEntry(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    s32 res = ResolveRelOffsetEntry((s32) record->ownerPtr, argStack[-1]);
+    u8 *res = ResolveRelOffsetEntry(record->ownerPtr, argStack[-1]);
     u8 *dest = (u8 *) AllocNextZeroedTableEntry((s32) g_scene->spawnRecordTable);
 
     if (dest != NULL) {
@@ -3863,7 +3863,7 @@ void OpQueueActorSpawnA(ActorEventRecord *dest, void *stackRaw) {
         UnlinkPoolNode(node);
         *(void **) (node + 4) = g_scene->spawnQueueAHead;
         g_scene->spawnQueueAHead = node;
-        AllocSpawnRangesFromTemplate(node, (void *) (ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]) + 4));
+        AllocSpawnRangesFromTemplate(node, (u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]) + 4);
     }
 }
 
@@ -3883,7 +3883,7 @@ void OpQueueActorSpawnB(ActorEventRecord *dest, void *stackRaw) {
         UnlinkPoolNode(node);
         *(void **) (node + 4) = g_scene->spawnQueueBHead;
         g_scene->spawnQueueBHead = node;
-        AllocSpawnRangesFromTemplate(node, (void *) (ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]) + 4));
+        AllocSpawnRangesFromTemplate(node, (u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]) + 4);
     }
 }
 
@@ -4012,7 +4012,7 @@ void OpSetActorExtraDataVec3AndAngleField0x1C(ActorEventRecord *record, void *st
  * Entry 52 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `inner =
  * ((void*)stack[-2])->unk74`. If `stack[-1] > 0`, resolves
- * `ResolveRelOffsetEntry(record->ownerPtr, stack[-1]) + 4` as the
+ * `(u8 *) ResolveRelOffsetEntry(record->ownerPtr, stack[-1]) + 4` as the
  * second argument to `LoadCurveChannel(inner+0x10, arg2)`, else passes
  * NULL. Finally zeroes `inner->unk8`.
  */
@@ -4022,8 +4022,8 @@ void OpForwardResolvedOffsetToHelper0x10(ActorEventRecord *record, void *stack) 
     void *arg2;
 
     if (argStack[-1] > 0) {
-        s32 resolved = ResolveRelOffsetEntry((s32) record->ownerPtr, argStack[-1]);
-        arg2 = (void *) (resolved + 4);
+        u8 *resolved = ResolveRelOffsetEntry(record->ownerPtr, argStack[-1]);
+        arg2 = resolved + 4;
     } else {
         arg2 = NULL;
     }
@@ -4614,16 +4614,16 @@ void OpSetInnerRecordCallbacksAndClearField0x8(ActorEventRecord *record, void *s
     void *arg;
 
     if (argStack[-2] > 0) {
-        s32 resolved = ResolveRelOffsetEntry((s32) record->ownerPtr, argStack[-2]);
-        arg = (void *) (resolved + 4);
+        u8 *resolved = ResolveRelOffsetEntry(record->ownerPtr, argStack[-2]);
+        arg = resolved + 4;
     } else {
         arg = NULL;
     }
     fn_80137F1C(inner + 0x10, arg);
 
     if (argStack[-1] > 0) {
-        s32 resolved = ResolveRelOffsetEntry((s32) record->ownerPtr, argStack[-1]);
-        arg = (void *) (resolved + 4);
+        u8 *resolved = ResolveRelOffsetEntry(record->ownerPtr, argStack[-1]);
+        arg = resolved + 4;
     } else {
         arg = NULL;
     }
@@ -5280,7 +5280,7 @@ void OpGetRenderSlotHandle(ActorEventRecord *record, void *stack) {
  */
 void OpGetResolvedOffsetArrayElementPlusOne(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    s32 resolved = ResolveRelOffsetEntry((s32) record->ownerPtr, argStack[-2]);
+    u8 *resolved = ResolveRelOffsetEntry(record->ownerPtr, argStack[-2]);
     s32 *arr = (s32 *) resolved;
 
     record->result = arr[argStack[-1] + 1];
@@ -5351,7 +5351,7 @@ void OpCopyArgsAndInvokeHandler(ActorEventRecord *record, void *stack) {
 
         obj = fn_80134B2C(record->ownerPtr, 0);
         if (obj != NULL) {
-            void *resolved = (void *) ResolveRelOffsetEntry((s32) record->ownerPtr, argStack[-n]);
+            void *resolved = ResolveRelOffsetEntry(record->ownerPtr, argStack[-n]);
 
             record->flags1 |= 0x10;
             record->flags2 |= 0xc0;
@@ -5393,7 +5393,7 @@ void OpCopyArgsAndInvokeHandler(ActorEventRecord *record, void *stack) {
 void OpBuildCenteredResolvedArrayDisplayObject(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     s32 arg2 = argStack[-2];
-    s32 res = ResolveRelOffsetEntry((s32) record->ownerPtr, argStack[-1]);
+    u8 *res = ResolveRelOffsetEntry(record->ownerPtr, argStack[-1]);
     void *obj = AllocPadTriggerPopupRecord();
     s32 *resArr = (s32 *) res;
     s32 count = resArr[0];
@@ -5406,7 +5406,7 @@ void OpBuildCenteredResolvedArrayDisplayObject(ActorEventRecord *record, void *s
         char *text;
 
         p++;
-        text = (char *) ResolveRelOffsetEntry((s32) record->ownerPtr, val);
+        text = ResolveRelOffsetEntry(record->ownerPtr, val);
         AppendWidgetEntry(obj, i, text, 0);
     }
 

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 ForwardToMaybeTestFlagBit1ForGameStateResults(void);
+s32 IsResultsMessageFinished(void);
 
 #endif

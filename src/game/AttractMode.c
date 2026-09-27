@@ -220,7 +220,7 @@ s32 UpdateAttractModeTransitionPhase(void *ctx_, f32 dt) {
             if (table != NULL) {
                 void *entry = table[lbl_8016E7A4[ctx[0x2CE]][ctx[0x2CF]]];
 
-                *(s32 **) (ctx + 0x85FC) = (s32 *) ResolveRelOffsetEntry((s32) g_scene->eventRecords, (s32) entry);
+                *(s32 **) (ctx + 0x85FC) = (s32 *) ResolveRelOffsetEntry(g_scene->eventRecords, (s32) entry);
                 ctx[2] = 2;
             } else {
                 ctx[2] = 3;

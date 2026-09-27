@@ -13,7 +13,7 @@
  * (game/MainMenuState.c, game/OptionsMenu.c, game/TitleScreenState.c,
  * game/OpForwardActorInitValue12.c,
  * game/ActorEventHandlerCluster_80026F00.c's
- * OpPlayUISoundAndRouteLanguageIndexedSoundSource).
+ * OpPlayUISoundAndShowLocalizedMessage).
  * ForwardToSndFXStartEx's own
  * first parameter is therefore confirmed s32-wide - no clrlwi/extsb
  * truncation happens here at the call site, unlike what a genuine u16

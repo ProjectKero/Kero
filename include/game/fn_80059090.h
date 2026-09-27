@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_80059090(s32 a, s32 b, s32 c);
+s32 fn_80059090(s32 a, void *b, s32 c);
 
 #endif

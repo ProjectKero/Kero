@@ -13,8 +13,7 @@
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/PadTriggerPopupManager.h"
 #include "game/MaybeAdvanceViewportTextScrollStatus.h"
-#include "game/fn_8008A920.h"
-#include "game/fn_8008ABF4.h"
+#include "game/TypewriterText.h"
 #include "game/fn_800BEC88.h"
 #include "game/sweep/fn_800BA768.h"
 #include "game/sweep_800BEC50.h"
@@ -81,8 +80,8 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
  * `state->unk6D` (the last-applied one) via fn_800BA768 +
  * MaybeStoreDualSlotValue(widget, lbl_80169B4C[GetLanguage()]
  * [messageKind-1]) - toggling the widget's own `+0x20` bit 2 to hide it
- * when messageKind is 0 - runs the sound-source per-frame tick
- * (fn_8008ABF4(state->unk1C, dt)) and, if `state->unk54`
+ * when messageKind is 0 - runs the message box per-frame tick
+ * (UpdateTypewriterText(state->unk1C, dt)) and, if `state->unk54`
  * (frameCopyPendingPtr) is set, MaybeAdvanceViewportTextScrollStatus(state->unk54); ticks
  * `TickChampionSceneFrame(scene, dt)`/fn_800BB594/UpdateActivePadTriggerPopupRecords(g_padStatus->
  * trg, dt) (generic per-tick actor/pad housekeeping, same calls
@@ -95,7 +94,7 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
  * SetTextRenderState), ticks `state->unk54`'s pending frame-copy
  * via fn_800BEC88(state->unk54) (gated on that same field), calls DrawSaveScreenTextCrawl(state) (real per-
  * frame movie UI work, not independently decompiled), conditionally
- * ticks `fn_8008A920(state->unk1C)` when `state->unk0==0`, then runs the
+ * ticks `DrawTypewriterText(state->unk1C)` when `state->unk0==0`, then runs the
  * exact same "flush render queue" tail every sibling hub-state update
  * shares: DrawActiveWidgetRecords(); DrawActivePadTriggerPopupRecords(); draw g_screenFadeOverlay/
  * g_fadeState if active (DrawScreenFadeOverlay/DrawFadeState);
@@ -193,7 +192,7 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
             MaybeAdvanceViewportTextScrollStatus((u32 *) *(void **) ((u8 *) state + 0x54));
         }
 
-        fn_8008ABF4(*(void **) ((u8 *) state + 0x1C), 1.0f / 30.0f);
+        UpdateTypewriterText(*(TypewriterText **) ((u8 *) state + 0x1C), 1.0f / 30.0f);
     }
 
     if (g_frameUpdateSuspended == 0) {
@@ -207,7 +206,7 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
         DrawSaveScreenTextCrawl(state);
 
         if (*(u8 *) ((u8 *) state + 0) == 0) {
-            fn_8008A920(*(void **) ((u8 *) state + 0x1C));
+            DrawTypewriterText(*(TypewriterText **) ((u8 *) state + 0x1C));
         }
 
         DrawActiveWidgetRecords();

@@ -92,5 +92,5 @@ void OpForwardActorInitValue9(ActorEventRecord *unused, void *ctx) {
 void Thunk_8002AD0C(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
-    Nop_80069BDC((s32) g_levelData + 0x808, ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]) + 4, (s32) g_levelData);
+    Nop_80069BDC((s32) g_levelData + 0x808, (u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]) + 4, (s32) g_levelData);
 }

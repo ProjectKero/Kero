@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8008A8B4(void);
+s32 fn_8008A8B4(void *owner, f32 *channel, f32 dt);
 
 #endif

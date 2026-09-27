@@ -786,7 +786,7 @@ void OpAllocTaskWithRateBlockAndSpawnTemplate(ActorEventRecord *record, void *st
     *(void **) (base + 0x68 + index * 4) = task;
 
     if (task != NULL) {
-        ApplySpawnTemplateToTask(task, (void *) ResolveRelOffsetEntry((s32) record->ownerPtr, argStack[-1]));
+        ApplySpawnTemplateToTask(task, ResolveRelOffsetEntry(record->ownerPtr, argStack[-1]));
         *(void **) task = base;
     }
 
@@ -905,7 +905,7 @@ void OpAllocTaskAndApplyExtendedSpawnFields1(ActorEventRecord *record, void *sta
             *(u16 *) (task + 0x104) = 6;
             *(u16 *) (task + 0x106) = 2;
 
-            tmpl = (u8 *) ResolveRelOffsetEntry((s32) record->ownerPtr, argStack[-2]);
+            tmpl = ResolveRelOffsetEntry(record->ownerPtr, argStack[-2]);
 
             *(s32 *) (task + 0x34) = *(s32 *) (tmpl + 4);
             k1 = 3.1415927f;
@@ -1076,7 +1076,7 @@ void OpAllocTaskAndApplyExtendedSpawnFields2(ActorEventRecord *record, void *sta
 
             *(u16 *) (task + 0x100) = 2;
 
-            tmpl = (u8 *) ResolveRelOffsetEntry((s32) record->ownerPtr, argStack[-2]);
+            tmpl = ResolveRelOffsetEntry(record->ownerPtr, argStack[-2]);
 
             *(s32 *) (task + 0x34) = *(s32 *) (tmpl + 4);
             k1 = 3.1415927f;
@@ -1141,7 +1141,7 @@ void OpAllocTaskAndApplySpawnTemplate(ActorEventRecord *record, void *stack) {
         *(void **) (base + 0x68 + index * 4) = task;
 
         if (task != NULL) {
-            ApplySpawnTemplateToTask(task, (void *) ResolveRelOffsetEntry((s32) record->ownerPtr, argStack[-2]));
+            ApplySpawnTemplateToTask(task, ResolveRelOffsetEntry(record->ownerPtr, argStack[-2]));
             task->owner = base;
 
             if (task->unk0A == 0) {
@@ -1594,7 +1594,7 @@ void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack) 
  * game/ActorEventHandlerCluster_8002772C.c, though this handler never
  * broadcasts - only ever installs into a single indexed slot); `stack[-1]`
  * selects which entry. Installs MaybeInterpolateEasedValue's own address
- * (game/InterpolateEasedValue.c - previously noted there as "likely
+ * (game/TypewriterText.c - previously noted there as "likely
  * referenced only through a function-pointer table", now confirmed to be
  * exactly this table) into the selected channel's own `+0x14` field, with no
  * NULL check on the channel pointer before writing.
@@ -2021,7 +2021,7 @@ void OpForwardTwoValuesOffsetAndVec3WithResult1(ActorEventRecord *record, void *
     pos.z = *(f32 *) &argStack[-1];
 
     record->result = fn_80077F6C(argStack[-6], argStack[-5],
-                                  (void *) ResolveRelOffsetEntry((s32) record->ownerPtr, argStack[-4]), &pos);
+                                  ResolveRelOffsetEntry(record->ownerPtr, argStack[-4]), &pos);
 }
 
 /**
@@ -3066,7 +3066,7 @@ void OpSpawnTaskWithResolvedOffset(ActorEventRecord *dest, void *stackRaw) {
     *(void **) (owner + idx3 * 4 + 0x68) = task;
 
     if (task != NULL) {
-        InitTaskFromSpawnTemplate(task, ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-1]));
+        InitTaskFromSpawnTemplate(task, ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]));
         *(void **) task = owner;
     }
 }
@@ -3083,9 +3083,9 @@ void OpSpawnTaskWithResolvedOffset(ActorEventRecord *dest, void *stackRaw) {
  * from degrees to radians, and sets each of the task's `task+0xE`
  * sub-records' +0x110 field to -1.
  */
-void InitTaskFromSpawnTemplate(void *task, s32 offset) {
+void InitTaskFromSpawnTemplate(void *task, void *tmpl) {
     u8 *t = (u8 *) task;
-    u8 *s = (u8 *) offset;
+    u8 *s = (u8 *) tmpl;
     s32 i;
 
     *(s16 *) (t + 0xA) = *(s32 *) (s + 0x98);

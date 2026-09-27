@@ -884,13 +884,7 @@ config.libs = [
             Object(NonMatching, "game/DispatchPlayerSubObjectsByKind.c"),  # fn_8008A620 (0x8008A620-0x8008A758, size 0x138): previously an unclaimed auto-blob gap. Called from LevelStateUpdate.c as fn_8008A620(ctx, g_scene) - ctx confirmed genuinely unused (never read in the disasm). For each of 4 slots in g_levelData's own +0x2A8 per-player pointer array, skips a NULL/`+0x10 bit 0x40`-set player, then for each of that player's 4 sub-object pointers (+0x68/+0x6C/+0x70/+0x74) that's non-NULL, reads a u16 +0xC "kind" field and indirectly calls lbl_8024FC50[kind](actorManager->0xC, player) - the SAME dispatch table game/sweep_data/sweep_data_8024B138.c's own comment already reverse-engineered from this exact call site. Confirmed via m2c + full ground-truth disasm cross-check. NonMatching match - each of the 4 identical dispatch blocks has the same small register-tiebreak (see file's own comment for the 2 restructurings tried, neither helped), not chased further Also lands fn_8008A5BC (0x8008A5BC, size 0x64, address-contiguous right before) - previously unclaimed: releases up to 4 pool nodes cached in the SAME g_levelData+0x2A8 per-player array this file reads, via MaybeReleasePoolNode.
             Object(Matching, "game/CallPerEligiblePlayerSlot.c"),
             Object(Matching, "game/fn_8008A7D0.c"),
-            Object(Matching, "game/InterpolateEasedValue.c"),
-            Object(Matching, "game/TestFlagBit1.c"),
-            Object(Matching, "game/SetSoundSourceFieldSetters.c"),
-            Object(Matching, "game/SetSoundSourceParams.c", extra_cflags=["-schedule off"]),
-            Object(Matching, "game/SetSoundSourceEnableState.c"),
-            Object(Matching, "game/ConditionalHeapFree.c"),
-            Object(Matching, "game/AllocAndInitHeapRecordBlock.c"),
+            Object(NonMatching, "game/TypewriterText.c"),
             Object(Matching, "game/BottleCapState_2.c"),
             Object(NonMatching, "game/MaybeUpdateBottleCapGallery.c"),  # MaybeUpdateBottleCapGallery (was fn_8008BA30): first-time decompile of the Bottle Cap gallery screen's per-frame update+draw orchestrator - 74.4% fuzzy, register-allocation/stack-frame residuals only - see file's own comment.
             Object(NonMatching, "game/MaybeDrawBottleCapGalleryPanel.c"),  # MaybeDrawBottleCapGalleryPanel (was fn_8008BEFC): first-time decompile of the gallery's background/chrome draw pass - 71.9% fuzzy, register-allocation residuals only - see file's own comment.
@@ -1318,7 +1312,7 @@ config.libs = [
             Object(Matching, "game/fn_8006F650.c"),
             Object(Matching, "game/fn_8006F690.c", extra_cflags=["-use_lmw_stmw on"]),
             Object(Matching, "game/ForwardActorResultFromGameStateResults.c"),
-            Object(Matching, "game/ConfigureSoundSource.c"),
+            Object(Matching, "game/SetResultsMessageText.c"),
             Object(Matching, "game/ShiftAndStoreHistoryByte.c"),
             Object(Matching, "game/sweep/sweep_80070E3C.c"),
             Object(NonMatching, "game/SpawnCharacterActor.c"),  # fn_80070E44: first-time decompile of a previously fully-unclaimed 0x1DC-byte gap. Spawns the up-to-3-part costume/trophy actor group for a rank/costume-kind index (lbl_8016C48C part-id rows -> lbl_80167648 template rows -> fn_800ABFE0), registers each part into the results context blob's (lbl_8029C0D8) own growing per-slot record array, and returns the group's first part. 98.91% - one real register-allocation tie left on the loop-top part-id load. See file's own comment.

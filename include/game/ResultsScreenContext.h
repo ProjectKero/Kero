@@ -5,6 +5,7 @@
 #include "game/GameSystem.h"
 #include "game/ScaleRecord.h"
 #include "game/TextureCacheEntry.h"
+#include "game/TypewriterText.h"
 #include "game/WidgetRecord.h"
 
 /* The results screen's state, allocated (and zeroed) by
@@ -14,7 +15,7 @@ typedef struct ResultsScreenContext {
     u8 prevPhase;                    /* 0x01 */
     u8 phaseEntered;                 /* 0x02: cleared on every phase change */
     u8 unk03;                        /* 0x03: g_levelTransitionParams.field3 */
-    u32 flags;                       /* 0x04: bit 2 set while the sound source is enabled */
+    u32 flags;                       /* 0x04: bit 2 set while messageText shows a line */
     u8 pad08[4];                     /* 0x08 */
     WidgetRecord *widget;            /* 0x0C: from AllocWidgetRecord */
     u8 pad10[4];                     /* 0x10 */
@@ -26,7 +27,7 @@ typedef struct ResultsScreenContext {
     void *awardTexBuffer;            /* 0x98: the loaded award texture archive */
     u8 pad9C[0x13BC - 0x9C];         /* 0x9C */
     ScaleRecord *scaleRecords[4];    /* 0x13BC */
-    void *soundSource;               /* 0x13CC */
+    TypewriterText *messageText;     /* 0x13CC */
     u8 pad13D0[4];                   /* 0x13D0 */
     s32 unk13D4;                     /* 0x13D4: set to -1 by init */
     u32 moneyCounter;                /* 0x13D8: spendable amount */

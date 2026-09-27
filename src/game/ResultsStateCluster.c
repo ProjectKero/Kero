@@ -23,8 +23,7 @@
 #include "game/PadTriggerPopupManager.h"
 #include "game/sweep/IsScaleRecordActive.h"
 #include "game/fn_8006F0D4.h"
-#include "game/fn_8008A920.h"
-#include "game/fn_8008ABF4.h"
+#include "game/TypewriterText.h"
 #include "game/GameState.h"
 #include "game/GameHeap.h"
 #include "game/ConditionalHeapFree2.h"
@@ -34,7 +33,6 @@
 #include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/MaybeSetUnlockFlag.h"
 #include "game/fn_80026D7C.h"
-#include "game/ConditionalHeapFree.h"
 #include "game/fn_8006FA00.h"
 #include <string.h>
 #include "game/SceneViewHelpers.h"
@@ -44,7 +42,6 @@
 #include "game/SetVec3.h"
 #include "game/game.h"
 #include "game/fn_800AD458.h"
-#include "game/AllocAndInitHeapRecordBlock.h"
 
 
 
@@ -64,7 +61,6 @@ extern void *lbl_8016C46C[8]; /* real definition is a struct of 8 void* in
 extern void *g_currentSaveSlot;
 
 /* returns the locally-active player's index into g_levelTransitionParams' rank array */
-/* game/ConditionalHeapFree.c, no header yet */
 
 /* Retail's own disasm reloads BOTH g_currentSaveSlot and g_resultsScreenContext fresh
  * (a full re-derivation via their real SDA-relative symbol, never a stack
@@ -96,7 +92,7 @@ extern const f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitFadeState's ow
  * global `g_resultsScreenContext` (already referenced by name, as a raw `void*`, by
  * 10+ other already-landed files in this project; e.g.
  * game/ForwardActorResultFromGameStateResults.c reads its own `+0x13CC`
- * sound-source-handle field).
+ * typewriter message box field).
  *
  * For each of `elapsedFrames` ticks: refreshes this frame's 4 `PadSlot*`
  * pointers at `ctx+0x70..0x7C` (port 0 reuses the already-current-frame
@@ -113,7 +109,7 @@ extern const f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitFadeState's ow
  * `ScaleRecord*` widgets at `ctx+0x13BC..0x13C8` (see
  * `game/ConditionalHeapFree2.c`'s own `AllocScaleRecord`) while
  * `IsScaleRecordActive`/`IsScaleRecordFinished` say that widget is both active and not yet
- * finished, then ticks the results screen's own sound-source handle
+ * finished, then ticks the results screen's typewriter message box
  * (`ctx+0x13CC`) and its port-0 "newly pressed" input handlers
  * (`fn_800BB594`/`UpdateActivePadTriggerPopupRecords`, passed 0 instead of the real `trg` bits
  * while `ctx+0x13E4` is set - i.e. input is swallowed while the substate
@@ -123,7 +119,7 @@ extern const f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitFadeState's ow
  * After the tick loop: resets/re-applies the shared text-window and
  * render-state machinery (`ResetRenderState`/`DrawChampionSceneFrame`/
  * `SetTextRenderState`), a further pair of per-context/per-sound-
- * source ticks (`fn_8006F0D4`/`fn_8008A920`), 2 more generic UI ticks
+ * source ticks (`fn_8006F0D4`/`DrawTypewriterText`), 2 more generic UI ticks
  * (`DrawActiveWidgetRecords`/`DrawActivePadTriggerPopupRecords`), and one-shot "finished" callbacks for the
  * 2 shared fade structs (`DrawScreenFadeOverlay`/`DrawFadeState`) before restoring render
  * state and finishing the frame copy - the SAME closing sequence shape
@@ -132,7 +128,7 @@ extern const f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitFadeState's ow
  * No per-player score/hole-count field, no cross-player comparison, and no
  * win-condition check anywhere in this function - it is a pure results-
  * screen UI tick (pad input routed to a substate dispatch table, widget
- * animation, sound-source housekeeping). Whatever computed each player's
+ * animation, message box housekeeping). Whatever computed each player's
  * displayed rank/score already happened before this state was ever
  * entered (see `game/ResultsState.c`'s own `MaybeInitResultsState`, which
  * only ever READS the already-populated `g_levelTransitionParams` rank/
@@ -189,7 +185,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
             }
         }
 
-        fn_8008ABF4(ctx->soundSource, 0.033333335f);
+        UpdateTypewriterText(ctx->messageText, 0.033333335f);
 
         trg = ctx->pads[0]->trg;
         fn_800BB594(trg, 0.033333335f);
@@ -207,7 +203,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
     DrawChampionSceneFrame(g_scene);
     SetTextRenderState();
     fn_8006F0D4(ctx);
-    fn_8008A920(ctx->soundSource);
+    DrawTypewriterText(ctx->messageText);
     DrawActiveWidgetRecords();
     DrawActivePadTriggerPopupRecords();
 
@@ -225,7 +221,6 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
    /* "who just leveled up an unlock" descriptor, real shape unconfirmed - see this function's own body */
 
 /* returns the locally-active player's index into g_levelTransitionParams' rank array */
-/* game/ConditionalHeapFree.c, no header yet */
 
 /* Retail's own disasm reloads BOTH g_currentSaveSlot and g_resultsScreenContext fresh
  * (a full re-derivation via their real SDA-relative symbol, never a stack
@@ -303,7 +298,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
  * Then, unconditionally: ticks 4 ambient sound channels down
  * (`StopAmbientTrack(7)`..`StopAmbientTrack(4)`), frees the results screen's own 4
  * per-player `ScaleRecord*` widgets (`g_resultsScreenContext+0x13BC..0x13C8`) and its
- * sound-source handle (`+0x13CC`), tears down the focus-overlay widget if
+ * typewriter message box (`+0x13CC`), tears down the focus-overlay widget if
  * still active (`+0x14`), resets the shared UI/text machinery
  * (`FreeAllWidgetRecords`/`ReleaseAllPadTriggerPopupRecords`), resets the scene, frees the DVD
  * asset descriptor at `+0x98` if present, then frees the whole context
@@ -522,7 +517,7 @@ void MaybeExitResultsState(void) {
     MaybeConditionalHeapFree2(g_resultsScreenContext->scaleRecords[1]);
     MaybeConditionalHeapFree2(g_resultsScreenContext->scaleRecords[2]);
     MaybeConditionalHeapFree2(g_resultsScreenContext->scaleRecords[3]);
-    ConditionalHeapFree(g_resultsScreenContext->soundSource);
+    DestroyTypewriterText(g_resultsScreenContext->messageText);
 
     if (g_resultsScreenContext->popupWidget != NULL) {
         ReleasePadTriggerPopupRecord(g_resultsScreenContext->popupWidget);
@@ -563,7 +558,7 @@ void MaybeExitResultsState(void) {
  * 0x14D8-byte context blob (`g_resultsScreenContext`, see `game/ResultsStateUpdate.c`/
  * `game/ResultsStateExit.c` for this same global's other confirmed
  * fields), resets the scene/font atlases/UI machinery, and opens
- * this state's own sound-source handle (`ctx+0x13CC`, via `AllocAndInitHeapRecordBlock`)
+ * this state's typewriter message box (`ctx+0x13CC`, via `CreateTypewriterText`)
  * before synchronously streaming the current course's own asset table
  * (`g_stateAssetTable[lbl_8029C070]`, the SAME per-course asset table Champion/
  * Attract Mode/Stroke Play's own `init` functions stream from) via
@@ -645,7 +640,7 @@ void MaybeInitResultsState(void) {
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
 
-    ctx->soundSource = AllocAndInitHeapRecordBlock(0x100);
+    ctx->messageText = CreateTypewriterText(0x100);
     SetDvdReadMode(1);
     fn_800AD458(scene, &g_stateAssetTable[lbl_8029C070], TRUE, NULL);
 

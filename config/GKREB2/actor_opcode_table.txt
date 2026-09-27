@@ -426,7 +426,7 @@
 411 OpForwardExtraDataFloatField0x2C
 412 OpForwardTwoVec3sAndTwoValues1
 413 OpForwardValueToDestField0x10_16
-414 OpForwardValueAndRouteResolvedSoundSource
+414 OpForwardValueAndShowMessage
 415 OpForwardValueToDestField0x10_17
 416 OpForwardActorInitValue2
 417 OpForwardLevelTransitionFlagBits0x96
@@ -517,6 +517,6 @@
 502 OpForwardTwoValues36
 503 OpForwardExtraDataStateByte0x7A
 504 OpForwardTwoValues37
-505 OpForwardValueAndRouteLanguageIndexedSoundSource
-506 OpPlayUISoundAndRouteLanguageIndexedSoundSource
+505 OpForwardValueAndShowLocalizedMessage
+506 OpPlayUISoundAndShowLocalizedMessage
 507 SetResultToCurrentLanguage

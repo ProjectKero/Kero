@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 
-void MaybeInitSaveScreenSoundSource(s32 enable);
+void SetSaveScreenMessageText(const char *text);
 
-s32 ForwardToMaybeTestFlagBit1ForGameStateSaveScreen(void);
+s32 IsSaveScreenMessageFinished(void);
 
 #endif

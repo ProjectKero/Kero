@@ -11,7 +11,7 @@
 #include "game/Message.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/ReleaseAllPadTriggerPopupRecords.h"
-#include "game/AllocAndInitHeapRecordBlock.h"
+#include "game/TypewriterText.h"
 #include "game/fn_800AD458.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/AllocWidgetRecord.h"
@@ -61,8 +61,8 @@ extern void *lbl_80167B98[32];
  * shared `g_saveSlotSelectState` pointer. Runs the cluster's shared per-screen
  * setup (`MaybeResetScene`/`ResetFontAtlases`/2 confirmed-0-arg
  * calls `FreeAllWidgetRecords`/`ReleaseAllPadTriggerPopupRecords`, also seen in
- * game/MaybeExitSaveScreenState.c), opens a sound-source handle into
- * `state->unk1C` via `AllocAndInitHeapRecordBlock(0x100)` (same allocator
+ * game/MaybeExitSaveScreenState.c), creates a typewriter message box into
+ * `state->unk1C` via `CreateTypewriterText(0x100)` (same allocator
  * game/WaitAndFadeSaveScreenTransition.c's cluster siblings use elsewhere), then
  * synchronously streams `savetex.cat` (`g_stateAssetTable[7]`'s own
  * neighboring `.sdata:0x8029BC50`-family texture-catalog slot, NOT
@@ -144,7 +144,7 @@ void MaybeInitSaveScreenState(void) {
         ResetFontAtlases();
         FreeAllWidgetRecords();
         ReleaseAllPadTriggerPopupRecords();
-        *(void **) ((u8 *) state + 0x1C) = AllocAndInitHeapRecordBlock(0x100);
+        *(TypewriterText **) ((u8 *) state + 0x1C) = CreateTypewriterText(0x100);
 
         SetDvdReadMode(1);
         fn_800AD458(scene, &g_stateAssetTable[7], FALSE, NULL);

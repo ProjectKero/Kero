@@ -14,5 +14,5 @@
  * count either way (ignoring 0 vs 3 args compiles identically), same class as
  * game/ForwardVoidCallToGetSoundModeByte.c's Nop_800CD024.
  */
-void Nop_80069BDC(s32 a, s32 b, s32 c) {
+void Nop_80069BDC(s32 a, void *b, s32 c) {
 }

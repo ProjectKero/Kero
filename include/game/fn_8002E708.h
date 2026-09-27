@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void InitTaskFromSpawnTemplate(void *task, s32 offset);
+void InitTaskFromSpawnTemplate(void *task, void *tmpl);
 
 #endif

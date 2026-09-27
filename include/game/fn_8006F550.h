@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8006F550(s32, s32, s32);
+void fn_8006F550(s32 a, s32 b, void *c);
 
 #endif

@@ -2,7 +2,7 @@
 #include "game/SaveSlotSelectState.h"
 #include "game/Scene.h"
 #include "game/MaybeExitSaveScreenState.h"
-#include "game/ConditionalHeapFree.h"
+#include "game/TypewriterText.h"
 #include "game/MaybeResetScene.h"
 #include "game/GameHeap.h"
 #include "game/FreeRecordHeapBuffers.h"
@@ -22,7 +22,7 @@
 /* Real call-site argument NOT confirmed - no explicit register load
  * precedes either of these 2 calls in retail's own disasm (see this
  * file's own top comment), so whatever value r3 happens to hold at each
- * site (ConditionalHeapFree's own return, unconfirmed) may just be
+ * site (DestroyTypewriterText's own return, unconfirmed) may just be
  * leftover, not a deliberate argument. Declared 0-arg here rather than
  * guessing a signature from a coincidental register value - same
  * functions game/MaybeExitSlideshowState.c calls, whose own comment
@@ -38,7 +38,7 @@
  * sound channel; conditionally releases the state's own +0x10 field
  * via FreeRecordHeapBuffers and its +0x54 field via fn_800BEF70;
  * conditionally frees the state's own +0x50 field via GameHeapFree
- * (clearing it); calls ConditionalHeapFree(state->0x1c) then
+ * (clearing it); calls DestroyTypewriterText(state->0x1c) then
  * FreeAllWidgetRecords()/ReleaseAllPadTriggerPopupRecords() (both 0-arg); resets the scene;
  * frees the whole state blob via GameHeapFree; clears the state
  * pointer.
@@ -55,7 +55,7 @@ void MaybeExitSaveScreenState(void) {
         GameHeapFree(*(void **) ((u8 *) g_saveSlotSelectState + 0x50));
         *(void **) ((u8 *) g_saveSlotSelectState + 0x50) = NULL;
     }
-    ConditionalHeapFree(*(void **) ((u8 *) g_saveSlotSelectState + 0x1c));
+    DestroyTypewriterText(*(TypewriterText **) ((u8 *) g_saveSlotSelectState + 0x1C));
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
     MaybeResetScene(g_scene);

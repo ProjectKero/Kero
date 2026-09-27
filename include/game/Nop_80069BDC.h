@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void Nop_80069BDC(s32 a, s32 b, s32 c);
+void Nop_80069BDC(s32 a, void *b, s32 c);
 
 #endif

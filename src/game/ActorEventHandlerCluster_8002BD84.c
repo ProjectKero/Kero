@@ -48,7 +48,7 @@ void OpForwardActorInitValue24(ActorEventRecord *unused, void *ctx) {
  */
 void OpForwardResolvedOffsetCall3(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = fn_80059090(stack[-3], ResolveRelOffsetEntry((s32) dest->ownerPtr, stack[-2]) + 4, stack[-1]);
+    dest->result = fn_80059090(stack[-3], (u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-2]) + 4, stack[-1]);
 }
 
 /**

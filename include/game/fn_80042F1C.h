@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_80042F1C(s32 a, s32 b);
+s32 fn_80042F1C(s32 a, void *b);
 
 #endif

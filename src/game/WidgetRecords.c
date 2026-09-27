@@ -760,7 +760,7 @@ extern const char lbl_8029EDD8[5]; /* "%.3f" */
  *     'c'/'f' sprintf() the next vararg into the +0x84 scratch buffer via
  *     the pooled "%d"/"%u"/"%c"/"%.3f" format strings above and swap it
  *     in; 's' resolves the next vararg through
- *     `ResolveRelOffsetEntry((s32) g_scene->eventRecords, arg)`
+ *     `ResolveRelOffsetEntry(g_scene->eventRecords, arg)`
  *     and swaps in ITS return value directly as the new buffer (some
  *     kind of actor-name/label substitution); any other letter is
  *     unrecognized - the '%' itself is rendered as a literal glyph and
@@ -1041,7 +1041,7 @@ L_800BAB08:
             u8 *resolved;
 
             *(u8 **) (self + 0x28) = argp + 4;
-            resolved = (u8 *) ResolveRelOffsetEntry((s32) g_scene->eventRecords, arg);
+            resolved = ResolveRelOffsetEntry(g_scene->eventRecords, arg);
             *(u16 *) (self + 0x2e) = *(u16 *) (self + 0x2c);
             *(u8 **) (self + 0x34) = *(u8 **) (self + 0x30);
             *(u16 *) (self + 0x2c) = 0;

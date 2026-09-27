@@ -128,8 +128,8 @@
 #include "game/OpForwardTwoValuesSwitch1.h"
 #include "game/OpForwardTwoVec3sAndTwoValues1.h"
 #include "game/OpForwardValueAndFloat1.h"
-#include "game/OpForwardValueAndRouteLanguageIndexedSoundSource.h"
-#include "game/OpForwardValueAndRouteResolvedSoundSource.h"
+#include "game/OpForwardValueAndShowLocalizedMessage.h"
+#include "game/OpForwardValueAndShowMessage.h"
 #include "game/OpForwardValueFloatAndTwoValues1.h"
 #include "game/OpForwardVec3.h"
 #include "game/OpForwardVec3AndFourFloats1.h"
@@ -147,7 +147,7 @@
 #include "game/OpOrChainElementField.h"
 #include "game/OpOrChainElementFieldAlt.h"
 #include "game/OpOrSoundEngineField.h"
-#include "game/OpPlayUISoundAndRouteLanguageIndexedSoundSource.h"
+#include "game/OpPlayUISoundAndShowLocalizedMessage.h"
 #include "game/OpReadSoundEngineField.h"
 #include "game/OpReadTableField.h"
 #include "game/OpRecordLevelTransitionValueSlot.h"
@@ -955,7 +955,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardExtraDataFloatField0x2C, /* 411 */
     OpForwardTwoVec3sAndTwoValues1, /* 412 */
     OpForwardValueToDestField0x10_16, /* 413 */
-    OpForwardValueAndRouteResolvedSoundSource, /* 414 */
+    OpForwardValueAndShowMessage, /* 414 */
     OpForwardValueToDestField0x10_17, /* 415 */
     OpForwardActorInitValue2, /* 416 */
     OpForwardLevelTransitionFlagBits0x96, /* 417 */
@@ -1046,7 +1046,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardTwoValues36, /* 502 */
     OpForwardExtraDataStateByte0x7A, /* 503 */
     OpForwardTwoValues37, /* 504 */
-    OpForwardValueAndRouteLanguageIndexedSoundSource, /* 505 */
-    OpPlayUISoundAndRouteLanguageIndexedSoundSource, /* 506 */
+    OpForwardValueAndShowLocalizedMessage, /* 505 */
+    OpPlayUISoundAndShowLocalizedMessage, /* 506 */
     SetResultToCurrentLanguage, /* 507 */
 };

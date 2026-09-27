@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 ResolveRelOffsetEntry(s32 a, s32 b);
+void *ResolveRelOffsetEntry(void *owner, s32 index);
 
 #endif

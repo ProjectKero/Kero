@@ -1456,8 +1456,8 @@ block_54:
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Byte-for-byte identical shape to ConditionalHeapFree
- * (game/ConditionalHeapFree.c), just at a different address.
+ * Byte-for-byte identical shape to DestroyTypewriterText
+ * (game/TypewriterText.c), just at a different address.
  */
 void MaybeConditionalHeapFree2(void *ptr) {
     if (ptr != 0) {

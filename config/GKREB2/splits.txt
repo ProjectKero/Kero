@@ -1011,7 +1011,7 @@ game/fn_8006F690.c:
 game/ForwardActorResultFromGameStateResults.c:
 	.text       start:0x8006F76C end:0x8006F794
 
-game/ConfigureSoundSource.c:
+game/SetResultsMessageText.c:
 	.text       start:0x8006FEE4 end:0x8006FF98
 	.sdata2     start:0x8029DFD8 end:0x8029DFE8
 
@@ -1254,26 +1254,9 @@ game/CallPerEligiblePlayerSlot.c:
 game/fn_8008A7D0.c:
 	.text       start:0x8008A7D0 end:0x8008A840
 
-game/InterpolateEasedValue.c:
-	.text       start:0x8008A840 end:0x8008A8B4
-
-game/TestFlagBit1.c:
-	.text       start:0x8008ADFC end:0x8008AE08
-
-game/SetSoundSourceFieldSetters.c:
-	.text       start:0x8008AE08 end:0x8008AE7C
-
-game/SetSoundSourceParams.c:
-	.text       start:0x8008AE7C end:0x8008AE90
-
-game/SetSoundSourceEnableState.c:
-	.text       start:0x8008AE90 end:0x8008AEBC
-
-game/ConditionalHeapFree.c:
-	.text       start:0x8008AEBC end:0x8008AEE4
-
-game/AllocAndInitHeapRecordBlock.c:
-	.text       start:0x8008AEE4 end:0x8008AF50
+game/TypewriterText.c:
+	.text       start:0x8008A840 end:0x8008AF50
+	.sdata2     start:0x8029E6D8 end:0x8029E700
 
 game/BottleCapState_2.c:
 	.text       start:0x8008AF50 end:0x8008AF9C

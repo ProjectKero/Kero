@@ -222,7 +222,7 @@ s32 UpdateChampionResultsTransitionPhase(void *ctx_, f32 dt) {
                 void *mgr44 = g_scene->eventRecords;
 
                 *(s32 **) (ctx + 0x85FC) =
-                    (s32 *) ResolveRelOffsetEntry((s32) mgr44, (s32) entry);
+                    ResolveRelOffsetEntry(mgr44, (s32) entry);
                 ctx[2] = 2;
             } else {
                 ctx[2] = 3;
