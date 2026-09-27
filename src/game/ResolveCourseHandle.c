@@ -299,7 +299,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
         void *eventBlob = GameHeapAlloc(size);
 
         memcpy(eventBlob, eventBlobRaw, size);
-        fn_80134BC4(scene->eventRecords, eventBlob);
+        fn_80134BC4((u8 *) scene->eventRecords, (u8 *) eventBlob);
     }
 
     GameHeapFree(raw);
