@@ -812,6 +812,9 @@ game/SetActorExtraDataByteAsTevColor0.c:
 game/ClearActorExtraDataFlag0x2At0x22.c:
 	.text       start:0x8005B340 end:0x8005B3BC
 
+game/fn_8005B3BC.c:
+	.text       start:0x8005B3BC end:0x8005B45C
+
 game/PicwickState_2.c:
 	.text       start:0x8005B45C end:0x8005B4A8
 
