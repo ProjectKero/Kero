@@ -671,7 +671,7 @@ void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
  *    f31, confirmed via the prologue's own stfd/psq_st triple) for the
  *    whole loop. Hoisting them into 3 locals declared just before the loop
  *    (matching retail's real live range) reproduced this exactly.
- * 2) Conversely, `scale = (&menuState->scale0)[i]` WAS being cached in a
+ * 2) Conversely, `scale = menuState->choiceScales[i]` WAS being cached in a
  *    local and reused for both DrawColoredQuad calls per iteration - retail
  *    re-reads this field FRESH for the 2nd call instead of reusing the
  *    value from the 1st (confirmed: `lfs f0, 0x4(r30)` appears twice in
@@ -730,8 +730,8 @@ void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuSta
         for (i = 0; i < 2; i++) {
             u32 highlight;
 
-            DrawColoredQuad(&bgRects[i], 0x64, (u8) (s32) (kBgAlphaScale * (&menuState->scale0)[i]) | 0xFFFFFF00u);
-            DrawColoredQuad(&choiceRects[i], 0x64, (u8) (s32) ((kChoiceAlphaScale * (&menuState->scale0)[i]) + kChoiceAlphaBias) | 0xFFFFFF00u);
+            DrawColoredQuad(&bgRects[i], 0x64, (u8) (s32) (kBgAlphaScale * menuState->choiceScales[i]) | 0xFFFFFF00u);
+            DrawColoredQuad(&choiceRects[i], 0x64, (u8) (s32) ((kChoiceAlphaScale * menuState->choiceScales[i]) + kChoiceAlphaBias) | 0xFFFFFF00u);
 
             highlight = (u8) (s32) (kBgAlphaScale * menuState->highlightScale) | 0xFFFFFF00u;
             if (cursor == -1) {
@@ -1276,75 +1276,48 @@ s32 UpdateLanguageSettingScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSe
 /**
  * @note Address: 0x800243EC
  * @note Size: 0x1D8
- * @note Match: 69.70% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * The interactive language-select menu shown right after the boot
- * splash: a 2-way D-pad toggle over the language codes {0xFF, 0, 1}
- * (a local array, indexed by the current language to seed the cursor),
- * with wraparound, a confirm button and a highlight-scale animation
- * between the 2 choices. See LanguageMenuState (game/LanguageMenu.h).
+ * The interactive language-select menu shown right after the boot splash:
+ * a 2-way toggle seeded from the current language through the code table
+ * {0xFF, 0, 1}, with wraparound, a confirm button and a highlight-scale
+ * animation per choice. See LanguageMenuState (game/LanguageMenu.h).
  * Returns 0 while still running, 1 once confirmed.
  *
- * IMPORTANT, confirmed via real retail string content: this SHIPPED
- * BUILD's menu really is a strict 2-way toggle (the wraparound math above
- * uses hardcoded immediates 1/2, not a loaded "language count" - checked
- * directly in disasm since this looked suspicious at first). But the
- * game's own asset data has a full 5-language preview-sentence table
- * (`g_languagePreviewStrings`, .data:0x8016A340, real strings: "Text
- * Displayed in English." / "Texto mostrado en espa\xf1ol." / "Texte
- * affich\xe9 en fran\xe7ais." / "Text wird in Deutsch angezeigt" / "Testo
- * visualizzato in italiano.") - a classic EFIGS set. Since this menu's
- * `cursor` (0 or 1) is used DIRECTLY as the index into that 5-slot table
- * by whichever screen shows the live preview (see game/DrawText.c's own
- * caller in the boot sequence), this build's interactive selector can only
- * ever preview slots 0/1 (English/Spanish) - French/German/Italian are
- * real, present, unused-by-this-selector data, most likely shared across
- * multiple regional PAL master-disc SKUs that each only expose their own
- * 2 relevant languages through this menu's codes. Not chased further:
- * whether a DIFFERENT, not-yet-found code path selects a non-English/
- * Spanish pair for other regions. */
+ * The toggle really is 2-way: the wraparound uses immediate 2s, not a
+ * loaded language count, although the asset data carries a full EFIGS
+ * preview-sentence table (g_languagePreviewStrings) indexed by `cursor`.
+ */
 s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 elapsedSeconds) {
     u8 codes[3] = {0xFF, 0x00, 0x01};
-    s8 cursor = menuState->cursor;
+    s32 cursor = menuState->cursor;
 
     if (menuState->state == 0) {
-        u8 initialCursor = codes[g_gameSettings.language];
-        menuState->cursor = (s8) initialCursor;
-        cursor = (s8) initialCursor;
+        cursor = menuState->cursor = codes[g_gameSettings.language];
         menuState->highlightScale = 1.0f;
         menuState->unk_02 = 0;
-        menuState->scale0 = 0.0f;
-        menuState->scale1 = 0.0f;
+        menuState->choiceScales[0] = 0.0f;
+        menuState->choiceScales[1] = 0.0f;
         menuState->state += 1;
     }
 
-    switch (menuState->state) {
-    case 1: {
+    if (menuState->state == 1) {
         f32 step = 5.0f * elapsedSeconds;
         u32 trg;
+        s32 i;
 
-        if (cursor == 0) {
-            menuState->scale0 += step;
-        } else {
-            menuState->scale0 -= step;
-        }
-        if (menuState->scale0 > 1.0f) {
-            menuState->scale0 = 1.0f;
-        }
-        if (menuState->scale0 < 0.0f) {
-            menuState->scale0 = 0.0f;
-        }
-
-        if (cursor == 1) {
-            menuState->scale1 += step;
-        } else {
-            menuState->scale1 -= step;
-        }
-        if (menuState->scale1 > 1.0f) {
-            menuState->scale1 = 1.0f;
-        }
-        if (menuState->scale1 < 0.0f) {
-            menuState->scale1 = 0.0f;
+        for (i = 0; i < 2; i++) {
+            if (menuState->cursor == i) {
+                menuState->choiceScales[i] += step;
+            } else {
+                menuState->choiceScales[i] -= step;
+            }
+            if (menuState->choiceScales[i] > 1.0f) {
+                menuState->choiceScales[i] = 1.0f;
+            }
+            if (menuState->choiceScales[i] < 0.0f) {
+                menuState->choiceScales[i] = 0.0f;
+            }
         }
 
         trg = pad->trg;
@@ -1355,21 +1328,25 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
             /* Either the D-pad or the stick moves the cursor - see
              * PadSynthDirBits (game/GameSystem.h). */
             if (trg & (PAD_BUTTON_UP | PAD_SYNTH_STICK_UP)) {
-                cursor -= 1;
+                cursor--;
             }
             if (trg & (PAD_BUTTON_DOWN | PAD_SYNTH_STICK_DOWN)) {
-                cursor += 1;
+                cursor++;
             }
-            cursor &= 1;
-            menuState->cursor = cursor;
+            if (cursor != menuState->cursor) {
+                while (cursor < 0) {
+                    cursor += 2;
+                }
+                while (cursor >= 2) {
+                    cursor -= 2;
+                }
+                menuState->cursor = cursor;
+            }
         }
-        return 0;
-    }
-    case 2:
+    } else if (menuState->state == 2) {
         return 1;
-    default:
-        return 0;
     }
+    return 0;
 }
 
 
