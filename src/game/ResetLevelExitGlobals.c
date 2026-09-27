@@ -59,17 +59,10 @@ void Mtx33ToMtx44(Mtx44 dst, Mtx33 src) {
 /**
  * @note Address: 0x80042794
  * @note Size: 0x88
- * @note Match: 99.06% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * NonMatching: pure register-naming tiebreak on the load-pair
- * registers (after closing 14->11->10->8 mismatches matching retail's
- * own 2-ahead paired load/store shape and each pair's own load order -
- * the middle pair's read order, `s+0x10` before `s+0x14`, was the last
- * source-level lever; the first (`s+0`/`s+4`) and last (`s+0x20`/
- * `s+0x24`) pairs are immune to both read-order and fresh-variable-name
- * changes) - 8/34-instruction residual, accepted as an honest tiebreak.
- *
- * Copies 3 Vec3s from `src` into `dst`: `dst[0..8]=src[0..8]`,
+ * Copies the 3 rows of a 3x4 matrix `src` into the 3 packed Vecs at
+ * `dst` (Vec struct copies): `dst[0..8]=src[0..8]`,
  * `dst[0xc..0x14]=src[0x10..0x18]`, `dst[0x18..0x20]=src[0x20..0x28]`
  * (each dest Vec3 packed with no padding at +0xc stride, but each
  * source Vec3 has a 4-byte pad after it at +0x10 stride), then
@@ -83,31 +76,10 @@ void Mtx33ToMtx44(Mtx44 dst, Mtx33 src) {
 void *fn_80042794(void *dst, void *src) {
     u8 *d = (u8 *) dst;
     u8 *s = (u8 *) src;
-    s32 w0, w1;
 
-    w0 = *(s32 *) (s + 0);
-    w1 = *(s32 *) (s + 4);
-    *(s32 *) (d + 0) = w0;
-    *(s32 *) (d + 4) = w1;
-
-    w1 = *(s32 *) (s + 8);
-    *(s32 *) (d + 8) = w1;
-
-    w1 = *(s32 *) (s + 0x10);
-    w0 = *(s32 *) (s + 0x14);
-    *(s32 *) (d + 0xc) = w1;
-    *(s32 *) (d + 0x10) = w0;
-
-    w1 = *(s32 *) (s + 0x18);
-    *(s32 *) (d + 0x14) = w1;
-
-    w1 = *(s32 *) (s + 0x20);
-    w0 = *(s32 *) (s + 0x24);
-    *(s32 *) (d + 0x18) = w1;
-    *(s32 *) (d + 0x1c) = w0;
-
-    w1 = *(s32 *) (s + 0x28);
-    *(s32 *) (d + 0x20) = w1;
+    *(Vec *) (d + 0x0) = *(Vec *) (s + 0x0);
+    *(Vec *) (d + 0xc) = *(Vec *) (s + 0x10);
+    *(Vec *) (d + 0x18) = *(Vec *) (s + 0x20);
 
     fn_80140E6C(d);
     fn_80140E6C(d + 0xc);
