@@ -1567,17 +1567,18 @@ static void UpdateLightView(s32 index) {
     }
     RotatePoint(&v, &rec->dir, g_renderState.chanMtx[1]);
     v.z = -v.z;
-    if (rec->type == 3 && (rec->flags & 4)) {
-        GXInitSpecularDir(&rec->obj, v.x, v.y, v.z);
-    } else {
-        if (rec->type == 3) {
-            Vec far;
+    if (rec->type == 3) {
+        Vec far;
 
-            ScaleVec(&far, &v, -1048576.0f);
-            GXInitLightPos(&rec->obj, far.x, far.y, far.z);
+        if (rec->flags & 4) {
+            GXInitSpecularDir(&rec->obj, v.x, v.y, v.z);
+            goto done;
         }
-        GXInitLightDir(&rec->obj, v.x, v.y, v.z);
+        ScaleVec(&far, &v, -1048576.0f);
+        GXInitLightPos(&rec->obj, far.x, far.y, far.z);
     }
+    GXInitLightDir(&rec->obj, v.x, v.y, v.z);
+done:
     rs->lightMaskDirty |= bit;
     rs->appliedLightMask &= ~bit;
 }
@@ -1603,7 +1604,7 @@ void ClearLights(void) {
 /**
  * @note Address: 0x80131BFC
  * @note Size: 0x350
- * @note Match: 98.42% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Loads light `index` from `desc` and turns it on. Point lights get
  * GX distance attenuation from `range`, spot lights `desc`'s attenuation
@@ -1630,7 +1631,7 @@ void SetLight(s32 index, LightDesc *desc) {
         }
         fn_80140DE4(&rec->dir, (f32 *) &desc->dir);
         GXInitLightAttnA(&rec->obj, 0.0f, 0.0f, 1.0f);
-        GXInitLightDistAttn(&rec->obj, desc->range * 0.5f, 0.25f, GX_DA_STEEP);
+        GXInitLightDistAttn(&rec->obj, desc->range / 2.0f, 0.25f, GX_DA_STEEP);
         rec->type = 1;
         break;
     case 2:
