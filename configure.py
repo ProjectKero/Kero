@@ -322,12 +322,11 @@ cflags_rel = [
     "-sdata2 0",
 ]
 
-config.linker_version = "GC/2.6"
-
-# Game code and zlib: MWCC 2.4.2 build 81 (the GC/1.3.2 folder). Retail never forms
-# the rlwimi byte-insert merges 2.4.7 (GC/2.6) does, and every Matching game
-# object compiles to identical .text under both.
-game_compiler_version = "GC/1.3.2"
+# MWCC 2.4.2 build 81 (the GC/1.3.2 folder) builds the game, zlib and the
+# runtime, and links. Retail never forms the rlwimi byte-insert merges 2.4.7
+# (GC/2.6) does; every Matching object compiles identically under both, and
+# every linker from 1.2.5 through 2.6 gives the same DOL (2.7 pads .rodata).
+config.linker_version = "GC/1.3.2"
 
 
 # Helper function for Dolphin libraries
@@ -640,7 +639,7 @@ config.libs = [
     },
     {
         "lib": "game",
-        "mw_version": game_compiler_version,
+        "mw_version": config.linker_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -741,7 +740,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": game_compiler_version,
+        "mw_version": config.linker_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -1099,7 +1098,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": game_compiler_version,
+        "mw_version": config.linker_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -1150,7 +1149,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": game_compiler_version,
+        "mw_version": config.linker_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -1171,7 +1170,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": game_compiler_version,
+        "mw_version": config.linker_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -1179,7 +1178,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": game_compiler_version,
+        "mw_version": config.linker_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -1242,7 +1241,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": game_compiler_version,
+        "mw_version": config.linker_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -1330,7 +1329,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": game_compiler_version,
+        "mw_version": config.linker_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -1406,7 +1405,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": game_compiler_version,
+        "mw_version": config.linker_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -1491,7 +1490,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": game_compiler_version,
+        "mw_version": config.linker_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -1520,7 +1519,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": game_compiler_version,
+        "mw_version": config.linker_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -1529,7 +1528,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": game_compiler_version,
+        "mw_version": config.linker_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -1562,7 +1561,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": game_compiler_version,
+        "mw_version": config.linker_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -1654,7 +1653,7 @@ config.libs = [
         # by this game's own call graph, so almost certainly dead-stripped
         # from the retail binary entirely - kept for real-file completeness).
         "lib": "zlib",
-        "mw_version": game_compiler_version,
+        "mw_version": config.linker_version,
         # `-inline deferred` emits each file's functions in reverse definition
         # order, which is how retail lays out every zlib file.
         "cflags": cflags_base + ["-str reuse,readonly", "-inline deferred,auto", "-DSTDC=1", "-DNO_ERRNO_H=1"],
@@ -1671,7 +1670,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": game_compiler_version,
+        "mw_version": config.linker_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
@@ -1679,7 +1678,7 @@ config.libs = [
     },
     {
         "lib": "game/sweep",
-        "mw_version": game_compiler_version,
+        "mw_version": config.linker_version,
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
