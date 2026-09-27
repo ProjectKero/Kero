@@ -3540,6 +3540,9 @@ game/QuatSlerp.c:
 game/QuatToMtx44.c:
 	.text       start:0x8014323C end:0x801433B4
 
+game/EvaluateLoopingCatmullRomSpline.c:
+	.text       start:0x801433B4 end:0x80143558
+
 game/HermiteBasis.c:
 	.text       start:0x80143558 end:0x801435AC
 
