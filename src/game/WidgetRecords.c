@@ -28,7 +28,7 @@
 #include "game/Mtx44Identity.h"
 #include "game/SetChannelMtx.h"
 #include "game/MtxRowConcat.h"
-#include "game/fn_8012D7E0.h"
+#include "game/TextureCacheEntry.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/AlignedMtx44.h"
 #include "game/UpdateActiveWidgetRecords.h"
@@ -1545,7 +1545,7 @@ void DrawActiveWidgetRecords(void) {
             s32 activeCount;
 
             if (entry[1] == -1) {
-                fn_8012D7E0(entry, 1, 0x430);
+                LoadTextureCacheEntry(entry, 1, 0x430);
             }
 
             activeCount = 0;

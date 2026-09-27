@@ -3164,7 +3164,7 @@ game/fn_8012D4A0.c:
 	.text       start:0x8012D4A0 end:0x8012D4F8
 	.sdata2     start:0x8029FD98 end:0x8029FDA0
 
-game/InitCounterState.c:
+game/InitDrawItemRecord.c:
 	.text       start:0x8012D4F8 end:0x8012D560
 
 game/AppendTextureCacheEntryIndex.c:
@@ -3174,11 +3174,9 @@ game/AppendTextureCacheEntryIndex.c:
 game/fn_8012D754.c:
 	.text       start:0x8012D744 end:0x8012D7E0
 
-game/fn_8012D7E0.c:
-	.text       start:0x8012D7E0 end:0x8012DA30
-
-game/GetTexCacheEntryPtr.c:
-	.text       start:0x8012DA30 end:0x8012DC34
+game/TexObjCache.c:
+	.text       start:0x8012D7E0 end:0x8012DC34
+	.sdata2     start:0x8029FDA8 end:0x8029FDB8
 
 game/fn_8012DC34.c:
 	.text       start:0x8012DC34 end:0x8012DCA8

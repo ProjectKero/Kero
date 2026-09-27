@@ -1,23 +1,23 @@
 #include <dolphin/types.h>
+#include <string.h>
 #include "game/GetTextureCacheSlot.h"
-#include "game/InitCounterState.h"
+#include "game/DrawItemListSetup.h"
 
 /**
  * @note Address: 0x8012D4F8
  * @note Size: 0x54
  * @note Match: 100% (fuzzy)
  *
- * Zeroes a 0x28-byte struct then sets a handful of small flag/counter fields
- * to their initial values.
+ * Sets up a draw item with default sampling: clamped, linear filtering.
  */
-void InitCounterState(void *ctx) {
-    memset(ctx, 0, 0x28);
-    *(s8 *) ((u8 *) ctx + 0xE) = 0;
-    *(s8 *) ((u8 *) ctx + 0xD) = 0;
-    *(s8 *) ((u8 *) ctx + 0xF) = 1;
-    *(s8 *) ((u8 *) ctx + 0x10) = 1;
-    *(s8 *) ((u8 *) ctx + 0x11) = 1;
-    *(s8 *) ((u8 *) ctx + 0x12) = 1;
+void InitDrawItemRecord(DrawItemRecord *record) {
+    memset(record, 0, sizeof(DrawItemRecord));
+    record->wrapT = GX_CLAMP;
+    record->wrapS = GX_CLAMP;
+    record->magFilt = GX_LINEAR;
+    record->minFilt = GX_LINEAR;
+    record->unk11 = 1;
+    record->maxAniso = GX_ANISO_2;
 }
 
 /**

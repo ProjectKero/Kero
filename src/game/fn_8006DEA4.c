@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
 #include "game/fn_8006DEA4.h"
-#include "game/fn_8012D7E0.h"
+#include "game/TextureCacheEntry.h"
 #include "game/SetTevPresetA.h"
 #include "game/DrawEngineFlush.h"
 #include "game/TexObjCache.h"
@@ -30,7 +30,7 @@ extern TexturedRect lbl_8016C348[3];
  *
  * Binds a texObjCache texture keyed on `g_levelData + 0x4F4`'s own +0x4
  * index,
- * lazily materializing it via fn_8012D7E0 the first time that handle is -1.
+ * lazily materializing it via LoadTextureCacheEntry the first time that handle is -1.
  * Sets up a fixed additive-blend/no-depth-test/no-alpha-test TEV state
  * (2 texture channels, `SetChannelParams` slots 0/2), then draws 1-5
  * quads from the 3-entry `lbl_8016C348` TexturedRect table (index 0 always,
@@ -56,7 +56,7 @@ void fn_8006DEA4(void) {
 
     if (state[0] != 0) {
         if (*(s32 *) (ctx + 4) == -1) {
-            fn_8012D7E0(ctx, 0, 0);
+            LoadTextureCacheEntry(ctx, 0, 0);
         }
         EnableBlendingB();
         BindTextTexture(-1);

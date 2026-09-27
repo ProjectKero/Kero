@@ -1,13 +1,13 @@
 #include <dolphin/types.h>
 #include "game/GetTextureCacheSlot.h"
 #include "game/RenderPipelineState.h"
-#include "game/fn_8012D7E0.h"
+#include "game/TextureCacheEntry.h"
 
 
 /* real 4-arg signature confirmed via disasm - r3 (this function's own
  * `entry` param) is never overwritten before this call, so it's still
  * live as the real 1st argument; m2c's own guess of a 2-arg
- * fn_8012D7E0(1, flags|0x100) missed it (the classic K&R dead-register
+ * LoadTextureCacheEntry(1, flags|0x100) missed it (the classic K&R dead-register
  * trap, see kero_no_kr_functions memory). */
 
 
@@ -29,7 +29,7 @@
  * directly, +0x8 is a texture-cache index passed to GetTextureCacheSlot
  * (the same RenderState.texBindingCache, +0x1168 - include/game/
  * RenderPipelineState.h - texture-array lookup used by game/
- * MessageTextureCache.c). Calls fn_8012D7E0(entry, 1, flags|0x100)
+ * MessageTextureCache.c). Calls LoadTextureCacheEntry(entry, 1, flags|0x100)
  * up front (real purpose unconfirmed - a mode/state setter of some
  * kind, not yet independently landed). If the texture-cache slot exists and
  * its own +0x20 sub-pointer is non-NULL: resets a "fade progress"
@@ -78,14 +78,14 @@ void FlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags) {
     void *slot;
 
     *(void **) entry = srcPtr;
-    fn_8012D7E0(entry, 1, flags | 0x100);
+    LoadTextureCacheEntry(entry, 1, flags | 0x100);
 
-    /* rs is materialized here, AFTER the fn_8012D7E0 call above - matching
+    /* rs is materialized here, AFTER the LoadTextureCacheEntry call above - matching
      * retail's own real instruction order (confirmed via disasm: retail's
      * lis/addi pair for g_renderState's address sits right before this
      * function's first real use of it, not hoisted to function entry).
      * Declaring it up front at function scope instead made MWCC hoist the
-     * address materialization ahead of the fn_8012D7E0 call, a real
+     * address materialization ahead of the LoadTextureCacheEntry call, a real
      * regression caught via raw_bytes_match (see kero_message_channel_params
      * memory / game/LayoutTextLine.c for the same class of gotcha). */
     rs = &g_renderState;
@@ -117,7 +117,7 @@ void FlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags) {
  * @note Match: 100.00% (fuzzy)
  *
  * Stores `progress` into `entry`'s own +0 field, then calls
- * fn_8012D7E0(entry, a, b) (m2c's own first-cut guess had dropped this
+ * LoadTextureCacheEntry(entry, a, b) (m2c's own first-cut guess had dropped this
  * call's leading `entry` argument entirely - a real 3-arg call, confirmed
  * via disasm: r3/`entry` is simply never re-set between function entry and
  * the `bl`, so it's still live from the caller). Looks up the shared
@@ -141,7 +141,7 @@ s32 UpdateTexBindingCacheFade(void *entry, s32 progress, s32 unused, s32 a, s32 
     void *slot;
 
     *(s32 *) entry = progress;
-    fn_8012D7E0(entry, a, b);
+    LoadTextureCacheEntry(entry, a, b);
     slot = GetTextureCacheSlot(g_renderState.texBindingCache, *(s32 *) ((u8 *) entry + 8));
     if (slot != NULL && *(void **) ((u8 *) slot + 0x20) != NULL) {
         s8 byteVal;

@@ -104,7 +104,7 @@ void Mtx33ToMtx44Alt(void *dst, void *src) {
      * `f32 one = lbl_8029DE84;` read still folded to an anonymous pool
      * entry since the visible in-TU initializer makes the value
      * compile-time-known) - same established idiom as
-     * game/fn_8012D7E0.c's own `volatile const f32 *`/`volatile const
+     * game/LoadTextureCacheEntry.c's own `volatile const f32 *`/`volatile const
      * f64 *` locals. */
     volatile const f32 *pZero = &lbl_8029DE80;
     volatile const f32 *pOne = &lbl_8029DE84;

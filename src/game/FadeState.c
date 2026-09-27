@@ -13,7 +13,6 @@
 #include "game/MtxRowConcat.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/GetTextureCacheSlot.h"
-#include "game/fn_8012D7E0.h"
 
 #include "game/CosPoly.h"
 #include "game/SinPoly.h"
@@ -186,7 +185,7 @@ void AttachMessageTextureCacheEntry(FadeState *fadeState, TextureCacheEntry *ent
     fadeState->texEntry = entry;
     if (entry != NULL) {
         if (entry->handle == -1) {
-            fn_8012D7E0(entry, 1, 0x410);
+            LoadTextureCacheEntry(entry, 1, 0x410);
         }
         rs = &g_renderState;
         slot = GetTextureCacheSlot(rs->texBindingCache, entry->boundIndex);

@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/GameHeap.h"
-#include "game/fn_8012D7E0.h"
+#include "game/TextureCacheEntry.h"
 
 /* The task-manager singleton - see game/AllocTaskManager.c/game/AllocTask.c.
  * This file's 3 functions confirm the real meaning of the manager's own
@@ -54,11 +54,11 @@ void SetTaskManagerSlot(s32 slot, void *task) {
  * above) and returns that task's own +0x4 field - a fresh AllocTask object's
  * +0x4 starts at the sentinel -1 (see game/AllocTask.c's own comment), and
  * this function lazily resolves that sentinel the first time it's queried by
- * calling the still-undecompiled `fn_8012D7E0` (real 3-arg `(entry, a, b)`
+ * calling the still-undecompiled `LoadTextureCacheEntry` (real 3-arg `(entry, a, b)`
  * signature independently confirmed by game/FlushMessageTextureCacheEntry.c)
  * with `(task, 0, 0)`. Returns -1 if the manager isn't allocated yet or the
  * slot's task pointer is NULL. Retail re-reads the slot's task pointer a
- * SECOND time after the fn_8012D7E0 call rather than reusing the value
+ * SECOND time after the LoadTextureCacheEntry call rather than reusing the value
  * already in hand (the "don't cache a pointer field across a call" pattern
  * seen elsewhere in this project), re-indexing `manager[slot + 8]` again in
  * the final expression instead of reusing `task`. Its `bl` caller at
@@ -75,7 +75,7 @@ s32 GetTaskManagerSlotId(s32 slot) {
 
     if (manager != NULL && (task = (s32 *) manager[slot + 8]) != NULL) {
         if (task[1] == -1) {
-            fn_8012D7E0(task, 0, 0);
+            LoadTextureCacheEntry(task, 0, 0);
         }
         result = ((s32 *) manager[slot + 8])[1];
     } else {

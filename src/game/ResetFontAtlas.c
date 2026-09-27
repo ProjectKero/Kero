@@ -5,7 +5,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/TexObjCache.h"
 #include "game/AppendTextureCacheEntryIndex.h"
-#include "game/InitCounterState.h"
+#include "game/DrawItemListSetup.h"
 
 
 /**
@@ -13,47 +13,27 @@
  * @note Size: 0x10C
  * @note Match: 83.85% (fuzzy)
  *
- * Registers one font atlas's glyph texture into the message texture cache
- * and recomputes its 3 UV-scale fields (atlasCellWidth/unk2A/
- * atlasCellHeight - see include/game/Message.h's FontAtlasContext for the
- * full field derivation this function itself confirms). Builds a single
- * 0x48-byte local buffer: the first 0x20 bytes are an unconfirmed
- * tex-object-like header (real GX texture-object construction is a prime
- * -O4 inline target; no `bl` to any GXInitTexObj-shaped function appears
- * here, just raw field stores - real field layout not independently
- * confirmed), the trailing 0x28 bytes are a separate sub-context
- * InitCounterState(buf+0x20) zero-initializes and this function then
- * patches 3 of its own fields (offset+0=3, +2=1, +8=atlas->fontTexIndex)
- * before forwarding the whole buffer to AppendTextureCacheEntryIndex.
- *
- * Real return type is BOOL (see ResetFontAtlas.h's own comment on the
- * dropped-return-value bug this fixes) - `atlas->fontTexIndex >= 0`.
- *
- * NonMatching: real control-flow/callees/field offsets 100% confirmed
- * against ground-truth disasm; the local tex-object-header buffer's own
- * fields (and AddTexObjCacheEntry/AppendTextureCacheEntryIndex's own bodies) aren't independently
- * understood beyond their confirmed byte offsets/call shape - not chased
- * further, matching this project's existing precedent for the same
- * texture-cache cluster (see game/ParseResourceBlobAndComputeBounds.c's own comment on
- * AddTexObjCacheEntry/AppendTextureCacheEntry as still-opaque externs).
+ * Loads a font atlas's texture into the texture cache, binds it as a
+ * one-item draw list, and recomputes the atlas's cell UV scales. Returns
+ * whether the texture fit in the cache.
  */
 BOOL ResetFontAtlas(void *a) {
     FontAtlasContext *atlas = (FontAtlasContext *) a;
     RenderState *renderState = &g_renderState;
-    u8 texSetupCtx[0x48];
+    DrawItemListDesc desc;
 
-    memset(texSetupCtx, 0, 0x48);
-    *(s32 *) texSetupCtx = -1;
-    *(u16 *) (texSetupCtx + 0x1C) |= 0x472;
+    memset(&desc, 0, sizeof(DrawItemListDesc));
+    desc.defaultChanColor = 0xFFFFFFFF;
+    desc.flags |= 0x472;
 
     atlas->fontTexIndex = AddTexObjCacheEntry(renderState->texObjCache, atlas->image + 1, atlas->image);
 
-    InitCounterState(texSetupCtx + 0x20);
-    texSetupCtx[0x20] = 3;
-    texSetupCtx[0x22] = 1;
-    *(u16 *) (texSetupCtx + 0x28) = atlas->fontTexIndex;
+    InitDrawItemRecord(&desc.item);
+    desc.item.type = 3;
+    desc.item.unk2 = 1;
+    desc.item.unk8 = atlas->fontTexIndex;
 
-    atlas->textureId = AppendTextureCacheEntryIndex(renderState->texBindingCache, texSetupCtx);
+    atlas->textureId = AppendTextureCacheEntryIndex(renderState->texBindingCache, &desc);
 
     if (atlas->sizingMode & 0x80) {
         atlas->atlasCellWidth = (s16) (((s32) atlas->measureCellWidth << 14) / atlas->textureWidth);

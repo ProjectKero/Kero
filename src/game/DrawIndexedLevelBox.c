@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/Message.h"
 #include "game/DrawEngineFlush.h"
-#include "game/fn_8012D7E0.h"
+#include "game/TextureCacheEntry.h"
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/DrawIndexedLevelBox.h"
 #include "game/GetStride0xCArrayElementAddress.h"
@@ -21,7 +21,7 @@
  * Called once per frame from `UpdateLevelState` (with the message
  * pending-flag byte and value from `ctx[0x861A]`, plus a computed 3rd
  * arg - `b`/`c` are both dead here, real retail never reads them).
- * Lazily kicks a resource load (`fn_800B9B10(8)` -> `fn_8012D7E0`) the
+ * Lazily kicks a resource load (`fn_800B9B10(8)` -> `LoadTextureCacheEntry`) the
  * first time `fn_800B9AEC(8)` reports not-yet-loaded, then always sets
  * up a fixed TEV/texture render state and draws the `a`'th
  * `lbl_801662F8` rect via `DrawFloatUvRectQuad`.
@@ -34,7 +34,7 @@
  */
 void DrawIndexedLevelBox(u32 a, s8 b, u8 c) {
     if (fn_800B9AEC(8) == 0) {
-        fn_8012D7E0(fn_800B9B10(8), 1, 0x430);
+        LoadTextureCacheEntry(fn_800B9B10(8), 1, 0x430);
     }
 
     BindTextTexture(GetIndirectArrayField0x8(8));

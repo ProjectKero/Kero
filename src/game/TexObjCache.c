@@ -1,0 +1,113 @@
+#include <dolphin/types.h>
+#include <dolphin/gx.h>
+#include <dolphin/os.h>
+#include <string.h>
+#include "game/TexObjCache.h"
+#include "game/AppendTextureCacheEntryIndex.h"
+#include "game/DrawItemListSetup.h"
+#include "game/RenderPipelineState.h"
+#include "game/TextureCacheEntry.h"
+
+/* The LOD state GXGetTexObjLODAll reports for a texture object. */
+typedef struct TexLodParams {
+    GXTexFilter minFilt;
+    GXTexFilter magFilt;
+    f32 minLod;
+    f32 maxLod;
+    f32 lodBias;
+    GXBool biasClamp;
+    GXBool doEdgeLod;
+    GXAnisotropy maxAniso;
+} TexLodParams;
+
+/* Adds the texture image `desc` (pixels at `data`) to `cache`: fills the
+ * next entry, flushes the pixels, builds its GXTexObj and records the LOD
+ * state GX chose (for a mipmapped image, the whole LOD range). Returns the
+ * entry's index, or -1 if the cache is full. */
+static inline s32 AddTexImage(TexObjCache *cache, void *data, TexImageDesc *desc) {
+    if (cache->count < cache->capacity) {
+        TexObjCacheEntry *entry = &cache->entries[cache->count];
+        TexLodParams lod;
+
+        entry->width = desc->width;
+        entry->height = desc->height;
+        entry->format = desc->format;
+        entry->numLods = desc->numLods;
+        entry->size = desc->size;
+        entry->flags = desc->flags;
+        entry->data = data;
+        entry->wrapS = entry->wrapT = GX_CLAMP;
+        if (!(desc->flags & 1)) {
+            entry->numLods = 1;
+        }
+
+        DCFlushRange(data, desc->size);
+        GXInitTexObj(&entry->texObj, data, desc->width, desc->height, desc->format, GX_CLAMP, GX_CLAMP, entry->numLods > 1);
+        GXGetTexObjLODAll(&entry->texObj, &lod.minFilt, &lod.magFilt, &lod.minLod, &lod.maxLod, &lod.lodBias, &lod.biasClamp, &lod.doEdgeLod, &lod.maxAniso);
+        entry->minFilt = lod.minFilt;
+        entry->magFilt = lod.magFilt;
+        entry->minLod = lod.minLod;
+        entry->maxLod = lod.maxLod;
+        entry->lodBias = lod.lodBias;
+        entry->biasClamp = lod.biasClamp;
+        entry->doEdgeLod = lod.doEdgeLod;
+        entry->maxAniso = lod.maxAniso;
+
+        if (entry->numLods > 1) {
+            entry->minLod = 0.0f;
+            entry->maxLod = entry->numLods - 1;
+            GXInitTexObjLOD(&entry->texObj, entry->minFilt, entry->magFilt, entry->minLod, entry->maxLod, entry->lodBias,
+                            entry->biasClamp, entry->doEdgeLod, entry->maxAniso);
+        }
+
+        return cache->count++;
+    }
+    return -1;
+}
+
+/**
+ * @note Address: 0x8012D7E0
+ * @note Size: 0x250
+ * @note Match: 95.57% (fuzzy)
+ *
+ * Loads `tex`'s image into the loaded-texture table and, if `bind` is set,
+ * also creates a text-texture binding for it with the given flags.
+ */
+void LoadTextureCacheEntry(void *entry, s32 bind, s32 bindFlags) {
+    TextureCacheEntry *tex = entry;
+
+    tex->handle = AddTexImage(g_renderState.texObjCache, tex->image + 1, tex->image);
+
+    if (bind != 0) {
+        DrawItemListDesc desc;
+
+        memset(&desc, 0, sizeof(DrawItemListDesc));
+        InitDrawItemRecord(&desc.item);
+        desc.flags |= bindFlags | 0x142;
+        desc.defaultChanColor = 0xFFFFFFFF;
+        desc.itemCount = 1;
+        desc.item.unk8 = tex->handle;
+
+        tex->boundIndex = (s32) AppendTextureCacheEntryIndex(g_renderState.texBindingCache, &desc);
+    }
+}
+
+/**
+ * @note Address: 0x8012DA30
+ * @note Size: 0x14
+ * @note Match: 100% (fuzzy)
+ */
+TexObjCacheEntry *GetTexCacheEntryPtr(TexObjCache *cache, s32 index) {
+    return &cache->entries[index];
+}
+
+/**
+ * @note Address: 0x8012DA44
+ * @note Size: 0x1F0
+ * @note Match: 100.00% (fuzzy)
+ *
+ * See AddTexImage.
+ */
+s32 AddTexObjCacheEntry(TexObjCache *cache, void *data, TexImageDesc *desc) {
+    return AddTexImage(cache, data, desc);
+}

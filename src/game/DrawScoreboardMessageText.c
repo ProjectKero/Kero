@@ -10,7 +10,7 @@
 #include "game/GetLanguage.h"
 #include "game/Mtx44Identity.h"
 #include "game/SetChannelMtx.h"
-#include "game/fn_8012D7E0.h"
+#include "game/TextureCacheEntry.h"
 #include "game/fn_800C0294.h"
 #include "game/fn_800C06AC.h"
 #include "game/DrawScoreboardMessageText.h"
@@ -176,7 +176,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     if ((temp_r0_2 >= 3U) && (temp_r0_2 < 0xAU)) {
         void *entry = g_selectScreenState.courseSelect->texCacheEntry184;
         if ((s32) M2C_FIELD(g_selectScreenState.courseSelect, s32 *, 0x188) == -1) {
-            fn_8012D7E0(entry, 1, 0x430);
+            LoadTextureCacheEntry(entry, 1, 0x430);
         }
         BindTextTexture(M2C_FIELD(entry, s32 *, 8));
         FlushChannelState();

@@ -11,7 +11,7 @@
 #include "game/Message.h"
 #include "game/MessageChannelParams.h"
 #include "game/GetStride0xCArrayElementAddress.h"
-#include "game/fn_8012D7E0.h"
+#include "game/TextureCacheEntry.h"
 #include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
 #include "game/SetSlotOption.h"
@@ -191,12 +191,12 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
 
     /* Retail calls fn_800B9B10(4) ONCE and caches the result across all
      * 3 uses here (confirmed via ground-truth disasm: cached in r28,
-     * reused for the fn_8012D7E0 arg and the BindTextTexture arg) - not
+     * reused for the LoadTextureCacheEntry arg and the BindTextTexture arg) - not
      * 3 independent calls. */
     {
         u8 *slot4 = fn_800B9B10(4);
         if (*(s32 *) (slot4 + 4) == -1) {
-            fn_8012D7E0(slot4, 1, 0x430);
+            LoadTextureCacheEntry(slot4, 1, 0x430);
         }
         EnableBlendingA();
         BindTextTexture(*(s32 *) (slot4 + 8));
@@ -228,7 +228,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
     {
         u8 *slot3 = fn_800B9B10(3);
         if (*(s32 *) (slot3 + 4) == -1) {
-            fn_8012D7E0(slot3, 1, 0x430);
+            LoadTextureCacheEntry(slot3, 1, 0x430);
         }
         EnableBlendingA();
         BindTextTexture(*(s32 *) (slot3 + 8));
@@ -259,7 +259,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
     {
         u8 *slot6 = fn_800B9B10(6);
         if (*(s32 *) (slot6 + 4) == -1) {
-            fn_8012D7E0(slot6, 1, 0x430);
+            LoadTextureCacheEntry(slot6, 1, 0x430);
         }
 
         /* Active player's own primary throw-outcome array (+0x71..+0x75). */

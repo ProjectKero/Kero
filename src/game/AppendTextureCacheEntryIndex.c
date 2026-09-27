@@ -28,9 +28,9 @@
  * AppendTextureCacheEntry below for the pointer-returning twin
  * (otherwise identical body). Real struct/field names beyond the
  * confirmed count/capacity/stride shared with GetTextureCacheSlot are
- * unconfirmed - kept as raw offsets, same bar as game/fn_8012D7E0.c's
+ * unconfirmed - kept as raw offsets, same bar as game/LoadTextureCacheEntry.c's
  * own sibling cluster. ~3 real callers found via static analysis
- * (game/fn_8012D7E0.c, game/fn_8013A4D4.c, game/ResetFontAtlas.c), all
+ * (game/LoadTextureCacheEntry.c, game/fn_8013A4D4.c, game/ResetFontAtlas.c), all
  * already calling this by name via the pre-existing header.
  *
  * NonMatching: 6/62 raw diffs, a pure r3/r4 register-allocation

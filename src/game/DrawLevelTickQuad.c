@@ -9,7 +9,7 @@
 #include "game/SetSlotOption.h"
 #include "game/SetTevPresetA.h"
 #include "game/DrawEngineFlush.h"
-#include "game/fn_8012D7E0.h"
+#include "game/TextureCacheEntry.h"
 #include "game/RenderPipelineState.h"
 #include "game/ConfigState.h"
 #include "game/DrawLevelTickQuad.h"
@@ -26,7 +26,7 @@ extern TexturedRect lbl_8016BBF0[3]; /* see game/sweep_data/sweep_data_8016A5F8.
  * Called once per frame from `UpdateLevelState` with no arguments. A
  * no-op unless `g_levelData` is set and `lbl_80263D90.active` is
  * nonzero. Ensures `g_levelData+0x500`'s own `+4` texture handle is
- * initialized via `fn_8012D7E0` if still `-1`, binds it via
+ * initialized via `LoadTextureCacheEntry` if still `-1`, binds it via
  * `SetTexObj`/`GetTexCacheEntryPtr` (reading the shared texture-cache
  * base pointer out of `g_renderState`'s own `+0x116C` field), sets up a
  * fixed alpha-blended, unlit, non-Z-tested TEV/blend render state, then
@@ -54,7 +54,7 @@ void DrawLevelTickQuad(void) {
     }
 
     if (*(s32 *) (entry + 4) == -1) {
-        fn_8012D7E0(entry, 0, 0);
+        LoadTextureCacheEntry(entry, 0, 0);
     }
 
     EnableBlendingB();

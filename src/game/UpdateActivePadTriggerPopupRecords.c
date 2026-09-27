@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/PadTriggerPopupManager.h"
 #include <game/fn_800BC168.h>
-#include "game/fn_8012D7E0.h"
+#include "game/TextureCacheEntry.h"
 
 /* The popup draw functions, indexed by a record's +0xF kind byte:
  * fn_800BB8B8 and Nop_800BB8B4. */
@@ -36,7 +36,7 @@ void DrawActivePadTriggerPopupRecords(void) {
                 s32 value;
 
                 if (sub != NULL && *(s32 *) (sub + 4) == -1) {
-                    fn_8012D7E0(sub, 1, 0x430);
+                    LoadTextureCacheEntry(sub, 1, 0x430);
                 }
                 localMask &= ~bit;
                 value = *(s32 *) (sub + 8);
