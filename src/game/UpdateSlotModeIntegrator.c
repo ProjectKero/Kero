@@ -1,12 +1,12 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
-#include "game/fn_80139C24.h"
+#include "game/JitteredWaves.h"
 #include "game/UpdateSlotModeIntegrator.h"
 #include "game/SharedConstants.h"
 
 extern void *g_levelData;
 extern f32 lbl_8029C9BC;
-extern f32 lbl_8029CA5C; /* state-3 rate scale, also an fn_80139C24 arg */
+extern f32 lbl_8029CA5C; /* state-3 rate scale, also an SampleJitteredSmoothWave arg */
 extern f32 lbl_8029CA70; /* state-3 "pendingId==8" rate scale */
 
 /**
@@ -19,7 +19,7 @@ extern f32 lbl_8029CA70; /* state-3 "pendingId==8" rate scale */
  * small state machine on `ctx`'s own `+0x1D` byte:
  *
  * - state 3: integrates `ctx`'s own `+0x8` value by a per-frame `rate`
- *   read from `ctx`'s own `+0xC` field, scaled up via `fn_80139C24` when
+ *   read from `ctx`'s own `+0xC` field, scaled up via `SampleJitteredSmoothWave` when
  *   `g_levelData`'s pending-event-id (`+0x29C`, or -1 if its own `+4`
  *   word has bit `0x08000000` set - same expression already established
  *   in game/ActorEventHandlerCluster_80027300.c) is `4` or its `+4` word
@@ -60,7 +60,7 @@ void UpdateSlotModeIntegrator(void *ctx, f32 dt) {
 
         if (pendingId == 4 || (flags & 0x00200000)) {
             rate = (lbl_8029CA5C * rate)
-                + (rate * fn_80139C24(g_scene, g_scene->elapsedTime, lbl_8029CA20, lbl_8029CA5C, lbl_8029C9BC));
+                + (rate * SampleJitteredSmoothWave(g_scene->elapsedTime, lbl_8029CA20, lbl_8029CA5C, lbl_8029C9BC));
         } else if (pendingId == 8) {
             rate *= lbl_8029CA70;
         }
