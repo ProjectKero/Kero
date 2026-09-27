@@ -63,7 +63,7 @@ static f32 lbl_80168888[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066
  * thresholds in `lbl_80168888[]`, transitioning to the next phase and
  * (phases 0/6) computing a 3-component delta vector between 2 actor
  * position fields via a hand-transcribed Gekko paired-single subtract
- * (m2c cannot decode `ps_sub`) feeding `fn_8004281C`/`fn_80140E6C`/
+ * (m2c cannot decode `ps_sub`) feeding `BuildBasisFromDirection`/`fn_80140E6C`/
  * `ComputeDistance3D`/`ComputeXZDistance`. `fn_80134D70` is called
  * whenever the target actor's own +0x44 record has its 0x800000 flag
  * set, forwarding the same phase-transition code as a "kind" parameter.
@@ -210,7 +210,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
 #endif // clang-format on
             }
 
-            fn_8004281C(dst, outMtx, src2);
+            BuildBasisFromDirection(dst, outMtx, src2);
             fn_80042794((u8 *) src2 + 0x44, outMtx);
             slot44 = src2;
             M2C_FIELD(slot44, s32 *, 0x10) = (s32) (M2C_FIELD(slot44, s32 *, 0x10) | 0x08000000);
@@ -376,7 +376,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
             M2C_FIELD(markerRec, f32 *, 0x24) = dirNorm;
             M2C_FIELD(markerRec, f32 *, 0x28) = (f32) lbl_8029D504;
             M2C_FIELD(markerRec, f32 *, 0x2C) = dirBuf[2];
-            fn_8004281C((u8 *) markerRec + 0x24, xzBuf, (void *) (s32) dirNorm);
+            BuildBasisFromDirection((u8 *) markerRec + 0x24, xzBuf, (void *) (s32) dirNorm);
             fn_80042794((u8 *) slot1C + 0x44, xzBuf);
 
             /* Same delta pattern feeding ComputeXZDistance instead of

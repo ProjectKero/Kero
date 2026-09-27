@@ -601,6 +601,9 @@ game/ActorCounterByte0x1D_2.c:
 game/ResetLevelExitGlobals.c:
 	.text       start:0x80042700 end:0x8004281C
 
+game/BuildBasisFromDirection.c:
+	.text       start:0x8004281C end:0x8004298C
+
 game/EvaluateEasingCurve.c:
 	.text       start:0x8004298C end:0x80042A88
 
