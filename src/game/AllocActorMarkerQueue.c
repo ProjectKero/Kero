@@ -3,19 +3,21 @@
 #include "game/ActorMarkerQueue.h"
 #include "game/GameHeap.h"
 
+static inline ActorMarkerQueue *HeapAllocActorMarkerQueue(s32 size) {
+    return GameHeapAlloc(size);
+}
+
 /**
  * @note Address: 0x800AE208
  * @note Size: 0xCC
- * @note Match: 97.55% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Allocates an empty queue for up to `capacity` markers, with its draw
  * list set up for untextured, blended marker drawing.
  */
 ActorMarkerQueue *AllocActorMarkerQueue(s32 capacity) {
-    ActorMarkerQueue *queue;
     s32 size = capacity * sizeof(void *) + 0x58;
-
-    queue = GameHeapAlloc(size);
+    ActorMarkerQueue *queue = HeapAllocActorMarkerQueue(size);
 
     if (queue != NULL) {
         memset(queue, 0, size);

@@ -1413,7 +1413,7 @@ config.libs = [
             Object(Matching, "game/QueueActorMarkerNode.c"),
             Object(Matching, "game/ClearActorMarkerQueue.c"),
             Object(Matching, "game/ResetActorMarkerQueue.c"),
-            Object(NonMatching, "game/AllocActorMarkerQueue.c"),
+            Object(Matching, "game/AllocActorMarkerQueue.c"),
             Object(Matching, "game/ActorTree.c"),
             Object(Matching, "game/SnapActorToGroundHeight.c"),
             Object(NonMatching, "game/PoolNodeReleaseHook.c"),  # First-time decompile of a previously fully-unclaimed gap. Real signature is void(u8 *node), not the stale void(void) placeholder header - it's the shared pool-node release hook registered by game/InitScene.c via SetPoolNodeReleaseHook and invoked from game/ReleasePoolNode.c's ReleasePoolNode; per-actor-type (+0x16) teardown dispatch via jumptable_8024FD6C, same proven switch pattern as game/AllocActor.c's own jumptable_8024FD40. See file's own comment.
