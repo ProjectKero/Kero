@@ -1635,6 +1635,7 @@ def _print_help():
         ("hex",        "<path> <offset> <size>",            "hexdump an arbitrary file region"),
         ("diff",       "<target.o> <base.o> <symbol> [--full]", "objdiff-cli instruction diff + rawdiff cross-check note"),
         ("rawdiff",    "<target.o> <base.o> <symbol>",      "ground-truth byte comparison, bypasses objdiff-cli"),
+        ("objcmp",     "<unit> | <target.o> <base.o>",      "rawdiff every function in an object (unit = e.g. game/Foo)"),
         ("disasm",     "<path.dol> <text_addr> <text_off> <addr> <size>", "capstone-v6 word-by-word PPC disasm of a DOL region"),
         ("callers",    "<path.dol> <text_addr> <text_off> <text_size> <target>", "every 'bl' targeting <target> in a .text region"),
         ("refs",       "<path.dol> <text_addr> <text_off> <text_size> <target>", "D-form small-data loads/stores of <target> (who reads/writes this global)"),
@@ -1706,6 +1707,26 @@ if __name__ == "__main__":
             print(f"{symbol}: {len(diffs)} real difference(s):")
             for off, reason in diffs:
                 print(f"  +0x{off:x}: {reason}")
+    elif cmd == "objcmp":
+        # objcmp game/Foo  (or: objcmp <target.o> <base.o>) - rawdiff every
+        # function symbol the target object defines.
+        if len(sys.argv) == 3:
+            unit = sys.argv[2].removesuffix(".c").removeprefix("src/")
+            target_path = f"build/GKREB2/obj/{unit}.o"
+            base_path = f"build/GKREB2/src/{unit}.o"
+        else:
+            target_path, base_path = _fix_target_base_order(sys.argv[2], sys.argv[3])
+        n_bad = 0
+        for symname, value, size, info, shndx, secname in list_symbols(target_path):
+            if info & 0xF != 2 or size == 0:
+                continue
+            identical, diffs = raw_bytes_match(target_path, base_path, symname)
+            if identical:
+                print(f"{symname}: IDENTICAL")
+            else:
+                n_bad += 1
+                print(f"{symname}: {len(diffs)} real difference(s)")
+        print("ALL IDENTICAL" if n_bad == 0 else f"{n_bad} function(s) differ")
     elif cmd == "disasm":
         _, _, path, text_addr, text_off, addr, size = sys.argv
         disasm_dol(path, int(text_addr, 0), int(text_off, 0), int(addr, 0), int(size, 0))

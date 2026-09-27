@@ -8,12 +8,7 @@
 #include "game/fn_80076994.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/fn_80134D70.h"
-
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
+#include "game/PsVec.h"
 
 extern const f32 lbl_8029E258;
 
@@ -33,12 +28,8 @@ extern const f32 lbl_8029E258;
  * Computes 2 normalized direction vectors from the cached mover
  * position: one to the linked node's own +0x44 "other" actor's
  * position, one to `mover`'s own extraData +0xEC/0xF0/0xF4 field
- * (both via NormalizeVec3 in-place normalize, both delta computations
- * real Gekko paired-single subtracts - m2c can't decode any of this,
- * hand-transcribed directly from disasm). Blends the two into a 3rd
- * vector at linkedExtra+0x28 via a paired-single cross-product-style
- * shuffle (same established idiom as game/fn_80053664.c), then
- * re-normalizes that result too.
+ * (each normalized in place), stores their cross product at
+ * linkedExtra+0x28, then normalizes that too.
  *
  * Plays a fixed sound effect (id 0xD4, volume lbl_8029E258) at
  * `target`'s own position, and if the "other" actor's own flags word
@@ -64,8 +55,8 @@ s32 fn_80076994(void *target, void *mover, void *moverPos) {
 
         if (!(*(u32 *) moverExtra & 0x80)) {
             Actor *other;
-            f32 delta1[3];
-            f32 delta2[3];
+            Vec delta1;
+            Vec delta2;
 
             *(void **) (linkedExtra + 0x1c) = mover;
             *(Vec *) (linkedExtra + 0x34) = ((Actor *) mover)->pos;
@@ -74,61 +65,13 @@ s32 fn_80076994(void *target, void *mover, void *moverPos) {
             SwitchAnimChannel((Actor *) *(void **) (linkedExtra + 0x1c), 0x10);
 
             other = *(Actor **) (linkedExtra + 0x44);
-            {
-                register u8 *pLinked = linkedExtra;
-                register Actor *pOther = other;
-                register f32 *pD1 = delta1;
-                ASM {
-                    psq_l  f3, 0x34(pLinked), 0, 0
-                    psq_l  f1, 0x38(pOther), 0, 0
-                    psq_l  f2, 0x3c(pLinked), 1, 0
-                    psq_l  f0, 0x40(pOther), 1, 0
-                    ps_sub f3, f3, f1
-                    ps_sub f2, f2, f0
-                    psq_st f3, 0(pD1), 0, 0
-                    psq_st f2, 8(pD1), 1, 0
-                }
-            }
-            NormalizeVec3(delta1);
+            SubVec(&delta1, (Vec *) (linkedExtra + 0x34), &other->pos);
+            NormalizeVec3(&delta1);
 
-            {
-                register u8 *pLinked = linkedExtra;
-                register u8 *pMoverExtra = moverExtra;
-                register f32 *pD2 = delta2;
-                ASM {
-                    psq_l  f3, 0x34(pLinked), 0, 0
-                    psq_l  f1, 0xec(pMoverExtra), 0, 0
-                    psq_l  f2, 0x3c(pLinked), 1, 0
-                    psq_l  f0, 0xf4(pMoverExtra), 1, 0
-                    ps_sub f3, f3, f1
-                    ps_sub f2, f2, f0
-                    psq_st f3, 0(pD2), 0, 0
-                    psq_st f2, 8(pD2), 1, 0
-                }
-            }
-            NormalizeVec3(delta2);
+            SubVec(&delta2, (Vec *) (linkedExtra + 0x34), (Vec *) (moverExtra + 0xEC));
+            NormalizeVec3(&delta2);
 
-            {
-                register f32 *pDst = (f32 *) (linkedExtra + 0x28);
-                register f32 *pD1 = delta1;
-                register f32 *pD2 = delta2;
-                ASM {
-                    psq_l      f1, 0(pD2), 0, 0
-                    psq_l      f2, 0(pD1), 0, 0
-                    lfs        f30, 8(pD1)
-                    lfs        f31, 8(pD2)
-                    ps_merge10 f0, f1, f1
-                    ps_mul     f30, f1, f30
-                    ps_muls0   f1, f1, f2
-                    ps_msub    f30, f2, f31, f30
-                    ps_msub    f2, f2, f0, f1
-                    ps_merge11 f1, f30, f30
-                    ps_merge01 f2, f30, f2
-                    psq_st     f1, 0(pDst), 1, 0
-                    ps_neg     f2, f2
-                    psq_st     f2, 4(pDst), 0, 0
-                }
-            }
+            CrossVec(&delta1, &delta2, (Vec *) (linkedExtra + 0x28));
 
             NormalizeVec3(linkedExtra + 0x28);
 

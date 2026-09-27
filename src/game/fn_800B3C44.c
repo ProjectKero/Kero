@@ -5,12 +5,7 @@
 #include "game/Scene.h"
 #include "game/SweepQueryContext.h"
 #include "game/AlignedMtx44.h"
-
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
+#include "game/PsVec.h"
 
 /* game/TestSweepVsFacePlaneAndPolygonAlt.c, now decompiled - note its own 2nd/4th params are
  * the vertex-list header and face normal respectively, i.e. `cur`/`node`
@@ -23,25 +18,6 @@ typedef struct {
     s32 field0;
     u8 pad[4];
 } TableEntry8;
-
-/* delta = a - b (paired-single, x/y then z/pad - same idiom as
- * ResolveCircleOverlapXZ.c's own ComputeDeltaXZ). Register load order matches
- * retail's own inlined sequence exactly (f3/f1 for the xy pair, f2/f0
- * for the z pair). */
-static void ComputeDelta(register f32 *dst, register void *a, register void *b) {
-#ifdef __MWERKS__ // clang-format off
-    ASM {
-        psq_l    f3, 0(a), 0, 0
-        psq_l    f1, 0(b), 0, 0
-        psq_l    f2, 8(a), 1, 0
-        psq_l    f0, 8(b), 1, 0
-        ps_sub   f3, f3, f1
-        ps_sub   f2, f2, f0
-        psq_st   f3, 0(dst), 0, 0
-        psq_st   f2, 8(dst), 1, 0
-    }
-#endif // clang-format on
-}
 
 /**
  * @note Address: 0x800B3C44
@@ -106,7 +82,7 @@ s32 fn_800B3C44(SweepQueryContext *ctx, void *b, void *entryIn) {
     BuildNodeWorldToLocalMtx(mtx.m, b1);
     TransformPoints(mtx.m, ctx->transformedPoints, ctx->srcPoints, 2);
 
-    ComputeDelta((f32 *) &ctx->delta, &ctx->transformedPoints[1], &ctx->transformedPoints[0]);
+    SubVec(&ctx->delta, &ctx->transformedPoints[1], &ctx->transformedPoints[0]);
 
     arrBase = entry + 0x30;
     {

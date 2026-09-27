@@ -2,12 +2,7 @@
 #include <dolphin/mtx.h>
 #include "game/fn_800CAEE0.h"
 #include "game/fn_800CA310.h"
-
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
+#include "game/PsVec.h"
 
 /**
  * @note Address: 0x800CAEE0
@@ -32,22 +27,7 @@ s32 fn_800CAEE0(void *ctx, void *candidate, Vec *ptA, Vec *ptB, Vec *outHit) {
     void *node = candidate;
     Vec delta;
 
-    {
-        register void *a = ptB;
-        register void *b = ptA;
-        register void *out = &delta;
-        register f32 ps_aZ, ps_aXY, ps_bZ, ps_bXY;
-        ASM {
-            psq_l  ps_bXY, 0x0(a), 0, 0
-            psq_l  ps_aXY, 0x0(b), 0, 0
-            psq_l  ps_bZ, 0x8(a), 1, 0
-            psq_l  ps_aZ, 0x8(b), 1, 0
-            ps_sub ps_bXY, ps_bXY, ps_aXY
-            ps_sub ps_bZ, ps_bZ, ps_aZ
-            psq_st ps_bXY, 0x0(out), 0, 0
-            psq_st ps_bZ, 0x8(out), 1, 0
-        }
-    }
+    SubVec(&delta, ptB, ptA);
 
     while (node != NULL) {
         void *found = fn_800CA310(node, ptA, &delta, outHit);
